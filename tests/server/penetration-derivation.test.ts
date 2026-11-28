@@ -143,7 +143,7 @@ const PIN_69: Array<[string, string, number, number]> = [
   ['strong-ded-bathheaters-gbath', 'w_gbath_south', 6.7, 3.64],
   ['strong-power-master', 'w_strip_east', 4.16, 4.6],
   ['strong-power-parent', 'w_st_north', 5.5, 5.455],
-  ['strong-power-child', 'w_strip_east', 4.16, 4],
+  ['strong-power-child', 'w_nw_south', 4.35, 3.75],
   ['strong-power-study', 'w_st_north', 5.5, 5.455],
   ['strong-power-kitchen', 'w_gbath_south', 7.45, 3.64],
   ['strong-power-kitchen', 'w_gbath_east', 7.5, 3],
@@ -524,6 +524,10 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   //   weak-master@w_mb_east 声明删除（弱电备用线改走主卧入户门不再穿主卧东墙，
   //   该墙为剪力墙 inferred）；A2 删的 3 条冰箱专线声明（w_gbath_south/@w_gbath_east/
   //   @w_gbath_south_entry）均不在剪力墙上，不进此项。door_clearance 仍 17。
+  // 2026-11-28 家具/走线委托实施：shear 15→14（−1）。减项只来自儿童房书桌插座
+  //   strong-power-child 改走吊顶：穿墙声明由 w_strip_east（剪力墙，(4.16,4.00)）
+  //   改至 w_nw_south（非剪力墙，(4.35,3.75)），剪力墙穿点少 1 处——为本次改道的
+  //   附带收益（少打一处剪力墙孔）。door_clearance 仍 17。
   // orphaned/missing 均钉 0：上一轮的 2 条孤儿声明（refrigerant-child@w_nw_south、
   //   condensate-child@w_gbath_west_open_vanity）本轮改道后均可派生，18 条 missing
   //   （新墙 w_gbath_south_entry 缺声明）本轮 17 条声明补齐，模型缺口清零。
@@ -533,7 +537,7 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   assert.equal(count('penetration_declaration_incomplete'), 0);
   assert.equal(count('penetration_missing'), 0);
   assert.equal(count('penetration_point_mismatch'), 0);
-  assert.equal(count('shear_wall_penetration'), 15);
+  assert.equal(count('shear_wall_penetration'), 14);
 });
 
 test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.16,4.60) 可派生，旧墙正确诊断，fail-closed 三态', () => {
@@ -632,8 +636,13 @@ test('穿墙计数契约：99 条声明 / 54 个孔位（手写 at 或派生点�
   //   w_mb_east@4.160,6.300 一孔——该孔仅弱电备用线一家声明；冰箱 3 孔均与他路共用：
   //   w_gbath_south@7.450,3.640、w_gbath_east@7.500,3.300、
   //   w_gbath_south_entry@7.450,4.040 仍在）。文档清点句与 facts 契约同批更新。
+  // 2026-11-28 家具/走线委托实施：声明 99 不变（strong-power-child 穿墙声明由
+  //   w_strip_east 改 w_nw_south，一出一入），孔位 54→53（只少 w_strip_east@4.160,4.000
+  //   一孔——该孔仅儿童房书桌插座旧垫层路由一家声明，随改走吊顶消失；新穿点
+  //   w_nw_south@4.350,3.750 与 strong-ac-child / refrigerant-child 同孔，+0）。
+  //   文档清点句与 facts 契约同批更新。
   assert.equal(declarations.length, 99, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
-  assert.equal(holes.size, 54, '孔位数变了：同步施工指导文档清点句与 facts 契约');
+  assert.equal(holes.size, 53, '孔位数变了：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

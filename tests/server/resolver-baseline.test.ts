@@ -872,14 +872,15 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
   it('半高柜变宽后 MEP 算量（drawnM）按端点位移的几何增量跟着走', () => {
     // 算量链：柜宽 → 挂载点 night_living_mid → 路由 strong-light-entry-night-mid 的 to 端点
     // → routeLength → shared/mep-takeoff 的 conduit.drawnM。
-    // 2026-11-16 MEP 关系化后，本路由的 via 是关系步：level y=0.02 → axis_run x 跟 to.x →
-    // axis_run z 跟 to.z。折线 = from (12.77,4.37,0.30) 落 0.02 → 西行至 x=11.42 →
-    // 南行至 to.z → 竖直升 0.28 端接。柜宽 2.00→1.60 后 to=(11.42,5.00)：末 via 也跟到
-    // (11.42,5.00,0.02)，末段仍是竖直 0.28m（不变）；动的是 z 向轴跑段：4.80−4.37=0.43
-    // → 5.00−4.37=0.63，增量恰为 0.20。全屋只有该路由的端点位移，所以 drawnM 的增量
-    // 必须恰好等于这段几何增量。
+    // 2026-11-28 夜灯改插座 + 走线走吊顶：本路由由垫层 level 步改为走廊轴 conduit——
+    // from 走廊枢纽 bend_corridor (7.2,4.3,2.55) → axis_jog 上走廊轴 corridor_axis
+    // (z=4.6) → axis_run 沿轴东行至 to.x=11.42 → axis_run 南折至 to.z → vertical_to
+    // 贴柜竖直下引至 to_height=0.30 端接。柜宽 2.00→1.60 后 to=(11.42,5.00)：末 via
+    // （vertical_to 落点）也跟到 (11.42,5.00,0.30)，与 to 端点重合；动的是 z 向轴跑段：
+    // 4.80−4.60=0.20 → 5.00−4.60=0.40，增量恰为 0.20。全屋只有该路由的端点位移，
+    // 所以 drawnM 的增量必须恰好等于这段几何增量。
     // 手算值见上行注释，供人核对；断言只验派生规则（端点 == 当轮解出的挂载点、
-    // 末 via 标高 == 路由声明的 level 步、增量 == 挂载点位移、末段竖直且长 == 声明高差）。
+    // 末 via 标高 == to_height、增量 == 挂载点位移、末 via 与 to 端点重合）。
     const rules = readYaml(MEP_RULES_PATH) as MepTakeoffRules;
     const coordination = parseMepCoordination(readFileSync(COORDINATION_PATH, 'utf8'));
     const topology = readYaml(TOPOLOGY_PATH) as {
@@ -926,37 +927,29 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
     assertXZ(routeBefore.to, mountBefore.placement, `${routeId} 改宽前路由端点 == 挂载点`);
     assertXZ(routeAfter.to, mountAfter.placement, `${routeId} 改宽后路由端点 == 挂载点`);
 
-    // 末 via 标高 == 路由声明的 level 步标高（不读旧绝对弯点）。
-    const levelStep = (routeDecl.via as Array<{ kind?: string; y?: number }>).find((step) => step.kind === 'level');
-    const levelY = levelStep?.y;
-    assert.ok(levelY !== undefined, `${routeId} 必须声明 level 步标高`);
-    // 这条路由的末段声明是本基准的几何前提：末 via 落点 + to_height 变了，增量公式必须重推。
+    // 末 via 是 vertical_to 下引段的落点：平面点 == 挂载点，标高 == to_height
+    // （新走吊顶结构不再声明 level 步；末 via 即 to 端点，见下）。
     // （二阶段 S1）末 via 读统一出口的 viaPoints，不读原始 route.via。
     const lastVia = routeBefore.viaPoints[routeBefore.viaPoints.length - 1]!;
     assertXZ(lastVia, mountBefore.placement, `${routeId} 末 via 平面点 == 挂载点`);
-    assertClose(lastVia.y ?? NaN, levelY, `${routeId} 末 via 标高 == 声明 level 步`);
+    assertClose(lastVia.y ?? NaN, routeDecl.to_height as number, `${routeId} 末 via 标高 == to_height`);
 
-    // 关系步口径：末 via 是 axis_run z 跟 to，不是固定弯点——改宽后它也跟 to 走。
+    // 关系步口径：末 via 是 vertical_to 落点，平面点跟 to 走——改宽后它也跟 to 走。
     const lastViaAfter = routeAfter.viaPoints[routeAfter.viaPoints.length - 1]!;
     assertXZ(lastViaAfter, mountAfter.placement, `${routeId} 改宽后末 via 跟 to 走（axis_run 关系步）`);
-    assertClose(lastViaAfter.y ?? NaN, levelY, `${routeId} 改宽后末 via 标高 == 声明 level 步`);
+    assertClose(lastViaAfter.y ?? NaN, routeDecl.to_height as number, `${routeId} 改宽后末 via 标高 == to_height`);
 
     const endY = routeDecl.to_height as number;
-    const viaY = lastVia.y as number;
-    // 增量全在 z 向轴跑段（上一 via 的 z 不动，末 via 的 z 跟挂载点走）：
-    // z 向轴跑段增量 == 挂载点 z 位移。
-    const zRunBefore = lastVia.z - routeBefore.viaPoints[routeBefore.viaPoints.length - 2]!.z;
-    const zRunAfter = lastViaAfter.z - routeAfter.viaPoints[routeAfter.viaPoints.length - 2]!.z;
+    // 增量全在 z 向轴跑段（走廊轴东行段的 x 不动，z 向段的末点跟挂载点走）：
+    // z 向轴跑段（viaPoints 倒数第三 → 倒数第二）增量 == 挂载点 z 位移。
+    const zRunBefore = routeBefore.viaPoints[routeBefore.viaPoints.length - 2]!.z - routeBefore.viaPoints[routeBefore.viaPoints.length - 3]!.z;
+    const zRunAfter = routeAfter.viaPoints[routeAfter.viaPoints.length - 2]!.z - routeAfter.viaPoints[routeAfter.viaPoints.length - 3]!.z;
     assertClose(zRunAfter - zRunBefore, mountAfter.placement.z - mountBefore.placement.z, `${routeId} z 向轴跑段增量 == 挂载点 z 位移`);
-    // 末段（末 via → to）改宽前后都是竖直段：dx=dz=0，长度 = to_height − 末 via 标高（均取声明值）。
-    const finalBefore = Math.hypot(routeBefore.to.x - lastVia.x, endY - viaY, routeBefore.to.z - lastVia.z);
+    // 末段（末 via → to）改宽前后都是零长：末 via 即 vertical_to 落点，与 to 端点重合。
+    const finalBefore = Math.hypot(routeBefore.to.x - lastVia.x, endY - (lastVia.y as number), routeBefore.to.z - lastVia.z);
     const finalAfter = Math.hypot(routeAfter.to.x - lastViaAfter.x, endY - (lastViaAfter.y as number), routeAfter.to.z - lastViaAfter.z);
-    assertClose(routeBefore.to.x - lastVia.x, 0, `${routeId} 改宽前末段无 x 位移`);
-    assertClose(routeBefore.to.z - lastVia.z, 0, `${routeId} 改宽前末段无 z 位移`);
-    assertClose(finalBefore, endY - viaY, `${routeId} 改宽前末段长 = to_height − 末 via 标高`);
-    assertClose(routeAfter.to.x - lastViaAfter.x, 0, `${routeId} 改宽后末段无 x 位移`);
-    assertClose(routeAfter.to.z - lastViaAfter.z, 0, `${routeId} 改宽后末段无 z 位移`);
-    assertClose(finalAfter, endY - viaY, `${routeId} 改宽后末段长 = to_height − 末 via 标高`);
+    assertClose(finalBefore, 0, `${routeId} 改宽前末段零长（末 via 即 to 端点）`);
+    assertClose(finalAfter, 0, `${routeId} 改宽后末段零长（末 via 即 to 端点）`);
     const expectedDelta = (zRunAfter - zRunBefore) + (finalAfter - finalBefore);
     assertClose(after.takeoff.conduit.drawnM - before.takeoff.conduit.drawnM, expectedDelta, 'drawnM 增量 = 轴跑段增量 + 末段增量（0）');
     assert.ok(expectedDelta > 0, '本案例的算量增量必须为正（否则测试证明不了「跟着走」）');

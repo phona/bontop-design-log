@@ -251,27 +251,31 @@ function validateFurnitureFaceMounts(electrical: ElectricalPoint[], furnishings:
   for (const point of electrical) {
     const anchor = point.mountAnchor;
     if (!anchor) continue;
-    if (point.type !== 'night_light') {
-      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light, got ${point.type}`, evidence: { anchor } });
+    // 2026-11-28：furniture-face mount 不再只限 night_light——night_living_mid 由起夜灯改普通插座
+    // （用户裁定），仍吸附半高柜东脸；插座/usb 与夜灯同为可装于家具面的点位类型，挂载解算本身
+    // 与类型无关（resolvePointPlacementInWalls 只读 mount），故放行 socket/usb；floor_socket 为
+    // 地面绝对点位，不走挂载，不在允许集内。
+    if (point.type !== 'night_light' && point.type !== 'socket' && point.type !== 'usb') {
+      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light/socket/usb, got ${point.type}`, evidence: { anchor } });
       continue;
     }
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, undefined, mountHosts);
     if (!placement || placement.kind !== 'mount') {
-      issues.push({ level: 'error', code: 'furniture_face_mount_unresolvable', entity: point.id, source, message: `night light ${point.id} mount resolution failed: ${diagnostic ?? 'resolver returned nothing'}`, evidence: { furniture_id: anchor.furnitureId, face: anchor.face } });
+      issues.push({ level: 'error', code: 'furniture_face_mount_unresolvable', entity: point.id, source, message: `${point.type} ${point.id} mount resolution failed: ${diagnostic ?? 'resolver returned nothing'}`, evidence: { furniture_id: anchor.furnitureId, face: anchor.face } });
       continue;
     }
     if (point.x !== undefined && point.z !== undefined) {
       const drift = Math.hypot(placement.x - point.x, placement.z - point.z);
       if (drift > 0.005) {
-        issues.push({ level: 'error', code: 'furniture_face_mount_outside_face', entity: point.id, source, message: `night light ${point.id} resolved mount position (${placement.x.toFixed(4)}, ${placement.z.toFixed(4)}) diverges from declared x/z (${point.x}, ${point.z}) by ${(drift * 1000).toFixed(1)}mm (>5mm migration assertion)`, evidence: { resolved: { x: placement.x, z: placement.z }, declared: { x: point.x, z: point.z }, furniture_id: anchor.furnitureId, face: anchor.face } });
+        issues.push({ level: 'error', code: 'furniture_face_mount_outside_face', entity: point.id, source, message: `${point.type} ${point.id} resolved mount position (${placement.x.toFixed(4)}, ${placement.z.toFixed(4)}) diverges from declared x/z (${point.x}, ${point.z}) by ${(drift * 1000).toFixed(1)}mm (>5mm migration assertion)`, evidence: { resolved: { x: placement.x, z: placement.z }, declared: { x: point.x, z: point.z }, furniture_id: anchor.furnitureId, face: anchor.face } });
       }
     }
     if (anchor.surfaceGap !== undefined && (anchor.surfaceGap < 0 || anchor.surfaceGap > 0.02)) {
-      issues.push({ level: 'error', code: 'furniture_face_mount_gap_invalid', entity: point.id, source, message: `night light ${point.id} surface_gap must be between 0 and 0.02m`, evidence: { surface_gap: anchor.surfaceGap, furniture_id: anchor.furnitureId } });
+      issues.push({ level: 'error', code: 'furniture_face_mount_gap_invalid', entity: point.id, source, message: `${point.type} ${point.id} surface_gap must be between 0 and 0.02m`, evidence: { surface_gap: anchor.surfaceGap, furniture_id: anchor.furnitureId } });
     }
     const host = placed.get(anchor.furnitureId);
     if (host && host.room !== point.room) {
-      issues.push({ level: 'warning', code: 'furniture_face_mount_room_mismatch', entity: point.id, source, message: `night light ${point.id} is assigned to ${point.room} but its furniture host is in ${host.room}`, evidence: { furniture_id: anchor.furnitureId, point_room: point.room, host_room: host.room } });
+      issues.push({ level: 'warning', code: 'furniture_face_mount_room_mismatch', entity: point.id, source, message: `${point.type} ${point.id} is assigned to ${point.room} but its furniture host is in ${host.room}`, evidence: { furniture_id: anchor.furnitureId, point_room: point.room, host_room: host.room } });
     }
   }
   return issues;

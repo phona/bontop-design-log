@@ -1635,8 +1635,9 @@ work_packages:
     payment_gate: GATE-120-COMPLETE
     # 对象 targets（issue #191）：= MODEL-PKG-120 的 scope 解析结果，唯一来源是链接 scope，
     # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-    # 来源：electrical(ids=light_balcony_dome/light_dining_pendant/light_living_dome/light_master_dome/light_parent_dome/light_child_dome/light_study_dome/light_corridor_1/light_entry_down/light_entry_foyer/light_kitchen_panel/night_guest_bed_side/night_guest_head/night_guest_door/night_living_north/night_living_mid/night_corridor) → 17。去重后共 17 个对象 id。
-    targets: [light_balcony_dome, light_child_dome, light_corridor_1, light_dining_pendant, light_entry_down, light_entry_foyer, light_kitchen_panel, light_living_dome, light_master_dome, light_parent_dome, light_study_dome, night_corridor, night_guest_bed_side, night_guest_door, night_guest_head, night_living_mid, night_living_north]
+    # 来源：electrical(ids=light_balcony_dome/light_dining_pendant/light_living_dome/light_master_dome/light_parent_dome/light_child_dome/light_study_dome/light_corridor_1/light_entry_down/light_entry_foyer/light_kitchen_panel/night_guest_bed_side/night_guest_head/night_guest_door/night_living_north/night_corridor) → 16。去重后共 16 个对象 id。
+    # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope 与本 targets。
+    targets: [light_balcony_dome, light_child_dome, light_corridor_1, light_dining_pendant, light_entry_down, light_entry_foyer, light_kitchen_panel, light_living_dome, light_master_dome, light_parent_dome, light_study_dome, night_corridor, night_guest_bed_side, night_guest_door, night_guest_head, night_living_north]
     acceptance_refs: [check_elec_continuity, check_elec_switch]
     checks:
       - id: SCH-120-01

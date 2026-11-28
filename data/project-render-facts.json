@@ -288,24 +288,6 @@
       "wallSide": "west"
     },
     {
-      "id": "night_living_mid",
-      "room": "living_dining",
-      "type": "night_light",
-      "position": {
-        "x": 11.42,
-        "y": 0.3,
-        "z": 4.8
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "mountAnchor": {
-        "kind": "furniture_face",
-        "furnitureId": "ld.entry_half_height_cabinet",
-        "face": "east",
-        "surfaceGap": 0.003
-      }
-    },
-    {
       "id": "night_corridor",
       "room": "living_dining",
       "type": "night_light",

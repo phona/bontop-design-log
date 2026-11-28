@@ -51,8 +51,8 @@ test('real electrical topology parses and lints', () => {
   const result = lint(topology, points);
   assert.equal(topology.circuits.length, 20); // DEC-2026-10-03-R1：25 路合并至 19 路；DEC-2026-10-04-R2：+外机专用回路；DEC-2026-10-05-R3：浴霸拆每卫一路（20→21）；DEC-2026-10-13-R5：删电视墙灯带整条 lighting_tv_ambient 回路（21→20）
   assert.equal(topology.controls.length, 9); // DEC-2026-10-12-R2 删 control_mbath_light / control_gbath_light 后 11→9
-  assert.equal(topology.circuits.filter((circuit) => circuit.purpose === 'lighting').flatMap((circuit) => circuit.member_point_ids).length, 17); // R15 起夜灯并入照明回路；R12 删除客卫 3 灯、R15 删除 NP-4b（24→20）；R1 删主卧两盏壁灯（20→18）；R2 删两卫平板灯（18→16）；DEC-2026-10-13-R5 删电视墙灯带（16→15）；DEC-2026-10-17-R20 照明两回路 +light_balcony_dome/+night_living_mid（15→17）
-  assert.equal(topology.circuits.filter((circuit) => circuit.purpose === 'ordinary_power').flatMap((circuit) => circuit.member_point_ids).length, 43); // 2026-10-05 R15 客房床头插座 ×2 并入 ordinary_power_parent_child（39→41）；DEC-2026-10-03-R1：+sock_living_tv_high +sock_kitchen_counter_east；DEC-2026-10-17-R20 +sock_waterbar/+sock_weakbox/+sock_kitchen_east_counter、−sock_parent_bed_l（41→43）
+  assert.equal(topology.circuits.filter((circuit) => circuit.purpose === 'lighting').flatMap((circuit) => circuit.member_point_ids).length, 16); // R15 起夜灯并入照明回路；R12 删除客卫 3 灯、R15 删除 NP-4b（24→20）；R1 删主卧两盏壁灯（20→18）；R2 删两卫平板灯（18→16）；DEC-2026-10-13-R5 删电视墙灯带（16→15）；DEC-2026-10-17-R20 照明两回路 +light_balcony_dome/+night_living_mid（15→17）；2026-11-28 用户裁定夜灯改插座，night_living_mid 改普通插座、移出照明回路（17→16）
+  assert.equal(topology.circuits.filter((circuit) => circuit.purpose === 'ordinary_power').flatMap((circuit) => circuit.member_point_ids).length, 44); // 2026-10-05 R15 客房床头插座 ×2 并入 ordinary_power_parent_child（39→41）；DEC-2026-10-03-R1：+sock_living_tv_high +sock_kitchen_counter_east；DEC-2026-10-17-R20 +sock_waterbar/+sock_weakbox/+sock_kitchen_east_counter、−sock_parent_bed_l（41→43）；2026-11-28 用户裁定夜灯改插座，night_living_mid 由照明回路移入 ordinary_power_living（43→44）
   assert.equal(result.counts.coveredPoints, 73); // R15 增起夜点与床头插座；R12 删除客卫 3 灯、R15 删除 NP-4b 后 79→75；R1 删两盏壁灯后 75→73；R2 删两卫平板灯后 73→71；DEC-2026-10-13-R5 删电视墙灯带后 71→70（switch 点不计 covered，故删 switch_mbath/switch_gbath 不影响本数）。床头双控 switch_guest_bed 非负载点，仍计未覆盖；DEC-2026-10-17-R20 −sock_kitchen_fridge/−sock_parent_bed_l、+6 新点入回路（fridge 换绑 sock_fridge_living、sock_waterbar、sock_weakbox、sock_kitchen_east_counter、light_balcony_dome、night_living_mid）70→74；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel（dedicated_bath_heater_gbath 成员）74→73
   assert.equal(result.errors.length, 0);
   assert.ok(result.warnings.length > 0);
@@ -136,7 +136,7 @@ const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   light_entry_foyer: 'lighting_entry_base',
   night_guest_door: 'lighting_entry_base',
   night_living_north: 'lighting_entry_base',
-  night_living_mid: 'lighting_entry_base',
+  night_living_mid: 'ordinary_power_living', // 2026-11-28 用户裁定夜灯改插座：由 lighting_entry_base 移入 ordinary_power_living
   night_corridor: 'lighting_entry_base',
   sock_guest_bed_l: 'ordinary_power_parent_child',
   sock_guest_bed_r: 'ordinary_power_parent_child',

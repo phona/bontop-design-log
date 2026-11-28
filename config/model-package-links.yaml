@@ -230,9 +230,10 @@ links:
     # → pendant）：删/改点位类型必须同步本文件，否则 assertSelector 抛错、/api/project 500。
     # 现在 ceiling_light 是在役类型（餐厅半吸顶）；dome 为客厅主灯与其余吸顶灯。
     # 2026-11-10（issue #191）：原灯具词汇表 types:[ceiling_light, dome, downlight,
-    # night_light] 解析成这 17 个在役灯具点位 id（ceiling_light 1 + dome 6 +
-    # downlight 4 + night_light 6）。以后新增灯具不再自动进 scope，须显式加 id。
-    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_entry_down, light_entry_foyer, light_kitchen_panel, night_guest_bed_side, night_guest_head, night_guest_door, night_living_north, night_living_mid, night_corridor]}}]
+    # night_light] 解析成这 16 个在役灯具点位 id（ceiling_light 1 + dome 6 +
+    # downlight 4 + night_light 5）。以后新增灯具不再自动进 scope，须显式加 id。
+    # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope。
+    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_entry_down, light_entry_foyer, light_kitchen_panel, night_guest_bed_side, night_guest_head, night_guest_door, night_living_north, night_corridor]}}]
   - id: MODEL-PKG-125
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-125}

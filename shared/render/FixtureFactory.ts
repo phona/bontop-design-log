@@ -768,10 +768,13 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-11-28 用户委托助手定（圆几）：有小孩、无尖角；厅中悬浮沙发配圆几无固定朝向、
+    // 好挪动。圆形台面直径 0.7m（与旧方几 0.7×0.7 同 AABB，空间校验不受影响），
+    // 圆柱底座直径 0.5m。目录尺寸仍记 0.7×0.7（直径口径）。
     type: 'coffee_table',
     parts: [
-      { shape: 'box', size: [0.7, 0.04, 0.7], position: [0, 0.4, 0], color: '#3a2f26' },
-      { shape: 'box', size: [0.5, 0.38, 0.5], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4 },
+      { shape: 'cylinder', size: [0.35, 0.04, 0.35], position: [0, 0.4, 0], color: '#3a2f26' },
+      { shape: 'cylinder', size: [0.25, 0.38, 0.25], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4 },
     ],
   },
   {

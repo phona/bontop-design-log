@@ -79,7 +79,10 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
   { routeId: 'strong-power-living-west-wall', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 1.36m' },
   { routeId: 'strong-power-living-gateway', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 2.35m' },
   { routeId: 'strong-power-living-robot', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 4.42m' },
-  { routeId: 'strong-power-child', furnitureId: 'bnw.wardrobe_180', note: '穿入 2.49m' },
+  // 2026-11-28 用户委托助手定：儿童房书桌插座改走吊顶（strong-power-child 由垫层
+  // floor_branch_candidate 改 conduit，北行穿 w_nw_south 进南墙边吊、边吊内西行、
+  // 沿 w_mbath_east 贴墙下引），不再垫层东行穿 bnw.wardrobe_180——
+  // strong-power-child ↔ bnw.wardrobe_180 穿入 2.49m 的登记随旧垫层走法删除。
   { routeId: 'strong-power-mbath-service', furnitureId: 'mb.washbasin_cabinet', note: '穿入 0.85m' },
   // 2026-11-28 业主裁定 A2：冰箱专线改走地面开槽（不经客卫、不走吊顶），
   // strong-ded-fridge-living ↔ gbath.vanity 穿入 0.43m 的登记随旧吊顶走法删除。
@@ -336,8 +339,15 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 // child-door 中心距 0.029m 消失）、冷凝水/灯线管旧段号 1 处。另 must_fix 侧
 // route_overlap 净 0（A5 净水器支管 +1、A3 弱电改道 −1 相抵），上限不动。
 // 三口径（无 layout / realContext / verify:mep 全上下文）实测均为 75，共享上限同步抬至 75。
+// 2026-11-28 家具/走线委托实施：route_overlap 75→77（净 +2）。新增 2 处——夜灯插座
+// strong-light-entry-night-mid 改走吊顶：走廊轴 corridor_axis（z=4.6）东行段（segment #2）
+// 与回风管 return-air-living / return-air-dining 的 segment #4 各 1 处（中心距 0.078m，
+// 与 B3 回风行北移后 16 处同口径：平面包络擦过、标高分离——线管 y=2.55、回风管 y=2.72，
+// lint 按平面包络近似报重叠，实为上下层错开）；儿童房书桌插座 strong-power-child 改走吊顶
+// 未新增重叠（边吊内西行与沿墙北行段与既有儿童房管线无包络相交）。三口径实测均为 77，
+// 共享上限同步抬至 77。
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
-  route_overlap: 75,
+  route_overlap: 77,
   route_clearance_unverified: 38,
   route_overlap_declared_trunk: 16,
   bay_sill_crossing_declared: 11,
@@ -378,9 +388,14 @@ const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
 // 2026-11-16 强电关系化 6→9（gap-2 斜段拆分新增 3 条：strong-light-master、
 // strong-light-bedrooms-master-bed-north、strong-light-bedrooms-child-door）。
 const UNSUPPORTED_SPAN_CEILING = 9;
-// 最长无依托段上限（strong-power-child 现值 2.04m；只许缩短）。
+// 最长无依托段上限（只许缩短；增长须显式登记并写清原因）。
 // 2026-11-14 全带泵重画 3.82m→2.04m（客厅 3.82m 斜段消除）。
-const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.04;
+// 2026-11-28 家具/走线委托实施：2.04→2.05——儿童房书桌插座 strong-power-child 改走吊顶后
+// 其 2.04m 无依托段消除（新吊顶路径全程有依托），但夜灯插座 strong-light-entry-night-mid
+// 改走吊顶后、由边吊 2.55m 竖直下引至半高柜东脸插座 0.30m，2.05m 竖直段无依托（lint 不建模
+// 家具为依托，物理上贴柜面、有柜体依托；见该路由 reason 登记的已知缺口），成为新的最长段。
+// 该 2.05m 为柜面插座吊顶供线的固有值（层高 2.55→插座 0.30），无法再缩短而不改设计。
+const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.05;
 function assertKnownRouteIds(routes: ReadonlyArray<{ id: string }>, where: string): void {
   for (const route of routes) {
     assert.ok(KNOWN_ROUTE_IDS.has(route.id), `${where} 出现未登记的新路线 ${route.id}：须显式登记并写清原因`);

@@ -324,7 +324,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
   assert.equal(takeoff.coverage.routedPointIds.length, 105); // 2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
-  assert.equal(takeoff.coverage.byType.socket?.routed, 36); // DEC-2026-10-17-R20：删 sock_kitchen_fridge / sock_parent_bed_l（原 routed）后 34→32；同批走线专项 sock_fridge_living / sock_waterbar / sock_weakbox / sock_kitchen_east_counter 四个插座点位随新路线进入 routed 32→36
+  assert.equal(takeoff.coverage.byType.socket?.routed, 37); // DEC-2026-10-17-R20：删 sock_kitchen_fridge / sock_parent_bed_l（原 routed）后 34→32；同批走线专项 sock_fridge_living / sock_waterbar / sock_weakbox / sock_kitchen_east_counter 四个插座点位随新路线进入 routed 32→36；2026-11-28 家具/走线委托实施：夜灯点位 night_living_mid 改为普通插座（仍为 strong-light-entry-night-mid 路由端点），socket 桶 36→37（夜灯桶相应 −1，总 routed 105 不变）
   assert.equal(takeoff.coverage.byType.faucet?.routed, 6); // 2026-11-27 PR #270：faucet_robot_dock 随进水支路进入 routed，5→6
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
@@ -377,7 +377,7 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 76); // DEC-2026-10-27-R01 删 switch_parent_bed 开关底盒 78→77；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel 强电底盒 77→76； // DEC-2026-10-12-R2 删 switch_mbath/switch_gbath 两个开关底盒后 77→75；DEC-2026-10-17-R20 +sock_waterbar/+sock_weakbox/+sock_kitchen_east_counter 三个强电底盒（sock_fridge_living 换位 sock_kitchen_fridge 净 0；弱电 net_master_ap 与灯具点位不占强电底盒）75→78
+  assert.equal(takeoff.devices.boxes, 77); // DEC-2026-10-27-R01 删 switch_parent_bed 开关底盒 78→77；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel 强电底盒 77→76；2026-11-28 家具/走线委托实施：夜灯点位 night_living_mid 改为普通插座，新增 1 只强电底盒（插座需 86 底盒，夜灯贴柜面挂载不占底盒），76→77； // DEC-2026-10-12-R2 删 switch_mbath/switch_gbath 两个开关底盒后 77→75；DEC-2026-10-17-R20 +sock_waterbar/+sock_weakbox/+sock_kitchen_east_counter 三个强电底盒（sock_fridge_living 换位 sock_kitchen_fridge 净 0；弱电 net_master_ap 与灯具点位不占强电底盒）75→78
   // 28 = ceil((20 回路 + 2P 进线 + 1 SPD) × 1.2)；DEC-2026-10-13-R5 删电视墙灯带整条照明回路后 21→20 路，模数 29→28、断路器 21→20
   assert.equal(takeoff.devices.panelModules, Math.ceil((20 + 2 + 1) * 1.2));
   assert.equal(takeoff.devices.breakers.total, 20);

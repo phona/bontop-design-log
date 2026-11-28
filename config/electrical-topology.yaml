@@ -48,11 +48,11 @@ circuits:
     panel_id: panel_strong
     purpose: lighting
     status: confirmed
-    member_point_ids: [light_corridor_1, light_entry_down, light_entry_foyer, night_guest_door, night_living_north, night_corridor, night_living_mid]
-    capacity: "≤0.4kW（3 日常灯 + 4 起夜低位灯）"
+    member_point_ids: [light_corridor_1, light_entry_down, light_entry_foyer, night_guest_door, night_living_north, night_corridor]
+    capacity: "≤0.4kW（3 日常灯 + 3 起夜低位灯）"
     wire_size: "1.5mm²(φ16)"
     breaker: "C16A"
-    note: "2026-11-07 issue #98 S3：点位侧 circuit 字段退役，成员关系以本表 member_point_ids 为唯一源（原电气侧声明值 entry_base，走廊/入户筒灯）；DEC-2026-10-17-R20 新增 night_living_mid（客厅起夜链 6m 断链补点）"
+    note: "2026-11-07 issue #98 S3：点位侧 circuit 字段退役，成员关系以本表 member_point_ids 为唯一源（原电气侧声明值 entry_base，走廊/入户筒灯）；DEC-2026-10-17-R20 新增 night_living_mid（客厅起夜链 6m 断链补点）；2026-11-28 用户裁定夜灯改插座，night_living_mid 改普通插座、移出本回路（入 ordinary_power_living），起夜链回 6m 断链状态"
   # DEC-2026-10-03-R1：原 lighting_master_dome / lighting_parent_dome / lighting_child_dome / lighting_study_dome /
   # lighting_kitchen_panel / lighting_mbath_panel / lighting_gbath_panel 七路合并为本路（GB 55038 7.4.4 类型级要求，
   # 不强制每房独立）。受控关系仍由 controls 逐开关绑定，合并不改变任何开关功能。
@@ -165,11 +165,11 @@ circuits:
     panel_id: panel_strong
     purpose: ordinary_power
     status: proposed
-    member_point_ids: [sock_living_tv, sock_living_sofa_l, sock_living_sofa_r, sock_living_table, sock_living_water, sock_living_curtain, sock_living_drying, sock_gateway, sock_living_tv_led, sock_living_robot, sock_living_tv_high, sock_waterbar, sock_weakbox]
+    member_point_ids: [sock_living_tv, sock_living_sofa_l, sock_living_sofa_r, sock_living_table, sock_living_water, sock_living_curtain, sock_living_drying, sock_gateway, sock_living_tv_led, sock_living_robot, sock_living_tv_high, sock_waterbar, sock_weakbox, night_living_mid]
     capacity: "≈2.6kW（含水吧台面电器 ≈0.6kW）"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "客餐厅普通电源（含网关与电视氛围灯带，2026-09-07-056 补入；DEC-2026-09-09-R1 补扫地机基站柜内位；DEC-2026-10-03-R1 补 sock_living_tv_high 电视/音响高位取电）；现场分组待交底；DEC-2026-10-17-R20 补 sock_waterbar（水吧 S1+EM450+1 预留）；sock_living_water 语义改除湿机/吸尘器 utility 位（原饮水机服务对象迁水吧）"
+    note: "客餐厅普通电源（含网关与电视氛围灯带，2026-09-07-056 补入；DEC-2026-09-09-R1 补扫地机基站柜内位；DEC-2026-10-03-R1 补 sock_living_tv_high 电视/音响高位取电）；现场分组待交底；DEC-2026-10-17-R20 补 sock_waterbar（水吧 S1+EM450+1 预留）；sock_living_water 语义改除湿机/吸尘器 utility 位（原饮水机服务对象迁水吧）；2026-11-28 用户裁定夜灯改插座，night_living_mid 由起夜灯改普通插座、由 lighting_entry_base 移入本回路（入户半高柜东脸，h=0.30）"
   # DEC-2026-10-03-R1：原 ordinary_power_bedrooms（14 点位共一个 C20 支路）拆为三段，
   # 按房分路（GB 55038 7.4.4 按其他功能用房分路）。
   # 2026-10-05 B5-A 已收口（DEC-2026-10-05-R13，业主选"改道"）：ordinary_power_study 由客房改道到书房，

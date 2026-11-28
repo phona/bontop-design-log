@@ -163,7 +163,12 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   //    弱电↔书房衣柜踏步 2.26m 碰撞消除；endpoint_inaccessible 1→0：A5 洗碗机插座
   //    东移 20 公分出机身；route_overlap 53 不变：A3 −1 与 A5 +1 相抵；其余码不变）。
   //    这是几何变了以后的实算钉，不是放宽上限。
-  assert.equal(mep.counts.errors, 64, `verify:mep must_fix errors 应为 64，实际 ${mep.counts.errors}`);
+  //    2026-11-28 家具/走线委托实施：64→65（unsupported_span 3→4：夜灯插座
+  //    strong-light-entry-night-mid 由垫层改走吊顶 conduit，末段贴半高柜东脸竖直下引
+  //    2.05m（2.55→0.30），lint 仅认吊顶/墙/地面为支撑、不认家具面，故报
+  //    unsupported_span——为 lint 模型缺口（贴柜下引有实体依托），非设计缺陷，
+  //    见路由 reason 接受记录；其余码不变）。这是几何变了以后的实算钉，不是放宽上限。
+  assert.equal(mep.counts.errors, 65, `verify:mep must_fix errors 应为 65，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 
@@ -332,7 +337,7 @@ test('文档不许再把 2026-09-07 的快照当现行基线', () => {
   // 旧基线 0 error / 22 warning、15 条已接受项、68 条路线 / 13 个吊顶分区、13 处穿墙点
   assert.equal(/0 error \/ 22 warning/.test(guidance), false, '§6 的旧基线「0 error / 22 warning」必须已替换为实跑口径');
   assert.equal(/68 条路线/.test(guidance), false, '§0 不许再出现旧口径 68 条路线');
-  assert.match(guidance, /涉及\s*\*\*37 条路线 \/ 16 个吊顶分区\*\*/); // 2026-11-28 9 条拍板实施对账后现值 37/16（A2 −2、A3 −1、B2 转区净 0；2026-11-27 自家设计走一轮对账后现值 39/15；2026-11-26/27 量房回填 38/14；干湿分离放弃后 strong-power-mbath-service 新入 ceiling_master_bath 涉及集合，+1 路线/+1 分区；此前 38/14 为漏记，文档 prose 链已补记，见 §0 测试）。
+  assert.match(guidance, /涉及\s*\*\*38 条路线 \/ 16 个吊顶分区\*\*/); // 2026-11-28 家具/走线委托实施对账后现值 38/16（夜灯插座 strong-light-entry-night-mid 由垫层改走吊顶 conduit、新入涉及集合，37→38；2026-11-28 9 条拍板实施对账后现值 37/16（A2 −2、A3 −1、B2 转区净 0；2026-11-27 自家设计走一轮对账后现值 39/15；2026-11-26/27 量房回填 38/14；干湿分离放弃后 strong-power-mbath-service 新入 ceiling_master_bath 涉及集合，+1 路线/+1 分区；此前 38/14 为漏记，文档 prose 链已补记，见 §0 测试）。
   // 注意：本行只钉「文档不是 2026-09-07 旧快照」，不等同于「文档与实算一致」——与实算一致由 §0 测试钉住。
   // DEC-2026-10-28-R05：三个旧 curtain_box_* 分区退出涉及集合，分区数合法回到 13（16→13），旧快照守卫改钉路线数
   assert.equal(/68 条路线/.test(guidance), false, '§0 不许再出现旧口径 68 条路线');

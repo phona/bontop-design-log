@@ -492,12 +492,12 @@
   room: bedroom_nw
   type: floor_socket
   absolute: true
-  host_intent: "儿童房书桌位地插（西/北玻璃幕不可挂载，落地走线）"
+  host_intent: "儿童房书桌位地插（西/北玻璃幕不可挂载；供线走吊顶+贴墙下引至地插）"
   x: 2.90
   z: 3.00
   height: 0.02
   count: 2
-  note: "儿童房书桌位（B案 2026-08-21 书桌移西墙玻璃旁；西/北墙均玻璃幕不可挂载，改地插走地面，同客厅地插口径）；状态依据：B案 2026-08-21 书桌地插归入 topology 回路 ordinary_power_parent_child→inferred；西/北玻璃幕不可挂载改落地走线为设计值未实测"
+  note: "儿童房书桌位（B案 2026-08-21 书桌移西墙玻璃旁；西/北墙均玻璃幕不可挂载，仍为地插）；2026-11-28 用户委托助手定（走线原则：能走吊顶入户不打洞开槽）：供线改走吊顶——自走廊吊顶北行穿 w_nw_south 进儿童房南墙边吊，边吊内西行、沿 w_mbath_east 墙脸北行、贴墙竖直下引至地插（路由 strong-power-child），全程吊顶空腔+贴墙、无垫层段；旧垫层穿 w_strip_east 口径作废。状态依据：B案 2026-08-21 书桌地插归入 topology 回路 ordinary_power_parent_child→inferred；西/北玻璃幕不可挂载改地插为设计值未实测"
   status: inferred
 
 - id: net_child
@@ -508,7 +508,7 @@
   x: 2.90
   z: 3.00
   height: 0.02
-  note: "儿童房网口（B案 2026-08-21 随书桌移西墙，地插走地面）；状态依据：儿童房书桌网口，随 sock_child_desk 同位（B案 2026-08-21 随书桌移西墙落地走线）→inferred；弱电不计入强电回路，位置随书桌为设计值未实测"
+  note: "儿童房网口（B案 2026-08-21 随书桌移西墙，随 sock_child_desk 同位；2026-11-28 供线改走吊顶，见 sock_child_desk）；状态依据：儿童房书桌网口，随 sock_child_desk 同位（B案 2026-08-21 随书桌移西墙）→inferred；弱电不计入强电回路，位置随书桌为设计值未实测"
   status: inferred
 
 - id: switch_child
@@ -1506,7 +1506,7 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-17-R20（起夜链中位补点，真挂载 entry_half_height_cabinet）
   status: inferred
   room: living_dining
-  type: night_light
+  type: socket
   mount:
     furniture_id: "ld.entry_half_height_cabinet"
     face: east
@@ -1514,7 +1514,8 @@
     face_offset: 0.005
     surface_gap: 0.003
   height: 0.30
-  note: "起夜链中位补点（DEC-2026-10-17-R20）：night_living_north (13.40,5.10)→night_corridor (7.45,5.55) 之间约 6m 无低位引导，起夜主路径（客房门→走廊口）断链；吸附 entry_half_height_cabinet 东脸北端（面朝东侧主通道），仿 night_corridor (NP-5) 口径；固定方式/暗藏供电/感应朝向待柜体深化，site_pending。furniture_id 按稳定对象 id 绑定（issue #98 全屋 placed 家具已带 id，房间内重排不改 id，不再依赖 placed 序号）：宿主为 config/house.yaml living_dining 的 entry_half_height_cabinet，id ld.entry_half_height_cabinet；2026-10-25 DEC-2026-10-25-R01：随半高柜西移至东脸 11.415+0.005=11.42，z 不变。2026-11-07 issue #98 S2：mount_anchor（身份注记 + 手写 x/z 人工同步）升级为真挂载定位声明 mount——along=1.45 自东脸轴南端（z=3.35）向北累计、face_offset=0.005 系 R01 手工同步遗留（东脸 11.415+0.005=11.42，S2 显式化登记，柜体深化时可归零），surface_gap 0.003 缝隙由 NightLightGeometry 灯体偏移沿用；宿主移动灯自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除（断言期逐点证明解析结果 == 声明值），平面位置只有解算器一个来源。"
+  count: 1
+  note: "2026-11-28 用户裁定（夜灯改插座）：本点由起夜灯改为普通插座，不再硬接夜灯——不绑死功能性，插什么夜灯（或别的电器）由用户日后定，坏了拔下来换、不动线，增加可维护性。位置不变，仍吸附 entry_half_height_cabinet 东脸北端（面朝东侧主通道），供线改走吊顶（ordinary_power_living 回路，路由 strong-light-entry-night-mid 改走廊枢纽供线）；起夜链因此回到 R20 前的约 6m 断链状态（night_living_north→night_corridor 之间无中位灯），为该裁定的接受代价。原起夜链中位补点（DEC-2026-10-17-R20）：night_living_north (13.40,5.10)→night_corridor (7.45,5.55) 之间约 6m 无低位引导，起夜主路径（客房门→走廊口）断链；仿 night_corridor (NP-5) 口径。2026-10-25 DEC-2026-10-25-R01：随半高柜西移至东脸 11.415+0.005=11.42，z 不变。2026-11-07 issue #98 S2：mount_anchor 升级为真挂载定位声明 mount——along=1.45 自东脸轴南端（z=3.35）向北累计、face_offset=0.005 系 R01 手工同步遗留（S2 显式化登记，柜体深化时可归零），surface_gap 0.003 为灯体偏移沿用、插座沿用为安装缝；宿主移动插座自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除，平面位置只有解算器一个来源。"
 
 # 起夜路径 NP-5（主走廊）
 - id: night_corridor

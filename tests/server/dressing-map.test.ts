@@ -182,12 +182,14 @@ test('灯光摆放单：沿墙/挂载起夜灯输出解算坐标，不再是 (�
     assert.ok(match, `${id} 的位置列必须是数值坐标（当前行：${row}）`);
     return `(${match[1]}, ${match[2]})`;
   };
-  // 三件历史报告点：位置来自墙锚 / 家具挂载的单一解算（config note 明言平面位置
+  // 两件历史报告点：位置来自墙锚 / 家具挂载的单一解算（config note 明言平面位置
   // 只有解算器一个来源）；期望值由同一解算器独立复算、按地图的坐标显示格式
   // （3 位小数、去浮点尾巴）拼出，验的是「地图把解算坐标印进正确的行」，
   // 解算本身由 resolver-baseline 覆盖。
+  // 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座，不再是灯具点位，
+  // 移出本表（原三件→两件）。
   const formatCoord = (value: number): string => String(Number(value.toFixed(3)));
-  for (const id of ['night_guest_head', 'night_living_mid', 'night_corridor']) {
+  for (const id of ['night_guest_head', 'night_corridor']) {
     const point = lights.find((candidate) => candidate.id === id);
     assert.ok(point, `${id} must be declared in config/electrical.yaml`);
     const { placement } = resolvePointPlacementInWalls(point, context.pointWalls, context.mountHosts, context.pointSiblings);

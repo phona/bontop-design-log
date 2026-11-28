@@ -80,10 +80,13 @@ const REFRIGERANT_AXIS_IDS = [
   'refrigerant-study',
   'refrigerant-child',
 ] as const;
-/** 本批迁移新增的 28 条轴路由（强电：专用 4 + 照明 9 + 普通 15；均引用 axes 表——
- *  C4b 实算：axes 表缺失时与原 20 条同断，合计 48 条）。
+/** 本批迁移新增的 29 条轴路由（强电：专用 4 + 照明 10 + 普通 15；均引用 axes 表——
+ *  C4b 实算：axes 表缺失时与原 20 条同断，合计 49 条）。
  *  2026-11-28 业主裁定 A2：strong-ded-fridge-living 冰箱专线改地面开槽，via 全为字面
- *  axis_run 步、不查 axes 表，退出本表（强电 37→36）；该路由的轴表依赖随旧吊顶路由作废。 */
+ *  axis_run 步、不查 axes 表，退出本表（强电 37→36）；该路由的轴表依赖随旧吊顶路由作废。
+ *  2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 夜灯改插座后改走吊顶
+ *  conduit，via 用 axis_jog + axis_run（走廊轴 corridor_axis），查 axes 表，加入本表
+ *  （照明 9→10、强电 36→37）。 */
 const NEW_STRONG_AXIS_IDS = [
   'strong-ded-bathheaters-gbath',
   'strong-ded-bathheaters-mbath',
@@ -93,6 +96,7 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-light-child',
   'strong-light-corridor',
   'strong-light-entry-base',
+  'strong-light-entry-night-mid', // 2026-11-28 家具/走线委托实施：夜灯改插座后路由改走吊顶 conduit，via 用 axis_jog + axis_run（走廊轴 corridor_axis），查 axes 表
   'strong-light-kitchen',
   'strong-light-living',
   'strong-light-master',
@@ -114,10 +118,10 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-power-study',
   'strong-power-waterbar',
 ] as const;
-/** 全部 48 条轴路由（强电 36 + 弱电 7 + 冷媒 5；issue #243 统一协议后 axes 表缺失即全断）。 */
+/** 全部 49 条轴路由（强电 37 + 弱电 7 + 冷媒 5；issue #243 统一协议后 axes 表缺失即全断）。 */
 const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...REFRIGERANT_AXIS_IDS] as const;
-/** 进算量的轴路由（强电 36 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
- *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 43 条）。 */
+/** 进算量的轴路由（强电 37 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
+ *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 44 条）。 */
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
   'strong-main': ['axis_jog', 'axis_run'],
@@ -752,7 +756,7 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 48 条轴路由 unresolved、其余 91 条照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 49 条轴路由 unresolved、其余 90 条照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
@@ -760,24 +764,24 @@ test('C4b：真实配置反例——axes 表缺失时 48 条轴路由 unresolved
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 48 条轴路由 unresolved（强电 36 + 弱电 7 + 冷媒 5）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 49 条轴路由 unresolved（强电 37 + 弱电 7 + 冷媒 5）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 48, '其余路由须照常解出');
-  // lint：48 条各报一条 endpoint_unresolved error。
+  assert.equal(after.report.resolved, before.report.total - 49, '其余路由须照常解出');
+  // lint：49 条各报一条 endpoint_unresolved error。
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 48, 'lint 须报 48 条 endpoint_unresolved');
+  assert.equal(endpointErrors.length, 49, 'lint 须报 49 条 endpoint_unresolved');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
-  // takeoff：broken 的新 unresolved 恰好为 43 条（kind error）。
+  // takeoff：broken 的新 unresolved 恰好为 44 条（kind error）。
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 43 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 44 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
   // DXF：errors 点名 broken 路由且不含其几何；健康 DXF 无 errors 且含切片路由。
   // labels:'ascii'（utf8 模式写 route.label 中文名，id 只作 fallback；ascii 模式显式用 id）。
   const dxfInput = (coord: MepCoordination) => ({
@@ -786,7 +790,7 @@ test('C4b：真实配置反例——axes 表缺失时 48 条轴路由 unresolved
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 48, 'DXF 须报 48 条路由错误');
+  assert.equal(brokenDxf.errors.length, 49, 'DXF 须报 49 条路由错误');
   // 子串匹配会把 healthy 长 id（如 strong-power-living-sofa-l）误判为 broken 的
   // strong-power-living：须按 token 边界匹配（前后都不是 id 字符）。
   const dxfHasToken = (text: string, id: string): boolean => {
