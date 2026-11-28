@@ -217,11 +217,10 @@ plans:
         # 本列只登记开发商孔，不产生 MEP 路线穿墙声明（penetration 计数不变）。
         # 2026-11-27 自家设计走一轮：每孔加 serves_route（设计声明，infer）记对应冷媒路由——
         # H1→refrigerant-study、H4→refrigerant-trunk、H5→refrigerant-child、H6/H7→refrigerant-master；
-        # H2 本轮设计无路由过梁（最近路由 1.26m）记 null，H3 作废记 null。serves_route 只登记
-        # 对应关系，不产生穿墙声明，penetration 计数不变。
+        # H2 本轮设计无路由过梁（最近路由 1.26m）记 null，H3 2026-11-28 业主裁定恢复为 inferred（见本孔 note），serves_route 仍记 null（待现场定位定对应管路）。
         # 2026-11-27 业主确认修正：照片 #5（深灰墙）实为东南卧室门梁，入户花园无预留孔
-        # （H1 改登记）；H6/H7 为主卧两垂直梁；H3 宿主墙 w_balc_east 为待拆隔断，随墙作废
-        # （status void，留墓碑不删）。登记 7 处，可用 6 处。
+        # （H1 改登记）；H6/H7 为主卧两垂直梁；H3 宿主墙 w_balc_east 为待拆隔断，2026-11-27 曾随墙作废（status void），
+        # 2026-11-28 业主裁定恢复为 inferred（孔确实存在，就算改门也得打，不然外机管子进不来）。登记 7 处，可用 7 处。
         - id: hole_bedroom_se_door_beam
           status: inferred
           room: bedroom_se
@@ -247,7 +246,7 @@ plans:
           survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔对应管路；不得据此开孔或穿梁。"
           serves_route: null
         - id: hole_kitchen_balcony_door_wall
-          status: void
+          status: inferred
           room: kitchen
           host: "厨房西墙阳台门上方墙（d_kit_balc 门顶墙，x=7.50）"
           position: { x: 7.50, z: 1.88, y: 2.65 }
@@ -255,8 +254,8 @@ plans:
           source: survey/photos/ac_hole_balcony_room_beam_and_wall_20261127.jpg
           uncertainty_m: 0.3
           not_for_construction: true
-          note: "作废 2026-11-27（业主确认）：宿主墙 w_balc_east 为开发商仅为标记赠送面积而砌的隔断，待拆除，阳台门 d_kit_balc 并不存在；本孔随墙作废，不再定位、不再计入可用孔。厨房可用预留孔只剩 H2（hole_kitchen_north_beam）。原登记：阳台门上方墙孔，门洞 z 1.36..2.40、中心 z=1.88，孔取门顶上方 y=2.65（板底 2.91 以下）。同张照片亦见梁孔（hole_kitchen_north_beam，计一次）。serves_route=null（作废孔，无对应路由）。"
-          survey_confirmation: "本孔已作废，不再现场定位；作废依据为 2026-11-27 业主确认（隔断待拆、无阳台门）。"
+          note: "作废 2026-11-27（业主确认）：宿主墙 w_balc_east 为开发商仅为标记赠送面积而砌的隔断，待拆除，阳台门 d_kit_balc 并不存在；本孔随墙作废，不再定位、不再计入可用孔。厨房可用预留孔只剩 H2（hole_kitchen_north_beam）。原登记：阳台门上方墙孔，门洞 z 1.36..2.40、中心 z=1.88，孔取门顶上方 y=2.65（板底 2.91 以下）。同张照片亦见梁孔（hole_kitchen_north_beam，计一次）。serves_route=null（作废孔，无对应路由）。2026-11-28 业主裁定 B4 修正：上述作废结论作废——H3 确实存在且必须保留，就算改门也得打，不然外机管子进不来；status 由 void 恢复为 inferred，精确位置与对应管路待经销商/厂家现场定位时确认；serves_route 仍记 null。"
+          survey_confirmation: "经销商/厂家现场定位时确认本孔对应管路与精确位置；不得据此开孔或穿梁。"
           serves_route: null
         - id: hole_corridor_beam_near
           status: inferred
@@ -433,12 +432,12 @@ plans:
         - id: return_living
           status: inferred
           system: return_air
-          position: { x: 10.95, y: 2.49, z: 4.725 }
+          position: { x: 10.95, y: 2.49, z: 4.6775 }
           mount_face: bottom
           length: 1.0
           render_style: linear_slot
           finish: matte_black
-          reason: "DEC-2026-10-07-R03 历史位置 x=12.60；DEC-2026-10-18-R01/R02 历史候选 x=11.40/12.00；DEC-2026-10-19-R01 将回风行独立居中调整至 x=10.95，回风排两中心平均 x=10.30。底面后侧回风/滤网/检修一体格栅仅属 71T2，长度 1.0m，linear_slot；R03历史下出风行z=4.85，R04当前下出风/回风行z=5.125/4.725。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压、回风底回/侧回接口及检修尺寸均 site_pending；铰接回检一体，滤网及内机经格栅维护。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。"
+          reason: "DEC-2026-10-07-R03 历史位置 x=12.60；DEC-2026-10-18-R01/R02 历史候选 x=11.40/12.00；DEC-2026-10-19-R01 将回风行独立居中调整至 x=10.95，回风排两中心平均 x=10.30。底面后侧回风/滤网/检修一体格栅仅属 71T2，长度 1.0m，linear_slot；R03历史下出风行z=4.85，R04当前下出风/回风行z=5.125/4.725。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压、回风底回/侧回接口及检修尺寸均 site_pending；铰接回检一体，滤网及内机经格栅维护。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: supply_dining
           status: inferred
           system: supply_air
@@ -451,30 +450,30 @@ plans:
         - id: supply_living_bottom
           status: inferred
           system: supply_air
-          position: { x: 12.00, y: 2.50, z: 5.125 }
+          position: { x: 12.00, y: 2.50, z: 5.0775 }
           mount_face: bottom
           length: 0.9
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 历史下出风位置与 ac_living 机身轴 x=10.30 对齐；DEC-2026-10-18-R02 历史候选 x=10.90。DEC-2026-10-19-R01 按业主纠正将下出风排独立居中，当前 x=12.00；餐厅/客厅两下出风中心平均 x=10.30，与回风排各自居中。与R03历史回风行z=4.45分列；R04当前供/回风行z=5.125/4.725，长度0.90m。段间与段端由 LD-deco-supply-* 封闭装饰段同款延续。合同附件出风名义 1000×150；有效面积/静压/风速按风量核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。"
+          reason: "DEC-2026-10-07-R03 历史下出风位置与 ac_living 机身轴 x=10.30 对齐；DEC-2026-10-18-R02 历史候选 x=10.90。DEC-2026-10-19-R01 按业主纠正将下出风排独立居中，当前 x=12.00；餐厅/客厅两下出风中心平均 x=10.30，与回风排各自居中。与R03历史回风行z=4.45分列；R04当前供/回风行z=5.125/4.725，长度0.90m。段间与段端由 LD-deco-supply-* 封闭装饰段同款延续。合同附件出风名义 1000×150；有效面积/静压/风速按风量核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: supply_dining_bottom
           status: inferred
           system: supply_air
-          position: { x: 8.60, y: 2.50, z: 5.125 }
+          position: { x: 8.60, y: 2.50, z: 5.0775 }
           mount_face: bottom
           length: 0.9
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 三层线语言：底面前侧下出风功能段，只属 42T2（旋转 180°）双出风第二出口（历史位置与 ac_dining 机身轴 x=8.00 对齐；y=2.50 边吊底面，与客厅下出风同z=4.85轴线、等宽0.9m为R03历史；R04当前下出风行z=5.125）。DEC-2026-10-18-R02 候选 x=8.60；DEC-2026-10-19-R01 保持餐厅端子 x=8.60，并将下出风排与回风排分别居中于 x=10.30。段间与段端由 LD-deco-supply-* 封闭装饰段延续。合同附件出风名义 750×150；有效面积/静压/风速与旋转 180° 允许性按厂家图核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。"
+          reason: "DEC-2026-10-07-R03 三层线语言：底面前侧下出风功能段，只属 42T2（旋转 180°）双出风第二出口（历史位置与 ac_dining 机身轴 x=8.00 对齐；y=2.50 边吊底面，与客厅下出风同z=4.85轴线、等宽0.9m为R03历史；R04当前下出风行z=5.125）。DEC-2026-10-18-R02 候选 x=8.60；DEC-2026-10-19-R01 保持餐厅端子 x=8.60，并将下出风排与回风排分别居中于 x=10.30。段间与段端由 LD-deco-supply-* 封闭装饰段延续。合同附件出风名义 750×150；有效面积/静压/风速与旋转 180° 允许性按厂家图核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: return_dining
           status: inferred
           system: return_air
-          position: { x: 9.65, y: 2.49, z: 4.725 }
+          position: { x: 9.65, y: 2.49, z: 4.6775 }
           mount_face: bottom
           length: 0.9
           render_style: linear_slot
           finish: matte_black
-          reason: "DEC-2026-10-05-R20/DEC-2026-10-07-R03 历史位置中心 x=7.90（R20 从 7.40 东移以消除越带跨缝并避免走廊侧部分回风）；DEC-2026-10-18-R01/R02 历史候选中心 x=9.10/9.70；DEC-2026-10-19-R01 将回风行独立居中调整至 x=9.65，与客厅回风 x=10.95 的中心平均 x=10.30。当前段域 x[9.20,10.10]，西缘距冷媒主管轴 x=7.45 约 1.75m。长度 0.9m，linear_slot；与 living 回风同排同语言、同回风开口高度。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压及检修尺寸仍需工程深化；铰接回检一体。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。"
+          reason: "DEC-2026-10-05-R20/DEC-2026-10-07-R03 历史位置中心 x=7.90（R20 从 7.40 东移以消除越带跨缝并避免走廊侧部分回风）；DEC-2026-10-18-R01/R02 历史候选中心 x=9.10/9.70；DEC-2026-10-19-R01 将回风行独立居中调整至 x=9.65，与客厅回风 x=10.95 的中心平均 x=10.30。当前段域 x[9.20,10.10]，西缘距冷媒主管轴 x=7.45 约 1.75m。长度 0.9m，linear_slot；与 living 回风同排同语言、同回风开口高度。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压及检修尺寸仍需工程深化；铰接回检一体。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-side-south
           kind: decorative_louver
           status: pending
@@ -508,13 +507,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 7.65, y: 2.50, z: 5.125 }
+          position: { x: 7.65, y: 2.50, z: 5.0775 }
           mount_face: bottom
           length: 1.0
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 历史西段 x[7.20,7.55]；DEC-2026-10-18-R02 调整为封闭装饰段 x[7.15,8.15]，承接新 supply_dining_bottom 西缘。背板封闭、无风道连接、不进 MEP route、不得误做共用送风道。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 0.95→1.00m、中心 x=7.65（东端 x=8.15 不动，接 supply_dining_bottom）。"
+          reason: "DEC-2026-10-07-R03 历史西段 x[7.20,7.55]；DEC-2026-10-18-R02 调整为封闭装饰段 x[7.15,8.15]，承接新 supply_dining_bottom 西缘。背板封闭、无风道连接、不进 MEP route、不得误做共用送风道。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 0.95→1.00m、中心 x=7.65（东端 x=8.15 不动，接 supply_dining_bottom）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-supply-mid
           kind: decorative_louver
           status: pending
@@ -522,13 +521,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.30, y: 2.50, z: 5.125 }
+          position: { x: 10.30, y: 2.50, z: 5.0775 }
           mount_face: bottom
           length: 2.5
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03/R02 历史中段 x[8.45,9.85]/[9.05,10.45]；DEC-2026-10-19-R01 调整为封闭装饰段 x[9.05,11.55]，填补独立居中后的两处下出风之间。两台机器送风仍独立，本段仅视觉延续。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。"
+          reason: "DEC-2026-10-07-R03/R02 历史中段 x[8.45,9.85]/[9.05,10.45]；DEC-2026-10-19-R01 调整为封闭装饰段 x[9.05,11.55]，填补独立居中后的两处下出风之间。两台机器送风仍独立，本段仅视觉延续。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-supply-east
           kind: decorative_louver
           status: pending
@@ -536,13 +535,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 12.91, y: 2.50, z: 5.125 }
+          position: { x: 12.91, y: 2.50, z: 5.0775 }
           mount_face: bottom
           length: 0.92
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03/R02 历史东段 x[10.75,13.40]/[11.35,13.40]；DEC-2026-10-19-R01 调整为封闭装饰段 x[12.45,13.37]，自新 supply_living_bottom 东缘延续至设备带东端。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 0.95→0.92m、中心 x=12.91（西端 x=12.45 不动，接 supply_living_bottom）。"
+          reason: "DEC-2026-10-07-R03/R02 历史东段 x[10.75,13.40]/[11.35,13.40]；DEC-2026-10-19-R01 调整为封闭装饰段 x[12.45,13.37]，自新 supply_living_bottom 东缘延续至设备带东端。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 0.95→0.92m、中心 x=12.91（西端 x=12.45 不动，接 supply_living_bottom）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-west
           kind: decorative_louver
           status: pending
@@ -550,13 +549,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 8.175, y: 2.49, z: 4.725 }
+          position: { x: 8.175, y: 2.49, z: 4.6775 }
           mount_face: bottom
           length: 2.05
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 西段 x[7.15,9.20]，填补至新 return_dining 西缘；背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 2.0→2.05m、中心 x=8.175（东端 x=9.20 不动，接 return_dining）。"
+          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 西段 x[7.15,9.20]，填补至新 return_dining 西缘；背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 2.0→2.05m、中心 x=8.175（东端 x=9.20 不动，接 return_dining）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-mid
           kind: decorative_louver
           status: pending
@@ -564,13 +563,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.275, y: 2.49, z: 4.725 }
+          position: { x: 10.275, y: 2.49, z: 4.6775 }
           mount_face: bottom
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
           length: 0.35
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 中段 x[10.10,10.45]，填补两处独立居中回风功能段之间的非功能区；本段仅视觉延续。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。"
+          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 中段 x[10.10,10.45]，填补两处独立居中回风功能段之间的非功能区；本段仅视觉延续。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-east
           kind: decorative_louver
           status: pending
@@ -578,13 +577,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 12.41, y: 2.49, z: 4.725 }
+          position: { x: 12.41, y: 2.49, z: 4.6775 }
           mount_face: bottom
           length: 1.92
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 东段 x[11.45,13.37]，自新 return_living 东缘延续至设备带东端。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 1.95→1.92m、中心 x=12.41（西端 x=11.45 不动，接 return_living）。"
+          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 东段 x[11.45,13.37]，自新 return_living 东缘延续至设备带东端。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 1.95→1.92m、中心 x=12.41（西端 x=11.45 不动，接 return_living）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: condensate_living_candidate
           kind: condensate_drain_candidate
           status: pending

@@ -59,7 +59,7 @@ test('量与价分离：报价只改单价，工程量始终来自 takeoff', () 
   assert.ok(Math.abs(quantities.curtain_box_linear - 17.73) < 1e-9);
   // C12：边吊按米、满吊按㎡，两者相加必须等于石膏板净面积（否则就是重复计费或漏计）
   assert.ok(Math.abs(quantities.gypsum_edge_drop_linear - 24.03) < 1e-9, `边吊长度实测 ${quantities.gypsum_edge_drop_linear}`); // R04：餐厅北带长边 3.10→3.00；2026-11-23 通长假梁：门头盒长边 1.275→梁 4.20；2026-11-27 量房回填：客厅北缘 6.20→6.22、餐厅北带 3.00→3.01、梁 4.20→4.16、儿童房空调带 3.00→2.79、走廊 3.00→2.99、书房空调带 2.40→2.43、书房角 0.60→0.53
-  assert.ok(Math.abs(quantities.gypsum_flat_sqm - 7.01525) < 1e-9, `平顶面积实测 ${quantities.gypsum_flat_sqm}`); // R01 重算：门厅满吊区 1.0584→2.561，平顶 4.8084→6.311；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173，平顶 6.311→7.01525
+  assert.ok(Math.abs(quantities.gypsum_flat_sqm - 6.59185) < 1e-9, `平顶面积实测 ${quantities.gypsum_flat_sqm}`); // R01 重算：门厅满吊区 1.0584→2.561，平顶 4.8084→6.311；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173，平顶 6.311→7.01525；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡（5.09795→4.67455），平顶 7.01525→6.59185
   // C13：厨卫铝扣板独立成行，量取 takeoff.aluminumBuckleM2
   assert.ok(Math.abs(quantities.aluminum_buckle_sqm - 22.8868) < 1e-9); // R04：客卫吊顶 +0.21；2026-11-27 量房回填：厨房 8.64→9.2055、主卫 4.576→8.8305、客卫 3.36→4.8508
   // 覆盖不变量：边吊面积 + 满吊面积必须等于石膏板净面积，且没有分区漏声明计价形态
@@ -128,7 +128,7 @@ test('重叠守卫：混合行与平顶/边吊行同时计价即抛错（审计 
       return true;
     },
   );
-  // 平顶行同理：7.01525㎡×140 元/㎡ ≈ 982.14 元会被算两次。
+  // 平顶行同理：6.59185㎡×140 元/㎡ ≈ 922.86 元会被算两次（2026-11-28 业主裁定 B2：主走廊去重叠 0.4234㎡，平顶 7.01525→6.59185）。
   const bothFlat = parseCeilingQuotes(quotesFile([{ id: 'f', contractor: '丁', quoted_at: '2026-10-09', status: 'candidate', rates: { ceiling_zones: { per_unit: 45, unit: '元/㎡', scope_note: '含辅材' }, gypsum_flat_sqm: { per_unit: 140, unit: '元/㎡', scope_note: '含辅材' } } }], 'f'));
   assert.throws(
     () => compareCeilingQuotes(bothFlat, takeoff, fallback),
@@ -137,7 +137,7 @@ test('重叠守卫：混合行与平顶/边吊行同时计价即抛错（审计 
       assert.match(error.message, /重复计/);
       assert.match(error.message, /石膏板满吊平顶/);
       const amount = Number(error.message.match(/重复计 ([\d.]+) 元/)?.[1]);
-      assert.ok(Math.abs(amount - 7.01525 * 140) < 1e-6, `重复计金额应 ≈ 982.14，实际 ${amount}`);
+      assert.ok(Math.abs(amount - 6.59185 * 140) < 1e-6, `重复计金额应 ≈ 922.86，实际 ${amount}`);
       return true;
     },
   );
@@ -266,10 +266,10 @@ test('分形态计价：边吊按米、平顶按㎡，两者相加 = 石膏板�
   assert.equal(edge.per_unit, 160);
   assert.equal(flat.per_unit, 155);
   assert.ok(Math.abs(edge.quantity - 24.03) < 1e-9, '边吊长度取 8 个边吊分区的长边之和');
-  assert.ok(Math.abs(flat.quantity - 7.01525) < 1e-9, '平顶面积取主走廊 + 入户门厅两个满吊分区（R01 重算：门厅区 1.0584→2.561；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173）');
-  // 边吊 24.03m×160 + 平顶 7.01525㎡×155 + 窗帘盒 17.73m×105
-  assert.ok(Math.abs(card.total! - (24.03 * 160 + 7.01525 * 155 + 17.73 * 105)) < 1e-6);
-  assert.ok(Math.abs(card.total! - 6793.81375) < 1e-6); // R01 重算；2026-11-23 通长假梁 +468.00；2026-11-27 量房回填：边吊 −0.27m（−43.20）、平顶 +0.70425㎡（+109.16）、窗帘盒 −0.12m（−12.60），净 +53.36
+  assert.ok(Math.abs(flat.quantity - 6.59185) < 1e-9, '平顶面积取主走廊（西/东两区）+ 入户门厅三个满吊分区（R01 重算：门厅区 1.0584→2.561；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173；2026-11-28 业主裁定 B2：主走廊去重叠 0.4234㎡，5.09795→4.67455）');
+  // 边吊 24.03m×160 + 平顶 6.59185㎡×155 + 窗帘盒 17.73m×105
+  assert.ok(Math.abs(card.total! - (24.03 * 160 + 6.59185 * 155 + 17.73 * 105)) < 1e-6);
+  assert.ok(Math.abs(card.total! - 6728.18675) < 1e-6); // R01 重算；2026-11-23 通长假梁 +468.00；2026-11-27 量房回填：边吊 −0.27m（−43.20）、平顶 +0.70425㎡（+109.16）、窗帘盒 −0.12m（−12.60），净 +53.36；2026-11-28 业主裁定 B2：平顶 −0.4234㎡（−65.63），净 −65.63
 });
 
 test('out_of_scope 与待报价是两回事：不报的项目进总额、待报价的项目卡住总额', () => {
@@ -327,9 +327,9 @@ test('厨卫铝扣板独立计价（C13）：150 元/㎡ 估价卡 ¥3,433.02，
   const baseline = comparison.find((entry) => entry.id === 'baseline_self_computed')!;
   assert.deepEqual(baseline.outOfScopeRows, ['gypsum_edge_drop_linear', 'gypsum_flat_sqm', 'aluminum_buckle_sqm']);
   assert.deepEqual(baseline.pendingRows, ['curtain_box_linear']);
-  // 石膏板卡不报铝扣板 → 超出范围，总额仍是 6,793.81375（2026-11-23 通长假梁 +468.00；2026-11-27 量房回填 +53.36）
+  // 石膏板卡不报铝扣板 → 超出范围，总额仍是 6,728.18675（2026-11-23 通长假梁 +468.00；2026-11-27 量房回填 +53.36；2026-11-28 业主裁定 B2 平顶 −0.4234㎡ −65.63）
   const gypsum = comparison.find((entry) => entry.id === 'owner_turnkey_20261008')!;
-  assert.ok(Math.abs(gypsum.total! - 6793.81375) < 1e-6);
+  assert.ok(Math.abs(gypsum.total! - 6728.18675) < 1e-6);
   assert.ok(gypsum.outOfScopeRows.includes('aluminum_buckle_sqm'));
 });
 

@@ -45,7 +45,7 @@ export const BlockerKindSchema = z.enum([
   'unclosed_conflict',
 ]);
 export const BlockerOwnerSchema = z.enum([
-  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司',
+  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司', '经销商', // 2026-11-28 B4：空调经销商（昊昊）为预留孔现场定位的属主之一
 ]);
 export const ComponentBlockerSchema = z.object({
   kind: BlockerKindSchema,

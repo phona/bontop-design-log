@@ -91,7 +91,7 @@ test('S2 改绑后新语义（M4 反转）：terminal 移位 → MEP 端点跟�
   const routeId = 'return-air-living';
   const singleRoute = { ...mepConfig, routes: mepConfig.routes.filter((route) => route.id === routeId) };
   const base = resolveMepRoutes(singleRoute, sourcesOf());
-  // 基线端点 = return_living 终端声明位置（行 z 4.725 为裁定居中行 DEC-2026-10-19-R02，住终端声明里）。
+  // 基线端点 = return_living 终端声明位置（行 z 4.6775 为裁定居中行 DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m，住终端声明里）。
   const baseTerminal = diagram.terminals.find((t) => t.id === 'return_living')!;
   assert.ok(Math.abs(base.routes[0].to!.x - baseTerminal.position.x) < 1e-9 && Math.abs(base.routes[0].to!.z - baseTerminal.position.z) < 1e-9,
     `基线端点须为 return_living 终端声明位置 (${baseTerminal.position.x},${baseTerminal.position.z})`);
@@ -163,7 +163,7 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 15 个 band te
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
   for (const terminal of sideSouth) assert.ok(Math.abs(terminal.position.z - (z2 + 0.010)) < 1e-9, `南侧装 ${terminal.id} z 应 = 带南界+0.010`);
   for (const terminal of sideNorth) assert.ok(Math.abs(terminal.position.z - z1) < 1e-9, `北侧装 ${terminal.id} z 应 = 带北界`);
-  // ② 两排底面行位由带的南北中心派生（A §3.2：均值 4.925 = 带中心）
+  // ② 两排底面行位由带的南北中心派生（A §3.2：均值 4.8775 = 带中心；2026-11-28 业主裁定 B3 两排北移 0.0475m，旧均值 4.925 作废）
   const supplyZ = supplyBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / supplyBottom.length;
   const returnZ = returnBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / returnBottom.length;
   assert.ok(Math.abs((supplyZ + returnZ) / 2 - (z1 + z2) / 2) < 1e-9, '两排底面行位均值必须等于设备带南北中心');

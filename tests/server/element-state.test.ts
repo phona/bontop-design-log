@@ -3,7 +3,8 @@
 // 守的不变量（2026-11-08 issue #98 第六阶段 S2-A「状态上对象」后）：
 //   ① 派生优先级只剩 [conflict, config_status, fallback]——**状态不查表**：
 //      原量房台账（已于 S2-B 退场） 的 ledger 规则与 note 内 DEC 编号的 decision 规则都已退役；
-//   ② census：total=167 不变、undeclared≤2、statusSource 全部来自 config 声明；
+//   ② census：total=171 不变、undeclared≤3、statusSource 全部来自 config 声明；
+//      （2026-11-28 业主裁定 B2 走廊吊顶拆两区新增 ceiling_main_corridor_east：total 170→171、undeclared 2→3）
 //   ③ 每个 pending/undeclared 构件都带结构完整的 blocker（kind/owner/trigger/reverses_if/rationale）；
 //   ④ 台账解析本身仍可用（shared/pending-ledger.ts 还被 server 侧消费），能区分
 //      「元素 id」与「类型/字段引用」——它只是不再是状态来源。
@@ -358,7 +359,7 @@ describe('element census snapshot', () => {
   it('pins the element census so undeclared elements cannot slip in silently', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
-    assert.equal(result.summary.total, 170, '构件总数（电气 104 + 给排水 38 + 吊顶/HVAC 25 + 包管盒 3；2026-11-17 PR #259 第二轮 pipe_box 进采集 162→165；2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，新增两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet，给排水 33→35，总数 162→167；R1 删两盏壁灯 107→105，R2 删两卫平板灯与墙控 105→101，DEC-2026-10-13-R5 删电视墙灯带 101→100；DEC-2026-10-17-R20 水电 review 落地：电气 +7 新增 −2 删除=105，给排水 +1 洗碗机给水=33；DEC-2026-10-27-R01 删 switch_parent_bed，电气 105→104；2026-11-08 issue #98 S1-B 状态申报只补字段不增删构件；S2-A 同；2026-11-27 业主裁定撤客卫电热毛巾架，删 sock_gbath_towel，电气 104→103，总数 167→166；2026-11-27 机器人泊位水路（item 2）：新增 faucet_robot_dock / drain_robot_dock，给排水 35→37，总数 166→168；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve，电气 103→104、给排水 37→38，总数 168→170');
+    assert.equal(result.summary.total, 171, '构件总数（电气 104 + 给排水 38 + 吊顶/HVAC 26 + 包管盒 3；2026-11-17 PR #259 第二轮 pipe_box 进采集 162→165；2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，新增两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet，给排水 33→35，总数 162→167；R1 删两盏壁灯 107→105，R2 删两卫平板灯与墙控 105→101，DEC-2026-10-13-R5 删电视墙灯带 101→100；DEC-2026-10-17-R20 水电 review 落地：电气 +7 新增 −2 删除=105，给排水 +1 洗碗机给水=33；DEC-2026-10-27-R01 删 switch_parent_bed，电气 105→104；2026-11-08 issue #98 S1-B 状态申报只补字段不增删构件；S2-A 同；2026-11-27 业主裁定撤客卫电热毛巾架，删 sock_gbath_towel，电气 104→103，总数 167→166；2026-11-27 机器人泊位水路（item 2）：新增 faucet_robot_dock / drain_robot_dock，给排水 35→37，总数 166→168；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve，电气 103→104、给排水 37→38，总数 168→170；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east，吊顶/HVAC 25→26，总数 170→171');
     // 申报缺口的历史：b0c425c 基线 74 → 电气 46 项按依据补申报 → hvac anchor 接入 6 项
     // → 给排水采集器补读 status 2 项 → 花洒 2 项补申报 → 15 → 吊顶分区补 DEC 溯源 10 项 → 5。
     // DEC-2026-10-28-R05：主卧南窗帘盒归位时 note 补了 DEC 全引 → 该盒不再是申报缺口，5→4。
@@ -369,7 +370,9 @@ describe('element census snapshot', () => {
     // 2026-11-08 issue #98 S2-A：ledger 规则退役后这 4 个全部改由对象自身 status + blocker 承载
     // （curtain_box_master_west / drain_balcony_washer → status: pending；两个吊顶分区 →
     // status: undeclared 显形申报），申报缺口回到 2 个纯未申报的吊顶分区。
-    assert.equal(result.summary.undeclared, 2, '空 issues 下的未声明状态数——纯申报缺口，不受台账/门禁影响');
+    // 2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（status: undeclared），
+    // 申报缺口 2→3 个纯未申报的吊顶分区。
+    assert.equal(result.summary.undeclared, 3, '空 issues 下的未声明状态数——纯申报缺口，不受台账/门禁影响');
     assert.ok(result.summary.undeclared / result.summary.total < 0.15, '申报缺口应维持在低位；重新升高说明有新构件没申报');
   });
 
@@ -389,7 +392,7 @@ describe('element census snapshot', () => {
         `statusSource 必须来自 config 声明或 verifier：${state.id} → ${state.statusSource}`,
       );
     }
-    assert.equal(result.summary.undeclared, 2, '只剩 2 个显形申报 undeclared 的吊顶分区（ceiling_child_ac / ceiling_main_corridor）');
+    assert.equal(result.summary.undeclared, 3, '只剩 3 个显形申报 undeclared 的吊顶分区（ceiling_child_ac / ceiling_main_corridor / ceiling_main_corridor_east；2026-11-28 业主裁定 B2 走廊吊顶拆两区新增东段）');
     assert.equal(result.summary.pending, 37, '2026-11-08 issue #98 S2-A：37 个 pending 全部由 config status: pending 承载（原 S1-B 口径 37，其中 8 个原经 ledger 规则、2 个原为 undeclared 申报缺口；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel 及其 pending_selection blocker，37→36；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve（status: pending），36→38；2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定（出水嘴 1.05m/阀体 1.00m），status pending→inferred，38→37）');
     const confirmed = result.states.filter((state) => state.status === 'confirmed');
     assert.equal(confirmed.length, 6, 'confirmed 剩 6 个且全部来自 hvac anchor（ac_* 成交映射），不再有 DEC 引用产生的 confirmed');
@@ -402,7 +405,7 @@ describe('element census snapshot', () => {
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数（pending 37 + undeclared 2）：${gate.checked}`); // 2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定，status pending→inferred，40→39
+    assert.equal(gate.checked, 40, `受门禁管辖的 pending/undeclared 构件数（pending 37 + undeclared 3）：${gate.checked}`); // 2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定，status pending→inferred，40→39；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（status: undeclared），39→40
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -557,7 +560,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 44, `带 blocker 的构件数：${withBlocker.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred，census pending 不因此增加）；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve（+2），42→44（注：同日关掉的 gbath.vanity / gbath.robot_dock blocker 在 house.yaml 家具侧，不计入本数）
+    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred，census pending 不因此增加）；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve（+2），42→44（注：同日关掉的 gbath.vanity / gbath.robot_dock blocker 在 house.yaml 家具侧，不计入本数）；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（带 pending_adjudication blocker），44→45
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

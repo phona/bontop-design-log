@@ -592,14 +592,17 @@ facts:
   # 孔位 48→55（新墙 6 孔 + w_gbath_west_open_vanity@5.690,3.840 + w_nw_south@4.400,3.750
   # − w_nw_south@3.700,3.750 随旧路由消失）；67 钉值 + 16 保留 + 20 后加无 at 声明，
   # 机器计数契约在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
+  # 2026-11-28 9 条拍板实施（A2/A3）：声明 103→99（冰箱专线改地面开槽删 3 条 +
+  # 弱电备用线改走主卧入户门删 1 条），孔位 55→54（只少 w_mb_east@4.160,6.300 一孔）；
+  # 64 钉值 + 16 保留 + 19 后加无 at 声明。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **103 条声明、落在 55 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **99 条声明、落在 54 个不同孔位**"
     unit: 条
-    as_of: 2026-11-27
+    as_of: 2026-11-28
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*103 条声明、落在 55 个不同孔位\*\*'
+        extract: '合计 \*\*99 条声明、落在 54 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1681,7 +1684,8 @@ contracts:
     default_room_height: 2.8
     # R25: 双引擎都按外包络（管径 + 声明保温）逐点/每50mm采样；0为完成面几何容差，不代表施工允许偏差。
     tolerance: 0
-    registered_conflicts: 47
+    registered_conflicts: 44
+    # 2026-11-28 9 条拍板实施：47→44（净 −3，涉及路线 39→37、分区 15→16；双引擎一致）：A2 冰箱专线改地面开槽 −2——旧吊顶路由的客卫带 1960mm 与餐厅西服务带 2010mm 两处 hit 随旧路由消失，新地面垫层路由按 floor_branch 口径退出吊顶面比较；A3 主卧弱电备用线改走入户门 −1——2.40m 降层步删除，走廊带 110mm hit 消失；B2 走廊吊顶拆分只改分区名——strong-light-bedrooms-parent-door 与 strong-light-entry-switch-corridor 各 1 处 hit 由 ceiling_main_corridor 转入新拆出的 ceiling_main_corridor_east，净 0；同批 shear_wall_penetration 16→15（A2 删 3 处客卫穿墙声明，其一为剪力墙穿点）。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次 9 条拍板实施本身（用户 2026-11-28 裁定）。
     # 2026-11-27 客卫门洞移至开发商口：47→47（净 0，涉及路线 39 不变、分区 15 不变；双引擎一致）：走廊开关 switch_corridor 由 w_gbath_east_open_vanity（沿位 0.435 越界）改挂南缘入口墙 w_gbath_south_entry（x=6.89，门东 jamb 外 0.21m），其竖直下引段由 (7.30,4.10) 移至 (6.89,4.08)——旧点在 ceiling_guest_bath 内（旧南缘 4.155 错伸入走廊带），新点在 ceiling_main_corridor 内；同批 ceiling_guest_bath 南缘随房间南缘 4.155→4.04 收回，(6.89,4.08) 不再触客卫吊顶——一处 hit 由客卫带转入走廊带，净 0，仍属已登记①类「竖直下引至设备点位的末点」同类残留。无标高改动；授权为本次客卫门洞移位本身（用户 2026-11-27 裁定）。
     # 2026-11-27 盲审漂移修复（PR #270）：48→47（净 −1，涉及路线 38 不变、分区 14 不变；双引擎一致）：sock_gbath_towel 随电热毛巾架由开放洗漱区西墙迁回内卫东墙（B2），strong-ded-bathheaters-gbath 末段下引点由走廊带（z≈3.955，ceiling_main_corridor）移入客卫内（z=3.155，ceiling_guest_bath 既有 ① 类残留），走廊带 1 处低于完成面 hit 合法消失。无标高改动；授权为本次盲审漂移修复本身（2026-11-27 盲审 B2）。
     # 2026-11-27 干湿分离放弃重画：47→48（净 +1，涉及路线 38 不变、分区 14 不变；双引擎一致）：strong-power-mbath-service 新增 1 处——台盆插座 sock_mbath_vanity 随台盆移入主卫内（贴东墙），供电路由末段改走主卫内、由 2.55m 竖直下引至插座 0.95m，全程低于主卫铝扣板吊顶完成面 2.50m（1560mm），属已登记①类「竖直下引至设备点位的末点」同类残留。原卧室侧插座无主卫吊顶可触（主卧无满吊、仅梁带），故此前无此 hit。无标高改动；授权为本次干湿分离放弃重画本身（用户 2026-11-27 裁定）。同批 shear_wall_parallel_route 警告 5→7（+2）：strong-power-mbath-service 与 water-hot-water-mbath-requirement 均因台盆/插座移入主卫、末段沿剪力墙 w_mbath_east 平行走线（2.20m/2.02m），属警告非错误，verify:mep 基线红内。

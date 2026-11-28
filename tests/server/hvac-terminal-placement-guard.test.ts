@@ -102,8 +102,9 @@ test('绿：宿主房间解析走既有声明（route 链 12 + serves_unit 3）�
 test('绿：宿主房间限定真的生效——功能口漂进别家吊顶带也算红', () => {
   // supply_master 搬到 return_living 的位置：落在 ceiling_living（living_dining）带内，
   // 但宿主房间是 master_bedroom → 必须报 error（不是「任意带内即绿」）。
+  // 2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return_living 新位同步跟随。
   const moved = diagram.terminals.map((terminal) => terminal.id === 'supply_master'
-    ? { ...terminal, position: { ...terminal.position, x: 10.95, z: 4.725 } }
+    ? { ...terminal, position: { ...terminal.position, x: 10.95, z: 4.6775 } }
     : terminal);
   const issues = lintHvacTerminalCeilingBands({ terminals: moved, ceiling, anchors: diagram.anchors, routes: diagram.routes });
   assert.equal(codesOf(issues).filter((code) => code === 'terminal_outside_ceiling_band').length, 1);
@@ -142,7 +143,7 @@ test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.15,13.37]，R18 两条
     .filter((terminal) => terminal.mount_face === 'bottom' && Math.abs(terminal.position.z - z) < 1e-9)
     .map((terminal) => [terminal.position.x - terminal.length! / 2, terminal.position.x + terminal.length! / 2] as [number, number])
     .sort((a, b) => a[0] - b[0]);
-  for (const z of [5.125, 4.725]) {
+  for (const z of [5.0775, 4.6775]) { // 2026-11-28 业主裁定 B3：两排末端北移 0.0475m 至吊顶带新中心 4.8775
     const segments = rowSegments(z);
     assert.equal(segments.length, 5, `z=${z} 行应有 5 段（2 功能 + 3 装饰）`);
     assert.ok(Math.abs(segments[0]![0] - 7.15) < 1e-9 && Math.abs(segments.at(-1)![1] - 13.37) < 1e-9, `z=${z} 行必须铺满 [7.15,13.37]`);
@@ -173,7 +174,7 @@ test('红：吊顶带自己动、口不动 → 一片红（phase5-survey 探针 
   const outside = issues.filter((entry) => entry.code === 'terminal_outside_ceiling_band');
   assert.ok(outside.length >= 5, `带南缘收缩后 z>4.90 的口必须全部报错，实际 ${outside.length} 条`);
   assert.ok(outside.some((entry) => entry.terminalId === 'supply_living'), 'supply_living（z=5.56）必须点名');
-  assert.ok(outside.some((entry) => entry.terminalId === 'supply_living_bottom'), 'supply_living_bottom（z=5.125）必须点名');
+  assert.ok(outside.some((entry) => entry.terminalId === 'supply_living_bottom'), 'supply_living_bottom（z=5.0775）必须点名');
 });
 
 test('红：access position 漂移而 offset 未跟 → access_offset_mismatch，validate 加载期即抛', () => {

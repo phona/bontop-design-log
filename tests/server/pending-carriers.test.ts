@@ -78,6 +78,51 @@ describe('待决视图载体覆盖', () => {
     }
   });
 
+  it('主卫通顶柜逐条进入量房清单（2026-11-28 B4：随干湿分离放弃移入主卫）', () => {
+    const rows = collectRows();
+    const items = rows.filter((row) => row.id === 'furniture:mb.full_height_cabinet');
+    const carrier = PENDING_CARRIERS.find((item) => item.id === 'furniture:master_bath');
+    assert.ok(carrier, '载体表必须登记 furniture:master_bath');
+    assert.equal(items.length, 1);
+    assert.equal(items.length, carrier.pendingIds().length);
+    assert.equal(items[0]!.kind, 'furniture');
+    assert.equal(items[0]!.status, 'inferred');
+    assert.equal(items[0]!.room, 'master_bath');
+    assert.deepEqual(items[0]!.blocker.owner, ['量房']);
+  });
+
+  it('开发商预留空调孔逐条进入量房清单（2026-11-28 B4：7 处照片证据，H3 恢复）', () => {
+    const rows = collectRows();
+    const holes = rows.filter((row) => row.id.startsWith('hvac:hole:'));
+    const carrier = PENDING_CARRIERS.find((item) => item.id === 'hvac:developer-reserved-holes');
+    assert.ok(carrier, '载体表必须登记 hvac:developer-reserved-holes');
+    assert.equal(holes.length, 7);
+    assert.equal(holes.length, carrier.pendingIds().length);
+    assert.deepEqual(
+      holes.map((row) => row.id).sort(),
+      [
+        'hvac:hole:hole_bedroom_se_door_beam',
+        'hvac:hole:hole_corridor_beam_far',
+        'hvac:hole:hole_corridor_beam_near',
+        'hvac:hole:hole_kitchen_balcony_door_wall',
+        'hvac:hole:hole_kitchen_north_beam',
+        'hvac:hole:hole_room_two_beams_a',
+        'hvac:hole:hole_room_two_beams_b',
+      ],
+    );
+    for (const row of holes) {
+      assert.equal(row.kind, 'hvac_developer_hole');
+      assert.equal(row.blocker.kind, 'site_measurement');
+      assert.deepEqual(row.blocker.owner, ['经销商', '厂家']);
+      assert.match(row.blocker.trigger, /现场定位/);
+      assert.match(row.measure ?? '', /对应管路与精确位置/);
+      assert.match(row.measure ?? '', /not_for_construction=true/); // collectRows 把 currentValue 折进 measure（「现场要量的字段 + 当前推断值」）
+    }
+    // H3（hole_kitchen_balcony_door_wall）2026-11-28 业主裁定由 void 恢复为 inferred，必须在清单里
+    const h3 = holes.find((row) => row.id === 'hvac:hole:hole_kitchen_balcony_door_wall')!;
+    assert.equal(h3.status, 'inferred');
+  });
+
   it('给排水 construction_status: pending 的点位不再整类漏出清单', () => {
     const rows = collectRows();
     const ids = new Set(rows.map((row) => row.id));

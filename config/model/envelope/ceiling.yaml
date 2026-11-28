@@ -160,9 +160,24 @@
   room: main_corridor
   type: drop
   thickness: 0.398
-  area: [4.16, 3.75, 7.15, 5.455]
+  area: [4.16, 3.75, 5.69, 5.455]
   pricing_form: flat
-  note: "主走廊吊顶（藏多联机风管），净高约2.50m；与semantic_only主走廊区域对齐，与客厅设备带共用完成面标高和饰面。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-11-27 实测走廊梁底 2.545m（2546/2545）；冷媒 2.60 在梁高带内，过梁须走开发商预留孔（见 hvac 计划 summary）。"
+  note: "主走廊吊顶（藏多联机风管），净高约2.50m；与semantic_only主走廊区域对齐，与客厅设备带共用完成面标高和饰面。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-11-27 实测走廊梁底 2.545m（2546/2545）；冷媒 2.60 在梁高带内，过梁须走开发商预留孔（见 hvac 计划 summary）。2026-11-28 业主裁定 B2：本区西段保留（x 至 5.69），东段另立 ceiling_main_corridor_east（北缘收到客卫门口墙 z=4.04），去与客卫吊顶的重叠 0.4234㎡，总吊顶 53.173→52.7496㎡。"
+
+  status: undeclared
+  blocker:
+    kind: pending_adjudication
+    owner: ["设计", "量房"]
+    trigger: "主走廊吊顶完成面标高与分区边界经设计裁定"
+    reverses_if: "走廊净高下限改判时，与客厅设备带共用的完成面标高和饰面同步重算"
+    rationale: "分区只声明了用途与净高约 2.50m，未申报工程状态（原为 undeclared 申报缺口）"
+- id: ceiling_main_corridor_east
+  room: main_corridor
+  type: drop
+  thickness: 0.398
+  area: [5.69, 4.04, 7.15, 5.455]
+  pricing_form: flat
+  note: "主走廊吊顶东段（藏多联机风管），净高约2.50m；2026-11-28 业主裁定 B2 自 ceiling_main_corridor 拆出：北缘收到客卫门口那堵墙（w_gbath_south_entry，z=4.04），与客卫吊顶 ceiling_guest_bath 去重叠 0.4234㎡（旧重叠 x[5.69,7.15]×z[3.75,4.04]）；与西段同完成面标高和饰面。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: undeclared
   blocker:

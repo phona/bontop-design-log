@@ -664,10 +664,12 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机电源接口补入：改 sock_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.30\n  z: 0.30\n  height: 0.3\n';
+    // 2026-11-28 业主裁定 A5：洗碗机插座往东挪 20 公分（x 9.30→9.50，进水槽柜里），
+    // 锚点坐标随之改 9.50；洗碗机进水口（plumbing.yaml，x 9.30）未动，见上一个测试。
+    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: 0.30\n  height: 0.3\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 坐标块锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.30\n  z: 0.30\n  height: 0.4\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: 0.30\n  height: 0.4\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

@@ -81,12 +81,10 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
   { routeId: 'strong-power-living-robot', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 4.42m' },
   { routeId: 'strong-power-child', furnitureId: 'bnw.wardrobe_180', note: '穿入 2.49m' },
   { routeId: 'strong-power-mbath-service', furnitureId: 'mb.washbasin_cabinet', note: '穿入 0.85m' },
-  // 2026-11-27 自家设计走一轮登记：干湿分离放弃、客卫台盆移入南墙后新显形（此前被
-  // penetration_missing 失败遮住，非本轮改动所致）；穿入 0.43m，待改道/开检修槽裁定。
-  { routeId: 'strong-ded-fridge-living', furnitureId: 'gbath.vanity', note: '穿入 0.43m；客卫台盆移入南墙后冰箱专线穿入窄深柜（0.69×0.30m），待改道/开检修槽裁定' },
-  // 2026-11-27 自家设计走一轮登记：同为 HEAD 已有、被 penetration_missing 失败遮住
-  // 的既有碰撞（弱电主卧专线穿入书房换季衣柜南侧踏步 2.26m）；待改道/开检修槽裁定。
-  { routeId: 'weak-master', furnitureId: 'study.seasonal_wardrobe_step_south', note: '穿入 2.26m；弱电主卧专线穿入书房换季衣柜南侧踏步，待改道/开检修槽裁定' },
+  // 2026-11-28 业主裁定 A2：冰箱专线改走地面开槽（不经客卫、不走吊顶），
+  // strong-ded-fridge-living ↔ gbath.vanity 穿入 0.43m 的登记随旧吊顶走法删除。
+  // 2026-11-28 业主裁定 A3：主卧弱电备用线改走主卧入户门、落点床头柜北边，
+  // weak-master ↔ study.seasonal_wardrobe_step_south 穿入 2.26m 的登记随旧穿书房走法删除。
   { routeId: 'weak-main-living', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 1.37m' },
   { routeId: 'weak-gateway', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 2.46m' },
 ];
@@ -96,9 +94,8 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'condensate-living-dining-trunk', furnitureId: 'gbath.vanity', note: '穿入约 0.89m；需求路线，包络桶' },
-  // 2026-11-27 自家设计走一轮登记：同为 HEAD 已有、被 penetration_missing 失败遮住
-  // 的既有碰撞（主卫热水需求路线穿入主卧通顶柜 0.85m）；待改道/开检修槽裁定。
-  { routeId: 'water-hot-water-mbath-requirement', furnitureId: 'mb.full_height_cabinet', note: '穿入约 0.85m；需求路线，包络桶' },
+  // 2026-11-28 业主裁定 A4：主卧热水支管改走通顶柜下地面垫层、到龙头处再竖直上来，
+  // water-hot-water-mbath-requirement ↔ mb.full_height_cabinet 穿入约 0.85m 的登记随旧斜升走法删除。
 ];
 // 端点被家具遮挡实例（route ↔ point ↔ furniture；与碰撞同源，柜子一动就变）。
 const KNOWN_INACCESSIBLE_ENDPOINTS: ReadonlyArray<{ routeId: string; pointId: string; furnitureId: string }> = [
@@ -106,9 +103,8 @@ const KNOWN_INACCESSIBLE_ENDPOINTS: ReadonlyArray<{ routeId: string; pointId: st
   { routeId: 'strong-power-living-robot', pointId: 'sock_gateway', furnitureId: 'ld.wall_cabinet_tall' },
   { routeId: 'strong-power-living-robot', pointId: 'sock_living_robot', furnitureId: 'ld.wall_cabinet_tall' },
   { routeId: 'strong-power-kitchen', pointId: 'sock_kitchen_counter', furnitureId: 'kitchen.dishwasher' },
-  // 2026-11-27 自家设计走一轮登记：同为 HEAD 已有、被 penetration_missing 失败遮住
-  // 的既有遮挡（洗碗机专线插座落在洗碗机包络内）；待改道/开检修槽裁定。
-  { routeId: 'strong-ded-dishwasher', pointId: 'sock_kitchen_dishwasher', furnitureId: 'kitchen.dishwasher' },
+  // 2026-11-28 业主裁定 A5：洗碗机插座往东挪 20 公分至 x=9.50、进水槽柜深处，
+  // strong-ded-dishwasher ↔ sock_kitchen_dishwasher ↔ kitchen.dishwasher 的登记随旧插座位删除。
   { routeId: 'weak-gateway', pointId: 'net_gateway', furnitureId: 'ld.wall_cabinet_tall' },
 ];
 // must_fix 分码上限的公共底座（8 条与路线几何相关的代码；两口径现值相同）。
@@ -327,8 +323,21 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 // strong-ac-child vs return-air-child、strong-light-child vs supply-air-child、
 // supply-air-child vs strong-light-bedrooms-child-door；三口径实测均为 54，
 // 共享上限同步抬至 54）。
+// 2026-11-28 业主裁定 9 条：route_overlap 54→75（净 +21：envelope 新增 23、消失 2）。
+// 新增 23 处——B3 两排末端北移 0.0475m 至吊顶带新中心（探针 D 均值须等于带中心
+// 4.8775，回风行落到 4.6775）+19：回风立管 #4 与客厅北缘强电干线（z=4.6，
+// 中心距 0.078m，风管包络擦过线管）16 处（两回风 × 客卧/儿童房电源三线 +
+// 入户灯/客厅灯/书房灯/花园电源/客厅电源五线）+ 回风 jog #2 与冷媒干线/支管
+// （中心距 0.127m）3 处；A4 主卧热水支管改走柜下垫层 +2（与主卫冷水干管同线
+// x=2.8 共线 1 处、立管与洗手台排水在龙头点 (2.8,0.535) 相交 1 处，均为同一
+// 龙头点的建模共点，实施工艺上冷热水并行敷设、立管走墙内槽）；A5 洗碗机插座
+// 东移 20cm 至 x=9.5 +1（与厨房冷水干线在插座点相交）；A1 灯线管下沉后冷凝水
+// 相交段号重编 +1。消失 2 处——A1 灯线管下沉绕开风管（supply-air-child /
+// child-door 中心距 0.029m 消失）、冷凝水/灯线管旧段号 1 处。另 must_fix 侧
+// route_overlap 净 0（A5 净水器支管 +1、A3 弱电改道 −1 相抵），上限不动。
+// 三口径（无 layout / realContext / verify:mep 全上下文）实测均为 75，共享上限同步抬至 75。
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
-  route_overlap: 54,
+  route_overlap: 75,
   route_clearance_unverified: 38,
   route_overlap_declared_trunk: 16,
   bay_sill_crossing_declared: 11,
@@ -1048,10 +1057,9 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
   // 具名豁免：weak-ap-master 的 2.51 穿点是 DEC-2026-10-17-R20/R25 的刻意降层（在冷媒/强电
   // 交叉下方穿行、逐项净距已在该路线 reason 里算清，且仍高于走廊完成面 2.50）——豁免按精确值钉死，改值即红。
   // 2026-11-26 量房回填后 weak-ap-master 穿点已升至 2.65（≥2.55，走高位分支），2.51 条目只留作历史口径。
-  // weak-master 的 2.40 穿点是 2026-11-26 量房回填新增的实测声明（正交穿主卧东墙 w_mb_east，
-  // 穿点 (4.16,6.30)，标高 2.40）：该路贴 w_mb_east 西侧南下时由 2.6 降至 2.4（level 步，
-  // 2026-11-15 #98 既有），穿墙高度与该路在该点的实际标高一致，不是错层——按同一具名豁免机制钉死精确值。
-  const SUB_BAND_PENETRATION_EXEMPTIONS: Record<string, number> = { 'weak-ap-master': 2.51, 'weak-master': 2.40 };
+  // 2026-11-28 业主裁定 A3：weak-master 不再穿主卧东墙 w_mb_east（改走主卧入户门、落点床头柜北边），
+  // 其 2.40 穿点声明随旧走法删除，本豁免的 weak-master 条目同步删除（该路仅剩 w_strip_east 2.60 穿点，走正常检查）。
+  const SUB_BAND_PENETRATION_EXEMPTIONS: Record<string, number> = { 'weak-ap-master': 2.51 };
   for (const route of config.routes) {
     for (const p of (route.penetration ?? []) as Array<{ height?: number }>) {
       if (typeof p.height !== 'number') continue;
