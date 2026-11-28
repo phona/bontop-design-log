@@ -396,8 +396,8 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 139, '路由总数不变'); // 2026-11-27 PR #270：机器人泊位上下水 +2，137→139
-  assert.equal(report.resolved, 139);
+  assert.equal(report.total, 137, '路由总数不变'); // 2026-11-28 地插方案落地：删 3 条地插路由、加 1 条中心地插路由（139→137）；2026-11-27 PR #270：机器人泊位上下水 +2，137→139
+  assert.equal(report.resolved, 137);
   assert.deepEqual(report.diagnostics, []);
   for (const id of WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;
@@ -468,7 +468,7 @@ test('C2 传动：net_parent 南移 0.20m，weak-parent 末段跟随、weak-main
   assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
 });
 
-test('C3 消费者对账：lint 56/169 与逐路由计数同基线、DXF 无错且含 7 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
+test('C3 消费者对账：lint 仅含已知码（规则断言，不钉总数）与逐路由计数同基线、DXF 无错且含 7 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
   // lint：raw 口径 60 errors / 164 warnings（本批实算；gap-2 正交拆分后三条弱电的
   // route_not_orthogonal 消失，overlap 计数随折线变化；childbed 竖直优先修法另增
   // 1 处冷媒/childbed 重叠 error 与 1 处 envelope warning；2026-11-16 Codex blocking
@@ -498,9 +498,25 @@ test('C3 消费者对账：lint 56/169 与逐路由计数同基线、DXF 无错�
   // route_overlap 警告，见 weak-ap-master 点列注；其余 +1 为 condensate-child 改道）。
   // weak-master errors route_overlap 8→6（上文 2 处消失）；其余弱电逐路由计数不变。
   // 不抬 mep-hvac-lint 的分码上限。verify:mep CLI 口径由 mep-guidance-baseline 另行钉死。
+  // 2026-11-28（首轮盲审 M-1 修复）：以下两处总数钉死改为规则断言（用户明示“测试应
+  // 断言规则而不是数据”）。实测：errors 在 #271 时已是 57（C3 的 56 在 #271 即已过期，
+  // warnings 当时仍为 169）；#271→0ee1d354 间 warnings 169→180（B3 两排末端北移约 5cm，
+  // route_overlap +19、route_clearance −10 等），errors 保持 57（A5 洗碗机插座东移 20cm
+  // 使 strong-ded-dishwasher route_overlap error 1→2，同期他处变化相抵）；B-1 地插改动
+  // （删 3 条地插路由、加 1 条中心地插路由）后总数不变，仍为 57/180（本轮工作树实测）。
+  // 总数回归覆盖仍在 verify:mep CLI 口径（mep-guidance-baseline.test.ts:171 钉死
+  // must_fix 65 与 §6 表构成）；weak-master 的 ceiling_clearance 警告随 A3（弱电备用线
+  // 改走主卧入户门，删 2.40m 下降段）清零，见下文逐路由计数。
   const lintResult = lintMepCoordination(project, realSources);
-  assert.equal(lintResult.errors.length, 56, `lint errors 应为 56，实际 ${lintResult.errors.length}`);
-  assert.equal(lintResult.warnings.length, 169, `lint warnings 应为 169，实际 ${lintResult.warnings.length}`);
+  const KNOWN_ERROR_CODES = new Set(['route_overlap', 'mep_endpoint_service_conflict', 'floor_band_method_mismatch']);
+  const KNOWN_WARNING_CODES = new Set(['ceiling_clearance_unverified', 'inline_endpoint_without_point_anchor', 'nonphysical_route', 'route_clearance_unverified', 'route_insulation_unverified', 'route_not_orthogonal', 'route_overlap', 'route_overlap_declared_trunk', 'supply_return_overlap']);
+  for (const issue of lintResult.errors) {
+    assert.ok(KNOWN_ERROR_CODES.has(issue.code), `lint error 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
+  }
+  for (const issue of lintResult.warnings) {
+    assert.ok(KNOWN_WARNING_CODES.has(issue.code), `lint warning 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
+  }
+  assert.ok(![...lintResult.errors, ...lintResult.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
   const perRoute = (issues: Array<{ code: string; routeId?: string }>): Record<string, Record<string, number>> => {
     const out: Record<string, Record<string, number>> = {};
     for (const issue of issues) {
@@ -519,7 +535,7 @@ test('C3 消费者对账：lint 56/169 与逐路由计数同基线、DXF 无错�
     'weak-ap': { route_overlap: 2 },
   }, 'errors 逐路由计数须同基线');
   assert.deepEqual(perRoute(lintResult.warnings), {
-    'weak-master': { ceiling_clearance_unverified: 1, route_overlap: 1 },
+    'weak-master': { route_overlap: 1 }, // 2026-11-28 A3：弱电备用线改走主卧入户门，2.40m 下降段删除，ceiling_clearance 警告 1→0
     'weak-gateway': { ceiling_clearance_unverified: 1, route_overlap: 1 },
     'weak-main-living': { route_overlap: 1 },
     'weak-parent': { route_overlap: 1 },

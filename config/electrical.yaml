@@ -39,22 +39,13 @@
   height: 0.3
   note: "客厅网口（DEC-2026-08-02-013 由z=5.8移至z=7.0）"
 
-- id: sock_living_sofa_l
+- id: sock_living_center
   room: living_dining
   type: floor_socket
-  anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: -1.65 } }
+  anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: 0 } }
   height: 0.02
   count: 1
-  note: "沙发北臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 沙发南移后原位 z=5.35 已脱离北臂（现北臂 z≈6.3），随移至臂外侧 0.25m，与南臂地插 z=9.35 口径一致）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发臂外侧定位为设计值未实测；2026-11-28 沙发加宽至 3.2m 后北臂现 z≈6.10（原 z≈6.3 作废），本插座距臂外缘仅 0.05m（原 0.25m 口径作废），基本与扶手齐平，点位不动"
-  status: inferred
-
-- id: sock_living_sofa_r
-  room: living_dining
-  type: floor_socket
-  anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: 1.65 } }
-  height: 0.02
-  count: 1
-  note: "沙发南臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 随沙发南移至 9.35）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发南移定位为设计值未实测；2026-11-28 沙发加宽至 3.2m 后南臂现 z≈9.30，本插座距臂外缘仅 0.05m（原 0.25m 口径作废），基本与扶手齐平，点位不动"
+  note: "客厅唯一地插（2026-11-28 业主定稿 09:46 + 罗格朗 IP55 10:48）：沙发投影正中心 (11.0,7.70)，随沙发锚点定位（offset 0,0）；罗格朗 IP55 650632 铜面五孔 / 650633 银色五孔，120×120mm，金属底盒 100×100×60mm（650630），IP55、盖内藏插头可合盖使用、垂直出线≤9mm 线径、模块化芯子可从上面换；不再另加密封保护壳；价格未核、未锁（待核，见 materials.yaml floor_socket_legrand_ip55_01）。常开，插排常插不拔（插排线长≥2.5m、建议 3m，带过载保护、阻燃外壳，不插大功率取暖电器，不盖垫子靠垫）；插排为流动供电点，落地灯等可插拔电器从插排取电，不单独留插座。线穿管埋垫层（大弯、弯头≤2–3 个、留拉线，线能从电箱端抽换，验收抽拉验证）；主线管旁多埋一根备用空管，两根验收时都抽拉验证。两臂地插 sock_living_sofa_l/r 与餐桌地插 sock_living_table 同批删除（餐桌用电靠墙插，餐边柜附近、离强电箱约 1.1 米）。状态依据：归入 topology 回路 ordinary_power_living→inferred；点位为设计值未实测"
   status: inferred
 
 - id: sock_living_water
@@ -67,18 +58,6 @@
   height: 0.3
   count: 1
   note: "客厅东南通用 utility 位（2026-10-17 语义重写，DEC-2026-10-17-R20）：原『饮水机位』服务对象已迁水吧（sock_waterbar），本点改服务回南天除湿机/吸尘器充电——南宁回南天为项目已登记需求（同客卫电热毛巾架动机）；东墙整条 run 仅此一个低位墙插，地插不适合除湿机常插。坐标不变，归 ordinary_power_living"
-  status: inferred
-
-- id: sock_living_table
-  room: living_dining
-  type: floor_socket
-  absolute: true
-  host_intent: "ld.dining_table 桌旁地插（随业主确认的四人餐桌，S4 候选）"
-  x: 9.80
-  z: 3.45
-  height: 0.02
-  count: 1
-  note: "餐桌旁地插：电磁炉/火锅；2026-10-16随业主确认的南北向日常四人餐桌迁至桌心 x=9.80,z=3.45，归入 ordinary_power_living。位置为设计概念值，地插现场定位和临时六人南移时的可达性待复核。"
   status: inferred
 
 - id: sock_fridge_living

@@ -1,5 +1,5 @@
 /**
- * Issue #98 二阶段 Stage 3 真实配置回归：两条沙发 MEP 路由关系化（§10.5 A4/A5）。
+ * Issue #98 二阶段 Stage 3 真实配置回归：中心地插 MEP 路由关系化（§10.5 A4/A5；2026-11-28 地插方案落地：客厅只留 1 只地插，两臂与餐桌地插已删）。
  *
  * 真实 YAML + 内存改动；期望值全部从当前配置推导（解算端点、from_height），不写死 R6
  * 偏移与历史绝对坐标；唯一例外是竖井轴坐标：R-S3 裁定值 (11.05, 2.98, 0.02) 作为独立
@@ -31,8 +31,7 @@ import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 const TOL = 0.005;
 const MOVE = 0.20;
-const ROUTE_L = 'strong-power-living-sofa-l';
-const ROUTE_R = 'strong-power-living-sofa-r';
+const ROUTE_C = 'strong-power-living-center';
 /**
  * R-S3 裁定（2026-11-14，Option 0；2026-11-26 量房回填改轴）：共享竖井 shaft_entry 的裁定坐标。
  * 钉的是裁定（设计决策），不是历史坐标——量房后合法改轴须随新裁定同步更新本常量；
@@ -151,22 +150,22 @@ function routeOf(report: ReturnType<typeof resolveMepRoutes>, id: string) {
   return r!;
 }
 
-test('C1：两路由关系化——共享竖井只声明一次，解算折线满足裁定拓扑不变式', () => {
+test('C1：中心地插路由关系化——共享竖井只声明一次，解算折线满足裁定拓扑不变式', () => {
   const all = loadAll();
   const { report, takeoff } = resolveChain(all, all.furnishings);
   assert.deepEqual(report.diagnostics, [], '全量路由解算须无诊断');
   assert.doesNotThrow(() => validateMepCoordination(all.coordination, resolveChain(all, all.furnishings).sources), '迁移后 coordination 须通过 schema 校验');
 
-  // 共享基准只声明一次，两路由共同引用；三步顺序即裁定拓扑。
+  // 共享基准只声明一次，中心路由引用；三步顺序即裁定拓扑。
   assert.equal(all.coordination.shafts.length, 1, 'shafts 表须只有一口竖井声明');
   const shaft = all.coordination.shafts[0];
   assert.equal(shaft.id, 'shaft_entry');
   // 裁定值独立断言：竖井声明须等于 R-S3 裁定坐标。C1 的逐点等价若全从当前声明推导，
   // shaft.x 误改会双侧同移而测不出（Codex major）——本断言是独立的第二道防线。
-  assert.equal(shaft.x, RULED_SHAFT.x, '竖井 x 须为 R-S3 裁定值 10.74');
+  assert.equal(shaft.x, RULED_SHAFT.x, '竖井 x 须为 R-S3 裁定值 11.05');
   assert.equal(shaft.z, RULED_SHAFT.z, '竖井 z 须为 R-S3 裁定值 2.98');
   assert.equal(shaft.y, RULED_SHAFT.y, '竖井 y 须为 R-S3 裁定值 0.02');
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  for (const id of [ROUTE_C]) {
     const route = all.coordination.routes.find((r) => r.id === id)!;
     assert.deepEqual(route.via.map((s: any) => s.kind), ['from_face_jog', 'from_drop', 'shaft_run'], `${id} via 须为裁定三步`);
     assert.ok(route.via.every((s: any) => s.shaft === 'shaft_entry'), `${id} 各步须引用同一竖井`);
@@ -179,10 +178,6 @@ test('C1：两路由关系化——共享竖井只声明一次，解算折线满
     assert.equal(route.diameter, 0.02);
     assert.equal(route.from, 'panel_strong_entry_left');
   }
-  // 本批新增：餐桌路由已随强电干线切片关系化（竖井三步，与 sofa 两路由同轴）。
-  const table = all.coordination.routes.find((r) => r.id === 'strong-power-living-table')!;
-  assert.deepEqual(table.via.map((s: any) => s.kind), ['from_face_jog', 'from_drop', 'shaft_run'], '餐桌路由 via 须为竖井三步');
-  assert.ok(table.via.every((s: any) => s.shaft === 'shaft_entry'), '餐桌路由各步须引用同一竖井');
   // 红线路由 strong-ded-bathheaters-mbath 已随 MEP gap-1 批关系化（2026-11-16）：
   // 穿柜冲突改由顶封 25mm 线槽解决（infer，用户裁定），改道裁定作废。
   // 2026-11-23 通长假梁：走廊轴之后先收到 z=4.48，再西行到 x=2.43（d_mbath 以东实体垛），
@@ -195,7 +190,7 @@ test('C1：两路由关系化——共享竖井只声明一次，解算折线满
   );
   assert.ok(!mbath.via.some(isMepViaCoordinate), 'mbath 路由须不再含绝对坐标步');
 
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  for (const id of [ROUTE_C]) {
     const r = routeOf(report, id);
     assert.deepEqual(r.unresolved, [], `${id} 须解出`);
     assert.deepEqual(r.diagnostics, [], `${id} 须无诊断`);
@@ -238,13 +233,13 @@ test('C1：两路由关系化——共享竖井只声明一次，解算折线满
     assert.ok(Math.abs(planLength(r.points) - planExpected) <= TOL, `${id} 平面长度须等于推导值`);
     assert.ok(Math.abs(length3d(r.points) - (planExpected + (fromHeight - RULED_SHAFT.y))) <= TOL, `${id} 三维长度须等于推导值`);
   }
-  // 算量：两路由须进量、无 unresolved（材料算量另见 C3 等价测试）。
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  // 算量：中心路由须进量、无 unresolved（材料算量另见 C3 等价测试）。
+  for (const id of [ROUTE_C]) {
     assert.ok(!takeoff.unresolved.some((u) => u.id === id), `算量 unresolved 不得含 ${id}`);
   }
 });
 
-test('C2：沙发 +0.20m——只改一处声明，家具/地插/两路由全跟随，恢复后几何复原', () => {
+test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全跟随，恢复后几何复原', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -277,7 +272,7 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/两路由全跟
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
-  for (const id of ['sock_living_sofa_l', 'sock_living_sofa_r']) {
+  for (const id of ['sock_living_center']) {
     const b = pos(before.points, id);
     const a = pos(after.points, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
@@ -295,8 +290,8 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/两路由全跟
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);
   }
 
-  // 两路由末端与南行段终点跟随；横移/竖降拐点不动；总长各 +0.20m；不产生旧 stub（点数仍为 5）。
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  // 中心路由末端与南行段终点跟随；横移/竖降拐点不动；总长 +0.20m；不产生旧 stub（点数仍为 5）。
+  for (const id of [ROUTE_C]) {
     const rb = routeOf(before.report, id);
     const ra = routeOf(after.report, id);
     assert.deepEqual(ra.unresolved, [], `${id} 移动后须解出`);
@@ -313,7 +308,7 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/两路由全跟
 
   // 恢复：用原始配置重解，几何与诊断完全复原。
   const restored = resolveChain(all, all.furnishings);
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  for (const id of [ROUTE_C]) {
     assert.deepEqual(restored.report.routes.find((r) => r.route.id === id)!.points, before.report.routes.find((r) => r.route.id === id)!.points, `${id} 恢复后折线须与实验前完全一致`);
     assert.deepEqual(restored.report.routes.find((r) => r.route.id === id)!.diagnostics, [], `${id} 恢复后须无诊断`);
   }
@@ -410,7 +405,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   noShaftCoord.shafts = [];
   const noShaft = resolveMepRoutes(noShaftCoord, base.sources);
   // 受牵连的路由即引用同一竖井的路由，从配置推导、不钉死条数（后续批迁移更多路由
-  // 上同一竖井时本断言仍成立；当前为 sofa-l/r + living-table + weakbox 共 4 条）。
+  // 上同一竖井时本断言仍成立；当前为 living-center + fridge-living + weakbox 共 3 条）。
   const shaftUsers = all.coordination.routes.filter((r) =>
     r.via.some((s: any) => !isMepViaCoordinate(s) && s.shaft === 'shaft_entry'),
   );
@@ -428,7 +423,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   const staleCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   staleCoord.shafts[0].z = 2.96;
   const stale = resolveMepRoutes(staleCoord, base.sources);
-  for (const id of [ROUTE_L, ROUTE_R]) {
+  for (const id of [ROUTE_C]) {
     const r = routeOf(stale, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} 竖井 z 不一致须 via 未解`);
     assert.deepEqual(r.points, [], `${id} 竖井 z 不一致不得出局部几何`);
@@ -437,19 +432,19 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
 
   // (3) 地插端点断引用。
   const brokenToCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  brokenToCoord.routes.find((r) => r.id === ROUTE_L)!.to = 'sock_living_sofa_l_missing';
+  brokenToCoord.routes.find((r) => r.id === ROUTE_C)!.to = 'sock_living_center_missing';
   const brokenTo = resolveMepRoutes(brokenToCoord, base.sources);
-  const brokenRoute = routeOf(brokenTo, ROUTE_L);
+  const brokenRoute = routeOf(brokenTo, ROUTE_C);
   assert.ok(brokenRoute.unresolved.includes('to'), '断引用端点须报 to 未解');
   assert.ok(brokenRoute.unresolved.includes('via'), '断引用端点须连带 via 未解（shaft_run 无终点）');
   assert.deepEqual(brokenRoute.points, [], '断引用端点不得出局部几何');
-  assert.deepEqual(routeOf(brokenTo, ROUTE_R).unresolved, [], '另一路由不得被牵连');
+  assert.deepEqual(routeOf(brokenTo, 'strong-power-weakbox').unresolved, [], '另一竖井共用路由不得被牵连');
 
   // (4) 新关系步缺上下文：from 端点断引用，横移步无起点。
   const brokenFromCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  brokenFromCoord.routes.find((r) => r.id === ROUTE_L)!.from = 'panel_strong_entry_left_missing';
+  brokenFromCoord.routes.find((r) => r.id === ROUTE_C)!.from = 'panel_strong_entry_left_missing';
   const brokenFrom = resolveMepRoutes(brokenFromCoord, base.sources);
-  const brokenFromRoute = routeOf(brokenFrom, ROUTE_L);
+  const brokenFromRoute = routeOf(brokenFrom, ROUTE_C);
   assert.ok(brokenFromRoute.unresolved.includes('from'), 'from 断引用须报 from 未解');
   assert.ok(brokenFromRoute.unresolved.includes('via'), 'from 断引用须连带 via 未解');
   assert.deepEqual(brokenFromRoute.points, [], 'from 断引用不得出局部几何');
@@ -478,7 +473,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   const dxfSources = {
     electrical: [
       { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.8, z: 2.98, height: 1.65 },
-      { id: 'sock_living_sofa_l', room: 'living_dining', type: 'floor_socket', absolute: true, x: 11.0, z: 6.05, height: 0.02 },
+      { id: 'sock_living_center', room: 'living_dining', type: 'floor_socket', absolute: true, x: 11.0, z: 7.70, height: 0.02 },
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
   } as any;
@@ -486,9 +481,9 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   const dxfCoord = {
     version: 'test', status: 'test', layers: dxfLayers, junctions: [],
     routes: [{
-      id: ROUTE_L, layer: 'strong_power', status: 'inferred', source_status: 'proposed', construction_status: 'pending',
+      id: ROUTE_C, layer: 'strong_power', status: 'inferred', source_status: 'proposed', construction_status: 'pending',
       method: 'floor_branch_candidate', diameter: 0.02, from_height: 1.65, to_height: 0.02,
-      from: 'panel_strong_entry_left', to: 'sock_living_sofa_l',
+      from: 'panel_strong_entry_left', to: 'sock_living_center',
       via: [
         { kind: 'from_face_jog', shaft: 'shaft_entry' },
         { kind: 'from_drop', shaft: 'shaft_entry' },
@@ -498,8 +493,8 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
     shafts: [],
   } as unknown as MepCoordination;
   const brokenDxf = buildProjectDxf({ house: { furnishings: {}, sceneElements: [] }, mep: { coordination: dxfCoord, sources: dxfSources } });
-  assert.ok(brokenDxf.errors.some((e) => e.includes(ROUTE_L)), 'DXF errors 须点名失败路由');
-  // 竖井轴 x 的毫米坐标由 R-S3 裁定值派生（10.74 × 1000），不钉手写字面量。
+  assert.ok(brokenDxf.errors.some((e) => e.includes(ROUTE_C)), 'DXF errors 须点名失败路由');
+  // 竖井轴 x 的毫米坐标由 R-S3 裁定值派生（11.05 × 1000），不钉手写字面量。
   const shaftXmm = String(Math.round(RULED_SHAFT.x * 1000));
   assert.ok(!brokenDxf.dxf.includes(shaftXmm), 'DXF 不得出失败路由的折线（竖井轴 x 的毫米坐标不得出现）');
   // 健康对照：竖井在表时同一通道出图、errors 为空、折线在图内。

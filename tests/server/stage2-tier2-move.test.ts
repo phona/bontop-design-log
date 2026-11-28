@@ -102,7 +102,7 @@ const UNTOUCHED_FURNITURE = [
   'ld.dining_table', 'ld.entry_half_height_cabinet', 'mb.bed_180',
   'bnw.bed_150', 'bese.bed_150', 'ld.tv_65',
 ];
-const UNTOUCHED_POINTS = ['night_living_mid', 'sock_living_table'];
+const UNTOUCHED_POINTS = ['night_living_mid', 'sock_child_desk']; // 2026-11-28 地插方案落地：sock_living_table 已删，改以儿童房绝对地插 sock_child_desk 补位
 
 function singleDeclarationMove(
   furnishings: FurnishingsYaml,
@@ -205,7 +205,7 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
   assertMovedBy(before.points, after.points, 'night_corridor', MOVE, 0);
-  for (const id of ['sock_living_sofa_l', 'sock_living_sofa_r']) {
+  for (const id of ['sock_living_center']) {
     assertMovedBy(before.points, after.points, id, MOVE, 0);
   }
   for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {

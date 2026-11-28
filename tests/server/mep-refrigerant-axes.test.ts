@@ -662,6 +662,10 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
   // 2026-11-28 家具/走线委托实施：夜灯插座 strong-light-entry-night-mid 由垫层改走吊顶
   // conduit，via 改用 axis_jog + axis_run（走廊轴 corridor_axis），查 axes 表，随具名轴线
   // 路由计入未解侧，解出总数 91→90；具名轴线路由 48→49（强电 36→37）。
+  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删 3 条地插路由（两臂地插
+  // strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table）、加 1 条中心地插
+  // 路由 strong-power-living-center，均走竖井拓扑、不查 axes 表，解出总数 90→88；
+  // 具名轴线路由仍 49 条。
   const noAxesCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   noAxesCoord.axes = [];
   const noAxes = resolveMepRoutes(noAxesCoord, base.sources);
@@ -672,7 +676,7 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     assert.match(r.diagnostics[0], /引用未知轴线/, `${id} 诊断须点名轴线`);
   }
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 90, '其余路由不得被牵连（139 − 49 条具名轴线路由）');
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 88, '其余路由不得被牵连（137 − 49 条具名轴线路由）');
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;

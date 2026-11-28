@@ -228,7 +228,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-kitchen', 'strong-ded-dishwasher', 'strong-ded-washer-dryer', 'strong-ded-bathheaters-mbath',
   'strong-ded-bathheaters-gbath', 'strong-power-living', 'strong-power-living-west-wall', 'strong-power-living-tv-high',
   'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-robot', 'strong-power-living-curtain',
-  'strong-power-living-water', 'strong-power-living-sofa-l', 'strong-power-living-sofa-r', 'strong-power-living-table',
+  'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
   'strong-power-kitchen', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
   'weak-main-living', 'weak-master', 'weak-parent', 'weak-study',
@@ -430,7 +430,7 @@ test('real MEP configuration lints without false errors and reports warnings str
   // 本口径无 layout：用单独立上限——墙 / 剪力墙 / 依托类代码置 0，漏进来的墙检查即 fail。
   assertMustFixCeilings(buckets.must_fix_before_briefing.codes, NO_LAYOUT_MUST_FIX_CEILINGS, 'no-layout must_fix 分桶');
   assert.equal(result.warnings.filter((issue) => issue.code === 'hvac_coverage_missing').length, 0);
-  assert.equal(result.warnings.some((issue) => issue.code === 'ceiling_clearance_unverified' && issue.routeId === 'strong-power-living-sofa-r'), false,
+  assert.equal(result.warnings.some((issue) => issue.code === 'ceiling_clearance_unverified' && issue.routeId === 'strong-power-living-center'), false,
     'a floor-branch candidate is not compared against ceiling finish heights; its supports remain checked in 3D');
   // 当前无 layout：通用正交规则仍运行；墙、幕墙与剪力墙规则需要 layout 才运行。
   // 规则断言：警告代码必须是已知待决集合的子集；总数随几何变是正常的，不再钉死。
@@ -997,8 +997,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
     const worstSpan = Math.max(...flying.map(spanOf));
     assert.ok(worstSpan <= LONGEST_UNSUPPORTED_SPAN_CEILING_M, `最长无依托段不得超过已知待决上限 2.04m，实际 ${worstSpan}m：增长须显式登记并写清原因`);
   }
-  assert.equal(flying.some((i) => i.routeId === 'strong-power-living-sofa-r'), false, '箱体侧垂直段贴墙、水平段在垫层，不应报无依托');
-  assert.equal(flying.some((i) => i.routeId === 'strong-power-living-sofa-l'), false, '左沙发地插路线现行几何已不飞线（2026-10-23 实测；旧断言的开放空间长竖降已被后续改线消除）');
+  assert.equal(flying.some((i) => i.routeId === 'strong-power-living-center'), false, '中心地插路线：箱体侧垂直段贴墙、水平段在垫层，不应报无依托（2026-11-28 地插方案落地，接替已删的两臂地插）');
   // 改线自证：strong-power-living 干线已改走 w_be_west 东脸 + 窗帘盒带（原 4.16m 横穿客厅中部已清）
   assert.equal(flying.some((i) => i.routeId === 'strong-power-living'), false);
   // 走地给排水两层不参与依托检查（与 ceiling_clearance 口径修正同源：地面管与吊顶依托无可比性）
@@ -1268,12 +1267,12 @@ test('fixture tail/head runs (≤2m at soffit band, endpoint on a point) count a
     from: 'bend_corridor', via: [{ x: 6.2, z: 4.0, y: 2.4 }], to: 'net_gateway',
   }), sources, supportContext([FAR_WALL]));
   assert.ok([...offBand.errors, ...offBand.warnings].some((i) => i.code === 'unsupported_span'));
-  // 超长：首段 0.95m 豁免后，末段 3.86m > 2.0m（客厅中部原顶区无依托）→ 照报
-  // （sock_living_sofa_l (11.0,6.05) / net_living (7.2,7.7) 均为真实点位；z>5.2 出 ceiling_living 无吊顶）
+  // 超长：首段 0.70m 豁免后，末段 3.86m > 2.0m（客厅中部原顶区无依托）→ 照报
+  // （sock_living_center (11.0,7.70) / net_living (7.2,7.7) 均为真实点位；z>5.2 出 ceiling_living 无吊顶；2026-11-28 地插方案落地：from 由 sock_living_sofa_l 改为中心地插，首段 0.95m→0.70m，末段不变）
   const tooLong = lintMepCoordination(sample({
     id: 'long-no', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
     diameter: 0.02, from_height: 2.7, to_height: 2.7,
-    from: 'sock_living_sofa_l', via: [{ x: 11.0, z: 7.0, y: 2.7 }], to: 'net_living',
+    from: 'sock_living_center', via: [{ x: 11.0, z: 7.0, y: 2.7 }], to: 'net_living',
   }), sources, supportContext([FAR_WALL]));
   assert.ok([...tooLong.errors, ...tooLong.warnings].some((i) => i.code === 'unsupported_span'));
   // 端点是内联坐标（非点位）：不构成设备接线语义，不豁免
