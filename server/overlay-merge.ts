@@ -580,7 +580,7 @@ export function mergeSceneElements(
   const kept: SceneElement[] = [];
   walls.forEach((w, i) => {
     if (!isWallSuppressed(w)) {
-      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
+      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.structure ? { structure: w.structure, structure_status: w.structure_status } : {}), ...(w.demolish ? { demolish: true } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
     }
   });
 

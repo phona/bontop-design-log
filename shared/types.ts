@@ -897,6 +897,11 @@ export interface WallSegment {
   finish?: WallFinish;
   /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */
   line_datum?: 'centerline';
+  /** 结构类型（ResolvedWall.structure 透传，2026-11-28 平面示意图：剪力墙与隔墙区分出图）。 */
+  structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
+  structure_status?: 'confirmed' | 'inferred';
+  /** 待拆除（ResolvedWall.demolish 透传）：拆除前保留在模型内，DXF 进 A-WALL-DEMO 图层。 */
+  demolish?: boolean;
   /** suppress 改判透传（WallDef.suppressed，2026-11-07 issue #98 S3）：消费方经 shared/suppression.ts。 */
   suppressed?: WallSuppression;
 }
@@ -1031,7 +1036,7 @@ export type SceneElement =
   // case 分支改为对象属性驱动；检视态三层隔离（wall-tile / wall-paint / pipe-chase）
   // 的 userData.inspectionLayer 与开关原样保留。
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
-  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: 'centerline' }
+  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: 'centerline'; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
   | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
   | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number }
   // 踢脚线常显条带（DEC-2026-10-28-R01/R02）：与墙特征面层的检视态不同，
@@ -1112,6 +1117,11 @@ export interface WallDef {
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
   /** 结构类型来源：confirmed=交房实测/图纸确认, inferred=邻户同户型图推断 */
   structure_status?: 'confirmed' | 'inferred';
+  /**
+   * 待拆除（2026-11-27 业主裁定，PKG-020）：拆除前保留在模型内，拆除执行后按实测删除。
+   * DXF 出图进 A-WALL-DEMO 图层（虚线 + 拆标注），平面示意图同口径。未声明 = 保留。
+   */
+  demolish?: boolean;
   /**
    * suppress 改判（2026-11-07 issue #98 第三阶段 S3）：实体表现被围护对象接管。
    * 声明侧语义与字段口径见 WallSuppression；消费方一律经 shared/suppression.ts，
@@ -1226,6 +1236,8 @@ export interface ResolvedWall {
   bayRooms?: string[];
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
   structure_status?: 'confirmed' | 'inferred';
+  /** 待拆除（WallDef.demolish 透传）：拆除前保留在模型内，DXF 进 A-WALL-DEMO 图层。 */
+  demolish?: boolean;
   /** 面层配方（WallDef.finish 透传，2026-11-07 issue #98 S4 下沉）。 */
   finish?: WallFinish;
   /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */

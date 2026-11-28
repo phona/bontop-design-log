@@ -976,3 +976,55 @@ test('project-dxf: anchorWalls 缺省时玻璃线墙锚仍 fail-closed（回落�
   assert.equal(result.errors.length, 1);
   assert.match(result.errors[0], /wall "w_glass" not found/);
 });
+
+// --- 墙体结构分层（2026-11-28 平面示意图：承重与非承重必须区分出图）---
+
+test('project-dxf: 墙按 structure/demolish 分层（shear→A-WALL-SHEAR / 待拆→A-WALL-DEMO / 其余→A-WALL）', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [],
+      furnishings: {},
+      electrical: [],
+      ceilingZones: [],
+      sceneElements: [
+        { type: 'wall', id: 'w_shear', x1: 0, z1: 0, x2: 4, z2: 0, structure: 'shear', structure_status: 'inferred' },
+        { type: 'wall', id: 'w_fill', x1: 0, z1: 2, x2: 4, z2: 2 },
+        { type: 'wall', id: 'w_demo', x1: 0, z1: 4, x2: 2, z2: 4, demolish: true },
+        { type: 'wall', id: 'w_demo_shear', x1: 0, z1: 6, x2: 2, z2: 6, structure: 'shear', structure_status: 'inferred', demolish: true },
+      ] as SceneElement[],
+    },
+  });
+  const entities = parseEntities(result.dxf);
+  // 剪力墙进 A-WALL-SHEAR；无 structure 的墙留 A-WALL
+  assert.deepEqual(linesOn(entities, DXF_LAYERS.WALL_SHEAR[0]), [[0, 0, 4000, 0]]);
+  assert.deepEqual(linesOn(entities, DXF_LAYERS.WALL[0]), [[0, -2000, 4000, -2000]]);
+  // 拆除墙（拆除优先于结构分层）：两条都在 A-WALL-DEMO，各带「id 拆」标注
+  assert.deepEqual(linesOn(entities, DXF_LAYERS.WALL_DEMO[0]), [[0, -4000, 2000, -4000], [0, -6000, 2000, -6000]]);
+  const demoTexts = entities.filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.WALL_DEMO[0]);
+  assert.ok(demoTexts.some((e) => (e['1'] ?? '').includes('w_demo') && (e['1'] ?? '').includes('拆')));
+  assert.ok(demoTexts.some((e) => (e['1'] ?? '').includes('w_demo_shear') && (e['1'] ?? '').includes('拆')));
+  assert.equal(linesOn(entities, DXF_LAYERS.WALL_SHEAR[0]).length, 1);
+  // 图例进 D-NOTES 随图交付：剪力墙数（均为 inferred）+ 拆除墙 id
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('all inferred')));
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('w_demo') && (e['1'] ?? '').includes('w_demo_shear')));
+});
+
+test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在 A-OPENING', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [],
+      furnishings: {},
+      electrical: [],
+      ceilingZones: [],
+      sceneElements: [
+        { type: 'wall', id: 'w_shear_door', x1: 0, z1: 0, x2: 4, z2: 0, structure: 'shear', structure_status: 'confirmed',
+          openings: [{ id: 'op_door', type: 'door', x: 2, z: 0, width: 0.9, height: 2.1 }] },
+      ] as SceneElement[],
+    },
+  });
+  const entities = parseEntities(result.dxf);
+  assert.deepEqual(linesOn(entities, DXF_LAYERS.WALL_SHEAR[0]), [[0, 0, 1550, 0], [2450, 0, 4000, 0]]);
+  assert.equal(linesOn(entities, DXF_LAYERS.OPENING[0]).length, 4);
+  // confirmed 剪力墙：图例不写 all inferred
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('1 confirmed')));
+});

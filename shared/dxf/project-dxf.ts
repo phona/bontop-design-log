@@ -39,6 +39,10 @@ import { DxfWriter } from './dxf-writer.js';
 /** 图层清单（ASCII；CAD 侧按专业开关）。颜色为 ACI 色号。 */
 export const DXF_LAYERS = {
   WALL: ['A-WALL', 7],
+  /** 剪力墙（wall.structure === 'shear'）：平面渲染粗实心，与非剪力墙区分出图。 */
+  WALL_SHEAR: ['A-WALL-SHEAR', 7],
+  /** 待拆除墙（wall.demolish === true）：平面渲染虚线 + 「拆」标注；拆除优先于结构分层。 */
+  WALL_DEMO: ['A-WALL-DEMO', 1],
   OPENING: ['A-OPENING', 8],
   GLAZING: ['A-GLAZING', 4],
   DOOR: ['A-DOOR', 2],
@@ -190,7 +194,18 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     ? undefined
     : derivePointCircuits(input.pointCircuitSources).pointCircuits;
 
-  if (house.sceneElements !== undefined) emitWalls(writer, house.sceneElements);
+  if (house.sceneElements !== undefined) {
+    const wallSummary = emitWalls(writer, house.sceneElements);
+    if (wallSummary.shearWalls > 0 || wallSummary.demoWalls > 0) {
+      const shearNote = wallSummary.shearWalls > 0
+        ? `A-WALL-SHEAR=${wallSummary.shearWalls} shear walls (structure=shear${wallSummary.shearConfirmed === 0 ? ', all inferred - verify against structural drawings before cutting' : `, ${wallSummary.shearConfirmed} confirmed`})`
+        : '';
+      const demoNote = wallSummary.demoWalls > 0
+        ? `A-WALL-DEMO=${wallSummary.demoWalls} walls to demolish (PKG-020, 2026-12-01): ${wallSummary.demoIds.join(', ')}`
+        : '';
+      notes.push(`WALL LEGEND: ${[shearNote, demoNote].filter(Boolean).join('; ')}; A-WALL=non-shear or unmarked walls`);
+    }
+  }
 
   if (house.furnishings === undefined) {
     warnings.push('furnishings: 无输入，A-FURN 图层为空（家具摆位未导出——数据不可得时禁止用页面缓存当施工摆位）');
@@ -292,7 +307,11 @@ function toDxf(localX: number, localZ: number): [number, number] {
 
 // --- 墙体 + 洞口 ---
 
-function emitWalls(writer: DxfWriter, elements: SceneElement[]): void {
+function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: number; shearConfirmed: number; demoWalls: number; demoIds: string[] } {
+  let shearWalls = 0;
+  let shearConfirmed = 0;
+  let demoWalls = 0;
+  const demoIds: string[] = [];
   for (const element of elements) {
     if (element.type === 'wall_run') {
       // 实体墙声明（如 vanity_screen_halfwall 半墙）：SceneBuilder 按实体墙建 mesh（开放折线，不闭合），
@@ -305,13 +324,40 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): void {
       continue;
     }
     if (element.type !== 'wall') continue;
+    // 结构分层（2026-11-28 平面示意图：承重与非承重必须区分出图，否则全墙一个画法、
+    // 读图方无法分辨哪堵能动）：structure=shear 进 A-WALL-SHEAR（平面渲染粗实心），
+    // 其余（fill/new_partition/未标注）留 A-WALL（细线）；待拆除墙进 A-WALL-DEMO
+    // （虚线 + 「拆」标注），拆除优先于结构分层。
+    // 未标注 structure 的墙按非剪力墙出图——模型只标注剪力墙/新建隔墙（见
+    // model-geometry.yaml 墙头注），未标注 ≠ 已确认非承重，待结构图确认后补标。
+    const layer = element.demolish
+      ? DXF_LAYERS.WALL_DEMO[0]
+      : element.structure === 'shear'
+        ? DXF_LAYERS.WALL_SHEAR[0]
+        : DXF_LAYERS.WALL[0];
+    if (element.demolish) {
+      demoWalls += 1;
+      demoIds.push(element.id);
+    } else if (element.structure === 'shear') {
+      shearWalls += 1;
+      if (element.structure_status === 'confirmed') shearConfirmed += 1;
+    }
     // 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线。
     const sourceSegments = element.segments?.length ? element.segments : [{ x1: element.x1, z1: element.z1, x2: element.x2, z2: element.z2 }];
     for (const source of sourceSegments) {
-      const pieces = element.openings?.length ? splitSegmentByOpenings(source, element.openings) : [source];
+      // 拆除墙的洞口随墙作废（墙体本身拆除，洞口无意义），不再切分、不再出洞口封头。
+      const pieces = element.openings?.length && !element.demolish ? splitSegmentByOpenings(source, element.openings) : [source];
       for (const piece of pieces) {
-        writer.addLine(DXF_LAYERS.WALL[0], ...toDxf(piece.x1, piece.z1), ...toDxf(piece.x2, piece.z2));
+        writer.addLine(layer, ...toDxf(piece.x1, piece.z1), ...toDxf(piece.x2, piece.z2));
       }
+    }
+    if (element.demolish) {
+      // 拆除标注：墙中点写「id 拆」，平面渲染虚线 + 该标注；洞口已随墙作废，不再出封头。
+      const midX = (element.x1 + element.x2) / 2;
+      const midZ = (element.z1 + element.z2) / 2;
+      const [tx, ty] = toDxf(midX, midZ);
+      writer.addText(layer, tx, ty + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, `${element.id} 拆`);
+      continue;
     }
     for (const opening of element.openings ?? []) {
       const [cx, cy] = toDxf(opening.x, opening.z);
@@ -339,6 +385,7 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): void {
         `${opening.id} ${opening.type} W${Math.round(opening.width * 1000)}${swingText}${hingeText}`);
     }
   }
+  return { shearWalls, shearConfirmed, demoWalls, demoIds };
 }
 
 // --- 玻璃 / 门 ---

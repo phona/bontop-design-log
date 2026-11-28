@@ -48,6 +48,7 @@
     "ci:baseline-delta": "node ci/check.mjs baseline-delta",
     "export:dressing-map": "tsx scripts/generate-dressing-map.ts",
     "export:dxf": "tsx scripts/render/dxf/export-dxf.ts",
+    "export:plan": "npm run export:dxf && python3 scripts/render/plan/render-plan.py",
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
     "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts"
   },
