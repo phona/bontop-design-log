@@ -102,7 +102,8 @@ describe('ProjectCatalog', () => {
     assert.ok(materials.length >= 28);
     const sofa = materials.find((m) => m.id === 'sofa_3seat_01');
     assert.ok(sofa);
-    assert.equal(sofa.spec, '2800×900×750mm（坐高≤420mm）');
+    // 2026-11-28 沙发改 3.2m（用户裁定：直排 3.2 米三人位、落地灯挪开），规格随设计值走
+    assert.equal(sofa.spec, '3200×900×750mm（坐高≤420mm）');
     assert.equal(sofa.alternative_group, 'sofa');
   });
 

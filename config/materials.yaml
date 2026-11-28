@@ -1324,8 +1324,8 @@ materials:
     category: "家具"
     name: "直排现代中古沙发（深棕/黑棕仿皮，低矮简洁轮廓）"
     brand: "林氏家居 / 源氏木语 / 本地家具厂（按中古款筛选）"
-    model: "2.8m 直排三人位，细金属腿或矮木腿，无拉扣无弧形背"
-    spec: "2800×900×750mm（坐高≤420mm）"
+    model: "3.2m 直排三人位，细金属腿或矮木腿，无拉扣无弧形背"
+    spec: "3200×900×750mm（坐高≤420mm）"
     unit: "套"
     price_per_unit: 4200
     coverage_per_unit: 1
@@ -1339,7 +1339,7 @@ materials:
     pros: ["现代中古轮廓克制", "仿皮/科技皮触感优先", "深色承担视觉锚点（DEC-025/026）"]
     cons: ["仿皮不如真皮高级（业主已拍板不强制真皮）"]
     price_source: "天猫中古款直排沙发 3.5-5k 区间"
-    notes: "DEC-026：弃 Chesterfield 拉扣款与科技布通用款；款式/比例/腿型优先，材质仿皮即可"
+    notes: "DEC-026：弃 Chesterfield 拉扣款与科技布通用款；款式/比例/腿型优先，材质仿皮即可；2026-11-28 尺寸改 3.2m（原 2.8m），¥4,200 为 2.8m 口径候选价，3.2m 价到店重核"
 
   - id: "dining_table_01"
     topic_id: "dining_table"

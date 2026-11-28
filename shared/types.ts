@@ -2362,7 +2362,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   study_seasonal_wardrobe_wall: { width: 1.70, depth: 0.55 }, // 2026-09-03 书房东墙季节后台柜：1.70m 沿墙×0.55m 深×2.40m 高（非通顶）；rotation=270 后长边沿世界 z、柜门朝西；2026-11-16 核实：1.70 是配方基数，不改——三件行内宽 1.80/0.322/1.86 各自优先（vanity_layout > inline > DIMS），改目录会动渲染门面余量（furniture-inline-dimensions.test.ts 钉住 stub 北端 6.128），不拆 type
   towel_set: { width: 0.04, depth: 0.28 }, // Blender add_bath_fixtures 比例的声明式毛巾杆+毛巾，按东墙贴靠投影登记
-  sofa_3seat: { width: 2.8, depth: 0.9 },
+  sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
   dining_table: { width: 1.4, depth: 0.8 },
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },

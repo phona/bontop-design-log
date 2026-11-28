@@ -45,7 +45,7 @@
   anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: -1.65 } }
   height: 0.02
   count: 1
-  note: "沙发北臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 沙发南移后原位 z=5.35 已脱离北臂（现北臂 z≈6.3），随移至臂外侧 0.25m，与南臂地插 z=9.35 口径一致）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发臂外侧定位为设计值未实测"
+  note: "沙发北臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 沙发南移后原位 z=5.35 已脱离北臂（现北臂 z≈6.3），随移至臂外侧 0.25m，与南臂地插 z=9.35 口径一致）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发臂外侧定位为设计值未实测；2026-11-28 沙发加宽至 3.2m 后北臂现 z≈6.10（原 z≈6.3 作废），本插座距臂外缘仅 0.05m（原 0.25m 口径作废），基本与扶手齐平，点位不动"
   status: inferred
 
 - id: sock_living_sofa_r
@@ -54,7 +54,7 @@
   anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: 1.65 } }
   height: 0.02
   count: 1
-  note: "沙发南臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 随沙发南移至 9.35）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发南移定位为设计值未实测"
+  note: "沙发南臂旁地插: 手机充电+落地灯（DEC-017 沙发不靠墙，改地插；DEC-029 随沙发南移至 9.35）；状态依据：DEC-017/DEC-029 沙发旁地插，归入 topology 回路 ordinary_power_living→inferred；随沙发南移定位为设计值未实测；2026-11-28 沙发加宽至 3.2m 后南臂现 z≈9.30，本插座距臂外缘仅 0.05m（原 0.25m 口径作废），基本与扶手齐平，点位不动"
   status: inferred
 
 - id: sock_living_water

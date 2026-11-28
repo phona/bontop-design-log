@@ -399,10 +399,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     type: 'sofa_3seat',
     parts: [
-      { shape: 'box', size: [2.8, 0.4, 0.9], position: [0, 0.2, 0], color: '#6B8E9B' },
-      { shape: 'box', size: [2.8, 0.5, 0.15], position: [0, 0.55, -0.38], color: '#5A7D8A' },
-      { shape: 'box', size: [0.15, 0.4, 0.9], position: [-1.4, 0.4, 0], color: '#5A7D8A' },
-      { shape: 'box', size: [0.15, 0.4, 0.9], position: [1.4, 0.4, 0], color: '#5A7D8A' },
+      { shape: 'box', size: [3.2, 0.4, 0.9], position: [0, 0.2, 0], color: '#6B8E9B' },
+      { shape: 'box', size: [3.2, 0.5, 0.15], position: [0, 0.55, -0.38], color: '#5A7D8A' },
+      { shape: 'box', size: [0.15, 0.4, 0.9], position: [-1.6, 0.4, 0], color: '#5A7D8A' },
+      { shape: 'box', size: [0.15, 0.4, 0.9], position: [1.6, 0.4, 0], color: '#5A7D8A' },
     ],
   },
   {
