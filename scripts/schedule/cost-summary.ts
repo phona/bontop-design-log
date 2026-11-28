@@ -1768,7 +1768,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-125-01', 'COST-125-02', 'QR-2026-10-03-22'],
-      derivation: '量已算出：面板点位 17 只灯控 + 54 只插座 + 6 个网口面板（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
+      derivation: '量已算出：面板点位 14 只灯控 + 54 只普通插座 + 3 只地插 + 7 个网口面板，合计 78 个面板点（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
     },
     {
       id: 'unpriced-finishing',

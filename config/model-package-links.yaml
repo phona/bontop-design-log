@@ -242,14 +242,17 @@ links:
       # USB 不是独立 type：USB 插座是 socket 的模块特性
       # （appearance.module: five_hole_replaceable_usb_c），已由下面的 socket 覆盖。
       # 2026-11-10（issue #191）：原 types:[socket, switch, switch_2way, network,
-      # floor_socket] 解析成这 76 个面板点位 id（插座 55 + 灯控 14 + 网口 7，按 selector
-      # 实际构成：socket 52 + floor_socket 3 + switch_2way 10 + switch 4 + network 7）；
+      # floor_socket] 解析成这 77 个面板点位 id（插座 56 + 灯控 14 + 网口 7，按 selector
+      # 实际构成：socket 53 + floor_socket 3 + switch_2way 10 + switch 4 + network 7）；
       # 新增点位不再自动进 scope，须显式加 id。
       # 2026-11-28 地插方案落地：两臂地插 sock_living_sofa_l/r 与餐桌地插
       # sock_living_table 删除，中心地插 sock_living_center 加入，76 = 78 − 3 + 1。
-      # 注：COST-125-01 的 17/51/6 为 2026-10-12 口径，灯控与网口数自那时起已漂移
-      # （现 selector 灯控 14、网口 7），待另轮按实算重核，本轮只同步地插 5→3。
-      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_high, net_living, sock_living_center, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, sock_master_bed_r, switch_master_bed_l, switch_master_door, sock_master_bed_r_head, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, sock_child_ac, sock_kitchen_counter, sock_kitchen_counter_east, sock_kitchen_east_counter, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, sock_weakbox, sock_garden, switch_garden, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, sock_balcony_drying, sock_living_drying, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, sock_master_projector, sock_gbath_robot, sock_living_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed]}}
+      # 2026-11-28 二轮盲审遗留修复：按 config 实算重核，模型面板点共 78（灯控 14 +
+      # 普通插座 54 + 地插 3 + 网口 7）；本 selector 77，补入起夜灯改插座的
+      # night_living_mid（在回路内，真漏），77 = 76 + 1；sock_booster_pump_reserve
+      # 不进 selector：增压泵预留插座，pending 未安装、未进 topology 回路、不占箱位，
+      # 激活前不采购面板，待泵安装时再加。COST-125-01 同批按实算重核，见 control.yaml。
+      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_high, net_living, sock_living_center, night_living_mid, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, sock_master_bed_r, switch_master_bed_l, switch_master_door, sock_master_bed_r_head, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, sock_child_ac, sock_kitchen_counter, sock_kitchen_counter_east, sock_kitchen_east_counter, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, sock_weakbox, sock_garden, switch_garden, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, sock_balcony_drying, sock_living_drying, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, sock_master_projector, sock_gbath_robot, sock_living_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed]}}
       - {source: electrical_topology, select: {all: true}}
   - id: MODEL-PKG-130
     phase_id: phase_1_basic_occupancy
