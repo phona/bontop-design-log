@@ -25,6 +25,8 @@ export interface SceneInputSource {
     wallOpenings?: ResolvedRoom['wallOpenings'];
   }>;
   platform?: SceneInputSource['rooms'][number];
+  /** 其余独立室外构件（如北平台）：只供渲染画地面，不进 rooms。 */
+  platforms?: ReadonlyArray<SceneInputSource['rooms'][number]>;
   walls?: ReadonlyArray<ResolvedWall | (WallSegment & { height?: number })>;
   elements?: ReadonlyArray<SceneElement>;
   ceilingZones?: ReadonlyArray<CeilingZone>;
@@ -38,6 +40,8 @@ export interface SceneInputSource {
 export interface SceneInput {
   rooms: ResolvedRoom[];
   platform?: ResolvedRoom;
+  /** 其余独立室外构件（如北平台）：只供渲染画地面，不进 rooms。 */
+  platforms?: ResolvedRoom[];
   walls: Array<WallSegment & { height?: number }>;
   elements: SceneElement[];
   ceilingZones: CeilingZone[];
@@ -156,6 +160,7 @@ export function parseSceneInput(source: SceneInputSource): SceneInput {
   return {
     rooms,
     platform: source.platform ? normalizeRoom(source.platform) : undefined,
+    platforms: source.platforms?.map(normalizeRoom),
     walls,
     elements: [...suppliedElements, ...wallElements],
     ceilingZones: (source.ceilingZones ?? []).map((zone) => ({ ...zone, ...(zone.area ? { area: [...zone.area] as [number, number, number, number] } : {}) })),

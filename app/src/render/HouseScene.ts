@@ -462,6 +462,14 @@ export class HouseScene implements SceneApi {
     this.topicGroup.visible = false;
     this.exportRoot.visible = true;
     this.viewOnlyRoot.visible = options.includeViewOnly === true;
+    // 平台地面是建筑实体几何，俯瞰要画出来；其余 view-only 覆盖层（MEP/电气拓扑
+    // 等）仍隐藏。viewOnlyRoot 隐藏时子节点不渲染，所以抓图期间把平台 mesh 临时
+    // 挂到 exportRoot 下（平台本来就是 viewOnlyRoot 的直属子节点，抓完原样挂回）。
+    const platformMeshes: THREE.Object3D[] = [];
+    this.viewOnlyRoot.traverse((object) => {
+      if (object.userData.type === 'platform') platformMeshes.push(object);
+    });
+    for (const mesh of platformMeshes) this.exportRoot.add(mesh);
     this.decorations.setGridOpacity(0);
     if (!options.includeFurniture) {
       for (const mesh of this.furnitureMeshes) {
@@ -519,6 +527,7 @@ export class HouseScene implements SceneApi {
       this.topicGroup.visible = prevTopicVisible;
       this.exportRoot.visible = prevExportVisible;
       this.viewOnlyRoot.visible = prevViewOnlyVisible;
+      for (const mesh of platformMeshes) this.viewOnlyRoot.add(mesh);
       this.decorations.setGridOpacity(prevGridOpacity);
       for (let i = 0; i < this.furnitureMeshes.length; i++) {
         this.furnitureMeshes[i].visible = prevFurnitureVisible[i];
@@ -751,6 +760,7 @@ export class HouseScene implements SceneApi {
       // 与下方 furnishings/electrical 的 `?? {}` / `?? []` 同一口径。
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
       // 定位基准墙全量（#98 Tier 1）：/api/project-snapshot 顶层 walls 下发的表，由 App 经
       // buildFromCatalog 第二参数传入——不挂在 projectData 上（api-project-scene-
@@ -854,6 +864,7 @@ export class HouseScene implements SceneApi {
     this.topDownLayoutBounds = computeLayoutBounds({
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
       wallThickness: WALL_THICKNESS,
       glassThickness: GLASS_THICKNESS,
@@ -3079,8 +3090,11 @@ export class HouseScene implements SceneApi {
       east: '东',
     };
 
-    if (type === 'platform' && this.platform) {
-      return this.platform.name;
+    // 平台点选名字按 roomId 找（北平台等其余构件与西设备平台各有名字；
+    // 只读 this.platform 会把北平台也叫成西设备平台）。
+    if (type === 'platform') {
+      if (roomId && room?.name) return room.name;
+      if (this.platform) return this.platform.name;
     }
 
     const fixtureLabel: Record<string, string> = {

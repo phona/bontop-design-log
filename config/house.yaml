@@ -390,7 +390,26 @@ gift_areas:
     area: 2.7331
     status: "design"
     orientation: "西"
-    notes: "701 唯一可用设备平台，赠送面积，面积约 2.7331㎡（2026-11-26 量房 bbox；旧 1.60㎡ / r=1.0 圆角可用 1.39㎡ 作废，依据 model-geometry.yaml platform.boundary + overlay.yaml north_platform_floor）。因面积有限且西户专属，空调方案建议采用中央空调/多联机（一台外机），避免多台分体外机放不下。详见 docs/hvac/hvac_options_analysis.md（本区域未在当前效果图模型中渲染，以合同/物业图为准）"
+    notes: "701 唯一可用设备平台，赠送面积，面积约 2.7331㎡（2026-11-26 量房 bbox；旧 1.60㎡ / r=1.0 圆角可用 1.39㎡ 作废，依据 model-geometry.yaml platform.boundary + overlay.yaml north_platform_floor）。因面积有限且西户专属，空调方案建议采用中央空调/多联机（一台外机），避免多台分体外机放不下。详见 docs/hvac/hvac_options_analysis.md（本区域未在当前效果图模型中渲染，以合同/物业图为准）。2026-11-28 用户裁定：本条目是外机底座（在生活阳台地面上，外机 (6.40,0.50) 在此轮廓内），名字不动；北边凸出带是另一样东西，叫北平台（见 outdoor_structures.north_platform），两者不得混用。"
+
+outdoor_structures:
+  # 室外构件（只作几何记录）：不进 rooms、不进套内、不进 gift_areas 赠送面积汇总。
+  # 北平台与生活阳台都要装修，都在装修范围内（2026-11-28 用户明示）。
+  - name: "北平台"
+    id: "north_platform"
+    expected_centroid:  # 北平台 polygon（矩形 6.125..11.105 × −1.505..−0.15 + 西端圆角三角）约算
+      x: 8.50
+      z: -0.83
+    type: "service"
+    wall_finish: "unpainted"
+    needs_waterproof: false
+    width: 5.43
+    length: 1.36
+    height: 2.8
+    area: 7.34
+    status: "design"
+    orientation: "北"
+    notes: "北边凸出带（DWG 外凸线 z=−1.505，x 6.125..11.105，西端圆角弧 r≈0.61；2026-11-28 用户裁定凸出段即北平台）。室外构件，面积约 7.34㎡（DWG 带 5.43×1.36 约数），只作几何记录，不进套内、不进赠送面积汇总。带内含燃气、两根雨水管（x=7.3、7.5），厨房北窗 CW 2575 玻璃在外凸线 z=−1.23..−1.51 上；z=−1.125 那道 DWG 墙体层线实为栏杆（2026-11-28 用户现场确认），不建墙。几何权威：config/layout/model-geometry.yaml platforms.north_platform。与 gift_areas.west_platform（外机底座，在生活阳台地面上）是两样东西，不得混用。"
 
 mechanical_electrical_plumbing:
   hvac:
@@ -525,17 +544,17 @@ furnishings:
     # 2026-10-05 功能互换 v0（候选未冻结，iteration parent-room-study-swap-20261005）：书房→客房。
     # 移除 desk/chair/study_seasonal_wardrobe_wall 与轻训练三件（bench_adjustable/adjustable_dumbbell_pair/rollable_training_mat）；
     # 移入 bed_150 + mattress_150 + wardrobe_180（原父母房随功能迁入）。
-    # 摆位约束：wardrobe_180 北墙边吊下 x[14.20,16.00] z[5.55,6.15]（2.40m 柜体+0.10m 顶封板抵 2.50m 吊底，与原父母房同一安装条件），rotation=180 柜门朝南、避 d_bese 扫掠（扫掠仅 z[5.65,6.55]，不冲突）；2026-11-27 床南移 0.12m 后衣柜不跟移（须留在边吊 ceiling_study_ac z[5.55,6.15] 下，锚点 offset z −1.75→−1.87，柜↔床间距 0.70→0.82m）；
+    # 摆位约束：wardrobe_180 贴北墙 x[14.33,16.13] z[4.035,4.635]（2026-11-28 精度核对 A3 由锚床改锚北墙 w_be_north，柜背贴北墙线；边吊 ceiling_study_ac 与内机 ac_study 留在 z[5.55,6.15] 不动，柜顶 2.50m 不再抵边吊底），rotation=180 柜门朝南、避 d_bese 扫掠（扫掠仅 z[5.65,6.55]，不冲突）；2026-11-27 床南移 0.12m 后衣柜不跟移（2026-11-28 A3 改锚北墙后，柜↔床间距 0.82→2.335m）；
     # bed_150 床头靠东外墙（rotation=270，床头在局部 -z → 世界 +x），AABB x[14.33,16.33] z[6.97,8.47]：同时远离电梯井（北）与客厅电视墙（西），床尾半进凸窗带 z[7.60,8.47]（bay_sill 仅占 2.07m 以上高度，床高 <2.07m 不冲突）；
     # 柜前通道 6.15→6.85 = 0.70m ≥ 0.65m 惯例；床南缘距南墙 0.12m（2026-11-26 量房：南墙 z=8.47；M8 是否北移床待业主定）。
     # site_pending：凸窗带可站人性/飘窗台高 2.07m（量房 #20）、东墙 shear inferred 防倾倒锚固、床头双侧电位与床头柜/行李架（二期）。
-    - { type: wardrobe_180, id: bese.wardrobe_180, support: { kind: floor }, anchor: { source: furniture, id: bese.bed_150, offset: { x: -0.10, z: -1.87 } }, rotation: 180 } # 1.8m×0.6m×2.40m 推拉门成品衣柜（北墙边吊下；随功能自原父母房迁入；PKG-150 一期家具池）；AABB x[14.33,16.13] z[5.55,6.15]：西缘 14.33 避 d_bese 门扫掠（x≤14.30）、东缘留 0.25m 完成面余量、柜顶 2.50m 抵边吊底；#98 Tier 2 anchor 相对床——北墙线已随 R01 移至 z=4.82，墙锚需 0.67m 假缝隙，不取。2026-11-27 床南移 0.12m（贴南墙），衣柜不跟移：柜顶须抵北墙边吊 ceiling_study_ac（z[5.55,6.15]，内藏 ac_study 风管机，吊顶位置随空调待厂家定位、不得擅自挪），故锚点 offset z 由 −1.75 改 −1.87，柜↔床间距 0.70→0.82m。
-    - { type: bed_150, id: bese.bed_150, support: { kind: floor }, x: 15.33, z: 7.72, rotation: 270 }     # 床头靠东外墙；AABB x[14.33,16.33] z[6.97,8.47]；成品可搬走（DEC-2026-08-02-013 弹性设计转写对象）；#98 Tier 3 保持绝对——锚链根：bese.wardrobe_180 锚它（1 个跟随件），不编造跟随关系。2026-11-27 业主授权按最佳实践调：床南缘贴死南墙内面 z=8.47（0m），原 0.12m 离墙死角（吸尘不到、积灰）消除；不取留 0.5m 过道方案——南墙为 2050 窗墙、床北侧至衣柜 0.70m 铺床操作面已够，0.5m 南侧过道只是贴窗侧移窄条。
+    - { type: wardrobe_180, id: bese.wardrobe_180, support: { kind: floor }, wall: w_be_north, wall_side: south, along: 1.86, wall_clearance: -0.06, rotation: 180 } # 1.8m×0.6m×2.40m 推拉门成品衣柜（贴北墙；随功能自原父母房迁入；PKG-150 一期家具池）；2026-11-28 精度核对 A3：由锚床（AABB z[5.55,6.15]，离北墙 1.515m）改锚北墙 w_be_north，AABB x[14.33,16.13] z[4.035,4.635]，柜背贴北墙线；西缘 14.33 避 d_bese 门扫掠（x≤14.30）、东缘留 0.20m 余量；柜顶 2.50m 不再抵北墙边吊 ceiling_study_ac（边吊与内机 ac_study 留在 z[5.55,6.15] 不动），柜顶与板底 2.885 之间 0.385m 空隙，待吊顶深化。
+    - { type: bed_150, id: bese.bed_150, support: { kind: floor }, x: 15.33, z: 7.72, rotation: 270 }     # 床头靠东外墙；AABB x[14.33,16.33] z[6.97,8.47]；成品可搬走（DEC-2026-08-02-013 弹性设计转写对象）；#98 Tier 3 保持绝对。2026-11-28 精度核对 A3：衣柜改锚北墙，不再锚本床；床↔衣柜间距 0.82→2.335m。2026-11-27 业主授权按最佳实践调：床南缘贴死南墙内面 z=8.47（0m），原 0.12m 离墙死角（吸尘不到、积灰）消除；不取留 0.5m 过道方案——南墙为 2050 窗墙、床北侧至衣柜 2.335m 铺床操作面已够，0.5m 南侧过道只是贴窗侧移窄条。
     - { type: mattress_150 }
     - { type: curtain_set }
     - { type: ceiling_light }
   study:
-    # 房间 x∈[4.20,7.20] z∈[5.55,9.80]，北门 d_study @(6.6,5.55) swing x∈[6.15,7.05] z∈[5.55,6.45]
+    # 房间 x∈[4.20,7.20] z∈[5.55,9.80]，北门 d_study 在自砌隔断墙 w_st_partition 上 x 7.630–8.485（中心 8.0575，z=5.455），2026-11-28 精度核对 A2 由书房北墙移至实位
     # 2026-10-05 功能互换 v0（候选未冻结，iteration parent-room-study-swap-20261005）：父母房→书房。
     # 移除 bed_150/mattress_150/wardrobe_180（随功能迁至 bedroom_se 客房）；书桌椅原位不动；
     # study_seasonal_wardrobe_wall 由客房东墙平移至北墙边吊下 x[4.30,6.00] z[5.55,6.10]（沿用原 wardrobe_180 footprint，安装条件平移成立：2.40m 柜体顶封板抵 2.50m 吊底；避 d_study 扫掠 x≥6.15）。
@@ -543,7 +562,7 @@ furnishings:
     # site_pending：南墙书架/东墙柜体（二期，Q3/Q4）、书房电脑专用回路 ordinary_power_study 改道（B5）、西墙北段吊柜可选。
     - { type: desk, id: study.desk, support: { kind: floor }, wall: w_st_east, wall_side: west, rotation: 90, along: 2.25, wall_clearance: -0.06 }        # DEC-018 西墙南端书桌（原位保留；桌后插座/网口原位有效）；2026-10-26 DEC-2026-10-26-R02：墙垛建模后书桌与墙垛碰撞（重叠 x[4.20,4.63]×z[8.60,8.71]），业主裁定书桌椅东移至东墙中南段（书桌 (6.90,7.80)，避窗帘盒 z≥8.70 与墙垛），插座/网口随桌东移
     - { type: chair, id: study.chair, support: { kind: floor }, anchor: { source: furniture, id: study.desk, offset: { x: -0.60, z: 0 } }, rotation: 90 }       # DEC-018 书桌椅（原位保留）；2026-10-26 DEC-2026-10-26-R02：随书桌东移至 (6.30,7.80)，椅在桌西侧、朝东（rotation 90）
-    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_wall, support: { kind: floor }, wall: w_st_north, wall_side: south, rotation: 0, along: 0.90, wall_clearance: -0.06, width: 1.80, depth: 0.55 } # 2026-10-05 由客房东墙平移，2026-10-27 业主裁定做齐平：北段向西延 0.10 顶西墙（1.70→1.80m），与南延腿西脸齐平在 x=4.20 成 L；AABB x[4.20,6.00] z[5.55,6.10]；rotation=0 柜门朝南；北缘贴北墙边吊、东端避 d_study 扫掠 x≥6.15；防倾倒固定待结构确认
+    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_wall, support: { kind: floor }, wall: w_st_north, wall_side: south, rotation: 0, along: 0.90, wall_clearance: -0.06, width: 1.80, depth: 0.55 } # 2026-10-05 由客房东墙平移，2026-10-27 业主裁定做齐平：北段向西延 0.10 顶西墙（1.70→1.80m），与南延腿西脸齐平在 x=4.20 成 L；AABB x[4.20,6.00] z[5.55,6.10]；rotation=0 柜门朝南；北缘贴北墙边吊；2026-11-28 精度核对 A2：d_study 已移至自砌隔断墙（x 7.630–8.485），本柜不再受门扫掠约束；防倾倒固定待结构确认
     - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_north, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 0.739, wall_clearance: -0.06, width: 0.322, depth: 0.55 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶北段：腿沿 z=6.45（边吊南缘）拆分，北段 z[6.128,6.45] 长 0.322m、中心 6.289；顶 2.40（与北段同 catalog，留 0.10 灰缝到边吊底 2.50，不变）；与南段高腿在 z=6.45 面接、无重叠；AABB x[4.20,4.75] z[6.128,6.45]；rotation=90 柜门朝东；防倾倒固定待结构确认
     - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_south, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 1.79, wall_clearance: -0.06, width: 1.78, depth: 0.55, cabinetHeight: 2.909 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶南段：z[6.355,8.135] 长 1.78m、中心 7.245；cabinetHeight 2.909（配方实建高 2.40 等比拉高 2.909/2.40，顶贴平顶 2.909，无缝无填缝；2026-11-27 业主实测回填：书房板底 2.80→2.909m，cabinetHeight 同步改为 2.909m）；南端贴墙垛北脸 8.135；AABB x[4.16,4.71] z[6.355,8.135]；rotation=90 柜门朝东；防倾倒固定待结构确认
     - { type: curtain_set }
@@ -606,7 +625,7 @@ furnishings:
     - { type: sink, id: kitchen.sink, support: { kind: inset, host: kitchen.cabinet_run_north_east, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_east, offset: { x: -0.44, z: -0.02 } }, rotation: 0 }         # DEC-2026-08-02-013 北墙水槽
     # 热水器挂厨房西侧、靠生活阳台玻璃幕墙的 w_vrv_east 实体墙厨房侧，避开阳台门洞和北墙地柜；燃气路由/CO 安全红线待物业/燃气公司确认
     - { type: water_heater, id: kitchen.water_heater, support: { kind: wall, bottom: 1.07 }, x: 7.60, z: 1.00, rotation: 270 } # #98 Tier 3 外：暂定位 pending-site-data #26（DIMS 同注），非设计绝对；量房/SKU 冻结后终核是否入 Tier 3 或改关系化
-    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, wall: w_vrv_east, wall_side: east, rotation: 0, along: 0.50, note: "2026-11-27 业主裁定泊位落厨房西墙北段（w_vrv_east 东脸，沿位 0.50，中心 (7.78, 0.35)，面朝南，机器人自南向北进站；走廊默认泊位关闭）。北段在热水器 (7.60,1.00) 北侧、西隔断门段 (z 1.36..2.40) 以北，脱离烹饪动线。2026-11-27 晚业主裁定柜子可以开口：泊位回业主口径 z≈0.35，基站置于北墙地柜缺口内（kitchen.cabinet_run_north_west，见该柜 cutouts 缺口标记，柜体须现场开孔、开口按基站实物留余量）；进站通道朝南、厨房地面空旷，热水器壁挂于 1.07m 高、不挡地面进路；与热水器平面不重叠（基站南缘 z=0.567，热水器北缘 z=0.82），原 water_heater STACKED_PAIRS 豁免已删、改豁免地柜重叠（见 verify-furniture-placement）。基站可入柜开口，超薄非必需，型号待重选时按收益优先重判（云鲸 JX 超薄 YJCC034 仍为当前主选，改不改由业主以后定）。自动上下水已定（2026-11-27 业主裁定）：主方案厨房水槽——进水自水槽下冷水角阀三通、沿北墙地柜踢脚线约 1.9m 至基站（基站端独立角阀，见 plumbing.yaml faucet_robot_dock / 路线 water-robot-dock-supply，进水压力 0.08–0.8MPa，JX 手册证实）；排水为基站泵排、接水槽排水三通、与水槽共用去立管主管（见 drain_robot_dock / 路线 drain-robot-dock-to-riser，1% 微坡、无反坡、抬高≤0.50m），不得直插洗碗机排水管（两路均为泵排水、同时排水会串水反水）；穿西墙接阳台洗衣机供水降为备选、不画线。排水泵排口径依据云鲸牵头的团体标准《家用清洁机器人基站自动上下水装置安装规范》与安装师傅自检项（进水阀、排水泵、水位校准），非 JX 手册证实——JX 手册（YJCC034，2026-11-27 用户提供）无排水走管图、未载排水方式；须云鲸官方预约勘测（400-080-0630）终核；插座 sock_gbath_robot 随泊位同迁至本墙（新点位）。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；基站 YJCB034S，410×433×280mm / 8.71kg / 进水压力 0.08-0.8MPa）。官方摆放口径=前方≥0.45m 空旷且无悬崖（JX 手册证实）；柜内安装官方无章节，须云鲸官方预约勘测（400-080-0630）。JX 手册另证实：自动上下水装置属主机类、保修 2 年；商品已安装、已通水后不予无理由退货——位置定死前别通水。安装交底待确认：手册要求充电站勿放热源附近；燃气热水器挂同一面墙、泊位北侧约 0.65m、高 1.07m，是否属‘热源附近’请安装师傅现场确认；位置不动，只确认。柜体缺口 0.45×0.45m 合团体标准柜体≥45×45×30cm；水源约 1.9m（6m 内）、插座同墙 1.5m 内，均合。2026-11-27 业主裁定缺口加平开门：门板 0.45m、合页装柜体端板，平时关着挡基站；门下留口约 120×400mm 对准基站正面供机器人进出（机器人 95mm 高、364mm 宽），门不封死（留口即通风口、顶部不顶死台面，烘干热气须散出）；维护时开门换尘袋/清滤网/开关角阀；正上方那格只做活动层板、不做抽屉（层板高度等基站实物到了再定）；门不得挡住基站前方 0.45m 空旷进站区。" }
+    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 0.28, wall_clearance: 0.2235, note: "2026-11-27 业主裁定泊位落北墙地柜缺口内，中心 (7.78, 0.35)，面朝南，机器人自南向北进站；走廊默认泊位关闭。2026-11-28 精度核对 A4：原锚墙 w_vrv_east 北段（z<0.675）无 DWG 线，改锚北墙 w_kit_north（沿位 0.28），中心不变。北段在热水器 (7.60,1.00) 北侧、西隔断门段 (z 1.36..2.40) 以北，脱离烹饪动线。2026-11-27 晚业主裁定柜子可以开口：泊位回业主口径 z≈0.35，基站置于北墙地柜缺口内（kitchen.cabinet_run_north_west，见该柜 cutouts 缺口标记，柜体须现场开孔、开口按基站实物留余量）；进站通道朝南、厨房地面空旷，热水器壁挂于 1.07m 高、不挡地面进路；与热水器平面不重叠（基站南缘 z=0.567，热水器北缘 z=0.82），原 water_heater STACKED_PAIRS 豁免已删、改豁免地柜重叠（见 verify-furniture-placement）。基站可入柜开口，超薄非必需，型号待重选时按收益优先重判（云鲸 JX 超薄 YJCC034 仍为当前主选，改不改由业主以后定）。自动上下水已定（2026-11-27 业主裁定）：主方案厨房水槽——进水自水槽下冷水角阀三通、沿北墙地柜踢脚线约 1.9m 至基站（基站端独立角阀，见 plumbing.yaml faucet_robot_dock / 路线 water-robot-dock-supply，进水压力 0.08–0.8MPa，JX 手册证实）；排水为基站泵排、接水槽排水三通、与水槽共用去立管主管（见 drain_robot_dock / 路线 drain-robot-dock-to-riser，1% 微坡、无反坡、抬高≤0.50m），不得直插洗碗机排水管（两路均为泵排水、同时排水会串水反水）；穿西墙接阳台洗衣机供水降为备选、不画线。排水泵排口径依据云鲸牵头的团体标准《家用清洁机器人基站自动上下水装置安装规范》与安装师傅自检项（进水阀、排水泵、水位校准），非 JX 手册证实——JX 手册（YJCC034，2026-11-27 用户提供）无排水走管图、未载排水方式；须云鲸官方预约勘测（400-080-0630）终核；插座 sock_gbath_robot 暂移至厨房西墙北端（沿位 0.05，z=0.725），最终挂位待确认。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；基站 YJCB034S，410×433×280mm / 8.71kg / 进水压力 0.08-0.8MPa）。官方摆放口径=前方≥0.45m 空旷且无悬崖（JX 手册证实）；柜内安装官方无章节，须云鲸官方预约勘测（400-080-0630）。JX 手册另证实：自动上下水装置属主机类、保修 2 年；商品已安装、已通水后不予无理由退货——位置定死前别通水。安装交底待确认：手册要求充电站勿放热源附近；燃气热水器挂同一面墙、泊位北侧约 0.65m、高 1.07m，是否属‘热源附近’请安装师傅现场确认；位置不动，只确认。柜体缺口 0.45×0.45m 合团体标准柜体≥45×45×30cm；水源约 1.9m（6m 内）、插座同墙 1.5m 内，均合。2026-11-27 业主裁定缺口加平开门：门板 0.45m、合页装柜体端板，平时关着挡基站；门下留口约 120×400mm 对准基站正面供机器人进出（机器人 95mm 高、364mm 宽），门不封死（留口即通风口、顶部不顶死台面，烘干热气须散出）；维护时开门换尘袋/清滤网/开关角阀；正上方那格只做活动层板、不做抽屉（层板高度等基站实物到了再定）；门不得挡住基站前方 0.45m 空旷进站区。" }
     - { type: ceiling_light }
     # 2026-10-16 水吧V2净水器机身预演：按业主图示尺寸163W×445D×379Hmm，置于水槽柜组东侧相邻格、避开水槽开孔和东墙柜段，中心(10.05,0.32)，底面y=0.08。
     # 台面独立净水龙头位置与 RO 给排水仍待 SKU；电源 sock_kitchen_purifier 已随本预演位对齐（DEC-2026-10-17-R20，position_status pending）；机身为图示尺寸代理、SKU及内部格局待核。

@@ -126,6 +126,8 @@ export interface ScenePlatform {
 export interface SceneBuilderInput {
   rooms: ResolvedRoom[];
   platform?: ScenePlatform;
+  /** 其余独立室外构件（如北平台）：与 platform: 同款画地面，不进 rooms。 */
+  platforms?: ScenePlatform[];
   walls: Array<WallSegment & { height?: number }>;
   elements: SceneElement[];
   ceilingZones?: CeilingZoneSpec[];
@@ -1599,6 +1601,12 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   if (input.platform) {
     addPlatform(viewOnlyRoot, input.platform);
     index.rooms[input.platform.id] = { ...input.platform };
+  }
+  // 其余独立室外构件（如北平台）：与 platform: 同款画地面；index.rooms 登记 id，
+  // 以便点选名字按 roomId 找对（见 HouseScene.objectDisplayName）。
+  for (const extra of input.platforms ?? []) {
+    addPlatform(viewOnlyRoot, extra);
+    index.rooms[extra.id] = { ...extra };
   }
   const wallHeights = new Map(input.walls.map((wall) => [wall.id, wall.height ?? 3.0]));
   // 涂装按实扣窗洞的声明源：envelope/openings.yaml 的 bay_sill（sill=洞底，height=窗带高）。

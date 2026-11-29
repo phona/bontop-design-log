@@ -526,7 +526,8 @@ items:
     trigger: 交房量房（外机下单前）
     current_state: >-
       house.yaml west_platform 已登记设备平台几何，但外机位净尺寸（含检修余量）为推断值，
-      精度未标。影响外机支架/减振垫与检修空间判定。
+      精度未标。影响外机支架/减振垫与检修空间判定。（2026-11-28 用户裁定：此处“设备平台”
+      指 west_platform 外机底座，在生活阳台地面上；北边凸出带是另一样东西，叫北平台 north_platform。）
     needs: '`{平台净尺寸, 外机位净空含检修余量, 护栏/挡板高度}`'
     reversal: 净空不满足外机最小检修距 → 重审外机选型或平台改造方案。
     carrier: config/house.yaml `west_platform`

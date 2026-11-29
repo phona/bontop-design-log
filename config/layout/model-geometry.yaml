@@ -57,7 +57,16 @@ vertices:
   - { id: v_balc_se, x: 7.50, z: 1.36 }
   - { id: v_gbath_se,x: 7.50,  z: 3.64 }
   - { id: v_gbath_east_s, x: 7.50, z: 4.04 }  # 客卫南缘入口墙线东端。2026-11-27 业主裁定：同 v_gbath_west_s，南缘墙线由 EQUIP H z=4.155 改至 4.04（开发商门洞线）。
-  - { id: v_kit_w,   x: 7.50,  z: -0.15 }  # 厨房西墙 EQUIP V x=7.50 z 0.675..4.155 的北端接到北墙 z=−0.145
+  - { id: v_kit_w,   x: 7.50,  z: -0.15 }  # 厨房北墙西端（w_kit_north 起点）；2026-11-28 精度核对 A4：厨房西墙北端已收至 v_kit_w_north (7.50,0.675)，本点不再是西墙北端
+  - { id: v_balc_north_e, x: 7.30, z: -0.15 }  # 2026-11-28 精度核对 A4：生活阳台北缘东端（DWG 北墙线 x 5.915..7.300 止于 7.30，此处转开放边）
+  - { id: v_kit_w_north, x: 7.50,  z: 0.675 }  # 2026-11-28 精度核对 A4：厨房西墙北端（DWG EQUIP V x=7.50 只到 z=0.675，北延 825mm 无 DWG 线，收回）
+  # 北平台顶点（2026-11-28 用户裁定：北边凸出带叫北平台；DWG 外凸线 z=−1.505，x 6.125..11.105）
+  - { id: v_plat_outer_w, x: 6.125, z: -1.505 }  # 北平台外缘直段西端（DWG 最外线西端）
+  - { id: v_plat_outer_e, x: 11.105, z: -1.505 }  # 北平台外缘直段东端（DWG 最外线东端；东侧贴入户西墙 x≈11.11）
+  - { id: v_plat_inner_e, x: 11.105, z: -0.15 }  # 北平台内缘东端（取模型北墙线 z=−0.15，与 w_kit_north 共边）
+  - { id: v_plat_inner_w, x: 6.125, z: -0.15 }  # 北平台内缘西端（取模型北墙线 z=−0.15）
+  - { id: v_plat_mid, x: 7.50, z: -1.505 }  # 北平台外缘分界（x=7.50）：w_plat_north_outer_west 与 w_kit_north_outer 的接点
+  - { id: v_plat_arc_w, x: 5.675, z: -0.8275, radius: 0.61 }  # 北平台西端圆角弧顶（DWG 最外一道弧，r≈0.61，弧心约 (6.13,−1.06)；自 (6.125,−0.15) 绕至 (6.125,−1.505)，弧顶向西约至 x≈5.675）
   - { id: v_kit_s,   x: 7.15,  z: 3.75 }  # 主走廊东北，随书房东墙 x=7.15 与西北次卧南墙 z=3.75
   - { id: v_ent_kit, x: 11.11, z: 4.155 }
   - { id: v_kit_s2,  x: 7.50,  z: 2.40 }  # 厨房–餐厅洞口西 jamb：厨房西墙 x=7.50
@@ -71,12 +80,13 @@ vertices:
   - { id: v_pier_se, x: 4.67,  z: 8.64 }
   - { id: v_pier_sw, x: 4.37,  z: 8.64 }
   - { id: v_st_ne,   x: 7.15,  z: 5.455 }
+  - { id: v_st_part_e, x: 9.365, z: 5.455 }  # 2026-11-28 精度核对 A2：自砌隔断墙东端（DWG 南脸线止于 x=9.365，北脸止于 9.480，单线取南脸）
   - { id: v_suite_se, x: 2.90, z: 5.455 }
   - { id: v_strip_ne, x: 4.16, z: 3.75 }
-  # 北墙拉直：模型 z=1.10 凹进不存在。主卫北外线 z=−0.39（1-门窗线，CW 2410），西北次卧北墙 z=−0.04（墙体）。
-  - { id: v_bath_nw,  x: 0.00,  z: -0.39, radius: 0.45 }  # 外线西北角。r450 弧心 (0.45,0.06)，切点 (0,0.06) 与 (0.45,−0.39)
+  # 北墙拉直：模型 z=1.10 凹进不存在。主卫北墙取内面 z=−0.15（1-门窗线双线外 −0.39/内 −0.15，CW 2410），西北次卧北墙 z=−0.04（墙体内面）。2026-11-28 精度核对 A1：北立面三道墙统一取内面。
+  - { id: v_bath_nw,  x: 0.00,  z: -0.15, radius: 0.21 }  # 2026-11-28 精度核对 A1：主卫北墙由外皮 z=−0.39 改内面 z=−0.15（南移 240mm）。内弧 r210（=外弧 450−墙厚 240），弧心 (0.21,0.06)，切点 (0,0.06) 与 (0.21,−0.15)
   - { id: v_bath_ap,  x: 0.00,  z: 0.06 }  # 西墙直线起点 = 圆角切点。1-门窗线 V x=0 z 0.06..9.35
-  - { id: v_mbath_north_e, x: 2.90, z: -0.39 }  # 主卫北外线东端（线画到 x=2.89），在此折回西北次卧北墙
+  - { id: v_mbath_north_e, x: 2.90, z: -0.15 }  # 2026-11-28 精度核对 A1：主卫北墙改取内面（外皮 −0.39→内面 −0.15）；在此折回西北次卧北墙（内面 −0.04，台阶 110mm）
   - { id: v_bath_ne,  x: 2.90,  z: -0.04 }  # 主卫东墙 / 西北次卧北墙交点。EQUIP V x=2.90 z −0.04..3.95
   - { id: v_nw_ne,    x: 5.69,  z: -0.04 }  # 西北次卧东北。墙体 H z=−0.04 x 2.90..5.685；EQUIP V x=5.685
 
@@ -119,7 +129,7 @@ rooms:
       reason: "主走廊对应吊顶独立计涂装；ceiling_main_corridor 投影与主走廊边界一致，面积3.75㎡，沿用其已声明的完成面"
   - id: master_bath
     name: 主卫
-    boundary: [v_bath_nw, v_mbath_north_e, v_bath_ne, v_mbath_se, v_mb_sw]  # 2026-11-26：北外线 z=−0.39 x 0..2.90，东墙 x=2.90，南墙 z=2.655。2900 文字在主卧不在本房间
+    boundary: [v_bath_nw, v_mbath_north_e, v_bath_ne, v_mbath_se, v_mb_sw]  # 2026-11-26：北墙 z=−0.15 x 0..2.90（2026-11-28 A1 由外皮 −0.39 改取内面），东墙 x=2.90，南墙 z=2.655。2900 文字在主卧不在本房间
     # 2026-11-27 业主裁定放弃干湿分离：洗手台与通顶柜移入本卫内（洗手台贴东墙北段、通顶柜贴东墙南段收窄为 0.90m）；
     # 通顶柜墙短 0.145m 的未决项随本次移位+收窄关闭（见 house.yaml mb.full_height_cabinet）。
     height: 2.882  # 2026-11-27 业主实测 2879/2884（原文 28884 疑为 2884 录入误），均值 2.882。下沉是地面沉箱，不是层高（见 #50）
@@ -156,7 +166,7 @@ rooms:
     type: service
   - id: balcony
     name: 生活阳台
-    boundary: [v_vrv_n, v_kit_w, v_balc_ne, v_balc_sw]  # 2026-11-26：北墙 z=−0.15 到客卫北墙 z=1.36 是同一段，JSON 无 z=1.00 分界。平台 slab 与本房间同轮廓
+    boundary: [v_vrv_n, v_balc_north_e, v_kit_w_north, v_balc_ne, v_balc_sw]  # 2026-11-26：北墙 z=−0.15 到客卫北墙 z=1.36 是同一段，JSON 无 z=1.00 分界。平台 slab 与本房间同轮廓。2026-11-28 精度核对 A4：生活阳台改为开放平台——北缘止于 v_balc_north_e (7.30,−0.15)，北缘东端至厨房西墙北端 v_kit_w_north (7.50,0.675) 为开放边（无墙/无栏杆），不再是闭合矩形；面积约 2.65㎡（原 2.73㎡）
     height: 2.8  # infer
     type: service
   - id: entry_garden
@@ -181,8 +191,25 @@ rooms:
 platform:
   id: west_platform
   name: VRV设备平台
-  boundary: [v_vrv_n, v_kit_w, v_vrv_se, v_vrv_sw]  # 2026-11-26：与生活阳台同轮廓。JSON 在 z=−0.15 与 z=1.36 之间没有第二条分界，垫层南边无单独墙线
+  boundary: [v_vrv_n, v_balc_north_e, v_kit_w_north, v_vrv_se, v_vrv_sw]  # 2026-11-26：与生活阳台同轮廓。JSON 在 z=−0.15 与 z=1.36 之间没有第二条分界，垫层南边无单独墙线。2026-11-28 精度核对 A4：随阳台改开放平台同轮廓。2026-11-28 用户裁定：本对象是外机底座（在生活阳台地面上，外机 (6.40,0.50) 在此轮廓内），名字不动；北边凸出带是另一样东西，叫北平台，见下面 platforms: 的 north_platform，两者不得混用。
   height: 0.05
+
+# ── 北平台（独立室外构件，2026-11-28 用户裁定：北边凸出带叫北平台）────────────────
+# platform: 只放 west_platform 一个对象（schema 与消费方只读单个 platform，即外机底座）；
+# 北平台是第二个独立室外构件，记在这里的 platforms: 列表，不进 rooms、不进套内、
+# 不进赠送面积汇总，只作几何记录。几何：DWG 外凸线 z=−1.505（x 6.125..11.105），
+# 西端圆角弧取最外一道 r≈0.61、弧心约 (6.13,−1.06)，自 (6.125,−0.15) 绕至 (6.125,−1.505)，
+# 弧顶向西约至 x≈5.675；面积约 7.34㎡（DWG 带 5.43×1.36 约数）。带内含燃气、
+# 两根雨水管（x=7.3、7.5）、厨房北窗 CW 2575 玻璃在外凸线 z=−1.23..−1.51 上。
+# z=−1.125 那道 DWG 墙体层线实为栏杆（2026-11-28 用户现场确认），按栏杆口径，不建墙。
+# 西端圆角在模型里以 apex 顶点 v_plat_arc_w + radius 0.61 表达；平台 polygon 与栏杆
+# 走线共用同一 apex/半径，切点因邻边不同略有差异（<0.1m），外轮廓以栏杆/墙弧为准。
+platforms:
+  - id: north_platform
+    name: 北平台
+    room: false
+    boundary: [v_plat_outer_w, v_plat_outer_e, v_plat_inner_e, v_plat_inner_w, v_plat_arc_w]
+    height: 0.05
 
 walls:
   # ── 面层配方（2026-11-07 issue #98 第三阶段 S4 下沉）────────────────────────────
@@ -484,10 +511,10 @@ walls:
       replacement: north_recess_curtain
   - id: w_vrv_north
     from: v_vrv_n
-    to: v_kit_w
+    to: v_balc_north_e
     height: 2.8
     suppressed:
-      reason: "VRV西北角实墙删除，改栏杆"
+      reason: "VRV西北角实墙删除，改栏杆（2026-11-28 精度核对 A4：北缘东端收至 v_balc_north_e (7.30,−0.15)，其东为开放边）"
       replacement: vrv_nw_railing
   - id: w_kit_north
     from: v_kit_w
@@ -495,7 +522,16 @@ walls:
     height: 2.910
     line_datum: centerline   # 2026-11-15 #98 Tier 1：北墙落地柜+台面沿此玻璃线定位的沿墙基准，不作挂载主张
     suppressed:
-      reason: "厨房北墙模型线是墙体 H z=−0.145 x 7.50..10.88（与平台北墙同 z，连续、线上无玻璃）。CW 2575 玻璃在外凸线 z=−1.23..−1.51；业主 2026-11-26 裁定：外凸是管线区（里面燃气管道、外面排水），不是房间边界，厨房北墙仍按 z=−0.15，不把房间拉到 z=−1.51；2575 玻璃属幕墙，由 kitchen_north_curtain 接管，不另建墙窗"
+      reason: "厨房北墙模型线是墙体 H z=−0.145 x 7.50..10.88（与平台北墙同 z，连续、线上无玻璃）。CW 2575 玻璃在外凸线 z=−1.23..−1.51；业主 2026-11-26 裁定：外凸是管线区（里面燃气管道、外面排水），不是房间边界，厨房北墙仍按 z=−0.15，不把房间拉到 z=−1.51；2026-11-28 用户裁定外凸段即北平台，CW 2575 玻璃改由外凸线上的 w_kit_north_outer + kitchen_north_curtain 表达（本墙 replacement 仍指 kitchen_north_curtain，但幕墙现挂 w_kit_north_outer，verify-spatial 的 suppression_replacement_not_covering 待下轮裁定）"
+      replacement: kitchen_north_curtain
+  # 北平台外缘东段：厨房北窗 CW 2575 玻璃线（z=−1.505），供 kitchen_north_curtain 挂载
+  - id: w_kit_north_outer
+    from: v_plat_mid
+    to: v_plat_outer_e
+    height: 2.8
+    line_datum: centerline
+    suppressed:
+      reason: "厨房北窗 CW 2575 玻璃所在的外凸线（z=−1.505，DWG 玻璃 z=−1.23..−1.51）；2026-11-28 用户裁定外凸段即北平台，玻璃改由本墙 + kitchen_north_curtain 表达，不再挂 w_kit_north（z=−0.15）"
       replacement: kitchen_north_curtain
   # 内墙 — 左侧卧室区（2026-08-25 台盆外移条带：隔墙再北移 z=2.86；条带 x[0,4.2] z[2.86/4.30,5.55] 归主卧；
   # w_mbath_south 为主卫南隔墙，d_mbath 平开门内开进干区，门洞[1.15,1.95]（墙平行北移，沿墙 offset 不变；门扇扫掠 z∈[2.06,2.86] 与马桶 z=1.5 不冲突，待量房复核），西[0,1.2]淋浴湿区左右分离）
@@ -659,20 +695,36 @@ walls:
     to: v_st_ne
     height: 2.909
     line_datum: centerline
-    openings:
-      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.4, width: 0.855, height: 2.445, room: study }  # 2026-11-26 宽高改 MW 855/MH 2445。位置未搬：文字 (8.60,6.28) 以东，JSON 缺口在 H z=5.455 的 x 7.630..8.485，既不在书房北墙 x≤7.15，也不在东墙 x=7.15。该处模型没有这堵墙，不补墙，沿墙 offset 保持 2.4
     finish:
       paint_bands:
         - id: paint_main_corridor_w_st_north
           room: main_corridor
           along: [0.00, 2.99]
           height: 2.80
-          reason: "主走廊北侧墙面，沿 w_st_north 全段；书房门洞 d_study 按实际扣除，涂装朝主走廊南侧墙脸"
+          reason: "主走廊北侧墙面，沿 w_st_north 全段；涂装朝主走廊南侧墙脸（2026-11-28 精度核对 A2：书房门 d_study 已移至自砌隔断墙 w_st_partition，本墙无门洞）"
         - id: paint_study_w_st_north
           room: study
           along: [0.00, 2.99]
           height: 2.80
           reason: "书房墙面涂装（w_st_north）"
+  # 自砌隔断墙（2026-11-28 精度核对 A2）：用户自砌的毛坯隔断墙（非结构、非开发商墙），书房门 d_study 实位所在。
+  # DWG：南脸 H z=5.455 x 7.150..9.365（门洞缺口 x 7.630..8.485），北脸 z=5.565 x 7.375..9.480；单线取南脸 z=5.455，与书房北墙 w_st_north 同线。
+  - id: w_st_partition
+    from: v_st_ne
+    to: v_st_part_e
+    height: 2.909
+    line_datum: centerline
+    structure: new_partition
+    structure_status: inferred
+    openings:
+      - { id: d_study, type: door, anchor: v_st_ne, offset: 0.9075, width: 0.855, height: 2.445, room: study }  # 2026-11-28 精度核对 A2：门由书房北墙 x 6.13–6.99 移至实位 x 7.630–8.485（中心 8.0575，锚 v_st_ne offset 0.9075）；DWG 缺口宽 0.855 与门宽一致
+    finish:
+      paint_bands:
+        - id: paint_living_dining_w_st_partition
+          room: living_dining
+          along: [0.00, 2.215]
+          height: 2.80
+          reason: "客餐厅墙面涂装（w_st_partition 南脸；书房门洞 d_study 按实际扣除）"
   - id: w_st_east
     from: v_st_ne
     to: v_step_b
@@ -738,10 +790,26 @@ walls:
   # 组⑥原 suppress_vrv_railing（2 墙）：VRV西北角实墙删除改栏杆，由 railing_run vrv_nw_railing 接管。
   - id: w_vrv_nw_gap
     from: v_nw_ne
-    to: v_vrv_n
+    to: v_plat_arc_w
     height: 2.8
     suppressed:
-      reason: "VRV西北角实墙删除，改栏杆"
+      reason: "VRV西北角实墙删除，改栏杆；2026-11-29 用户裁定西北那段是圆角栏杆，按选项 (a) 北端延至外轮廓（v_plat_arc_w 弧顶），与西端圆角弧衔接，栏杆保持 continuous 一整根，不拆成两段"
+      replacement: vrv_nw_railing
+  # 北平台西端圆角栏杆段：自弧顶绕至外缘西端，供 vrv_nw_railing 挂载（弧归本墙，from 端 radius 0.61）
+  - id: w_plat_arc
+    from: v_plat_arc_w
+    to: v_plat_outer_w
+    height: 2.8
+    suppressed:
+      reason: "北平台西端圆角栏杆段（DWG 最外一道弧 r≈0.61，弧心约 (6.13,−1.06)，自 (6.125,−0.15) 绕至 (6.125,−1.505)）；2026-11-29 用户裁定西北那段是圆角栏杆，与 w_vrv_nw_gap 衔接，栏杆保持 continuous 一整根，由 vrv_nw_railing 接管"
+      replacement: vrv_nw_railing
+  # 北平台外缘西段栏杆线（z=−1.505），供 vrv_nw_railing 挂载
+  - id: w_plat_north_outer_west
+    from: v_plat_outer_w
+    to: v_plat_mid
+    height: 2.8
+    suppressed:
+      reason: "北平台外缘西段栏杆线（z=−1.505，x 6.125..7.50）；2026-11-28 用户裁定外凸段即北平台，栏杆改沿外轮廓走，由 vrv_nw_railing 接管"
       replacement: vrv_nw_railing
   - id: w_balc_west
     from: v_vrv_n
@@ -957,10 +1025,10 @@ walls:
           reason: "客卫开放洗漱区东墙涂装；下是 walltile_gbath_east_open_vanity 0.30m 墙裙砖带、以上至 2.80 平顶为漆面，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
   # 内墙 — x=7.20 纵向墙（厨房西墙，在 v_vrv_se, v_balc_ne 处切开；DEC-014 南界缩至 z=2.90，z[2.9,4.3] 段由 w_gbath_east 覆盖；2026-10-23 R04 后该墙同在 x=7.20 全线拉直）
   - id: w_vrv_east
-    from: v_kit_w
+    from: v_kit_w_north
     to: v_vrv_se
     height: 2.910
-    line_datum: centerline   # 2026-11-07 issue #98 S1 补：sock_balcony_waterheater/sock_vrf_outdoor_a2 挂此段东脸，wallFaceOffset 要显式基准（口径 A）
+    line_datum: centerline   # 2026-11-07 issue #98 S1 补：sock_balcony_waterheater/sock_vrf_outdoor_a2 挂此段东脸，wallFaceOffset 要显式基准（口径 A）。2026-11-28 精度核对 A4：北端由 v_kit_w (7.50,−0.15) 收至 v_kit_w_north (7.50,0.675)，墙长 1.51→0.685m
     finish:
       tile_bands:
         # R11 补（业主 2026-10-07 裁定 D2=补贴）：灶台/烟机后挡水墙。0.90m 杂砖带止于台面完成面 0.89m，
@@ -968,7 +1036,7 @@ walls:
         # 本段与下方杂砖带共用 along 区间 [1.27,2.17]（= 烟机宽 0.90m，z[0.73,1.63]），竖向 0.90→1.40 不重叠。
         - id: walltile_kitchen_vrv_east
           room: kitchen
-          along: [0.00, 1.00]      # 1.00m
+          along: [0.00, 0.685]      # 0.685m（2026-11-28 A4：墙收短，贴砖带随墙长）
           bottom: 0.00
           height: 2.50
           zone: visible

@@ -1204,6 +1204,13 @@ export interface VertexLayoutYaml {
   vertices: Vertex[];
   rooms: RoomDef[];
   platform?: PlatformDef;
+  /**
+   * 其余独立室外构件（如北平台 north_platform）：与 platform: 同形（id/name/
+   * boundary/height），只作几何记录、不进 rooms、不进套内与赠送面积汇总。
+   * 渲染层读它画地面；其余消费方（算量/包/核查）不读，见 model-geometry.yaml
+   * platforms: 注释。
+   */
+  platforms?: PlatformDef[];
   walls: WallDef[];
   /**
    * 结构梁（issue #98 S2-A 从 pending-site-data 台账上对象）。当前只作登记与测试读取，
@@ -1249,6 +1256,8 @@ export interface ResolvedWall {
 export interface ResolvedLayout {
   rooms: ResolvedRoom[];
   platform?: ResolvedRoom;
+  /** 其余独立室外构件（见 VertexLayoutYaml.platforms），渲染层画地面用。 */
+  platforms?: ResolvedRoom[];
   walls: ResolvedWall[];
   vertices: Vertex[];
   openEdges: Array<{ room: string; from: string; to: string }>;

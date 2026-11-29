@@ -769,6 +769,9 @@ facts:
   - id: fact.west_platform_area
     kind: derived
     value: "@config/layout/model-geometry.yaml:platform.boundary#bbox_area"
+    # 2026-11-28 用户裁定：本 fact 仍指 west_platform（外机底座，2.7331㎡）；北平台（north_platform，
+    # 约 7.34㎡）记在 model-geometry.yaml 的 platforms: 列表，不进本 fact；platform: 仍为单个
+    # west_platform 对象，platform.boundary 路径无歧义，不用改写。
     unit: ㎡
     mirrors:
       - path: config/house.yaml

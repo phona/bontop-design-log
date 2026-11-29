@@ -17,6 +17,8 @@ export interface LayoutBoundsRect {
 export interface LayoutBoundsInput {
   rooms: LayoutBoundsRect[];
   platform?: LayoutBoundsRect;
+  /** 其余独立室外构件（如北平台）：同款计入俯瞰范围。 */
+  platforms?: LayoutBoundsRect[];
   elements?: SceneElement[];
   wallThickness?: number;
   glassThickness?: number;
@@ -28,6 +30,7 @@ export const DEFAULT_LAYOUT_BOUNDS: LayoutBounds = { minX: -1.6, maxX: 16.4, min
 export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
   const rects = [...input.rooms];
   if (input.platform) rects.push(input.platform);
+  rects.push(...(input.platforms ?? []));
   const wallThickness = input.wallThickness ?? 0.12;
   const glassThickness = input.glassThickness ?? 0.024;
   let minX = Infinity;

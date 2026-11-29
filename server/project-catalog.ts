@@ -113,6 +113,8 @@ export class ProjectCatalog {
   private topics = new Map<string, CatalogTopic>();
   private rooms = new Map<string, RoomLayout>();
   private platform: RoomLayout | undefined;
+  /** 其余独立室外构件（platforms: 列表，如北平台）：只供渲染画地面，不进 rooms。 */
+  private platforms: RoomLayout[] = [];
   private budgetCategories: BudgetCategory[] = [];
   private furnishings: FurnishingsYaml = {};
   private electricalMarkers: ElectricalMarker[] = [];
@@ -199,6 +201,7 @@ export class ProjectCatalog {
       }
 
       this.rooms.clear();
+      this.platforms = [];
       for (const r of resolved.rooms) {
         const meta = metaMap.get(r.id);
         this.rooms.set(r.id, {
@@ -215,6 +218,10 @@ export class ProjectCatalog {
           type: 'service',
         };
       }
+      this.platforms = (resolved.platforms ?? []).map((p) => ({
+        ...p,
+        type: 'service',
+      }));
       this.walls = resolved.walls.map((w, i) => {
         // 墙→房间归属：复用 findRoomsForWall 拓扑（boundary 同时含 from/to 顶点），渲染端据此给厨卫墙挂砖
         const wallRooms = findRoomsForWall(vlayout.walls[i], vlayout.rooms);
@@ -328,6 +335,11 @@ export class ProjectCatalog {
 
   getPlatform(): RoomLayout | undefined {
     return this.platform;
+  }
+
+  /** 其余独立室外构件（platforms: 列表，如北平台）：只供渲染画地面。 */
+  getPlatforms(): RoomLayout[] {
+    return [...this.platforms];
   }
 
   getFurnishings(): FurnishingsYaml {

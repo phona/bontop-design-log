@@ -70,6 +70,13 @@ function validateLayoutIdentityAndEdges(raw: VertexLayoutYaml, vmap: Map<string,
       edge(raw.platform.boundary[i], raw.platform.boundary[(i + 1) % raw.platform.boundary.length], `Platform ${raw.platform.id}`);
     }
   }
+  for (const extra of raw.platforms ?? []) {
+    register(extra.id, 'platform');
+    if (extra.boundary.length < 3) throw new Error(`Platform ${extra.id} boundary has < 3 vertices`);
+    for (let i = 0; i < extra.boundary.length; i += 1) {
+      edge(extra.boundary[i], extra.boundary[(i + 1) % extra.boundary.length], `Platform ${extra.id}`);
+    }
+  }
   for (const wall of raw.walls) {
     register(wall.id, 'wall');
     edge(wall.from, wall.to, `Wall ${wall.id}`);
@@ -385,6 +392,10 @@ export function resolveLayout(raw: VertexLayoutYaml): ResolvedLayout {
   // Resolve platform
   const platform = raw.platform ? resolveRoom(raw.platform, vmap, openEdges) : undefined;
 
+  // Resolve 其余独立室外构件（platforms: 列表，如北平台）——与 platform: 同款
+  // resolveRoom，圆角顶点走 tangentArc；只供渲染画地面，不进 rooms。
+  const platforms = (raw.platforms ?? []).map((p) => resolveRoom(p, vmap, openEdges));
+
   // Resolve walls
   const walls: ResolvedWall[] = raw.walls.map(w => resolveWall(w, vmap, raw.walls));
   for (const wall of walls) {
@@ -434,6 +445,20 @@ export function resolveLayout(raw: VertexLayoutYaml): ResolvedLayout {
       }
     }
   }
+  // 其余独立室外构件同款：边界无墙覆盖的边记 openEdge（不影响渲染，只作核查口径）。
+  for (const extra of raw.platforms ?? []) {
+    const boundary = extra.boundary;
+    for (let bi = 0; bi < boundary.length; bi++) {
+      const fromId = boundary[bi];
+      const toId = boundary[(bi + 1) % boundary.length];
+      const hasWall = raw.walls.some(w =>
+        (w.from === fromId && w.to === toId) || (w.from === toId && w.to === fromId)
+      );
+      if (!hasWall) {
+        openEdges.push({ room: extra.id, from: fromId, to: toId });
+      }
+    }
+  }
 
-  return { rooms, platform, walls, vertices: raw.vertices, openEdges };
+  return { rooms, platform, platforms, walls, vertices: raw.vertices, openEdges };
 }
