@@ -43,7 +43,6 @@ import {
   furnitureHostIndex,
   resolveFurniturePlacement,
   resolveVanityLayout,
-  WALL_THICKNESS,
   type PlacementItem,
   type WallLike,
 } from '../../shared/furniture-placement.js';
@@ -77,7 +76,7 @@ const readYaml = (path: string): unknown => parseYaml(readFileSync(path, 'utf8')
 
 const geometryDecl = readYaml(GEOMETRY_PATH) as {
   vertices: Array<{ id: string; x: number; z: number; radius?: number }>;
-  walls: Array<{ id: string; from: string; to: string; line_datum?: 'centerline'; segments?: unknown[] }>;
+  walls: Array<{ id: string; from: string; to: string; thickness?: number; line_datum?: 'centerline'; segments?: unknown[] }>;
 };
 const houseDecl = readYaml(HOUSE_PATH) as { furnishings?: Record<string, FurnishingItem[]> };
 const electricalDecl = readYaml(ELECTRICAL_PATH) as RawPoint[];
@@ -177,9 +176,11 @@ function tangentPointOnWall(
  * 解不出的圆角（无邻墙/切点出边）一律抛错，不回落弦线；生产侧在这些情形保留整墙不修剪，
  * 分歧须人工裁定，不得静默取任一侧。
  */
-function rawWallSegments(ids: ReadonlySet<string>): Map<string, { x1: number; z1: number; x2: number; z2: number }> {
+// 墙索引值带 thickness/line_datum 声明（2026-11-29 阶段 1）：参考解的完成面距离按
+// config 声明独立直算（referenceFaceDistance），不再引用已废的全局 WALL_THICKNESS。
+function rawWallSegments(ids: ReadonlySet<string>): Map<string, { id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: string }> {
   const vertices = new Map(geometryDecl.vertices.map((vertex) => [vertex.id, vertex]));
-  const index = new Map<string, { x1: number; z1: number; x2: number; z2: number }>();
+  const index = new Map<string, { id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: string }>();
   for (const wall of geometryDecl.walls) {
     if (!ids.has(wall.id)) continue;
     if (wall.segments !== undefined) {
@@ -216,14 +217,35 @@ function rawWallSegments(ids: ReadonlySet<string>): Map<string, { x1: number; z1
       x2 = trimmed.x;
       z2 = trimmed.z;
     }
-    index.set(wall.id, { x1: from.x, z1: from.z, x2, z2 });
+    index.set(wall.id, { id: wall.id, x1: from.x, z1: from.z, x2, z2, ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}), ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}) });
   }
   return index;
 }
 
 const rawWalls = rawWallSegments(referencedWallIds);
 
-/** 参考解：沿墙点位 = 起点 + along·切向（datum），再沿侧别法线偏 (半墙厚 + face_offset)。 */
+/**
+ * 独立参考解的完成面距离（2026-11-29 阶段 1）：按墙声明 thickness/line_datum 直算任务书
+ * 公式——centerline 两面等距 = t/2；face:<方向> 的声明面 0、对面 t。**不 import
+ * shared/wall-faces.ts**：保持「参考解不经被测代码推导」的本文件独立性原则（与
+ * point-placement / furniture-placement / wall-segments 同一豁免清单）。
+ */
+function referenceFaceDistance(
+  wall: { id: string; thickness?: number; line_datum?: string },
+  side: 'north' | 'south' | 'east' | 'west',
+): number {
+  if (wall.thickness === undefined) throw new Error(`墙 ${wall.id}: 参考解要求 thickness 声明（阶段 1 必填）`);
+  const t = wall.thickness;
+  const datum = wall.line_datum ?? 'centerline';
+  if (datum === 'centerline') return t / 2;
+  const dir = datum.slice('face:'.length);
+  if (dir === side) return 0;
+  const opposite = ({ north: 'south', south: 'north', east: 'west', west: 'east' } as Record<string, string>)[dir];
+  if (opposite !== side) throw new Error(`墙 ${wall.id}: line_datum ${datum} 与 side ${side} 不一致（该墙没有 ${side} 面）`);
+  return t;
+}
+
+/** 参考解：沿墙点位 = 起点 + along·切向（datum），再沿侧别法线偏 (完成面距离 + face_offset)。 */
 function referenceWallPoint(point: RawPoint): {
   datum: { x: number; z: number };
   normal: { x: number; z: number };
@@ -242,7 +264,7 @@ function referenceWallPoint(point: RawPoint): {
   const tangent = { x: dx / length, z: dz / length };
   const datum = { x: wall.x1 + tangent.x * point.along, z: wall.z1 + tangent.z * point.along };
   const normal = wallNormal(tangent, side);
-  const offset = WALL_THICKNESS / 2 + (point.face_offset ?? 0);
+  const offset = referenceFaceDistance(wall, side) + (point.face_offset ?? 0);
   return { datum, normal, x: datum.x + normal.x * offset, z: datum.z + normal.z * offset, offset };
 }
 
@@ -311,7 +333,7 @@ function referenceWallFurniture(item: FurnishingItem): { x: number; z: number } 
   const tangent = { x: dx / length, z: dz / length };
   const normal = wallNormal(tangent, item.wall_side);
   const footprint = referenceFootprint(item);
-  const offset = WALL_THICKNESS / 2 + (item.wall_clearance ?? 0) + footprint.depth / 2;
+  const offset = referenceFaceDistance(wall, item.wall_side) + (item.wall_clearance ?? 0) + footprint.depth / 2;
   return {
     x: wall.x1 + tangent.x * item.along + normal.x * offset,
     z: wall.z1 + tangent.z * item.along + normal.z * offset,
@@ -439,7 +461,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
   it('手算锚点：沿墙点位覆盖四朝向 / 两侧别 / 四档 face_offset（手算值见注释，断言验解算 == 参考解）', () => {
     // 手算期望值见各条目注释（算式与数值都在注释里，供人核对）；断言只验
     // 解算 == 独立参考解（参考实现用本文件自己的向量运算从 raw 声明重算，
-    // 不调用生产解算器）。口径常量：WALL_THICKNESS = 0.12 ⇒ 完成面 = 墙线 ± 0.06；
+    // 不调用生产解算器）。口径：完成面 = 墙线 ± 按墙声明解算的完成面距离（阶段 1 全墙 0.12 + centerline ⇒ 0.06）；
     // 点位再沿法线加 face_offset。
     const anchors: Array<{ id: string; why: string }> = [
       {
@@ -695,12 +717,17 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 /** 用 raw 墙段造一份只改目标墙的 PointWall 索引（其余墙原样）。 */
-function pointWallsWith(wallId: string, segment: { x1: number; z1: number; x2: number; z2: number }): Map<string, PointWall> {
+function pointWallsWith(wallId: string, segment: { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: string }): Map<string, PointWall> {
   const result = new Map<string, PointWall>();
   for (const [id, wall] of pointWalls) {
     result.set(id, {
       segments: [id === wallId ? segment : wall.segments[0]],
       ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      // 2026-11-29 阶段 1：thickness 同路透传（替身墙段自带声明时优先；替身只挪几何、
+      // 不换墙时沿用原墙声明——平移测试的段对象不带 thickness）。
+      ...(((id === wallId ? segment.thickness : undefined) ?? wall.thickness) !== undefined
+        ? { thickness: ((id === wallId ? segment.thickness : undefined) ?? wall.thickness) as number }
+        : {}),
     });
   }
   return result;
@@ -788,7 +815,7 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
     // 反向后 (7.50,3.64)→(5.69,3.64)：切向 −x；along 1.10 自 x=7.50 向西 ⇒ x = 6.40（原 6.79）。
     // 期望值由反向后的墙段 + 点位声明当轮算出（与参考实现同口径的向量运算，
     // 手算 6.40 见上行注释）；断言解算 == 独立复算。
-    const reversed = { x1: 7.50, z1: 3.64, x2: 5.69, z2: 3.64 };
+    const reversed = { id: 'w_gbath_south', x1: 7.50, z1: 3.64, x2: 5.69, z2: 3.64, thickness: 0.12, line_datum: 'centerline' };
     const walls = pointWallsWith('w_gbath_south', reversed);
     const point = pointById('sock_gbath_vanity');
     const after = resolvePoint(point, baseMountHosts, walls);
@@ -799,7 +826,7 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
     const tangent = { x: dx / length, z: dz / length };
     const datum = { x: reversed.x1 + tangent.x * point.along!, z: reversed.z1 + tangent.z * point.along! };
     const normal = wallNormal(tangent, point.wall_side!);
-    const offset = WALL_THICKNESS / 2 + (point.face_offset ?? 0);
+    const offset = referenceFaceDistance(reversed, point.wall_side!) + (point.face_offset ?? 0);
     const expected = { x: datum.x + normal.x * offset, z: datum.z + normal.z * offset };
     assertXZ(after.placement, expected, '反向墙的解算位置须等于独立复算');
     assertXZ(after.placement.datum, datum, 'along 自新起点量');

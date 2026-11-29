@@ -4,7 +4,6 @@ import { buildFixture } from './FixtureFactory.js';
 import {
   POINT_FIXTURE_HALF_THICKNESS,
   POINT_WALL_GAP,
-  THIN_PLATE_FACE_OFFSET,
   pointPlacementIndex,
   type PointMountHost,
   type PointPlacement,
@@ -12,7 +11,7 @@ import {
   type PointWall,
   resolvePointPlacementInWalls,
 } from '../point-placement.js';
-import { WALL_THICKNESS } from '../furniture-placement.js';
+import { wallFaces } from '../wall-faces.js';
 
 export interface InfrastructureInput {
   electrical: ElectricalPoint[];
@@ -117,7 +116,7 @@ function buildWarmWhiteModularElectrical(point: ElectricalPoint): THREE.Group {
 
 /**
  * 点位平面解算（issue #98 第四阶段 S1）：沿墙点位走 shared/point-placement.ts 单一解算器
- * （along 沿折线累计 + wallFaceOffset + 侧别法线），**不再本地写「最近段投影 + t clamp」**——
+ * （along 沿折线累计 + 按墙解算的完成面距离 + 侧别法线），**不再本地写「最近段投影 + t clamp」**——
  * clamp 是 sock_weakbox 242mm 静默偏差的机制根源。解算失败（越界/断引用/缺 along）返回诊断，
  * 模型不进场景，由 SceneBuilder 的 placementDiagnostics 通道显形。
  */
@@ -138,8 +137,9 @@ function resolveInfrastructure(
  * 落位并返回诊断（undefined = 已落位；字符串 = 点位解算失败，调用方应丢弃该模型）。
  *
  * 口径（2026-11-07 业主裁定「DXF 迁就 3D 投影」）：先解析出墙线上的 datum 与侧别法线，
- * **再按薄板惯例偏移**（THIN_PLATE_FACE_OFFSET = 半墙厚 + 墙缝 + 半件厚 = 0.075m）——
- * 与 DXF 出图共用同一解算与同一偏移，施工图与模型从此按构造同点。
+ * **再按薄板惯例偏移**（模型线到该面距离 + 墙缝 + 半件厚；2026-11-29 阶段 1 起按墙解算，
+ * 全墙 centerline 时 = 0.075m）——与 DXF 出图共用同一解算与同一偏移，施工图与模型从此按
+ * 构造同点。
  * mount 柜面点位例外（issue #98 二阶段 S1，Codex 三审 blocking）：datum 已在宿主脸上，
  * 不得再叠加半墙厚；模型中心 = 解算位置（datum + 法线 × face_offset）+ 法线 ×
  * （surface_gap + 半件厚），厚件同墙口径。
@@ -178,17 +178,41 @@ function placeModel(
     // 曾落在 4.675）。模型中心 = 解算位置 + 法线 ×（surface_gap + 半件厚）；厚件同墙口径，
     // 背面极值落回脸 + surface_gap。DXF 圈心取解算位置本身（face 点），与模型中心差
     // surface_gap + 半件厚——与起夜灯同口径（NightLightGeometry 灯体亦追加 surface_gap）。
+    // 厚件判定阈值（2026-11-29 阶段 1）：mount 点位没有宿主墙（mount 与 wall 声明互斥，
+    // 墙厚阈值无从解算），阈值取宿主家具体量（mountHosts 的 depth = 提供安装面的那件实体
+    // 的世界向深度）——「比安装载体厚就锚背面极值」同一语义映射到真实载体。挂载解算成功
+    // 即宿主有尺寸（pointMountHostBounds 要求 width/depth，缺了早在解算器出诊断）；
+    // 现网两处 mount 点位 towardWall ≈ 0.03，旧新阈值（0.12 / 宿主柜深 ≥0.30）下同走薄件
+    // 分支，行为不变。
     const mountGap = placement.surfaceGap ?? POINT_WALL_GAP;
-    const mountOffset = towardWall > WALL_THICKNESS
+    const hostDepth = mountHosts?.get(placement.furnitureId)?.depth;
+    if (hostDepth === undefined) {
+      return `点位 ${point.id}: mount 宿主 "${placement.furnitureId}" 不在家具宿主索引里（无 depth），厚件阈值解不出（调用方接线缺陷）`;
+    }
+    const mountOffset = towardWall > hostDepth
       ? mountGap + towardWall - frontProjection
       : mountGap + POINT_FIXTURE_HALF_THICKNESS - frontProjection;
     model.position.set(placement.x + nx * mountOffset, y, placement.z + nz * mountOffset);
     model.rotation.y = rotation;
     return undefined;
   }
-  const offset = towardWall > WALL_THICKNESS
-    ? WALL_THICKNESS / 2 + POINT_WALL_GAP + towardWall - frontProjection
-    : THIN_PLATE_FACE_OFFSET - frontProjection;
+  // 沿墙点位：完成面距离取解算器随 placement 暴露的 wallFaceDistance（模型线到 wall_side
+  // 面的距离，shared/wall-faces.ts 按宿主墙声明解出，阶段 1 全墙 centerline 时 = 0.06）；
+  // 厚件阈值 = 宿主墙 thickness（wallFaces 解出）——阶段 1 下两值与旧全局 WALL_THICKNESS
+  // 口径逐值相同。
+  const hostWall = pointWalls?.get(placement.wallId);
+  if (!hostWall) {
+    return `点位 ${point.id}: 宿主墙 "${placement.wallId}" 不在墙索引里（调用方接线缺陷），厚件阈值与薄板偏移解不出`;
+  }
+  let wallThickness: number;
+  try {
+    wallThickness = wallFaces(hostWall).thickness;
+  } catch (error) {
+    return `点位 ${point.id}: 宿主墙 "${placement.wallId}" 厚件阈值解不出：${(error as Error).message}`;
+  }
+  const offset = towardWall > wallThickness
+    ? placement.wallFaceDistance + POINT_WALL_GAP + towardWall - frontProjection
+    : placement.wallFaceDistance + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS - frontProjection;
   model.position.set(placement.datum.x + nx * offset, y, placement.datum.z + nz * offset);
   model.rotation.y = rotation;
   return undefined;

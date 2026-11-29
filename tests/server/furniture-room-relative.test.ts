@@ -192,7 +192,7 @@ describe('furniture 解算器 DIMS/support 强制（2026-11-16 DDD 模型约束�
     assert.match(nanOffset.diagnostic ?? '', /anchor\.offset\.x 须为有限数/);
     const nanAlong = resolveFurniturePlacement(
       { type: 'dining_table', id: 't12', wall: 'w_test', wall_side: 'south', along: Number.NaN, wall_clearance: 0, support: { kind: 'floor' } } as unknown as PlacementItem,
-      new Map([['w_test', [{ x1: 0, z1: 0, x2: 2, z2: 0 }]]]), NO_HOSTS, undefined,
+      new Map([['w_test', [{ x1: 0, z1: 0, x2: 2, z2: 0, thickness: 0.12, line_datum: 'centerline' as const }]]]), NO_HOSTS, undefined,
     );
     assert.equal(nanAlong.placement, null);
     assert.match(nanAlong.diagnostic ?? '', /along 须为有限数/);

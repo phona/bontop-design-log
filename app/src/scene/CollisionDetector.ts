@@ -1,5 +1,5 @@
 import type { WallSegment, ResolvedOpening, Vec3 } from '@shared/types';
-import { WALL_THICKNESS } from '@shared/furniture-placement';
+import { centerOffsetVector, wallFaces } from '@shared/wall-faces';
 
 export interface AABB {
   minX: number;
@@ -42,16 +42,20 @@ export class CollisionDetector {
         })
         .sort((a, b) => a.min - b.min);
 
+      // 墙厚按墙声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：缺声明 fail-closed
+      // 抛错，不再有全局 WALL_THICKNESS 兜底。face:* 线别下墙盒中心随声明面平移
+      // （centerOffsetVector；centerline 时为 0，阶段 1 行为不变）。
+      const halfT = wallFaces(w).thickness / 2;
+      const shift = centerOffsetVector(w);
       for (const seg of this.splitRange(0, len, gaps)) {
-        const halfT = WALL_THICKNESS / 2;
         const atWallStart = seg.min < 1e-6;
         const atWallEnd = seg.max > len - 1e-6;
         const effMin = seg.min - (atWallStart ? halfT : 0);
         const effMax = seg.max + (atWallEnd ? halfT : 0);
-        const sx1 = w.x1 + ux * effMin;
-        const sz1 = w.z1 + uz * effMin;
-        const sx2 = w.x1 + ux * effMax;
-        const sz2 = w.z1 + uz * effMax;
+        const sx1 = w.x1 + ux * effMin + shift.x;
+        const sz1 = w.z1 + uz * effMin + shift.z;
+        const sx2 = w.x1 + ux * effMax + shift.x;
+        const sz2 = w.z1 + uz * effMax + shift.z;
         const cx = (sx1 + sx2) / 2;
         const cz = (sz1 + sz2) / 2;
         const segLen = Math.hypot(sx2 - sx1, sz2 - sz1);

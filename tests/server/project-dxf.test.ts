@@ -38,10 +38,15 @@ function linesOn(entities: Array<Record<string, string>>, layer: string): Array<
 }
 
 /** 测试户型：北墙 y=0 处 4m 墙（x 0→4），中点 0.9m 门洞；南面 2m×2m 房间。 */
+// 墙元素夹具带 thickness/line_datum（2026-11-29 阶段 1）：洞口封头线按宿主墙厚度解算
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 下封头仍 ±60mm，
+// DXF 逐字节不变。
 const wall: Extract<SceneElement, { type: 'wall' }> = {
   type: 'wall',
   id: 'w_north',
   x1: 0, z1: 0, x2: 4, z2: 0,
+  thickness: 0.12,
+  line_datum: 'centerline',
   openings: [{ id: 'op_door', type: 'door', x: 2, z: 0, width: 0.9, height: 2.1, swing: 'inward', hinge: 'start' }],
 };
 
@@ -860,7 +865,9 @@ test('project-dxf: 吊顶 area 四元组画矩形；无 area 的分区 warning �
 
 /** 1m 墙（带 line_datum），供沿墙点位解算用例共用。 */
 function oneMetreWall(): SceneElement {
-  return { type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline' };
+  // thickness 随声明携带（2026-11-29 阶段 1）：点位圈心 = faceDistance + 墙缝 + 半件厚，
+  // 无声明的宿主墙 fail-closed 拒解；0.12 + centerline 下圈心仍 −75mm，断言数值不变。
+  return { type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline', thickness: 0.12 };
 }
 
 test('project-dxf: 电气点位定位解算失败 = 整次导出失败（1m 墙 + along=2 最小复现）', () => {
@@ -939,7 +946,9 @@ test('project-dxf: 玻璃线旁落地家具——墙只在 anchorWalls 时照常
   // suppressed 墙（玻璃幕）不在 sceneElements 里（实体盒不渲染、由 curtain 替代），
   // 但落地家具以其墙线为墙锚基准：3D/verify 以全量墙解算，DXF 须同源。
   // anchorWalls 缺省时回落 sceneElements 墙——下条测试钉住该回落仍 fail-closed。
-  const glassWall = { id: 'w_glass', x1: 0, z1: 0, x2: 4, z2: 0, line_datum: 'centerline' } as const;
+  // thickness 随声明携带（2026-11-29 阶段 1：现网 suppressed 玻璃线墙也声明 0.12，
+  // 沿玻璃线定位的家具按墙解算完成面距离）。
+  const glassWall = { id: 'w_glass', x1: 0, z1: 0, x2: 4, z2: 0, line_datum: 'centerline', thickness: 0.12 } as const;
   const input: ProjectDxfInput = {
     house: {
       rooms: [],
@@ -1018,6 +1027,7 @@ test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在
       ceilingZones: [],
       sceneElements: [
         { type: 'wall', id: 'w_shear_door', x1: 0, z1: 0, x2: 4, z2: 0, structure: 'shear', structure_status: 'confirmed',
+          thickness: 0.12, line_datum: 'centerline',
           openings: [{ id: 'op_door', type: 'door', x: 2, z: 0, width: 0.9, height: 2.1 }] },
       ] as SceneElement[],
     },

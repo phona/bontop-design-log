@@ -243,7 +243,8 @@
       "temperatureK": 3000,
       "enabled": true,
       "wallId": "w_be_west",
-      "wallSide": "east"
+      "wallSide": "east",
+      "wallFaceDistance": 0.06
     },
     {
       "id": "night_guest_head",
@@ -257,7 +258,8 @@
       "temperatureK": 3000,
       "enabled": true,
       "wallId": "w_east_upper",
-      "wallSide": "west"
+      "wallSide": "west",
+      "wallFaceDistance": 0.06
     },
     {
       "id": "night_guest_door",
@@ -271,7 +273,8 @@
       "temperatureK": 3000,
       "enabled": true,
       "wallId": "w_be_west",
-      "wallSide": "west"
+      "wallSide": "west",
+      "wallFaceDistance": 0.06
     },
     {
       "id": "night_living_north",
@@ -285,7 +288,8 @@
       "temperatureK": 3000,
       "enabled": true,
       "wallId": "w_cent_south",
-      "wallSide": "west"
+      "wallSide": "west",
+      "wallFaceDistance": 0.06
     },
     {
       "id": "night_corridor",

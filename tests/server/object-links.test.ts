@@ -852,11 +852,16 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('宿主墙几何变化：只选 openings 的 PKG-090 必须 stale（父墙进闭包）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const anchor = '  - id: w_strip_east\n    from: v_strip_ne\n';
-    assert.equal(text.split(anchor).length - 1, 1, 'w_strip_east 端点锚点必须恰出现一次');
+    // 锚点拆两步（2026-11-29 阶段 1）：墙条目的 id 行与 from 行之间插入了
+    // thickness/line_datum 声明，id+from 连体锚不再匹配；「id 行唯一 + from 行唯一」
+    // 分别断言，改动语义不变（只换 w_strip_east 的起点顶点 id）。
+    const idAnchor = '  - id: w_strip_east\n';
+    assert.equal(text.split(idAnchor).length - 1, 1, 'w_strip_east 条目锚点必须恰出现一次');
+    const fromAnchor = '    from: v_strip_ne\n';
+    assert.equal(text.split(fromAnchor).length - 1, 1, 'w_strip_east 起点行必须恰出现一次');
     const baseline = fingerprintsNow();
     // 改宿主墙起点端点（洞声明不动）：d_mb 的解算方向/位置依赖这面墙。
-    writeFileSync(geometryPath, text.replace(anchor, '  - id: w_strip_east\n    from: v_st_ne\n'));
+    writeFileSync(geometryPath, text.replace(fromAnchor, '    from: v_st_ne\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

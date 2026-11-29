@@ -1174,7 +1174,8 @@ export function validateMepCoordination(config: MepCoordination, sources: MepEnd
 /**
  * 点位型端点（issue #98 S1）：调 shared/point-placement.ts 单一解算取平面位置。
  *
- * 取解算器的完成面基点（datum + wallFaceOffset + face_offset）而不是 3D/DXF 的薄板惯例位置
+ * 取解算器的完成面基点（datum + 按墙解算的完成面距离 + face_offset；2026-11-29 阶段 1
+ * 起走 shared/wall-faces.ts，不再经 wallFaceOffset）而不是 3D/DXF 的薄板惯例位置
  * （datum + 0.075）：管线接在底盒上，不在面盘上。迁移期断言保证该值 == 声明 x/z，故本期
  * MEP 路线几何零变化（167 个点位端点、107 条路线的穿墙点/坡度链全部机械跟随，无需人工重判）。
  * 解算失败（along 越界/断引用）返回 undefined，由 validateMepCoordination 的

@@ -236,7 +236,8 @@ test('FixtureFactory builds the master-bedroom vanity types as independent scene
   const anchorZ = 3.61;
   const result = buildScene({
     rooms: [{ id: 'master_bedroom', name: '主卧', x: 2.1, z: 5.55, width: 4.2, depth: 4.25, height: 2.8, type: 'private', boundary_count: 4 }],
-    walls: [{ id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8 }],
+    // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：墙盒渲染与挂墙解算按墙声明解算。
+    walls: [{ id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8, thickness: 0.12, line_datum: 'centerline' }],
     elements: [],
     furnishings: { master_bedroom: types.map((type) => ({ type, ...(type === 'mb_vanity_base_cabinet' ? {} : { width: 1.38, depth: 0.565 }), wall: 'w_mbath_east', wall_side: 'west' as const, along, rotation: 270, support: { kind: 'floor' as const } })) },
   });
@@ -291,10 +292,11 @@ test('FixtureFactory builds the master-bedroom vanity types as independent scene
   } as unknown as HvacDiagram;
   const routeResult = buildScene({
     rooms: [{ id: 'master_bedroom', name: '主卧', x: 2.1, z: 5.55, width: 4.2, depth: 4.25, height: 2.8, type: 'private', boundary_count: 4 }],
+    // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1，链解算/挂墙解算按墙声明）。
     walls: [
-      { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8 },
-      { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8 },
-      { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8 },
+      { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8, thickness: 0.12, line_datum: 'centerline' },
+      { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8, thickness: 0.12, line_datum: 'centerline' },
+      { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8, thickness: 0.12, line_datum: 'centerline' },
     ],
     elements: [],
     furnishings: {
@@ -528,7 +530,7 @@ test('shared SceneBuilder exports readable master-bedroom sockets as formal wall
   ];
   const result = buildScene({
     rooms: [],
-    walls: [{ id: 'w_mb_east', x1: 4.2, z1: 5.0, x2: 4.2, z2: 10.0, height: 2.8, line_datum: 'centerline' }],
+    walls: [{ id: 'w_mb_east', x1: 4.2, z1: 5.0, x2: 4.2, z2: 10.0, height: 2.8, line_datum: 'centerline', thickness: 0.12 }],
     elements: [],
     electrical,
   });
@@ -558,7 +560,9 @@ test('shared SceneBuilder exports configured lighting fixture geometry without l
   const fixtures: RenderLightingFixture[] = types.map((type, index) => ({
     id: `light-${type}-${index}`, room: 'room', type, position: { x: index, y: type === 'wall_lamp' ? 1.6 : 2.8, z: 0 }, temperatureK: 3000, enabled: true,
     ...(type === 'track_light' ? { heads: 3 } : {}), ...(type === 'downlight' ? { recessed: true } : {}),
-    ...(type === 'wall_lamp' ? { wallId: 'wall-east', wallSide: 'west' as const } : {}),
+    // wallFaceDistance（2026-11-29 阶段 1）：挂墙灯具几何按墙解算的完成面距离，
+    // 生产由 shared/lighting-fixtures.ts 随解算注入；夹具按 centerline = 墙厚之半显式给出。
+    ...(type === 'wall_lamp' ? { wallId: 'wall-east', wallSide: 'west' as const, wallFaceDistance: 0.06 } : {}),
   }));
   const result = buildScene({ rooms: [], walls: [], elements: [], lightingFixtures: fixtures });
   assert.equal(result.report.lightingFixtures, fixtures.length);
@@ -736,9 +740,10 @@ test('shared SceneBuilder restores HEAD room-local rounded contours for floor an
 
 test('shared SceneBuilder builds rooms, split walls, overlays, ceiling zones, and furniture', () => {
   const elements: SceneElement[] = [
-    { type: 'wall', id: 'wall:test', x1: 0, z1: 0, x2: 4, z2: 0, openings: [{ id: 'door', type: 'door', x: 2, z: 0, width: 1, height: 2 }] },
+    { type: 'wall', id: 'wall:test', x1: 0, z1: 0, x2: 4, z2: 0, openings: [{ id: 'door', type: 'door', x: 2, z: 0, width: 1, height: 2 }] , thickness: 0.12, line_datum: 'centerline'},
     { type: 'floor_region', id: 'floor:overlay', points: [{ x: 0, z: 0 }, { x: 1, z: 0 }, { x: 1, z: 1 }] },
-    { type: 'wall_run', id: 'run', points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], height: 2.4 },
+    // wall_run 与 model-geometry 墙一视同仁（2026-11-29 阶段 1）：thickness/line_datum 必填。
+    { type: 'wall_run', id: 'run', points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], height: 2.4, thickness: 0.12, line_datum: 'centerline' },
   ];
   const result = buildScene({
     rooms: [{ id: 'room', name: 'Room', x: 2, z: 2, width: 4, depth: 4, height: 2.8, type: 'public', boundary_count: 4 }],
@@ -788,7 +793,7 @@ test('wall-facing UVs use meters so 600×1200 tile scale survives normalized wal
   const result = buildScene({
     rooms: [],
     walls: [],
-    elements: [{ type: 'wall', id: 'wall:tile-scale', x1: 0, z1: 0, x2: 2.4, z2: 0 }],
+    elements: [{ type: 'wall', id: 'wall:tile-scale', x1: 0, z1: 0, x2: 2.4, z2: 0, thickness: 0.12, line_datum: 'centerline' }],
   });
   const wall = result.index.wallMeshes.find((mesh) => mesh.userData.objectId === 'wall:tile-scale');
   assert.ok(wall, 'wall should be built');
@@ -891,13 +896,13 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   const result = buildScene({
     rooms: [{ id: 'tall', name: 'Tall', x: 0, z: 0, width: 8, depth: 4, height: 3.2, type: 'public', boundary_count: 4 }],
     walls: [
-      { id: 'wall:doors', x1: 0, z1: 0, x2: 8, z2: 0, height: 3.2, rooms: ['tall', 'hall'], openings: [
+      { id: 'wall:doors', x1: 0, z1: 0, x2: 8, z2: 0, height: 3.2, thickness: 0.12, line_datum: 'centerline', rooms: ['tall', 'hall'], openings: [
         { id: 'swing', type: 'door', x: 2, z: 0, width: 1, height: 2, swing: 'inward', hinge: 'start' },
         { id: 'd_elev', type: 'door', x: 5, z: 0, width: 2, height: 2.2 },
         { id: 'slide', type: 'sliding_door', x: 7, z: 0, width: 1, height: 2 },
       ] },
     ],
-    elements: [{ type: 'wall', id: 'wall:doors', x1: 0, z1: 0, x2: 8, z2: 0, rooms: ['tall', 'hall'], openings: [
+    elements: [{ type: 'wall', id: 'wall:doors', x1: 0, z1: 0, x2: 8, z2: 0, thickness: 0.12, line_datum: 'centerline', rooms: ['tall', 'hall'], openings: [
       { id: 'swing', type: 'door', x: 2, z: 0, width: 1, height: 2, swing: 'inward', hinge: 'start' },
       { id: 'd_elev', type: 'door', x: 5, z: 0, width: 2, height: 2.2 },
       { id: 'slide', type: 'sliding_door', x: 7, z: 0, width: 1, height: 2 },
@@ -948,6 +953,9 @@ test('shared SceneBuilder opens model d_mbath inward into master_bath toward +z'
     x2: wall.x2,
     z2: wall.z2,
     height: wall.height,
+    // thickness/line_datum 随解析墙透传（2026-11-29 阶段 1）：场景墙盒按墙声明解算。
+    thickness: wall.thickness,
+    line_datum: wall.line_datum,
     openings: wall.openings,
   };
   const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
@@ -975,6 +983,9 @@ test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east'
     x2: wall.x2,
     z2: wall.z2,
     height: wall.height,
+    // thickness/line_datum 随解析墙透传（2026-11-29 阶段 1）：场景墙盒按墙声明解算。
+    thickness: wall.thickness,
+    line_datum: wall.line_datum,
     openings: wall.openings,
   };
   const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
@@ -1278,8 +1289,8 @@ test('shared SceneBuilder restores HEAD default material colors and shaft semant
     ],
     walls: [{ id: 'wall:normal', x1: -1, z1: -1, x2: 1, z2: -1 }, { id: 'wall:elev', x1: 3, z1: -1, x2: 5, z2: -1 }],
     elements: [
-      { type: 'wall', id: 'wall:normal', x1: -1, z1: -1, x2: 1, z2: -1 },
-      { type: 'wall', id: 'wall:elev', x1: 3, z1: -1, x2: 5, z2: -1 },
+      { type: 'wall', id: 'wall:normal', x1: -1, z1: -1, x2: 1, z2: -1 , thickness: 0.12, line_datum: 'centerline'},
+      { type: 'wall', id: 'wall:elev', x1: 3, z1: -1, x2: 5, z2: -1 , thickness: 0.12, line_datum: 'centerline'},
     ],
   });
   const roomFloor = result.exportRoot.getObjectByName('floor:room') as THREE.Mesh;

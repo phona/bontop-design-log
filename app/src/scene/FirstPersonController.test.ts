@@ -102,10 +102,10 @@ vi.mock('three/examples/jsm/controls/PointerLockControls.js', () => ({
 }));
 
 const walls: WallSegment[] = [
-  { id: 'north', x1: -5, z1: -5, x2: 5, z2: -5 },
-  { id: 'south', x1: 5, z1: 5, x2: -5, z2: 5 },
-  { id: 'east', x1: 5, z1: -5, x2: 5, z2: 5 },
-  { id: 'west', x1: -5, z1: 5, x2: -5, z2: -5 },
+  { id: 'north', x1: -5, z1: -5, x2: 5, z2: -5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'south', x1: 5, z1: 5, x2: -5, z2: 5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'east', x1: 5, z1: -5, x2: 5, z2: 5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'west', x1: -5, z1: 5, x2: -5, z2: -5 , thickness: 0.12, line_datum: 'centerline' },
 ];
 
 describe('FirstPersonController', () => {

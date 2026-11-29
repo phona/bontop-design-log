@@ -1,4 +1,5 @@
 import type { SceneElement } from '../types.js';
+import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 
 export interface LayoutBounds {
   minX: number;
@@ -20,7 +21,6 @@ export interface LayoutBoundsInput {
   /** 其余独立室外构件（如北平台）：同款计入俯瞰范围。 */
   platforms?: LayoutBoundsRect[];
   elements?: SceneElement[];
-  wallThickness?: number;
   glassThickness?: number;
   defaultBounds?: LayoutBounds;
 }
@@ -31,7 +31,8 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
   const rects = [...input.rooms];
   if (input.platform) rects.push(input.platform);
   rects.push(...(input.platforms ?? []));
-  const wallThickness = input.wallThickness ?? 0.12;
+  // 墙厚不再有全局默认（2026-11-29 阶段 1）：逐墙按声明经 shared/wall-faces.ts 解出，
+  // 缺声明 fail-closed 抛错（旧 `?? 0.12` 兜底已废）。
   const glassThickness = input.glassThickness ?? 0.024;
   let minX = Infinity;
   let maxX = -Infinity;
@@ -60,12 +61,23 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
   const includePoints = (points: Array<{ x: number; z: number }>) => points.forEach((point) => include(point.x, point.z));
   for (const element of input.elements ?? []) {
     switch (element.type) {
-      case 'wall':
-        expandSegment(element.x1, element.z1, element.x2, element.z2, wallThickness / 2);
+      case 'wall': {
+        // 墙盒按墙声明解算：外扩半径 = 模型线到最远面的距离（centerline = t/2，与旧全局
+        // WALL_THICKNESS 口径逐值相同；face:* = t/2 + |centerOffset|），段端点随盒中心
+        // 位移平移后再外扩（face:* 下墙盒整体偏移）。
+        const faces = wallFaces(element);
+        const shift = centerOffsetVector(element);
+        const half = faces.thickness / 2 + Math.abs(faces.centerOffset);
+        expandSegment(element.x1 + shift.x, element.z1 + shift.z, element.x2 + shift.x, element.z2 + shift.z, half);
         break;
-      case 'wall_run':
-        for (let i = 0; i < element.points.length - 1; i++) expandSegment(element.points[i].x, element.points[i].z, element.points[i + 1].x, element.points[i + 1].z, wallThickness / 2);
+      }
+      case 'wall_run': {
+        const faces = wallFaces(element);
+        const shift = centerOffsetVector(element);
+        const half = faces.thickness / 2 + Math.abs(faces.centerOffset);
+        for (let i = 0; i < element.points.length - 1; i++) expandSegment(element.points[i].x + shift.x, element.points[i].z + shift.z, element.points[i + 1].x + shift.x, element.points[i + 1].z + shift.z, half);
         break;
+      }
       // 面层配方（S4 下沉后不再是元素类型）：贴砖带/涂装带住在 wall.finish、防水台贴砖与
       // 飘窗涂装住在 bay_sill.finish、顶面涂装住在房间特征——它们的几何全部落在宿主
       // 墙段/构件轮廓内，bounds 由宿主承担，无需（也无法）按元素类型展开。

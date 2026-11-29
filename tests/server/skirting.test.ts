@@ -172,9 +172,10 @@ test('buildScene renders derived skirting as visible opaque strips, door-split',
     id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, height: w.height ?? 2.8,
     ...(w.segments ? { segments: w.segments } : {}),
     ...(w.openings ? { openings: w.openings } : {}),
-    // line_datum 必须随墙透传：完成面偏移由 wallFaceOffset 解析器按它解算（S4 起
-    // SceneBuilder 不再有私有偏移常量），缺声明即显形不出网。
+    // line_datum/thickness 必须随墙透传：完成面偏移由 wallFaceOffset 解析器按墙声明解算
+    // （S4 起不再有私有偏移常量；2026-11-29 阶段 1 起厚度同按墙声明），缺声明即显形不出网。
     ...(w.line_datum ? { line_datum: w.line_datum } : {}),
+    ...(w.thickness !== undefined ? { thickness: w.thickness } : {}),
     ...(w.finish ? { finish: w.finish } : {}),
   }));
   const merged: any[] = mergeSceneElements(walls, parsed);

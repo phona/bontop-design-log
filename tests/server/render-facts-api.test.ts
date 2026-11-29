@@ -86,7 +86,7 @@ describe('render facts API', () => {
       ceiling: parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'],
       hvac: parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'],
     };
-    const layout = resolveLayout(parseYaml(`version: '2.0'\nvertices:\n  - { id: a, x: 10, z: 0 }\n  - { id: b, x: 10, z: 10 }\nrooms: []\nwalls:\n  - { id: wall_test, from: a, to: b, kind: entity }` ) as VertexLayoutYaml);
+    const layout = resolveLayout(parseYaml(`version: '2.0'\nvertices:\n  - { id: a, x: 10, z: 0 }\n  - { id: b, x: 10, z: 10 }\nrooms: []\nwalls:\n  - { id: wall_test, from: a, to: b, kind: entity, thickness: 0.12, line_datum: centerline }` ) as VertexLayoutYaml);
     // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：suppressedWallIds 由墙条目的
     // suppressed 属性经 shared/suppression.ts 得出（原 overlay.suppress 顶层清单已删）；
     // 本 fixture 无 suppress 墙，故为空数组。

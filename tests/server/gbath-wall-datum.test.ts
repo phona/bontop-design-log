@@ -2,27 +2,31 @@
 // 期望值全部手算写死（算式见各断言旁注释），不经被测代码推导；墙线声明与几何从
 // config/layout/model-geometry.yaml 实读比对，家具条目从 config/house.yaml 实读，
 // 防止本文件的字面输入随配置漂移。
-// 口径：墙线 = 渲染墙盒中心线，完成面 = 线 ± WALL_THICKNESS/2；所有 wall/wall_side/along
-// 家具一律从完成面起算（shared/furniture-placement.ts 单一实现）。
+// 口径：墙线 = 渲染墙盒中心线，完成面 = 线 ± 按墙解算的完成面距离（shared/wall-faces.ts
+// faceDistance；2026-11-29 阶段 1 全墙 thickness 0.12 + centerline → 0.06，与旧全局
+// WALL_THICKNESS 口径逐值相同）；所有 wall/wall_side/along 家具一律从完成面起算
+// （shared/furniture-placement.ts 单一实现）。
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { load as loadYaml } from 'js-yaml';
-import { resolveFurniturePlacement, WALL_THICKNESS, type FurniturePlacement, type PlacementItem } from '../../shared/furniture-placement.js';
+import { resolveFurniturePlacement, type FurniturePlacement, type PlacementItem } from '../../shared/furniture-placement.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingItem, VertexLayoutYaml } from '../../shared/types.js';
 
-interface WallLike { x1: number; z1: number; x2: number; z2: number }
+interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }
 
 // 手抄 config/layout/model-geometry.yaml 的五面宿主墙几何（下方有实读一致性断言）。
 // 2026-11-27 干湿分离放弃：两卫洗漱件移入内卫，宿主墙由开放区短墙改为内卫南/西墙；
 // 主卫通顶柜随之贴 w_mbath_east（墙线 2.60→2.90、起止随量房回填）。
+// thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按宿主墙声明解完成面距离，
+// 无声明的墙 fail-closed 拒解；0.12 + centerline 与 config 现网声明一致。
 const WALLS: Record<string, WallLike> = {
-  w_gbath_east_open_vanity: { x1: 7.50, z1: 3.64, x2: 7.50, z2: 4.04 },
-  w_gbath_west_open_vanity: { x1: 5.69, z1: 3.64, x2: 5.69, z2: 4.04 },
-  w_gbath_south: { x1: 5.69, z1: 3.64, x2: 7.50, z2: 3.64 },
-  w_gbath_west: { x1: 5.69, z1: 1.36, x2: 5.69, z2: 3.64 },
-  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75 },
+  w_gbath_east_open_vanity: { x1: 7.50, z1: 3.64, x2: 7.50, z2: 4.04, thickness: 0.12, line_datum: 'centerline' },
+  w_gbath_west_open_vanity: { x1: 5.69, z1: 3.64, x2: 5.69, z2: 4.04, thickness: 0.12, line_datum: 'centerline' },
+  w_gbath_south: { x1: 5.69, z1: 3.64, x2: 7.50, z2: 3.64, thickness: 0.12, line_datum: 'centerline' },
+  w_gbath_west: { x1: 5.69, z1: 1.36, x2: 5.69, z2: 3.64, thickness: 0.12, line_datum: 'centerline' },
+  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75, thickness: 0.12, line_datum: 'centerline' },
 };
 const SEGMENTS = new Map(Object.entries(WALLS).map(([id, wall]) => [id, [wall]]));
 
@@ -47,17 +51,26 @@ function guestBathItem(id: string): FurnishingItem {
 }
 
 describe('gbath wall datum (2026-11-06 口径 A)', () => {
-  it('WALL_THICKNESS stays the single declared wall thickness', () => {
-    closeTo(WALL_THICKNESS, 0.12);
+  it('config 每道墙都声明 thickness 0.12 + line_datum centerline（2026-11-29 阶段 1：墙厚按墙声明，全局常量已废）', () => {
+    // 旧断言「WALL_THICKNESS == 0.12」随全局常量删除改写：厚度唯一声明住 config 每道墙
+    // （suppressed 豁免只是「可缺省」，现网 17 道玻璃/栏杆线也全部带 0.12 + centerline，
+    // 否则沿玻璃线定位的家具/洞口清宽解不出）。阶段 2 翻转时这里逐墙改。
+    const layout = resolveLayout(loadYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    assert.ok(layout.walls.length > 0);
+    for (const wall of layout.walls) {
+      assert.equal(wall.thickness, 0.12, `${wall.id} must declare thickness: 0.12 (stage 1)`);
+      assert.equal(wall.line_datum, 'centerline', `${wall.id} must declare line_datum: centerline (stage 1)`);
+    }
   });
 
   it('every wall hosting wall-anchored furniture declares line_datum: centerline with the hand-copied geometry', () => {
-    // 经 resolveLayout 解析（同时覆盖 line_datum 的 resolver 透传），再与手抄几何比对。
+    // 经 resolveLayout 解析（同时覆盖 line_datum/thickness 的 resolver 透传），再与手抄几何比对。
     const layout = resolveLayout(loadYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
     for (const [id, wall] of Object.entries(WALLS)) {
       const declared = layout.walls.find((candidate) => candidate.id === id);
       assert.ok(declared, `${id} must exist in model-geometry.yaml`);
       assert.equal(declared.line_datum, 'centerline', `${id} must declare line_datum: centerline`);
+      assert.equal(declared.thickness, 0.12, `${id} must declare thickness: 0.12`);
       closeTo(declared.x1, wall.x1);
       closeTo(declared.z1, wall.z1);
       closeTo(declared.x2, wall.x2);

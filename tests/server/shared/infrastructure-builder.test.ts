@@ -12,7 +12,7 @@ test('shared infrastructure builder preserves metadata and projects wall-side fi
       { id: 'panel', room: 'room', type: 'strong_panel', x: 2, z: 1, along: 2, wall: 'wall', wallSide: 'west', mount_height: 1.5, body_height: 0.4, width: 0.4, depth: 0.2, status: 'measured', position_status: 'inferred' },
     ],
     plumbing: [{ id: 'drain', room: 'room', type: 'drain', x: 1, z: 1, height: 0.1, absolute: true }],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
 
   assert.equal(result.objects.length, 3);
@@ -44,7 +44,7 @@ test('shared infrastructure builder fails closed on unresolvable wall points', (
       { id: 'beyond', room: 'room', type: 'socket', x: 2, z: 1, along: 9, height: 0.4, wall: 'wall', wallSide: 'west' },
     ],
     plumbing: [],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
   assert.equal(built.electrical.length, 0);
   assert.equal(built.placementDiagnostics.length, 3);
@@ -56,7 +56,7 @@ test('shared infrastructure builder fails closed on unresolvable wall points', (
   const dangling = buildInfrastructure({
     electrical: [{ id: 'dangling-wall', room: 'room', type: 'socket', x: 1, z: 2, along: 1, height: 0.4, wall: 'missing', wallSide: 'west' }],
     plumbing: [],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
   assert.equal(dangling.electrical.length, 0);
   assert.match(dangling.placementDiagnostics[0], /dangling-wall.*宿主墙 "missing" 不在墙段索引里/);

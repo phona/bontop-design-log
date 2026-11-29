@@ -21,10 +21,10 @@ function makeRectRoom(): VertexLayoutYaml {
       { id: 'test_room', name: 'Test', boundary: ['v1', 'v2', 'v3', 'v4'], height: 3.0, type: 'private' },
     ],
     walls: [
-      { id: 'w_north', from: 'v1', to: 'v2', height: 3.0 },
-      { id: 'w_east', from: 'v2', to: 'v3', height: 3.0 },
-      { id: 'w_south', from: 'v3', to: 'v4', height: 3.0 },
-      { id: 'w_west', from: 'v4', to: 'v1', height: 3.0 },
+      { id: 'w_north', from: 'v1', to: 'v2', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+      { id: 'w_east', from: 'v2', to: 'v3', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+      { id: 'w_south', from: 'v3', to: 'v4', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+      { id: 'w_west', from: 'v4', to: 'v1', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
     ],
   };
 }
@@ -112,10 +112,10 @@ describe('resolveLayout arc expansion', () => {
         { id: 'room', name: 'Room', boundary: ['v_nw', 'v_ne', 'v_se', 'v_sw'], height: 3.0 },
       ],
       walls: [
-        { id: 'w_north', from: 'v_nw', to: 'v_ne', height: 3.0 },
-        { id: 'w_east', from: 'v_ne', to: 'v_se', height: 3.0 },
-        { id: 'w_south', from: 'v_se', to: 'v_sw', height: 3.0 },
-        { id: 'w_west', from: 'v_sw', to: 'v_nw', height: 3.0 },
+        { id: 'w_north', from: 'v_nw', to: 'v_ne', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_east', from: 'v_ne', to: 'v_se', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_south', from: 'v_se', to: 'v_sw', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_west', from: 'v_sw', to: 'v_nw', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
       ],
     };
     const result = resolveLayout(yaml);
@@ -147,12 +147,12 @@ describe('resolveLayout openings', () => {
         { id: 'room', name: 'Room', boundary: ['v1', 'v2', 'v3', 'v4'], height: 3.0 },
       ],
       walls: [
-        { id: 'w_east', from: 'v2', to: 'v3', height: 3.0, openings: [
+        { id: 'w_east', from: 'v2', to: 'v3', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const, openings: [
           { id: 'd1', type: 'door', wall: 'w_east', anchor: 'v2', offset: 0.9, width: 0.9, height: 2.1, room: 'room' },
         ]},
-        { id: 'w_north', from: 'v1', to: 'v2', height: 3.0 },
-        { id: 'w_south', from: 'v3', to: 'v4', height: 3.0 },
-        { id: 'w_west', from: 'v4', to: 'v1', height: 3.0 },
+        { id: 'w_north', from: 'v1', to: 'v2', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_south', from: 'v3', to: 'v4', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_west', from: 'v4', to: 'v1', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
       ],
     };
     const result = resolveLayout(yaml);
@@ -186,12 +186,12 @@ describe('resolveLayout openings', () => {
       ],
       rooms: [{ id: 'r', name: 'R', boundary: ['v1','v2','v3','v4'], height: 3 }],
       walls: [
-        { id: 'w', from: 'v1', to: 'v2', height: 3.0, openings: [
+        { id: 'w', from: 'v1', to: 'v2', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const, openings: [
           { id: 'd', type: 'door', wall: 'w', anchor: 'v1', offset: 0.9, width: 0.9, height: 2.1 },
         ]},
-        { id: 'w2', from: 'v2', to: 'v3', height: 3.0 },
-        { id: 'w3', from: 'v3', to: 'v4', height: 3.0 },
-        { id: 'w4', from: 'v4', to: 'v1', height: 3.0 },
+        { id: 'w2', from: 'v2', to: 'v3', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w3', from: 'v3', to: 'v4', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w4', from: 'v4', to: 'v1', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
       ],
     };
     // Wall length = 1, offset 0.9 + width/2 0.45 = 1.35 > 1
@@ -202,7 +202,7 @@ describe('resolveLayout openings', () => {
 describe('resolveLayout edge cases', () => {
   it('resolveWall with unknown vertex id throws', () => {
     const yaml = makeRectRoom();
-    yaml.walls.push({ id: 'w_bad', from: 'v1', to: 'v_unknown', height: 3.0 });
+    yaml.walls.push({ id: 'w_bad', from: 'v1', to: 'v_unknown', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const });
     assert.throws(() => resolveLayout(yaml), /unknown vertex/);
   });
 
@@ -225,10 +225,10 @@ describe('resolveLayout edge cases', () => {
         { id: 'room', name: 'Room', boundary: ['v1', 'v2', 'v3', 'v4'], height: 3.0 },
       ],
       walls: [
-        { id: 'w1', from: 'v1', to: 'v2', height: 3.0 },
-        { id: 'w2', from: 'v2', to: 'v3', height: 3.0 },
-        { id: 'w3', from: 'v3', to: 'v4', height: 3.0 },
-        { id: 'w4', from: 'v4', to: 'v1', height: 3.0 },
+        { id: 'w1', from: 'v1', to: 'v2', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w2', from: 'v2', to: 'v3', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w3', from: 'v3', to: 'v4', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w4', from: 'v4', to: 'v1', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
       ],
       platform: { id: 'plat', name: 'Platform', boundary: ['v1', 'v2', 'v3', 'v4'], height: 0.3 },
     };
@@ -254,10 +254,10 @@ describe('regression: change south wall z → auto-propagate', () => {
         { id: 'living_dining', name: '客餐厅', boundary: ['v_kit_s', 'v_liv_se', 'v_be_se_s', 'v_step_t'], height: 3.0 },
       ],
       walls: [
-        { id: 'w_liv_south', from: 'v_step_t', to: 'v_be_se_s', height: 3.0 },
-        { id: 'w_liv_west', from: 'v_kit_s', to: 'v_step_t', height: 3.0 },
-        { id: 'w_liv_north', from: 'v_kit_s', to: 'v_liv_se', height: 3.0 },
-        { id: 'w_liv_east', from: 'v_liv_se', to: 'v_be_se_s', height: 3.0 },
+        { id: 'w_liv_south', from: 'v_step_t', to: 'v_be_se_s', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_liv_west', from: 'v_kit_s', to: 'v_step_t', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_liv_north', from: 'v_kit_s', to: 'v_liv_se', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
+        { id: 'w_liv_east', from: 'v_liv_se', to: 'v_be_se_s', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
       ],
     };
 

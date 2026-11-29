@@ -197,7 +197,7 @@ describe('lighting fixture derivation fail-closed', () => {
       [point({ id: 'lamp', type: 'wall_lamp', wall: 'w_liv_east', wallSide: 'west', along: 1 })],
       [override('lamp', { offsetX: 0.15, offsetZ: -0.25, anchorY_offset: -0.25 })],
       undefined,
-      new Map([['w_liv_east', { segments: [{ x1: 2, z1: 0, x2: 2, z2: 10 }], line_datum: 'centerline' }]]),
+      new Map([['w_liv_east', { segments: [{ x1: 2, z1: 0, x2: 2, z2: 10 }], line_datum: 'centerline', thickness: 0.12 }]]),
     );
     assert.equal(derived.length, 1);
     assert.deepEqual(derived[0].position, { x: 2.09, y: 2.55, z: 0.75 });

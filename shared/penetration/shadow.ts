@@ -12,7 +12,7 @@ import type { Aabb3, RelationshipSpec, SpatialIssue } from '../spatial-validatio
  * 逐条看下去发现那不是缺陷，而是**判据口径**差异：
  *
  * - 家具↔墙：SceneBuilder 的家具/墙共用**墙中心线** datum，家具包络按中心线 authoring，
- *   因此与墙 slab 固有 ≤ 半墙厚（实测一律 0.06m）的重叠——代码里叫 representation
+ *   因此与墙 slab 固有 ≤ 按墙 thickness/2（2026-11-29 阶段 1 按墙声明解算，现网一律 0.12 → 0.06m）的重叠——代码里叫 representation
  *   contact，规则用 `segmentCrossingDepth`/`segmentSolidOverlapDepth` 判「是否真穿越」。
  *   OBB 直接和墙 slab 比，等于用另一套口径重复判一遍。要用 OBB 判墙穿透，必须先把墙
  *   退化成中心线平面/线段做 OBB-vs-plane 测试，那是另一件事，未做之前不纳入对照。

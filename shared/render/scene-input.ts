@@ -93,11 +93,14 @@ function rectangleWalls(rooms: ReadonlyArray<ResolvedRoom>): Array<WallSegment &
   for (const room of rooms) {
     const halfW = room.width / 2;
     const halfD = room.depth / 2;
+    // 合成墙（只在「调用方既没给墙表也没给墙元素」的退化上下文出现，无 config 声明可解）：
+    // thickness/line_datum 按 2026-11-29 阶段 1 的统一声明口径显式给出（0.12 + centerline，
+    // 与全局常量时代的实际行为逐值一致）——不是缺声明兜底，是合成对象的显式属性。
     walls.push(
-      { id: `wall:${room.id}:north`, x1: room.x - halfW, z1: room.z - halfD, x2: room.x + halfW, z2: room.z - halfD, height: room.height, rooms: [room.id] },
-      { id: `wall:${room.id}:south`, x1: room.x + halfW, z1: room.z + halfD, x2: room.x - halfW, z2: room.z + halfD, height: room.height, rooms: [room.id] },
-      { id: `wall:${room.id}:west`, x1: room.x - halfW, z1: room.z + halfD, x2: room.x - halfW, z2: room.z - halfD, height: room.height, rooms: [room.id] },
-      { id: `wall:${room.id}:east`, x1: room.x + halfW, z1: room.z - halfD, x2: room.x + halfW, z2: room.z + halfD, height: room.height, rooms: [room.id] },
+      { id: `wall:${room.id}:north`, x1: room.x - halfW, z1: room.z - halfD, x2: room.x + halfW, z2: room.z - halfD, height: room.height, thickness: 0.12, line_datum: 'centerline', rooms: [room.id] },
+      { id: `wall:${room.id}:south`, x1: room.x + halfW, z1: room.z + halfD, x2: room.x - halfW, z2: room.z + halfD, height: room.height, thickness: 0.12, line_datum: 'centerline', rooms: [room.id] },
+      { id: `wall:${room.id}:west`, x1: room.x - halfW, z1: room.z + halfD, x2: room.x - halfW, z2: room.z - halfD, height: room.height, thickness: 0.12, line_datum: 'centerline', rooms: [room.id] },
+      { id: `wall:${room.id}:east`, x1: room.x + halfW, z1: room.z - halfD, x2: room.x + halfW, z2: room.z + halfD, height: room.height, thickness: 0.12, line_datum: 'centerline', rooms: [room.id] },
     );
   }
   return walls;
@@ -132,9 +135,11 @@ export function parseSceneInput(source: SceneInputSource): SceneInput {
         ...(element.segments ? { segments: element.segments.map((segment) => ({ ...segment })) } : {}),
         ...(element.openings ? { openings: element.openings.map((opening) => ({ ...opening })) } : {}),
         ...(element.rooms ? { rooms: [...element.rooms] } : {}),
-        // 墙线基准（口径 A）：场景元素 → 墙对象的映射不许丢 line_datum，否则点位解算的
-        // 完成面偏移（shared/point-placement.ts → wallFaceOffset）会 fail-closed 抛错。
+        // 墙线基准与厚度（口径 A + 2026-11-29 阶段 1）：场景元素 → 墙对象的映射不许丢
+        // line_datum/thickness，否则点位解算的完成面偏移与按墙厚度（shared/wall-faces.ts）
+        // 会 fail-closed 抛错。
         ...(element.line_datum ? { line_datum: element.line_datum } : {}),
+        ...(element.thickness !== undefined ? { thickness: element.thickness } : {}),
       }));
   }
   if (walls.length === 0 && suppliedElements.length === 0) {
@@ -152,9 +157,12 @@ export function parseSceneInput(source: SceneInputSource): SceneInput {
       z1: wall.z1,
       x2: wall.x2,
       z2: wall.z2,
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
       ...(wall.segments ? { segments: wall.segments.map((segment) => ({ ...segment })) } : {}),
       ...(wall.openings ? { openings: wall.openings.map((opening) => ({ ...opening })) } : {}),
       ...(wall.rooms ? { rooms: [...wall.rooms] } : {}),
+      // 墙对象 → 场景元素同路带 line_datum（与上方 element→wall 映射互为反向，不能单边丢）。
+      ...(wall.line_datum ? { line_datum: wall.line_datum } : {}),
     }));
 
   return {

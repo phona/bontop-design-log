@@ -87,7 +87,7 @@ describe('buildProjectRenderFactsProjection', () => {
         { id: 'wall_1', room: 'living', type: 'wall_lamp', height: 1.35, wall: 'wall-east', wallSide: 'west', along: 0.5 },
       ],
     };
-    const projection = buildProjectRenderFactsProjection(wallFacts, overrides('light_1', 'track_1', 'wall_1'), scheme, overlay, presentation, { fixtures: [] }, undefined, new Map([['wall-east', { segments: [{ x1: 5, z1: 0, x2: 5, z2: 10 }], line_datum: 'centerline' }]]));
+    const projection = buildProjectRenderFactsProjection(wallFacts, overrides('light_1', 'track_1', 'wall_1'), scheme, overlay, presentation, { fixtures: [] }, undefined, new Map([['wall-east', { segments: [{ x1: 5, z1: 0, x2: 5, z2: 10 }], line_datum: 'centerline', thickness: 0.12 }]]));
     const wallLamp = projection.lightingFixtures.find((fixture) => fixture.id === 'wall_1');
     // issue #98 S3：挂墙灯具平面位置走解析器（along 0.5 自墙段起点 z=0 → datum (5,0.5)，
     // 完成面 = 5 − 半墙厚 0.06 = 4.94，再加 overrides.offsetX 0.15 → 5.09），不再读声明 x/z。
@@ -96,6 +96,9 @@ describe('buildProjectRenderFactsProjection', () => {
       // 派生锚点 = electrical.height(1.35) + anchorY_offset(-0.25)
       position: { x: 5.09, y: 1.1, z: 0.5 }, temperatureK: 3000, enabled: true,
       wallId: 'wall-east', wallSide: 'west',
+      // 2026-11-29 阶段 1：挂墙灯具随解算携带按墙解算的完成面距离（shared/wall-faces.ts，
+      // centerline = 墙厚之半 0.06），WallLampGeometry / NightLightGeometry 消费。
+      wallFaceDistance: 0.06,
     });
   });
 

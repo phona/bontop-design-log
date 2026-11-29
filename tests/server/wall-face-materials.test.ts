@@ -18,7 +18,9 @@ const MG: any = load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
 function resolvedWalls(): Array<{ id: string; x1: number; z1: number; x2: number; z2: number; height: number }> {
   const V: Record<string, { x: number; z: number }> = {};
   for (const v of MG.vertices) V[v.id] = { x: v.x, z: v.z };
-  return MG.walls.map((w: any) => ({ id: w.id, x1: V[w.from].x, z1: V[w.from].z, x2: V[w.to].x, z2: V[w.to].z, height: w.height ?? 2.8 }));
+  // thickness/line_datum 同路透传（2026-11-29 阶段 1）：墙盒渲染与挂墙解算按墙声明解算，
+  // 无声明的墙 fail-closed 拒解（真实 config 的墙都带这两个字段）。
+  return MG.walls.map((w: any) => ({ id: w.id, x1: V[w.from].x, z1: V[w.from].z, x2: V[w.to].x, z2: V[w.to].z, height: w.height ?? 2.8, thickness: w.thickness, line_datum: w.line_datum }));
 }
 
 function sceneWithFaces() {

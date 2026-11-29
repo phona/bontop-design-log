@@ -707,7 +707,7 @@ describe('App', () => {
     const projectWithWall = {
       house: {
         rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }],
-        sceneElements: [{ type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline' }],
+        sceneElements: [{ type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline', thickness: 0.12 }],
       },
     };
     const factsWithBadPoint = {
@@ -869,7 +869,7 @@ describe('App', () => {
       if (urlStr.includes('/api/project')) {
         return { ok: true, json: async () => ({ topics: [], house: {
           rooms: [{ id: 'r', name: 'R', x: 0, z: 0, width: 1, depth: 1, height: 2.8 }],
-          sceneElements: [{ type: 'wall', id: 'w_cached', x1: 0, z1: 0, x2: 1, z2: 0 }],
+          sceneElements: [{ type: 'wall', id: 'w_cached', x1: 0, z1: 0, x2: 1, z2: 0, thickness: 0.12, line_datum: 'centerline' }],
         } }) } as Response;
       }
       if (urlStr.includes('/api/schedule/state')) {
@@ -907,7 +907,7 @@ describe('App', () => {
     // 门禁生效时导出必须 fail-closed（定位诊断），而不是交付按旧墙定位的图纸。
     // 快照重做后旧墙表与家具声明同在快照里（顶层 walls + house.furnishingsAll，同一份
     // catalog）；configReloadDegraded 门禁必须把整份快照的几何与墙表一起隔离，家具无墙可解。
-    const staleWall = { id: 'w_stale', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
+    const staleWall = { id: 'w_stale', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const staleAnchored = { type: 'master_dressing_table', id: 'f_stale', wall: 'w_stale', wall_side: 'south', along: 1.0, wall_clearance: 0 };
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
@@ -946,13 +946,13 @@ describe('App', () => {
     // 锚不存在的 w_other）故意不一致：旧实现用后者配快照墙表——along 合法时静默导出
     // 错误位置，config-status 全成功也识别不了。本用例钉住：导出必须用快照内的
     // furnishingsAll，/api/furnishings 的返回即使可达也不得进图。
-    const snapWall = { id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
+    const snapWall = { id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapFurniture = { type: 'master_dressing_table', id: 'f_snap', wall: 'w_snap', wall_side: 'south', along: 1.0, wall_clearance: 0, width: 1.2, depth: 0.5, support: { kind: 'floor' as const } };
     const otherFurniture = { type: 'kitchen_cabinet_run', id: 'f_other', wall: 'w_other', wall_side: 'south', along: 1.0, length: 1.0, depth: 0.6 };
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
       if (urlStr.includes('/api/project-snapshot')) {
-        return { ok: true, json: async () => ({ house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [{ type: 'wall', id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' }], furnishingsAll: { living_room: [snapFurniture] } }, walls: [snapWall] }) } as Response;
+        return { ok: true, json: async () => ({ house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [{ type: 'wall', id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 }], furnishingsAll: { living_room: [snapFurniture] } }, walls: [snapWall] }) } as Response;
       }
       if (urlStr.includes('/api/furnishings')) {
         return { ok: true, json: async () => ({ living_room: [otherFurniture] }) } as Response;
@@ -990,9 +990,9 @@ describe('App', () => {
     // 启动时快照里的墙表是 w_start；AI 会话移墙后切阶段，项目响应与墙表必须同批刷新——
     // 旧实现只换项目不换墙表，挂靠对象静默按旧墙解算。回滚同样不混装：切换中途失败时，
     // 旧项目 + 旧墙表一起恢复，而不是新墙表配旧项目。
-    const startWall = { id: 'w_start', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const phaseWall = { id: 'w_phase', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
-    const rollbackWall = { id: 'w_rollback', x1: 0, z1: 0, x2: 9, z2: 0, line_datum: 'centerline' };
+    const startWall = { id: 'w_start', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const phaseWall = { id: 'w_phase', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const rollbackWall = { id: 'w_rollback', x1: 0, z1: 0, x2: 9, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     let wallsVersion = 'start';
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
@@ -1027,8 +1027,8 @@ describe('App', () => {
     // projectData（B）配 A 的墙表建场，同名墙坐标不同即静默错位。快照重做后每轮只拉
     // 一次 /api/project-snapshot，串行化后每轮用自己的快照，末次建场必为
     // (B 项目, B 墙表)，共享态亦为 B。本用例把 A 的快照挂起、让 B 排队等 A 完成。
-    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
+    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapshotA = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallA], layoutMarker: 'a' };
     const snapshotB = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallB], layoutMarker: 'b' };
     let releaseSnapshotA!: () => void;
@@ -1072,8 +1072,8 @@ describe('App', () => {
     // 快照 A 挂起、快照 B 先完成：两个 doLayoutChange 直接并发（绕过 rebuildQueue 串行化），
     // A 的快照后返回时 B 已提交——提交水位必须让 A 静默丢弃（不提交、不建场），末态必为 B。
     // 断言按稳定对象 id 定位（墙 id w_b、项目 layoutMarker），不钉任何坐标值。
-    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
+    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapshotA = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallA], layoutMarker: 'a' };
     const snapshotB = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallB], layoutMarker: 'b' };
     let releaseSnapshotA!: () => void;

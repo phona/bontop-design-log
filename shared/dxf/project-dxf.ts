@@ -10,7 +10,8 @@
  * resolveMepRoutes / resolveMepEndpoint（MEP 折线与 3D 渲染同口径）。
  *
  * 点位圈心口径（2026-11-07 业主裁定「DXF 迁就 3D 投影」，issue #98 S1）：沿墙点位的圈心 =
- * 墙线 datum + THIN_PLATE_FACE_OFFSET（0.075m = 半墙厚 0.06 + 墙缝 0.005 + 半件厚 0.01），
+ * 墙线 datum + 薄板惯例偏移（模型线到该面距离 faceDistance + 墙缝 0.005 + 半件厚 0.01；
+ * 2026-11-29 阶段 1 起按墙解算，全墙 centerline 时 = 0.075m），
  * 与 3D 渲染 InfrastructureBuilder.placeModel 同构造——0.075 这个偏移在 3D 侧早于本次迁移
  * 就已存在（旧 3D 的 placeModel 同样是 半墙厚 + 墙缝 + 半件厚），本次是 DXF 向 3D 既有贴合法
  * 靠拢，不是几何改动（点位引用的 21 面墙迁移前后逐段相同）。
@@ -31,7 +32,8 @@ import { centerlineSamples } from '../arc-polyline.js';
 
 import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHostIndex, resolveFurniturePlacement, type RoomAnchor, type WallLike } from '../furniture-placement.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings } from '../wall-segments.js';
-import { resolvePointPlacementInWalls, pointPlacementIndex, THIN_PLATE_FACE_OFFSET, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
+import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
+import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-indexes.js';
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
 import { DxfWriter } from './dxf-writer.js';
@@ -124,8 +126,8 @@ const POINT_RADIUS_MM = 100;
 const TEXT_HEIGHT_MM = 100;
 /** 房间名标注字高（mm）。 */
 const ROOM_TEXT_HEIGHT_MM = 150;
-/** 洞口封头线半长（mm）：按墙厚 120mm 取半。 */
-const OPENING_CAP_MM = 60;
+// 洞口封头线半长不再有常量（2026-11-29 阶段 1）：按宿主墙 thickness × 500（毫米）随墙解算，
+// 见 emitWalls 洞口封头段（阶段 1 全墙 0.12 → 60mm，与旧 OPENING_CAP_MM 逐值相同）。
 
 export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
   const { house, plumbing, mep } = input;
@@ -370,18 +372,26 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
       const halfM = opening.width / 2;
       const [ax, ay] = toDxf(opening.x - ux * halfM, opening.z - uz * halfM);
       const [bx, by] = toDxf(opening.x + ux * halfM, opening.z + uz * halfM);
-      // 洞口封头：垂直于墙向的短线，CAD 上读作「墙在此断开」。
+      // 洞口封头：垂直于墙向的短线，CAD 上读作「墙在此断开」。封头半长按宿主墙厚度解算
+      // （2026-11-29 阶段 1，shared/wall-faces.ts：阶段 1 全墙 thickness 0.12 → ±60mm，与旧
+      // OPENING_CAP_MM 常量逐值相同）；face:* 线别下封头段随墙盒中心位移平移
+      // （centerOffsetVector → toDxf 同构毫米量，centerline 时为 0）。短线方向两侧都画，
+      // capX/capY 沿用原式保证阶段 1 DXF 实体逐字节不变。
       const nx = -uz;
       const nz = ux;
-      const capX = -nx * OPENING_CAP_MM;
-      const capY = nz * OPENING_CAP_MM;
-      writer.addLine(DXF_LAYERS.OPENING[0], ax, ay, ax + capX, ay + capY);
-      writer.addLine(DXF_LAYERS.OPENING[0], ax, ay, ax - capX, ay - capY);
-      writer.addLine(DXF_LAYERS.OPENING[0], bx, by, bx + capX, by + capY);
-      writer.addLine(DXF_LAYERS.OPENING[0], bx, by, bx - capX, by - capY);
+      const capHalfMm = wallFaces(element).thickness * 500;
+      const capShift = centerOffsetVector(element);
+      const capShiftDx = capShift.x * 1000;
+      const capShiftDy = -capShift.z * 1000;
+      const capX = -nx * capHalfMm;
+      const capY = nz * capHalfMm;
+      writer.addLine(DXF_LAYERS.OPENING[0], ax + capShiftDx, ay + capShiftDy, ax + capShiftDx + capX, ay + capShiftDy + capY);
+      writer.addLine(DXF_LAYERS.OPENING[0], ax + capShiftDx, ay + capShiftDy, ax + capShiftDx - capX, ay + capShiftDy - capY);
+      writer.addLine(DXF_LAYERS.OPENING[0], bx + capShiftDx, by + capShiftDy, bx + capShiftDx + capX, by + capShiftDy + capY);
+      writer.addLine(DXF_LAYERS.OPENING[0], bx + capShiftDx, by + capShiftDy, bx + capShiftDx - capX, by + capShiftDy - capY);
       const swingText = opening.swing ? ` swing=${opening.swing}` : '';
       const hingeText = opening.hinge ? ` hinge=${opening.hinge}` : '';
-      writer.addText(DXF_LAYERS.OPENING[0], cx, cy + OPENING_CAP_MM * 2, TEXT_HEIGHT_MM,
+      writer.addText(DXF_LAYERS.OPENING[0], cx, cy + capHalfMm * 2, TEXT_HEIGHT_MM,
         `${opening.id} ${opening.type} W${Math.round(opening.width * 1000)}${swingText}${hingeText}`);
     }
   }
@@ -520,7 +530,7 @@ function emitFurniture(
 
 /**
  * 点位平面坐标（issue #98 S1 单一解算）：沿墙点位 = 解算器墙线 datum + 薄板惯例偏移
- * （THIN_PLATE_FACE_OFFSET = 0.075m，与 3D 渲染 InfrastructureBuilder.placeModel 同一解算
+ * （阶段 1 全墙 centerline 下 = 0.075m，与 3D 渲染 InfrastructureBuilder.placeModel 同一解算
  * 同一偏移——业主 2026-11-07 裁定「DXF 迁就 3D 投影」，施工图点位相对迁移前位移
  * +75 / −25 / −75mm（幅值 25mm 与 75mm 两档，逐档复算见文件头注）是该裁定的预期交付物
  * 变更）；绝对点位（C/D/E/F 组）取声明 x/z；mount 挂载点（issue #98 S2，
@@ -547,9 +557,13 @@ function resolvedPointPosition(
     return null;
   }
   if (placement.kind === 'absolute' || placement.kind === 'mount') return { x: placement.x, z: placement.z };
+  // 薄板惯例偏移（2026-11-29 阶段 1 按墙解算）：模型线到 wall_side 面的距离
+  //（placement.wallFaceDistance，shared/wall-faces.ts 按宿主墙声明解出）+ 墙缝 + 半件厚。
+  // 阶段 1 全墙 thickness 0.12 + centerline 时 = 0.075，与旧 THIN_PLATE_FACE_OFFSET 常量
+  // 逐值相同（常量已废）。
   return {
-    x: placement.datum.x + placement.normal.x * THIN_PLATE_FACE_OFFSET,
-    z: placement.datum.z + placement.normal.z * THIN_PLATE_FACE_OFFSET,
+    x: placement.datum.x + placement.normal.x * (placement.wallFaceDistance + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS),
+    z: placement.datum.z + placement.normal.z * (placement.wallFaceDistance + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS),
   };
 }
 

@@ -806,7 +806,7 @@ describe('HouseScene', () => {
           { id: 'room1', name: 'Room 1', x: 0, z: 0, width: 4, depth: 4, height: 3, type: 'public' as const },
         ],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:outer', x1: -2, z1: -2, x2: -2, z2: 2 },
+          { type: 'wall' as const, id: 'wall:outer', x1: -2, z1: -2, x2: -2, z2: 2, thickness: 0.12, line_datum: 'centerline' as const },
         ],
       },
       topics: [],
@@ -861,8 +861,8 @@ describe('HouseScene', () => {
           { id: 'a', name: 'A', x: 0, z: 0, width: 4, depth: 3, height: 3, type: 'public' as const },
         ],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:0', x1: -2, z1: -1.5, x2: 2, z2: -1.5 },
-          { type: 'wall' as const, id: 'wall:1', x1: -2, z1: 1.5, x2: 2, z2: 1.5 },
+          { type: 'wall' as const, id: 'wall:0', x1: -2, z1: -1.5, x2: 2, z2: -1.5, thickness: 0.12, line_datum: 'centerline' as const },
+          { type: 'wall' as const, id: 'wall:1', x1: -2, z1: 1.5, x2: 2, z2: 1.5, thickness: 0.12, line_datum: 'centerline' as const },
         ],
       },
       topics: [],
@@ -1307,7 +1307,7 @@ describe('HouseScene', () => {
           { id: 'b', name: 'B', x: 2.5, z: 0, width: 3, depth: 4, height: 3, type: 'public' as const },
         ],
         // A single shared wall segment between the two rooms.
-        sceneElements: [{ type: 'wall' as const, id: 'wall:shared', x1: 0, z1: -2, x2: 0, z2: 2 }],
+        sceneElements: [{ type: 'wall' as const, id: 'wall:shared', x1: 0, z1: -2, x2: 0, z2: 2, thickness: 0.12, line_datum: 'centerline' as const }],
       },
       topics: [],
     };
@@ -1700,8 +1700,8 @@ describe('HouseScene', () => {
       house: {
         rooms: [],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:vertical', x1: 2, z1: -1, x2: 2, z2: 3, line_datum: 'centerline' as const },
-          { type: 'wall' as const, id: 'w_mbath_south', x1: 0, z1: 3.26, x2: 2.6, z2: 3.26, line_datum: 'centerline' as const },
+          { type: 'wall' as const, id: 'wall:vertical', x1: 2, z1: -1, x2: 2, z2: 3, line_datum: 'centerline' as const, thickness: 0.12 },
+          { type: 'wall' as const, id: 'w_mbath_south', x1: 0, z1: 3.26, x2: 2.6, z2: 3.26, line_datum: 'centerline' as const, thickness: 0.12 },
         ],
       },
       topics: [],

@@ -11,6 +11,7 @@ import type {
 } from '../shared/types.js';
 import { tangentArc } from '../shared/arc.js';
 import { roundedPolygonArea } from '../shared/polygon-area.js';
+import { assertFaceDatumOnAxis, wallFaces } from '../shared/wall-faces.js';
 
 interface VMap {
   id: string;
@@ -327,7 +328,23 @@ function resolveWall(
     segments = [{ x1, z1, x2, z2, kind: 'line' }];
   }
 
-  return { id: def.id, x1, z1, x2, z2, height: def.height, segments,
+  // 厚度与线别校验（2026-11-29 阶段 1，解析层 fail-closed）：thickness 除 suppressed 墙外
+  // 必填（缺失/非有限数/≤ 0 抛错，不许代码兜底 0.12）；line_datum 必须在 LineDatum 枚举内，
+  // face:* 只允许用在轴线对齐的墙段上且 datum 方向与墙轴一致。单一实现 shared/wall-faces.ts。
+  // wallFaces 返回的 centerOffset 不在这里折叠进坐标——阶段 1 全 centerline 恒为 0，
+  // 墙盒几何消费方（渲染/碰撞/bounds）按 wallFaces(wall) 自行取用。
+  wallFaces(def);
+  assertFaceDatumOnAxis(def, { x1, z1, x2, z2 });
+  // 逐段复制宿主墙厚度/线别（ResolvedWallSegment 声明，消费方拿段即可解面，不必回查墙对象）。
+  const segmentFaces = {
+    ...(def.thickness !== undefined ? { thickness: def.thickness } : {}),
+    ...(def.line_datum !== undefined ? { line_datum: def.line_datum } : {}),
+  };
+  segments = segments.map((segment) => ({ ...segment, ...segmentFaces }));
+
+  return { id: def.id, x1, z1, x2, z2, height: def.height,
+    ...(def.thickness !== undefined ? { thickness: def.thickness } : {}),
+    segments,
     ...(from.radius ? { fromX: from.x, fromZ: from.z, fromRadius: from.radius, arcCenterX, arcCenterZ } : {}),
     ...(def.structure ? { structure: def.structure, structure_status: def.structure_status } : {}),
     ...(def.demolish ? { demolish: true } : {}),

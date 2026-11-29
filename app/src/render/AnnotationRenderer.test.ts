@@ -162,6 +162,8 @@ describe('AnnotationRenderer 宽容读取：解算失败跳过该点并显形', 
       renderer.setPointWalls(new Map([['w_corridor', {
         segments: [{ x1: 7, z1: 5.5, x2: 9, z2: 5.5 }],
         line_datum: 'centerline',
+        // thickness 随声明携带（2026-11-29 阶段 1）：点位解算按宿主墙声明解完成面距离。
+        thickness: 0.12,
       }]]));
 
       await expect(renderer.load()).resolves.toBeUndefined();

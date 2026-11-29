@@ -109,7 +109,7 @@ const PointWallAnchorSchema = z.object({
   wall: nonEmpty,
   wall_side: WallSideSchema,
   along: finiteNumber.nonnegative(),
-  /** 离开完成面的附加量（米，带符号；默认 0 = 完成面，口径 A WALL_THICKNESS/2 解算）。 */
+  /** 离开完成面的附加量（米，带符号；默认 0 = 完成面；完成面距离按墙声明经 shared/wall-faces.ts 解算——2026-11-29 阶段 1 起 faceDistance 按墙，不再有全局半墙厚）。 */
   face_offset: finiteNumber.optional(),
 }).strict();
 const PointMountSchema = z.object({
@@ -976,7 +976,7 @@ const HvacProjectionSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('unimplemented'), planId: z.string().nullable() }).strict(),
 ]);
 export const ProjectRenderFactsProjectionSchema = z.object({
-  version: z.literal('2.0'), lighting: LightingRenderConfigSchema.optional(), lightingFixtures: z.array(z.object({ id: z.string(), room: z.string(), type: ElectricalPointSchema.shape.type, position: Vec3Schema, temperatureK: finiteNumber, enabled: z.boolean(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), wallId: z.string().optional(), wallSide: WallSideSchema.optional(), mountAnchor: FurnitureFaceMountAnchorProjectionSchema.optional() }).strict()),
+  version: z.literal('2.0'), lighting: LightingRenderConfigSchema.optional(), lightingFixtures: z.array(z.object({ id: z.string(), room: z.string(), type: ElectricalPointSchema.shape.type, position: Vec3Schema, temperatureK: finiteNumber, enabled: z.boolean(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), wallId: z.string().optional(), wallSide: WallSideSchema.optional(), mountAnchor: FurnitureFaceMountAnchorProjectionSchema.optional(), wallFaceDistance: finiteNumber.optional() }).strict()),
   plumbing: z.array(PlumbingPointProjectionSchema), ceiling: CeilingZonesSchema, hvac: HvacProjectionSchema,
   materials: z.object({ floor: z.object({ default: z.string().nullable(), roomOverrides: z.record(z.string(), z.string()) }).strict() }).strict(),
   presentation: z.object({ curtains: CurtainRenderProjectionSchema }).strict(),

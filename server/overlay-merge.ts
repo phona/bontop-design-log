@@ -72,6 +72,11 @@ const WallRunSchema = z
     type: z.literal('wall_run'),
     points: z.array(PointSchema).min(2),
     height: z.number().positive().default(3.0),
+    // 厚度与线别（2026-11-29 阶段 1，与 model-geometry 墙一视同仁）：wall_run 是实体墙，
+    // thickness（米，> 0）与 line_datum 必填——缺声明 schema 直接拒绝，解析层不兜底。
+    // 轴线对齐校验（face:* 只能在轴对齐段上）由消费方经 shared/wall-faces.ts 在解算时执行。
+    thickness: z.number().finite().positive(),
+    line_datum: z.enum(['centerline', 'face:north', 'face:south', 'face:east', 'face:west']),
   })
   .strict();
 
@@ -580,7 +585,9 @@ export function mergeSceneElements(
   const kept: SceneElement[] = [];
   walls.forEach((w, i) => {
     if (!isWallSuppressed(w)) {
-      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.structure ? { structure: w.structure, structure_status: w.structure_status } : {}), ...(w.demolish ? { demolish: true } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
+      // thickness/line_datum 同路透传（2026-11-29 阶段 1）：场景墙元素必须携带厚度与线别，
+      // 否则 3D 墙盒/碰撞 AABB/俯瞰 bounds 的按墙解算（shared/wall-faces.ts）拿不到声明。
+      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.thickness !== undefined ? { thickness: w.thickness } : {}), ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.structure ? { structure: w.structure, structure_status: w.structure_status } : {}), ...(w.demolish ? { demolish: true } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
     }
   });
 

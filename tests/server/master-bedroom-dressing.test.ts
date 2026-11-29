@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { load } from 'js-yaml';
 import { FURNITURE_DIMS, isCurtainSoftEnvelopePreview, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type RenderLightingFixture } from '../../shared/types.js';
-import { WALL_THICKNESS } from '../../shared/furniture-placement.js';
+import { faceDistance, wallFaces, wallSegmentAxis, type LineDatum } from '../../shared/wall-faces.js';
 import { buildFixture, setNorthWallWardrobe950DoorConfiguration, type NorthWallWardrobe950DoorConfiguration, setNorthWallWardrobe950DoorState } from '../../shared/render/FixtureFactory.js';
 import { buildInfrastructure } from '../../shared/render/InfrastructureBuilder.js';
 import { pointWallIndexFromElements, resolvePointPlacementInWalls } from '../../shared/point-placement.js';
@@ -214,7 +214,9 @@ function aabbIntersects(a: RuntimeAabb, b: RuntimeAabb): boolean {
 // （经 resolveLayout 的墙段/房间/洞口），不读解算结果；墙锚家具的深度轴垂直于墙面。
 const MB_LAYOUT = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
 
-function mbWall(id: string): { x1: number; z1: number; x2: number; z2: number } {
+// 返回完整 ResolvedWall（含 thickness/line_datum）：2026-11-29 阶段 1 起完成面距离按墙
+// 声明解算（shared/wall-faces.ts），参考实现不再引用已废的全局半墙厚。
+function mbWall(id: string): { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: LineDatum } {
   const wall = MB_LAYOUT.walls.find((candidate) => candidate.id === id);
   assert.ok(wall, `missing wall ${id}`);
   return wall!;
@@ -238,7 +240,8 @@ function referenceWallFurnitureCenter(
   const dirX = (wall.x2 - wall.x1) / length;
   const dirZ = (wall.z2 - wall.z1) / length;
   const normal = wallSideNormal(wallSide);
-  const offset = WALL_THICKNESS / 2 + wallClearance + depth / 2;
+  // 完成面距离按墙声明解算（2026-11-29 阶段 1；centerline 口径 = 墙厚之半，数值不变）。
+  const offset = faceDistance(wall, wallSide as 'north' | 'south' | 'east' | 'west', wallSegmentAxis(wall)) + wallClearance + depth / 2;
   return { x: wall.x1 + dirX * along + normal.x * offset, z: wall.z1 + dirZ * along + normal.z * offset };
 }
 
@@ -251,7 +254,8 @@ function referenceWallPoint(
   const dirX = (wall.x2 - wall.x1) / length;
   const dirZ = (wall.z2 - wall.z1) / length;
   const normal = wallSideNormal(wallSide);
-  const offset = WALL_THICKNESS / 2 + faceOffset;
+  // 完成面距离按墙声明解算（2026-11-29 阶段 1；centerline 口径 = 墙厚之半，数值不变）。
+  const offset = faceDistance(wall, wallSide as 'north' | 'south' | 'east' | 'west', wallSegmentAxis(wall)) + faceOffset;
   return { x: wall.x1 + dirX * along + normal.x * offset, z: wall.z1 + dirZ * along + normal.z * offset };
 }
 
@@ -691,9 +695,10 @@ test('方案A 床头电气按床头柜轴线布置并避开真实床体包络', 
   assert.ok(bed.minZ - switchNBox.maxZ >= 0.139 - RUNTIME_EPS, `north switch-to-bed gap ${bed.minZ - switchNBox.maxZ}`);
   assert.ok(rightBox.minZ - bed.maxZ >= 0.139 - RUNTIME_EPS, `south socket-to-bed gap ${rightBox.minZ - bed.maxZ}`);
   assert.ok(switchBox.minZ - bed.maxZ >= 0.225 - RUNTIME_EPS, `south switch-to-bed gap ${switchBox.minZ - bed.maxZ}`);
-  // w_mb_east centerline 由墙段读出，西侧完成面 = 墙线 − 半墙厚。
+  // w_mb_east centerline 由墙段读出，西侧完成面 = 墙线 − 按墙解算的西侧完成面距离
+  // （faceDistance(wall,'west','ns')；2026-11-29 阶段 1 起不再引用全局半墙厚）。
   // 所有保留的床头电气点位必须留在主卧（-x）侧。
-  const eastWallFinishX = mbWall('w_mb_east').x1 - WALL_THICKNESS / 2;
+  const eastWallFinishX = mbWall('w_mb_east').x1 - faceDistance(mbWall('w_mb_east'), 'west', 'ns');
   assert.ok(leftBox.maxX <= eastWallFinishX + RUNTIME_EPS && rightBox.maxX <= eastWallFinishX + RUNTIME_EPS, 'bedside electrical must not cross the west finish face');
   for (const [id, box] of [[left.id, leftBox], [right.id, rightBox], [switchL.id, switchBox], [switchN.id, switchNBox]] as const) {
     assert.equal(aabbIntersects(box, bed), false, `${id} must not intersect the real bed mesh AABB`);
@@ -820,7 +825,7 @@ test('R8 HVAC beam envelope: ceiling/hvac/electrical stay data-driven', () => {
   const supply = terminals.find((terminal) => terminal.id === 'supply_master');
   const ret = terminals.find((terminal) => terminal.id === 'return_master');
   assert.ok(supply && ret);
-  const eastWallBedroomFinishX = mbWall('w_mb_east').x1 - WALL_THICKNESS / 2;
+  const eastWallBedroomFinishX = mbWall('w_mb_east').x1 - faceDistance(mbWall('w_mb_east'), 'west', 'ns');
   const doorMb = MB_LAYOUT.walls.flatMap((wall) => wall.openings ?? []).find((opening) => opening.id === 'd_mb');
   assert.ok(doorMb, 'missing d_mb door opening');
   const doorOpeningTopY = doorMb!.height;

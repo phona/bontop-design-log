@@ -1,7 +1,7 @@
 // marker 穿墙回归单测：深 fixture（比墙厚的马桶/洗衣机类）不得按薄面板约定挂装后捅到邻房。
 //
 // 2026-10-26 事件：`placeModel` 曾对所有压墙点位一律用薄面板约定——origin 偏移
-// `WALL_THICKNESS/2 + WALL_GAP + FIXTURE_HALF_THICKNESS`。马桶 recipe 朝墙厚 0.325m >
+// `完成面距离(按墙解算) + WALL_GAP + FIXTURE_HALF_THICKNESS`。马桶 recipe 朝墙厚 0.325m >
 // 墙厚 0.12m，其朝墙极端（水箱）被推到墙的另一侧：toilet_mbath 整块水箱落进儿童房、
 // toilet_gbath 越 w_gbath_east 东脸 19cm。修复后，朝墙厚度超过墙厚的 fixture 改为把朝墙端
 // 贴到墙脸（只留 WALL_GAP）；强/弱电箱是"本体坐在墙里"的埋墙箱体（FixtureFactory recipe
@@ -192,7 +192,7 @@ describe('infrastructure marker placement (real scene)', () => {
 describe('placeModel anchoring rules (synthetic points)', () => {
   // 合成墙段（旧口径中心线 x=2.6、slab x[2.540,2.660]；规则本身不依赖真实墙位，真实墙已随量房移到 x=2.90）。
   const wallSegments = new Map<string, PointWall>([
-    ['w_mbath_east', { segments: [{ x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3 }], line_datum: 'centerline' }],
+    ['w_mbath_east', { segments: [{ x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3 }], line_datum: 'centerline', thickness: 0.12 }],
   ]);
   // along 自墙段起点 (2.6,1.1) 累计：z=1.5 → along=0.4（与 x/z 声明等价，见 point-placement.ts）
   const anchor = { x: 2.6, z: 1.5, along: 0.4, wall: 'w_mbath_east', wallSide: 'west' } as const;
@@ -226,7 +226,7 @@ describe('placeModel anchoring rules (synthetic points)', () => {
       mount_height: 0.5, body_height: 0.4, width: 0.4, depth: 0.3,
     };
     const segments = new Map<string, PointWall>([
-      ['w_ent_west', { segments: [{ x1: 10.8, z1: 2.4, x2: 10.8, z2: 3.0 }], line_datum: 'centerline' }],
+      ['w_ent_west', { segments: [{ x1: 10.8, z1: 2.4, x2: 10.8, z2: 3.0 }], line_datum: 'centerline', thickness: 0.12 }],
     ]);
     const box = worldBox(buildInfrastructure({ electrical: [panel], plumbing: [], pointWalls: segments }).electrical[0]);
     // 薄面板公式：offset = 0.075 - 0.13 = -0.055，沿朝房法线（west）作用于中心线

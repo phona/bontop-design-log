@@ -12,6 +12,7 @@ import { parseProjectHvacFacts } from '../../../shared/project-render-facts-sche
 import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
+import type { LineDatum } from '../../../shared/wall-faces.js';
 
 const EPS = 0.01;
 
@@ -183,16 +184,25 @@ function main(): void {
   }
 
   // 墙线基准语义门禁（2026-11-06 业主口径 A）：挂墙家具的宿主墙必须在 model-geometry.yaml
-  // 显式声明 line_datum，且当前唯一受支持口径是 centerline（渲染墙盒中心线、完成面=线±半墙厚，
-  // shared/furniture-placement.ts 单一实现）。声明缺失=语义隐式漂移回类型清单时代；声明了
-  // 未实现的其他值=声明与消费方脱节，都拦 error。与 SceneBuilder/InfrastructureBuilder 的
-  // 同口径由 WALL_THICKNESS 单一声明保证。
-  const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number }>>(
+  // 显式声明 line_datum/thickness（2026-11-29 阶段 1 起厚度同按墙声明，shared/wall-faces.ts
+  // 单一实现）。声明缺失=语义隐式漂移回类型清单时代，拦 error；face:* 取值合法性（枚举/
+  // 轴线对齐/方向一致）由解析层（server/layout-resolver.ts resolveWall）强制，本表同路
+  // 透传声明，消费方（resolveFurniturePlacement → faceDistance）按墙解算。与
+  // SceneBuilder/InfrastructureBuilder 同口径由每道墙的声明保证。
+  const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: LineDatum }>>(
     walls
       .filter((wall) => wall.id !== undefined)
       .map((wall) => [wall.id as string, wall.segments?.length
-        ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
-        : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }]]),
+        ? wall.segments.map((segment) => ({
+          x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2,
+          ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+          ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+        }))
+        : [{
+          x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2,
+          ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+          ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+        }]]),
   );
   const anchoredWallIds = new Set<string>();
   for (const items of Object.values(furnishings)) {
@@ -255,9 +265,11 @@ function main(): void {
     const wall = walls.find((candidate) => candidate.id === wallId);
     if (!wall?.line_datum) {
       errors.push(`wall "${wallId}" hosts wall-anchored furniture but declares no line_datum (基准语义必须显式声明，2026-11-06 口径 A)`);
-    } else if (wall.line_datum !== 'centerline') {
-      errors.push(`wall "${wallId}" declares line_datum "${String(wall.line_datum)}" but no placement consumer supports it (当前仅支持 centerline)`);
     }
+    // 「仅支持 centerline」的旧分支已删（2026-11-29 阶段 1）：挂墙解算
+    // （resolveFurniturePlacement → shared/wall-faces.ts faceDistance）按墙声明支持全部
+    // LineDatum 取值；face:* 的取值合法性与轴线对齐由解析层（resolveWall →
+    // assertFaceDatumOnAxis）fail-closed 强制，此处不再重复一道与枚举相悖的假门禁。
   }
 
   for (const [roomId, items] of Object.entries(furnishings)) {

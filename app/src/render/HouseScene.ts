@@ -75,7 +75,6 @@ import {
 } from './analysis/element-state-colors.js';
 import type { WallSegment, ResolvedRoom, ResolvedOpening } from '@shared/types';
 import type { ProjectApiHouse, ProjectApiResponse } from '@shared/api-project';
-import { WALL_THICKNESS } from '@shared/furniture-placement';
 // 墙 mesh objectId → 源墙 id 的唯一实现（shared/package-scope.ts）：审计面判 suppress、
 // 以及 applyEmissiveHighlight 的二级命中都靠它把 `墙id:N`/`墙id:N.M` 桥回稳定墙 id——
 // links 的墙 select.ids 是稳定 id，不桥接就会「选了墙却高亮不到」。
@@ -866,7 +865,8 @@ export class HouseScene implements SceneApi {
       platform: projectData.house.platform,
       platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
-      wallThickness: WALL_THICKNESS,
+      // 墙厚逐墙按声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：
+      // 不再传全局 WALL_THICKNESS（该常量已删，computeLayoutBounds 也无兜底默认）。
       glassThickness: GLASS_THICKNESS,
       defaultBounds: DEFAULT_LAYOUT_BOUNDS,
     });

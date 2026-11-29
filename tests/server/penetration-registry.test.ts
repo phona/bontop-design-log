@@ -261,7 +261,9 @@ describe('mep participation policy', () => {
 });
 
 describe('furniture vs door openings', () => {
-  const wall = (id: string, x1: number, z1: number, x2: number, z2: number) => ({ id, x1, z1, x2, z2, height: 2.8, openings: [] as never[] });
+  // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：洞口清宽矩形按墙厚度解算
+  // （shared/wall-faces.ts），无声明的墙 fail-closed 拒解。
+  const wall = (id: string, x1: number, z1: number, x2: number, z2: number) => ({ id, x1, z1, x2, z2, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const, openings: [] as never[] });
   const entry = (entity: string, type: string, minY: number, maxY: number, minX: number, maxX: number, minZ: number, maxZ: number) => ({
     entity, type, box: { minX, maxX, minY, maxY, minZ, maxZ },
   });

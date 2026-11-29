@@ -4,6 +4,10 @@
  * the browser app and the Node.js server.
  */
 
+// 类型-only 引用（编译期擦除，不产生运行时依赖）：墙线基准枚举的唯一实现住
+// shared/wall-faces.ts（wallFaces/faceDistance 单一解算）。
+import type { LineDatum } from './wall-faces.js';
+
 export interface Vec3 {
   x: number;
   y: number;
@@ -869,6 +873,10 @@ export interface ResolvedWallSegment {
   z1: number;
   x2: number;
   z2: number;
+  /** 墙厚（米，宿主墙 WallDef.thickness 逐段复制；除 suppressed 墙外解析层保证已声明且 > 0）。 */
+  thickness?: number;
+  /** 墙线基准（宿主墙 WallDef.line_datum 逐段复制；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
   kind?: 'line' | 'arc';
   arcOwner?: string;
   radius?: number;
@@ -884,6 +892,8 @@ export interface WallSegment {
   z1: number;
   x2: number;
   z2: number;
+  /** 墙厚（米，> 0；WallDef.thickness 透传）。除 suppressed 墙外必填——解析层强制，缺声明 fail-closed 抛错。 */
+  thickness?: number;
   segments?: Array<ResolvedWallSegment>;
   fromX?: number;
   fromZ?: number;
@@ -895,8 +905,8 @@ export interface WallSegment {
   rooms?: string[];
   /** 面层配方（WallDef.finish 透传，2026-11-07 issue #98 S4 下沉）：贴砖带 + 涂装带。 */
   finish?: WallFinish;
-  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */
-  line_datum?: 'centerline';
+  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
   /** 结构类型（ResolvedWall.structure 透传，2026-11-28 平面示意图：剪力墙与隔墙区分出图）。 */
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
   structure_status?: 'confirmed' | 'inferred';
@@ -1036,9 +1046,9 @@ export type SceneElement =
   // case 分支改为对象属性驱动；检视态三层隔离（wall-tile / wall-paint / pipe-chase）
   // 的 userData.inspectionLayer 与开关原样保留。
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
-  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: 'centerline'; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
+  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
   | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
-  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number }
+  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
   // 踢脚线常显条带（DEC-2026-10-28-R01/R02）：与墙特征面层的检视态不同，
   // 本类型在正常视图里就可见、不透明、贴房间侧墙面。height 必填且代码里不得给默认值——
   // 高度是可调数据。S5（2026-11-07）：24 段平级声明已删（finish-surfaces.yaml 退场），
@@ -1112,6 +1122,12 @@ export interface WallDef {
   from: string;
   to: string;
   height: number;
+  /**
+   * 墙厚（米，必须 > 0；2026-11-29 阶段 1 起必填）：除 suppressed 墙外必填，缺失/非有限数/
+   * ≤ 0 在解析层（server/layout-resolver.ts resolveWall）抛错，不许代码兜底默认。
+   * 全部厚度/完成面距离解算走 shared/wall-faces.ts（wallFaces / faceDistance）。
+   */
+  thickness?: number;
   openings?: OpeningDef[];
   /** 结构类型：shear=剪力墙(禁开横槽/慎穿孔), fill=填充墙, curtain=幕墙(禁挂载), new_partition=新建隔墙 */
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
@@ -1130,11 +1146,15 @@ export interface WallDef {
   suppressed?: WallSuppression;
   /**
    * 墙线基准语义（2026-11-06 业主口径 A，落实 pending #76）：centerline = 模型线即渲染墙盒
-   * 中心线，完成面 = 线 ± WALL_THICKNESS/2。挂墙家具的宿主墙必须声明（verify-furniture-placement
-   * 强制）；当前唯一合法值 centerline——脸/心翻转待 #76 量房裁定后扩枚举并同步全部消费方
-   * （furniture-placement / InfrastructureBuilder / DXF），不得只改声明。
+   * 中心线，完成面 = 线 ± 墙厚之半（厚度按墙声明经 shared/wall-faces.ts 解出，不再有全局
+   * WALL_THICKNESS）。挂墙家具的宿主墙必须声明（verify-furniture-placement 强制）。
+   * 2026-11-29 阶段 1 起枚举扩为 LineDatum（centerline | face:north/south/east/west）：
+   * face:* 只允许用在轴线对齐的墙段上，且 datum 方向须与墙轴一致——解析层经
+   * shared/wall-faces.ts 的 assertFaceDatumOnAxis 校验。脸/心翻转待 #76 量房裁定，
+   * 扩枚举时同步全部消费方（furniture-placement / InfrastructureBuilder / DXF），
+   * 不得只改声明。
    */
-  line_datum?: 'centerline';
+  line_datum?: LineDatum;
   /**
    * 面层配方（2026-11-07 issue #98 第三阶段 S4 下沉）：该墙脸上的贴砖带与涂装带。
    * 原 overlay.yaml 的 wall_region(18)/paint_region(31) 平级元素，按 issue #98 判据
@@ -1232,6 +1252,8 @@ export interface ResolvedWall {
   x2: number;
   z2: number;
   height: number;
+  /** 墙厚（米，WallDef.thickness 透传；除 suppressed 墙外解析层保证已声明且 > 0）。 */
+  thickness?: number;
   segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>;
   openings?: ResolvedOpening[];
   fromX?: number;
@@ -1247,8 +1269,8 @@ export interface ResolvedWall {
   demolish?: boolean;
   /** 面层配方（WallDef.finish 透传，2026-11-07 issue #98 S4 下沉）。 */
   finish?: WallFinish;
-  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */
-  line_datum?: 'centerline';
+  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
   /** suppress 改判透传（WallDef.suppressed，2026-11-07 issue #98 S3）：消费方经 shared/suppression.ts。 */
   suppressed?: WallSuppression;
 }
@@ -2030,6 +2052,13 @@ export interface RenderLightingFixture {
   wallId?: string;
   /** Cardinal direction from the wall into the owning room. */
   wallSide?: WallSide;
+  /**
+   * 模型线到宿主墙「wallSide 那一面」的距离（米，shared/wall-faces.ts faceDistance 解算，
+   * 2026-11-29 阶段 1 起按墙声明解出）。挂墙灯具几何（WallLampGeometry / NightLightGeometry
+   * 的 wall 分支）在此之上追加灯体半厚 + 安装缝；mount（柜面）分支不带此字段（宿主脸已在
+   * position 上）。缺失 + wall 分支消费时灯具几何 fail-closed 抛错。
+   */
+  wallFaceDistance?: number;
   /** Explicit cabinet/furniture face anchor for wall-free mounted fixtures. */
   mountAnchor?: FurnitureFaceMountAnchor;
 }
@@ -2212,7 +2241,7 @@ export interface FurnishingItem {
   along?: number;
   /**
    * Finish-face retreat for a wall-anchored body (metres). May be negative:
-   * line-authored legacy backs sit inside the 0.06 finish-face datum
+   * line-authored legacy backs sit inside the per-wall finish-face datum (faceDistance; stage-1 centerline = half thickness = 0.06)
    * (back at wall line − |clearance|), preserved as-is by equivalence migration.
    */
   wall_clearance?: number;

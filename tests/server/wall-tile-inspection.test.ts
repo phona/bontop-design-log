@@ -38,6 +38,8 @@ function resolvedWalls(): any[] {
     id: w.id, x1: V[w.from].x, z1: V[w.from].z, x2: V[w.to].x, z2: V[w.to].z, height: w.height ?? 2.8,
     ...(w.finish ? { finish: w.finish } : {}),
     ...(w.line_datum ? { line_datum: w.line_datum } : {}),
+    // thickness 同路透传（2026-11-29 阶段 1）：墙盒出网/挂墙解算按墙声明解算。
+    ...(w.thickness !== undefined ? { thickness: w.thickness } : {}),
     // suppressed 属性必须随墙透传：mergeSceneElements 靠它把幕墙/已删墙挡在场景外（S3 口径）
     ...(w.suppressed ? { suppressed: w.suppressed } : {}),
   }));

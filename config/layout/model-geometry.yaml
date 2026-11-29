@@ -274,6 +274,8 @@ walls:
   # 组别见每组首条上方注记；语义唯一权威实现 shared/suppression.ts。
   # 组①原 suppress_west_wall（4 墙）：实体删除改玻璃幕墙，由 curtain_run west_curtain 接管。
   - id: w_west_ap
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_bath_ap
     to: v_bath_nw
     height: 2.882
@@ -281,6 +283,7 @@ walls:
       reason: "西墙实体删除，改玻璃幕墙（2026-09-17 业主确认：西北角即圆角，w_west_top 段外轮廓不存在，已从 model-geometry 删除；玻璃从弧切点 z=2.10 无缝接往西墙幕墙，不长于圆角区域）"
       replacement: west_curtain
   - id: w_west_lower
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_bath_ap
     to: v_mb_sw
     height: 2.882
@@ -289,6 +292,8 @@ walls:
       reason: "西墙实体删除，改玻璃幕墙（2026-09-17 业主确认：西北角即圆角，w_west_top 段外轮廓不存在，已从 model-geometry 删除；玻璃从弧切点 z=2.10 无缝接往西墙幕墙，不长于圆角区域）"
       replacement: west_curtain
   - id: w_west_mid
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_mb_sw
     to: v_mb_nw
     height: 2.904
@@ -296,6 +301,7 @@ walls:
       reason: "西墙实体删除，改玻璃幕墙（2026-09-17 业主确认：西北角即圆角，w_west_top 段外轮廓不存在，已从 model-geometry 删除；玻璃从弧切点 z=2.10 无缝接往西墙幕墙，不长于圆角区域）"
       replacement: west_curtain
   - id: w_west_upper
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_mb_nw
     to: v_sw
     height: 2.904
@@ -306,6 +312,8 @@ walls:
   # 外框 — 南墙（在 v_mb_se, v_step_b, v_step_t, v_liv_se_s 处切开；东南房段 2026-10-23 改玻璃线 z=9.88，DEC-2026-10-23-R04）
   # 组②原 suppress_south_west（2 墙）：主卧+书房南墙实体删除为飘窗让路，由 west_curtain 接管。
   - id: w_mb_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_sw
     to: v_mb_se
     height: 2.904
@@ -313,6 +321,8 @@ walls:
       reason: "主卧+书房南墙实体删除，为飘窗让路（2026-10-05 功能互换后功能名，墙体不变）"
       replacement: west_curtain
   - id: w_st_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_mb_se
     to: v_step_b
     height: 2.909
@@ -320,6 +330,8 @@ walls:
       reason: "主卧+书房南墙实体删除，为飘窗让路（2026-10-05 功能互换后功能名，墙体不变）"
       replacement: west_curtain
   - id: w_liv_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_step_t
     to: v_liv_se_s
     height: 2.820
@@ -327,12 +339,14 @@ walls:
       reason: "客厅南墙落地玻璃幕"
       replacement: living_south_curtain
   - id: w_liv_east_s
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_be_s_w
     to: v_liv_se_s
     height: 2.820
     line_datum: centerline
     # 2026-11-26：东南房南墙收到 z=8.47 后，客厅东墙 x=13.37 从 z=8.47 续到南外线 z=9.80。EQUIP V x=13.37 z 5.315..9.560
   - id: w_be_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_be_s_w
     to: v_be_s_e
     height: 2.885
@@ -347,6 +361,7 @@ walls:
   # （原约定"由 overlay suppress 覆盖不重复标注"随 suppress 改判为墙属性而废止——那时幕墙声明住在
   # overlay.yaml 顶层，本文件确实看不到；现在 suppressed 就在墙条目上，与 structure 同级的墙属性）。
   - id: w_east_upper
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_be_s_e
     to: v_be_ne
     height: 2.885
@@ -361,6 +376,8 @@ walls:
           height: 2.80
           reason: "客房墙面涂装（w_east_upper）"
   - id: w_foyer_outer_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_ent_se
     to: v_foyer_ne
     height: 2.8  # 2026-11-27 业主裁定：入户花园什么都不需要动，恢复旧值 2.8；此前改 2.90（到板底推断）已撤销
@@ -369,10 +386,13 @@ walls:
   # （wall:seg:11/12/42），Cycles 阴影光线被共面叠层在 t≈0 处截断 → 书房北墙整片死黑
   # 入户花园围墙（北墙为栏杆开放边）
   - id: w_ent_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_ent_ne
     to: v_ent_se
     height: 2.900
   - id: w_ent_south_w
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_ent_sw
     to: v_cent_j
     height: 2.900
@@ -389,12 +409,15 @@ walls:
           height: 2.80
   # 2026-10-25 DEC-2026-10-25-R01 新增（重算）：南墙东墙垛段（中竖墙至门厅东墙折线点），开关/线控挂此段南脸
   - id: w_ent_south_w_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_cent_j
     to: v_ent_step
     height: 2.900
     line_datum: centerline   # 2026-11-07 issue #98 S1 补：switch_living_entrance/ac_panel_living 挂此段南脸，wallFaceOffset 要显式基准（口径 A）
   # 2026-10-25 DEC-2026-10-25-R01 新增（重算）：门厅东墙折线段（新南墙 3.00 与旧南墙东段 2.90 之间的折线墙）
   - id: w_foyer_east_step
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_ent_step
     to: v_foyer_se
     height: 2.900
@@ -402,12 +425,15 @@ walls:
     structure_status: inferred
   # 2026-10-25 DEC-2026-10-25-R01 新增（重算）：中竖墙（北段为入户花园内墙垛、南段为客餐厅/电梯厅隔墙），替代旧 w_foyer_east / w_liv_east；北段 z[2.72,3.00]、南段 z[3.00,4.82]
   - id: w_cent_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_cent_n
     to: v_cent_j
     height: 2.900
     structure: shear
     structure_status: inferred
   - id: w_cent_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_cent_j
     to: v_cent_be
     height: 2.820
@@ -424,12 +450,15 @@ walls:
           height: 2.80
           reason: "客餐厅墙面涂装（w_cent_south；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：替代旧 w_foyer_east / w_liv_east，z[3.00,4.82] 段）"
   - id: w_ent_south_e
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_foyer_se
     to: v_ent_se
     height: 2.900
     openings:
       - { id: d_elev, type: door, anchor: v_foyer_se, offset: 0.925, width: 1.0, height: 2.1, room: elevator_shaft }
   - id: w_ent_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_ent_sw
     to: v_ent_nw
     height: 2.910   # 2026-10-25 DEC-2026-10-25-R01（重算）：南端随 v_ent_sw 延至 3.00；2026-10-26 DEC-2026-10-26-R01 黑块建模后，本墙为块西脸北段（南段由 w_blk_west 续接，块体另立 w_blk_* 五段墙，不再以本墙线代理）
@@ -456,28 +485,39 @@ walls:
           reason: "客餐厅墙面涂装（w_ent_west 残段，入户花园侧另有一段见上）"
   # 2026-10-26 DEC-2026-10-26-R01 入户黑块建模：端头厚块（邻户图 Framework B：x[10.81,11.49]×z[2.72,3.25]，模型线取西脸 10.80 / 北脸 2.72 / 东脸 11.49 / 南脸 3.25；inferred，量房终核；2026-10-26 DEC-2026-10-26-R03：东脸由 11.59 西缩 0.10 至 11.49——R01 登记的门洞重叠（0.045m、铰点落块体内）由用户裁定以缩块解决，实门西铰链确认、门洞不动；铰链离块东脸 0.055m、扇叶离块北墙 0.035m），为强弱电箱（w_ent_west 西脸 (10.80,2.98)，沿墙跨度 z2.78–3.18）提供墙背衬；房间多边形不动（块体为墙垛式墙段，同 w_cent_north 口径）；无 structure 字段（邻墙 w_ent_south_w 同样无 structure，暂按填充墙推断，不发明剪力墙主张）
   - id: w_blk_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_ent_sw
     to: v_blk_sw
     height: 2.820
     line_datum: centerline   # 2026-11-07 issue #98 S1 补：sock_weakbox 由 w_ent_west 改挂本段（其声明 z=3.23 越出 w_ent_west 南端 0.23m，落在黑块西脸 z[3.00,3.25] 上；本段即 w_ent_west 注释所载「南段由 w_blk_west 续接」）
   - id: w_blk_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_blk_sw
     to: v_blk_se
     height: 2.820
   - id: w_blk_east_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_blk_e
     to: v_blk_se
     height: 2.820
   - id: w_blk_east_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_blk_ne
     to: v_blk_e
     height: 2.900
   - id: w_blk_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_blk_nw
     to: v_blk_ne
     height: 2.900
   # 组⑧原 suppress_entry_north_railing（1 墙）：入户花园北边实墙删除改栏杆，由 railing_run entry_garden_north_railing 接管。
   - id: w_ent_north_railing
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_ent_ne
     to: v_ent_nw
     height: 1.0
@@ -488,6 +528,8 @@ walls:
   # 外框 — 北墙（左翼凹进 z=1.10，西北角即圆角〔2026-09-17 业主确认，v_nw/w_west_top 已删〕，圆角→v_bath_ne 为幕墙；VRV/厨房北墙 z=0）
   # 组⑦原 suppress_north_recess（2 墙）：主卫/西北次卧北墙实体删除改玻璃幕墙，由 north_recess_curtain 接管。
   - id: w_bath_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_bath_nw
     to: v_mbath_north_e
     height: 2.882
@@ -495,6 +537,8 @@ walls:
       reason: "主卫北墙是窗（2026-11-26 JSON：1-门窗线 H z=−0.39/−0.15 x 0.45..2.89，尺寸链 2410，文字 CW2410 在 (1.41,0.41)，无 CH/LD）。玻璃幕墙由 north_recess_curtain 接管"
       replacement: north_recess_curtain
   - id: w_mbath_ne_return
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_mbath_north_e
     to: v_bath_ne
     height: 2.882
@@ -502,6 +546,7 @@ walls:
       reason: "主卫北窗外线折到西北次卧北墙的 0.35m 回边，与北窗同一条玻璃带"
       replacement: north_recess_curtain
   - id: w_nw_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_bath_ne
     to: v_nw_ne
     height: 2.905
@@ -510,6 +555,8 @@ walls:
       reason: "西北次卧北墙是窗（2026-11-26 JSON：墙体 H z=−0.04 x 2.90..5.685，玻璃 1-门窗线 z=−0.22/−0.28，CW 2785/CH 2420/LD 115，文字 (4.08,0.63)）"
       replacement: north_recess_curtain
   - id: w_vrv_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_vrv_n
     to: v_balc_north_e
     height: 2.8
@@ -517,6 +564,7 @@ walls:
       reason: "VRV西北角实墙删除，改栏杆（2026-11-28 精度核对 A4：北缘东端收至 v_balc_north_e (7.30,−0.15)，其东为开放边）"
       replacement: vrv_nw_railing
   - id: w_kit_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_kit_w
     to: v_ent_nw
     height: 2.910
@@ -526,6 +574,7 @@ walls:
       replacement: kitchen_north_curtain
   # 北平台外缘东段：厨房北窗 CW 2575 玻璃线（z=−1.505），供 kitchen_north_curtain 挂载
   - id: w_kit_north_outer
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_plat_mid
     to: v_plat_outer_e
     height: 2.8
@@ -539,6 +588,7 @@ walls:
   # 墙盒中心线，完成面=线±半墙厚（WALL_THICKNESS 0.12 → 本墙西完成面 2.54）；主卫 mb_vanity 四件
   # 与马桶注释均按此口径。line_datum 当前唯一合法值 centerline，脸/心翻转待 #76 量房裁定后另开 PR。
   - id: w_mbath_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_bath_ne
     to: v_bath_s
     height: 2.905
@@ -605,6 +655,7 @@ walls:
           height: 1.10
           reason: "主卫东墙（马桶区）涂装中段右段；防溅带以东至马桶区北缘，砖漆互斥不重叠（DEC-2026-10-09-P07）"
   - id: w_mbath_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_mb_sw
     to: v_mbath_se
     height: 2.904
@@ -642,6 +693,7 @@ walls:
           height: 2.80
           reason: "主卫南墙干区涂装；[0,1.20] 为淋浴砖到顶跨不漆，0.30m 以下为 walltile_mbath_south_dry 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）；门洞跨内部分拆洞实扣"
   - id: w_nw_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_bath_s
     to: v_nw_bedroom_s
     height: 2.905
@@ -668,6 +720,7 @@ walls:
           reason: "主卧墙面涂装（w_nw_south x[2.90,4.16] 段，西北次卧侧另有一段见上）"
   # 套间条带东延墙（x=4.2，旧条带东墙 x=2.6 已拆除）
   - id: w_strip_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_strip_ne
     to: v_mb_ne
     height: 2.904
@@ -691,6 +744,7 @@ walls:
           height: 2.80
           reason: "主卧墙面涂装（w_strip_east）"
   - id: w_st_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_mb_ne
     to: v_st_ne
     height: 2.909
@@ -710,6 +764,7 @@ walls:
   # 自砌隔断墙（2026-11-28 精度核对 A2）：用户自砌的毛坯隔断墙（非结构、非开发商墙），书房门 d_study 实位所在。
   # DWG：南脸 H z=5.455 x 7.150..9.365（门洞缺口 x 7.630..8.485），北脸 z=5.565 x 7.375..9.480；单线取南脸 z=5.455，与书房北墙 w_st_north 同线。
   - id: w_st_partition
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_st_ne
     to: v_st_part_e
     height: 2.909
@@ -726,6 +781,7 @@ walls:
           height: 2.80
           reason: "客餐厅墙面涂装（w_st_partition 南脸；书房门洞 d_study 按实际扣除）"
   - id: w_st_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_st_ne
     to: v_step_b
     height: 2.909
@@ -747,6 +803,7 @@ walls:
   # 主卧东墙 / 书房西墙：连续实体隔墙（2026-10-05 功能互换后功能名，墙体不变）。
   # 原 w_mb_win 为无室内方案依据的 CAD 残留疑似窗洞；室内设计、电气和家具均按完整隔墙布置，暂不切洞，量房若确认真实存在再单独建模。
   - id: w_mb_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_mb_ne
     to: v_mb_se
     height: 2.909
@@ -769,18 +826,24 @@ walls:
           reason: "书房墙面涂装（w_mb_east，主卧侧另有一段见上）"
   # 书房侧墙垛（2026-10-26 DEC-2026-10-26-R02：邻户图 YS-01 墙垛建模，推翻暂不建模；紧邻白框仍不建）
   - id: w_pier_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_pier_nw
     to: v_pier_ne
     height: 2.909
     structure: shear
     structure_status: inferred
   - id: w_pier_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_pier_ne
     to: v_pier_se
     height: 2.909
     structure: shear
     structure_status: inferred
   - id: w_pier_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_pier_se
     to: v_pier_sw
     height: 2.909
@@ -789,6 +852,8 @@ walls:
   # 内墙 — VRV 平台 / 生活阳台 / 客卫
   # 组⑥原 suppress_vrv_railing（2 墙）：VRV西北角实墙删除改栏杆，由 railing_run vrv_nw_railing 接管。
   - id: w_vrv_nw_gap
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_nw_ne
     to: v_plat_arc_w
     height: 2.8
@@ -797,6 +862,8 @@ walls:
       replacement: vrv_nw_railing
   # 北平台西端圆角栏杆段：自弧顶绕至外缘西端，供 vrv_nw_railing 挂载（弧归本墙，from 端 radius 0.61）
   - id: w_plat_arc
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_plat_arc_w
     to: v_plat_outer_w
     height: 2.8
@@ -805,6 +872,8 @@ walls:
       replacement: vrv_nw_railing
   # 北平台外缘西段栏杆线（z=−1.505），供 vrv_nw_railing 挂载
   - id: w_plat_north_outer_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_plat_outer_w
     to: v_plat_mid
     height: 2.8
@@ -812,6 +881,7 @@ walls:
       reason: "北平台外缘西段栏杆线（z=−1.505，x 6.125..7.50）；2026-11-28 用户裁定外凸段即北平台，栏杆改沿外轮廓走，由 vrv_nw_railing 接管"
       replacement: vrv_nw_railing
   - id: w_balc_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_vrv_n
     to: v_balc_sw
     height: 2.905
@@ -840,6 +910,7 @@ walls:
   # 2026-11-27 业主裁定由 EQUIP H 4.155 改至 4.04）。延伸段纳入 guest_bath 语义房间的侧边界；
   # 南缘现为入口墙 w_gbath_south_entry（挂外门 d_gbath），内卫南墙上为无门扇垭口。
   - id: w_gbath_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_balc_sw
     to: v_nw_s
     height: 2.907
@@ -867,6 +938,7 @@ walls:
           reason: "客卫西墙（内卫侧）涂装；0.30m 以下为 walltile_gbath_west 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
   # 电热毛巾架宿主墙；基准口径同 w_mbath_east 行首注释（东完成面 = 5.60+0.06 = 5.66）。
   - id: w_gbath_west_open_vanity
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_nw_s
     to: v_gbath_west_s
     height: 2.907
@@ -894,6 +966,8 @@ walls:
           reason: "客卫开放洗漱区西墙（浴室柜对面）涂装；0.30m 以下为 walltile_gbath_west_open_vanity 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
   # w_vrv_south 已删除——VRV 与阳台间为栏杆（开放边）
   - id: w_balc_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_balc_sw
     to: v_balc_se
     height: 2.907
@@ -934,6 +1008,7 @@ walls:
           zone: visible
           reason: 客卫北窗台下砖，止于窗台 LD 1360。窗洞本身不贴
   - id: w_gbath_south
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_nw_s
     to: v_gbath_se
     height: 2.907
@@ -959,6 +1034,7 @@ walls:
   # z=3.58 处至 x=6.55，柜西缘 6.68，净距约 0.13m；镜柜净距约 0.15m；马桶净距约 0.51m。
   # 洗手台从门洞最边缘处延伸过去（柜西缘贴门洞东缘 6.68），不顶门。饰面带待定（前室墙面做法未议），不先编。
   - id: w_gbath_south_entry
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_gbath_west_s
     to: v_gbath_east_s
     height: 2.907
@@ -966,6 +1042,7 @@ walls:
     openings:
       - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.5575, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }  # 2026-11-26 MW 865/MH 2445，文字 (6.83,3.86)。2026-11-27 量房 DWG 0.865 缝在 z=4.04 短线 x 5.815..6.680；offset 为洞口中心距锚点（layout-resolver 按中心解算），中心 6.2475−锚点 5.69=0.5575，使洞口 x[5.815,6.680] 对上 DWG 缝位。2026-11-27 业主裁定：门洞即开发商留口，直接能用、不用拆改；由内卫南墙（z=3.64）南移 0.40m 至此墙。M3 已结（门不影响洗手台，扫掠净距约 0.13m）。
   - id: w_gbath_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_kit_s2
     to: v_gbath_se
     height: 2.907   # 2026-10-23 DEC-2026-10-23-R04：起点由 v_balc_se 改 v_kit_s2——墙线拉直 7.20 后 z[2.20,2.40] 段与 w_kit_west 共线重合，改由 w_kit_west 单独承载（两面饰面各挂一段），本墙辖 z[2.40,3.55]
@@ -1003,6 +1080,7 @@ walls:
   # 2026-11-06 业主裁定模型暂按中心线口径工作，结构真值由 pending #76 量房终核（偏差 >0.03m 按
   # #76 回退规则级联回改柜/dock x，届时 line_datum 语义与消费方一并另开 PR 扩展）。
   - id: w_gbath_east_open_vanity
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_gbath_se
     to: v_gbath_east_s
     height: 2.907
@@ -1025,6 +1103,7 @@ walls:
           reason: "客卫开放洗漱区东墙涂装；下是 walltile_gbath_east_open_vanity 0.30m 墙裙砖带、以上至 2.80 平顶为漆面，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
   # 内墙 — x=7.20 纵向墙（厨房西墙，在 v_vrv_se, v_balc_ne 处切开；DEC-014 南界缩至 z=2.90，z[2.9,4.3] 段由 w_gbath_east 覆盖；2026-10-23 R04 后该墙同在 x=7.20 全线拉直）
   - id: w_vrv_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_kit_w_north
     to: v_vrv_se
     height: 2.910
@@ -1042,6 +1121,8 @@ walls:
           zone: visible
           reason: 厨房西墙实墙段（与 VRV 设备间共墙），无橱柜遮蔽，E2 贴满至 2.50 正砖（2026-11-12 随吊顶下调）
   - id: w_balc_east
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_vrv_se
     to: v_kit_s2
     height: 2.910
@@ -1050,6 +1131,8 @@ walls:
     # 面积而砌的隔断，待拆除；阳台门 d_kit_balc 并不存在，门洞与门段贴砖带已随之删除。
     # 墙体本身按仓内惯例拆除前保留在模型内，拆除执行后按实测删除。
   - id: w_kit_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_ent_kit2
     to: v_kit_east_s
     height: 2.910
@@ -1068,6 +1151,7 @@ walls:
   # 重复定义导致 GLB 共面双层墙片，Cycles 阴影光线在 t≈0 被叠层截断 → 厨房东墙整片死黑（v28 kitchen_l_overview 确诊）。
   # 原 w_kit_east 的 4 个电气点位（z 1.0-2.05 均在 w_ent_west 跨度内）已改挂 w_ent_west。
   - id: w_be_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_be_sw
     to: v_be_s_w
     height: 2.885
@@ -1089,12 +1173,15 @@ walls:
           height: 2.80
           reason: "客餐厅墙面涂装（w_be_west，客房侧另有一段见上）"
   - id: w_be_north_west
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线；face:* 枚举待 #76 裁定
     from: v_cent_be
     to: v_be_sw
     height: 2.820
     structure: shear
     structure_status: inferred   # 2026-10-25 DEC-2026-10-25-R01（重算）：北厚墙西段（中竖墙至客房西墙角），线 z=4.82
   - id: w_be_north
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：墙厚按墙声明，全仓写死常量已废；现网统一 0.12
     from: v_be_sw
     to: v_be_ne
     height: 2.885

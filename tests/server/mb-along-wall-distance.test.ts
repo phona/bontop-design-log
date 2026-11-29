@@ -16,7 +16,8 @@ import { tmpdir } from 'node:os';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { load as loadYaml } from 'js-yaml';
-import { resolveFurniturePlacement, WALL_THICKNESS, type FurniturePlacement, type PlacementItem } from '../../shared/furniture-placement.js';
+import { resolveFurniturePlacement, type FurniturePlacement, type PlacementItem } from '../../shared/furniture-placement.js';
+import { wallFaces } from '../../shared/wall-faces.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
@@ -24,7 +25,7 @@ import type { FurnishingItem, FurnishingsYaml, HvacDiagram, ResolvedRoom, SceneE
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
-interface WallLike { x1: number; z1: number; x2: number; z2: number }
+interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }
 
 // 手抄 config/layout/model-geometry.yaml 的宿主墙几何（下方有实读一致性断言）。
 // w_mbath_east：v_bath_ne(2.90,−0.04) → v_bath_s(2.90,3.75)，长 3.79（2026-11-27 量房回填：
@@ -36,11 +37,13 @@ interface WallLike { x1: number; z1: number; x2: number; z2: number }
 // resolveLayout 的直段止于 z=9.35（9.80−0.45）——手抄值须与实读一致，取 9.35。
 // 后两面是 #98 Tier 1 新增墙锚家具（洗手柜 / 梳妆台）的宿主墙：DXF 与 SceneBuilder
 // 的合成场景只喂 master_bedroom 条目时须含它们，否则健康态即报 wall not found。
+// thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按宿主墙声明解完成面距离
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 与 config 一致。
 const WALLS: Record<string, WallLike> = {
-  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75 },
-  w_mb_east: { x1: 4.16, z1: 5.455, x2: 4.16, z2: 9.80 },
-  w_mbath_south: { x1: 0.00, z1: 2.655, x2: 2.90, z2: 2.655 },
-  w_west_upper: { x1: 0.00, z1: 5.455, x2: 0.00, z2: 9.35 },
+  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75, thickness: 0.12, line_datum: 'centerline' },
+  w_mb_east: { x1: 4.16, z1: 5.455, x2: 4.16, z2: 9.80, thickness: 0.12, line_datum: 'centerline' },
+  w_mbath_south: { x1: 0.00, z1: 2.655, x2: 2.90, z2: 2.655, thickness: 0.12, line_datum: 'centerline' },
+  w_west_upper: { x1: 0.00, z1: 5.455, x2: 0.00, z2: 9.35, thickness: 0.12, line_datum: 'centerline' },
 };
 
 function segments(...ids: string[]): Map<string, WallLike[]> {
@@ -117,7 +120,15 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       closeTo(declared.x2, wall.x2);
       closeTo(declared.z2, wall.z2);
     }
-    closeTo(WALL_THICKNESS, 0.12);
+    // 2026-11-29 阶段 1：全局 WALL_THICKNESS 常量已废，厚度唯一声明住每道墙——
+    // 这里实读 config，断言宿主墙带 thickness 0.12 + line_datum centerline（阶段 1 口径）。
+    for (const [id] of Object.entries(WALLS)) {
+      const declared = layout.walls.find((candidate) => candidate.id === id);
+      assert.ok(declared, `${id} must exist in model-geometry.yaml`);
+      assert.equal(declared.thickness, 0.12, `${id} must declare thickness: 0.12 (stage 1)`);
+      assert.equal(declared.line_datum, 'centerline', `${id} must declare line_datum: centerline (stage 1)`);
+    }
+    closeTo(wallFaces(WALLS.w_mbath_east).thickness, 0.12);
   });
 
   it('受影响条目清单已穷尽：这两面墙上只有这 5 件挂墙家具，且 along = 当前锚点 z − 墙起点 z', () => {
@@ -216,7 +227,8 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     );
     const reversed = resolveOk(
       { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 1.545, width: 0.90, depth: 0.565, wall_clearance: 0.015, support: { kind: 'floor' } },
-      new Map([['w_mbath_east', [{ x1: 2.90, z1: 3.75, x2: 2.90, z2: -0.04 }]]]),
+      // 反向段夹具同样带 thickness/line_datum（2026-11-29 阶段 1：挂墙解算按墙声明）。
+      new Map([['w_mbath_east', [{ x1: 2.90, z1: 3.75, x2: 2.90, z2: -0.04, thickness: 0.12, line_datum: 'centerline' as const }]]]),
     );
     closeTo(forward.z, 2.205);
     closeTo(reversed.z, 2.205); // 2.205 = 3.75(起点) − 1.545(along)
@@ -296,10 +308,13 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // w_mbath_south 派生段端点）+ hvac 锚点/候选点与 MEP 穿墙点：2026-11-13 issue #116
     // 冷凝链退役，场景不再喂链条家具；此处仍喂 HVAC 锚点上下文（indoor_master +
     // condensate_master_candidate），覆盖「带 HVAC 图建场」路径，健康态仍须零诊断。
+    // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：场景墙与挂墙解算都按墙声明解算，
+    // 无声明的墙在建场期 fail-closed 抛错；w_mbath_south 是链几何专用墙（无挂墙家具），
+    // 但 SceneBuilder 的墙盒出网同样按墙解算，一并补声明。
     const chainWalls = [
       { id: 'w_mbath_east', ...WALLS.w_mbath_east, height: 2.8 },
       { id: 'w_mb_east', ...WALLS.w_mb_east, height: 2.8 },
-      { id: 'w_mbath_south', x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86, height: 2.8 },
+      { id: 'w_mbath_south', x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
       // #98 Tier 1：梳妆台 + 凳墙锚至 w_west_upper，合成场景须含该墙，否则健康态即报诊断。
       { id: 'w_west_upper', ...WALLS.w_west_upper, height: 2.8 },
     ];

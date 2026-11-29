@@ -27,7 +27,8 @@ import { buildBaySillGeometry } from './BaySillGeometry.js';
 import { computePaintSillScope } from '../paint-sill-scope.js';
 import { buildRailingGeometry } from './RailingGeometryBuilder.js';
 import { computePaintScope, type PaintWallInput, type PaintWindowInput } from '../paint-scope.js';
-import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, resolveVanityLayout, type PlacementAnchors, type PlacementItem, WALL_THICKNESS } from '../furniture-placement.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, resolveVanityLayout, type PlacementAnchors, type PlacementItem } from '../furniture-placement.js';
+import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '../wall-faces.js';
 import { resolveCondensatePlacementAnchors, type CondensateChainGeometry } from '../condensate-chain.js';
 import { furnitureObjectId } from '../furniture-object-id.js';
 
@@ -296,14 +297,24 @@ function addRoomGeometry(root: THREE.Group, room: ResolvedRoom, report: SceneBui
   }
 }
 
-function addLineMeshes(root: THREE.Group, points: Point[], height: number, thickness: number, material: THREE.Material, type: string, id: string, y = 0): void {
+function addLineMeshes(root: THREE.Group, points: Point[], height: number, thickness: number, material: THREE.Material, type: string, id: string, y = 0): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const mesh = createLineMesh(points[i], points[i + 1], height, thickness, material);
     if (!mesh) continue;
     setSceneObjectMetadata(mesh, type, `${id}:${i}`);
     mesh.position.y += y;
     root.add(mesh);
+    meshes.push(mesh);
   }
+  return meshes;
+}
+
+/** 单位法线 → WallSide 方位词（faceDistance 的 side 参数）：轴对齐墙段下法线必与某轴对齐。 */
+function sideOfNormal(normal: { x: number; z: number }): 'north' | 'south' | 'east' | 'west' {
+  return Math.abs(normal.x) >= Math.abs(normal.z)
+    ? (normal.x > 0 ? 'east' : 'west')
+    : (normal.z > 0 ? 'south' : 'north');
 }
 
 function doorInwardNormal(
@@ -335,12 +346,20 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
   const wallSegments: THREE.Mesh[] = [];
   const lintels: THREE.Mesh[] = [];
   let segmentIndex = 0;
+  // 墙厚按墙声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：墙盒厚度 + face:* 线别下
+  // 盒中心相对模型线的位移。缺声明（thickness/line_datum）时 fail-closed 抛错——场景墙元素
+  // 来自解析层强制过声明的墙表，走不到这里即说明上游漏透传。
+  const faces = wallFaces(wall);
+  const boxShift = centerOffsetVector(wall);
   for (const source of sourceSegments) {
     const segments = wall.openings?.length ? splitSegmentByOpenings(source, wall.openings) : [source];
     for (const segment of segments) {
       // 共墙按面给材质（DEC-2026-10-07-R12）：墙左右两侧贴邻房间 finish 不同时用材质数组，
       // 两个侧面各跟贴邻房间；区间过渡点来自房间多边形顶点的墙线投影。
-      const faceSpans = computeWallFaceSpans(segment, rooms, WALL_THICKNESS / 2 + 0.02);
+      // 搜索半径 = 模型线到最远面的距离 + 2cm（computeWallFaceSpans 在模型线两侧对称采样；
+      // centerline 下 = 半墙厚 + 0.02，与旧全局 WALL_THICKNESS 口径逐值相同；face:* 下取
+      // maxFaceDistance = t/2 + |centerOffset|，远侧采样点才够得着房间）。
+      const faceSpans = computeWallFaceSpans(segment, rooms, faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02);
       for (let spanIndex = 0; spanIndex < faceSpans.length; spanIndex++) {
         const span = faceSpans[spanIndex];
         const segA = { x: segment.x1 + (segment.x2 - segment.x1) * span.t0, z: segment.z1 + (segment.z2 - segment.z1) * span.t0 };
@@ -363,11 +382,14 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           segA,
           segB,
           height,
-          WALL_THICKNESS,
+          faces.thickness,
           meshMaterial,
           { uvUnits: 'meters' },
         );
         if (!mesh) continue;
+        // face:* 线别下墙盒中心随声明面平移（centerline 时为 0，阶段 1 行为不变）。
+        mesh.position.x += boxShift.x;
+        mesh.position.z += boxShift.z;
         const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
         const objectId = faceSpans.length > 1 ? `${baseId}.${spanIndex}` : baseId;
         const segmentExportName = exportName ? `${objectId}:room=${wall.rooms!.join('|')}` : objectId;
@@ -446,8 +468,14 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     }
     const top = sill + opening.height;
     if (top < height - 0.001) {
-      const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, WALL_THICKNESS, materials.lintel({ wall, opening }));
-      if (lintel) { lintel.position.y = top + (height - top) / 2; setSceneObjectMetadata(lintel, 'lintel', `${opening.id}:lintel`); root.add(lintel); lintels.push(lintel); }
+      const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, faces.thickness, materials.lintel({ wall, opening }));
+      if (lintel) {
+        lintel.position.y = top + (height - top) / 2;
+        // 过梁随墙盒平移（face:* 线别；centerline 时为 0）。
+        lintel.position.x += boxShift.x;
+        lintel.position.z += boxShift.z;
+        setSceneObjectMetadata(lintel, 'lintel', `${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
+      }
     }
   }
   index.openingWallSegments.set(wall.id, wallSegments); index.lintels.set(wall.id, lintels); if (wall.openings?.length) report.unsupported = report.unsupported.filter((entry) => !entry.startsWith(`${wall.id}:`));
@@ -750,15 +778,26 @@ function addWallPaintBand(
     return;
   }
 
-  // 完成面偏移：解析器按 line_datum 统一算（centerline = 半墙厚 + 8mm 避 z-fighting）。
-  // 宿主墙没声明 line_datum 时**不猜基准**（#76 量房未裁前不设默认值）：与「拿不到房间
+  // 完成面偏移：解析器按墙声明（line_datum + thickness）逐段算——每段按自己的房间侧
+  // （segNormal）与轴向取 faceDistance + 8mm 避 z-fighting（centerline 下两面等距，
+  // 阶段 1 全墙 = 0.068，与旧全局口径逐值相同；face:* 下两面距离不同，按侧解算才不出错面）。
+  // 宿主墙缺声明/声明非法时**不猜基准**（#76 量房未裁前不设默认值）：与「拿不到房间
   // 中心点」同一处理——进 report.unsupported 显形，不静默产出一层错几何（也不抛异常炸掉
-  // 整个场景）。生产配置里 18 面涂漆/踢脚宿主墙已全部显式声明。
-  if (wall.line_datum !== 'centerline') {
-    report.unsupported.push(`${id}: paint_band 宿主墙 ${wall.id} 未声明 line_datum（完成面偏移无法解算；pending #76 量房裁定前不设默认值），本段不出网`);
+  // 整个场景）。生产配置里涂漆/踢脚宿主墙已全部显式声明。
+  let pieceOffsets: number[];
+  try {
+    pieceOffsets = pieces.map(({ a, b }) => {
+      const segDir = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const segLeft = { x: -(b.z - a.z) / segDir, z: (b.x - a.x) / segDir };
+      const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+      const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
+      const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+      return wallFaceOffset(wall, sideOfNormal(segNormal), wallSegmentAxis({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }));
+    });
+  } catch (error) {
+    report.unsupported.push(`${id}: paint_band 宿主墙 ${wall.id} 完成面偏移无法解算（${(error as Error).message}；pending #76 量房裁定前不设默认值），本段不出网`);
     return;
   }
-  const faceOffset = wallFaceOffset(wall, band.room);
   pieces.forEach(({ rect, a, b }, index) => {
     const segSpan = Math.hypot(b.x - a.x, b.z - a.z);
     if (segSpan <= 1e-9) return;
@@ -769,6 +808,7 @@ function addWallPaintBand(
     const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
     const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
     const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+    const faceOffset = pieceOffsets[index];
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, rect.top - rect.bottom), material);
     mesh.position.set(
       segMid.x + segNormal.x * faceOffset,
@@ -1108,9 +1148,18 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       }
       return;
     }
-    case 'wall_run':
-      addLineMeshes(root, element.points, element.height, WALL_THICKNESS, new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }), element.type, id);
+    case 'wall_run': {
+      // 墙厚按 wall_run 自己的声明解算（2026-11-29 阶段 1：与 model-geometry 墙一视同仁，
+      // envelope schema 必填）。face:* 线别下盒中心随声明面平移（centerline 时为 0）。
+      const faces = wallFaces(element);
+      const shift = centerOffsetVector(element);
+      const runMeshes = addLineMeshes(root, element.points, element.height, faces.thickness, new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }), element.type, id);
+      for (const mesh of runMeshes) {
+        mesh.position.x += shift.x;
+        mesh.position.z += shift.z;
+      }
       return;
+    }
     case 'skirting_region': {
       // 踢脚线常显条带（DEC-2026-10-28-R02）：与墙特征面层（wall.finish.*）的检视态不同，
       // 本类型在正常视图里就可见：不透明、贴房间侧墙面（wallFaceOffset 解析器输出，半墙厚 + 8mm，
@@ -1154,20 +1203,31 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
         report.unsupported.push(`${id}: skirting_region resolved to a zero-length span on wall ${element.wall}`);
         return;
       }
-      // 完成面偏移同样走 wallFaceOffset 解析器（S4 收编私有常量）：宿主墙未声明
-      // line_datum 时显形不出网，不猜基准（#76 未裁前不设默认值）。
-      if (wall.line_datum !== 'centerline') {
-        report.unsupported.push(`${id}: skirting_region 宿主墙 ${element.wall} 未声明 line_datum（完成面偏移无法解算），本段不出网`);
+      // 完成面偏移同样走 wallFaceOffset 解析器（S4 收编私有常量；2026-11-29 阶段 1 起按墙
+      // 声明 line_datum + thickness 逐段解算）：宿主墙缺声明/声明非法时显形不出网，不猜基准
+      // （#76 未裁前不设默认值）。
+      let subOffsets: number[];
+      try {
+        subOffsets = clipped.map(({ a, b }) => {
+          const segDir = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+          const segLeft = { x: -(b.z - a.z) / segDir, z: (b.x - a.x) / segDir };
+          const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+          const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
+          const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+          return wallFaceOffset(wall, sideOfNormal(segNormal), wallSegmentAxis({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }));
+        });
+      } catch (error) {
+        report.unsupported.push(`${id}: skirting_region 宿主墙 ${element.wall} 完成面偏移无法解算（${(error as Error).message}），本段不出网`);
         return;
       }
-      const skirtFaceOffset = wallFaceOffset(wall, element.room);
       const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(element.color ?? DEFAULT_PAINT),
         roughness: 0.9,
         side: THREE.DoubleSide,
       });
       let pieceIndex = 0;
-      for (const { a, b } of clipped) {
+      for (let clippedIndex = 0; clippedIndex < clipped.length; clippedIndex++) {
+        const { a, b } = clipped[clippedIndex];
         const subsegments = (wall as { openings?: ResolvedOpening[] }).openings?.length
           ? splitSegmentByOpenings({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }, (wall as { openings: ResolvedOpening[] }).openings)
           : [{ x1: a.x, z1: a.z, x2: b.x, z2: b.z }];
@@ -1181,6 +1241,7 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
           const segMid = { x: (sub.x1 + sub.x2) / 2, z: (sub.z1 + sub.z2) / 2 };
           const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
           const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+          const skirtFaceOffset = subOffsets[clippedIndex];
           const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, height - bottom), material);
           mesh.position.set(
             segMid.x + segNormal.x * skirtFaceOffset,
@@ -1634,7 +1695,16 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   }
   for (const wall of input.walls) {
     if (!wall.id) continue;
-    const segments = wall.segments?.length ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })) : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+    // 挂墙解算用墙段表：thickness/line_datum 随宿主墙声明复制到每一段（2026-11-29 阶段 1，
+    // 与 placement-indexes.wallSegmentsFromElements 同一构造）——resolveItem 经
+    // shared/wall-faces.ts 按墙解算完成面距离，段上必须带得有声明。
+    const wallFacesDecl = {
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+      ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+    };
+    const segments = wall.segments?.length
+      ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2, ...wallFacesDecl }))
+      : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, ...wallFacesDecl }];
     index.wallSegments.set(wall.id, segments);
   }
   const furnishings = input.furnishings ?? {};

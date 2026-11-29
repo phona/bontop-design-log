@@ -10,7 +10,8 @@ const points: ElectricalPoint[] = [
 ];
 
 /** 合成宿主墙（x=4 南北向，centerline）：沿墙点位不再声明 x/z，坐标由解算器出。 */
-const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const }]]);
+// thickness 随声明携带（2026-11-29 阶段 1）：点位解算按宿主墙声明解完成面距离。
+const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const, thickness: 0.12 }]]);
 
 const topology: ElectricalTopology = {
   version: '1',

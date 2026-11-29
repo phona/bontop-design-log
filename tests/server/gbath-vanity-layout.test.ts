@@ -25,13 +25,15 @@ import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { buildProjectDxf, DXF_LAYERS } from '../../shared/dxf/project-dxf.js';
 import type { FurnishingItem, FurnishingsYaml, SceneElement, VanityLayoutDecl } from '../../shared/types.js';
 
-interface WallLike { x1: number; z1: number; x2: number; z2: number }
+// WallLike 带 thickness/line_datum（2026-11-29 阶段 1）：挂墙解算与场景墙盒都按墙声明
+// 解算（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 与旧全局口径同值。
+interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }
 
 /** 手抄现行宿主墙几何（与 model-geometry.yaml 实读比对见 gbath-wall-datum.test.ts）。 */
-const SOUTH_WALL: WallLike = { x1: 5.69, z1: 3.64, x2: 7.50, z2: 3.64 }; // w_gbath_south（台盆/镜柜宿主）
-const EAST_WALL: WallLike = { x1: 7.50, z1: 2.40, x2: 7.50, z2: 3.64 }; // w_gbath_east（毛巾架宿主）
-const WEST_WALL: WallLike = { x1: 5.69, z1: 1.36, x2: 5.69, z2: 3.64 }; // w_gbath_west（淋浴区毛巾架宿主）
-const KITCHEN_WEST_WALL_NORTH: WallLike = { x1: 7.50, z1: -0.15, x2: 7.50, z2: 1.36 }; // w_vrv_east（机器人泊位宿主，厨房西墙北段）
+const SOUTH_WALL: WallLike = { x1: 5.69, z1: 3.64, x2: 7.50, z2: 3.64, thickness: 0.12, line_datum: 'centerline' }; // w_gbath_south（台盆/镜柜宿主）
+const EAST_WALL: WallLike = { x1: 7.50, z1: 2.40, x2: 7.50, z2: 3.64, thickness: 0.12, line_datum: 'centerline' }; // w_gbath_east（毛巾架宿主）
+const WEST_WALL: WallLike = { x1: 5.69, z1: 1.36, x2: 5.69, z2: 3.64, thickness: 0.12, line_datum: 'centerline' }; // w_gbath_west（淋浴区毛巾架宿主）
+const KITCHEN_WEST_WALL_NORTH: WallLike = { x1: 7.50, z1: -0.15, x2: 7.50, z2: 1.36, thickness: 0.12, line_datum: 'centerline' }; // w_vrv_east（机器人泊位宿主，厨房西墙北段）
 
 function segments(walls: Record<string, WallLike>): Map<string, WallLike[]> {
   return new Map(Object.entries(walls).map(([id, wall]) => [id, [wall]]));
@@ -102,7 +104,7 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const hosts = furnitureHostIndex(items);
     const before = mustResolve(byId(items, 'gbath.vanity'), hosts, SOUTH_SEGMENTS);
     // 墙东移 0.10m、南移 0.05m：沿位 1.335 自新西端起算，完成面随线平移。
-    const moved: WallLike = { x1: 5.79, z1: 3.69, x2: 7.60, z2: 3.69 };
+    const moved: WallLike = { x1: 5.79, z1: 3.69, x2: 7.60, z2: 3.69, thickness: 0.12, line_datum: 'centerline' };
     const after = mustResolve(byId(items, 'gbath.vanity'), hosts, segments({ w_gbath_south: moved, w_gbath_east: EAST_WALL }));
     closeTo(after.x, before.x + 0.10);
     closeTo(after.z, before.z + 0.05);
@@ -199,9 +201,9 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
 
   it('SceneBuilder：诊断进 report.placementDiagnostics，坏件不进场景；修好即恢复', () => {
     const items = guestBathItems();
-    const southWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_south', x1: SOUTH_WALL.x1, z1: SOUTH_WALL.z1, x2: SOUTH_WALL.x2, z2: SOUTH_WALL.z2 };
-    const eastWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_east', x1: EAST_WALL.x1, z1: EAST_WALL.z1, x2: EAST_WALL.x2, z2: EAST_WALL.z2 };
-    const westWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_west', x1: WEST_WALL.x1, z1: WEST_WALL.z1, x2: WEST_WALL.x2, z2: WEST_WALL.z2 };
+    const southWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_south', x1: SOUTH_WALL.x1, z1: SOUTH_WALL.z1, x2: SOUTH_WALL.x2, z2: SOUTH_WALL.z2, thickness: SOUTH_WALL.thickness, line_datum: SOUTH_WALL.line_datum };
+    const eastWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_east', x1: EAST_WALL.x1, z1: EAST_WALL.z1, x2: EAST_WALL.x2, z2: EAST_WALL.z2, thickness: EAST_WALL.thickness, line_datum: EAST_WALL.line_datum };
+    const westWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_west', x1: WEST_WALL.x1, z1: WEST_WALL.z1, x2: WEST_WALL.x2, z2: WEST_WALL.z2, thickness: WEST_WALL.thickness, line_datum: WEST_WALL.line_datum };
     const build = (furnishings: FurnishingItem[]) => buildScene({
       rooms: [ROOM],
       walls: [
@@ -242,9 +244,9 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
 
   it('DXF 导出：摆位诊断即失败（errors 非空），健康配置导出柜体外框', () => {
     const items = guestBathItems();
-    const southWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_south', x1: SOUTH_WALL.x1, z1: SOUTH_WALL.z1, x2: SOUTH_WALL.x2, z2: SOUTH_WALL.z2 };
-    const eastWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_east', x1: EAST_WALL.x1, z1: EAST_WALL.z1, x2: EAST_WALL.x2, z2: EAST_WALL.z2 };
-    const westWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_west', x1: WEST_WALL.x1, z1: WEST_WALL.z1, x2: WEST_WALL.x2, z2: WEST_WALL.z2 };
+    const southWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_south', x1: SOUTH_WALL.x1, z1: SOUTH_WALL.z1, x2: SOUTH_WALL.x2, z2: SOUTH_WALL.z2, thickness: SOUTH_WALL.thickness, line_datum: SOUTH_WALL.line_datum };
+    const eastWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_east', x1: EAST_WALL.x1, z1: EAST_WALL.z1, x2: EAST_WALL.x2, z2: EAST_WALL.z2, thickness: EAST_WALL.thickness, line_datum: EAST_WALL.line_datum };
+    const westWall: Extract<SceneElement, { type: 'wall' }> = { type: 'wall', id: 'w_gbath_west', x1: WEST_WALL.x1, z1: WEST_WALL.z1, x2: WEST_WALL.x2, z2: WEST_WALL.z2, thickness: WEST_WALL.thickness, line_datum: WEST_WALL.line_datum };
     const dxfInput = (furnishings: FurnishingItem[]) => ({
       house: { rooms: [ROOM], furnishings: { guest_bath: furnishings } as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [southWall, eastWall, westWall] },
     });

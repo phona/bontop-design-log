@@ -521,6 +521,8 @@ elements:
     type: wall_run
     points: [{ x: 1.11, z: 2.91 }, { x: 1.11, z: 3.41 }]
     height: 1.05
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：wall_run 与 model-geometry 墙一视同仁
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线
   - id: vanity_screen_glass
     type: shower_screen
     points: [{ x: 1.11, z: 2.91 }, { x: 1.11, z: 3.41 }]

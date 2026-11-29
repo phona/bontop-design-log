@@ -100,8 +100,9 @@ export function buildRenderLightingFixtures(
     }
     // 平面位置（issue #98 S1/S2/S3）：mount 走解析器宿主脸解果（宿主移动灯自动跟随）；
     // 挂墙灯具走解析器墙线解果（与 3D 基础设施/DXF/MEP 同一解算——这 4 盏挂墙起夜灯的
-    // face_offset 都是 -0.06，解果恰在墙中心线上，NightLightGeometry 再叠加半墙厚+灯体
-    // 半厚+缝，与 S3 前「声明 x/z + 渲染偏移」逐位相同）；其余灯具（C 组顶面灯位/绝对
+    // face_offset 都是 -0.06，解果恰在墙中心线上，NightLightGeometry 再叠加按墙解算的
+    // 完成面距离（wallFaceDistance，shared/wall-faces.ts）+灯体半厚+缝，与 S3 前「声明 x/z +
+    // 渲染偏移」逐位相同）；其余灯具（C 组顶面灯位/绝对
     // 基准）仍是「声明 x/z + overrides 偏移」口径，缺 x/z 即 fail-closed，不猜坐标。
     let planeX: number;
     let planeZ: number;
@@ -110,6 +111,8 @@ export function buildRenderLightingFixtures(
     // 允许省略 wall_side（schema refine 只要求 id + offset），丢继承值会让夜灯下游
     // getNightLightMountNormal 抛错。wall 分支不需要它（schema 要求 wall_side 齐备）。
     let resolvedWallSide: RenderLightingFixture['wallSide'];
+    // 模型线到完成面的距离（wall/along_host 分支解算产物，挂墙灯具几何消费；见下）。
+    let wallFaceDistance: number | undefined;
     if (fixture.mount !== undefined) {
       const { placement, diagnostic } = resolvePointPlacementInWalls(fixture, undefined, mountHosts);
       if (!placement || placement.kind !== 'mount') {
@@ -124,6 +127,9 @@ export function buildRenderLightingFixtures(
       }
       planeX = placement.x;
       planeZ = placement.z;
+      // 模型线到 wall_side 完成面的距离（2026-11-29 阶段 1 按墙解算，shared/wall-faces.ts）：
+      // WallLampGeometry / NightLightGeometry 的 wall 分支在此之上追加灯体半厚 + 安装缝。
+      wallFaceDistance = placement.wallFaceDistance;
     } else if (fixture.anchor !== undefined) {
       // 夜灯 + furniture anchor 不支持（issue #98 二阶段 S1 收口）：anchor 只表示相对位置，
       // 不提供安装朝向；夜灯渲染（NightLightGeometry）必需 wallSide 或 furniture_face
@@ -152,6 +158,7 @@ export function buildRenderLightingFixtures(
       planeX = placement.x;
       planeZ = placement.z;
       resolvedWallSide = placement.wallSide;
+      wallFaceDistance = placement.wallFaceDistance;
     } else {
       if (fixture.x === undefined || fixture.z === undefined) {
         throw new Error(`Lighting fixture ${fixture.id} has no electrical x/z: 绝对灯位必须声明坐标`);
@@ -182,6 +189,7 @@ export function buildRenderLightingFixtures(
       ...(fixture.recessed !== undefined ? { recessed: fixture.recessed } : {}),
       ...(fixture.wall !== undefined ? { wallId: fixture.wall } : {}),
       ...(effectiveWallSide !== undefined ? { wallSide: effectiveWallSide } : {}),
+      ...(wallFaceDistance !== undefined ? { wallFaceDistance } : {}),
       ...(fixture.mountAnchor !== undefined ? { mountAnchor: fixture.mountAnchor } : {}),
     };
   });

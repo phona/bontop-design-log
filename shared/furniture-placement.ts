@@ -14,14 +14,14 @@
 import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS, type FurnishingItem, type FurnishingSupport, type VanityLayout, type VanityLayoutDecl, type WallSide } from './types.js';
 import type { CondensateChainGeometry } from './condensate-chain.js';
 import { validateSupportDeclaration } from './furniture-support.js';
+import { faceDistance, wallSegmentAxis } from './wall-faces.js';
 
 /**
- * 墙体完成面基厚（渲染与摆位共用的单一声明）。
- * 墙线基准语义（2026-11-06 业主口径 A，落实 pending #76「渲染口径先行」）：模型线=渲染墙盒
- * 中心线，完成面=线±本值之半。宿主墙必须在 config/layout/model-geometry.yaml 声明
- * `line_datum: centerline`（verify-furniture-placement 对挂墙家具宿主墙强制）。
+ * 墙厚单一声明已废（2026-11-29 阶段 1）：旧全局 `WALL_THICKNESS = 0.12` 删除，厚度与
+ * 完成面距离一律按每道墙自己的声明经 shared/wall-faces.ts（wallFaces / faceDistance）解出。
+ * 墙线基准语义（2026-11-06 业主口径 A，落实 pending #76「渲染口径先行」）：挂墙家具的宿主墙
+ * 必须在 config/layout/model-geometry.yaml 声明 `line_datum`（verify-furniture-placement 强制）。
  */
-export const WALL_THICKNESS = 0.12;
 
 /**
  * 协调示意类家具（冷凝水 PVC 走向代理件，FixtureFactory 配方零件全部 materialRole:
@@ -92,8 +92,16 @@ const CHAIN_ANCHOR_POINT_IDS: Record<string, keyof CondensateChainGeometry['poin
   wardrobe_east_band: 'wardrobeEastBand',
 };
 
-/** 墙段最小形态（ ChainWallLike 与之同构，供链模块共用）。 */
-export type WallLike = { x1: number; z1: number; x2: number; z2: number };
+/** 墙段最小形态（ ChainWallLike 与之同构，供链模块共用）。thickness/line_datum 随墙声明
+ * 逐段携带（2026-11-29 阶段 1），挂墙解算经 shared/wall-faces.ts 按墙解算完成面距离。 */
+export type WallLike = {
+  x1: number;
+  z1: number;
+  x2: number;
+  z2: number;
+  thickness?: number;
+  line_datum?: import('./wall-faces.js').LineDatum;
+};
 
 const WALL_SIDES: readonly WallSide[] = ['north', 'south', 'east', 'west'];
 
@@ -489,11 +497,20 @@ function resolveItemInner(
     const right = { x: -left.x, z: -left.z };
     const normal = left.x * authored.x + left.z * authored.z >= right.x * authored.x + right.z * authored.z ? left : right;
     const wallPoint = { x: wall.x1 + tangent.x * item.along, z: wall.z1 + tangent.z * item.along };
-    // 墙线基准（2026-11-06 业主口径 A）：所有 wall/wall_side/along 家具一律从完成面
-    // （线 ± WALL_THICKNESS/2）起算，不再按家具类型区分——原「仅 4 个 mb_vanity 类型
-    // 加半墙厚」的类型清单已删（同墙镜柜曾按线=完成面贴线、穿渲染墙盒 0.06）。
+    // 墙线基准（2026-11-06 业主口径 A）：所有 wall/wall_side/along 家具一律从完成面起算，
+    // 不再按家具类型区分——原「仅 4 个 mb_vanity 类型加半墙厚」的类型清单已删（同墙镜柜
+    // 曾按线=完成面贴线、穿渲染墙盒 0.06）。2026-11-29 阶段 1 起完成面距离按宿主墙声明
+    // 解算（shared/wall-faces.ts faceDistance；centerline 口径 = 墙厚之半，阶段 1 = 0.06）。
     // 主体再按 authored 施工余量离开完成面，校验与预演共用同一摆位基准。
-    const finishOffset = WALL_THICKNESS / 2;
+    let finishOffset: number;
+    try {
+      finishOffset = faceDistance(wall, item.wall_side, wallSegmentAxis(wall));
+    } catch (error) {
+      return {
+        placement: null,
+        diagnostic: `wall anchor on "${item.wall}": 完成面距离解不出（${(error as Error).message}）——宿主墙须声明 line_datum 与 thickness（shared/wall-faces.ts）`,
+      };
+    }
     const wallClearance = item.wall_clearance ?? 0;
     const centerOffset = finishOffset + wallClearance + dims.depth / 2;
     return {
