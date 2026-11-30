@@ -407,8 +407,8 @@ const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
 // 2026-11-14 全带泵重画 10→6（客厅/餐厅斜段与主卧/书房竖直段共 4 条消除）。
 // 2026-11-16 强电关系化 6→9（gap-2 斜段拆分新增 3 条：strong-light-master、
 // strong-light-bedrooms-master-bed-north、strong-light-bedrooms-child-door）。
-// 2026-11-30 阶段 3.9 最终：4 条 must_fix + 1 条 envelope = 5 条。
-const UNSUPPORTED_SPAN_CEILING = 5;
+// 2026-11-30 阶段 3.9 最终：3 条 must_fix + 1 条 envelope = 4 条。
+const UNSUPPORTED_SPAN_CEILING = 4;
 // 最长无依托段上限（只许缩短；增长须显式登记并写清原因）。
 // 2026-11-14 全带泵重画 3.82m→2.04m（客厅 3.82m 斜段消除）。
 // 2026-11-28 家具/走线委托实施：2.04→2.05——儿童房书桌插座 strong-power-child 改走吊顶后
@@ -1004,7 +1004,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   // 但 weak-ap reason 明说客厅中部保持原顶 2.80m 无吊顶——两处自相矛盾被机器显形）
   // F01 改线批：33 条命中清至 8 条显式保留（每条 reason 带 DEC-2026-10-07-F01 归因）
   const flying = [...result.errors, ...result.warnings].filter((i) => i.code === 'unsupported_span');
-  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 5（must_fix ≤4 + envelope ≤1）：增长须显式登记并写清原因');
+  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 4（must_fix ≤3 + envelope ≤1）：增长须显式登记并写清原因');
   // Codex 二审 minor：flying.reduce 无初始值，空数组抛错；且下文曾强制 condensate-living 在飞线集里，
   // 该飞线清掉时测试反会红。空集即全部飞线已清，是好事：最长段只在非空时查，成员身份不再强制。
   if (flying.length > 0) {

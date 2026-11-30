@@ -277,7 +277,7 @@ npm run typecheck
 - `npm run verify:electrical` = **0 error / 与实算一致的 warning 数**。
 | 桶 / 规则组 | 条数 | 代码明细 |
 |---|---:|---|
-|   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 50）   | 50 | route_overlap 43 + unsupported_span 4 + bay_sill_collision 1 + mep_endpoint_service_conflict 1 + route_furniture_collision 1（2026-11-30 阶段 3.9 复核修正实算；未清项见 report.md） |
+|   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 49）   | 49 | route_overlap 43 + unsupported_span 3 + bay_sill_collision 1 + mep_endpoint_service_conflict 1 + route_furniture_collision 1（2026-11-30 阶段 3.9 复核修正实算；未清项见 report.md） |
 |   MEP survey_dependent（量房后自然消/复判）   | 71 | ceiling_clearance_unverified 27 + penetration_door_clearance 22 + route_insulation_unverified 7 + inline_endpoint_without_point_anchor 6 + shear_wall_penetration 6 + shear_wall_parallel_route 3（2026-11-30 阶段 3.9 复核修正实算；未清项见 report.md） |
 |   MEP envelope_approximation（模型包络近似/非物理需求）   | 150 | route_overlap 76 + route_clearance_unverified 24 + route_overlap_declared_trunk 14 + nonphysical_route 11 + reference_constraint_uncertain 11 + bay_sill_crossing_declared 7 + route_not_orthogonal 3 + route_furniture_collision 2 + supply_return_overlap 1 + unsupported_span 1（2026-11-30 阶段 3.9 复核修正实算；未清项见 report.md） |
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
