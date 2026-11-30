@@ -453,12 +453,9 @@ export class App {
       this.setupMaterialPreviewPanel(scheme);
     }
 
-    const presentationState = await this.stateSync.getPresentationState();
-    this.applyCurtainPresentationState(presentationState);
-
-    const decisions = await this.stateSync.fetchDecisions();
-    this.overviewMenu.setDecisionLog(decisions);
-
+    // 呈现状态与决策日志统一走 refreshOverviewData（2026-11-30：删掉此处两个重复端点调用）——
+    // 旧写法在这里单独 await getPresentationState()/fetchDecisions()，与 refreshOverviewData
+    // 内的同两个端点重复，且任一端点失败都会让 start() 拒绝 → 整页白屏（详见该方法头注）。
     await this.refreshOverviewData();
 
     this.setupSunlight();
@@ -3083,22 +3080,43 @@ export class App {
   }
 
   private async refreshOverviewData(): Promise<void> {
+    // 后台面板数据与 3D 建场解耦（2026-11-30 浏览器验收实测的漏洞，测试加固 workflow 报出）：
+    // 旧写法六个端点 Promise.all，任一 500/503 即整体拒绝 → start() 拒绝 → whenReady() 永不
+    // resolve → 整页白屏，而 3D 场景在 buildFromCatalog 早已建好（/api/project 侧本来就有
+    // placementClosureDiagnostics 宽容读取，这一层没有对应物）。现在每个端点单独容错：成功的
+    // 照常上屏，失败的 console.error + toast 显形，不挡就绪承诺。
+    const soft = <T>(p: Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: unknown }> =>
+      p.then((value) => ({ ok: true as const, value })).catch((error) => ({ ok: false as const, error }));
     const [scheme, presentationState, decisions, budget, risks, archives] = await Promise.all([
-      this.stateSync.fetchScheme(),
-      this.stateSync.getPresentationState(),
-      this.stateSync.fetchDecisions(),
-      this.stateSync.fetchBudget(),
-      this.stateSync.fetchRisks(),
-      this.stateSync.fetchArchivedSchemes(),
+      soft(this.stateSync.fetchScheme()),
+      soft(this.stateSync.getPresentationState()),
+      soft(this.stateSync.fetchDecisions()),
+      soft(this.stateSync.fetchBudget()),
+      soft(this.stateSync.fetchRisks()),
+      soft(this.stateSync.fetchArchivedSchemes()),
     ]);
-    this.infoPanel.setScheme(scheme);
-    this.overviewMenu.setScheme(scheme);
-    this.applyCurtainPresentationState(presentationState);
-    this.overviewMenu.setDecisionLog(decisions);
-    this.overviewMenu.setBudget(budget);
-    this.lastBudget = budget;
-    this.overviewMenu.setRisks(risks);
-    this.overviewMenu.setArchivedSchemes(archives);
+    const failed: string[] = [];
+    if (scheme.ok) {
+      this.infoPanel.setScheme(scheme.value);
+      this.overviewMenu.setScheme(scheme.value);
+    } else failed.push(`当前方案（${String(scheme.error)}）`);
+    if (presentationState.ok) {
+      this.applyCurtainPresentationState(presentationState.value);
+    } else failed.push(`呈现状态（${String(presentationState.error)}）`);
+    if (decisions.ok) this.overviewMenu.setDecisionLog(decisions.value);
+    else failed.push(`决策日志（${String(decisions.error)}）`);
+    if (budget.ok) {
+      this.overviewMenu.setBudget(budget.value);
+      this.lastBudget = budget.value;
+    } else failed.push(`预算（${String(budget.error)}）`);
+    if (risks.ok) this.overviewMenu.setRisks(risks.value);
+    else failed.push(`风险（${String(risks.error)}）`);
+    if (archives.ok) this.overviewMenu.setArchivedSchemes(archives.value);
+    else failed.push(`归档方案（${String(archives.error)}）`);
+    if (failed.length > 0) {
+      console.error('[overview] 面板数据拉取失败：', failed);
+      this.showToast(`总览数据拉取失败：${failed.join('、')}（3D 场景不受影响；请刷新，或报 AI 会话修服务端）`);
+    }
   }
 
   private async handleArchive(name: string, reason?: string): Promise<void> {
