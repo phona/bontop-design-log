@@ -23,7 +23,36 @@
  * 硬失败口径（issue #98）：家具摆位解析失败、电气/给排水点位定位解算失败、MEP 路线端点
  * 悬空（from/to 引用解不出来）一律进 `errors`——摆位/点位/路线是施工交付内容，解不出来
  * 就整次导出不成立（两个入口都只认 errors 并拒绝交付）；降级成 warning 再跳过，等于交付
- * 一张缺点位/缺路线的施工图。
+ * 一张缺点位/缺路线的施工图。2026-11-30 起路线专业不在 ROUTE_DISCIPLINES 表里同样进 errors
+ * （点名路线 id，不归默认层）。
+ *
+ * 可读性口径（2026-11-30，DXF 导出审计「线路完全看不懂」）——隔离规则未动（isCandidateRoute /
+ * pendingReview 一字未改；候选照旧不进 M-ROUTE），改的是候选层里也看得懂：
+ * - 文件格式 R12 → DXF 2007（AC1021）：规范上即 UTF-8，字节与声明一致（dxf-writer.ts 头注）。
+ *   决策轨迹：2026-11-04 至 11-29 的口径是 UTF-8 字节 + ANSI_936 声明、乱码走 labels:'ascii'
+ *   （业主 2026-11-04 在会话里认可接受现状，仓内无书面裁定）；
+ *   2026-11-30 DXF 导出审计（P8）实测「按标准读法中文乱码」后改为 AC1021，推翻该口径——
+ *   声明与字节一致，严格按代码页读的软件不再乱码；labels:'ascii' 退路保留不变。
+ * - 图层清单（DXF_LAYERS + ROUTE_DISCIPLINES）：
+ *     建筑：A-WALL / A-WALL-SHEAR（线宽 60 + 实体填充）/ A-WALL-DEMO（DASHED）/ A-OPENING /
+ *           A-GLAZING / A-DOOR / A-ROOM / A-FURN / A-WFIN-TILE / A-WFIN-PAINT / A-SKIRT / F-FLOOR / C-CEIL
+ *     点位：E-POWER / E-SWITCH / E-LIGHT / P-POINTS / M-HVAC
+ *     正式管线：M-ROUTE-E 强电 / -W 弱电 / -S 给水 / -D 排水（虚线）/ -C 冷凝水（虚线）/ -R 冷媒 /
+ *           -SA 送风 / -RA 回风
+ *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA
+ *     设备点：M-ROUTE（正式 anchor/terminal/junction）/ M-CAND（候选设备点）——只放设备点，不放路线本体
+ *     说明：D-NOTES（交付限制）/ D-LEGEND（图名 + 图例，左上角 D-NOTES 之上、紧贴；
+ *           2026-11-30 验收裁定：任务书「D-NOTES 下面」与图面几何冲突，改回之上）
+ *   专业不在表里 → errors 点名路线 id，不归默认层（routeLayerName 抛错）。
+ * - 路线文字 = 编号（route.id）+ 规格/管径 + 标高，上限 ROUTE_TEXT_MAX_CHARS；不带说明后缀，
+ *   「候选-非放线依据」由图层名 + 图例表达。文字经 TextLayout 错开（行距 1.6 倍字高）、
+ *   垂直偏移不压线；点位圈重合时圈心不动（圈心 = 放线位置），只错文字。
+ * - 竖直段（平面同点、高度不同）不画零长度 LINE，改画升降符号（半径 60 圆 + 起终标高）；
+ *   整条路线都竖直时照旧画半径 100 圆。
+ * - 墙按自己的 thickness / line_datum（wallFaces 单一解算）画双面线，洞口断开复用
+ *   splitSegmentByOpenings，封头横跨墙厚；wall_run / 剪力墙 / 待拆墙同口径；suppressed 墙不画。
+ * - 重力管流向箭头：只对排水/冷凝水里 method 以 gravity_ 开头的路线画，方向 = 解算器点序
+ *   from → to；泵排 / 未明示的不画——不猜。
  */
 
 import { type CeilingZone, type ElectricalPoint, type FurnishingsYaml, type PlumbingPoint, type RoomLayout, type SceneElement } from '../types.js';
@@ -41,9 +70,9 @@ import { DxfWriter } from './dxf-writer.js';
 /** 图层清单（ASCII；CAD 侧按专业开关）。颜色为 ACI 色号。 */
 export const DXF_LAYERS = {
   WALL: ['A-WALL', 7],
-  /** 剪力墙（wall.structure === 'shear'）：平面渲染粗实心，与非剪力墙区分出图。 */
+  /** 剪力墙（wall.structure === 'shear'）：双面线 + 实体填充 + 粗线宽，与非剪力墙区分出图。 */
   WALL_SHEAR: ['A-WALL-SHEAR', 7],
-  /** 待拆除墙（wall.demolish === true）：平面渲染虚线 + 「拆」标注；拆除优先于结构分层。 */
+  /** 待拆除墙（wall.demolish === true）：DASHED 虚线 + 「拆」标注；拆除优先于结构分层。 */
   WALL_DEMO: ['A-WALL-DEMO', 1],
   OPENING: ['A-OPENING', 8],
   GLAZING: ['A-GLAZING', 4],
@@ -60,12 +89,58 @@ export const DXF_LAYERS = {
   WFIN_PAINT: ['A-WFIN-PAINT', 141],
   SKIRT: ['A-SKIRT', 253],
   M_HVAC: ['M-HVAC', 5],
+  /** 正式路线的设备点（非候选 junction）。正式路线本体按专业进 M-ROUTE-<专业>（见 ROUTE_DISCIPLINES）。 */
   M_ROUTE: ['M-ROUTE', 1],
-  /** 候选/需求示意管路（route_kind: candidate/requirement、非物理路线、待复核）——不是施工放线依据，独立隔离。 */
+  /** 候选路线的设备点（候选 anchor / terminal / junction）。候选路线本体按专业进 M-CAND-<专业>。 */
   M_CAND: ['M-CAND', 9],
   /** 图内交付说明（接口降级/近似边界等限制），随图走不依赖控制台。 */
   D_NOTES: ['D-NOTES', 8],
+  /** 图例与图名（左上角，D-NOTES 之上、紧贴）：色号 / 线型 / 中文专业名 / 正式还是候选。 */
+  D_LEGEND: ['D-LEGEND', 7],
 } as const satisfies Record<string, readonly [string, number]>;
+
+/** 管线专业（route.layer）→ 子图层后缀 / ACI 色号 / 线型 / 图例用的中文专业名。 */
+export const ROUTE_DISCIPLINES = {
+  strong_power: { suffix: 'E', color: 1, linetype: 'CONTINUOUS', name: '强电' },
+  weak_power: { suffix: 'W', color: 3, linetype: 'CONTINUOUS', name: '弱电' },
+  water_supply: { suffix: 'S', color: 5, linetype: 'CONTINUOUS', name: '给水' },
+  drainage: { suffix: 'D', color: 4, linetype: 'DASHED', name: '排水' },
+  condensate: { suffix: 'C', color: 6, linetype: 'DASHED', name: '冷凝水' },
+  refrigerant: { suffix: 'R', color: 30, linetype: 'CONTINUOUS', name: '冷媒' },
+  supply_air: { suffix: 'SA', color: 2, linetype: 'CONTINUOUS', name: '送风' },
+  return_air: { suffix: 'RA', color: 42, linetype: 'CONTINUOUS', name: '回风' },
+} as const satisfies Record<string, { suffix: string; color: number; linetype: 'CONTINUOUS' | 'DASHED'; name: string }>;
+
+export type RouteDiscipline = keyof typeof ROUTE_DISCIPLINES;
+
+function routeLayerNameFromSuffix(suffix: string, candidate: boolean): string {
+  return `${candidate ? DXF_LAYERS.M_CAND[0] : DXF_LAYERS.M_ROUTE[0]}-${suffix}`;
+}
+
+/**
+ * 专业 → 路线子图层名（正式 M-ROUTE-<后缀> / 候选 M-CAND-<后缀>）。专业不在 ROUTE_DISCIPLINES
+ * 表里时抛错并列出路线 id——不许归到默认层（默认层会让一张图重新退化成「所有管线同色同线」）。
+ */
+export function routeLayerName(discipline: string, candidate: boolean): string {
+  const spec = (ROUTE_DISCIPLINES as Record<string, { suffix: string }>)[discipline];
+  if (spec === undefined) {
+    throw new Error(`未知管线专业 ${JSON.stringify(discipline)}：不在 ROUTE_DISCIPLINES 表里，拒绝归入默认层——请补表后再导出`);
+  }
+  return routeLayerNameFromSuffix(spec.suffix, candidate);
+}
+
+/** 排水 / 冷凝水为重力管（流向箭头 + 虚线线型）。 */
+const GRAVITY_DISCIPLINES = new Set<string>(['drainage', 'condensate']);
+/** 重力管流向可判定的 method：只有 method 以 gravity_ 开头（重力流动，点序即 from → to 的流向）才画箭头；泵排 / 未明示的不画——不猜。 */
+const GRAVITY_FLOW_METHODS = /^gravity_/;
+
+/**
+ * 路线文字上限（字符数）：编号 + 规格/管径 + 标高，不带说明后缀。
+ * 由构成推得：现行配置最长 route.id 44 字符（strong-power-parent-child-guest-west-curtain）
+ * + 规格最宽「φ100」5 + 标高最宽「 H0.30→2.70」12 ≈ 61，取 64。超限由测试钉住——
+ * 要么 id 命名收敛，要么改这里并同步 AGENTS.md。
+ */
+export const ROUTE_TEXT_MAX_CHARS = 64;
 
 export interface ProjectDxfHouse {
   /** 以下字段缺省 = 该数据本次不可得：对应图层为空 + D-NOTE 声明。禁止用页面缓存兜底——
@@ -120,6 +195,88 @@ export interface ProjectDxfResult {
   errors: string[];
 }
 
+/**
+ * 文字避让（2026-11-30，DXF 审计 P5）：记下每条已放文字的包围盒；新文字若与已放文字
+ * 包围盒相交，按固定规则垂直上移（每步 1.6 倍字高）直到不相交——同一位置的多条文字
+ * 由此错开成竖排，行距 ≥ 1.5 倍字高。只动文字，不动任何几何（点位圈心、管线）。
+ * 包围盒按保守上界估宽（全角 = 字高，ASCII = 0.6 字高）。
+ */
+class TextLayout {
+  private readonly boxes: Array<[number, number, number, number, string]> = [];
+
+  /** 文字估宽（mm）。 */
+  static width(text: string, height: number): number {
+    let units = 0;
+    for (const ch of text) units += ch.charCodeAt(0) > 0x7f ? 1 : 0.6;
+    return Math.max(units, 1) * height;
+  }
+
+  private hits(x: number, y: number, width: number, height: number): boolean {
+    return this.boxes.some(([bx0, by0, bx1, by1]) => x < bx1 && bx0 < x + width && y < by1 && by0 < y + height);
+  }
+
+  /**
+   * 把文字从期望左下角 (x, y) 挪到第一个不与已放文字相交的位置。固定规则：
+   * ① 先垂直上移（每步 1.6 倍字高）最多 maxStack 步；② 仍相交则向右横移（每档 = 文字宽 +
+   *    字高），每档再配 ① 的竖排，但横移总量不超过 maxHorizontalMm——不许把文字推到几米外
+   *    （2026-11-30 复核：点位移曾达 10.5m，读图完全对不上）；③ 全部试满仍相交就放在
+   *    原位置（宁叠不丢，且原地有引线可循）。只动文字，不动任何几何（点位圈心、管线）。
+   * 挪过的文字由 placeLabel 补引线指回锚点。
+   */
+  place(text: string, x: number, y: number, height: number, options: { maxStack?: number; maxHorizontalMm?: number } = {}): { x: number; y: number; moved: boolean } {
+    const width = TextLayout.width(text, height);
+    const step = height * 1.6;
+    const shift = width + height;
+    const maxStack = options.maxStack ?? 6;
+    const maxHorizontalMm = options.maxHorizontalMm ?? 1500;
+    let lastX = x;
+    let lastY = y;
+    const tryAt = (cx: number, cy: number): boolean => {
+      lastX = cx; lastY = cy;
+      if (!this.hits(cx, cy, width, height)) {
+        this.boxes.push([cx, cy, cx + width, cy + height, text]);
+        return true;
+      }
+      return false;
+    };
+    // ① 纯竖排（含原位）
+    for (let k = 0; k <= maxStack; k += 1) {
+      if (tryAt(x, y + step * k)) return { x, y: y + step * k, moved: k > 0 };
+    }
+    // ② 有限横移 + 竖排
+    for (let s = 1; shift * s <= maxHorizontalMm; s += 1) {
+      for (let k = 0; k <= maxStack; k += 1) {
+        if (tryAt(x + shift * s, y + step * k)) return { x: x + shift * s, y: y + step * k, moved: true };
+      }
+    }
+    // ③ 放不进就留在最后试过的竖排位（宁可与同类叠，也不飘走）
+    this.boxes.push([lastX, lastY, lastX + width, lastY + height, text]);
+    return { x: lastX, y: lastY, moved: lastX !== x || lastY !== y };
+  }
+
+  /**
+   * 放一条带锚点的标注：先按 place 错开（期望位置 x,y 已含语义偏移——点位 = 圈旁、
+   * 路线 = 垂直于线段 1.6 倍字高）。**文字只有被避让挪动过**（moved）时，才从锚点
+   * (ax, ay)（点位圈心 / 路线上的点）画一条引线到文字左沿中点（同图层 LINE）——
+   * 没挪动的文字本就紧贴自己的点/线，不需要引线（引线只画在真的对不上时）。
+   */
+  placeLabel(writer: DxfWriter, layer: string, text: string, x: number, y: number, height: number, ax: number, ay: number, options: { maxStack?: number; maxHorizontalMm?: number } = {}): void {
+    const placed = this.place(text, x, y, height, options);
+    writer.addText(layer, placed.x, placed.y, height, text);
+    if (placed.moved) {
+      // 引线终点停在文字左沿外 0.2 倍字高处（不伸进文字盒，读图不糊）
+      writer.addLine(layer, ax, ay, placed.x - height * 0.2, placed.y + height / 2);
+    }
+  }
+}
+
+/**
+ * 点位文字（圈旁标注）的避让参数：**只许竖排错开，不许横移**——横移一档就是文字宽 +
+ * 字高（长标注 2m+），2026-11-30 复核实测最远被推 10.5m，标注与点位完全对不上。竖排
+ * 后由引线逐条指回圈心（CAD 惯例：同位置多点竖排 + 引线）。
+ */
+export const POINT_LABEL_OPTIONS = { maxStack: 10, maxHorizontalMm: 0 };
+
 /** 点位圈半径（mm）：1:100 出图下直径 2mm，可辨识。 */
 const POINT_RADIUS_MM = 100;
 /** 常规标注字高（mm）：1:100 出图下 1mm。 */
@@ -136,7 +293,19 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
   const warnings: string[] = [];
   const errors: string[] = [];
   const writer = new DxfWriter();
-  for (const [name, color] of Object.values(DXF_LAYERS)) writer.addLayer(name, color);
+  for (const [name, color] of Object.values(DXF_LAYERS)) {
+    const options = name === DXF_LAYERS.WALL_DEMO[0]
+      ? { linetype: 'DASHED' as const }
+      : name === DXF_LAYERS.WALL_SHEAR[0]
+        ? { lineweight: 60 }
+        : {};
+    writer.addLayer(name, color, options);
+  }
+  for (const spec of Object.values(ROUTE_DISCIPLINES)) {
+    writer.addLayer(routeLayerNameFromSuffix(spec.suffix, true), spec.color, { linetype: spec.linetype });
+    writer.addLayer(routeLayerNameFromSuffix(spec.suffix, false), spec.color, { linetype: spec.linetype });
+  }
+  const textLayout = new TextLayout();
 
   const label = (text: string, fallback = ''): string => {
     if (labels === 'utf8') return text;
@@ -219,7 +388,7 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     warnings.push('electrical: 无输入，E-* 图层为空（电气点位未导出——数据不可得时禁止用页面缓存当施工点位）');
     notes.push('ELECTRICAL NOT EXPORTED: electrical data unavailable at export time');
   } else {
-    emitElectrical(writer, house.electrical, pointWalls, pointMountHosts, warnings, errors, label, restrict, pointCircuits, pointSiblings);
+    emitElectrical(writer, house.electrical, pointWalls, pointMountHosts, warnings, errors, label, restrict, pointCircuits, pointSiblings, textLayout);
   }
   if (plumbing === undefined) {
     warnings.push('plumbing: 无输入，P-POINTS 图层为空（水路点位未导出）');
@@ -240,10 +409,10 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
       writer.addCircle(DXF_LAYERS.P_POINTS[0], x, y, POINT_RADIUS_MM);
       const heightText = point.height !== undefined ? ` H${point.height}` : '';
       const sideText = point.wallSide ? ` ${point.wallSide}` : '';
-      writer.addText(DXF_LAYERS.P_POINTS[0], x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM,
-        label(notForConstruction
-          ? `${point.id} ${point.type}${heightText}${sideText} ${restrict.abstract}`
-          : `${point.id} ${point.type}${heightText}${sideText}`, point.id));
+      const plumbingText = label(notForConstruction
+        ? `${point.id} ${point.type}${heightText}${sideText} ${restrict.abstract}`
+        : `${point.id} ${point.type}${heightText}${sideText}`, point.id);
+      textLayout.placeLabel(writer, DXF_LAYERS.P_POINTS[0], plumbingText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
       if (notForConstruction) {
         warnings.push(`plumbing ${point.id}: 抽象服务点/待核（H${point.height ?? '?'} 非施工标高，禁止直接开槽，待 SKU 冻结与量房）`);
       }
@@ -273,7 +442,7 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     warnings.push('mep: 无输入，M-HVAC/M-ROUTE 图层为空（MEP 协调未导出）');
     notes.push('MEP NOT EXPORTED: coordination data unavailable at export time');
   } else {
-    emitMep(writer, mep.coordination, mep.sources, warnings, errors, label, restrict, labels, notes);
+    emitMep(writer, mep.coordination, mep.sources, warnings, errors, label, restrict, labels, notes, textLayout);
   }
 
   // 图内说明（D-NOTES，左上图框外）：交付限制随图走（codex 七审 major）。
@@ -291,6 +460,12 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
   for (const item of skipped.slice(0, 50)) emitNote(item);
   if (skipped.length > 50) emitNote(`... and ${skipped.length - 50} more skipped items (see export console)`);
 
+  // 图例 + 图名（2026-11-30，DXF 审计 P9；位置口径见 emitLegend 头注与验收裁定）：
+  // 自上而下 = 图名 → 图例说明 → 每个图层一行（色号/线型/中文专业名/正式或候选）→
+  // 「候选图层非放线依据」，整块在 D-NOTES **之上、紧贴**（noteY = 末条 note 之上第一个空位）。
+  // 路线文字不再逐条拖「候选-非放线依据」后缀，这层意思由图层名 + 本图例表达。
+  emitLegend(writer, noteY, label, labels);
+
   const stats = writer.layerStats();
   return {
     dxf: writer.toString(),
@@ -301,13 +476,155 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     errors,
   };
 }
+/**
+ * 图例（D-LEGEND 图层，左上角 **D-NOTES 之上、紧贴**）：自上而下 = 图名 → 图例说明行 →
+ * 每个路线子图层一行（色号 / 线型 / 中文专业名 / 正式还是候选）→ 建筑与设备点行 →
+ * 「候选图层非放线依据」一句（最下，紧贴 D-NOTES）。
+ * 每行左侧画一小段同色同线型的样线（实体级覆盖，不污染路线子图层的实体数），读图方在
+ * CAD 里关掉其余层也能对上。路线文字不再逐条拖「候选-非放线依据」后缀，这层意思由图层名
+ * + 本图例表达。
+ *
+ * 位置口径（2026-11-30 验收裁定）：第一版按任务书字面放在 D-NOTES 下面，但 D-NOTES 下面
+ * 就是平面图几何（图例会压图）——验收人裁定那一条是任务书的错，改回 D-NOTES **之上**，
+ * 且整个图例包围盒不得与任何 A-* 几何相交（测试钉住）。
+ */
+function emitLegend(writer: DxfWriter, notesTopY: number, label: (text: string, fallback?: string) => string, labelsMode: 'utf8' | 'ascii'): void {
+  const layer = DXF_LAYERS.D_LEGEND[0];
+  const rowHeight = TEXT_HEIGHT_MM * 2.2;
+  const titleHeight = TEXT_HEIGHT_MM * 5;
+  const noteHeight = TEXT_HEIGHT_MM * 2;
+  const rows: Array<{ text: string; fallback: string; color: number; linetype: 'CONTINUOUS' | 'DASHED'; sampleLayer: string }> = [];
+  for (const spec of Object.values(ROUTE_DISCIPLINES)) {
+    rows.push({
+      text: `${spec.name}（正式）`, fallback: `${spec.suffix} (FORMAL)`, color: spec.color, linetype: spec.linetype,
+      sampleLayer: routeLayerNameFromSuffix(spec.suffix, false),
+    });
+    rows.push({
+      text: `${spec.name}（候选）`, fallback: `${spec.suffix} (CANDIDATE)`, color: spec.color, linetype: spec.linetype,
+      sampleLayer: routeLayerNameFromSuffix(spec.suffix, true),
+    });
+  }
+  // 与专业行同一排法：色号 / 线型（待拆墙是虚线）/ 中文名；色板统一画在行首 x 0..600、
+  // 文字统一从 x=800 起——第三轮复核③：此前建筑/设备行没有样线，与专业行排法不一致。
+  const fixed: Array<[string, string, number, 'CONTINUOUS' | 'DASHED']> = [
+    ['候选设备点 / 正式设备点', 'CANDIDATE / FORMAL EQUIPMENT POINTS', DXF_LAYERS.M_CAND[1], 'CONTINUOUS'],
+    ['暖通设备（内机/风口/外机）', 'HVAC EQUIPMENT', DXF_LAYERS.M_HVAC[1], 'CONTINUOUS'],
+    ['墙体（双线，按墙厚）', 'WALLS (double line, by thickness)', DXF_LAYERS.WALL[1], 'CONTINUOUS'],
+    ['剪力墙（粗线/填充）', 'SHEAR WALLS (heavy / filled)', DXF_LAYERS.WALL_SHEAR[1], 'CONTINUOUS'],
+    ['待拆墙（虚线）', 'WALLS TO DEMOLISH (dashed)', DXF_LAYERS.WALL_DEMO[1], 'DASHED'],
+  ];
+  // 自下而上定位：限制句基线 = notesTopY（紧贴 D-NOTES 顶端），其余逐行向上；
+  // 两段列表都要反转，这样在 CAD 里从上往下读才是
+  // 「图名 → 图例说明 → 建筑/设备行 → 强电…回风（每专业先正式后候选）→ 候选图层非放线依据」。
+  let y = notesTopY;
+  const legendNote = labelsMode === 'ascii'
+    ? 'CANDIDATE LAYERS (M-CAND-*) ARE NOT FOR CONSTRUCTION'
+    : '候选图层非放线依据（M-CAND-*：待复核/需求示意，不得据此施工）';
+  writer.addText(layer, 0, y, noteHeight, legendNote);
+  y += noteHeight;
+  for (const [text, fallback, color, linetype] of [...fixed].reverse()) {
+    writer.addLine(layer, 0, y + TEXT_HEIGHT_MM * 0.5, TEXT_HEIGHT_MM * 6, y + TEXT_HEIGHT_MM * 0.5, { color, linetype });
+    const lineText = label(linetype === 'DASHED' ? '虚线' : '实线', linetype);
+    writer.addText(layer, TEXT_HEIGHT_MM * 8, y, TEXT_HEIGHT_MM, `${label(text, fallback)}  ${label('色号', 'color')}${color}  ${lineText}`);
+    y += rowHeight;
+  }
+  for (const row of [...rows].reverse()) {
+    // 样线留在 D-LEGEND（不污染路线子图层的实体数/放线内容），颜色/线型用实体级覆盖表达。
+    const text = label(row.text, row.fallback);
+    const lineText = label(row.linetype === 'DASHED' ? '虚线' : '实线', row.linetype);
+    writer.addLine(layer, 0, y + TEXT_HEIGHT_MM * 0.5, TEXT_HEIGHT_MM * 6, y + TEXT_HEIGHT_MM * 0.5, { color: row.color, linetype: row.linetype });
+    writer.addText(layer, TEXT_HEIGHT_MM * 8, y, TEXT_HEIGHT_MM, `${text}  ${label('色号', 'color')}${row.color}  ${lineText}  ${row.sampleLayer}`);
+    y += rowHeight;
+  }
+  y += rowHeight;
+  writer.addText(layer, 0, y, TEXT_HEIGHT_MM * 2, label('图例（色号 / 线型 / 专业 / 状态）', 'LEGEND (color / linetype / discipline / status)'));
+  y += rowHeight + TEXT_HEIGHT_MM * 2;
+  writer.addText(layer, 0, y, titleHeight, labelsMode === 'ascii'
+    ? 'FLOOR PLAN - MEP ROUTES (1:1 mm, NORTH UP)'
+    : '户型管线平面图（1:1 毫米，北朝上）');
+}
+
+// --- 墙体 + 洞口 ---
 
 /** local 米（Y-up，+z 南）→ DXF 毫米（北朝上）。全仓唯一换算点。 */
 function toDxf(localX: number, localZ: number): [number, number] {
   return [localX * 1000, -localZ * 1000];
 }
 
-// --- 墙体 + 洞口 ---
+/** 墙盒中心位移（centerOffsetVector，local）投影到该段 DXF 左法线上的毫米数。 */
+function centerShiftAlongNormal(piece: { x1: number; z1: number; x2: number; z2: number }, wall: Parameters<typeof centerOffsetVector>[0]): number {
+  const shift = centerOffsetVector(wall);
+  const [ax, ay] = toDxf(piece.x1, piece.z1);
+  const [bx, by] = toDxf(piece.x2, piece.z2);
+  const len = Math.hypot(bx - ax, by - ay);
+  if (len < 1e-9) return 0;
+  const nx = -(by - ay) / len;
+  const ny = (bx - ax) / len;
+  // shift 是 local (x, z)；DXF 向量 = (shift.x, -shift.z)。
+  return (shift.x * nx + -shift.z * ny) * 1000;
+}
+
+/**
+ * 墙段两侧面线（local 米输入，内部走 toDxf）。法线取墙轴在 DXF 平面上的左法线（y 向北）；
+ * centerShiftMm = 墙盒中心相对模型线的位移（沿该法线，毫米；face:* 线别下非零，centerline 为 0）。
+ * 两条面线间距恒 = thicknessMm（墙自己的厚度）。
+ */
+function emitWallFaces(writer: DxfWriter, layer: string, piece: { x1: number; z1: number; x2: number; z2: number }, thicknessMm: number, centerShiftMm: number): void {
+  const [ax, ay] = toDxf(piece.x1, piece.z1);
+  const [bx, by] = toDxf(piece.x2, piece.z2);
+  const len = Math.hypot(bx - ax, by - ay);
+  if (len < 1e-4) return;
+  const nx = -(by - ay) / len;
+  const ny = (bx - ax) / len;
+  const half = thicknessMm / 2;
+  for (const side of [1, -1]) {
+    const offset = centerShiftMm + side * half;
+    writer.addLine(layer, ax + nx * offset, ay + ny * offset, bx + nx * offset, by + ny * offset);
+  }
+}
+
+/** 墙段端封头：横跨墙厚的短线（两端各一条，由 caps[0] / caps[1] 开关）。 */
+function emitWallEndCaps(writer: DxfWriter, layer: string, piece: { x1: number; z1: number; x2: number; z2: number }, thicknessMm: number, centerShiftMm: number, caps: [boolean, boolean]): void {
+  const [ax, ay] = toDxf(piece.x1, piece.z1);
+  const [bx, by] = toDxf(piece.x2, piece.z2);
+  const len = Math.hypot(bx - ax, by - ay);
+  if (len < 1e-4) return;
+  const nx = -(by - ay) / len;
+  const ny = (bx - ax) / len;
+  const half = thicknessMm / 2;
+  const endpoints: Array<[number, number, boolean]> = [[ax, ay, caps[0]], [bx, by, caps[1]]];
+  for (const [px, py, on] of endpoints) {
+    if (!on) continue;
+    writer.addLine(layer, px + nx * (centerShiftMm - half), py + ny * (centerShiftMm - half), px + nx * (centerShiftMm + half), py + ny * (centerShiftMm + half));
+  }
+}
+
+/** 剪力墙实体填充带：面线之间铺一排实心矩形（沿墙轴 ≤500mm 一格，避免超长多边形）。 */
+function fillWallBand(writer: DxfWriter, layer: string, piece: { x1: number; z1: number; x2: number; z2: number }, thicknessMm: number, centerShiftMm: number): void {
+  const [ax, ay] = toDxf(piece.x1, piece.z1);
+  const [bx, by] = toDxf(piece.x2, piece.z2);
+  const len = Math.hypot(bx - ax, by - ay);
+  if (len < 1e-4) return;
+  const ux = (bx - ax) / len;
+  const uy = (by - ay) / len;
+  const nx = -uy;
+  const ny = ux;
+  const half = thicknessMm / 2;
+  const cells = Math.max(1, Math.ceil(len / 500));
+  for (let i = 0; i < cells; i += 1) {
+    const s0 = (i / cells) * len;
+    const s1 = ((i + 1) / cells) * len;
+    const o0 = centerShiftMm - half;
+    const o1 = centerShiftMm + half;
+    const p = (s: number, o: number): [number, number] => [ax + ux * s + nx * o, ay + uy * s + ny * o];
+    const [x0, y0] = p(s0, o0);
+    const [x1, y1] = p(s1, o0);
+    const [x2, y2] = p(s1, o1);
+    const [x3, y3] = p(s0, o1);
+    writer.addTriangle(layer, x0, y0, x1, y1, x2, y2);
+    writer.addTriangle(layer, x0, y0, x2, y2, x3, y3);
+  }
+}
 
 function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: number; shearConfirmed: number; demoWalls: number; demoIds: string[] } {
   let shearWalls = 0;
@@ -319,9 +636,18 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
       // 实体墙声明（如 vanity_screen_halfwall 半墙）：SceneBuilder 按实体墙建 mesh（开放折线，不闭合），
       // DXF 同进墙体图层，否则施工平面缺已设计墙体（codex 审 2026-11-03 blocking）。
       if (element.points.length < 2) continue;
-      const pts = element.points.map((point) => toDxf(point.x, point.z));
-      writer.addPolyline(DXF_LAYERS.WALL[0], pts, false);
-      writer.addText(DXF_LAYERS.WALL[0], pts[0][0], pts[0][1] + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
+      // 与 wall 同口径画双面线（2026-11-30）：按自己的 thickness / line_datum 解两侧面。
+      const runThickness = wallFaces(element).thickness * 1000;
+      for (let i = 1; i < element.points.length; i += 1) {
+        const a = element.points[i - 1];
+        const b = element.points[i];
+        const seg = { x1: a.x, z1: a.z, x2: b.x, z2: b.z };
+        const shift = centerShiftAlongNormal(seg, element);
+        emitWallFaces(writer, DXF_LAYERS.WALL[0], seg, runThickness, shift);
+        emitWallEndCaps(writer, DXF_LAYERS.WALL[0], seg, runThickness, shift, [true, i === element.points.length - 1]);
+      }
+      const [rx, ry] = toDxf(element.points[0].x, element.points[0].z);
+      writer.addText(DXF_LAYERS.WALL[0], rx, ry + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
         `${element.id} H${element.height.toFixed(2)}`);
       continue;
     }
@@ -346,11 +672,25 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
     }
     // 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线。
     const sourceSegments = element.segments?.length ? element.segments : [{ x1: element.x1, z1: element.z1, x2: element.x2, z2: element.z2 }];
+    // 双面线（2026-11-30，DXF 审计 P7）：按这道墙自己的 thickness / line_datum（wallFaces 单一解算）
+    // 画两条面线；洞口处断开复用 splitSegmentByOpenings（不另写切分），封头在洞口两端横跨墙厚。
+    const faces = wallFaces(element);
+    const thicknessMm = faces.thickness * 1000;
     for (const source of sourceSegments) {
+      // 墙盒中心位移沿段法线投影（face:* 线别下非零；centerline 为 0）。DXF y = -local z。
+      const centerShiftMm = centerShiftAlongNormal(source, element);
       // 拆除墙的洞口随墙作废（墙体本身拆除，洞口无意义），不再切分、不再出洞口封头。
       const pieces = element.openings?.length && !element.demolish ? splitSegmentByOpenings(source, element.openings) : [source];
       for (const piece of pieces) {
-        writer.addLine(layer, ...toDxf(piece.x1, piece.z1), ...toDxf(piece.x2, piece.z2));
+        emitWallFaces(writer, layer, piece, thicknessMm, centerShiftMm);
+      }
+      // 段端封头（折线墙的折点 / 端头）：横跨墙厚，读作「墙在此收口」。有无洞口一致都封
+      //（复核：此前只在无洞口时画，墙收口有无取决于有没有门，不一致）。洞口两端的封头仍走
+      // 下面 A-OPENING 段（既有口径，测试钉住 4 条半线）。
+      emitWallEndCaps(writer, layer, source, thicknessMm, centerShiftMm, [true, true]);
+      // 剪力墙：面线之间加实体填充带（与 3D「粗实心」口径一致；线宽 60 另由图层承载）。
+      if (element.structure === 'shear' && !element.demolish) {
+        for (const piece of pieces) fillWallBand(writer, layer, piece, thicknessMm, centerShiftMm);
       }
     }
     if (element.demolish) {
@@ -586,8 +926,9 @@ function emitElectrical(
   label: (text: string, fallback?: string) => string,
   restrict: RestrictLabels,
   /** 点位 → 回路 单一派生（issue #98 S3）；undefined = 调用方未提供 topology，不标回路。 */
-  pointCircuits?: ReadonlyMap<string, string>,
-  siblings?: ReadonlyMap<string, PointPlacementInput>,
+  pointCircuits: ReadonlyMap<string, string> | undefined,
+  siblings: ReadonlyMap<string, PointPlacementInput>,
+  textLayout: TextLayout,
 ): void {
   for (const point of points) {
     // 已知不可用/待核点位（codex 三审 blocking）：sock_balcony_washer 这类 blocked 点
@@ -613,8 +954,9 @@ function emitElectrical(
     // 柜面安装件（codex 十一审 major；S2 起宿主由 mount 定位声明解析，标注格式不变）：
     // 宿主柜体与安装面必须随图，否则无法判断固定在哪件柜、哪一面。
     const mountText = point.mountAnchor ? ` M=${point.mountAnchor.furnitureId}/${point.mountAnchor.face}` : '';
-    writer.addText(layer[0], x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM,
-      label(`${point.id} ${point.type}${mountElev !== undefined ? ` H${mountElev}` : ''}${countText}${sideText}${mountText}${pointCircuits?.get(point.id) ? ` ${pointCircuits.get(point.id)}` : ''}${suffix}`, point.id));
+    // 文字走 TextLayout 错开（圈心不动——圈心就是放线位置）；同墙同 along 的多个点位圈重合时只错文字。
+    const pointText = label(`${point.id} ${point.type}${mountElev !== undefined ? ` H${mountElev}` : ''}${countText}${sideText}${mountText}${pointCircuits?.get(point.id) ? ` ${pointCircuits.get(point.id)}` : ''}${suffix}`, point.id);
+    textLayout.placeLabel(writer, layer[0], pointText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
     if (notUsable) {
       warnings.push(`electrical ${point.id}: serviceability ${point.serviceability_status}（H${mountElev ?? '?'} 落点不可用，不得按普通点施工）`);
     } else if (pendingPos) {
@@ -774,12 +1116,130 @@ function emitFloorAndWallFinishes(
 
 // --- MEP（与 3D 渲染同口径：resolveMepRoutes → resolved.points）---
 
-/** 候选/需求示意/非物理/待复核路线不是施工放线依据（codex 审 2026-11-03 blocking）——隔离 M-CAND。 */
+/** 候选/需求示意/非物理/待复核路线不是施工放线依据（codex 审 2026-11-03 blocking）——隔离 M-CAND-<专业>。 */
 function isCandidateRoute(resolved: ReturnType<typeof resolveMepRoutes>['routes'][number]): boolean {
   return !resolved.metadata.physicalRoute
     || resolved.metadata.pendingReview === true
     || resolved.route.route_kind === 'candidate'
     || resolved.route.route_kind === 'requirement';
+}
+
+/** 升降符号小圆半径（mm）与标高字高。 */
+const RISE_SYMBOL_RADIUS_MM = 60;
+const RISE_TEXT_HEIGHT_MM = 80;
+/** 流向箭头长度 / 半宽（mm）。 */
+const FLOW_ARROW_LENGTH_MM = 180;
+const FLOW_ARROW_HALF_WIDTH_MM = 60;
+
+/** 起终标高文字：有高差写 H起→终，等高写 H。 */
+function elevationText(from: { y?: number }, to: { y?: number }, arrowGlyph: string): string {
+  const fromY = from.y;
+  const toY = to.y;
+  if (fromY !== undefined && toY !== undefined) {
+    return Math.abs(fromY - toY) > 1e-6
+      ? ` H${fromY.toFixed(2)}${arrowGlyph}${toY.toFixed(2)}`
+      : ` H${fromY.toFixed(2)}`;
+  }
+  return '';
+}
+
+/** 规格文字：圆管写 φ 毫米，风管写 宽×深 毫米，都没有则留空。 */
+function routeSpecText(route: { diameter?: number; width?: number; depth?: number }): string {
+  if (route.diameter !== undefined) return `φ${Math.round(route.diameter * 1000)}`;
+  if (route.width !== undefined && route.depth !== undefined) return `${Math.round(route.width * 1000)}×${Math.round(route.depth * 1000)}`;
+  return '';
+}
+
+/**
+ * 重力管流向箭头的三角顶点（DXF 坐标）。方向只从解算器点序（from → to）推，且只对
+ * 排水 / 冷凝水里 method 明示为重力流动的路线画；其它一律不画——不猜。
+ */
+function gravityArrow(resolved: ReturnType<typeof resolveMepRoutes>['routes'][number]): Array<[number, number]> | null {
+  if (!GRAVITY_DISCIPLINES.has(resolved.route.layer)) return null;
+  if (!GRAVITY_FLOW_METHODS.test(resolved.route.method ?? '')) return null;
+  const pts = resolved.points.map((point) => toDxf(point.x, point.z));
+  // 取最长的一段平面段放箭头（短段上箭头会盖住两端）。
+  let best = -1;
+  let bestLength = 0;
+  for (let i = 1; i < pts.length; i += 1) {
+    const length = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (length > bestLength) { bestLength = length; best = i; }
+  }
+  if (best < 0 || bestLength < FLOW_ARROW_LENGTH_MM * 2) return null;
+  const [ax, ay] = pts[best - 1];
+  const [bx, by] = pts[best];
+  const ux = (bx - ax) / bestLength;
+  const uy = (by - ay) / bestLength;
+  return arrowHead([(ax + bx) / 2, (ay + by) / 2], [ux, uy], FLOW_ARROW_LENGTH_MM);
+}
+
+/** 实心三角：尖端在 mid + u*len/2，底边在 mid - u*len/2。 */
+function arrowHead(mid: [number, number], u: [number, number], length: number): Array<[number, number]> {
+  const half = length / 2;
+  const tip: [number, number] = [mid[0] + u[0] * half, mid[1] + u[1] * half];
+  const bx = mid[0] - u[0] * half;
+  const by = mid[1] - u[1] * half;
+  const n: [number, number] = [-u[1], u[0]];
+  return [tip, [bx + n[0] * FLOW_ARROW_HALF_WIDTH_MM, by + n[1] * FLOW_ARROW_HALF_WIDTH_MM], [bx - n[0] * FLOW_ARROW_HALF_WIDTH_MM, by - n[1] * FLOW_ARROW_HALF_WIDTH_MM]];
+}
+
+/**
+ * 路线几何：逐段画线；相邻两点平面位置相同、只是高度不同的竖直段不画零长度 LINE，
+ * 改画升降符号（小圆 + 起终标高）。整条路线都竖直时照旧画一个圆 + 标高文字。
+ * 路线文字垂直偏移到线的一侧（不压线），并经 TextLayout 与其它文字错开。
+ */
+function emitRouteGeometry(
+  writer: DxfWriter,
+  textLayout: TextLayout,
+  layer: string,
+  points: Array<{ x: number; y?: number; z: number }>,
+  routeText: string,
+  arrow: Array<[number, number]> | null,
+): void {
+  const pts = points.map((point) => toDxf(point.x, point.z));
+  const xs = pts.map(([x]) => x);
+  const ys = pts.map(([, y]) => y);
+  const planZero = Math.max(...xs) - Math.min(...xs) < 1e-6 && Math.max(...ys) - Math.min(...ys) < 1e-6;
+  if (planZero) {
+    writer.addCircle(layer, pts[0][0], pts[0][1], POINT_RADIUS_MM);
+    textLayout.placeLabel(writer, layer, routeText, pts[0][0] + POINT_RADIUS_MM, pts[0][1] + POINT_RADIUS_MM, TEXT_HEIGHT_MM, pts[0][0], pts[0][1]);
+    return;
+  }
+  for (let i = 1; i < points.length; i += 1) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (Math.hypot(b.x - a.x, b.z - a.z) < 1e-6) {
+      // 竖直段：升降符号。升降文字写「起→终」标高。
+      const [vx, vy] = toDxf(a.x, a.z);
+      writer.addCircle(layer, vx, vy, RISE_SYMBOL_RADIUS_MM);
+      const riseText = elevationText(a, b, '↑↓');
+      textLayout.placeLabel(writer, layer, riseText, vx + RISE_SYMBOL_RADIUS_MM, vy + RISE_SYMBOL_RADIUS_MM, RISE_TEXT_HEIGHT_MM, vx, vy, POINT_LABEL_OPTIONS);
+      continue;
+    }
+    writer.addLine(layer, ...toDxf(a.x, a.z), ...toDxf(b.x, b.z));
+  }
+  if (arrow) writer.addTriangle(layer, arrow[0][0], arrow[0][1], arrow[1][0], arrow[1][1], arrow[2][0], arrow[2][1]);
+  // 文字放在最长平面段中点、垂直偏移 1.6 倍字高到线的一侧（法线左侧）。
+  const anchor = longestSegmentMidpointOffset(pts, TEXT_HEIGHT_MM * 1.6);
+  textLayout.placeLabel(writer, layer, routeText, anchor.x, anchor.y, TEXT_HEIGHT_MM, anchor.lineX, anchor.lineY);
+}
+
+/** 最长平面段的中点，沿线左法线偏移 offset（同时返回偏移向量，供引线回到线上）。 */
+function longestSegmentMidpointOffset(pts: ReadonlyArray<readonly [number, number]>, offset: number): { x: number; y: number; lineX: number; lineY: number } {
+  let best = 0;
+  let bestLength = -1;
+  for (let i = 1; i < pts.length; i += 1) {
+    const length = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (length > bestLength) { bestLength = length; best = i; }
+  }
+  // 返回文字锚点 (x, y) 与引线起点 (lineX, lineY) = 线上那一点。
+  if (best === 0) return { x: pts[0][0] + offset, y: pts[0][1] + offset, lineX: pts[0][0], lineY: pts[0][1] };
+  const [ax, ay] = pts[best - 1];
+  const [bx, by] = pts[best];
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const nx = -(by - ay) / len;
+  const ny = (bx - ax) / len;
+  return { x: (ax + bx) / 2 + nx * offset, y: (ay + by) / 2 + ny * offset, lineX: (ax + bx) / 2, lineY: (ay + by) / 2 };
 }
 
 function emitMep(
@@ -793,6 +1253,7 @@ function emitMep(
   restrict: RestrictLabels,
   labelsMode: 'utf8' | 'ascii',
   notes: string[],
+  textLayout: TextLayout,
 ): void {
   let viaElevationNoted = false;
   const report = resolveMepRoutes(coordination, sources);
@@ -807,47 +1268,36 @@ function emitMep(
     const points = resolved.points;
     if (points.length < 2) continue;
     const candidate = isCandidateRoute(resolved);
-    const layer = candidate ? DXF_LAYERS.M_CAND : DXF_LAYERS.M_ROUTE;
+    // 专业 → 子图层（2026-11-30，DXF 审计 P2）：候选 M-CAND-<后缀> / 正式 M-ROUTE-<后缀>。
+    // 专业不在表里 → 报错并点名路线 id，不归默认层（routeLayerName 抛错）。
+    let layerName: string;
+    try {
+      layerName = routeLayerName(resolved.route.layer, candidate);
+    } catch (error) {
+      errors.push(`mep route ${resolved.route.id}: ${(error as Error).message}`);
+      continue;
+    }
     if (candidate) {
-      warnings.push(`mep route ${resolved.route.id}: ${resolved.route.route_kind ?? 'nonphysical'}${resolved.metadata.pendingReview ? '/待复核' : ''}，已隔离至 M-CAND（非放线依据）`);
+      warnings.push(`mep route ${resolved.route.id}: ${resolved.route.route_kind ?? 'nonphysical'}${resolved.metadata.pendingReview ? '/待复核' : ''}，已隔离至 ${layerName}（非放线依据）`);
     }
-    const pts = points.map((point) => toDxf(point.x, point.z));
-    // 竖直管段（codex 八审 major）：同平面位置升降（如 1.30m 下引 0.35m）在平面投影上是
-    // 零长度线——画不出来。画圆标记替代 + 标注起终标高；有高差的路线一律带 H 起终。
-    const xs = pts.map(([x]) => x);
-    const ys = pts.map(([, y]) => y);
-    const planZero = Math.max(...xs) - Math.min(...xs) < 1e-6 && Math.max(...ys) - Math.min(...ys) < 1e-6;
-    if (planZero) {
-      writer.addCircle(layer[0], pts[0][0], pts[0][1], POINT_RADIUS_MM);
-    } else {
-      writer.addPolyline(layer[0], pts);
-    }
-    const first = pts[0];
-    // ascii 模式显式用 id（codex 十三审 minor）：中文 label 剥离后多条同专业路线文字相同，
-    // 无法对应回配置核验；utf8 保持 label 优先。
-    const name = labelsMode === 'ascii' ? resolved.route.id : (resolved.route.label ?? resolved.route.id);
     // 标高读统一出口 resolved.points 首尾（codex 九审 blocking）：实际几何用了
     // route.from_height/to_height 覆盖端点原始 y，读 resolved.from/to 会标错覆盖值。
-    const fromY = points[0]?.y;
-    const toY = points[points.length - 1]?.y;
-    // 等高也标注（codex 十审 major）：DXF 全部投到零高度，不标 H 则敷设高度完全不可还原。
-    // 中间 via 的升降不在平面表达，由全局 D-NOTE 说明。
-    const arrow = labelsMode === 'ascii' ? '->' : '→';
-    const elevText = fromY !== undefined && toY !== undefined
-      ? Math.abs(fromY - toY) > 1e-6
-        ? ` H${fromY.toFixed(2)}${arrow}${toY.toFixed(2)}`
-        : ` H${fromY.toFixed(2)}`
-      : '';
-    if (points.some((point, index) => index > 0 && index < points.length - 1 && point.y !== undefined && (fromY === undefined || Math.abs(point.y - fromY) > 1e-6))) {
+    // 等高也标（codex 十审 major）：DXF 全部投到零高度，不标 H 则敷设高度不可还原。
+    const arrowGlyph = labelsMode === 'ascii' ? '->' : '→';
+    const elevText = elevationText(points[0], points[points.length - 1], arrowGlyph);
+    if (points.some((point, index) => index > 0 && index < points.length - 1 && point.y !== undefined
+      && (points[0].y === undefined || Math.abs(point.y - points[0].y) > 1e-6))) {
       if (!viaElevationNoted) {
         viaElevationNoted = true;
         notes.push('MEP ROUTE INTERMEDIATE ELEVATIONS NOT PLOTTED: route mid-point height changes are not expressed on plan');
       }
     }
-    writer.addText(layer[0], first[0] + POINT_RADIUS_MM, first[1] + POINT_RADIUS_MM, TEXT_HEIGHT_MM,
-      label(candidate
-        ? `${name} ${resolved.route.layer}${elevText} ${restrict.candidate}`
-        : `${name} ${resolved.route.layer}${elevText}`, resolved.route.id));
+    // 路线文字（2026-11-30，DXF 审计 P5）：只写「编号 + 规格/管径 + 标高」——编号用 route.id，
+    // 不用 route.label（label 是 20~105 字的中文说明，正是「拖一长串」的来源）；不带说明后缀，
+    // 「候选-非放线依据」由图层名 + 图例表达。上限 ROUTE_TEXT_MAX_CHARS 由测试钉住。
+    const specText = routeSpecText(resolved.route);
+    const routeText = `${resolved.route.id} ${specText}${elevText}`;
+    emitRouteGeometry(writer, textLayout, layerName, points, routeText, gravityArrow(resolved));
   }
   // junction 随关联路线隔离（codex 二审 major）：汇流节点的 inlet/outlet 路线任一是候选，
   // 节点就跟去 M-CAND——否则关掉候选层会留下看似可放线的孤立正式节点。
@@ -860,8 +1310,8 @@ function emitMep(
       warnings.push(`mep junction ${junction.id}: 关联候选路线，已随迁 M-CAND（待现场核验）`);
     }
     writer.addCircle(layer[0], x, y, POINT_RADIUS_MM);
-    writer.addText(layer[0], x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM,
-      label(linkedCandidate ? `${junction.id} ${restrict.junctionPending}` : junction.id, junction.id));
+    const junctionText = label(linkedCandidate ? `${junction.id} ${restrict.junctionPending}` : junction.id, junction.id);
+    textLayout.placeLabel(writer, layer[0], junctionText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
   }
   // 候选 anchor（codex 十审 blocking）：pending/inferred 状态、或与已隔离候选 junction 同 id
   // 的节点（如 condensate_living_dining_merge），必须随候选机制隔离 M-CAND——否则关掉候选层
@@ -903,8 +1353,8 @@ function emitMep(
     const layer = candidate ? DXF_LAYERS.M_CAND : DXF_LAYERS.M_HVAC;
     const [x, y] = toDxf(position.x, position.z);
     writer.addCircle(layer[0], x, y, POINT_RADIUS_MM * 2);
-    writer.addText(layer[0], x + POINT_RADIUS_MM * 2, y + POINT_RADIUS_MM * 2, TEXT_HEIGHT_MM,
-      label(candidate ? `${anchor.id} ${restrict.pending}` : anchor.status !== 'confirmed' ? `${anchor.id} ${anchor.status}` : anchor.id, anchor.id));
+    const anchorText = label(candidate ? `${anchor.id} ${restrict.pending}` : anchor.status !== 'confirmed' ? `${anchor.id} ${anchor.status}` : anchor.id, anchor.id);
+    textLayout.placeLabel(writer, layer[0], anchorText, x + POINT_RADIUS_MM * 2, y + POINT_RADIUS_MM * 2, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
     if (candidate) {
       warnings.push(`mep anchor ${anchor.id}: ${anchor.status}${candidateJunctionIds.has(anchor.id) ? '/候选汇流节点' : ''}，已隔离 M-CAND`);
     }
@@ -918,8 +1368,8 @@ function emitMep(
     const layer = candidate ? DXF_LAYERS.M_CAND : DXF_LAYERS.M_HVAC;
     const [x, y] = toDxf(terminal.position.x, terminal.position.z);
     writer.addCircle(layer[0], x, y, POINT_RADIUS_MM / 2);
-    writer.addText(layer[0], x + POINT_RADIUS_MM / 2, y + POINT_RADIUS_MM / 2, TEXT_HEIGHT_MM,
-      label(candidate ? `${terminal.id} ${restrict.pending}` : terminal.id, terminal.id));
+    const terminalText = label(candidate ? `${terminal.id} ${restrict.pending}` : terminal.id, terminal.id);
+    textLayout.placeLabel(writer, layer[0], terminalText, x + POINT_RADIUS_MM / 2, y + POINT_RADIUS_MM / 2, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
     if (candidate) {
       warnings.push(`mep terminal ${terminal.id}: ${terminal.kind ?? terminal.status}，已隔离 M-CAND（非施工点）`);
     }
