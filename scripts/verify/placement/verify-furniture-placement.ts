@@ -368,10 +368,13 @@ function main(): void {
   // ---- 2026-09-03 专项：主卧家具化前台 + 书房季节后台（迭代 master-flexible-frontstage-20260903，候选未冻结判据）----
   const GAP_EPS = 1e-9;
 
-  // 主卫东墙内通顶柜包络（2026-11-27 干湿分离放弃后移入主卫内，目标随之由卧室侧改内卫）：
-  // 背面 = 东墙线 2.90 − 半墙厚 0.06 − wall_clearance 0.015 = 2.825（完成面 2.84 前退让 15mm），
-  // 西缘 = 2.825 − 0.565 = 2.26；z[1.755,2.655]（沿位 2.245，柜宽 0.90；马桶南缘 z=1.725 以南仅 0.93m，
-  // 0.90m 柜留 0.03m 缝）。旧目标 x[1.960,2.525] z[2.920,4.300] 是卧室侧套间条带位，随 2026-11-27 移位作废。
+  // 主卫东墙内通顶柜包络（2026-11-27 干湿分离放弃后移入主卫内，目标随之由卧室侧改内卫；
+  // 2026-11-30 阶段 2 重标：东墙中线 2.90→2.7755、厚 0.12→0.25，主卫南墙中线 2.655→2.6025）：
+  // 背面 = 东墙西完成面 2.6505 − wall_clearance 0.015 = 2.6355，
+  // 西缘 = 2.6355 − 0.565 = 2.0705；z[1.70,2.60]（沿位 2.42：柜北缘贴马桶南缘包络 z=1.70，
+  // 柜南缘距南墙中线 2.6025 留 2.5mm——整柜填满马桶南缘至南墙中线之间 0.9025m 净长）。
+  // 旧目标 x[2.260,2.825] z[1.755,2.655] 是旧墙线（2.90−0.06−0.015）与旧南墙（2.655）的值，随重标作废；
+  // 推导见 config/house.yaml mb.full_height_cabinet 的 note。
   for (const type of MB_VANITY_CASEWORK_TYPES) {
     const entry = placedIndex.get(`master_bath/${type}`);
     if (!entry) {
@@ -379,8 +382,8 @@ function main(): void {
       continue;
     }
     const { box } = entry;
-    if (box.minX < 2.26 - GAP_EPS || box.maxX > 2.825 + GAP_EPS || box.minZ < 1.755 - GAP_EPS || box.maxZ > 2.655 + GAP_EPS) {
-      errors.push(`${entry.label}: 柜组包络 x[${box.minX.toFixed(3)},${box.maxX.toFixed(3)}] z[${box.minZ.toFixed(3)},${box.maxZ.toFixed(3)}] 越出真实摆位目标 x[2.260,2.825] z[1.755,2.655]`);
+    if (box.minX < 2.0705 - GAP_EPS || box.maxX > 2.6355 + GAP_EPS || box.minZ < 1.70 - GAP_EPS || box.maxZ > 2.60 + GAP_EPS) {
+      errors.push(`${entry.label}: 柜组包络 x[${box.minX.toFixed(3)},${box.maxX.toFixed(3)}] z[${box.minZ.toFixed(3)},${box.maxZ.toFixed(3)}] 越出真实摆位目标 x[2.0705,2.6355] z[1.70,2.60]`);
     }
   }
 
@@ -419,7 +422,7 @@ function main(): void {
       errors.push('master_bedroom: missing placed R7 380×350mm bedside cabinet');
       continue;
     }
-    if (cabinet.box.maxX > 4.16 + GAP_EPS || cabinet.box.minX < 3.78 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.78,4.16]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.82,4.20]→x[3.78,4.16]。
+    if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.82,4.20]→x[3.78,4.16]。2026-11-30 阶段 2 重标：w_mb_east 中线 4.16→4.2654（厚 0.12→0.21、line_datum centerline），床东缘贴新墙线、床头柜随锚到 x[3.8854,4.2654]，目标位同步（见 config/house.yaml mb.bed_180 注释）。
     if (intersects(cabinet.box, MB_DOOR_SWEEP)) errors.push(`${cabinet.label}: intersects d_mb door sweep zone`);
     if (mbBed && intersects(cabinet.box, mbBed.box)) errors.push(`${cabinet.label}: overlaps bed`);
     if (cabinet.item.type === 'master_bedside_cabinet_350_south' && mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {

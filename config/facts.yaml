@@ -746,14 +746,23 @@ facts:
       # z −0.15..2.40 = 2.55，多边形实测 9.2055㎡；旧 3.6×2.4=8.64 作废）。与原量房台账
       # 那条是同一事实的两处复述，各自 expect_matches: 1，任一被删 → mirror_unresolvable
       #（禁止静默跳过）。
+      # 2026-11-30 阶段 2 重标：house.yaml 的 kitchen note 已改写成「bbox 3.585×2.7625=9.9036㎡
+      # （旧口径 3.61×2.55 / 9.2055㎡ 作废）」——旧口径那半句用「 / 」分隔、不再有「=」，旧正则
+      # 3\.61×\d\.\d+=… 命中 0 次（mirror_unresolvable）。extract 随之改锚「bbox 宽×深=面积㎡」
+      # 这一现行句式（仍不写死宽/深，只 capture 面积），当前命中 1 次、抽得 9.9036 与权威值相等。
       - path: config/house.yaml
-        extract: '3\.61×\d\.\d+=([\d.]+)㎡'
+        extract: 'bbox [\d.]+×[\d.]+=([\d.]+)㎡'
         severity: error
         expect_matches: 1
 
   - id: fact.kitchen_south_boundary
     kind: derived
-    value: "@config/layout/model-geometry.yaml:vertices#find:id=v_kit_s2.z"
+    # 2026-11-30 阶段 2 重标：原权威 v_kit_s2 已从「厨房西南角（旧厨房南界 z=2.40）」变成
+    # 「生活阳台东隔断（w_vrv_east，待拆）北端顶点」（Z=1800，z=0.675）——它不再落在厨房南界上。
+    # 厨房南界改由参照 w_kit_south（中线 Z=2572.5）承载，其西端顶点即 v_kit_south_w（z=1.4475），
+    # 与旧口径同义（厨房南界的西南角），故权威改锚该顶点。镜像文本（house.yaml kitchen notes 的
+    # 「缩至 z=…」）由 house.yaml 归属方同步；本行只保证权威值语义不错。
+    value: "@config/layout/model-geometry.yaml:vertices#find:id=v_kit_south_w.z"
     unit: m
     mirrors:
       # 2026-11-09 S2-B：原唯一镜像指向量房手账里手写的「3.6×2.4」乘积，该文件已整份退场。
@@ -921,12 +930,18 @@ facts:
     value: "@config/layout/model-geometry.yaml:rooms#find:id=master_bath.boundary#bbox_area"
     unit: ㎡
     mirrors:
+      # 2026-11-30 阶段 2 重标：house.yaml 的 master_bath note 改写成「bbox 2.655×2.8725≈7.6265㎡
+      # （2026-11-26 量房的 2.90×3.045 / 8.8305㎡ 口径作废）」——旧口径半句同样用「 / 」分隔，
+      # 旧正则 2\.90×3\.045≈… 命中 0 次（mirror_unresolvable）。extract 改锚现行「bbox 宽×深≈面积㎡」
+      # 句式（仍不写死宽/深，只 capture 面积），当前命中 1 次、抽得 7.6265 与权威值相等。
       - path: config/house.yaml
-        extract: '2\.90×3\.045≈([\d.]+)㎡'
+        extract: 'bbox [\d.]+×[\d.]+≈([\d.]+)㎡'
         severity: error
         expect_matches: 1
         tolerance: 0.01
 
+  # 2026-11-30 阶段 2 几何重标：sock_kitchen_gas 解算位 z 随厨房北带算厨房翻负（0.20→-0.455），
+  # 两条 gas_alarm_* 镜像正则同批加 -? 允许负号（数值仍逐一精确对账，不放宽）。
   - id: fact.gas_alarm_z
     kind: derived
     # 2026-11-07 issue #98 S3：sock_kitchen_gas 是沿墙点位，x/z 声明已删——坐标权威值改锚
@@ -935,7 +950,7 @@ facts:
     unit: m
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '定在\s*\(([\d.]+),([\d.]+)\)'
+        extract: '定在\s*\((-?[\d.]+),(-?[\d.]+)\)'
         severity: error
         expect_matches: 1
         group: 2
@@ -1054,7 +1069,7 @@ facts:
     as_of: DEC-2026-10-04-R2
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '定在\s*\(([\d.]+),([\d.]+)\)'
+        extract: '定在\s*\((-?[\d.]+),(-?[\d.]+)\)'
         severity: error
         expect_matches: 1
         group: 1
@@ -1687,7 +1702,17 @@ contracts:
     default_room_height: 2.8
     # R25: 双引擎都按外包络（管径 + 声明保温）逐点/每50mm采样；0为完成面几何容差，不代表施工允许偏差。
     tolerance: 0
-    registered_conflicts: 45
+    # 2026-11-30 阶段 2 重标：45→27（净 −18，涉及路线 38→25、分区 16→14；双引擎一致）。几何按
+    # 参照重标后，吊顶分区（B4 重画 ceiling.yaml）与 MEP 路线（B2 路线随新几何落位）双双位移，
+    # verify:facts INFO「实算 27 处…涉及 25 条路线 / 14 个吊顶分区」与 verify:mep survey_dependent 桶
+    # 「ceiling_clearance_unverified ×27」两个引擎实算一致。授权来源＝本次几何重标本身（业主三方量房
+    # + 2026-11-29/30 裁定进仓）；DEC 体系已退役，无新 DEC 编号。**这是登记基数的同步，不是消音**：
+    # 契约的 severity/tolerance/三方对账结构一字未动，机器实算仍是唯一的裁判。
+    # **同步欠账（非本人名下）**：docs/mep-construction-guidance.md:15 的 §0 prose 仍写「低于降板完成面
+    # 的既有冲突 45 处」，该行必须同批改成 27——否则 verify:facts 的 count_mismatch（prose 45 ≠ 实算 27）
+    # 与 tests/server/mep-guidance-baseline.test.ts:260（prose 数 == registered_conflicts）依旧红；
+    # 若 B2 路线修复（verify:mep 当前 must_fix 191 条仍在修）再改动实算数，prose 与本行必须一起再同步。
+    registered_conflicts: 27
     # 2026-11-28 家具/走线委托实施：44→45（净 +1，涉及路线 37→38、分区 16 不变；双引擎一致）：夜灯插座 strong-light-entry-night-mid 由垫层 floor_branch_candidate 改走吊顶 conduit——末段由客厅北缘边吊 ceiling_living（完成面 2.52）2.55m 竖直下引至插座 0.30m，新增 1 处低于完成面 hit，属已登记①类「竖直下引至设备点位的末点」同类残留；该路由旧垫层段按 floor_branch 口径退出吊顶面比较、新吊顶段进入涉及集合，故涉及路线 37→38；儿童房书桌插座 strong-power-child 同批改走吊顶，其下引点 (2.90,3.00) 不在任何吊顶分区 footprint 内、不计入。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次家具/走线委托实施本身（用户 2026-11-28 委托助手按最佳实践定）。
     # 2026-11-28 9 条拍板实施：47→44（净 −3，涉及路线 39→37、分区 15→16；双引擎一致）：A2 冰箱专线改地面开槽 −2——旧吊顶路由的客卫带 1960mm 与餐厅西服务带 2010mm 两处 hit 随旧路由消失，新地面垫层路由按 floor_branch 口径退出吊顶面比较；A3 主卧弱电备用线改走入户门 −1——2.40m 降层步删除，走廊带 110mm hit 消失；B2 走廊吊顶拆分只改分区名——strong-light-bedrooms-parent-door 与 strong-light-entry-switch-corridor 各 1 处 hit 由 ceiling_main_corridor 转入新拆出的 ceiling_main_corridor_east，净 0；同批 shear_wall_penetration 16→15（A2 删 3 处客卫穿墙声明，其一为剪力墙穿点）。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次 9 条拍板实施本身（用户 2026-11-28 裁定）。
     # 2026-11-27 客卫门洞移至开发商口：47→47（净 0，涉及路线 39 不变、分区 15 不变；双引擎一致）：走廊开关 switch_corridor 由 w_gbath_east_open_vanity（沿位 0.435 越界）改挂南缘入口墙 w_gbath_south_entry（x=6.89，门东 jamb 外 0.21m），其竖直下引段由 (7.30,4.10) 移至 (6.89,4.08)——旧点在 ceiling_guest_bath 内（旧南缘 4.155 错伸入走廊带），新点在 ceiling_main_corridor 内；同批 ceiling_guest_bath 南缘随房间南缘 4.155→4.04 收回，(6.89,4.08) 不再触客卫吊顶——一处 hit 由客卫带转入走廊带，净 0，仍属已登记①类「竖直下引至设备点位的末点」同类残留。无标高改动；授权为本次客卫门洞移位本身（用户 2026-11-27 裁定）。
