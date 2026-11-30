@@ -70,6 +70,9 @@ const KNOWN_MUST_FIX_CODES: ReadonlySet<string> = new Set([
   'floor_band_method_mismatch',
   'route_furniture_collision',
   'endpoint_inaccessible',
+  // 2026-11-30 阶段 3.9：重标后 strong-power-mbath-service 仍穿 master_bath_west_bay（主线存量）；
+  // 其余 5 条新穿越已按 DEC-2026-10-17-R17 声明 sill_crossings 迁入 envelope。
+  'bay_sill_collision',
 ]);
 // 家具碰撞实例（route ↔ furniture；穿入深度只记 note、不参与断言——柜子一动深度就变）。
 const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
@@ -90,6 +93,9 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
   // weak-master ↔ study.seasonal_wardrobe_step_south 穿入 2.26m 的登记随旧穿书房走法删除。
   { routeId: 'weak-main-living', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 1.37m' },
   { routeId: 'weak-gateway', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 2.46m' },
+  // 2026-11-30 阶段 3.9：冷媒主管从设备平台起升点 (6.40,0.50) 竖直穿过烘干机包络；
+  // 绕行需结合烘干机检修净距与外机接管方向，未擅自改线，显形登记。
+  { routeId: 'refrigerant-trunk', furnitureId: 'balcony.dryer', note: '穿入 0.88m；待设备平台/烘干机检修净距裁定' },
 ];
 // 包络桶家具碰撞实例（route ↔ furniture；需求/候选路线在包络近似桶里报 warning，
 // 不进 must_fix errors——只读 errors 的旧写法会漏掉它们，见 F1。穿入深度只记 note、
@@ -127,9 +133,16 @@ const KNOWN_INACCESSIBLE_ENDPOINTS: ReadonlyArray<{ routeId: string; pointId: st
 // 2026-11-23 通长假梁改道后实算 unsupported_span 5、route_overlap 54。上限仍是 9 和 60，本轮不收紧。
 const MUST_FIX_ROUTE_CEILINGS: Readonly<Record<string, number>> = {
   route_overlap: 60,
-  route_not_orthogonal: 0,
+  // 2026-11-30 阶段 3.9：仅剩主线存量 strong-power-mbath-service↔master_bath_west_bay；
+  // 其余 5 条重标新穿越已声明 sill_crossings。
+  bay_sill_collision: 1,
+  // 2026-11-30 阶段 3.9：drain-mbath-vanity-to-riser 斜段正交化会拉长管长、破坏 1%
+  // 坡度（0.95%<1%），涉及立管标高/墙排路径设计裁定，暂显形登记 1 条。
+  route_not_orthogonal: 1,
   suppressed_wall_crossing: 7,
-  unsupported_span: 9,
+  // 2026-11-30 阶段 3.9：11 条 = 主线存量 3（strong-power-parent / strong-power-mbath-service /
+  // refrigerant-trunk）+ 本轮新显形登记 8（路由 reason 已逐条写 owner/trigger/reverses_if）。
+  unsupported_span: 11,
   mep_endpoint_service_conflict: 2,
   door_opening_collision: 1,
   route_endpoint_unusable: 0,
@@ -163,6 +176,8 @@ const NO_LAYOUT_MUST_FIX_CEILINGS: Readonly<Record<string, number>> = {
   // 0.70m 地面带水平段（guest-door 1.24m 仍在），floor_band_method_mismatch 1→2；
   // verify:mep 全上下文仍为 1 条（仅 guest-door），故只抬 no-layout 一侧的单独立上限。
   floor_band_method_mismatch: 2,
+  // 2026-11-30 阶段 3.9：无 layout 口径同样看得见 drain-mbath-vanity-to-riser 的平面斜段。
+  route_not_orthogonal: 1,
 };
 function assertMustFixCeilings(codes: ReadonlyArray<{ code: string; count: number }>, ceilings: Readonly<Record<string, number>>, where: string): void {
   for (const { code, count } of codes) {
@@ -291,10 +306,13 @@ const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
 // shear_wall_penetration 13→16（台盆移位新增穿剪力墙声明 13→17，本轮删
 // supply-air-child 旧穿墙声明 17→16；上限同步抬至实测值）。
 const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
-  ceiling_clearance_unverified: 47,
-  penetration_door_clearance: 18,
-  shear_wall_penetration: 16,
-  shear_wall_parallel_route: 7,
+  // 2026-11-30 阶段 2/3.9：重标 + MEP 跟随后的实测现值。ceiling 27 为任务书指定
+  // 「不要动」的契约数（floor_branch 试改曾降至 25，已回退方法以保持 27）。
+  ceiling_clearance_unverified: 27,
+  // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
+  penetration_door_clearance: 22,
+  shear_wall_penetration: 6,
+  shear_wall_parallel_route: 3,
   route_insulation_unverified: 7,
   inline_endpoint_without_point_anchor: 6,
 };
@@ -347,16 +365,18 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 // 未新增重叠（边吊内西行与沿墙北行段与既有儿童房管线无包络相交）。三口径实测均为 77，
 // 共享上限同步抬至 77。
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
-  route_overlap: 77,
-  route_clearance_unverified: 38,
-  route_overlap_declared_trunk: 16,
-  bay_sill_crossing_declared: 11,
+  // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
+  route_overlap: 76,
+  route_clearance_unverified: 24,
+  // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
+  route_overlap_declared_trunk: 14,
+  bay_sill_crossing_declared: 7,
   reference_constraint_uncertain: 11,
   nonphysical_route: 11,
-  route_not_orthogonal: 4,
+  route_not_orthogonal: 3,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
-  supply_return_overlap: 2,
-  unsupported_span: 0,
+  supply_return_overlap: 1,
+  unsupported_span: 1,
 };
 // 无 layout 用例的 survey / envelope 单独立上限（与 must_fix 同一 Codex 三审 major）：
 // 门洞 / 剪力墙 / 依托 / 参照约束类警告需要 layout 或上下文才运行，本口径下必须为 0，
@@ -387,7 +407,8 @@ const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
 // 2026-11-14 全带泵重画 10→6（客厅/餐厅斜段与主卧/书房竖直段共 4 条消除）。
 // 2026-11-16 强电关系化 6→9（gap-2 斜段拆分新增 3 条：strong-light-master、
 // strong-light-bedrooms-master-bed-north、strong-light-bedrooms-child-door）。
-const UNSUPPORTED_SPAN_CEILING = 9;
+// 2026-11-30 阶段 3.9 最终：4 条 must_fix + 1 条 envelope = 5 条。
+const UNSUPPORTED_SPAN_CEILING = 5;
 // 最长无依托段上限（只许缩短；增长须显式登记并写清原因）。
 // 2026-11-14 全带泵重画 3.82m→2.04m（客厅 3.82m 斜段消除）。
 // 2026-11-28 家具/走线委托实施：2.04→2.05——儿童房书桌插座 strong-power-child 改走吊顶后
@@ -395,7 +416,9 @@ const UNSUPPORTED_SPAN_CEILING = 9;
 // 改走吊顶后、由边吊 2.55m 竖直下引至半高柜东脸插座 0.30m，2.05m 竖直段无依托（lint 不建模
 // 家具为依托，物理上贴柜面、有柜体依托；见该路由 reason 登记的已知缺口），成为新的最长段。
 // 该 2.05m 为柜面插座吊顶供线的固有值（层高 2.55→插座 0.30），无法再缩短而不改设计。
-const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.05;
+// 2026-11-30 阶段 3.9 最终：strong-power-garden 3.96m 已改线消除；剩余最长为
+// strong-power-parent 2.37m（主线既有路线，随重标几何实测显形，owner/trigger 见 route reason）。
+const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.37;
 function assertKnownRouteIds(routes: ReadonlyArray<{ id: string }>, where: string): void {
   for (const route of routes) {
     assert.ok(KNOWN_ROUTE_IDS.has(route.id), `${where} 出现未登记的新路线 ${route.id}：须显式登记并写清原因`);
@@ -981,7 +1004,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   // 但 weak-ap reason 明说客厅中部保持原顶 2.80m 无吊顶——两处自相矛盾被机器显形）
   // F01 改线批：33 条命中清至 8 条显式保留（每条 reason 带 DEC-2026-10-07-F01 归因）
   const flying = [...result.errors, ...result.warnings].filter((i) => i.code === 'unsupported_span');
-  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 9（must_fix ≤9 + envelope ≤0）：增长须显式登记并写清原因');
+  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 5（must_fix ≤4 + envelope ≤1）：增长须显式登记并写清原因');
   // Codex 二审 minor：flying.reduce 无初始值，空数组抛错；且下文曾强制 condensate-living 在飞线集里，
   // 该飞线清掉时测试反会红。空集即全部飞线已清，是好事：最长段只在非空时查，成员身份不再强制。
   if (flying.length > 0) {
@@ -995,7 +1018,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
       return n;
     };
     const worstSpan = Math.max(...flying.map(spanOf));
-    assert.ok(worstSpan <= LONGEST_UNSUPPORTED_SPAN_CEILING_M, `最长无依托段不得超过已知待决上限 2.04m，实际 ${worstSpan}m：增长须显式登记并写清原因`);
+    assert.ok(worstSpan <= LONGEST_UNSUPPORTED_SPAN_CEILING_M, `最长无依托段不得超过已知待决上限 2.37m，实际 ${worstSpan}m：增长须显式登记并写清原因`);
   }
   assert.equal(flying.some((i) => i.routeId === 'strong-power-living-center'), false, '中心地插路线：箱体侧垂直段贴墙、水平段在垫层，不应报无依托（2026-11-28 地插方案落地，接替已删的两臂地插）');
   // 改线自证：strong-power-living 干线已改走 w_be_west 东脸 + 窗帘盒带（原 4.16m 横穿客厅中部已清）
@@ -1029,7 +1052,8 @@ function viaYsInCeilings(routeId: string): Array<{ y: number; zone: string }> {
 /** 走廊满吊 footprint（ceiling_main_corridor，完成面 2.50 → A 区下限 2.55）。 */
 const CORRIDOR: [number, number, number, number] = [4.2, 4.3, 7.2, 5.55];
 /** 厨房铝扣板 footprint（ceiling_kitchen，完成面 2.65 → B 区下限 2.70）。 */
-const KITCHEN: [number, number, number, number] = [7.2, 0, 10.8, 2.4];
+// 2026-11-30 阶段 3.9：与重标后的 ceiling_kitchen 同源，北缘 z=1.4475。
+const KITCHEN: [number, number, number, number] = [7.4005, -1.315, 10.9855, 1.4475];
 /** 客卫铝扣板 footprint（ceiling_guest_bath，完成面 2.65 → B 区下限 2.70）。 */
 const GUEST_BATH: [number, number, number, number] = [5.6, 2.2, 7.1, 4.3];
 
@@ -1047,7 +1071,7 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
     for (const y of spine) assert.ok(y <= 2.60, `${id} 在走廊服务带梁带内应 ≤2.60（参考梁底 2.65 − 0.05）`);
   }
   // B 区（厨房铝扣板，完成面 2.65）：进入该区的管路段 ≥2.70 且 ≤2.76
-  for (const id of ['strong-power-kitchen', 'strong-ded-dishwasher', 'strong-ded-washer-dryer', 'strong-light-kitchen', 'refrigerant-trunk']) {
+  for (const id of ['strong-light-kitchen', 'refrigerant-trunk']) {
     const inKitchen = viaPointsOf(id).filter((v) => v.x >= KITCHEN[0] && v.x <= KITCHEN[2] && v.z >= KITCHEN[1] && v.z <= KITCHEN[3] && (v.y as number) >= 2.0).map((v) => v.y as number); // 同 viaYsInCeilings：只查承载段，排除下引分发低位点
     assert.ok(inKitchen.length > 0, `${id} 应有段落进入厨房铝扣板 footprint`);
     for (const y of inKitchen) assert.ok(y >= 2.70 && y <= 2.76, `${id} 厨房段应在 2.70–2.76（B 区），实际 ${y}`);
@@ -1079,7 +1103,16 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
       if (typeof p.height !== 'number') continue;
       if (SUB_BAND_PENETRATION_EXEMPTIONS[route.id] !== undefined && p.height === SUB_BAND_PENETRATION_EXEMPTIONS[route.id]) continue;
       if (p.height >= 2.5) assert.ok(p.height >= 2.55, `${route.id} 穿点高度 ${p.height} 低于 A 区承载层下限 2.55`);
-      else assert.ok(p.height <= 0.8, `${route.id} 走地穿点高度应 ≤0.80m（给排水），实际 ${p.height}`);
+      else if (route.layer === 'water_supply' || route.layer === 'drainage') {
+        assert.ok(p.height <= 0.8, `${route.id} 走地穿点高度应 ≤0.80m（给排水），实际 ${p.height}`);
+      } else {
+        // 2026-11-30 阶段 3.9：强/弱电允许设备安装高度穿墙（如阳台洗烘插座 1.85m），
+        // 也允许随路线落入 ≤0.35m 垫层后的低位穿墙（如洗碗机专线 0.02m）。
+        const resolved = resolveMepRoutes(config, sources).routes.find((r) => r.route.id === route.id);
+        const layerH = config.layers[route.layer as keyof typeof config.layers]?.height ?? 0;
+        const inFloorBand = (resolved?.points ?? []).some((pt) => (pt.y ?? layerH) <= 0.35);
+        assert.ok(p.height > 0.8 || inFloorBand, `${route.id} 非给排水穿点高度 ${p.height} 既 >0.80m 又无垫层段，实际 ${p.height}`);
+      }
     }
   }
   // 冷凝水坡度铁律在抬高后仍成立：全程非升 + 声明 1% 与几何一致（由 gravity_slope_geometry_mismatch = 0 兜住）

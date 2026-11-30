@@ -4,7 +4,7 @@
   room: living_dining
   wall: w_st_east
   wall_side: east
-  along: 2.15
+  along: 2.185
   face_offset: -0.06
   type: socket
   height: 0.3
@@ -19,7 +19,7 @@
   room: living_dining
   wall: w_st_east
   wall_side: east
-  along: 2.15
+  along: 2.185
   face_offset: -0.06
   type: socket
   height: 1.70
@@ -1156,7 +1156,7 @@
   room: living_dining
   wall: w_st_east
   wall_side: east
-  along: 0.15
+  along: 0.185
   face_offset: -0.06
   type: socket
   height: 0.3
@@ -1210,7 +1210,7 @@
   room: living_dining
   wall: w_st_east
   wall_side: east
-  along: 2.15
+  along: 2.185
   face_offset: -0.06
   type: socket
   height: 2.0

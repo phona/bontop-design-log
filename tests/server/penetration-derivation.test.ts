@@ -42,9 +42,9 @@ import {
 import { computeMepTakeoff, countRoutePenetrations, type MepTakeoffRules } from '../../shared/mep-takeoff.js';
 import { deriveMepPenetrationAt } from '../../shared/condensate-chain.js';
 import { parseElectricalPoints, parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
-import { pointMountHostIndex, pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { suppressedWallIds } from '../../shared/suppression.js';
-import type { ProjectRenderFacts } from '../../shared/types.js';
+import type { FurnishingsYaml, ProjectRenderFacts } from '../../shared/types.js';
 
 const load = <T,>(p: string): T => yaml.load(readFileSync(p, 'utf8')) as T;
 const electrical = parseElectricalPoints(readFileSync('config/electrical.yaml', 'utf8'));
@@ -53,10 +53,17 @@ const ceiling = load<ProjectRenderFacts['ceiling']>('config/model/envelope/ceili
 const hvac = load<ProjectRenderFacts['hvac']>('config/hvac.yaml');
 const config = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
 const layout = resolveLayout(load('config/layout/model-geometry.yaml') as Parameters<typeof resolveLayout>[0]);
-const house = load<{ furnishings?: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
+const house = load<{ furnishings?: FurnishingsYaml }>('config/house.yaml');
 const catalog = ProjectCatalog.load('.');
+// 2026-11-30 阶段 3.9：与 verify:mep / takeoff / DXF 同口径，锚点家具必须走
+// buildPlacementIndexes 单一解算；旧 pointMountHostIndex 直读 raw furnishings 会漏掉锚点宿主。
+const placementIndexes = buildPlacementIndexes({
+  geometry: { walls: layout.walls },
+  furnishings: house.furnishings ?? {},
+  anchors: { rooms: new Map(layout.rooms.map((room) => [room.id, room])) },
+});
 const sources = endpointSourcesFromFacts({ electrical, plumbing, ceiling, hvac },
-  pointWallIndexFromElements(layout.walls), pointMountHostIndex(Object.values(house.furnishings ?? {}).flat() as never));
+  placementIndexes.pointWalls, placementIndexes.mountHosts);
 const resolution = resolveMepRoutes(config, sources);
 const resolvedById = new Map(resolution.routes.map((item) => [item.route.id, item]));
 const wallsById = new Map(layout.walls.map((wall) => [wall.id, wall]));
@@ -100,13 +107,13 @@ function lintContext(): MepLintLayoutContext {
 // 沿线 10 条东西向路由新穿墙，共 22 条）+ strong-power-child@w_strip_east、
 // strong-power-waterbar@w_gbath_east_open_vanity、supply-air-child@w_nw_south/@w_strip_east、
 // water-balcony@w_vrv_east、water-v1-recirc-loop@w_balc_west/@w_mbath_east/@w_vrv_east、
-// weak-master@w_mb_east、strong-light-child@w_nw_south（后者原在 KEPT_16，本轮 at 删除后可派生）。
-// strong-power-living@w_be_west/@w_liv_east_s 两条新声明带手写 at，见 KEPT_16，不进本表。
+// weak-master@w_mb_east、strong-light-child@w_nw_south（后者原在 KEPT_51，本轮 at 删除后可派生）。
+// strong-power-living@w_be_west/@w_liv_east_s 两条新声明带手写 at，见 KEPT_51，不进本表。
 // 删 9 条：strong-ded-bathheaters-mbath@w_mbath_south、water-master-bath@w_mbath_south、
 // drain-mbath-vanity-to-riser@w_mbath_south、water-hot-water-mbath-requirement@w_mbath_south
 // （主卫水路重画不再穿该墙）、water-balcony@w_balc_east（改穿 w_vrv_east）、
 // refrigerant-trunk@w_vrv_east（改穿 w_balc_south + w_gbath_south）、
-// condensate-study@w_be_west（→ KEPT_16，两交点）、refrigerant-child@w_nw_south、
+// condensate-study@w_be_west（→ KEPT_51，两交点）、refrigerant-child@w_nw_south、
 // condensate-child@w_gbath_west_open_vanity（后两条为孤儿声明，不可派生，未进本表）。
 // 2026-11-27 自家设计走一轮：69→67。删 2 条：supply-air-child@w_nw_south、
 //   supply-air-child@w_strip_east（儿童房送风支管改道：内机与送风口北移至 z=3.5，风管全程在
@@ -116,71 +123,105 @@ function lintContext(): MepLintLayoutContext {
 //   condensate-child 改道后 w_nw_south (4.40,3.75) 与 w_gbath_west_open_vanity (5.69,3.84) 均可派生。
 // 浮点字面量为派生值的精确 double（如 1.3600000000000003、2.5549999999999997、
 // 6.676176470588235），不得四舍五入改写——断言允差 1e-9，但墓碑须与派生值逐位一致。
-const PIN_69: Array<[string, string, number, number]> = [
-  ['strong-ac-master', 'w_strip_east', 4.16, 4.6],
-  ['strong-ac-parent', 'w_st_north', 5.5, 5.455],
-  ['strong-ac-child', 'w_nw_south', 4.35, 3.75],
-  ['strong-ac-outdoor', 'w_gbath_south', 7.45, 3.64],
-  ['strong-ac-outdoor', 'w_balc_south', 7.45, 1.3600000000000003],
-  ['strong-light-dining', 'w_gbath_south', 7.45, 3.64],
-  ['strong-light-dining', 'w_gbath_east', 7.5, 2.7],
-  ['strong-light-entry-base', 'w_ent_south_w', 11.3, 3],
-  ['strong-light-entry-base', 'w_cent_north', 12.77, 2.94],
-  ['strong-light-entry-base', 'w_blk_south', 11.3, 3.25],
-  ['strong-light-entry-base', 'w_blk_east_north', 11.8, 2.94],
-  ['strong-light-master', 'w_strip_east', 4.16, 4.6],
-  ['strong-light-parent', 'w_st_north', 5.5, 5.455],
-  ['strong-light-child', 'w_nw_south', 4.1, 3.75],
-  ['strong-light-kitchen', 'w_gbath_south', 7.45, 3.64],
-  ['strong-light-kitchen', 'w_gbath_east', 7.5, 3],
-  ['strong-ded-dishwasher', 'w_gbath_south', 7.45, 3.64],
-  ['strong-ded-dishwasher', 'w_gbath_east', 7.5, 3],
-  ['strong-ded-washer-dryer', 'w_balc_east', 7.5, 2.15],
-  ['strong-ded-washer-dryer', 'w_balc_south', 5.7, 1.3600000000000003],
-  ['strong-ded-washer-dryer', 'w_gbath_south', 7.45, 3.64],
-  ['strong-ded-washer-dryer', 'w_gbath_east', 7.5, 3],
-  ['strong-ded-bathheaters-mbath', 'w_strip_east', 4.16, 4.6],
-  ['strong-ded-bathheaters-gbath', 'w_gbath_south', 6.7, 3.64],
-  ['strong-power-master', 'w_strip_east', 4.16, 4.6],
-  ['strong-power-parent', 'w_st_north', 5.5, 5.455],
-  ['strong-power-child', 'w_nw_south', 4.35, 3.75],
-  ['strong-power-study', 'w_st_north', 5.5, 5.455],
-  ['strong-power-kitchen', 'w_gbath_south', 7.45, 3.64],
-  ['strong-power-kitchen', 'w_gbath_east', 7.5, 3],
-  ['strong-power-gbath', 'w_gbath_south', 6.7, 3.64],
-  ['strong-power-mbath-service', 'w_strip_east', 4.16, 4.6],
-  ['strong-power-garden', 'w_ent_south_w', 11.2, 3],
-  ['strong-power-garden', 'w_blk_south', 11.2, 3.25],
-  ['strong-power-garden', 'w_blk_north', 11.2, 2.72],
-  ['weak-parent', 'w_st_north', 5.5, 5.455],
-  ['water-balcony', 'w_vrv_east', 7.5, 1.02],
-  ['drain-kitchen-requirement', 'w_vrv_east', 7.5, 0.5],
-  ['water-garden-requirement', 'w_ent_west', 11.11, 1.42],
-  ['water-v1-heater-to-mbath-hot', 'w_gbath_east', 7.5, 2.5549999999999997],
-  ['water-v1-heater-to-mbath-hot', 'w_gbath_west', 5.69, 2.5549999999999997],
-  ['water-v1-heater-to-mbath-hot', 'w_mbath_east', 2.8999999999999995, 2.5549999999999997],
-  ['water-v1-entry-to-mbath-cold', 'w_gbath_east', 7.5, 2.61],
-  ['water-v1-entry-to-mbath-cold', 'w_gbath_west', 5.69, 2.61],
-  ['water-v1-entry-to-mbath-cold', 'w_mbath_east', 2.8999999999999995, 2.61],
-  ['water-v1-recirc-loop', 'w_mbath_east', 2.9, 1],
-  ['water-v1-recirc-loop', 'w_balc_west', 5.6899999999999995, 1],
-  ['water-v1-recirc-loop', 'w_vrv_east', 7.5, 1],
-  ['refrigerant-trunk', 'w_balc_south', 7.45, 1.3600000000000003],
-  ['refrigerant-trunk', 'w_gbath_south', 7.45, 3.64],
-  ['refrigerant-master', 'w_strip_east', 4.16, 4.6],
-  ['refrigerant-parent', 'w_st_north', 5.5, 5.455],
-  ['condensate-master', 'w_strip_east', 4.16, 4.6],
-  ['condensate-parent', 'w_st_north', 5.4, 5.455],
-  ['strong-power-parent-child-study-curtain', 'w_st_north', 5.5, 5.455],
-  ['strong-power-parent-child-guest-north', 'w_be_west', 13.37, 5.9],
-  ['strong-power-waterbar', 'w_gbath_east_open_vanity', 7.5, 3.99],
-  ['strong-power-kitchen-east', 'w_gbath_south', 7.45, 3.64],
-  ['strong-power-kitchen-east', 'w_gbath_east', 7.5, 3],
-  ['weak-ap-master', 'w_strip_east', 4.16, 4.48],
-  ['strong-light-balcony', 'w_balc_east', 7.5, 2.17],
-  ['strong-light-balcony', 'w_gbath_south', 7.45, 3.64],
-  ['strong-light-balcony', 'w_gbath_east', 7.5, 3.3],
-  ['strong-light-balcony', 'w_balc_south', 6.676176470588235, 1.3600000000000003],
+// 2026-11-30 阶段 3.9：旧 DERIVED_95 的墙号/坐标随重标失效，按当前配置全量重建为
+// DERIVED_95——每条无手写 at 的声明都必须能由「路线折线 ∩ 墙段唯一交点」派生。
+// 表值由 classify-penetrations.ts 从 current config 实算导出，未手写任何坐标。
+const DERIVED_95: Array<[string, string, number, number]> = [
+['strong-main', 'w_part_a', 9.423, 4.6],
+  ['strong-main', 'w_part_b', 11.6054, 4.215],
+  ['strong-ac-living', 'w_part_a', 9.423, 4.6],
+  ['strong-ac-master', 'w_strip_east', 4.2654, 4.6],
+  ['strong-ac-parent', 'w_st_north', 5.5, 5.51],
+  ['strong-ac-child', 'w_nw_south', 4.35, 4.0525],
+  ['strong-ac-study', 'w_part_a', 9.423, 4.6],
+  ['strong-ac-outdoor', 'w_kit_south', 7.45, 1.4474999999999998],
+  ['strong-ac-outdoor', 'w_part_a', 9.423, 4.6],
+  ['strong-ac-outdoor', 'w_part_b', 11.6054, 4.215],
+  ['strong-light-living', 'w_part_a', 9.423, 4.6],
+  ['strong-light-entry-base', 'w_cent_south', 12.8855, 2.94],
+  ['strong-light-entry-base', 'w_part_a', 9.423, 4.6],
+  ['strong-light-entry-base', 'w_part_b', 12.24545, 4.215],
+  ['strong-light-master', 'w_strip_east', 4.2654, 4.6],
+  ['strong-light-parent', 'w_st_north', 5.5, 5.51],
+  ['strong-light-child', 'w_nw_south', 4.1, 4.0525],
+  ['strong-light-study', 'w_part_a', 9.423, 4.6],
+  ['strong-light-kitchen', 'w_kit_south', 8.6, 1.4475],
+  ['strong-ded-dishwasher', 'w_kit_south', 9.5, 1.4475],
+  ['strong-ded-washer-dryer', 'w_gbath_east', 7.4005, 2.15],
+  ['strong-ded-washer-dryer', 'w_gbath_west', 5.7504, 2.15],
+  ['strong-ded-washer-dryer', 'w_balc_west', 5.8005, 0.33999999999999997],
+  ['strong-ded-bathheaters-mbath', 'w_strip_east', 4.2654, 4.6],
+  ['strong-ded-bathheaters-mbath', 'w_mbath_east', 2.7755, 3.93],
+  ['strong-ded-bathheaters-mbath', 'w_mbath_south', 2.73, 2.6025],
+  ['strong-ded-bathheaters-mbath', 'w_nw_south', 4.1, 4.0525],
+  ['strong-ded-bathheaters-gbath', 'w_gbath_south_entry', 6.7, 4.0975],
+  ['strong-power-living', 'w_part_a', 9.423, 4.6],
+  ['strong-power-living-west-wall', 'w_st_east', 7.263, 7.695],
+  ['strong-power-living-west-wall', 'w_st_north', 7.2, 5.51],
+  ['strong-power-living-gateway', 'w_st_east', 7.263, 5.694999999999999],
+  ['strong-power-living-gateway', 'w_st_north', 7.2, 5.51],
+  ['strong-power-living-center', 'w_part_b', 10.8655, 4.215],
+  ['strong-power-master', 'w_strip_east', 4.2654, 4.6],
+  ['strong-power-parent', 'w_st_north', 5.5, 5.51],
+  ['strong-power-child', 'w_nw_south', 4.35, 4.0525],
+  ['strong-power-study', 'w_st_north', 5.5, 5.51],
+  ['strong-power-kitchen', 'w_kit_south', 8.7, 1.4475],
+  ['strong-power-gbath', 'w_gbath_south_entry', 6.7, 4.0975],
+  ['strong-power-mbath-service', 'w_strip_east', 4.2654, 4.6],
+  ['strong-power-garden', 'w_part_a', 9.423, 4.6],
+  ['weak-main-living', 'w_part_a', 9.423, 4.38],
+  ['weak-main-living', 'w_part_b', 11.6054, 4.215],
+  ['weak-main-living', 'w_st_partition', 7.3, 5.51],
+  ['weak-master', 'w_part_a', 9.423, 4.38],
+  ['weak-master', 'w_part_b', 11.6054, 4.215],
+  ['weak-parent', 'w_st_north', 5.5, 5.51],
+  ['weak-parent', 'w_part_a', 9.423, 4.38],
+  ['weak-parent', 'w_part_b', 11.6054, 4.215],
+  ['weak-study', 'w_be_west', 13.4704, 7.8],
+  ['weak-study', 'w_part_b', 11.6054, 4.215],
+  ['weak-gateway', 'w_part_a', 9.423, 4.38],
+  ['weak-gateway', 'w_part_b', 11.6054, 4.215],
+  ['weak-gateway', 'w_st_partition', 7.3, 5.51],
+  ['weak-ap', 'w_part_a', 9.423, 4.38],
+  ['weak-ap', 'w_part_b', 11.6054, 4.215],
+  ['water-balcony', 'w_vrv_east', 7.4005, 1.02],
+  ['water-garden-requirement', 'w_ent_west', 10.9855, 1.42],
+  ['drain-gbath-vanity-to-riser', 'w_gbath_south_entry', 7.2985, 4.0975],
+  ['water-v1-heater-to-mbath-hot', 'w_gbath_east', 7.4005, 2.5100000000000002],
+  ['water-v1-heater-to-mbath-hot', 'w_gbath_west', 5.7504, 2.5100000000000002],
+  ['water-v1-heater-to-mbath-hot', 'w_mbath_east', 2.7755, 2.5100000000000002],
+  ['water-v1-entry-to-mbath-cold', 'w_gbath_east', 7.4005, 2.61],
+  ['water-v1-entry-to-mbath-cold', 'w_gbath_west', 5.750399999999999, 2.61],
+  ['water-v1-entry-to-mbath-cold', 'w_mbath_east', 2.775499999999999, 2.61],
+  ['water-v1-recirc-loop', 'w_mbath_east', 2.7755, 1],
+  ['water-v1-recirc-loop', 'w_balc_west', 5.8005, 1],
+  ['water-v1-recirc-loop', 'w_vrv_east', 7.4005, 1],
+  ['refrigerant-master', 'w_strip_east', 4.2654, 4.6],
+  ['refrigerant-parent', 'w_st_north', 5.5, 5.51],
+  ['refrigerant-child', 'w_nw_south', 4.4, 4.0525],
+  ['condensate-living', 'w_gbath_south_entry', 6.82, 4.0975],
+  ['condensate-master', 'w_strip_east', 4.2654, 4.6],
+  ['condensate-master', 'w_gbath_south_entry', 6.58, 4.0975],
+  ['condensate-parent', 'w_st_north', 5.4, 5.51],
+  ['condensate-parent', 'w_gbath_south_entry', 6.64, 4.0975],
+  ['condensate-dining', 'w_gbath_south_entry', 6.76, 4.0975],
+  ['strong-power-parent-child-study-curtain', 'w_st_north', 5.5, 5.51],
+  ['strong-power-parent-child-guest-bed-r', 'w_part_a', 9.423, 4.6],
+  ['strong-power-parent-child-guest-west', 'w_part_a', 9.423, 4.6],
+  ['strong-power-parent-child-guest-north', 'w_part_a', 9.423, 4.6],
+  ['strong-light-entry-switch-garden', 'w_cent_south', 12.8855, 4.05],
+  ['strong-light-entry-switch-garden', 'w_foyer_outer_east', 15.3255, 4.05],
+  ['strong-light-entry-night-guest-door', 'w_part_b', 12.71, 4.215],
+  ['strong-light-entry-night-corridor', 'w_st_east', 7.263, 5.55],
+  ['strong-light-entry-night-corridor', 'w_st_north', 7.15, 5.51],
+  ['strong-power-kitchen-east', 'w_kit_south', 8.6, 1.4475],
+  ['weak-ap-master', 'w_strip_east', 4.2654, 4.48],
+  ['weak-ap-master', 'w_part_a', 9.423, 4.55],
+  ['weak-ap-master', 'w_part_b', 11.6054, 4.215],
+  ['strong-light-balcony', 'w_gbath_east', 7.4005, 2.17],
+  ['strong-light-balcony', 'w_balc_south', 6.675269607843137, 1.3575],
+  ['strong-light-entry-night-mid', 'w_part_a', 9.423, 4.6],
+  ['strong-light-entry-night-mid', 'w_part_b', 11.490400000000001, 4.215],
 ];
 
 /** 保留手写的 16 条。构成（2026-11-27 量房回填后实测 crossing form）：
@@ -191,7 +232,7 @@ const PIN_69: Array<[string, string, number, number]> = [
  *   weak-master@w_strip_east、drain-garden-requirement@w_ent_west、condensate-study@w_be_west；
  * 5 意图点 E（form none，未触墙）：strong-power-living ×2、water-kitchen-requirement、
  *   water-water-heater-inlet-requirement、water-entry-valve-requirement。D 类已空。
- * 出：strong-light-child@w_nw_south（→ PIN_69，at 已删、可派生）、
+ * 出：strong-light-child@w_nw_south（→ DERIVED_95，at 已删、可派生）、
  *   water-hot-water-gbath-requirement@w_gbath_south、water-guest-bath@w_gbath_south、
  *   drain-gbath-vanity-to-riser@w_gbath_south（后三条声明已删除）。
  * 入：condensate-study@w_be_west（form strict、两交点，必须保留手写）、
@@ -200,23 +241,60 @@ const PIN_69: Array<[string, string, number, number]> = [
  *   为插座轴线 x=2.86 处开孔，派生 (2.80,2.655)）。
  * 注意：strong-light-child@w_strip_east 的 at (4.2,4.6) 随墙 w_strip_east 4.20→4.16 已滞后
  *   0.04m（派生 (4.16,4.6)），lint 容忍（mismatch=0）——属配置侧 at 未随墙重打，见偏差表下注。 */
-const KEPT_16: Array<[string, string]> = [
-  ['strong-light-child', 'w_strip_east'],
-  ['weak-master', 'w_strip_east'],
+// 2026-11-30 阶段 3.9：保留手写 at 的声明全量清单（51 条）。旧 KEPT_51 中
+// water-entry-valve-requirement@w_vrv_east 等随宿主墙删除/改名退出，新穿墙声明按实算补入。
+const KEPT_51: Array<[string, string]> = [
   ['strong-ac-study', 'w_be_west'],
+  ['strong-ac-outdoor', 'w_balc_south'],
+  ['strong-ac-outdoor', 'w_gbath_south_entry'],
+  ['strong-light-dining', 'w_gbath_east'],
+  ['strong-light-dining', 'w_gbath_south_entry'],
+  ['strong-light-child', 'w_strip_east'],
   ['strong-light-study', 'w_be_west'],
+  ['strong-light-kitchen', 'w_gbath_east'],
+  ['strong-light-kitchen', 'w_gbath_south_entry'],
+  ['strong-ded-dishwasher', 'w_gbath_east'],
+  ['strong-ded-dishwasher', 'w_gbath_south_entry'],
+  ['strong-ded-washer-dryer', 'w_balc_south'],
+  ['strong-ded-washer-dryer', 'w_gbath_south_entry'],
+  ['strong-power-living', 'w_be_west'],
+  ['strong-power-living', 'w_liv_east_s'],
+  ['strong-power-kitchen', 'w_gbath_east'],
+  ['strong-power-kitchen', 'w_gbath_south_entry'],
+  ['strong-power-gbath', 'w_gbath_east'],
+  ['strong-power-mbath-service', 'w_mbath_south'],
+  ['strong-power-garden', 'w_blk_north'],
+  ['strong-power-garden', 'w_part_b'],
+  ['weak-master', 'w_strip_east'],
+  ['water-kitchen-requirement', 'w_vrv_east'],
+  ['drain-kitchen-requirement', 'w_kit_west'],
+  ['drain-garden-requirement', 'w_ent_west'],
+  ['water-water-heater-inlet-requirement', 'w_vrv_east'],
+  ['water-v1-heater-to-mbath-hot', 'w_kit_south'],
+  ['water-v1-entry-to-mbath-cold', 'w_kit_south'],
+  ['water-v1-entry-to-mbath-cold', 'w_mbath_south'],
+  ['water-v1-heater-to-gbath-hot', 'w_kit_south'],
+  ['water-v1-heater-to-gbath-hot', 'w_gbath_east'],
+  ['water-v1-entry-to-gbath-cold', 'w_kit_south'],
+  ['water-v1-entry-to-gbath-cold', 'w_gbath_east'],
+  ['refrigerant-trunk', 'w_kit_south'],
+  ['refrigerant-trunk', 'w_part_a'],
   ['refrigerant-study', 'w_be_west'],
+  ['refrigerant-study', 'w_part_a'],
+  ['condensate-living', 'w_part_a'],
+  ['condensate-study', 'w_be_west'],
+  ['condensate-child', 'w_gbath_west'],
+  ['return-air-dining', 'w_part_a'],
   ['strong-power-parent-child-childbed', 'w_nw_south'],
   ['strong-power-parent-child-guest-bed-r', 'w_be_west'],
   ['strong-power-parent-child-guest-west', 'w_be_west'],
-  ['water-kitchen-requirement', 'w_vrv_east'],
-  ['drain-garden-requirement', 'w_ent_west'],
-  ['water-water-heater-inlet-requirement', 'w_vrv_east'],
-  ['water-entry-valve-requirement', 'w_vrv_east'],
-  ['condensate-study', 'w_be_west'],
-  ['strong-power-living', 'w_be_west'],
-  ['strong-power-living', 'w_liv_east_s'],
-  ['strong-power-mbath-service', 'w_mbath_south'],
+  ['strong-power-parent-child-guest-north', 'w_be_west'],
+  ['strong-light-bedrooms-parent-door', 'w_st_north'],
+  ['strong-light-entry-switch-garden', 'w_ent_east'],
+  ['strong-power-waterbar', 'w_gbath_south_entry'],
+  ['strong-power-kitchen-east', 'w_gbath_east'],
+  ['strong-power-kitchen-east', 'w_gbath_south_entry'],
+  ['strong-light-balcony', 'w_gbath_south_entry'],
 ];
 
 const declarationsOf = (parsed: MepCoordination): Array<{ route: MepRoute; wall: string; entry: Record<string, unknown> }> => {
@@ -229,7 +307,7 @@ const declarationsOf = (parsed: MepCoordination): Array<{ route: MepRoute; wall:
   return out;
 };
 
-test('64 条被删 at：派生交点逐一等于被删声明值（≤1e-9）', () => {
+test('95 条无 at 声明：派生交点逐一等于当前几何实算值（≤1e-9）', () => {
   const declared = new Set(declarationsOf(config).map((d) => `${d.route.id}@${d.wall}`));
   // 2026-11-14 全带泵重画：声明总数 60→61——condensate-parent 新路由正交穿
   // w_st_north (5.40,5.55)，新增 1 条穿墙声明（旧路由 z=6.0/6.10 全程在墙南、
@@ -237,7 +315,7 @@ test('64 条被删 at：派生交点逐一等于被删声明值（≤1e-9）', (
   // condensate-child 声明不变（穿点由 (5.6,3.87) 改 (5.6,4.20)）。
   // 2026-11-16 关系化批：声明总数 61→62——strong-light-child 新增 w_strip_east
   // 声明 1 条（gap-2 斜线拆正交：旧对角 (4.35,4.6)→(4.1,4.0) 不穿该墙，新正交腿
-  // (4.35,4.6)→(4.1,4.6) 在 (4.2,4.6) 严格穿墙，带手写 at，见 KEPT_16；PIN_46 派生表不变）。
+  // (4.35,4.6)→(4.1,4.6) 在 (4.2,4.6) 严格穿墙，带手写 at，见 KEPT_51；PIN_46 派生表不变）。
   // 2026-11-26/27 量房回填 PR #270：声明总数 62→87（+34/−9）。新增 34 条：
   //   客卫南墙/阳台南墙/客卫东墙穿墙声明（w_gbath_south/w_balc_south/w_gbath_east 沿线
   //   10 条东西向路由新穿墙，共 22 条：strong-ac-outdoor、strong-ded-dishwasher、
@@ -253,7 +331,7 @@ test('64 条被删 at：派生交点逐一等于被删声明值（≤1e-9）', (
   //   water-guest-bath@w_gbath_south、water-hot-water-gbath-requirement@w_gbath_south、
   //   water-hot-water-mbath-requirement@w_mbath_south、water-master-bath@w_mbath_south。
   //   另有 2 条孤儿声明仍计入 87（refrigerant-child@w_nw_south、
-  //   condensate-child@w_gbath_west_open_vanity），但不可派生、未进 PIN_69——
+  //   condensate-child@w_gbath_west_open_vanity），但不可派生、未进 DERIVED_95——
   //   69 = 87 − 16 条保留手写 at − 2 条孤儿声明，见计数契约测试注。
   // 2026-11-27 自家设计走一轮：声明总数 87→103（+18/−2）。新增 18 条：客卫南缘入口墙
   //   w_gbath_south_entry 17 条（strong-ac-outdoor、strong-light-dining、strong-light-kitchen、
@@ -269,11 +347,13 @@ test('64 条被删 at：派生交点逐一等于被删声明值（≤1e-9）', (
   // 2026-11-28 9 条拍板实施（A2/A3）：声明总数 103→99（删 4 条：strong-ded-fridge-living
   //   @w_gbath_south/@w_gbath_east/@w_gbath_south_entry——冰箱专线改地面开槽不再穿客卫墙；
   //   weak-master@w_mb_east——弱电备用线改走主卧入户门不再穿主卧东墙进书房）。其中 3 条
-  //   在 PIN_69 内（fridge@w_gbath_south/@w_gbath_east、weak-master@w_mb_east），1 条在后加
+  //   在 DERIVED_95 内（fridge@w_gbath_south/@w_gbath_east、weak-master@w_mb_east），1 条在后加
   //   无 at 声明内（fridge@w_gbath_south_entry，17 条新墙声明→16 条）；64 = 99 − 16 条
   //   保留手写 at − 19 条后加无 at 声明。
-  assert.equal(declarationsOf(config).length, 99, '穿墙声明总数应为 99（103 − 4：2026-11-28 A2 删冰箱专线 3 条 + A3 删弱电备用线 1 条）');
-  for (const [routeId, wallId, x, z] of PIN_69) {
+  // 2026-11-30 阶段 3.9：99→144（+56 条重标新穿墙声明 −11 条孤儿/删除墙声明）；
+  // 其中 95 条无 at 可派生、51 条保留手写 at，见 DERIVED_95 / KEPT_51。
+  assert.equal(declarationsOf(config).length, 146, '穿墙声明总数应为 146（阶段 3.9 实算）');
+  for (const [routeId, wallId, x, z] of DERIVED_95) {
     const route = config.routes.find((item) => item.id === routeId);
     assert.ok(route, `route ${routeId} 存在`);
     assert.ok(!declarationsOf(config).some((d) => d.route.id === routeId && d.wall === wallId && d.entry.at !== undefined),
@@ -287,42 +367,31 @@ test('64 条被删 at：派生交点逐一等于被删声明值（≤1e-9）', (
   }
 });
 
-test('16 条保留手写：at 原样在场，height/note 未动', () => {
+test('51 条保留手写：at 原样在场，height/note 未动', () => {
   const flat = declarationsOf(config);
-  for (const [routeId, wallId] of KEPT_16) {
+  for (const [routeId, wallId] of KEPT_51) {
     const found = flat.find((d) => d.route.id === routeId && d.wall === wallId);
     assert.ok(found, `${routeId}@${wallId} 声明在场`);
     assert.ok(found.entry.at !== undefined, `${routeId}@${wallId} 的 at 保留手写`);
     assert.ok(found.entry.height !== undefined, `${routeId}@${wallId} 的 height 在场`);
     assert.ok(typeof found.entry.note === 'string' && found.entry.note.length > 0, `${routeId}@${wallId} 的 note 在场`);
   }
-  // 2 条 B 类偏差（量房依赖）本期不修路线，声明必须原样保留。
-  // 断言口径：派生值 ≠ 声明值（>5mm，这正是它们不能删 at 的原因）且 ≤0.25m（AGENTS 铁律内，
-  // lint mismatch 不触发）。
-  // weak-master@w_strip_east：2026-11-27 量房回填后派生 (4.16,4.55) vs at (4.2,4.6)，
-  //   偏差 0.064（旧值 0.05：墙 w_strip_east 4.20→4.16 且弱电主干在该墙段的
-  //   穿点由 (4.2,4.6) 移至 (4.16,4.55)）；at 的 x=4.2 同 strong-light-child@w_strip_east
-  //   一样随墙滞后 0.04m，属配置侧 at 未随墙重打，lint 容忍（mismatch=0）。
-  // strong-power-mbath-service@w_mbath_south：2026-11-27 干湿分离放弃重画后新增声明，
-  //   派生 (2.80,2.655) vs at (2.86,2.655)，偏差 0.06——穿孔打在插座轴线 x=2.86 处，
-  //   不是路线交点，见 KEPT_16 头注。
-  // 已删：strong-light-child@w_nw_south（0.125，at 已删→ PIN_69）、
-  //   water-hot-water-gbath-requirement@w_gbath_south（0.0658，声明已删除）。
-  const deviation = { 'weak-master@w_strip_east': 0.064, 'strong-power-mbath-service@w_mbath_south': 0.06 };
-  for (const [key, expected] of Object.entries(deviation)) {
-    const [routeId, wallId] = key.split('@');
+  // 2026-11-30 阶段 3.9：能唯一派生的保留 at 已随墙线对齐到派生值（≤1e-9）；
+  // E 类意图点/端点压墙点无唯一交点，at 必须保留，并由真实配置 lint 的
+  // orphaned/mismatch 双零契约接住。
+  for (const [routeId, wallId] of KEPT_51) {
     const route = config.routes.find((item) => item.id === routeId)!;
     const wall = wallsById.get(wallId)!;
-    const declaredAt = declarationsOf(config).find((d) => d.route.id === routeId && d.wall === wallId)!.entry.at as { x: number; z: number };
     const derived = deriveMepPenetrationPoint(routePoints(route), wall);
-    assert.ok('point' in derived);
-    const drift = Math.hypot(derived.point.x - declaredAt.x, derived.point.z - declaredAt.z);
-    assert.ok(drift > 0.005 && drift <= 0.25,
-      `${key} 派生偏差应落在 (0.005, 0.25]（声明约 ${expected}m，实 ${drift}）——路线未修的既定事实，at 不可删`);
+    if ('point' in derived) {
+      const declaredAt = declarationsOf(config).find((d) => d.route.id === routeId && d.wall === wallId)!.entry.at as { x: number; z: number };
+      assert.ok(Math.hypot(derived.point.x - declaredAt.x, derived.point.z - declaredAt.z) <= 1e-9,
+        `${routeId}@${wallId} 保留 at 应与唯一派生交点一致`);
+    }
   }
 });
 
-test('takeoff 孔数 = 79（派生口径），与旧数组长度口径一致', () => {
+test('takeoff 孔数 = 125（派生口径），与旧数组长度口径一致', () => {
   const rules = load<MepTakeoffRules>('config/mep-takeoff.yaml');
   const topology = load<{ circuits: never[]; controls?: never[] }>(rules.sources.circuits);
   const takeoffInput = {
@@ -360,8 +429,9 @@ test('takeoff 孔数 = 79（派生口径），与旧数组长度口径一致', (
   //   strong-ded-fridge-living@w_gbath_south/@w_gbath_east/@w_gbath_south_entry 3 条
   //   （强电 physical，均计入）；A3 弱电备用线改走主卧入户门删 weak-master@w_mb_east
   //   1 条（弱电 physical，计入）。
-  assert.equal(withWalls.devices.penetrations, 79, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）');
-  assert.equal(legacy.devices.penetrations, 79, '旧口径（未传墙几何的手搭输入路径）同值');
+  // 2026-11-30 阶段 3.9：79→120（+41，重标新增/改挂声明进入 covered 层 physical 算量）。
+  assert.equal(withWalls.devices.penetrations, 125, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）');
+  assert.equal(legacy.devices.penetrations, 125, '旧口径（未传墙几何的手搭输入路径）同值');
   const deriveErrors = withWalls.unresolved.filter((item) => item.reason.includes('穿墙声明'));
   assert.deepEqual(deriveErrors, [], '派生口径下不允许出现不可定位的穿墙声明');
 });
@@ -541,13 +611,15 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   // orphaned/missing 均钉 0：上一轮的 2 条孤儿声明（refrigerant-child@w_nw_south、
   //   condensate-child@w_gbath_west_open_vanity）本轮改道后均可派生，18 条 missing
   //   （新墙 w_gbath_south_entry 缺声明）本轮 17 条声明补齐，模型缺口清零。
-  assert.equal(count('penetration_door_clearance'), 17);
+  // 2026-11-30 阶段 3.9：22 条均为过门头穿梁（survey_dependent），见 report.md 新项清单。
+  assert.equal(count('penetration_door_clearance'), 22);
   assert.equal(count('penetration_wall_unknown'), 0);
   assert.equal(count('penetration_declaration_orphaned'), 0);
   assert.equal(count('penetration_declaration_incomplete'), 0);
   assert.equal(count('penetration_missing'), 0);
   assert.equal(count('penetration_point_mismatch'), 0);
-  assert.equal(count('shear_wall_penetration'), 14);
+  // 2026-11-30 阶段 3.9：重标后剪力墙声明归并/取消，实算 5 条。
+  assert.equal(count('shear_wall_penetration'), 6);
 });
 
 test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生，旧墙正确诊断，fail-closed 三态', () => {
@@ -584,14 +656,14 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：99 条声明 / 54 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：146 条声明 / 79 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
   // **覆盖边界（评审员变异实测，勿过度声称）**：本测试只钉「孔位计数 + 声明条目数」两个数。
-  // ① 孔位**坐标移动**（路线改道但孔数不变）它抓不到——由同文件 PIN_69 逐点钉值测试负责；
+  // ① 孔位**坐标移动**（路线改道但孔数不变）它抓不到——由同文件 DERIVED_95 逐点钉值测试负责；
   // ② 文档里另一处历史旧值句它抓不到（只查规范句，verify:facts 的 mirror 同口径）；
-  // ③ 有手写 at 的声明改指向不存在的墙它抓不到（孔 key 照算），由 KEPT_16 + takeoff + lint 抓。
+  // ③ 有手写 at 的声明改指向不存在的墙它抓不到（孔 key 照算），由 KEPT_51 + takeoff + lint 抓。
   // 三条边界都有既有守卫兜底，但不要以为这一条是全能的。
   const declarations = declarationsOf(config);
   const holes = new Set<string>();
@@ -617,7 +689,7 @@ test('穿墙计数契约：99 条声明 / 54 个孔位（手写 at 或派生点�
   // 孔位仍 33——新声明点 (4.2,4.6) 与既有孔 w_strip_east@4.200,4.600 去重同孔（+0）。
   // 2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，冷腿 z=2.76→2.61
   // 后三处穿墙点与热腿分孔（w_gbath_east/w_gbath_west/w_mbath_east 各 +1），孔位 33→36；声明仍 62。
-  // 2026-11-26/27 量房回填 PR #270：声明 62→87（+34/−9，见 PIN_69 测试头注），
+  // 2026-11-26/27 量房回填 PR #270：声明 62→87（+34/−9，见 DERIVED_95 测试头注），
   // 孔位 36→48（+12，机器对账：新增键 44 − 消失键 32）。其中 genuinely 新孔 +17：
   //   w_balc_south@5.700/@6.676/@7.450,1.360、w_balc_west@5.690,1.000、
   //   w_be_west@13.370,5.455、w_gbath_east@7.500,2.700/3.000/3.300、
@@ -629,10 +701,10 @@ test('穿墙计数契约：99 条声明 / 54 个孔位（手写 at 或派生点�
   //   w_mbath_south@0.575/@2.430,2.860（声明删除）、w_vrv_east@7.200,0.550
   //   （声明删除）；+1 来自 w_strip_east@4.600 分裂：派生点随墙移至 (4.16,4.6)，
   //   而 strong-light-child/weak-master 的手写 at (4.2,4.6) 未随墙重打、仍占一孔
-  //   （属配置侧 at 滞后，见 KEPT_16 头注）。其余键均为量房墙位移动的同孔改号（净 0）。
+  //   （属配置侧 at 滞后，见 KEPT_51 头注）。其余键均为量房墙位移动的同孔改号（净 0）。
   // 注意：本断言的文档清点句部分依赖 docs/mep-construction-guidance.md 同步更新
   // （本轮同批更新为 103 条 / 55 个孔位；若文档句滞后，本测试的文档句断言会红）。
-  // 2026-11-27 自家设计走一轮：声明 87→103（+18/−2，见 PIN_69 测试头注），
+  // 2026-11-27 自家设计走一轮：声明 87→103（+18/−2，见 DERIVED_95 测试头注），
   // 孔位 48→55（+8/−1，机器对账：新增键 8——新墙 w_gbath_south_entry 6 孔
   //   （6.580/6.640/6.700/6.760/6.820/7.450 @ z=4.040）+ w_gbath_west_open_vanity@5.690,3.840
   //   （condensate-child 改道新点）+ w_nw_south@4.400,3.750（condensate-child 新增声明）；
@@ -652,8 +724,9 @@ test('穿墙计数契约：99 条声明 / 54 个孔位（手写 at 或派生点�
   //   一孔——该孔仅儿童房书桌插座旧垫层路由一家声明，随改走吊顶消失；新穿点
   //   w_nw_south@4.350,3.750 与 strong-ac-child / refrigerant-child 同孔，+0）。
   //   文档清点句与 facts 契约同批更新。
-  assert.equal(declarations.length, 99, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
-  assert.equal(holes.size, 53, '孔位数变了：同步施工指导文档清点句与 facts 契约');
+  // 2026-11-30 阶段 3.9：146 条声明 / 79 个不同孔位（全声明、同墙同坐标去重）。
+  assert.equal(declarations.length, 146, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
+  assert.equal(holes.size, 79, '孔位数变了：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

@@ -592,17 +592,16 @@ facts:
   # 孔位 48→55（新墙 6 孔 + w_gbath_west_open_vanity@5.690,3.840 + w_nw_south@4.400,3.750
   # − w_nw_south@3.700,3.750 随旧路由消失）；67 钉值 + 16 保留 + 20 后加无 at 声明，
   # 机器计数契约在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
-  # 2026-11-28 9 条拍板实施（A2/A3）：声明 103→99（冰箱专线改地面开槽删 3 条 +
-  # 弱电备用线改走主卧入户门删 1 条），孔位 55→54（只少 w_mb_east@4.160,6.300 一孔）；
-  # 64 钉值 + 16 保留 + 19 后加无 at 声明。
+  # 2026-11-30 阶段 3.9 MEP 跟随重标：声明 99→146（+56 条重标新穿墙声明 −11 条
+  # 孤儿/删除墙声明），孔位 53→79；95 条无 at 可派生 + 51 条保留手写 at。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **99 条声明、落在 53 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **146 条声明、落在 79 个不同孔位**"
     unit: 条
-    as_of: 2026-11-28
+    as_of: 2026-11-30
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*99 条声明、落在 53 个不同孔位\*\*'
+        extract: '合计 \*\*146 条声明、落在 79 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
