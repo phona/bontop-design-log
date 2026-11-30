@@ -416,10 +416,13 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   roomId: 'master_bedroom',
   topBox: { z: [8.7, 8.95], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
-    wallZ: 9.8,
+    // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
+    // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
+    // master-bedroom-dressing.test.ts 按房间几何断言 wallZ == 主卧南缘。
+    wallZ: 9.61,
     interiorOffset: 0.12,
     thickness: 0.12,
-    z: [9.56, 9.68],
+    z: [9.37, 9.49],
     confidence: 'inferred',
     status: 'site_pending',
     conflictLevel: 'warning',

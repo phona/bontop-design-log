@@ -82,9 +82,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-17-R20（水吧 V2 台面双电器补电位）
   status: inferred
   room: living_dining
-  wall: w_gbath_east_open_vanity
+  wall: w_gbath_east
   wall_side: east
-  along: 0.35
+  along: 1.60   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_east_open_vanity 随客卫合并成一间而删除，改挂 w_gbath_east 东脸；沿位按水吧柜中心（ld.fridge 沿位 0.5865 加 0.8835 等于 z 2.8275）北缘加 0.12 重算，保持「器物背后、台面上方 0.25m」原意图；墙长 0.40 变为 2.74，沿位自新墙北端起算
   face_offset: 0.04
   type: socket
   height: 1.1
@@ -137,9 +137,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 门垛中心 + DEC-2026-10-25-R01/10-26-R03 标定订正
   status: inferred
   room: living_dining
-  wall: w_ent_south_w_east
-  wall_side: south
-  along: 0.33
+  wall: w_cent_south
+  wall_side: west
+  along: 0.33   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_ent_south_w_east 随入户门墙北移 845mm 消失（参照 w_ent_door_wall 整段是 MW1150 门洞），改挂门厅东界墙 w_cent_south 西脸（客餐厅侧）；沿位 0.33 自墙北端（z 2.155，入户门线）起算，保持「进门右手侧、距门洞 0.33m」原意图；与 ac_panel_living 仍隔 0.12m 组双联
   face_offset: -0.06
   type: switch_2way
   height: 1.3
@@ -150,9 +150,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 六房线控底盒预留（规格终核挂 #58）
   status: inferred
   room: living_dining
-  wall: w_ent_south_w_east
-  wall_side: south
-  along: 0.45
+  wall: w_cent_south
+  wall_side: west
+  along: 0.45   # 2026-11-30 阶段 2 几何重标（B1）：随 switch_living_entrance 同改挂 w_cent_south 西脸；沿位 0.45 与开关 0.33 保持 0.12m 板距，双联关系不变
   face_offset: -0.06
   type: ac_controller
   height: 1.3
@@ -162,9 +162,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-04-R2（第 6 台内机配套补齐）
   status: inferred
   room: living_dining
-  wall: w_gbath_east_open_vanity
+  wall: w_gbath_east
   wall_side: east
-  along: 0.315
+  along: 1.555   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_east_open_vanity 随客卫合并成一间而删除，改挂 w_gbath_east 东脸；沿位按水吧柜中心（ld.fridge 沿位 0.5865 加 0.8835 等于 z 2.8275）北缘加 0.085 重算，与 sock_waterbar / switch_dining 保持 0.12m / 0.045m 三板行原间距
   face_offset: 0.04
   type: ac_controller
   height: 1.3
@@ -190,7 +190,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 0.747
+  along: 0.972   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：w_mb_east 起点由 z 5.455 北移到 5.23，沿位照抄会让本点北漂 0.225m、脱离北床头柜轴线；北柜轴 = mb.bed_180 z 7.40 加 offset −1.155 = 6.245（床未动、轴未动），故沿位改 0.972 保持世界 z 6.202 不变，与 switch_master_bed_north 仍围绕柜轴 6.245 居中
   face_offset: -0.06
   type: socket
   height: 0.75
@@ -204,7 +204,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 0.833
+  along: 1.058   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：随 sock_master_bed_l 同批重算；沿位 0.833→1.058 保持世界 z 6.288 不变，双联框两模块仍跨柜轴 6.245 对称、中心距 0.086
   face_offset: -0.06
   type: switch_2way
   height: 0.75
@@ -231,7 +231,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 3.143
+  along: 3.368   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：随 sock_master_bed_r_head 同批重算；沿位 3.143→3.368 保持世界 z 8.598 不变，双联框中心距 0.086
   face_offset: -0.06
   type: switch_2way
   height: 0.75
@@ -243,9 +243,9 @@
   # S1-B 状态申报（issue #98）：依据 2026-09-02 随床北移改挂 w_strip_east 墙垛（resolver 口径）
   status: inferred
   room: master_bedroom
-  wall: w_strip_east
+  wall: w_mb_east
   wall_side: west
-  along: 0.70
+  along: 0.20   # 2026-11-30 阶段 2 几何重标（B1）：主卧门垛墙 w_strip_east 重标后长 1.1775，d_mb 洞口沿位 [0.19,1.09] 几乎占满全段（实体垛仅南段 0.19 与北段 0.088），旧沿位 0.70 落进门洞被拦；改挂主卧东墙 w_mb_east 西脸（寝区侧）、沿位 0.20 自墙南端（z 5.23，即洞口北缘）起算，保持「门口、距洞口北缘 0.20m」原意图；与 sock_master_bed_l（沿位 0.747）相距 0.547m，满足原 0.4m 避让口径
   face_offset: -0.06
   type: switch_2way
   height: 1.3
@@ -256,7 +256,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 3.057
+  along: 3.282   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：南床头柜轴 = mb.bed_180 z 7.40 加 offset +1.155 = 8.555（床未动、轴未动）；沿位 3.057→3.282 保持世界 z 8.512 不变，与 switch_master_bed_l 仍围绕柜轴 8.555 居中
   face_offset: -0.06
   type: socket
   height: 0.75
@@ -277,7 +277,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 3.229
+  along: 3.454   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：本点是南床头双联框的第三模块位（switch_master_bed_l 世界 z 加 0.086）；随双联框重算，沿位 3.229→3.454 保持世界 z 8.684 不变
   face_offset: -0.06
   type: ac_controller
   height: 0.75
@@ -335,7 +335,7 @@
   room: study
   wall: w_st_north
   wall_side: south
-  along: 1.875
+  along: 1.82   # 2026-11-30 阶段 2 几何重标（B1）：d_study 门洞由 w_st_partition 迁到新砌书房北墙 w_st_north（沿位 [1.895,2.795]），旧沿位 1.875 距洞口西缘仅 0.02m、86 底盒会压门框；按原注「距门洞边缘 0.075m 贴门套安装」重算为 1.82，贴门套 warning 口径不变
   face_offset: -0.06
   type: switch_2way
   height: 1.3
@@ -541,8 +541,9 @@
   absolute: true
   host_intent: "厨房北墙切配区柜内预留（玻璃幕 suppress 不可挂载，取电形式待橱柜深化）"
   x: 8.60
-  z: 0.3
+  z: -0.865
   height: 0.3
+  # 2026-11-30 阶段 2 几何重标（B1）：厨房北带算厨房、北墙（玻璃中线）由 z -0.15 北移到 -1.315，本点挂北墙切配区柜，按「距北墙 0.45m」原间距随墙北移 1.165m；x 不变
   count: 4
   note: "厨房台面带开关插座（DEC-021 定位北墙切配区；但北墙为玻璃幕 suppress_kitchen_north，铁律不可挂载，且原 wall 字段 w_kit_east 与坐标不符——改柜内预留 h=0.3、电源走地面（同洗碗机/净水器），台面取电形式【升降插座/背板穿线】待橱柜深化，量房复核立管）；回路归属 ordinary_power_kitchen，DEC-021 台面插座改柜内预留（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
@@ -565,8 +566,9 @@
   absolute: true
   host_intent: "全屋增压泵预留插座（柜内，东段地柜，泵位西 0.15m，电源走地面）"
   x: 8.15
-  z: 0.30
+  z: -0.865
   height: 0.3
+  # 2026-11-30 阶段 2 几何重标（B1）：随泵位 pump_booster_reserve 落厨房北墙地柜，北墙北移 1.165m，本点同步北移；x 不变
   count: 1
   status: pending
   position_status: pending
@@ -638,8 +640,9 @@
   absolute: true
   host_intent: "kitchen.ro_purifier 净水器同柜（随 RO 机身预演位）"
   x: 10.05
-  z: 0.30
+  z: -0.865
   height: 0.4
+  # 2026-11-30 阶段 2 几何重标（B1）：净水支路水柱 faucet_kitchen_purifier 在厨房北墙，北墙北移 1.165m，本点同柜随移；x 不变
   count: 1
   note: "净水器插座（DEC-2026-10-17-R20 随 RO 机身预演位 (10.05,0.32) 同柜对齐——原点 (9.50,0.30) 与净水支路水柱 faucet_kitchen_purifier 同柱同高 0m 撞位且未登记，迁后距水柱 0.55m）；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
@@ -654,12 +657,12 @@
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 2.8
+  along: 2.905
   face_offset: -0.06
   type: socket
   height: 2.35
   count: 1
-  note: "燃气报警器插座（DEC-2026-10-03-R1 位置；本次按机体最近缘重算后北移至 (10.80,0.20) h=2.35）：R1 的「距油烟机/排风口 0.65m」是点到点算法（点到 range_hood/gas_stove 具体心 10.50,1.18）、不达标——按机体最近缘算油烟机 rot90 宽 0.9 沿 z 展至 z∈[0.73,1.63]（北缘 0.73）、灶具 0.75 展至 z∈[0.81,1.55]（北缘 0.81），z=0.55 时仅 0.18m/0.26m 均 <0.5m。北移至 z=0.20 后重算：距油烟机北缘 0.73−0.20=0.53m>0.5 ✓、距灶具北缘 0.81−0.20=0.61m>0.5 ✓、距厨房铝扣板吊顶（净高 2.55m）0.20m、距推断燃气表 (8.0,0.2) 2.80m<4m 覆盖半径 ✓，满足 CJJ/T 146-2011 距灶具及排风口 >0.5m（天然气密度 <1 近顶安装）。⚠️烟机/灶具体心位置来自 house.yaml range_hood/gas_stove @(10.50,1.18) rot90，机体分别沿 z 展 0.9/0.75；若实物 SKU 变更致该 0.9/0.75 机身宽度变化须复算。最终仍以燃气公司报警器+切断阀方案与实物 SKU 为准（site_pending）；若家用液化气则相反需低装；2026-10-14 试位复核（保持报警器原点不动）：gas_stove 候选中心 (10.50,1.50) 后最近缘距离约0.925m，range_hood 最近缘约0.85m；按当前模型外廓均大于现行0.5m阈值。仍待燃气公司按最终SKU/气源复核。；2026-10-14 试位复核（报警器位置保持不动）：gas_stove 候选中心 (10.50,1.50) 到最近缘约0.925m，range_hood 最近缘约0.85m；该值只按当前模型外廓，最终按燃气公司/实物SKU核定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "燃气报警器插座（DEC-2026-10-03-R1 位置；本次按机体最近缘重算后北移至 (10.80,0.20) h=2.35）：R1 的「距油烟机/排风口 0.65m」是点到点算法（点到 range_hood/gas_stove 具体心 10.50,1.18）、不达标——按机体最近缘算油烟机 rot90 宽 0.9 沿 z 展至 z∈[0.73,1.63]（北缘 0.73）、灶具 0.75 展至 z∈[0.81,1.55]（北缘 0.81），z=0.55 时仅 0.18m/0.26m 均 <0.5m。北移至 z=0.20 后重算：距油烟机北缘 0.73−0.20=0.53m>0.5 ✓、距灶具北缘 0.81−0.20=0.61m>0.5 ✓、距厨房铝扣板吊顶（净高 2.55m）0.20m、距推断燃气表 (8.0,0.2) 2.80m<4m 覆盖半径 ✓，满足 CJJ/T 146-2011 距灶具及排风口 >0.5m（天然气密度 <1 近顶安装）。⚠️烟机/灶具体心位置来自 house.yaml range_hood/gas_stove @(10.50,1.18) rot90，机体分别沿 z 展 0.9/0.75；若实物 SKU 变更致该 0.9/0.75 机身宽度变化须复算。最终仍以燃气公司报警器+切断阀方案与实物 SKU 为准（site_pending）；若家用液化气则相反需低装；2026-10-14 试位复核（保持报警器原点不动）：gas_stove 候选中心 (10.50,1.50) 后最近缘距离约0.925m，range_hood 最近缘约0.85m；按当前模型外廓均大于现行0.5m阈值。仍待燃气公司按最终SKU/气源复核。；2026-10-14 试位复核（报警器位置保持不动）：gas_stove 候选中心 (10.50,1.50) 到最近缘约0.925m，range_hood 最近缘约0.85m；该值只按当前模型外廓，最终按燃气公司/实物SKU核定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；2026-11-30 阶段 2 几何重标：宿主墙 w_ent_west 南端随入户门墙北移（z 3.00→2.45、中线 x 11.17→10.9855），along 2.8 的解算位由 (11.11,0.20) 搬到 (10.9255,−0.35)——此时距油烟机北缘（机体 z∈[0.075,0.975]）仅 0.425m、距灶具北缘（z∈[0.195,0.855]）0.545m，油烟机一项已破 CJJ/T 146-2011 的 >0.5m；along 2.8→2.905 把解算位北移到 (10.9255,−0.455) 恢复原设计关系：距油烟机北缘 0.53m ✓、距灶具北缘 0.65m ✓、距推断燃气表 (8.0,0.2) 3.00m<4m ✓、距厨房北墙（玻璃中线 z=−1.315）0.86m。⚠️烟机/灶具已随厨房北带算厨房整条北移（中心 z 1.18→0.525），机身宽度仍 0.9/0.66（灶具 AABB z∈[0.195,0.855]）；SKU 变更须复算。"
 
 # DEC-2026-10-06-R2 微蒸烤一体机预留接口（2026-11-02 一二期对调：GC5 退二期→只做预留，不落设备锚点）：
 # 16A 单相三孔、GB 55038-2025 7.4.4 类级预留（≈3.2kW）；status: pending，
@@ -673,15 +676,16 @@
     owner: ["业主", "燃气公司"]
     trigger: "燃气气源（管道天然气/瓶装液化气）与燃气公司报警器+切断阀方案定案"
     reverses_if: "气源方向相反（天然气近顶 vs 液化气贴地）时点位标高与路由全改；切断阀联动与表位影响厨房燃气管路由与 #9/#18"
-    rationale: "暂定报警位 (10.80,0.20) h=2.35（按机体最近缘重算北移），气源与燃气公司方案未定"
+    rationale: "暂定报警位 (10.9255,-0.455) h=2.35（2026-11-30 阶段 2 重标后按机体最近缘重算：距油烟机北缘 0.53m、距灶具北缘 0.65m，满足 CJJ/T 146-2011 >0.5m），气源与燃气公司方案未定"
 - id: sock_kitchen_oven
   room: kitchen
   type: socket
   absolute: true
   host_intent: "微蒸烤高位柜预留（嵌位随橱柜 600 宽高柜冻结后落）"
-  x: 10.80
-  z: 1.95
+  x: 10.68
+  z: 1.00
   height: 1.2
+  # 2026-11-30 阶段 2 几何重标（B1）：厨房南墙由 z 2.40 北移到 1.4475，旧声明 (10.80,1.95) 越出厨房南界被 bounds 拦下；按「距东墙 0.31m、距南墙 0.45m」原相对位置重算到新东南角，仍落 600 宽高柜（贴东墙）范围内；position_status 仍 pending，随 B3 橱柜冻结复核
   count: 1
   position_status: pending
   status: pending
@@ -750,17 +754,18 @@
   absolute: true
   host_intent: "主卫浴霸三合一（吊顶内干区，奥普 S2-Air 候选）"
   x: 1.30
-  z: 2.70
+  z: 2.30
   height: 2.5
+  # 2026-11-30 阶段 2 几何重标（B1）：主卫整体北移约 120mm、南墙（w_mbath_south）由 z 2.655 北移到 2.6025，旧声明 z 2.70 越出主卫南界（旧几何靠 0.05 容差蒙过、新几何越界 0.0975 被 bounds 拦下）；北移到主卫内、淋浴贴砖带（沿位 [0,0.98]，x 至 1.16）以东，x 不变。若业主要求浴霸严格在干区（台盆/马桶一侧）需再北移，见交卷结果需业主过目
   count: 1
   note: "主卫浴霸电源（DEC-2026-10-05-R3：原独立排气点位并入——设备锚点奥普 S2-Air 风暖 2750W+换气 49W+照明 24W 三合一，业主自购候选、京东自营国补价 680.97/台（2026-10-05 页面观察），下单窗口在量房与扣板方案冻结后；吊顶内，位于干区非淋浴正上方；排风管仍随铝扣板吊顶内藏走向；线控面板与主卫照明开关同墙并排预埋，面板点位随设备定案补登；收房核对开发商场既有取暖换气设备，若已提供则反转删点）；DEC-2026-10-06-R2 插座带防溅盒（GB 55038-2025 7.4.5）"
 
 # 客卫
 - id: sock_gbath_vanity
   room: guest_bath
-  wall: w_gbath_south
+  wall: w_gbath_south_entry
   wall_side: north
-  along: 1.10
+  along: 1.055   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_south（内卫南墙）随客卫合并成一间而删除，改挂客卫入口墙 w_gbath_south_entry 北脸；洗手台防溅带随墙迁至沿位 [0.93,1.65]，台盆轴线取 1.29，本点为双联西位（轴线减 0.235，保持 0.15m 自有口径）；距 d_gbath 门洞东缘 0.125m 贴门套安装，按既有贴角 warning 口径登记
   type: socket
   height: 1.0
   count: 1
@@ -775,9 +780,9 @@
     rationale: "宿主核实=墙挂（不挂柜），沿位依渲染基准先行，结构真值待量房"
 - id: sock_gbath_vanity_2
   room: guest_bath
-  wall: w_gbath_south
+  wall: w_gbath_south_entry
   wall_side: north
-  along: 1.57
+  along: 1.525   # 2026-11-30 阶段 2 几何重标（B1）：随 sock_gbath_vanity 同迁 w_gbath_south_entry 北脸；台盆轴线 1.29 加 0.235 为双联东位；距墙东端（与 w_gbath_east 交角）0.125m，按既有贴角 warning 口径登记
   type: socket
   height: 1.0
   count: 1
@@ -914,9 +919,9 @@
 
 - id: sock_weakbox
   room: living_dining
-  wall: w_blk_west
+  wall: w_ent_west
   wall_side: west
-  along: 0.23
+  along: 0.265   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_blk_west（黑块西墙）随入户黑块 5 段合成一道 w_blk_north 而删除；弱电箱面板仍在 w_ent_west 西脸沿位 0.02（箱体西脸即黑块西北角，位置随墙自动跟随），本点改挂同墙、落在箱体北缘加 0.05m（箱体沿墙半宽 0.195），保持「与箱体沿墙错位、避免同平面坐标重合」原口径
   face_offset: -0.06
   type: socket
   height: 0.4
@@ -933,9 +938,9 @@
     rationale: "两侧电位均已预留（柜内 sock_gateway + 本点），分工仍待定"
 - id: sock_garden
   room: entry_garden
-  wall: w_ent_west
-  wall_side: east
-  along: 0.8
+  wall: w_ent_east
+  wall_side: west
+  along: 2.965   # 2026-11-30 阶段 2 几何重标（B1，随复核意见 #1 的几何修正再校准）：w_ent_east 已由几何侧改回 x=15.5555 直线墙（from v_ent_ne 15.5555,−1.315 → to v_15195_3280 15.5555,2.155，长 3.47m；此前 to 端误用 v_ent_se 成 4.45m 斜墙穿花园），本点不再落在花园内部；沿位按「保持原设计世界 z 1.65」重算（新墙自 z −1.315 起算），仍与 switch_garden 同墙带相距 1.70m，且远离西侧水龙头（faucet_garden 在已退缩的花园西界外）
   face_offset: -0.06
   type: socket
   height: 1.3
@@ -947,9 +952,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2；开发商完成区开孔需物业确认（同 #48 口径），若禁止改明装或删除
   status: inferred
   room: entry_garden
-  wall: w_ent_west
-  wall_side: east
-  along: 2.5
+  wall: w_ent_east
+  wall_side: west
+  along: 1.265   # 2026-11-30 阶段 2 几何重标（B1，随复核意见 #1 的几何修正再校准）：w_ent_east 改回 x=15.5555 直线墙后墙长 3.47m，旧沿位 4.20 越出墙段被 fail-closed 拦下；沿位按「保持原设计世界 z −0.05」重算，与 sock_garden 同墙带相距 1.70m（原 strong-light-entry-switch-garden 路线记的同墙带口径），服务 light_entry_down（玄关筒灯）
   face_offset: -0.06
   type: switch
   height: 1.3
@@ -974,9 +979,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 与 DEC-2026-10-16-R12/R9 链（灯位现行 (9.25,3.65)，本开关位不变）
   status: inferred
   room: living_dining
-  wall: w_gbath_east_open_vanity
+  wall: w_gbath_east
   wall_side: east
-  along: 0.195
+  along: 1.435   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_east_open_vanity 已删，改挂 w_gbath_east 东脸；沿位按水吧柜中心南缘减 0.035 重算，保持与 ac_panel_dining / sock_waterbar 的同墙成组关系；餐灯位随 B3 餐桌重摆后本开关至灯位距离要复核算
   face_offset: 0.04
   type: switch
   height: 1.3
@@ -994,8 +999,9 @@
   absolute: true
   host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"
   x: 9.50
-  z: 0.30
+  z: -0.865
   height: 0.3
+  # 2026-11-30 阶段 2 几何重标（B1）：洗碗机随北墙水槽柜，北墙北移 1.165m，本点同步北移；x 不变（水槽柜随 B3 橱柜重排后要复核算）
   count: 1
   note: "洗碗机插座（DEC-2026-08-02-013 北墙落地柜台下，单独回路，⚠️坐标待量房）；DEC-2026-10-17-R20 由 x=9.00 移至水槽柜内 x=9.30——原点落在洗碗机舱位 x[8.50,9.10] 机身投影内，违反『可徒手插拔、禁止藏机器背后』口径；2026-11-28 业主裁定 A5：再往东挪 20 公分至 x=9.50，仍在水槽柜内（水槽柜 x[9.40,11.08]）；移后距排水点 0.30m、距净水支路水柱 0.20m，均≥0.15m；2026-11-02 一二期对调（#152）：洗碗机进一期，本插座及 dedicated_kitchen_dishwasher 回路为一期。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
@@ -1017,7 +1023,7 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 4.22
+  along: 4.255   # 2026-11-30 阶段 2 几何重标（B1，B4 显式交接）：curtain_box_master_south 南缘随主卧南玻璃由 z 9.80 改 9.61、盒占 z[9.36,9.61]（config/model/envelope/ceiling.yaml），盒中线 = 9.485；沿位 4.22→4.255 让本点贴新盒中线（原意图「贴盒中线」），世界 z 由 9.675 随盒南移 0.19m 到 9.485。距墙段端点 0.125m 的 warning 是窗帘盒贴房间南缘的必然结果，按既有贴角 warning 口径登记
   face_offset: -0.06
   type: socket
   height: 2.65
@@ -1034,9 +1040,9 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2 + DEC-2026-10-28-R05（随盒归位至中线 z=9.675）
   status: inferred
   room: study
-  wall: w_st_east
+  wall: w_st_east_thick
   wall_side: west
-  along: 4.125
+  along: 1.175   # 2026-11-30 阶段 2 几何重标（B1）：书房东墙按参照拆成薄段 w_st_east（沿墙总长 2.705）与厚段 w_st_east_thick（1.395），旧沿位 4.125 越出薄段；窗帘盒在书房南玻璃（z 9.61）内侧，故改挂厚段、沿位自厚段北端（z 8.215）起算，保持「距南玻璃线 0.22m」原间距（旧为距旧墙南端 0.22m）
   face_offset: -0.06
   type: socket
   height: 2.65
@@ -1056,7 +1062,7 @@
   room: bedroom_se
   wall: w_be_west
   wall_side: east
-  along: 4.30
+  along: 4.25   # 2026-11-30 阶段 2 几何重标（B1）：客房南墙（南玻璃 z 8.47 变为 8.676）随墙南移，本点仍落窗帘盒内；沿位由 4.30 收 0.05m，把「距墙段端点」warning 由 0.11m 提到 0.16m（盒内位置不变）
   face_offset: -0.06
   type: socket
   height: 2.65
@@ -1094,7 +1100,7 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 0.65
+  along: 1.6925   # 2026-11-30 阶段 2 几何重标（B1）：客卫东墙 w_gbath_east 北端由 z 2.40 南移到 1.3575（客卫合并成一间、墙长 1.24 变为 2.74）；马桶 gbath.toilet 为绝对声明位 (6.90,3.05) 未动，故沿位按「保持世界 z 3.05 与马桶中心对齐」重算，不是按旧沿位照抄
   face_offset: -0.06
   type: socket
   height: 0.3
@@ -1314,8 +1320,9 @@
   type: dome
   absolute: true
   x: 9.0
-  z: 1.2
+  z: 0.035
   height: 2.50
+  # 2026-11-30 阶段 2 几何重标（B1）：厨房北带算厨房后北界由 z -0.15 北扩到 -1.315，灯位按「距北墙 1.35m」原间距随北移，落新厨房质心（z 0.066）附近；height 2.50 随 ceiling_kitchen 完成面由 B4 复核
   temp: 4000
   note: "厨房平板灯（4000K 工作区例外）；height=2.50 对齐 ceiling_kitchen 铝扣板吊顶完成面（2026-11-12 由 2.65 下调；DEC-2026-10-17-R12：安装完成面即吊顶底，原 2.8 与吊顶分区声明矛盾）；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），厨卫 4000K 平板灯为设计声明→inferred；位置为设计值未实测"
   status: inferred

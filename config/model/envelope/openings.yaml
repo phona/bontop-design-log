@@ -59,13 +59,14 @@ elements:
       - { id: w_st_south, wall: w_st_south, join: continuous }
     height: 2.8
 
-  # VRV 西北角 + 西墙栏杆：沿北平台外轮廓走（2026-11-28 用户裁定外凸段即北平台；
-  # 2026-11-29 用户裁定西北那段是圆角栏杆，按选项 (a)：w_vrv_nw_gap 北端延至外轮廓弧顶，
-  # 经 w_plat_arc 圆角段接 w_plat_north_outer_west，栏杆保持 continuous 一整根，不拆段；
-  # 旧沿 z=−0.15（w_vrv_nw_gap + w_vrv_north），新沿外轮廓 z=−1.505 + 西端圆角弧）
+  # VRV 西北角 + 西墙玻璃带：2026-11-30 阶段 2 重标后 = 参照 g_west_platform（设备平台西窗，X=5435
+  # Z 310..880）+ g_north_platform（设备平台北窗，Z=−260 X 6005..7040），两带在西北圆角（顶点
+  # v_5435_m260，r=0.57，参照 glass span 端点即切点）处经弧段连成 continuous 一整根，不拆段。
+  # 旧「弦墙 w_plat_arc」随 radius 角点表达退场；2026-11-28/29 的「北平台外凸 z=−1.505」读法也退场
+  # ——厨房北窗改在厨房北墙线 Z=−190 上（见 kitchen_north_curtain）。
   - id: vrv_nw_railing
     type: railing_run
-    walls: [w_vrv_nw_gap, w_plat_arc, w_plat_north_outer_west]
+    walls: [w_vrv_nw_gap, w_plat_north_outer_west]
     height: 1.0
     join: continuous
 
@@ -76,13 +77,14 @@ elements:
     height: 1.0
     join: butt
 
-  # 厨房北墙玻璃幕墙：CW 2575 玻璃在外凸线 z=−1.23..−1.51 上（2026-11-28 用户裁定外凸段即北平台），
-  # 幕墙由 w_kit_north（z=−0.15）改挂 w_kit_north_outer（z=−1.505）；
-  # 旧 (7.50,−0.15)→(11.11,−0.15)，新 (7.50,−1.505)→(11.105,−1.505)
+  # 厨房北墙玻璃幕墙：CW 2575（参照 g_north_kitchen，玻璃中线 Z=−190、厚 380、内脸 Z=0，
+  # X 7040..10625）。2026-11-30 阶段 2 重标：幕墙挂回 w_kit_north（厨房北墙线 Z=−190）；
+  # 旧「外凸线 z=−1.505 + w_kit_north_outer」读法退场——参照把厨房北带算厨房、北窗在厨房北墙线上。
+  # 旧 (7.50,−0.15)→(11.11,−0.15)，新 (7.4005,−1.315)→(10.9855,−1.315)
   - id: kitchen_north_curtain
     type: curtain_run
     closed: false
-    wall: w_kit_north_outer
+    wall: w_kit_north
     height: 2.8
     join: butt
 
@@ -92,7 +94,7 @@ elements:
   - id: north_recess_curtain
     type: curtain_run
     closed: false
-    walls: [w_bath_north, w_mbath_ne_return, w_nw_north]
+    walls: [w_bath_north, w_nw_north]   # 2026-11-30 阶段 2 重标：旧 w_mbath_ne_return（两窗带间 110mm 台阶回边）删除——参照 g_north_mbath 东端 X=2415/Z=855 与 g_north_nw 西端 X=2415/Z=965 之间就是 110mm 错台，参照未列墙；保留它会与 w_mbath_east 共线重叠（wall_collinear_overlap）
     height: 2.8
     join: continuous
 
@@ -186,7 +188,7 @@ elements:
 
   - id: master_bath_west_lower_bay
     type: bay_sill
-    wall: w_west_lower
+    wall: w_west_ap   # 2026-11-30 阶段 2 重标：主卫西玻璃 = 参照 g_west_mbath（X=-240 Z 1425..3675）→ 墙 id w_west_ap；旧 w_west_lower 是主卧西玻璃（参照 g_west，X=-180），不再覆盖主卫
     depth: 1.1
     sill: 2.07
     height: 0.76
@@ -216,7 +218,7 @@ elements:
 
   - id: master_bath_west_bay
     type: bay_sill
-    walls: [w_west_ap, w_bath_north]
+    walls: [w_bath_north]   # 2026-11-30 阶段 2 重标：西北圆角（顶点 v_m240_855 r=0.57）的弧段归「从角点起步」的 w_bath_north，北玻璃带 + 圆角合成一条连续路径；主卫西玻璃另由 master_bath_west_lower_bay 覆盖（不再与本条重叠）
     depth: 1.1
     sill: 2.07
     height: 0.76
@@ -316,7 +318,7 @@ elements:
   #    该 1.00m 防水台不入声明、留现场收口（量房 #54）。──
   - id: mbath_west_lower_waterproof_ledge
     type: bay_sill
-    wall: w_west_lower
+    wall: w_west_ap   # 2026-11-30 阶段 2 重标：主卫西墙淋浴段根部防水台，随主卫西玻璃改挂 w_west_ap（参照 g_west_mbath）
     depth: 0.15
     sill: 0.00
     height: 0.15
@@ -534,12 +536,15 @@ elements:
   # 一固三活单向叠收：东固 0.9、三活扇常态叠收东端；DEC-044 旧注释曾假定冰箱邻接东侧固定扇，
   # 该相邻关系由 DEC-2026-10-14-R01 冰箱南移试案覆盖。门位置、四扇数量和 open:true 状态均未改；
   # after-v003 runtime：开态叠扇最南缘 z=2.52，冰箱北缘 z=3.0635；最终柜台面北缘 z=2.27，至开态面板留 0.06m。
+  # 2026-11-30 阶段 2 重标：洞口随参照 w_kit_south（厨房南墙，中线 Z=2572.5 → 模型 z=1.4475）北移
+  # 952mm；宽度取参照 MW2785（X 7140..9925），业主 2026-11-27 实测 2794 与参照差 9mm（<20mm 容差，
+  # 模型按参照 2785；面积 7.09㎡，旧 7.14㎡ 作废）。与墙洞口 kitchen_dining_sliding_door 同一位置。
   - id: kitchen_dining_sliding_door
     type: sliding_door_run
     points:
-      - { x: 7.50, z: 2.40 }
-      - { x: 10.294, z: 2.40 }
-    height: 2.555  # 2026-11-27 业主实测洞口宽 2794（2795/2793/2793），高 2555 不变；洞口 7.50..10.294=2.794，面积 7.14㎡。旧 3.60×2.55（9.18㎡）作废，价格待重核
+      - { x: 7.5005, z: 1.4475 }
+      - { x: 10.2855, z: 1.4475 }
+    height: 2.555  # 2026-11-27 业主实测洞口高 2555 不变；洞口 7.5005..10.2855 = 2.785，面积 7.12㎡（2.785×2.555=7.1157）。旧 3.60×2.55（9.18㎡）作废，价格待重核
     panels: 4
     open: true
 

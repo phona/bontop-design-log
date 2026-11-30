@@ -92,10 +92,17 @@ links:
       # 「厨/卫/阳台四间房里带贴砖带的墙」+「同范围的防水台构件」，逐条对应原 wall_region 的
       # (wall, room) 声明；房间维度由上面的 model_geometry 房间对象 id 承担（原 overlay room_ids
       # 随元素一起退场——overlay 文档里已没有 room 字段可对）。
+      # 2026-11-30 阶段 2 重标：贴砖墙 12→10 面。删 w_balc_east（整墙删除，其贴砖带
+      # walltile_balc_south 已随共墙关系落到 w_balc_south）、w_gbath_east_open_vanity 与
+      # w_gbath_west_open_vanity（并入 w_gbath_east / w_gbath_west）、w_vrv_east（贴砖带
+      # walltile_kitchen_vrv_east 随「该墙改判待拆」迁到厨房西墙实墙段 w_kit_west，本墙已无
+      # finish）；新增 w_gbath_south_entry（客卫门墙，walltile_gbath_south_vanity_splash）与
+      # w_kit_south（厨房南墙，walltile_kitchen_west_stub）。w_kit_west 保留但语义已变：
+      # 它现在是厨房西墙北段（参照 w_kit_west），不再是旧模型的厨餐开口东垛。
       # S6：地面 part 由 types:[floor_region] 改按 6 个 floor zone 对象 id 直选（等价——
       # 合并文档里 floor_region 元素恰好这 6 个，ids 与 type 匹配结果逐一相同）。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_east, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [kitchen_north_bay, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge]}}
       # 2026-11-10（issue #191 Codex blocking）：check_plumb_external_vanity_waterproof 的正文
       # 要求按 gbath.vanity 的 vanity_layout 验证托盘/排水走廊/整台基站前拉空间——被验柜体是
@@ -112,11 +119,14 @@ links:
     mapping_status: mapped
     scope:
       - {source: model_geometry, select: {collections: [rooms]}}
-      # S4：贴砖范围改按宿主对象 id（12 面带 tile_bands 的墙 + 10 个带 finish.tile 的
+      # S4：贴砖范围改按宿主对象 id（10 面带 tile_bands 的墙 + 10 个带 finish.tile 的
       # 防水台/上飘窗构件）——与原 types:[floor_region, wall_region, sill_region] 覆盖同一批
       # 面层，只是从「配方 id」换成「宿主对象 id」。S6：地面 part 也改 ids（6 个 floor zone）。
+      # 2026-11-30 阶段 2 重标：贴砖墙 12→10（删 w_balc_east / w_gbath_east_open_vanity /
+      # w_gbath_west_open_vanity / w_vrv_east，新增 w_gbath_south_entry / w_kit_south；
+      # w_kit_west 语义变为厨房西墙北段），逐条理由见 MODEL-PKG-050 同处注。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_east, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, kitchen_north_bay, living_south_waterproof_ledge, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, study_south_waterproof_ledge]}}
       # 2026-11-11（先定门再贴砖门禁，Codex 二审 blocking）：check_tile_door_gate 的正文
       # 要求按两卫门洞实测值（d_gbath / d_mbath）定门与排版——被验门洞是本项验收的实际
@@ -129,10 +139,12 @@ links:
     budget_ref: {source: phase_1_budget, id: PKG-065}
     mapping_status: mapped
     scope:
-      # S4：湿区两间房的贴砖范围 = 8 面墙 + 2 个防水台构件（原 types + room_ids 的并集，
+      # S4：湿区两间房的贴砖范围 = 6 面墙 + 2 个防水台构件（原 8 面，随 2026-11-30 重标
+      # 收敛：w_kit_west 的贴砖带属厨房不再计入湿区；删 w_gbath_east_open_vanity /
+      # w_gbath_west_open_vanity（并入共墙）；新增 w_gbath_south_entry 客卫门墙防溅带。
       # 房间过滤由 id 清单逐条承担）。S6：地面 part 改 ids（6 个 floor zone）。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_south, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_kit_west, w_mbath_east, w_mbath_south]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge]}}
   - id: MODEL-PKG-070
     phase_id: phase_1_basic_occupancy
@@ -144,9 +156,12 @@ links:
     budget_ref: {source: phase_1_budget, id: PKG-080}
     mapping_status: mapped
     # S4：paint_region(31) 下沉为墙特征、paint_sill_region(8) 下沉为构件特征，范围改按
-    # 宿主对象 id 表达：18 面带 paint_bands 的墙 + 8 个带 finish.paint 的飘窗构件。
+    # 宿主对象 id 表达：16 面带 paint_bands 的墙 + 8 个带 finish.paint 的飘窗构件。
+    # 2026-11-30 阶段 2 重标：18→16 面。删 w_ent_south_w（参照判「入户门墙整段是门洞」，
+    # 其涂漆带 paint_living_dining_w_ent_south_w 随之删除）、w_gbath_east_open_vanity 与
+    # w_gbath_west_open_vanity（并入共墙）；新增 w_st_east_thick（书房东墙厚段，两面涂漆）。
     scope:
-      - {source: model_geometry, select: {ids: [w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_south_w, w_ent_west, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_north, w_strip_east]}}
+      - {source: model_geometry, select: {ids: [w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_bay, bedroom_se_south_bay, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom_south_bay, master_bedroom_west_bay, master_bedroom_west_mid_bay, study_south_bay]}}
   - id: MODEL-PKG-090
     phase_id: phase_1_basic_occupancy
@@ -262,7 +277,7 @@ links:
     # S6：地面 part 由 types:[floor_region] 改 ids（6 个 floor zone），本链接不再有 types 选择器。
     scope:
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_east, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, kitchen_north_bay, living_south_waterproof_ledge, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, study_south_waterproof_ledge]}}
   - id: MODEL-PKG-135
     phase_id: phase_1_basic_occupancy
@@ -270,14 +285,19 @@ links:
     mapping_status: partial
     scope:
       - {source: model_geometry, select: {collections: [rooms, walls, openings]}}
-      # S4：贴砖/涂装范围改按宿主对象 id（12 面贴砖墙 + 18 面涂漆墙 + 10 个防水台/上飘窗
-      # + 8 个飘窗涂装构件）。S5：skirting_region 24 段声明已删、改由 paint_bands 派生，
-      # 但合并文档（loadOverlayDoc）仍产出这 24 个 skirt_* 元素。S6：地面与踢脚由
-      # types:[floor_region, skirting_region] 改 ids（6 floor zone + 24 条派生踢脚，等价——
+      # S4：贴砖/涂装范围改按宿主对象 id（10 面贴砖墙 + 16 面涂漆墙，并集 20 面 +
+      # 10 个防水台/上飘窗 + 8 个飘窗涂装构件）。S5：skirting_region 24 段声明已删、改由 paint_bands 派生，
+      # 但合并文档（loadOverlayDoc）仍产出这些 skirt_* 元素。S6：地面与踢脚由
+      # types:[floor_region, skirting_region] 改 ids（6 floor zone + 派生踢脚，等价——
       # 3D 高亮范围不缩；派生 id 由 shared/skirting-derivation.ts 的 skirtingIdFor 产出，
-      # tests/server/skirting.test.ts 冻结这 24 个 id 的基线）。
-      - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor, skirt_bedroom_se_w_east_upper, skirt_living_dining_w_ent_south_w, skirt_living_dining_w_cent_south, skirt_living_dining_w_ent_west, skirt_bedroom_nw_w_mbath_east, skirt_master_bedroom_w_mbath_east, skirt_master_bedroom_w_mbath_south, skirt_bedroom_nw_w_nw_south, skirt_main_corridor_w_nw_south, skirt_master_bedroom_w_nw_south, skirt_main_corridor_w_strip_east, skirt_master_bedroom_w_strip_east, skirt_main_corridor_w_st_north, skirt_study_w_st_north, skirt_living_dining_w_st_east, skirt_study_w_st_east, skirt_master_bedroom_w_mb_east, skirt_study_w_mb_east, skirt_bedroom_nw_w_balc_west, skirt_bedroom_nw_w_gbath_west, skirt_bedroom_nw_w_gbath_west_open_vanity, skirt_bedroom_se_w_be_west, skirt_living_dining_w_be_west, skirt_bedroom_se_w_be_north]}}
-      - {source: model_geometry, select: {ids: [w_balc_east, w_balc_south, w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_south_w, w_ent_west, w_gbath_east, w_gbath_east_open_vanity, w_gbath_west, w_gbath_west_open_vanity, w_kit_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_north, w_strip_east, w_vrv_east]}}
+      # tests/server/skirting.test.ts 冻结这些 id 的基线）。
+      # 2026-11-30 阶段 2 重标：贴砖墙 12→10、涂漆墙 18→16（理由见 MODEL-PKG-050 /
+      # MODEL-PKG-080 同处注）；派生踢脚 24→23 条（删 skirt_living_dining_w_ent_south_w、
+      # skirt_master_bedroom_w_mbath_east、skirt_bedroom_nw_w_gbath_west_open_vanity——
+      # 三条宿主涂漆带没了；新增 skirt_living_dining_w_st_east_thick 与
+      # skirt_study_w_st_east_thick——书房东墙厚段两面涂漆）。
+      - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor, skirt_bedroom_se_w_east_upper, skirt_living_dining_w_cent_south, skirt_living_dining_w_ent_west, skirt_bedroom_nw_w_mbath_east, skirt_master_bedroom_w_mbath_south, skirt_bedroom_nw_w_nw_south, skirt_main_corridor_w_nw_south, skirt_master_bedroom_w_nw_south, skirt_main_corridor_w_strip_east, skirt_master_bedroom_w_strip_east, skirt_main_corridor_w_st_north, skirt_study_w_st_north, skirt_living_dining_w_st_east, skirt_living_dining_w_st_east_thick, skirt_study_w_st_east, skirt_study_w_st_east_thick, skirt_master_bedroom_w_mb_east, skirt_study_w_mb_east, skirt_bedroom_nw_w_balc_west, skirt_bedroom_nw_w_gbath_west, skirt_bedroom_se_w_be_west, skirt_living_dining_w_be_west, skirt_bedroom_se_w_be_north]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_bay, bedroom_nw_north_waterproof_ledge, bedroom_se_south_bay, bedroom_se_south_waterproof_ledge, kitchen_north_bay, living_south_waterproof_ledge, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom_south_bay, master_bedroom_south_waterproof_ledge, master_bedroom_west_bay, master_bedroom_west_mid_bay, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, study_south_bay, study_south_waterproof_ledge]}}
   - id: MODEL-PKG-140
     phase_id: phase_1_basic_occupancy

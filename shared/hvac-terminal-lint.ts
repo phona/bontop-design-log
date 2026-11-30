@@ -79,6 +79,10 @@ export const LD_DECO_ROW_EPSILON_M = 0.005;
  * （R18 附则）」。blank x1/x2 必须与带边界或相邻段端字面相等（ld_deco_row_gap 联合执法）。
  * 2026-11-27 量房回填：设备带由 [7.20,13.40] 改为 [7.15,13.37]（客厅西墙 7.20→7.15、
  * 东墙 13.40→13.37），北空白西端随之 7.20→7.15，南空白随行 z 5.56→5.465；各段端点同步改，见本轮 hvac.yaml。
+ * 2026-11-30 阶段 2 几何重标：ceiling_living 带改 [7.4005,4.30,13.4704,5.51]、带心 4.8775→4.905，
+ * 两个底面行 z 整行 +0.0275m（→5.105/4.705）；北空白西端随带西界 7.15→7.4005，南空白随行
+ * z 5.465→5.52、东端随带东界 13.37→13.4704；各段端点同步改，见本轮 hvac.yaml
+ * （supply_living / return_living / supply_dining 的 reason 已逐条登记同一组新值）。
  */
 export interface LdDecoIntentionalBlank {
   mount_face: 'north' | 'south' | 'east' | 'west' | 'bottom';
@@ -89,12 +93,12 @@ export interface LdDecoIntentionalBlank {
 }
 export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
-    mount_face: 'north', z: 4.30, x1: 7.15, x2: 7.70,
-    basis: 'R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动',
+    mount_face: 'north', z: 4.30, x1: 7.4005, x2: 7.70,
+    basis: 'R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动；2026-11-30 阶段 2 重标：客厅西墙随 ceiling_living 带西界 7.15→7.4005，空白西端随之 7.15→7.4005（hvac.yaml supply_living reason 已登记）',
   },
   {
-    mount_face: 'south', z: 5.465, x1: 13.20, x2: 13.40,
-    basis: 'R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动',
+    mount_face: 'south', z: 5.52, x1: 13.20, x2: 13.4704,
+    basis: 'R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）',
   },
 ];
 
