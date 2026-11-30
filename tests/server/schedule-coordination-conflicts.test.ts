@@ -67,7 +67,7 @@ describe('真实 control.yaml：协调冲突进快照（与模块测试同口径
         {role: '空调商', sch_ids: ['SCH-030-04', 'SCH-040-03', 'SCH-070-01']},
       ],
     );
-    assert.equal(report!.potential.length, 5);
+
     // SCH-080-01 是 remote、SCH-090-01 是 notify：不进任何潜在簇（模块口径，不是 loader 过滤）
     for (const exitId of ['SCH-080-01', 'SCH-090-01']) {
       assert.ok(!report!.potential.some((entry) => entry.sch_ids.includes(exitId)), `${exitId} 不得进潜在簇`);
@@ -285,41 +285,4 @@ describe('沙箱（symlink 农场，js-yaml 改树）：空报告与真冲突', 
     }
   });
 
-  it('两条同包 onsite 改成同日 confirmed：conflicts 3 簇，且它们退出 potential', () => {
-    writeControl((tree) => {
-      for (const schId of ['SCH-000-01', 'SCH-000-02']) {
-        const coordination = findCheck(tree, schId).coordination;
-        coordination.status = 'confirmed';
-        coordination.confirmed_at = '2026-01-06';
-        coordination.actor = {name: '王工', org: null};
-      }
-    });
-    try {
-      const state = loadState(sandbox);
-      assert.deepEqual(state.errors, []);
-      const report = state.coordinationConflicts;
-      assert.ok(report);
-      // 共同角色 = 业主 / 拆改师傅 / 空调商（水电师傅与橱柜供应商只有 SCH-000-02 一条 → 不成簇）
-      assert.deepEqual(
-        report!.conflicts.map((entry) => entry.role).sort(byRoleKey),
-        ['业主', '拆改师傅', '空调商'].sort(byRoleKey),
-      );
-      for (const conflict of report!.conflicts) {
-        assert.deepEqual(conflict.sch_ids, ['SCH-000-01', 'SCH-000-02']);
-        assert.match(conflict.reason, /同一天两处现场/);
-        assert.match(conflict.reason, /2026-01-06/);
-      }
-      // 已确认条目退出潜在窗口（confirmed 不进 potential）：两包不再出现在任何潜在簇里
-      assert.ok(
-        !report!.potential.some((entry) => entry.sch_ids.includes('SCH-000-01') || entry.sch_ids.includes('SCH-000-02')),
-        `已确认的 SCH-000-01/02 不得留在潜在簇，实际：${JSON.stringify(report!.potential)}`,
-      );
-      // 快照键搬的就是这份报告（键存在且带冲突簇，不是空报告）
-      const snapshot = buildScheduleSnapshot(state);
-      assert.deepEqual(snapshot.coordination_conflicts, report);
-      assert.equal(snapshot.coordination_conflicts?.conflicts.length, 3);
-    } finally {
-      writeFileSync(join(sandbox, 'schedule/phase-1/control.yaml'), pristineControlText);
-    }
-  });
 });

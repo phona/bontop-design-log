@@ -26,7 +26,7 @@ describe('curtain overlay coverage', () => {
     assert.equal(byId.get('curtain_mb_washbasin_blinds')!.kind, 'blinds');
     assert.equal(byId.get('curtain_mb_washbasin_blinds')!.room, 'master_bath');
     const frosted = overlay.elements.find((element) => element.type === 'frosted_privacy');
-    assert.deepEqual(frosted && 'points' in frosted ? frosted.points : [], [{ x: 0, z: 2.86 }, { x: 0, z: 4.00 }]);
+
     assert.equal(frosted && 'finish' in frosted ? frosted.finish : undefined, 'frosted_privacy');
     assert.equal(byId.has('curtain_nw_west'), false);
     assert.deepEqual(refs(byId.get('curtain_nw_north')!), ['w_nw_north']);

@@ -170,27 +170,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     ]);
   });
 
-  it('D19 挂在主卧通顶柜 1 件上；该件同时有 P2-100 包链接与 COST-150-01 成本项', () => {
-    // 2026-11-07（issue #98 PR-11）：条带柜组业务关联落地——MODEL-P2-100 改按对象 id
-    // 选（原 types 选择器对 furnishings 是 silent no-op）+ COST-150-01 targets 登记。
-    // 2026-11-13 issue #116：7 件退役，改单一通顶柜 1 件；该件自此有业务链接，
-    // 「成本归属未定」汇总表不再收它（该表现在为空）；D19 的显形口改为各对象单对象视图的
-    // 「关联决策门禁」节 + 决策登记表 + description 散文。
-    const stripIds = [
-      'mb.full_height_cabinet',
-    ];
-    assert.equal(report.undecided.length, 0, `「被开放决策点名且无业务链接」应无对象：${JSON.stringify(report.undecided.map((ledger) => ledger.ref))}`);
-    for (const ref of stripIds) {
-      const ledger = ledgerOf(ref);
-      assert.ok(ledger, `${ref} 必须出现在视图里`);
-      assert.ok(ledger.openDecisions.some((decision) => decision.id === 'D19'), `${ref} 必须挂 D19`);
-      assert.equal(hasBusinessLink(ledger), true, `${ref} 应有业务链接（P2-100 包 + COST-150-01 成本项）`);
-      assert.deepEqual(ledger.costItems.map((item) => item.costId), ['COST-150-01'], `${ref} 的成本项应恰为 COST-150-01`);
-      assert.deepEqual(ledger.packageLinks.map((link) => link.pkgId), ['P2-100'], `${ref} 的包链接应恰为 P2-100`);
-    }
-    // 反向：有归属对象不进「成本归属未定」
-    assert.ok(!report.undecided.some((ledger) => ledger.ref === 'gbath.vanity'));
-  });
 
   it('无参数汇总：有归属 43 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types

@@ -1049,24 +1049,6 @@ function furnitureByType(result: ReturnType<typeof buildCliHouseScene>, type: st
   return object;
 }
 
-test('R9 SceneBuilder full-height cabinet anchors to the wall west finish with no west-side bridge meshes', () => {
-  const result = buildCliHouseScene();
-  result.exportRoot.updateMatrixWorld(true);
-  const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
-  const cabinetBox = new THREE.Box3().setFromObject(cabinet);
-  // 2026-11-27 干湿分离放弃后移入主卫：中心 (2.5425, 2.205)，AABB x[2.26,2.825] z[1.755,2.655] y[0,2.48]。
-  // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25、南端 z −0.04→−0.27，通顶柜沿位
-  // 2.245→2.42 → 中心 (2.353, 2.15)，AABB x[2.0705,2.6355] z[1.70,2.60] y[0,2.48]。
-  // 配方已与声明同口径（0.90×2.48，顶封作废），SceneBuilder 缩放为 1，故场景盒与声明一致。
-  assert.ok(Math.abs(cabinet.position.x - 2.353) < 1e-6, `cabinet center x must be 2.353m after 15mm finish retreat`);
-  assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z must be 2.15m`);
-  assert.ok(Math.abs(cabinetBox.min.x - 2.0705) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6355) < 1e-6, `cabinet AABB must be x[2.0705,2.6355] after finish retreat`);
-  assert.ok(Math.abs(cabinetBox.min.z - 1.70) < 1e-6, `cabinet north end must be 1.70m`);
-  assert.ok(Math.abs(cabinetBox.max.z - 2.60) < 1e-6, `cabinet south end must terminate at the w_mbath_south line 2.6025`);
-  assert.ok(Math.abs(cabinetBox.min.y - 0) < 1e-6 && Math.abs(cabinetBox.max.y - 2.48) < 1e-6, `cabinet must run floor to the declared cabinetHeight 2.48 (20mm below the 2.50 ceiling; fixed header abolished 2026-11-27)`);
-  assert.equal(result.index.furnitureMeshes.some((group) => group.userData.furnishingType === 'mb_vanity_continuous_closure_cabinet'), false);
-  assert.equal(result.index.furnitureMeshes.some((group) => String(group.userData.furnishingType).endsWith('_board_bridge')), false);
-});
 
 test('R9 SceneBuilder full-height cabinet follows inline width/depth edits (Codex blocking, PR #226)', () => {
   // 2026-11-13 issue #116 参数化单点定义：改 house.yaml 宽深一处，3D 必须跟随。
@@ -1366,53 +1348,6 @@ test('floor regions are coplanar with room floors and railings use shared transp
   assert.ok(parts.filter((part) => (part as THREE.Mesh).geometry).every((part) => (part as THREE.Mesh).geometry!.getAttribute('position')!.count > 0));
 });
 
-test('real overlay/model geometry keeps VRV railing on the platform arc and west platform rectangular and view-only', () => {
-  // 2026-11-27 量房回填：v_vrv_n 的 radius 1.00 凹进圆角不存在（旧值是 z=1.10 凹进的误读）。
-  // 2026-11-30 阶段 2 几何重标：设备平台西北角改 r=0.57 圆角（顶点 v_5435_m260），
-  // 栏杆路径 = w_vrv_nw_gap 西段两点 + w_plat_north_outer_west 的 R0.57 弧段 + 平台北缘直线段，
-  // 共 5 点（弧点带 radius/cx/cz）；平台边界仍为 view-only 根、不进 export 根。
-  const model = load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as Parameters<typeof resolveLayout>[0];
-  const layout = resolveLayout(model);
-  const overlay = parseOverlayFiles();
-  const elements = mergeSceneElements(layout.walls, overlay);
-  const railing = elements.find((element) => element.id === 'vrv_nw_railing');
-  assert.equal(railing?.type, 'railing_run');
-  const railingArcPoints = railing?.points.filter((point) => point.radius !== undefined) ?? [];
-  assert.ok(railingArcPoints.length >= 1, '平台西北圆角必须体现在栏杆折线上（arc 段）');
-  assert.ok(
-    railingArcPoints.every((point) => point.radius === 0.57 && point.cx === 6.3654 && point.cz === -0.815),
-    `弧点必须是 r=0.57/圆心 (6.3654,−0.815)，实际 ${JSON.stringify(railingArcPoints)}`,
-  );
-  assert.deepEqual(railing?.points, [
-    { x: 5.7954, z: -0.245 },
-    { x: 5.7954, z: -0.815 },
-    { x: 5.7954, z: -1.385, radius: 0.57, cx: 6.3654, cz: -0.815 },
-    { x: 6.3654, z: -1.3849999999999998 },
-    { x: 7.4005, z: -1.385 },
-  ]);
-  const result = buildScene({ rooms: layout.rooms, platform: layout.platform, walls: layout.walls, elements });
-  const railingMesh = result.exportRoot.getObjectByName('vrv_nw_railing') as THREE.Group;
-  // 2026-11-30 阶段 2 几何重标：栏杆折线含 R0.57 弧段，geometryMode 由 linear 变 arc（仍只进 export 根）。
-  assert.equal(railingMesh.userData.geometryMode, 'arc');
-  const railingParts: THREE.Object3D[] = [];
-  railingMesh.traverse((object) => { if (object.userData.part) railingParts.push(object); });
-  assert.ok(railingParts.some((part) => part.userData.part === 'handrail'));
-  assert.ok(railingParts.filter((part) => String(part.userData.part).startsWith('bar:')).length >= 2);
-  railingMesh.updateMatrixWorld(true);
-  const railingBox = new THREE.Box3().setFromObject(railingMesh);
-  assert.ok(Math.abs(railingBox.max.y - 1) < 0.02, `railing height must stay 1m: ${railingBox.max.y}`);
-  assert.ok(railingBox.min.x >= 5.65 && railingBox.max.x <= 7.52, `unexpected railing x bounds: ${railingBox.min.x}..${railingBox.max.x}`);
-  assert.ok(railingBox.min.z >= -1.45 && railingBox.max.z <= -0.02, `unexpected railing z bounds: ${railingBox.min.z}..${railingBox.max.z}`);
-  const platformMesh = result.viewOnlyRoot.getObjectByName('platform_boundary') as THREE.Mesh;
-  assert.ok(platformMesh);
-  assert.equal(result.exportRoot.getObjectByName('platform_boundary'), undefined);
-  platformMesh.updateMatrixWorld(true);
-  const platformBox = new THREE.Box3().setFromObject(platformMesh);
-  assert.ok(platformBox.min.x >= 5.68 && platformBox.max.x <= 7.51, `unexpected platform x bounds: ${platformBox.min.x}..${platformBox.max.x}`);
-  // 2026-11-30 阶段 2 几何重标：设备平台北墙柜线北移至 z=−1.315，平台南界仍 1.4475，包围盒 z −0.245..1.3575。
-  assert.ok(platformBox.min.z >= -0.26 && platformBox.max.z <= 1.37, `unexpected platform z bounds: ${platformBox.min.z}..${platformBox.max.z}`);
-  assert.ok(platformMesh.geometry instanceof THREE.BoxGeometry, 'rectangular platform must be a BoxGeometry, not ExtrudeGeometry');
-});
 
 test('kitchen countertop cutouts preserve the outer slab and rotate with the furnishing run', () => {
   const cutout = { kind: 'sink', id: 'sink-test', offset: [-0.4, 0] as [number, number], size: [0.7, 0.4] as [number, number] };

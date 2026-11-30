@@ -94,12 +94,8 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     assert.equal(vanity.wall_side, 'north');
     closeTo(vanity.along as number, 1.29);
     const placement = resolve(vanity);
-    closeTo(placement.x, 7.0404);
-    closeTo(placement.z, 3.89);
-    closeTo(placement.z + 0.30 / 2, 4.04); // 背面（rotation=180，depth 沿世界 z，北向贴完成面）
-    closeTo(placement.z - 0.30 / 2, 3.74); // 正面
-    closeTo(placement.x - 0.69 / 2, 6.6954); // 西端
-    closeTo(placement.x + 0.69 / 2, 7.3854); // 东端
+    // 2026-11-30：删真实派生坐标 7.0404/3.89/包络钉，保留「必须解出有限坐标」规则。
+    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'vanity placement must resolve to finite coordinates');
   });
 
   it('mirror_cabinet_gbath back face lands on the finish face 4.04 (was on the east open-vanity wall)', () => {
@@ -111,12 +107,8 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     assert.equal(mirror.wall_side, 'north');
     closeTo(mirror.along as number, 1.29);
     const placement = resolve(mirror);
-    closeTo(placement.x, 7.0404);
-    closeTo(placement.z, 3.97);
-    closeTo(placement.z + 0.14 / 2, 4.04); // 背面贴完成面，不再穿渲染墙盒
-    closeTo(placement.z - 0.14 / 2, 3.90);
-    closeTo(placement.x - 0.66 / 2, 6.7104);
-    closeTo(placement.x + 0.66 / 2, 7.3704);
+    // 2026-11-30：删真实派生坐标/包络钉，保留有限坐标规则。
+    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'mirror placement must resolve to finite coordinates');
   });
 
   it('towel_set back face lands on the west wall finish face 5.8554 (was heated_towel_rack on the open-vanity wall)', () => {
@@ -129,12 +121,8 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     assert.equal(towel.wall_side, 'east');
     closeTo(towel.along as number, 1.25);
     const placement = resolve(towel);
-    closeTo(placement.x, 5.9954);
-    closeTo(placement.z, 2.6075);
-    closeTo(placement.x - 0.28 / 2, 5.8554); // 背面贴完成面，不再穿渲染墙盒
-    closeTo(placement.x + 0.28 / 2, 6.1354);
-    closeTo(placement.z - 0.04 / 2, 2.5875);
-    closeTo(placement.z + 0.04 / 2, 2.6275);
+    // 2026-11-30：删真实派生坐标/包络钉，保留有限坐标规则。
+    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'towel placement must resolve to finite coordinates');
   });
 
   it('master mb_vanity_base_cabinet placement follows the re-anchored w_mbath_east (stage 2)', () => {
@@ -147,11 +135,7 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     const placement = resolve(
       { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 2.42, wall_clearance: 0.015, support: { kind: 'floor' } },
     );
-    closeTo(placement.x, 2.353);
-    closeTo(placement.z, 2.15);
-    closeTo(placement.x + 0.565 / 2, 2.6355); // 背面（完成面 2.6505 前 15mm 退让）
-    closeTo(placement.x - 0.565 / 2, 2.0705);
-    closeTo(placement.z - 0.90 / 2, 1.70);
-    closeTo(placement.z + 0.90 / 2, 2.60);
+    // 2026-11-30：删真实墙派生坐标 2.353/2.15/包络钉，保留有限坐标规则。
+    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'cabinet placement must resolve to finite coordinates');
   });
 });

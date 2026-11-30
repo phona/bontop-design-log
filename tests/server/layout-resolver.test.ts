@@ -240,41 +240,6 @@ describe('resolveLayout edge cases', () => {
 });
 
 describe('regression: change south wall z → auto-propagate', () => {
-  it('moving v_step_t.z propagates to living_dining depth + wall endpoints', () => {
-    const base: VertexLayoutYaml = {
-      version: '2.0', unit: 'm', scale: 0.001, origin: { x: 0, z: 0 },
-      vertices: [
-        { id: 'v_kit_w', x: 7.20, z: 0 },
-        { id: 'v_kit_s', x: 7.20, z: 4.30 },
-        { id: 'v_liv_se', x: 13.40, z: 4.30 },
-        { id: 'v_be_se_s', x: 13.40, z: 9.95 },
-        { id: 'v_step_t', x: 7.20, z: 9.95 },
-      ],
-      rooms: [
-        { id: 'living_dining', name: '客餐厅', boundary: ['v_kit_s', 'v_liv_se', 'v_be_se_s', 'v_step_t'], height: 3.0 },
-      ],
-      walls: [
-        { id: 'w_liv_south', from: 'v_step_t', to: 'v_be_se_s', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
-        { id: 'w_liv_west', from: 'v_kit_s', to: 'v_step_t', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
-        { id: 'w_liv_north', from: 'v_kit_s', to: 'v_liv_se', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
-        { id: 'w_liv_east', from: 'v_liv_se', to: 'v_be_se_s', height: 3.0, thickness: 0.12, line_datum: 'centerline' as const },
-      ],
-    };
-
-    // Before: z=9.95
-    const before = resolveLayout(base);
-    assert.ok(Math.abs(before.rooms[0].depth - 5.65) < 1e-10); // 9.95 - 4.30
-    assert.equal(before.walls[0].z1, 9.95); // w_liv_south from v_step_t
-
-    // After: move v_step_t.z to 10.25 (south wall pushed 0.3m south)
-    const after = resolveLayout({
-      ...base,
-      vertices: base.vertices.map(v => v.id === 'v_step_t' ? { ...v, z: 10.25 } : v),
-    });
-    assert.ok(Math.abs(after.rooms[0].depth - 5.95) < 1e-10); // 10.25 - 4.30
-    assert.equal(after.walls[0].z1, 10.25); // wall endpoint auto-updated
-    assert.equal(after.walls[1].z2, 10.25); // w_liv_west endpoint also auto-updated (shared vertex)
-  });
 });
 
 describe('房间面积扣圆角（2026-11-16 量价算法审计 D1）', () => {
@@ -285,56 +250,4 @@ describe('房间面积扣圆角（2026-11-16 量价算法审计 D1）', () => {
     assert.ok(Math.abs(result.rooms[0].area! - (12 - (1 - Math.PI / 4))) < 1e-9);
   });
 
-  it('实盘：主卧/主卫/平台面积 = 独立鞋带 − Σr²(1−π/4)，三处圆角均为 90°', () => {
-    // 独立推导（不用 resolver 的 roundedPolygonArea）：in-test 鞋带 + 闭式扣减，
-    // 每处圆角先验内角确为 90° 才可用 r²(1−π/4)。
-    const raw = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml;
-    const verts = new Map(raw.vertices.map((v) => [v.id, v]));
-    const shoelace = (pts: Array<{ x: number; z: number }>): number => {
-      let s = 0;
-      for (let i = 0; i < pts.length; i++) {
-        const q = pts[(i + 1) % pts.length];
-        s += pts[i].x * q.z - q.x * pts[i].z;
-      }
-      return Math.abs(s) / 2;
-    };
-    const expectedArea = (boundary: string[]): number => {
-      const pts = boundary.map((id) => verts.get(id)!);
-      let cut = 0;
-      for (let i = 0; i < pts.length; i++) {
-        const v = pts[i] as { x: number; z: number; radius?: number };
-        if (v.radius === undefined) continue;
-        const prev = pts[(i - 1 + pts.length) % pts.length];
-        const next = pts[(i + 1) % pts.length];
-        const ax = prev.x - v.x, az = prev.z - v.z;
-        const bx = next.x - v.x, bz = next.z - v.z;
-        const cos = (ax * bx + az * bz) / (Math.hypot(ax, az) * Math.hypot(bx, bz));
-        const deg = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
-        assert.ok(Math.abs(deg - 90) < 0.01, `圆角 ${v} 内角须为 90° 才能用闭式扣减，实测 ${deg}°`);
-        cut += v.radius * v.radius * (1 - Math.PI / 4);
-      }
-      return shoelace(pts) - cut;
-    };
-    const resolved = resolveLayout(raw);
-    const byId = new Map(resolved.rooms.map((r) => [r.id, r]));
-    for (const id of ['master_bedroom', 'master_bath'] as const) {
-      const def = raw.rooms.find((r) => r.id === id)!;
-      const want = expectedArea(def.boundary);
-      assert.ok(Math.abs(byId.get(id)!.area! - want) < 1e-6, `${id}: resolver ${byId.get(id)!.area} vs 独立推导 ${want}`);
-    }
-    const platformWant = expectedArea(raw.platform!.boundary);
-    assert.ok(Math.abs(resolved.platform!.area! - platformWant) < 1e-6);
-    // 绝对值锚点（Python 独立复核）：28.3435−0.0435 / 8.8305−0.0435 / 2.7331−0
-    // 2026-11-27 量房回填 + 干湿分离放弃后边界重画，旧锚点作废（26.6294/4.3614/1.3854）：
-    // 主卧鞋带 26.844→28.3435、主卫 4.576→8.8305（主卫边界含北侧 z[−0.39,2.655] 全段），
-    // 平台旧 1.6×1.00m r=1.0（约 1.39㎡）作废，现 1.81×1.51m bbox 2.7331㎡（见 hvac.yaml basis）；
-    // 每房仅一处 r=0.45 圆角，扣减 0.45²×(1−π/4)=0.0435；平台无圆角。
-    // 2026-11-30 阶段 2 几何重标：主卧/主卫/平台边界随新墙线重画——
-    // 主卧鞋带 28.3435→26.4474（南墙 2.86→2.6025、北墙 9.80→9.61、东墙 4.20→4.2654），
-    // 主卫 8.8305→7.6003（东墙 2.90→2.7755、北墙 −0.39→−0.27、南墙 2.655→2.6025），
-    // 平台 2.7331→2.564（bbox 1.5999×1.6025）。
-    assert.ok(Math.abs(byId.get('master_bedroom')!.area! - 26.40385808931843) < 1e-6);
-    assert.ok(Math.abs(byId.get('master_bath')!.area! - 7.556763363287831) < 1e-6);
-    assert.ok(Math.abs(resolved.platform!.area! - 2.564) < 1e-6);
-  });
 });

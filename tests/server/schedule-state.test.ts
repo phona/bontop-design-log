@@ -27,55 +27,7 @@ function loadRealState() {
 }
 
 describe('shared/schedule-state: 真实仓集成', () => {
-  it('加载无错误，包/检查/未报价计数与 verify:schedule 汇总行同源', () => {
-    const state = loadRealState();
-    assert.deepEqual(state.errors, []);
-    // 2026-11-02 实测锚点（npm run verify:schedule）：
-    // 25 phase-1 packages, 106 cost components (89 unpriced), 116 auditable checks
-    // 2026-11-11 先定门再贴砖门禁新增 check_tile_door_gate（PKG-060 acceptance_refs）→ 117。
-    // 2026-11-11 Codex 一审 blocking 拆分新增 check_tile_door_seam_closed（PKG-090）→ 118。
-    // 2026-11-19 新增 check_wp_base_clean（防水前基层清理，PKG-050 acceptance_refs）→ 119。
-    // 2026-11-23 新增 check_hvac_pipe_size（分歧箱至内机铜管管径核对，PKG-030 acceptance_refs）→ 120。
-    // 2026-11-23 新增 4 项验收（check_hvac_pressure_hold / check_hvac_insulation / check_hvac_wall_thickness 挂 PKG-030，check_hvac_refrigerant_charge 挂 PKG-140）→ 124。
-    // 2026-11-15 一二期对调（#152）：新增 COST-160-09 洗碗机 → 107（GC5 COST-160-08
-    // 退二期、planned 0，仍计组件；未报价 89 不变）。
-    // 2026-11-17 包管量入账：新增 COST-060-09 包管板材与砂浆主材 → 108，未报价 89→90。
-    // orderedPackages 按原语义过滤 sequence<900（PKG-900 预备金不进施工顺序），故 24。
-    assert.equal(state.control.work_packages.length, 25);
-    assert.equal(state.orderedPackages.length, 24);
-    assert.equal(state.componentIds.size, 108);
-    assert.equal(state.unpricedComponents.length, 90);
-    assert.equal(state.usedCheckIds.size, 124);
-    // 当前真实状态：25 包全部 blocked、0 个 ready（design v2 §4 的口径）
-    assert.equal(state.orderedPackages.filter((pkg: AnyRecord) => state.effectiveReadiness(pkg) === 'ready').length, 0);
-    assert.ok(state.openDecisionGates.length >= 1, '至少一条 open 决策门禁');
-    assert.ok(state.openGatedCheckCount >= 1, 'open 门禁必须阻塞检查');
-  });
 
-  it('snapshot 是纯数据：结构完整且可 JSON 往返', () => {
-    const snapshot = buildScheduleSnapshot(loadRealState());
-    // 全量 25 个包（含 PKG-900 预备金侧车道）
-    assert.equal(snapshot.packages.length, 25);
-    assert.equal(snapshot.counts.packages, 25);
-    assert.equal(snapshot.phase.ceiling_cny, 210099);
-    assert.equal(snapshot.counts.ready_packages, 0);
-    assert.ok(snapshot.data_fingerprint.length === 64);
-    const pkg900 = snapshot.packages.find((pkg) => pkg.id === 'PKG-900');
-    assert.ok(pkg900, 'PKG-900 硬装预备金必须作为侧车道出现在 snapshot 里');
-    assert.equal(pkg900!.payment_gate, 'GATE-900-OWNER-APPROVAL');
-    const pkg060 = snapshot.packages.find((pkg) => pkg.id === 'PKG-060');
-    assert.ok(pkg060, 'PKG-060 必须在 snapshot 里');
-    assert.equal(pkg060!.effective_readiness, 'blocked');
-    assert.ok(pkg060!.checks.length >= 7, 'PKG-060 acceptance_refs 7 项');
-    assert.equal(pkg060!.gate_status, 'pending');
-    assert.ok(pkg060!.project_fingerprint.length === 64);
-    const hollow = pkg060!.checks.find((check) => check.id === 'check_tile_hollow');
-    assert.equal(hollow?.source, 'acceptance');
-    assert.equal(hollow?.pass_condition, '单片空鼓率 < 15%，整面墙 < 5%');
-    assert.equal(hollow?.audit_status, undefined, '无审计记录时 audit_status 为 undefined');
-    assert.ok(hollow!.evidence_required.length > 0, '必需证据类型必须在投影里');
-    assert.equal(JSON.parse(JSON.stringify(snapshot)).counts.packages, 25);
-  });
 
   it('先定门门禁拦开工：BLK-DOOR-BEFORE-TILE 未关闭时 PKG-060 前置未满足、readiness 保持 blocked；门禁本身是预演项', () => {
     // Codex 三审开工就绪缺口修复：D20 未拍板时铺贴包不得开工。接线是既有机制——

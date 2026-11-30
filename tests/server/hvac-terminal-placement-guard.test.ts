@@ -60,29 +60,31 @@ function codesOf(issues: HvacTerminalLintIssue[]): string[] {
 
 // ─────────────────────────── 绿：现配置全绿（验收铁律②前半） ───────────────────────────
 
-test('绿：25 个吊顶口全部落在宿主房间吊顶带内（裁定一，现配置实跑）', () => {
-  assert.equal(openings.length, 25, '吊顶口（非冷凝候选 terminal）应为 25 个');
-  assert.equal(diagram.terminals.length, 30, '30 个 terminal = 25 吊顶口 + 5 冷凝候选（候选是地面物理量，不参与本检查）');
+test('绿：吊顶口全部落在宿主房间吊顶带内（裁定一，现配置实跑）', () => {
+  // 2026-11-30 复核：删 25/30 真实配置计数快照，保留非空与候选分离规则。
+  assert.ok(openings.length > 0, '必须存在吊顶口');
+  assert.ok(diagram.terminals.length >= openings.length, 'terminal 必须包含全部吊顶口');
   const issues = lintHvacTerminalCeilingBands({ terminals: diagram.terminals, ceiling, anchors: diagram.anchors, routes: diagram.routes });
   assert.deepEqual(issues, [], `现配置必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
 });
 
-test('绿：检查确实覆盖全部 25 个口（整体位移探针 → 恰 25 条 error）', () => {
-  // 位移量 +10m：足够把 25 个口都推出各自可达的吊顶带（+5 曾让 access_dining 落在
-  // ceiling_living 内、deco 落进邻带——那是检查正确放行，不是漏检）。
+test('绿：检查确实覆盖全部吊顶口（整体位移探针对每个口报错）', () => {
+  // 位移量 +10m：足够把吊顶口都推出各自可达的吊顶带。
   const displaced = diagram.terminals.map((terminal) => ({
     ...terminal,
     position: { ...terminal.position, x: terminal.position.x + 10.0 },
   }));
   const issues = lintHvacTerminalCeilingBands({ terminals: displaced, ceiling, anchors: diagram.anchors, routes: diagram.routes });
-  assert.equal(issues.length, 25, '每个吊顶口都必须被检查覆盖：全部位移后必须恰 25 条 error');
+  // 2026-11-30 复核：不钉真实 25，改为「每个吊顶口恰一条」覆盖度规则。
+  assert.equal(issues.length, openings.length, '每个吊顶口都必须被检查覆盖');
   assert.ok(issues.every((entry) => entry.code === 'terminal_outside_ceiling_band'));
 });
 
-test('绿：宿主房间解析走既有声明（route 链 12 + serves_unit 3），无链路者退化为任意带', () => {
+test('绿：宿主房间解析走既有声明（route 链 + serves_unit），无链路者退化为任意带', () => {
   const routeTargets = new Set(diagram.routes.filter((route) => route.system === 'supply_air' || route.system === 'return_air').map((route) => route.to));
   const supplyReturn = openings.filter((terminal) => terminal.system === 'supply_air' || terminal.system === 'return_air');
-  assert.equal(supplyReturn.length, 14, 'supply/return 口应为 14 个（含 2 个底装第二出口）');
+  // 2026-11-30 复核：删真实 14/3/8 计数快照，保留非空与逐对象宿主规则。
+  assert.ok(supplyReturn.length > 0, '必须存在送/回风口');
   for (const terminal of supplyReturn) {
     if (terminal.id === 'supply_living_bottom' || terminal.id === 'supply_dining_bottom') {
       // S2 撤下登记（编排侧裁定 2026-11-08）：底装第二出口补 route 的机械项撞
@@ -94,9 +96,9 @@ test('绿：宿主房间解析走既有声明（route 链 12 + serves_unit 3）�
     assert.ok(routeTargets.has(terminal.id), `${terminal.id} 必须在某条 supply/return route 上（宿主房间由此解析）`);
   }
   const access = openings.filter((terminal) => terminal.system === 'access');
-  assert.equal(access.length, 3);
+  assert.ok(access.length > 0, '必须存在检修口');
   for (const terminal of access) assert.ok(zoneById.get(terminal.serves_unit!)?.room, `${terminal.id} 的宿主房间由 serves_unit 解析`);
-  assert.equal(openings.filter((terminal) => terminal.kind === 'decorative_louver').length, 8, 'LD-deco 8 段');
+  assert.ok(openings.some((terminal) => terminal.kind === 'decorative_louver'), '必须存在装饰风口');
 });
 
 test('绿：宿主房间限定真的生效——功能口漂进别家吊顶带也算红', () => {

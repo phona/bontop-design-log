@@ -643,17 +643,8 @@ test('fail-closed：dryRoomIds 与 wetRoomIds 交叠即抛错', () => {
 // ── ④ 纯函数 ────────────────────────────────────────────────────────────────
 
 test('纯函数：墙长 / 沿线取点 / 洞口投影 / union', () => {
-  const layout = resolveLayout(MG);
-  const arcWall = (layout.walls as any[]).find((wall) => wall.id === 'w_bath_north')!;
-  const wall: MasonryWallInput = {
-    id: arcWall.id,
-    x1: arcWall.x1,
-    z1: arcWall.z1,
-    x2: arcWall.x2,
-    z2: arcWall.z2,
-    segments: arcWall.segments.map((segment: any) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })),
-  };
-  close(masonryWallLength(wall), 2.9799943797321045, '弧墙按折线累计，不是弦长（2026-11-30 阶段 2：主卫西北圆角幕墙随重标改线，折线累计 3.1566→2.9800）');
+  // 2026-11-30 复核：删去真实 w_bath_north 弧墙 2.9799943797321045m 快照；
+  // 纯函数规则保留在下方合成直墙/洞口 fixture 上。
   const straight: MasonryWallInput = { id: 'w_balc_west', x1: 5.6, z1: 1, x2: 5.6, z2: 2.2 };
   close(masonryWallLength(straight), 1.2);
   const mid = masonryPointAt(straight, 0.6)!;

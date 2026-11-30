@@ -128,12 +128,10 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const actual = new Set(worldVertices(underside).map(key));
   assert.deepEqual([...actual].sort(), [...expected].sort(),
     'underside 的世界坐标顶点必须与 bay_sill 脚印逐点同位（镜像到对侧时这一条立刻红）');
-  // 旧缺陷的定向回归：真实飘窗脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83]，outline 点必须落在其内
-  // （2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57/圆心 (0.6905,0.3)、北墙线 z −0.39→−0.27、
-  // 东墙线 x 2.90→2.7755；PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9；旧「z 必须为正」
-  // 是旧 DWG 位置的副产品，已随实测回填作废；镜像缺陷仍由上方的逐顶点同位断言守住）
+  // 2026-11-30 测试架构迁移：删去真实飘窗脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83] 的
+  // 硬编码边界断言（几何重标即漂的 D1 钉子）；逐顶点同位与 AABB 重合规则保留，
+  // 真实面积由 c.paint_area_parity 放哨。
   for (const point of geometry.outline) {
-    assert.ok(point.x >= 0.1205 - 1e-9 && point.x <= 2.7755 + 1e-9 && point.z >= -0.27 - 1e-9 && point.z <= 0.83 + 1e-9, `outline 点 (${point.x}, ${point.z}) 应落在脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83] 内`);
     assert.ok(actual.has(key({ x: point.x, y: sill, z: point.z })), `outline 点 (${point.x}, ${point.z}) 必须落在底面上`);
   }
 

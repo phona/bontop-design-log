@@ -41,6 +41,8 @@ test('finish-scope：砖漆互斥裁定后真实配置必须全干净（0 error 
   assert.deepEqual(result.registryIssues, [], '覆盖矩阵必须干净');
 });
 
+
+
 test('finish-scope：C18 后的 stale 挡水条已删除，厨房东墙只剩整段正砖一条声明', () => {
   const input = buildInput();
   const kitchenTiles = input.walls.filter((w) => w.wall === 'w_ent_west' && w.finish === 'tile');
@@ -78,6 +80,17 @@ test('finish-scope：height 字段是顶面标高不是高度（回归测试）'
   assert.equal(movedLower.wall, 'w_gbath_east');
   assert.deepEqual(movedLower.along, [2.2825, 2.6825]);
   assert.equal(input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_upper'), undefined, '上段声明仍不存在');
+});
+
+test('finish-scope：厨房上飘窗已由漆改砖，sill_region 的 face 枚举必须含 underside', () => {
+  const input = buildInput();
+  const kitchen = input.sills.filter((s) => s.element === 'kitchen_north_bay');
+  assert.equal(kitchen.length, 2, `厨房上飘窗应有 front + underside 两条瓷砖声明，实际 ${kitchen.map((k) => k.id).join(',')}`);
+  assert.deepEqual(kitchen.map((k) => k.faces[0]).sort(), ['front', 'underside']);
+  assert.ok(kitchen.every((k) => k.finish === 'tile'), '必须全是瓷砖，不是漆');
+  // 同一 element 的 front 被漆和砖同时声明才会被 F02 抓；现在只剩砖，必须干净
+  const result = runFinishScopeChecks(input, TODAY, loadFinishLintConfig());
+  assert.deepEqual(blockingIssues(result.issues), [], '厨房上飘窗改贴砖后不应有任何 issue');
 });
 
 test('finish-scope：双面涂漆合法，跨房间不报', () => {
@@ -207,16 +220,6 @@ test('finish-scope F06：真实配置的铝扣板 zone 必须都整块落在自�
   assert.deepEqual(result.issues.filter((i) => i.code.startsWith('finish.buckle_zone')), [], '厨房/主卫/客卫的铝扣板必须都在房间内');
 });
 
-test('finish-scope：厨房上飘窗已由漆改砖，sill_region 的 face 枚举必须含 underside', () => {
-  const input = buildInput();
-  const kitchen = input.sills.filter((s) => s.element === 'kitchen_north_bay');
-  assert.equal(kitchen.length, 2, `厨房上飘窗应有 front + underside 两条瓷砖声明，实际 ${kitchen.map((k) => k.id).join(',')}`);
-  assert.deepEqual(kitchen.map((k) => k.faces[0]).sort(), ['front', 'underside']);
-  assert.ok(kitchen.every((k) => k.finish === 'tile'), '必须全是瓷砖，不是漆');
-  // 同一 element 的 front 被漆和砖同时声明才会被 F02 抓；现在只剩砖，必须干净
-  const result = runFinishScopeChecks(input, TODAY, loadFinishLintConfig());
-  assert.deepEqual(blockingIssues(result.issues), [], '厨房上飘窗改贴砖后不应有任何 issue');
-});
 
 // F08：声明必须附着在 3D 实体
 test('finish-scope F08：真实配置的每个面层声明都附着在场景实体上', () => {

@@ -11,7 +11,16 @@
 //   `budget.line_items` 跑一遍真实 BudgetCalculator，取快照 lineItems 的逐 topic 数量。
 //                      **这是「预算实际在用的量」**，不是复算——复算同一个函数等于没对账。
 //   `budget.cabinet`  config/house.yaml 的已放置柜体段几何（独立于 budget-calculator 解析）。
-// 三者与 config/facts.yaml 里 `quantity_parity` 契约声明的登记侧（control.yaml
+// 2026-11-30 测试架构迁移（任务书 §1 ①）新增三个族（families.md ⑤⑥⑦ 原先无任何契约）：
+//   `budget.paint`    shared/paint-scope.ts 实算，经 server/paint-cost-comparison.ts 的
+//                     computePaintScopeForLayout 装载（与 server/budget-calculator.ts:324
+//                     同一调用形态；inputs 默认 loadPaintScopeInputs()）。
+//   `budget.ceiling`  shared/ceiling-takeoff.ts 实算，经 server/config-loader.ts 的
+//                     loadCeilingConfig + 房间净高装载（与 budget-calculator.ts:349 同一形态）。
+//   `budget.mep`      shared/mep-takeoff.ts 实算，装载块与 scripts/project/mep-takeoff.ts
+//                     逐行同形（点位/路由/回路解析复用本文件已有的 factsPlacementIndexes /
+//                     mepSources，不另写一套几何）。
+// 全部与 config/facts.yaml 里 `quantity_parity` 契约声明的登记侧（control.yaml
 // `quantity_declared`）一起，被 shared/facts-lint.ts 的 runQuantityParity 逐项比对。
 //
 // 取不到机器源时必须红（契约报 parity_unresolvable），不许静默跳过——跳过一次的那一侧
@@ -20,7 +29,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { lintFacts, type FactsRegistry, type FactsWorkspace } from '../../../shared/facts-lint.js';
-import { endpointSourcesFromFacts, resolveMepEndpoint } from '../../../shared/mep-hvac-coordination-schema.js';
+import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, resolveMepRoutes, validateMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { BudgetCalculator, loadMasonryTakeoff } from '../../../server/budget-calculator.js';
@@ -28,7 +37,11 @@ import { activeMasonryCard, loadMasonryQuotes, pipeBoxCosts } from '../../../ser
 import { loadModelPackageLinks } from '../../../server/model-package-links.js';
 import { ALL_MODEL_TARGET } from '../../../shared/package-objects.js';
 import { loadOverlayDoc } from '../../../server/overlay-merge.js';
-import type { CurrentScheme } from '../../../shared/types.js';
+import { computePaintScopeForLayout } from '../../../server/paint-cost-comparison.js';
+import { loadCeilingConfig } from '../../../server/config-loader.js';
+import { computeCeilingTakeoff } from '../../../shared/ceiling-takeoff.js';
+import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit, type TakeoffControl } from '../../../shared/mep-takeoff.js';
+import type { CurrentScheme, ElectricalPoint, PlumbingPoint, ResolvedLayout } from '../../../shared/types.js';
 
 const REGISTRY = 'config/facts.yaml';
 const REPO_ROOT = process.cwd();
@@ -239,6 +252,44 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
   const bridgeLengthM = bridges.reduce((sum, run) => sum + Number(run.length ?? 0), 0);
   const projectedAreaSqm = runs.reduce((sum, run) => sum + Number(run.length ?? 0) * Number(run.cabinetHeight ?? 0), 0);
 
+  // ④ 涂漆算量（families ⑤，2026-11-30 迁移新增）：与 server/budget-calculator.ts:324
+  //    同一装载（同一函数、默认 inputs=loadPaintScopeInputs()），不另写一套 YAML 解析。
+  //    其中 ordinaryAreaSqm（净墙+顶+普通漆窗台）同时受 c.paint_area_parity 第三侧
+  //    budget.line_items.paint 对账——「预算实际在用的量」与算量实现互证。
+  const paintScope = computePaintScopeForLayout(
+    { rooms: catalog.getRooms(), walls: catalog.getWalls() } as unknown as ResolvedLayout,
+    catalog,
+  );
+
+  // ⑤ 吊顶算量（families ⑥，2026-11-30 迁移新增）：与 server/budget-calculator.ts:349
+  //    同一装载（loadCeilingConfig + 房间净高表）。
+  const ceilingTakeoff = computeCeilingTakeoff(
+    loadCeilingConfig(),
+    catalog.getRooms().map((room) => ({ id: room.id, height: room.height })),
+  );
+
+  // ⑥ MEP 算量（families ⑦，2026-11-30 迁移新增）：装载块与 scripts/project/mep-takeoff.ts:33-89
+  //    逐行同形。点位宿主/mount 索引与端点解算复用本文件已有的 factsPlacementIndexes /
+  //    mepSources（同一构造，不另写一套几何）；routes/topology 按 config/mep-takeoff.yaml 的
+  //    sources 注册表读取。mepSources 恒有值（mepDocs 四份文件硬编码在上方），取不到即抛——
+  //    由外层 try 转为 parity_unresolvable，不静默给 0。
+  if (!mepSources) throw new Error('mep 端点源缺失（config/{electrical,plumbing,model/envelope/ceiling,hvac}.yaml 之一不可读）');
+  const mepRules = load('config/mep-takeoff.yaml') as MepTakeoffRules;
+  const mepCoordination = parseMepCoordination(fs.readFileSync(mepRules.sources.routes, 'utf8'));
+  const mepTopology = load(mepRules.sources.circuits) as { circuits: TakeoffCircuit[]; controls?: TakeoffControl[] };
+  validateMepCoordination(mepCoordination, mepSources);
+  const mepResolution = resolveMepRoutes(mepCoordination, mepSources);
+  const mepTakeoff = computeMepTakeoff({
+    electrical: mepDocs[0].doc as ElectricalPoint[],
+    plumbing: mepDocs[1].doc as PlumbingPoint[],
+    circuits: mepTopology.circuits ?? [],
+    controls: mepTopology.controls ?? [],
+    routes: mepCoordination.routes,
+    resolution: mepResolution,
+    rules: mepRules,
+    penetrationWalls: catalog.getWalls(),
+  });
+
   return {
     'budget.masonry': {
       wallTileSqm: takeoff.wallTileSqm,
@@ -262,6 +313,10 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
       // 与材料侧（lineItems[topic=floor]）必须同值——旧口径两侧差 3.75㎡（主走廊）就是这里漏的。
       totalFloorSqm: takeoff.dryFloorSqm + takeoff.wetFloorSqm,
       floorRegionExtraSqm: takeoff.floorRegionExtraSqm,
+      // floorRegionInternalSqm（客卫开放洗漱区由湿区转入干档的内部材质区，2026-11-27）：
+      // 它是「显形清单」语义而非计价量，本身不建契约；这里入 dataset 只为让
+      // c.floor_region_internal_parity 有机器侧（families.md ③④ 的登记对账腿）。
+      floorRegionInternalSqm: takeoff.floorRegionInternalSqm,
       totalRoomFloorSqm: takeoff.totalRoomFloorSqm,
     },
     'budget.line_items': lineItems,
@@ -272,6 +327,50 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
       projectedAreaSqm,
       runCount: runs.length,
       bridgeCount: bridges.length,
+    },
+    // ⑦ 涂漆（键名与 PaintScopeResult 一致；普通漆计价面积 = 净墙 + 顶 + 普通漆窗台）。
+    'budget.paint': {
+      grossWallAreaSqm: paintScope.grossWallAreaSqm,
+      doorGapAreaSqm: paintScope.doorGapAreaSqm,
+      windowGapAreaSqm: paintScope.windowGapAreaSqm,
+      netWallAreaSqm: paintScope.netWallAreaSqm,
+      ceilingAreaSqm: paintScope.ceilingAreaSqm,
+      ordinarySillAreaSqm: paintScope.ordinarySillAreaSqm,
+      antiMoldSqm: paintScope.antiMoldSqm,
+      ordinaryAreaSqm: paintScope.ordinaryAreaSqm,
+      grossAreaSqm: paintScope.grossAreaSqm,
+      netAreaSqm: paintScope.netAreaSqm,
+    },
+    // ⑧ 吊顶（计价口径小计见 byClass；gypsumPanelCount 当前为 0——石膏板按㎡计价，
+    //    板块数只有铝扣板有，见 aluminumBucklePanelCount）。
+    'budget.ceiling': {
+      zoneCount: ceilingTakeoff.zones.length,
+      gypsumBoardM2: ceilingTakeoff.gypsumBoardM2,
+      aluminumBuckleM2: ceilingTakeoff.aluminumBuckleM2,
+      aluminumBucklePanelCount: ceilingTakeoff.aluminumBucklePanelCount,
+      curtainBoxM2: ceilingTakeoff.curtainBoxM2,
+      curtainBoxLinearM: ceilingTakeoff.curtainBoxLinearM,
+      dryingRackM2: ceilingTakeoff.dryingRackM2,
+      edgeDropLinearM: ceilingTakeoff.edgeDropLinearM,
+      edgeDropNetAreaM2: ceilingTakeoff.edgeDropNetAreaM2,
+      flatNetAreaM2: ceilingTakeoff.flatNetAreaM2,
+      totalNetAreaM2: ceilingTakeoff.totalNetAreaM2,
+      totalExpandedAreaM2: ceilingTakeoff.totalExpandedAreaM2,
+      gypsumPanelCount: ceilingTakeoff.byClass.gypsum_board?.panelCount ?? 0,
+    },
+    // ⑨ MEP（口径均为 shared/mep-takeoff.ts 的计价/覆盖度字段；
+    //    强/弱电管长取计价口径 strongPowerTotalM/weakPowerTotalM，不是 drawnM 逻辑口径）。
+    'budget.mep': {
+      strongPowerTotalM: mepTakeoff.conduit.strongPowerTotalM,
+      weakPowerTotalM: mepTakeoff.conduit.weakPowerTotalM,
+      drainageConduitM: mepTakeoff.conduit.drainageM,
+      waterSupplyConduitM: mepTakeoff.conduit.waterSupplyM,
+      pipeTotalDrainageM: mepTakeoff.pipe.totalDrainageM,
+      pipeTotalWaterM: mepTakeoff.pipe.totalWaterM,
+      dualControlExtraM: mepTakeoff.wire.dualControlExtraM,
+      boxes: mepTakeoff.devices.boxes,
+      breakersTotal: mepTakeoff.devices.breakers.total,
+      routedPointCount: mepTakeoff.coverage.routedPointIds.length,
     },
   };
 }

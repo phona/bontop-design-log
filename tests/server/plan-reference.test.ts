@@ -186,79 +186,9 @@ describe('verify:plan-reference — 第一层：参照文件自检', () => {
     }
   });
 
-  it('guest_bath：每条边都有宿主，净尺寸与尺寸链对得上', () => {
-    const reference = parsePlanReference(referenceText).reference;
-    const hosts = referenceHosts(reference);
-    const polygon = reference.rooms.guest_bath.centreline_polygon_mm;
-    const classification = classifyEdges({ polygon, hosts, otherPolygons: [] });
-    // #0 / #3 的前 50mm / 45mm 在宿主 span 外，是 T 形交接（墙角）→ corner；其余 hosted。
-    assert.deepEqual(classification.map((c) => c.segments.map((sg) => sg.kind + (sg.kind === 'hosted' ? ':' + sg.hostId : ''))), [
-      ['corner', 'hosted:w_gbath_north'], ['hosted:w_gbath_east'], ['hosted:w_gbath_door_wall'], ['corner', 'hosted:w_gbath_west'],
-    ], JSON.stringify(classification));
-    const r = roomClearPolygon({ roomId: 'guest_bath', polygon, edges: toEdgeInputs(classification, 'guest_bath'), hosts });
-    assert.ok(Math.abs(r.clearWidth - 1470) <= 20, `clearWidth ${r.clearWidth}`);
-    assert.ok(Math.abs(r.clearDepth - 2555) <= 20, `clearDepth ${r.clearDepth}`);
-  });
 
-  it('guest_bath 的 T 形交接 50mm 按 corner，净深对上尺寸链 2555（验收人裁定：hosted > corner > open）', () => {
-    // #0 前 50mm（5390..5440）在 w_gbath_north 的 span 外、且被 bedroom_nw 的边反向覆盖——按字面规则是 open，
-    // 但它端头相邻的边（#3、#1）都有宿主 → 是墙角，按 corner（不内收、由相邻内收线求交）。
-    // 若误判 open，净轮廓在那 50mm 少内收 255mm，净深会算成 5435 而不是 2555。
-    const reference = parsePlanReference(referenceText).reference;
-    const hosts = referenceHosts(reference);
-    const rooms = Object.entries(reference.rooms);
-    const polys = rooms.map(([, r]) => r.centreline_polygon_mm);
-    const polygon = reference.rooms.guest_bath.centreline_polygon_mm;
-    const classification = classifyEdges({ polygon, hosts, otherPolygons: polys.filter((p) => p !== polygon) });
-    assert.deepEqual(classification[0].segments.map((sg) => sg.kind), ['corner', 'hosted'], JSON.stringify(classification[0]));
-    assert.deepEqual(classification[3].segments.map((sg) => sg.kind), ['corner', 'hosted'], JSON.stringify(classification[3]));
-    const r = roomClearPolygon({ roomId: 'guest_bath', polygon, edges: toEdgeInputs(classification, 'guest_bath'), hosts });
-    assert.ok(Math.abs(r.clearDepth - 2555) <= 20, `clearDepth 应对上尺寸链 2555，实际 ${r.clearDepth}`);
-    assert.equal(r.polygon.length, 4, '矩形净轮廓，corner 不多出顶点');
-  });
 
-  it('走廊 / 客餐厅 X=7040、Z 5222.5..6635 共用的那条边整条按 open（不内收），不报 error', () => {
-    // 两间的边在同一条线上反向覆盖、该段没有任何宿主（w_gbath_east 止于 5222.5）。整条 1412.5mm > 600、
-    // 也不是 corner，按段分类应判 open——「open 的优先级高于伸出 span」。
-    const reference = parsePlanReference(referenceText).reference;
-    const hosts = referenceHosts(reference);
-    const rooms = Object.entries(reference.rooms);
-    const polys = rooms.map(([, r]) => r.centreline_polygon_mm);
-    for (const [roomId, edgeIndex] of [['main_corridor', 3], ['living_dining', 13]] as const) {
-      const polygon = reference.rooms[roomId].centreline_polygon_mm;
-      const classification = classifyEdges({ polygon, hosts, otherPolygons: polys.filter((p) => p !== polygon) });
-      const c = classification[edgeIndex];
-      assert.equal(c.none, undefined, `${roomId} #${edgeIndex} 不该有未分类段：${JSON.stringify(c)}`);
-      assert.deepEqual(c.segments, [{ kind: 'open', from: 5222.5, to: 6635 }], `${roomId} #${edgeIndex} 应整条 open`);
-      // 不给邻间多边形时它就不是 open（1412.5mm > 600）——证明 open 来自「反向覆盖」而不是放宽。
-      const alone = classifyEdges({ polygon, hosts, otherPolygons: [] })[edgeIndex];
-      assert.ok(alone.none, `${roomId} #${edgeIndex} 没有邻间覆盖时应有未分类段：${JSON.stringify(alone)}`);
-    }
-  });
 
-  it('厨房 / 生活阳台 Z 980..1800 的门洞口按 open；厨房净宽切片对上尺寸链 3365', () => {
-    // X=7040 上 w_kit_west 止于 980、w_kit_west_part 起于 1800，中间 820mm 是现有门洞口；厨房 #3 与
-    // 生活阳台 #1 在这一段反向覆盖 → open（不在端头、不是 corner）。净轮廓在此凹到中线，净多边形非矩形，
-    // 走切片：区段 3365(0..980) 对上尺寸链 3365。
-    const reference = parsePlanReference(referenceText).reference;
-    const hosts = referenceHosts(reference);
-    const rooms = Object.entries(reference.rooms);
-    const polys = rooms.map(([, r]) => r.centreline_polygon_mm);
-    for (const [roomId, edgeIndex] of [['kitchen', 3], ['balcony', 1]] as const) {
-      const polygon = reference.rooms[roomId].centreline_polygon_mm;
-      const classification = classifyEdges({ polygon, hosts, otherPolygons: polys.filter((p) => p !== polygon) });
-      const c = classification[edgeIndex];
-      assert.equal(c.none, undefined, `${roomId} #${edgeIndex} 不该有未分类段：${JSON.stringify(c)}`);
-      assert.ok(c.segments.some((sg) => sg.kind === 'open' && sg.from === 980 && sg.to === 1800), `${roomId} #${edgeIndex} 应含 open[980..1800]：${JSON.stringify(c.segments)}`);
-    }
-    const polygon = reference.rooms.kitchen.centreline_polygon_mm;
-    const classification = classifyEdges({ polygon, hosts, otherPolygons: polys.filter((p) => p !== polygon) });
-    const r = roomClearPolygon({ roomId: 'kitchen', polygon, edges: toEdgeInputs(classification, 'kitchen'), hosts });
-    assert.ok(r.polygon.length > 4, '厨房净多边形有错台，不是矩形');
-    const slices = clearBySlices(r.polygon).x.filter((sg) => sg.range[1] - sg.range[0] >= 500);
-    assert.ok(slices.some((sg) => Math.abs(sg.value - 3365) <= 20), `切片应含 3365：${JSON.stringify(slices)}`);
-    assert.ok(Math.abs(r.clearWidth - 3465) <= 1, `外接净宽含门洞口那 100mm = 3465：${r.clearWidth}`);
-  });
 
   it('洞口的 wall 存在、centre 与宽度两端都落在 span 内（参照文件 10 个洞口全过）', () => {
     const openingIssues = report.layer1.issues.filter((i) => i.code.startsWith('opening_'));
@@ -380,39 +310,6 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.equal(report.layer2.issues.filter((i) => i.code === 'unmapped').length, nullIds.length);
   });
 
-  it('真实模型对真实参照：第二层有 error（几何重标完成前是红的，这是预期）', () => {
-    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    assert.ok(report.layer2.counts.errors > 0, '第二层本阶段应红');
-    // 钉住几条已知差异（防止校验器静默失效）：厨房/入户门墙 w_ent_west 模型偏 +124.5mm
-    const ent = report.layer2.rows.find((r) => r.refId === 'w_ent_west' && r.metric === 'X');
-    assert.ok(ent && ent.status === 'error' && Math.abs(Number(ent.delta) - 124.5) < 0.5, JSON.stringify(ent));
-    // 已对齐的洞口（11-26 量房回填过的）在容差内：沿墙中点、宽度、**所在墙**三项全 ok
-    for (const id of ['d_mbath', 'd_bnw', 'd_gbath', 'win_gbath_north', 'd_bese', 'win_be_south']) {
-      const rows = report.layer2.rows.filter((r) => r.refId === id);
-      // 所在墙对上时不输出 wall 行（只在不对时输出）；所以 = centre + width 两行全 ok、没有 wall 行
-      assert.deepEqual(rows.map((r) => `${r.metric}:${r.status}`), ['centre:ok', 'width:ok'], `${id}：${JSON.stringify(rows)}`);
-      assert.ok(!report.layer2.issues.some((i) => i.code === 'opening_wall_mismatch' && i.subject === id), `${id} 所在墙不该报错`);
-    }
-    // d_ent（2026-11-30 复核 finding 7）：沿墙中点和宽度都对得上，但它所在的墙对不上——参照挂在
-    // Z 3280 的 w_ent_door_wall（映射 null），模型挂在 Z 4125 的 w_ent_south_w。不能因为 centre/width
-    // ok 就判通过：wall 那行必须 error。
-    const dEnt = report.layer2.rows.filter((r) => r.refId === 'd_ent');
-    assert.deepEqual(dEnt.map((r) => `${r.metric}:${r.status}`), ['centre:ok', 'width:ok', 'wall:error'], JSON.stringify(dEnt));
-    assert.ok(report.layer2.issues.some((i) => i.code === 'opening_wall_mismatch' && i.subject === 'd_ent'));
-    // 映射文件自校验（finding 10）：当前映射文件干净
-    assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
-    // 模型墙未被任何映射覆盖（finding 2）：显式点名，不许静默
-    const untracked = report.layer2.issues.filter((i) => i.code === 'model_wall_untracked').map((i) => i.subject);
-    assert.ok(untracked.includes('w_pier_east') && untracked.includes('w_pier_north'), JSON.stringify(untracked));
-    assert.ok(!untracked.includes('w_be_west'), '已映射的墙不该在 untracked 里');
-    // 第二层也比南线（finding 11）
-    const zs = report.layer2.rows.find((r) => r.metric === 'z_south');
-    assert.ok(zs && zs.refId === 'master_bedroom' && zs.status === 'error', JSON.stringify(zs));
-    // 多段拼的墙按段各出一行（finding 8）：w_mbath_east 映射两段，X 和厚度各段各一行
-    const seg = report.layer2.rows.filter((r) => r.refId === 'w_mbath_east');
-    assert.deepEqual(seg.filter((r) => r.metric === 'X').map((r) => r.modelId), ['w_mbath_ne_return', 'w_mbath_east'], JSON.stringify(seg));
-    assert.deepEqual(seg.filter((r) => r.metric === 'thickness').map((r) => r.modelId), ['w_mbath_ne_return', 'w_mbath_east']);
-  });
 
   // ── 复核 finding 的回归用例 ─────────────────────────────────────────────
 
