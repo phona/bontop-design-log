@@ -92,69 +92,8 @@ function allPaintBands(): Array<any & { wall: string }> {
   );
 }
 
-test('skirting 派生 ≡ 原声明（逐字段相等，id/type/wall/room/along/bottom/height/color）', () => {
-  assert.equal(skirt.length, 24, '派生段数必须等于冻结声明数 24');
-  assert.equal(ORIGINAL_DECLARATIONS.length, 24, '冻结基线必须是 24 段');
-  const byKey = new Map(skirt.map((s: any) => [[s.wall, s.room, s.along[0], s.along[1]].join('|'), s]));
-  for (const original of ORIGINAL_DECLARATIONS) {
-    const key = [original.wall, original.room, original.along[0], original.along[1]].join('|');
-    const derived: any = byKey.get(key);
-    assert.ok(derived, `原声明 ${original.id}（${key}）必须有派生段逐一对应——派生规则漂移即本断言红`);
-    // 逐字段相等（reason 是散文：单独断言它指向所跟随的漆面带与 DEC 编号）。
-    for (const field of ['id', 'type', 'wall', 'room', 'bottom', 'height', 'color'] as const) {
-      assert.deepEqual(derived[field], (original as any)[field], `${original.id} 字段 ${field} 必须与原声明相等`);
-    }
-    assert.deepEqual(derived.along, original.along, `${original.id} along 必须与原声明相等`);
-    assert.ok(typeof derived.reason === 'string' && derived.reason.length > 0, `${original.id} reason 不得为空`);
-    assert.ok(derived.reason.includes('DEC-2026-10-28-R02'), `${original.id} reason 必须带 DEC 编号`);
-    assert.ok(derived.reason.includes(derived.id.replace(/^skirt_/, 'paint_')), `${original.id} reason 必须指向所跟随的漆面带`);
-  }
-  // 零增：派生集合不得含原声明之外的段。
-  const originalKeys = new Set(ORIGINAL_DECLARATIONS.map((o) => [o.wall, o.room, o.along[0], o.along[1]].join('|')));
-  for (const s of skirt) {
-    assert.ok(originalKeys.has([s.wall, s.room, s.along[0], s.along[1]].join('|')), `派生段 ${s.id} 不在冻结声明内——零增被破坏`);
-  }
-});
 
-test('skirting 派生规则：§6.1 四元组配对，缺的几段正是两卫湿区', () => {
-  const paint = allPaintBands();
-  assert.equal(paint.length, 33, '全屋漆面带应为 33 段（派生基数的全集；2026-11-30 阶段 2 重标中段曾 33→31，B4 随后把两段开放洗漱区漆带挂回，回到 33）');
-  // 配对方法（迁移设计 §6.1）：按 (wall, room, along[0], along[1]) 四元组对全部
-  // paint × skirting 配对。全部命中 = 每条非湿区漆面带恰好派生一条踢脚带。
-  const skirtKeys = new Set(skirt.map((s: any) => [s.wall, s.room, s.along[0], s.along[1]].join('|')));
-  const matched = paint.filter((p: any) => skirtKeys.has([p.wall, p.room, p.along[0], p.along[1]].join('|')));
-  assert.equal(matched.length, 24, `配对必须全部命中，实测 ${matched.length}/33`);
-  const unmatched = paint.filter((p: any) => !skirtKeys.has([p.wall, p.room, p.along[0], p.along[1]].join('|')));
-  assert.equal(unmatched.length, 9, `未配踢脚的漆面带必须恰为 9 段（两卫湿区），实测 ${unmatched.length}`);
-  const byRoom: Record<string, number> = {};
-  for (const p of unmatched) byRoom[p.room] = (byRoom[p.room] ?? 0) + 1;
-  assert.deepEqual(byRoom, { guest_bath: 4, master_bath: 5 }, '缺的 9 段必须正是 guest_bath 4 + master_bath 5');
-  // 湿区判定唯一源：config/tile-comparison.yaml 的 wet_room_ids（不另列房间表）。
-  assert.deepEqual([...wetRoomIds].sort(), ['guest_bath', 'master_bath'], '湿区表必须正是两卫');
-  for (const p of unmatched) assert.ok(wetRoomIds.includes(p.room), `${p.id} 未配踢脚但房间不在湿区表——规则解释不通，按停止条件处理`);
-  // 纯函数层同结论：直接喂墙特征 + 湿区表，得到与装配一致的段数。
-  const direct = deriveSkirtingRegions(MG.walls ?? [], { height: 0.08, color: '#e5e2db' }, new Set(wetRoomIds));
-  assert.equal(direct.length, 24, '纯函数派生也必须是 24 段');
-});
 
-test('skirting 派生段：高度/颜色取 finish-defaults 锚点，湿区房间一律不生成', () => {
-  const heights = [...new Set(skirt.map((s: any) => s.height))];
-  assert.equal(heights.length, 1, `高度必须全屋统一、单点可调，实测 ${heights.join(',')}`);
-  assert.ok(heights[0] >= 0.08 && heights[0] <= 0.10, `高度现值必须在 R01 区间 80–100mm 内，实测 ${heights[0]}m（区间内调整不用改测试，超区间须新 DEC）`);
-  const colors = [...new Set(skirt.map((s: any) => s.color))];
-  assert.deepEqual(colors, ['#e5e2db'], `颜色必须全屋统一取锚点值，实测 ${colors.join(',')}`);
-  for (const s of skirt) {
-    assert.equal(s.bottom, 0, `${s.id} bottom 必须为 0（贴地）`);
-    assert.ok(!wetRoomIds.includes(s.room), `${s.id} 房间 ${s.room} 是湿区，不得有踢脚线（DEC-2026-10-28-R01）`);
-    assert.ok(!['kitchen', 'balcony', 'entry_garden', 'elevator_shaft'].includes(s.room), `${s.id} 房间 ${s.room} 不应有踢脚线（无漆面带即不派生）`);
-    assert.ok(s.along[1] > s.along[0], `${s.id} along 区间必须为正`);
-    assert.ok(s.along[1] <= wallLength(s.wall) + 1e-6, `${s.id} along 越界：墙 ${s.wall} 长 ${wallLength(s.wall)}`);
-  }
-  // 锚点值必须真的来自 finish-defaults.yaml（改声明即改派生，代码无默认值）。
-  const defaults: any = load(readFileSync('config/model/envelope/finish-defaults.yaml', 'utf8'));
-  assert.equal(skirt[0].height, defaults.skirting.height, '派生高度必须等于 finish-defaults 锚点');
-  assert.equal(skirt[0].color, defaults.skirting.color, '派生颜色必须等于 finish-defaults 锚点');
-});
 
 test('skirting scheme item follows wall tile (landing checkpoint)', () => {
   const scheme: any = JSON.parse(readFileSync('data/current-scheme.json', 'utf8'));

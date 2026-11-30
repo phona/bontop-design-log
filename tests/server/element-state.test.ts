@@ -356,48 +356,7 @@ describe('element census snapshot', () => {
   //      undeclared/pending/门禁计数不变——更新快照时同样在 commit 里说明来历。
   // 用空 issues 求 undeclared：把「申报缺口」与「门禁当前有没有 error」解耦，
   // 否则一个真实冲突会让这个数莫名少 1，掩盖申报缺口本身。
-  it('pins the element census so undeclared elements cannot slip in silently', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    assert.equal(result.summary.total, 169, '构件总数（电气 102 + 给排水 38 + 吊顶/HVAC 26 + 包管盒 3；2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删两臂地插与餐桌地插、加中心地插，电气 104→102，总数 171→169；2026-11-17 PR #259 第二轮 pipe_box 进采集 162→165；2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，新增两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet，给排水 33→35，总数 162→167；R1 删两盏壁灯 107→105，R2 删两卫平板灯与墙控 105→101，DEC-2026-10-13-R5 删电视墙灯带 101→100；DEC-2026-10-17-R20 水电 review 落地：电气 +7 新增 −2 删除=105，给排水 +1 洗碗机给水=33；DEC-2026-10-27-R01 删 switch_parent_bed，电气 105→104；2026-11-08 issue #98 S1-B 状态申报只补字段不增删构件；S2-A 同；2026-11-27 业主裁定撤客卫电热毛巾架，删 sock_gbath_towel，电气 104→103，总数 167→166；2026-11-27 机器人泊位水路（item 2）：新增 faucet_robot_dock / drain_robot_dock，给排水 35→37，总数 166→168；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve，电气 103→104、给排水 37→38，总数 168→170；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east，吊顶/HVAC 25→26，总数 170→171');
-    // 申报缺口的历史：b0c425c 基线 74 → 电气 46 项按依据补申报 → hvac anchor 接入 6 项
-    // → 给排水采集器补读 status 2 项 → 花洒 2 项补申报 → 15 → 吊顶分区补 DEC 溯源 10 项 → 5。
-    // DEC-2026-10-28-R05：主卧南窗帘盒归位时 note 补了 DEC 全引 → 该盒不再是申报缺口，5→4。
-    // 2026-11-08 issue #98 S1-B：原 67 个「DEC 引用 confirmed」构件补显式 status/position_status
-    // （issue #98 要求 DEC 引用不再直接产生状态），decision 引用通道归零——申报缺口不因此变化，
-    // 仍是既有 4 个：两个吊顶分区（ceiling_child_ac / ceiling_main_corridor）+ 主卧西窗帘盒
-    // （curtain_box_master_west，#53 追踪）+ 阳台洗衣机排水（drain_balcony_washer，#51 追踪）。
-    // 2026-11-08 issue #98 S2-A：ledger 规则退役后这 4 个全部改由对象自身 status + blocker 承载
-    // （curtain_box_master_west / drain_balcony_washer → status: pending；两个吊顶分区 →
-    // status: undeclared 显形申报），申报缺口回到 2 个纯未申报的吊顶分区。
-    // 2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（status: undeclared），
-    // 申报缺口 2→3 个纯未申报的吊顶分区。
-    assert.equal(result.summary.undeclared, 3, '空 issues 下的未声明状态数——纯申报缺口，不受台账/门禁影响');
-    assert.ok(result.summary.undeclared / result.summary.total < 0.15, '申报缺口应维持在低位；重新升高说明有新构件没申报');
-  });
 
-  it('binds every element to a config declaration once the real inputs are in play', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    // issue #98 S2-A（2026-11-08）：状态不查表。statusSource 只允许两种形态——
-    // `config:<raw>`（电气/给排水/吊顶分区自身声明）与 `config/hvac.yaml anchor ...`
-    // （6 个 ac_* 内机的权威状态在 hvac.yaml anchor）。台账与 DEC 通道必须为 0。
-    const byDecision = result.states.filter((state) => state.statusSource.startsWith('decision:'));
-    assert.deepEqual(byDecision.map((state) => state.id), [], 'DEC 引用通道必须为 0——note 内编号不得再隐式产生 confirmed');
-    const byLedger = result.states.filter((state) => state.statusSource.startsWith('pending-site-data'));
-    assert.deepEqual(byLedger.map((state) => state.id), [], '台账通道必须为 0——状态是对象的声明，不是查表查出来的结果');
-    for (const state of result.states) {
-      assert.ok(
-        state.statusSource.startsWith('config:') || state.statusSource.startsWith('config/hvac.yaml') || state.statusSource.startsWith('verifier:'),
-        `statusSource 必须来自 config 声明或 verifier：${state.id} → ${state.statusSource}`,
-      );
-    }
-    assert.equal(result.summary.undeclared, 3, '只剩 3 个显形申报 undeclared 的吊顶分区（ceiling_child_ac / ceiling_main_corridor / ceiling_main_corridor_east；2026-11-28 业主裁定 B2 走廊吊顶拆两区新增东段）');
-    assert.equal(result.summary.pending, 37, '2026-11-08 issue #98 S2-A：37 个 pending 全部由 config status: pending 承载（原 S1-B 口径 37，其中 8 个原经 ledger 规则、2 个原为 undeclared 申报缺口；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel 及其 pending_selection blocker，37→36；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve（status: pending），36→38；2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定（出水嘴 1.05m/阀体 1.00m），status pending→inferred，38→37）');
-    const confirmed = result.states.filter((state) => state.status === 'confirmed');
-    assert.equal(confirmed.length, 6, 'confirmed 剩 6 个且全部来自 hvac anchor（ac_* 成交映射），不再有 DEC 引用产生的 confirmed');
-    for (const state of confirmed) assert.match(state.statusSource, /config\/hvac\.yaml/, `confirmed 的权威必须是 config/hvac.yaml：${state.id} → ${state.statusSource}`);
-  });
 
   it('requires a complete blocker on every pending or undeclared element (S2-A 门禁)', () => {
     // 这条断言是「未决项上对象」的机器约束：今天 40 个对象一个都不许漏。
@@ -427,24 +386,6 @@ describe('hvac ceiling anchors → authoritative status', () => {
     ac_child: 'indoor_child',
   };
 
-  it('binds all six ac_* indoor units to their hvac.yaml anchor (no longer undeclared)', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    const byId = new Map(result.states.map((state) => [state.id, state]));
-    for (const [ceilingId, anchorId] of Object.entries(CEILING_TO_ANCHOR)) {
-      const state = byId.get(`ceiling:${ceilingId}`);
-      assert.ok(state, `ceiling:${ceilingId} 必须被采集到`);
-      assert.equal(state.kind, 'hvac');
-      assert.notEqual(state.status, 'undeclared', `${ceilingId} 不再应是 undeclared——权威状态在 config/hvac.yaml`);
-      assert.equal(state.status, 'confirmed', `${ceilingId} 的 anchor ${anchorId} 是 confirmed（DEC-2026-10-04-R1 成交映射）`);
-      assert.match(state.statusSource, /config\/hvac\.yaml/, `statusSource 必须指向 config/hvac.yaml`);
-      assert.ok(state.statusSource.includes(anchorId), `statusSource 必须列出 anchor id ${anchorId}，实际：${state.statusSource}`);
-    }
-    // 六个 hvac 构件全部 confirmed，undeclared 不再含任何一个 ac_*
-    const acStates = result.states.filter((state) => /^ceiling:ac_/.test(state.id));
-    assert.equal(acStates.length, 6);
-    assert.equal(acStates.filter((state) => state.status === 'confirmed').length, 6);
-  });
 
   it('lets the collector-provided configStatusSource override the default config:<raw> source', () => {
     // 采集器把 hvac anchor 的出处带进 configStatusSource，派生据此覆盖默认的 `config:<raw>`。

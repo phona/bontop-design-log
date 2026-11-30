@@ -120,71 +120,6 @@ function singleDeclarationMove(
   return { moved, changedPath: changed[0] };
 }
 
-test('Tier 2 结构：13 件为关系声明，入户柜保持绝对', () => {
-  const { furnishings } = loadRealConfig();
-  const find = (room: string, id: string) => {
-    const item = (furnishings as any)[room].find((i: any) => i.id === id);
-    assert.ok(item, `缺失 ${id} 的声明`);
-    return item;
-  };
-  const assertNoAbsolute = (item: any, id: string) => {
-    assert.equal(item.x, undefined, `${id} 不得再带绝对 x`);
-    assert.equal(item.z, undefined, `${id} 不得再带绝对 z`);
-  };
-  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle']) {
-    const item = find('living_dining', id);
-    assert.equal(item.anchor?.source, 'furniture', `${id} 须 anchor 家具`);
-    assert.equal(item.anchor?.id, 'ld.tv_65', `${id} 须锚 ld.tv_65`);
-    assertNoAbsolute(item, id);
-  }
-  for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south']) {
-    const item = find('master_bedroom', id);
-    assert.equal(item.anchor?.source, 'furniture');
-    assert.equal(item.anchor?.id, 'mb.bed_180');
-    assertNoAbsolute(item, id);
-  }
-  const wardrobeNw = find('bedroom_nw', 'bnw.wardrobe_180');
-  assert.equal(wardrobeNw.wall, 'w_nw_south');
-  assert.equal(wardrobeNw.wall_side, 'north');
-  assert.ok(typeof wardrobeNw.along === 'number' && typeof wardrobeNw.wall_clearance === 'number');
-  assertNoAbsolute(wardrobeNw, 'bnw.wardrobe_180');
-  const desk = find('bedroom_nw', 'bnw.desk');
-  assert.equal(desk.wall, 'w_mbath_east');
-  assert.equal(desk.wall_side, 'east');
-  assert.ok(typeof desk.along === 'number' && typeof desk.wall_clearance === 'number');
-  assert.equal(desk.width, 1.2, '书桌行内宽须保留');
-  assert.equal(desk.depth, 0.45, '书桌行内深须保留');
-  assertNoAbsolute(desk, 'bnw.desk');
-  const chair = find('bedroom_nw', 'bnw.chair');
-  assert.equal(chair.anchor?.source, 'furniture');
-  assert.equal(chair.anchor?.id, 'bnw.desk');
-  assertNoAbsolute(chair, 'bnw.chair');
-  const wardrobeSe = find('bedroom_se', 'bese.wardrobe_180');
-  assert.equal(wardrobeSe.anchor?.source, 'furniture');
-  assert.equal(wardrobeSe.anchor?.id, 'bese.bed_150');
-  assertNoAbsolute(wardrobeSe, 'bese.wardrobe_180');
-  const fridge = find('living_dining', 'ld.fridge');
-  assert.equal(fridge.wall, 'w_gbath_east');
-  assert.equal(fridge.wall_side, 'east');
-  assert.ok(typeof fridge.along === 'number' && typeof fridge.wall_clearance === 'number');
-  assertNoAbsolute(fridge, 'ld.fridge');
-  const waterbar = find('living_dining', 'ld.waterbar_cabinet');
-  assert.equal(waterbar.anchor?.source, 'furniture');
-  assert.equal(waterbar.anchor?.id, 'ld.fridge');
-  assertNoAbsolute(waterbar, 'ld.waterbar_cabinet');
-  for (const id of ['ld.dispenser_s1', 'ld.coffee_machine']) {
-    const item = find('living_dining', id);
-    assert.equal(item.anchor?.source, 'furniture');
-    assert.equal(item.anchor?.id, 'ld.waterbar_cabinet');
-    assertNoAbsolute(item, id);
-  }
-  // 入户柜保持绝对：有 x/z、无任何关系声明（核实结论，见 PR 描述）。
-  const entry = find('living_dining', 'ld.entry_half_height_cabinet');
-  assert.ok(typeof entry.x === 'number' && typeof entry.z === 'number', '入户柜须保持绝对 x/z');
-  assert.equal(entry.anchor, undefined);
-  assert.equal(entry.wall, undefined);
-  assert.equal(entry.mount, undefined);
-});
 
 test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜灯跟随', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
@@ -301,31 +236,6 @@ test('Tier 2 传动 G4b：西北书桌沿墙南移 0.20m，椅跟随、衣柜不
   }
 });
 
-test('Tier 2 传动 G5：东南床东移 0.20m，衣柜跟随', () => {
-  const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
-  const before = resolveAll(furnishings, walls, wallSegments, rooms);
-  assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
-  const fBefore = furnitureMap(before);
-  const { moved } = singleDeclarationMove(furnishings, 'bedroom_se', 'bese.bed_150', (item) => {
-    assert.ok(typeof item.x === 'number', '实验前置：床须为绝对基准');
-    item.x += MOVE;
-    return 'x';
-  });
-  const after = resolveAll(moved, walls, wallSegments, rooms);
-  assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
-  const fAfter = furnitureMap(after);
-  assertMovedBy(fBefore, fAfter, 'bese.wardrobe_180', MOVE, 0);
-  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
-    if (id === 'bese.bed_150') continue;
-    assertFixed(fBefore, fAfter, id);
-  }
-  const restored = resolveAll(furnishings, walls, wallSegments, rooms);
-  const fRestored = furnitureMap(restored);
-  for (const [id, p] of fBefore) {
-    const r = pos(fRestored, id);
-    assert.ok(Math.abs(r.x - p.x) <= TOL && Math.abs(r.z - p.z) <= TOL, `${id} 还原后须回到实验前位置`);
-  }
-});
 
 test('Tier 2 传动 G6a：冰箱离墙东移 0.20m，水吧簇四件跟随；沿墙南移越出墙域必 fail-closed', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();

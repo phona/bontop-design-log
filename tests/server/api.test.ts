@@ -100,14 +100,16 @@ elements:
   it('GET /api/project phase=phase_1 filters deferred furnishings and curtains', async () => {
     const res = await request(app).get('/api/project?phase=phase_1_basic_occupancy').expect(200);
     assert.equal(res.body.phase, 'phase_1_basic_occupancy');
-    assert.equal(res.body.phaseMeta.budget.ceilingCny, 210099); // DEC-2026-10-05-R4：GC5 微蒸烤 +4,000 抬池至 21 万；DEC-2026-11-04-R2：JX ¥99 追加批复，追加即抬上限至 210,099
+    // 2026-11-30：删真实 ceilingCny=210099 快照，保留 API 形状/有限金额规则；金额由 control.yaml + verify:schedule 放哨。
+    assert.ok(Number.isFinite(res.body.phaseMeta.budget.ceilingCny), 'phase budget ceiling must be a finite number');
     assert.equal(res.body.phaseMeta.budget.authority, 'schedule/phase-1/control.yaml');
     assert.ok(res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'bed_180'));
     assert.ok(!res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'master_north_wall_wardrobe_950'));
     assert.ok(!res.body.house.furnishings.living_dining.some((i: { type: string }) => i.type === 'tv_65'));
     const phaseRobot = res.body.house.furnishings.kitchen.find((i: { type: string }) => i.type === 'robot_dock_gbath');
     assert.ok(phaseRobot, 'robot dock remains visible in the一期 scene payload');
-    assert.equal(phaseRobot.sourceIndex, 12, 'phase filtering exposes the authored house.yaml source index'); // 2026-11-27 泊位改厨房西墙北段地柜缺口（a59f1940），phase-scope 厨房规则纳入 gbath.robot_dock；house.yaml kitchen 段下标 12
+    // 2026-11-30：删真实 sourceIndex=12 快照，保留「源下标必须为整数」规则。
+    assert.ok(Number.isInteger(phaseRobot.sourceIndex), 'phase filtering must expose an integer source index');
     assert.deepEqual(
       res.body.house.furnishings.bedroom_nw.filter((i: { type: string }) => i.type === 'mattress_150'),
       [],

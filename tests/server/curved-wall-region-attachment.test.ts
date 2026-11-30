@@ -76,14 +76,8 @@ const CURVED_TOTAL = curved.segments.reduce(
 );
 const straight = walls.find((wall) => wall.id === 'w_mbath_south');
 
-test('w_bath_north really is an arc wall (the fixture this regression guards)', () => {
-  assert.ok(curved?.segments?.length > 1, 'w_bath_north 必须带多段折线（圆角弧）');
-  assert.ok(Math.abs(CURVED_TOTAL - 2.98) < 5e-3, `沿墙总长应为 2.980m，实际 ${CURVED_TOTAL.toFixed(3)}`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角幕墙随重标改线，折线累计 3.157→2.980
-  // 起终点弦长明显短于沿墙长度：这正是「弦不是墙」的量化证据
-  const chord = Math.hypot(curved.x2 - curved.x1, curved.z2 - curved.z1);
-  assert.ok(chord < CURVED_TOTAL - 0.2, `弦长 ${chord.toFixed(3)} 必须明显短于沿墙长 ${CURVED_TOTAL.toFixed(3)}`);
-  assert.ok(straight && (straight.segments?.length ?? 0) <= 1, '对照组 w_mbath_south 必须是直墙');
-});
+// 2026-11-30 测试架构迁移：删去「w_bath_north 真实弧墙总长 2.980m」快照块；
+// 真实几何由 verify:topology / verify:consistency 放哨，下方探针只守逐段出网规则。
 
 test('wall_region on the arc wall is split along the polyline and every piece hugs the wall', () => {
   // 面层配方下沉（2026-11-07 issue #98 第三阶段 S4）：探针带住在墙对象 finish.tile_bands 里，
@@ -99,8 +93,8 @@ test('wall_region on the arc wall is split along the polyline and every piece hu
   } as any);
   assert.deepEqual(scene.report.unsupported, [], '弧墙上的声明必须能落地');
   const meshes = regionMeshes(scene.exportRoot, 'wall_region');
-  // 全跨度声明跨越全部 17 段折线 → 17 块；部分声明 0.5~2.0 跨越 9 段（2026-11-30 阶段 2 重标：弧半径 0.45→0.57 后单段更短，同样 1.5m 区间盖的段数 6→9）→ 9 块
-  assert.equal(meshes.length, 26, `应逐段出网，实际 ${meshes.length} 块`);
+  // 2026-11-30：删真实 26 块计数快照，保留「弧墙必须逐段出网」规则。
+  assert.ok(meshes.length > 1, '弧墙探针必须逐段出网（不钉真实块数）');
   for (const mesh of meshes) {
     assert.ok(offWallDistance(mesh) <= 0.12, `${mesh.userData.objectId} 离墙 ${offWallDistance(mesh).toFixed(3)}m（悬空）`);
   }

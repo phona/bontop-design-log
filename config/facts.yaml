@@ -1886,6 +1886,233 @@ contracts:
       - { label: 'control.yaml COST-110-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-110-01.quantity_declared.projected_area_sqm' }
       - { label: '预算实际计价量（快照 lineItems topic=cabinet）', value: 'dataset:budget.line_items.cabinet' }
 
+  # ══ 2026-11-30 测试架构迁移（任务书 §1 ①，families.md ②③④⑤⑥⑦⑧） ═══════════
+  #
+  # 背景：删「钉真实 config 算量」的测试钉子之前，必须先有机器契约接手。原计划
+  # （families.md）写的是「往 c.masonry_tile_area_parity / c.floor_quantity_parity 补腿」——
+  # **那个字面写法不可实现**：runQuantityParity 要求同一契约的所有腿同值（shared/facts-lint.ts:2292
+  # 首腿 vs 其余腿逐一比对），而墙砖 20.93 ㎡ ≠ 贴砖总量 38.76 ㎡、干区 127.04 ≠ 地面总量
+  # 138.46，补进去只会把两条现有绿契约撑红。故按「一个被对账的量一条契约」拆成下列新契约，
+  # 意图（总量各分项都有对账）不变，形状修正。
+
+  # ②-a 墙砖带面积（分项）：takeoff 实算 == control.yaml 登记。
+  #    能抓到：砖带高度/范围改了几何、登记侧停在旧轮次（c.masonry_tile_area_parity 只对总量，
+  #    墙段与窗台面此消彼长时总量不变也会漏——本契约与 ②-b 分头盯两个分项）。
+  - id: c.masonry_wall_tile_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '声明实算（shared/masonry-takeoff.ts 墙 finish.tile_bands）', value: 'dataset:budget.masonry.wallTileSqm' }
+      - { label: 'control.yaml COST-060-08 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-08.quantity_declared.wall_tile_sqm' }
+
+  # ②-b 窗边防水台贴砖面积（分项）：同上，盯 sill 分项。
+  - id: c.masonry_sill_tile_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '声明实算（shared/masonry-takeoff.ts bay_sill finish.tile）', value: 'dataset:budget.masonry.sillTileSqm' }
+      - { label: 'control.yaml COST-060-08 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-08.quantity_declared.sill_tile_sqm' }
+
+  # ③-a 地面干区面积：takeoff 实算 == control.yaml 登记（c.floor_quantity_parity 只对总量）。
+  - id: c.floor_dry_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '人工侧实算（shared/masonry-takeoff.ts 干区）', value: 'dataset:budget.masonry.dryFloorSqm' }
+      - { label: 'control.yaml COST-060-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-01.quantity_declared.dry_floor_sqm' }
+
+  # ③-b 地面湿区面积：同上（干湿此消彼长总量不变时，总量契约漏、本契约红）。
+  - id: c.floor_wet_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '人工侧实算（shared/masonry-takeoff.ts 湿区）', value: 'dataset:budget.masonry.wetFloorSqm' }
+      - { label: 'control.yaml COST-060-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-01.quantity_declared.wet_floor_sqm' }
+
+  # ③-c 主走廊额外地面区（floor_region extra，roomId:null 单列行）：
+  #    它是干区的组成部分，单列对账可抓「extra 改了但干区没跟」。
+  - id: c.floor_region_extra_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '实算（shared/masonry-takeoff.ts floor_region extra）', value: 'dataset:budget.masonry.floorRegionExtraSqm' }
+      - { label: 'control.yaml COST-060-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-01.quantity_declared.floor_region_extra_sqm' }
+
+  # ③-d 客卫开放洗漱区内部材质转入量（湿区转入干档的 overlay 内部区）：
+  #    它不单独计价，登记只为让「转入量」有一个对账点（families.md ③④）。
+  - id: c.floor_region_internal_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '实算（shared/masonry-takeoff.ts floorRegionInternalSqm）', value: 'dataset:budget.masonry.floorRegionInternalSqm' }
+      - { label: 'control.yaml COST-060-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-01.quantity_declared.floor_region_internal_sqm' }
+
+  # ⑧-a 橱柜柜体段延米（不含台面桥段）：house.yaml 柜体段实算 == control.yaml 登记。
+  #    c.cabinet_length_parity 对的是台面总长（含 bridge 0.60m）；柜体段自己 4.91m 在
+  #    COST-110-01/03 都登记了却没有契约对账（families.md ⑧ 的缺口），本契约补上。
+  - id: c.cabinet_run_length_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.005
+    compare:
+      - { label: 'house.yaml 柜体段几何（kitchen_cabinet_run 3 段 length 求和）', value: 'dataset:budget.cabinet.runLengthM' }
+      - { label: 'control.yaml COST-110-03 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-110-03.quantity_declared.cabinet_run_length_m' }
+
+  # ⑤ 涂漆计价面积：paint-scope 实算 == control.yaml 登记 == 预算实际计价量（三腿）。
+  #    前两腿抓「算量实现与登记漂移」，第三腿抓「预算实际用的量 ≠ 算量实现」
+  #    （2026-10-09 先例：8 处上飘窗普通漆面积没进预算行，两侧各自绿、总额少算）。
+  - id: c.paint_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/paint-scope.ts：净墙 + 顶面 + 普通漆窗台）', value: 'dataset:budget.paint.ordinaryAreaSqm' }
+      - { label: 'control.yaml COST-080-03 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-080-03.quantity_declared.paint_ordinary_area_sqm' }
+      - { label: '预算实际计价量（快照 lineItems topic=paint）', value: 'dataset:budget.line_items.paint' }
+
+  # ⑥-a 石膏板吊顶净面积：ceiling-takeoff 实算 == control.yaml 登记。
+  #    **为什么只有两腿**：config/design-rules.yaml 的 lineItems 没有 ceiling topic
+  #    （吊顶不走 BudgetCalculator 的 topic 计价），「预算实际计价量」这一侧在机器上不存在，
+  #    不硬造第三腿——造不出来就等于没有，写三腿会有一条恒 parity_unresolvable。
+  - id: c.ceiling_gypsum_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts byClass.gypsum_board 净面积）', value: 'dataset:budget.ceiling.gypsumBoardM2' }
+      - { label: 'control.yaml COST-070-02 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-02.quantity_declared.gypsum_net_sqm' }
+
+  # ⑥-b 厨卫铝扣板净面积与板块数（300×300 分格）：两腿（原因同 ⑥-a）。
+  - id: c.ceiling_aluminum_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts byClass.aluminum_buckle 净面积）', value: 'dataset:budget.ceiling.aluminumBuckleM2' }
+      - { label: 'control.yaml COST-070-03 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-03.quantity_declared.aluminum_buckle_sqm' }
+
+  - id: c.ceiling_aluminum_panel_parity
+    kind: quantity_parity
+    unit: 块
+    tolerance: 0
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts aluminumBucklePanelCount）', value: 'dataset:budget.ceiling.aluminumBucklePanelCount' }
+      - { label: 'control.yaml COST-070-03 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-03.quantity_declared.aluminum_buckle_panel_count' }
+
+  # ⑥-c 窗帘盒计价长度（延长米）：两腿（原因同 ⑥-a）。净面积同登记在 COST-070-04，
+  #    由 c.ceiling_curtain_box_area_parity 对账。
+  - id: c.ceiling_curtain_box_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts curtainBoxLinearM）', value: 'dataset:budget.ceiling.curtainBoxLinearM' }
+      - { label: 'control.yaml COST-070-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-04.quantity_declared.curtain_box_linear' }
+
+  - id: c.ceiling_curtain_box_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts curtainBoxM2）', value: 'dataset:budget.ceiling.curtainBoxM2' }
+      - { label: 'control.yaml COST-070-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-04.quantity_declared.curtain_box_sqm' }
+
+  # ⑥-d 吊顶总量（净面积/展开面积）：含石膏板+铝扣板+窗帘盒+晾衣架四类。
+  #    分项契约盯不到「晾衣架分区改了」这类只动总量的漂移，本契约盯合计数。
+  - id: c.ceiling_total_net_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts totalNetAreaM2）', value: 'dataset:budget.ceiling.totalNetAreaM2' }
+      - { label: 'control.yaml COST-070-02 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-02.quantity_declared.total_net_sqm' }
+
+  - id: c.ceiling_total_expanded_area_parity
+    kind: quantity_parity
+    unit: ㎡
+    tolerance: 0.005
+    compare:
+      - { label: '算量实算（shared/ceiling-takeoff.ts totalExpandedAreaM2）', value: 'dataset:budget.ceiling.totalExpandedAreaM2' }
+      - { label: 'control.yaml COST-070-02 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-070-02.quantity_declared.total_expanded_sqm' }
+
+  # ⑦ MEP 算量（families.md ⑦）：**全部两腿**——lineItems 同样没有 electrical/plumbing topic
+  #    （原因同 ⑥-a：MEP 不走 topic 计价，走 COST 组件 + mep-quotes 卡）。管长一律取
+  #    shared/mep-takeoff.ts 的**计价口径**（同回路 union / 只含已画线路由），不取 drawnM 逻辑口径。
+  - id: c.mep_strong_power_conduit_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.01
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts conduit.strongPowerTotalM，计价口径）', value: 'dataset:budget.mep.strongPowerTotalM' }
+      - { label: 'control.yaml COST-040-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-04.quantity_declared.strong_power_conduit_m' }
+
+  - id: c.mep_weak_power_conduit_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.01
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts conduit.weakPowerTotalM，计价口径）', value: 'dataset:budget.mep.weakPowerTotalM' }
+      - { label: 'control.yaml COST-040-06 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-06.quantity_declared.weak_power_conduit_m' }
+
+  - id: c.mep_drainage_pipe_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.01
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts pipe.totalDrainageM）', value: 'dataset:budget.mep.pipeTotalDrainageM' }
+      - { label: 'control.yaml COST-040-02 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-02.quantity_declared.drainage_pipe_m' }
+
+  - id: c.mep_water_supply_pipe_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.01
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts pipe.totalWaterM）', value: 'dataset:budget.mep.pipeTotalWaterM' }
+      - { label: 'control.yaml COST-040-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-01.quantity_declared.water_supply_pipe_m' }
+
+  # ⑦-e 双控附加控制线（行程附加芯，损耗后米数）：bySize 分桶不含它（server/mep-quotes.ts:101
+  #    的既有说明），单列对账防「多控布线改了、附加线没跟」。
+  - id: c.mep_dual_control_extra_wire_parity
+    kind: quantity_parity
+    unit: m
+    tolerance: 0.01
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts wire.dualControlExtraM）', value: 'dataset:budget.mep.dualControlExtraM' }
+      - { label: 'control.yaml COST-040-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-04.quantity_declared.dual_control_extra_m' }
+
+  # ⑦-f 86 底盒数量与回路断路器总数（器件计数，tolerance 0：计数不许有容差）。
+  - id: c.mep_boxes_parity
+    kind: quantity_parity
+    unit: 个
+    tolerance: 0
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts devices.boxes）', value: 'dataset:budget.mep.boxes' }
+      - { label: 'control.yaml COST-040-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-04.quantity_declared.box86_count' }
+
+  - id: c.mep_breakers_parity
+    kind: quantity_parity
+    unit: 个
+    tolerance: 0
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts devices.breakers.total = 回路总数）', value: 'dataset:budget.mep.breakersTotal' }
+      - { label: 'control.yaml COST-040-20 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-20.quantity_declared.breakers_total' }
+
+  # ⑦-g 已路由点位覆盖数（103 = 电气+给排水点位中画了 physical route 的）：
+  #    路由删改会让它掉，掉即红——覆盖度退化的机器哨（verify:mep-takeoff 只显形不执法）。
+  - id: c.mep_routed_point_count_parity
+    kind: quantity_parity
+    unit: 个
+    tolerance: 0
+    compare:
+      - { label: '算量实算（shared/mep-takeoff.ts coverage.routedPointIds 长度）', value: 'dataset:budget.mep.routedPointCount' }
+      - { label: 'control.yaml COST-040-04 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-040-04.quantity_declared.routed_point_count' }
+
   # ⑤ 价单一源：base.json 兜底吊顶费率表在全仓只许有一份实现。
   #    已实测：该表在 server/routes.ts、已删除的 MCP 服务端、server/budget-calculator.ts 里
   #    逐字复制三份（前两份 md5 一致），三条硬编码 null 也各抄一遍。三份复制时改一处漏两处
@@ -2112,7 +2339,7 @@ coverage:
   # （2026-11-07 issue #98 第三阶段 S4 下沉，原 finish-surfaces.yaml 的 paint_region；同一份声明也驱动 3D 检视态）。
   - { file: config/paint-comparison.yaml, field: "version", readers: [] }
   - { file: config/paint-comparison.yaml, field: "area_source", readers: ["server/paint-cost-comparison.ts"] }
-  - { file: config/paint-comparison.yaml, field: "room_finish_source", readers: ["server/paint-cost-comparison.ts", "tests/server/paint-scope.test.ts"] }
+  - { file: config/paint-comparison.yaml, field: "room_finish_source", readers: ["server/paint-cost-comparison.ts"] }
   - { file: config/paint-comparison.yaml, field: "planning", readers: ["server/paint-cost-comparison.ts"] }
   - { file: config/paint-comparison.yaml, field: "deductions", readers: ["server/paint-cost-comparison.ts"] }
   - { file: config/paint-comparison.yaml, field: "labor", readers: ["server/paint-cost-comparison.ts"] }
@@ -2311,7 +2538,7 @@ coverage:
   - { file: config/mep-takeoff.yaml, field: "include_terminal_drop", readers: ["shared/mep-takeoff.ts"] }
   - { file: config/mep-takeoff.yaml, field: "panel", readers: ["shared/mep-takeoff.ts", "scripts/verify/mep/verify-mep-takeoff.ts"] }
   - { file: config/mep-takeoff.yaml, field: "declared_devices", readers: ["shared/mep-takeoff.ts"] }
-  - { file: config/mep-takeoff.yaml, field: "non_mep_items", readers: ["shared/mep-takeoff.ts", "tests/server/mep-takeoff.test.ts"] }
+  - { file: config/mep-takeoff.yaml, field: "non_mep_items", readers: ["shared/mep-takeoff.ts"] }
   - { file: config/mep-takeoff.yaml, field: "status_rule", readers: [] }
   - { file: config/mep-takeoff.yaml, field: "trunk_note", readers: [] }
   - { file: config/mep-quotes.yaml, field: "version", readers: ["shared/quote-cards.ts"] }

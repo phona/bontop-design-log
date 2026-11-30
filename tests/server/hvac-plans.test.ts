@@ -14,44 +14,7 @@ import { ProjectCatalog } from '../../server/project-catalog.js';
  *      所以 SYNTHETIC_UNVERIFIED_TOPICS 白名单可以清空。
  */
 
-test('真实配置：一个成交方案，36,000，status=contracted', () => {
-  const options = hvacPlanOptions(parseYaml(readFileSync('config/hvac.yaml', 'utf8')));
-  assert.equal(options.length, 1);
-  const [plan] = options;
-  assert.equal(plan.id, 'A2');
-  assert.equal(plan.price_per_unit, 36000);
-  assert.equal((plan.data as { status: string }).status, 'contracted');
-  assert.equal((plan.data as { commercial: { decision_ref: string } }).commercial.decision_ref, 'DEC-2026-10-04-R1');
-  // 外机：plans[0].outdoor（platform: west_platform）→ OutdoorUnit；期望尺寸
-  // 在测试内从 outdoor 声明读出（width/depth/height），位置按 toOutdoorUnit
-  // 的映射口径（有 location 枚举取枚举，否则有 platform → 'platform'），不钉字面量。
-  const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as { plans: Array<{ outdoor?: { location?: string; platform?: string; width?: number; depth?: number; height?: number } }> };
-  const outdoor = hvac.plans[0]?.outdoor;
-  assert.ok(outdoor, 'missing plans[0].outdoor declaration');
-  assert.ok(outdoor.location !== undefined || outdoor.platform !== undefined, 'outdoor declaration must carry location or platform');
-  assert.equal(plan.outdoorUnits.length, 1);
-  assert.equal(plan.outdoorUnits[0].location, outdoor.location ?? 'platform');
-  assert.equal(plan.outdoorUnits[0].w, outdoor.width);
-  assert.equal(plan.outdoorUnits[0].d, outdoor.depth);
-  assert.equal(plan.outdoorUnits[0].h, outdoor.height);
-  // 内机：load_design.rooms 六间（客餐厅两条热区 + 四卧）
-  assert.equal(plan.indoorUnits.length, 6);
-  assert.deepEqual(plan.indoorUnits.map((unit) => unit.roomId).sort(), [
-    'bedroom_nw', 'bedroom_se', 'living_dining', 'living_dining', 'master_bedroom', 'study',
-  ]);
-  assert.ok(plan.indoorUnits.every((unit) => unit.type === 'ceiling'), 'vrf_ducted → 全部藏吊顶');
-});
 
-test('catalog 的 hvac topic 与预算同源，且 candidate 门控把它归「已取证」', () => {
-  const catalog = ProjectCatalog.load('.');
-  const options = catalog.getOptions('hvac');
-  assert.deepEqual(options.map((o) => o.id), ['A2']);
-  assert.equal(options[0].price_per_unit, 36000);
-  assert.equal((options[0].data as { status: string }).status, 'contracted');
-  // 阶段 1 的白名单只剩显式登记处：合成选项现在也带 status
-  assert.equal(catalog.getOption('hvac', 'A1'), undefined, 'invented 方案不得再作为可选项');
-  assert.equal(catalog.getOption('hvac', 'hvac_01'), undefined, 'materials.yaml 的采购台账镜像不是选型清单');
-});
 
 test('没有 commercial.price_cny → 抛错（不许静默按 0 元进预算）', () => {
   assert.throws(() => hvacPlanOptions({ plans: [{ id: 'X', kind: 'vrf_ducted' }] }), /commercial/);

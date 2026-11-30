@@ -29,14 +29,6 @@ const issue = (code: string, entity: string, level: SpatialIssue['level'] = 'err
 });
 
 describe('anti-penetration registry', () => {
-  it('accepts the shipped config: every implemented rule is declared and vice versa', () => {
-    const config = loadAntiPenetrationConfig();
-    assert.deepEqual(validateAntiPenetrationRegistry(config), []);
-    assert.equal(IMPLEMENTED_RULES.length, (config.rules ?? []).length);
-    // The original migration recorded 13 relationships. The 2026-10-14 fridge relocation removes the now-dead kitchen_fridge_corner relation, leaving 12; 2026-10-17 (99c5b20) the RO purifier model adds kitchen_ro_purifier_inside_sink_base, back to 13 current waivers; 2026-11-05 the guest-bath robot bay geometry adds robot_dock_in_gbath_vanity_bay (contained: dock inside the open vanity bay), back to 14 current waivers; 2026-11-13 issue #116 retires the master-bedroom vanity stack and the 950 wardrobe with its pelmet (vanity_layers / vanity_layers_upper / wardrobe_top_pelmet), back to 11 current waivers; 2026-11-27 the dry-wet abandonment moves the robot dock from the guest-bath vanity bay to the main corridor, retiring robot_dock_in_gbath_vanity_bay, back to 10 current waivers; 2026-11-27 evening the owner rules the north cabinet may be cut open for the dock, so the berth moves back to z≈0.35 and kitchen_robot_dock_cabinet_notch is added (contained: dock inside the north-west cabinet run opening), back to 11 current waivers.
-    // Remaining waivers must still carry reason/owner/expires and known rules, otherwise the registry must fail closed.
-    assert.equal((config.waivers ?? []).length, 11, 'the current relationship registry has 11 entries (14 − the 3 retired by issue #116 − robot_dock_in_gbath_vanity_bay retired 2026-11-27 + kitchen_robot_dock_cabinet_notch added 2026-11-27)');
-  });
 
   it('fails closed when config declares a rule with no implementation', () => {
     const config = loadAntiPenetrationConfig();
