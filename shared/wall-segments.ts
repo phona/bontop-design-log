@@ -220,24 +220,40 @@ export function splitSegmentByOpenings(segment: SceneSegment, openings: SceneOpe
 }
 
 /**
- * 一面墙「真正占位」的子段（洞口已切开的墙段，米，local 坐标）。
+ * 一面墙的「源段」：有 segments 细分时用细分段，否则主线（尚未按洞口切分）。
  *
- * 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线；
- * 每段再经 splitSegmentByOpenings 按洞口切分。拆除墙的洞口随墙作废（墙体本身拆除，洞口
- * 无意义），不切分。DXF 画单线、平面图画双线，切分结果必须逐位相同。
+ * 与 wallSolidPieces 同一取段口径，单独导出给需要按源段分组的消费方（DXF 折点封头按源段画，
+ * 不能拿切分后的小段反推）。取段规则只有这一处。
+ */
+export function wallSourceSegments(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[] {
+  return wall.segments?.length
+    ? wall.segments
+    : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+}
+
+/**
+ * 一面墙「真正占位」的子段，按源段分组（外层一条 = 一条源段，内为按洞口切开的小段）。
+ *
+ * 与 3D 渲染同口径（SceneBuilder.addWallElement）：源段走 wallSourceSegments，每段再经
+ * splitSegmentByOpenings 按洞口切分。拆除墙的洞口随墙作废（墙体本身拆除，洞口无意义），
+ * 不切分。DXF 画单线、平面图画双线，切分结果必须逐位相同。
+ */
+export function wallSolidPiecesBySource(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[][] {
+  return wallSourceSegments(wall).map((source) =>
+    wall.openings?.length && !wall.demolish ? splitSegmentByOpenings(source, wall.openings) : [source]);
+}
+
+/**
+ * 一面墙「真正占位」的子段（洞口已切开的墙段，米，local 坐标）= wallSolidPiecesBySource 摊平。
  */
 export function wallSolidPieces(
   wall: OpeningsWallInput & { demolish?: boolean },
 ): SceneSegment[] {
-  const sourceSegments = wall.segments?.length
-    ? wall.segments
-    : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
-  const out: SceneSegment[] = [];
-  for (const source of sourceSegments) {
-    const pieces = wall.openings?.length && !wall.demolish ? splitSegmentByOpenings(source, wall.openings) : [source];
-    for (const piece of pieces) out.push(piece);
-  }
-  return out;
+  return wallSolidPiecesBySource(wall).flat();
 }
 
 /**

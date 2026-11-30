@@ -7,8 +7,9 @@
 survey/701_survey_corrected.yaml 的结构化字段（缺失时回落模型值）；墙结构与
 拆除一律按 DXF 图层区分（A-WALL-SHEAR / A-WALL / A-WALL-DEMO），不在此硬编码墙 id。
 
-编码注意：DXF 文件实为 UTF-8 写出，但 $DWGCODEPAGE 声明 ANSI_936；
-ezdxf 默认按 codepage 解会乱码（「待核」→「寰呮牳」），必须传 encoding='utf-8'。
+编码注意：2026-11-30 起导出为 DXF 2007（AC1021），规范上即 UTF-8，字节与声明一致，
+ezdxf.readfile 不传 encoding 中文即正确（load_dxf 仍显式传 'utf-8'，对 AC1021 无害）。
+此前 R12 版本是 UTF-8 字节 + ANSI_936 声明，按 codepage 读会乱码——该口径已作废。
 
 出图：A3 横向，几何 1:50，北朝上（DXF y 即北向）。默认出到 tmp/capture/。
 """
@@ -44,8 +45,9 @@ DRAW_LAYERS = (
     "A-FURN",
 )
 
-# 剪力墙示意厚度（模型不存逐墙厚度；实测 130–250mm，取 200mm 示意）。
-SHEAR_WIDTH_MM = 200
+# 剪力墙：2026-11-30 起 DXF 自带按墙厚的实体填充（SOLID）+ 两条面线，示意图直接填 SOLID；
+# 旧版 DXF（单线）才回落到示意粗线。
+SHEAR_WIDTH_MM = 200  # 仅旧版单线 DXF 的回落示意厚度
 # 1:50 下 200mm 墙在纸上 4mm；matplotlib 线宽单位 pt（1pt = 1/72in）。
 SHEAR_LW_PT = SHEAR_WIDTH_MM / 50 / 25.4 * 72
 THIN_LW_PT = 0.7
@@ -120,20 +122,36 @@ FURN_LABELS = {
     "waterbar_low_cabinet_800_preview": "水吧柜",
 }
 
-CJK_REGULAR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-CJK_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+# 字体路径候选（本机 /usr/share/fonts/opentype/noto 缺失，用户目录 NotoSansCJKsc 可用；
+# 全部缺失时回退字体族名，交给 fontconfig 解析，不再 FileNotFoundError 直接崩）。
+CJK_FONT_CANDIDATES = (
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
+    str(Path.home() / ".local/share/fonts/NotoSansCJKsc-Regular.otf"),
+)
+CJK_BOLD_CANDIDATES = (
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Bold.otf",
+    str(Path.home() / ".local/share/fonts/NotoSansCJKsc-Bold.otf"),
+)
 
 
-def _font(path: str, size: float):
-    fm.fontManager.addfont(path)
-    return fm.FontProperties(fname=path, size=size)
+def _font(candidates: tuple[str, ...], size: float):
+    """按候选路径找字体文件；找不到就回退字体族名（fontconfig 解析），不再直接崩。"""
+    for path in candidates:
+        if Path(path).exists():
+            fm.fontManager.addfont(path)
+            return fm.FontProperties(fname=path, size=size)
+    return fm.FontProperties(family="Noto Sans CJK SC", size=size)
 
 
 def load_dxf(path: Path):
     """读 DXF，坐标换算为米（DXF 为 1:1 毫米，y 即北向）。"""
     doc = ezdxf.readfile(str(path), encoding="utf-8")
     msp = doc.modelspace()
-    layers: dict[str, dict[str, list]] = defaultdict(lambda: {"lines": [], "texts": []})
+    layers: dict[str, dict[str, list]] = defaultdict(lambda: {"lines": [], "texts": [], "solids": []})
     for e in msp:
         layer = e.dxf.layer
         if layer not in DRAW_LAYERS:
@@ -142,6 +160,11 @@ def load_dxf(path: Path):
         if t == "LINE":
             s, en = e.dxf.start, e.dxf.end
             layers[layer]["lines"].append((s.x / 1000, s.y / 1000, en.x / 1000, en.y / 1000))
+        elif t == "SOLID":
+            # 2026-11-30 起剪力墙带实体填充带（DXF 导出按墙厚逐格铺的实心三角对）：
+            # 收成多边形顶点（米），渲染时填黑——墙厚按真实 thickness，不再按 200mm 示意。
+            pts = [(e.dxf.vtx0.x, e.dxf.vtx0.y), (e.dxf.vtx1.x, e.dxf.vtx1.y), (e.dxf.vtx3.x, e.dxf.vtx3.y), (e.dxf.vtx2.x, e.dxf.vtx2.y)]
+            layers[layer]["solids"].append([(x / 1000, y / 1000) for x, y in pts])
         elif t == "TEXT":
             layers[layer]["texts"].append((e.dxf.insert.x / 1000, e.dxf.insert.y / 1000, e.dxf.text))
     return layers
@@ -275,7 +298,7 @@ def main() -> int:
     for tx, ty, text in layers["A-ROOM"]["texts"]:
         if text.startswith("R") and text[1:].isdigit():
             continue  # 圆角 R 标注（CAD 细节），示意图不画
-        ax.text(tx, ty, text, ha="center", va="center", fontproperties=_font(CJK_BOLD, 11), zorder=6,
+        ax.text(tx, ty, text, ha="center", va="center", fontproperties=_font(CJK_BOLD_CANDIDATES, 11), zorder=6,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5})
 
     # ---- 家具：细框 + 中文名（名签位置即 DXF TEXT 点，模型解算的件中心） ----
@@ -288,13 +311,21 @@ def main() -> int:
         if text in SKIP_FURN_LABELS:
             continue
         ax.text(tx, ty, FURN_LABELS.get(text, text), ha="center", va="center",
-                fontproperties=_font(CJK_REGULAR, 6.5), zorder=6,
+                fontproperties=_font(CJK_FONT_CANDIDATES, 6.5), zorder=6,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0})
 
-    # ---- 墙：剪力墙粗实心 / 其余细线 / 拆除虚线+拆 ----
-    for x1, y1, x2, y2 in layers["A-WALL-SHEAR"]["lines"]:
-        ax.plot([x1, x2], [y1, y2], color="black", lw=SHEAR_LW_PT, zorder=4,
-                solid_capstyle="projecting", solid_joinstyle="miter")
+    # ---- 墙：剪力墙实心（SOLID 填充；旧版 DXF 无 SOLID 时回落示意粗线）/ 其余细线 / 拆除虚线+拆 ----
+    shear = layers["A-WALL-SHEAR"]
+    if shear["solids"]:
+        from matplotlib.patches import Polygon as _Polygon
+        for pts in shear["solids"]:
+            ax.add_patch(_Polygon(pts, closed=True, facecolor="black", edgecolor="black", lw=THIN_LW_PT, zorder=4))
+        for x1, y1, x2, y2 in shear["lines"]:
+            ax.plot([x1, x2], [y1, y2], color="black", lw=THIN_LW_PT, zorder=4, solid_capstyle="butt")
+    else:
+        for x1, y1, x2, y2 in shear["lines"]:
+            ax.plot([x1, x2], [y1, y2], color="black", lw=SHEAR_LW_PT, zorder=4,
+                    solid_capstyle="projecting", solid_joinstyle="miter")
     for x1, y1, x2, y2 in layers["A-WALL"]["lines"]:
         ax.plot([x1, x2], [y1, y2], color="black", lw=THIN_LW_PT, zorder=4, solid_capstyle="butt")
     for x1, y1, x2, y2 in layers["A-WALL-DEMO"]["lines"]:
@@ -302,7 +333,7 @@ def main() -> int:
                 linestyle=(0, (4, 2)), solid_capstyle="butt")
     for tx, ty, text in layers["A-WALL-DEMO"]["texts"]:
         if text.endswith(" 拆"):
-            ax.text(tx, ty, "拆", ha="center", va="center", fontproperties=_font(CJK_BOLD, 8), zorder=6,
+            ax.text(tx, ty, "拆", ha="center", va="center", fontproperties=_font(CJK_BOLD_CANDIDATES, 8), zorder=6,
                     bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0})
 
     # ---- 洞口封头 / 玻璃 / 推拉门（细线；洞口长文字不画） ----
@@ -317,14 +348,14 @@ def main() -> int:
         ax.plot([x, x], [dim_y - 0.09, dim_y + 0.09], color="black", lw=0.6, zorder=5)
         ax.plot([x, x], [dim_y, min_y + 0.12], color="black", lw=0.4, zorder=5)
     ax.text((min_x + max_x) / 2, dim_y + 0.18, f"{(max_x - min_x) * 1000:.0f}",
-            ha="center", va="bottom", fontproperties=_font(CJK_REGULAR, 8), zorder=6)
+            ha="center", va="bottom", fontproperties=_font(CJK_FONT_CANDIDATES, 8), zorder=6)
     dim_x = min_x - dim_offset
     ax.plot([dim_x, dim_x], [min_y, max_y], color="black", lw=0.6, zorder=5)
     for y in (min_y, max_y):
         ax.plot([dim_x - 0.09, dim_x + 0.09], [y, y], color="black", lw=0.6, zorder=5)
         ax.plot([dim_x, min_x + 0.12], [y, y], color="black", lw=0.4, zorder=5)
     ax.text(dim_x - 0.18, (min_y + max_y) / 2, f"{(max_y - min_y) * 1000:.0f}",
-            ha="center", va="center", rotation=90, fontproperties=_font(CJK_REGULAR, 8), zorder=6)
+            ha="center", va="center", rotation=90, fontproperties=_font(CJK_FONT_CANDIDATES, 8), zorder=6)
 
     # ---- 厨房净宽尺寸线（实测优先）：在厨房中心高度作水平射线，取最近东西边界；
     # 西端为厨房侧墙面，尺寸线按实测净宽画（东端 = 西端 + 实测值），与标注值一致 ----
@@ -348,12 +379,12 @@ def main() -> int:
             for x in (kx0, kx1):
                 ax.plot([x, x], [ky - 0.09, ky + 0.09], color="black", lw=0.6, zorder=5)
             ax.text((kx0 + kx1) / 2, ky + 0.18, kitchen_label, ha="center", va="bottom",
-                    fontproperties=_font(CJK_REGULAR, 8), zorder=6)
+                    fontproperties=_font(CJK_FONT_CANDIDATES, 8), zorder=6)
 
     # ---- 指北针（图面右上，北朝上） ----
     nx = 1 - 0.045
     ny = 1 - 0.045
-    fig.text(nx, ny, "北", ha="center", va="center", fontproperties=_font(CJK_BOLD, 12))
+    fig.text(nx, ny, "北", ha="center", va="center", fontproperties=_font(CJK_BOLD_CANDIDATES, 12))
     fig.add_artist(Line2D([nx, nx], [ny - 0.038, ny - 0.012], transform=fig.transFigure,
                            color="black", lw=1.2, solid_capstyle="butt"))
     fig.add_artist(Line2D([nx - 0.006, nx, nx + 0.006], [ny - 0.012, ny - 0.002, ny - 0.012],
@@ -362,11 +393,11 @@ def main() -> int:
     # ---- 标题栏 / 图例 / 说明（图面底部） ----
     cx = 0.5
     fig.text(cx, 1.18 / fig_h_in, "邦泰璟和 8栋701 平面布置示意图", ha="center", va="center",
-             fontproperties=_font(CJK_BOLD, 14))
+             fontproperties=_font(CJK_BOLD_CANDIDATES, 14))
     fig.text(cx, 0.92 / fig_h_in, "P-01  ·  2026-11-28  ·  比例 1:50  ·  北朝上",
-             ha="center", va="center", fontproperties=_font(CJK_REGULAR, 9))
+             ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 9))
     fig.text(cx, 0.68 / fig_h_in, "图例：剪力墙 粗实心  |  隔墙 / 未标注 细线  |  拆除墙体 虚线  |  房间名 + 面积",
-             ha="center", va="center", fontproperties=_font(CJK_REGULAR, 8))
+             ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 8))
     notes = []
     if demo_ids:
         demo_note = f"拆除（虚线）：{'、'.join(demo_ids)}"
@@ -384,10 +415,10 @@ def main() -> int:
     if shear_note:
         notes.append(shear_note + "。")
     notes.append("示意图、按模型生成、现场复尺为准。")
-    fig.text(cx, 0.42 / fig_h_in, notes[0], ha="center", va="center", fontproperties=_font(CJK_REGULAR, 8))
+    fig.text(cx, 0.42 / fig_h_in, notes[0], ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 8))
     if len(notes) > 1:
         fig.text(cx, 0.20 / fig_h_in, "  ".join(notes[1:]),
-                 ha="center", va="center", fontproperties=_font(CJK_REGULAR, 8))
+                 ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 8))
 
     svg_path = out_dir / "house-plan.svg"
     png_path = out_dir / "house-plan.png"

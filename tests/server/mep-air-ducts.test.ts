@@ -421,10 +421,14 @@ function airPoints(report: ReturnType<typeof resolveMepRoutes>): Record<string, 
   for (const id of AIR_IDS) out[id] = JSON.stringify(report.routes.find((item) => item.route.id === id)!.points);
   return out;
 }
-/** DXF 路由标注由路由自身声明派生（id + 层 + from_height→to_height），不钉字面。 */
+/**
+ * DXF 路由标注由路由自身声明派生，不钉字面。2026-11-30（DXF 审计 P5）起标注 = 编号 + 规格/管径 +
+ * 标高（不再写 route.layer 英文 key，也不带说明后缀）：风管规格 = 宽×深 毫米。
+ */
 function dxfLabel(id: string): string {
   const route = project.routes.find((item) => item.id === id)!;
-  return `${id} ${route.layer} H${route.from_height}->${route.to_height}`;
+  const spec = `${Math.round(route.width! * 1000)}×${Math.round(route.depth! * 1000)}`;
+  return `${id} ${spec} H${route.from_height}->${route.to_height}`;
 }
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
