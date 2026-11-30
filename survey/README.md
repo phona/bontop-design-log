@@ -2,7 +2,9 @@
 
 ## 权威数据源：先读修正量房文件，不要先读 DWG
 
+- **`701_plan_reference.yaml` + `701_plan_reference_map.yaml`（本目录，量房事实的机器可读版）**：2026-11-30 阶段 1b 把三方量房整理成平面参照（frame/glass/walls/openings/rooms/clear，毫米、北朝上），`npm run verify:plan-reference` 拿模型回头对它；映射文件登记参照 id ↔ 模型 id，`null` = 模型里对不上。**性质是「房子实测是什么样」，现场复尺变了先改这里再动模型。**
 - **`701_survey_corrected.yaml`（本目录，AUTHORITATIVE）**：2026-11-27 业主激光实测的全部修正值——各房间层高、飘窗、沉箱、梁底、墙厚、厨房净宽、洞口、隔墙拆除、排水、立管、空调预留孔，以及 DWG 里错的数与纠正后的值。**凡与任何 DWG/PDF/量房图值冲突处，一律以本文件为准。**
+- **2026-11-30 业主现场实测，已补进 `701_plan_reference.yaml`**（数在 walls 的 note 和 rooms 里）：① 客厅西墙（= 书房东墙）离南面玻璃幕墙 1453 处有 100 深的凹处——即 `w_st_east`（225 厚）与 `w_st_east_thick`（325 厚）的交界 Z=9340，自南玻璃中线量是 1465、差 12mm；照片 `photos/living_west_wall_recess_20261130.jpg`。② 入户花园西侧离厨房东墙外皮有 405 宽的露天间隙、通往下层（量房图未画，图上花园贴墙）——`rooms.entry_garden` 的西边按 10745+405=11150，这 405 不属于花园；入户花园东边、北边仍是近似项。③ 同日校验器第一层自检抓出并改正的参照文件错处：厨房曾把生活阳台并成 L 形（已拆成 `kitchen` + `balcony` 两个房间）、`w_st_north` 中线 6640→6635、`bedroom_se` 北边改取 `w_be_north` 中线、新增 `w_bay_se_west`（**推断、待实测**）、`master_bedroom` 多边形去掉造成斜边的顶点；`w_gbath_east` / `w_kit_west_part` 中线取 7040 与厨房西墙同线，按中线算的脸对图上尺寸链各差 7.5mm，在容差内。
 - **DWG/PDF 文件只是量房方原件，仅供参考**：`701_survey_20261126.dwg`、`701_survey_20261127_corrected.dwg`、`701_survey_20261126.pdf`、`701_survey_20261126_sheet.pdf` 里的数值凡与 `701_survey_corrected.yaml` 不一致，一律作废（例如厨房 2820、沉箱统一 350、S:127㎡、阳台东北角立管）。读 DWG 见到这些数，不得拿它们当依据、不得覆盖本文件、不得再向业主重复追问已被本文件纠正的数。DWG 本体不动，不改二进制。
 
 ## 2026-11-26 收房后第一手量房

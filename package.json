@@ -40,6 +40,7 @@
     "state:project": "tsx scripts/project/state-projection.ts",
     "state:extract-blockers": "tsx scripts/project/extract-element-blockers.ts",
     "takeoff:mep": "tsx scripts/project/mep-takeoff.ts",
+    "verify:plan-reference": "tsx scripts/verify/plan/verify-plan-reference.ts",
     "verify:all": "tsx scripts/verify/verify-all.ts",
     "ci:typecheck": "node ci/check.mjs typecheck",
     "ci:test-server": "node ci/check.mjs test-server",

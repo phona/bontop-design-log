@@ -1,0 +1,68 @@
+# 701 量房参照 ↔ 装修模型 的 id 对应（阶段 1b，2026-11-30）。
+# 用途：verify:plan-reference 第二层按本表把参照 id 翻成模型 id 再比数值。算法不猜对应：
+# 本表写 null 的，第二层列进「对不上的 id」并计 error。
+# 判定口径（只按几何，不按名字）：轴向相同、中线位置差 ≤ 400mm、且走向范围有重叠的模型墙段才算对应；
+# 一道参照线对应模型多段时全部列出（按段比）。参照 kind: new 的墙/洞口不登记（模型里还没有，第二层只报一行）。
+# 「模型里没有」= 参照有、模型几何里无对应实体（不是同名就硬凑）。
+walls:
+  w_ent_west: [w_ent_west]            # ns，模型中线偏 +125mm（厨房/入户门墙各偏约 1m 的那道）
+  w_ent_foot: [w_blk_north]          # ew，入户南端脚块；模型 w_blk_* 黑块
+  w_ent_door_wall: null               # 模型里没有：入户门墙 Z 3280（模型 d_ent 在 w_ent_south_w Z 4125，偏 845）
+  w_vest_east: [w_cent_north, w_cent_south]   # ns，门厅东界墙；模型中竖墙
+  w_be_north_w: [w_be_north]          # ew，客房北墙西段踏步 Z 5392 X 12525..13110；按本文件口径命中模型 w_be_north（Z 5160，X 13010..15970，中线差 232 ≤ 400、重叠 100）。2026-11-30 复核 finding 3：上一版写 null 不成立。（模型 w_be_north_west 是斜墙，无同位直线段，不映）
+  w_be_north: [w_be_north]            # ew，客房北墙
+  w_be_west: [w_be_west]              # ns，客房西墙
+  w_east_upper: [w_east_upper]        # ns，客房东外墙
+  w_be_south: [w_be_south]           # ew，客房南墙
+  w_mb_east: [w_mb_east, w_strip_east]  # ns，主卧|书房墙；模型 w_strip_east（X 3800，Z 4875..6580）按口径命中（差 105、重叠 225），2026-11-30 复核 finding 2 补入
+  w_st_east: [w_st_east]              # ns，书房东墙薄段
+  w_st_east_thick: [w_st_east]        # ns，书房东墙厚段；模型 w_st_east 一整段，不分厚薄
+  w_mbath_east: [w_mbath_east, w_mbath_ne_return]   # ns，主卫|儿童房墙
+  w_mbath_south: [w_mbath_south]      # ew，主卫南墙
+  w_nw_south: [w_nw_south]            # ew，儿童房南墙
+  w_gbath_west: [w_gbath_west, w_gbath_west_open_vanity, w_balc_west]   # ns，儿童房|客卫墙
+  w_nw_east: [w_balc_west]            # ns，儿童房东墙北段 = 生活阳台西墙
+  w_gbath_north: [w_balc_south]       # ew，客卫北墙
+  w_gbath_east: [w_gbath_east, w_gbath_east_open_vanity, w_vrv_east, w_balc_east]   # ns，客卫东墙
+  w_kit_west_part: [w_vrv_east]       # ns，生活阳台东隔断（待拆）；模型 w_vrv_east 仅 1800..2485 段重叠
+  w_gbath_door_wall: [w_gbath_south_entry]   # ew，客卫门墙
+  w_kit_west: null                    # 模型里没有：厨房西墙北段 X 7040 Z −190..980（模型厨房西墙在 x=7.50 但 Z 1800 以下无墙）
+  w_plat_south: [w_vrv_north]         # ew，设备平台南墙；模型 w_vrv_north 是 suppressed 栏杆线
+  w_kit_south: null                   # 模型里没有：厨房南墙 Z 2572.5（模型推拉门 run 在 Z 2400，无墙实体；w_kit_west 是东西向短墙，不对）
+  w_part_a: null                      # 模型里没有：客餐厅薄隔墙 A（模型无显式几何，见 model-geometry living_dining 注）
+  w_part_b: null                      # 模型里没有：客餐厅薄隔墙 B Z 5340（模型 w_be_north_west 是斜墙，无同位直线段；主段模型无几何）
+  w_part_c: [w_st_partition]          # ew，客餐厅薄隔墙 C；模型 w_st_partition 6790..9005 段重叠
+  w_bay_se_west: [w_liv_east_s]      # ns，客房南侧的西隔墙 X 13110 Z 9801..10805；模型 w_liv_east_s 同线（X 13009.5，Z 9595..10925），重叠 1004mm
+glass:
+  g_west_mbath: [w_west_lower]       # ns，主卫西玻璃
+  g_west: [w_west_mid, w_west_upper]  # ns，主卧西玻璃
+  g_south_bed: [w_mb_south, w_st_south]   # ew，南玻璃（主卧/书房）
+  g_south_liv: [w_liv_south]         # ew，南玻璃（客餐厅）
+  g_north_mbath: [w_bath_north]      # ew，主卫北窗带
+  g_north_nw: [w_nw_north, w_vrv_north]   # ew，儿童房北窗带（w_vrv_north 也是设备平台南墙的宿主，模型一根线两用）
+  g_north_kitchen: [w_kit_north_outer, w_plat_north_outer_west]   # ew，厨房北窗
+  g_north_platform: [w_plat_north_outer_west]   # ew，设备平台北窗
+  g_west_platform: null              # 模型里没有：设备平台西窗 X 5435 Z 310..880（模型该处为栏杆弧段 w_vrv_nw_gap / w_plat_arc，无直线玻璃）
+openings:
+  d_mbath: [d_mbath]
+  d_bnw: [d_bnw]
+  d_gbath: [d_gbath]
+  win_gbath_north: [win_gbath_north]
+  kitchen_dining_sliding_door: [kitchen_dining_sliding_door]   # 模型是 envelope/openings.yaml 的 sliding_door_run（不在 layout walls 里；verifier 另读 envelope）
+  d_ent: [d_ent]
+  d_bese: [d_bese]
+  win_be_south: [win_be_south]
+rooms:
+  master_bedroom: master_bedroom
+  master_bath: master_bath
+  bedroom_nw: bedroom_nw
+  guest_bath: guest_bath
+  kitchen: kitchen
+  balcony: balcony                   # 参照 2026-11-30 拆出的生活阳台房间；模型 rooms 里同名
+  main_corridor: main_corridor
+  study: study
+  living_dining: living_dining
+  bedroom_se: bedroom_se
+  entry_garden: entry_garden
+  elevator_shaft: elevator_shaft
+  north_platform: north_platform      # 模型里是 platforms（室外构件），不是 rooms；第二层按 id 取轮廓

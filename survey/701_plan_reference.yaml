@@ -1,0 +1,821 @@
+# 701 户型量房参照（北朝上毫米系；X 向东、Z 向南；原点 = 15970 链左端 / 10685 链上端，v2 北朝上 PDF）
+# 来源：三方量房 v2 PDF + 修正版 DWG + 业主 11-27 激光复尺 + 业主 2026-11-29 四条裁定。
+# 用途：verify:plan-reference 拿模型回头对这份文件（容差见 verifier）；改墙前先改这里。
+# 性质：这是「房子实测是什么样」，不是设计决定。设计决定（拆改、吊顶、点位）住模型，不住这里。
+# 生成脚本与逐间核对：tmp/capture/survey-20261129/scripts/ref_model.py（过程物，不进 git）。
+# kind: solid 现有实体墙 | demolish 待拆 | new 新砌（图上没有，业主裁定，见 note）
+# 近似项（图上没有足够依据）：entry_garden、elevator_shaft、north_platform 的房间轮廓。
+version: 1
+frame:
+  unit: mm
+  x: east
+  z: south
+  origin: 15970 链左端 / 10685 链上端（v2 北朝上 PDF）
+  to_model:
+    dx: 0.36045
+    dz: -1.125011
+glass:
+  g_west_mbath:
+    axis: ns
+    centre: -240
+    thickness: 238
+    span:
+    - 1425
+    - 3675
+    note: 主卫西玻璃，内线 X=-121、外线 X=-359（取证 B5-1/B1-1）；净宽 2410 自此起算
+  g_west:
+    axis: ns
+    centre: -180
+    thickness: 360
+    span:
+    - 3780
+    - 10195
+    note: 主卧西玻璃，内线 X=-99/-180/-260、外线 X=-359，尺寸链按虚线 X=0（取证 B5-2）
+  g_south_bed:
+    axis: ew
+    centre: 10735
+    thickness: 380
+    span:
+    - 350
+    - 6790
+    note: 南玻璃（主卧/书房），内脸 Z=10545/10560
+  g_south_liv:
+    axis: ew
+    centre: 10805
+    thickness: 240
+    span:
+    - 7115
+    - 13010
+    note: 南玻璃（客餐厅），内脸 Z=10685
+  g_north_mbath:
+    axis: ew
+    centre: 855
+    thickness: 240
+    span:
+    - 330
+    - 2415
+    note: 主卫北窗带，内脸 Z=975
+  g_north_nw:
+    axis: ew
+    centre: 965
+    thickness: 240
+    span:
+    - 2415
+    - 5440
+    note: 儿童房北窗带，内脸 Z=1085
+  g_north_kitchen:
+    axis: ew
+    centre: -190
+    thickness: 380
+    span:
+    - 7040
+    - 10625
+    note: 厨房北窗 CW2575，内脸 Z=0
+  g_north_platform:
+    axis: ew
+    centre: -260
+    thickness: 240
+    span:
+    - 6005
+    - 7040
+    note: 设备平台北窗
+  g_west_platform:
+    axis: ns
+    centre: 5435
+    thickness: 240
+    span:
+    - 310
+    - 880
+    note: 设备平台西窗
+walls:
+  w_ent_west:
+    axis: ns
+    centre: 10625
+    thickness: 240
+    span:
+    - -190
+    - 3575
+    kind: solid
+    note: 厨房东墙 W1，脸 10505/10745；南端到脚块中线
+  w_ent_foot:
+    axis: ew
+    centre: 3575
+    thickness: 240
+    span:
+    - 10625
+    - 11245
+    kind: solid
+    note: W1 南端脚块（原入户黑块），X 10745..11245 × Z 3455..3695
+  w_ent_door_wall:
+    axis: ew
+    centre: 3280
+    thickness: 240
+    span:
+    - 11245
+    - 12405
+    kind: solid
+    note: 入户门墙 Z 3160..3400，整段是门洞（粗洞 1.16）
+  w_vest_east:
+    axis: ns
+    centre: 12525
+    thickness: 240
+    span:
+    - 3280
+    - 5392
+    kind: solid
+    note: 门厅东界墙 = 电梯西墙，脸 12405/12645
+  w_be_north_w:
+    axis: ew
+    centre: 5392
+    thickness: 225
+    span:
+    - 12525
+    - 13110
+    kind: solid
+    note: 客房北墙西段（踏步），脸 5280..5505
+  w_be_north:
+    axis: ew
+    centre: 5332
+    thickness: 345
+    span:
+    - 12525
+    - 16090
+    kind: solid
+    note: 客房北墙，脸 5160/5505
+  w_be_west:
+    axis: ns
+    centre: 13110
+    thickness: 200
+    span:
+    - 5392
+    - 9801
+    kind: solid
+    note: 客房西墙，脸 13010/13210；门洞 Z 5555..6440
+  w_east_upper:
+    axis: ns
+    centre: 16090
+    thickness: 240
+    span:
+    - 5332
+    - 9801
+    kind: solid
+    note: 客房东外墙，脸 15970/16210
+  w_be_south:
+    axis: ew
+    centre: 9801
+    thickness: 412
+    span:
+    - 13110
+    - 16090
+    kind: solid
+    note: 客房南墙，脸 9595/10007；窗 CW2050
+  w_mb_east:
+    axis: ns
+    centre: 3905
+    thickness: 210
+    span:
+    - 6355
+    - 10735
+    kind: solid
+    note: 主卧|书房墙，脸 3800/4010
+  w_mb_door_jamb:
+    axis: ns
+    centre: 3905
+    thickness: 210
+    span:
+    - 5177.5
+    - 6355
+    kind: new
+    note: 主卧入口门垛墙（新砌，洞口净宽 1075，待业主定是否装门）
+  w_st_east:
+    axis: ns
+    centre: 6902.5
+    thickness: 225
+    span:
+    - 6635
+    - 9340
+    kind: solid
+    note: 书房东墙薄段，脸 6790/7015；业主 2026-11-30 现场实测：客厅西墙离南面玻璃幕墙 1453 处有 100 深的凹处，即本段与厚段的交界 Z=9340（自南玻璃中线 10805 量是 1465，差 12mm），照片 photos/living_west_wall_recess_20261130.jpg
+  w_st_east_thick:
+    axis: ns
+    centre: 6952.5
+    thickness: 325
+    span:
+    - 9340
+    - 10735
+    kind: solid
+    note: 书房东墙厚段，脸 6790/7115；客厅侧比薄段凸出 100（业主 2026-11-30 实测确认）
+  w_st_north:
+    axis: ew
+    centre: 6635
+    thickness: 120
+    span:
+    - 3905
+    - 6902.5
+    kind: new
+    note: 书房北墙（新砌，开发商未砌），砌在原隔墙 C 的中线上；南脸 6695，对书房左链 6690 差 5
+  w_bay_se_west:
+    axis: ns
+    centre: 13110
+    thickness: 200
+    span:
+    - 9801
+    - 10805
+    kind: solid
+    note: 客房南侧的西隔墙，与客房西墙同线同厚（推断：南玻璃止于其西脸 13010；图上该段未单独标厚，待实测）
+  w_mbath_east:
+    axis: ns
+    centre: 2415
+    thickness: 250
+    span:
+    - 855
+    - 5177.5
+    kind: solid
+    note: 主卫|儿童房墙，脸 2290/2540
+  w_mbath_south:
+    axis: ew
+    centre: 3727.5
+    thickness: 105
+    span:
+    - -180
+    - 2415
+    kind: solid
+    note: 主卫南墙，脸 3675/3780；门洞 X 800..1590；业主实测 250 待核
+  w_nw_south:
+    axis: ew
+    centre: 5177.5
+    thickness: 205
+    span:
+    - 2415
+    - 5390
+    kind: solid
+    note: 儿童房南墙，脸 5075/5280；门洞 X 4345..5325
+  w_gbath_west:
+    axis: ns
+    centre: 5390
+    thickness: 130
+    span:
+    - 2482.5
+    - 5177.5
+    kind: solid
+    note: 儿童房|客卫墙，脸 5325/5455
+  w_nw_east:
+    axis: ns
+    centre: 5440
+    thickness: 230
+    span:
+    - 965
+    - 2482.5
+    kind: solid
+    note: 儿童房东墙北段 = 生活阳台西墙（实墙无窗，取证 A3-3），脸 5325/5555
+  w_gbath_north:
+    axis: ew
+    centre: 2482.5
+    thickness: 255
+    span:
+    - 5440
+    - 7040
+    kind: solid
+    note: 客卫北墙，脸 2355/2610；窗 CW550
+  w_gbath_east:
+    axis: ns
+    centre: 7040
+    thickness: 215
+    span:
+    - 2482.5
+    - 5222.5
+    kind: solid
+    note: 客卫东墙（朝餐区），图上脸 6925/7140，Z 2610..5165；北端接客卫北墙。中线取 7040（与厨房西墙同线，不做 7.5mm 错台），按中线算脸 6932.5/7147.5；对客卫顶链 6925 差 7.5mm、对厨房顶链 7140 差 7.5mm，均在容差内
+  w_kit_west_part:
+    axis: ns
+    centre: 7040
+    thickness: 215
+    span:
+    - 1800
+    - 2482.5
+    kind: demolish
+    note: 生活阳台东隔断（原阳台门位），实体 Z 1799..2355，待拆；其北 Z 980..1799 为现有 819 宽门洞。中线取 7040（与厨房西墙同线），按中线算脸 6932.5/7147.5；图上东脸 7140，差 7.5mm 在容差内，简化处理
+  w_gbath_door_wall:
+    axis: ew
+    centre: 5222.5
+    thickness: 115
+    span:
+    - 5390
+    - 7040
+    kind: solid
+    note: 客卫门墙，脸 5165/5280；门洞 X 5455..6320
+  w_kit_west:
+    axis: ns
+    centre: 7040
+    thickness: 200
+    span:
+    - -190
+    - 980
+    kind: solid
+    note: 厨房西墙北段（结构），脸 6940/7140
+  w_plat_south:
+    axis: ew
+    centre: 880
+    thickness: 200
+    span:
+    - 5440
+    - 7040
+    kind: solid
+    note: 设备平台南墙，脸 780/980
+  w_kit_south:
+    axis: ew
+    centre: 2572.5
+    thickness: 205
+    span:
+    - 7040
+    - 10625
+    kind: solid
+    note: 厨房南墙，脸 2470/2675；推拉门 X 7140..9925，东端墙垛 9925..10505
+  w_part_a:
+    axis: ns
+    centre: 9062.5
+    thickness: 115
+    span:
+    - 5340
+    - 6635
+    kind: demolish
+    note: 客餐厅薄隔墙 A（转角段 1.4m）
+  w_part_b:
+    axis: ew
+    centre: 5340
+    thickness: 120
+    span:
+    - 9062.5
+    - 12525
+    kind: demolish
+    note: 客餐厅薄隔墙 B（主段 3.4m）
+  w_part_c:
+    axis: ew
+    centre: 6635
+    thickness: 110
+    span:
+    - 6902.5
+    - 9062.5
+    kind: demolish
+    note: 客餐厅薄隔墙 C（带小窗段 2.2m）
+openings:
+  d_mbath:
+    wall: w_mbath_south
+    centre: 1195
+    width: 790
+    height: 2450
+    kind: door
+    note: MW790，X 800..1590
+  d_bnw:
+    wall: w_nw_south
+    centre: 4835
+    width: 980
+    height: 2445
+    kind: door
+    note: MW980，X 4345..5325
+  d_gbath:
+    wall: w_gbath_door_wall
+    centre: 5887.5
+    width: 865
+    height: 2445
+    kind: door
+    note: MW865，X 5455..6320
+  win_gbath_north:
+    wall: w_gbath_north
+    centre: 6245
+    width: 550
+    height: 1155
+    kind: window
+    note: CW550，sill 1360，X 5970..6520
+  kitchen_dining_sliding_door:
+    wall: w_kit_south
+    centre: 8532.5
+    width: 2785
+    height: 2555
+    kind: sliding
+    note: MW2785（业主实测 2794），X 7140..9925
+  d_ent:
+    wall: w_ent_door_wall
+    centre: 11825
+    width: 1150
+    height: 2320
+    kind: door
+    note: MW1150，粗洞 X 11245..12405
+  d_bese:
+    wall: w_be_west
+    centre: 5997.5
+    width: 885
+    height: 2465
+    kind: door
+    note: MW885，Z 5555..6440
+  win_be_south:
+    wall: w_be_south
+    centre: 14588.5
+    width: 2050
+    height: 2420
+    kind: window
+    note: CW2050，sill 115，X 13560..15617
+  d_study:
+    wall: w_st_north
+    centre: 6250
+    width: 900
+    height: 2445
+    kind: door
+    note: 新砌墙上的书房门，东端 X 5800..6700
+  d_mb:
+    wall: w_mb_door_jamb
+    centre: 5817.5
+    width: 900
+    height: 2100
+    kind: door
+    note: 主卧入口洞口 Z 5280..6355 居中，待业主定
+rooms:
+  master_bedroom:
+    centreline_polygon_mm:
+    - - -180
+      - 3727.5
+    - &id001
+      - 2415
+      - 3727.5
+    - &id002
+      - 2415
+      - 5177.5
+    - &id006
+      - 3905
+      - 5177.5
+    - &id011
+      - 3905
+      - 10735
+    - - -180
+      - 10735
+    centreline_polygon_model:
+    - - 0.1804
+      - 2.6025
+    - - 2.7755
+      - 2.6025
+    - - 2.7755
+      - 4.0525
+    - - 4.2654
+      - 4.0525
+    - - 4.2654
+      - 9.61
+    - - 0.1804
+      - 9.61
+  master_bath:
+    centreline_polygon_mm:
+    - - -240
+      - 855
+    - - 2415
+      - 855
+    - *id001
+    - - -240
+      - 3727.5
+    centreline_polygon_model:
+    - - 0.1205
+      - -0.27
+    - - 2.7755
+      - -0.27
+    - - 2.7755
+      - 2.6025
+    - - 0.1205
+      - 2.6025
+  bedroom_nw:
+    centreline_polygon_mm:
+    - - 2415
+      - 965
+    - - 5440
+      - 965
+    - &id005
+      - 5440
+      - 2482.5
+    - &id003
+      - 5390
+      - 2482.5
+    - &id007
+      - 5390
+      - 5177.5
+    - *id002
+    centreline_polygon_model:
+    - - 2.7755
+      - -0.16
+    - - 5.8005
+      - -0.16
+    - - 5.8005
+      - 1.3575
+    - - 5.7504
+      - 1.3575
+    - - 5.7504
+      - 4.0525
+    - - 2.7755
+      - 4.0525
+  guest_bath:
+    centreline_polygon_mm:
+    - *id003
+    - &id004
+      - 7040
+      - 2482.5
+    - &id009
+      - 7040
+      - 5222.5
+    - &id008
+      - 5390
+      - 5222.5
+    centreline_polygon_model:
+    - - 5.7504
+      - 1.3575
+    - - 7.4005
+      - 1.3575
+    - - 7.4005
+      - 4.0975
+    - - 5.7504
+      - 4.0975
+  kitchen:
+    centreline_polygon_mm:
+    - - 7040
+      - -190
+    - - 10625
+      - -190
+    - &id013
+      - 10625
+      - 2572.5
+    - &id012
+      - 7040
+      - 2572.5
+    centreline_polygon_model:
+    - - 7.4005
+      - -1.315
+    - - 10.9855
+      - -1.315
+    - - 10.9855
+      - 1.4475
+    - - 7.4005
+      - 1.4475
+  balcony:
+    centreline_polygon_mm:
+    - - 5440
+      - 880
+    - &id019
+      - 7040
+      - 880
+    - *id004
+    - *id005
+    centreline_polygon_model:
+    - - 5.8005
+      - -0.245
+    - - 7.4005
+      - -0.245
+    - - 7.4005
+      - 1.3575
+    - - 5.8005
+      - 1.3575
+    note: 生活阳台（洗衣区）；与厨房之间是待拆的 w_kit_west_part 和一段 820 宽的现有门洞口；图上无独立尺寸链
+  main_corridor:
+    centreline_polygon_mm:
+    - *id006
+    - *id007
+    - *id008
+    - *id009
+    - &id017
+      - 7040
+      - 6635
+    - &id010
+      - 3905
+      - 6635
+    centreline_polygon_model:
+    - - 4.2654
+      - 4.0525
+    - - 5.7504
+      - 4.0525
+    - - 5.7504
+      - 4.0975
+    - - 7.4005
+      - 4.0975
+    - - 7.4005
+      - 5.51
+    - - 4.2654
+      - 5.51
+  study:
+    centreline_polygon_mm:
+    - *id010
+    - &id016
+      - 6902.5
+      - 6635
+    - &id015
+      - 6902.5
+      - 9340
+    - &id014
+      - 6952.5
+      - 9340
+    - - 6952.5
+      - 10735
+    - *id011
+    centreline_polygon_model:
+    - - 4.2654
+      - 5.51
+    - - 7.263
+      - 5.51
+    - - 7.263
+      - 8.215
+    - - 7.3129
+      - 8.215
+    - - 7.3129
+      - 9.61
+    - - 4.2654
+      - 9.61
+  living_dining:
+    centreline_polygon_mm:
+    - *id012
+    - *id013
+    - - 10625
+      - 3575
+    - - 11245
+      - 3575
+    - - 11245
+      - 3280
+    - &id018
+      - 12525
+      - 3280
+    - - 12525
+      - 5392
+    - - 13110
+      - 5392
+    - - 13110
+      - 10805
+    - - 6952.5
+      - 10805
+    - *id014
+    - *id015
+    - *id016
+    - *id017
+    - *id009
+    centreline_polygon_model:
+    - - 7.4005
+      - 1.4475
+    - - 10.9855
+      - 1.4475
+    - - 10.9855
+      - 2.45
+    - - 11.6054
+      - 2.45
+    - - 11.6054
+      - 2.155
+    - - 12.8855
+      - 2.155
+    - - 12.8855
+      - 4.267
+    - - 13.4704
+      - 4.267
+    - - 13.4704
+      - 9.68
+    - - 7.3129
+      - 9.68
+    - - 7.3129
+      - 8.215
+    - - 7.263
+      - 8.215
+    - - 7.263
+      - 5.51
+    - - 7.4005
+      - 5.51
+    - - 7.4005
+      - 4.0975
+  bedroom_se:
+    centreline_polygon_mm:
+    - - 13110
+      - 5332
+    - - 16090
+      - 5332
+    - - 16090
+      - 9801
+    - - 13110
+      - 9801
+    centreline_polygon_model:
+    - - 13.4704
+      - 4.207
+    - - 16.4505
+      - 4.207
+    - - 16.4505
+      - 8.676
+    - - 13.4704
+      - 8.676
+  entry_garden:
+    centreline_polygon_mm:
+    - - 11150
+      - -190
+    - - 15195
+      - -190
+    - - 15195
+      - 3280
+    - - 11150
+      - 3280
+    centreline_polygon_model:
+    - - 11.5105
+      - -1.315
+    - - 15.5555
+      - -1.315
+    - - 15.5555
+      - 2.155
+    - - 11.5105
+      - 2.155
+    note: 近似项。西边 X=11150 = 厨房东墙外皮 10745 + 405：业主 2026-11-30 现场确认，厨房东墙与花园之间是一条 405 宽的露天间隙、通往下层，不属于花园（量房图未画，图上花园贴墙）；东边、北边仍是近似
+  elevator_shaft:
+    centreline_polygon_mm:
+    - *id018
+    - - 14965
+      - 3280
+    - - 14965
+      - 5332
+    - - 12525
+      - 5332
+    centreline_polygon_model:
+    - - 12.8855
+      - 2.155
+    - - 15.3255
+      - 2.155
+    - - 15.3255
+      - 4.207
+    - - 12.8855
+      - 4.207
+  north_platform:
+    centreline_polygon_mm:
+    - - 5435
+      - 880
+    - - 5435
+      - 310
+    - - 6005
+      - -260
+    - - 7040
+      - -260
+    - *id019
+    centreline_polygon_model:
+    - - 5.7954
+      - -0.245
+    - - 5.7954
+      - -0.815
+    - - 6.3655
+      - -1.385
+    - - 7.4005
+      - -1.385
+    - - 7.4005
+      - -0.245
+clear:
+  master_bedroom:
+    x:
+    - 0
+    - 3800
+    z_south: 10545
+    note: 底链 3800；左链 4190=6355→10545
+  master_bath:
+    x:
+    - -121
+    - 2290
+    z:
+    - 975
+    - 3675
+    note: 净宽 2410 尺寸 42BD2（内线 X=-121）；左链 2700
+  bedroom_nw:
+    x:
+    - 2540
+    - 5325
+    z:
+    - 1085
+    - 5075
+    note: 顶链 2785；左链 3990
+  guest_bath:
+    x:
+    - 5455
+    - 6925
+    z:
+    - 2610
+    - 5165
+    note: 顶链 1470；门洞 MW865
+  kitchen:
+    x:
+    - 7140
+    - 10505
+    z:
+    - 0
+    - 2470
+    note: 顶链 3365；右链 2105+570 定洞口 2675；业主实测净宽 3382
+  study:
+    x:
+    - 4010
+    - 6790
+    z:
+    - 6690
+    - 10560
+    note: 底链 2780
+  bedroom_se:
+    x:
+    - 13210
+    - 15970
+    z:
+    - 5505
+    - 9595
+    note: 底链 2760；右链 4065（链写 5530，墙线内脸 5505，取墙线）
+  living_dining:
+    x_south:
+    - 7115
+    - 13010
+    z_south: 10685
+    note: 底链 5895（南玻璃）
