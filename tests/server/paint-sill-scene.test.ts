@@ -128,11 +128,12 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const actual = new Set(worldVertices(underside).map(key));
   assert.deepEqual([...actual].sort(), [...expected].sort(),
     'underside 的世界坐标顶点必须与 bay_sill 脚印逐点同位（镜像到对侧时这一条立刻红）');
-  // 旧缺陷的定向回归：真实飘窗脚印 x∈[0,2.9]、z∈[−0.39,0.71]，outline 点必须落在其内
-  // （PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9；旧「z 必须为正」是旧 DWG 位置的
-  // 副产品，已随实测回填作废；镜像缺陷仍由上方的逐顶点同位断言守住）
+  // 旧缺陷的定向回归：真实飘窗脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83]，outline 点必须落在其内
+  // （2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57/圆心 (0.6905,0.3)、北墙线 z −0.39→−0.27、
+  // 东墙线 x 2.90→2.7755；PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9；旧「z 必须为正」
+  // 是旧 DWG 位置的副产品，已随实测回填作废；镜像缺陷仍由上方的逐顶点同位断言守住）
   for (const point of geometry.outline) {
-    assert.ok(point.x >= -1e-9 && point.x <= 2.9 + 1e-9 && point.z >= -0.39 - 1e-9 && point.z <= 0.71 + 1e-9, `outline 点 (${point.x}, ${point.z}) 应落在脚印 x∈[0,2.9]、z∈[−0.39,0.71] 内`);
+    assert.ok(point.x >= 0.1205 - 1e-9 && point.x <= 2.7755 + 1e-9 && point.z >= -0.27 - 1e-9 && point.z <= 0.83 + 1e-9, `outline 点 (${point.x}, ${point.z}) 应落在脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83] 内`);
     assert.ok(actual.has(key({ x: point.x, y: sill, z: point.z })), `outline 点 (${point.x}, ${point.z}) 必须落在底面上`);
   }
 
@@ -145,14 +146,15 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   assert.ok(near(undersideBox.max.z, bayBox.max.z), `底面 max.z ${undersideBox.max.z} != 实体 ${bayBox.max.z}`);
   assert.ok(near(undersideBox.min.y, sill) && near(undersideBox.max.y, sill), `底面必须是 y=${sill} 的水平面，实际 y∈[${undersideBox.min.y}, ${undersideBox.max.y}]`);
   assert.ok(bayBox.min.y <= sill + 1e-9, '底面标高必须落在实体根部');
-  // 具体数字（真实布局）：x∈[0,2.9]、z∈[−0.39,0.71]、y=2.07
-  assert.ok(near(undersideBox.min.x, 0) && near(undersideBox.max.x, 2.9), `底面 x 包围盒 ${undersideBox.min.x}..${undersideBox.max.x}`);
-  assert.ok(near(undersideBox.min.z, -0.39) && near(undersideBox.max.z, 0.71), `底面 z 包围盒 ${undersideBox.min.z}..${undersideBox.max.z}`);
+  // 具体数字（真实布局）：x∈[0.1205,2.7755]、z∈[−0.27,0.83]、y=2.07
+  // （2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57/圆心 (0.6905,0.3)、北墙线 z −0.39→−0.27、东墙线 x 2.90→2.7755）
+  assert.ok(near(undersideBox.min.x, 0.1205) && near(undersideBox.max.x, 2.7755), `底面 x 包围盒 ${undersideBox.min.x}..${undersideBox.max.x}`);
+  assert.ok(near(undersideBox.min.z, -0.27) && near(undersideBox.max.z, 0.83), `底面 z 包围盒 ${undersideBox.min.z}..${undersideBox.max.z}`);
   assert.ok(near(undersideBox.min.y, 2.07) && near(undersideBox.max.y, 2.07), `底面 y 包围盒 ${undersideBox.min.y}..${undersideBox.max.y}`);
 
   // ── ③ 独立三角面积对账 ──
   const undersideArea = triangleArea(underside);
-  assert.ok(Math.abs(undersideArea - 2.522489848) < 1e-6, `底面三角面积 ${undersideArea}`); // PR #270：主卫北移后脚印 2.536→2.522
+  assert.ok(Math.abs(undersideArea - 2.328002033) < 1e-6, `底面三角面积 ${undersideArea}`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57 后脚印 2.522→2.328（PR #270：主卫北移后脚印 2.536→2.522）
   assert.ok(Math.abs(undersideArea - scope.surfaces.find((surface) => surface.kind === 'underside')!.areaSqm) < 1e-5,
     '三角面积必须等于声明的全精度面积（不再逐段 round3）');
 
@@ -168,8 +170,8 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const analytic = scope.surfaces.find((surface) => surface.kind === 'underside')!.areaSqm
     + frontWidth * (ceilingFinish - sill) + capWidth * (ceilingFinish - sill);
   assert.ok(Math.abs(meshTotal - analytic) < 1e-6, `三角网格合计 ${meshTotal} 与解析复算 ${analytic} 对不上`);
-  assert.ok(Math.abs(meshTotal - 4.487851175526952) < 1e-5, `三角网格合计 ${meshTotal}（浏览器独立复算 4.487851㎡）`); // PR #270：主卫北移后前缘 1.757→3.471m，网格合计 3.764813→4.487851；2026-11-12：主卫完成面 2.65→2.50，前缘/端面外露高 0.58→0.43，网格合计 4.193365→3.764813
-  assert.equal(scope.totalAreaSqm, 4.488, '汇总口径 round3 后必须是 4.488㎡（旧逐段 round3 是 4.198㎡）'); // PR #270 同上
+  assert.ok(Math.abs(meshTotal - 4.055392909495552) < 1e-5, `三角网格合计 ${meshTotal}（浏览器独立复算 4.055393㎡）`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57、北墙线 z −0.39→−0.27 后顶面 2.522→2.328、前缘 3.471→2.917m，网格合计 4.487851→4.055393；PR #270：主卫北移后前缘 1.757→3.471m，网格合计 3.764813→4.487851；2026-11-12：主卫完成面 2.65→2.50，前缘/端面外露高 0.58→0.43，网格合计 4.193365→3.764813
+  assert.equal(scope.totalAreaSqm, 4.055, '汇总口径 round3 后必须是 4.055㎡（旧逐段 round3 是 4.198㎡）'); // 2026-11-30 阶段 2 几何重标：4.488→4.055；PR #270 同上
   assert.ok(Math.abs(scope.totalAreaSqm - meshTotal) < 5e-4, '汇总口径与三角网格复算必须同源');
 
   // 立面必须给真实标高（审计靠 bottom/top 算带高，不能是 0）

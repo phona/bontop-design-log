@@ -29,7 +29,7 @@ test('真实配置通过砖漆互斥：18 段涂漆带全部让出同脸贴砖�
 
 test('真实配置：每面承载涂漆带的墙都显式声明 line_datum（#76 裁前不设默认值）', () => {
   const paintHosts = (MG.walls ?? []).filter((w: any) => w.finish?.paint_bands?.length);
-  assert.equal(paintHosts.length, 18, '18 面墙带涂漆带');
+  assert.equal(paintHosts.length, 16, '16 面墙带涂漆带（2026-11-30 阶段 2 几何重标：w_ent_south_w 等两道墙删除后 18→16；B4 挂回两段开放洗漱区漆带后墙数不变）');
   for (const host of paintHosts) {
     assert.equal(host.line_datum, 'centerline', `${host.id} 必须显式声明 line_datum`);
   }

@@ -153,24 +153,28 @@ describe('infrastructure marker placement (real scene)', () => {
     // 权威墙脸：w_mbath_east / w_gbath_east 的 runtime wall mesh（东脸即儿童房/客厅侧）。
     const mbathEastFace = Math.max(...walls.filter((wall) => wall.wallId === 'w_mbath_east').map((wall) => wall.box.max.x));
     const gbathEastFace = Math.max(...walls.filter((wall) => wall.wallId === 'w_gbath_east').map((wall) => wall.box.max.x));
-    assert.ok(Math.abs(mbathEastFace - 2.96) < 1e-6, `w_mbath_east east face moved: ${mbathEastFace}`);
-    assert.ok(Math.abs(gbathEastFace - 7.56) < 1e-6, `w_gbath_east east face moved: ${gbathEastFace}`);
+    // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25（东脸 2.96→2.9005）；
+    // w_gbath_east 中线 x 7.50→7.4005、厚 0.12→0.215（东脸 7.56→7.508）。
+    assert.ok(Math.abs(mbathEastFace - 2.9005) < 1e-6, `w_mbath_east east face moved: ${mbathEastFace}`);
+    assert.ok(Math.abs(gbathEastFace - 7.508) < 1e-6, `w_gbath_east east face moved: ${gbathEastFace}`);
     assert.ok(mbath.box.max.x <= mbathEastFace + FAR_FACE_TOLERANCE,
       `toilet_mbath must not cross w_mbath_east east face ${mbathEastFace} (got max.x=${mbath.box.max.x})`);
     assert.ok(gbath.box.max.x <= gbathEastFace + FAR_FACE_TOLERANCE,
       `toilet_gbath must not cross w_gbath_east east face ${gbathEastFace} (got max.x=${gbath.box.max.x})`);
     // 深 fixture 锚定：水箱朝墙端贴到墙西脸、只留 WALL_GAP(5mm)，整体随之西移。
     // 2026-11-27 量房回填：w_mbath_east 中心线 2.60→2.90（西脸 2.84）、w_gbath_east 7.20→7.50（西脸 7.44）。
-    assert.ok(Math.abs(mbath.box.max.x - 2.835) < 0.002, `toilet_mbath tank back should stop at x=2.835 (got ${mbath.box.max.x})`);
-    assert.ok(Math.abs(mbath.box.min.x - 2.285) < 0.002, `toilet_mbath bowl end should reach x=2.285 (got ${mbath.box.min.x})`);
-    assert.ok(Math.abs(gbath.box.max.x - 7.435) < 0.002, `toilet_gbath tank back should stop at x=7.435 (got ${gbath.box.max.x})`);
-    assert.ok(Math.abs(gbath.box.min.x - 6.885) < 0.002, `toilet_gbath bowl end should reach x=6.885 (got ${gbath.box.min.x})`);
+    // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 2.90→2.7755、厚 0.12→0.25（西完成面 2.6505）；
+    // w_gbath_east 中线 7.50→7.4005、厚 0.12→0.215（西完成面 7.293）。水箱贴完成面 −5mm，整体随之西移。
+    assert.ok(Math.abs(mbath.box.max.x - 2.6455) < 0.002, `toilet_mbath tank back should stop at x=2.6455 (got ${mbath.box.max.x})`);
+    assert.ok(Math.abs(mbath.box.min.x - 2.0955) < 0.002, `toilet_mbath bowl end should reach x=2.0955 (got ${mbath.box.min.x})`);
+    assert.ok(Math.abs(gbath.box.max.x - 7.288) < 0.002, `toilet_gbath tank back should stop at x=7.288 (got ${gbath.box.max.x})`);
+    assert.ok(Math.abs(gbath.box.min.x - 6.738) < 0.002, `toilet_gbath bowl end should reach x=6.738 (got ${gbath.box.min.x})`);
     const tank = (group: MarkerEntry) => group.object.children.find((child) => child.userData.part === 'toilet-tank');
     const mbathTank = tank(mbath);
     const gbathTank = tank(gbath);
     assert.ok(mbathTank && gbathTank, 'toilet tank part must exist');
-    assert.ok(Math.abs(worldBox(mbathTank).max.x - 2.835) < 0.002, 'toilet_mbath tank must stop 5mm off the wall face');
-    assert.ok(Math.abs(worldBox(gbathTank).max.x - 7.435) < 0.002, 'toilet_gbath tank must stop 5mm off the wall face');
+    assert.ok(Math.abs(worldBox(mbathTank).max.x - 2.6455) < 0.002, 'toilet_mbath tank must stop 5mm off the wall face');
+    assert.ok(Math.abs(worldBox(gbathTank).max.x - 7.288) < 0.002, 'toilet_gbath tank must stop 5mm off the wall face');
   });
 
   it('keeps the recessed panel boxes on the thin-panel convention (unchanged by the deep-fixture anchor)', () => {
@@ -182,10 +186,12 @@ describe('infrastructure marker placement (real scene)', () => {
     // 0.15 > 墙厚，若误入深 fixture 分支会整体东移约 0.14m）。弱电箱盒体按设计跨立墙板
     // （body sits in the wall），故不受远面规则约束。
     // 2026-11-27 量房回填：w_ent_west 10.80→11.11，两箱整体东移 +0.31。
-    assert.ok(Math.abs(weak.box.min.x - 10.97) < 0.001, `weak panel min.x drifted: ${weak.box.min.x}`);
-    assert.ok(Math.abs(weak.box.max.x - 11.315) < 0.001, `weak panel max.x drifted: ${weak.box.max.x}`);
-    assert.ok(Math.abs(strong.box.min.x - 10.9929) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
-    assert.ok(Math.abs(strong.box.max.x - 11.22) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
+    // 2026-11-30 阶段 2 几何重标：w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，
+    // 两箱沿位重挂后整体西移约 0.19m（弱电箱 10.97→10.7855、强电箱 10.9929→10.8084）。
+    assert.ok(Math.abs(weak.box.min.x - 10.7855) < 0.001, `weak panel min.x drifted: ${weak.box.min.x}`);
+    assert.ok(Math.abs(weak.box.max.x - 11.1305) < 0.001, `weak panel max.x drifted: ${weak.box.max.x}`);
+    assert.ok(Math.abs(strong.box.min.x - 10.808438) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
+    assert.ok(Math.abs(strong.box.max.x - 11.0355) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
   });
 });
 

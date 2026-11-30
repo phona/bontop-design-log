@@ -375,7 +375,7 @@ test('R9 master-bedroom furniture set places the full-height cabinet and removes
   assert.equal(cabinet.wall, 'w_mbath_east');
   assert.equal(cabinet.wall_side, 'west');
   assert.equal(cabinet.rotation, 270);
-  assert.equal(cabinet.along, 2.245);
+  assert.equal(cabinet.along, 2.42); // 2026-11-30 阶段 2 几何重标：w_mbath_east 起点 z −0.04→−0.27、主卫南墙中线 2.655→2.6025 北移 52.5mm，along 2.245→2.42（见 config/house.yaml 该条 note）
   assert.equal(cabinet.width, 0.90);
   assert.equal(cabinet.depth, 0.565);
   assert.equal(cabinet.cabinetHeight, 2.48);
@@ -790,9 +790,12 @@ test('R8 HVAC beam envelope: ceiling/hvac/electrical stay data-driven', () => {
   assert.ok(beam, 'missing ceiling_master_beam');
   assert.ok(!ceiling.some((entry) => entry.id === 'ceiling_master_ac'), 'ceiling_master_ac must be gone (2026-11-23 beam ruling)');
   assert.equal(beam!.type, 'drop');
-  // 梁 area：全宽 x[0,4.16]（西端落西玻璃幕墙、东端为东墙线），深 0.50m；
+  // 梁 area：全宽 x[0.1804,4.2654]（西端落西玻璃幕墙中线、东端为主卧门垛墙 w_strip_east 中线），深 0.50m；
   // 南北缘 [4.955, 5.455] 是 2026-11-23 业主裁定的寝区与北侧套间条带分界线（z=5.55），
   // 2026-11-27 量房回填随墙起点北移 0.095m（厚 0.404、底仍 2.50m）。
+  // （2026-11-30 阶段 2 重标过程中 B4 曾把它移回 [5.05,5.55]，随后又回到量房回填后的
+  //  [4.955,5.455]——本行按当前 config/model/envelope/ceiling.yaml 的 ceiling_master_beam
+  //  area 钉，若再动须同步改这里与下方两条断言。）
   const [minX, minZ, maxX, maxZ] = beam!.area!;
   const eastWall = mbWall('w_mb_east');
   assert.ok(Math.abs(maxX - eastWall.x1) < GAP_EPS, 'beam east edge must be the east wall line');
@@ -829,15 +832,18 @@ test('R8 HVAC beam envelope: ceiling/hvac/electrical stay data-driven', () => {
   const doorMb = MB_LAYOUT.walls.flatMap((wall) => wall.openings ?? []).find((opening) => opening.id === 'd_mb');
   assert.ok(doorMb, 'missing d_mb door opening');
   const doorOpeningTopY = doorMb!.height;
-  // 2026-11-23：送回风中心轴统一到内机轴（ac_master x），东端分别留 0.35m/0.40m 至东墙卧室侧完成面
-  // （2026-11-23 原值 0.39m/0.44m；2026-11-27 量房回填东墙线 4.20→4.16，完成面 4.14→4.10，
-  // 送回风口未动，余量随之各缩 0.04m——派生值重算，非口径改动）。
+  // 2026-11-23：送回风中心轴统一到内机轴（ac_master x=3.45，业主裁定值不动），东端至东墙
+  // 卧室侧完成面的余量随之派生（2026-11-23 原值 0.39m/0.44m；2026-11-27 量房回填东墙线
+  // 4.20→4.16，完成面 4.14→4.10，送回风口未动，余量各缩 0.04m → 0.35/0.40）。
+  // 2026-11-30 阶段 2 几何重标：w_mb_east 中线由 4.16 改 4.2654（参照 X=3905，厚 0.21），
+  // 卧室侧完成面 4.10→4.1604，而送回风口仍钉在裁定轴 x=3.45 不动，故余量各增 0.0604m
+  // → 送 0.4104 / 回 0.4604——派生值重算，非口径改动。
   assert.ok(Math.abs(supply!.position.x - indoor!.x!) < GAP_EPS, `supply center x=${supply!.position.x} must share the indoor unit axis`);
   assert.ok(Math.abs(ret!.position.x - indoor!.x!) < GAP_EPS, `return center x=${ret!.position.x} must share the indoor unit axis`);
   const supplyEastX = supply!.position.x + supply!.length! / 2;
   const returnEastX = ret!.position.x + ret!.length! / 2;
-  assert.ok(Math.abs(eastWallBedroomFinishX - supplyEastX - 0.35) < GAP_EPS, `supply wall clearance ${eastWallBedroomFinishX - supplyEastX}`);
-  assert.ok(Math.abs(eastWallBedroomFinishX - returnEastX - 0.40) < GAP_EPS, `return wall clearance ${eastWallBedroomFinishX - returnEastX}`);
+  assert.ok(Math.abs(eastWallBedroomFinishX - supplyEastX - 0.4104) < GAP_EPS, `supply wall clearance ${eastWallBedroomFinishX - supplyEastX}`);
+  assert.ok(Math.abs(eastWallBedroomFinishX - returnEastX - 0.4604) < GAP_EPS, `return wall clearance ${eastWallBedroomFinishX - returnEastX}`);
   // 两个端点都处于梁与门洞上方的服务高度，回风仍可从梁底检修。
   assert.ok(supply!.position.y > doorOpeningTopY + GAP_EPS, `supply must clear door top y=${supply!.position.y}`);
   assert.ok(ret!.position.y > doorOpeningTopY + GAP_EPS, `return must clear door top y=${ret!.position.y}`);

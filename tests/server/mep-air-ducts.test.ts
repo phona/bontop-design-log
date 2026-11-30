@@ -462,12 +462,12 @@ test('行一致性：回风行/下出风行居中对齐，行值取自终端与�
   const declaredRowZ = (routeId: string): number[] => (routeOfProject(routeId).via as Array<Record<string, unknown>>)
     .filter((s) => s.kind === 'axis_corner' && typeof s.z === 'number')
     .map((s) => s.z as number);
-  // 回风行 = 终端声明 z；终端声明 z 须为裁定值 4.6775（DEC-2026-10-19-R02 居中行，2026-11-28 业主裁定 B3 两排北移 0.0475m 至吊顶带新中心 4.8775）。
-  // 下出风行 = 路由 via 声明 z；声明值须为裁定值 5.0775（同裁定）。
+  // 回风行 = 终端声明 z；终端声明 z 须为裁定值 4.705（DEC-2026-10-19-R02 居中行，2026-11-28 业主裁定 B3 两排北移 0.0475m 至吊顶带新中心 4.8775；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.0275m，回风行 4.6775→4.705。）
+  // 下出风行 = 路由 via 声明 z；声明值须为裁定值 5.105（同裁定；2026-11-30 阶段 2 几何重标（B2）同样整行 +0.0275m，4.705+0.40=5.105 保持两排 相距 0.40m）。
   // 两排相距 0.40m，边吊中心 4.8775 ± 0.20。
   for (const [routeId, terminalId] of [['return-air-living', 'return_living'], ['return-air-dining', 'return_dining']] as const) {
     const terminal = terminalOf(terminalId);
-    assert.equal(terminal.position!.z, 4.6775, `${terminalId} 终端 z 须为裁定居中行 4.6775（DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m）`);
+    assert.equal(terminal.position!.z, 4.705, `${terminalId} 终端 z 须为裁定居中行 4.705（DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m；2026-11-30 阶段 2 重标整行 +0.0275m）`);
     const pts = pointsOf(routeId);
     assert.ok(Math.abs(pts[pts.length - 1].z - terminal.position!.z) <= 1e-9, `${routeId} 回风行须为终端声明 z`);
     assert.ok(pts.slice(1, -1).every((p) => p.y === routeOfProject(routeId).via_height), `${routeId} via 高度须全为路由声明 via_height`);
@@ -475,7 +475,7 @@ test('行一致性：回风行/下出风行居中对齐，行值取自终端与�
   for (const routeId of ['supply-air-living-bottom', 'supply-air-dining-bottom'] as const) {
     const declared = declaredRowZ(routeId);
     assert.ok(declared.length > 0, `${routeId} 须在 via 声明下出风行 z`);
-    assert.ok(declared.every((z) => z === 5.0775), `${routeId} 下出风行声明值须为裁定值 5.0775（DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m）`);
+    assert.ok(declared.every((z) => z === 5.105), `${routeId} 下出风行声明值须为裁定值 5.105（DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m；2026-11-30 阶段 2 重标整行 +0.0275m）`);
     const pts = pointsOf(routeId);
     assert.ok(pts.slice(2, -1).every((p) => declared.some((z) => z === p.z)), `${routeId} 下出风行须为 via 声明 z`);
     assert.ok(pts.slice(1, -1).every((p) => p.y === routeOfProject(routeId).via_height), `${routeId} via 高度须全为路由声明 via_height`);
@@ -570,23 +570,23 @@ test('C3：14 条风管 lint findings 计数+码与基线一致，DXF 与算量�
   const lintResult = lintMepCoordination(project, realSources);
   const findingsOf = (id: string) => [...lintResult.errors, ...lintResult.warnings].filter((issue) => issue.routeId === id);
   const expectedCounts: Record<string, number> = {
-    'supply-air-living': 0, 'return-air-living': 6, 'supply-air-master': 0, 'return-air-master': 0, // 2026-11-23 通长假梁：送回风支管收进梁内，supply 的 supply_return_overlap + route_clearance 与 return 的 route_clearance 同批消失（两管 z 向仅在 5.30 相接、不再重叠）；2026-11-26/27 量房回填：ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点（≈2.40）不再低于完成面，其 ceiling_clearance_unverified 亦消失；2026-11-28 业主裁定 B3：两排末端北移 0.0475m 至带中心 4.8775，回风行 4.725→4.6775，3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（中心距 0.078m）+ 回风 jog 与 weak-ap-master 新增 route_clearance_unverified 1 处，净 4→5；2026-11-28 家具/走线委托实施：夜灯改插座后路由 strong-light-entry-night-mid 走走廊轴 conduit（y=2.55），与回风行新增 route_overlap 1 处（中心距 0.078m，高程分离），净 5→6
+    'supply-air-living': 0, 'return-air-living': 5, 'supply-air-master': 0, 'return-air-master': 0, // 2026-11-23 通长假梁：送回风支管收进梁内，supply 的 supply_return_overlap + route_clearance 与 return 的 route_clearance 同批消失（两管 z 向仅在 5.30 相接、不再重叠）；2026-11-26/27 量房回填：ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点（≈2.40）不再低于完成面，其 ceiling_clearance_unverified 亦消失；2026-11-28 业主裁定 B3：两排末端北移 0.0475m 至带中心 4.8775，回风行 4.725→4.6775，3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（中心距 0.078m）+ 回风 jog 与 weak-ap-master 新增 route_clearance_unverified 1 处，净 4→5；2026-11-28 家具/走线委托实施：夜灯改插座后路由 strong-light-entry-night-mid 走走廊轴 conduit（y=2.55），与回风行新增 route_overlap 1 处（中心距 0.078m，高程分离），净 5→6
     'supply-air-study': 1, 'return-air-study': 2, 'supply-air-parent': 2, 'return-air-parent': 0, // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，return-air-parent 的 ceiling_clearance_unverified 亦消失（与 return-air-master 同机制）
-    'supply-air-child': 0, 'return-air-child': 0, 'supply-air-dining': 5, 'return-air-dining': 6, // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6
+    'supply-air-child': 1, 'return-air-child': 1, 'supply-air-dining': 5, 'return-air-dining': 5, // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6
     'supply-air-living-bottom': 1, 'supply-air-dining-bottom': 1,
   };
   const expectedCodes: Record<string, string[]> = {
-    'return-air-living': ['ceiling_clearance_unverified', 'route_overlap', 'route_overlap', 'route_overlap', 'route_clearance_unverified', 'route_overlap'], // 2026-11-28 业主裁定 B3：3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（回风行北移后中心距 0.078m），+1 回风 jog 与 weak-ap-master 的 route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）
+    'return-air-living': ['ceiling_clearance_unverified', 'route_overlap', 'route_overlap', 'route_overlap', 'route_overlap'], // 2026-11-28 业主裁定 B3：3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（回风行北移后中心距 0.078m），+1 回风 jog 与 weak-ap-master 的 route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）
     'supply-air-master': [], // 2026-11-23 通长假梁：支管收进梁内，findings 清零
     'return-air-master': [], // 2026-11-23 通长假梁：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
     'supply-air-study': ['route_clearance_unverified'],
     'return-air-study': ['ceiling_clearance_unverified', 'route_overlap'],
     'supply-air-parent': ['route_clearance_unverified', 'supply_return_overlap'],
     'return-air-parent': [], // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，ceiling_clearance_unverified 消失，findings 清零
-    'supply-air-child': [], // 2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉至 y=2.52 绕开风管（风管保持直的），旧 route_overlap（vs child-door，中心距 0.029m）随改道消失
-    'return-air-child': [], // 2026-11-27 自家设计走一轮：儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面，ceiling_clearance_unverified 随之消失（2026-11-16 第四轮旧注：strong-light-child 往返折返消除时 route_overlap 已消失）
+    'supply-air-child': ['route_clearance_unverified'], // 2026-11-30 阶段 2 几何重标（B2）：儿童房送风行随 ceiling_child_ac 带心 3.5→3.8025 南移 +0.3025m，与 strong-power-parent-child-childbed 段 #3 平面近距 <0.03m（高程分离），新增 route_clearance_unverified 1 处；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉至 y=2.52 绕开风管（风管保持直的），旧 route_overlap（vs child-door，中心距 0.029m）随改道消失
+    'return-air-child': ['route_overlap'], // 2026-11-30 阶段 2 几何重标（B2）：回风行随 ceiling_child_ac 带心 3.5→3.8025 南移 +0.3025m，与 strong-power-parent-child-childbed 段 #4 中心线距 <0.03m（高程分离），新增 route_overlap 1 处；2026-11-27 自家设计走一轮：儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面，ceiling_clearance_unverified 随之消失（2026-11-16 第四轮旧注：strong-light-child 往返折返消除时 route_overlap 已消失）
     'supply-air-dining': ['route_clearance_unverified', 'route_clearance_unverified', 'route_clearance_unverified', 'route_overlap', 'route_clearance_unverified'], // 2026-11-26/27 回填：+1 route_overlap（vs weak-ap-master seg#4，0.020m；其 2.51→2.65 升位所致）；2026-11-28 家具/走线委托实施：+1 route_clearance_unverified（strong-light-entry-night-mid 走廊轴 conduit 与送风段 #1 近距 <0.03m，高程分离）
-    'return-air-dining': ['ceiling_clearance_unverified', 'route_overlap', 'route_overlap', 'route_overlap', 'route_clearance_unverified', 'route_overlap'], // 2026-11-28 业主裁定 B3：同 living 机理，3 处转 route_overlap +1 weak-ap-master route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）
+    'return-air-dining': ['ceiling_clearance_unverified', 'route_overlap', 'route_overlap', 'route_overlap', 'route_overlap'], // 2026-11-28 业主裁定 B3：同 living 机理，3 处转 route_overlap +1 weak-ap-master route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）
     'supply-air-living-bottom': ['ceiling_clearance_unverified'],
     'supply-air-dining-bottom': ['ceiling_clearance_unverified'],
   };

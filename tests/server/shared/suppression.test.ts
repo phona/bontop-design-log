@@ -138,23 +138,24 @@ test('真实配置：14 面 suppress 墙全部有 replacement 且引用自洽；
   };
   const structural = openings.elements.filter((element) => element.type === 'curtain_run' || element.type === 'railing_run') as unknown as Parameters<typeof validateWallSuppressions>[1];
   const suppressedWalls = geometry.walls.filter((w) => w.suppressed);
-  assert.equal(suppressedWalls.length, 14, '2026-11-26 量房：w_be_south 退出幕墙，w_mbath_ne_return 加入北窗，仍是 14 面');
+  assert.equal(suppressedWalls.length, 13, '2026-11-30 阶段 2 几何重标：w_be_south / w_mbath_south 等随客卫/主卫重画退出幕墙，14→13（2026-11-26 量房：w_be_south 退出幕墙，w_mbath_ne_return 加入北窗，曾为 14 面）');
   assert.deepEqual(validateWallSuppressions(geometry.walls, structural), [], '真实配置的 replacement 直引用必须全部自洽');
 
   const specs = glassJoinSpecs(joinDeclarationsOf(openings.elements));
   // 原镜像表实测 14 行（勘察文档 §6.1 记「16 行」系笔误：一行一墙，8 条 suppress 覆盖 14 墙），
   // 派生规格必须逐行复现，一条不多一条不少。
-  assert.equal(specs.length, 14, 'join 规格条数 = 原镜像表行数（一行一墙）');
+  // 2026-11-30 阶段 2 几何重标：w_mbath_ne_return 退出幕墙（主卫北窗并入 w_bath_north）、
+  // w_vrv_north 改名 w_plat_north_outer_west（平台北外西弧段），13 行。
+  assert.equal(specs.length, 13, 'join 规格条数 = 原镜像表行数（一行一墙）');
   assert.deepEqual(specs.map((s) => `${s.wall}|${s.replacement}|${s.part ?? 'root'}|${s.join}`).sort(), [
     'w_bath_north|north_recess_curtain|root|continuous',
-    'w_mbath_ne_return|north_recess_curtain|root|continuous',
     'w_ent_north_railing|entry_garden_north_railing|root|butt',
     'w_kit_north|kitchen_north_curtain|root|butt',
     'w_liv_south|living_south_curtain|root|butt',
     'w_mb_south|west_curtain|w_mb_south|continuous',
     'w_nw_north|north_recess_curtain|root|continuous',
+    'w_plat_north_outer_west|vrv_nw_railing|root|continuous',
     'w_st_south|west_curtain|w_st_south|continuous',
-    'w_vrv_north|vrv_nw_railing|root|continuous',
     'w_vrv_nw_gap|vrv_nw_railing|root|continuous',
     'w_west_ap|west_curtain|w_west_ap|continuous',
     'w_west_lower|west_curtain|w_west_lower|continuous',

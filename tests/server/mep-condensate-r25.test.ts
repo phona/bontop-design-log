@@ -214,15 +214,15 @@ test('R25 all-pump branches run 2.70m + 1% slope to the fixed guest-bath termina
   const result = lintMepCoordination(subset, sources, { ceiling });
   assert.equal(result.warnings.some((issue) => issue.code === 'route_overlap_declared_trunk'), false);
   const overlaps = [...result.errors, ...result.warnings].filter((issue) => issue.code === 'route_overlap');
-  // 五条支管共用一个终端点：10 对中有 9 对在终端区重叠（客厅–餐厅到点标高差 0.0471m，
-  // 超出包络半径和 0.037m，逃过）；其余子集内不得再有任何 route_overlap。
+  // 五条支管共用一个终端点：10 对中有 8 对在终端区重叠（客厅–餐厅到点标高差 0.0471m、
+  // 客厅–子机标高差亦超出包络半径和 0.037m，两对逃过）；其余子集内不得再有任何 route_overlap。
+  // 2026-11-30 阶段 2 几何重标：支管终端随主机/候选点新位改标高尚与平面，逃过对由 1 对变 2 对。
   const pairKey = (issue: { routeId?: string; relatedRouteId?: string }) => [issue.routeId, issue.relatedRouteId].sort().join('↔');
   const overlapPairs = [...new Set(overlaps.map(pairKey))].sort();
-  assert.equal(overlaps.length, 9);
+  assert.equal(overlaps.length, 8);
   assert.ok(overlaps.every((issue) => issue.level === 'warning'));
   assert.deepEqual(overlapPairs, [
     'condensate-child↔condensate-dining',
-    'condensate-child↔condensate-living',
     'condensate-child↔condensate-master',
     'condensate-child↔condensate-parent',
     'condensate-dining↔condensate-master',

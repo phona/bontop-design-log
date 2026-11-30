@@ -153,11 +153,12 @@ test('wall-tile geometry matches the declared wall span and height', () => {
   const scene = sceneWithWallTile();
   const meshes = wallTileMeshes(scene.exportRoot);
   const byId = new Map(meshes.map((m) => [m.userData.objectId as string, m]));
-  // 厨房东墙：w_ent_west along[0.50,2.90] = 2.40m，E2 贴满 height 2.50（2026-11-12 随吊顶下调，原 2.65）
+  // 厨房东墙：w_ent_west along[1.0025,3.615] = 2.6125m，E2 贴满 height 2.50（2026-11-12 随吊顶下调，原 2.65）
+  // （2026-11-30 阶段 2 几何重标：厨房南界北移 953mm，沿位 [0.50,2.90]→[1.0025,3.615]，带宽 2.40→2.6125）
   const east = byId.get('walltile_kitchen_ent_west')!;
   assert.ok(east, '厨房东墙声明缺失');
   const eastGeo = east.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(eastGeo.parameters.width - 2.40) < 1e-6, `宽度应为 2.40，实际 ${eastGeo.parameters.width}`);
+  assert.ok(Math.abs(eastGeo.parameters.width - 2.6125) < 1e-6, `宽度应为 2.6125，实际 ${eastGeo.parameters.width}`);
   assert.ok(Math.abs(eastGeo.parameters.height - 2.50) < 1e-6, `高度应为 2.50，实际 ${eastGeo.parameters.height}`);
   assert.equal(east.userData.zone, 'visible', 'C18 废止杂砖后全屋正砖');
   // DEC-2026-10-09-P07：R11 补的灶台挡水条 walltile_kitchen_ent_hood_wall 已删——
@@ -180,7 +181,7 @@ test('wall-tile geometry matches the declared wall span and height', () => {
   const front = byId.get('silltile_living_south_front')!;
   assert.ok(front, '防水台竖面贴砖带缺失');
   const frontGeo = front.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(frontGeo.parameters.width - 6.22) < 1e-6, `竖面宽应为 6.22，实际 ${frontGeo.parameters.width}`); // PR #270：客餐厅南界由斜线改折线，防水台 6.20→6.22
+  assert.ok(Math.abs(frontGeo.parameters.width - 5.8949) < 1e-6, `竖面宽应为 5.8949，实际 ${frontGeo.parameters.width}`); // 2026-11-30 阶段 2 几何重标：客餐厅防水台 run 随南墙新线重画，6.22→5.8949（PR #270：客餐厅南界由斜线改折线，防水台 6.20→6.22）
   assert.ok(Math.abs(frontGeo.parameters.height - 0.15) < 1e-6, `竖面高应为 0.15，实际 ${frontGeo.parameters.height}`);
   assert.ok(Math.abs(front.position.y - 0.075) < 1e-6, `竖面中心应在地面以上 0.075，实际 ${front.position.y}`);
   assert.equal(front.userData.roomId, 'living_dining');
@@ -188,22 +189,23 @@ test('wall-tile geometry matches the declared wall span and height', () => {
   const top = byId.get('silltile_living_south_top')!;
   assert.ok(top, '防水台台面贴砖带缺失');
   const topGeo = top.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(topGeo.parameters.width - 6.22) < 1e-6); // PR #270：客餐厅南界由斜线改折线，防水台 6.20→6.22
+  assert.ok(Math.abs(topGeo.parameters.width - 5.8949) < 1e-6); // 2026-11-30 阶段 2 几何重标：客餐厅防水台 run 6.22→5.8949 // PR #270：客餐厅南界由斜线改折线，防水台 6.20→6.22
   assert.ok(Math.abs(topGeo.parameters.height - 0.15) < 1e-6, `台面进深应为 0.15，实际 ${topGeo.parameters.height}`);
   assert.ok(Math.abs(top.position.y - 0.15) < 1e-6, `台面标高应为 0.15，实际 ${top.position.y}`);
   assert.ok(Math.abs(top.rotation.x - (-Math.PI / 2)) < 1e-6, '台面必须水平');
-  assert.ok(top.position.z < 9.80, `台面应伸进客厅（z<9.80），实际 ${top.position.z}`);
-  assert.ok(top.position.z > 9.65, `台面应在墙线 0.15m 内，实际 ${top.position.z}`);
+  // 2026-11-30 阶段 2 几何重标：客餐厅南玻璃中线 z 9.80→9.68，台面随之北移（z<9.68、>9.53）。
+  assert.ok(top.position.z < 9.68, `台面应伸进客厅（z<9.68），实际 ${top.position.z}`);
+  assert.ok(top.position.z > 9.53, `台面应在墙线 0.15m 内，实际 ${top.position.z}`);
   // 主卫南墙淋浴段：DEC-2026-10-09-P11 起 along[0,1.15] = 1.15m（门洞 d_mbath 自 1.15 起，瓷砖不扣洞），C16 砖到顶 height 2.50（2026-11-12 随吊顶下调，原 2.65）
   const shower = byId.get('walltile_mbath_south_shower')!;
   const showerGeo = shower.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(showerGeo.parameters.width - 1.15) < 1e-6, `淋浴段宽应为 1.15（让出门洞），实际 ${showerGeo.parameters.width}`);
+  assert.ok(Math.abs(showerGeo.parameters.width - 0.98) < 1e-6, `淋浴段宽应为 0.98（让出门洞 d_mbath；2026-11-30 阶段 2 几何重标：d_mbath 西缘随 w_mbath_south 西端改，1.15→0.98），实际 ${showerGeo.parameters.width}`);
   assert.ok(Math.abs(showerGeo.parameters.height - 2.50) < 1e-6);
   assert.equal(shower.userData.zone, 'visible');
   // 主卫南墙干区：P11 起 along[1.95,2.60] = 0.65m（门洞至 1.95 止），0.30m 防水带
   const dry = byId.get('walltile_mbath_south_dry')!;
   const dryGeo = dry.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(dryGeo.parameters.width - 0.65) < 1e-6, `干区宽应为 0.65（让出门洞），实际 ${dryGeo.parameters.width}`);
+  assert.ok(Math.abs(dryGeo.parameters.width - 0.645) < 1e-6, `干区宽应为 0.645（让出门洞 d_mbath；2026-11-30 阶段 2 几何重标：门洞东缘随 w_mbath_south 东端改，0.65→0.645），实际 ${dryGeo.parameters.width}`);
   assert.ok(Math.abs(dryGeo.parameters.height - 0.30) < 1e-6);
   // 厨房生活阳台门段：2026-11-27 阳台门 d_kit_balc 取消（w_balc_east 为待拆隔断），
   // 门洞占中段的两段砖带（各 0.20m × 0.90m）随之删除；墙体本身拆除前保留在模型内。
@@ -294,17 +296,24 @@ test('wall-tile status surface mirrors HVAC: required/ready/missing + byRoom + b
     byHeightTier[tier].segments += 1; byHeightTier[tier].lengthM += len; byHeightTier[tier].areaSqm += len * band;
   }
   assert.deepEqual(Object.keys(byRoom).sort(), ['主卧', '主卫', '书房', '厨房', '客卫', '客房', '西北次卧', '客厅', '阳台'].sort());
-  assert.ok(Math.abs(byRoom['厨房'].lengthM - 10.82) < 1e-9, `厨房段长应为 10.82（墙砖 3.60：ent_west 2.40 + vrv_east 1.00 + west_stub 0.20；北飘窗 front 3.61 + underside 3.61；PR #270：门段两砖带随 d_kit_balc 删除 −0.40，北飘窗墙长 3.60→3.61 实测 +0.02；旧 11.20。注意：HEAD 旧断言 10.96 是错的——删带只记了 −0.24，实际两带各 0.20 共 −0.40），实际 ${byRoom['厨房'].lengthM}`);
-  assert.ok(Math.abs(byRoom['主卫'].lengthM - 16.11314902062964) < 1e-9, `主卫应为 16.113149021（墙砖 4.61：东墙 1.76 + 防溅带 1.05 + 南墙淋浴 1.15 + 干区 0.65；西下防水台 front/top 2.595×2 = 5.19；北墙 front/top 3.1566×2 = 6.313；PR #270：防溅带新增 +1.05、下防水台 0.76→2.595、北弧墙 3.1702→3.1566；DEC-2026-10-09-P11），实际 ${byRoom['主卫'].lengthM}`);
-  assert.ok(Math.abs(byRoom['客卫'].lengthM - 5.8) < 1e-9, `客卫应为 5.80（西墙 1.35 + 开放洗漱区 0.40 + 北墙淋浴西 0.64 + 东 0.62 + 北窗台 0.55 + 南防溅带 0.69 + 东淋浴 0.35 + 东余段 0.80 + 东开放洗漱区 0.40；PR #270：开放洗漱区 0.75→0.40 ×2、北墙 1.60 拆三段 0.64+0.62+0.55、南防溅带新增 0.69、东防溅带 0.75 删、kitseg 0.20 删；DEC-2026-10-23-R04 北墙砖段随墙长 1.50→1.60），实际 ${byRoom['客卫'].lengthM}`);
+  // 2026-11-30 阶段 2 几何重标：ent_west 带宽 2.40→2.6125、西墙 w_kit_west 1.17m、南墙残段 0.70m，
+  // 厨房墙砖合计 4.4825m；北飘窗 front/underside 各 3.585m，合计 11.6525m（旧 10.82）。
+  assert.ok(Math.abs(byRoom['厨房'].lengthM - 11.6525) < 1e-9, `厨房段长应为 11.6525（墙砖 4.4825：ent_west 2.6125 + w_kit_west 1.17 + 南墙残段 0.70；北飘窗 front 3.585 + underside 3.585；2026-11-30 阶段 2 几何重标：厨房南界北移 953mm、北墙柜线北移 1.165m；PR #270：门段两砖带随 d_kit_balc 删除 −0.40；旧 10.82），实际 ${byRoom['厨房'].lengthM}`);
+  // 2026-11-30 阶段 2 几何重标：墙砖 4.435（东墙 1.76 + 防溅带 1.05 + 南墙两段 0.98+0.645）+ 西下防水台 front/top 2.595×2 = 5.19 + 北弧墙 front/top 2.6349×2 = 5.2698，合计 14.89498875946421（旧 16.113149021）。
+  assert.ok(Math.abs(byRoom['主卫'].lengthM - 14.89498875946421) < 1e-9, `主卫应为 14.894988759（墙砖 4.435：东墙 1.76 + 防溅带 1.05 + 南墙淋浴 0.98 + 干区 0.645；西下防水台 front/top 2.595×2 = 5.19；北弧墙 front/top 2.6349×2 = 5.2698；2026-11-30 阶段 2 几何重标：w_mbath_east / w_mbath_south / w_bath_north 全改；PR #270：防溅带新增 +1.05、下防水台 0.76→2.595；DEC-2026-10-09-P11），实际 ${byRoom['主卫'].lengthM}`);
+  // 2026-11-30 阶段 2 几何重标：客卫合并成一间，西墙 1.35 + 开放洗漱区 0.40 + 北墙（w_balc_south）三段 0.53+0.52+0.55
+  // + 南防溅带（w_gbath_south_entry）0.72 + 东墙三段 0.35+0.80+0.40，合计 5.62m（旧 5.80）。
+  assert.ok(Math.abs(byRoom['客卫'].lengthM - 5.62) < 1e-9, `客卫应为 5.62（西墙 1.35 + 开放洗漱区 0.40 + 北墙三段 0.53+0.52+0.55 + 南防溅带 0.72 + 东墙三段 0.35+0.80+0.40；2026-11-30 阶段 2 几何重标：客卫合并成一间、北墙改挂 w_balc_south、南防溅带改挂 w_gbath_south_entry；PR #270：开放洗漱区 0.75→0.40 ×2、北墙拆三段、南防溅带新增 0.69、东防溅带 0.75 删、kitseg 0.20 删；DEC-2026-10-23-R04 北墙砖段随墙长 1.50→1.60），实际 ${byRoom['客卫'].lengthM}`);
   assert.ok(Math.abs(byRoom['阳台'].lengthM - 2.80) < 1e-9, `阳台应为 2.80（南墙砖段随墙长 1.50→1.60，DEC-2026-10-23-R04），实际 ${byRoom['阳台'].lengthM}`);
-  assert.ok(Math.abs(byRoom['客厅'].lengthM - 12.44) < 1e-9, `客厅应为防水台 front+top 两段各 6.22m（PR #270：客餐厅南界折线后 6.20→6.22），实际 ${byRoom['客厅'].lengthM}`);
-  assert.ok(Math.abs(byRoom['主卧'].lengthM - 22.22314902062964) < 1e-9, `主卧应为 22.223149021（西上 3.895 + 西中 2.80 + 南 4.417，各 front+top；PR #270：西上 3.25→3.895、西中 2.69→2.80、南 4.770→4.417，实测回填），实际 ${byRoom['主卧'].lengthM}`);
-  assert.ok(Math.abs(byRoom['书房'].lengthM - 5.98) < 1e-9, `书房应为 5.98（2.99m，各 front+top；PR #270：3.00→2.99 实测），实际 ${byRoom['书房'].lengthM}`);
-  assert.ok(Math.abs(byRoom['西北次卧'].lengthM - 5.58) < 1e-9, `西北次卧应为 5.58（2.79m，各 front+top；PR #270：3.00→2.79 实测），实际 ${byRoom['西北次卧'].lengthM}`);
-  assert.ok(Math.abs(byRoom['客房'].lengthM - 5.92) < 1e-9, `客房应为 5.92（南窗台 front 2.96 + top 2.96；PR #270：3.00→2.96，front 高 0.15→0.115），实际 ${byRoom['客房'].lengthM}`);
-  assert.ok(Math.abs(sillWallLength('w_bath_north') - 3.1565745103148193) < 1e-9,
-    'w_bath_north 必须按 resolved 弧墙折线 3.156574510m 计，禁止退回 2.90m 弦长（PR #270：弧墙 r=1→r=0.45，北墙 z=1.10→−0.39）');
+  assert.ok(Math.abs(byRoom['客厅'].lengthM - 11.7898) < 1e-9, `客厅应为防水台 front+top 两段各 5.8949m（2026-11-30 阶段 2 几何重标：防水台 run 随南墙新线重画，6.22→5.8949；PR #270：客餐厅南界折线后 6.20→6.22），实际 ${byRoom['客厅'].lengthM}`);
+  // 2026-11-30 阶段 2 几何重标：主卧三段防水台 run 随宿主墙/房间新线重画（西上 3.845、西中、南 4.39，各 front+top），
+  // 合计 18.82507716897079（旧 22.223149021）。
+  assert.ok(Math.abs(byRoom['主卧'].lengthM - 18.82507716897079) < 1e-9, `主卧应为 18.825077169（西上 + 西中 + 南三段防水台，各 front+top；2026-11-30 阶段 2 几何重标：三段 run 随 w_west_upper / w_west_mid / w_mb_south 新线重画；PR #270：西上 3.25→3.895、西中 2.69→2.80、南 4.770→4.417，实测回填），实际 ${byRoom['主卧'].lengthM}`);
+  assert.ok(Math.abs(byRoom['书房'].lengthM - 5.7702) < 1e-9, `书房应为 5.7702（2.8851m，各 front+top；2026-11-30 阶段 2 几何重标：书房防水台 run 随 w_st_south 新线重画，2.99→2.8851；PR #270：3.00→2.99 实测），实际 ${byRoom['书房'].lengthM}`);
+  assert.ok(Math.abs(byRoom['西北次卧'].lengthM - 6.05) < 1e-9, `西北次卧应为 6.05（3.025m，各 front+top；2026-11-30 阶段 2 几何重标：防水台 run 随 w_balc_west 新线重画，2.79→3.025；PR #270：3.00→2.79 实测），实际 ${byRoom['西北次卧'].lengthM}`);
+  assert.ok(Math.abs(byRoom['客房'].lengthM - 5.9602) < 1e-9, `客房应为 5.9602（南窗台 front 2.9801 + top 2.9801；2026-11-30 阶段 2 几何重标：防水台 run 随客房南墙新线重画，2.96→2.9801；PR #270：3.00→2.96，front 高 0.15→0.115），实际 ${byRoom['客房'].lengthM}`);
+  assert.ok(Math.abs(sillWallLength('w_bath_north') - 2.9799943797321045) < 1e-9,
+    'w_bath_north 必须按 resolved 弧墙折线 2.9800m 计，禁止退回弦长（2026-11-30 阶段 2 几何重标：弧墙 r 0.45→0.57、圆心改、折线累计 3.1566→2.9800；PR #270：弧墙 r=1→r=0.45，北墙 z=1.10→−0.39）');
   assert.deepEqual(Object.keys(byHeightTier).sort(), ['0.12', '0.15', '0.30', '0.33', '0.70', '1.10', '1.36', '2.50'], '0.50 档随 C18 后 stale 挡水条删除；0.70/1.10 是厨房上飘窗 front/underside（DEC-2026-10-09-P09；PR #270：front 高 0.71→0.70）；0.90 档随 2026-11-27 门段两砖带删除而消失；0.12 是东南客房窗台 front（高 0.115）；1.36 是客卫北窗台（0.55×1.36）');
   assert.equal(byHeightTier['2.50'].segments, 7, '砖到顶：客卫淋浴 3（R04 东墙段拆二）+ 厨房 E2 贴满 3 + 主卫淋浴 1（业主 2026-10-07 终裁）；2026-11-12 PR #225：砖到顶 2.65→2.50');
   assert.equal(byHeightTier['0.90'], undefined, '0.90 档已随 2026-11-27 厨房阳台门段两砖带删除而消失（此前仅此一处维持 0.90）');
@@ -312,7 +321,7 @@ test('wall-tile status surface mirrors HVAC: required/ready/missing + byRoom + b
   assert.equal(byHeightTier['0.33'].segments, 2, '台盆防溅带 2 段：主卫东墙 1.05 + 客卫南墙 0.69（均 0.77→1.10）');
   assert.equal(byHeightTier['0.15'].segments, 17, '防水台竖面+台面：客厅 2 + 主卫 4 + 卧室/书房 11（PR #270：东南客房窗台 front 高 0.15→0.115，归入 0.12 档）');
   const total = Object.values(byRoom).reduce((s, v) => s + v.areaSqm, 0);
-  assert.ok(Math.abs(total - 35.611545) < 1e-4, `总面积应为 35.611545（PR #270：35.983599347→35.611545，−0.372；分项：2.50 档 −1.35、0.30 档 −0.21、0.33 档 +0.327、0.90 档 −0.36、0.71→0.70 档 −0.029、1.10 档 +0.011、0.15 档 +0.151、1.36 档 +0.748、0.12 档 +0.340。注意：HEAD 旧断言 35.767599347 是错的——删门段砖带只记了 −0.216，实际两带 0.40×0.90 = 0.36），实际 ${total}`);
+  assert.ok(Math.abs(total - 36.11183638926525) < 1e-4, `总面积应为 36.111836390（2026-11-30 阶段 2 几何重标：各防水台 run 随宿主墙/房间新线重画，35.611545→33.939023340；PR #270：35.983599347→35.611545，−0.372；分项：2.50 档 −1.35、0.30 档 −0.21、0.33 档 +0.327、0.90 档 −0.36、0.71→0.70 档 −0.029、1.10 档 +0.011、0.15 档 +0.151、1.36 档 +0.748、0.12 档 +0.340。注意：HEAD 旧断言 35.767599347 是错的——删门段砖带只记了 −0.216，实际两带 0.40×0.90 = 0.36），实际 ${total}`);
 });
 
 test('HouseScene wall-tile audit surface stays independent of HVAC', () => {

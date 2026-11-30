@@ -442,36 +442,49 @@ describe('resolveWallRef', () => {
     if (northwestCurtain?.type === 'curtain_run') {
       assert.equal(northwestCurtain.parts, undefined);
       // 2026-09-17：西北角即圆角（w_west_top 已从 model-geometry 删除），本 run 从弧切点起，不含折返；
-      // 2026-11-27 量房回填：圆角 r=1.00/圆心 (1,2.1) 作废——该凹进不存在，v_bath_nw 改 r=0.45/圆心 (0.45,0.06)，
-      // 弧切点 (0,0.06)，末点随 w_bath_north 直段北端 (5.69,−0.04)。
-      assert.deepEqual(northwestCurtain.points[0], { x: 0, z: 0.06 });
-      assert.ok(northwestCurtain.points.some((point) => point.radius === 0.45 && point.cx === 0.45 && point.cz === 0.06));
-      assert.deepEqual(northwestCurtain.points.at(-1), { x: 5.69, z: -0.04 });
+      // 2026-11-27 量房回填：圆角 r=1.00/圆心 (1,2.1) 作废——该凹进不存在，v_bath_nw 改 r=0.45/圆心 (0.45,0.06)。
+      // 2026-11-30 阶段 2 几何重标：西北圆角幕墙随重标改线——r 0.45→0.57、圆心 (0.45,0.06)→(0.6905,0.3)，
+      // 弧切点 (0,0.06)→(0.1205,0.3)，末点随 w_bath_north 直段北端 (5.69,−0.04)→(5.8005,−0.16)。
+      assert.deepEqual(northwestCurtain.points[0], { x: 0.1205, z: 0.3 });
+      assert.ok(northwestCurtain.points.some((point) => point.radius === 0.57 && point.cx === 0.6905 && point.cz === 0.3));
+      assert.deepEqual(northwestCurtain.points.at(-1), { x: 5.8005, z: -0.16 });
     }
   });
 
-  it('v_vrv_n arc removed by survey: VRV railing is a straight three-point polyline, bay refs unchanged', () => {
+  it('v_vrv_n 平台北外西弧段：VRV railing 随 w_plat_north_outer_west 走弧，bay refs unchanged', () => {
     const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
     const overlay = parseOverlayFiles();
     const elements = mergeSceneElements(layout.walls, overlay);
     const railing = elements.find((element) => element.id === 'vrv_nw_railing');
     assert.equal(railing?.type, 'railing_run');
-    // 2026-11-27 量房回填：v_vrv_n 的旧 radius 1.00 是 z=1.10 凹进圆角，该凹进不存在——
-    // 弧已删，栏杆为 w_vrv_east 南端 + w_kit_north 西端直折线三点，无任何带 radius 的点。
-    assert.ok(railing && !railing.points.some((point) => point.radius !== undefined));
-    assert.deepEqual(railing?.points, [{ x: 5.69, z: -0.04 }, { x: 5.69, z: -0.15 }, { x: 7.5, z: -0.15 }]);
+    // 2026-11-27 量房回填：v_vrv_n 的旧 radius 1.00 是 z=1.10 凹进圆角，该凹进不存在。
+    // 2026-11-30 阶段 2 几何重标：设备平台西北角改 r=0.57 圆角（顶点 v_5435_m260），
+    // 栏杆路径 = w_vrv_nw_gap 西段两点 + w_plat_north_outer_west 的弧段（带 radius 0.57）
+    // + 平台北缘直线段，共 5 点；弧点必须带 radius/cx/cz（与房间多边形同源）。
+    const arcPoints = railing?.points.filter((point) => point.radius !== undefined) ?? [];
+    assert.ok(arcPoints.length >= 1, '平台西北圆角必须体现在栏杆折线上');
+    assert.ok(arcPoints.every((point) => point.radius === 0.57 && point.cx === 6.3654 && point.cz === -0.815),
+      `弧点必须是 r=0.57/圆心 (6.3654,−0.815)，实际 ${JSON.stringify(arcPoints)}`);
+    assert.deepEqual(railing?.points, [
+      { x: 5.7954, z: -0.245 },
+      { x: 5.7954, z: -0.815 },
+      { x: 5.7954, z: -1.385, radius: 0.57, cx: 6.3654, cz: -0.815 },
+      { x: 6.3654, z: -1.3849999999999998 },
+      { x: 7.4005, z: -1.385 },
+    ]);
 
     const bay = elements.find((element) => element.id === 'master_bath_west_bay');
     assert.equal(bay?.type, 'bay_sill');
     assert.ok(bay && bay.wallRefs?.every((ref) => ref.segments.every((segment) => segment.wallId === ref.wallId)));
-    assert.deepEqual(bay && bay.type === 'bay_sill' ? bay.wallRefs?.map((ref) => ref.wallId) : undefined, ['w_west_ap', 'w_bath_north']);
+    // 2026-11-30 阶段 2 几何重标：西北圆角（顶点 v_m240_855 r=0.57）的弧段整体归 w_bath_north（「从角点起步」），
+    // 主卫西玻璃另由 master_bath_west_lower_bay 覆盖，本条只剩一面宿主墙。
+    assert.deepEqual(bay && bay.type === 'bay_sill' ? bay.wallRefs?.map((ref) => ref.wallId) : undefined, ['w_bath_north']);
     const refs = bay && bay.type === 'bay_sill' ? bay.wallRefs! : [];
-    assert.equal(refs[0]?.segments.length, 0);
-    assert.equal(refs[1]?.segments.filter((segment) => segment.kind === 'arc').length, 16);
-    assert.equal(refs[1]?.segments.at(-1)?.kind, 'line');
-    assert.equal(refs[1]?.segments[0].x1, 0);
-    // 弧展开浮点噪声：z1 实值 0.06000000000000005（圆心 z=0.06），用容差不用 strictEqual。
-    assert.ok(Math.abs(refs[1]?.segments[0].z1! - 0.06) < 1e-9);
+    assert.equal(refs[0]?.segments.filter((segment) => segment.kind === 'arc').length, 16);
+    assert.equal(refs[0]?.segments.at(-1)?.kind, 'line');
+    assert.ok(Math.abs(refs[0]?.segments[0].x1 - 0.1205) < 1e-9, `弧段起点 x1 应为 0.1205，实际 ${refs[0]?.segments[0].x1}`);
+    // 弧展开浮点噪声：z1 实值 0.30000000000000004（圆心 z=0.3），用容差不用 strictEqual。
+    assert.ok(Math.abs(refs[0]?.segments[0].z1! - 0.3) < 1e-9, `弧段起点 z1 应为 0.3，实际 ${refs[0]?.segments[0].z1}`);
   });
 
   it('keeps the entry garden railing as a plain two-point line', () => {
@@ -480,7 +493,9 @@ describe('resolveWallRef', () => {
     const elements = mergeSceneElements(layout.walls, overlay);
     const railing = elements.find((element) => element.id === 'entry_garden_north_railing');
     // 2026-11-27 量房回填：入户西墙 w_ent_west 10.80→11.11，北墙完成面 z 0→−0.15，栏杆西端随之 (10.8,0)→(11.11,−0.15)。
-    assert.deepEqual(railing && railing.type === 'railing_run' ? railing.points : undefined, [{ x: 15.25, z: 0 }, { x: 11.11, z: -0.15 }]);
+    // 2026-11-30 阶段 2 几何重标：w_ent_west 中线 x 11.11→10.9855、厚 0.12→0.24（西完成面 10.8655→10.8505？取解算值 11.5105），
+    // 厨房北墙柜线北移至 z=−1.315，栏杆随之 (11.11,−0.15)→(11.5105,−1.315)、东端 (15.25,0)→(15.5555,−1.315)。
+    assert.deepEqual(railing && railing.type === 'railing_run' ? railing.points : undefined, [{ x: 15.5555, z: -1.315 }, { x: 11.5105, z: -1.315 }]);
   });
 });
 

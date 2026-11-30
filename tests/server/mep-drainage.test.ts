@@ -256,19 +256,29 @@ test('C1：客卫支管越过终点的折回段原样保留，终端标高由 1%
 test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，不得强行 slope_run', () => {
   // drain-kitchen-requirement：中段 0.2m 落 0.0075m（3.75%），1% 派生差 0.0055m；
   // drain-mbath-vanity-to-riser：2026-11-27 干湿分离放弃重画（洗手台移入主卫内、贴东墙北段）：
-  // 单 via (0.3,0.425,0.535)，自 drain_mbath_vanity (2.84,0.535) 西行 2.54m 再南行 0.765m、
-  // 总行程 3.305m；1% 坡回算 via y = 0.45−0.025 = 0.425、终端 0.45−0.03305 = 0.41695≈0.417
+  // 单 via (0.3,0.4269,0.305)，自 drain_mbath_vanity 西行 2.3105m 再南行 0.995m、
+  // 总行程 3.3055m；1% 坡回算 via y = 0.45−0.025 = 0.425、终端 0.45−0.033055 ≈ 0.4169
   // （声明 to_height 0.417）。2026-11-27 自家设计走一轮：墙排中心 0.35→0.45，
   // via y 0.325→0.425、to_height 0.317→0.417——改高度是设计改动，钉死值同步更新；
   // 仍不得改 slope_run（本条 1% 派生与绝对值差超容差，见上）。
+  // 2026-11-30 阶段 2 几何重标（B2）：台盆随 w_mbath_east 北端北移 0.23m，旧折点 z=0.535 是旧台盆位，
+  // 改到新台盆墙排位 z=0.305（西段 2.54→2.3105m、南段 0.765→0.995m），否则 route_not_orthogonal。
   // 旧双 via（手写取整 0.35→0.34→0.33）随旧布局作废。
   // drain-gbath-vanity-to-riser：2026-11-27 立管改至照片位 (7.38,1.48) 后重画为东行+北行，
-  // 单 via (7.38,3.64,0.296)，1% 派生终端 0.27485，声明 to_height 0.275（差 0.00015m）。
+  // 单 via (7.38,0.2966,4.10)，1% 派生终端 0.2704，声明 to_height 0.2704。
+  // 2026-11-30 阶段 2 几何重标（B2）：客卫合并成一间、旧内卫南墙 w_gbath_south 已删，台盆改挂
+  // w_gbath_south_entry 北脸 (7.0404,4.10)，中间折点由 (7.38,3.64) 改到 (7.38,4.10)（东行段跟到
+  // 新墙线 z=4.10，不再斜穿已删墙体）；行程 2.515→2.96m，旧总落差 0.025m 落不到 1%，故
+  // to_height 0.275→0.2704、via y 0.296→0.2966，并新增 penetration: w_gbath_south_entry。
   // 数值依据见本批 PR 描述；改高度是设计改动，不是迁移。
   const stayAbsolute: Record<string, { via: Array<[number, number, number]>; toHeight: number }> = {
-    'drain-kitchen-requirement': { via: [[8.6, 0.029, 0.3], [8.6, 0.0215, 0.5]], toHeight: 0.005 },
-    'drain-mbath-vanity-to-riser': { via: [[0.3, 0.425, 0.535]], toHeight: 0.417 },
-    'drain-gbath-vanity-to-riser': { via: [[7.38, 0.296, 3.64]], toHeight: 0.275 },
+    // 2026-11-30 阶段 2 几何重标（B2）：厨房北带算厨房、洗菜盆下水随北墙柜线北移 1.165m，
+    // 临垫层西行改穿新厨房西墙 w_kit_west（中线 x=7.4005，穿点 (7.4005,−0.685)），
+    // 两个绝对折点由 (8.6,0.3)/(8.6,0.5) 改到 (8.6,−0.885)/(8.6,−0.685)，y 0.029→0.027、
+    // 0.0215→0.025；to_height 0.005 不变。仍是绝对坐标 via（未被迁去 slope_run）。
+    'drain-kitchen-requirement': { via: [[8.6, 0.027, -0.885], [8.6, 0.025, -0.685]], toHeight: 0.005 },
+    'drain-mbath-vanity-to-riser': { via: [[0.3, 0.4269, 0.305]], toHeight: 0.417 },
+    'drain-gbath-vanity-to-riser': { via: [[7.38, 0.2966, 4.10]], toHeight: 0.2704 },
   };
   for (const [id, pinned] of Object.entries(stayAbsolute)) {
     const route = project.routes.find((item) => item.id === id)!;
@@ -280,7 +290,9 @@ test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，
     );
     assert.equal(route.to_height, pinned.toHeight, `${id}: to_height must be untouched`);
   }
-  const noVia = ['drain-balcony', 'drain-kitchen-sink-to-riser', 'drain-kitchen-dishwasher-to-riser', 'drain-balcony-floor-to-riser'];
+  // 2026-11-30 阶段 2 几何重标（B2）：厨房北带算厨房、北墙柜线北移 1.165m，洗菜盆/洗碗机两条
+  // 下水随之加绝对折点 via {x:10.5, z:−0.885}（旧态为端点驱动、无 via），故本清单删去这两条。
+  const noVia = ['drain-balcony', 'drain-balcony-floor-to-riser'];
   for (const id of noVia) {
     const route = project.routes.find((item) => item.id === id)!;
     assert.deepEqual(route.via, [], `${id}: no via — endpoint-driven, nothing to migrate`);
@@ -388,7 +400,7 @@ test('C2：客卫立管双轴移动（x +0.10 / z −0.10），两条立管支�
     }
     const vanity = JSON.parse(moved['drain-gbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.275) <= 1e-9
+    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.2704) <= 1e-9
       && Math.abs(vanityTerminal.z - (1.48 + dz)) <= 1e-9,
       `drain-gbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
     for (const id of DRAIN_IDS.filter((item) => !followers.includes(item) && item !== 'drain-gbath-vanity-to-riser')) {

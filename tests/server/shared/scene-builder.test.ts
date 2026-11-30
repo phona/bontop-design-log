@@ -963,12 +963,13 @@ test('shared SceneBuilder opens model d_mbath inward into master_bath toward +z'
   assert.ok(panel);
   result.exportRoot.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(panel);
-  assert.ok(Math.abs(box.min.x - 1.93) < 1e-6, `d_mbath hinge-side x: ${box.min.x}`);
-  assert.ok(Math.abs(box.max.x - 1.97) < 1e-6, `d_mbath hinge-side x: ${box.max.x}`);
-  // 2026-11-27 量房回填：w_mbath_south 2.86→2.655，门扫掠随之北移——扫掠起止 1.865/2.655。
-  assert.ok(Math.abs(box.min.z - 1.865) < 1e-6, `d_mbath sweep start: ${box.min.z}`);
-  assert.ok(Math.abs(box.max.z - 2.655) < 1e-6, `d_mbath sweep end: ${box.max.z}`);
-  assert.ok(Math.abs(panel.position.z - 2.26) < 1e-6, 'd_mbath panel z must be the sweep midpoint 2.26 (opens toward the master_bath (+z) side)');
+  // 2026-11-30 阶段 2 几何重标：w_mbath_south 中线 z 2.655→2.6025、西端 x 0.00→0.1804、厚 0.12→0.105，
+  // 门扇随之东移 0.1804m、北移 0.0525m——铰侧 x 1.93→1.9304，扫掠起止 1.865/2.655→1.8125/2.6025。
+  assert.ok(Math.abs(box.min.x - 1.9304) < 1e-6, `d_mbath hinge-side x: ${box.min.x}`);
+  assert.ok(Math.abs(box.max.x - 1.9704) < 1e-6, `d_mbath hinge-side x: ${box.max.x}`);
+  assert.ok(Math.abs(box.min.z - 1.8125) < 1e-6, `d_mbath sweep start: ${box.min.z}`);
+  assert.ok(Math.abs(box.max.z - 2.6025) < 1e-6, `d_mbath sweep end: ${box.max.z}`);
+  assert.ok(Math.abs(panel.position.z - 2.2075) < 1e-6, 'd_mbath panel z must be the sweep midpoint 2.2075 (opens toward the master_bath (+z) side)');
 });
 
 test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east', () => {
@@ -994,10 +995,12 @@ test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east'
   result.exportRoot.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(panel);
   // 2026-11-27 量房回填：w_strip_east 4.20→4.16、墙起点 5.55→5.455，门扇随之西移/北移。
-  assert.ok(Math.abs(box.min.x - 3.26) < 1e-6, `d_mb sweep start: ${box.min.x}`);
-  assert.ok(Math.abs(box.max.x - 4.16) < 1e-6, `d_mb wall-side edge: ${box.max.x}`);
-  assert.ok(Math.abs(box.min.z - 4.535) < 1e-6, `d_mb hinge-side z: ${box.min.z}`);
-  assert.ok(Math.abs(box.max.z - 4.575) < 1e-6, `d_mb hinge-side z: ${box.max.z}`);
+  // 2026-11-30 阶段 2 几何重标：w_strip_east 中线 x 4.16→4.2654、厚 0.12→0.21、起点 z 5.455→5.23，
+  // 门扇随之东移 0.1054m、北移 0.225m——墙侧缘 4.16→4.2654，铰侧 z 4.535/4.575→4.2225/4.2625。
+  assert.ok(Math.abs(box.min.x - 3.3654) < 1e-6, `d_mb sweep start: ${box.min.x}`);
+  assert.ok(Math.abs(box.max.x - 4.2654) < 1e-6, `d_mb wall-side edge: ${box.max.x}`);
+  assert.ok(Math.abs(box.min.z - 4.2225) < 1e-6, `d_mb hinge-side z: ${box.min.z}`);
+  assert.ok(Math.abs(box.max.z - 4.2625) < 1e-6, `d_mb hinge-side z: ${box.max.z}`);
   assert.ok(box.max.x <= wall.x1 + 1e-6, 'd_mb panel must open toward the master_bedroom (west) side');
 });
 
@@ -1052,12 +1055,14 @@ test('R9 SceneBuilder full-height cabinet anchors to the wall west finish with n
   const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
   const cabinetBox = new THREE.Box3().setFromObject(cabinet);
   // 2026-11-27 干湿分离放弃后移入主卫：中心 (2.5425, 2.205)，AABB x[2.26,2.825] z[1.755,2.655] y[0,2.48]。
+  // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25、南端 z −0.04→−0.27，通顶柜沿位
+  // 2.245→2.42 → 中心 (2.353, 2.15)，AABB x[2.0705,2.6355] z[1.70,2.60] y[0,2.48]。
   // 配方已与声明同口径（0.90×2.48，顶封作废），SceneBuilder 缩放为 1，故场景盒与声明一致。
-  assert.ok(Math.abs(cabinet.position.x - 2.5425) < 1e-6, `cabinet center x must be 2.5425m after 15mm finish retreat`);
-  assert.ok(Math.abs(cabinet.position.z - 2.205) < 1e-6, `cabinet center z must be 2.205m`);
-  assert.ok(Math.abs(cabinetBox.min.x - 2.26) < 1e-6 && Math.abs(cabinetBox.max.x - 2.825) < 1e-6, `cabinet AABB must be x[2.26,2.825] after finish retreat`);
-  assert.ok(Math.abs(cabinetBox.min.z - 1.755) < 1e-6, `cabinet north end must be 1.755m`);
-  assert.ok(Math.abs(cabinetBox.max.z - 2.655) < 1e-6, `cabinet south end must terminate at the w_mbath_south line 2.655`);
+  assert.ok(Math.abs(cabinet.position.x - 2.353) < 1e-6, `cabinet center x must be 2.353m after 15mm finish retreat`);
+  assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z must be 2.15m`);
+  assert.ok(Math.abs(cabinetBox.min.x - 2.0705) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6355) < 1e-6, `cabinet AABB must be x[2.0705,2.6355] after finish retreat`);
+  assert.ok(Math.abs(cabinetBox.min.z - 1.70) < 1e-6, `cabinet north end must be 1.70m`);
+  assert.ok(Math.abs(cabinetBox.max.z - 2.60) < 1e-6, `cabinet south end must terminate at the w_mbath_south line 2.6025`);
   assert.ok(Math.abs(cabinetBox.min.y - 0) < 1e-6 && Math.abs(cabinetBox.max.y - 2.48) < 1e-6, `cabinet must run floor to the declared cabinetHeight 2.48 (20mm below the 2.50 ceiling; fixed header abolished 2026-11-27)`);
   assert.equal(result.index.furnitureMeshes.some((group) => group.userData.furnishingType === 'mb_vanity_continuous_closure_cabinet'), false);
   assert.equal(result.index.furnitureMeshes.some((group) => String(group.userData.furnishingType).endsWith('_board_bridge')), false);
@@ -1067,8 +1072,9 @@ test('R9 SceneBuilder full-height cabinet follows inline width/depth edits (Code
   // 2026-11-13 issue #116 参数化单点定义：改 house.yaml 宽深一处，3D 必须跟随。
   // 旧实现只在 FURNITURE_DIMS 有条目时缩放；通顶柜无目录条目，改宽深后定位/DXF
   // 用新尺寸、3D 仍保持配方 1.38×0.565 且无诊断。现分母取实测包络，无第二份尺寸源。
-  // 改后值取收窄（width 0.80 / depth 0.50，总高随声明 2.48）：中心 x = 2.825−0.25 = 2.575
-  // （背脸贴墙完成面 2.825 不动），AABB x[2.325,2.825] z[1.805,2.605]，总高 2.48。
+  // 改后值取收窄（width 0.80 / depth 0.50，总高随声明 2.48）：中心 x = 2.6355−0.25 = 2.3855
+  // （背脸贴墙完成面 2.6355 不动；2026-11-30 阶段 2 几何重标：w_mbath_east 中线 2.90→2.7755、厚 0.12→0.25），
+  // AABB x[2.1355,2.6355] z[1.75,2.55]，总高 2.48。
   const tmp = mkdtempSync(join(tmpdir(), 'mb-cabinet-parametric-'));
   try {
     const housePath = join(tmp, 'house.yaml');
@@ -1079,11 +1085,11 @@ test('R9 SceneBuilder full-height cabinet follows inline width/depth edits (Code
     const result = buildCliHouseScene('config/layout/model-geometry.yaml', housePath);
     result.exportRoot.updateMatrixWorld(true);
     const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
-    assert.ok(Math.abs(cabinet.position.x - 2.575) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-    assert.ok(Math.abs(cabinet.position.z - 2.205) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+    assert.ok(Math.abs(cabinet.position.x - 2.3855) < 1e-6, `cabinet center x=${cabinet.position.x}`);
+    assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z=${cabinet.position.z}`);
     const box = new THREE.Box3().setFromObject(cabinet);
-    assert.ok(Math.abs(box.min.x - 2.325) < 1e-6 && Math.abs(box.max.x - 2.825) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
-    assert.ok(Math.abs(box.min.z - 1.805) < 1e-6 && Math.abs(box.max.z - 2.605) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
+    assert.ok(Math.abs(box.min.x - 2.1355) < 1e-6 && Math.abs(box.max.x - 2.6355) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
+    assert.ok(Math.abs(box.min.z - 1.75) < 1e-6 && Math.abs(box.max.z - 2.55) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
     assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.48) < 1e-6, 'cabinet height must stay 2.48');
     assert.ok(Math.abs(cabinet.scale.x - 0.80 / 0.90) < 1e-6, `scale.x must be 0.80/0.90, got ${cabinet.scale.x}`);
     assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.565) < 1e-6, `scale.z must be 0.50/0.565, got ${cabinet.scale.z}`);
@@ -1098,22 +1104,25 @@ test('R11 SceneBuilder full-height cabinet and every child part stay inside the 
   result.exportRoot.updateMatrixWorld(true);
   const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
   const cabinetBox = new THREE.Box3().setFromObject(cabinet);
-  // 2026-11-27 干湿分离放弃后移入主卫：中心 (2.5425, 2.205)，包络 x[2.26,2.825] z[1.755,2.655]
-  // （南端贴 w_mbath_south 线 2.655；北端 1.755 距马桶南缘 1.725 留 0.03m 缝）。
+  // 2026-11-27 干湿分离放弃后移入主卫：中心 (2.5425, 2.205)，包络 x[2.26,2.825] z[1.755,2.655]。
+  // 2026-11-30 阶段 2 几何重标：中心 (2.353, 2.15)，包络 x[2.0705,2.6355] z[1.70,2.60]
+  // （南端贴 w_mbath_south 线 2.6025；北端 1.70 距马桶南缘留缝）。
   // 零件仍按配方缩放（子件盒与整柜同包络），故逐件包络与整柜同值。
-  assert.ok(Math.abs(cabinet.position.x - 2.5425) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-  assert.ok(Math.abs(cabinet.position.z - 2.205) < 1e-6, `cabinet center z=${cabinet.position.z}`);
-  assert.ok(Math.abs(cabinetBox.min.x - 2.26) < 1e-6 && Math.abs(cabinetBox.max.x - 2.825) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
-  assert.ok(Math.abs(cabinetBox.min.z - 1.755) < 1e-6 && Math.abs(cabinetBox.max.z - 2.655) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
+  assert.ok(Math.abs(cabinet.position.x - 2.353) < 1e-6, `cabinet center x=${cabinet.position.x}`);
+  assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+  assert.ok(Math.abs(cabinetBox.min.x - 2.0705) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6355) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
+  assert.ok(Math.abs(cabinetBox.min.z - 1.70) < 1e-6 && Math.abs(cabinetBox.max.z - 2.60) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
   const parts: THREE.Object3D[] = [];
   cabinet.traverse((object) => { if (object.userData.part) parts.push(object); });
   assert.deepEqual(parts.map((object) => object.userData.part), ['full-height-carcass', 'full-height-plinth', 'full-height-door-lower', 'full-height-door-lower', 'full-height-door-upper', 'full-height-door-upper', 'full-height-door-seam']);
   for (const part of parts) {
     const box = new THREE.Box3().setFromObject(part);
-    assert.ok(box.min.x >= 2.26 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
-    assert.ok(box.max.x <= 2.825 + 1e-6, `${part.userData.part} enters w_mbath_east wall: ${box.max.x}`);
-    assert.ok(box.min.z >= 1.755 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
-    assert.ok(box.max.z <= 2.655 + 1e-6, `${part.userData.part} crosses south end (w_mbath_south line): ${box.max.z}`);
+    // 2026-11-30 阶段 2 几何重标：西完成面 2.26→2.0705、东界（墙完成面 2.6505 前 15mm 退让）2.825→2.6355、
+    // 北端 1.755→1.70、南端（w_mbath_south 线）2.655→2.6025。
+    assert.ok(box.min.x >= 2.0705 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
+    assert.ok(box.max.x <= 2.6355 + 1e-6, `${part.userData.part} enters w_mbath_east wall: ${box.max.x}`);
+    assert.ok(box.min.z >= 1.70 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
+    assert.ok(box.max.z <= 2.6025 + 1e-6, `${part.userData.part} crosses south end (w_mbath_south line): ${box.max.z}`);
   }
 });
 
@@ -1357,21 +1366,34 @@ test('floor regions are coplanar with room floors and railings use shared transp
   assert.ok(parts.filter((part) => (part as THREE.Mesh).geometry).every((part) => (part as THREE.Mesh).geometry!.getAttribute('position')!.count > 0));
 });
 
-test('real overlay/model geometry keeps VRV railing linear and west platform rectangular and view-only', () => {
-  // 2026-11-27 量房回填：v_vrv_n 的 radius 1.00 凹进圆角不存在（旧值是 z=1.10 凹进的误读），
-  // 栏杆改为 3 点直折线、平台边界改为纯矩形（BoxGeometry）；栏杆仍为 arc→linear，
-  // 平台仍只进 view-only 根，不进 export 根。
+test('real overlay/model geometry keeps VRV railing on the platform arc and west platform rectangular and view-only', () => {
+  // 2026-11-27 量房回填：v_vrv_n 的 radius 1.00 凹进圆角不存在（旧值是 z=1.10 凹进的误读）。
+  // 2026-11-30 阶段 2 几何重标：设备平台西北角改 r=0.57 圆角（顶点 v_5435_m260），
+  // 栏杆路径 = w_vrv_nw_gap 西段两点 + w_plat_north_outer_west 的 R0.57 弧段 + 平台北缘直线段，
+  // 共 5 点（弧点带 radius/cx/cz）；平台边界仍为 view-only 根、不进 export 根。
   const model = load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as Parameters<typeof resolveLayout>[0];
   const layout = resolveLayout(model);
   const overlay = parseOverlayFiles();
   const elements = mergeSceneElements(layout.walls, overlay);
   const railing = elements.find((element) => element.id === 'vrv_nw_railing');
   assert.equal(railing?.type, 'railing_run');
-  assert.equal(railing?.points.find((point) => point.radius !== undefined), undefined, 'vrv_nw_railing must have no arc points');
-  assert.deepEqual(railing?.points, [{ x: 5.69, z: -0.04 }, { x: 5.69, z: -0.15 }, { x: 7.5, z: -0.15 }]);
+  const railingArcPoints = railing?.points.filter((point) => point.radius !== undefined) ?? [];
+  assert.ok(railingArcPoints.length >= 1, '平台西北圆角必须体现在栏杆折线上（arc 段）');
+  assert.ok(
+    railingArcPoints.every((point) => point.radius === 0.57 && point.cx === 6.3654 && point.cz === -0.815),
+    `弧点必须是 r=0.57/圆心 (6.3654,−0.815)，实际 ${JSON.stringify(railingArcPoints)}`,
+  );
+  assert.deepEqual(railing?.points, [
+    { x: 5.7954, z: -0.245 },
+    { x: 5.7954, z: -0.815 },
+    { x: 5.7954, z: -1.385, radius: 0.57, cx: 6.3654, cz: -0.815 },
+    { x: 6.3654, z: -1.3849999999999998 },
+    { x: 7.4005, z: -1.385 },
+  ]);
   const result = buildScene({ rooms: layout.rooms, platform: layout.platform, walls: layout.walls, elements });
   const railingMesh = result.exportRoot.getObjectByName('vrv_nw_railing') as THREE.Group;
-  assert.equal(railingMesh.userData.geometryMode, 'linear');
+  // 2026-11-30 阶段 2 几何重标：栏杆折线含 R0.57 弧段，geometryMode 由 linear 变 arc（仍只进 export 根）。
+  assert.equal(railingMesh.userData.geometryMode, 'arc');
   const railingParts: THREE.Object3D[] = [];
   railingMesh.traverse((object) => { if (object.userData.part) railingParts.push(object); });
   assert.ok(railingParts.some((part) => part.userData.part === 'handrail'));
@@ -1380,14 +1402,15 @@ test('real overlay/model geometry keeps VRV railing linear and west platform rec
   const railingBox = new THREE.Box3().setFromObject(railingMesh);
   assert.ok(Math.abs(railingBox.max.y - 1) < 0.02, `railing height must stay 1m: ${railingBox.max.y}`);
   assert.ok(railingBox.min.x >= 5.65 && railingBox.max.x <= 7.52, `unexpected railing x bounds: ${railingBox.min.x}..${railingBox.max.x}`);
-  assert.ok(railingBox.min.z >= -0.19 && railingBox.max.z <= -0.02, `unexpected railing z bounds: ${railingBox.min.z}..${railingBox.max.z}`);
+  assert.ok(railingBox.min.z >= -1.45 && railingBox.max.z <= -0.02, `unexpected railing z bounds: ${railingBox.min.z}..${railingBox.max.z}`);
   const platformMesh = result.viewOnlyRoot.getObjectByName('platform_boundary') as THREE.Mesh;
   assert.ok(platformMesh);
   assert.equal(result.exportRoot.getObjectByName('platform_boundary'), undefined);
   platformMesh.updateMatrixWorld(true);
   const platformBox = new THREE.Box3().setFromObject(platformMesh);
   assert.ok(platformBox.min.x >= 5.68 && platformBox.max.x <= 7.51, `unexpected platform x bounds: ${platformBox.min.x}..${platformBox.max.x}`);
-  assert.ok(platformBox.min.z >= -0.16 && platformBox.max.z <= 1.37, `unexpected platform z bounds: ${platformBox.min.z}..${platformBox.max.z}`);
+  // 2026-11-30 阶段 2 几何重标：设备平台北墙柜线北移至 z=−1.315，平台南界仍 1.4475，包围盒 z −0.245..1.3575。
+  assert.ok(platformBox.min.z >= -0.26 && platformBox.max.z <= 1.37, `unexpected platform z bounds: ${platformBox.min.z}..${platformBox.max.z}`);
   assert.ok(platformMesh.geometry instanceof THREE.BoxGeometry, 'rectangular platform must be a BoxGeometry, not ExtrudeGeometry');
 });
 

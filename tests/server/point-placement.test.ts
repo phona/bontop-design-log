@@ -311,13 +311,23 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
         x: placement.datum.x + placement.normal.x * thinOffset,
         z: placement.datum.z + placement.normal.z * thinOffset,
       };
-      // 渲染位置必须离开墙身（不再画在 120mm 墙体中心线上）
+      // 渲染位置必须离开墙身（不再画在墙体中心线上）
       const wall = pointWalls.get(placement.wallId)!;
       const segment: PointWallSegment = wall.segments[0];
       const length = Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1);
       assert.ok(length > 0);
       const distanceToLine = Math.abs((rendered.x - segment.x1) * (segment.z2 - segment.z1) - (rendered.z - segment.z1) * (segment.x2 - segment.x1)) / length;
-      assert.ok(distanceToLine > 0.07, `${point.id}: 渲染位置应离开墙身（距墙线 ${distanceToLine.toFixed(3)}m）`);
+      // 2026-11-30 阶段 2 重标：墙厚逐墙声明（0.105–0.38），旧的 0.07 门槛是按「全墙 120mm」
+      // 反推的魔数——w_mbath_south 已 105mm 厚，薄板偏移 0.0675m 会误判。改为按宿主墙解算：
+      // 落位必须正好等于薄板惯例偏移，且必须落在墙身之外（> 半墙厚）。
+      assert.ok(
+        Math.abs(distanceToLine - thinOffset) <= 1e-9,
+        `${point.id}: 渲染位置应等于薄板惯例偏移 ${thinOffset.toFixed(4)}，实测 ${distanceToLine.toFixed(4)}m`,
+      );
+      assert.ok(
+        distanceToLine > (wall.thickness ?? 0.12) / 2 + 1e-9,
+        `${point.id}: 渲染位置应离开墙身（距墙线 ${distanceToLine.toFixed(3)}m > 半墙厚 ${((wall.thickness ?? 0.12) / 2).toFixed(3)}m）`,
+      );
       checked++;
     }
     assert.equal(checked, 80); // 78 沿墙 + 2 新增冷水进口点位（2026-11-17 量价算法审计跟进 blocking 2）；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel，沿墙点位 79→78

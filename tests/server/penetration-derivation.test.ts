@@ -420,11 +420,14 @@ test('lint 可见性：删任一 C 类（共线穿越）声明 → penetration_m
 
 test('lint 可见性：C 类手写 at 漂移 → penetration_point_mismatch（锚定校验）', () => {
   const context = lintContext();
-  // C 类：贴墙段 run 端点 (13.37,5.9)，手写 at 改到 (13.6,5.9) → 漂移 0.23m
+  // C 类：w_be_west 中线由 13.37 重标到 13.4704（参照 X=…）后，strong-ac-study 的折线
+  // 不再沿墙线走一段，穿越形态由 collinear_run 变成 strict（唯一交点 (13.4704,5.9)）——
+  // 于是锚定校验走「声明 at 与实测交点偏差 >0.25m」那一支。手写 at 改到 (13.8,5.9)
+  // → 偏差 0.33m，必须显形。
   const mutatedC = structuredClone(config) as MepCoordination;
   const routeC = mutatedC.routes.find((item) => item.id === 'strong-ac-study')!;
   const entryC = ((routeC as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!;
-  entryC.at = { x: 13.6, z: 5.9 };
+  entryC.at = { x: 13.8, z: 5.9 };
   const resultC = lintMepCoordination(mutatedC, sources, context);
   assert.ok([...resultC.errors, ...resultC.warnings].some((issue) => issue.code === 'penetration_point_mismatch' && issue.routeId === 'strong-ac-study'),
     'C 类 at 偏离贴墙段端点应显形（D 轨 §4.3-1：改两处都不对的风险原为零感知）');
@@ -447,20 +450,22 @@ test('lint 可见性：E 类（未触墙意图点）at 丢失 → orphaned/… �
 
 test('lint 可见性（验伪轮）：E 类 at 漂移 0.10m 不再静默——正交脱钩/离墙线即 mismatch', () => {
   const context = lintContext();
-  // 验伪变异③复演：water-kitchen-requirement at (7.5,0.45)→(7.5,0.55)——仍在 0.25m 邻近豁免
-  // 圈内（距折线 0.1803m），但与最近点 (7.65,0.45) 变成斜对角（Δx=0.15、Δz=0.10）→ 必须红。
+  // 验伪变异③复演：water-kitchen-requirement 声明 at (7.4005,0.45)（厨房西墙 w_vrv_east 中线
+  // 由 7.50 重标到 7.4005，at 已随墙重打）→ 改到 (7.4005,0.46)：仍压在墙线上（垂距 0）、
+  // 仍在 0.25m 邻近豁免圈内（距折线最近点 (7.65,0.45) 为 0.2497m），但与该点变成斜对角
+  // （Δx=0.2495、Δz=0.010，两者都 >0.005m 容差）→ 必须红。
   const mutatedDiagonal = structuredClone(config) as MepCoordination;
   const routeDiagonal = mutatedDiagonal.routes.find((item) => item.id === 'water-kitchen-requirement')!;
-  ((routeDiagonal as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.5, z: 0.55 };
+  ((routeDiagonal as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.4005, z: 0.46 };
   const resultDiagonal = lintMepCoordination(mutatedDiagonal, sources, context);
   const diagonalIssues = [...resultDiagonal.errors, ...resultDiagonal.warnings]
     .filter((issue) => issue.code === 'penetration_point_mismatch' && issue.routeId === 'water-kitchen-requirement');
   assert.ok(diagonalIssues.length >= 1, 'E 类 at 斜对角漂移（正交脱钩）必须显形——原 0.25m 邻近豁免圈内静默的洞');
   assert.ok(diagonalIssues.some((issue) => issue.message.includes('orthogonally')), '诊断应点名正交对齐约束');
-  // 漂离墙线方向：at x+0.10 → (7.6,0.45)，距墙线 x=7.5 垂距 0.10m → 必须红。
+  // 漂离墙线方向：at x+0.10 → (7.5005,0.45)，距墙线 x=7.4005 垂距 0.10m → 必须红。
   const mutatedOffWall = structuredClone(config) as MepCoordination;
   const routeOffWall = mutatedOffWall.routes.find((item) => item.id === 'water-kitchen-requirement')!;
-  ((routeOffWall as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.6, z: 0.45 };
+  ((routeOffWall as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.5005, z: 0.45 };
   const resultOffWall = lintMepCoordination(mutatedOffWall, sources, context);
   const offWallIssues = [...resultOffWall.errors, ...resultOffWall.warnings]
     .filter((issue) => issue.code === 'penetration_point_mismatch' && issue.routeId === 'water-kitchen-requirement');
@@ -470,15 +475,20 @@ test('lint 可见性（验伪轮）：E 类 at 漂移 0.10m 不再静默——�
 });
 
 test('lint 可见性（验伪轮）：E 类沿墙正交滑动不误伤（设计自由度论证）', () => {
-  // at 沿墙线滑到与路线平行段保持正交对齐的位置（water-entry-valve 的 x=7.65 竖直段跟随，
-  // 路线折线 (9.5,0.3)→(7.65,0.3)→(7.65,0.45)，at 由 (7.5,0.3) 沿墙 x=7.5 滑到 (7.5,0.4)）：
+  // at 沿墙线滑到与路线平行段保持正交对齐的位置（w_vrv_east 中线 x=7.4005，热水器进水
+  // water-water-heater-inlet-requirement 声明 at (7.4005,1.00)，沿墙滑到 (7.4005,0.80)：
+  // 折线 (7.65,0.45)→(7.65,1)→(7.6,1) 的 x=7.65 竖直段与墙平行，滑到 z=0.80 后最近点
+  // 是 (7.65,0.80)，Δz=0 仍正交、垂距 0、距折线 0.2495m 仍在豁免圈内）：
   // 这是「孔位沿墙最终位置待量房定」的设计自由度（D 轨 §6.1-E：不可派生），没有第二事实
   // 可对照——锚定只钉「离墙线」「斜对角」两个可验证方向，不为滑动方向发明锚。
   // 该方向的出圈兜底是既有 0.25m 邻近豁免（>0.25m → orphaned，验伪员变异③b 实测红）。
+  // 2026-11-30 阶段 2 重标后换成员：原探针用的 water-entry-valve-requirement@w_vrv_east
+  // 声明已在配置侧删除（该路由 penetration 为空，续写会 TypeError），改用同为 E 类
+  // （折线未触墙、at 压墙线）的 water-water-heater-inlet-requirement，断言口径不变。
   const context = lintContext();
   const mutated = structuredClone(config) as MepCoordination;
-  const route = mutated.routes.find((item) => item.id === 'water-entry-valve-requirement')!;
-  ((route as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.5, z: 0.4 };
+  const route = mutated.routes.find((item) => item.id === 'water-water-heater-inlet-requirement')!;
+  ((route as unknown as { penetration: Array<Record<string, unknown>> }).penetration)[0]!.at = { x: 7.4005, z: 0.8 };
   const result = lintMepCoordination(mutated, sources, context);
   const mismatch = [...result.errors, ...result.warnings]
     .filter((issue) => issue.code === 'penetration_point_mismatch' && issue.routeId === 'water-entry-valve-requirement');
@@ -540,12 +550,13 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   assert.equal(count('shear_wall_penetration'), 14);
 });
 
-test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.16,4.60) 可派生，旧墙正确诊断，fail-closed 三态', () => {
+test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生，旧墙正确诊断，fail-closed 三态', () => {
   // 2026-11-14 全带泵重画：condensate-master 不再穿 w_mbath_south，改穿
   // w_strip_east (4.20,4.60)（与 strong-ac-master 等共用一孔）。旧 pin
   // (2.3, 2.86) 随旧路由作废——本测试改钉新穿点，并断言旧墙改报「无严格交点」
   // 诊断（链已退役，旧墙不再是该路由的穿墙点），不是静默给错点。
   // 2026-11-27 量房回填：w_strip_east x 4.20→4.16，穿点 (4.20,4.60)→(4.16,4.60)。
+  // 2026-11-30 阶段 2 几何重标：w_strip_east 中线由参照 X=3905 由 4.16 改 4.2654（原 4.16 为量房回填期的临时线），穿点 (4.16,4.60)→(4.2654,4.60)。
   const derived = deriveMepPenetrationAt(
     config.routes.find((route) => route.id === 'condensate-master'),
     'w_strip_east',
@@ -553,8 +564,8 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.16,4.60) 可派生�
   );
   assert.equal(derived.diagnostic, undefined);
   assert.ok(derived.point);
-  assert.ok(Math.hypot(derived.point!.x - 4.16, derived.point!.z - 4.6) <= 1e-9,
-    `派生锚点 (${derived.point!.x},${derived.point!.z}) 应等于新穿点 (4.16, 4.6)`);
+  assert.ok(Math.hypot(derived.point!.x - 4.2654, derived.point!.z - 4.6) <= 1e-9,
+    `派生锚点 (${derived.point!.x},${derived.point!.z}) 应等于新穿点 (4.2654, 4.6)`);
   assert.ok(deriveMepPenetrationAt(
     config.routes.find((route) => route.id === 'condensate-master'),
     'w_mbath_south',

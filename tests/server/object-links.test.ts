@@ -87,7 +87,7 @@ describe('issue #191 工作包 targets（验收标准一）', () => {
       }
       for (const target of pkg.targets) {
         assert.match(target, /^[A-Za-z0-9_.:\-]+$/, `${pkg.id} 的 target "${target}" 必须是对象 id 形态`);
-        // 工作包 targets = scope 解析结果；PKG-135 的 scope 按 S6 已显式含 24 条派生踢脚带
+        // 工作包 targets = scope 解析结果；PKG-135 的 scope 按 S6 已显式含 23 条派生踢脚带
         // （skirting_region 场景元素），它们是 3D 可高亮元素而不是「配方稀释成本归属」那一类。
         // 成本项 targets 的 S6 拦截（不得收配方 id）不套用到工作包：工作包 scope 只管「哪些对象
         // 属于本包」。其余配方前缀（墙砖带/漆带/窗台面）不得出现。
@@ -98,7 +98,9 @@ describe('issue #191 工作包 targets（验收标准一）', () => {
     }
     const pkg135 = packages.find((pkg) => pkg.id === 'PKG-135');
     assert.ok(pkg135, 'PKG-135 必须存在');
-    assert.equal(pkg135.targets.filter((target: string) => target.startsWith('skirt_')).length, 24, 'PKG-135 必须含 24 条派生踢脚带');
+    // 2026-11-30 阶段 2 几何重标：24→23——客卫合并成一间后宿主墙 w_gbath_west_open_vanity 删除，
+    // 其派生踢脚带 skirt_bedroom_nw_w_gbath_west_open_vanity 随之退场（与 targets==scope 解析一致，见上一个 it）。
+    assert.equal(pkg135.targets.filter((target: string) => target.startsWith('skirt_')).length, 23, 'PKG-135 必须含 23 条派生踢脚带');
   });
 
   it('scope 选择器不再有 room_ids/types（唯一例外 MODEL-P2-110 有登记理由）', () => {
@@ -632,7 +634,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机给水接口补入：改 faucet_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const plumbingPath = join(sandbox, 'config/plumbing.yaml');
     const text = readFileSync(plumbingPath, 'utf8');
-    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机进水"\n  x: 9.30\n  z: 0.30\n  height: 0.3\n';
+    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机进水"\n  x: 8.9805\n  z: -0.885\n  height: 0.3\n'; // 2026-11-30 阶段 2 重标：洗碗机随北墙柜线北移 1.165m，(9.30,0.30)→(9.0005,−0.885)；B1 复核后 x 再调到 8.9805
     assert.equal(text.split(anchor).length - 1, 1, 'faucet_kitchen_dishwasher 坐标块锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(plumbingPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机进水"\n  x: 9.30\n  z: 0.30\n  height: 0.4\n'));
@@ -648,7 +650,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机排水接口补入：改 drain_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const plumbingPath = join(sandbox, 'config/plumbing.yaml');
     const text = readFileSync(plumbingPath, 'utf8');
-    const anchor = '  type: drain\n  drain_dn: 50\n  absolute: true\n  x: 9.00\n  z: 0.30\n  height: 0.02\n';
+    const anchor = '  type: drain\n  drain_dn: 50\n  absolute: true\n  x: 8.9805\n  z: -0.885\n  height: 0.02\n'; // 2026-11-30 阶段 2 重标：(9.00,0.30)→(9.0005,−0.885)；B1 复核后 x 再调到 8.9805
     assert.equal(text.split(anchor).length - 1, 1, 'drain_kitchen_dishwasher 坐标块锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(plumbingPath, text.replace(anchor, '  type: drain\n  drain_dn: 50\n  absolute: true\n  x: 9.00\n  z: 0.30\n  height: 0.03\n'));
@@ -666,7 +668,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-11-28 业主裁定 A5：洗碗机插座往东挪 20 公分（x 9.30→9.50，进水槽柜里），
     // 锚点坐标随之改 9.50；洗碗机进水口（plumbing.yaml，x 9.30）未动，见上一个测试。
-    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: 0.30\n  height: 0.3\n';
+    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: -0.865\n  height: 0.3\n'; // 2026-11-30 阶段 2 重标：z 0.30→−0.865（随北墙柜线北移）
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 坐标块锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: 0.30\n  height: 0.4\n'));
@@ -739,14 +741,17 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   // 房间/平台的 boundary、门洞 anchor 都以 id 引用顶点。只索引房间/墙/洞口时，移动一个顶点
   // 不会改变任何已收录对象的声明，引用闭包也无从捕获，移墙后相关包的旧通过记录仍显得有效。
   // 本用例改一个顶点坐标，断言「拥有该顶点的墙」所在包 stale，而无关的厨房橱柜包不动。
-  // 顶点选 v_balc_ne（生活阳台东北角，balcony 房间边界与厨房西墙共用；2026-11-27 量房回填前
+  // 顶点选 v_balc_nw（生活阳台西北角，balcony 房间边界顶点；2026-11-27 量房回填前
   // 用的是 v_gbath_se，客餐厅边界改折线后 v_gbath_se 进了 living_dining 边界，厨房柜体经
   // w_ent_west 漆带的 room 字段连到 living_dining，闭包遂把 v_gbath_se 带进 PKG-110——
   // 该顶点不再满足「无关包不动」的前提；闭包过度 stale 的生产侧问题见报告，另案处理）。
+  // 2026-11-30 阶段 2 几何重标：v_balc_ne 已不存在（顶点表改行内 flow 格式、生活阳台
+  // 东北角重编为 v_5440_2482_5），改用同为 balcony 边界顶点的 v_balc_nw；实测它让
+  // PKG-020/050/060/065/130/135 stale 而 PKG-110（厨房橱柜，只引用厨房墙/柜体）不动。
   it('移动一个顶点：引用它的墙/房间所在包 stale，无关包不动（顶点进对象索引）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const anchor = 'id: v_balc_ne, x: 7.50,';
+    const anchor = 'id: v_balc_nw, x: 5.8005,';
     assert.equal(text.split(anchor).length - 1, 1, '顶点锚点必须恰出现一次');
     // 上一用例已改 house.yaml；这里在「当前」状态上取基线，只比较顶点改动的影响。
     const baseline = loadScheduleState(sandbox, {
@@ -755,7 +760,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const baselineFingerprints = new Map(
       baseline.control.work_packages.map((pkg: AnyRecord) => [pkg.id, baseline.packageProjectFingerprint(pkg)]),
     );
-    writeFileSync(geometryPath, text.replace(anchor, 'id: v_balc_ne, x: 7.51,'));
+    writeFileSync(geometryPath, text.replace(anchor, 'id: v_balc_nw, x: 5.8105,'));
 
     const afterState = loadScheduleState(sandbox, {
       modelPackageLinks: loadModelPackageLinks(join(sandbox, 'config/model-package-links.yaml'), {root: sandbox}),
@@ -764,7 +769,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baselineFingerprints.get(pkg.id))
       .map((pkg: AnyRecord) => pkg.id);
 
-    // v_balc_ne 是 balcony 房间边界顶点（厨房西墙共用）；防水、铺贴、美缝、踢脚等包按墙/房间选对象，必须跟着 stale。
+    // v_balc_nw 是 balcony 房间边界顶点；防水、铺贴、美缝、踢脚等包按墙/房间选对象，必须跟着 stale。
     for (const pkgId of ['PKG-020', 'PKG-050', 'PKG-060', 'PKG-065', 'PKG-130', 'PKG-135']) {
       assert.ok(stale.includes(pkgId), `${pkgId} 的 scope 含引用 v_balc_ne 的墙/房间，顶点移动后必须 stale；实际 ${stale.join(', ')}`);
     }
@@ -783,10 +788,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验插座的高度：挂该验收的 PKG-110 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    const anchor = '  x: 10.80\n  z: 1.95\n  height: 1.2\n';
+    const anchor = '  x: 10.68\n  z: 1.00\n  height: 1.2\n'; // 2026-11-30 阶段 2 重标：厨房南墙北移 1.165m，旧声明 (10.80,1.95) 越界被 bounds 拦下，按「距东墙 0.31m、距南墙 0.45m」重算到 (10.68,1.00)
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 坐标块锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  x: 10.80\n  z: 1.95\n  height: 1.3\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  x: 10.68\n  z: 1.00\n  height: 1.3\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -818,7 +823,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改客卫门洞宽：挂该验收的 PKG-060 必须 stale', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.5575, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }';
+    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }'; // 2026-11-30 阶段 2 重标：客卫西墙随客卫西缘 5.69→5.7504 东移，offset 0.5575→0.4975
     assert.equal(text.split(anchor).length - 1, 1, 'd_gbath 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(geometryPath, text.replace(anchor, anchor.replace('width: 0.865', 'width: 0.965')));
@@ -836,10 +841,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改干湿分界边：挂该复核的 PKG-090 必须 stale', () => {
     const floorZonesPath = join(sandbox, 'config/model/envelope/floor-zones.yaml');
     const text = readFileSync(floorZonesPath, 'utf8');
-    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 5.69, z: 3.64 }';
+    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 5.7504, z: 3.6975 }'; // 2026-11-30 阶段 2 重标：客卫西缘 5.69→5.7504、干湿分界边 3.64→3.6975
     assert.equal(text.split(anchor).length - 1, 1, 'guest_bath_open_vanity_floor 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.64', 'z: 3.69')));
+    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.6975', 'z: 3.7475')));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -875,8 +880,8 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('门洞换宿主墙：只选 openings 的 PKG-090 必须 stale（摘要键含父墙）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const opening = '      - { id: d_mb, type: door, anchor: v_mb_ne, offset: 0.45, width: 0.9, height: 2.1, room: master_bedroom, swing: inward, hinge: start }\n';
-    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.4, width: 0.855, height: 2.445, room: study }';  // 2026-11-26 起行尾带注记（宽高改 MW 855/MH 2445），锚点只取到 } 为止，不含换行
+    const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, room: master_bedroom, swing: inward, hinge: start }';  // 2026-11-30 阶段 2 重标：d_mb 锚点由 v_mb_ne 改为 v_strip_ne、offset 0.45→0.64；锚点只取到 } 为止，不含行尾注记与换行
+    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, room: study }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行
     assert.equal(text.split(opening).length - 1, 1, 'd_mb 声明锚点必须恰出现一次');
     assert.equal(text.split(study).length - 1, 1, 'd_study 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();

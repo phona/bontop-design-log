@@ -200,12 +200,14 @@ test('起点竖直 stub 计入层长：折线起点高于起点位安装高度�
       fromDropTotal += drop;
     }
   }
-  assert.ok(Math.abs(fromDropTotal - 0.2962) < 1e-6, `起点 stub 合计须为 0.2962m，实际 ${fromDropTotal}`);
-  assert.ok(Math.abs((fromDropByLayer.drainage ?? 0) - 0.1462) < 1e-6, `排水起点 stub 须为 0.1462m，实际 ${fromDropByLayer.drainage}`);
+  // 2026-11-30 阶段 2 几何重标：排水起点 stub 0.1462→0.1712（主卫/客卫台盆墙排起点随
+  // w_mbath_east / w_gbath_south_entry 北移，from_height 与点位安装高度差变大），合计 0.2962→0.3212。
+  assert.ok(Math.abs(fromDropTotal - 0.3212) < 1e-6, `起点 stub 合计须为 0.3212m，实际 ${fromDropTotal}`);
+  assert.ok(Math.abs((fromDropByLayer.drainage ?? 0) - 0.1712) < 1e-6, `排水起点 stub 须为 0.1712m，实际 ${fromDropByLayer.drainage}`);
   assert.ok(Math.abs((fromDropByLayer.strong_power ?? 0) - 0.15) < 1e-6, `强电起点 stub 须为 0.15m，实际 ${fromDropByLayer.strong_power}`);
   // terminalDropM 是 drawnM − drawnMWithoutDrop 的派生值：修前只含 to 端下引
   // 1.6m，修后须含两端（1.6 + 0.2962 = 1.8962）。
-  assert.ok(Math.abs(takeoff.conduit.terminalDropM - 1.8962) < 1e-6, `终端竖直段须为 1.8962m（含起点 stub 0.2962），实际 ${takeoff.conduit.terminalDropM}`);
+  assert.ok(Math.abs(takeoff.conduit.terminalDropM - 1.9212) < 1e-6, `终端竖直段须为 1.9212m（含起点 stub 0.3212），实际 ${takeoff.conduit.terminalDropM}`);
   // 层长交叉验证在修后仍成立（independentLayerLength 已同步含起点 stub）。
   assert.ok(Math.abs(takeoff.conduit.drainageM - independentLayerLength('drainage')) < 1e-6);
   assert.ok(Math.abs(takeoff.conduit.strongPowerM - independentLayerLength('strong_power')) < 1e-6);
@@ -287,7 +289,9 @@ test('起点竖直段须进入给排水采购量，不只进层长（Codex block
   // drain-gbath-shower-to-riser 立管改位 +1.500075→+1.620081；
   // drain-gbath-floor-to-riser 立管改位 +1.200060→+1.296065；
   // drain-gbath-vanity-to-riser 立管改位 +0.264445→+0.285601。
-  assert.ok(Math.abs(takeoff.pipe.totalDrainageM - 32.172003062806546) < 1e-9);
+  // 2026-11-30 阶段 2 几何重标：两条厨房下水新增绝对折点 via (10.5,−0.885)、主卫/客卫
+  // 台盆墙排随宿主墙北移重画，排水管长 32.172003062806546→31.681972638527913。
+  assert.ok(Math.abs(takeoff.pipe.totalDrainageM - 31.681972638527913) < 1e-9);
 });
 
 test('导线按 topology wire_size 分桶，不按 id 猜', () => {

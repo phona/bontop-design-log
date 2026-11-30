@@ -160,7 +160,9 @@ test('paint band declarations are well formed: 33 segments with explicit height/
   // DEC-2026-10-08-C06：入户花园出范围（开发商已做好，收房后再定），4 段声明已删
   // PR #270（2026-11-27 实测回填）：主卫东墙 1 段按防溅带砖漆互斥拆为 4 段（+3）、
   // 客卫东开放洗漱区上段删（−1，干湿分离放弃后防溅带迁南墙），31 → 33，净 +2
-  assert.equal(regions.length, 33, '当前显式涂装墙段 33 段（PR #270：主卫东墙拆 4 段 +3、客卫东上段删 −1，净 +2）');
+  // 2026-11-30 阶段 2 几何重标：客卫合并成一间、w_gbath_east_open_vanity / w_gbath_west_open_vanity /
+  // master_bedroom 侧 w_mbath_east 四条带没了、w_st_east 拆薄/厚段各两面，33 → 31，净 −2。
+  assert.equal(regions.length, 33, '当前显式涂装墙段 33 段（PR #270：主卫东墙拆 4 段 +3、客卫东上段删 −1，净 +2；2026-11-30 阶段 2 重标中段 33→31，B4 随后把两段开放洗漱区漆带挂回，回到 33）');
   for (const r of regions) {
     // DEC-2026-10-09-P07 砖漆互斥后，6 段声明带 bottom（让出防水砖带）；未写的仍默认 0
     assert.ok(r.bottom === undefined || r.bottom === 0 || r.bottom > 0, `${r.id} bottom 必须是非负标高`);
@@ -176,7 +178,7 @@ test('mergeSceneElements 把墙的涂漆带透传成 wall 元素特征（S4 下�
   const parsed = parseOverlayFiles();
   const merged = mergeSceneElements(resolvedWalls(), parsed);
   const regions: any[] = merged.flatMap((e: any) => (e.type === 'wall' ? e.finish?.paint_bands ?? [] : []));
-  assert.equal(regions.length, 33); // PR #270：主卫东墙拆 4 段 +3、客卫东上段删 −1，净 +2，见上
+  assert.equal(regions.length, 33); // PR #270：主卫东墙拆 4 段 +3、客卫东上段删 −1，净 +2；2026-11-30 阶段 2 重标后回到 33，见上
 });
 
 test('buildScene emits paint meshes with reversible initial state, split at door openings', () => {
@@ -184,7 +186,7 @@ test('buildScene emits paint meshes with reversible initial state, split at door
   assert.deepEqual(scene.unsupported ?? [], [], '所有 paint_region 都必须能落地');
   const meshes = paintMeshes(scene.exportRoot);
   const regionIds = [...new Set(meshes.map((mesh: any) => mesh.userData.regionId))];
-  assert.equal(regionIds.length, 33, '每条wall paint选择都有独立声明（PR #270：净 +2）');
+  assert.equal(regionIds.length, 33, '每条wall paint选择都有独立声明（PR #270：净 +2；2026-11-30 阶段 2 重标后回到 33）');
   assert.ok(meshes.length > 32, `门洞必须把声明拆成多块平面，实际 ${meshes.length} 块`);
   for (const mesh of meshes) {
     assert.equal(mesh.visible, false, '默认不可见（检视态开关按需开启）');
@@ -209,7 +211,8 @@ test('every door opening on a declared wall is split out of the paint planes', (
     (byRegion.get(regionId) ?? byRegion.set(regionId, []).get(regionId)!).push(mesh);
   }
   const splitRegions = [...byRegion.entries()].filter(([, group]) => group.length > 1);
-  assert.equal(splitRegions.length, 11, '当前8房范围内有11段声明被门洞穿过（含主走廊三段）');
+  // 2026-11-30 阶段 2 重标：客卫/主卧侧漆带增删后，被门洞穿过的声明 11→10。
+  assert.equal(splitRegions.length, 10, '当前8房范围内有10段声明被门洞穿过');
   for (const [regionId, group] of splitRegions) {
     assert.ok(group.length >= 2 && group.length <= 3, `${regionId} 拆成 ${group.length} 块`);
   }
@@ -220,8 +223,8 @@ test('every door opening on a declared wall is split out of the paint planes', (
   }, 0);
   const gross = paintBands()
     .reduce((sum: number, e: any) => sum + (e.along[1] - e.along[0]) * (e.height - (e.bottom ?? 0)), 0);
-  assert.ok(Math.abs(gross - 174.248) <= 0.02, `毛墙面 ${gross.toFixed(3)}`); // PR #270 重算，毛墙面 −10.319（逐段分项已闭合：w_cent_south −1.862、w_ent_south_w −0.868、主卧 w_mbath_east −2.604、西北次卧开放洗漱区 −1.792、客卫西开放洗漱区 −0.875、客卫东开放洗漱区下段通高 +0.648/上段删 −1.275、主卫东墙拆 4 段 −0.347、主卧 w_nw_south −0.952、西北次卧 w_nw_south −0.588、主走廊 w_nw_south +0.364、w_st_north ×2 −0.056、w_be_north −0.112）
-  assert.ok(Math.abs(net - 152.74) <= 0.02, `净墙面 ${net.toFixed(3)}`); // PR #270 重算：毛墙面 −10.319，门洞扣减 +0.728（入户门洞拓宽等），净 −11.046；网格求和 152.740 vs scope 152.743，差 0.003 为拆分浮点尾差
+  assert.ok(Math.abs(gross - 166.352) <= 0.02, `毛墙面 ${gross.toFixed(3)}`); // 2026-11-30 阶段 2 重标：漆带随新墙线重画且两段开放洗漱区漆带挂回，174.248→166.352（PR #270 重算，毛墙面 −10.319）（逐段分项已闭合：w_cent_south −1.862、w_ent_south_w −0.868、主卧 w_mbath_east −2.604、西北次卧开放洗漱区 −1.792、客卫西开放洗漱区 −0.875、客卫东开放洗漱区下段通高 +0.648/上段删 −1.275、主卫东墙拆 4 段 −0.347、主卧 w_nw_south −0.952、西北次卧 w_nw_south −0.588、主走廊 w_nw_south +0.364、w_st_north ×2 −0.056、w_be_north −0.112）
+  assert.ok(Math.abs(net - 145.38) <= 0.02, `净墙面 ${net.toFixed(3)}`); // 2026-11-30 阶段 2 重标：152.74→145.38（PR #270 重算：毛墙面 −10.319，门洞扣减 +0.728（入户门洞拓宽等），净 −11.046；网格求和与 scope 差 0.003 为拆分浮点尾差）
 });
 
 test('splitRectByGaps keeps the lintel above a door and both side strips', () => {
@@ -428,7 +431,8 @@ test('paint wall segments and ceiling footprints are independently selected and 
   // aluminium-buckle projections; it does not depend on which rooms have painted walls.
   const ceiling = ceilingPaintAreaFromConfig();
   assert.ok(Math.abs(scope.ceilingAreaSqm - ceiling.total) <= 0.02);
-  assert.equal(scope.ceilingAreaByRoom.main_corridor, 5.098); // PR #270：主走廊 footprint 3.75→5.098（2.99×1.705，实测回填）
+  // 2026-11-30 阶段 2 重标：主走廊 footprint 随走廊新墙线重画，5.098→4.495。
+  assert.equal(scope.ceilingAreaByRoom.main_corridor, 4.495);
 
   // Removing one selected wall face changes wall area only; the top selection remains intact.
   const partialWallScope = computePaintScopeForLayout(layout, catalog, {
@@ -446,19 +450,18 @@ test('paint wall segments and ceiling footprints are independently selected and 
  */
 test('ceiling paint area equals the config footprints minus the whole-room aluminium-buckle projections', () => {
   const recomputed = ceilingPaintAreaFromConfig();
-  // footprint 口径先自证：8 间 paint_ceiling_region 合计 127.291㎡（客餐厅 43.562 + 主卧 28.300 +
-  // 书房 12.992 + 西北次卧 10.574 + 东南客房 13.128 + 主走廊 5.098 + 主卫 8.787 + 客卫 4.851；
-  // 分项 round3 合计 127.292，差 0.001 为逐项舍入）。PR #270：客餐厅 42.72→43.562、主走廊
-  // 3.75→5.098、主卫 4.576→8.787（房间北移/扩大）、客卫 3.36→4.851。
-  assert.ok(Math.abs(recomputed.total + (8.787 + 4.851) - 127.291) <= 0.02,
-    `扣除前 footprint 合计应约 127.291 ㎡，实算 ${(recomputed.total + 8.787 + 4.851).toFixed(3)}`); // PR #270 重算
+  // footprint 口径先自证：8 间 paint_ceiling_region 合计 128.627㎡（客餐厅 47.294 + 主卧 26.404 +
+  // 书房 12.360 + 西北次卧 12.608 + 东南客房 13.318 + 主走廊 4.495 + 主卫 7.626 + 客卫 4.521；
+  // 2026-11-30 阶段 2 几何重标：各房间 footprint 随新墙线多边形重画，127.291→128.627。
+  assert.ok(Math.abs(recomputed.total + (7.6264875 + 4.521274) - 128.627) <= 0.02,
+    `扣除前 footprint 合计应约 128.627 ㎡，实算 ${(recomputed.total + 7.6264875 + 4.521274).toFixed(3)}`); // 2026-11-30 阶段 2 重标
   // 涂装顶面：两间卫浴的整间铝扣板顶面（客卫 4.851㎡ / 主卫 8.787㎡）不是普通乳胶漆面，必须扣除
   // （扣除量按铝扣板投影与房间面积的交集取：主卫包围盒投影 8.8305 比房间面积大 0.0435——
   // 西北角 r=0.45 弧墙切角，包围盒口径会多扣这块切角）
-  assert.ok(Math.abs(recomputed.total - 113.654) <= 0.02,
-    `顶面涂装面积应约 113.654 ㎡（127.291 − 客卫 4.851 − 主卫 8.787），实算 ${recomputed.total.toFixed(3)}`);
-  assert.ok(Math.abs((127.291 - recomputed.total) - 13.638) <= 0.02,
-    `铝扣板扣除量应为 13.638 ㎡（4.851 + 8.787），实算 ${(127.291 - recomputed.total).toFixed(3)}`);
+  assert.ok(Math.abs(recomputed.total - 116.479) <= 0.02,
+    `顶面涂装面积应约 116.479 ㎡（128.627 − 客卫 4.521 − 主卫 7.626），实算 ${recomputed.total.toFixed(3)}`);
+  assert.ok(Math.abs((128.627 - recomputed.total) - 12.148) <= 0.02,
+    `铝扣板扣除量应为 12.148 ㎡（4.521274 + 7.6264875），实算 ${(128.627 - recomputed.total).toFixed(3)}`);
 
   // 独立复算必须与 server 侧口径逐分对账：同一个数字不能有两套算法
   const catalog = ProjectCatalog.load('.');
@@ -498,7 +501,7 @@ test('wall paint regions and ceiling paint footprints can be selected independen
   });
   assert.ok(corridorWallOnly.wallAreaByRoom.main_corridor > 0);
   assert.equal(corridorWallOnly.ceilingAreaByRoom.main_corridor, undefined);
-  assert.ok(Math.abs(corridorWallOnly.ceilingAreaSqm - (baseline.ceilingAreaSqm - 5.098)) < 0.01); // PR #270：主走廊顶面 5.098
+  assert.ok(Math.abs(corridorWallOnly.ceilingAreaSqm - (baseline.ceilingAreaSqm - 4.495)) < 0.01); // 2026-11-30 阶段 2 重标：主走廊顶面 5.098→4.495
 
   // Conversely, make corridor walls explicitly unpainted and omit their wall regions,
   // while retaining the ceiling selector. The ceiling remains a selected 3.75㎡ surface.
@@ -511,7 +514,7 @@ test('wall paint regions and ceiling paint footprints can be selected independen
     regions: inputs.regions.filter((region) => region.room !== 'main_corridor'),
   });
   assert.equal(corridorCeilingOnly.wallAreaByRoom.main_corridor, undefined);
-  assert.equal(corridorCeilingOnly.ceilingAreaByRoom.main_corridor, 5.098); // PR #270：主走廊顶面 5.098
+  assert.equal(corridorCeilingOnly.ceilingAreaByRoom.main_corridor, 4.495); // 2026-11-30 阶段 2 重标：主走廊顶面 5.098→4.495
   assert.ok(Math.abs(corridorCeilingOnly.ceilingAreaSqm - baseline.ceilingAreaSqm) < 0.01);
 });
 
@@ -544,23 +547,25 @@ test('ceiling-only paint selection can run without any wall paint regions', () =
   });
   assert.deepEqual(ceilingOnly.wallAreaByRoom, {});
   assert.equal(ceilingOnly.netWallAreaSqm, 0);
-  assert.equal(ceilingOnly.ceilingAreaSqm, 113.654); // PR #270 重算；2026-11-16 D1 主卧圆角 −0.2146
+  assert.equal(ceilingOnly.ceilingAreaSqm, 116.479); // PR #270 重算；2026-11-16 D1 主卧圆角 −0.2146；2026-11-30 阶段 2 重标 113.654→116.479
 });
 
 test('net area equals gross minus door and window gaps, and matches the budget line items', () => {
   const layout = resolveLayout(MG);
   const catalog = ProjectCatalog.load('.');
   const scope = computePaintScopeForLayout(layout, catalog, loadPaintScopeInputs());
-  assert.ok(Math.abs(scope.doorGapAreaSqm - 21.509) <= 0.02, `门洞占位 ${scope.doorGapAreaSqm}（PR #270：20.781→21.509，主因 d_bnw 0.90×2.10→0.98×2.445，2026-11-26 实测 MW 980/MH 2445；其余随墙段/门位实测调整）`);
+  // 2026-11-30 阶段 2 重标：门洞随墙线/门位重画，占位 21.509→20.973。
+  assert.ok(Math.abs(scope.doorGapAreaSqm - 20.973) <= 0.02, `门洞占位 ${scope.doorGapAreaSqm}（PR #270：20.781→21.509，主因 d_bnw 0.90×2.10→0.98×2.445，2026-11-26 实测 MW 980/MH 2445；其余随墙段/门位实测调整；2026-11-30 阶段 2 重标 21.509→20.973）`);
   assert.equal(scope.windowGapAreaSqm, 0, '窗洞当前为 0：窗全在 suppress 的玻璃幕墙上');
-  assert.ok(Math.abs(scope.grossWallAreaSqm - 174.248) <= 0.02, `毛墙面 ${scope.grossWallAreaSqm}`); // PR #270：逐段分项合计 −10.319，见上
-  assert.ok(Math.abs(scope.netWallAreaSqm - 152.743) <= 0.02, `净墙面 ${scope.netWallAreaSqm}`); // PR #270：毛墙面 −10.319，门洞扣减 +0.728，净 −11.043
+  assert.ok(Math.abs(scope.grossWallAreaSqm - 166.352) <= 0.02, `毛墙面 ${scope.grossWallAreaSqm}`); // 2026-11-30 阶段 2 重标：漆带随新墙线重画且两段开放洗漱区漆带挂回，174.248→166.352
+  assert.ok(Math.abs(scope.netWallAreaSqm - 145.383) <= 0.02, `净墙面 ${scope.netWallAreaSqm}`); // 2026-11-30 阶段 2 重标：152.743→145.383
   assert.ok(Math.abs(scope.netWallAreaSqm - (scope.grossWallAreaSqm - scope.doorGapAreaSqm - scope.windowGapAreaSqm)) <= 0.01);
-  assert.ok(Math.abs(scope.ceilingAreaSqm - 113.654) <= 0.02, `顶面 ${scope.ceilingAreaSqm}`); // PR #270 重算；2026-11-16 D1 主卧圆角 −0.2146
-  assert.ok(Math.abs(scope.netAreaSqm - 310.71) <= 0.02, `墙+顶+窗台净面积 ${scope.netAreaSqm}`); // PR #270：净墙 −11.043、顶面 +2.572、窗台 +6.017（普通 +5.294、防霉 +0.723），净 −2.454
+  assert.ok(Math.abs(scope.ceilingAreaSqm - 116.479) <= 0.02, `顶面 ${scope.ceilingAreaSqm}`); // PR #270 重算；2026-11-16 D1 主卧圆角 −0.2146；2026-11-30 阶段 2 重标 113.654→116.479
+  assert.ok(Math.abs(scope.netAreaSqm - 302.863) <= 0.02, `墙+顶+窗台净面积 ${scope.netAreaSqm}`); // 2026-11-30 阶段 2 重标：净墙 152.743→145.383、顶面 113.654→116.479、窗台重画，310.71→302.863
   // 相邻飘窗背靠背的端面按「算 0 次」剔除后留 5 条指名 warning（bayCoversCap 安全网；
   // PR #270：主卫西飘窗北移、主卧西中飘窗几何调整后，一处背靠背接缝不再重合、改为外露计入，6→5）
-  assert.equal(scope.warnings.length, 5, `相邻飘窗内部接缝 warning：${scope.warnings.length} 条`);
+  // 2026-11-30 阶段 2 重标：相邻飘窗几何调整后内部接缝 5→4。
+  assert.equal(scope.warnings.length, 4, `相邻飘窗内部接缝 warning：${scope.warnings.length} 条`);
   assert.ok(scope.warnings.every((w) => /excluded as an internal seam/.test(w)), 'warnings 只能是内部接缝剔除，不应夹带别的问题');
 
   // 顶面旧值 110.95㎡ 错在：把客卫 3.15㎡ / 主卫 4.576㎡ 的**整间铝扣板顶面**当成普通
@@ -571,22 +576,23 @@ test('net area equals gross minus door and window gaps, and matches the budget l
   // 历史修正留档：旧窗台值曾因 BaySillGeometry.reverse() 原地反转污染 wallPath，start_end
   // 被配成横跨整条窗台的 1.803m 斜肢（1.046㎡）而非 1.1m 真端面（0.638㎡）；2026-10-09
   // 精度口径又修掉逐段 round3 累加的误差（4.198 → 4.193㎡，与独立三角网格复算一致）。
-  assert.deepEqual(scope.sillAreaByRoom, { master_bath: 7.985, master_bedroom: 19.859, study: 5.531, bedroom_se: 5.609, bedroom_nw: 5.329 }, '厨房上飘窗 P09 改贴砖后不再有漆面窗台'); // PR #270：飘窗 sill/height 均按 2026-11-27 业主实测回填（主卧/书房/西北次卧 sill 2.07→2.149/2.163/2.156、高 0.76→0.75；主卫西飘窗北移且前缘 1.757→3.471m；主卫下飘窗贴砖面随实测墙长调整）
-  assert.equal(scope.antiMoldSqm, 4.015, '主卫上飘窗防霉漆单独计价（已扣与西墙飘窗背靠背的端面）'); // PR #270：主卫西飘窗 2.522 + 前缘 1.492（旧 2.536 + 0.756）；2026-11-12：主卫完成面 2.65→2.50，防霉漆面 3.555→3.292
-  assert.equal(scope.ordinarySillAreaSqm, 40.298, '其余 7 处上飘窗按普通漆计价（厨房 P09 改贴砖；已扣相邻飘窗内部接缝端面）'); // PR #270：主卧 17.101→19.859（西飘窗前缘加长 + 下飘窗面）、书房 5.58→5.531、东南客房 5.58→5.609、西北次卧 5.58→5.329；2026-11-12：主卫完成面 2.65→2.50，普通窗台 35.283→35.169；2026-11-23 通长假梁主卧飘窗窗台 −0.165 → 35.004
+  // 2026-11-30 阶段 2 重标：窗台面随宿主墙/房间新线重画。
+  assert.deepEqual(scope.sillAreaByRoom, { master_bath: 7.498, master_bedroom: 16.741, study: 5.337, bedroom_se: 5.647, bedroom_nw: 5.778 }, '厨房上飘窗 P09 改贴砖后不再有漆面窗台'); // PR #270：飘窗 sill/height 均按 2026-11-27 业主实测回填（主卧/书房/西北次卧 sill 2.07→2.149/2.163/2.156、高 0.76→0.75；主卫西飘窗北移且前缘 1.757→3.471m；主卫下飘窗贴砖面随实测墙长调整）
+  assert.equal(scope.antiMoldSqm, 3.582, '主卫上飘窗防霉漆单独计价（已扣与西墙飘窗背靠背的端面）'); // PR #270：主卫西飘窗 2.522 + 前缘 1.492（旧 2.536 + 0.756）；2026-11-12：主卫完成面 2.65→2.50，防霉漆面 3.555→3.292；2026-11-30 阶段 2 重标：主卫西飘窗随墙线重画，4.015→3.582
+  assert.equal(scope.ordinarySillAreaSqm, 37.419, '其余 7 处上飘窗按普通漆计价（厨房 P09 改贴砖；已扣相邻飘窗内部接缝端面）'); // 2026-11-30 阶段 2 重标：40.298→37.419 // PR #270：主卧 17.101→19.859（西飘窗前缘加长 + 下飘窗面）、书房 5.58→5.531、东南客房 5.58→5.609、西北次卧 5.58→5.329；2026-11-12：主卫完成面 2.65→2.50，普通窗台 35.283→35.169；2026-11-23 通长假梁主卧飘窗窗台 −0.165 → 35.004
   assert.equal(scope.sillSurfaces.length, 8, '8 条 paint_sill_region 声明（主卫防霉漆 + 其余 7 处普通漆；厨房 P09 改贴砖）');
   const sillSurface = scope.sillSurfaces.find((item) => item.declaration.element === 'master_bath_west_bay')!;
   assert.ok(sillSurface, '主卫上飘窗声明必须存在');
   assert.equal(sillSurface.declaration.room, 'master_bath');
   assert.equal(sillSurface.declaration.finish, 'anti_mold');
-  assert.equal(sillSurface.totalAreaSqm, 4.015); // PR #270：主卫西飘窗 2.522 + 前缘 1.492（旧 2.536 + 0.756）；2026-11-12：主卫完成面 2.65→2.50，防霉漆面 3.555→3.292
+  assert.equal(sillSurface.totalAreaSqm, 3.582); // PR #270：主卫西飘窗 2.522 + 前缘 1.492（旧 2.536 + 0.756）；2026-11-12：主卫完成面 2.65→2.50，防霉漆面 3.555→3.292；2026-11-30 阶段 2 重标：4.015→3.582
   // 防霉漆只落在主卫那一处，其余 8 处都是 ordinary
   const antiMoldSurfaces = scope.sillSurfaces.filter((item) => item.declaration.finish === 'anti_mold');
   assert.equal(antiMoldSurfaces.length, 1, '防霉漆只用于主卫上飘窗');
 
   // 普通计费面积 = 净墙 + 顶 + 普通窗台（防霉漆窗台不按普通墙漆费率计费）
-  assert.equal(scope.ordinaryAreaSqm, 306.695, '普通计费 = 净墙 152.743 + 顶 113.654 + 普通窗台 40.298（PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后普通窗台 +1.100；2026-11-12 吊顶下调普通窗台 −0.114；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁主卧飘窗窗台 −0.165）');
-  assert.equal(scope.grossAreaSqm, 332.215, '毛面积含防霉漆窗台（PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100；2026-11-12 吊顶下调 −0.377；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁主卧飘窗窗台 −0.165）');
+  assert.equal(scope.ordinaryAreaSqm, 299.281, '普通计费 = 净墙 145.383 + 顶 116.479 + 普通窗台 37.419（PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后普通窗台 +1.100；2026-11-12 吊顶下调普通窗台 −0.114；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁主卧飘窗窗台 −0.165；2026-11-30 阶段 2 重标：净墙/顶面/窗台随新几何重画，306.695→299.281）');
+  assert.equal(scope.grossAreaSqm, 323.832, '毛面积含防霉漆窗台（PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100；2026-11-12 吊顶下调 −0.377；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁主卧飘窗窗台 −0.165；2026-11-30 阶段 2 重标：332.215→323.832）');
   // 守恒：普通 + 湿区 = 全部涂装面（netAreaSqm），一处不漏也不重复计
   assert.ok(
     Math.abs(scope.ordinaryAreaSqm + scope.antiMoldSqm - scope.netAreaSqm) <= 0.01,
@@ -603,8 +609,8 @@ test('net area equals gross minus door and window gaps, and matches the budget l
   const painting = snapshot.categories.find((category) => category.key === 'painting')!;
   // 阶段 5 口径变更：actual 只计已取证款 + 人工。painting 材料款是候选价 →
   // actual = 纯人工 7,369（旧 8,936.098 = 人工 7,369 + 候选材料 1,567）。
-  assert.ok(Math.abs(painting.actual - 7667) <= 1, `painting actual=${painting.actual}`); // PR #270 重算：计价面积 306.695×¥25 人工（DEC-2026-10-28-R05 窗帘盒归位后 +1.100；2026-11-12 吊顶下调 310.366→310.252，人工 7759→7756；2026-11-16 D1 主卧圆角 −0.2146，人工 →7751；2026-11-23 通长假梁计价面积 −0.165，人工 →7747）
-  assert.ok(Math.abs(painting.candidateActual! - 1630.6) <= 1, `painting candidateActual=${painting.candidateActual}`); // PR #270 重算：306.695/120×580×1.1 = 1630.595；DEC-2026-10-28-R05 窗帘盒归位后计价面积 +1.100，候选材料款 1644→1650；2026-11-16 D1 主卧圆角 −0.2146，材料款 1649.51→1648.36
+  assert.ok(Math.abs(painting.actual - 7482) <= 1, `painting actual=${painting.actual}`); // 2026-11-30 阶段 2 重标：计价面积 299.281×¥25 人工（PR #270 重算：306.695×¥25 人工；DEC-2026-10-28-R05 窗帘盒归位后 +1.100；2026-11-12 吊顶下调 310.366→310.252，人工 7759→7756；2026-11-16 D1 主卧圆角 −0.2146，人工 →7751；2026-11-23 通长假梁计价面积 −0.165，人工 →7747）
+  assert.ok(Math.abs(painting.candidateActual! - 1591.2) <= 1, `painting candidateActual=${painting.candidateActual}`); // 2026-11-30 阶段 2 重标：实算 1591.177（PR #270 重算：306.695/120×580×1.1 = 1630.595；DEC-2026-10-28-R05 窗帘盒归位后计价面积 +1.100，候选材料款 1644→1650；2026-11-16 D1 主卧圆角 −0.2146，材料款 1649.51→1648.36
   assert.equal(painting.status, 'ok');
 });
 
@@ -619,7 +625,7 @@ test('paint cost comparison reconciles declared scope with materials/base/contro
   assert.equal(comparison.roomFinishSource, config.room_finish_source);
   assert.match(comparison.areaSource, /finish\.paint_bands/);
   assert.equal(comparison.scope.paintRoomCount, 8);
-  assert.equal(comparison.scope.wallRegionEntryCount, 33); // PR #270：净 +2
+  assert.equal(comparison.scope.wallRegionEntryCount, 33); // PR #270：净 +2；2026-11-30 阶段 2 重标后回到 33
   assert.equal(comparison.material.id, 'latex_paint_01');
   assert.equal(comparison.material.pricePerUnit, 580);
   assert.equal(comparison.material.coveragePerUnit, 120);
@@ -642,33 +648,33 @@ test('paint cost comparison outputs every declared scenario with coat/deduction 
   // 默认口径：2 遍面漆 + 1 遍底漆，扣门窗洞
   // 计价面积是 ordinaryAreaSqm（306.695㎡）：防霉漆窗台单独计价，不按普通墙漆费率计费
   const twoCoats = byId.get('topcoats2_deduct')!;
-  assert.equal(twoCoats.areaSqm, 306.695); // PR #270 重算
+  assert.equal(twoCoats.areaSqm, 299.281); // PR #270 重算；2026-11-30 阶段 2 重标 306.695→299.281
   assert.equal(twoCoats.topcoatBuckets, 6, '2 遍面漆需 6 桶');
   assert.equal(twoCoats.primerBuckets, 3, '1 遍底漆需 3 桶');
   assert.equal(twoCoats.materialYuan, 5220);
-  assert.equal(twoCoats.laborYuan, 7667.38); // PR #270：306.695×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 吊顶下调计价面积 −0.114，人工 7759.15→7756.3；2026-11-16 D1 主卧圆角 −0.2146，人工 →7750.92；2026-11-23 通长假梁计价面积 −0.165，人工 →7746.80
-  assert.equal(twoCoats.subtotalYuan, 12887.38); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
-  assert.equal(twoCoats.vsPlannedDeltaYuan, 1387.38); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
-  assert.equal(twoCoats.vsOwnerTargetDeltaYuan, 1887.38); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(twoCoats.laborYuan, 7482.03); // 2026-11-30 阶段 2 重标：299.281×25（PR #270：306.695×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 吊顶下调计价面积 −0.114，人工 7759.15→7756.3；2026-11-16 D1 主卧圆角 −0.2146，人工 →7750.92；2026-11-23 通长假梁计价面积 −0.165，人工 →7746.80
+  assert.equal(twoCoats.subtotalYuan, 12702.03); // PR #270 重算；2026-11-30 阶段 2 重标 12887.38→12702.03；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(twoCoats.vsPlannedDeltaYuan, 1202.03); // PR #270 重算；2026-11-30 阶段 2 重标 1387.38→1202.03；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(twoCoats.vsOwnerTargetDeltaYuan, 1702.03); // PR #270 重算；2026-11-30 阶段 2 重标 1887.38→1702.03；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
 
   // 对照：不扣洞 = 普通计费面积 + 门窗洞占位（306.695 + 21.509 = 328.204㎡）
   const twoCoatsGross = byId.get('topcoats2_no_deduct')!;
-  assert.equal(twoCoatsGross.areaSqm, 328.204); // PR #270 重算
-  assert.equal(twoCoatsGross.laborYuan, 8205.1); // PR #270：328.204×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 吊顶下调计价面积 −0.114，人工 8278.67→8275.83；2026-11-16 D1 主卧圆角 −0.2146，人工 →8270.45；2026-11-23 通长假梁计价面积 −0.165，人工 →8266.33
-  assert.equal(twoCoatsGross.subtotalYuan, 14585.1); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(twoCoatsGross.areaSqm, 320.254); // PR #270 重算；2026-11-30 阶段 2 重标 328.204→320.254
+  assert.equal(twoCoatsGross.laborYuan, 8006.35); // 2026-11-30 阶段 2 重标：320.254×25（PR #270：328.204×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 吊顶下调计价面积 −0.114，人工 8278.67→8275.83；2026-11-16 D1 主卧圆角 −0.2146，人工 →8270.45；2026-11-23 通长假梁计价面积 −0.165，人工 →8266.33
+  assert.equal(twoCoatsGross.subtotalYuan, 13226.35); // PR #270 重算；2026-11-30 阶段 2 重标 14585.1→13226.35；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
 
   const oneCoat = byId.get('topcoats1_deduct')!;
-  assert.equal(oneCoat.areaSqm, 306.695); // PR #270 重算
+  assert.equal(oneCoat.areaSqm, 299.281); // PR #270 重算；2026-11-30 阶段 2 重标 306.695→299.281
   assert.equal(oneCoat.topcoatBuckets, 3);
   assert.equal(oneCoat.materialYuan, 3480);
-  assert.equal(oneCoat.laborYuan, 7667.38); // PR #270：306.695×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
-  assert.equal(oneCoat.subtotalYuan, 11147.38); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(oneCoat.laborYuan, 7482.03); // 2026-11-30 阶段 2 重标：299.281×25（PR #270：306.695×25；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(oneCoat.subtotalYuan, 10962.03); // PR #270 重算；2026-11-30 阶段 2 重标 11147.38→10962.03；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
 
   const oneCoatGross = byId.get('topcoats1_no_deduct')!;
-  assert.equal(oneCoatGross.areaSqm, 328.204); // PR #270 重算
-  assert.equal(oneCoatGross.subtotalYuan, 12845.1); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(oneCoatGross.areaSqm, 320.254); // PR #270 重算；2026-11-30 阶段 2 重标 328.204→320.254
+  assert.equal(oneCoatGross.subtotalYuan, 11486.35); // PR #270 重算；2026-11-30 阶段 2 重标 12845.1→11486.35；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
 
-  assert.deepEqual(comparison.reconciliation.modeledRangeCny, [11147.38, 14585.1]); // PR #270 重算；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.deepEqual(comparison.reconciliation.modeledRangeCny, [10962.03, 13226.35]); // PR #270 重算；2026-11-30 阶段 2 重标 [11147.38,14585.1]→[10962.03,13226.35]；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
 });
 
 test('paint cost comparison turns an all-in quote into comparable totals', () => {
@@ -682,13 +688,13 @@ test('paint cost comparison turns an all-in quote into comparable totals', () =>
   assert.equal(quote.form, 'turnkey_labor_and_material');
   assert.equal(quote.rateYuanPerSqm, 55);
   // 计价面积取普通计费面积（与默认情景同源：扣门窗洞，且防霉漆窗台不按普通漆计价）
-  assert.equal(quote.areaSqm, 306.695); // PR #270 重算
-  assert.equal(quote.totalYuan, 16868.22);            // 55 × 306.695；2026-11-12 吊顶下调计价面积 −0.114；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁计价面积 −0.165
-  assert.equal(quote.vsPlannedDeltaYuan, 5368.22);    // vs PKG-080 计划 11500；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
-  assert.equal(quote.vsOwnerTargetDeltaYuan, 5868.22); // vs 业主目标 11000；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(quote.areaSqm, 299.281); // PR #270 重算；2026-11-30 阶段 2 重标 306.695→299.281
+  assert.equal(quote.totalYuan, 16460.46);            // 2026-11-30 阶段 2 重标：55 × 299.281（PR #270：55 × 306.695；2026-11-12 吊顶下调计价面积 −0.114；2026-11-16 D1 主卧圆角 −0.2146；2026-11-23 通长假梁计价面积 −0.165
+  assert.equal(quote.vsPlannedDeltaYuan, 4960.46);    // vs PKG-080 计划 11500；2026-11-30 阶段 2 重标 5368.22→4960.46；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
+  assert.equal(quote.vsOwnerTargetDeltaYuan, 5460.46); // vs 业主目标 11000；2026-11-30 阶段 2 重标 5868.22→5460.46；DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12 同上；2026-11-16 D1 同上；2026-11-23 通长假梁 −0.165㎡
   // 与自下而上涂刷模型（2 遍 + 扣洞 = 11218.48）的差额 = 基层/腻子/样品保护的隐含额度
-  assert.equal(quote.vsBrushingModelDeltaYuan, 3980.84); // DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12：17063.86 − 12976.3；2026-11-16 D1：17052.04 − 12970.92；2026-11-23 通长假梁：17042.96 − 12966.80；PR #270：16868.22 − 12887.38
-  assert.equal(quote.impliedAllowanceYuanPerSqm, 12.98); // DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12：4087.56 / 310.252 = 13.17；2026-11-16 D1：4081.12 / 310.037 = 13.16；2026-11-23 通长假梁：4076.16 / 309.872 = 13.15；PR #270：3980.84 / 306.695 = 12.98
+  assert.equal(quote.vsBrushingModelDeltaYuan, 3758.43); // 2026-11-30 阶段 2 重标：16460.46 − 12702.03（DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12：17063.86 − 12976.3；2026-11-16 D1：17052.04 − 12970.92；2026-11-23 通长假梁：17042.96 − 12966.80；PR #270：16868.22 − 12887.38）
+  assert.equal(quote.impliedAllowanceYuanPerSqm, 12.56); // 2026-11-30 阶段 2 重标：3758.43 / 299.281 = 12.56（DEC-2026-10-28-R05 窗帘盒归位后 +1.100㎡；2026-11-12：4087.56 / 310.252 = 13.17；2026-11-16 D1：4081.12 / 310.037 = 13.16；2026-11-23 通长假梁：4076.16 / 309.872 = 13.15；PR #270：3980.84 / 306.695 = 12.98）
   // 覆盖范围/遍数未确认 → 状态显形，且 warning 必须提示
   assert.equal(quote.coverage, 'pending_confirmation');
   assert.equal(quote.coats, 'pending_confirmation');
@@ -710,7 +716,7 @@ test('paint cost comparison surfaces unconfirmed primer assumptions as warnings 
   const netWall = comparison.assumptions.find((a) => a.key === 'net_wall_area_sqm')!;
   assert.equal(netWall.status, 'from_overlay_declaration');
   const doorGap = comparison.assumptions.find((a) => a.key === 'door_gap_area_sqm')!;
-  assert.equal(doorGap.value, 21.509); // PR #270：d_bnw 0.90×2.10→0.98×2.445（2026-11-26 实测），其余随墙段/门位实测调整
+  assert.equal(doorGap.value, 20.973); // 2026-11-30 阶段 2 重标：21.509→20.973（PR #270：d_bnw 0.90×2.10→0.98×2.445（2026-11-26 实测），其余随墙段/门位实测调整）
   const windowGap = comparison.assumptions.find((a) => a.key === 'window_gap_area_sqm')!;
   assert.equal(windowGap.value, 0);
   const laborRate = comparison.assumptions.find((a) => a.key === 'labor_rate_yuan_per_sqm')!;

@@ -237,7 +237,9 @@ describe('shared/schedule-state: 沙箱负例（symlink 农场，锚点文本手
     assert.ok(recipes.has('paint_living_dining_w_cent_south'), '墙涂装带 id 应在册');
     assert.ok(recipes.has('silltile_kitchen_north_bay_front'), '防水台贴砖面 id 应在册');
     assert.ok(recipes.has('skirt_master_bedroom_w_mb_east'), '派生踢脚带 id 应在册');
-    assert.ok(recipes.size >= 100, `配方 id 应 ≥100（18 砖带 + 31 漆带 + 28 窗台面 + 24 派生踢脚），实际 ${recipes.size}`);
+    // 2026-11-30 阶段 2 几何重标：墙砖带 18→17（厨房 ent_west 带随墙线重画合并）、派生踢脚 24→23；
+    // 合计 17 砖带 + 31 漆带 + 28 窗台面 + 23 派生踢脚 = 99，门限随之降到 99。
+    assert.ok(recipes.size >= 99, `配方 id 应 ≥99（17 砖带 + 31 漆带 + 28 窗台面 + 23 派生踢脚），实际 ${recipes.size}`);
     // 宿主对象 id 不在册——否则拦截会误伤合法 targets
     for (const objectId of ['kitchen_north_bay', 'mb.washbasin_cabinet', 'gbath.vanity', 'w_kit_west', 'ceiling_living']) {
       assert.ok(!recipes.has(objectId), `对象 id ${objectId} 不得进配方集合`);

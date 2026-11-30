@@ -56,17 +56,28 @@ test('finish-scope：height 字段是顶面标高不是高度（回归测试）'
   // 2026-11-27 干湿分离放弃后台盆移入内卫南墙，防溅带由 w_gbath_east_open_vanity 迁至
   // w_gbath_south（沿 [0.99,1.68]），竖向数不变；东墙只剩 0.30m 墙裙 + 一段漆到顶，
   // 上下两段漆合并为一段。南墙暂无漆声明（内隔墙双脸待 paint-scope 支持后增补）。
+  // 2026-11-30 阶段 2 几何重标：客卫合并成一整间，旧内卫南墙 w_gbath_south 与开放洗漱区
+  // 短墙 w_gbath_east_open_vanity 已删——防溅带改挂客卫南缘门墙 w_gbath_south_entry
+  // （沿 [0.93,1.65]），东墙漆带合并为单段 paint_guest_bath_w_gbath_east（bottom 0.30 / top 2.80）。
   const input = buildInput();
   const splash = input.walls.find((w) => w.id === 'walltile_gbath_south_vanity_splash');
   assert.ok(splash, '台盆防溅带声明必须存在');
   assert.equal(splash.bottom, 0.77);
   assert.equal(splash.top, 1.1, 'height 是顶面标高：top 必须等于 1.10，不是 0.77+1.10=1.87');
-  const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower');
-  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_upper');
-  assert.ok(lower, '防溅带迁走后客卫东墙只剩一段漆到顶');
+  const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east');
+  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_upper');
+  assert.ok(lower, '客卫东墙只剩一段漆到顶');
   assert.equal(lower.bottom, 0.30);
   assert.equal(lower.top, 2.80);
-  assert.equal(upper, undefined, '防溅带迁走后上下两段漆已合并，上段声明不再存在');
+  assert.equal(upper, undefined, '上下两段漆已合并，上段声明不再存在');
+  // 开放洗漱区短墙 w_gbath_east_open_vanity 已删；B4 把该段漆带改挂到存活的 w_gbath_east 上
+  // （id 保留 _open_vanity_lower 后缀，along 随新墙线重算为 [2.2825,2.6825]），是合法声明，
+  // 不得误删——这里改为断言它确实改挂了存活墙。
+  const movedLower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower');
+  assert.ok(movedLower, '开放洗漱区东墙漆带必须仍存在（改挂存活墙）');
+  assert.equal(movedLower.wall, 'w_gbath_east');
+  assert.deepEqual(movedLower.along, [2.2825, 2.6825]);
+  assert.equal(input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_upper'), undefined, '上段声明仍不存在');
 });
 
 test('finish-scope：双面涂漆合法，跨房间不报', () => {
@@ -345,12 +356,19 @@ test('finish-scope F09：网格飘离墙面 >0.12m → error（弧墙弦中点�
 
 test('finish-scope F09：合法偏移不误报——漆面外偏移 0.068m、台面在 depth/2 处', () => {
   const input = buildInput();
-  // 逐块复算：把判据反向往容差上靠，确认真实配置里最坏的情况也稳稳在 0.12m 内
+  // 逐块复算：把判据反向往容差上靠，确认真实配置里最坏的情况也稳稳在容差内。
+  // 容差按宿主墙解算（shared/finish/rules.ts F09：wallFaceOffset = 半墙厚 + 0.008，再加
+  // MESH_ATTACH_MARGIN 0.05）。2026-11-30 阶段 2 重标后墙厚逐墙声明（最厚 0.38），
+  // 旧的 0.12 门槛只对 120mm 墙成立，改为按最厚墙解算的上界。
+  const maxFaceOffset = Math.max(
+    ...Object.values(input.wallGeometry).map((geometry) => ((geometry.thickness ?? 0.12) / 2) + 0.008),
+  );
+  const worstBound = maxFaceOffset + 0.05;
   const worst = input.sceneMeshes!
     .filter((mesh) => mesh.type === 'paint_region')
     .map((mesh) => ({ id: mesh.objectId, d: distanceToPolylineFor(mesh, input) }))
     .sort((a, b) => b.d - a.d)[0];
-  assert.ok(worst.d <= 0.12, `漆面最大偏移必须 ≤0.12m（PAINT_FACE_OFFSET=0.068），实际 ${worst.d}`);
+  assert.ok(worst.d <= worstBound, `漆面最大偏移必须 ≤${worstBound.toFixed(3)}m（wallFaceOffset + 0.05 余量），实际 ${worst.d}`);
   const issues = validateFinishScope(input).filter((i) => i.code === 'finish.mesh_unattached');
   assert.deepEqual(issues, [], '合法偏移不许误报');
 });

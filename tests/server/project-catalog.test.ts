@@ -150,20 +150,24 @@ describe('ProjectCatalog', () => {
     assert.equal(kitchen.furnishings.placed.filter((p) => p.type === 'kitchen_cabinet_run').length, 3, '北墙两段 + 东墙一段 run 必须在 placed 里');
     // 2026-11-27 量房回填：厨房北墙 w_kit_north 起点 7.20→7.50（x +0.30）、北墙完成面 z −0.15→0.17（z −0.15）；
     // 入户西墙 w_ent_west 10.80→11.11（东段 x +0.31）；阳台 washer 随平台北墙改位 (5.95,1.5)→(6.04,0.35)。
-    assert.ok(at('kitchen_cabinet_run', 8.16, 0.17), 'cabinet_run_north_west 应解在 (8.16, 0.17)');
-    assert.ok(at('kitchen_cabinet_run', 10.24, 0.17), 'cabinet_run_north_east 应解在 (10.24, 0.17)');
-    assert.ok(at('kitchen_cabinet_run', 10.79, 1.275), 'cabinet_run_east 应解在 (10.79, 1.275)');
-    assert.ok(at('kitchen_countertop_bridge', 9.10, 0.17), 'countertop_bridge 应解在 (9.10, 0.17)');
-    assert.ok(at('dishwasher', 9.10, 0.15), 'dishwasher（anchor ← bridge）应解在 (9.10, 0.15)');
-    assert.ok(at('gas_stove', 10.81, 1.5), 'gas_stove（anchor ← east run）应解在 (10.81, 1.5)');
-    assert.ok(at('range_hood', 10.81, 1.5), 'range_hood（anchor ← stove）应解在 (10.81, 1.5)');
-    assert.ok(at('sink', 9.80, 0.15), 'sink（anchor ← NE run）应解在 (9.80, 0.15)');
-    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.35, 0.17), 'ro_purifier（anchor ← NE run）应解在 (10.35, 0.17)');
+    // 2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m，w_kit_north 中线 z −0.15→−1.315、
+    // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
+    assert.ok(at('kitchen_cabinet_run', 8.0605, -0.865), 'cabinet_run_north_west 应解在 (8.0605, −0.865)');
+    assert.ok(at('kitchen_cabinet_run', 10.1205, -0.865), 'cabinet_run_north_east 应解在 (10.1205, −0.865)');
+    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.30), 'cabinet_run_east 应解在 (10.6055, 0.30)');
+    assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.865), 'countertop_bridge 应解在 (8.9805, −0.865)');
+    assert.ok(at('dishwasher', 8.9805, -0.885), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.885)');
+    assert.ok(at('gas_stove', 10.6255, 0.525), 'gas_stove（anchor ← east run）应解在 (10.6255, 0.525)');
+    assert.ok(at('range_hood', 10.6255, 0.525), 'range_hood（anchor ← stove）应解在 (10.6255, 0.525)');
+    assert.ok(at('sink', 9.6805, -0.885), 'sink（anchor ← NE run）应解在 (9.6805, −0.885)');
+    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.1905, -0.865), 'ro_purifier（anchor ← NE run）应解在 (10.1905, −0.865)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.04) && close(p.z, 0.35)), 'washer（墙锚）应解在 (6.04, 0.35)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.04) && close(p.z, 0.35)), 'dryer（anchor ← washer，叠放）应解在 (6.04, 0.35)');
+    // 2026-11-30 阶段 2 几何重标：w_balc_west 中线 x 5.69→5.8005、厚 0.12→0.23，
+    // 东完成面 5.75→5.9155；沿位 0.50 不变 ⇒ 中心 (6.2055, 0.34)。
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.2055) && close(p.z, 0.34)), 'washer（墙锚）应解在 (6.2055, 0.34)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.2055) && close(p.z, 0.34)), 'dryer（anchor ← washer，叠放）应解在 (6.2055, 0.34)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {

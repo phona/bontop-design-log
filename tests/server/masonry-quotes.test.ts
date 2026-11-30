@@ -58,9 +58,11 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   // DEC-2026-10-25-R01 重算后全屋材料桶为干区121.0624 / 湿区6.811，贴砖38.6276㎡（2026-11-12 PR #225：砖带 2.65→2.50，−1.035；2026-11-17 包管盒面 +2.644）。
   // 2026-11-16 量价算法审计 D1：主卧/主卫圆角各 −0.2146㎡，干区 120.8478 / 湿区 6.5964（全精度钉值，圆角闭式解带浮点尾）。
   // 2026-11-27 量房回填：干区 +2.3113（房间干区 +1.7877：客餐厅 +0.39、厨房 +0.57、东南房 −2.05、主卧/书房/西北次卧 +2.89；走廊 extra +0.9246；洗漱区 −0.401）、湿区 +6.3174（主卫 +4.4256、客卫湿区 +1.8918）、贴砖 −0.3721。
-  assert.ok(Math.abs(quantities.floor - 123.159093128088) < 1e-6, `干区地面实测 ${quantities.floor}`);
-  assert.ok(Math.abs(quantities.wet_floor - 12.913843128087985) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
-  assert.ok(Math.abs(quantities.wall_tile - 38.255544706188886) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  // 2026-11-30 阶段 2 几何重标：各房间随新墙线多边形重画，干区 123.1591→127.0427、
+  // 湿区 12.9138→11.4180、贴砖 38.2555→38.7558（全精度钉值，圆角闭式解带浮点尾）。
+  assert.ok(Math.abs(quantities.floor - 127.04272193931838) < 1e-6, `干区地面实测 ${quantities.floor}`);
+  assert.ok(Math.abs(quantities.wet_floor - 11.417997363287835) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
+  assert.ok(Math.abs(quantities.wall_tile - 38.75583638926525) < 1e-6, `贴砖实测 ${quantities.wall_tile}`); // 2026-11-30 阶段 2 几何重标：墙砖带 18→17、sill 随新墙线重画，38.7813→38.7558
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
@@ -152,11 +154,11 @@ test('computeLabor 按三行计价：干区 75、墙砖 50、湿区待报价', (
   const snapshot = new BudgetCalculator(catalog, realRules).calculate(scheme);
   const masonry = snapshot.categories.find((c) => c.key === 'masonry');
   assert.ok(masonry);
-  // round(75 × 123.1591) + round(50 × 38.255544706188886) = 9237 + 1913（DEC-2026-10-25-R01 重算后量；2026-11-12 PR #225 砖带下调 −52；2026-11-16 量价算法审计 D1 主卧圆角 −0.2146㎡，干区人工 −16；2026-11-17 包管盒面 +2.644㎡，人工 +132；2026-11-27 量房回填：干区 +2.3113㎡、贴砖 −0.3721㎡，人工 +155）。
+  // round(75 × 127.04272193931838) + round(50 × 38.75583638926525) = 9528 + 1938（DEC-2026-10-25-R01 重算后量；2026-11-12 PR #225 砖带下调 −52；2026-11-16 量价算法审计 D1 主卧圆角 −0.2146㎡，干区人工 −16；2026-11-17 包管盒面 +2.644㎡，人工 +132；2026-11-27 量房回填：干区 +2.3113㎡、贴砖 −0.3721㎡，人工 +155）。
   // 其中客卫开放洗漱区0.724㎡按木纹砖干区人工计价；湿区费率仍待报价。
   // 阶段 5 口径变更：actual = 已取证材料款 + 人工（不含 candidateActual）。
   // 本 fixture 材料款全未取证 → actual 就是纯人工。
-  assert.equal(masonry.actual, 9237 + 1913, '瓦工人工按费率卡解析价逐行计价（R01 重算）');
+  assert.equal(masonry.actual, 9528 + 1938, '瓦工人工按费率卡解析价逐行计价（R01 重算；2026-11-30 阶段 2 重标：干区 123.1591→127.0427、贴砖 38.2555→38.7558，人工 9237+1913→9528+1938）');
   assert.deepEqual(masonry.pendingLabor, [
     { area: 'wet_floor_tile', quantity: takeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
   ], '湿区必须显形为待报价，而不是按 45 元/㎡ 悄悄计入');

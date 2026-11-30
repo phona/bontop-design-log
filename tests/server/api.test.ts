@@ -151,13 +151,13 @@ elements:
     // C11：欧松板 27～29（verified）+ C7 同级旁证 26～30 + 龙骨按「米价 × 新周长用量」折算 36～45（R01；2026-11-28 业主裁定 B2 走廊吊顶一拆二，共享边计入双方周长，龙骨上界 35～44→36～45）
     assert.equal(res.body.materialPerSqm.min, 98);
     assert.equal(res.body.materialPerSqm.max, 120);
-    // C12 起按施工方分形态口径（边吊 160/米 + 平顶 155/㎡）算额度 → 124.55 元/㎡（2026-11-23 通长假梁后越过参考上限 119；2026-11-27 量房回填后 121.01→124.05；2026-11-28 业主裁定 B2 后 124.05→124.55，参考上限 119→120）
-    // DEC-2026-10-25-R01 重算后石膏板基数 24.267㎡、边吊 21.375m；2026-11-23 通长假梁后基数 25.036㎡、边吊 24.30m；2026-11-27 量房回填后基数 24.7437㎡、边吊 24.03m；2026-11-28 业主裁定 B2 后基数 24.3203㎡、边吊 24.03m。
+    // C12 起按施工方分形态口径（边吊 160/米 + 平顶 155/㎡）算额度 → 124.22 元/㎡（2026-11-23 通长假梁后越过参考上限 119；2026-11-27 量房回填后 121.01→124.05；2026-11-28 业主裁定 B2 后 124.05→124.55，参考上限 119→120；2026-11-30 阶段 2 几何重标 后 124.55→124.22）
+    // DEC-2026-10-25-R01 重算后石膏板基数 24.267㎡、边吊 21.375m；2026-11-23 通长假梁后基数 25.036㎡、边吊 24.30m；2026-11-27 量房回填后基数 24.7437㎡、边吊 24.03m；2026-11-28 业主裁定 B2 后基数 24.3203㎡、边吊 24.03m；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，基数 24.3203→25.5866㎡、边吊 24.03→24.945m。
     assert.equal(res.body.contractor.basis, 'forms');
-    assert.equal(res.body.contractor.allowancePerSqm, 124.55);
+    assert.equal(res.body.contractor.allowancePerSqm, 124.22);
     assert.equal(res.body.contractor.formBreakdown.length, 2);
     assert.equal(res.body.verdict, 'above_range');
-    assert.equal(res.body.slackVsMaxYuanPerSqm, 4.55); // R01 重算；2026-11-23 通长假梁；2026-11-27 量房回填（124.05−119）；2026-11-28 业主裁定 B2（124.55−120）
+    assert.equal(res.body.slackVsMaxYuanPerSqm, 4.22); // 2026-11-30 阶段 2 重标（124.22−120）；R01 重算；2026-11-23 通长假梁；2026-11-27 量房回填（124.05−119）；2026-11-28 业主裁定 B2（124.55−120）
     assert.deepEqual(res.body.ownerOnlyPerSqm, { min: 70, max: 115 });
     assert.ok(res.body.warnings.some((note: string) => note.includes('高于参考上限')),
       'B2 后单位面积额度 124.55 高于参考上限 120，必须报高于区间');
@@ -177,12 +177,12 @@ elements:
     assert.equal(gypsum.basisUsed, 'comparable');
     assert.equal(gypsum.offSpecEvidence.length, 2);
     assert.equal(gypsum.offSpecEvidence[0].sheet_size_m2, 3.6);
-    // 龙骨：逐构件折算 + 边龙骨用量由 takeoff 周长实算（3.15 米每平米，2026-11-23 通长假梁周长 +4.922m；2026-11-16 C-1：阴角周长修正后 2.91→2.88；2026-11-28 业主裁定 B2 走廊吊顶一拆二共享边计入双方周长，总周长 +2.83m，2.98→3.15）
+    // 龙骨：逐构件折算 + 边龙骨用量由 takeoff 周长实算（3.11 米每平米，2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深，总周长与板面基数同步变，3.15→3.11；2026-11-23 通长假梁周长 +4.922m；2026-11-16 C-1：阴角周长修正后 2.91→2.88；2026-11-28 业主裁定 B2 走廊吊顶一拆二共享边计入双方周长，总周长 +2.83m，2.98→3.15）
     const frame = res.body.items.find((item: { id: string }) => item.id === 'lanzhen50_frame');
     assert.equal(frame.basis, 'per_metre_derived');
     assert.equal(frame.derivedComponents.length, 3);
     const edge = frame.derivedComponents.find((c: { component: string }) => c.component === '边龙骨');
-    assert.deepEqual(edge.metresPerSqm, [3.15, 3.15]);
+    assert.deepEqual(edge.metresPerSqm, [3.11, 3.11]);
     assert.equal(edge.usageStatus, 'model_derived_upper_bound');
     assert.equal(frame.perSqm.min, 36);
     assert.equal(frame.perSqm.max, 45);
@@ -193,16 +193,16 @@ elements:
   // C12：施工方其实按「边吊 160 元/米 + 平顶 155 元/㎡」两队计，代码现在能分开算
   it('GET /api/ceiling/quotes 分形态计价：边吊按米、平顶按㎡，总额不再被口径卡住', async () => {
     const res = await request(app).get('/api/ceiling/quotes').expect(200);
-    // 量：边吊长边 24.03m（按米计价，2026-11-23 通长假梁 21.375→24.30；2026-11-27 量房回填 24.30→24.03）、满吊平顶 6.59185㎡（按㎡计价，R01 重算；2026-11-27 量房回填 6.311→7.01525；2026-11-28 业主裁定 B2 主走廊去重叠 0.4234㎡，7.01525→6.59185），
+    // 量：边吊长边 24.945m（按米计价，2026-11-23 通长假梁 21.375→24.30；2026-11-27 量房回填 24.30→24.03；2026-11-30 阶段 2 几何重标 24.03→24.945）、满吊平顶 7.198724950000003㎡（按㎡计价，R01 重算；2026-11-27 量房回填 6.311→7.01525；2026-11-28 业主裁定 B2 主走廊去重叠 0.4234㎡，7.01525→6.59185；2026-11-30 阶段 2 几何重标 6.59185→7.19872），
     // 覆盖不变量用**面积**验：边吊面积 + 平顶面积 = 石膏板净面积（两种单位不许相加）
-    assert.ok(Math.abs(res.body.quantities.gypsum_edge_drop_linear - 24.03) < 1e-9);
-    assert.ok(Math.abs(res.body.quantities.gypsum_flat_sqm - 6.59185) < 1e-9);
+    assert.ok(Math.abs(res.body.quantities.gypsum_edge_drop_linear - 24.945) < 1e-9);
+    assert.ok(Math.abs(res.body.quantities.gypsum_flat_sqm - 7.198724950000003) < 1e-9);
     assert.ok(Math.abs(res.body.takeoff.edgeDropNetAreaM2 + res.body.takeoff.flatNetAreaM2 - res.body.takeoff.gypsumNetAreaM2) < 1e-9);
     assert.deepEqual(res.body.takeoff.unclassifiedPricingFormIds, []);
     const card = res.body.comparison.find((entry: { id: string }) => entry.id === 'owner_turnkey_20261008')!;
-    // 24.03×160 + 6.59185×155 + 17.73×105（窗帘盒 17.85→17.73，2026-11-27 量房回填；2026-11-28 业主裁定 B2 平顶 −0.4234㎡）
-    assert.ok(Math.abs(card.total - (24.03 * 160 + 6.59185 * 155 + 17.73 * 105)) < 1e-6);
-    assert.ok(Math.abs(card.total - 6728.18675) < 1e-6);
+    // 24.945×160 + 7.198724950000003×155 + 17.833×105（窗帘盒 17.85→17.73→17.833，2026-11-27 量房回填、2026-11-30 阶段 2 几何重标；2026-11-28 业主裁定 B2 平顶 −0.4234㎡；2026-11-30 阶段 2 几何重标 边吊 +0.915m、平顶 +0.60687495㎡）
+    assert.ok(Math.abs(card.total - (24.945 * 160 + 7.198724950000003 * 155 + 17.833 * 105)) < 1e-6);
+    assert.ok(Math.abs(card.total - 6979.46736725) < 1e-6);
     assert.deepEqual(card.pendingRows, []);
     // 混合口径的板面行（含厨卫铝扣板）这家不报：超出范围，不算待报价
     assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'aluminum_buckle_sqm']);

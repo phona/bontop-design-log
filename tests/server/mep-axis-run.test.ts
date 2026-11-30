@@ -363,14 +363,18 @@ test('传播实验：热水器锚点东移 0.20m，五条热侧路由跟随、�
   const movedPoints = (id: string) => JSON.parse(moved[id]) as Array<{ x: number; y?: number; z: number }>;
   // balcony：起点与首落点随 heater 东移，x=6.0 以东全不动。
   // 2026-11-27 回填：faucet_balcony_washer 随 w_balc_west 改至 (5.69,0.35)（墙起 z 1.00→-0.15、墙 x 5.60→5.69）。
-  assertPointsClose(movedPoints('water-balcony'), [[7.8, 0.8, 1], [7.8, 0.8, 1.02], [6, 0.8, 1.02], [6, 0.8, 0.35], [5.69, 0.8, 0.35]], 'balcony moved', 1e-9);
+  // 2026-11-30 阶段 2 几何重标：w_balc_west 中线 x 5.69→5.8005、厚 0.12→0.23、北端 z −0.15→−0.16，
+  // 洗衣机落点 (5.69,0.35)→(5.8555,0.34)。
+  assertPointsClose(movedPoints('water-balcony'), [[7.8, 0.8, 1], [7.8, 0.8, 1.02], [6, 0.8, 1.02], [6, 0.8, 0.34], [5.8555, 0.8, 0.34]], 'balcony moved', 1e-9);
   // 两条热干管：起点与 axis_run 落点随 heater 东移，终点（花洒）不动。
   // D4 起末段为 0.82m 纯竖直立管：终点在花洒高 1.00m（平面位同 [2]）。
   // 2026-11-27 回填：shower_mbath 随 w_mbath_south 改至 z=2.555（墙 z 2.86→2.655）；shower_gbath 解算位 (7.50,2.45)。
-  assertPointsClose(movedPoints('water-v1-heater-to-mbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.555], [0.5, 0.18, 2.555], [0.5, 1, 2.555]], 'v1-heater-mbath moved', 1e-9);
-  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.45], [7.5, 0.18, 2.45], [7.5, 1, 2.45]], 'v1-heater-gbath moved', 1e-9);
+  // 2026-11-30 阶段 2 几何重标：w_mbath_south 中线 z 2.655→2.6025、西端 x 0.00→0.1804，shower_mbath 沿位 0.5
+  // 解算 x 0.5→0.6804、z 2.555→2.5100；shower_gbath 随 w_gbath_east 改至 (7.353,2.45)。
+  assertPointsClose(movedPoints('water-v1-heater-to-mbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.51], [0.6804, 0.18, 2.51], [0.6804, 1, 2.51]], 'v1-heater-mbath moved', 1e-9);
+  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.45], [7.353, 0.18, 2.45], [7.353, 1, 2.45]], 'v1-heater-gbath moved', 1e-9);
   // 回水环：axis_run 落点 (0.5,1.0) 不动（to.z 未变），只有终点随 heater 东移。
-  assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.5, 0.35, 2.555], [0.5, 0.35, 1], [7.8, 0.35, 1]], 'v1-recirc-loop moved', 1e-9);
+  assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.6804, 0.35, 2.51], [0.6804, 0.35, 1], [7.8, 0.35, 1]], 'v1-recirc-loop moved', 1e-9); // 2026-11-30 阶段 2 几何重标：起点随 shower_mbath 改至 (0.6804,2.51)
   // 进水需求：axis_run 沿 z 跑、落点 x 取 from.x=7.65 不动，只有终点（热水器）东移。
   assertPointsClose(movedPoints('water-water-heater-inlet-requirement'), [[7.65, 0.18, 0.45], [7.65, 0.18, 1], [7.8, 0.18, 1]], 'heater-inlet moved', 1e-9);
   const restored = waterPoints(resolveMepRoutes(project, realSources));
@@ -379,9 +383,11 @@ test('传播实验：热水器锚点东移 0.20m，五条热侧路由跟随、�
 
 test('传播实验：主卫花洒沿墙东移 0.20m，五条主卫路由起/终点跟随、其余 12 条不动；复原则恢复', () => {
   const baseline = waterPoints(resolveMepRoutes(project, realSources));
+  // 2026-11-30 阶段 2 几何重标：w_mbath_south 西端 x 0.00→0.1804，注入沿位 0.7 的世界位
+  // 由 x=0.7 改为 x=0.8804（基线沿位 0.5 解算 x 0.6804，注入后仍为 +0.20m 东移）。
   const movedPlumbing = movePlumbingPoint('shower_mbath', (entry) => { entry.along = 0.7; });
   // 冷水进口沿位由宿主花洒派生（along_host: shower_mbath -0.15）：本测试只移动宿主，
-  // 冷口与冷干管必须自动跟随 0.20m（沿 0.35→0.55），不手工搬冷口（旧写法两处手搬，
+  // 冷口与冷干管必须自动跟随 0.20m（世界 x 0.6804→0.8804），不手工搬冷口（旧写法两处手搬，
   // 证明不了跟随，Codex major）。
   const movedSources = endpointSourcesFromFacts({ electrical, plumbing: movedPlumbing, ceiling, hvac }, pointWalls, realMountHosts);
   const moved = waterPoints(resolveMepRoutes(project, movedSources));
@@ -392,16 +398,17 @@ test('传播实验：主卫花洒沿墙东移 0.20m，五条主卫路由起/终�
   const movedPoints = (id: string) => JSON.parse(moved[id]) as Array<{ x: number; y?: number; z: number }>;
   // 花洒作 from 的三条：起点东移；落点取 to 坐标的不动，只有 recirc-loop 的落点
   // (0.5,1.0)→(0.7,1.0) 随 from.x 走（axis_run 由游标出发）。
-  assert.ok(Math.abs(movedPoints('water-hot-water-mbath-requirement')[0].x - 0.7) <= 1e-9, 'hot-water-mbath from must follow');
-  assert.ok(Math.abs(movedPoints('water-water-heater-recirc-requirement')[0].x - 0.7) <= 1e-9, 'recirc-requirement from must follow');
-  assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.7, 0.35, 2.555], [0.7, 0.35, 1], [7.6, 0.35, 1]], 'v1-recirc-loop moved', 1e-9); // 2026-11-27 回填：起点 z 随 shower_mbath 墙改至 2.555，终点 x 随 water_heater 改至 7.6
+  assert.ok(Math.abs(movedPoints('water-hot-water-mbath-requirement')[0].x - 0.8804) <= 1e-9, 'hot-water-mbath from must follow');
+  assert.ok(Math.abs(movedPoints('water-water-heater-recirc-requirement')[0].x - 0.8804) <= 1e-9, 'recirc-requirement from must follow');
+  assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.8804, 0.35, 2.51], [0.8804, 0.35, 1], [7.6, 0.35, 1]], 'v1-recirc-loop moved', 1e-9); // 2026-11-27 回填：起点 z 随 shower_mbath 墙改至 2.555；2026-11-30 阶段 2 几何重标：起点改至 (0.8804,2.51)，终点 x 随 water_heater 改至 7.6
   // 花洒作 to 的两条：终点东移，axis_run 落点（取 to.z）不动。
   // D4 起热干管终点为第 4 点（[2] 为 via-x 中间点，花洒平面位；[3] 为立管顶端）。
-  assert.ok(Math.abs(movedPoints('water-v1-heater-to-mbath-hot')[3].x - 0.7) <= 1e-9, 'v1-heater-mbath to must follow');
-  // 冷干管终点为第 5 点：冷进口随花洒同移 0.20m（沿 0.35→0.55），[2] 为 bypass 腿西端、
-  // [3] 为 bypass 腿顶端、[4] 为立管终点，三者 x 均为冷进口沿位。
-  assert.ok(Math.abs(movedPoints('water-v1-entry-to-mbath-cold')[3].x - 0.55) <= 1e-9, 'v1-entry-mbath bypass top must follow cold inlet');
-  assert.ok(Math.abs(movedPoints('water-v1-entry-to-mbath-cold')[4].x - 0.55) <= 1e-9, 'v1-entry-mbath to must follow cold inlet');
+  assert.ok(Math.abs(movedPoints('water-v1-heater-to-mbath-hot')[3].x - 0.8804) <= 1e-9, 'v1-heater-mbath to must follow');
+  // 冷干管终点为第 5 点：冷进口随花洒同移 0.20m（世界 x 0.5304→0.7304），[2] 为 bypass 腿西端、
+  // [3] 为 bypass 腿顶端、[4] 为立管终点，三者 x 均为冷进口沿位（2026-11-30 阶段 2 重标：
+  // w_mbath_south 西端 x 0.00→0.1804，沿位 0.35→0.55 的世界位 0.35→0.55 改为 0.5304→0.7304）。
+  assert.ok(Math.abs(movedPoints('water-v1-entry-to-mbath-cold')[3].x - 0.7304) <= 1e-9, 'v1-entry-mbath bypass top must follow cold inlet');
+  assert.ok(Math.abs(movedPoints('water-v1-entry-to-mbath-cold')[4].x - 0.7304) <= 1e-9, 'v1-entry-mbath to must follow cold inlet');
   const restored = waterPoints(resolveMepRoutes(project, realSources));
   assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
 });

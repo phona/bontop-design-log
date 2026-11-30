@@ -745,9 +745,11 @@ function furnitureWallsWith(wallId: string, segment: WallLike): Map<string, Wall
 describe('移墙跟随（issue #192 第 2 项）', () => {
   it('墙段整体平移 0.10m：本墙点位跟走，别墙点位不动', () => {
     // 2026-11-27 干湿分离放弃：台盆柜与插座由东侧开放区（w_gbath_east_open_vanity）移入内卫南墙。
-    // w_gbath_south 原 (5.69,3.64)→(7.50,3.64)；整段南移 0.10 ⇒ (5.69,3.74)→(7.50,3.74)。
-    const moved = { x1: 5.69, z1: 3.74, x2: 7.50, z2: 3.74 };
-    const walls = pointWallsWith('w_gbath_south', moved);
+    // 2026-11-30 阶段 2 几何重标：旧内卫南墙 w_gbath_south 已删，宿主墙是客卫南缘门墙
+    // w_gbath_south_entry，原 (5.7504,4.0975)→(7.4005,4.0975)；整段南移 0.10 ⇒
+    // (5.7504,4.1975)→(7.4005,4.1975)。
+    const moved = { x1: 5.7504, z1: 4.1975, x2: 7.4005, z2: 4.1975 };
+    const walls = pointWallsWith('w_gbath_south_entry', moved);
 
     const before = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts);
     const after = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts, walls);
@@ -766,8 +768,9 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
 
   it('墙段起点沿墙轴平移 0.10m：along 从新起点量，点位沿墙向跟走、法向不变', () => {
     // 墙段保持方向与长度，仅把起点/终点同时沿 +x 平移 0.10。
-    const moved = { x1: 5.79, z1: 3.64, x2: 7.60, z2: 3.64 };
-    const walls = pointWallsWith('w_gbath_south', moved);
+    // 2026-11-30 阶段 2 重标：宿主墙 w_gbath_south_entry 原 (5.7504,4.0975)→(7.4005,4.0975)。
+    const moved = { x1: 5.8504, z1: 4.0975, x2: 7.5005, z2: 4.0975 };
+    const walls = pointWallsWith('w_gbath_south_entry', moved);
     const before = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts);
     const after = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts, walls);
     assert.ok(before.placement && before.placement.kind === 'wall');
@@ -778,8 +781,11 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
   it('挂墙家具随宿主墙平移；别墙家具不动（robot_dock 已独立墙锚，不再是台盆柜挂载子件）', () => {
     // 2026-11-27 干湿分离放弃：vanity/mirror 随 w_gbath_south；robot_dock 改锚厨房西墙北段 w_vrv_east
     // （2026-11-27 业主裁定由主走廊北墙 w_nw_south 改锚至此），不再是台盆柜的挂载子件——移南墙时 dock 不动，移西墙时 dock 跟走。
-    const moved = { x1: 5.69, z1: 3.74, x2: 7.50, z2: 3.74 };
-    const walls = furnitureWallsWith('w_gbath_south', moved);
+    // 2026-11-30 阶段 2 重标：宿主墙是 w_gbath_south_entry（原 (5.7504,4.0975)→(7.4005,4.0975)），
+    // 整段南移 0.10 ⇒ (5.7504,4.1975)→(7.4005,4.1975)。
+    // 替身段须自带 thickness/line_datum（阶段 1 起按墙解算完成面，缺声明即 fail-closed）。
+    const moved = { x1: 5.7504, z1: 4.1975, x2: 7.4005, z2: 4.1975, thickness: 0.115, line_datum: 'centerline' as const };
+    const walls = furnitureWallsWith('w_gbath_south_entry', moved);
 
     const vanityBefore = resolveFurniturePlacement(furnishingById('gbath.vanity') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
     const vanityAfter = resolveFurniturePlacement(furnishingById('gbath.vanity') as unknown as PlacementItem, walls, baseFurnitureHosts);
@@ -798,8 +804,10 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
     assertXZ(dockAfter.placement, { x: dockBefore.placement.x, z: dockBefore.placement.z }, 'robot_dock 不随台盆柜墙');
 
     // robot_dock 随自己的墙（厨房西墙北段 w_vrv_east，(7.50,−0.15)→(7.50,1.36)）东移 0.10。
-    const kitchenMoved = { x1: 7.60, z1: -0.15, x2: 7.60, z2: 1.36 };
-    const kitchenWalls = furnitureWallsWith('w_vrv_east', kitchenMoved);
+    // 2026-11-30 阶段 2 重标：dock 宿主已由 w_vrv_east 改锚 w_kit_north（沿位 0.28），
+    // 本对照改用 w_kit_north（中线 z=−1.315、厚 0.38）东移 0.10。
+    const kitchenMoved = { x1: 7.5005, z1: -1.315, x2: 11.0855, z2: -1.315, thickness: 0.38, line_datum: 'centerline' as const };
+    const kitchenWalls = furnitureWallsWith('w_kit_north', kitchenMoved);
     const dockKitchenAfter = resolveFurniturePlacement(furnishingById('gbath.robot_dock') as unknown as PlacementItem, kitchenWalls, baseFurnitureHosts);
     assert.ok(dockKitchenAfter.placement);
     assertXZ(dockKitchenAfter.placement, { x: dockBefore.placement.x + 0.10, z: dockBefore.placement.z }, 'robot_dock 随厨房西墙');
@@ -812,11 +820,13 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
   });
 
   it('墙段反向声明（起点终点互换）后 along 仍从新起点顶点量，世界位置随之镜像', () => {
-    // 反向后 (7.50,3.64)→(5.69,3.64)：切向 −x；along 1.10 自 x=7.50 向西 ⇒ x = 6.40（原 6.79）。
+    // 反向后 (7.4005,4.0975)→(5.7504,4.0975)：切向 −x；along 1.055 自 x=7.4005 向西 ⇒ datum x = 6.3455。
     // 期望值由反向后的墙段 + 点位声明当轮算出（与参考实现同口径的向量运算，
-    // 手算 6.40 见上行注释）；断言解算 == 独立复算。
-    const reversed = { id: 'w_gbath_south', x1: 7.50, z1: 3.64, x2: 5.69, z2: 3.64, thickness: 0.12, line_datum: 'centerline' };
-    const walls = pointWallsWith('w_gbath_south', reversed);
+    // 手算值见上行注释）；断言解算 == 独立复算。
+    // 2026-11-30 阶段 2 重标：旧 w_gbath_south 已删，宿主墙是客卫南缘门墙
+    // w_gbath_south_entry（中线 z=4.0975、厚 0.115，sock_gbath_vanity along 1.335→1.055）。
+    const reversed = { id: 'w_gbath_south_entry', x1: 7.4005, z1: 4.0975, x2: 5.7504, z2: 4.0975, thickness: 0.115, line_datum: 'centerline' };
+    const walls = pointWallsWith('w_gbath_south_entry', reversed);
     const point = pointById('sock_gbath_vanity');
     const after = resolvePoint(point, baseMountHosts, walls);
     assert.ok(after.placement && after.placement.kind === 'wall');
@@ -969,10 +979,15 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
 
     const endY = routeDecl.to_height as number;
     // 增量全在 z 向轴跑段（走廊轴东行段的 x 不动，z 向段的末点跟挂载点走）：
-    // z 向轴跑段（viaPoints 倒数第三 → 倒数第二）增量 == 挂载点 z 位移。
-    const zRunBefore = routeBefore.viaPoints[routeBefore.viaPoints.length - 2]!.z - routeBefore.viaPoints[routeBefore.viaPoints.length - 3]!.z;
-    const zRunAfter = routeAfter.viaPoints[routeAfter.viaPoints.length - 2]!.z - routeAfter.viaPoints[routeAfter.viaPoints.length - 3]!.z;
-    assertClose(zRunAfter - zRunBefore, mountAfter.placement.z - mountBefore.placement.z, `${routeId} z 向轴跑段增量 == 挂载点 z 位移`);
+    // z 向轴跑段（viaPoints 倒数第三 → 倒数第二）长度增量 == 挂载点 z 位移的幅值。
+    // 2026-11-30 阶段 2 几何重标：入户半高柜（ld.entry_half_height_cabinet）由绝对
+    // (11.24,4.35) 随门厅重标北移到走廊轴 z=4.6 以北（挂载点 night_living_mid 东脸
+    // z 4.10→4.03），z 向轴跑段的折向由「南折」变成「北折」——段的方向符号翻转，
+    // 但对 routeLength / drawnM 有贡献的是段长 |Δz|，故此处按段长比较，且与挂载点
+    // z 位移的幅值对照（方向由折向决定，不参与增量等式）。
+    const zRunBefore = Math.abs(routeBefore.viaPoints[routeBefore.viaPoints.length - 2]!.z - routeBefore.viaPoints[routeBefore.viaPoints.length - 3]!.z);
+    const zRunAfter = Math.abs(routeAfter.viaPoints[routeAfter.viaPoints.length - 2]!.z - routeAfter.viaPoints[routeAfter.viaPoints.length - 3]!.z);
+    assertClose(zRunAfter - zRunBefore, Math.abs(mountAfter.placement.z - mountBefore.placement.z), `${routeId} z 向轴跑段长度增量 == 挂载点 z 位移幅值`);
     // 末段（末 via → to）改宽前后都是零长：末 via 即 vertical_to 落点，与 to 端点重合。
     const finalBefore = Math.hypot(routeBefore.to.x - lastVia.x, endY - (lastVia.y as number), routeBefore.to.z - lastVia.z);
     const finalAfter = Math.hypot(routeAfter.to.x - lastViaAfter.x, endY - (lastViaAfter.y as number), routeAfter.to.z - lastViaAfter.z);

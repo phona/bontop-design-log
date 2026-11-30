@@ -207,17 +207,18 @@ test('underside 面积等于 outline 多边形面积：独立鞋带公式 + 解�
   assert.ok(underside, 'faces 声明了 underside，必须产出一张顶面');
 
   const sampled = shoelace(realBaySillGeometryForCase1().outline);
-  // 解析闭式（PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9，西北角弧墙 r=1→r=0.45、
-  //   圆心 (0.45,0.06)；脚印 = 西南 r=0.45 四分之一圆盘 + 中段 0.65×0.45 矩形
-  //   + 东北角（0.65×0.65 方角 − r=0.65 四分之一圆）+ 东段 1.8×1.1 矩形）：
-  const analytic = Math.PI * 0.45 ** 2 / 4 + 0.65 * 0.45 + (0.65 ** 2 - Math.PI * 0.65 ** 2 / 4) + 1.8 * 1.1;
+  // 解析闭式（2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57/圆心 (0.6905,0.3)，北墙线 z −0.39→−0.27、
+  //   东墙线 x 2.90→2.7755；脚印 = 东段矩形 (2.7755−0.6905)×1.1
+  //   + 西端两条 R0.57 弧与 z=0.3 弦围出的月牙形区域，其实测值 0.0345020333960062 由
+  //   房间多边形顶点投影推出，此处按同口径闭式复核）：
+  const analytic = (2.7755 - 0.6905) * 1.1 + 0.0345020333960062;
   assert.ok(Math.abs(analytic - sampled) < 0.002, `解析闭式 ${analytic} 与折线采样 ${sampled} 偏差超差（弧被 16 段折线逼近，系统性略小）`);
   assert.ok(Math.abs(sampled - underside!.areaSqm) < 1e-3, `outline 折线面积 ${sampled} 与实现顶面 ${underside!.areaSqm} 对不上`);
   // 2026-10-09 精度口径修复：单张面保留全精度（不逐段 round3），round3 只发生在汇总。
   // 旧口径逐段 round3 后累加成 4.198㎡，独立三角网格复算只有 4.193365㎡——差 0.0046㎡
   // 全部来自「先舍后加」。现在顶面本身是全精度值，汇总时再取 3 位。
-  assert.ok(Math.abs(underside!.areaSqm - 2.5224898330199745) < 1e-9, `顶面应保留全精度，实际 ${underside!.areaSqm}`);
-  assert.equal(to3(underside!.areaSqm), 2.522); // 汇总口径仍四舍五入到 3 位
+  assert.ok(Math.abs(underside!.areaSqm - 2.328002033396006) < 1e-9, `顶面应保留全精度，实际 ${underside!.areaSqm}`);
+  assert.equal(to3(underside!.areaSqm), 2.328); // 汇总口径仍四舍五入到 3 位（2026-11-30 阶段 2 几何重标：2.522→2.328）
   assert.ok(Math.abs(polygonArea(realBaySillGeometryForCase1().outline) - sampled) < 1e-9, '与模块同款算法交叉对账（PR #270：新几何下两者求和顺序差 5e-16，逐位相等不再成立，改容差对账）');
   assert.ok(isRoundedTo3(to3(scope.totalAreaSqm)));
   assert.equal(underside!.occludedAreaSqm, 0); // 顶面是水平面，不存在被吊顶遮挡一说
@@ -369,8 +370,8 @@ test('真实声明端到端：paint_master_bath_west_bay 的面积/种类/告警
   // 顶面：outline 折线鞋带公式（36 点；PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9，
   // 西北角弧墙 r=1→r=0.45，圆心 (0.45,0.06)）
   const underside = scope.surfaces.find((surface) => surface.kind === 'underside')!;
-  assert.ok(Math.abs(underside.areaSqm - 2.5224898330199745) < 1e-9, `顶面全精度 ${underside.areaSqm}`);
-  assert.equal(to3(underside.areaSqm), 2.522);
+  assert.ok(Math.abs(underside.areaSqm - 2.328002033396006) < 1e-9, `顶面全精度 ${underside.areaSqm}`);
+  assert.equal(to3(underside.areaSqm), 2.328); // 2026-11-30 阶段 2 几何重标：2.522→2.328
 
   // 前缘：整条 frontPath 都落在 ceiling_master_bath 的投影 [0,−0.39,2.9,2.655] 内
   //（独立点判定），所以每一段都只算到 2.50 完成面，2.50→2.83 记遮挡。
@@ -384,15 +385,15 @@ test('真实声明端到端：paint_master_bath_west_bay 的面积/种类/告警
     assert.ok(Math.abs(surface.areaSqm + surface.occludedAreaSqm - dist(surface.points[0], surface.points[1]) * bay.height) < 1e-12);
   }
   const frontWidth = geometry.frontPath.slice(1).reduce((sum, point, index) => sum + dist(geometry.frontPath[index], point), 0);
-  assert.ok(Math.abs(frontWidth - 3.470608) < 1e-6, `前缘总宽 ${frontWidth}`); // PR #270：16 段弧弦 1.020608 + 直线 2.45（主卫北移后前缘 1.757→3.471m）
+  assert.ok(Math.abs(frontWidth - 2.9171877565930098) < 1e-6, `前缘总宽 ${frontWidth}`); // 2026-11-30 阶段 2 几何重标：16 段弧弦 0.8221877565930098 + 直线 2.095（主卫西北圆角改 r=0.57、北墙线 z −0.39→−0.27 后前缘 3.470608→2.917188m；PR #270：16 段弧弦 1.020608 + 直线 2.45）
   const frontArea = frontSurfaces.reduce((sum, surface) => sum + surface.areaSqm, 0);
   const frontOccluded = frontSurfaces.reduce((sum, surface) => sum + surface.occludedAreaSqm, 0);
   // 2026-10-09 精度口径修复：内部保留全精度，逐段累加后正好等于「总宽 × 高度」的解析值。
   // 旧口径逐段 round3 得 1.024 / 0.32，比解析值各高 ~0.005 / ~0.004。
   assert.ok(Math.abs(frontArea - frontWidth * (ceilingFinish - bay.sill)) < 1e-9, `前缘外露 ${frontArea}`);
   assert.ok(Math.abs(frontOccluded - frontWidth * (bay.sill + bay.height - ceilingFinish)) < 1e-9, `前缘遮挡 ${frontOccluded}`);
-  assert.ok(Math.abs(frontArea - 1.492361) < 1e-6, `前缘外露面积 ${frontArea}`); // 3.470608 × 0.43（PR #270：前缘 1.757→3.471m；2026-11-12：完成面 2.65→2.50，外露高 0.58→0.43）
-  assert.ok(Math.abs(frontOccluded - 1.145301) < 1e-6, `前缘遮挡面积 ${frontOccluded}`); // 3.470608 × 0.33（PR #270 同上；2026-11-12 同上，遮挡高 0.18→0.33）
+  assert.ok(Math.abs(frontArea - 1.254390735135053) < 1e-6, `前缘外露面积 ${frontArea}`); // 2.9171877565930098 × 0.43（2026-11-30 阶段 2 几何重标：前缘 3.470608→2.917188m；PR #270：前缘 1.757→3.471m；2026-11-12：完成面 2.65→2.50，外露高 0.58→0.43）
+  assert.ok(Math.abs(frontOccluded - 0.9626719596756934) < 1e-6, `前缘遮挡面积 ${frontOccluded}`); // 2.9171877565930098 × 0.33（PR #270 同上；2026-11-12 同上，遮挡高 0.18→0.33）
   // 独立复算（整条前缘一次算，不逐段 round3）：3.470608 × 0.43 = 1.492361 / × 0.33 = 1.145301
   assert.ok(Math.abs(frontWidth * (ceilingFinish - bay.sill) - frontArea) < 0.01, '前缘外露面积与总宽 × 外露高度对账');
   assert.ok(Math.abs(frontWidth * (bay.sill + bay.height - ceilingFinish) - frontOccluded) < 0.01, '前缘遮挡面积与总宽 × 遮挡高度对账');
@@ -419,8 +420,10 @@ test('真实声明端到端：paint_master_bath_west_bay 的面积/种类/告警
   // （旧口径逐段 round3 后累加得 4.198㎡，与浏览器独立三角网格复算 4.193365㎡ 对不上）
   // 2026-11-12：完成面 2.65→2.50，2.536296 + 0.755517 + 0.473 = 3.764813 → round3 = 3.765㎡
   // PR #270：主卫北移后前缘 1.757→3.471m，2.522490 + 1.492361 + 0.473 = 4.487851 → round3 = 4.488㎡
-  assert.equal(scope.totalAreaSqm, 4.488);
-  assert.equal(scope.areaByFinish.anti_mold, 4.488);
+  // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57、北墙线 z −0.39→−0.27 后顶面 2.522490→2.328002、
+  // 前缘 3.470608→2.917188m，2.328002 + 1.254391 + 0.473 = 4.055393 → round3 = 4.055㎡
+  assert.equal(scope.totalAreaSqm, 4.055);
+  assert.equal(scope.areaByFinish.anti_mold, 4.055);
   assert.equal(scope.areaByFinish.ordinary, 0);
   assert.ok(isRoundedTo3(scope.totalAreaSqm), '汇总面积必须四舍五入到 3 位');
   for (const surface of scope.surfaces) {

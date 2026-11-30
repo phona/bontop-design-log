@@ -39,11 +39,16 @@ interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?:
 // 的合成场景只喂 master_bedroom 条目时须含它们，否则健康态即报 wall not found。
 // thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按宿主墙声明解完成面距离
 //（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 与 config 一致。
+// 2026-11-30 阶段 2 几何重标（B6）：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25、
+//   起止 z −0.04..3.75 → −0.27..4.0525（长 4.3225）；w_mb_east 中线 x 4.16→4.2654、厚 0.12→0.21、
+//   起止 z 5.455..9.80 → 5.23..9.61（长 4.38）；w_mbath_south 中线 z 2.655→2.6025、厚 0.12→0.105、
+//   西端 x 0.00→0.1804（长 2.5951）；w_west_upper 中线 x 0.00→0.1804、厚 0.12→0.36、
+//   起止 z 5.455..9.80 → 5.23..9.075（圆角切掉 0.45，长 3.845）。
 const WALLS: Record<string, WallLike> = {
-  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75, thickness: 0.12, line_datum: 'centerline' },
-  w_mb_east: { x1: 4.16, z1: 5.455, x2: 4.16, z2: 9.80, thickness: 0.12, line_datum: 'centerline' },
-  w_mbath_south: { x1: 0.00, z1: 2.655, x2: 2.90, z2: 2.655, thickness: 0.12, line_datum: 'centerline' },
-  w_west_upper: { x1: 0.00, z1: 5.455, x2: 0.00, z2: 9.35, thickness: 0.12, line_datum: 'centerline' },
+  w_mbath_east: { x1: 2.7755, z1: -0.27, x2: 2.7755, z2: 4.0525, thickness: 0.25, line_datum: 'centerline' },
+  w_mb_east: { x1: 4.2654, z1: 5.23, x2: 4.2654, z2: 9.61, thickness: 0.21, line_datum: 'centerline' },
+  w_mbath_south: { x1: 0.1804, z1: 2.6025, x2: 2.7755, z2: 2.6025, thickness: 0.105, line_datum: 'centerline' },
+  w_west_upper: { x1: 0.1804, z1: 5.23, x2: 0.1804, z2: 9.075, thickness: 0.36, line_datum: 'centerline' },
 };
 
 function segments(...ids: string[]): Map<string, WallLike[]> {
@@ -122,13 +127,13 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     }
     // 2026-11-29 阶段 1：全局 WALL_THICKNESS 常量已废，厚度唯一声明住每道墙——
     // 这里实读 config，断言宿主墙带 thickness 0.12 + line_datum centerline（阶段 1 口径）。
-    for (const [id] of Object.entries(WALLS)) {
+    for (const [id, handCopied] of Object.entries(WALLS)) {
       const declared = layout.walls.find((candidate) => candidate.id === id);
       assert.ok(declared, `${id} must exist in model-geometry.yaml`);
-      assert.equal(declared.thickness, 0.12, `${id} must declare thickness: 0.12 (stage 1)`);
+      assert.equal(declared.thickness, handCopied.thickness, `${id} must declare thickness: ${handCopied.thickness} (stage 1: per-wall)`);
       assert.equal(declared.line_datum, 'centerline', `${id} must declare line_datum: centerline (stage 1)`);
     }
-    closeTo(wallFaces(WALLS.w_mbath_east).thickness, 0.12);
+    closeTo(wallFaces(WALLS.w_mbath_east).thickness, 0.25);
   });
 
   it('受影响条目清单已穷尽：这两面墙上只有这 5 件挂墙家具，且 along = 当前锚点 z − 墙起点 z', () => {
@@ -148,12 +153,14 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 反而北移 0.84m；北腿注记仍称中心 6.289 / 止于 6.45，沿位未随墙起点重算（现解算中心
     // 6.194 / 止于 6.355），而南腿已重算（along 1.83→1.79，中心 7.245 与注记一致）。两处
     // 均为「注记未跟墙起点走」的可疑漂移，待裁定；本测试只钉沿墙换算算术，不替注记背书。
+    // 2026-11-30 阶段 2 几何重标：墙起点北移（w_mbath_east z1 −0.04→−0.27、w_mb_east z1 5.455→5.23），
+    // 各件 along 已按新起点重算，世界锚点 z 随之改为下列值（与 config 实读解算一致）。
     const currentAnchorZ: Record<string, number> = {
-      'mb.full_height_cabinet': 2.205,
-      'mb.washbasin_cabinet': 0.535,
-      'bnw.desk': 1.26,
-      'study.seasonal_wardrobe_step_north': 6.194,
-      'study.seasonal_wardrobe_step_south': 7.245,
+      'mb.full_height_cabinet': 2.15,
+      'mb.washbasin_cabinet': 0.475,
+      'bnw.desk': 1.2,
+      'study.seasonal_wardrobe_step_north': 6.249,
+      'study.seasonal_wardrobe_step_south': 7.3,
     };
     const anchored = Object.entries(houseFurnishings()).flatMap(([room, items]) =>
       items
@@ -192,7 +199,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     }
   });
 
-  it('mb_full_height_cabinet：along 2.245 → 中心 (2.5425, 2.205)，包络 x[2.26,2.825] z[1.755,2.655]', () => {
+  it('mb_full_height_cabinet：along 2.42 → 中心 (2.353, 2.15)，包络 x[2.0705,2.6355] z[1.70,2.60]', () => {
     // 手算：along 2.245 自起点顶点 v_bath_ne(2.90,−0.04) 沿墙向北 → 锚点 (2.90, −0.04+2.245=2.205)；
     // 中心 x = 2.90 − 0.06(半墙厚) − 0.015(wall_clearance) − 0.565/2 = 2.5425；
     // 宽 0.90 / 深 0.565 / 总高 2.48 行内声明（issue #116 参数化单点定义；2026-11-27 干湿分离
@@ -203,47 +210,49 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.equal(item.wall, 'w_mbath_east');
     assert.equal(item.wall_side, 'west');
     assert.equal(item.rotation, 270);
-    closeTo(item.along as number, 2.245);
+    closeTo(item.along as number, 2.42);
     assert.equal(item.width, 0.90);
     assert.equal(item.depth, 0.565);
     assert.equal(item.cabinetHeight, 2.48);
     closeTo(item.wall_clearance as number, 0.015);
     const placement = resolveOk(item, segments('w_mbath_east'));
-    closeTo(placement.x, 2.5425);
-    closeTo(placement.z, 2.205);
+    closeTo(placement.x, 2.353);
+    closeTo(placement.z, 2.15);
     const box = worldEnvelope(item, placement.x, placement.z, 0.90, 0.565);
-    closeTo(box.minX, 2.26);
-    closeTo(box.maxX, 2.825);
-    closeTo(box.minZ, 1.755);
-    closeTo(box.maxZ, 2.655);
+    closeTo(box.minX, 2.0705);
+    closeTo(box.maxX, 2.6355);
+    closeTo(box.minZ, 1.70);
+    closeTo(box.maxZ, 2.60);
   });
 
   it('along 自起点顶点沿墙向量起算：墙段反向声明时同一点落在另一端', () => {
-    // 同一锚点世界 z=2.205：正向墙（v_bath_ne→v_bath_s）along 2.245；反向声明则 along 1.545
-    // （墙长 3.79；宽 0.90 的合法域为 [0.450, 3.340]，两值均在域内）。
+    // 同一锚点世界 z=2.15：正向墙（z1=−0.27）along 2.42；反向声明则 along 1.9025
+    // （墙长 4.3225；宽 0.90 的合法域为 [0.450, 3.8725]，两值均在域内）。
     const forward = resolveOk(
-      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 2.245, width: 0.90, depth: 0.565, wall_clearance: 0.015, support: { kind: 'floor' } },
+      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 2.42, width: 0.90, depth: 0.565, wall_clearance: 0.015, support: { kind: 'floor' } },
       segments('w_mbath_east'),
     );
     const reversed = resolveOk(
-      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 1.545, width: 0.90, depth: 0.565, wall_clearance: 0.015, support: { kind: 'floor' } },
+      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 1.9025, width: 0.90, depth: 0.565, wall_clearance: 0.015, support: { kind: 'floor' } },
       // 反向段夹具同样带 thickness/line_datum（2026-11-29 阶段 1：挂墙解算按墙声明）。
-      new Map([['w_mbath_east', [{ x1: 2.90, z1: 3.75, x2: 2.90, z2: -0.04, thickness: 0.12, line_datum: 'centerline' as const }]]]),
+      new Map([['w_mbath_east', [{ x1: 2.7755, z1: 4.0525, x2: 2.7755, z2: -0.27, thickness: 0.25, line_datum: 'centerline' as const }]]]),
     );
-    closeTo(forward.z, 2.205);
-    closeTo(reversed.z, 2.205); // 2.205 = 3.75(起点) − 1.545(along)
+    closeTo(forward.z, 2.15);
+    closeTo(reversed.z, 2.15); // 2.15 = 4.0525(起点) − 1.9025(along)
     closeTo(reversed.x, forward.x);
   });
 
-  it('旧绝对 z 值（3.61 / 3.70）在这两面墙上越界，返回诊断而非静默按绝对坐标解析', () => {
-    // 特例删除前 along 3.61/3.70 是合法绝对 z；删除后它们是越界的沿墙距离（墙长 3.79），
-    // 必须显形——若仍按绝对 z 解析，这里会拿到一个 x≈2.54、z=3.61 的"正常"摆位。
-    // 合法域 = [0 + 半宽, 墙长 − 半宽]：宽 1.38 → [0.690, 3.100]；宽 1.20 → [0.600, 3.190]。
+  it('旧绝对 z 值（3.61 / 3.70 一档）在重标后的墙上是越界沿墙距离，返回诊断而非静默按绝对坐标解析', () => {
+    // 特例删除前 along 3.61/3.70 是合法绝对 z；删除后它们只能按沿墙距离解释。
+    // 2026-11-30 阶段 2 重标：w_mbath_east 长 3.79→4.3225，旧 3.61/3.70 反而落进合法域
+    // （宽 1.38 → [0.690, 3.632]），故本用例的越界探针整体上移到 4.61/4.70
+    // （仍 > 墙长 4.3225，探针语义不变）。
+    // 合法域 = [0 + 半宽, 墙长 − 半宽]：宽 1.38 → [0.690, 3.632]；宽 1.20 → [0.600, 3.722]。
     const cases: Array<{ type: string; along: number; width: number; diagnostic: string }> = [
-      { type: 'mb_vanity_base_cabinet', along: 3.61, width: 1.38, diagnostic: 'wall anchor along=3.61 places furniture outside wall span [0.690, 3.100] on "w_mbath_east"' },
-      { type: 'mb_vanity_lower_board', along: 3.61, width: 1.38, diagnostic: 'wall anchor along=3.61 places furniture outside wall span [0.690, 3.100] on "w_mbath_east"' },
-      { type: 'mb_vanity_main_board', along: 3.61, width: 1.38, diagnostic: 'wall anchor along=3.61 places furniture outside wall span [0.690, 3.100] on "w_mbath_east"' },
-      { type: 'mb_vanity_pvc_box', along: 3.70, width: 1.20, diagnostic: 'wall anchor along=3.7 places furniture outside wall span [0.600, 3.190] on "w_mbath_east"' },
+      { type: 'mb_vanity_base_cabinet', along: 4.61, width: 1.38, diagnostic: 'wall anchor along=4.61 places furniture outside wall span [0.690, 3.632] on "w_mbath_east"' },
+      { type: 'mb_vanity_lower_board', along: 4.61, width: 1.38, diagnostic: 'wall anchor along=4.61 places furniture outside wall span [0.690, 3.632] on "w_mbath_east"' },
+      { type: 'mb_vanity_main_board', along: 4.61, width: 1.38, diagnostic: 'wall anchor along=4.61 places furniture outside wall span [0.690, 3.632] on "w_mbath_east"' },
+      { type: 'mb_vanity_pvc_box', along: 4.70, width: 1.20, diagnostic: 'wall anchor along=4.7 places furniture outside wall span [0.600, 3.722] on "w_mbath_east"' },
     ];
     for (const { type, along, width, diagnostic } of cases) {
       const resolution = resolveFurniturePlacement(
@@ -254,20 +263,20 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       assert.equal(resolution.diagnostic, diagnostic);
     }
     // w_mb_east（原 ABSOLUTE_ALONG_WALLS 的另一员，已无任何家具消费方）同样按沿墙距离解释：
-    // 合法域 = [0.690, 4.345 − 0.690 = 3.655]；电气注释里的绝对 z=8.82 越界。
+    // 合法域 = [0.690, 4.38 − 0.690 = 3.690]；电气注释里的绝对 z=8.82 越界。
     const mbEast = resolveFurniturePlacement(
       { type: 'mb_vanity_base_cabinet', wall: 'w_mb_east', wall_side: 'west', rotation: 270, along: 8.82, width: 1.38, depth: 0.565 },
       segments('w_mb_east'),
     );
     assert.equal(mbEast.placement, null);
-    assert.equal(mbEast.diagnostic, 'wall anchor along=8.82 places furniture outside wall span [0.690, 3.655] on "w_mb_east"');
-    // 合法沿墙距离仍可解：along 2.00 自 v_mb_ne(4.16,5.455) 向南 → z=7.455。
+    assert.equal(mbEast.diagnostic, 'wall anchor along=8.82 places furniture outside wall span [0.690, 3.690] on "w_mb_east"');
+    // 合法沿墙距离仍可解：along 2.00 自 (4.2654,5.23) 向南 → z=7.23。
     const legal = resolveOk(
       { type: 'mb_vanity_base_cabinet', wall: 'w_mb_east', wall_side: 'west', rotation: 270, along: 2.00, width: 1.38, depth: 0.565, support: { kind: 'floor' } },
       segments('w_mb_east'),
     );
-    closeTo(legal.x, 3.8175); // 4.16 − 0.06(半墙厚) − 0 − 0.565/2
-    closeTo(legal.z, 7.455);
+    closeTo(legal.x, 3.8779); // 4.2654 − 0.105(半墙厚) − 0 − 0.565/2
+    closeTo(legal.z, 7.23);
   });
 
   it('DXF：越界 along 令整次导出失败，合法 along 导出改前同一组中心文字坐标', () => {
@@ -293,11 +302,11 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.ok(healthy.dxf.includes(expectedCenterText), '通顶柜中心文字坐标应等于解算摆位的 DXF 换算');
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
-    byId(broken, 'mb.full_height_cabinet').along = 3.61;
+    byId(broken, 'mb.full_height_cabinet').along = 4.61;
     // 1 条 error：通顶柜 along 越界即整次导出失败。
     const brokenResult = buildProjectDxf(dxfInput(broken));
     assert.equal(brokenResult.errors.length, 1);
-    assert.match(brokenResult.errors[0], /master_bath:mb_full_height_cabinet: wall anchor along=3\.61 places furniture outside wall span/);
+    assert.match(brokenResult.errors[0], /master_bath:mb_full_height_cabinet: wall anchor along=4\.61 places furniture outside wall span/);
   });
 
   it('页面（SceneBuilder）：越界 along 进 report.placementDiagnostics，坏件不进场景', () => {
@@ -345,18 +354,18 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(healthy.report.placementDiagnostics, []);
     const cabinet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'mb.full_height_cabinet');
     assert.ok(cabinet, 'healthy config must place mb.full_height_cabinet');
-    closeTo(cabinet!.position.x, 2.5425);
-    closeTo(cabinet!.position.z, 2.205);
+    closeTo(cabinet!.position.x, 2.353);
+    closeTo(cabinet!.position.z, 2.15);
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
-    byId(broken, 'mb.full_height_cabinet').along = 3.61;
+    byId(broken, 'mb.full_height_cabinet').along = 4.61;
     const brokenResult = build(broken);
     // 1 条 = 通顶柜 along 越界。2026-11-13 issue #116 冷凝链退役：链级根因不再产生
     // （wallRun 宿主已删，resolveCondensateChain 返回空几何、无诊断），越界件本身不进场景。
     assert.equal(brokenResult.report.placementDiagnostics.length, 1);
     assert.match(
       brokenResult.report.placementDiagnostics[0],
-      /master_bath:mb_full_height_cabinet: wall anchor along=3\.61 places furniture outside wall span/,
+      /master_bath:mb_full_height_cabinet: wall anchor along=4\.61 places furniture outside wall span/,
     );
     assert.ok(!brokenResult.index.furnitureMeshes.some((group) => group.userData.objectId === 'mb.full_height_cabinet'), '坏件不得静默进场景');
   });
@@ -368,8 +377,8 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     try {
       cpSync(`${ROOT}/config`, join(workspace, 'config'), { recursive: true });
       const mutated = readFileSync(`${ROOT}/config/house.yaml`, 'utf8')
-        .replaceAll('along: 2.245', 'along: 3.61');
-      assert.match(mutated, /along: 3\.61/);
+        .replaceAll('along: 2.42', 'along: 4.61');
+      assert.match(mutated, /along: 4\.61/);
       writeFileSync(join(workspace, 'config', 'house.yaml'), mutated, 'utf8');
 
       const result = spawnSync(
@@ -378,7 +387,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
         { cwd: workspace, encoding: 'utf8' },
       );
       assert.notEqual(result.status, 0, `verify:furniture must fail on out-of-range along\n${result.stdout}\n${result.stderr}`);
-      assert.match(`${result.stdout}${result.stderr}`, /wall anchor along=3\.61 places furniture outside wall span \[0\.450, 3\.340\] on "w_mbath_east"/);
+      assert.match(`${result.stdout}${result.stderr}`, /wall anchor along=4\.61 places furniture outside wall span \[0\.450, 3\.872\] on "w_mbath_east"/);
       assert.match(`${result.stdout}${result.stderr}`, /furniture placement: \d+ error\(s\)/);
     } finally {
       rmSync(workspace, { recursive: true, force: true });

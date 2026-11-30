@@ -33,12 +33,15 @@ const TOL = 0.005;
 const MOVE = 0.20;
 const ROUTE_C = 'strong-power-living-center';
 /**
- * R-S3 裁定（2026-11-14，Option 0；2026-11-26 量房回填改轴）：共享竖井 shaft_entry 的裁定坐标。
+ * R-S3 裁定（2026-11-14，Option 0）：共享竖井 shaft_entry 的裁定坐标。
  * 钉的是裁定（设计决策），不是历史坐标——量房后合法改轴须随新裁定同步更新本常量；
  * 除竖井轴坐标外，其余期望仍从当前配置推导。
  * 2026-11-26 量房回填：配电箱落点 10.80→11.11（随花园西墙东移），轴线 10.74→11.05（= 11.11 − 0.06 jog）。
+ * 2026-11-30 阶段 2 几何重标（B2）：w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，B1 把
+ * 强电箱重挂到墙南端 along 0.02 → 解算 (10.9255,2.43)；竖井随之由 (11.05,2.98) 改到
+ * (10.8655,2.43)（= 10.9255 − 0.06 jog，z 与 from 端点一致，§10.3 R-S3）。
  */
-const RULED_SHAFT = { id: 'shaft_entry', x: 11.05, z: 2.98, y: 0.02 };
+const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.43, y: 0.02 };
 
 function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
@@ -162,8 +165,8 @@ test('C1：中心地插路由关系化——共享竖井只声明一次，解算
   assert.equal(shaft.id, 'shaft_entry');
   // 裁定值独立断言：竖井声明须等于 R-S3 裁定坐标。C1 的逐点等价若全从当前声明推导，
   // shaft.x 误改会双侧同移而测不出（Codex major）——本断言是独立的第二道防线。
-  assert.equal(shaft.x, RULED_SHAFT.x, '竖井 x 须为 R-S3 裁定值 11.05');
-  assert.equal(shaft.z, RULED_SHAFT.z, '竖井 z 须为 R-S3 裁定值 2.98');
+  assert.equal(shaft.x, RULED_SHAFT.x, `竖井 x 须为 R-S3 裁定值 ${RULED_SHAFT.x}`);
+  assert.equal(shaft.z, RULED_SHAFT.z, `竖井 z 须为 R-S3 裁定值 ${RULED_SHAFT.z}`);
   assert.equal(shaft.y, RULED_SHAFT.y, '竖井 y 须为 R-S3 裁定值 0.02');
   for (const id of [ROUTE_C]) {
     const route = all.coordination.routes.find((r) => r.id === id)!;
@@ -419,9 +422,11 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   assert.equal(noShaft.routes.filter((r) => r.unresolved.length === 0).length, noShaft.routes.length - shaftUsers.length, '其余路由不得被牵连');
   assert.deepEqual(noShaft.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort(), shaftUsers.map((r) => r.id).sort(), '受牵连的须恰好是引用该竖井的路由');
 
-  // (2) 共享轴 z 与落点不一致（2.96 vs 2.98）。
+  // (2) 共享轴 z 与落点不一致（2.41 vs 2.43，差 0.020m）。
+  // 2026-11-30 阶段 2 几何重标：from 端点 panel_strong_entry_left 解算 z 3.00→2.43，
+  // 注入的失配值随之由 2.96 改 2.41，保持「差 0.020m」这个反例量级。
   const staleCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  staleCoord.shafts[0].z = 2.96;
+  staleCoord.shafts[0].z = 2.41;
   const stale = resolveMepRoutes(staleCoord, base.sources);
   for (const id of [ROUTE_C]) {
     const r = routeOf(stale, id);
@@ -470,9 +475,12 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   assert.deepEqual(newIds.sort(), shaftUsers.map((r) => r.id).sort(), '新增 unresolved 须恰为引用该竖井的路由（无牵连）');
 
   // (5b) DXF：同一求解失败进装配 errors，该路由折线不进图。
+  // 2026-11-30 阶段 2 几何重标：夹具里的强电箱落点同步到新解算值 (10.9255,2.43)
+  // （w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，along 0.02），否则
+  // from_face_jog 的「竖井 z 须与 from.z 一致」在本夹具里就失配。
   const dxfSources = {
     electrical: [
-      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.8, z: 2.98, height: 1.65 },
+      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.9255, z: 2.43, height: 1.65 },
       { id: 'sock_living_center', room: 'living_dining', type: 'floor_socket', absolute: true, x: 11.0, z: 7.70, height: 0.02 },
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
@@ -494,8 +502,10 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   } as unknown as MepCoordination;
   const brokenDxf = buildProjectDxf({ house: { furnishings: {}, sceneElements: [] }, mep: { coordination: dxfCoord, sources: dxfSources } });
   assert.ok(brokenDxf.errors.some((e) => e.includes(ROUTE_C)), 'DXF errors 须点名失败路由');
-  // 竖井轴 x 的毫米坐标由 R-S3 裁定值派生（11.05 × 1000），不钉手写字面量。
-  const shaftXmm = String(Math.round(RULED_SHAFT.x * 1000));
+  // 竖井轴 x 的毫米坐标由 R-S3 裁定值派生，不钉手写字面量。
+  // 2026-11-30 阶段 2 几何重标：裁定值 11.05→10.8655 已不是整千毫米，故按 DXF 的
+  // 4 位小数格式取串（旧 String(round(x*1000)) 只对整千值成立）。
+  const shaftXmm = (RULED_SHAFT.x * 1000).toFixed(4);
   assert.ok(!brokenDxf.dxf.includes(shaftXmm), 'DXF 不得出失败路由的折线（竖井轴 x 的毫米坐标不得出现）');
   // 健康对照：竖井在表时同一通道出图、errors 为空、折线在图内。
   const healthyCoord = JSON.parse(JSON.stringify(dxfCoord)) as MepCoordination;

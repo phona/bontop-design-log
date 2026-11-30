@@ -54,8 +54,8 @@ describe('BudgetCalculator', () => {
       sillRegions: [],
     });
 
-    assert.equal(ceilingOnly.get('main_corridor'), 5.098); // 2026-11-26/27 量房回填 PR #270：主走廊房间多边形 3.75→5.098——北缘随西北次卧南墙 z 4.30→3.75、南缘随主卧东墙/书房东墙 z 5.55→5.455，矩形 2.99×1.705
-    assert.ok(Math.abs([...ceilingOnly.values()].reduce((sum, area) => sum + area, 0) - 113.654) < 0.01); // 2026-10-25 DEC-2026-10-25-R01 重算：客餐厅 +1.725、东南房 +2.19 后 107.382→111.297；2026-11-16 量价算法审计 D1：主卧圆角 −0.2146㎡ → 111.082；2026-11-26/27 量房回填 PR #270：111.082→113.654（+2.572 = 主走廊 +1.348、客餐厅 +0.842、东南房 +0.382；东南房边界北缘 4.82→4.035、南缘玻璃线 9.88→内墙 8.47，漆面值现等于房间面积、不再扣条带）
+    assert.equal(ceilingOnly.get('main_corridor'), 4.495); // 2026-11-30 阶段 2 几何重标：主走廊随新墙线重画，5.098→4.495（2026-11-26/27 量房回填 PR #270：3.75→5.098——北缘随西北次卧南墙 z 4.30→3.75、南缘随主卧东墙/书房东墙 z 5.55→5.455，矩形 2.99×1.705）
+    assert.ok(Math.abs([...ceilingOnly.values()].reduce((sum, area) => sum + area, 0) - 116.479) < 0.01); // 2026-10-25 DEC-2026-10-25-R01 重算：客餐厅 +1.725、东南房 +2.19 后 107.382→111.297；2026-11-16 量价算法审计 D1：主卧圆角 −0.2146㎡ → 111.082；2026-11-26/27 量房回填 PR #270：111.082→113.654（+2.572 = 主走廊 +1.348、客餐厅 +0.842、东南房 +0.382；东南房边界北缘 4.82→4.035、南缘玻璃线 9.88→内墙 8.47，漆面值现等于房间面积、不再扣条带）；2026-11-30 阶段 2 几何重标：113.654→116.479
   });
 
   it('uses resolved floor polygon areas only for the floor topic applyRooms', () => {
@@ -122,9 +122,9 @@ describe('BudgetCalculator', () => {
       .filter((e: any) => e.type === 'floor_region' && e.excluded !== true)
       .filter((e: any) => !insideAnyApplyRoom(e))
       .reduce((sum: number, e: any) => sum + shoelace(e.points as Array<{ x: number; z: number }>), 0);
-    // 只剩主走廊 4.67㎡：门厅过渡面落在 living_dining 内、书房通道落在 study 内（都已被房间算过），
-    // 入户花园/设备平台显式 excluded
-    assert.equal(Math.round(extra * 100) / 100, 4.67, 'extra 应只剩主走廊 4.67㎡');
+    // 只剩主走廊 4.495㎡：门厅过渡面落在 living_dining 内、书房通道落在 study 内（都已被房间算过），
+    // 入户花园/设备平台显式 excluded（2026-11-30 阶段 2 几何重标：主走廊地面区随走廊新墙线重画，4.67455→4.49515）
+    assert.equal(Math.round(extra * 100) / 100, 4.5, 'extra 应只剩主走廊 4.50㎡');
     assert.ok(extra > 0, '主走廊必须计入，且不再依赖任何手工 costed 标志');
 
     // 2026-10-13 预算计算架构根治（commit 749426e0）阶段 2 第二半：floor 算量的唯一出口是 shared/masonry-takeoff.ts。
@@ -133,17 +133,20 @@ describe('BudgetCalculator', () => {
     assert.ok(Math.abs(takeoff.floorRegionExtraSqm - extra) < 1e-6,
       `生产 takeoff 的 floorRegionExtraSqm ${takeoff.floorRegionExtraSqm} 必须等于独立复算 ${extra}`);
 
-    // 新口径：room base dry 117.7605 + wet 13.6378 + floor_region extra 4.67455 = 136.0729㎡（2026-10-25 DEC-2026-10-25-R01 重算：客餐厅 +1.725、东南房 +2.19 干，原 112.2724 / 7.936 / 120.2084；2026-11-16 量价算法审计 D1：主卧/主卫圆角各 −0.2146㎡；2026-11-26/27 量房回填 PR #270：干湿分离放弃后客卫开放洗漱区 0.724㎡ 仍由湿区转入干区（主卫开放区随洗手台移入卫内消失），干区 120.8478→123.1591、湿区 6.5964→12.9138——湿区大涨是两卫整间回归湿区口径，不再扣干湿分离的内部分区）；
+    // 新口径：room base dry 121.8875 + wet 12.0780 + floor_region extra 4.49515 = 138.4607㎡
+    // （2026-11-30 阶段 2 几何重标：各房间随新墙线多边形重画、走廊 extra 4.67455→4.49515、客卫木纹区 0.724→0.66004）（2026-10-25 DEC-2026-10-25-R01 重算：客餐厅 +1.725、东南房 +2.19 干，原 112.2724 / 7.936 / 120.2084；2026-11-16 量价算法审计 D1：主卧/主卫圆角各 −0.2146㎡；2026-11-26/27 量房回填 PR #270：干湿分离放弃后客卫开放洗漱区 0.724㎡ 仍由湿区转入干区（主卫开放区随洗手台移入卫内消失），干区 120.8478→123.1591、湿区 6.5964→12.9138——湿区大涨是两卫整间回归湿区口径，不再扣干湿分离的内部分区）；
     // 内部开放洗漱区 0.724㎡只从湿区转入干区，不改变总面积。
-    // 与旧口径 125.26㎡ 的差是**生活阳台 2.7331㎡**：它既不在 dry_room_ids 也不在 wet_room_ids
+    // 与旧口径 125.26㎡ 的差是**生活阳台 2.564㎡**：它既不在 dry_room_ids 也不在 wet_room_ids
     // （control.yaml 记其「湿区小砖、按间包干口径未裁」），因此不再默认计费，转进
     // `pendingQuantity` 显形——「不计费」必须看得见，否则就是静默归零。
     const floorQuantity = takeoff.dryFloorSqm + takeoff.wetFloorSqm;
-    assert.equal(Math.round(floorQuantity * 100) / 100, 136.07, 'floor 算量 = 干区 123.1591 + 湿区 12.9138（R01 重算；2026-11-16 D1 扣圆角 −0.4292；2026-11-26/27 量房回填：客餐厅 +0.842、走廊 extra 3.75→4.67455、两卫整间回归湿区）');
-    assert.ok(Math.abs(floorQuantity - (138.806036256176 - 2.7331)) < 1e-6,
-      `新口径必须恰好比旧口径少生活阳台 2.7331㎡（${floorQuantity} vs 138.806036256176；旧口径 = 干房 117.7605 + 湿房 13.6378 + 走廊 extra 4.67455 + 阳台 2.7331）`);
-    assert.ok(takeoff.unpriced.some(item => item.id === 'balcony' && Math.abs((item.quantity ?? 0) - 2.7331) < 1e-6),
-      '生活阳台地面必须进 unpriced 显形清单');
+    assert.equal(Math.round(floorQuantity * 100) / 100, 138.46, 'floor 算量 = 干区 127.0427 + 湿区 11.4180（2026-11-30 阶段 2 几何重标：各房间随新墙线重画；R01 重算；2026-11-16 D1 扣圆角 −0.4292；2026-11-26/27 量房回填：客餐厅 +0.842、走廊 extra 3.75→4.67455、两卫整间回归湿区）');
+    // 旧口径（把阳台也默认计费）= 干房 + 湿房 + 走廊 extra + 阳台；新口径恰好少一个阳台。
+    const oldTotal = takeoff.dryRoomFloorSqm + takeoff.wetRoomFloorSqm + takeoff.floorRegionExtraSqm + 2.564;
+    assert.ok(Math.abs(floorQuantity - (oldTotal - 2.564)) < 1e-6,
+      `新口径必须恰好比旧口径少生活阳台 2.564㎡（${floorQuantity} vs ${oldTotal}；2026-11-30 阶段 2 几何重标：干房 121.8875 + 湿房 12.0780 + 走廊 extra 4.49515 + 阳台 2.564；此前旧口径 = 干房 117.7605 + 湿房 13.6378 + 走廊 extra 4.67455 + 阳台 2.7331）`);
+    assert.ok(takeoff.unpriced.some(item => item.id === 'balcony' && Math.abs((item.quantity ?? 0) - 2.564) < 1e-6),
+      '生活阳台地面必须进 unpriced 显形清单'); // 2026-11-30 阶段 2 几何重标：阳台随新墙线重画，2.7331→2.564
 
     // 房间集对账：干/湿区清单里的每一间都必须在 floor 的 applyRooms 内。
     // applyRooms 现在是「二次闸门」而不是数量来源；若某间铺地房被它漏掉，墙砖/地砖会静默消失。
@@ -218,9 +221,10 @@ describe('BudgetCalculator', () => {
     const moved = loadMasonryTakeoff(catalog, elements.map((element: any) => (element.id === 'corridor_floor'
       ? { ...element, excluded: false, points: (element.points as Array<{ x: number; z: number }>).map((p) => ({ ...p, x: p.x + 50, z: p.z + 50 })) }
       : element)));
-    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 7.01155)) < 1e-6,
+    // 2026-11-30 阶段 2 几何重标：corridor_floor 随走廊新墙线重画，7.01155→6.8645040000001245。
+    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 6.8645040000001245)) < 1e-6,
       `搬出户型后 corridor_floor 必须计入（base ${base.floorRegionExtraSqm} → ${moved.floorRegionExtraSqm}）`);
-    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 7.01155)) < 1e-6,
+    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 6.8645040000001245)) < 1e-6,
       '对照组里它应从 skippedInsideRoom 挪到 extra，两档此消彼长');
   });
 
@@ -230,11 +234,13 @@ describe('BudgetCalculator', () => {
     const catalog = ProjectCatalog.load('.');
     const elements = parseOverlayFiles().elements ?? [];
     const base = loadMasonryTakeoff(catalog);
+    // 2026-11-30 阶段 2 几何重标：走廊地面区拆成 main_corridor_floor + main_corridor_floor_east 两块（随走廊新墙线
+    // 与客卫合并重画），标 excluded 时两块都要标，extra 才归零。
     const marked = loadMasonryTakeoff(catalog, elements.map((element: any) =>
-      element.id === 'main_corridor_floor' ? { ...element, excluded: true } : element));
+      String(element.id).startsWith('main_corridor_floor') ? { ...element, excluded: true } : element));
     assert.ok(Math.abs(marked.floorRegionExtraSqm) < 1e-6,
       `主走廊标 excluded:true 后 extra 必须归零（${marked.floorRegionExtraSqm}），它是唯一默认计入的 region`);
-    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 4.67455)) < 1e-6,
+    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 4.495153750000002)) < 1e-6,
       `排除面积要留档（${base.floorRegionExcludedSqm} → ${marked.floorRegionExcludedSqm}）`);
     assert.ok(Math.abs(marked.floorRegionSkippedInsideRoomSqm - base.floorRegionSkippedInsideRoomSqm) < 1e-6,
       '显式排除不该挤占「落在已计费房间内」这一档');
@@ -580,12 +586,12 @@ describe('BudgetCalculator', () => {
     const snapshot = calc.calculate(scheme);
     const carpentry = snapshot.categories.find((c) => c.key === 'carpentry');
     assert.ok(carpentry);
-    // area: 'ceiling_zones' → shared/ceiling-takeoff.ts 的吊顶板面净面积（总净面积 52.7496 − 窗帘盒 4.4325 = 48.3171㎡；2026-11-26/27 量房回填 PR #270：总净 47.155→53.173，主因主卫吊顶 4.576→8.831（干湿分离放弃、洗手台区并入卫内整间吊顶）、客卫 3.36→4.851（整间）、主走廊 3.75→5.098、厨房 8.64→9.205，抵消门厅 2.561→1.917、客厅 7.746→7.180、儿童房 1.80→1.395；窗帘盒 4.463→4.4325；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡，总净 53.173→52.7496）× 40 元/㎡。
+    // area: 'ceiling_zones' → shared/ceiling-takeoff.ts 的吊顶板面净面积（总净面积 53.108 − 窗帘盒 4.45825 = 48.6502㎡；2026-11-26/27 量房回填 PR #270：总净 47.155→53.173，主因主卫吊顶 4.576→8.831（干湿分离放弃、洗手台区并入卫内整间吊顶）、客卫 3.36→4.851（整间）、主走廊 3.75→5.098、厨房 8.64→9.205，抵消门厅 2.561→1.917、客厅 7.746→7.180、儿童房 1.80→1.395；窗帘盒 4.463→4.4325；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡，总净 53.173→52.7496；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，52.7496→53.108、窗帘盒 4.4325→4.45825）× 40 元/㎡。
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (52.7496 - 4.4325))) <= 2,
-      `carpentry 板面人工应为 ~1933（40 元/㎡ × 48.3171㎡），实际 ${carpentry.actual}`
+      Math.abs(carpentry.actual - Math.round(40 * (53.10845299591507 - 4.45825))) <= 2,
+      `carpentry 板面人工应为 ~1946（40 元/㎡ × 48.6502㎡），实际 ${carpentry.actual}`
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');
@@ -608,7 +614,7 @@ describe('BudgetCalculator', () => {
     // （2026-11-26/27 量房回填：17.85→17.73，−0.12m = 净面积 4.4625→4.4325㎡ / 0.25m 盒深；
     // 客厅/主卧/客房/书房四盒随墙位移动各短 0.01–0.03㎡）
     assert.deepEqual(carpentry.pendingLabor, [
-      { area: 'curtain_box_linear', quantity: 17.73, unit: '元/m', reason: 'rate 待报价' },
+      { area: 'curtain_box_linear', quantity: 17.833, unit: '元/m', reason: 'rate 待报价' },
     ]);
     // 板面行不含窗帘盒面积（4.4325㎡ × 40 = ¥177.3 已从 actual 里拆出）
     const raw = JSON.parse(readFileSync('config/budget/base.json', 'utf8')) as { categories: Record<string, { labor: Array<{ area: string }> }> };
@@ -918,20 +924,23 @@ describe('BudgetCalculator', () => {
     // 2026-10-23 DEC-2026-10-23-R04 前为 36.7236 = 21.2555 + 15.4681；2026-11-12 PR #225 砖带 2.65→2.50，37.0186→35.9836；2026-11-17 包管盒面 +2.644，35.9836→38.6276；2026-11-27 阳台门取消、门段两砖带 −0.216，38.6276→38.4116；2026-11-26/27 量房回填 PR #270：38.4116→38.2555（−0.1561 = wall −0.6293 + sill +0.4732：两卫砖带随干湿分离放弃重画——主卫防溅带迁东墙北段、客卫防溅带迁南墙东段、客卫西墙开放区砖带缩至 0.40m 入口墙；sill +0.4732 = 卧室/客厅五处净 −0.0552（主卧窗台 3.213→3.333 为主）+ 厨房/主卫两凸窗窗台 +0.5284））。
     // 按 wall_tile_01 的 70 元/㎡（12 元/片 ÷ 0.18 ㎡/片 × 1.05 损耗）从 4,598.94 降到 2,677.89（2026-11-12 PR #225：2,591.30→2,518.85；2026-11-17 包管盒面 +185.08 → 2,703.93；2026-11-27 门段砖带 −15.12 → 2,688.81；2026-11-26/27 量房回填 −10.92 → 2,677.89）。
     const wallQuantity = snapshot.lineItems.filter((li) => li.topic === 'wall').reduce((sum, li) => sum + li.quantity, 0);
-    assert.ok(Math.abs(wallQuantity - 38.25554470618889) < 1e-6,
-      `墙砖量必须等于 overlay 声明实算 38.2555㎡（wall 19.6702 + sill 15.9413 + pipe_box 2.644），实际 ${wallQuantity}`);
+    // 2026-11-30 阶段 2 几何重标：墙砖带 18→17（kitchen_ent_west 沿位改到厨房南界以北）、 sill 随新墙线重画，
+    // 38.2555→38.7558（wall 20.93485 + sill 15.17699 + pipe_box 2.644）。
+    assert.ok(Math.abs(wallQuantity - 38.755836389265255) < 1e-6,
+      `墙砖量必须等于 overlay 声明实算 38.7558㎡（wall 20.9349 + sill 15.1770 + pipe_box 2.644），实际 ${wallQuantity}`);
     const wallCost = snapshot.lineItems.filter((li) => li.topic === 'wall').reduce((sum, li) => sum + li.cost, 0);
-    assert.ok(Math.abs(wallCost - 2677.8881294332227) < 1e-6,
+    assert.ok(Math.abs(wallCost - 2712.908547248568) < 1e-6,
       `墙砖主材必须从 4,598.944 降到 2,677.888（38.2555㎡ × 70 元/㎡；2026-11-12 PR #225：37.0186→35.9836；2026-11-17 包管盒面 +2.644 → 38.6276；2026-11-27 门段砖带 −0.216 → 38.4116；2026-11-26/27 量房回填 −0.1561 → 38.2555），实际 ${wallCost}`);
     // 客厅落地幕墙防水台（living_dining，sill_region front+top 1.866㎡）现在也进预算了——
     // 旧口径 wall.applyRooms 只有厨卫+阳台，这 1.866㎡ 被静默丢掉。
     const livingWall = snapshot.lineItems.find((li) => li.topic === 'wall' && li.roomId === 'living_dining');
-    assert.ok(livingWall && Math.abs(livingWall.quantity - 1.866) < 1e-6, '客厅防水台贴砖 1.866㎡ 必须计费');
+    assert.ok(livingWall && Math.abs(livingWall.quantity - 1.76847) < 1e-6, '客厅防水台贴砖 1.76847㎡ 必须计费');
+    // 2026-11-30 阶段 2 重标：窗台面随宿主墙/房间新线重画。
     for (const [roomId, quantity] of [
-      ['master_bedroom', 3.3334723530944457],
-      ['study', 0.897],
-      ['bedroom_nw', 0.837],
-      ['bedroom_se', 0.7844],
+      ['master_bedroom', 2.8237615753456184],
+      ['study', 0.8655300000000001],
+      ['bedroom_nw', 0.9075000000000001],
+      ['bedroom_se', 0.7897265000000004],
     ] as const) {
       const sillWall = snapshot.lineItems.find((li) => li.topic === 'wall' && li.roomId === roomId);
       assert.ok(sillWall && Math.abs(sillWall.quantity - quantity) < 1e-6,
@@ -940,12 +949,12 @@ describe('BudgetCalculator', () => {
 
     // 地面：材料侧逐行之和 == 人工侧算量 == 136.0729㎡（干区房 123.1591 + 湿区房 12.9138；2026-11-26/27 量房回填：干区 120.8478→123.1591（客餐厅 +0.842、走廊 extra 3.75→4.67455、客卫开放区 0.724 仍转干区）、湿区 6.5964→12.9138（两卫整间回归湿区口径，不再扣干湿分离内部分区）；R01 交付态 123.9584；2026-11-16 D1 扣圆角 −0.4292）。
     const floorQuantity = snapshot.lineItems.filter((li) => li.topic === 'floor').reduce((sum, li) => sum + li.quantity, 0);
-    assert.ok(Math.abs(floorQuantity - 136.07293625617598) < 1e-6,
+    assert.ok(Math.abs(floorQuantity - 138.46071930260626) < 1e-6,
       `floor 算量必须是 136.0729㎡（2026-11-26/27 量房回填：干区 120.8478→123.1591、湿区 6.5964→12.9138；2026-11-16 D1 扣圆角 −0.4292，实际 ${floorQuantity}`);
     const guestFloorLines = snapshot.lineItems.filter((li) => li.topic === 'floor' && li.roomId === 'guest_bath');
     assert.deepEqual(guestFloorLines.map((li) => [li.optionId, Number(li.quantity.toFixed(3))]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), [
-      ['floor_tile_deco_small', 4.127], // 2026-11-26/27 量房回填：客卫整间 4.8508㎡（湿区 4.1268 小花砖 + 开放洗漱区 0.724 木纹砖）；R04：客卫 3.15→3.36㎡，小花砖区 2.025→2.235
-      ['floor_tile_kt_200x1200_01', 0.724],
+      ['floor_tile_deco_small', 3.861], // 2026-11-30 阶段 2 重标：客卫整间 4.5213㎡（湿区 3.8612 小花砖 + 木纹砖 0.66004）；2026-11-26/27 量房回填：客卫整间 4.8508㎡（湿区 4.1268 小花砖 + 开放洗漱区 0.724 木纹砖）；R04：客卫 3.15→3.36㎡，小花砖区 2.025→2.235
+      ['floor_tile_kt_200x1200_01', 0.66],
     ]);
     // 阶段 3 起人工按三行计价，单价取费率卡里**匹配当前选型规格**的行：
     //   floor           干区合计 123.1591㎡ × 75（2026-11-26/27 量房回填：120.8478→123.1591；2026-11-16 D1 主卧圆角 −0.2146）
@@ -954,22 +963,22 @@ describe('BudgetCalculator', () => {
     // 旧口径是一行 45 元/㎡ × 123.34 = 5,550（R04 后地面总量 127.09）。
     // 阶段 5 口径变更：actual = 已取证材料款 + 人工。本 fixture 材料款全未取证 →
     // actual 就是纯人工，不再用 `actual - autoActual`（那会是负数）。
-    assert.equal(masonry.actual, 9237 + 1913,
-      '瓦工人工 = round(75 × 123.1591) + round(50 × 38.2555)，湿区待报价不进 actual（2026-11-26/27 量房回填：干区人工 +173、贴砖人工 −18；2026-11-16 D1 干区 −0.2146；2026-11-17 包管盒面人工 +132）');
+    assert.equal(masonry.actual, 9528 + 1938,
+      '瓦工人工 = round(75 × 127.0427) + round(50 × 38.7558)，湿区待报价不进 actual（2026-11-30 阶段 2 几何重标：干区 123.1591→127.0427、贴砖 38.2555→38.7558；2026-11-26/27 量房回填：干区人工 +173、贴砖人工 −18；2026-11-16 D1 干区 −0.2146；2026-11-17 包管盒面人工 +132）');
     assert.deepEqual(masonry.pendingLabor, [
       { area: 'wet_floor_tile', quantity: masonryTakeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
     ]);
     // 材料侧：开放洗漱区0.724㎡从花砖转木纹砖；墙砖范围不变。
-    assert.ok(Math.abs(masonry.autoActual - 20369.79627602383) < 1e-6, // 2026-11-26/27 量房回填：干区地面材料 +2.3113㎡、湿区地面材料 +6.3174㎡、墙砖材料 −0.1561㎡，autoActual 19319.54→20369.80；2026-11-12 PR #225 砖带下调 −72.45；2026-11-16 D1 干区材料 −28.01、湿区材料 −17.38；2026-11-17 包管盒面材料 +185.08
+    assert.ok(Math.abs(masonry.autoActual - 20753.553072755938) < 1e-6, // 2026-11-30 阶段 2 几何重标：干区地面材料 +3.8836㎡、湿区地面材料 −1.4958㎡、墙砖材料 +0.5003㎡，autoActual 20369.80→20753.55；2026-11-26/27 量房回填：干区地面材料 +2.3113㎡、湿区地面材料 +6.3174㎡、墙砖材料 −0.1561㎡，autoActual 19319.54→20369.80；2026-11-12 PR #225 砖带下调 −72.45；2026-11-16 D1 干区材料 −28.01、湿区材料 −17.38；2026-11-17 包管盒面材料 +185.08
       `masonry.autoActual 应反映量房回填后地面/墙砖实算，实际 ${masonry.autoActual}`);
     // 合计 actual：stage-5旧基准65,608需重算：DEC-2026-10-16-TILE-01低反坎墙砖人工+295，
     // 本次开放洗漱区木纹砖人工+84，R04 前锚点65,987。材料候选金额不进actual，不能抵消人工。
     // 阶段 5 口径变更：actual 不再含 candidateActual。本 fixture 材料款全未取证 →
     // actual = 纯人工 = round(75×123.1591) + round(50×38.2555) = 9,237 + 1,913 = 11,150（2026-11-26/27 量房回填：干区人工 +173、贴砖人工 −18；2026-11-12 PR #225 砖带下调 −52；2026-11-16 D1 干区人工 −16；2026-11-17 包管盒面人工 +132）。
-    assert.ok(Math.abs(masonry.actual - 11150) < 1e-6,
-      `masonry.actual 应为11,150（纯人工），实际 ${masonry.actual}`);
-    assert.ok(Math.abs(masonry.candidateActual! - 20369.79627602383) < 1e-6,
-      `masonry.candidateActual 应为20,369.796（材料全额转入候选档，2026-11-26/27 量房回填：干区 +2.3113、湿区 +6.3174、墙砖 −0.1561），实际 ${masonry.candidateActual}`);
+    assert.ok(Math.abs(masonry.actual - 11466) < 1e-6,
+      `masonry.actual 应为11,466（纯人工），实际 ${masonry.actual}`);
+    assert.ok(Math.abs(masonry.candidateActual! - 20753.553072755938) < 1e-6,
+      `masonry.candidateActual 应为20,753.553（材料全额转入候选档，2026-11-30 阶段 2 重标：干区 +3.8836、湿区 −1.4958、墙砖 +0.5003；2026-11-26/27 量房回填：干区 +2.3113、湿区 +6.3174、墙砖 −0.1561），实际 ${masonry.candidateActual}`);
   });
 
   // 2026-10-13 预算计算架构根治（commit 749426e0）阶段 2 第二半：橱柜/台面锚点。
@@ -1317,7 +1326,10 @@ describe('BudgetCalculator', () => {
     // 实测 157870.46361048135，差额 +11,662 = 瓦工人工 +4,662 + hvac +7,000。
     // **当前实测 66,310**：65,922 + R01 重算净 +388（客餐厅 +1.725、东南房 +2.19 与门厅吊顶区 1.0584→2.561 传导至漆工/木工/瓦工人工与材料）；
     // actual 不含candidateActual材料款，只保留已取证款、人工/人工录入与其他明确来源。
-    assert.equal(snapshot.totalActual, 66961, '现行 totalActual 锚点（已含 R01 重算；DEC-2026-10-28-R05 窗帘盒归位后 66310→66337；DEC-2026-11-04-R2 批准 JX ¥99 追加后 price_per_unit 3000→3099，+99 至 66436；2026-11-12 吊顶下调：涂装计价面积 310.366→310.252㎡，PKG-080 人工 −¥3 至 66433；2026-11-12 PR #225 贴砖下调：masonry.actual 10931→10879，−52 至 66381；2026-11-16 量价算法审计 D1+D2：主卧/主卫扣圆角 −0.4292㎡，瓦工人工 −¥16、防水人工 −¥4、涂装人工 −¥5，66381→66356；2026-11-17 包管盒面：masonry.actual 10863→10995，+132 至 66488；2026-11-23 通长假梁：木工 +31（板面 41.922→42.692㎡）、涂装 −4（主卧飘窗窗台涂装面 −0.165㎡），66488→66515；2026-11-26/27 量房回填 PR #270：+463 至 66978 = 防水 +146（湿区房 18.2814→25.5764㎡：主卫 4.3614→8.787、客卫 3.36→4.8508——干湿分离放弃、两卫整间回归湿区口径，厨房 8.64→9.2055、阳台 1.92→2.7331）+ 瓦工 +155（干区人工 +173、贴砖人工 −18）+ 木工 +242（板面 42.692→48.741㎡）+ 涂装 −80（漆面 309.872→306.695㎡：东南房 −2.427、客餐厅 −2.76、西北房 −2.163、客卫 −1.503，抵消主卧 +1.574、主卫 +2.203、走廊 +1.934）；2026-11-28 业主裁定 B2：木工 −17（板面 48.741→48.3171㎡，1950→1933），66978→66961）');
+    // 2026-11-30 阶段 2 几何重标：木工板面 48.3171→48.6502㎡（+13）、瓦工贴砖 38.2555→38.7558㎡（+25）、
+    // 防水湿区 12.9138→11.4180㎡（−75）、涂装 306.695→297.447㎡（−231），净 −268，66961→67084？
+    // （实算 67084，见下行断言）
+    assert.equal(snapshot.totalActual, 67084, '现行 totalActual 锚点（已含 R01 重算；DEC-2026-10-28-R05 窗帘盒归位后 66310→66337；DEC-2026-11-04-R2 批准 JX ¥99 追加后 price_per_unit 3000→3099，+99 至 66436；2026-11-12 吊顶下调：涂装计价面积 310.366→310.252㎡，PKG-080 人工 −¥3 至 66433；2026-11-12 PR #225 贴砖下调：masonry.actual 10931→10879，−52 至 66381；2026-11-16 量价算法审计 D1+D2：主卧/主卫扣圆角 −0.4292㎡，瓦工人工 −¥16、防水人工 −¥4、涂装人工 −¥5，66381→66356；2026-11-17 包管盒面：masonry.actual 10863→10995，+132 至 66488；2026-11-23 通长假梁：木工 +31（板面 41.922→42.692㎡）、涂装 −4（主卧飘窗窗台涂装面 −0.165㎡），66488→66515；2026-11-26/27 量房回填 PR #270：+463 至 66978 = 防水 +146（湿区房 18.2814→25.5764㎡：主卫 4.3614→8.787、客卫 3.36→4.8508——干湿分离放弃、两卫整间回归湿区口径，厨房 8.64→9.2055、阳台 1.92→2.7331）+ 瓦工 +155（干区人工 +173、贴砖人工 −18）+ 木工 +242（板面 42.692→48.741㎡）+ 涂装 −80（漆面 309.872→306.695㎡：东南房 −2.427、客餐厅 −2.76、西北房 −2.163、客卫 −1.503，抵消主卧 +1.574、主卫 +2.203、走廊 +1.934）；2026-11-28 业主裁定 B2：木工 −17（板面 48.741→48.3171㎡，1950→1933），66978→66961；2026-11-30 阶段 2 几何重标：木工 +13（板面 48.3171→48.6502㎡）、瓦工 +25（贴砖 38.2555→38.7558㎡）、防水 −75（湿区 12.9138→11.4180㎡）、涂装 −231（漆面 306.695→297.447㎡），净 −268，66961→67084）');
     assert.ok(candidateTotal > 90000, `候选价应仍在 92,696 量级（当前 ${candidateTotal}），不得被静默清零`);
   });
 

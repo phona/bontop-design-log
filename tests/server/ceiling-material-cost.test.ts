@@ -110,24 +110,24 @@ test('材料合计区间与金额区间 = 各项相加 × takeoff 面积', () =>
   assert.equal(result.materialTotal.min, sumMin);
 });
 
-test('材料额度按施工方分形态口径算：124.55 元/㎡，判定 above_range（C12 修正 C11；R01 重算后基数 24.267㎡；2026-11-23 通长假梁边吊 +2.925m；2026-11-27 量房回填：边吊 24.30→24.03m、平顶 6.311→7.01525㎡、基数 25.0364→24.7437㎡；2026-11-28 业主裁定 B2：平顶 7.01525→6.59185㎡、基数 24.7437→24.3203㎡）', () => {
+test('材料额度按施工方分形态口径算：124.22 元/㎡，判定 above_range（C12 修正 C11；R01 重算后基数 24.267㎡；2026-11-23 通长假梁边吊 +2.925m；2026-11-27 量房回填：边吊 24.30→24.03m、平顶 6.311→7.01525㎡、基数 25.0364→24.7437㎡；2026-11-28 业主裁定 B2：平顶 7.01525→6.59185㎡、基数 24.7437→24.3203㎡；2026-11-30 阶段 2 几何重标：边吊 24.03→24.945m、平顶 6.59185→7.198724950000003㎡、基数 24.3203→25.5866㎡）', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   assert.equal(result.contractor.basis, 'forms');
-  // 边吊 24.03m×160 + 平顶 6.59185㎡×155 = 4,866.54；纯人工 24.03×60 + 6.59185×60 = 1,837.31（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
+  // 边吊 24.945m×160 + 平顶 7.198724950000003㎡×155 = 5,107.00；纯人工 24.945×60 + 7.198724950000003×60 = 1,928.62（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
   const breakdown = result.contractor.formBreakdown!;
   assert.equal(breakdown.length, 2);
   assert.equal(breakdown[0].form, 'edge_drop');
-  assert.equal(breakdown[0].quantity, 24.03);
-  assert.equal(breakdown[0].turnkeyYuan, 3844.8);
-  assert.equal(breakdown[0].materialYuan, 2403);
+  assert.equal(breakdown[0].quantity, 24.95); // 24.945 按 round2 显示（2026-11-30 阶段 2 重标：24.03→24.945）
+  assert.equal(breakdown[0].turnkeyYuan, 3991.2);
+  assert.equal(breakdown[0].materialYuan, 2494.5);
   assert.equal(breakdown[1].form, 'flat');
-  assert.equal(breakdown[1].quantity, 6.59); // 6.59185 按 round2 显示
-  assert.equal(breakdown[1].turnkeyYuan, 1021.74); // R01 重算：6.311×155；量房回填后 7.01525×155；2026-11-28 业主裁定 B2 后 6.59185×155
-  // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 200.10 − 75.55 = 124.55 元/㎡；面积基数与边吊长度随几何口径变，单价不变
-  assert.equal(result.contractor.allowancePerSqm, 124.55);
-  // 2026-11-23 通长假梁：边吊 +2.925m（+468 元）只摊薄 0.770㎡ 石膏板，额度 112.8→121.01，越过参考上限 119；2026-11-27 量房回填：边吊 −0.27m、平顶 +0.70425㎡、基数 −0.29265㎡，额度 121.01→124.05，仍高于上限 119；2026-11-28 业主裁定 B2：平顶 −0.4234㎡、基数 −0.4234㎡，额度 124.05→124.55，参考上限亦随龙骨上界 119→120，仍高于上限
+  assert.equal(breakdown[1].quantity, 7.2); // 7.198724950000003 按 round2 显示
+  assert.equal(breakdown[1].turnkeyYuan, 1115.8); // R01 重算：6.311×155；量房回填后 7.01525×155；2026-11-28 业主裁定 B2 后 6.59185×155；2026-11-30 阶段 2 重标后 7.198724950000003×155
+  // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 199.66 − 75.44 = 124.22 元/㎡；面积基数与边吊长度随几何口径变，单价不变
+  assert.equal(result.contractor.allowancePerSqm, 124.22);
+  // 2026-11-23 通长假梁：边吊 +2.925m（+468 元）只摊薄 0.770㎡ 石膏板，额度 112.8→121.01，越过参考上限 119；2026-11-27 量房回填：边吊 −0.27m、平顶 +0.70425㎡、基数 −0.29265㎡，额度 121.01→124.05，仍高于上限 119；2026-11-28 业主裁定 B2：平顶 −0.4234㎡、基数 −0.4234㎡，额度 124.05→124.55，参考上限亦随龙骨上界 119→120，仍高于上限；2026-11-30 阶段 2 重标：边吊 +0.915m、平顶 +0.60687495㎡、基数 +1.2663㎡，额度 124.55→124.22，仍高于上限
   assert.equal(result.verdict, 'above_range');
-  assert.equal(result.slackVsMaxYuanPerSqm, 4.55); // 124.55 − 120
+  assert.equal(result.slackVsMaxYuanPerSqm, 4.22); // 124.22 − 120
 });
 
 test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额度只有 95', () => {

@@ -158,7 +158,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'study', id: 'study.seasonal_wardrobe_step_south', wall: 'w_mb_east', wall_side: 'east' },
     { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_west', wall_side: 'east' },
     { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
-    { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_lower', wall_side: 'east' },
+    { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
     { room: 'master_bedroom', id: 'mb.dressing_table', wall: 'w_west_upper', wall_side: 'east' },
     { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
   ];
@@ -280,8 +280,11 @@ test('Tier 1 西北卧搁板：搁板沿墙 +0.20m，无跟随，床与衣柜不
 });
 
 test('Tier 1 主卫毛巾：毛巾组沿墙 +0.20m，无跟随，马桶与洗手柜不动', () => {
+  // 2026-11-30 阶段 2 几何重标：宿主墙由 w_west_lower（z 0.06..2.655）改名/重划为
+  // w_west_ap（z 2.55..0.30，中线 x 0→0.1205、厚 0.12→0.238），沿墙向为 −z（自南端
+  // 2.55 向北量）。along +0.20 ⇒ 中心 z −0.20（北移）。
   moveExperiment('master_bath', 'mbath.towel_set', MOVE,
     [],
     ['mbath.toilet', 'mb.washbasin_cabinet', 'mb.dressing_table'],
-    { dx: 0, dz: MOVE });
+    { dx: 0, dz: -MOVE });
 });

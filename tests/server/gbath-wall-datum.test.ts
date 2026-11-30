@@ -3,9 +3,14 @@
 // config/layout/model-geometry.yaml 实读比对，家具条目从 config/house.yaml 实读，
 // 防止本文件的字面输入随配置漂移。
 // 口径：墙线 = 渲染墙盒中心线，完成面 = 线 ± 按墙解算的完成面距离（shared/wall-faces.ts
-// faceDistance；2026-11-29 阶段 1 全墙 thickness 0.12 + centerline → 0.06，与旧全局
-// WALL_THICKNESS 口径逐值相同）；所有 wall/wall_side/along 家具一律从完成面起算
-// （shared/furniture-placement.ts 单一实现）。
+// faceDistance；2026-11-29 阶段 1 起墙厚按每道墙自己的 thickness 声明解算，全局
+// WALL_THICKNESS 常量已废，各墙厚度 0.105–0.38 不等）；所有 wall/wall_side/along
+// 家具一律从完成面起算（shared/furniture-placement.ts 单一实现）。
+// 2026-11-30 阶段 2 几何重标（B6）：客卫合并成一整间（矩形 x 5.7504..7.4005 × z 1.3575..4.0975），
+// 旧 w_gbath_south / open_gbath_inner / w_gbath_east_open_vanity / w_gbath_west_open_vanity
+// 已删，台盆/镜柜宿主改挂客卫南缘门墙 w_gbath_south_entry；主卫东墙 w_mbath_east 中线
+// x 2.90→2.7755、厚 0.12→0.25、起止 z −0.04..3.75 → −0.27..4.0525。手抄几何与全部
+// 包络期望值随之重算（算式见各断言旁注释）。
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,17 +21,14 @@ import type { FurnishingItem, VertexLayoutYaml } from '../../shared/types.js';
 
 interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }
 
-// 手抄 config/layout/model-geometry.yaml 的五面宿主墙几何（下方有实读一致性断言）。
-// 2026-11-27 干湿分离放弃：两卫洗漱件移入内卫，宿主墙由开放区短墙改为内卫南/西墙；
-// 主卫通顶柜随之贴 w_mbath_east（墙线 2.60→2.90、起止随量房回填）。
-// thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按宿主墙声明解完成面距离，
-// 无声明的墙 fail-closed 拒解；0.12 + centerline 与 config 现网声明一致。
+// 手抄 config/layout/model-geometry.yaml 的宿主墙几何（下方有实读一致性断言）。
+// 2026-11-30 阶段 2 重标后：旧内卫南墙 w_gbath_south 与两段 _open_vanity 墙已删；
+// 台盆/镜柜宿主是客卫南缘门墙 w_gbath_south_entry；主卫通顶柜仍贴 w_mbath_east 西脸。
+// thickness/line_datum：挂墙解算按宿主墙声明解完成面距离，无声明的墙 fail-closed 拒解。
 const WALLS: Record<string, WallLike> = {
-  w_gbath_east_open_vanity: { x1: 7.50, z1: 3.64, x2: 7.50, z2: 4.04, thickness: 0.12, line_datum: 'centerline' },
-  w_gbath_west_open_vanity: { x1: 5.69, z1: 3.64, x2: 5.69, z2: 4.04, thickness: 0.12, line_datum: 'centerline' },
-  w_gbath_south: { x1: 5.69, z1: 3.64, x2: 7.50, z2: 3.64, thickness: 0.12, line_datum: 'centerline' },
-  w_gbath_west: { x1: 5.69, z1: 1.36, x2: 5.69, z2: 3.64, thickness: 0.12, line_datum: 'centerline' },
-  w_mbath_east: { x1: 2.90, z1: -0.04, x2: 2.90, z2: 3.75, thickness: 0.12, line_datum: 'centerline' },
+  w_gbath_south_entry: { x1: 5.7504, z1: 4.0975, x2: 7.4005, z2: 4.0975, thickness: 0.115, line_datum: 'centerline' },
+  w_gbath_west: { x1: 5.7504, z1: 1.3575, x2: 5.7504, z2: 4.0525, thickness: 0.13, line_datum: 'centerline' },
+  w_mbath_east: { x1: 2.7755, z1: -0.27, x2: 2.7755, z2: 4.0525, thickness: 0.25, line_datum: 'centerline' },
 };
 const SEGMENTS = new Map(Object.entries(WALLS).map(([id, wall]) => [id, [wall]]));
 
@@ -51,14 +53,15 @@ function guestBathItem(id: string): FurnishingItem {
 }
 
 describe('gbath wall datum (2026-11-06 口径 A)', () => {
-  it('config 每道墙都声明 thickness 0.12 + line_datum centerline（2026-11-29 阶段 1：墙厚按墙声明，全局常量已废）', () => {
-    // 旧断言「WALL_THICKNESS == 0.12」随全局常量删除改写：厚度唯一声明住 config 每道墙
-    // （suppressed 豁免只是「可缺省」，现网 17 道玻璃/栏杆线也全部带 0.12 + centerline，
-    // 否则沿玻璃线定位的家具/洞口清宽解不出）。阶段 2 翻转时这里逐墙改。
+  it('config 每道墙都声明 line_datum centerline + 自己的 thickness（2026-11-29 阶段 1：墙厚按墙声明，全局常量已废）', () => {
+    // 旧断言「每道墙 thickness == 0.12」随全局常量删除改写：厚度唯一声明住 config 每道墙，
+    // 各墙厚度 0.105–0.38 不等（2026-11-30 阶段 2 按参照逐墙回填），所以这里只断「必须显式
+    // 声明一个正数厚度 + centerline 线别」；具体数值由下面的手抄实读一致性断言逐墙钉住。
     const layout = resolveLayout(loadYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
     assert.ok(layout.walls.length > 0);
     for (const wall of layout.walls) {
-      assert.equal(wall.thickness, 0.12, `${wall.id} must declare thickness: 0.12 (stage 1)`);
+      assert.ok(typeof wall.thickness === 'number' && Number.isFinite(wall.thickness) && wall.thickness > 0,
+        `${wall.id} must declare a positive thickness (stage 1: per-wall, got ${wall.thickness})`);
       assert.equal(wall.line_datum, 'centerline', `${wall.id} must declare line_datum: centerline (stage 1)`);
     }
   });
@@ -70,7 +73,7 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
       const declared = layout.walls.find((candidate) => candidate.id === id);
       assert.ok(declared, `${id} must exist in model-geometry.yaml`);
       assert.equal(declared.line_datum, 'centerline', `${id} must declare line_datum: centerline`);
-      assert.equal(declared.thickness, 0.12, `${id} must declare thickness: 0.12`);
+      assert.equal(declared.thickness, wall.thickness, `${id} must declare thickness: ${wall.thickness}`);
       closeTo(declared.x1, wall.x1);
       closeTo(declared.z1, wall.z1);
       closeTo(declared.x2, wall.x2);
@@ -78,71 +81,77 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     }
   });
 
-  it('vanity is anchored to the datum finish face: center (7.025, 3.43), envelope x[6.68,7.37] z[3.28,3.58]', () => {
-    // 2026-11-27 干湿分离放弃 + 业主裁定接受窄深柜：vanity 移入内卫南墙内侧东段（w_gbath_south 北脸），
-    // vanity_layout 0.69×0.30。手算：中心 x = 5.69(墙段西端) + 1.335(along) = 7.025；
-    // 中心 z = 3.64(墙线) − 0.06(半墙厚) − 0.0(clearance) − 0.30/2 = 3.43，宽 0.69 → x[6.68,7.37]，深 0.30 → z[3.28,3.58]。
+  it('vanity is anchored to the datum finish face: center (7.0404, 3.89), envelope x[6.6954,7.3854] z[3.74,4.04]', () => {
+    // 2026-11-30 阶段 2 几何重标：客卫合并成一间，旧内卫南墙 w_gbath_south 已删，vanity 移挂
+    // 客卫南缘门墙 w_gbath_south_entry 北脸（along 1.335→1.29），vanity_layout 0.69×0.30。
+    // 手算：中心 x = 5.7504(墙段西端) + 1.29(along) = 7.0404；
+    // 中心 z = 4.0975(墙线) − 0.0575(半墙厚 0.115) − 0.0(clearance) − 0.30/2 = 3.89，
+    // 宽 0.69 → x[6.6954,7.3854]，深 0.30 → z[3.74,4.04]。
     const vanity = guestBathItem('gbath.vanity');
     assert.equal(vanity.x, undefined, 'vanity must not declare absolute x (issue #98 PR-3)');
     assert.equal(vanity.z, undefined, 'vanity must not declare absolute z (issue #98 PR-3)');
-    assert.equal(vanity.wall, 'w_gbath_south');
+    assert.equal(vanity.wall, 'w_gbath_south_entry');
     assert.equal(vanity.wall_side, 'north');
-    closeTo(vanity.along as number, 1.335);
+    closeTo(vanity.along as number, 1.29);
     const placement = resolve(vanity);
-    closeTo(placement.x, 7.025);
-    closeTo(placement.z, 3.43);
-    closeTo(placement.z + 0.30 / 2, 3.58); // 背面（rotation=180，depth 沿世界 z，北向贴完成面）
-    closeTo(placement.z - 0.30 / 2, 3.28); // 正面
-    closeTo(placement.x - 0.69 / 2, 6.68); // 西端
-    closeTo(placement.x + 0.69 / 2, 7.37); // 东端
+    closeTo(placement.x, 7.0404);
+    closeTo(placement.z, 3.89);
+    closeTo(placement.z + 0.30 / 2, 4.04); // 背面（rotation=180，depth 沿世界 z，北向贴完成面）
+    closeTo(placement.z - 0.30 / 2, 3.74); // 正面
+    closeTo(placement.x - 0.69 / 2, 6.6954); // 西端
+    closeTo(placement.x + 0.69 / 2, 7.3854); // 东端
   });
 
-  it('mirror_cabinet_gbath back face lands on the finish face 3.58 (was on the east open-vanity wall)', () => {
-    // 2026-11-27 干湿分离放弃：镜柜随台盆移入内卫南墙内侧（w_gbath_south 北脸，沿位 1.335 对齐台盆轴线）。
-    // 手算：中心 x = 5.69 + 1.335 = 7.025；中心 z = 3.64 − 0.06(半墙厚) − 0.0(clearance) − 0.14/2 = 3.51；
-    // 背面 = 3.51 + 0.07 = 3.58；宽 0.66 → x[6.695,7.355]。
+  it('mirror_cabinet_gbath back face lands on the finish face 4.04 (was on the east open-vanity wall)', () => {
+    // 2026-11-30 阶段 2 几何重标：镜柜随台盆移挂客卫南缘门墙 w_gbath_south_entry 北脸，along 1.29 对齐台盆轴线。
+    // 手算：中心 x = 5.7504 + 1.29 = 7.0404；中心 z = 4.0975 − 0.0575(半墙厚) − 0.0(clearance) − 0.14/2 = 3.97；
+    // 背面 = 3.97 + 0.07 = 4.04；宽 0.66 → x[6.7104,7.3704]。
     const mirror = guestBathItem('gbath.mirror_cabinet');
-    assert.equal(mirror.wall, 'w_gbath_south');
+    assert.equal(mirror.wall, 'w_gbath_south_entry');
     assert.equal(mirror.wall_side, 'north');
-    closeTo(mirror.along as number, 1.335);
+    closeTo(mirror.along as number, 1.29);
     const placement = resolve(mirror);
-    closeTo(placement.x, 7.025);
-    closeTo(placement.z, 3.51);
-    closeTo(placement.z + 0.14 / 2, 3.58); // 背面贴完成面，不再穿渲染墙盒
-    closeTo(placement.z - 0.14 / 2, 3.44);
-    closeTo(placement.x - 0.66 / 2, 6.695);
-    closeTo(placement.x + 0.66 / 2, 7.355);
+    closeTo(placement.x, 7.0404);
+    closeTo(placement.z, 3.97);
+    closeTo(placement.z + 0.14 / 2, 4.04); // 背面贴完成面，不再穿渲染墙盒
+    closeTo(placement.z - 0.14 / 2, 3.90);
+    closeTo(placement.x - 0.66 / 2, 6.7104);
+    closeTo(placement.x + 0.66 / 2, 7.3704);
   });
 
-  it('towel_set back face lands on the west wall finish face 5.79 (was heated_towel_rack on the open-vanity wall)', () => {
+  it('towel_set back face lands on the west wall finish face 5.8554 (was heated_towel_rack on the open-vanity wall)', () => {
     // 2026-11-27 业主裁定撤电热毛巾架：改普通毛巾架落淋浴区西墙（w_gbath_west 东脸，沿位 1.25）。
-    // 手算：中心 x = 5.69 + 0.06(半墙厚) + 0.04(clearance) + 0.28/2 = 5.93；
-    // 背面 = 5.93 − 0.14 = 5.79；沿位 1.25 → z = 1.36 + 1.25 = 2.61，宽 0.04 → z[2.59,2.63]。
+    // 2026-11-30 阶段 2 重标：w_gbath_west 中线 x 5.69→5.7504、厚 0.12→0.13、北端 z 1.36→1.3575。
+    // 手算：中心 x = 5.7504 + 0.065(半墙厚) + 0.04(clearance) + 0.28/2 = 5.9954；
+    // 背面 = 5.9954 − 0.14 = 5.8554；沿位 1.25 → z = 1.3575 + 1.25 = 2.6075，宽 0.04 → z[2.5875,2.6275]。
     const towel = guestBathItem('gbath.towel_set');
     assert.equal(towel.wall, 'w_gbath_west');
     assert.equal(towel.wall_side, 'east');
     closeTo(towel.along as number, 1.25);
     const placement = resolve(towel);
-    closeTo(placement.x, 5.93);
-    closeTo(placement.z, 2.61);
-    closeTo(placement.x - 0.28 / 2, 5.79); // 背面贴完成面，不再穿渲染墙盒
-    closeTo(placement.x + 0.28 / 2, 6.07);
-    closeTo(placement.z - 0.04 / 2, 2.59);
-    closeTo(placement.z + 0.04 / 2, 2.63);
+    closeTo(placement.x, 5.9954);
+    closeTo(placement.z, 2.6075);
+    closeTo(placement.x - 0.28 / 2, 5.8554); // 背面贴完成面，不再穿渲染墙盒
+    closeTo(placement.x + 0.28 / 2, 6.1354);
+    closeTo(placement.z - 0.04 / 2, 2.5875);
+    closeTo(placement.z + 0.04 / 2, 2.6275);
   });
 
-  it('master mb_vanity_base_cabinet placement is unchanged by the datum refactor', () => {
-    // 2026-11-27 干湿分离放弃：通顶柜移入主卫、贴 w_mbath_east 西脸，沿位 2.245、宽 0.90、深 0.565、柜高 2.48。
-    // 手算：中心 x = 2.90 − 0.06(半墙厚) − 0.015(clearance) − 0.565/2 = 2.5425；
-    // 沿位 2.245 自墙段起点 (2.90,−0.04) 向北量 → z = −0.04 + 2.245 = 2.205；宽 0.90 → z[1.755,2.655]。
+  it('master mb_vanity_base_cabinet placement follows the re-anchored w_mbath_east (stage 2)', () => {
+    // 2026-11-30 阶段 2 重标：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25、南端 z −0.04→−0.27，
+    // config 里通顶柜沿位 2.245→2.42（保持「柜北缘离北玻璃完成面 0.10m」原间距）。本夹具与
+    // house.yaml 实读同值，几何推导本身（完成面 + clearance + 半深）不变。
+    // 手算：西完成面 = 2.7755 − 0.125(半墙厚) = 2.6505；
+    // 中心 x = 2.6505 − 0.015(clearance) − 0.565/2 = 2.353；
+    // 沿位 2.42 自墙段起点 (2.7755,−0.27) 向北量 → z = −0.27 + 2.42 = 2.15；宽 0.90 → z[1.70,2.60]。
     const placement = resolve(
-      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 2.245, wall_clearance: 0.015, support: { kind: 'floor' } },
+      { type: 'mb_vanity_base_cabinet', wall: 'w_mbath_east', wall_side: 'west', rotation: 270, along: 2.42, wall_clearance: 0.015, support: { kind: 'floor' } },
     );
-    closeTo(placement.x, 2.5425);
-    closeTo(placement.z, 2.205);
-    closeTo(placement.x + 0.565 / 2, 2.825); // 背面（完成面 2.84 前 15mm 退让）
-    closeTo(placement.x - 0.565 / 2, 2.26);
-    closeTo(placement.z - 0.90 / 2, 1.755);
-    closeTo(placement.z + 0.90 / 2, 2.655);
+    closeTo(placement.x, 2.353);
+    closeTo(placement.z, 2.15);
+    closeTo(placement.x + 0.565 / 2, 2.6355); // 背面（完成面 2.6505 前 15mm 退让）
+    closeTo(placement.x - 0.565 / 2, 2.0705);
+    closeTo(placement.z - 0.90 / 2, 1.70);
+    closeTo(placement.z + 0.90 / 2, 2.60);
   });
 });
