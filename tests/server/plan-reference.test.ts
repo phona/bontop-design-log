@@ -368,50 +368,172 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(roomRows.every((r) => r.status !== 'error'), `近似房间的行不能是 error：${JSON.stringify(roomRows)}`);
   });
 
-  it('映射 null 的参照 id 进 unmapped 并计 error；kind: new 只记「模型里还没有」不计 error', () => {
-    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    // 真实映射里写 null 的 6 个（w_be_north_w 2026-11-30 复核 finding 3 后按口径映到 w_be_north，不再 null）
-    const nullIds = ['w_ent_door_wall', 'w_kit_west', 'w_kit_south', 'w_part_a', 'w_part_b', 'g_west_platform'];
-    assert.deepEqual(report.layer2.unmapped.map((u) => u.refId).sort(), [...nullIds].sort());
-    // kind: new 的 2 墙 + 2 洞口
-    assert.equal(report.layer2.pending.length, 4);
-    for (const p of report.layer2.pending) assert.ok(/新砌|kind: new|w_st_north|w_mb_door_jamb/.test(p), p);
-    // unmapped 在 issues 里是 error
-    assert.equal(report.layer2.issues.filter((i) => i.code === 'unmapped').length, nullIds.length);
+  it('模型房间中线的冗余共线顶点先规范化，T 形端头按 corner 段丢弃', () => {
+    const referenceText = [
+      'version: 1',
+      'frame: { to_model: { dx: 0, dz: 0 } }',
+      'glass: {}',
+      'walls:',
+      '  w_north: { axis: ew, centre: 0, thickness: 200, span: [0, 4000], kind: solid }',
+      '  w_east: { axis: ns, centre: 4000, thickness: 200, span: [0, 3000], kind: solid }',
+      '  w_south: { axis: ew, centre: 3000, thickness: 200, span: [0, 4000], kind: solid }',
+      '  w_west: { axis: ns, centre: 0, thickness: 200, span: [0, 2800], kind: solid }',
+      'openings: {}',
+      'rooms:',
+      '  r1:',
+      '    centreline_polygon_mm: [[0, 0], [4000, 0], [4000, 3000], [0, 3000]]',
+      'clear:',
+      '  r1: { x: [100, 3900], z: [100, 2900] }',
+    ].join('\n');
+    const mapText = 'walls: { w_north: [w_north], w_east: [w_east], w_south: [w_south], w_west: [w_west] }\nglass: {}\nopenings: {}\nrooms: { r1: r1 }';
+    const layoutYaml = {
+      version: '2.0', unit: 'm', scale: 0.001, origin: { x: 0, z: 0 },
+      vertices: [
+        { id: 'v_sw', x: 0, z: 0 }, { id: 'v_se', x: 4, z: 0 }, { id: 'v_ne', x: 4, z: 3 },
+        { id: 'v_nw', x: 0, z: 3 }, { id: 'v_mid', x: 0, z: 2.8 },
+      ],
+      rooms: [{ id: 'r1', name: 'r1', boundary: ['v_sw', 'v_se', 'v_ne', 'v_nw', 'v_mid'], height: 3, type: 'private' }],
+      walls: [
+        { id: 'w_north', from: 'v_sw', to: 'v_se', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_east', from: 'v_se', to: 'v_ne', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_south', from: 'v_ne', to: 'v_nw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_west', from: 'v_mid', to: 'v_sw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+      ],
+    } as unknown as VertexLayoutYaml;
+    const report = runPlanReference({ referenceText, mapText, layoutYaml });
+    assert.equal(report.layer1.counts.errors, 0, JSON.stringify(report.layer1.issues));
+    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
+    const width = report.layer2.rows.find((r) => r.kind === 'room' && r.metric === 'clearWidth');
+    assert.ok(width && width.status === 'ok', JSON.stringify(width));
   });
 
-  it('真实模型对真实参照：第二层有 error（几何重标完成前是红的，这是预期）', () => {
+  it('模型两间之间无墙的共用边按反向覆盖判 open，不报未宿主', () => {
+    const referenceText = [
+      'version: 1',
+      'frame: { to_model: { dx: 0, dz: 0 } }',
+      'glass: {}',
+      'walls:',
+      '  w_north: { axis: ew, centre: 0, thickness: 200, span: [0, 8000], kind: solid }',
+      '  w_east: { axis: ns, centre: 8000, thickness: 200, span: [0, 3000], kind: solid }',
+      '  w_south: { axis: ew, centre: 3000, thickness: 200, span: [0, 8000], kind: solid }',
+      '  w_west: { axis: ns, centre: 0, thickness: 200, span: [0, 3000], kind: solid }',
+      'openings: {}',
+      'rooms:',
+      '  r1:',
+      '    centreline_polygon_mm: [[0, 0], [4000, 0], [4000, 3000], [0, 3000]]',
+      '  r2:',
+      '    centreline_polygon_mm: [[4000, 0], [8000, 0], [8000, 3000], [4000, 3000]]',
+      'clear:',
+      '  r1: { x: [100, 4000], z: [100, 2900] }',
+      '  r2: { x: [4000, 7900], z: [100, 2900] }',
+    ].join('\n');
+    const mapText = 'walls: { w_north: [w_north], w_east: [w_east], w_south: [w_south], w_west: [w_west] }\nglass: {}\nopenings: {}\nrooms: { r1: r1, r2: r2 }';
+    const layoutYaml = {
+      version: '2.0', unit: 'm', scale: 0.001, origin: { x: 0, z: 0 },
+      vertices: [
+        { id: 'v_sw', x: 0, z: 0 }, { id: 'v_mid_s', x: 4, z: 0 }, { id: 'v_se', x: 8, z: 0 },
+        { id: 'v_ne', x: 8, z: 3 }, { id: 'v_mid_n', x: 4, z: 3 }, { id: 'v_nw', x: 0, z: 3 },
+      ],
+      rooms: [
+        { id: 'r1', name: 'r1', boundary: ['v_sw', 'v_mid_s', 'v_mid_n', 'v_nw'], height: 3, type: 'private' },
+        { id: 'r2', name: 'r2', boundary: ['v_mid_s', 'v_se', 'v_ne', 'v_mid_n'], height: 3, type: 'private' },
+      ],
+      walls: [
+        { id: 'w_north', from: 'v_sw', to: 'v_se', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_east', from: 'v_se', to: 'v_ne', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_south', from: 'v_ne', to: 'v_nw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_west', from: 'v_nw', to: 'v_sw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+      ],
+    } as unknown as VertexLayoutYaml;
+    const report = runPlanReference({ referenceText, mapText, layoutYaml });
+    assert.equal(report.layer1.counts.errors, 0, JSON.stringify(report.layer1.issues));
+    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
+    assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), JSON.stringify(report.layer2.issues));
+  });
+
+  it('模型非矩形净轮廓按主体切片比尺寸链，不拿门洞口撑大的外接宽度误报', () => {
+    const referenceText = [
+      'version: 1',
+      'frame: { to_model: { dx: 0, dz: 0 } }',
+      'glass: {}',
+      'walls:',
+      '  w_north: { axis: ew, centre: 0, thickness: 200, span: [0, 4000], kind: solid }',
+      '  w_east: { axis: ns, centre: 4000, thickness: 200, span: [0, 3000], kind: solid }',
+      '  w_south: { axis: ew, centre: 3000, thickness: 200, span: [0, 4000], kind: solid }',
+      '  w_west_n: { axis: ns, centre: 0, thickness: 200, span: [0, 980], kind: solid }',
+      '  w_west_s: { axis: ns, centre: 0, thickness: 200, span: [1800, 3000], kind: solid }',
+      '  w_balc_west: { axis: ns, centre: -1000, thickness: 200, span: [980, 1800], kind: solid }',
+      '  w_balc_north: { axis: ew, centre: 980, thickness: 200, span: [-1000, 0], kind: solid }',
+      '  w_balc_south: { axis: ew, centre: 1800, thickness: 200, span: [-1000, 0], kind: solid }',
+      'openings: {}',
+      'rooms:',
+      '  r1:',
+      '    centreline_polygon_mm: [[0, 0], [4000, 0], [4000, 3000], [0, 3000]]',
+      '  r2:',
+      '    centreline_polygon_mm: [[-1000, 980], [0, 980], [0, 1800], [-1000, 1800]]',
+      'clear:',
+      '  r1: { x: [100, 3900], z: [100, 2900] }',
+      '  r2: { x: [-900, 0], z: [1080, 1700] }',
+    ].join('\n');
+    const mapText = [
+      'walls: { w_north: [w_north], w_east: [w_east], w_south: [w_south], w_west_n: [w_west_n], w_west_s: [w_west_s], w_balc_west: [w_balc_west], w_balc_north: [w_balc_north], w_balc_south: [w_balc_south] }',
+      'glass: {}', 'openings: {}', 'rooms: { r1: r1, r2: r2 }',
+    ].join('\n');
+    const layoutYaml = {
+      version: '2.0', unit: 'm', scale: 0.001, origin: { x: 0, z: 0 },
+      vertices: [
+        { id: 'v_sw', x: 0, z: 0 }, { id: 'v_se', x: 4, z: 0 }, { id: 'v_ne', x: 4, z: 3 },
+        { id: 'v_nw', x: 0, z: 3 }, { id: 'v_gap_s', x: 0, z: 1.8 }, { id: 'v_gap_n', x: 0, z: 0.98 },
+        { id: 'v_bnw', x: -1, z: 0.98 }, { id: 'v_bne', x: 0, z: 0.98 },
+        { id: 'v_bse', x: 0, z: 1.8 }, { id: 'v_bsw', x: -1, z: 1.8 },
+      ],
+      rooms: [
+        { id: 'r1', name: 'r1', boundary: ['v_sw', 'v_se', 'v_ne', 'v_nw', 'v_gap_s', 'v_gap_n'], height: 3, type: 'private' },
+        { id: 'r2', name: 'r2', boundary: ['v_bnw', 'v_bne', 'v_bse', 'v_bsw'], height: 3, type: 'private' },
+      ],
+      walls: [
+        { id: 'w_north', from: 'v_sw', to: 'v_se', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_east', from: 'v_se', to: 'v_ne', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_south', from: 'v_ne', to: 'v_nw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_west_n', from: 'v_gap_n', to: 'v_sw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_west_s', from: 'v_nw', to: 'v_gap_s', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_balc_west', from: 'v_bsw', to: 'v_bnw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_balc_north', from: 'v_bnw', to: 'v_bne', height: 3, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_balc_south', from: 'v_bse', to: 'v_bsw', height: 3, thickness: 0.2, line_datum: 'centerline' },
+      ],
+    } as unknown as VertexLayoutYaml;
+    const report = runPlanReference({ referenceText, mapText, layoutYaml });
+    assert.equal(report.layer1.counts.errors, 0, JSON.stringify(report.layer1.issues));
+    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
+    const width = report.layer2.rows.find((r) => r.kind === 'room' && r.refId === 'r1' && r.metric === 'clearWidth');
+    assert.ok(width && width.status === 'ok' && Number(width.model) === 3800, JSON.stringify(width));
+  });
+
+  it('映射 null 的参照 id 进 unmapped 并计 error；kind: new 只记「模型里还没有」不计 error', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    assert.ok(report.layer2.counts.errors > 0, '第二层本阶段应红');
-    // 钉住几条已知差异（防止校验器静默失效）：厨房/入户门墙 w_ent_west 模型偏 +124.5mm
-    const ent = report.layer2.rows.find((r) => r.refId === 'w_ent_west' && r.metric === 'X');
-    assert.ok(ent && ent.status === 'error' && Math.abs(Number(ent.delta) - 124.5) < 0.5, JSON.stringify(ent));
-    // 已对齐的洞口（11-26 量房回填过的）在容差内：沿墙中点、宽度、**所在墙**三项全 ok
-    for (const id of ['d_mbath', 'd_bnw', 'd_gbath', 'win_gbath_north', 'd_bese', 'win_be_south']) {
-      const rows = report.layer2.rows.filter((r) => r.refId === id);
-      // 所在墙对上时不输出 wall 行（只在不对时输出）；所以 = centre + width 两行全 ok、没有 wall 行
-      assert.deepEqual(rows.map((r) => `${r.metric}:${r.status}`), ['centre:ok', 'width:ok'], `${id}：${JSON.stringify(rows)}`);
-      assert.ok(!report.layer2.issues.some((i) => i.code === 'opening_wall_mismatch' && i.subject === id), `${id} 所在墙不该报错`);
-    }
-    // d_ent（2026-11-30 复核 finding 7）：沿墙中点和宽度都对得上，但它所在的墙对不上——参照挂在
-    // Z 3280 的 w_ent_door_wall（映射 null），模型挂在 Z 4125 的 w_ent_south_w。不能因为 centre/width
-    // ok 就判通过：wall 那行必须 error。
-    const dEnt = report.layer2.rows.filter((r) => r.refId === 'd_ent');
-    assert.deepEqual(dEnt.map((r) => `${r.metric}:${r.status}`), ['centre:ok', 'width:ok', 'wall:error'], JSON.stringify(dEnt));
-    assert.ok(report.layer2.issues.some((i) => i.code === 'opening_wall_mismatch' && i.subject === 'd_ent'));
-    // 映射文件自校验（finding 10）：当前映射文件干净
+    // 真实映射已全量重对：没有 null，也没有未登记项。
+    assert.deepEqual(report.layer2.unmapped, []);
+    // kind: new 的 2 墙 + 2 洞口只进 pending，不计 error。
+    assert.equal(report.layer2.pending.length, 4);
+    for (const p of report.layer2.pending) assert.ok(/新砌|kind: new|w_st_north|w_mb_door_jamb/.test(p), p);
+    // null 行为用合成映射证明：写 null 的参照 id 必须显形为 error，不能静默跳过。
+    const withNull = mapText.replace('w_ent_west: [w_ent_west]', 'w_ent_west: null');
+    const nullReport = runPlanReference({ referenceText, mapText: withNull, layoutYaml, envelopeText });
+    assert.ok(nullReport.layer2.unmapped.some((u) => u.kind === 'wall' && u.refId === 'w_ent_west' && u.reason.includes('null')), JSON.stringify(nullReport.layer2.unmapped));
+    assert.ok(nullReport.layer2.issues.some((i) => i.code === 'unmapped' && i.subject === 'w_ent_west'));
+  });
+
+  it('真实模型对真实参照：第二层 0 error，所有墙/玻璃/洞口/房间尺寸链都在容差内', () => {
+    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
+    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
+    assert.deepEqual(report.layer2.unmapped, []);
+    assert.ok(report.layer2.rows.every((r) => r.status === 'ok'), JSON.stringify(report.layer2.rows.filter((r) => r.status !== 'ok')));
+    assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), '房间净轮廓必须能解算，不能靠跳过');
+    // 映射文件自校验：当前映射文件干净。
     assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
-    // 模型墙未被任何映射覆盖（finding 2）：显式点名，不许静默
+    // 当前三道未映射围护线都已在 model_walls_untracked 显式豁免；已映射墙不该出现在 untracked 里。
     const untracked = report.layer2.issues.filter((i) => i.code === 'model_wall_untracked').map((i) => i.subject);
-    assert.ok(untracked.includes('w_pier_east') && untracked.includes('w_pier_north'), JSON.stringify(untracked));
-    assert.ok(!untracked.includes('w_be_west'), '已映射的墙不该在 untracked 里');
-    // 第二层也比南线（finding 11）
-    const zs = report.layer2.rows.find((r) => r.metric === 'z_south');
-    assert.ok(zs && zs.refId === 'master_bedroom' && zs.status === 'error', JSON.stringify(zs));
-    // 多段拼的墙按段各出一行（finding 8）：w_mbath_east 映射两段，X 和厚度各段各一行
-    const seg = report.layer2.rows.filter((r) => r.refId === 'w_mbath_east');
-    assert.deepEqual(seg.filter((r) => r.metric === 'X').map((r) => r.modelId), ['w_mbath_ne_return', 'w_mbath_east'], JSON.stringify(seg));
-    assert.deepEqual(seg.filter((r) => r.metric === 'thickness').map((r) => r.modelId), ['w_mbath_ne_return', 'w_mbath_east']);
+    assert.deepEqual(untracked, []);
   });
 
   // ── 复核 finding 的回归用例 ─────────────────────────────────────────────
@@ -437,11 +559,12 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     const m2 = mapText.replace('walls:\n', 'walls:\n  nonexistent_ref: [w_ent_west]\n');
     const r2 = runPlanReference({ referenceText, mapText: m2, layoutYaml, envelopeText });
     assert.ok(r2.layer2.issues.some((i) => i.code === 'map_ref_unknown' && i.subject === 'nonexistent_ref'));
-    // 把未映射的墙登记进 model_walls_untracked 后，它从 untracked 名单里消失——豁免是显式的
-    const m3 = mapText + '\nmodel_walls_untracked: [w_pier_east]\n';
-    const r3 = runPlanReference({ referenceText, mapText: m3, layoutYaml, envelopeText });
-    assert.ok(!r3.layer2.issues.some((i) => i.code === 'model_wall_untracked' && i.subject === 'w_pier_east'));
-    assert.ok(r3.layer2.issues.some((i) => i.code === 'model_wall_untracked' && i.subject === 'w_pier_north'), '别的未登记墙仍要点名');
+    // 去掉显式豁免后，未映射墙必须点名；保留豁免时不再报——豁免是映射文件里的明确声明。
+    const withoutExemption = mapText.replace(/^  - w_ent_east.*\n/m, '');
+    const r3 = runPlanReference({ referenceText, mapText: withoutExemption, layoutYaml, envelopeText });
+    assert.ok(r3.layer2.issues.some((i) => i.code === 'model_wall_untracked' && i.subject === 'w_ent_east'), JSON.stringify(r3.layer2.issues.filter((i) => i.code === 'model_wall_untracked')));
+    const withExemption = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
+    assert.ok(!withExemption.layer2.issues.some((i) => i.code === 'model_wall_untracked' && i.subject === 'w_ent_east'));
   });
 
   it('finding 5：每道现有实体墙至少是一个房间边的宿主；待拆内隔墙显形为 warning', () => {

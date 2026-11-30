@@ -670,36 +670,46 @@ function modelSegments(layout: ReturnType<typeof resolveLayout>, frame: PlanRefe
 type Resolved = ReturnType<typeof resolveLayout>;
 
 /**
- * 模型房间的边声明：宿主按几何配到就是 hosted；配不到的边不猜——短边（≤ CORNER_ALLOWANCE 换算成米）
- * 且两端都配到宿主时按 corner，其余留给 roomClearPolygon 抛错（模型侧不做 open 判定：模型房间
- * 边界墙全在 layout.walls 里，没有「两间之间无墙」的开放边声明）。
+ * 去掉房间中线上的冗余共线顶点（墙分段、T 形交接留下的短边）。
+ * 只删「前→当前」与「当前→后」同向共线的点；折返、错台、真实转角一律保留。
  */
-function modelRoomEdges(room: { points: PlanPoint[]; hostIds: (string | null)[] }): ClearEdgeInput[] {
-  // 模型是米；CORNER_ALLOWANCE 是 mm。
-  const cornerM = CORNER_ALLOWANCE / 1000;
-  return room.hostIds.map((id, i) => {
-    const from = room.points[i];
-    const to = room.points[(i + 1) % room.points.length];
-    const along = Math.abs(to.x - from.x) < 1e-9 ? 'z' : 'x';
-    const lo = Math.min(from[along], to[along]);
-    const hi = Math.max(from[along], to[along]);
-    if (id) return [{ kind: 'hosted', from: lo, to: hi, hostId: id }];
-    const short = Math.hypot(to.x - from.x, to.z - from.z) <= cornerM;
-    const prev = room.hostIds[(i - 1 + room.hostIds.length) % room.hostIds.length];
-    const next = room.hostIds[(i + 1) % room.hostIds.length];
-    if (short && prev && next) return [{ kind: 'corner', from: lo, to: hi }];
-    throw new Error(`第 ${i} 条边（(${from.x}, ${from.z}) → (${to.x}, ${to.z})）在模型里找不到宿主墙`);
-  });
+function normalizeCollinear(points: PlanPoint[]): PlanPoint[] {
+  const out: PlanPoint[] = [];
+  for (const point of points) {
+    const prev = out[out.length - 1];
+    if (prev && Math.hypot(point.x - prev.x, point.z - prev.z) < 1e-9) continue;
+    out.push(point);
+  }
+  if (out.length > 1 && Math.hypot(out[0].x - out[out.length - 1].x, out[0].z - out[out.length - 1].z) < 1e-9) out.pop();
+  let changed = true;
+  while (changed && out.length > 3) {
+    changed = false;
+    for (let i = 0; i < out.length; i += 1) {
+      const prev = out[(i - 1 + out.length) % out.length];
+      const curr = out[i];
+      const next = out[(i + 1) % out.length];
+      const ax = curr.x - prev.x, az = curr.z - prev.z;
+      const bx = next.x - curr.x, bz = next.z - curr.z;
+      const cross = ax * bz - az * bx;
+      const dot = ax * bx + az * bz;
+      if (Math.abs(cross) < 1e-9 && dot > 0) {
+        out.splice(i, 1);
+        changed = true;
+        break;
+      }
+    }
+  }
+  return out;
 }
 
-function modelRooms(layout: Resolved, envelope: EnvelopeElement[]): Map<string, { points: PlanPoint[]; hostIds: (string | null)[] }> {
-  // 房间边界墙由 rooms.boundary + walls 拓扑关系给出：boundary 相邻两顶点若恰是一面墙的
-  // from/to（任一方向），该边宿主就是那面墙（resolveLayout 里 wall.bayRooms 同一判据）。
+/**
+ * 模型房间轮廓（参照系 mm）。resolveLayout 对矩形房间不给 points，按中心 + 宽深重建；
+ * 非矩形直接读 points。先规范化共线冗余点，再与参照层共用 classifyEdges / roomClearPolygon。
+ */
+function modelRooms(layout: Resolved, frame: PlanReference['frame']): Map<string, PlanPoint[]> {
   const all = [...layout.rooms, ...(layout.platforms ?? []), ...(layout.platform ? [layout.platform] : [])];
-  const map = new Map<string, { points: PlanPoint[]; hostIds: (string | null)[] }>();
+  const map = new Map<string, PlanPoint[]>();
   for (const room of all) {
-    // resolveLayout 对轴对齐矩形房间不给 points（只有非矩形才有）；矩形按中心 + 宽深重建，
-    // 与 scripts/verify/layout/verify-layout.ts getRoomPolygon 同一做法。
     const points: PlanPoint[] = room.points && room.points.length >= 3
       ? room.points.map((p) => ({ x: p.x, z: p.z }))
       : [
@@ -708,85 +718,53 @@ function modelRooms(layout: Resolved, envelope: EnvelopeElement[]): Map<string, 
           { x: room.x + room.width / 2, z: room.z + room.depth / 2 },
           { x: room.x - room.width / 2, z: room.z + room.depth / 2 },
         ];
-    // 有向面积 > 0 的方向（文件头注约定）；resolveLayout 已保证 CCW，这里只是防御。
     const area = points.reduce((a, p, i) => a + p.x * points[(i + 1) % points.length].z - points[(i + 1) % points.length].x * p.z, 0) / 2;
     if (area < 0) points.reverse();
-    const hostIds: (string | null)[] = [];
-    for (let i = 0; i < points.length; i += 1) {
-      const from = points[i];
-      const to = points[(i + 1) % points.length];
-      const axis = edgeAxis(from, to);
-      // 宿主按几何找：模型的直线墙段与本边同轴、共线（≤ 1e-6 m）、且与该边有重叠；取重叠最长的一段。
-      // 不靠 boundary 顶点 id——房间的一条边可以横跨多段墙 / 玻璃 / 被 suppress 的墙。
-      let best: { id: string; overlap: number } | null = null;
-      if (axis) {
-        const along = axis === 'ns' ? 'z' : 'x';
-        const centre = axis === 'ns' ? from.x : from.z;
-        const lo = Math.min(from[along], to[along]);
-        const hi = Math.max(from[along], to[along]);
-        // envelope 的 run（餐厨推拉门等）：开敞边，没有墙体——作为零厚度宿主参与匹配，
-        // 这样房间净多边形在推拉门那一侧不内收（与事实一致：那里是洞口不是墙）。
-        for (const run of envelope) {
-          if (!ENVELOPE_OPEN_TYPES.has(run.type)) continue;
-          const pts = run.points ?? [];
-          if (pts.length < 2) continue;
-          for (let k = 0; k < pts.length - 1; k += 1) {
-            const a = pts[k], b = pts[k + 1];
-            const sAxis = edgeAxis(a, b);
-            if (sAxis !== axis) continue;
-            const sCentre = axis === 'ns' ? a.x : a.z;
-            if (Math.abs(sCentre - centre) > 1e-6) continue;
-            const sLo = axis === 'ns' ? Math.min(a.z, b.z) : Math.min(a.x, b.x);
-            const sHi = axis === 'ns' ? Math.max(a.z, b.z) : Math.max(a.x, b.x);
-            const overlap = Math.min(hi, sHi) - Math.max(lo, sLo);
-            if (overlap <= 1e-9) continue;
-            if (!best || overlap > best.overlap) best = { id: run.id, overlap };
-          }
-        }
-        for (const wall of layout.walls) {
-          for (const segment of lineSegments(wall)) {
-            const sAxis = edgeAxis({ x: segment.x1, z: segment.z1 }, { x: segment.x2, z: segment.z2 });
-            if (sAxis !== axis) continue;
-            const sCentre = axis === 'ns' ? segment.x1 : segment.z1;
-            if (Math.abs(sCentre - centre) > 1e-6) continue;
-            const sLo = axis === 'ns' ? Math.min(segment.z1, segment.z2) : Math.min(segment.x1, segment.x2);
-            const sHi = axis === 'ns' ? Math.max(segment.z1, segment.z2) : Math.max(segment.x1, segment.x2);
-            const overlap = Math.min(hi, sHi) - Math.max(lo, sLo);
-            if (overlap <= 1e-9) continue;
-            if (!best || overlap > best.overlap) best = { id: wall.id, overlap };
-          }
-        }
-      }
-      const host = best;
-      hostIds.push(host?.id ?? null);
-    }
-    map.set(room.id, { points, hostIds });
+    map.set(room.id, normalizeCollinear(points).map((p) => toRefMm(p, frame)));
   }
   return map;
 }
 
-function modelHosts(layout: Resolved, envelope: EnvelopeElement[]): Map<string, ClearHost & { span: [number, number]; centre: number }> {
-  // roomClearPolygon 只要 thickness / line_datum / axis；span/centre 不用，填 0 占位。
-  const hosts = new Map<string, ClearHost & { span: [number, number]; centre: number }>();
+type ModelHost = ClearHost & { span: [number, number]; centre: number };
+
+/**
+ * 模型侧宿主表（参照系 mm）。墙按实际直线段登记，多段墙使用 `id#segment:n` 保留各自 span；
+ * envelope 的 sliding_door_run 是零厚开放边。这样模型与参照层走同一套 hosted/open/corner 分类。
+ */
+function modelHosts(layout: Resolved, envelope: EnvelopeElement[], frame: PlanReference['frame']): Map<string, ModelHost> {
+  const hosts = new Map<string, ModelHost>();
+  const add = (id: string, axis: 'ns' | 'ew', a: PlanPoint, b: PlanPoint, host: Omit<ClearHost, 'axis'>): void => {
+    const aa = toRefMm(a, frame);
+    const bb = toRefMm(b, frame);
+    const lo = axis === 'ns' ? Math.min(aa.z, bb.z) : Math.min(aa.x, bb.x);
+    const hi = axis === 'ns' ? Math.max(aa.z, bb.z) : Math.max(aa.x, bb.x);
+    hosts.set(id, { ...host, id, axis, centre: axis === 'ns' ? aa.x : aa.z, span: [lo, hi] });
+  };
   for (const wall of layout.walls) {
-    for (const segment of lineSegments(wall)) {
-      const axis = edgeAxis({ x: segment.x1, z: segment.z1 }, { x: segment.x2, z: segment.z2 });
+    const segments = lineSegments(wall);
+    for (let i = 0; i < segments.length; i += 1) {
+      const segment = segments[i];
+      const a = { x: segment.x1, z: segment.z1 };
+      const b = { x: segment.x2, z: segment.z2 };
+      const axis = edgeAxis(a, b);
       if (!axis) continue;
-      if (!hosts.has(wall.id)) hosts.set(wall.id, { id: wall.id, axis, thickness: wall.thickness, line_datum: wall.line_datum, suppressed: wall.suppressed, span: [0, 0], centre: 0 });
+      const id = segments.length === 1 ? wall.id : `${wall.id}#segment:${i}`;
+      const thicknessM = wall.thickness ?? (wall.suppressed ? 0 : undefined);
+      add(id, axis, a, b, {
+        thickness: thicknessM === undefined ? undefined : thicknessM * 1000,
+        line_datum: wall.line_datum ?? (wall.suppressed ? 'centerline' : undefined),
+        suppressed: wall.suppressed,
+      });
     }
   }
-  // envelope run = 开敞边，零厚线（suppressed 标记让 faceDistance 按 thickness 0 处理；给 suppressed:true 即走豁免分支）。
   for (const run of envelope) {
     if (!ENVELOPE_OPEN_TYPES.has(run.type)) continue;
     const pts = run.points ?? [];
-    if (pts.length < 2) continue;
-    // 轴向逐段看，不只看首末两点（多段 run 首末可能不同向）。roomClearPolygon 只要
-    // thickness / line_datum / axis；span/centre 不用，填 0 占位——多段 run 方向不同时按首段登记，
-    // 非同向的段在 modelRooms 匹配时会被 edgeAxis 过滤掉。
-    for (let k = 0; k < pts.length - 1; k += 1) {
-      const axis = edgeAxis(pts[k], pts[k + 1]);
-      if (!axis || hosts.has(run.id)) continue;
-      hosts.set(run.id, { id: run.id, axis, suppressed: true, line_datum: 'centerline', span: [0, 0], centre: 0 });
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const axis = edgeAxis(pts[i], pts[i + 1]);
+      if (!axis) continue;
+      const id = pts.length === 2 ? run.id : `${run.id}#segment:${i}`;
+      add(id, axis, pts[i], pts[i + 1], { suppressed: true, line_datum: 'centerline' });
     }
   }
   return hosts;
@@ -907,16 +885,17 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     }
   }
 
-  const rooms = modelRooms(layout, envelope);
-  const hosts = modelHosts(layout, envelope);
+  const rooms = modelRooms(layout, reference.frame);
+  const hosts = modelHosts(layout, envelope, reference.frame);
+  const roomPolygons = [...rooms.values()];
   for (const roomId of Object.keys(reference.rooms ?? {})) {
     const ids = map.rooms?.[roomId];
     if (ids === undefined || ids === null || ids === '') {
       unmapped.push({ kind: 'room', refId: roomId, reason: ids === undefined ? '映射文件未登记' : '映射写 null：模型里对不上' });
       continue;
     }
-    const room = rooms.get(ids);
-    if (!room) {
+    const polygon = rooms.get(ids);
+    if (!polygon) {
       unmapped.push({ kind: 'room', refId: roomId, reason: `映射到 ${ids}，但模型里没有该房间的轮廓` });
       continue;
     }
@@ -935,21 +914,41 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     }
     let clear: ReturnType<typeof roomClearPolygon>;
     try {
-      clear = roomClearPolygon({ roomId, polygon: room.points, edges: modelRoomEdges(room), hosts });
+      const classification = classifyEdges({
+        polygon,
+        hosts,
+        otherPolygons: roomPolygons.filter((p) => p !== polygon),
+      });
+      clear = roomClearPolygon({ roomId, polygon, edges: toEdgeInputs(classification, roomId), hosts });
     } catch (error) {
       issues.push({ level: isApproximate(roomId) ? 'warning' : 'error', layer: 'model', code: 'model_room_clear_unresolved', subject: roomId, message: `${roomId}（模型 ${ids}）：${(error as Error).message}` });
       continue;
     }
     const bands = clearBands(dim);
-    // 模型净多边形是米，参照尺寸链是毫米：乘 1000 后再比。
-    if (bands.x) row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'clearWidth' }, bands.x[1] - bands.x[0], clear.clearWidth * 1000);
-    if (bands.z) row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'clearDepth' }, bands.z[1] - bands.z[0], clear.clearDepth * 1000);
+    // 模型净多边形已换算到参照系 mm。矩形比外接；非矩形按 ≥500mm 切片比——厨房门洞口、
+    // 客餐厅南段等会在局部改变外接宽度，尺寸链说的是主体区段，不能拿外接值误报。
+    const checkRoomDim = (axisLabel: 'x' | 'z', chain: number) => {
+      const metric = axisLabel === 'x' ? 'clearWidth' : 'clearDepth';
+      if (clear.polygon.length <= 4) {
+        row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, axisLabel === 'x' ? clear.clearWidth : clear.clearDepth);
+        return;
+      }
+      const slices = clearBySlices(clear.polygon)[axisLabel].filter((s) => s.range[1] - s.range[0] >= SLICE_MIN_LENGTH_MM);
+      if (slices.length === 0) {
+        rows.push({ kind: 'room', refId: roomId, modelId: ids, metric, ref: fmt(chain), model: '—', delta: '—', status: approximate ? 'warning' : 'error' });
+        issues.push({ level: approximate ? 'warning' : 'error', layer: 'model', code: `room_${metric}_mismatch`, subject: roomId, message: `${roomId} → ${ids}：${metric} 参照 ${fmt(chain)}，模型没有 ≥${SLICE_MIN_LENGTH_MM}mm 的可比切片` });
+        return;
+      }
+      const best = slices.reduce((a, b) => Math.abs(b.value - chain) < Math.abs(a.value - chain) ? b : a);
+      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, best.value);
+    };
+    if (bands.x) checkRoomDim('x', bands.x[1] - bands.x[0]);
+    if (bands.z) checkRoomDim('z', bands.z[1] - bands.z[0]);
     // 南线（2026-11-30 复核 finding 11）：第一层比了 z_south，第二层也要比——否则模型整体南北挪而净深
-    // 碰巧相同时不会被抓到。净多边形最南点换到参照毫米系。
+    // 碰巧相同时不会被抓到。净多边形最南点已在参照毫米系。
     if (dim.z_south !== undefined) {
       const maxZ = Math.max(...clear.polygon.map((q) => q.z));
-      const refZ = (maxZ - reference.frame.to_model.dz) * 1000;
-      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'z_south' }, dim.z_south, refZ);
+      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'z_south' }, dim.z_south, maxZ);
     }
   }
 
