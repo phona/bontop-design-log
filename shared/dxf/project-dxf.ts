@@ -2,10 +2,12 @@
  * 项目数据 → 施工 DXF 图纸装配（唯一实现；web「导出 DXF」按钮与 scripts/render/dxf/export-dxf.ts 共用）。
  *
  * 口径（2026-11-03 业主拍板）：独立新图、1:1 毫米、北朝上、原点归零（不对齐开发商原图坐标）；
- * 单文件多图层。坐标映射唯一约定：dxf_x = local_x * 1000，dxf_y = -local_z * 1000，只许本文件的
- * toDxf() 一处换算。
+ * 单文件多图层。坐标映射唯一约定：dxf_x = local_x * 1000，dxf_y = -local_z * 1000，只许
+ * 本文件 toDxf() 一处换算（2026-11-29 平面图导出共用：shared/plan/floor-plan.ts 自这里 import）。
  *
- * 复用既有单一实现：splitSegmentByOpenings（shared/wall-segments.ts，墙洞切分与 3D 渲染同口径）、
+ * 复用既有单一实现：wallSolidPieces / splitSegmentByOpenings（shared/wall-segments.ts，墙洞切分与
+ * 3D 渲染同口径；wallSolidPieces = 有 segments 用细分段 + 按洞切分，原为本文件 emitWalls 内联）、
+ * openingEnds（shared/door-swing.ts，自本文件 emitWalls 洞口封头端点计算抽出）、
  * resolveFurniturePlacement（shared/furniture-placement.ts，摆位与 3D 渲染同口径）、
  * resolveMepRoutes / resolveMepEndpoint（MEP 折线与 3D 渲染同口径）。
  *
@@ -31,12 +33,18 @@ import { type MepCoordination, type MepEndpointSources, resolveMepEndpoint, reso
 import { centerlineSamples } from '../arc-polyline.js';
 
 import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHostIndex, resolveFurniturePlacement, type RoomAnchor, type WallLike } from '../furniture-placement.js';
-import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings } from '../wall-segments.js';
+import { openingEnds } from '../door-swing.js';
+import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings, wallSolidPieces } from '../wall-segments.js';
 import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-indexes.js';
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
 import { DxfWriter } from './dxf-writer.js';
+
+/** local 米（Y-up，+z 南）→ 图纸毫米（北朝上）。全仓唯一换算点。 */
+export function toDxf(localX: number, localZ: number): [number, number] {
+  return [localX * 1000, -localZ * 1000];
+}
 
 /** 图层清单（ASCII；CAD 侧按专业开关）。颜色为 ACI 色号。 */
 export const DXF_LAYERS = {
@@ -302,11 +310,6 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
   };
 }
 
-/** local 米（Y-up，+z 南）→ DXF 毫米（北朝上）。全仓唯一换算点。 */
-function toDxf(localX: number, localZ: number): [number, number] {
-  return [localX * 1000, -localZ * 1000];
-}
-
 // --- 墙体 + 洞口 ---
 
 function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: number; shearConfirmed: number; demoWalls: number; demoIds: string[] } {
@@ -344,14 +347,11 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
       shearWalls += 1;
       if (element.structure_status === 'confirmed') shearConfirmed += 1;
     }
-    // 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线。
-    const sourceSegments = element.segments?.length ? element.segments : [{ x1: element.x1, z1: element.z1, x2: element.x2, z2: element.z2 }];
-    for (const source of sourceSegments) {
-      // 拆除墙的洞口随墙作废（墙体本身拆除，洞口无意义），不再切分、不再出洞口封头。
-      const pieces = element.openings?.length && !element.demolish ? splitSegmentByOpenings(source, element.openings) : [source];
-      for (const piece of pieces) {
-        writer.addLine(layer, ...toDxf(piece.x1, piece.z1), ...toDxf(piece.x2, piece.z2));
-      }
+    // 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线；
+    // 按洞口切分（拆除墙的洞口随墙作废，不切分）。逻辑在 shared/wall-segments.ts
+    // wallSolidPieces（平面图导出共用），本处只消费。
+    for (const piece of wallSolidPieces(element)) {
+      writer.addLine(layer, ...toDxf(piece.x1, piece.z1), ...toDxf(piece.x2, piece.z2));
     }
     if (element.demolish) {
       // 拆除标注：墙中点写「id 拆」，平面渲染虚线 + 该标注；洞口已随墙作废，不再出封头。
@@ -363,22 +363,17 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
     }
     for (const opening of element.openings ?? []) {
       const [cx, cy] = toDxf(opening.x, opening.z);
-      const dx = element.x2 - element.x1;
-      const dz = element.z2 - element.z1;
-      const length = Math.hypot(dx, dz);
-      if (length < 1e-9) continue;
-      const ux = dx / length;
-      const uz = dz / length;
-      const halfM = opening.width / 2;
-      const [ax, ay] = toDxf(opening.x - ux * halfM, opening.z - uz * halfM);
-      const [bx, by] = toDxf(opening.x + ux * halfM, opening.z + uz * halfM);
+      const ends = openingEnds(element, opening);
+      if (!ends) continue;
+      const [ax, ay] = toDxf(ends.a.x, ends.a.z);
+      const [bx, by] = toDxf(ends.b.x, ends.b.z);
       // 洞口封头：垂直于墙向的短线，CAD 上读作「墙在此断开」。封头半长按宿主墙厚度解算
       // （2026-11-29 阶段 1，shared/wall-faces.ts：阶段 1 全墙 thickness 0.12 → ±60mm，与旧
       // OPENING_CAP_MM 常量逐值相同）；face:* 线别下封头段随墙盒中心位移平移
       // （centerOffsetVector → toDxf 同构毫米量，centerline 时为 0）。短线方向两侧都画，
       // capX/capY 沿用原式保证阶段 1 DXF 实体逐字节不变。
-      const nx = -uz;
-      const nz = ux;
+      const nx = -ends.uz;
+      const nz = ends.ux;
       const capHalfMm = wallFaces(element).thickness * 500;
       const capShift = centerOffsetVector(element);
       const capShiftDx = capShift.x * 1000;

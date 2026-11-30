@@ -15,6 +15,12 @@
  * fail-closed 那条（抛错）：窗台高是算量输入，按 0 算会把整段墙当落地洞口扣掉，涂装/贴砖
  * 面积凭空变小。本案 model-geometry 的 9 条 openings 全部是 door 且全部不写 sill，
  * 该裁决对现行数据零行为变化，只对将来的窗/垭口声明生效。
+ *
+ * 2026-11-29（平面图导出）收编 `wallSolidPieces`：一面墙「真正占位」的子段——有 segments 细分时
+ * 优先用细分段、否则主线，每段再经 splitSegmentByOpenings 按洞切分；拆除墙的洞口随墙作废、
+ * 不切分。原为 shared/dxf/project-dxf.ts emitWalls 的内联逻辑，现 DXF 与平面图
+ * （shared/plan/floor-plan.ts）共用，切分结果逐位相同。洞口两端点（沿墙方向、宽度的两端）在
+ * shared/door-swing.ts 的 `openingEnds`——与 doorLeaf 共用 `openingAlongWall` 的墙向单位向量。
  */
 
 /** 墙厚/线别单一解算（2026-11-29 阶段 1）：faceDistance/wallFaces 唯一实现，禁止再写字面量墙厚。 */
@@ -211,6 +217,27 @@ export function splitSegmentByOpenings(segment: SceneSegment, openings: SceneOpe
     result.push({ x1: segment.x1 + ux * cursor, z1: segment.z1 + uz * cursor, x2: segment.x2, z2: segment.z2 });
   }
   return result;
+}
+
+/**
+ * 一面墙「真正占位」的子段（洞口已切开的墙段，米，local 坐标）。
+ *
+ * 与 3D 渲染同口径（SceneBuilder.addWallElement）：有 segments 细分时优先画细分段，否则主线；
+ * 每段再经 splitSegmentByOpenings 按洞口切分。拆除墙的洞口随墙作废（墙体本身拆除，洞口
+ * 无意义），不切分。DXF 画单线、平面图画双线，切分结果必须逐位相同。
+ */
+export function wallSolidPieces(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[] {
+  const sourceSegments = wall.segments?.length
+    ? wall.segments
+    : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+  const out: SceneSegment[] = [];
+  for (const source of sourceSegments) {
+    const pieces = wall.openings?.length && !wall.demolish ? splitSegmentByOpenings(source, wall.openings) : [source];
+    for (const piece of pieces) out.push(piece);
+  }
+  return out;
 }
 
 /**

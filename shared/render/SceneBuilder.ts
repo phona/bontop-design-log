@@ -3,6 +3,7 @@ import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, Light
 import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
+import { doorInwardNormal } from '../door-swing.js';
 import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
@@ -317,24 +318,7 @@ function sideOfNormal(normal: { x: number; z: number }): 'north' | 'south' | 'ea
     : (normal.z > 0 ? 'south' : 'north');
 }
 
-function doorInwardNormal(
-  source: { x1: number; z1: number; x2: number; z2: number },
-  opening: ResolvedOpening,
-  rooms: ResolvedRoom[],
-): Point {
-  const dx = source.x2 - source.x1;
-  const dz = source.z2 - source.z1;
-  const length = Math.hypot(dx, dz) || 1;
-  const left = { x: -dz / length, z: dx / length };
-  const room = opening.room ? rooms.find((candidate) => candidate.id === opening.room) : undefined;
-  if (room) {
-    const wallCenter = { x: (source.x1 + source.x2) / 2, z: (source.z1 + source.z2) / 2 };
-    const side = (room.x - wallCenter.x) * left.x + (room.z - wallCenter.z) * left.z;
-    if (Math.abs(side) > 1e-6) return side > 0 ? left : { x: -left.x, z: -left.z };
-  }
-  // Preserve the historical inward side when no room side can be established.
-  return { x: -left.x, z: -left.z };
-}
+// doorInwardNormal 已抽至 shared/door-swing.ts（2026-11-29，平面图导出共用同一开向判定），本文件 import。
 
 function addWallElement(root: THREE.Group, wall: WallElement, height: number, report: SceneBuildReport, index: SceneBuildIndex, provider: SceneMaterialProvider, rooms: ResolvedRoom[], paintWindows: PaintWindowInput[] = []): void {
   const sourceSegments = wall.segments?.length ? wall.segments : [wall];

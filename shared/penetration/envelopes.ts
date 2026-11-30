@@ -3,6 +3,7 @@ import type { ResolvedWall, ResolvedRoom, ResolvedOpening, SceneElement } from '
 import type { Aabb3 } from '../spatial-validation.js';
 import type { BoxEntry } from './scene.js';
 import { obbFromObject, satOverlap, type Obb } from './obb.js';
+import { doorInwardNormal } from '../door-swing.js';
 import type { EnvelopeConfig, EnvelopeKind, FurnitureEnvelopeSpec, WorldFace } from './types.js';
 
 /**
@@ -160,20 +161,7 @@ function wardrobeFrontFace(entry: BoxEntry, spec: FurnitureEnvelopeSpec): WorldF
 
 // ── 门扇开启弧（door_swing）────────────────────────────────────────────────
 
-/** 复刻 SceneBuilder.doorInwardNormal：朝 opening.room 一侧的墙法向。 */
-function doorInwardNormal(source: { x1: number; z1: number; x2: number; z2: number }, opening: ResolvedOpening, rooms: ResolvedRoom[]): { x: number; z: number } {
-  const dx = source.x2 - source.x1;
-  const dz = source.z2 - source.z1;
-  const length = Math.hypot(dx, dz) || 1;
-  const left = { x: -dz / length, z: dx / length };
-  const room = opening.room ? rooms.find((candidate) => candidate.id === opening.room) : undefined;
-  if (room) {
-    const wallCenter = { x: (source.x1 + source.x2) / 2, z: (source.z1 + source.z2) / 2 };
-    const side = (room.x - wallCenter.x) * left.x + (room.z - wallCenter.z) * left.z;
-    if (Math.abs(side) > 1e-6) return side > 0 ? left : { x: -left.x, z: -left.z };
-  }
-  return { x: -left.x, z: -left.z };
-}
+// doorInwardNormal：shared/door-swing.ts 单一实现（原此处为 SceneBuilder 的复刻，2026-11-29 收编）。
 
 export interface DoorSwingGeometry {
   openingId: string;

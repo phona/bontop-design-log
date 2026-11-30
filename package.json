@@ -50,6 +50,7 @@
     "export:dressing-map": "tsx scripts/generate-dressing-map.ts",
     "export:dxf": "tsx scripts/render/dxf/export-dxf.ts",
     "export:plan": "npm run export:dxf && python3 scripts/render/plan/render-plan.py",
+    "export:plan:dims": "tsx scripts/render/plan/export-plan.ts",
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
     "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts"
   },
