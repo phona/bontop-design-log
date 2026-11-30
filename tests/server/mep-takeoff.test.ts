@@ -287,12 +287,10 @@ test('起点竖直段须进入给排水采购量，不只进层长（Codex block
   // drain-gbath-shower-to-riser 立管改位 +1.500075→+1.620081；
   // drain-gbath-floor-to-riser 立管改位 +1.200060→+1.296065；
   // drain-gbath-vanity-to-riser 立管改位 +0.264445→+0.285601。
-  // 2026-11-30 复核：删去旧生产排水快照 31.681972638527913（现行生产装载实算
-  // 31.109019312353933，见 c.mep_drainage_pipe_parity 的 dataset）。该契约仅两腿，
-  // 按验收人裁定不能替代真实配置测试，故保留本测试块与上方合成最小输入规则，
-  // 但不再保留这个已漂移的生产值快照；差异根因未完成对照，交验收人裁。
+  // 2026-11-30 阶段 3.9：两条厨房下水补全 pipe_route_segments 后进入算量；生产量不钉快照，
+  // 由 c.mep_drainage_pipe_parity（辅助两腿）与 verify:mep-takeoff 的端点/覆盖度契约共同放哨。
   assert.ok(Number.isFinite(takeoff.pipe.totalDrainageM) && takeoff.pipe.totalDrainageM > 0,
-    '生产排水算量必须为正有限数值（不钉旧快照）');
+    '生产排水算量必须为正有限数值（不钉真实 config 快照）');
 });
 
 test('导线按 topology wire_size 分桶，不按 id 猜', () => {

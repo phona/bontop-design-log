@@ -277,8 +277,8 @@ test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，
     // 两个绝对折点由 (8.6,0.3)/(8.6,0.5) 改到 (8.6,−0.885)/(8.6,−0.685)，y 0.029→0.027、
     // 0.0215→0.025；to_height 0.005 不变。仍是绝对坐标 via（未被迁去 slope_run）。
     'drain-kitchen-requirement': { via: [[8.6, 0.027, -0.885], [8.6, 0.025, -0.685]], toHeight: 0.005 },
-    'drain-mbath-vanity-to-riser': { via: [[0.3, 0.4269, 0.305]], toHeight: 0.417 },
-    'drain-gbath-vanity-to-riser': { via: [[7.38, 0.2966, 4.10]], toHeight: 0.2704 },
+    'drain-mbath-vanity-to-riser': { via: [[2.6105, 0.4483, 0.305], [0.3, 0.42519, 0.305]], toHeight: 0.41524 },
+    'drain-gbath-vanity-to-riser': { via: [[7.2985, 0.297104, 4.10], [7.2985, 0.2709, 1.48]], toHeight: 0.2704 },
   };
   for (const [id, pinned] of Object.entries(stayAbsolute)) {
     const route = project.routes.find((item) => item.id === id)!;
@@ -368,7 +368,7 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
     // 绝对台盆支路终端随立管走（to_height 声明 0.417 不变），中间字面 via 不动。
     const vanity = JSON.parse(moved['drain-mbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    assert.ok(Math.abs(vanityTerminal.x - (0.3 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.417) <= 1e-9
+    assert.ok(Math.abs(vanityTerminal.x - (0.3 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.41524) <= 1e-9
       && Math.abs(vanityTerminal.z - (1.3 + dz)) <= 1e-9,
       `drain-mbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
     for (const id of DRAIN_IDS.filter((item) => !followers.includes(item) && item !== 'drain-mbath-vanity-to-riser')) {

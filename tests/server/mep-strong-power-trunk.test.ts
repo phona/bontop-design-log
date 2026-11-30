@@ -127,15 +127,17 @@ const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...
  *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 44 条）。 */
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
-  'strong-main': ['axis_jog', 'axis_run'],
+  // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
+  'strong-main': ['axis_run', 'axis_run', 'axis_jog', 'axis_run'],
   'strong-ac-living': ['axis_jog', 'axis_run'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
   'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run'],
   'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
-  'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
+  'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
   'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-outdoor': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run'],
+  // 2026-11-30 阶段 3.9：与 strong-main 同款玄关墙角绕行（前置两步）。
+  'strong-ac-outdoor': ['axis_run', 'axis_run', 'axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run'],
   'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],
   // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：中心地插路由接替已删的餐桌地插路由，
   // 同款竖井三步 via，步型序列不变。
@@ -418,7 +420,9 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
   // outdoor 是升位（level y 高于起算标高）、weakbox 是下引（level y 低于起算标高），
   // 且解算折线须实际到达该标高（有点的 y 等于声明的 level y）。
   const outdoor = all.coordination.routes.find((r) => r.id === 'strong-ac-outdoor')!;
-  const outdoorLevelY = (outdoor.via as any[])[3].y as number;
+  const outdoorLevelIdx = (outdoor.via as any[]).findIndex((step) => step.kind === 'level');
+  assert.ok(outdoorLevelIdx >= 0, 'outdoor 须有 level 步');
+  const outdoorLevelY = (outdoor.via as any[])[outdoorLevelIdx].y as number;
   assert.ok(Number.isFinite(outdoorLevelY), 'outdoor level 须声明有限数 y');
   assert.ok(outdoorLevelY > outdoor.from_height!, 'outdoor level 须为升位（高于起算标高）');
   assert.ok(
@@ -578,10 +582,13 @@ test('C2d：outdoor 升位 y +0.05m——只改一处声明，升位腿跟随，
   const moved = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   const idx = moved.routes.findIndex((r) => r.id === 'strong-ac-outdoor');
   // 升位目标当轮直读，改动量为相对增量：原在升位标高的点须跟随同一增量，其余点不动。
-  const levelBefore = (moved.routes[idx].via as any[])[3].y as number;
+  const via = moved.routes[idx].via as any[];
+  const levelIdx = via.findIndex((step) => step.kind === 'level');
+  assert.ok(levelIdx >= 0, 'outdoor 须有 level 步');
+  const levelBefore = via[levelIdx].y as number;
   const levelAfter = levelBefore + 0.05;
-  (moved.routes[idx].via as any[])[3].y = levelAfter;
-  assert.deepEqual(leafDiffPaths(all.coordination, moved), [`routes.${idx}.via.3.y`], '实验只能改动一处声明');
+  via[levelIdx].y = levelAfter;
+  assert.deepEqual(leafDiffPaths(all.coordination, moved), [`routes.${idx}.via.${levelIdx}.y`], '实验只能改动一处声明');
   const after = resolveChain(all, all.furnishings, moved);
   const rb = routeOf(before.report, 'strong-ac-outdoor');
   const ra = routeOf(after.report, 'strong-ac-outdoor');
@@ -824,7 +831,10 @@ test('C4c：真实配置反例——outdoor level 删 y 时整条 unresolved，s
   const all = loadAll();
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   const idx = broken.routes.findIndex((r) => r.id === 'strong-ac-outdoor');
-  delete ((broken.routes[idx].via as any[])[3] as Record<string, unknown>).y;
+  const via = broken.routes[idx].via as any[];
+  const levelIdx = via.findIndex((step) => step.kind === 'level');
+  assert.ok(levelIdx >= 0, 'outdoor 须有 level 步');
+  delete (via[levelIdx] as Record<string, unknown>).y;
   assert.throws(() => MepCoordinationSchema.parse(JSON.parse(JSON.stringify(broken))), /level 必须声明 y/);
   // 绕过 schema 直接解算：同样 fail-closed。
   const before = resolveChain(all, all.furnishings);

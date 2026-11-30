@@ -149,12 +149,12 @@ pipe_route_segments:
   water-guest-bath:                 [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
   water-balcony:                    [{from_index: 0, to_index: 4, water_temp: mixed, water_dn: 20}]  # DEC-2026-10-08-W02：插入 0.08m 端点就位 jog via 后折线为 5 点（0–4）
   water-kitchen-requirement:        [{from_index: 0, to_index: 3, water_temp: mixed, water_dn: 20}]
-  water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 1, water_temp: cold, water_dn: 20}]
+  water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 20}]
   drain-balcony:                    [{from_index: 0, to_index: 1, drain_dn: 50}]
-  drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-27 自家设计走一轮：墙排中心 0.35→0.45，via 仍绝对坐标（0.3,0.535,0.425），折线为 3 点（0–2）；整段 DN50 接 de110 立管
-  drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-27 干湿分离放弃重画：折线为 3 点（0–2）
-  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 1, drain_dn: 50}]
-  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 1, drain_dn: 50}]
+  drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-11-30 阶段 3.9：主卫台盆排水改正交 L 形后折线 4 点（0–3）；整段 DN50 接 de110 立管
+  drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-11-30 阶段 3.9：客卫台盆排水随重标几何调整为 4 点（0–3）；整段 DN50
+  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：台盆/洗碗机随厨房北带北移约 1.165m，折线由 2 点（0–1）变 3 点（0–2）；整段 DN50 覆盖到下标 2
+  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：同上，折线 3 点（0–2）；整段 DN50 覆盖到下标 2
   # 2026-11-27 PR #270 机器人泊位上下水（业主裁定主方案厨房水槽）：进水支路折线 3 点（0–2）、冷水 DN20；
   # 排水折线 5 点（0–4）、整段 DN50（含与水槽主管共段 x[9.5,10.5]，同洗碗机排水口径）。
   water-robot-dock-supply:          [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 20}]
@@ -165,7 +165,7 @@ pipe_route_segments:
   water-water-heater-inlet-requirement: [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 25}]
   water-hot-water-mbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
   water-hot-water-gbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
-  water-water-heater-recirc-requirement: [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
+  water-water-heater-recirc-requirement: [{from_index: 0, to_index: 5, water_temp: hot, water_dn: 25}]
   drain-kitchen-requirement:          [{from_index: 0, to_index: 3, drain_dn: 50}]
   # —— v1 估算干管（2026-10-07 新增，uncertainty ±0.3m，量房实测后改写）——
   water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 3, water_temp: hot, water_dn: 25}]
