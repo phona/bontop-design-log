@@ -168,9 +168,9 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   //    2.05m（2.55→0.30），lint 仅认吊顶/墙/地面为支撑、不认家具面，故报
   //    unsupported_span——为 lint 模型缺口（贴柜下引有实体依托），非设计缺陷，
   //    见路由 reason 接受记录；其余码不变）。这是几何变了以后的实算钉，不是放宽上限。
-  // 2026-11-30 阶段 3.9 复核：49 = route_overlap 43 + unsupported_span 3 + route_furniture_collision 1
+  // 2026-12-01 最终：48 = route_overlap 43 + unsupported_span 2 + route_furniture_collision 1
   // + bay_sill_collision 1 + mep_endpoint_service_conflict 1。逐项理由见 report.md / review-manifest.json。
-  assert.equal(mep.counts.errors, 49, `verify:mep must_fix errors 应为 49，实际 ${mep.counts.errors}`);
+  assert.equal(mep.counts.errors, 48, `verify:mep must_fix errors 应为 48，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 

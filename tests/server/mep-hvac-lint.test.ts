@@ -407,8 +407,8 @@ const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
 // 2026-11-14 全带泵重画 10→6（客厅/餐厅斜段与主卧/书房竖直段共 4 条消除）。
 // 2026-11-16 强电关系化 6→9（gap-2 斜段拆分新增 3 条：strong-light-master、
 // strong-light-bedrooms-master-bed-north、strong-light-bedrooms-child-door）。
-// 2026-11-30 阶段 3.9 最终：3 条 must_fix + 1 条 envelope = 4 条。
-const UNSUPPORTED_SPAN_CEILING = 4;
+// 2026-12-01 最终：2 条 must_fix + 1 条 envelope = 3 条；refrigerant-trunk 已由显式支架消音。
+const UNSUPPORTED_SPAN_CEILING = 3;
 // 最长无依托段上限（只许缩短；增长须显式登记并写清原因）。
 // 2026-11-14 全带泵重画 3.82m→2.04m（客厅 3.82m 斜段消除）。
 // 2026-11-28 家具/走线委托实施：2.04→2.05——儿童房书桌插座 strong-power-child 改走吊顶后
@@ -1004,7 +1004,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   // 但 weak-ap reason 明说客厅中部保持原顶 2.80m 无吊顶——两处自相矛盾被机器显形）
   // F01 改线批：33 条命中清至 8 条显式保留（每条 reason 带 DEC-2026-10-07-F01 归因）
   const flying = [...result.errors, ...result.warnings].filter((i) => i.code === 'unsupported_span');
-  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 4（must_fix ≤3 + envelope ≤1）：增长须显式登记并写清原因');
+  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 3（must_fix ≤2 + envelope ≤1）：增长须显式登记并写清原因');
   // Codex 二审 minor：flying.reduce 无初始值，空数组抛错；且下文曾强制 condensate-living 在飞线集里，
   // 该飞线清掉时测试反会红。空集即全部飞线已清，是好事：最长段只在非空时查，成员身份不再强制。
   if (flying.length > 0) {
@@ -1240,6 +1240,29 @@ test('runs inside a solid ceiling cavity, hugging a wall, crossing a wall, or in
   // 垫层内水平段：floor_branch_candidate 进垫层后的平移
   const screed = lintMepCoordination(flyingRoute({ from_height: 0.02, to_height: 0.02, from: { x: 0, z: 0, y: 0.02 }, to: { x: 3, z: 0, y: 0.02 } }), sources, supportContext([FAR_WALL]));
   assert.equal([...screed.errors, ...screed.warnings].some((i) => i.code === 'unsupported_span'), false);
+});
+
+test('declared pipe stands support an exposed refrigerant run; invalid stations fail closed', () => {
+  const stands = [0.15, 0.39, 0.63].map((at_m) => ({
+    segment: 0,
+    at_m,
+    kind: 'pipe_stand',
+    vibration_isolated: true,
+    protective_sleeve: true,
+    note: `合成平台支架 ${at_m}`,
+  }));
+  const route = {
+    id: 'platform-refrigerant', layer: 'refrigerant', status: 'inferred', source_status: 'proposed',
+    method: 'insulated_copper_trunk', diameter: 0.032, from_height: 0.70, to_height: 0.70,
+    from: { x: 0, z: 0, y: 0.70 }, to: { x: 0.78, z: 0, y: 0.70 }, supports: stands,
+  };
+  const supported = lintMepCoordination(sample(route), sources, supportContext([FAR_WALL]));
+  assert.equal([...supported.errors, ...supported.warnings].some((i) => i.code === 'unsupported_span'), false,
+    '三处显式支架应把 0.78m 开放段打断为 ≤0.25m 无依托区间');
+  const bare = lintMepCoordination(sample({ ...route, supports: [] }), sources, supportContext([FAR_WALL]));
+  assert.ok(bare.errors.some((i) => i.code === 'unsupported_span'), '删掉支撑声明后必须重新报飞线');
+  assert.throws(() => resolveMepRoutes(sample({ ...route, supports: [{ ...stands[0], at_m: 0.99 }] }), sources), /超出 segment 0 长度/);
+  assert.throws(() => sample({ ...route, supports: [{ ...stands[0], vibration_isolated: false }] }), /必须声明 vibration_isolated 与 protective_sleeve/);
 });
 
 test('hugging a suppressed curtain wall is not support, and confirmed routes escalate to error', () => {

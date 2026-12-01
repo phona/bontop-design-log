@@ -2,6 +2,7 @@ import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPo
 import { resolvePointPlacementInWalls, pointPlacementIndex } from './point-placement.js';
 import {
   isMepPhysicalRoute,
+  mepRouteSupportPoints,
   resolveMepEndpoint,
   resolveMepRoutes,
   type MepCoordination,
@@ -238,6 +239,9 @@ const SUPPORT_VERTICAL_PLANAR = 0.05;
 export const SUPPORT_FLOOR_BAND_MAX = 0.35;
 const SUPPORT_SAMPLE_STEP = 0.1;
 const SUPPORT_MIN_UNSUPPORTED_RUN = 0.3;
+// 显式支撑站的捕获半径（m）：与 0.1m 采样步长配套，站心两侧各覆盖半个采样步；
+// 只打断连续无依托段，不把整条路线豁免。refrigerant pipe_stand 还须在 schema 声明减振+护套。
+const SUPPORT_STATION_RADIUS_M = 0.05;
 /**
  * (f) 首末段设备接线段依托（DEC-2026-10-07-F02 口径）：原顶 2.80 区的灯具/地插/外机接线段
  * 走楼板底抹灰层暗敷或设备自带路径（吸顶灯接线盒、灯轨槽、外机连接管），是标准工艺且有结构依托——
@@ -1232,6 +1236,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       add(result, issue('error', 'endpoint_unresolved', message, route.id));
     }
     const points = item.points;
+    const supportStations = points.length > 0 ? mepRouteSupportPoints(route, points) : [];
     const isRequirementLike = route.source_status === 'design_requirement' || route.route_kind === 'requirement' || route.route_kind === 'candidate';
     for (const side of ['from', 'to'] as const) {
       const endpoint = route[side];
@@ -1764,13 +1769,17 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     }
     // (f) 飞线依托检查：吊顶承载层的每段按 0.1m 的实际3D长度采样，样本必须落在至少一类依托上——
     // 吊顶空腔内（实心分区 footprint 且 ≥ 完成面）、贴墙 ≤0.25m（含穿墙段：穿墙样本到墙段距离≈0，
-    // 声明缺口由 penetration_missing 独立负责，不在此重复计费）、垫层内 ≤0.35m。长竖降必须贴实体墙/在吊顶腔或垫层中。
-    // 无依托连续 ≥0.3m（与 GRAVITY_MIN_RUN 同族的端点就位 jog 容差）即报；每条路线只报最长一段 + 缺口统计。
+    // 声明缺口由 penetration_missing 独立负责，不在此重复计费）、垫层内 ≤0.35m，或显式声明的管卡/支架站。
+    // 长竖降必须贴实体墙/在吊顶腔或垫层中。无依托连续 ≥0.3m 即报；每条路线只报最长一段 + 缺口统计。
     if (context.layout && CEILING_CARRIED_LAYERS.has(route.layer) && points.length >= 2) {
       const layerHeight = layer?.height ?? 0;
       const supportedAt = (p: Point): boolean => {
         const y = p.y ?? layerHeight;
         if (y <= SUPPORT_FLOOR_BAND_MAX) return true;
+        for (const station of supportStations) {
+          if (Math.abs(y - station.y) <= SUPPORT_STATION_RADIUS_M
+            && Math.hypot(p.x - station.x, p.z - station.z) <= SUPPORT_STATION_RADIUS_M + 1e-9) return true;
+        }
         for (const zone of supportCeilingZones) {
           if (y >= zone.surfaceY - 1e-9 && pointInFootprint(p, zone.footprint)) return true;
         }

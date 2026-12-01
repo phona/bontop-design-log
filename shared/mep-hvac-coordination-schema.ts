@@ -385,6 +385,19 @@ export function isMepViaCoordinate(step: MepVia): step is { x: number; z: number
     && typeof (step as { x?: unknown }).x === 'number' && typeof (step as { z?: unknown }).z === 'number';
 }
 
+/** 管线支撑站：segment 为 resolveMepRoute 输出折线的 0-based 段号，at_m 为沿该段距离。
+ *  pipe_stand 用于设备平台/开放区独立支架； refrigerant 层必须声明减振与护套，避免把
+ *  “声明支撑”做成裸放消音通道。 */
+export const MepRouteSupportSchema = z.object({
+  segment: z.number().int().nonnegative(),
+  at_m: z.number().finite().nonnegative(),
+  kind: z.enum(['pipe_stand', 'wall_clamp', 'ceiling_hanger']),
+  vibration_isolated: z.boolean().optional(),
+  protective_sleeve: z.boolean().optional(),
+  note: z.string().min(1),
+}).strict();
+export type MepRouteSupport = z.infer<typeof MepRouteSupportSchema>;
+
 export const MepRouteSchema = z.object({
   id: z.string().min(1), layer: MepLayerSchema, status: MepStatusSchema,
   source_status: MepSourceStatusSchema.default('preliminary'),
@@ -397,6 +410,8 @@ export const MepRouteSchema = z.object({
   // DEC-2026-10-17-R17 台体穿越声明：端点/目标位于 bay_sill 覆盖区内时，管线以套管形式
   // 穿越建模实心台体（模型无台体开洞概念）。列出穿越的 bay_sill id，lint 跳过该对碰撞。
   sill_crossings: z.array(z.string().min(1)).optional(),
+  // 显式支撑站：把开放平台/墙面的管卡、支架纳入模型，lint 按真实站位打断无依托连续段。
+  supports: z.array(MepRouteSupportSchema).optional(),
   flow_direction: z.string().min(1).optional(), slope: z.number().finite().optional(), penetration: z.unknown().optional(),
   served_indoor: z.string().min(1).optional(),
   diameter: DimensionSchema.optional(), width: DimensionSchema.optional(), depth: DimensionSchema.optional(), height: DimensionSchema.optional(),
@@ -409,6 +424,16 @@ export const MepRouteSchema = z.object({
   from: EndpointSchema, to: EndpointSchema, via: z.array(z.union([MepViaCoordinateSchema, MepViaStepSchema])).default([]),
   label: z.string().min(1).optional(), reason: z.string().min(1).optional(),
 }).strict().superRefine((route, ctx) => {
+  for (const [index, support] of (route.supports ?? []).entries()) {
+    if (support.kind === 'pipe_stand' && route.layer === 'refrigerant'
+      && (!support.vibration_isolated || !support.protective_sleeve)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `MEP route ${route.id} 的 refrigerant pipe_stand 必须声明 vibration_isolated 与 protective_sleeve`,
+        path: ['supports', index],
+      });
+    }
+  }
   const hasAxisCorner = route.via.some((step) => !isMepViaCoordinate(step) && step.kind === 'axis_corner');
   if (hasAxisCorner && route.via_height === undefined) {
     ctx.addIssue({
@@ -534,6 +559,34 @@ export function mepRoutePoints(
     ...route.via.filter(isMepViaCoordinate),
     ...(to ? [{ ...to, y: route.to_height ?? to.y }] : []),
   ];
+}
+
+export type MepRouteSupportPoint = MepRouteSupport & { x: number; z: number; y: number };
+
+/** 把声明在 route 段上的支撑站投影到统一折线；段号/越界/缺标高一律 fail-closed。 */
+export function mepRouteSupportPoints(route: MepRoute, points: Array<{ x: number; y?: number; z: number }>): MepRouteSupportPoint[] {
+  return (route.supports ?? []).map((support) => {
+    const a = points[support.segment];
+    const b = points[support.segment + 1];
+    if (!a || !b) {
+      throw new Error(`MEP route ${route.id} support segment ${support.segment} 越界（折线仅 ${Math.max(0, points.length - 1)} 段）`);
+    }
+    if (a.y === undefined || b.y === undefined) {
+      throw new Error(`MEP route ${route.id} support segment ${support.segment} 缺端点标高，不能投影支撑站`);
+    }
+    const length = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    if (length < 1e-9) throw new Error(`MEP route ${route.id} support segment ${support.segment} 长度为 0`);
+    if (support.at_m > length + 1e-6) {
+      throw new Error(`MEP route ${route.id} support at_m=${support.at_m} 超出 segment ${support.segment} 长度 ${length}`);
+    }
+    const t = support.at_m / length;
+    return {
+      ...support,
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      z: a.z + (b.z - a.z) * t,
+    };
+  });
 }
 
 export function isMepPhysicalRoute(route: MepRoute, points: Array<{ x: number; y?: number; z: number }>): boolean {
@@ -1016,6 +1069,7 @@ export function resolveMepRoute(
     ...viaPoints,
     ...(to ? [{ ...to, y: route.to_height ?? derivedToHeight ?? to.y }] : []),
   ];
+  if (unresolved.length === 0) mepRouteSupportPoints(route, points);
   return { route, from, to, points, viaPoints, unresolved, diagnostics, metadata: routeMetadata(route, points) };
 }
 
