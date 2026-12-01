@@ -154,6 +154,25 @@ test('project-dxf: 正式路线同样按专业进 M-ROUTE-<后缀>（隔离规�
   assert.ok((result.stats['M-CAND-E'] ?? 0) >= 2, 'pending 强电应落 M-CAND-E');
 });
 
+test('project-dxf: 显式管架随路线图层导出，候选路线仍隔离 M-CAND', () => {
+  const supports = [0.15, 0.39, 0.63].map((at_m) => ({
+    segment: 0, at_m, kind: 'pipe_stand', vibration_isolated: true, protective_sleeve: true, note: '合成支架',
+  }));
+  const base = {
+    layer: 'refrigerant', route_kind: 'physical', method: 'insulated_copper_trunk', diameter: 0.032,
+    from: { x: 0, z: 0, y: 0.70 }, to: { x: 0.78, z: 0, y: 0.70 }, from_height: 0.70, to_height: 0.70, via: [], supports,
+  };
+  const result = buildProjectDxf({ house: house(), mep: mepWith([
+    { ...base, id: 'r_formal', status: 'confirmed', construction_status: 'confirmed' },
+    { ...base, id: 'r_pending', status: 'pending', construction_status: 'pending' },
+  ]) });
+  assert.deepEqual(result.errors, []);
+  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT');
+  assert.equal(texts.filter((e) => e['8'] === 'M-ROUTE-R' && (e['1'] ?? '').startsWith('r_formal:S')).length, 3);
+  assert.equal(texts.filter((e) => e['8'] === 'M-CAND-R' && (e['1'] ?? '').startsWith('r_pending:S')).length, 3);
+  assert.equal(texts.filter((e) => e['8'] === 'M-CAND-R' && (e['1'] ?? '').startsWith('r_formal:S')).length, 0);
+});
+
 test('project-dxf: 专业不在表里 → errors 点名路线 id，不归默认层、不抛未捕获异常', () => {
   const result = buildProjectDxf({ house: house(), mep: mepWith([
     { id: 'r_known', layer: 'strong_power', status: 'pending', construction_status: 'pending', from: { x: 0, z: 0 }, to: { x: 2, z: 0 }, via: [] },

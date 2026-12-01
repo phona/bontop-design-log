@@ -60,7 +60,7 @@
  */
 
 import { type CeilingZone, type ElectricalPoint, type FurnishingsYaml, type PlumbingPoint, type RoomLayout, type SceneElement } from '../types.js';
-import { type MepCoordination, type MepEndpointSources, resolveMepEndpoint, resolveMepRoutes } from '../mep-hvac-coordination-schema.js';
+import { type MepCoordination, type MepEndpointSources, mepRouteSupportPoints, resolveMepEndpoint, resolveMepRoutes } from '../mep-hvac-coordination-schema.js';
 import { centerlineSamples } from '../arc-polyline.js';
 
 import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHostIndex, resolveFurniturePlacement, type RoomAnchor, type WallLike } from '../furniture-placement.js';
@@ -1130,6 +1130,9 @@ function isCandidateRoute(resolved: ReturnType<typeof resolveMepRoutes>['routes'
 /** 升降符号小圆半径（mm）与标高字高。 */
 const RISE_SYMBOL_RADIUS_MM = 60;
 const RISE_TEXT_HEIGHT_MM = 80;
+/** 管线支撑站符号半径 / 字高（mm）；与路线同图层，候选路线仍随 M-CAND 隔离。 */
+const SUPPORT_SYMBOL_RADIUS_MM = 40;
+const SUPPORT_TEXT_HEIGHT_MM = 60;
 /** 流向箭头长度 / 半宽（mm）。 */
 const FLOW_ARROW_LENGTH_MM = 180;
 const FLOW_ARROW_HALF_WIDTH_MM = 60;
@@ -1245,6 +1248,22 @@ function longestSegmentMidpointOffset(pts: ReadonlyArray<readonly [number, numbe
   return { x: (ax + bx) / 2 + nx * offset, y: (ay + by) / 2 + ny * offset, lineX: (ax + bx) / 2, lineY: (ay + by) / 2 };
 }
 
+/** 把显式支撑站画到路线同图层：小圆 + `<route>:S<n>`，候选路线自然随 M-CAND 隔离。 */
+function emitSupportStations(
+  writer: DxfWriter,
+  textLayout: TextLayout,
+  layer: string,
+  route: MepCoordination['routes'][number],
+  points: Array<{ x: number; y?: number; z: number }>,
+): void {
+  const stations = mepRouteSupportPoints(route, points);
+  stations.forEach((station, index) => {
+    const [x, y] = toDxf(station.x, station.z);
+    writer.addCircle(layer, x, y, SUPPORT_SYMBOL_RADIUS_MM);
+    textLayout.placeLabel(writer, layer, `${route.id}:S${index + 1}`, x + SUPPORT_SYMBOL_RADIUS_MM, y + SUPPORT_SYMBOL_RADIUS_MM, SUPPORT_TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
+  });
+}
+
 function emitMep(
   writer: DxfWriter,
   coordination: MepCoordination,
@@ -1301,6 +1320,7 @@ function emitMep(
     const specText = routeSpecText(resolved.route);
     const routeText = `${resolved.route.id} ${specText}${elevText}`;
     emitRouteGeometry(writer, textLayout, layerName, points, routeText, gravityArrow(resolved));
+    emitSupportStations(writer, textLayout, layerName, resolved.route, points);
   }
   // junction 随关联路线隔离（codex 二审 major）：汇流节点的 inlet/outlet 路线任一是候选，
   // 节点就跟去 M-CAND——否则关掉候选层会留下看似可放线的孤立正式节点。
