@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, VrfOutdoorUnit } from './types.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
+import { outdoorConnectionPlan } from './hvac-outdoor.js';
 
 export const MepLayerSchema = z.enum([
   'strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant',
@@ -415,6 +416,8 @@ export const MepRouteSchema = z.object({
   flow_direction: z.string().min(1).optional(), slope: z.number().finite().optional(), penetration: z.unknown().optional(),
   served_indoor: z.string().min(1).optional(),
   diameter: DimensionSchema.optional(), width: DimensionSchema.optional(), depth: DimensionSchema.optional(), height: DimensionSchema.optional(),
+  /** 实际配管规格文本；声明后 DXF/展示优先于 diameter（diameter 可继续作协调包络）。 */
+  spec: z.string().min(1).optional(),
   insulation_thickness: z.number().finite().nonnegative().optional(),
   insulation_status: z.enum(['assumed', 'confirmed']).optional(),
   from_height: z.number().finite().optional(), to_height: z.number().finite().optional(),
@@ -1291,14 +1294,13 @@ export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?
         if (typeof zone.x === 'number' && typeof zone.z === 'number') return { x: zone.x, z: zone.z };
         return undefined;
       }
-      if (typeof source.x === 'number' && typeof source.z === 'number') return { x: source.x, z: source.z };
-      return undefined;
+      return outdoorConnectionPlan(source as VrfOutdoorUnit);
     }
   }
   const terminal = sources.hvacTerminals.find((item) => item.id === endpoint);
   if (terminal) return { x: terminal.position.x, z: terminal.position.z };
   const outdoor = sources.outdoor.find((item) => item.id === endpoint);
-  if (outdoor) return { x: outdoor.x, z: outdoor.z };
+  if (outdoor) return outdoorConnectionPlan(outdoor);
   return undefined;
 }
 

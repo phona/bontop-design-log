@@ -78,6 +78,10 @@ quotes:
         per_unit: 6.27
         unit: 元/m
         scope_note: 4mm² 100m/卷｜页面 ¥627.3/100m｜public_reference｜https://m.maigoo.com/brand/product_1319.html｜折 6.27 元/m（此前推导估 5.69，现按页面价更正）
+      wire_10:
+        per_unit: 15.68
+        unit: 元/m
+        scope_note: BV 10mm²｜derived_estimate｜按本卡 BV4 页面价 6.27 元/m × 截面积比 10/4 = 15.675，取 15.68 元/m；非 10mm² 实际报价，待门店/厂家按品牌、卷长与地区核价
       wire_trunk:
         per_unit: 6.27
         unit: 元/m
@@ -214,6 +218,10 @@ quotes:
         per_unit: 6.27
         unit: 元/m
         scope_note: 4mm² 100m/卷｜页面 ¥627.3/100m｜public_reference｜https://m.maigoo.com/brand/product_1319.html｜折 6.27 元/m（此前推导估 5.69，现按页面价更正）
+      wire_10:
+        per_unit: 15.68
+        unit: 元/m
+        scope_note: BV 10mm²｜derived_estimate｜按本卡 BV4 页面价 6.27 元/m × 截面积比 10/4 = 15.675，取 15.68 元/m；非 10mm² 实际报价，待门店/厂家按品牌、卷长与地区核价
       wire_trunk:
         per_unit: 6.27
         unit: 元/m
@@ -350,6 +358,10 @@ quotes:
         per_unit: 6.27
         unit: 元/m
         scope_note: 4mm² 100m/卷｜页面 ¥627.3/100m｜public_reference｜https://m.maigoo.com/brand/product_1319.html｜折 6.27 元/m（此前推导估 5.69，现按页面价更正）
+      wire_10:
+        per_unit: 15.68
+        unit: 元/m
+        scope_note: BV 10mm²｜derived_estimate｜按本卡 BV4 页面价 6.27 元/m × 截面积比 10/4 = 15.675，取 15.68 元/m；非 10mm² 实际报价，待门店/厂家按品牌、卷长与地区核价
       wire_trunk:
         per_unit: 6.27
         unit: 元/m
@@ -486,6 +498,10 @@ quotes:
         per_unit: 6.27
         unit: 元/m
         scope_note: 4mm² 100m/卷｜页面 ¥627.3/100m｜public_reference｜https://m.maigoo.com/brand/product_1319.html｜折 6.27 元/m（此前推导估 5.69，现按页面价更正）
+      wire_10:
+        per_unit: 15.68
+        unit: 元/m
+        scope_note: BV 10mm²｜derived_estimate｜按本卡 BV4 页面价 6.27 元/m × 截面积比 10/4 = 15.675，取 15.68 元/m；非 10mm² 实际报价，待门店/厂家按品牌、卷长与地区核价
       wire_trunk:
         per_unit: 6.27
         unit: 元/m
@@ -622,6 +638,10 @@ quotes:
         per_unit: 6.27
         unit: 元/m
         scope_note: 4mm² 100m/卷｜页面 ¥627.3/100m｜public_reference｜https://m.maigoo.com/brand/product_1319.html｜折 6.27 元/m（此前推导估 5.69，现按页面价更正）
+      wire_10:
+        per_unit: 15.68
+        unit: 元/m
+        scope_note: BV 10mm²｜derived_estimate｜按本卡 BV4 页面价 6.27 元/m × 截面积比 10/4 = 15.675，取 15.68 元/m；非 10mm² 实际报价，待门店/厂家按品牌、卷长与地区核价
       wire_trunk:
         per_unit: 6.27
         unit: 元/m

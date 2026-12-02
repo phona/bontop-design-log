@@ -1018,7 +1018,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
  * 量整体归零会静默出 ¥0 行、NaN 会渲染成 ¥NaN 且全文全等校验因确定性输
  * 出而通过。故 total 必须有限且 > 0。
  * ④ **导线/网线量与 takeoff 对账**（2026-11-16 量价算法审计 D6/D7，
- * 仅 takeoff 传入时查）：报价行 wire_1_5+wire_2_5+wire_4_0 必须等于
+ * 仅 takeoff 传入时查）：报价行 wire_1_5+wire_2_5+wire_4_0+wire_10 必须等于
  * `takeoff.wire.totalWireM`（含双控附加线 dualControlExtraM；wire_trunk
  * 是主干线、另行计价，不在 totalWireM 内），cat6 必须等于
  * `cat6M + ΣextraCoresApplied×lossApplied`（net_gateway 第二根线）。
@@ -1042,7 +1042,7 @@ export function assertActiveMepQuoteIntegrity(
       }
       return row.quantity;
     };
-    const wireSum = qty('wire_1_5') + qty('wire_2_5') + qty('wire_4_0');
+    const wireSum = qty('wire_1_5') + qty('wire_2_5') + qty('wire_4_0') + qty('wire_10');
     if (Math.abs(wireSum - takeoff.wire.totalWireM) > 1e-6) {
       throw new Error(`cost summary: 报价导线量 ${wireSum} ≠ takeoff.wire.totalWireM ${takeoff.wire.totalWireM}——双控附加线（dualControlExtraM ${takeoff.wire.dualControlExtraM}m）漏进报价行或被重复计入；wire_trunk（主干线）另行计价，不参与本式`);
     }
@@ -1498,7 +1498,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     const laborPart = subtotalOf('labor_by_area');
     const laborRate = comparison.rows.find((row) => row.key === 'labor_by_area')?.per_unit;
     if (laborRate == null) throw new Error('cost summary: 生效水电报价卡缺清包人工单价');
-    const wirePart = subtotalOf('wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_trunk');
+    const wirePart = subtotalOf('wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_10', 'wire_trunk');
     const conduitPart = subtotalOf('conduit_20', 'conduit_25');
     const restPart = total - laborPart - wirePart - conduitPart;
     rows.push({

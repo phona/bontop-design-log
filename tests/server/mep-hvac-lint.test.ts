@@ -93,9 +93,8 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
   // weak-master ↔ study.seasonal_wardrobe_step_south 穿入 2.26m 的登记随旧穿书房走法删除。
   { routeId: 'weak-main-living', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 1.37m' },
   { routeId: 'weak-gateway', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 2.46m' },
-  // 2026-11-30 阶段 3.9：冷媒主管从设备平台起升点 (6.40,0.50) 竖直穿过烘干机包络；
-  // 绕行需结合烘干机检修净距与外机接管方向，未擅自改线，显形登记。
-  { routeId: 'refrigerant-trunk', furnitureId: 'balcony.dryer', note: '穿入 0.88m；待设备平台/烘干机检修净距裁定' },
+  // 2026-12-02 外机迁 north_platform 后，refrigerant-trunk 不再经过 balcony.dryer；
+  // 旧 (6.40,0.50) 起升段碰撞登记随路由替换删除。
 ];
 // 包络桶家具碰撞实例（route ↔ furniture；需求/候选路线在包络近似桶里报 warning，
 // 不进 must_fix errors——只读 errors 的旧写法会漏掉它们，见 F1。穿入深度只记 note、
@@ -317,6 +316,8 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
   // 落在门洞跨度内 0.00m、标高 2.55m 在门头 2.45m 之上，属过门头穿梁 survey 项，量房后消）。
+  // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
+  // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   penetration_door_clearance: 23,
   shear_wall_penetration: 6,
   shear_wall_parallel_route: 3,
@@ -378,7 +379,9 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   route_overlap_declared_trunk: 16,
-  bay_sill_crossing_declared: 7,
+  // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
+  // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
+  bay_sill_crossing_declared: 9,
   reference_constraint_uncertain: 11,
   nonphysical_route: 11,
   route_not_orthogonal: 3,

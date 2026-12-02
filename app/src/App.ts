@@ -2274,6 +2274,7 @@ export class App {
         ['inferred', '┄ 推断 · 虚线/标记'],
         ['pending', '┄ 待确认 · 低透明虚线'],
         ['requirement', '┄ 要求/候选 · 线框虚线'],
+        ['reserve', '□ 增压泵预留位 · reserve-only（不装泵）'],
       ] as const;
       for (const [status, label] of entries) {
         const item = document.createElement('span');

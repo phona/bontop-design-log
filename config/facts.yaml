@@ -427,7 +427,7 @@ scan:
     # --- dimension：A×B(/C) 尺寸串 ---
     # 这类串的权威**就是物品记录自身**的 dims/width×depth×height 字段（每件家具/设备一条），
     # 不是跨文件共享事实。真正有跨文件后果的三个尺寸已单列 fact：
-    #   fact.outdoor_unit_dim（外机 0.99×0.40×0.81，决定西平台能否容纳）
+    #   fact.outdoor_unit_dim（外机 0.634×0.400×0.404，决定 north_platform 能否容纳）
     #   fact.kitchen_area / fact.kitchen_south_boundary（厨房 3.6×2.4）
     #   fact.west_platform_area（平台 bbox 2.7331㎡，2026-11-26 量房；旧 1.60㎡ / prose 的 1.6×1.55 作废）
     - path: config/materials.yaml
@@ -592,16 +592,16 @@ facts:
   # 孔位 48→55（新墙 6 孔 + w_gbath_west_open_vanity@5.690,3.840 + w_nw_south@4.400,3.750
   # − w_nw_south@3.700,3.750 随旧路由消失）；67 钉值 + 16 保留 + 20 后加无 at 声明，
   # 机器计数契约在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
-  # 2026-11-30 阶段 3.9 MEP 跟随重标：声明 99→146（+56 条重标新穿墙声明 −11 条
-  # 孤儿/删除墙声明），孔位 53→79；95 条无 at 可派生 + 51 条保留手写 at。
+  # 2026-12-02 阳台门恢复：声明 146→147（+1：refrigerant-trunk 穿 w_kit_balc_door 门头），
+  # 孔位 79→80；95 条无 at 可派生 + 52 条保留手写 at。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **146 条声明、落在 79 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 80 个不同孔位**"
     unit: 条
-    as_of: 2026-11-30
+    as_of: 2026-12-02
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*146 条声明、落在 79 个不同孔位\*\*'
+        extract: '合计 \*\*147 条声明、落在 80 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -777,8 +777,8 @@ facts:
   - id: fact.west_platform_area
     kind: derived
     value: "@config/layout/model-geometry.yaml:platform.boundary#bbox_area"
-    # 2026-11-28 用户裁定：本 fact 仍指 west_platform（外机底座，2.7331㎡）；北平台（north_platform，
-    # 约 7.34㎡）记在 model-geometry.yaml 的 platforms: 列表，不进本 fact；platform: 仍为单个
+    # 2026-11-28 用户裁定：本 fact 仍指 west_platform（外机底座，2.564㎡）；北平台（north_platform，
+    # 约 1.6673㎡）记在 model-geometry.yaml 的 platforms: 列表，不进本 fact；platform: 仍为单个
     # west_platform 对象，platform.boundary 路径无歧义，不用改写。
     unit: ㎡
     mirrors:
@@ -786,11 +786,10 @@ facts:
         extract: '唯一可用设备平台，赠送面积，面积约\s*([\d.]+)\s*㎡'
         severity: error
         expect_matches: 1
-      # hvac.yaml 的「1.81×1.51m」是平台 bbox 尺寸叙述（2026-11-26 量房）：
-      # 与模型 bbox 面积 2.7331㎡ 一致；旧「1.6×1.00m」/ bbox 1.60㎡ / r=1.0 圆角
-      # 均作废（圆角凹进不存在）。这里只登记首径，避免量纲混淆。
-      - path: config/hvac.yaml
-        extract: '西平台\s*1\.81×1\.51m'
+      # west_platform 当前 bbox 1.60×1.6025m（house.yaml 重标注记），面积 2.564㎡；
+      # 旧 1.81×1.51m / 2.7331㎡ 与 r=1.0 圆角口径均作废。
+      - path: config/house.yaml
+        extract: 'bbox\s*1\.60×1\.6025'
         severity: warning
         expect_matches: 1
       # 2026-10-04 A2/A3：撤掉 house.yaml 的 area_sqm 文件级豁免后，平台面积在
@@ -1019,26 +1018,18 @@ facts:
   # ─── 2026-10-04 扩充：型号/尺寸/计数/坐标三类结构盲区 ─────────────────────
   # 判据：被抄过 ≥2 次，或错误会导致不可逆的金钱/合规后果。
 
-  # 外机外廓：0.99×0.40×0.81m 是西设备平台能不能装下外机的**唯一几何依据**
-  # （平台 bbox 1.60×1.00m，见 fact.west_platform_area）。该值至今仍是 estimated
-  # （与参照三代 180W 的 951×383×1333mm 高度差 523mm，0.81m 口径未注明），
-  # 一旦有人把 estimated 值换成别的数而不同步 fact-table / procurement，平台适配结论就失据。
-  # 取 width 作为对账标量（0.99），镜像抽完整的「0.99×0.40×0.81」串的首段。
+  # 外机外廓：0.634×0.400×0.404m 是 north_platform provisional 落位能否容纳的**唯一几何依据**
+  # （北平台 bbox 约 1.6051×1.14m，见 house.yaml outdoor_structures.north_platform）。
+  # 宽/高来自 200 机型手册截图，depth 0.400m 为 inferred；坐标、底座完成面与厂家完整
+  # 手册仍待核。旧 west_platform 的 0.99×0.40×0.81m 估尺已作废，不再作为当前 mirror。
+  # 取 width 作为对账标量（0.634），镜像抽完整的「0.634×0.400×0.404m」串的首段。
   - id: fact.outdoor_unit_dim
     kind: derived
     value: "@config/hvac.yaml:plans#find:id=A2.outdoor.width"
     unit: m
-    as_of: DEC-2026-10-03-R6
+    as_of: 2026-12-02
     mirrors:
       - path: config/hvac.yaml
-        extract: '外廓\s*(\d\.\d+)×\d\.\d+×\d\.\d+m'
-        severity: error
-        expect_matches: 2
-      - path: docs/design-iterations/hvac-resix-20261003/fact-table.yaml
-        extract: '外廓字段\s*(\d\.\d+)×\d\.\d+×\d\.\d+m'
-        severity: error
-        expect_matches: 1
-      - path: docs/design-iterations/hvac-resix-20261003/design-datum.yaml
         extract: '外廓\s*(\d\.\d+)×\d\.\d+×\d\.\d+m'
         severity: error
         expect_matches: 1

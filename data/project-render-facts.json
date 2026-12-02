@@ -862,12 +862,17 @@
     {
       "id": "pump_booster_reserve",
       "room": "kitchen",
-      "type": "water_supply",
-      "x": 8.3,
-      "z": 0.3,
-      "absolute": true,
-      "host_intent": "全屋增压泵预留位（reserve-only，不装泵；东段地柜内，主干管上）",
-      "note": "全屋增压泵预留位（2026-11-27 业主裁定不装、只预留，reserve-only）：只画预留位，不画泵体、不计入算量（无路由、无量）、不进验收必装项。**本轮不画 MEP route**（reserve-only 预留位，无管路；激活时随泵落管路与回路）。位置：厨房西北角入户阀位下游、东段地柜内主干管上 (8.30, 0.30)，阀位 water_entry (7.65, 0.45) 东 0.67m——东段地柜（x 8.00..8.80）是入户角唯一不撞扫地机基站/进站通道的柜内空间（基站占缺口 x 7.56..8.00、进站通道须留 0.45m 空旷），泵位与水槽/洗碗机共线主干管同高 0.18m。激活时该柜段须适配（抽屉拆除/开放格），属安装时柜体深化；位置随 water_entry 走（pending #8 量房闭环后同步复核，uncertainty ±0.3m）。电源见 sock_booster_pump_reserve（泵位西 0.15m、柜内 h=0.3、电源走地面）。定稿 CAD 与水电交底包必须带上这一项（位置 + 插座），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "type": "pump_reserve",
+      "anchor": {
+        "source": "furniture",
+        "id": "kitchen.cabinet_run_north_west",
+        "offset": {
+          "x": 0.2395,
+          "z": 0
+        }
+      },
+      "host_intent": "全屋增压泵预留位（reserve-only，不装泵；厨房西北地柜内）",
+      "note": "全屋增压泵预留位（2026-11-27 业主裁定不装、只预留，reserve-only）：只画 0.30×0.20×0.25m 中性线框预留包络，不画泵体、不计入算量（无路由、无量）、不进 topology 或验收必装项。**本轮不画 MEP route**（reserve-only 预留位，无管路；激活时随泵落管路与回路）。2026-12-02 语义修正：原 type: water_supply + absolute (8.30,0.30) 退役，改 type: pump_reserve，锚定 kitchen.cabinet_run_north_west（柜中心 8.0605,−0.865）+ offset x 0.2395，最终解算 (8.30,−0.865)；不再声明 x/z、water_temp、water_dn 或 diameter，位置随柜体走、不再随 water_entry 走。厨房西北地柜是入户角不撞扫地机基站/进站通道的柜内空间；激活时该柜段须适配（抽屉拆除/开放格），属安装时柜体深化。电源见 sock_booster_pump_reserve（泵位西 0.15m、柜内 h=0.3、电源走地面）。定稿 CAD 与水电交底包必须带上这一项（位置 + 插座），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "height": 0.18,
       "status": "pending",
       "blocker": {
@@ -881,10 +886,7 @@
       },
       "construction_status": "pending",
       "uncertainty_m": 0.3,
-      "not_for_construction": true,
-      "diameter": 0.025,
-      "water_temp": "cold",
-      "water_dn": 25
+      "not_for_construction": true
     },
     {
       "id": "drain_riser_balcony",
@@ -2116,7 +2118,7 @@
             "ref_kitchen_local_beam_head",
             "ref_corridor_service_band"
           ],
-          "reason": "冷媒主管仅为协调示意；北厨房与走廊参考梁位按绕梁优先，管径、分歧、套管和实际走向待自家量房及厂家深化，不得默认穿梁或开孔。"
+          "reason": "冷媒主管仅为协调示意；2026-12-02 起点改新外机东侧接管点，穿 w_kit_west 后沿 x=7.45 南下。实际配管规格：室外 φ19×1.0/φ9.52×0.8，71/80 室内侧 φ16×1.0/φ9.52×0.8；diameter=0.032m 仅为协调包络，不是实管径。北厨房与走廊参考梁位按绕梁优先，分歧、套管和实际走向待自家量房及厂家深化，不得默认穿梁或开孔。"
         },
         {
           "id": "power_living_route",
@@ -2738,15 +2740,19 @@
     "outdoor": [
       {
         "id": "vrf_outdoor_a2",
-        "platform": "west_platform",
-        "x": 6.4,
-        "z": 0.5,
+        "platform": "north_platform",
+        "x": 6.6,
+        "z": -0.75,
         "direction": "south",
-        "width": 0.99,
+        "width": 0.634,
         "depth": 0.4,
-        "height": 0.81,
+        "height": 0.404,
+        "bottom_y": 0.05,
+        "connection": {
+          "side": "east"
+        },
         "model": "美的领航者Ⅳ MJV-200W-E01-LHIV（成交配置 DEC-2026-10-04-R1，20kW / 大7匹；领航者Ⅳ系列，区别于三代 MJV-200W-E01-LHⅢ）",
-        "note": "成交配置 DEC-2026-10-04-R1：20kW 外机配六台双出风内机，额定能力合计 25.3kW，名义连接率 1.265（约 1.27）。⚠️外廓 0.99×0.40×0.81m 为 7HP 常见规格 **estimated**，200W 级实测尺寸、平台散热（百叶有效通风面积/进排风净距/检修距离/热短路）与 1.81×1.51m 西平台（bbox 口径，2.7331㎡，依据 model-geometry.yaml platform.boundary；2026-11-28 用户裁定：此处“西平台”指外机底座（生活阳台地面，west_platform），与北平台带（z=−1.505，north_platform）是两样东西；旧 1.6×1.00m / r=1.0 西北圆角可用约 1.39㎡ 作废——2026-11-26 量房：r=1.0 圆角凹进不存在）的适配均 site_pending。**供电制式已由业主 2026-10-04 确认为 220V（DEC-2026-10-04-R1），本条待核项已收窄一项**，2026-10-06 业主补图证实三代 MJV-200W-E01-LHⅢ 参数列外形 951×1333×382（原图未标单位）、制冷额定 5.9kW/27A、最大输入 8.56kW/39A；同代际对照仅供识别旧占位外廓不可信，不能证明合同四代 MJV-200W-E01-LHIV 尺寸与配电；原图及去重哈希见 docs/design-iterations/hvac-resix-20261003/evidence/evidence-notes.md。历史：DEC-2026-09-07-055 的 7HP/21.4kW/138% 出局结论保留追溯 ‖ DEC-2026-10-04-R2：外机供电已单独成路（第 20 路 hvac_power_outdoor_a2，C32A+漏保 / 4.0mm²(φ20) proposed，待厂家配电图）；点位 sock_vrf_outdoor_a2 @(7.20,0.50,1.60)（外机本体 @(6.40,0.50)；取电点按预案挂平台东界墙 w_vrv_east 厨房侧脸，落位说明见 config/electrical.yaml）；输入功率估 ≈6kW（20kW 制冷量 / 估 EER≈3.5）；实际接线（专用插座 vs 硬接线）与平台防水/开孔待厂家图与物业核定。⚠️ 外廓 0.99×0.40×0.81m 仍为 estimated；其 0.81m 高与业主补图所列三代 200W 的 1.333m 参考高度相差 0.523m。旧占位值无厂家依据，不能据此判定合同四代机型能否容纳；须厂家提供 LHIV 对应外形、安装净距与平台通风图。"
+        "note": "2026-12-02 业主冻结实施：外机迁 north_platform，provisional 中心 (6.60,−0.75)、正面 south（+z），宽×深×高外廓 0.634×0.400×0.404m，底面 bottom_y=0.05m 落平台顶；depth 0.400m 为 inferred，坐标与底座完成面仍待现场复尺/安装图，不是放线值。旧 west_platform 落位 (6.40,0.50) 与 0.99×0.40×0.81m 估尺作废；业主 2026-10-06 提供的三代 MJV-200W-E01-LHⅢ 图（951×1333×382，原图未标单位）仅保留为旧占位不可信的历史参考，不能证明合同四代 LHIV 尺寸。当前规格来源：docs/design-iterations/doujia-alignment-20261202/round.yaml 与 survey/doujia-701-20261130/manual-01/10/12；合同型号完整手册/铭牌仍待厂家对应。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。冷媒实际规格：室外 φ19×1.0/φ9.52×0.8，71/80 室内侧 φ16×1.0/φ9.52×0.8；MEP diameter=0.032m 仅为协调包络，不是实管径。north_platform bbox 约 1.6051×1.14m，手册上方≥30cm、右侧≥60cm、左侧≥50cm、前方≥200cm 的净距、底座锚固/防雨、通风散热、检修与搬运路径均 site_pending；若净距/结构/物业条件不满足即重选位并回改管路/电气。取电点 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.565，对应 z=−0.75），平台侧最终出墙/硬接线方式待厂家正式配电图。"
       }
     ]
   },

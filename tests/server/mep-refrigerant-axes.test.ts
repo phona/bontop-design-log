@@ -446,7 +446,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
   assert.match(axisById.get('corridor_axis')!.reason!, /走廊\/客厅边吊主干轴线/, '走廊轴 reason 须写清主干轴线来源');
 
   const expectedKinds: Record<string, string[]> = {
-    'refrigerant-trunk': ['absolute', 'vertical_to', 'absolute', 'absolute', 'axis_jog', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
+    'refrigerant-trunk': ['absolute', 'vertical_to', 'absolute', 'axis_jog', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
     // 2026-11-23：穿孔后南行进梁、梁内西行到 x=3.62 再接入内机，避开回风管外包络。
     'refrigerant-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
     'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'],
@@ -464,22 +464,19 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     assert.equal(route.construction_status, 'pending');
     assert.match(route.reason!, /2026-11-15 issue #98 MEP batch 4/, `${id} reason 须记迁移注记`);
   }
-  // trunk 两处剩余绝对点：外机接管斜 jog (6.4,0.5)→(7.05,0.55) 本批拆为两段正交
-  // 绝对步 (7.05,0.5) 再 (7.05,0.55)，无已声明锚点可复用；平面绝对、高度取
-  // level_kitchen_b_270（2026-11-15 修 Codex major：字面 y 会把标高游标重置）。
+  // trunk 两个绝对步：新外机东侧接管后先到室外起升点 (7.20,-0.75,0.70)，再升至
+  // 标高层并东行穿 w_kit_west 到 x=7.45；之后全关系化沿 x=7.45 南下。
   const trunk = all.coordination.routes.find((r) => r.id === 'refrigerant-trunk')!;
-  const trunkAbs = trunk.via.filter(isMepViaCoordinate);
-  assert.equal(trunkAbs.length, 3, 'trunk 须恰剩三个绝对步（低接管、两个标高层 jog 角点）');
-  // 两步均为外机接管斜 jog 拆出的角点：平面绝对、高度只取标高层（2026-11-15 修
-  // Codex major：字面 y 会把标高游标重置）；两步同 x，是一段 z 向 jog。
   const levelY = all.coordination.levels.find((l) => l.id === 'level_kitchen_b_270')!.y;
-  assert.equal(trunkAbs[0]!.y, 0.70, 'trunk 低接管绝对步须保留外机端 0.70m 安装高');
-  for (const step of trunkAbs.slice(1)) {
-    assert.equal(step.level, 'level_kitchen_b_270', 'trunk 高位绝对步高度须取标高层');
-    assert.equal(step.y, undefined, 'trunk 高位绝对步不得同时声明 y');
-  }
-  assert.equal(trunkAbs[1]!.x, trunkAbs[2]!.x, 'trunk 两高位绝对步须同 x（一段 z 向 jog）');
-  assert.ok(trunkAbs[1]!.z !== trunkAbs[2]!.z, 'trunk 两高位绝对步 z 须不同（jog 有行程）');
+  const trunkAbs = trunk.via.filter(isMepViaCoordinate);
+  assert.equal(trunkAbs.length, 2, 'trunk 须恰剩两个绝对步（室外低接管点与穿墙后高点）');
+  assert.deepEqual(trunkAbs[0], { x: 7.2, z: -0.75, y: 0.70 }, 'trunk 低接管绝对步须保留外机端 0.70m 协调高');
+  assert.equal(trunkAbs[1]!.x, 7.4005);
+  assert.equal(trunkAbs[1]!.z, -0.75);
+  assert.equal(trunkAbs[1]!.level, 'level_kitchen_b_270', 'trunk 穿墙后绝对步高度须取标高层');
+  assert.equal(trunkAbs[1]!.y, undefined, 'trunk 穿墙后绝对步不得同时声明 y');
+  assert.equal(trunk.diameter, 0.032, 'trunk diameter 仅作协调包络');
+  assert.equal(trunk.spec, 'φ19×1.0/φ9.52×0.8→φ16×1.0/φ9.52×0.8', 'trunk 必须另声明实际配管规格');
   // 其余五条须全关系化。
   for (const id of ROUTES.filter((x) => x !== 'refrigerant-trunk')) {
     assert.ok(all.coordination.routes.find((r) => r.id === id)!.via.every((s) => !isMepViaCoordinate(s)), `${id} 须全关系化`);
@@ -491,11 +488,9 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     const r = routeOf(report, id);
     assertRouteInvariants(r, all.coordination, id);
     if (id === 'refrigerant-trunk') {
-      // 外机接管斜 jog (6.4,0.5)→(7.05,0.55) 本批已拆为两段正交绝对步
-      // (6.4,0.5)→(7.05,0.5)→(7.05,0.55)，全段正交、无斜段残留；jog 终点为 points[3]。
-      // 终点值取第二绝对步的声明 x/z 与标高层的声明 y，不钉旧绝对值。
-      const jog = r.points[4]!;
-      assertPointClose(jog, { x: trunkAbs[2]!.x, z: trunkAbs[2]!.z, y: levelY }, 'trunk 斜 jog 拆分终点须为第二绝对步 + 标高层高度');
+      // 2026-12-02：新外机东侧接管→室外起升→穿 w_kit_west→x=7.45 南下。
+      const crossing = r.points[3]!;
+      assertPointClose(crossing, { x: trunkAbs[1]!.x, z: trunkAbs[1]!.z, y: levelY }, 'trunk 穿墙后高点须为第二绝对步 + 标高层高度');
     } else if (id === 'refrigerant-study') {
       // study 末段本批已由 x-run 拆为正交：末段须为纯南向 z 跑段（Δx=0，Δz<0）；
       // 长度不钉——由末 via 与内机端点声明决定。
@@ -555,13 +550,13 @@ test('C2：主管轴 7.45→7.55——只改一处声明，trunk 跟随、其余
   const ra = routeOf(after.report, 'refrigerant-trunk');
   assert.deepEqual(ra.unresolved, [], 'trunk 移动后须解出');
   assert.equal(ra.points.length, rb.points.length, 'trunk 移动前后点数须一致');
-  // 插点后点序号移位：跟随轴的四点现为 [4,5,6,7]（(7.45,0.55) 入轴点、(7.45,3)
-  // 南下点、落点、(7.45,4.6) 沿轴点）；[0] 起升点、[1]–[3] 绝对 jog 段不动。
-  for (const i of [5, 6, 7, 8]) {
+  // 插点后点序号移位：跟随轴的四点现为 [4,5,6,7]（入轴点、(7.45,3) 南下点、
+  // 落点、(7.45,4.6) 沿轴点）；[0] 外机端、[1]–[3] 室外起升/穿墙段不动。
+  for (const i of [4, 5, 6, 7]) {
     assert.ok(Math.abs((ra.points[i]!.x - rb.points[i]!.x) - 0.1) <= TOL, `trunk 第 ${i} 点 x 须东移 0.10m`);
   }
-  assert.deepEqual(ra.points[0], rb.points[0], 'trunk 起升点（外机端）不得移动');
-  assert.deepEqual(ra.points[1], rb.points[1], 'trunk 绝对 jog 点不得移动');
+  assert.deepEqual(ra.points[0], rb.points[0], 'trunk 起点（外机东侧接管点）不得移动');
+  assert.deepEqual(ra.points.slice(1, 4), rb.points.slice(1, 4), 'trunk 室外起升与穿墙段不得移动');
   // 平面/三维总长不变：入轴 jog 段 +0.10m 与末段沿走廊轴东延 −0.10m 相抵。
   assert.ok(Math.abs(planLength(ra.points) - planLength(rb.points)) <= TOL, 'trunk 平面长度须不变（两段 ±0.10m 相抵）');
   assert.ok(Math.abs(length3d(ra.points) - length3d(rb.points)) <= TOL, 'trunk 三维长度须不变');
@@ -580,10 +575,8 @@ test('C2：标高层 2.7→2.8——只改一处声明，trunk 厨房段跟随�
   const rb = routeOf(before.report, 'refrigerant-trunk');
   const ra = routeOf(after.report, 'refrigerant-trunk');
   assert.deepEqual(ra.unresolved, [], 'trunk 移动后须解出');
-  // 厨房段统一跟随标高层：起升点升 0.10m；两个绝对 jog 点 (7.05,0.5)/(7.05,0.55)
-  // 平面仍字面、高度取 level_kitchen_b_270（2026-11-15 修 Codex major），故入轴/
-  // 南下各点同升 0.10m；vertical_to 落至 to_height 2.6 的各点不动，起升段
-  // 2.00m→2.10m 与竖降段 0.10m→0.20m 各 +0.10m。
+  // 厨房段统一跟随标高层：室外起升点与穿墙后高点升 0.10m；随后 x=7.45 南下各点
+  // 同升 0.10m，vertical_to 落至 to_height 2.6 的各点不动。起升段与竖降段各 +0.10m。
   const landing = rb.points.findIndex((point) => Math.abs((point.y ?? 0) - 2.6) <= TOL);
   assert.ok(landing > 0, 'trunk 须有落到 to_height 2.6 的落点');
   for (let i = 2; i < landing; i += 1) {

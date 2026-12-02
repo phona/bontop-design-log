@@ -19,6 +19,7 @@ interface FixturePart {
   inspectionLayer?: string;
   inspectionOpacity?: number;
   inspectionVisibleOnly?: boolean;
+  wireframe?: boolean;
 }
 
 interface FixtureRecipe {
@@ -1057,6 +1058,13 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 增压泵只预留：中性灰线框包络，不是泵体、不是管线端点。正常 3D 隐藏，仅 MEP/预留检视层显示。
+    type: 'pump_reserve',
+    parts: [
+      { shape: 'box', size: [0.30, 0.20, 0.25], position: [0, 0, 0], color: '#8a9298', metalness: 0, roughness: 0.9, wireframe: true, part: 'pump-reserve-envelope', materialRole: 'reserve_marker', inspectionLayer: 'pump-reserve', inspectionVisibleOnly: true },
+    ],
+  },
+  {
     type: 'shower',
     parts: [
       { shape: 'cylinder', size: [0.015, 1.2, 0.015], position: [0, 0.6, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2 },
@@ -1267,6 +1275,7 @@ function addPart(
     color: part.color,
     metalness: part.metalness ?? 0.1,
     roughness: part.roughness ?? 0.6,
+    wireframe: part.wireframe === true,
     // Cabinet fronts sit against the carcass front plane. Bias only the
     // decorative overlay surfaces toward the camera to prevent z-fighting.
     polygonOffset: isOverlaySurface,

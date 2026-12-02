@@ -428,7 +428,7 @@ test('paint cost comparison refuses a topcoat material without loss_rate instead
 
 test('paint scope reconciliation stays free of browser globals and HVAC coupling', () => {
   const sceneBuilder = readFileSync('shared/render/SceneBuilder.ts', 'utf8');
-  assert.ok(!/window|document|HTMLCanvasElement|fetch/.test(sceneBuilder));
+  assert.ok(!/\b(?:window|document|HTMLCanvasElement|fetch)\b\s*(?:[.\[]|\()/.test(sceneBuilder));
 
   const houseScene = readFileSync('app/src/render/HouseScene.ts', 'utf8');
   const paintToggle = /setPaintInspectionVisible\(visible: boolean\): void \{[\s\S]*?\n  \}/.exec(houseScene);

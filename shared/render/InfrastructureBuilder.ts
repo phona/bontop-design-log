@@ -35,6 +35,7 @@ const FIXTURE_TYPES: Record<string, string> = {
   faucet: 'faucet',
   faucet_outdoor: 'faucet_outdoor',
   water_supply: 'water_supply',
+  pump_reserve: 'pump_reserve',
   toilet: 'toilet',
   shower: 'shower',
   drain: 'drain',
@@ -300,10 +301,19 @@ function buildPlumbing(point: PlumbingPoint, pointWalls: ReadonlyMap<string, Poi
     diagnostic = placeModel(model, point, placementHeight, pointWalls, 0, false, mountHosts, siblings);
   }
   if (diagnostic !== undefined) return { model: null, diagnostic };
+  const pumpReserve = point.type === 'pump_reserve';
   model.userData = metadata(point, 'plumbing', {
     placementHeight,
-    heightMeaning: point.type === 'shower' ? 'finished_floor_to_shower_head' : 'fixture_origin_elevation',
+    heightMeaning: point.type === 'shower' ? 'finished_floor_to_shower_head' : pumpReserve ? 'reserve_envelope_center_elevation' : 'fixture_origin_elevation',
+    ...(pumpReserve ? {
+      label: '增压泵预留位',
+      reserve_only: true,
+      inspectionLayer: 'pump-reserve',
+      inspectionVisibleOnly: true,
+      dimensions: { width: 0.30, height: 0.20, depth: 0.25 },
+    } : {}),
   });
+  if (pumpReserve) model.visible = false;
   model.name = String(model.userData.objectId);
   model.traverse((child) => {
     if (child === model) return;

@@ -129,6 +129,7 @@ describe('buildProjectRenderFactsProjection', () => {
       plumbing: [
         { id: 'faucet_mbath_vanity', room: 'master_bath', type: 'faucet', x: 2.6, z: 2.8 },
         { id: 'drain_kitchen_dishwasher', room: 'kitchen', type: 'drain', x: 9, z: 0.3 },
+        { id: 'pump_booster_reserve', room: 'kitchen', type: 'pump_reserve', height: 0.18, anchor: { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: 0.2395, z: 0 } } },
       ],
       ceiling: [
         { id: 'ceiling_kitchen', room: 'kitchen', type: 'aluminum_buckle', thickness: 0.15, area: [7.2, 0, 10.8, 4.3] },

@@ -1541,7 +1541,9 @@ export interface ElectricalLintResult {
 // pending-site-data #6/#7/#16/#19（排水立管）、#9/#18（燃气表）、#10/#17（厨房排烟道，
 // 业主 2026-10-05 批准并入 plumbing.yaml，不新建 ductwork.yaml）。三个值都只承载
 // **已登记的推断锚点**：坐标必须能在 原量房台账（已于 S2-B 退场） 找到出处，一个数都不新造。
-export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater';
+// pump_reserve 是 reserve-only 的柜内预留包络，不是给水管线端点：不得带 water_temp/water_dn/
+// diameter，不进 MEP 路由、算量、topology 或验收必装项；仅由预留/MEP 检视层显示线框。
+export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater' | 'pump_reserve';
 
 /**
  * 给排水点位精度等级。取值口径与 原量房台账（已于 S2-B 退场） 的三级精度一致
@@ -1680,6 +1682,10 @@ export interface VrfOutdoorUnit {
   width: number;
   depth: number;
   height: number;
+  /** 外机底面标高（米）；缺省 0，声明后实体中心 = bottom_y + height / 2。 */
+  bottom_y?: number;
+  /** 冷媒接管侧；MEP 端点按外机朝向与声明尺寸派生，不再把外机中心当接管点。 */
+  connection?: { side: 'north' | 'south' | 'east' | 'west' };
   model: string;
   note?: string;
 }

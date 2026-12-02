@@ -6,6 +6,7 @@ import { describe, it, expect, vi, afterAll } from 'vitest';
 vi.mock('three', async (importOriginal: any) => {
   const __three = await importOriginal();
   class MockObject3D {
+    name = '';
     userData: Record<string, unknown> = {};
     children: MockObject3D[] = [];
     parent: MockObject3D | null = null;
@@ -18,10 +19,35 @@ vi.mock('three', async (importOriginal: any) => {
     add(child: MockObject3D) { child.parent = this; this.children.push(child); }
     remove(child: MockObject3D) { const i = this.children.indexOf(child); if (i >= 0) { this.children.splice(i, 1); child.parent = null; } return child; }
     traverse(cb: (obj: MockObject3D) => void) { cb(this); this.children.forEach(c => c.traverse(cb)); }
+    getObjectByName(name: string): MockObject3D | undefined {
+      if (this.name === name) return this;
+      for (const child of this.children) {
+        const found = child.getObjectByName(name);
+        if (found) return found;
+      }
+      return undefined;
+    }
     rotateX(x: number) { this.rotation.x += x; }
     rotateY(y: number) { this.rotation.y += y; }
     rotateZ(z: number) { this.rotation.z += z; }
     getWorldPosition(t: any) { t.x = this.position.x; t.y = this.position.y; t.z = this.position.z; return t; }
+    // Box3.setFromObject() 会先更新世界矩阵，再用地 fixture 的几何包围盒判断厚件。
+    // 真实 Object3D 的这个方法不能只做空桩，否则矩阵仍是 undefined。
+    matrixWorld = new __three.Matrix4();
+    updateWorldMatrix(updateParents = false, updateChildren = false) {
+      const parent = this.parent as MockObject3D | null;
+      if (updateParents && parent) parent.updateWorldMatrix(true, false);
+      const quaternion = new __three.Quaternion().setFromEuler(
+        new __three.Euler(this.rotation.x, this.rotation.y, this.rotation.z),
+      );
+      this.matrixWorld.compose(
+        new __three.Vector3(this.position.x, this.position.y, this.position.z),
+        quaternion,
+        new __three.Vector3(this.scale.x, this.scale.y, this.scale.z),
+      );
+      if (parent?.matrixWorld) this.matrixWorld.premultiply(parent.matrixWorld);
+      if (updateChildren) this.children.forEach((child) => child.updateWorldMatrix(false, true));
+    }
   }
 
   class MockMaterial {
@@ -88,6 +114,10 @@ vi.mock('three', async (importOriginal: any) => {
       set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; }
       copy(v: any) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
       clone() { return new (this.constructor as any)(this.x, this.y, this.z); }
+      add(v: any) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+      addVectors(a: any, b: any) { this.x = a.x + b.x; this.y = a.y + b.y; this.z = a.z + b.z; return this; }
+      multiplyScalar(s: number) { this.x *= s; this.y *= s; this.z *= s; return this; }
+      setFromMatrixPosition(m: any) { const e = m.elements; this.x = e[12]; this.y = e[13]; this.z = e[14]; return this; }
     },
     // 带 r/g/b 的 Color（原桩无字段，highlightObjects/highlightPoints 的颜色断言不可用）；
     // set/copy/clone 保持可供 spy。hex 形态只服务 0xffaa00 这类高亮色。
@@ -113,8 +143,7 @@ vi.mock('three', async (importOriginal: any) => {
       }
       dispose() {}
     },
-    BoxGeometry: class { dispose() {} },
-    // Shape / Path / ExtrudeGeometry / ShapeGeometry: real three (step A) — fake command-log removed
+    // BoxGeometry 必须保留真实 BufferGeometry：EdgesGeometry 与 Box3 都会读取其 index/position。
     CanvasTexture: class {},
     MeshStandardMaterial: MockMaterial,
     MeshBasicMaterial: MockMaterial,
@@ -217,6 +246,10 @@ function contentRoot(scene: HouseScene): any {
 }
 
 describe('HouseScene', () => {
+  it('wires window glass to the BrowserSceneMaterials registered fast path', () => {
+    expect(readFileSync('src/render/HouseScene.ts', 'utf8')).toContain('windowGlass: () => this.materials.makeWindowGlassMaterial()');
+  });
+
   it('renders the declared pipe-chase inspection layer above its transparent covers and restores normal state', () => {
     const scene = Object.create(HouseScene.prototype) as any;
     scene.exportRoot = new THREE.Group();
@@ -691,6 +724,37 @@ describe('HouseScene', () => {
     scene.setMepOverviewVisible(false, false);
     expect(electricalGroup.visible).toBe(false);
     expect(scene.setElectricalTopologyVisible).toHaveBeenLastCalledWith(false);
+  });
+
+  it('shows pump reserve envelopes only while an MEP inspection layer is active', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    const reserve = new THREE.Group();
+    reserve.userData = { inspectionLayer: 'pump-reserve', inspectionVisibleOnly: true };
+    reserve.visible = false;
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    wire.userData = { inspectionLayer: 'pump-reserve', inspectionVisibleOnly: true };
+    wire.visible = false;
+    reserve.add(wire);
+    scene.infrastructureMeshes = [reserve];
+    scene.batcher = { setUnitVisible: vi.fn() };
+    scene.mepRenderer = { setVisible: vi.fn() };
+    scene.requestRender = vi.fn();
+
+    scene.setMepCoordinationVisible(true);
+    expect(reserve.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(reserve, true);
+
+    scene.mepOverviewState = {};
+    scene.setMepCoordinationVisible(false);
+    expect(reserve.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+
+    scene.mepOverviewState = undefined;
+    scene.setMepCoordinationVisible(false);
+    expect(reserve.visible).toBe(false);
+    expect(wire.visible).toBe(false);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(reserve, false);
   });
 
   it('should initialize', () => {
@@ -1417,10 +1481,91 @@ describe('HouseScene', () => {
     expect(() => scene.setCameraTarget('test_room')).not.toThrow();
   });
 
+  it('targets HVAC equipment through the entity index after batching removes the source mesh', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.rooms = {};
+    scene.scene = new THREE.Scene();
+    scene.topicGroup = new THREE.Group();
+    scene.cameraAnimator = { animateTo: vi.fn() };
+    scene.requestRender = vi.fn();
+    const equipment = new THREE.Mesh(new THREE.BoxGeometry(0.634, 0.404, 0.4), new THREE.MeshBasicMaterial());
+    equipment.position.set(6.6, 0.252, -0.75);
+    equipment.updateWorldMatrix(true, false);
+    scene.hvacEntityIndex = { all: new Map([['hvac:A2:anchor:outdoor_a2', equipment]]), equipment: new Map(), terminals: new Map() };
+
+    scene.setCameraTarget('hvac:A2:anchor:outdoor_a2');
+
+    expect(scene.cameraAnimator.animateTo).toHaveBeenCalledWith(
+      expect.objectContaining({ x: 10.6, y: 4.252, z: 3.25 }),
+      expect.objectContaining({ x: 6.6, y: 0.252, z: -0.75 }),
+      500,
+    );
+  });
+
+  it('targets a batched instance through batchUserData when no entity index entry exists', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.rooms = {};
+    scene.scene = new THREE.Scene();
+    scene.topicGroup = new THREE.Group();
+    scene.cameraAnimator = { animateTo: vi.fn() };
+    scene.requestRender = vi.fn();
+    scene.hvacEntityIndex = { all: new Map(), equipment: new Map(), terminals: new Map() };
+    const batch = new THREE.BatchedMesh(1, 1, 1);
+    batch.userData.batchUserData = new Map([[0, { objectId: 'plumbing:probe' }]]);
+    (batch as any).getMatrixAt = vi.fn((_id: number, matrix: THREE.Matrix4) => matrix.makeTranslation(1, 2, 3));
+    (batch as any).getVisibleAt = vi.fn(() => true);
+    scene.scene.add(batch);
+
+    scene.setCameraTarget('plumbing:probe');
+
+    expect(scene.cameraAnimator.animateTo).toHaveBeenCalledWith(
+      expect.objectContaining({ x: 5, y: 6, z: 7 }),
+      expect.objectContaining({ x: 1, y: 2, z: 3 }),
+      500,
+    );
+  });
+
+  it('labels pump reserve envelopes and keeps the label in the MEP inspection layer', () => {
+    const ctx = {
+      fillStyle: '', strokeStyle: '', lineWidth: 0, font: '',
+      fillRect: vi.fn(), strokeRect: vi.fn(), fillText: vi.fn(),
+    } as unknown as CanvasRenderingContext2D;
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+    try {
+      const scene = Object.create(HouseScene.prototype) as any;
+      scene.rooms = { kitchen: { name: '厨房' } };
+      const root = new THREE.Group();
+      root.userData = { inspectionLayer: 'pump-reserve' };
+      root.visible = false;
+      const wire = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.25), new THREE.MeshBasicMaterial());
+      (wire as any).isMesh = true;
+      wire.userData = { inspectionLayer: 'pump-reserve' };
+      root.add(wire);
+      (scene as any).ensurePumpReserveLabel(root);
+      const label = root.getObjectByName('pump-reserve-label') as any;
+      expect(label).toBeDefined();
+      expect(label.userData).toMatchObject({ inspectionLayer: 'pump-reserve', reserveLabel: true });
+      expect((wire.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+
+      scene.infrastructureMeshes = [root];
+      scene.mepRenderer = { setVisible: vi.fn() };
+      scene.batcher = { setUnitVisible: vi.fn() };
+      scene.requestRender = vi.fn();
+      scene.setMepCoordinationVisible(true);
+      expect(label.visible).toBe(true);
+      scene.setMepCoordinationVisible(false);
+      expect(label.visible).toBe(false);
+      expect((scene as any).objectDisplayName('plumbing:pump_booster_reserve', 'plumbing', 'kitchen', 'pump_reserve')).toContain('增压泵预留位');
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+
   it('should render without throwing', () => {
     const canvas = {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
     } as unknown as HTMLCanvasElement;
     const scene = new HouseScene(canvas);
     expect(() => scene.render()).not.toThrow();
@@ -1714,10 +1859,10 @@ describe('HouseScene', () => {
         { id: 'switch-1', room: 'room', type: 'switch', x: 0, z: 1.5, along: 2.5, height: 1.2, wall: 'wall:vertical', wallSide: 'west' },
         { id: 'switch-west', room: 'room', type: 'switch', x: 2, z: 0.5, along: 1.5, height: 1.2, wall: 'wall:vertical', wallSide: 'west' },
         { id: 'switch-east', room: 'room', type: 'switch', x: 2, z: 2.5, along: 3.5, height: 1.2, wall: 'wall:vertical', wallSide: 'east' },
-        { id: 'switch-mbath-north', room: 'room', type: 'switch', x: 1, z: 3.21, along: 1, height: 1.2, wall: 'w_mbath_south' },
-        { id: 'switch-mbath-south', room: 'room', type: 'switch', x: 2, z: 3.31, along: 2, height: 1.2, wall: 'w_mbath_south' },
+        { id: 'switch-mbath-north', room: 'room', type: 'switch', x: 1, z: 3.21, along: 1, height: 1.2, wall: 'w_mbath_south', wallSide: 'north' },
+        { id: 'switch-mbath-south', room: 'room', type: 'switch', x: 2, z: 3.31, along: 2, height: 1.2, wall: 'w_mbath_south', wallSide: 'south' },
       ],
-      [{ id: 'faucet-1', room: 'room', type: 'faucet', x: 2, z: 2, along: 3, height: 1.0, wall: 'wall:vertical' }],
+      [{ id: 'faucet-1', room: 'room', type: 'faucet', x: 2, z: 2, along: 3, height: 1.0, wall: 'wall:vertical', wallSide: 'west' }],
     );
 
     const getModel = (objectId: string) => scene.getViewOnlyRoot().children.find((object: any) => object.userData?.objectId === objectId) as any;
@@ -2683,7 +2828,7 @@ describe('HouseScene 诊断生命周期：diagnostics 只描述当前这次场�
   const electrical = [{ id: 'sock_living_ac', room: 'living', type: 'socket' as const, x: 9, z: 7, height: 0.3 }];
   const ceiling = [{ id: 'ac_living', room: 'living', type: 'ac_indoor' as const, x: 10, z: 7, height: 2.85 }];
   // 与 config/hvac.yaml 同形：锚点 id outdoor_a2 → ref outdoor id vrf_outdoor_a2（外机本体）。
-  const outdoor = [{ id: 'vrf_outdoor_a2', platform: 'west_platform', x: 6.4, z: 0.5, direction: 'south' as const, width: 0.99, depth: 0.4, height: 0.81, model: 'MJV-200W-E01-LHIV' }];
+  const outdoor = [{ id: 'vrf_outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south' as const, width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' as const }, model: 'MJV-200W-E01-LHIV' }];
   const diagram = {
     anchors: [
       { id: 'outdoor_a2', status: 'confirmed' as const, system: 'refrigerant' as const, ref: { source: 'outdoor' as const, id: 'vrf_outdoor_a2' } },

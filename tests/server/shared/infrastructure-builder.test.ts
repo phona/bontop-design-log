@@ -134,3 +134,46 @@ test('shared infrastructure builder fails closed when anchor points have no moun
     /anchor 定位要求调用方提供家具宿主索引/,
   );
 });
+
+test('pump_reserve builds a hidden neutral wireframe envelope anchored to its cabinet', () => {
+  const mountHosts = new Map([
+    ['kitchen.cabinet_run_north_west', { id: 'kitchen.cabinet_run_north_west', x: 8.0605, z: -0.865, rotation: 0, width: 1.28, depth: 0.60 }],
+  ]);
+  const built = buildInfrastructure({
+    electrical: [],
+    plumbing: [{
+      id: 'pump_booster_reserve',
+      room: 'kitchen',
+      type: 'pump_reserve',
+      height: 0.18,
+      anchor: { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: 0.2395, z: 0 } },
+    }],
+    mountHosts,
+  });
+
+  assert.deepEqual(built.placementDiagnostics, []);
+  assert.equal(built.plumbing.length, 1);
+  const marker = built.plumbing[0];
+  assert.ok(Math.abs(marker.position.x - 8.30) < 1e-9);
+  assert.ok(Math.abs(marker.position.y - 0.18) < 1e-9);
+  assert.ok(Math.abs(marker.position.z + 0.865) < 1e-9);
+  assert.equal(marker.visible, false);
+  assert.equal(marker.userData.fixtureType, 'pump_reserve');
+  assert.equal(marker.userData.reserve_only, true);
+  assert.equal(marker.userData.inspectionLayer, 'pump-reserve');
+  assert.equal(marker.userData.inspectionVisibleOnly, true);
+  assert.deepEqual(marker.userData.dimensions, { width: 0.30, height: 0.20, depth: 0.25 });
+
+  const wire = marker.children[0] as THREE.Mesh;
+  const material = wire.material as THREE.MeshStandardMaterial;
+  assert.equal(wire.visible, false);
+  assert.equal(wire.userData.inspectionLayer, 'pump-reserve');
+  assert.equal(wire.userData.inspectionVisibleOnly, true);
+  assert.equal(material.wireframe, true);
+  assert.equal(material.color.getHexString(), '8a9298');
+  const box = new THREE.Box3().setFromObject(wire);
+  const size = box.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.x - 0.30) < 1e-7);
+  assert.ok(Math.abs(size.y - 0.20) < 1e-7);
+  assert.ok(Math.abs(size.z - 0.25) < 1e-7);
+});

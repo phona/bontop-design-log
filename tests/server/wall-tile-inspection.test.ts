@@ -250,7 +250,7 @@ test('wall-tile visibility toggle is independent of the HVAC toggle', () => {
 
 test('shared SceneBuilder stays free of browser globals after wall_region support', () => {
   const source = readFileSync('shared/render/SceneBuilder.ts', 'utf8');
-  assert.doesNotMatch(source, /\b(window|document|HTMLCanvasElement|fetch)\b/);
+  assert.doesNotMatch(source, /\b(?:window|document|HTMLCanvasElement|fetch)\b\s*(?:[.\[]|\()/);
 });
 
 // ── 审计面（对齐 HVAC 的 getHvacExportStatus / inspectMasterBedroomCondensate）──

@@ -342,6 +342,19 @@ test('project-dxf: 路线文字只写「编号 + 规格 + 标高」，不带「�
   assert.ok(texts[0].text.length <= ROUTE_TEXT_MAX_CHARS);
 });
 
+test('project-dxf: 声明实际配管规格优先于协调包络直径', () => {
+  const spec = 'φ19×1.0/φ9.52×0.8→φ16×1.0/φ9.52×0.8';
+  const result = buildProjectDxf({ house: house(), mep: mepWith([
+    { id: 'refrigerant-trunk', layer: 'refrigerant', status: 'inferred', construction_status: 'pending', diameter: 0.032, spec, from_height: 0.70, to_height: 2.60,
+      from: { x: 0, z: 0 }, to: { x: 3, z: 0 }, via: [] },
+  ]) });
+  const texts = textsOn(parseEntities(result.dxf), 'M-CAND-R');
+  assert.equal(texts.length, 1);
+  assert.equal(texts[0].text, `refrigerant-trunk ${spec} H0.70→2.60`);
+  assert.ok(!texts[0].text.includes('φ32'), '32mm 只作协调包络，不得冒充实际管径');
+  assert.ok(texts[0].text.length <= ROUTE_TEXT_MAX_CHARS);
+});
+
 test('project-dxf: 同位置多条路线文字按 1.6 倍字高竖排错开，且垂直偏移不压线', () => {
   const result = buildProjectDxf({ house: house(), mep: mepWith([
     { id: 'r1', layer: 'strong_power', status: 'pending', construction_status: 'pending', from: { x: 0, z: 0 }, to: { x: 3, z: 0 }, via: [] },

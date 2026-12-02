@@ -92,7 +92,7 @@ describe('MepCoordinationRenderer', () => {
       routes: [
         { id: 'confirmed', layer: 'strong_power', status: 'confirmed', from: 'shared', to: { x: 1, z: 0 }, via: [] },
         { id: 'requirement', layer: 'strong_power', status: 'pending', route_kind: 'requirement', from: 'shared', to: { x: 2, z: 0 }, via: [] },
-        { id: 'candidate', layer: 'strong_power', status: 'inferred', route_kind: 'candidate', from: 'shared', to: { x: 3, z: 0 }, via: [] },
+        { id: 'candidate', layer: 'strong_power', status: 'inferred', route_kind: 'candidate', spec: 'φ16×1.0/φ9.52×0.8', from: 'shared', to: { x: 3, z: 0 }, via: [] },
       ],
     } as unknown as MepCoordination;
     renderer.render(config, { electrical: [{ id: 'shared', room: 'living', wall: 'north', type: 'socket', x: 0, z: 0, height: 1 }], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] });
@@ -101,6 +101,11 @@ describe('MepCoordinationRenderer', () => {
     expect(renderer.getRouteObject('candidate')?.userData.visualMode).toBe('candidate');
     expect(renderer.getRouteObject('requirement')?.userData.status).toBe('pending');
     expect(renderer.getRouteObject('candidate')?.userData.status).toBe('inferred');
+    expect(renderer.getRouteObject('candidate')?.userData.spec).toBe('φ16×1.0/φ9.52×0.8');
+    const routeColor = (id: string) => ((renderer.getRouteObject(id)!.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHex();
+    expect(routeColor('candidate')).toBe(0xf472b6);
+    expect(routeColor('candidate')).not.toBe(0x38bdf8); // confirmed HVAC 设备青色
+    expect(routeColor('confirmed')).toBe(0x22c55e);
     const visualObject = (id: string) => renderer.getRouteObject(id)!.getObjectByName('visual-line-overlay') as THREE.Line;
     expect((renderer.getRouteObject('confirmed')!.children[0] as THREE.Mesh).material).toMatchObject({ wireframe: false });
     expect((renderer.getRouteObject('requirement')!.children[0] as THREE.Mesh).material).toMatchObject({ wireframe: true });

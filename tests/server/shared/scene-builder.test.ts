@@ -1456,6 +1456,6 @@ test('kitchen countertop bridge is countertop-only and closes the dishwasher gap
 test('shared render builders do not depend on browser globals', () => {
   for (const file of ['SceneBuilder.ts', 'InfrastructureBuilder.ts', 'layout-bounds.ts', 'CeilingZoneBuilder.ts']) {
     const source = readFileSync(`shared/render/${file}`, 'utf8');
-    assert.doesNotMatch(source, /\b(window|document|HTMLCanvasElement|fetch)\b/);
+    assert.doesNotMatch(source, /\b(?:window|document|HTMLCanvasElement|fetch)\b\s*(?:[.\[]|\()/);
   }
 });

@@ -41,6 +41,10 @@
 version: 1
 
 elements:
+  # 2026-12-02 阳台门 d_kit_balc 是 model-geometry.yaml 中 w_kit_balc_door 的墙洞口对象：
+  # 820×2000mm、北端合页、外开朝西南；门框/门扇/过梁由既有 wall-opening 渲染与校验链路消费。
+  # 此处不重复声明 envelope 门对象，避免同一洞口双源。
+
   # 西墙 + 西南圆角 + 南墙西段 (w_mb_south + w_st_south)。
   # 2026-09-17：西北角即圆角（w_west_top 已从 model-geometry 删除，外轮廓不存在），
   # 本 run 从弧切点 (0,2.10) 起无缝接 north_recess_curtain 的圆角弧；

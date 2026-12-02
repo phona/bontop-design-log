@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:02440a6aeed85594a46d065e0f75a147cb51124a4a2db8aa3b7bba6d6974025f -->
+     inputs-fingerprint: sha256:b81f645bb355bc458cec85922d0853aaa6dbd5990f69b5e3d4b2ce2217ef59c7 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -34,8 +34,8 @@
 | 连接率 | 1.265（约 1.27） | config/hvac.yaml:39 | 25.3÷20.0；行业上限 1.30；同由 vrf-config.test.ts 断言 |
 | 合同成交价 | 36000 元 | config/hvac.yaml:12,18 | 含辅材；**不含**复合风管与风口加长（加长 100 元/米另计）、不含税 ※ |
 | 逐房内机映射 | 客厅 MJV-71T2/P-SS 7.1kW；餐厅 MJV-42T2/P-SS 4.2kW；主卧 MJV-56T2/P-SS 5.6kW；书房/儿童房/客房各 MJV-28T2/P-SS 2.8kW | config/hvac.yaml:42-72 | 2026-10-05 业主确认；机位/风口/吊顶净空仍待量房与厂家深化 |
-| 西设备平台 | 1.6×1.60 m（bbox 2.56 ㎡） | config/hvac.yaml:33 | 含 r=1.0 西北圆角后「可用约 1.39 ㎡」是**估算**，权威 bbox 见 fact.west_platform_area ※ |
-| 外机外廓 | 0.99×0.40×0.81 m | config/hvac.yaml:29-31 | **estimated**；200W 级实测尺寸与平台散热核算 site_pending（pending-site-data.md #39） |
+| 北平台（外机位） | 1.605×1.14 m（bbox 1.83 ㎡） | config/layout/model-geometry.yaml:platforms.north_platform | 外机 provisional (6.60,−0.75)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核 |
+| 外机外廓 | 0.634×0.400×0.404 m；底面 y=0.05m | config/hvac.yaml:outdoor | north_platform provisional；宽/高按 200 机型手册，depth 0.400m 为 inferred，完整合同机型手册与现场落位仍待核 |
 
 ## 电气
 
@@ -43,9 +43,9 @@
 |---|---|---|---|
 | 回路总数 | 20 路 | config/electrical-topology.yaml:5 | circuits.length=20；DEC-2026-10-13-R5 删电视墙灯带整条照明回路后回到 20；fact.circuit_count 对账 ※ |
 | 空调内机回路 | 2 路：hvac_power_living + hvac_power_bedrooms | config/electrical-topology.yaml:71,82 | 6 台内机暂并口径；厂家正式配电图确认前不冻结供电分组 |
-| 空调外机回路 | 1 路 hvac_power_outdoor_a2 | config/electrical-topology.yaml:94 | GB 55038 7.4.4 单独成路；C32A+漏保 / 4.0mm²(φ20) proposed，输入估 ≈6kW |
+| 空调外机回路 | 1 路 hvac_power_outdoor_a2 | config/electrical-topology.yaml:hvac_power_outdoor_a2 | GB 55038 7.4.4 单独成路；220V 单相 / C40A+漏保 / 3×10mm²；通讯 2 芯屏蔽×2.75mm² |
 | 电气点位数 | 102 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
-| 强电箱 | 底边离地 1.65m；箱体 419×319×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
+| 强电箱 | 底边离地 1.65m；箱体 390×390×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
 
 ## 几何与标高
 
@@ -73,7 +73,7 @@
 |---|---|---|---|
 | 未决断构件数 | 40 个构件 | config 各对象 status/blocker 字段（shared/pending-count.ts 派生） | 每个都带 blocker（kind/owner/trigger/reverses_if/rationale）；可读视图跑 npm run docs:generate-pending-view（输出 tmp/capture/）。原量房手账已于 S2-B 退场 |
 | #30 强电箱规格 | pending（单/双排、回路数、进线截面） | config/electrical.yaml panel_strong_entry_left 的 blocker | 20 路 + 2P + 浪涌需双排；1.65m 底边仅在双排时合规 |
-| #39 暖通待验证项 | pending（外机实测尺寸/平台散热/厂家配电图/风口加长计价/冷负荷计算书） | config/hvac.yaml commercial 块 + plans 的 blocker | 已成交 36000，但上述项闭环前不冻结施工 |
+| #39 暖通待验证项 | pending（北平台 provisional 落位/合同机型完整手册/厂家配电图/风口加长计价/冷负荷计算书） | config/hvac.yaml commercial 块 + plans 的 blocker | 已成交 36000，但上述项闭环前不冻结施工 |
 
 ---
 

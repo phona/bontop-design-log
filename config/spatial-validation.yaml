@@ -167,7 +167,8 @@ junctions:
   #     现在是同一顶点 v_balc_sw（共享端点合法，无需 T 声明）；旧 T 接（x=5.69,z=-0.04）随旧几何作废。
   #   kit_west_to_plat_south —— 厨房西墙北段（w_kit_west）南端落设备平台南墙东端
   #     2026-12-02 业主现场确认设备平台与生活阳台之间无墙、原始墙体也没有，墙对象 w_plat_south
-  #     删除，T 接关系随之作废；w_kit_west 南端（v_kit_w_north，z=-0.145）现为自由端，不再落任何墙。
+  #     删除，T 接关系随之作废；w_kit_west 南端（v_kit_w_north，z=-0.145）现与 w_kit_balc_door
+  #     北端共享端点，合法接头，无需 T 声明。
   #   vrv_gap_to_balc_west —— 设备平台西窗（X=5435）与儿童房东墙北段（X=5440）按参照错开 5mm
   #     且 Z 范围不重叠（310..880 vs 965..2482.5），两段不再相交；旧 100mm 共线重合随旧几何作废。
   #   blk_east_north_to_ent_south_w / blk_east_south_to_ent_south_w —— 宿主墙 w_blk_east_north /

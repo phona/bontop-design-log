@@ -94,10 +94,10 @@ circuits:
     status: pending
     member_point_ids: [sock_vrf_outdoor_a2]
     dedicated_load: true
-    capacity: "≈6kW 输入（20kW 制冷量 / 估 EER≈3.5）"
-    wire_size: "4.0mm²(φ20)（proposed，按 docs/mep-construction-guidance.md §3.1 大功率单独回路口径；厂家端子与线长确认后可能升 6mm²）"
-    breaker: "C32A+漏保（proposed，待厂家配电图）"
-    note: "DEC-2026-10-04-R2：本条补齐外机供电四层数据缺口的最后一块（electrical 点位 + topology 回路 + mep 走线 + hvac 电力参数）。本回路是 R1「19 路」拓扑遗漏的最大单体负载——美的领航者Ⅳ MJV-200W-E01-LHIV 20kW 外机；GB 55038-2025 7.4.4 要求 2kW 及以上用电设备回路分别设置，故外机单独成路，**回路总数因此由 19 变 20**。breaker/wire_size 为 proposed；是否由强电箱单独放缆、或接开发商外立面预留插座，待厂家正式配电图与量房终核——若厂家要求硬接线不设漏保，须重新定义 sock_vrf_outdoor_a2 的 type 与回路口径（同头部注释 1 口径）。2026-10-06 业主补图所列三代 MJV-200W-E01-LHⅢ 为制冷额定 5.9kW/27A、最大输入 8.56kW/39A，仅是不同代际参考，不能证明合同四代 LHIV 的最大电流，也不能据此直接判定 C32A/4mm² 合格；待合同机型铭牌/正式配电图按最大输入、线长、敷设方式重新核定。原图及去重说明见 docs/design-iterations/hvac-resix-20261003/evidence/evidence-notes.md。sock_vrf_outdoor_a2 为 position_status: pending。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。"
+    capacity: "220V 单相；200 机型电源线最小截面 10mm²（厂家手册/业主冻结口径）"
+    wire_size: "3×10mm²"
+    breaker: "C40A+漏保"
+    note: "DEC-2026-10-04-R2 建立外机专用回路，2026-12-02 随外机迁 north_platform 更新规格：美的领航者Ⅳ MJV-200W-E01-LHIV 20kW，220V 单相、C40A、3×10mm²；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 C32A+漏保 / 4.0mm²(φ20) proposed 口径作废。GB 55038-2025 7.4.4 的 2kW 及以上用电设备单独成路要求不变。sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.565，z=−0.75），平台侧出墙、专用插座或硬接线、防水可切断与开孔方式仍待厂家正式配电图与现场复核；若厂家最大电流、端子制式或安装方式不同，按正式图升级并回改点位 type/回路。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。"
   - id: dedicated_kitchen_fridge
     panel_id: panel_strong
     purpose: dedicated_load
@@ -301,6 +301,6 @@ pending_parameters:
   - "位置待冻结的点位（position_status: pending，依赖 SKU/燃气公司方案）：sock_kitchen_counter_east、sock_mbath_toilet、sock_gbath_toilet、sock_balcony_washer、sock_balcony_dryer、sock_dining_ac、sock_gbath_batheheater（DEC-2026-10-05-R3，随扣板排布终核）、sock_fridge_living、sock_waterbar、sock_kitchen_east_counter、sock_kitchen_purifier（以上 4 项 DEC-2026-10-17-R20，分别随冰箱厂家净空/水吧定案/橱柜高柜核对/RO SKU 冻结）"
   - "强弱电箱之间的实际分隔与进线关系待现场确认"
   - "空调6台内机供电分组待厂家配电图确认：成交型号为客厅71T2、餐厅42T2、主卧56T2、书房/儿童房/客房28T2×3，均为 P-SS 泵型；不得沿用型号功率/泵负荷估值作为定案。hvac_power_living 已含 sock_dining_ac；厂家需确认额定负荷、内机与泵供电/端子、集中或逐台供电方式，之后再冻结回路拆并及点位 type。"
-  - "中央空调外机供电**已单独成路** hvac_power_outdoor_a2（DEC-2026-10-04-R2，当时为第 20 路；DEC-2026-10-05-R3 浴霸拆两路后回路总数 21）：20kW 外机（220V，DEC-2026-10-04-R1）按 GB 55038 7.4.4 属 2kW 及以上用电设备、已单独成路；箱体位数按 20 路重算后 R3 增至 21 路，双排结论不变。仍待厂家正式配电图与量房终核：断路器/线径（现 proposed C32A+漏保 / 4.0mm²(φ20)）、是否由强电箱单独放缆或接开发商外立面预留插座、点位 sock_vrf_outdoor_a2 最终落位；若厂家要求硬接线不设漏保，须重新定义该点位 type 与回路口径"
+  - "中央空调外机供电**已单独成路** hvac_power_outdoor_a2（DEC-2026-10-04-R2，当时为第 20 路；DEC-2026-10-05-R3 浴霸拆两路后回路总数 21）：20kW 外机按 GB 55038 7.4.4 属 2kW 及以上用电设备、已单独成路；2026-12-02 规格更新为 220V 单相 / C40A / 3×10mm²，通讯 2 芯屏蔽×2.75mm²。箱体位数按 20 路重算后 R3 增至 21 路，双排结论不变。仍待厂家正式配电图与量房终核：sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（z=−0.75），平台侧最终出墙/硬接线/防水可切断方式；若厂家最大电流、端子制式或安装方式不同，按正式图升级并重新定义点位 type 与回路口径"
   - "微蒸烤一体机候选（美的 GC5，额定 3200W，DEC-2026-10-05-R4 业主定标方向；2026-11-02 一二期对调退至二期，#152）：**已按 DEC-2026-10-06-R2 落 `sock_kitchen_oven` 预留点位**（config/electrical.yaml 厨房段，`position_status: pending` + `status: pending`，count 1 / height 1.2 台面高柜电位；注意 `status` 枚举只允许 measured/likely/inferred/pending，故预留层级落在 `position_status: pending` 而非任务书原拟的 `status: proposed`；不进 topology 回路、未激活前不占箱位，故本表 circuits 仍为 20 路）。落位硬约束：必须落在柜外/开放格可徒手插拔处，禁止藏在机器背后（同冰箱高柜取电可及性口径）。按 GB 55038 7.4.4 需 16A / 2.5mm² 专用回路（现厨房插座回路 4mm² 预留口径不足以共路承载 3,200W）。**激活条件 = 二期业主确认采购（#152 路径 A/B）+ 橱柜 600 宽高柜冻结**（二者缺一不可）；**激活动作 = 新增 `dedicated_kitchen_oven` 回路（C16A+漏保 / 2.5mm² / capacity ≈3.2kW）并使 `fact.circuit_count` 走 20→21 同步**（circuits.length、config/acceptance.yaml 回路数、docs 规模口径、箱体位数四处同步）。二期路径 A/B/C 未定，B 路线管预埋时机（一期预埋 vs 二期再改造）未定；闭合时点随 B 路径定：若一期预埋须在一期水电交底前闭合，否则在二期水电交底前闭合；同档竞品比价未做"
   - "2026-10-17（DEC-2026-10-17-R20）：本批新增点位（sock_fridge_living、sock_waterbar、sock_kitchen_east_counter、sock_weakbox、net_master_ap、light_balcony_dome、night_living_mid）的 MEP 走线未画，属走线专项（与 verify:mep must-fix 存量清理同期，交底前必须闭合）；mep-hvac-coordination 中 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条旧位路线已随点位删除同步删除"

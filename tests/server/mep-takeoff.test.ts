@@ -295,15 +295,16 @@ test('起点竖直段须进入给排水采购量，不只进层长（Codex block
 
 test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   const bySize = new Map(takeoff.wire.bySize.map((bucket) => [bucket.wireSize, bucket]));
-  assert.deepEqual([...bySize.keys()].sort(), ['1.5', '2.5', '4.0']);
-  // 20 回路 = 1.5mm²×4（照明）+ 2.5mm²×14 + 4.0mm²×2（外机/厨房）。
+  assert.deepEqual([...bySize.keys()].sort(), ['1.5', '10', '2.5', '4.0']);
+  // 当前拓扑 = 1.5mm²×4（照明）+ 10mm²×1（外机）+ 2.5mm²×13 + 4.0mm²×1。
   // 删除 allowance 后（DEC-2026-10-07-M03），**只有画了路由的回路才进导线量**：
   // 某个回路的点位全部未路由时该回路不出现在桶里（无管长即无导线），故 2.5mm² 先降为 13 个；
   // DEC-2026-10-17-R20：strong-ded-fridge 路由删除、专用冰箱回路由 sock_kitchen_fridge 改绑
   // sock_fridge_living 且暂未画路由 → dedicated_kitchen_fridge 整路退出桶，2.5mm² 13→12。
   assert.equal(bySize.get('1.5')!.circuits.length, 4); // DEC-2026-10-13-R5 删 lighting_tv_ambient（1.5mm² 照明回路）后 5→4
   assert.equal(bySize.get('2.5')!.circuits.length, 13); // DEC-2026-10-17-R20：dedicated_kitchen_fridge 无路由退出桶 13→12；同批走线专项 strong-ded-fridge-living 落地后重新入桶 12→13
-  assert.equal(bySize.get('4.0')!.circuits.length, 2);
+  assert.equal(bySize.get('10')!.circuits.length, 1); // 2026-12-02 外机专用回路升级为 10mm²
+  assert.equal(bySize.get('4.0')!.circuits.length, 1);
   // 未路由点位必须显形，且不得进任何采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
   assert.ok(takeoff.coverage.unroutedPoints.length > 0, '未路由点位必须显形（删 allowance 后必然 >0）');
@@ -338,7 +339,11 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   assert.equal(takeoff.coverage.byType.drain?.unrouted, 1); // 仅 drain_garden（#48 去留未决）
   assert.equal(takeoff.coverage.byType.drain_riser?.routed, 4);
   assert.equal(takeoff.coverage.byType.water_supply?.routed, 1);
+  assert.equal(takeoff.coverage.byType.water_supply?.total, 1, 'pump_booster_reserve 已迁出 water_supply，不能再占据给水点位桶');
   assert.equal(takeoff.coverage.byType.water_heater?.routed, 1);
+  assert.equal(takeoff.coverage.byType.pump_reserve, undefined, 'pump_reserve 是预留包络，不进覆盖度/算量');
+  assert.ok(!takeoff.coverage.routedPointIds.includes('pump_booster_reserve'));
+  assert.ok(!takeoff.coverage.unroutedPointIds.includes('pump_booster_reserve'));
   assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - 103); // 2026-11-28 地插方案落地：已路由 105→103（电气点位同步 −2，未路由数不变）；2026-11-27 PR #270：已路由 103→105（未路由数不变）；2026-11-17 量价算法审计跟进 blocking 2：已路由 101→103（未路由数不变）；DEC-2026-10-27-R01 删床头开关（已路由点），常量 102→101（未路由数不变）；R1：电气点位 107→105、已路由 104→102；R2：电气点位 105→101、已路由 102→98；DEC-2026-10-13-R5 电气点位 101→100、已路由 98→97；DEC-2026-10-17-R20 已路由 97→95（+8 新点全部未路由：7 电气 + faucet_kitchen_dishwasher）；同批走线专项 7 条新路线后已路由 95→102
   // 未路由点位逐条显形，不进采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
@@ -373,7 +378,7 @@ test('requirement/candidate 路由只显形不计量：5 条待决（入户花�
 test('空调层与非水电设施被排除并带 reason', () => {
   const excluded = takeoff.excluded.map((item) => item.layer ?? item.id);
   for (const layer of ['refrigerant', 'condensate', 'supply_air', 'return_air']) assert.ok(excluded.includes(layer));
-  for (const id of ['gas_meter_kitchen', 'duct_kitchen_exhaust']) {
+  for (const id of ['gas_meter_kitchen', 'duct_kitchen_exhaust', 'pump_booster_reserve']) {
     assert.ok(excluded.includes(id));
     assert.ok((takeoff.excluded.find((item) => item.id === id)?.reason ?? '').length > 0);
   }
@@ -400,6 +405,7 @@ test('deferred：未激活预留点位显形，不算错也不算漏', () => {
   const ids = takeoff.deferred.map((item) => item.id);
   assert.ok(ids.includes('sock_kitchen_oven'));
   assert.ok(ids.includes('sock_child_ac'));
+  assert.ok(ids.includes('sock_booster_pump_reserve'), '增压泵预留插座双 pending，未激活前只显形延期、不进算量');
   // 空调线控器：删除 allowance 后不再产生"信号管 24m"这种估算量，
   // 改为在 unroutedPoints 里显形（归属空调商/水电未声明），见 DEC-2026-10-07-M03。
   const acPanels = takeoff.coverage.unroutedPoints.filter((point) => point.type === 'ac_controller');

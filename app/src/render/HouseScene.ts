@@ -781,6 +781,7 @@ export class HouseScene implements SceneApi {
       curtainRun: () => this.materials.makeLowEGlassMaterial(),
       frostedPrivacy: () => this.materials.makeFrostedPrivacyMaterial(),
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
+      windowGlass: () => this.materials.makeWindowGlassMaterial(),
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     };
     // 暖通实体装配源（issue #98 S1，E7）：原 `projectData.renderFactsSources ?? buildHvacBuilderSources({projection})`
@@ -1901,7 +1902,67 @@ export class HouseScene implements SceneApi {
 
   setMepCoordinationVisible(visible: boolean): void {
     this.mepRenderer.setVisible(visible);
+    this.setPumpReserveInspectionVisible(visible || this.mepOverviewState !== undefined);
     this.requestRender();
+  }
+
+  /** 为 reserve-only 线框包络补可见名称，避免与通用选择/调试包围盒混淆。 */
+  private ensurePumpReserveLabel(root: THREE.Group): void {
+    if (root.getObjectByName('pump-reserve-label')) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = 'rgba(20,24,28,0.88)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#8a9298';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    ctx.fillStyle = '#f3f4f6';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('增压泵预留位', 20, 52);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('reserve-only · 不装泵', 20, 96);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, depthTest: false, depthWrite: false,
+    }));
+    label.name = 'pump-reserve-label';
+    label.position.set(0, 0.28, 0);
+    label.scale.set(1.2, 0.3, 1);
+    label.renderOrder = 130;
+    label.raycast = () => undefined;
+    label.userData = { inspectionLayer: 'pump-reserve', reserveLabel: true };
+    root.add(label);
+    // 预留位在柜内，普通深度测试会被柜门/侧板完全遮住；检视层用透视线框 + 名称浮签
+    // 让业主能定位“预留在这里”，正常 3D 仍随 root 一起隐藏。
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        material.depthTest = false;
+        material.transparent = true;
+        material.opacity = 0.9;
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = 120;
+    });
+  }
+
+  /** 增压泵预留包络只在 MEP/预留检视层显示；正常 3D 必须保持隐藏。 */
+  private setPumpReserveInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'pump-reserve') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'pump-reserve') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
   }
 
   setMepLayerVisible(layer: import('@shared/mep-hvac-coordination-schema').MepRoute['layer'], visible: boolean): void {
@@ -1930,7 +1991,11 @@ export class HouseScene implements SceneApi {
       this.setCeilingVisible(true, 0.22);
       this.ceilingRaycast = this.ceilingMeshes.map((mesh) => mesh.raycast);
       this.ceilingMeshes.forEach((mesh) => { mesh.raycast = () => undefined; });
-      this.infrastructureMeshes.forEach((mesh) => { mesh.visible = true; this.batcher?.setUnitVisible(mesh, true); });
+      this.infrastructureMeshes.forEach((mesh) => {
+        if (mesh.userData?.inspectionLayer === 'pump-reserve') return;
+        mesh.visible = true;
+        this.batcher?.setUnitVisible(mesh, true);
+      });
       this.setHvacCoordinationVisible(hvacVisible);
       // Overview must not flatten confirmed/inferred/pending base opacity differences.
       this.mepRenderer.setOpacityMultiplier(1);
@@ -1948,7 +2013,11 @@ export class HouseScene implements SceneApi {
           if (raycast) mesh.raycast = raycast;
         });
         this.ceilingRaycast = [];
-        this.infrastructureMeshes.forEach((mesh) => { mesh.visible = state.infrastructure; this.batcher?.setUnitVisible(mesh, state.infrastructure); });
+        this.infrastructureMeshes.forEach((mesh) => {
+          if (mesh.userData?.inspectionLayer === 'pump-reserve') return;
+          mesh.visible = state.infrastructure;
+          this.batcher?.setUnitVisible(mesh, state.infrastructure);
+        });
         this.setHvacCoordinationVisible(state.hvac);
         this.mepRenderer.setOpacityMultiplier(state.mepOpacityMultiplier);
         this.setMepCoordinationVisible(state.mep);
@@ -2096,8 +2165,11 @@ export class HouseScene implements SceneApi {
     for (const model of result.objects) {
       this.decorations.addMarker(model);
       if (MERGE_STATIC_UNITS && isMergeableUnit(model)) mergeUnitMaterials(model);
+      if (model.userData?.inspectionLayer === 'pump-reserve') this.ensurePumpReserveLabel(model);
     }
     this.batcher.batchScope('plumbing', result.objects, this.decorations.root);
+    // 点位重载时若 MEP 检视层仍开着，预留包络跟随当前层状态，不因重建回到正常 3D。
+    this.setPumpReserveInspectionVisible(this.mepRenderer.group.visible || this.mepOverviewState !== undefined);
     // 状态叠加层若正开着：给排水点位刚落位，重放一次把 plumbing 标记层补齐
     // （非合批 mesh 已在快照里，重复进入只是重新上色，不重复快照）。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
@@ -2475,6 +2547,55 @@ export class HouseScene implements SceneApi {
     this.highlightStack.acquireMaterial(mat, color, durationMs);
   }
 
+  /** 目标对象的世界坐标：普通场景对象、HVAC 实体索引、合批实例、topic 对象四路同源。 */
+  private resolveObjectWorldPosition(targetId: string): THREE.Vector3 | null {
+    let position: THREE.Vector3 | null = null;
+    this.scene.traverse((obj) => {
+      if (position || obj.userData?.objectId !== targetId) return;
+      position = obj.getWorldPosition(new THREE.Vector3());
+    });
+    if (position) return position;
+
+    // 合批器会把源 mesh 从父节点摘下；HVAC 索引仍持有该 mesh 及其最后更新的 matrixWorld。
+    // 用它还原实体中心，避免 setCameraTarget 把“已合批”误判成“对象不存在”。
+    const indexed = this.hvacEntityIndex.all.get(targetId) as THREE.Mesh | undefined;
+    if (indexed?.geometry) {
+      if (!indexed.geometry.boundingBox) indexed.geometry.computeBoundingBox();
+      if (indexed.geometry.boundingBox) {
+        return indexed.geometry.boundingBox.clone().applyMatrix4(indexed.matrixWorld).getCenter(new THREE.Vector3());
+      }
+    }
+
+    // 其它合批对象（电气/给排水等）没有 HVAC 索引：从 batchUserData 找实例矩阵。
+    // 同一 unit 可能拆成多个零件，取全部命中实例的世界位置均值，避免相机对准某个边角。
+    const batchPositions: THREE.Vector3[] = [];
+    this.scene.traverse((obj) => {
+      const batch = obj as THREE.BatchedMesh;
+      if (!batch.isBatchedMesh || typeof batch.getMatrixAt !== 'function') return;
+      const userDataById = batch.userData?.batchUserData as Map<number, Record<string, unknown>> | undefined;
+      if (!(userDataById instanceof Map)) return;
+      for (const [instanceId, userData] of userDataById) {
+        if (userData.objectId !== targetId) continue;
+        if (typeof batch.getVisibleAt === 'function' && !batch.getVisibleAt(instanceId)) continue;
+        const matrix = new THREE.Matrix4();
+        batch.getMatrixAt(instanceId, matrix).premultiply(batch.matrixWorld);
+        batchPositions.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+      }
+    });
+    if (batchPositions.length > 0) {
+      const center = new THREE.Vector3();
+      for (const point of batchPositions) center.add(point);
+      return center.multiplyScalar(1 / batchPositions.length);
+    }
+
+    this.topicGroup.traverse((obj) => {
+      if (!position && obj.userData?.objectId === targetId) {
+        position = obj.getWorldPosition(new THREE.Vector3());
+      }
+    });
+    return position;
+  }
+
   setCameraTarget(targetId: string) {
     const r = this.rooms[targetId];
     if (r) {
@@ -2482,26 +2603,10 @@ export class HouseScene implements SceneApi {
       const camPos = new THREE.Vector3(r.x + 6, 8, r.z + 8);
       this.cameraAnimator.animateTo(camPos, target, 500);
     } else {
-      let found = false;
-      this.scene.traverse((obj) => {
-        if (!found && obj.userData?.objectId === targetId) {
-          const pos = new THREE.Vector3();
-          (obj as THREE.Object3D).getWorldPosition(pos);
-          const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-          this.cameraAnimator.animateTo(camPos, pos, 500);
-          found = true;
-        }
-      });
-      if (!found) {
-        this.topicGroup.traverse((obj) => {
-          if (!found && obj.userData?.objectId === targetId) {
-            const pos = new THREE.Vector3();
-            obj.getWorldPosition(pos);
-            const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-            this.cameraAnimator.animateTo(camPos, pos, 500);
-            found = true;
-          }
-        });
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        const camPos = new THREE.Vector3(target.x + 4, target.y + 4, target.z + 4);
+        this.cameraAnimator.animateTo(camPos, target, 500);
       }
     }
     this.requestRender();
@@ -3125,6 +3230,7 @@ export class HouseScene implements SceneApi {
       toilet: '马桶',
       shower: '淋浴',
       drain: '地漏',
+      pump_reserve: '增压泵预留位',
       washer: '洗衣机给排水',
       ceiling_light: '吸顶灯',
       pendant: '吊灯',

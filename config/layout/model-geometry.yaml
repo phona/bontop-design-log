@@ -932,6 +932,14 @@ walls:
           bottom: 0.3
           height: 2.8
           reason: "客卫开放洗漱区东墙涂装；下是 walltile_gbath_east_open_vanity 0.30m 墙裙砖带、以上至 2.80 平顶为漆面，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
+  - id: w_kit_balc_door
+    thickness: 0.215   # 沿用参照 w_kit_west_part 门墙厚度 215mm；仅存门框/过梁，不通高
+    line_datum: centerline   # 中线 = 参照 X=7040，与 w_kit_west / w_vrv_east 同线
+    from: v_kit_w_north
+    to: v_kit_s2
+    height: 2.91
+    openings:
+      - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: outward, hinge: start }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页，外开朝西南；全宽洞口使本墙只承担门框与过梁
   - id: w_vrv_east
     thickness: 0.215   # 参照 w_kit_west_part 厚 215mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_west_part X=7040

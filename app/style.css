@@ -1542,6 +1542,7 @@ body.mobile-chrome #mobile-tabbar {
 .mep-status.inferred { color: #fbbf24; }
 .mep-status.pending { color: #cbd5e1; opacity: 0.8; }
 .mep-status.requirement { color: #c4b5fd; }
+.mep-status.reserve { color: #8a9298; }
 .mep-status.inferred::first-letter,
 .mep-status.pending::first-letter,
 .mep-status.requirement::first-letter { letter-spacing: 0.08em; }

@@ -253,27 +253,28 @@ const SECTIONS: Section[] = [
         note: '2026-10-05 业主确认；机位/风口/吊顶净空仍待量房与厂家深化',
       },
       {
-        label: '西设备平台',
+        label: '北平台（外机位）',
         value: (c) => {
           const verts = new Map((c.geometry.vertices as any[]).map((v) => [v.id, v]));
-          const pts = (c.geometry.platform.boundary as string[]).map((id) => verts.get(id));
+          const platform = (c.geometry.platforms as any[] | undefined)?.find((item) => item.id === 'north_platform');
+          const pts = (platform?.boundary as string[]).map((id) => verts.get(id));
           const xs = pts.map((p: any) => p.x);
           const zs = pts.map((p: any) => p.z);
           const sx = Math.max(...xs) - Math.min(...xs);
           const sz = Math.max(...zs) - Math.min(...zs);
           return `${fmt(sx)}×${fmt2(sz)} m（bbox ${(sx * sz).toFixed(2)} ㎡）`;
         },
-        source: 'config/hvac.yaml:33',
-        note: '含 r=1.0 西北圆角后「可用约 1.39 ㎡」是**估算**，权威 bbox 见 fact.west_platform_area ※',
+        source: 'config/layout/model-geometry.yaml:platforms.north_platform',
+        note: '外机 provisional (6.60,−0.75)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核',
       },
       {
         label: '外机外廓',
         value: (c) => {
           const o = plan(c).outdoor;
-          return `${fmt2(o.width)}×${fmt2(o.depth)}×${fmt2(o.height)} m`;
+          return `${o.width.toFixed(3)}×${o.depth.toFixed(3)}×${o.height.toFixed(3)} m；底面 y=${o.bottom_y.toFixed(2)}m`;
         },
-        source: 'config/hvac.yaml:29-31',
-        note: '**estimated**；200W 级实测尺寸与平台散热核算 site_pending（pending-site-data.md #39）',
+        source: 'config/hvac.yaml:outdoor',
+        note: 'north_platform provisional；宽/高按 200 机型手册，depth 0.400m 为 inferred，完整合同机型手册与现场落位仍待核',
       },
     ],
   },
@@ -307,8 +308,8 @@ const SECTIONS: Section[] = [
           if (ids.length === 0) throw new Error('topology 未找到 hvac 外机回路：拒绝输出 0 路');
           return `${ids.length} 路 ${ids.join(' + ')}`;
         },
-        source: 'config/electrical-topology.yaml:94',
-        note: 'GB 55038 7.4.4 单独成路；C32A+漏保 / 4.0mm²(φ20) proposed，输入估 ≈6kW',
+        source: 'config/electrical-topology.yaml:hvac_power_outdoor_a2',
+        note: 'GB 55038 7.4.4 单独成路；220V 单相 / C40A+漏保 / 3×10mm²；通讯 2 芯屏蔽×2.75mm²',
       },
       {
         label: '电气点位数',
@@ -428,7 +429,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: '#39 暖通待验证项',
-        value: () => 'pending（外机实测尺寸/平台散热/厂家配电图/风口加长计价/冷负荷计算书）',
+        value: () => 'pending（北平台 provisional 落位/合同机型完整手册/厂家配电图/风口加长计价/冷负荷计算书）',
         source: 'config/hvac.yaml commercial 块 + plans 的 blocker',
         note: '已成交 36000，但上述项闭环前不冻结施工',
       },

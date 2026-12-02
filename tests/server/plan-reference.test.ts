@@ -534,12 +534,11 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
   it('finding 9：envelope 只有 sliding_door_run / pocket_door_run 算开敞边，curtain / shower_screen 不算', () => {
     // 2026-12-02 设计变更：厨房推拉门改为四联动长虹玻璃口袋门，新增 pocket_door_run
     // 门型；口袋门开态洞口全开，与 sliding_door_run 同属开敞边。curtain / shower_screen
-    // 仍不算。本轮前该断言在干净 HEAD 即红（带 points 元素 7≠8），口袋门补齐第 8 个
-    // points 元素后计数已合拍，只剩开敞类型表待同步。
+    // 仍不算。真实 envelope 当前带 points 的 element 为 7 个，其中 1 个是开敞类型。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
-    // 真实 envelope 里带 points 的 8 个 element 只有 1 个是开敞类型
+    // 真实 envelope 里带 points 的 7 个 element 只有 1 个是开敞类型
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 8);
+    assert.equal(all.length, 7);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

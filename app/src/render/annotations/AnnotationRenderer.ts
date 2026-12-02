@@ -286,8 +286,9 @@ export class AnnotationRenderer {
     const g = this.layerGroups.plumbing;
     points.forEach(p => {
       // 混水阀冷水接口（shower_inlet）：暗藏管口、非可见器具，不画标注图标；
+      // 增压泵预留（pump_reserve）：只由 MEP/预留检视层的中性线框表达，不能落成 faucet 图标。
       // 位置仍由单一解算器解算（planOf 参与 ProblemDetector 的点位池，见下）。
-      if (p.type === 'shower_inlet') return;
+      if (p.type === 'shower_inlet' || p.type === 'pump_reserve') return;
       const iconMap: Record<string, () => THREE.Sprite> = {
         faucet: createFaucetIcon,
         shower: createShowerIcon,

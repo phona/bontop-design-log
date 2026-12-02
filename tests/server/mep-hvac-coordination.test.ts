@@ -43,7 +43,7 @@ function sourceIds(): MepEndpointSources {
     // 第一句就抛 "Duplicate MEP endpoint id outdoor_a2"，把本文件所有测试挡在断言之前。
     // 真实生产路径 endpointSourcesFromFacts（schema:214-226）从 plan.diagram.anchors 与 plan.outdoor 分建、
     // id 不重叠，所以生产不会撞车；此前夹具把 outdoor_a2 同时塞进两个 kind 是测试自身写错。
-    // outdoor_a2 仍由下面的 outdoor 条目提供，sources.outdoor 一样能解析到 (6.4, 0.5)。
+    // outdoor_a2 仍由下面的 outdoor 条目提供，sources.outdoor 一样能解析到东侧接管点 (6.917, -0.75)。
     hvacAnchors: [...['indoor_living', 'indoor_dining', 'indoor_master', 'indoor_study', 'indoor_parent', 'indoor_child', 'bend_corridor'].map((id) => ({ id, status: 'inferred' as const, system: 'refrigerant' as const, position: { x: 0, y: 0, z: 0 } })),
       // DEC-2026-10-19-R25 汇流拓扑新增的两个出水口候选锚点（与 hvac.yaml/facts 口径一致：pending / condensate）——bf29283 当时漏同步本夹具，validate 在此抛 unknown endpoint
       { id: 'condensate_living_outlet_candidate', status: 'pending' as const, system: 'condensate' as const, position: { x: 0, y: 0, z: 0 } },
@@ -52,7 +52,7 @@ function sourceIds(): MepEndpointSources {
     // 夹具须提供 supply_dining / return_dining / supply_living_bottom / supply_dining_bottom 的存在性
     // （否则 validateMepCoordination 以 "references unknown endpoint" 挡住——那是夹具缺口，不是配置错）。
     hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_living_candidate', 'condensate_master_candidate', 'condensate_study_candidate', 'condensate_parent_candidate', 'condensate_child_candidate', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
-    outdoor: [{ id: 'outdoor_a2', platform: 'west_platform', x: 6.4, z: 0.5, direction: 'south', width: 0.9, depth: 0.335, height: 0.7, model: 'test' }],
+    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: 'test' }],
   };
 }
 
@@ -63,6 +63,16 @@ test('MEP proposal parses with evidence and pending construction metadata', () =
   assert.ok(config.routes.some((route) => route.source_status === 'plan_supported' && route.layer === 'drainage'));
   assert.ok(config.routes.some((route) => route.source_status === 'design_requirement' && route.layer === 'water_supply'));
   validateMepCoordination(config, sourceIds());
+});
+
+test('MEP outdoor endpoint uses the declared east-side connection, not the unit center', () => {
+  const endpointSources = sourceIds();
+  assert.deepEqual(resolveMepEndpoint('outdoor_a2', endpointSources), { x: 6.917, z: -0.75 });
+  const rotated = {
+    ...endpointSources,
+    outdoor: [{ ...endpointSources.outdoor[0], direction: 'east' }],
+  };
+  assert.deepEqual(resolveMepEndpoint('outdoor_a2', rotated), { x: 6.6, z: -1.067 });
 });
 
 test('legacy routes receive preliminary and pending defaults', () => {
@@ -118,7 +128,7 @@ test('MEP route resolution reports direct coordinates, HVAC refs, and unresolved
   assert.equal(report.resolved, 1);
   assert.equal(report.unresolved, 1);
   assert.deepEqual(report.routes[0].from, { x: 1, z: 2 });
-  assert.deepEqual(report.routes[0].to, { x: 6.4, z: 0.5 });
+  assert.deepEqual(report.routes[0].to, { x: 6.917, z: -0.75 });
   assert.deepEqual(report.routes[1].unresolved, ['from', 'to']);
   assert.throws(() => validateMepCoordination(testConfig, testSources), /endpoint is unresolved/);
 });

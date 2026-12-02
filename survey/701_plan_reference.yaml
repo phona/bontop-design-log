@@ -286,6 +286,15 @@ walls:
     - 5222.5
     kind: solid
     note: 客卫东墙（朝餐区），图上脸 6925/7140，Z 2610..5165；北端接客卫北墙。中线取 7040（与厨房西墙同线，不做 7.5mm 错台），按中线算脸 6932.5/7147.5；对客卫顶链 6925 差 7.5mm、对厨房顶链 7140 差 7.5mm，均在容差内
+  w_kit_balc_door:
+    axis: ns
+    centre: 7040
+    thickness: 215
+    span:
+    - 980
+    - 1800
+    kind: solid
+    note: 现有阳台门洞上门框/过梁段，北接 w_kit_west（Z=980），南接 w_kit_west_part（Z=1800）；仅承担门框与过梁，不通高。2026-12-02 据业主冻结门规格补登为独立非拆除宿主墙
   w_kit_west_part:
     axis: ns
     centre: 7040
@@ -359,6 +368,13 @@ walls:
     kind: demolish
     note: 客餐厅薄隔墙 C（带小窗段 2.2m）
 openings:
+  d_kit_balc:
+    wall: w_kit_balc_door
+    centre: 1390
+    width: 820
+    height: 2000
+    kind: door
+    note: 现有门洞 Z 980..1800（旧注 819 为取整）；2026-12-02 业主冻结门扇 820×2000mm、北端合页、外开朝西南
   d_mbath:
     wall: w_mbath_south
     centre: 1195

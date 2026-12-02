@@ -431,11 +431,11 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
   function productionScene() {
     const mg = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(mg);
-    const merged = mergeSceneElements(layout.walls as never, parseOverlayFiles());
+    const elements = mergeSceneElements(layout.walls as never, parseOverlayFiles());
     const scene = buildScene({
       walls: layout.walls,
       rooms: layout.rooms,
-      elements: merged,
+      elements,
       ceilingZones: loadCeilingConfig(),
       furnishings: {},
     } as never) as unknown as {exportRoot: {traverse: (fn: (o: never) => void) => void}};
@@ -446,7 +446,9 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
     });
     // 源墙 id 集合：桥接的兜底域（`墙id:N`/`墙id:N.M` → 墙id）
     const sourceWallIds = new Set([...objectIds].map(sourceWallIdOf));
-    return {objectIds, sourceWallIds};
+    // 待拆墙按设计不出现在拆除后的 3D 场景里，但仍属于 PKG-020 的合法范围。
+    const demolishWallIds = new Set(elements.filter((element) => element.type === 'wall' && element.demolish).map((element) => element.id));
+    return {objectIds, sourceWallIds, demolishWallIds};
   }
 
   it('每条 link 的非家具 objectId 全部可在场景里命中（直接或经源墙 id 桥接）', () => {
@@ -459,7 +461,8 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
         sceneElements: mergeSceneElements(layout.walls as never, parseOverlayFiles()).map((element) => ({id: element.id, type: element.type})),
       },
     };
-    const {objectIds, sourceWallIds} = productionScene();
+    const {objectIds, sourceWallIds, demolishWallIds} = productionScene();
+    assert.ok(demolishWallIds.has('w_vrv_east'), 'w_vrv_east 必须仍是待拆墙，不能靠删除声明逃避命中检查');
     const checked: string[] = [];
     const checkedIds = new Set<string>();
     for (const link of links.links) {
@@ -468,7 +471,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       // 非家具对象 id（不含点号）：墙 / 围护构件 / floor zone / 派生踢脚 / 帘布 / 隔断。
       const hostIds = scopeIds.filter((id) => !id.includes('.'));
       for (const id of hostIds) {
-        const hit = objectIds.has(id) || sourceWallIds.has(id);
+        const hit = objectIds.has(id) || sourceWallIds.has(id) || demolishWallIds.has(id);
         assert.ok(hit, `${link.id} 的对象 id ${id} 在 buildScene 产出里命中不了（objectId 直接命中与 sourceWallIdOf 桥接都失败）——选择器又会静默 no-op`);
         checkedIds.add(id);
       }
@@ -504,14 +507,14 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       },
     };
     const index = buildObjectPackageIndex(links.links, project);
-    const {objectIds} = productionScene();
-    // 索引里的每个墙键，必须至少有一个场景 objectId 直接等于它或桥回它
+    const {objectIds, demolishWallIds} = productionScene();
+    // 索引里的每个墙键，必须至少有一个场景 objectId 直接等于它或桥回它；待拆墙允许仅在模型声明中存在。
     const wallKeys = [...index.keys()].filter((key) => /^w_/.test(key));
     assert.ok(wallKeys.length > 0, '索引里应有墙键');
     const sceneWallIds = new Set([...objectIds].map(sourceWallIdOf));
     for (const key of wallKeys) {
       assert.ok(
-        objectIds.has(key) || sceneWallIds.has(key),
+        objectIds.has(key) || sceneWallIds.has(key) || demolishWallIds.has(key),
         `索引墙键 ${key} 在场景里没有对应 objectId（点这面墙反查不到包）`,
       );
     }

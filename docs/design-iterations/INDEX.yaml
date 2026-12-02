@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 66
+  dir_count: 67
   stray_file_count: 1
   external_refs_total: 104
   field_provenance:
@@ -66,7 +66,7 @@ entries:
     topic: mep
     review_state: delivery_ready
     supersedes: box-spec
-    external_refs: 15
+    external_refs: 13
     note: facts.yaml L937/L941 的 error 级读者指向本目录 fact-table.yaml 与 design-datum.yaml，路径不可动
   - dir: hvac-caliber-sync-20261005
     topic: mep
@@ -432,3 +432,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 2026-10-20 批次 1 迁入 archive/（零外部引用且零目录内互引）
+  - dir: doujia-alignment-20261202
+    topic: general
+    review_state: decision_brief_frozen
+    supersedes: none
+    external_refs: 2
+    note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；仅记录，待后续实施。

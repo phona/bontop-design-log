@@ -535,8 +535,14 @@ function main(): void {
     if (guestWardrobe.box.maxX > 16.35 + GAP_EPS) {
       errors.push(`${guestWardrobe.label}: 东缘 x=${guestWardrobe.box.maxX.toFixed(3)} > 16.35（须留完成面余量，不贴死 x=16.40）`);
     }
-    if (guestWardrobe.box.minZ < 5.55 - GAP_EPS || guestWardrobe.box.maxZ > 6.15 + GAP_EPS) {
-      errors.push(`${guestWardrobe.label}: z 包络 [${guestWardrobe.box.minZ.toFixed(3)},${guestWardrobe.box.maxZ.toFixed(3)}] 越出北墙边吊段 z[5.55,6.15]（柜体 2.40m+顶封板 0.10m 抵 2.50m 吊底）`);
+    // 2026-11-28 A3 起衣柜已北移贴 w_be_north，不再位于 ceiling_study_ac 的
+    // z[5.55,6.15] 边吊之下；柜顶与吊底的抵接关系已解除。这里只守「不得进入
+    // 客房降板区」的当前设计关系，不再用旧边吊范围把合规衣柜误判为越界。
+    for (const ceiling of loadCeilingConfig().filter((zone) => zone.room === 'bedroom_se' && zone.type === 'drop' && zone.area)) {
+      const [minX, minZ, maxX, maxZ] = ceiling.area!;
+      if (intersects(guestWardrobe.box, { minX, minZ, maxX, maxZ })) {
+        errors.push(`${guestWardrobe.label}: 与客房边吊 ${ceiling.id} 的平面范围相交（衣柜应留在北墙侧，不得进入降板区）`);
+      }
     }
     if (guestBed && intersects(guestWardrobe.box, guestBed.box)) {
       errors.push(`${guestWardrobe.label}: overlaps ${guestBed.label}`);

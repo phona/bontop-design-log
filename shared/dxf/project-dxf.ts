@@ -1149,8 +1149,9 @@ function elevationText(from: { y?: number }, to: { y?: number }, arrowGlyph: str
   return '';
 }
 
-/** 规格文字：圆管写 φ 毫米，风管写 宽×深 毫米，都没有则留空。 */
-function routeSpecText(route: { diameter?: number; width?: number; depth?: number }): string {
+/** 规格文字：优先实际 spec（diameter 可只是协调包络），否则圆管写 φ 毫米、风管写 宽×深 毫米。 */
+function routeSpecText(route: { spec?: string; diameter?: number; width?: number; depth?: number }): string {
+  if (route.spec !== undefined) return route.spec;
   if (route.diameter !== undefined) return `φ${Math.round(route.diameter * 1000)}`;
   if (route.width !== undefined && route.depth !== undefined) return `${Math.round(route.width * 1000)}×${Math.round(route.depth * 1000)}`;
   return '';

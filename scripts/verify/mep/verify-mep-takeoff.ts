@@ -45,6 +45,7 @@ const topology = parseYaml(readFileSync(rules.sources.circuits, 'utf8')) as {
   controls?: Array<{ switch_point_ids?: string[]; target_point_ids?: string[] }>;
 };
 const coordination = parseMepCoordination(readFileSync(rules.sources.routes, 'utf8'));
+const acceptance = parseYaml(readFileSync('config/acceptance.yaml', 'utf8')) as unknown;
 const facts = parseYaml(readFileSync('config/facts.yaml', 'utf8')) as { facts?: Array<{ id: string; value: string }> };
 const factValue = (id: string): string | undefined => facts.facts?.find((fact) => fact.id === id)?.value;
 
@@ -114,6 +115,31 @@ const malformedRequirementRoutes = takeoff.requirementRoutes.filter((item) => it
 const pendingUnresolved = takeoff.unresolved.filter((item) => item.kind === 'pending');
 const dataErrors = takeoff.unresolved.filter((item) => item.kind !== 'pending');
 
+// 2026-12-02 增压泵预留：类型/声明/算量/路由/topology/验收六条边界一起钉死。
+// 只改 note 或换类型不够；任何一条把预留重新变成“必装/可计量”的漂移都在这里显形。
+const pumpReserveId = 'pump_booster_reserve';
+const pumpSocketId = 'sock_booster_pump_reserve';
+const pumpReserve = plumbing.find((point) => point.id === pumpReserveId);
+const pumpSocket = electrical.find((point) => point.id === pumpSocketId);
+const pumpRouteRefs = coordination.routes.filter((route) => route.from === pumpReserveId || route.to === pumpReserveId || route.from === pumpSocketId || route.to === pumpSocketId);
+const pumpTopologyRefs = topology.circuits.filter((circuit) => circuit.member_point_ids?.includes(pumpSocketId)).length
+  + (topology.controls ?? []).filter((control) => control.switch_point_ids?.includes(pumpSocketId) || control.target_point_ids?.includes(pumpSocketId)).length;
+const acceptanceText = JSON.stringify(acceptance);
+const pumpAcceptanceRefs = [pumpReserveId, pumpSocketId].filter((id) => acceptanceText.includes(id)).length;
+const pumpTakeoffLeaks = [
+  pumpReserve?.type === 'pump_reserve' ? 0 : 1,
+  pumpReserve?.absolute === true ? 1 : 0,
+  ['x', 'z', 'water_temp', 'water_dn', 'drain_dn', 'diameter'].filter((field) => pumpReserve?.[field] !== undefined).length,
+  (rules.non_mep_items ?? []).some((item) => item.id === pumpReserveId) ? 0 : 1,
+  takeoff.coverage.byType.pump_reserve !== undefined ? 1 : 0,
+  routed.has(pumpReserveId) || unrouted.has(pumpReserveId) ? 1 : 0,
+  takeoff.excluded.some((item) => item.id === pumpReserveId) ? 0 : 1,
+  pumpSocket?.absolute === true ? 1 : 0,
+  ['x', 'z'].filter((field) => pumpSocket?.[field] !== undefined).length,
+  routed.has(pumpSocketId) || unrouted.has(pumpSocketId) ? 1 : 0,
+  takeoff.deferred.some((item) => item.id === pumpSocketId) ? 0 : 1,
+].reduce((sum, value) => sum + value, 0) + pumpRouteRefs.length + pumpTopologyRefs + pumpAcceptanceRefs;
+
 const contracts: Contract[] = [
   // Counts are derived from the loaded sources.  A fixed baseline (87/57/77)
   // made a legitimate pending decision look like a broken validator and
@@ -130,6 +156,7 @@ const contracts: Contract[] = [
     decRef: '公式变化须 DEC',
   },
   { id: 'C7a', label: '回路数 = fact.circuit_count', expected: resolveFactExpression(factValue('fact.circuit_count')) ?? '?', actual: topology.circuits.length, decRef: '增删回路须同步 facts' },
+  { id: 'C10', label: '增压泵预留不进算量/路由/topology/验收必装项', expected: 0, actual: pumpTakeoffLeaks, decRef: '2026-12-02 业主口径：pump_reserve 与 sock_booster_pump_reserve 仅预留，激活前必须保持排除' },
 ];
 
 const failures = [

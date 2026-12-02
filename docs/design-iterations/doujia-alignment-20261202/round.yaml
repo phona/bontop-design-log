@@ -1,0 +1,486 @@
+# 本轮的全部结构化记录（brief/datum/fact_table/objects/review/index 一件套）。
+# 仅冻结设计口径；未修改任何模型配置、代码或生成物，未提交或推送。
+schema: design-iteration-round/v1
+iteration_id: doujia-alignment-20261202
+index:
+  order: 66
+  topic: general
+  review_state: decision_brief_frozen
+  supersedes: none
+  note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；仅记录，待后续实施。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  subject: 抖家图对齐与厨房/客卫/北平台设计口径冻结
+  state: decision_brief_frozen
+  frozen: true
+  freeze_record:
+    alignment_id: chat-doujia-alignment-20261202
+    authority: 本轮任务书（业主决定），不是 Agent 推断
+    frozen_at: '2026-12-02'
+    normalized_decisions:
+      - 保留抖家量房图北向，不旋转、不镜像重标几何。
+      - 阳台门 820×2000mm，北端合页，向外开朝西南。
+      - 增压泵与预留插座锚定 kitchen.cabinet_run_north_west 东半；泵 (8.30,-0.865)，插座 (8.15,-0.865)；只预留、不安装，正常 3D 隐藏。
+      - 客卫北窗保持 550×1155mm、sill 1360mm，只补 3D 窗框、玻璃和窗台。
+      - 外机放 north_platform，provisional (6.60,-0.75)，正面 south，634×400×404mm，底部 y=0.05。
+      - 外机供电 220V 单相，C40A，3×10mm²；通讯 2 芯屏蔽×2.75mm²。
+  priority:
+    - 量房图方向与现有局部坐标一致，避免全屋镜像/旋转。
+    - 保留已确认的窗洞和柜体关系，只补表达，不扩大结构改动。
+    - 外机、供电和通讯采用厂家手册可追溯规格，同时保留现场安装前置条件。
+  allowed_scope:
+    files:
+      - docs/design-iterations/doujia-alignment-20261202/round.yaml
+      - survey/doujia-701-20261130/**
+    changes:
+      - 归档用户提供的抖家 PDF、平台截图、现场照片和空调手册截图。
+      - 用单个 round.yaml 登记来源 SHA256、设计基准、事实、对象与后续验收口径。
+  forbidden:
+    files:
+      - config/**
+      - app/**
+      - server/**
+      - shared/**
+      - scripts/**
+      - docs/design-iterations/INDEX.yaml
+    changes:
+      - 不修改 model-geometry、house、openings、electrical、plumbing、hvac 或任何模型配置。
+      - 不运行文档索引生成器，不改生成物。
+      - 不提交、不推送、不做任何 git 状态变更操作。
+      - 不把 provisional 外机坐标当成放线坐标。
+      - 不安装增压泵、不将预留插座接入当前拓扑。
+  open_questions:
+    - id: outdoor-final-position
+      status: site_pending
+      owner: 业主 + 空调安装方 + 物业
+      question: north_platform 的 (6.60,-0.75) 为 provisional；底座完成面、周边梁柱/立管、检修与通风净距、开孔和搬运路径需现场复核。
+      handling: 安装方按厂家安装简图实测并出具落位图；任一净距或结构条件不满足即重新选位，不钳位、不默认可装。
+      reverses_if: 平台净空、结构开孔许可、散热/检修距离或搬运路径不满足。
+    - id: outdoor-power-transition
+      status: site_pending
+      owner: 空调安装方 + 水电施工方
+      question: 现行 sock_vrf_outdoor_a2 仍按 west_platform/东界墙口径登记，与外机迁至 north_platform 的新位置不一致；专用插座还是硬接线、穿墙点与回路升级需厂家正式配电图。
+      handling: 厂家出正式配电图后，同步改 electrical、topology、MEP 穿墙与 DXF 点位；不得直接复用旧点位。
+      reverses_if: 厂家最大电流、端子制式或安装方接线方式与 C40A/3×10mm²/专用回路口径不同。
+    - id: exact-outdoor-sku
+      status: site_pending
+      owner: 业主 + 经销商
+      question: 当前合同外机为 MJV-200W-E01-LHIV，手册截图为“家用中央空调 MJV-200...”，需取得完全匹配该合同型号的完整手册/铭牌。
+      handling: 以合同型号对应厂家资料复核尺寸、电流、端子与安装净距；截图规格不能替代完整型号证明。
+      reverses_if: 手册型号后缀或铭牌与合同机不一致。
+    - id: pump-dimensions-and-height
+      status: site_pending
+      owner: 业主 + 水电施工方
+      question: 泵位、插座平面坐标已冻结，但泵 SKU/尺寸、插座安装高度和柜内检修方式未给出。
+      handling: 保持只预留不安装；激活前按泵实物复核柜内空间、电源、阀件和检修口。
+      reverses_if: 实测水压/流量触发扩容或选泵，或柜内空间不足。
+    - id: balcony-door-wall-anchor
+      status: site_pending
+      owner: 设计 + 现场复尺
+      question: 门宽、门高、合页侧和开向已冻结，但任务书未给门洞中心/沿墙坐标与洞口标高。
+      handling: 依据现有墙段和现场完成面确定门洞定位后再改配置；不得从截图像素反推坐标。
+      reverses_if: 现场门洞、梁位或开启扫掠与冻结尺寸/开向冲突。
+  acceptance:
+    scope: 仅验证记录完整、来源哈希一致、YAML 可解析；不声称模型已实施或可交付。
+    done_when:
+      - round.yaml 含 brief/datum/fact_table/objects/review/index 六段且 frozen=true。
+      - survey/doujia-701-20261130/ 下每个登记文件存在且 SHA256 与登记一致。
+      - 任务书七项决定逐项有对象或事实承接，未知项显式 open/site_pending。
+      - config、代码、生成物和 git 状态均未修改。
+    future_implementation_commands:
+      - npm run verify:all
+      - npm run test:server
+      - npm run typecheck
+      - npm run gate:visual
+    note: 上述未来实施命令本轮未运行；本轮没有几何/配置修改。
+datum:
+  schema: interior-design-datum/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: frozen
+  units: m
+  coordinate_system: Three.js 右手系；Y 向上，+x 东、+z 南，俯视北朝上（-z）。
+  authority_refs:
+    - AGENTS.md:40-52
+    - .agents/skills/interior-design-iteration/adapters/bontop-design-log.yaml:93-105
+  global_datum:
+    orientation: 保留抖家量房北向
+    plan_origin: model-geometry 局部原点
+    plan_direction: 北=-z，南=+z，东=+x，西=-x
+    elevation_direction: +y
+    no_rotation: true
+    no_mirror: true
+  datums:
+    - id: balcony-door
+      anchor_kind: pending_wall_anchor
+      anchor_ref: null
+      plan: { width_mm: 820, height_mm: 2000, hinge: north_end, opening: outward, swing_direction: southwest, center_x: null, center_z: null }
+      elevation: { sill_m: null, head_m: null }
+      section: { wall_thickness_m: null, swing_clearance_m: null }
+      semantics: width×height；坐标与标高未提供，禁止猜测
+    - id: booster-pump-reserve
+      anchor_kind: furniture_anchor
+      anchor_ref: kitchen.cabinet_run_north_west
+      anchor_region: east_half
+      plan: { x: 8.30, z: -0.865, semantics: absolute_local_m }
+      elevation: { y: null }
+      state: reserve_only
+      normal_3d_visible: false
+    - id: booster-outlet-reserve
+      anchor_kind: furniture_anchor
+      anchor_ref: kitchen.cabinet_run_north_west
+      anchor_region: east_half
+      plan: { x: 8.15, z: -0.865, semantics: absolute_local_m, offset_from_pump_x_m: -0.15 }
+      elevation: { y: null }
+      state: reserve_only
+      normal_3d_visible: false
+    - id: guest-bath-north-window
+      anchor_kind: wall_opening
+      anchor_ref: win_gbath_north
+      plan: { width_mm: 550, location: guest_bath_north_wall }
+      elevation: { height_mm: 1155, sill_mm: 1360 }
+      rendering_scope: [frame, glass, sill]
+      change_scope: 3D 表达 only；洞口尺寸和墙位不变
+    - id: outdoor-unit
+      anchor_kind: room_anchor
+      anchor_ref: north_platform
+      plan: { x: 6.60, z: -0.75, position_status: provisional, semantics: absolute_local_m }
+      elevation: { bottom_y: 0.05, height_mm: 404 }
+      dimensions_mm: { width: 634, depth: 400, height: 404 }
+      front_direction: south
+      note: 宽×深×高；正面朝南（+z）。bottom_y 为局部模型标高，不是现场完成面实测值。
+    - id: outdoor-electrical
+      anchor_kind: service_route
+      anchor_ref: outdoor_unit
+      power: { voltage_v: 220, phase: 1, breaker_a: 40, conductor: '3×10mm²', dedicated_branch: true }
+      communication: { cores: 2, shielded: true, conductor_mm2: 2.75 }
+fact_table:
+  schema: interior-design-fact-table/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: frozen
+  source_policy:
+    user_request: 本轮任务书为最高优先级冻结依据。
+    archive_root: survey/doujia-701-20261130/
+    authority_refs:
+      - config/layout/model-geometry.yaml
+      - config/house.yaml
+      - config/electrical.yaml
+      - config/plumbing.yaml
+      - config/hvac.yaml
+    note: 截图只证明其可见内容；不用于反推未标注坐标。当前施工状态仍为尚未交房（AGENTS.md:5-8）。
+  facts:
+    confirmed:
+      - id: doujia-north
+        statement: 保留抖家量房图的北向，不做旋转或镜像。
+        source_refs: [task:保留量房北向, survey/doujia-701-20261130/doujia-plan-20261130-sheet2.pdf]
+        basis: 用户明确决定；图面含指北针。
+        affected_objects: [survey-datum]
+        status: resolved
+      - id: balcony-door-spec
+        statement: 阳台门 820×2000mm，北端合页，外开朝西南。
+        source_refs: [task:阳台门820×2000mm、北端合页、外开朝西南]
+        affected_objects: [balcony-door]
+        status: resolved
+      - id: booster-pump-spec
+        statement: 泵锚定 kitchen.cabinet_run_north_west 东半，(8.30,-0.865)，只预留不安装，正常 3D 隐藏。
+        source_refs: [task:泵与插座锚定, config/house.yaml:615]
+        affected_objects: [booster-pump-reserve]
+        status: resolved
+      - id: booster-outlet-spec
+        statement: 插座锚定同一柜东半，(8.15,-0.865)，只预留不安装，正常 3D 隐藏。
+        source_refs: [task:泵与插座锚定, config/electrical.yaml:568-581]
+        affected_objects: [booster-outlet-reserve]
+        status: resolved
+      - id: guest-window-current
+        statement: 现行窗洞声明已经是 win_gbath_north：宽 0.55、高 1.155、sill 1.36，属 guest_bath。
+        source_refs: [config/layout/model-geometry.yaml:862]
+        affected_objects: [guest-bath-north-window]
+        status: resolved
+      - id: guest-window-scope
+        statement: 客卫北窗只补 3D 窗框、玻璃和窗台，保持 550×1155、sill1360。
+        source_refs: [task:客卫北窗保持]
+        affected_objects: [guest-bath-north-window]
+        status: resolved
+      - id: outdoor-position
+        statement: 外机放 north_platform，provisional (6.60,-0.75)，正面 south。
+        source_refs: [task:外机放north_platform, config/layout/model-geometry.yaml:274-277]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: outdoor-dimensions
+        statement: 外机 634×400×404mm，底部 y=0.05；手册截图给出宽 634、高 404、双风轮及周边净距。
+        source_refs: [task:外机尺寸, survey/doujia-701-20261130/manual-01-installation-clearances.png, survey/doujia-701-20261130/manual-12-installation-diagram-detail.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: outdoor-electrical-spec
+        statement: 220V 单相、C40A、3×10mm²；通讯 2 芯屏蔽×2.75mm²。
+        source_refs: [task:220V单相C40A/3×10mm²， survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png]
+        basis: 用户决定与手册 200 机型行/单相系统图一致；截图表内电源线最小截面为 10mm²。
+        affected_objects: [outdoor-electrical]
+        status: resolved
+      - id: manual-installation-clearances
+        statement: 安装简图可见上方≥30cm、右侧≥60cm、左侧≥50cm、前方≥200cm，并要求穿墙进入室内前设向下弧形弯曲、最低点在室外。
+        source_refs: [survey/doujia-701-20261130/manual-01-installation-clearances.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: manual-refrigerant-limits
+        statement: 双风轮配管实际长≤100m、最远配管等效长≤70m、第一分歧管最远等效长≤20m、机间高差≤20m；单分歧管等效长按 0.5m。
+        source_refs: [survey/doujia-701-20261130/manual-06-pipe-length-height-difference.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: manual-pressure-test
+        statement: 气密性试验必须用氮气，4.0MPa、24小时压降；不得使用氧气或可燃/有毒气体；真空干燥不得用冷媒排空气。
+        source_refs: [survey/doujia-701-20261130/manual-08-vacuum-drying.png, survey/doujia-701-20261130/manual-09-pressure-test-cleaning.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+    inferred:
+      - id: north-platform-limited-clearance
+        statement: north_platform 当前 bbox 约 1.6051×1.14m，不能直接证明满足手册前方≥2.0m等净距；外机落位仍需安装方复核。
+        source_refs: [config/house.yaml:412, survey/doujia-701-20261130/manual-01-installation-clearances.png]
+        basis: 模型平台范围与手册净距的尺寸对照；不把平台 bbox 当有效安装净空。
+        confidence: medium
+        affected_objects: [outdoor-unit]
+        status: open
+    site_pending:
+      - id: platform-installation-survey
+        statement: 平台完成面、底座、开孔、通风、检修、搬运与物业许可未现场核实。
+        source_refs: [AGENTS.md:5-8, survey/doujia-701-20261130/site-north-platform-20261130.png]
+        affected_objects: [outdoor-unit, outdoor-electrical]
+        status: open
+      - id: contract-manual-match
+        statement: 手册截图为 MJV-200...，需与合同 MJV-200W-E01-LHIV 完整对应。
+        source_refs: [config/hvac.yaml:50, survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png]
+        affected_objects: [outdoor-unit, outdoor-electrical]
+        status: open
+      - id: old-outdoor-power-point
+        statement: 现行外机取电点仍按 west_platform/东界墙说明，迁移后必须重新定位并升级回路口径。
+        source_refs: [config/electrical.yaml:881]
+        affected_objects: [outdoor-electrical]
+        status: open
+  source_register:
+    - id: src-doujia-sheet1
+      path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+      sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+      source: 业主本轮提供的抖家 PDF 附件（原文件名 01-8-701---2026.11.30-1-2-.pdf）
+      kind: external_original
+    - id: src-doujia-sheet2
+      path: survey/doujia-701-20261130/doujia-plan-20261130-sheet2.pdf
+      sha256: 43727c9d53a24a241ececf846c0c2aa4dd2fc38b6ab086d2f701d11bf2772666
+      source: 业主本轮提供的抖家 PDF 附件（原文件名 01-8-.pdf）
+      kind: external_original
+    - id: src-doujia-east-crop
+      path: survey/doujia-701-20261130/doujia-plan-20261130-east-crop.jpg
+      sha256: f41326534bc905aa06549532294a86a604812c9afc1fef90055e783dedf9ebef
+      source: 业主本轮提供的抖家图东端裁剪附件
+      kind: external_original
+    - id: src-platform-pump
+      path: survey/doujia-701-20261130/platform-3d-pump-reserve-before.png
+      sha256: 1578b8ec1ae1f9698e9eece8cbae921a3788c27a8b553157e0881c62a4aac4bc
+      source: 业主本轮提供的 3D 平台截图（泵预留旧状态）
+      kind: screenshot
+    - id: src-platform-refrigerant
+      path: survey/doujia-701-20261130/platform-3d-refrigerant-trunk-before.png
+      sha256: a1dbf799620279b173328bf67cdf43079487cb379ebf0d39036cc3d824b0a232
+      source: 业主本轮提供的 3D 平台截图（冷媒主管旧状态）
+      kind: screenshot
+    - id: src-platform-crop
+      path: survey/doujia-701-20261130/platform-3d-north-platform-crop-before.png
+      sha256: 6769f4b39f29a7c0088f35c9a9231c6d123e22a39efbc8e69369cefd2866f97f
+      source: 业主本轮提供的 3D 平台裁剪截图（北平台旧状态）
+      kind: screenshot
+    - id: src-site-platform
+      path: survey/doujia-701-20261130/site-north-platform-20261130.png
+      sha256: e2525695aeea0acd0230a5bd56f9e0bc28b82bcf877a201e0b07b7eca47452a3
+      source: 业主本轮提供的现场照片（北平台，2026-11-30）
+      kind: site_photo
+    - id: src-manual-01
+      path: survey/doujia-701-20261130/manual-01-installation-clearances.png
+      sha256: 9eb2627edf5323ae77207b1d28edc00aaa3b842af70d0a1fac083b6c3313d93e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-02
+      path: survey/doujia-701-20261130/manual-02-refrigerant-connections.png
+      sha256: bbdb3be9622ae8152f640c7a51f10326f47eb29429ece0d5225a1d03061d6ee5
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-03
+      path: survey/doujia-701-20261130/manual-03-electrical-wiring.png
+      sha256: fcae472adf49ba85c6345264f3057dd0bcab14a5d493b2efff9668aacb7396d1
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-04
+      path: survey/doujia-701-20261130/manual-04-signal-address-indoor-count.png
+      sha256: 4d4b120724fad8487d5d5ffd1162f3358dce5875c856a27c85d44dacb58d4ed7
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-05
+      path: survey/doujia-701-20261130/manual-05-installation-diagram.png
+      sha256: 875ac35c32655c00c5668ee557a822237978ac264860bb9981f567094d1d0c0e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-06
+      path: survey/doujia-701-20261130/manual-06-pipe-length-height-difference.png
+      sha256: 1cfe3ac4966ccc7efca0acdf9ea631dab25cbf77d8bcec1d20fee772d800d396
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-07
+      path: survey/doujia-701-20261130/manual-07-connection-sizes.png
+      sha256: 01df8502e4fc0e0632fda8e6a391450c119b67202cae9dfdd80dc5356b82d902
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-08
+      path: survey/doujia-701-20261130/manual-08-vacuum-drying.png
+      sha256: b22c751d76c497c98b043b1c31d1ef6554500ea6dd791f36aac894ebb32a4de7
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-09
+      path: survey/doujia-701-20261130/manual-09-pressure-test-cleaning.png
+      sha256: 66e37847c0535aa5fe9f3e4e76543e8800406483385f9ce56ffa1fb5a966698c
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-10
+      path: survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png
+      sha256: aec1c04245e6485af7d19e639f6b4fec83170a56f77edb211d83b152f758f4a2
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-11
+      path: survey/doujia-701-20261130/manual-11-connection-method-two.png
+      sha256: 4c2c2bad03ebd0ba009b9d7688cbf8070374afd656a56a976c5d74a2ae1848fd
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-12
+      path: survey/doujia-701-20261130/manual-12-installation-diagram-detail.png
+      sha256: 7e5f4010120686b73c7f74e94685f2e9fc420fd1692c6008f9aca16ae831e06e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+objects:
+  schema: interior-design-object-manifest/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: frozen_not_implemented
+  objects:
+    - id: survey-datum
+      type: survey_datum
+      owner: design
+      function: 锁定抖家量房北向，防止后续几何旋转或镜像。
+      datum_refs: [global-datum]
+      interfaces: [model-geometry local coordinates]
+      maintenance: { boundary: 无需设备维护, access_clearance: null, replaceable_parts: [], inspection_requirements: [后续几何变更保持北向] }
+      blocker: { kind: alignment, owner: [design], trigger: 后续有人提议旋转/镜像量房图, reverses_if: 业主重新给出方向裁定, rationale: 方向变化会改变全屋坐标语义 }
+      status: frozen
+    - id: balcony-door
+      type: door
+      owner: design + site
+      function: 厨房/家政阳台门。
+      spec: { width_mm: 820, height_mm: 2000, hinge: north_end, opening: outward, swing: southwest }
+      dependencies: [现有阳台门洞墙段, 现场完成面]
+      maintenance: { boundary: 门扇/合页日常清洁与调试, access_clearance: null, replaceable_parts: [门扇, 合页], inspection_requirements: [复核开启扫掠与把手侧] }
+      blocker: { kind: site_measurement, owner: [design, site_measurer], trigger: 门洞定位/标高施工前, reverses_if: 现场门洞或梁位与冻结尺寸开向冲突, rationale: 任务书未给门洞坐标，禁止反推截图 }
+      status: frozen
+    - id: booster-pump-reserve
+      type: plumbing_reserve
+      owner: 水电
+      function: 全屋增压泵预留，不安装、不进入正常 3D。
+      host: kitchen.cabinet_run_north_west
+      host_region: east_half
+      geometry: { x: 8.30, z: -0.865 }
+      state: reserve_only
+      normal_3d_visible: false
+      dependencies: [booster-outlet-reserve, 柜内检修空间]
+      maintenance: { boundary: 预留位由柜体/水电共同保护；激活时安装、调试、清障, access_clearance: null, replaceable_parts: [], inspection_requirements: [交付前确认预留位未被柜体封死, 激活前复核泵SKU和阀件] }
+      blocker: { kind: pending_activation, owner: [业主, 水电施工方], trigger: 实测入户动压低于0.15MPa或双卫同时开水流明显变小, reverses_if: 未触发则永久维持预留；触发则按泵SKU重算柜内空间与回路, rationale: 只预留不安装是冻结决定 }
+      status: frozen
+    - id: booster-outlet-reserve
+      type: electrical_reserve
+      owner: 水电
+      function: 增压泵未来专用电源预留，不安装可见面板、不接入当前 topology、不占箱位。
+      host: kitchen.cabinet_run_north_west
+      host_region: east_half
+      geometry: { x: 8.15, z: -0.865 }
+      state: reserve_only
+      normal_3d_visible: false
+      dependencies: [booster-pump-reserve]
+      maintenance: { boundary: 预留管线由水电标识和保护，激活前核验绝缘与接地, access_clearance: null, replaceable_parts: [], inspection_requirements: [交付前确认线位和柜内可接近性] }
+      blocker: { kind: pending_activation, owner: [业主, 水电施工方], trigger: 增压泵激活或柜内方案改变, reverses_if: 泵未激活则保持预留、不接入拓扑；激活则按泵功率设独立回路, rationale: 避免把预留误当已安装负载 }
+      status: frozen
+    - id: guest-bath-north-window
+      type: window_render_completion
+      owner: design + rendering
+      function: 补 3D 窗框、玻璃、窗台，不改变洞口。
+      anchor: win_gbath_north
+      spec: { width_mm: 550, height_mm: 1155, sill_mm: 1360 }
+      dependencies: [现有墙洞, 玻璃材质注册]
+      maintenance: { boundary: 窗框/玻璃按窗供应商 normal cleaning；窗台与墙地交界防水, access_clearance: null, replaceable_parts: [玻璃, 五金], inspection_requirements: [复核窗台收口与淋浴侧防水] }
+      blocker: { kind: render_only, owner: [design], trigger: 后续修改洞口尺寸或墙位, reverses_if: 现场复尺与550×1155/sill1360不符, rationale: 本轮冻结的是3D补表达，不是改窗洞 }
+      status: frozen
+    - id: outdoor-unit
+      type: hvac_outdoor_unit
+      owner: 空调安装方 + design
+      function: 北平台中央空调外机。
+      host: north_platform
+      position_status: provisional
+      geometry: { x: 6.60, z: -0.75, bottom_y: 0.05, width_mm: 634, depth_mm: 400, height_mm: 404, front: south }
+      dependencies: [底座/结构, 通风净距, 搬运路径, 冷媒管路, 电气]
+      maintenance: { boundary: 检修侧/前侧需可达；风扇、换热器、接线盒由安装方定期检查, access_clearance: 按手册及安装方复核, replaceable_parts: [风扇电机, 控制板, 接线座], inspection_requirements: [底座防雨, 穿墙向下弧弯最低点在室外, 接地, 冷媒保压/真空记录] }
+      blocker: { kind: provisional_site_position, owner: [空调安装方, 物业, 业主], trigger: 现场复尺/安装图出具/底座施工, reverses_if: 净距、开孔、结构、搬运或散热不满足即重新选位, rationale: provisional坐标不是放线依据 }
+      status: frozen
+    - id: outdoor-electrical
+      type: hvac_power_and_signal
+      owner: 空调安装方 + 水电
+      function: 外机专用供电与通讯。
+      power: { voltage_v: 220, phase: 1, breaker_a: 40, conductor_mm2: 10, cores: 3, dedicated_branch: true }
+      communication: { cores: 2, shielded: true, conductor_mm2: 2.75 }
+      dependencies: [outdoor-unit, 厂家正式配电图, 穿墙点位]
+      maintenance: { boundary: 电源与信号分管、屏蔽层按厂家图接地；检修由专业电工/安装方执行, access_clearance: null, replaceable_parts: [断路器, 漏电保护器, 通讯线], inspection_requirements: [断电可切断, 绝缘/接地, 屏蔽接地, 线号与压接] }
+      blocker: { kind: vendor_verification, owner: [空调安装方, 水电施工方], trigger: 正式配电图或现场最大电流核验, reverses_if: 厂家要求不同线径/断路器/硬接线则按正式图升级并回改模型, rationale: 旧外机点位仍属west_platform口径，不能随新外机静默复用 }
+      status: frozen
+review:
+  schema: interior-design-review-manifest/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  state: decision_brief_frozen
+  delivery_ready: false
+  validation:
+    commands_run:
+      - command: sha256sum survey/doujia-701-20261130/*
+        result: PASS
+        output: 19 files hashed; each digest matches source_register.
+    checks_not_run:
+      - command: npm run verify:all
+        reason: documentation-only；未改模型配置。
+      - command: npm run test:server
+        reason: documentation-only；未改模型配置或代码。
+      - command: npm run typecheck
+        reason: documentation-only；未改代码。
+      - command: npm run gate:visual
+        reason: documentation-only；无视觉模型改动，未启动浏览器。
+      - command: npm run docs:generate-index
+        reason: 任务限定单文件 round.yaml，禁止改生成物 INDEX.yaml。
+    config_status: NOT_RUN
+    geometry_status: NOT_RUN
+    consistency_status: NOT_RUN
+    application_status: NOT_RUN
+    generated_files_touched_directly: false
+  substantive_review:
+    deleted: 本轮为新建记录，未删除既有文档、候选、证据或模型声明。
+    overturned: 尚未实施，因此没有配置层推翻；冻结决定明确要求后续把外机从 west_platform 口径迁到 north_platform，并把泵/插座从旧 z=0.30 口径对齐到 z=-0.865。
+    silent_failure_conditions:
+      - 若只改 3D 外机而不改 electrical/topology/MEP，取电点会留在旧平台口径。
+      - 若 provisional 外机坐标被当作最终放线值，平台净距/结构问题会在安装时才暴露。
+      - 若预留泵/插座被渲染或接入 topology，会把未安装设备当成实际负载。
+      - 若补窗框时顺手改洞口，会破坏已冻结的550×1155/sill1360。
+      - 若后续未生成 INDEX，verify-iteration-metadata 的 index_stale 会报错；这是单文件任务边界，不冒充已通过。
+  evidence_review:
+    status: NOT_RUN
+    reason: 本轮仅设计记录；未改模型，未生成同版本浏览器证据，不作美学或功能 PASS 结论。
+  retrospective:
+    triggered: false
+    note: 未出现连续同类失败；不调整任何数值。
+  delivery:
+    status: decision_brief_frozen
+    blocking_issues:
+      - 模型实施与同版本浏览器验收尚未进行。
+      - 外机最终落位、正式配电图、合同型号手册匹配及旧电源点迁移仍待核实。
+    next_owner: AI 会话在后续获批实施轮次中按本记录改配置并运行完整验证。

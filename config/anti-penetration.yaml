@@ -122,7 +122,7 @@ waivers:
     rule: pen.furniture.furniture
     pair: [balcony.washer, balcony.dryer]
     kind: stacked
-    reason: "10kg 滚筒洗衣机与 9kg 热泵烘干机按厂家叠放支架垂直堆叠（支架承重 ≥120kg，见 config/budget-pitfalls.yaml「叠放未确认承重」）；两者共用阳台西墙给水 faucet_balcony_washer / 墙排 drain_balcony_washer 与两条专用回路插座（DEC-2026-10-03-R1 按 GB 55038 7.4.4 拆分），且生活阳台面积极小、东墙又有门洞，无并排条件。SKU 冻结后须复核叠放支架承重、开门侧与检修带（原量房台账 #33（已退场，未决项现由对象 blocker 承载））"
+    reason: "10kg 滚筒洗衣机与 9kg 热泵烘干机按厂家叠放支架垂直堆叠（支架承重 ≥120kg，见 config/budget-pitfalls.yaml「叠放未确认承重」）；两者共用阳台西墙给水 faucet_balcony_washer / 墙排 drain_balcony_washer 与两条专用回路插座（DEC-2026-10-03-R1 按 GB 55038 7.4.4 拆分），且生活阳台面积极小、东墙又有门洞，无并排条件。2026-12-02 阳台门恢复：洗烘本体距门扇扫掠半径约 94mm，但通用 appliance_door 的 0.50m 东向开门包络进入扫掠区；现行 shadow 不做 envelope↔envelope 对照，已由 tests/server/balcony-door.test.ts 显形，须按洗烘 SKU 的实际开门/检修方式复核，不以本体净距代替活动包络结论。SKU 冻结后须复核叠放支架承重、开门侧与检修带（原量房台账 #33（已退场，未决项现由对象 blocker 承载））"
     owner: 业主
     expires: 2027-06-30
 
@@ -232,7 +232,7 @@ envelopes:
   door_swing:
     enabled: true
     wedges: 3
-    note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_study 未声明 swing，不猜；d_elev 已于 2026-11-30 随宿主墙 w_ent_south_e 删除，d_kit_balc 已于 2026-11-27 随待拆隔断删除）"
+    note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_study 未声明 swing，不猜；d_elev 已于 2026-11-30 随宿主墙 w_ent_south_e 删除；d_kit_balc 已于 2026-12-02 恢复在非拆除宿主墙 w_kit_balc_door 上，北端合页、外开朝西南）"
   # 推拉门/口袋门开启态：只对 overlay 的 sliding_door_run / pocket_door_run open:true 建模，面板叠收位置复刻 SceneBuilder。
   sliding_open:
     enabled: true

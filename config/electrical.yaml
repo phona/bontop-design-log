@@ -563,12 +563,16 @@
 - id: sock_booster_pump_reserve
   room: kitchen
   type: socket
-  absolute: true
-  host_intent: "全屋增压泵预留插座（柜内，东段地柜，泵位西 0.15m，电源走地面）"
-  x: 8.15
-  z: -0.865
+  host_intent: "全屋增压泵预留插座（柜内，厨房西北地柜，泵位西 0.15m，电源走地面）"
+  anchor:
+    source: furniture
+    id: kitchen.cabinet_run_north_west
+    offset:
+      x: 0.0895
+      z: 0
   height: 0.3
-  # 2026-11-30 阶段 2 几何重标（B1）：随泵位 pump_booster_reserve 落厨房北墙地柜，北墙北移 1.165m，本点同步北移；x 不变
+  # 2026-12-02 语义修正：原 absolute (8.15,−0.865) 退役，改锚定 kitchen.cabinet_run_north_west；
+  # 柜中心 (8.0605,−0.865) + offset x 0.0895 = (8.15,−0.865)，随柜体移动。
   count: 1
   status: pending
   position_status: pending
@@ -577,8 +581,8 @@
     owner: ["业主"]
     trigger: "同 pump_booster_reserve：实测入户动压低于 0.15MPa，或双卫同时开水流明显变小"
     reverses_if: "触发条件成立时随泵一并激活，拆为独立回路（泵功率待 SKU 定）；未触发则维持预留、不进 topology 回路、不占箱位"
-    rationale: "2026-11-27 业主裁定增压泵只预留不装；插座随预留位落东段地柜内（泵位西 0.15m），电源走地面（同北墙切配区柜内预留口径）。"
-  note: "全屋增压泵预留插座（2026-11-27 业主裁定，reserve-only）：泵位 pump_booster_reserve (8.30, 0.30) 西 0.15m、柜内 h=0.3、电源走地面（同 sock_kitchen_counter 柜内预留口径）；未激活前不进 topology 回路、不占箱位、不计入算量。依据：设计已有减压阀 0.25MPa（预期水压偏高而非偏低）、热水器自带增压、纯手持花洒；入户水压未实测（pending #8），预留是保险。定稿 CAD 与水电交底包必须带上这一项（位置 + 泵位），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+    rationale: "2026-11-27 业主裁定增压泵只预留不装；插座随预留位落厨房西北地柜内（泵位西 0.15m），电源走地面（同北墙切配区柜内预留口径）。"
+  note: "全屋增压泵预留插座（2026-11-27 业主裁定，reserve-only）：泵位 pump_booster_reserve (8.30,−0.865) 西 0.15m、柜内 h=0.3、电源走地面（同 sock_kitchen_counter 柜内预留口径）；2026-12-02 起两者共同锚定 kitchen.cabinet_run_north_west，本点 offset x 0.0895、解算 (8.15,−0.865)，不再声明 absolute/x/z。未激活前不进 topology 回路、不占箱位、不计入算量。依据：设计已有减压阀 0.25MPa（预期水压偏高而非偏低）、热水器自带增压、纯手持花洒；入户水压未实测（pending #8），预留是保险。定稿 CAD 与水电交底包必须带上这一项（位置 + 泵位），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 - id: sock_kitchen_counter_east
   room: kitchen
@@ -871,24 +875,24 @@
     rationale: "阳台热水器插座安装位与通气/排烟条件待物业与燃气公司确认"
 - id: sock_vrf_outdoor_a2
   room: kitchen
-  wall: w_vrv_east
+  wall: w_kit_west
   wall_side: east
-  along: 0.45
+  along: 0.565
   face_offset: -0.06
   type: socket
   height: 1.60
   count: 1
-  note: "DEC-2026-10-04-R2 新增：20kW 外机专用取电，坐标对齐 config/hvac.yaml outdoor（x=6.40/z=0.50，平台侧安装）；供电制式 220V 已由业主 2026-10-04 确认（DEC-2026-10-04-R1）；并入第 20 路 hvac_power_outdoor_a2——GB 55038-2025 7.4.4 要求 2kW 及以上用电设备回路分别设置 → 外机单独成路，回路总数 19→20；建议值 C32A+漏保 / 4.0mm²(φ20)（proposed，待厂家正式配电图，厂家端子与线长确认后可能升 6mm²）；须防雨与可切断（平台侧带防水面盖、独立可断开保护）、平台侧安装、外立面/开孔需与物业核定；⚠️ 实际接线以厂家配电图为准——若厂家要求硬接线替代专用插座，须按厂家图重新定义本点位 type 与回路口径（同 config/electrical-topology.yaml 头部注释 1）。site_pending。**点位落位说明（DEC-2026-10-04-R2）**：外机位西设备平台（west_platform，外机底座，在生活阳台地面上；2026-11-28 用户裁定：与北平台 north_platform 是两样东西）在本模型单列为 platform 几何、不并入 getRooms() 且不在 verify-rules existence.exempt_rooms，初版 room: west_platform @(6.40,0.50) 被 verify:rules 拦下（报 existence「不在 model-geometry」，非 bounds 超出）；按预案改挂平台东界墙 w_vrv_east 厨房侧脸（wall_side east，同 sock_balcony_waterheher 口径）、坐标贴墙线 x=7.20、z=0.50 落该墙段 z[0,1.00] 内，自厨房侧喂入短距出墙达平台侧外机；穿 w_vrv_east 强电走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。最终点位（平台侧 vs 墙侧）以厂家配电图与量房为准。2026-11-28 精度核对 A4 暂移：原沿位 0.50（z=0.35）所在墙段无 DWG 线，墙北端收至 z=0.675，本点暂移至沿位 0.45（z=1.125），最终挂位待确认。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
-# 入户后左手边玄关墙：现场照片确认箱体位置与规格。
-# x/z 为局部坐标系下的协调定位；墙体/侧别已按现场复核入口方案更新，仍不得据此生成施工级走线。
+  note: "2026-12-02 随外机迁移更新：20kW 外机改 north_platform provisional (6.60,−0.75)，本取电点暂挂 w_kit_west 厨房侧脸，沿位 0.565 自墙北端 z=−1.315 起算，对应 z=−0.75 与外机中心对齐；h=1.60。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 west_platform/w_vrv_east 落位与 C32A+漏保/4.0mm²(φ20) proposed 口径作废。本点仍为厨房侧 provisional 取电位，平台侧最终出墙、专用插座或硬接线、防水可切断与开孔方式须按合同 LHIV 正式配电图和现场条件核定；若厂家最大电流、端子制式或安装方式不同，按正式图回改回路与本点。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_vendor_drawing
-    owner: ["厂家", "业主"]
-    trigger: "外机厂家正式配电图与端子/线长确认（#46 线径升级判据）"
-    reverses_if: "实测 EER≈3.0 则 30.3A 已触 4.0mm² 上限，需升 6mm²；EER≈3.5 则余量 <10% 仍须复核"
-    rationale: "proposed 口径 C32A + 4.0mm²(φ20)，输入功率估 ≈6kW，对 4.0mm² 余量 <10%"
+    owner: ["厂家", "电工", "物业"]
+    trigger: "合同 LHIV 完整手册/正式配电图到手，且北平台 provisional 落位、底座与出墙条件完成现场复核"
+    reverses_if: "厂家最大电流、端子制式或硬接线要求不同，或平台净距/结构/物业条件不满足时，升级回路并重新定位取电点与路由"
+    rationale: "200 机型电气规格已冻结为 220V 单相/C40A/3×10mm²，但取电点仍为厨房侧 provisional，平台侧出墙与最终接线方式尚未取得正式图纸"
+
+# 入户后左手边玄关墙：现场照片确认箱体位置与规格。
+# x/z 为局部坐标系下的协调定位；墙体/侧别已按现场复核入口方案更新，仍不得据此生成施工级走线。
 - id: panel_strong_entry_left
   room: living_dining
   wall: w_ent_west

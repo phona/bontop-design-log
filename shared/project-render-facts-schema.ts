@@ -184,6 +184,17 @@ const PointAnchorSchema = z.object({
   if ((sources[0] === 'wall' || sources[0] === 'mount' || sources[0] === 'anchor' || sources[0] === 'along_host') && (value.x !== undefined || value.z !== undefined)) {
     ctx.addIssue({ code: 'custom', message: `${sources[0]} 定位来源禁止同时声明 x/z（解算器只读 wall+along / mount.along / anchor 宿主坐标 / along_host 宿主沿位；声明 x/z 会成为 stale 第二事实源，探针 P1）` });
   }
+  // 增压泵预留是柜内包络，不是给水管线端点：只允许家具锚定，且不得携带管径/水温/水量字段。
+  // 这些字段一旦混入，既会被误读成 supply 端点，也会让“预留不进算量”失去机器边界。
+  if (value.type === 'pump_reserve') {
+    const anchor = value.anchor as { source?: string } | undefined;
+    if (anchor?.source !== 'furniture') {
+      ctx.addIssue({ code: 'custom', message: 'pump_reserve 预留位必须使用 furniture anchor 定位（随柜体移动），不得改为绝对/沿墙/挂载定位' });
+    }
+    for (const field of ['water_temp', 'water_dn', 'drain_dn', 'diameter']) {
+      if (field in value) ctx.addIssue({ code: 'custom', message: `pump_reserve 预留位不得声明 ${field}（不是管线端点，不进算量）` });
+    }
+  }
   // 夜灯 + furniture anchor 不支持（issue #98 二阶段 S1 收口）：anchor: {source: furniture}
   // 只表示相对位置，不提供安装朝向；夜灯渲染（NightLightGeometry）必需 wallSide 或
   // furniture_face mountAnchor。夜灯必须用 wall（沿墙）或 mount（家具面挂载）定位。
@@ -206,14 +217,15 @@ export const ElectricalPointSchema = z.object({
   temp: finiteNumber.optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),
   // 位置精度（2026-11-08 S2-A 起**不是**构件状态字段，构件状态唯一来源是上面的 `status`）。
   // 只剩一个消费者：shared/mep-takeoff.ts 的算量延期判定（status 与 position_status 均 pending
-  // = 点位尚未具备可报价/施工的稳定归属）。当前仅 sock_child_ac / sock_kitchen_oven 两个预留
-  // 占位点声明它；其余点位的「位置待核」已由 status: pending + blocker.kind: site_measurement 承载。
+  // = 点位尚未具备可报价/施工的稳定归属）。当前仅 sock_child_ac / sock_kitchen_oven /
+  // sock_booster_pump_reserve 三个预留占位点声明它；其余点位的「位置待核」已由
+  // status: pending + blocker.kind: site_measurement 承载。
   position_status: z.enum(['measured', 'likely', 'inferred', 'pending']).optional(),
   blocker: ComponentBlockerSchema.optional(),
   serviceability_status: z.enum(['usable', 'blocked', 'superseded']).optional(), neutral: z.boolean().optional(),
 }).strict().superRefine(refinePointPlacement);
 export const PlumbingPointSchema = z.object({
-  id: z.string(), room: z.string(), type: z.enum(['faucet', 'toilet', 'shower', 'shower_inlet', 'drain', 'washer', 'faucet_outdoor', 'leb', 'drain_riser', 'gas_meter', 'duct', 'water_supply', 'water_heater']),
+  id: z.string(), room: z.string(), type: z.enum(['faucet', 'toilet', 'shower', 'shower_inlet', 'drain', 'washer', 'faucet_outdoor', 'leb', 'drain_riser', 'gas_meter', 'duct', 'water_supply', 'water_heater', 'pump_reserve']),
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
@@ -281,7 +293,11 @@ export const CeilingZoneSchema = z.object({
 }).strict();
 
 export const VrfOutdoorUnitSchema = z.object({
-  id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty, width: finiteNumber, depth: finiteNumber, height: finiteNumber, model: nonEmpty, note: z.string().optional(),
+  id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty,
+  width: finiteNumber, depth: finiteNumber, height: finiteNumber,
+  bottom_y: finiteNumber.optional(),
+  connection: z.object({ side: z.enum(['north', 'south', 'east', 'west']) }).strict().optional(),
+  model: nonEmpty, note: z.string().optional(),
 }).strict();
 const HvacStatusSchema = z.enum(['confirmed', 'inferred', 'pending']);
 const HvacSystemSchema = z.enum(['refrigerant', 'power', 'condensate', 'supply_air', 'return_air', 'access', 'decorative']);

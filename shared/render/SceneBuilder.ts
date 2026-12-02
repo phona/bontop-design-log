@@ -83,6 +83,9 @@ export interface SceneMaterialProvider {
   wall?: (context: { element: Extract<SceneElement, { type: 'wall' }>; shaft: boolean }) => THREE.Material;
   door?: (context: { opening: ResolvedOpening; elevator: boolean }) => THREE.Material;
   doorFrame?: (context: { opening: ResolvedOpening; elevator: boolean }) => THREE.Material;
+  windowFrame?: (opening: ResolvedOpening) => THREE.Material;
+  windowGlass?: (opening: ResolvedOpening) => THREE.Material;
+  windowSill?: (opening: ResolvedOpening) => THREE.Material;
   lintel?: (context: { wall: Extract<SceneElement, { type: 'wall' }>; opening: ResolvedOpening }) => THREE.Material;
   curtain?: (context: { element: Extract<SceneElement, { type: 'curtain' }>; layer: 'sheer' | 'blackout' | 'blinds'; variant: 'deployed' | 'gathered' }) => THREE.Material;
   curtainRun?: (element: Extract<SceneElement, { type: 'curtain_run' }>) => THREE.Material;
@@ -222,11 +225,14 @@ function applyPlanFootprint(mesh: THREE.Mesh): void {
  * 这里按折线逐段裁剪，返回的每段都是墙上真实的一段直线，调用方逐段出网即可。
  * 直墙只有一段（不拆）；只有沿墙区间跨越多个折线段时才拆。
  */
-function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass'>> {
+function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'windowFrame' | 'windowGlass' | 'windowSill' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass'>> {
   return {
     wall: ({ shaft }) => new THREE.MeshStandardMaterial({ color: shaft ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
     door: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x888899 : 0x8b4513, roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0 }),
     doorFrame: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x333336 : 0x555555, roughness: elevator ? 0.35 : 0.7, metalness: elevator ? 0.6 : 0 }),
+    windowFrame: () => new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.45, metalness: 0.5 }),
+    windowGlass: () => glassMaterial(),
+    windowSill: () => new THREE.MeshStandardMaterial({ color: 0xe5e2db, roughness: 0.75 }),
     lintel: ({ wall }) => new THREE.MeshStandardMaterial({ color: wall.id.includes('elev') ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
     curtain: ({ layer, variant }) => new THREE.MeshStandardMaterial({ color: layer === 'sheer' ? 0xf5f2ea : layer === 'blackout' ? 0xcfc8ba : 0xdfe3e6, transparent: layer !== 'blackout', opacity: layer === 'sheer' ? 0.35 : layer === 'blinds' ? 0.75 : 1, roughness: layer === 'sheer' ? 0.9 : layer === 'blinds' ? 0.6 : 0.95, side: THREE.DoubleSide, depthWrite: false }),
     curtainRun: () => glassMaterial(),
@@ -448,6 +454,40 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       }
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameThick * 1.5, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+    } else if (opening.type === 'window') {
+      // 视觉默认（非施工尺寸）：框 40mm、玻璃 18mm、窗台出墙 30mm；洞口宽/高/窗台标高仍只读声明。
+      const frameWidth = 0.04;
+      const glassThickness = 0.018;
+      const sillProjection = 0.03;
+      const windowCenter = { x: center.x + boxShift.x, z: center.z + boxShift.z };
+      const frameMatWindow = materials.windowFrame(opening);
+      const glassMatWindow = materials.windowGlass(opening);
+      const sillMatWindow = materials.windowSill(opening);
+      const makeWindow = (mesh: THREE.Mesh, part: string, castShadow = true) => {
+        setSceneObjectMetadata(mesh, 'window', opening.id);
+        mesh.userData.windowPart = part;
+        mesh.rotation.y = wallRotation;
+        mesh.castShadow = castShadow;
+        root.add(mesh);
+      };
+      // 外框占满声明洞口，玻璃净空由框宽扣除；整体 width/height 不因视觉框宽而放大。
+      for (const side of [-1, 1] as const) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(frameWidth, opening.height, faces.thickness), frameMatWindow);
+        frame.position.set(windowCenter.x + ux * side * (half - frameWidth / 2), sill + opening.height / 2, windowCenter.z + uz * side * (half - frameWidth / 2));
+        makeWindow(frame, `frame:${side < 0 ? 'left' : 'right'}`);
+      }
+      for (const edge of ['bottom', 'top'] as const) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(opening.width - frameWidth * 2, frameWidth, faces.thickness), frameMatWindow);
+        frame.position.set(windowCenter.x, sill + (edge === 'bottom' ? frameWidth / 2 : opening.height - frameWidth / 2), windowCenter.z);
+        makeWindow(frame, `frame:${edge}`);
+      }
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(opening.width - frameWidth * 2, opening.height - frameWidth * 2, glassThickness), glassMatWindow);
+      glass.position.set(windowCenter.x, sill + opening.height / 2, windowCenter.z);
+      makeWindow(glass, 'glass', false);
+      // 窗台顶面 = 声明 sill；厚度借用框宽，沿墙法向两侧各出墙 30mm。
+      const sillMesh = new THREE.Mesh(new THREE.BoxGeometry(opening.width, frameWidth, faces.thickness + sillProjection * 2), sillMatWindow);
+      sillMesh.position.set(windowCenter.x, sill - frameWidth / 2, windowCenter.z);
+      makeWindow(sillMesh, 'sill');
     }
     // sliding_door 不再补实心板：洞口只留玻璃扇渲染，实心板（doorMat）已按业主裁定删除。
     const top = sill + opening.height;
@@ -458,7 +498,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         // 过梁随墙盒平移（face:* 线别；centerline 时为 0）。
         lintel.position.x += boxShift.x;
         lintel.position.z += boxShift.z;
-        setSceneObjectMetadata(lintel, 'lintel', `${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
+        setSceneObjectMetadata(lintel, 'lintel', `${wall.id}:${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
       }
     }
   }

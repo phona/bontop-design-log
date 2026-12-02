@@ -77,6 +77,19 @@ export class BrowserSceneMaterials {
     }), { transmission: 0.92, ior: 1.5, thickness: 0.02, attenuationDistance: 0.5 });
   }
 
+  makeWindowGlassMaterial(): THREE.MeshPhysicalMaterial {
+    // 窗户玻璃只走注册表的 opacity 快路径；即使开启高保真也不启用 transmission。
+    return this.registerGlass(new THREE.MeshPhysicalMaterial({
+      color: GLASS_COLOR,
+      transparent: true,
+      opacity: GLASS_OPACITY,
+      roughness: 0.12,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }), { transmission: 0, ior: 1.5, thickness: 0.018, attenuationDistance: 0.5 });
+  }
+
   makeShowerScreenMaterial(): THREE.MeshPhysicalMaterial {
     return this.registerGlass(new THREE.MeshPhysicalMaterial({
       color: 0xdff4ff,
