@@ -789,6 +789,26 @@ test('shared SceneBuilder builds rooms, split walls, overlays, ceiling zones, an
   assert.equal(ceilingSolids[0].userData.roomId, 'room');
 });
 
+test('demolish walls are not rendered in the 3D scene', () => {
+  const result = buildScene({
+    rooms: [],
+    walls: [
+      { id: 'wall:keep', x1: 0, z1: 0, x2: 2, z2: 0, height: 2.8 },
+      { id: 'wall:demo', x1: 0, z1: 1, x2: 2, z2: 1, height: 2.8 },
+    ],
+    elements: [
+      { type: 'wall', id: 'wall:keep', x1: 0, z1: 0, x2: 2, z2: 0, thickness: 0.12, line_datum: 'centerline' },
+      { type: 'wall', id: 'wall:demo', x1: 0, z1: 1, x2: 2, z2: 1, thickness: 0.12, line_datum: 'centerline', demolish: true },
+    ],
+  });
+  // 待拆除墙不进渲染：拆改算量视图看拆除后的打通状态。
+  assert.equal(result.report.walls, 1);
+  assert.ok(result.index.wallMeshes.some((mesh) => mesh.userData.objectId === 'wall:keep'));
+  assert.ok(!result.index.wallMeshes.some((mesh) => mesh.userData.objectId === 'wall:demo'));
+  // 墙仍保留在 wallSegments 索引内（挂载/定位宿主不受影响）。
+  assert.ok(result.index.wallSegments.has('wall:demo'));
+});
+
 test('wall-facing UVs use meters so 600×1200 tile scale survives normalized wall geometry', () => {
   const result = buildScene({
     rooms: [],
