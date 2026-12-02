@@ -697,7 +697,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-11-30 阶段 2 重标：bese.wardrobe_180 改锚北墙 +1、gbath.towel_set 挂墙 +1、gbath.heated_towel_rack 移除 −1，净 +1，合计 22 件；逐件对照循环是数据驱动的，本行只更新覆盖口径。
     // 2026-12-02：通顶柜删除（−1），新增主卧北墙衣柜 2 段（w_mbath_south 南脸）+ 主卫镜柜
     // （w_mbath_east 西脸）+ 马桶后半高柜（w_mbath_south 北脸）（+4），净 +3，合计 25 件。
-    assert.equal(wallFurniture, 25, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-02 晚：北墙衣柜 2 段按拆改拆除（−2），新增主卫东墙西脸单段衣柜（+1），净 −1，合计 24 件。
+    assert.equal(wallFurniture, 24, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

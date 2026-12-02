@@ -450,10 +450,12 @@ links:
       # 2026-12-02 业主裁定：mb.full_height_cabinet 删除（主卫只留浴室柜/镜柜/马桶后半高柜，
       # 通顶柜不是业主想要的）；本链接改选沿新北墙的两段通顶衣柜 mb.wardrobe_north_west +
       # mb.wardrobe_north_east（master_north_wall_wardrobe_950，夹主卫门，两段合计 1.805m）。
+      # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸；本链接改选单段衣柜
+      # mb.wardrobe_mbath_east（master_north_wall_wardrobe_950，2.049m×0.60m×2.90m，沿墙 z[2.003,4.052]）。
       # 2026-11-10（issue #191）：原 furnishings.room_ids [master_bedroom] 解析出该房 16 个
       # 已建模家具对象 id（count-only 的 mattress_180 / curtain_set / ceiling_light / faucet
       # 不在对象索引内）；与下面 9 件显式 id 的并集即本链接对象集。
-      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_north_west, mb.wardrobe_north_east, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool, mb.low_dresser]}}
+      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_mbath_east, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool, mb.low_dresser]}}
   - id: MODEL-P2-110
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-110}

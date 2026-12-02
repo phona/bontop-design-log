@@ -75,6 +75,8 @@ budget:
     shoe_cabinet: shoe_cabinet
     # 主卧 R8 北墙950定制衣柜 2026-11-13 issue #116 曾删除（改通顶定制柜 mb_full_height_cabinet）；
     # 2026-12-02 业主裁定通顶柜删除、主卧北墙改回两段 950 衣柜（mb.wardrobe_north_west/east），映射恢复。
+    # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
+    # 同型 master_north_wall_wardrobe_950），映射不变，仍按 wardrobe topic 计价。
     # 650 收窄版、R6 600成品柜与旧 wardrobe_062 仅历史保留
     master_north_wall_wardrobe_950: wardrobe
     master_north_wall_wardrobe_600: wardrobe

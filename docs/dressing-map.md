@@ -1,8 +1,8 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-11-28，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-02，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 83 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 88 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -60,80 +60,84 @@
 
 | 房间 | 类型 | 数量 | 宽×深 (m) | 摆位 (x, z) / 朝向 |
 |---|---|---|---|---|
-| master_bedroom | bed_180 | 1 | 1.8×2 | (3.16, 7.4) / 270° |
-| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (3.970, 6.245) / 0°（解算） |
-| master_bedroom | master_bedside_cabinet_350_south | 1 | 0.38×0.35 | (3.970, 8.555) / 0°（解算） |
-| master_bedroom | master_dressing_table | 1 | 0.9×0.45 | (0.425, 5.955) / 90°（解算） |
-| master_bedroom | dressing_stool | 1 | 0.42×0.4 | (0.420, 5.955) / 90°（解算） |
-| master_bedroom | master_hot_season_low_dresser | 1 | 1.4×0.48 | (1.050, 9.205) / 180°（解算） |
+| master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.4) / 270° |
+| master_bedroom | master_north_wall_wardrobe_950 | 1 | 2.049×0.6 | (2.351, 3.027) / 270°（解算） |
+| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 6.245) / 0°（解算） |
+| master_bedroom | master_bedside_cabinet_350_south | 1 | 0.38×0.35 | (4.075, 8.555) / 0°（解算） |
+| master_bedroom | master_dressing_table | 1 | 0.9×0.45 | (0.605, 5.955) / 90°（解算） |
+| master_bedroom | dressing_stool | 1 | 0.42×0.4 | (0.600, 5.955) / 90°（解算） |
+| master_bedroom | master_hot_season_low_dresser | 1 | 1.4×0.48 | (1.230, 9.205) / 180°（解算） |
 | master_bedroom | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| bedroom_nw | bed_150 | 1 | 1.5×2 | (4.690, 1.160) / 270°（解算） |
-| bedroom_nw | wardrobe_180 | 1 | 1.8×0.6 | (3.800, 3.450) / 0°（解算） |
-| bedroom_nw | desk | 1 | 1.2×0.45 | (3.200, 1.260) / 90°（解算） |
-| bedroom_nw | chair | 1 | 0.5×0.5 | (3.650, 2.160) / 270°（解算） |
-| bedroom_nw | shelf | 1 | 0.8×0.4 | (3.300, 0.160) / 0°（解算） |
+| bedroom_nw | bed_150 | 1 | 1.5×2 | (4.686, 1.040) / 270°（解算） |
+| bedroom_nw | wardrobe_180 | 1 | 1.8×0.6 | (3.675, 3.710) / 0°（解算） |
+| bedroom_nw | desk | 1 | 1.2×0.45 | (3.141, 1.200) / 90°（解算） |
+| bedroom_nw | chair | 1 | 0.5×0.5 | (3.591, 2.100) / 270°（解算） |
+| bedroom_nw | shelf | 1 | 0.8×0.4 | (3.175, 0.100) / 0°（解算） |
 | bedroom_nw | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| bedroom_se | wardrobe_180 | 1 | 1.8×0.6 | (15.230, 5.850) / 180°（解算） |
+| bedroom_se | wardrobe_180 | 1 | 1.8×0.6 | (15.331, 4.619) / 180°（解算） |
 | bedroom_se | bed_150 | 1 | 1.5×2 | (15.33, 7.72) / 270° |
 | bedroom_se | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_se | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_se | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| study | desk | 1 | 1.2×0.6 | (6.850, 7.705) / 90°（解算） |
-| study | chair | 1 | 0.5×0.5 | (6.250, 7.705) / 90°（解算） |
-| study | study_seasonal_wardrobe_wall | 3 | 1.8×0.55 | (5.060, 5.730) / 0°（解算）；(4.435, 6.194) / 90°（解算）；(4.435, 7.245) / 90°（解算） |
+| study | desk | 1 | 1.2×0.6 | (6.910, 7.220) / 90°（解算） |
+| study | chair | 1 | 0.5×0.5 | (6.311, 7.220) / 90°（解算） |
+| study | study_seasonal_wardrobe_wall | 3 | 1.8×0.55 | (5.165, 5.785) / 0°（解算）；(4.540, 6.249) / 90°（解算）；(4.540, 7.300) / 90°（解算） |
 | study | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | study | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| living_dining | wall_cabinet_tall | 1 | 1.35×0.35 | (7.375, 6.225) / 270°（解算） |
-| living_dining | tv_wall_low | 1 | 2.1×0.4 | (7.480, 8.000) / 270°（解算） |
-| living_dining | tv_65 | 1 | 1.45×0.25 | (7.42, 8) / 270° |
-| living_dining | floor_lamp | 1 | 0.32×0.32 | (11.000, 5.700) / 0°（解算） |
-| living_dining | plant_fiddle | 1 | 0.5×0.5 | (7.930, 9.180) / 270°（解算） |
-| living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.000, 7.700) / 270°（解算） |
-| living_dining | coffee_table | 1 | 0.7×0.7 | (9.700, 7.700) / 0°（解算） |
-| living_dining | entry_half_height_cabinet | 1 | 2×0.35 | (11.24, 4.35) / 90° |
-| living_dining | dining_table | 1 | 1.4×0.8 | (9.750, 3.450) / 90°（解算） |
-| living_dining | dining_chair | 4 | 0.45×0.45 | (9.075, 3.000) / 90°（解算）；(10.425, 3.000) / 270°（解算）；(9.075, 3.900) / 90°（解算）；(10.425, 3.900) / 270°（解算） |
-| living_dining | fridge | 1 | 0.833×0.6 | (7.902, 2.986) / 270°（解算） |
-| living_dining | waterbar_low_cabinet_800_preview | 1 | 0.8×0.42 | (7.730, 3.870) / 90°（解算） |
-| living_dining | mijia_instant_dispenser_s1_preview | 1 | 0.106×0.312 | (7.770, 3.640) / 90°（解算） |
-| living_dining | coffee_machine_em450 | 1 | 0.22×0.285 | (7.670, 4.000) / 90°（解算） |
+| living_dining | wall_cabinet_tall | 1 | 1.35×0.35 | (7.540, 6.225) / 270°（解算） |
+| living_dining | tv_wall_low | 1 | 2.1×0.4 | (7.645, 8.000) / 270°（解算） |
+| living_dining | tv_65 | 1 | 1.45×0.25 | (7.5855, 8) / 270° |
+| living_dining | floor_lamp | 1 | 0.32×0.32 | (11.165, 5.570) / 0°（解算） |
+| living_dining | plant_fiddle | 1 | 0.5×0.5 | (8.095, 9.180) / 270°（解算） |
+| living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.165, 7.570) / 270°（解算） |
+| living_dining | coffee_table | 1 | 0.7×0.7 | (9.865, 7.570) / 0°（解算） |
+| living_dining | entry_half_height_cabinet | 1 | 1.46×0.35 | (11.3104, 3.38) / 90° |
+| living_dining | kitchen_island | 1 | 1.64×0.6 | (10.043, 1.957)（解算） |
+| living_dining | stool_round | 2 | 0.34×0.34 | (9.953, 2.457)（解算）；(10.493, 2.457)（解算） |
+| living_dining | dining_table_round | 1 | 1.2×1.2 | (9.863, 3.757)（解算） |
+| living_dining | dining_chair | 4 | 0.45×0.45 | (9.863, 2.907) / 0°（解算）；(10.713, 3.757) / 270°（解算）；(9.863, 4.607) / 180°（解算）；(9.013, 3.757) / 90°（解算） |
+| living_dining | fridge | 1 | 0.833×0.6 | (7.851, 2.117) / 270°（解算） |
+| living_dining | waterbar_low_cabinet_800_preview | 1 | 1.5635×0.42 | (7.678, 3.316) / 90°（解算） |
+| living_dining | mijia_instant_dispenser_s1_preview | 1 | 0.106×0.312 | (7.718, 2.771) / 90°（解算） |
+| living_dining | coffee_machine_em450 | 1 | 0.22×0.285 | (7.618, 3.131) / 90°（解算） |
 | living_dining | curtain_set | 2 | — | count-only（无家具体块，按实物补摆） |
 | living_dining | ceiling_light | 2 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | kitchen_cabinet_run | 3 | （体块无尺寸记录） | (8.160, 0.170) / 0°（解算）；(10.240, 0.170) / 0°（解算）；(10.790, 1.275) / 90°（解算） |
-| kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (9.100, 0.170) / 0°（解算） |
-| kitchen | dishwasher | 1 | 0.6×0.6 | (9.100, 0.150) / 0°（解算） |
-| kitchen | gas_stove | 1 | 0.75×0.6 | (10.810, 1.500) / 90°（解算） |
-| kitchen | range_hood | 1 | 0.9×0.5 | (10.810, 1.500) / 90°（解算） |
-| kitchen | sink | 1 | 0.8×0.6 | (9.800, 0.150) / 0°（解算） |
-| kitchen | water_heater | 1 | 0.36×0.16 | (7.6, 1) / 270° |
-| kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (7.777, 0.350) / 0°（解算） |
-| kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.350, 0.170) / 0°（解算） |
+| kitchen | kitchen_cabinet_run | 3 | （体块无尺寸记录） | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, 0.300) / 90°（解算） |
+| kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (8.980, -0.865) / 0°（解算） |
+| kitchen | dishwasher | 1 | 0.6×0.6 | (8.980, -0.885) / 0°（解算） |
+| kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.525) / 90°（解算） |
+| kitchen | range_hood | 1 | 0.9×0.5 | (10.625, 0.525) / 90°（解算） |
+| kitchen | sink | 1 | 0.8×0.6 | (9.681, -0.885) / 0°（解算） |
+| kitchen | water_heater | 1 | 0.36×0.16 | (7.6, 0.9) / 270° |
+| kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (7.681, -0.685) / 0°（解算） |
+| kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |
 | kitchen | cabinet_base | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | cabinet_wall | 2 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | countertop_quartz | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bath | toilet | 1 | 0.4×0.6 | (2.275, 1.5) / 270° |
-| master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.600, 0.535) / 270°（解算） |
-| master_bath | mb_full_height_cabinet | 1 | 0.9×0.565 | (2.542, 2.205) / 270°（解算） |
-| master_bath | towel_set | 1 | 0.04×0.28 | (0.240, 2.230) / 0°（解算） |
-| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 2.49) |
+| master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.410, 0.475) / 270°（解算） |
+| master_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (2.581, 0.475) / 270°（解算） |
+| master_bath | bath_side_cabinet | 1 | 0.45×0.2 | (2.325, 1.850) / 180°（解算） |
+| master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 1.580) / 0°（解算） |
+| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 1.8375) |
 | master_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
-| guest_bath | vanity | 1 | 0.69×0.3 | (7.025, 3.430) / 180°（解算） |
+| guest_bath | vanity | 1 | 0.69×0.3 | (7.040, 3.890) / 180°（解算） |
 | guest_bath | toilet | 1 | 0.4×0.6 | (6.9, 3.05) / 270° |
 | guest_bath | exhaust_fan | 1 | 0.3×0.3 | (6.35, 2.45) |
-| guest_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (7.025, 3.510) / 180°（解算） |
-| guest_bath | towel_set | 1 | 0.04×0.28 | (5.930, 2.610) / 0°（解算） |
+| guest_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (7.040, 3.970) / 180°（解算） |
+| guest_bath | towel_set | 1 | 0.04×0.28 | (5.995, 2.607) / 0°（解算） |
 | guest_bath | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
-| balcony | washer | 1 | 0.6×0.6 | (6.040, 0.350) / 90°（解算） |
-| balcony | dryer | 1 | 0.6×0.6 | (6.040, 0.350) / 90°（解算） |
+| balcony | washer | 1 | 0.6×0.6 | (6.206, 0.340) / 90°（解算） |
+| balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.340) / 90°（解算） |
 | balcony | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.02, 1.35) / 270° |
+| entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.3255, 1.35) / 270° |
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |
 | entry_garden | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 
@@ -151,12 +155,12 @@
 | light_corridor_1 | main_corridor | 筒灯 | (5.7, 4.9) | 2.5 | 3000 | lighting_entry_base | 历史旧位：坐标由原(7.9,5.75)调整至既有ceiling_living范围(7.9,5.0)，避开电视高柜x≤7.55并靠近走廊口；原点嵌入既有边吊、不新增吊顶；这些旧位理由和坐标由DEC-2026-10-15-C02覆盖。当前点：因距餐厅下出风槽投影边约75mm，迁至主走廊中段(5.70,4.90)，嵌入ceiling_main_corridor吊底y=2.50；归入lighting_entry_base的回路与开关控制拓扑保持，线路同步协调。开孔、上方风管/梁/冷媒/冷凝水/桥架与龙骨净距待现场复核；坐标是设计候选值，未实测。状态依据：lighting_entry_base回路confirmed，当前灯位为业主明确确认的预演位置。 |
 | light_entry_down | entry_garden | 筒灯 | (13, 1.45) | 2.9 | 3000 | lighting_entry_base | 玄关筒灯；状态依据：归入 topology 回路 lighting_entry_base（confirmed），玄关筒灯为设计声明→inferred；位置为设计值未实测 |
 | light_entry_foyer | living_dining | 筒灯 | (12.4, 4.05) | 2.5 | 3000 | lighting_entry_base | 室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。 |
-| light_kitchen_panel | kitchen | 吸顶灯 | (9, 1.2) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房平板灯（4000K 工作区例外）；height=2.50 对齐 ceiling_kitchen 铝扣板吊顶完成面（2026-11-12 由 2.65 下调；DEC-2026-10-17-R12：安装完成面即吊顶底，原 2.8 与吊顶分区声明矛盾）；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），厨卫 4000K 平板灯为设计声明→inferred；位置为设计值未实测 |
-| night_guest_bed_side | bedroom_se | 起夜灯 | (13.37, 6.815) | 0.3 | — | lighting_bedrooms_bath | 起夜 NP-1 床沿下位灯（R15）：挂在客房西墙 w_be_west 卧室侧、床西侧（上下床侧）地面引导，与床西缘距约 1.0m；避 d_bese 门扫掠域（z 6.05 洞口以北/以南均不侵入）；高度 0.30m 符合 night_light 0.25–0.40m 区间；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），起夜 NP-1 床沿灯为设计声明→inferred；挂 w_be_west 实体隔墙、高度符合夜灯区间，位置为设计值未实测 |
-| night_guest_head | bedroom_se | 起夜灯 | (16.33, 7.14) | 0.35 | — | lighting_bedrooms_bath | 起夜 NP-2 床头小夜灯（R15）：床头正上方低位，触摸+感应双模；w_east_upper 剪力墙 inferred，挂装条件 site_pending；回路归属 lighting_bedrooms_bath（proposed），起夜 NP-2 床头小夜灯（topology 回路）；；2026-10-28 DEC-2026-10-28-R04：随 switch_guest_bed 一并南移至 (16.40,8.55)——原 (16.40,7.60) 同被 bed_150 床头板遮挡（板顶 0.80m 高于本灯 0.35m，触摸位不可达、光线被挡回墙面），新位在床南缘外 0.20m、 bedside 即触即亮，且与 switch_guest_bed 保持同点竖直流叠（MEP strong-light-bedrooms-study-guest-night 共享下引段不变）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| night_guest_door | living_dining | 起夜灯 | (13.37, 6.115) | 0.3 | — | lighting_entry_base | 起夜 NP-3 客房门外灯（R15）：挂在 d_bese 门洞以南的客厅侧墙面（门洞跨度约 z[4.43,5.315]，本点位 z=6.115 在跨度外 0.80m，避开 stay-in-opening 校验），出门即亮；w_be_west 为实体隔墙非玻璃幕墙；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-3 客房门外灯为设计声明→inferred；门洞以南避开门扇扫掠，位置为设计值未实测 |
-| night_living_north | living_dining | 起夜灯 | (12.77, 4) | 0.3 | — | lighting_entry_base | 起夜 NP-4a 客厅北段灯（R15）：w_liv_east 客厅侧，补客房门与走廊之间的北线引导；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-4a 客厅北段灯为设计声明→inferred；挂 w_liv_east 客厅侧，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.37），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.45m（原 5.55 角南退 0.45m 口径不变）。 |
-| night_corridor | living_dining | 起夜灯 | (7.45, 5.55) | 0.3 | — | lighting_entry_base | 起夜 NP-5 走廊口低位灯：吸附到 wall_cabinet_tall 北端板（ld.wall_cabinet_tall），面向走廊北侧，完成面缝隙 3mm；不设通道落地柱。柜体端板固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending；light_corridor_1 日常下照仅作兜底。；回路归属 lighting_entry_base（confirmed），起夜 NP-5 走廊口低位灯（topology 回路）；；2026-11-07 issue #98 S2：mount_anchor（身份注记 + 手写 x/z）升级为真挂载定位声明 mount——along=0.25 自北脸轴西端（x=7.20）向东累计、face_offset 缺省 0（贴脸，北脸平面 z=5.55 即原声明值）、surface_gap 0.003 缝隙由 NightLightGeometry 灯体偏移沿用；宿主移动灯自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除（断言期逐点证明解析结果 == 声明值），平面位置只有解算器一个来源。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_kitchen_panel | kitchen | 吸顶灯 | (9, 0.035) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房平板灯（4000K 工作区例外）；height=2.50 对齐 ceiling_kitchen 铝扣板吊顶完成面（2026-11-12 由 2.65 下调；DEC-2026-10-17-R12：安装完成面即吊顶底，原 2.8 与吊顶分区声明矛盾）；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），厨卫 4000K 平板灯为设计声明→inferred；位置为设计值未实测 |
+| night_guest_bed_side | bedroom_se | 起夜灯 | (13.51, 7.047) | 0.3 | — | lighting_bedrooms_bath | 起夜 NP-1 床沿下位灯（R15）：挂在客房西墙 w_be_west 卧室侧、床西侧（上下床侧）地面引导，与床西缘距约 1.0m；避 d_bese 门扫掠域（z 6.05 洞口以北/以南均不侵入）；高度 0.30m 符合 night_light 0.25–0.40m 区间；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），起夜 NP-1 床沿灯为设计声明→inferred；挂 w_be_west 实体隔墙、高度符合夜灯区间，位置为设计值未实测 |
+| night_guest_head | bedroom_se | 起夜灯 | (16.391, 7.346) | 0.35 | — | lighting_bedrooms_bath | 起夜 NP-2 床头小夜灯（R15）：床头正上方低位，触摸+感应双模；w_east_upper 剪力墙 inferred，挂装条件 site_pending；回路归属 lighting_bedrooms_bath（proposed），起夜 NP-2 床头小夜灯（topology 回路）；；2026-10-28 DEC-2026-10-28-R04：随 switch_guest_bed 一并南移至 (16.40,8.55)——原 (16.40,7.60) 同被 bed_150 床头板遮挡（板顶 0.80m 高于本灯 0.35m，触摸位不可达、光线被挡回墙面），新位在床南缘外 0.20m、 bedside 即触即亮，且与 switch_guest_bed 保持同点竖直流叠（MEP strong-light-bedrooms-study-guest-night 共享下引段不变）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| night_guest_door | living_dining | 起夜灯 | (13.43, 6.347) | 0.3 | — | lighting_entry_base | 起夜 NP-3 客房门外灯（R15）：挂在 d_bese 门洞以南的客厅侧墙面（门洞跨度约 z[4.43,5.315]，本点位 z=6.115 在跨度外 0.80m，避开 stay-in-opening 校验），出门即亮；w_be_west 为实体隔墙非玻璃幕墙；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-3 客房门外灯为设计声明→inferred；门洞以南避开门扇扫掠，位置为设计值未实测 |
+| night_living_north | living_dining | 起夜灯 | (12.825, 3.155) | 0.3 | — | lighting_entry_base | 起夜 NP-4a 客厅北段灯（R15）：w_liv_east 客厅侧，补客房门与走廊之间的北线引导；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-4a 客厅北段灯为设计声明→inferred；挂 w_liv_east 客厅侧，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.37），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.45m（原 5.55 角南退 0.45m 口径不变）。 |
+| night_corridor | living_dining | 起夜灯 | (7.615, 5.55) | 0.3 | — | lighting_entry_base | 起夜 NP-5 走廊口低位灯：吸附到 wall_cabinet_tall 北端板（ld.wall_cabinet_tall），面向走廊北侧，完成面缝隙 3mm；不设通道落地柱。柜体端板固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending；light_corridor_1 日常下照仅作兜底。；回路归属 lighting_entry_base（confirmed），起夜 NP-5 走廊口低位灯（topology 回路）；；2026-11-07 issue #98 S2：mount_anchor（身份注记 + 手写 x/z）升级为真挂载定位声明 mount——along=0.25 自北脸轴西端（x=7.20）向东累计、face_offset 缺省 0（贴脸，北脸平面 z=5.55 即原声明值）、surface_gap 0.003 缝隙由 NightLightGeometry 灯体偏移沿用；宿主移动灯自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除（断言期逐点证明解析结果 == 声明值），平面位置只有解算器一个来源。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 
 ### 后续深化预留（当前未实施点位）
 厨房台面/柜底灯、主卫/客卫镜前灯、父母房床头灯、书房桌面灯均为后续深化预留/现场确认项，不属于当前已实施灯光点位。主卧南床头梳妆台的镜前灯为家具插接式部件，复用 `sock_master_bed_r`，不新增墙内灯位。

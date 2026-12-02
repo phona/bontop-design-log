@@ -299,14 +299,16 @@ envelopes:
     # 沿新北墙的两段通顶衣柜（master_north_wall_wardrobe_950）共用本条：三扇窄平开门朝南，
     # 叶宽取两段最大值 0.30m（西段 0.29×0.98/0.95=0.299m，东段 0.29×0.825/0.95=0.252m），
     # 保守外包，不逐段分记（包络按类型申报，两段同型共用一条）。
-    - id: env.mb_wardrobe_north.door
+    # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
+    # 同型配方缩放，叶宽 0.29×2.049/0.95=0.625m→0.63m），本条改记新柜：三扇平开门朝西。
+    - id: env.mb_wardrobe_mbath_east.door
       type: master_north_wall_wardrobe_950
       kind: wardrobe_door
-      open_face: south
+      open_face: west
       door_face_axis: local+z
-      leaf_width_m: 0.30
+      leaf_width_m: 0.63
       leaf_count: 3
-      declared_basis: "config/house.yaml（2026-12-02）「沿新北墙通顶深胡桃衣柜，西段 0.98m + 东段 0.825m，夹主卫门」；FixtureFactory 门板在 local +z，rotation=0 → 朝南；每扇 90° 扫掠用「正面探出 0.30m」的保守盒外包（取两段叶宽最大值，东段 0.252m 只过冲不漏）；2026-11-13 前为 env.wardrobe_950.door（950 衣柜三扇 0.29m 朝南），2026-11-13 至 2026-12-02 为 env.mb_full_height_cabinet.door，随通顶柜删除改记本条"
+      declared_basis: "config/house.yaml（2026-12-02）「主卧衣柜改放主卫东墙西脸，单段 2.049m，沿墙 z[2.003,4.052]，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.63m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 2.049/0.95=0.625m，取 0.63m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条"
     - id: env.wardrobe_180.slide
       type: wardrobe_180
       kind: wardrobe_door

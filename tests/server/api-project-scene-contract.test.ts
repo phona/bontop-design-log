@@ -284,12 +284,15 @@ describe('契约：真实 /api/project-snapshot 响应 → 建场', { timeout: 1
     // 建场结果里不得再有它们。
     // 2026-12-02 设计变更：通顶柜 mb.full_height_cabinet 已删除，由主卧北墙两段
     // 950 衣柜（mb.wardrobe_north_west / mb.wardrobe_north_east，夹主卫门）取代，两段须在场。
+    // 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸、单段 mb.wardrobe_mbath_east，
+    // 该段须在场，两段不得再建场。
     const objectIds = fullBuild.result.index.furnitureMeshes.map((mesh) => String(mesh.userData.objectId));
     for (const id of CONDENSATE_CHAIN_FURNITURE_IDS) {
       assert.ok(!objectIds.includes(id), `退役链件 ${id} 不得再建场`);
     }
-    assert.ok(objectIds.includes('mb.wardrobe_north_west'), '主卧北墙西段衣柜 mb.wardrobe_north_west 必须在场');
-    assert.ok(objectIds.includes('mb.wardrobe_north_east'), '主卧北墙东段衣柜 mb.wardrobe_north_east 必须在场');
+    assert.ok(objectIds.includes('mb.wardrobe_mbath_east'), '主卫东墙西脸单段衣柜 mb.wardrobe_mbath_east 必须在场');
+    assert.ok(!objectIds.includes('mb.wardrobe_north_west'), '已拆改的北墙西段衣柜 mb.wardrobe_north_west 不得再建场');
+    assert.ok(!objectIds.includes('mb.wardrobe_north_east'), '已拆改的北墙东段衣柜 mb.wardrobe_north_east 不得再建场');
     // #98 Tier 1：玻璃线旁的墙锚家具须在场——厨房北柜锚 w_kit_north（suppressed 玻璃线，
     // 只在快照顶层 walls 全量墙表里）；若建场链路没接 anchorWalls，这里当场红。
     assert.ok(objectIds.includes('kitchen.cabinet_run_north_east'), '厨房北柜 kitchen.cabinet_run_north_east 必须在场（墙锚 w_kit_north 玻璃线）');

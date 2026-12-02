@@ -29,21 +29,21 @@ test('家具三态①：有效摆位进已摆位行，数量按实例数', () =>
   assert.deepEqual(lines, ['| bedroom_nw | bed_150 | 1 | 1.5×2 | (4.6, 2.3) / 270° |']);
 });
 
-test('行内尺寸优先于目录：参数化柜的行内宽×深优先于目录条目（2026-12-02：通顶柜删除，改锚主卧北墙西段衣柜）', () => {
-  // declaredFurnitureDims 口径（行内 > 目录）：西段衣柜 mb.wardrobe_north_west 行内
-  // 声明 0.98×0.60，与目录条目 master_north_wall_wardrobe_950（0.95×0.58）不同，
+test('行内尺寸优先于目录：参数化柜的行内宽×深优先于目录条目（2026-12-02：通顶柜删除，改锚主卧北墙西段衣柜；2026-12-02 晚：北墙两段拆除，改锚主卫东墙单段衣柜）', () => {
+  // declaredFurnitureDims 口径（行内 > 目录）：东墙衣柜 mb.wardrobe_mbath_east 行内
+  // 声明 2.049×0.60，与目录条目 master_north_wall_wardrobe_950（0.95×0.58）不同，
   // 旧实现只读目录会写成目录值；本测试验行内值胜出。
-  // 西段衣柜的真实声明是墙锚（无 x/z）：先用真实墙段解算摆位，再以解算出的摆位
+  // 东墙衣柜的真实声明是墙锚（无 x/z）：先用真实墙段解算摆位，再以解算出的摆位
   // 喂合成绝对条目——本测试只验「行内尺寸显示」，墙锚解算由 resolver-baseline /
   // mb-along-wall-distance 覆盖。期望行由条目自身的行内宽/深与解算摆位拼出，不钉绝对坐标。
   const context = loadDressingMapContext();
-  // 2026-12-02 设计变更：通顶柜 mb.full_height_cabinet 已删除，改锚其替代件——
-  // 主卧北墙西段 950 衣柜（house.yaml master_bedroom）；行内尺寸显示口径不变。
-  const real = context.furnishings.master_bedroom?.find((item) => item.id === 'mb.wardrobe_north_west');
-  assert.ok(real, 'mb.wardrobe_north_west must be declared in config/house.yaml');
+  // 2026-12-02 晚设计变更：北墙两段衣柜按拆改拆除，改锚其替代件——
+  // 主卫东墙西脸单段 950 衣柜（house.yaml master_bedroom）；行内尺寸显示口径不变。
+  const real = context.furnishings.master_bedroom?.find((item) => item.id === 'mb.wardrobe_mbath_east');
+  assert.ok(real, 'mb.wardrobe_mbath_east must be declared in config/house.yaml');
   const { placement, diagnostic } = resolveFurniturePlacement(real, context.wallSegments, context.hosts, context.anchors);
   assert.equal(diagnostic, undefined, `unexpected diagnostic: ${diagnostic ?? ''}`);
-  assert.ok(placement, 'mb.wardrobe_north_west must resolve against real walls');
+  assert.ok(placement, 'mb.wardrobe_mbath_east must resolve against real walls');
   // 墙锚与绝对 x/z 不得同时声明：合成条目只取绝对字段（类型/id/旋转/行内尺寸/支撑），
   // 墙锚字段（wall/wall_side/along/wall_clearance）剥掉，摆位置只来自解算结果。
   const fixture = {
