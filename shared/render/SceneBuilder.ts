@@ -446,10 +446,8 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       }
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameThick * 1.5, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
-    } else if (opening.type === 'sliding_door') {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(opening.width, opening.height, 0.04), doorMat);
-      panel.position.set(center.x, sill + opening.height / 2, center.z); panel.rotation.y = wallRotation; make(panel, opening.id);
     }
+    // sliding_door 不再补实心板：洞口只留玻璃扇渲染，实心板（doorMat）已按业主裁定删除。
     const top = sill + opening.height;
     if (top < height - 0.001) {
       const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, faces.thickness, materials.lintel({ wall, opening }));
