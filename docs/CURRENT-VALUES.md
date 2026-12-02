@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:7b8eab63aba06ad0a9b13192dfeca84dfc8b122e0b9c82d71649acb2a412f0ab -->
+     inputs-fingerprint: sha256:b4515d7f4528181ed23093f8a7d46ebc3ed2856b424035303a1243e6127a7496 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -45,7 +45,7 @@
 | 空调内机回路 | 2 路：hvac_power_living + hvac_power_bedrooms | config/electrical-topology.yaml:71,82 | 6 台内机暂并口径；厂家正式配电图确认前不冻结供电分组 |
 | 空调外机回路 | 1 路 hvac_power_outdoor_a2 | config/electrical-topology.yaml:94 | GB 55038 7.4.4 单独成路；C32A+漏保 / 4.0mm²(φ20) proposed，输入估 ≈6kW |
 | 电气点位数 | 102 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
-| 强电箱 | 底边离地 1.65m；箱体 390×390×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
+| 强电箱 | 底边离地 1.65m；箱体 419×319×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
 
 ## 几何与标高
 

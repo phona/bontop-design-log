@@ -416,6 +416,32 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-02 抖家图圆桌：Ø1.20m，单柱底座；与旧长方形 dining_table 同色木面。
+    type: 'dining_table_round',
+    parts: [
+      { shape: 'cylinder', size: [0.6, 0.04, 0.6], position: [0, 0.75, 0], color: '#A0846B' },
+      { shape: 'cylinder', size: [0.05, 0.71, 0.05], position: [0, 0.355, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'cylinder', size: [0.32, 0.03, 0.32], position: [0, 0.015, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+    ],
+  },
+  {
+    // 2026-12-02 抖家图岛台：1.64×0.60m，高 0.90m；奶油白柜体 + 深色木/石材台面（与餐边柜木台面协调）。
+    type: 'kitchen_island',
+    parts: [
+      { shape: 'box', size: [1.6, 0.86, 0.56], position: [0, 0.43, 0], color: '#E8E0D4' },
+      { shape: 'box', size: [1.64, 0.04, 0.6], position: [0, 0.88, 0], color: '#3a2f26' },
+    ],
+  },
+  {
+    // 2026-12-02 抖家图岛台圆凳：Ø0.34m，高 0.60m 吧凳（配 0.90m 岛台）。
+    type: 'stool_round',
+    parts: [
+      { shape: 'cylinder', size: [0.17, 0.05, 0.17], position: [0, 0.575, 0], color: '#8a7a68' },
+      { shape: 'cylinder', size: [0.025, 0.55, 0.025], position: [0, 0.275, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'cylinder', size: [0.15, 0.02, 0.15], position: [0, 0.01, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+    ],
+  },
+  {
     type: 'dining_chair',
     parts: [
       { shape: 'box', size: [0.45, 0.04, 0.45], position: [0, 0.45, 0], color: '#888888' },

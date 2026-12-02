@@ -10,7 +10,7 @@ export class FurniturePanel {
     { type: 'bed_180' as const, label: '1.8m床', icon: '🛏️' },
     { type: 'bed_150' as const, label: '1.5m床', icon: '🛏️' },
     { type: 'sofa_3seat' as const, label: '三人沙发', icon: '🛋️' },
-    { type: 'dining_table' as const, label: '餐桌', icon: '🍽️' },
+    { type: 'dining_table_round' as const, label: '圆餐桌', icon: '🍽️' },
     { type: 'dining_chair' as const, label: '餐椅', icon: '🪑' },
     { type: 'tv_stand' as const, label: '电视柜', icon: '📺' },
     { type: 'wardrobe_240' as const, label: '衣柜(2.4m)', icon: '🗄️' },

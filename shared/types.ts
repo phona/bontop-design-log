@@ -2421,6 +2421,9 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   towel_set: { width: 0.04, depth: 0.28 }, // Blender add_bath_fixtures 比例的声明式毛巾杆+毛巾，按东墙贴靠投影登记
   sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
   dining_table: { width: 1.4, depth: 0.8 },
+  dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅
+  kitchen_island: { width: 1.64, depth: 0.6 }, // 2026-12-02 抖家图岛台：实测 1.64×0.60m，高 0.90m，配 2 圆凳
+  stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-02 抖家图岛台圆凳：实测 Ø 约 0.34m
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },
   tv_65: { width: 1.45, depth: 0.25 },

@@ -41,8 +41,8 @@ phases:
         include_types: [curtain_set, ceiling_light]
         exclude_ids: [study.desk, study.chair, study.seasonal_wardrobe_wall, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south]
       living_dining:
-        # placed：沙发/门内半高柜/餐桌/四椅；count-only：灯。
-        include_ids: [ld.sofa_3seat, ld.entry_half_height_cabinet, ld.dining_table, ld.dining_chair_nw, ld.dining_chair_ne, ld.dining_chair_sw, ld.dining_chair_se]
+        # placed：沙发/门内半高柜/餐桌/四椅/岛台/圆凳；count-only：灯。
+        include_ids: [ld.sofa_3seat, ld.entry_half_height_cabinet, ld.dining_table, ld.dining_chair_n, ld.dining_chair_e, ld.dining_chair_s, ld.dining_chair_w, ld.island, ld.island_stool_w, ld.island_stool_e]
         include_types: [ceiling_light]
         # 一期不显示通顶柜是故意的：按 ID 排 ld.wall_cabinet_tall 这一件，
         # 不是排 wall_cabinet_tall 这个 type（将来新柜子不会被顺手排掉）。
