@@ -369,7 +369,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   route_overlap: 76,
   route_clearance_unverified: 24,
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
-  route_overlap_declared_trunk: 14,
+  // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
+  route_overlap_declared_trunk: 16,
   bay_sill_crossing_declared: 7,
   reference_constraint_uncertain: 11,
   nonphysical_route: 11,

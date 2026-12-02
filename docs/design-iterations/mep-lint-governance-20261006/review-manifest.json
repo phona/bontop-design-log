@@ -97,10 +97,10 @@
     },
     {
       "code": "route_overlap_declared_trunk",
-      "count": 14,
+      "count": 16,
       "category": "envelope_approximation",
       "disposition": "accept",
-      "basis": "R16 声明通道（shared_trunk_with）；DEC-2026-10-17-R20 新路线 strong-ded-fridge-living/strong-power-kitchen-east/weak-ap-master 沿用既有干线声明，总数不变。｜DEC-2026-10-22-R01 对账：实算 14，据实更新 12→14。｜DEC-2026-10-23-R03 复核（PR #17 评审 P1）：客卫二次排水独立接立管、刻意不与 drain-guest-bath（淋浴→地漏串联支路）声明 shared_trunk，本条不变（14）。｜2026-11-14 全带泵重画对账：R25 显式汇流节点 condensate_living_dining_merge 删除，五条支管不再经节点合流，实算 14→11，据实更新。｜2026-11-17 量价算法审计跟进 D4：上述 4 处三通交叠 + 客卫冷热干管共立管 1 处共 5 处新增 shared_trunk_with 声明（DEC-2026-10-17-R16 三通/同立管通道），实算 11→16，据实更新。｜2026-11-17 量价算法审计跟进假共干管修复：D4 的 5 处声明中有 3 处为假共干管（回水↔冷管 2 处、客卫冷↔热管 1 处）随冷热立管错开 150mm 撤销，实算 16→13，据实更新；余下 13 处为真同管（三通/共干管）。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。"
+      "basis": "R16 声明通道（shared_trunk_with）；DEC-2026-10-17-R20 新路线 strong-ded-fridge-living/strong-power-kitchen-east/weak-ap-master 沿用既有干线声明，总数不变。｜DEC-2026-10-22-R01 对账：实算 14，据实更新 12→14。｜DEC-2026-10-23-R03 复核（PR #17 评审 P1）：客卫二次排水独立接立管、刻意不与 drain-guest-bath（淋浴→地漏串联支路）声明 shared_trunk，本条不变（14）。｜2026-11-14 全带泵重画对账：R25 显式汇流节点 condensate_living_dining_merge 删除，五条支管不再经节点合流，实算 14→11，据实更新。｜2026-11-17 量价算法审计跟进 D4：上述 4 处三通交叠 + 客卫冷热干管共立管 1 处共 5 处新增 shared_trunk_with 声明（DEC-2026-10-17-R16 三通/同立管通道），实算 11→16，据实更新。｜2026-11-17 量价算法审计跟进假共干管修复：D4 的 5 处声明中有 3 处为假共干管（回水↔冷管 2 处、客卫冷↔热管 1 处）随冷热立管错开 150mm 撤销，实算 16→13，据实更新；余下 13 处为真同管（三通/共干管）。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-01 Grok blocking 修复：机器人仓排水改接重标后的厨房共用主管，与水槽/洗碗机各新增 1 处真实共段声明，实算 14→16；error 数不变。"
     },
     {
       "code": "nonphysical_route",
@@ -182,11 +182,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 221,
+    "mep_total_warnings": 223,
     "mep_buckets": {
-      "must_fix_before_briefing": 50,
+      "must_fix_before_briefing": 48,
       "survey_dependent": 71,
-      "envelope_approximation": 150
+      "envelope_approximation": 152
     },
     "electrical_total_warnings": 53,
     "electrical_by_disposition": {
@@ -199,7 +199,7 @@
   },
   "final_state": {
     "status": "open",
-    "lint": "verify:mep 50 errors / 221 warnings；本轮新 must_fix 仅剩 strong-light-dining 与 refrigerant-trunk 两条无合法几何解 unsupported_span，按业主裁定作 PR 评审项，不扩基线、不改 lint。",
+    "lint": "verify:mep 48 errors / 223 warnings；机器人仓上下水随重标修正并接入厨房共用主管，主卫台盆 route_not_orthogonal 误读登记作废；本轮新增 error 为 0，不扩基线、不改 lint。",
     "tests": "tests/server/mep-guidance-baseline.test.ts 动态对账本文数与 docs/mep-construction-guidance.md §0/§6、docs/pending-site-data.md 表头口径",
     "disclaimer": "全部 route 仍为 preliminary/proposed/pending，非施工放线依据；DEC-2026-10-06-R1 新增 6 条 design_requirement 给排水需求路线、以及 2026-11-14 全带泵重画后的 condensate 五条支管（泵扬 2.70 + 1% 坡直达客卫固定候选点，R5 残留已关闭）同样不构成放线许可；本台账只记录「哪些 warning 可以带着走、哪些必须交底前清」，不构成任何放线许可"
   }

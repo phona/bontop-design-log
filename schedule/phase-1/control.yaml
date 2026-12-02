@@ -1151,8 +1151,8 @@ work_packages:
       source_ref: water_electric
       allocation_status: pending_breakdown
       components:
-        - {id: COST-040-01, name: 给水管改造, description: 冷水和热水管材接头阀门以及安装人工, quantity_basis: 按管长和接口数量报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.water 各管径桶合计 = pipe.totalWaterM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", water_supply_pipe_m: 57.3860}, planned_cny: null, status: quote_pending}
-        - {id: COST-040-02, name: 排水管改造, description: 厨房卫生间和设备排水管及防臭连接, quantity_basis: 按管长管径和排水点报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.drainage 各管径桶合计 = pipe.totalDrainageM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", drainage_pipe_m: 36.4259}, planned_cny: null, status: quote_pending}
+        - {id: COST-040-01, name: 给水管改造, description: 冷水和热水管材接头阀门以及安装人工, quantity_basis: 按管长和接口数量报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.water 各管径桶合计 = pipe.totalWaterM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", water_supply_pipe_m: 57.4682}, planned_cny: null, status: quote_pending}
+        - {id: COST-040-02, name: 排水管改造, description: 厨房卫生间和设备排水管及防臭连接, quantity_basis: 按管长管径和排水点报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.drainage 各管径桶合计 = pipe.totalDrainageM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", drainage_pipe_m: 36.8579}, planned_cny: null, status: quote_pending}
         - {id: COST-040-03, name: 热水回水管预埋, description: 只包含循环管路预埋，不默认包含热水器或循环设备, quantity_basis: 按管长和接口报价, planned_cny: null, status: quote_pending}
         - {id: COST-040-04, name: 普通照明和插座线路, description: 电线线管底盒和安装人工，不含最终灯具及开关插座面板, quantity_basis: 按回路点位和线长报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算；2026-11-30 测试迁移建契约，MEP 跟随重标后同步。强电管长为计价口径（同回路 union，只含已画线路由）；底盒与已路由点位数为器件/覆盖度量，非米数", strong_power_conduit_m: 362.2113, dual_control_extra_m: 20.1511, box86_count: 75, routed_point_count: 103}, planned_cny: null, status: quote_pending}
         - {id: COST-040-05, name: 大功率设备专用线路, description: 中央空调厨房设备热水器等独立线路, quantity_basis: 按设备功率和回路数量报价, planned_cny: null, status: equipment_parameters_pending}
