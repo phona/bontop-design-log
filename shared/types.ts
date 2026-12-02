@@ -1051,7 +1051,7 @@ export type SceneElement =
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
   | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
   | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
-  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
+  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum; demolish?: boolean }
   // 踢脚线常显条带（DEC-2026-10-28-R01/R02）：与墙特征面层的检视态不同，
   // 本类型在正常视图里就可见、不透明、贴房间侧墙面。height 必填且代码里不得给默认值——
   // 高度是可调数据。S5（2026-11-07）：24 段平级声明已删（finish-surfaces.yaml 退场），

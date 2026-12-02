@@ -640,7 +640,13 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
     if (element.type === 'wall_run') {
       // 实体墙声明（如 vanity_screen_halfwall 半墙）：SceneBuilder 按实体墙建 mesh（开放折线，不闭合），
       // DXF 同进墙体图层，否则施工平面缺已设计墙体（codex 审 2026-11-03 blocking）。
+      // demolish 同口径（2026-12-02）：待拆 wall_run 进 A-WALL-DEMO 并计入拆改统计，不直接删。
       if (element.points.length < 2) continue;
+      const runLayer = element.demolish ? DXF_LAYERS.WALL_DEMO[0] : DXF_LAYERS.WALL[0];
+      if (element.demolish) {
+        demoWalls += 1;
+        demoIds.push(element.id);
+      }
       // 与 wall 同口径画双面线（2026-11-30）：按自己的 thickness / line_datum 解两侧面。
       const runThickness = wallFaces(element).thickness * 1000;
       for (let i = 1; i < element.points.length; i += 1) {
@@ -648,12 +654,12 @@ function emitWalls(writer: DxfWriter, elements: SceneElement[]): { shearWalls: n
         const b = element.points[i];
         const seg = { x1: a.x, z1: a.z, x2: b.x, z2: b.z };
         const shift = centerShiftAlongNormal(seg, element);
-        emitWallFaces(writer, DXF_LAYERS.WALL[0], seg, runThickness, shift);
-        emitWallEndCaps(writer, DXF_LAYERS.WALL[0], seg, runThickness, shift, [true, i === element.points.length - 1]);
+        emitWallFaces(writer, runLayer, seg, runThickness, shift);
+        emitWallEndCaps(writer, runLayer, seg, runThickness, shift, [true, i === element.points.length - 1]);
       }
       const [rx, ry] = toDxf(element.points[0].x, element.points[0].z);
-      writer.addText(DXF_LAYERS.WALL[0], rx, ry + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
-        `${element.id} H${element.height.toFixed(2)}`);
+      writer.addText(runLayer, rx, ry + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
+        element.demolish ? `${element.id} 拆` : `${element.id} H${element.height.toFixed(2)}`);
       continue;
     }
     if (element.type !== 'wall') continue;

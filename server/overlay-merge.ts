@@ -77,6 +77,9 @@ const WallRunSchema = z
     // 轴线对齐校验（face:* 只能在轴对齐段上）由消费方经 shared/wall-faces.ts 在解算时执行。
     thickness: z.number().finite().positive(),
     line_datum: z.enum(['centerline', 'face:north', 'face:south', 'face:east', 'face:west']),
+    // 待拆除（2026-12-02，与 model-geometry 墙 demolish 同口径）：拆除前保留在模型内计入拆改统计，
+    // 3D 隐藏、DXF 进 A-WALL-DEMO；未声明 = 保留。
+    demolish: z.boolean().optional(),
   })
   .strict();
 

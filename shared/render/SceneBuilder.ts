@@ -1674,7 +1674,8 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   for (const element of input.elements) {
     // demolish: true 的待拆除墙不渲染（拆改算量视图看拆除后的打通状态）；
     // 墙仍保留在模型与 wallSegments 索引内，DXF 另走 A-WALL-DEMO 图层。
-    if (element.type === 'wall' && element.demolish) continue;
+    // wall_run 同口径（2026-12-02：半墙类围护墙拆改亦须留痕计入拆改统计，不直接删）。
+    if ((element.type === 'wall' || element.type === 'wall_run') && element.demolish) continue;
     if (element.type === 'wall') addWallElement(exportRoot, element, wallHeights.get(element.id) ?? 3.0, report, index, provider, input.rooms, paintWindows);
     else addOverlayElement(exportRoot, element, report, input.options?.curtainRooms ?? input.rooms, provider, index, input.walls, paintWindows, input.ceilingZones);
   }

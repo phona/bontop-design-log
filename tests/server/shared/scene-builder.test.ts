@@ -936,7 +936,9 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.ok(Math.abs(swing.position.z + 0.5) < 1e-9);
   assert.equal(swing.rotation.y, Math.PI / 2);
   assert.equal(byId('swing:frame:left').userData.wallType, 'interior');
-  assert.equal(byId('slide').userData.objectId, 'slide');
+  // 2026-12-02 业主裁定删推拉门实心板：sliding_door 洞口不再补实心棕色板（doorMat），
+  // 只留玻璃扇渲染；此处断言实心板对象不存在。
+  assert.equal(result.exportRoot.getObjectByName('slide'), undefined);
 
   const elevatorIds = ['d_elev:panel:left', 'd_elev:panel:right', 'd_elev:seam', 'd_elev:frame:left', 'd_elev:frame:right', 'd_elev:frame:top'];
   for (const id of elevatorIds) {

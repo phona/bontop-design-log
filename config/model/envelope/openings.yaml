@@ -516,8 +516,18 @@ elements:
     sill: 0
 
   # 2026-08-25 条带洗漱区东侧收口（小红书式半墙+长虹玻璃屏风，DEC-2026-08-25-043）：
-  # 2026-12-02 业主裁定删半墙：vanity_screen_halfwall 已删，只剩上部长虹玻璃；
-  # 玻璃 sill 仍为 1.05（原搁半墙上），现悬空，待业主定降到地面或一并删除。
+  # 位于一体台东缘(x=1.07)与 d_mbath 门洞[1.15,1.95]西侧之间，自新隔墙南脸(z=2.91)向南伸 0.5m 与台深齐平；
+  # 半墙 h1.05（wall_run，需碰撞）+ 上部长虹玻璃 sill 1.05→2.10（shower_screen 复用，无碰撞玻璃）；
+  # d_mbath 内开扫掠在卫内 z<2.86，不冲突；待量房确认
+  # 2026-12-02 业主裁定撤半墙：不直接删，改 demolish: true 留在模型内计入拆改统计，
+  # 3D 隐藏、DXF 进 A-WALL-DEMO；玻璃 sill 仍为 1.05，现悬空，待业主定降到地面或一并删除。
+  - id: vanity_screen_halfwall
+    type: wall_run
+    points: [{ x: 1.11, z: 2.91 }, { x: 1.11, z: 3.41 }]
+    height: 1.05
+    thickness: 0.12   # 2026-11-29 阶段 1（plan-reanchor）：wall_run 与 model-geometry 墙一视同仁
+    line_datum: centerline   # 2026-11-29 阶段 1（plan-reanchor）：模型线=墙盒中线
+    demolish: true
   - id: vanity_screen_glass
     type: shower_screen
     points: [{ x: 1.11, z: 2.91 }, { x: 1.11, z: 3.41 }]
