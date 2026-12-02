@@ -614,7 +614,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 22 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 21 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -691,11 +691,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
     // 集成合并：Tier 1 计 17 件，Tier 2 本批新增 3 件墙锚家具（bnw.wardrobe_180、bnw.desk、ld.fridge），
     // 两批无重叠，合计 20 件；2026-11-27 干湿分离放弃：gbath.robot_dock 由槽位挂载改为独立墙锚
-    // （厨房西墙北段 w_vrv_east，2026-11-27 业主裁定由主走廊北墙 w_nw_south 改锚至此），墙锚家具 +1，合计 21 件；
-    // 2026-11-28 精度核对 A3：bese.wardrobe_180 由锚床改锚北墙 w_be_north（+1），gbath.towel_set 挂客卫西墙（+1），
-    // gbath.heated_towel_rack 随干湿分离放弃移除（-1），净 +1，合计 22 件；2026-11-30 阶段 2 重标同步时漏改本行，2026-12-02 补正。
-    // 逐件对照循环是数据驱动的，本行只更新覆盖口径。
-    assert.equal(wallFurniture, 22, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // （厨房西墙北段 w_vrv_east，2026-11-27 业主裁定由主走廊北墙 w_nw_south 改锚至此），墙锚家具 +1，合计 21 件；逐件对照循环是数据驱动的，本行只更新覆盖口径。
+    assert.equal(wallFurniture, 21, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

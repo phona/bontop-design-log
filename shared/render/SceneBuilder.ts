@@ -446,10 +446,10 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       }
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameThick * 1.5, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+    } else if (opening.type === 'sliding_door') {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(opening.width, opening.height, 0.04), doorMat);
+      panel.position.set(center.x, sill + opening.height / 2, center.z); panel.rotation.y = wallRotation; make(panel, opening.id);
     }
-    // sliding_door 洞口不在此补实心板：同一洞口由 addSlidingDoorRun 渲染玻璃扇 + 框 + 轨道
-    // （2026-12-02 实测：此前这里补的棕色实心板堵满整个 2.785m 洞口，门开着玻璃扇叠在东边时
-    // 西边仍露出一大块棕色，被误认成一扇木门；去掉后洞口由玻璃扇（关）或敞开（开）表达）。
     const top = sill + opening.height;
     if (top < height - 0.001) {
       const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, faces.thickness, materials.lintel({ wall, opening }));

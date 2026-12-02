@@ -916,9 +916,7 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.ok(Math.abs(swing.position.z + 0.5) < 1e-9);
   assert.equal(swing.rotation.y, Math.PI / 2);
   assert.equal(byId('swing:frame:left').userData.wallType, 'interior');
-  // sliding_door 洞口不在墙体 builder 里补实心板：同一洞口由 addSlidingDoorRun 渲染玻璃扇 + 框 + 轨道
-  // （2026-12-02：此前这里补的棕色实心板堵满洞口，门开着时仍露出一大块棕色；去掉后洞口由玻璃扇/敞开表达）。
-  assert.equal(result.exportRoot.getObjectByName('slide'), undefined);
+  assert.equal(byId('slide').userData.objectId, 'slide');
 
   const elevatorIds = ['d_elev:panel:left', 'd_elev:panel:right', 'd_elev:seam', 'd_elev:frame:left', 'd_elev:frame:right', 'd_elev:frame:top'];
   for (const id of elevatorIds) {
