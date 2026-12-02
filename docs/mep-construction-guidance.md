@@ -277,9 +277,9 @@ npm run typecheck
 - `npm run verify:electrical` = **0 error / 与实算一致的 warning 数**。
 | 桶 / 规则组 | 条数 | 代码明细 |
 |---|---:|---|
-|   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 48）   | 48 | route_overlap 43 + unsupported_span 2 + bay_sill_collision 1 + mep_endpoint_service_conflict 1 + route_furniture_collision 1（2026-12-01 最终实算；本轮新增项已清零，余为主线存量/显形待决） |
-|   MEP survey_dependent（量房后自然消/复判）   | 71 | ceiling_clearance_unverified 27 + penetration_door_clearance 22 + route_insulation_unverified 7 + inline_endpoint_without_point_anchor 6 + shear_wall_penetration 6 + shear_wall_parallel_route 3（2026-11-30 阶段 3.9 复核修正实算；未清项见 report.md） |
-|   MEP envelope_approximation（模型包络近似/非物理需求）   | 152 | route_overlap 76 + route_clearance_unverified 24 + route_overlap_declared_trunk 16 + nonphysical_route 11 + reference_constraint_uncertain 11 + bay_sill_crossing_declared 7 + route_not_orthogonal 3 + route_furniture_collision 2 + supply_return_overlap 1 + unsupported_span 1（2026-12-01 Grok blocking 修复后实算；机器人仓排水接入厨房共用主管，新增 2 条 declared trunk warning，error 数不变） |
+|   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 46）   | 46 | route_overlap 43 + unsupported_span 2 + mep_endpoint_service_conflict 1（2026-12-02 设计变更实算；窗台碰撞与柜体碰撞各一条随主卫南墙北移 600mm / 通顶柜删除清零，余为主线存量/显形待决） |
+|   MEP survey_dependent（量房后自然消/复判）   | 72 | ceiling_clearance_unverified 27 + penetration_door_clearance 23 + route_insulation_unverified 7 + inline_endpoint_without_point_anchor 6 + shear_wall_penetration 6 + shear_wall_parallel_route 3（2026-12-02 设计变更实算；门洞穿点多一条，主卫强电服务线末段改经主卫门洞上方过梁带穿南墙，见 mep-hvac-lint 注释） |
+|   MEP envelope_approximation（模型包络近似/非物理需求）   | 151 | route_overlap 75 + route_clearance_unverified 24 + route_overlap_declared_trunk 16 + nonphysical_route 11 + reference_constraint_uncertain 11 + bay_sill_crossing_declared 7 + route_not_orthogonal 3 + route_furniture_collision 2 + supply_return_overlap 1 + unsupported_span 1（2026-12-02 设计变更实算） |
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
 >
 > **DEC-2026-10-17-R20 走线专项增量**：为 R20 批次 7 个新点位落地 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid，128→135），**must_fix 桶 166 逐 code 零增量**；增量全部落在允许的 survey/envelope 桶（survey +5、envelope +3，逐 code 见两行明细内注）——新路线自身不带任何交底前必清项，穿墙/共孔/贴干线均以声明通道表达。

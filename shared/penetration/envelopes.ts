@@ -291,6 +291,48 @@ export function slidingOpenObbs(element: SlidingDoorLike): Obb[] {
   return boxes;
 }
 
+interface PocketDoorLike extends SlidingDoorLike {
+  pocket_side: 'start' | 'end';
+}
+
+/**
+ * 复刻 SceneBuilder.addPocketDoorRun 的**开启态**面板位置：门扇同沿位叠收进口袋侧、
+ * 无沿向错开（栈体宽 = 一扇宽），法向每片错 0.05m（平行轨道）。
+ * 'start' = points[0] 端，沿位 panelWidth/2 - 0.05；'end' = points[1] 端，
+ * 沿位 length - panelWidth/2 + 0.05。只对 open:true 建模；关闭态不生成包络。
+ */
+export function pocketOpenObbs(element: PocketDoorLike): Obb[] {
+  const [a, b] = element.points;
+  if (!a || !b) return [];
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 0.001) return [];
+  const ux = dx / length;
+  const uz = dz / length;
+  const nx = -dz / length;
+  const nz = dx / length;
+  const angle = Math.atan2(dz, dx);
+  const panels = element.panels ?? 3;
+  const panelWidth = length / panels;
+  const depth = 0.04; // 与 SceneBuilder 一致的门扇厚
+  const along = element.pocket_side === 'end' ? length - panelWidth / 2 + 0.05 : panelWidth / 2 - 0.05;
+  const boxes: Obb[] = [];
+  for (let i = 0; i < panels; i++) {
+    const track = i * 0.05 - 0.05;
+    const cx = a.x + ux * along + nx * track;
+    const cz = a.z + uz * along + nz * track;
+    const axisU = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const axisN = new THREE.Vector3(Math.cos(angle + Math.PI / 2), 0, Math.sin(angle + Math.PI / 2));
+    boxes.push({
+      center: new THREE.Vector3(cx, element.height / 2, cz),
+      axes: [axisU, BASIS[1].clone(), axisN],
+      half: [panelWidth / 2, element.height / 2, depth / 2 + 0.05],
+    });
+  }
+  return boxes;
+}
+
 // ── 家具包络（appliance_door / drawer / chair_pullout / wardrobe_door）────────
 
 /** appliance_door / drawer：从 placed AABB 的 open_face 面，沿该向探出 span 米的薄板（只含门前空间，不含家电自体）。 */
@@ -444,6 +486,23 @@ export function computeEnvelopeShadow(input: EnvelopeInput): EnvelopeReport {
         enabled_by: element.id,
         declared_basis: `config/model/envelope/openings.yaml ${element.id}（sliding_door_run open:true panels=${value.panels ?? 3}）；开启态面板位置复刻 SceneBuilder 叠收公式`,
         boxes: slidingOpenObbs(value),
+      });
+    }
+  }
+
+  // ②b 口袋门开启态（2026-12-02）：门扇同沿位叠收进口袋侧，包络复刻 SceneBuilder 口袋叠收公式
+  if (cfg.sliding_open?.enabled !== false) {
+    for (const element of input.elements) {
+      if (element.type !== 'pocket_door_run') continue;
+      const value = element as unknown as PocketDoorLike;
+      if (value.open !== true) continue; // 只对 open:true 建模
+      pending.push({
+        envelope_id: `envelope:pocket_open:${element.id}`,
+        owner: `pocket_door:${element.id}`,
+        kind: 'sliding_open',
+        enabled_by: element.id,
+        declared_basis: `config/model/envelope/openings.yaml ${element.id}（pocket_door_run open:true panels=${value.panels ?? 3} pocket_side=${value.pocket_side}）；开启态面板位置复刻 SceneBuilder 口袋叠收公式`,
+        boxes: pocketOpenObbs(value),
       });
     }
   }

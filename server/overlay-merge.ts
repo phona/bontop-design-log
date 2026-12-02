@@ -201,6 +201,21 @@ const SlidingDoorRunSchema = z
   })
   .strict();
 
+// 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side 声明口袋所在端：
+// 'start' = points[0] 端（厨房门：西端，冰箱一侧），'end' = points[1] 端。
+// 渲染与穿透包络按 pocket_side 决定开态叠收方向（与 sliding_door_run 的东端叠收相反）。
+const PocketDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('pocket_door_run'),
+    points: z.array(PointSchema).min(2),
+    height: z.number().positive().default(2.1),
+    panels: z.number().int().min(2).default(3),
+    open: z.boolean().default(true),
+    pocket_side: z.enum(['start', 'end']),
+  })
+  .strict();
+
 const FrostedPrivacySchema = z
   .object({
     id: z.string().min(1),
@@ -370,6 +385,7 @@ const OverlaySchema = z
           SkirtingRegionSchema,
           ShowerScreenSchema,
           SlidingDoorRunSchema,
+          PocketDoorRunSchema,
           FrostedPrivacySchema,
           FloorRegionSchema,
           BaySillSchema,

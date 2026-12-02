@@ -91,10 +91,10 @@ export_date: '2026-07-17'
 vertices:
   - { id: v_m240_855, x: 0.1205, z: -0.27, radius: 0.57 }  # 参照 X=-240 Z=855；主卫西北圆角（参照 glass span 端点是切点：g_west_mbath 北端 Z=1425、g_north_mbath 西端 X=330，切距 570 → r=0.57）
   - { id: v_m240_1425, x: 0.1205, z: 0.3 }  # 参照 X=-240 Z=1425
-  - { id: v_bath_ap, x: 0.1205, z: 2.55 }  # 参照 X=-240 Z=3675
-  - { id: v_m240_3727_5, x: 0.1205, z: 2.6025 }  # 参照 X=-240 Z=3727.5
-  - { id: v_mb_sw, x: 0.1804, z: 2.6025 }  # 参照 X=-180 Z=3727.5
-  - { id: v_m180_3780, x: 0.1804, z: 2.655 }  # 参照 X=-180 Z=3780
+  - { id: v_bath_ap, x: 0.1205, z: 1.95 }  # 2026-12-02 设计移墙：南墙北移 600mm，参照 Z=3675→3075（量房参照不动）
+  - { id: v_m240_3727_5, x: 0.1205, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动；顶点 id 保留旧名）
+  - { id: v_mb_sw, x: 0.1804, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动）
+  - { id: v_m180_3780, x: 0.1804, z: 2.055 }  # 2026-12-02 设计移墙：参照 Z=3780→3180（量房参照不动；顶点 id 保留旧名）
   - { id: v_mb_nw, x: 0.1804, z: 4.0525 }  # 参照 X=-180 Z=5177.5
   - { id: v_m180_6355, x: 0.1804, z: 5.23 }  # 参照 X=-180 Z=6355
   - { id: v_m180_10195, x: 0.1804, z: 9.07 }  # 参照 X=-180 Z=10195
@@ -103,7 +103,7 @@ vertices:
   - { id: v_350_10735, x: 0.7105, z: 9.61 }  # 参照 X=350 Z=10735
   - { id: v_bath_ne, x: 2.7755, z: -0.27 }  # 参照 X=2415 Z=855
   - { id: v_mbath_north_e, x: 2.7755, z: -0.16 }  # 参照 X=2415 Z=965
-  - { id: v_mbath_se, x: 2.7755, z: 2.6025 }  # 参照 X=2415 Z=3727.5
+  - { id: v_mbath_se, x: 2.7755, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动）
   - { id: v_bath_s, x: 2.7755, z: 4.0525 }  # 参照 X=2415 Z=5177.5
   - { id: v_strip_ne, x: 4.2654, z: 4.0525 }  # 参照 X=3905 Z=5177.5
   - { id: v_3905_6355, x: 4.2654, z: 5.23 }  # 参照 X=3905 Z=6355
@@ -173,7 +173,7 @@ rooms:
       reason: "沿用现有原顶涂装口径；量房后核对吊顶/梁位"
   - id: master_bath
     name: 主卫
-    # 边界 = 参照 rooms.master_bath：西 = 主卫西玻璃中线 X=-240，北 = 北玻璃中线 Z=855，东 = 主卫|儿童房墙中线 X=2415，南 = 主卫南墙中线 Z=3727.5
+    # 边界 = 参照 rooms.master_bath：西 = 主卫西玻璃中线 X=-240，北 = 北玻璃中线 Z=855，东 = 主卫|儿童房墙中线 X=2415，南 = 主卫南墙中线（设计 Z=3127.5，2026-12-02 北移 600mm；量房参照 Z=3727.5）
     boundary: [v_m240_855, v_bath_ne, v_mbath_north_e, v_mbath_se, v_mb_sw, v_m240_3727_5, v_bath_ap]
     height: 2.882  # 2026-11-27 业主实测 2879/2884（原文 28884 疑为 2884 录入误），均值 2.882。下沉是地面沉箱，不是层高（见 #50）
     type: service
@@ -206,7 +206,8 @@ rooms:
     type: service
   - id: balcony
     name: 生活阳台
-    # 边界 = 参照 rooms.balcony：西 = 儿童房东墙北段中线 X=5440，北 = 设备平台南墙中线 Z=880，东 = 阳台东隔断（待拆）中线 X=7040，南 = 客卫北墙中线 Z=2482.5
+    # 边界 = 参照 rooms.balcony：西 = 儿童房东墙北段中线 X=5440，北 = 设备平台南沿（敞开、无墙）Z=880，东 = 阳台东隔断（待拆）中线 X=7040，南 = 客卫北墙中线 Z=2482.5
+    # 2026-12-02 业主指出：设备平台（west_platform）与生活阳台之间没有墙体，原始墙体也没有；原注「设备平台南墙中线」会误导以为有墙，改称南沿；墙对象 w_plat_south 同批删除（见 walls 段墓碑注）。
     boundary: [v_balc_nw, v_vrv_se, v_kit_w_north, v_kit_s2, v_balc_se, v_5440_2482_5, v_balc_sw]
     height: 2.8  # infer
     type: service
@@ -719,12 +720,12 @@ walls:
           reason: "主卫东墙（马桶区）涂装中段右段；防溅带以东至马桶区北缘，砖漆互斥不重叠（DEC-2026-10-09-P07）"
         - id: paint_bedroom_nw_w_mbath_east
           room: bedroom_nw
-          along: [2.8725, 4.3225]   # 主卫南墙中线（Z=3727.5）→ 南端（儿童房南墙中线 Z=5177.5）= 儿童房侧整段（旧墙 w_mbath_east along [0,3.2]）
+          along: [2.2725, 4.3225]   # 主卫南墙中线（设计 Z=3127.5，2026-12-02 北移 600mm；量房参照 Z=3727.5）→ 南端（儿童房南墙中线 Z=5177.5）= 儿童房侧整段（旧墙 w_mbath_east along [0,3.2]）
           height: 2.8
           reason: "西北次卧墙面涂装（w_mbath_east，主卫侧贴砖本侧涂漆；主卧侧另有一段见下）"
   - id: w_mbath_south
     thickness: 0.105   # 参照 w_mbath_south 厚 105mm（2026-11-30 阶段 2 重标）
-    line_datum: centerline   # 中线 = 参照 w_mbath_south Z=3727.5
+    line_datum: centerline   # 中线 = 设计 Z=3127.5（2026-12-02 南墙北移 600mm；量房参照 w_mbath_south Z=3727.5 见 survey）
     from: v_mb_sw
     to: v_mbath_se
     height: 2.904
@@ -970,12 +971,7 @@ walls:
           height: 2.5
           zone: visible
           reason: "厨房西墙实墙段（与 VRV 设备间共墙），无橱柜遮蔽，E2 贴满至 2.50 正砖（2026-11-12 随吊顶下调）"
-  - id: w_plat_south
-    thickness: 0.200   # 参照 w_plat_south 厚 200mm（2026-11-30 阶段 2 重标）
-    line_datum: centerline   # 中线 = 参照 w_plat_south Z=880
-    from: v_balc_nw
-    to: v_vrv_se
-    height: 2.8
+  # w_plat_south 已删（2026-12-02 业主指出：设备平台与生活阳台之间没有墙体，原始墙体也没有；原墙 v_balc_nw→v_vrv_se、厚 200mm、高 2.8、参照 Z=880，2026-11-30 阶段 2 重标时误当墙建模；此边为敞开边，无墙、无栏杆，全空。接头 kit_west_to_plat_south 同批删除；floor-zones 北界仍为 z=-0.245 几何线，不随墙走）。
   - id: w_kit_south
     thickness: 0.205   # 参照 w_kit_south 厚 205mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_south Z=2572.5
@@ -983,7 +979,7 @@ walls:
     to: v_ent_kit2
     height: 2.91
     openings:
-      - { id: kitchen_dining_sliding_door, type: sliding_door, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0 }  # 参照 kitchen_dining_sliding_door：MW2785（业主实测 2794），X 7140..9925；sliding_door_run kitchen_dining_sliding_door（openings.yaml）同步到同一洞口；type 用 sliding_door（SceneBuilder / CollisionDetector / penetration 的门类集合）
+      - { id: kitchen_dining_sliding_door, type: pocket_door, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0 }  # 参照 kitchen_dining_sliding_door：MW2785（业主实测 2794），X 7140..9925；pocket_door_run kitchen_dining_sliding_door（openings.yaml）同步到同一洞口；type 用 pocket_door（2026-12-02 四联动长虹玻璃口袋门，口袋在冰箱一侧；SceneBuilder / CollisionDetector / penetration 的门类集合）
     finish:
       tile_bands:
         - id: walltile_kitchen_west_stub

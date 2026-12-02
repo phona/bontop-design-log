@@ -170,7 +170,12 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   //    见路由 reason 接受记录；其余码不变）。这是几何变了以后的实算钉，不是放宽上限。
   // 2026-12-01 最终：48 = route_overlap 43 + unsupported_span 2 + route_furniture_collision 1
   // + bay_sill_collision 1 + mep_endpoint_service_conflict 1。逐项理由见 report.md / review-manifest.json。
-  assert.equal(mep.counts.errors, 48, `verify:mep must_fix errors 应为 48，实际 ${mep.counts.errors}`);
+  // 2026-12-02 设计变更（厨房口袋门 + 主卫南墙北移 600mm + 主卧北墙通顶衣柜 + 通顶柜删除）：
+  // 48→46（route_furniture_collision 1→0、bay_sill_collision 1→0，其余码不变）。
+  // 新 breakdown：46 = route_overlap 43 + unsupported_span 2 + mep_endpoint_service_conflict 1。
+  // §6 表与治理台账须同步改（docs/mep-construction-guidance.md §6 三行 + review-manifest.json
+  // summary.mep_buckets），否则本测试在表行对账处红——那是文档/台账侧同步，不是本断言。
+  assert.equal(mep.counts.errors, 46, `verify:mep must_fix errors 应为 46，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 

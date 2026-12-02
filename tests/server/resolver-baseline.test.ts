@@ -554,9 +554,11 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 解算 == 独立参考解。
     // gbath.vanity：墙线 x=7.20、west 侧 ⇒ 完成面 7.14；柜深 0.50、clearance 0 ⇒ 中心 x = 7.14−0.25 = 6.89；
     // along 0.405 自墙段北端 z=3.55 ⇒ z = 3.955。
-    // mb.full_height_cabinet：墙线 x=2.60、west ⇒ 完成面 2.54；深 0.565、clearance 0.015
-    // ⇒ 中心 x = 2.60−0.06−0.015−0.2825 = 2.2425；along 2.51 自 z=1.10 ⇒ z = 3.61。
-    // （2026-11-13 issue #116：原底柜 mb.vanity_base_cabinet 退役，同数由通顶柜承接。）
+    // mbath.mirror_cabinet：墙线 x=2.7755、west ⇒ 完成面 2.6505；深 0.14、clearance 0
+    // ⇒ 中心 x = 2.7755−0.125−0.07 = 2.5805；along 0.745 自 z=−0.27 ⇒ z = 0.475。
+    // （2026-12-02：通顶柜删除，同墙北段现存镜柜承接本锚点；旧通顶柜数
+    // 墙线 x=2.60、完成面 2.54、深 0.565、clearance 0.015、along 2.51 自 z=1.10 ⇒
+    // 中心 (2.2425, 3.61) 已随柜退役。）
     // gbath.mirror_cabinet：墙线 7.20、west ⇒ 中心 x = 7.20−0.06−0.14/2 = 7.07；z = 3.955。
     // gbath.towel_set：墙线 x=5.69、east ⇒ 完成面 5.75；深 0.28、clearance 0.04 ⇒ 中心 x = 5.69+0.06+0.04+0.28/2 = 5.93；along 1.25 自墙段北端 z=1.36 ⇒ z = 2.61。（2026-11-27 业主裁定撤电热毛巾架改普通毛巾架，落淋浴区西墙；沿位由 1.30 北移 0.05m 避让门扇扫掠弧。）
     // mb.dressing_table：墙 w_west_upper (0,5.55)→(0,9.80)，to 端 v_sw 带 radius=1.00，
@@ -565,7 +567,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 柜深 0.45、clearance 0.14 ⇒ 中心 x = 0.06+0.14+0.225 = 0.425。
     const anchorIds = [
       'gbath.vanity',
-      'mb.full_height_cabinet',
+      'mbath.mirror_cabinet',
       'gbath.mirror_cabinet',
       'gbath.towel_set',
       'mb.dressing_table',
@@ -614,7 +616,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 22 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 25 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -693,7 +695,9 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 两批无重叠，合计 20 件；2026-11-27 干湿分离放弃：gbath.robot_dock 由槽位挂载改为独立墙锚
     // （厨房西墙北段 w_vrv_east，2026-11-27 业主裁定由主走廊北墙 w_nw_south 改锚至此），墙锚家具 +1，合计 21 件；
     // 2026-11-30 阶段 2 重标：bese.wardrobe_180 改锚北墙 +1、gbath.towel_set 挂墙 +1、gbath.heated_towel_rack 移除 −1，净 +1，合计 22 件；逐件对照循环是数据驱动的，本行只更新覆盖口径。
-    assert.equal(wallFurniture, 22, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-02：通顶柜删除（−1），新增主卧北墙衣柜 2 段（w_mbath_south 南脸）+ 主卫镜柜
+    // （w_mbath_east 西脸）+ 马桶后半高柜（w_mbath_south 北脸）（+4），净 +3，合计 25 件。
+    assert.equal(wallFurniture, 25, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {
@@ -814,8 +818,9 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
     assertXZ(dockKitchenAfter.placement, { x: dockBefore.placement.x + 0.10, z: dockBefore.placement.z }, 'robot_dock 随厨房西墙');
 
     // 对照：另一面墙（w_mbath_east）上的家具不动。
-    const controlBefore = resolveFurniturePlacement(furnishingById('mb.full_height_cabinet') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
-    const controlAfter = resolveFurniturePlacement(furnishingById('mb.full_height_cabinet') as unknown as PlacementItem, walls, baseFurnitureHosts);
+    // 2026-12-02：通顶柜删除，对照件改锚同墙现存镜柜 mbath.mirror_cabinet。
+    const controlBefore = resolveFurniturePlacement(furnishingById('mbath.mirror_cabinet') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
+    const controlAfter = resolveFurniturePlacement(furnishingById('mbath.mirror_cabinet') as unknown as PlacementItem, walls, baseFurnitureHosts);
     assert.ok(controlBefore.placement && controlAfter.placement);
     assertXZ(controlAfter.placement, { x: controlBefore.placement.x, z: controlBefore.placement.z }, '别墙家具不动');
   });

@@ -101,9 +101,9 @@
   drain_dn: 50
   absolute: true
   x: 0.60
-  z: 2.20
+  z: 1.60
   height: 0.02
-  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
+  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；2026-12-02 南墙北移 600mm（w_mbath_south z 2.6025→2.0025）：旧声明 z 2.20 越出主卫南界，北移至 z=1.60——淋浴头 shower_mbath 随南墙锚至 (0.68,1.91)，地漏保持其北 0.31m（原 2.51→2.20 同距），仍在淋浴屏风 shower_screen_mbath 南端（z=1.66）北侧 0.06m、湿区内；两条排水路线（drain-master-bath、drain-mbath-shower-to-riser）随之不再穿南墙。DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
 
 - id: drain_mbath_floor
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；沉箱最低点与立管实测位待量房

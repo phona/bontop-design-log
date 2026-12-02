@@ -56,7 +56,7 @@ import type { MepCoordination } from '@shared/mep-hvac-coordination-schema';
 import { checkHvacExport } from './hvac-export-check.js';
 import { BrowserSceneDecorations } from './BrowserSceneDecorations.js';
 import { BrowserSceneMaterials } from './BrowserSceneMaterials.js';
-import { buildScene, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
+import { buildScene, refreshPocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
 import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeometryBuilder';
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
@@ -849,6 +849,7 @@ export class HouseScene implements SceneApi {
     this.glassMeshes = index.glassMeshes;
     this.doorMeshes = index.doorMeshes;
     this.slidingDoorGroups = index.slidingDoorGroups;
+    this.pocketDoorGroups = index.pocketDoorGroups;
     this.wallSegmentIndex = index.wallSegments;
     this.pointWallIndex = index.pointWalls;
     this.mountHostIndex = index.mountHosts;
@@ -2037,11 +2038,23 @@ export class HouseScene implements SceneApi {
   }
 
   private slidingDoorGroups = new Map<string, THREE.Group>();
+  private pocketDoorGroups = new Map<string, THREE.Group>();
 
   refreshSlidingDoor(el: Extract<SceneElement, { type: 'sliding_door_run' }>): void {
     const group = this.slidingDoorGroups.get(el.id);
     if (!group) return;
     refreshSlidingDoorGroup(this.exportRoot, group, el, {
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+    });
+    this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshPocketDoor(el: Extract<SceneElement, { type: 'pocket_door_run' }>): void {
+    const group = this.pocketDoorGroups.get(el.id);
+    if (!group) return;
+    refreshPocketDoorGroup(this.exportRoot, group, el, {
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     });
     this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂

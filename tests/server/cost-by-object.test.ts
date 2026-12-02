@@ -67,17 +67,22 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.ok(!ledgerOf('gbath.vanity').mountedChildren.includes('gbath.robot_dock'));
   });
 
-  it('COST-150-01 targets = 主卧通顶定制柜 1 件（issue #116，2026-11-13）；金额边界仍 D19 未拍板', () => {
+  it('COST-150-01 targets = 主卧北墙通顶衣柜 2 段（issue #116，2026-11-13；2026-12-02 通顶柜删、改两段）；金额边界仍 D19 未拍板', () => {
     // 2026-11-07（issue #98 PR-11）口径修正：PR-8 曾断言「COST-150-01 不登记 targets」
     // （把业主「按开放项显形，不裁定」的裁定落实为「拍板前不挂对象」）。PR-11 改为按
     // 裁定④已定的对象→成本项关联机器化：targets 登记的是「哪些对象归本项跟踪」，
     // 不是金额裁定。2026-11-13 issue #116：条带柜组 7 件 + 内机出口示意
     // mb.condensate_pipe 已删，改单一通顶柜 mb.full_height_cabinet；targets 登记 1 件。
+    // 2026-12-02：通顶柜删除（主卫只留浴室柜/镜柜/马桶后半高柜，收纳改由主卧北墙衣柜
+    // 承担），targets 改登记沿新北墙（主卫南墙北移后）做的两段通顶衣柜
+    // mb.wardrobe_north_west（0.98m，门西段）与 mb.wardrobe_north_east（0.825m，门东段），
+    // 夹主卫门 d_mbath，两段合计 1.805m（约用户口径 2m）。
     // D19 问的是通顶柜费用是否含在 P2-100 的 3000-5000 内、是否新增 P2-101，仍开放；
     // 原按项目单价反算的条带约 1500-2300 随组删除而作废（推断非报价，不得转作通顶柜估价）。
     const {pkg, component} = componentOf('COST-150-01');
     assert.deepEqual(component.targets, [
-      'mb.full_height_cabinet',
+      'mb.wardrobe_north_east',
+      'mb.wardrobe_north_west',
     ]);
     // 不裁定：金额侧零结论——planned 维持 0、不新增 P2 行、推断区间不进 targets
     assert.equal(component.planned_cny, 0);
@@ -158,20 +163,22 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 原子串误挂（vanity 吃进 mb.vanity_base_cabinet / faucet_gbath_vanity 等 6 行假阳性）
     // 在单一源下不可能再发生：没有跨对象散文可被吃。家具对象恒空即证。
     assert.deepEqual(ledger.pendingEntries, [], JSON.stringify(ledger.pendingEntries));
-    assert.deepEqual(ledger.openDecisions, [], `D19 的 question 只点名通顶柜 1 件，不得经子串挂到 gbath.vanity：${JSON.stringify(ledger.openDecisions)}`);
+    assert.deepEqual(ledger.openDecisions, [], `D19 的 question 点名的通顶柜已删，不得经子串挂到 gbath.vanity：${JSON.stringify(ledger.openDecisions)}`);
     assert.deepEqual(ledgerOf('mb.washbasin_cabinet').openDecisions, []);
-    // 全局：挂 D19 的对象必须恰好是通顶柜 1 件（决策通道与对象两两核对，防同类子串误挂；
-    // 衣柜对象不得挂 D19——其归属不在本决策问价范围，D19 options 只以非 id 写法提衣柜名件）
+    // 全局：挂 D19 的对象必须恰好是 D19 以 id 点名的对象（决策通道与对象两两核对，防同类子串误挂；
+    // 旧 950 衣柜/顶封只以非 id 写法出现在 D19 options 散文里，不得因此挂上 D19）
+    // 2026-12-02：通顶柜删除后暂无在役对象挂 D19——D19 的 question 仍点名已删的
+    // mb.full_height_cabinet（config/decision-gates.yaml 未随柜改指两段北墙衣柜，属 config 侧
+    // 待跟进项，本测试不替它改口径）。此处钉死 0 件：既证明无子串误挂到别处，也让 D19
+    // 改指两段衣柜时本断言当场显形、须同步改回两段。
     const d19Refs = [...new Map([...report.objects, ...report.undecided].map((candidate) => [candidate.ref, candidate])).values()]
       .filter((candidate) => candidate.openDecisions.some((decision) => decision.id === 'D19'))
       .map((candidate) => candidate.ref).sort();
-    assert.deepEqual(d19Refs, [
-      'mb.full_height_cabinet',
-    ]);
+    assert.deepEqual(d19Refs, []);
   });
 
 
-  it('无参数汇总：有归属 43 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 44 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -179,6 +186,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 逐件列出而不是只报数量——包/对象关联漂移时本断言当场点名。
     // 2026-11-13 issue #116：51 → 43——条带柜组 7 件 + 内机出口示意 1 件 + 950 衣柜与
     // 顶封 2 件退役，新增通顶柜 1 件（51−9+1）；总 placed 67→59，未绑定仍 14 件。
+    // 2026-12-02：43 → 44——通顶柜退役（−1），新增主卧北墙衣柜 2 段（+2，经 COST-150-01
+    // targets 与 MODEL-P2-100 进归属）；主卫镜柜与马桶后半高柜暂无包链接与成本项，不进归属。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.dryer',
@@ -214,8 +223,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'mb.bedside_cabinet_south',
       'mb.dressing_stool',
       'mb.dressing_table',
-      'mb.full_height_cabinet',
       'mb.low_dresser',
+      'mb.wardrobe_north_east',
+      'mb.wardrobe_north_west',
       'mb.washbasin_cabinet',
       'mbath.exhaust_fan',
       'mbath.toilet',
@@ -228,8 +238,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     const summary = renderOwnershipSummary(report);
     assert.match(summary, /¥6,599/);
     assert.match(summary, /2 对象共担/);
-    // COST-150-01 planned=0（二期 deferred）进合计但不加钱；2026-11-13 issue #116 后
-    // 通顶柜 1 件共担该项并独担 P2-100 包链接，金额仍只有 COST-100-02/160-06 两项有数
+    // COST-150-01 planned=0（二期 deferred）进合计但不加钱；2026-12-02 后
+    // 北墙衣柜 2 段共担该项并同担 P2-100 包链接，金额仍只有 COST-100-02/160-06 两项有数
     assert.match(summary, /COST-150-01/);
     assert.match(summary, /成本归属未定（开放决策点名，非归属认定）/);
   });
@@ -276,7 +286,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 不是新造引用——总 placed 67 件中未挂任何机器引用的只剩 14 件。
     // 2026-11-13 issue #116：53 → 45 件——条带柜组 7 件 + 内机出口示意 1 件 + 950 衣柜
     // 与顶封 2 件退役，新增通顶柜 1 件（53−9+1）；总 placed 67→59，未绑定仍 14 件。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*45\*\* 件/);
+    // 2026-12-02：45 → 46 件——通顶柜退役（−1），北墙衣柜 2 段经 COST-150-01 targets +
+    // MODEL-P2-100 进反查（+2）；主卫镜柜与马桶后半高柜暂无机器引用（+0）；总 placed
+    // 59→62（−1+4），未绑定 62−46=16 件。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*46\*\* 件/);
   });
 });
 

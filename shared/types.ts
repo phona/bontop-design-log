@@ -22,7 +22,7 @@ export interface CameraState {
 
 export interface ResolvedOpening {
   id: string;
-  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）
+  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）| 'sliding_door' | 'pocket_door'（口袋门：四联动长虹玻璃，门扇由 envelope 的 pocket_door_run 渲染）
   x: number;
   z: number;
   width: number;
@@ -1075,6 +1075,10 @@ export type SceneElement =
   | { type: 'bay_sill'; id: string; points: OverlayPoint[]; depth: number; sill: number; height: number; reason?: string; wallRefs?: BaySillWallReference[]; along?: [number, number]; finish?: BaySillFinish }
   | { type: 'railing_run'; id: string; points: CurtainPoint[]; height: number }
   | { type: 'sliding_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean }
+  // 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side = 口袋所在端（'start' = points[0] 端，
+  // 'end' = points[1] 端）；开态门扇叠收进口袋侧（沿位 panelWidth/2 - 0.05，无沿向错开），
+  // 闭态铺满洞口。overlay schema 11 → 12 类。
+  | { type: 'pocket_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean; pocket_side: 'start' | 'end' }
   | { type: 'shower_screen'; id: string; points: OverlayPoint[]; height: number; sill?: number }
   | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number }
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染

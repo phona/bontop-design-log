@@ -222,7 +222,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 110, `待决条目总数仍为 110：${rows.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 electrical:sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred）后待决视图多这一行；2026-11-27 撤客卫电热毛巾架：删 gbath.heated_towel_rack（pending_adjudication blocker）与 sock_gbath_towel（pending_selection blocker），待决条目 99→97；2026-11-27 机器人泊位定厨房水槽供水，新增 faucet_robot_dock / drain_robot_dock（97→99）；2026-11-27 全屋增压泵只预留，新增 pump_booster_reserve / sock_booster_pump_reserve（99→101）；2026-11-28 9 条拍板实施（101→110）：B4 登记 7 个空调预留孔（hvac:hole:×7，H3 恢复 inferred）+ 主卫通顶柜 furniture:mb.full_height_cabinet（+8），B2 拆出的走廊东段 ceiling_main_corridor_east 带 pending_adjudication blocker（+1）
+    assert.equal(rows.length, 109, `待决条目总数仍为 109：${rows.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 electrical:sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred）后待决视图多这一行；2026-11-27 撤客卫电热毛巾架：删 gbath.heated_towel_rack（pending_adjudication blocker）与 sock_gbath_towel（pending_selection blocker），待决条目 99→97；2026-11-27 机器人泊位定厨房水槽供水，新增 faucet_robot_dock / drain_robot_dock（97→99）；2026-11-27 全屋增压泵只预留，新增 pump_booster_reserve / sock_booster_pump_reserve（99→101）；2026-11-28 9 条拍板实施（101→110）：B4 登记 7 个空调预留孔（hvac:hole:×7，H3 恢复 inferred）（+7），B2 拆出的走廊东段 ceiling_main_corridor_east 带 pending_adjudication blocker（+1），主卫通顶柜 furniture:mb.full_height_cabinet（+1）；2026-12-02 通顶柜删除，该 furniture 行随柜退役（110→109）
   });
 });
 

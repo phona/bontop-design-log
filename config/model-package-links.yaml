@@ -169,8 +169,9 @@ links:
     mapping_status: partial
     scope:
       - {source: model_geometry, select: {collections: [openings]}}
-      # S6：types:[sliding_door_run] → ids（全册仅此一件推拉门对象，等价；它带开合态与
-      # MEP 包络语义，是对象而不是面层配方）。
+      # S6：types:[pocket_door_run] → ids（全册仅此一件口袋门对象，等价；它带开合态与
+      # MEP 包络语义，是对象而不是面层配方）。2026-12-02 由 sliding_door_run 改为
+      # pocket_door_run（四联动长虹玻璃口袋门，口袋在冰箱一侧）。
       - {source: overlay, select: {ids: [kitchen_dining_sliding_door]}}
       # 2026-11-11（先定门再贴砖门禁，Codex 三审 blocking）：check_tile_door_seam_closed
       # 的正文按客卫干湿分界（guest_bath_open_vanity_floor 的 z=3.55 边）复核关门后接缝
@@ -197,10 +198,10 @@ links:
       # 同上：原 plumbing.room_ids 解析成这 17 条点位 id（master_bedroom 2 +
       # master_bath 7 + guest_bath 8）。
       - {source: plumbing, select: {ids: [faucet_mbath_vanity, drain_mbath_vanity, shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, drain_riser_master_bath, drain_riser_guest_bath, duct_mbath_exhaust, duct_gbath_exhaust]}}
-      # S6：types:[shower_screen] → ids（3 件玻璃隔断对象，等价；按 AGENTS.md 新类型评估
+      # S6：types:[shower_screen] → ids（2 件玻璃隔断对象，等价；按 AGENTS.md 新类型评估
       # 不需碰撞。mesh objectId 是 `id:N` 分段形式，与改 ids 前 type 选择器产出的裸 id 同形，
-      # 高亮命中面不改。）
-      - {source: overlay, select: {ids: [shower_screen_mbath, shower_screen_gbath, vanity_screen_glass]}}
+      # 高亮命中面不改。2026-12-02 vanity_screen_glass 删除，减为 2 件。）
+      - {source: overlay, select: {ids: [shower_screen_mbath, shower_screen_gbath]}}
   - id: MODEL-PKG-110
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-110}
@@ -446,11 +447,13 @@ links:
       # （950 衣柜 + 顶封 + 底柜 + 双悬浮板 + 三件 PVC 链件全删，DEC-045 已 supersede）；
       # 本链接现选 mb.full_height_cabinet（内机出口示意 mb.condensate_pipe 随冷凝链退役已删，
       # 待全带泵改路由另案落仓）。
+      # 2026-12-02 业主裁定：mb.full_height_cabinet 删除（主卫只留浴室柜/镜柜/马桶后半高柜，
+      # 通顶柜不是业主想要的）；本链接改选沿新北墙的两段通顶衣柜 mb.wardrobe_north_west +
+      # mb.wardrobe_north_east（master_north_wall_wardrobe_950，夹主卫门，两段合计 1.805m）。
       # 2026-11-10（issue #191）：原 furnishings.room_ids [master_bedroom] 解析出该房 16 个
       # 已建模家具对象 id（count-only 的 mattress_180 / curtain_set / ceiling_light / faucet
       # 不在对象索引内）；与下面 9 件显式 id 的并集即本链接对象集。
-      - {source: furnishings, select: {ids: [mb.bed_180, mb.full_height_cabinet, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool, mb.low_dresser]}}
-      - {source: furnishings, select: {ids: [mb.full_height_cabinet]}}
+      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_north_west, mb.wardrobe_north_east, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool, mb.low_dresser]}}
   - id: MODEL-P2-110
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-110}

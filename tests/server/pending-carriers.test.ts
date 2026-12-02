@@ -78,17 +78,16 @@ describe('待决视图载体覆盖', () => {
     }
   });
 
-  it('主卫通顶柜逐条进入量房清单（2026-11-28 B4：随干湿分离放弃移入主卫）', () => {
+  it('主卫通顶柜已删除，不再进入量房清单（2026-12-02：通顶柜删除，量房清单同步清零）', () => {
+    // 2026-11-28 B4 旧口径（通顶柜随干湿分离放弃移入主卫、逐条进入量房清单）已随
+    // 2026-12-02 通顶柜删除作废；主卫现无待量房家具，删除不得在清单里留孤儿行。
     const rows = collectRows();
     const items = rows.filter((row) => row.id === 'furniture:mb.full_height_cabinet');
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'furniture:master_bath');
     assert.ok(carrier, '载体表必须登记 furniture:master_bath');
-    assert.equal(items.length, 1);
+    assert.equal(items.length, 0, '已删通顶柜不得残留在量房清单');
+    assert.equal(carrier.pendingIds().length, 0, '主卫已无待量房家具');
     assert.equal(items.length, carrier.pendingIds().length);
-    assert.equal(items[0]!.kind, 'furniture');
-    assert.equal(items[0]!.status, 'inferred');
-    assert.equal(items[0]!.room, 'master_bath');
-    assert.deepEqual(items[0]!.blocker.owner, ['量房']);
   });
 
   it('开发商预留空调孔逐条进入量房清单（2026-11-28 B4：7 处照片证据，H3 恢复）', () => {

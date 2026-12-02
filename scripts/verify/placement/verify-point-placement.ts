@@ -75,7 +75,7 @@ const EPS = 1e-9;
 const SIDE_AXIS_EPS = 1e-6;
 const WALL_SIDES = new Set(['north', 'south', 'east', 'west']);
 /** 全高洞口（门/垭口/推拉门）：点位不得落入。窗（窗台高）不在此列——面盘高度低于窗台。 */
-const OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door']);
+const OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'pocket_door']);
 const SIDE_VECTORS = {
   north: { x: 0, z: -1 },
   south: { x: 0, z: 1 },

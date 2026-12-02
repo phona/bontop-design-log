@@ -77,7 +77,7 @@ export function extractCollisionWalls(sceneElements: SceneElementLike[] | undefi
           ...(el.line_datum !== undefined ? { line_datum: el.line_datum } : {}),
         });
       }
-    } else if (el.type === 'sliding_door_run' && el.open === false && el.points && el.points.length >= 2) {
+    } else if ((el.type === 'sliding_door_run' || el.type === 'pocket_door_run') && el.open === false && el.points && el.points.length >= 2) {
       for (let i = 0; i < el.points.length - 1; i++) {
         const a = el.points[i];
         const b = el.points[i + 1];

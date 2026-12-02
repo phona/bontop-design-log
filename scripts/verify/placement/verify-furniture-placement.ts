@@ -31,13 +31,12 @@ type PlacedItem = { type: string; length?: number; depth?: number; width?: numbe
 
 // 2026-11-13 issue #116：底柜 + 双悬浮板 + PVC 包管已删，由通顶定制柜 mb_full_height_cabinet
 // 取代（同墙 w_mbath_east 西侧、朝西、rotation 270、沿墙锚点；包络目标 x[1.960,2.525] z[2.920,4.300] 不变）。
+// 2026-12-02：通顶柜删除（业主裁定，主卫只留浴室柜/镜柜/马桶后半高柜，收纳改由主卧北墙衣柜承担），
+// 东墙柜组现为洗手台 mb.washbasin_cabinet 一件；本集改记洗手台，锚点约定（w_mbath_east 西侧、朝西、
+// rotation 270、master_bath）不变。
 const MB_VANITY_TYPES = new Set([
-  'mb_full_height_cabinet',
+  'mb_washbasin_cabinet',
 ]);
-
-const MB_VANITY_CASEWORK_TYPES = [
-  'mb_full_height_cabinet',
-] as const;
 
 function rotatedDims(item: PlacedItem, rotation: number): { width: number; depth: number } | null {
   // 尺寸来源与 3D/DXF 共用 declaredFurnitureDims（vanity 走 house.yaml vanity_layout，
@@ -120,6 +119,7 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
+  ['mb_washbasin_cabinet', 'mirror_cabinet_gbath'], // 2026-12-02 主卫镜柜 mbath.mirror_cabinet 落地：同客卫 vanity 配镜柜口径，镜柜挂东墙位于洗手台正上方（y[1.10,2.00] vs 洗手台龙头顶 1.03），高度不冲突，平面 footprint 投影重叠属预期
   ['kitchen_cabinet_run', 'robot_dock_gbath'], // 2026-11-27 晚业主裁定柜子可以开口：基站（410×433×280mm）西段伸进北墙地柜 kitchen.cabinet_run_north_west（见该柜 cutouts 缺口标记，现场开孔），平面重叠为预期；原 water_heater 豁免随泊位回 z≈0.35 同步删除（基站南缘 z=0.555，热水器北缘 z=0.82，无重叠）
   // 2026-09-03：旧重型器械（squat_rack/barbell_olympic/weight_plate_set/rubber_training_mat）退出书房，相关重叠豁免同步删除。
 ];
@@ -368,24 +368,10 @@ function main(): void {
   // ---- 2026-09-03 专项：主卧家具化前台 + 书房季节后台（迭代 master-flexible-frontstage-20260903，候选未冻结判据）----
   const GAP_EPS = 1e-9;
 
-  // 主卫东墙内通顶柜包络（2026-11-27 干湿分离放弃后移入主卫内，目标随之由卧室侧改内卫；
-  // 2026-11-30 阶段 2 重标：东墙中线 2.90→2.7755、厚 0.12→0.25，主卫南墙中线 2.655→2.6025）：
-  // 背面 = 东墙西完成面 2.6505 − wall_clearance 0.015 = 2.6355，
-  // 西缘 = 2.6355 − 0.565 = 2.0705；z[1.70,2.60]（沿位 2.42：柜北缘贴马桶南缘包络 z=1.70，
-  // 柜南缘距南墙中线 2.6025 留 2.5mm——整柜填满马桶南缘至南墙中线之间 0.9025m 净长）。
-  // 旧目标 x[2.260,2.825] z[1.755,2.655] 是旧墙线（2.90−0.06−0.015）与旧南墙（2.655）的值，随重标作废；
-  // 推导见 config/house.yaml mb.full_height_cabinet 的 note。
-  for (const type of MB_VANITY_CASEWORK_TYPES) {
-    const entry = placedIndex.get(`master_bath/${type}`);
-    if (!entry) {
-      errors.push(`master_bath: missing placed ${type}`);
-      continue;
-    }
-    const { box } = entry;
-    if (box.minX < 2.0705 - GAP_EPS || box.maxX > 2.6355 + GAP_EPS || box.minZ < 1.70 - GAP_EPS || box.maxZ > 2.60 + GAP_EPS) {
-      errors.push(`${entry.label}: 柜组包络 x[${box.minX.toFixed(3)},${box.maxX.toFixed(3)}] z[${box.minZ.toFixed(3)},${box.maxZ.toFixed(3)}] 越出真实摆位目标 x[2.0705,2.6355] z[1.70,2.60]`);
-    }
-  }
+  // 主卫东墙内通顶柜包络专项已于 2026-12-02 随通顶柜 mb.full_height_cabinet 删除而退场
+  // （原目标 x[2.0705,2.6355] z[1.70,2.60]、沿位 2.42；推导见已删对象 note）。
+  // 东墙现只剩洗手台 mb.washbasin_cabinet（x[2.161,2.661] z[-0.05,1.00]），其锚点约定由
+  // MB_VANITY_TYPES（上文）继续守，不另设包络专项。
 
   // d_mb runtime 门扇扫掠域：w_strip_east 门洞 z[4.65,5.55]，门扇向西开启。
   const MB_DOOR_SWEEP: Aabb = { minX: 3.30, maxX: 4.16, minZ: 4.65, maxZ: 5.55 }; // 2026-11-26 量房：主卧东墙 4.20→4.16，门扇扫掠东缘随墙。

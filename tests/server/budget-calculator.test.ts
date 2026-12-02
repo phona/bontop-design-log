@@ -527,12 +527,12 @@ describe('BudgetCalculator', () => {
     const snapshot = calc.calculate(scheme);
     const carpentry = snapshot.categories.find((c) => c.key === 'carpentry');
     assert.ok(carpentry);
-    // area: 'ceiling_zones' → shared/ceiling-takeoff.ts 的吊顶板面净面积（总净面积 53.108 − 窗帘盒 4.45825 = 48.6502㎡；2026-11-26/27 量房回填 PR #270：总净 47.155→53.173，主因主卫吊顶 4.576→8.831（干湿分离放弃、洗手台区并入卫内整间吊顶）、客卫 3.36→4.851（整间）、主走廊 3.75→5.098、厨房 8.64→9.205，抵消门厅 2.561→1.917、客厅 7.746→7.180、儿童房 1.80→1.395；窗帘盒 4.463→4.4325；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡，总净 53.173→52.7496；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，52.7496→53.108、窗帘盒 4.4325→4.45825）× 40 元/㎡。
+    // area: 'ceiling_zones' → shared/ceiling-takeoff.ts 的吊顶板面净面积（总净面积 51.515 − 窗帘盒 4.45825 = 47.0572㎡；2026-11-26/27 量房回填 PR #270：总净 47.155→53.173，主因主卫吊顶 4.576→8.831（干湿分离放弃、洗手台区并入卫内整间吊顶）、客卫 3.36→4.851（整间）、主走廊 3.75→5.098、厨房 8.64→9.205，抵消门厅 2.561→1.917、客厅 7.746→7.180、儿童房 1.80→1.395；窗帘盒 4.463→4.4325；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡，总净 53.173→52.7496；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，52.7496→53.108、窗帘盒 4.4325→4.45825；2026-12-02 主卫南墙北移 600mm：主卫吊顶 7.6265→6.0335，总净 53.108→51.515、板面 48.6502→47.0572）× 40 元/㎡。
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (53.10845299591507 - 4.45825))) <= 2,
-      `carpentry 板面人工应为 ~1946（40 元/㎡ × 48.6502㎡），实际 ${carpentry.actual}`
+      Math.abs(carpentry.actual - Math.round(40 * (51.51545299591507 - 4.45825))) <= 2,
+      `carpentry 板面人工应为 ~1882（40 元/㎡ × 47.0572㎡），实际 ${carpentry.actual}`
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');
@@ -842,14 +842,16 @@ describe('BudgetCalculator', () => {
     const house = load(readFileSync('config/house.yaml', 'utf8')) as { furnishings: Record<string, Array<{ type: string }>> };
     const expectedByRoom: Record<string, string> = {
       // 房间 → 该房间实际放置的柜类 furnishing type
-      // 2026-11-28 业主裁定 B1：通顶柜随干湿分离放弃移入主卫，预算线跟柜子走（master_bedroom→master_bath，总价不变）
-      master_bath: 'mb_full_height_cabinet',
+      // 2026-12-02 业主裁定：主卫通顶柜删除，主卧北墙改回两段 950 衣柜（mb.wardrobe_north_west/east，
+      // 类型 master_north_wall_wardrobe_950，两段合计 1.805m）；预算线跟柜子走（master_bath→master_bedroom，总价不变，
+      // 该柜未定价、option 沿用 price 0 的 custom_01 候选——option 名是已删柜的遗留名，定价后应建新 option 并同步改这里）。
+      master_bedroom: 'master_north_wall_wardrobe_950',
       study: 'study_seasonal_wardrobe_wall',
       bedroom_se: 'wardrobe_180',
       bedroom_nw: 'wardrobe_180',
     };
     const optionByFurnishing: Record<string, string> = {
-      mb_full_height_cabinet: 'wardrobe_mb_full_height_custom_01',
+      master_north_wall_wardrobe_950: 'wardrobe_mb_full_height_custom_01',
       study_seasonal_wardrobe_wall: 'study_seasonal_wardrobe_170_01',
       wardrobe_180: 'wardrobe_180_01',
     };

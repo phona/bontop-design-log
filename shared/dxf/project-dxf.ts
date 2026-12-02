@@ -769,7 +769,7 @@ function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnin
       emitArcAwarePolyline(writer, DXF_LAYERS.GLAZING[0], element.points, closed);
       const [x, y] = toDxf(element.points[0].x, element.points[0].z);
       writer.addText(DXF_LAYERS.GLAZING[0], x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, element.id);
-    } else if (element.type === 'sliding_door_run') {
+    } else if (element.type === 'sliding_door_run' || element.type === 'pocket_door_run') {
       const pts = element.points.map((point) => toDxf(point.x, point.z));
       writer.addPolyline(DXF_LAYERS.DOOR[0], pts, true);
       writer.addText(DXF_LAYERS.DOOR[0], pts[0][0], pts[0][1] + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,

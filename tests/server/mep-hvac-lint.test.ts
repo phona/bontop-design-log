@@ -310,7 +310,10 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 「不要动」的契约数（floor_branch 试改曾降至 25，已回退方法以保持 27）。
   ceiling_clearance_unverified: 27,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
-  penetration_door_clearance: 22,
+  // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
+  // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
+  // 落在门洞跨度内 0.00m、标高 2.55m 在门头 2.45m 之上，属过门头穿梁 survey 项，量房后消）。
+  penetration_door_clearance: 23,
   shear_wall_penetration: 6,
   shear_wall_parallel_route: 3,
   route_insulation_unverified: 7,

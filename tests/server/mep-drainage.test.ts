@@ -352,8 +352,10 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
   const followers = ['drain-mbath-toilet-to-riser', 'drain-mbath-shower-to-riser', 'drain-mbath-floor-to-riser'];
   const expected: Record<string, { x: [number, number, number]; z: [number, number, number] }> = {
     // 终端标高 = from_height − 1% × 总行程（x 移：西/北段行程各变；z 移同理）。
+    // 2026-12-02 设计移墙：shower_mbath 随 w_mbath_south 北移 600mm（z 2.51→1.91），淋浴支路
+    // 行程短 0.60m，终端标高高 0.006m：0.021→0.027（x 移与 z 移同理；马桶/地漏支路起点未动）。
     'drain-mbath-toilet-to-riser': { x: [0.4, 0.02095, 1.3], z: [0.3, 0.02095, 1.4] },
-    'drain-mbath-shower-to-riser': { x: [0.4, 0.021, 1.3], z: [0.3, 0.021, 1.4] },
+    'drain-mbath-shower-to-riser': { x: [0.4, 0.027, 1.3], z: [0.3, 0.027, 1.4] },
     'drain-mbath-floor-to-riser': { x: [0.4, 0.021, 1.3], z: [0.3, 0.019, 1.4] },
   };
   for (const [label, dx, dz] of [['x', 0.10, 0], ['z', 0, 0.10]] as const) {

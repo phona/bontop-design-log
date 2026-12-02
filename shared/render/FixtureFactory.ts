@@ -328,7 +328,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [1.05, 0.04, 0.50], position: [0, 0.79, 0], color: '#e8e6e0', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
       { shape: 'box', size: [0.46, 0.12, 0.32], position: [0, 0.87, 0], color: '#ffffff', roughness: 0.3, part: 'basin', materialRole: 'ceramic' },
       { shape: 'box', size: [0.05, 0.22, 0.05], position: [0, 0.92, -0.16], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'faucet', materialRole: 'hardware' },
-      { shape: 'box', size: [0.72, 0.72, 0.03], position: [0, 1.43, -0.235], color: '#bcd2d8', roughness: 0.1, metalness: 0.6, part: 'wash-mirror', materialRole: 'mirror' },
+      // 2026-12-02：内置平面镜 wash-mirror（0.72×0.72，y[1.07,1.79]）随镜柜落地删除——洗手台上方改贴独立镜柜 mbath.mirror_cabinet（mirror_cabinet_gbath，y[1.10,2.00]），两者同墙同位重叠 0.152m，平面镜不再单独立项；镜面功能由镜柜门板承担。
     ],
   },
 

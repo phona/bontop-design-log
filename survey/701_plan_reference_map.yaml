@@ -36,7 +36,7 @@ walls:
   w_kit_west_part: [w_vrv_east]       # ns，生活阳台东隔断（待拆）；模型 w_vrv_east 仅 675..1357.5 段重叠
   w_gbath_door_wall: [w_gbath_south_entry]   # ew，客卫门墙（合并后移到南缘入口）
   w_kit_west: [w_kit_west]            # ns，厨房西墙北段 Z −190..980；2026-11-30 重标后模型建出该实体墙（旧 null 作废）
-  w_plat_south: [w_plat_south]        # ew，设备平台南墙 Z 880；2026-11-30 重标后模型建出该实体墙（旧映 w_vrv_north 已删除）
+  w_plat_south: null                  # ew，参照记设备平台南墙 Z 880；2026-12-02 业主现场确认此处无墙、原始墙体也没有，模型不建墙（墙对象 w_plat_south 已删，见 model-geometry 墓碑注）
   w_kit_south: [w_kit_south]          # ew，厨房南墙 Z 2572.5；2026-11-30 重标由推拉门开口改真墙，实体已在（旧 null 作废）
   w_part_a: [w_part_a]                # ns，客餐厅薄隔墙 A；2026-11-30 补登——重标后模型已建出（demolish 属工程状态，几何在场）
   w_part_b: [w_part_b]                # ew，客餐厅薄隔墙 B Z 5340；2026-11-30 补登（旧注「斜墙无同位直线段」不成立）

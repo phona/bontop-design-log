@@ -987,11 +987,13 @@ test('shared SceneBuilder opens model d_mbath inward into master_bath toward +z'
   const box = new THREE.Box3().setFromObject(panel);
   // 2026-11-30 阶段 2 几何重标：w_mbath_south 中线 z 2.655→2.6025、西端 x 0.00→0.1804、厚 0.12→0.105，
   // 门扇随之东移 0.1804m、北移 0.0525m——铰侧 x 1.93→1.9304，扫掠起止 1.865/2.655→1.8125/2.6025。
+  // 2026-12-02 主卫南墙北移 600mm：中线 z 2.6025→2.0025，扫掠起止 1.8125/2.6025→1.2125/2.0025，
+  // 中点 2.2075→1.6075；x 向不动（门洞 x 未动）。
   assert.ok(Math.abs(box.min.x - 1.9304) < 1e-6, `d_mbath hinge-side x: ${box.min.x}`);
   assert.ok(Math.abs(box.max.x - 1.9704) < 1e-6, `d_mbath hinge-side x: ${box.max.x}`);
-  assert.ok(Math.abs(box.min.z - 1.8125) < 1e-6, `d_mbath sweep start: ${box.min.z}`);
-  assert.ok(Math.abs(box.max.z - 2.6025) < 1e-6, `d_mbath sweep end: ${box.max.z}`);
-  assert.ok(Math.abs(panel.position.z - 2.2075) < 1e-6, 'd_mbath panel z must be the sweep midpoint 2.2075 (opens toward the master_bath (+z) side)');
+  assert.ok(Math.abs(box.min.z - 1.2125) < 1e-6, `d_mbath sweep start: ${box.min.z}`);
+  assert.ok(Math.abs(box.max.z - 2.0025) < 1e-6, `d_mbath sweep end: ${box.max.z}`);
+  assert.ok(Math.abs(panel.position.z - 1.6075) < 1e-6, 'd_mbath panel z must be the sweep midpoint 1.6075 (opens toward the master_bath (+z) side)');
 });
 
 test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east', () => {
@@ -1071,68 +1073,77 @@ function furnitureByType(result: ReturnType<typeof buildCliHouseScene>, type: st
   return object;
 }
 
+/** 同型多件时按稳定 id 取（两段北墙衣柜同为 master_north_wall_wardrobe_950）。 */
+function furnitureByObjectId(result: ReturnType<typeof buildCliHouseScene>, objectId: string): THREE.Group {
+  const object = result.index.furnitureMeshes.find((candidate) => candidate.userData.objectId === objectId);
+  assert.ok(object, `missing SceneBuilder furniture ${objectId}`);
+  return object;
+}
 
-test('R9 SceneBuilder full-height cabinet follows inline width/depth edits (Codex blocking, PR #226)', () => {
-  // 2026-11-13 issue #116 参数化单点定义：改 house.yaml 宽深一处，3D 必须跟随。
-  // 旧实现只在 FURNITURE_DIMS 有条目时缩放；通顶柜无目录条目，改宽深后定位/DXF
-  // 用新尺寸、3D 仍保持配方 1.38×0.565 且无诊断。现分母取实测包络，无第二份尺寸源。
-  // 改后值取收窄（width 0.80 / depth 0.50，总高随声明 2.48）：中心 x = 2.6355−0.25 = 2.3855
-  // （背脸贴墙完成面 2.6355 不动；2026-11-30 阶段 2 几何重标：w_mbath_east 中线 2.90→2.7755、厚 0.12→0.25），
-  // AABB x[2.1355,2.6355] z[1.75,2.55]，总高 2.48。
-  const tmp = mkdtempSync(join(tmpdir(), 'mb-cabinet-parametric-'));
+
+test('R9 SceneBuilder north-wall wardrobe follows inline width/depth edits (Codex blocking, PR #226)', () => {
+  // 2026-12-02：通顶柜删除，本断言改锚主卧北墙西段衣柜 mb.wardrobe_north_west
+  // （行内声明：w_mbath_south 南脸，along 0.49，width 0.98 / depth 0.60 / cabinetHeight 2.90；
+  // 配方 master_north_wall_wardrobe_950 为 0.95×2.80×0.58，SceneBuilder 按行内/配方比缩放）。
+  // 旧实现只在 FURNITURE_DIMS 有条目时缩放；参数化件改宽深后定位/DXF
+  // 用新尺寸、3D 仍保持配方尺寸且无诊断。现分母取实测包络，无第二份尺寸源。
+  // 改后值取收窄（width 0.88 / depth 0.50，总高随声明 2.90）：中心 x = 0.1804+0.49 = 0.6704
+  // （沿位是中心，x 不动）；中心 z = 2.0025（墙中线）+ 0.0525（半墙厚）− 0.052（clearance）
+  // + 0.25（半深）= 2.253，AABB x[0.2304,1.1104] z[2.003,2.503]，总高 2.90。
+  const tmp = mkdtempSync(join(tmpdir(), 'mb-wardrobe-parametric-'));
   try {
     const housePath = join(tmp, 'house.yaml');
     const mutated = readFileSync('config/house.yaml', 'utf8')
-      .replace('width: 0.90, depth: 0.565, cabinetHeight: 2.48', 'width: 0.80, depth: 0.50, cabinetHeight: 2.48');
-    assert.ok(mutated.includes('width: 0.80, depth: 0.50'), 'must mutate the cabinet declaration');
+      .replace('width: 0.98, depth: 0.60, cabinetHeight: 2.90', 'width: 0.88, depth: 0.50, cabinetHeight: 2.90');
+    assert.ok(mutated.includes('width: 0.88, depth: 0.50'), 'must mutate the wardrobe declaration');
     writeFileSync(housePath, mutated, 'utf8');
     const result = buildCliHouseScene('config/layout/model-geometry.yaml', housePath);
     result.exportRoot.updateMatrixWorld(true);
-    const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
-    assert.ok(Math.abs(cabinet.position.x - 2.3855) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-    assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+    const cabinet = furnitureByObjectId(result, 'mb.wardrobe_north_west');
+    assert.ok(Math.abs(cabinet.position.x - 0.6704) < 1e-6, `cabinet center x=${cabinet.position.x}`);
+    assert.ok(Math.abs(cabinet.position.z - 2.253) < 1e-6, `cabinet center z=${cabinet.position.z}`);
     const box = new THREE.Box3().setFromObject(cabinet);
-    assert.ok(Math.abs(box.min.x - 2.1355) < 1e-6 && Math.abs(box.max.x - 2.6355) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
-    assert.ok(Math.abs(box.min.z - 1.75) < 1e-6 && Math.abs(box.max.z - 2.55) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
-    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.48) < 1e-6, 'cabinet height must stay 2.48');
-    assert.ok(Math.abs(cabinet.scale.x - 0.80 / 0.90) < 1e-6, `scale.x must be 0.80/0.90, got ${cabinet.scale.x}`);
-    assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.565) < 1e-6, `scale.z must be 0.50/0.565, got ${cabinet.scale.z}`);
-    assert.ok(Math.abs(cabinet.scale.y - 2.48 / 2.48) < 1e-6, `scale.y must be 2.48/2.48, got ${cabinet.scale.y}`);
+    assert.ok(Math.abs(box.min.x - 0.2304) < 1e-6 && Math.abs(box.max.x - 1.1104) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
+    assert.ok(Math.abs(box.min.z - 2.003) < 1e-6 && Math.abs(box.max.z - 2.503) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
+    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.90) < 1e-6, 'cabinet height must stay 2.90');
+    assert.ok(Math.abs(cabinet.scale.x - 0.88 / 0.95) < 1e-6, `scale.x must be 0.88/0.95, got ${cabinet.scale.x}`);
+    assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.58) < 1e-6, `scale.z must be 0.50/0.58, got ${cabinet.scale.z}`);
+    assert.ok(Math.abs(cabinet.scale.y - 2.90 / 2.80) < 1e-6, `scale.y must be 2.90/2.80, got ${cabinet.scale.y}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-test('R11 SceneBuilder full-height cabinet and every child part stay inside the west finish envelope', () => {
+test('R11 SceneBuilder north-wall wardrobe and every child part stay inside the south finish envelope', () => {
   const result = buildCliHouseScene();
   result.exportRoot.updateMatrixWorld(true);
-  const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
+  const cabinet = furnitureByObjectId(result, 'mb.wardrobe_north_west');
   const cabinetBox = new THREE.Box3().setFromObject(cabinet);
-  // 2026-11-27 干湿分离放弃后移入主卫：中心 (2.5425, 2.205)，包络 x[2.26,2.825] z[1.755,2.655]。
-  // 2026-11-30 阶段 2 几何重标：中心 (2.353, 2.15)，包络 x[2.0705,2.6355] z[1.70,2.60]
-  // （南端贴 w_mbath_south 线 2.6025；北端 1.70 距马桶南缘留缝）。
+  // 2026-12-02：通顶柜删除，本断言改锚主卧北墙西段衣柜——沿 w_mbath_south 南脸，
+  // 中心 (0.6704, 2.303)，包络 x[0.1804,1.1604] z[2.003,2.603]、高 2.90
+  // （柜背 2.003 落墙中线 2.0025 北侧 0.5mm；南端 2.603 为前脸）。
   // 零件仍按配方缩放（子件盒与整柜同包络），故逐件包络与整柜同值。
-  assert.ok(Math.abs(cabinet.position.x - 2.353) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-  assert.ok(Math.abs(cabinet.position.z - 2.15) < 1e-6, `cabinet center z=${cabinet.position.z}`);
-  assert.ok(Math.abs(cabinetBox.min.x - 2.0705) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6355) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
-  assert.ok(Math.abs(cabinetBox.min.z - 1.70) < 1e-6 && Math.abs(cabinetBox.max.z - 2.60) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
+  assert.ok(Math.abs(cabinet.position.x - 0.6704) < 1e-6, `cabinet center x=${cabinet.position.x}`);
+  assert.ok(Math.abs(cabinet.position.z - 2.303) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+  assert.ok(Math.abs(cabinetBox.min.x - 0.1804) < 1e-6 && Math.abs(cabinetBox.max.x - 1.1604) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
+  assert.ok(Math.abs(cabinetBox.min.z - 2.003) < 1e-6 && Math.abs(cabinetBox.max.z - 2.603) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
   const parts: THREE.Object3D[] = [];
   cabinet.traverse((object) => { if (object.userData.part) parts.push(object); });
-  assert.deepEqual(parts.map((object) => object.userData.part), ['full-height-carcass', 'full-height-plinth', 'full-height-door-lower', 'full-height-door-lower', 'full-height-door-upper', 'full-height-door-upper', 'full-height-door-seam']);
+  assert.deepEqual(parts.map((object) => object.userData.part), ['north-wardrobe-950-carcass', 'north-wardrobe-950-back-panel', 'north-wardrobe-950-concealed-pipe-chase', 'north-wardrobe-950-fixed-top-panel', 'north-wardrobe-950-plinth', 'north-wardrobe-950-shelf', 'north-wardrobe-950-hanging-rod', 'north-wardrobe-950-door-root-0', 'north-wardrobe-950-door-0', 'north-wardrobe-950-handle-0', 'north-wardrobe-950-hinge-0', 'north-wardrobe-950-door-root-1', 'north-wardrobe-950-door-1', 'north-wardrobe-950-handle-1', 'north-wardrobe-950-hinge-1', 'north-wardrobe-950-door-root-2', 'north-wardrobe-950-door-2', 'north-wardrobe-950-handle-2', 'north-wardrobe-950-hinge-2']);
   for (const part of parts) {
     const box = new THREE.Box3().setFromObject(part);
-    // 2026-11-30 阶段 2 几何重标：西完成面 2.26→2.0705、东界（墙完成面 2.6505 前 15mm 退让）2.825→2.6355、
-    // 北端 1.755→1.70、南端（w_mbath_south 线）2.655→2.6025。
-    assert.ok(box.min.x >= 2.0705 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
-    assert.ok(box.max.x <= 2.6355 + 1e-6, `${part.userData.part} enters w_mbath_east wall: ${box.max.x}`);
-    assert.ok(box.min.z >= 1.70 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
-    assert.ok(box.max.z <= 2.6025 + 1e-6, `${part.userData.part} crosses south end (w_mbath_south line): ${box.max.z}`);
+    // 西段衣柜包络：西缘 0.1804（墙西端）、东缘 1.1604（门洞西缘）、北界 2.003（柜背，
+    // 不穿 w_mbath_south 中线 2.0025）、南界 2.603（前脸）。
+    assert.ok(box.min.x >= 0.1804 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
+    assert.ok(box.max.x <= 1.1604 + 1e-6, `${part.userData.part} crosses east edge (d_mbath west jamb): ${box.max.x}`);
+    assert.ok(box.min.z >= 2.003 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
+    assert.ok(box.max.z <= 2.603 + 1e-6, `${part.userData.part} crosses south end (cabinet front): ${box.max.z}`);
   }
 });
 
-test('R7 full-height cabinet real-mesh collision check clears declared room obstacles and HVAC geometry', () => {
+test('R7 north-wall wardrobe real-mesh collision check clears declared room obstacles and HVAC geometry', () => {
   const result = buildCliHouseScene(undefined, undefined, undefined, 'data/project-render-facts.json');
-  const cabinet = furnitureByType(result, 'mb_full_height_cabinet');
+  const cabinet = furnitureByObjectId(result, 'mb.wardrobe_north_west');
   const obstacles = new Map<string, THREE.Object3D>();
   const door = result.exportRoot.getObjectByName('d_mb');
   assert.ok(door, 'missing d_mb open door mesh');
@@ -1153,11 +1164,10 @@ test('R7 full-height cabinet real-mesh collision check clears declared room obst
     assert.ok(object, `missing modeled HVAC obstacle ${id}`);
     obstacles.set(id, object);
   }
-  // 2026-11-13 issue #116：950 衣柜（三扇带铰链门、可八态开合）退役；通顶柜的门是
-  // 平嵌面板、无建模铰链轴，故八态门矩阵无主体。改钉两件事：① 闭合态整柜实 mesh
-  // 与各障碍无交叠且有正净距；② 每扇下柜门（0.43m 宽、朝西开）的摆动扫掠盒
-  // （x 自柜前脸向西 0.45m、z 取门幅——铰链无论在南缘还是北缘，90° 扫掠都落
-  // 在此盒内）与各障碍无交叠。2026-11-27 柜收窄为 0.90m：两扇门 × 0.43m，顶封作废。
+  // 2026-12-02：通顶柜删除，R7 主体改为主卧北墙西段衣柜（950 recipe，三扇铰链门朝南/+z）。
+  // 钉两件事：① 闭合态整柜实 mesh 与各障碍无交叠且有正净距；② 每扇门（约 0.30m 宽、
+  // 朝南开）的摆动扫掠盒（x 取叶幅、z 自前脸 2.603 向南伸出叶宽——铰链无论在西缘还是
+  // 东缘，90° 扫掠都落在此盒内）与各障碍无交叠。
   const cabinetBox = new THREE.Box3().setFromObject(cabinet);
   let minimumClearance = Infinity;
   for (const [name, obstacle] of obstacles) {
@@ -1166,14 +1176,15 @@ test('R7 full-height cabinet real-mesh collision check clears declared room obst
     minimumClearance = Math.min(minimumClearance, boxClearance(cabinetBox, obstacleBox));
   }
   assert.ok(Number.isFinite(minimumClearance) && minimumClearance > 0, 'no positive modeled clearance');
-  const lowerDoors: THREE.Object3D[] = [];
-  cabinet.traverse((object) => { if (object.userData.part === 'full-height-door-lower') lowerDoors.push(object); });
-  assert.equal(lowerDoors.length, 2, 'cabinet must have two lower swing doors');
-  for (const [index, leaf] of lowerDoors.entries()) {
+  const leaves: THREE.Object3D[] = [];
+  cabinet.traverse((object) => { if (/^north-wardrobe-950-door-[0-9]$/.test(String(object.userData.part ?? ''))) leaves.push(object); });
+  assert.equal(leaves.length, 3, 'cabinet must have three swing doors');
+  for (const [index, leaf] of leaves.entries()) {
     const leafBox = new THREE.Box3().setFromObject(leaf);
+    const leafWidth = leafBox.max.x - leafBox.min.x;
     const sweep = new THREE.Box3(
-      new THREE.Vector3(leafBox.min.x - 0.45, leafBox.min.y, leafBox.min.z),
-      new THREE.Vector3(leafBox.min.x, leafBox.max.y, leafBox.max.z),
+      new THREE.Vector3(leafBox.min.x, leafBox.min.y, leafBox.min.z),
+      new THREE.Vector3(leafBox.max.x, leafBox.max.y, 2.603 + leafWidth),
     );
     for (const [name, obstacle] of obstacles) {
       const obstacleBox = new THREE.Box3().setFromObject(obstacle);

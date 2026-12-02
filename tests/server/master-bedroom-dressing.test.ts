@@ -47,8 +47,11 @@ const house = load(readFileSync('config/house.yaml', 'utf8')) as { furnishings: 
 const electrical = load(readFileSync('config/electrical.yaml', 'utf8')) as ElectricalPoint[];
 const plumbing = load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[];
 const master = house.furnishings.master_bedroom;
-// 2026-11-27 干湿分离放弃：通顶柜与洗手柜移入主卫（furnishings.master_bath），
-// 本文件涉及两柜的断言须读 master_bath；其余主卧件仍在 master_bedroom。
+// 2026-11-27 干湿分离放弃：洗手柜移入主卫（furnishings.master_bath），
+// 本文件涉及洗手柜的断言须读 master_bath；其余主卧件仍在 master_bedroom。
+// 2026-12-02：通顶柜删除（主卫只留浴室柜/镜柜/马桶后半高柜），本文件涉通顶柜的
+// 断言已随之删除（R9 板件测试整条删——板件 recipe 与已删柜同 footprint、无新件对应；
+// R9 床与床头柜测试只删中间的通顶柜段，床/床头柜断言保留）。
 const masterBath = house.furnishings.master_bath;
 
 const GAP_EPS = 1e-9;
@@ -287,41 +290,6 @@ function assertMeshMatchesDims(type: string, width: number, depth: number, toler
   assert.ok(Math.abs(size.z - depth) <= tolerance, `${what} mesh z ${size.z} vs 声明深 ${depth}（容差 ${tolerance}）`);
 }
 
-/** 通顶柜的参考中心（行内声明：w_mbath_east 西侧，along 2.245，clearance 0.015，深 0.565）。 */
-function fullHeightCabinetCenter(): { x: number; z: number } {
-  const cabinet = masterBath.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinet, 'missing mb_full_height_cabinet');
-  return referenceWallFurnitureCenter(
-    cabinet.wall!, cabinet.wall_side!, cabinet.along!, cabinet.wall_clearance!, cabinet.depth!,
-  );
-}
-
-
-
-test('R9 vanity boards anchor to the wall west finish without bridge geometry', () => {
-  // 悬浮板与通顶柜同 footprint：摆位中心由墙锚参考实现重算，包络由中心 + 柜行内宽/深派生
-  //（rotation 270：世界 x 向跨度为深，z 向跨度为宽）。y 带是 recipe 值，无配置源，保留。
-  // BUG-1（生产侧，FixtureFactory 的 mb_vanity_lower_board / mb_vanity_main_board 配方仍为
-  // 1.38 宽，未随通顶柜收窄为 0.90）：以下 z 向包络断言在配方修好前必然失败，测试侧不放宽。
-  const cabinet = masterBath.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinet, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  for (const [type, yBand] of [['mb_vanity_lower_board', [0.965, 1.035]], ['mb_vanity_main_board', [1.515, 1.585]]] as const) {
-    const board = buildFixture(type);
-    assert.ok(board, `missing fixture ${type}`);
-    board!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-    board!.rotation.y = THREE.MathUtils.degToRad(270);
-    board!.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(board!);
-    assert.ok(Math.abs(box.min.z - (cabinetCenter.z - cabinet.width! / 2)) < 1e-6 && Math.abs(box.max.z - (cabinetCenter.z + cabinet.width! / 2)) < 1e-6, `${type} z[${box.min.z},${box.max.z}]`);
-    assert.ok(Math.abs(box.min.x - (cabinetCenter.x - cabinet.depth! / 2)) < 1e-6 && Math.abs(box.max.x - (cabinetCenter.x + cabinet.depth! / 2)) < 1e-6, `${type} AABB must match the cabinet footprint`);
-    assert.ok(box.min.y >= yBand[0] - 1e-6 && box.max.y <= yBand[1] + 1e-6, `${type} y band ${box.min.y}..${box.max.y}`);
-    const endFinish = board!.children.find((child) => child.userData.part === 'wardrobe-side-board-end');
-    assert.equal(endFinish, undefined, `${type} must remain a plain floating board without a wardrobe-colored end panel`);
-  }
-});
-
-
 test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate transforms', () => {
   // 梳妆桌墙锚：位置由墙锚参考实现重算（w_west_upper + along + clearance + 深/2）；
   // 凳锚桌：位置 = 桌位置 + 声明 offset，宿主须为 mb.dressing_table。
@@ -399,19 +367,6 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs((bedBox.maxZ - bedBox.minZ) - FURNITURE_DIMS.bed_180.width) < GAP_EPS, 'bed world z extent must be DIMS width');
   assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
   assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
-  const cabinetDecl = masterBath.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinetDecl, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  const cabinetFixture = buildFixture('mb_full_height_cabinet');
-  assert.ok(cabinetFixture, 'missing mb_full_height_cabinet fixture');
-  cabinetFixture!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-  cabinetFixture!.rotation.y = THREE.MathUtils.degToRad(270);
-  const cabinetBox = runtimeAabb(cabinetFixture!);
-  // BUG-1（生产侧，见 R9 家具集测试）：mesh 仍为 1.38 宽，z 向包络断言在配方修好前必然失败。
-  // （两断言带 message：无 message 的 assert.ok 失败时 test runner 解析源码行会把 TS 的
-  // `width! / 2` 误读为正则而报 SyntaxError，掩盖真实断言失败；message 让失败直接可读。）
-  assert.ok(Math.abs(cabinetBox.minX - (cabinetCenter.x - cabinetDecl.depth! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxX - (cabinetCenter.x + cabinetDecl.depth! / 2)) < RUNTIME_EPS, `cabinet x extent must match the declared depth 0.565 (got [${cabinetBox.minX},${cabinetBox.maxX}])`);
-  assert.ok(Math.abs(cabinetBox.minZ - (cabinetCenter.z - cabinetDecl.width! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxZ - (cabinetCenter.z + cabinetDecl.width! / 2)) < RUNTIME_EPS, `cabinet z extent must match the declared width 0.90 (got [${cabinetBox.minZ},${cabinetBox.maxZ}])`);
   const north = worldAabb(placed('master_bedside_cabinet_350_north'));
   const south = worldAabb(placed('master_bedside_cabinet_350_south'));
   for (const [name, box] of [['north', north], ['south', south]] as const) {

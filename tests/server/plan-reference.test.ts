@@ -441,8 +441,11 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
 
   it('映射 null 的参照 id 进 unmapped 并计 error；kind: new 只记「模型里还没有」不计 error', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    // 真实映射已全量重对：没有 null，也没有未登记项。
-    assert.deepEqual(report.layer2.unmapped, []);
+    // 2026-12-02 设计变更：设备平台与生活阳台之间无墙（业主现场确认此处无墙、原始墙体也没有），
+    // 墙对象 w_plat_south 已删、映射写 null，故真实映射里恰有 1 个 null 项进 unmapped（计 error）。
+    assert.deepEqual(report.layer2.unmapped, [
+      { kind: 'wall', refId: 'w_plat_south', reason: '映射写 null：模型里对不上' },
+    ]);
     // kind: new 的 2 墙 + 2 洞口只进 pending，不计 error。
     assert.equal(report.layer2.pending.length, 4);
     for (const p of report.layer2.pending) assert.ok(/新砌|kind: new|w_st_north|w_mb_door_jamb/.test(p), p);
@@ -453,11 +456,31 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(nullReport.layer2.issues.some((i) => i.code === 'unmapped' && i.subject === 'w_ent_west'));
   });
 
-  it('真实模型对真实参照：第二层 0 error，所有墙/玻璃/洞口/房间尺寸链都在容差内', () => {
+  it('真实模型对真实参照：第二层只剩 2026-12-02 设计移墙的 5 处已知偏差（其余尺寸链都在容差内）', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
-    assert.deepEqual(report.layer2.unmapped, []);
-    assert.ok(report.layer2.rows.every((r) => r.status === 'ok'), JSON.stringify(report.layer2.rows.filter((r) => r.status !== 'ok')));
+    // 2026-12-02 设计移墙：主卫南墙北移 600mm（量房参照 Z=3727.5 不动、模型 Z=3127.5），
+    // 连带西玻璃两跨端与主卫净深各 −600；设备平台与生活阳台之间无墙（w_plat_south 已删、映射写 null）。
+    // 这 5 处是设计决定、不是量房误差：逐条按设计值钉死（差值须恰为 −600.0），新增偏差仍须红。
+    const errors = report.layer2.issues.filter((i) => i.level === 'error')
+      .map((i) => `${i.code}:${i.subject}:${i.message}`).sort();
+    assert.deepEqual(errors, [
+      'glass_span_end_mismatch:g_west_mbath:g_west_mbath → w_west_ap：span_end 参照 3675.0，模型 3075.0，差 -600.0',
+      'glass_span_start_mismatch:g_west:g_west → w_west_lower, w_west_mid, w_west_upper：span_start 参照 3780.0，模型 3180.0，差 -600.0',
+      'room_clearDepth_mismatch:master_bath:master_bath → master_bath：clearDepth 参照 2700.0，模型 2100.0，差 -600.0',
+      'unmapped:w_plat_south:wall w_plat_south：映射写 null：模型里对不上',
+      'wall_Z_mismatch:w_mbath_south:w_mbath_south → w_mbath_south：Z 参照 3727.5，模型 3127.5，差 -600.0',
+    ]);
+    assert.deepEqual(report.layer2.unmapped, [
+      { kind: 'wall', refId: 'w_plat_south', reason: '映射写 null：模型里对不上' },
+    ]);
+    const badRows = report.layer2.rows.filter((r) => r.status !== 'ok')
+      .map((r) => `${r.kind}:${r.refId}:${r.metric}:${r.ref}→${r.model} (${r.delta})`).sort();
+    assert.deepEqual(badRows, [
+      'glass:g_west:span_start:3780.0→3180.0 (-600.0)',
+      'glass:g_west_mbath:span_end:3675.0→3075.0 (-600.0)',
+      'room:master_bath:clearDepth:2700.0→2100.0 (-600.0)',
+      'wall:w_mbath_south:Z:3727.5→3127.5 (-600.0)',
+    ]);
     assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), '房间净轮廓必须能解算，不能靠跳过');
     // 映射文件自校验：当前映射文件干净。
     assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
@@ -508,8 +531,12 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(r.layer1.issues.some((i) => i.code === 'wall_not_hosted_by_any_room' && i.subject === 'w_nw_south' && i.level === 'error'), JSON.stringify(r.layer1.issues.map((i) => `${i.code} ${i.subject}`)));
   });
 
-  it('finding 9：envelope 只有 sliding_door_run 算开敞边，curtain / shower_screen 不算', () => {
-    assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run']);
+  it('finding 9：envelope 只有 sliding_door_run / pocket_door_run 算开敞边，curtain / shower_screen 不算', () => {
+    // 2026-12-02 设计变更：厨房推拉门改为四联动长虹玻璃口袋门，新增 pocket_door_run
+    // 门型；口袋门开态洞口全开，与 sliding_door_run 同属开敞边。curtain / shower_screen
+    // 仍不算。本轮前该断言在干净 HEAD 即红（带 points 元素 7≠8），口袋门补齐第 8 个
+    // points 元素后计数已合拍，只剩开敞类型表待同步。
+    assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     // 真实 envelope 里带 points 的 8 个 element 只有 1 个是开敞类型
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
     assert.equal(all.length, 8);

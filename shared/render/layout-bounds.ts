@@ -96,6 +96,7 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
       case 'railing_run':
       case 'curtain':
       case 'sliding_door_run':
+      case 'pocket_door_run':
         includePoints(element.points);
         break;
       case 'frosted_privacy':

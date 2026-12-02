@@ -311,8 +311,8 @@ function emitOpeningSymbol(
     out.push({ kind: 'line', layer: 'window', x1: n(ax), y1: n(ay), x2: n(bx), y2: n(by) });
     return;
   }
-  if (opening.type === 'sliding_door') {
-    // 推拉：两扇错开，各略短于半洞宽，分居中线两侧。
+  if (opening.type === 'sliding_door' || opening.type === 'pocket_door') {
+    // 推拉 / 口袋门：两扇错开，各略短于半洞宽，分居中线两侧。
     const half = width / 2;
     const gap = wallFaces(wall).thickness / 2 * 1000 * 0.5;
     out.push({ kind: 'line', layer: 'sliding', x1: n(ax), y1: n(ay + gap), x2: n(ax + ux * half * 0.9), y2: n(ay + gap + uy * half * 0.9) });

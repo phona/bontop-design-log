@@ -4,8 +4,8 @@
 // #98 Tier 1 书房季节柜两腿；2026-11-27 干湿分离放弃后移入主卫的洗手柜；#98 Tier 2
 // 西北卧窄桌）的世界包络用手算基准钉死，并证明越界的 along 不再被静默解析
 // 成绝对坐标，而是走 PR-3 已建的摆位诊断链（页面 / DXF / verify:furniture）。原 4 件
-// （底柜 + 双悬浮板 + PVC 墙行包管）已随 #116 退役，清单守卫现认通顶柜 + 洗手柜 +
-// 窄桌 + 两腿共 5 件。
+// （底柜 + 双悬浮板 + PVC 墙行包管）已随 #116 退役，清单守卫现认镜柜 + 洗手柜 +
+// 窄桌 + 两腿共 5 件（2026-12-02：通顶柜删除，同墙新增镜柜 mbath.mirror_cabinet 承接）。
 //
 // 期望值全部手算写死（算式见各断言旁注释），不经被测代码推导；墙几何与条目声明从
 // config/layout/model-geometry.yaml、config/house.yaml 实读，防止本文件字面输入随配置漂移。
@@ -22,6 +22,7 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
 import type { FurnishingItem, FurnishingsYaml, HvacDiagram, ResolvedRoom, SceneElement, VertexLayoutYaml } from '../../shared/types.js';
+import { FURNITURE_DIMS } from '../../shared/types.js';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -44,10 +45,11 @@ interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?:
 //   起止 z 5.455..9.80 → 5.23..9.61（长 4.38）；w_mbath_south 中线 z 2.655→2.6025、厚 0.12→0.105、
 //   西端 x 0.00→0.1804（长 2.5951）；w_west_upper 中线 x 0.00→0.1804、厚 0.12→0.36、
 //   起止 z 5.455..9.80 → 5.23..9.075（圆角切掉 0.45，长 3.845）。
+// 2026-12-02 主卫南墙北移 600mm：w_mbath_south 中线 z 2.6025→2.0025（长 2.5951 不变）。
 const WALLS: Record<string, WallLike> = {
   w_mbath_east: { x1: 2.7755, z1: -0.27, x2: 2.7755, z2: 4.0525, thickness: 0.25, line_datum: 'centerline' },
   w_mb_east: { x1: 4.2654, z1: 5.23, x2: 4.2654, z2: 9.61, thickness: 0.21, line_datum: 'centerline' },
-  w_mbath_south: { x1: 0.1804, z1: 2.6025, x2: 2.7755, z2: 2.6025, thickness: 0.105, line_datum: 'centerline' },
+  w_mbath_south: { x1: 0.1804, z1: 2.0025, x2: 2.7755, z2: 2.0025, thickness: 0.105, line_datum: 'centerline' },
   w_west_upper: { x1: 0.1804, z1: 5.23, x2: 0.1804, z2: 9.075, thickness: 0.36, line_datum: 'centerline' },
 };
 
@@ -148,6 +150,8 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 与通顶柜同一条 along 规则核对。
     // 2026-11-27 干湿分离放弃：洗手柜 mb.washbasin_cabinet 移入主卫（w_mbath_east 西脸，沿位 0.575），
     // 清单扩为 5 件。通顶柜亦同日移入主卫（沿位 2.245，宽 0.90）。
+    // 2026-12-02：通顶柜删除（主卫只留浴室柜/镜柜/马桶后半高柜），同墙新增镜柜
+    // mbath.mirror_cabinet（w_mbath_east 西脸，沿位 0.745，与洗手柜同轴，锚点 z=0.475），清单仍 5 件。
     // 注意：bnw.desk 与 step_north 的声明注记仍写旧口径——桌注记称「沿墙南移 0.30m
     // （along 1.00→1.30）」，但墙起点北移 1.14m 后 along 1.30 解算到 z=1.26，比旧位 2.10
     // 反而北移 0.84m；北腿注记仍称中心 6.289 / 止于 6.45，沿位未随墙起点重算（现解算中心
@@ -156,7 +160,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 2026-11-30 阶段 2 几何重标：墙起点北移（w_mbath_east z1 −0.04→−0.27、w_mb_east z1 5.455→5.23），
     // 各件 along 已按新起点重算，世界锚点 z 随之改为下列值（与 config 实读解算一致）。
     const currentAnchorZ: Record<string, number> = {
-      'mb.full_height_cabinet': 2.15,
+      'mbath.mirror_cabinet': 0.475,
       'mb.washbasin_cabinet': 0.475,
       'bnw.desk': 1.2,
       'study.seasonal_wardrobe_step_north': 6.249,
@@ -199,30 +203,29 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     }
   });
 
-  it('mb_full_height_cabinet：along 2.42 → 中心 (2.353, 2.15)，包络 x[2.0705,2.6355] z[1.70,2.60]', () => {
-    // 手算：along 2.245 自起点顶点 v_bath_ne(2.90,−0.04) 沿墙向北 → 锚点 (2.90, −0.04+2.245=2.205)；
-    // 中心 x = 2.90 − 0.06(半墙厚) − 0.015(wall_clearance) − 0.565/2 = 2.5425；
-    // 宽 0.90 / 深 0.565 / 总高 2.48 行内声明（issue #116 参数化单点定义；2026-11-27 干湿分离
-    // 放弃后移入主卫：宽由 1.38 收窄为 0.90、高由 2.80（柜身 2.50 + 顶封 0.30）降为 2.48，
-    // 原 0.30m 顶封作废，SceneBuilder 按 cabinetHeight 缩放配方总高）；rotation 270 交换轴
-    // → 世界宽 = 深 0.565、世界深 = 宽 0.90。
-    const item = byId(masterBathItems(), 'mb.full_height_cabinet');
+  it('mbath.mirror_cabinet：along 0.745 → 中心 (2.5805, 0.475)，包络 x[2.5105,2.6505] z[0.145,0.805]', () => {
+    // 手算：along 0.745 自起点顶点 v_bath_ne(2.7755,−0.27) 沿墙向南 → 锚点 (2.7755, 0.475)；
+    // 中心 x = 2.7755 − 0.125(半墙厚) − 0(wall_clearance) − 0.14/2 = 2.5805；
+    // 宽 0.66 / 深 0.14（mirror_cabinet_gbath 目录尺寸，FURNITURE_DIMS 单源）；rotation 270 交换轴
+    // → 世界宽 = 深 0.14、世界深 = 宽 0.66。
+    // 2026-12-02：通顶柜（along 2.42 → 中心 (2.353, 2.15)，包络 x[2.0705,2.6355] z[1.70,2.60]）
+    // 删除，本断言改锚同墙现存镜柜（与洗手柜同轴，沿位同为 0.745）。
+    const item = byId(masterBathItems(), 'mbath.mirror_cabinet');
     assert.equal(item.wall, 'w_mbath_east');
     assert.equal(item.wall_side, 'west');
     assert.equal(item.rotation, 270);
-    closeTo(item.along as number, 2.42);
-    assert.equal(item.width, 0.90);
-    assert.equal(item.depth, 0.565);
-    assert.equal(item.cabinetHeight, 2.48);
-    closeTo(item.wall_clearance as number, 0.015);
+    closeTo(item.along as number, 0.745);
+    assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.width, 0.66);
+    assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.depth, 0.14);
+    closeTo(item.wall_clearance as number, 0);
     const placement = resolveOk(item, segments('w_mbath_east'));
-    closeTo(placement.x, 2.353);
-    closeTo(placement.z, 2.15);
-    const box = worldEnvelope(item, placement.x, placement.z, 0.90, 0.565);
-    closeTo(box.minX, 2.0705);
-    closeTo(box.maxX, 2.6355);
-    closeTo(box.minZ, 1.70);
-    closeTo(box.maxZ, 2.60);
+    closeTo(placement.x, 2.5805);
+    closeTo(placement.z, 0.475);
+    const box = worldEnvelope(item, placement.x, placement.z, 0.66, 0.14);
+    closeTo(box.minX, 2.5105);
+    closeTo(box.maxX, 2.6505);
+    closeTo(box.minZ, 0.145);
+    closeTo(box.maxZ, 0.805);
   });
 
   it('along 自起点顶点沿墙向量起算：墙段反向声明时同一点落在另一端', () => {
@@ -280,10 +283,10 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
   });
 
   it('DXF：越界 along 令整次导出失败，合法 along 导出改前同一组中心文字坐标', () => {
-    // 2026-11-27 干湿分离放弃：通顶柜已移入主卫，本测试只喂主卫的该件（furnishings 键
-    // master_bath），宿主墙只须 w_mbath_east；其余主卧条目（洗手柜 w_mbath_south、梳妆台
+    // 2026-12-02：通顶柜删除，本测试改喂同墙现存镜柜（furnishings 键 master_bath），
+    // 宿主墙只须 w_mbath_east；其余主卧条目（洗手柜 w_mbath_south、梳妆台
     // w_west_upper）由各自的沿墙测试覆盖，不在此合成场景里。
-    const items = masterBathItems().filter((item) => item.id === 'mb.full_height_cabinet');
+    const items = masterBathItems().filter((item) => item.id === 'mbath.mirror_cabinet');
     const walls: Array<Extract<SceneElement, { type: 'wall' }>> = (['w_mbath_east'] as const)
       .map((id) => ({ type: 'wall', id, ...WALLS[id] }));
     const dxfInput = (furnishings: FurnishingItem[]) => ({
@@ -293,26 +296,26 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     const healthy = buildProjectDxf(dxfInput(items));
     assert.deepEqual(healthy.errors, []);
     // 中心文字坐标（DXF x = local_x×1000、y = −local_z×1000，4 位小数）：期望值由
-    // 通顶柜的解算摆位换算得出，不钉手写坐标——DXF 导出须把解算出的摆位中心
+    // 镜柜的解算摆位换算得出，不钉手写坐标——DXF 导出须把解算出的摆位中心
     // 原样印出来（解算本身由本文件前半与 resolver-baseline 覆盖，导出只验印字）。
     // 2026-11-13 issue #116：pvc_box（冷凝水走向代理，DXF 不画、只告警）随冷凝链退役，
     // 协调示意件告警在本房已无主体。
-    const cabinet = resolveOk(byId(items, 'mb.full_height_cabinet'), segments('w_mbath_east'));
+    const cabinet = resolveOk(byId(items, 'mbath.mirror_cabinet'), segments('w_mbath_east'));
     const expectedCenterText = `10\n${(cabinet.x * 1000).toFixed(4)}\n20\n${(-cabinet.z * 1000).toFixed(4)}`;
-    assert.ok(healthy.dxf.includes(expectedCenterText), '通顶柜中心文字坐标应等于解算摆位的 DXF 换算');
+    assert.ok(healthy.dxf.includes(expectedCenterText), '镜柜中心文字坐标应等于解算摆位的 DXF 换算');
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
-    byId(broken, 'mb.full_height_cabinet').along = 4.61;
-    // 1 条 error：通顶柜 along 越界即整次导出失败。
+    byId(broken, 'mbath.mirror_cabinet').along = 4.61;
+    // 1 条 error：镜柜 along 越界即整次导出失败。
     const brokenResult = buildProjectDxf(dxfInput(broken));
     assert.equal(brokenResult.errors.length, 1);
-    assert.match(brokenResult.errors[0], /master_bath:mb_full_height_cabinet: wall anchor along=4\.61 places furniture outside wall span/);
+    assert.match(brokenResult.errors[0], /master_bath:mirror_cabinet_gbath: wall anchor along=4\.61 places furniture outside wall span/);
   });
 
   it('页面（SceneBuilder）：越界 along 进 report.placementDiagnostics，坏件不进场景', () => {
-    // 2026-11-27 干湿分离放弃：通顶柜已移入主卫，本测试只喂主卫的该件（furnishings 键
-    // master_bath）；链解算的宿主墙与 HVAC 锚点上下文照旧喂入，覆盖「带 HVAC 图建场」路径。
-    const items = masterBathItems().filter((item) => item.id === 'mb.full_height_cabinet');
+    // 2026-12-02：通顶柜删除，本测试改喂同墙现存镜柜（furnishings 键 master_bath）；
+    // 链解算的宿主墙与 HVAC 锚点上下文照旧喂入，覆盖「带 HVAC 图建场」路径。
+    const items = masterBathItems().filter((item) => item.id === 'mbath.mirror_cabinet');
     // 链解算的三面宿主墙（shared/condensate-chain.ts 从 w_mb_east / w_mbath_east /
     // w_mbath_south 派生段端点）+ hvac 锚点/候选点与 MEP 穿墙点：2026-11-13 issue #116
     // 冷凝链退役，场景不再喂链条家具；此处仍喂 HVAC 锚点上下文（indoor_master +
@@ -352,33 +355,36 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
 
     const healthy = build(items);
     assert.deepEqual(healthy.report.placementDiagnostics, []);
-    const cabinet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'mb.full_height_cabinet');
-    assert.ok(cabinet, 'healthy config must place mb.full_height_cabinet');
-    closeTo(cabinet!.position.x, 2.353);
-    closeTo(cabinet!.position.z, 2.15);
+    const cabinet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'mbath.mirror_cabinet');
+    assert.ok(cabinet, 'healthy config must place mbath.mirror_cabinet');
+    closeTo(cabinet!.position.x, 2.5805);
+    closeTo(cabinet!.position.z, 0.475);
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
-    byId(broken, 'mb.full_height_cabinet').along = 4.61;
+    byId(broken, 'mbath.mirror_cabinet').along = 4.61;
     const brokenResult = build(broken);
-    // 1 条 = 通顶柜 along 越界。2026-11-13 issue #116 冷凝链退役：链级根因不再产生
+    // 1 条 = 镜柜 along 越界。2026-11-13 issue #116 冷凝链退役：链级根因不再产生
     // （wallRun 宿主已删，resolveCondensateChain 返回空几何、无诊断），越界件本身不进场景。
     assert.equal(brokenResult.report.placementDiagnostics.length, 1);
     assert.match(
       brokenResult.report.placementDiagnostics[0],
-      /master_bath:mb_full_height_cabinet: wall anchor along=4\.61 places furniture outside wall span/,
+      /master_bath:mirror_cabinet_gbath: wall anchor along=4\.61 places furniture outside wall span/,
     );
-    assert.ok(!brokenResult.index.furnitureMeshes.some((group) => group.userData.objectId === 'mb.full_height_cabinet'), '坏件不得静默进场景');
+    assert.ok(!brokenResult.index.furnitureMeshes.some((group) => group.userData.objectId === 'mbath.mirror_cabinet'), '坏件不得静默进场景');
   });
 
   it('verify:furniture：越界 along 令校验退出非零并点名 wall span', () => {
     // 校验器读 cwd 下的 config/，故复制 config 到临时 workspace 再改 house.yaml，
     // 脚本本体（及其对 shared/ 的相对 import）仍用仓库内那一份。
+    // 2026-12-02：通顶柜（along 2.42）已删，探针改锚同墙现存镜柜——只改镜柜行
+    // （along: 0.745, wall_clearance: 0.0），洗手柜行（wall_clearance: -0.01）不动；
+    // 镜柜宽 0.66 → 合法域 [0.330, 3.992]，along 4.61 越界。
     const workspace = mkdtempSync(join(tmpdir(), 'mb-along-verify-'));
     try {
       cpSync(`${ROOT}/config`, join(workspace, 'config'), { recursive: true });
       const mutated = readFileSync(`${ROOT}/config/house.yaml`, 'utf8')
-        .replaceAll('along: 2.42', 'along: 4.61');
-      assert.match(mutated, /along: 4\.61/);
+        .replace('along: 0.745, wall_clearance: 0.0', 'along: 4.61, wall_clearance: 0.0');
+      assert.match(mutated, /along: 4\.61, wall_clearance: 0\.0/);
       writeFileSync(join(workspace, 'config', 'house.yaml'), mutated, 'utf8');
 
       const result = spawnSync(
@@ -387,7 +393,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
         { cwd: workspace, encoding: 'utf8' },
       );
       assert.notEqual(result.status, 0, `verify:furniture must fail on out-of-range along\n${result.stdout}\n${result.stderr}`);
-      assert.match(`${result.stdout}${result.stderr}`, /wall anchor along=4\.61 places furniture outside wall span \[0\.450, 3\.872\] on "w_mbath_east"/);
+      assert.match(`${result.stdout}${result.stderr}`, /wall anchor along=4\.61 places furniture outside wall span \[0\.330, 3\.992\] on "w_mbath_east"/);
       assert.match(`${result.stdout}${result.stderr}`, /furniture placement: \d+ error\(s\)/);
     } finally {
       rmSync(workspace, { recursive: true, force: true });

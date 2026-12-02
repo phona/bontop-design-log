@@ -13,7 +13,7 @@ import type { BoxEntry } from './scene.js';
  * 只查门类开口（door / cased_opening / sliding_door）；窗洞不挡通行，不在本规则内。
  */
 
-const DOOR_OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door']);
+const DOOR_OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'pocket_door']);
 /** 低于 20mm 的物体视为踢脚线/压条，不挡门。 */
 const MIN_BLOCKING_HEIGHT = 0.02;
 /** 通行净高：整体高于此高度的物体（吊顶上的空调管/灯具）不挡门。 */

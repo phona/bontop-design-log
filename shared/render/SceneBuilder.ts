@@ -88,9 +88,9 @@ export interface SceneMaterialProvider {
   curtainRun?: (element: Extract<SceneElement, { type: 'curtain_run' }>) => THREE.Material;
   frostedPrivacy?: (element: Extract<SceneElement, { type: 'frosted_privacy' }>) => THREE.Material;
   showerScreen?: (element: Extract<SceneElement, { type: 'shower_screen' }>) => THREE.Material;
-  slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' }>) => THREE.Material;
-  slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' }>) => THREE.Material;
-  slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' }>; paneWidth: number }) => THREE.Material;
+  slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' }>) => THREE.Material;
+  slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' }>) => THREE.Material;
+  slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' }>; paneWidth: number }) => THREE.Material;
 }
 
 export interface SceneBuilderOptions {
@@ -168,6 +168,7 @@ export interface SceneBuildIndex {
   curtainRuns: Map<string, THREE.Object3D[]>;
   curtains: Map<string, CurtainBuildEntry>;
   slidingDoorGroups: Map<string, THREE.Group>;
+  pocketDoorGroups: Map<string, THREE.Group>;
   electrical: Map<string, THREE.Group>;
   plumbing: Map<string, THREE.Group>;
   lightingFixtures: Map<string, THREE.Group>;
@@ -196,6 +197,7 @@ type Point = { x: number; z: number };
 type WallElement = Extract<SceneElement, { type: 'wall' }>;
 type CurtainElement = Extract<SceneElement, { type: 'curtain' }>;
 type SlidingDoorElement = Extract<SceneElement, { type: 'sliding_door_run' }>;
+type PocketDoorElement = Extract<SceneElement, { type: 'pocket_door_run' }>;
 type BaySillElement = Extract<SceneElement, { type: 'bay_sill' }>;
 
 /**
@@ -516,6 +518,72 @@ function addSlidingDoorRun(root: THREE.Group, element: SlidingDoorElement, provi
       stile.position.x = xSign * (outerWidth / 2 - frame / 2);
       stile.userData = metadata;
       stile.name = `sliding_door:${element.id}:stile:${i}:${xSign}`;
+      panel.add(stile);
+    }
+    panel.position.set(a.x + (b.x - a.x) * (along / length) + nx * track, element.height / 2, a.z + (b.z - a.z) * (along / length) + nz * track);
+    panel.rotation.y = angle;
+    group.add(panel);
+  }
+  if (!existing) root.add(group);
+  return group;
+}
+
+// 口袋门（2026-12-02）：四联动长虹玻璃口袋门。复用 sliding_door_run 的轨道/边框/
+// 长虹玻璃材质与闭态铺满逻辑；开态门扇无沿向错开、同沿位叠收进口袋侧
+// （pocket_side 'start' = points[0] 端，沿位 panelWidth/2 - 0.05；
+// 'end' = points[1] 端，沿位 length - panelWidth/2 + 0.05），
+// 栈体藏进口袋柜子（wall_run）内侧，洞口全开。栈体宽 = 一扇宽（无错开），
+// 口袋柜子须按此宽留洞（厨房门：柜内宽 0.538m + 两侧墙体藏扇，栈体 x[7.4505,8.1465]）。
+function addPocketDoorRun(root: THREE.Group, element: PocketDoorElement, provider: SceneMaterialProvider, existing?: THREE.Group): THREE.Group | null {
+  if (element.points.length < 2) return null;
+  if (existing) { while (existing.children.length) existing.remove(existing.children[0]); }
+  const materials = { ...defaultMaterials(), ...provider };
+  const [a, b] = [element.points[0], element.points[1]];
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  if (length < 1e-9) return null;
+  const angle = Math.atan2(b.z - a.z, b.x - a.x);
+  const nx = -(b.z - a.z) / length;
+  const nz = (b.x - a.x) / length;
+  const group = existing ?? new THREE.Group();
+  setSceneObjectMetadata(group, 'pocket_door_run', element.id);
+  group.name = `pocket_door:${element.id}`;
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(length, 0.06, 0.16), materials.slidingDoorRail(element));
+  rail.name = `pocket_door:${element.id}:rail`;
+  rail.position.set((a.x + b.x) / 2, element.height + 0.03, (a.z + b.z) / 2);
+  rail.rotation.y = angle;
+  group.add(rail);
+  const panels = element.panels ?? 3;
+  const panelWidth = length / panels;
+  const frame = 0.025;
+  const depth = 0.04;
+  const outerWidth = panelWidth - 0.06;
+  const paneWidth = outerWidth - 2 * frame;
+  const paneHeight = element.height - 2 * frame;
+  const frameMaterial = materials.slidingDoorFrame(element);
+  const glass = materials.slidingDoorGlass({ element, paneWidth });
+  for (let i = 0; i < panels; i++) {
+    // 闭态铺满洞口；开态同沿位叠收进口袋侧（无沿向错开，栈体宽 = 一扇宽）。
+    const along = element.open === false ? (i + 0.5) * panelWidth : (element.pocket_side === 'end' ? length - panelWidth / 2 + 0.05 : panelWidth / 2 - 0.05);
+    const track = i * 0.05 - 0.05;
+    const panel = new THREE.Group();
+    panel.name = `pocket_door:${element.id}:panel:${i}`;
+    const metadata = { objectId: `pocket_door:${element.id}`, hoverable: true, type: 'pocket_door' };
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(paneWidth, paneHeight, 0.008), glass);
+    pane.userData = metadata;
+    pane.name = `pocket_door:${element.id}:pane:${i}`;
+    panel.add(pane);
+    for (const ySign of [1, -1] as const) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(outerWidth, frame, depth), frameMaterial);
+      bar.position.y = ySign * (element.height / 2 - frame / 2);
+      bar.userData = metadata;
+      bar.name = `pocket_door:${element.id}:bar:${i}:${ySign}`;
+      panel.add(bar);
+    }
+    for (const xSign of [1, -1] as const) {
+      const stile = new THREE.Mesh(new THREE.BoxGeometry(frame, paneHeight, depth), frameMaterial);
+      stile.position.x = xSign * (outerWidth / 2 - frame / 2);
+      stile.userData = metadata;
+      stile.name = `pocket_door:${element.id}:stile:${i}:${xSign}`;
       panel.add(stile);
     }
     panel.position.set(a.x + (b.x - a.x) * (along / length) + nx * track, element.height / 2, a.z + (b.z - a.z) * (along / length) + nz * track);
@@ -1299,6 +1367,9 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'sliding_door_run':
       addSlidingDoorRun(root, element, provider, undefined);
       return;
+    case 'pocket_door_run':
+      addPocketDoorRun(root, element, provider, undefined);
+      return;
     case 'frosted_privacy': {
       if (element.points.length < 2) return;
       const materials = { ...defaultMaterials(), ...provider };
@@ -1634,7 +1705,7 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   const index = {
     rooms: Object.fromEntries(input.rooms.map((room) => [room.id, { ...room }])),
     floorMeshes: [], wallMeshes: [], ceilingMeshes: [], furnitureMeshes: [],
-    countertopMeshes: [], glassMeshes: [], doorMeshes: [], curtainRuns: new Map(), curtains: new Map(), slidingDoorGroups: new Map(), electrical: new Map(), plumbing: new Map(), lightingFixtures: new Map(), wallSegments: new Map(), pointWalls: new Map(), mountHosts: new Map(), openingWallSegments: new Map(), lintels: new Map(), hvac: { equipment: new Map(), terminals: new Map(), all: new Map() },
+    countertopMeshes: [], glassMeshes: [], doorMeshes: [], curtainRuns: new Map(), curtains: new Map(), slidingDoorGroups: new Map(), pocketDoorGroups: new Map(), electrical: new Map(), plumbing: new Map(), lightingFixtures: new Map(), wallSegments: new Map(), pointWalls: new Map(), mountHosts: new Map(), openingWallSegments: new Map(), lintels: new Map(), hvac: { equipment: new Map(), terminals: new Map(), all: new Map() },
   } as SceneBuildIndex;
   const exportRoot = new THREE.Group();
   exportRoot.name = 'HOUSE_EXPORT';
@@ -1801,6 +1872,7 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
       }
     }
     if (type === 'sliding_door_run') index.slidingDoorGroups.set(String(object.userData.objectId), object as THREE.Group);
+    if (type === 'pocket_door_run') index.pocketDoorGroups.set(String(object.userData.objectId), object as THREE.Group);
     if (type === 'door') index.doorMeshes.push(object as THREE.Mesh);
   });
 
@@ -1813,6 +1885,11 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
 export function refreshSlidingDoorGroup(root: THREE.Group, group: THREE.Group, element: SlidingDoorElement, provider: SceneMaterialProvider = {}): THREE.Group | null {
   if (!group.parent) root.add(group);
   return addSlidingDoorRun(root, element, provider, group);
+}
+
+export function refreshPocketDoorGroup(root: THREE.Group, group: THREE.Group, element: PocketDoorElement, provider: SceneMaterialProvider = {}): THREE.Group | null {
+  if (!group.parent) root.add(group);
+  return addPocketDoorRun(root, element, provider, group);
 }
 
 export type CliBuildReport = SceneBuildReport;

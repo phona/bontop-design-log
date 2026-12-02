@@ -86,7 +86,7 @@ export interface EnvelopeElement {
  * wall_run 也带 points，但它们是窗帘、屏风、半墙，不是开敞边；不按 type 过滤会把它们当成零厚
  * 宿主让房间在那些位置少内收。新类型要显式加进来，不默认放行。
  */
-export const ENVELOPE_OPEN_TYPES: ReadonlySet<string> = new Set(['sliding_door_run']);
+export const ENVELOPE_OPEN_TYPES: ReadonlySet<string> = new Set(['sliding_door_run', 'pocket_door_run']);
 
 export interface ReferenceMap {
   walls?: Record<string, string[] | null>;
