@@ -40,8 +40,11 @@ const ROUTE_C = 'strong-power-living-center';
  * 2026-11-30 阶段 2 几何重标（B2）：w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，B1 把
  * 强电箱重挂到墙南端 along 0.02 → 解算 (10.9255,2.43)；竖井随之由 (11.05,2.98) 改到
  * (10.8655,2.43)（= 10.9255 − 0.06 jog，z 与 from 端点一致，§10.3 R-S3）。
+ * 2026-12-02 强弱电箱北移至岛台处（PR #272）：强电箱沿位 0.02→0.44 → 解算 (10.9255,2.01)；
+ * 竖井随之由 (10.8655,2.43) 改到 (10.8655,2.01)（= 10.9255 − 0.06 jog，z 与 from 端点一致，
+ * §10.3 R-S3；授权为本次北移本身，用户 2026-12-02 明示按抖家图放岛台处）。
  */
-const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.43, y: 0.02 };
+const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.01, y: 0.02 };
 
 function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
@@ -422,11 +425,13 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   assert.equal(noShaft.routes.filter((r) => r.unresolved.length === 0).length, noShaft.routes.length - shaftUsers.length, '其余路由不得被牵连');
   assert.deepEqual(noShaft.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort(), shaftUsers.map((r) => r.id).sort(), '受牵连的须恰好是引用该竖井的路由');
 
-  // (2) 共享轴 z 与落点不一致（2.41 vs 2.43，差 0.020m）。
+  // (2) 共享轴 z 与落点不一致（1.99 vs 2.01，差 0.020m）。
   // 2026-11-30 阶段 2 几何重标：from 端点 panel_strong_entry_left 解算 z 3.00→2.43，
   // 注入的失配值随之由 2.96 改 2.41，保持「差 0.020m」这个反例量级。
+  // 2026-12-02 强弱电箱北移至岛台处（PR #272）：from 端点解算 z 2.43→2.01，
+  // 注入的失配值随之由 2.41 改 1.99，保持「差 0.020m」这个反例量级。
   const staleCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  staleCoord.shafts[0].z = 2.41;
+  staleCoord.shafts[0].z = 1.99;
   const stale = resolveMepRoutes(staleCoord, base.sources);
   for (const id of [ROUTE_C]) {
     const r = routeOf(stale, id);
@@ -478,9 +483,11 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   // 2026-11-30 阶段 2 几何重标：夹具里的强电箱落点同步到新解算值 (10.9255,2.43)
   // （w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，along 0.02），否则
   // from_face_jog 的「竖井 z 须与 from.z 一致」在本夹具里就失配。
+  // 2026-12-02 强弱电箱北移至岛台处（PR #272）：强电箱沿位 0.02→0.44 →
+  // 解算 (10.9255,2.01)，夹具落点同步，否则同上失配。
   const dxfSources = {
     electrical: [
-      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.9255, z: 2.43, height: 1.65 },
+      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.9255, z: 2.01, height: 1.65 },
       { id: 'sock_living_center', room: 'living_dining', type: 'floor_socket', absolute: true, x: 11.0, z: 7.70, height: 0.02 },
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],

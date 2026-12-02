@@ -308,7 +308,11 @@ const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
 const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 2/3.9：重标 + MEP 跟随后的实测现值。ceiling 27 为任务书指定
   // 「不要动」的契约数（floor_branch 试改曾降至 25，已回退方法以保持 27）。
-  ceiling_clearance_unverified: 27,
+  // 2026-12-02 强弱电箱北移至岛台处（PR #272）：ceiling 27→28（+1：strong-power-weakbox
+  // 箱底出线竖直下引段随强电箱/竖井北移（z 2.43→2.01）进入餐厅北服务带
+  // ceiling_dining_north_band footprint，属已登记①类竖直下引末点同类残留；
+  // 上限同步抬至实测值，见 facts.yaml 本契约注释链与 guidance §0）。
+  ceiling_clearance_unverified: 28,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)

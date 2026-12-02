@@ -2,7 +2,7 @@
 
 生成：2026-12-02，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 88 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 90 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -99,8 +99,8 @@
 | living_dining | entry_half_height_cabinet | 1 | 1.46×0.35 | (11.3104, 3.38) / 90° |
 | living_dining | kitchen_island | 1 | 1.64×0.6 | (10.043, 1.957)（解算） |
 | living_dining | stool_round | 2 | 0.34×0.34 | (9.953, 2.457)（解算）；(10.493, 2.457)（解算） |
-| living_dining | dining_table_round | 1 | 1.2×1.2 | (9.863, 3.757)（解算） |
-| living_dining | dining_chair | 4 | 0.45×0.45 | (9.863, 2.907) / 0°（解算）；(10.713, 3.757) / 270°（解算）；(9.863, 4.607) / 180°（解算）；(9.013, 3.757) / 90°（解算） |
+| living_dining | dining_table_round | 1 | 1.35×1.35 | (9.863, 3.837)（解算） |
+| living_dining | dining_chair | 6 | 0.45×0.45 | (9.463, 2.917) / 0°（解算）；(10.263, 2.917) / 0°（解算）；(10.783, 3.837) / 270°（解算）；(9.463, 4.768) / 180°（解算）；(10.263, 4.768) / 180°（解算）；(8.943, 3.837) / 90°（解算） |
 | living_dining | fridge | 1 | 0.833×0.6 | (7.851, 2.117) / 270°（解算） |
 | living_dining | waterbar_low_cabinet_800_preview | 1 | 1.5635×0.42 | (7.678, 3.316) / 90°（解算） |
 | living_dining | mijia_instant_dispenser_s1_preview | 1 | 0.106×0.312 | (7.718, 2.771) / 90°（解算） |

@@ -231,12 +231,14 @@ describe('furniture 解算器 DIMS/support 强制（2026-11-16 DDD 模型约束�
   });
 });
 
-describe('房间相对 7 件（config 集成）：解算值 = 各自房间西北角 + 声明偏移', () => {
-  const SEVEN = [
+describe('房间相对 9 件（config 集成）：解算值 = 各自房间西北角 + 声明偏移', () => {
+  const NINE = [
     'ld.dining_table',
-    'ld.dining_chair_n',
+    'ld.dining_chair_n1',
+    'ld.dining_chair_n2',
     'ld.dining_chair_e',
-    'ld.dining_chair_s',
+    'ld.dining_chair_s1',
+    'ld.dining_chair_s2',
     'ld.dining_chair_w',
     'mb.low_dresser',
     'bnw.bed_150',

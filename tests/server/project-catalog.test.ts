@@ -129,7 +129,7 @@ describe('ProjectCatalog', () => {
     const catalog = ProjectCatalog.load('.');
     const counts = catalog.getFurnishingCounts('living_dining');
     assert.equal(counts.sofa_3seat, 1);
-    assert.equal(counts.dining_chair, 4, '4 placed dining_chair entries derive to count 4 (餐桌横置西北角：南北各2椅)');
+    assert.equal(counts.dining_chair, 6, '6 placed dining_chair entries derive to count 6 (圆桌 Ø1.35m 配 6 椅，2026-12-02：南北各 2 椅 + 东西各 1 椅)');
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
