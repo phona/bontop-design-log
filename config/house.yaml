@@ -596,15 +596,15 @@ furnishings:
     - { type: fridge, id: ld.fridge, support: { kind: floor }, wall: w_gbath_east, wall_side: east, along: 0.76, wall_clearance: 0.0425, rotation: 270 }
     # 2026-10-16 水吧V2候选柜：独立低柜800W×420D×850H，中心(7.43,3.87)，rotation=90、正面朝东；AABB x[7.22,7.64]/z[3.47,4.27]。
     # 以当前850mm名义带复核后收为800mm外宽，给冰箱南缘和墙段端部留几何缓冲；这些不是厂家安装净距。
-    # 2026-12-02 业主：餐边柜延伸到走廊。实测现中心 (7.678,3.001)、AABB z[2.601,3.401]（上两行旧中心/AABB 为 2026-10-16 旧值、已随 11-30 重标北移）；北缘不动 z=2.601（距冰箱南缘 2.534 留 67mm 缓冲），南缘延至走廊北缘 z=5.51（w_st_partition 中线）；宽 0.80→2.909、中心 z 3.001→4.0555（锚点 offset z 0.8835→1.938）；饮水机/咖啡机锚点同步补偿、位置不动。类型名 800 为名义宽，行内 width 覆盖。
-    - { type: waterbar_low_cabinet_800_preview, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1725, z: 1.938 } }, rotation: 90, width: 2.909 }
+    # 2026-12-02 业主：餐边柜改成 1.4m，从走廊边缘处开始延伸到原来的地方。北缘到走廊北缘 z=5.51（w_st_partition 中线），南缘到 z=4.11；宽 1.4、中心 z 4.81（锚点 offset z 1.938→2.6925）。注意：1.4m 自走廊起算到不了原柜位置（原柜 z[2.601,3.401]），南缘 z=4.11 与原柜北缘 z=2.601 之间留空 1.509m、与原柜南缘 z=3.401 之间留空 0.709m；咖啡机/饮水机跟到新柜北端（距北缘 0.17m/0.53m，与原柜相对位置一致）。此前 2.909m 通长版（2026-12-02 上午）作废。
+    - { type: waterbar_low_cabinet_800_preview, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1725, z: 2.6925 } }, rotation: 90, width: 1.4 }
     # 米家即热饮水机S1按业主尺寸312×106×280mm落台，面朝东；顶部y=1.13m。设备脚下台面y=0.85m。
     # 2026-10-17 V6（官方三视图修正，DEC-2026-10-17-R11）：出水腔在106mm窄面，312长轴转为东西向
     # （local +z=东=出水腔，local -z=西=水箱端）；中心西移 x7.50→7.47 使机身x[7.314,7.626]整体落在
     # 台面x[7.22,7.64]内，接水盘前缘与包络东缘平齐不悬挑。z=3.64与rotation=90保持不变。；#98 Tier 2 anchor 相对水吧柜（柜面物；家具 mount 仅支持 robot_bay/vanity 槽位，countertop 槽位无额外语义，沿用 anchor）
-    - { type: mijia_instant_dispenser_s1_preview, id: ld.dispenser_s1, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.04, z: -1.2845 } }, rotation: 90 }
+    - { type: mijia_instant_dispenser_s1_preview, id: ld.dispenser_s1, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.04, z: 0.53 } }, rotation: 90 }
     # 同一台EM450从厨房移至餐厅候选位，按220×285×305mm，面朝东；底面y=0.85m、顶面y=1.155m。未新增第二台。；#98 Tier 2 anchor 相对水吧柜，同上
-    - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: -0.9245 } }, rotation: 90 }
+    - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: 0.17 } }, rotation: 90 }
   kitchen:
     # 3D 用显式柜体段：北墙玻璃幕只做落地柜+台面；东墙实体墙承载灶台与烟机；冰箱已移至客餐厅候选位。
     # 北墙 run 拆两段留洗碗机位 x∈[8.50,9.10]（2026-08-23；紧贴水槽柜 x≥9.10 西侧，上下水就近；
