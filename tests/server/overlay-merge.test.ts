@@ -352,6 +352,22 @@ elements:
     assert.equal(door, undefined);
   });
 
+  it('entry garden railing covers the north and west edges as one continuous run', () => {
+    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const elements = mergeSceneElements(layout.walls as WallSegment[], parseOverlayFiles());
+    const railing = elements.find((element) => element.id === 'entry_garden_nw_railing');
+    assert.ok(railing && railing.type === 'railing_run');
+    if (railing?.type !== 'railing_run') return;
+    assert.equal(railing.height, 1.0);
+    assert.deepEqual(railing.points, [
+      { x: 15.5555, z: -1.315 },
+      { x: 11.5105, z: -1.315 },
+      { x: 11.5105, z: 2.155 },
+    ]);
+    assert.ok(!elements.some((element) => element.type === 'wall'
+      && (element.id === 'w_ent_north_railing' || element.id === 'w_ent_west_railing')));
+  });
+
 
   it('accepts floor_region and bay_sill in overlay', () => {
     const cfg = parseOverlay(`

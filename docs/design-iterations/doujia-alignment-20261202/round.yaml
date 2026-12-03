@@ -443,6 +443,18 @@ review:
   state: decision_brief_frozen
   delivery_ready: false
   validation:
+    entry_garden_west_railing:
+      recorded_at: '2026-12-03'
+      change: "入户花园西侧补 1.0m 高栏杆，北西两段合并为连续 L 形"
+      geometry_delta: "新增 3.47m（x=11.5105，z=-1.315..2.155）；北+西总长 7.515m"
+      acceptance_view: "业主截图同一总览视角：西侧栏杆与北侧在西北角连续相接"
+      gate_visual: CLEAR
+      browser_evidence_status: not_captured_browser_control_unavailable
+      targeted_test:
+        command: npx tsx --test tests/server/overlay-merge.test.ts
+        result: PASS
+        output: 30 tests / 30 pass / 0 fail；新增用例先红后绿。
+      validation_note: "全量门禁存在既有或并行未提交改动导致的失败；本次栏杆用例通过，render facts 与 schedule 视图已重生成。"
     commands_run:
       - command: sha256sum survey/doujia-701-20261130/*
         result: PASS

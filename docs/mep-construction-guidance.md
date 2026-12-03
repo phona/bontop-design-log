@@ -66,7 +66,7 @@
 
 ### 2.3 幕墙/窗带（禁挂、禁穿孔、禁开槽）
 
-w_mb_south / w_st_south / w_liv_south / w_be_south（南面全链）、w_west_*（西外框含弧段）、w_bath_north / w_nw_north（北面幕墙段）、w_ent_north_railing（栏杆）。与 `config/layout/model-geometry.yaml` 墙条目的 `suppressed` 属性一致（2026-11-07 issue #98 第三阶段 S3 起 suppress 住在这里，replacement 指向 `config/model/envelope/openings.yaml` 的 curtain_run/railing_run；原 overlay.yaml 顶层 suppress 清单与 spatial-validation.yaml 的 overlay_replacements 镜像表已删）。
+w_mb_south / w_st_south / w_liv_south / w_be_south（南面全链）、w_west_*（西外框含弧段）、w_bath_north / w_nw_north（北面幕墙段）、w_ent_north_railing / w_ent_west_railing（入户花园北西两侧栏杆）。与 `config/layout/model-geometry.yaml` 墙条目的 `suppressed` 属性一致（2026-11-07 issue #98 第三阶段 S3 起 suppress 住在这里，replacement 指向 `config/model/envelope/openings.yaml` 的 curtain_run/railing_run；原 overlay.yaml 顶层 suppress 清单与 spatial-validation.yaml 的 overlay_replacements 镜像表已删）。
 
 ### 2.4 新建隔墙（图上不存在，由施工做法决定）
 

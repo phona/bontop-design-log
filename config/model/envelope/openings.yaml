@@ -74,12 +74,12 @@ elements:
     height: 1.0
     join: continuous
 
-  # 入户花园北边栏杆（z=0 开放边）
-  - id: entry_garden_north_railing
+  # 入户花园北边 + 西边连续 L 形栏杆（北侧开放边与西侧开放边）
+  - id: entry_garden_nw_railing
     type: railing_run
-    wall: w_ent_north_railing
+    walls: [w_ent_north_railing, w_ent_west_railing]
     height: 1.0
-    join: butt
+    join: continuous
 
   # 厨房北墙玻璃幕墙：CW 2575（参照 g_north_kitchen，玻璃中线 Z=−190、厚 380、内脸 Z=0，
   # X 7040..10625）。2026-11-30 阶段 2 重标：幕墙挂回 w_kit_north（厨房北墙线 Z=−190）；
