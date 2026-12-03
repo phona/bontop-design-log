@@ -1913,6 +1913,7 @@ export class HouseScene implements SceneApi {
   setMepCoordinationVisible(visible: boolean): void {
     this.mepRenderer.setVisible(visible);
     this.setPumpReserveInspectionVisible(visible || this.mepOverviewState !== undefined);
+    this.setWaterEntryInspectionVisible(visible || this.mepOverviewState !== undefined);
     this.requestRender();
   }
 
@@ -1975,6 +1976,18 @@ export class HouseScene implements SceneApi {
     }
   }
 
+  /** 入户阀件锚点只在 MEP 检视层显示；正常 3D 不画成实体设备箱。 */
+  private setWaterEntryInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'water-entry') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'water-entry') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
+  }
+
   setMepLayerVisible(layer: import('@shared/mep-hvac-coordination-schema').MepRoute['layer'], visible: boolean): void {
     this.mepRenderer.setLayerVisible(layer, visible);
     this.requestRender();
@@ -2002,7 +2015,7 @@ export class HouseScene implements SceneApi {
       this.ceilingRaycast = this.ceilingMeshes.map((mesh) => mesh.raycast);
       this.ceilingMeshes.forEach((mesh) => { mesh.raycast = () => undefined; });
       this.infrastructureMeshes.forEach((mesh) => {
-        if (mesh.userData?.inspectionLayer === 'pump-reserve') return;
+        if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
         mesh.visible = true;
         this.batcher?.setUnitVisible(mesh, true);
       });
@@ -2024,7 +2037,7 @@ export class HouseScene implements SceneApi {
         });
         this.ceilingRaycast = [];
         this.infrastructureMeshes.forEach((mesh) => {
-          if (mesh.userData?.inspectionLayer === 'pump-reserve') return;
+          if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
           mesh.visible = state.infrastructure;
           this.batcher?.setUnitVisible(mesh, state.infrastructure);
         });
@@ -3240,6 +3253,7 @@ export class HouseScene implements SceneApi {
       toilet: '马桶',
       shower: '淋浴',
       drain: '地漏',
+      water_supply: '入户阀件锚点',
       pump_reserve: '增压泵预留位',
       washer: '洗衣机给排水',
       ceiling_light: '吸顶灯',

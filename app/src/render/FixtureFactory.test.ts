@@ -254,6 +254,19 @@ describe('kitchen cabinet runs', () => {
     }
   });
 
+  it('keeps water_supply as a hidden neutral inspection wireframe', () => {
+    const fixture = buildFixture('water_supply')!;
+    expect(fixture.children).toHaveLength(1);
+    const wire = fixture.children[0] as THREE.Mesh;
+    expect(wire.userData).toMatchObject({
+      part: 'water-entry-valve-anchor',
+      inspectionLayer: 'water-entry',
+      inspectionVisibleOnly: true,
+    });
+    expect(wire.visible).toBe(false);
+    expect((wire.material as THREE.MeshStandardMaterial).wireframe).toBe(true);
+  });
+
   it('builds the frozen water heater at bottom 1.07m and top 1.41m', () => {
     const heater = buildFixture('water_heater')!;
     heater.updateMatrixWorld(true);

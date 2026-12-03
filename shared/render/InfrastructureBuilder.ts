@@ -302,6 +302,7 @@ function buildPlumbing(point: PlumbingPoint, pointWalls: ReadonlyMap<string, Poi
   }
   if (diagnostic !== undefined) return { model: null, diagnostic };
   const pumpReserve = point.type === 'pump_reserve';
+  const waterEntry = point.type === 'water_supply';
   model.userData = metadata(point, 'plumbing', {
     placementHeight,
     heightMeaning: point.type === 'shower' ? 'finished_floor_to_shower_head' : pumpReserve ? 'reserve_envelope_center_elevation' : 'fixture_origin_elevation',
@@ -312,8 +313,14 @@ function buildPlumbing(point: PlumbingPoint, pointWalls: ReadonlyMap<string, Poi
       inspectionVisibleOnly: true,
       dimensions: { width: 0.30, height: 0.20, depth: 0.25 },
     } : {}),
+    ...(waterEntry ? {
+      label: '入户阀件锚点',
+      inspectionLayer: 'water-entry',
+      inspectionVisibleOnly: true,
+      dimensions: { width: 0.40, height: 0.50, depth: 0.18 },
+    } : {}),
   });
-  if (pumpReserve) model.visible = false;
+  if (pumpReserve || waterEntry) model.visible = false;
   model.name = String(model.userData.objectId);
   model.traverse((child) => {
     if (child === model) return;

@@ -757,6 +757,39 @@ describe('HouseScene', () => {
     expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(reserve, false);
   });
 
+  it('shows the water entry anchor only while an MEP inspection layer is active', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    const anchor = new THREE.Group();
+    anchor.userData = { inspectionLayer: 'water-entry', inspectionVisibleOnly: true };
+    anchor.visible = false;
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    wire.userData = { inspectionLayer: 'water-entry', inspectionVisibleOnly: true };
+    wire.visible = false;
+    anchor.add(wire);
+    scene.infrastructureMeshes = [anchor];
+    scene.batcher = { setUnitVisible: vi.fn() };
+    scene.mepRenderer = { setVisible: vi.fn() };
+    scene.requestRender = vi.fn();
+    scene.rooms = { kitchen: { name: '厨房' } };
+
+    scene.setMepCoordinationVisible(true);
+    expect(anchor.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(anchor, true);
+
+    scene.mepOverviewState = {};
+    scene.setMepCoordinationVisible(false);
+    expect(anchor.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+
+    scene.mepOverviewState = undefined;
+    scene.setMepCoordinationVisible(false);
+    expect(anchor.visible).toBe(false);
+    expect(wire.visible).toBe(false);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(anchor, false);
+    expect((scene as any).objectDisplayName('plumbing:water_entry', 'plumbing', 'kitchen', 'water_supply')).toContain('入户阀件锚点');
+  });
+
   it('should initialize', () => {
     const canvas = {
       addEventListener: vi.fn(),

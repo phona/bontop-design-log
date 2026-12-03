@@ -24,7 +24,7 @@ export interface ElectricalPoint {
 export interface PlumbingPoint {
   id: string;
   room: string;
-  type: 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'pump_reserve';
+  type: 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'water_supply' | 'pump_reserve';
   x: number;
   z: number;
   height?: number;

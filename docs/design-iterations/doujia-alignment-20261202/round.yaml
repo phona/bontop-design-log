@@ -1044,6 +1044,32 @@ review:
         - command: npm run ci:verify-all
           result: FAIL_1_BASELINE_OUTSIDE_SCHEDULE
           output: 实际失败3条/基线1条；基线外2条为verify-facts与verify-schedule墙砖量parity，verify-mep为既有基线。
+    water_entry_render_semantics:
+      recorded_at: '2026-12-03'
+      change: "保留 water_entry 的 stable id/type/坐标与 5 条给水路线；正常 3D 不再画实体水表箱或常驻 faucet 标注，仅在 MEP 检视层显示 0.40×0.50×0.18m 中性线框阀件锚点"
+      geometry_delta: "实体表箱 4 件→中性线框 1 件；正常 3D 可见性 true→false；MEP 检视可见性 false→true"
+      acceptance_view: "原业主截图厨房入口机位；正常 3D 应无灰盒，机电总览仅见线框锚点"
+      gate_visual: CLEAR
+      browser_evidence: [tmp/capture/water-entry-closeup-final3-20261203.png, tmp/capture/water-entry-closeup-mep-20261203.png]
+      browser_evidence_status: captured_same_closeup_normal_and_mep_not_site_accepted
+      targeted_test:
+        command: npx tsx --test tests/server/shared/infrastructure-builder.test.ts
+        result: PASS
+        output: 9 tests / 9 pass / 0 fail；新增 water_supply 隐藏线框用例通过。
+      app_targeted_test:
+        command: cd app && npx vitest run src/render/FixtureFactory.test.ts src/scene/HouseScene.test.ts src/render/AnnotationRenderer.test.ts
+        result: PASS
+        output: 3 files / 132 tests 全部通过。
+      full_validation:
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 检查通过。
+        - command: npm run test:app
+          result: PASS
+          output: 88 files / 984 tests 全部通过。
+        - command: npm run test:server
+          result: FAIL_UNRELATED_4
+          output: "2094 tests / 2090 pass / 4 fail；失败为 masonry-quotes 2 条、mep-guidance-baseline 1 条、penetration 门扇碰撞 1 条，均不涉及 water_supply 渲染或显隐。"
     historical_open_state_validation:
       status: superseded
       superseded_by: pocket-door-jamb-casings-20261203
