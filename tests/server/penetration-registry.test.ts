@@ -274,6 +274,19 @@ describe('furniture vs door openings', () => {
     assert.equal((issues[0].evidence as { opening?: string }).opening, 'd_test');
   });
 
+  it('ignores furniture entirely outside the wall thickness even inside the expanded jamb rectangle', () => {
+    const walls = [{
+      ...wall('w_test', 0, 0, 3, 0),
+      openings: [{ id: 'd_test', type: 'pocket_door', x: 1.5, z: 0, width: 0.9, height: 2.1 }],
+    }];
+    const issues = validateFurnitureOpenings({
+      walls: walls as never,
+      furniture: [entry('furniture:room:pocket_door_appliance_cabinet:0', 'pocket_door_appliance_cabinet', 0, 2.0, 1.2, 1.8, 0.08, 0.43)],
+      source: 'test',
+    });
+    assert.equal(issues.length, 0, '墙盒外家具不占用洞口清宽；expanded rect 不能单独判挡门');
+  });
+
   it('ignores objects above the passage clear height, below the floor and windows', () => {
     const walls = [{
       ...wall('w_test', 0, 0, 3, 0),
