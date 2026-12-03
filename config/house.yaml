@@ -291,7 +291,7 @@ rooms:
   - name: "客卫"
     id: "guest_bath"
     type: "private"
-    # 2026-10-07 业主终裁：客卫饰面改"带+漆"——湿区（淋浴）砖到顶 2.65、马桶区/开放洗漱区 0.30m 砖带 +
+    # 2026-10-07 业主终裁：客卫饰面改"带+漆"——湿区（淋浴）砖到顶 2.65、马桶区/台盆区 0.30m 砖带 +
     # 上部乳胶漆，台盆后 0.77→1.10 防溅带（见 model-geometry 墙条目 finish.tile_bands / paint_bands）；前置北墙外窗已定，暗卫漆面风险解除。
     wall_finish: "paint"
     needs_waterproof: true
@@ -301,14 +301,14 @@ rooms:
     area: 4.5213
     status: "design"
     orientation: "内"
-    notes: "镜像 model-geometry（x=5.69..7.50，z=1.2575..4.04；内卫 z 1.36..3.64、深 2.28m，南侧 3.64..4.04 为入口前室（深 0.40m）；东墙线 2026-11-26 量房改至 7.50，R04 的 7.20 作废）；南墙 w_gbath_south 位于 z=3.64（上为无门扇垭口 open_gbath_inner），南缘入口墙 w_gbath_south_entry 位于 z=4.04（挂外门 d_gbath，2026-11-27 业主裁定移至开发商门洞）。东西两侧实体延伸墙至 z=4.04。2026-11-27 业主裁定放弃干湿分离：洗手台移入内卫、贴南墙内侧东段（0.69×0.30m 窄深柜，见 gbath.vanity），南侧只作入口前室。内卫由南至北为马桶区→淋浴区，z≈2.80 整面固定玻璃屏分隔（DEC-2026-09-07-054：无门，西端 x[5.60,6.30] 为 0.70m 开敞入口，降成本并免门铰链/密封条水垢维护，淋浴区不作完全封闭）；马桶实际模型 AABB 置于隔断南侧并由南墙外门洞西移避让。各墙体材质待量房确认。"
+    notes: "镜像 model-geometry（墙中线 x=5.7504..7.4005、z=1.3575..4.0975；扣墙厚后净空约 x=5.8154..7.2930、z=1.4850..4.0400）。客卫为一整间，旧 w_gbath_south / open_gbath_inner 已删。2026-12-03 业主裁定：洗手台与镜柜移到东墙南段（0.69×0.30m 窄深柜，见 gbath.vanity），保留南墙 0.865m 内开门、马桶与花洒；台盆不再放南墙东段，消除柜体侵入东墙。业主复核后进一步缩小淋浴区：花洒/地漏北移到 z=2.00，固定玻璃屏北移到 z=2.35，湿区净深约 0.865m、名义面积约 1.28㎡；屏东端接东墙完成面、西端保留 0.70m 开敞入口，无玻璃门。各墙体材质待量房确认。"
     doors:
-      - width: 0.70
-        position: "南侧外门：过道连接，内开（d_gbath，洞口 x[5.815,6.680]，2026-11-27 业主裁定移至开发商门洞 z=4.04 南缘入口墙；门扫掠距洗手台约 0.12m，M3 已结）"
+      - width: 0.865
+        position: "南侧外门：过道连接，内开（d_gbath，洞口 x[5.8154,6.6804]，中线 z=4.0975；门扇扫掠东界 x=6.6804，距东墙台盆柜前缘约 0.293m）"
     furniture_concept:
-      - "洗手台已移入客卫内、贴南墙内侧东段（0.69×0.30m 窄深柜，2026-11-27 干湿分离放弃后改位；机器人泊位随之取消，见 gbath.robot_dock）"
-      - "南段马桶靠东墙，中心约 x=6.90,z=3.05，rotation=270（坐东朝西）；真实模型 AABB x[6.675,7.225]、z[2.85,3.25]，北缘距横向隔断 z=2.80 为0.05m，东缘距东墙西完成面约0.22m，完全位于隔断南侧（2026-11-26 量房：马桶东移 0.15m 避门扫掠；东墙线改至 7.50）"
-      - "北端淋浴区，花洒挂东墙坐东朝西，约 z=2.30~2.75；横向玻璃屏 z≈2.80 整面固定玻璃（DEC-2026-09-07-054 无门），西端为 0.70m 开敞入口"
+      - "洗手台与镜柜挂东墙西脸南段，台盆轴线 z=3.655；柜体 0.69×0.30m，镜柜 0.66×0.14×0.90m；机器人泊位已迁厨房西北柜东端，不再占客卫柜"
+      - "南段马桶靠东墙，中心约 x=6.90,z=2.83，rotation=270（坐东朝西）；真实模型 AABB x[6.675,7.225]、z[2.63,3.03]，在玻璃屏 z=2.35 与台盆柜北缘 z=3.31 之间居中，南北净距各约0.28m"
+      - "北端淋浴区，花洒挂东墙坐东朝西，z=2.00；横向玻璃屏 z=2.35，x=6.5154..7.2930，西端为 0.70m 开敞入口"
 
   - name: "生活阳台"
     id: "balcony"
@@ -660,26 +660,22 @@ furnishings:
     - { type: towel_set, id: mbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_west_ap, wall_side: east, rotation: 0, along: 0.37, wall_clearance: 0.04 } # 暂定：来自 vanity/plumbing anchor 的设计位置，待量房确认；2026-11-27 盲审漂移修复：沿位 0.13→2.17（墙重分后 0.13 落 z=0.19，复位至淋浴旁 z≈2.23）。2026-11-30 阶段 2 重标：主卫西墙由 w_west_lower（z 0.06..2.655，主卧西玻璃南段）改为 w_west_ap（z 2.55..−0.27，中线 x 0→0.1205、厚 0.12→0.238）；宿主墙改挂 w_west_ap，along 2.17→0.37 = 保持「距主卫西南角（南墙北完成面 2.55）0.365m」的原设计距（旧沿位 2.17 距旧墙南端 2.655 为 0.425m，扣除旧墙厚半值即 0.365m），仍在淋浴旁；AABB x[0.400,0.440] z[2.04,2.32]
     - { type: exhaust_fan, id: mbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 1.00, z: 1.8375 }                # DEC-019 湿区中心吊顶，避开内开门扇扫掠区；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主。2026-11-30 阶段 2 重标：主卫南墙中线 z 2.655→2.6025（北移 52.5mm），风机 AABB 南缘随北移 0.05m（2.64→2.59）保持「距房界 15mm」原净空；x 不变仍在淋浴区（贴砖带 w_mbath_south [0,0.98] = x 0.18..1.16）上方；AABB x[0.85,1.15] z[2.29,2.59]。2026-12-02 设计移墙：主卫南墙中线 2.6025→2.0025（北移 600mm），风机随北移至 z=1.8375，AABB x[0.85,1.15] z[1.6875,1.9875]，南缘距新房界（2.0025）15mm 原净空不变；x 不变
   guest_bath:
-    # 2026-11-27 干湿分离放弃：vanity 由南侧开放洗漱区（w_gbath_east_open_vanity，0.515m 墙放不下 0.69m 柜）
-    # 移入内卫南墙内侧东段（w_gbath_south 北脸，沿位 1.335，柜沿墙 x 6.68..7.37）；正面朝北，rotation=180。
-    # 柜深 0.50→0.30（起算面为墙北完成面 z=3.58，至马桶南缘仅 0.33m，0.35 深侵马桶 0.02m；0.30 深留 0.03m 缝）；台盆与墙面龙头共用中心线
-    # （龙头挂墙不挂柜，见 config/plumbing.yaml faucet_gbath_vanity）。柜体分割数值只在条目 vanity_layout 声明
-    # （3D FixtureFactory.buildVanity、DXF 外框共用同一份；FURNITURE_DIMS 不再存副本）。
-    # robot_bay 字段为 schema 必填保留，但仓深随柜深收为 0.30、基站（410×433×280mm）已放不进——泊位取消，
-    # 见 gbath.robot_dock（2026-11-27 业主裁定泊位落厨房西墙北段，见该条）。原 DEC-2026-11-05-R5 的北端机器人仓 + 南端抽屉分割作废。
-    # DEC-2026-09-09-R7 柜深 0.40→0.50 全藏基站的口径随本次收窄作废。
-    # 2026-11-27 业主裁定接受窄深柜 0.69×0.30m + 小尺寸台盆，blocker 关闭；反转条件：如果现场发现小台盆没法用，柜子不要、只挂小台盆。robot_bay 字段仍按现有口径保留（基站已落厨房北墙西北柜东端，不再占这个柜）。
-    # 2026-11-30 阶段 2 重标：客卫在参照里是一整间（矩形 x 5.7504..7.4005 × z 1.3575..4.0975），旧「内卫 + 0.40m 前室」读法作废——内卫南墙 w_gbath_south 与垭口 open_gbath_inner 已删，台盆柜改挂客卫南墙（门墙）w_gbath_south_entry 北脸；along 1.335→1.29：宿主墙西端 5.69→5.7504，沿位按「台盆与墙面龙头共用中心线」取 1.29（与 plumbing.yaml faucet_gbath_vanity / electrical.yaml sock_gbath_vanity(_2) 的台盆轴线 1.29 同一值，柜西缘 6.695 距 d_gbath 门扇扫掠（铰链 (5.815,4.098) 东+北向 r=0.865）仍有约 7mm 净空——比 2026-11-27 摆位时的 2mm 略宽）；墙厚 0.12→0.115、中线 z 3.64→4.0975，柜背贴完成面（clearance 0）。防溅贴砖带 walltile_gbath_south_vanity_splash 已由几何员改挂同墙 along [0.93,1.65]，正覆盖本柜 footprint x[6.695,7.385] 并各延 15mm。
-    - { type: vanity, id: gbath.vanity, support: { kind: floor }, wall: w_gbath_south_entry, wall_side: north, rotation: 180, along: 1.29, wall_clearance: 0.0, vanity_layout: { width: 0.69, depth: 0.30, height: 0.75, robot_bay_width: 0.50, robot_bay_clear_width: 0.46, panel_thickness: 0.02 } }
+    # 2026-12-03 业主裁定：台盆/镜柜由南墙东段移到东墙南段，保留 0.69×0.30m 窄深柜。
+    # 旧南墙位的门东框→东墙完成面净跨仅 0.6126m，0.69m 柜实际侵入东墙约 92mm，作废。
+    # 新位挂 w_gbath_east 西脸、rotation=270、along=2.2975：中心 (7.143,3.655)，
+    # 柜体 AABB x[6.993,7.293]/z[3.31,4.00]；含前伸把手后 x≈6.973，距门扫掠东界 6.6804 约 0.293m。
+    # 柜北缘 z=3.31 与马桶南缘 3.03 净距约 0.28m；镜柜同轴，保留 0.66×0.14×0.90m。
+    # vanity_layout 的 robot_bay 字段为 schema/几何兼容保留，现按通用储物区描述；机器人已落厨房西北柜东端。
+    - { type: vanity, id: gbath.vanity, support: { kind: floor }, wall: w_gbath_east, wall_side: west, rotation: 270, along: 2.2975, wall_clearance: 0.0, vanity_layout: { width: 0.69, depth: 0.30, height: 0.75, robot_bay_width: 0.50, robot_bay_clear_width: 0.46, panel_thickness: 0.02 }, note: "2026-12-03 业主裁定移东墙南段；旧南墙位因 0.69m 柜侵入东墙作废。现场复尺若东墙净跨、平整度或马桶南缘位置变化，按实测重算 along 并复核柜—马桶/门扫掠净距。" }
     - { type: faucet }
-    - { type: toilet, id: gbath.toilet, support: { kind: floor }, x: 6.90, z: 3.05, rotation: 270 }      # 2026-08-29 修正：靠东墙坐东朝西；真实模型 AABB x[6.675,7.225]、z[2.85,3.25]，完全位于玻璃隔断南侧且不越东墙；南门洞西移后避让 d_gbath 内开扫掠；#98 Tier 3 保持绝对——卫浴器具：马桶中心 (6.90,3.05)（2026-11-26 量房：东移 0.15m 避 d_gbath 门扫掠）；给水点 toilet_gbath 挂东墙、沿位 0.65（z=3.05）与马桶中心 z 对齐，马桶 x 向东移 0.15m 不影响墙挂水点，无需同移（2026-11-27 盲审 M13：原『待同移 0.15m』为误读，见 plumbing.yaml）；排污口（坑距）未定（pending-site-data #31），未与立管/排污点绑定；不锚墙/家具
+    - { type: toilet, id: gbath.toilet, support: { kind: floor }, x: 6.90, z: 2.83, rotation: 270 }      # 2026-12-03 业主要求北移并居中：中心 (6.90,2.83)，AABB x[6.675,7.225]、z[2.63,3.03]；位于玻璃屏 z=2.35 与台盆柜北缘 z=3.31 之间，南北净距各约0.28m。给水点 toilet_gbath 与插座 sock_gbath_toilet 随至东墙沿位 1.4725；排污口/坑距仍未定，不锚墙/家具。
     - { type: shower_set }
-    - { type: exhaust_fan, id: gbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 6.35, z: 2.45 }                # 北侧淋浴区吊顶；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主
-    - { type: mirror_cabinet_gbath, id: gbath.mirror_cabinet, support: { kind: wall, bottom: 1.10 }, wall: w_gbath_south_entry, wall_side: north, rotation: 180, along: 1.29, wall_clearance: 0.0 } # 2026-11-27 干湿分离放弃后随台盆移入内卫南墙内侧（对齐台盆轴线，镜 0.66m 沿墙 x 6.96..7.62、y[1.10,2.00]）；原东侧开放区位（w_gbath_east_open_vanity）作废。2026-11-30 阶段 2 重标：宿主墙 w_gbath_south 已删，随台盆改挂 w_gbath_south_entry 北脸、along 1.335→1.29（与 vanity / faucet_gbath_vanity 同台盆轴线，镜中心对盆心）；镜柜（0.70×0.90×0.14）候选未冻结；顶柜/层板暂不做（业主定"先一"）。挂在 placed 末尾，保持 vanity:0/toilet:1/exhaust_fan:2 的 GLB 节点序号不变。结构真值待 pending #76 量房
-    # 2026-11-27 业主裁定撤电热毛巾架：客卫有窗通风好，电热架多余；改普通毛巾架落淋浴区西墙
-    # （w_gbath_west 东脸，沿位 1.25，z≈2.61，淋浴入口旁、洗完伸手可及；不在马桶上方、不挡门与门开关；沿位由 1.30 北移 0.05m——原位东南角距门扇铰点 0.845m 小于门宽 0.865m，门扇扫掠会擦到，北移后距铰点 0.895m、净空 30mm）。
+    - { type: exhaust_fan, id: gbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 6.35, z: 2.00 }                # 北侧缩小后的淋浴区吊顶；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主
+    - { type: mirror_cabinet_gbath, id: gbath.mirror_cabinet, support: { kind: wall, bottom: 1.10 }, wall: w_gbath_east, wall_side: west, rotation: 270, along: 2.2975, wall_clearance: 0.0 } # 2026-12-03 随台盆移东墙南段：中心 (7.223,3.655)，沿墙 z[3.325,3.985]；与台盆共用轴线。镜柜 0.66×0.14×0.90m 候选未冻结；顶柜/层板暂不做（业主定“先一”）。旧南墙位 x[6.7104,7.3704] 作废。
+    # 2026-11-27 业主裁定撤电热毛巾架：客卫有窗通风好，电热架多余；改普通毛巾架落淋浴区西墙。
+    # 2026-12-03 淋浴区缩小后随湿区北移：w_gbath_west 东脸沿位 0.8425（z=2.20），仍在屏北侧淋浴入口旁。
     # 电热架插座 sock_gbath_towel 同批删除，dedicated_bath_heater_gbath 回路改终浴霸。
-    - { type: towel_set, id: gbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_gbath_west, wall_side: east, rotation: 0, along: 1.25, wall_clearance: 0.04 }
+    - { type: towel_set, id: gbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_gbath_west, wall_side: east, rotation: 0, along: 0.8425, wall_clearance: 0.04 }
   balcony:
     # 洗烘叠放贴西墙（给水 faucet_balcony_washer / 墙排 drain_balcony_washer / 插座 sock_balcony_washer 均在 w_balc_west z=1.5）
     - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.10, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；2026-12-02 南移0.60m避阳台门90°扫掠与东向0.50m开门包络，机身/门包络均零命中；给水/墙排/插座同量南移，待SKU复核

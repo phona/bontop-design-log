@@ -53,33 +53,29 @@ test('finish-scope：C18 后的 stale 挡水条已删除，厨房东墙只剩整
 });
 
 test('finish-scope：height 字段是顶面标高不是高度（回归测试）', () => {
-  // walltile_gbath_south_vanity_splash: bottom 0.77 / height 1.10，reason 写「0.77 台面 → 1.10 镜柜下沿」
+  // walltile_gbath_east_vanity_splash: bottom 0.77 / height 1.10，reason 写「0.77 台面 → 1.10 镜柜下沿」
   // 若按 bottom+height 算成 [0.77,1.87]，竖向重叠会从 0.33 变 1.10——曾在这里算错。
-  // 2026-11-27 干湿分离放弃后台盆移入内卫南墙，防溅带由 w_gbath_east_open_vanity 迁至
-  // w_gbath_south（沿 [0.99,1.68]），竖向数不变；东墙只剩 0.30m 墙裙 + 一段漆到顶，
-  // 上下两段漆合并为一段。南墙暂无漆声明（内隔墙双脸待 paint-scope 支持后增补）。
-  // 2026-11-30 阶段 2 几何重标：客卫合并成一整间，旧内卫南墙 w_gbath_south 与开放洗漱区
-  // 短墙 w_gbath_east_open_vanity 已删——防溅带改挂客卫南缘门墙 w_gbath_south_entry
-  // （沿 [0.93,1.65]），东墙漆带合并为单段 paint_guest_bath_w_gbath_east（bottom 0.30 / top 2.80）。
+  // 2026-12-03 台盆移东墙南段：防溅带随墙迁到 w_gbath_east 沿 [1.9525,2.6425]；
+  // 东墙马桶区漆带 bottom 0.30，台盆区防溅带以上漆带 bottom 1.10，两段互斥；2026-12-03 淋浴缩小后马桶区漆带北界随之一并北移。
   const input = buildInput();
-  const splash = input.walls.find((w) => w.id === 'walltile_gbath_south_vanity_splash');
+  const splash = input.walls.find((w) => w.id === 'walltile_gbath_east_vanity_splash');
   assert.ok(splash, '台盆防溅带声明必须存在');
+  assert.equal(splash.wall, 'w_gbath_east');
+  assert.deepEqual(splash.along, [1.9525, 2.6425]);
   assert.equal(splash.bottom, 0.77);
   assert.equal(splash.top, 1.1, 'height 是顶面标高：top 必须等于 1.10，不是 0.77+1.10=1.87');
   const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east');
-  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_upper');
-  assert.ok(lower, '客卫东墙只剩一段漆到顶');
+  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_vanity_above');
+  assert.ok(lower, '客卫东墙马桶区漆带必须存在');
+  assert.deepEqual(lower.along, [0.8425, 1.9525]);
   assert.equal(lower.bottom, 0.30);
   assert.equal(lower.top, 2.80);
-  assert.equal(upper, undefined, '上下两段漆已合并，上段声明不再存在');
-  // 开放洗漱区短墙 w_gbath_east_open_vanity 已删；B4 把该段漆带改挂到存活的 w_gbath_east 上
-  // （id 保留 _open_vanity_lower 后缀，along 随新墙线重算为 [2.2825,2.6825]），是合法声明，
-  // 不得误删——这里改为断言它确实改挂了存活墙。
-  const movedLower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower');
-  assert.ok(movedLower, '开放洗漱区东墙漆带必须仍存在（改挂存活墙）');
-  assert.equal(movedLower.wall, 'w_gbath_east');
-  assert.deepEqual(movedLower.along, [2.2825, 2.6825]);
-  assert.equal(input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_upper'), undefined, '上段声明仍不存在');
+  assert.ok(upper, '客卫东墙台盆区防溅带以上漆带必须存在');
+  assert.deepEqual(upper.along, [1.9525, 2.6425]);
+  assert.equal(upper.bottom, 1.10);
+  assert.equal(upper.top, 2.80);
+  assert.equal(input.walls.find((w) => w.id === 'walltile_gbath_south_vanity_splash'), undefined, '旧南墙防溅带已删除');
+  assert.equal(input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower'), undefined, '旧开放洗漱区漆带已删除');
 });
 
 test('finish-scope：厨房上飘窗已由漆改砖，sill_region 的 face 枚举必须含 underside', () => {

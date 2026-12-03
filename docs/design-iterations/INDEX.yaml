@@ -8,7 +8,7 @@ meta:
   established: '2026-10-20'
   dir_count: 68
   stray_file_count: 1
-  external_refs_total: 107
+  external_refs_total: 108
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -444,3 +444,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。主卧西南角按统一飘窗几何规则修复低反坎接缝与高飘窗弧角偏移，墙/玻璃线不外推。
+  - dir: gbath-vanity-east-wall-20261203
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。

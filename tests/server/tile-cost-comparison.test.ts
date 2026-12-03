@@ -143,32 +143,32 @@ describe('tile cost comparison', () => {
       ['balcony', 'floor_tile_antislip_400'],
       ['guest_bath', 'floor_tile_deco_small'],
     ]);
-    // 2026-11-30 阶段 2 几何重标：主卫/阳台/客卫随新墙线重画。
-    assert.deepEqual(result.wetBaseline.items.map(item => item.netAreaSqm), [5.964, 2.564, 3.861]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [41, 18, 4.25]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [492, 216, 850]);
-    assert.equal(result.wetBaseline.netAreaSqm, 12.389);
-    assert.equal(result.wetBaseline.materialCostYuan, 1558);
+    // 2026-12-03：客卫东墙洗漱带 0.405㎡，其余 4.117㎡ 为小花砖。
+    assert.deepEqual(result.wetBaseline.items.map(item => item.netAreaSqm), [5.964, 2.564, 4.117]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [41, 18, 4.53]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [492, 216, 906]);
+    assert.equal(result.wetBaseline.netAreaSqm, 12.645);
+    assert.equal(result.wetBaseline.materialCostYuan, 1614);
     assert.deepEqual(result.currentInternalFloorRegions.items.map(item => [item.regionId, item.materialId, item.netAreaSqm, item.modeledQuantity, item.materialCostYuan]), [
-      ['guest_bath_open_vanity_floor', 'floor_tile_kt_200x1200_01', 0.66, 3, 87],
+      ['guest_bath_open_vanity_floor', 'floor_tile_kt_200x1200_01', 0.405, 2, 58],
     ]);
-    assert.equal(result.currentInternalFloorRegions.netAreaSqm, 0.66);
-    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18349, 19872.2]); // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383、湿区 15.647→13.982、内部转移区 0.724→0.66（R01 重算：干区 +3.915㎡；2026-11-16 D1：干区材料 −28.01、湿区材料 −17.38；2026-11-16 D4：走廊地面 3.75㎡ 计入干区基数，干区材料 +493（KT 15631−15138）、+534（锦艺 17052.4−16518.4）；2026-11-27 量房回填：干区材料 +348/+391.6、湿区材料 +848、内部转移区材料 −58
+    assert.equal(result.currentInternalFloorRegions.netAreaSqm, 0.405);
+    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18376, 19899.2]);
   });
 
   it('totals the KT floor scheme with only the unchanged balcony baseline, not superseded bathroom baseline', () => {
     const result = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, projectTakeoff, projectScheme);
     assert.equal(result.ktNewSchemeFloorMaterials.dryMainFloorMaterialYuan, 16704); // 2026-11-30 阶段 2 几何重标：569 片 × ¥29（R01 重算：干区 +3.915㎡；2026-11-16 D1 主卧圆角 −0.2146，15167→15138；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，15138→15631（539 片 × ¥29）；2026-11-27 量房回填，15631→15979（551 片 × ¥29））
-    assert.equal(result.ktNewSchemeFloorMaterials.ktBathroomFloorMaterialYuan, 840); // 2026-11-30 阶段 2 重标：主卫 27→21 片、客卫 13→14 片，35 片 × ¥28（2026-11-27 量房：主卫 14 片 → 27 片、客卫 7 片 → 13 片，40 片 × ¥28）
+    assert.equal(result.ktNewSchemeFloorMaterials.ktBathroomFloorMaterialYuan, 868); // 2026-12-03：客卫小花砖 4.117㎡，31 片 × ¥28
     assert.equal(result.ktNewSchemeFloorMaterials.unchangedBalconyBaselineMaterialYuan, 216);
-    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 87);
+    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 58);
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineRoomIdsIncluded, ['balcony']);
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineFloorRegionIdsIncluded, ['guest_bath_open_vanity_floor']);
     assert.equal(result.ktNewSchemeFloorMaterials.supersededBathroomBaselineIncluded, false);
-    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17847); // 2026-11-30 阶段 2 几何重标：16501+980+216+87（R01 重算：15167+588+156+174；2026-11-16 D1：干区材料 −29 → 16056；2026-11-16 D4：干区材料 +493 → 16549；2026-11-27 量房回填：干区 +348、卫浴 +532、阳台 +72、内部 −58 → 17443）
-    // The current bathroom baseline now contains the master bath + 3.861㎡ guest inner bath;
-    // the 0.66㎡ open vanity region is listed separately and is not hidden in the small-flower area.
-    assert.equal(result.wetBaseline.materialCostYuan, 1558);
+    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17846); // 16704+868+216+58
+    // The current bathroom baseline now contains the master bath + 4.117㎡ guest inner bath;
+    // the 0.405㎡ east-wall wash band is listed separately and is not hidden in the small-flower area.
+    assert.equal(result.wetBaseline.materialCostYuan, 1614);
   });
 
   it('exposes the mason rate card and separate net-area labor scenarios without adding labor to budget pools', () => {
@@ -184,17 +184,17 @@ describe('tile cost comparison', () => {
     assert.equal(labor.mainDryFloor.laborSubtotalYuan, 9595.5);
     assert.equal(labor.mainDryFloor.fishbonePremiumYuanPerSqm, 50);
     assert.equal(labor.mainDryFloor.fishboneEquivalentRateYuanPerSqm, 125);
-    // 2026-11-30 阶段 2 几何重标：湿区地面 12.914→11.418、内部转移区 0.724→0.66。
-    assert.equal(labor.ktBathroomFloors.netAreaSqm, 9.825);
+    // 2026-12-03：湿区地面 10.081㎡，内部转移区 0.405㎡。
+    assert.equal(labor.ktBathroomFloors.netAreaSqm, 10.081);
     assert.equal(labor.ktBathroomFloors.areaRateYuanPerSqm, 45);
-    assert.equal(labor.ktBathroomFloors.areaRateSubtotalYuan, 442.12);
+    assert.equal(labor.ktBathroomFloors.areaRateSubtotalYuan, 453.65);
     assert.equal(labor.ktBathroomFloors.roomCount, 2);
     assert.equal(labor.ktBathroomFloors.flatOnlyInterpretationYuan, 600);
-    assert.equal(labor.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1042.12);
-    assert.deepEqual(labor.ktBathroomFloors.interpretations.map(option => option.dryPlusBathroomLaborYuan), [10195.5, 10637.62]);
-    assert.equal(labor.currentInternalFloorRegions.netAreaSqm, 0.66);
+    assert.equal(labor.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1053.65);
+    assert.deepEqual(labor.ktBathroomFloors.interpretations.map(option => option.dryPlusBathroomLaborYuan), [10195.5, 10649.15]);
+    assert.equal(labor.currentInternalFloorRegions.netAreaSqm, 0.405);
     assert.equal(labor.currentInternalFloorRegions.rateYuanPerSqm, 75);
-    assert.equal(labor.currentInternalFloorRegions.subtotalYuan, 49.5);
+    assert.equal(labor.currentInternalFloorRegions.subtotalYuan, 30.38);
     assert.equal(labor.ktBathroomFloors.selectedInterpretation, null);
     assert.equal(labor.includedInOwnerLaborBudgetPool, false);
     assert.match(labor.scopeStatus, /not an all-inclusive/);

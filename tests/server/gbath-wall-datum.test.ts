@@ -6,11 +6,8 @@
 // faceDistance；2026-11-29 阶段 1 起墙厚按每道墙自己的 thickness 声明解算，全局
 // WALL_THICKNESS 常量已废，各墙厚度 0.105–0.38 不等）；所有 wall/wall_side/along
 // 家具一律从完成面起算（shared/furniture-placement.ts 单一实现）。
-// 2026-11-30 阶段 2 几何重标（B6）：客卫合并成一整间（矩形 x 5.7504..7.4005 × z 1.3575..4.0975），
-// 旧 w_gbath_south / open_gbath_inner / w_gbath_east_open_vanity / w_gbath_west_open_vanity
-// 已删，台盆/镜柜宿主改挂客卫南缘门墙 w_gbath_south_entry；主卫东墙 w_mbath_east 中线
-// x 2.90→2.7755、厚 0.12→0.25、起止 z −0.04..3.75 → −0.27..4.0525。手抄几何与全部
-// 包络期望值随之重算（算式见各断言旁注释）。
+// 2026-12-03：客卫台盆/镜柜由南墙移东墙南段，宿主 w_gbath_east（along 2.2975、rotation 270）；
+// 旧 w_gbath_south / open_gbath_inner / w_gbath_east_open_vanity / w_gbath_west_open_vanity 已删。
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,11 +19,10 @@ import type { FurnishingItem, VertexLayoutYaml } from '../../shared/types.js';
 interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }
 
 // 手抄 config/layout/model-geometry.yaml 的宿主墙几何（下方有实读一致性断言）。
-// 2026-11-30 阶段 2 重标后：旧内卫南墙 w_gbath_south 与两段 _open_vanity 墙已删；
-// 台盆/镜柜宿主是客卫南缘门墙 w_gbath_south_entry；主卫通顶柜仍贴 w_mbath_east 西脸。
+// 2026-12-03：台盆/镜柜宿主是客卫东墙 w_gbath_east；主卫通顶柜仍贴 w_mbath_east 西脸。
 // thickness/line_datum：挂墙解算按宿主墙声明解完成面距离，无声明的墙 fail-closed 拒解。
 const WALLS: Record<string, WallLike> = {
-  w_gbath_south_entry: { x1: 5.7504, z1: 4.0975, x2: 7.4005, z2: 4.0975, thickness: 0.115, line_datum: 'centerline' },
+  w_gbath_east: { x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, thickness: 0.215, line_datum: 'centerline' },
   w_gbath_west: { x1: 5.7504, z1: 1.3575, x2: 5.7504, z2: 4.0525, thickness: 0.13, line_datum: 'centerline' },
   w_mbath_east: { x1: 2.7755, z1: -0.27, x2: 2.7755, z2: 4.0525, thickness: 0.25, line_datum: 'centerline' },
 };
@@ -81,33 +77,30 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     }
   });
 
-  it('vanity is anchored to the datum finish face: center (7.0404, 3.89), envelope x[6.6954,7.3854] z[3.74,4.04]', () => {
-    // 2026-11-30 阶段 2 几何重标：客卫合并成一间，旧内卫南墙 w_gbath_south 已删，vanity 移挂
-    // 客卫南缘门墙 w_gbath_south_entry 北脸（along 1.335→1.29），vanity_layout 0.69×0.30。
-    // 手算：中心 x = 5.7504(墙段西端) + 1.29(along) = 7.0404；
-    // 中心 z = 4.0975(墙线) − 0.0575(半墙厚 0.115) − 0.0(clearance) − 0.30/2 = 3.89，
-    // 宽 0.69 → x[6.6954,7.3854]，深 0.30 → z[3.74,4.04]。
+  it('vanity is anchored to the east finish face: center (7.143, 3.655), envelope x[6.993,7.293] z[3.31,4.00]', () => {
+    // 2026-12-03：台盆移东墙西脸南段，along=2.2975，vanity_layout 0.69×0.30。
+    // 手算：中心 z = 1.3575(墙段北端) + 2.2975(along) = 3.655；
+    // 中心 x = 7.4005(墙线) − 0.1075(半墙厚 0.215) − 0.0(clearance) − 0.30/2 = 7.143，
+    // 宽 0.69 → z[3.31,4.00]，深 0.30 → x[6.993,7.293]。
     const vanity = guestBathItem('gbath.vanity');
     assert.equal(vanity.x, undefined, 'vanity must not declare absolute x (issue #98 PR-3)');
     assert.equal(vanity.z, undefined, 'vanity must not declare absolute z (issue #98 PR-3)');
-    assert.equal(vanity.wall, 'w_gbath_south_entry');
-    assert.equal(vanity.wall_side, 'north');
-    closeTo(vanity.along as number, 1.29);
+    assert.equal(vanity.wall, 'w_gbath_east');
+    assert.equal(vanity.wall_side, 'west');
+    closeTo(vanity.along as number, 2.2975);
     const placement = resolve(vanity);
-    // 2026-11-30：删真实派生坐标 7.0404/3.89/包络钉，保留「必须解出有限坐标」规则。
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'vanity placement must resolve to finite coordinates');
   });
 
-  it('mirror_cabinet_gbath back face lands on the finish face 4.04 (was on the east open-vanity wall)', () => {
-    // 2026-11-30 阶段 2 几何重标：镜柜随台盆移挂客卫南缘门墙 w_gbath_south_entry 北脸，along 1.29 对齐台盆轴线。
-    // 手算：中心 x = 5.7504 + 1.29 = 7.0404；中心 z = 4.0975 − 0.0575(半墙厚) − 0.0(clearance) − 0.14/2 = 3.97；
-    // 背面 = 3.97 + 0.07 = 4.04；宽 0.66 → x[6.7104,7.3704]。
+  it('mirror_cabinet_gbath back face lands on the east finish face 7.293', () => {
+    // 2026-12-03：镜柜随台盆挂东墙西脸，along 2.2975 对齐台盆轴线。
+    // 手算：中心 z = 1.3575 + 2.2975 = 3.655；中心 x = 7.4005 − 0.1075 − 0.14/2 = 7.223；
+    // 背面 = 7.293；宽 0.66 → z[3.325,3.985]。
     const mirror = guestBathItem('gbath.mirror_cabinet');
-    assert.equal(mirror.wall, 'w_gbath_south_entry');
-    assert.equal(mirror.wall_side, 'north');
-    closeTo(mirror.along as number, 1.29);
+    assert.equal(mirror.wall, 'w_gbath_east');
+    assert.equal(mirror.wall_side, 'west');
+    closeTo(mirror.along as number, 2.2975);
     const placement = resolve(mirror);
-    // 2026-11-30：删真实派生坐标/包络钉，保留有限坐标规则。
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'mirror placement must resolve to finite coordinates');
   });
 
@@ -115,11 +108,11 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     // 2026-11-27 业主裁定撤电热毛巾架：改普通毛巾架落淋浴区西墙（w_gbath_west 东脸，沿位 1.25）。
     // 2026-11-30 阶段 2 重标：w_gbath_west 中线 x 5.69→5.7504、厚 0.12→0.13、北端 z 1.36→1.3575。
     // 手算：中心 x = 5.7504 + 0.065(半墙厚) + 0.04(clearance) + 0.28/2 = 5.9954；
-    // 背面 = 5.9954 − 0.14 = 5.8554；沿位 1.25 → z = 1.3575 + 1.25 = 2.6075，宽 0.04 → z[2.5875,2.6275]。
+    // 背面 = 5.9954 − 0.14 = 5.8554；2026-12-03 沿位 0.8425 → z = 1.3575 + 0.8425 = 2.20，宽 0.04 → z[2.18,2.22]。
     const towel = guestBathItem('gbath.towel_set');
     assert.equal(towel.wall, 'w_gbath_west');
     assert.equal(towel.wall_side, 'east');
-    closeTo(towel.along as number, 1.25);
+    closeTo(towel.along as number, 0.8425);
     const placement = resolve(towel);
     // 2026-11-30：删真实派生坐标/包络钉，保留有限坐标规则。
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'towel placement must resolve to finite coordinates');

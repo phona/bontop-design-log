@@ -746,8 +746,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // DEC-2026-09-09-R2 客卫镜柜（候选未冻结）：0.66宽×0.90高×0.14深（2026-11-06 随 DEC-2026-11-05-R5 柜体北移由 0.70 收窄——北缘避南墙南脸 3.61），底缘 y=1.10、顶缘 y=2.00，
-    // 贴 w_gbath_east_open_vanity 西完成面，下沿避台盆双联插座（h=1.0）；rotation=270 后 width 沿墙 z、depth 朝 west（房间侧）。
+    // 客卫镜柜（候选未冻结）：0.66宽×0.90高×0.14深，底缘 y=1.10、顶缘 y=2.00。
+    // 2026-12-03 随台盆挂 w_gbath_east 西完成面南段，下沿避台盆双联插座（h=1.0）；
+    // rotation=270 后 width 沿墙 z、depth 朝 west（房间侧）。
     type: 'mirror_cabinet_gbath',
     parts: [
       { shape: 'box', size: [0.66, 0.90, 0.14], position: [0, 1.55, 0], color: '#f0ede6', roughness: 0.4, part: 'carcass', materialRole: 'cabinet_body' },
@@ -1746,20 +1747,15 @@ export function buildBathSideCabinetRun(spec: BathSideCabinetRunSpec): THREE.Gro
 }
 
 /**
- * 客卫台盆柜（DEC-2026-11-05-R5 定案「仓+抽屉」，取代 DEC-2026-11-04-R4 的居中格+两条旁柜）
- * 参数化建模：全部柜体尺寸来自 resolveVanityLayout 解出的声明布局（config/house.yaml
+ * 客卫台盆柜（参数化几何保留 issue #98 PR-3 的「仓+抽屉」外形）。
+ * 全部柜体尺寸来自 resolveVanityLayout 解出的声明布局（config/house.yaml
  * `gbath.vanity`.vanity_layout），本函数不持有第二套数字——原 FIXTURE_RECIPES 里写死尺寸的
- * vanity 配方已删（issue #98 PR-3），buildFixture('vanity') 返回 null，误走通用路径会立刻显形。
+ * vanity 配方已删，buildFixture('vanity') 返回 null，误走通用路径会立刻显形。
  *
- * 语义：柜宽 = 南墙南脸至东墙段南端（两端贴死）= 北端机器人仓区 + 南端抽屉区；
- * 仓净宽（声明值）= 基站 410mm + 两侧各 25mm，是机器人的占用要求——resolveVanityLayout
- * 门禁保证仓区内腔 ≥ 净宽；仓门按内腔宽度生成（一个开口一个宽度，不第二遍折算）；
- * 仓无底板、通高到盆底，仓门遮 y[0.15,0.75]（铰北侧外开）、底缝 0.15m 供机器人（高 0.095m）
- * 关门进出；头顶余量兼作台盆排水过管走廊（下水器仓内转 90° 向北穿 w_gbath_south 排内卫沉箱，
- * DEC-2026-09-09-R6），不得加固定层板；
- * 抽屉区通顶双抽（落地 y[0.03,0.75]），3cm 拼缝后加深色阴影筋；全柜统一暖米 #e8e1d6。
- * local +x = 沿墙（rotation=270 后即世界 +z 南）、local +z = 柜前（世界 −x 西，朝房间）；
- * 仓区贴北端（排水穿墙端）、抽屉区在南端，从走廊看 = 左仓右抽。
+ * 2026-12-03 起台盆挂客卫东墙西脸南段：local +x = 沿墙（rotation=270 后即世界 +z 南）、
+ * local +z = 柜前（世界 −x 西，朝房间）。原机器人仓字段为 schema/几何兼容保留，现按通用储物区描述；
+ * 机器人已迁厨房西北柜东端，不再占用本柜。仓区/抽屉区的最终内分割仍待柜商出图与 SKU 冻结。
+ * 台盆墙排改由东墙接入，旧「向北穿 w_gbath_south」说明作废。
  *
  * 调用方（SceneBuilder.buildFurniture）只在该布局解算成功后进来。
  */

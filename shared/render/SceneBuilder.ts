@@ -351,57 +351,59 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
   // 来自解析层强制过声明的墙表，走不到这里即说明上游漏透传。
   const faces = wallFaces(wall);
   const boxShift = centerOffsetVector(wall);
+  const addWallPanel = (
+    segA: Point,
+    segB: Point,
+    panelHeight: number,
+    baseId: string,
+    faceSpans: ReturnType<typeof computeWallFaceSpans>,
+    bottom = 0,
+  ) => {
+    for (let spanIndex = 0; spanIndex < faceSpans.length; spanIndex++) {
+      const span = faceSpans[spanIndex];
+      const a = { x: segA.x + (segB.x - segA.x) * span.t0, z: segA.z + (segB.z - segA.z) * span.t0 };
+      const b = { x: segA.x + (segB.x - segA.x) * span.t1, z: segA.z + (segB.z - segA.z) * span.t1 };
+      const useFaceMaterials = !!span.left && !!span.right && span.left !== span.right;
+      let meshMaterial: THREE.Material | THREE.Material[] = material;
+      let faceRooms: { left: string | null; right: string | null } | undefined;
+      let faceSlots: { left: number; right: number } | undefined;
+      if (useFaceMaterials) {
+        faceSlots = wallFaceSlots(b.x - a.x, b.z - a.z);
+        faceRooms = { left: span.left, right: span.right };
+        const mats: THREE.Material[] = [material, material, material, material, material, material];
+        mats[faceSlots.left] = material.clone();
+        mats[faceSlots.right] = material.clone();
+        meshMaterial = mats;
+      }
+      const mesh = createLineMesh(a, b, panelHeight, faces.thickness, meshMaterial, { uvUnits: 'meters' });
+      if (!mesh) continue;
+      mesh.position.x += boxShift.x;
+      mesh.position.z += boxShift.z;
+      mesh.position.y += bottom;
+      const objectId = faceSpans.length > 1 ? `${baseId}.${spanIndex}` : baseId;
+      const segmentExportName = exportName ? `${objectId}:room=${wall.rooms!.join('|')}` : objectId;
+      setSceneObjectMetadata(mesh, 'wall', objectId, segmentExportName);
+      mesh.userData.wallType = wallType;
+      mesh.userData.roomId = wall.rooms?.[0];
+      if (faceRooms && faceSlots) {
+        mesh.userData.faceRooms = faceRooms;
+        mesh.userData.faceSlots = faceSlots;
+      }
+      root.add(mesh); wallSegments.push(mesh); report.walls++;
+    }
+  };
   for (const source of sourceSegments) {
     const segments = wall.openings?.length ? splitSegmentByOpenings(source, wall.openings) : [source];
     for (const segment of segments) {
-      // 共墙按面给材质（DEC-2026-10-07-R12）：墙左右两侧贴邻房间 finish 不同时用材质数组，
-      // 两个侧面各跟贴邻房间；区间过渡点来自房间多边形顶点的墙线投影。
-      // 搜索半径 = 模型线到最远面的距离 + 2cm（computeWallFaceSpans 在模型线两侧对称采样；
-      // centerline 下 = 半墙厚 + 0.02，与旧全局 WALL_THICKNESS 口径逐值相同；face:* 下取
-      // maxFaceDistance = t/2 + |centerOffset|，远侧采样点才够得着房间）。
       const faceSpans = computeWallFaceSpans(segment, rooms, faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02);
-      for (let spanIndex = 0; spanIndex < faceSpans.length; spanIndex++) {
-        const span = faceSpans[spanIndex];
-        const segA = { x: segment.x1 + (segment.x2 - segment.x1) * span.t0, z: segment.z1 + (segment.z2 - segment.z1) * span.t0 };
-        const segB = { x: segment.x1 + (segment.x2 - segment.x1) * span.t1, z: segment.z1 + (segment.z2 - segment.z1) * span.t1 };
-        // 两侧贴邻不同房间才拆面（同房间两脸同材质）；单侧临空保持整段单材质。
-        const useFaceMaterials = !!span.left && !!span.right && span.left !== span.right;
-        let meshMaterial: THREE.Material | THREE.Material[] = material;
-        let faceRooms: { left: string | null; right: string | null } | undefined;
-        let faceSlots: { left: number; right: number } | undefined;
-        if (useFaceMaterials) {
-          faceSlots = wallFaceSlots(segB.x - segA.x, segB.z - segA.z);
-          faceRooms = { left: span.left, right: span.right };
-          // 槽位 0..3（两端头/顶/底）共用基础材质；两个大侧面各 clone 一份供按房间独立换材。
-          const mats: THREE.Material[] = [material, material, material, material, material, material];
-          mats[faceSlots.left] = material.clone();
-          mats[faceSlots.right] = material.clone();
-          meshMaterial = mats;
-        }
-        const mesh = createLineMesh(
-          segA,
-          segB,
-          height,
-          faces.thickness,
-          meshMaterial,
-          { uvUnits: 'meters' },
-        );
-        if (!mesh) continue;
-        // face:* 线别下墙盒中心随声明面平移（centerline 时为 0，阶段 1 行为不变）。
-        mesh.position.x += boxShift.x;
-        mesh.position.z += boxShift.z;
-        const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
-        const objectId = faceSpans.length > 1 ? `${baseId}.${spanIndex}` : baseId;
-        const segmentExportName = exportName ? `${objectId}:room=${wall.rooms!.join('|')}` : objectId;
-        setSceneObjectMetadata(mesh, 'wall', objectId, segmentExportName);
-        mesh.userData.wallType = wallType;
-        mesh.userData.roomId = wall.rooms?.[0];
-        if (faceRooms && faceSlots) {
-          mesh.userData.faceRooms = faceRooms;
-          mesh.userData.faceSlots = faceSlots;
-        }
-        root.add(mesh); wallSegments.push(mesh); report.walls++;
-      }
+      const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
+      addWallPanel(
+        { x: segment.x1, z: segment.z1 },
+        { x: segment.x2, z: segment.z2 },
+        height,
+        baseId,
+        faceSpans,
+      );
       segmentIndex++;
     }
   }
@@ -518,6 +520,18 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const sillMesh = new THREE.Mesh(new THREE.BoxGeometry(opening.width, frameWidth, faces.thickness + sillProjection * 2), sillMatWindow);
       sillMesh.position.set(windowCenter.x, sill - frameWidth / 2, windowCenter.z);
       makeWindow(sillMesh, 'sill');
+    }
+    // 窗台以下实体必须单独补回：splitSegmentByOpenings 只负责 2D 沿墙缺口，
+    // 不能把 sill>0 的窗下墙整段删掉。该 panel 与墙盒共用厚度、线别、共墙双面材质和索引。
+    if (sill > 0.001) {
+      const spandrelA = { x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) };
+      const spandrelB = { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) };
+      const spandrelSpans = computeWallFaceSpans(
+        { x1: spandrelA.x, z1: spandrelA.z, x2: spandrelB.x, z2: spandrelB.z },
+        rooms,
+        faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02,
+      );
+      addWallPanel(spandrelA, spandrelB, sill, `${wall.id}:${opening.id}:spandrel`, spandrelSpans);
     }
     // sliding_door 不再补实心板：洞口只留玻璃扇渲染，实心板（doorMat）已按业主裁定删除。
     // 多扇口袋门的门头/过梁藏入吊顶；声明 conceal_header 的洞口同样不单独渲染，避免正常视角露出深色上框。

@@ -253,7 +253,7 @@ test('C1：客卫支管越过终点的折回段原样保留，终端标高由 1%
     `terminal y ${terminal.y} 须为 from_height − 坡度×行程`);
 });
 
-test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，不得强行 slope_run', () => {
+test('留绝对钉死：2 条带 via 路由坡度链与 1% 派生差超容差，不得强行 slope_run', () => {
   // drain-kitchen-requirement：中段 0.2m 落 0.0075m（3.75%），1% 派生差 0.0055m；
   // drain-mbath-vanity-to-riser：2026-11-27 干湿分离放弃重画（洗手台移入主卫内、贴东墙北段）：
   // 单 via (0.3,0.4269,0.305)，自 drain_mbath_vanity 西行 2.3105m 再南行 0.995m、
@@ -264,13 +264,8 @@ test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，
   // 2026-11-30 阶段 2 几何重标（B2）：台盆随 w_mbath_east 北端北移 0.23m，旧折点 z=0.535 是旧台盆位，
   // 改到新台盆墙排位 z=0.305（西段 2.54→2.3105m、南段 0.765→0.995m），否则 route_not_orthogonal。
   // 旧双 via（手写取整 0.35→0.34→0.33）随旧布局作废。
-  // drain-gbath-vanity-to-riser：2026-11-27 立管改至照片位 (7.38,1.48) 后重画为东行+北行，
-  // 单 via (7.38,0.2966,4.10)，1% 派生终端 0.2704，声明 to_height 0.2704。
-  // 2026-11-30 阶段 2 几何重标（B2）：客卫合并成一间、旧内卫南墙 w_gbath_south 已删，台盆改挂
-  // w_gbath_south_entry 北脸 (7.0404,4.10)，中间折点由 (7.38,3.64) 改到 (7.38,4.10)（东行段跟到
-  // 新墙线 z=4.10，不再斜穿已删墙体）；行程 2.515→2.96m，旧总落差 0.025m 落不到 1%，故
-  // to_height 0.275→0.2704、via y 0.296→0.2966，并新增 penetration: w_gbath_south_entry。
-  // 数值依据见本批 PR 描述；改高度是设计改动，不是迁移。
+  // drain-gbath-vanity-to-riser 已于 2026-12-03 随台盆移东墙改为 slope_run 关系步，
+  // 不再列入绝对钉死清单；其坡度由 27mm 东行 + 2.175m 北行自动派生。
   const stayAbsolute: Record<string, { via: Array<[number, number, number]>; toHeight: number }> = {
     // 2026-11-30 阶段 2 几何重标（B2）：厨房北带算厨房、洗菜盆下水随北墙柜线北移 1.165m，
     // 临垫层西行改穿新厨房西墙 w_kit_west（中线 x=7.4005，穿点 (7.4005,−0.685)），
@@ -278,7 +273,6 @@ test('留绝对钉死：3 条带 via 路由坡度链与 1% 派生差超容差，
     // 0.0215→0.025；to_height 0.005 不变。仍是绝对坐标 via（未被迁去 slope_run）。
     'drain-kitchen-requirement': { via: [[8.6, 0.027, -0.885], [8.6, 0.025, -0.685]], toHeight: 0.005 },
     'drain-mbath-vanity-to-riser': { via: [[2.6105, 0.4483, 0.305], [0.3, 0.42519, 0.305]], toHeight: 0.41524 },
-    'drain-gbath-vanity-to-riser': { via: [[7.2985, 0.297104, 4.10], [7.2985, 0.2709, 1.48]], toHeight: 0.2704 },
   };
   for (const [id, pinned] of Object.entries(stayAbsolute)) {
     const route = project.routes.find((item) => item.id === id)!;
@@ -388,7 +382,7 @@ test('C2：客卫立管双轴移动（x +0.10 / z −0.10），两条立管支�
   const baseline = routePoints(resolveMepRoutes(project, realSources));
   const followers = ['drain-gbath-shower-to-riser', 'drain-gbath-floor-to-riser'];
   const expected: Record<string, { x: [number, number, number]; z: [number, number, number] }> = {
-    'drain-gbath-shower-to-riser': { x: [7.48, 0.004, 1.48], z: [7.38, 0.004, 1.38] },
+    'drain-gbath-shower-to-riser': { x: [7.48, 0.0085, 1.48], z: [7.38, 0.0085, 1.38] },
     'drain-gbath-floor-to-riser': { x: [7.48, 0.007, 1.48], z: [7.38, 0.007, 1.38] },
   };
   for (const [label, dx, dz] of [['x', 0.10, 0], ['z', 0, -0.10]] as const) {
@@ -402,7 +396,7 @@ test('C2：客卫立管双轴移动（x +0.10 / z −0.10），两条立管支�
     }
     const vanity = JSON.parse(moved['drain-gbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.2704) <= 1e-9
+    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.27698) <= 1e-9
       && Math.abs(vanityTerminal.z - (1.48 + dz)) <= 1e-9,
       `drain-gbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
     for (const id of DRAIN_IDS.filter((item) => !followers.includes(item) && item !== 'drain-gbath-vanity-to-riser')) {
@@ -420,7 +414,7 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
   // 本测试只钉落点语义。
   const baseline = routePoints(resolveMepRoutes(project, realSources));
   // 客卫支管终端 z→3.25：末步 z→'to' 零行程仍输出重合落点，点数 5（from + 3 步 + to），
-  // 终端标高 0.028 − 0.01×(0.15+0.80) = 0.0185。
+  // 终端标高 0.028 − 0.01×(0.15+1.25) = 0.014。
   const movedGuest = routePoints(resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_gbath_floor', 0, 0.20)));
   const guest = JSON.parse(movedGuest['drain-guest-bath']) as Array<{ x: number; y?: number; z: number }>;
   assert.equal(guest.length, 5, 'zero-run to step must still emit its landing point (point count invariant)');
@@ -430,9 +424,9 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
     'zero-run landing point must coincide with the previous point (zero-length leg)',
   );
   const guestTerminal = guest[guest.length - 1];
-  assert.ok(Math.abs(guestTerminal.x - 6.45) <= 1e-9 && Math.abs(guestTerminal.y! - 0.0185) <= 1e-9
+  assert.ok(Math.abs(guestTerminal.x - 6.45) <= 1e-9 && Math.abs(guestTerminal.y! - 0.014) <= 1e-9
     && Math.abs(guestTerminal.z - 3.25) <= 1e-9,
-    `drain-guest-bath terminal ${JSON.stringify(guestTerminal)} !== (6.45,0.0185,3.25)`);
+    `drain-guest-bath terminal ${JSON.stringify(guestTerminal)} !== (6.45,0.014,3.25)`);
   // 主卫马桶立管 z→1.5（= from.z）：末步 z→'to' 零行程仍输出重合落点，点数 4（from + 2 步 + to），
   // 终端标高 0.0417 − 0.01×1.975 = 0.02195。
   const movedToilet = routePoints(resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_riser_master_bath', 0, 0.20)));

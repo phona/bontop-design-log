@@ -807,7 +807,7 @@ walls:
           bottom: 0
           height: 0.3
           zone: visible
-          reason: "客卫西侧开放洗漱区，可见面走正砖（正对洗漱位侧视墙，无柜体遮蔽；2026-10-07 业主纠错：原 covered 系建档时自东墙柜后段误复制）"
+          reason: "客卫西墙南段（门侧）0.30m 墙裙；2026-12-03 台盆移东墙后，本段不再正对洗漱位，保留原防水砖带口径"
       paint_bands:
         - id: paint_bedroom_nw_w_gbath_west
           room: bedroom_nw
@@ -825,7 +825,7 @@ walls:
           along: [2.2825, 2.6825]   # 同 walltile_gbath_west_open_vanity（旧墙 w_gbath_west_open_vanity along [0,0.4]）
           bottom: 0.3
           height: 2.8
-          reason: "客卫开放洗漱区西墙（浴室柜对面）涂装；0.30m 以下为 walltile_gbath_west_open_vanity 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
+          reason: "客卫西墙南段（门侧）涂装；0.30m 以下为 walltile_gbath_west_open_vanity 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
         - id: paint_bedroom_nw_w_gbath_west_open_vanity
           room: bedroom_nw
           along: [2.2825, 2.3925]   # 儿童房侧前室段 0.11m（旧 _open_vanity 墙 z 3.64..3.75 绝对位不变）：并入 w_gbath_west 后单独一段，不与 [0,1.35] 重叠、不双计；旧被误删，恢复（旧墙 w_gbath_west_open_vanity along [0,0.11]）
@@ -900,38 +900,38 @@ walls:
       tile_bands:
         - id: walltile_gbath_east_shower
           room: guest_bath
-          along: [1.0425, 1.3925]   # 花洒区（旧带绝对位 z 2.40..2.75 不变）：旧墙北端 z=2.40、新墙北端 z=1.3575，沿墙 +1042.5（旧墙 w_gbath_east along [0,0.35]）
+          along: [0.4925, 0.8425]   # 花洒区 z[1.85,2.20]；2026-12-03 湿区缩小后随花洒北移
           bottom: 0
           height: 2.5
           zone: visible
           reason: "客卫东墙北段，花洒贴此墙挂载，淋浴区砖到顶（业主 2026-10-07 终裁；2026-11-12 吊顶下调至 2.50，砖到顶随之 2.50）"
         - id: walltile_gbath_east_rest
           room: guest_bath
-          along: [1.3925, 2.1925]   # 马桶区（旧带绝对位 z 2.75..3.55 不变）：+1042.5（旧墙 w_gbath_east along [0.35,1.15]）
+          along: [0.8425, 2.6425]   # 马桶区与东墙台盆区（z 2.20..4.00）：北端 1.3575 + 沿位
           bottom: 0
           height: 0.3
           zone: visible
-          reason: "客卫东墙南段（马桶区），0.30m 砖带 + 上部乳胶漆"
-        - id: walltile_gbath_east_open_vanity
+          reason: "客卫东墙南段（马桶/台盆区），0.30m 砖带 + 上部乳胶漆；台盆防溅带另见 walltile_gbath_east_vanity_splash"
+        - id: walltile_gbath_east_vanity_splash
           room: guest_bath
-          along: [2.2825, 2.6825]   # 入口前室段 0.30 墙裙（旧 _open_vanity 墙 z 3.64..4.04 绝对位不变）：该墙并入 w_gbath_east，+2282.5；旧被误删，恢复（旧墙 w_gbath_east_open_vanity along [0,0.4]）
-          bottom: 0
-          height: 0.3
+          along: [1.9525, 2.6425]   # 台盆柜沿墙 z[3.31,4.00]，两端各延 15mm
+          bottom: 0.77
+          height: 1.10
           zone: visible
-          reason: "客卫东侧开放洗漱区 0.30m 墙裙砖带（2026-11-27 干湿分离放弃后台盆移入内卫南墙，防溅带随之迁走，见 w_gbath_south 的 walltile_gbath_south_vanity_splash；本墙只留 0.30m 墙裙）"
+          reason: "客卫东墙台盆后防溅带（2026-12-03 随台盆移墙）：0.77m 台面至 1.10m 镜柜下沿，材质与台面同材或 300×600 正砖；旧南墙 walltile_gbath_south_vanity_splash 作废"
       paint_bands:
         - id: paint_guest_bath_w_gbath_east
           room: guest_bath
-          along: [1.3925, 2.1925]   # 同 walltile_gbath_east_rest（旧墙 w_gbath_east along [0.35,1.15]）
+          along: [0.8425, 1.9525]   # 同 walltile_gbath_east_rest 北段（z 2.20..3.31）
           bottom: 0.3
           height: 2.8
-          reason: "客卫东墙南段（马桶区）上部涂装；[0,0.55] 为淋浴砖到顶不漆；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
-        - id: paint_guest_bath_w_gbath_east_open_vanity_lower
+          reason: "客卫东墙马桶区上部涂装；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
+        - id: paint_guest_bath_w_gbath_east_vanity_above
           room: guest_bath
-          along: [2.2825, 2.6825]   # 同 walltile_gbath_east_open_vanity；旧被误删，恢复（旧墙 w_gbath_east_open_vanity along [0,0.4]）
-          bottom: 0.3
+          along: [1.9525, 2.6425]   # 同 walltile_gbath_east_vanity_splash
+          bottom: 1.10
           height: 2.8
-          reason: "客卫开放洗漱区东墙涂装；下是 walltile_gbath_east_open_vanity 0.30m 墙裙砖带、以上至 2.80 平顶为漆面，砖漆互斥不重叠（DEC-2026-10-09-P07，废止原「按桶吸收」口径）"
+          reason: "客卫东墙台盆区防溅带以上涂装；防溅带 0.77–1.10m、下部 0.30m 墙裙，三段互斥不重叠（DEC-2026-10-09-P07）"
   - id: w_kit_balc_door
     thickness: 0.215   # 沿用参照 w_kit_west_part 门墙厚度 215mm；仅存门框/过梁，不通高
     line_datum: centerline   # 中线 = 参照 X=7040，与 w_kit_west / w_vrv_east 同线
@@ -955,15 +955,7 @@ walls:
     height: 2.907
     openings:
       - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }  # 参照 d_gbath：MW865，X 5455..6320
-    finish:
-      tile_bands:
-        - id: walltile_gbath_south_vanity_splash
-          room: guest_bath
-          along: [0.93, 1.65]   # d_gbath 东缘（X=6320）→ 东端（X=7040）；旧 X 6320..7010。待 B3 摆洗手台后复核（旧墙 w_gbath_south along [0.99,1.68]）
-          bottom: 0.77
-          height: 1.1
-          zone: visible
-          reason: "台盆后防溅带（业主 2026-10-07 终裁）：台上盆+壁挂龙头（底座 0.84）溅水面，0.77 台面 → 1.10 镜柜下沿，材质与台面同材或 300×600 正砖"
+
   - id: w_kit_west
     thickness: 0.200   # 参照 w_kit_west 厚 200mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_west X=7040

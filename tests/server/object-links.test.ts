@@ -792,17 +792,16 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     assert.ok(stale.includes('PKG-060'), `PKG-060 的验收点名 d_gbath，门洞改宽后必须 stale；实际 ${stale.join(', ')}`);
   });
 
-  // 先定门再贴砖门禁（Codex 三审 blocking）：check_tile_door_seam_closed 正文按客卫干湿
-  // 分界（guest_bath_open_vanity_floor 的 z=3.64 边）复核关门后接缝不可见；地面分区施工
-  // 归属在 PKG-060，但复核记录挂在 PKG-090。MODEL-PKG-090 已按 id 直选该分区；本用例
-  // 守「分界边南移（+z 为南，z 3.64→3.69）→ PKG-090 stale」，防止砖缝移出门下后旧复核通过记录仍有效。
-  it('改干湿分界边：挂该复核的 PKG-090 必须 stale', () => {
+  // 先定门再贴砖门禁（Codex 三审 blocking）：check_tile_door_seam_closed 正文按客卫洗漱带
+  // （guest_bath_open_vanity_floor 的东墙洗漱带边界）复核收口；地面分区施工归属在 PKG-060，
+  // 复核记录挂在 PKG-090。本用例守「分界边移动 → PKG-090 stale」。
+  it('改洗漱带分界边：挂该复核的 PKG-090 必须 stale', () => {
     const floorZonesPath = join(sandbox, 'config/model/envelope/floor-zones.yaml');
     const text = readFileSync(floorZonesPath, 'utf8');
-    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 5.7504, z: 3.6975 }'; // 2026-11-30 阶段 2 重标：客卫西缘 5.69→5.7504、干湿分界边 3.64→3.6975
+    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 6.8930, z: 3.3000 }'; // 2026-12-03 洗漱带随台盆移东墙南段
     assert.equal(text.split(anchor).length - 1, 1, 'guest_bath_open_vanity_floor 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.6975', 'z: 3.7475')));
+    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.3000', 'z: 3.3500')));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

@@ -98,7 +98,7 @@ function independentLayerLength(layer: string, coord: typeof coordination = coor
     // 与统一出口 resolved.points 同优先级：路由自己声明的 from_height/to_height 优先于点位高度；
     // slope_run 路由删了 to_height，终端标高由末步落点派生（与解算器共用 derivedSlopeRunToHeight
     // 单一实现，见 schema：to_height ?? 派生落点 ?? 端点 y）。直接读端点 y 会错：立管端点
-    // 本就不带 y（会把终端当成 y=0、凭空多出约 0.02m 竖直段），客卫支管派生终端 0.0165m
+    // 本就不带 y（会把终端当成 y=0、凭空多出约 0.02m 竖直段），客卫支管派生终端 0.012m
     // 也会被端点高度 0.02m 顶回、多出 0.0035m 上升段——两种都会让本交叉验证超 1e-6 容差。
     if (resolved.from) points.push([resolved.from.x, route.from_height ?? resolved.from.y ?? 0, resolved.from.z]);
     for (const via of resolved.viaPoints) points.push([via.x, via.y ?? 0, via.z]);
@@ -120,7 +120,7 @@ function independentLayerLength(layer: string, coord: typeof coordination = coor
     }
     // 竖向下引段：终点有点位高度声明时，末点 y − height（负值取 0）。
     // issue #243 step 4：末点 y 为统一来源（与生产实现同口径）；旧口径 to_height ?? 端点 y
-    // 对删了 to_height 的 slope_run 路由会读 stale 声明（客卫支管：端点 0.02m vs 派生 0.0165m）。
+    // 对删了 to_height 的 slope_run 路由会读 stale 声明（客卫支管：端点 0.02m vs 派生 0.012m）。
     if (typeof route.to === 'string') {
       const height = pointHeights.get(route.to);
       if (height !== undefined && points.length > 0) {
@@ -148,19 +148,19 @@ test('层长双实现交叉验证（折线 + 竖向下引段）', () => {
   assert.ok(takeoff.conduit.terminalDropM > 0 && takeoff.conduit.terminalDropM < 5, `竖向下引段 ${takeoff.conduit.terminalDropM}m`);
 });
 
-test('终端下引跟随派生终端：客卫支管坡度 1%→0.5%，下引段按派生终端计（issue #243 step 4）', () => {
+test('终端下引跟随派生终端：客卫支管坡度 1%→0.25%，下引段按派生终端计（issue #243 step 4）', () => {
   // 旧口径读 route.to_height ?? 端点 y：drain-guest-bath 删了 to_height，端点
   // drain_gbath_floor y=0.02，下引恒为 0——坡度一动、派生终端变了，下引也不跟随。
-  // 新口径读统一出口末点 y：坡度 0.005 时派生终端高于点位 0.02m，超出部分必须进量。
+  // 新口径读统一出口末点 y：坡度 0.0025 时派生终端高于点位 0.02m，超出部分必须进量。
   const mutated = structuredClone(coordination);
   const guest = mutated.routes.find((route) => route.id === 'drain-guest-bath')!;
   assert.equal(guest.slope, 0.01);
-  guest.slope = 0.005;
+  guest.slope = 0.0025;
   const mutatedResolution = resolveMepRoutes(mutated, sources);
   const baseTerminal = resolution.routes.find((item) => item.route.id === 'drain-guest-bath')!.points.at(-1)?.y;
   const mutatedTerminal = mutatedResolution.routes.find((item) => item.route.id === 'drain-guest-bath')!.points.at(-1)?.y;
-  assert.ok(baseTerminal !== undefined && Math.abs(baseTerminal - 0.0165) < 1e-9, `基线派生终端须为 0.0165m，实际 ${baseTerminal}`);
-  assert.ok(mutatedTerminal !== undefined && mutatedTerminal > 0.02, `坡度减半后派生终端须高于点位 0.02m，实际 ${mutatedTerminal}`);
+  assert.ok(baseTerminal !== undefined && Math.abs(baseTerminal - 0.012) < 1e-9, `基线派生终端须为 0.012m，实际 ${baseTerminal}`);
+  assert.ok(mutatedTerminal !== undefined && mutatedTerminal > 0.02, `坡度降至 0.25% 后派生终端须高于点位 0.02m，实际 ${mutatedTerminal}`);
   const mutatedTakeoff = computeMepTakeoff({
     electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
     plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],

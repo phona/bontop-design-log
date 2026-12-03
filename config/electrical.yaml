@@ -779,36 +779,36 @@
 # 客卫
 - id: sock_gbath_vanity
   room: guest_bath
-  wall: w_gbath_south_entry
-  wall_side: north
-  along: 1.055   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_south（内卫南墙）随客卫合并成一间而删除，改挂客卫入口墙 w_gbath_south_entry 北脸；洗手台防溅带随墙迁至沿位 [0.93,1.65]，台盆轴线取 1.29，本点为双联西位（轴线减 0.235，保持 0.15m 自有口径）；距 d_gbath 门洞东缘 0.125m 贴门套安装，按既有贴角 warning 口径登记
+  wall: w_gbath_east
+  wall_side: west
+  along: 2.0625   # 2026-12-03 随台盆移东墙：轴线 2.2975 减 0.235，双联西位（z=3.42）
   type: socket
   height: 1.0
   count: 1
   status: pending
-  note: "2026-11-27 干湿分离放弃后随台盆移入内卫南墙内侧（沿位 1.10，龙头轴线 1.335 以西 0.235m、≥0.15m 自有口径）；原东侧开放区位（w_gbath_east_open_vanity，沿位 0.475）作废。双联西位，带防溅盒；h=1.0 在台面 0.79m 与镜柜下缘 y=1.10 之间的露墙带；宿主核实=墙挂（不挂柜，柜体模型无背板）；原 2026-11-26 回填遗留的 0.074m 软告警（sock_gbath_vanity_2 距龙头）随本次移位消除。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 台盆移东墙南段后随迁；双联西位，带防溅盒，h=1.0 在台面 0.79m 与镜柜下缘 1.10m 之间的露墙带。旧南墙沿位 1.055 作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   blocker:
     kind: pending_vendor_drawing
     owner: ["柜商", "量房"]
-    trigger: "柜体出图基准与 #76 量房（南墙内侧结构真值）"
+    trigger: "柜体出图基准与 #76 量房（东墙内侧结构真值）"
     reverses_if: "结构真值与渲染基准偏差 >0.03m 时随柜/dock 级联回改"
     rationale: "宿主核实=墙挂（不挂柜），沿位依渲染基准先行，结构真值待量房"
 - id: sock_gbath_vanity_2
   room: guest_bath
-  wall: w_gbath_south_entry
-  wall_side: north
-  along: 1.525   # 2026-11-30 阶段 2 几何重标（B1）：随 sock_gbath_vanity 同迁 w_gbath_south_entry 北脸；台盆轴线 1.29 加 0.235 为双联东位；距墙东端（与 w_gbath_east 交角）0.125m，按既有贴角 warning 口径登记
+  wall: w_gbath_east
+  wall_side: west
+  along: 2.5325   # 2026-12-03 随台盆移东墙：轴线 2.2975 加 0.235，双联东位（z=3.89）
   type: socket
   height: 1.0
   count: 1
   status: pending
-  note: "2026-11-27 干湿分离放弃后随台盆移入内卫南墙内侧（沿位 1.57，龙头轴线 1.335 以东 0.235m、≥0.15m 自有口径）；原东侧开放区位（w_gbath_east_open_vanity，沿位 0.389）作废。双联东位，带防溅盒；h=1.0 镜面下缘以下；ordinary_power_service 回路成员；宿主核实=墙挂（不挂柜，柜体模型无背板）。原 2026-11-26 回填遗留的本插座距龙头 0.074m（<0.15）软告警随本次移位消除（新间距 0.235m）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 台盆移东墙南段后随迁；双联东位，带防溅盒，h=1.0 镜面下缘以下；ordinary_power_service 回路成员。旧南墙沿位 1.525 作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   blocker:
     kind: pending_vendor_drawing
     owner: ["柜商", "量房"]
-    trigger: "柜体出图基准与 #76 量房（南墙内侧结构真值）"
+    trigger: "柜体出图基准与 #76 量房（东墙内侧结构真值）"
     reverses_if: "结构真值与渲染基准偏差 >0.03m 时随柜/dock 级联回改"
     rationale: "同 sock_gbath_vanity 口径，双联东位，宿主核实=墙挂"
 - id: sock_gbath_batheheater
@@ -1116,12 +1116,12 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 1.6925   # 2026-11-30 阶段 2 几何重标（B1）：客卫东墙 w_gbath_east 北端由 z 2.40 南移到 1.3575（客卫合并成一间、墙长 1.24 变为 2.74）；马桶 gbath.toilet 为绝对声明位 (6.90,3.05) 未动，故沿位按「保持世界 z 3.05 与马桶中心对齐」重算，不是按旧沿位照抄
+  along: 1.4725   # 2026-12-03 马桶北移居中：z=2.83，与 gbath.toilet / toilet_gbath 同轴
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "2026-08-29 客卫南段马桶旁插座（智能盖预留；东墙实体墙西侧，坐东朝西，服务马桶中心 (6.90,3.05)，随真实模型 AABB 调整并避开西侧入口及外门扫掠；DEC-2026-10-03-R1：与给水 toilet_gbath 同柱同高程 (7.50,3.05) 撞线（东墙线 2026-11-26 量房改至 7.50；R04 的 7.20 作废），同柱另有干区地漏 drain_gbath_floor (6.45,3.05)，标 pending——交底前按马桶 SKU 横向错开 ≥0.15m 或竖向分层；插座带防溅盒（GB 55038 7.4.5））。SKU/坑距/落地-壁挂见 pending-site-data #31。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 马桶北移居中后，智能盖预留插座随至东墙沿位 1.4725（z=2.83），与给水 toilet_gbath 同轴；带防溅盒。旧 z=3.05/沿位1.6925作废。坐便器形式、坑距及壁挂/落地方案冻结后，按 SKU 将角阀与插座横向错开 ≥0.15m 或竖向分层。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 # 阳台电动晾衣架
   status: pending

@@ -594,14 +594,16 @@ facts:
   # 机器计数契约在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
   # 2026-12-02 阳台门恢复：声明 146→147（+1：refrigerant-trunk 穿 w_kit_balc_door 门头），
   # 孔位 79→80；95 条无 at 可派生 + 52 条保留手写 at。
+  # 2026-12-03 客卫台盆移东墙：删除南墙穿孔一条，声明 148→147、孔位 74→73；99 条无 at 可派生 + 48 条保留手写 at。
+  # 2026-12-03 客卫淋浴缩小：冷水口穿孔北移后与既有孔位合并，孔位 73→72。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 80 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 72 个不同孔位**"
     unit: 条
-    as_of: 2026-12-02
+    as_of: 2026-12-03
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*147 条声明、落在 80 个不同孔位\*\*'
+        extract: '合计 \*\*147 条声明、落在 72 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

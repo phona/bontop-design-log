@@ -373,7 +373,7 @@ test('传播实验：热水器锚点东移 0.20m，五条热侧路由跟随、�
   // 解算 x 0.5→0.6804、z 2.555→2.5100；shower_gbath 随 w_gbath_east 改至 (7.353,2.45)。
   // 2026-12-02 设计移墙：w_mbath_south 中线 z 2.6025→2.0025（北移 600mm），shower_mbath z 2.51→1.91。
   assertPointsClose(movedPoints('water-v1-heater-to-mbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 1.91], [0.6804, 0.18, 1.91], [0.6804, 1, 1.91]], 'v1-heater-mbath moved', 1e-9);
-  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.45], [7.353, 0.18, 2.45], [7.353, 1, 2.45]], 'v1-heater-gbath moved', 1e-9);
+  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[7.8, 0.18, 1], [7.8, 0.18, 2.0], [7.353, 0.18, 2.0], [7.353, 1, 2.0]], 'v1-heater-gbath moved', 1e-9);
   // 回水环：axis_run 落点 (0.5,1.0) 不动（to.z 未变），只有终点随 heater 东移。
   assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.6804, 0.35, 1.91], [0.6804, 0.35, 1], [7.8, 0.35, 1]], 'v1-recirc-loop moved', 1e-9); // 2026-11-30 阶段 2 几何重标：起点随 shower_mbath 改至 (0.6804,2.51)；2026-12-02 设计移墙：起点 z 2.51→1.91
   // 进水需求：axis_run 沿 z 跑、落点 x 取 from.x=7.65 不动，只有终点（热水器）东移。

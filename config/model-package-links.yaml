@@ -100,14 +100,9 @@ links:
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
       - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_vrv_east, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [kitchen_north_bay, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge]}}
-      # 2026-11-10（issue #191 Codex blocking）：check_plumb_external_vanity_waterproof 的正文
-      # 要求按 gbath.vanity 的 vanity_layout 验证托盘/排水走廊/整台基站前拉空间——被验柜体是
-      # 本包验收的实际依赖，但它的施工归属在洁具包（PKG-100）。验收对象集按引用包 targets
-      # 派生，若不把柜体纳入本链接 scope，柜内布局（depth 等）变化不会让本包摘要变化、旧通过
-      # 记录也不会 stale。故按稳定 id 直选纳入（与 PKG-110 纳入被验插座同一处理）。
-      # 同一条验收的正文还点名了主卧条带 mb.washbasin_cabinet（R4 blocking；全仓扫描确认这是
-      # 「正文点名对象不在对象集」的唯一存量漏项）：它与 gbath.vanity 是同一条外移防水验的两
-      # 个被验柜体，施工归属同样在 PKG-100，按同一处理一并纳入。
+      # 2026-12-03：check_plumb_external_vanity_waterproof 验证两卫台盆后防水、柜内托盘与
+      # 客卫东墙挂载/墙排收口。被验柜体施工归属在洁具包（PKG-100），故按稳定 id 纳入，
+      # 柜体布局或墙面位置变化时本包摘要必须 stale。主卫 mb.washbasin_cabinet 同口径纳入。
       - {source: furnishings, select: {ids: [gbath.vanity, mb.washbasin_cabinet]}}
   - id: MODEL-PKG-060
     phase_id: phase_1_basic_occupancy
@@ -136,8 +131,8 @@ links:
     scope:
       # S4：湿区两间房的贴砖范围 = 6 面墙 + 2 个防水台构件（原 8 面，随 2026-11-30 重标
       # 收敛：w_kit_west 的贴砖带属厨房不再计入湿区；删 w_gbath_east_open_vanity /
-      # w_gbath_west_open_vanity（并入共墙）；新增 w_gbath_south_entry 客卫门墙防溅带。
-      # 房间过滤由 id 清单逐条承担）。S6：地面 part 改 ids（6 个 floor zone）。
+      # w_gbath_west_open_vanity（并入共墙）。2026-12-03 客卫台盆移东墙，防溅带随之迁到
+      # w_gbath_east，南墙旧防溅带删除。房间过滤由 id 清单逐条承担）。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
       - {source: model_geometry, select: {ids: [w_balc_south, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge]}}
@@ -167,12 +162,9 @@ links:
       - {source: model_geometry, select: {collections: [openings]}}
       # 2026-12-03：业主选择口袋门外侧完全开放，不设固定挡板对象。
       - {source: overlay, select: {ids: [kitchen_dining_sliding_door, mbath_single_pocket_door]}}
-      # 2026-11-11（先定门再贴砖门禁，Codex 三审 blocking）：check_tile_door_seam_closed
-      # 的正文按客卫干湿分界（guest_bath_open_vanity_floor 的 z=3.55 边）复核关门后接缝
-      # 不可见——被验地面分区是本项验收的实际依赖，但它的施工归属在铺贴包（PKG-060）。
-      # 若不纳入本链接 scope，分界边界移动后本包摘要不变、旧复核通过记录也不会 stale。
-      # 故按稳定 id 直选纳入（与 MODEL-PKG-050 纳入被验柜体、MODEL-PKG-060 纳入被验
-      # 门洞同一处理）。
+      # 2026-12-03：check_tile_door_seam_closed 的正文按客卫东墙洗漱带
+      # （guest_bath_open_vanity_floor）复核地面接缝收口——被验地面分区施工归属在 PKG-060，
+      # 复核记录挂在 PKG-090。分区边界移动后本包摘要必须 stale，故按稳定 id 直选纳入。
       - {source: overlay, select: {ids: [guest_bath_open_vanity_floor]}}
   - id: MODEL-PKG-100
     phase_id: phase_1_basic_occupancy
@@ -345,8 +337,8 @@ links:
     mapping_status: partial
     scope:
       # 2026-11-06（issue #98 PR-4）：robot_dock_gbath 改按稳定 id 选（gbath.robot_dock，
-      # house.yaml 已声明并经 gbath.vanity 的 robot_bay 槽位挂载）——全仓仅此一条
-      # type: robot_dock_gbath 记录，核实无误删；type 选择器随「删类型不同步本文件」
+      # house.yaml 已声明）；2026-12-03 泊位冻结厨房西北柜东端，不再挂 gbath.vanity 的 robot_bay。
+      # 全仓仅此一条 type: robot_dock_gbath 记录，核实无误删；type 选择器随「删类型不同步本文件」
       # 失效模式（见 MODEL-PKG-120 注释）一并退场。
       # 2026-11-10（issue #191）：原 types:[fridge, washer, gas_stove, range_hood,
       # water_heater, dishwasher] 解析成这 6 个家电对象 id，逐一登记。

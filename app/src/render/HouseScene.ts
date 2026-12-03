@@ -61,6 +61,7 @@ import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeom
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
 import { pointPlacementIndex, resolvePointPlacementInWalls, type PointMountHost, type PointWall } from '@shared/point-placement';
+import { faceDistance, wallSegmentAxis } from '@shared/wall-faces';
 import { buildPlacementIndexes } from '@shared/placement-indexes';
 import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@shared/render/layout-bounds';
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
@@ -602,9 +603,16 @@ export class HouseScene implements SceneApi {
     // vanity 自 issue #98 PR-3 起挂墙定位（无绝对 x/z）：审计框直接取 runtime mesh AABB，
     // 不再按手写半宽拼框（旧 ±0.20/±0.40 是柜深 0.40 时代的口径，已随声明源删除）。
     const vanityBox = aabb(this.findAuditObject('gbath.vanity'));
+    const vanityConfig = this.auditFurnishings.guest_bath?.find((item) => item.id === 'gbath.vanity');
+    const vanityFacing = vanityConfig?.wall_side ?? 'west';
+    const facingArrow: Record<WallSide, string> = { north: '↑', south: '↓', east: '→', west: '←' };
+    const facingName: Record<WallSide, string> = { north: '北', south: '南', east: '东', west: '西' };
     const configuredToilet = this.auditFurnishings.guest_bath?.find((item) => item.type === 'toilet' && item.x !== undefined && item.z !== undefined);
     const toiletBox = configuredToilet ? { minX: configuredToilet.x! - 0.225, maxX: configuredToilet.x! + 0.325, minZ: configuredToilet.z! - 0.20, maxZ: configuredToilet.z! + 0.20 } : aabb(this.findAuditObject('gbath.toilet'));
     const screenBox = segmentBox(points('shower_screen_gbath'));
+    const westWall = this.auditSceneElements.find((candidate) => candidate.type === 'wall' && candidate.id === 'w_gbath_west');
+    if (!westWall || westWall.type !== 'wall') throw new Error('captureRoomAudit: 缺 w_gbath_west，无法解算西侧开敞入口净宽');
+    const westFaceX = Math.max(westWall.x1, westWall.x2) + faceDistance(westWall, 'east', wallSegmentAxis(westWall));
     const shower = this.auditPlumbing.find((candidate) => candidate.room === 'guest_bath' && candidate.type === 'shower');
     // 2026-11-09 修 Codex minor：shower_gbath 的 x/z 声明已在第四阶段 S3 删光（改 wall/along 定位），
     // 原分支因此必然回落到硬编码 (7.10, 2.45)——而单一解算器的现位是 (7.20, 2.45)，差 100mm，
@@ -614,10 +622,8 @@ export class HouseScene implements SceneApi {
     const showerPlacement = shower ? resolvePointPlacementInWalls(shower, this.pointWallIndex, this.mountHostIndex, pointPlacementIndex(this.auditPlumbing)).placement : undefined;
     const showerPoint = showerPlacement ? { x: showerPlacement.x, z: showerPlacement.z } : { x: 7.10, z: 2.45 };
     const dividerZ = screenBox ? (screenBox.minZ + screenBox.maxZ) / 2 : 2.80;
-    const vanitySouth = vanityBox?.minZ ?? dividerZ;
     rect(bounds.minX, bounds.maxX, dividerZ, bounds.maxZ, 'rgba(245, 158, 11, 0.18)', '#d97706', 4);
     rect(bounds.minX, bounds.maxX, bounds.minZ, dividerZ, 'rgba(14, 165, 233, 0.18)', '#0284c7', 4);
-    rect(bounds.minX, bounds.maxX, vanitySouth, bounds.maxZ, 'rgba(168, 85, 247, 0.16)', '#7e22ce', 3);
     for (const candidate of this.auditSceneElements) {
       if (candidate.type === 'wall') {
         const x1 = candidate.x1; const z1 = candidate.z1; const x2 = candidate.x2; const z2 = candidate.z2;
@@ -637,11 +643,15 @@ export class HouseScene implements SceneApi {
     const drawVanity = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const inset = Math.min(w, d) * 0.16;
       rect(box.minX, box.maxX, box.minZ, box.maxZ, 'rgba(124, 58, 237, 0.28)', '#4c1d95', 8);
-      line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      if (vanityFacing === 'west') line(box.maxX, box.minZ, box.maxX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'east') line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'north') line(box.minX, box.minZ, box.maxX, box.minZ, '#2e1065', 14);
+      else line(box.minX, box.maxZ, box.maxX, box.maxZ, '#2e1065', 14);
       rect(box.minX + inset, box.maxX - inset, box.minZ + inset, box.maxZ - inset, 'rgba(255,255,255,0.82)', '#6d28d9', 5);
       const basin = point((box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2); ctx.fillStyle = '#bfdbfe'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(basin.x, basin.y, Math.max(18, Math.abs(sx) * w * 0.19), Math.max(12, Math.abs(sz) * d * 0.22), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       const markerZ = clamp(box.minZ + d * 0.5, bounds.minZ + 0.45, bounds.maxZ - 0.45);
-      arrowWest((box.minX + box.maxX) / 2, markerZ); label('台盆正面←西', (box.minX + box.maxX) / 2, markerZ - 0.32);
+      if (vanityFacing === 'west') arrowWest((box.minX + box.maxX) / 2, markerZ);
+      label(`台盆正面${facingArrow[vanityFacing]}${facingName[vanityFacing]}`, (box.minX + box.maxX) / 2, markerZ - 0.32);
     };
     const drawToilet = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const tankW = Math.max(w * 0.28, 0.12); const tankX = box.maxX - tankW;
@@ -657,11 +667,11 @@ export class HouseScene implements SceneApi {
       label('花洒朝西', clamp(x - 0.55, bounds.minX + 0.7, bounds.maxX - 0.7), z + 0.32);
     };
     if (screenBox) { line(screenBox.minX, dividerZ, screenBox.maxX, dividerZ, '#075bd5', 24); label(`玻璃隔断 z=${dividerZ.toFixed(2)}`, (screenBox.minX + screenBox.maxX) / 2, dividerZ - 0.32); }
-    if (screenBox) { const gapWestX = 5.60; const g0 = point(gapWestX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label('西侧开敞入口←无门', (gapWestX + screenBox.minX) / 2, dividerZ + 0.58); }
+    if (screenBox) { const gapWidth = screenBox.minX - westFaceX; const g0 = point(westFaceX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label(`西侧开敞入口 ${gapWidth.toFixed(2)}m←无门`, (westFaceX + screenBox.minX) / 2, dividerZ + 0.58); }
     drawVanity(vanityBox); drawToilet(toiletBox); drawShower({ minX: showerPoint.x, maxX: showerPoint.x, minZ: showerPoint.z, maxZ: showerPoint.z });
     label(`马桶 AABB x[${toiletBox?.minX.toFixed(3) ?? 'n/a'},${toiletBox?.maxX.toFixed(3) ?? 'n/a'}] z[${toiletBox?.minZ.toFixed(3) ?? 'n/a'},${toiletBox?.maxZ.toFixed(3) ?? 'n/a'}]`, bounds.minX + 0.05, bounds.minZ + 0.28, '#991b1b', 'bold 20px sans-serif');
     line(bounds.minX, bounds.maxZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label(`南墙 z=${bounds.maxZ.toFixed(2)}`, bounds.minX + 0.08, bounds.maxZ - 0.16, '#17212b', 'bold 20px sans-serif');
-    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label('南侧开放边', bounds.minX + 0.08, bounds.maxZ + 0.28, '#475569', 'bold 20px sans-serif');
+    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12);
     label('北 ↑', bounds.minX + 0.12, bounds.minZ + 0.34, '#111827'); label('东 →', bounds.maxX - 0.58, (bounds.minZ + bounds.maxZ) / 2, '#111827');
     ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#111827'; ctx.fillText(`客卫专用平面审查 · bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}]`, 30, 42);
     return canvas.toDataURL('image/png');
@@ -695,7 +705,7 @@ export class HouseScene implements SceneApi {
       ctx.font = 'bold 22px sans-serif';
       ctx.fillText(view === 'high-perspective' ? '客卫高位透视审查' : '客卫正俯瞰审查 · 北↑ 东→', 32, 48);
       ctx.font = '16px sans-serif';
-      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · toilet/vanity 朝西`, 32, 74);
+      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · 洁具朝向见平面标注`, 32, 74);
       ctx.restore();
     }
     return canvas.toDataURL('image/png');
