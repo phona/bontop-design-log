@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 68
+  dir_count: 72
   stray_file_count: 1
   external_refs_total: 108
   field_provenance:
@@ -443,10 +443,28 @@ entries:
     review_state: implementation
     supersedes: none
     external_refs: 0
-    note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。主卧西南角按统一飘窗几何规则修复低反坎接缝与高飘窗弧角偏移，墙/玻璃线不外推。
+    note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。口袋门轨道收进主卧侧 100mm 套板，固定框/门头改薄贴主卧侧墙脸。本轮飘窗几何、低反坎合并与主卫西北拉平改动已全部回退，主卧西南问题保留讨论。
   - dir: gbath-vanity-east-wall-20261203
     topic: general
     review_state: implementation
     supersedes: none
     external_refs: 1
     note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。
+  - dir: electrical-door-sweep-review-20261203
+    topic: electrical
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 电路图 review 修正儿童房门口开关与空调线控器落入 d_bnw 门扇扫掠区的问题；业主最终裁定衣柜收窄至 1.4m、加宽墙垛，两个面板靠拢成 172mm 双联贴墙安装，MEP 路由同步改线，并新增电气面板 vs 门扇扫掠的 error 级门禁。
+  - dir: mb-sw-bay-right-angle-20261203
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-03 重新授权窄修复：主卧西飘窗最南端的 0.22m 翻折缺口，靠西/南两件 bay_sill 的显式 front_path 把室内前缘收成干净直角；外轮廓 R535 圆角、西飘窗柜子正对的直墙段、主卫上飘窗全部不动。原 12-03「飘窗改动全撤」裁定的其余部分（主卫西北拉平、低反坎合并、全局相邻收口）继续有效，不恢复。
+  - dir: electrical-survey-recheck-20261203
+    topic: electrical
+    review_state: incomplete
+    supersedes: none
+    external_refs: 0
+    note: 纯审计报告——12-02/03 新量房数据与业主《插座布置图》回来后，梳理开关/插座/线控器哪些已重校、哪些待复核、哪些现场待定。不落盘任何配置改动、不提交。

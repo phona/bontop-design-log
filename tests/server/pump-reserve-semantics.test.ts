@@ -36,8 +36,8 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.equal(pump.type, 'pump_reserve');
   assert.deepEqual(pump.anchor, {
     source: 'furniture',
-    id: 'kitchen.cabinet_run_north_west',
-    offset: { x: 0.2395, z: 0 },
+    id: 'kitchen.cabinet_run_north_east',
+    offset: { x: 0.4795, z: 0 },
   });
   assert.equal(pump.absolute, undefined);
   assert.equal(pump.x, undefined);
@@ -53,8 +53,8 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.equal(pumpSocket.type, 'socket');
   assert.deepEqual(pumpSocket.anchor, {
     source: 'furniture',
-    id: 'kitchen.cabinet_run_north_west',
-    offset: { x: 0.0895, z: 0 },
+    id: 'kitchen.cabinet_run_north_east',
+    offset: { x: 0.3295, z: 0 },
   });
   assert.equal(pumpSocket.absolute, undefined);
   assert.equal(pumpSocket.x, undefined);
@@ -62,12 +62,12 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.equal(pumpSocket.status, 'pending');
   assert.equal(pumpSocket.position_status, 'pending');
 
-  const host = indexes.mountHosts.get('kitchen.cabinet_run_north_west');
+  const host = indexes.mountHosts.get('kitchen.cabinet_run_north_east');
   assert.ok(host);
-  assert.ok(Math.abs(host.x! - 8.0605) < 1e-9);
+  assert.ok(Math.abs(host.x! - 10.1205) < 1e-9);
   assert.ok(Math.abs(host.z! + 0.865) < 1e-9);
 
-  for (const [point, x, z] of [[pump, 8.30, -0.865], [pumpSocket, 8.15, -0.865]] as const) {
+  for (const [point, x, z] of [[pump, 10.60, -0.865], [pumpSocket, 10.45, -0.865]] as const) {
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, indexes.pointWalls, indexes.mountHosts, siblings);
     assert.equal(diagnostic, undefined);
     assert.ok(placement);
@@ -82,9 +82,9 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
     mountHosts: indexes.mountHosts,
   });
   assert.deepEqual(built.placementDiagnostics, []);
-  assert.ok(Math.abs(built.plumbing[0].position.x - 8.30) < 1e-9);
+  assert.ok(Math.abs(built.plumbing[0].position.x - 10.60) < 1e-9);
   assert.ok(Math.abs(built.plumbing[0].position.z + 0.865) < 1e-9);
-  assert.ok(Math.abs(built.electrical[0].position.x - 8.15) < 1e-9);
+  assert.ok(Math.abs(built.electrical[0].position.x - 10.45) < 1e-9);
   assert.ok(Math.abs(built.electrical[0].position.z + 0.865) < 1e-9);
 });
 

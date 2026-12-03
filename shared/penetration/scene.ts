@@ -344,6 +344,7 @@ export function buildRuntimeScene(inputs: SceneInputs): ReturnType<typeof buildS
   return buildScene({
     rooms: inputs.layout.rooms,
     platform: inputs.layout.platform,
+    platforms: inputs.layout.platforms,
     walls: inputs.layout.walls,
     elements: inputs.elements,
     ceilingZones: inputs.ceiling,

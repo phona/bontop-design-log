@@ -137,8 +137,7 @@ test('R25 all-pump branches run 2.70m + 1% slope to the fixed guest-bath termina
   // 二阶段 S1 起家具宿主索引须走 buildPlacementIndexes 统一解算：anchor 家具无手写 x/z，
   // 直读 x/z 的 pointMountHostIndex 会把它静默排除，锚定点位随即断引用。
   const r25Layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-  const { mountHosts: r25MountHosts } = buildPlacementIndexes({
-    geometry: { walls: r25Layout.walls },
+  const { mountHosts: r25MountHosts } = buildPlacementIndexes({ geometry: { walls: r25Layout.walls },
     furnishings: (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml }).furnishings ?? {},
   });
   const sources = endpointSourcesFromFacts(

@@ -681,43 +681,43 @@ walls:
       tile_bands:
         - id: walltile_mbath_east
           room: master_bath
-          along: [0, 1.76]   # 北端（主卫北玻璃中线）起 1760（旧值不变）（旧墙 w_mbath_east along [0,1.76]）
+          along: [0, 2.2725]   # 主卫东墙整段：北玻璃中线 z=-0.27 → 南墙中线 z=2.0025
           bottom: 0
           height: 0.3
           zone: visible
-          reason: "主卫东墙，马桶区非淋浴，按防水口径其他≥0.3m"
+          reason: "主卫东墙整段防水砖带；2026-12-03 台盆移到南段后仍覆盖马桶区与台盆区"
         - id: walltile_mbath_east_vanity_splash
           room: master_bath
-          along: [0.05, 1.1]   # 北端起 [50,1100]（旧值不变，随台盆柜）（旧墙 w_mbath_east along [0.05,1.1]）
+          along: [0.82, 1.97]   # 台盆 AABB 沿墙 [0.87,1.92]，两侧各留 50mm
           bottom: 0.77
           height: 1.1
           zone: visible
-          reason: "台盆后防溅带（业主 2026-10-07 终裁）：台上盆+壁挂龙头（底座 0.80）溅水面，0.77 台面 → 1.10 镜下沿，材质与台面同材或 300×600 正砖"
+          reason: "台盆后防溅带（业主 2026-10-07 终裁）：台上盆+壁挂龙头溅水面，0.77m 台面至 1.10m 镜下沿"
       paint_bands:
         - id: paint_master_bath_w_mbath_east_below
           room: master_bath
-          along: [0, 1.76]   # 同 walltile_mbath_east（旧墙 w_mbath_east along [0,1.76]）
+          along: [0, 2.2725]
           bottom: 0.3
           height: 0.77
-          reason: "主卫东墙（马桶区）涂装下段；0.30m 以下为 walltile_mbath_east 防水砖带、0.77 以上为防溅带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
+          reason: "主卫东墙涂装下段；0.30m 以下为防水砖带，0.77m 以上按防溅带/中段/上段拆分"
         - id: paint_master_bath_w_mbath_east_above
           room: master_bath
-          along: [0, 1.76]   # 同 walltile_mbath_east（旧墙 w_mbath_east along [0,1.76]）
+          along: [0, 2.2725]
           bottom: 1.1
           height: 2.8
-          reason: "主卫东墙（马桶区）涂装上段；防溅带止于 1.10，以上至 2.80 平顶为漆面，砖漆互斥不重叠（DEC-2026-10-09-P07）"
-        - id: paint_master_bath_w_mbath_east_mid_left
+          reason: "主卫东墙涂装上段；防溅带止于 1.10m，以上至 2.80m 平顶为漆面"
+        - id: paint_master_bath_w_mbath_east_mid_north
           room: master_bath
-          along: [0, 0.05]   # 同 walltile_mbath_east_vanity_splash 左缝（旧墙 w_mbath_east along [0,0.05]）
+          along: [0, 0.82]
           bottom: 0.77
           height: 1.1
-          reason: "主卫东墙（马桶区）涂装中段左缝；防溅带西缘以北 0.05m 窄条，砖漆互斥不重叠（DEC-2026-10-09-P07）"
-        - id: paint_master_bath_w_mbath_east_mid_right
+          reason: "主卫东墙马桶区中段涂装；防溅带北缘以北，砖漆互斥"
+        - id: paint_master_bath_w_mbath_east_mid_south
           room: master_bath
-          along: [1.1, 1.76]   # 同 walltile_mbath_east_vanity_splash 右段（旧墙 w_mbath_east along [1.1,1.76]）
+          along: [1.97, 2.2725]
           bottom: 0.77
           height: 1.1
-          reason: "主卫东墙（马桶区）涂装中段右段；防溅带以东至马桶区北缘，砖漆互斥不重叠（DEC-2026-10-09-P07）"
+          reason: "主卫东墙台盆区南侧中段涂装；防溅带南缘以南，砖漆互斥"
         - id: paint_bedroom_nw_w_mbath_east
           room: bedroom_nw
           along: [2.2725, 4.3225]   # 主卫南墙中线（设计 Z=3127.5，2026-12-02 北移 600mm；量房参照 Z=3727.5）→ 南端（儿童房南墙中线 Z=5177.5）= 儿童房侧整段（旧墙 w_mbath_east along [0,3.2]）
@@ -732,7 +732,7 @@ walls:
     structure: new_partition
     structure_status: inferred
     openings:
-      - { id: d_mbath, type: door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, room: master_bath, swing: inward, hinge: end }  # 参照 d_mbath：MW790，X 800..1590
+      - { id: d_mbath, type: pocket_door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, room: master_bath, door_clearance: true, pocket_frame: single, frame_depth: 0.08, frame_mount_side: south }  # 参照 d_mbath：MW790，X 800..1590；2026-12-03 改单扇吊轨口袋门，门扇由 mbath_single_pocket_door 渲染；固定框/门头贴主卧侧墙脸，避免穿入主卫西上飘窗
     finish:
       tile_bands:
         - id: walltile_mbath_south_shower
@@ -941,12 +941,29 @@ walls:
     openings:
       - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: outward, hinge: start, conceal_header: true }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页，外开朝西南；2026-12-03 上框/过梁藏入吊顶，侧框保留
   - id: w_vrv_east
-    thickness: 0.215   # 参照 w_kit_west_part 厚 215mm（2026-11-30 阶段 2 重标）
+    thickness: 0.215   # 参照 w_kit_west_part 厚 215mm（survey 已更正为 solid；2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_west_part X=7040
     from: v_kit_s2
     to: v_balc_se
     height: 2.91
-    demolish: true   # 参照 w_kit_west_part demolish：生活阳台东隔断（原阳台门位），实体 Z 1799..2355，待拆；其北 Z 980..1799 为现有 819 宽门洞。中线取 7040（与厨房西墙同线），按中线算脸 6932.5/7147.5；图上东脸 7140，差 7.5mm 在容差内，简化处理
+    # 2026-12-03 冻结布局：现存实体生活阳台东隔断，不作拆除；北接 w_kit_balc_door 门框/过梁，南接阳台房界。
+    # 中线 7040，与厨房西墙同线；东完成面 7147.5，与参照 7140 差 7.5mm（容差内）。
+    finish:
+      tile_bands:
+        - id: walltile_kitchen_vrv_east
+          room: kitchen
+          along: [0, 0.6825]
+          bottom: 0
+          height: 2.5
+          zone: visible
+          reason: "厨房西墙南段实墙（与生活阳台共墙），E2 贴满至 2.50m 正砖（2026-12-03 冻结布局恢复现存实体墙，不作拆除）"
+      paint_bands:
+        - id: wallpaint_balcony_w_vrv_east
+          room: balcony
+          along: [0, 0.6825]
+          bottom: 2.5
+          height: 2.8
+          reason: "生活阳台东隔断西脸涂装；厨房侧 0–2.50m 为贴砖带，砖漆互斥不重叠（2026-12-03 冻结布局）"
   - id: w_gbath_south_entry
     thickness: 0.115   # 参照 w_gbath_door_wall 厚 115mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_gbath_door_wall Z=5222.5
@@ -964,9 +981,9 @@ walls:
     height: 2.91
     finish:
       tile_bands:
-        - id: walltile_kitchen_vrv_east
+        - id: walltile_kitchen_west_north
           room: kitchen
-          along: [0, 1.17]   # 整段（旧 w_vrv_east 整段贴砖 → 新 w_kit_west 整段）（旧墙 w_vrv_east along [0,0.685]）
+          along: [0, 1.17]   # 厨房西墙北段整段（旧 w_vrv_east 北段注释作废；南段为现存共墙 w_vrv_east）
           bottom: 0
           height: 2.5
           zone: visible
@@ -979,7 +996,7 @@ walls:
     to: v_ent_kit2
     height: 2.91
     openings:
-      - { id: kitchen_dining_sliding_door, type: pocket_door, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0 }  # 参照 kitchen_dining_sliding_door：MW2785（业主实测 2794），X 7140..9925；pocket_door_run kitchen_dining_sliding_door（openings.yaml）同步到同一洞口；type 用 pocket_door（2026-12-02 四联动长虹玻璃口袋门，口袋在冰箱一侧；SceneBuilder / CollisionDetector / penetration 的门类集合）
+      - { id: kitchen_dining_sliding_door, type: pocket_door, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 参照 kitchen_dining_sliding_door：MW2785（业主实测 2794），X 7140..9925；pocket_door_run kitchen_dining_sliding_door（openings.yaml）同步到同一洞口；type 用 pocket_door（2026-12-02 四联动长虹玻璃口袋门，口袋在冰箱一侧；SceneBuilder / CollisionDetector / penetration 的门类集合）；2026-12-03 业主最终确认外侧完全开放，不加门套或封边
     finish:
       tile_bands:
         - id: walltile_kitchen_west_stub

@@ -15,7 +15,7 @@ export function buildMepBaySillCollisionVolumes(
   for (const element of mergeSceneElements(layout.walls, overlay)) {
     if (element.type !== 'bay_sill') continue;
     const outline = element.wallRefs?.length
-      ? buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth).outline
+      ? buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path).outline
       : element.points;
     if (outline.length < 3) continue;
     volumes.push({ id: element.id, outline, sill: element.sill, height: element.height });

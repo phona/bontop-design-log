@@ -359,12 +359,12 @@ describe('element census snapshot', () => {
 
 
   it('requires a complete blocker on every pending or undeclared element (S2-A 门禁)', () => {
-    // 这条断言是「未决项上对象」的机器约束：今天 40 个对象一个都不许漏。
+    // 这条断言是「未决项上对象」的机器约束：当前 39 个对象一个都不许漏。
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 40, `受门禁管辖的 pending/undeclared 构件数（pending 37 + undeclared 3）：${gate.checked}`); // 2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定，status pending→inferred，40→39；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（status: undeclared），39→40
+    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数（pending 36 + undeclared 3）：${gate.checked}`); // 2026-12-03 删除主卧两个窗帘盒已失效的重叠 blocker，41→39
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -501,7 +501,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred，census pending 不因此增加）；2026-11-27 业主裁定全屋增压泵只预留：新增 pump_booster_reserve / sock_booster_pump_reserve（+2），42→44（注：同日关掉的 gbath.vanity / gbath.robot_dock blocker 在 house.yaml 家具侧，不计入本数）；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（带 pending_adjudication blocker），44→45
+    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-03 删除主卧两个窗帘盒已失效的重叠 blocker，47→45
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {
@@ -599,18 +599,17 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
   });
 
   it('keeps position_status out of new declarations (regression anchor)', () => {
-    // 回归锚：position_status 已退役，电气配置里只允许存量 3 条（sock_child_ac /
-    // sock_kitchen_oven / sock_booster_pump_reserve 三个预留占位点，是 shared/mep-takeoff.ts 算量延期判定
-    // 「status 与 position_status 均 pending」的一半；2026-11-27 增压泵预留插座加入，预留占位
-    // 不进算量仍须双 pending——字段仍只许这 3 个具名预留点用，不许扩到其他点位）。
-    // 两个面板点的冗余 position_status
-    // 已在第 4 轮删掉（与 status 同一事实，双写）。
+    // 回归锚：position_status 已退役，电气配置里只允许存量 4 条（sock_child_ac /
+    // sock_kitchen_oven / sock_booster_pump_reserve / sock_kitchen_appliance_cabinet 四个预留占位点，
+    // 是 shared/mep-takeoff.ts 算量延期判定「status 与 position_status 均 pending」的一半；
+    // 2026-12-03 电器柜预留电位加入，字段仍只许这些具名预留点用，不许扩到其他点位）。
+    // 两个面板点的冗余 position_status 已在第 4 轮删掉（与 status 同一事实，双写）。
     // 给任何其他点新增 position_status 都会让「位置待核」在状态机 / DXF / 算量三处静默分叉。
     const declared = (electricalPoints as Array<{ id: string; position_status?: string; status?: string }>)
       .filter((point) => point.position_status !== undefined)
       .map((point) => point.id)
       .sort();
-    assert.deepEqual(declared, ['sock_booster_pump_reserve', 'sock_child_ac', 'sock_kitchen_oven'], 'position_status 只允许 3 个具名预留占位点，新增即是回归');
+    assert.deepEqual(declared, ['sock_booster_pump_reserve', 'sock_child_ac', 'sock_kitchen_appliance_cabinet', 'sock_kitchen_oven'], 'position_status 只允许 4 个具名预留占位点，新增即是回归');
     for (const point of electricalPoints as Array<{ id: string; position_status?: string; status?: string }>) {
       if (point.position_status === 'pending') {
         assert.equal(point.status, 'pending', `${point.id} 的 position_status=pending 只在 status 也 pending 时有意义（算量延期判定）`);

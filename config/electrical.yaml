@@ -491,29 +491,30 @@
   status: inferred
 
 - id: switch_child
-  # 2026-12-03 南墙衣柜保留，原门垛 86 盒无安装宽度；迁至门边东墙。
+  # 2026-12-03 柜 1.5m、面板组再往门侧 30mm：柜侧 188 / 门侧 70。
   status: inferred
   room: bedroom_nw
-  wall: w_gbath_west
-  wall_side: west
-  along: 2.30
+  wall: w_nw_south
+  wall_side: north
+  along: 1.731
   face_offset: -0.06
   type: switch_2way
   height: 1.3
   neutral: true
-  note: "儿童房灯光开关：2026-12-03 南墙通顶衣柜保留后，原衣柜东缘—门洞西缘仅 130mm，放不下 86 盒；迁至门边东墙 w_gbath_west 西脸 along=2.30（z≈3.6575），h=1.3，与 ac_panel_child 成组。type 保持 control_child_light 双控；DEC-2026-10-06-R2 底盒预埋零线。"
+  note: "儿童房灯光开关：bnw.wardrobe_180 加宽至 1.5m、东缘 x=4.2755；switch_child 贴 w_nw_south 北脸 along=1.731（x≈4.5065），h=1.3，与 ac_panel_child 靠拢成 172mm 双联（中心距 86mm）。2026-12-03 业主看图反馈『再往左挪一点』，双联整组再向门洞方向（东）移 30mm，面板左缘距柜东缘约 188mm、右缘距门洞西缘约 70mm（原 100mm）；面板右缘距门洞 70mm 已在门套贴边区间（贴角 warning 登记），距 d_bnw 铰链约 1.19m，仍在门扇扫掠区外。type 保持 control_child_light 双控；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。"
 
 - id: ac_panel_child
-  # 2026-12-03 随 switch_child 迁至门边东墙，避开南墙衣柜。
+  # 2026-12-03 随 switch_child 整组再往门侧 30mm，柜侧 188mm / 门侧 70mm。
   status: inferred
   room: bedroom_nw
-  wall: w_gbath_west
-  wall_side: west
-  along: 2.42
+  wall: w_nw_south
+  wall_side: north
+  along: 1.817
   face_offset: -0.06
   type: ac_controller
   height: 1.3
-  note: "儿童房空调线控器：2026-12-03 随 switch_child 迁至门边东墙 w_gbath_west 西脸 along=2.42（z≈3.7775），h=1.3，位于 d_bnw 门洞北侧、不被门扇扫掠；品牌中立，定标后按厂商线控规格终核，site_pending。"
+  note: "儿童房空调线控器：与 switch_child 靠拢贴 w_nw_south 北脸，along=1.817（x≈4.5925），h=1.3，中心距 86mm、双联合宽 172mm；2026-12-03 整组再向门洞方向（东）移 30mm，面板左缘距柜东缘约 188mm、右缘距门洞西缘约 70mm（门套贴边 warning 登记），距 d_bnw 铰链约 1.09m，不被门扇扫掠。品牌中立，定标后按厂商线控规格终核，site_pending。"
+
 
 - id: sock_child_ac
   room: bedroom_nw
@@ -728,15 +729,15 @@
 
 # 主卫
 - id: sock_mbath_vanity
-  room: master_bath  # 2026-11-27 干湿分离放弃后随台盆移入主卫内（贴东墙北段）
+  room: master_bath  # 2026-12-03 随台盆移到东墙南段
   wall: w_mbath_east
   wall_side: west
-  along: 1.20
+  along: 1.82
   face_offset: 0.04
   type: socket
   height: 0.95
   count: 2
-  note: "2026-11-27 移入主卫内：洗漱台镜下双联插座（服务吹风机/护理电器，带防溅盒），贴东墙北段、沿位 1.20（台盆轴线 0.575 以南 0.625m；2026-12-02 由 0.80 南移 0.40m——原位 z=0.53 落在新镜柜 mbath.mirror_cabinet（z[0.145,0.805]）与北飘窗窗台 master_bath_west_bay（z 至 0.83）范围内，供电落线穿镜柜、路由进窗台；南移至 z=0.93 后落线与路由均在其南侧，仍在洗漱台（z[-0.05,1.00]）南端墙段上）；原套间条带位（w_mbath_south 南脸）作废；回路归属 ordinary_power_service，台镜下双联插座（防溅盒）（topology 回路）；待量房确认。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 台盆移到东墙南段，镜下双联插座随至沿位 1.82（z=1.55），位于镜柜南缘以南、台盆南缘以北，带防溅盒；回路 ordinary_power_service。柜型/面光形态冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
 
   blocker:
@@ -749,19 +750,19 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 1.54
+  along: 0.42
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "主卫马桶旁插座（智能盖预留；DEC-2026-09-08-R1 补声明 wall_side west；DEC-2026-10-03-R1：。水电交底前按马桶 SKU 把角阀与插座横向错开 ≥0.15m 或竖向分层，插座保持可拔插、不被水箱封死；带防溅盒（GB 55038 7.4.5 卫生间插座应加防溅措施））。skU/坑距/落地-壁挂见 pending-site-data #31；壁挂则给水+电+排污全进假墙。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 马桶移到东墙北段，智能盖预留插座随至沿位 0.42（z=0.15），与给水 toilet_mbath 同轴；带防溅盒。坐便器形式/坑距冻结后复核，壁挂则给水+电+排污全进假墙。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_selection
     owner: ["业主", "商家"]
     trigger: "坐便 SKU/坑距/落地-壁挂定标（#31）"
     reverses_if: "壁挂则给水+电+排污全进假墙；水电交底前按 SKU 把角阀与插座横向错开 ≥0.15m 或竖向分层"
-    rationale: "坐标随墙改至 (2.90,1.50) 但标 pending——与给水 toilet_mbath 同柱同高程 (2.90,1.50)，水口与 220V 插座撞线"
+    rationale: "点位已随马桶移至 (2.7105,0.15)；SKU/坑距/落地-壁挂未定，定标后复核水电接口"
 - id: sock_mbath_batheheater
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-05-R3（奥普 S2-Air 三合一设备锚点并入）
   status: inferred

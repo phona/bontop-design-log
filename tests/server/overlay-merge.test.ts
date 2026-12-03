@@ -468,6 +468,7 @@ version: 1
 elements:
   - id: mbath_single_pocket_door
     type: single_pocket_door_run
+    opening_id: d_mbath
     points: [{x: 1.1604, z: 2.055}, {x: 1.9504, z: 2.055}]
     height: 2.45
     pocket_side: start
@@ -495,6 +496,7 @@ version: 1
 elements:
   - id: d
     type: single_pocket_door_run
+    opening_id: d_pocket
     points: [{x: 0, z: 0}, {x: 1, z: 0}]
     height: 2.2
     pocket_side: start
@@ -503,6 +505,6 @@ elements:
     casing_depth: 0.10
 `;
     assert.throws(() => parseOverlay(base), /blocker/);
-    assert.throws(() => parseOverlay(`${base}    status: confirmed\n    casing_depth: 0.03\n`), /casing_depth/);
+    assert.throws(() => parseOverlay(`${base}    status: confirmed\n`.replace('casing_depth: 0.10', 'casing_depth: 0.03')), /casing_depth/);
   });
 });

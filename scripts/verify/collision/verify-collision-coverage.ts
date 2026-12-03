@@ -61,7 +61,7 @@ function main() {
   // （与下沉前 wall_region/sill_region/paint_region/paint_sill_region/paint_ceiling_region
   // 被登记为 non-collidable 是同一结论）。漏登记新元素类型仍会 fail-closed 报 unknown。
   const nonCollidableTypes = new Set(['floor_region', 'bay_sill', 'railing_run', 'frosted_privacy', 'shower_screen', 'curtain', 'skirting_region', 'pipe_box']); // 踢脚线墙脚薄片饰面，与 floor_region 同款不需要碰撞（DEC-2026-10-28-R02）；包管盒（2026-11-17）贴墙角、不占通道、不进 first-person 碰撞
-  const conditionalCollidableTypes = new Set(['sliding_door_run', 'pocket_door_run']);
+  const conditionalCollidableTypes = new Set(['sliding_door_run', 'pocket_door_run', 'single_pocket_door_run']);
 
   for (const el of overlay.elements ?? []) {
     if (!collidableTypes.has(el.type) && !nonCollidableTypes.has(el.type) && !conditionalCollidableTypes.has(el.type)) {
@@ -69,8 +69,8 @@ function main() {
     }
   }
 
-  const slidingDoors = (overlay.elements ?? []).filter(el => el.type === 'sliding_door_run' || el.type === 'pocket_door_run') as Array<OverlayElement & { open?: boolean }>;
-  console.log(`  sliding_door_run / pocket_door_run elements (collision only when closed): ${slidingDoors.length}`);
+  const slidingDoors = (overlay.elements ?? []).filter(el => el.type === 'sliding_door_run' || el.type === 'pocket_door_run' || el.type === 'single_pocket_door_run') as Array<OverlayElement & { open?: boolean }>;
+  console.log(`  sliding_door_run / pocket_door_run / single_pocket_door_run elements: ${slidingDoors.length}`);
   for (const sd of slidingDoors) {
     if (sd.open === false && !(sd.points && sd.points.length >= 2)) {
       errors.push(`"${sd.type}" "${sd.id}" is closed but has no points — cannot generate collision`);

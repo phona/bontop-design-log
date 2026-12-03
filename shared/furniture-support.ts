@@ -53,6 +53,12 @@ export function validateSupportDeclaration(label: string, support: unknown, erro
   let valid = true;
   if (kind === 'wall') {
     valid = finiteNumber('bottom') && valid;
+  } else if (kind === 'floor') {
+    if (declaration.platform !== undefined
+      && (typeof declaration.platform !== 'string' || declaration.platform.length === 0)) {
+      errors.push(`${label}: floor 支撑 platform 须为非空平台 id`);
+      valid = false;
+    }
   } else if (kind === 'furniture' || kind === 'inset') {
     const host = declaration.host;
     const hostIds = Array.isArray(host) ? host : [host];
@@ -68,12 +74,28 @@ export function validateSupportDeclaration(label: string, support: unknown, erro
   return valid;
 }
 
+export interface FurnishingPlatformHeight {
+  height?: number;
+}
+
+/** floor 支撑的承托面：普通地面为 0；platform 引用必须由调用方提供平台表，缺失即拒绝。 */
+export function floorSupportElevation(
+  support: FurnishingSupport | undefined,
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
+): number | null {
+  if (support?.kind !== 'floor' || support.platform === undefined) return 0;
+  const platform = platforms?.get(support.platform);
+  if (platform === undefined) return null;
+  return platform.height ?? 0.15;
+}
+
 export function checkSupport(
   label: string,
   support: FurnishingSupport | undefined,
   bounds: FurnishingBuiltBounds | null,
   hosts: ReadonlyMap<string, unknown>,
   errors: string[],
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
 ): void {
   if (!support) {
     // 摆位解算器已对缺 support 的 placed 条目出诊断（verify 循环到不了这里）；兜底。
@@ -95,8 +117,11 @@ export function checkSupport(
     return;
   }
   if (support.kind === 'floor') {
-    if (Math.abs(bottom) > SUPPORT_EPS) {
-      errors.push(`${label}: 落地件建模底 ${bottom.toFixed(3)}m ≠ 地面 0（悬空/下沉 ${Math.abs(bottom).toFixed(3)}m）`);
+    const expectedBottom = floorSupportElevation(support, platforms);
+    if (expectedBottom === null) {
+      errors.push(`${label}: floor 支撑平台 "${support.platform}" 不在平台索引中（断引用 / 调用方未提供平台表）`);
+    } else if (Math.abs(bottom - expectedBottom) > SUPPORT_EPS) {
+      errors.push(`${label}: 落地件建模底 ${bottom.toFixed(3)}m ≠ 承托面 ${expectedBottom.toFixed(3)}m（悬空/下沉 ${Math.abs(bottom - expectedBottom).toFixed(3)}m）`);
     }
   } else if (support.kind === 'wall') {
     if (Math.abs(bottom - support.bottom) > SUPPORT_EPS) {

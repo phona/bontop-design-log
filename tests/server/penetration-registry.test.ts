@@ -133,7 +133,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_east'] },
     { id: 'kitchen_dishwasher_under_counter', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.dishwasher'] },
     { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.dishwasher'] },
-    { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.sink'] },
+    { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.sink'] },
     { id: 'kitchen_cooktop_cutout', type: 'attached', pair: ['kitchen.cabinet_run_east', 'kitchen.gas_stove'] },
     { id: 'kitchen_ro_purifier_inside_sink_base', type: 'contained', pair: ['kitchen.cabinet_run_north_east', 'kitchen.ro_purifier'] },
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },

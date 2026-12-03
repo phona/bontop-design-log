@@ -5,7 +5,7 @@ import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
 import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
 import { furnishingBuiltBounds } from '../../../shared/render/FixtureFactory.js';
-import { checkSupport } from '../../../shared/furniture-support.js';
+import { checkSupport, floorSupportElevation } from '../../../shared/furniture-support.js';
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from '../../../shared/mep-hvac-coordination-schema.js';
 import { parseProjectHvacFacts } from '../../../shared/project-render-facts-schema.js';
@@ -99,6 +99,13 @@ function itemAabb(item: PlacedItem, x: number, z: number, rotation: number): Aab
   };
 }
 
+function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>) {
+  const bounds = furnishingBuiltBounds(item);
+  const elevation = floorSupportElevation(item.support, platforms);
+  if (bounds === null || elevation === null) return bounds;
+  return { bottom: bounds.bottom + elevation, top: bounds.top + elevation };
+}
+
 const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['range_hood', 'gas_stove'],
   ['tv_65', 'tv_stand'],
@@ -121,6 +128,8 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
   ['mb_washbasin_cabinet', 'mirror_cabinet_gbath'], // 2026-12-02 主卫镜柜 mbath.mirror_cabinet 落地：同客卫 vanity 配镜柜口径，镜柜挂东墙位于洗手台正上方（y[1.10,2.00] vs 洗手台龙头顶 1.03），高度不冲突，平面 footprint 投影重叠属预期
   ['kitchen_cabinet_run', 'robot_dock_gbath'], // 2026-11-27 晚业主裁定柜子可以开口：基站（410×433×280mm）西段伸进北墙地柜 kitchen.cabinet_run_north_west（见该柜 cutouts 缺口标记，现场开孔），平面重叠为预期；原 water_heater 豁免随泊位回 z≈0.35 同步删除（基站南缘 z=0.555，热水器北缘 z=0.82，无重叠）
+  ['kitchen_cabinet_run', 'water_heater'], // 2026-12-02 热水器迁 w_kit_south 北脸：与东墙地柜平面投影相交，但底 1.07m 高于柜体 0.86m/台面 0.89m，垂直净空≥0.18m；仅豁免该高度关系，不豁免其它碰撞
+  ['water_heater', 'sink'], // 2026-12-03 冻结：热水器底 1.07m，水槽顶约 0.92m，垂直净空约 0.15m；平面投影重叠是墙上设备与台下盆的预期关系，不豁免其它碰撞
   // 2026-09-03：旧重型器械（squat_rack/barbell_olympic/weight_plate_set/rubber_training_mat）退出书房，相关重叠豁免同步删除。
 ];
 
@@ -170,6 +179,7 @@ function main(): void {
   const catalog = ProjectCatalog.load('.');
   const furnishings = catalog.getFurnishings();
   const rooms = new Map(catalog.getRooms().map((r) => [r.id, r]));
+  const platforms = new Map(catalog.getPlatforms().map((platform) => [platform.id, { height: platform.height }]));
   const walls = catalog.getWalls();
 
   const errors: string[] = [];
@@ -275,6 +285,9 @@ function main(): void {
   for (const [roomId, items] of Object.entries(furnishings)) {
     const room = rooms.get(roomId);
     if (!room) {
+      for (const item of items) {
+        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
+      }
       warnings.push(`room "${roomId}" not found in model-geometry, skipped (${items.length} furnishing entries)`);
       continue;
     }
@@ -335,7 +348,7 @@ function main(): void {
       }
 
       // 支撑检查（2026-11-16 DDD 模型约束）：建模竖向包络须符合支撑声明（见 checkSupport）。
-      checkSupport(label, item.support, furnishingBuiltBounds(item), hosts, errors);
+      checkSupport(label, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
       if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||

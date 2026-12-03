@@ -32,6 +32,7 @@
  */
 
 import type { RoomLayout, SceneElement, WallSide } from '../types.js';
+import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
 import { centerlineSamples } from '../arc-polyline.js';
 import { wallSolidPieces } from '../wall-segments.js';
 import { doorLeaf, openingEnds } from '../door-swing.js';
@@ -287,9 +288,11 @@ function emitOpeningSymbol(
   wall: PlanWallInput,
   opening: PlanOpeningInput,
   roomById: ReadonlyMap<string, RoomLayout>,
+  singlePocketIds: ReadonlySet<string>,
   warnings: string[],
   errors: string[],
 ): void {
+  if (opening.type === 'pocket_door' && singlePocketIds.has(opening.id)) return; // 单扇口袋门由 overlay 几何统一绘制
   const ends = openingEnds(wall, opening);
   if (!ends) return;
   const [ax, ay] = toDxf(ends.a.x, ends.a.z);
@@ -484,6 +487,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
   const warnings: string[] = [];
   const errors: string[] = [];
   const roomById = new Map(input.rooms.map((room) => [room.id, room]));
+  const singlePocketIds = new Set(input.sceneElements.filter((el) => el.type === 'single_pocket_door_run').map((el) => el.opening_id));
 
   // --- suppressed 墙 → 围护符号（按 replacement 去重，只画一次）---
   const envelopeById = new Map<string, Extract<SceneElement, { type: 'curtain_run' | 'railing_run' }>>();
@@ -523,7 +527,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
           errors.push(`洞口 ${opening.id}: 墙 ${id} 零长度，洞口端点无法解算`);
           continue;
         }
-        emitOpeningSymbol(out, wall, opening, roomById, warnings, errors);
+        emitOpeningSymbol(out, wall, opening, roomById, singlePocketIds, warnings, errors);
       }
     }
   }
@@ -542,8 +546,28 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
     }
   }
 
-  // --- 推拉门（overlay 元素，不在墙的 openings 里）---
+  // --- 推拉门 / 单扇口袋门（overlay 元素，不在墙的 openings 里）---
   for (const el of input.sceneElements) {
+    if (el.type === 'single_pocket_door_run') {
+      const geometry = singlePocketDoorGeometry(el);
+      if (!geometry) {
+        errors.push(`单扇口袋门 ${el.id}: points 不足两点`);
+        continue;
+      }
+      const leafA = toDxf(geometry.leaf.x - geometry.ux * geometry.leaf.width / 2, geometry.leaf.z - geometry.uz * geometry.leaf.width / 2);
+      const leafB = toDxf(geometry.leaf.x + geometry.ux * geometry.leaf.width / 2, geometry.leaf.z + geometry.uz * geometry.leaf.width / 2);
+      out.push({ kind: 'line', layer: 'door', x1: n(leafA[0]), y1: n(leafA[1]), x2: n(leafB[0]), y2: n(leafB[1]) });
+      const front = geometry.casing.front;
+      const frontA = toDxf(front.x - geometry.ux * front.width / 2, front.z - geometry.uz * front.width / 2);
+      const frontB = toDxf(front.x + geometry.ux * front.width / 2, front.z + geometry.uz * front.width / 2);
+      out.push({ kind: 'line', layer: 'sliding', x1: n(frontA[0]), y1: n(frontA[1]), x2: n(frontB[0]), y2: n(frontB[1]) });
+      for (const side of geometry.casing.sides) {
+        const sideA = toDxf(side.x - geometry.mountX * side.depth / 2, side.z - geometry.mountZ * side.depth / 2);
+        const sideB = toDxf(side.x + geometry.mountX * side.depth / 2, side.z + geometry.mountZ * side.depth / 2);
+        out.push({ kind: 'line', layer: 'sliding', x1: n(sideA[0]), y1: n(sideA[1]), x2: n(sideB[0]), y2: n(sideB[1]) });
+      }
+      continue;
+    }
     if (el.type !== 'sliding_door_run') continue;
     const runHalf = SYMBOL_HALF_MM;
     const pts = paperPoints(el.points, false);

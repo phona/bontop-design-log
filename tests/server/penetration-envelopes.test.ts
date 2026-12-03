@@ -11,6 +11,7 @@ import {
   doorSwingGeometry,
   doorSwingObbs,
   slidingOpenObbs,
+  singlePocketDoorObbs,
   type EnvelopeInput,
   type EnvelopeTarget,
 } from '../../shared/penetration/envelopes.js';
@@ -257,5 +258,26 @@ describe('envelope shadow is observe-only (never error/warning)', () => {
     const overlap = satOverlap(envSlab, obb)!;
     assert.ok(overlap && overlap.depth > 0 && overlap.depth < 1.5, `rotated target overlap depth sane: ${overlap?.depth}`);
     assert.ok(Math.abs(overlap.mtv.length() - overlap.depth) < 1e-9, 'MTV length equals depth');
+  });
+});
+
+describe('single pocket door envelopes', () => {
+  const door: SceneElement = {
+    type: 'single_pocket_door_run', id: 'd_pocket', opening_id: 'd_pocket',
+    points: [{ x: 1, z: 2 }, { x: 2, z: 2 }],
+    height: 2.2, open: true, pocket_side: 'start', mount_side: 'south',
+    leaf_thickness: 0.04, casing_depth: 0.10,
+  };
+
+  it('creates one leaf and three casing boxes in both states', () => {
+    assert.equal(singlePocketDoorObbs(door as Extract<SceneElement, { type: 'single_pocket_door_run' }>).length, 4);
+    assert.equal(singlePocketDoorObbs({ ...door, open: false } as Extract<SceneElement, { type: 'single_pocket_door_run' }>).length, 4);
+  });
+
+  it('moves the leaf from the opening into the west pocket', () => {
+    const open = singlePocketDoorObbs(door as Extract<SceneElement, { type: 'single_pocket_door_run' }>)[0];
+    const closed = singlePocketDoorObbs({ ...door, open: false } as Extract<SceneElement, { type: 'single_pocket_door_run' }>)[0];
+    assert.ok(Math.abs(open.center.x - 0.5) < 1e-9);
+    assert.ok(Math.abs(closed.center.x - 1.5) < 1e-9);
   });
 });

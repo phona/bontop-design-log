@@ -24,7 +24,7 @@ import { computeWallFaceSpans, createLineMesh, createPolygonGeometry, setSceneOb
 import { clipAlongSpan, pointAlongPolyline, polylineLength, wallFaceOffset } from '../wall-segments.js';
 import { scalePlaneUvToMeters } from './uv-utils.js';
 import { curtainRibbonShape, curtainShape, gatheredCurtainSegments, offsetCurtainPointsInterior, roundedShape } from './CurtainGeometry.js';
-import { buildBaySillGeometryMap, type BaySillGeometry } from './BaySillGeometry.js';
+import { buildBaySillGeometry } from './BaySillGeometry.js';
 import { singlePocketDoorGeometry } from './SinglePocketDoorGeometry.js';
 import { computePaintSillScope } from '../paint-sill-scope.js';
 import { buildRailingGeometry } from './RailingGeometryBuilder.js';
@@ -473,18 +473,33 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       }
     } else if (opening.type === 'pocket_door') {
       // 口袋门只画固定门框；门扇与套板由 single_pocket_door_run / pocket_door_run 负责。
-      const frameThick = 0.05; const frameDepth = 0.15; const frameHeight = opening.height + frameThick * 2;
+      const frameThick = 0.05;
       const singleFrame = opening.pocket_frame === 'single';
+      const frameDepth = singleFrame ? (opening.frame_depth ?? 0.08) : 0.15;
+      const frameHeight = opening.height + frameThick * 2;
+      const frameShift = { x: 0, z: 0 };
+      if (singleFrame && opening.frame_mount_side) {
+        const left = { x: -uz, z: ux };
+        const right = { x: uz, z: -ux };
+        const side = opening.frame_mount_side;
+        const mountNormal = side === 'south' ? (left.z >= right.z ? left : right)
+          : side === 'north' ? (left.z <= right.z ? left : right)
+          : side === 'east' ? (left.x >= right.x ? left : right)
+          : (left.x <= right.x ? left : right);
+        const offset = faces.thickness / 2 - frameDepth / 2;
+        frameShift.x = boxShift.x + mountNormal.x * offset;
+        frameShift.z = boxShift.z + mountNormal.z * offset;
+      }
       for (const side of [-1, 1]) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
         const frameT = t + side * (half + (singleFrame ? frameThick / 2 : 0));
-        frame.position.set(source.x1 + ux * frameT, sill + frameHeight / 2, source.z1 + uz * frameT);
+        frame.position.set(source.x1 + ux * frameT + frameShift.x, sill + frameHeight / 2, source.z1 + uz * frameT + frameShift.z);
         frame.rotation.y = wallRotation; make(frame, `${opening.id}:frame:${side < 0 ? 'left' : 'right'}`);
       }
       // 多扇口袋门的顶轨由 pocket_door_run 自身承担并藏入吊顶，不再额外画洞口上框。
       if (singleFrame && !opening.conceal_header) {
         const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
-        topFrame.position.set(center.x, sill + opening.height + frameThick / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+        topFrame.position.set(center.x + frameShift.x, sill + opening.height + frameThick / 2, center.z + frameShift.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
       }
     } else if (opening.type === 'window') {
       // 视觉默认（非施工尺寸）：框 40mm、玻璃 18mm、窗台出墙 30mm；洞口宽/高/窗台标高仍只读声明。
@@ -697,7 +712,7 @@ function addSinglePocketDoorRun(root: THREE.Group, element: SinglePocketDoorElem
   setSceneObjectMetadata(group, 'single_pocket_door_run', element.id);
   group.name = `single_pocket_door:${element.id}`;
 
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(geometry.rail.length, 0.06, 0.16), materials.slidingDoorRail(element));
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(geometry.rail.length, 0.06, geometry.rail.depth), materials.slidingDoorRail(element));
   rail.name = `single_pocket_door:${element.id}:rail`;
   rail.position.set(geometry.rail.x, element.height + 0.03, geometry.rail.z);
   rail.rotation.y = geometry.angle;
@@ -1044,7 +1059,6 @@ function addSillTileBand(
   bay: BaySillElement,
   rooms: ResolvedRoom[],
   walls: Array<WallSegment & { height?: number }>,
-  bayGeometries: Map<string, BaySillGeometry>,
   report: SceneBuildReport,
 ): void {
   const id = band.id;
@@ -1055,40 +1069,20 @@ function addSillTileBand(
     report.unsupported.push(`${id}: sill_region 暂不支持 points-only bay_sill（${bay.id}）`);
     return;
   }
-  const bayGeometry = bayGeometries.get(bay.id);
   // bay_sill 的 wallRefs 段自带坐标（服务端 mergeSceneElements 已解析，含被 suppress 的玻璃幕墙），
   // 优先直用；仅裸 walls/wall 引用（未走 merge 的路径）才回退到墙表查找。
-  const polylineParts: Array<{ wallId: string; x1: number; z1: number; x2: number; z2: number }> = bay.wallRefs?.length
-    ? bay.wallRefs.flatMap((ref) => ref.segments.map((segment) => ({ wallId: ref.wallId, x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })))
+  const polyline: WallSegment[] = bay.wallRefs?.length
+    ? bay.wallRefs.flatMap((ref) => ref.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })))
     : targetWallIds.flatMap((wallId) => {
         const wall = walls.find((candidate) => candidate.id === wallId);
         if (!wall) {
           report.unsupported.push(`${id}: sill_region target references unknown wall ${wallId}`);
           return [];
         }
-        return (wall.segments?.length ? wall.segments : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }])
-          .map((segment) => ({ wallId, x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }));
+        return wall.segments?.length
+          ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
+          : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
       });
-  const polyline: WallSegment[] = polylineParts.map(({ x1, z1, x2, z2 }) => ({ x1, z1, x2, z2 }));
-  const wallIdAt = (distance: number): string => {
-    let walked = 0;
-    for (const part of polylineParts) {
-      walked += Math.hypot(part.x2 - part.x1, part.z2 - part.z1);
-      if (distance <= walked + 1e-9) return part.wallId;
-    }
-    return polylineParts.at(-1)?.wallId ?? targetWallIds[0];
-  };
-  const nearestWallId = (point: Point): string => {
-    let best = targetWallIds[0]; let bestDistance = Infinity;
-    for (const part of polylineParts) {
-      const dx = part.x2 - part.x1; const dz = part.z2 - part.z1;
-      const lengthSq = dx * dx + dz * dz;
-      const t = lengthSq > 0 ? Math.max(0, Math.min(1, ((point.x - part.x1) * dx + (point.z - part.z1) * dz) / lengthSq)) : 0;
-      const distance = Math.hypot(point.x - (part.x1 + dx * t), point.z - (part.z1 + dz * t));
-      if (distance < bestDistance) { bestDistance = distance; best = part.wallId; }
-    }
-    return best;
-  };
   // along 插值与总长：与 wall_region / paint_region 分支及 DXF 导出共用
   // shared/wall-segments.ts 的单一实现（原 inline 第五份 pointAt 副本，
   // 2026-11-07 issue #98 第三阶段 S2 删除）。
@@ -1136,13 +1130,13 @@ function addSillTileBand(
     report.unsupported.push(`${id}: sill_region resolved to a zero-length span`);
     return;
   }
-  const writeMeta = (mesh: THREE.Mesh, kind: 'sill-front' | 'sill-top' | 'sill-underside', bottom: number, part = 0, parts = 1, wallId = targetWallIds[0]) => {
+  const writeMeta = (mesh: THREE.Mesh, kind: 'sill-front' | 'sill-top' | 'sill-underside', bottom: number, part = 0, parts = 1) => {
     // DEC-2026-10-09-P14：弧墙上沿折线逐段出网，objectId 必须唯一（parts>1 时加 :sN 后缀），
     // 否则多块共用一个 id，导出与检视都去重不出。
     setSceneObjectMetadata(mesh, 'sill_region', parts > 1 ? `${id}:s${part}` : id);
     mesh.userData = {
       ...mesh.userData,
-      wallId,
+      wallId: targetWallIds[0],
       elementId: bay.id,
       roomId: band.room,
       kind,
@@ -1166,20 +1160,15 @@ function addSillTileBand(
     root.add(mesh);
   };
   if (band.face === 'front') {
-    // 竖面：优先沿共享几何的房间侧前缘出网；未声明 along 时与 3D 本体、算量同源。
-    const frontSegments: Array<{ a: { x: number; z: number }; b: { x: number; z: number } }> = bayGeometry && !band.along
-      ? bayGeometry.frontPath.slice(1).map((point, index) => ({ a: bayGeometry.frontPath[index], b: point }))
-      : clipped;
-    frontSegments.forEach(({ a, b }, index) => {
+    // 竖面：在玻璃/墙线处的竖直面，band = target.sill → target.sill+target.height。
+    // 逐段出网（DEC-2026-10-09-P14）：弧墙上单块平面只能贴弦，会离墙 0.5m。
+    clipped.forEach(({ a, b }, index) => {
       const segSpan = Math.hypot(b.x - a.x, b.z - a.z);
       if (segSpan <= 1e-9) return;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, bay.height), material);
       mesh.position.set((a.x + b.x) / 2, bay.sill + bay.height / 2, (a.z + b.z) / 2);
       mesh.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
-      const wallId = bayGeometry && !band.along
-        ? nearestWallId({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 })
-        : wallIdAt(from + clipped.slice(0, index).reduce((sum, part) => sum + Math.hypot(part.b.x - part.a.x, part.b.z - part.a.z), 0) + segSpan / 2);
-      writeMeta(mesh, 'sill-front', bay.sill, index, frontSegments.length, wallId);
+      writeMeta(mesh, 'sill-front', bay.sill, index, clipped.length);
     });
     return;
   }
@@ -1194,11 +1183,7 @@ function addSillTileBand(
       report.unsupported.push(`${id}: sill_region face=underside 需要 target 带 resolved wallRefs`);
       return;
     }
-    const geometry = bayGeometries.get(bay.id) ?? buildBaySillGeometryMap([bay], rooms).get(bay.id);
-    if (!geometry) {
-      report.unsupported.push(`${id}: sill_region face=underside 无法生成 bay_sill ${bay.id} 几何`);
-      return;
-    }
+    const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
     const shape = new THREE.Shape();
     shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);
     for (const point of geometry.outline.slice(1)) shape.lineTo(point.x, point.z);
@@ -1207,7 +1192,6 @@ function addSillTileBand(
     applyPlanFootprint(mesh);
     mesh.position.y = bay.sill;
     writeMeta(mesh, 'sill-underside', bay.sill);
-    mesh.userData.anchorPoint = { x: geometry.outline[0].x, z: geometry.outline[0].z };
     return;
   }
   // 水平台面：自墙线向房间侧延伸 target.depth，顶面标高 = target.sill + target.height
@@ -1218,18 +1202,6 @@ function addSillTileBand(
   }
   if (!Number.isFinite(room.x) || !Number.isFinite(room.z)) {
     report.unsupported.push(`${id}: sill_region face=top room ${band.room} has no resolved centre (x/z)`);
-    return;
-  }
-  if (bayGeometry && !band.along) {
-    const shape = new THREE.Shape();
-    shape.moveTo(bayGeometry.outline[0].x, bayGeometry.outline[0].z);
-    for (const point of bayGeometry.outline.slice(1)) shape.lineTo(point.x, point.z);
-    shape.closePath();
-    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
-    applyPlanFootprint(mesh);
-    mesh.position.y = bay.sill + bay.height;
-    writeMeta(mesh, 'sill-top', bay.sill + bay.height);
-    mesh.userData.anchorPoint = { x: bayGeometry.outline[0].x, z: bayGeometry.outline[0].z };
     return;
   }
   // 逐段出网（DEC-2026-10-09-P14）：每段各自算法线方向，弧墙上才不会整块飘出去。
@@ -1243,7 +1215,7 @@ function addSillTileBand(
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, bay.depth), material);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(segMid.x + normal.x * (bay.depth / 2), bay.sill + bay.height, segMid.z + normal.z * (bay.depth / 2));
-    writeMeta(mesh, 'sill-top', bay.sill + bay.height, index, clipped.length, wallIdAt(from + clipped.slice(0, index).reduce((sum, part) => sum + Math.hypot(part.b.x - part.a.x, part.b.z - part.a.z), 0) + segSpan / 2));
+    writeMeta(mesh, 'sill-top', bay.sill + bay.height, index, clipped.length);
   });
 }
 
@@ -1258,7 +1230,6 @@ function addSillPaintBand(
   rooms: ResolvedRoom[],
   walls: Array<WallSegment & { height?: number }>,
   ceilingZones: CeilingZoneSpec[],
-  bayGeometries: Map<string, BaySillGeometry>,
   report: SceneBuildReport,
 ): void {
   const id = band.id;
@@ -1267,11 +1238,7 @@ function addSillPaintBand(
     report.unsupported.push(`${id}: paint_sill_region requires bay_sill ${bay.id} with resolved wallRefs and room ${band.room}`);
     return;
   }
-  const geometry = bayGeometries.get(bay.id) ?? buildBaySillGeometryMap([bay], rooms).get(bay.id);
-  if (!geometry) {
-    report.unsupported.push(`${id}: paint_sill_region 无法生成 bay_sill ${bay.id} 几何`);
-    return;
-  }
+  const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
   // element 由宿主构件给出（S4 前是声明的 element: 引用，现在声明就住在构件里）——
   // dedupeAdjacentBayCaps 靠它把「自己」从相邻构件表里排除。
   const scope = computePaintSillScope({ ...band, element: bay.id }, geometry, bay, room, ceilingZones, walls);
@@ -1334,7 +1301,7 @@ function addSillPaintBand(
   });
 }
 
-function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { type: 'wall' }>, report: SceneBuildReport, rooms: ResolvedRoom[], provider: SceneMaterialProvider, index: SceneBuildIndex, walls: Array<WallSegment & { height?: number }> = [], paintWindows: PaintWindowInput[] = [], ceilingZones: CeilingZoneSpec[] = [], bayGeometries: Map<string, BaySillGeometry> = new Map()): void {
+function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { type: 'wall' }>, report: SceneBuildReport, rooms: ResolvedRoom[], provider: SceneMaterialProvider, index: SceneBuildIndex, walls: Array<WallSegment & { height?: number }> = [], paintWindows: PaintWindowInput[] = [], ceilingZones: CeilingZoneSpec[] = []): void {
   const id = element.id;
   switch (element.type) {
     case 'floor_region': {
@@ -1358,8 +1325,9 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     }
     case 'bay_sill': {
       if (element.points.length < 2) return;
-      const geometry = bayGeometries.get(element.id) ?? buildBaySillGeometryMap([element], rooms).get(element.id);
-      if (!geometry || geometry.outline.length < 2) return;
+      const geometry = element.wallRefs
+        ? buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path)
+        : { outline: element.points, segments: [] };
       const shape = new THREE.Shape();
       shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);
       for (const point of geometry.outline.slice(1)) shape.lineTo(point.x, point.z);
@@ -1375,10 +1343,10 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       // 自己的 finish.tile[] / finish.paint[]——出网方从 case 分支改为对象属性驱动，
       // 元素间引用 28 → 0（原 allElements.find 查找整段删除）。
       for (const band of element.finish?.tile ?? []) {
-        addSillTileBand(root, band, element, rooms, walls, bayGeometries, report);
+        addSillTileBand(root, band, element, rooms, walls, report);
       }
       for (const band of element.finish?.paint ?? []) {
-        addSillPaintBand(root, band, element, rooms, walls, ceilingZones, bayGeometries, report);
+        addSillPaintBand(root, band, element, rooms, walls, ceilingZones, report);
       }
       return;
     }
@@ -1597,7 +1565,7 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
   }
-  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight);
+  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
   // 客卫台盆柜（DEC-2026-11-05-R5）：柜体分割由 house.yaml vanity_layout 声明驱动，
   // 不再有写死尺寸的 recipe（issue #98 PR-3）。布局非法时 resolveFurniturePlacement 已记
   // 诊断并跳过该件，这里返回 null 只是兜底，不会再建第二个"默认柜"。
@@ -1935,16 +1903,12 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
           ...(along ? { along } : {}),
         }));
     });
-  const bayGeometries = buildBaySillGeometryMap(
-    input.elements.filter((element): element is Extract<SceneElement, { type: 'bay_sill' }> => element.type === 'bay_sill'),
-    input.rooms,
-  );
   for (const element of input.elements) {
     // demolish: true 的待拆除墙不渲染（拆改算量视图看拆除后的打通状态）；
     // 墙仍保留在模型与 wallSegments 索引内，DXF 另走 A-WALL-DEMO 图层。
     if (element.type === 'wall' && element.demolish) continue;
     if (element.type === 'wall') addWallElement(exportRoot, element, wallHeights.get(element.id) ?? 3.0, report, index, provider, input.rooms, paintWindows);
-    else addOverlayElement(exportRoot, element, report, input.options?.curtainRooms ?? input.rooms, provider, index, input.walls, paintWindows, input.ceilingZones, bayGeometries);
+    else addOverlayElement(exportRoot, element, report, input.options?.curtainRooms ?? input.rooms, provider, index, input.walls, paintWindows, input.ceilingZones);
   }
   for (const wall of input.walls) {
     if (!wall.id) continue;

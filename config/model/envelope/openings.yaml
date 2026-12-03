@@ -1,6 +1,6 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 17 + curtain_run 4 + curtain 9 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 1 + frosted_privacy 1 + pipe_box 3 = 40 个对象，id 零重编号。
+# bay_sill 18 + curtain_run 4 + curtain 9 + railing_run 2 + shower_screen 2
+# + pocket_door_run 1 + single_pocket_door_run 1 + frosted_privacy 1 + pipe_box 3 = 41 个对象，id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -122,7 +122,13 @@ elements:
     depth: 0.96
     sill: 2.149
     height: 0.75
-    reason: "主卧西墙飘窗（z=5.55~8.80 直墙段）"
+    # 2026-12-03 业主授权窄修复：SW 圆角室内前缘收成直角，外轮廓 R535 圆角与 depth/sill 均不动。
+    # 西飘窗前缘仍是一条直线（x=1.1404），只把南端从切点 A(z=9.075) 收到直角交点 M(z=8.43)，
+    # 与南飘窗共享同一条端面缝 A→M。主卫任何飘窗均未声明 front_path，走原径向路径、零影响。
+    front_path:
+      - { x: 1.1404, z: 5.23 }
+      - { x: 1.1404, z: 8.43 }
+    reason: "主卧西墙飘窗（直墙段）。2026-12-03：front_path 把 SW 圆角处前缘南端收到直角交点 M(1.1404,8.43)，消除 0.22m 翻折缺口；墙线/玻璃 R535 外圆角不动"
     finish:
       paint:
         # ── 其余上飘窗涂装（2026-10-09 业主裁定「都算上」，仅主卫那处刷防霉漆）──
@@ -151,7 +157,13 @@ elements:
     depth: 1.18
     sill: 2.149
     height: 0.75
-    reason: "主卧南墙环幕飘窗。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。"
+    # 2026-12-03 业主授权窄修复：前缘西端从翻折点 (1.3604,9.075) 改到与西飘窗共用的直角
+    # 交点 M(1.1404,8.43)，再沿 z=8.43 东去；东端到 M 的直前缘不变。墙侧的 R535 圆角
+    # （w_mb_south 的弧段）完全不动，depth/sill 仍为业主实测 1180/2149+750。
+    front_path:
+      - { x: 1.1404, z: 8.43 }
+      - { x: 4.2654, z: 8.43 }
+    reason: "主卧南墙环幕飘窗。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。2026-12-03：front_path 把 SW 圆角处前缘收到直角交点 M(1.1404,8.43)，消除与西飘窗的 0.22m 翻折缺口"
     finish:
       paint:
         - id: paint_master_bedroom_south_bay
@@ -381,25 +393,44 @@ elements:
           zone: visible
           room: master_bedroom
           reason: "主卧西墙中段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
-  - id: master_bedroom_sw_waterproof_ledge
+  - id: master_bedroom_west_upper_waterproof_ledge
     type: bay_sill
-    walls: [w_west_upper, w_mb_south]
+    wall: w_west_upper
     depth: 0.15
     sill: 0.00
     height: 0.15
-    reason: "主卧西南连续低反坎；合并西墙上段与南墙（含西南弧）为一个构件，消除对接缝。150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    reason: "主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
     finish:
       tile:
-        - id: silltile_master_bedroom_sw_front
+        - id: silltile_master_bedroom_west_upper_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西南连续低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
-        - id: silltile_master_bedroom_sw_top
+          reason: "主卧西墙上段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+        - id: silltile_master_bedroom_west_upper_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西南连续低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: "主卧西墙上段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+  - id: master_bedroom_south_waterproof_ledge
+    type: bay_sill
+    wall: w_mb_south
+    depth: 0.15
+    sill: 0.00
+    height: 0.15
+    reason: "主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    finish:
+      tile:
+        - id: silltile_master_bedroom_south_front
+          face: front
+          zone: visible
+          room: master_bedroom
+          reason: "主卧南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+        - id: silltile_master_bedroom_south_top
+          face: top
+          zone: visible
+          room: master_bedroom
+          reason: "主卧南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
   - id: study_south_waterproof_ledge
     type: bay_sill
     wall: w_st_south
@@ -480,7 +511,7 @@ elements:
       trigger: "口袋门厂家轨道/套板节点与现场复尺"
       reverses_if: "厂家门厚、套板深度、轨道高度或西端收口与本轮设计值不符时，更新本对象并重查家具、MEP 与门洞净空"
       rationale: "单扇实心门与主卧侧浅套板为本轮设计推定；西墙内口袋会撞冷水管/淋浴阀，东侧会撞半高柜与衣柜，故采用主卧侧表面口袋"
-    note: "洞宽 0.79m、高 2.45m；门扇 closed 铺满洞口，open 向西叠收。套板 0.10m 与门厚 0.04m 为 inferred，厂家节点冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+    note: "洞宽 0.79m、高 2.45m；门扇 closed 铺满洞口，open 向西叠收。轨道深 0.10m 与套板同深，完全位于主卧侧；固定框/门头深 0.08m 并贴主卧侧墙脸，避免穿入主卫西上飘窗。套板 0.10m 与门厚 0.04m 为 inferred，厂家节点冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 
   # === 窗帘（2026-08-02）：引用墙 id 保持 vertices 联动；kind 显式指定（湿区百叶，其余纱帘+遮光） ===

@@ -1026,8 +1026,11 @@ function doorSpans(wall: ResolvedWall, vertices?: Vertex[]): DoorSpan[] {
   const spans: DoorSpan[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'object' || entry === null) continue;
-    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; anchor?: unknown; offset?: unknown };
-    if (typeof e.type === 'string' && e.type !== 'door') continue;
+    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; anchor?: unknown; offset?: unknown; door_clearance?: unknown };
+    if (typeof e.type === 'string' && e.type !== 'door') {
+      const pocketAsDoor = (e.type === 'pocket_door' || e.type === 'sliding_door') && e.door_clearance === true;
+      if (!pocketAsDoor) continue;
+    }
     if (typeof e.width !== 'number' || !(e.width > 0)) continue; // 洞宽不可解析 → 静默跳过
     const center = openingCenter(e, wall, axis, vmap);
     if (center === undefined) continue; // 锚点/offset 不可解 → 静默跳过（不报错、不误报）

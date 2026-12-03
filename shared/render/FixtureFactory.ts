@@ -1656,7 +1656,7 @@ export function buildFurnishingModel(item: FurnishingItem): THREE.Group | null {
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
   }
-  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight);
+  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
   if (item.type === 'vanity') {
     const layout = resolveVanityLayout(item.vanity_layout);
     if (!layout.ok) return null;
@@ -1700,8 +1700,8 @@ export function furnishingBuiltBounds(item: FurnishingItem): { bottom: number; t
   return { bottom: box.min.y, top: box.max.y };
 }
 
-/** 定制 1.8m 衣柜：保持 1.8×0.6 外轮廓，补足门板、踢脚、顶封板与内部层板。 */
-export function buildWardrobe180(totalHeight = 2.5): THREE.Group {
+/** 定制 1.8m 衣柜：保持 1.8×0.6 外轮廓，补足门板、踢脚、顶封板与内部层板；width 可收窄。 */
+export function buildWardrobe180(totalHeight = 2.5, width = 1.8): THREE.Group {
   const filler = 0.1;
   const bodyHeight = totalHeight - filler;
   const group = new THREE.Group();
@@ -1716,6 +1716,7 @@ export function buildWardrobe180(totalHeight = 2.5): THREE.Group {
   addBox(group, 'wardrobe_180', i++, [0.012, bodyHeight - 0.16, 0.012], [0, (bodyHeight + 0.08) / 2, -0.294], '#604b38', { part: 'door-seam-center', materialRole: 'door_seam' });
   addBox(group, 'wardrobe_180', i++, [1.68, 0.025, 0.52], [0, 1.05, 0], '#a48763', { part: 'interior-shelf', materialRole: 'shelf' });
   addPart(group, 'wardrobe_180', i++, { shape: 'cylinder', size: [0.018, 0.5, 0.018], position: [0, Math.min(bodyHeight - 0.18, 1.75), 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' });
+  group.scale.x = width / 1.8;
   return group;
 }
 

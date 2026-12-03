@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：137 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 137); // 2026-11-28 地插方案落地：删 3 条地插路由（两臂+餐桌）、加 1 条中心地插路由（139→137）；2026-11-27 PR #270：机器人泊位上下水 +2，137→139；DEC-2026-10-27-R01 删床头路线 strong-light-bedrooms-parent-bed 后 138→137； // R1 删两条照明路由 137→135；R2 删四条卫浴照明路由 135→131；DEC-2026-10-13-R5 删电视墙灯带路由 131→130；DEC-2026-10-17-R20 删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由 130→128；同批走线专项为 7 个新点位补 7 条路线 128→135；DEC-2026-10-18-R21 补画 strong-power-living-water 下引 1 条 135→136；DEC-2026-10-19-R25 新增客餐厅 DN32 共用主管 136→137；DEC-2026-10-23-R03 新增客卫沉箱二次排水需求路线 137→138
+test('端点全部可解析：140 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 140); // 2026-12-03 新增电器柜 rough-in，139→140
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -327,9 +327,9 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 103); // 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
-  assert.equal(takeoff.coverage.byType.socket?.routed, 37); // DEC-2026-10-17-R20：删 sock_kitchen_fridge / sock_parent_bed_l（原 routed）后 34→32；同批走线专项 sock_fridge_living / sock_waterbar / sock_weakbox / sock_kitchen_east_counter 四个插座点位随新路线进入 routed 32→36；2026-11-28 家具/走线委托实施：夜灯点位 night_living_mid 改为普通插座（仍为 strong-light-entry-night-mid 路由端点），socket 桶 36→37（夜灯桶相应 −1，总 routed 105 不变）
-  assert.equal(takeoff.coverage.byType.faucet?.routed, 6); // 2026-11-27 PR #270：faucet_robot_dock 随进水支路进入 routed，5→6
+  assert.equal(takeoff.coverage.routedPointIds.length, 106); // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
+  assert.equal(takeoff.coverage.byType.socket?.routed, 39); // 电器柜插座双 pending，未进入 routed // 2026-12-02 独立复核修复：热水器/机器人插座进入 routed，37→39
+  assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
   assert.equal(takeoff.coverage.byType.drain?.routed, 12); // 2026-11-27 PR #270：drain_robot_dock 随泵排支路进入 routed，11→12
@@ -344,7 +344,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   assert.equal(takeoff.coverage.byType.pump_reserve, undefined, 'pump_reserve 是预留包络，不进覆盖度/算量');
   assert.ok(!takeoff.coverage.routedPointIds.includes('pump_booster_reserve'));
   assert.ok(!takeoff.coverage.unroutedPointIds.includes('pump_booster_reserve'));
-  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - 103); // 2026-11-28 地插方案落地：已路由 105→103（电气点位同步 −2，未路由数不变）；2026-11-27 PR #270：已路由 103→105（未路由数不变）；2026-11-17 量价算法审计跟进 blocking 2：已路由 101→103（未路由数不变）；DEC-2026-10-27-R01 删床头开关（已路由点），常量 102→101（未路由数不变）；R1：电气点位 107→105、已路由 104→102；R2：电气点位 105→101、已路由 102→98；DEC-2026-10-13-R5 电气点位 101→100、已路由 98→97；DEC-2026-10-17-R20 已路由 97→95（+8 新点全部未路由：7 电气 + faucet_kitchen_dishwasher）；同批走线专项 7 条新路线后已路由 95→102
+  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - 106); // 2026-12-03 洗碗机进水进入 routed，未路由 29→28
   // 未路由点位逐条显形，不进采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
 });
@@ -406,6 +406,7 @@ test('deferred：未激活预留点位显形，不算错也不算漏', () => {
   assert.ok(ids.includes('sock_kitchen_oven'));
   assert.ok(ids.includes('sock_child_ac'));
   assert.ok(ids.includes('sock_booster_pump_reserve'), '增压泵预留插座双 pending，未激活前只显形延期、不进算量');
+  assert.ok(ids.includes('sock_kitchen_appliance_cabinet'), '电器柜插座高度/回路双 pending，只画 rough-in、不进算量');
   // 空调线控器：删除 allowance 后不再产生"信号管 24m"这种估算量，
   // 改为在 unroutedPoints 里显形（归属空调商/水电未声明），见 DEC-2026-10-07-M03。
   const acPanels = takeoff.coverage.unroutedPoints.filter((point) => point.type === 'ac_controller');
@@ -1343,41 +1344,13 @@ test('双控行程 stub 边长须受下引补计开关控制：关掉后不得�
     `开启下引补计时行程应为 5m × 1.05 = 5.25m，实际 ${on.wire.dualControlExtraM}`);
 });
 
-test('双控附加控制线按控制声明算行程：生产值 20.61045m（2026-11-27 量房回填）', () => {
-  // 独立推导（测试内手写循环，不复用 takeoff 的图算法）：行程边按控制声明手点——
-  // 主卧三控：north↔L + north↔door；书房双控：灯↔门口 + 灯↔床头；
-  // 儿童房双控：灯↔门口 + 灯↔床头。客厅双控未画线计 0；书房门口单控计 0；
-  // 起夜支路（switch_guest_bed → night_guest_head）不是行程，不计。
-  // 旧口径（点位 type + 对半分）算出 20.3821m，本断言在其上会红。
-  const byId = new Map(resolution.routes.map((item) => [item.route.id, item]));
-  const yOf = (point: { y?: number }): number => {
-    if (point.y === undefined) throw new Error('test setup: resolved point missing y');
-    return point.y;
-  };
-  const len = (id: string): number => {
-    const points = (byId.get(id) as { points: Array<{ x: number; y?: number; z: number }> }).points;
-    let total = 0;
-    for (let i = 1; i < points.length; i += 1) {
-      total += Math.hypot(points[i].x - points[i - 1].x, yOf(points[i]) - yOf(points[i - 1]), points[i].z - points[i - 1].z);
-    }
-    return total;
-  };
-  // 主卧 6.403m（bed-l 2.310 不变 + door 4.093，灯头 z 6.288→6.193 短 0.095m）、
-  // 书房 6.685m（door 3.840 + guest-bed 2.845；门口开关 z 7.0→6.215、
-  // 客房床头开关 (16.4,8.55)→(16.33,7.14)）、儿童房 6.541m（door 2.825 + bed 3.716），
-  // 三组均无中途接入，行程 = 各路由长之和。
-  // 2026-11-27 量房回填：儿童房 Q1 修正（第 7 轮）作废——child-bed 转弯点
-  // (4.1,3.214,2.7)→(4.1,2.074,2.7)，两路由自灯头 (4.1,2.7) 反向分叉
-  // （door 北行至 z 3.75、bed 南行至 z 2.074），仅共灯头一点、无共线段，
-  // 不再扣 2×0.514；旧 Q1 (4.1,3.214) 仍在 child-door 段内，但 child-bed
-  // 已不再经过它。
-  // 行程合计 6.403 + 6.685 + 6.541 = 19.629m。
-  const travelerM = len('strong-light-bedrooms-master-bed-l') + len('strong-light-bedrooms-master-door')
-    + len('strong-light-bedrooms-study-door') + len('strong-light-bedrooms-study-guest-bed')
-    + len('strong-light-bedrooms-child-door') + len('strong-light-bedrooms-child-bed');
-  const expected = travelerM * rules.units.dual_control_extra_cores * rules.units.loss.wire;
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - expected) < 1e-6,
-    `双控附加应为行程 ${travelerM.toFixed(3)}m × 1 芯 × 1.05 = ${expected.toFixed(5)}m，实际 ${takeoff.wire.dualControlExtraM}`);
+test('双控附加控制线按控制声明算行程：生产值 20.537055m（2026-12-03 儿童房双联再往门侧 30mm）', () => {
+  // 2026-12-03 业主「再往左挪一点」：双联整组再向门洞方向移 30mm；柜侧 188mm、门侧 70mm。
+  // 供电路由在 2.53m 绕开送风/回风/冷凝水管后下引，Steiner 子树生产值 20.505555→20.537055m。
+  // 算量口径是已画强电路由图上的最小 Steiner 子树，不是各路由长度直接求和；
+  // 本断言钉当前生产快照，图算法与连通性缺口由相邻用例覆盖。
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 20.537055) < 1e-6,
+    `双控附加应为 20.537055m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

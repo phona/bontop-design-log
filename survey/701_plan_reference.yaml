@@ -2,6 +2,8 @@
 # 来源：三方量房 v2 PDF + 修正版 DWG + 业主 11-27 激光复尺 + 业主 2026-11-29 四条裁定。
 # 用途：verify:plan-reference 拿模型回头对这份文件（容差见 verifier）；改墙前先改这里。
 # 性质：这是「房子实测是什么样」，不是设计决定。设计决定（拆改、吊顶、点位）住模型，不住这里。
+# 2026-12-02 现场更正：设备平台与生活阳台之间无墙（原 w_plat_south 为参照误记，已删除）；该边按敞开边核对。
+# 设计变更与量房事实的差异（如主卫南墙北移 600mm）登记在 701_plan_reference_map.yaml 的 design_deviations，不修改本文件实测值。
 # 生成脚本与逐间核对：tmp/capture/survey-20261129/scripts/ref_model.py（过程物，不进 git）。
 # kind: solid 现有实体墙 | demolish 待拆 | new 新砌（图上没有，业主裁定，见 note）
 # 近似项（图上没有足够依据）：entry_garden、elevator_shaft、north_platform 的房间轮廓。
@@ -302,8 +304,15 @@ walls:
     span:
     - 1800
     - 2482.5
-    kind: demolish
-    note: 生活阳台东隔断（原阳台门位），实体 Z 1799..2355，待拆；其北 Z 980..1799 为现有 819 宽门洞。中线取 7040（与厨房西墙同线），按中线算脸 6932.5/7147.5；图上东脸 7140，差 7.5mm 在容差内，简化处理
+    kind: solid
+    note: 生活阳台东隔断（原阳台门位）洞下既有实体墙段；其北 Z 980..1799 为现有 819 宽门洞。中线取 7040（与厨房西墙同线），按中线算脸 6932.5/7147.5；图上东脸 7140，差 7.5mm 在容差内，简化处理。2026-12-02 更正：旧 kind=demolish 是把设计拆改状态误派生进 survey；原始结构图显示该段为既有墙，survey 只记录房屋实测，拆改状态住模型。
+    evidence:
+      - path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+        page: 1
+        sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+      - path: survey/701_survey_20261126.pdf
+        page: 1
+        sha256: 9cfdeec063cecb4c80c5242d40cefc448bf2ab33734498ff529985298367ab14
   w_gbath_door_wall:
     axis: ew
     centre: 5222.5
@@ -322,15 +331,6 @@ walls:
     - 980
     kind: solid
     note: 厨房西墙北段（结构），脸 6940/7140
-  w_plat_south:
-    axis: ew
-    centre: 880
-    thickness: 200
-    span:
-    - 5440
-    - 7040
-    kind: solid
-    note: 设备平台南墙，脸 780/980；2026-12-02 业主现场确认此处无墙、原始墙体也没有——参照误记，模型不建墙（map 已改 null）
   w_kit_south:
     axis: ew
     centre: 2572.5
@@ -584,7 +584,7 @@ rooms:
       - 1.3575
     - - 5.8005
       - 1.3575
-    note: 生活阳台（洗衣区）；与厨房之间是待拆的 w_kit_west_part 和一段 820 宽的现有门洞口；图上无独立尺寸链
+    note: 生活阳台（洗衣区）；与厨房之间是现有实体 w_kit_west_part 和一段 820 宽的现有门洞口；图上无独立尺寸链
   main_corridor:
     centreline_polygon_mm:
     - *id006

@@ -356,7 +356,7 @@ function resolveWall(
 }
 
 function resolveOpening(
-  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end'; conceal_header?: boolean },
+  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end'; door_clearance?: boolean; pocket_frame?: 'single' | 'multi'; frame_depth?: number; frame_mount_side?: 'north' | 'south' | 'east' | 'west'; conceal_header?: boolean },
   wall: ResolvedWall,
   vmap: Map<string, VMap>
 ): NonNullable<ResolvedWall['openings']>[number] {
@@ -395,6 +395,10 @@ function resolveOpening(
     room: op.room,
     swing: op.swing,
     hinge: op.hinge,
+    door_clearance: op.door_clearance,
+    pocket_frame: op.pocket_frame,
+    frame_depth: op.frame_depth,
+    frame_mount_side: op.frame_mount_side,
     conceal_header: op.conceal_header,
   };
 }

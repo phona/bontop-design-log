@@ -358,10 +358,12 @@ test('paint_region rooms equal the catalog rooms whose wall_finish is paint', ()
   // 2026-10-08 业主裁定：入户花园开发商已做好墙面，本期不刷
   assert.equal(catalog.getRooms().find((r) => r.id === 'entry_garden')?.wall_finish, 'unpainted');
   assert.ok(!declared.has('entry_garden'), '入户花园不在涂装范围');
-  // 边缘房间：都不在涂装范围（guest_bath 2026-10-07 终裁改"带+漆"后已入涂装范围）
-  for (const outOfScope of ['elevator_shaft', 'kitchen', 'balcony']) {
+  // 边缘房间：都不在涂装范围（guest_bath 2026-10-07 终裁改"带+漆"后已入涂装范围）；
+  // balcony 2026-12-03 起承接 w_vrv_east 阳台侧涂装带，已是有意申报的涂装房间。
+  for (const outOfScope of ['elevator_shaft', 'kitchen']) {
     assert.ok(!declared.has(outOfScope), `${outOfScope} 不在涂装范围`);
   }
+  assert.ok(declared.has('balcony'), '阳台侧 w_vrv_east 涂装带必须在涂装范围');
   for (const notModeled of ['west_platform', 'south_balcony']) {
     assert.ok(!declared.has(notModeled), `${notModeled} 不是 model-geometry 的房间，不得出现在声明里`);
   }

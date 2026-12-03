@@ -4,6 +4,7 @@ import type { Aabb3 } from '../spatial-validation.js';
 import type { BoxEntry } from './scene.js';
 import { obbFromObject, satOverlap, type Obb } from './obb.js';
 import { doorInwardNormal } from '../door-swing.js';
+import { singlePocketDoorGeometry, type SinglePocketDoorElement } from '../render/SinglePocketDoorGeometry.js';
 import type { EnvelopeConfig, EnvelopeKind, FurnitureEnvelopeSpec, WorldFace } from './types.js';
 
 /**
@@ -333,6 +334,34 @@ export function pocketOpenObbs(element: PocketDoorLike): Obb[] {
   return boxes;
 }
 
+/** 单扇实心口袋门：门扇 + 固定 U 形套板，均用同一几何解算生成 shadow 包络。 */
+export function singlePocketDoorObbs(element: SinglePocketDoorElement): Obb[] {
+  const geometry = singlePocketDoorGeometry(element);
+  if (!geometry) return [];
+  const axisU = new THREE.Vector3(Math.cos(geometry.angle), 0, Math.sin(geometry.angle));
+  const axisN = new THREE.Vector3(geometry.mountX, 0, geometry.mountZ);
+  const axisY = BASIS[1].clone();
+  const boxes: Obb[] = [{
+    center: new THREE.Vector3(geometry.leaf.x, element.height / 2, geometry.leaf.z),
+    axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+    half: [geometry.leaf.width / 2, element.height / 2, geometry.leaf.thickness / 2],
+  }];
+  const front = geometry.casing.front;
+  boxes.push({
+    center: new THREE.Vector3(front.x, element.height / 2, front.z),
+    axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+    half: [front.width / 2, element.height / 2, front.thickness / 2],
+  });
+  for (const side of geometry.casing.sides) {
+    boxes.push({
+      center: new THREE.Vector3(side.x, element.height / 2, side.z),
+      axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+      half: [side.thickness / 2, element.height / 2, side.depth / 2],
+    });
+  }
+  return boxes;
+}
+
 // ── 家具包络（appliance_door / drawer / chair_pullout / wardrobe_door）────────
 
 /** appliance_door / drawer：从 placed AABB 的 open_face 面，沿该向探出 span 米的薄板（只含门前空间，不含家电自体）。 */
@@ -503,6 +532,17 @@ export function computeEnvelopeShadow(input: EnvelopeInput): EnvelopeReport {
         enabled_by: element.id,
         declared_basis: `config/model/envelope/openings.yaml ${element.id}（pocket_door_run open:true panels=${value.panels ?? 3} pocket_side=${value.pocket_side}）；开启态面板位置复刻 SceneBuilder 口袋叠收公式`,
         boxes: pocketOpenObbs(value),
+      });
+    }
+    for (const element of input.elements) {
+      if (element.type !== 'single_pocket_door_run') continue;
+      pending.push({
+        envelope_id: `envelope:single_pocket:${element.id}`,
+        owner: `single_pocket_door:${element.id}`,
+        kind: 'sliding_open',
+        enabled_by: element.id,
+        declared_basis: `config/model/envelope/openings.yaml ${element.id}（single_pocket_door_run open=${element.open ?? true} pocket_side=${element.pocket_side} mount_side=${element.mount_side}）；门扇与 U 形套板复用 SinglePocketDoorGeometry`,
+        boxes: singlePocketDoorObbs(element),
       });
     }
   }

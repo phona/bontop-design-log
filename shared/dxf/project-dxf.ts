@@ -65,6 +65,7 @@ import { centerlineSamples } from '../arc-polyline.js';
 
 import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHostIndex, resolveFurniturePlacement, type RoomAnchor, type WallLike } from '../furniture-placement.js';
 import { openingEnds } from '../door-swing.js';
+import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings, wallSolidPiecesBySource, wallSourceSegments } from '../wall-segments.js';
 import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
@@ -774,6 +775,22 @@ function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnin
       writer.addPolyline(DXF_LAYERS.DOOR[0], pts, true);
       writer.addText(DXF_LAYERS.DOOR[0], pts[0][0], pts[0][1] + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
         `${element.id}${element.panels ? ` x${element.panels}` : ''}`);
+    } else if (element.type === 'single_pocket_door_run') {
+      const geometry = singlePocketDoorGeometry(element);
+      if (!geometry) continue;
+      const leafA = toDxf(geometry.leaf.x - geometry.ux * geometry.leaf.width / 2, geometry.leaf.z - geometry.uz * geometry.leaf.width / 2);
+      const leafB = toDxf(geometry.leaf.x + geometry.ux * geometry.leaf.width / 2, geometry.leaf.z + geometry.uz * geometry.leaf.width / 2);
+      writer.addPolyline(DXF_LAYERS.DOOR[0], [leafA, leafB], false);
+      const front = geometry.casing.front;
+      const frontA = toDxf(front.x - geometry.ux * front.width / 2, front.z - geometry.uz * front.width / 2);
+      const frontB = toDxf(front.x + geometry.ux * front.width / 2, front.z + geometry.uz * front.width / 2);
+      writer.addPolyline(DXF_LAYERS.DOOR[0], [frontA, frontB], false);
+      for (const side of geometry.casing.sides) {
+        const sideA = toDxf(side.x - geometry.mountX * side.depth / 2, side.z - geometry.mountZ * side.depth / 2);
+        const sideB = toDxf(side.x + geometry.mountX * side.depth / 2, side.z + geometry.mountZ * side.depth / 2);
+        writer.addPolyline(DXF_LAYERS.DOOR[0], [sideA, sideB], false);
+      }
+      writer.addText(DXF_LAYERS.DOOR[0], leafA[0], leafA[1] + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, `${element.id} 单扇口袋门`);
     }
     // glass_infill / hinged_glass_door 分支已于 issue #98 第三阶段 S1 删除（overlay 0 元素，
     // DEC-2026-09-07-054 客卫玻璃门取消后 hinged 无声明；glass_infill 从未启用）。

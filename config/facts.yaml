@@ -561,6 +561,8 @@ facts:
     value: "@config/mep-hvac-coordination.yaml:routes.length"
     unit: 条
     as_of: DEC-2026-10-19-R25
+    # 2026-12-03 MEP 实施：新增 strong-power-kitchen-appliance-cabinet rough-in，139→140；
+    # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
         extract: '本表 routes 共\s*(\d+)\s*条'
@@ -576,10 +578,12 @@ facts:
         severity: error
         expect_matches: 1
 
-  # 穿墙声明计数（issue #98 第五阶段 S3，2026-11-08）：route 级 penetration 数组合计 61 条、
-  # 去重后 33 个孔位（wall@at；at 删除后由路线几何派生，孔位集不变）。kind 用 narrative 锚定
-  # 施工指导文档的清点句——facts-lint 现有 derived 选择器（#length/#field_sum/#find）表达不了
-  # 「跨路线嵌套数组求和 + 去重计数」，扩展选择器登记为后续项；机器计数契约（62 条全集、
+  # 穿墙声明计数（issue #98 第五阶段 S3，2026-11-08）：当前 route 级 penetration 声明 147 条，
+  # 其中 99 条无手写 at、由路线几何派生，48 条保留 at（意图点/共线贴墙/多交点）。
+  # 2026-12-03 随热水器西墙锚、两卫热水/回水与电器柜 rough-in 重画：149→148；
+  # w_vrv_east 恢复实体后回水改穿 w_kit_west，旧门洞/待拆墙占位声明删除。
+  # 2026-12-03 客卫台盆移东墙：删除 drain-gbath-vanity-to-riser@w_gbath_south_entry 一条声明与一个孔位，148→147、孔位 74→73。
+  # kind 用 narrative 锚定施工指导文档的清点句；机器计数契约在 tests/server/penetration-derivation.test.ts。
   # 46 钉值、16 保留）在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
   # 2026-11-14 全带泵重画：60→61（condensate-parent 新增 w_st_north 穿墙声明 1 条），
   # 孔位仍 33（旧主卧孔消失、新 parent 孔补入、新主卧孔共孔，见 docs/mep-construction-guidance.md:37）。
@@ -593,9 +597,11 @@ facts:
   # − w_nw_south@3.700,3.750 随旧路由消失）；67 钉值 + 16 保留 + 20 后加无 at 声明，
   # 机器计数契约在 tests/server/penetration-derivation.test.ts，改配置必须同改测试。
   # 2026-12-02 阳台门恢复：声明 146→147（+1：refrigerant-trunk 穿 w_kit_balc_door 门头），
-  # 孔位 79→80；95 条无 at 可派生 + 52 条保留手写 at。
-  # 2026-12-03 客卫台盆移东墙：删除南墙穿孔一条，声明 148→147、孔位 74→73；99 条无 at 可派生 + 48 条保留手写 at。
-  # 2026-12-03 客卫淋浴缩小：冷水口穿孔北移后与既有孔位合并，孔位 73→72。
+  # 2026-12-02 热水器迁移：声明仍 147、孔位 80→81；98 条无 at 可派生 + 50 条保留手写 at。
+  # 2026-12-02 独立复核修复：补热水器/机器人强电专线，声明 147→149；两处新穿墙声明均落入既有孔位，孔位仍 81。
+  # 2026-12-03 MEP 实施：热水器西墙锚、两卫热水/回水与电器柜 rough-in 重画，声明 149→148、孔位 81→74；
+  # 100 条无 at 可派生 + 48 条保留手写 at，旧 w_vrv_east/南墙/门洞占位声明删除。
+  # 2026-12-03 客卫台盆移东墙：声明 148→147、孔位 74→73；99 条无 at 可派生 + 48 条保留手写 at。
   - id: fact.mep_penetration_declarations
     kind: narrative
     value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 72 个不同孔位**"
@@ -1098,6 +1104,8 @@ facts:
 
   # 电气点位总数：水电交底单就是这份清单。点位增删不同步会让
   # 「回路够不够」「箱体位数够不够」的结论全部失据，且底盒预埋后不可返工。
+  # 2026-12-03 新增 sock_kitchen_appliance_cabinet（微波炉+饭煲 SKU/高度/回路 pending），102→103；
+  # 该点双 pending，未激活前不进 topology、箱体或算量。
   - id: fact.electrical_points_count
     kind: derived
     value: "@config/electrical.yaml:#length"
@@ -1705,6 +1713,8 @@ contracts:
     # 与 tests/server/mep-guidance-baseline.test.ts:260（prose 数 == registered_conflicts）依旧红；
     # 若 B2 路线修复（verify:mep 当前 must_fix 191 条仍在修）再改动实算数，prose 与本行必须一起再同步。
     # 2026-12-02 强弱电箱北移至岛台处（PR #272）：27→28（净 +1，涉及路线 26→27、分区 14→15；双引擎一致）：strong-power-weakbox 新增 1 处——强电箱沿位 0.02→0.44（z 2.43→2.01），竖井 shaft_entry 同移，箱底出线竖直下引段（1.65→0.45m）由各带 footprint 之间的空隙移入餐厅北服务带 ceiling_dining_north_band footprint（x[8.0005,10.9855]×z[1.4475,2.0475]，完成面 2.50m）内，全程低于完成面，属已登记①类「竖直下引至设备点位的末点」同类残留；箱体本身即在带下（y 1.65–1.97 < 2.50），下引无几何绕行可能（面板位置由业主抖家红框定死，沿位 0.44）。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次强弱电箱北移本身（用户 2026-12-02 明示按抖家图放岛台处）。
+    # 2026-12-03 MEP 实施：热水器/机器人/电器柜强电与两卫热水重画，29→28（净 −1，双引擎一致）；
+    # 热水器专线改走垫层后原餐厅北服务带下引 hit 消失，电器柜 rough-in 终点高度 pending、不生成下引。
     registered_conflicts: 28
     # 2026-11-28 家具/走线委托实施：44→45（净 +1，涉及路线 37→38、分区 16 不变；双引擎一致）：夜灯插座 strong-light-entry-night-mid 由垫层 floor_branch_candidate 改走吊顶 conduit——末段由客厅北缘边吊 ceiling_living（完成面 2.52）2.55m 竖直下引至插座 0.30m，新增 1 处低于完成面 hit，属已登记①类「竖直下引至设备点位的末点」同类残留；该路由旧垫层段按 floor_branch 口径退出吊顶面比较、新吊顶段进入涉及集合，故涉及路线 37→38；儿童房书桌插座 strong-power-child 同批改走吊顶，其下引点 (2.90,3.00) 不在任何吊顶分区 footprint 内、不计入。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次家具/走线委托实施本身（用户 2026-11-28 委托助手按最佳实践定）。
     # 2026-11-28 9 条拍板实施：47→44（净 −3，涉及路线 39→37、分区 15→16；双引擎一致）：A2 冰箱专线改地面开槽 −2——旧吊顶路由的客卫带 1960mm 与餐厅西服务带 2010mm 两处 hit 随旧路由消失，新地面垫层路由按 floor_branch 口径退出吊顶面比较；A3 主卧弱电备用线改走入户门 −1——2.40m 降层步删除，走廊带 110mm hit 消失；B2 走廊吊顶拆分只改分区名——strong-light-bedrooms-parent-door 与 strong-light-entry-switch-corridor 各 1 处 hit 由 ceiling_main_corridor 转入新拆出的 ceiling_main_corridor_east，净 0；同批 shear_wall_penetration 16→15（A2 删 3 处客卫穿墙声明，其一为剪力墙穿点）。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次 9 条拍板实施本身（用户 2026-11-28 裁定）。

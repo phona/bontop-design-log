@@ -1071,3 +1071,18 @@ test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在
   // confirmed 剪力墙：图例不写 all inferred
   assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('1 confirmed')));
 });
+
+test('project-dxf: 单扇口袋门画门扇+U形套板，不画铰链弧', () => {
+  const input = baseInput();
+  input.house.sceneElements = [{
+    type: 'single_pocket_door_run', id: 'd_pocket', opening_id: 'd_pocket',
+    points: [{ x: 1, z: 2 }, { x: 2, z: 2 }],
+    height: 2.2, open: true, pocket_side: 'start', mount_side: 'south',
+    leaf_thickness: 0.04, casing_depth: 0.10,
+  }];
+  const result = buildProjectDxf(input);
+  const entities = parseEntities(result.dxf);
+  assert.equal(linesOn(entities, DXF_LAYERS.DOOR[0]).length, 4);
+  assert.equal(entities.some((e) => e.type === 'ARC' && e['8'] === DXF_LAYERS.DOOR[0]), false);
+  assert.ok(entities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.DOOR[0] && (e['1'] ?? '').includes('单扇口袋门')));
+});

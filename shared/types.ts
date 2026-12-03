@@ -35,6 +35,10 @@ export interface ResolvedOpening {
   door_clearance?: boolean;
   /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
   pocket_frame?: 'single' | 'multi';
+  /** 单扇口袋门固定框/门头的南北向安装深度；缺省时沿用既有 150mm 门框。 */
+  frame_depth?: number;
+  /** 单扇口袋门固定框/门头贴墙安装面；与 single_pocket_door_run.mount_side 同口径。 */
+  frame_mount_side?: 'north' | 'south' | 'east' | 'west';
   /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
   conceal_header?: boolean;
 }
@@ -274,6 +278,10 @@ export interface OpeningDef {
   door_clearance?: boolean;
   /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
   pocket_frame?: 'single' | 'multi';
+  /** 单扇口袋门固定框/门头的南北向安装深度；缺省时沿用既有 150mm 门框。 */
+  frame_depth?: number;
+  /** 单扇口袋门固定框/门头贴墙安装面；与 single_pocket_door_run.mount_side 同口径。 */
+  frame_mount_side?: 'north' | 'south' | 'east' | 'west';
   /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
   conceal_header?: boolean;
 }
@@ -1084,7 +1092,7 @@ export type SceneElement =
   // 再按 follow 房间的有效材质和干/湿费率计量；单独的 follow 仍表示外部过渡区。
   // `excluded` 只保留给几何说不清的例外（开发商已铺 / 业主裁定不铺），且必须带 reason。
   | { type: 'floor_region'; id: string; points: CurtainPoint[]; room?: string; reason?: string; follow?: string; excluded?: boolean }
-  | { type: 'bay_sill'; id: string; points: OverlayPoint[]; depth: number; sill: number; height: number; reason?: string; wallRefs?: BaySillWallReference[]; along?: [number, number]; finish?: BaySillFinish }
+  | { type: 'bay_sill'; id: string; points: OverlayPoint[]; depth: number; sill: number; height: number; reason?: string; wallRefs?: BaySillWallReference[]; front_path?: OverlayPoint[]; along?: [number, number]; finish?: BaySillFinish }
   | { type: 'railing_run'; id: string; points: CurtainPoint[]; height: number }
   | { type: 'sliding_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean }
   // 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side = 口袋所在端（'start' = points[0] 端，

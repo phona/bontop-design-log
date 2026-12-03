@@ -7,7 +7,10 @@
 # 2026-11-30 阶段 2 重标后的重对结论：**每一道参照墙/玻璃都能在模型里找到中线差 ≤0.1mm、厚度差 0 的对应段**
 # （重标按参照墙中线落位，不是近似）。变化集中在三类：① 旧模型段被删除/改名（客卫合并、黑块合成、
 # 厨房南北墙由洞口改真墙）；② 参照里有、旧模型没有的实体现在建出来了（入户门墙、厨房南北墙、
-# 客卫薄隔墙 A/B、书房北墙、主卧门垛、设备平台南墙）；③ 书房东墙拆薄/厚段后各映射各的。
+# 客卫薄隔墙 A/B、书房北墙、主卧门垛）；③ 书房东墙拆薄/厚段后各映射各的。
+# 2026-12-02 后续更正：w_plat_south 经业主现场确认与原始结构图核对均为无墙，已从参照删除；
+# 主卫南墙北移 600mm 是设计决定，量房参照不改，逐项登记在下方 design_deviations。
+# design_deviations 只豁免「精确命中声明差值」的对应行；差值漂移、未声明差异或声明过期仍计 error。
 # 圆角处的 span 偏差（±540/570mm）是口径差不是几何差：参照 glass span 端点是圆切点，模型墙段画到
 # 角顶点（弦收口，顶点带 radius 声明），第二层按 radius 折回切点后比对，见 shared/plan-reference/plan-check.ts。
 walls:
@@ -33,11 +36,10 @@ walls:
   w_nw_east: [w_balc_west]            # ns，儿童房东墙北段 = 生活阳台西墙
   w_gbath_north: [w_balc_south]       # ew，客卫北墙
   w_gbath_east: [w_gbath_east]       # ns，客卫东墙；w_gbath_east_open_vanity / w_vrv_east / w_balc_east 随客卫合并与厨房南墙改真墙退出本线
-  w_kit_west_part: [w_vrv_east]       # ns，生活阳台东隔断（待拆）；模型 w_vrv_east 仅 675..1357.5 段重叠
+  w_kit_west_part: [w_vrv_east]       # ns，生活阳台东隔断现有实体墙（survey 已更正为 solid）；模型 w_vrv_east 应恢复实体，旧 demolish 派生误标作废，仅 675..1357.5 段重叠
   w_kit_balc_door: [w_kit_balc_door] # ns，现有阳台门洞上门框/过梁段 Z 980..1800；2026-12-02 补登独立非拆除宿主墙
   w_gbath_door_wall: [w_gbath_south_entry]   # ew，客卫门墙（合并后移到南缘入口）
   w_kit_west: [w_kit_west]            # ns，厨房西墙北段 Z −190..980；2026-11-30 重标后模型建出该实体墙（旧 null 作废）
-  w_plat_south: null                  # ew，参照记设备平台南墙 Z 880；2026-12-02 业主现场确认此处无墙、原始墙体也没有，模型不建墙（墙对象 w_plat_south 已删，见 model-geometry 墓碑注）
   w_kit_south: [w_kit_south]          # ew，厨房南墙 Z 2572.5；2026-11-30 重标由推拉门开口改真墙，实体已在（旧 null 作废）
   w_part_a: [w_part_a]                # ns，客餐厅薄隔墙 A；2026-11-30 补登——重标后模型已建出（demolish 属工程状态，几何在场）
   w_part_b: [w_part_b]                # ew，客餐厅薄隔墙 B Z 5340；2026-11-30 补登（旧注「斜墙无同位直线段」不成立）
@@ -83,3 +85,18 @@ model_walls_untracked:
   - w_ent_east            # 入户花园东界（参照近似项：图上只给房间外廓，未逐墙登记）
   - w_foyer_outer_east    # 门厅东外墙（同上，近似项）
   - w_ent_north_railing   # 入户花园北栏（参照近似项，且自 x 11150 起）
+  - w_ent_west_railing    # 2026-12-03 入户花园西侧补连续栏杆；参照只给房间外廓，未逐墙登记
+
+# 设计决定与量房事实的显式差异：参照值保持实测原值，模型必须精确命中这里声明的差值。
+# 每个声明带 owner/date/reason/source；任一差异行漂移、未命中或声明过期都 fail-closed。
+design_deviations:
+  - id: mbath-south-wall-north-600
+    owner: 业主
+    date: '2026-12-02'
+    reason: "主卫南墙北移 600mm；连带主卫西玻璃南端、主卧西玻璃南端与主卫净深各减 600mm。"
+    source: "git:465babd5"
+    rows:
+      - { kind: wall, ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z, delta_mm: -600 }
+      - { kind: glass, ref_id: g_west_mbath, model_id: w_west_ap, metric: span_end, delta_mm: -600 }
+      - { kind: glass, ref_id: g_west, model_id: "w_west_lower, w_west_mid, w_west_upper", metric: span_start, delta_mm: -600 }
+      - { kind: room, ref_id: master_bath, model_id: master_bath, metric: clearDepth, delta_mm: -600 }

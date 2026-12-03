@@ -13,6 +13,15 @@ describe('extractCollisionWalls', () => {
     expect(walls[0].x2).toBe(5);
   });
 
+  it('skips demolish walls so invisible demolition walls do not block movement', () => {
+    const elements = [
+      { type: 'wall', id: 'w_keep', x1: 0, z1: 0, x2: 5, z2: 0 },
+      { type: 'wall', id: 'w_demo', x1: 0, z1: 1, x2: 5, z2: 1, demolish: true },
+    ];
+    const walls = extractCollisionWalls(elements);
+    expect(walls.map((wall) => wall.id)).toEqual(['w_keep']);
+  });
+
   it('includes curtain_run points as collision segments', () => {
     const elements = [
       { type: 'wall', id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0 },
@@ -98,5 +107,29 @@ describe('extractCollisionWalls sliding_door_run (DEC-022)', () => {
       { type: 'sliding_door_run', id: 'sd2', points: [{ x: 0, z: 0 }, { x: 1, z: 0 }] },
     ] as any);
     expect(open.length).toBe(0);
+  });
+});
+
+describe('extractCollisionWalls single_pocket_door_run', () => {
+  const door = {
+    type: 'single_pocket_door_run', id: 'mbath_single_pocket_door', opening_id: 'd_mbath', open: true,
+    points: [{ x: 1.1604, z: 2.055 }, { x: 1.9504, z: 2.055 }],
+    pocket_side: 'start', mount_side: 'south', leaf_thickness: 0.04, casing_depth: 0.10,
+  } as any;
+
+  it('keeps both the parked leaf and fixed casing collision when open', () => {
+    const walls = extractCollisionWalls([door]);
+    expect(walls.map((wall) => wall.id)).toEqual([
+      'mbath_single_pocket_door:col:leaf',
+      'mbath_single_pocket_door:col:casing-front',
+      'mbath_single_pocket_door:col:casing-side:0',
+      'mbath_single_pocket_door:col:casing-side:1',
+    ]);
+  });
+
+  it('adds the leaf collision when closed', () => {
+    const walls = extractCollisionWalls([{ ...door, open: false }]);
+    expect(walls.map((wall) => wall.id)).toContain('mbath_single_pocket_door:col:leaf');
+    expect(walls).toHaveLength(4);
   });
 });

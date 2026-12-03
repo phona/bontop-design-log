@@ -11,9 +11,11 @@ import {
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { deriveMepPenetrationPoint, lintMepCoordination } from '../../shared/mep-hvac-lint.js';
 import { resolveFurniturePlacements, type ResolvedFurnitureHost } from '../../shared/furniture-placement.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { doorSwingGeometry, doorSwingObbs } from '../../shared/penetration/envelopes.js';
 import { satOverlap, type Obb } from '../../shared/penetration/obb.js';
 import { wallSolidPieces } from '../../shared/wall-segments.js';
+import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
@@ -64,7 +66,7 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、外�
   assert.deepEqual(swing.openDir, { x: -1, z: 0 });
 });
 
-test('洗烘本体不进阳台门扫掠区，通用电器门活动包络显形冲突；机器人进站区止于门框', () => {
+test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {
   const wallSegments = new Map(layout.walls.map((item) => [item.id, [item]]));
   const { placements, diagnostics } = resolveFurniturePlacements(
     Object.values(house.furnishings ?? {}).flat(),
@@ -83,21 +85,23 @@ test('洗烘本体不进阳台门扫掠区，通用电器门活动包络显形�
     assert.ok(boxes.every((swingBox) => satOverlap(swingBox, box) === null), `${id} 本体不得进入门扇扫掠区`);
   }
 
-  // 本体净距不等于活动净距：anti-penetration.yaml 的通用 washer 门包络为东向 0.50m，
-  // 与朝西南开启的阳台门扫掠相交。现行 shadow 不做 envelope↔envelope 对照，故在此显形，
-  // 待 SKU 实际开门方式复核。
+  // 本体净距不等于活动净距：同时检查 washer/dryer 的东向 0.50m 通用门包络。
+  // 2026-12-02 洗烘南移 0.60m 后，两类包络都必须与门扇扫掠零命中。
   const anti = load<{ envelopes: { furniture: Array<{ type: string; open_face?: string; swing_m?: number }> } }>('config/anti-penetration.yaml');
-  const washerDoor = anti.envelopes.furniture.find((item) => item.type === 'washer');
-  assert.ok(washerDoor?.open_face === 'east' && washerDoor.swing_m === 0.5);
-  const washer = placements.get('balcony.washer');
-  assert.ok(washer?.width && washer.depth);
-  const washerEast = washer.x + washer.depth / 2;
-  const applianceDoor: Obb = {
-    center: new Vector3(washerEast + washerDoor.swing_m / 2, 1, washer.z),
-    axes: [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)],
-    half: [washerDoor.swing_m / 2, 1, washer.width / 2],
-  };
-  assert.ok(boxes.some((swingBox) => satOverlap(swingBox, applianceDoor) !== null), '通用洗烘开门包络与门扇扫掠的冲突必须显形，不得被本体净距掩盖');
+  for (const id of ['balcony.washer', 'balcony.dryer']) {
+    const type = id.split('.')[1];
+    const appliance = anti.envelopes.furniture.find((item) => item.type === type);
+    assert.ok(appliance?.open_face === 'east' && appliance.swing_m === 0.5);
+    const host = placements.get(id);
+    assert.ok(host?.width && host.depth);
+    const hostEast = host.x + host.depth / 2;
+    const applianceDoor: Obb = {
+      center: new Vector3(hostEast + appliance.swing_m / 2, 1, host.z),
+      axes: [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)],
+      half: [appliance.swing_m / 2, 1, host.width / 2],
+    };
+    assert.ok(boxes.every((swingBox) => satOverlap(swingBox, applianceDoor) === null), `${id} 开门包络不得进入门扇扫掠区`);
+  }
 
   const dock = placements.get('gbath.robot_dock');
   assert.ok(dock?.width && dock.depth, '机器人基站必须可定位且有尺寸');
@@ -105,6 +109,33 @@ test('洗烘本体不进阳台门扫掠区，通用电器门活动包络显形�
   // 门扇扫掠全在 x≤7.4005，门框东伸 75mm，进站区西缘恰好止于框东缘。
   assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(dock)) === null), '机器人基站本体不得与门扇外包盒相交');
   assert.ok(dock.x - dock.width / 2 >= wall.x2 + 0.075 - 1e-12, '机器人进站区应留在门框以东，不穿门洞');
+
+  const heater = placements.get('kitchen.water_heater');
+  assert.ok(heater?.width && heater.depth, '迁移后的热水器必须可定位且有尺寸');
+  assert.ok(Math.hypot(heater.x - 7.588, heater.z + 0.965) < 1e-12, '热水器应挂厨房西墙 w_kit_west 东脸 along=0.35，不再占阳台门侧');
+  assert.equal(heater.rotation, 90);
+  assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(heater, 1.07, 1.41)) === null), '热水器不得进入阳台门扫掠区');
+});
+
+test('阳台供水穿现存 w_kit_west，不穿待拆墙或阳台门洞', () => {
+  const coordination = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
+  const route = coordination.routes.find((item) => item.id === 'water-balcony');
+  assert.ok(route);
+  assert.deepEqual((route.penetration as Array<{ wall: string }>).map((item) => item.wall), ['w_kit_west']);
+  const sources = endpointSourcesFromFacts(
+    { electrical: [], plumbing: load('config/plumbing.yaml'), ceiling: load('config/model/envelope/ceiling.yaml'), hvac: load('config/hvac.yaml') } as never,
+    pointWallIndexFromElements(layout.walls),
+    buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: house.furnishings ?? {} }).mountHosts,
+  );
+  const resolved = resolveMepRoutes(coordination, sources).routes.find((item) => item.route.id === route.id);
+  assert.ok(resolved?.from && resolved.to);
+  assert.ok(Math.hypot(resolved.from.x - 7.588, resolved.from.z + 0.965) < 1e-12, '供水起点须跟随迁移后的热水器家具锚');
+  const derived = deriveMepPenetrationPoint(resolved.points, refrigerantWall);
+  assert.ok('point' in derived, '供水路线与 w_kit_west 必须有唯一交点');
+  assert.ok(Math.hypot(derived.point.x - 7.4005, derived.point.z + 0.965) < 1e-12);
+  assert.equal(refrigerantWall.demolish, undefined, '穿孔宿主必须是现存实体墙');
+  const findings = lintMepCoordination({ ...coordination, routes: [route] }, sources, { layout });
+  assert.deepEqual(findings.errors.filter((item) => item.routeId === route.id), [], '阳台供水穿孔不得产生 must-fix');
 });
 
 test('冷媒主管实际交点位于新外机侧 w_kit_west，且穿点声明可派生', () => {
@@ -125,10 +156,10 @@ test('冷媒主管实际交点位于新外机侧 w_kit_west，且穿点声明可
   );
   const resolved = resolveMepRoutes(coordination, sources).routes.find((item) => item.route.id === route.id);
   assert.ok(resolved?.from && resolved.to, '冷媒主管端点必须可解');
-  assert.ok(Math.hypot(resolved.from.x - 6.917, resolved.from.z + 0.75) < 1e-12, '起点须为新外机东侧接管点');
+  assert.ok(Math.hypot(resolved.from.x - 6.917, resolved.from.z + 0.8275) < 1e-12, '起点须为新外机东侧接管点');
   const derived = deriveMepPenetrationPoint(resolved.points, refrigerantWall);
   assert.ok('point' in derived, '冷媒主管与 w_kit_west 必须有唯一交点');
-  assert.ok(Math.hypot(derived.point.x - 7.4005, derived.point.z + 0.75) < 1e-12);
+  assert.ok(Math.hypot(derived.point.x - 7.4005, derived.point.z + 0.8275) < 1e-12);
 
   const findings = lintMepCoordination({ ...coordination, routes: [route] }, sources, { layout });
   assert.deepEqual(findings.errors.filter((item) => item.routeId === route.id), [], 'w_kit_west 穿孔不得产生 must-fix');

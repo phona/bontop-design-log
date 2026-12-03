@@ -298,8 +298,7 @@ const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'ut
 const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'];
 const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-const { mountHosts: realMountHosts } = buildPlacementIndexes({
-  geometry: { walls: realLayout.walls },
+const { mountHosts: realMountHosts } = buildPlacementIndexes({ geometry: { walls: realLayout.walls },
   furnishings: (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml }).furnishings ?? {},
 });
 const realSources = endpointSourcesFromFacts(
@@ -395,8 +394,8 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 137, '路由总数不变'); // 2026-11-28 地插方案落地：删 3 条地插路由、加 1 条中心地插路由（139→137）；2026-11-27 PR #270：机器人泊位上下水 +2，137→139
-  assert.equal(report.resolved, 137);
+  assert.equal(report.total, 140, '路由总数随新增电器柜 rough-in 更新'); // 2026-12-03 139→140
+  assert.equal(report.resolved, 140);
   assert.deepEqual(report.diagnostics, []);
   for (const id of WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;

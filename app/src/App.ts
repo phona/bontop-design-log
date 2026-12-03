@@ -2430,8 +2430,7 @@ export class App {
           electrical: facts?.electrical as never,
           // factsStale 时 projectHouse.ceilingZones 同样来自 stale facts 缓存（/api/project-snapshot
           // 的 ceilingZones 优先取 render-facts），不可兜底（codex 十六审 blocking）。
-          ceilingZones: factsStale ? undefined : ((facts?.ceiling ?? projectHouse?.ceilingZones) ?? undefined),
-          sceneElements: projectHouse?.sceneElements ?? undefined,
+          ceilingZones: factsStale ? undefined : ((facts?.ceiling ?? projectHouse?.ceilingZones) ?? undefined) ?? undefined,
           // 定位基准墙全量（含 suppressed 玻璃线）：sceneElements 不含 suppressed 墙，
           // 玻璃线旁的落地家具墙锚在 DXF 里须同 3D/verify 一份墙段表解算（#98 Tier 1）。
           anchorWalls,
@@ -2621,7 +2620,8 @@ export class App {
         return;
       }
       if (target.type === 'pocket_door') {
-        this.togglePocketDoor(target.objectId.slice('pocket_door:'.length));
+        const prefix = target.objectId.startsWith('single_pocket_door:') ? 'single_pocket_door:' : 'pocket_door:';
+        this.togglePocketDoor(target.objectId.slice(prefix.length));
         return;
       }
       // DEC-2026-10-27-R03：点检修口 → 面板开合 + 自动开 HVAC 协调层（吊顶半透明、机身包络可见）
@@ -3598,10 +3598,11 @@ export class App {
 
   private togglePocketDoor(id: string): void {
     const els = this.projectData?.house?.sceneElements as any[] | undefined;
-    const el = els?.find((e) => e.type === 'pocket_door_run' && e.id === id);
+    const el = els?.find((e) => (e.type === 'pocket_door_run' || e.type === 'single_pocket_door_run') && e.id === id);
     if (!el) return;
     el.open = !(el.open ?? true);
-    this.houseScene.refreshPocketDoor(el);
+    if (el.type === 'single_pocket_door_run') this.houseScene.refreshSinglePocketDoor(el);
+    else this.houseScene.refreshPocketDoor(el);
     this.collision.setWalls(this.extractWalls(els));
   }
 

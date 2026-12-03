@@ -592,10 +592,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机给水接口补入：改 faucet_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const plumbingPath = join(sandbox, 'config/plumbing.yaml');
     const text = readFileSync(plumbingPath, 'utf8');
-    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机进水"\n  x: 8.9805\n  z: -0.885\n  height: 0.3\n'; // 2026-11-30 阶段 2 重标：洗碗机随北墙柜线北移 1.165m，(9.30,0.30)→(9.0005,−0.885)；B1 复核后 x 再调到 8.9805
-    assert.equal(text.split(anchor).length - 1, 1, 'faucet_kitchen_dishwasher 坐标块锚点必须恰出现一次');
+    const anchor = '  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }\n  host_intent: "kitchen.dishwasher 洗碗机进水"\n  height: 0.3\n'; // 2026-12-03：改家具锚后不再维护 absolute/x/z，只改接口高度仍必须让 PKG-160 stale
+    assert.equal(text.split(anchor).length - 1, 1, 'faucet_kitchen_dishwasher 家具锚坐标块必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(plumbingPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机进水"\n  x: 9.30\n  z: 0.30\n  height: 0.4\n'));
+    writeFileSync(plumbingPath, text.replace(anchor, '  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }\n  host_intent: "kitchen.dishwasher 洗碗机进水"\n  height: 0.4\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -608,10 +608,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机排水接口补入：改 drain_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const plumbingPath = join(sandbox, 'config/plumbing.yaml');
     const text = readFileSync(plumbingPath, 'utf8');
-    const anchor = '  type: drain\n  drain_dn: 50\n  absolute: true\n  x: 8.9805\n  z: -0.885\n  height: 0.02\n'; // 2026-11-30 阶段 2 重标：(9.00,0.30)→(9.0005,−0.885)；B1 复核后 x 再调到 8.9805
-    assert.equal(text.split(anchor).length - 1, 1, 'drain_kitchen_dishwasher 坐标块锚点必须恰出现一次');
+    const anchor = '  type: drain\n  drain_dn: 50\n  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }\n  height: 0.02\n'; // 2026-12-03：改家具锚后不再维护 absolute/x/z，只改接口高度仍必须让 PKG-160 stale
+    assert.equal(text.split(anchor).length - 1, 1, 'drain_kitchen_dishwasher 家具锚坐标块必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(plumbingPath, text.replace(anchor, '  type: drain\n  drain_dn: 50\n  absolute: true\n  x: 9.00\n  z: 0.30\n  height: 0.03\n'));
+    writeFileSync(plumbingPath, text.replace(anchor, '  type: drain\n  drain_dn: 50\n  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }\n  height: 0.03\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

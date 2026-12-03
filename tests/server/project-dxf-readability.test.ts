@@ -448,8 +448,7 @@ test('project-dxf: 真实配置导出——图例包围盒与全部 A-* 几何�
   const facts = factsLoader.getFacts();
   assert.ok(facts, 'render facts 须可加载（真实配置集成）');
   // 与 scripts/render/dxf/export-dxf.ts 同一装配（点位宿主墙索引单一产地）
-  const dxfIndexes = buildPlacementIndexes({
-    geometry: { walls: catalog.getWalls() },
+  const dxfIndexes = buildPlacementIndexes({ geometry: { walls: catalog.getWalls() },
     furnishings: catalog.getFurnishings(),
     anchors: { rooms: new Map(catalog.getRooms().map((room) => [room.id, room])) },
   });

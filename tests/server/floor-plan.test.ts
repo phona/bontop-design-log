@@ -55,6 +55,23 @@ function overlapsX(line: PlanLine, x1: number, x2: number): boolean {
   return hi > x1 + 1e-6 && lo < x2 - 1e-6;
 }
 
+test('单扇口袋门画门扇与 U 形套板，不画铰链开启弧', () => {
+  const { walls, rooms } = boxHouse();
+  const south = walls.find((wall) => wall.id === 'w_south')!;
+  south.openings = [{ id: 'd_pocket', type: 'pocket_door', x: 2.0, z: 3.12, width: 0.9, height: 2.2 }];
+  const pocket: SceneElement = {
+    type: 'single_pocket_door_run', id: 'mbath_single_pocket_door', opening_id: 'd_pocket',
+    points: [{ x: 1.55, z: 3.18 }, { x: 2.45, z: 3.18 }],
+    height: 2.2, open: true, pocket_side: 'start', mount_side: 'south',
+    leaf_thickness: 0.04, casing_depth: 0.10,
+  };
+  const result = buildFloorPlan({ walls, rooms, sceneElements: [pocket] });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.primitives.some((primitive) => primitive.kind === 'arc'), false);
+  assert.equal(linesOf(result.primitives, 'door').length, 1);
+  assert.equal(linesOf(result.primitives, 'sliding').length, 3);
+});
+
 test('洞口处墙线断开：门洞范围内没有任何墙线段', () => {
   const { walls, rooms } = boxHouse();
   const result = buildFloorPlan({ walls, sceneElements: [], rooms });

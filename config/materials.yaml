@@ -259,10 +259,10 @@ materials:
     topic_id: "bathroom_door"
     alternative_group: "bathroom_door"
     category: "卫生间门"
-    name: "钛镁铝合金极窄平开门"
+    name: "卫生间门（主卫口袋 / 客卫平开）"
     brand: "本地门窗厂 / 佛山型材"
-    model: "2100x800mm，极窄 35/40 系列，长虹/磨砂玻璃"
-    spec: "2100x800mm"
+    model: "主卫 0.79×2.45m 单扇实心吊轨口袋门；客卫按实测极窄平开"
+    spec: "主卫口袋门 + 客卫平开门"
     unit: "扇"
     price_per_unit: 1000
     coverage_per_unit: 1
@@ -276,7 +276,7 @@ materials:
     pros: ["防潮", "不变形", "极窄边框现代"]
     cons: ["价格中等"]
     price_source: "快环建材市场 / 铝合金门窗店报价"
-    notes: "2 个卫生间；含门套、五金；极窄边框更现代"
+    notes: "2 个卫生间；主卫口袋门 SKU/轨道/套板待书面报价，客卫平开；旧 ¥1000 为通用候选价，不可直接比较"
 
   - id: "entry_door_01"
     topic_id: "entry_door"

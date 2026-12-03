@@ -83,13 +83,36 @@ function wallTileMeshes(root: THREE.Object3D): THREE.Mesh[] {
   return out;
 }
 
+/** ShapeGeometry 没有 parameters.width/height；按三角面重算面积，避免把 L 形 footprint 退回 AABB。 */
+function geometryAreaSqm(geometry: THREE.BufferGeometry): number {
+  const position = geometry.getAttribute('position');
+  const index = geometry.getIndex();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  let area = 0;
+  const count = index ? index.count : position.count;
+  for (let i = 0; i < count; i += 3) {
+    const ia = index ? index.getX(i) : i;
+    const ib = index ? index.getX(i + 1) : i + 1;
+    const ic = index ? index.getX(i + 2) : i + 2;
+    a.fromBufferAttribute(position, ia);
+    b.fromBufferAttribute(position, ib);
+    c.fromBufferAttribute(position, ic);
+    area += ab.subVectors(b, a).cross(ac.subVectors(c, a)).length() / 2;
+  }
+  return area;
+}
+
 // 面层配方下沉（2026-11-07 issue #98 第三阶段 S4）：贴砖带不再是 overlay 平级元素，
 // 而是墙对象的 finish.tile_bands / bay_sill 构件的 finish.tile。原「过 Zod 判别联合」
 // 的断言随之改为「下沉后的声明自洽」——schema（WallTileBandSchema/SillTileBandSchema）
 // 仍在 server/overlay-merge.ts，凡走 parseOverlayFiles 的构件侧由它把守。
 test('面层配方声明自洽：18 段墙砖 + 20 段防水台砖，默认值与枚举齐全', () => {
   const regions: any[] = tileBands();
-  assert.equal(regions.length, 18, '2026-10-09 P07 删 C18 后 stale 的 walltile_kitchen_ent_hood_wall 后 16 段墙；P11 厨房生活阳台门段拆东西两段 → 17；2026-10-23 DEC-2026-10-23-R04 客卫东墙淋浴砖段拆二（kitseg）→ 18');
+  assert.equal(regions.length, 18, '2026-12-03 客卫防溅带迁东墙并合并墙裙，19→18');
   for (const r of regions) {
     assert.ok((r.bottom ?? 0) >= 0, `${r.id} bottom 必须非负`);
     assert.ok(r.zone === undefined || r.zone === 'visible' || r.zone === 'covered');
@@ -100,7 +123,7 @@ test('面层配方声明自洽：18 段墙砖 + 20 段防水台砖，默认值�
   }
   // R11 D4=L 型：防水台贴砖带两段——front 竖面 + top 台面，住在 bay_sill 构件里
   const sills: any[] = sillTileBands();
-  assert.equal(sills.length, 20, '卧室/书房新增 6 座防水台各 front+top 12 段；连同既有 8 段共 20 段');
+  assert.equal(sills.length, 20, '卧室/书房防水台 front+top 共 20 段；主卧西南恢复为两件独立低反坎');
   for (const s of sills) {
     assert.ok(s.face === 'front' || s.face === 'top' || s.face === 'underside', `${s.id} face 只能是 front/top/underside`);
   }
@@ -110,7 +133,7 @@ test('面层配方声明自洽：18 段墙砖 + 20 段防水台砖，默认值�
   assert.equal(living.depth, 0.15);
   assert.equal(sills.filter((s) => s.room === 'living_dining').length, 2, '客厅 L 型两段');
   assert.equal(sills.filter((s) => s.room === 'master_bath').length, 4, '主卫湿区 2 台 × front/top（C17；w_west_ap 圆角段留现场收口）');
-  assert.equal(sills.filter((s) => s.room === 'master_bedroom').length, 6, '主卧 3 座防水台 × front/top');
+  assert.equal(sills.filter((s) => s.room === 'master_bedroom').length, 6, '主卧 3 座防水台构件 × front/top；西南恢复为西上/南墙两件');
   assert.equal(sills.filter((s) => s.room === 'study').length, 2, '书房 1 座防水台 × front/top');
   assert.equal(sills.filter((s) => s.room === 'bedroom_nw').length, 2, '西北次卧 1 座防水台 × front/top');
   assert.equal(sills.filter((s) => s.room === 'bedroom_se').length, 2, '东南客房 1 座防水台 × front/top');
@@ -120,14 +143,14 @@ test('mergeSceneElements 把墙的面层配方透传成 wall 元素特征（S4 �
   const parsed = parseOverlayFiles();
   const merged = mergeSceneElements(resolvedWalls(), parsed);
   const bands: any[] = merged.flatMap((e: any) => (e.type === 'wall' ? e.finish?.tile_bands ?? [] : []));
-  assert.equal(bands.length, 18, "2026-10-09 P07 删 walltile_kitchen_ent_hood_wall 后 16 段墙；P11 厨房门段拆分 → 17；DEC-2026-10-23-R04 客卫东墙砖段拆二 → 18");
+  assert.equal(bands.length, 18, "2026-12-03 客卫防溅带迁东墙并合并墙裙，19→18");
   // 被 suppress 的墙不进场景（S3 口径）：其贴砖带（如有）随墙一起不渲染
   const suppressed = new Set<string>(suppressedWallIds(RESOLVED_LAYOUT.walls));
   const wallIds = new Set(merged.filter((e: any) => e.type === 'wall').map((e: any) => e.id));
   for (const id of suppressed) assert.ok(!wallIds.has(id), `${id} 被 suppress，不得进场景`);
 });
 
-test('buildScene emits 38 inspection-only wall-tile meshes with reversible initial state', () => { // R04：wall_region 37→38 段
+test('buildScene emits 38 inspection-only wall-tile meshes with reversible initial state', () => { // 2026-12-03：客卫墙砖段合并，39→38
   const scene = sceneWithWallTile();
   assert.deepEqual(buildFailures(scene), [], '墙引用或 along 区间有误会在这里现形');
   const meshes = wallTileMeshes(scene.exportRoot);
@@ -161,6 +184,13 @@ test('wall-tile geometry matches the declared wall span and height', () => {
   assert.ok(Math.abs(eastGeo.parameters.width - 2.6125) < 1e-6, `宽度应为 2.6125，实际 ${eastGeo.parameters.width}`);
   assert.ok(Math.abs(eastGeo.parameters.height - 2.50) < 1e-6, `高度应为 2.50，实际 ${eastGeo.parameters.height}`);
   assert.equal(east.userData.zone, 'visible', 'C18 废止杂砖后全屋正砖');
+  // 2026-12-03：w_vrv_east 恢复实体后，厨房侧新增 0.6825m×2.50m 贴砖带。
+  const vrvEast = byId.get('walltile_kitchen_vrv_east')!;
+  assert.ok(vrvEast, '厨房西墙南段贴砖带必须存在');
+  const vrvEastGeo = vrvEast.geometry as unknown as { parameters: { width: number; height: number } };
+  assert.ok(Math.abs(vrvEastGeo.parameters.width - 0.6825) < 1e-6);
+  assert.ok(Math.abs(vrvEastGeo.parameters.height - 2.50) < 1e-6);
+  assert.equal(vrvEast.userData.roomId, 'kitchen');
   // DEC-2026-10-09-P07：R11 补的灶台挡水条 walltile_kitchen_ent_hood_wall 已删——
   // C18 废止杂砖后东墙改整段正砖到 2.50（2026-11-12 随吊顶下调，原 2.65），挡水条整块落在其内属 stale 重复声明
   // （verify:finish-scope 的 F01 抓到 0.45㎡ 砖压砖）。原来这里断言挡水条网格存在，
@@ -188,14 +218,19 @@ test('wall-tile geometry matches the declared wall span and height', () => {
   assert.equal(front.userData.elementId, 'living_south_waterproof_ledge');
   const top = byId.get('silltile_living_south_top')!;
   assert.ok(top, '防水台台面贴砖带缺失');
-  const topGeo = top.geometry as unknown as { parameters: { width: number; height: number } };
-  assert.ok(Math.abs(topGeo.parameters.width - 5.8949) < 1e-6); // 2026-11-30 阶段 2 几何重标：客餐厅防水台 run 6.22→5.8949 // PR #270：客餐厅南界由斜线改折线，防水台 6.20→6.22
-  assert.ok(Math.abs(topGeo.parameters.height - 0.15) < 1e-6, `台面进深应为 0.15，实际 ${topGeo.parameters.height}`);
+  const topGeo = top.geometry as THREE.ShapeGeometry;
+  topGeo.computeBoundingBox();
+  const topBox = topGeo.boundingBox!;
+  assert.ok(Math.abs((topBox.max.x - topBox.min.x) - 5.8949) < 1e-6, `台面宽应为 5.8949，实际 ${topBox.max.x - topBox.min.x}`); // 2026-11-30 阶段 2 几何重标：客餐厅防水台 run 6.22→5.8949
+  assert.ok(Math.abs((topBox.max.y - topBox.min.y) - 0.15) < 1e-6, `台面进深应为 0.15，实际 ${topBox.max.y - topBox.min.y}`);
+  assert.ok(Math.abs(geometryAreaSqm(topGeo) - 0.884235) < 1e-5, `台面共享 footprint 面积应为 0.884235㎡，实际 ${geometryAreaSqm(topGeo)}㎡`);
   assert.ok(Math.abs(top.position.y - 0.15) < 1e-6, `台面标高应为 0.15，实际 ${top.position.y}`);
   assert.ok(Math.abs(top.rotation.x - (-Math.PI / 2)) < 1e-6, '台面必须水平');
   // 2026-11-30 阶段 2 几何重标：客餐厅南玻璃中线 z 9.80→9.68，台面随之北移（z<9.68、>9.53）。
-  assert.ok(top.position.z < 9.68, `台面应伸进客厅（z<9.68），实际 ${top.position.z}`);
-  assert.ok(top.position.z > 9.53, `台面应在墙线 0.15m 内，实际 ${top.position.z}`);
+  top.updateWorldMatrix(true, false);
+  const topWorldBox = new THREE.Box3().setFromObject(top);
+  assert.ok(topWorldBox.max.z <= 9.68 + 1e-6, `台面应伸进客厅（z≤9.68），实际 ${topWorldBox.max.z}`);
+  assert.ok(topWorldBox.min.z >= 9.53 - 1e-6, `台面应在墙线 0.15m 内，实际 ${topWorldBox.min.z}`);
   // 主卫南墙淋浴段：DEC-2026-10-09-P11 起 along[0,1.15] = 1.15m（门洞 d_mbath 自 1.15 起，瓷砖不扣洞），C16 砖到顶 height 2.50（2026-11-12 随吊顶下调，原 2.65）
   const shower = byId.get('walltile_mbath_south_shower')!;
   const showerGeo = shower.geometry as unknown as { parameters: { width: number; height: number } };
@@ -298,12 +333,11 @@ test('wall-tile status surface mirrors HVAC: required/ready/missing + byRoom + b
   assert.deepEqual(Object.keys(byRoom).sort(), ['主卧', '主卫', '书房', '厨房', '客卫', '客房', '西北次卧', '客厅', '阳台'].sort());
   // 2026-11-30 阶段 2 几何重标：ent_west 带宽 2.40→2.6125、西墙 w_kit_west 1.17m、南墙残段 0.70m，
   // 厨房墙砖合计 4.4825m；北飘窗 front/underside 各 3.585m，合计 11.6525m（旧 10.82）。
-  assert.ok(Math.abs(byRoom['厨房'].lengthM - 11.6525) < 1e-9, `厨房段长应为 11.6525（墙砖 4.4825：ent_west 2.6125 + w_kit_west 1.17 + 南墙残段 0.70；北飘窗 front 3.585 + underside 3.585；2026-11-30 阶段 2 几何重标：厨房南界北移 953mm、北墙柜线北移 1.165m；PR #270：门段两砖带随 d_kit_balc 删除 −0.40；旧 10.82），实际 ${byRoom['厨房'].lengthM}`);
-  // 2026-11-30 阶段 2 几何重标：墙砖 4.435（东墙 1.76 + 防溅带 1.05 + 南墙两段 0.98+0.645）+ 西下防水台 front/top 2.595×2 = 5.19 + 北弧墙 front/top 2.6349×2 = 5.2698，合计 14.89498875946421（旧 16.113149021）；2026-12-02 主卫南墙北移 600mm：主卫西防水台 run −0.6m（front+top 各 −0.6），14.8950→13.6950。
-  assert.ok(Math.abs(byRoom['主卫'].lengthM - 13.694988759464211) < 1e-9, `主卫应为 13.694988759（墙砖 4.435：东墙 1.76 + 防溅带 1.05 + 南墙淋浴 0.98 + 干区 0.645；西下防水台 front/top 2.595×2 = 5.19；北弧墙 front/top 2.6349×2 = 5.2698；2026-11-30 阶段 2 几何重标：w_mbath_east / w_mbath_south / w_bath_north 全改；PR #270：防溅带新增 +1.05、下防水台 0.76→2.595；DEC-2026-10-09-P11），实际 ${byRoom['主卫'].lengthM}`);
-  // 2026-11-30 阶段 2 几何重标：客卫合并成一间，西墙 1.35 + 开放洗漱区 0.40 + 北墙（w_balc_south）三段 0.53+0.52+0.55
-  // + 南防溅带（w_gbath_south_entry）0.72 + 东墙三段 0.35+0.80+0.40，合计 5.62m（旧 5.80）。
-  assert.ok(Math.abs(byRoom['客卫'].lengthM - 5.62) < 1e-9, `客卫应为 5.62（西墙 1.35 + 开放洗漱区 0.40 + 北墙三段 0.53+0.52+0.55 + 南防溅带 0.72 + 东墙三段 0.35+0.80+0.40；2026-11-30 阶段 2 几何重标：客卫合并成一间、北墙改挂 w_balc_south、南防溅带改挂 w_gbath_south_entry；PR #270：开放洗漱区 0.75→0.40 ×2、北墙拆三段、南防溅带新增 0.69、东防溅带 0.75 删、kitseg 0.20 删；DEC-2026-10-23-R04 北墙砖段随墙长 1.50→1.60），实际 ${byRoom['客卫'].lengthM}`);
+  assert.ok(Math.abs(byRoom['厨房'].lengthM - 12.335) < 1e-9, `厨房段长应为 12.335（墙砖 5.165：ent_west 2.6125 + w_kit_west 1.17 + w_vrv_east 0.6825 + 南墙残段 0.70；北飘窗 front 3.585 + underside 3.585；2026-11-30 阶段 2 几何重标：厨房南界北移 953mm、北墙柜线北移 1.165m；PR #270：门段两砖带随 d_kit_balc 删除 −0.40；旧 10.82），实际 ${byRoom['厨房'].lengthM}`);
+  // 2026-12-03 台盆南移：东墙砖带 1.76→2.2725（+0.5125）、防溅带 1.05→1.15（+0.10），主卫段长 13.694988759→14.307488759。
+  assert.ok(Math.abs(byRoom['主卫'].lengthM - 14.307488759464211) < 1e-9, `主卫应为 14.307488759（东墙砖带/防溅带随台盆南移扩长），实际 ${byRoom['主卫'].lengthM}`);
+  // 2026-12-03 客卫淋浴缩小：西墙 1.35 + 门侧 0.40 + 北墙 1.60 + 东墙（淋浴 0.35 + 墙裙 1.80 + 防溅 0.69）= 6.19m。
+  assert.ok(Math.abs(byRoom['客卫'].lengthM - 6.19) < 1e-9, `客卫应为 6.19（西墙 1.75 + 北墙 1.60 + 东墙 2.84），实际 ${byRoom['客卫'].lengthM}`);
   assert.ok(Math.abs(byRoom['阳台'].lengthM - 2.80) < 1e-9, `阳台应为 2.80（南墙砖段随墙长 1.50→1.60，DEC-2026-10-23-R04），实际 ${byRoom['阳台'].lengthM}`);
   assert.ok(Math.abs(byRoom['客厅'].lengthM - 11.7898) < 1e-9, `客厅应为防水台 front+top 两段各 5.8949m（2026-11-30 阶段 2 几何重标：防水台 run 随南墙新线重画，6.22→5.8949；PR #270：客餐厅南界折线后 6.20→6.22），实际 ${byRoom['客厅'].lengthM}`);
   // 2026-11-30 阶段 2 几何重标：主卧三段防水台 run 随宿主墙/房间新线重画（西上 3.845、西中、南 4.39，各 front+top），
@@ -315,13 +349,13 @@ test('wall-tile status surface mirrors HVAC: required/ready/missing + byRoom + b
   assert.ok(Math.abs(sillWallLength('w_bath_north') - 2.9799943797321045) < 1e-9,
     'w_bath_north 必须按 resolved 弧墙折线 2.9800m 计，禁止退回弦长（2026-11-30 阶段 2 几何重标：弧墙 r 0.45→0.57、圆心改、折线累计 3.1566→2.9800；PR #270：弧墙 r=1→r=0.45，北墙 z=1.10→−0.39）');
   assert.deepEqual(Object.keys(byHeightTier).sort(), ['0.12', '0.15', '0.30', '0.33', '0.70', '1.10', '1.36', '2.50'], '0.50 档随 C18 后 stale 挡水条删除；0.70/1.10 是厨房上飘窗 front/underside（DEC-2026-10-09-P09；PR #270：front 高 0.71→0.70）；0.90 档随 2026-11-27 门段两砖带删除而消失；0.12 是东南客房窗台 front（高 0.115）；1.36 是客卫北窗台（0.55×1.36）');
-  assert.equal(byHeightTier['2.50'].segments, 7, '砖到顶：客卫淋浴 3（R04 东墙段拆二）+ 厨房 E2 贴满 3 + 主卫淋浴 1（业主 2026-10-07 终裁）；2026-11-12 PR #225：砖到顶 2.65→2.50');
+  assert.equal(byHeightTier['2.50'].segments, 8, '砖到顶：客卫淋浴 3 + 厨房 E2 贴满 4（含 2026-12-03 w_vrv_east 厨房侧）+ 主卫淋浴 1');
   assert.equal(byHeightTier['0.90'], undefined, '0.90 档已随 2026-11-27 厨房阳台门段两砖带删除而消失（此前仅此一处维持 0.90）');
-  assert.equal(byHeightTier['0.30'].segments, 8, '两卫非淋浴 6 + 阳台 2');
-  assert.equal(byHeightTier['0.33'].segments, 2, '台盆防溅带 2 段：主卫东墙 1.05 + 客卫南墙 0.69（均 0.77→1.10）');
-  assert.equal(byHeightTier['0.15'].segments, 17, '防水台竖面+台面：客厅 2 + 主卫 4 + 卧室/书房 11（PR #270：东南客房窗台 front 高 0.15→0.115，归入 0.12 档）');
+  assert.equal(byHeightTier['0.30'].segments, 7, '客卫东墙墙裙合并后少 1 段');
+  assert.equal(byHeightTier['0.33'].segments, 2, '台盆防溅带 2 段：主卫东墙 1.15 + 客卫东墙 0.69（均 0.77→1.10）');
+  assert.equal(byHeightTier['0.15'].segments, 17, '防水台竖面+台面：客厅 2 + 主卫 4 + 卧室/书房 11');
   const total = Object.values(byRoom).reduce((s, v) => s + v.areaSqm, 0);
-  assert.ok(Math.abs(total - 35.93183638926525) < 1e-4, `总面积应为 35.931836390（2026-11-30 阶段 2 几何重标：各防水台 run 随宿主墙/房间新线重画，35.611545→33.939023340；PR #270：35.983599347→35.611545，−0.372；分项：2.50 档 −1.35、0.30 档 −0.21、0.33 档 +0.327、0.90 档 −0.36、0.71→0.70 档 −0.029、1.10 档 +0.011、0.15 档 +0.151、1.36 档 +0.748、0.12 档 +0.340。注意：HEAD 旧断言 35.767599347 是错的——删门段砖带只记了 −0.216，实际两带 0.40×0.90 = 0.36），实际 ${total}`);
+  assert.ok(Math.abs(total - 37.99493638926525) < 1e-4, `总面积应为 37.994936389（墙砖 + 窗台/防水台），实际 ${total}`);
 });
 
 test('HouseScene wall-tile audit surface stays independent of HVAC', () => {

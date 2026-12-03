@@ -485,8 +485,9 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       },
       {
         id: 'switch_child',
-        // 墙 w_nw_south: (2.60,4.30)→(5.60,4.30)，切向 +x；north 侧法线 (0,−1)。
-        // along 1.875 ⇒ datum (4.475, 4.30)；offset 0 ⇒ 同上落在墙线。
+        // 墙 w_nw_south: (2.7755,4.0525)→(5.7504,4.0525)，切向 +x；north 侧法线 (0,−1)。
+        // along 1.731 ⇒ datum (4.5065,4.0525)；墙厚 0.205 ⇒ 完成面距 0.1025，加 face_offset −0.06
+        // ⇒ 偏移 0.0425，z = 4.0525−0.0425 = 4.01。
         why: 'north 脸 × face_offset −0.06',
       },
       {
@@ -656,7 +657,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 沿墙点位 81→79（派生 2 点见下节，解算仍须与独立参考解一致）。
     // 2026-11-27 业主裁定撤客卫电热毛巾架，删 sock_gbath_towel，沿墙点位 79→78。
     // 2026-12-02 机器人插座改家具锚点，沿墙点位 78→77；阳台墙排改 wall+along，沿墙点位 77→78。
-    // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位。
+    // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位；儿童房开关/线控器最终贴墙做在
+    // 衣柜东侧墙垛，仍计沿墙点位，挂载点位维持 2。
     assert.equal(wallPoints, 78, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
@@ -763,58 +765,56 @@ function furnitureWallsWith(wallId: string, segment: WallLike): Map<string, Wall
 
 describe('移墙跟随（issue #192 第 2 项）', () => {
   it('墙段整体平移 0.10m：本墙点位跟走，别墙点位不动', () => {
-    // 2026-11-27 干湿分离放弃：台盆柜与插座由东侧开放区（w_gbath_east_open_vanity）移入内卫南墙。
-    // 2026-11-30 阶段 2 几何重标：旧内卫南墙 w_gbath_south 已删，宿主墙是客卫南缘门墙
-    // w_gbath_south_entry，原 (5.7504,4.0975)→(7.4005,4.0975)；整段南移 0.10 ⇒
-    // (5.7504,4.1975)→(7.4005,4.1975)。
-    const moved = { x1: 5.7504, z1: 4.1975, x2: 7.4005, z2: 4.1975 };
-    const walls = pointWallsWith('w_gbath_south_entry', moved);
+    // 2026-12-03：台盆插座随台盆移客卫东墙 w_gbath_east。
+    // 原 (7.4005,1.3575)→(7.4005,4.0975)；整段东移 0.10 ⇒
+    // (7.5005,1.3575)→(7.5005,4.0975)。
+    const moved = { x1: 7.5005, z1: 1.3575, x2: 7.5005, z2: 4.0975 };
+    const walls = pointWallsWith('w_gbath_east', moved);
 
     const before = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts);
     const after = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts, walls);
     assert.ok(before.placement && before.placement.kind === 'wall');
     assert.ok(after.placement && after.placement.kind === 'wall');
-    assertXZ(after.placement, { x: before.placement.x, z: before.placement.z + 0.10 }, '本墙点位随墙平移');
-    assertXZ(after.placement.datum, { x: before.placement.datum.x, z: before.placement.datum.z + 0.10 }, 'datum 随墙平移');
+    assertXZ(after.placement, { x: before.placement.x + 0.10, z: before.placement.z }, '本墙点位随墙平移');
+    assertXZ(after.placement.datum, { x: before.placement.datum.x + 0.10, z: before.placement.datum.z }, 'datum 随墙平移');
 
     // 对照：另一面墙上的点位在同一个 walls 索引里不动（证明不是「所有点位都跟着变」）。
-    const controlBefore = resolvePoint(pointById('switch_child'), baseMountHosts);
-    const controlAfter = resolvePoint(pointById('switch_child'), baseMountHosts, walls);
+    const controlBefore = resolvePoint(pointById('switch_child_bed'), baseMountHosts);
+    const controlAfter = resolvePoint(pointById('switch_child_bed'), baseMountHosts, walls);
     assert.ok(controlBefore.placement && controlBefore.placement.kind === 'wall');
     assert.ok(controlAfter.placement && controlAfter.placement.kind === 'wall');
     assertXZ(controlAfter.placement, { x: controlBefore.placement.x, z: controlBefore.placement.z }, '别墙点位不动');
   });
 
   it('墙段起点沿墙轴平移 0.10m：along 从新起点量，点位沿墙向跟走、法向不变', () => {
-    // 墙段保持方向与长度，仅把起点/终点同时沿 +x 平移 0.10。
-    // 2026-11-30 阶段 2 重标：宿主墙 w_gbath_south_entry 原 (5.7504,4.0975)→(7.4005,4.0975)。
-    const moved = { x1: 5.8504, z1: 4.0975, x2: 7.5005, z2: 4.0975 };
-    const walls = pointWallsWith('w_gbath_south_entry', moved);
+    // 墙段保持方向与长度，仅把起点/终点同时沿 +z 平移 0.10。
+    // 2026-12-03：宿主墙 w_gbath_east 原 (7.4005,1.3575)→(7.4005,4.0975)。
+    const moved = { x1: 7.4005, z1: 1.4575, x2: 7.4005, z2: 4.1975 };
+    const walls = pointWallsWith('w_gbath_east', moved);
     const before = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts);
     const after = resolvePoint(pointById('sock_gbath_vanity'), baseMountHosts, walls);
     assert.ok(before.placement && before.placement.kind === 'wall');
     assert.ok(after.placement && after.placement.kind === 'wall');
-    assertXZ(after.placement, { x: before.placement.x + 0.10, z: before.placement.z }, 'along 起点随墙段起点');
+    assertXZ(after.placement, { x: before.placement.x, z: before.placement.z + 0.10 }, 'along 起点随墙段起点');
   });
 
   it('挂墙家具随宿主墙平移；别墙家具不动（robot_dock 已独立墙锚，不再是台盆柜挂载子件）', () => {
-    // 2026-11-27 干湿分离放弃：vanity/mirror 随 w_gbath_south_entry；robot_dock 2026-12-03 冻结锚 w_kit_north
-    // （along 1.0195、clearance 0.127），不再是台盆柜的挂载子件——移南墙时 dock 不动，移北墙时 dock 跟走。
-    // 2026-11-30 阶段 2 重标：宿主墙是 w_gbath_south_entry（原 (5.7504,4.0975)→(7.4005,4.0975)），
-    // 整段南移 0.10 ⇒ (5.7504,4.1975)→(7.4005,4.1975)。
+    // 2026-12-03：vanity/mirror 随 w_gbath_east；robot_dock 锚 w_kit_north。
+    // 东墙原 (7.4005,1.3575)→(7.4005,4.0975)；整段东移 0.10 ⇒
+    // (7.5005,1.3575)→(7.5005,4.0975)。
     // 替身段须自带 thickness/line_datum（阶段 1 起按墙解算完成面，缺声明即 fail-closed）。
-    const moved = { x1: 5.7504, z1: 4.1975, x2: 7.4005, z2: 4.1975, thickness: 0.115, line_datum: 'centerline' as const };
-    const walls = furnitureWallsWith('w_gbath_south_entry', moved);
+    const moved = { x1: 7.5005, z1: 1.3575, x2: 7.5005, z2: 4.0975, thickness: 0.215, line_datum: 'centerline' as const };
+    const walls = furnitureWallsWith('w_gbath_east', moved);
 
     const vanityBefore = resolveFurniturePlacement(furnishingById('gbath.vanity') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
     const vanityAfter = resolveFurniturePlacement(furnishingById('gbath.vanity') as unknown as PlacementItem, walls, baseFurnitureHosts);
     assert.ok(vanityBefore.placement && vanityAfter.placement);
-    assertXZ(vanityAfter.placement, { x: vanityBefore.placement.x, z: vanityBefore.placement.z + 0.10 }, 'gbath.vanity 随墙');
+    assertXZ(vanityAfter.placement, { x: vanityBefore.placement.x + 0.10, z: vanityBefore.placement.z }, 'gbath.vanity 随墙');
 
     const mirrorBefore = resolveFurniturePlacement(furnishingById('gbath.mirror_cabinet') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
     const mirrorAfter = resolveFurniturePlacement(furnishingById('gbath.mirror_cabinet') as unknown as PlacementItem, walls, baseFurnitureHosts);
     assert.ok(mirrorBefore.placement && mirrorAfter.placement);
-    assertXZ(mirrorAfter.placement, { x: mirrorBefore.placement.x, z: mirrorBefore.placement.z + 0.10 }, 'gbath.mirror_cabinet 随墙');
+    assertXZ(mirrorAfter.placement, { x: mirrorBefore.placement.x + 0.10, z: mirrorBefore.placement.z }, 'gbath.mirror_cabinet 随墙');
 
     // robot_dock 不挂南墙：移南墙时它不动。
     const dockBefore = resolveFurniturePlacement(furnishingById('gbath.robot_dock') as unknown as PlacementItem, furnitureWallSegments, baseFurnitureHosts);
@@ -840,13 +840,11 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
   });
 
   it('墙段反向声明（起点终点互换）后 along 仍从新起点顶点量，世界位置随之镜像', () => {
-    // 反向后 (7.4005,4.0975)→(5.7504,4.0975)：切向 −x；along 1.055 自 x=7.4005 向西 ⇒ datum x = 6.3455。
-    // 期望值由反向后的墙段 + 点位声明当轮算出（与参考实现同口径的向量运算，
-    // 手算值见上行注释）；断言解算 == 独立复算。
-    // 2026-11-30 阶段 2 重标：旧 w_gbath_south 已删，宿主墙是客卫南缘门墙
-    // w_gbath_south_entry（中线 z=4.0975、厚 0.115，sock_gbath_vanity along 1.335→1.055）。
-    const reversed = { id: 'w_gbath_south_entry', x1: 7.4005, z1: 4.0975, x2: 5.7504, z2: 4.0975, thickness: 0.115, line_datum: 'centerline' };
-    const walls = pointWallsWith('w_gbath_south_entry', reversed);
+    // 反向后 (7.4005,4.0975)→(7.4005,1.3575)：切向 −z；along 2.0625 自新起点向北 ⇒ datum z = 2.035。
+    // 期望值由反向后的墙段 + 点位声明当轮算出（与参考实现同口径的向量运算）。
+    // 2026-12-03：宿主墙为客卫东墙 w_gbath_east（厚 0.215，sock_gbath_vanity along 2.0625）。
+    const reversed = { id: 'w_gbath_east', x1: 7.4005, z1: 4.0975, x2: 7.4005, z2: 1.3575, thickness: 0.215, line_datum: 'centerline' };
+    const walls = pointWallsWith('w_gbath_east', reversed);
     const point = pointById('sock_gbath_vanity');
     const after = resolvePoint(point, baseMountHosts, walls);
     assert.ok(after.placement && after.placement.kind === 'wall');

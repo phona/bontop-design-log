@@ -8,7 +8,8 @@
  *   洞口所在墙存在且落在 span 内。这一层必须全绿。
  * - 第二层「模型对参照」：经 `survey/701_plan_reference_map.yaml` 的 id 对应，比墙中线位置/
  *   厚度/走向范围两端、洞口中点/宽度、房间净宽净深（容差 20mm）。几何重标完成前是红的，
- *   输出即重标工作清单。
+ *   输出即重标工作清单。业主已批准的设计变更在映射文件 `design_deviations` 逐行声明；
+ *   仅精确命中声明差值的行降为 warning，差值漂移或声明过期仍计 error。
  *
  * 本文件只算不打印；`scripts/verify/plan/verify-plan-reference.ts` 负责输出与退出码，
  * `tests/server/plan-reference.test.ts` 直接喂夹具调用。
@@ -23,6 +24,8 @@ import type { VertexLayoutYaml } from '../../shared/types.js';
 
 export const TOLERANCE_MM = 20;
 export const EDGE_ON_CENTRELINE_MM = 1;
+/** 设计偏差声明的差值只容忍坐标换算/取整亚毫米噪声，不享受普通 20mm 容差。 */
+export const DESIGN_DEVIATION_DELTA_TOLERANCE_MM = 0.1;
 
 /** 参照文件里标了「近似」的房间：第二层只出 warning。 */
 export const APPROXIMATE_ROOMS = ['entry_garden', 'elevator_shaft', 'north_platform'] as const;
@@ -88,6 +91,24 @@ export interface EnvelopeElement {
  */
 export const ENVELOPE_OPEN_TYPES: ReadonlySet<string> = new Set(['sliding_door_run', 'pocket_door_run']);
 
+export interface DesignDeviationRow {
+  kind: DiffRow['kind'];
+  ref_id: string;
+  model_id: string;
+  metric: string;
+  /** 模型值 − 参照值，单位 mm；必须精确命中，不用来放宽普通容差。 */
+  delta_mm: number;
+}
+
+export interface DesignDeviation {
+  id: string;
+  owner: string;
+  date: string;
+  reason: string;
+  source: string;
+  rows: DesignDeviationRow[];
+}
+
 export interface ReferenceMap {
   walls?: Record<string, string[] | null>;
   glass?: Record<string, string[] | null>;
@@ -98,6 +119,8 @@ export interface ReferenceMap {
    * 显式登记在这里才豁免「模型墙未被任何映射覆盖」的点名；不登记就报——不许静默。
    */
   model_walls_untracked?: string[];
+  /** 业主已批准、且与量房事实不同的设计变更；只豁免逐行精确声明的差值。 */
+  design_deviations?: DesignDeviation[];
 }
 
 export type IssueLevel = 'error' | 'warning';
@@ -314,11 +337,11 @@ function overlaps(a: number, b: number, c: number, d: number): boolean {
  * 把边沿其方向切分，每一段独立判，优先级 **hosted > corner > open > none**：
  * - **hosted**：该段被某道墙/玻璃的中线段覆盖（中线坐标差 ≤1mm，且宿主 span 覆盖该段 >1mm）。
  *   按覆盖该段最长的宿主内收。
- * - **corner**：该段在宿主 span 外、在边端头 `CORNER_ALLOWANCE`（600mm）以内、**且该端头上
- *   相邻的那条边有宿主（或相邻边本身是 corner）**——角部收口：丢弃、不内收，顶点由相邻内收线
- *   求交。即使该段被邻间反向覆盖也按 corner：那是墙的 T 形交接（例：w_gbath_north 端头伸进
- *   w_nw_east 的 50mm），是墙角不是开放边。相邻边是**无宿主的开放边**、没有内收线可交时，
- *   才按 open。
+ * - **corner**：该段在宿主 span 外、在边端头 `CORNER_ALLOWANCE`（600mm）以内，且该端头上
+ *   相邻边有宿主（或相邻边本身是 corner），**或本边自身有 hosted 段可供内收线求交**——角部收口：
+ *   丢弃、不内收。即使该段被邻间反向覆盖也按 corner：那是墙的 T 形交接（例：w_gbath_north
+ *   端头伸进 w_nw_east 的 50mm），是墙角不是开放边。本边有 hosted 段时，相邻边哪怕是开放边，
+ *   也能由「本边内收线 ∩ 开放边中线」收口（例：阳台西墙北端 85mm 接到平台敞开边）。
  * - **open**：该段在宿主 span 外，但同一条线上另一个房间多边形的边**反向**覆盖它——两间之间
  *   没有墙的开放边 / 门洞口。不内收。真正的开放边要么长度 >600、要么不在边端头，不会被
  *   corner 抢走（例：走廊/客餐厅 X=7040 的 1412mm、厨房/生活阳台 Z 980..1800 门洞口）。
@@ -396,11 +419,14 @@ export function classifyEdges(input: ClassifyInput): EdgeClassification[] {
     const reverse = reversePerEdge[i];
     const resolved: Piece[] = pieces.map((p) => {
       if (p.kind === 'hosted') return p;
-      // corner：在端头 ≤600 且该端相邻边有宿主（或本身 corner）。
+      // corner：在端头 ≤600。通常要求相邻边有宿主；但本边自身若有 hosted 段，
+      // 角部伸出段可由「本边内收线 ∩ 相邻开放边中线」收口（例：阳台西墙北端 85mm
+      // 接到平台敞开边）。不能因为相邻边开放就把这段真实墙端误报成无宿主。
+      const currentHasHost = pieces.some((piece) => piece.kind === 'hosted');
       if (p.nearEnd) {
         const endLo = (p.lo - e.lo) <= CORNER_ALLOWANCE + 1e-9;
         const endHi = (e.hi - p.hi) <= CORNER_ALLOWANCE + 1e-9;
-        if ((endLo && neighbourHasHost(i, 'lo')) || (endHi && neighbourHasHost(i, 'hi'))) return { kind: 'corner', lo: p.lo, hi: p.hi, nearEnd: true };
+        if ((endLo && (neighbourHasHost(i, 'lo') || currentHasHost)) || (endHi && (neighbourHasHost(i, 'hi') || currentHasHost))) return { kind: 'corner', lo: p.lo, hi: p.hi, nearEnd: true };
       }
       // open：被邻间反向覆盖。
       if (reverse.some((r) => overlaps(p.lo, p.hi, r.lo, r.hi))) return { kind: 'open', lo: p.lo, hi: p.hi, nearEnd: p.nearEnd };
@@ -770,12 +796,122 @@ function modelHosts(layout: Resolved, envelope: EnvelopeElement[], frame: PlanRe
   return hosts;
 }
 
+type DeclaredDesignDeviation = DesignDeviationRow & {
+  deviationId: string;
+  owner: string;
+  date: string;
+  reason: string;
+  source: string;
+};
+
+interface DesignDeviationIndex {
+  byRow: Map<string, DeclaredDesignDeviation>;
+  issues: PlanIssue[];
+}
+
+function designDeviationKey(row: Pick<DiffRow, 'kind' | 'refId' | 'modelId' | 'metric'>): string {
+  return JSON.stringify([row.kind, row.refId, row.modelId, row.metric]);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * 设计偏差声明必须先自检再消费。声明不是基线：owner/date/reason/source 缺一项、
+ * row 定位不完整、差值不是有限数、同一行重复声明，都直接计 error。
+ */
+function indexDesignDeviations(map: ReferenceMap): DesignDeviationIndex {
+  const byRow = new Map<string, DeclaredDesignDeviation>();
+  const issues: PlanIssue[] = [];
+  const raw = map.design_deviations as unknown;
+  if (raw === undefined) return { byRow, issues };
+  if (!Array.isArray(raw)) {
+    issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: 'design_deviations', message: 'design_deviations 必须是数组' });
+    return { byRow, issues };
+  }
+  const ids = new Set<string>();
+  const validKinds = new Set<DiffRow['kind']>(['wall', 'glass', 'opening', 'room']);
+  raw.forEach((group, groupIndex) => {
+    const label = `design_deviations[${groupIndex}]`;
+    if (!isRecord(group)) {
+      issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: label, message: `${label} 必须是对象` });
+      return;
+    }
+    const metadata = ['id', 'owner', 'date', 'reason', 'source'] as const;
+    const badMetadata = metadata.filter((key) => typeof group[key] !== 'string' || !(group[key] as string).trim());
+    if (badMetadata.length > 0) {
+      issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: label, message: `${label} 缺非空字段：${badMetadata.join(', ')}` });
+      return;
+    }
+    const id = group.id as string;
+    if (ids.has(id)) {
+      issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: id, message: `设计偏差 id 重复：${id}` });
+      return;
+    }
+    ids.add(id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(group.date as string)) {
+      issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: id, message: `设计偏差 ${id} 的 date 必须是 YYYY-MM-DD` });
+      return;
+    }
+    if (!Array.isArray(group.rows) || group.rows.length === 0) {
+      issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: id, message: `设计偏差 ${id} 必须声明至少一个 rows` });
+      return;
+    }
+    group.rows.forEach((row, rowIndex) => {
+      const rowLabel = `${id}.rows[${rowIndex}]`;
+      if (!isRecord(row)) {
+        issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: rowLabel, message: `${rowLabel} 必须是对象` });
+        return;
+      }
+      const badFields = (['kind', 'ref_id', 'model_id', 'metric'] as const)
+        .filter((key) => typeof row[key] !== 'string' || !(row[key] as string).trim());
+      if (badFields.length > 0 || !validKinds.has(row.kind as DiffRow['kind']) || typeof row.delta_mm !== 'number' || !Number.isFinite(row.delta_mm) || Math.abs(row.delta_mm) <= TOLERANCE_MM) {
+        issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: rowLabel, message: `${rowLabel} 必须有合法 kind/ref_id/model_id/metric，且 delta_mm 为超出普通容差的有限数` });
+        return;
+      }
+      const declared: DeclaredDesignDeviation = {
+        kind: row.kind as DiffRow['kind'],
+        ref_id: row.ref_id as string,
+        model_id: row.model_id as string,
+        metric: row.metric as string,
+        delta_mm: row.delta_mm,
+        deviationId: id,
+        owner: group.owner as string,
+        date: group.date as string,
+        reason: group.reason as string,
+        source: group.source as string,
+      };
+      const key = designDeviationKey({ kind: declared.kind, refId: declared.ref_id, modelId: declared.model_id, metric: declared.metric });
+      if (byRow.has(key)) {
+        issues.push({ level: 'error', layer: 'model', code: 'design_deviation_invalid', subject: rowLabel, message: `${rowLabel} 与其它声明定位到同一差异行` });
+        return;
+      }
+      byRow.set(key, declared);
+    });
+  });
+  return { byRow, issues };
+}
+
 function row(
   rows: DiffRow[], issues: PlanIssue[], approximate: boolean,
   partial: Omit<DiffRow, 'status' | 'delta' | 'ref' | 'model'>, refValue: number, modelValue: number,
+  deviations: DesignDeviationIndex, usedDeviations: Set<string>,
 ): void {
   const delta = modelValue - refValue;
+  const declared = deviations.byRow.get(designDeviationKey(partial));
+  if (declared && Math.abs(delta - declared.delta_mm) <= DESIGN_DEVIATION_DELTA_TOLERANCE_MM) {
+    usedDeviations.add(designDeviationKey(partial));
+    rows.push({ ...partial, ref: fmt(refValue), model: fmt(modelValue), delta: signed(delta), status: 'warning' });
+    issues.push({
+      level: 'warning', layer: 'model', code: 'design_deviation', subject: partial.refId,
+      message: `${partial.refId} → ${partial.modelId}：${partial.metric} 参照 ${fmt(refValue)}，模型 ${fmt(modelValue)}，差 ${signed(delta)}；设计偏差 ${declared.deviationId}（${declared.owner} ${declared.date}）：${declared.reason}`,
+    });
+    return;
+  }
   const ok = Math.abs(delta) <= TOLERANCE_MM;
+  // 声明存在但差值不对：普通 mismatch 会显形；若只是回到参照容差内，则留到声明过期检查显形。
+  if (declared && !ok) usedDeviations.add(designDeviationKey(partial));
   const status: DiffRow['status'] = ok ? 'ok' : approximate ? 'warning' : 'error';
   rows.push({ ...partial, ref: fmt(refValue), model: fmt(modelValue), delta: signed(delta), status });
   if (!ok) {
@@ -803,6 +939,9 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
   const unmapped: UnmappedEntry[] = [];
   const pending: string[] = [];
   const segments = modelSegments(layout, reference.frame);
+  const deviations = indexDesignDeviations(map);
+  const usedDeviations = new Set<string>();
+  issues.push(...deviations.issues);
 
   const lines: { kind: 'wall' | 'glass'; id: string; line: RefLine }[] = [
     ...Object.entries(reference.walls ?? {}).map(([id, line]) => ({ kind: 'wall' as const, id, line })),
@@ -829,11 +968,11 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     const hi = Math.max(...mine.map((s) => s.hi));
     const modelId = ids.join(', ');
     for (const seg of mine) {
-      row(rows, issues, false, { kind, refId: id, modelId: seg.wallId, metric: line.axis === 'ns' ? 'X' : 'Z' }, line.centre, seg.centre);
-      row(rows, issues, false, { kind, refId: id, modelId: seg.wallId, metric: 'thickness' }, line.thickness, seg.thickness);
+      row(rows, issues, false, { kind, refId: id, modelId: seg.wallId, metric: line.axis === 'ns' ? 'X' : 'Z' }, line.centre, seg.centre, deviations, usedDeviations);
+      row(rows, issues, false, { kind, refId: id, modelId: seg.wallId, metric: 'thickness' }, line.thickness, seg.thickness, deviations, usedDeviations);
     }
-    row(rows, issues, false, { kind, refId: id, modelId, metric: 'span_start' }, line.span[0], lo);
-    row(rows, issues, false, { kind, refId: id, modelId, metric: 'span_end' }, line.span[1], hi);
+    row(rows, issues, false, { kind, refId: id, modelId, metric: 'span_start' }, line.span[0], lo, deviations, usedDeviations);
+    row(rows, issues, false, { kind, refId: id, modelId, metric: 'span_end' }, line.span[1], hi, deviations, usedDeviations);
   }
 
   for (const [id, opening] of Object.entries(reference.openings ?? {})) {
@@ -877,8 +1016,8 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     else { hostNote = `模型挂在 ${model.modelWallId}，参照墙 ${opening.wall} 映射的是 [${hostMapped.join(', ')}]`; }
     const c = toRefMm({ x: model.x, z: model.z }, reference.frame);
     const modelCentre = wallLineAxis === 'ns' ? c.z : c.x;
-    row(rows, issues, false, { kind: 'opening', refId: id, modelId: model.id, metric: 'centre' }, opening.centre, modelCentre);
-    row(rows, issues, false, { kind: 'opening', refId: id, modelId: model.id, metric: 'width' }, opening.width, model.width * 1000);
+    row(rows, issues, false, { kind: 'opening', refId: id, modelId: model.id, metric: 'centre' }, opening.centre, modelCentre, deviations, usedDeviations);
+    row(rows, issues, false, { kind: 'opening', refId: id, modelId: model.id, metric: 'width' }, opening.width, model.width * 1000, deviations, usedDeviations);
     if (!hostOk) {
       rows.push({ kind: 'opening', refId: id, modelId: model.id, metric: 'wall', ref: opening.wall, model: model.modelWallId ?? model.id, delta: '—', status: 'error' });
       issues.push({ level: 'error', layer: 'model', code: 'opening_wall_mismatch', subject: id, message: `洞口 ${id} 所在墙对不上：${hostNote}` });
@@ -930,7 +1069,7 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     const checkRoomDim = (axisLabel: 'x' | 'z', chain: number) => {
       const metric = axisLabel === 'x' ? 'clearWidth' : 'clearDepth';
       if (clear.polygon.length <= 4) {
-        row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, axisLabel === 'x' ? clear.clearWidth : clear.clearDepth);
+        row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, axisLabel === 'x' ? clear.clearWidth : clear.clearDepth, deviations, usedDeviations);
         return;
       }
       const slices = clearBySlices(clear.polygon)[axisLabel].filter((s) => s.range[1] - s.range[0] >= SLICE_MIN_LENGTH_MM);
@@ -940,7 +1079,7 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
         return;
       }
       const best = slices.reduce((a, b) => Math.abs(b.value - chain) < Math.abs(a.value - chain) ? b : a);
-      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, best.value);
+      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric }, chain, best.value, deviations, usedDeviations);
     };
     if (bands.x) checkRoomDim('x', bands.x[1] - bands.x[0]);
     if (bands.z) checkRoomDim('z', bands.z[1] - bands.z[0]);
@@ -948,7 +1087,7 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     // 碰巧相同时不会被抓到。净多边形最南点已在参照毫米系。
     if (dim.z_south !== undefined) {
       const maxZ = Math.max(...clear.polygon.map((q) => q.z));
-      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'z_south' }, dim.z_south, maxZ);
+      row(rows, issues, approximate, { kind: 'room', refId: roomId, modelId: ids, metric: 'z_south' }, dim.z_south, maxZ, deviations, usedDeviations);
     }
   }
 
@@ -997,6 +1136,14 @@ function checkModelAgainstReference(reference: PlanReference, map: ReferenceMap,
     issues.push({
       level: 'error', layer: 'model', code: 'model_wall_untracked', subject: w.id,
       message: `模型墙 ${w.id} 不在任何映射条目里，也没在映射文件 model_walls_untracked 登记——它挪动了校验器看不见`,
+    });
+  }
+
+  for (const [key, declared] of deviations.byRow) {
+    if (usedDeviations.has(key)) continue;
+    issues.push({
+      level: 'error', layer: 'model', code: 'design_deviation_stale', subject: declared.ref_id,
+      message: `设计偏差 ${declared.deviationId} 未命中声明行 ${declared.kind}:${declared.ref_id}:${declared.metric}（期望差值 ${signed(declared.delta_mm)}mm）；模型已回到参照容差内、定位改变或声明过期，必须复核并清理`,
     });
   }
 

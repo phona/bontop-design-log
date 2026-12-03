@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
-import { buildFixture, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
+import { buildFixture, buildFurnishingModel, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
 import { buildScene } from '../../../shared/render/SceneBuilder.js';
 import { buildCliHouseScene } from '../../../scripts/render/cli-house-scene.js';
 import { FURNITURE_DIMS, getPartitionWardrobeDoorAabbs } from '../../../shared/types.js';
-import type { FurnishingsYaml, HvacDiagram, LightingRenderConfig, RenderLightingFixture, SceneElement, VertexLayoutYaml } from '../../../shared/types.js';
+import type { FurnishingItem, FurnishingsYaml, HvacDiagram, LightingRenderConfig, RenderLightingFixture, SceneElement, VertexLayoutYaml } from '../../../shared/types.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { readFileSync as readTextFile } from 'node:fs';
 import { load } from 'js-yaml';
@@ -50,6 +50,21 @@ test('FixtureFactory exposes R5 wardrobe, bedside cabinets, and connection stora
   assert.equal(doorRoots.length, 4);
   assert.deepEqual(doorRoots.map((root) => root.userData.state), ['closed', 'closed', 'closed', 'closed']);
   assert.deepEqual(doorRoots.map((root) => root.userData.openLimitDeg), [95, 95, 95, 95]);
+});
+
+test('wardrobe_180 honors inline width in runtime geometry', () => {
+  const model = buildFurnishingModel({
+    type: 'wardrobe_180',
+    id: 'bnw.wardrobe_180',
+    room: 'bedroom_nw',
+    width: 1.4,
+    depth: 0.6,
+    support: { kind: 'floor' },
+  } as FurnishingItem);
+  assert.ok(model);
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  assert.ok(Math.abs((bounds.max.x - bounds.min.x) - 1.4) < 1e-6, `runtime width must follow inline 1.4m, got ${bounds.max.x - bounds.min.x}`);
 });
 
 test('R5 partition wardrobe door AABBs keep the south-face/+z opening contract', () => {
@@ -980,6 +995,7 @@ test('shared SceneBuilder renders d_mbath as a single solid pocket door without 
   };
   const pocket = parseOverlayFiles().elements.find((candidate) => candidate.id === 'mbath_single_pocket_door');
   assert.ok(pocket?.type === 'single_pocket_door_run');
+  assert.equal(pocket.opening_id, 'd_mbath');
   const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, pocket] });
   assert.equal(result.exportRoot.getObjectByName('d_mbath'), undefined, 'pocket door must not create a hinged leaf named d_mbath');
   assert.ok(result.exportRoot.getObjectByName('d_mbath:frame:left'));
@@ -992,6 +1008,33 @@ test('shared SceneBuilder renders d_mbath as a single solid pocket door without 
   assert.ok(Math.abs(openBox.max.x - 1.1604) < 1e-6, `open pocket max x: ${openBox.max.x}`);
   assert.ok(Math.abs(openBox.min.z - 2.055) < 1e-6, `open pocket min z: ${openBox.min.z}`);
   assert.ok(Math.abs(openBox.max.z - 2.095) < 1e-6, `open pocket max z: ${openBox.max.z}`);
+  const rail = result.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:rail') as THREE.Mesh;
+  assert.ok(rail);
+  const railGeo = rail.geometry as THREE.BoxGeometry;
+  assert.ok(Math.abs(railGeo.parameters.width - 1.58) < 1e-6, 'rail must cover opening plus west pocket travel');
+  assert.ok(Math.abs(railGeo.parameters.depth - 0.10) < 1e-6, 'rail depth must match the 100mm master-bedroom casing');
+  assert.ok(Math.abs(rail.position.x - 1.1604) < 1e-6, 'rail centre must span x[0.3704,1.9504]');
+  assert.ok(Math.abs(rail.position.z - 2.105) < 1e-6, 'rail must sit entirely on the master-bedroom side');
+  const railBox = new THREE.Box3().setFromObject(rail);
+  assert.ok(railBox.min.z >= 2.055 - 1e-6 && railBox.max.z <= 2.155 + 1e-6, `rail must stay inside the casing depth: ${railBox.min.z}..${railBox.max.z}`);
+  const leftFrame = result.exportRoot.getObjectByName('d_mbath:frame:left') as THREE.Mesh;
+  const rightFrame = result.exportRoot.getObjectByName('d_mbath:frame:right') as THREE.Mesh;
+  const topFrame = result.exportRoot.getObjectByName('d_mbath:frame:top') as THREE.Mesh;
+  assert.ok(leftFrame && rightFrame && topFrame);
+  const leftFrameBox = new THREE.Box3().setFromObject(leftFrame);
+  const rightFrameBox = new THREE.Box3().setFromObject(rightFrame);
+  const topFrameBox = new THREE.Box3().setFromObject(topFrame);
+  const opening = wall.openings?.find((candidate) => candidate.id === 'd_mbath');
+  assert.ok(opening);
+  assert.ok(
+    (leftFrameBox.max.x <= opening.x - opening.width / 2 + 1e-6 && rightFrameBox.min.x >= opening.x + opening.width / 2 - 1e-6)
+      || (rightFrameBox.max.x <= opening.x - opening.width / 2 + 1e-6 && leftFrameBox.min.x >= opening.x + opening.width / 2 - 1e-6),
+    'fixed jambs must sit outside the closed opening on both ends',
+  );
+  assert.ok(topFrameBox.min.y >= openBox.max.y - 1e-6, 'top frame must sit above the leaf');
+  for (const [name, box] of [['left', leftFrameBox], ['right', rightFrameBox], ['top', topFrameBox]] as const) {
+    assert.ok(box.min.z >= 1.975 - 1e-6 && box.max.z <= 2.055 + 1e-6, `${name} frame must stay on the master-bedroom wall face: ${box.min.z}..${box.max.z}`);
+  }
 
   const closed = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, { ...pocket, open: false }] });
   const closedLeaf = closed.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:leaf') as THREE.Mesh;

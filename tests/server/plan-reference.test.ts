@@ -159,6 +159,22 @@ describe('roomClearPolygon', () => {
   });
 });
 
+describe('classifyEdges 开放边角部', () => {
+  it('本边有 hosted 段时，≤600mm 的墙端伸出可接到相邻开放边', () => {
+    const polygon: PlanPoint[] = [{ x: 0, z: 0 }, { x: 4000, z: 0 }, { x: 4000, z: 3000 }, { x: 0, z: 3000 }];
+    const otherPolygon: PlanPoint[] = [{ x: 4000, z: 0 }, { x: 0, z: 0 }, { x: 0, z: -1000 }, { x: 4000, z: -1000 }];
+    const hosts: Parameters<typeof classifyEdges>[0]['hosts'] = new Map([
+      ['w_west', { id: 'w_west', axis: 'ns', thickness: 200, line_datum: 'centerline', centre: 0, span: [85, 3000] }],
+      ['w_east', { id: 'w_east', axis: 'ns', thickness: 200, line_datum: 'centerline', centre: 4000, span: [0, 3000] }],
+      ['w_south', { id: 'w_south', axis: 'ew', thickness: 200, line_datum: 'centerline', centre: 3000, span: [0, 4000] }],
+    ]);
+    const classification = classifyEdges({ polygon, hosts, otherPolygons: [otherPolygon] });
+    assert.equal(classification[3].none, undefined);
+    assert.deepEqual(classification[3].segments.map((segment) => segment.kind), ['hosted', 'corner']);
+    assert.deepEqual(classification[3].segments[1], { kind: 'corner', from: 0, to: 85 });
+  });
+});
+
 // ── 第一层：参照文件自检（用真实 survey/701_plan_reference.yaml）────────────────
 // 任务书：「第一层 0 error」保留为真断言。不许 todo / skip，不许把期望值钉成实测值。
 
@@ -441,11 +457,8 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
 
   it('映射 null 的参照 id 进 unmapped 并计 error；kind: new 只记「模型里还没有」不计 error', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    // 2026-12-02 设计变更：设备平台与生活阳台之间无墙（业主现场确认此处无墙、原始墙体也没有），
-    // 墙对象 w_plat_south 已删、映射写 null，故真实映射里恰有 1 个 null 项进 unmapped（计 error）。
-    assert.deepEqual(report.layer2.unmapped, [
-      { kind: 'wall', refId: 'w_plat_south', reason: '映射写 null：模型里对不上' },
-    ]);
+    // 2026-12-02 现场更正：w_plat_south 原为参照误记，已从量房事实删除；平台与阳台之间是敞开边。
+    assert.deepEqual(report.layer2.unmapped, []);
     // kind: new 的 2 墙 + 2 洞口只进 pending，不计 error。
     assert.equal(report.layer2.pending.length, 4);
     for (const p of report.layer2.pending) assert.ok(/新砌|kind: new|w_st_north|w_mb_door_jamb/.test(p), p);
@@ -456,37 +469,43 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(nullReport.layer2.issues.some((i) => i.code === 'unmapped' && i.subject === 'w_ent_west'));
   });
 
-  it('真实模型对真实参照：第二层只剩 2026-12-02 设计移墙的 5 处已知偏差（其余尺寸链都在容差内）', () => {
+  it('真实模型对真实参照：0 error，已登记设计偏差逐行降为 warning', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
-    // 2026-12-02 设计移墙：主卫南墙北移 600mm（量房参照 Z=3727.5 不动、模型 Z=3127.5），
-    // 连带西玻璃两跨端与主卫净深各 −600；设备平台与生活阳台之间无墙（w_plat_south 已删、映射写 null）。
-    // 这 5 处是设计决定、不是量房误差：逐条按设计值钉死（差值须恰为 −600.0），新增偏差仍须红。
-    const errors = report.layer2.issues.filter((i) => i.level === 'error')
-      .map((i) => `${i.code}:${i.subject}:${i.message}`).sort();
-    assert.deepEqual(errors, [
-      'glass_span_end_mismatch:g_west_mbath:g_west_mbath → w_west_ap：span_end 参照 3675.0，模型 3075.0，差 -600.0',
-      'glass_span_start_mismatch:g_west:g_west → w_west_lower, w_west_mid, w_west_upper：span_start 参照 3780.0，模型 3180.0，差 -600.0',
-      'room_clearDepth_mismatch:master_bath:master_bath → master_bath：clearDepth 参照 2700.0，模型 2100.0，差 -600.0',
-      'unmapped:w_plat_south:wall w_plat_south：映射写 null：模型里对不上',
-      'wall_Z_mismatch:w_mbath_south:w_mbath_south → w_mbath_south：Z 参照 3727.5，模型 3127.5，差 -600.0',
-    ]);
-    assert.deepEqual(report.layer2.unmapped, [
-      { kind: 'wall', refId: 'w_plat_south', reason: '映射写 null：模型里对不上' },
-    ]);
-    const badRows = report.layer2.rows.filter((r) => r.status !== 'ok')
-      .map((r) => `${r.kind}:${r.refId}:${r.metric}:${r.ref}→${r.model} (${r.delta})`).sort();
-    assert.deepEqual(badRows, [
-      'glass:g_west:span_start:3780.0→3180.0 (-600.0)',
-      'glass:g_west_mbath:span_end:3675.0→3075.0 (-600.0)',
-      'room:master_bath:clearDepth:2700.0→2100.0 (-600.0)',
-      'wall:w_mbath_south:Z:3727.5→3127.5 (-600.0)',
-    ]);
+    assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
+    assert.deepEqual(report.layer2.unmapped, []);
+    const nonOkRows = report.layer2.rows.filter((r) => r.status !== 'ok');
+    assert.ok(nonOkRows.length > 0, '主卫南墙设计移墙应仍在差异表中显形');
+    assert.ok(nonOkRows.every((r) => r.status === 'warning'), JSON.stringify(nonOkRows));
+    const designIssues = report.layer2.issues.filter((i) => i.code === 'design_deviation');
+    assert.equal(designIssues.length, nonOkRows.length, '每个非 ok 行都必须对应一条显式设计偏差声明');
+    for (const issue of designIssues) assert.match(issue.message, /设计偏差 mbath-south-wall-north-600/);
     assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), '房间净轮廓必须能解算，不能靠跳过');
     // 映射文件自校验：当前映射文件干净。
     assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
     // 当前三道未映射围护线都已在 model_walls_untracked 显式豁免；已映射墙不该出现在 untracked 里。
     const untracked = report.layer2.issues.filter((i) => i.code === 'model_wall_untracked').map((i) => i.subject);
     assert.deepEqual(untracked, []);
+  });
+
+  it('设计偏差不是基线：声明差值漂移立即计 error', () => {
+    const drifted = mapText.replace('delta_mm: -600', 'delta_mm: -601');
+    const report = runPlanReference({ referenceText, mapText: drifted, layoutYaml, envelopeText });
+    assert.ok(report.layer2.issues.some((i) => i.code === 'wall_Z_mismatch' && i.subject === 'w_mbath_south'), JSON.stringify(report.layer2.issues));
+    assert.ok(report.counts.errors > 0);
+  });
+
+  it('设计偏差声明过期或定位错误必须计 error，不能静默遗留', () => {
+    const stale = mapText.replace('ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z', 'ref_id: w_mbath_south, model_id: w_mbath_south, metric: X');
+    const report = runPlanReference({ referenceText, mapText: stale, layoutYaml, envelopeText });
+    assert.ok(report.layer2.issues.some((i) => i.code === 'design_deviation_stale' && i.subject === 'w_mbath_south'), JSON.stringify(report.layer2.issues));
+    assert.ok(report.counts.errors > 0);
+  });
+
+  it('设计偏差声明缺 owner/reason/source 时 fail-closed', () => {
+    const invalid = mapText.replace('    owner: 业主\n', '');
+    const report = runPlanReference({ referenceText, mapText: invalid, layoutYaml, envelopeText });
+    assert.ok(report.layer2.issues.some((i) => i.code === 'design_deviation_invalid' && i.message.includes('owner')), JSON.stringify(report.layer2.issues));
+    assert.ok(report.counts.errors > 0);
   });
 
   // ── 复核 finding 的回归用例 ─────────────────────────────────────────────

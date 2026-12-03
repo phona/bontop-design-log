@@ -246,7 +246,7 @@ test('真实仓：预算口径与层高禁用契约已登记', () => {
   }
 });
 
-test('真实仓：墙砖面积三处一致（40.5327㎡），橱柜/地面两处口径各自闭合', (t) => { // DEC-2026-10-23-R04 后墙砖量；2026-11-12 PR #225 砖带 2.65→2.50，37.0186→35.9836；2026-11-17 包管盒面 +2.644，35.9836→38.6276；2026-11-27 阳台门取消（item 1）：w_balc_east 待拆隔断两砖带删除 −0.216㎡，38.4715→38.2555；2026-11-30 阶段2几何重标：38.2555→38.7558；2026-12-02 主卫南墙北移 600mm：38.7558→38.5758
+test('真实仓：墙砖面积三处一致（40.63895㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-03：客卫淋浴缩小，墙砖 +0.165㎡
   // 直接跑入口脚本：契约 + 机器源 + 登记侧三方一起验，任何一侧坏都红。
   const run = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/verify/facts/verify-facts.ts'], { encoding: 'utf8' });
   if ((run.error as NodeJS.ErrnoException | undefined)?.code === 'EPERM') {
@@ -254,14 +254,18 @@ test('真实仓：墙砖面积三处一致（40.5327㎡），橱柜/地面两处
     return;
   }
   assert.equal(run.status, 0, `verify-facts 必须退出 0。stderr: ${run.stderr}\nstdout: ${run.stdout}`);
-  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 40\.532679279236476/); // 2026-11-12 PR #225：砖带 2.65→2.50，37.01859934708642→35.983599347086425；2026-11-17 包管盒面 +2.644 → 38.627599347086424；2026-11-27 阳台门取消：w_balc_east 两砖带 −0.216 → 38.255544706188886（verify-facts 三处已一致，见 COST-060-08 quantity_declared total_tile_sqm 38.2555）；2026-11-30 阶段2几何重标：38.2555→38.7558；2026-12-02 主卫南墙北移 600mm：38.7558→38.5758（机械刷新，值由本次 verify:facts INFO 实取）
+  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 40\.63893638926525/); // 2026-12-03：客卫淋浴缩小 + 飘窗回退
   assert.match(run.stdout, /c\.masonry_pipe_box_board_parity：2 处一致 = 2\.644/); // 2026-11-17 包管入账；Codex blocking②：板材对账腿
   assert.match(run.stdout, /c\.masonry_pipe_box_mortar_parity：2 处一致 = 0\.20158/); // 同上：砂浆对账腿（盒截面改、盒面不动时仍能抓漂移）
   assert.match(run.stdout, /c\.masonry_pipe_box_labor_parity：2 处一致 = 600 元/); // 2026-11-17 第二轮：卡价实算（3 条单管 × 200）== COST-060-05 登记
   assert.match(run.stdout, /c\.masonry_pipe_box_material_parity：2 处一致 = 153 元/); // 同上：卡价实算（板材 93 + 砂浆 60）== COST-060-09 登记
-  assert.match(run.stdout, /c\.floor_quantity_parity：3 处一致 = 138\.42477930260623/); // R01 重算：地面总量 123.9584→127.8734（浮点和原样打印）；2026-11-16 D1 扣圆角 −0.4292 → 127.4442；2026-11-27 量房回填房间边界重画（主卧 26.63→28.30、主卫 4.36→8.79、平台 1.39→2.73、客餐厅边界斜线改折线 +0.84）→ 136.0729（3d3e217e 镜像同步 COST-060-01 total 135.2312→136.0729 佐证）；2026-11-30 阶段2几何重标：136.0729→138.4607（机械刷新，值由本次 verify:facts INFO 实取）；2026-12-02 主卫南墙北移 600mm：干区 +1.5571、湿区 −1.5930，138.4607→138.4248
-  assert.match(run.stdout, /c\.cabinet_length_parity：3 处一致 = 5\.51/);
-  assert.match(run.stdout, /c\.cabinet_area_parity：3 处一致 = 4\.2226/);
+  const floorQuantity = run.stdout.match(/c\.floor_quantity_parity：3 处一致 = ([0-9.]+)/);
+  assert.ok(floorQuantity, 'c.floor_quantity_parity 必须输出三处对账值');
+  assert.ok(Math.abs(Number(floorQuantity[1]) - 138.42477930260625) < 1e-9, `地面总量对账值应为 138.42477930260625㎡，实际 ${floorQuantity[1]}㎡`); // 2026-12-02 主卫南墙北移 600mm 后实算；浮点末位允许 1e-9 容差
+  const cabinetLength = run.stdout.match(/c\.cabinet_length_parity：3 处一致 = ([0-9.]+) m/);
+  assert.ok(cabinetLength, 'c.cabinet_length_parity 必须输出三处对账值');
+  assert.ok(Math.abs(Number(cabinetLength[1]) - 5.19) < 1e-9, `橱柜长度对账值应为 5.19m，实际 ${cabinetLength[1]}m`);
+  assert.match(run.stdout, /c\.cabinet_area_parity：3 处一致 = 3\.9474/);
 });
 
 test('真实仓负例：control.yaml 登记值改坏，verify-facts 必须报 parity_mismatch', () => {

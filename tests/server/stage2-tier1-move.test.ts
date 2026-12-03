@@ -176,7 +176,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'kitchen', id: 'kitchen.dishwasher', host: 'kitchen.countertop_bridge' },
     { room: 'kitchen', id: 'kitchen.gas_stove', host: 'kitchen.cabinet_run_east' },
     { room: 'kitchen', id: 'kitchen.range_hood', host: 'kitchen.gas_stove' },
-    { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_east' },
+    { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_west' },
     { room: 'kitchen', id: 'kitchen.ro_purifier', host: 'kitchen.cabinet_run_north_east' },
     { room: 'study', id: 'study.chair', host: 'study.desk' },
     { room: 'balcony', id: 'balcony.dryer', host: 'balcony.washer' },
@@ -191,14 +191,25 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
   }
 });
 
-test('Tier 1 厨房北段：北柜东段沿墙 −0.20m，水槽与净水器跟随，其余厨房件不动', () => {
+test('Tier 1 厨房西北段：北柜西段沿墙 +0.20m，水槽跟随，东北柜与净水器不动', () => {
+  moveExperiment('kitchen', 'kitchen.cabinet_run_north_west', MOVE,
+    [
+      { id: 'kitchen.sink', dx: MOVE, dz: 0 },
+    ],
+    [
+      'kitchen.cabinet_run_north_east', 'kitchen.ro_purifier', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
+    ],
+    { dx: MOVE, dz: 0 });
+});
+
+test('Tier 1 厨房东北段：北柜东段沿墙 −0.20m，净水器跟随，西北柜与水槽不动', () => {
   moveExperiment('kitchen', 'kitchen.cabinet_run_north_east', -MOVE,
     [
-      { id: 'kitchen.sink', dx: -MOVE, dz: 0 },
       { id: 'kitchen.ro_purifier', dx: -MOVE, dz: 0 },
     ],
     [
-      'kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_north_west', 'kitchen.sink', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
       'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
     ],
     { dx: -MOVE, dz: 0 });
@@ -249,11 +260,11 @@ test('Tier 1 书房北柜：北墙柜沿墙 +0.20m，两西墙腿不跟随（独
     { dx: MOVE, dz: 0 });
 });
 
-test('Tier 1 阳台：洗衣机沿墙 +0.20m，烘干机跟随（叠放）', () => {
-  moveExperiment('balcony', 'balcony.washer', MOVE,
-    [{ id: 'balcony.dryer', dx: 0, dz: MOVE }],
+test('Tier 1 阳台：洗衣机沿墙 -0.20m，烘干机跟随（叠放）', () => {
+  moveExperiment('balcony', 'balcony.washer', -MOVE,
+    [{ id: 'balcony.dryer', dx: 0, dz: -MOVE }],
     ['kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_east'],
-    { dx: 0, dz: MOVE });
+    { dx: 0, dz: -MOVE });
 });
 
 test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m（南移，w_mbath_east 沿墙向 +z），毛巾组不跟随（独立墙锚）', () => {

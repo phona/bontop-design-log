@@ -98,7 +98,7 @@ const DOOR_SILL_M = 0;
 
 /** 洞口洞底标高：门取完成面，其余缺声明即抛错（不能按落地算，那会多扣面积）。 */
 function openingSill(opening: { id: string; type: string; sill?: number }): number {
-  if (opening.type === 'door') return DOOR_SILL_M;
+  if (opening.type === 'door' || opening.type === 'pocket_door' || opening.type === 'sliding_door') return DOOR_SILL_M;
   if (opening.sill === undefined) {
     throw new Error(
       `洞口 ${opening.id}（type=${opening.type}）缺 sill：非门洞口的洞底标高无法推断，按 0 算会把整段墙面当落地洞口扣掉（涂装面积凭空变小）`,
@@ -171,7 +171,7 @@ export function openingsAlongWall(wall: OpeningsWallInput): WallOpeningSpan[] {
     const bottom = openingSill(opening);
     spans.push({
       id: opening.id,
-      kind: opening.type === 'door' ? 'door' : 'window',
+      kind: opening.type === 'door' || opening.type === 'pocket_door' || opening.type === 'sliding_door' ? 'door' : 'window',
       from: along - half,
       to: along + half,
       bottom,

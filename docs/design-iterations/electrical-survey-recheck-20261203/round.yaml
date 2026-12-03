@@ -1,0 +1,141 @@
+schema: design-iteration-round/v1
+iteration_id: electrical-survey-recheck-20261203
+index:
+  order: 70
+  topic: electrical
+  review_state: incomplete
+  supersedes: none
+  note: 纯审计报告——12-02/03 新量房数据与业主《插座布置图》回来后，梳理开关/插座/线控器哪些已重校、哪些待复核、哪些现场待定。不落盘任何配置改动、不提交。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: electrical-survey-recheck-20261203
+  subject: 新量房数据后开关/插座/线控器位置的审计与复核清单
+  state: incomplete
+  frozen: true
+  freeze_record:
+    alignment_id: chat-electrical-survey-recheck-20261203
+    authority: '2026-12-03 业主：新量房数据回来后，开关插座与线控器位置要重新校对；审计范围只出清单不落盘，现场待定项单列风险'
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 本轮是审计，不是实施；产出审计报告与复核清单，不修改 config/electrical.yaml、config/hvac.yaml、config/layout/*、survey/* 等任何配置。
+      - 现场待定项（门套/面板 SKU/底盒深度/线控器品牌/燃气方案等）单列风险清单，不据此改动已冻结点位。
+      - 不提交、不推送、不碰 master。
+  priority:
+    - 分清「新量房数据带来的几何变化」与「这几天已经做完的重校」，避免重复改。
+    - 找出仍需复核的点位，给出可执行门禁与裁定口径。
+    - 记录业主《插座布置图》与模型配置的差异，供业主裁定（不自动改）。
+  allowed_scope:
+    changes:
+      - 新建本轮 round.yaml 一件套审计报告。
+      - 重生成 INDEX.yaml（因 index 段变更）。
+    forbidden:
+      changes:
+        - 不修改任何模型配置（电气/HVAC/几何/量房/给排水）。
+        - 不提交、不推送、不碰 master。
+  open_questions:
+    - 《插座布置图》标注高度与模型配置不一致的点位，以哪一口径为准（详见 C2）。
+    - 图中未标出的开关与线控器位置，是否也需按新量房逐点复核。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。点位高度自完成面起算；业主《插座布置图》注明「高度已含贴砖厚度在内」。
+  sources:
+    - id: survey_fact
+      path: survey/701_plan_reference.yaml + survey/701_plan_reference_map.yaml
+      role: 量房事实/几何唯一参照（README：现场复尺变了先改这里再动模型）
+    - id: model_config
+      path: config/electrical.yaml
+      role: 开关/插座/线控器点位唯一配置（wall + wall_side + along，经 shared/point-placement.ts 单一解算）
+    - id: owner_reference_drawing
+      path: 业主《插座布置图》（本会话上传的图片，非仓内文件）
+      role: 插座高度/位置参照图；图面自述「仅作为设计图表方式，酌情请参考；图纸尺寸仅供参考，具体以图纸标注尺寸为准」——是参考图，不是施工定稿；只画插座，未画开关与线控器。
+    - id: recent_rounds
+      path: docs/design-iterations/{electrical-door-sweep-review-20261203,gbath-vanity-east-wall-20261203,mbath-pocket-door-bay-corner-20261203,doujia-alignment-20261202}/round.yaml
+      role: 这几天已完成的重校记录
+fact_table:
+  confirmed:
+    - 沿墙点位的平面位置只有唯一来源：wall + wall_side + along，经 shared/point-placement.ts 解算；x/z 只属于 absolute 点位；along 越界不钳位（fail-closed）。依据 AGENTS.md 与 shared/point-placement.ts。
+    - 点位圆心的 3D/DXF 落位 = 墙线 datum + 每墙 faceDistance + POINT_WALL_GAP(0.005) + 半件厚(0.01)；厚度/line_datum 每墙声明（shared/wall-faces.ts），2026-11-30 后不再是全局 0.075。
+    - 门禁能力：verify:consistency 查沿位越界/wall_side/渲染面与所属房间异侧/落入洞口/面距异常；verify:electrical 查门扇扫掠碰撞与坐标碰撞（electrical_panel_door_swing_collision 为 error）；verify:mep 查路由端点与梁碰撞；verify:plan-reference 按 20mm 对量房参照（独立于 verify:all）。这些门禁都不读《插座布置图》的高度，故 C2 差异只能人工裁定。
+    - verify-iteration-metadata 门禁：INDEX.yaml 必须与各轮 round.yaml 的 index 段逐字节一致，新增轮次后必须重跑 npm run docs:generate-index。
+  inferred:
+    - 11-27 的 DWG「更正」仅为墙体层 180° 旋转（修正南北向颠倒），无墙位改动（据 701_survey_corrected.yaml 与 survey/README.md）。
+    - 量房实测的 10 处墙厚读数归属未逐墙确认、模型也无逐墙厚度字段，故这些读数本身不足以推动任何点位变更（据 701_survey_corrected.yaml:78-96、191）。
+  site_pending:
+    - 门套/门扇实际厚度与开向、86 底盒深度、开关/线控器 SKU、六台空调线控器品牌。
+    - 客卫东墙完成面、马桶南缘、立管实测（OI-76）；燃气气源与燃气公司方案；橱柜深化取电形式、烟机/冰箱/RO/微波炉饭煲 SKU。
+objects:
+  - id: audit-A-geometry-changes
+    section: A
+    title: 新量房数据带来的几何变化（量房事实）
+    items:
+      - { id: w_kit_west_part, model_id: w_vrv_east, change: 'demolish → solid（经业主现场确认与原始结构图核对为现有实体墙；旧「demolish 派生误标」作废）', ref: 'survey/701_plan_reference_map.yaml:39' }
+      - { id: w_kit_balc_door, change: '新增独立非拆除宿主墙（阳台门洞上门框/过梁段，Z 980..1800）', ref: 'survey/701_plan_reference_map.yaml:40' }
+      - { id: d_kit_balc, change: '阳台门 820×2000mm、北铰链、外开西南', ref: 'survey/701_plan_reference.yaml' }
+      - { id: w_mbath_south, change: '北移 600mm（设计决定，非量房事实；参照保持实测原值，模型精确命中差值）', ref: 'survey/701_plan_reference_map.yaml:92-103' }
+      - { id: w_ent_west_railing, change: '2026-12-03 入户花园西侧补连续栏杆（参照近似项，未逐墙登记）', ref: 'survey/701_plan_reference_map.yaml:88' }
+      - { id: w_plat_south, change: '删除（误录；现场确认无墙，边缘开放）', ref: 'survey/701_plan_reference_map.yaml:11' }
+      - { id: dwg_20261127, change: '仅 180° 旋转，无墙位改动', ref: 'survey/701_survey_corrected.yaml' }
+  - id: audit-B-already-done
+    section: B
+    title: 这几天已做完的重校（不要重复改）
+    items:
+      - { round: electrical-door-sweep-review-20261203, points: 'switch_child / ac_panel_child', change: '从 w_gbath_west（落入 d_bnw 门扇扫掠区）迁至 w_nw_south 北脸，along 1.542/1.628 → 最终 +50mm 至 1.592/1.678，成 172mm 双联；衣柜收窄 1.8→1.4m；新增 error 级门禁 electrical_panel_door_swing_collision', config: 'config/electrical.yaml:493-517' }
+      - { round: gbath-vanity-east-wall-20261203, points: 'sock_gbath_vanity / _2 / sock_gbath_toilet', change: '随台盆移东墙，沿位改 2.0625 / 2.5325 / 1.4725，花洒/排风扇/给水同移', config: 'config/electrical.yaml:783-822, 1118-1123' }
+      - { round: mbath-pocket-door-bay-corner-20261203, points: 'sock_mbath_batheheater', change: '随主卫南墙北移 600mm，z 2.30→1.85，路由重穿新南墙', config: 'config/electrical.yaml:766-776' }
+      - { round: doujia-alignment-20261202, points: 'sock_waterbar / switch_dining / 强弱电箱面板 / sock_kitchen_appliance_cabinet / sock_vrf_outdoor_a2', change: 'waterbar→z3.82、dining→z4.05、箱面板→岛台 along 0.44→0.70、电器柜插座改锚柜体、室外机电源 along→0.95', config: 'config/electrical.yaml:87,939-946,1001,658-672,898' }
+      - { round: 12-03 儿童床改西墙, points: 'sock_child_bed / switch_child_bed / sock_child_desk / net_child', change: '床头插座/双控迁 w_mbath_east 东脸 along 1.47/1.384；书桌地插/网口迁 (2.95,0.00)', config: 'config/electrical.yaml:444-491' }
+  - id: audit-C1-geometry-driven-recheck
+    section: C1
+    title: 改动清单——几何驱动、位置解析类（用门禁验，不靠人眼）
+    items:
+      - { id: c1-1, scope: '所有挂 w_vrv_east（原 w_kit_west_part）、w_kit_balc_door、w_mbath_south、w_ent_west_railing 的点位', action: '确认宿主墙 solid/demolish 状态正确、wall_side 仍与所属房间同侧、along 未越界、未落入洞口；跑 verify:consistency + verify:plan-reference 看有无新增 error', gate: 'npm run verify:consistency / npm run verify:plan-reference' }
+      - { id: c1-2, scope: 'sock_balcony_washer / sock_balcony_dryer（挂 w_balc_west，紧邻新 d_kit_balc 820 门洞）', action: '复核门扇扫掠与检修带，确认电气面板/插座不被新门遮挡', config: 'config/electrical.yaml:834-861', gate: 'npm run verify:electrical' }
+      - { id: c1-3, scope: 'ac_panel_dining（挂 w_gbath_east 东脸 along 1.555）', action: '复核 12-02 重标注记里「旧写 z4.10 作废」后是否与 switch_dining（z4.05）实际相距 1.14m、无冲突', config: 'config/electrical.yaml:161-170, 1001' }
+  - id: audit-C2-drawing-vs-config
+    section: C2
+    title: 改动清单——《插座布置图》标注高度 vs 模型配置差异（需业主裁定，不自动改）
+    caliber_note: '图注「高度已含贴砖厚度」，即自完成面起算；须先确认 config height 是否同基准，避免把面层 8mm 差当真差异。图为参考图非施工定稿，只画插座不画开关/线控器。'
+    items:
+      - { label: 洗衣机/烘干机, drawing: '插座×2 H550', config: 'sock_balcony_washer / sock_balcony_dryer h=1.85（叠放高约 1.70+0.15）', issue: '高度口径明显不同，需裁定洗衣机位是否叠放及采用哪个高度', config_ref: 'config/electrical.yaml:834-861' }
+      - { label: 镜柜/吹风机, drawing: 'H1350', config: 'sock_gbath_vanity/_2 h=1.0、sock_mbath_vanity h=0.95', issue: '图中卫生间台盆区插座高度与配置不一致，需确认对应哪个盆柜', config_ref: 'config/electrical.yaml:731-804' }
+      - { label: 马桶插座, drawing: 'H350', config: 'sock_gbath_toilet h=0.3、sock_mbath_toilet h=0.3', issue: '图 0.35 vs 配置 0.30，需确认是否含面层差', config_ref: 'config/electrical.yaml:749-756, 1118-1123' }
+      - { label: 管线机, drawing: 'H800', config: 'sock_waterbar h=1.10（12-02 北移至 z3.82）', issue: '高度不同，需确认管线机是否与饮水机 S1 同点位', config_ref: 'config/electrical.yaml:81-90' }
+      - { label: 消毒柜/洗碗机, drawing: 'H550', config: 'sock_kitchen_oven h=1.2；洗碗机位查 electrical.yaml:1010+', issue: '高度不同，需按橱柜深化确认', config_ref: 'config/electrical.yaml:697-709' }
+      - { label: 空调插座, drawing: '空调插座 H1000', config: 'sock_living_ac / sock_dining_ac h=2.5', issue: '图注空调插座 1.0m 可能为柜机/分体机位，配置为壁挂内机高位 2.5m，需确认对象是否对应', config_ref: 'config/electrical.yaml:106-125' }
+      - { label: 冰箱, drawing: 'H2200', config: 'sock_fridge_living h=0.5', issue: '高度差异大，需确认图中冰箱位对应哪台（客餐厅概念位 or 厨房高柜）', config_ref: 'config/electrical.yaml:63-80' }
+      - { label: 烟机, drawing: 'H2200', config: 'sock_kitchen_hood h=2.2', issue: '一致（互为佐证，非差异）', config_ref: 'config/electrical.yaml:624-631' }
+      - { label: 轨道插座, drawing: 'H1250', config: '未见明确对应点位', issue: '需确认图中轨道插座对应哪个房间/点位，配置是否缺项', config_ref: 'config/electrical.yaml（无轨道插座条目）' }
+  - id: audit-D-site-pending
+    section: D
+    title: 风险清单——现场待定（单列，不据此改已冻结点位）
+    items:
+      - 门套/门扇实际厚度与开向 vs 模型：影响 electrical_panel_door_swing_collision 的扫掠判定。
+      - 开关/线控器 SKU 与 86 底盒深度：影响面板包络，当前按 86×86mm 判定。
+      - 六台空调线控器品牌未定（config 多处 site_pending）：定标后按厂商线控规格终核。
+      - 客卫东墙完成面/平整度、马桶南缘、立管实测（OI-76）：反转客卫插座/给水点位。
+      - 燃气气源（天然气/液化气）与燃气公司报警器+切断阀方案：决定燃气报警器插座高/低装（现近顶 h2.35）。
+      - 橱柜深化取电形式（柜下/侧板轨道/升降插座）、烟机/冰箱/RO/微波炉饭煲 SKU：决定多个预留点最终位与回路。
+      - 主卫南墙 600mm 北移是设计决定，量房参照保持实测原值；现场若要恢复需业主裁定。
+      - sock_child_ac 最终落位卡空调厂家接线盒方位；若接线盒在西/北侧须改用南墙门洞上方并同步 MEP 末段。
+review:
+  config_status: not_applicable_audit_only
+  geometry_status: audited_no_change
+  consistency_status: audited_no_change
+  render_status: not_applicable
+  aesthetic_status: not_applicable
+  functional_status: pending_owner_adjudication
+  verification:
+    - { command: 'npx tsx scripts/verify/iterations/verify-iteration-metadata.ts', result: '0 error（新增轮次后重生成 INDEX.yaml 再验）' }
+    - { command: 'npm run verify:consistency / verify:electrical / verify:plan-reference', result: '待业主裁定 C2 后按需执行；本审计不落盘配置改动，门禁基线不变' }
+  deleted:
+    - 无（本轮不修改任何既有 config/survey 文件；未删除任何条目）。
+  overturned:
+    - 无（本轮为审计，不推翻任何既有结论；C2 差异仅为待裁定，尚未改变任何点位）。
+  silent_failure_conditions:
+    - 若把《插座布置图》的高度差直接当作配置错误改点位，会把「参考图」当施工定稿，且忽略「高度含贴砖厚度」基准差（面层 8mm/砖厚）造成误改。
+    - 若只按门洞位置判断线控器/开关是否安全，而不看门扇开启扫掠，会重演儿童房面板被门盖住的问题（已有 error 级门禁防此）。
+    - 若把「已做完的重校」（B 节）再改一遍，会覆盖业主 12-02/03 的逐点裁定（衣柜 1.4m、双联 172mm、台盆移东墙等）。
+    - 新增轮次若不重跑 docs:generate-index，INDEX.yaml 会 stale，verify-iteration-metadata 的 index_stale 契约会红。
+implementation:
+  status: audit_only_no_config_changes
+  commit_or_push: not_authorized

@@ -265,7 +265,7 @@ const SECTIONS: Section[] = [
           return `${fmt(sx)}×${fmt2(sz)} m（bbox ${(sx * sz).toFixed(2)} ㎡）`;
         },
         source: 'config/layout/model-geometry.yaml:platforms.north_platform',
-        note: '外机 provisional (6.60,−0.75)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核',
+        note: '外机 provisional (6.60,−0.8275)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核',
       },
       {
         label: '外机外廓',

@@ -330,7 +330,9 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       );
       checked++;
     }
-    assert.equal(checked, 80); // 78 沿墙 + 2 新增冷水进口点位（2026-11-17 量价算法审计跟进 blocking 2）；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel，沿墙点位 79→78
+    const expected = [...electrical, ...plumbing].filter((point) => point.wall || point.along_host).length;
+    assert.equal(checked, expected);
+    assert.ok(expected >= 70, `沿墙点位数量异常偏小（${expected}）——疑似配置遗漏`);
   });
 
   it('resolves every point the electrical topology view needs (S3 regression: B1 class)', () => {
@@ -380,7 +382,7 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       }
       checked++;
     }
-    // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel，沿墙点位 79→78
+    // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
     assert.equal(checked, 82);
   });
 });

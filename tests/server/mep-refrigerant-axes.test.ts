@@ -464,15 +464,15 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     assert.equal(route.construction_status, 'pending');
     assert.match(route.reason!, /2026-11-15 issue #98 MEP batch 4/, `${id} reason 须记迁移注记`);
   }
-  // trunk 两个绝对步：新外机东侧接管后先到室外起升点 (7.20,-0.75,0.70)，再升至
+  // trunk 两个绝对步：新外机东侧接管后先到室外起升点 (7.20,-0.8275,0.70)，再升至
   // 标高层并东行穿 w_kit_west 到 x=7.45；之后全关系化沿 x=7.45 南下。
   const trunk = all.coordination.routes.find((r) => r.id === 'refrigerant-trunk')!;
   const levelY = all.coordination.levels.find((l) => l.id === 'level_kitchen_b_270')!.y;
   const trunkAbs = trunk.via.filter(isMepViaCoordinate);
   assert.equal(trunkAbs.length, 2, 'trunk 须恰剩两个绝对步（室外低接管点与穿墙后高点）');
-  assert.deepEqual(trunkAbs[0], { x: 7.2, z: -0.75, y: 0.70 }, 'trunk 低接管绝对步须保留外机端 0.70m 协调高');
+  assert.deepEqual(trunkAbs[0], { x: 7.2, z: -0.8275, y: 0.70 }, 'trunk 低接管绝对步须保留外机端 0.70m 协调高');
   assert.equal(trunkAbs[1]!.x, 7.4005);
-  assert.equal(trunkAbs[1]!.z, -0.75);
+  assert.equal(trunkAbs[1]!.z, -0.8275);
   assert.equal(trunkAbs[1]!.level, 'level_kitchen_b_270', 'trunk 穿墙后绝对步高度须取标高层');
   assert.equal(trunkAbs[1]!.y, undefined, 'trunk 穿墙后绝对步不得同时声明 y');
   assert.equal(trunk.diameter, 0.032, 'trunk diameter 仅作协调包络');

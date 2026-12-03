@@ -154,20 +154,19 @@ describe('ProjectCatalog', () => {
     // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
     assert.ok(at('kitchen_cabinet_run', 8.0605, -0.865), 'cabinet_run_north_west 应解在 (8.0605, −0.865)');
     assert.ok(at('kitchen_cabinet_run', 10.1205, -0.865), 'cabinet_run_north_east 应解在 (10.1205, −0.865)');
-    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.30), 'cabinet_run_east 应解在 (10.6055, 0.30)');
+    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.14), 'cabinet_run_east 应解在 (10.6055, 0.14)');
     assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.865), 'countertop_bridge 应解在 (8.9805, −0.865)');
     assert.ok(at('dishwasher', 8.9805, -0.885), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.885)');
-    assert.ok(at('gas_stove', 10.6255, 0.525), 'gas_stove（anchor ← east run）应解在 (10.6255, 0.525)');
-    assert.ok(at('range_hood', 10.6255, 0.525), 'range_hood（anchor ← stove）应解在 (10.6255, 0.525)');
-    assert.ok(at('sink', 9.6805, -0.885), 'sink（anchor ← NE run）应解在 (9.6805, −0.885)');
+    assert.ok(at('gas_stove', 10.6255, 0.365), 'gas_stove（anchor ← east run）应解在 (10.6255, 0.365)');
+    assert.ok(at('range_hood', 10.6255, 0.365), 'range_hood（anchor ← stove）应解在 (10.6255, 0.365)');
+    assert.ok(at('sink', 7.80, -0.885), 'sink（anchor ← NW run）应解在 (7.80, −0.885)');
     assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.1905, -0.865), 'ro_purifier（anchor ← NE run）应解在 (10.1905, −0.865)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);
-    // 2026-11-30 阶段 2 几何重标：w_balc_west 中线 x 5.69→5.8005、厚 0.12→0.23，
-    // 东完成面 5.75→5.9155；沿位 0.50 不变 ⇒ 中心 (6.2055, 0.34)。
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.2055) && close(p.z, 0.34)), 'washer（墙锚）应解在 (6.2055, 0.34)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.2055) && close(p.z, 0.34)), 'dryer（anchor ← washer，叠放）应解在 (6.2055, 0.34)');
+    // 2026-12-02 洗烘南移0.60m避阳台门扫掠：沿位 0.50→1.10 ⇒ 中心 (6.2055, 0.94)。
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'washer（墙锚）应解在 (6.2055, 0.94)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'dryer（anchor ← washer，叠放）应解在 (6.2055, 0.94)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {
@@ -211,11 +210,11 @@ describe('ProjectCatalog — vertex v2.0 data path', () => {
     // w_mb_win was an unconfirmed CAD residue and is intentionally removed;
     // the shared master-bedroom/east-parent-room wall is continuous.
     assert.equal((masterBedroom.wallOpenings ?? []).some(o => o.id === 'w_mb_win'), false);
-    const bedroomDoors = (masterBedroom.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door');
+    const bedroomDoors = (masterBedroom.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door' || o.type === 'pocket_door');
     assert.ok(bedroomDoors.some(o => o.id === 'd_mb'), 'master_bedroom should have entry d_mb');
     const masterBath = catalog.getRoom('master_bath');
     assert.ok(masterBath);
-    const doors = (masterBath.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door');
+    const doors = (masterBath.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door' || o.type === 'pocket_door');
     assert.equal(doors.some(o => o.id === 'd_mb'), false, 'd_mb is the master-bedroom entry, not a master_bath door');
     assert.ok(doors.length >= 1, `master_bath should have bath door d_mbath, got ${doors.length}`);
     const door = doors.find(o => o.id === 'd_mbath') ?? doors[0];

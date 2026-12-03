@@ -1,0 +1,64 @@
+{
+  "url": "http://localhost:5173/",
+  "title": "和萃户型 - 3D 装修设计",
+  "ready": true,
+  "configErrorBanner": false,
+  "gateVisual": "CLEAR",
+  "baseCommit": "5cf6ecebd7ba97e91b0c800d95f670c86a4c5401",
+  "workingTree": "dirty",
+  "configSha256": {
+    "config/layout/model-geometry.yaml": "bde2b0d4edd53649f7625f7e10ec36355338ca37b1651acf2d37f724d202d8ee",
+    "config/model/envelope/openings.yaml": "eee5c510e7ad0d5ba077237ec438fbacc88ec7a5d713ca987ba9ad55e708e1d1",
+    "shared/render/SinglePocketDoorGeometry.ts": "b430ef467a75701842e1dd5b37e07835fda540e353f916be8de57d4e94226d3b",
+    "shared/render/SceneBuilder.ts": "9890f17a2eb4f8171f4aaf0777be5ba5f08cea2ade538e29a157d2aef8921058",
+    "shared/render/BaySillGeometry.ts": "1738b0209615d8fb2fed0310c00926f0055e9c36d54bbe9fb86185641f25e1ef"
+  },
+  "camera": [1.75, 1.65, 3.2],
+  "objectIds": [
+    "master_bath_west_lower_bay",
+    "single_pocket_door:mbath_single_pocket_door",
+    "d_mbath:frame:left",
+    "d_mbath:frame:right",
+    "d_mbath:frame:top"
+  ],
+  "bounds": {
+    "master_bath_west_lower_bay": {
+      "min": [0.1205, 2.07, 0.30],
+      "max": [1.2205, 2.83, 1.95]
+    },
+    "rail": {
+      "min": [0.3704, 2.45, 2.055],
+      "max": [1.9504, 2.51, 2.155]
+    },
+    "d_mbath:frame:left": {
+      "min": [1.1104, 0.0, 1.975],
+      "max": [1.1604, 2.55, 2.055]
+    },
+    "d_mbath:frame:right": {
+      "min": [1.9504, 0.0, 1.975],
+      "max": [2.0004, 2.55, 2.055]
+    },
+    "d_mbath:frame:top": {
+      "min": [1.1104, 2.45, 1.975],
+      "max": [2.0004, 2.50, 2.055]
+    }
+  },
+  "intersectionsWithBay": {
+    "rail": false,
+    "d_mbath:frame:left": false,
+    "d_mbath:frame:right": false,
+    "d_mbath:frame:top": false
+  },
+  "rollbackChecks": {
+    "master_bedroom_sw_waterproof_ledge_present": false,
+    "master_bedroom_west_upper_waterproof_ledge_present": true,
+    "master_bedroom_south_waterproof_ledge_present": true,
+    "master_bath_west_lower_bay_bounds": [[0.1205, 2.07, 0.30], [1.2205, 2.83, 1.95]],
+    "master_bath_west_bay_bounds": [[0.1205, 2.07, -0.27], [2.7755, 2.83, 0.83]]
+  },
+  "screenshots": [
+    "mbath-pocket-door-open.png",
+    "mbath-pocket-door-closed.png"
+  ],
+  "snapshot": "browser-snapshot.txt"
+}

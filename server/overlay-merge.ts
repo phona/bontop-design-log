@@ -222,6 +222,7 @@ const PocketDoorRunSchema = z
 const SinglePocketDoorRunSchema = z
   .object({
     id: z.string().min(1),
+    opening_id: z.string().min(1),
     type: z.literal('single_pocket_door_run'),
     points: z.array(PointSchema).min(2),
     height: z.number().positive(),
@@ -292,6 +293,9 @@ const BaySillSchema = z
     depth: z.number().positive(),
     sill: z.number().min(0),
     height: z.number().positive(),
+    // 显式室内前缘（主卧 SW 圆角 opt-in）：墙侧边仍由 wallRefs 解算，外轮廓圆角不动。
+    // 只给需要把前缘收成直角的对象声明；未声明者（含主卫）走原径向偏移路径。
+    front_path: z.array(PointSchema).min(2).optional(),
     // 沿墙区间（自 from 端累计）。仅当飘窗/窗带落在**有涂装声明的实体墙**上时才必须写：
     // 涂装范围按实扣窗洞需要它定位；缺了会被 shared/paint-scope.ts 记 warning 而不是静默少扣。
     along: z.tuple([z.number().nonnegative(), z.number().positive()]).optional(),
@@ -303,6 +307,9 @@ const BaySillSchema = z
   .strict()
   .refine(d => d.points || d.wall || (d.walls && d.walls.length > 0), {
     message: 'Must specify points, wall, or walls',
+  })
+  .refine(d => !d.front_path || d.wall || (d.walls && d.walls.length > 0), {
+    message: 'front_path requires wall or walls for topology and finish ownership',
   });
 
 const RailingRunSchema = z

@@ -101,13 +101,13 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
     }
   });
 
-  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（40）', () => {
+  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（39）', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 40, `受门禁管辖的 pending/undeclared 构件数仍为 40：${gate.checked}`); // 2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel（pending_selection blocker），39→38；2026-11-27 全屋增压泵只预留新增 pump_booster_reserve / sock_booster_pump_reserve（status: pending），38→40；2026-11-27 自家设计走一轮：faucet_mbath_vanity 设计值已定（出水嘴 1.05m/阀体 1.00m），status pending→inferred，40→39；2026-11-28 业主裁定 B2：走廊吊顶拆两区，新增 ceiling_main_corridor_east（status: undeclared），39→40
+    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数仍为 39：${gate.checked}`); // 2026-12-03 删除主卧两个窗帘盒已失效的重叠 blocker，41→39
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -222,7 +222,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 109, `待决条目总数仍为 109：${rows.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 electrical:sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred）后待决视图多这一行；2026-11-27 撤客卫电热毛巾架：删 gbath.heated_towel_rack（pending_adjudication blocker）与 sock_gbath_towel（pending_selection blocker），待决条目 99→97；2026-11-27 机器人泊位定厨房水槽供水，新增 faucet_robot_dock / drain_robot_dock（97→99）；2026-11-27 全屋增压泵只预留，新增 pump_booster_reserve / sock_booster_pump_reserve（99→101）；2026-11-28 9 条拍板实施（101→110）：B4 登记 7 个空调预留孔（hvac:hole:×7，H3 恢复 inferred）（+7），B2 拆出的走廊东段 ceiling_main_corridor_east 带 pending_adjudication blocker（+1），主卫通顶柜 furniture:mb.full_height_cabinet（+1）；2026-12-02 通顶柜删除，该 furniture 行随柜退役（110→109）
+    assert.equal(rows.length, 108, `待决条目总数仍为 108：${rows.length}`); // 2026-12-03 删除两个已失效窗帘盒 blocker，110→108
   });
 });
 

@@ -228,6 +228,29 @@ test('switch points must declare an explicit neutral policy (config/house.yaml �
   assert.equal(lint(topology, withNote).warnings.filter((issue) => issue.code === 'switch_neutral_policy_undeclared').length, 0);
 });
 
+test('electrical panels must stay outside door leaf sweeps', () => {
+  const topology = parseElectricalTopology(raw, points);
+  const clean = lint(topology, points);
+  assert.deepEqual(clean.errors.filter((issue) => issue.code === 'electrical_panel_door_swing_collision'), []);
+
+  // 回归 2026-12-03 电路图 review：儿童房开关/线控器曾落在门扇扫掠区。
+  // 客房北墙备用插座同在门边，但精细扫掠判定为净空，借它钉住“不得误报”。
+  const regressed = points.map((point) => {
+    if (point.id === 'switch_child') {
+      return { ...point, mount: undefined, wall: 'w_gbath_west', wall_side: 'west', wallSide: 'west', along: 2.30, face_offset: -0.06 } as ElectricalPoint;
+    }
+    if (point.id === 'ac_panel_child') {
+      return { ...point, mount: undefined, wall: 'w_gbath_west', wall_side: 'west', wallSide: 'west', along: 2.42, face_offset: -0.06 } as ElectricalPoint;
+    }
+    if (point.id === 'sock_study_extra') {
+      return { ...point, wall: 'w_be_north', wall_side: 'south', wallSide: 'south', along: 1.1 } as ElectricalPoint;
+    }
+    return point;
+  });
+  const hits = lint(topology, regressed).errors.filter((issue) => issue.code === 'electrical_panel_door_swing_collision');
+  assert.deepEqual(hits.map((issue) => issue.id).sort(), ['ac_panel_child', 'switch_child']);
+});
+
 test('lint validates panel topology/source semantics and status at runtime', () => {
   const topology = parseElectricalTopology(raw, points) as ElectricalTopology;
   const result = lint({
