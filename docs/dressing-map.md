@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-02，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-03，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 90 件（与 `fact.furnishings_count` 对账）。
 
@@ -97,7 +97,7 @@
 | living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.165, 7.570) / 270°（解算） |
 | living_dining | coffee_table | 1 | 0.7×0.7 | (9.865, 7.570) / 0°（解算） |
 | living_dining | entry_half_height_cabinet | 1 | 1.46×0.35 | (11.3104, 3.38) / 90° |
-| living_dining | kitchen_island | 1 | 1.64×0.6 | (10.043, 1.957)（解算） |
+| living_dining | kitchen_island | 1 | 1.64×0.665 | (10.043, 1.925)（解算） |
 | living_dining | stool_round | 2 | 0.34×0.34 | (9.953, 2.457)（解算）；(10.493, 2.457)（解算） |
 | living_dining | dining_table_round | 1 | 1.35×1.35 | (9.863, 3.837)（解算） |
 | living_dining | dining_chair | 6 | 0.45×0.45 | (9.463, 2.917) / 0°（解算）；(10.263, 2.917) / 0°（解算）；(10.783, 3.837) / 270°（解算）；(9.463, 4.768) / 180°（解算）；(10.263, 4.768) / 180°（解算）；(8.943, 3.837) / 90°（解算） |

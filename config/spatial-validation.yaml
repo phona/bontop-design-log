@@ -104,7 +104,7 @@ furniture_profiles:
   floor_lamp: { profile: freestanding }
   fridge: { profile: freestanding }
   garden_entry_station: { profile: freestanding }
-  kitchen_island: { profile: freestanding } # 2026-12-02 抖家图岛台 1.64×0.60m
+  kitchen_island: { profile: freestanding } # 2026-12-03 业主收北缝：1.64×0.665m
   mijia_tea_bar_pro: { profile: freestanding }
   waterbar_low_sideboard_400_preview: { profile: freestanding }
   waterbar_low_cabinet_800_preview: { profile: freestanding }

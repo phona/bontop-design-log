@@ -472,6 +472,46 @@ review:
       - 若预留泵/插座被渲染或接入 topology，会把未安装设备当成实际负载。
       - 若补窗框时顺手改洞口，会破坏已冻结的550×1155/sill1360。
       - 若后续未生成 INDEX，verify-iteration-metadata 的 index_stale 会报错；这是单文件任务边界，不冒充已通过。
+  island_door_gap_20261203:
+    owner_request: "岛台北侧与口袋门关闭后的沟壑收窄，导台贴紧"
+    deleted: 删除 house.yaml 旧注释中“北缘1.66/距墙0.11/以1.6525为下限”的表述；未删除对象或证据。
+    overturned: 1.6525 是 opening_blocked 扩展矩形南缘，不是门面；岛台北缘改按闭态门框最南面1.5675 +25mm=1.5925。
+    added: "ld.island 深0.60→0.665m、room_dz0.51→0.4775，中心(10.043,1.925)，AABB z[1.5925,2.2575]；北缝90→25mm，南缘/圆凳/东缘不变。"
+    probe: { island_door_gap_mm: 25 }
+    validation:
+      commands_run:
+        - command: npm run gate:visual
+          result: PASS_MAIN_WORKTREE
+          output: 主工作区改动前后均 CLEAR；隔离 worktree 与共享 dev server 的 electrical/plumbing 基线不同，未用共享 server 判定隔离提交。
+        - command: npm run verify:furniture
+          result: PASS
+          output: furniture placement OK，3 warnings。
+        - command: npm run ci:verify-all
+          result: PASS_BASELINE
+          output: 22/23 passed；唯一失败 verify-mep 为既有基线（46 errors / 226 warnings），无基线外新失败。
+        - command: npm run ci:test-server
+          result: PASS
+          output: 2056 tests / 2056 pass / 0 fail。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript --noEmit 均通过。
+        - command: npm run export:dressing-map && npm run schedule:render && npm run docs:generate-current-values
+          result: PASS
+          output: 三份派生视图按当前 config 重生成。
+        - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts --json
+          result: PASS
+          output: errors=0，warnings=0；188 files（72 YAML，116 JSON）。
+        - command: git diff --check -- config/house.yaml config/spatial-validation.yaml docs/dressing-map.md docs/design-iterations/doujia-alignment-20261202/round.yaml
+          result: PASS
+          output: 本次非生成文件无空白错误；全仓 diff-check 仍被既有 schedule 生成物 Markdown 双空格行尾判红。
+      browser:
+        result: PASS
+        evidence: [tmp/capture/island-door-gap-20261203/island-door-closed-close.png, tmp/capture/island-door-gap-20261203/island-door-open-close.png]
+        output: 从餐桌朝北看：闭态门框下为25mm影线；开态门扇叠收西侧，不碰岛台。
+    silent_failure_conditions:
+      - 若后续把 room_dz 调回0.51或 depth 改回0.60，北侧沟壑会复现。
+      - 若口袋门框厚、轨道法向错台或把手深化变化，1.5675门面与25mm目标需重算。
+      - 若把1.6525继续当门面，会把岛台错误北移并可能穿入东墙垛。
   evidence_review:
     status: NOT_RUN
     reason: 本轮仅设计记录；未改模型，未生成同版本浏览器证据，不作美学或功能 PASS 结论。
