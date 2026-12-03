@@ -210,7 +210,7 @@ test('Tier 2 传动 G4a：西北衣柜沿墙东移 0.20m，桌椅不动', () => 
   }
 });
 
-test('Tier 2 传动 G4b：西北书桌沿墙南移 0.20m，椅跟随、衣柜不动', () => {
+test('Tier 2 传动 G4b：西北书桌沿北墙东移 0.20m，椅跟随、衣柜不动', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -223,8 +223,8 @@ test('Tier 2 传动 G4b：西北书桌沿墙南移 0.20m，椅跟随、衣柜不
   const after = resolveAll(moved, walls, wallSegments, rooms);
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   const fAfter = furnitureMap(after);
-  assertMovedBy(fBefore, fAfter, 'bnw.desk', 0, MOVE);
-  assertMovedBy(fBefore, fAfter, 'bnw.chair', 0, MOVE);
+  assertMovedBy(fBefore, fAfter, 'bnw.desk', MOVE, 0);
+  assertMovedBy(fBefore, fAfter, 'bnw.chair', MOVE, 0);
   for (const id of ['bnw.wardrobe_180', 'bnw.bed_150', 'ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet']) {
     assertFixed(fBefore, fAfter, id);
   }

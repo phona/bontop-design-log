@@ -1,12 +1,12 @@
 // 主卫东墙（w_mbath_east）along 语义收口：issue #98 删除「along = 绝对 z」历史特例后，
 // along 一律是「从墙段起点顶点沿墙向的距离」（与 overlay.yaml wall_region/paint_region 的
 // along 区间同一口径）。本文件把受影响家具（2026-11-13 issue #116 通顶柜；2026-11-15
-// #98 Tier 1 书房季节柜两腿；2026-11-27 干湿分离放弃后移入主卫的洗手柜；#98 Tier 2
-// 西北卧窄桌）的世界包络用手算基准钉死，并证明越界的 along 不再被静默解析
-// 成绝对坐标，而是走 PR-3 已建的摆位诊断链（页面 / DXF / verify:furniture）。原 4 件
-// （底柜 + 双悬浮板 + PVC 墙行包管）已随 #116 退役，清单守卫现认镜柜 + 洗手柜 +
-// 窄桌 + 两腿 + 东墙衣柜共 6 件（2026-12-02：通顶柜删除，同墙新增镜柜 mbath.mirror_cabinet 承接；
-// 2026-12-02 晚：新增主卫东墙单段衣柜 mb.wardrobe_mbath_east）。
+// #98 Tier 1 书房季节柜两腿；2026-11-27 干湿分离放弃后移入主卫的洗手柜；
+// 西北卧窄桌已于 2026-12-03 移北墙，不再挂 w_mbath_east）的世界包络用手算基准钉死，
+// 并证明越界的 along 不再被静默解析成绝对坐标，而是走 PR-3 已建的摆位诊断链
+// （页面 / DXF / verify:furniture）。原 4 件（底柜 + 双悬浮板 + PVC 墙行包管）已随 #116 退役，
+// 清单守卫现认镜柜 + 洗手柜 + 两腿 + 东墙衣柜共 5 件（2026-12-02：通顶柜删除，同墙新增镜柜
+// mbath.mirror_cabinet 承接；2026-12-02 晚：新增主卫东墙单段衣柜 mb.wardrobe_mbath_east）。
 //
 // 期望值全部手算写死（算式见各断言旁注释），不经被测代码推导；墙几何与条目声明从
 // config/layout/model-geometry.yaml、config/house.yaml 实读，防止本文件字面输入随配置漂移。
@@ -139,7 +139,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     closeTo(wallFaces(WALLS.w_mbath_east).thickness, 0.25);
   });
 
-  it('受影响条目清单已穷尽：这两面墙上只有这 6 件挂墙家具，且 along = 当前锚点 z − 墙起点 z', () => {
+  it('受影响条目清单已穷尽：这两面墙上只有这 5 件挂墙家具，且 along = 当前锚点 z − 墙起点 z', () => {
     // 清单穷尽性守卫：原特例只在 w_mbath_east / w_mb_east 上生效，house.yaml 里挂在这两面
     // 墙上的家具必须且只能是被改写的条目——新增第 7 件而不按沿墙距离书写时这里显形。
     // 右侧期望值是当前解算的世界锚点 z（along + 墙起点 z，逐件手算核对后钉死；沿墙换算
@@ -155,18 +155,17 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // mbath.mirror_cabinet（w_mbath_east 西脸，沿位 0.745，与洗手柜同轴，锚点 z=0.475），清单仍 5 件。
     // 2026-12-02 晚：北墙两段衣柜按拆改拆除，新增主卫东墙西脸单段衣柜 mb.wardrobe_mbath_east
     // （w_mbath_east 西脸，沿位 3.2975，锚点 z=3.0275），清单扩为 6 件。
-    // 注意：bnw.desk 与 step_north 的声明注记仍写旧口径——桌注记称「沿墙南移 0.30m
-    // （along 1.00→1.30）」，但墙起点北移 1.14m 后 along 1.30 解算到 z=1.26，比旧位 2.10
-    // 反而北移 0.84m；北腿注记仍称中心 6.289 / 止于 6.45，沿位未随墙起点重算（现解算中心
-    // 6.194 / 止于 6.355），而南腿已重算（along 1.83→1.79，中心 7.245 与注记一致）。两处
-    // 均为「注记未跟墙起点走」的可疑漂移，待裁定；本测试只钉沿墙换算算术，不替注记背书。
+    // 2026-12-03：业主澄清儿童床东西向床头朝西、书桌移北墙；bnw.desk 不再挂 w_mbath_east，清单减为 5 件。
+    // 注意：step_north 的声明注记仍写旧口径——北腿注记称中心 6.289 / 止于 6.45，
+    // 沿位未随墙起点重算（现解算中心 6.194 / 止于 6.355），而南腿已重算
+    // （along 1.83→1.79，中心 7.245 与注记一致）。该处仍是「注记未跟墙起点走」
+    // 的可疑漂移，待裁定；本测试只钉沿墙换算算术，不替注记背书。
     // 2026-11-30 阶段 2 几何重标：墙起点北移（w_mbath_east z1 −0.04→−0.27、w_mb_east z1 5.455→5.23），
     // 各件 along 已按新起点重算，世界锚点 z 随之改为下列值（与 config 实读解算一致）。
     const currentAnchorZ: Record<string, number> = {
       'mbath.mirror_cabinet': 0.475,
       'mb.washbasin_cabinet': 0.475,
       'mb.wardrobe_mbath_east': 3.0275,
-      'bnw.desk': 1.2,
       'study.seasonal_wardrobe_step_north': 6.249,
       'study.seasonal_wardrobe_step_south': 7.3,
     };
@@ -177,7 +176,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(
       anchored.map(({ item }) => item.id).sort(),
       Object.keys(currentAnchorZ).sort(),
-      '这两面墙上的挂墙家具必须恰好是被特例改写的 6 件',
+      '这两面墙上的挂墙家具必须恰好是被特例改写的 5 件',
     );
     for (const { room, item } of anchored) {
       const wall = WALLS[item.wall as string];

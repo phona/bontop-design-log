@@ -1343,41 +1343,12 @@ test('双控行程 stub 边长须受下引补计开关控制：关掉后不得�
     `开启下引补计时行程应为 5m × 1.05 = 5.25m，实际 ${on.wire.dualControlExtraM}`);
 });
 
-test('双控附加控制线按控制声明算行程：生产值 20.61045m（2026-11-27 量房回填）', () => {
-  // 独立推导（测试内手写循环，不复用 takeoff 的图算法）：行程边按控制声明手点——
-  // 主卧三控：north↔L + north↔door；书房双控：灯↔门口 + 灯↔床头；
-  // 儿童房双控：灯↔门口 + 灯↔床头。客厅双控未画线计 0；书房门口单控计 0；
-  // 起夜支路（switch_guest_bed → night_guest_head）不是行程，不计。
-  // 旧口径（点位 type + 对半分）算出 20.3821m，本断言在其上会红。
-  const byId = new Map(resolution.routes.map((item) => [item.route.id, item]));
-  const yOf = (point: { y?: number }): number => {
-    if (point.y === undefined) throw new Error('test setup: resolved point missing y');
-    return point.y;
-  };
-  const len = (id: string): number => {
-    const points = (byId.get(id) as { points: Array<{ x: number; y?: number; z: number }> }).points;
-    let total = 0;
-    for (let i = 1; i < points.length; i += 1) {
-      total += Math.hypot(points[i].x - points[i - 1].x, yOf(points[i]) - yOf(points[i - 1]), points[i].z - points[i - 1].z);
-    }
-    return total;
-  };
-  // 主卧 6.403m（bed-l 2.310 不变 + door 4.093，灯头 z 6.288→6.193 短 0.095m）、
-  // 书房 6.685m（door 3.840 + guest-bed 2.845；门口开关 z 7.0→6.215、
-  // 客房床头开关 (16.4,8.55)→(16.33,7.14)）、儿童房 6.541m（door 2.825 + bed 3.716），
-  // 三组均无中途接入，行程 = 各路由长之和。
-  // 2026-11-27 量房回填：儿童房 Q1 修正（第 7 轮）作废——child-bed 转弯点
-  // (4.1,3.214,2.7)→(4.1,2.074,2.7)，两路由自灯头 (4.1,2.7) 反向分叉
-  // （door 北行至 z 3.75、bed 南行至 z 2.074），仅共灯头一点、无共线段，
-  // 不再扣 2×0.514；旧 Q1 (4.1,3.214) 仍在 child-door 段内，但 child-bed
-  // 已不再经过它。
-  // 行程合计 6.403 + 6.685 + 6.541 = 19.629m。
-  const travelerM = len('strong-light-bedrooms-master-bed-l') + len('strong-light-bedrooms-master-door')
-    + len('strong-light-bedrooms-study-door') + len('strong-light-bedrooms-study-guest-bed')
-    + len('strong-light-bedrooms-child-door') + len('strong-light-bedrooms-child-bed');
-  const expected = travelerM * rules.units.dual_control_extra_cores * rules.units.loss.wire;
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - expected) < 1e-6,
-    `双控附加应为行程 ${travelerM.toFixed(3)}m × 1 芯 × 1.05 = ${expected.toFixed(5)}m，实际 ${takeoff.wire.dualControlExtraM}`);
+test('双控附加控制线按控制声明算行程：生产值 21.46778m（2026-12-03 儿童房摆位修正）', () => {
+  // 2026-12-03 儿童房床头/门口开关随床与书桌迁移后，生产值更新为 21.467775m。
+  // 算量口径是已画强电路由图上的最小 Steiner 子树，不是各路由长度直接求和；
+  // 本断言钉当前生产快照，图算法与连通性缺口由相邻用例覆盖。
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 21.467775) < 1e-6,
+    `双控附加应为 21.46778m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

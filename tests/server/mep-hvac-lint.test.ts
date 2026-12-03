@@ -381,7 +381,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   route_overlap_declared_trunk: 16,
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
-  bay_sill_crossing_declared: 9,
+  // 2026-12-03 儿童房书桌移北墙：strong-power-child 新增 bedroom_nw_north_bay 声明穿越，9→10。
+  bay_sill_crossing_declared: 10,
   reference_constraint_uncertain: 11,
   nonphysical_route: 11,
   route_not_orthogonal: 3,

@@ -442,78 +442,78 @@
 
 # 儿童房（西北次卧）
 - id: sock_child_bed
-  # S1-B 状态申报（issue #98）：依据 DEC-017（随床头改东墙）+ DEC-2026-09-08-R1 wall_side 补声明
+  # 2026-12-03 随床床头改西墙：迁至 w_mbath_east 东脸、床北端外侧，避免被床头遮挡。
   status: inferred
   room: bedroom_nw
-  wall: w_gbath_west
-  wall_side: west
-  along: 0.80
+  wall: w_mbath_east
+  wall_side: east
+  along: 1.47
   face_offset: -0.06
   type: socket
   height: 1.2
   count: 1
-  note: "儿童床头插座（离地1.2m安全高度，DEC-017 随床头改东墙，原西墙位被衣柜挡；DEC-2026-09-08-R1 补声明 wall_side west）"
+  note: "儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床北端外侧；原东墙位作废。"
 
 - id: switch_child_bed
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1（床头双控，与插座同安全高度）
+  # 2026-12-03 随床头双控迁至西墙，与 sock_child_bed 成组。
   status: inferred
   room: bedroom_nw
-  wall: w_gbath_west
-  wall_side: west
-  along: 0.714
+  wall: w_mbath_east
+  wall_side: east
+  along: 1.384
   face_offset: -0.06
   type: switch_2way
   height: 1.2
   neutral: true
-  note: "儿童房床头灯光双控（DEC-2026-09-08-R1：与 sock_child_bed（z=2.16）组双联，h=1.2 与插座同安全高度；与门口 switch_child 构成双控 control_child_light）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）"
+  note: "儿童房床头灯光双控：2026-12-03 随床床头改西墙，迁至 w_mbath_east 东脸 along=1.384（z≈1.114），与 sock_child_bed（z≈1.20）组双联，h=1.2；与门口 switch_child 构成双控 control_child_light。DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）"
 
 - id: sock_child_desk
   room: bedroom_nw
   type: floor_socket
   absolute: true
-  host_intent: "儿童房书桌位地插（西/北玻璃幕不可挂载；供线走吊顶+贴墙下引至地插）"
-  x: 2.90
-  z: 3.00
+  host_intent: "儿童房北墙书桌位地插（北墙为窗带，不能挂墙；供线走吊顶+贴墙下引至地插）"
+  x: 2.95
+  z: 0.00
   height: 0.02
   count: 2
-  note: "儿童房书桌位（B案 2026-08-21 书桌移西墙玻璃旁；西/北墙均玻璃幕不可挂载，仍为地插）；2026-11-28 用户委托助手定（走线原则：能走吊顶入户不打洞开槽）：供线改走吊顶——自走廊吊顶北行穿 w_nw_south 进儿童房南墙边吊，边吊内西行、沿 w_mbath_east 墙脸北行、贴墙竖直下引至地插（路由 strong-power-child），全程吊顶空腔+贴墙、无垫层段；旧垫层穿 w_strip_east 口径作废。状态依据：B案 2026-08-21 书桌地插归入 topology 回路 ordinary_power_parent_child→inferred；西/北玻璃幕不可挂载改地插为设计值未实测"
+  note: "儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托；北墙 w_nw_north 为 suppressed 窗带，保持地插。供线自走廊吊顶穿 w_nw_south 进儿童房南墙边吊，沿西墙内脸上行至北墙边吊，再下引至地插（路由 strong-power-child）；旧 (2.90,3.00) 桌位作废。状态依据：ordinary_power_parent_child→inferred。"
   status: inferred
 
 - id: net_child
   room: bedroom_nw
   type: network
   absolute: true
-  host_intent: "儿童房书桌网口（与 sock_child_desk 同位）"
-  x: 2.90
-  z: 3.00
+  host_intent: "儿童房北墙书桌网口（与 sock_child_desk 同位）"
+  x: 2.95
+  z: 0.00
   height: 0.02
-  note: "儿童房网口（B案 2026-08-21 随书桌移西墙，随 sock_child_desk 同位；2026-11-28 供线改走吊顶，见 sock_child_desk）；状态依据：儿童房书桌网口，随 sock_child_desk 同位（B案 2026-08-21 随书桌移西墙）→inferred；弱电不计入强电回路，位置随书桌为设计值未实测"
+  note: "儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00)；弱电不计入强电回路，位置随书桌为设计值未实测。"
   status: inferred
 
 - id: switch_child
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1（衣柜遮挡后移门垛中心 4.475）
+  # 2026-12-03 南墙衣柜保留，原门垛 86 盒无安装宽度；迁至门边东墙。
   status: inferred
   room: bedroom_nw
-  wall: w_nw_south
-  wall_side: north
-  along: 1.575
+  wall: w_gbath_west
+  wall_side: west
+  along: 2.30
   face_offset: -0.06
   type: switch_2way
   height: 1.3
   neutral: true
-  note: "儿童房灯光开关（DEC-2026-09-08-R1：x=4.35 落入南墙通顶衣柜 AABB x[2.60,4.40] 被掩埋，移至衣柜东缘与门洞西缘间 0.15m 门垛中心 4.475；距 d_bnw 门洞边缘 0.075m 贴门套安装登记 warning；落实原注释'门垛旁'意图；type 随 control_child_light 双控角色由 switch 改 switch_2way）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）"
+  note: "儿童房灯光开关：2026-12-03 南墙通顶衣柜保留后，原衣柜东缘—门洞西缘仅 130mm，放不下 86 盒；迁至门边东墙 w_gbath_west 西脸 along=2.30（z≈3.6575），h=1.3，与 ac_panel_child 成组。type 保持 control_child_light 双控；DEC-2026-10-06-R2 底盒预埋零线。"
 
 - id: ac_panel_child
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1（门东侧 0.15m 门垛中心）
+  # 2026-12-03 随 switch_child 迁至门边东墙，避开南墙衣柜。
   status: inferred
   room: bedroom_nw
-  wall: w_nw_south
-  wall_side: north
-  along: 1.70
+  wall: w_gbath_west
+  wall_side: west
+  along: 2.42
   face_offset: -0.06
   type: ac_controller
   height: 1.3
-  note: "儿童房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：门东侧 0.15m 门垛中心，与 switch_child（门西侧门垛）分置门两侧；d_bnw 铰链在东、内开叶平面 x=5.45 不掩本垛（取证发现东墙 z=4.10 位在门扇 90° 开启面后方不可用，改此）；距段端 0.075m 贴角登记 warning；品牌中立，定标后按厂商线控规格终核，site_pending"
+  note: "儿童房空调线控器：2026-12-03 随 switch_child 迁至门边东墙 w_gbath_west 西脸 along=2.42（z≈3.7775），h=1.3，位于 d_bnw 门洞北侧、不被门扇扫掠；品牌中立，定标后按厂商线控规格终核，site_pending。"
 
 - id: sock_child_ac
   room: bedroom_nw

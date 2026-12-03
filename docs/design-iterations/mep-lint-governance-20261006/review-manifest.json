@@ -76,24 +76,24 @@
     },
     {
       "code": "route_overlap",
-      "count": 75,
+      "count": 74,
       "category": "envelope_approximation",
       "disposition": "pending_adjudication",
-      "basis": "DEC-2026-10-17-R20 登记为 warning 侧新条目（此前该 code 主在 must_fix 桶，不经本台账）；现值含 weak-ap-master 与送/回风干管近似包络 +2。｜DEC-2026-10-22-R01 对账：warning 侧实算 39（R25 外包络复核口径），据实更新 35→39；error 侧 69 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-14 全带泵重画对账：warning 侧实算 39→53（五管同端点 (6.70,3.70) 汇流 +9、儿童房 2 条由 must_fix 迁入 envelope、餐厅末段 jog 与浴霸/客卫强电轴 2 处、客厅西行段与送风支管 1 处），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 强电关系化对账：warning 侧实算 53→48（strong-light-child 斜段拆分后其 5 处近似包络重叠消失），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 并行改动（strong-power-parent-child-childbed 段几何调整）：warning 侧实算 48→49（与 condensate-master 新增 1 处），error 侧 59→60（与 refrigerant-master / refrigerant-child 各新增 1 处、与 refrigerant-child 旧 1 处消失），本台账 warning 侧据实更新 48→49。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，warning 侧实算 47→45，本台账据实更新。｜2026-11-17 量价算法审计跟进 D4：v1 给水干管补淋浴末端立管 4×0.82m 后，4 条回水/需求路线与淋浴立管的三通交叠新显形，warning 侧实算 45→49，据实更新。｜2026-11-17 量价算法审计跟进假共干管修复：冷热立管错开 150mm 后，两卫需求路线与冷立管的 2 处包络重叠消失，warning 侧实算 49→47，据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 47→46。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后末端标高重算新增包络重叠，实算 46→50；本轮儿童房末端组北移 0.5m 至 z=3.5，儿童房 4 处新重叠（冷凝水/送风管与灯位强电管包络相交），50→54，本台账据实更新 46→54。｜2026-11-28 9 条拍板实施对账：B3 两排末端北移 0.0475m 至吊顶带新中心后回风行落到 4.6775、距客厅北缘强电干线仅 0.078m，warning 侧实算 54→75（B3 +19 强制几何：回风立管与强电干线 16 处 + 回风 jog 与冷媒 3 处；A4 +2、A5 +1 均为同一端点建模共点；A1 −1），本台账据实更新 54→75。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-02 设计变更对账：warning 侧实算 76→75，本台账据实更新。"
+      "basis": "DEC-2026-10-17-R20 登记为 warning 侧新条目（此前该 code 主在 must_fix 桶，不经本台账）；现值含 weak-ap-master 与送/回风干管近似包络 +2。｜DEC-2026-10-22-R01 对账：warning 侧实算 39（R25 外包络复核口径），据实更新 35→39；error 侧 69 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-14 全带泵重画对账：warning 侧实算 39→53（五管同端点 (6.70,3.70) 汇流 +9、儿童房 2 条由 must_fix 迁入 envelope、餐厅末段 jog 与浴霸/客卫强电轴 2 处、客厅西行段与送风支管 1 处），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 强电关系化对账：warning 侧实算 53→48（strong-light-child 斜段拆分后其 5 处近似包络重叠消失），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 并行改动（strong-power-parent-child-childbed 段几何调整）：warning 侧实算 48→49（与 condensate-master 新增 1 处），error 侧 59→60（与 refrigerant-master / refrigerant-child 各新增 1 处、与 refrigerant-child 旧 1 处消失），本台账 warning 侧据实更新 48→49。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，warning 侧实算 47→45，本台账据实更新。｜2026-11-17 量价算法审计跟进 D4：v1 给水干管补淋浴末端立管 4×0.82m 后，4 条回水/需求路线与淋浴立管的三通交叠新显形，warning 侧实算 45→49，据实更新。｜2026-11-17 量价算法审计跟进假共干管修复：冷热立管错开 150mm 后，两卫需求路线与冷立管的 2 处包络重叠消失，warning 侧实算 49→47，据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 47→46。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后末端标高重算新增包络重叠，实算 46→50；本轮儿童房末端组北移 0.5m 至 z=3.5，儿童房 4 处新重叠（冷凝水/送风管与灯位强电管包络相交），50→54，本台账据实更新 46→54。｜2026-11-28 9 条拍板实施对账：B3 两排末端北移 0.0475m 至吊顶带新中心后回风行落到 4.6775、距客厅北缘强电干线仅 0.078m，warning 侧实算 54→75（B3 +19 强制几何：回风立管与强电干线 16 处 + 回风 jog 与冷媒 3 处；A4 +2、A5 +1 均为同一端点建模共点；A1 −1），本台账据实更新 54→75。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-02 设计变更对账：warning 侧实算 76→75，本台账据实更新。｜2026-12-03 儿童房摆位修正：strong-power-child 改贴西墙后，与回风管的一处近似包络重叠消失，warning 侧实算 75→74，本台账据实更新；error 侧不受本条影响。"
     },
     {
       "code": "route_clearance_unverified",
-      "count": 24,
+      "count": 23,
       "category": "envelope_approximation",
       "disposition": "pending_adjudication",
-      "basis": "DEC-2026-10-17-R20 首登 warning 侧。｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 35。｜2026-11-16 强电关系化对账：实算 35→38（gap-2 斜段拆分后同批 21 条路线内实例 +3），据实更新。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，实算 38→37，本台账据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 37→35。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后实算 35→37；本轮儿童房末端组北移后 3 处净距告警随改道消失，37→34，本台账据实更新 35→34。｜2026-11-28 9 条拍板实施对账：B3 回风行下移致 10 处净距告警转码为重叠，实算 34→24，本台账据实更新 34→24。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。"
+      "basis": "DEC-2026-10-17-R20 首登 warning 侧。｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 35。｜2026-11-16 强电关系化对账：实算 35→38（gap-2 斜段拆分后同批 21 条路线内实例 +3），据实更新。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，实算 38→37，本台账据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 37→35。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后实算 35→37；本轮儿童房末端组北移后 3 处净距告警随改道消失，37→34，本台账据实更新 35→34。｜2026-11-28 9 条拍板实施对账：B3 回风行下移致 10 处净距告警转码为重叠，实算 34→24，本台账据实更新 34→24。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 儿童房摆位修正：强电路由改贴西墙后，与送风管的一处平面近距告警消失，实算 24→23，本台账据实更新。"
     },
     {
       "code": "bay_sill_crossing_declared",
-      "count": 9,
+      "count": 10,
       "category": "envelope_approximation",
       "disposition": "accept",
-      "basis": "R16 声明通道（sill_crossings）；DEC-2026-10-17-R20 走线专项 strong-power-kitchen-east 声明穿 kitchen_north_bay +1。｜DEC-2026-10-26-R02 对账：两专线不再过南窗台、sill_crossings 取消，实算 13→11，本台账据实更新 13→11。｜2026-11-27 量房回填对账：飘窗几何按实测修正，8 处穿越告警合法消失，实算 11→3，本台账据实更新 11→3。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。"
+      "basis": "R16 声明通道（sill_crossings）；DEC-2026-10-17-R20 走线专项 strong-power-kitchen-east 声明穿 kitchen_north_bay +1。｜DEC-2026-10-26-R02 对账：两专线不再过南窗台、sill_crossings 取消，实算 13→11，本台账据实更新 13→11。｜2026-11-27 量房回填对账：飘窗几何按实测修正，8 处穿越告警合法消失，实算 11→3，本台账据实更新 11→3。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 儿童房书桌移北墙：strong-power-child 新增 bedroom_nw_north_bay 套管穿越声明，实算 9→10，本台账据实更新；穿位待量房/施工复核。"
     },
     {
       "code": "route_overlap_declared_trunk",
@@ -182,11 +182,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 226,
+    "mep_total_warnings": 225,
     "mep_buckets": {
       "must_fix_before_briefing": 46,
       "survey_dependent": 73,
-      "envelope_approximation": 153
+      "envelope_approximation": 152
     },
     "electrical_total_warnings": 53,
     "electrical_by_disposition": {

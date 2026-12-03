@@ -71,11 +71,11 @@
 | master_bedroom | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| bedroom_nw | bed_150 | 1 | 1.5×2 | (4.686, 1.040) / 270°（解算） |
+| bedroom_nw | bed_150 | 1 | 1.5×2 | (3.901, 2.150) / 90°（解算） |
 | bedroom_nw | wardrobe_180 | 1 | 1.8×0.6 | (3.675, 3.710) / 0°（解算） |
-| bedroom_nw | desk | 1 | 1.2×0.45 | (3.141, 1.200) / 90°（解算） |
-| bedroom_nw | chair | 1 | 0.5×0.5 | (3.591, 2.100) / 270°（解算） |
-| bedroom_nw | shelf | 1 | 0.8×0.4 | (3.175, 0.100) / 0°（解算） |
+| bedroom_nw | desk | 1 | 1.2×0.45 | (3.550, 0.200) / 0°（解算） |
+| bedroom_nw | chair | 1 | 0.5×0.5 | (3.550, 0.700) / 180°（解算） |
+| bedroom_nw | shelf | 1 | 0.8×0.4 | (4.976, 0.100) / 0°（解算） |
 | bedroom_nw | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
