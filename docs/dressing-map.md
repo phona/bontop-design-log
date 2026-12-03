@@ -2,7 +2,7 @@
 
 生成：2026-12-03，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 90 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 91 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -107,22 +107,23 @@
 | living_dining | coffee_machine_em450 | 1 | 0.22×0.285 | (7.618, 3.131) / 90°（解算） |
 | living_dining | curtain_set | 2 | — | count-only（无家具体块，按实物补摆） |
 | living_dining | ceiling_light | 2 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | kitchen_cabinet_run | 3 | （体块无尺寸记录） | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, 0.300) / 90°（解算） |
+| kitchen | kitchen_cabinet_run | 3 | （体块无尺寸记录） | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, 0.140) / 90°（解算） |
 | kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (8.980, -0.865) / 0°（解算） |
 | kitchen | dishwasher | 1 | 0.6×0.6 | (8.980, -0.885) / 0°（解算） |
-| kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.525) / 90°（解算） |
-| kitchen | range_hood | 1 | 0.9×0.5 | (10.625, 0.525) / 90°（解算） |
-| kitchen | sink | 1 | 0.8×0.6 | (9.681, -0.885) / 0°（解算） |
-| kitchen | water_heater | 1 | 0.36×0.16 | (7.6, 0.9) / 270° |
-| kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (7.681, -0.685) / 0°（解算） |
+| kitchen | pocket_door_appliance_cabinet | 1 | 0.6×0.35 | (7.683, 1.020) / 90°（解算） |
+| kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.365) / 90°（解算） |
+| kitchen | range_hood | 1 | 0.9×0.5 | (10.625, 0.365) / 90°（解算） |
+| kitchen | sink | 1 | 0.8×0.6 | (7.800, -0.885) / 0°（解算） |
+| kitchen | water_heater | 1 | 0.54×0.175 | (7.588, -0.965) / 90°（解算） |
+| kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (8.420, -0.781) / 0°（解算） |
 | kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |
 | kitchen | cabinet_base | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | cabinet_wall | 2 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | countertop_quartz | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| master_bath | toilet | 1 | 0.4×0.6 | (2.275, 1.5) / 270° |
-| master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.410, 0.475) / 270°（解算） |
-| master_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (2.581, 0.475) / 270°（解算） |
+| master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.15) / 270° |
+| master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.410, 1.125) / 270°（解算） |
+| master_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (2.581, 1.125) / 270°（解算） |
 | master_bath | bath_side_cabinet | 1 | 0.45×0.2 | (2.325, 1.850) / 180°（解算） |
 | master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 1.580) / 0°（解算） |
 | master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 1.8375) |
@@ -134,8 +135,8 @@
 | guest_bath | towel_set | 1 | 0.04×0.28 | (5.995, 2.607) / 0°（解算） |
 | guest_bath | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
-| balcony | washer | 1 | 0.6×0.6 | (6.206, 0.340) / 90°（解算） |
-| balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.340) / 90°（解算） |
+| balcony | washer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
+| balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
 | balcony | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.3255, 1.35) / 270° |
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |
@@ -176,9 +177,9 @@
 | north_recess_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
 | living_south_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
 | master_bedroom_west_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙飘窗（z=5.55~8.80 直墙段） |
-| master_bedroom_south_bay | 飘窗 | 深 1.18m / 台高 2.149m | 主卧南墙环幕飘窗（南缘 z=10.90）。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。 |
-| study_south_bay | 飘窗 | 深 1.1m / 台高 2.163m | 书房南墙飘窗（南缘 z=10.90，与主卧齐平）。2026-11-27 业主实测：地面到下飘窗 2166/2163/2161，均值 2163，下飘窗高 750；顶 2163+750=2913，对层高 2.909 差 4mm，闭合。量房 DWG 2165/750 作废。 |
-| bedroom_se_south_bay | 飘窗 | 深 1.16m / 台高 2.15m | 客房南向凸窗（南缘 z=11.05）。2026-11-27 业主实测：地面到下飘窗 2148/2156/2145/2151，均值 2150；飘窗深 1160；顶 2150+735=2885，对层高 2.885 闭合。下飘窗高 735 为推导值（2885−2150），非实测，接近 750 标准；量房 DWG 2165/750 作废。 |
+| master_bedroom_south_bay | 飘窗 | 深 1.18m / 台高 2.149m | 主卧南墙环幕飘窗。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。 |
+| study_south_bay | 飘窗 | 深 1.1m / 台高 2.163m | 书房南墙飘窗。2026-11-27 业主实测：地面到下飘窗 2166/2163/2161，均值 2163，下飘窗高 750；顶 2163+750=2913，对层高 2.909 差 4mm，闭合。量房 DWG 2165/750 作废。 |
+| bedroom_se_south_bay | 飘窗 | 深 1.16m / 台高 2.15m | 客房南向飘窗。2026-11-27 业主实测：地面到下飘窗 2148/2156/2145/2151，均值 2150；飘窗深 1160；顶 2150+735=2885，对层高 2.885 闭合。下飘窗高 735 为推导值（2885−2150），非实测，接近 750 标准；量房 DWG 2165/750 作废。 |
 | master_bath_west_lower_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西墙南段飘窗（2026-10-09 由 bedroom_nw_west_bay 改名，DEC-2026-10-09-P10：原名「西北次卧西墙」与几何不符——outline x[0,1.1]×z[2.10,2.86] 整块在 master_bath 矩形内，bedroom_nw 西界是 x=2.6。只改 id 不动几何/面积/room） |
 | master_bedroom_west_mid_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙中段飘窗（2026-10-09 由 corridor_west_bay 改名，DEC-2026-10-09-P10：原名「走廊西墙」与几何不符——outline x[0,1.1]×z[2.86,5.55] 整块在 master_bedroom 矩形内，且模型里根本没有 corridor 这个 room，走廊本体在 x[4.2,7.2]×z[4.3,6.45]，离这扇窗 4 米。只改 id 不动几何/面积/room） |
 | master_bath_west_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西北角飘窗 |

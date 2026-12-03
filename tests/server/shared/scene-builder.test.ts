@@ -1,4 +1,3 @@
-import { parseOverlayFiles } from '../../../server/overlay-merge.js';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +13,7 @@ import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { readFileSync as readTextFile } from 'node:fs';
 import { load } from 'js-yaml';
 import { resolveLayout } from '../../../server/layout-resolver.js';
-import { parseOverlay, mergeSceneElements } from '../../../server/overlay-merge.js';
+import { parseOverlay, parseOverlayFiles, mergeSceneElements } from '../../../server/overlay-merge.js';
 
 test('FixtureFactory exposes R5 wardrobe, bedside cabinets, and connection storage parts with material roles', () => {
   for (const type of ['master_partition_wardrobe_1600', 'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south', 'master_dressing_connection_storage']) {
@@ -963,7 +962,7 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.equal((slab as THREE.Mesh).position.y, 3.2 - 0.2 + 0.002);
 });
 
-test('shared SceneBuilder opens model d_mbath inward into master_bath toward +z', () => {
+test('shared SceneBuilder renders d_mbath as a single solid pocket door without a swing leaf', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');
   assert.ok(wall);
@@ -975,25 +974,32 @@ test('shared SceneBuilder opens model d_mbath inward into master_bath toward +z'
     x2: wall.x2,
     z2: wall.z2,
     height: wall.height,
-    // thickness/line_datum 随解析墙透传（2026-11-29 阶段 1）：场景墙盒按墙声明解算。
     thickness: wall.thickness,
     line_datum: wall.line_datum,
     openings: wall.openings,
   };
-  const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
-  const panel = result.exportRoot.getObjectByName('d_mbath') as THREE.Mesh;
-  assert.ok(panel);
+  const pocket = parseOverlayFiles().elements.find((candidate) => candidate.id === 'mbath_single_pocket_door');
+  assert.ok(pocket?.type === 'single_pocket_door_run');
+  const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, pocket] });
+  assert.equal(result.exportRoot.getObjectByName('d_mbath'), undefined, 'pocket door must not create a hinged leaf named d_mbath');
+  assert.ok(result.exportRoot.getObjectByName('d_mbath:frame:left'));
+  assert.ok(result.index.singlePocketDoorGroups.has('mbath_single_pocket_door'));
+  const leaf = result.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:leaf') as THREE.Mesh;
+  assert.ok(leaf);
   result.exportRoot.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(panel);
-  // 2026-11-30 阶段 2 几何重标：w_mbath_south 中线 z 2.655→2.6025、西端 x 0.00→0.1804、厚 0.12→0.105，
-  // 门扇随之东移 0.1804m、北移 0.0525m——铰侧 x 1.93→1.9304，扫掠起止 1.865/2.655→1.8125/2.6025。
-  // 2026-12-02 主卫南墙北移 600mm：中线 z 2.6025→2.0025，扫掠起止 1.8125/2.6025→1.2125/2.0025，
-  // 中点 2.2075→1.6075；x 向不动（门洞 x 未动）。
-  assert.ok(Math.abs(box.min.x - 1.9304) < 1e-6, `d_mbath hinge-side x: ${box.min.x}`);
-  assert.ok(Math.abs(box.max.x - 1.9704) < 1e-6, `d_mbath hinge-side x: ${box.max.x}`);
-  assert.ok(Math.abs(box.min.z - 1.2125) < 1e-6, `d_mbath sweep start: ${box.min.z}`);
-  assert.ok(Math.abs(box.max.z - 2.0025) < 1e-6, `d_mbath sweep end: ${box.max.z}`);
-  assert.ok(Math.abs(panel.position.z - 1.6075) < 1e-6, 'd_mbath panel z must be the sweep midpoint 1.6075 (opens toward the master_bath (+z) side)');
+  const openBox = new THREE.Box3().setFromObject(leaf);
+  assert.ok(Math.abs(openBox.min.x - 0.3704) < 1e-6, `open pocket min x: ${openBox.min.x}`);
+  assert.ok(Math.abs(openBox.max.x - 1.1604) < 1e-6, `open pocket max x: ${openBox.max.x}`);
+  assert.ok(Math.abs(openBox.min.z - 2.055) < 1e-6, `open pocket min z: ${openBox.min.z}`);
+  assert.ok(Math.abs(openBox.max.z - 2.095) < 1e-6, `open pocket max z: ${openBox.max.z}`);
+
+  const closed = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, { ...pocket, open: false }] });
+  const closedLeaf = closed.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:leaf') as THREE.Mesh;
+  assert.ok(closedLeaf);
+  closed.exportRoot.updateMatrixWorld(true);
+  const closedBox = new THREE.Box3().setFromObject(closedLeaf);
+  assert.ok(Math.abs(closedBox.min.x - 1.1604) < 1e-6, `closed pocket min x: ${closedBox.min.x}`);
+  assert.ok(Math.abs(closedBox.max.x - 1.9504) < 1e-6, `closed pocket max x: ${closedBox.max.x}`);
 });
 
 test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east', () => {

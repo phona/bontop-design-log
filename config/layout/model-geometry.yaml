@@ -939,7 +939,7 @@ walls:
     to: v_kit_s2
     height: 2.91
     openings:
-      - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: outward, hinge: start }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页，外开朝西南；全宽洞口使本墙只承担门框与过梁
+      - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: outward, hinge: start, conceal_header: true }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页，外开朝西南；2026-12-03 上框/过梁藏入吊顶，侧框保留
   - id: w_vrv_east
     thickness: 0.215   # 参照 w_kit_west_part 厚 215mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_west_part X=7040

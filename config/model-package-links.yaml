@@ -92,17 +92,13 @@ links:
       # 「厨/卫/阳台四间房里带贴砖带的墙」+「同范围的防水台构件」，逐条对应原 wall_region 的
       # (wall, room) 声明；房间维度由上面的 model_geometry 房间对象 id 承担（原 overlay room_ids
       # 随元素一起退场——overlay 文档里已没有 room 字段可对）。
-      # 2026-11-30 阶段 2 重标：贴砖墙 12→10 面。删 w_balc_east（整墙删除，其贴砖带
-      # walltile_balc_south 已随共墙关系落到 w_balc_south）、w_gbath_east_open_vanity 与
-      # w_gbath_west_open_vanity（并入 w_gbath_east / w_gbath_west）、w_vrv_east（贴砖带
-      # walltile_kitchen_vrv_east 随「该墙改判待拆」迁到厨房西墙实墙段 w_kit_west，本墙已无
-      # finish）；新增 w_gbath_south_entry（客卫门墙，walltile_gbath_south_vanity_splash）与
-      # w_kit_south（厨房南墙，walltile_kitchen_west_stub）。w_kit_west 保留但语义已变：
-      # 它现在是厨房西墙北段（参照 w_kit_west），不再是旧模型的厨餐开口东垛。
+      # 2026-11-30 阶段 2 重标 + 2026-12-03 冻结：贴砖墙 10→11 面。w_vrv_east 恢复现存实体，
+      # 新增厨房侧 walltile_kitchen_vrv_east，故重新纳入；其余 10 面维持阶段 2 口径。
+      # w_kit_west 是厨房西墙北段，w_vrv_east 是南段共墙，两段分别声明、不重复。
       # S6：地面 part 由 types:[floor_region] 改按 6 个 floor zone 对象 id 直选（等价——
       # 合并文档里 floor_region 元素恰好这 6 个，ids 与 type 匹配结果逐一相同）。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_vrv_east, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [kitchen_north_bay, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge]}}
       # 2026-11-10（issue #191 Codex blocking）：check_plumb_external_vanity_waterproof 的正文
       # 要求按 gbath.vanity 的 vanity_layout 验证托盘/排水走廊/整台基站前拉空间——被验柜体是
@@ -122,11 +118,10 @@ links:
       # S4：贴砖范围改按宿主对象 id（10 面带 tile_bands 的墙 + 10 个带 finish.tile 的
       # 防水台/上飘窗构件）——与原 types:[floor_region, wall_region, sill_region] 覆盖同一批
       # 面层，只是从「配方 id」换成「宿主对象 id」。S6：地面 part 也改 ids（6 个 floor zone）。
-      # 2026-11-30 阶段 2 重标：贴砖墙 12→10（删 w_balc_east / w_gbath_east_open_vanity /
-      # w_gbath_west_open_vanity / w_vrv_east，新增 w_gbath_south_entry / w_kit_south；
-      # w_kit_west 语义变为厨房西墙北段），逐条理由见 MODEL-PKG-050 同处注。
+      # 2026-12-03 冻结布局：w_vrv_east 恢复实体并新增厨房侧贴砖带，贴砖墙 10→11；
+      # 其余维持阶段 2 口径，逐条理由见 MODEL-PKG-050 同处注。
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_vrv_east, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, kitchen_north_bay, living_south_waterproof_ledge, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, study_south_waterproof_ledge]}}
       # 2026-11-11（先定门再贴砖门禁，Codex 二审 blocking）：check_tile_door_gate 的正文
       # 要求按两卫门洞实测值（d_gbath / d_mbath）定门与排版——被验门洞是本项验收的实际
@@ -160,8 +155,9 @@ links:
     # 2026-11-30 阶段 2 重标：18→16 面。删 w_ent_south_w（参照判「入户门墙整段是门洞」，
     # 其涂漆带 paint_living_dining_w_ent_south_w 随之删除）、w_gbath_east_open_vanity 与
     # w_gbath_west_open_vanity（并入共墙）；新增 w_st_east_thick（书房东墙厚段，两面涂漆）。
+    # 2026-12-03 冻结：w_vrv_east 恢复实体并新增阳台侧 paint_bands，涂漆墙 16→17。
     scope:
-      - {source: model_geometry, select: {ids: [w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east]}}
+      - {source: model_geometry, select: {ids: [w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east, w_vrv_east]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_bay, bedroom_se_south_bay, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom_south_bay, master_bedroom_west_bay, master_bedroom_west_mid_bay, study_south_bay]}}
   - id: MODEL-PKG-090
     phase_id: phase_1_basic_occupancy
@@ -169,10 +165,8 @@ links:
     mapping_status: partial
     scope:
       - {source: model_geometry, select: {collections: [openings]}}
-      # S6：types:[pocket_door_run] → ids（全册仅此一件口袋门对象，等价；它带开合态与
-      # MEP 包络语义，是对象而不是面层配方）。2026-12-02 由 sliding_door_run 改为
-      # pocket_door_run（四联动长虹玻璃口袋门，口袋在冰箱一侧）。
-      - {source: overlay, select: {ids: [kitchen_dining_sliding_door]}}
+      # 2026-12-03：业主选择口袋门外侧完全开放，不设固定挡板对象。
+      - {source: overlay, select: {ids: [kitchen_dining_sliding_door, mbath_single_pocket_door]}}
       # 2026-11-11（先定门再贴砖门禁，Codex 三审 blocking）：check_tile_door_seam_closed
       # 的正文按客卫干湿分界（guest_bath_open_vanity_floor 的 z=3.55 边）复核关门后接缝
       # 不可见——被验地面分区是本项验收的实际依赖，但它的施工归属在铺贴包（PKG-060）。
@@ -278,7 +272,7 @@ links:
     # S6：地面 part 由 types:[floor_region] 改 ids（6 个 floor zone），本链接不再有 types 选择器。
     scope:
       - {source: overlay, select: {ids: [entry_garden_floor, entry_foyer_floor, corridor_floor, main_corridor_floor, guest_bath_open_vanity_floor, north_platform_floor]}}
-      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]}}
+      - {source: model_geometry, select: {ids: [w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_vrv_east, w_mbath_east, w_mbath_south]}}
       - {source: overlay, select: {ids: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, kitchen_north_bay, living_south_waterproof_ledge, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, study_south_waterproof_ledge]}}
   - id: MODEL-PKG-135
     phase_id: phase_1_basic_occupancy
@@ -343,6 +337,7 @@ links:
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-150}
     mapping_status: partial
+    # 2026-12-03：独立电器柜恢复为普通 furnishing；口袋门由柜背遮挡，不设隔板对象。
     scope: [{source: furnishings, select: {all: true}}]
   - id: MODEL-PKG-160
     phase_id: phase_1_basic_occupancy

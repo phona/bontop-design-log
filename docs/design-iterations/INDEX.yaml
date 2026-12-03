@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 67
+  dir_count: 68
   stray_file_count: 1
-  external_refs_total: 104
+  external_refs_total: 107
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 6
+    external_refs: 8
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -434,7 +434,13 @@ entries:
     note: 2026-10-20 批次 1 迁入 archive/（零外部引用且零目录内互引）
   - dir: doujia-alignment-20261202
     topic: general
-    review_state: decision_brief_frozen
+    review_state: implementation
     supersedes: none
-    external_refs: 2
-    note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；仅记录，待后续实施。
+    external_refs: 3
+    note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；厨房布局与 MEP 已实施，热水器锚 w_kit_west 东脸；北平台浅柜撤销。西墙电器柜现为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设门套、封边或遮挡板；旧柜背遮挡、独立挡板、薄隔板、单对象与两对象合并布局均为 superseded 历史。现行开放态无门套已取证，不代表现场验收，既有 MEP 基线与现场项未关闭，未交付。
+  - dir: mbath-pocket-door-bay-corner-20261203
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。主卧西南角按统一飘窗几何规则修复低反坎接缝与高飘窗弧角偏移，墙/玻璃线不外推。

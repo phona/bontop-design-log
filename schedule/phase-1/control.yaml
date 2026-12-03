@@ -665,14 +665,14 @@ global_blockers:
     trigger: 逐房遮光要求、布纱组合与轨道形式必须在窗帘下单和轨道安装前冻结；范围冲突未闭环时，一期窗帘 5,000 元额度无法形成有效报价，卧室先住后改还要二次上门拆装轨道
   - id: BLK-PHASE1-APPLIANCES
     status: alignment_required
-    item: 一期家电额度在原9,000元下探组合基础上追加云鲸JX超薄上下水版3,000元，2026-11-02 一二期对调（#152）：GC5 退二期，洗碗机按 4,000 元占用原 GC5 slot 进入一期（超 ¥4,000 部分需另批），家电池现按16,099元控制；JX为现行候选（2026-11-03业主拍板由J6改JX，非最终锁定，DEC-2026-11-03-R1）、金额3,099元业主2026-11-04确认（含¥99追加批复，DEC-2026-11-04-R2，家电池与一期上限同步调整为16,099/210,099），客卫台盆下安装条件仍待现场复核；冰箱、洗衣机、燃气灶、吸油烟机及燃气热水器的具体型号和含安装报价仍未冻结
+    item: 一期家电额度在原9,000元下探组合基础上追加云鲸JX超薄上下水版3,000元，2026-11-02 一二期对调（#152）：GC5 退二期，洗碗机按 4,000 元占用原 GC5 slot 进入一期（超 ¥4,000 部分需另批），家电池现按16,099元控制；JX为现行候选（2026-11-03业主拍板由J6改JX，非最终锁定，DEC-2026-11-03-R1）、金额3,099元业主2026-11-04确认（含¥99追加批复，DEC-2026-11-04-R2，家电池与一期上限同步调整为16,099/210,099），2026-12-03 泊位冻结为厨房西北柜东端并北移使柜门齐平，柜内散热/上下水/官方勘测仍待现场复核；冰箱、洗衣机、燃气灶、吸油烟机及燃气热水器的具体型号和含安装报价仍未冻结
     clears_when: 形成逐台设备清单、型号尺寸和含安装报价，并确认总额不超过一期额度或另行批准资金
     owner_roles: [业主, 家电供应商, 水电师傅]
     trigger: 逐台型号尺寸与含安装报价必须在家电下单前冻结，电位与上下水接口须在水电隐蔽验收前锁定；未闭环则 16,099 元额度仍按候选价记账，到货尺寸可能对不上已留电位和柜格，退换要二次上门并动已封板吊顶
   - id: BLK-WATER-HEATER-SITE
     status: site_pending
-    item: 已确认一期采用燃气热水器；模型虽有厨房西侧实体墙的暂定协调点，但交房前仍未确认是否已有开发商设备、实际安装墙面、燃气表位置、排烟路径、冷凝水排放和物业审批条件
-    clears_when: 现场核对现有设备和燃气条件，形成最终安装位置、排烟、给排水、专用电路及物业审批记录
+    item: 已确认一期采用燃气热水器；2026-12-03 冻结方向为 KL7PRO 挂厨房西墙 w_kit_west 东脸（along=0.35、底 1.07m）。交房前仍未确认是否已有开发商设备、实际安装墙面、燃气表位置、排烟路径、冷凝水排放和物业审批条件
+    clears_when: 现场核对现有设备和燃气条件，形成最终安装位置、排烟、给排水、专用电路及物业审批记录，并完成模型与点位同步
     owner_roles: [业主, 水电师傅, 物业]
     trigger: 安装墙面、燃气表位置、排烟路径、冷凝水排放、给排水与专用电路必须在热水器下单和水电隐蔽验收前现场确认；未闭环则 KL7PRO 不得下单，暂记协调点 sock_balcony_waterheater 可能落位错误，返工要改电位、穿墙并动排烟道
   - id: BLK-MEP-INTERFACE-FREEZE
@@ -1151,10 +1151,10 @@ work_packages:
       source_ref: water_electric
       allocation_status: pending_breakdown
       components:
-        - {id: COST-040-01, name: 给水管改造, description: 冷水和热水管材接头阀门以及安装人工, quantity_basis: 按管长和接口数量报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.water 各管径桶合计 = pipe.totalWaterM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", water_supply_pipe_m: 57.4682}, planned_cny: null, status: quote_pending}
-        - {id: COST-040-02, name: 排水管改造, description: 厨房卫生间和设备排水管及防臭连接, quantity_basis: 按管长管径和排水点报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.drainage 各管径桶合计 = pipe.totalDrainageM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步；2026-12-02 主卫南墙北移 600mm、淋浴地漏北移（z 2.20→1.60），排水支管缩短，总长 36.8579→35.5683m", drainage_pipe_m: 35.5683}, planned_cny: null, status: quote_pending}
+        - {id: COST-040-01, name: 给水管改造, description: 冷水和热水管材接头阀门以及安装人工, quantity_basis: 按管长和接口数量报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.water 各管径桶合计 = pipe.totalWaterM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步；2026-12-02 热水器迁 w_kit_south 北脸、冷水干管标高 0.18→0.22m 后，总长 57.4682→86.8993m；同日复核修复热水器西移60mm、洗烘南移0.60m，总长 86.8993→88.0657m；2026-12-03 水槽/洗碗机/机器人/热水器路由按新家具锚重画，总长 88.0657→73.8525m；2026-12-03 主卫台盆/马桶换位后给水路线重画，总长 73.8525→73.74445m", water_supply_pipe_m: 73.74445}, planned_cny: null, status: quote_pending}
+        - {id: COST-040-02, name: 排水管改造, description: 厨房卫生间和设备排水管及防臭连接, quantity_basis: 按管长管径和排水点报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（pipe.drainage 各管径桶合计 = pipe.totalDrainageM，损耗前米数）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步；2026-12-02 主卫南墙北移 600mm、淋浴地漏北移（z 2.20→1.60），排水支管缩短，总长 36.8579→35.5683m；同日洗烘南移0.60m后墙排改正交两段，总长 35.5683→36.2056m；2026-12-03 厨房水槽/洗碗机/机器人排水按新家具锚重画，总长 36.2056→38.3872m；2026-12-03 主卫台盆/马桶换位后排水路线重画，总长 38.3872→39.04552m", drainage_pipe_m: 39.04552}, planned_cny: null, status: quote_pending}
         - {id: COST-040-03, name: 热水回水管预埋, description: 只包含循环管路预埋，不默认包含热水器或循环设备, quantity_basis: 按管长和接口报价, planned_cny: null, status: quote_pending}
-        - {id: COST-040-04, name: 普通照明和插座线路, description: 电线线管底盒和安装人工，不含最终灯具及开关插座面板, quantity_basis: 按回路点位和线长报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算；2026-11-30 测试迁移建契约，MEP 跟随重标后同步。强电管长为计价口径（同回路 union，只含已画线路由）；底盒与已路由点位数为器件/覆盖度量，非米数；2026-12-02 浴霸电源改经东墙、台盆电源改经门洞过梁带（新衣柜盖墙），强电管长 362.2113→362.6613m；同日台盆插座南移（along 0.80→1.20，避镜柜与北飘窗窗台），管长 362.6613→363.0013m；2026-12-02 水吧插座北移（along 1.60→2.4625，z 2.9575→3.82），回路缩短，管长 363.0013→362.1388m；2026-12-02 弱电箱插座随强电箱加宽北移（along 0.265→0.28），管长 362.1388→362.1538m；同日强弱电箱北移至岛台处（沿位 0.02→0.44，竖井 shaft_entry 同移 z 2.43→2.01），强电管长 362.1538→363.2413m；抖家对齐外机取电点迁 w_kit_west（z=−0.75），管长 363.2413→365.1163m；2026-12-03 儿童房床/桌摆位修正后强电管长 365.1163→368.1019m，双控附加线 20.1511→21.4678m", strong_power_conduit_m: 368.1019, dual_control_extra_m: 21.4678, box86_count: 75, routed_point_count: 103}, planned_cny: null, status: quote_pending}
+        - {id: COST-040-04, name: 普通照明和插座线路, description: 电线线管底盒和安装人工，不含最终灯具及开关插座面板, quantity_basis: 按回路点位和线长报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算；2026-11-30 测试迁移建契约，MEP 跟随重标后同步。强电管长为计价口径（同回路 union，只含已画线路由）；底盒与已路由点位数为器件/覆盖度量，非米数；2026-12-02 浴霸电源改经东墙、台盆电源改经门洞过梁带（新衣柜盖墙），强电管长 362.2113→362.6613m；同日台盆插座南移（along 0.80→1.20，避镜柜与北飘窗窗台），管长 362.6613→363.0013m；2026-12-02 水吧插座北移（along 1.60→2.4625，z 2.9575→3.82），回路缩短，管长 363.0013→362.1388m；2026-12-02 弱电箱插座随强电箱加宽北移（along 0.265→0.28），管长 362.1388→362.1538m；同日强弱电箱北移至岛台处（沿位 0.02→0.44，竖井 shaft_entry 同移 z 2.43→2.01），强电管长 362.1538→363.2413m；抖家对齐外机取电点迁 w_kit_west（z=−0.75），管长 363.2413→365.1163m；2026-12-02 复核修复：补热水器/机器人强电专线、洗烘南移、外机随浅柜北移至 z=-0.8275，强电管长 365.1163→374.1118m，已路由点位 103→105；2026-12-03 台面插座组东移、热水器/机器人/电器柜专线重画，强电管长 374.1118→380.5058m，已路由点位 105→106（电器柜 pending 点不计入）；2026-12-03 儿童房床/桌摆位修正后强电管长 379.6408→383.4914m，双控附加线 20.1511→21.4678m；2026-12-03 主卫插座随台盆/马桶换位后强电管长 383.4914→382.87142m", strong_power_conduit_m: 382.87142, dual_control_extra_m: 21.4678, box86_count: 75, routed_point_count: 106}, planned_cny: null, status: quote_pending}
         - {id: COST-040-05, name: 大功率设备专用线路, description: 中央空调厨房设备热水器等独立线路, quantity_basis: 按设备功率和回路数量报价, planned_cny: null, status: equipment_parameters_pending}
         - {id: COST-040-06, name: 网络和电视信号线路, description: 网线信息面板弱电箱整理和必要测试, quantity_basis: 按信息点和线长报价, quantity_declared: {source: "shared/mep-takeoff.ts 实算（conduit.weakPowerTotalM，计价口径）；2026-11-30 测试迁移建契约，MEP 跟随重标后同步", weak_power_conduit_m: 86.1112}, planned_cny: null, status: quote_pending}
         - {id: COST-040-07, name: 智能开关零线窗帘电源和传感器预留, description: 只做线路和安装位置预留，不含二期窗帘电机和复杂智能设备, quantity_basis: 按确认点位报价, planned_cny: null, status: quote_pending}
@@ -1170,7 +1170,7 @@ work_packages:
         - {id: COST-040-17, name: "浴霸排风管与外墙防火止回阀", description: "两卫浴霸排风管出外墙、φ100防火止回阀与套管、外立面开孔（需物业核定）；验收项check_hvac_exhaust_outlet目前只挂在PKG-030，施工与材料由本项承接", quantity_basis: "2套，数量由 declared_devices 声明（依据 config/acceptance.yaml check_hvac_exhaust_outlet）", planned_cny: null, status: quantity_pending}
         - {id: COST-040-18, name: "辅材与耗材包干", description: "接线端子、管卡、胀塞、PVC胶水、绝缘胶带、生料带、黄腊管、穿线钢丝；须明确水电师傅含还是业主另购，禁止与各主材项重复计取", quantity_basis: "包干；若水电师傅口径为辅材另计，须在报价单逐项列并同类项合并", planned_cny: null, status: duplication_check_required}
         - {id: COST-040-19, name: "二级浪涌保护器", description: "强电箱内二级SPD；20路加2P进线开关加浪涌对390mm箱体需双排，SPD与换箱决策联动。2026-10-12 分层复核：¥120/只 对正泰口径偏上但在合理上限（NXU-Ⅱ 20kA/275V 2P 京东比价最低 ¥78.68、NXU-ⅡG-40kA 到手 ¥74.91 → ¥75–120），对施耐德口径严重偏低（R9L01050 划线 ¥508.53/到手 ¥346 → ¥346–509），须分层写。另：该行未含 SPD 前级过电流保护器（GB 18802.1/GB 50057 要求），若单设 2P 32A 则 +1 只/+2 模数；正泰 NXU-Ⅱ 2P = 18mm = 1 模数，已验证 mep-takeoff.yaml 的 spd_modules: 1 假设成立", quantity_basis: "1只；若开发商原有箱体已带SPD则本项核减，须拍照存证", planned_cny: null, status: "site_measurement_pending"}
-        - {id: COST-040-20, name: 家用断路器与漏电保护器（20 回路）, description: "此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 20 条回路实算：4 路照明 1P C16 + 16 路 1P+N 漏保（C16×5/C20×10/C32×1，C32 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——28 模数只在前者成立，拼配则 4+16×2+2+1 = 38 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机若铭牌最大输入接近三代 8.56kW/39A，则 C32A+4.0mm² 不合格需升 C40/C50+6mm²", quantity_basis: "22 只（20 回路 + 2P 进线 + SPD 前级如单设另计）", quantity_declared: {source: "shared/mep-takeoff.ts 实算（devices.breakers.total = 回路总数，含 RCD 与 MCB-only）；2026-11-30 测试架构迁移建 c.mep_breakers_parity 登记侧。数量_basis 散文里的 22 只另含 2P 进线与 SPD 前级，不是回路断路器数，两者不得混算", breakers_total: 20}, planned_cny: null, status: quantity_pending}
+        - {id: COST-040-20, name: 家用断路器与漏电保护器（20 回路）, description: "此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 20 条回路实算：4 路照明 1P C16 + 16 路 1P+N 漏保（C16×5/C20×10/C40×1，C40 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——28 模数只在前者成立，拼配则 4+16×2+2+1 = 38 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机按合同 LHIV 现行 proposed 口径 C40A+3×10mm²；若厂家正式配电图、铭牌最大电流或端子制式不同，按正式图升级并回改模型", quantity_basis: "22 只（20 回路 + 2P 进线 + SPD 前级如单设另计）", quantity_declared: {source: "shared/mep-takeoff.ts 实算（devices.breakers.total = 回路总数，含 RCD 与 MCB-only）；2026-11-30 测试架构迁移建 c.mep_breakers_parity 登记侧。数量_basis 散文里的 22 只另含 2P 进线与 SPD 前级，不是回路断路器数，两者不得混算", breakers_total: 20}, planned_cny: null, status: quantity_pending}
     duration_workdays: {min: 7, max: 12}
     dependencies: [PKG-020]
     readiness: blocked
@@ -1181,7 +1181,7 @@ work_packages:
     # 对象 targets（issue #191）：= MODEL-PKG-040 的 scope 解析结果，唯一来源是链接 scope，
     # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
     # 来源：electrical(all=true) → 102；plumbing(all=true) → 38；electrical_topology(all=true) → 31；mep_routes(layers=strong_power/weak_power/water_supply/drainage) → 110。去重后共 281 个对象 id。
-    targets: [ac_panel_child, ac_panel_dining, ac_panel_living, ac_panel_master, ac_panel_parent, ac_panel_study, control_child_light, control_corridor_downlight, control_dining, control_garden_light, control_kitchen_light, control_living_entrance_corridor, control_master_bed_door, control_parent_bed_door, control_study_light, dedicated_balcony_dryer, dedicated_balcony_washer, dedicated_bath_heater_gbath, dedicated_bath_heater_mbath, dedicated_kitchen_dishwasher, dedicated_kitchen_fridge, drain-balcony, drain-balcony-floor-to-riser, drain-garden-requirement, drain-gbath-floor-to-riser, drain-gbath-secondary-requirement, drain-gbath-shower-to-riser, drain-gbath-vanity-to-riser, drain-guest-bath, drain-kitchen-dishwasher-to-riser, drain-kitchen-requirement, drain-kitchen-sink-to-riser, drain-master-bath, drain-mbath-floor-to-riser, drain-mbath-secondary-requirement, drain-mbath-shower-to-riser, drain-mbath-toilet-to-riser, drain-mbath-vanity-to-riser, drain-robot-dock-to-riser, drain_balcony_floor, drain_balcony_washer, drain_garden, drain_gbath_floor, drain_gbath_shower, drain_gbath_vanity, drain_kitchen_dishwasher, drain_kitchen_sink, drain_mbath_floor, drain_mbath_shower, drain_mbath_toilet, drain_mbath_vanity, drain_riser_balcony, drain_riser_guest_bath, drain_riser_kitchen, drain_riser_master_bath, drain_robot_dock, duct_gbath_exhaust, duct_kitchen_exhaust, duct_mbath_exhaust, faucet_balcony_washer, faucet_garden, faucet_gbath_vanity, faucet_kitchen_dishwasher, faucet_kitchen_purifier, faucet_kitchen_sink, faucet_mbath_vanity, faucet_robot_dock, gas_meter_kitchen, hvac_power_bedrooms, hvac_power_living, hvac_power_outdoor_a2, light_balcony_dome, light_child_dome, light_corridor_1, light_dining_pendant, light_entry_down, light_entry_foyer, light_kitchen_panel, light_living_dome, light_master_dome, light_parent_dome, light_study_dome, lighting_bedrooms_bath, lighting_dining, lighting_entry_base, lighting_living_base, net_ap_corridor, net_child, net_gateway, net_living, net_master_ap, net_parent, net_study, night_corridor, night_guest_bed_side, night_guest_door, night_guest_head, night_living_mid, night_living_north, ordinary_power_garden, ordinary_power_kitchen, ordinary_power_living, ordinary_power_master, ordinary_power_parent_child, ordinary_power_service, ordinary_power_study, panel_strong, panel_strong_entry_left, panel_weak, panel_weak_entry_left, pump_booster_reserve, shower_gbath, shower_gbath_cold_inlet, shower_mbath, shower_mbath_cold_inlet, sock_balcony_dryer, sock_balcony_drying, sock_balcony_washer, sock_balcony_waterheater, sock_booster_pump_reserve, sock_child_ac, sock_child_bed, sock_child_desk, sock_dining_ac, sock_fridge_living, sock_garden, sock_gateway, sock_gbath_batheheater, sock_gbath_robot, sock_gbath_toilet, sock_gbath_vanity, sock_gbath_vanity_2, sock_guest_bed_l, sock_guest_bed_r, sock_kitchen_counter, sock_kitchen_counter_east, sock_kitchen_dishwasher, sock_kitchen_east_counter, sock_kitchen_gas, sock_kitchen_hood, sock_kitchen_oven, sock_kitchen_purifier, sock_living_ac, sock_living_center, sock_living_curtain, sock_living_drying, sock_living_robot, sock_living_tv, sock_living_tv_high, sock_living_tv_led, sock_living_water, sock_master_ac, sock_master_bed_l, sock_master_bed_r, sock_master_bed_r_head, sock_master_curtain, sock_master_projector, sock_mbath_batheheater, sock_mbath_toilet, sock_mbath_vanity, sock_parent_ac, sock_parent_bed_r, sock_parent_curtain, sock_parent_desk, sock_study_ac, sock_study_curtain, sock_study_desk, sock_study_extra, sock_vrf_outdoor_a2, sock_waterbar, sock_weakbox, strong-ac-child, strong-ac-dining, strong-ac-living, strong-ac-master, strong-ac-outdoor, strong-ac-parent, strong-ac-study, strong-ded-bathheaters-gbath, strong-ded-bathheaters-mbath, strong-ded-dishwasher, strong-ded-fridge-living, strong-ded-washer-dryer, strong-light-balcony, strong-light-bedrooms-child-bed, strong-light-bedrooms-child-door, strong-light-bedrooms-master-bed-l, strong-light-bedrooms-master-bed-north, strong-light-bedrooms-master-door, strong-light-bedrooms-parent-door, strong-light-bedrooms-study-door, strong-light-bedrooms-study-guest-bed, strong-light-bedrooms-study-guest-night, strong-light-bedrooms-study-night-side, strong-light-child, strong-light-corridor, strong-light-dining, strong-light-entry-base, strong-light-entry-foyer, strong-light-entry-night-corridor, strong-light-entry-night-guest-door, strong-light-entry-night-living-north, strong-light-entry-night-mid, strong-light-entry-switch-corridor, strong-light-entry-switch-garden, strong-light-kitchen, strong-light-living, strong-light-master, strong-light-parent, strong-light-study, strong-main, strong-power-child, strong-power-garden, strong-power-gbath, strong-power-kitchen, strong-power-kitchen-east, strong-power-living, strong-power-living-center, strong-power-living-curtain, strong-power-living-gateway, strong-power-living-robot, strong-power-living-tv-high, strong-power-living-tv-led, strong-power-living-water, strong-power-living-west-wall, strong-power-master, strong-power-mbath-service, strong-power-parent, strong-power-parent-child-childbed, strong-power-parent-child-guest-bed-l, strong-power-parent-child-guest-bed-r, strong-power-parent-child-guest-north, strong-power-parent-child-guest-west, strong-power-parent-child-guest-west-curtain, strong-power-parent-child-study-curtain, strong-power-study, strong-power-waterbar, strong-power-weakbox, switch_child, switch_child_bed, switch_corridor, switch_dining, switch_garden, switch_guest_bed, switch_kitchen, switch_living_corridor, switch_living_entrance, switch_master_bed_l, switch_master_bed_north, switch_master_door, switch_parent_door, switch_study, toilet_gbath, toilet_mbath, water-balcony, water-entry-valve-requirement, water-garden-requirement, water-guest-bath, water-hot-water-gbath-requirement, water-hot-water-mbath-requirement, water-kitchen-dishwasher-branch, water-kitchen-requirement, water-master-bath, water-purifier-branch, water-robot-dock-supply, water-v1-entry-to-gbath-cold, water-v1-entry-to-mbath-cold, water-v1-heater-to-gbath-hot, water-v1-heater-to-mbath-hot, water-v1-recirc-loop, water-water-heater-inlet-requirement, water-water-heater-recirc-requirement, water_entry, water_heater, weak-ap, weak-ap-master, weak-gateway, weak-main-living, weak-master, weak-parent, weak-study]
+    targets: [ac_panel_child, ac_panel_dining, ac_panel_living, ac_panel_master, ac_panel_parent, ac_panel_study, control_child_light, control_corridor_downlight, control_dining, control_garden_light, control_kitchen_light, control_living_entrance_corridor, control_master_bed_door, control_parent_bed_door, control_study_light, dedicated_balcony_dryer, dedicated_balcony_washer, dedicated_bath_heater_gbath, dedicated_bath_heater_mbath, dedicated_kitchen_dishwasher, dedicated_kitchen_fridge, drain-balcony, drain-balcony-floor-to-riser, drain-garden-requirement, drain-gbath-floor-to-riser, drain-gbath-secondary-requirement, drain-gbath-shower-to-riser, drain-gbath-vanity-to-riser, drain-guest-bath, drain-kitchen-dishwasher-to-riser, drain-kitchen-requirement, drain-kitchen-sink-to-riser, drain-master-bath, drain-mbath-floor-to-riser, drain-mbath-secondary-requirement, drain-mbath-shower-to-riser, drain-mbath-toilet-to-riser, drain-mbath-vanity-to-riser, drain-robot-dock-to-riser, drain_balcony_floor, drain_balcony_washer, drain_garden, drain_gbath_floor, drain_gbath_shower, drain_gbath_vanity, drain_kitchen_dishwasher, drain_kitchen_sink, drain_mbath_floor, drain_mbath_shower, drain_mbath_toilet, drain_mbath_vanity, drain_riser_balcony, drain_riser_guest_bath, drain_riser_kitchen, drain_riser_master_bath, drain_robot_dock, duct_gbath_exhaust, duct_kitchen_exhaust, duct_mbath_exhaust, faucet_balcony_washer, faucet_garden, faucet_gbath_vanity, faucet_kitchen_dishwasher, faucet_kitchen_purifier, faucet_kitchen_sink, faucet_mbath_vanity, faucet_robot_dock, gas_meter_kitchen, hvac_power_bedrooms, hvac_power_living, hvac_power_outdoor_a2, light_balcony_dome, light_child_dome, light_corridor_1, light_dining_pendant, light_entry_down, light_entry_foyer, light_kitchen_panel, light_living_dome, light_master_dome, light_parent_dome, light_study_dome, lighting_bedrooms_bath, lighting_dining, lighting_entry_base, lighting_living_base, net_ap_corridor, net_child, net_gateway, net_living, net_master_ap, net_parent, net_study, night_corridor, night_guest_bed_side, night_guest_door, night_guest_head, night_living_mid, night_living_north, ordinary_power_garden, ordinary_power_kitchen, ordinary_power_living, ordinary_power_master, ordinary_power_parent_child, ordinary_power_service, ordinary_power_study, panel_strong, panel_strong_entry_left, panel_weak, panel_weak_entry_left, pump_booster_reserve, shower_gbath, shower_gbath_cold_inlet, shower_mbath, shower_mbath_cold_inlet, sock_balcony_dryer, sock_balcony_drying, sock_balcony_washer, sock_balcony_waterheater, sock_booster_pump_reserve, sock_child_ac, sock_child_bed, sock_child_desk, sock_dining_ac, sock_fridge_living, sock_garden, sock_gateway, sock_gbath_batheheater, sock_gbath_robot, sock_gbath_toilet, sock_gbath_vanity, sock_gbath_vanity_2, sock_guest_bed_l, sock_guest_bed_r, sock_kitchen_appliance_cabinet, sock_kitchen_counter, sock_kitchen_counter_east, sock_kitchen_dishwasher, sock_kitchen_east_counter, sock_kitchen_gas, sock_kitchen_hood, sock_kitchen_oven, sock_kitchen_purifier, sock_living_ac, sock_living_center, sock_living_curtain, sock_living_drying, sock_living_robot, sock_living_tv, sock_living_tv_high, sock_living_tv_led, sock_living_water, sock_master_ac, sock_master_bed_l, sock_master_bed_r, sock_master_bed_r_head, sock_master_curtain, sock_master_projector, sock_mbath_batheheater, sock_mbath_toilet, sock_mbath_vanity, sock_parent_ac, sock_parent_bed_r, sock_parent_curtain, sock_parent_desk, sock_study_ac, sock_study_curtain, sock_study_desk, sock_study_extra, sock_vrf_outdoor_a2, sock_waterbar, sock_weakbox, strong-ac-child, strong-ac-dining, strong-ac-living, strong-ac-master, strong-ac-outdoor, strong-ac-parent, strong-ac-study, strong-ded-bathheaters-gbath, strong-ded-bathheaters-mbath, strong-ded-dishwasher, strong-ded-fridge-living, strong-ded-washer-dryer, strong-light-balcony, strong-light-bedrooms-child-bed, strong-light-bedrooms-child-door, strong-light-bedrooms-master-bed-l, strong-light-bedrooms-master-bed-north, strong-light-bedrooms-master-door, strong-light-bedrooms-parent-door, strong-light-bedrooms-study-door, strong-light-bedrooms-study-guest-bed, strong-light-bedrooms-study-guest-night, strong-light-bedrooms-study-night-side, strong-light-child, strong-light-corridor, strong-light-dining, strong-light-entry-base, strong-light-entry-foyer, strong-light-entry-night-corridor, strong-light-entry-night-guest-door, strong-light-entry-night-living-north, strong-light-entry-night-mid, strong-light-entry-switch-corridor, strong-light-entry-switch-garden, strong-light-kitchen, strong-light-living, strong-light-master, strong-light-parent, strong-light-study, strong-main, strong-power-child, strong-power-garden, strong-power-gbath, strong-power-kitchen, strong-power-kitchen-appliance-cabinet, strong-power-kitchen-east, strong-power-kitchen-waterheater, strong-power-living, strong-power-living-center, strong-power-living-curtain, strong-power-living-gateway, strong-power-living-robot, strong-power-living-tv-high, strong-power-living-tv-led, strong-power-living-water, strong-power-living-west-wall, strong-power-master, strong-power-mbath-service, strong-power-parent, strong-power-parent-child-childbed, strong-power-parent-child-guest-bed-l, strong-power-parent-child-guest-bed-r, strong-power-parent-child-guest-north, strong-power-parent-child-guest-west, strong-power-parent-child-guest-west-curtain, strong-power-parent-child-study-curtain, strong-power-service-robot, strong-power-study, strong-power-waterbar, strong-power-weakbox, switch_child, switch_child_bed, switch_corridor, switch_dining, switch_garden, switch_guest_bed, switch_kitchen, switch_living_corridor, switch_living_entrance, switch_master_bed_l, switch_master_bed_north, switch_master_door, switch_parent_door, switch_study, toilet_gbath, toilet_mbath, water-balcony, water-entry-valve-requirement, water-garden-requirement, water-guest-bath, water-hot-water-gbath-requirement, water-hot-water-mbath-requirement, water-kitchen-dishwasher-branch, water-kitchen-requirement, water-master-bath, water-purifier-branch, water-robot-dock-supply, water-v1-entry-to-gbath-cold, water-v1-entry-to-mbath-cold, water-v1-heater-to-gbath-hot, water-v1-heater-to-mbath-hot, water-v1-recirc-loop, water-water-heater-inlet-requirement, water-water-heater-recirc-requirement, water_entry, water_heater, weak-ap, weak-ap-master, weak-gateway, weak-main-living, weak-master, weak-parent, weak-study]
     acceptance_refs: [check_plumb_pressure, check_plumb_pressure_gate, check_plumb_drain, check_elec_continuity, check_elec_switch, check_elec_pe_polarity, check_elec_insulation, check_elec_rcd_30ma, check_elec_leb, check_elec_strong_weak_separation, check_elec_panel_labeling, check_elec_circuit_separation, check_elec_gas_alarm, check_plumb_prefilter_and_prv, check_plumb_softener_reserved, check_plumb_valve_per_point, check_elec_zero_line_all_switches, check_elec_leb_bonding_list]
     checks:
       - id: SCH-030-04
@@ -1256,10 +1256,10 @@ work_packages:
     payment_gate: GATE-050-FLOOD-TEST
      # 对象 targets（issue #191）：= MODEL-PKG-050 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-050 单链接 scope = model_geometry(ids=master_bath/guest_bath/kitchen/balcony) → 4 + plumbing(ids=29) + overlay(ids=6) + model_geometry(ids=10) + overlay(ids=3) + furnishings(ids=gbath.vanity/mb.washbasin_cabinet) → 2，解析并集去重后共 54 个对象 id。
+     # 来源：MODEL-PKG-050 单链接 scope = model_geometry(ids=master_bath/guest_bath/kitchen/balcony) → 4 + plumbing(ids=29) + overlay(ids=6) + model_geometry(ids=11) + overlay(ids=3) + furnishings(ids=gbath.vanity/mb.washbasin_cabinet) → 2，解析并集去重后共 55 个对象 id。
      # 2026-11-10（R3/R4 Codex blocking + 全仓扫描确认唯一存量漏项）：furnishings(ids=gbath.vanity/mb.washbasin_cabinet) —— 同一条外移防水验收（check_plumb_external_vanity_waterproof）正文点名的两个被验柜体，施工归属在 PKG-100，按稳定 id 直选纳入本链接 scope。
-     # 2026-11-30 阶段 2 几何重标后重新登记：w_balc_east/w_gbath_east_open_vanity/w_gbath_west_open_vanity/w_vrv_east 四个旧墙 id 退出，w_gbath_south_entry（客卫合并成一间后的入口墙）/w_kit_south（厨房南墙由推拉门开口改真墙）进清单。
-    targets: [balcony, corridor_floor, drain_balcony_floor, drain_balcony_washer, drain_gbath_floor, drain_gbath_shower, drain_gbath_vanity, drain_kitchen_dishwasher, drain_kitchen_sink, drain_mbath_floor, drain_mbath_shower, drain_mbath_toilet, drain_riser_balcony, drain_riser_guest_bath, drain_riser_kitchen, drain_riser_master_bath, duct_gbath_exhaust, duct_kitchen_exhaust, duct_mbath_exhaust, entry_foyer_floor, entry_garden_floor, faucet_balcony_washer, faucet_gbath_vanity, faucet_kitchen_dishwasher, faucet_kitchen_purifier, faucet_kitchen_sink, gas_meter_kitchen, gbath.vanity, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_north_bay, main_corridor_floor, master_bath, mb.washbasin_cabinet, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, shower_gbath, shower_mbath, toilet_gbath, toilet_mbath, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south, water_entry, water_heater]
+     # 2026-12-03 冻结：w_vrv_east 恢复现存实体并新增厨房侧贴砖带，贴砖墙 10→11，本包重新纳入该墙。
+    targets: [balcony, corridor_floor, drain_balcony_floor, drain_balcony_washer, drain_gbath_floor, drain_gbath_shower, drain_gbath_vanity, drain_kitchen_dishwasher, drain_kitchen_sink, drain_mbath_floor, drain_mbath_shower, drain_mbath_toilet, drain_riser_balcony, drain_riser_guest_bath, drain_riser_kitchen, drain_riser_master_bath, duct_gbath_exhaust, duct_kitchen_exhaust, duct_mbath_exhaust, entry_foyer_floor, entry_garden_floor, faucet_balcony_washer, faucet_gbath_vanity, faucet_kitchen_dishwasher, faucet_kitchen_purifier, faucet_kitchen_sink, gas_meter_kitchen, gbath.vanity, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_north_bay, main_corridor_floor, master_bath, mb.washbasin_cabinet, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, shower_gbath, shower_mbath, toilet_gbath, toilet_mbath, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east, water_entry, water_heater]
     acceptance_refs: [check_wp_base_clean, check_wp_coats, check_wp_flood, check_wp_dry_gate, check_plumb_master_bath_secondary_drain, check_plumb_master_bath_box_flood, check_plumb_guest_bath_secondary_drain, check_plumb_guest_bath_box_flood, check_covering_gate_secondary_drain, check_plumb_external_vanity_waterproof]
     checks:
       - id: SCH-050-01
@@ -1277,8 +1277,8 @@ work_packages:
     budget_pool: hard_finish
     budget:
       planned_cny: 30000
-      estimated_need_cny: 45200
-      estimated_need_note: "2026-10-03 业主询价轮次（QR-2026-10-03-04/05/06）：瓷砖主材封顶 20,000 + 瓦工人工预算池 18,500 + 辅材约 4,000 = 42,500，超父包 12,500。既有锚点纯人工 17,938 元、地砖 65 元/㎡、半档瓷砖约 70–80 元/㎡；原 30,000 假设瓷砖仅约 8,500–9,700 元。2026-10-07（DEC-2026-10-07-R05，R06 复算改判）补墙砖主材科目 COST-060-08 = 580（2026-10-07 晚，DEC-2026-10-07-R05/R06/R08 单源化后由 450 上调）：贴砖范围已从「推导」改为 overlay.yaml 的 wall_region 声明（13 段、14.86m、12.213 平方米），3D 检视态与本次预算读同一份数据。按 zone 拆分：可见面 8.343 平方米 × wall_tile_01 每平方米 66.7 元 × 1.05 损耗 ≈ 584 取整 580；遮蔽面 3.87 平方米走杂砖，单价全库无记录、暂计 0 并显形。tm/verify-wall-tile.ts 的 L2 交叉层会逐条断言声明引用的墙存在且未被 suppress、along 不越界、同墙不重叠、高度不超 2.65m，并把「声明总长」与「从 model-geometry 独立推导的可贴总长」对上（厨房 4.80m / 主卫 4.36m / 客卫 5.70m）。need 42,500 → 43,080，缺口 12,500 → 13,080；全局 known pending gap 33,794 → 34,374。R06 改判 R05 三处墙长：厨房 3.60 → 4.80m（补 w_balc_east 1.20m）、主卫 6.12 → 4.36m（suppress_west_wall 一次压制 w_west_ap/w_west_lower/w_west_mid/w_west_upper，主卫西墙 z[1.10,2.86] 1.76m 同为玻璃幕墙）、客卫 7.20 → 5.70m（扣南侧 z=4.30 的 1.50m 无墙开放边）；根因是正则解析漏多行墙声明（26 段 vs js-yaml 解析出 41 段）与漏带 radius 的顶点，已改用项目自带 YAML 解析并以 tmp/verify-wall-tile.ts 固化，业主可随时 npx tsx tmp/verify-wall-tile.ts 复跑，退出码 0 即全部一致。need 只加主材：墙砖人工名义已在 COST-060-04 的 18,500 锚点内（卫生间墙砖 65 / 阳台墙砖 80 / 厨房大砖混贴 90 元每平方米）、辅材名义在 COST-060-05，再计即双计，人工辅材改为在此显形作 pending-site-data #34 输入。三档（wall_tile_01，主材+人工 50–65 元每平方米+辅材 15 元每平方米，不减门洞）：A 防水高度（厨房 0.9m / 湿区淋浴 1.8m 其余 0.3m）1,649–1,832 / B 全通高满铺（14.86m×2.65m = 39.38 平方米）5,318–5,908 / C 按 KT 报量（38.88 平方米）5,250–5,833；A 与 B 差约 3,700，贴砖高度为本案唯一未裁大项。KT 报价单判分房错配：主卫 14.40 平方米超满铺上限 11.55 平方米 25%、客卫 17.28 平方米超 15.11 平方米 14%（两室合计超 5.02 平方米 / 19%），而厨房 7.20 平方米反而少报 5.52 平方米——总量 38.88 平方米接近三室满铺 39.38 平方米但分房数字不可能成立，须回店按房重出；R05「KT 内部自洽」随墙长更正作废。面积不减任何遮蔽（业主 2026-10-07 指示：遮蔽面仍贴砖、走杂砖），但人工按费率表「厨房大砖搭杂砖按大砖单价」照付、辅材（背胶 5 + 脱模剂 10 元每平方米）与防水按全面积不减免，杂砖只省主材。厨房北墙 suppress_kitchen_north 为玻璃幕墙、z=2.40 的 3.60m 是四联动推拉门开口而非墙；客餐厅仅 w_ent_west 在 x=10.80 z[2.40,2.90] 的 0.50m 可贴，餐厅按 E2 落地——贴满厨房可贴墙、透过推拉门形成连续砖面，不新增构造。金意陶「厨房墙砖约 10 平方米」行判不可用（dimensions_status unspecified、面积为店员估算）。遮蔽面 5–7 平方米待厨房橱柜布局收口（§05 现文「北墙水槽与切配」与「北墙玻璃幕墙不得作为挂载墙」自相矛盾，DEC-2026-08-02-013/014 的 L 型地柜 5.0m 随北墙改幕墙作废）。缺口资金来源待业主决定，批准前不得视为已解决，也不得自动动用预备金。2026-10-07 晚（DEC-2026-10-07-R11，业主贴砖质询裁定 D1=A / D2=补贴 / D3=B / D5=补）：贴砖声明 13 → 16 段。D1=A——冰箱高柜后杂砖带维持不贴争议贴、走杂砖不动；D2=补贴——新增 walltile_kitchen_ent_hood_wall（东墙 w_ent_west 烟机宽 0.90m，along[1.27,2.17]，台面 0.90 贴至 1.40 包住模型 range_hood 底缘 1.35），补上台面以上油溅裸墙缺口；D3=B——生活阳台新增 walltile_balc_west_washer（w_balc_west 1.20m）与 walltile_balc_south（w_balc_south 阳台侧 1.50m）均 0.30m 湿区口径，门洞墙 w_balc_east 阳台侧 1.20m 既定不贴（厨房侧杂砖带已覆盖门垛），L2 对阳台只断言「声明 union ⊆ 推导」并显式登记 1.20m 缺口；D5=补——wall_region 全部补 room 字段（kitchen/master_bath/guest_bath/balcony），共墙两侧各贴各的脸，预算与审计按 (wall, room) 去重，SceneBuilder/HouseScene/本脚本的重判规则同改为二维（along×竖向，竖直接贴不算双计）。数字随动：union 墙长 14.86 → 17.56m（阳台 +2.70m；挡水条与东墙同墙堆叠不增墙长）；A 档面积 12.213 → 13.473㎡（可见面 8.343 → 9.603㎡，遮蔽面 3.87㎡ 不变）；COST-060-08 planned_cny 580 → 670；PKG-060 need 43,080 → 43,170、缺口 13,080 → 13,170；全局 known pending gap 34,374 → 34,464。A 档区间 1,649–1,832 → 1,819–2,021；B 全通高满铺改按 union 墙长 17.56m×2.65m = 46.53㎡，6,284–6,982。同日 D4=L 型终裁续：防水台构件 bay_sill living_south_waterproof_ledge（w_liv_south 6.20m，150×150 常规口径待量房）+ sill_region 两段（front 0.93㎡ + top 0.93㎡）进贴砖层，A 档面积 13.473 → 15.333㎡（可见面 9.603 → 11.463㎡）、COST-060-08 planned_cny 670 → 800、PKG-060 need 43,170 → 43,300、缺口 13,170 → 13,300、全局 known pending gap 34,464 → 34,594；A 档区间 1,819–2,021 → 2,070–2,300。防水台人工（小砖条 20 元/米 ≈124）挂 COST-060-05 extras 不入 need。2026-10-07 晚（DEC-2026-10-07-C17，业主断言「都是落地窗」推翻飘窗台 2.07 系推断、量房 #20/#54 终核）：主卫湿区补 3 座防水台（西墙 w_west_lower 0.76m + w_west_ap 1.00m + 北墙 w_bath_north 2.60m = 4.36m）按 D4=L 同款 150×150，sill_region 4 段 1.008㎡ 正砖进贴砖层（西墙北段 w_west_ap 1.00m 系圆角端点墙、合并器不产弧段线，不入声明留现场收口）；COST-060-08 planned_cny 800 → 871（1.008 × 66.7 × 1.05 ≈ 71）；PKG-060 need 43,300 → 43,371、缺口 13,300 → 13,371；全局 known pending gap 34,594 → 34,665。2026-10-08（DEC-2026-10-08-C18，业主裁定废止杂砖概念）：原 zone=covered 四段（厨房东墙 6.36 + 阳台门段 1.08 + 残段 0.53 + 客卫柜后 0.23 = 8.20㎡）全部改回正砖——全库本无杂砖单价（遮蔽面计 0），废止后全屋 25.651㎡ 正砖统一计价；COST-060-08 planned_cny 871 → 1,796（25.651 × 66.7 × 1.05 ≈ 1,796）；PKG-060 need 43,371 → 44,296、缺口 13,371 → 14,296；全局 known pending gap 34,665 → 35,590。D2「遮蔽面走杂砖」条款随之废止，面积不减原则不变。干区（卧室/书房/厨房）防水台存在但不挂贴砖。D4（客厅落地幕墙 w_liv_south 根部防水台条带 6.20m 贴砖/窗台石）为水平面、wall_region 只表达竖直墙，故不进 3D 贴砖层：挂 COST-060-05 extras（小砖条 20 元/米 / 飘窗台面贴砖 100 元/米双锚点，量级约 130–620 元）+ 瓦工交底清单 + 验收条目，材料（墙砖/窗台石）与是否含各飘窗台面待业主 D4 终裁后入账，当前 need 未含此项。 2026-10-16（DEC-2026-10-16-TILE-01）卧室/书房六段低反坎纳入，resolved bay_sill路径总长19.7102m，front+top新增5.91305㎡；当前masonry-takeoff全量36.7236㎡。原始端点估算20.14m已由resolved曲线长度替代。wall_tile_01候选主材按¥70/㎡估算COST-060-08为¥2,571（非成交价、owner_decision_pending），PKG-060 estimated_need为¥45,071；父包计划额¥30,000不变，缺口¥15,071；全局已知缺口¥36,365。COST-060-05新增小砖条人工约¥394待书面报价，未计入need且须与常规人工去重；COST-060-08当前planned_cny仍为旧¥800且owner_decision_pending，按项目规则不自动挪动已批准计划额，和模型算出的¥2,571主材需求差额待业主裁定。六段尺寸统一按150×150mm估算，owner为业主/量房，触发条件为交房后、瓷砖排版或下单前；实测后同步overlay、takeoff、成本和check_sill_tile。2026-10-23（DEC-2026-10-23-R04，YS-01 图面几何改判）：东南房玻璃线南移、客卫东墙线 7.10→7.20，masonry-takeoff 全量 36.7236 → 37.0186㎡（客卫北墙砖段 +0.265、阳台南墙砖段 +0.03、客卫东墙淋浴砖段拆二面积不变、wall_region 段数 17→18）；COST-060-08 墙砖主材估算 ¥2,571 → ¥2,591（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,071 → ¥45,091、缺口 ¥15,071 → ¥15,091；全局已知缺口 ¥36,365 → ¥36,385。2026-11-12（PR #225，Codex 复审 blocking②：吊顶下调须同步贴砖带顶）：厨房/客卫/主卫 7 条贴满至吊顶完成面的砖带 height 2.65→2.50，masonry-takeoff 全量 37.0186 → 35.9836㎡（墙段 21.5505→20.5155㎡，窗台面 15.4681㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,591 → ¥2,519（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,091 → ¥45,019、缺口 ¥15,091 → ¥15,019；全局已知缺口 ¥36,385 → ¥36,313。2026-11-17（包管量入账）：排水立管包管盒 3 条（主卫/客卫/厨房，均为单管，infer——量房 11-27 复核）盒面贴砖 +2.644㎡ × ¥70/㎡ ≈ ¥185 计入 COST-060-08，全量 35.9836 → 38.6276㎡；PKG-060 estimated_need ¥45,019 → ¥45,204、缺口 ¥15,019 → ¥15,204；全局已知缺口 ¥36,313 → ¥36,498。包管人工 3 条 × ¥200 = ¥600 待书面报价、未计入 need（COST-060-05）；板材与砂浆主材约 ¥153 待供应商确认、未计入 need（COST-060-09）。2026-11-26 量房回填：墙段/窗台面实测重算，全量 38.6276→38.1724㎡（墙段 20.5155→19.5510㎡、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,704 → ¥2,672（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,204 → ¥45,172、缺口 ¥15,204 → ¥15,172；全局已知缺口 ¥36,498 → ¥36,466。2026-11-27 业主实测回填：飘窗台面实测重算，全量 38.1724→38.1363㎡（墙段 19.5510㎡ 不变、窗台面 15.9774→15.9413㎡、包管盒面 2.644㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,672 → ¥2,670（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,172 → ¥45,170、缺口 ¥15,172 → ¥15,170；全局已知缺口 ¥36,466 → ¥36,464。2026-11-27 干湿分离放弃：台盆贴砖带移墙（客卫旧带 −0.170㎡ + 新带 +0.228㎡、主卫新带 +0.347㎡），墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡；COST-060-08 墙砖主材估算 ¥2,670 → ¥2,698（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,170 → ¥45,198、缺口 ¥15,170 → ¥15,198；全局已知缺口 ¥36,464 → ¥36,492。2026-11-27 客卫门洞移至开发商口：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715㎡；COST-060-08 墙砖主材估算 ¥2,698 → ¥2,693（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,198 → ¥45,193、缺口 ¥15,198 → ¥15,193；全局已知缺口 ¥36,492 → ¥36,487。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门洞与门段两砖带（各 0.12×0.90m）删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡；COST-060-08 墙砖主材估算 ¥2,693 → ¥2,678（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,193 → ¥45,178、缺口 ¥15,193 → ¥15,178；全局已知缺口 ¥36,487 → ¥36,472。；2026-11-30 阶段 2 几何重标：墙砖主材估算随贴砖实算上移（全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91，映射 2,678→2,713），estimated_need 同步 45,178→45,213（+35，构成分解 20,000+18,500+4,000+2,713 与之一致）；这不是新裁定，是同一询价轮次目标随实算量的基数同步。2026-12-02 主卫南墙北移 600mm：全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31，映射 2,713→2,700；estimated_need 同步 45,213→45,200（−13，构成分解 20,000+18,500+4,000+2,700），缺口 15,213→15,200；全局已知缺口（schedule:render 实算）35,722（本轮 −13；叙事链此前 36,472 与实算值已有偏差，不再沿旧链递推）。"
+      estimated_need_cny: 45325
+      estimated_need_note: "2026-10-03 业主询价轮次（QR-2026-10-03-04/05/06）：瓷砖主材封顶 20,000 + 瓦工人工预算池 18,500 + 辅材约 4,000 = 42,500，超父包 12,500。既有锚点纯人工 17,938 元、地砖 65 元/㎡、半档瓷砖约 70–80 元/㎡；原 30,000 假设瓷砖仅约 8,500–9,700 元。2026-10-07（DEC-2026-10-07-R05，R06 复算改判）补墙砖主材科目 COST-060-08 = 580（2026-10-07 晚，DEC-2026-10-07-R05/R06/R08 单源化后由 450 上调）：贴砖范围已从「推导」改为 overlay.yaml 的 wall_region 声明（13 段、14.86m、12.213 平方米），3D 检视态与本次预算读同一份数据。按 zone 拆分：可见面 8.343 平方米 × wall_tile_01 每平方米 66.7 元 × 1.05 损耗 ≈ 584 取整 580；遮蔽面 3.87 平方米走杂砖，单价全库无记录、暂计 0 并显形。tm/verify-wall-tile.ts 的 L2 交叉层会逐条断言声明引用的墙存在且未被 suppress、along 不越界、同墙不重叠、高度不超 2.65m，并把「声明总长」与「从 model-geometry 独立推导的可贴总长」对上（厨房 4.80m / 主卫 4.36m / 客卫 5.70m）。need 42,500 → 43,080，缺口 12,500 → 13,080；全局 known pending gap 33,794 → 34,374。R06 改判 R05 三处墙长：厨房 3.60 → 4.80m（补 w_balc_east 1.20m）、主卫 6.12 → 4.36m（suppress_west_wall 一次压制 w_west_ap/w_west_lower/w_west_mid/w_west_upper，主卫西墙 z[1.10,2.86] 1.76m 同为玻璃幕墙）、客卫 7.20 → 5.70m（扣南侧 z=4.30 的 1.50m 无墙开放边）；根因是正则解析漏多行墙声明（26 段 vs js-yaml 解析出 41 段）与漏带 radius 的顶点，已改用项目自带 YAML 解析并以 tmp/verify-wall-tile.ts 固化，业主可随时 npx tsx tmp/verify-wall-tile.ts 复跑，退出码 0 即全部一致。need 只加主材：墙砖人工名义已在 COST-060-04 的 18,500 锚点内（卫生间墙砖 65 / 阳台墙砖 80 / 厨房大砖混贴 90 元每平方米）、辅材名义在 COST-060-05，再计即双计，人工辅材改为在此显形作 pending-site-data #34 输入。三档（wall_tile_01，主材+人工 50–65 元每平方米+辅材 15 元每平方米，不减门洞）：A 防水高度（厨房 0.9m / 湿区淋浴 1.8m 其余 0.3m）1,649–1,832 / B 全通高满铺（14.86m×2.65m = 39.38 平方米）5,318–5,908 / C 按 KT 报量（38.88 平方米）5,250–5,833；A 与 B 差约 3,700，贴砖高度为本案唯一未裁大项。KT 报价单判分房错配：主卫 14.40 平方米超满铺上限 11.55 平方米 25%、客卫 17.28 平方米超 15.11 平方米 14%（两室合计超 5.02 平方米 / 19%），而厨房 7.20 平方米反而少报 5.52 平方米——总量 38.88 平方米接近三室满铺 39.38 平方米但分房数字不可能成立，须回店按房重出；R05「KT 内部自洽」随墙长更正作废。面积不减任何遮蔽（业主 2026-10-07 指示：遮蔽面仍贴砖、走杂砖），但人工按费率表「厨房大砖搭杂砖按大砖单价」照付、辅材（背胶 5 + 脱模剂 10 元每平方米）与防水按全面积不减免，杂砖只省主材。厨房北墙 suppress_kitchen_north 为玻璃幕墙、z=2.40 的 3.60m 是四联动推拉门开口而非墙；客餐厅仅 w_ent_west 在 x=10.80 z[2.40,2.90] 的 0.50m 可贴，餐厅按 E2 落地——贴满厨房可贴墙、透过推拉门形成连续砖面，不新增构造。金意陶「厨房墙砖约 10 平方米」行判不可用（dimensions_status unspecified、面积为店员估算）。遮蔽面 5–7 平方米待厨房橱柜布局收口（§05 现文「北墙水槽与切配」与「北墙玻璃幕墙不得作为挂载墙」自相矛盾，DEC-2026-08-02-013/014 的 L 型地柜 5.0m 随北墙改幕墙作废）。缺口资金来源待业主决定，批准前不得视为已解决，也不得自动动用预备金。2026-10-07 晚（DEC-2026-10-07-R11，业主贴砖质询裁定 D1=A / D2=补贴 / D3=B / D5=补）：贴砖声明 13 → 16 段。D1=A——冰箱高柜后杂砖带维持不贴争议贴、走杂砖不动；D2=补贴——新增 walltile_kitchen_ent_hood_wall（东墙 w_ent_west 烟机宽 0.90m，along[1.27,2.17]，台面 0.90 贴至 1.40 包住模型 range_hood 底缘 1.35），补上台面以上油溅裸墙缺口；D3=B——生活阳台新增 walltile_balc_west_washer（w_balc_west 1.20m）与 walltile_balc_south（w_balc_south 阳台侧 1.50m）均 0.30m 湿区口径，门洞墙 w_balc_east 阳台侧 1.20m 既定不贴（厨房侧杂砖带已覆盖门垛），L2 对阳台只断言「声明 union ⊆ 推导」并显式登记 1.20m 缺口；D5=补——wall_region 全部补 room 字段（kitchen/master_bath/guest_bath/balcony），共墙两侧各贴各的脸，预算与审计按 (wall, room) 去重，SceneBuilder/HouseScene/本脚本的重判规则同改为二维（along×竖向，竖直接贴不算双计）。数字随动：union 墙长 14.86 → 17.56m（阳台 +2.70m；挡水条与东墙同墙堆叠不增墙长）；A 档面积 12.213 → 13.473㎡（可见面 8.343 → 9.603㎡，遮蔽面 3.87㎡ 不变）；COST-060-08 planned_cny 580 → 670；PKG-060 need 43,080 → 43,170、缺口 13,080 → 13,170；全局 known pending gap 34,374 → 34,464。A 档区间 1,649–1,832 → 1,819–2,021；B 全通高满铺改按 union 墙长 17.56m×2.65m = 46.53㎡，6,284–6,982。同日 D4=L 型终裁续：防水台构件 bay_sill living_south_waterproof_ledge（w_liv_south 6.20m，150×150 常规口径待量房）+ sill_region 两段（front 0.93㎡ + top 0.93㎡）进贴砖层，A 档面积 13.473 → 15.333㎡（可见面 9.603 → 11.463㎡）、COST-060-08 planned_cny 670 → 800、PKG-060 need 43,170 → 43,300、缺口 13,170 → 13,300、全局 known pending gap 34,464 → 34,594；A 档区间 1,819–2,021 → 2,070–2,300。防水台人工（小砖条 20 元/米 ≈124）挂 COST-060-05 extras 不入 need。2026-10-07 晚（DEC-2026-10-07-C17，业主断言「都是落地窗」推翻飘窗台 2.07 系推断、量房 #20/#54 终核）：主卫湿区补 3 座防水台（西墙 w_west_lower 0.76m + w_west_ap 1.00m + 北墙 w_bath_north 2.60m = 4.36m）按 D4=L 同款 150×150，sill_region 4 段 1.008㎡ 正砖进贴砖层（西墙北段 w_west_ap 1.00m 系圆角端点墙、合并器不产弧段线，不入声明留现场收口）；COST-060-08 planned_cny 800 → 871（1.008 × 66.7 × 1.05 ≈ 71）；PKG-060 need 43,300 → 43,371、缺口 13,300 → 13,371；全局 known pending gap 34,594 → 34,665。2026-10-08（DEC-2026-10-08-C18，业主裁定废止杂砖概念）：原 zone=covered 四段（厨房东墙 6.36 + 阳台门段 1.08 + 残段 0.53 + 客卫柜后 0.23 = 8.20㎡）全部改回正砖——全库本无杂砖单价（遮蔽面计 0），废止后全屋 25.651㎡ 正砖统一计价；COST-060-08 planned_cny 871 → 1,796（25.651 × 66.7 × 1.05 ≈ 1,796）；PKG-060 need 43,371 → 44,296、缺口 13,371 → 14,296；全局 known pending gap 34,665 → 35,590。D2「遮蔽面走杂砖」条款随之废止，面积不减原则不变。干区（卧室/书房/厨房）防水台存在但不挂贴砖。D4（客厅落地幕墙 w_liv_south 根部防水台条带 6.20m 贴砖/窗台石）为水平面、wall_region 只表达竖直墙，故不进 3D 贴砖层：挂 COST-060-05 extras（小砖条 20 元/米 / 飘窗台面贴砖 100 元/米双锚点，量级约 130–620 元）+ 瓦工交底清单 + 验收条目，材料（墙砖/窗台石）与是否含各飘窗台面待业主 D4 终裁后入账，当前 need 未含此项。 2026-10-16（DEC-2026-10-16-TILE-01）卧室/书房六段低反坎纳入，resolved bay_sill路径总长19.7102m，front+top新增5.91305㎡；当前masonry-takeoff全量36.7236㎡。原始端点估算20.14m已由resolved曲线长度替代。wall_tile_01候选主材按¥70/㎡估算COST-060-08为¥2,571（非成交价、owner_decision_pending），PKG-060 estimated_need为¥45,071；父包计划额¥30,000不变，缺口¥15,071；全局已知缺口¥36,365。COST-060-05新增小砖条人工约¥394待书面报价，未计入need且须与常规人工去重；COST-060-08当前planned_cny仍为旧¥800且owner_decision_pending，按项目规则不自动挪动已批准计划额，和模型算出的¥2,571主材需求差额待业主裁定。六段尺寸统一按150×150mm估算，owner为业主/量房，触发条件为交房后、瓷砖排版或下单前；实测后同步overlay、takeoff、成本和check_sill_tile。2026-10-23（DEC-2026-10-23-R04，YS-01 图面几何改判）：东南房玻璃线南移、客卫东墙线 7.10→7.20，masonry-takeoff 全量 36.7236 → 37.0186㎡（客卫北墙砖段 +0.265、阳台南墙砖段 +0.03、客卫东墙淋浴砖段拆二面积不变、wall_region 段数 17→18）；COST-060-08 墙砖主材估算 ¥2,571 → ¥2,591（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,071 → ¥45,091、缺口 ¥15,071 → ¥15,091；全局已知缺口 ¥36,365 → ¥36,385。2026-11-12（PR #225，Codex 复审 blocking②：吊顶下调须同步贴砖带顶）：厨房/客卫/主卫 7 条贴满至吊顶完成面的砖带 height 2.65→2.50，masonry-takeoff 全量 37.0186 → 35.9836㎡（墙段 21.5505→20.5155㎡，窗台面 15.4681㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,591 → ¥2,519（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,091 → ¥45,019、缺口 ¥15,091 → ¥15,019；全局已知缺口 ¥36,385 → ¥36,313。2026-11-17（包管量入账）：排水立管包管盒 3 条（主卫/客卫/厨房，均为单管，infer——量房 11-27 复核）盒面贴砖 +2.644㎡ × ¥70/㎡ ≈ ¥185 计入 COST-060-08，全量 35.9836 → 38.6276㎡；PKG-060 estimated_need ¥45,019 → ¥45,204、缺口 ¥15,019 → ¥15,204；全局已知缺口 ¥36,313 → ¥36,498。包管人工 3 条 × ¥200 = ¥600 待书面报价、未计入 need（COST-060-05）；板材与砂浆主材约 ¥153 待供应商确认、未计入 need（COST-060-09）。2026-11-26 量房回填：墙段/窗台面实测重算，全量 38.6276→38.1724㎡（墙段 20.5155→19.5510㎡、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,704 → ¥2,672（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,204 → ¥45,172、缺口 ¥15,204 → ¥15,172；全局已知缺口 ¥36,498 → ¥36,466。2026-11-27 业主实测回填：飘窗台面实测重算，全量 38.1724→38.1363㎡（墙段 19.5510㎡ 不变、窗台面 15.9774→15.9413㎡、包管盒面 2.644㎡ 不变）；COST-060-08 墙砖主材估算 ¥2,672 → ¥2,670（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,172 → ¥45,170、缺口 ¥15,172 → ¥15,170；全局已知缺口 ¥36,466 → ¥36,464。2026-11-27 干湿分离放弃：台盆贴砖带移墙（客卫旧带 −0.170㎡ + 新带 +0.228㎡、主卫新带 +0.347㎡），墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡；COST-060-08 墙砖主材估算 ¥2,670 → ¥2,698（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,170 → ¥45,198、缺口 ¥15,170 → ¥15,198；全局已知缺口 ¥36,464 → ¥36,492。2026-11-27 客卫门洞移至开发商口：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715㎡；COST-060-08 墙砖主材估算 ¥2,698 → ¥2,693（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,198 → ¥45,193、缺口 ¥15,198 → ¥15,193；全局已知缺口 ¥36,492 → ¥36,487。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门洞与门段两砖带（各 0.12×0.90m）删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡；COST-060-08 墙砖主材估算 ¥2,693 → ¥2,678（×¥70/㎡ 不变、仍非成交价）；PKG-060 estimated_need ¥45,193 → ¥45,178、缺口 ¥15,193 → ¥15,178；全局已知缺口 ¥36,487 → ¥36,472。；2026-11-30 阶段 2 几何重标：墙砖主材估算随贴砖实算上移（全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91，映射 2,678→2,713），estimated_need 同步 45,178→45,213（+35，构成分解 20,000+18,500+4,000+2,713 与之一致）；这不是新裁定，是同一询价轮次目标随实算量的基数同步。2026-12-02 主卫南墙北移 600mm：全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31，映射 2,713→2,700；estimated_need 同步 45,213→45,200（−13，构成分解 20,000+18,500+4,000+2,700），缺口 15,213→15,200；全局已知缺口（schedule:render 实算）35,722（本轮 −13；叙事链此前 36,472 与实算值已有偏差，不再沿旧链递推）。2026-12-03 冻结布局：w_vrv_east 新增厨房侧贴砖带 1.70625㎡，全量 38.5758→40.2821㎡，墙砖主材估算 2,700→2,820；estimated_need 同步 45,200→45,320，缺口 15,200→15,320。2026-12-03 主卫换位：东墙砖带/防溅带 +0.18675㎡，全量 40.2821→40.46884㎡，墙砖主材估算 2,820→2,833；estimated_need 同步 45,320→45,333，缺口 15,320→15,333。2026-12-03 几何对账：弧段按共享 footprint 实算后墙砖主材估算 2,833→2,825，estimated_need 45,333→45,325，缺口 15,333→15,325。"
       funding_status: owner_review_pending_20261007
       contracted_cny: null
       paid_cny: 0
@@ -1291,7 +1291,7 @@ work_packages:
         - {id: COST-060-03, name: 墙地面找平, description: 修正基层高低差，超厚找平的触发条件和单价另列, quantity_basis: 待现场测量平整度, planned_cny: null, status: site_measurement_pending}
         - {id: COST-060-04, name: 常规铺贴人工, description: "区分地砖墙砖和不同砖规格；同楼盘实付单价锚点：地砖65元/㎡、卫生间墙砖65元/㎡、阳台墙砖80元/㎡、厨房大砖混贴90元/㎡；2026-10-03 轮次按业主瓦工预算池18,500元计入（含复杂铺贴与增项），不得再另加复杂砖人工", quantity_basis: "业主预算池18,500元（2026-10-03），按实际铺贴面积报价", planned_cny: 18500, status: budget_pool_confirmed_quote_pending, rate_card_reconciliation: "2026-10-12 与 config/masonry-labor.yaml 费率卡及 /api/tiles/comparison 对账：费率卡地面价为 600×1200 = 55 元/㎡、木纹砖 200×1200 或 150×900 = 75 元/㎡，而本池锚点是地砖 65 元/㎡——落在两者之间，不对应任一规格，故本池对规格是模糊的。当前选型基准为 KT 200×1200（木纹砖档75）。仅六个主要干区净铺111.864㎡的基础人工为8,389.8元；加主走廊3.75㎡与客卫开放洗漱区1.125㎡（均跟随木纹砖）后，当前takeoff干/湿地面为116.739/6.601㎡、总量123.34㎡，木纹砖人工按75元/㎡暂估8,755元。客卫1.125㎡由湿区转入干区，不增加总量。API的600×600卫浴替代情景按内卫6.601㎡和45元/㎡估297.05元；卫生间按间300元×2存在“替代面积价/确认后叠加面积价”两种未裁解释，含全干区量的估算分别约9,355元/9,652元。该预演不把卫生间包干口径自动叠加到开放洗漱区木纹砖人工。该 API 值为 only floor labor（fullEstimateStatus: labor_rate_estimate_only_excludes_material_and_unpriced_extras，includedInOwnerLaborBudgetPool: false），而本池 18,500 含墙砖人工与复杂铺贴增项，故不得用 API 值替换 planned_cny——余量约 8,848–9,145 元仍需覆盖墙砖人工与 COST-060-05（planned_cny: null，quote_pending）。本字段只做对账，不改计划额。"}
         - {id: COST-060-05, name: 切割倒角开孔和特殊铺贴人工, description: "门槛管孔墙角和复杂排版可能产生的加工费用；同楼盘实付单价锚点：海棠角20元/米、底盒开孔20元/个、反边60元/米、拉毛150元/间、卫生间阳台地砖包干300元/间、下沉地台200元/个。2026-10-07（DEC-2026-10-07-R05）按瓦工费率表补登 7 项既往未登记的 extras 锚点：嵌入式瓷地脚线／窗边台贴小砖条20元/米（本项目有落地窗低反坎需贴砖，飘窗台面贴砖100元/米可能实际发生）、壁龛单层250/双层400元/个、卫生间贴砖灌砂浆包管单管200/双管300元/条、便盆安装150元/个、瓷砖背面双组分背胶墙砖5元/㎡（地砖10元/㎡）、清理瓷砖背面脱模剂10元/㎡、墙面双组分背胶拉毛150元/间（单组分100元/间）。反边已含海棠角，背胶与拉毛、包管/壁龛不同档不得重复相加；辅材由谁供应仍未知。2026-10-07 R11（业主 D4=L 型终裁）：防水台 = 落地窗根部矮台（150 高 × 150 出檐常规口径，量级待量房），竖面与水平台面都要贴。主材已入 COST-060-08（sill_region 两段 1.86㎡）；本科目只挂**特殊工艺人工**——窗边台贴小砖条 20 元/米：低反坎总长度约29.8403m（客厅6.20m+主卫resolved弧墙3.9302m+本轮19.7102m），名义约¥597，本轮增量约¥394；厨房高位飘窗3.60m单独计，不套低反坎¥20/m费率（若瓦工按常规墙地砖人工一并报价则去重，不得双计）；宽飘窗台面贴砖 100 元/米另案核价；本轮150mm低反坎top已按面积计入COST-060-08，不重复套用；验收挂 check_sill_tile，PKG-060 need 暂不含此项。2026-11-17 包管人工：排水立管包管盒 3 条（主卫/客卫/厨房，均为单管，infer——量房 11-27 复核）× 单管 ¥200/条 = ¥600（费率锚点见本行 extras「卫生间贴砖灌砂浆包管」）；待书面报价、未计入 need，且须与瓦工人工预算池（COST-060-04 ¥18,500）及墙砖面积人工去重——¥200/条含贴砖，而盒面 2.644㎡ 已进 totalTileSqm、面积费率（¥50/㎡）已含约 ¥132 盒面贴砖人工，书面报价须确认拆分，不得双计", quantity_basis: 按数量或长度报价, quantity_declared: {source: "生效卡 extras「卫生间贴砖灌砂浆包管」× shared/masonry-takeoff.ts 实算条数；2026-11-17 包管量入账", pipe_box_labor_cny: 600}, planned_cny: null, status: quote_pending}
-        - {id: COST-060-08, name: 全屋墙砖与窗边反坎主材, description: "全屋已声明墙砖与窗边防水台贴砖主材，覆盖厨房、两卫、生活阳台、客厅、主卧、书房、西北次卧及东南客房；**不在 COST-060-01 的 20,000 cap 内**（该 cap 反推基准仅覆盖地面面积约 121 平方米）。历史上曾按可见正砖/遮蔽杂砖分档（详DEC-2026-10-07-R05及DEC-2026-10-08-C18）；C18已废止杂砖，当前全量声明按wall_tile_01正砖估算。常规铺贴人工计入COST-060-04池，特殊窗边工艺列COST-060-05并须与常规人工去重；辅材、防水按施工方书面范围核验。**历史审计参考（R11/C18前的墙段复核、候选对比与遮蔽面明细；当前数量/价格以本行quantity_basis和quantity_declared为准）**：**可贴实体墙长（js-yaml 解析 41 段墙 + 8 条 suppress 实算，非正则）**：厨房 4.80m（东墙 w_ent_west 2.40m 与入户门厅共墙 + 西 w_vrv_east 1.00m + w_balc_east 1.20m + w_kit_west 残段 0.20m）；主卫 4.36m（东墙 w_mbath_east 1.76m + 南墙 w_mbath_south 2.60m——北墙 suppress_north_recess、西墙 suppress_west_wall 均为玻璃幕墙，不可贴）；客卫 5.70m（w_balc_south 1.50m + w_gbath_east 系 2.10m + w_gbath_west_open_vanity 0.75m + w_gbath_west 1.35m——南侧 z=4.30 不封横墙）；生活阳台（R11）2.70m（w_balc_west 1.20m 洗衣机背墙 + w_balc_south 阳台侧 1.50m，0.30m 湿区口径；门洞墙 w_balc_east 阳台侧 1.20m 既定不贴）。厨房北墙 w_kit_north 3.60m 已 suppress_kitchen_north 改玻璃幕墙不可贴、z=2.40 的 3.60m 是四联动推拉门开口而非墙，v2 曾误按厨房可贴 8.40m 记账已作废。客餐厅仅 w_ent_west 在 x=10.80 z[2.40,2.90] 的 0.50m 可贴，餐厅按 E2 落地——贴满厨房可贴墙、透过推拉门形成连续砖面，不新增构造。R11（DEC-2026-10-07-R11）补灶台挡水条：东墙 w_ent_west 沿 along[1.27,2.17]（烟机宽 0.90m）自台面 0.90 贴至 1.40（range_hood 底缘 1.35），与下方 0.90m 杂砖带同墙堆叠、竖向不重叠；wall_region 补 room 字段，共墙两侧各贴各的脸，按 (wall, room) 去重。R11 同日 D4=L 型终裁（防水台 = 落地窗根部矮台，竖面 + 水平台面都贴）：构件为 overlay 新增 bay_sill living_south_waterproof_ledge（w_liv_south，150 高 × 150 出檐，业界常规口径、量级待量房），贴砖由新元素类型 sill_region 两段声明（front 竖面 6.20m×0.15m + top 台面 6.20m×0.15m = 1.86㎡），复用 wall-tile 层标签与开关。正砖候选：wall_tile_01 每平方米 66.7 元（300x600 东鹏白釉面）、wall_tile_02 122.2 元、wall_tile_03 100.0 元、wall_tile_kt_600x1200_01 94.4 元，均 status candidate，均无南宁成交价。杂砖单价全库无记录（仅两条人工规则：tile-comparison.yaml:164 与 procurement.md:246），未编数，遮蔽面暂计 0 并显形。遮蔽面精确值 3.87 平方米（厨房 3.42 = 东墙 2.16 + w_balc_east 1.08 + 残段 0.18，客卫 0.45 = 两处悬浮柜后 0.75m×0.30m）。贴砖高度三档（wall_tile_01，主材+人工+辅材，不减门洞）：A 防水高度（厨房 0.9m / 湿区淋浴 1.8m 其余 0.3m，与 budget-pitfalls.yaml 防水口径对齐）2,070–2,300 / B 全通高满铺（union 墙长 17.56m×2.65m = 46.53 平方米）6,284–6,982 / C 按 KT 报量 （38.88 平方米）5,250–5,833。KT 报价单 66 片 4,488 判分房错配：主卫 14.40 平方米超上限 11.55 平方米 25%、客卫 17.28 平方米超 15.11 平方米 14%，厨房反而少报 5.52 平方米——总量接近满铺但分房不可能成立，须回店按房重出，本条不采用其分房数。金意陶「厨房墙砖约 10 平方米」行判不可用。门口按单/双包边决定是否减洞（窗口面积不减），待量房；北墙玻璃幕与砖面收口待定；客厅落地幕墙根部防水台条带（D4）为水平面、不在本 3D 贴砖层，挂 COST-060-05 extras", quantity_basis: "DEC-2026-10-16-TILE-01现行量（2026-10-23 DEC-2026-10-23-R04 更新；2026-11-07 issue #98 第三阶段 S4 面层配方下沉改按宿主对象表达，数量不变）：墙 finish.tile_bands 19.5510㎡ + bay_sill finish.tile 15.9774㎡ = 35.5284㎡（墙段19、窗台面20；R04 客卫北墙砖段随东墙线拉直 +0.265㎡、阳台南墙砖段 +0.03㎡、东墙淋浴砖段拆二段面积不变、段数 17→18）；其中本轮新增6段低反坎19.7102m，front+top面积5.91305㎡。统一采用wall_tile_01候选价¥12/片、覆盖0.18㎡、损耗1.05，约¥70/㎡；材料估算35.5284×70≈¥2,487，非门店成交价。旧R11 15.33㎡/¥800等历史口径见DEC-2026-10-07-R11和C18，已由当前声明实算替代（原 overlay 平级 wall_region/sill_region，S4 起下沉为墙/构件特征）。2026-11-17 包管盒面：overlay pipe_box 声明 3 条（主卫/客卫各 1.00㎡、厨房 0.644㎡）+2.644㎡，全量 35.9836 → 38.6276㎡；材料估算 38.6276×70≈¥2,704（其中包管盒面 ¥185），仍非门店成交价。2026-11-26 量房回填：墙段 20.5155→19.5510㎡（墙段 18→19）、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变，全量 38.6276→38.1724㎡；材料估算 38.1724×70≈¥2,672（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 业主实测回填：飘窗 sill/height 实测重算，窗台面 15.9774→15.9413㎡，全量 38.1724→38.1363㎡；材料估算 38.1363×70≈¥2,670（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 干湿分离放弃：台盆贴砖带移墙（客卫旧带 −0.170㎡ + 新带 +0.228㎡、主卫新带 +0.347㎡），墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡；材料估算 38.5405×70≈¥2,698（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡；材料估算 38.2555×70≈¥2,678（其中包管盒面 ¥185），仍非门店成交价。2026-11-30 阶段 2 几何重标（量房参照回库）：墙 finish.tile_bands 与 bay_sill finish.tile 随宿主墙/构件按参照墙中线重标，全量 38.2555→38.7558㎡；材料估算 38.7558×70≈¥2,713（其中包管盒面 ¥185），仍非门店成交价。2026-12-02 主卫南墙北移 600mm：全量 38.7558→38.5758㎡；材料估算 38.5758×70≈¥2,700（其中包管盒面 ¥185），仍非门店成交价。", quantity_declared: {source: "shared/masonry-takeoff.ts 实算；2026-10-16 DEC-2026-10-16-TILE-01将现行贴砖声明登记到本字段（段数 2026-10-23 R04 更新为 18+20；2026-11-07 issue #98 S4 起声明住在墙 finish.tile_bands 与 bay_sill finish.tile，原 overlay wall_region/sill_region 退场，数量不变），与旧R11 8段/30.8105㎡口径分开追溯；本字段为当前对账值；2026-11-12 PR #225：7 条砖带随吊顶下调 2.65→2.50，墙段 21.5505→20.5155㎡，全量 37.0186→35.9836㎡。2026-11-17：pipe_box 盒面 +2.644㎡，全量 35.9836→38.6276㎡。2026-11-26 量房回填：墙段 20.5155→19.5510㎡（段数 18→19）、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变，全量 38.6276→38.1724㎡。2026-11-27 业主实测回填：窗台面 15.9774→15.9413㎡，全量 38.1724→38.1363㎡。2026-11-27 干湿分离放弃：墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡。2026-11-27 客卫门洞移至开发商口：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），墙段 19.9552→19.8862㎡，全量 38.5405→38.4715㎡。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡。2026-11-30 阶段 2 几何重标（量房参照回库）：墙段 19.6702→20.9348㎡（实算 20.93485，取四位使三段相加恰等于全量登记值；段数 18 不变）、窗台面 15.9413→15.1770㎡（段数 20 不变）、包管盒面 2.644㎡ 不变（3 条），全量 38.2555→38.7558㎡。2026-12-02 主卫南墙北移 600mm：窗台面 15.1770→14.9970㎡（主卫北飘窗随墙北移，窗台砖 −0.180㎡）、墙段 20.9348㎡ 不变、包管盒面 2.644㎡ 不变，全量 38.7558→38.5758㎡。", wall_tile_sqm: 20.9348, sill_tile_sqm: 14.997, pipe_box_tile_sqm: 2.644, total_tile_sqm: 38.5758, wall_tile_band_count: 18, sill_tile_band_count: 20, pipe_box_count: 3}, planned_cny: 800, status: owner_decision_pending}
+        - {id: COST-060-08, name: 全屋墙砖与窗边反坎主材, description: "全屋已声明墙砖与窗边防水台贴砖主材，覆盖厨房、两卫、生活阳台、客厅、主卧、书房、西北次卧及东南客房；**不在 COST-060-01 的 20,000 cap 内**（该 cap 反推基准仅覆盖地面面积约 121 平方米）。历史上曾按可见正砖/遮蔽杂砖分档（详DEC-2026-10-07-R05及DEC-2026-10-08-C18）；C18已废止杂砖，当前全量声明按wall_tile_01正砖估算。常规铺贴人工计入COST-060-04池，特殊窗边工艺列COST-060-05并须与常规人工去重；辅材、防水按施工方书面范围核验。**历史审计参考（R11/C18前的墙段复核、候选对比与遮蔽面明细；当前数量/价格以本行quantity_basis和quantity_declared为准）**：**可贴实体墙长（js-yaml 解析 41 段墙 + 8 条 suppress 实算，非正则）**：厨房 4.80m（东墙 w_ent_west 2.40m 与入户门厅共墙 + 西 w_vrv_east 1.00m + w_balc_east 1.20m + w_kit_west 残段 0.20m）；主卫 4.36m（东墙 w_mbath_east 1.76m + 南墙 w_mbath_south 2.60m——北墙 suppress_north_recess、西墙 suppress_west_wall 均为玻璃幕墙，不可贴）；客卫 5.70m（w_balc_south 1.50m + w_gbath_east 系 2.10m + w_gbath_west_open_vanity 0.75m + w_gbath_west 1.35m——南侧 z=4.30 不封横墙）；生活阳台（R11）2.70m（w_balc_west 1.20m 洗衣机背墙 + w_balc_south 阳台侧 1.50m，0.30m 湿区口径；门洞墙 w_balc_east 阳台侧 1.20m 既定不贴）。厨房北墙 w_kit_north 3.60m 已 suppress_kitchen_north 改玻璃幕墙不可贴、z=2.40 的 3.60m 是四联动推拉门开口而非墙，v2 曾误按厨房可贴 8.40m 记账已作废。客餐厅仅 w_ent_west 在 x=10.80 z[2.40,2.90] 的 0.50m 可贴，餐厅按 E2 落地——贴满厨房可贴墙、透过推拉门形成连续砖面，不新增构造。R11（DEC-2026-10-07-R11）补灶台挡水条：东墙 w_ent_west 沿 along[1.27,2.17]（烟机宽 0.90m）自台面 0.90 贴至 1.40（range_hood 底缘 1.35），与下方 0.90m 杂砖带同墙堆叠、竖向不重叠；wall_region 补 room 字段，共墙两侧各贴各的脸，按 (wall, room) 去重。R11 同日 D4=L 型终裁（防水台 = 落地窗根部矮台，竖面 + 水平台面都贴）：构件为 overlay 新增 bay_sill living_south_waterproof_ledge（w_liv_south，150 高 × 150 出檐，业界常规口径、量级待量房），贴砖由新元素类型 sill_region 两段声明（front 竖面 6.20m×0.15m + top 台面 6.20m×0.15m = 1.86㎡），复用 wall-tile 层标签与开关。正砖候选：wall_tile_01 每平方米 66.7 元（300x600 东鹏白釉面）、wall_tile_02 122.2 元、wall_tile_03 100.0 元、wall_tile_kt_600x1200_01 94.4 元，均 status candidate，均无南宁成交价。杂砖单价全库无记录（仅两条人工规则：tile-comparison.yaml:164 与 procurement.md:246），未编数，遮蔽面暂计 0 并显形。遮蔽面精确值 3.87 平方米（厨房 3.42 = 东墙 2.16 + w_balc_east 1.08 + 残段 0.18，客卫 0.45 = 两处悬浮柜后 0.75m×0.30m）。贴砖高度三档（wall_tile_01，主材+人工+辅材，不减门洞）：A 防水高度（厨房 0.9m / 湿区淋浴 1.8m 其余 0.3m，与 budget-pitfalls.yaml 防水口径对齐）2,070–2,300 / B 全通高满铺（union 墙长 17.56m×2.65m = 46.53 平方米）6,284–6,982 / C 按 KT 报量 （38.88 平方米）5,250–5,833。KT 报价单 66 片 4,488 判分房错配：主卫 14.40 平方米超上限 11.55 平方米 25%、客卫 17.28 平方米超 15.11 平方米 14%，厨房反而少报 5.52 平方米——总量接近满铺但分房不可能成立，须回店按房重出，本条不采用其分房数。金意陶「厨房墙砖约 10 平方米」行判不可用。门口按单/双包边决定是否减洞（窗口面积不减），待量房；北墙玻璃幕与砖面收口待定；客厅落地幕墙根部防水台条带（D4）为水平面、不在本 3D 贴砖层，挂 COST-060-05 extras", quantity_basis: "DEC-2026-10-16-TILE-01现行量（2026-10-23 DEC-2026-10-23-R04 更新；2026-11-07 issue #98 第三阶段 S4 面层配方下沉改按宿主对象表达，数量不变）：墙 finish.tile_bands 19.5510㎡ + bay_sill finish.tile 15.9774㎡ = 35.5284㎡（墙段19、窗台面20；R04 客卫北墙砖段随东墙线拉直 +0.265㎡、阳台南墙砖段 +0.03㎡、东墙淋浴砖段拆二段面积不变、段数 17→18）；其中本轮新增6段低反坎19.7102m，front+top面积5.91305㎡。统一采用wall_tile_01候选价¥12/片、覆盖0.18㎡、损耗1.05，约¥70/㎡；材料估算35.5284×70≈¥2,487，非门店成交价。旧R11 15.33㎡/¥800等历史口径见DEC-2026-10-07-R11和C18，已由当前声明实算替代（原 overlay 平级 wall_region/sill_region，S4 起下沉为墙/构件特征）。2026-11-17 包管盒面：overlay pipe_box 声明 3 条（主卫/客卫各 1.00㎡、厨房 0.644㎡）+2.644㎡，全量 35.9836 → 38.6276㎡；材料估算 38.6276×70≈¥2,704（其中包管盒面 ¥185），仍非门店成交价。2026-11-26 量房回填：墙段 20.5155→19.5510㎡（墙段 18→19）、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变，全量 38.6276→38.1724㎡；材料估算 38.1724×70≈¥2,672（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 业主实测回填：飘窗 sill/height 实测重算，窗台面 15.9774→15.9413㎡，全量 38.1724→38.1363㎡；材料估算 38.1363×70≈¥2,670（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 干湿分离放弃：台盆贴砖带移墙（客卫旧带 −0.170㎡ + 新带 +0.228㎡、主卫新带 +0.347㎡），墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡；材料估算 38.5405×70≈¥2,698（其中包管盒面 ¥185），仍非门店成交价。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡；材料估算 38.2555×70≈¥2,678（其中包管盒面 ¥185），仍非门店成交价。2026-11-30 阶段 2 几何重标（量房参照回库）：墙 finish.tile_bands 与 bay_sill finish.tile 随宿主墙/构件按参照墙中线重标，全量 38.2555→38.7558㎡；材料估算 38.7558×70≈¥2,713（其中包管盒面 ¥185），仍非门店成交价。2026-12-02 主卫南墙北移 600mm：全量 38.7558→38.5758㎡；材料估算 38.5758×70≈¥2,700（其中包管盒面 ¥185），仍非门店成交价。2026-12-03 冻结布局：w_vrv_east 恢复实体并新增厨房侧贴砖带 0.6825×2.50=1.70625㎡，墙段 18→19、全量 38.5758→40.2821㎡；材料估算 40.2821×70≈¥2,820（其中包管盒面 ¥185），仍非门店成交价。2026-12-03 主卫换位：东墙砖带 1.76→2.2725m、防溅带 1.05→1.15m，墙段 +0.18675㎡；西南两条低反坎合并为一件连续构件，sill 段数 20→18 但面积不变，全量 40.2821→40.46884㎡。2026-12-03 几何对账：弧段改按共享 bay_sill footprint 的前缘长度/水平面积实算，窗台面 14.9970→14.89073㎡，全量 40.46884→40.36258㎡。", quantity_declared: {source: "shared/masonry-takeoff.ts 实算；2026-10-16 DEC-2026-10-16-TILE-01将现行贴砖声明登记到本字段（段数 2026-10-23 R04 更新为 18+20；2026-11-07 issue #98 S4 起声明住在墙 finish.tile_bands 与 bay_sill finish.tile，原 overlay wall_region/sill_region 退场，数量不变），与旧R11 8段/30.8105㎡口径分开追溯；本字段为当前对账值；2026-11-12 PR #225：7 条砖带随吊顶下调 2.65→2.50，墙段 21.5505→20.5155㎡，全量 37.0186→35.9836㎡。2026-11-17：pipe_box 盒面 +2.644㎡，全量 35.9836→38.6276㎡。2026-11-26 量房回填：墙段 20.5155→19.5510㎡（段数 18→19）、窗台面 15.4681→15.9774㎡、包管盒面 2.644㎡ 不变，全量 38.6276→38.1724㎡。2026-11-27 业主实测回填：窗台面 15.9774→15.9413㎡，全量 38.1724→38.1363㎡。2026-11-27 干湿分离放弃：墙段 19.5510→19.9552㎡，全量 38.1363→38.5405㎡。2026-11-27 客卫门洞移至开发商口：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），墙段 19.9552→19.8862㎡，全量 38.5405→38.4715㎡。2026-11-27 阳台门取消：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除，墙段 19.8862→19.6702㎡（段数 19→18），全量 38.4715→38.2555㎡。2026-11-30 阶段 2 几何重标（量房参照回库）：墙段 19.6702→20.9348㎡（实算 20.93485，取四位使三段相加恰等于全量登记值；段数 18 不变）、窗台面 15.9413→15.1770㎡（段数 20 不变）、包管盒面 2.644㎡ 不变（3 条），全量 38.2555→38.7558㎡。2026-12-02 主卫南墙北移 600mm：窗台面 15.1770→14.9970㎡（主卫北飘窗随墙北移，窗台砖 −0.180㎡）、墙段 20.9348㎡ 不变、包管盒面 2.644㎡ 不变，全量 38.7558→38.5758㎡。", wall_tile_sqm: 22.82785, sill_tile_sqm: 14.89073, pipe_box_tile_sqm: 2.644, total_tile_sqm: 40.36258, wall_tile_band_count: 19, sill_tile_band_count: 18, pipe_box_count: 3}, planned_cny: 800, status: owner_decision_pending}
         - {id: COST-060-09, name: 包管板材与砂浆主材, description: "排水立管包管盒 3 条（主卫/客卫/厨房，均为单管，infer——量房 11-27 复核）的板材与灌砂浆主材：9mm 纤维水泥压力板 2.644㎡（盒面同面积）与灌砂浆 0.2016m³（盒截面 0.04㎡ − DN110 管截面 0.0095㎡ = 0.0305㎡ × 盒高）。板材与砂浆单价均为市场价 infer/待核实（板材 ¥35/㎡，砂浆 ¥300/m³），非门店成交价；辅材由谁供应仍未知（同 COST-060-05），待供应商确认。", quantity_basis: "板材 2.644㎡ × ¥35/㎡ ≈ ¥93 + 砂浆 0.2016m³ × ¥300/m³ ≈ ¥60，合计约 ¥153；量自 shared/masonry-takeoff.ts 的 pipe_box 声明派生（pipeBoxBoardSqm / pipeBoxMortarCum）", quantity_declared: {source: "shared/masonry-takeoff.ts 实算；2026-11-17 包管量入账", pipe_box_board_sqm: 2.644, pipe_box_mortar_cum: 0.2016, pipe_box_material_cny: 153}, planned_cny: null, status: quote_pending}
         - {id: COST-060-06, name: 搬运上楼和材料退补, description: 明确电梯搬运上楼费及剩余材料处理, quantity_basis: 按合同说明, planned_cny: null, status: contract_scope_pending}
         - {id: COST-060-07, name: 南阳台铺贴范围, description: 南阳台方案未冻结，本项目前不得计入已确定工程量, quantity_basis: 待业主确认, planned_cny: null, status: alignment_required}
@@ -1304,9 +1304,9 @@ work_packages:
     payment_gate: GATE-060-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-060 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-060 单链接 scope = model_geometry(collections=rooms) + overlay(ids=6) + model_geometry(ids=10) + overlay(ids=10) + model_geometry(ids=2)，解析并集去重后共 40 个对象 id。
-     # 2026-11-30 阶段 2 几何重标后重新登记：w_balc_east/w_gbath_east_open_vanity/w_gbath_west_open_vanity/w_vrv_east 四个旧墙 id 退出，w_gbath_south_entry/w_kit_south 进清单（旧注释里逐条点名的 ids 已随墙体重划失效，以本行链接 scope 与 c.package_targets 断言为准）。
-    targets: [balcony, bedroom_nw, bedroom_nw_north_waterproof_ledge, bedroom_se, bedroom_se_south_waterproof_ledge, corridor_floor, d_gbath, d_mbath, elevator_shaft, entry_foyer_floor, entry_garden, entry_garden_floor, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_north_bay, living_dining, living_south_waterproof_ledge, main_corridor, main_corridor_floor, master_bath, master_bedroom, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, study, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]
+     # 来源：MODEL-PKG-060 单链接 scope = model_geometry(collections=rooms) + overlay(ids=6) + model_geometry(ids=11) + overlay(ids=10) + model_geometry(ids=2)，解析并集去重后共 41 个对象 id。
+     # 2026-12-03 冻结：w_vrv_east 恢复现存实体并新增厨房侧贴砖带，贴砖墙 10→11，本包重新纳入该墙。
+    targets: [balcony, bedroom_nw, bedroom_nw_north_waterproof_ledge, bedroom_se, bedroom_se_south_waterproof_ledge, corridor_floor, d_gbath, d_mbath, elevator_shaft, entry_foyer_floor, entry_garden, entry_garden_floor, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_north_bay, living_dining, living_south_waterproof_ledge, main_corridor, main_corridor_floor, master_bath, master_bedroom, master_bedroom_sw_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, study, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east]
     acceptance_refs: [check_tile_door_gate, check_tile_hollow, check_tile_gap, check_tile_flatness, check_tile_slope, check_tile_slope_same_day, check_sill_tile]
     checks:
       - id: SCH-060-01
@@ -1440,7 +1440,7 @@ work_packages:
       components:
         - {id: COST-080-01, name: 墙顶面修补和基层处理, description: 处理裂缝、孔洞、松散层和新旧墙交界，特殊问题须单列, quantity_basis: 待交房查验和现场测量, planned_cny: null, status: site_measurement_pending}
         - {id: COST-080-02, name: 找平和批刮腻子, description: 写明材料品牌、施工遍数、厚度以及阴阳角处理, quantity_basis: 按实际施工面积报价, planned_cny: null, status: quote_pending}
-        - {id: COST-080-03, name: 打磨底漆和面漆, description: 写明漆品牌系列、色号、底漆与面漆遍数以及人工, quantity_basis: 按实际施工面积报价, quantity_declared: {source: "shared/paint-scope.ts 实算（经 server/paint-cost-comparison.ts computePaintScopeForLayout 装载，与 server/budget-calculator.ts:324 同一调用）；2026-11-30 测试架构迁移建 c.paint_area_parity 登记侧。普通漆计价面积 = 净墙 + 顶面 + 普通漆窗台（防霉漆窗台单列、不进本行）；2026-12-02 主卫南墙北移 600mm（主卧得 0.60m 墙带、主卫失 0.60m 墙带，净墙面积 +2.319㎡），普通漆面积 299.281→301.6㎡", paint_ordinary_area_sqm: 301.6, paint_gross_area_sqm: 323.832, paint_net_area_sqm: 302.863, paint_net_wall_sqm: 145.383, paint_ceiling_area_sqm: 116.479, paint_ordinary_sill_sqm: 37.419, paint_anti_mold_sqm: 3.582, paint_door_gap_sqm: 20.973}, planned_cny: null, status: quote_pending}
+        - {id: COST-080-03, name: 打磨底漆和面漆, description: 写明漆品牌系列、色号、底漆与面漆遍数以及人工, quantity_basis: 按实际施工面积报价, quantity_declared: {source: "shared/paint-scope.ts 实算（经 server/paint-cost-comparison.ts computePaintScopeForLayout 装载，与 server/budget-calculator.ts:324 同一调用）；2026-11-30 测试架构迁移建 c.paint_area_parity 登记侧。普通漆计价面积 = 净墙 + 顶面 + 普通漆窗台（防霉漆窗台单列、不进本行）；2026-12-02 主卫南墙北移 600mm（主卧得 0.60m 墙带、主卫失 0.60m 墙带，净墙面积 +2.319㎡），普通漆面积 299.281→301.6㎡；2026-12-03 相邻飘窗统一收口后普通漆面积 301.805→300.144㎡", paint_ordinary_area_sqm: 300.144, paint_gross_area_sqm: 324.341, paint_net_area_sqm: 303.372, paint_net_wall_sqm: 148.516, paint_ceiling_area_sqm: 118.036, paint_ordinary_sill_sqm: 33.592, paint_anti_mold_sqm: 3.228, paint_door_gap_sqm: 20.973}, planned_cny: null, status: quote_pending}
         - {id: COST-080-04, name: 颜色样板和成品保护, description: 大面积涂刷前制作样板，施工时保护门窗、柜体和地面, quantity_basis: 按合同范围, planned_cny: null, status: contract_scope_pending}
     duration_workdays: {min: 12, max: 18}
     dependencies: [PKG-060, PKG-070]
@@ -1451,9 +1451,10 @@ work_packages:
     payment_gate: GATE-080-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-080 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-080 单链接 scope = model_geometry(ids=16) + overlay(ids=8)，解析并集去重后共 24 个对象 id。
+     # 来源：MODEL-PKG-080 单链接 scope = model_geometry(ids=17) + overlay(ids=8)，解析并集去重后共 25 个对象 id。
      # 2026-11-30 阶段 2 几何重标后重新登记：w_ent_south_w（入户门墙北移 845mm 后该段退出 scope）/w_gbath_east_open_vanity/w_gbath_west_open_vanity 三个旧墙 id 退出，w_st_east_thick（书房东墙拆薄/厚段后的厚段）进清单。
-    targets: [bedroom_nw_north_bay, bedroom_se_south_bay, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom_south_bay, master_bedroom_west_bay, master_bedroom_west_mid_bay, study_south_bay, w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east]
+     # 2026-12-03 冻结：w_vrv_east 恢复实体并新增阳台侧 paint_bands，涂漆墙 16→17，本包纳入该墙。
+    targets: [bedroom_nw_north_bay, bedroom_se_south_bay, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom_south_bay, master_bedroom_west_bay, master_bedroom_west_mid_bay, study_south_bay, w_balc_west, w_be_north, w_be_west, w_cent_south, w_east_upper, w_ent_west, w_gbath_east, w_gbath_west, w_mb_east, w_mbath_east, w_mbath_south, w_nw_south, w_st_east, w_st_east_thick, w_st_north, w_strip_east, w_vrv_east]
     acceptance_refs: [check_paint_surface, check_paint_env, check_paint_reserve]
     checks:
       - id: SCH-080-01
@@ -1489,8 +1490,8 @@ work_packages:
       allocation_status: pending_breakdown
       components:
         - {id: COST-090-01, name: 卧室和书房室内门, description: 门扇门套门锁合页门吸运输安装和密封收边均需写明, quantity_basis: 4樘, planned_cny: null, status: quote_pending}
-        - {id: COST-090-02, name: 卫生间门, description: 写明防潮材质玻璃门锁门套安装和密封处理, quantity_basis: 2樘, planned_cny: null, status: quote_pending}
-        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。洞口实测 2794×2555mm（2026-11-27 业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积 7.14㎡；E号门窗 ¥568/㎡ 单价未核实出处，须书面报价后重核，价格待复核；旧锚 ¥5,214.24（按旧洞口 3.6×2.55m = 9.18㎡ 算）已作废，不得再用", quantity_basis: 1组, planned_cny: null, status: gas_requirement_pending}
+        - {id: COST-090-02, name: 卫生间门, description: "主卫单扇实心吊轨口袋门（轨道/主卧侧浅套板/门锁/门套/安装/密封收边全包口径待书面报价），客卫防潮玻璃平开门；共2樘，主卫洞口0.79×2.45m，客卫按实测", quantity_basis: 2樘, planned_cny: null, status: quote_pending}
+        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。业主2026-12-03选择口袋门外侧完全开放，不设固定遮挡板；业主最终确认门洞两侧不加门套或封边。口袋门顶轨、洞口上框和过梁藏入吊顶，正常视角不单独渲染；生活阳台门上框与过梁同步隐藏，两侧门框保留。洞口实测2794×2555mm（2026-11-27业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积7.14㎡；E号门窗¥568/㎡单价未核实出处，须书面报价后重核，价格待复核；旧锚¥5,214.24（按旧洞口3.6×2.55m=9.18㎡算）已作废，不得再用", quantity_basis: 1组, planned_cny: null, status: gas_requirement_pending}
         - {id: COST-090-04, name: 门洞修正和额外基层, description: 只有复尺发现确需处理时才发生，须先报价确认, quantity_basis: 待复尺, planned_cny: null, status: site_measurement_pending}
     duration_workdays: {min: 3, max: 5}
     dependencies: [PKG-060, PKG-080]
@@ -1501,10 +1502,10 @@ work_packages:
     payment_gate: GATE-090-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-090 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-090 单链接 scope = model_geometry(collections=openings) + overlay(ids=kitchen_dining_sliding_door) → 1 + overlay(ids=guest_bath_open_vanity_floor) → 1，解析并集去重后共 12 个对象 id。
+     # 来源：MODEL-PKG-090 单链接 scope = model_geometry(collections=openings) + overlay(ids=kitchen_dining_sliding_door, mbath_single_pocket_door) → 1 + overlay(ids=guest_bath_open_vanity_floor) → 1，解析并集去重后共 13 个对象 id。
      # 2026-11-11 先定门再贴砖门禁，Codex 三审 blocking：关门复核的被验分界须进指纹，否则分界移动后旧通过不 stale。
-     # 2026-11-30 阶段 2 几何重标后重新登记：d_elev/open_gbath_inner 两个旧洞口 id 退出（参照没有这堵墙也没有这个洞；客卫合并成一间后内卫垭口不存在），kitchen_dining_sliding_door（厨房南墙由推拉门开口改真墙后的门洞）进清单。2026-12-02 阳台门恢复，d_kit_balc 进清单。
-    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, guest_bath_open_vanity_floor, kitchen_dining_sliding_door, win_be_south, win_gbath_north]
+     # 2026-11-30 阶段 2 几何重标后重新登记：d_elev/open_gbath_inner 两个旧洞口 id 退出（参照没有这堵墙也没有这个洞；客卫合并成一间后内卫垭口不存在），kitchen_dining_sliding_door（厨房南墙由推拉门开口改真墙后的门洞）进清单。2026-12-02 阳台门恢复，d_kit_balc 进清单。2026-12-03 业主选择外侧完全开放，独立固定挡板 pocket_door_concealment_kitchen 退出清单。
+    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, guest_bath_open_vanity_floor, kitchen_dining_sliding_door, mbath_single_pocket_door, win_be_south, win_gbath_north]
     acceptance_refs: [check_dw_swing, check_dw_seal, check_tile_door_seam_closed]
     checks:
       - id: SCH-090-01
@@ -1585,9 +1586,9 @@ work_packages:
       source_ref: kitchen_cabinet
       allocation_status: pending_site_measurement
       components:
-        - {id: COST-110-01, name: 落地橱柜, description: 写明柜体门板层板抽屉和基础五金，不能只报一个模糊的每米价格, quantity_basis: "碰撞修正后的3D候选按现 house.yaml 实体段量取：北墙2.96m + 东墙1.95m = 4.91m；实际模块拆分/量房待深化。初始2.05m东墙候选与开态长虹门叠扇重叠，详 DEC-2026-10-14-R01", quantity_declared: {source: "config/house.yaml 的 kitchen_cabinet_run 已放置段几何（长 x cabinetHeight 0.86 = 投影面积）；2026-10-14 量对账契约 c.cabinet_area_parity / c.cabinet_length_parity 的登记侧。本字段替换上面 quantity_basis 里的「约5米」——那是 1.92（深x0.8 拍系数）与 5.8（house.yaml 旧注释 北墙3.6+东墙2.2）之外的第三个值，三个值互不对账正是本次根治的对象", cabinet_run_length_m: 4.91, projected_area_sqm: 4.2226, cabinet_run_count: 3}, planned_cny: null, status: quantity_pending}
+        - {id: COST-110-01, name: 落地橱柜, description: 写明柜体门板层板抽屉和基础五金，不能只报一个模糊的每米价格, quantity_basis: "碰撞修正后的3D候选按现 house.yaml 实体段量取：北墙2.96m + 东墙1.63m = 4.59m；实际模块拆分/量房待深化。初始2.05m东墙候选与开态长虹门叠扇重叠，详 DEC-2026-10-14-R01", quantity_declared: {source: "config/house.yaml 的 kitchen_cabinet_run 已放置段几何（长 x cabinetHeight 0.86 = 投影面积）；2026-10-14 量对账契约 c.cabinet_area_parity / c.cabinet_length_parity 的登记侧。本字段替换上面 quantity_basis 里的「约5米」——那是 1.92（深x0.8 拍系数）与 5.8（house.yaml 旧注释 北墙3.6+东墙2.2）之外的第三个值，三个值互不对账正是本次根治的对象", cabinet_run_length_m: 4.59, projected_area_sqm: 3.9474, cabinet_run_count: 3}, planned_cny: null, status: quantity_pending}
         - {id: COST-110-02, name: 墙上吊柜, description: 写明长度高度深度柜体门板层板和安装方式, quantity_basis: 待深化图统计, planned_cny: null, status: quantity_pending}
-        - {id: COST-110-03, name: 厨房操作台面, description: 写明材质厚度挡水边开孔接缝运输和安装, quantity_basis: "碰撞修正后的3D候选台面长度 parity；书面橱柜报价和最终深化图待提供", quantity_declared: {source: "config/house.yaml 的 kitchen_cabinet_run 当前试版(4.91m) + kitchen_countertop_bridge（0.60m，注释写明‘只是连续台面，不生成柜体’）长度求和；2026-10-14 量对账契约 c.cabinet_length_parity 的登记侧；旧 DEC-021 前 model 4.36m 候选及初始 run 2.05m 见 decisions/02-layout-public", countertop_length_m: 5.51, cabinet_run_length_m: 4.91, bridge_length_m: 0.6}, planned_cny: null, status: quantity_pending}
+        - {id: COST-110-03, name: 厨房操作台面, description: 写明材质厚度挡水边开孔接缝运输和安装, quantity_basis: "碰撞修正后的3D候选台面长度 parity；书面橱柜报价和最终深化图待提供", quantity_declared: {source: "config/house.yaml 的 kitchen_cabinet_run 当前冻结版(4.59m) + kitchen_countertop_bridge（0.60m，注释写明‘只是连续台面，不生成柜体’）长度求和；2026-10-14 量对账契约 c.cabinet_length_parity 的登记侧；旧 DEC-021 前 model 4.36m 候选及初始 run 2.05m 见 decisions/02-layout-public", countertop_length_m: 5.19, cabinet_run_length_m: 4.59, bridge_length_m: 0.6}, planned_cny: null, status: quantity_pending}
         - {id: COST-110-04, name: 抽屉拉篮铰链轨道和其他五金, description: 逐件写明品牌型号数量，不接受统一写成五金升级, quantity_basis: 待业主确认配置, planned_cny: null, status: selection_pending}
         - {id: COST-110-05, name: 烟机灶具水槽及预留电器的柜体处理, description: 明确开孔加固封边和安装由谁负责，设备本身不在橱柜费中重复计取, quantity_basis: 按设备清单, planned_cny: null, status: interface_pending}
     duration_workdays: {min: 3, max: 6}
@@ -1716,9 +1717,9 @@ work_packages:
     payment_gate: GATE-130-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-130 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-130 单链接 scope = overlay(ids=6) + model_geometry(ids=10) + overlay(ids=10)，解析并集去重后共 26 个对象 id。
-     # 2026-11-30 阶段 2 几何重标后重新登记：w_balc_east/w_gbath_east_open_vanity/w_gbath_west_open_vanity/w_vrv_east 四个旧墙 id 退出，w_gbath_south_entry/w_kit_south 进清单。
-    targets: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, corridor_floor, entry_foyer_floor, entry_garden_floor, guest_bath_open_vanity_floor, kitchen_north_bay, living_south_waterproof_ledge, main_corridor_floor, master_bedroom_south_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south]
+     # 来源：MODEL-PKG-130 单链接 scope = overlay(ids=6) + model_geometry(ids=11) + overlay(ids=10)，解析并集去重后共 27 个对象 id。
+     # 2026-12-03 冻结：w_vrv_east 恢复现存实体并新增厨房侧贴砖带，贴砖墙 10→11，本包重新纳入该墙。
+    targets: [bedroom_nw_north_waterproof_ledge, bedroom_se_south_waterproof_ledge, corridor_floor, entry_foyer_floor, entry_garden_floor, guest_bath_open_vanity_floor, kitchen_north_bay, living_south_waterproof_ledge, main_corridor_floor, master_bedroom_sw_waterproof_ledge, master_bedroom_west_mid_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_ent_west, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_south, w_kit_west, w_mbath_east, w_mbath_south, w_vrv_east]
     acceptance_refs: [check_tile_grout_dry]
     checks:
       - id: SCH-130-01
@@ -1764,7 +1765,7 @@ work_packages:
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
      # 来源：MODEL-PKG-135 单链接 scope = model_geometry(collections=rooms/walls/openings) + overlay(ids=29) + model_geometry(ids=20) + overlay(ids=18)，解析并集去重后共 116 个对象 id。
      # 2026-11-30 阶段 2 几何重标后重新登记：d_elev/open_gbath_inner/w_balc_east/w_blk_*/w_cent_north/w_ent_south_e/w_ent_south_w_east/w_foyer_east_step/w_gbath_south/w_gbath_*_open_vanity/w_mbath_ne_return/w_pier_*/w_vrv_north/skirt_bedroom_nw_w_gbath_west_open_vanity/skirt_living_dining_w_ent_south_w/skirt_master_bedroom_w_mbath_east 等 23 个旧 id 退出；kitchen_dining_sliding_door/skirt_living_dining_w_st_east_thick/skirt_study_w_st_east_thick/w_kit_south/w_part_a/w_part_b/w_plat_north_outer_west/w_plat_south/w_st_east_thick/w_st_partition 等 10 个新 id 进清单。2026-12-02 w_plat_south 随业主现场确认设备平台与阳台间无墙而删除；阳台门恢复，d_kit_balc/w_kit_balc_door 进清单。2026-12-03 入户花园西侧补栏杆，w_ent_west_railing 进清单。
-    targets: [balcony, bedroom_nw, bedroom_nw_north_bay, bedroom_nw_north_waterproof_ledge, bedroom_se, bedroom_se_south_bay, bedroom_se_south_waterproof_ledge, corridor_floor, d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, elevator_shaft, entry_foyer_floor, entry_garden, entry_garden_floor, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_dining_sliding_door, kitchen_north_bay, living_dining, living_south_waterproof_ledge, main_corridor, main_corridor_floor, master_bath, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom, master_bedroom_south_bay, master_bedroom_south_waterproof_ledge, master_bedroom_west_bay, master_bedroom_west_mid_bay, master_bedroom_west_mid_waterproof_ledge, master_bedroom_west_upper_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, skirt_bedroom_nw_w_balc_west, skirt_bedroom_nw_w_gbath_west, skirt_bedroom_nw_w_mbath_east, skirt_bedroom_nw_w_nw_south, skirt_bedroom_se_w_be_north, skirt_bedroom_se_w_be_west, skirt_bedroom_se_w_east_upper, skirt_living_dining_w_be_west, skirt_living_dining_w_cent_south, skirt_living_dining_w_ent_west, skirt_living_dining_w_st_east, skirt_living_dining_w_st_east_thick, skirt_main_corridor_w_nw_south, skirt_main_corridor_w_st_north, skirt_main_corridor_w_strip_east, skirt_master_bedroom_w_mb_east, skirt_master_bedroom_w_mbath_south, skirt_master_bedroom_w_nw_south, skirt_master_bedroom_w_strip_east, skirt_study_w_mb_east, skirt_study_w_st_east, skirt_study_w_st_east_thick, skirt_study_w_st_north, study, study_south_bay, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_bath_north, w_be_north, w_be_north_west, w_be_south, w_be_west, w_blk_north, w_cent_south, w_east_upper, w_ent_east, w_ent_north_railing, w_ent_south_w, w_ent_west, w_ent_west_railing, w_foyer_outer_east, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_balc_door, w_kit_north, w_kit_south, w_kit_west, w_liv_east_s, w_liv_south, w_mb_east, w_mb_south, w_mbath_east, w_mbath_south, w_nw_north, w_nw_south, w_part_a, w_part_b, w_plat_north_outer_west, w_st_east, w_st_east_thick, w_st_north, w_st_partition, w_st_south, w_strip_east, w_vrv_east, w_vrv_nw_gap, w_west_ap, w_west_lower, w_west_mid, w_west_upper, win_be_south, win_gbath_north]
+    targets: [balcony, bedroom_nw, bedroom_nw_north_bay, bedroom_nw_north_waterproof_ledge, bedroom_se, bedroom_se_south_bay, bedroom_se_south_waterproof_ledge, corridor_floor, d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, elevator_shaft, entry_foyer_floor, entry_garden, entry_garden_floor, guest_bath, guest_bath_open_vanity_floor, kitchen, kitchen_dining_sliding_door, kitchen_north_bay, living_dining, living_south_waterproof_ledge, main_corridor, main_corridor_floor, master_bath, master_bath_west_bay, master_bath_west_lower_bay, master_bedroom, master_bedroom_south_bay, master_bedroom_sw_waterproof_ledge, master_bedroom_west_bay, master_bedroom_west_mid_bay, master_bedroom_west_mid_waterproof_ledge, mbath_north_waterproof_ledge, mbath_west_lower_waterproof_ledge, north_platform_floor, skirt_bedroom_nw_w_balc_west, skirt_bedroom_nw_w_gbath_west, skirt_bedroom_nw_w_mbath_east, skirt_bedroom_nw_w_nw_south, skirt_bedroom_se_w_be_north, skirt_bedroom_se_w_be_west, skirt_bedroom_se_w_east_upper, skirt_living_dining_w_be_west, skirt_living_dining_w_cent_south, skirt_living_dining_w_ent_west, skirt_living_dining_w_st_east, skirt_living_dining_w_st_east_thick, skirt_main_corridor_w_nw_south, skirt_main_corridor_w_st_north, skirt_main_corridor_w_strip_east, skirt_master_bedroom_w_mb_east, skirt_master_bedroom_w_mbath_south, skirt_master_bedroom_w_nw_south, skirt_master_bedroom_w_strip_east, skirt_study_w_mb_east, skirt_study_w_st_east, skirt_study_w_st_east_thick, skirt_study_w_st_north, study, study_south_bay, study_south_waterproof_ledge, w_balc_south, w_balc_west, w_bath_north, w_be_north, w_be_north_west, w_be_south, w_be_west, w_blk_north, w_cent_south, w_east_upper, w_ent_east, w_ent_north_railing, w_ent_south_w, w_ent_west, w_ent_west_railing, w_foyer_outer_east, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_balc_door, w_kit_north, w_kit_south, w_kit_west, w_liv_east_s, w_liv_south, w_mb_east, w_mb_south, w_mbath_east, w_mbath_south, w_nw_north, w_nw_south, w_part_a, w_part_b, w_plat_north_outer_west, w_st_east, w_st_east_thick, w_st_north, w_st_partition, w_st_south, w_strip_east, w_vrv_east, w_vrv_nw_gap, w_west_ap, w_west_lower, w_west_mid, w_west_upper, win_be_south, win_gbath_north]
     checks:
       - id: SCH-135-01
         severity: major
@@ -1924,6 +1925,7 @@ work_packages:
         - {id: COST-150-10, name: 主卧过渡斗柜, description: 一期保留成品斗柜作为定制衣柜后移期间的过渡收纳；记录尺寸、开门方向、通道和防倾倒条件, quantity_basis: 1只, planned_cny: null, status: selection_pending}
         - {id: COST-150-11, name: 主卧过渡衣架, description: 待选宜家或其他可复用成品；尺寸未定，不进入 config/house.yaml 建模，采购前现场复尺并核对冷凝水检修关系, quantity_basis: 1件候选, planned_cny: null, status: selection_pending}
         - {id: COST-150-12, name: 客厅低柜、电视、咖啡桌、地灯和绿植（后移二期）, description: 客厅低柜与电视系统、咖啡桌、地灯、绿植均不列入一期采购；客厅大收纳柜、展示柜和复杂灯光按既有二期范围执行, quantity_basis: 二期范围, planned_cny: 0, status: deferred_to_phase_2}
+        - {id: COST-150-13, name: 西墙电器柜（2.0m柜体+0.495m顶封）, description: "2026-12-03 业主确认：普通电器柜贴厨房西墙南段、面朝东，2.0m柜体+0.495m固定顶封，总高2.495m，按2.50m吊顶留5mm竣工缝；口袋门外侧完全开放，不设固定挡板。用于饭煲/微波炉/收纳，无电视。建议600×350×2495mm，尺寸为inferred/site_pending，须现场复尺与柜体深化后确认。金额待报价，不得把null当0。", quantity_basis: "1件，建议600×350×2495mm（inferred/site_pending）", targets: [kitchen.pocket_door_appliance_cabinet], planned_cny: null, status: selection_pending}
     duration_workdays: {min: 5, max: 10}
     dependencies: [PKG-135, PKG-140]
     readiness: blocked
@@ -1933,8 +1935,8 @@ work_packages:
     payment_gate: GATE-150-COMPLETE
     # 对象 targets（issue #191）：= MODEL-PKG-150 的 scope 解析结果，唯一来源是链接 scope，
     # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-    # 来源：furnishings(all=true) → 62。去重后共 62 个对象 id。（2026-11-13 issue #116：-9 件已删 +1 件通顶柜；2026-12-02：通顶柜 mb.full_height_cabinet 删除（−1），新增主卧北墙衣柜 2 段 + 主卫镜柜 + 马桶后半高柜（+4）。）
-    targets: [balcony.dryer, balcony.washer, bese.bed_150, bese.wardrobe_180, bnw.bed_150, bnw.chair, bnw.desk, bnw.shelf, bnw.wardrobe_180, garden.entry_station, gbath.exhaust_fan, gbath.mirror_cabinet, gbath.robot_dock, gbath.toilet, gbath.towel_set, gbath.vanity, kitchen.cabinet_run_east, kitchen.cabinet_run_north_east, kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.dishwasher, kitchen.gas_stove, kitchen.range_hood, kitchen.ro_purifier, kitchen.sink, kitchen.water_heater, ld.coffee_machine, ld.coffee_table, ld.dining_chair_e, ld.dining_chair_n1, ld.dining_chair_n2, ld.dining_chair_s1, ld.dining_chair_s2, ld.dining_chair_w, ld.dining_table, ld.dispenser_s1, ld.entry_half_height_cabinet, ld.floor_lamp, ld.fridge, ld.island, ld.island_stool_e, ld.island_stool_w, ld.plant_fiddle, ld.sofa_3seat, ld.tv_65, ld.tv_wall_low, ld.wall_cabinet_tall, ld.waterbar_cabinet, mb.bed_180, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.dressing_stool, mb.dressing_table, mb.low_dresser, mb.wardrobe_mbath_east, mb.washbasin_cabinet, mbath.exhaust_fan, mbath.mirror_cabinet, mbath.toilet, mbath.toilet_half_height_cabinet, mbath.towel_set, study.chair, study.desk, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south, study.seasonal_wardrobe_wall]
+     # 来源：furnishings(all=true) → 66。普通电器柜保留独立 placed 身份；口袋门外侧完全开放，不设固定挡板对象。
+    targets: [balcony.dryer, balcony.washer, bese.bed_150, bese.wardrobe_180, bnw.bed_150, bnw.chair, bnw.desk, bnw.shelf, bnw.wardrobe_180, garden.entry_station, gbath.exhaust_fan, gbath.mirror_cabinet, gbath.robot_dock, gbath.toilet, gbath.towel_set, gbath.vanity, kitchen.cabinet_run_east, kitchen.cabinet_run_north_east, kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.dishwasher, kitchen.gas_stove, kitchen.pocket_door_appliance_cabinet, kitchen.range_hood, kitchen.ro_purifier, kitchen.sink, kitchen.water_heater, ld.coffee_machine, ld.coffee_table, ld.dining_chair_e, ld.dining_chair_n1, ld.dining_chair_n2, ld.dining_chair_s1, ld.dining_chair_s2, ld.dining_chair_w, ld.dining_table, ld.dispenser_s1, ld.entry_half_height_cabinet, ld.floor_lamp, ld.fridge, ld.island, ld.island_stool_e, ld.island_stool_w, ld.plant_fiddle, ld.sofa_3seat, ld.tv_65, ld.tv_wall_low, ld.wall_cabinet_tall, ld.waterbar_cabinet, mb.bed_180, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.dressing_stool, mb.dressing_table, mb.low_dresser, mb.wardrobe_mbath_east, mb.washbasin_cabinet, mbath.exhaust_fan, mbath.mirror_cabinet, mbath.toilet, mbath.toilet_half_height_cabinet, mbath.towel_set, study.chair, study.desk, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south, study.seasonal_wardrobe_wall]
     acceptance_refs: [check_carp_cabinet]
     checks:
       - id: SCH-150-01
@@ -1980,11 +1982,11 @@ work_packages:
         - {id: COST-160-02, priority: P0, priority_name: 入住必需, priority_order: 2, name: 洗衣机, description: 记录型号、尺寸、进水、排水、插座、防水和阳台通风位置；没有可用旧洗衣机时列为一期必买, quantity_basis: 1台候选，待阳台复尺和确认是否一期采购, planned_cny: null, status: fit_pending}
         - {id: COST-160-03, priority: P0接口, priority_name: 做饭和橱柜接口必需, priority_order: 3, name: 燃气灶, description: 记录型号、开孔尺寸、燃气接口、电源和安装验收责任；必须在橱柜台面开孔前冻结, quantity_basis: 1台候选，待燃气条件确认, planned_cny: null, status: interface_pending}
         - {id: COST-160-04, priority: P0接口, priority_name: 做饭和橱柜接口必需, priority_order: 4, name: 吸油烟机, description: 记录型号、尺寸、烟管、止回阀、插座与橱柜安装边界；必须在吊柜和烟管施工前冻结, quantity_basis: 1台候选，待确认, planned_cny: null, status: interface_pending}
-        - {id: COST-160-05, priority: P0条件, priority_name: 无现成设备时入住必需, priority_order: 5, name: 燃气热水器（一期类别已确认）, description: "业主已确认一期按燃气热水器推进；设计模型暂记厨房西侧靠生活阳台玻璃幕墙的实体墙（墙体编号w_vrv_east，插座协调点sock_balcony_waterheater），这只是设计协调点，不是现场安装确认；仍需核对开发商或现有设备是否可用、天然气条件、实际安装墙面、容量、尺寸、排烟、冷凝水、给排水、专用电路和物业要求，现场条件未闭合前不得下单；2026-10-05（DEC-2026-10-05-R5）业主换选型号方向为海尔 KL7PRO（16L 水伺服增压静音，预算 2,600，价格线 ≤2,500 直接买 / >3,000 转 JM6S/JM6C），MK6/HWF Pro 转价值/下探备选，BLK-WATER-HEATER-SITE 未解除前不下单", quantity_basis: 1台候选，类别与型号方向已定、现场待核, planned_cny: 2600, status: selection_confirmed_site_pending}
-        - {id: COST-160-06, priority: P0确认, priority_name: 防尘与自动清洁, priority_order: 6, name: 云鲸JX超薄上下水版扫地机器人, description: "2026-11-02本PR由J6改JX超薄上下水版YJCC034（京东商品编号100237988935）；2026-11-03业主拍板JX取代J6为现行候选（非最终锁定）；2026-11-04业主拍板改专用机器人仓安装（DEC-2026-11-04-R3，推翻塞柜底+20mm顶余方案，DEC-2026-11-03-R1未闭环条件①②转化为新仓验收条件而非消解——封闭柜底无法开盖换尘袋，新仓须核：开盖可达/移出可断管拆接/清堵可达，对着仓位图与安装手册逐条核过才能关）：仓体与泊位几何以对象 gbath.vanity（vanity_layout：北端机器人仓区+南端抽屉区）及其 robot_bay 槽位挂载的 gbath.robot_dock 为准（DEC-2026-11-05-R5 定案布局并已落模型，取代 DEC-2026-11-04-R4 的居中格几何），本条目不复述任何柜体/仓位尺寸；2026-11-04业主官方核实基站尺寸410×433×280mm（产品规格）；下单前仍未闭环：仓位图一环已被 DEC-2026-11-05-R5 定案布局+官方手册取证取代（不再等图）；sock_gbath_robot 迁仓侧面、带开关后坐标待侧板深化（旧坐标不得用于下单）；J65 官方手册证实尘袋/清洁液在基站前面板后取放、全册无顶部开盖机构，「顶部开盖约25cm」前提已证伪（证伪记录见 materials.yaml 与 procurement.md），改为核验前面板拆装操作空间 + 整台断管后水平前拉路径（DEC-2026-11-05-R5 验收口径，安装现场预演前不得判通过）；订单SKU与上下水配件安装复核（DEC-2026-11-03-R1条件④，含排水接口选型——产品地漏方案 vs 项目墙排方案，机电既有方案不变：进水台盆三通、排水DEC-2026-09-09-R6墙排沉箱，调研报告地漏方案是产品选项、采纳前须核产品支持并登记推翻范围）；99元追加批复已于2026-11-04完成（DEC-2026-11-04-R2，关闭条件③），设备预算按3,099元业主确认、price_per_unit同步（materials.yaml），家电池与一期执行上限同步+99；2026-11-04晚主选：专用仓落台盆下开放格、正面可开启门板遮上半、水电走侧边、插座侧面带开关且基站1.5m内、托盘加溢水报警照留，紧包半嵌入草稿作废，预算3099元不变；2026-11-04晚复审修（PR #92 review）：顶部空高以盆底设计包络为准（几何见 gbath.vanity）、前方空地为保守值且量房实测为准、门板为可开启；门板防潮本批小红书未验证，托盘报警为验收核验项（standard与evidence已同步前面板取袋与整台前拉口径，安装现场预演前不得判通过）。成本对象归属（2026-11-06 issue #98 PR-8）：targets 登记 gbath.robot_dock（挂 gbath.vanity 的 robot_bay 槽位；柜体本体预算在 COST-100-02，不双计）；2026-11-27 干湿分离放弃：gbath.vanity 深 0.50→0.30m，robot_bay 槽位作废，gbath.robot_dock 改为独立墙锚落主走廊北墙（默认位，待业主定夺）；本条目中「仓体与泊位几何以 gbath.vanity 的 robot_bay 槽位为准」与「挂 gbath.vanity 的 robot_bay 槽位」两处口径作废；targets 仍为 gbath.robot_dock（设备本身），柜体本体预算仍在 COST-100-02，不双计", quantity_basis: "1台，现行候选=JX（业主2026-11-03拍板由J6改JX，非最终锁定）；预算3,099元业主2026-11-04确认（含¥99追加批复DEC-2026-11-04-R2）；专用机器人仓（DEC-2026-11-05-R5 定案，几何见 gbath.vanity / gbath.robot_dock）的电位与检修三项待 sock 侧板深化 + 安装现场预演核验（仓位图一环已被口头规格取代，不再等图）；2026-11-27：专用机器人仓（robot_bay）随干湿分离放弃作废，泊位默认落主走廊北墙，上下水走管与电位待业主定夺泊位后再定", targets: [gbath.robot_dock], planned_cny: 3099, status: budget_confirmed_site_pending}
+        - {id: COST-160-05, priority: P0条件, priority_name: 无现成设备时入住必需, priority_order: 5, name: 燃气热水器（一期类别已确认）, description: "业主已确认一期按燃气热水器推进；2026-12-03 冻结方向为海尔 KL7PRO 挂厨房西墙 w_kit_west 东脸（along=0.35、底 1.07m），模型已按冻结锚位实施；插座协调点与最终安装条件仍按 SKU/现场复核，这不是现场安装确认。仍需核对开发商或现有设备是否可用、天然气条件、实际安装墙面、容量、尺寸、排烟、冷凝水、给排水、专用电路和物业要求，现场条件未闭合前不得下单；2026-10-05（DEC-2026-10-05-R5）业主换选型号方向为海尔 KL7PRO（16L 水伺服增压静音，预算 2,600，价格线 ≤2,500 直接买 / >3,000 转 JM6S/JM6C），MK6/HWF Pro 转价值/下探备选，BLK-WATER-HEATER-SITE 未解除前不下单", quantity_basis: 1台候选，类别与型号方向已定、现场待核, planned_cny: 2600, status: selection_confirmed_site_pending}
+        - {id: COST-160-06, priority: P0确认, priority_name: 防尘与自动清洁, priority_order: 6, name: 云鲸JX超薄上下水版扫地机器人, description: "2026-11-02本PR由J6改JX超薄上下水版YJCC034（京东商品编号100237988935）；2026-11-03业主拍板JX取代J6为现行候选（非最终锁定）；2026-11-04业主拍板改专用机器人仓安装（DEC-2026-11-04-R3，推翻塞柜底+20mm顶余方案，DEC-2026-11-03-R1未闭环条件①②转化为新仓验收条件而非消解——封闭柜底无法开盖换尘袋，新仓须核：开盖可达/移出可断管拆接/清堵可达，对着仓位图与安装手册逐条核过才能关）：仓体与泊位几何以对象 gbath.vanity（vanity_layout：北端机器人仓区+南端抽屉区）及其 robot_bay 槽位挂载的 gbath.robot_dock 为准（DEC-2026-11-05-R5 定案布局并已落模型，取代 DEC-2026-11-04-R4 的居中格几何），本条目不复述任何柜体/仓位尺寸；2026-11-04业主官方核实基站尺寸410×433×280mm（产品规格）；下单前仍未闭环：仓位图一环已被 DEC-2026-11-05-R5 定案布局+官方手册取证取代（不再等图）；sock_gbath_robot 迁仓侧面、带开关后坐标待侧板深化（旧坐标不得用于下单）；J65 官方手册证实尘袋/清洁液在基站前面板后取放、全册无顶部开盖机构，「顶部开盖约25cm」前提已证伪（证伪记录见 materials.yaml 与 procurement.md），改为核验前面板拆装操作空间 + 整台断管后水平前拉路径（DEC-2026-11-05-R5 验收口径，安装现场预演前不得判通过）；订单SKU与上下水配件安装复核（DEC-2026-11-03-R1条件④，含排水接口选型——产品地漏方案 vs 项目墙排方案，机电既有方案不变：进水台盆三通、排水DEC-2026-09-09-R6墙排沉箱，调研报告地漏方案是产品选项、采纳前须核产品支持并登记推翻范围）；99元追加批复已于2026-11-04完成（DEC-2026-11-04-R2，关闭条件③），设备预算按3,099元业主确认、price_per_unit同步（materials.yaml），家电池与一期执行上限同步+99；2026-11-04晚主选：专用仓落台盆下开放格、正面可开启门板遮上半、水电走侧边、插座侧面带开关且基站1.5m内、托盘加溢水报警照留，紧包半嵌入草稿作废，预算3099元不变；2026-11-04晚复审修（PR #92 review）：顶部空高以盆底设计包络为准（几何见 gbath.vanity）、前方空地为保守值且量房实测为准、门板为可开启；门板防潮本批小红书未验证，托盘报警为验收核验项（standard与evidence已同步前面板取袋与整台前拉口径，安装现场预演前不得判通过）。成本对象归属（2026-11-06 issue #98 PR-8）：targets 登记 gbath.robot_dock（挂 gbath.vanity 的 robot_bay 槽位；柜体本体预算在 COST-100-02，不双计）；2026-11-27 干湿分离放弃：gbath.vanity 深 0.50→0.30m，robot_bay 槽位作废，gbath.robot_dock 改为独立墙锚落主走廊北墙（默认位，待业主定夺）；本条目中「仓体与泊位几何以 gbath.vanity 的 robot_bay 槽位为准」与「挂 gbath.vanity 的 robot_bay 槽位」两处口径作废；targets 仍为 gbath.robot_dock（设备本身），柜体本体预算仍在 COST-100-02，不双计", quantity_basis: "1台，现行候选=JX（业主2026-11-03拍板由J6改JX，非最终锁定）；预算3,099元业主2026-11-04确认（含¥99追加批复DEC-2026-11-04-R2）；2026-12-03 泊位冻结厨房西北柜东端并北移使柜门齐平，电位/上下水/官方勘测待核", targets: [gbath.robot_dock], planned_cny: 3099, status: budget_confirmed_site_pending}
         - {id: COST-160-07, priority: P2, priority_name: 明确留到二期, priority_order: 99, name: 二期家电排除项, description: "干衣机和净水设备不从一期16,099元家电额度重复扣款，除非业主书面调整阶段（洗碗机已按 2026-11-02 对调进一期，不再属本排除项）", quantity_basis: 排除清单, planned_cny: 0, status: excluded_to_phase_2}
         - {id: COST-160-08, priority: P2, priority_name: 明确留到二期, priority_order: 99, name: 嵌入式微蒸烤一体机, description: "2026-11-02 一二期对调退至二期（见 phase-2 P2-170；一期 ¥4,000 slot 由洗碗机 COST-160-09 占用）。原定标方向（DEC-2026-10-05-R4）：美的 GC5（TR850E-TSBC00，55L，微/蒸/烤/空气炸四合一，变频微波+双孔直喷+上下管热风，额定 3200W，机身 595×565×454mm）；官方现价 4,199（2026-10-05 页面观察，非成交价），目标 ≤3,800、封顶 4,200；同档竞品比价未做；电气需 16A/2.5mm² 专用回路（GB 55038 7.4.4），嵌位（600 宽高柜段）与点位随二期橱柜方案冻结后落，台面/高柜开孔前必须定型号；专用回路 dedicated_kitchen_oven 为候选第 21 路（现 20 路），B 路线管预埋时机未定（#152）", quantity_basis: 1台，业主定标方向、嵌位待设计, planned_cny: 0, status: excluded_to_phase_2}
-        - {id: COST-160-09, priority: P1, priority_name: 业主定标生活电器, priority_order: 8, name: 洗碗机（嵌入式）, description: "2026-11-02 一二期对调进一期（#152），占用原 GC5 的一期 ¥4,000 slot，超 ¥4,000 部分需另批；嵌位（水槽旁柜内）与专用回路 dedicated_kitchen_dishwasher 随橱柜方案冻结，插座 sock_kitchen_dishwasher 坐标待量房；型号未选", quantity_basis: 1台，待选型, planned_cny: 4000, status: candidate}
+        - {id: COST-160-09, priority: P1, priority_name: 业主定标生活电器, priority_order: 8, name: 洗碗机（嵌入式）, description: "2026-11-02 一二期对调进一期（#152），占用原 GC5 的一期 ¥4,000 slot，超 ¥4,000 部分需另批；2026-12-03 冻结留在 kitchen.countertop_bridge 桥位预留，位于西北水槽柜以东；进水/排水/专电与最终SKU开孔、门板开启包络待橱柜深化", quantity_basis: 1台，待选型, planned_cny: 4000, status: candidate}
     duration_workdays: {min: 2, max: 4}
     dependencies: [PKG-110, PKG-120, PKG-125, PKG-135]
     readiness: blocked
@@ -2074,6 +2076,454 @@ work_packages:
 
 audit_log:
   status: empty
+  decision_record_note: decision_records 只记录授权、范围与口径修正，不是验收结果；records 仍只收验收检查，当前为空。
+  decision_records:
+    - id: DEC-LOG-20261202-KITCHEN-SERVICES
+      recorded_at: '2026-12-02'
+      owner: 业主
+      authority: 2026-12-02 本阶段任务书（业主决定）
+      scope: 记录与口径冻结；不改模型配置、生成物，不提交或推送
+      status: frozen
+      implementation_status: implemented_uncommitted
+      implementation_update: 2026-12-03 厨房布局与 MEP 已实施；本条保留 2026-12-02 授权原貌，当前状态以本条 update 与后续审计条目为准。
+      decisions:
+        - id: kitchen-sink-north-west-west-end
+          statement: 洗手台定位于厨房西北柜西端。
+        - id: robot-north-west-east-end
+          statement: 机器人泊位定位于厨房西北柜东端，并北移，使柜门齐平。
+        - id: dishwasher-bridge-reserve
+          statement: 洗碗机留在 kitchen.countertop_bridge 桥位预留。
+        - id: booster-pump-north-east-cabinet
+          statement: 增压泵与预留插座定位于厨房东北柜内，只预留、不安装。
+        - id: water-heater-kl7pro-west-wall
+          statement: 燃气热水器按 KL7PRO 方向挂厨房西墙 w_kit_west 东脸。
+        - id: w-vrv-east-restored-solid
+          statement: w_vrv_east 恢复实体墙，不再按待拆墙处理。
+      supersedes:
+        - 前段 round/控制源中的热水器南墙东垛、泵与插座西北柜、机器人西北柜西端/客卫旧位、洗手台东北柜旧位。
+        - survey 中 w_kit_west_part 的派生 demolish 误标；原始 PDF 保留，量房事实更正为 solid。
+      accepted_risks:
+        - id: robot-stove-distance
+          statement: 机器人泊位离灶台约 1.7m，由业主接受。
+          approximate_distance_m: 1.7
+          status: owner_accepted
+          owner: 业主
+          excludes: [最终安装许可, 燃气安全验收, 现场复尺结论]
+      survey_evidence:
+        - path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          page: 1
+          sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+        - path: survey/701_survey_20261126.pdf
+          page: 1
+          sha256: 9cfdeec063cecb4c80c5242d40cefc448bf2ab33734498ff529985298367ab14
+      synced_files:
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - survey/701_plan_reference.yaml
+        - survey/701_plan_reference_map.yaml
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+      model_sync: implemented_uncommitted
+    - id: DEC-LOG-20261203-KITCHEN-APPLIANCE-CABINET
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 本阶段任务书（业主决定）
+      scope: recording_and_freeze_only；仅清理已撤销的北平台浅柜实现，不新增模型几何或电器柜对象
+      status: frozen
+      implementation_status: implemented_uncommitted
+      implementation_update: 2026-12-03 电器柜与厨房布局/MEP 已实施；北平台浅柜已由口袋门电器柜替代，本条保留原授权范围，当前状态以本 update 与后续审计条目为准。
+      decisions:
+        - id: kitchen-sink-north-west-west-end
+          statement: 洗手台定位于厨房西北柜西端。
+        - id: robot-north-west-east-end
+          statement: 机器人泊位定位于厨房西北柜东端，并北移，使柜门齐平。
+        - id: dishwasher-bridge-reserve
+          statement: 洗碗机留在 kitchen.countertop_bridge 桥位预留。
+        - id: booster-pump-north-east-cabinet
+          statement: 增压泵与预留插座定位于厨房东北柜内，只预留、不安装。
+        - id: water-heater-kl7pro-west-wall
+          statement: 燃气热水器按 KL7PRO 方向挂厨房西墙 w_kit_west 东脸。
+        - id: w-vrv-east-restored-solid
+          statement: w_vrv_east 恢复实体墙，不再按待拆墙处理。
+        - id: pocket-door-appliance-cabinet
+          statement: 电器柜贴厨房西墙南段、面朝东，柜背兼作口袋门遮挡，不单独设隔板；功能为饭煲/微波炉/收纳，无电视；建议 600×350×2000mm，尺寸标 inferred/site_pending。
+          object_id: kitchen.pocket_door_appliance_cabinet
+          cost_component: COST-150-13
+      supersedes:
+        - 北平台浅柜对象、类型、recipe、专项测试及其派生的外机前方净距风险记录全部撤销；COST-150-13 改 targets=[kitchen.pocket_door_appliance_cabinet]。
+        - U 形 pocket_cabinet_kitchen、appliance_module 单对象派生方案与独立薄隔板方案均作废；最终改为西墙普通电器柜柜背遮挡口袋门。
+        - 前段记录中的热水器南墙东垛、泵与插座西北柜、机器人西北柜西端/客卫旧位、洗手台东北柜旧位。
+        - survey 中 w_kit_west_part 的派生 demolish 误标；原始 PDF 保留，量房事实更正为 solid。
+      accepted_risks:
+        - id: robot-stove-distance
+          statement: 机器人泊位离灶台约 1.7m，由业主接受。
+          approximate_distance_m: 1.7
+          status: owner_accepted
+          owner: 业主
+          excludes: [最终安装许可, 燃气安全验收, 现场复尺结论]
+      survey_evidence:
+        - path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          page: 1
+          sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+        - path: survey/701_survey_20261126.pdf
+          page: 1
+          sha256: 9cfdeec063cecb4c80c5242d40cefc448bf2ab33734498ff529985298367ab14
+      synced_files:
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - survey/701_plan_reference.yaml
+        - survey/701_plan_reference_map.yaml
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - config/house.yaml
+        - config/design-rules.yaml
+        - config/spatial-validation.yaml
+        - config/verify-rules.yaml
+        - shared/types.ts
+        - shared/render/FixtureFactory.ts
+        - tests/server/cost-by-object.test.ts
+        - tests/server/package-scope.test.ts
+      generated_files: current_values_and_iteration_index_regenerated; dressing_map_regenerated
+      model_sync: implemented_uncommitted
+    - id: DEC-LOG-20261203-DOC-AUDIT-CORRECTIONS
+      recorded_at: '2026-12-03'
+      owner: AI 会话
+      authority: 2026-12-03 文档/记录审计任务书
+      scope: documentation_and_record_corrections_only；不改模型配置、MEP路线、几何测试或任何金额
+      status: recorded
+      implementation_status: layout_and_mep_implemented_uncommitted
+      corrections:
+        - id: heater-wall
+          previous: round/procurement 将热水器冻结墙写成 w_vrv_east
+          current: kitchen.water_heater 已按 w_kit_west 东脸、along=0.35、底高1.07m实施
+        - id: shallow-cabinet-replacement
+          previous: north_platform.shallow_cabinet 占用 COST-150-13
+          current: 浅柜撤销；电器柜恢复为普通 placed 对象，最终贴西墙并以柜背遮挡口袋门
+        - id: appliance-cabinet-west-end
+          previous: 电器柜置于口袋门北侧东端，北面距灶台柜仅 20mm、东缘侵入东墙 70mm，柜门缺少操作站位
+          current: 业主 2026-12-03 纠正为口袋门北侧西端、口袋柜东侧；bbox x[8.2005,8.8005] z[0.995,1.345]，柜背贴墙，西缘净距 49.5mm、北面净距 1.54m，插座与 rough-in 随家具锚迁移
+        - id: appliance-cabinet-merged
+          previous: 电器模块与口袋柜之间有49.5mm间隙，外观为两个柜体
+          current: 业主2026-12-03确认合并；电器模块西移49.5mm，bbox x[8.151,8.751] z[0.995,1.345]，西缘与口袋柜东完成面零间隙，口袋门叠收仓保留；插座与rough-in移至x=8.451；COST-150-13描述覆盖组合柜（target仍为电器模块），口袋柜由PKG-150 overlay scope覆盖
+        - id: pocket-cabinet-single-object
+          previous: 口袋柜与电器柜仍是两个稳定对象，视觉合并但身份/碰撞/成本分开
+          current: 业主明确一个柜两个功能区；独立电器柜furnishing删除，电器位改为pocket_cabinet_kitchen:appliance_module派生部件；插座锚定该派生电器位，COST-150-13 targets=[pocket_cabinet_kitchen]，DXF从同一解算器派生A-FURN
+        - id: pocket-screen-and-normal-cabinet
+          previous: U形口袋柜+派生电器位的单对象方案仍显得臃肿，且“口袋柜”术语错误
+          current: 业主纠正构造逻辑：pocket_screen_kitchen薄隔板只遮挡门扇，东侧恢复普通电器柜kitchen.pocket_door_appliance_cabinet；插座/成本/碰撞重新归属普通柜，薄隔板归PKG-090
+        - id: west-wall-cabinet-hides-pocket
+          previous: 薄隔板+东侧普通电器柜仍让柜子离开西墙，且隔板并非必要
+          current: 业主最终确认：删除独立隔板，电器柜贴w_vrv_east东脸、面朝东，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]；柜背兼作口袋门遮挡，插座随柜锚迁移
+        - id: balcony-door
+          previous: d_kit_balc 被误记为不存在并取消采购
+          current: 恢复 820×2000mm、北端合页、外开朝西南的采购询价项
+        - id: pocket-door
+          previous: 3.6×2.55m / 9.18㎡
+          current: 2.785×2.555m / 7.1157㎡，四扇西侧口袋叠收
+        - id: fridge-location
+          previous: 厨房东墙约700mm槽位叙事
+          current: living_dining 客餐厅西侧、w_gbath_east 东脸概念位
+        - id: outdoor-coordinate-and-socket
+          previous: 外机 z=-0.75；插座沿位0.4875/z=-0.8275；C32A+4.0mm²旧提议
+          current: 外机 (6.60,-0.8275)；sock_vrf_outdoor_a2 暂挂 w_kit_west 东脸沿位0.95/z=-0.365/h=1.60；220V单相/C40A/3×10mm²
+        - id: counts
+          previous: MODEL-PKG-150 注释64、cost-by-object placed说明65、dressing-map 旧HEAD数90
+          current: MODEL-PKG-150 与 placed 均67；dressing-map 生成器按当前 config/house.yaml 实算为91。任务要求的90与现行源冲突，未伪造降数；需模型维护者确认是否应删一件 furnishings。
+      validation:
+        focused_doc_round_package_gates: PASS
+        full_verify_mep: 46 existing errors / 本次实算230 warnings；治理台账按任务要求保留232的结构化计数，差异由MEP维护者收口；不扩基线、不在本任务修复
+        out_of_scope_failures:
+          - verify:schedule：控制源合法，7个生成视图提示 schedule:render。
+          - verify:facts：3条既有柜体量parity不一致（5.21/5.19、3.9646/3.9474、4.61/4.59）。
+          - mep-guidance-baseline：guidance envelope 158 vs 实算156、台账 route_furniture_collision 3 vs 实算1、verify:facts 非0。
+        browser_evidence: NOT_RUN
+        independent_double_review: NOT_RUN
+        delivery_ready: false
+      site_pending:
+        - 电器柜建议尺寸、专用电位高度/回路与柜体深化。
+        - 热水器实物尺寸、沿位/标高、燃气/排烟/给排水/专电。
+        - 外机最终落位、正式配电图、平台侧出墙/硬接线与合同机型手册匹配。
+        - 增压泵SKU、柜内检修与激活条件。
+      monetary_values_changed: false
+      synced_files:
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - docs/design-iterations/INDEX.yaml
+        - docs/CURRENT-VALUES.md
+        - docs/dressing-map.md
+        - docs/mep-construction-guidance.md
+        - docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+        - schedule/procurement.md
+        - schedule/phase-1/control.yaml
+        - scripts/docs/current-values-render.ts
+        - tests/server/cost-by-object.test.ts
+    - id: DEC-LOG-20261203-POCKET-SCREEN-TOPFILLER
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主复核与批准的实施计划
+      scope: 西墙电器柜外观通顶与口袋门独立固定遮挡；不改平面摆位、插座锚点与MEP路由
+      status: superseded
+      superseded_by: DEC-LOG-20261203-POCKET-DOOR-OPEN
+      implementation_status: superseded_by_owner_choice
+      decisions:
+        - id: appliance-cabinet-body-plus-top-filler
+          statement: 电器柜保持2.0m柜体，增加0.495m固定顶封，总高2.495m，按2.50m吊顶留5mm竣工缝；外观通顶但内部结构不重新设计。
+        - id: independent-pocket-door-concealment
+          statement: 新增 pocket_door_concealment_kitchen 18mm C形固定挡板，高2.50m、木色#b79e7c，遮挡口袋门；不做口袋柜，不并入电器柜。
+      supersedes:
+        - west-wall-cabinet-pocket-door-concealment-20261203 的“柜背遮挡口袋门”口径与2.0m最终外观。
+      object_ownership:
+        - object_id: kitchen.pocket_door_appliance_cabinet
+          package: PKG-150
+          model_package: MODEL-PKG-150
+          cost_component: COST-150-13
+        - object_id: pocket_door_concealment_kitchen
+          package: PKG-090
+          model_package: MODEL-PKG-090
+          cost_component: COST-090-03
+      validation:
+        targeted_tests: PASS_109_109
+        typecheck: PASS
+        app_tests: PASS_979_979
+        verify_penetration: PASS_0_ERROR_2_WARNING
+        ci_verify_all: PASS_BASELINE
+        full_server: FAIL_6_UNRELATED_CONCURRENT_OR_EXISTING
+        ci_test_server: FAIL_10_BASELINE_OUTSIDE_UNRELATED
+        browser_evidence: PASS_FOUR_VIEWS
+        browser_manifest: tmp/capture/pocket-screen-topfiller-20261203/manifest.json
+        delivery_ready: false
+      site_pending:
+        - 电器柜与挡板现场复尺、门型轨道/把手实际厚度、木饰面收口与柜体深化。
+      monetary_values_changed: false
+      synced_files:
+        - config/house.yaml
+        - config/model/envelope/openings.yaml
+        - config/model-package-links.yaml
+        - config/anti-penetration.yaml
+        - shared/render/FixtureFactory.ts
+        - shared/render/SceneBuilder.ts
+        - shared/types.ts
+        - server/overlay-merge.ts
+        - schedule/phase-1/control.yaml
+        - schedule/phase-scope.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/pocket-door-appliance-cabinet.test.ts
+        - tests/server/package-scope.test.ts
+        - tests/server/shared/scene-builder.test.ts
+        - tests/server/overlay-merge.test.ts
+    - id: DEC-LOG-20261203-POCKET-DOOR-OPEN
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主选定“外侧完全开放”
+      scope: 撤销独立口袋门固定挡板；保留西墙电器柜2.0m柜体+0.495m顶封
+      status: frozen
+      implementation_status: implemented_uncommitted_visual_confirmed_not_site_accepted
+      decisions:
+        - id: pocket-door-fully-open
+          statement: 口袋门外侧完全开放，不设遮挡板；门扇叠收区直接外露，需要时从洞口拉出使用。门洞两侧最终不加门套或封边。
+        - id: appliance-cabinet-top-filler-retained
+          statement: 电器柜2.0m柜体+0.495m固定顶封、总高2.495m的口径不变。
+      supersedes:
+        - DEC-LOG-20261203-POCKET-SCREEN-TOPFILLER 的独立固定挡板部分。
+      object_ownership:
+        - object_id: kitchen.pocket_door_appliance_cabinet
+          package: PKG-150
+          model_package: MODEL-PKG-150
+          cost_component: COST-150-13
+      validation:
+        targeted_tests: PASS_108_108
+        typecheck: PASS
+        app_tests: PASS_979_979
+        verify_penetration: PASS_0_ERROR_2_WARNING
+        ci_verify_all: FAIL_3_BASELINE_OUTSIDE_UNRELATED
+        full_server: FAIL_40_UNRELATED_CONCURRENT
+        schedule_render: FAIL_UNRELATED_WALL_TILE_PARITY
+        browser_evidence: PASS_FOUR_VIEWS
+        browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+        delivery_ready: false
+      site_pending:
+        - 电器柜现场复尺与柜体深化；口袋门轨道、把手和日常开合维护。
+      monetary_values_changed: false
+      synced_files:
+        - config/model/envelope/openings.yaml
+        - config/model-package-links.yaml
+        - config/anti-penetration.yaml
+        - shared/types.ts
+        - shared/render/SceneBuilder.ts
+        - server/overlay-merge.ts
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/pocket-door-appliance-cabinet.test.ts
+        - tests/server/package-scope.test.ts
+        - tests/server/shared/scene-builder.test.ts
+        - tests/server/overlay-merge.test.ts
+    - id: DEC-LOG-20261203-POCKET-DOOR-JAMB-CASINGS
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主按图确认“门洞两侧封边”
+      scope: 为厨房口袋门门洞增加左右固定封边；不恢复口袋门遮挡板，不改电器柜、插座与MEP
+      status: superseded
+      superseded_by: DEC-LOG-20261203-POCKET-DOOR-WOOD-CASING
+      implementation_status: superseded_by_visible_wood_casing
+      decisions:
+        - id: pocket-door-jamb-casings
+          statement: 门洞左右两侧各设50mm宽、205mm深封边，覆盖墙厚；中间洞口净宽与口袋门开合不变。
+      supersedes:
+        - DEC-LOG-20261203-POCKET-DOOR-OPEN 中“无任何封边”的解释；外侧开放与无遮挡板口径保持不变。
+      object_ownership:
+        - opening_id: kitchen_dining_sliding_door
+          package: PKG-090
+          model_package: MODEL-PKG-090
+          note: 封边是门洞对象属性，不新增对象或成本组件。
+      validation:
+        targeted_tests: PASS_68_68
+        typecheck: PASS
+        app_tests: PASS_981_981
+        verify_penetration: PASS_0_ERROR_2_WARNING
+        export_dxf: PASS
+        export_plan_dims: FAIL_UNRELATED_ZERO_LENGTH_WALL
+        ci_verify_all: FAIL_1_BASELINE_OUTSIDE_SCHEDULE
+        browser_evidence: PASS_FIVE_VIEWS
+        browser_manifest: tmp/capture/pocket-door-jamb-casings-20261203/manifest.json
+        delivery_ready: false
+      site_pending:
+        - 门套/封边现场收口与门扇轨道实际厚度复核。
+      monetary_values_changed: false
+      synced_files:
+        - config/layout/model-geometry.yaml
+        - config/model/envelope/openings.yaml
+        - config/anti-penetration.yaml
+        - shared/types.ts
+        - opening-casing helper（已删除，不保留可执行路径）
+        - shared/door-swing.ts
+        - shared/render/SceneBuilder.ts
+        - shared/render/layout-bounds.ts
+        - shared/dxf/project-dxf.ts
+        - shared/plan/floor-plan.ts
+        - server/layout-resolver.ts
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/layout-resolver.test.ts
+        - tests/server/pocket-door-appliance-cabinet.test.ts
+        - tests/server/project-dxf-readability.test.ts
+        - tests/server/floor-plan.test.ts
+    - id: DEC-LOG-20261203-POCKET-DOOR-WOOD-CASING
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主选定“木色可见门套”
+      scope: 将平齐封边改为60×20mm木色可见门套，外挑10mm、内缘外移20mm，墙两侧均设
+      status: superseded
+      superseded_by: DEC-LOG-20261203-POCKET-DOOR-NO-CASING
+      implementation_status: superseded_by_owner_final_no_casing
+      decisions:
+        - id: pocket-door-wood-casing-visible
+          statement: 门套宽60mm、厚20mm、外挑10mm、内缘距洞口边20mm，木色#b79e7c；中间洞口与口袋门开合不变。
+      supersedes:
+        - DEC-LOG-20261203-POCKET-DOOR-JAMB-CASINGS 的50×205mm平齐封边。
+      object_ownership:
+        - opening_id: kitchen_dining_sliding_door
+          package: PKG-090
+          model_package: MODEL-PKG-090
+          note: 门套是门洞对象属性，不新增对象或成本组件。
+      validation:
+        targeted_tests: PASS_68_68
+        typecheck: PASS
+        app_tests: PASS_981_981
+        verify_penetration: PASS_0_ERROR_2_WARNING
+        export_dxf: PASS
+        browser_evidence: PASS_FOUR_VIEWS
+        browser_manifest: tmp/capture/pocket-door-wood-casing-20261203/manifest.json
+        delivery_ready: false
+      site_pending:
+        - 门套现场收口与门扇轨道实际厚度复核。
+      monetary_values_changed: false
+      synced_files:
+        - config/layout/model-geometry.yaml
+        - config/model/envelope/openings.yaml
+        - config/anti-penetration.yaml
+        - shared/types.ts
+        - opening-casing helper（已删除，不保留可执行路径）
+        - shared/render/SceneBuilder.ts
+        - shared/render/layout-bounds.ts
+        - shared/dxf/project-dxf.ts
+        - shared/plan/floor-plan.ts
+        - server/layout-resolver.ts
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/layout-resolver.test.ts
+        - tests/server/pocket-door-appliance-cabinet.test.ts
+        - tests/server/project-dxf-readability.test.ts
+        - tests/server/floor-plan.test.ts
+    - id: DEC-LOG-20261203-POCKET-DOOR-NO-CASING
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主最终撤销门套
+      scope: 撤销所有门套/封边，口袋门外侧完全开放；保留电器柜顶封、插座与MEP
+      status: frozen
+      implementation_status: implemented_uncommitted_visual_confirmed_not_site_accepted
+      decisions:
+        - id: pocket-door-no-casing-final
+          statement: 口袋门外侧完全开放，不加门套、封边或固定挡板；门扇叠收区直接外露。
+      supersedes:
+        - DEC-LOG-20261203-POCKET-DOOR-WOOD-CASING
+        - DEC-LOG-20261203-POCKET-DOOR-JAMB-CASINGS
+      validation:
+        targeted_tests: PASS_64_64
+        typecheck: PASS
+        browser_evidence: PASS_FOUR_VIEWS
+        browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+        delivery_ready: false
+      monetary_values_changed: false
+      synced_files:
+        - config/layout/model-geometry.yaml
+        - config/model/envelope/openings.yaml
+        - config/anti-penetration.yaml
+        - shared/types.ts
+        - shared/render/SceneBuilder.ts
+        - shared/render/layout-bounds.ts
+        - shared/dxf/project-dxf.ts
+        - shared/plan/floor-plan.ts
+        - server/layout-resolver.ts
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/layout-resolver.test.ts
+        - tests/server/pocket-door-appliance-cabinet.test.ts
+        - tests/server/project-dxf-readability.test.ts
+        - tests/server/floor-plan.test.ts
+    - id: DEC-LOG-20261203-POCKET-DOOR-CONCEALED-HEADER
+      recorded_at: '2026-12-03'
+      owner: 业主
+      authority: 2026-12-03 业主选择“隐藏顶轨”；剩余黑条经射线检测定位为 d_kit_balc 过梁后，按同一视觉意图隐藏
+      scope: 隐藏厨房口袋门顶轨、洞口上框与过梁；同步隐藏生活阳台门上框/过梁，保留两侧门框、门扇、西墙电器柜与无门套口径
+      status: frozen
+      implementation_status: implemented_uncommitted_visual_confirmed_not_site_accepted
+      extends: DEC-LOG-20261203-POCKET-DOOR-NO-CASING
+      decisions:
+        - id: pocket-door-concealed-header
+          statement: 口袋门顶轨、洞口上框和过梁藏入吊顶；d_kit_balc 上框/过梁同步隐藏，左右侧框与门扇保留。
+      validation:
+        targeted_tests: PASS_67_67
+        typecheck: PASS
+        app_tests: PASS_981_981
+        verify_penetration: PASS_0_ERROR_2_WARNING
+        export_dxf: PASS
+        gate_visual: CLEAR
+        browser_evidence: PASS_FOUR_VIEWS
+        browser_manifest: tmp/capture/pocket-door-hidden-top-20261203/manifest.json
+        delivery_ready: false
+      monetary_values_changed: false
+      synced_files:
+        - config/layout/model-geometry.yaml
+        - config/model/envelope/openings.yaml
+        - shared/types.ts
+        - server/layout-resolver.ts
+        - shared/render/SceneBuilder.ts
+        - schedule/phase-1/control.yaml
+        - schedule/procurement.md
+        - docs/design-iterations/doujia-alignment-20261202/round.yaml
+        - tests/server/pocket-door-appliance-cabinet.test.ts
   record_schema:
     required: [id, package_id, check_id, status, checked_at, checked_by, evidence, check_spec_sha256, project_data_sha256]
     status_values: [pending, passed, failed, not_applicable]

@@ -8,6 +8,7 @@ import { endpointSourcesFromFacts, MepCoordinationSchema, parseMepCoordination, 
 import { lintMepCoordination, type MepLintLayoutContext } from '../../shared/mep-hvac-lint.js';
 import type { FurnishingsYaml, ProjectRenderFacts, ResolvedLayout, VertexLayoutYaml } from '../../shared/types.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
+import { parseOverlayFiles } from '../../server/overlay-merge.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 
@@ -23,8 +24,7 @@ const config = parseMepCoordination(readFileSync('config/mep-hvac-coordination.y
 // 二阶段 S1 起家具宿主索引须走 buildPlacementIndexes 统一解算：anchor 家具无手写 x/z，
 // 直读 x/z 的 pointMountHostIndex 会把它静默排除，锚定点位随即断引用。
 const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
-const { mountHosts: realMountHosts } = buildPlacementIndexes({
-  geometry: { walls: realLayout.walls },
+const { mountHosts: realMountHosts } = buildPlacementIndexes({ geometry: { walls: realLayout.walls },
   furnishings: house.furnishings ?? {},
 });
 const sources = endpointSourcesFromFacts(
@@ -101,6 +101,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 // 不参与断言；两条均为 2026-11-14 实测现值。）
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
+  { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
   { routeId: 'condensate-living-dining-trunk', furnitureId: 'gbath.vanity', note: '穿入约 0.89m；需求路线，包络桶' },
   // 2026-11-28 业主裁定 A4：主卧热水支管改走通顶柜下地面垫层、到龙头处再竖直上来，
   // water-hot-water-mbath-requirement ↔ mb.full_height_cabinet 穿入约 0.85m 的登记随旧斜升走法删除。
@@ -232,8 +233,8 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（139 条，2026-11-27 实测；新增路线须显式登记，删除不使测试变红）。
-// 2026-11-27 PR #270：机器人泊位上下水补 2 条（water-robot-dock-supply / drain-robot-dock-to-riser），137→139。
+// 路线 id 登记集（140 条，2026-12-03 电器柜 rough-in；新增路线须显式登记，删除不使测试变红）。
+// 2026-12-03：补 strong-power-kitchen-appliance-cabinet，139→140。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-main', 'strong-ac-living', 'strong-ac-dining', 'strong-ac-master',
   'strong-ac-parent', 'strong-ac-child', 'strong-ac-study', 'strong-ac-outdoor',
@@ -244,7 +245,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-robot', 'strong-power-living-curtain',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
-  'strong-power-kitchen', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
+  'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
   'weak-main-living', 'weak-master', 'weak-parent', 'weak-study',
   'weak-gateway', 'weak-ap', 'water-master-bath', 'drain-master-bath',
   'water-guest-bath', 'drain-guest-bath', 'water-balcony', 'drain-balcony',
@@ -311,7 +312,8 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 箱底出线竖直下引段随强电箱/竖井北移（z 2.43→2.01）进入餐厅北服务带
   // ceiling_dining_north_band footprint，属已登记①类竖直下引末点同类残留；
   // 上限同步抬至实测值，见 facts.yaml 本契约注释链与 guidance §0）。
-  ceiling_clearance_unverified: 28,
+  // 2026-12-02 独立复核修复：热水器强电下引段进入餐厅北服务带，28→29。
+  ceiling_clearance_unverified: 29,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -320,7 +322,8 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   penetration_door_clearance: 23,
   shear_wall_penetration: 6,
-  shear_wall_parallel_route: 3,
+  // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
+  shear_wall_parallel_route: 5,
   route_insulation_unverified: 7,
   inline_endpoint_without_point_anchor: 6,
 };
@@ -374,18 +377,20 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 // 共享上限同步抬至 77。
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
-  route_overlap: 76,
+  // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
+  route_overlap: 82,
   route_clearance_unverified: 24,
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
-  route_overlap_declared_trunk: 16,
+  // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
+  route_overlap_declared_trunk: 15,
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
-  // 2026-12-03 儿童房书桌移北墙：strong-power-child 新增 bedroom_nw_north_bay 声明穿越，9→10。
-  bay_sill_crossing_declared: 10,
+  bay_sill_crossing_declared: 9,
   reference_constraint_uncertain: 11,
   nonphysical_route: 11,
-  route_not_orthogonal: 3,
+  // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
+  route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
   supply_return_overlap: 1,
   unsupported_span: 1,
@@ -477,8 +482,8 @@ test('real MEP configuration lints without false errors and reports warnings str
   assert.ok(result.warnings.some((issue) => issue.code === 'supply_return_overlap'));
   assert.ok(result.warnings.some((issue) => issue.code === 'nonphysical_route'));
   const balcony = config.routes.find((r) => r.id === 'drain-balcony')!;
-  assert.equal(balcony.from_height, 0.60);
-  assert.equal(balcony.to_height, 0.586); // DEC-2026-10-06-R1：洗衣机改向专用墙排→阳台立管（不通地漏），2% 坡回算 0.014/0.70m，单调非升
+  assert.equal(balcony.from_height, 0.6085); // 2026-12-02 洗烘南移后正交两段1.1245m，2%坡需22.49mm落差
+  assert.equal(balcony.to_height, 0.586);
 });
 
 test('missing power relation remains a coverage finding without an equivalent endpoint route', () => {

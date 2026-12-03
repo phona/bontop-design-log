@@ -103,6 +103,15 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.match(String(d19.tracking_note), /二期启动/);
   });
 
+  it('COST-150-13 targets = 口袋门隔板旁普通电器柜（模型已同步），金额保持 null', () => {
+    const {pkg, component} = componentOf('COST-150-13');
+    assert.equal(pkg.id, 'PKG-150');
+    assert.deepEqual(component.targets, ['kitchen.pocket_door_appliance_cabinet']);
+    assert.equal(component.planned_cny, null);
+    assert.equal(component.status, 'selection_pending');
+    assert.ok(!pkg.targets.includes('north_platform.shallow_cabinet'));
+  });
+
   it('对象 → 工作包走 OBJECT_ID_SOURCES 通道（与 3D 高亮/反查同源）：gbath.vanity→PKG-050/100、gbath.robot_dock→PKG-160', () => {
     // 2026-11-10（issue #191 Codex blocking）：check_plumb_external_vanity_waterproof 的
     // 被验柜体 gbath.vanity 按 id 纳入 MODEL-PKG-050 的 scope（防水验收要按柜内布局核托盘/
@@ -181,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 43 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 44 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -193,6 +202,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // targets 与 MODEL-P2-100 进归属）；主卫镜柜与马桶后半高柜暂无包链接与成本项，不进归属。
     // 2026-12-02 晚：44 → 43——北墙衣柜 2 段按拆改拆除（−2），新增主卫东墙单段衣柜（+1，
     // 经 COST-150-01 targets 与 MODEL-P2-100 进归属）。
+    // 2026-12-03：43 → 44——口袋门电器柜经 COST-150-13 targets 与 MODEL-PKG-150 进归属；随后单柜化为 pocket_cabinet_kitchen overlay，数量不变。
+    // 口袋柜是 overlay，不走本报表的 furnishings inventory；包高亮反查由 package-scope 专项覆盖。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.dryer',
@@ -213,6 +224,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.countertop_bridge',
       'kitchen.dishwasher',
       'kitchen.gas_stove',
+      'kitchen.pocket_door_appliance_cabinet',
       'kitchen.range_hood',
       'kitchen.sink',
       'kitchen.water_heater',
@@ -295,7 +307,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 59→62（−1+4），未绑定 62−46=16 件。
     // 2026-12-02 晚：46 → 45 件——北墙衣柜 2 段退役（−2），主卫东墙单段衣柜经 COST-150-01
     // targets + MODEL-P2-100 进反查（+1）；总 placed 65→64（−2+1），未绑定 64−45=19 件。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*45\*\* 件/);
+    // 2026-12-03：45 → 46 件——口袋门电器柜经 COST-150-13 targets + MODEL-PKG-150 进反查（+1）；
+    // 随后独立电器柜删除、pocket_cabinet_kitchen overlay 接替归属，总数仍 46。
+    // 总 placed 64→67，未绑定仍 67−46=21 件。口袋柜为 overlay，不计入本 furnishings 报表。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*46\*\* 件/);
   });
 });
 

@@ -288,6 +288,17 @@ describe('buildObjectPackageIndex', () => {
     assert.equal(index.get('w_kit_north'), undefined, '全项目范围包不得占反查');
   });
 
+  it('全项目范围 link 中的显式 overlay id 仍占反查（通用示例）', () => {
+    const index = buildObjectPackageIndex([
+      {id: 'MODEL-PKG-150', budget_ref: {id: 'PKG-150'}, scope: [
+        {source: 'furnishings', select: {all: true}},
+        {source: 'overlay', select: {ids: ['test_overlay']}},
+      ]},
+    ], {house: {rooms: [{id: 'kitchen'}], sceneElements: [{id: 'test_overlay', type: 'wall_run'}]}});
+    assert.deepEqual(index.get('test_overlay'), ['PKG-150']);
+    assert.equal(index.get('w_kit_north'), undefined, 'all=true 不得把其他墙对象顺手纳入反查');
+  });
+
   it('点位 id 也进反查索引，键是带前缀的场景 objectId（与拾取侧解析值对齐）', () => {
     const index = buildObjectPackageIndex([
       {id: 'MODEL-PKG-145', budget_ref: {id: 'PKG-145'}, scope: [{source: 'electrical', select: {ids: ['sock_kitchen_gas']}}]},
@@ -390,6 +401,33 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
     assert.ok(result.pointIds.includes('electrical:sock_gbath_robot'));
   });
 
+  it('正查 PKG-150 保留全家具范围，口袋门归 PKG-090', () => {
+    const furnitureLink = links.links.find((item) => item.id === 'MODEL-PKG-150');
+    assert.ok(furnitureLink, 'MODEL-PKG-150 必须存在');
+    const project: ProjectScopeInput = {
+      house: {
+        rooms: [{id: 'kitchen'}],
+        sceneElements: [
+          {id: 'kitchen_dining_sliding_door', type: 'pocket_door_run'},
+          {id: 'kitchen.pocket_door_appliance_cabinet', type: 'pocket_door_appliance_cabinet'},
+        ],
+      },
+    };
+    const furnitureResult = resolvePackageScope(furnitureLink, project);
+    assert.equal(furnitureResult.projectScope, true, 'furnishings all=true 仍保留全家具范围');
+    assert.deepEqual(furnitureResult.unresolved, []);
+
+    const doorLink = links.links.find((item) => item.id === 'MODEL-PKG-090');
+    assert.ok(doorLink, 'MODEL-PKG-090 必须存在');
+    const doorResult = resolvePackageScope(doorLink, project);
+    assert.ok(doorResult.objectIds.includes('kitchen_dining_sliding_door'));
+    assert.ok(!doorResult.objectIds.includes('pocket_screen_kitchen'));
+    assert.ok(!doorResult.objectIds.includes('pocket_door_concealment_kitchen'));
+    const index = buildObjectPackageIndex(links.links, project);
+    assert.ok(index.get('kitchen_dining_sliding_door')?.includes('PKG-090'));
+    assert.equal(index.get('pocket_door_concealment_kitchen'), undefined);
+  });
+
   it('验收项按对象 id 可追溯：check_plumb_external_vanity_waterproof 点名 gbath.vanity 且挂 PKG-050', () => {
     const acceptance = parseYaml(readFileSync('config/acceptance.yaml', 'utf8')) as {
       phases: Array<{ items: Array<{ id: string; item: string; standard: string }> }>;
@@ -462,7 +500,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       },
     };
     const {objectIds, sourceWallIds, demolishWallIds} = productionScene();
-    assert.ok(demolishWallIds.has('w_vrv_east'), 'w_vrv_east 必须仍是待拆墙，不能靠删除声明逃避命中检查');
+    assert.ok(objectIds.has('w_vrv_east'), 'w_vrv_east 冻结为现存实体墙，必须由正常墙对象命中');
     const checked: string[] = [];
     const checkedIds = new Set<string>();
     for (const link of links.links) {
@@ -482,7 +520,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       assert.ok(checked.some((entry) => entry.startsWith(id)), `${id} 应带非家具对象 id 并接受命中检查`);
     }
     // S6 新写进 links 的 id 家族逐个点名：都真的过了命中检查（不是只写在 YAML 里）
-    for (const id of ['north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath']) {
+    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath']) {
       assert.ok(checkedIds.has(id), `${id} 应进入命中检查集合（S6 的 ids 直选）`);
     }
   });

@@ -7,8 +7,8 @@
  * **消费者接线一致**，不能证明**解算本身正确**——同一个错公式会被两边同时复制。因此本文件的
  * 期望值一律来自**声明几何的独立复算**，不 import 任何 3D / DXF 模块，也不从场景或图纸反推：
  *
- *  - 手算锚点：挑覆盖四个朝向、四档 face_offset（−0.06 / 缺省 / 0.04 / 0.09）、挂载 / 槽位 /
- *    挂墙 / 绝对四类定位的代表对象，把算式与手算值写进注释供人核对；断言只验
+ *  - 手算锚点：挑覆盖四个朝向、三档 face_offset（−0.06 / 缺省 / 0.04）、挂载 / 槽位 /
+ *    挂墙 / 绝对 / 家具锚点五类定位的代表对象，把算式与手算值写进注释供人核对；断言只验
  *    解算 == 独立参考解（参考实现用本文件自己的向量运算从 raw 声明重算），不钉字面量；
  *  - 全量独立复算：从 `config/layout/model-geometry.yaml` 的 **raw vertices + wall from/to**、
  *    `config/electrical.yaml` / `config/plumbing.yaml` / `config/house.yaml` 的原始声明出发，
@@ -94,6 +94,7 @@ interface RawPoint {
   x?: number;
   z?: number;
   absolute?: boolean;
+  anchor?: { source: 'furniture'; id: string; offset?: { x: number; z: number } };
   mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along?: number; face_offset?: number };
 }
 
@@ -458,7 +459,7 @@ function mountHostsWithWidth(hostId: string, width: number): Map<string, PointMo
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3D 与 DXF 互证」）', () => {
-  it('手算锚点：沿墙点位覆盖四朝向 / 两侧别 / 四档 face_offset（手算值见注释，断言验解算 == 参考解）', () => {
+  it('手算锚点：沿墙点位覆盖四朝向 / 两侧别 / 三档 face_offset（手算值见注释，断言验解算 == 参考解）', () => {
     // 手算期望值见各条目注释（算式与数值都在注释里，供人核对）；断言只验
     // 解算 == 独立参考解（参考实现用本文件自己的向量运算从 raw 声明重算，
     // 不调用生产解算器）。口径：完成面 = 墙线 ± 按墙声明解算的完成面距离（阶段 1 全墙 0.12 + centerline ⇒ 0.06）；
@@ -495,17 +496,13 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
         why: 'south 脸 × 惯用 0.04',
       },
       {
-        id: 'sock_gbath_robot',
-        // 墙 w_gbath_east_open_vanity，west 侧；along 0.55 ⇒ datum (7.20, 4.10)；
-        // offset 0.06+0.09 = 0.15 ⇒ x = 7.20−0.15 = 7.05。
-        why: 'west 脸 × sock_gbath_robot 0.09',
-      },
-      {
         id: 'sock_kitchen_hood',
         // 墙 w_ent_west: (10.80,3.00)→(10.80,0.00)，切向 −z（方向朝北）；west 侧法线 (−1,0)。
         // along 1.5 ⇒ datum (10.80, 3.00−1.50 = 1.50)；offset 0 ⇒ 墙线点。
         why: '反向（−z）墙段 × face_offset −0.06',
       },
+      // 2026-12-02：sock_gbath_robot 由墙锚改为家具锚点，0.09 档不再有沿墙代表；
+      // 该点改由下方「家具锚点」用例独立复算，不能继续按 wall + along 参考解。
     ];
 
     for (const anchor of anchors) {
@@ -518,6 +515,18 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       assertXZ(placement.datum, reference.datum, `${anchor.id} 解算 datum`);
       assertClose(placement.offsetFromCenterline, reference.offset, `${anchor.id} 解算 offsetFromCenterline`);
     }
+  });
+
+  it('手算锚点：家具锚点 = 宿主独立复算中心 + offset', () => {
+    // 2026-12-02：sock_gbath_robot 不再挂墙，改锚 gbath.robot_dock（offset +0.30m 东、+0.30m 南）。
+    // 宿主中心由本文件的墙锚参考解独立复算，断言插座随宿主中心 + 声明 offset 落位。
+    const point = pointById('sock_gbath_robot');
+    assert.equal(point.anchor?.source, 'furniture');
+    const host = referenceWallFurniture(furnishingById(point.anchor!.id));
+    const offset = point.anchor!.offset ?? { x: 0, z: 0 };
+    const { placement, diagnostic } = resolvePoint(point, baseMountHosts);
+    assert.equal(diagnostic, undefined, `sock_gbath_robot: ${diagnostic ?? ''}`);
+    assert.deepEqual(placement, { kind: 'absolute', x: host.x + offset.x, z: host.z + offset.z });
   });
 
   it('手算锚点：挂载点 = 宿主 AABB 脸平面 + along + face_offset', () => {
@@ -616,7 +625,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 25 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 26 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -646,6 +655,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口由 wall+along 改为 along_host 派生，
     // 沿墙点位 81→79（派生 2 点见下节，解算仍须与独立参考解一致）。
     // 2026-11-27 业主裁定撤客卫电热毛巾架，删 sock_gbath_towel，沿墙点位 79→78。
+    // 2026-12-02 机器人插座改家具锚点，沿墙点位 78→77；阳台墙排改 wall+along，沿墙点位 77→78。
+    // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位。
     assert.equal(wallPoints, 78, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
@@ -698,7 +709,9 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-02：通顶柜删除（−1），新增主卧北墙衣柜 2 段（w_mbath_south 南脸）+ 主卫镜柜
     // （w_mbath_east 西脸）+ 马桶后半高柜（w_mbath_south 北脸）（+4），净 +3，合计 25 件。
     // 2026-12-02 晚：北墙衣柜 2 段按拆改拆除（−2），新增主卫东墙西脸单段衣柜（+1），净 −1，合计 24 件。
-    assert.equal(wallFurniture, 24, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-02 热水器由绝对坐标改墙锚（+1），合计 25 件。
+    // 2026-12-03 独立电器柜恢复并移至西墙 w_vrv_east 墙锚，挂墙家具 25→26。
+    assert.equal(wallFurniture, 26, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {
@@ -785,8 +798,8 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
   });
 
   it('挂墙家具随宿主墙平移；别墙家具不动（robot_dock 已独立墙锚，不再是台盆柜挂载子件）', () => {
-    // 2026-11-27 干湿分离放弃：vanity/mirror 随 w_gbath_south；robot_dock 改锚厨房西墙北段 w_vrv_east
-    // （2026-11-27 业主裁定由主走廊北墙 w_nw_south 改锚至此），不再是台盆柜的挂载子件——移南墙时 dock 不动，移西墙时 dock 跟走。
+    // 2026-11-27 干湿分离放弃：vanity/mirror 随 w_gbath_south_entry；robot_dock 2026-12-03 冻结锚 w_kit_north
+    // （along 1.0195、clearance 0.127），不再是台盆柜的挂载子件——移南墙时 dock 不动，移北墙时 dock 跟走。
     // 2026-11-30 阶段 2 重标：宿主墙是 w_gbath_south_entry（原 (5.7504,4.0975)→(7.4005,4.0975)），
     // 整段南移 0.10 ⇒ (5.7504,4.1975)→(7.4005,4.1975)。
     // 替身段须自带 thickness/line_datum（阶段 1 起按墙解算完成面，缺声明即 fail-closed）。
@@ -809,9 +822,9 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
     assert.ok(dockBefore.placement && dockAfter.placement);
     assertXZ(dockAfter.placement, { x: dockBefore.placement.x, z: dockBefore.placement.z }, 'robot_dock 不随台盆柜墙');
 
-    // robot_dock 随自己的墙（厨房西墙北段 w_vrv_east，(7.50,−0.15)→(7.50,1.36)）东移 0.10。
-    // 2026-11-30 阶段 2 重标：dock 宿主已由 w_vrv_east 改锚 w_kit_north（沿位 0.28），
-    // 本对照改用 w_kit_north（中线 z=−1.315、厚 0.38）东移 0.10。
+    // robot_dock 随自己的墙（厨房北墙 w_kit_north）东移 0.10。
+    // 2026-12-03 冻结：dock 锚 w_kit_north（沿位 1.0195、clearance 0.127），
+    // 本对照使用 w_kit_north（中线 z=−1.315、厚 0.38）东移 0.10。
     const kitchenMoved = { x1: 7.5005, z1: -1.315, x2: 11.0855, z2: -1.315, thickness: 0.38, line_datum: 'centerline' as const };
     const kitchenWalls = furnitureWallsWith('w_kit_north', kitchenMoved);
     const dockKitchenAfter = resolveFurniturePlacement(furnishingById('gbath.robot_dock') as unknown as PlacementItem, kitchenWalls, baseFurnitureHosts);

@@ -461,4 +461,48 @@ elements:
       /points/
     );
   });
+
+  it('accepts a single solid pocket door with blocker', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: mbath_single_pocket_door
+    type: single_pocket_door_run
+    points: [{x: 1.1604, z: 2.055}, {x: 1.9504, z: 2.055}]
+    height: 2.45
+    pocket_side: start
+    mount_side: south
+    leaf_thickness: 0.04
+    casing_depth: 0.10
+    status: inferred
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家]
+      trigger: 厂家节点
+      reverses_if: 尺寸不符时重算
+      rationale: 厂家尺寸待核
+`);
+    const el = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'single_pocket_door_run' }>;
+    assert.equal(el.type, 'single_pocket_door_run');
+    assert.equal(el.open, true);
+    assert.equal(el.pocket_side, 'start');
+    assert.equal(el.mount_side, 'south');
+  });
+
+  it('rejects single pocket door without blocker or with invalid casing depth', () => {
+    const base = `
+version: 1
+elements:
+  - id: d
+    type: single_pocket_door_run
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.2
+    pocket_side: start
+    mount_side: south
+    leaf_thickness: 0.04
+    casing_depth: 0.10
+`;
+    assert.throws(() => parseOverlay(base), /blocker/);
+    assert.throws(() => parseOverlay(`${base}    status: confirmed\n    casing_depth: 0.03\n`), /casing_depth/);
+  });
 });

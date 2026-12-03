@@ -1,6 +1,6 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 18 + curtain_run 5 + curtain 9 + railing_run 2 + shower_screen 3 + wall_run 1
-# + sliding_door_run 1 + frosted_privacy 1 + pipe_box 3 = 43 个对象，id 零重编号。
+# bay_sill 17 + curtain_run 4 + curtain 9 + railing_run 2 + shower_screen 2
+# + pocket_door_run 1 + single_pocket_door_run 1 + frosted_privacy 1 + pipe_box 3 = 40 个对象，id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -151,7 +151,7 @@ elements:
     depth: 1.18
     sill: 2.149
     height: 0.75
-    reason: "主卧南墙环幕飘窗（南缘 z=10.90）。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。"
+    reason: "主卧南墙环幕飘窗。2026-11-27 业主实测：地面到下飘窗 2149，下飘窗高 750，深 1180；顶 2149+750=2899，对层高 2.904 差 5mm，闭合。量房 DWG 2165/750 作废。"
     finish:
       paint:
         - id: paint_master_bedroom_south_bay
@@ -166,7 +166,7 @@ elements:
     depth: 1.1
     sill: 2.163
     height: 0.75
-    reason: "书房南墙飘窗（南缘 z=10.90，与主卧齐平）。2026-11-27 业主实测：地面到下飘窗 2166/2163/2161，均值 2163，下飘窗高 750；顶 2163+750=2913，对层高 2.909 差 4mm，闭合。量房 DWG 2165/750 作废。"
+    reason: "书房南墙飘窗。2026-11-27 业主实测：地面到下飘窗 2166/2163/2161，均值 2163，下飘窗高 750；顶 2163+750=2913，对层高 2.909 差 4mm，闭合。量房 DWG 2165/750 作废。"
     finish:
       paint:
         - id: paint_study_south_bay
@@ -181,7 +181,7 @@ elements:
     depth: 1.16
     sill: 2.150
     height: 0.735
-    reason: "客房南向凸窗（南缘 z=11.05）。2026-11-27 业主实测：地面到下飘窗 2148/2156/2145/2151，均值 2150；飘窗深 1160；顶 2150+735=2885，对层高 2.885 闭合。下飘窗高 735 为推导值（2885−2150），非实测，接近 750 标准；量房 DWG 2165/750 作废。"
+    reason: "客房南向飘窗。2026-11-27 业主实测：地面到下飘窗 2148/2156/2145/2151，均值 2150；飘窗深 1160；顶 2150+735=2885，对层高 2.885 闭合。下飘窗高 735 为推导值（2885−2150），非实测，接近 750 标准；量房 DWG 2165/750 作废。"
     finish:
       paint:
         - id: paint_bedroom_se_south_bay
@@ -362,26 +362,6 @@ elements:
 
   # ── 卧室/书房落地窗根部低反坎（DEC-2026-10-16-TILE-01）──
   # 用户裁定统一按150高×150出檐先建模；量房后按实际完成尺寸更新。
-  - id: master_bedroom_west_upper_waterproof_ledge
-    type: bay_sill
-    wall: w_west_upper
-    depth: 0.15
-    sill: 0.00
-    height: 0.15
-    reason: "主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
-    finish:
-      tile:
-        # ── 卧室/书房低反坎 L 型贴砖：与客厅/主卫使用同一wall-tile层、同一材料选择 ──
-        - id: silltile_master_bedroom_west_upper_front
-          face: front
-          zone: visible
-          room: master_bedroom
-          reason: "主卧西墙上段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
-        - id: silltile_master_bedroom_west_upper_top
-          face: top
-          zone: visible
-          room: master_bedroom
-          reason: "主卧西墙上段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
   - id: master_bedroom_west_mid_waterproof_ledge
     type: bay_sill
     wall: w_west_mid
@@ -401,25 +381,25 @@ elements:
           zone: visible
           room: master_bedroom
           reason: "主卧西墙中段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
-  - id: master_bedroom_south_waterproof_ledge
+  - id: master_bedroom_sw_waterproof_ledge
     type: bay_sill
-    wall: w_mb_south
+    walls: [w_west_upper, w_mb_south]
     depth: 0.15
     sill: 0.00
     height: 0.15
-    reason: "主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    reason: "主卧西南连续低反坎；合并西墙上段与南墙（含西南弧）为一个构件，消除对接缝。150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
     finish:
       tile:
-        - id: silltile_master_bedroom_south_front
+        - id: silltile_master_bedroom_sw_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
-        - id: silltile_master_bedroom_south_top
+          reason: "主卧西南连续低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+        - id: silltile_master_bedroom_sw_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: "主卧西南连续低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
   - id: study_south_waterproof_ledge
     type: bay_sill
     wall: w_st_south
@@ -479,6 +459,30 @@ elements:
           reason: "东南客房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
 
 
+  # 主卫单扇实心吊轨口袋门（2026-12-03）：门扇挂在主卧侧，开态向西叠收；
+  # 西侧不做墙内深口袋，避开冷水管/淋浴阀，改用主卧侧 U 形浅套板遮住门扇。
+  - id: mbath_single_pocket_door
+    type: single_pocket_door_run
+    opening_id: d_mbath
+    points:
+      - { x: 1.1604, z: 2.0550 }
+      - { x: 1.9504, z: 2.0550 }
+    height: 2.45
+    open: true
+    pocket_side: start
+    mount_side: south
+    leaf_thickness: 0.04
+    casing_depth: 0.10
+    status: inferred
+    blocker:
+      kind: pending_vendor_drawing
+      owner: ["业主", "商家"]
+      trigger: "口袋门厂家轨道/套板节点与现场复尺"
+      reverses_if: "厂家门厚、套板深度、轨道高度或西端收口与本轮设计值不符时，更新本对象并重查家具、MEP 与门洞净空"
+      rationale: "单扇实心门与主卧侧浅套板为本轮设计推定；西墙内口袋会撞冷水管/淋浴阀，东侧会撞半高柜与衣柜，故采用主卧侧表面口袋"
+    note: "洞宽 0.79m、高 2.45m；门扇 closed 铺满洞口，open 向西叠收。套板 0.10m 与门厚 0.04m 为 inferred，厂家节点冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+
+
   # === 窗帘（2026-08-02）：引用墙 id 保持 vertices 联动；kind 显式指定（湿区百叶，其余纱帘+遮光） ===
   # 客餐厅（南向落地玻璃幕）
   - { id: curtain_living_south, type: curtain, wall: w_liv_south, room: living_dining, kind: sheer_blackout, height: 2.8 }
@@ -523,7 +527,7 @@ elements:
 
   # === 2026-12-02：餐厨四联动长虹玻璃口袋门（常开；点击门扇开闭，碰撞随状态） ===
   # 到顶极窄边长虹玻璃，高 2.55 顶厨房铝扣板吊顶（餐厅侧高差 0.25m 封板未建模）；
-  # 四扇联动、开态叠收进口袋（西侧，冰箱一侧），口袋柜子见 pocket_cabinet_kitchen（wall_run）；
+  # 四扇联动、开态叠收进口袋（西侧，冰箱一侧）；业主 2026-12-03 最终确认外侧完全开放，不设门套或封边，门扇叠收区直接外露；
   # 旧 sliding_door_run（DEC-022/DEC-044，一固三活叠收东端）由本口袋门取代。
   # 2026-11-30 阶段 2 重标：洞口随参照 w_kit_south（厨房南墙，中线 Z=2572.5 → 模型 z=1.4475）北移
   # 952mm；宽度取参照 MW2785（X 7140..9925），业主 2026-11-27 实测 2794 与参照差 9mm（<20mm 容差，
@@ -537,21 +541,7 @@ elements:
     height: 2.555  # 2026-11-27 业主实测洞口高 2555 不变；洞口 7.5005..10.2855 = 2.785，面积 7.12㎡（2.785×2.555=7.1157）。旧 3.60×2.55（9.18㎡）作废，价格待重核
     panels: 4
     open: true
-
-  # === 2026-12-02：厨房口袋门柜子（wall_run U 形，三段 105mm 厚、高 2.555m） ===
-  # 口袋在冰箱一侧（西侧）：北边线 z=1.1535（北完成面 1.101）、东边线 x=8.0985（东完成面 8.151，与冰箱正面齐平）、
-  # 南边线 z=1.6485（南完成面 1.701，与冰箱北缘齐平）；西侧借用既有 w_gbath_east 东完成面（x=7.508）。
-  # 柜体奶油白、细深胡桃边（颜色/材质待选型，渲染先按墙体默认漆面）；门扇开态叠收于柜内。
-  - id: pocket_cabinet_kitchen
-    type: wall_run
-    points:
-      - { x: 7.508, z: 1.1535 }
-      - { x: 8.0985, z: 1.1535 }
-      - { x: 8.0985, z: 1.6485 }
-      - { x: 7.508, z: 1.6485 }
-    height: 2.555
-    thickness: 0.105
-    line_datum: centerline
+    conceal_track: true  # 顶轨藏入厨房吊顶，正常视角不另露黑色轨道
 
   # === 包管（pipe_box，2026-11-17，status: inferred：未量房推断） ===
   # 排水立管 4 根里 3 根要包：主卫 / 客卫 / 厨房。量房触发（2026-11-27）：

@@ -22,7 +22,7 @@ export interface CameraState {
 
 export interface ResolvedOpening {
   id: string;
-  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）| 'sliding_door' | 'pocket_door'（口袋门：四联动长虹玻璃，门扇由 envelope 的 pocket_door_run 渲染）
+  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）| 'sliding_door' | 'pocket_door'（口袋门，门扇由 envelope 的 pocket_door_run / single_pocket_door_run 渲染）
   x: number;
   z: number;
   width: number;
@@ -31,6 +31,12 @@ export interface ResolvedOpening {
   room?: string;
   swing?: 'inward' | 'outward';
   hinge?: 'start' | 'end';
+  /** MEP 门洞净距检查是否按门处理；大跨度口袋门可显式关闭，避免把过梁穿孔误报为普通门净距。 */
+  door_clearance?: boolean;
+  /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
+  pocket_frame?: 'single' | 'multi';
+  /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
+  conceal_header?: boolean;
 }
 
 export interface RoomLayout {
@@ -264,6 +270,12 @@ export interface OpeningDef {
   room?: string;
   swing?: 'inward' | 'outward';
   hinge?: 'start' | 'end';
+  /** MEP 门洞净距检查是否按门处理；大跨度口袋门可显式关闭，避免把过梁穿孔误报为普通门净距。 */
+  door_clearance?: boolean;
+  /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
+  pocket_frame?: 'single' | 'multi';
+  /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
+  conceal_header?: boolean;
 }
 
 export interface HouseRoom {
@@ -1078,7 +1090,10 @@ export type SceneElement =
   // 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side = 口袋所在端（'start' = points[0] 端，
   // 'end' = points[1] 端）；开态门扇叠收进口袋侧（沿位 panelWidth/2 - 0.05，无沿向错开），
   // 闭态铺满洞口。overlay schema 11 → 12 类。
-  | { type: 'pocket_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean; pocket_side: 'start' | 'end' }
+  | { type: 'pocket_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean; pocket_side: 'start' | 'end'; conceal_track?: boolean }
+  // 单扇实心吊轨口袋门（2026-12-03）：门扇固定一枚，开态向 pocket_side 叠收；
+  // mount_side 声明门扇/套板所处的墙脸，leaf_thickness 与 casing_depth 为设计推定值，厂家节点冻结后复核。
+  | { type: 'single_pocket_door_run'; id: string; opening_id: string; points: OverlayPoint[]; height: number; open?: boolean; pocket_side: 'start' | 'end'; mount_side: 'north' | 'south' | 'east' | 'west'; leaf_thickness: number; casing_depth: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   | { type: 'shower_screen'; id: string; points: OverlayPoint[]; height: number; sill?: number }
   | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number }
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染
@@ -2121,6 +2136,10 @@ export interface FurnishingCutout {
   center?: [number, number];
   offset?: [number, number];
   size: [number, number];
+  /** robot_dock 柜体真实开口高度（m，inferred，待基站/柜体实物复核）。 */
+  opening_height_m?: number;
+  /** robot_dock 柜体真实开口底标高（m，inferred，避踢脚）。 */
+  opening_bottom_m?: number;
   /** 缺口平开门（仅 robot_dock 缺口）：平时关着挡基站，维护时打开。 */
   door?: FurnishingCutoutDoor;
 }
@@ -2134,8 +2153,11 @@ export interface FurnishingCutoutDoor {
   type: 'hinged';
   /** 门板宽（m），与缺口同宽 0.45。 */
   width_m: number;
-  /** 合页侧：柜体端板（缺口西端板）。 */
+  /** 合页侧：柜体端板；east 避开水槽与进站通道。 */
   hinge: 'end_panel';
+  hinge_side: 'west' | 'east';
+  /** 门板顶标高（m，inferred）：0.84，台面 0.86 下留 20mm 散热缝。 */
+  top_m: number;
   /** 门底部机器人进出开口 [宽, 高]（m）：约 0.40×0.12，对准基站正面（机器人实物 95mm 高、364mm 宽，留余量）；约数，现场按基站实物复核后钉死。 */
   bottom_opening_m: [number, number];
   /** 门不封死：底部开口即通风口，基站烘干拖布的热气须散出；门板顶部不顶死台面。 */
@@ -2184,7 +2206,8 @@ export interface FurnitureAnchor {
  *
  * 五种承托（校验语义见 scripts/verify/placement/verify-furniture-placement.ts 的
  * 支撑检查；底/顶高取 FixtureFactory 建模实测 Box3，与 SceneBuilder 同口径）：
- * - `floor`：落地，建模底 = 0（地面）。
+ * - `floor`：落地，建模底 = 0（地面）；声明 `platform` 时以该室外平台顶面为承托面，
+ *   平台高度只读 model-geometry 的 `platforms[].height`，不在 furniture 条目重复写死。
  * - `wall`：挂墙，`bottom` = 挂件建模最低点（灯/镜柜/毛巾架/油烟机/壁挂炉等）。
  * - `furniture`：搁置在另一件家具的水平面上，`host` 为承托件的稳定 id（可多件，如
  *   桥接台面跨两段柜体），`surface` = 承托面高度，建模底须等于它。
@@ -2196,7 +2219,7 @@ export interface FurnitureAnchor {
  * 缺失即摆位解算诊断失败（shared/furniture-placement.ts）；count-only 条目不需要。
  */
 export type FurnishingSupport =
-  | { kind: 'floor' }
+  | { kind: 'floor'; platform?: string }
   | { kind: 'wall'; bottom: number }
   | { kind: 'furniture'; host: string | string[]; surface: number }
   | { kind: 'inset'; host: string | string[]; surface: number }
@@ -2264,6 +2287,8 @@ export interface FurnishingItem {
   width?: number;
   depth?: number;
   cabinetHeight?: number;
+  /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
+  height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
@@ -2391,7 +2416,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_base_cabinet: { width: 1.38, depth: 0.565 }, // 2026-09-07：1.38m×0.565m×0.62m；摆位 AABB x[1.96,2.525] z[2.92,4.30]（背面=墙线 2.60−半墙厚 0.06−wall_clearance 0.015=2.525；2026-11-06 口径 A 校验共享化后按真实摆位更正，旧 x[1.975,2.54] 系忽略 clearance 的幻影包络），同时避开东墙与主卫南墙
   mirror_cabinet_gbath: { width: 0.66, depth: 0.14 }, // DEC-2026-09-09-R2 客卫镜柜（y[1.10,2.00] 挂墙，沿墙 0.66m——2026-11-06 随 DEC-2026-11-05-R5 柜体北移由 0.70 收窄，北缘避南墙南脸 3.61）
   heated_towel_rack: { width: 0.55, depth: 0.10 }, // DEC-2026-10-17-R20 客卫电热毛巾架：梯式 0.55W(沿墙)×0.10D(凸出)×0.75H，挂墙 y[1.05,1.80]；SKU 未选型，图示代理尺寸
-  robot_dock_gbath: { width: 0.41, depth: 0.433 }, // DEC-2026-09-09-R6 客卫扫地机基站（藏悬空台盆柜下；2026-11-02 本 PR 改为云鲸 JX 超薄上下水版 YJCC034 实尺寸 410×433×280mm，柜体底缘 0.30 不动）
+  robot_dock_gbath: { width: 0.41, depth: 0.433 }, // 2026-12-03 冻结：云鲸 JX 超薄上下水版 YJCC034 实尺寸 410×433×280mm，泊入厨房西北柜东端真实通深开口
   // 2026-11-07（issue #98 PR-11）条带柜组 FURNITURE_DIMS 清理：两块悬浮板
   // （mb_vanity_lower_board / mb_vanity_main_board）的尺寸声明已在 PR-9「条带柜组摆位统一」
   // 随条目迁进 house.yaml 行内 width/depth（同一数字只留一处），目录条目删。
@@ -2472,7 +2497,8 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   washer: { width: 0.6, depth: 0.6 }, // 2026-08-23 阳台洗烘叠放（贴 w_balc_west，与 dryer 同 footprint）
   dryer: { width: 0.6, depth: 0.6 }, // 叠放洗衣机上方，与 washer 同位（STACKED_PAIRS 豁免重叠）
   dishwasher: { width: 0.6, depth: 0.6 }, // 2026-08-23 厨下（北墙地柜留位 x∈[8.5,9.1]，水槽柜西侧紧邻）
-  water_heater: { width: 0.36, depth: 0.16 }, // 2026-08-23 燃气壁挂（⚠️暂定位，pending-site-data #26）
+  water_heater: { width: 0.54, depth: 0.175 }, // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m（FixtureFactory recipe）
+  pocket_door_appliance_cabinet: { width: 0.60, depth: 0.35 }, // 西墙普通电器柜，600×350mm；2.0m 柜体 + 0.495m 固定顶封，总高 2.495m（按2.50m吊顶留5mm竣工缝，inferred/site_pending）
 };
 
 export interface LaborRate {

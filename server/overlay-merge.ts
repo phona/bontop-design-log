@@ -213,8 +213,34 @@ const PocketDoorRunSchema = z
     panels: z.number().int().min(2).default(3),
     open: z.boolean().default(true),
     pocket_side: z.enum(['start', 'end']),
+    conceal_track: z.boolean().optional(),
   })
   .strict();
+
+// 单扇实心吊轨口袋门（2026-12-03）：与多扇长虹玻璃 pocket_door_run 分型，
+// 避免把实心卫生间门误套进厨房玻璃门的渲染/碰撞语义。
+const SinglePocketDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('single_pocket_door_run'),
+    points: z.array(PointSchema).min(2),
+    height: z.number().positive(),
+    open: z.boolean().default(true),
+    pocket_side: z.enum(['start', 'end']),
+    mount_side: z.enum(['north', 'south', 'east', 'west']),
+    leaf_thickness: z.number().positive(),
+    casing_depth: z.number().positive(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((door) => door.casing_depth > door.leaf_thickness, {
+    message: 'single_pocket_door_run casing_depth must be greater than leaf_thickness',
+  })
+  .refine((door) => !['likely', 'inferred', 'pending', 'undeclared'].includes(door.status ?? 'inferred') || door.blocker !== undefined, {
+    message: 'single_pocket_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
+  });
 
 const FrostedPrivacySchema = z
   .object({
@@ -386,6 +412,7 @@ const OverlaySchema = z
           ShowerScreenSchema,
           SlidingDoorRunSchema,
           PocketDoorRunSchema,
+          SinglePocketDoorRunSchema,
           FrostedPrivacySchema,
           FloorRegionSchema,
           BaySillSchema,

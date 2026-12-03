@@ -736,11 +736,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // DEC-2026-11-04-R4（2026-11-05 几何落地）：云鲸 JX 超薄上下水版 YJCC034，410×433×280mm。
-    // 塔形基站立于 0.01m 防漏托盘上，顶（含盖板）0.30m，距盆底 0.75m 余 0.45m——该余量兼作台盆排水过管走廊；
-    // J65 官方手册证实尘袋/清洁液在基站前面板后取放（无顶部开盖机构），DEC-2026-11-04-R3 的「上盖 25cm」口径已证伪。
-    // 机器人泊口朝西（房间侧），正面门板底缝 0.15m 高于机器人 0.095m。
-    // 电源 sock_gbath_robot 迁仓侧面后定新坐标，旧坐标（7.05,4.10）不得用于下单。
+    // 2026-12-03 冻结：云鲸 JX 超薄上下水版 YJCC034，410×433×280mm，立于 10mm 防漏托盘。
+    // 柜内泊位朝南：基站正面门板底缝须高于机器人 95mm 机身；插座随家具锚，不另写坐标。
     type: 'robot_dock_gbath',
     parts: [
       { shape: 'box', size: [0.41, 0.01, 0.433], position: [0, 0.005, 0], color: '#9a9a9a', roughness: 0.5, part: 'dock-leak-tray', materialRole: 'fixture_body' },
@@ -1109,11 +1106,37 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 燃气壁挂炉（⚠️暂定位，pending-site-data #26 未定案）：挂墙底 1.4 顶 1.9
+    // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m；旧 0.855m 高代理作废。
     type: 'water_heater',
     parts: [
-      { shape: 'box', size: [0.36, 0.55, 0.16], position: [0, 1.65, 0], color: '#f5f5f5', roughness: 0.3 },
-      { shape: 'box', size: [0.05, 0.30, 0.05], position: [0, 1.22, 0], color: '#c8ccd0', metalness: 0.6, roughness: 0.35 },
+      { shape: 'box', size: [0.54, 0.34, 0.175], position: [0, 1.24, 0], color: '#f5f5f5', roughness: 0.3, part: 'water-heater-body', materialRole: 'appliance_case' },
+      { shape: 'box', size: [0.05, 0.04, 0.05], position: [0, 1.09, 0], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'water-heater-lower-connection', materialRole: 'fixture_metal' },
+    ],
+  },
+  {
+    // 2026-12-03 西墙普通电器柜：600×350mm，2.0m 柜体 + 0.495m 固定顶封，总高 2.495m。
+    // 按 2.50m 厨房吊顶留 5mm 竣工缝；局部 +z 为柜前，house.yaml rotation=90 后面朝东。
+    // 下部/上部收纳门采用贴面滑门，中部开放通风电器层；专用电位只占位，实际点位由 MEP 后续配置落定。
+    type: 'pocket_door_appliance_cabinet',
+    parts: [
+      { shape: 'box', size: [0.52, 0.08, 0.27], position: [0, 0.04, 0], color: '#4c4237', roughness: 0.6, part: 'plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.02, 1.92, 0.35], position: [-0.29, 1.04, 0], color: '#b79e7c', roughness: 0.55, part: 'carcass-left', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.02, 1.92, 0.35], position: [0.29, 1.04, 0], color: '#b79e7c', roughness: 0.55, part: 'carcass-right', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.56, 1.92, 0.02], position: [0, 1.04, -0.165], color: '#a98f6d', roughness: 0.6, part: 'back-panel', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.56, 0.02, 0.31], position: [0, 0.09, 0], color: '#a98f6d', roughness: 0.6, part: 'bottom-panel', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.56, 0.02, 0.31], position: [0, 0.78, 0], color: '#a98f6d', roughness: 0.6, part: 'lower-divider', materialRole: 'shelf' },
+      { shape: 'box', size: [0.56, 0.02, 0.31], position: [0, 1.48, 0], color: '#a98f6d', roughness: 0.6, part: 'upper-divider', materialRole: 'shelf' },
+      { shape: 'box', size: [0.56, 0.68, 0.018], position: [0, 0.43, 0.166], color: '#c3a986', roughness: 0.5, part: 'lower-sliding-door', materialRole: 'door_front' },
+      { shape: 'box', size: [0.56, 0.50, 0.018], position: [0, 1.73, 0.166], color: '#c3a986', roughness: 0.5, part: 'upper-sliding-door', materialRole: 'door_front' },
+      { shape: 'box', size: [0.56, 0.012, 0.024], position: [0, 0.775, 0.163], color: '#8d775b', roughness: 0.5, part: 'lower-door-track', materialRole: 'hardware' },
+      { shape: 'box', size: [0.56, 0.012, 0.024], position: [0, 1.475, 0.163], color: '#8d775b', roughness: 0.5, part: 'upper-door-track', materialRole: 'hardware' },
+      { shape: 'box', size: [0.012, 0.10, 0.008], position: [-0.20, 0.43, 0.171], color: '#6a5540', metalness: 0.35, roughness: 0.4, part: 'lower-door-handle', materialRole: 'hardware' },
+      { shape: 'box', size: [0.012, 0.10, 0.008], position: [0.20, 1.73, 0.171], color: '#6a5540', metalness: 0.35, roughness: 0.4, part: 'upper-door-handle', materialRole: 'hardware' },
+      { shape: 'box', size: [0.52, 0.62, 0.012], position: [0, 1.13, -0.150], color: '#3a3f45', roughness: 0.7, part: 'appliance-bay-back', materialRole: 'fixture_body' },
+      ...[0.90, 1.00, 1.10, 1.20, 1.30].map((y, index) => ({ shape: 'box' as const, size: [0.44, 0.012, 0.012] as [number, number, number], position: [0, y, -0.142] as [number, number, number], color: '#202428', roughness: 0.8, part: `appliance-bay-vent-${index + 1}`, materialRole: 'fixture_body' })),
+      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0.20, 1.30, -0.130], color: '#d0a44c', metalness: 0.2, roughness: 0.5, wireframe: true, part: 'appliance-power-reserve', materialRole: 'reserve_marker', inspectionLayer: 'electrical', inspectionVisibleOnly: true },
+      { shape: 'box', size: [0.60, 0.03, 0.35], position: [0, 1.985, 0], color: '#e8e6e0', roughness: 0.35, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.60, 0.495, 0.35], position: [0, 2.2475, 0], color: '#b79e7c', roughness: 0.55, part: 'top-filler', materialRole: 'top_filler' },
     ],
   },
   // ── Training area: freestanding, modular low-poly fixtures ──
@@ -1814,8 +1837,68 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
   const countertopThickness = spec.countertopThickness ?? 0.03;
   const group = new THREE.Group();
   let i = 0;
-  addBox(group, 'kitchen_cabinet_run', i++, [Math.max(0.1, spec.length - 0.08), 0.08, Math.max(0.1, spec.depth - 0.06)], [0, 0.04, 0], '#4c4237', { part: 'plinth', materialRole: 'plinth' });
-  addBox(group, 'kitchen_cabinet_run', i++, [spec.length, cabinetHeight - 0.08, spec.depth], [0, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
+  const robotCutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind === 'robot_dock').map((cutout) => {
+    const [cx] = cutout.center ?? cutout.offset ?? [0, 0];
+    const [width] = cutout.size;
+    const bottom = cutout.opening_bottom_m ?? 0.08;
+    const height = cutout.opening_height_m ?? 0.75;
+    return { ...cutout, minX: cx - width / 2, maxX: cx + width / 2, bottom, top: bottom + height };
+  });
+  const plinthWidth = Math.max(0.1, spec.length - 0.08);
+  const plinthDepth = Math.max(0.1, spec.depth - 0.06);
+  if (robotCutouts.length === 0) {
+    addBox(group, 'kitchen_cabinet_run', i++, [plinthWidth, 0.08, plinthDepth], [0, 0.04, 0], '#4c4237', { part: 'plinth', materialRole: 'plinth' });
+  } else {
+    // 基站落在地面（y=0），柜口声明从 80mm 踢脚顶起算；踢脚必须在开口宽度内让位，
+    // 否则会穿过基站。只切踢脚，左右柜体、端板与门板几何保持不变。
+    const plinthMinX = -plinthWidth / 2;
+    const plinthMaxX = plinthWidth / 2;
+    let cursor = plinthMinX;
+    let segment = 0;
+    for (const opening of [...robotCutouts].sort((a, b) => a.minX - b.minX)) {
+      const gapMinX = Math.max(plinthMinX, opening.minX);
+      const gapMaxX = Math.min(plinthMaxX, opening.maxX);
+      if (gapMaxX <= gapMinX) continue;
+      if (gapMinX > cursor) {
+        addBox(group, 'kitchen_cabinet_run', i++, [gapMinX - cursor, 0.08, plinthDepth], [(cursor + gapMinX) / 2, 0.04, 0], '#4c4237', { part: `plinth-segment-${++segment}`, materialRole: 'plinth' });
+      }
+      cursor = Math.max(cursor, gapMaxX);
+    }
+    if (cursor < plinthMaxX) {
+      addBox(group, 'kitchen_cabinet_run', i++, [plinthMaxX - cursor, 0.08, plinthDepth], [(cursor + plinthMaxX) / 2, 0.04, 0], '#4c4237', { part: `plinth-segment-${++segment}`, materialRole: 'plinth' });
+    }
+  }
+  for (const opening of robotCutouts) {
+    // 真实通深柜口：只保留开口左右与顶部柜体，不能再用占满内部的 carcass 盒。
+    const bodyBottom = opening.bottom;
+    const bodyTop = cabinetHeight - 0.03;
+    const leftWidth = opening.minX + spec.length / 2;
+    const rightWidth = spec.length / 2 - opening.maxX;
+    if (leftWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [leftWidth, bodyTop - bodyBottom, spec.depth], [-spec.length / 2 + leftWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'robot-notch-carcass-west', materialRole: 'cabinet_body' });
+    if (rightWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [rightWidth, bodyTop - bodyBottom, spec.depth], [opening.maxX + rightWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'robot-notch-carcass-east', materialRole: 'cabinet_body' });
+    addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, bodyTop - opening.top), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyTop + opening.top) / 2, 0], '#b79e7c', { part: 'robot-notch-header', materialRole: 'cabinet_body' });
+    addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, spec.depth - 0.04], [(opening.minX + opening.maxX) / 2, 0.56, 0], '#c7b49a', { part: 'robot-notch-activity-shelf', materialRole: 'shelf' });
+    if (opening.door) {
+      const door = opening.door;
+      const bottom = door.bottom_opening_m[1];
+      const top = door.top_m;
+      const hingeX = door.hinge_side === 'east' ? opening.maxX : opening.minX;
+      const direction = door.hinge_side === 'east' ? -1 : 1;
+      // 门板退到基站最南缘以外 52mm；基站正面 maxZ=+0.300，门在 +0.361，关态不撞机身。
+      const doorZ = spec.depth / 2 + 0.061;
+      const panelCenterX = hingeX + direction * door.width_m / 2;
+      addBox(group, 'kitchen_cabinet_run', i++, [door.width_m - 0.006, 0.66, 0.018], [panelCenterX, bottom + 0.33, doorZ], '#c3a986', { part: 'robot-notch-door-lower-panel', materialRole: 'door_front' });
+      for (let slat = 0; slat < 3; slat++) {
+        addBox(group, 'kitchen_cabinet_run', i++, [door.width_m - 0.006, 0.014, 0.018], [panelCenterX, 0.788 + slat * 0.02, doorZ], '#c3a986', { part: `robot-notch-door-vent-${slat + 1}`, materialRole: 'door_front' });
+      }
+      addBox(group, 'kitchen_cabinet_run', i++, [door.width_m - 0.006, Math.max(0.001, top - 0.836), 0.018], [panelCenterX, (0.836 + top) / 2, doorZ], '#c3a986', { part: 'robot-notch-door-top-rail', materialRole: 'door_front' });
+      addBox(group, 'kitchen_cabinet_run', i++, [0.018, top - bottom, 0.018], [hingeX, (top + bottom) / 2, doorZ], '#8d775b', { part: 'robot-notch-door-hinge-stile', materialRole: 'hardware' });
+    }
+  }
+  const hasRobotOpening = robotCutouts.length > 0;
+  if (!hasRobotOpening) {
+    addBox(group, 'kitchen_cabinet_run', i++, [spec.length, cabinetHeight - 0.08, spec.depth], [0, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
+  }
   const countertopWidth = spec.length + 0.04;
   const countertopDepth = spec.depth + 0.04;
   const cutouts = (spec.cutouts ?? []).map((cutout) => {
@@ -1845,6 +1928,7 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
   for (let bay = 0; bay < bayCount; bay++) {
     const width = spec.length / bayCount;
     const x = -spec.length / 2 + width * (bay + 0.5);
+    if (robotCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     const frontZ = -spec.depth / 2 - 0.006;
     if (bay === 0) {
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, drawerHeight, 0.012], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });

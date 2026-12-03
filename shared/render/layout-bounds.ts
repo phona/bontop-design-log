@@ -1,4 +1,5 @@
 import type { SceneElement } from '../types.js';
+import { singlePocketDoorGeometry } from './SinglePocketDoorGeometry.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 
 export interface LayoutBounds {
@@ -99,6 +100,15 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
       case 'pocket_door_run':
         includePoints(element.points);
         break;
+      case 'single_pocket_door_run': {
+        const geometry = singlePocketDoorGeometry(element);
+        if (!geometry) break;
+        expandSegment(geometry.leaf.x - geometry.ux * geometry.leaf.width / 2, geometry.leaf.z - geometry.uz * geometry.leaf.width / 2, geometry.leaf.x + geometry.ux * geometry.leaf.width / 2, geometry.leaf.z + geometry.uz * geometry.leaf.width / 2, geometry.leaf.thickness / 2);
+        const front = geometry.casing.front;
+        expandSegment(front.x - geometry.ux * front.width / 2, front.z - geometry.uz * front.width / 2, front.x + geometry.ux * front.width / 2, front.z + geometry.uz * front.width / 2, front.thickness / 2);
+        for (const side of geometry.casing.sides) expandSegment(side.x - geometry.mountX * side.depth / 2, side.z - geometry.mountZ * side.depth / 2, side.x + geometry.mountX * side.depth / 2, side.z + geometry.mountZ * side.depth / 2, side.thickness / 2);
+        break;
+      }
       case 'frosted_privacy':
         includePoints(element.points);
         break;
