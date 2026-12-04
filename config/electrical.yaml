@@ -750,12 +750,12 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 0.42
+  along: 0.72
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-03 马桶移到东墙北段，智能盖预留插座随至沿位 0.42（z=0.15），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_selection

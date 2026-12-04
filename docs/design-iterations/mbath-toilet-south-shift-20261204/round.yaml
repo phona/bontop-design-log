@@ -1,0 +1,108 @@
+schema: design-iteration-round/v1
+iteration_id: mbath-toilet-south-shift-20261204
+index:
+  order: 77
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-04 看 3D 反馈「马桶跟洗漱台的距离怪怪的」。诊断：浴室柜加长 1.50m 顶南墙后柜整体南移 0.675m，柜北缘从 z=0.60 退到 1.05，马桶（z=0.15）与柜净距由 0.25m 变成 0.70m（近 3 倍）、中心距由约 0.98m 变 1.30m——业界常见 0.3–0.6m，偏宽。业主选「马桶南移补齐」：马桶 z 0.15→0.45、给水/插座沿位 0.42→0.72、排污 z 0.15→0.45，净距回到约 0.40m、中心距约 1.0m。两条 MEP 路线关系型跟随（给水中间折点 z 0.15→0.45、排污 from_height 0.05125→0.04825），control.yaml 给排水管长 parity 同步实算值。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mbath-toilet-south-shift-20261204
+  subject: 主卫马桶南移收窄与洗漱台净距
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mbath-toilet-south-shift-20261204
+    authority: 2026-12-04 业主会话裁定（看图反馈「马桶跟洗漱台的距离怪怪的」+ AskUserQuestion 收敛）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 马桶 mbath.toilet 中心 z 0.15→0.45（AABB z[-0.05,0.35]→[0.25,0.65]），仍在东墙北段；排污口 drain_mbath_toilet 随本体中心 (2.275,0.15)→(2.275,0.45)。
+      - 给水 toilet_mbath、智能盖插座 sock_mbath_toilet 沿位 0.42→0.72（z=0.15→0.45），三者同轴关系不变；防溅盒/离地 0.3m/落地式形式不变。
+      - water-master-bath：via 中间折点 z 0.15→0.45（字面步同步），北行段 1.30→1.0m，给水总长 75.113244→74.465244m。
+      - drain-mbath-toilet-to-riser：起点随排污 z 0.15→0.45，南行段 1.15→0.85m、全程 3.125→2.825m，from_height 0.05125→0.04825m（1% 坡反算），排水总长 39.16583619308947→38.83857999349445m。
+      - control.yaml COST-040-01（给水）/ COST-040-02（排水）quantity_declared 同步上述实算值；强电 COST-040-04 未动（并行厨房切片另行处理）。
+  priority:
+    - 收窄 MB 上一轮柜加长后偏宽的马桶-洗漱台净距（0.70m→约 0.40m），回到业界常见区间。
+    - 保持给排水/电三处点位与马桶同轴、MEP 关系型路线同源联动。
+  allowed_scope:
+    changes:
+      - config/house.yaml 马桶家具 z；config/plumbing.yaml 给水/排污；config/electrical.yaml 插座。
+      - config/mep-hvac-coordination.yaml 两条路线。
+      - schedule/phase-1/control.yaml 两条 quantity_declared + 生成物。
+      - 测试快照、设计迭代记录与索引。
+  forbidden:
+    changes:
+      - 不动浴室柜/镜柜/门/龙头/墙排/盆（上轮已交付）；不改墙/门洞/量房参照。
+      - 不碰工作区并行在途的厨房/吊顶/电气柜改动（git status 里的其它 M 文件）。
+      - 不提交、不推送、不碰 master（本轮实现后单独提交/推送到 feat/reanchor-geometry）。
+  open_questions:
+    - 坑距/SKU 未冻结，落地式坐便形式已定；南移后水电接口（角阀与插座横向错开 ≥0.15m）按 SKU 复核（blocker 承载）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  toilet:
+    id: mbath.toilet
+    center_before: {x: 2.275, z: 0.15}
+    center_after: {x: 2.275, z: 0.45}
+    aabb_before: "x[2.05,2.60] z[-0.05,0.35]"
+    aabb_after: "x[2.05,2.60] z[0.25,0.65]"
+  clearances:
+    toilet_to_vanity_before: 0.70  # 马桶北缘 z=0.35 ↔ 柜北缘 z=1.05
+    toilet_to_vanity_after: 0.40    # 马桶北缘 z=0.65 ↔ 柜北缘 z=1.05
+    center_distance_before: 1.30    # 0.15 ↔ 1.45（盆心）
+    center_distance_after: 1.00     # 0.45 ↔ 1.45
+  points:
+    supply: {id: toilet_mbath, along: 0.72, z: 0.45}
+    socket: {id: sock_mbath_toilet, along: 0.72, z: 0.45}
+    drain: {id: drain_mbath_toilet, position: [2.275, 0.45]}
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前/后各一次）。
+    - verify:facts 0 error（本轮三条 parity 同步后；全集另有并行吊顶切片 7 条 error，与本轮无关）。
+    - MB 上轮已交付：浴室柜 z[1.05,2.55] 顶南墙、盆心 z=1.45、门内开合页东不动。
+  inferred:
+    - 0.40m 净距、1.0m 中心距为设计预演，坑距/SKU 定标后复核（blocker 承载）。
+  user_decision:
+    - 「马桶跟洗漱台的距离怪怪的」→ 诊断为柜加长后净距偏宽 0.70m；业主选「马桶南移补齐」而非盆北移/维持。
+    - 不动 MB 上轮交付的柜/盆/门；只动马桶与其三处点位。
+objects:
+  - id: mbath.toilet
+    change: 中心 z 0.15→0.45（AABB z[-0.05,0.35]→[0.25,0.65]）；马桶-柜净距 0.70→0.40m、中心距 1.30→1.00m。旧 z=0.15 作废。
+  - id: toilet_mbath / sock_mbath_toilet
+    change: 沿位 0.42→0.72（z=0.15→0.45），与马桶同轴；防溅盒/离地 0.3m 形式不变。
+  - id: drain_mbath_toilet
+    change: 绝对点位 z 0.15→0.45（随本体中心 (2.275,0.45)）。
+  - id: water-master-bath
+    change: 中间折点 z 0.15→0.45，北行段 1.30→1.0m；给水总长 75.113244→74.465244m。
+  - id: drain-mbath-toilet-to-riser
+    change: 起点 z 0.15→0.45、南行段 1.15→0.85m、全程 3.125→2.825m、from_height 0.05125→0.04825m；排水总长 39.16583619308947→38.83857999349445m。
+  - id: COST-040-01 / COST-040-02
+    change: quantity_declared 同步上述给水/排水实算值；COST-040-04（强电）未动。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前 + 改动后各一次）" }
+    - { command: npm run verify:facts, result: "0 error（本轮给排水 parity 同步后；全集另有并行吊顶切片 7 条 error，与本轮无关）" }
+    - { command: npm run verify:furniture, result: "1 error 为并行厨房 kitchen_countertop_bridge↔cabinet_base 重叠，非本轮（马桶改动只碰 master_bath）" }
+    - { command: "npx tsx --test（mep-drainage/resolver-baseline/master-bedroom-dressing/mb-along-wall-distance/mep-hvac-lint）", result: "本轮相关断言全过；mep-guidance-baseline 2 条红为并行吊顶 ceiling_clearance_unverified 31≠45" }
+    - { command: npm run typecheck, result: "exit 0" }
+  evidence:
+    views: [master_bath_toilet_vs_vanity_spacing]
+  deleted:
+    - 旧沿位声明：给水/插座 0.42、排污 z 0.15、马桶家具 z 0.15（均在新 note 标为作废）。
+  overturned:
+    - 2026-12-03「马桶 z=0.15、给水/插座沿位 0.42」——本轮推翻：马桶南移到 z=0.45、沿位 0.72，收窄与加长浴室柜的净距。上轮 MB 交付的柜/盆/门不动。
+  silent_failure_conditions:
+    - 给水 via 中间折点若漏改（仍 0.15）→ 管线停在旧马桶轴线、endpoint 断链；已同步 0.45。
+    - 排污 from_height 若漏改 → 1% 坡起点标高与实算不符、parity/collision 测试红；已同步 0.04825。
+    - 马桶南移若与浴室柜北缘（z=1.05）重算错 → 净距不是 0.40m；verify:furniture 门扇/重叠检查 + 本轮实测数值守住。
+    - 三处点位若漏一处 → 与马桶不同轴、电气/给排水 lint 报点位错位；已给水/插座/排污全同步。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

@@ -426,9 +426,10 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
   assert.ok(Math.abs(guestTerminal.x - 6.45) <= 1e-9 && Math.abs(guestTerminal.y! - 0.014) <= 1e-9
     && Math.abs(guestTerminal.z - 3.25) <= 1e-9,
     `drain-guest-bath terminal ${JSON.stringify(guestTerminal)} !== (6.45,0.014,3.25)`);
-  // 主卫马桶立管 z→0.15（= from.z）：末步 z→'to' 零行程仍输出重合落点，点数 4（from + 2 步 + to），
-  // 终端标高 0.05125 − 0.01×1.975 = 0.0315。
-  const movedToilet = routePoints(resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_riser_master_bath', 0, -1.15)));
+  // 主卫马桶立管 z→0.45（= from.z，2026-12-04 mbath-toilet-south-shift 马桶南移后）：末步 z→'to' 零行程
+  // 仍输出重合落点，点数 4（from + 2 步 + to）；终端标高 0.04825 − 0.01×1.975 = 0.0285。
+  // 旧立管 z→0.15、终端标高 0.0315 口径随马桶 z 0.15→0.45 作废。
+  const movedToilet = routePoints(resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_riser_master_bath', 0, -0.85)));
   const toilet = JSON.parse(movedToilet['drain-mbath-toilet-to-riser']) as Array<{ x: number; y?: number; z: number }>;
   assert.equal(toilet.length, 4, 'zero-run to step must still emit its landing point (point count invariant)');
   assert.deepEqual(
@@ -437,9 +438,9 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
     'zero-run landing point must coincide with the previous point (zero-length leg)',
   );
   const toiletTerminal = toilet[toilet.length - 1];
-  assert.ok(Math.abs(toiletTerminal.x - 0.3) <= 1e-9 && Math.abs(toiletTerminal.y! - 0.0315) <= 1e-9
-    && Math.abs(toiletTerminal.z - 0.15) <= 1e-9,
-    `drain-mbath-toilet-to-riser terminal ${JSON.stringify(toiletTerminal)} !== (0.3,0.0315,0.15)`);
+  assert.ok(Math.abs(toiletTerminal.x - 0.3) <= 1e-9 && Math.abs(toiletTerminal.y! - 0.0285) <= 1e-9
+    && Math.abs(toiletTerminal.z - 0.45) <= 1e-9,
+    `drain-mbath-toilet-to-riser terminal ${JSON.stringify(toiletTerminal)} !== (0.3,0.0285,0.45)`);
   const restored = routePoints(resolveMepRoutes(project, realSources));
   assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
 });

@@ -64,12 +64,12 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 0.42
+  along: 0.72
   face_offset: -0.06
   type: toilet
   water_temp: "cold"
   water_dn: 20
-  note: "2026-12-03 马桶移到东墙北段，给水沿位 0.42（z=0.15），与 sock_mbath_toilet 同轴；坐便器形式/坑距未定，壁挂则给水、电、排污全部进假墙，现有墙挂模型整体作废。"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45（浴室柜加长顶南墙后收窄马桶-洗漱台净距），给水沿位 0.42→0.72（z=0.45），与 sock_mbath_toilet 同轴；坐便器形式/坑距未定，壁挂则给水、电、排污全部进假墙，现有墙挂模型整体作废。"
 
 # DEC-2026-10-03-R1 补齐主卫马桶排污口：原 plumbing.yaml 无主卫坐便器排污点，
 # 最近的是干区地漏 drain_mbath_floor (2.0,1.15)，距马桶中心 0.94m——地漏不能替代马桶排污。
@@ -88,9 +88,9 @@
   drain_dn: 110
   absolute: true
   x: 2.275
-  z: 0.15
+  z: 0.45
   height: 0.02
-  note: "2026-12-03 马桶移到东墙北段，排污口随本体中心移至 (2.275,0.15)；同层排水沉箱内接入，与干区地漏 drain_mbath_floor 分开，不得并入地漏。路线 drain-mbath-toilet-to-riser 按点位绑定自动重算；坐便器形式/坑距与立管实测位置仍 site_pending。"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移，排污口随本体中心 (2.275,0.15)→(2.275,0.45)；同层排水沉箱内接入，与干区地漏 drain_mbath_floor 分开，不得并入地漏。路线 drain-mbath-toilet-to-riser 按点位绑定自动重算（南行段 1.15→0.85m）；坐便器形式/坑距与立管实测位置仍 site_pending。"
 
 - id: drain_mbath_shower
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；挡水坎/找坡与立管实测位待量房
