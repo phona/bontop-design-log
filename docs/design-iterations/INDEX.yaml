@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 78
+  dir_count: 79
   stray_file_count: 1
   external_refs_total: 113
   field_provenance:
@@ -504,4 +504,10 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 看 3D 反馈「马桶跟洗漱台的距离怪怪的」。诊断：浴室柜加长 1.50m 顶南墙后柜整体南移 0.675m，柜北缘从 z=0.60 退到 1.05，马桶（z=0.15）与柜净距由 0.25m 变成 0.70m（近 3 倍）、中心距由约 0.98m 变 1.30m——业界常见 0.3–0.6m，偏宽。业主选「马桶南移补齐」：马桶 z 0.15→0.45、给水/插座沿位 0.42→0.72、排污 z 0.15→0.45，净距回到约 0.40m、中心距约 1.0m。两条 MEP 路线关系型跟随（给水中间折点 z 0.15→0.45、排污 from_height 0.05125→0.04825），control.yaml 给排水管长 parity 同步实算值。
+  - dir: mbath-mirror-full-width-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 反馈「镜子想做一片过去的，这样更通透」，并已选定「镜柜加长成 1.5m 整片镜面」。主卫镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜面 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成一整片镜面门板（保留镜柜储物）。联动：原沿位 2.32（z=2.05）镜下插座落进整片镜柜投影、强电末段下引穿柜，插座改到镜柜北缘外沿位 1.27（z=1.00）。门向问题（外开/幽灵门/三分区）经多轮讨论，本轮不改门、维持 12-04 内开裁定，另轮再定。
 
