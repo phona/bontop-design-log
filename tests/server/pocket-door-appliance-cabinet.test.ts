@@ -17,9 +17,9 @@ const layout = resolveLayout(load<VertexLayoutYaml>('config/layout/model-geometr
 const house = load<{ furnishings: FurnishingsYaml }>('config/house.yaml');
 const items = Object.values(house.furnishings).flat();
 const overlays = parseOverlayFiles();
-const cabinet = items.find((item) => item.id === 'kitchen.pocket_door_appliance_cabinet');
+const cabinet = items.find((item) => item.id === 'kitchen.west_low_cabinet');
 const pocketDoor = overlays.elements.find((item) => item.id === 'kitchen_dining_sliding_door');
-assert.ok(cabinet, '西墙普通电器柜必须存在');
+assert.ok(cabinet, '西墙矮柜必须存在');
 assert.ok(pocketDoor, '厨房口袋门必须存在');
 
 const wallSegments = wallSegmentsFromElements(layout.walls);
@@ -28,7 +28,7 @@ const { placements, diagnostics } = resolveFurniturePlacements(
   wallSegments,
   { rooms: new Map(layout.rooms.map((room) => [room.id, room])) },
 );
-assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.pocket_door_appliance_cabinet'), []);
+assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.west_low_cabinet'), []);
 
 function runtimeModel(id: string): THREE.Group {
   const item = items.find((candidate) => candidate.id === id);
@@ -47,14 +47,9 @@ function runtimeBox(id: string): THREE.Box3 {
   return new THREE.Box3().setFromObject(runtimeModel(id));
 }
 
-function partBox(model: THREE.Group, part: string): THREE.Box3 {
-  const child = model.children.find((candidate) => candidate.userData.part === part);
-  assert.ok(child, `${part} 必须存在`);
-  return new THREE.Box3().setFromObject(child);
-}
-
 test('口袋门外侧完全开放，不再有口袋柜、隔板或固定挡板', () => {
   assert.ok(!overlays.elements.some((item) => item.id === 'pocket_cabinet_kitchen' || item.id === 'pocket_screen_kitchen' || item.id === 'pocket_door_concealment_kitchen'));
+  assert.ok(!items.some((item) => item.id === 'kitchen.pocket_door_appliance_cabinet'));
   assert.deepEqual(FURNITURE_DIMS.pocket_door_appliance_cabinet, { width: 0.60, depth: 0.35 });
 });
 
@@ -93,30 +88,28 @@ test('阳台门上框与过梁藏入吊顶，两侧门框保留', () => {
   }
 });
 
-test('电器柜贴西墙南段、面朝东，2.0m柜体+0.495m固定顶封', () => {
-  assert.equal(cabinet.type, 'pocket_door_appliance_cabinet');
+test('西墙矮柜贴西墙南段、面朝东，总外廓 0.60×0.35×0.86m', () => {
+  assert.equal(cabinet.type, 'kitchen_cabinet_run');
   assert.equal(cabinet.wall, 'w_vrv_east');
   assert.equal(cabinet.wall_side, 'east');
   assert.equal(cabinet.along, 0.345);
-  assert.equal(cabinet.wall_clearance, 0);
-  assert.equal(cabinet.rotation, 90);
-  assert.equal(cabinet.width, 0.60);
-  assert.equal(cabinet.depth, 0.35);
-  assert.equal(cabinet.cabinetHeight, 2.495);
-  const box = runtimeBox('kitchen.pocket_door_appliance_cabinet');
+  assert.equal(cabinet.wall_clearance, 0.02);
+  assert.equal(cabinet.rotation, 270);
+  assert.equal(cabinet.length, 0.56);
+  assert.equal(cabinet.depth, 0.31);
+  assert.equal(cabinet.cabinetHeight, 0.83);
+  assert.equal(cabinet.countertopThickness, 0.03);
+  const box = runtimeBox('kitchen.west_low_cabinet');
   assert.ok(Math.abs(box.min.x - 7.508) < 1e-6);
   assert.ok(Math.abs(box.max.x - 7.858) < 1e-6);
   assert.ok(Math.abs(box.min.z - 0.72) < 1e-6);
   assert.ok(Math.abs(box.max.z - 1.32) < 1e-6);
   assert.ok(Math.abs(box.min.y) < 1e-9);
-  assert.ok(Math.abs(box.max.y - 2.495) < 1e-6);
+  assert.ok(Math.abs(box.max.y - 0.86) < 1e-6);
 
-  const model = runtimeModel('kitchen.pocket_door_appliance_cabinet');
-  const topFiller = partBox(model, 'top-filler');
-  assert.ok(Math.abs(topFiller.min.y - 2.0) < 1e-6);
-  assert.ok(Math.abs(topFiller.max.y - 2.495) < 1e-6);
-  assert.ok(Math.abs(partBox(model, 'lower-sliding-door').max.y - partBox(model, 'lower-sliding-door').min.y - 0.68) < 1e-6);
-  assert.ok(Math.abs(partBox(model, 'upper-sliding-door').max.y - partBox(model, 'upper-sliding-door').min.y - 0.50) < 1e-6);
+  const model = runtimeModel('kitchen.west_low_cabinet');
+  assert.ok(model.children.some((child) => child.userData.part === 'countertop'));
+  assert.ok(!model.children.some((child) => child.userData.part === 'top-filler'));
 });
 
 test('口袋门开态栈体直接外露且不与电器柜相交', () => {
@@ -136,12 +129,12 @@ test('口袋门开态栈体直接外露且不与电器柜相交', () => {
   assert.ok(Math.abs(stack.max.x - 8.11675) < 1e-6);
   assert.ok(Math.abs(stack.min.z - 1.3775) < 1e-6);
   assert.ok(Math.abs(stack.max.z - 1.5675) < 1e-6);
-  assert.equal(stack.intersectsBox(runtimeBox('kitchen.pocket_door_appliance_cabinet')), false);
+  assert.equal(stack.intersectsBox(runtimeBox('kitchen.west_low_cabinet')), false);
   assert.ok(!result.index.wallMeshes.some((mesh) => String(mesh.userData.objectId).includes('pocket_door_concealment_kitchen')));
 });
 
 test('电器柜与冰箱和北墙台面保持原净距', () => {
-  const box = runtimeBox('kitchen.pocket_door_appliance_cabinet');
+  const box = runtimeBox('kitchen.west_low_cabinet');
   const fridgeBox = runtimeBox('ld.fridge');
   assert.ok(Math.abs(fridgeBox.min.z - box.max.z - 0.381) < 1e-6, '柜南缘距冰箱北缘 0.381m');
   const northRun = runtimeModel('kitchen.cabinet_run_north_west');
@@ -159,7 +152,7 @@ test('3D 与 DXF 输出西墙电器柜和完全开放的口袋门，不输出挡
     elements: [pocketDoor as SceneElement],
     furnishings: { kitchen: [cabinet as FurnishingItem] },
   });
-  const groups = result.index.furnitureMeshes.filter((group) => group.userData.objectId === 'kitchen.pocket_door_appliance_cabinet');
+  const groups = result.index.furnitureMeshes.filter((group) => group.userData.objectId === 'kitchen.west_low_cabinet');
   assert.equal(groups.length, 1);
   assert.ok(result.index.pocketDoorGroups.has('kitchen_dining_sliding_door'));
 
@@ -172,22 +165,22 @@ test('3D 与 DXF 输出西墙电器柜和完全开放的口袋门，不输出挡
   });
   assert.deepEqual(dxf.errors, []);
   assert.ok(dxf.dxf.includes(DXF_LAYERS.FURN[0]));
-  assert.ok(dxf.dxf.includes('pocket_door_appliance_cabinet'));
+  assert.ok(dxf.dxf.includes('kitchen_cabinet_run'));
   assert.ok(dxf.dxf.includes('kitchen_dining_sliding_door'));
   assert.ok(!dxf.dxf.includes('pocket_door_concealment_kitchen'));
 });
 
-test('COST-150-13 归属电器柜，PKG-090 不含固定挡板', () => {
+test('COST-150-13 归属西墙矮柜，PKG-090 不含固定挡板', () => {
   const control = load<{ work_packages: Array<{ id: string; targets: string[]; budget?: { components?: Array<{ id: string; targets?: string[]; planned_cny?: number | null }> } }> }>('schedule/phase-1/control.yaml');
   const pkg150 = control.work_packages.find((item) => item.id === 'PKG-150');
   const pkg090 = control.work_packages.find((item) => item.id === 'PKG-090');
   assert.ok(pkg150 && pkg090);
-  assert.ok(pkg150.targets.includes('kitchen.pocket_door_appliance_cabinet'));
+  assert.ok(pkg150.targets.includes('kitchen.west_low_cabinet'));
   assert.ok(!pkg150.targets.includes('pocket_door_concealment_kitchen'));
   assert.ok(!pkg090.targets.includes('pocket_door_concealment_kitchen'));
   const component = pkg150.budget?.components?.find((item) => item.id === 'COST-150-13');
   assert.ok(component);
-  assert.deepEqual(component.targets, ['kitchen.pocket_door_appliance_cabinet']);
+  assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
   assert.equal(component.planned_cny, null);
 });
 

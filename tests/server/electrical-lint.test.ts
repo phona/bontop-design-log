@@ -219,7 +219,7 @@ test('switch points must declare an explicit neutral policy (config/house.yaml �
   assert.throws(() => ElectricalPointSchema.parse({ id: 'switch_probe', room: 'kitchen', type: 'switch', absolute: true, x: 1, z: 2, neutral_required: true }));
 
   // 违反方向 1：剥掉 neutral 字段且 note 不写零线 → 该点告警复现（判据在字段/note，不在点位 id）
-  const strippedSwitchNote = (note: string) => note.replace(/；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）/, '');
+  const strippedSwitchNote = (note: string) => note.replace(/DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）/, '');
   const withoutNeutral = points.map((point) => (point.id === 'switch_kitchen' ? { ...point, neutral: undefined, note: strippedSwitchNote(point.note ?? '') } : point));
   assert.deepEqual(idsOf(lint(topology, withoutNeutral), 'switch_neutral_policy_undeclared'), ['switch_kitchen']);
 

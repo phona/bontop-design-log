@@ -145,9 +145,17 @@ waivers:
 
   - id: kitchen_cabinet_corner_join
     rule: pen.furniture.furniture
-    pair: [kitchen.cabinet_run_north_east, kitchen.cabinet_run_east]
+    pair: [kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven]
     kind: attached
-    reason: "L 形厨房地柜：北墙水槽柜段与东墙灶台柜段在转角相交并共用转角柜体，是同一组地柜的两个分支，不是两个独立柜体压在同一块地上"
+    reason: "L 形厨房地柜：北墙东北柜段与东墙北端烤箱柜段在转角相交并共用转角柜体，是同一组地柜的两个分支，不是两个独立柜体压在同一块地上"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_oven_east_join
+    rule: pen.furniture.furniture
+    pair: [kitchen.cabinet_run_oven, kitchen.cabinet_run_east]
+    kind: attached
+    reason: "东墙原 1.63m 连续柜段内部拆为 0.60m 烤箱柜与 1.03m 灶台柜；两段台面端部共面收口，属同一组地柜，不是独立柜体互撞"
     owner: 业主
     expires: 2027-06-30
 
@@ -223,10 +231,9 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
-  # 2026-12-03 修订布局净距关系（不设豁免）：kitchen.pocket_door_appliance_cabinet
-  # 电器柜贴西墙南段，bbox x[7.508,7.858] z[0.72,1.32]，总高 2.495m（2.0m 柜体 + 0.495m 顶封，按2.50m吊顶留5mm竣工缝）；
-  # 业主最终确认口袋门外侧完全开放，不设门套、封边或固定挡板；门扇叠收区直接外露，正常从洞口拉出使用。
-  # 柜南缘距冰箱北缘 0.381m，柜北缘距北墙台面南缘 1.265m。
+  # 2026-12-04 西墙南段改矮柜：kitchen.west_low_cabinet 总外廓 0.60×0.35×0.86m，
+  # bbox x[7.508,7.858] z[0.72,1.32]，不再通顶；台面放微波炉，墙插在台面上方。
+  # 旧 pocket_door_appliance_cabinet 活动实例与滑门包络已退役。
 
   # ── 主卫浴室柜组 / 主卧梳妆位 / 通顶衣柜收口 ──
   # 2026-11-13 issue #116：vanity_layers / vanity_layers_upper 两条豁免已删——
@@ -346,10 +353,3 @@ envelopes:
       door_face_axis: local-z
       panel_thickness_m: 0.04
       declared_basis: "config/house.yaml「推拉门成品衣柜」；FixtureFactory wardrobe_180 门板在 local -z，正面按 placed rotation 推导（bedroom_nw 靠南墙朝北 / bedroom_se 靠北墙朝南）——推拉扇贴面滑移，开启态包络≈静态正面+扇厚（近似无外探）"
-    - id: env.pocket_door_appliance_cabinet.slide
-      type: pocket_door_appliance_cabinet
-      kind: wardrobe_door
-      sliding: true
-      door_face_axis: local+z
-      panel_thickness_m: 0.018
-      declared_basis: "2026-12-03 修订布局：西墙电器柜下部/上部均为贴面滑门，rotation=90 后柜门朝东；滑动开启态只增加 18mm 门厚，不向西探出。柜背贴 w_vrv_east 东完成面；口袋门外侧完全开放，不设固定挡板。"

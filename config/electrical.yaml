@@ -536,91 +536,42 @@
     trigger: "儿童房 28T2/P-SS 厂家深化图到手（与 #39 ⑤ 项同批次）"
     reverses_if: "厂家图显示接线盒在西/北侧时，改用南墙门洞上方 (x≈5.0,z=4.30,h=2.50) 并同步 MEP 末段 route strong-ac-child"
     rationale: "墙段归属已由几何复核完成；坐标 (5.60,4.00,h=2.50) 本身仍是设计预演值，最终落位卡 MJV-28T2/P-SS 机身接线盒方位"
-- id: sock_kitchen_counter
-  room: kitchen
-  type: socket
-  absolute: true
-  host_intent: "厨房东北墙地柜台下预留（玻璃幕 suppress 不可挂载，取电形式待橱柜深化）"
-  x: 10.85
-  z: -0.865
-  height: 0.3
-  # 2026-12-03 冻结：台面插座组移东北柜，旧 (8.60,-0.865) 与更早的 (8.60,0.30) 作废。
-  count: 4
-  note: "厨房台面带开关插座（DEC-021 定位北墙切配区；北墙为玻璃幕 suppress_kitchen_north，铁律不可挂载，故保留柜内预留 h=0.3、电源走地面，台面取电形式【升降插座/背板穿线】待橱柜深化）。2026-12-03 随布局冻结移至 (10.85,-0.865)，落在厨房东北地柜；旧位 (8.60,-0.865)/(8.60,0.30) 作废。回路归属 ordinary_power_kitchen，走线 `strong-power-kitchen`。量房复核立管与柜内走线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-  status: pending
-
-# DEC-2026-10-03-R1 灶台段第二取电区：原 4 个台面插座全落在 (8.60,0.30) 一个坐标，
-# 只服务北墙一段柜，烧水/料理/空气炸锅仍要绕到北墙，未形成两个可用取电区。
-# w_ent_west 有效区间 z[0,2.40]（z≥2.40 为客餐厨通长推拉门，无墙可挂）；z=1.70 距 hood(1.2) 0.50m、距 fridge(2.05) 0.35m。
-  blocker:
-    kind: pending_vendor_drawing
-    owner: ["柜商"]
-    trigger: "橱柜深化定取电形式（柜下/端板翻盖 > 侧板电力轨道 > 升降插座）"
-    reverses_if: "若北段划给高柜/烟管则须另找墙面，不能默认保留本点"
-    rationale: "取电形式随橱柜深化定，水油环境最多 1 个升降插座、不作为唯一方案"
-
-# 2026-11-27 业主裁定：全屋增压泵不装、只预留——泵位插座（reserve-only，随泵位落柜内）：
-# status + position_status 双 pending（同 sock_kitchen_oven 预留口径）：未激活前不进 topology 回路、不占箱位、不计入算量。
-- id: sock_booster_pump_reserve
-  room: kitchen
-  type: socket
-  host_intent: "全屋增压泵预留插座（柜内，厨房东北地柜，泵位西 0.15m，电源走地面）"
-  anchor:
-    source: furniture
-    id: kitchen.cabinet_run_north_east
-    offset:
-      x: 0.3295
-      z: 0
-  height: 0.3
-  # 2026-12-03 冻结：泵与插座改锚 kitchen.cabinet_run_north_east；
-  # 柜中心 (10.1205,−0.865) + offset x 0.3295 = (10.45,−0.865)，随柜体移动。
-  count: 1
-  status: pending
-  position_status: pending
-  blocker:
-    kind: pending_selection
-    owner: ["业主"]
-    trigger: "同 pump_booster_reserve：实测入户动压低于 0.15MPa，或双卫同时开水流明显变小"
-    reverses_if: "触发条件成立时随泵一并激活，拆为独立回路（泵功率待 SKU 定）；未触发则维持预留、不进 topology 回路、不占箱位"
-    rationale: "2026-11-27 业主裁定增压泵只预留不装；2026-12-03 冻结插座随预留位落厨房东北地柜内（泵位西 0.15m），电源走地面（同北墙切配区柜内预留口径）。"
-  note: "全屋增压泵预留插座（2026-11-27 业主裁定，reserve-only）：泵位 pump_booster_reserve (10.60,−0.865) 西 0.15m、柜内 h=0.3、电源走地面（同 sock_kitchen_counter 柜内预留口径）；2026-12-03 起两者共同锚定 kitchen.cabinet_run_north_east，本点 offset x 0.3295、解算 (10.45,−0.865)，不再声明 absolute/x/z。未激活前不进 topology 回路、不占箱位、不计入算量。依据：设计已有减压阀 0.25MPa（预期水压偏高而非偏低）、热水器自带增压、纯手持花洒；入户水压未实测（pending #8），预留是保险。定稿 CAD 与水电交底包必须带上这一项（位置 + 泵位），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
+# 2026-12-04 厨房电气/MEP 改造：原 sock_kitchen_counter 与 sock_booster_pump_reserve 删除；
+# 台面取电并入东墙两区，增压泵仅保留 plumbing pump_booster_reserve 条件触发预留。
 - id: sock_kitchen_counter_east
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 1.3
+  along: 3.30
   face_offset: -0.06
   type: socket
-  height: 0.3
-  count: 1
-  note: "DEC-2026-10-03-R1 灶台段第二取电区（落点在地柜侧板/端板，不在灶具背后）：与 sock_kitchen_counter(10.85,-0.865) 构成东北柜/东墙两个可插取分区，同属 ordinary_power_kitchen。取电形式随橱柜深化定，优先级：柜下/端板翻盖 > 侧板电力轨道 > 升降插座（水油环境，最多 1 个，不作为唯一方案）；旧 note 的 sock_kitchen_counter(8.60,0.30) 已随台面插座组东移作废。2026-10-14 东墙柜候选延长至 z=2.35 后，(10.80,1.70) 点位位于扩展 run 范围内，不能再默认可从旧侧板位置插取；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
-  status: pending
+  height: 1.15
+  count: 5
+  note: "2026-12-04 厨房东墙北区台面墙插：挂 w_ent_west 西脸 along=3.30（z=-0.85），h=1.15、count=5（4 位使用 + 1 位备用）；与原 sock_kitchen_counter 合并，旧东北柜 absolute (10.85,-0.865,h0.3) 作废。归 ordinary_power_kitchen，走线 strong-power-kitchen。RO 改由同区 along=3.45 独立墙插经柜侧下引，最终与 600mm 烤箱柜及橱柜排版叠合复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
   blocker:
     kind: pending_vendor_drawing
     owner: ["柜商"]
-    trigger: "橱柜深化时落实可及端板/侧板点位"
-    reverses_if: "东墙柜 run 再延长则 (10.80,1.70) 不再视为已可及取电点，须另定外露端板/侧板位置"
-    rationale: "2026-10-14 东墙柜候选延长至 z=2.35 后本点落在扩展柜段，不能再默认可从旧侧板位置插取"
+    trigger: "橱柜冻结排版与东墙北段插座可及面复核"
+    reverses_if: "若北段高柜/RO 柜体遮挡插拔面，则沿位与路线同步重算"
+    rationale: "北区 5 位墙插（含 1 位备用）已替代原东北柜地柜预留，位置为设计值，需柜商图纸确认可及性"
 - id: sock_kitchen_east_counter
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 2.35
+  along: 1.30
   face_offset: -0.06
   type: socket
   height: 1.15
-  count: 2
-  note: "东墙台面以上保底取电区（DEC-2026-10-17-R20）：北墙全为玻璃幕、台面插座全在柜内 h0.3（取电形式押橱柜深化），本点是实体墙台面以上的 guaranteed 取电——灶/烟机机体占 z[1.05,1.95]、微蒸烤预留占南侧 z≈1.95，北段 z[0.30,1.05] 为唯一空档，双联带开关；与 switch_kitchen (z1.0,h1.3) 横向 0.35m 无撞。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
-  status: pending
+  count: 5
+  note: "2026-12-04 厨房东墙南区台面墙插：挂 w_ent_west 西脸 along=1.30（z=1.15），h=1.15、count=5（4 位使用 + 1 位备用）；与北区 sock_kitchen_counter_east 组成两区取电，归 ordinary_power_kitchen，走线 strong-power-kitchen-east。与 switch_kitchen（along=1.15,h=1.30）保持 150mm 沿位差，最终按灶台柜/烟机包络复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
   blocker:
     kind: pending_vendor_drawing
     owner: ["柜商"]
-    trigger: "橱柜深化核对北段高柜/烟管走向占用"
-    reverses_if: "若北段划给高柜/烟管则须另找墙面，不能默认保留本点"
-    rationale: "北墙全为玻璃幕、台面插座全在柜内，本点是实体墙台面以上的 guaranteed 取电，需与橱柜深化核对占用"
+    trigger: "灶台柜与烟机包络冻结后复核南区插座可及面"
+    reverses_if: "若灶台柜或烟机遮挡，则沿位与路线同步重算"
+    rationale: "南区 5 位墙插（含 1 位备用）为设计值，需与当前灶台/烟机柜排版叠合确认"
 - id: sock_kitchen_hood
   room: kitchen
   wall: w_ent_west
@@ -630,7 +581,7 @@
   type: socket
   height: 2.2
   count: 1
-  note: "Historical layout basis DEC-2026-08-02-013 retained. 2026-10-14 3D trial shifts candidate hood/gas_stove center to (10.50,1.50), aligned to inferred exhaust duct_kitchen_exhaust (10.60,1.50);本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 保留墙锚：w_ent_west 西脸 along=1.50（z=0.95）、h=2.2、count=1；当前烟机中心随灶台柜解算为 (10.6255,0.365)，本点位于烟机南侧可及面。归 ordinary_power_kitchen，走线 strong-power-kitchen-hood。烟机 SKU、接管方位与最终检修面仍须冻结复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
@@ -641,91 +592,105 @@
     rationale: "Hood SKU, final face/access and duct joint remain pending；现坐标为匹配 inferred exhaust duct 的试位"
 - id: sock_kitchen_purifier
   room: kitchen
+  wall: w_ent_west
+  wall_side: west
+  along: 3.45
+  face_offset: -0.06
   type: socket
-  anchor: { source: furniture, id: kitchen.ro_purifier, offset: { x: 0, z: 0 } }
-  host_intent: "kitchen.ro_purifier 净水器同柜（随 RO 机身预演位）"
-  height: 0.4
+  host_intent: "东墙北区 RO 专用可及墙插，经柜侧保护管下引至净水器"
+  height: 1.15
   count: 1
-  note: "净水器插座（2026-12-03 冻结）：改锚 kitchen.ro_purifier，随机身家具锚定位，不再维护 absolute/x/z 第二来源；RO 机身 163×445×379 为预演尺寸，SKU 与柜内格局待核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
-  status: pending
+  note: "2026-12-04 业主确认厨房零地插：本点由 RO 柜前地插改为 w_ent_west 西脸墙插，along=3.45（z=-1.00）、h=1.15；墙插可徒手插拔，电线沿东墙柜侧保护管下引约 0.75m 到 RO。归 ordinary_power_kitchen，走线 strong-power-kitchen-purifier。RO SKU 与柜内格局仍须复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
   blocker:
     kind: pending_selection
-    owner: ["业主", "商家"]
-    trigger: "RO 净水器 SKU 冻结"
-    reverses_if: "SKU 是否带泵/压力桶决定管径与走向，未冻结前本点管径走向不定"
-    rationale: "净水器插座随 RO 机身预演位（当前解算 10.1905,−0.865）同柜对齐；RO 机身 163×445×379 为预演尺寸，SKU 与柜内格局待核"
+    owner: ["业主", "商家", "柜商"]
+    trigger: "RO 净水器 SKU 与东北柜深化图冻结"
+    reverses_if: "SKU 是否带泵/压力桶或柜侧走线空间变化时，重定墙插高度/沿位与保护管走向"
+    rationale: "墙插位于东墙北区可及面，柜侧下引 RO；不再设置地面或柜背插座"
+- id: sock_kitchen_island_floor
+  room: living_dining
+  wall: w_ent_west
+  wall_side: west
+  along: 0.30
+  face_offset: -0.06
+  type: socket
+  host_intent: "导台东端可及墙插（历史 id 保留，现为墙插非地插）"
+  height: 1.15
+  count: 2
+  note: "2026-12-04 业主确认厨房零地插：本点由导台地插改为 w_ent_west 西脸墙插，along=0.30（z=2.15）、h=1.15、count=2；墙插位于导台东端可及面，电线沿东墙墙侧外部下引，柜内无侧板检修口。归 ordinary_power_island（C20A+漏保），走线 strong-power-kitchen-island。历史 id 保留以避免引用迁移，实际安装形式为墙插。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: pending_vendor_drawing
+    owner: ["柜商", "业主"]
+    trigger: "导台端柜与墙面完成面冻结"
+    reverses_if: "导台位置、端柜宽度或墙插可及面变化时，墙插与墙侧外部引线同步重算"
+    rationale: "导台改由东墙墙插供电，不设地面底盒；墙侧外部走线，柜内无侧板检修口，若线槽需检修采用顶部可拆板"
 - id: sock_kitchen_appliance_cabinet
   room: kitchen
   type: socket
-  anchor: { source: furniture, id: kitchen.pocket_door_appliance_cabinet, offset: { x: -0.15, z: 0 } }
-  host_intent: "西墙电器柜背板专用电位占位（微波炉 + 饭煲）"
-  count: 1
-  status: pending
-  position_status: pending
+  wall: w_vrv_east
+  wall_side: east
+  along: 0.345
+  face_offset: 0.04
+  host_intent: "西墙矮柜台面上方墙插（微波炉 + 饭煲 + 1 位备用）"
+  height: 1.25
+  count: 2
+  status: inferred
   blocker:
-    kind: pending_selection
+    kind: pending_vendor_drawing
     owner: ["业主", "柜商", "商家"]
-    trigger: "微波炉 + 饭煲 SKU 与电器柜深化图冻结（取电形式已定柜下插座）"
-    reverses_if: "SKU 额定功率/插头方向或柜体背板/开放层尺寸变化时，重定安装高度、沿位与回路；若合计负荷或同时使用要求独立回路，则新增专用回路并同步箱体模数。"
-    rationale: "取电形式已定柜下插座（2026-12-03 业主），不采用侧板轨道/升降插座；电器柜仅冻结功能与柜体锚点，插座高度、回路、线径/断路器与可插拔检修条件按微波炉 + 饭煲 SKU 和柜商出图确定，未冻结前不占 topology 回路、不进算量。"
-  note: "2026-12-03 最终布局：专用电位锚定西墙电器柜 kitchen.pocket_door_appliance_cabinet 背板（中心 (7.683,1.02) + offset x -0.15 = (7.533,1.02)），服务微波炉 + 饭煲。高度与回路均 pending：本点不声明 height、不加入 electrical-topology 成员，`strong-power-kitchen-appliance-cabinet` 只画到柜体锚点的吊顶/墙内 rough-in 段，不生成 terminal drop、不计量。SKU 与柜商图冻结后再定高度、回路/线径/断路器和开放层检修条件。旧「背板预留专用电位占位」渲染标记由本点承接，不得把 pending 当成已施工。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+    trigger: "微波炉 + 饭煲 SKU 与西墙矮柜深化图冻结"
+    reverses_if: "SKU 额定功率/插头方向或柜体尺寸变化时，重定安装高度、沿位与回路"
+    rationale: "墙插位于西墙矮柜台面上方可及面，归 ordinary_power_kitchen；设备 SKU 与柜体仍待冻结"
+  note: "2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25、count=2（微波炉 + 饭煲 + 1 位备用）；归 ordinary_power_kitchen，走线 strong-power-kitchen-appliance-cabinet 补 terminal drop 到墙脸。旧 kitchen.pocket_door_appliance_cabinet 家具锚与 pending 不占回路口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 - id: sock_kitchen_gas
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 2.905
+  along: 3.10
   face_offset: -0.06
   type: socket
   height: 2.35
   count: 1
-  note: "燃气报警器插座（DEC-2026-10-03-R1 位置；本次按机体最近缘重算后北移至 (10.80,0.20) h=2.35）：R1 的「距油烟机/排风口 0.65m」是点到点算法（点到 range_hood/gas_stove 具体心 10.50,1.18）、不达标——按机体最近缘算油烟机 rot90 宽 0.9 沿 z 展至 z∈[0.73,1.63]（北缘 0.73）、灶具 0.75 展至 z∈[0.81,1.55]（北缘 0.81），z=0.55 时仅 0.18m/0.26m 均 <0.5m。北移至 z=0.20 后重算：距油烟机北缘 0.73−0.20=0.53m>0.5 ✓、距灶具北缘 0.81−0.20=0.61m>0.5 ✓、距厨房铝扣板吊顶（净高 2.55m）0.20m、距推断燃气表 (8.0,0.2) 2.80m<4m 覆盖半径 ✓，满足 CJJ/T 146-2011 距灶具及排风口 >0.5m（天然气密度 <1 近顶安装）。⚠️烟机/灶具体心位置来自 house.yaml range_hood/gas_stove @(10.50,1.18) rot90，机体分别沿 z 展 0.9/0.75；若实物 SKU 变更致该 0.9/0.75 机身宽度变化须复算。最终仍以燃气公司报警器+切断阀方案与实物 SKU 为准（site_pending）；若家用液化气则相反需低装；2026-10-14 试位复核（保持报警器原点不动）：gas_stove 候选中心 (10.50,1.50) 后最近缘距离约0.925m，range_hood 最近缘约0.85m；按当前模型外廓均大于现行0.5m阈值。仍待燃气公司按最终SKU/气源复核。；2026-10-14 试位复核（报警器位置保持不动）：gas_stove 候选中心 (10.50,1.50) 到最近缘约0.925m，range_hood 最近缘约0.85m；该值只按当前模型外廓，最终按燃气公司/实物SKU核定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；2026-11-30 阶段 2 几何重标：宿主墙 w_ent_west 南端随入户门墙北移（z 3.00→2.45、中线 x 11.17→10.9855），along 2.8 的解算位由 (11.11,0.20) 搬到 (10.9255,−0.35)——此时距油烟机北缘（机体 z∈[0.075,0.975]）仅 0.425m、距灶具北缘（z∈[0.195,0.855]）0.545m，油烟机一项已破 CJJ/T 146-2011 的 >0.5m；along 2.8→2.905 把解算位北移到 (10.9255,−0.455) 恢复原设计关系：距油烟机北缘 0.53m ✓、距灶具北缘 0.65m ✓、距推断燃气表 (8.0,0.2) 3.00m<4m ✓、距厨房北墙（玻璃中线 z=−1.315）0.86m。⚠️烟机/灶具已随厨房北带算厨房整条北移（中心 z 1.18→0.525），机身宽度仍 0.9/0.66（灶具 AABB z∈[0.195,0.855]）；SKU 变更须复算。"
-
-# DEC-2026-10-06-R2 微蒸烤一体机预留接口（2026-11-02 一二期对调：GC5 退二期→只做预留，不落设备锚点）：
-# 16A 单相三孔、GB 55038-2025 7.4.4 类级预留（≈3.2kW）；status: pending，
-# 嵌位随橱柜 600 宽高柜冻结后落——**必须落在柜外/开放格可徒手插拔处（禁止藏在机器背后）**；
-# 激活时拆为独立 C16A+漏保 / 2.5mm² 专用回路（回路 20→21），未激活前不占箱位（不进 topology 回路）。
-# 候选设备：美的 GC5（额定 3200W，DEC-2026-10-05-R4 业主定标方向）；同档竞品比价未做。
-# 二期路径 A/B/C（#152）未定；B 路线管预埋时机（一期预埋 vs 二期再改造）未定。
+  note: "2026-12-04 燃气报警器插座按现灶/烟机包络北移：w_ent_west 西脸 along=3.10，解算 (10.9255,-0.65)，h=2.35。当前烟机中心 (10.6255,0.365)、rot90 宽 0.9，北缘 z=-0.085；灶具宽 0.75，北缘 z=-0.01。本点距烟机北缘 0.565m、距灶具北缘 0.64m，均 >0.5m；距 2.50m 吊顶完成面 0.15m。归 ordinary_power_kitchen，走线 strong-power-kitchen-gas。气源与燃气公司报警器+切断阀方案仍须终核；若改用液化气需低装并全改标高。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_selection
     owner: ["业主", "燃气公司"]
     trigger: "燃气气源（管道天然气/瓶装液化气）与燃气公司报警器+切断阀方案定案"
-    reverses_if: "气源方向相反（天然气近顶 vs 液化气贴地）时点位标高与路由全改；切断阀联动与表位影响厨房燃气管路由与 #9/#18"
-    rationale: "暂定报警位 (10.9255,-0.455) h=2.35（2026-11-30 阶段 2 重标后按机体最近缘重算：距油烟机北缘 0.53m、距灶具北缘 0.65m，满足 CJJ/T 146-2011 >0.5m），气源与燃气公司方案未定"
+    reverses_if: "气源方向相反（天然气近顶 vs 液化气贴地）时点位标高与路由全改；切断阀联动与表位影响厨房燃气管路由"
+    rationale: "暂定报警位 (10.9255,-0.65) h=2.35，按当前烟机/灶具最近缘距离均 >0.5m；气源与燃气公司方案未定"
 - id: sock_kitchen_oven
   room: kitchen
   type: socket
-  absolute: true
-  host_intent: "微蒸烤高位柜预留（嵌位随橱柜 600 宽高柜冻结后落）"
-  x: 10.68
-  z: 1.00
-  height: 1.2
-  # 2026-11-30 阶段 2 几何重标（B1）：厨房南墙由 z 2.40 北移到 1.4475，旧声明 (10.80,1.95) 越出厨房南界被 bounds 拦下；按「距东墙 0.31m、距南墙 0.45m」原相对位置重算到新东南角，仍落 600 宽高柜（贴东墙）范围内；position_status 仍 pending，随 B3 橱柜冻结复核
+  wall: w_ent_west
+  wall_side: west
+  along: 2.825
+  face_offset: 0.04
+  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"
+  height: 1.25
   count: 1
-  position_status: pending
-  status: pending
-  note: "DEC-2026-10-06-R2 微蒸烤预留接口（2026-11-02 一二期对调：GC5 退二期，故只预留不落设备锚点）：16A 单相三孔、GB 55038-2025 7.4.4 类级预留（≈3.2kW），嵌位随橱柜 600 宽高柜冻结后落；⚠️本点位为预留占位，必须落在柜外或开放格可徒手插拔处，禁止藏在机器背后（同冰箱高柜取电可及性口径）；激活时拆为独立 C16A+漏保/2.5mm² 专用回路 dedicated_kitchen_oven（拓扑回路 20→21），未激活前不占箱位、不进 topology 回路成员；候选 美的 GC5 额定 3200W（DEC-2026-10-05-R4），同档竞品比价未做；坐标/回路与 config/mep-hvac-coordination.yaml 走线在业主确认采购后随橱柜冻结一并落；二期路径 A/B/C（#152）未定，B 路线管预埋时机（一期预埋 vs 二期再改造）未定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
+  status: inferred
+  note: "2026-12-04 微蒸烤专用电位落位：w_ent_west 西脸 along=2.825（z=-0.375）、face_offset=0.04、h=1.25；归 dedicated_kitchen_oven（C16A+漏保 / 2.5mm² / ≈3.2kW），走线 strong-ded-oven。柜外/开放格可徒手插拔，禁止藏在机器背后；设备二期到货后按最终 SKU 复核插拔与散热。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   blocker:
-    kind: pending_selection
-    owner: ["业主", "柜商"]
-    trigger: "二期微蒸烤采购确认（#152 路径 A/B）+ 橱柜 600 宽高柜冻结（2026-12-03 业主：预埋备用、暂不加第21路，点位塞导台下）"
-    reverses_if: "业主确认二期采购落地时，激活本预留点并拆为独立 C16A+漏保/2.5mm² 专用回路 dedicated_kitchen_oven（候选第 21 路），同步回路数 20→21 四处；二期不落地则退场。"
-    rationale: "2026-12-03 业主裁定：预埋备用、暂不激活、不新增第21路，点位塞导台下；未激活前不占 topology 回路、不进算量，回路数仍 20。16A 单相三孔预留占位，嵌位随橱柜/导台深化后落。"
+    kind: pending_vendor_drawing
+    owner: ["业主", "柜商", "商家"]
+    trigger: "二期微蒸烤采购确认 + 600mm 烤箱柜冻结"
+    reverses_if: "SKU 额定功率/插头方向或柜体开孔变化时，重定点位、线径与断路器"
+    rationale: "专用回路与墙插按一期预埋落地，设备采购与柜体最终开孔仍待冻结"
 - id: switch_kitchen
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2（底盒零线预埋）
   status: inferred
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 2
+  along: 1.15
   face_offset: -0.06
   type: switch
   height: 1.3
   neutral: true
-  note: "厨房灯光开关；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）"
+  note: "厨房灯光开关；2026-12-04 移到 w_ent_west 西脸 along=1.15（z=1.30）、h=1.30，与南区台面墙插 along=1.30 同墙错位。DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。"
 
 # 主卫
 - id: sock_mbath_vanity
@@ -1010,18 +975,23 @@
 
 # 厨房洗碗机（DEC-2026-08-02-013 移至北墙水槽旁）
 - id: sock_kitchen_dishwasher
-  # 2026-12-03 布局冻结：当前绝对点位 (9.50,-0.865)，服务厨房水槽柜东段（北墙东北地柜）；status pending，实际坐标仍待量房复核，不再把旧相对布局当作当前事实。
-  status: pending
+  status: inferred
   room: kitchen
+  wall: w_ent_west
+  wall_side: west
+  along: 3.10
+  face_offset: 0.04
   type: socket
-  absolute: true
-  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"
-  x: 9.50
-  z: -0.865
-  height: 0.3
-  # 2026-11-30 阶段 2 几何重标（B1）：洗碗机随北墙水槽柜，北墙北移 1.165m，本点同步北移；x 不变（水槽柜随 B3 橱柜重排后要复核算）
+  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"
+  height: 1.15
   count: 1
-  note: "洗碗机插座（DEC-2026-08-02-013 北墙落地柜台下，dedicated_kitchen_dishwasher 单独回路，⚠️坐标待量房）：2026-12-03 当前绝对意图：保留 (9.50,-0.865)，位于厨房水槽柜东段（北墙东北地柜），绝对点位坐标待量房复核；当前距洗碗机给水/排水点 (8.9805,-0.885) 约 0.52m，距净水器点 (10.1905,-0.865) 约 0.69m，均≥0.15m。旧 note 的 0.30m/0.20m 间距随水槽西迁作废。2026-11-02 一二期对调（#152）：洗碗机进一期，本插座及 dedicated_kitchen_dishwasher 回路为一期。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 业主确认厨房零地插：本点由洗碗机柜前地插改为 w_ent_west 西脸墙插，along=3.10（z=-0.65）、h=1.15；保留 dedicated_kitchen_dishwasher 专用回路，走线 strong-ded-dishwasher。墙插到洗碗机东缘约 1.55m、中心约 1.86m，柜内实际保护管约 2.0–2.4m；柜商须预留可拆检修口与设备端服务余量，禁止用普通插排或把插头封在机背。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_vendor_drawing
+    owner: ["量房", "柜商", "电工"]
+    trigger: "洗碗机嵌入位、东北柜排版与柜侧走线路径冻结"
+    reverses_if: "若柜侧无法做出可拆检修通道或设备端接口距离超差，则调整洗碗机/RO 柜位或重新裁定本点"
+    rationale: "墙插位于东墙北区可及面，洗碗机保持北墙桥位；2.0–2.4m 柜侧保护管必须可检修、可更换"
 
 # 主卧电动窗帘
 # DEC-2026-10-06-R2：原位 (4.20,9.50) 偏离 curtain_box_master_south（z[8.70,8.95]）0.55m
@@ -1029,12 +999,6 @@
 # 挂墙核查：w_mb_east 为 x=4.20 实体隔墙（shear/inferred），z 段 [5.55,9.80]，z=8.82 在段内、
 # 距南端端点 0.98m，不在 overlay suppress 列表（西/南向 suppress 的是 w_mb_south 与幕墙，不是本墙）；
 # wall_side west = 朝 master_bedroom 寝区（房间质心 x=2.10 在墙西侧），仍成立，故 wall/wall_side 原样保留。
-  blocker:
-    kind: site_measurement
-    owner: ["量房"]
-    trigger: "量房实测洗碗机嵌入位坐标"
-    reverses_if: "实测嵌入位与现坐标偏差超差时改位，并同步橱柜深化"
-    rationale: "note 明文「⚠️坐标待量房」——由 DEC 引用 confirmed 降为 pending 显形"
 - id: sock_master_curtain
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2 + DEC-2026-10-28-R05（随盒归位至中线 z=9.675）
   status: inferred
@@ -1372,14 +1336,18 @@
 # 2026-12-02：本点改锚 gbath.robot_dock 家具（offset x=0.30,z=0.30，h=0.3），随基站移动；旧 w_vrv_east 墙锚及 (7.05,4.10) 塞柜底旧位均作废。
 - id: sock_gbath_robot
   room: kitchen
-  anchor: { source: furniture, id: gbath.robot_dock, offset: { x: 0.30, z: 0.30 } }
+  wall: w_kit_west
+  wall_side: east
+  along: 0.90
+  face_offset: 0.04
   type: socket
-  height: 0.3
+  host_intent: "西墙低位机器人基站可及墙插，经墙/柜侧保护管引电"
+  height: 0.35
   count: 1
   status: inferred
-  note: "2026-12-03 冻结：插座保持家具锚 gbath.robot_dock（offset x=0.30,z=0.30、h=0.3），当前解算 (8.72,-0.4815)，随机身家具移动，不再锚墙。旧解算 (7.9805,-0.385)、(7.6805,-0.685) 与原坐标 (7.05,4.10) 塞柜底方案均作废。本点位于基站东南侧，避开进出水管与机身；供线由地柜南侧垫层短升，路线 `strong-power-service-robot`。安装要求：10A 带开关、基站 1.5m 内、带防溅盒；柜体侧板深化时复核检修空间。基站 410×433×280mm（2026-11-04 业主官方核实）；柜体缺口 0.45×0.45m、前方 0.45m 空旷进站区，详见 gbath.robot_dock note。旧 face_offset=0.09 的离墙误差随墙锚删除一并作废。"
+  note: "2026-12-04 业主确认厨房零地插：本点由机器人柜前地插改为 w_kit_west 东脸墙插，along=0.90（z=-0.415）、h=0.35；归 ordinary_power_kitchen，走线 strong-power-service-robot。墙插到基站约 0.95m，沿西墙/柜侧固定保护管敷设；柜商须做可拆侧/背检修通道，插座带开关和防溅盒，插头不得封在基站背后。"
 
-# 客厅电视柜北段高柜底格（备用手动换水版路线：美观隐藏位，只用电）
+# 客厅电视柜北段高柜底格（2026-12-04 退役备用位：tv_display_cabinet 无 ≥0.5m 开放底格）
 - id: sock_living_robot
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-09-R1（客厅备用美观位，启用条件在 note）
   status: inferred

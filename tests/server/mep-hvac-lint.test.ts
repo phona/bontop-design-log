@@ -111,9 +111,8 @@ const KNOWN_INACCESSIBLE_ENDPOINTS: ReadonlyArray<{ routeId: string; pointId: st
   { routeId: 'strong-power-living-gateway', pointId: 'sock_gateway', furnitureId: 'ld.wall_cabinet_tall' },
   { routeId: 'strong-power-living-robot', pointId: 'sock_gateway', furnitureId: 'ld.wall_cabinet_tall' },
   { routeId: 'strong-power-living-robot', pointId: 'sock_living_robot', furnitureId: 'ld.wall_cabinet_tall' },
-  { routeId: 'strong-power-kitchen', pointId: 'sock_kitchen_counter', furnitureId: 'kitchen.dishwasher' },
-  // 2026-11-28 业主裁定 A5：洗碗机插座往东挪 20 公分至 x=9.50、进水槽柜深处，
-  // strong-ded-dishwasher ↔ sock_kitchen_dishwasher ↔ kitchen.dishwasher 的登记随旧插座位删除。
+  // 2026-12-04 厨房改造：sock_kitchen_counter 删除，strong-power-kitchen 改服务东墙北区墙插；
+  // strong-ded-dishwasher 改垫层地插，旧端点遮挡登记随旧点位删除。
   { routeId: 'weak-gateway', pointId: 'net_gateway', furnitureId: 'ld.wall_cabinet_tall' },
 ];
 // must_fix 分码上限的公共底座（8 条与路线几何相关的代码；两口径现值相同）。
@@ -233,8 +232,9 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（140 条，2026-12-03 电器柜 rough-in；新增路线须显式登记，删除不使测试变红）。
-// 2026-12-03：补 strong-power-kitchen-appliance-cabinet，139→140。
+// 路线 id 登记集（145 条，2026-12-04 厨房电气/MEP 改造；新增路线须显式登记，删除不使测试变红）。
+// 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
+// strong-power-kitchen-hood / strong-power-kitchen-gas，140→145。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-main', 'strong-ac-living', 'strong-ac-dining', 'strong-ac-master',
   'strong-ac-parent', 'strong-ac-child', 'strong-ac-study', 'strong-ac-outdoor',
@@ -245,7 +245,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-robot', 'strong-power-living-curtain',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
-  'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
+  'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-ded-oven', 'strong-power-kitchen-island', 'strong-power-kitchen-purifier', 'strong-power-kitchen-hood', 'strong-power-kitchen-gas', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
   'weak-main-living', 'weak-master', 'weak-parent', 'weak-study',
   'weak-gateway', 'weak-ap', 'water-master-bath', 'drain-master-bath',
   'water-guest-bath', 'drain-guest-bath', 'water-balcony', 'drain-balcony',
@@ -313,8 +313,9 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // ceiling_dining_north_band footprint，属已登记①类竖直下引末点同类残留；
   // 上限同步抬至实测值，见 facts.yaml 本契约注释链与 guidance §0）。
   // 2026-12-02 独立复核修复：热水器强电下引段进入餐厅北服务带，28→29。
-  // 2026-12-04 主卧假梁加宽到与走廊同深 + 主卫南墙回退+补平顶，双引擎实算 29→31（已同步 facts/guidance/manifest）。
-  ceiling_clearance_unverified: 31,
+  // 2026-12-04 厨房电气/MEP 改造：31→40（+9：strong-power-kitchen 改吊顶墙插、电器柜补
+  // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
+  ceiling_clearance_unverified: 40,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -389,7 +390,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
-  bay_sill_crossing_declared: 10,
+  // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→16（按声明套管复核，不升级 error）。
+  bay_sill_crossing_declared: 16,
   reference_constraint_uncertain: 11,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   nonphysical_route: 13,

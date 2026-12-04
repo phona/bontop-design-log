@@ -103,10 +103,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.match(String(d19.tracking_note), /二期启动/);
   });
 
-  it('COST-150-13 targets = 口袋门隔板旁普通电器柜（模型已同步），金额保持 null', () => {
+  it('COST-150-13 targets = 西墙矮柜（模型已同步），金额保持 null', () => {
     const {pkg, component} = componentOf('COST-150-13');
     assert.equal(pkg.id, 'PKG-150');
-    assert.deepEqual(component.targets, ['kitchen.pocket_door_appliance_cabinet']);
+    assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
     assert.equal(component.planned_cny, null);
     assert.equal(component.status, 'selection_pending');
     assert.ok(!pkg.targets.includes('north_platform.shallow_cabinet'));
@@ -190,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 44 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 45 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -221,13 +221,14 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.cabinet_run_east',
       'kitchen.cabinet_run_north_east',
       'kitchen.cabinet_run_north_west',
+      'kitchen.cabinet_run_oven',
       'kitchen.countertop_bridge',
       'kitchen.dishwasher',
       'kitchen.gas_stove',
-      'kitchen.pocket_door_appliance_cabinet',
       'kitchen.range_hood',
       'kitchen.sink',
       'kitchen.water_heater',
+      'kitchen.west_low_cabinet',
       'ld.coffee_table',
       'ld.floor_lamp',
       'ld.fridge',
@@ -310,7 +311,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-03：45 → 46 件——口袋门电器柜经 COST-150-13 targets + MODEL-PKG-150 进反查（+1）；
     // 随后独立电器柜删除、pocket_cabinet_kitchen overlay 接替归属，总数仍 46。
     // 总 placed 64→67，未绑定仍 67−46=21 件。口袋柜为 overlay，不计入本 furnishings 报表。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*46\*\* 件/);
+    // 2026-12-04：46 → 51——西墙通顶柜改矮柜（替换不增量），新增东墙烤箱柜、
+    // 导台台面 anti-penetration 关系与两端柜体关系，共 +5 个机器绑定对象。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*51\*\* 件/);
   });
 });
 

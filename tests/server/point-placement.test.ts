@@ -383,6 +383,7 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       checked++;
     }
     // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
-    assert.equal(checked, 82);
+    // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点由地面/家具锚改为墙锚，checked 84→88。
+    assert.equal(checked, 88);
   });
 });

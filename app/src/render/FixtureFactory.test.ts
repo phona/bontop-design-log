@@ -8,6 +8,7 @@ import * as sharedFixtures from '@shared/render/FixtureFactory';
 import * as sharedUv from '@shared/render/uv-utils';
 import {
   buildBathSideCabinetRun,
+  buildCabinetBase,
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
@@ -24,6 +25,7 @@ describe('shared render compatibility entries', () => {
     expect(appFixtures.buildFixture).toBe(sharedFixtures.buildFixture);
     expect(appFixtures.buildWardrobe180).toBe(sharedFixtures.buildWardrobe180);
     expect(appFixtures.buildBathSideCabinetRun).toBe(sharedFixtures.buildBathSideCabinetRun);
+    expect(appFixtures.buildCabinetBase).toBe(sharedFixtures.buildCabinetBase);
     expect(appFixtures.buildKitchenCabinetRun).toBe(sharedFixtures.buildKitchenCabinetRun);
     expect(appFixtures.getRecipeTypes).toBe(sharedFixtures.getRecipeTypes);
     expect(appCeiling.buildCeilingZone).toBe(sharedCeiling.buildCeilingZone);
@@ -203,6 +205,39 @@ describe('kitchen cabinet runs', () => {
     expect(cabinet.children.some((child) => child.userData.part === 'plinth')).toBe(true);
     expect(cabinet.children.some((child) => child.userData.part === 'end-panel-left')).toBe(true);
     expect(cabinet.children.some((child) => child.userData.part === 'end-panel-right')).toBe(true);
+  });
+
+  it('builds a parameterized cabinet_base with exact declared envelope and south-facing front after rotation', () => {
+    const cabinet = buildCabinetBase({ width: 0.40, depth: 0.665, cabinetHeight: 0.86 });
+    cabinet.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(cabinet);
+    const size = box.getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(0.40, 6);
+    expect(size.y).toBeCloseTo(0.86, 6);
+    expect(size.z).toBeCloseTo(0.665, 6);
+    expect(cabinet.children.some((child) => child.userData.part === 'plinth')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.materialRole === 'drawer_front')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.materialRole === 'door_front')).toBe(true);
+    const front = cabinet.children.find((child) => child.userData.materialRole === 'door_front')!;
+    expect(new THREE.Box3().setFromObject(front).max.z).toBeLessThanOrEqual(0);
+  });
+
+  it('opens an oven cavity through the carcass while keeping the countertop continuous', () => {
+    const cabinet = buildKitchenCabinetRun({
+      length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03,
+      cutouts: [{ kind: 'oven', id: 'kitchen-oven', offset: [0, 0], size: [0.56, 0.59], opening_bottom_m: 0.15 }],
+    });
+    cabinet.updateMatrixWorld(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'carcass')).toBe(false);
+    expect(cabinet.children.some((child) => child.userData.part === 'oven-cavity')).toBe(true);
+    expect(cabinet.children.filter((child) => String(child.userData.part).startsWith('oven-frame-'))).toHaveLength(4);
+    expect(cabinet.children.some((child) => child.userData.part === 'oven-door')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'countertop')).toBe(true);
+    expect(cabinet.children.some((child) => String(child.userData.part).startsWith('countertop-'))).toBe(false);
+    const size = new THREE.Box3().setFromObject(cabinet).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(0.64, 6);
+    expect(size.y).toBeCloseTo(0.89, 6);
+    expect(size.z).toBeCloseTo(0.64, 6);
   });
 
   it('opens the robot bay through the carcass and keeps the closed door clear of the dock', () => {

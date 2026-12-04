@@ -151,7 +151,7 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-light-child","w_nw_south",4.1,4.0525],
   ["strong-light-study","w_part_a",9.423,4.6],
   ["strong-light-kitchen","w_kit_south",8.6,1.4475],
-  ["strong-ded-dishwasher","w_kit_south",9.5,1.4475],
+  ["strong-ded-dishwasher","w_kit_south",8.6,1.4475],
   ["strong-ded-washer-dryer","w_gbath_east",7.4005,2.15],
   ["strong-ded-washer-dryer","w_gbath_west",5.7504,2.15],
   ["strong-ded-washer-dryer","w_balc_west",5.8005,0.9400000000000001],
@@ -169,8 +169,13 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-power-parent","w_st_north",5.5,5.51],
   ["strong-power-child","w_nw_south",4.35,4.0525],
   ["strong-power-study","w_st_north",5.5,5.51],
-  ["strong-power-kitchen","w_kit_south",10.85,1.4475],
+  ["strong-power-kitchen","w_kit_south",8.6,1.4475],
   ["strong-power-kitchen-appliance-cabinet","w_kit_south",7.55,1.4475],
+  ["strong-ded-oven","w_kit_south",8.6,1.4475],
+  ["strong-power-kitchen-purifier","w_kit_south",8.6,1.4475],
+  ["strong-power-kitchen-hood","w_kit_south",8.6,1.4475],
+  ["strong-power-kitchen-gas","w_kit_south",8.6,1.4475],
+  ["strong-power-service-robot","w_kit_south",7.55,1.4475],
   ["strong-power-gbath","w_gbath_south_entry",6.7,4.0975],
   ["strong-power-mbath-service","w_strip_east",4.2654,4.6],
   ["strong-power-garden","w_part_a",9.423,4.6],
@@ -274,7 +279,6 @@ const KEPT_48: Array<[string, string]> = [
   ["strong-power-kitchen","w_gbath_east"],
   ["strong-power-kitchen","w_gbath_south_entry"],
   ["strong-power-kitchen-waterheater","w_kit_south"],
-  ["strong-power-service-robot","w_kit_south"],
   ["strong-power-gbath","w_gbath_east"],
   ["strong-power-mbath-service","w_mbath_south"],
   ["strong-power-garden","w_blk_north"],
@@ -366,7 +370,7 @@ test('100 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   // 98 条无 at / 50 条保留手写。旧 w_kit_balc_door 穿点声明已由本次迁移替换。
   // 2026-12-02 独立复核修复：补热水器/机器人强电专线，147→149（+2 无 at，均可派生）；
   // 两处新穿墙声明落入既有孔位，孔位仍 81。
-  assert.equal(declarationsOf(config).length, 147, '穿墙声明总数应为 147（2026-12-03 客卫台盆移东墙，删除南墙穿孔）');
+  assert.equal(declarationsOf(config).length, 159, '穿墙声明总数应为 159（2026-12-04 厨房墙插专线新增穿墙声明，147→159）');
   for (const [routeId, wallId, x, z] of DERIVED_100) {
     const route = config.routes.find((item) => item.id === routeId);
     assert.ok(route, `route ${routeId} 存在`);
@@ -405,7 +409,7 @@ test('48 条保留手写：at 原样在场，height/note 未动', () => {
   }
 });
 
-test('takeoff 孔数 = 125（派生口径），与旧数组长度口径一致', () => {
+test('takeoff 孔数 = 138（派生口径），与旧数组长度口径一致', () => {
   const rules = load<MepTakeoffRules>('config/mep-takeoff.yaml');
   const topology = load<{ circuits: never[]; controls?: never[] }>(rules.sources.circuits);
   const takeoffInput = {
@@ -444,8 +448,8 @@ test('takeoff 孔数 = 125（派生口径），与旧数组长度口径一致', 
   //   （强电 physical，均计入）；A3 弱电备用线改走主卧入户门删 weak-master@w_mb_east
   //   1 条（弱电 physical，计入）。
   // 2026-11-30 阶段 3.9：79→120（+41，重标新增/改挂声明进入 covered 层 physical 算量）。
-  assert.equal(withWalls.devices.penetrations, 125, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）');
-  assert.equal(legacy.devices.penetrations, 125, '旧口径（未传墙几何的手搭输入路径）同值');
+  assert.equal(withWalls.devices.penetrations, 138, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）');
+  assert.equal(legacy.devices.penetrations, 138, '旧口径（未传墙几何的手搭输入路径）同值');
   const deriveErrors = withWalls.unresolved.filter((item) => item.reason.includes('穿墙声明'));
   assert.deepEqual(deriveErrors, [], '派生口径下不允许出现不可定位的穿墙声明');
 });
@@ -664,7 +668,7 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：147 条声明 / 72 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：159 条声明 / 70 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
@@ -735,13 +739,13 @@ test('穿墙计数契约：147 条声明 / 72 个孔位（手写 at 或派生点
   // 2026-12-02 热水器迁移：声明 147→147、孔位 80→78（删除进水/回水的旧 w_vrv_east 穿孔，阳台供水改穿 w_kit_west）（refrigerant-trunk 的
   // w_kit_balc_door 门头穿孔替换为 w_kit_west 新外机侧穿孔），旧孔移除、新孔补入。
   // 2026-12-03 客卫台盆移东墙：删除 drain-gbath-vanity-to-riser@w_gbath_south_entry 一条声明与一个孔位，148→147、74→73。
-  assert.equal(declarations.length, 147, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
+  assert.equal(declarations.length, 159, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
   // 2026-12-03 走线重标校对：上述 w_be_west 穿点由 5.455 移 5.51 后不再与既有孔重合，孔位 72→73。
   // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标后，condensate-master 的新穿点
   // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），
   // 而 12-03 因 w_be_west@5.51 独立成孔的那处随 strong-power-parent-child-guest-west
   // 手写 at 回退与他路同孔，孔位 73→72（声明仍 147）。
-  assert.equal(holes.size, 72, '孔位数变了：同步施工指导文档清点句与 facts 契约');
+  assert.equal(holes.size, 70, '孔位数变了：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

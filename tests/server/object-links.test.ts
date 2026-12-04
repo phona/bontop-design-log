@@ -624,12 +624,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机电源接口补入：改 sock_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    // 2026-11-28 业主裁定 A5：洗碗机插座往东挪 20 公分（x 9.30→9.50，进水槽柜里），
-    // 锚点坐标随之改 9.50；洗碗机进水口（plumbing.yaml，x 9.30）未动，见上一个测试。
-    const anchor = '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: -0.865\n  height: 0.3\n'; // 2026-11-30 阶段 2 重标：z 0.30→−0.865（随北墙柜线北移）
-    assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 坐标块锚点必须恰出现一次');
+    // 2026-12-04 零地插收口：洗碗机插座改东墙墙插，经柜侧保护管引电。
+    const anchor = '  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"\n  height: 1.15\n';
+    assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "kitchen.dishwasher 洗碗机舱位旁（可徒手插拔口径）"\n  x: 9.50\n  z: 0.30\n  height: 0.4\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"\n  height: 1.16\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -705,7 +704,9 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   // 该顶点不再满足「无关包不动」的前提；闭包过度 stale 的生产侧问题见报告，另案处理）。
   // 2026-11-30 阶段 2 几何重标：v_balc_ne 已不存在（顶点表改行内 flow 格式、生活阳台
   // 东北角重编为 v_5440_2482_5），改用同为 balcony 边界顶点的 v_balc_nw；实测它让
-  // PKG-020/050/060/065/130/135 stale 而 PKG-110（厨房橱柜，只引用厨房墙/柜体）不动。
+  // PKG-020/050/060/065/130/135 stale。
+  // 2026-12-04 厨房西墙矮柜锚定 shared wall w_vrv_east，PKG-110 经该墙的 balcony paint_band
+  // 闭包合法包含 balcony/v_balc_nw，不再满足“无关包不动”前提；改用只引用 HVAC/吊顶的 PKG-030。
   it('移动一个顶点：引用它的墙/房间所在包 stale，无关包不动（顶点进对象索引）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
@@ -731,8 +732,8 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     for (const pkgId of ['PKG-020', 'PKG-050', 'PKG-060', 'PKG-065', 'PKG-130', 'PKG-135']) {
       assert.ok(stale.includes(pkgId), `${pkgId} 的 scope 含引用 v_balc_ne 的墙/房间，顶点移动后必须 stale；实际 ${stale.join(', ')}`);
     }
-    // 厨房橱柜包只引用厨房墙/柜体（不引用 v_balc_ne），不得被无关几何改动打成 stale。
-    assert.ok(!stale.includes('PKG-110'), `PKG-110 与 v_balc_ne 无关，不应 stale；实际 ${stale.join(', ')}`);
+    // PKG-030 只引用 HVAC/吊顶对象，不引用阳台顶点，不得被无关几何改动打成 stale。
+    assert.ok(!stale.includes('PKG-030'), `PKG-030 与 v_balc_nw 无关，不应 stale；实际 ${stale.join(', ')}`);
     // 顶点必须真的进了摘要（否则上面「墙 stale」只是整份 model-geometry 兜底的假阳性）。
     const pkg020 = afterState.control.work_packages.find((pkg: AnyRecord) => pkg.id === 'PKG-020');
     const snapshot = afterState.packageProjectSnapshot(pkg020);
@@ -746,10 +747,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验插座的高度：挂该验收的 PKG-110 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    const anchor = '  x: 10.68\n  z: 1.00\n  height: 1.2\n'; // 2026-11-30 阶段 2 重标：厨房南墙北移 1.165m，旧声明 (10.80,1.95) 越界被 bounds 拦下，按「距东墙 0.31m、距南墙 0.45m」重算到 (10.68,1.00)
-    assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 坐标块锚点必须恰出现一次');
+    // 2026-12-04 厨房改造：微蒸烤插座改 w_ent_west 西脸墙插，height=1.25。
+    const anchor = '  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"\n  height: 1.25\n';
+    assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  x: 10.68\n  z: 1.00\n  height: 1.3\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"\n  height: 1.35\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

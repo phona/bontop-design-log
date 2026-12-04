@@ -502,8 +502,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
         // along 1.5 ⇒ datum (10.80, 3.00−1.50 = 1.50)；offset 0 ⇒ 墙线点。
         why: '反向（−z）墙段 × face_offset −0.06',
       },
-      // 2026-12-02：sock_gbath_robot 由墙锚改为家具锚点，0.09 档不再有沿墙代表；
-      // 该点改由下方「家具锚点」用例独立复算，不能继续按 wall + along 参考解。
+      // 2026-12-04：sock_gbath_robot 已恢复墙锚，见下方独立墙锚用例。
     ];
 
     for (const anchor of anchors) {
@@ -518,16 +517,18 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('手算锚点：家具锚点 = 宿主独立复算中心 + offset', () => {
-    // 2026-12-02：sock_gbath_robot 不再挂墙，改锚 gbath.robot_dock（offset +0.30m 东、+0.30m 南）。
-    // 宿主中心由本文件的墙锚参考解独立复算，断言插座随宿主中心 + 声明 offset 落位。
+  it('手算锚点：机器人墙插 = w_kit_west 东脸 + along/face_offset', () => {
+    // 2026-12-04 零地插收口：sock_gbath_robot 改墙锚 w_kit_west/east/along=0.90/face_offset=0.04。
     const point = pointById('sock_gbath_robot');
-    assert.equal(point.anchor?.source, 'furniture');
-    const host = referenceWallFurniture(furnishingById(point.anchor!.id));
-    const offset = point.anchor!.offset ?? { x: 0, z: 0 };
+    assert.equal(point.wall, 'w_kit_west');
+    assert.equal(point.wall_side, 'east');
+    assert.equal(point.along, 0.90);
+    assert.equal(point.face_offset, 0.04);
+    const reference = referenceWallPoint(point);
     const { placement, diagnostic } = resolvePoint(point, baseMountHosts);
     assert.equal(diagnostic, undefined, `sock_gbath_robot: ${diagnostic ?? ''}`);
-    assert.deepEqual(placement, { kind: 'absolute', x: host.x + offset.x, z: host.z + offset.z });
+    assert.ok(placement && placement.kind === 'wall');
+    assertXZ(placement, reference, 'sock_gbath_robot 解算结果须等于独立墙锚参考解');
   });
 
   it('手算锚点：挂载点 = 宿主 AABB 脸平面 + along + face_offset', () => {
@@ -659,7 +660,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-02 机器人插座改家具锚点，沿墙点位 78→77；阳台墙排改 wall+along，沿墙点位 77→78。
     // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位；儿童房开关/线控器最终贴墙做在
     // 衣柜东侧墙垛，仍计沿墙点位，挂载点位维持 2。
-    assert.equal(wallPoints, 78, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点改墙锚，沿墙点位 80→84。
+    assert.equal(wallPoints, 84, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -715,7 +717,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-03 独立电器柜恢复并移至西墙 w_vrv_east 墙锚，挂墙家具 25→26。
     // 2026-12-04 迭代 mbath-vanity-extend-south：删南墙半高柜 mbath.toilet_half_height_cabinet
     // （带 wall: w_mbath_south 锚的落地件），挂墙家具 26→25。
-    assert.equal(wallFurniture, 25, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-04 厨房东墙拆出烤箱柜、西墙电器柜改矮柜，两件均墙锚，挂墙家具 25→26。
+    assert.equal(wallFurniture, 26, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

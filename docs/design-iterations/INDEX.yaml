@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 80
+  dir_count: 81
   stray_file_count: 1
-  external_refs_total: 113
+  external_refs_total: 114
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -498,6 +498,12 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+  - dir: kitchen-renovation-implementation-20261204
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。
   - dir: kitchen-breakfast-bar-storage-20261204
     topic: kitchen
     review_state: implementation

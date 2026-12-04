@@ -2004,6 +2004,12 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     const height = cutout.opening_height_m ?? 0.75;
     return { ...cutout, minX: cx - width / 2, maxX: cx + width / 2, bottom, top: bottom + height };
   });
+  const ovenCutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind === 'oven' || cutout.kind === 'steam_oven').map((cutout) => {
+    const [cx] = cutout.center ?? cutout.offset ?? [0, 0];
+    const [width, height] = cutout.size;
+    const bottom = cutout.opening_bottom_m ?? 0.15;
+    return { ...cutout, minX: cx - width / 2, maxX: cx + width / 2, bottom, top: bottom + height };
+  });
   const plinthWidth = Math.max(0.1, spec.length - 0.08);
   const plinthDepth = Math.max(0.1, spec.depth - 0.06);
   if (robotCutouts.length === 0) {
@@ -2056,12 +2062,32 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     }
   }
   const hasRobotOpening = robotCutouts.length > 0;
-  if (!hasRobotOpening) {
+  const hasOvenOpening = ovenCutouts.length > 0;
+  if (!hasRobotOpening && !hasOvenOpening) {
     addBox(group, 'kitchen_cabinet_run', i++, [spec.length, cabinetHeight - 0.08, spec.depth], [0, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
+  } else if (!hasRobotOpening) {
+    // 烤箱/蒸烤柜：柜体只保留开口左右、上部和下部，正面形成真实设备位；台面仍连续。
+    for (const opening of ovenCutouts) {
+      const bodyBottom = 0.08;
+      const bodyTop = cabinetHeight - 0.03;
+      const leftWidth = opening.minX + spec.length / 2;
+      const rightWidth = spec.length / 2 - opening.maxX;
+      if (leftWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [leftWidth, bodyTop - bodyBottom, spec.depth], [-spec.length / 2 + leftWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'oven-carcass-west', materialRole: 'cabinet_body' });
+      if (rightWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [rightWidth, bodyTop - bodyBottom, spec.depth], [opening.maxX + rightWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'oven-carcass-east', materialRole: 'cabinet_body' });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, bodyTop - opening.top), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyTop + opening.top) / 2, 0], '#b79e7c', { part: 'oven-header', materialRole: 'cabinet_body' });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, opening.bottom - bodyBottom), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyBottom + opening.bottom) / 2, 0], '#b79e7c', { part: 'oven-bottom', materialRole: 'cabinet_body' });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, opening.top - opening.bottom, 0.04], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, spec.depth / 2 - 0.03], '#2f3336', { part: 'oven-cavity', materialRole: 'appliance_front', roughness: 0.45, metalness: 0.35 });
+      const frameZ = -spec.depth / 2 - 0.006;
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.top - 0.009, frameZ], '#3a3f42', { part: 'oven-frame-top', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.bottom + 0.009, frameZ], '#3a3f42', { part: 'oven-frame-bottom', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
+      addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.minX + 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-left', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
+      addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.maxX - 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-right', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX - 0.036, opening.top - opening.bottom - 0.036, 0.01], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frameZ - 0.006], '#20262a', { part: 'oven-door', materialRole: 'appliance_front', roughness: 0.25, metalness: 0.45 });
+    }
   }
   const countertopWidth = spec.length + 0.04;
   const countertopDepth = spec.depth + 0.04;
-  const cutouts = (spec.cutouts ?? []).map((cutout) => {
+  const cutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind !== 'oven' && cutout.kind !== 'steam_oven').map((cutout) => {
     const [cx, cz] = cutout.center ?? cutout.offset ?? [0, 0];
     const [width, depth] = cutout.size;
     return { id: cutout.id, kind: cutout.kind, minX: cx - width / 2, maxX: cx + width / 2, minZ: cz - depth / 2, maxZ: cz + depth / 2 };
@@ -2089,6 +2115,7 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     const width = spec.length / bayCount;
     const x = -spec.length / 2 + width * (bay + 0.5);
     if (robotCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
+    if (ovenCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     const frontZ = -spec.depth / 2 - 0.006;
     if (bay === 0) {
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, drawerHeight, 0.012], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });

@@ -2,7 +2,7 @@
 
 生成：2026-12-04，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 91 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 94 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -97,8 +97,9 @@
 | living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.165, 7.570) / 270°（解算） |
 | living_dining | coffee_table | 1 | 0.7×0.7 | (9.865, 7.570) / 0°（解算） |
 | living_dining | entry_half_height_cabinet | 1 | 1.46×0.35 | (11.3104, 3.38) / 90° |
-| living_dining | kitchen_island | 1 | 1.64×0.665 | (10.043, 1.925)（解算） |
-| living_dining | stool_round | 2 | 0.34×0.34 | (9.953, 2.457)（解算）；(10.493, 2.457)（解算） |
+| living_dining | cabinet_base | 3 | 1.06×0.465 | (9.753, 1.825) / 180°；(10.373, 1.825) / 180°；(10.663, 1.825) / 180° |
+| living_dining | kitchen_countertop_bridge | 1 | 0.6×0.665 | (10.043, 1.925) / 0° |
+| living_dining | stool_round | 2 | 0.34×0.34 | (9.620, 2.460)（解算）；(10.040, 2.460)（解算） |
 | living_dining | dining_table_round | 1 | 1.35×1.35 | (9.863, 3.837)（解算） |
 | living_dining | dining_chair | 6 | 0.45×0.45 | (9.463, 2.917) / 0°（解算）；(10.263, 2.917) / 0°（解算）；(10.783, 3.837) / 270°（解算）；(9.463, 4.768) / 180°（解算）；(10.263, 4.768) / 180°（解算）；(8.943, 3.837) / 90°（解算） |
 | living_dining | fridge | 1 | 0.833×0.6 | (7.851, 2.117) / 270°（解算） |
@@ -107,24 +108,22 @@
 | living_dining | coffee_machine_em450 | 1 | 0.22×0.285 | (7.618, 3.131) / 90°（解算） |
 | living_dining | curtain_set | 2 | — | count-only（无家具体块，按实物补摆） |
 | living_dining | ceiling_light | 2 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | kitchen_cabinet_run | 3 | （体块无尺寸记录） | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, 0.140) / 90°（解算） |
+| kitchen | kitchen_cabinet_run | 5 | （体块无尺寸记录） | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, -0.375) / 90°（解算）；(10.605, 0.440) / 90°（解算）；(7.683, 1.020) / 270°（解算） |
 | kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (8.980, -0.865) / 0°（解算） |
 | kitchen | dishwasher | 1 | 0.6×0.6 | (8.980, -0.885) / 0°（解算） |
-| kitchen | pocket_door_appliance_cabinet | 1 | 0.6×0.35 | (7.683, 1.020) / 90°（解算） |
 | kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.365) / 90°（解算） |
 | kitchen | range_hood | 1 | 0.9×0.5 | (10.625, 0.365) / 90°（解算） |
 | kitchen | sink | 1 | 0.8×0.6 | (7.800, -0.885) / 0°（解算） |
 | kitchen | water_heater | 1 | 0.54×0.175 | (7.588, -0.965) / 90°（解算） |
 | kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (8.420, -0.781) / 0°（解算） |
 | kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |
-| kitchen | cabinet_base | 5 | — | count-only（无家具体块，按实物补摆） |
+| kitchen | cabinet_base | 3 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | cabinet_wall | 2 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | countertop_quartz | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.15) / 270° |
-| master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.410, 1.125) / 270°（解算） |
-| master_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (2.581, 1.125) / 270°（解算） |
-| master_bath | bath_side_cabinet | 1 | 0.45×0.2 | (2.325, 2.450) / 180°（解算） |
+| master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.45) / 270° |
+| master_bath | mb_washbasin_cabinet | 1 | 1.5×0.5 | (2.410, 1.800) / 270°（解算） |
+| master_bath | mirror_cabinet_gbath | 1 | 1.5×0.16 | (2.571, 1.800) / 270°（解算） |
 | master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 2.180) / 0°（解算） |
 | master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 2.4375) |
 | master_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |

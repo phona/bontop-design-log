@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：140 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 140); // 2026-12-03 新增电器柜 rough-in，139→140
+test('端点全部可解析：145 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 145); // 2026-12-04 并行新增照明路由后 144→145
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -302,7 +302,7 @@ test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   // DEC-2026-10-17-R20：strong-ded-fridge 路由删除、专用冰箱回路由 sock_kitchen_fridge 改绑
   // sock_fridge_living 且暂未画路由 → dedicated_kitchen_fridge 整路退出桶，2.5mm² 13→12。
   assert.equal(bySize.get('1.5')!.circuits.length, 4); // DEC-2026-10-13-R5 删 lighting_tv_ambient（1.5mm² 照明回路）后 5→4
-  assert.equal(bySize.get('2.5')!.circuits.length, 13); // DEC-2026-10-17-R20：dedicated_kitchen_fridge 无路由退出桶 13→12；同批走线专项 strong-ded-fridge-living 落地后重新入桶 12→13
+  assert.equal(bySize.get('2.5')!.circuits.length, 15); // 2026-12-04 厨房改造后实测（新增微蒸烤与导台地插回路）
   assert.equal(bySize.get('10')!.circuits.length, 1); // 2026-12-02 外机专用回路升级为 10mm²
   assert.equal(bySize.get('4.0')!.circuits.length, 1);
   // 未路由点位必须显形，且不得进任何采购量
@@ -319,7 +319,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   const electricalCount = electrical.filter((point) => !nonMep.has(String(point.id)) && !deferred(point)).length;
   const plumbingCount = plumbing.filter((point) => !nonMep.has(String(point.id))).length;
   assert.equal(takeoff.coverage.routedPointIds.length + takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount);
-  // 两个 status 均 pending 的点位不进入可报价基线（微蒸烤预留 + 墙体归属待量房的儿童房空调插座）。
+  // 只有 status 与 position_status 均 pending 的点位不进入可报价基线（当前仅儿童房空调插座）。
   // 2026-10-07 声明式补客客厅 ordinary_power_living 十条路由后，已画线点位 57 → 67；R15 删除 NP-4b 后 98→97；
   // DEC-2026-10-08-W01 给排水 15 条路线端点由内联坐标改绑点位 id + 新增 2 条路线，97→103。
   // 新增 routed 六点：shower_mbath / shower_gbath（v1 干管本来就画到它们，只是端点是内联坐标）、
@@ -327,8 +327,8 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 106); // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
-  assert.equal(takeoff.coverage.byType.socket?.routed, 39); // 电器柜插座双 pending，未进入 routed // 2026-12-02 独立复核修复：热水器/机器人插座进入 routed，37→39
+  assert.equal(takeoff.coverage.routedPointIds.length, 112); // 2026-12-04 厨房零地插收口后实测 // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
+  assert.equal(takeoff.coverage.byType.socket?.routed, 45); // 四个厨房地插改墙插后 socket routed 40→45
   assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
@@ -344,7 +344,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   assert.equal(takeoff.coverage.byType.pump_reserve, undefined, 'pump_reserve 是预留包络，不进覆盖度/算量');
   assert.ok(!takeoff.coverage.routedPointIds.includes('pump_booster_reserve'));
   assert.ok(!takeoff.coverage.unroutedPointIds.includes('pump_booster_reserve'));
-  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - 106); // 2026-12-03 洗碗机进水进入 routed，未路由 29→28
+  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - takeoff.coverage.routedPointIds.length);
   // 未路由点位逐条显形，不进采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
 });
@@ -385,11 +385,11 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 75); // 2026-11-28 地插方案落地：删 3 地插底盒、加 1 中心地插底盒（77→75）；DEC-2026-10-27-R01 删 switch_parent_bed 开关底盒 78→77；2026-11-27 撤客卫电热毛巾架删 sock_gbath_towel 强电底盒 77→76；2026-11-28 家具/走线委托实施：夜灯点位 night_living_mid 改为普通插座，新增 1 只强电底盒（插座需 86 底盒，夜灯贴柜面挂载不占底盒），76→77； // DEC-2026-10-12-R2 删 switch_mbath/switch_gbath 两个开关底盒后 77→75；DEC-2026-10-17-R20 +sock_waterbar/+sock_weakbox/+sock_kitchen_east_counter 三个强电底盒（sock_fridge_living 换位 sock_kitchen_fridge 净 0；弱电 net_master_ap 与灯具点位不占强电底盒）75→78
-  // 28 = ceil((20 回路 + 2P 进线 + 1 SPD) × 1.2)；DEC-2026-10-13-R5 删电视墙灯带整条照明回路后 21→20 路，模数 29→28、断路器 21→20
-  assert.equal(takeoff.devices.panelModules, Math.ceil((20 + 2 + 1) * 1.2));
-  assert.equal(takeoff.devices.breakers.total, 20);
-  assert.equal(takeoff.devices.breakers.withRcd, 16);
+  assert.equal(takeoff.devices.boxes, 77); // 2026-12-04 激活电器柜/微蒸烤/导台地插底盒后实测
+  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)
+  assert.equal(takeoff.devices.panelModules, Math.ceil((22 + 2 + 1) * 1.2));
+  assert.equal(takeoff.devices.breakers.total, 22);
+  assert.equal(takeoff.devices.breakers.withRcd, 18);
   assert.equal(takeoff.devices.breakers.mcbOnly, 4); // DEC-2026-10-13-R5 删 lighting_tv_ambient 照明回路（C16 无漏保）后 5→4
   assert.ok(takeoff.devices.penetrations > 0);
 });
@@ -403,10 +403,10 @@ test('给排水分桶只认显式声明，缺声明进 unresolved', () => {
 
 test('deferred：未激活预留点位显形，不算错也不算漏', () => {
   const ids = takeoff.deferred.map((item) => item.id);
-  assert.ok(ids.includes('sock_kitchen_oven'));
   assert.ok(ids.includes('sock_child_ac'));
-  assert.ok(ids.includes('sock_booster_pump_reserve'), '增压泵预留插座双 pending，未激活前只显形延期、不进算量');
-  assert.ok(ids.includes('sock_kitchen_appliance_cabinet'), '电器柜插座高度/回路双 pending，只画 rough-in、不进算量');
+  assert.ok(!ids.includes('sock_kitchen_oven'), '微蒸烤专用回路已激活，不再 deferred');
+  assert.ok(!ids.includes('sock_booster_pump_reserve'), '增压泵插座实体已删除');
+  assert.ok(!ids.includes('sock_kitchen_appliance_cabinet'), '电器柜墙插已激活并进入算量');
   // 空调线控器：删除 allowance 后不再产生"信号管 24m"这种估算量，
   // 改为在 unroutedPoints 里显形（归属空调商/水电未声明），见 DEC-2026-10-07-M03。
   const acPanels = takeoff.coverage.unroutedPoints.filter((point) => point.type === 'ac_controller');

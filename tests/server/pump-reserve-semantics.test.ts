@@ -22,7 +22,7 @@ const pump = plumbing.find((point) => point.id === 'pump_booster_reserve');
 const pumpSocket = electrical.find((point) => point.id === 'sock_booster_pump_reserve');
 
 assert.ok(pump, 'pump_booster_reserve must exist');
-assert.ok(pumpSocket, 'sock_booster_pump_reserve must exist');
+assert.equal(pumpSocket, undefined, 'sock_booster_pump_reserve must stay deleted');
 
 const catalog = ProjectCatalog.load('.');
 const indexes = buildPlacementIndexes({
@@ -49,34 +49,22 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.equal(pump.construction_status, 'pending');
   assert.equal(pump.not_for_construction, true);
   assert.ok(pump.blocker);
-
-  assert.equal(pumpSocket.type, 'socket');
-  assert.deepEqual(pumpSocket.anchor, {
-    source: 'furniture',
-    id: 'kitchen.cabinet_run_north_east',
-    offset: { x: 0.3295, z: 0 },
-  });
-  assert.equal(pumpSocket.absolute, undefined);
-  assert.equal(pumpSocket.x, undefined);
-  assert.equal(pumpSocket.z, undefined);
-  assert.equal(pumpSocket.status, 'pending');
-  assert.equal(pumpSocket.position_status, 'pending');
+  assert.match(JSON.stringify(pump.blocker), /实测入户动压低于 0\.15MPa/);
+  assert.match(JSON.stringify(pump.blocker), /双卫同时开水流明显变小/);
 
   const host = indexes.mountHosts.get('kitchen.cabinet_run_north_east');
   assert.ok(host);
   assert.ok(Math.abs(host.x! - 10.1205) < 1e-9);
   assert.ok(Math.abs(host.z! + 0.865) < 1e-9);
 
-  for (const [point, x, z] of [[pump, 10.60, -0.865], [pumpSocket, 10.45, -0.865]] as const) {
-    const { placement, diagnostic } = resolvePointPlacementInWalls(point, indexes.pointWalls, indexes.mountHosts, siblings);
-    assert.equal(diagnostic, undefined);
-    assert.ok(placement);
-    assert.ok(Math.abs(placement.x - x) < 1e-9, `${point.id} x`);
-    assert.ok(Math.abs(placement.z - z) < 1e-9, `${point.id} z`);
-  }
+  const { placement, diagnostic } = resolvePointPlacementInWalls(pump, indexes.pointWalls, indexes.mountHosts, siblings);
+  assert.equal(diagnostic, undefined);
+  assert.ok(placement);
+  assert.ok(Math.abs(placement.x - 10.60) < 1e-9, `${pump.id} x`);
+  assert.ok(Math.abs(placement.z + 0.865) < 1e-9, `${pump.id} z`);
 
   const built = buildInfrastructure({
-    electrical: [pumpSocket],
+    electrical: [],
     plumbing: [pump],
     pointWalls: indexes.pointWalls,
     mountHosts: indexes.mountHosts,
@@ -84,8 +72,7 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.deepEqual(built.placementDiagnostics, []);
   assert.ok(Math.abs(built.plumbing[0].position.x - 10.60) < 1e-9);
   assert.ok(Math.abs(built.plumbing[0].position.z + 0.865) < 1e-9);
-  assert.ok(Math.abs(built.electrical[0].position.x - 10.45) < 1e-9);
-  assert.ok(Math.abs(built.electrical[0].position.z + 0.865) < 1e-9);
+  assert.deepEqual(built.electrical, []);
 });
 
 test('pump_reserve schema 拒绝重新混入给水管线字段', () => {
@@ -117,6 +104,9 @@ test('增压泵预留不进入路由、topology、算量排除表或验收必装
   const exclusion = rules.non_mep_items?.find((item) => item.id === 'pump_booster_reserve');
   assert.ok(exclusion);
   assert.match(exclusion.reason, /未激活前不进算量/);
+  assert.match(exclusion.reason, /实测入户动压低于 0\.15MPa/);
+  assert.match(exclusion.reason, /双卫同时开水流明显变小/);
+  assert.equal(electrical.some((point) => point.id === 'sock_booster_pump_reserve'), false);
 
   const acceptance = parseYaml(readFileSync('config/acceptance.yaml', 'utf8'));
   const acceptanceText = JSON.stringify(acceptance);

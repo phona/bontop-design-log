@@ -134,6 +134,11 @@ export function declaredFurnitureDims(item: PlacementItem): { width: number | un
   if (item.type === 'vanity' && item.vanity_layout !== undefined) {
     return { width: item.vanity_layout.width, depth: item.vanity_layout.depth };
   }
+  // cabinet_base 是参数化 placed 柜体：宽深只认条目行内声明，禁止目录或默认尺寸兜底。
+  // 缺声明时保持 undefined，由摆位/建模门禁显形；count-only 条目仍走 placement=null。
+  if (item.type === 'cabinet_base') {
+    return { width: item.width, depth: item.depth };
+  }
   const dims = FURNITURE_DIMS[item.type];
   return { width: item.width ?? dims?.width, depth: item.depth ?? dims?.depth };
 }

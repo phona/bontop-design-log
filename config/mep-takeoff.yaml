@@ -94,7 +94,7 @@ include_terminal_drop: true
 # 竖向下引实际只贡献 1.35m——因为已画线端点以顶面设备为主（空调插座 2.5m、灯具 2.7~2.8m、箱体 1.65m）。
 # 低装插座/开关没有路由，其下引段随该点位一起落在 unroutedPoints，不进采购量。
 # 因此本开关不是"修正大缺口"，而是让两类点位口径一致：谁的下引都不漏、也不重。
-trunk_note: '强电主干承载全部 20 回路，线径取决于 #45 进线相数/需用系数裁定；裁定前不进数'
+trunk_note: '强电主干承载全部 22 回路，线径取决于 #45 进线相数/需用系数裁定；裁定前不进数'
 
 # 配电箱模数：modules = circuits + main_switch_poles + spd_modules，再按 spare_ratio 向上取整
 panel:
@@ -135,7 +135,7 @@ declared_devices:
 non_mep_items:
   - { id: gas_meter_kitchen, reason: '燃气表与燃气管道由燃气公司施工（COST-040-09 单独结算）' }
   - { id: duct_kitchen_exhaust, reason: '开发商既有烟道；公共烟道止回阀属橱柜/烟机安装边界' }
-  - { id: pump_booster_reserve, reason: '全屋增压泵仅预留（pump_reserve 柜内线框包络），未激活前不进算量/覆盖度；激活时移除本排除并补管路与回路' }
+  - { id: pump_booster_reserve, reason: '全屋增压泵仅预留（pump_reserve 柜内线框包络），未激活前不进算量/覆盖度；触发条件=实测入户动压低于 0.15MPa 或双卫同时开水流明显变小，触发时移除本排除并补管路与独立回路（泵功率待 SKU 定）' }
 
 # 口径等级：estimated_from_routes = 路由与点位均为 inferred/proposed；measured_after_survey = 量房后
 status_rule: '任何 covered_layers 内 physical route 的 construction_status 仍为 pending → estimated_from_routes'

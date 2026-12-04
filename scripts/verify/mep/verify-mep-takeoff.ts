@@ -116,7 +116,8 @@ const pendingUnresolved = takeoff.unresolved.filter((item) => item.kind === 'pen
 const dataErrors = takeoff.unresolved.filter((item) => item.kind !== 'pending');
 
 // 2026-12-02 增压泵预留：类型/声明/算量/路由/topology/验收六条边界一起钉死。
-// 只改 note 或换类型不够；任何一条把预留重新变成“必装/可计量”的漂移都在这里显形。
+// 2026-12-04 业主批准删除 sock_booster_pump_reserve 实体点位：C10 改为断言该点位不存在，
+// pump_booster_reserve 仍为 reserve-only，且条件触发 note 保留。
 const pumpReserveId = 'pump_booster_reserve';
 const pumpSocketId = 'sock_booster_pump_reserve';
 const pumpReserve = plumbing.find((point) => point.id === pumpReserveId);
@@ -126,6 +127,7 @@ const pumpTopologyRefs = topology.circuits.filter((circuit) => circuit.member_po
   + (topology.controls ?? []).filter((control) => control.switch_point_ids?.includes(pumpSocketId) || control.target_point_ids?.includes(pumpSocketId)).length;
 const acceptanceText = JSON.stringify(acceptance);
 const pumpAcceptanceRefs = [pumpReserveId, pumpSocketId].filter((id) => acceptanceText.includes(id)).length;
+const pumpTriggerNote = `${JSON.stringify(pumpReserve?.blocker ?? {})} ${String((rules.non_mep_items ?? []).find((item) => item.id === pumpReserveId)?.reason ?? '')}`;
 const pumpTakeoffLeaks = [
   pumpReserve?.type === 'pump_reserve' ? 0 : 1,
   pumpReserve?.absolute === true ? 1 : 0,
@@ -134,10 +136,9 @@ const pumpTakeoffLeaks = [
   takeoff.coverage.byType.pump_reserve !== undefined ? 1 : 0,
   routed.has(pumpReserveId) || unrouted.has(pumpReserveId) ? 1 : 0,
   takeoff.excluded.some((item) => item.id === pumpReserveId) ? 0 : 1,
-  pumpSocket?.absolute === true ? 1 : 0,
-  ['x', 'z'].filter((field) => pumpSocket?.[field] !== undefined).length,
+  pumpSocket !== undefined ? 1 : 0,
   routed.has(pumpSocketId) || unrouted.has(pumpSocketId) ? 1 : 0,
-  takeoff.deferred.some((item) => item.id === pumpSocketId) ? 0 : 1,
+  /实测入户动压低于\s*0\.15MPa/.test(pumpTriggerNote) && /双卫同时开水流明显变小/.test(pumpTriggerNote) ? 0 : 1,
 ].reduce((sum, value) => sum + value, 0) + pumpRouteRefs.length + pumpTopologyRefs + pumpAcceptanceRefs;
 
 const contracts: Contract[] = [
@@ -156,7 +157,7 @@ const contracts: Contract[] = [
     decRef: '公式变化须 DEC',
   },
   { id: 'C7a', label: '回路数 = fact.circuit_count', expected: resolveFactExpression(factValue('fact.circuit_count')) ?? '?', actual: topology.circuits.length, decRef: '增删回路须同步 facts' },
-  { id: 'C10', label: '增压泵预留不进算量/路由/topology/验收必装项', expected: 0, actual: pumpTakeoffLeaks, decRef: '2026-12-02 业主口径：pump_reserve 与 sock_booster_pump_reserve 仅预留，激活前必须保持排除' },
+  { id: 'C10', label: '增压泵预留不进算量/路由/topology/验收必装项', expected: 0, actual: pumpTakeoffLeaks, decRef: '2026-12-04 业主口径：sock_booster_pump_reserve 已删除；pump_booster_reserve 仅保留条件触发 note，激活前必须保持排除' },
 ];
 
 const failures = [
