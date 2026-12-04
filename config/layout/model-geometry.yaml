@@ -1132,13 +1132,13 @@ beams:
 
   - id: beam_kitchen_local_head
     orientation: north_south
-    line: { x1: 9.00, x2: 9.40, z1: 1.50, z2: 2.66 }
+    line: { x1: 9.00, x2: 9.40, z1: 1.50, z2: 2.10 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞；2026-10-25 梁体修正后与虚线梁对候选并存（量房定后删其一）"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_local_beam_head, ref_kitchen_dashed_beam_candidate"
-    note: "指针式登记：两处候选的范围、梁底（2.56）与量房裁定条件见 hvac reference_constraints"
+      basis: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞；并存的虚线梁候选 ref_kitchen_dashed_beam_candidate 于 2026-12-04 业主裁定删除，本条收口为厨房唯一梁头待核项"
+      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_local_beam_head"
+    note: "指针式登记：范围、梁底（2.56）与量房裁定条件见 hvac reference_constraints；z2 由 2.66 收回 2.10 是本条自身原登记范围（z1.5–2.1），不再覆盖已删候选的虚线梁对 z2.48–2.66"
 
   - id: beam_master_bath_local_head
     orientation: north_south

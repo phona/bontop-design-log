@@ -69,7 +69,7 @@ describe('待决视图载体覆盖', () => {
   it('hvac reference_constraints 逐条进入量房清单（梁底读数的权威副本）', () => {
     const rows = collectRows();
     const refs = rows.filter((row) => row.id.startsWith('hvac:ref:'));
-    assert.equal(refs.length, 11);
+    assert.equal(refs.length, 10); // 2026-12-04 业主裁定删除 ref_kitchen_dashed_beam_candidate（邻户图虚线梁候选、量房未复核），11→10
     for (const row of refs) {
       assert.deepEqual(row.blocker.owner, ['量房']);
       assert.match(row.blocker.trigger, /交房量房/);

@@ -122,19 +122,8 @@ plans:
           range: { x1: 9.0, x2: 9.4, z1: 1.5, z2: 2.1 }
           reference_beam_bottom_y: 2.56
           risk: "厨房局部梁头可能阻断北侧服务带的横向绕行。"
-          reason: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞。位置存疑（2026-10-25 梁体修正，Framework B 重算）：LH:270/LW:210 文字中心约在 (9.10,2.58)，正落虚线梁对 z2.48–2.66 上（见 ref_kitchen_dashed_beam_candidate），标签与梁对配对；本登记范围 z1.5–2.1 无画出梁线、仅为历史登记，量房定后删其一。几何与梁底暂不动，MEP 绕行注记仍引用本条。"
-          survey_confirmation: "量房拍照并测量自家梁头投影、梁底和相邻管井，重点核 z≈2.5 虚线梁对与本登记 z1.5–2.1 哪一处为真；不得据此开孔或穿梁。"
-        - id: ref_kitchen_dashed_beam_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
-          not_for_construction: true
-          range: { x1: 7.37, x2: 10.15, z1: 2.48, z2: 2.66 }
-          reference_bottom_drop_m: 0.27
-          reference_beam_bottom_y: 2.56
-          risk: "厨房虚线梁候选若为真，北侧服务带横向绕行与厨房吊顶衔接段均须避让。"
-          reason: "邻户图厨房区虚线梁对（x7.37–10.15、z2.48/2.66，长约 2.78m、两线间距约 0.18m 对上 LW:210），按 LH:270 换算梁底 2.56；LH:270/LW:210 标签中心约 z2.58 正落两线之间，标签与梁对配对；与 ref_kitchen_local_beam_head 并存候选（原登记 z1.5–2.1 无画出梁线），量房定后删其一。"
-          survey_confirmation: "量房实测该虚线梁对是否存在、梁底与截面；若确认，删除 ref_kitchen_local_beam_head 的 z1.5–2.1 登记并更新 MEP 绕行注记；不得据此开孔或穿梁。"
+          reason: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞。位置存疑（2026-10-25 梁体修正，Framework B 重算）：LH:270/LW:210 文字中心约在 (9.10,2.58)，与虚线梁对 z2.48–2.66 配对；本登记范围 z1.5–2.1 无画出梁线、仅为历史登记。并存的虚线梁候选项 ref_kitchen_dashed_beam_candidate 于 2026-12-04 业主裁定删除（图上未见自家对应梁实体、量房未复核），本条接棒为厨房唯一梁头待核项；几何与梁底暂不动，MEP 绕行注记仍引用本条。"
+          survey_confirmation: "量房拍照并测量自家梁头投影、梁底和相邻管井，核 z1.5–2.1 本登记处是否真有梁；不得据此开孔或穿梁。"
         - id: ref_master_bath_local_beam_head
           status: pending
           source: survey/neighbor_ys01_original_structure_2025-06.png
