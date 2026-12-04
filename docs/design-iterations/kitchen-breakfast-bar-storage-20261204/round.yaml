@@ -1,0 +1,151 @@
+schema: design-iteration-round/v1
+iteration_id: kitchen-breakfast-bar-storage-20261204
+index:
+  order: 76
+  topic: kitchen
+  review_state: implementation
+  supersedes: none
+  note: "业主 2026-12-04 审定早餐吧台方向；功能复核后再次批准修订：总深 665mm = 南侧 200mm 坐人外伸 + 北侧 465mm 柜体；西侧 1.06m 厨房开放格+0.18m 封闭填板，东端 0.40m 南向三抽；双凳西移、取消柜前脚踏；圆桌六椅不动。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: kitchen-breakfast-bar-storage-20261204
+  subject: 厨房导台早餐吧台化与双侧取物
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-kitchen-breakfast-bar-storage-20261204-r2
+    authority: "2026-12-04 业主先批准保留早餐吧台、不动圆桌、用无背凳、厨房侧可取物；功能复核后再次选择推荐布局（西长开放格+东端三抽+200mm 外伸+双凳西移）。"
+    frozen_at: "2026-12-04"
+    normalized_decisions:
+      - 导台总深保持 0.665m，不照搬参考图 0.690m，避免侵入北侧口袋门 25mm 净空。
+      - 南侧坐人外伸由 150mm 增至 200mm，柜体深相应为 465mm；双凳座面 0.66m并带脚踏。
+      - 西侧 1.06m 柜体做北向 225mm 深开放格+2 层板，南侧固定门板；开放格东缘 x=10.283，完整落在口袋门洞口 x≤10.2855 内。
+      - 西侧开放格与东端三抽之间增加 0.18m 封闭填板；东端 0.40m 柜体做南向三抽、北侧封闭。
+      - 双凳中心移至 (9.62,2.46)/(10.04,2.46)，不再正对东端三抽；取消柜前通长脚踏，避免遮挡门/抽屉运动包络。
+      - 不配置锅碗瓢盆收纳；开放格按杯盘、调料、小物，三抽按抽屉整理。
+      - 圆桌与六把餐椅不动；导台位置不动。
+      - 电气沿用并行会话最新裁定：sock_kitchen_island_floor 保留历史 id，但实际为 w_ent_west 西脸墙插（along=0.30、h=1.15），厨房零地插；东柜侧板预留可拆检修口。
+  priority:
+    - 视觉上明确早餐吧台，不再像办公桌。
+    - 北侧厨房可直接取物，南侧坐人舒适，圆桌区不受影响。
+    - 门/抽屉/吧凳/走道互不阻挡，保留安装与检修余量。
+  allowed_scope:
+    changes:
+      - config/house.yaml 导台柜体分段、台面、凳位与 blocker/note。
+      - shared/types.ts、shared/render/FixtureFactory.ts、shared/render/SceneBuilder.ts 的参数化柜体、开放格、固定门板、抽屉和吧凳几何。
+      - config/anti-penetration.yaml、schedule/phase-scope.yaml、schedule/phase-1/control.yaml 的对象关系与阶段登记。
+      - 相关测试、生成物与本轮 round.yaml；电气仅同步测试期望，不推翻并行会话的厨房零地插裁定。
+  forbidden:
+    changes:
+      - 不动 model-geometry、openings、圆桌与六把餐椅。
+      - 不新增水槽、灶具、洗碗机或锅碗瓢盆收纳。
+      - 不恢复导台地插，不改电气点位/回路线参数。
+      - 不提交、不推送、不碰 master。
+      - 不覆盖并行主卫/吊顶/客餐厅控制改动。
+  open_questions:
+    - 465mm 柜深、200mm 外伸、225mm 开放格、0.18m 填板与五金尺寸为设计预演，柜商深化和现场复尺后锁定。
+    - 无背高吧凳最终 SKU、座高和承载方式待采购复尺；下单前做全尺寸胶带试坐，验证膝部、脚踏、盘面和肘部空间。
+    - 东端三抽需柜商确认滑轨全开行程与南侧净空；开放格层板承载与固定门板做法待深化。
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
+  island:
+    countertop_id: ld.island
+    cabinet_ids: [ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_cabinet_e]
+    countertop: "1.64×0.665×0.05m，顶面 0.91m；中心 (10.043,1.925)"
+    cabinet_body: "总深 0.465m，中心 z=1.825；南前面 z=2.0575，北背面 z=1.5925"
+    seating_overhang_m: 0.20
+    segments:
+      - {id: ld.island_cabinet_w, width_m: 1.06, center_x: 9.753, x_range: "[9.223,10.283]", south_front: "固定门板", north_access: "0.225m 深开放格，2 层板；东缘在口袋门洞口内"}
+      - {id: ld.island_cabinet_w_filler, width_m: 0.18, center_x: 10.373, x_range: "[10.283,10.463]", south_front: "固定门板", north_access: "封闭"}
+      - {id: ld.island_cabinet_e, width_m: 0.40, center_x: 10.663, x_range: "[10.463,10.863]", south_front: "三抽", north_access: "封闭；墙插在柜外可及，柜内线槽若需检修采用顶部可拆板"}
+    stool_centers: "(9.62,2.46) / (10.04,2.46)"
+    stool_seat_height_m: 0.66
+    foot_rail: "取消柜前通长脚踏；仅吧凳自带方形脚踏"
+    island_socket: "历史 id sock_kitchen_island_floor；实际 w_ent_west 西脸墙插 (10.9255,2.15,h1.15)，不随本次柜体分段改点位"
+fact_table:
+  confirmed:
+    - 导台总深 0.665m；北缘距闭态口袋门框 25mm，不能加深到参考图的 690mm。
+    - 口袋门洞口 x=7.5005–10.2855；原东端开放格 x=10.463–10.863 在洞口外，厨房侧不可达。
+    - 原两凳中心 x=9.83/10.25，正对中段三抽；静态间隙通过但抽屉全开会被阻断。
+    - 原柜前脚踏 y=0.158–0.182 与端柜门/底层抽屉运动包络相交。
+    - 洗碗机已承担锅碗清洗，业主明确不打算在导台放锅碗瓢盆。
+    - 并行会话最新电气裁定为厨房零地插；sock_kitchen_island_floor 已改 w_ent_west 西脸墙插。
+  inferred:
+    - 465mm 柜深、200mm 外伸、225mm 北侧开放格、三抽/层板/固定门板均为设计预演，待柜商深化。
+    - 0.66m 座高与 200mm 外伸按早餐吧短时使用预演，最终随凳 SKU 与全尺寸试坐复核。
+  user_decision:
+    - "保留早餐吧台，不动圆桌，用无背凳。"
+    - "厨房侧能取东西就行。"
+    - "不打算放锅碗瓢盆，因为有洗碗机了。"
+    - "功能复核后选择推荐布局：西长开放格+东端三抽+200mm 外伸+双凳西移。"
+objects:
+  - id: ld.island_cabinet_w
+    change: "由 0.40m 端柜改为 1.06m 厨房开放格柜；深 465mm、北侧 225mm 开放格+2 层板、南侧固定门板。"
+  - id: ld.island_cabinet_w_filler
+    change: "新增 0.18m 封闭填板，承接开放格与东端三抽之间的台面与收口。"
+  - id: ld.island_cabinet_e
+    change: "由北侧开放格端柜改为 0.40m 南向三抽柜、北侧封闭；双凳西移后保留完整开启空间；墙插柜外可及，柜内线槽检修改顶部可拆板。"
+  - id: ld.island
+    change: "台面厚 0.05m、顶面 0.91m；承托三段 465mm 深柜体，南侧外伸 200mm。"
+  - id: ld.island_stool_w / ld.island_stool_e
+    change: "中心移至 (9.62,2.46)/(10.04,2.46)，座面 0.66m并带脚踏；不再挡东端三抽。"
+  - id: ld.island_cabinet_m
+    change: "退役；原 0.84m 中段三抽功能由东端 0.40m 三抽柜接替，原 ID 不保留。"
+review:
+  config_status: passed
+  geometry_status: passed
+  consistency_status: passed
+  render_status: passed
+  aesthetic_status: PASS
+  functional_status: blocked_site_validation
+  verification:
+    - { command: "首轮直接相关 5 文件测试", result: "59/59 通过（功能复核前版本）" }
+    - { command: "首轮 typecheck / test:app", result: "通过 / 987×987" }
+    - { command: "首轮美学评审", result: "PASS；源版本已被功能修订推翻，证据失效" }
+    - { command: "首轮功能评审", result: "FAIL：脚踏挡门/抽屉、双凳挡三抽、东开放格不在洞口内、坐姿净空未闭环" }
+    - { command: "r2 直接相关 5 文件测试", result: "59/59 通过" }
+    - { command: "r2 typecheck", result: "通过" }
+    - { command: "r2 test:app", result: "987/987 通过" }
+    - { command: "r2 verify:furniture", result: "OK（3 条既有 warning）" }
+    - { command: "r2 verify:all", result: "19/23 通过；verify-mep 48 条存量 error，无导台相关项；doc-index 镜像修正后单独复跑 0 error" }
+    - { command: "r2 美学评审", result: "PASS" }
+    - { command: "r2 功能评审", result: "BLOCKED：脚踏/抽屉/开放格可达性已闭环；全尺寸试坐、2.5mm 安装容差、抽屉全开时站立空间与柜商深化仍待核" }
+  evidence:
+    views: [kitchen_breakfast_bar_perspective, kitchen_breakfast_bar_seating_side, kitchen_breakfast_bar_kitchen_side]
+    status: valid_for_visual_review
+    notes: "r2 三张 PNG 与 evidence.json 同版本；视觉评审 PASS，功能交付仍 blocked_site_validation。"
+  site_pending:
+    - id: breakfast_bar_full_size_mockup
+      owner: ["业主", "柜商"]
+      trigger: "吧凳 SKU 冻结后、柜体下单前"
+      reverses_if: "胶带试坐确认膝部/脚踏/盘面/肘部净空不足，则调整凳位、外伸或桌椅关系"
+      rationale: "200mm 外伸为设计值，未做目标用户全尺寸试坐"
+    - id: breakfast_bar_installation_tolerance
+      owner: ["柜商", "业主"]
+      trigger: "现场复尺与完成面确认"
+      reverses_if: "口袋门完成洞口或东墙完成面吃掉 2.5mm 名义间隙，则小幅西移或收窄导台"
+      rationale: "开放格东缘与洞口东缘、台面东缘与墙西完成面均仅差 2.5mm"
+    - id: breakfast_bar_drawer_vendor_confirmation
+      owner: ["柜商"]
+      trigger: "柜商深化图与五金样本确认"
+      reverses_if: "抽屉实际行程超过 500mm 或餐椅在位时站立空间不足，则重定抽屉行程/柜体位置"
+      rationale: "当前按 500mm 抽屉开启包络测试，实际五金与人体包络待深化"
+  deleted:
+    - ld.island_cabinet_m 中段三抽柜。
+    - 柜前通长金属脚踏。
+    - 东端北侧不可达开放格。
+  overturned:
+    - "400+840+400mm 三段、北侧两端开放格、中段三抽 → 功能复核推翻，改为 1.06m 开放格+0.18m 填板+0.40m 东端三抽。"
+    - "150mm 外伸+515mm 柜深 → 功能复核后改 200mm 外伸+465mm 柜深，改善膝部净空。"
+    - "柜前通长脚踏 → 取消，避免遮挡门/抽屉运动包络。"
+    - "导台地插 → 并行会话已改厨房零地插，本会话不恢复。"
+  silent_failure_conditions:
+    - 若西侧开放格东缘超过 x=10.2855，厨房侧再次不可达。
+    - 若双凳回到东端三抽正前方，抽屉全开再次被阻断。
+    - 若恢复柜前脚踏且位于 y=0.158–0.182，端柜门/底层抽屉再次被挡。
+    - 若柜体中心仍为 z=1.85 或深度仍为 0.515m，200mm 外伸不会出现。
+    - 若测试只验证静态 AABB、不覆盖抽屉开启包络和开放格洞口可达性，功能问题会再次漏检。
+implementation:
+  status: blocked_site_validation
+  commit_or_push: not_authorized

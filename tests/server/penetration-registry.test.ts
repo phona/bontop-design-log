@@ -131,6 +131,9 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_east'] },
+    { id: 'island_west_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island'] },
+    { id: 'island_west_filler_countertop', type: 'stacked', pair: ['ld.island_cabinet_w_filler', 'ld.island'] },
+    { id: 'island_east_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_e', 'ld.island'] },
     { id: 'kitchen_dishwasher_under_counter', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.dishwasher'] },
     { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.dishwasher'] },
     { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.sink'] },
@@ -139,7 +142,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
   ];
 
-  it('keeps the 11 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 14 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');
@@ -166,7 +169,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     const actual = new Set(specs.map((spec) => [...(spec.objects ?? [])].sort().join('|')));
     assert.deepEqual([...actual].sort(), [...expected].sort(), 'the derived relationship set must be pair-identical');
 
-    // 判定口径：对**全部** runtime 家具对，豁免结论与迁移前逐条一致（不是只查这 13 对）。
+    // 判定口径：对**全部** runtime 家具对，豁免结论与迁移前逐条一致（不是只查这 14 对）。
     const inputs = loadSceneInputs();
     const collected = collectPenetrationObjects(buildRuntimeScene(inputs), inputs.structuralPaths);
     const ids = collected.furniture.map((entry) => entry.id);

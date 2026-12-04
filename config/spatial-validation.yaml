@@ -72,6 +72,7 @@ tolerance_profiles:
 # profile 即下方 tolerance_profiles 的键，决定该家具对墙体完成面/净距的要求；
 # 新增放置类型必须在此登记，禁止由代码按字符串名推断角色。
 furniture_profiles:
+  cabinet_base: { profile: built_in_casework }
   # ── built_in_casework：固定安装 / 嵌墙 / 通顶定制（衣柜、橱柜、台面、浴室柜、护墙板类）──
   bath_side_cabinet: { profile: built_in_casework }
   entry_half_height_cabinet: { profile: built_in_casework }

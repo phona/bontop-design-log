@@ -54,6 +54,17 @@ export interface KitchenCabinetRunSpec {
   cutouts?: FurnishingCutout[];
 }
 
+export interface CabinetBaseSpec {
+  width: number;
+  depth: number;
+  cabinetHeight: number;
+  back_access?: 'closed' | 'open';
+  back_open_depth?: number;
+  back_shelves?: number;
+  drawer_rows?: number;
+  front_style?: 'mixed' | 'drawers' | 'fixed';
+}
+
 export interface BathSideCabinetRunSpec {
   length: number;
   depth: number;
@@ -437,12 +448,17 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-02 抖家图岛台圆凳：Ø0.34m，高 0.60m 吧凳（配 0.90m 岛台）。
+    // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m，配方形脚踏；
+    // 与 0.91m 台面形成约 0.25m 座面差，短时早餐使用。
     type: 'stool_round',
     parts: [
-      { shape: 'cylinder', size: [0.17, 0.05, 0.17], position: [0, 0.575, 0], color: '#8a7a68' },
-      { shape: 'cylinder', size: [0.025, 0.55, 0.025], position: [0, 0.275, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'cylinder', size: [0.17, 0.05, 0.17], position: [0, 0.635, 0], color: '#8a7a68' },
+      { shape: 'cylinder', size: [0.025, 0.61, 0.025], position: [0, 0.305, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
       { shape: 'cylinder', size: [0.15, 0.02, 0.15], position: [0, 0.01, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'box', size: [0.24, 0.012, 0.012], position: [0, 0.22, 0.11], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-north', materialRole: 'hardware' },
+      { shape: 'box', size: [0.24, 0.012, 0.012], position: [0, 0.22, -0.11], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-south', materialRole: 'hardware' },
+      { shape: 'box', size: [0.012, 0.012, 0.24], position: [0.11, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-east', materialRole: 'hardware' },
+      { shape: 'box', size: [0.012, 0.012, 0.24], position: [-0.11, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-west', materialRole: 'hardware' },
     ],
   },
   {
@@ -1650,6 +1666,18 @@ export function buildFixture(type: string): THREE.Group | null {
  * 哨兵——两路漂移时建模底/顶对不上支撑声明，verify:furniture 即红。
  */
 export function buildFurnishingModel(item: FurnishingItem): THREE.Group | null {
+  if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
+    return buildCabinetBase({
+      width: item.width,
+      depth: item.depth,
+      cabinetHeight: item.cabinetHeight,
+      back_access: item.back_access,
+      back_open_depth: item.back_open_depth,
+      back_shelves: item.back_shelves,
+      drawer_rows: item.drawer_rows,
+      front_style: item.front_style,
+    });
+  }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
     return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
   }
@@ -1720,6 +1748,141 @@ export function buildWardrobe180(totalHeight = 2.5, width = 1.8): THREE.Group {
   addBox(group, 'wardrobe_180', i++, [1.68, 0.025, 0.52], [0, 1.05, 0], '#a48763', { part: 'interior-shelf', materialRole: 'shelf' });
   addPart(group, 'wardrobe_180', i++, { shape: 'cylinder', size: [0.018, 0.5, 0.018], position: [0, Math.min(bodyHeight - 0.18, 1.75), 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' });
   group.scale.x = width / 1.8;
+  return group;
+}
+
+/**
+ * 参数化无台面地柜。宽、深、高只来自 placed 条目的行内声明；本函数不提供默认尺寸。
+ * 局部 -z 为统一正面，调用方 rotation=180 时正面朝南。柜体与门板控制在声明包络内。
+ *
+ * 早餐吧台可选构造：`back_access: open` 在本地 +z 柜背生成无门开放格；
+ * `front_style: fixed` 生成无拉手固定门板，`drawers` 生成整宽多抽。
+ */
+export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
+  const { width, depth, cabinetHeight } = spec;
+  if (![width, depth, cabinetHeight].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`cabinet_base width/depth/cabinetHeight 必须为有限正数（收到 ${width}/${depth}/${cabinetHeight}）`);
+  }
+
+  const backAccess = spec.back_access ?? 'closed';
+  const drawerRows = spec.drawer_rows ?? 1;
+  const frontStyle = spec.front_style ?? 'mixed';
+  if (!['mixed', 'drawers', 'fixed'].includes(frontStyle)) {
+    throw new RangeError(`cabinet_base front_style 必须为 mixed/drawers/fixed（收到 ${String(frontStyle)}）`);
+  }
+  if (!Number.isInteger(drawerRows) || drawerRows < 1) {
+    throw new RangeError(`cabinet_base drawer_rows 必须为正整数（收到 ${String(drawerRows)}）`);
+  }
+  if (backAccess === 'open') {
+    if (!Number.isFinite(spec.back_open_depth) || (spec.back_open_depth ?? 0) <= 0 || (spec.back_open_depth ?? 0) >= depth) {
+      throw new RangeError(`cabinet_base back_access: open 要求 0 < back_open_depth < depth（收到 ${String(spec.back_open_depth)} / ${depth}）`);
+    }
+    if (!Number.isInteger(spec.back_shelves) || (spec.back_shelves ?? -1) < 0) {
+      throw new RangeError(`cabinet_base back_access: open 要求 back_shelves 为非负整数（收到 ${String(spec.back_shelves)}）`);
+    }
+  }
+
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'cabinet_base';
+  let i = 0;
+
+  const plinthHeight = Math.min(0.08, cabinetHeight * 0.2);
+  const plinthInsetX = Math.min(0.04, width * 0.1);
+  const plinthInsetZ = Math.min(0.03, depth * 0.1);
+  addBox(group, 'cabinet_base', i++, [width - 2 * plinthInsetX, plinthHeight, depth - 2 * plinthInsetZ], [0, plinthHeight / 2, 0], '#4c4237', { part: 'plinth', materialRole: 'plinth' });
+
+  const frontThickness = Math.min(0.018, depth * 0.1);
+  const panelThickness = Math.min(0.018, width * 0.08, depth * 0.08);
+  const handleDepth = Math.min(0.006, frontThickness / 3);
+  const panelDepth = frontThickness - handleDepth;
+  const bodyHeight = cabinetHeight - plinthHeight;
+
+  if (backAccess === 'open') {
+    const openDepth = spec.back_open_depth!;
+    const shelfCount = spec.back_shelves!;
+    const sideX = width / 2 - panelThickness / 2;
+    const bodyY = plinthHeight + bodyHeight / 2;
+    addBox(group, 'cabinet_base', i++, [panelThickness, bodyHeight, depth], [-sideX, bodyY, 0], '#b79e7c', { part: 'open-back-side-west', materialRole: 'cabinet_body' });
+    addBox(group, 'cabinet_base', i++, [panelThickness, bodyHeight, depth], [sideX, bodyY, 0], '#b79e7c', { part: 'open-back-side-east', materialRole: 'cabinet_body' });
+    addBox(group, 'cabinet_base', i++, [width, panelThickness, depth], [0, cabinetHeight - panelThickness / 2, 0], '#b79e7c', { part: 'open-back-top', materialRole: 'cabinet_body' });
+    addBox(group, 'cabinet_base', i++, [width, panelThickness, depth], [0, plinthHeight + panelThickness / 2, 0], '#b79e7c', { part: 'open-back-bottom', materialRole: 'cabinet_body' });
+    const dividerZ = depth / 2 - openDepth;
+    addBox(group, 'cabinet_base', i++, [width - 2 * panelThickness, bodyHeight - 2 * panelThickness, panelThickness], [0, bodyY, dividerZ], '#b79e7c', { part: 'open-back-divider', materialRole: 'cabinet_body' });
+    const shelfBottom = plinthHeight + panelThickness;
+    const shelfTop = cabinetHeight - panelThickness;
+    for (let shelf = 1; shelf <= shelfCount; shelf++) {
+      const y = shelfBottom + (shelfTop - shelfBottom) * (shelf / (shelfCount + 1));
+      addBox(group, 'cabinet_base', i++, [width - 2 * panelThickness, panelThickness, openDepth - panelThickness], [0, y, depth / 2 - openDepth / 2], '#c7b49a', { part: `open-back-shelf-${shelf}`, materialRole: 'shelf' });
+    }
+  } else {
+    addBox(group, 'cabinet_base', i++, [width, bodyHeight, depth - frontThickness], [0, plinthHeight + bodyHeight / 2, frontThickness / 2], '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
+  }
+
+  // 台面与柜体之间的 10mm 暗缝：几何仍共面承托，视觉上读出阴影缝。
+  addBox(group, 'cabinet_base', i++, [Math.max(0.02, width - 0.02), 0.01, Math.max(0.02, depth - 0.02)], [0, cabinetHeight - 0.005, 0], '#4c4237', { part: 'shadow-gap', materialRole: 'cabinet_body' });
+
+  const topGap = Math.min(0.01, bodyHeight * 0.05);
+  const bottomGap = Math.min(0.01, bodyHeight * 0.05);
+  const panelZ = -depth / 2 + handleDepth + panelDepth / 2;
+  const handleZ = -depth / 2 + handleDepth / 2;
+
+  if (frontStyle === 'fixed') {
+    const bayCount = Math.max(1, Math.ceil(width / 0.6));
+    const bayWidth = width / bayCount;
+    const frontGap = Math.min(0.018, bayWidth * 0.05);
+    const frontWidth = bayWidth - frontGap;
+    const panelHeight = bodyHeight - topGap - bottomGap;
+    for (let bay = 0; bay < bayCount; bay++) {
+      const x = -width / 2 + bayWidth * (bay + 0.5);
+      addBox(group, 'cabinet_base', i++, [frontWidth, panelHeight, panelDepth], [x, plinthHeight + bottomGap + panelHeight / 2, panelZ], '#c3a986', { part: `fixed-panel-${bay + 1}`, materialRole: 'door_front' });
+    }
+    for (let bay = 1; bay < bayCount; bay++) {
+      const x = -width / 2 + bayWidth * bay;
+      addBox(group, 'cabinet_base', i++, [Math.min(0.008, bayWidth * 0.04), panelHeight, handleDepth], [x, plinthHeight + bottomGap + panelHeight / 2, handleZ], '#8d775b', { part: `fixed-seam-${bay}`, materialRole: 'door_seam' });
+    }
+  } else if (frontStyle === 'drawers' || drawerRows > 1) {
+    const seamGap = Math.min(0.008, bodyHeight * 0.02);
+    const frontWidth = width - Math.min(0.018, width * 0.05);
+    const drawerHeight = (cabinetHeight - plinthHeight - topGap - bottomGap - seamGap * (drawerRows - 1)) / drawerRows;
+    const handleWidth = Math.min(0.28, frontWidth * 0.3);
+    const handleHeight = Math.min(0.012, drawerHeight * 0.15);
+    for (let row = 0; row < drawerRows; row++) {
+      const drawerTop = cabinetHeight - topGap - row * (drawerHeight + seamGap);
+      const drawerBottom = drawerTop - drawerHeight;
+      addBox(group, 'cabinet_base', i++, [frontWidth, drawerHeight, panelDepth], [0, (drawerBottom + drawerTop) / 2, panelZ], '#b18f68', { part: `drawer-front-${row + 1}`, materialRole: 'drawer_front' });
+      addBox(group, 'cabinet_base', i++, [handleWidth, handleHeight, handleDepth], [0, drawerTop - Math.min(0.03, drawerHeight * 0.25), handleZ], '#5a4a3d', { part: `drawer-handle-${row + 1}`, materialRole: 'hardware', metalness: 0.65, roughness: 0.35 });
+    }
+  } else {
+    const bayCount = Math.max(1, Math.ceil(width / 0.6));
+    const bayWidth = width / bayCount;
+    const frontGap = Math.min(0.018, bayWidth * 0.05);
+    const frontWidth = bayWidth - frontGap;
+    const seamGap = Math.min(0.006, bodyHeight * 0.02);
+    const drawerHeight = Math.min(0.16, bodyHeight * 0.25);
+    const drawerTop = cabinetHeight - topGap;
+    const drawerBottom = drawerTop - drawerHeight;
+    const handleWidth = Math.min(0.12, frontWidth * 0.3);
+    const handleHeight = Math.min(0.012, drawerHeight * 0.15);
+
+    for (let bay = 0; bay < bayCount; bay++) {
+      const x = -width / 2 + bayWidth * (bay + 0.5);
+      if (bay === 0) {
+        addBox(group, 'cabinet_base', i++, [frontWidth, drawerHeight, panelDepth], [x, (drawerBottom + drawerTop) / 2, panelZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });
+        addBox(group, 'cabinet_base', i++, [handleWidth, handleHeight, handleDepth], [x, drawerTop - Math.min(0.03, drawerHeight * 0.25), handleZ], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware', metalness: 0.65, roughness: 0.35 });
+      }
+      const doorBottom = plinthHeight + bottomGap;
+      const doorTop = bay === 0 ? drawerBottom - seamGap : cabinetHeight - topGap;
+      const doorHeight = doorTop - doorBottom;
+      if (doorHeight > 0) {
+        addBox(group, 'cabinet_base', i++, [frontWidth, doorHeight, panelDepth], [x, (doorBottom + doorTop) / 2, panelZ], '#c3a986', { part: `door-panel-${bay + 1}`, materialRole: 'door_front' });
+        addBox(group, 'cabinet_base', i++, [handleWidth, handleHeight, handleDepth], [x, doorTop - Math.min(0.04, doorHeight * 0.15), handleZ], '#5a4a3d', { part: `door-handle-${bay + 1}`, materialRole: 'hardware', metalness: 0.65, roughness: 0.35 });
+      }
+    }
+    for (let bay = 1; bay < bayCount; bay++) {
+      const x = -width / 2 + bayWidth * bay;
+      addBox(group, 'cabinet_base', i++, [Math.min(0.008, bayWidth * 0.04), bodyHeight - topGap - bottomGap, handleDepth], [x, plinthHeight + bottomGap + (bodyHeight - topGap - bottomGap) / 2, handleZ], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
+    }
+  }
   return group;
 }
 

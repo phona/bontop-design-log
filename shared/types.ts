@@ -2313,6 +2313,16 @@ export interface FurnishingItem {
   height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
+  back_access?: 'closed' | 'open';
+  /** cabinet_base 柜背开放格进深（m），仅 back_access: open 时允许且必须声明。 */
+  back_open_depth?: number;
+  /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
+  back_shelves?: number;
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  drawer_rows?: number;
+  /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
+  front_style?: 'mixed' | 'drawers' | 'fixed';
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
   mount?: FurnitureMount;
   /** 锚点派生摆位：挂到另一份配置的锚点对象上（见 FurnitureAnchor），禁写 x/z。 */
@@ -2361,6 +2371,16 @@ export interface PlacedFurnishing {
   cabinetHeight?: number;
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
+  back_access?: 'closed' | 'open';
+  /** cabinet_base 柜背开放格进深（m），仅 back_access: open 时允许且必须声明。 */
+  back_open_depth?: number;
+  /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
+  back_shelves?: number;
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  drawer_rows?: number;
+  /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
+  front_style?: 'mixed' | 'drawers' | 'fixed';
 }
 
 export interface RoomFurnishings {
@@ -2476,7 +2496,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   dining_table: { width: 1.4, depth: 0.8 },
   dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅
   kitchen_island: { width: 1.64, depth: 0.6 }, // 2026-12-02 抖家图岛台：实测 1.64×0.60m，高 0.90m，配 2 圆凳
-  stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-02 抖家图岛台圆凳：实测 Ø 约 0.34m
+  stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m、带方形脚踏
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },
   tv_65: { width: 1.45, depth: 0.25 },

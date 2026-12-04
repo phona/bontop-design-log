@@ -11,6 +11,7 @@ import { buildHvacGeometry, type HvacEntityIndex } from './HvacGeometryBuilder.j
 import { buildCeilingZone, type CeilingZoneSpec } from './CeilingZoneBuilder.js';
 import {
   buildBathSideCabinetRun,
+  buildCabinetBase,
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
@@ -1730,6 +1731,18 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
   if (item.type === 'condensate_pipe_ac_outlet') return condensateChain ? buildCondensateAcOutlet(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_wardrobe_entry') return condensateChain ? buildCondensateWardrobeEntry(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_service_chase') return condensateChain ? buildCondensateServiceChase(condensateChain) : null;
+  if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
+    return buildCabinetBase({
+      width: item.width,
+      depth: item.depth,
+      cabinetHeight: item.cabinetHeight,
+      back_access: item.back_access,
+      back_open_depth: item.back_open_depth,
+      back_shelves: item.back_shelves,
+      drawer_rows: item.drawer_rows,
+      front_style: item.front_style,
+    });
+  }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
     return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
   }

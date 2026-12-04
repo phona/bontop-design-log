@@ -686,6 +686,13 @@ export interface PendingSectionExemption {
 
 export const PENDING_SECTION_EXEMPTIONS: readonly PendingSectionExemption[] = [
   {
+    file: 'config/house.yaml',
+    section: 'furnishings.living_dining',
+    reason:
+      '早餐吧台柜体、台面与吧凳的 pending 属柜商深化/选型候选，不是现场量房任务；' +
+      'blocker 已逐条住在对象本体，现场复尺通过 survey/701_plan_reference.yaml 与柜商深化图核验',
+  },
+  {
     file: 'config/electrical-topology.yaml',
     section: 'circuits',
     reason:

@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 79
+  dir_count: 80
   stray_file_count: 1
   external_refs_total: 113
   field_provenance:
@@ -498,6 +498,12 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+  - dir: kitchen-breakfast-bar-storage-20261204
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 审定早餐吧台方向；功能复核后再次批准修订：总深 665mm = 南侧 200mm 坐人外伸 + 北侧 465mm 柜体；西侧 1.06m 厨房开放格+0.18m 封闭填板，东端 0.40m 南向三抽；双凳西移、取消柜前脚踏；圆桌六椅不动。
   - dir: mbath-toilet-south-shift-20261204
     topic: general
     review_state: delivery_ready
@@ -510,4 +516,3 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 反馈「镜子想做一片过去的，这样更通透」，并已选定「镜柜加长成 1.5m 整片镜面」。主卫镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜面 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成一整片镜面门板（保留镜柜储物）。联动：原沿位 2.32（z=2.05）镜下插座落进整片镜柜投影、强电末段下引穿柜，插座改到镜柜北缘外沿位 1.27（z=1.00）。门向问题（外开/幽灵门/三分区）经多轮讨论，本轮不改门、维持 12-04 内开裁定，另轮再定。
-

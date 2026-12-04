@@ -151,6 +151,30 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
+  - id: island_west_cabinet_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_w, ld.island]
+    kind: stacked
+    reason: "导台西侧开放格柜承托连续台面，柜体深 465mm、台面南侧外伸 200mm 形成坐人位，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_west_filler_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_w_filler, ld.island]
+    kind: stacked
+    reason: "导台西侧封闭填板承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_east_cabinet_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_e, ld.island]
+    kind: stacked
+    reason: "导台东端三抽柜承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
   - id: kitchen_dishwasher_under_counter
     rule: pen.furniture.furniture
     pair: [kitchen.cabinet_run_north_west, kitchen.dishwasher]
