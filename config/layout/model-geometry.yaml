@@ -91,10 +91,10 @@ export_date: '2026-07-17'
 vertices:
   - { id: v_m240_855, x: 0.1205, z: -0.27, radius: 0.57 }  # 参照 X=-240 Z=855；主卫西北圆角（参照 glass span 端点是切点：g_west_mbath 北端 Z=1425、g_north_mbath 西端 X=330，切距 570 → r=0.57）
   - { id: v_m240_1425, x: 0.1205, z: 0.3 }  # 参照 X=-240 Z=1425
-  - { id: v_bath_ap, x: 0.1205, z: 1.95 }  # 2026-12-02 设计移墙：南墙北移 600mm，参照 Z=3675→3075（量房参照不动）
-  - { id: v_m240_3727_5, x: 0.1205, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动；顶点 id 保留旧名）
-  - { id: v_mb_sw, x: 0.1804, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动）
-  - { id: v_m180_3780, x: 0.1804, z: 2.055 }  # 2026-12-02 设计移墙：参照 Z=3780→3180（量房参照不动；顶点 id 保留旧名）
+  - { id: v_bath_ap, x: 0.1205, z: 2.55 }  # 参照 Z=3675；2026-12-04 撤销 12-02 的 600mm 北移，恢复量房原值（原 1.95 作废）
+  - { id: v_m240_3727_5, x: 0.1205, z: 2.6025 }  # 参照 Z=3727.5；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.0025 作废；顶点 id 保留旧名）
+  - { id: v_mb_sw, x: 0.1804, z: 2.6025 }  # 参照 Z=3727.5；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.0025 作废）
+  - { id: v_m180_3780, x: 0.1804, z: 2.655 }  # 参照 Z=3780；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.055 作废；顶点 id 保留旧名）
   - { id: v_mb_nw, x: 0.1804, z: 4.0525 }  # 参照 X=-180 Z=5177.5
   - { id: v_m180_6355, x: 0.1804, z: 5.23 }  # 参照 X=-180 Z=6355
   - { id: v_m180_10195, x: 0.1804, z: 9.07 }  # 参照 X=-180 Z=10195
@@ -103,7 +103,7 @@ vertices:
   - { id: v_350_10735, x: 0.7105, z: 9.61 }  # 参照 X=350 Z=10735
   - { id: v_bath_ne, x: 2.7755, z: -0.27 }  # 参照 X=2415 Z=855
   - { id: v_mbath_north_e, x: 2.7755, z: -0.16 }  # 参照 X=2415 Z=965
-  - { id: v_mbath_se, x: 2.7755, z: 2.0025 }  # 2026-12-02 设计移墙：参照 Z=3727.5→3127.5（量房参照不动）
+  - { id: v_mbath_se, x: 2.7755, z: 2.6025 }  # 参照 Z=3727.5；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.0025 作废）
   - { id: v_bath_s, x: 2.7755, z: 4.0525 }  # 参照 X=2415 Z=5177.5
   - { id: v_strip_ne, x: 4.2654, z: 4.0525 }  # 参照 X=3905 Z=5177.5
   - { id: v_3905_6355, x: 4.2654, z: 5.23 }  # 参照 X=3905 Z=6355
@@ -173,7 +173,7 @@ rooms:
       reason: "沿用现有原顶涂装口径；量房后核对吊顶/梁位"
   - id: master_bath
     name: 主卫
-    # 边界 = 参照 rooms.master_bath：西 = 主卫西玻璃中线 X=-240，北 = 北玻璃中线 Z=855，东 = 主卫|儿童房墙中线 X=2415，南 = 主卫南墙中线（设计 Z=3127.5，2026-12-02 北移 600mm；量房参照 Z=3727.5）
+    # 边界 = 参照 rooms.master_bath：西 = 主卫西玻璃中线 X=-240，北 = 北玻璃中线 Z=855，东 = 主卫|儿童房墙中线 X=2415，南 = 主卫南墙中线（2026-12-04 回退 12-02 移墙，恢复量房参照 Z=3727.5）
     boundary: [v_m240_855, v_bath_ne, v_mbath_north_e, v_mbath_se, v_mb_sw, v_m240_3727_5, v_bath_ap]
     height: 2.882  # 2026-11-27 业主实测 2879/2884（原文 28884 疑为 2884 录入误），均值 2.882。下沉是地面沉箱，不是层高（见 #50）
     type: service
@@ -681,7 +681,7 @@ walls:
       tile_bands:
         - id: walltile_mbath_east
           room: master_bath
-          along: [0, 2.2725]   # 主卫东墙整段：北玻璃中线 z=-0.27 → 南墙中线 z=2.0025
+          along: [0, 2.8725]   # 主卫东墙整段：北玻璃中线 z=-0.27 → 南墙中线 z=2.6025（2026-12-04 回退 12-02 移墙，旧 2.2725 作废）
           bottom: 0
           height: 0.3
           zone: visible
@@ -696,13 +696,13 @@ walls:
       paint_bands:
         - id: paint_master_bath_w_mbath_east_below
           room: master_bath
-          along: [0, 2.2725]
+          along: [0, 2.8725]
           bottom: 0.3
           height: 0.77
           reason: "主卫东墙涂装下段；0.30m 以下为防水砖带，0.77m 以上按防溅带/中段/上段拆分"
         - id: paint_master_bath_w_mbath_east_above
           room: master_bath
-          along: [0, 2.2725]
+          along: [0, 2.8725]
           bottom: 1.1
           height: 2.8
           reason: "主卫东墙涂装上段；防溅带止于 1.10m，以上至 2.80m 平顶为漆面"
@@ -714,25 +714,25 @@ walls:
           reason: "主卫东墙马桶区中段涂装；防溅带北缘以北，砖漆互斥"
         - id: paint_master_bath_w_mbath_east_mid_south
           room: master_bath
-          along: [1.97, 2.2725]
+          along: [1.97, 2.8725]
           bottom: 0.77
           height: 1.1
           reason: "主卫东墙台盆区南侧中段涂装；防溅带南缘以南，砖漆互斥"
         - id: paint_bedroom_nw_w_mbath_east
           room: bedroom_nw
-          along: [2.2725, 4.3225]   # 主卫南墙中线（设计 Z=3127.5，2026-12-02 北移 600mm；量房参照 Z=3727.5）→ 南端（儿童房南墙中线 Z=5177.5）= 儿童房侧整段（旧墙 w_mbath_east along [0,3.2]）
+          along: [2.8725, 4.3225]   # 主卫南墙中线（2026-12-04 回退 12-02 移墙，恢复量房参照 Z=3727.5）→ 南端（儿童房南墙中线 Z=5177.5）= 儿童房侧整段（旧墙 w_mbath_east along [0,3.2]）
           height: 2.8
           reason: "西北次卧墙面涂装（w_mbath_east，主卫侧贴砖本侧涂漆；主卧侧另有一段见下）"
   - id: w_mbath_south
     thickness: 0.105   # 参照 w_mbath_south 厚 105mm（2026-11-30 阶段 2 重标）
-    line_datum: centerline   # 中线 = 设计 Z=3127.5（2026-12-02 南墙北移 600mm；量房参照 w_mbath_south Z=3727.5 见 survey）
+    line_datum: centerline   # 中线 = 量房参照 w_mbath_south Z=3727.5（2026-12-04 回退 12-02 北移 600mm；原设计 Z=3127.5 作废）
     from: v_mb_sw
     to: v_mbath_se
     height: 2.904
     structure: new_partition
     structure_status: inferred
     openings:
-      - { id: d_mbath, type: pocket_door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, room: master_bath, door_clearance: true, pocket_frame: single, frame_depth: 0.08, frame_mount_side: south }  # 参照 d_mbath：MW790，X 800..1590；2026-12-03 改单扇吊轨口袋门，门扇由 mbath_single_pocket_door 渲染；固定框/门头贴主卧侧墙脸，避免穿入主卫西上飘窗
+      - { id: d_mbath, type: door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, room: master_bath, swing: inward, hinge: end }  # 参照 d_mbath：MW790，X 800..1590；2026-12-04 业主裁定放弃口袋门改普通平开门——向主卫内开（swing: inward + room: master_bath）、合页在东（墙 v_mb_sw→v_mbath_se 西→东，hinge: end）；洞口位置尺寸不变；口袋门元素 mbath_single_pocket_door 同批退场
     finish:
       tile_bands:
         - id: walltile_mbath_south_shower
@@ -1119,16 +1119,16 @@ beams:
     note: "南北向；与东南房错台线 9.88 相邻，量房复核"
 
   # 幕墙带浅梁：邻户图「宽扁梁读法作废——梁仅为 LD:100–180 组 = 浅梁（底沉 100–180，
-  # 梁底≈2.65–2.73）」。数字不在此复制，指针指 hvac.yaml 的两条 reference_constraints。
+  # 梁底≈2.65–2.73）」。数字不在此复制，指针指 hvac.yaml 的 reference_constraints。
   - id: beam_curtain_wall_shallow_band
     orientation: east_west
     line: { x1: 0.00, x2: 16.40, z1: 0.00, z2: 9.95 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图宽扁梁读法作废：南/北幕墙带梁仅为 LD:100–180 组浅梁（底沉 100–180mm，梁底≈2.65–2.73）；具体范围/梁底以指针所指 hvac 约束为准"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_south_window_band_ld100, ref_kitchen_north_ld180"
-    note: "指针式登记（不复制数字）：南窗带/北厨房窗带的浅梁范围、梁底与±150mm 不确定度见 hvac reference_constraints"
+      basis: "邻户图宽扁梁读法作废：幕墙带梁仅为 LD:100–180 组浅梁（底沉 100–180mm，梁底≈2.65–2.73）；具体范围/梁底以指针所指 hvac 约束为准"
+      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_north_ld180"
+    note: "指针式登记（不复制数字）：北厨房窗带的浅梁范围、梁底与±150mm 不确定度见 hvac reference_constraints；南侧窗带约束 ref_south_window_band_ld100 于 2026-12-03 业主裁定删除（邻户图推断、量房未复核）"
 
   - id: beam_kitchen_local_head
     orientation: north_south

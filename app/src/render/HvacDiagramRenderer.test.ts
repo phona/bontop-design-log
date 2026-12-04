@@ -63,7 +63,8 @@ describe('HvacDiagramRenderer', () => {
   });
 
   it('builds provisional indoor-unit envelopes from ac_indoor sources only', () => {
-    // DEC-2026-10-27-R03：包络 0.90×0.25×0.50、腔内中心 y=2.65、inferred、服务侧恒 pending；非 ac_indoor 与无坐标项不出包络。
+    // DEC-2026-10-27-R03：包络 0.90×0.25×0.50、inferred、服务侧恒 pending；非 ac_indoor 与无坐标项不出包络。
+    // 2026-12-04 业主裁定：中心改由 height（顶面）派生 = 2.85−0.125=2.725，不再硬编码 2.65。
     const scene = new THREE.Scene();
     const value = new HvacDiagramRenderer(scene);
     value.render('A2', diagram, {
@@ -77,7 +78,7 @@ describe('HvacDiagramRenderer', () => {
     const envelope = byId(scene, 'hvac:A2:unit:ac_parent');
     expect(envelope?.userData).toMatchObject({ type: 'hvac_unit_envelope', unitId: 'ac_parent', status: 'inferred', service_side: 'pending' });
     expect(envelope?.parent?.name).toBe('HVAC_COORDINATION');
-    expect(envelope?.position.toArray()).toEqual([5.5, 2.65, 6.0]);
+    expect(envelope?.position.toArray()).toEqual([5.5, 2.725, 6.0]);
     const box = new THREE.Box3().setFromObject(envelope!);
     const size = box.getSize(new THREE.Vector3());
     expect(size.x).toBeCloseTo(0.9, 5);

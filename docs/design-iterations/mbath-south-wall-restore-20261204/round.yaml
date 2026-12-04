@@ -1,0 +1,124 @@
+schema: design-iteration-round/v1
+iteration_id: mbath-south-wall-restore-20261204
+index:
+  order: 73
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-04 裁定撤销 2026-12-02「主卫南墙北移 600mm」——理由是砖面与玻璃幕墙衔接难做。南墙中线恢复量房原值 Z=3727.5（模型 z 2.0025→2.6025）；连带浴霸/地漏/排风扇/MEP 穿点/吊顶南界回退，主卫口袋门退场改普通平开门（向内开、合页在东），主卫东墙衣柜缩短至 1.449m 并降高至 2.50m，浴室吊顶与空调假梁之间新增主卧北条带石膏板平顶封洞。12-03 的台盆东墙南段、西飘窗补齐、洗漱区删帘全部保留；12-02 北墙两段衣柜墓碑不恢复。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mbath-south-wall-restore-20261204
+  subject: 撤销主卫南墙 600mm 北移、恢复量房原值并补中间平顶
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mbath-south-wall-restore-20261204
+    authority: 2026-12-04 业主会话裁定（多轮 AskUserQuestion 收敛）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 主卫南墙中线恢复 Z=3727.5（模型 z 2.0025→2.6025），撤销 12-02 北移 600mm；砖面止于玻璃碰接关系由同一组顶点联动恢复，不新增收口构件。
+      - 主卫口袋门 mbath_single_pocket_door 退场，d_mbath 改普通平开门：swing=inward + room=master_bath + hinge=end（向主卫内开、合页在东），洞口 0.79×2.45m 位置尺寸不变。
+      - 主卫东墙衣柜 mb.wardrobe_mbath_east 缩短 2.049→1.449m（z[2.603,4.052]，贴新南墙），降高 2.90→2.50m；让出的 600mm 收纳由移动金属挂衣架补，不强求大面积衣柜；北墙两段旧衣柜墓碑不恢复。
+      - 浴霸 sock_mbath_batheheater z 1.85→2.30、淋浴地漏 z 1.60→2.20、排风扇 z 1.8375→2.4375、两条 MEP 穿点 z 2.0025→2.6025、浴室铝扣板吊顶南界 2.0025→2.6025、junction z→2.6025，全部随墙回退。
+      - 浴室吊顶↔空调假梁之间那条带（z[2.6025,4.0525]、x[0.1804,4.2654]，约 5.9㎡）补 2.50m 石膏板平顶 ceiling_master_bedroom_strip，硬正交收口、不声明 cove；衣柜顶抵该平顶不穿顶。
+      - 12-03 成果保留：台盆东墙南段、主卧西飘窗北段台面补齐、洗漱区三件帘删除。
+  priority:
+    - 消除主卫西南角砖面↔玻璃幕墙的难收口，恢复量房原始衔接关系。
+    - 顶面连续：浴室/新平顶/空调假梁三段完成面同为 2.50m，无下沉空洞。
+  allowed_scope:
+    changes:
+      - config/layout/model-geometry.yaml 五顶点回退、d_mbath 改平开、东墙砖漆带终点。
+      - config/model/envelope/{openings,ceiling}.yaml 删口袋门元素、淋浴屏跟随、浴室吊顶南界回退、新增平顶。
+      - config/house.yaml 衣柜缩短降高、低柜/排风扇/房间备注回退。
+      - config/{electrical,plumbing,mep-hvac-coordination,spatial-validation,decision-gates,anti-penetration,design-rules,model-package-links,facts}.yaml 跟随项与引用同步。
+      - survey/701_plan_reference_map.yaml 删 design_deviations 条目、schedule/phase-1/control.yaml targets、docs/mep-construction-guidance.md 镜像。
+      - 测试快照、生成物、索引。
+  forbidden:
+    changes:
+      - 不改 12-03 的台盆/西飘窗/删帘成果；不恢复 12-02 北墙两段衣柜。
+      - 不新增 cove/圆角，不改完成面 2.50m 口径。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 交房复尺核对主卧板底 2.904/完成面 2.50 与衣柜顶抵关系（新平顶 blocker 承载）。
+    - single_pocket_door_run 类型现 0 实例，待专门切片按 glass_infill 先例退场（本轮只删实例，代码路径暂留）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  conversion: model_z = 参照Z/1000 − 1.125011
+  vertices_reverted:
+    - { id: v_bath_ap, from: 1.95, to: 2.55, ref_Z: 3675 }
+    - { id: v_m240_3727_5, from: 2.0025, to: 2.6025, ref_Z: 3727.5 }
+    - { id: v_mb_sw, from: 2.0025, to: 2.6025, ref_Z: 3727.5 }
+    - { id: v_m180_3780, from: 2.055, to: 2.655, ref_Z: 3780 }
+    - { id: v_mbath_se, from: 2.0025, to: 2.6025, ref_Z: 3727.5 }
+  master_bath:
+    clear_depth_ref_mm: 2700
+    clear_depth_from_mm: 2100
+  new_ceiling:
+    id: ceiling_master_bedroom_strip
+    area: [0.1804, 2.6025, 4.2654, 4.0525]
+    bottom_y: 2.50
+    thickness: 0.404
+    net_m2: 5.923
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前）。
+    - verify:plan-reference 0 error：master_bath clearDepth 模型 2700.0 vs 参照 2700.0（回退后一致），design_deviations 清空。
+    - 参照 survey/701_plan_reference.yaml 保持实测原值不动（Z=3727.5）。
+    - 12-03 台盆沿 w_mbath_east 沿位 1.82、西飘窗三段前缘 x=1.1404 连续、洗漱区三帘已删——本轮不动。
+  inferred:
+    - 新平顶完成面 2.50/厚 0.404 沿用主卧假梁同口径（2026-11-27 实测板底 2.904），未经现场实测（对象 blocker 承载）。
+    - 衣柜 1.449m/2.50m 为缩柜后设计值，门扇叶宽随配方缩放约 0.44m，待复尺。
+  user_decision:
+    - 「那里不能这么改，否则砖头跟玻璃衔接很难搞」→ 撤销 12-02 北移。
+    - 口袋门/幽灵门方案放弃，改平开门衔接；收纳用移动金属挂衣架补，不强求大面积衣柜。
+    - 主卫门向主卫内开、合页在东。
+    - 空洞处理选「补石膏板平顶、衣柜降到 2.50m」。
+    - 12-03 的台盆东墙、西飘窗补齐保留。
+objects:
+  - id: w_mbath_south
+    change: 五顶点回退恢复量房 z=2.6025；d_mbath 由 pocket_door 改 door（swing inward/hinge end/room master_bath）；东墙砖漆带 along 终点 2.2725→2.8725。
+  - id: mbath_single_pocket_door
+    change: 整条退场（含 blocker/note/轨道套板）；single_pocket_door_run 类型 0 实例，代码路径暂留待专门切片。
+  - id: mb.wardrobe_mbath_east
+    change: 沿位 3.2975→3.5975、长 2.049→1.449、高 2.90→2.50；z[2.603,4.052] 贴新南墙；叶宽 0.63→0.44（anti-penetration 同步）。北墙两段墓碑不恢复。
+  - id: ceiling_master_bedroom_strip（新增）
+    change: 主卧北条带石膏板平顶 area [0.1804,2.6025,4.2654,4.0525]、厚 0.404/底 2.50、净 5.923㎡，封浴室吊顶↔空调假梁之间空洞；硬正交无 cove。
+  - id: sock_mbath_batheheater / drain_mbath_shower / mbath.exhaust_fan / mb.low_dresser
+    change: 随南墙回退分别 z 1.85→2.30 / 1.60→2.20 / 1.8375→2.4375 / room_dz 7.2025→6.6025（世界 z 不变）。
+  - id: design_deviations.mbath-south-wall-north-600
+    change: 整组删除（4 rows + source），改为 design_deviations 空数组。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前）" }
+    - { command: npm run verify:plan-reference, result: "0 error / 14 warning；master_bath clearDepth 2700.0 vs 2700.0 一致" }
+    - { command: npm run verify:facts, result: "OK（0 fail / 193 warning）" }
+    - { command: npm run test:server, result: "2095/2095 pass" }
+    - { command: npm run test:app, result: "984/984 pass" }
+    - { command: npm run typecheck, result: "exit 0" }
+    - { command: npm run verify:all, result: "22/23，唯一失败 verify-mep 属 CI 基线存量红（ci:verify-all 判定无基线外新失败）" }
+    - { command: npm run verify:schedule, result: "pass（¥210,099 allocated、¥35,921 known pending gap）" }
+    - { command: npm run gate:visual, result: "CLEAR（改动前/后各一次）" }
+  deleted:
+    - mbath_single_pocket_door 元素（含 blocker/note/口袋轨道套板声明）。
+    - survey/701_plan_reference_map.yaml 的 design_deviations mbath-south-wall-north-600 整组。
+  overturned:
+    - 2026-12-02「主卫南墙北移 600mm」设计决定——业主 2026-12-04 以砖玻衔接难做推翻，恢复量房原值。
+    - 2026-12-03「主卫门改单扇吊轨口袋门」——业主 2026-12-04 放弃口袋/幽灵门，改普通平开门（向内开、合页在东）。
+    - 2026-12-02「主卫通顶柜删除改北墙两段、同日晚改东墙单段 2.049m/2.90m」——本轮不再反复，东墙单段缩短降高，北墙两段墓碑维持拆除状态。
+  silent_failure_conditions:
+    - 五顶点漏改一处 → 砖/玻璃衔接出台阶或压缝，verify:plan-reference / verify:topology 拦截。
+    - 新平顶与浴室吊顶/假梁共边若算量重复或留缝 → ceiling-takeoff overlaps 与 gate:visual 复核。
+    - 衣柜降到 2.50m 后若门扇比例/开启净空异常 → 场景复核（叶宽随配方缩到 0.44m）。
+    - single_pocket_door_run 死类型若仍被空实例引用 → package-objects/anti-penetration 悬空；本轮已清 MODEL-PKG-090 / control targets / anti-penetration note。
+    - 浴霸 z=2.30、排水 z=2.20 回墙边，须确认不过墙、不撞吊顶、不压花洒。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

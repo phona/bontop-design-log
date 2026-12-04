@@ -548,13 +548,22 @@ function main(): void {
     if (guestWardrobe.box.maxX > 16.35 + GAP_EPS) {
       errors.push(`${guestWardrobe.label}: 东缘 x=${guestWardrobe.box.maxX.toFixed(3)} > 16.35（须留完成面余量，不贴死 x=16.40）`);
     }
-    // 2026-11-28 A3 起衣柜已北移贴 w_be_north，不再位于 ceiling_study_ac 的
-    // z[5.55,6.15] 边吊之下；柜顶与吊底的抵接关系已解除。这里只守「不得进入
-    // 客房降板区」的当前设计关系，不再用旧边吊范围把合规衣柜误判为越界。
+    // 2026-12-03 业主裁定「边吊贴北墙」：ceiling_study_ac / _corner 整体北移至 z[4.207,4.807]
+    // 贴 w_be_north，1.8m 成品衣柜重新位于带下，柜顶 2.50m（柜身 2.40 + 顶封 0.10）
+    // 与吊底 2.50m（客房板底 2.885 − 厚 0.385）抵接——恢复 2026-11-28 A3 之前、与书房
+    // 北墙季节后台柜/西北次卧通顶柜同款的「柜顶抵吊底」酒店式入口关系。故不能再一刀切
+    // 禁止衣柜进入降板区，改为按高度判定：仅当带底 ≥ 柜顶（合法抵接/留缝）时放行，
+    // 否则仍报 error（柜顶穿入降板区）。本校验器为 2D，带底按房间板底−带厚实算，
+    // 柜顶取 item.cabinetHeight 或 wardrobe_180 默认的 2.50（柜身 2.40 + 顶封 0.10）。
+    const GUEST_SLAB_BOTTOM = 2.885; // house.yaml bedrooms.bedroom_se.height（2026-11-27 实测）
+    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? 2.50; // FixtureFactory 默认含 0.10 顶封
     for (const ceiling of loadCeilingConfig().filter((zone) => zone.room === 'bedroom_se' && zone.type === 'drop' && zone.area)) {
       const [minX, minZ, maxX, maxZ] = ceiling.area!;
       if (intersects(guestWardrobe.box, { minX, minZ, maxX, maxZ })) {
-        errors.push(`${guestWardrobe.label}: 与客房边吊 ${ceiling.id} 的平面范围相交（衣柜应留在北墙侧，不得进入降板区）`);
+        const soffit = GUEST_SLAB_BOTTOM - (ceiling.thickness ?? 0);
+        if (soffit + GAP_EPS < guestWardrobeTop) {
+          errors.push(`${guestWardrobe.label}: 与客房边吊 ${ceiling.id} 的平面范围相交，且柜顶 ${guestWardrobeTop.toFixed(3)}m 高于吊底 ${soffit.toFixed(3)}m（柜顶穿入降板区）`);
+        }
       }
     }
     if (guestBed && intersects(guestWardrobe.box, guestBed.box)) {

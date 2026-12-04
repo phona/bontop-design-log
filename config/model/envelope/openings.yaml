@@ -1,6 +1,6 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 18 + curtain_run 4 + curtain 9 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 1 + frosted_privacy 1 + pipe_box 3 = 41 个对象，id 零重编号。
+# bay_sill 19 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
+# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 = 38 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -217,6 +217,24 @@ elements:
           finish: ordinary
           reason: "主卫西墙南段飘窗外露面；room 按几何归属取 master_bath（决定吊顶遮挡用哪间房的 zone：主卫铝扣板完成面 2.65 会遮住约 0.5㎡）。2026-10-09 由 paint_bedroom_nw_west_bay 改名（DEC-2026-10-09-P10），原名「西北次卧西墙」是引入者误判。东端面与实体墙重合不声明；尺寸待复尺"
 
+  - id: master_bedroom_west_lower_bay
+    type: bay_sill
+    wall: w_west_lower
+    depth: 0.96
+    sill: 2.149
+    height: 0.75
+    # 2026-12-03 业主裁定补齐：西玻璃北段（w_west_lower, z 2.055~4.0525）补上飘窗台面，
+    # 与中段 master_bedroom_west_mid_bay 同为 depth 0.96 / sill 2.149，前缘 x=1.1404 连续。
+    # 这是洗漱盆区（百叶+磨砂隐私），台面只按量房整体 sill750/深960 口径补齐，不改变窗帘/隐私层。
+    reason: "主卧西墙北段飘窗（2026-12-03 业主裁定补齐；量房主卧西飘窗整体 sill 750/深 960；北端贴主卫南墙、南端接 master_bedroom_west_mid_bay）"
+    finish:
+      paint:
+        - id: paint_master_bedroom_west_lower_bay
+          room: master_bedroom
+          faces: [underside, front, end_end]
+          finish: ordinary
+          reason: "主卧西墙北段飘窗外露面；room 取 master_bedroom（与中段同口径）。北端面贴主卫南墙被遮蔽不声明，南端面与中段相接由 bayCoversCap 去重。尺寸依量房整体口径、待复尺"
+
   - id: master_bedroom_west_mid_bay
     type: bay_sill
     wall: w_west_mid
@@ -374,6 +392,28 @@ elements:
 
   # ── 卧室/书房落地窗根部低反坎（DEC-2026-10-16-TILE-01）──
   # 用户裁定统一按150高×150出檐先建模；量房后按实际完成尺寸更新。
+  - id: master_bedroom_west_lower_waterproof_ledge
+    type: bay_sill
+    wall: w_west_lower
+    depth: 0.15
+    sill: 0.00
+    height: 0.15
+    # 2026-12-04 业主反馈补齐：w_west_lower 是主卧西墙三段里唯一缺低反坎的一段
+    # （mid/upper 已有），与 2026-12-03 补的 master_bedroom_west_lower_bay 上飘窗台面配套。
+    # 北贴主卫南墙、南接 master_bedroom_west_mid_waterproof_ledge，同一墙线 x=0.1804 连续。
+    reason: "主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐）"
+    finish:
+      tile:
+        - id: silltile_master_bedroom_west_lower_front
+          face: front
+          zone: visible
+          room: master_bedroom
+          reason: "主卧西墙北段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+        - id: silltile_master_bedroom_west_lower_top
+          face: top
+          zone: visible
+          room: master_bedroom
+          reason: "主卧西墙北段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
   - id: master_bedroom_west_mid_waterproof_ledge
     type: bay_sill
     wall: w_west_mid
@@ -490,29 +530,10 @@ elements:
           reason: "东南客房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
 
 
-  # 主卫单扇实心吊轨口袋门（2026-12-03）：门扇挂在主卧侧，开态向西叠收；
-  # 西侧不做墙内深口袋，避开冷水管/淋浴阀，改用主卧侧 U 形浅套板遮住门扇。
-  - id: mbath_single_pocket_door
-    type: single_pocket_door_run
-    opening_id: d_mbath
-    points:
-      - { x: 1.1604, z: 2.0550 }
-      - { x: 1.9504, z: 2.0550 }
-    height: 2.45
-    open: true
-    pocket_side: start
-    mount_side: south
-    leaf_thickness: 0.04
-    casing_depth: 0.10
-    status: inferred
-    blocker:
-      kind: pending_vendor_drawing
-      owner: ["业主", "商家"]
-      trigger: "口袋门厂家轨道/套板节点与现场复尺"
-      reverses_if: "厂家门厚、套板深度、轨道高度或西端收口与本轮设计值不符时，更新本对象并重查家具、MEP 与门洞净空"
-      rationale: "单扇实心门与主卧侧浅套板为本轮设计推定；西墙内口袋会撞冷水管/淋浴阀，东侧会撞半高柜与衣柜，故采用主卧侧表面口袋"
-    note: "洞宽 0.79m、高 2.45m；门扇 closed 铺满洞口，open 向西叠收。轨道深 0.10m 与套板同深，完全位于主卧侧；固定框/门头深 0.08m 并贴主卧侧墙脸，避免穿入主卫西上飘窗。套板 0.10m 与门厚 0.04m 为 inferred，厂家节点冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-
+  # 2026-12-04：mbath_single_pocket_door（主卫单扇吊轨口袋门）按业主裁定退场——改普通平开门，
+  # 门扇由 d_mbath（model-geometry.yaml，swing: inward + hinge: end）直接渲染，不再由本文件
+  # 的 single_pocket_door_run 元素承担。原 item 的 blocker/note（轨道/套板节点 pending）随之作废。
+  # single_pocket_door_run 类型暂留（0 实例，代码路径不删），待专门切片按 glass_infill 先例退场。
 
   # === 窗帘（2026-08-02）：引用墙 id 保持 vertices 联动；kind 显式指定（湿区百叶，其余纱帘+遮光） ===
   # 客餐厅（南向落地玻璃幕）
@@ -520,15 +541,11 @@ elements:
   # 主卧（西墙飘窗段 + 南墙；w_west_mid 条带段 2026-09-02 拆分为盆区百叶格 + 布帘段，见下两行）
   - { id: curtain_master_west, type: curtain, walls: [w_west_upper], room: master_bedroom, kind: sheer_blackout, height: 2.8 }
   - { id: curtain_master_south, type: curtain, wall: w_mb_south, room: master_bedroom, kind: sheer_blackout, height: 2.8 }
-  # 2026-09-02 初版（迭代 mb-washbasin-curtain-20260901，假定玻璃通高，待量房终核）：
-  # 盆区+站位段（z[2.86,4.00]）改百叶独立成段、无织物（同日业主追加：百叶南延过台面南缘 0.6m，罩住站位溅水区）；
-  # 增加同范围浅色磨砂隐私层；布帘从 z=4.06 起挂，z[4.00,4.06] 保留为无构件收口空隙。
-  # 两处用显式 points，暂失 vertices 联动；量房定竖梃后在 model-geometry 切分 w_west_mid 并改回墙引用。
-  # 百叶 room 归 master_bath（湿区百叶同组控制；master_bedroom 已有 sheer_blackout，projection 禁止同房间混 kind）。
-  # 百叶 offset 0.03 贴框安装位，避免与洗手柜西脸（x=0.05）干涉。
-  - { id: curtain_master_strip_fabric, type: curtain, points: [{ x: 0, z: 4.06 }, { x: 0, z: 5.55 }], room: master_bedroom, kind: sheer_blackout, height: 2.8 }
-  - { id: curtain_mb_washbasin_blinds, type: curtain, points: [{ x: 0, z: 2.86 }, { x: 0, z: 4.00 }], room: master_bath, kind: blinds, height: 2.8, offset: 0.03 }
-  - { id: frosted_mb_washbasin_privacy, type: frosted_privacy, points: [{ x: 0, z: 2.86 }, { x: 0, z: 4.00 }], height: 2.8, sill: 0.0, finish: frosted_privacy }
+  # 2026-12-03 业主裁定：删除洗漱区全套窗帘元素（curtain_master_strip_fabric 布帘、
+  # curtain_mb_washbasin_blinds 百叶、frosted_mb_washbasin_privacy 磨砂隐私层）——
+  # 三条都写死 x=0，11-30 西墙重标到 x=0.1804 后渲染到玻璃外，从室外看是悬空碎片。
+  # 主卧西墙布帘由 curtain_master_west（w_west_upper 墙引用）保留，洗漱区不再单独挂帘。
+  # DEC-2026-09-02-051 及其补 1/2/3（条带洗漱区帘/百叶/磨砂层）作废。
   # 书房（南墙）
   - { id: curtain_parent_south, type: curtain, wall: w_st_south, room: study, kind: sheer_blackout, height: 2.8 }
   # 客房（东南次卧南墙）
@@ -538,10 +555,10 @@ elements:
   # 湿区（主卫西北角）→ 防水百叶；厨房北墙不设窗帘（2026-08-13 业主决定）
   - { id: curtain_mbath_corner, type: curtain, walls: [w_west_lower, w_west_ap, w_bath_north], room: master_bath, kind: blinds, height: 2.8 }
 
-  # 主卫淋浴干湿分离玻璃隔断（x=1.2；2026-12-02 南墙北移 600mm 后南端收至 1.66，距新南墙 0.3425m 入口）
+  # 主卫淋浴干湿分离玻璃隔断（x=1.2；南端收至 z=2.26，距 2026-12-04 回退后的南墙中线 2.6025 留 0.3425m 入口；旧 1.66 随 12-02 北移作废）
   - id: shower_screen_mbath
     type: shower_screen
-    points: [{ x: 1.20, z: 1.10 }, { x: 1.20, z: 1.66 }]
+    points: [{ x: 1.20, z: 1.10 }, { x: 1.20, z: 2.26 }]
     height: 2.0
 
   # 客卫马桶/淋浴横向玻璃隔断（2026-12-03 业主反馈后缩小湿区）：位于 z=2.35，分隔南侧马桶/台盆区与北侧淋浴区。

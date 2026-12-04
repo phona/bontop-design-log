@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-03，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-04，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 91 件（与 `fact.furnishings_count` 对账）。
 
@@ -10,7 +10,7 @@
 
 | 主题 | 当前选择 | 名称 | 品牌/型号 | 规格 | 渲染替换建议 |
 |---|---|---|---|---|---|
-| floor | floor_tile_kt_200x1200_01 | KT 200×1200木纹长条砖（当前选型基准 2026-10-12） | KT / 200×1200mm 木纹砖（具体系列、型号、色号待门店确认） | 200x1200mm | 底色 #d8bd93，木纹·直铺，条板 200x1200mm，光泽 soft |
+| floor | floor_pbr_tile_612 | 600x1200木纹砖·步步高错缝（DEC-040 定案，2026-10-12 起不再是选型基准） | 马可波罗 / 快环同档 / 600×1200 浅暖橡木木纹砖（柔光/天鹅绒釉，型号待门店确认） | 600x1200mm | 底色 #d8bd93，木纹·直铺，条板 600x1200mm，光泽 soft |
 | floor | floor_tile_antislip_400 | 中性灰哑光防滑砖（主卫/阳台） | 马可波罗 / 快环同档 / 400x400 中性灰哑光防滑砖（防滑等级 R10+，型号待门店确认） | 400x400mm | 底色 #90949a |
 | floor | floor_tile_deco_small | 复古小花砖（客卫点缀） | 快环建材市场花砖档口 / 200x200 复古釉面小花砖（花色到店选样） | 200x200mm | 底色 #b58a6f |
 | wall | wall_tile_01 | 白色釉面墙砖/窗台砖候选 | 东鹏 / 300x600 白色釉面砖 | 300x600mm | 底色 #f5f5f5 |
@@ -61,7 +61,7 @@
 | 房间 | 类型 | 数量 | 宽×深 (m) | 摆位 (x, z) / 朝向 |
 |---|---|---|---|---|
 | master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.4) / 270° |
-| master_bedroom | master_north_wall_wardrobe_950 | 1 | 2.049×0.6 | (2.351, 3.027) / 270°（解算） |
+| master_bedroom | master_north_wall_wardrobe_950 | 1 | 1.449×0.6 | (2.351, 3.328) / 270°（解算） |
 | master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 6.245) / 0°（解算） |
 | master_bedroom | master_bedside_cabinet_350_south | 1 | 0.38×0.35 | (4.075, 8.555) / 0°（解算） |
 | master_bedroom | master_dressing_table | 1 | 0.9×0.45 | (0.605, 5.955) / 90°（解算） |
@@ -124,9 +124,9 @@
 | master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.15) / 270° |
 | master_bath | mb_washbasin_cabinet | 1 | 1.05×0.5 | (2.410, 1.125) / 270°（解算） |
 | master_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (2.581, 1.125) / 270°（解算） |
-| master_bath | bath_side_cabinet | 1 | 0.45×0.2 | (2.325, 1.850) / 180°（解算） |
-| master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 1.580) / 0°（解算） |
-| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 1.8375) |
+| master_bath | bath_side_cabinet | 1 | 0.45×0.2 | (2.325, 2.450) / 180°（解算） |
+| master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 2.180) / 0°（解算） |
+| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 2.4375) |
 | master_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | vanity | 1 | 0.69×0.3 | (7.143, 3.655) / 270°（解算） |
 | guest_bath | toilet | 1 | 0.4×0.6 | (6.9, 2.83) / 270° |
@@ -181,6 +181,7 @@
 | study_south_bay | 飘窗 | 深 1.1m / 台高 2.163m | 书房南墙飘窗。2026-11-27 业主实测：地面到下飘窗 2166/2163/2161，均值 2163，下飘窗高 750；顶 2163+750=2913，对层高 2.909 差 4mm，闭合。量房 DWG 2165/750 作废。 |
 | bedroom_se_south_bay | 飘窗 | 深 1.16m / 台高 2.15m | 客房南向飘窗。2026-11-27 业主实测：地面到下飘窗 2148/2156/2145/2151，均值 2150；飘窗深 1160；顶 2150+735=2885，对层高 2.885 闭合。下飘窗高 735 为推导值（2885−2150），非实测，接近 750 标准；量房 DWG 2165/750 作废。 |
 | master_bath_west_lower_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西墙南段飘窗（2026-10-09 由 bedroom_nw_west_bay 改名，DEC-2026-10-09-P10：原名「西北次卧西墙」与几何不符——outline x[0,1.1]×z[2.10,2.86] 整块在 master_bath 矩形内，bedroom_nw 西界是 x=2.6。只改 id 不动几何/面积/room） |
+| master_bedroom_west_lower_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙北段飘窗（2026-12-03 业主裁定补齐；量房主卧西飘窗整体 sill 750/深 960；北端贴主卫南墙、南端接 master_bedroom_west_mid_bay） |
 | master_bedroom_west_mid_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙中段飘窗（2026-10-09 由 corridor_west_bay 改名，DEC-2026-10-09-P10：原名「走廊西墙」与几何不符——outline x[0,1.1]×z[2.86,5.55] 整块在 master_bedroom 矩形内，且模型里根本没有 corridor 这个 room，走廊本体在 x[4.2,7.2]×z[4.3,6.45]，离这扇窗 4 米。只改 id 不动几何/面积/room） |
 | master_bath_west_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西北角飘窗 |
 | bedroom_nw_north_bay | 飘窗 | 深 1.16m / 台高 2.156m | 西北次卧北墙飘窗（北墙 z≈0；旧「z=1.10 凹进段」作废，2026-11-26 量房北墙拉直）。2026-11-27 业主实测：地面到下飘窗 2152/2159/2158，均值 2156，下飘窗高 750，深约 1160；顶 2156+750=2906，对层高 2.905 差 1mm，闭合。量房 DWG 2165/750 作废。 |
@@ -188,6 +189,7 @@
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
 | mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150 |
 | mbath_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款 |
+| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐） |
 | master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙中段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
 | master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
 | master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |

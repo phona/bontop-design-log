@@ -378,9 +378,9 @@ items:
     subject: 入户花园消防通道处理
     owner: 业主+物业/消防
     trigger: 交房后物业确认
-    current_state: '保留通道宽度 / 局部柜体避让——**外部行动项**，需物业/消防确认通道宽度，非配置决策（与 #48 入户花园去留联动：若通道宽度不允许，faucet_garden/drain_garden 去留一并复核）'
-    needs: '`{通道宽度, 柜体避让}`'
-    reversal: owner=业主+物业/消防；触发=交房后物业确认
+    current_state: '2026-12-03 业主裁定：入户花园不做给排水，faucet_garden/drain_garden 退场（标退役保留对象），花园走线走明装、不新增服务吊顶。通道宽度/柜体避让仍为物业消防外部行动项，但与水电去留解耦——水电已退场，不再随通道宽度复核。'
+    needs: '`{通道宽度, 柜体避让}`（仅消防/物理通道，不含水电去留）'
+    reversal: owner=业主+物业/消防；触发=交房后物业确认通道宽度；水电去留项已由业主 2026-12-03 裁定闭合，不随本条反转
     carrier: config/plumbing.yaml `faucet_garden` / `drain_garden`；config/house.yaml `entry_garden`
     legacy_ref: 'docs/decisions/README.md 待决策事项 #1（S3 已退场）'
   - id: OI-96

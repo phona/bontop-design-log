@@ -241,7 +241,7 @@ envelopes:
   # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run 建模，面板/套板位置复刻 SceneBuilder。
   sliding_open:
     enabled: true
-    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 为单扇实心口袋门，门扇+主卧侧 U 形套板共用 SinglePocketDoorGeometry。"
+    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支），本 sliding_open 条目现仅覆盖厨房口袋门。"
 
   # 家具活动包络：**只登记有依据的类型**。方向/行程/扇宽随申报；未申报 → envelope_undeclared。
   furniture:
@@ -306,14 +306,15 @@ envelopes:
     # 保守外包，不逐段分记（包络按类型申报，两段同型共用一条）。
     # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
     # 同型配方缩放，叶宽 0.29×2.049/0.95=0.625m→0.63m），本条改记新柜：三扇平开门朝西。
+    # 2026-12-04：南墙回退，本柜缩短至 1.449m、降高至 2.50m，叶宽随配方缩放 0.29×1.449/0.95=0.442m→0.44m。
     - id: env.mb_wardrobe_mbath_east.door
       type: master_north_wall_wardrobe_950
       kind: wardrobe_door
       open_face: west
       door_face_axis: local+z
-      leaf_width_m: 0.63
+      leaf_width_m: 0.44
       leaf_count: 3
-      declared_basis: "config/house.yaml（2026-12-02）「主卧衣柜改放主卫东墙西脸，单段 2.049m，沿墙 z[2.003,4.052]，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.63m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 2.049/0.95=0.625m，取 0.63m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条"
+      declared_basis: "config/house.yaml（2026-12-04 回退后）「主卧衣柜主卫东墙西脸，单段 1.449m，沿墙 z[2.603,4.052]，高 2.50m，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.44m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 1.449/0.95=0.442m，取 0.44m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条；2026-12-04 柜长由 2.049 缩至 1.449、高 2.90→2.50，叶宽同批缩放"
     - id: env.wardrobe_180.slide
       type: wardrobe_180
       kind: wardrobe_door

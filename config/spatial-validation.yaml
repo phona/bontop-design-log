@@ -151,7 +151,7 @@ mep_coordination_types: []
 # （shared/spatial-validation.ts 的 junctionAllows 按声明坐标比对实际交点）。
 # 逐条去向（保留改坐标 / 改写 / 删除 / 新增）见各条 reason 与下方两段「重标删除台账」注释。
 junctions:
-  - { id: mbath_south_to_east, type: t, walls: [w_mbath_south, w_mbath_east], x: 2.7755, z: 2.0025, reason: "2026-12-02 南墙北移 600mm：主卫东墙中线 X=2415（x=2.7755）× 主卫南墙中线 Z=3127.5（z=2.0025）；2026-11-30 重标值 2.6025（Z=3727.5）作废；旧值 2.90/2.655 是墙内脸读法" }
+  - { id: mbath_south_to_east, type: t, walls: [w_mbath_south, w_mbath_east], x: 2.7755, z: 2.6025, reason: "2026-12-04 撤销 12-02 南墙北移，恢复量房：主卫东墙中线 X=2415（x=2.7755）× 主卫南墙中线 Z=3727.5（z=2.6025）；12-02 北移值 2.0025（Z=3127.5）作废；更旧值 2.90/2.655 是墙内脸读法" }
   - { id: be_south_to_west, type: t, walls: [w_be_south, w_be_west], x: 13.4704, z: 8.676, reason: "2026-11-26 量房：东南房南墙收到 z=8.47，西墙 x=13.37；2026-11-30 重标后南墙 Z=9801（z=8.676）、西墙 X=13110（x=13.4704）" }
   - { id: liv_south_to_be_west, type: t, walls: [w_liv_south, w_be_west], x: 13.4704, z: 9.68, reason: "2026-11-26 量房：东南房南墙收到 z=8.47（R04 的 9.88 玻璃线作废），w_be_west x=13.37 自 z=8.47 续到南外线 z=9.80，落 w_liv_south 东端形成 T 接；2026-11-30 重标：w_be_west X=13110、南玻璃 g_south_liv Z=10805（z=9.68）" }
   - { id: foyer_outer_to_be_north, type: t, walls: [w_foyer_outer_east, w_be_north], x: 15.3255, z: 4.207, reason: "2026-11-30 重标：电梯井东墙 X=14965（x=15.3255）南端落客房北墙中线 Z=5332（z=4.207）；旧值 15.25/4.035 作废" }

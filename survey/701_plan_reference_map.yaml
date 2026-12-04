@@ -8,9 +8,10 @@
 # （重标按参照墙中线落位，不是近似）。变化集中在三类：① 旧模型段被删除/改名（客卫合并、黑块合成、
 # 厨房南北墙由洞口改真墙）；② 参照里有、旧模型没有的实体现在建出来了（入户门墙、厨房南北墙、
 # 客卫薄隔墙 A/B、书房北墙、主卧门垛）；③ 书房东墙拆薄/厚段后各映射各的。
-# 2026-12-02 后续更正：w_plat_south 经业主现场确认与原始结构图核对均为无墙，已从参照删除；
-# 主卫南墙北移 600mm 是设计决定，量房参照不改，逐项登记在下方 design_deviations。
-# design_deviations 只豁免「精确命中声明差值」的对应行；差值漂移、未声明差异或声明过期仍计 error。
+# 2026-12-02 后续更正：w_plat_south 经业主现场确认与原始结构图核对均为无墙，已从参照删除。
+# 2026-12-04：业主撤销 12-02 主卫南墙北移 600mm，模型已恢复量房原值，原 design_deviations
+# 条目 mbath-south-wall-north-600 整组删除（模型与参照重归一致，无需豁免）。
+# design_deviations（当前为空）只豁免「精确命中声明差值」的对应行；差值漂移、未声明差异或声明过期仍计 error。
 # 圆角处的 span 偏差（±540/570mm）是口径差不是几何差：参照 glass span 端点是圆切点，模型墙段画到
 # 角顶点（弦收口，顶点带 radius 声明），第二层按 radius 折回切点后比对，见 shared/plan-reference/plan-check.ts。
 walls:
@@ -89,14 +90,5 @@ model_walls_untracked:
 
 # 设计决定与量房事实的显式差异：参照值保持实测原值，模型必须精确命中这里声明的差值。
 # 每个声明带 owner/date/reason/source；任一差异行漂移、未命中或声明过期都 fail-closed。
-design_deviations:
-  - id: mbath-south-wall-north-600
-    owner: 业主
-    date: '2026-12-02'
-    reason: "主卫南墙北移 600mm；连带主卫西玻璃南端、主卧西玻璃南端与主卫净深各减 600mm。"
-    source: "git:465babd5"
-    rows:
-      - { kind: wall, ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z, delta_mm: -600 }
-      - { kind: glass, ref_id: g_west_mbath, model_id: w_west_ap, metric: span_end, delta_mm: -600 }
-      - { kind: glass, ref_id: g_west, model_id: "w_west_lower, w_west_mid, w_west_upper", metric: span_start, delta_mm: -600 }
-      - { kind: room, ref_id: master_bath, model_id: master_bath, metric: clearDepth, delta_mm: -600 }
+# 2026-12-04：原 mbath-south-wall-north-600 条目随南墙回退删除，当前无声明差异。
+design_deviations: []

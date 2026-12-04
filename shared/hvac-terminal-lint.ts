@@ -54,7 +54,8 @@ export type HvacAnchorWithServesUnit = HvacAnchor & { serves_unit?: string };
  *
  * 依据：既有声明惯例里侧装百叶中心线与分区面线差 0.010m——supply_living z=5.56 对
  * ceiling_living 南界 5.55（DEC-2026-10-15-C02「随新南边界 z=5.55 外移至中心 z=5.56」）、
- * supply_study z=6.16 对 ceiling_study_ac 南界 6.15、supply_child z=3.69 对 ceiling_child_ac
+ * supply_study z=6.16 对 ceiling_study_ac 旧南界 6.15（2026-12-03 边吊贴北墙后为 z=4.817 对
+ * 南界 4.807，同款 0.010m 惯例）、supply_child z=3.69 对 ceiling_child_ac
  * 北界 3.70（DEC-2026-10-28-R03 同款）。百叶面板骑在吊顶带立面上，中心线越出面线半板厚
  * 是装配语言不是漂移；0.02 > 0.010 惯例差、远小于有意义的位移，底装口不享受容差。
  */

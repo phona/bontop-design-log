@@ -15,9 +15,9 @@
   blocker:
     kind: pending_selection
     owner: ["业主", "商家"]
-    trigger: "台盆/龙头 SKU 冻结"
-    reverses_if: "SKU 冻结后若台上盆+壁挂龙头的暗装阀体/出水嘴高度与墙排中心与本轮设计值（阀体 1.00m/出水嘴 1.05m/墙排 0.45m）不符，按 SKU 重定；水电工按本轮设计值开槽，SKU 冻结后复核"
-    rationale: "本轮设计值（infer，2026-11-27 自家设计走一轮）：按台上盆+壁挂龙头（DEC-2026-10-03-R1 路径 A）定阀体 1.00m/出水嘴 1.05m/墙排 0.45m；SKU 未冻结，冻结后复核，错了重定"
+    trigger: "台盆/龙头 SKU 冻结（型式已定墙上壁挂台盆）"
+    reverses_if: "SKU 冻结后若暗装阀体/出水嘴高度与墙排中心与本轮设计值（阀体 1.00m/出水嘴 1.05m/墙排 0.45m）不符，按 SKU 重定；水电工按本轮设计值开槽，SKU 冻结后复核。"
+    rationale: "2026-12-03 业主裁定主卫台盆为墙上壁挂式，与现行设计值（壁挂龙头 阀体 1.00m/出水嘴 1.05m/墙排 0.45m）一致，坐标不变；仅 SKU 未冻结，冻结后复核。"
 - id: drain_mbath_vanity
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-03-R1（台盆/龙头 SKU 未冻结、h=0.35 为抽象服务点）与 2026-10-05 给排水 v1 推断落库（立管 #19 推断值）
   status: inferred
@@ -101,9 +101,9 @@
   drain_dn: 50
   absolute: true
   x: 0.60
-  z: 1.60
+  z: 2.20
   height: 0.02
-  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；2026-12-02 南墙北移 600mm（w_mbath_south z 2.6025→2.0025）：旧声明 z 2.20 越出主卫南界，北移至 z=1.60——淋浴头 shower_mbath 随南墙锚至 (0.68,1.91)，地漏保持其北 0.31m（原 2.51→2.20 同距），仍在淋浴屏风 shower_screen_mbath 南端（z=1.66）北侧 0.06m、湿区内；两条排水路线（drain-master-bath、drain-mbath-shower-to-riser）随之不再穿南墙。DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
+  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；2026-12-04 撤销 12-02 的 600mm 北移，南墙恢复 z=2.6025：地漏由 z=1.60 回退到 z=2.20——淋浴头 shower_mbath 随南墙锚回 (0.68,2.51)，地漏保持其北 0.31m 原距，仍在淋浴屏风 shower_screen_mbath 南端（z=2.26）北侧 0.06m、湿区内；两条排水路线（drain-master-bath、drain-mbath-shower-to-riser）随之恢复原走向。历史：2026-12-02 南墙北移时 z 2.20 越出当时南界才北移到 1.60，该约束随墙回退消失。DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
 
 - id: drain_mbath_floor
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；沉箱最低点与立管实测位待量房
@@ -339,7 +339,7 @@
   status: inferred
   construction_status: pending
   not_for_construction: true
-  note: "2026-11-30 阶段 2 几何重标（B2）：旧宿主墙 w_ent_west（厨房东墙，x 11.11→10.9855）东脸现在面对的是业主 2026-11-30 现场确认的 405mm 宽露天间隙（通往下层），入户花园西界已退到 x=11.5105——旧宿主墙与花园不再相邻，本点旧声明不成立（verify:rules 报 bounds：(11.0455,0.95) 超出 entry_garden）。改挂花园唯一可挂载的实体墙 w_ent_east（西脸，A 节保留的围护墙，非 suppress），along 1.5→2.23（新墙中点，对应花园中大深 z≈0.42，与旧点「花园中央」同意图）。入户花园业主确认能否开孔/接管（开发商已完成区，见 house.yaml corrections 2026-08-02）；若不能，按业主 2026-10-05 已接受的选项删除本点。旧口径（原挂厨房东墙东脸、wall_side east、along 1.5→z=0.95）作废。；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**：给水入户点未定（pending #8，5 处给水 shower_mbath/shower_gbath/faucet_kitchen_sink/faucet_kitchen_purifier/faucet_garden 的路线均以该项为前提）+ 开发商完成面开槽/明敷需物业确认，待量房 + 物业确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留"
+  note: "2026-11-30 阶段 2 几何重标（B2）：旧宿主墙 w_ent_west（厨房东墙，x 11.11→10.9855）东脸现在面对的是业主 2026-11-30 现场确认的 405mm 宽露天间隙（通往下层），入户花园西界已退到 x=11.5105——旧宿主墙与花园不再相邻，本点旧声明不成立（verify:rules 报 bounds：(11.0455,0.95) 超出 entry_garden）。改挂花园唯一可挂载的实体墙 w_ent_east（西脸，A 节保留的围护墙，非 suppress），along 1.5→2.23（新墙中点，对应花园中大深 z≈0.42，与旧点「花园中央」同意图）。入户花园业主确认能否开孔/接管（开发商已完成区，见 house.yaml corrections 2026-08-02）；若不能，按业主 2026-10-05 已接受的选项删除本点。旧口径（原挂厨房东墙东脸、wall_side east、along 1.5→z=0.95）作废。；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**：给水入户点未定（pending #8，5 处给水 shower_mbath/shower_gbath/faucet_kitchen_sink/faucet_kitchen_purifier/faucet_garden 的路线均以该项为前提）+ 开发商完成面开槽/明敷需物业确认，待量房 + 物业确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；water-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
 
 - id: drain_garden
   room: entry_garden
@@ -352,7 +352,7 @@
   status: inferred
   construction_status: pending
   not_for_construction: true
-  note: "入户花园地漏（地面）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**（业主决定）：是否存在既有排水接点、能否新开孔均需量房 + 物业确认，且入户花园排水走向未定案，待确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留"
+  note: "入户花园地漏（地面）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**（业主决定）：是否存在既有排水接点、能否新开孔均需量房 + 物业确认，且入户花园排水走向未定案，待确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；drain-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
 
 # === 新增点位（2026-07-25 基线补齐） ===
 
