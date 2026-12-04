@@ -469,16 +469,15 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(nullReport.layer2.issues.some((i) => i.code === 'unmapped' && i.subject === 'w_ent_west'));
   });
 
-  it('真实模型对真实参照：0 error，已登记设计偏差逐行降为 warning', () => {
+  it('真实模型对真实参照：0 error，2026-12-04 南墙回退后无设计偏差', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
     assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
     assert.deepEqual(report.layer2.unmapped, []);
+    // 2026-12-04 撤销 12-02 主卫南墙北移：模型与参照重归一致，design_deviations 已清空。
     const nonOkRows = report.layer2.rows.filter((r) => r.status !== 'ok');
-    assert.ok(nonOkRows.length > 0, '主卫南墙设计移墙应仍在差异表中显形');
-    assert.ok(nonOkRows.every((r) => r.status === 'warning'), JSON.stringify(nonOkRows));
+    assert.deepEqual(nonOkRows, [], '主卫南墙回退后不应再有非 ok 差异行');
     const designIssues = report.layer2.issues.filter((i) => i.code === 'design_deviation');
-    assert.equal(designIssues.length, nonOkRows.length, '每个非 ok 行都必须对应一条显式设计偏差声明');
-    for (const issue of designIssues) assert.match(issue.message, /设计偏差 mbath-south-wall-north-600/);
+    assert.deepEqual(designIssues, [], 'design_deviations 已清空，不应再有设计偏差声明');
     assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), '房间净轮廓必须能解算，不能靠跳过');
     // 映射文件自校验：当前映射文件干净。
     assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
@@ -487,23 +486,40 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.deepEqual(untracked, []);
   });
 
+  // 2026-12-04 南墙回退后 design_deviations 已清空；下列三条规则用例改用合成偏差声明，
+  // 通用规则不依赖某个特定设计决定。真实 map 的 design_deviations 为空数组。
+  const syntheticDeviation = (rows: string, extra = '') => `${mapText.replace(/design_deviations: \[\]/, '')}
+design_deviations:
+  - id: synthetic-deviation
+    owner: 业主
+    date: '2026-12-04'
+    reason: '合成夹具：验证偏差规则'
+    source: 'test'
+${extra}    rows:
+${rows}`;
+
   it('设计偏差不是基线：声明差值漂移立即计 error', () => {
-    const drifted = mapText.replace('delta_mm: -600', 'delta_mm: -601');
-    const report = runPlanReference({ referenceText, mapText: drifted, layoutYaml, envelopeText });
-    assert.ok(report.layer2.issues.some((i) => i.code === 'wall_Z_mismatch' && i.subject === 'w_mbath_south'), JSON.stringify(report.layer2.issues));
+    // 2026-12-04 模型已与参照一致：声明 -601 偏差未命中 → design_deviation_stale error
+    // （不是把偏差当基线吞掉，也不静默降级为 warning）。若将来模型真有 -600 偏差，
+    // 把 delta 改成 -601 则会命中 wall_Z_mismatch——两者都是 error，规则不变。
+    const withDeviation = syntheticDeviation('      - { kind: wall, ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z, delta_mm: -601 }');
+    const report = runPlanReference({ referenceText, mapText: withDeviation, layoutYaml, envelopeText });
+    assert.ok(report.layer2.issues.some((i) => (i.code === 'design_deviation_stale' || (i.code === 'wall_Z_mismatch' && i.subject === 'w_mbath_south'))), JSON.stringify(report.layer2.issues));
     assert.ok(report.counts.errors > 0);
   });
 
   it('设计偏差声明过期或定位错误必须计 error，不能静默遗留', () => {
-    const stale = mapText.replace('ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z', 'ref_id: w_mbath_south, model_id: w_mbath_south, metric: X');
+    // metric 写成 X：声明定位与实际 wall Z 差异不符 → design_deviation_stale。
+    const stale = syntheticDeviation('      - { kind: wall, ref_id: w_mbath_south, model_id: w_mbath_south, metric: X, delta_mm: -600 }');
     const report = runPlanReference({ referenceText, mapText: stale, layoutYaml, envelopeText });
-    assert.ok(report.layer2.issues.some((i) => i.code === 'design_deviation_stale' && i.subject === 'w_mbath_south'), JSON.stringify(report.layer2.issues));
+    assert.ok(report.layer2.issues.some((i) => i.code === 'design_deviation_stale'), JSON.stringify(report.layer2.issues));
     assert.ok(report.counts.errors > 0);
   });
 
   it('设计偏差声明缺 owner/reason/source 时 fail-closed', () => {
-    const invalid = mapText.replace('    owner: 业主\n', '');
-    const report = runPlanReference({ referenceText, mapText: invalid, layoutYaml, envelopeText });
+    const invalid = syntheticDeviation('      - { kind: wall, ref_id: w_mbath_south, model_id: w_mbath_south, metric: Z, delta_mm: -600 }', '');
+    const noOwner = invalid.replace('    owner: 业主\n', '');
+    const report = runPlanReference({ referenceText, mapText: noOwner, layoutYaml, envelopeText });
     assert.ok(report.layer2.issues.some((i) => i.code === 'design_deviation_invalid' && i.message.includes('owner')), JSON.stringify(report.layer2.issues));
     assert.ok(report.counts.errors > 0);
   });
@@ -553,11 +569,11 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
   it('finding 9：envelope 只有 sliding_door_run / pocket_door_run 算开敞边，curtain / shower_screen 不算', () => {
     // 2026-12-02 设计变更：厨房推拉门改为四联动长虹玻璃口袋门，新增 pocket_door_run
     // 门型；口袋门开态洞口全开，与 sliding_door_run 同属开敞边。curtain / shower_screen
-    // 仍不算。真实 envelope 当前带 points 的 element 为 7 个，其中 1 个是开敞类型。
+    // 仍不算。2026-12-04 主卫 mbath_single_pocket_door 退场改平开门后，真实 envelope
+    // 带 points 的 element 由 7 个减为 3 个（两道淋浴屏 + 厨房口袋门），其中 1 个开敞类型。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
-    // 真实 envelope 里带 points 的 7 个 element 只有 1 个是开敞类型
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 7);
+    assert.equal(all.length, 3);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

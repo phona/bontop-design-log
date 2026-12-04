@@ -350,7 +350,7 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
     [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [5.5, 2.6, 4.38], [5.5, 2.6, 5.7], [7.113, 2.6, 5.7], [7.113, 2.6, 7.56], [7.2105, 2.6, 7.56], [7.2105, 0.3, 7.56],
   ],
   'weak-study': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [12.65, 2.6, 4.55], [12.65, 2.6, 5.455], [13.34, 2.6, 5.455], [13.34, 2.6, 5.61], [13.34, 2.45, 5.61], [13.34, 2.45, 7.8], [13.5104, 2.45, 7.8], [13.5104, 2.45, 7.347], [13.5104, 0.3, 7.347],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [12.65, 2.6, 4.55], [12.65, 2.6, 5.51], [13.34, 2.6, 5.51], [13.34, 2.6, 5.61], [13.34, 2.45, 5.61], [13.34, 2.45, 7.8], [13.5104, 2.45, 7.8], [13.5104, 2.45, 7.347], [13.5104, 0.3, 7.347],
   ],
   'weak-gateway': [
     [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 5.66], [7.3155, 2.6, 5.66], [7.3155, 0.3, 5.66],
@@ -389,8 +389,8 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
     { id: 'weak_axis_438', axis: 'z', value: 4.38, y: 2.6 },
     { id: 'weak_axis_455', axis: 'z', value: 4.55, y: 2.6 },
     { id: 'axis_trunk_x745', axis: 'x', value: 7.45, reason: 'x=7.45 冷媒主管轴，与 strong-ac-outdoor 外机供电共用。来源：餐厅西侧服务带 note「藏冷媒主管 x=7.45 轴线」+ refrigerant-trunk / strong-ac-outdoor 既有几何。' },
-    { id: 'axis_living_south_z555', axis: 'z', value: 5.455, reason: 'z=5.455 客厅北缘边吊南缘 / w_st_north 墙线。来源：ceiling_living area 南缘 z=5.455 + 墙顶点 v_mb_ne/v_st_ne z=5.455（量房回填 2026-11-26）。refrigerant-study 沿此线东行至 w_be_west。' },
-    { id: 'axis_be_west_x1340', axis: 'x', value: 13.37, reason: 'x=13.37 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.37 + ceiling_living area 东缘 x=13.37（量房回填 2026-11-26）。refrigerant-study 沿此线南下至穿点。' },
+    { id: 'axis_living_south_z555', axis: 'z', value: 5.51, reason: 'z=5.51 客厅北缘边吊南缘 / w_st_north 墙线。来源：ceiling_living area 南缘 z=5.51 + 墙顶点 v_mb_ne/v_st_ne z=5.51（2026-11-30 阶段 2 几何重标，原 5.455 作废）。refrigerant-study 沿此线东行至 w_be_west。axis id 内 z555 为历史名（源自更早的 5.55 口径），值以本条为准。' },
+    { id: 'axis_be_west_x1340', axis: 'x', value: 13.4704, reason: 'x=13.4704 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.4704 + ceiling_living area 东缘 x=13.4704（2026-11-30 阶段 2 几何重标，原 13.37 作废）。refrigerant-study 沿此线南下至穿点。axis id 内 x1340 为历史名（源自更早的 13.40 口径），值以本条为准。' },
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
@@ -529,7 +529,7 @@ test('C3 消费者对账：lint 仅含已知码（规则断言，不钉总数）
     'weak-main-living': { route_overlap: 3 },
     'weak-master': { route_overlap: 6 }, // 2026-11-27 回填：主卧灯位改道，2 处与 bed-l / bed-north 的重叠消失
     'weak-parent': { route_overlap: 6 },
-    'weak-study': { route_overlap: 5 },
+    'weak-study': { route_overlap: 3 }, // 2026-12-04 主卧/主卫墙位恢复后弱电书房路由重叠基线随之回落
     'weak-gateway': { route_overlap: 3 },
     'weak-ap': { route_overlap: 2 },
   }, 'errors 逐路由计数须同基线');

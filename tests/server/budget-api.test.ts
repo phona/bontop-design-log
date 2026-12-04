@@ -106,7 +106,7 @@ describe('Budget + Risks + Schemes API', () => {
     assert.match(body.tileBudgetPreview.scopeNote, /excludes bathroom, walls, balcony, and extras/);
     assert.deepEqual(
       body.tileBudgetPreview.dryFloorMaterialAndOrdinaryLaborByCandidate.map((row: { candidateId: string; sameScopeSubtotalYuan: number }) => [row.candidateId, row.sameScopeSubtotalYuan]),
-      [['kt_200x1200', 26299.5], ['jinyi_approx_900x150', 27822.7]] // 2026-11-30 阶段 2 几何重标：netDryArea 122.435→126.383㎡（干区房间 +1.6522 + 走廊 extraDry 4.67455→4.49515 −0.1794 + 内部木纹区 0.724→0.66 −0.064），材料 kt +522.00 / 锦艺 +571.20，人工 +296.10（75 元/㎡ × 3.948），小计 kt +818.10 / 锦艺 +865.70（R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；D4：干区基数改 rooms + 3.75㎡ 走廊 extra（材料 +493/+534、人工 +281.25）；2026-11-26/27 量房回填 PR #270：netDryArea 119.723→122.435㎡，小计 kt +551.40 / 锦艺 +595.00）
+      [['kt_200x1200', 25979.73], ['jinyi_approx_900x150', 27492.33]] // 2026-11-30 阶段 2 几何重标：netDryArea 122.435→126.383㎡（干区房间 +1.6522 + 走廊 extraDry 4.67455→4.49515 −0.1794 + 内部木纹区 0.724→0.66 −0.064），材料 kt +522.00 / 锦艺 +571.20，人工 +296.10（75 元/㎡ × 3.948），小计 kt +818.10 / 锦艺 +865.70（R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；D4：干区基数改 rooms + 3.75㎡ 走廊 extra（材料 +493/+534、人工 +281.25）；2026-11-26/27 量房回填 PR #270：netDryArea 119.723→122.435㎡，小计 kt +551.40 / 锦艺 +595.00）
     );
     assert.equal(body.totalActual, calc.calculate(state.getCurrentScheme()).totalActual);
     assert.deepEqual(body.categories.map((item: { key: string; actual: number }) => [item.key, item.actual]),

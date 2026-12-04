@@ -313,14 +313,16 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // ceiling_dining_north_band footprint，属已登记①类竖直下引末点同类残留；
   // 上限同步抬至实测值，见 facts.yaml 本契约注释链与 guidance §0）。
   // 2026-12-02 独立复核修复：热水器强电下引段进入餐厅北服务带，28→29。
-  ceiling_clearance_unverified: 29,
+  // 2026-12-04 主卧假梁加宽到与走廊同深 + 主卫南墙回退+补平顶，双引擎实算 29→31（已同步 facts/guidance/manifest）。
+  ceiling_clearance_unverified: 31,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
   // 落在门洞跨度内 0.00m、标高 2.55m 在门头 2.45m 之上，属过门头穿梁 survey 项，量房后消）。
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
-  penetration_door_clearance: 23,
+  // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
+  penetration_door_clearance: 28,
   shear_wall_penetration: 6,
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   shear_wall_parallel_route: 5,
@@ -389,7 +391,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   bay_sill_crossing_declared: 10,
   reference_constraint_uncertain: 11,
-  nonphysical_route: 11,
+  // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
+  nonphysical_route: 13,
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
@@ -1323,14 +1326,14 @@ test('fixture tail/head runs (≤2m at soffit band, endpoint on a point) count a
     from: 'outdoor_a2', via: [], to: { x: 5.5, z: 0.35, y: 2.7 },
   }), sources, supportContext([FAR_WALL]));
   assert.equal([...head.errors, ...head.warnings].some((i) => i.code === 'unsupported_span'), false);
-  // 中段不豁免：首末段都合规，中间 0.6m 横移照报
-  // 2026-11-27 量房回填：ceiling_master_bath 南扩至 z=2.655，旧中段 (2.0,1.5)→(2.6,0.4)
-  // 落入空腔有依托；中段改走 z=2.8（吊顶南缘外 0.15m 的开放空间）。首段大部在空腔内、
-  // 露出段仅约 0.16m（<0.3m 阈值），末段在带内且 ≤2m 仍豁免，唯中段 0.6m 飞线——断言语义不变。
+  // 中段不豁免：中段 0.6m 横移照报。2026-12-04 主卫南墙回退后吊顶南界恢复 2.6025，
+  // 新增主卧北条带平顶覆盖 z[2.6025,4.0525]，旧中段 z=2.8 落入空腔有依托；同时空调假梁
+  // 南扩至 z[4.0525,5.510]。中段改走 z=5.7（两带以南的开放空间，无吊顶无墙），首段大部
+  // 在空腔内、露出段 <0.3m 阈值，末段在带内且 ≤2m 仍豁免，唯中段 0.6m 飞线——断言语义不变。
   const mid = lintMepCoordination(sample({
     id: 'mid-no', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
     diameter: 0.02, from_height: 2.7, to_height: 2.7,
-    from: 'sock_mbath_vanity', via: [{ x: 2.0, z: 2.8, y: 2.7 }, { x: 2.6, z: 2.8, y: 2.7 }], to: 'sock_mbath_batheheater',
+    from: 'sock_mbath_vanity', via: [{ x: 2.0, z: 5.7, y: 2.7 }, { x: 2.6, z: 5.7, y: 2.7 }], to: 'sock_mbath_batheheater',
   }), sources, supportContext([FAR_WALL]));
   assert.ok([...mid.errors, ...mid.warnings].some((i) => i.code === 'unsupported_span'));
   // y 不在原顶暗敷带（2.66–2.85）且低于客卫完成面（2026-11-12 由 2.65 降至 2.50）：bend_corridor (7.2,4.3) 首段 1.12m ≤2m 但 y=2.40 → 照报

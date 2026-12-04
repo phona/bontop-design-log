@@ -135,10 +135,16 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   'strong-ac-living': ['axis_jog', 'axis_run'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
-  'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run'],
+  // 2026-12-04 业主裁定主卧假梁北移贴墙、机位/插座同轴西移：推翻 12-03 z≈5.0/5.3 进梁口径，
+  // 改从 d_mb 门头上方穿 w_strip_east 进新梁。步型新增一段 axis_run：走廊轴 z=4.6 西行至
+  // w_strip_east 西完成面 x=4.1604（墙线 4.2654−半墙厚 0.105）→沿西完成面南行至插座 z
+  // （原 4.3425；同日梁加宽到与走廊同深、内机至新带心 4.78125 后随插座声明改为 4.82125）
+  // →西行至 to.x=2.8654（插座新 x）→to 端点纯竖升 0.05m。末段 4 步，步型不变。
+  'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
   'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
   'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
+  // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
+  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
   // 2026-11-30 阶段 3.9：与 strong-main 同款玄关墙角绕行（前置两步）。
   'strong-ac-outdoor': ['axis_run', 'axis_run', 'axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run'],
   'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],

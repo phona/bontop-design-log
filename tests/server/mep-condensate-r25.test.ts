@@ -218,13 +218,12 @@ test('R25 all-pump branches run 2.70m + 1% slope to the fixed guest-bath termina
   // 2026-11-30 阶段 2 几何重标：支管终端随主机/候选点新位改标高尚与平面，逃过对由 1 对变 2 对。
   const pairKey = (issue: { routeId?: string; relatedRouteId?: string }) => [issue.routeId, issue.relatedRouteId].sort().join('↔');
   const overlapPairs = [...new Set(overlaps.map(pairKey))].sort();
-  assert.equal(overlaps.length, 8);
+  assert.equal(overlaps.length, 7); // 2026-12-04 撤销主卫南墙北移后 condensate-dining↔condensate-master 逃过终端区重叠（终端标高/平面随主机位改动）
   assert.ok(overlaps.every((issue) => issue.level === 'warning'));
   assert.deepEqual(overlapPairs, [
     'condensate-child↔condensate-dining',
     'condensate-child↔condensate-master',
     'condensate-child↔condensate-parent',
-    'condensate-dining↔condensate-master',
     'condensate-dining↔condensate-parent',
     'condensate-living↔condensate-master',
     'condensate-living↔condensate-parent',

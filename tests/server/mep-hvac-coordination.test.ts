@@ -172,11 +172,15 @@ test('degenerate candidate routes are never physical or confirmed', () => {
   assert.throws(() => validateMepCoordination(confirmed, sourceIds()), /degenerate self-connection/);
 });
 
-test('gravity condensate resolution carries pending warning metadata', () => {
+test('condensate candidate resolution carries pending review metadata', () => {
+  // 2026-12-03 边吊贴北墙：condensate-study 短带内无法满足重力 1%，随全屋口径改
+  // pump_condensate_candidate（from_height 2.70）；pendingReview 仍由 construction_status:
+  // pending 保证，重力专属 warning 不再出现（method 已不含 gravity）。
   const route = config.routes.find((item) => item.id === 'condensate-study')!;
   const report = resolveMepRoutes({ ...config, routes: [route] }, endpointSourcesFromFacts({ electrical, plumbing, ceiling: parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'], hvac: parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'] }));
   assert.equal(report.routes[0].metadata.pendingReview, true);
-  assert.match(report.routes[0].metadata.warning ?? '', /重力冷凝水候选路线/);
+  assert.equal(route.method, 'pump_condensate_candidate');
+  assert.equal(report.routes[0].metadata.warning, undefined);
   assert.equal(route.status, 'pending');
 });
 

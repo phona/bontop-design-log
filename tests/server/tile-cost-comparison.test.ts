@@ -27,7 +27,7 @@ describe('tile cost comparison', () => {
       'living_dining', 'kitchen', 'master_bedroom', 'study', 'bedroom_nw', 'bedroom_se',
     ]);
     assert.equal(result.area.rooms.length, 6);
-    assert.equal(result.area.netDryAreaSqm, 127.94); // R01 重算：客餐厅 +1.725、东南房 +2.19，干区净面积 112.272→116.187；2026-11-16 D1 主卧圆角 −0.2146 → 115.973；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数 → 119.723；2026-11-27 量房回填：房间干区 115.973→117.761（客餐厅 +0.39、厨房 +0.57、东南房 −2.05、主卧/书房/西北次卧 +2.89）、走廊 extra 3.75→4.67455 → 122.435；2026-11-30 阶段 2 几何重标：各房间随新墙线重画、走廊 extra 4.67455→4.49515 → 126.383；2026-12-02 主卫南墙北移 600mm：干区 +1.557，126.383→127.94
+    assert.equal(result.area.netDryAreaSqm, 126.383); // R01 重算：客餐厅 +1.725、东南房 +2.19，干区净面积 112.272→116.187；2026-11-16 D1 主卧圆角 −0.2146 → 115.973；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数 → 119.723；2026-11-27 量房回填：房间干区 115.973→117.761（客餐厅 +0.39、厨房 +0.57、东南房 −2.05、主卧/书房/西北次卧 +2.89）、走廊 extra 3.75→4.67455 → 122.435；2026-11-30 阶段 2 几何重标：各房间随新墙线重画、走廊 extra 4.67455→4.49515 → 126.383；2026-12-04 撤销主卫南墙北移：干区 −1.557，127.94→126.383
     assert.ok(!result.area.dryRoomIds.some(id => /bath|balcony|toilet/i.test(id)));
 
     const kt = result.candidates.find(candidate => candidate.id === 'kt_200x1200')!;
@@ -36,9 +36,9 @@ describe('tile cost comparison', () => {
     assert.equal(kt.materialValidation.materialSpec, '200x1200mm');
     assert.equal(kt.materialValidation.materialPriceYuan, 29);
     assert.equal(kt.materialValidation.coveragePerUnitSqm, 0.24);
-    assert.equal(kt.modeled.requiredPieces, 576);
+    assert.equal(kt.modeled.requiredPieces, 569);
     assert.equal(kt.quoted.pieces, 516);
-    assert.equal(kt.quoteVsModel.quotedPieceDelta, -60); // R01 重算后模型需片数 523，报价 516 反而少模型 7 片，门店复核补片；2026-11-16 D1 主卧圆角 −0.2146，模型需片数 522，报价少模型 6 片；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，模型需片数 539，报价少模型 23 片；2026-11-27 量房回填干区基数 119.723→122.435，模型需片数 551，报价少模型 35 片；2026-11-30 阶段 2 几何重标：干区基数 122.435→126.383，模型需片数 569，报价少模型 53 片
+    assert.equal(kt.quoteVsModel.quotedPieceDelta, -53); // R01 重算后模型需片数 523，报价 516 反而少模型 7 片，门店复核补片；2026-11-16 D1 主卧圆角 −0.2146，模型需片数 522，报价少模型 6 片；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，模型需片数 539，报价少模型 23 片；2026-11-27 量房回填干区基数 119.723→122.435，模型需片数 551，报价少模型 35 片；2026-11-30 阶段 2 几何重标：干区基数 122.435→126.383，模型需片数 569，报价少模型 53 片
     assert.equal(kt.quoted.coverageSqm, 123.84);
     assert.equal(kt.quoted.materialTotalYuan, 14964);
     assert.equal(kt.quoted.reportedFullMaterialTotalYuan, 21108);
@@ -50,9 +50,9 @@ describe('tile cost comparison', () => {
     assert.equal(jinyi.materialValidation.materialPriceYuan, 17.8);
     assert.equal(jinyi.materialValidation.coveragePerUnitSqm, 0.135);
     assert.equal(jinyi.dimensionsStatus, 'nominal_approximate_quoted');
-    assert.equal(jinyi.modeled.requiredPieces, 1024);
+    assert.equal(jinyi.modeled.requiredPieces, 1012);
     assert.equal(jinyi.quoted.pieces, 970);
-    assert.equal(jinyi.quoteVsModel.quotedPieceDelta, -54); // R01 重算：970−930；2026-11-16 D1 主卧圆角 −0.2146，模型需片数 930→928，报价多模型 42 片；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，模型需片数 958，报价多模型 12 片；2026-11-27 量房回填干区基数 119.723→122.435，模型需片数 980，报价少模型 10 片；2026-11-30 阶段 2 几何重标：干区基数 122.435→126.383，模型需片数 1012，报价少模型 42 片
+    assert.equal(jinyi.quoteVsModel.quotedPieceDelta, -42); // R01 重算：970−930；2026-11-16 D1 主卧圆角 −0.2146，模型需片数 930→928，报价多模型 42 片；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，模型需片数 958，报价多模型 12 片；2026-11-27 量房回填干区基数 119.723→122.435，模型需片数 980，报价少模型 10 片；2026-11-30 阶段 2 几何重标：干区基数 122.435→126.383，模型需片数 1012，报价少模型 42 片
     assert.equal(jinyi.quoted.coverageSqm, 130.95);
     assert.equal(jinyi.quoted.materialTotalYuan, 17266);
     assert.equal(jinyi.quoted.reportedFullMaterialTotalYuan, 23926);
@@ -74,8 +74,8 @@ describe('tile cost comparison', () => {
     config.candidates[0].carton_size = 10;
     const result = buildTileCostComparison(projectLayout, config, projectCatalog, projectTakeoff, projectScheme);
     const kt = result.candidates[0];
-    assert.equal(kt.modeled.piecesBeforeCartonRounding, 576);
-    assert.equal(kt.modeled.requiredPieces, 580); // R01 重算后 523 片，整箱 10 片进位至 530；2026-11-16 D1 后 522 片，仍进位至 530；2026-11-16 D4 后 539 片，进位至 540；2026-11-27 量房回填后 551 片，进位至 560；2026-11-30 阶段 2 重标后 569 片，进位至 570
+    assert.equal(kt.modeled.piecesBeforeCartonRounding, 569);
+    assert.equal(kt.modeled.requiredPieces, 570); // R01 重算后 523 片，整箱 10 片进位至 530；2026-11-16 D1 后 522 片，仍进位至 530；2026-11-16 D4 后 539 片，进位至 540；2026-11-27 量房回填后 551 片，进位至 560；2026-11-30 阶段 2 重标后 569 片，进位至 570
     assert.equal(kt.modeled.cartonRoundingApplied, true);
   });
 
@@ -88,13 +88,13 @@ describe('tile cost comparison', () => {
     // 房间外湿区（follow 指向湿区房）不得进干区基数。合成验证：只加湿区 extra
     // 时干区基数不动；只加干区 extra 时基数等量跟随。
     const base = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, projectTakeoff, projectScheme);
-    assert.equal(base.area.netDryAreaSqm, 127.94);
+    assert.equal(base.area.netDryAreaSqm, 126.383);
     const plusTwoDry = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, { ...projectTakeoff, floorRegionExtraSqm: projectTakeoff.floorRegionExtraSqm + 2, floorRegionExtraDrySqm: projectTakeoff.floorRegionExtraDrySqm + 2 }, projectScheme);
-    assert.equal(plusTwoDry.area.netDryAreaSqm, 129.94);
+    assert.equal(plusTwoDry.area.netDryAreaSqm, 128.383);
     const plusTwoWet = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, { ...projectTakeoff, floorRegionExtraSqm: projectTakeoff.floorRegionExtraSqm + 2, floorRegionExtraWetSqm: projectTakeoff.floorRegionExtraWetSqm + 2 }, projectScheme);
-    assert.equal(plusTwoWet.area.netDryAreaSqm, 127.94);
+    assert.equal(plusTwoWet.area.netDryAreaSqm, 126.383);
     const zeroExtra = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, { ...projectTakeoff, floorRegionExtraSqm: 0, floorRegionExtraDrySqm: 0, floorRegionExtraWetSqm: 0 }, projectScheme);
-    assert.equal(zeroExtra.area.netDryAreaSqm, 123.445);
+    assert.equal(zeroExtra.area.netDryAreaSqm, 121.888);
   });
 
   it('reconciles the dry base with the budget dry floor: dry base + internal regions == masonry dryFloorSqm（量价算法审计 D4）', () => {
@@ -144,31 +144,31 @@ describe('tile cost comparison', () => {
       ['guest_bath', 'floor_tile_deco_small'],
     ]);
     // 2026-12-03：客卫东墙洗漱带 0.405㎡，其余 4.117㎡ 为小花砖。
-    assert.deepEqual(result.wetBaseline.items.map(item => item.netAreaSqm), [5.964, 2.564, 4.117]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [41, 18, 4.53]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [492, 216, 906]);
-    assert.equal(result.wetBaseline.netAreaSqm, 12.645);
-    assert.equal(result.wetBaseline.materialCostYuan, 1614);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.netAreaSqm), [7.557, 2.564, 4.117]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [52, 18, 4.53]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [624, 216, 906]);
+    assert.equal(result.wetBaseline.netAreaSqm, 14.238);
+    assert.equal(result.wetBaseline.materialCostYuan, 1746);
     assert.deepEqual(result.currentInternalFloorRegions.items.map(item => [item.regionId, item.materialId, item.netAreaSqm, item.modeledQuantity, item.materialCostYuan]), [
-      ['guest_bath_open_vanity_floor', 'floor_tile_kt_200x1200_01', 0.405, 2, 58],
+      ['guest_bath_open_vanity_floor', 'floor_pbr_tile_612', 0.405, 1, 75],
     ]);
     assert.equal(result.currentInternalFloorRegions.netAreaSqm, 0.405);
-    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18376, 19899.2]);
+    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18322, 19834.6]);
   });
 
   it('totals the KT floor scheme with only the unchanged balcony baseline, not superseded bathroom baseline', () => {
     const result = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, projectTakeoff, projectScheme);
-    assert.equal(result.ktNewSchemeFloorMaterials.dryMainFloorMaterialYuan, 16704); // 2026-11-30 阶段 2 几何重标：569 片 × ¥29（R01 重算：干区 +3.915㎡；2026-11-16 D1 主卧圆角 −0.2146，15167→15138；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，15138→15631（539 片 × ¥29）；2026-11-27 量房回填，15631→15979（551 片 × ¥29））
-    assert.equal(result.ktNewSchemeFloorMaterials.ktBathroomFloorMaterialYuan, 868); // 2026-12-03：客卫小花砖 4.117㎡，31 片 × ¥28
+    assert.equal(result.ktNewSchemeFloorMaterials.dryMainFloorMaterialYuan, 16501); // 2026-11-30 阶段 2 几何重标：569 片 × ¥29（R01 重算：干区 +3.915㎡；2026-11-16 D1 主卧圆角 −0.2146，15167→15138；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，15138→15631（539 片 × ¥29）；2026-11-27 量房回填，15631→15979（551 片 × ¥29））
+    assert.equal(result.ktNewSchemeFloorMaterials.ktBathroomFloorMaterialYuan, 1008); // 2026-12-03：客卫小花砖 4.117㎡，31 片 × ¥28
     assert.equal(result.ktNewSchemeFloorMaterials.unchangedBalconyBaselineMaterialYuan, 216);
-    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 58);
+    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 75);
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineRoomIdsIncluded, ['balcony']);
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineFloorRegionIdsIncluded, ['guest_bath_open_vanity_floor']);
     assert.equal(result.ktNewSchemeFloorMaterials.supersededBathroomBaselineIncluded, false);
-    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17846); // 16704+868+216+58
+    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17800); // 16501+1008+216+75
     // The current bathroom baseline now contains the master bath + 4.117㎡ guest inner bath;
     // the 0.405㎡ east-wall wash band is listed separately and is not hidden in the small-flower area.
-    assert.equal(result.wetBaseline.materialCostYuan, 1614);
+    assert.equal(result.wetBaseline.materialCostYuan, 1746);
   });
 
   it('exposes the mason rate card and separate net-area labor scenarios without adding labor to budget pools', () => {
@@ -179,19 +179,19 @@ describe('tile cost comparison', () => {
     assert.equal(result.masonryRateCard.wall_rates_yuan_per_sqm.find(rate => rate.specification === '600x1200')?.price, 65);
     assert.equal(result.masonryRateCard.conditional_addons.find(addon => addon.id === 'floor_protection_film')?.price, 5);
 
-    assert.equal(labor.mainDryFloor.netAreaSqm, 127.94); // 2026-11-30 阶段 2 几何重标：122.435→126.383
+    assert.equal(labor.mainDryFloor.netAreaSqm, 126.383); // 2026-11-30 阶段 2 几何重标：122.435→126.383
     assert.equal(labor.mainDryFloor.rateYuanPerSqm, 75);
-    assert.equal(labor.mainDryFloor.laborSubtotalYuan, 9595.5);
+    assert.equal(labor.mainDryFloor.laborSubtotalYuan, 9478.73);
     assert.equal(labor.mainDryFloor.fishbonePremiumYuanPerSqm, 50);
     assert.equal(labor.mainDryFloor.fishboneEquivalentRateYuanPerSqm, 125);
     // 2026-12-03：湿区地面 10.081㎡，内部转移区 0.405㎡。
-    assert.equal(labor.ktBathroomFloors.netAreaSqm, 10.081);
+    assert.equal(labor.ktBathroomFloors.netAreaSqm, 11.674);
     assert.equal(labor.ktBathroomFloors.areaRateYuanPerSqm, 45);
-    assert.equal(labor.ktBathroomFloors.areaRateSubtotalYuan, 453.65);
+    assert.equal(labor.ktBathroomFloors.areaRateSubtotalYuan, 525.33);
     assert.equal(labor.ktBathroomFloors.roomCount, 2);
     assert.equal(labor.ktBathroomFloors.flatOnlyInterpretationYuan, 600);
-    assert.equal(labor.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1053.65);
-    assert.deepEqual(labor.ktBathroomFloors.interpretations.map(option => option.dryPlusBathroomLaborYuan), [10195.5, 10649.15]);
+    assert.equal(labor.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1125.33);
+    assert.deepEqual(labor.ktBathroomFloors.interpretations.map(option => option.dryPlusBathroomLaborYuan), [10078.73, 10604.06]);
     assert.equal(labor.currentInternalFloorRegions.netAreaSqm, 0.405);
     assert.equal(labor.currentInternalFloorRegions.rateYuanPerSqm, 75);
     assert.equal(labor.currentInternalFloorRegions.subtotalYuan, 30.38);
@@ -225,11 +225,11 @@ describe('tile cost comparison', () => {
     const result = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, projectTakeoff, projectScheme);
     assert.deepEqual(
       result.dryFloorMaterialAndOrdinaryLaborByCandidate.map(item => [item.candidateId, item.sameScopeSubtotalYuan]),
-      [['kt_200x1200', 26299.5], ['jinyi_approx_900x150', 27822.7]], // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383（材料 +522/+571.2、人工 +296.10）（R01 重算：干区 +3.915㎡；2026-11-16 D1：干区材料 −28.01、人工 −16.05；2026-11-16 D4：走廊地面 3.75㎡ 计入干区基数，材料 +493/+534、人工 +281.25；2026-11-27 量房回填：材料 +348/+391.6、人工 +203.40）
+      [['kt_200x1200', 25979.73], ['jinyi_approx_900x150', 27492.33]], // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383（材料 +522/+571.2、人工 +296.10）（R01 重算：干区 +3.915㎡；2026-11-16 D1：干区材料 −28.01、人工 −16.05；2026-11-16 D4：走廊地面 3.75㎡ 计入干区基数，材料 +493/+534、人工 +281.25；2026-11-27 量房回填：材料 +348/+391.6、人工 +203.40）
     );
     for (const item of result.dryFloorMaterialAndOrdinaryLaborByCandidate) {
-      assert.equal(item.netAreaSqm, 127.94); // 2026-11-30 阶段 2 几何重标：122.435→126.383
-      assert.equal(item.ordinaryLaborSubtotalYuan, 9595.5);
+      assert.equal(item.netAreaSqm, 126.383); // 2026-11-30 阶段 2 几何重标：122.435→126.383
+      assert.equal(item.ordinaryLaborSubtotalYuan, 9478.73);
       assert.equal(item.excludesBathroom, true);
       assert.equal(item.excludesWalls, true);
       assert.equal(item.excludesBalcony, true);

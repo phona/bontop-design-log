@@ -61,9 +61,10 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   // 2026-11-30 阶段 2 几何重标：各房间随新墙线多边形重画，干区 123.1591→127.0427、
   // 湿区 12.9138→11.4180、贴砖 38.2555→38.7558（全精度钉值，圆角闭式解带浮点尾）；2026-12-02 主卫南墙北移 600mm：干区 127.0427→128.5998、湿区 11.4180→9.8250、贴砖 38.7558→38.5758；2026-12-03 w_vrv_east 新增厨房侧贴砖带，贴砖 38.5758→40.2821。
   // 2026-12-03 客卫淋浴缩小：墙砖 40.36768→40.53268㎡。
-  assert.ok(Math.abs(quantities.floor - 128.3444731893184) < 1e-6, `干区地面实测 ${quantities.floor}`);
-  assert.ok(Math.abs(quantities.wet_floor - 10.080306113287835) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
-  assert.ok(Math.abs(quantities.wall_tile - 40.53267927923648) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  // 2026-12-04 撤销主卫南墙北移：干区 128.344→126.787、湿区 10.080→11.673、贴砖 40.533→40.999㎡。
+  assert.ok(Math.abs(quantities.floor - 126.78741318931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
+  assert.ok(Math.abs(quantities.wet_floor - 11.673306113287836) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
+  assert.ok(Math.abs(quantities.wall_tile - 41.41818638926525) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
@@ -100,14 +101,14 @@ test('照片级费率卡：compare 期自动 comparable:false（即使每行都�
   assert.ok(card.rows.every((row) => row.quantity > 0), '待报价的行数量必须显形');
 });
 
-test('规格解析：干区木纹砖 75、墙砖 300×600 取 50、湿区 400×400 无行 → 待报价', () => {
+test('规格解析：干区 600×1200 取 55、墙砖 300×600 取 50、湿区 400×400 无行 → 待报价', () => {
   const file = parseMasonryQuotes(readFileSync('config/masonry-labor.yaml', 'utf8'));
   const fallback = masonryQuoteFallback(baseJson.categories);
   const resolved = resolveActiveMasonryRates(file, fallback, masonrySpecSelection(catalog, scheme, floorRoomSplit));
 
-  // 干区当前选型 floor_tile_kt_200x1200_01 = 200×1200 → 卡上「木纹砖200x1200或150x900」行
-  assert.equal(resolved.floor.per_unit, 75);
-  assert.equal(resolved.floor.matchedSpecification, '木纹砖200x1200或150x900');
+  // 干区当前选型 floor_pbr_tile_612 = 600×1200 → 卡上「600x1200」行（current-scheme 2026-11-23 已改默认）
+  assert.equal(resolved.floor.per_unit, 55);
+  assert.equal(resolved.floor.matchedSpecification, '600x1200');
   assert.equal(resolved.floor.source, 'quote');
   // 墙砖当前选型 wall_tile_01 = 300×600 → 卡上「300x600」行
   assert.equal(resolved.wall_tile.per_unit, 50);
@@ -150,16 +151,16 @@ test('报价文件缺失/非法（null）：全行走 base.json 回落，不伪�
   assert.equal(resolved.floor.matchedSpecification, null);
 });
 
-test('computeLabor 按三行计价：干区 75、墙砖 50、湿区待报价', () => {
+test('computeLabor 按三行计价：干区 55、墙砖 50、湿区待报价', () => {
   const realRules = RuleEngine.load('config/design-rules.yaml').getConfig();
   const snapshot = new BudgetCalculator(catalog, realRules).calculate(scheme);
   const masonry = snapshot.categories.find((c) => c.key === 'masonry');
   assert.ok(masonry);
-  // round(75 × 128.3444731893184) + round(50 × 40.53267927923648) = 9626 + 2027。
+  // round(55 × 126.78741318931839) + round(50 × 40.998936389265246) = 6973 + 2050 = 9023。
   // 其中客卫东墙洗漱带0.40473125㎡按木纹砖干区人工计价；湿区费率仍待报价。
   // 阶段 5 口径变更：actual = 已取证材料款 + 人工（不含 candidateActual）。
   // 本 fixture 材料款全未取证 → actual 就是纯人工。
-  assert.equal(masonry.actual, 9626 + 2027, '瓦工人工按费率卡解析价逐行计价（2026-12-03：客卫淋浴缩小，人工 11644→11653）');
+  assert.equal(masonry.actual, 6973 + 2071, '瓦工人工按费率卡解析价逐行计价（2026-12-04 新增主卧西下飘窗低反坎，墙砖 40.999→41.418㎡，人工 9023→9044）');
   assert.deepEqual(masonry.pendingLabor, [
     { area: 'wet_floor_tile', quantity: takeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
   ], '湿区必须显形为待报价，而不是按 45 元/㎡ 悄悄计入');

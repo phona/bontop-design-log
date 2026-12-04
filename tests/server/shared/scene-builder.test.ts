@@ -977,78 +977,18 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.equal((slab as THREE.Mesh).position.y, 3.2 - 0.2 + 0.002);
 });
 
-test('shared SceneBuilder renders d_mbath as a single solid pocket door without a swing leaf', () => {
+test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-12-04 pocket door retired)', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');
   assert.ok(wall);
-  const element = {
-    type: 'wall' as const,
-    id: wall.id,
-    x1: wall.x1,
-    z1: wall.z1,
-    x2: wall.x2,
-    z2: wall.z2,
-    height: wall.height,
-    thickness: wall.thickness,
-    line_datum: wall.line_datum,
-    openings: wall.openings,
-  };
-  const pocket = parseOverlayFiles().elements.find((candidate) => candidate.id === 'mbath_single_pocket_door');
-  assert.ok(pocket?.type === 'single_pocket_door_run');
-  assert.equal(pocket.opening_id, 'd_mbath');
-  const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, pocket] });
-  assert.equal(result.exportRoot.getObjectByName('d_mbath'), undefined, 'pocket door must not create a hinged leaf named d_mbath');
-  assert.ok(result.exportRoot.getObjectByName('d_mbath:frame:left'));
-  assert.ok(result.index.singlePocketDoorGroups.has('mbath_single_pocket_door'));
-  const leaf = result.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:leaf') as THREE.Mesh;
-  assert.ok(leaf);
-  result.exportRoot.updateMatrixWorld(true);
-  const openBox = new THREE.Box3().setFromObject(leaf);
-  assert.ok(Math.abs(openBox.min.x - 0.3704) < 1e-6, `open pocket min x: ${openBox.min.x}`);
-  assert.ok(Math.abs(openBox.max.x - 1.1604) < 1e-6, `open pocket max x: ${openBox.max.x}`);
-  assert.ok(Math.abs(openBox.min.z - 2.055) < 1e-6, `open pocket min z: ${openBox.min.z}`);
-  assert.ok(Math.abs(openBox.max.z - 2.095) < 1e-6, `open pocket max z: ${openBox.max.z}`);
-  const rail = result.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:rail') as THREE.Mesh;
-  assert.ok(rail);
-  const railGeo = rail.geometry as THREE.BoxGeometry;
-  assert.ok(Math.abs(railGeo.parameters.width - 1.58) < 1e-6, 'rail must cover opening plus west pocket travel');
-  assert.ok(Math.abs(railGeo.parameters.depth - 0.10) < 1e-6, 'rail depth must match the 100mm master-bedroom casing');
-  assert.ok(Math.abs(rail.position.x - 1.1604) < 1e-6, 'rail centre must span x[0.3704,1.9504]');
-  assert.ok(Math.abs(rail.position.z - 2.105) < 1e-6, 'rail must sit entirely on the master-bedroom side');
-  const railBox = new THREE.Box3().setFromObject(rail);
-  assert.ok(railBox.min.z >= 2.055 - 1e-6 && railBox.max.z <= 2.155 + 1e-6, `rail must stay inside the casing depth: ${railBox.min.z}..${railBox.max.z}`);
-  const leftFrame = result.exportRoot.getObjectByName('d_mbath:frame:left') as THREE.Mesh;
-  const rightFrame = result.exportRoot.getObjectByName('d_mbath:frame:right') as THREE.Mesh;
-  const topFrame = result.exportRoot.getObjectByName('d_mbath:frame:top') as THREE.Mesh;
-  assert.ok(leftFrame && rightFrame && topFrame);
-  const leftFrameBox = new THREE.Box3().setFromObject(leftFrame);
-  const rightFrameBox = new THREE.Box3().setFromObject(rightFrame);
-  const topFrameBox = new THREE.Box3().setFromObject(topFrame);
   const opening = wall.openings?.find((candidate) => candidate.id === 'd_mbath');
   assert.ok(opening);
-  assert.ok(
-    (leftFrameBox.max.x <= opening.x - opening.width / 2 + 1e-6 && rightFrameBox.min.x >= opening.x + opening.width / 2 - 1e-6)
-      || (rightFrameBox.max.x <= opening.x - opening.width / 2 + 1e-6 && leftFrameBox.min.x >= opening.x + opening.width / 2 - 1e-6),
-    'fixed jambs must sit outside the closed opening on both ends',
-  );
-  assert.ok(topFrameBox.min.y >= openBox.max.y - 1e-6, 'top frame must sit above the leaf');
-  for (const [name, box] of [['left', leftFrameBox], ['right', rightFrameBox], ['top', topFrameBox]] as const) {
-    assert.ok(box.min.z >= 1.975 - 1e-6 && box.max.z <= 2.055 + 1e-6, `${name} frame must stay on the master-bedroom wall face: ${box.min.z}..${box.max.z}`);
-  }
-
-  const closed = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element, { ...pocket, open: false }] });
-  const closedLeaf = closed.exportRoot.getObjectByName('single_pocket_door:mbath_single_pocket_door:leaf') as THREE.Mesh;
-  assert.ok(closedLeaf);
-  closed.exportRoot.updateMatrixWorld(true);
-  const closedBox = new THREE.Box3().setFromObject(closedLeaf);
-  assert.ok(Math.abs(closedBox.min.x - 1.1604) < 1e-6, `closed pocket min x: ${closedBox.min.x}`);
-  assert.ok(Math.abs(closedBox.max.x - 1.9504) < 1e-6, `closed pocket max x: ${closedBox.max.x}`);
-});
-
-test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east', () => {
-  const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
-  const wall = layout.walls.find((candidate) => candidate.id === 'w_strip_east');
-  assert.ok(wall);
+  assert.equal(opening.type, 'door', 'd_mbath 由口袋门改普通平开门');
+  assert.equal(opening.swing, 'inward');
+  assert.equal(opening.hinge, 'end');
+  assert.equal(opening.room, 'master_bath');
+  // 门扇由 wall 的 opening 直接渲染，不再由 single_pocket_door_run 元素承担。
+  assert.equal(parseOverlayFiles().elements.find((candidate) => candidate.id === 'mbath_single_pocket_door'), undefined);
   const element = {
     type: 'wall' as const,
     id: wall.id,
@@ -1057,24 +997,21 @@ test('shared SceneBuilder opens d_mb on the master_bedroom side of w_strip_east'
     x2: wall.x2,
     z2: wall.z2,
     height: wall.height,
-    // thickness/line_datum 随解析墙透传（2026-11-29 阶段 1）：场景墙盒按墙声明解算。
     thickness: wall.thickness,
     line_datum: wall.line_datum,
     openings: wall.openings,
   };
   const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
-  const panel = result.exportRoot.getObjectByName('d_mb') as THREE.Mesh;
-  assert.ok(panel);
+  const leaf = result.exportRoot.getObjectByName('d_mbath') as THREE.Mesh;
+  assert.ok(leaf, '平开门应渲染名为 d_mbath 的门扇');
+  assert.equal(result.index.singlePocketDoorGroups.size, 0, '口袋门元素退场后无口袋门分组');
   result.exportRoot.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(panel);
-  // 2026-11-27 量房回填：w_strip_east 4.20→4.16、墙起点 5.55→5.455，门扇随之西移/北移。
-  // 2026-11-30 阶段 2 几何重标：w_strip_east 中线 x 4.16→4.2654、厚 0.12→0.21、起点 z 5.455→5.23，
-  // 门扇随之东移 0.1054m、北移 0.225m——墙侧缘 4.16→4.2654，铰侧 z 4.535/4.575→4.2225/4.2625。
-  assert.ok(Math.abs(box.min.x - 3.3654) < 1e-6, `d_mb sweep start: ${box.min.x}`);
-  assert.ok(Math.abs(box.max.x - 4.2654) < 1e-6, `d_mb wall-side edge: ${box.max.x}`);
-  assert.ok(Math.abs(box.min.z - 4.2225) < 1e-6, `d_mb hinge-side z: ${box.min.z}`);
-  assert.ok(Math.abs(box.max.z - 4.2625) < 1e-6, `d_mb hinge-side z: ${box.max.z}`);
-  assert.ok(box.max.x <= wall.x1 + 1e-6, 'd_mb panel must open toward the master_bedroom (west) side');
+  const leafBox = new THREE.Box3().setFromObject(leaf);
+  // 洞口解算：墙 v_mb_sw(x0.1804,z2.6025)→v_mbath_se(x2.7755,z2.6025)，offset 1.375 → 洞心 x=1.5554；
+  // 合页在东（hinge:end）→ 铰点 x≈1.95，门扇长 0.79m 向主卫内（北，z 减小侧）展开。
+  assert.ok(Math.abs(leafBox.max.x - 1.9704) < 1e-3, `铰点应在东端 x≈1.9704，实际 ${leafBox.max.x}`);
+  assert.ok(leafBox.min.z <= 2.6025 - 0.7, `门扇应向主卫内展开、尖端 z≈1.8125，实际 min.z=${leafBox.min.z}`);
+  assert.ok(leafBox.max.z <= 2.6025 + 1e-6, `铰点应落在墙线 z=2.6025，实际 max.z=${leafBox.max.z}`);
 });
 
 test('shared SceneBuilder exports the R8 north wardrobe 950 with real hinged doors and declared dimensions', () => {
@@ -1143,21 +1080,21 @@ test('R9 SceneBuilder master-bath-east-wall wardrobe follows inline width/depth 
   try {
     const housePath = join(tmp, 'house.yaml');
     const mutated = readFileSync('config/house.yaml', 'utf8')
-      .replace('width: 2.049, depth: 0.60, cabinetHeight: 2.90', 'width: 0.88, depth: 0.50, cabinetHeight: 2.90');
+      .replace('width: 1.449, depth: 0.60, cabinetHeight: 2.50', 'width: 0.88, depth: 0.50, cabinetHeight: 2.50');
     assert.ok(mutated.includes('width: 0.88, depth: 0.50'), 'must mutate the wardrobe declaration');
     writeFileSync(housePath, mutated, 'utf8');
     const result = buildCliHouseScene('config/layout/model-geometry.yaml', housePath);
     result.exportRoot.updateMatrixWorld(true);
     const cabinet = furnitureByObjectId(result, 'mb.wardrobe_mbath_east');
     assert.ok(Math.abs(cabinet.position.x - 2.4005) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-    assert.ok(Math.abs(cabinet.position.z - 3.0275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+    assert.ok(Math.abs(cabinet.position.z - 3.3275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
     const box = new THREE.Box3().setFromObject(cabinet);
     assert.ok(Math.abs(box.min.x - 2.1505) < 1e-6 && Math.abs(box.max.x - 2.6505) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
-    assert.ok(Math.abs(box.min.z - 2.5875) < 1e-6 && Math.abs(box.max.z - 3.4675) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
-    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.90) < 1e-6, 'cabinet height must stay 2.90');
+    assert.ok(Math.abs(box.min.z - 2.8875) < 1e-6 && Math.abs(box.max.z - 3.7675) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
+    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.50) < 1e-6, 'cabinet height must stay 2.50');
     assert.ok(Math.abs(cabinet.scale.x - 0.88 / 0.95) < 1e-6, `scale.x must be 0.88/0.95, got ${cabinet.scale.x}`);
     assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.58) < 1e-6, `scale.z must be 0.50/0.58, got ${cabinet.scale.z}`);
-    assert.ok(Math.abs(cabinet.scale.y - 2.90 / 2.80) < 1e-6, `scale.y must be 2.90/2.80, got ${cabinet.scale.y}`);
+    assert.ok(Math.abs(cabinet.scale.y - 2.50 / 2.80) < 1e-6, `scale.y must be 2.50/2.80, got ${cabinet.scale.y}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1174,9 +1111,9 @@ test('R11 SceneBuilder master-bath-east-wall wardrobe and every child part stay 
   // 离墙端 0.5mm——原 z 2.00 穿南墙中线 2.5mm，verify-penetration 报 4 errors，见 house.yaml 注记）。
   // 零件仍按配方缩放（子件盒与整柜同包络），故逐件包络与整柜同值。
   assert.ok(Math.abs(cabinet.position.x - 2.3505) < 1e-6, `cabinet center x=${cabinet.position.x}`);
-  assert.ok(Math.abs(cabinet.position.z - 3.0275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
+  assert.ok(Math.abs(cabinet.position.z - 3.3275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
   assert.ok(Math.abs(cabinetBox.min.x - 2.0505) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6505) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
-  assert.ok(Math.abs(cabinetBox.min.z - 2.003) < 1e-6 && Math.abs(cabinetBox.max.z - 4.052) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
+  assert.ok(Math.abs(cabinetBox.min.z - 2.603) < 1e-6 && Math.abs(cabinetBox.max.z - 4.052) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
   const parts: THREE.Object3D[] = [];
   cabinet.traverse((object) => { if (object.userData.part) parts.push(object); });
   assert.deepEqual(parts.map((object) => object.userData.part), ['north-wardrobe-950-carcass', 'north-wardrobe-950-back-panel', 'north-wardrobe-950-concealed-pipe-chase', 'north-wardrobe-950-fixed-top-panel', 'north-wardrobe-950-plinth', 'north-wardrobe-950-shelf', 'north-wardrobe-950-hanging-rod', 'north-wardrobe-950-door-root-0', 'north-wardrobe-950-door-0', 'north-wardrobe-950-handle-0', 'north-wardrobe-950-hinge-0', 'north-wardrobe-950-door-root-1', 'north-wardrobe-950-door-1', 'north-wardrobe-950-handle-1', 'north-wardrobe-950-hinge-1', 'north-wardrobe-950-door-root-2', 'north-wardrobe-950-door-2', 'north-wardrobe-950-handle-2', 'north-wardrobe-950-hinge-2']);
@@ -1185,7 +1122,7 @@ test('R11 SceneBuilder master-bath-east-wall wardrobe and every child part stay 
     // 单段衣柜包络：东缘 2.6505（柜背，西完成面）、西缘 2.0505（前脸）、北界 2.003（贴主卫南墙，离中线 0.5mm）、南界 4.052（离墙端 0.5mm）。
     assert.ok(box.min.x >= 2.0505 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
     assert.ok(box.max.x <= 2.6505 + 1e-6, `${part.userData.part} crosses east edge (west finish face): ${box.max.x}`);
-    assert.ok(box.min.z >= 2.003 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
+    assert.ok(box.min.z >= 2.603 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
     assert.ok(box.max.z <= 4.052 + 1e-6, `${part.userData.part} crosses south end (wall end): ${box.max.z}`);
   }
 });

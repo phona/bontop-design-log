@@ -501,7 +501,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-03 删除主卧两个窗帘盒已失效的重叠 blocker，47→45
+    assert.equal(withBlocker.length, 46, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-04 撤销主卫南墙北移后新增 ceiling_master_bedroom_strip（带 site_measurement blocker），45→46
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

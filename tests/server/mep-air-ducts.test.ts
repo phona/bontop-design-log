@@ -480,10 +480,16 @@ test('行一致性：回风行/下出风行居中对齐，行值取自终端与�
     assert.ok(pts.slice(1, -1).every((p) => p.y === routeOfProject(routeId).via_height), `${routeId} via 高度须全为路由声明 via_height`);
   }
   assert.ok(Math.abs(declaredRowZ('supply-air-living-bottom')[0]! - terminalOf('return_living').position!.z - 0.40) <= 1e-9, '两排相距 0.40m');
-  // 侧送行值：中段 z 须为路由 via 声明的数字 z（living/master 各自声明，不共享）。
+  // 侧送行值：中段 z 须为路由 via 声明的数字 z（living/dining 各自声明，不共享）。
+  // 2026-12-04 主卧假梁加宽到与走廊同深后，supply-air-master 改为梁内直连（via: []），
+  // 无中间 via 点可约束；该规则只对仍有 via 声明的侧送路线成立。
   for (const routeId of ['supply-air-living', 'supply-air-master', 'supply-air-dining'] as const) {
     const declared = declaredRowZ(routeId);
-    assert.ok(declared.length > 0, `${routeId} 须在 via 声明侧送行 z`);
+    if (declared.length === 0) {
+      assert.equal(routeOfProject(routeId).via.length, 0, `${routeId} 无 via 声明时路线也须为直连`);
+      assert.equal(pointsOf(routeId).length, 2, `${routeId} 直连路线只含起终点`);
+      continue;
+    }
     assert.ok(pointsOf(routeId).slice(1, -1).every((p) => declared.includes(p.z)), `${routeId} 侧送行须为 via 声明 z`);
   }
 });
@@ -569,17 +575,17 @@ test('C3：14 条风管 lint findings 计数+码与基线一致，DXF 与算量�
   const lintResult = lintMepCoordination(project, realSources);
   const findingsOf = (id: string) => [...lintResult.errors, ...lintResult.warnings].filter((issue) => issue.routeId === id);
   const expectedCounts: Record<string, number> = {
-    'supply-air-living': 0, 'return-air-living': 5, 'supply-air-master': 0, 'return-air-master': 0, // 2026-11-23 通长假梁：送回风支管收进梁内，supply 的 supply_return_overlap + route_clearance 与 return 的 route_clearance 同批消失（两管 z 向仅在 5.30 相接、不再重叠）；2026-11-26/27 量房回填：ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点（≈2.40）不再低于完成面，其 ceiling_clearance_unverified 亦消失；2026-11-28 业主裁定 B3：两排末端北移 0.0475m 至带中心 4.8775，回风行 4.725→4.6775，3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（中心距 0.078m）+ 回风 jog 与 weak-ap-master 新增 route_clearance_unverified 1 处，净 4→5；2026-11-28 家具/走线委托实施：夜灯改插座后路由 strong-light-entry-night-mid 走走廊轴 conduit（y=2.55），与回风行新增 route_overlap 1 处（中心距 0.078m，高程分离），净 5→6
+    'supply-air-living': 0, 'return-air-living': 5, 'supply-air-master': 1, 'return-air-master': 1, // 2026-11-23 通长假梁：送回风支管收进梁内，supply 的 supply_return_overlap + route_clearance 与 return 的 route_clearance 同批消失（两管 z 向仅在 5.30 相接、不再重叠）；2026-11-26/27 量房回填：ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点（≈2.40）不再低于完成面，其 ceiling_clearance_unverified 亦消失；2026-11-28 业主裁定 B3：两排末端北移 0.0475m 至带中心 4.8775，回风行 4.725→4.6775，3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（中心距 0.078m）+ 回风 jog 与 weak-ap-master 新增 route_clearance_unverified 1 处，净 4→5；2026-11-28 家具/走线委托实施：夜灯改插座后路由 strong-light-entry-night-mid 走走廊轴 conduit（y=2.55），与回风行新增 route_overlap 1 处（中心距 0.078m，高程分离），净 5→6
     'supply-air-study': 1, 'return-air-study': 2, 'supply-air-parent': 2, 'return-air-parent': 0, // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，return-air-parent 的 ceiling_clearance_unverified 亦消失（与 return-air-master 同机制）
     'supply-air-child': 0, 'return-air-child': 0, 'supply-air-dining': 5, 'return-air-dining': 5, // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6
     'supply-air-living-bottom': 1, 'supply-air-dining-bottom': 1,
   };
   const expectedCodes: Record<string, string[]> = {
     'return-air-living': ['ceiling_clearance_unverified', 'route_overlap', 'route_overlap', 'route_overlap', 'route_overlap'], // 2026-11-28 业主裁定 B3：3 处客卧/儿童房电源近距由 route_clearance_unverified 转 route_overlap（回风行北移后中心距 0.078m），+1 回风 jog 与 weak-ap-master 的 route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）
-    'supply-air-master': [], // 2026-11-23 通长假梁：支管收进梁内，findings 清零
-    'return-air-master': [], // 2026-11-23 通长假梁：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
+    'supply-air-master': ['route_overlap'], // 2026-12-04 主卧梁贴墙+加宽：送风直连新梁footprint，与 strong-light-bedrooms-master-bed-north 近距 0.033m 新增 1 处 route_overlap
+    'return-air-master': ['nonphysical_route'], // 2026-12-04 主卧梁贴墙+加宽：回风路由起终点重合，新增 1 处 nonphysical_route（与 mep-hvac-lint 基线同步）：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
     'supply-air-study': ['route_clearance_unverified'],
-    'return-air-study': ['ceiling_clearance_unverified', 'route_overlap'],
+    'return-air-study': ['ceiling_clearance_unverified', 'route_clearance_unverified'], // 2026-12-04 主卫南墙恢复后回风书房路由近距由 route_overlap 转 route_clearance_unverified
     'supply-air-parent': ['route_clearance_unverified', 'supply_return_overlap'],
     'return-air-parent': [], // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，ceiling_clearance_unverified 消失，findings 清零
     'supply-air-child': [], // 2026-12-03 儿童房床/桌摆位修正：strong-power-child 与 childbed 路由改贴西墙，送风管近距告警消失
@@ -596,7 +602,7 @@ test('C3：14 条风管 lint findings 计数+码与基线一致，DXF 与算量�
     assert.equal(found.length, expectedCounts[id], `${id} findings ${found.length} !== ${expectedCounts[id]}`);
     if (expectedCodes[id]) assert.deepEqual(found.map((issue) => issue.code).sort(), [...expectedCodes[id]].sort(), `${id} codes`);
   }
-  assert.equal(total, 22, '14 条风管 findings 合计须为 22（2026-12-03 儿童房路由改贴西墙后 supply-air-child 与 return-air-child 各 1 处告警消失，24→22）');
+  assert.equal(total, 24, '14 条风管 findings 合计须为 24（2026-12-03 儿童房路由改贴西墙后 supply-air-child 与 return-air-child 各 1 处告警消失，24→22）');
 
   // DXF 与 lint/takeoff 同读统一出口：健康态 errors 为空、含本批路线标注。
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };

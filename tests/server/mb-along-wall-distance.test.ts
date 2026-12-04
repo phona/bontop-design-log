@@ -46,11 +46,11 @@ interface WallLike { x1: number; z1: number; x2: number; z2: number; thickness?:
 //   起止 z 5.455..9.80 → 5.23..9.61（长 4.38）；w_mbath_south 中线 z 2.655→2.6025、厚 0.12→0.105、
 //   西端 x 0.00→0.1804（长 2.5951）；w_west_upper 中线 x 0.00→0.1804、厚 0.12→0.36、
 //   起止 z 5.455..9.80 → 5.23..9.075（圆角切掉 0.45，长 3.845）。
-// 2026-12-02 主卫南墙北移 600mm：w_mbath_south 中线 z 2.6025→2.0025（长 2.5951 不变）。
+// 2026-12-04 撤销主卫南墙北移：w_mbath_south 中线 z 恢复 2.6025（长 2.5951 不变）。
 const WALLS: Record<string, WallLike> = {
   w_mbath_east: { x1: 2.7755, z1: -0.27, x2: 2.7755, z2: 4.0525, thickness: 0.25, line_datum: 'centerline' },
   w_mb_east: { x1: 4.2654, z1: 5.23, x2: 4.2654, z2: 9.61, thickness: 0.21, line_datum: 'centerline' },
-  w_mbath_south: { x1: 0.1804, z1: 2.0025, x2: 2.7755, z2: 2.0025, thickness: 0.105, line_datum: 'centerline' },
+  w_mbath_south: { x1: 0.1804, z1: 2.6025, x2: 2.7755, z2: 2.6025, thickness: 0.105, line_datum: 'centerline' },
   w_west_upper: { x1: 0.1804, z1: 5.23, x2: 0.1804, z2: 9.075, thickness: 0.36, line_datum: 'centerline' },
 };
 
@@ -165,7 +165,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     const currentAnchorZ: Record<string, number> = {
       'mbath.mirror_cabinet': 1.125,
       'mb.washbasin_cabinet': 1.125,
-      'mb.wardrobe_mbath_east': 3.0275,
+      'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
       'study.seasonal_wardrobe_step_north': 6.249,
       'study.seasonal_wardrobe_step_south': 7.3,
     };

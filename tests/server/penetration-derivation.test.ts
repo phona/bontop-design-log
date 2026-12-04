@@ -156,7 +156,7 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-ded-washer-dryer","w_gbath_west",5.7504,2.15],
   ["strong-ded-washer-dryer","w_balc_west",5.8005,0.9400000000000001],
   ["strong-ded-bathheaters-mbath","w_strip_east",4.2654,4.6],
-  ["strong-ded-bathheaters-mbath","w_mbath_east",2.7755,1.85],
+  ["strong-ded-bathheaters-mbath","w_mbath_east",2.7755,2.30], // 2026-12-04 撤销主卫南墙北移，浴霸 z 1.85→2.30
   ["strong-ded-bathheaters-mbath","w_nw_south",4.1,4.0525],
   ["strong-ded-bathheaters-gbath","w_gbath_south_entry",6.7,4.0975],
   ["strong-power-living","w_part_a",9.423,4.6],
@@ -614,7 +614,13 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   // 落在门洞跨度内 0.00m、标高 2.55m 在门头 2.45m 之上，过门头穿梁，survey 待量房复判）。
   // 2026-12-02 外机迁移：refrigerant-trunk 改穿 w_kit_west，旧 w_kit_balc_door 门头穿孔消失，
   // door_clearance 24→23；新穿点为普通实体墙孔，不进门洞净距检查。
-  assert.equal(count('penetration_door_clearance'), 23);
+  // 2026-12-03 走线重标校对：axis_living_south_z555 5.455→5.51，strong-power-parent-child-guest-west@w_be_west 手写 at.z 随折点派生交点 5.455→5.51，穿点离开门洞 d_bese 跨区，门头穿梁 23→22。
+  // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标为 z[4.2425,5.1425]（旧 12-03 口径 z[4.65,5.55]），
+  // 使 w_strip_east 上 z≈4.6 的 8 处过门头穿点（strong-ac-master / strong-light-master /
+  // strong-light-child / strong-ded-bathheaters-mbath / strong-power-master /
+  // strong-power-mbath-service / refrigerant-master / condensate-master）全部落入门洞跨度内，
+  // 门头穿梁 22→28（均为 survey_dependent、标高高于门头 2.10，非门垛碰撞）。
+  assert.equal(count('penetration_door_clearance'), 28);
   assert.equal(count('penetration_wall_unknown'), 0);
   assert.equal(count('penetration_declaration_orphaned'), 0);
   assert.equal(count('penetration_declaration_incomplete'), 0);
@@ -730,6 +736,11 @@ test('穿墙计数契约：147 条声明 / 72 个孔位（手写 at 或派生点
   // w_kit_balc_door 门头穿孔替换为 w_kit_west 新外机侧穿孔），旧孔移除、新孔补入。
   // 2026-12-03 客卫台盆移东墙：删除 drain-gbath-vanity-to-riser@w_gbath_south_entry 一条声明与一个孔位，148→147、74→73。
   assert.equal(declarations.length, 147, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
+  // 2026-12-03 走线重标校对：上述 w_be_west 穿点由 5.455 移 5.51 后不再与既有孔重合，孔位 72→73。
+  // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标后，condensate-master 的新穿点
+  // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），
+  // 而 12-03 因 w_be_west@5.51 独立成孔的那处随 strong-power-parent-child-guest-west
+  // 手写 at 回退与他路同孔，孔位 73→72（声明仍 147）。
   assert.equal(holes.size, 72, '孔位数变了：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),

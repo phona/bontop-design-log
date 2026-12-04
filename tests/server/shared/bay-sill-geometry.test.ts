@@ -92,3 +92,23 @@ test('explicit front_path replaces the radial arc front but keeps the wall-side 
   const withoutFront = buildBaySillGeometry(straight, rooms, 0.4);
   assert.notDeepEqual(withoutFront.frontPath, [{ x: 1, z: 0 }, { x: 2, z: 0 }], '未声明 front_path 时前缘必须发生径向偏移');
 });
+
+// 2026-12-03 主卧西墙补齐：西三段（lower/mid/upper）前缘必须连续、无断口。
+test('master bedroom west bays form one continuous front edge across lower/mid/upper', () => {
+  const MG: any = yaml.load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
+  const layout = resolveLayout(MG);
+  const merged = mergeSceneElements(layout.walls as any, parseOverlayFiles()) as any[];
+  const ids = ['master_bedroom_west_lower_bay', 'master_bedroom_west_mid_bay', 'master_bedroom_west_bay'];
+  let previousEnd: { x: number; z: number } | undefined;
+  for (const id of ids) {
+    const element = merged.find((e) => e.type === 'bay_sill' && e.id === id);
+    assert.ok(element, `${id} 必须存在`);
+    const geometry = buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path);
+    if (previousEnd) {
+      const gap = Math.hypot(geometry.frontPath[0].x - previousEnd.x, geometry.frontPath[0].z - previousEnd.z);
+      assert.ok(gap < 1e-6, `${id} 前缘起点必须接上上一段终点，实际差 ${gap}`);
+    }
+    previousEnd = geometry.frontPath.at(-1);
+  }
+  assert.ok(Math.abs(previousEnd!.z - 8.43) < 1e-6, '最南端收在 SW 直角交点 z=8.43');
+});

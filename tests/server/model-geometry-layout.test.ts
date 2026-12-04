@@ -11,7 +11,7 @@ describe('model-geometry layout matches floor plan', () => {
     assert(byId.has('master_bedroom'));
     const master = byId.get('master_bedroom')!;
     assert(master.width >= 4.0 && master.width <= 4.4, 'master width ~4.2m');
-    assert(master.depth >= 7.3 && master.depth <= 7.9, 'master depth ~7.61m (2026-08-25 台盆外移，含套间条带；2026-11-30 阶段 2 重标：南墙 z 2.86→2.6025、北墙 9.80→9.61，深 6.94→7.0075；2026-12-02 设计移墙：主卫南墙 z 2.6025→2.0025 北移 600mm，深 7.0075→7.6075)');
+    assert(master.depth >= 6.9 && master.depth <= 7.2, 'master depth ~7.01m (2026-08-25 台盆外移，含套间条带；2026-11-30 阶段 2 重标：南墙 z 2.86→2.6025、北墙 9.80→9.61，深 6.94→7.0075；2026-12-04 撤销主卫南墙北移，深恢复 7.0075)');
 
     assert(byId.has('living_dining'));
     const living = byId.get('living_dining')!;

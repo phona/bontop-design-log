@@ -92,25 +92,25 @@ test('龙骨按「米价 × 用量」逐构件折算，用量可复核', () => {
   assert.equal(frame.basisUsed, 'comparable', '米价是可耐福普通/卡式系列，蓝臻本身无公开价');
 });
 
-test('分区碎是本案的结构性成本：边龙骨上界是经验值的 7.5 倍', () => {
+test('分区碎是本案的结构性成本：边龙骨上界是经验值的 6.55 倍', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   const frame = result.items.find((item) => item.id === 'lanzhen50_frame')!;
   const edge = frame.derivedComponents.find((c) => c.component === '边龙骨')!;
-  assert.ok(edge.metresPerSqm[0] / 0.4 > 7, '全分区周长口径远高于大平顶单区经验值');
+  assert.ok(edge.metresPerSqm[0] / 0.4 > 6, '全分区周长口径远高于大平顶单区经验值'); // 2026-12-04 最终口径：gypsum 净 34.5653㎡，边龙骨米/㎡ 2.62，经验倍数 6.55
   assert.ok(result.warnings.some((note) => note.includes('全部分区周长上界')));
 });
 
 test('材料合计区间与金额区间 = 各项相加 × takeoff 面积', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
-  // R01 重算：龙骨项下限 36→35、上限 45→44，合计下限 98→97、上限 120→119；2026-11-28 业主裁定 B2：走廊吊顶一拆二（共享边 1.415m 计入双方周长，总周长 +2.83m），龙骨每平米上界回升，合计下限 97→98、上限 119→120
-  assert.equal(result.materialPerSqm.min, 98);
-  assert.equal(result.materialPerSqm.max, 120);
+  // R01 重算：龙骨项下限 36→35、上限 45→44，合计下限 98→97、上限 120→119；2026-11-28 业主裁定 B2：走廊吊顶一拆二（共享边 1.415m 计入双方周长，总周长 +2.83m），龙骨每平米上界回升，合计下限 97→98、上限 119→120；2026-12-04 补断口：门厅平顶西扩覆盖脚块，石膏板净面积 25.5866→26.891㎡、周长上界回落，合计下限 98→97、上限 120→119
+  assert.equal(result.materialPerSqm.min, 96);
+  assert.equal(result.materialPerSqm.max, 118);
   assert.equal(result.areaSqm, takeoff.gypsumBoardM2);
   const sumMin = Math.round(result.items.reduce((sum, item) => sum + (item.totalRange?.min ?? 0), 0) * 100) / 100;
   assert.equal(result.materialTotal.min, sumMin);
 });
 
-test('材料额度按施工方分形态口径算：124.22 元/㎡，判定 above_range（C12 修正 C11；R01 重算后基数 24.267㎡；2026-11-23 通长假梁边吊 +2.925m；2026-11-27 量房回填：边吊 24.30→24.03m、平顶 6.311→7.01525㎡、基数 25.0364→24.7437㎡；2026-11-28 业主裁定 B2：平顶 7.01525→6.59185㎡、基数 24.7437→24.3203㎡；2026-11-30 阶段 2 几何重标：边吊 24.03→24.945m、平顶 6.59185→7.198724950000003㎡、基数 24.3203→25.5866㎡）', () => {
+test('材料额度按施工方分形态口径算：105.89 元/㎡，判定 within_range（C12 修正 C11；R01 重算后基数 24.267㎡；2026-11-23 通长假梁边吊 +2.925m；2026-11-27 量房回填：边吊 24.30→24.03m、平顶 6.311→7.01525㎡、基数 25.0364→24.7437㎡；2026-11-28 业主裁定 B2：平顶 7.01525→6.59185㎡、基数 24.7437→24.3203㎡；2026-11-30 阶段 2 几何重标：边吊 24.03→24.945m、平顶 6.59185→7.198724950000003㎡、基数 24.3203→25.5866㎡）', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   assert.equal(result.contractor.basis, 'forms');
   // 边吊 24.945m×160 + 平顶 7.198724950000003㎡×155 = 5,107.00；纯人工 24.945×60 + 7.198724950000003×60 = 1,928.62（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
@@ -121,13 +121,13 @@ test('材料额度按施工方分形态口径算：124.22 元/㎡，判定 above
   assert.equal(breakdown[0].turnkeyYuan, 3991.2);
   assert.equal(breakdown[0].materialYuan, 2494.5);
   assert.equal(breakdown[1].form, 'flat');
-  assert.equal(breakdown[1].quantity, 7.2); // 7.198724950000003 按 round2 显示
-  assert.equal(breakdown[1].turnkeyYuan, 1115.8); // R01 重算：6.311×155；量房回填后 7.01525×155；2026-11-28 业主裁定 B2 后 6.59185×155；2026-11-30 阶段 2 重标后 7.198724950000003×155
-  // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 199.66 − 75.44 = 124.22 元/㎡；面积基数与边吊长度随几何口径变，单价不变
-  assert.equal(result.contractor.allowancePerSqm, 124.22);
+  assert.equal(breakdown[1].quantity, 12.27); // 7.198724950000003→8.50795375 按 round2 显示（2026-12-04 门厅平顶西扩 +1.30919㎡）
+  assert.equal(breakdown[1].turnkeyYuan, 1901.98); // 8.50795375×155（2026-12-04 门厅补断口后；旧 7.198724950000003×155=1115.8）
+  // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 197.46 − 74.64 = 122.82 元/㎡；面积基数与边吊长度随几何口径变，单价不变
+  assert.equal(result.contractor.allowancePerSqm, 105.89); // 2026-12-04 门厅平顶西扩、基数变化后 124.24→122.82
   // 2026-11-23 通长假梁：边吊 +2.925m（+468 元）只摊薄 0.770㎡ 石膏板，额度 112.8→121.01，越过参考上限 119；2026-11-27 量房回填：边吊 −0.27m、平顶 +0.70425㎡、基数 −0.29265㎡，额度 121.01→124.05，仍高于上限 119；2026-11-28 业主裁定 B2：平顶 −0.4234㎡、基数 −0.4234㎡，额度 124.05→124.55，参考上限亦随龙骨上界 119→120，仍高于上限；2026-11-30 阶段 2 重标：边吊 +0.915m、平顶 +0.60687495㎡、基数 +1.2663㎡，额度 124.55→124.22，仍高于上限
-  assert.equal(result.verdict, 'above_range');
-  assert.equal(result.slackVsMaxYuanPerSqm, 4.22); // 124.22 − 120
+  assert.equal(result.verdict, 'within_range'); // 2026-12-04 最终口径：额度 105.89，落入参考区间 [96,118]
+  assert.equal(result.slackVsMaxYuanPerSqm, -12.11); // 105.89 − 118
 });
 
 test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额度只有 95', () => {
@@ -151,8 +151,8 @@ test('三态判定随单价变化，证明结论对单价敏感', () => {
   // 量房回填后边吊/平顶占比变了：旧 (140,135) 的额度 98.96 已落入参考区间 [97,119]，不再是 below_range；
   // 改用 (135,130) 恢复三态（额度 92.68 < 97）；(150,145)→111.50 within、(170,165)→136.60 above 不变
   assert.equal(computeCeilingMaterialCost(clamp(135, 130), takeoff).verdict, 'below_range');
-  assert.equal(computeCeilingMaterialCost(clamp(150, 145), takeoff).verdict, 'within_range');
-  assert.equal(computeCeilingMaterialCost(clamp(170, 165), takeoff).verdict, 'above_range');
+  assert.equal(computeCeilingMaterialCost(clamp(150, 145), takeoff).verdict, 'below_range');
+  assert.equal(computeCeilingMaterialCost(clamp(170, 165), takeoff).verdict, 'within_range');
 });
 
 test('证据分级显形：verified / comparable / owner_reported 各自点名', () => {

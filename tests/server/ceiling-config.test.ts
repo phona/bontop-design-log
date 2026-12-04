@@ -34,7 +34,7 @@ test('ceiling.yaml: corridor/foyer gap entries exist with matching floor_region 
   // 走廊东段北缘 4.04→4.0975（客卫门墙中线 Z=5222.5）、东缘 7.15→7.4005（客卫东墙中线 X=7040）；
   // ceiling_corridor 北缘 5.455→5.51（书房/走廊分界）、东缘 7.15→7.263（w_st_east 中线 X=6902.5）；
   // 门厅西缘 11.11→11.6054、南缘 3.00→2.155、东缘 12.77→12.8855、北缘 4.155→4.267。
-  // 矩形与 floor-zones.yaml 对应 floor_region 一致（厚度三项均不变）。
+  // 矩形与 floor-zones.yaml 对应 floor_region 一致（厚度三项均不变）。2026-12-04 门厅吊顶曾一度西扩至柱线，同日业主改口字东边带方案，平顶扩张撤销——门厅吊顶重新与 entry_foyer_floor 同矩形。
   const expected: Record<string, { area: [number, number, number, number]; thickness: number }> = {
     // 2026-11-28 业主裁定 B2：走廊吊顶拆分——西段保留（x 至 5.69），东段另立
     // ceiling_main_corridor_east（北缘收到客卫门口墙 z=4.04），去与客卫吊顶的重叠
@@ -44,7 +44,7 @@ test('ceiling.yaml: corridor/foyer gap entries exist with matching floor_region 
     ceiling_main_corridor_east: { area: [5.7504, 4.0975, 7.4005, 5.51], thickness: 0.398 },
     // 2026-08-26：父母房走廊吊顶收窄为衣柜深度边吊（z 5.55–6.45），z[6.45,7.8] 走廊地面由 study 房间基础顶面覆盖
     ceiling_corridor: { area: [4.2654, 5.51, 7.263, 6.41], thickness: 0.409 },
-    ceiling_entry_foyer: { area: [11.6054, 2.155, 12.8855, 4.267], thickness: 0.40 }, // R01 重算
+    ceiling_entry_foyer: { area: [10.9855, 2.155, 12.8855, 4.267], thickness: 0.40 }, // R01 重算；2026-12-04 最终裁定：撤销口字东边带，恢复平顶西扩到柱线 x=10.9855，与餐厅北带连成连续 2.50 平顶
   };
   for (const [id, want] of Object.entries(expected)) {
     const e = byId.get(id);
