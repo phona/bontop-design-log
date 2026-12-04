@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 76
+  dir_count: 77
   stray_file_count: 1
   external_refs_total: 113
   field_provenance:
@@ -492,3 +492,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 裁定撤销 2026-12-02「主卫南墙北移 600mm」——理由是砖面与玻璃幕墙衔接难做。南墙中线恢复量房原值 Z=3727.5（模型 z 2.0025→2.6025）；连带浴霸/地漏/排风扇/MEP 穿点/吊顶南界回退，主卫口袋门退场改普通平开门（向内开、合页在东），主卫东墙衣柜缩短至 1.449m 并降高至 2.50m，浴室吊顶与空调假梁之间新增主卧北条带石膏板平顶封洞。12-03 的台盆东墙南段、西飘窗补齐、洗漱区删帘全部保留；12-02 北墙两段衣柜墓碑不恢复。
+  - dir: mbath-vanity-extend-south-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。

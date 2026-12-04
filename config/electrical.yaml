@@ -729,15 +729,15 @@
 
 # 主卫
 - id: sock_mbath_vanity
-  room: master_bath  # 2026-12-03 随台盆移到东墙南段
+  room: master_bath  # 2026-12-04 迭代 mbath-vanity-extend-south：随盆偏北
   wall: w_mbath_east
   wall_side: west
-  along: 1.82
+  along: 2.32
   face_offset: 0.04
   type: socket
   height: 0.95
   count: 2
-  note: "2026-12-03 台盆移到东墙南段，镜下双联插座随至沿位 1.82（z=1.55），位于镜柜南缘以南、台盆南缘以北，带防溅盒；回路 ordinary_power_service。柜型/面光形态冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长到 1.50m 南端顶南墙、单盆偏北 0.35m（盆心 z=1.45），镜下双联插座随盆沿位 1.82→2.32（z=1.55→2.05）。原取 2.145（z=1.875）会落在加宽镜柜 z[0.95,1.95] 投影内、强电末段下引穿镜柜（mep-hvac-lint 家具碰撞），故退到镜柜南缘 z=1.95 以南 0.10m；x=2.65 东墙上、门扫掠 x≤1.95 不碰。带防溅盒；回路 ordinary_power_service。柜型/面光形态冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
 
   blocker:

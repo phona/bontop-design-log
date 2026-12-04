@@ -2441,7 +2441,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_box: { width: 1.20, depth: 0.08 }, // w_mbath_east 西侧冷凝水墙行 (2.50,4.30)->(2.50,3.10)——冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；中心离墙完成面约40mm，wall anchor 使用 w_mbath_east west，管径/坡度待深化
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
-  mb_washbasin_cabinet: { width: 1.05, depth: 0.50 }, // 2026-09-02 初版：西让 5cm 百叶升降缝、东留 5cm 门套缝，收宽 1.10→1.05 且盆居中（假定玻璃通高，待量房终核）；2026-09-01 取消梳妆膝位，东侧封闭抽屉收纳
+  mb_washbasin_cabinet: { width: 1.50, depth: 0.50 }, // 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
   master_dressing_table: { width: 0.90, depth: 0.45 }, // 2026-09-03 改 900W×450D×750H 四腿开放式独立桌并迁西侧北段：rotation=90 后长边沿世界 z、正面（抽屉/座位侧）朝东，桌面镜/桌灯在局部 -z 侧
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间

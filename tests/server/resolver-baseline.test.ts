@@ -713,7 +713,9 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-02 晚：北墙衣柜 2 段按拆改拆除（−2），新增主卫东墙西脸单段衣柜（+1），净 −1，合计 24 件。
     // 2026-12-02 热水器由绝对坐标改墙锚（+1），合计 25 件。
     // 2026-12-03 独立电器柜恢复并移至西墙 w_vrv_east 墙锚，挂墙家具 25→26。
-    assert.equal(wallFurniture, 26, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-04 迭代 mbath-vanity-extend-south：删南墙半高柜 mbath.toilet_half_height_cabinet
+    // （带 wall: w_mbath_south 锚的落地件），挂墙家具 26→25。
+    assert.equal(wallFurniture, 25, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

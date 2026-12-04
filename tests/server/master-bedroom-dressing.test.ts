@@ -346,11 +346,11 @@ test('washbasin-only cabinet preserves envelope and plumbing center without a dr
   assertMeshMatchesDims('mb_washbasin_cabinet', FURNITURE_DIMS.mb_washbasin_cabinet.width, FURNITURE_DIMS.mb_washbasin_cabinet.depth, 1e-6, 'mb_washbasin_cabinet');
   const faucet = plumbPoint('faucet_mbath_vanity');
   assert.ok(faucet);
-  // 龙头沿墙居中于柜体：沿墙轴现为 z，龙头 z 与柜中心 z=0.535 对齐；龙头 x 由墙线 + 半墙厚 +
-  // 自身 face_offset 重算（壁挂龙头出水口在完成面外 0.04m → x=2.80，落在柜 x[2.35,2.85] 的
-  // 靠墙侧——旧断言 faucet.x == cabinet.x 是南墙位时的沿墙轴（x）巧合，柜改贴东墙后沿墙轴
-  // 为 z，x 不再居中，改钉 z 居中 + x 墙基准）。
-  assert.ok(Math.abs(faucet.z! - cabinet.z!) < GAP_EPS, `faucet z ${faucet.z} must center on the cabinet (z=${cabinet.z})`);
+  // 2026-12-04 迭代 mbath-vanity-extend-south：柜加长到 1.50m 顶南墙，单盆有意偏北 0.35m 避开主卫门
+  // 内开扫掠——龙头 z 不再居中柜体，而是与盆心对齐：cabinet.z(1.80) − 0.35 = 1.45。
+  // 龙头 x 由墙线 + 半墙厚 + face_offset 重算（壁挂龙头出水口在完成面外 0.04m）。
+  // 旧断言「faucet.z == cabinet.z（盆居中）」随偏北设计作废。
+  assert.ok(Math.abs(faucet.z! - (cabinet.z! - 0.35)) < GAP_EPS, `faucet z ${faucet.z} must sit 0.35m north of cabinet center (basin offset, z=${cabinet.z! - 0.35})`);
   const faucetExpected = referenceWallPoint(faucet.wall!, faucet.wall_side!, faucet.along!, faucet.face_offset!);
   assert.ok(Math.abs(faucet.x! - faucetExpected.x) < GAP_EPS, `faucet x ${faucet.x} must be the wall reference`);
   assert.ok(Math.abs(faucet.z! - faucetExpected.z) < GAP_EPS, `faucet z ${faucet.z} must be the wall reference`);

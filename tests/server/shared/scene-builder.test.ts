@@ -186,7 +186,9 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   assert.ok(Math.abs((stoolBox.max.x - stoolBox.min.x) - 0.42) < 1e-6);
   assert.ok(Math.abs((stoolBox.max.z - stoolBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(stoolBox.max.y - 0.45) < 1e-6);
-  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.05) < 1e-6);
+  // 2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长 1.05→1.50m（FURNITURE_DIMS + 配方实建，
+  // 盆/龙头装配点偏北 0.35m，不靠行内 scale 拉伸）；旧 1.05 冻结值作废。
+  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.50) < 1e-6);
   assert.ok(Math.abs((washbasinBox.max.z - washbasinBox.min.z) - 0.50) < 1e-6);
 
   const tableParts: string[] = [];

@@ -360,10 +360,10 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
       assert.ok(Math.abs(terminal.x - x) <= 1e-9 && Math.abs(terminal.y! - y) <= 1e-9 && Math.abs(terminal.z - z) <= 1e-9,
         `${id} riser ${label}-move terminal ${JSON.stringify(terminal)} !== (${x},${y},${z})`);
     }
-    // 台盆支路终端随立管走，坡度按新行程派生（x/z 各移动 0.10m 时行程均 3.0255m）。
+    // 台盆支路终端随立管走，坡度按新行程派生（2026-12-04 迭代 mbath-vanity-extend-south：盆偏北，墙排 z 1.125→1.45，南行段 0.495→0.17m；x/z 各移动 0.10m 时行程 2.7005m、终端标高 0.422995——旧行程 3.0255m/0.419745 作废）。
     const vanity = JSON.parse(moved['drain-mbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    assert.ok(Math.abs(vanityTerminal.x - (0.3 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.419745) <= 1e-9
+    assert.ok(Math.abs(vanityTerminal.x - (0.3 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.422995) <= 1e-9
       && Math.abs(vanityTerminal.z - (1.3 + dz)) <= 1e-9,
       `drain-mbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
     for (const id of DRAIN_IDS.filter((item) => !followers.includes(item) && item !== 'drain-mbath-vanity-to-riser')) {
