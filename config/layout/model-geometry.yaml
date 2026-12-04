@@ -527,7 +527,7 @@ walls:
     to: v_be_s_w
     height: 2.885
     openings:
-      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, room: bedroom_se, swing: inward, hinge: start }  # 参照 d_bese：MW885，Z 5555..6440
+      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_se, swing: inward, hinge: start }  # 参照 d_bese：MW885，Z 5555..6440；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.885×2.465 是量房事实不动；门头回填 465mm、侧边回填 85mm
     finish:
       paint_bands:
         - id: paint_bedroom_se_w_be_west
@@ -592,7 +592,7 @@ walls:
     structure: new_partition
     structure_status: confirmed   # 参照 w_mb_door_jamb kind=new（业主裁定新砌）：主卧入口门垛墙（新砌，洞口净宽 1075，待业主定是否装门）
     openings:
-      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, room: master_bedroom, swing: inward, hinge: start }  # 参照 d_mb：主卧入口洞口 Z 5280..6355 居中，待业主定；参照注：主卧入口洞口 Z 5280..6355 居中，待业主定是否装门；洞口净宽 1075，门 900
+      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, room: master_bedroom, swing: inward, hinge: start }  # 参照 d_mb：主卧入口洞口 Z 5280..6355 居中，待业主定；参照注：主卧入口洞口 Z 5280..6355 居中，待业主定是否装门；洞口净宽 1075，门 900；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.1 是量房事实不动；门头回填 100mm、侧边回填 100mm
     finish:
       paint_bands:
         - id: paint_main_corridor_w_strip_east
@@ -650,7 +650,7 @@ walls:
     structure: new_partition
     structure_status: confirmed   # 参照 w_st_north kind=new（业主裁定新砌）：书房北墙（新砌，开发商未砌），砌在原隔墙 C 的中线上；南脸 6695，对书房左链 6690 差 5
     openings:
-      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, room: study }  # 参照 d_study：新砌墙上的书房门，东端 X 5800..6700；参照注：新砌墙上的书房门，东端 X 5800..6700
+      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: study }  # 参照 d_study：新砌墙上的书房门，东端 X 5800..6700；参照注：新砌墙上的书房门，东端 X 5800..6700；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.445 是量房事实不动；门头回填 445mm、侧边回填 100mm；swing/hinge 仍待复尺确认（不猜）
     finish:
       paint_bands:
         - id: paint_main_corridor_w_st_north
@@ -768,7 +768,7 @@ walls:
     to: v_nw_bedroom_s
     height: 2.905
     openings:
-      - { id: d_bnw, type: door, anchor: v_bath_s, offset: 2.42, width: 0.98, height: 2.445, room: bedroom_nw, swing: inward, hinge: end }  # 参照 d_bnw：MW980，X 4345..5325
+      - { id: d_bnw, type: door, anchor: v_bath_s, offset: 2.42, width: 0.98, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_nw, swing: inward, hinge: end }  # 参照 d_bnw：MW980，X 4345..5325；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.98×2.445 是量房事实不动；门头回填 445mm、侧边回填 180mm
     finish:
       paint_bands:
         - id: paint_bedroom_nw_w_nw_south
@@ -971,7 +971,7 @@ walls:
     to: v_kit_s
     height: 2.907
     openings:
-      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }  # 参照 d_gbath：MW865，X 5455..6320
+      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: guest_bath, swing: inward, hinge: start }  # 参照 d_gbath：MW865，X 5455..6320；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.865×2.445 是量房事实不动；门头回填 445mm、侧边回填 65mm；门型（钛镁合金玻璃门）与门套边界待门厂书面确认
 
   - id: w_kit_west
     thickness: 0.200   # 参照 w_kit_west 厚 200mm（2026-11-30 阶段 2 重标）

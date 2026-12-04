@@ -203,9 +203,10 @@ export function doorSwingGeometry(wall: ResolvedWall, opening: ResolvedOpening, 
     hinge,
     closedDir,
     openDir: panelDir,
-    leafLength: opening.width,
+    // 门扇扫掠按成品门尺寸（2026-12-04）；缺省回退原始洞口。合页仍贴原始洞边（上面的 half）。
+    leafLength: opening.door_leaf_width ?? opening.width,
     sill: opening.sill ?? 0,
-    height: opening.height,
+    height: opening.door_leaf_height ?? opening.height,
   };
 }
 

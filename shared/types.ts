@@ -41,6 +41,13 @@ export interface ResolvedOpening {
   frame_mount_side?: 'north' | 'south' | 'east' | 'west';
   /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
   conceal_header?: boolean;
+  /**
+   * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
+   * 本字段是装进去的成品门扇；差值由渲染层做门头/侧边回填。缺省时门扇=洞口、回填为 0，
+   * 保证未声明的门行为不变。仅普通 door 消费；MEP/贴砖/plan-reference 仍按原始洞口口径。
+   */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface RoomLayout {
@@ -284,6 +291,13 @@ export interface OpeningDef {
   frame_mount_side?: 'north' | 'south' | 'east' | 'west';
   /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
   conceal_header?: boolean;
+  /**
+   * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
+   * 本字段是装进去的成品门扇；差值由渲染层做门头/侧边回填。缺省时门扇=洞口、回填为 0，
+   * 保证未声明的门行为不变。仅普通 door 消费；MEP/贴砖/plan-reference 仍按原始洞口口径。
+   */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface HouseRoom {

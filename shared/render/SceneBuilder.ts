@@ -31,6 +31,7 @@ import { buildRailingGeometry } from './RailingGeometryBuilder.js';
 import { computePaintScope, type PaintWallInput, type PaintWindowInput } from '../paint-scope.js';
 import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, resolveVanityLayout, type PlacementAnchors, type PlacementItem } from '../furniture-placement.js';
 import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '../wall-faces.js';
+import { suppressedWallIdSet } from '../suppression.js';
 import { resolveCondensatePlacementAnchors, type CondensateChainGeometry } from '../condensate-chain.js';
 import { furnitureObjectId } from '../furniture-object-id.js';
 import { floorSupportElevation, type FurnishingPlatformHeight } from '../furniture-support.js';
@@ -70,6 +71,8 @@ export interface SceneBuildReport {
   hvacEquipment: number;
   hvacTerminals: number;
   hvacStatus: 'implemented' | 'unimplemented';
+  /** 墙角补块数量（2026-12-04）：渲染层按共享端点直角推导补的角块，仅视觉、不进碰撞/算量。 */
+  wallCornerFills: number;
   skippedFurniture: string[];
   /**
    * 家具摆位诊断（issue #98 PR-3）：定位声明解析失败（断引用 / along 越界 / 负净宽 /
@@ -336,6 +339,144 @@ function sideOfNormal(normal: { x: number; z: number }): 'north' | 'south' | 'ea
 
 // doorInwardNormal 已抽至 shared/door-swing.ts（2026-11-29，平面图导出共用同一开向判定），本文件 import。
 
+/**
+ * 墙角补块（2026-12-04 业主看图裁定）：墙盒按中心线端点建（createLineMesh），两墙在共享
+ * 顶点成角时，各自只覆盖到自身中心线 ±半厚，外侧象限缺一块约 (t/2)×(t/2) 的矩形，第一人称
+ * 近景读作「两面墙夹一条竖缝 / 阳角没墙体对象」。DXF 平面图墙角本就是实心（双线 + 段端封头），
+ * 补块让 3D 与 DXF 同口径——是把已声明的墙变成实体几何，与 createLineMesh 同类，不发明设计意图。
+ *
+ * 判定（只用墙体声明拓扑，不读 room.boundary，因此开放边/自由端自然不进候选）：
+ * - 收集所有实际渲染的墙段（非 demolish / 非 suppressed）的 source segment 原始两端点
+ *   （在 splitSegmentByOpenings 之前取，门洞切出的端点不参与）；
+ * - 端点按坐标量化分组（1e-4m）；同一点需被 ≥2 道**不同墙**用到，且不同墙的射线方向不共线
+ *   （|点积| ≤ 0.999）才判为真墙角（同墙折点/跨墙共线不补）；
+ * - 补块中心 = 角点 − normalize(ûA + ûB) × max(t)/2（外角象限），边长 = max(tA,tB)，
+ *   高度 = min(两墙高)。与两墙适度重叠确保填满缺口；同材质不产生可见 z-fighting。
+ *
+ * 只加渲染 mesh，不改 model-geometry / input.walls / 碰撞墙表，符合页面只读铁律。
+ */
+interface CornerEnd {
+  wallId: string;
+  x: number;
+  z: number;
+  /** 从角点指向该段另一端的内指单位向量。 */
+  ux: number;
+  uz: number;
+  thickness: number;
+  height: number;
+  roomId?: string;
+  shaft: boolean;
+}
+const CORNER_GROUP_EPS = 1e-4;
+const CORNER_COLLINEAR_DOT = 0.999;
+
+function addWallCornerFills(
+  root: THREE.Group,
+  walls: readonly WallElement[],
+  wallHeights: ReadonlyMap<string | undefined, number>,
+  suppressedIds: ReadonlySet<string>,
+  provider: SceneMaterialProvider,
+  report: SceneBuildReport,
+): void {
+  const ends: CornerEnd[] = [];
+  for (const wall of walls) {
+    if (wall.demolish || suppressedIds.has(wall.id)) continue;
+    let faces;
+    try { faces = wallFaces(wall); } catch { continue; }
+    if (faces.thickness <= 0) continue; // suppressed 墙按零厚线计，无实体可补
+    const off = centerOffsetVector(wall);
+    const shaft = wall.id.includes('elev') || wall.id.includes('foyer_outer_east') || wall.id.includes('foyer_north_east');
+    const height = wallHeights.get(wall.id) ?? 3.0;
+    // source segment 原始端点；弧墙 segments 的相邻段端点同属一道墙，会在分组阶段被排除。
+    const sourceSegments = wall.segments?.length ? wall.segments : [wall];
+    for (const seg of sourceSegments) {
+      const dx = seg.x2 - seg.x1, dz = seg.z2 - seg.z1;
+      const len = Math.hypot(dx, dz);
+      if (len < CORNER_GROUP_EPS) continue;
+      for (const [x, z] of [[seg.x1, seg.z1], [seg.x2, seg.z2]] as const) {
+        // 内指方向：从此端点指向另一端
+        const atStart = Math.abs(x - seg.x1) < CORNER_GROUP_EPS && Math.abs(z - seg.z1) < CORNER_GROUP_EPS;
+        const sign = atStart ? 1 : -1;
+        ends.push({
+          wallId: wall.id, x: x + off.x, z: z + off.z,
+          ux: (sign * dx) / len, uz: (sign * dz) / len,
+          thickness: faces.thickness, height, roomId: wall.rooms?.[0], shaft,
+        });
+      }
+    }
+  }
+
+  const groups = new Map<string, CornerEnd[]>();
+  for (const end of ends) {
+    const key = `${Math.round(end.x / CORNER_GROUP_EPS)}:${Math.round(end.z / CORNER_GROUP_EPS)}`;
+    const group = groups.get(key) ?? [];
+    group.push(end);
+    groups.set(key, group);
+  }
+
+  const materials = { ...defaultMaterials(), ...provider };
+  let filled = 0;
+  for (const [key, group] of groups) {
+    if (group.length < 2) continue;
+    const byWall = new Map<string, CornerEnd>();
+    for (const end of group) if (!byWall.has(end.wallId)) byWall.set(end.wallId, end);
+    if (byWall.size < 2) continue; // 同墙折点（含弧墙）不是墙角
+    const distinct = [...byWall.values()];
+    // 必须有一对不同墙的射线不共线；全共线则是同墙延续或跨墙对接，不补。
+    let angled = false;
+    for (let i = 0; i < distinct.length; i++) for (let j = i + 1; j < distinct.length; j++) {
+      if (Math.abs(distinct[i].ux * distinct[j].ux + distinct[i].uz * distinct[j].uz) <= CORNER_COLLINEAR_DOT) {
+        angled = true;
+        break;
+      }
+    }
+    if (!angled) continue;
+
+    // 选一对不共线的墙算缺口；>2 墙共享一点时取第一对，补块覆盖公共外角。
+    let a = distinct[0], b = distinct[1];
+    outer: for (let i = 0; i < distinct.length; i++) for (let j = i + 1; j < distinct.length; j++) {
+      if (Math.abs(distinct[i].ux * distinct[j].ux + distinct[i].uz * distinct[j].uz) <= CORNER_COLLINEAR_DOT) {
+        a = distinct[i]; b = distinct[j]; break outer;
+      }
+    }
+    // 精确缺口矩形（不外凸）：墙 A 覆盖沿 ûA 的半无限带（垂直方向 ±tA/2），墙 B 同理。
+    // 外角缺口是两带都没覆盖的那个楔形紧邻角点的部分——从角点出发，一条边沿墙 A 的法线
+    // （朝 B 的反方向，即 −ûB 去掉平行于 ûA 的分量）走 tA/2，另一条边沿墙 B 的法线走 tB/2。
+    // 结果矩形严格落在两墙厚度包络内（例：tA=0.215/tB=0.115 的直角，缺口 0.1075×0.0575），
+    // 不向外凸出——早期用 t×t 沿 45° 外偏 t/2 会凸进房间，已推翻。
+    const projOnA = -b.ux * a.ux + -b.uz * a.uz;
+    let nAx = -b.ux - projOnA * a.ux, nAz = -b.uz - projOnA * a.uz;
+    const nALen = Math.hypot(nAx, nAz);
+    const projOnB = -a.ux * b.ux + -a.uz * b.uz;
+    let nBx = -a.ux - projOnB * b.ux, nBz = -a.uz - projOnB * b.uz;
+    const nBLen = Math.hypot(nBx, nBz);
+    if (nALen < CORNER_GROUP_EPS || nBLen < CORNER_GROUP_EPS) continue; // 退化（共线）无外角
+    nAx /= nALen; nAz /= nALen; nBx /= nBLen; nBz /= nBLen;
+    const cornerX = (a.x + b.x) / 2, cornerZ = (a.z + b.z) / 2;
+    const cx = cornerX + nAx * (a.thickness / 4) + nBx * (b.thickness / 4);
+    const cz = cornerZ + nAz * (a.thickness / 4) + nBz * (b.thickness / 4);
+    const sizeX = Math.abs(nAx) * (a.thickness / 2) + Math.abs(nBx) * (b.thickness / 2);
+    const sizeZ = Math.abs(nAz) * (a.thickness / 2) + Math.abs(nBz) * (b.thickness / 2);
+    if (sizeX < CORNER_GROUP_EPS || sizeZ < CORNER_GROUP_EPS) continue;
+    const h = Math.min(a.height, b.height);
+    const [gx, gz] = key.split(':').map((n) => Number(n) * CORNER_GROUP_EPS);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sizeX, h, sizeZ),
+      materials.wall({ element: { type: 'wall', id: `corner:${gx},${gz}`, x1: gx, z1: gz, x2: gx, z2: gz }, shaft: a.shaft || b.shaft }),
+    );
+    mesh.position.set(cx, h / 2, cz);
+    // 独立 type（不进 wallMeshes）：穿墙判定/快照只读真实墙，补块是角部视觉填充，
+    // 若标 'wall' 会因粗略的方形角块侵入贴墙家具而误报 furniture_wall_collision。
+    setSceneObjectMetadata(mesh, 'wall_corner_fill', `corner:${gx.toFixed(4)},${gz.toFixed(4)}`);
+    mesh.userData.wallType = a.shaft || b.shaft ? 'structure' : 'interior';
+    mesh.userData.isCornerFill = true;
+    mesh.userData.roomId = a.roomId;
+    root.add(mesh);
+    filled++;
+  }
+  report.wallCornerFills = filled;
+}
+
 function addWallElement(root: THREE.Group, wall: WallElement, height: number, report: SceneBuildReport, index: SceneBuildIndex, provider: SceneMaterialProvider, rooms: ResolvedRoom[], paintWindows: PaintWindowInput[] = []): void {
   const sourceSegments = wall.segments?.length ? wall.segments : [wall];
   const materials = { ...defaultMaterials(), ...provider };
@@ -447,15 +588,45 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameWidth * 2, frameWidth, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameWidth / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
     } else if (opening.type === 'door') {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(opening.width, opening.height, 0.04), doorMat);
+      // 成品门扇尺寸（缺省 = 原始洞口）。原始 width/height 是 CAD 量房毛坯洞口、不可改；
+      // 成品门小于洞口时，门扇用 leaf 尺寸，多出的门头/侧边用回填 mesh 填实（2026-12-04）。
+      const leafW = opening.door_leaf_width ?? opening.width;
+      const leafH = opening.door_leaf_height ?? opening.height;
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.04), doorMat);
       const inwardNormal = doorInwardNormal(source, opening, rooms);
       const wallNormal = { x: -uz, z: ux }; const inward = opening.swing === 'inward'; const hingeAtEnd = opening.hinge === 'end';
+      // 合页仍贴原始洞口边（half 用原始洞宽），门扇从合页沿法线伸出成品门宽。
       const hingeOffset = inward || opening.swing === 'outward' ? (hingeAtEnd ? half : -half) : -half;
       const hinge = { x: source.x1 + ux * (t + hingeOffset), z: source.z1 + uz * (t + hingeOffset) };
       const panelDir = inward ? inwardNormal : opening.swing === 'outward' ? wallNormal : { x: -uz, z: ux };
-      panel.position.set(hinge.x + panelDir.x * half, sill + opening.height / 2, hinge.z + panelDir.z * half);
+      panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
-      const frameThick = 0.05; const frameDepth = 0.15; const frameHeight = opening.height + frameThick * 2;
+      const frameThick = 0.05; const frameDepth = 0.15;
+      // 回填：门头（全洞宽 × 门头高差）+ 侧边（宽差 × 成品门高，落在非合页侧）。
+      // 画在洞口平面内（沿墙方向 × 高度），用墙材质；独立 type 便于拾取与门扇区分。
+      // 深度 = 宿主墙厚（不是门框深 0.15）：薄墙 115/120mm 用 0.15 会从墙面凸出 15–17.5mm
+      // 很难看；回填是墙的一部分，厚度就该与墙齐平（2026-12-04 看图修正）。
+      if (leafH < opening.height - 1e-4 || leafW < opening.width - 1e-4) {
+        const addInfill = (len: number, h: number, alongT: number, y: number, suffix: string) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, faces.thickness), material);
+          mesh.position.set(source.x1 + ux * alongT + boxShift.x, y, source.z1 + uz * alongT + boxShift.z);
+          mesh.rotation.y = wallRotation;
+          setSceneObjectMetadata(mesh, 'door_infill', `${opening.id}:${suffix}`);
+          mesh.userData.infill = true; mesh.userData.wallType = wallType;
+          root.add(mesh);
+        };
+        if (leafH < opening.height - 1e-4) {
+          addInfill(opening.width, opening.height - leafH, t, sill + (leafH + opening.height) / 2, 'header_infill');
+        }
+        if (leafW < opening.width - 1e-4) {
+          const sideW = opening.width - leafW;
+          const sideT = t + (hingeAtEnd ? -leafW / 2 : leafW / 2);
+          addInfill(sideW, leafH, sideT, sill + leafH / 2, 'side_infill');
+        }
+      }
+      // 侧框高度 = 门洞高 + 一次框厚（顶部与上框齐平、底部齐地），与电梯门(:584) 同口径。
+      // 旧值 frameThick*2 让侧框顶比上框顶高 0.05m，门洞顶两侧冒出小方块（2026-12-04 看图）。
+      const frameHeight = opening.height + frameThick;
       for (const side of [-1, 1] as const) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
         const frameT = t + side * half;
@@ -469,7 +640,10 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       }
       if (!opening.conceal_header) {
         const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
-        topFrame.position.set(center.x, sill + frameThick * 1.5, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+        // 上框横档必须落在门洞顶部（sill + opening.height + frameThick/2），与电梯门(:590)、
+        // 口袋门(:644) 同口径。曾误写 sill + frameThick*1.5 = 0.075m，把上框掉到地面，
+        // 横跨门洞与两侧侧梃在地面交叉凸出（书房门框等所有普通门，2026-12-04 业主看图指出）。
+        topFrame.position.set(center.x, sill + opening.height + frameThick / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
       }
     } else if (opening.type === 'pocket_door') {
       // 口袋门只画固定门框；门扇与套板由 single_pocket_door_run / pocket_door_run 负责。
@@ -1861,7 +2035,7 @@ function addFurniture(
 }
 
 export function buildScene(input: SceneBuilderInput): SceneBuildResult {
-  const report: SceneBuildReport = { rooms: 0, walls: 0, ceilings: 0, ceilingZones: 0, furniture: 0, electrical: 0, plumbing: 0, lightingFixtures: 0, hvacEquipment: 0, hvacTerminals: 0, hvacStatus: input.options?.hvac?.projection?.hvac.status ?? 'unimplemented', skippedFurniture: [], placementDiagnostics: [], skippedPlumbing: [], unsupported: [] };
+  const report: SceneBuildReport = { rooms: 0, walls: 0, ceilings: 0, ceilingZones: 0, furniture: 0, electrical: 0, plumbing: 0, lightingFixtures: 0, hvacEquipment: 0, hvacTerminals: 0, hvacStatus: input.options?.hvac?.projection?.hvac.status ?? 'unimplemented', wallCornerFills: 0, skippedFurniture: [], placementDiagnostics: [], skippedPlumbing: [], unsupported: [] };
   const provider = input.options?.materialProvider ?? {};
   const index = {
     rooms: Object.fromEntries(input.rooms.map((room) => [room.id, { ...room }])),
@@ -1910,6 +2084,16 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
     if (element.type === 'wall') addWallElement(exportRoot, element, wallHeights.get(element.id) ?? 3.0, report, index, provider, input.rooms, paintWindows);
     else addOverlayElement(exportRoot, element, report, input.options?.curtainRooms ?? input.rooms, provider, index, input.walls, paintWindows, input.ceilingZones);
   }
+  // 墙角补块：所有墙建完后一次性推导，判定只用墙体声明拓扑（与 addWallElement 同源的
+  // input.elements wall 列表），开放边/自由端/弧墙折点/门洞切点自然不进候选。
+  addWallCornerFills(
+    exportRoot,
+    input.elements.filter((element): element is WallElement => element.type === 'wall'),
+    wallHeights,
+    suppressedWallIdSet(input.walls),
+    provider,
+    report,
+  );
   for (const wall of input.walls) {
     if (!wall.id) continue;
     // 挂墙解算用墙段表：thickness/line_datum 随宿主墙声明复制到每一段（2026-11-29 阶段 1，

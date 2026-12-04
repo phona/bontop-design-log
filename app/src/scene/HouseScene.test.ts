@@ -939,7 +939,8 @@ describe('HouseScene', () => {
     let wallCount = 0;
     scene.getScene().traverse((obj: any) => {
       if (obj.userData?.type === 'floor') floorCount++;
-      if (obj.userData?.type === 'wall') wallCount++;
+      // 墙角补块（isCornerFill）是渲染层的角部实体填充，不是房间墙本体，不计入墙数。
+      if (obj.userData?.type === 'wall' && !obj.userData?.isCornerFill) wallCount++;
     });
     expect(floorCount).toBe(1);
     expect(wallCount).toBe(4);
