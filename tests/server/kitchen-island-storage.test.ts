@@ -105,7 +105,7 @@ test('双凳位于西侧固定门板前，不进入东端三抽的开启包络',
   assert.ok(Math.abs(east.max.y - 0.66) < 1e-6);
   for (const id of ['ld.island_stool_w', 'ld.island_stool_e']) {
     const parts = partNames(id);
-    for (const side of ['north', 'south', 'east', 'west']) assert.ok(parts.includes(`footrest-${side}`));
+    assert.ok(parts.includes('footrest-ring'), `${id} 应使用闭合管式脚踏环`);
   }
   const drawerAccessZone = new THREE.Box3(
     new THREE.Vector3(10.463, 0, 2.0575),
