@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 84
+  dir_count: 85
   stray_file_count: 1
-  external_refs_total: 115
+  external_refs_total: 117
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -540,3 +540,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-05 要在生活阳台东南角加个小洗手盆。可行性研究给出两个贴法（A 贴南墙 w_balc_south 北脸朝北 / B 贴东隔断 w_vrv_east 西脸朝西），业主裁定走 A、不设镜子。已落模型：柜体 balcony.basin 复用 vanity 配方 0.45×0.35×0.80（台面 0.84、盆沿 0.92，低于客卫北窗窗台 1.36 不挡窗），东端顶东隔断；龙头 1.05 与墙排 0.50 两点挂 w_balc_south；给水 water-balcony-basin 与洗衣机给水共段引入、冷水单管；墙排 drain-balcony-basin-to-riser 正交穿客卫北墙接 DN110 立管 0.502m（两步关系步，立管实测回写后自动跟随）。穿墙声明 159→161、路线 145→147。SKU 未选（COST-150-14 金额待询价）；墙体材质、立管实位、门合页侧三项待现场核实。
+  - dir: render-presentation-upgrade-20261205
+    topic: render
+    review_state: implemented_runtime_review_pending
+    supersedes: none
+    external_refs: 2
+    note: 业主 2026-12-05 对照 SketchUp 出图裁定现渲染「精度与质感差好多」，批准表现层升级，并废止 style-guide「不追求照片级渲染」对渲染层的约束（对设计决策流程的约束不变）。四路由 step-5-preview 落地、独立验收人同机位复拍复量：光照 / 遮蔽 / 轮廓线（A）、正交俯视 1.30 m 剖切（B）、主角家具几何细节（C2）、程序化表面细节（C1），全部合入集成分支 feat/render-presentation（未推送、未开 PR）。不改任何模型配置。已知缺口：画面上不足 1 像素的薄棱（薄板顶边、门框立边、柜门缝）轮廓线仍是虚线；真机帧率未测；俯视默认态隐藏高位暖通表现实体是验收人代定、业主未裁定。
