@@ -19,7 +19,7 @@ const CABINET_ROLES: Record<string, FurnitureSurfaceRule> = {
 };
 
 const CABINET_TYPES = new Set([
-  'cabinet_base', 'cabinet_wall', 'kitchen_cabinet_run', 'kitchen_countertop_bridge',
+  'cabinet_base', 'kitchen_cabinet_run', 'kitchen_countertop_bridge',
   'entry_half_height_cabinet', 'garden_entry_station',
   'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south',
   'master_hot_season_low_dresser', 'master_north_wall_wardrobe_950',
@@ -37,7 +37,6 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
     upholstery: { process: 'fabric', normalScale: 0.34 },
     hardware: { process: 'metal', normalScale: 0.14 },
   },
-  chair: { hardware: { process: 'metal', normalScale: 0.14 } },
   stool_round: {
     upholstery: { process: 'fabric', normalScale: 0.34 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
@@ -55,19 +54,15 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
     countertop: { process: 'wood', normalScale: 0.26 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
   },
-  countertop_quartz: { countertop: { process: 'stone', normalScale: 0.2 } },
   bed_180: {
     frame: { process: 'wood', normalScale: 0.24 },
     upholstery: { process: 'fabric', normalScale: 0.32 },
   },
-  mattress_150: { upholstery: { process: 'fabric', normalScale: 0.3 } },
-  mattress_180: { upholstery: { process: 'fabric', normalScale: 0.3 } },
   floor_lamp: { fixture_metal: { process: 'metal', normalScale: 0.16 } },
   gas_stove: {
     fixture_metal: { process: 'metal', normalScale: 0.14 },
     hardware: { process: 'metal', normalScale: 0.14 },
   },
-  faucet: { hardware: { process: 'metal', normalScale: 0.16 } },
   water_heater: { fixture_metal: { process: 'metal', normalScale: 0.16 } },
   towel_set: { fabric: { process: 'fabric', normalScale: 0.3 } },
 };
