@@ -56,6 +56,18 @@ function makeRenderer() {
 }
 
 describe('SceneGBufferPass', () => {
+  it('法线/深度目标启用 4× MSAA，保留 nearest 并解析深度', () => {
+    const { pass } = makeRenderer();
+    expect(pass.normalRenderTarget.samples).toBe(4);
+    expect(pass.normalRenderTarget.resolveDepthBuffer).toBe(true);
+    expect(pass.normalRenderTarget.texture.minFilter).toBe(THREE.NearestFilter);
+    expect(pass.normalRenderTarget.texture.magFilter).toBe(THREE.NearestFilter);
+    expect(pass.depthTexture.minFilter).toBe(THREE.NearestFilter);
+    expect(pass.depthTexture.magFilter).toBe(THREE.NearestFilter);
+    expect(pass.depthTexture.format).toBe(THREE.DepthFormat);
+    expect(pass.depthTexture.type).toBe(THREE.UnsignedIntType);
+  });
+
   it('只收录 exportRoot 与 platform；玻璃走独立 mask，不进法线/深度', () => {
     const fixture = makeRenderer();
     fixture.pass.render(fixture.renderer);

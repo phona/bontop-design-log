@@ -1,11 +1,15 @@
 import {
   Camera,
   Color,
+  Matrix4,
+  NearestFilter,
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
+  RGBAFormat,
   Scene,
   ShaderMaterial,
+  UnsignedByteType,
   Vector2,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -21,6 +25,7 @@ import { SceneGBufferPass } from './SceneGBufferPass.js';
 import {
   applyAoFragmentShader,
   fullscreenVertexShader,
+  outlineEdgeFragmentShader,
   outlineFragmentShader,
 } from './shaders.js';
 
@@ -62,23 +67,43 @@ class ApplyAoPass extends Pass {
 
 class OutlinePass extends Pass {
   readonly material: ShaderMaterial;
+  readonly edgeMaterial: ShaderMaterial;
   private readonly fsQuad: FullScreenQuad;
+  private readonly edgeFsQuad: FullScreenQuad;
+  private readonly edgeRenderTarget: WebGLRenderTarget;
   private camera: PerspectiveCamera | OrthographicCamera;
-  private readonly gbuffer: SceneGBufferPass;
 
   constructor(camera: PerspectiveCamera | OrthographicCamera, gbuffer: SceneGBufferPass) {
     super();
     this.camera = camera;
-    this.gbuffer = gbuffer;
-    this.material = new ShaderMaterial({
+    this.edgeRenderTarget = new WebGLRenderTarget(1, 1, {
+      minFilter: NearestFilter,
+      magFilter: NearestFilter,
+      type: UnsignedByteType,
+      format: RGBAFormat,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+    this.edgeRenderTarget.texture.name = 'RenderPost.outlineEdge';
+    this.edgeMaterial = new ShaderMaterial({
       uniforms: {
-        tDiffuse: { value: null },
         tNormal: { value: gbuffer.normalRenderTarget.texture },
         tDepth: { value: gbuffer.depthTexture },
         tGlassMask: { value: gbuffer.glassMaskRenderTarget.texture },
         uResolution: { value: new Vector2(1, 1) },
-        uNear: { value: camera.near },
-        uFar: { value: camera.far },
+        uProjectionInverse: { value: new Matrix4() },
+      },
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: outlineEdgeFragmentShader,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.edgeFsQuad = new FullScreenQuad(this.edgeMaterial);
+    this.material = new ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        tEdge: { value: this.edgeRenderTarget.texture },
+        uResolution: { value: new Vector2(1, 1) },
         uColor: { value: new Color('#2b2f33') },
         uOpacity: { value: 0.82 },
         uBlackFloor: { value: 0.04 },
@@ -93,23 +118,28 @@ class OutlinePass extends Pass {
 
   setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
     this.camera = camera;
-    this.material.uniforms.uNear.value = camera.near;
-    this.material.uniforms.uFar.value = camera.far;
+    this.edgeMaterial.uniforms.uProjectionInverse.value.copy(camera.projectionMatrixInverse);
   }
 
   render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
+    this.edgeMaterial.uniforms.uProjectionInverse.value.copy(this.camera.projectionMatrixInverse);
+    renderer.setRenderTarget(this.edgeRenderTarget);
+    this.edgeFsQuad.render(renderer);
     this.material.uniforms.tDiffuse.value = readBuffer.texture;
-    this.material.uniforms.uNear.value = this.camera.near;
-    this.material.uniforms.uFar.value = this.camera.far;
     renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
     this.fsQuad.render(renderer);
   }
 
   setSize(width: number, height: number): void {
+    this.edgeRenderTarget.setSize(width, height);
+    this.edgeMaterial.uniforms.uResolution.value.set(width, height);
     this.material.uniforms.uResolution.value.set(width, height);
   }
 
   dispose(): void {
+    this.edgeRenderTarget.dispose();
+    this.edgeMaterial.dispose();
+    this.edgeFsQuad.dispose();
     this.material.dispose();
     this.fsQuad.dispose();
   }
@@ -124,7 +154,7 @@ export interface RenderPostPipelineOptions {
   glassMeshes: () => Object3D[];
 }
 
-/** On-demand RenderPass → G-buffer → two-scale GTAO → outline → OutputPass → FXAA. */
+/** On-demand RenderPass → G-buffer → two-scale GTAO → AO 合成 → FXAA → outline → OutputPass. */
 export class RenderPostPipeline {
   private readonly composer: EffectComposer;
   private readonly renderPass: RenderPass;
@@ -161,6 +191,7 @@ export class RenderPostPipeline {
       includedRoots,
       includedObjectTypes,
       glassMeshes,
+      samples,
     );
     this.contactAoPass = this.createAoPass(scene, camera, width, height, {
       radius: 0.28,
@@ -195,9 +226,9 @@ export class RenderPostPipeline {
     this.composer.addPass(this.contactAoPass);
     this.composer.addPass(this.broadAoPass);
     this.composer.addPass(this.applyAoPass);
+    this.composer.addPass(this.fxaaPass);
     this.composer.addPass(this.outlinePass);
     this.composer.addPass(this.outputPass);
-    this.composer.addPass(this.fxaaPass);
     this.updateFxaaResolution(size.x, size.y, pixelRatio);
   }
 
