@@ -2937,6 +2937,17 @@ export class HouseScene implements SceneApi {
 
   setCameraTarget(targetId: string) {
     const r = this.rooms[targetId];
+    if (this.isTopDown()) {
+      if (r) {
+        this.frameTopDown(r.x - r.width / 2, r.x + r.width / 2, r.z - r.depth / 2, r.z + r.depth / 2);
+        return;
+      }
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        this.frameTopDown(target.x - 2.5, target.x + 2.5, target.z - 2.5, target.z + 2.5);
+        return;
+      }
+    }
     if (r) {
       const target = new THREE.Vector3(r.x, 0, r.z);
       const camPos = new THREE.Vector3(r.x + 6, 8, r.z + 8);

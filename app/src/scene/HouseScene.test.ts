@@ -1652,6 +1652,12 @@ describe('HouseScene', () => {
     };
     await scene.buildFromCatalog(projectData);
     expect(() => scene.setCameraTarget('test_room')).not.toThrow();
+
+    scene.frameTopDown(0, 10, 0, 10);
+    scene.setCameraTarget('test_room');
+    expect((scene.activeCamera as THREE.OrthographicCamera).isOrthographicCamera).toBe(true);
+    expect(scene.activeCamera.position.x).toBeCloseTo(5);
+    expect(scene.activeCamera.position.z).toBeCloseTo(5);
   });
 
   it('targets HVAC equipment through the entity index after batching removes the source mesh', () => {
