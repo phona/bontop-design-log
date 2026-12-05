@@ -290,6 +290,8 @@ export class HouseScene implements SceneApi {
   private planCutMeshMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private planCutMaterialSnapshots = new Map<THREE.Material, { clippingPlanes: THREE.Plane[] | null; clipShadows: boolean }>();
   private planCutHiddenObjects = new Map<THREE.Object3D, boolean>();
+  private planCutHvacUnits = new Map<THREE.Object3D, { bounds: THREE.Box3; visible: boolean }>();
+  private planCutHvacHidden = new Set<THREE.Object3D>();
   private planCutCameraLayers = new Map<THREE.Camera, number>();
   private planCutFillMaterials: Array<THREE.MeshBasicMaterial | THREE.LineBasicMaterial> = [];
   private readonly ORBIT_POSITION = new THREE.Vector3(7.4, 14, 19.2);
@@ -857,6 +859,7 @@ export class HouseScene implements SceneApi {
       if (!this.planCutCameraLayers.has(camera)) this.planCutCameraLayers.set(camera, camera.layers.mask);
       camera.layers.enable(PLAN_CUT_LAYER);
     }
+    this.syncPlanCutHvacVisibility();
   }
 
   private isPlanCutProtected(object: THREE.Object3D): boolean {
@@ -871,6 +874,34 @@ export class HouseScene implements SceneApi {
     for (const mesh of this.planCutMeshes) this.syncPlanCutMeshMaterial(mesh);
     // 灯光系统会在日间/夜间同步时重写 visual.visible；俯视态每帧重新守住隐藏快照。
     for (const object of this.planCutHiddenObjects.keys()) object.visible = false;
+    this.syncPlanCutHvacVisibility();
+  }
+
+  /**
+   * 俯视默认态隐藏剖切面以上的暖通表现实体；显式空调设备/机电总览打开时恢复。
+   * 合批 unit 走 SceneBatcher 桥接，未合批 LineSegments 随 unit.visible 一起隐藏。
+   */
+  private syncPlanCutHvacVisibility(forceRestore = false): void {
+    if (!this.planCutHvacUnits?.size) return;
+    const hideForPlan = !forceRestore
+      && this.planCutActive
+      && this.hvacRenderer?.isCoordinationVisible() !== true
+      && !this.mepOverviewState;
+    for (const [unit, snapshot] of this.planCutHvacUnits) {
+      const shouldHide = hideForPlan && snapshot.bounds.min.y >= PLAN_CUT_HEIGHT_Y;
+      if (shouldHide) {
+        if (this.planCutHvacHidden.has(unit)) continue;
+        this.batcher.setUnitVisible(unit, false);
+        unit.visible = false;
+        this.planCutHvacHidden.add(unit);
+        continue;
+      }
+      if (!this.planCutHvacHidden.delete(unit)) continue;
+      const objectId = String(unit.userData?.objectId ?? '');
+      const visible = this.accessPanelOpen.has(objectId) ? false : snapshot.visible;
+      this.batcher.setUnitVisible(unit, visible);
+      unit.visible = visible;
+    }
   }
 
   private syncPlanCutMeshMaterial(mesh: THREE.Mesh): void {
@@ -983,6 +1014,7 @@ export class HouseScene implements SceneApi {
 
   private restorePlanCut(): void {
     if (!this.planCutActive) return;
+    this.syncPlanCutHvacVisibility(true);
     for (const [object, visible] of this.planCutHiddenObjects) object.visible = visible;
     for (const [material, snapshot] of this.planCutMaterialSnapshots) {
       material.clippingPlanes = snapshot.clippingPlanes;
@@ -992,6 +1024,7 @@ export class HouseScene implements SceneApi {
     for (const [camera, mask] of this.planCutCameraLayers) camera.layers.mask = mask;
     this.planCutRoot.visible = false;
     this.planCutHiddenObjects.clear();
+    this.planCutHvacHidden.clear();
     this.planCutMaterialSnapshots.clear();
     this.planCutMeshMaterials.clear();
     this.planCutCameraLayers.clear();
@@ -1026,6 +1059,7 @@ export class HouseScene implements SceneApi {
     });
     try {
     this.restorePlanCut();
+    this.planCutHvacUnits.clear();
     this.clearPlanCutOverlay();
     this.clearRoot(this.exportRoot);
     this.clearRoot(this.builderViewRoot);
@@ -1301,7 +1335,17 @@ export class HouseScene implements SceneApi {
   private batchHvacEntities(): void {
     const hvacGroup = this.exportRoot.children.find((child) => child.name === 'HVAC_CONFIRMED_ENTITIES');
     if (!hvacGroup) return;
-    this.batcher.batchScope('hvac', [...hvacGroup.children], hvacGroup);
+    const units = [...hvacGroup.children];
+    this.planCutHvacHidden.clear();
+    this.planCutHvacUnits.clear();
+    for (const unit of units) {
+      if (typeof (unit as { updateWorldMatrix?: unknown }).updateWorldMatrix !== 'function') continue;
+      unit.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(unit);
+      if (!bounds.isEmpty()) this.planCutHvacUnits.set(unit, { bounds, visible: unit.visible });
+    }
+    this.batcher.batchScope('hvac', units, hvacGroup);
+    this.syncPlanCutHvacVisibility();
   }
 
   // 玻璃快路径（transparent+opacity）下 alpha 混合对绘制顺序敏感：three.js 默认按物体中心
@@ -1365,6 +1409,8 @@ export class HouseScene implements SceneApi {
     this.hvacRenderer.clear();
     this.batcher.clearScope('hvac');
     this.clearRoot(this.exportRoot, (object) => object.name === 'HVAC_CONFIRMED_ENTITIES');
+    this.planCutHvacUnits.clear();
+    this.planCutHvacHidden.clear();
     this.hvacEntityIndex = { equipment: new Map(), terminals: new Map(), all: new Map() };
     this.hvacProjection = undefined;
     this.hvacExpectedExportIds = [];
@@ -1389,6 +1435,7 @@ export class HouseScene implements SceneApi {
       this.hvacCeilingState = undefined;
       if (ceilings.length > 0) this.setCeilingVisible(state.visible, state.opacity);
     }
+    this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
 
@@ -2409,6 +2456,7 @@ export class HouseScene implements SceneApi {
         this.setElectricalTopologyVisible(state.electricalTopology);
       }
     }
+    this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
 
