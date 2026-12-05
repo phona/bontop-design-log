@@ -1,5 +1,6 @@
 import {
   Color,
+  Matrix4,
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
@@ -76,8 +77,7 @@ class OutlinePass extends Pass {
         tDepth: { value: gbuffer.depthTexture },
         tGlassMask: { value: gbuffer.glassMaskRenderTarget.texture },
         uResolution: { value: new Vector2(1, 1) },
-        uNear: { value: camera.near },
-        uFar: { value: camera.far },
+        uProjectionInverse: { value: new Matrix4() },
         uColor: { value: new Color('#2b2f33') },
         uOpacity: { value: 0.82 },
         uBlackFloor: { value: 0.04 },
@@ -92,14 +92,12 @@ class OutlinePass extends Pass {
 
   setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
     this.camera = camera;
-    this.material.uniforms.uNear.value = camera.near;
-    this.material.uniforms.uFar.value = camera.far;
+    this.material.uniforms.uProjectionInverse.value.copy(camera.projectionMatrixInverse);
   }
 
   render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
     this.material.uniforms.tDiffuse.value = readBuffer.texture;
-    this.material.uniforms.uNear.value = this.camera.near;
-    this.material.uniforms.uFar.value = this.camera.far;
+    this.material.uniforms.uProjectionInverse.value.copy(this.camera.projectionMatrixInverse);
     renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
     this.fsQuad.render(renderer);
   }
@@ -123,7 +121,7 @@ export interface RenderPostPipelineOptions {
   glassMeshes: () => Object3D[];
 }
 
-/** On-demand RenderPass → G-buffer → two-scale GTAO → outline → OutputPass → FXAA. */
+/** On-demand RenderPass → G-buffer → two-scale GTAO → AO 合成 → FXAA → outline → OutputPass. */
 export class RenderPostPipeline {
   private readonly composer: EffectComposer;
   private readonly renderPass: RenderPass;
@@ -134,10 +132,12 @@ export class RenderPostPipeline {
   private readonly outlinePass: OutlinePass;
   private readonly outputPass: OutputPass;
   private readonly fxaaPass: ShaderPass;
+  private camera: PerspectiveCamera | OrthographicCamera;
   private aoEnabled = true;
 
   constructor(options: RenderPostPipelineOptions) {
     const { scene, camera, renderer, includedRoots, includedObjectTypes, glassMeshes } = options;
+    this.camera = camera;
     const size = renderer.getSize(new Vector2());
     const pixelRatio = renderer.getPixelRatio();
     const width = Math.max(1, Math.round(size.x * pixelRatio));
@@ -158,6 +158,7 @@ export class RenderPostPipeline {
       includedRoots,
       includedObjectTypes,
       glassMeshes,
+      samples,
     );
     this.contactAoPass = this.createAoPass(scene, camera, width, height, {
       radius: 0.28,
@@ -192,9 +193,9 @@ export class RenderPostPipeline {
     this.composer.addPass(this.contactAoPass);
     this.composer.addPass(this.broadAoPass);
     this.composer.addPass(this.applyAoPass);
+    this.composer.addPass(this.fxaaPass);
     this.composer.addPass(this.outlinePass);
     this.composer.addPass(this.outputPass);
-    this.composer.addPass(this.fxaaPass);
     this.updateFxaaResolution(size.x, size.y, pixelRatio);
   }
 
@@ -225,13 +226,20 @@ export class RenderPostPipeline {
   }
 
   setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
+    const cameraChanged = this.camera !== camera;
+    this.camera = camera;
     this.renderPass.camera = camera;
     this.gbufferPass.setCamera(camera);
     for (const pass of [this.contactAoPass, this.broadAoPass]) {
       pass.camera = camera;
-      pass.gtaoMaterial.defines.PERSPECTIVE_CAMERA = (camera as PerspectiveCamera).isPerspectiveCamera === true ? 1 : 0;
-      pass.gtaoMaterial.needsUpdate = true;
-      pass.setSize(pass.width, pass.height);
+      pass.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy(camera.projectionMatrix);
+      pass.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
+      pass.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
+      if (cameraChanged) {
+        pass.gtaoMaterial.defines.PERSPECTIVE_CAMERA = (camera as PerspectiveCamera).isPerspectiveCamera === true ? 1 : 0;
+        pass.gtaoMaterial.needsUpdate = true;
+        pass.setSize(pass.width, pass.height);
+      }
     }
     this.outlinePass.setCamera(camera);
   }

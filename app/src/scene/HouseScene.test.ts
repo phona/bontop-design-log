@@ -193,8 +193,9 @@ vi.mock('../render/EnvironmentManager.js', () => ({
 
 vi.mock('../render/post/RenderPostPipeline.js', () => ({
   RenderPostPipeline: class {
-    static instances: Array<{ render: ReturnType<typeof vi.fn>; setAoEnabled: ReturnType<typeof vi.fn>; setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> = [];
+    static instances: Array<{ render: ReturnType<typeof vi.fn>; setCamera: ReturnType<typeof vi.fn>; setAoEnabled: ReturnType<typeof vi.fn>; setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> = [];
     render = vi.fn();
+    setCamera = vi.fn();
     setAoEnabled = vi.fn();
     setSize = vi.fn();
     dispose = vi.fn();
@@ -829,7 +830,8 @@ describe('HouseScene', () => {
     const scene = new HouseScene(canvas);
     expect(scene.getRenderQuality()).toBe('enhanced');
     scene.render();
-    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ render: ReturnType<typeof vi.fn> }> }).instances[0];
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ render: ReturnType<typeof vi.fn>; setCamera: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setCamera).toHaveBeenCalledWith(scene.getCamera());
     expect(pipeline.render).toHaveBeenCalledTimes(1);
     expect(scene.renderer.render).not.toHaveBeenCalled();
 

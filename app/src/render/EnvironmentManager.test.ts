@@ -95,6 +95,10 @@ describe('EnvironmentManager', () => {
     return addedObjects(scene).find((o) => o instanceof THREE.DirectionalLight && !o.castShadow)!;
   }
 
+  function findBounceLights(scene: THREE.Scene) {
+    return addedObjects(scene).filter((o) => o instanceof THREE.DirectionalLight && !o.castShadow).slice(1);
+  }
+
   it('setup: 阴影贴图改为按需更新', () => {
     const { renderer } = makeManager();
     expect(renderer.shadowMap.autoUpdate).toBe(false);
@@ -112,15 +116,16 @@ describe('EnvironmentManager', () => {
     const bottom = texture.data[bottomOffset] + texture.data[bottomOffset + 1] + texture.data[bottomOffset + 2];
     expect(top).toBeGreaterThan(bottom * 2);
     expect(scene.environment).not.toBeNull();
-    expect(scene.environmentIntensity).toBe(1.25);
+    expect(scene.environmentIntensity).toBe(1.1);
   });
 
-  it('静态预设：太阳为主，环境/半球补光，均匀环境光显著降低', () => {
+  it('静态预设：太阳为主，环境/半球与双向补光', () => {
     const { scene } = makeManager();
-    expect(findDirLight(scene).intensity).toBe(2.8);
-    expect(findAmbientLight(scene).intensity).toBe(0.06);
-    expect(findHemisphereLight(scene).intensity).toBe(0.32);
-    expect(findFillLight(scene).intensity).toBe(0.12);
+    expect(findDirLight(scene).intensity).toBe(3.4);
+    expect(findAmbientLight(scene).intensity).toBe(0.08);
+    expect(findHemisphereLight(scene).intensity).toBe(0.45);
+    expect(findFillLight(scene).intensity).toBe(0.8);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.65, 1.2]);
   });
 
   it('日照开启：白天主光可见，位置在太阳方向 × 60', () => {
@@ -139,7 +144,7 @@ describe('EnvironmentManager', () => {
     expect(dirLight.position.z).toBeCloseTo(42.4264, 1);
     expect(dirLight.intensity).toBeCloseTo(0.3 + 0.7 * Math.sin(Math.PI / 4), 4);
     expect(findAmbientLight(scene).intensity).toBeCloseTo(0.55 * 0.18, 6);
-    expect(findHemisphereLight(scene).intensity).toBeCloseTo(0.32 * dirLight.intensity, 6);
+    expect(findHemisphereLight(scene).intensity).toBeCloseTo(0.45 * dirLight.intensity, 6);
     expect((scene.background as unknown as { hex: string }).hex).toBe('#1a1a20');
     expect(renderer.shadowMap.needsUpdate).toBe(true);
   });
@@ -179,6 +184,7 @@ describe('EnvironmentManager', () => {
     expect(findAmbientLight(scene).intensity).toBe(0);
     expect(findHemisphereLight(scene).intensity).toBe(0);
     expect(findFillLight(scene).intensity).toBe(0);
+    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
   });
@@ -194,13 +200,14 @@ describe('EnvironmentManager', () => {
     expect(findAmbientLight(scene).intensity).toBe(0);
     expect(findHemisphereLight(scene).intensity).toBe(0);
     expect(findFillLight(scene).intensity).toBe(0);
+    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
 
     mgr.setSolarState({ altitudeDeg: 45, azimuthDeg: 180 });
     expect(dirLight.visible).toBe(true);
-    expect(dirLight.intensity).toBe(2.8);
-    expect(findAmbientLight(scene).intensity).toBe(0.06);
+    expect(dirLight.intensity).toBe(3.4);
+    expect(findAmbientLight(scene).intensity).toBe(0.08);
 
     mgr.setInteriorOnlyNightPreview(true);
     expect(dirLight.visible).toBe(false);
@@ -208,10 +215,11 @@ describe('EnvironmentManager', () => {
     expect(findAmbientLight(scene).intensity).toBe(0);
     expect(findHemisphereLight(scene).intensity).toBe(0);
     expect(findFillLight(scene).intensity).toBe(0);
+    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
     expect(scene.environment).toBeNull();
     mgr.setInteriorOnlyNightPreview(false);
     expect(dirLight.visible).toBe(true);
-    expect(dirLight.intensity).toBe(2.8);
+    expect(dirLight.intensity).toBe(3.4);
   });
 
   it('关闭日照：恢复静态预设', () => {
@@ -222,12 +230,12 @@ describe('EnvironmentManager', () => {
 
     const dirLight = findDirLight(scene);
     expect(dirLight.visible).toBe(true);
-    expect(dirLight.intensity).toBe(2.8);
+    expect(dirLight.intensity).toBe(3.4);
     expect(dirLight.position.x).toBe(12);
     expect(dirLight.position.y).toBe(20);
-    expect(dirLight.position.z).toBe(8);
-    expect(findAmbientLight(scene).intensity).toBe(0.06);
-    expect(findHemisphereLight(scene).intensity).toBe(0.32);
+    expect(dirLight.position.z).toBe(-8);
+    expect(findAmbientLight(scene).intensity).toBe(0.08);
+    expect(findHemisphereLight(scene).intensity).toBe(0.45);
     expect((scene.background as unknown as { hex: string }).hex).toBe('#1a1a20');
   });
 

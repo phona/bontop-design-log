@@ -30,20 +30,46 @@ vi.mock('three/examples/jsm/postprocessing/EffectComposer.js', () => ({
 }));
 
 vi.mock('three/examples/jsm/postprocessing/RenderPass.js', () => ({
-  RenderPass: class { kind = 'render'; setSize = vi.fn(); },
+  RenderPass: class {
+    kind = 'render';
+    camera: unknown = null;
+    setSize = vi.fn();
+  },
 }));
 
 vi.mock('three/examples/jsm/postprocessing/GTAOPass.js', () => ({
   GTAOPass: class {
-    static OUTPUT = { Denoise: 5 };
+    static OUTPUT = { Denoise: 5, Off: 0 };
     kind = 'gtao';
     enabled = true;
     output = 0;
+    camera: unknown;
+    width: number;
+    height: number;
+    gtaoMap = {};
+    gtaoMaterial = {
+      defines: { PERSPECTIVE_CAMERA: 1 },
+      uniforms: {
+        cameraProjectionMatrix: { value: { copy: vi.fn() } },
+        cameraProjectionMatrixInverse: { value: { copy: vi.fn() } },
+      },
+      needsUpdate: false,
+    };
+    pdMaterial = {
+      uniforms: {
+        cameraProjectionMatrixInverse: { value: { copy: vi.fn() } },
+      },
+    };
     setGBuffer = vi.fn();
     updateGtaoMaterial = vi.fn();
     updatePdMaterial = vi.fn();
     setSize = vi.fn();
     dispose = vi.fn();
+    constructor(_scene: unknown, camera: unknown, width: number, height: number) {
+      this.camera = camera;
+      this.width = width;
+      this.height = height;
+    }
   },
 }));
 
@@ -52,6 +78,7 @@ vi.mock('three/examples/jsm/postprocessing/OutputPass.js', () => ({
 }));
 
 import { RenderPostPipeline } from './RenderPostPipeline.js';
+import { outlineFragmentShader } from './shaders.js';
 
 function makePipeline(maxSamples = 4) {
   const scene = new THREE.Scene();
@@ -72,48 +99,119 @@ function makePipeline(maxSamples = 4) {
     includedObjectTypes: ['platform'],
     glassMeshes: () => [],
   });
-  return { pipeline, composer: composerMocks.instances.at(-1)! };
+  return { pipeline, composer: composerMocks.instances.at(-1)!, camera };
 }
+
+type MockGtaoPass = {
+  camera: unknown;
+  gtaoMaterial: {
+    defines: { PERSPECTIVE_CAMERA: number };
+    uniforms: {
+      cameraProjectionMatrix: { value: { copy: ReturnType<typeof vi.fn> } };
+      cameraProjectionMatrixInverse: { value: { copy: ReturnType<typeof vi.fn> } };
+    };
+    needsUpdate: boolean;
+  };
+  pdMaterial: {
+    uniforms: { cameraProjectionMatrixInverse: { value: { copy: ReturnType<typeof vi.fn> } } };
+  };
+  setSize: ReturnType<typeof vi.fn>;
+};
+
+type OutlineMaterial = {
+  uniforms: { uProjectionInverse: { value: THREE.Matrix4 } };
+};
 
 describe('RenderPostPipeline', () => {
   beforeEach(() => {
     composerMocks.instances.length = 0;
   });
 
-  it('pass 顺序为 Render → G-buffer → GTAO → AO 合成 → 轮廓线 → Output', () => {
+  it('pass 顺序为 Render → G-buffer → 双尺度 GTAO → AO 合成 → FXAA → 轮廓线 → Output', () => {
     const { composer } = makePipeline();
     expect((composer.passes as Array<{ kind?: string; constructor: { name: string } }>).map((pass) => pass.kind ?? pass.constructor.name)).toEqual([
       'render',
       'SceneGBufferPass',
       'gtao',
+      'gtao',
       'ApplyAoPass',
+      'ShaderPass',
       'OutlinePass',
       'output',
     ]);
   });
 
-  it('合成目标启用 MSAA，像素比与尺寸同步', () => {
+  it('合成与 G-buffer 目标启用 MSAA，FXAA 像素比与尺寸同步', () => {
     const { pipeline, composer } = makePipeline(2);
     expect(composer.renderTarget1.samples).toBe(2);
     expect(composer.renderTarget2.samples).toBe(2);
+    const gbuffer = composer.passes[1] as { normalRenderTarget: { samples: number } };
+    expect(gbuffer.normalRenderTarget.samples).toBe(2);
     expect(composer.setPixelRatio).toHaveBeenCalledWith(2);
     expect(composer.setSize).toHaveBeenCalledWith(800, 500);
+
+    const fxaa = composer.passes[5] as { material: { uniforms: { resolution: { value: THREE.Vector2 } } } };
+    expect(fxaa.material.uniforms.resolution.value.x).toBeCloseTo(1 / 1600);
+    expect(fxaa.material.uniforms.resolution.value.y).toBeCloseTo(1 / 1000);
     pipeline.setSize(1000, 600, 1.5);
     expect(composer.setPixelRatio).toHaveBeenLastCalledWith(1.5);
     expect(composer.setSize).toHaveBeenLastCalledWith(1000, 600);
+    expect(fxaa.material.uniforms.resolution.value.x).toBeCloseTo(1 / 1500);
+    expect(fxaa.material.uniforms.resolution.value.y).toBeCloseTo(1 / 900);
   });
 
-  it('关闭 AO 只停 GTAO 与合成，G-buffer 和轮廓线继续运行', () => {
+  it('setCamera 同步 Render/G-buffer/GTAO/轮廓线投影，同相机改投影不重编译 GTAO', () => {
     const { pipeline, composer } = makePipeline();
-    const [, gbuffer, gtao, applyAo, outline] = composer.passes as Array<{ enabled: boolean }>;
+    const ortho = new THREE.OrthographicCamera(-4, 4, 3, -3, 0.1, 50);
+    ortho.updateProjectionMatrix();
+    pipeline.setCamera(ortho);
+
+    const render = composer.passes[0] as { camera: unknown };
+    const contact = composer.passes[2] as MockGtaoPass;
+    const broad = composer.passes[3] as MockGtaoPass;
+    const outline = composer.passes[6] as { material: OutlineMaterial };
+    expect(render.camera).toBe(ortho);
+    expect(contact.camera).toBe(ortho);
+    expect(broad.camera).toBe(ortho);
+    expect(contact.gtaoMaterial.defines.PERSPECTIVE_CAMERA).toBe(0);
+    expect(contact.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy).toHaveBeenCalledWith(ortho.projectionMatrix);
+    expect(contact.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy).toHaveBeenCalledWith(ortho.projectionMatrixInverse);
+    expect(contact.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy).toHaveBeenCalledWith(ortho.projectionMatrixInverse);
+    expect(outline.material.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
+
+    const setSizeCalls = contact.setSize.mock.calls.length;
+    ortho.zoom = 2;
+    ortho.updateProjectionMatrix();
+    pipeline.setCamera(ortho);
+    expect(contact.setSize).toHaveBeenCalledTimes(setSizeCalls);
+    expect(outline.material.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
+  });
+
+  it('轮廓线使用平面预测深度边与法线折痕边，不含纵向续线循环', () => {
+    expect(outlineFragmentShader).toContain('uniform mat4 uProjectionInverse');
+    expect(outlineFragmentShader).toContain('float planeEdge(vec2 uvC, vec2 uvN, vec3 Nc)');
+    expect(outlineFragmentShader).toContain('vec3 pred = Pn * (dot(Nc, Pc) / denom);');
+    expect(outlineFragmentShader).toContain('smoothstep(0.30, 0.60, normalDelta)');
+    expect(outlineFragmentShader).toContain('0.7 * edgeAt');
+    expect(outlineFragmentShader).toContain('smoothstep(0.35, 0.75, edge)');
+    expect(outlineFragmentShader).toContain('if (glass > 0.5) return crease;');
+    expect(outlineFragmentShader).not.toContain('for (');
+    expect(outlineFragmentShader).not.toContain('relative');
+  });
+
+  it('关闭 AO 只停双尺度 GTAO 与合成，G-buffer 和轮廓线继续运行', () => {
+    const { pipeline, composer } = makePipeline();
+    const [, gbuffer, contactGtao, broadGtao, applyAo, , outline] = composer.passes as Array<{ enabled: boolean }>;
     pipeline.setAoEnabled(false);
-    expect(gtao.enabled).toBe(false);
+    expect(contactGtao.enabled).toBe(false);
+    expect(broadGtao.enabled).toBe(false);
     expect(applyAo.enabled).toBe(false);
     expect(gbuffer.enabled).toBe(true);
     expect(outline.enabled).toBe(true);
     expect(pipeline.isAoEnabled()).toBe(false);
     pipeline.setAoEnabled(true);
-    expect(gtao.enabled).toBe(true);
+    expect(contactGtao.enabled).toBe(true);
+    expect(broadGtao.enabled).toBe(true);
     expect(applyAo.enabled).toBe(true);
   });
 

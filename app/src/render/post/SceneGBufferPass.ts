@@ -1,6 +1,6 @@
 import {
   Color,
-  DepthStencilFormat,
+  DepthFormat,
   DoubleSide,
   HalfFloatType,
   MeshBasicMaterial,
@@ -11,7 +11,7 @@ import {
   Object3D,
   RGBAFormat,
   UnsignedByteType,
-  UnsignedInt248Type,
+  UnsignedIntType,
   WebGLRenderer,
   WebGLRenderTarget,
   DepthTexture,
@@ -46,6 +46,7 @@ export class SceneGBufferPass extends Pass {
     includedRoots: Object3D[],
     includedObjectTypes: string[],
     glassMeshes: () => Object3D[],
+    samples = 4,
   ) {
     super();
     this.needsSwap = false;
@@ -55,13 +56,15 @@ export class SceneGBufferPass extends Pass {
     this.includedObjectTypes = new Set(includedObjectTypes);
     this.glassMeshes = glassMeshes;
 
-    this.depthTexture = new DepthTexture(width, height, UnsignedInt248Type);
-    this.depthTexture.format = DepthStencilFormat;
+    this.depthTexture = new DepthTexture(width, height, UnsignedIntType);
+    this.depthTexture.format = DepthFormat;
     this.normalRenderTarget = new WebGLRenderTarget(width, height, {
       minFilter: NearestFilter,
       magFilter: NearestFilter,
       type: HalfFloatType,
       depthTexture: this.depthTexture,
+      samples,
+      resolveDepthBuffer: true,
     });
     this.normalRenderTarget.texture.name = 'RenderPost.normal';
     this.glassMaskRenderTarget = new WebGLRenderTarget(width, height, {

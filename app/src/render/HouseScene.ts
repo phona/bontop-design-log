@@ -3615,7 +3615,9 @@ export class HouseScene implements SceneApi {
   renderFrame(): void {
     this.updateCompassLabels();
     if (this.renderQuality === 'enhanced') {
-      this.ensurePostPipeline().render();
+      const pipeline = this.ensurePostPipeline();
+      pipeline.setCamera(this.camera);
+      pipeline.render();
     } else {
       this.renderer.render(this.scene, this.camera);
     }
