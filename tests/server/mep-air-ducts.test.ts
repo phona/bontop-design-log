@@ -432,7 +432,7 @@ function dxfLabel(id: string): string {
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 147); // 2026-12-05 迭代 balcony-basin 阳台洗手盆一给一排 +2，145→147 // 2026-12-04 厨房墙插专线新增 5 条路由
+  assert.equal(report.total, 158); // 2026-12-05 飘窗补光新增 11 条照明路由，147→158
   assert.equal(report.unresolved, 0);
   for (const id of MIGRATED_IDS) {
     const entry = routeOf(report, id);

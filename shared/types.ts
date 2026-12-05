@@ -1477,6 +1477,15 @@ export interface ElectricalPoint {
   face_offset?: number;
   /** 家具挂载定位来源（issue #98 S2 真挂载：位置 = 宿主脸 + along + face_offset，解析见 shared/point-placement.ts）。 */
   mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along: number; face_offset?: number };
+  /** 上飘窗底面灯具宿主：x/z 仍走 absolute，height 必须等于 bay.sill；供空间校验核对安装面。 */
+  bay_mount?: { bay_id: string; face: 'underside' };
+  /** 驱动器与检修路径声明；禁止把驱动封死在飘窗空腔内。 */
+  driver_service?: {
+    location: 'ceiling_void' | 'fixture_base';
+    access: string;
+    replaceable_from_below: boolean;
+    min_service_clearance_m: number;
+  };
   /** 锚点引用定位来源（S4：F 组转家具挂载 / 暖通 ref 通道）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
   anchor?: { source: string; id: string; offset?: { x: number; z: number } };
   /** 显式绝对坐标意图（C/D/E/F 组：顶面灯位/建筑服务基准/地面排水/器具邻接点）。 */
@@ -1490,6 +1499,8 @@ export interface ElectricalPoint {
   along_host?: { id: string; offset: number };
   mountAnchor?: FurnitureFaceMountAnchor;
   temp?: number;
+  /** 灯具光束角（全角，度）；与 temp 同为光学意图，供避障/眩光复核。 */
+  beam_angle_deg?: number;
   count?: number;
   heads?: number;
   recessed?: boolean;
@@ -1527,7 +1538,7 @@ export interface ElectricalPoint {
 export type ElectricalTopologyStatus = 'confirmed' | 'proposed' | 'pending';
 export type ElectricalPanelKind = 'strong' | 'weak';
 export type ElectricalCircuitPurpose = 'lighting' | 'hvac_power' | 'dedicated_load' | 'ordinary_power';
-export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway';
+export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer';
 
 export interface ElectricalTopologyPanel {
   id: string;

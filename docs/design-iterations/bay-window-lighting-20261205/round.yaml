@@ -1,0 +1,172 @@
+schema: design-iteration-round/v1
+iteration_id: bay-window-lighting-20261205
+index:
+  order: 80
+  topic: lighting
+  review_state: blocked
+  supersedes: none
+  note: "厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: bay-window-lighting-20261205
+  subject: 厨房、主卧、主卫上飘窗补光与智能控制
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-bay-window-lighting-20261205
+    authority: "2026-12-05 业主会话 + AskUserQuestion 选择"
+    frozen_at: "2026-12-05"
+    normalized_decisions:
+      - 厨房主照明改为 4 盏 2×2 嵌入式筒灯，替换 light_kitchen_panel；4000K、Ra≥95、7–10W、75mm 开孔、60–90° 光束。
+      - 厨房上飘窗底面新增 2 盏洗切区补光，4000K、Ra≥95、7–10W、36–45° 中光束、深杯防眩；探测通过优先内嵌，否则改超薄线性透镜灯。
+      - 厨房主灯与飘窗补光分体控制，按智能家居预留零线与独立控制组，协议/品牌不锁死。
+      - 主卧整条 L 形上飘窗做 4 盏氛围补光，3000K、Ra≥95、5–7W、24° 可调光束（锁止24°），独立智能调光；南 bay 东段第 4 盏初始朝南沿墙/窗帘洗墙并加遮光，避床直射。
+      - 主卫保留浴霸三合一主照明，另加 3 盏灯：2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏，4000K、Ra≥95、5–7W、24° 光束，独立开关控制。
+      - 三处灯具驱动均要求可从主吊顶/检修口取换，不封死在飘窗空腔内。
+  priority:
+    - 先解决厨房北台面被上飘窗遮挡造成的实际洗切暗区。
+    - 主卧补光服务整条 L 形飘窗氛围，不直射床面。
+    - 主卫只补干区环境光，不进入淋浴湿区、不直射镜面与马桶。
+    - 保留智能控制扩展性，同时不锁死品牌、协议或具体 SKU。
+  allowed_scope:
+    changes:
+      - config/electrical.yaml 新增灯具与开关点位，退役厨房平板灯。
+      - config/electrical-topology.yaml 更新回路成员、容量说明与控制绑定。
+      - config/mep-hvac-coordination.yaml 新增/调整强电照明路由与飘窗穿越声明。
+      - config/model-package-links.yaml、config/render/overrides.yaml、config/facts.yaml 同步登记。
+      - 相关测试、生成物与本轮 round.yaml。
+  forbidden:
+    changes:
+      - 不改 model-geometry、bay_sill 几何、墙位、洞口、家具摆位。
+      - 不把现场未知空腔/结构/防水条件写成已确认事实。
+      - 不新增直写模型配置的页面路由或 UI。
+      - 不推送、不碰 master；仅按业主 2026-12-05 授权提交到 refactor/bay-window-lighting。
+  open_questions:
+    - 厨房上飘窗空腔是否干燥、密闭、可穿线，钢筋/板厚/孔径与物业许可需现场探测。
+    - 主卧/主卫上飘窗结构与开孔条件未确认；主卫 bay 尺寸仍待复尺。
+    - 三处灯位与龙骨、风管、冷凝水、窗扇开启轨迹及驱动检修净距需现场复核。
+    - 智能开关/调光器协议、品牌、SKU 与灯具驱动兼容性待智能家居清单统一选型。
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
+  kitchen:
+    bay: kitchen_north_bay
+    bay_underside_y: 2.201
+    ceiling_finish_y: 2.50
+    main_lights:
+      - { id: light_kitchen_main_1, x: 8.6005, z: 0.185, y: 2.50, beam_angle_deg: 70 }
+      - { id: light_kitchen_main_2, x: 10.1005, z: 0.185, y: 2.50, beam_angle_deg: 70 }
+      - { id: light_kitchen_main_3, x: 8.6005, z: 1.085, y: 2.50, beam_angle_deg: 70 }
+      - { id: light_kitchen_main_4, x: 10.1005, z: 1.085, y: 2.50, beam_angle_deg: 70 }
+    bay_lights:
+      - { id: light_kitchen_bay_1, x: 7.75, z: -0.885, y: 2.201, beam_angle_deg: 40 }
+      - { id: light_kitchen_bay_2, x: 8.55, z: -0.885, y: 2.201, beam_angle_deg: 40 }
+    controls:
+      - { id: switch_kitchen, wall: w_ent_west, wall_side: west, along: 1.15, height: 1.30, targets: [light_kitchen_main_1, light_kitchen_main_2, light_kitchen_main_3, light_kitchen_main_4] }
+      - { id: switch_kitchen_bay, wall: w_ent_west, wall_side: west, along: 1.236, height: 1.30, targets: [light_kitchen_bay_1, light_kitchen_bay_2] }
+  master_bedroom:
+    bays: [master_bedroom_west_bay, master_bedroom_south_bay]
+    bay_underside_y: 2.149
+    lights:
+      - { id: light_master_bay_west_north, x: 0.55, z: 5.75, y: 2.149, beam_angle_deg: 24 }
+      - { id: light_master_bay_west_south, x: 0.55, z: 7.55, y: 2.149, beam_angle_deg: 24 }
+      - { id: light_master_bay_south_west, x: 1.55, z: 9.40, y: 2.149, beam_angle_deg: 24 }
+      - { id: light_master_bay_south_east, x: 3.35, z: 9.45, y: 2.149, beam_angle_deg: 24 }
+    control: { id: switch_master_bay, wall: w_mb_east, wall_side: west, along: 0.286, height: 1.30, targets: [light_master_bay_west_north, light_master_bay_west_south, light_master_bay_south_west, light_master_bay_south_east] }
+  master_bath:
+    bays: [master_bath_west_bay, master_bath_west_lower_bay]
+    bay_underside_y: 2.070
+    lights:
+      - { id: light_mbath_bay_north, x: 1.10, z: 0.10, y: 2.070, beam_angle_deg: 24 }
+      - { id: light_mbath_bay_west, x: 0.55, z: 0.80, y: 2.070, beam_angle_deg: 24 }
+      - { id: light_mbath_bay_corner, x: 0.45, z: 0.30, y: 2.070, beam_angle_deg: 24 }
+    control: { id: switch_mbath_ambient, wall: w_mbath_south, wall_side: north, along: 2.24, height: 1.30, targets: [light_mbath_bay_north, light_mbath_bay_west, light_mbath_bay_corner] }
+fact_table:
+  confirmed:
+    - 厨房 bay 底面 2.201m、进深 1.10m，来源 config/model/envelope/openings.yaml:308-335。
+    - 厨房 bay 为空心水泥结构体，物业不允许拆除；严禁底板长深槽；窗框 2–3cm 发泡胶施工缝不可抠挖藏灯，须割平封严（业主 2026-12-05 现场约束）。
+    - 厨房吊顶完成面 2.50m，来源 config/model/envelope/ceiling.yaml:184-192。
+    - 主卧 west/south bay 底面 2.149m，来源 config/model/envelope/openings.yaml:139-193。
+    - 主卫两件 bay 底面 2.070m，来源 config/model/envelope/openings.yaml:225-291。
+    - 三处 bay 宿主墙均为 suppressed 幕墙，不可把灯具/驱动器挂到玻璃幕墙上。
+    - 主卫既有决定为两卫照明由浴霸三合一承担，不另装平板灯和墙控。
+  inferred:
+    - 本轮灯位为设计预演值，现场开孔与最终微调以复尺、龙骨/管线净距和试照为准。
+    - 厨房 2 盏 bay 补光覆盖西端水槽/洗切区；若现场作业面超过 2m，再评估第 3 盏。
+    - 主卧 4 盏氛围灯按 L 形飘窗分段布置，南 bay 东段用可调射灯沿墙洗墙、避床。
+    - 主卫 3 盏灯落在北 bay 西/中段、西 bay 北段干区与西北飘窗转角晾晒区，避开马桶、镜柜和淋浴。
+  user_decision:
+    - 厨房 4 主灯 + 2 飘窗补光，分体控制并考虑智能家居。
+    - 主卧整条 L 形飘窗氛围补光，独立智能调光；南 bay 东段增加第 4 盏避床可调射灯。
+    - 主卫保留浴霸，另加独立干区环境灯与西北转角晾晒区灯，共 3 盏。
+  site_pending:
+    - 厨房空腔探测、钢筋扫描、板厚、孔径、穿线路径与物业许可。
+    - 主卧/主卫飘窗开孔条件、主卫 bay 复尺与湿区等级。
+    - 灯位与龙骨/风管/冷凝水/窗扇/驱动检修净距。
+    - 智能开关、调光器、驱动与灯具 SKU 兼容性。
+objects:
+  - id: light_kitchen_panel
+    change: 退役；由 4 盏主筒灯 + 2 盏飘窗补光取代。
+  - id: "light_kitchen_main_1..4"
+    change: 新增 2×2 主照明，4000K，归 lighting_bedrooms_bath，由 switch_kitchen 控制。
+  - id: "light_kitchen_bay_1..2"
+    change: 新增洗切补光，4000K，独立控制，开孔/空腔 site_pending。
+  - id: switch_kitchen_bay
+    change: 新增厨房第二控制模块，与 switch_kitchen 组成双联，零线预留。
+  - id: "light_master_bay_west_north / light_master_bay_west_south / light_master_bay_south_west / light_master_bay_south_east"
+    change: 新增 L 形飘窗 4 盏氛围灯，3000K，独立智能调光；南 bay 东段可调射灯沿墙洗墙避床。
+  - id: switch_master_bay
+    change: 新增主卧门口独立调光模块，与 switch_master_door 同墙错位成组。
+  - id: "light_mbath_bay_north / light_mbath_bay_west / light_mbath_bay_corner"
+    change: 新增主卫 3 盏灯：北/西 bay 干区环境光 + 西北飘窗转角晾晒区补光，4000K，独立于浴霸回路。
+  - id: switch_mbath_ambient
+    change: 新增主卫独立环境灯开关，位于门东侧实体墙段。
+review:
+  config_status: pass
+  geometry_status: not_applicable
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pass
+  functional_status: pass
+  blocking_issues:
+    - "厨房与并行分支 feat/kitchen-lighting 的 7 灯布点/西墙开关/吊顶北界方案冲突；业主 2026-12-05 选择暂不决定，主工作树厨房改动保持未合并状态。"
+  alignment_required: true
+  evidence:
+    - { path: evidence/final/kitchen-bay-lighting.png, state: lighting_on, objects: [light_kitchen_main_1, light_kitchen_main_2, light_kitchen_main_3, light_kitchen_main_4, light_kitchen_bay_1, light_kitchen_bay_2] }
+    - { path: evidence/final/master-bedroom-bay-lighting.png, state: lighting_on, objects: [light_master_bay_west_north, light_master_bay_west_south, light_master_bay_south_west, light_master_bay_south_east] }
+    - { path: evidence/final/master-bath-bay-lighting.png, state: lighting_on, objects: [light_mbath_bay_north, light_mbath_bay_west, light_mbath_bay_corner] }
+    - { path: evidence/final/kitchen-runtime.json, checks: [ready, no_config_error_banner, stable_object_ids, world_positions, ndc_in_frame] }
+    - { path: evidence/final/master-bedroom-runtime.json, checks: [ready, no_config_error_banner, stable_object_ids, world_positions, ndc_in_frame] }
+    - { path: evidence/final/master-bath-runtime.json, checks: [ready, no_config_error_banner, stable_object_ids, world_positions, ndc_in_frame] }
+    - { path: evidence/final/aesthetic-review.json, verdict: PASS }
+    - { path: evidence/final/functional-review.json, verdict: PASS }
+  verification:
+    - { command: "npm run typecheck", result: "通过" }
+    - { command: "npm run verify:spatial", result: "0 error / 1 既有 wall_near_miss warning" }
+    - { command: "npm run verify:electrical", result: "0 error / 57 warnings（均为存量待定/覆盖提醒）" }
+    - { command: "npm run verify:facts", result: "OK（199 warnings）" }
+    - { command: "npm run verify:schedule", result: "通过" }
+    - { command: "npm run verify:all", result: "22/23 通过；唯一失败为 verify-mep 48 条存量 error，本轮新增照明路由 0 error" }
+    - { command: "VISUAL_GATE_API=http://127.0.0.1:4105 npm run gate:visual", result: "CLEAR" }
+    - { command: "聚焦回归测试", result: "225/225 通过（bay-light-mount / lighting-anchor / electrical-lint / mep-guidance / mep-hvac / mep-refrigerant / mep-takeoff / penetration / pipe-box / render-facts / point-placement / resolver-baseline / mep-strong-power / mep-hvac-coordination）" }
+    - { command: "npm run test:server", result: "2122/2126 通过；4 条剩余失败为仓库存量（弱电基线 2、对象链接 2），本轮新增用例通过" }
+  known_unrelated_failures:
+    - "verify-mep 48 条存量 error（route_overlap 44、suppressed_wall_crossing 2、unsupported_span 1、mep_endpoint_service_conflict 1），本轮新增路由不在 error 集合。"
+    - "test:server 全量实跑：2122/2126 通过，4 条剩余失败为仓库存量（弱电基线 2、对象链接 2），需按 CI 基线判定。"
+  deleted:
+    - light_kitchen_panel 平板灯点位及其渲染 override。
+    - 厨房单灯控制绑定 control_kitchen_light。
+  overturned:
+    - 厨房仅一盏平板灯做主照明 → 4 盏主筒灯 + 2 盏飘窗补光。
+    - 主卫两卫不另装灯/墙控 → 主卫新增独立干区环境灯与独立开关；浴霸仍保留。
+    - 主卧南 bay 东段不设直接补光 → 业主批准第 4 盏避床可调射灯，沿墙/窗帘洗墙。
+  silent_failure_conditions:
+    - 厨房空腔若潮湿、漏风、筋密或不通吊顶，仍按内嵌开孔施工会渗水、伤筋或无法穿线。
+    - 主卧南 bay 东灯若垂直向下或调角失误，会直射床面；须初始朝南沿墙并加遮光，现场试照锁定角度。
+    - 主卫灯具若进入湿区或直射镜面，会出现眩光、水汽/结露与检修风险。
+    - 驱动若封死在 bay 空腔内，灯具损坏后必须拆顶才能更换；driver_service 已结构化，但现场仍需按声明净距验收。
+    - 智能控制若未预留零线或驱动不兼容，会出现鬼火、频闪或无法调光。
+implementation:
+  status: blocked
+  commit_or_push: commit_authorized_refactor_only
+  branch: refactor/bay-window-lighting

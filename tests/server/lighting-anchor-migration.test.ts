@@ -6,7 +6,7 @@
 // 施工安装完成面，灯体下垂由共享几何表达（与 DEC-2026-10-16-R2 / R8/R9 同源）。
 //
 // 本文件钉住三件事：
-// ① 5 盏迁移灯 overrides 归零、basis 引 R12、派生锚点 == electrical.height（kitchen 2.50；2026-11-12 完成面由 2.65 下调）；
+// ① 4 盏卧室 dome 迁移灯 overrides 归零、basis 引 R12、派生锚点 == electrical.height；
 // ② dome 默认分支几何包围盒顶 == 锚点（灯体贴顶，这是 detached 检查的通过前提；
 //    若未来改几何导致「顶≠锚点」，本测试先红，防止检查与渲染再次脱钩）；
 // ③ 宿主面选择/容差纯函数的机制行为：多分区取最低实心面、非实心分区（ac_indoor）
@@ -33,14 +33,13 @@ import type { ElectricalPoint, RenderLightingFixture, ResolvedRoom } from '../..
 
 const read = (relative: string) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
 
-const MIGRATED_IDS = ['light_master_dome', 'light_parent_dome', 'light_child_dome', 'light_study_dome', 'light_kitchen_panel'] as const;
-// kitchen 宿主为 ceiling_kitchen 铝扣板完成面 2.50m（2026-11-12 由 2.65 下调），其余 4 盏落在原顶平顶区（各房实测板底：主卧 2.904/灯 2.90、书房 2.909、西北次卧 2.905、东南客房 2.885；2026-11-27 业主实测回填，旧 2.80 已废）。
+const MIGRATED_IDS = ['light_master_dome', 'light_parent_dome', 'light_child_dome', 'light_study_dome'] as const;
+// 4 盏 dome 落在原顶平顶区（各房实测板底：主卧 2.904/灯 2.90、书房 2.909、西北次卧 2.905、东南客房 2.885；2026-11-27 业主实测回填，旧 2.80 已废）。
 const MIGRATED_HEIGHTS: Record<(typeof MIGRATED_IDS)[number], number> = {
   light_master_dome: 2.9,
   light_parent_dome: 2.909,
   light_child_dome: 2.905,
   light_study_dome: 2.885,
-  light_kitchen_panel: 2.5,
 };
 
 const room = (id: string, height = 2.8): ResolvedRoom => ({
@@ -56,7 +55,7 @@ const room = (id: string, height = 2.8): ResolvedRoom => ({
 });
 
 describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
-  it('5 盏迁移灯 overrides 归零、basis 引 R12、派生锚点等于 electrical.height', () => {
+  it('4 盏卧室 dome 迁移灯 overrides 归零、basis 引 R12、派生锚点等于 electrical.height', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const overrides = parseRenderLightingOverrides(read('config/render/overrides.yaml'));
     const byId = new Map(electrical.map((point) => [point.id, point]));
@@ -73,19 +72,20 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
     }
   });
 
-  it('kitchen 平板灯安装面 2.50 与 ceiling_kitchen 宿主面一致（宿主选择取最低实心面）', () => {
+  it('kitchen 4 盏主筒灯安装面 2.50 与 ceiling_kitchen 宿主面一致（宿主选择取最低实心面）', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const zones = parseCeilingZones(read('config/model/envelope/ceiling.yaml'));
     const rooms = [room('kitchen', 2.91)]; // 2026-11-27 业主实测厨房板底 2.910；合成房间高度须与实测一致，否则 thickness 反算的完成面漂移
-    const point = electrical.find((candidate) => candidate.id === 'light_kitchen_panel');
-    assert.ok(point);
-    assert.equal(point.height, 2.5);
-    // 顶装灯平面坐标（x/z）本期仍是灯具自身口径（issue #98 S1 不迁灯具平面）
-    assert.ok(point.x !== undefined && point.z !== undefined, 'light_kitchen_panel 必须带 x/z');
-    const host = selectCeilingHost({ x: point.x, z: point.z }, zones, rooms);
-    assert.ok(host, 'kitchen 点位必须落在某个实心吊顶分区内');
-    assert.equal(host.zone.id, 'ceiling_kitchen');
-    assert.ok(Math.abs(host.surfaceY - 2.5) < 1e-9);
+    for (const id of ['light_kitchen_main_1', 'light_kitchen_main_2', 'light_kitchen_main_3', 'light_kitchen_main_4'] as const) {
+      const point = electrical.find((candidate) => candidate.id === id);
+      assert.ok(point);
+      assert.equal(point.height, 2.5);
+      assert.ok(point.x !== undefined && point.z !== undefined, `${id} 必须带 x/z`);
+      const host = selectCeilingHost({ x: point.x, z: point.z }, zones, rooms);
+      assert.ok(host, `${id} 必须落在某个实心吊顶分区内`);
+      assert.equal(host.zone.id, 'ceiling_kitchen');
+      assert.ok(Math.abs(host.surfaceY - 2.5) < 1e-9);
+    }
   });
 
   it('4 间卧室 dome 点位均不在任何吊顶分区内（宿主回退原顶，各房实测板底）', () => {
@@ -107,7 +107,7 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
 
   it('dome 默认分支渲染包围盒顶贴锚点（detached 检查的通过前提）', () => {
     const lighting = parseLightingRenderConfig(read('config/render/lighting.yaml'));
-    for (const id of ['light_master_dome', 'light_kitchen_panel'] as const) {
+    for (const id of ['light_master_dome'] as const) {
       const fixture: RenderLightingFixture = {
         id,
         room: 'kitchen',

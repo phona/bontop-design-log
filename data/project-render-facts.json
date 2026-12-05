@@ -186,6 +186,58 @@
       "recessed": true
     },
     {
+      "id": "light_master_bay_west_north",
+      "room": "master_bedroom",
+      "type": "downlight",
+      "position": {
+        "x": 0.55,
+        "y": 2.149,
+        "z": 5.75
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_master_bay_west_south",
+      "room": "master_bedroom",
+      "type": "downlight",
+      "position": {
+        "x": 0.55,
+        "y": 2.149,
+        "z": 7.55
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_master_bay_south_west",
+      "room": "master_bedroom",
+      "type": "downlight",
+      "position": {
+        "x": 1.55,
+        "y": 2.149,
+        "z": 9.4
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_master_bay_south_east",
+      "room": "master_bedroom",
+      "type": "downlight",
+      "position": {
+        "x": 3.35,
+        "y": 2.149,
+        "z": 9.45
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
       "id": "light_master_dome",
       "room": "master_bedroom",
       "type": "dome",
@@ -260,16 +312,121 @@
       "recessed": true
     },
     {
-      "id": "light_kitchen_panel",
+      "id": "light_kitchen_main_1",
       "room": "kitchen",
-      "type": "dome",
+      "type": "downlight",
       "position": {
-        "x": 9,
+        "x": 8.6005,
         "y": 2.5,
-        "z": 0.035
+        "z": 0.185
       },
       "temperatureK": 4000,
-      "enabled": true
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_kitchen_main_2",
+      "room": "kitchen",
+      "type": "downlight",
+      "position": {
+        "x": 10.1005,
+        "y": 2.5,
+        "z": 0.185
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_kitchen_main_3",
+      "room": "kitchen",
+      "type": "downlight",
+      "position": {
+        "x": 8.6005,
+        "y": 2.5,
+        "z": 1.085
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_kitchen_main_4",
+      "room": "kitchen",
+      "type": "downlight",
+      "position": {
+        "x": 10.1005,
+        "y": 2.5,
+        "z": 1.085
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_kitchen_bay_1",
+      "room": "kitchen",
+      "type": "downlight",
+      "position": {
+        "x": 7.75,
+        "y": 2.201,
+        "z": -0.885
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_kitchen_bay_2",
+      "room": "kitchen",
+      "type": "downlight",
+      "position": {
+        "x": 8.55,
+        "y": 2.201,
+        "z": -0.885
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_mbath_bay_north",
+      "room": "master_bath",
+      "type": "downlight",
+      "position": {
+        "x": 1.1,
+        "y": 2.07,
+        "z": 0.1
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_mbath_bay_west",
+      "room": "master_bath",
+      "type": "downlight",
+      "position": {
+        "x": 0.55,
+        "y": 2.07,
+        "z": 0.8
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_mbath_bay_corner",
+      "room": "master_bath",
+      "type": "downlight",
+      "position": {
+        "x": 0.45,
+        "y": 2.07,
+        "z": 0.3
+      },
+      "temperatureK": 4000,
+      "enabled": true,
+      "recessed": true
     },
     {
       "id": "night_guest_bed_side",

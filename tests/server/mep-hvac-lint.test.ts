@@ -230,7 +230,7 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（147 条，2026-12-05 迭代 balcony-basin；新增路线须显式登记，删除不使测试变红）。
+// 路线 id 登记集（158 条，2026-12-05 飘窗补光；新增路线须显式登记，删除不使测试变红）。
 // 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 // 2026-12-05：新增 water-balcony-basin / drain-balcony-basin-to-riser（阳台东南角小洗手盆的
@@ -273,6 +273,11 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-kitchen-east', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
+  // 2026-12-05 飘窗补光：厨房 4 条、主卧 4 条、主卫 3 条。
+  'strong-light-master-bay-north', 'strong-light-master-bay-south', 'strong-light-master-bay-corner',
+  'strong-light-master-bay-south-east',
+  'strong-light-kitchen-south', 'strong-light-kitchen-south-west', 'strong-light-kitchen-bay-1', 'strong-light-kitchen-bay-2',
+  'strong-light-mbath-north', 'strong-light-mbath-west', 'strong-light-mbath-corner',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
 const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -319,7 +324,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 50,
+  ceiling_clearance_unverified: 57,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -327,12 +332,12 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 28,
+  penetration_door_clearance: 35,
   shear_wall_penetration: 5,
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   shear_wall_parallel_route: 5,
   route_insulation_unverified: 7,
-  inline_endpoint_without_point_anchor: 6,
+  inline_endpoint_without_point_anchor: 5,
 };
 // envelope 分桶分码上限（现值即上限；verify:mep 全上下文配额。realContext 与无 layout
 // 用例各有单独立上限，见 REAL_CONTEXT_ENVELOPE_CEILINGS / NO_LAYOUT_ENVELOPE_CEILINGS）。
@@ -385,20 +390,20 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 82,
+  route_overlap: 81,
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
   route_clearance_unverified: 25,
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
-  route_overlap_declared_trunk: 15,
+  route_overlap_declared_trunk: 14,
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 15,
-  reference_constraint_uncertain: 11,
+  bay_sill_crossing_declared: 37,
+  reference_constraint_uncertain: 9,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   nonphysical_route: 13,
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。

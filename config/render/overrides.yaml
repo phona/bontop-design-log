@@ -78,10 +78,70 @@
   basis: "室内门厅筒灯饰圈贴既有门厅吊顶完成面，与其电气安装高度 2.5m 同高，无额外下沉"
   reason: "2026-08-26 灯光整改：light_entry_foyer 按既有玄关吊顶内嵌安装表现，饰圈贴完成面；沿用 anchorY=2.5，不改吊顶。2026-12-04 业主裁定重新布点至 ceiling_entry_foyer 几何中心 (11.9355,3.211)。"
   applies_to: [web, blender]
-- id: light_kitchen_panel
+- id: light_kitchen_main_1
   anchorY_offset: 0
-  basis: "DEC-2026-10-17-R12：厨房平板灯安装完成面即 ceiling_kitchen 铝扣板吊顶完成面 2.50m（electrical.height 已同步改为 2.50；2026-11-12 完成面由 2.65 下调至 2.50），渲染锚点不再下移"
-  reason: "原 -0.25（已审计 Blender 基线：最终渲染高度 2.55m）废弃；原锚点 2.55m 悬在 2.65m 宿主面下方 0.10m，被 lighting_ceiling_mount_detached 抓出。2026-11-12 随完成面下调 0.15m，锚点与宿主面关系不变。"
+  basis: "嵌入式筒灯饰圈与 ceiling_kitchen 铝扣板完成面 y=2.50m 齐平"
+  reason: "2026-12-05 厨房主照明改 2×2 筒灯，电气锚点即安装完成面。"
+  applies_to: [web, blender]
+- id: light_kitchen_main_2
+  anchorY_offset: 0
+  basis: "嵌入式筒灯饰圈与 ceiling_kitchen 铝扣板完成面 y=2.50m 齐平"
+  reason: "2026-12-05 厨房主照明改 2×2 筒灯，电气锚点即安装完成面。"
+  applies_to: [web, blender]
+- id: light_kitchen_main_3
+  anchorY_offset: 0
+  basis: "嵌入式筒灯饰圈与 ceiling_kitchen 铝扣板完成面 y=2.50m 齐平"
+  reason: "2026-12-05 厨房主照明改 2×2 筒灯，电气锚点即安装完成面。"
+  applies_to: [web, blender]
+- id: light_kitchen_main_4
+  anchorY_offset: 0
+  basis: "嵌入式筒灯饰圈与 ceiling_kitchen 铝扣板完成面 y=2.50m 齐平"
+  reason: "2026-12-05 厨房主照明改 2×2 筒灯，电气锚点即安装完成面。"
+  applies_to: [web, blender]
+- id: light_kitchen_bay_1
+  anchorY_offset: 0
+  basis: "洗切补光灯安装完成面即 kitchen_north_bay 底面 y=2.201m"
+  reason: "2026-12-05 新增飘窗洗切补光；内嵌为设计首选，现场探测通过后实施。"
+  applies_to: [web, blender]
+- id: light_kitchen_bay_2
+  anchorY_offset: 0
+  basis: "洗切补光灯安装完成面即 kitchen_north_bay 底面 y=2.201m"
+  reason: "2026-12-05 新增飘窗洗切补光；内嵌为设计首选，现场探测通过后实施。"
+  applies_to: [web, blender]
+- id: light_master_bay_west_north
+  anchorY_offset: 0
+  basis: "氛围灯安装完成面即 master_bedroom_west_bay 底面 y=2.149m"
+  reason: "2026-12-05 主卧 L 形飘窗氛围补光，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_master_bay_west_south
+  anchorY_offset: 0
+  basis: "氛围灯安装完成面即 master_bedroom_west_bay 底面 y=2.149m"
+  reason: "2026-12-05 主卧 L 形飘窗氛围补光，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_master_bay_south_west
+  anchorY_offset: 0
+  basis: "氛围灯安装完成面即 master_bedroom_south_bay 底面 y=2.149m"
+  reason: "2026-12-05 主卧 L 形飘窗氛围补光，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_master_bay_south_east
+  anchorY_offset: 0
+  basis: "氛围灯安装完成面即 master_bedroom_south_bay 底面 y=2.149m"
+  reason: "2026-12-05 业主批准第4盏补全 L 形东段；24°可调、沿墙洗墙避床，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_mbath_bay_north
+  anchorY_offset: 0
+  basis: "环境灯安装完成面即 master_bath_west_bay 底面 y=2.070m"
+  reason: "2026-12-05 主卫独立干区环境灯，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_mbath_bay_west
+  anchorY_offset: 0
+  basis: "环境灯安装完成面即 master_bath_west_lower_bay 底面 y=2.070m"
+  reason: "2026-12-05 主卫独立干区环境灯，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_mbath_bay_corner
+  anchorY_offset: 0
+  basis: "转角晾晒区灯安装完成面即主卫西北飘窗转角底面 y=2.070m"
+  reason: "2026-12-05 业主追加西北转角晾晒区补光，电气锚点与飘窗底面齐平。"
   applies_to: [web, blender]
 - id: night_guest_bed_side
   anchorY_offset: 0

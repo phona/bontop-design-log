@@ -48,6 +48,8 @@ import type { PointWallElementInput } from '../../../shared/point-placement.js';
 import { mepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { parseMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { furnitureObjectId } from '../../../shared/furniture-object-id.js';
+import { buildBaySillGeometry } from '../../../shared/render/BaySillGeometry.js';
+import { pointInFootprint } from '../../../shared/mep-hvac-lint.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
@@ -93,6 +95,18 @@ function expectedWallSideForRoom(wall: ResolvedWall, room: ResolvedRoom | undefi
   return room.x < midpoint.x ? 'west' : 'east';
 }
 
+function bayMountHosts(elements: SceneElement[], rooms: ResolvedRoom[]): Map<string, { sill: number; outline: Array<{ x: number; z: number }> }> {
+  const hosts = new Map<string, { sill: number; outline: Array<{ x: number; z: number }> }>();
+  for (const element of elements) {
+    if (element.type !== 'bay_sill' || !element.wallRefs) continue;
+    hosts.set(element.id, {
+      sill: element.sill,
+      outline: buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path).outline,
+    });
+  }
+  return hosts;
+}
+
 function validateLighting(
   electrical: ElectricalPoint[],
   walls: ResolvedWall[],
@@ -102,6 +116,7 @@ function validateLighting(
   hostOverrides: SpatialConfig['lighting_host_overrides'] = [],
   renderOverrides: RenderLightingOverride[],
   runtimeFixtures?: Map<string, THREE.Group>,
+  bayHosts: Map<string, { sill: number; outline: Array<{ x: number; z: number }> }> = new Map(),
 ): SpatialIssue[] {
   const issues: SpatialIssue[] = [];
   const source = 'config/electrical.yaml';
@@ -163,13 +178,28 @@ function validateLighting(
         issues.push({ level: 'error', code: 'lighting_room_unknown', entity: point.id, source, message: `lighting point ${point.id} references unknown room ${point.room}`, evidence: { room: point.room } });
         continue;
       }
+      const bayMount = point.bay_mount ? bayHosts.get(point.bay_mount.bay_id) : undefined;
+      if (point.bay_mount && !bayMount) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_host_unknown', entity: point.id, source, message: `lighting point ${point.id} references unknown bay_sill ${point.bay_mount.bay_id}`, evidence: { bay_id: point.bay_mount.bay_id } });
+        continue;
+      }
+      if (point.bay_mount && (point.x === undefined || point.z === undefined)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_coordinate_missing', entity: point.id, source, message: `bay-mounted lighting point ${point.id} must declare absolute x/z`, evidence: { bay_id: point.bay_mount.bay_id } });
+        continue;
+      }
+      if (point.bay_mount && bayMount && point.x !== undefined && point.z !== undefined && !pointInFootprint({ x: point.x, z: point.z }, bayMount.outline)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_outside', entity: point.id, source, message: `bay-mounted lighting point ${point.id} lies outside ${point.bay_mount.bay_id} footprint`, evidence: { bay_id: point.bay_mount.bay_id, x: point.x, z: point.z } });
+      }
+      if (point.bay_mount && bayMount && (point.height === undefined || Math.abs(point.height - bayMount.sill) > 0.005)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_height_mismatch', entity: point.id, source, message: `bay-mounted lighting point ${point.id} height must equal ${point.bay_mount.bay_id} underside ${bayMount.sill.toFixed(3)}m`, evidence: { bay_id: point.bay_mount.bay_id, height: point.height, expected: bayMount.sill } });
+      }
       // 顶装灯的宿主判定用平面坐标（x/z）：灯具平面口径本期不迁 along（issue #98 S1 只迁
       // 电气/给排水点位解算），缺坐标即显形跳过宿主判定，由 runtime/高度检查继续说话。
       const ceilingHost = point.x !== undefined && point.z !== undefined
         ? selectCeilingHost({ x: point.x, z: point.z }, ceilingZones, rooms)
         : undefined;
       const anchorY = heights.get(point.id) ?? point.height ?? room.height;
-      const hostSurfaceY = ceilingHost?.surfaceY ?? room.height;
+      const hostSurfaceY = bayMount?.sill ?? ceilingHost?.surfaceY ?? room.height;
       if (runtime) {
         const runtimeBox = objectBox(runtime);
         if (runtimeBox && (runtimeBox.minY < -0.02 || runtimeBox.maxY > room.height + 0.02)) {
@@ -186,7 +216,7 @@ function validateLighting(
               source,
               message: `ceiling fixture ${point.id} is ${gap.toFixed(3)}m below its host ceiling surface`,
               evidence: {
-                host_zone: ceilingHost?.zone.id,
+                host_zone: point.bay_mount ? `bay:${point.bay_mount.bay_id}` : ceilingHost?.zone.id,
                 host_surface_y: hostSurfaceY,
                 fixture_top_y: runtimeBox.maxY,
                 gap_m: gap,
@@ -198,7 +228,7 @@ function validateLighting(
       }
       if (anchorY > room.height + 0.02 || anchorY < 0) {
         issues.push({ level: 'error', code: 'lighting_ceiling_host_invalid', entity: point.id, source, message: `ceiling fixture ${point.id} anchorY=${anchorY.toFixed(3)} is outside room vertical range`, evidence: { room: room.id, anchor_y: anchorY, ceiling_height: room.height } });
-      } else if (ceilingHost && anchorY > hostSurfaceY + 0.10) {
+      } else if (!point.bay_mount && ceilingHost && anchorY > hostSurfaceY + 0.10) {
         issues.push({ level: 'warning', code: 'lighting_ceiling_host_clearance', entity: point.id, source, message: `ceiling fixture ${point.id} is below the declared ceiling zone bottom by ${(anchorY - hostSurfaceY).toFixed(3)}m`, evidence: { zone: ceilingHost.zone.id, anchor_y: anchorY, zone_bottom: hostSurfaceY } });
       }
     }
@@ -376,6 +406,7 @@ function main(): void {
   // 就假装没有合法重叠（那会把 13 处叠放/咬合全数误报成穿模）。
   const antiConfig = loadAntiPenetrationConfig();
   const { layout, elements, config, house, suppressIds, structuralPaths, layoutWarnings } = inputs;
+  const bayHosts = bayMountHosts(elements, layout.rooms);
   const issues: SpatialIssue[] = [];
 
   issues.push(...validateWallTopology(resolvedWallSegments(layout), { junctions: config.junctions, allowedCollinearOverlaps: config.allowed_collinear_overlaps, source: 'config/layout/model-geometry.yaml' }));
@@ -390,11 +421,11 @@ function main(): void {
   let scene: ReturnType<typeof buildRuntimeScene>;
   try {
     scene = buildRuntimeScene(inputs);
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures, bayHosts));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push(...validateScene(inputs, scene, antiConfig));
   } catch (error) {
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, undefined, bayHosts));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push({ level: 'error', code: 'scene_build_failed', entity: 'HOUSE_EXPORT', source: 'shared/render/SceneBuilder.ts', message: error instanceof Error ? error.message : String(error), evidence: {} });
   }

@@ -208,13 +208,21 @@ export const ElectricalPointSchema = z.object({
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
+  // 上飘窗底面灯具宿主元数据：不替代 absolute 定位，只声明安装面供空间校验核对。
+  bay_mount: z.object({ bay_id: z.string().min(1), face: z.literal('underside') }).strict().optional(),
+  driver_service: z.object({
+    location: z.enum(['ceiling_void', 'fixture_base']),
+    access: z.string().min(1),
+    replaceable_from_below: z.boolean(),
+    min_service_clearance_m: z.number().positive(),
+  }).strict().optional(),
   // 沿墙位置由同墙宿主点位派生（along = 宿主 along + offset；解算见 shared/point-placement.ts）。
   along_host: z.object({ id: z.string().min(1), offset: finiteNumber }).optional(),
   /** 宿主意图标注（F 组器具邻接点）：只作文档与校验输入，不参与解算。 */
   host_intent: nonEmpty.optional(),
   // 2026-11-07 issue #98 S3：点位侧 circuit 字段退役（成员关系只住 electrical-topology.yaml 的
   // member_point_ids，读一律走 shared/point-circuits.ts 单一派生）。
-  temp: finiteNumber.optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),
+  temp: finiteNumber.optional(), beam_angle_deg: z.number().positive().max(180).optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),
   // 位置精度（2026-11-08 S2-A 起**不是**构件状态字段，构件状态唯一来源是上面的 `status`）。
   // 只剩一个消费者：shared/mep-takeoff.ts 的算量延期判定（status 与 position_status 均 pending
   // = 点位尚未具备可报价/施工的稳定归属）。当前仅 sock_child_ac / sock_kitchen_oven /
@@ -515,7 +523,7 @@ export const ElectricalTopologyCircuitSchema = z.object({
   capacity: nonEmpty.optional(), wire_size: nonEmpty.optional(), breaker: nonEmpty.optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologyControlSchema = z.object({
-  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway']), status: ElectricalTopologyStatusSchema,
+  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer']), status: ElectricalTopologyStatusSchema,
   switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologySchema = z.object({
