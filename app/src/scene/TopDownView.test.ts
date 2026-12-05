@@ -52,6 +52,7 @@ describe('TopDownView orthographic plan camera', () => {
     expect(orthographic.isOrthographicCamera).toBe(true);
     expect(controls.object).toBe(orthographic);
     expect(controls.enableRotate).toBe(false);
+    expect(controls.enabled).toBe(true);
 
     view.disable();
     animator.update(400);

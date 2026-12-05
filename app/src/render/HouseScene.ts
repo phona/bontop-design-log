@@ -775,7 +775,7 @@ export class HouseScene implements SceneApi {
   private onTopDownChange(enabled: boolean): void {
     this.topicGroup.visible = !enabled;
     this.decorations.setGridOpacity(enabled ? 0.15 : 1.0);
-    this.controls.enabled = !enabled && this._mode === 'orbit';
+    this.controls.enabled = enabled ? !this.cameraAnimator.isAnimating() : this._mode === 'orbit';
     this.controls.enableRotate = !enabled;
     this.controls.maxPolarAngle = enabled ? 0.1 : Math.PI / 2 - 0.05;
     if (enabled) this.applyPlanCut();
@@ -2967,7 +2967,9 @@ export class HouseScene implements SceneApi {
     this._mode = mode;
     if (mode === 'top-down' && !this.isTopDown()) this.topDownView.enable();
     if (mode !== 'top-down' && this.isTopDown()) this.topDownView.disable();
-    this.controls.enabled = mode === 'orbit' && !this.isTopDown();
+    this.controls.enabled = mode === 'top-down'
+      ? this.topDownView.isOrthographicActive()
+      : mode === 'orbit' && !this.isTopDown();
     // 天花板：第一人称显示（沉浸），轨道/俯视隐藏（保持 dollhouse 俯视通透）
     this.setCeilingVisible(mode === 'first-person');
     if (mode === 'first-person' && this.mepOverviewState) {

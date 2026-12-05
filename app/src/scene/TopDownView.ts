@@ -157,6 +157,7 @@ export class TopDownView {
 
   private activateOrthographic(): void {
     this.orthographicActive = true;
+    this.controls.enabled = true;
     this.controls.object = this.orthographicCamera;
     this.controls.target.copy(this.orthographicCamera.position).setY(0);
     this.controls.enableRotate = false;
