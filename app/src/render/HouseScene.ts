@@ -46,6 +46,7 @@ import { scalePlaneUvToMeters } from './uv-utils.js';
 import { TopicRegistry } from '../topics/TopicRegistry.js';
 import type { HoverTarget } from '../ui/HoverTooltip.js';
 import { TextureManager } from './TextureManager.js';
+import { SurfaceDetailDecorator } from './surface/SurfaceDetailDecorator.js';
 import type { MaterialAppearance } from './TextureFactory.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
 import { RenderPostPipeline } from './post/RenderPostPipeline.js';
@@ -276,7 +277,8 @@ export class HouseScene implements SceneApi {
    * 首建那条「outdoor_a2 断引用」即使外机恢复显示也不会消失。
    */
   private placementDiagnostics: ScenePlacementDiagnostics = { scene: [], hvac: [], points: [] };
-  private textureManager = new TextureManager();
+  private readonly surfaceDetails = new SurfaceDetailDecorator();
+  private textureManager = new TextureManager(undefined, (mesh) => this.surfaceDetails.refreshMesh(mesh));
   private envManager: EnvironmentManager;
   private postPipeline: RenderPostPipeline | null = null;
   private renderQuality: 'enhanced' | 'plain' = 'enhanced';
@@ -1233,6 +1235,8 @@ export class HouseScene implements SceneApi {
     const materials = HouseScene.extractMaterials(projectData.topics);
     this.textureManager.loadMaterials(materials);
     this.textureManager.preload();
+    // 体验层表面细节只装饰当前场景；电气/HVAC/门合批 scope 由 decorator 显式排除。
+    this.surfaceDetails.decorateScene(this.exportRoot);
     this.remergeStaticUnits();
     // 跨 unit 静态合批：电气点位（76 unit ~290 mesh）按材质外观合成少量 BatchedMesh。
     // 家具不合批——碰撞分析需要逐 unit 改 emissive。
@@ -4139,6 +4143,7 @@ export class HouseScene implements SceneApi {
     this.mepRenderer.dispose();
     this.electricalTopologyRenderer.dispose();
     this.decorations.dispose();
+    this.surfaceDetails.dispose();
     this.materials.dispose();
     this.batcher.disposeAll();
     this.envManager.dispose();
