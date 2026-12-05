@@ -143,9 +143,8 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-ac-outdoor","w_part_a",9.423,4.6],
   ["strong-ac-outdoor","w_part_b",11.6054,4.215],
   ["strong-light-living","w_part_a",9.423,4.6],
-  ["strong-light-entry-base","w_cent_south",12.8855,2.94],
   ["strong-light-entry-base","w_part_a",9.423,4.6],
-  ["strong-light-entry-base","w_part_b",12.24545,4.215],
+  ["strong-light-entry-base","w_part_b",11.9355,4.215],
   ["strong-light-master","w_strip_east",4.2654,4.6],
   ["strong-light-parent","w_st_north",5.5,5.51],
   ["strong-light-child","w_nw_south",4.1,4.0525],
@@ -223,11 +222,13 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-power-parent-child-guest-bed-r","w_part_a",9.423,4.6],
   ["strong-power-parent-child-guest-west","w_part_a",9.423,4.6],
   ["strong-power-parent-child-guest-north","w_part_a",9.423,4.6],
-  ["strong-light-entry-switch-garden","w_cent_south",12.8855,4.05],
-  ["strong-light-entry-switch-garden","w_foyer_outer_east",15.3255,4.05],
+  ["strong-light-entry-switch-garden","w_cent_south",12.8855,3.211],
+  ["strong-light-entry-switch-garden","w_foyer_outer_east",15.3255,3.211],
   ["strong-light-entry-night-guest-door","w_part_b",12.71,4.215],
   ["strong-light-entry-night-corridor","w_st_east",7.263,5.55],
   ["strong-light-entry-night-corridor","w_st_north",7.15,5.51],
+  ["strong-light-living-west-downlights","w_st_partition",7.55045,5.51],
+  ["strong-light-living-east-downlights","w_part_a",9.423,4.6],
   ["strong-power-kitchen-east","w_kit_south",8.6,1.4475],
   ["weak-ap-master","w_strip_east",4.2654,4.48],
   ["weak-ap-master","w_part_a",9.423,4.55],
@@ -303,7 +304,6 @@ const KEPT_48: Array<[string, string]> = [
   ["strong-power-parent-child-guest-west","w_be_west"],
   ["strong-power-parent-child-guest-north","w_be_west"],
   ["strong-light-bedrooms-parent-door","w_st_north"],
-  ["strong-light-entry-switch-garden","w_ent_east"],
   ["strong-power-waterbar","w_gbath_south_entry"],
   ["strong-power-kitchen-east","w_gbath_east"],
   ["strong-power-kitchen-east","w_gbath_south_entry"],
@@ -631,7 +631,7 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   assert.equal(count('penetration_missing'), 0);
   assert.equal(count('penetration_point_mismatch'), 0);
   // 2026-11-30 阶段 3.9：重标后剪力墙声明归并/取消，实算 5 条。
-  assert.equal(count('shear_wall_penetration'), 6);
+  assert.equal(count('shear_wall_penetration'), 5);
 });
 
 test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生，旧墙正确诊断，fail-closed 三态', () => {

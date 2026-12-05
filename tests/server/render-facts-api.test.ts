@@ -148,14 +148,14 @@ describe('render facts API', () => {
   it('returns electrical topology with lint independently of MEP route data', async () => {
     const app = createApp(() => facts);
     const response = await request(app).get('/api/electrical-topology').expect(200);
-    assert.equal(response.body.circuits.length, 22); // DEC-2026-10-04-R2：+hvac_power_outdoor_a2 外机专用回路；DEC-2026-10-05-R3：浴霸拆每卫一路（20→21）；DEC-2026-10-13-R5：删电视墙灯带整条回路（21→20）
+    assert.equal(response.body.circuits.length, 22); // 2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22
     assert.equal(response.body.controls.length, 9); // DEC-2026-10-12-R2 删 control_mbath_light / control_gbath_light 后 11→9
     assert.equal(response.body.panels[0].id, 'panel_strong');
     assert.equal(response.body.panels[0].source_point_id, 'panel_strong_entry_left');
-    assert.equal(response.body.lint.counts.errors, 180); // 2026-11-28 地插方案落地：ordinary_power_living 成员 −3（两臂地插+餐桌地插）+1（中心地插），净 −2；fixture 下每成员 unknown_point 与 circuit_member_dangling_or_superseded 各 −1，180→176；DEC-2026-10-27-R01 删 switch_parent_bed，控制不再引用它，fixture 下 unknown_point −1； // fixture 只有 1 点位，errors 主要是 topology 引用不存在点位的 unknown_point；R12 删除客卫 3 灯、R15 删除 NP-4b 后 110→106；R1 删两盏壁灯（-2）+ R2 删两卫平板灯与两个墙控开关（-4）后 106→98；DEC-2026-10-13-R5 删电视墙灯带后 98→97；DEC-2026-10-17-R20 electrical-lint 新增 circuit_member_dangling_or_superseded（shared/electrical-lint.ts (f)）：真实 topology 的回路成员在 1 点位 fixture 下逐成员显形，97→183；2026-11-27 撤客卫电热毛巾架，dedicated_bath_heater_gbath 删 sock_gbath_towel 成员：fixture 下该成员的 unknown_point 与 circuit_member_dangling_or_superseded 各 −1，183→180（DEC-2026-10-27-R01 的 −1 令 183→182 在先）
-    assert.equal(response.body.lint.counts.warnings, 27); // 2026-12-03 电器柜预留电位列入 topology.pending_parameters，fixture 下新增 1 条 pending_parameter warning（25→26）
-    assert.equal(response.body.lint.counts.coveredPoints, 73); // 2026-11-28 地插方案落地：sock_living_sofa_l/r 与 sock_living_table 删、sock_living_center 加入（73→71）；R12 删除客卫 3 灯、R15 删除 NP-4b 后覆盖点数 79→75；R1 删两盏壁灯后 75→73；R2 删两卫平板灯后 73→71；DEC-2026-10-13-R5 删电视墙灯带后 71→70（switch 点不计 covered）；DEC-2026-10-17-R20 −2 删除点 +6 新点入回路（fridge 换绑、sock_waterbar、sock_weakbox、sock_kitchen_east_counter、light_balcony_dome、night_living_mid）70→74；2026-11-27 撤客卫电热毛巾架，dedicated_bath_heater_gbath 删 sock_gbath_towel 成员，coveredPoints 74→73
-    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 8); // DEC-2026-10-03-R1：卧室缩为 master/parent_child/study 三路
+    assert.equal(response.body.lint.counts.errors, 187); // 2026-12-05 客厅筒灯与厨房并行点位整理后 fixture 实测
+    assert.equal(response.body.lint.counts.warnings, 27); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测
+    assert.equal(response.body.lint.counts.coveredPoints, 75); // 2026-12-05 客厅新增 4 盏筒灯入回路后 fixture 实测
+    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 8); // 2026-12-04 新增 ordinary_power_island
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'control_target_missing'), false);
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'electrical_parameters_pending'), false);
   });

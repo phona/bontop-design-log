@@ -1537,6 +1537,80 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       }
       return;
     }
+    case 'wall_fill': {
+      // 墙面找平/填平层：宿主墙结构不动，只在声明房间侧补出完成面厚度。
+      // 与 wall_corner_fill 一样只出渲染网格，不进碰撞墙表；沿墙区间/墙侧必须显式声明。
+      const wall = walls.find((candidate) => candidate.id === element.wall);
+      if (!wall) {
+        report.unsupported.push(`${id}: wall_fill references unknown wall ${element.wall}`);
+        return;
+      }
+      const room = rooms.find((candidate) => candidate.id === element.room);
+      if (!room) {
+        report.unsupported.push(`${id}: wall_fill references unknown room ${element.room}`);
+        return;
+      }
+      const polyline: WallSegment[] = wall.segments?.length
+        ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
+        : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+      const total = polylineLength(polyline);
+      const from = Math.min(element.along[0], element.along[1]);
+      const to = Math.max(element.along[0], element.along[1]);
+      if (!(total > 0) || from < -1e-9 || to > total + 1e-9 || to - from <= 1e-9) {
+        report.unsupported.push(`${id}: wall_fill along [${from}, ${to}] is outside wall ${element.wall} (length ${total.toFixed(3)})`);
+        return;
+      }
+      if (!(element.height > element.bottom) || !(element.thickness > 0)) {
+        report.unsupported.push(`${id}: wall_fill requires height > bottom and thickness > 0`);
+        return;
+      }
+      const clipped = clipAlongSpan(polyline, from, to);
+      const wallElement: Extract<SceneElement, { type: 'wall' }> = {
+        type: 'wall',
+        id: wall.id ?? element.wall,
+        x1: wall.x1,
+        z1: wall.z1,
+        x2: wall.x2,
+        z2: wall.z2,
+        ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+        ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      };
+      const material = provider.wall?.({ element: wallElement, shaft: false }) ?? new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 });
+      const sideDirection: Record<WallSide, { x: number; z: number }> = {
+        north: { x: 0, z: -1 },
+        south: { x: 0, z: 1 },
+        east: { x: 1, z: 0 },
+        west: { x: -1, z: 0 },
+      };
+      clipped.forEach((segment, index) => {
+        const dx = segment.b.x - segment.a.x;
+        const dz = segment.b.z - segment.a.z;
+        const length = Math.hypot(dx, dz);
+        if (length <= 1e-9) return;
+        const tangent = { x: dx / length, z: dz / length };
+        const left = { x: -tangent.z, z: tangent.x };
+        const right = { x: -left.x, z: -left.z };
+        const authored = sideDirection[element.wall_side];
+        const normal = left.x * authored.x + left.z * authored.z >= right.x * authored.x + right.z * authored.z ? left : right;
+        const axis = wallSegmentAxis({ x1: segment.a.x, z1: segment.a.z, x2: segment.b.x, z2: segment.b.z });
+        let faceOffset: number;
+        try {
+          faceOffset = faceDistance(wall, element.wall_side, axis);
+        } catch (error) {
+          report.unsupported.push(`${id}: wall_fill 完成面距离解不出（${(error as Error).message}）`);
+          return;
+        }
+        const offset = faceOffset + element.thickness / 2;
+        const a = { x: segment.a.x + normal.x * offset, z: segment.a.z + normal.z * offset };
+        const b = { x: segment.b.x + normal.x * offset, z: segment.b.z + normal.z * offset };
+        const meshes = addLineMeshes(root, [a, b], element.height - element.bottom, element.thickness, material, element.type, `${id}:${index}`, element.bottom);
+        for (const mesh of meshes) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      return;
+    }
     case 'skirting_region': {
       // 踢脚线常显条带（DEC-2026-10-28-R02）：与墙特征面层（wall.finish.*）的检视态不同，
       // 本类型在正常视图里就可见：不透明、贴房间侧墙面（wallFaceOffset 解析器输出，半墙厚 + 8mm，

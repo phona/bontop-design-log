@@ -112,8 +112,11 @@ test('lint keeps historical uncovered points as warnings and maps circuit facts'
 const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   light_dining_pendant: 'lighting_dining',
   light_living_dome: 'lighting_living_base',
+  light_living_west_down_1: 'lighting_living_base',
+  light_living_west_down_2: 'lighting_living_base',
+  light_living_east_down_1: 'lighting_living_base',
+  light_living_east_down_2: 'lighting_living_base',
   light_corridor_1: 'lighting_entry_base',
-  light_entry_down: 'lighting_entry_base',
   light_entry_foyer: 'lighting_entry_base',
   night_guest_door: 'lighting_entry_base',
   night_living_north: 'lighting_entry_base',

@@ -113,6 +113,7 @@ FURN_LABELS = {
     "study_seasonal_wardrobe_wall": "衣柜",
     "toilet": "马桶",
     "tv_65": "电视",
+    "tv_display_cabinet": "电视墙高柜",
     "tv_wall_low": "电视低柜",
     "vanity": "洗手台",
     "wall_cabinet_tall": "高柜",

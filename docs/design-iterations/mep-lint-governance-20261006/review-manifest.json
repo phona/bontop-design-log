@@ -18,7 +18,7 @@
   "dispositions": [
     {
       "code": "ceiling_clearance_unverified",
-      "count": 40,
+      "count": 50,
       "category": "survey_dependent",
       "disposition": "pending_adjudication",
       "basis": "历史基线（2026-10-06 DEC-2026-10-06-R5）：160 处收敛为 24 处残留；旧项分类与现场复核条件见 docs/pending-site-data.md #41。当前快照（2026-10-17 R4）：verify:mep 与 verify:facts 均为 51 处 / 42 条路线 / 14 个吊顶分区。承载层 floor_branch(_candidate) 仅在至少一个 route point 落入 y≤0.35m 垫层带时退出完成面比较；无垫层点的误标路线由 floor_branch_missing_floor_band 提醒，开放起降仍由 3D unsupported_span 检查。facts 与 MEP 共用渲染 footprint 与 segment 相交逻辑。点/段差异已定位并修复：strong-power-master 在未声明 route vertex 之间穿过 curtain_box_master_south；sofa-r 与 sofa-l 的垫层路线不再产生吊顶面误报。registered_conflicts 52→51 是规则口径修正，无路线删除。｜DEC-2026-10-17-R20：删 2 条旧位路线 −1（51→50），同批走线专项 4 条新路线终点即设备点位（①类同类残留）+4（50→54，44 条路线/15 分区，ceiling_entry_foyer 新增涉及）；registered_conflicts 已同步 54。｜DEC-2026-10-22-R01 对账：R25 外包络复核（管径+声明保温、每 50mm 采样）后现行实算 62 处 / 50 条路线 / 15 分区，与 facts 契约 registered_conflicts 62 双引擎一致，本台账据实更新 50→62。｜DEC-2026-10-23-R04 对账：ceiling_guest_bath 东界随客卫东墙线 7.10→7.20，SE 角点 (7.20,4.30) 与走廊枢纽 bend_corridor 重合，39 条以该枢纽为端点的路线起点单点触碰角部新增登记（逐条 diff 核实无实体穿越），双引擎实算 62→101（78 条路线/15 分区），registered_conflicts 已同步 101，本台账据实更新 62→101。｜DEC-2026-10-26-R02 对账：书桌东移，strong-power-study 与 weak-parent 改道东墙、不再南下，两专线各减 1 处低于完成面 hit，双引擎实算 101→99，涉及路线 78→77，本台账据实更新 101→99。｜DEC-2026-10-28-R04 对账：客房床头双控开关与 NP-2 起夜灯从床头板正后方 (16.40,7.60) 南移至床边带 (16.40,8.55)，strong-light-bedrooms-study-guest-bed / -night 两条路由竖直下引段移出 curtain_box_study_south footprint，双引擎实算 97→95（74 条路线/16 分区），registered_conflicts 已同步 95，本台账据实更新 97→95。｜DEC-2026-10-28-R05 对账：三间朝南卧室窗帘盒归位玻璃线内侧（旧 footprint 内 6 处低于完成面 hit 随盒移位消失），双引擎实算 95→89（72 条路线/13 分区），registered_conflicts 已同步 89，本台账据实更新 95→89。｜2026-11-12：厨房/客卫/主卫铝扣板完成面 2.65→2.50（降板 0.15→0.30），三区内 y 2.50–2.65 的 39 处低于完成面 hit 合法消失，双引擎实算 89→50（39 条路线/13 分区），registered_conflicts 已同步 50，本台账据实更新 89→50。授权：业主 2026-11-12 接受（DEC 体系已退役，无新 DEC 编号）。｜2026-11-14 全带泵重画对账：五条冷凝水支管改泵扬 2.70 + 1% 坡直达客卫固定候选点 (6.70,3.70)，到点标高 2.6375–2.6846m 全程在完成面 2.50m 之上，客厅 3 处、餐厅 3 处、主卧 1 处、儿童房 1 处共 8 处低于完成面 hit 合法消失，双引擎实算 50→42（35 条路线/12 分区，ceiling_master_bath 随主卧竖直下引段消除退出涉及集合），registered_conflicts 已同步 42，本台账据实更新 50→42。授权：2026-11-13 用户全带泵裁定 + DEC-2026-10-06-R5 残留关闭。｜2026-11-16 强电关系化对账：strong-power-parent-child-study-curtain 新增 2 处（curtain_box_parent_south / drying_rack_living 各 110mm），strong-power-mbath-service 的 ceiling_master_ac 43mm 一处消失，weak-master 由 ceiling_master_ac 27mm 移至 ceiling_corridor 110mm，净 42→43（35 条路线不变、分区 12→14——drying_rack_living 与 curtain_box_parent_south 新进入涉及集合），registered_conflicts 已同步 43，本台账据实更新。｜2026-11-16 Codex blocking 修复对账：strong-power-parent-child-study-curtain 在 (7.20,6) 先升至 2.70 再南行，2 处 110mm hit 清零，净 43→41（34 条路线/12 分区），registered_conflicts 已同步 41，本台账据实更新。｜2026-11-27 量房回填 + 自家设计走一轮对账：2026-11-23 后未同步，实算 41→51（2026-11-26 量房回填：主卧梁完成面 2.50→2.60 等，+10）→49（MEP 正交修复，−2）→47（2026-11-27 业主实测回填，−2；干湿分离放弃 +1、盲审漂移修复 −1 相抵），涉及路线 38→39、分区 14→15（见 docs/mep-construction-guidance.md §0）；本台账据实更新 41→47。｜2026-11-28 9 条拍板实施对账：A2 冰箱专线改地面开槽 −2、A3 弱电备用线改道 −1、B2 走廊吊顶拆分只改分区名（2 处 hit 转区、净 0），实算 47→44，涉及路线 39→37、分区 15→16，本台账据实更新 47→44。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 走线重标校对：axis_living_south_z555 5.455→5.51 后 strong-power-living 新增 1 处 curtain_box_study_south 完成面下 hit，28→29，本台账据实更新。｜2026-12-04 主卧假梁加宽到与走廊完全同深（z[4.0525,4.5525]→[4.0525,5.510]，深 0.5→1.4575m，北缘锚定、南缘到 5.51）：梁 footprint 扩大覆盖更多 MEP 点，双引擎实算 29→31（30 条路线/15 分区），facts 契约 registered_conflicts 已同批 30→31，本台账据实更新 29→31。｜2026-12-04 主卫南墙回退+新增主卧北条带平顶 ceiling_master_bedroom_strip（x[0.1804,2.7755] z[2.6025,4.0525]），吊顶覆盖变化使双引擎实算 31→30（29 条路线/15 分区），facts registered_conflicts 与 docs/mep-construction-guidance.md 已同批 31→30，本台账据实更新 31→30。同一设计变更的必要同步、不是消音；severity/tolerance/处置条件未放宽。",
@@ -48,7 +48,7 @@
     },
     {
       "code": "shear_wall_penetration",
-      "count": 6,
+      "count": 5,
       "category": "survey_dependent",
       "disposition": "accept",
       "basis": "accept-as-warning：7 条均为 inferred 墙体穿越的工艺提醒（w_strip_east z≈4.6 三管同孔区等），shared/mep-hvac-lint.ts 的 shear_wall_penetration 规则对 inferred 墙只出 warning、对墙与路线双双 confirmed 才升 error，升级路径已由 tests/server/mep-hvac-lint.test.ts 锁定；§2.1 已声明交房量房确认墙体类型后按规则自动升降级｜DEC-2026-10-17-R20 走线专项 +1：weak-ap-master 穿 w_strip_east 既定穿孔区（距门垛 0.17m，survey 项）｜DEC-2026-10-25-R01 +1：strong-light-entry-base 花园段正交穿新中竖墙北段 w_cent_north 声明穿孔（剪力墙 inferred，量房复核套管）。｜2026-11-14 全带泵重画对账：condensate-master 新穿 w_strip_east (4.20,4.60)，墙体剪力墙 inferred，实算 11→12，本台账据实更新。｜2026-11-16 强电关系化对账：strong-light-child 补 w_strip_east 穿墙声明 1 条（墙体剪力墙 inferred），实算 12→13，本台账据实更新。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填与台盆移位新增穿剪力墙声明，实算 13→17；本轮删 supply-air-child 旧穿墙声明（w_strip_east），17→16，本台账据实更新 13→16。｜2026-11-28 9 条拍板实施对账：A3 删 weak-master@w_mb_east 穿墙声明，实算 16→15，本台账据实更新。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。",
@@ -76,14 +76,14 @@
     },
     {
       "code": "route_overlap",
-      "count": 79,
+      "count": 81,
       "category": "envelope_approximation",
       "disposition": "pending_adjudication",
       "basis": "DEC-2026-10-17-R20 登记为 warning 侧新条目（此前该 code 主在 must_fix 桶，不经本台账）；现值含 weak-ap-master 与送/回风干管近似包络 +2。｜DEC-2026-10-22-R01 对账：warning 侧实算 39（R25 外包络复核口径），据实更新 35→39；error 侧 69 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-14 全带泵重画对账：warning 侧实算 39→53（五管同端点 (6.70,3.70) 汇流 +9、儿童房 2 条由 must_fix 迁入 envelope、餐厅末段 jog 与浴霸/客卫强电轴 2 处、客厅西行段与送风支管 1 处），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 强电关系化对账：warning 侧实算 53→48（strong-light-child 斜段拆分后其 5 处近似包络重叠消失），据实更新；error 侧 59 条仍属 must_fix 硬门禁、不经本台账。｜2026-11-16 并行改动（strong-power-parent-child-childbed 段几何调整）：warning 侧实算 48→49（与 condensate-master 新增 1 处），error 侧 59→60（与 refrigerant-master / refrigerant-child 各新增 1 处、与 refrigerant-child 旧 1 处消失），本台账 warning 侧据实更新 48→49。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，warning 侧实算 47→45，本台账据实更新。｜2026-11-17 量价算法审计跟进 D4：v1 给水干管补淋浴末端立管 4×0.82m 后，4 条回水/需求路线与淋浴立管的三通交叠新显形，warning 侧实算 45→49，据实更新。｜2026-11-17 量价算法审计跟进假共干管修复：冷热立管错开 150mm 后，两卫需求路线与冷立管的 2 处包络重叠消失，warning 侧实算 49→47，据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 47→46。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后末端标高重算新增包络重叠，实算 46→50；本轮儿童房末端组北移 0.5m 至 z=3.5，儿童房 4 处新重叠（冷凝水/送风管与灯位强电管包络相交），50→54，本台账据实更新 46→54。｜2026-11-28 9 条拍板实施对账：B3 两排末端北移 0.0475m 至吊顶带新中心后回风行落到 4.6775、距客厅北缘强电干线仅 0.078m，warning 侧实算 54→75（B3 +19 强制几何：回风立管与强电干线 16 处 + 回风 jog 与冷媒 3 处；A4 +2、A5 +1 均为同一端点建模共点；A1 −1），本台账据实更新 54→75。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-02 设计变更对账：warning 侧实算 76→75，本台账据实更新。｜2026-12-02 热水器迁墙与机器人上下水改道后复算：warning 侧实算 75→76，本台账据实更新；error 侧 43 不变。｜2026-12-03 MEP 实施对账：125→82，按当前配置实算更新，处置口径未放宽。｜2026-12-03 儿童房摆位修正：strong-power-child 改贴西墙后，与回风管的一处近似包络重叠消失，warning 侧实算 82→81，本台账据实更新；error 侧不受本条影响。"
     },
     {
       "code": "route_clearance_unverified",
-      "count": 24,
+      "count": 25,
       "category": "envelope_approximation",
       "disposition": "pending_adjudication",
       "basis": "DEC-2026-10-17-R20 首登 warning 侧。｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 35。｜2026-11-16 强电关系化对账：实算 35→38（gap-2 斜段拆分后同批 21 条路线内实例 +3），据实更新。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，实算 38→37，本台账据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 37→35。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后实算 35→37；本轮儿童房末端组北移后 3 处净距告警随改道消失，37→34，本台账据实更新 35→34。｜2026-11-28 9 条拍板实施对账：B3 回风行下移致 10 处净距告警转码为重叠，实算 34→24，本台账据实更新 34→24。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 儿童房摆位修正：强电路由改贴西墙后，与送风管的一处平面近距告警消失，实算 24→23，本台账据实更新。"
@@ -156,7 +156,7 @@
     },
     {
       "code": "point_uncovered",
-      "count": 27,
+      "count": 28,
       "category": "electrical_pending_dependency",
       "disposition": "pending_adjudication",
       "basis": "30 个点位未被 Phase 1 拓扑覆盖（弱网/AP/花园/客房等），属范围划分问题而非漏画：弱电网点按 DEC-2026-10-03-R1 归弱电箱系统、部分点位依赖 #48 入户花园去留与 SKU 冻结（R2 电气轮后由 29→30）｜DEC-2026-10-17-R20 +1：net_master_ap 弱电点位不进强电回路属口径内 uncovered。｜2026-11-27 增压泵预留对账：sock_booster_pump_reserve 新增预留插座未入任何回路（预留口径，不占箱位），实算 28→29，本台账据实更新。",
@@ -175,13 +175,13 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 248,
+    "mep_total_warnings": 260,
     "mep_buckets": {
       "must_fix_before_briefing": 47,
       "survey_dependent": 91,
       "envelope_approximation": 157
     },
-    "electrical_total_warnings": 53,
+    "electrical_total_warnings": 54,
     "electrical_by_disposition": {
       "electrical_pending_dependency": 55
     },
@@ -192,7 +192,7 @@
   },
   "final_state": {
     "status": "open",
-    "lint": "verify:mep 47 errors / 248 warnings；2026-12-04 厨房零地插收口后，洗碗机旧路由碰撞消失，ceiling_clearance_unverified 31→40、bay_sill_crossing_declared 10→16；电气 0 error / 53 warnings。",
+    "lint": "verify:mep 48 errors / 260 warnings；2026-12-04 厨房零地插收口后，洗碗机旧路由碰撞消失，ceiling_clearance_unverified 31→40、bay_sill_crossing_declared 10→16；电气 0 error / 54 warnings。",
     "tests": "tests/server/mep-guidance-baseline.test.ts 动态对账本文数与 docs/mep-construction-guidance.md §0/§6、docs/pending-site-data.md 表头口径",
     "disclaimer": "全部 route 仍为 preliminary/proposed/pending，非施工放线依据；DEC-2026-10-06-R1 新增 6 条 design_requirement 给排水需求路线、以及 2026-11-14 全带泵重画后的 condensate 五条支管（泵扬 2.70 + 1% 坡直达客卫固定候选点，R5 残留已关闭）同样不构成放线许可；本台账只记录「哪些 warning 可以带着走、哪些必须交底前清」，不构成任何放线许可"
   }

@@ -407,6 +407,38 @@ const PipeBoxSchema = z
       'pipe_box status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker（卡在谁/何时解锁/何时反转），不许留空后由视图合成',
   });
 
+// 墙面找平/填平层（2026-12-05）：客厅西墙100mm厚度台阶的完成面补层。
+// 宿主墙/房间侧/沿墙区间是唯一定位来源；bottom 为底标高，height 为顶标高（不是带高）。
+// 这是饰面，不进碰撞墙表；inferred/pending/undeclared 必须带 blocker。
+const WallFillSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('wall_fill'),
+    wall: z.string().min(1),
+    room: z.string().min(1),
+    wall_side: z.enum(['north', 'south', 'east', 'west']),
+    along: z.tuple([z.number().nonnegative(), z.number().positive()]),
+    bottom: z.number().nonnegative(),
+    height: z.number().positive(),
+    thickness: z.number().positive(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((fill) => fill.height > fill.bottom, {
+    message: 'wall_fill height（顶标高）必须高于 bottom',
+  })
+  .refine((fill) => fill.thickness > 0, {
+    message: 'wall_fill thickness 必须 > 0',
+  })
+  .refine((fill) => {
+    const required = fill.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(fill.status);
+    return !required || fill.blocker !== undefined;
+  }, {
+    message: 'wall_fill status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
 const OverlaySchema = z
   .object({
     version: z.literal(1),
@@ -426,6 +458,7 @@ const OverlaySchema = z
           RailingRunSchema,
           CurtainSchema,
           PipeBoxSchema,
+          WallFillSchema,
         ])
       )
       .default([]),

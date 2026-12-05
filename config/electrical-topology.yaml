@@ -8,11 +8,11 @@ version: '1.0'
 # 2) 回路合并依据 GB 55038-2025 7.4.4：照明回路、空调电源插座回路、2kW 及以上用电设备回路、厨房内电源插座回路、
 #    其他功能用房电源插座回路"应分别设置"是类型级要求，不要求每房每灯独立 → 合并不违规，箱体容量优先。
 # 3) 洗烘按 7.4.4 拆为两条专用回路（洗衣机 2.0kW、热泵烘干 0.9kW）。
-# 4) 22 路 + 2P 进线开关 + 浪涌对 390mm 箱体需双排（DEC-2026-10-04-R2：由 19 路重算为 20 路后，单排约 16 位可用确定装不下；DEC-2026-10-05-R3 浴霸拆每卫一路 → 21 路；DEC-2026-10-13-R5 删电视墙灯带整条照明回路 → 20 路；2026-12-04 厨房新增微蒸烤专用回路与导台墙插回路 → 22 路。**22 路 vs 单排约 16 位可用仍装不下，双排结论不变**）；GB 55038 7.4.3-2：单排箱底边 ≥1.80m、双排 ≥1.60m，
+# 4) 22 路 + 2P 进线开关 + 浪涌对 390mm 箱体需双排（DEC-2026-10-04-R2：由 19 路重算为 20 路后，单排约 16 位可用确定装不下；DEC-2026-10-05-R3 浴霸拆每卫一路 → 21 路；DEC-2026-10-13-R5 删电视墙灯带整条照明回路 → 20 路；2026-12-04 厨房新增微蒸烤专用回路与导台地插回路 → 22 路。**22 路 vs 单排约 16 位可用仍装不下，双排结论不变**）；GB 55038 7.4.3-2：单排箱底边 ≥1.80m、双排 ≥1.60m，
 #    现 mount_height 1.65m 仅在双排时合规——箱体单/双排与容量列入 pending-site-data #30。
 # 口径：开关点位经 controls 绑定灯具、网络点位（含 DEC-2026-10-03-R1 新增 net_gateway / net_ap_corridor）
 # 归弱电箱系统，均不进入强电供电回路成员（Phase 1 口径）。
-# 点位口径：config/electrical.yaml 共 102 个点位（历史上 2026-10-06 R2 新增 sock_kitchen_oven 后为 111；DEC-2026-10-07-R12 删除客卫内置夜灯 NP-6/7/8、DEC-2026-10-07-R15 删除客厅 NP-4b 后减至 107；2026-10-12 业主裁定删主卧两盏明装床头壁灯（light_master_wall_l / light_master_wall_r）改小米床头灯插电后减至 105；2026-10-12 DEC-2026-10-12-R2 业主裁定两卫照明用浴霸三合一自带、不另装平板灯，删 light_mbath_panel/light_gbath_panel/switch_mbath/switch_gbath 四点后减至 101；2026-10-13 DEC-2026-10-13-R5 业主裁定电视墙灯带不搞（删 light_tv_strip 与整条 lighting_tv_ambient 回路）后为 100；2026-10-17 DEC-2026-10-17-R20 水电点位 review 落地：+7（sock_fridge_living/sock_waterbar/sock_kitchen_east_counter/sock_weakbox/net_master_ap/light_balcony_dome/night_living_mid）−2（sock_kitchen_fridge/sock_parent_bed_l 删除）→105；2026-10-27 DEC-2026-10-27-R01 书房删除床头开关（删 switch_parent_bed）→104；2026-11-27 业主裁定撤客卫电热毛巾架（删 sock_gbath_towel）→103；2026-11-27 业主裁定全屋增压泵只预留（新增 sock_booster_pump_reserve，预留占位、双 pending）→104；2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（104→102）；2026-12-03 新增 sock_kitchen_appliance_cabinet（微波炉+饭煲 SKU/回路 pending，双 pending）→103；登记日 2026-10-04 首登，与 fact.electrical_points_count 对账：点位增删必须同步此数）。2026-10-13 DEC-2026-10-13-R2 曾误判「主卫镜位零电位」并新增 sock_mbath_vanity，随即发现 config 早已存在同名点位（room master_bedroom、(0.78,2.96)、h=0.95、count 2、w_mbath_south 南脸），已撤销该新增——点位维持 101，见 DEC-2026-10-13-R2 的自我更正段（原文：git show 8abfbe3b:docs/decisions/06-electrical.md#L361）。新增点位为 position_status: pending 的预留接口，未激活前不进任何 topology 回路、不占箱位。
+# 点位口径：config/electrical.yaml 共 105 个点位（历史上 2026-10-06 R2 新增 sock_kitchen_oven 后为 111；DEC-2026-10-07-R12 删除客卫内置夜灯 NP-6/7/8、DEC-2026-10-07-R15 删除客厅 NP-4b 后减至 107；2026-10-12 业主裁定删主卧两盏明装床头壁灯（light_master_wall_l / light_master_wall_r）改小米床头灯插电后减至 105；2026-10-12 DEC-2026-10-12-R2 业主裁定两卫照明用浴霸三合一自带、不另装平板灯，删 light_mbath_panel/light_gbath_panel/switch_mbath/switch_gbath 四点后减至 101；2026-10-13 DEC-2026-10-13-R5 业主裁定电视墙灯带不搞（删 light_tv_strip 与整条 lighting_tv_ambient 回路）后为 100；2026-10-17 DEC-2026-10-17-R20 水电点位 review 落地：+7（sock_fridge_living/sock_waterbar/sock_kitchen_east_counter/sock_weakbox/net_master_ap/light_balcony_dome/night_living_mid）−2（sock_kitchen_fridge/sock_parent_bed_l 删除）→105；2026-10-27 DEC-2026-10-27-R01 书房删除床头开关（删 switch_parent_bed）→104；2026-11-27 业主裁定撤客卫电热毛巾架（删 sock_gbath_towel）→103；2026-11-27 业主裁定全屋增压泵只预留（新增 sock_booster_pump_reserve，预留占位、双 pending）→104；2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（104→102）；2026-12-03 新增 sock_kitchen_appliance_cabinet（微波炉+饭煲 SKU/回路 pending，双 pending）→103；2026-12-04 厨房电气/MEP 改造：删 sock_kitchen_counter 与 sock_booster_pump_reserve、新增 sock_kitchen_island_floor，103→102；2026-12-04 客厅新增4盏边吊筒灯、删除入户花园误放筒灯，102→105；登记日 2026-10-04 首登，与 fact.electrical_points_count 对账：点位增删必须同步此数）。2026-10-13 DEC-2026-10-13-R2 曾误判「主卫镜位零电位」并新增 sock_mbath_vanity，随即发现 config 早已存在同名点位（room master_bedroom、(0.78,2.96)、h=0.95、count 2、w_mbath_south 南脸），已撤销该新增——点位维持 101，见 DEC-2026-10-13-R2 的自我更正段（原文：git show 8abfbe3b:docs/decisions/06-electrical.md#L361）。新增点位为 position_status: pending 的预留接口，未激活前不进任何 topology 回路、不占箱位。
 
 panels:
   # id 是 topology 内部 panel 标识；source_point_id 指向 electrical.yaml 的真实箱体点位。
@@ -39,7 +39,7 @@ circuits:
     panel_id: panel_strong
     purpose: lighting
     status: confirmed
-    member_point_ids: [light_living_dome]
+    member_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_east_down_1, light_living_east_down_2]
     capacity: "≤0.5kW"
     wire_size: "1.5mm²(φ16)"
     breaker: "C16A"
@@ -48,8 +48,8 @@ circuits:
     panel_id: panel_strong
     purpose: lighting
     status: confirmed
-    member_point_ids: [light_corridor_1, light_entry_down, light_entry_foyer, night_guest_door, night_living_north, night_corridor]
-    capacity: "≤0.4kW（3 日常灯 + 3 起夜低位灯）"
+    member_point_ids: [light_corridor_1, light_entry_foyer, night_guest_door, night_living_north, night_corridor]
+    capacity: "≤0.4kW（2 日常灯 + 3 起夜低位灯）"
     wire_size: "1.5mm²(φ16)"
     breaker: "C16A"
     note: "2026-11-07 issue #98 S3：点位侧 circuit 字段退役，成员关系以本表 member_point_ids 为唯一源（原电气侧声明值 entry_base，走廊/入户筒灯）；DEC-2026-10-17-R20 新增 night_living_mid（客厅起夜链 6m 断链补点）；2026-11-28 用户裁定夜灯改插座，night_living_mid 改普通插座、移出本回路（入 ordinary_power_living），起夜链回 6m 断链状态"
@@ -175,11 +175,11 @@ circuits:
     panel_id: panel_strong
     purpose: ordinary_power
     status: proposed
-    member_point_ids: [sock_living_tv, sock_living_center, sock_living_water, sock_living_curtain, sock_living_drying, sock_gateway, sock_living_tv_led, sock_living_robot, sock_living_tv_high, sock_waterbar, sock_weakbox, night_living_mid]
+    member_point_ids: [sock_living_tv, sock_living_center, sock_living_water, sock_living_curtain, sock_living_drying, sock_gateway, sock_living_tv_led, sock_living_tv_high, sock_waterbar, sock_weakbox, night_living_mid]
     capacity: "≈2.6kW（含水吧台面电器 ≈0.6kW）"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "客餐厅普通电源（含网关与电视氛围灯带，2026-09-07-056 补入；DEC-2026-09-09-R1 补扫地机基站柜内位；DEC-2026-10-03-R1 补 sock_living_tv_high 电视/音响高位取电）；现场分组待交底；DEC-2026-10-17-R20 补 sock_waterbar（水吧 S1+EM450+1 预留）；sock_living_water 语义改除湿机/吸尘器 utility 位（原饮水机服务对象迁水吧）；2026-11-28 用户裁定夜灯改插座，night_living_mid 由起夜灯改普通插座、由 lighting_entry_base 移入本回路（入户半高柜东脸，h=0.30）"
+    note: "客餐厅普通电源（含网关与电视氛围灯带，2026-09-07-056 补入；DEC-2026-10-03-R1 补 sock_living_tv_high 电视/音响高位取电）；现场分组待交底；DEC-2026-10-17-R20 补 sock_waterbar（水吧 S1+EM450+1 预留）；sock_living_water 语义改除湿机/吸尘器 utility 位（原饮水机服务对象迁水吧）；2026-11-28 用户裁定夜灯改插座，night_living_mid 由起夜灯改普通插座、由 lighting_entry_base 移入本回路（入户半高柜东脸，h=0.30）；2026-12-04 sock_living_robot 备用位退役，移出本回路"
   # DEC-2026-10-03-R1：原 ordinary_power_bedrooms（14 点位共一个 C20 支路）拆为三段，
   # 按房分路（GB 55038 7.4.4 按其他功能用房分路）。
   # 2026-10-05 B5-A 已收口（DEC-2026-10-05-R13，业主选"改道"）：ordinary_power_study 由客房改道到书房，
@@ -256,8 +256,8 @@ controls:
     kind: switch_2way
     status: proposed
     switch_point_ids: [switch_living_entrance, switch_living_corridor]
-    target_point_ids: [light_living_dome, light_entry_foyer]
-    note: "客厅入户侧/走廊侧双控：受控为客厅基础照明（DEC-2026-10-13-R1 由明装轨道灯 living_track_main 改为吸顶灯 light_living_dome，点位 id 随类型一并更换）+ 入户门厅筒灯（2026-09-07-056 方案绑定，待交底确认）"
+    target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_east_down_1, light_living_east_down_2, light_entry_foyer]
+    note: "客厅入户侧/走廊侧双控：受控为客厅基础照明（DEC-2026-10-13-R1 由明装轨道灯 living_track_main 改为吸顶灯 light_living_dome，点位 id 随类型一并更换）+ 东西侧浅口字边吊4盏筒灯（2026-12-04 业主追加）+ 入户门厅筒灯（2026-09-07-056 方案绑定，待交底确认）"
   - id: control_master_bed_door
     kind: switch_multiway
     status: confirmed
@@ -304,8 +304,8 @@ controls:
     kind: switch
     status: proposed
     switch_point_ids: [switch_garden]
-    target_point_ids: [light_entry_down]
-    note: "入户花园筒灯单控（2026-09-07-056 补）"
+    target_point_ids: [light_entry_foyer]
+    note: "入户花园开关控制玄关筒灯（2026-12-04 原花园误放筒灯退役，改控 light_entry_foyer）"
 
 pending_parameters:
   - "2026-10-03（DEC-2026-10-03-R1）：19 路为合并后目标；GB 55038 7.4.3-1 要求所有电源插座回路 ≤30mA RCD，本表已全部补 +漏保。若中央空调厂商正式配电图要求硬接线不设漏保，则按厂家图重新定义 sock_*_ac 的 type 与回路口径"

@@ -1,6 +1,6 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
 # bay_sill 19 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 = 38 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层），id 零重编号。
+# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1 = 39 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -41,6 +41,26 @@
 version: 1
 
 elements:
+  # 客厅西墙100mm厚度台阶找平层（2026-12-05）：结构墙厚/中线不变，只在客厅侧补完成面。
+  # w_st_east 薄段客厅侧墙脸 x=7.3755；补0.10m后到 x=7.4755，与厚段墙脸齐平。
+  - id: living_west_step_fill
+    type: wall_fill
+    wall: w_st_east
+    room: living_dining
+    wall_side: east
+    along: [0, 2.705]
+    bottom: 0
+    height: 2.909
+    thickness: 0.10
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: ["设计", "量房"]
+      trigger: "交房复尺核对西墙100mm台阶的填平范围、完成面与层高"
+      reverses_if: "业主决定保留台阶，或现场填平完成面不是x=7.4754时，重算本层厚度与边吊可见宽度"
+      rationale: "业主确认西侧无20–30cm额外凹陷，仅225/325mm墙厚形成的100mm台阶；本层把结构墙的客厅侧完成面补到厚段墙脸，供3D预演与边吊/柜体交底使用"
+    note: "客厅西墙100mm台阶找平层：仅渲染完成面补层，不修改结构墙中线、房间边界或碰撞墙表；施工验收见PKG-020/SCH-020-02。"
+
   # 2026-12-02 阳台门 d_kit_balc 是 model-geometry.yaml 中 w_kit_balc_door 的墙洞口对象：
   # 820×2000mm、北端合页、外开朝西南；门框/门扇/过梁由既有 wall-opening 渲染与校验链路消费。
   # 此处不重复声明 envelope 门对象，避免同一洞口双源。

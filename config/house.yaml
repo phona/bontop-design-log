@@ -453,7 +453,7 @@ mechanical_electrical_plumbing:
       - "厨房预留 6–8 个插座（含洗碗机、净水器、垃圾处理器）"
       - "卫生间预留智能马桶、电热毛巾架电源"
       - "DEC-2026-09-08-R1：VRF 五房内机各预留线控器底盒+信号线管（ac_panel_*，品牌中立）；餐桌吊灯墙控 switch_dining；主卧北床头/儿童房床头灯光双控已补；客卫洗漱台插座双联"
-      - "2026-12-03 现行主位：扫地机器人基站在厨房北墙西北柜东端（gbath.robot_dock，中心约 8.42,-0.7815，sock_gbath_robot 随家具锚）；客厅电视柜底格保留电位备用（sock_living_robot，手动换水版美观位）"
+      - "2026-12-03 现行主位：扫地机器人基站在厨房北墙西北柜东端（gbath.robot_dock，中心约 8.42,-0.7815，sock_gbath_robot 随家具锚）；客厅电视柜底格旧备用电位 sock_living_robot 已于2026-12-04退役（高柜无≥0.5m开放底格），不再接入一期"
     smart_home:
       level: "B"
       description: "智能开关零线 + 网关位 + 电动窗帘电源 + 人体传感器位"
@@ -576,9 +576,9 @@ furnishings:
   living_dining:
     # 房间（墙中线多边形）x∈[7.263,13.4704] z∈[1.4475,9.68]（2026-11-30 阶段 2 重标：含入户门厅内台阶 z[2.155,2.45] 与门厅东界墙 x=12.8855、客房西墙 x=13.4704、书房东墙折线（薄段 7.263 / 厚段 7.3129）、厨房南墙（推拉门）z=1.4475，旧 x[7.20,13.40] z[2.40,9.80] 作废），开放连通走廊，无门 swing（DEC-021）
     # 西墙电视背景柜墙只依附已存在的实体墙（书房东墙薄段 w_st_east z 5.51..8.215；南段为厚段 w_st_east_thick），不侵入餐厅/门厅过道。
-    - { type: wall_cabinet_tall, id: ld.wall_cabinet_tall, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.045, z: -1.775 } }, rotation: 270 } # 通顶柜 z=5.55-6.90，面朝东侧客厅；浅 PET+局部开放格
+    - { type: tv_display_cabinet, id: ld.wall_cabinet_tall, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.045, z: -1.775 } }, rotation: 270, width: 1.35, depth: 0.35 } # 2026-12-04 业主参考图裁定：北段改约1.10m电视墙高柜（下抽屉+上开架），南段保留约0.5m电视柜，形成高低层次；新增 tv_display_cabinet 配方，稳定ID/锚点/旋转/1.35×0.35m footprint不变，night_corridor 北脸挂位随ID继续有效。旧 type=wall_cabinet_tall 退场，不再作为2.45–2.60m管线 Chase。
     - { type: tv_wall_low, id: ld.tv_wall_low, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 0.06, z: 0 } }, rotation: 270 }         # 2.1m 深胡桃带细腿落地低柜，面朝东侧客厅；沿 w_st_east +x 最小脱离 slab 约5mm，z/电视轴线保持
-    - { type: tv_65, id: ld.tv_65, support: { kind: wall, bottom: 1.10 }, x: 7.5855, z: 8.00, rotation: 270 }               # 65寸电视挂墙，面朝东侧沙发；#98 Tier 3 保持绝对——锚链根：ld.wall_cabinet_tall、ld.tv_wall_low、ld.plant_fiddle、ld.sofa_3seat 锚它（4 个跟随件），不编造跟随关系。2026-11-30 阶段 2 重标：书房东墙薄段中线 x 7.15→7.263（厚 0.12→0.225，东完成面 7.21→7.3755），电视随墙东移 0.1655m 保持「机背离完成面 0.085m」原挂装距；z 保持 8.00 不动——通顶柜 AABB z[5.55,6.90] 随之不动，恰好落在客厅北缘边吊 ceiling_living 南缘（5.51）以南、且整体在东段走廊边吊/书房北边吊/薄隔墙 w_st_partition（z=5.51）以外，北移会同时撞边吊与隔墙（penetration 门禁）；视距 3.58m 与全部跟随件相对关系不变
+    - { type: tv_65, id: ld.tv_65, support: { kind: wall, bottom: 1.10 }, x: 7.5855, z: 8.00, rotation: 270 }               # 65寸电视挂墙，面朝东侧沙发；#98 Tier 3 保持绝对——锚链根：ld.wall_cabinet_tall、ld.tv_wall_low、ld.plant_fiddle、ld.sofa_3seat 锚它（4 个跟随件），不编造跟随关系。2026-11-30 阶段 2 重标：书房东墙薄段中线 x 7.15→7.263（厚 0.12→0.225，东完成面 7.21→7.3755），电视随墙东移 0.1655m 保持「机背离完成面 0.085m」原挂装距；z 保持 8.00 不动——西墙北段高柜 AABB z[5.55,6.90] 随之不动，恰好落在客厅北缘边吊 ceiling_living 南缘（5.51）以南、且整体在东段走廊边吊/书房北边吊/薄隔墙 w_st_partition（z=5.51）以外，北移会同时撞边吊与隔墙（penetration 门禁）；视距 3.58m 与全部跟随件相对关系不变
     - { type: floor_lamp, id: ld.floor_lamp, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: -2.00 } }, rotation: 0 } # 2026-11-28 用户裁定：沙发加宽至 3.2m，落地灯改至北臂北侧，anchor 相对沙发 (0,-2.00)，中心 (11.0,5.70)；距沙发北缘 0.25m、距半高柜南缘 0.20m，不挡通道；供电改由中心地插 sock_living_center 的插排取电（2026-11-28 14:47 业主明示：落地灯是可插拔电器，从地插出来的插排取电，不单独留插座；灯本身非固定件，可挪可省；至中心地插 2.00m，插排线长≥2.5m 覆盖）；灯座 0.30×0.30m，半宽 0.15m；北臂地插 sock_living_sofa_l 已随地插方案落地删除
     - { type: plant_fiddle, id: ld.plant_fiddle, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 0.51, z: 1.18 } }, rotation: 270 } # 琴叶榕：电视柜东移后最小联动东移 30mm，保持南侧玻璃净距与落地摆放
     - { type: sofa_3seat, id: ld.sofa_3seat, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 3.58, z: -0.43 } }, rotation: 270 } # 面朝西看电视；偏移 (+3.58,−0.43)。R6 裁定 2026-11-14（业主按最佳实践默认批准）：−0.30m 为已裁定设计值，非残留。依据：3.58m 看 65 寸电视，偏 0.30m 不到 5°，可忽略；2026-11-28 沙发加宽至 3.2m 后南侧通道为 0.50m（规则下限，用户已接受），移回同轴会压到 0.20m，低于 0.50m 通道规则（校验报 warn）。翻盘条件：量房发现房间比模型深，或业主改要正对电视。基准 ld.tv_65 不迁移。2026-11-30 阶段 2 重标：客厅南玻璃中线 z 9.80→9.68（北移 120mm），而电视 z 因通顶柜避让 ceiling_living 边吊（南缘 5.51）不能北移，故 offset −0.30→−0.43：三人位整体北移 130mm，南侧通道回到 0.51m ≥ 0.50m 规则下限（旧 0.50m 因房间南界北移会压到 0.38m，verify:rules 报 warn）；轴偏由 4.8° 增至 6.9°，视距 3.58m 不变；落地灯/茶几随锚同移
@@ -688,7 +688,7 @@ furnishings:
     # 非固定柜体，可整体移开，不改变消防通道。
     - { type: garden_entry_station, id: garden.entry_station, support: { kind: floor }, x: 15.3255, z: 1.35, rotation: 270 } # #98 Tier 3 保持绝对——可移动鞋柜+自立洞洞板，不挂墙（DIMS 同注）；无跟随件。2026-11-30 阶段 2 重标：入户花园东墙（w_ent_east）中线 x 15.25→15.5555（东移 305.5mm，厚仍 0.12、西完成面 15.19→15.4955）；本件随墙东移同量保持「东缘贴东墙完成面内侧 20mm」原关系，x 15.02→15.3255；AABB x[15.136,15.516] z[0.80,1.90]，仍避开西墙开关/水龙头/插座（x≈11.5），不改变消防通道
     - { type: shoe_cabinet } # count-only：花园换鞋站+门内定制半高柜的组合预算
-    - { type: ceiling_light }
+    # 2026-12-04 原入户花园误放筒灯退役，不再声明 ceiling_light 数量；玄关照明由 light_entry_foyer 承担。
   south_balcony: []
 
 constraints:

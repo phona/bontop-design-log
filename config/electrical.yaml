@@ -937,7 +937,7 @@
   room: entry_garden
   wall: w_ent_east
   wall_side: west
-  along: 1.265   # 2026-11-30 阶段 2 几何重标（B1，随复核意见 #1 的几何修正再校准）：w_ent_east 改回 x=15.5555 直线墙后墙长 3.47m，旧沿位 4.20 越出墙段被 fail-closed 拦下；沿位按「保持原设计世界 z −0.05」重算，与 sock_garden 同墙带相距 1.70m（原 strong-light-entry-switch-garden 路线记的同墙带口径），服务 light_entry_down（玄关筒灯）
+  along: 1.265   # 2026-11-30 阶段 2 几何重标（B1，随复核意见 #1 的几何修正再校准）：w_ent_east 改回 x=15.5555 直线墙后墙长 3.47m，旧沿位 4.20 越出墙段被 fail-closed 拦下；沿位按「保持原设计世界 z −0.05」重算，与 sock_garden 同墙带相距 1.70m（原 strong-light-entry-switch-garden 路线记的同墙带口径），服务 light_entry_foyer（玄关筒灯）
   face_offset: -0.06
   type: switch
   height: 1.3
@@ -1226,6 +1226,50 @@
   temp: 3000
   note: "客厅基础光吸顶灯（DEC-2026-10-13-R1 推翻 DEC-2026-08-26-043 的明装轨道灯：原顶条件下明装轨道①无吊顶可藏 1.95m 走线，只能明装线槽外露；②4 个可调灯头是点状配光，实测口径 U₀≈0，客厅一般活动 100 lx 要求 U₀≥0.7，原理上不满足；③轨道+加固板+可调头是三重可调冗余，业主从未要求过重点照明。改为贴原顶安装的宽配光吸顶灯（2026-11-27 业主实测回填：客厅板底 2.80→2.820m，安装高度同步改为 2.820m；首轮 2715 读数错误，作废），光通量按 7,100–8,500 lm 选型）。出线沿用 strong-light-living 既有路由，出 ceiling_living 边吊后明装线槽沿原顶板面敷设至灯位（见 config/mep-hvac-coordination.yaml）。状态依据：归入 topology 回路 lighting_living_base（confirmed），客厅基础光吸顶灯为设计声明→inferred；位置为设计值未实测"
   status: inferred
+- id: light_living_west_down_1
+  room: living_dining
+  type: downlight
+  absolute: true
+  x: 7.55045
+  z: 6.45
+  height: 2.65
+  temp: 3000
+  recessed: true
+  note: "客厅西侧浅口字边吊筒灯1：嵌 ceiling_living_west_band_north 吊底2.65m，3000K，归 lighting_living_base，与客厅主灯同回路；x=7.55045 为薄墙客厅侧墙脸7.3755与内缘7.7254的可见带中心。位置为设计预演，开孔与龙骨/风管净距待现场复核。"
+  status: inferred
+- id: light_living_west_down_2
+  room: living_dining
+  type: downlight
+  absolute: true
+  x: 7.55045
+  z: 8.15
+  height: 2.65
+  temp: 3000
+  recessed: true
+  note: "客厅西侧浅口字边吊筒灯2：嵌 ceiling_living_west_band_north 南端吊底2.65m，3000K，归 lighting_living_base，与客厅主灯同回路；x=7.55045 与第一盏同轴，保持在薄段可见带中心。位置为设计预演，开孔与龙骨/风管净距待现场复核。"
+  status: inferred
+- id: light_living_east_down_1
+  room: living_dining
+  type: downlight
+  absolute: true
+  x: 13.27
+  z: 6.45
+  height: 2.65
+  temp: 3000
+  recessed: true
+  note: "客厅东侧浅口字边吊筒灯1：嵌 ceiling_living_east_band 吊底2.65m，3000K，归 lighting_living_base，与客厅主灯同回路；位置为设计预演，开孔与龙骨/风管净距待现场复核。"
+  status: inferred
+- id: light_living_east_down_2
+  room: living_dining
+  type: downlight
+  absolute: true
+  x: 13.27
+  z: 8.15
+  height: 2.65
+  temp: 3000
+  recessed: true
+  note: "客厅东侧浅口字边吊筒灯2：嵌 ceiling_living_east_band 吊底2.65m，3000K，归 lighting_living_base，与客厅主灯同回路；位置为设计预演，开孔与龙骨/风管净距待现场复核。"
+  status: inferred
 - id: light_master_dome
   room: master_bedroom
   type: dome
@@ -1270,33 +1314,24 @@
   room: main_corridor
   type: downlight
   absolute: true
-  x: 5.70
-  z: 4.90
+  x: 5.0079
+  z: 4.78125
   height: 2.50
   temp: 3000
   recessed: true
-  note: "历史旧位：坐标由原(7.9,5.75)调整至既有ceiling_living范围(7.9,5.0)，避开电视高柜x≤7.55并靠近走廊口；原点嵌入既有边吊、不新增吊顶；这些旧位理由和坐标由DEC-2026-10-15-C02覆盖。当前点：因距餐厅下出风槽投影边约75mm，迁至主走廊中段(5.70,4.90)，嵌入ceiling_main_corridor吊底y=2.50；归入lighting_entry_base的回路与开关控制拓扑保持，线路同步协调。开孔、上方风管/梁/冷媒/冷凝水/桥架与龙骨净距待现场复核；坐标是设计候选值，未实测。状态依据：lighting_entry_base回路confirmed，当前灯位为业主明确确认的预演位置。"
+  note: "历史旧位：坐标由原(7.9,5.75)调整至既有ceiling_living范围(7.9,5.0)，避开电视高柜x≤7.55并靠近走廊口；原点嵌入既有边吊、不新增吊顶；这些旧位理由和坐标由DEC-2026-10-15-C02覆盖。当前点：因距餐厅下出风槽投影边约75mm，迁至主走廊中段(5.70,4.90)，嵌入ceiling_main_corridor吊底y=2.50；归入lighting_entry_base的回路与开关控制拓扑保持，线路同步协调。开孔、上方风管/梁/冷媒/冷凝水/桥架与龙骨净距待现场复核；坐标是设计候选值，未实测。状态依据：lighting_entry_base回路confirmed，当前灯位为业主明确确认的预演位置。2026-12-04 业主裁定重新布点：移至 ceiling_main_corridor 西段几何中心 (5.0079,4.78125)，嵌入2.50m吊底，保持 lighting_entry_base 回路。"
   status: inferred
-- id: light_entry_down
-  room: entry_garden
-  type: downlight
-  absolute: true
-  x: 13.0
-  z: 1.45
-  height: 2.90
-  temp: 3000
-  note: "玄关筒灯；状态依据：归入 topology 回路 lighting_entry_base（confirmed），玄关筒灯为设计声明→inferred；位置为设计值未实测"
-  status: inferred
+# 2026-12-04 退役：原入户花园误放筒灯 light_entry_down 删除；玄关照明统一由 light_entry_foyer 承担。
 - id: light_entry_foyer
   room: living_dining
   type: downlight
   absolute: true
-  x: 12.4
-  z: 4.05
-  height: 2.5
+  x: 11.9355
+  z: 3.211
+  height: 2.50
   temp: 3000
   recessed: true
-  note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。"
+  note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。2026-12-04 业主裁定重新布点：移至 ceiling_entry_foyer 几何中心 (11.9355,3.211)，嵌入2.50m吊底，避让半高柜并保持 lighting_entry_base 回路。"
   status: inferred
 - id: light_kitchen_panel
   room: kitchen
@@ -1350,7 +1385,7 @@
 # 客厅电视柜北段高柜底格（2026-12-04 退役备用位：tv_display_cabinet 无 ≥0.5m 开放底格）
 - id: sock_living_robot
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-09-R1（客厅备用美观位，启用条件在 note）
-  status: inferred
+  status: pending
   room: living_dining
   wall: w_st_east
   wall_side: east
@@ -1359,7 +1394,13 @@
   type: socket
   height: 0.3
   count: 1
-  note: "扫地机基站插座·客厅备用美观位（DEC-2026-09-09-R1）：电视柜北段通顶高柜（z5.55-6.90 深0.35）底格内；⚠️若启用此位，柜体深化时底格须做无底板开放格且加深至 ≥0.5m（基站进深约 0.45m），机器人东侧进出；与 sock_gateway 同柜异格，开放格+走线孔口径一致"
+  note: "2026-12-04 退役：tv_display_cabinet 深0.35m且下部为抽屉柜体，不满足旧note要求的≥0.5m无底板开放格；本备用位不接入一期、不施工，strong-power-living-robot 同步撤销。现行扫地机主位在厨房 gbath.robot_dock。若日后启用客厅备用位，需另案加深柜体或改插座位置。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_adjudication
+    owner: ["业主", "设计"]
+    trigger: "另案设置≥0.5m开放底格或重新选定客厅机器人插座位置"
+    reverses_if: "若柜体加深或插座改位满足基站进深与插拔空间，重新评估启用本备用位"
+    rationale: "现行 tv_display_cabinet 深0.35m且下部为抽屉柜体，无法提供旧note要求的≥0.5m无底板开放格，故退出一期交付"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2026-10-05 起夜路径照明 + 客房床头组（DEC-2026-10-05-R15，全部 candidate_not_frozen）
@@ -1497,7 +1538,7 @@
     along: 0.25
     surface_gap: 0.003
   height: 0.30
-  note: "起夜 NP-5 走廊口低位灯：吸附到 wall_cabinet_tall 北端板（ld.wall_cabinet_tall），面向走廊北侧，完成面缝隙 3mm；不设通道落地柱。柜体端板固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending；light_corridor_1 日常下照仅作兜底。；回路归属 lighting_entry_base（confirmed），起夜 NP-5 走廊口低位灯（topology 回路）；；2026-11-07 issue #98 S2：mount_anchor（身份注记 + 手写 x/z）升级为真挂载定位声明 mount——along=0.25 自北脸轴西端（x=7.20）向东累计、face_offset 缺省 0（贴脸，北脸平面 z=5.55 即原声明值）、surface_gap 0.003 缝隙由 NightLightGeometry 灯体偏移沿用；宿主移动灯自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除（断言期逐点证明解析结果 == 声明值），平面位置只有解算器一个来源。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "起夜 NP-5 走廊口低位灯：吸附到成品高柜北端板（ld.wall_cabinet_tall，type=tv_display_cabinet），面向走廊北侧，完成面缝隙 3mm；不设通道落地柱。柜体端板固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending；light_corridor_1 日常下照仅作兜底。；回路归属 lighting_entry_base（confirmed），起夜 NP-5 走廊口低位灯（topology 回路）；；2026-11-07 issue #98 S2：mount_anchor（身份注记 + 手写 x/z）升级为真挂载定位声明 mount——along=0.25 自北脸轴西端（x=7.20）向东累计、face_offset 缺省 0（贴脸，北脸平面 z=5.55 即原声明值）、surface_gap 0.003 缝隙由 NightLightGeometry 灯体偏移沿用；宿主移动灯自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除（断言期逐点证明解析结果 == 声明值），平面位置只有解算器一个来源。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
 
   blocker:
@@ -1505,4 +1546,4 @@
     owner: ["柜商", "电工"]
     trigger: "柜体端板固定方式/暗藏供电/感应朝向随柜体与水电深化"
     reverses_if: "宿主柜体改位或端板固定方式变更时，灯位与暗藏供电同步改"
-    rationale: "吸附到 wall_cabinet_tall 北端板，固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending"
+    rationale: "吸附到成品高柜北端板（ld.wall_cabinet_tall，type=tv_display_cabinet），固定方式、暗藏供电和感应朝向待柜体/水电深化，site_pending"

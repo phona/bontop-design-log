@@ -1,4 +1,5 @@
 import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
+import { tangentArc } from './arc.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from './point-placement.js';
 import {
   isMepPhysicalRoute,
@@ -301,6 +302,7 @@ export function isSolidCeilingZone(zone: CeilingZone): boolean {
 
 type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
 const CEILING_CORNERS: readonly CeilingCorner[] = ['nw', 'ne', 'se', 'sw'];
+const MIRRORED_OPEN: Record<CeilingCorner, CeilingCorner> = { sw: 'nw', se: 'sw', ne: 'se', nw: 'ne' };
 export type FootprintPoint = { x: number; z: number };
 
 function footprintArcSamples(center: FootprintPoint, start: FootprintPoint, end: FootprintPoint): FootprintPoint[] {
@@ -340,6 +342,9 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
     radii[corner] = round;
     fillets[corner] = fillet;
   }
+  for (const [corner, open] of Object.entries(zone.concave_fillets_open ?? {}) as Array<[CeilingCorner, CeilingCorner]>) {
+    if (!CEILING_CORNERS.includes(corner) || fillets[corner] <= 0 || open !== MIRRORED_OPEN[corner]) return undefined;
+  }
   const edges: Array<[CeilingCorner, CeilingCorner, number]> = [
     ['sw', 'se', width], ['se', 'ne', depth], ['ne', 'nw', width], ['nw', 'sw', depth],
   ];
@@ -362,9 +367,17 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
     let entry: FootprintPoint, exit: FootprintPoint;
     let arc: { center: FootprintPoint; start: FootprintPoint; end: FootprintPoint } | undefined;
     if (fillet > 0) {
-      entry = { x: point.x + dirIn.x * fillet, z: point.z + dirIn.z * fillet };
-      exit = { x: point.x + dirOut.x * fillet, z: point.z + dirOut.z * fillet };
-      arc = { center: { x: point.x + (dirIn.x + dirOut.x) * fillet, z: point.z + (dirIn.z + dirOut.z) * fillet }, start: entry, end: exit };
+      const sign = zone.concave_fillets_open?.[event.key] ? -1 : 1;
+      const tangent = tangentArc(
+        point,
+        { x: point.x + sign * dirIn.x * fillet, z: point.z + sign * dirIn.z * fillet },
+        { x: point.x + sign * dirOut.x * fillet, z: point.z + sign * dirOut.z * fillet },
+        fillet,
+      );
+      if (!tangent) return undefined;
+      entry = tangent.start;
+      exit = tangent.end;
+      arc = { center: tangent.center, start: entry, end: exit };
     } else if (round > 0) {
       entry = { x: point.x - dirIn.x * round, z: point.z - dirIn.z * round };
       exit = { x: point.x + dirOut.x * round, z: point.z + dirOut.z * round };

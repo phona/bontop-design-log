@@ -1,9 +1,9 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"c5e2da37c8431a5637999bfb02e9e7c00a0130e5da532cc083e93bdc20b7f4d7","config/decision-gates.yaml":"ba20160f204d883ff2479989a0236227a7ec7aeb72b90c99d5ed12dab4a0e701","config/electrical.yaml":"2f455c8e2bc741e831ee0b8777b915ae0dd6c445de8ad0459c94517dc13cd215","config/house.yaml":"679f3a0fc1be7a7cdbac004853a5dc2ecb11676a8e676fe9314235c4aa9614c3","config/model-package-links.yaml":"0173b27557aff8775562d8fcf872a93ca784f2f0939ab93daa1a33687641d07a","schedule/phase-1/control.yaml":"21dae35a88160b8f815570695f55265852dbc82c4722b311dedaec4a3b01f41b","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"2892b95e8679815780a48b17164ce2011c18cb33133bbb8c4d1f3eebe9a8b948","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"c5e2da37c8431a5637999bfb02e9e7c00a0130e5da532cc083e93bdc20b7f4d7","config/decision-gates.yaml":"ba20160f204d883ff2479989a0236227a7ec7aeb72b90c99d5ed12dab4a0e701","config/electrical.yaml":"21a0928367ff7cb4f63ffcef94b7567c7ecfd97ee4cf8cbdf77e369e3d046a24","config/house.yaml":"49dd2d7eb9c5b14b9d41d19de82a47eb5ddc829cc6929f565ef8a46257c24e06","config/model-package-links.yaml":"95cb2a6aa1ad88df876242517f816e7bb9d3128a37e26c3f0362de3d9d060b1d","schedule/phase-1/control.yaml":"f75069aad2e9d3a586db29ea2eea256f8aebe3b020804482d8c9c86035f2c922","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"2892b95e8679815780a48b17164ce2011c18cb33133bbb8c4d1f3eebe9a8b948","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 三期入住后优化推进清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-3/control.yaml`  
-> 视图输入指纹：`sha256:f1f6a8c37c5a87d6fd1c4800f60ea4dd2c169bfa50bc58bade5d419c8b63f0ed`（10 个输入文件）  
-> Gate记录用项目数据指纹：`sha256:d31087856423f5c62cd5f8443b26591238f3318752988680e6b2db0cf642ab48`  
+> 视图输入指纹：`sha256:470789bc96bd3fa1b2b27ed2632da4830783351b9e764020da3709aa8728f45a`（10 个输入文件）  
+> Gate记录用项目数据指纹：`sha256:b3e11fb696a70210c83e16a9c315af4e9f5468962209f040a477b31d7508e74c`  
 > 阶段状态：`proposed`；决策状态：`alignment_required`
 
 ## 当前可执行范围
@@ -27,7 +27,7 @@
 | P3-010 | 装饰画与墙面陈设 | 不预分配 | proposed | 待补数据映射 |
 | P3-020 | 地毯靠垫及补充织物 | 不预分配 | proposed | 待补数据映射 |
 | P3-030 | 绿植与小型摆件 | 不预分配 | proposed | [config/house.yaml](../../config/house.yaml) — ids=ld.plant_fiddle |
-| P3-040 | 入住后灯光氛围微调 | 不预分配 | proposed | [config/electrical.yaml](../../config/electrical.yaml) — ids=light_dining_pendant,light_corridor_1,light_entry_down,light_entry_foyer |
+| P3-040 | 入住后灯光氛围微调 | 不预分配 | proposed | [config/electrical.yaml](../../config/electrical.yaml) — ids=light_dining_pendant,light_corridor_1,light_entry_foyer |
 
 ## 入住观察记录要求
 

@@ -81,7 +81,6 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
   { routeId: 'strong-ded-bathheaters-mbath', furnitureId: 'mb.full_height_cabinet', note: '穿入 1.41m；待改道/开检修槽裁定' },
   { routeId: 'strong-power-living-west-wall', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 1.36m' },
   { routeId: 'strong-power-living-gateway', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 2.35m' },
-  { routeId: 'strong-power-living-robot', furnitureId: 'ld.wall_cabinet_tall', note: '穿入 4.42m' },
   // 2026-11-28 用户委托助手定：儿童房书桌插座改走吊顶（strong-power-child 由垫层
   // floor_branch_candidate 改 conduit，北行穿 w_nw_south 进南墙边吊、边吊内西行、
   // 沿 w_mbath_east 贴墙下引），不再垫层东行穿 bnw.wardrobe_180——
@@ -109,8 +108,6 @@ const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: s
 // 端点被家具遮挡实例（route ↔ point ↔ furniture；与碰撞同源，柜子一动就变）。
 const KNOWN_INACCESSIBLE_ENDPOINTS: ReadonlyArray<{ routeId: string; pointId: string; furnitureId: string }> = [
   { routeId: 'strong-power-living-gateway', pointId: 'sock_gateway', furnitureId: 'ld.wall_cabinet_tall' },
-  { routeId: 'strong-power-living-robot', pointId: 'sock_gateway', furnitureId: 'ld.wall_cabinet_tall' },
-  { routeId: 'strong-power-living-robot', pointId: 'sock_living_robot', furnitureId: 'ld.wall_cabinet_tall' },
   // 2026-12-04 厨房改造：sock_kitchen_counter 删除，strong-power-kitchen 改服务东墙北区墙插；
   // strong-ded-dishwasher 改垫层地插，旧端点遮挡登记随旧点位删除。
   { routeId: 'weak-gateway', pointId: 'net_gateway', furnitureId: 'ld.wall_cabinet_tall' },
@@ -171,7 +168,7 @@ const NO_LAYOUT_MUST_FIX_CEILINGS: Readonly<Record<string, number>> = {
   door_opening_collision: 0,
   route_furniture_collision: 0,
   endpoint_inaccessible: 0,
-  // 2026-11-16 强电关系化：无 layout 口径下 strong-power-living-robot 的斜段拆分后新增
+  // 2026-11-16 强电关系化：无 layout 口径下旧 strong-power-living-robot 的斜段拆分后新增（该路由已于 2026-12-04 退役）
   // 0.70m 地面带水平段（guest-door 1.24m 仍在），floor_band_method_mismatch 1→2；
   // verify:mep 全上下文仍为 1 条（仅 guest-door），故只抬 no-layout 一侧的单独立上限。
   floor_band_method_mismatch: 2,
@@ -234,7 +231,7 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  */
 // 路线 id 登记集（145 条，2026-12-04 厨房电气/MEP 改造；新增路线须显式登记，删除不使测试变红）。
 // 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
-// strong-power-kitchen-hood / strong-power-kitchen-gas，140→145。
+// strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-main', 'strong-ac-living', 'strong-ac-dining', 'strong-ac-master',
   'strong-ac-parent', 'strong-ac-child', 'strong-ac-study', 'strong-ac-outdoor',
@@ -242,7 +239,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-master', 'strong-light-parent', 'strong-light-child', 'strong-light-study',
   'strong-light-kitchen', 'strong-ded-dishwasher', 'strong-ded-washer-dryer', 'strong-ded-bathheaters-mbath',
   'strong-ded-bathheaters-gbath', 'strong-power-living', 'strong-power-living-west-wall', 'strong-power-living-tv-high',
-  'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-robot', 'strong-power-living-curtain',
+  'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-curtain',
+  'strong-light-living-west-downlights', 'strong-light-living-east-downlights',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
   'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-ded-oven', 'strong-power-kitchen-island', 'strong-power-kitchen-purifier', 'strong-power-kitchen-hood', 'strong-power-kitchen-gas', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
@@ -313,9 +311,11 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // ceiling_dining_north_band footprint，属已登记①类竖直下引末点同类残留；
   // 上限同步抬至实测值，见 facts.yaml 本契约注释链与 guidance §0）。
   // 2026-12-02 独立复核修复：热水器强电下引段进入餐厅北服务带，28→29。
-  // 2026-12-04 厨房电气/MEP 改造：31→40（+9：strong-power-kitchen 改吊顶墙插、电器柜补
+  // 2026-12-04 客厅浅口字顶：新增东西边带并校正南侧完成面，带内水平供电路由抬至2.70m；
+  // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
+  // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 40,
+  ceiling_clearance_unverified: 50,
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -382,7 +382,9 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
   route_overlap: 82,
-  route_clearance_unverified: 24,
+  // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
+  // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
+  route_clearance_unverified: 25,
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。

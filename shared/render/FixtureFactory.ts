@@ -865,6 +865,26 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架，与南段低柜形成高低层次。
+    // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东客厅。
+    type: 'tv_display_cabinet',
+    parts: [
+      { shape: 'box', size: [1.31, 0.08, 0.31], position: [0, 0.04, 0], color: '#4f3a2a', part: 'plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [1.35, 0.55, 0.35], position: [0, 0.355, 0], color: '#6f4e37', roughness: 0.55, part: 'lower-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.22, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-upper', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.22, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-upper-right', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.48, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-lower', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.48, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-lower-right', materialRole: 'drawer_front' },
+      { shape: 'box', size: [1.27, 0.47, 0.02], position: [0, 0.865, 0.155], color: '#5d4432', roughness: 0.6, part: 'display-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.04, 0.47, 0.35], position: [-0.655, 0.865, 0], color: '#6f4e37', roughness: 0.55, part: 'display-side-left', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.04, 0.47, 0.35], position: [0.655, 0.865, 0], color: '#6f4e37', roughness: 0.55, part: 'display-side-right', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.35, 0.04, 0.35], position: [0, 1.08, 0], color: '#7d5a41', roughness: 0.5, part: 'top-panel', materialRole: 'countertop' },
+      { shape: 'box', size: [1.27, 0.025, 0.30], position: [0, 0.66, -0.01], color: '#8b684b', roughness: 0.55, part: 'display-shelf-lower', materialRole: 'shelf' },
+      { shape: 'box', size: [1.27, 0.025, 0.30], position: [0, 0.88, -0.01], color: '#8b684b', roughness: 0.55, part: 'display-shelf-upper', materialRole: 'shelf' },
+      { shape: 'box', size: [0.025, 0.42, 0.30], position: [0, 0.88, -0.01], color: '#6f4e37', roughness: 0.55, part: 'display-divider', materialRole: 'cabinet_body' },
+    ],
+  },
+  {
     // 65 寸挂墙电视。独立于低柜和收纳柜，明确表达“无电视背景墙”方案。
     type: 'tv_65',
     parts: [

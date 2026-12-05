@@ -155,6 +155,16 @@ test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.4005,13.4704]，R18 �
   }
 });
 
+test('客厅东边带与 supply_living 全长保持 30mm 净距（不能只测风口中心）', () => {
+  const supply = diagram.terminals.find((terminal) => terminal.id === 'supply_living');
+  const eastBand = ceiling.find((zone) => zone.id === 'ceiling_living_east_band');
+  assert.ok(supply && eastBand?.area, 'supply_living 与 ceiling_living_east_band 必须存在');
+  const supplyEastEnd = supply.position.x + supply.length! / 2;
+  const gap = eastBand.area![0] - supplyEastEnd;
+  assert.ok(Math.abs(gap - 0.03) < 1e-9, `东边带内缘应避让 supply_living 东端 30mm，实际 ${gap * 1000}mm`);
+  assert.ok(supply.position.y - 0.075 < 2.65 && supply.position.y + 0.075 > 2.65, '竖向确有交叠，30mm 平面净距是唯一保护');
+});
+
 // ─────────────────────────── 红：变异证明门禁会红（验收铁律②后半） ───────────────────────────
 
 test('红：功能口漂出宿主吊顶带 → terminal_outside_ceiling_band', () => {

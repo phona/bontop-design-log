@@ -128,6 +128,7 @@ furniture_profiles:
   toilet: { profile: freestanding }
   towel_set: { profile: freestanding }
   tv_65: { profile: freestanding }
+  tv_display_cabinet: { profile: freestanding }
   tv_wall_low: { profile: freestanding }
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }

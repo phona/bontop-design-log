@@ -602,7 +602,7 @@ test('C2：客厅内机 x 10.3→10.5——只改一处端点声明，trunk 末�
   const movedCeiling = JSON.parse(JSON.stringify(all.ceiling)) as any[];
   const acLiving = movedCeiling.find((p) => p.id === 'ac_living')!;
   acLiving.x = 10.5;
-  assert.deepEqual(leafDiffPaths(all.ceiling, movedCeiling), ['1.x'], '实验只能改动一处声明');
+  assert.deepEqual(leafDiffPaths(all.ceiling, movedCeiling), [`${all.ceiling.findIndex((zone) => zone.id === 'ac_living')}.x`], '实验只能改动一处声明');
   const after = resolveMepOnly(all, all.coordination, movedCeiling);
   const rb = routeOf(before.report, 'refrigerant-trunk');
   const ra = routeOf(after.report, 'refrigerant-trunk');
@@ -678,7 +678,7 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     assert.match(r.diagnostics[0], /引用未知轴线/, `${id} 诊断须点名轴线`);
   }
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 89, '其余路由不得被牵连（145 − 56 条具名轴线路由）');
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 87, '其余路由不得被牵连（145 − 58 条具名轴线路由）');
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;

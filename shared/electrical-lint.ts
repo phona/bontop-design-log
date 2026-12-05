@@ -208,9 +208,10 @@ export function lintElectricalTopology(
   const tvSocket = pointMap.get('sock_living_tv');
   // #238 Codex major：低柜不得只按声明 x/z 找——Tier 2 起 tv_wall_low 锚 ld.tv_65、无声明坐标，
   // 带 x/z 条件会把关系锚低柜排除出本检查（静默死亡）。位置在下面经共享解算取。
+  // 2026-12-04：西墙北段也复用 tv_wall_low 配方，必须按稳定 ID 指名南段电视柜，不能取第一个同 type 实例。
   const tvCabinet = Object.values(context.furnishings ?? {})
     .flat()
-    .find((item) => item.type === 'tv_wall_low');
+    .find((item) => item.id === 'ld.tv_wall_low');
   // (e) 防生活阳台式复发：ceiling_light 预算行（count>0，缺省=1）所在房间必须有至少一个照明类点位。
   const roomsWithCeilingLightBudget = new Set<string>();
   for (const [roomId, items] of Object.entries(context.furnishings ?? {})) {

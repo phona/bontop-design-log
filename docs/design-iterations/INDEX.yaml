@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 81
+  dir_count: 82
   stray_file_count: 1
-  external_refs_total: 114
+  external_refs_total: 115
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -436,7 +436,7 @@ entries:
     topic: general
     review_state: implementation
     supersedes: none
-    external_refs: 4
+    external_refs: 5
     note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；厨房布局与 MEP 已实施，热水器锚 w_kit_west 东脸；北平台浅柜撤销。西墙电器柜现为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设门套、封边或遮挡板；旧柜背遮挡、独立挡板、薄隔板、单对象与两对象合并布局均为 superseded 历史。现行开放态无门套已取证，不代表现场验收，既有 MEP 基线与现场项未关闭，未交付。
   - dir: mbath-pocket-door-bay-corner-20261203
     topic: general
@@ -492,6 +492,12 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 裁定撤销 2026-12-02「主卫南墙北移 600mm」——理由是砖面与玻璃幕墙衔接难做。南墙中线恢复量房原值 Z=3727.5（模型 z 2.0025→2.6025）；连带浴霸/地漏/排风扇/MEP 穿点/吊顶南界回退，主卫口袋门退场改普通平开门（向内开、合页在东），主卫东墙衣柜缩短至 1.449m 并降高至 2.50m，浴室吊顶与空调假梁之间新增主卧北条带石膏板平顶封洞。12-03 的台盆东墙南段、西飘窗补齐、洗漱区删帘全部保留；12-02 北墙两段衣柜墓碑不恢复。
+  - dir: living-ceiling-shallow-ring-20261204
+    topic: ceiling
+    review_state: blocked
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 裁定客厅做浅口字边吊呼应餐厅；不做悬浮顶、不做灯带、不做 cove 垂面弧；后续追加东西侧4盏筒灯，并重新布点走廊/玄关筒灯。西墙通顶柜改连续成品矮柜以释放 2.65m 边吊。本轮只改客厅口字顶、西墙柜与必要 MEP 协调，不改餐厅/玄关既有吊顶。
   - dir: mbath-vanity-extend-south-20261204
     topic: general
     review_state: delivery_ready

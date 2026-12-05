@@ -222,7 +222,7 @@ test('E2/E7 回归：真实 config 的全部 MEP 路线端点解析与 hvac anch
   // 2026-11-27 PR #270：机器人泊位上下水 +2 条路线，137→139。
   // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删 3 条地插路由、加 1 条中心地插路由，139→137。
   const report = resolveMepRoutes(mepConfig, sourcesOf());
-  assert.equal(report.total, 145); // 2026-12-04 厨房改造后 140→145
+  assert.equal(report.total, 145); // 2026-12-04 并行新增照明路由后 144→145
   assert.equal(report.unresolved, 0);
   const livingAnchor = diagram.anchors.find((a) => a.id === 'indoor_living')!;
   assert.ok(livingAnchor.ref, 'indoor_living 须以 ref 引用吊顶机位');

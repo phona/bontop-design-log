@@ -96,6 +96,7 @@ budget:
     # shared/types.ts 与 shared/render/FixtureFactory.ts 保留，供将来重启轻训练时复用。
     # 2026-09-04 R1：主卧南侧矮柜独立 dresser topic，不并入 wardrobe（主卧 wardrobe roomOverride 已绑定成品窄柜，并入会按柜价重复计价）
     master_hot_season_low_dresser: dresser
+    tv_display_cabinet: cabinet
     master_bedside_cabinet_north: dresser
     master_bedside_tray_south: dresser
     robot_dock_gbath: robot_vacuum

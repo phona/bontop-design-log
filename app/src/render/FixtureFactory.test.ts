@@ -483,6 +483,18 @@ describe('living room TV proposal fixtures', () => {
     expect(lowCabinet.y).toBeLessThan(0.51);
   });
 
+  it('builds the taller display cabinet with drawers and open shelving', () => {
+    const display = buildFixture('tv_display_cabinet');
+    expect(display).not.toBeNull();
+    display!.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(display!).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(1.35, 2);
+    expect(size.z).toBeCloseTo(0.35, 2);
+    expect(size.y).toBeCloseTo(1.10, 2);
+    expect(display!.children.some((part) => part.userData.part === 'drawer-front-upper')).toBe(true);
+    expect(display!.children.some((part) => part.userData.part === 'display-shelf-upper')).toBe(true);
+  });
+
   it('uses five visible legs so the low cabinet is a freestanding piece', () => {
     const lowCabinet = buildFixture('tv_wall_low');
     const legs = lowCabinet!.children.filter((part) => part instanceof THREE.Mesh && part.geometry.type === 'CylinderGeometry');

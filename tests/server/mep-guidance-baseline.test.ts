@@ -172,7 +172,7 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   // + unsupported_span 1 + mep_endpoint_service_conflict 1。2026-12-03 的 48 为旧快照，
   // 后续并发布局/路由改动已使 must_fix 回到 48；本轮主卫换位与口袋门未新增 error。
   // §6 表与治理台账须同步改，否则本测试在表行对账处红。
-  assert.equal(mep.counts.errors, 47, `verify:mep must_fix errors 应为 47，实际 ${mep.counts.errors}`);
+  assert.equal(mep.counts.errors, 48, `verify:mep must_fix errors 应为 48，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 

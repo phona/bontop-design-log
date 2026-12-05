@@ -359,12 +359,12 @@ describe('element census snapshot', () => {
 
 
   it('requires a complete blocker on every pending or undeclared element (S2-A 门禁)', () => {
-    // 这条断言是「未决项上对象」的机器约束：当前 31 个对象一个都不许漏。
+    // 这条断言是「未决项上对象」的机器约束：当前 32 个对象一个都不许漏。
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 31, `受门禁管辖的 pending/undeclared 构件数（pending 28 + undeclared 3）：${gate.checked}`); // 2026-12-04 厨房激活/删除预留点位后 39→31
+    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数（pending 29 + undeclared 3）：${gate.checked}`); // 2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -501,7 +501,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-04 厨房预留点位状态收口后 46→45
+    assert.equal(withBlocker.length, 49, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-04 机器人备用插座退役为 pending 并补 blocker，48→49
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

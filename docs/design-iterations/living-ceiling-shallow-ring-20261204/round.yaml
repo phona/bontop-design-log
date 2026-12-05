@@ -1,0 +1,178 @@
+schema: design-iteration-round/v1
+iteration_id: living-ceiling-shallow-ring-20261204
+index:
+  order: 74
+  topic: ceiling
+  review_state: blocked
+  supersedes: none
+  note: 业主 2026-12-04 裁定客厅做浅口字边吊呼应餐厅；不做悬浮顶、不做灯带、不做 cove 垂面弧；后续追加东西侧4盏筒灯，并重新布点走廊/玄关筒灯。西墙通顶柜改连续成品矮柜以释放 2.65m 边吊。本轮只改客厅口字顶、西墙柜与必要 MEP 协调，不改餐厅/玄关既有吊顶。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: living-ceiling-shallow-ring-20261204
+  subject: 客厅浅口字顶、平面圆角与西墙高低柜墙
+  state: blocked
+  frozen: true
+  freeze_record:
+    alignment_id: chat-living-ceiling-shallow-ring-20261204
+    authority: 2026-12-04 业主会话裁定（浅口字顶、要弧度过渡、不做悬浮、不做灯带、西墙改高低柜墙、东西侧加4盏筒灯、走廊/玄关重新布点）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 客厅北侧保留现有 1.21m 深 / 2.50m 空调设备带；东西侧新增浅边带；西侧外缘贴墙中线、内缘统一 x=7.7254。业主2026-12-05确认西侧仅225/325mm墙厚形成的100mm台阶、无20–30cm额外凹陷，拟填平到厚段完成面x=7.4754，填平后西侧两段可见净宽均25cm、完成面2.65m；东侧受 supply_living 限制可见约14cm；南侧复用晾衣架吊顶与窗帘盒并校正完成面到 2.65m；中部保持 2.82m 原顶。
+      - 只做 R100 平面圆角/凹弧；北侧 2.50m 与东西侧 2.65m 的交接保留硬台阶；不做 cove、悬浮顶或灯带。
+      - 西墙 ld.wall_cabinet_tall 保留稳定 ID/锚点/旋转/1.35×0.35m footprint，type 改 tv_display_cabinet（约 1.10m 高），与南段约0.5m电视柜形成参考图式的高低柜墙。
+      - 东边带内缘 x=13.23，给 supply_living 东端 x=13.20 留 30mm 净距，不改 HVAC。
+      - 新边吊范围内水平供电路由抬到 2.70m；仅保留明确竖向落点/柜后低位服务线并逐条登记。
+      - 东西侧边吊各嵌2盏3000K筒灯，共4盏，归 lighting_living_base，与客厅主灯同回路。
+      - 走廊筒灯移至 ceiling_main_corridor 西段中心 (5.0079,4.78125)，玄关筒灯移至 ceiling_entry_foyer 中心 (11.9355,3.211)，删除入户花园误放筒灯 light_entry_down。
+  priority:
+    - 形成轻、薄、克制的客厅口字顶，保留中部原顶与主灯。
+    - 保证风口、柜体、管线与吊顶不冲突。
+  allowed_scope:
+    changes:
+      - config/model/envelope/ceiling.yaml 新增三条客厅边带并校正南侧厚度/角部。
+      - config/house.yaml 西墙北段柜改 tv_display_cabinet；shared/types.ts、shared/render/FixtureFactory.ts、config/spatial-validation.yaml、config/design-rules.yaml、scripts/render/plan/render-plan.py 注册该成品高柜。
+      - config/mep-hvac-coordination.yaml 新边吊范围内路由标高/穿点与 intentional drops 登记。
+      - config/electrical.yaml、config/electrical-topology.yaml、config/render/overrides.yaml 新增4盏客厅筒灯并修正走廊/玄关灯位与回路。
+      - shared/electrical-lint.ts 电视低柜按稳定 ID 查找。
+      - shared/mep-hvac-lint.ts ceilingFootprint 支持 concave_fillets_open。
+      - config/model-package-links.yaml、schedule/phase-2/control.yaml、相关说明与测试/生成物。
+  forbidden:
+    changes:
+      - 不改餐厅/玄关吊顶，不恢复已作废的 ceiling_dining_east_band。
+      - 不改 HVAC 风口/内机/送回风坐标。
+      - 不新增灯带、悬浮顶或 cove；除 tv_display_cabinet 外不新增家具类型。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 交房复尺核对西墙 50mm 台阶、南侧完成面、东边带与 supply_living 的 30mm 净距。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  room_height: 2.820
+  center: 客厅中部保持 2.820m 原顶，主灯 light_living_dome 不动。
+  ceiling_zones:
+    ceiling_living: { area: [7.4005, 4.30, 13.4704, 5.51], thickness: 0.320, bottom_y: 2.50, treatments: "ne R100；se R100 取消" }
+    ceiling_living_west_band_north: { area: [7.263, 5.51, 7.7254, 8.215], thickness: 0.170, bottom_y: 2.65, visible_width_m: 0.25, visible_width_basis: "100mm台阶填平到x=7.4754；若保留台阶则约0.35m", treatments: "nw R100" }
+    ceiling_living_west_band_south: { area: [7.3129, 8.215, 7.7254, 9.08], thickness: 0.170, bottom_y: 2.65, visible_width_m: 0.25, treatments: "se R100 凹弧" }
+    ceiling_living_east_band: { area: [13.23, 5.51, 13.4704, 9.43], thickness: 0.170, bottom_y: 2.65, treatments: "sw R100 镜像凹弧" }
+    drying_rack_living: { area: [7.3129, 9.08, 9.00, 9.68], thickness: 0.170, bottom_y: 2.65, treatments: "sw/ne R100" }
+    curtain_box_living: { area: [9.00, 9.43, 13.4704, 9.68], thickness: 0.170, bottom_y: 2.65, treatments: "se R100；nw R100 镜像凹弧" }
+  cabinet:
+    id: ld.wall_cabinet_tall
+    type: tv_display_cabinet
+    inline_size: [1.35, 0.35]
+    height: 1.10
+    anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.045, z: -1.775 } }
+    rotation: 270
+fact_table:
+  confirmed:
+    - gate:visual 改动前 CLEAR。
+    - 客厅 room height=2.820m；西墙在 z=8.215 有约 50mm 台阶。
+    - 现有 supply_living 东端 x=13.20；东边带内缘 x=13.23，净距 30mm。
+    - 现有南侧吊顶 thickness=0.15 实际完成面 2.67m，与 note 的 2.65m 不符；本轮校正为 0.17。
+    - 新增 tv_display_cabinet 配方（1.35×0.35×1.10m，下抽屉+上开架），稳定 ID/锚点/旋转/平面外廓不变，night_corridor 挂位继续有效。
+    - 客厅东西侧4盏筒灯坐标：西 (7.55045,6.45)/(7.55045,8.15)，东 (13.27,6.45)/(13.27,8.15)，安装高2.65m。
+    - 2026-12-05 复核：原西侧25cm从墙中线起算，薄段可见13.75cm、厚段可见8.75cm；现外缘贴墙中线、内缘统一x=7.7254。业主随后确认西侧仅225/325mm墙厚形成的100mm台阶、无20–30cm额外凹陷，拟填平到x=7.4754；填平后两段可见净宽均25cm。
+    - 走廊/玄关筒灯新中心分别为 (5.0079,4.78125)/(11.9355,3.211)，安装高2.50m。
+  inferred:
+    - 浅口字顶与高低柜墙为设计预演，未施工冻结。
+    - 新边吊内水平供电按 2.70m 服务空腔口径执行；竖向落点保留并登记。
+  user_decision:
+    - 做客厅浅口字顶，呼应餐厅。
+    - 要平面弧度过渡；不做悬浮顶；不做灯带。
+    - 西墙通顶柜改约1.10m高柜，南段保留约0.5m电视柜，形成参考图式层次。
+    - 东西侧边吊各2盏筒灯；走廊与玄关筒灯重新布点；删除花园误放筒灯。
+  site_pending:
+    - 交房复尺核对墙线、层高、南侧完成面、风口净距与柜顶关系；西侧100mm台阶填平范围与完成面需现场确认。
+objects:
+  - id: ceiling_living
+    change: 取消 se R100，避免东边带续接后切出 100mm 缺口；ne R100/标高/边界/风口不动。
+  - id: ceiling_living_west_band_north
+    change: 外缘贴薄墙中线x=7.263，内缘由x=7.513加宽到x=7.7254；保留台阶时可见约35cm，业主确认100mm台阶填平后可见25cm，底2.65m，NW R100。
+  - id: ceiling_living_west_band_south
+    change: 外缘贴厚墙中线x=7.3129，内缘由x=7.5629加宽到x=7.7254；可见净宽25cm，与北段内缘拉直；北侧100mm台阶填平后两段同宽，底2.65m，SE R100凹弧。
+  - id: ceiling_living_east_band
+    change: 新增约 24cm / 2.65m 东边带，内缘避让 supply_living 30mm，sw R100 镜像凹弧。
+  - id: drying_rack_living
+    change: 厚度 0.15→0.17，完成面校正 2.65m；sw/ne R100。
+  - id: curtain_box_living
+    change: 厚度 0.15→0.17，完成面校正 2.65m；se R100、nw R100 镜像凹弧。
+  - id: ld.wall_cabinet_tall
+    change: type wall_cabinet_tall→tv_display_cabinet，行内 1.35×0.35m，约 1.10m 高；稳定 ID/锚点/旋转不变。
+  - id: living_west_step_fill
+    change: 新增 wall_fill 面层：宿主 w_st_east、客厅侧 east、沿墙全段、厚0.10m；把结构墙客厅侧完成面 x=7.3755 补到 x=7.4755，与厚段齐平；不改结构墙中线/房间边界/碰撞墙表。
+  - id: light_living_west_down_1 / light_living_west_down_2
+    change: 新增西侧边吊2盏3000K筒灯，嵌2.65m吊底，归 lighting_living_base；2026-12-05 随边吊加宽，x由7.388移到可见带中心7.55045，供电路由同步。
+  - id: light_living_east_down_1 / light_living_east_down_2
+    change: 新增东侧边吊2盏3000K筒灯，嵌2.65m吊底，归 lighting_living_base。
+  - id: light_corridor_1
+    change: 移至 ceiling_main_corridor 西段中心 (5.0079,4.78125)，保持2.50m吊底。
+  - id: light_entry_foyer
+    change: 移至 ceiling_entry_foyer 中心 (11.9355,3.211)，保持2.50m吊底。
+  - id: MODEL-P2-140
+    change: 改 not_modelled；西墙高柜不再承担客厅大收纳，预算行保留待二期另案。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: blocked_external
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  retrospective:
+    trigger: "业主 2026-12-05 指出西侧边吊尺寸奇怪、像薄片"
+    root_cause: "原25cm从墙中线起算，未扣除225/325mm墙身；薄/厚段实际可见仅13.75/8.75cm"
+    action: "外缘保持贴墙中线，内缘统一x=7.7254；业主确认仅100mm厚度台阶且拟填平，填平后西侧两段可见均25cm；筒灯与供电路由随可见带中心移到x=7.55045；takeoff/预算/API快照同步"
+    status: resolved
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前/后）" }
+    - { command: npm run takeoff:ceiling, result: "24 个实心分区；overlap=0；总净64.6371㎡/展开121.2493㎡；北/侧/南完成面2.50/2.65/2.65m" }
+    - { command: npm run verify:furniture, result: "OK（3 条既有 warning）" }
+    - { command: npm run typecheck, result: pass }
+    - { command: npm run test:app, result: "88 files / 987 tests pass" }
+    - { command: "npx tsx --test tests/server/ceiling-{config,cove,takeoff,footprint}.test.ts tests/server/ceiling-material-cost.test.ts tests/server/hvac-terminal-placement-guard.test.ts tests/server/mep-hvac-lint.test.ts", result: pass }
+    - { command: "npx tsx --test tests/server/ceiling-takeoff.test.ts tests/server/ceiling-material-cost.test.ts tests/server/ceiling-quotes.test.ts tests/server/budget-calculator.test.ts tests/server/mep-takeoff.test.ts tests/server/penetration-derivation.test.ts tests/server/electrical-lint.test.ts tests/server/hvac-terminal-placement-guard.test.ts tests/server/api.test.ts", result: "201 tests pass（西侧边吊加宽/筒灯随动/API额度快照）" }
+    - { command: "npx tsx --test --test-name-pattern='tv socket check tracks relational tv_wall_low' tests/server/electrical-lint.test.ts", result: pass }
+    - { command: npx tsx scripts/verify/model/verify-model-package-links.ts, result: "0 error / 0 warning" }
+    - { command: npm run verify:facts, result: "OK（198 warning；ceiling_clearance 登记基数49）" }
+    - { command: npm run verify:lighting-config, result: pass }
+    - { command: npm run verify:electrical, result: "0 error / 54 warning" }
+    - { command: npm run verify:project-render-facts, result: pass }
+    - { command: "npx tsx --test tests/server/wall-fill.test.ts", result: "2 tests pass（schema/blocker 与100mm找平层渲染边界，结构墙中线/厚度不变）" }
+    - { command: npm run test:server, result: "2120 tests：2109 pass / 11 fail；剩余为并行厨房改造与既有 MEP/门洞/pipe_box 基线漂移，本轮 wall_fill、筒灯、算量与 API 专项均通过" }
+    - { command: "npx tsx --test tests/server/{control-contract-validation,schedule-*}.test.ts", result: "126 tests pass；PKG-020 新增 SCH-020-02 西墙100mm台阶填平检查" }
+    - { command: npm run verify:all, result: "22/23 passed；唯一失败 verify:mep 为 48 条既有 route envelope overlap error，本轮新增筒灯路由未进入 error 列表" }
+    - { command: npm run docs:generate-index, result: "OK：87 entries；并行厨房 round.yaml 已可解析" }
+  evidence:
+    views: [wall_fill_before, wall_fill_after, west_band_eye_level, living_downlights_topdown, corridor_foyer_topdown]
+    paths:
+      - tmp/capture/living-ceiling-preview-20261204/wall-fill-before.png
+      - tmp/capture/living-ceiling-preview-20261204/wall-fill-after.png
+      - tmp/capture/living-ceiling-preview-20261204/wall-fill-eye-level.png
+      - tmp/capture/living-ceiling-preview-20261204/west-band-fix-topdown.png
+      - tmp/capture/living-ceiling-preview-20261204/final-topdown-entry.png
+  deleted:
+    - sock_living_robot 的一期交付资格与 strong-power-living-robot 路由；点位保留 pending 墓碑，不再接入 ordinary_power_living。
+    - light_entry_down 入户花园误放筒灯及 strong-light-entry-foyer 重复路由；玄关照明统一由 light_entry_foyer 承担。
+  overturned:
+    - 西侧边吊“25cm宽”旧口径退场：原值从墙中线起算，未扣除225/325mm墙身，实际可见仅13.75/8.75cm；2026-12-05 改为外缘贴墙中线、内缘统一x=7.7254，以可见净宽为准。
+    - ceiling_living se R100 退场：东边带续接后该角不再是外露角，保留会形成缺口。
+    - 西墙通顶柜作为 2.45–2.60m 管线 Chase 的旧前提退场：改高低柜墙后相关水平供电路由抬至 2.70m。
+    - 客厅高柜底格机器人备用位退场：tv_display_cabinet 深0.35m且下部为抽屉柜体，不满足≥0.5m开放底格，故撤销该备用点位交付与路由。
+    - P2-140 与 ld.wall_cabinet_tall 的大收纳对象映射退场，预算行保留。
+    - 走廊灯旧位 (5.70,4.90) 与玄关灯旧位 (12.40,4.05) 退场，改按吊顶几何中心重新布点。
+  silent_failure_conditions:
+    - 边吊宽度若继续从墙中线起算而不扣墙身，会出现“声明25cm、实际可见9cm”的静默比例失真；本轮改为按墙脸/内缘定义可见净宽，并以 takeoff 回归钉断。
+    - 东边带内缘若侵入 supply_living 全长端部，30mm 净距回归测试必须红。
+    - 镜像凹弧若只被渲染器识别而 lint footprint 不识别，会形成渲染/校验分叉；本轮修复 ceilingFootprint。
+    - 电视低柜若继续按 type 取第一件，未来新增同 type 实例会让插座距离检查静默换宿主；本轮改稳定 ID。
+    - 新边吊内若遗留裸露水平走管，不得以调高登记数放行；仅允许已登记竖向落点/柜后低位服务线。
+    - 全量门禁在并行厨房 round.yaml 修复前仍会红；不得把外部阻塞伪装成本轮 delivery_ready。
+implementation:
+  status: blocked_external_gates
+  commit_or_push: not_authorized
+  construction_plan:
+    package: PKG-020
+    check: SCH-020-02
+    item: "客厅西墙100mm厚度台阶按设计填平"
+    datum: "以厚段客厅侧完成面x=7.4754为基准，填平后西侧两段边吊可见净宽均25cm"
+    model_object: living_west_step_fill
+    evidence: [setting_out_photos, fill_completion_photos, measurement_record]
