@@ -2981,4 +2981,73 @@ describe('HouseScene 诊断生命周期：diagnostics 只描述当前这次场�
       errorSpy.mockRestore();
     }
   });
+
+  it('拆改检视层只切自己的网格，并按快照精确恢复', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.builderViewRoot = new THREE.Group();
+    scene.exportRoot = new THREE.Group();
+    scene.demolitionRenovationActive = false;
+    const renovation = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthTest: false, depthWrite: false }));
+    renovation.userData = {
+      inspectionLayer: 'demolition-renovation', inspectionVisibleOnly: true, inspectionOpacity: 0.34,
+      renovationAction: 'demolish', sourceObjectId: 'w_part_a',
+      inspectionInitial: { visible: false, opacity: 0.34, transparent: true, depthTest: false, depthWrite: false, renderOrder: 0 },
+    };
+    renovation.visible = false;
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ opacity: 0.38 }));
+    tile.userData = { inspectionLayer: 'wall-tile', inspectionInitial: { visible: false, opacity: 0.38, transparent: true, depthTest: true, depthWrite: false, renderOrder: 0 } };
+    tile.visible = false;
+    tile.renderOrder = 0;
+    scene.builderViewRoot.add(renovation);
+    scene.exportRoot.add(tile);
+
+    scene.setDemolitionRenovationVisible(true);
+    expect(renovation.visible).toBe(true);
+    expect(renovation.renderOrder).toBe(110);
+    expect((renovation.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+    expect(tile.visible).toBe(false);
+    expect(tile.renderOrder).toBe(0);
+
+    scene.setDemolitionRenovationVisible(false);
+    expect(renovation.visible).toBe(false);
+    expect(renovation.renderOrder).toBe(0);
+    expect((renovation.material as THREE.MeshBasicMaterial).opacity).toBe(0.34);
+    expect((renovation.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+    expect(tile.visible).toBe(false);
+  });
+
+  it('拆改状态按源对象去重计数', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.builderViewRoot = new THREE.Group();
+    scene.demolitionRenovationActive = true;
+    for (const [action, sourceObjectId] of [['demolish', 'w_part_a'], ['demolish', 'w_part_a'], ['modify', 'living_west_step_fill'], ['new', 'w_st_north']] as const) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+      mesh.userData = { inspectionLayer: 'demolition-renovation', renovationAction: action, sourceObjectId };
+      scene.builderViewRoot.add(mesh);
+    }
+    expect(scene.getDemolitionRenovationStatus()).toEqual({ active: true, total: 3, demolish: 1, modify: 1, new: 1 });
+  });
+
+  it('拆改层在场景重建后保持开启并重放', async () => {
+    const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    const projectData = {
+      house: {
+        rooms: [],
+        sceneElements: [{ type: 'wall', id: 'w_new', x1: 0, z1: 0, x2: 1, z2: 0, thickness: 0.12, line_datum: 'centerline', structure: 'new_partition', structure_status: 'confirmed' }],
+      },
+      topics: [],
+    };
+    await scene.buildFromCatalog(projectData as any);
+    scene.setDemolitionRenovationVisible(true);
+    expect(scene.getDemolitionRenovationStatus().active).toBe(true);
+    await scene.buildFromCatalog(projectData as any);
+    expect(scene.getDemolitionRenovationStatus()).toMatchObject({ active: true, total: 1, new: 1 });
+    const meshes: THREE.Mesh[] = [];
+    (scene as any).builderViewRoot.traverse((object: any) => {
+      if (object.userData?.inspectionLayer === 'demolition-renovation') meshes.push(object);
+    });
+    expect(meshes).toHaveLength(1);
+    expect(meshes[0].visible).toBe(true);
+  });
 });

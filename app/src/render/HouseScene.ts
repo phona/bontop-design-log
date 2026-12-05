@@ -216,6 +216,8 @@ export class HouseScene implements SceneApi {
   private elementStateOriginalMaterials = new Map<THREE.Mesh, { material: THREE.Material; renderOrder: number; visible: boolean }>();
   private elementStateMarkerGroup: THREE.Group | null = null;
   private elementStateMarkerGeometry: THREE.SphereGeometry | null = null;
+  // 拆改检视层：只读投影 existing demolish/new_partition/wall_fill，平级独立且重建后可重放。
+  private demolitionRenovationActive = false;
   private curtainRegistry = new Map<string, CurtainRegistryEntry>();
   private curtainPresentationState: CurtainPresentationState = { default: 'open', roomOverrides: {}, updatedAt: '' };
   private glassMeshes: THREE.Mesh[] = [];
@@ -927,6 +929,8 @@ export class HouseScene implements SceneApi {
     // 状态叠加层重放：此时 electrical 已合批、unit 组带坐标在场；给排水点位由
     // placeInfrastructureFixtures 稍后落位，那里会再重放一次把 plumbing 标记补齐。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
+    // 拆改层在重建后重放；新 mesh 已带 inspectionInitial，不依赖旧场景快照。
+    if (this.demolitionRenovationActive) this.setDemolitionRenovationVisible(true);
     this.readyState = 'ready';
     this.resolveReady();
     } catch (error) {
@@ -1416,6 +1420,67 @@ export class HouseScene implements SceneApi {
       mesh.visible = visible ? true : Boolean(initial.visible ?? false);
     });
     this.requestRender();
+  }
+
+  /** 拆改检视层：红=拆除、橙=改造/找平、蓝=新砌；只碰自己的 inspectionLayer。 */
+  setDemolitionRenovationVisible(visible: boolean): void {
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const mesh = object as THREE.Mesh;
+      const initial = (mesh.userData?.inspectionInitial ?? {}) as Record<string, unknown>;
+      const materials = Array.isArray(mesh.material)
+        ? (mesh.material as THREE.Material[])
+        : mesh.material
+          ? [(mesh.material as THREE.Material)]
+          : [];
+      for (const material of materials) {
+        if (visible) {
+          material.transparent = true;
+          material.opacity = Number(mesh.userData?.inspectionOpacity ?? 0.38);
+          material.depthTest = false;
+          material.depthWrite = false;
+        } else {
+          material.transparent = initial.transparent !== false;
+          material.opacity = Number(initial.opacity ?? 0.38);
+          material.depthTest = initial.depthTest !== false;
+          material.depthWrite = initial.depthWrite !== false;
+        }
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = visible ? 110 : Number(initial.renderOrder ?? 0);
+      mesh.visible = visible ? true : Boolean(initial.visible ?? false);
+    });
+    this.demolitionRenovationActive = visible;
+    this.requestRender();
+  }
+
+  /** 按源对象去重计数，避免一段墙拆成多 mesh 后把数量报大。 */
+  getDemolitionRenovationStatus(): {
+    active: boolean;
+    total: number;
+    demolish: number;
+    modify: number;
+    new: number;
+  } {
+    const ids: Record<'demolish' | 'modify' | 'new', Set<string>> = {
+      demolish: new Set(),
+      modify: new Set(),
+      new: new Set(),
+    };
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const action = object.userData?.renovationAction as 'demolish' | 'modify' | 'new' | undefined;
+      if (!action) return;
+      const sourceId = String(object.userData?.sourceObjectId ?? object.userData?.objectId ?? '');
+      if (sourceId) ids[action].add(sourceId);
+    });
+    return {
+      active: this.demolitionRenovationActive,
+      total: ids.demolish.size + ids.modify.size + ids.new.size,
+      demolish: ids.demolish.size,
+      modify: ids.modify.size,
+      new: ids.new.size,
+    };
   }
 
   /**
@@ -3244,6 +3309,9 @@ export class HouseScene implements SceneApi {
       wall: '墙面',
       ceiling: '顶面',
       ceiling_zone_solid: '吊顶',
+      demolition_region: '拆改 · 拆除',
+      renovation_region: '拆改 · 改造/找平',
+      new_partition_region: '拆改 · 新砌',
       door: '门',
       window: '窗',
       hvac_indoor: '空调内机',

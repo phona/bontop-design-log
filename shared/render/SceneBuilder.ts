@@ -36,6 +36,7 @@ import { suppressedWallIdSet } from '../suppression.js';
 import { resolveCondensatePlacementAnchors, type CondensateChainGeometry } from '../condensate-chain.js';
 import { furnitureObjectId } from '../furniture-object-id.js';
 import { floorSupportElevation, type FurnishingPlatformHeight } from '../furniture-support.js';
+import { buildRenovationInspectionOverlays } from './renovation-inspection.js';
 
 export { resolveFurniturePlacement };
 /** Tile inspection overlay colors. Visible face (正砖) vs cabinet-covered face (杂砖). */
@@ -2181,6 +2182,14 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
     provider,
     report,
   );
+  // 拆改检视层只进 viewOnlyRoot：正常视图仍看拆除后的打通状态，碰撞/DXF/算量不消费本层。
+  const renovationInspection = buildRenovationInspectionOverlays({
+    root: viewOnlyRoot,
+    sourceRoot: exportRoot,
+    elements: input.elements,
+    wallHeights,
+  });
+  for (const message of renovationInspection.missing) report.unsupported.push(message);
   for (const wall of input.walls) {
     if (!wall.id) continue;
     // 挂墙解算用墙段表：thickness/line_datum 随宿主墙声明复制到每一段（2026-11-29 阶段 1，

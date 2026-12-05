@@ -1,0 +1,103 @@
+schema: design-iteration-round/v1
+iteration_id: demolition-renovation-layer-20261205
+index:
+  order: 75
+  topic: inspection_layer
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主要求页面新增拆除/改造检视图层，类似吊顶分区与墙面区域；图层只读，模型配置仍由 AI 会话更新。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: demolition-renovation-layer-20261205
+  subject: 拆除 / 改造检视图层
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-demolition-renovation-layer-20261205
+    authority: 2026-12-05 业主会话要求「页面做拆除还有改造的一个图层，类似吊顶区域、墙面区域」
+    frozen_at: '2026-12-05'
+    normalized_decisions:
+      - 新增独立只读检视层，红色显示拆除、橙色显示改造/找平、蓝色显示新砌。
+      - 数据从现有模型声明派生：demolish、structure=new_partition、wall_fill；demolish 优先于 new_partition。
+      - 图层只进 viewOnlyRoot，不进入正常实体、碰撞、DXF 或算量。
+      - 页面不提供模型配置写入；后续由 AI 会话按业主指出位置更新配置。
+      - 本轮先覆盖现有整墙拆除、新砌与墙面找平，中间规格预留局部拆改区域扩展。
+  priority:
+    - 业主一眼分清拆除、改造/找平与新砌范围。
+    - 保持页面只读与现有检视层平级隔离。
+  allowed_scope:
+    changes:
+      - shared/render/renovation-inspection.ts 与 SceneBuilder 接入。
+      - HouseScene 独立开关、状态计数、重建重放与点选名称。
+      - 图层抽屉按钮、图例、命令、数字键 8、上次组合与全关。
+      - 单元测试、轮次记录与生成物。
+  forbidden:
+    changes:
+      - 不新增页面模型配置写路由或 UI。
+      - 不把拆改检视层写入 exportRoot、碰撞墙表、DXF 或算量。
+      - 不提交、不推送。
+  open_questions:
+    - 后续若需局部拆除、地面/吊顶改造区域，再新增声明式 action/zone 数据源并转换为同一 RenovationInspectionSpec。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南；单位米。
+  layer_root: viewOnlyRoot / HOUSE_VIEW_ONLY_DYNAMIC
+  action_colors:
+    demolish: '#e45756'
+    modify: '#f2a541'
+    new: '#4c78a8'
+  source_mapping:
+    demolish: wall.demolish=true
+    modify: overlay wall_fill
+    new: wall.structure=new_partition 且 demolish!=true
+  precedence: demolish > new_partition；w_st_partition 只按拆除显示。
+fact_table:
+  confirmed:
+    - 现有 3 段整墙拆除：w_part_a、w_part_b、w_st_partition。
+    - living_west_step_fill 是已落地的墙面找平层。
+    - 正常 3D 视图跳过 demolish 墙，碰撞同样跳过。
+    - 现有 wall-tile / wall-paint / ceiling-zone 检视层使用 inspectionLayer + inspectionInitial 模式。
+  inferred:
+    - 当前整墙/找平范围足以先交付页面图层；局部拆改区域尚未有声明式模型。
+  user_decision:
+    - 页面要一个拆改图层，能看清哪里拆、哪里改。
+    - 图层类似吊顶区域、墙面区域，不要求页面直接编辑配置。
+  site_pending:
+    - 后续局部拆改位置与范围由业主指出后，由 AI 会话补声明。
+objects:
+  - id: renovation_inspection_builder
+    change: 新增共享构建器，派生 RenovationInspectionSpec 并输出隐藏检视网格。
+  - id: demolition_renovation_layer
+    change: 新增独立检视层开关、状态计数、图例、快捷键与组合持久化。
+  - id: view_only_ownership
+    change: 拆改网格只进 viewOnlyRoot，正常实体与交付链路不消费。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run typecheck, result: pass }
+    - { command: "npx tsx --test tests/server/renovation-inspection.test.ts", result: "3 tests pass" }
+    - { command: "cd app && npx vitest run src/ui/DemolitionRenovationButton.test.ts src/ui/LayersPanel.test.ts src/ui/keybindings.test.ts src/scene/HouseScene.test.ts", result: "115 tests pass" }
+    - { command: npm run test:app, result: "89 files / 993 tests pass" }
+    - { command: npm run test:server, result: "2123 tests：2112 pass / 11 fail；失败为既有并行厨房/MEP/门洞/pipe_box 基线，本轮新增 renovation-inspection 测试通过" }
+    - { command: npm run verify:all, result: "22/23 passed；唯一失败 verify:mep 为既有 48 errors / 259 warnings" }
+    - { command: npm run gate:visual, result: CLEAR }
+  evidence:
+    views: [desktop_overview, desktop_topdown, mobile_drawer]
+    paths:
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-on.png
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-final-topdown.png
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-mobile.png
+  deleted: []
+  overturned: []
+  silent_failure_conditions:
+    - 若拆改网格误入 exportRoot，会污染 DXF/算量/碰撞，测试必须拦截。
+    - 若 demolish 与 new_partition 同墙双色，w_st_partition 会误报，派生规则必须保持拆除优先。
+    - 若开关跨层调用或写死恢复值，会破坏其它检视层，行为测试必须拦截。
+implementation:
+  status: implemented_uncommitted
+  commit_or_push: not_authorized

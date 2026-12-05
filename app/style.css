@@ -1429,6 +1429,32 @@ body.mobile-chrome #mobile-tabbar {
   margin-top: 0;
 }
 
+.renovation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 2px 0 6px;
+  font-size: 11px;
+  color: #b7c3d6;
+}
+
+.renovation-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.renovation-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.renovation-legend .legend-demolish { background: #e45756; }
+.renovation-legend .legend-modify { background: #f2a541; }
+.renovation-legend .legend-new { background: #4c78a8; }
+
 .layers-actions {
   display: flex;
   justify-content: flex-end;

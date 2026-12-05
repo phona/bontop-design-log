@@ -29,6 +29,7 @@ import { HvacCoordinationButton, type HvacCoordinationButtonState } from './ui/H
 import { WallTileButton, type WallTileButtonState } from './ui/WallTileButton.js';
 import { PaintButton, type PaintButtonState } from './ui/PaintButton.js';
 import { CeilingZoneButton, type CeilingZoneButtonState } from './ui/CeilingZoneButton.js';
+import { DemolitionRenovationButton, type DemolitionRenovationButtonState } from './ui/DemolitionRenovationButton.js';
 import { CeilingZonePanel } from './render/analysis/CeilingZonePanel.js';
 import { ElementStateButton, type ElementStateButtonState } from './ui/ElementStateButton.js';
 import { ElementStatePanel } from './render/analysis/ElementStatePanel.js';
@@ -122,6 +123,10 @@ export class App {
   private ceilingZoneState: CeilingZoneButtonState = 'loading';
   private ceilingZoneVisible = false;
   private ceilingZonePanel: CeilingZonePanel | null = null;
+  // 拆改检视层：只读投影 demolish/new_partition/wall_fill，与其它检视层平级。
+  private demolitionRenovationButton: DemolitionRenovationButton | null = null;
+  private demolitionRenovationState: DemolitionRenovationButtonState = 'loading';
+  private demolitionRenovationVisible = false;
   // 吊顶报价面板（DEC-2026-10-08-C03）：与分区高亮平级，纯数据面板，不碰 3D
   private ceilingQuoteButton: CeilingQuoteButton | null = null;
   private ceilingQuotePanel: CeilingQuotePanel | null = null;
@@ -335,6 +340,7 @@ export class App {
     this.setupWallTileButton();
     this.setupPaintButton();
     this.setupCeilingZoneButton();
+    this.setupDemolitionRenovationButton();
     this.setupCeilingQuoteButton();
     this.setupElementStateButton();
     this.setupLayersPanel();
@@ -475,6 +481,8 @@ export class App {
     // 吊顶分区高亮同样只依赖场景本身：分区声明随 /api/project 的 house.ceilingZones 一起到。
     this.ceilingZonePanel = new CeilingZonePanel(this.houseScene);
     this.setCeilingZoneState('ready');
+    // 拆改层只依赖场景元素，场景就绪即可用。
+    this.setDemolitionRenovationState('ready');
     // 吊顶报价面板：拉 /api/ceiling/quotes，不进 3D，所以同样只在场景就绪后建
     this.ceilingQuotePanel = new CeilingQuotePanel(() => this.refreshOverviewData());
     // 构件工程状态面板（DEC-2026-10-09-E01）：数据来自 /api/element-state，静默拉取，
@@ -1129,6 +1137,37 @@ export class App {
     this.syncLayersSummary();
   }
 
+  // ─── 拆改检视层（拆除 / 改造找平 / 新砌）───
+  private setupDemolitionRenovationButton(): void {
+    this.demolitionRenovationButton = new DemolitionRenovationButton({
+      onToggle: () => this.setDemolitionRenovationVisible(!this.demolitionRenovationVisible),
+      getState: () => this.demolitionRenovationState,
+      getActive: () => this.demolitionRenovationVisible,
+    });
+  }
+
+  private setDemolitionRenovationVisible(visible: boolean, announce = true): void {
+    this.demolitionRenovationVisible = this.demolitionRenovationState === 'ready' && visible;
+    this.houseScene.setDemolitionRenovationVisible(this.demolitionRenovationVisible);
+    this.demolitionRenovationButton?.sync();
+    this.syncLayersSummary(true);
+    this.requestRender();
+    if (this.demolitionRenovationVisible && announce) {
+      const status = this.houseScene.getDemolitionRenovationStatus();
+      this.showToast(`拆改图层：拆除 ${status.demolish} 段 · 改造/找平 ${status.modify} 处 · 新砌 ${status.new} 段`);
+    }
+  }
+
+  private setDemolitionRenovationState(state: DemolitionRenovationButtonState): void {
+    this.demolitionRenovationState = state;
+    if (state !== 'ready') {
+      this.demolitionRenovationVisible = false;
+      this.houseScene.setDemolitionRenovationVisible(false);
+    }
+    this.demolitionRenovationButton?.sync();
+    this.syncLayersSummary();
+  }
+
   // ─── 构件级工程状态高亮（DEC-2026-10-09-E01）───
   // 与吊顶分区高亮平级：自己的按钮、面板、开关函数；不引用 HVAC/MEP/贴砖/吊顶。
   // 差别只在数据来源（异步 fetch）与合批 split（后者在 HouseScene 内部，App 不感知）。
@@ -1470,6 +1509,7 @@ export class App {
       { key: 'wall_tile', isReady: () => this.wallTileState === 'ready', isActive: () => this.wallTileVisible },
       { key: 'paint', isReady: () => this.paintState === 'ready', isActive: () => this.paintVisible },
       { key: 'ceiling_zone', isReady: () => this.ceilingZoneState === 'ready', isActive: () => this.ceilingZoneVisible },
+      { key: 'demolition_renovation', isReady: () => this.demolitionRenovationState === 'ready', isActive: () => this.demolitionRenovationVisible },
     ];
   }
 
@@ -1612,6 +1652,7 @@ export class App {
       layerCommand('wall_tile', '贴砖', '贴砖检视态：厨卫已声明贴砖区（可见面蓝 / 遮蔽面橙）', '5'),
       layerCommand('paint', '涂漆', '涂漆检视态：已声明涂漆墙面（按房间外偏移避免共面）', '6'),
       layerCommand('ceiling_zone', '吊顶', '吊顶分区高亮：按 config/model/envelope/ceiling.yaml 逐分区声明上色', '7'),
+      layerCommand('demolition_renovation', '拆改', '拆改检视层：红=拆除、橙=改造/找平、蓝=新砌；只读显示，不作为施工放线依据', '8'),
       {
         id: 'layer.clear_all',
         label: '关闭全部检视层',
@@ -2102,6 +2143,7 @@ export class App {
       this.setWallTileInspectionVisible(false);
       this.setPaintInspectionVisible(false);
       this.setCeilingZoneHighlightVisible(false);
+      this.setDemolitionRenovationVisible(false);
       this.setElementStateHighlightVisible(false);
     } finally {
       this.layerComboSuppressed = false;
@@ -2130,6 +2172,7 @@ export class App {
       case 'wall_tile': this.setWallTileInspectionVisible(!this.wallTileVisible, announce); return;
       case 'paint': this.setPaintInspectionVisible(!this.paintVisible, announce); return;
       case 'ceiling_zone': this.setCeilingZoneHighlightVisible(!this.ceilingZoneVisible, announce); return;
+      case 'demolition_renovation': this.setDemolitionRenovationVisible(!this.demolitionRenovationVisible, announce); return;
     }
   }
 
@@ -2697,7 +2740,7 @@ export class App {
         return;
       }
 
-      // ── 图层抽屉数字键（轨道模式）：1-7 开关对应检视层，0 全关 ──
+      // ── 图层抽屉数字键（轨道模式）：1-8 开关对应检视层，0 全关 ──
       if (
         this.houseScene.mode === 'orbit'
         && !e.repeat

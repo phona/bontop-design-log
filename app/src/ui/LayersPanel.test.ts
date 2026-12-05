@@ -58,12 +58,13 @@ describe('LayersPanel', () => {
         wall_tile: { ready: true, active: true },
         paint: { ready: true, active: true },
         ceiling_zone: { ready: true, active: false },
+        demolition_renovation: { ready: true, active: true },
       }),
       onClearAll: () => {},
       onApplyCombo: () => {},
     });
     panel.sync(true);
-    expect(JSON.parse(localStorage.getItem('layers-last-combo')!)).toEqual(['wall_tile', 'paint']);
+    expect(JSON.parse(localStorage.getItem('layers-last-combo')!)).toEqual(['wall_tile', 'paint', 'demolition_renovation']);
   });
 
   it('存档存在时「上次组合」可用并带回合法 key，空存档时禁用', () => {

@@ -36,6 +36,7 @@ export const KEY_BINDINGS: KeyBinding[] = [
   { key: '5', code: 'Digit5', description: '开/关 贴砖区', category: '工具', mode: 'orbit' },
   { key: '6', code: 'Digit6', description: '开/关 涂漆区', category: '工具', mode: 'orbit' },
   { key: '7', code: 'Digit7', description: '开/关 吊顶分区', category: '工具', mode: 'orbit' },
+  { key: '8', code: 'Digit8', description: '开/关 拆改图层', category: '工具', mode: 'orbit' },
   { key: '0', code: 'Digit0', description: '全关检视层（不覆盖「上次组合」）', category: '工具', mode: 'orbit' },
   { key: '[', code: 'BracketLeft', description: '降低鼠标灵敏度', category: '工具', mode: 'first-person' },
   { key: ']', code: 'BracketRight', description: '提高鼠标灵敏度', category: '工具', mode: 'first-person' },

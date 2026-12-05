@@ -54,7 +54,7 @@
 | 目录 | 内容 | 性质 |
 |---|---|---|
 | `decisions/` | 已退场（原 20 文件：18 个主题文件 + 1 个归档分册 + README，292 条 DEC；2026-11-09 S3 整份删除） | **不再存在**。追溯：编号见 `config/decision-knowledge.yaml` 的 `retired` 段；原文 `git show 8abfbe3b:docs/decisions/<file>.md`（墓碑见本文件「退场墓碑」节） |
-| `design-iterations/` | 62 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
+| `design-iterations/` | 63 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
 | `standards/` | 1 个 md | 起夜路径照明标准 |
 | `hvac/` | 6 个 md | 暖通专题。2026-10-20 从根目录迁出，消除「一眼过去全是 hvac」的平铺噪声 |
 
