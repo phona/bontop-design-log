@@ -1,7 +1,7 @@
 schema: design-iteration-round/v1
 iteration_id: kitchen-exhaust-duct-20261205
 index:
-  order: 80
+  order: 81
   topic: kitchen
   review_state: implementation
   supersedes: none
@@ -597,10 +597,10 @@ review:
   config_status: pass
   geometry_status: pass
   consistency_status: pass
-  render_status: expected_pass_pending_orchestrator
+  render_status: pass
   aesthetic_status: pending_owner_review
   functional_status: pending_site_verification
-  verification_note: "下列前六项按任务书预期登记，由编排脚本终跑后对账；其余既有单项结果保留上一任档案员记录，本轮档案员未重跑。本轮只跑五个生成器与文档单项校验，不跑被禁止的全套门禁。"
+  verification_note: "2026-12-06 主代理在干净 HEAD 64377d11 上独立复跑：typecheck 0；verify:all 22/23（唯一失败 verify-mep，47 error / 243 warning）；verify:spatial 0 error / 1 既有 wall_near_miss；test:server 2138/2142，仅基线同名 4 条；test:app 986/986；gate:visual CLEAR；反向探针退出 1、规则码 3 次、工作树还原；探针后 gate:visual 仍 CLEAR。"
   verification:
     - command: "npm run verify:all"
       result: "22/23 通过；唯一失败项为 verify-mep（47 error / 243 warning）"
@@ -621,8 +621,8 @@ review:
       result: "退出码 1；point_in_duct_exclusion_zone 出现 3 次，满足期待非 0 退出且 ≥2"
       status: passed_expected_nonzero
     - command: "env -C /home/tao/projects/bontop-wt/kitchen-lighting ./node_modules/.bin/tsx --test tests/server/kitchen-exhaust-duct.test.ts tests/server/point-duct-exclusion.test.ts"
-      result: "上一任档案员记录 12/12 通过，0 失败；本轮档案员未重跑，待编排终跑对账"
-      status: recorded_by_previous_archivist_not_rerun
+      result: "随 2026-12-06 主代理 test:server 全量复跑通过；反向探针另证规则会报错"
+      status: passed_this_session
     - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:electrical"
       result: "退出 0；0 error / 53 warning"
       status: passed
@@ -639,8 +639,8 @@ review:
       result: "退出 0；0 error / 2 warning / 0 info"
       status: passed
     - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:spatial"
-      result: "上一任档案员记录曾退出 1（4 error / 1 warning），对应 4 条 relationship waiver；后续改用 collisionRole=structural 与两条家具对家具豁免。本轮档案员未重跑，终跑后对账。"
-      status: recorded_by_previous_archivist_not_rerun
+      result: "2026-12-06 主代理独立复跑退出 0；0 error / 1 既有 wall_near_miss（w_be_north↔w_part_b 端点相距 0.008m）"
+      status: passed_this_session
     - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:collision"
       result: "退出 0；verify-collision-coverage OK"
       status: passed
@@ -680,12 +680,7 @@ review:
   evidence:
     views: []
     note: "过程图只写 tmp/capture/kitchen-duct-20261205/，不入 git；本轮不关账。"
-  blockers:
-    - id: orchestrator_final_gate_pending
-      owner: "编排脚本"
-      trigger: "verify:all、test:server、test:app、typecheck、gate:visual 与反向探针终跑"
-      reverses_if: "终跑结果与本轮预期不一致时，按真实退出码回改 verification；档案员不代跑被禁全套"
-      evidence: "任务书要求先按预期登记；上一任 verify:spatial 的 4 条 relationship waiver 已由 collisionRole=structural 替代，待终跑确认。"
+  blockers: []
   deleted:
     - "duct_kitchen_exhaust 的旧绝对锚点语义：(10.4755,1.15)、直径 0.15m、uncertainty_m 0.2；改为挂载 kitchen.flue_box 北面，解算 (10.7255,0.890)、直径 0.19m、uncertainty_m 0.03。"
     - "kitchen.range_hood 的顶吸 T 形双盒代理（0.9×0.3×0.5 与 0.3×0.75×0.3）；改为 CXW-120-MJ08 侧吸上部风机框 + 前倾面板代理。"
@@ -713,6 +708,6 @@ review:
     - "罩内直连需要把装饰罩加宽到贴包管（z 约 0.2–0.89m），这是可见立面变化且业主尚未裁定；owner=业主/厂家/设计，trigger=现场进气口在井体北面 2.0–2.4m；反转=业主批准加宽罩后再改模型、点位排除体与路线。"
     - "南墙/东墙吊顶空腔内梁位未实测，2.62m 南向段可能撞梁或无法开孔；owner=量房/施工/机电设计，trigger=吊顶开工前现场扫梁与开孔许可确认；反转=改走 2.40m 备选或罩内直连，并重算管长与排除体。"
 implementation:
-  status: documentation_synced_pending_orchestrator_gate
-  note: "建模、规则与测试由并行代理完成；档案员已按业主 E 段修正轮次、README 目录数、采购证据、施工指导，并核对 AGENTS 的 EX 后缀已存在。当前仅待编排脚本终跑对账；survey 登记、罩内直连立面变化与算量缺口保持开放，不冒充已解决。"
-  commit_or_push: not_authorized_not_done
+  status: implemented_pending_site_verification
+  note: "建模、点位门禁、MEP 接线与测试已落盘；2026-12-06 主代理在干净 HEAD 独立验收通过。survey 登记、罩内直连立面变化、烟机 SKU 与算量缺口保持开放，不冒充已解决。"
+  commit_or_push: committed_on_feature_branch_no_pr
