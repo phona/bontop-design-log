@@ -815,6 +815,54 @@
       "wallSide": "east"
     },
     {
+      "id": "faucet_balcony_basin",
+      "room": "balcony",
+      "type": "faucet",
+      "wall": "w_balc_south",
+      "along": 1.2675,
+      "note": "2026-12-05 迭代 balcony-basin：阳台小洗手盆龙头，随 balcony.basin 挂 w_balc_south 北脸，沿位 1.2675，与台盆同轴；出水嘴 1.05m（盆沿 0.92 上方 0.13m，同客卫口径）。所连 water-balcony-basin 自热水器沿阳台东侧 x=7.20 干管南行引入，与 water-balcony 共段。热水自同轴热水干管（water-v1-heater-to-gbath-hot，垫层 0.18m）三通并行接入，不另画线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 1.05,
+      "status": "inferred",
+      "blocker": {
+        "kind": "pending_selection",
+        "owner": [
+          "业主",
+          "商家"
+        ],
+        "trigger": "阳台台盆与龙头 SKU 选型",
+        "reverses_if": "龙头改台盆上式时出水点由墙面改到台面，本点高度与路线末段随之改写；业主不要热水则删去热水三通口径",
+        "rationale": "墙出龙头 1.05m 与出水点位置是设计预演值，随柜体与龙头形式冻结后复核"
+      },
+      "construction_status": "pending",
+      "water_temp": "mixed",
+      "water_dn": 20,
+      "wallSide": "north"
+    },
+    {
+      "id": "drain_balcony_basin",
+      "room": "balcony",
+      "type": "drain",
+      "wall": "w_balc_south",
+      "along": 1.2675,
+      "face_offset": -0.06,
+      "note": "2026-12-05 迭代 balcony-basin：阳台小洗手盆墙排中心，挂 w_balc_south 北脸沿位 1.2675，face_offset -0.06 即凹进墙面 60mm（同 drain_gbath_vanity 口径，与同轴龙头点错开），墙排中心 (7.068,1.29)，h=0.50m，DN50，独立水封。路线 drain-balcony-basin-to-riser 自本点南行正交穿 w_balc_south（255 厚）后东行接入客卫排污立管 drain_riser_guest_bath，全程 0.502m、2% 坡；穿墙点 x≈7.068，与热水/回水干管穿墙点 x=7.20 错开约 0.13m，不得同孔。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 0.5,
+      "status": "inferred",
+      "blocker": {
+        "kind": "site_measurement",
+        "owner": [
+          "业主",
+          "电工"
+        ],
+        "trigger": "水电交底前现场核实：客卫北墙 w_balc_south（255 厚）是砌体还是剪力墙；客卫排污立管精确位置（现为照片估位）",
+        "reverses_if": "若北墙为剪力墙且物业不许开孔，改接洗衣机墙排所在的阳台排水立管（须先实测该立管）；若立管不在客卫东北角，按实测重画本路线",
+        "rationale": "穿客卫北墙接 DN110 立管是全屋最短的排水接法；墙体材质与立管位均未实测。接点落在客卫淋浴区东北角，须随包立管封合并留检修口；往共用立管加三通须物业配合、楼上短暂停水；盆使用频次低时存水弯易干，须每周放水或选防臭芯"
+      },
+      "construction_status": "pending",
+      "drain_dn": 50,
+      "wallSide": "north"
+    },
+    {
       "id": "drain_riser_master_bath",
       "room": "master_bath",
       "type": "drain_riser",

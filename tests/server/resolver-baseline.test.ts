@@ -627,7 +627,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：81 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 26 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：83 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 27 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -661,7 +661,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位；儿童房开关/线控器最终贴墙做在
     // 衣柜东侧墙垛，仍计沿墙点位，挂载点位维持 2。
     // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点改墙锚，沿墙点位 80→84。
-    assert.equal(wallPoints, 81, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    // 2026-12-05 合并 balcony-basin 龙头/墙排两点，沿墙点位 81→83。
+    assert.equal(wallPoints, 83, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -718,7 +719,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-04 迭代 mbath-vanity-extend-south：删南墙半高柜 mbath.toilet_half_height_cabinet
     // （带 wall: w_mbath_south 锚的落地件），挂墙家具 26→25。
     // 2026-12-04 厨房东墙拆出烤箱柜、西墙电器柜改矮柜，两件均墙锚，挂墙家具 25→26。
-    assert.equal(wallFurniture, 26, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆 balcony.basin（vanity，vanity_layout 宽深）墙锚 w_balc_south 北脸，挂墙家具 26→27。
+    assert.equal(wallFurniture, 27, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

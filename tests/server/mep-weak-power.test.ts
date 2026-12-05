@@ -394,8 +394,8 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 145, '路由总数随厨房墙插专线更新'); // 2026-12-04 140→145
-  assert.equal(report.resolved, 145);
+  assert.equal(report.total, 147, '路由总数随阳台洗手盆给排水更新'); // 2026-12-05 迭代 balcony-basin 145→147 // 2026-12-04 140→145
+  assert.equal(report.resolved, 147);
   assert.deepEqual(report.diagnostics, []);
   for (const id of WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;

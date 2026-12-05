@@ -603,15 +603,16 @@ facts:
   # 100 条无 at 可派生 + 48 条保留手写 at，旧 w_vrv_east/南墙/门洞占位声明删除。
   # 2026-12-03 客卫台盆移东墙：声明 148→147、孔位 74→73；99 条无 at 可派生 + 48 条保留手写 at。
   # 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标 z[4.2425,5.1425]，过门头穿梁 22→28；w_be_west 手写 at 回退同孔，孔位 73→72、声明仍 147。
-  # 2026-12-04 厨房零地插收口后，洗碗机/RO/机器人/导台改墙插；并行客厅/走廊/玄关筒灯布点后，当前声明159、孔位70。
+  # 2026-12-04 厨房零地插收口后，洗碗机/RO/机器人/导台改墙插；并行客厅/走廊/玄关筒灯布点后，声明 147→159、孔位 70。
+  # 2026-12-05 迭代 balcony-basin：声明 159→161（water-balcony-basin@w_kit_west 与 water-balcony 同孔 +0，drain-balcony-basin-to-riser@w_balc_south 新孔），孔位 70→71。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 70 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **161 条声明、落在 71 个不同孔位**"
     unit: 条
-    as_of: 2026-12-04
+    as_of: 2026-12-05
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*159 条声明、落在 70 个不同孔位\*\*'
+        extract: '合计 \*\*161 条声明、落在 71 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

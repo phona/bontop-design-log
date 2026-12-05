@@ -61,8 +61,8 @@ phases:
         include_ids: [kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.gas_stove, kitchen.range_hood, kitchen.sink, kitchen.water_heater, kitchen.dishwasher, gbath.robot_dock]
         include_types: [cabinet_base, cabinet_wall, countertop_quartz, ceiling_light]
       balcony:
-        # placed：洗衣机；count-only：灯。
-        include_ids: [balcony.washer]
+        # placed：洗衣机、小洗手盆（2026-12-05 迭代 balcony-basin，东南角贴南墙朝北）；count-only：灯。
+        include_ids: [balcony.basin, balcony.washer]
         include_types: [ceiling_light]
         exclude_ids: [balcony.dryer]
       master_bath:

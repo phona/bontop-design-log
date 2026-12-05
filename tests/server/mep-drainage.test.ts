@@ -470,9 +470,13 @@ test('C2b：立管移动 5cm 后算量仍含淋浴支路（to_index 不越界，
   const baseTakeoff = computeMepTakeoff({ ...takeoffInput, resolution: resolveMepRoutes(project, realSources) });
   const movedTakeoff = computeMepTakeoff({ ...takeoffInput, resolution: movedReport });
   assert.deepEqual(movedTakeoff.unresolved.map((item) => item.id), ['trunk_strong_main']);
-  // 管长只短去真实缩短的部分：三条以该立管为终点的路由（淋浴/地漏/台盆支路，均单段声明 0→3）
-  // 各自 3D 折线长的变化之和——由统一出口解出的 points 直接算，不抄生产实现。
-  // 旧跳过规则下淋浴支路整条掉出算量，pipe.totalDrainageM 会多丢约 0.50m（整条支路长）。
+  // 管长只短去真实缩短的部分：以该立管为终点的路由各自 3D 折线长的变化之和——由统一出口
+  // 解出的 points 直接算，不抄生产实现。旧跳过规则下淋浴支路整条掉出算量，pipe.totalDrainageM
+  // 会多丢约 0.50m（整条支路长）。
+  // 2026-12-05 迭代 balcony-basin：清单加第 4 条 drain-balcony-basin-to-riser（阳台洗手盆墙排，
+  // 两步关系步 to: 'to'）。它自主装修面南侧的墙排点南行接立管，立管南移 0.05m 时它**变长**
+  // 0.05m（与另三条各缩短 0.05m 相反），净缩短 0.15−0.05=0.10m；写死立管 z 的旧写法在位移后
+  // 整条 unresolved（端点未解析：via），本用例即其反例锚。
   const polyline3d = (points: Array<{ x: number; y?: number; z: number }>): number => {
     let length = 0;
     for (let i = 1; i < points.length; i += 1) {
@@ -486,13 +490,13 @@ test('C2b：立管移动 5cm 后算量仍含淋浴支路（to_index 不越界，
   };
   const baseReport = resolveMepRoutes(project, realSources);
   let expectedDrop = 0;
-  for (const id of ['drain-gbath-shower-to-riser', 'drain-gbath-floor-to-riser', 'drain-gbath-vanity-to-riser']) {
+  for (const id of ['drain-gbath-shower-to-riser', 'drain-gbath-floor-to-riser', 'drain-gbath-vanity-to-riser', 'drain-balcony-basin-to-riser']) {
     const basePoints = baseReport.routes.find((item) => item.route.id === id)!.points;
     const movedPoints = movedReport.routes.find((item) => item.route.id === id)!.points;
     expectedDrop += polyline3d(basePoints) - polyline3d(movedPoints);
   }
   assert.ok(expectedDrop > 0 && expectedDrop < 0.2,
-    `sanity: three riser routes must shorten by less than the move allows, got ${expectedDrop}`);
+    `sanity: four riser routes must shorten by less than the move allows, got ${expectedDrop}`);
   // 管桶在汇总时乘损耗系数 units.loss.pipe（1.08，见 shared/mep-takeoff.ts:906-907），
   // 故管长变化 = 折线变化 × 该系数；不乘会把 0.143 误判成 0.155。
   const pipeLoss = rules.units?.loss?.pipe ?? 1;

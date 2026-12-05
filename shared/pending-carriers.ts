@@ -693,6 +693,14 @@ export const PENDING_SECTION_EXEMPTIONS: readonly PendingSectionExemption[] = [
       'blocker 已逐条住在对象本体，现场复尺通过 survey/701_plan_reference.yaml 与柜商深化图核验',
   },
   {
+    file: 'config/house.yaml',
+    section: 'furnishings.balcony',
+    reason:
+      '阳台小洗手盆柜（2026-12-05 迭代 balcony-basin）的 pending 属业主/商家选型候选，同早餐吧凳口径，不是现场量房任务；' +
+      'blocker 住在对象本体；现场要核的客卫北墙材质与排污立管位由 config/plumbing.yaml 的 drain_balcony_basin blocker' +
+      '（site_measurement）承载，已由 element:plumbing 载体覆盖',
+  },
+  {
     file: 'config/electrical-topology.yaml',
     section: 'circuits',
     reason:
