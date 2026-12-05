@@ -555,41 +555,29 @@
     trigger: "橱柜冻结排版与东墙北段插座可及面复核"
     reverses_if: "若北段高柜/RO 柜体遮挡插拔面，则沿位与路线同步重算"
     rationale: "北区 5 位墙插（含 1 位备用）已替代原东北柜地柜预留，位置为设计值，需柜商图纸确认可及性"
-- id: sock_kitchen_east_counter
-  room: kitchen
-  wall: w_ent_west
-  wall_side: west
-  along: 1.30
-  face_offset: -0.06
-  type: socket
-  height: 1.15
-  count: 5
-  note: "2026-12-04 厨房东墙南区台面墙插：挂 w_ent_west 西脸 along=1.30（z=1.15），h=1.15、count=5（4 位使用 + 1 位备用）；与北区 sock_kitchen_counter_east 组成两区取电，归 ordinary_power_kitchen，走线 strong-power-kitchen-east。与 switch_kitchen（along=1.15,h=1.30）保持 150mm 沿位差，最终按灶台柜/烟机包络复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-  status: inferred
-  blocker:
-    kind: pending_vendor_drawing
-    owner: ["柜商"]
-    trigger: "灶台柜与烟机包络冻结后复核南区插座可及面"
-    reverses_if: "若灶台柜或烟机遮挡，则沿位与路线同步重算"
-    rationale: "南区 5 位墙插（含 1 位备用）为设计值，需与当前灶台/烟机柜排版叠合确认"
+# 2026-12-05 迭代 kitchen-no-main-light：sock_kitchen_east_counter（东墙南区台面墙插 5 位）删除。
+# 该点挂 w_ent_west 西脸 along=1.30（z=1.15）：灶台柜南端 z=0.955 到南墙完成面 1.345 之间只有 0.39m 墙条，
+# 墙前没有台面；公共烟道推断位（plumbing duct_kitchen_exhaust，±0.2m 未实测）正落在这一条上，点位在井内。
+# 厨房普通台面取电保留：北区 sock_kitchen_counter_east 5 位、西墙矮柜 sock_kitchen_appliance_cabinet 2 位、
+# 导台 sock_kitchen_island_floor 2 位。走线 strong-power-kitchen-east 与 ordinary_power_kitchen 成员同步删除。
 - id: sock_kitchen_hood
   room: kitchen
   wall: w_ent_west
   wall_side: west
-  along: 1.5
+  along: 2.39
   face_offset: -0.06
   type: socket
   height: 2.2
   count: 1
-  note: "2026-12-04 保留墙锚：w_ent_west 西脸 along=1.50（z=0.95）、h=2.2、count=1；当前烟机中心随灶台柜解算为 (10.6255,0.365)，本点位于烟机南侧可及面。归 ordinary_power_kitchen，走线 strong-power-kitchen-hood。烟机 SKU、接管方位与最终检修面仍须冻结复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 迭代 kitchen-no-main-light：北移到烟机立管罩北侧——w_ent_west 西脸 along=2.39（z=0.06）、h=2.2、count=1。烟机中心 (10.6255,0.365)、rot90 宽 0.9（北缘 z=-0.085），立管罩候选 0.32×0.32（北面 z≈0.205）；本点在烟机顶上方、罩子北侧，距罩 0.10m，距烟道井推断北面（z≈0.955）约 0.85m。旧 along=1.50（z=0.95）压在烟道井推断位北立面上（面板一半在井内），作废。归 ordinary_power_kitchen，走线 strong-power-kitchen-hood 随端点跟随。烟机 SKU、出风口径与最终检修面仍须冻结复核；若烟管改做烟机吊柜包管，本点位于柜内、须开柜门操作。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
     kind: pending_selection
-    owner: ["商家"]
-    trigger: "烟机 SKU 定标（final face/access 与 duct joint）"
-    reverses_if: "SKU 变更致机身宽/接管方位变化时，点位与预埋重算"
-    rationale: "Hood SKU, final face/access and duct joint remain pending；现坐标为匹配 inferred exhaust duct 的试位"
+    owner: ["商家", "业主"]
+    trigger: "烟机 SKU 定标（final face/access、出风口径与立管罩尺寸）"
+    reverses_if: "SKU 变更致机身宽/接管方位/罩宽变化时，沿位与预埋重算；改做烟机吊柜时确认柜内可及"
+    rationale: "Hood SKU、final face/access 与 duct joint 仍 pending；现坐标为避开烟道井推断位的试位，烟道井实测后复核"
 - id: sock_kitchen_purifier
   room: kitchen
   wall: w_ent_west
@@ -651,16 +639,16 @@
   along: 3.10
   face_offset: -0.06
   type: socket
-  height: 2.35
+  height: 2.05
   count: 1
-  note: "2026-12-04 燃气报警器插座按现灶/烟机包络北移：w_ent_west 西脸 along=3.10，解算 (10.9255,-0.65)，h=2.35。当前烟机中心 (10.6255,0.365)、rot90 宽 0.9，北缘 z=-0.085；灶具宽 0.75，北缘 z=-0.01。本点距烟机北缘 0.565m、距灶具北缘 0.64m，均 >0.5m；距 2.50m 吊顶完成面 0.15m。归 ordinary_power_kitchen，走线 strong-power-kitchen-gas。气源与燃气公司报警器+切断阀方案仍须终核；若改用液化气需低装并全改标高。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 迭代 kitchen-no-main-light：高度 2.35→2.05，平面不动——w_ent_west 西脸 along=3.10，解算 (10.9255,-0.65)。该处 z=-0.65 在上飘窗 kitchen_north_bay 底板以下（底面 2.201，前缘 z=-0.215），旧高度 2.35 钻进底板里；降到 2.05 即底板下 0.15m。当前烟机中心 (10.6255,0.365)、rot90 宽 0.9，北缘 z=-0.085；灶具宽 0.75，北缘 z=-0.01。本点距烟机北缘 0.565m、距灶具北缘 0.64m，均 >0.5m。归 ordinary_power_kitchen，走线 strong-power-kitchen-gas（末段下引高度随 to_height 跟随）。气源与燃气公司报警器+切断阀方案仍须终核；若改用液化气需低装并全改标高。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_selection
     owner: ["业主", "燃气公司"]
     trigger: "燃气气源（管道天然气/瓶装液化气）与燃气公司报警器+切断阀方案定案"
     reverses_if: "气源方向相反（天然气近顶 vs 液化气贴地）时点位标高与路由全改；切断阀联动与表位影响厨房燃气管路由"
-    rationale: "暂定报警位 (10.9255,-0.65) h=2.35，按当前烟机/灶具最近缘距离均 >0.5m；气源与燃气公司方案未定"
+    rationale: "暂定报警位 (10.9255,-0.65) h=2.05（上飘窗底板下 0.15m），按当前烟机/灶具最近缘距离均 >0.5m；气源与燃气公司方案未定"
 - id: sock_kitchen_oven
   room: kitchen
   type: socket
@@ -683,14 +671,15 @@
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2（底盒零线预埋）
   status: inferred
   room: kitchen
-  wall: w_ent_west
-  wall_side: west
-  along: 1.15
+  wall: w_vrv_east
+  wall_side: east
+  along: 0.53
   face_offset: -0.06
   type: switch
   height: 1.3
+  count: 2
   neutral: true
-  note: "厨房灯光开关；2026-12-04 移到 w_ent_west 西脸 along=1.15（z=1.30）、h=1.30，与南区台面墙插 along=1.30 同墙错位。DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。"
+  note: "厨房灯光开关，双开面板（count=2：键 1 任务层 = 上飘窗底 4 盏 light_kitchen_soffit_1..4，键 2 环境层 = 吊顶 3 盏 light_kitchen_ceiling_1..3；两组分别见 topology control_kitchen_task / control_kitchen_ambient，同回路 lighting_bedrooms_bath，键序交底定）。2026-12-05 迭代 kitchen-no-main-light 业主裁定位置：西墙 w_vrv_east 东脸、南边矮柜 kitchen.west_low_cabinet 上方、口袋门西侧（从餐区看左手边）——along=0.53（z=1.205）、h=1.30，解算 (7.448,1.205)；面板边距南墙北完成面（z=1.345）约 10cm、离墙段南端 0.155m（点位专项口径：离墙端 ≥0.15 才不贴墙角；首版 along=0.585 离墙端 0.10、面板边只剩 4cm，同日北移 5.5cm，位置语义不变），距矮柜插座 sock_kitchen_appliance_cabinet（along 0.345）中心 0.185m；理由是「人一进房间就能开灯，而不是得转一大圈去开灯」。旧位 w_ent_west 西脸 along=1.15（z=1.30，口袋门东侧）落在公共烟道推断位内，作废。矮柜只有 0.60m 宽，台面微波炉须靠北放、不得遮挡本开关。DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。"
 
 # 主卫
 - id: sock_mbath_vanity
@@ -1298,16 +1287,113 @@
   recessed: true
   note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。"
   status: inferred
-- id: light_kitchen_panel
+# 2026-12-05 退役：厨房平板灯 light_kitchen_panel（(9.0,0.035) dome、h 2.50、4000K）删除——业主 2026-12-05 裁定厨房做无主灯，
+# 由下方 7 盏嵌入式筒灯取代（迭代 kitchen-no-main-light）。平板灯在 2.50 吊顶上，直射不到北墙台面：光线被上飘窗
+# kitchen_north_bay 前立面（底面 2.201、前缘 z=-0.215）整段挡住，台面 z[-1.165,-0.565] 全在阴影里。
+# ── 厨房无主灯（2026-12-05）：两层分组、全 4000K（沿用厨卫工作区例外），双开开关 switch_kitchen ──
+# 任务层 4 盏嵌在上飘窗底板（底面 2.201，业主 2026-12-05 确认板上有空腔、可开孔）；环境层 3 盏嵌在 ceiling_kitchen
+# 铝扣板（完成面 2.50），对齐 300 模数中心（排板起点 = 修正后吊顶区西南角 (7.4005,-0.215)：x=7.5505+0.3k、z=-0.065+0.3k），
+# 避开吊顶空腔 2.70 的强电主干 x=8.6、东行支线 z=-0.375/-0.65/-0.85/-1.0 与烟机立管罩（x 10.475..10.775、z 0.205..0.525）。
+- id: light_kitchen_soffit_1
   room: kitchen
-  type: dome
+  type: downlight
   absolute: true
-  x: 9.0
-  z: 0.035
-  height: 2.50
-  # 2026-11-30 阶段 2 几何重标（B1）：厨房北带算厨房后北界由 z -0.15 北扩到 -1.315，灯位按「距北墙 1.35m」原间距随北移，落新厨房质心（z 0.066）附近；height 2.50 随 ceiling_kitchen 完成面由 B4 复核
+  x: 7.80
+  z: -0.85
+  height: 2.201
   temp: 4000
-  note: "厨房平板灯（4000K 工作区例外）；height=2.50 对齐 ceiling_kitchen 铝扣板吊顶完成面（2026-11-12 由 2.65 下调；DEC-2026-10-17-R12：安装完成面即吊顶底，原 2.8 与吊顶分区声明矛盾）；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），厨卫 4000K 平板灯为设计声明→inferred；位置为设计值未实测"
+  recessed: true
+  note: "厨房任务层筒灯 1/4（上飘窗底板，水槽正上方）：嵌 kitchen_north_bay 底板，height=2.201 即底面标高（2026-11-27 实测 2201），灯体坐在底板以上空腔内；x=7.80 对准水槽中心 kitchen.sink，z=-0.85 近北墙台面中线（台面 z[-1.165,-0.565]）。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_task（switch_kitchen 键 1）；位置为设计候选、未实测。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "厨房水电交底前现场核四项：底板钢筋扫描定孔位、底板厚度（决定灯体固定方式）、空腔进线路径（含 2.70 标高处净高与连续性——厨房 6 条强电路线同穿此空腔，lint 按 sill_crossings 声明计依托）、先钻孔后排砖"
+    reverses_if: "孔位压筋则沿 x 微调（±0.03m 内灯位跟随、排砖随孔）；板厚超出厂配套管长度、或空腔与吊顶空腔不通需另钻过线孔时，复核灯体选型与进线路线 strong-light-kitchen-soffit"
+    rationale: "上飘窗底板开孔嵌灯为业主 2026-12-05 确认可行（板上有空腔），但底板厚度、钢筋位置、空腔进线路径均未实测；孔径优先 75mm、不切筋"
+- id: light_kitchen_soffit_2
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 8.75
+  z: -0.85
+  height: 2.201
+  temp: 4000
+  recessed: true
+  note: "厨房任务层筒灯 2/4（上飘窗底板）：洗碗机桥位与机器人基站前方台面正上方，与 1/3 号间距 0.95m；其余口径同 light_kitchen_soffit_1（h=2.201、control_kitchen_task、设计候选未实测）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "同 light_kitchen_soffit_1：钢筋扫描定孔位、板厚、空腔进线路径、先钻孔后排砖"
+    reverses_if: "同 light_kitchen_soffit_1：压筋微调或板厚/进线路径变化时跟随复核"
+    rationale: "同 light_kitchen_soffit_1：开孔可行已确认，孔位与板厚未实测"
+- id: light_kitchen_soffit_3
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 9.70
+  z: -0.85
+  height: 2.201
+  temp: 4000
+  recessed: true
+  note: "厨房任务层筒灯 3/4（上飘窗底板）：东北柜（RO 净水器所在段）台面正上方，间距 0.95m；其余口径同 light_kitchen_soffit_1。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "同 light_kitchen_soffit_1：钢筋扫描定孔位、板厚、空腔进线路径、先钻孔后排砖"
+    reverses_if: "同 light_kitchen_soffit_1：压筋微调或板厚/进线路径变化时跟随复核"
+    rationale: "同 light_kitchen_soffit_1：开孔可行已确认，孔位与板厚未实测"
+- id: light_kitchen_soffit_4
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 10.55
+  z: -0.85
+  height: 2.201
+  temp: 4000
+  recessed: true
+  note: "厨房任务层筒灯 4/4（上飘窗底板）：东北柜东端、烤箱柜北段台面上方，间距 0.85m（东端收口，距东墙完成面 10.866 约 0.32m）；其余口径同 light_kitchen_soffit_1。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "同 light_kitchen_soffit_1：钢筋扫描定孔位、板厚、空腔进线路径、先钻孔后排砖"
+    reverses_if: "同 light_kitchen_soffit_1：压筋微调或板厚/进线路径变化时跟随复核"
+    rationale: "同 light_kitchen_soffit_1：开孔可行已确认，孔位与板厚未实测"
+- id: light_kitchen_ceiling_1
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 8.1505
+  z: 0.535
+  height: 2.50
+  temp: 4000
+  recessed: true
+  note: "厨房环境层筒灯 1/3（ceiling_kitchen 铝扣板）：height=2.50 即吊顶完成面；x/z 为修正后吊顶区（北界收到上飘窗前缘 z=-0.215）的 300 模数中心，三盏等距 0.90m，位于过道上空。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_ambient（switch_kitchen 键 2）；位置为设计候选、未实测。"
+  status: inferred
+- id: light_kitchen_ceiling_2
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 9.0505
+  z: 0.535
+  height: 2.50
+  temp: 4000
+  recessed: true
+  note: "厨房环境层筒灯 2/3（ceiling_kitchen 铝扣板，过道中部）；口径同 light_kitchen_ceiling_1（h=2.50、300 模数中心、control_kitchen_ambient、设计候选未实测）。"
+  status: inferred
+- id: light_kitchen_ceiling_3
+  room: kitchen
+  type: downlight
+  absolute: true
+  x: 9.9505
+  z: 0.535
+  height: 2.50
+  temp: 4000
+  recessed: true
+  note: "厨房环境层筒灯 3/3（ceiling_kitchen 铝扣板，灶台前方）：距东墙台面前缘（x=10.305）约 0.35m、距烟机立管罩西面约 0.52m；灶眼照明由烟机自带灯承担，本盏只照台面前沿与过道。口径同 light_kitchen_ceiling_1。"
   status: inferred
 - id: sock_master_projector
   room: master_bedroom

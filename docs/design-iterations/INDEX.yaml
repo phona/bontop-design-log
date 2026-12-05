@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 81
+  dir_count: 82
   stray_file_count: 1
-  external_refs_total: 114
+  external_refs_total: 116
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 8
+    external_refs: 9
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -436,7 +436,7 @@ entries:
     topic: general
     review_state: implementation
     supersedes: none
-    external_refs: 4
+    external_refs: 5
     note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；厨房布局与 MEP 已实施，热水器锚 w_kit_west 东脸；北平台浅柜撤销。西墙电器柜现为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设门套、封边或遮挡板；旧柜背遮挡、独立挡板、薄隔板、单对象与两对象合并布局均为 superseded 历史。现行开放态无门套已取证，不代表现场验收，既有 MEP 基线与现场项未关闭，未交付。
   - dir: mbath-pocket-door-bay-corner-20261203
     topic: general
@@ -522,3 +522,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-04 反馈「镜子想做一片过去的，这样更通透」，并已选定「镜柜加长成 1.5m 整片镜面」。主卫镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜面 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成一整片镜面门板（保留镜柜储物）。联动：原沿位 2.32（z=2.05）镜下插座落进整片镜柜投影、强电末段下引穿柜，插座改到镜柜北缘外沿位 1.27（z=1.00）。门向问题（外开/幽灵门/三分区）经多轮讨论，本轮不改门、维持 12-04 内开裁定，另轮再定。
+  - dir: kitchen-no-main-light-20261205
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 4 盏 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 107、MEP 路线 145；水电改造 ¥20,671→¥20,610，已知合计 ¥171,309→¥171,248。

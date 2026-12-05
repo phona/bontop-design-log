@@ -531,8 +531,8 @@ describe('BudgetCalculator', () => {
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (62.08713575459152 - 4.45825))) <= 2,
-      `carpentry 板面人工应为 ~2305（40 元/㎡ × 57.6289㎡），实际 ${carpentry.actual}` // 2026-12-04 撤销主卫南墙北移 + 新增主卧北条带平顶：总净 52.820→61.703、板面 48.3616→57.2447
+      Math.abs(carpentry.actual - Math.round(40 * (58.14363575459152 - 4.45825))) <= 2,
+      `carpentry 板面人工应为 ~2147（40 元/㎡ × 53.6854㎡），实际 ${carpentry.actual}` // 2026-12-04 撤销主卫南墙北移 + 新增主卧北条带平顶：总净 52.820→61.703、板面 48.3616→57.2447；2026-12-05 厨房无主灯：ceiling_kitchen 北界收到上飘窗前缘（飘窗带本无吊顶），总净 62.0871→58.1436、板面 57.6289→53.6854
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');

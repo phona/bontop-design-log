@@ -101,6 +101,7 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-light-entry-base',
   'strong-light-entry-night-mid', // 2026-11-28 家具/走线委托实施：夜灯改插座后路由改走吊顶 conduit，via 用 axis_jog + axis_run（走廊轴 corridor_axis），查 axes 表
   'strong-light-kitchen',
+  'strong-light-kitchen-soffit', // 2026-12-05 厨房无主灯：任务层灯线，替代 strong-power-kitchen-east（后者随 sock_kitchen_east_counter 点位删除），条数不变
   'strong-light-living',
   'strong-light-master',
   'strong-light-parent',
@@ -112,7 +113,6 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-ded-oven', // 2026-12-04 微蒸烤专用回路
   'strong-power-kitchen-hood', // 2026-12-04 烟机墙插专线
   'strong-power-kitchen-gas', // 2026-12-04 燃气报警墙插专线
-  'strong-power-kitchen-east',
   'strong-power-kitchen-purifier',
   'strong-power-kitchen-waterheater',
   'strong-power-service-robot',

@@ -1479,10 +1479,14 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     // Bay sills render as solid extrusions. Check the route centerline against
     // both the exact rendered plan polygon and its sill..sill+height interval;
     // testing only route vertices would miss segments that pass through.
+    // DEC-2026-10-17-R17：声明 sill_crossings 的路线按「套管穿越台体」处理，跳过体碰撞
+    // （端点位于台体覆盖区内时穿越不可避免；声明对是否属实由量房与施工方判定）。
+    // 同一份声明也是 (f) 飞线依托检查里「台体内」依托的开关（2026-12-05 厨房无主灯迭代）：
+    // 吊顶分区不再盖住厨房上飘窗 footprint 后，厨房空腔 2.70 的 6 条路线失去了借来的依托——
+    // 它们的管本来就穿在已声明的台体里，内嵌于台体即依托，与穿墙段同理。未声明就进台体的
+    // 路线仍是飞线（体碰撞由 bay_sill_collision 独立负责）。
+    const declaredSills = new Set(route.sill_crossings ?? []);
     if (context.baySills?.length && points.length >= 2) {
-      // DEC-2026-10-17-R17：声明 sill_crossings 的路线按「套管穿越台体」处理，跳过体碰撞
-      // （端点位于台体覆盖区内时穿越不可避免；声明对是否属实由量房与施工方判定）。
-      const declaredSills = new Set(route.sill_crossings ?? []);
       const fallbackY = layer?.height ?? 0;
       for (const bay of context.baySills) {
         let intersectingSegment: { index: number; a: Point; b: Point } | undefined;
@@ -1773,7 +1777,9 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     // (f) 飞线依托检查：吊顶承载层的每段按 0.1m 的实际3D长度采样，样本必须落在至少一类依托上——
     // 吊顶空腔内（实心分区 footprint 且 ≥ 完成面）、贴墙 ≤0.25m（含穿墙段：穿墙样本到墙段距离≈0，
     // 声明缺口由 penetration_missing 独立负责，不在此重复计费）、垫层内 ≤0.35m，或显式声明的管卡/支架站。
-    // 长竖降必须贴实体墙/在吊顶腔或垫层中。无依托连续 ≥0.3m 即报；每条路线只报最长一段 + 缺口统计。
+    // 长竖降必须贴实体墙/在吊顶腔或垫层中。已声明 sill_crossings 的台体内（sill..sill+height）同属依托：
+    // 管穿在台体里，与穿墙段同理；未声明的台体内不算（bay_sill_collision 负责显形）。
+    // 无依托连续 ≥0.3m 即报；每条路线只报最长一段 + 缺口统计。
     if (context.layout && CEILING_CARRIED_LAYERS.has(route.layer) && points.length >= 2) {
       const layerHeight = layer?.height ?? 0;
       const supportedAt = (p: Point): boolean => {
@@ -1785,6 +1791,10 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         }
         for (const zone of supportCeilingZones) {
           if (y >= zone.surfaceY - 1e-9 && pointInFootprint(p, zone.footprint)) return true;
+        }
+        for (const bay of context.baySills ?? []) {
+          if (!declaredSills.has(bay.id) || bay.outline.length < 3 || !(bay.height > 0)) continue;
+          if (y >= bay.sill - 1e-9 && y <= bay.sill + bay.height + 1e-9 && pointInFootprint(p, bay.outline)) return true;
         }
         for (const chord of supportWallChords) {
           if (y > chord.height + 1e-9) continue;

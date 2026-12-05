@@ -38,7 +38,8 @@ import {
   type SpatialConfig,
 } from '../../../shared/penetration/scene.js';
 import { validateWallSuppressions } from '../../../shared/suppression.js';
-import { buildRenderLightingFixtureHeights, CEILING_MOUNTED_LIGHT_TYPES, ceilingMountGapTolerance, isLightingFixtureType, selectCeilingHost } from '../../../shared/lighting-fixtures.js';
+import { buildRenderLightingFixtureHeights, CEILING_MOUNTED_LIGHT_TYPES, ceilingMountGapTolerance, isLightingFixtureType, selectCeilingHost, type BaySillHostSurface } from '../../../shared/lighting-fixtures.js';
+import { buildBaySillGeometry } from '../../../shared/render/BaySillGeometry.js';
 import { declaredDims, profileFor } from '../../../shared/penetration/clearance.js';
 import { loadAntiPenetrationConfig, relationshipSpecsFromWaivers } from '../../../shared/penetration/registry.js';
 import { furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
@@ -102,6 +103,7 @@ function validateLighting(
   hostOverrides: SpatialConfig['lighting_host_overrides'] = [],
   renderOverrides: RenderLightingOverride[],
   runtimeFixtures?: Map<string, THREE.Group>,
+  baySills: readonly BaySillHostSurface[] = [],
 ): SpatialIssue[] {
   const issues: SpatialIssue[] = [];
   const source = 'config/electrical.yaml';
@@ -165,8 +167,9 @@ function validateLighting(
       }
       // 顶装灯的宿主判定用平面坐标（x/z）：灯具平面口径本期不迁 along（issue #98 S1 只迁
       // 电气/给排水点位解算），缺坐标即显形跳过宿主判定，由 runtime/高度检查继续说话。
+      // 上飘窗底板参选宿主（2026-12-05）：飘窗底开孔嵌入的筒灯贴的是结构底面，不是吊顶分区。
       const ceilingHost = point.x !== undefined && point.z !== undefined
-        ? selectCeilingHost({ x: point.x, z: point.z }, ceilingZones, rooms)
+        ? selectCeilingHost({ x: point.x, z: point.z }, ceilingZones, rooms, baySills)
         : undefined;
       const anchorY = heights.get(point.id) ?? point.height ?? room.height;
       const hostSurfaceY = ceilingHost?.surfaceY ?? room.height;
@@ -377,6 +380,12 @@ function main(): void {
   const antiConfig = loadAntiPenetrationConfig();
   const { layout, elements, config, house, suppressIds, structuralPaths, layoutWarnings } = inputs;
   const issues: SpatialIssue[] = [];
+  // 上飘窗底板宿主面：轮廓与 3D / MEP 飘窗碰撞体同一份解算（buildBaySillGeometry）；
+  // points-only 的飘窗没有 wallRefs，不出轮廓、不参选（与 SceneBuilder 的 unsupported 同口径）。
+  const baySills: BaySillHostSurface[] = elements.flatMap((element) => {
+    if (element.type !== 'bay_sill' || !element.wallRefs?.length) return [];
+    return [{ id: element.id, sill: element.sill, outline: buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path).outline }];
+  });
 
   issues.push(...validateWallTopology(resolvedWallSegments(layout), { junctions: config.junctions, allowedCollinearOverlaps: config.allowed_collinear_overlaps, source: 'config/layout/model-geometry.yaml' }));
   // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原 overlay_replacements 镜像表 +
@@ -390,11 +399,11 @@ function main(): void {
   let scene: ReturnType<typeof buildRuntimeScene>;
   try {
     scene = buildRuntimeScene(inputs);
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures, baySills));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push(...validateScene(inputs, scene, antiConfig));
   } catch (error) {
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, undefined, baySills));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push({ level: 'error', code: 'scene_build_failed', entity: 'HOUSE_EXPORT', source: 'shared/render/SceneBuilder.ts', message: error instanceof Error ? error.message : String(error), evidence: {} });
   }

@@ -1,0 +1,260 @@
+schema: design-iteration-round/v1
+iteration_id: kitchen-no-main-light-20261205
+index:
+  order: 79
+  topic: kitchen
+  review_state: implementation
+  supersedes: none
+  note: "2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 4 盏 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 107、MEP 路线 145；水电改造 ¥20,671→¥20,610，已知合计 ¥171,309→¥171,248。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: kitchen-no-main-light-20261205
+  subject: 厨房无主灯：飘窗底任务照明、吊顶环境照明与入口开关重置
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-kitchen-no-main-light-20261205
+    authority: "2026-12-05 业主会话；业主以 go 授权本轮落盘，烟管建模另开 PR 2，尚未授权"
+    frozen_at: "2026-12-05"
+    normalized_decisions:
+      - 删除 light_kitchen_panel，新增 light_kitchen_soffit_1..4 与 light_kitchen_ceiling_1..3 共 7 盏 4000K 嵌入式筒灯。
+      - 飘窗底 4 盏嵌 kitchen_north_bay 底板，安装完成面 2.201m；吊顶 3 盏嵌 ceiling_kitchen 铝扣板，安装完成面 2.50m。
+      - control_kitchen_light 拆为 control_kitchen_task（飘窗底 4 盏）与 control_kitchen_ambient（吊顶 3 盏），共用 switch_kitchen 双开面板。
+      - switch_kitchen 从东墙迁至西墙 w_vrv_east 东脸、南边矮柜上方、口袋门左侧，along=0.53、h=1.30。
+      - 删除东墙南区 sock_kitchen_east_counter；sock_kitchen_hood 北移至立管罩北侧，sock_kitchen_gas 降至 2.05m。
+      - ceiling_kitchen 北界由 z=-1.315 收到 kitchen_north_bay 前缘 z=-0.215，不再覆盖飘窗底板。
+      - MEP 飞线依托新增「路线已声明 sill_crossings 的台体标高区间算依托」规则；厨房路线改按声明的台体穿越获得依托。
+      - 同步预算、算量、包目标、渲染事实、施工指导与测试快照。
+  priority:
+    - 让北墙台面获得独立的任务照明。
+    - 保留吊顶过道与灶台前沿的环境照明，灶眼由烟机自带灯承担。
+    - 开关放到进门一步可及处，避免绕到东墙开灯。
+    - 纠正吊顶与飘窗 footprint 重叠造成的铝扣板算量重复。
+  allowed_scope:
+    changes:
+      - config/electrical-topology.yaml
+      - config/electrical.yaml
+      - config/facts.yaml
+      - config/house.yaml
+      - config/mep-hvac-coordination.yaml
+      - config/model-package-links.yaml
+      - config/model/envelope/ceiling.yaml
+      - config/model/envelope/openings.yaml
+      - config/render/overrides.yaml
+      - data/project-render-facts.json
+      - docs/CURRENT-VALUES.md
+      - docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+      - docs/dressing-map.md
+      - docs/mep-construction-guidance.md
+      - schedule/checklist.md
+      - schedule/phase-1/budget.md
+      - schedule/phase-1/checklist.md
+      - schedule/phase-1/control.yaml
+      - schedule/phase-1/cost.md
+      - schedule/phase-1/schedule.md
+      - schedule/phase-2/checklist.md
+      - schedule/phase-3/checklist.md
+      - schedule/procurement.md
+      - scripts/verify/spatial/verify-spatial.ts
+      - shared/lighting-fixtures.ts
+      - shared/mep-hvac-lint.ts
+      - tests/server/budget-calculator.test.ts
+      - tests/server/ceiling-quotes.test.ts
+      - tests/server/ceiling-takeoff.test.ts
+      - tests/server/element-state.test.ts
+      - tests/server/kitchen-services-alignment.test.ts
+      - tests/server/lighting-anchor-migration.test.ts
+      - tests/server/mep-hvac-lint.test.ts
+      - tests/server/mep-strong-power-trunk.test.ts
+      - tests/server/mep-takeoff.test.ts
+      - tests/server/penetration-derivation.test.ts
+      - tests/server/pipe-box-blocker-gate.test.ts
+      - tests/server/point-placement.test.ts
+      - tests/server/render-facts-api.test.ts
+      - tests/server/resolver-baseline.test.ts
+      - docs/design-iterations/kitchen-no-main-light-20261205/round.yaml
+      - docs/design-iterations/INDEX.yaml
+  forbidden:
+    changes:
+      - 不动 model-geometry 墙体与洞口几何。
+      - 不动量房参照 survey/。
+      - 不建烟管与烟道井（PR 2 待业主授权）。
+      - 不选筒灯 SKU（待 shopping-research）。
+      - 不碰 master。
+      - 不推送。
+      - 不开 PR。
+  open_questions:
+    - 仍未决：烟管建模 PR 2 待业主授权。
+    - 仍未决：嵌入式筒灯 SKU（开孔尺寸、深度、色温、防眩）待 shopping-research。
+    - 仍未决：奥普报价单铝扣板量按 18.11㎡ 重核。
+    - 仍未决：开关双开的键序（哪个键管吊顶、哪个键管飘窗底）交底定。
+    - 现场待实测：飘窗进深。
+    - 现场待实测：底板厚度与钢筋位置。
+    - 现场待实测：空腔是否通吊顶及 2.70m 标高处净高。
+    - 现场待实测：烟道井位置、截面与接口高度。
+    - 现场待实测：厨房梁位（梁底 2.60m 已有实测值）。
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
+  bay_window:
+    id: kitchen_north_bay
+    wall: w_kit_north
+    footprint: "x[7.4005,10.9855] × z[-1.315,-0.215]"
+    depth_m: 1.1
+    sill_m: 2.201
+    height_m: 0.70
+    top_m: 2.901
+    front_z: -0.215
+    footprint_sqm: 3.9435
+    measurement_status: "进深 1.1m 为全屋统一假设；底面 2.201m 与台高约 0.70m 来自业主读数，尚未精密复尺。"
+  ceiling:
+    id: ceiling_kitchen
+    area: [7.4005, -0.215, 10.9855, 1.4475]
+    width_m: 3.585
+    current_depth_m: 1.6625
+    current_net_sqm: 5.9601
+    previous_north_z: -1.315
+    new_north_z: -0.215
+    removed_bay_overlap_sqm: 3.9435
+    aluminum_buckle_total_sqm: 18.107824
+    aluminum_buckle_panel_count: 222
+  fixtures:
+    - { id: light_kitchen_soffit_1, group: task, host: kitchen_north_bay, x: 7.80, z: -0.85, h: 2.201 }
+    - { id: light_kitchen_soffit_2, group: task, host: kitchen_north_bay, x: 8.75, z: -0.85, h: 2.201 }
+    - { id: light_kitchen_soffit_3, group: task, host: kitchen_north_bay, x: 9.70, z: -0.85, h: 2.201 }
+    - { id: light_kitchen_soffit_4, group: task, host: kitchen_north_bay, x: 10.55, z: -0.85, h: 2.201 }
+    - { id: light_kitchen_ceiling_1, group: ambient, host: ceiling_kitchen, x: 8.1505, z: 0.535, h: 2.50 }
+    - { id: light_kitchen_ceiling_2, group: ambient, host: ceiling_kitchen, x: 9.0505, z: 0.535, h: 2.50 }
+    - { id: light_kitchen_ceiling_3, group: ambient, host: ceiling_kitchen, x: 9.9505, z: 0.535, h: 2.50 }
+  switch:
+    id: switch_kitchen
+    wall: w_vrv_east
+    wall_side: east
+    along: 0.53
+    mep_endpoint_x: 7.448
+    mep_endpoint_z: 1.205
+    panel_center_x: 7.523
+    thin_plate_offset_m: 0.1225
+    h: 1.30
+    count: 2
+    distance_to_wall_south_end_m: 0.1525
+    old_location: "w_ent_west 西脸 along=1.15（z=1.30，口袋门东侧），已作废。"
+fact_table:
+  confirmed:
+    - config/electrical.yaml 现有 107 个电气点位；本轮删 2 个、增 7 个，净 +5。
+    - config/mep-hvac-coordination.yaml 现有 145 条路线；删 strong-power-kitchen-east、增 strong-light-kitchen-soffit，总数不变。
+    - 7 盏新灯均为 downlight、recessed=true、4000K；飘窗底 4 盏 h=2.201，吊顶 3 盏 h=2.50。
+    - control_kitchen_task 管 light_kitchen_soffit_1..4，control_kitchen_ambient 管 light_kitchen_ceiling_1..3，共用 switch_kitchen。
+    - switch_kitchen 的 MEP 端点为 (7.448,1.205)、h=1.30，DXF/3D 面板中心 x=7.523（薄板偏移 0.1225m），离墙段南端 0.1525m。
+    - ceiling_kitchen 现矩形为 [7.4005,-0.215,10.9855,1.4475]，净 5.9601㎡；收回的飘窗重叠带为 3.585×1.1=3.9435㎡。
+    - 铝扣板总算量 22.051324→18.107824㎡，板块 270→222。
+    - 水电改造 ¥20,671→¥20,610；强电计价管长 394.9→393.6m、导线 1264.5→1260.2m；木工板面人工 ¥2,305→¥2,147；已知合计 ¥171,309→¥171,248（-¥61）。
+    - shared/mep-hvac-lint.ts 的 (f) 规则仅对吊顶承载层生效，现把路线已声明 sill_crossings 的台体标高区间视为依托；strong-power-parent 最长无依托段 2.37→1.97m。
+    - c.mep_layer_below_drop_bottom 的 registered_conflicts 40→32；治理台账 survey_dependent 91→83、envelope_approximation 157→158，bay_sill_crossing_declared 16→17。
+    - config/model/envelope/openings.yaml 只改 kitchen_north_bay 的 reason 注记；模型仍把窗带画成 2.201–2.901m 实体包络，供 3D 表现与 MEP 碰撞使用。
+    - 3D 核对：飘窗底 4 盏与吊顶 3 盏落位正确；sock_kitchen_gas 已在飘窗底板以下；sock_kitchen_hood 在立管罩北侧；switch_kitchen 在西墙矮柜上方、口袋门左侧。
+  inferred:
+    - kitchen_north_bay 进深 1.1m 为统一假设；底板厚度、钢筋与空腔进线路径未实测，4 盏灯孔位仍是设计候选。
+    - light_kitchen_ceiling_1..3 按修正后吊顶区的 300mm 模数中心排布，位置为设计值，未现场放线。
+    - sock_kitchen_hood 的「立管罩北侧」是避开公共烟道推断位的试位，烟道井实测后可能再挪。
+    - 奥普报价单是否按 18.11㎡ 重核尚未确认，当前算量门禁不能阻止按旧 22.05㎡ 结算。
+  user_decision:
+    - "可以在上飘窗打洞去装筒灯，吊顶上装筒灯去提供照明"
+    - "里面有空腔的，可以开孔"
+    - "厨房开关是在南边的小矮柜上面，口袋门的左侧"
+    - "这样人一进房间就能开灯，而不是得转一大圈去开灯"
+    - "go"
+objects:
+  - id: light_kitchen_panel
+    change: "删除厨房平板主灯；(9.0,0.035)、h=2.50 的 dome 点位退出电气、拓扑、渲染与灯具包范围。"
+  - id: light_kitchen_soffit_1..4
+    change: "新增 4 盏嵌入式筒灯，x=7.80/8.75/9.70/10.55、z=-0.85、h=2.201，宿主 kitchen_north_bay 底板，归 control_kitchen_task。"
+  - id: light_kitchen_ceiling_1..3
+    change: "新增 3 盏嵌入式筒灯，x=8.1505/9.0505/9.9505、z=0.535、h=2.50，宿主 ceiling_kitchen 铝扣板，归 control_kitchen_ambient。"
+  - id: control_kitchen_light
+    change: "删除原平板灯单控。"
+  - id: control_kitchen_task / control_kitchen_ambient
+    change: "新增任务层与环境层两组控制，共用 switch_kitchen 双开面板；键序交底确定。"
+  - id: switch_kitchen
+    change: "从东墙 w_ent_west 西脸 along=1.15 迁到西墙 w_vrv_east 东脸 along=0.53、h=1.30；MEP 端点 (7.448,1.205)、DXF/3D 面板中心 x=7.523，离墙段南端 0.1525m。"
+  - id: sock_kitchen_east_counter
+    change: "删除东墙南区 5 位台面墙插；该墙条无台面且落在公共烟道推断位内。"
+  - id: sock_kitchen_hood
+    change: "沿位 1.50→2.39，解算 z=0.95→0.06，h=2.2；移到烟机立管罩北侧。"
+  - id: sock_kitchen_gas / strong-power-kitchen-gas
+    change: "插座高度 2.35→2.05，路线 to_height 2.35→2.05，使端点落在飘窗底板 2.201 以下。"
+  - id: strong-power-kitchen-east
+    change: "随 sock_kitchen_east_counter 删除。"
+  - id: strong-light-kitchen-soffit
+    change: "新增任务层照明专线，sill_crossings=[kitchen_north_bay]，终点 light_kitchen_soffit_1。"
+  - id: strong-light-kitchen / strong-power-kitchen-hood
+    change: "via 随新灯位与烟机插座位置同步。"
+  - id: strong-ded-dishwasher / strong-power-kitchen / strong-ded-oven / strong-power-kitchen-purifier / strong-power-kitchen-gas / strong-light-kitchen-soffit
+    change: "厨房 6 条强电路线按各自已声明的 sill_crossings 穿 kitchen_north_bay；吊顶分区收回后，飞线依托改由台体区间提供。"
+  - id: ceiling_kitchen
+    change: "北界 z=-1.315→-0.215，矩形改为 [7.4005,-0.215,10.9855,1.4475]；不再覆盖飘窗底板，净面积 9.9036→5.9601㎡。"
+  - id: kitchen_north_bay
+    change: "只更新 reason：业主现场确认底板以上有空腔、可开孔；几何仍为 2.201–2.901m 实体包络。"
+  - id: house.yaml::ceiling_light
+    change: "厨房 count-only 灯具条目 1→7，预算数量由 furnishings 列表 derive。"
+  - id: MODEL-PKG-120
+    change: "照明包 scope 移除 light_kitchen_panel，加入 7 盏厨房嵌入式筒灯。"
+  - id: shared/lighting-fixtures.ts::selectCeilingHost
+    change: "新增 baySills 参数；飘窗底板作为顶装灯宿主面参选，并取最低覆盖面。"
+  - id: scripts/verify/spatial/verify-spatial.ts::validateLighting
+    change: "构造并传入 baySills，使飘窗底 4 盏灯按 2.201m 宿主面校验。"
+  - id: shared/mep-hvac-lint.ts::(f)
+    change: "仅对吊顶承载层生效；路线已声明 sill_crossings 且 ref 命中存在的 bay、采样点落在有效轮廓与 sill..sill+height 区间时计入依托，否则仍报。"
+  - id: c.mep_layer_below_drop_bottom
+    change: "registered_conflicts 40→32，随 ceiling_kitchen 北界收回消除 8 条 ceiling_clearance_unverified。"
+  - id: PKG-040 / PKG-120 / PKG-125
+    change: "PKG-120/125 targets 同步；PKG-040 targets 实际 291→297（unique 297），schedule/phase-1/control.yaml:1183 的来源注释已按解析器实算同步为 electrical 107 / plumbing 38 / electrical_topology 34 / mep_routes 118、去重 297；COST-040-04/070-02/070-03 数量登记随实算迁移。"
+  - id: mep-lint-governance-20261006/review-manifest.json
+    change: "同步 verify:mep 47 error / 241 warning 与三桶计数。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pending_owner_review
+  functional_status: pending_site_verification
+  verification:
+    - { command: "npm run verify:all", result: "22/23 通过；唯一失败项为 verify-mep（47 error / 241 warning）" }
+    - { command: "npm run test:server", result: "2110/2114 通过；4 条失败与基线 2c2cfa83 同名（C1 等价、C3 消费者对账、issue #191 对象粒度 stale 的两条子用例）" }
+    - { command: "npm run test:app", result: "986/986 通过（88 个文件）" }
+    - { command: "npm run typecheck", result: "通过" }
+    - { command: "npm run verify:electrical", result: "0 error / 53 warning" }
+    - { command: "npm run verify:facts", result: "198 warning；error 数终跑摘要未提供（verify:all 显示该项通过）" }
+    - { command: "npm run verify:consistency", result: "0 error / 11 warning" }
+    - { command: "npm run gate:visual", result: "CLEAR（VISUAL_GATE_API=http://[::1]:5192，worktree 独立端口）" }
+    - { command: "npm run export:dxf", result: "成功；过程物在 tmp/capture/" }
+    - { command: "npm run export:plan", result: "成功；过程物在 tmp/capture/" }
+  evidence:
+    views: [A_from_dining, B_lookup_bay, B2_from_west, C_sw_corner_ne, D_east_wall, F_switch_west, kitchen_plan_after]
+    note: "过程图在 tmp/capture/，不入 git。"
+  deleted:
+    - sock_kitchen_east_counter：东墙南区 5 位墙插。
+    - light_kitchen_panel：厨房平板主灯。
+    - strong-power-kitchen-east：东墙南区墙插专线。
+    - control_kitchen_light：原平板灯单控。
+    - switch_kitchen 的东墙旧位置：w_ent_west 西脸 along=1.15、z=1.30。
+    - ceiling_kitchen 盖住飘窗的 3.9435㎡ 铝扣板范围。
+    - 8 条 ceiling_clearance_unverified：registered_conflicts 40→32。
+  overturned:
+    - "kitchen_north_bay：「飘窗底板不可开孔、只能包边」→ 业主现场确认底板以上有空腔、可以开孔；旧判断被现场事实直接推翻。"
+    - "light_kitchen_panel：「厨房平板灯作主照明」→ 业主 2026-12-05 明确选择无主灯，本轮删 1 盏、增 light_kitchen_soffit_1..4 与 light_kitchen_ceiling_1..3 共 7 盏嵌入式筒灯；旧灯到台面 z=-1.165/-0.865/-0.565 的光线越过飘窗前缘时 y=2.165/2.053/1.829m，均低于底板 2.201m，故不能把前立面遮挡作为推翻理由。"
+    - "ceiling_kitchen：「吊顶覆盖到飘窗」→ 飘窗底板是结构面、不是铝扣板吊顶，北界由 z=-1.315 收回至 z=-0.215，消除 3.9435㎡ 重复算量。"
+    - "strong-power-kitchen 等厨房路线：「靠盖住飘窗的吊顶分区计依托」→ 该覆盖本身是建模错误，属于假依托；改按路线声明的 sill_crossings 台体区间计依托，并由 shared/mep-hvac-lint.ts (f) 规则化。"
+    - "switch_kitchen：「厨房开关在东墙」→ 业主要求进门一步开灯，从 w_ent_west 西脸 along=1.15 迁到 w_vrv_east 东脸 along=0.53、h=1.30。"
+  silent_failure_conditions:
+    - "kitchen_north_bay 进深 1.1m、底面 2.201m、台高 0.70m 与现场不符时，light_kitchen_soffit_1..4 灯位与 ceiling_kitchen 北界会整体错位，模型与 lint 不会自动报；owner=业主/水电师傅，交底前复尺。"
+    - "kitchen_north_bay 空腔在 2.70m 标高的净高与连续性未实测；strong-ded-dishwasher / strong-power-kitchen / strong-ded-oven / strong-power-kitchen-purifier / strong-power-kitchen-gas / strong-light-kitchen-soffit 这 6 条路线穿此空腔时，lint 只按 sill_crossings 声明判依托，空腔不通吊顶也不会显形；owner=机电设计/水电师傅，水电交底前核通道。"
+    - "kitchen_north_bay 底板厚度与钢筋位置未扫描，light_kitchen_soffit_1..4 开孔可能遇钢筋或板太薄；owner=业主/电工，钻孔前扫描并按孔位反转条件微调。"
+    - "shared/mep-hvac-lint.ts::(f) 仅对吊顶承载层生效；对 kitchen_north_bay 与 strong-light-kitchen-soffit 等路线，sill_crossings 的 ref 必须命中上下文存在的 bay、采样点落在有效 outline 与 sill..sill+height 区间内才获得依托。ref 乱填到不存在的 bay 仍报飞线；真正会静默失效的是 ref 命中另一个存在的 bay，或 outline/标高区间与现场不符，lint 仍按错误声明放行；owner=机电设计，新增声明须逐条对账。"
+    - "switch_kitchen 离墙段南端仅 0.1525m，consistency 阈值 0.15m，仅高 2.5mm；w_vrv_east 为 0.215m 中轴线墙，DXF/3D 薄板偏移为 0.1225m，门套或完成面实际尺寸不同可能压门套，沿位再偏差需超过约 2.5mm（严格小于 0.15−1e-9）才触发端点告警；owner=业主/门商/水电师傅，交底复核。"
+    - "bay_sill_crossing_declared 对 kitchen_north_bay / strong-light-kitchen-soffit 等声明穿越只给 envelope 桶 warning，量房前不会升 error；声明不实只能靠交底人工复核；owner=机电设计/施工方，逐条现场确认。"
+    - "烟道井位置、截面、接口高度未建模（PR 2 才建）；sock_kitchen_hood 的「立管罩北侧」是推断位，烟道井实测后可能再挪；owner=业主/烟机商家/施工方，PR 2 授权并实测后反转。"
+    - "ceiling_kitchen / COST-070-03 的铝扣板 18.11㎡ 按吊顶分区净面积算；奥普报价单若仍按 22.05㎡ 结算会多付，且没有门禁提醒；owner=业主/报价对接人，重核报价单面积。"
+implementation:
+  status: complete
+  commit_or_push: commit_authorized_not_pushed

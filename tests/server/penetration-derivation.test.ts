@@ -151,6 +151,7 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-light-child","w_nw_south",4.1,4.0525],
   ["strong-light-study","w_part_a",9.423,4.6],
   ["strong-light-kitchen","w_kit_south",8.6,1.4475],
+  ["strong-light-kitchen-soffit","w_kit_south",8.6,1.4475], // 2026-12-05 厨房无主灯：任务层灯线替代 strong-power-kitchen-east（后者随点位删除），同孔
   ["strong-ded-dishwasher","w_kit_south",8.6,1.4475],
   ["strong-ded-washer-dryer","w_gbath_east",7.4005,2.15],
   ["strong-ded-washer-dryer","w_gbath_west",5.7504,2.15],
@@ -228,7 +229,6 @@ const DERIVED_100: Array<[string, string, number, number]> = [
   ["strong-light-entry-night-guest-door","w_part_b",12.71,4.215],
   ["strong-light-entry-night-corridor","w_st_east",7.263,5.55],
   ["strong-light-entry-night-corridor","w_st_north",7.15,5.51],
-  ["strong-power-kitchen-east","w_kit_south",8.6,1.4475],
   ["weak-ap-master","w_strip_east",4.2654,4.48],
   ["weak-ap-master","w_part_a",9.423,4.55],
   ["weak-ap-master","w_part_b",11.6054,4.215],
@@ -305,8 +305,8 @@ const KEPT_48: Array<[string, string]> = [
   ["strong-light-bedrooms-parent-door","w_st_north"],
   ["strong-light-entry-switch-garden","w_ent_east"],
   ["strong-power-waterbar","w_gbath_south_entry"],
-  ["strong-power-kitchen-east","w_gbath_east"],
-  ["strong-power-kitchen-east","w_gbath_south_entry"],
+  ["strong-light-kitchen-soffit","w_gbath_east"],
+  ["strong-light-kitchen-soffit","w_gbath_south_entry"],
   ["strong-light-balcony","w_gbath_south_entry"],
 ];
 

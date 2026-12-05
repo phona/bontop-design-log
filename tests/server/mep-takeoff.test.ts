@@ -328,7 +328,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
   assert.equal(takeoff.coverage.routedPointIds.length, 112); // 2026-12-04 厨房零地插收口后实测 // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
-  assert.equal(takeoff.coverage.byType.socket?.routed, 45); // 四个厨房地插改墙插后 socket routed 40→45
+  assert.equal(takeoff.coverage.byType.socket?.routed, 44); // 2026-12-05 厨房无主灯：sock_kitchen_east_counter 随东墙烟道让位删除，45→44（任务层灯线 strong-light-kitchen-soffit 覆盖新灯位 light_kitchen_soffit_1，routed 总数 112 不变）；此前四个厨房地插改墙插后 socket routed 40→45
   assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
@@ -385,7 +385,7 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 77); // 2026-12-04 激活电器柜/微蒸烤/导台地插底盒后实测
+  assert.equal(takeoff.devices.boxes, 76); // 2026-12-05 厨房无主灯：sock_kitchen_east_counter 删除，77→76（嵌入式筒灯不计 86 底盒）；2026-12-04 激活电器柜/微蒸烤/导台地插底盒后实测 77
   // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)
   assert.equal(takeoff.devices.panelModules, Math.ceil((22 + 2 + 1) * 1.2));
   assert.equal(takeoff.devices.breakers.total, 22);

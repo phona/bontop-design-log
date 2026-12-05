@@ -501,7 +501,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 45, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-04 厨房预留点位状态收口后 46→45
+    assert.equal(withBlocker.length, 48, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-04 厨房预留点位状态收口后 46→45；2026-12-05 厨房无主灯：任务层筒灯 light_kitchen_soffit_1..4 带 site_measurement blocker +4、退役的 light_kitchen_panel 随之退出 −1，45→48
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {
