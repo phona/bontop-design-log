@@ -15,7 +15,7 @@ export class TextureManager {
   private wallMeshes: THREE.Mesh[] = [];
   private ceilingMeshes: THREE.Mesh[] = [];
 
-  constructor(materialsData?: MaterialYamlEntry[]) {
+  constructor(materialsData?: MaterialYamlEntry[], private readonly refreshSurface?: (mesh: THREE.Mesh) => void) {
     if (materialsData) this.materialsData = materialsData;
   }
 
@@ -204,6 +204,7 @@ export class TextureManager {
       m.polygonOffsetUnits = polygonOffsetUnits;
     }
     m.needsUpdate = true;
+    this.refreshSurface?.(mesh);
   }
 
   private copyToMeshAt(mesh: THREE.Mesh, slot: number, mat: THREE.MeshStandardMaterial): void {
@@ -211,6 +212,7 @@ export class TextureManager {
     if (!Array.isArray(materials) || !materials[slot]) return;
     materials[slot].copy(mat);
     materials[slot].needsUpdate = true;
+    this.refreshSurface?.(mesh);
   }
 }
 
