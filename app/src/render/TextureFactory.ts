@@ -678,7 +678,7 @@ function drawMattePaint(ctx: CanvasRenderingContext2D, w: number, h: number, bas
 
 // ── wood_plank：物理尺寸条板纹理（直铺/人字拼），PBR 三通道 + 米制 worldSize ──
 
-// 2176px：最窄的 150×900 人字拼周期 5.192m 仍有 419.1px/m（>400）；
+// 2176px：最窄的 150×900 人字拼周期 5.197m 仍有 418.7px/m（>400）；
 // WebGL2 支持非 2 次幂 mipmap，且连同既有 512px 预演贴图的总量低于 96MB。
 const PLANK_CANVAS = 2176;
 
