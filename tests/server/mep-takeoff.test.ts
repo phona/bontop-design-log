@@ -70,7 +70,7 @@ test('线径解析只认显式字符串，猜不了', () => {
 });
 
 test('端点全部可解析：145 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 145); // 2026-12-04 并行新增照明路由后 144→145
+  assert.equal(resolution.total, 146); // 2026-12-05 厨房排烟路线新增，145→146
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -504,6 +504,7 @@ layers:
   condensate: { label: 冷凝水, color: '#000000', height: 2.4 }
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
+  kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
 routes:
   - id: test-drop-route
     layer: strong_power
@@ -1430,6 +1431,7 @@ layers:
   condensate: { label: 冷凝水, color: '#000000', height: 2.4 }
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
+  kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
 routes:
   - id: test-mixed-a
     layer: strong_power

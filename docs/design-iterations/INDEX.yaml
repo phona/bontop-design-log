@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 82
+  dir_count: 83
   stray_file_count: 1
-  external_refs_total: 116
+  external_refs_total: 117
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 9
+    external_refs: 10
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -528,3 +528,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 3 盏可调角防眩射灯 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 106、MEP 路线 145；水电改造 ¥20,671→¥20,604，已知合计 ¥171,309→¥171,242。
+  - dir: kitchen-exhaust-duct-20261205
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 2026-12-05 厨房烟管建模：新增烟道井 kitchen.flue_shaft、砌砖包管 kitchen.flue_box 与装饰罩 kitchen.hood_chimney_cover 实体，烟机改为 CXW-120-MJ08 侧吸基准包络，东墙地柜南端退 75mm；新增 kitchen_exhaust 排油烟专业与 duct-hood-to-flue 路线，DXF 后缀 EX；点位落入井体/包管/罩体由 point_in_duct_exclusion_zone 报 error。业主定稿包砖 580×455mm、门洞净宽 2.785m 不变；烟道外框为抖家图纸读数 409×370mm、未实测，接口高 2.62m、φ190 开孔、罩尺寸与路线均为设计值/推断。

@@ -33,7 +33,7 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
  * 8 条已迁、6 条留绝对（理由见各路由 reason 与下方 C1 测试）；验收六层见本文件 C1–C4。
  */
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 const emptySources: MepEndpointSources = { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] };
 
@@ -432,7 +432,7 @@ function dxfLabel(id: string): string {
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 145); // 2026-12-04 厨房墙插专线新增 5 条路由
+  assert.equal(report.total, 146); // 2026-12-04 厨房墙插专线新增 5 条路由
   assert.equal(report.unresolved, 0);
   for (const id of MIGRATED_IDS) {
     const entry = routeOf(report, id);

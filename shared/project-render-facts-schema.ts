@@ -127,6 +127,8 @@ const PointAnchorSchema = z.object({
   id: nonEmpty,
   /** 世界轴偏移（米）：相对宿主中心（issue #98 二阶段 S1，例：沙发相对电视 +3.58/−0.30）。 */
   offset: z.object({ x: finiteNumber, z: finiteNumber }).strict().optional(),
+  /** 家具锚点标高取宿主顶面（烟机出风口等），与 height 字面量互斥。 */
+  height_from: z.literal('host_top').optional(),
 }).strict();
 
 /**
@@ -140,7 +142,7 @@ const PointAnchorSchema = z.object({
  * x/z=(5.0,4.3) 后 MEP 端点与解算器分叉）都会读到 stale 值，而 schema 与 resolver 都不报。
  * 现 config 0 条违规（B §② 实跑 locatedPointsWithXz=[]）；禁它是为了「禁止回填 x/z」
  * （设计文档 §4.2 电气/给排水点位行）有机器执法，而不是只靠人口头纪律。
- */function refinePointPlacement<T extends { id?: string; type?: string; x?: number; z?: number; wall?: string; wall_side?: unknown; along?: number; face_offset?: number; mount?: unknown; anchor?: { source?: string; id?: string; offset?: unknown } | unknown; absolute?: boolean; along_host?: { id?: string; offset?: unknown } | unknown }>(
+ */function refinePointPlacement<T extends { id?: string; type?: string; x?: number; z?: number; wall?: string; wall_side?: unknown; along?: number; face_offset?: number; mount?: unknown; anchor?: { source?: string; id?: string; offset?: unknown; height_from?: unknown } | unknown; absolute?: boolean; along_host?: { id?: string; offset?: unknown } | unknown; height?: number }>(
   value: T,
   ctx: z.RefinementCtx,
 ): void {
@@ -177,6 +179,9 @@ const PointAnchorSchema = z.object({
   }
   if (sources[0] === 'absolute' && (value.x === undefined || value.z === undefined)) {
     ctx.addIssue({ code: 'custom', message: '绝对定位（absolute）要求 x 与 z 齐备' });
+  }
+  if ((value.anchor as { height_from?: unknown } | undefined)?.height_from === 'host_top' && value.height !== undefined) {
+    ctx.addIssue({ code: 'custom', message: 'anchor.height_from=host_top 与 height 字面量不得同时声明（标高由宿主顶面派生）' });
   }
   // wall / mount / anchor / along_host 来源禁带 x/z（issue #98 S1，E2；anchor 由二阶段 S1 补入；along_host 由 PR #260 第二轮补入）：
   // resolver 忽略它们，直读消费者会读到 stale 值（探针 P1 的失效模式）。x/z 只对

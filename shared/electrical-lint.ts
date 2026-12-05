@@ -11,6 +11,7 @@ import { buildPlacementIndexes } from './placement-indexes.js';
 import { derivePointCircuits } from './point-circuits.js';
 import { doorSwingGeometry, doorSwingObbs } from './penetration/envelopes.js';
 import { satOverlap, type Obb } from './penetration/obb.js';
+import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 
 const LIGHT_TYPES = new Set(['ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']);
 const PANEL_TYPES = new Set(['strong_panel', 'weak_panel']);
@@ -237,6 +238,10 @@ export function lintElectricalTopology(
   // along_host 点位解一遍：解不出的报 error（fail-closed），不许被下面三处位置检查
   // （重叠/窗帘/tv 距离）静默跳过。真实配置目前无电气 along_host 点位，本段只守将来。
   const siblings = pointPlacementIndex(points);
+  // 点位不得落进烟道井 / 装饰罩：跨对象关系由 lint 执法，包络与点位坐标均复用共享解算。
+  for (const hit of lintPointDuctExclusions(points, context.furnishings ?? {}, { pointWalls, mountHosts }).issues) {
+    issue(hit.level, hit.code, hit.message, hit.id);
+  }
   for (const point of points) {
     if (point.along_host === undefined) continue;
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);

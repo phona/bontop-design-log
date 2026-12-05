@@ -188,7 +188,9 @@ export function validateRuntimePenetration(input: RuntimePenetrationInput): Spat
   const ceilings = input.ceilings ?? [];
 
   for (const item of furniture) {
-    for (const wall of walls) {
+    // 土建管井/新砌体由对象 collisionRole=structural 声明：贴墙、穿吊顶是构造，
+    // 只跳过家具—墙/家具—吊顶；家具—家具、玻璃与门洞规则仍照常执行。
+    if (item.collisionRole !== 'structural') for (const wall of walls) {
       if (item.box.maxY <= wall.box.minY + 1e-9 || item.box.minY >= wall.box.maxY - 1e-9) continue;
       // A wall face contact is not a crossing. When the runtime adapter has a
       // segment and measured thickness, use the finite solid slab first: a
@@ -223,11 +225,20 @@ export function validateRuntimePenetration(input: RuntimePenetrationInput): Spat
         if (gap > 1e-9 && gap < input.glassRequiredClearance) issues.push({ level: 'warning', code: 'furniture_glass_clearance_insufficient', entity: `${item.id}↔${other.id}`, source, message: `runtime furniture ${item.type} is ${gap.toFixed(3)}m from glass; ${input.glassRequiredClearance.toFixed(3)}m is required`, evidence: { gap_m: gap, required_clearance_m: input.glassRequiredClearance, glass_entity: other.id } });
       }
     }
-    for (const ceiling of ceilings) {
+    if (item.collisionRole !== 'structural') for (const ceiling of ceilings) {
       // Box3 carries sub-micron transform noise at shared ceiling/furniture
-      // faces.  A 10^-5m numerical epsilon removes contact duplicates while
+      // faces. A 10^-5m numerical epsilon removes contact duplicates while
       // leaving any meaningful vertical penetration as an error.
-      if (aabbIntersects(item.box, ceiling.box, 1e-5)) issues.push({ level: 'error', code: 'furniture_ceiling_collision', entity: `${item.id}↔${ceiling.id}`, source, message: `runtime furniture ${item.type} intersects solid ceiling/drop geometry`, evidence: { furniture: item.box, ceiling: ceiling.box, ceiling_entity: ceiling.id } });
+      if (!aabbIntersects(item.box, ceiling.box, 1e-5)) continue;
+      const top = item.box.maxY;
+      const finishContact = item.ceilingContact === 'finish' && (
+        ceiling.partId === 'buckle-seam'
+          // 2mm 装饰缝下探到完成面下：只容忍家具顶面落在缝的实际竖向包络内。
+          ? top >= ceiling.box.minY - 1e-5 && top <= ceiling.box.maxY + 1e-5
+          // 实心吊顶/降板只容忍顶面与底面严格共面，深入板体仍报。
+          : Math.abs(top - ceiling.box.minY) <= 1e-5
+      );
+      if (!finishContact) issues.push({ level: 'error', code: 'furniture_ceiling_collision', entity: `${item.id}↔${ceiling.id}`, source, message: `runtime furniture ${item.type} intersects solid ceiling/drop geometry`, evidence: { furniture: item.box, ceiling: ceiling.box, ceiling_entity: ceiling.id } });
     }
   }
 

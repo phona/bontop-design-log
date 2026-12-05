@@ -13,8 +13,9 @@
 
 import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS, type FurnishingItem, type FurnishingSupport, type VanityLayout, type VanityLayoutDecl, type WallSide } from './types.js';
 import type { CondensateChainGeometry } from './condensate-chain.js';
-import { validateSupportDeclaration } from './furniture-support.js';
+import { resolveSupportBottom, validateSupportDeclaration } from './furniture-support.js';
 import { faceDistance, wallSegmentAxis } from './wall-faces.js';
+import type { WallOpeningInput } from './wall-segments.js';
 
 /**
  * 墙厚单一声明已废（2026-11-29 阶段 1）：旧全局 `WALL_THICKNESS = 0.12` 删除，厚度与
@@ -55,7 +56,7 @@ export interface FurniturePlacementResolution {
 export type PlacementItem = Pick<FurnishingItem,
   | 'type' | 'id' | 'rotation' | 'wall' | 'wall_side' | 'along' | 'x' | 'z'
   | 'wall_clearance' | 'width' | 'depth' | 'length' | 'vanity_layout' | 'mount' | 'anchor'
-  | 'room' | 'room_dx' | 'room_dz' | 'support' | 'count'>;
+  | 'room' | 'room_dx' | 'room_dz' | 'support' | 'count' | 'cabinetHeight'>;
 
 /**
  * 房间相对摆位用的房间包络：中心 + 总尺寸（与 shared/types.ts RoomLayout 同口径；
@@ -101,6 +102,8 @@ export type WallLike = {
   z2: number;
   thickness?: number;
   line_datum?: import('./wall-faces.js').LineDatum;
+  /** 已解洞口中心 World 坐标；masonry_wrap 由此读洞口东边缘，不手写第二坐标。 */
+  openings?: readonly WallOpeningInput[];
 };
 
 const WALL_SIDES: readonly WallSide[] = ['north', 'south', 'east', 'west'];
@@ -233,6 +236,9 @@ export interface ResolvedFurnitureHost {
   rotation?: number;
   width?: number;
   depth?: number;
+  /** 已解竖向包络（供点位 height_from=host_top 派生）。 */
+  bottom?: number;
+  top?: number;
 }
 
 /** 批量家具解算结果：placements 只含成功解出的 id 条目；diagnostics 逐条列出失败。 */
@@ -265,6 +271,18 @@ export function resolveFurniturePlacements(
     }
     if (!placement) continue; // 有 id 的条目无来源已在 resolveItem 出诊断，此处不可达。
     const dims = declaredFurnitureDims(item);
+    let vertical: { bottom: number; top: number } | undefined;
+    if (typeof item.cabinetHeight === 'number' && Number.isFinite(item.cabinetHeight) && item.cabinetHeight > 0) {
+      try {
+        const bottom = resolveSupportBottom(item.support, hosts);
+        vertical = { bottom, top: bottom + item.cabinetHeight };
+      } catch (error) {
+        if (item.support?.kind === 'furniture' && item.support.surface_from === 'host_top') {
+          diagnostics.push({ id: item.id, diagnostic: `furniture "${item.id}": ${(error as Error).message}` });
+          continue;
+        }
+      }
+    }
     placements.set(item.id, {
       id: item.id,
       x: placement.x,
@@ -272,6 +290,7 @@ export function resolveFurniturePlacements(
       ...(item.rotation !== undefined ? { rotation: item.rotation } : {}),
       ...(dims.width !== undefined ? { width: dims.width } : {}),
       ...(dims.depth !== undefined ? { depth: dims.depth } : {}),
+      ...(vertical ?? {}),
     });
   }
   return { placements, diagnostics };
@@ -663,8 +682,118 @@ function resolveAnchored(
   visited: ReadonlySet<string>,
 ): FurniturePlacementResolution {
   const anchor = item.anchor!;
-  if (anchor.offset !== undefined && anchor.source !== 'furniture') {
-    return { placement: null, diagnostic: `anchor offset 只允许 furniture 来源携带（${anchor.source} 来源不得声明 offset）` };
+  if (anchor.offset !== undefined && anchor.source !== 'furniture' && anchor.source !== 'furniture_wall') {
+    return { placement: null, diagnostic: `anchor offset 只允许 furniture / furniture_wall 来源携带（${anchor.source} 来源不得声明 offset）` };
+  }
+  if (anchor.source === 'masonry_wrap') {
+    if (anchor.wall === undefined || anchor.wall_side === undefined
+      || anchor.second_wall === undefined || anchor.second_wall_side === undefined
+      || anchor.opening_wall === undefined || anchor.opening_id === undefined
+      || anchor.masonry_thickness === undefined || anchor.finish_thickness === undefined) {
+      return { placement: null, diagnostic: 'masonry_wrap 必须声明宿主、东/南墙、opening_wall/opening_id 与 masonry_thickness/finish_thickness' };
+    }
+    const hostId = anchor.id;
+    if (visited.has(hostId)) return { placement: null, diagnostic: `anchor 循环依赖：${[...visited, hostId].join(' -> ')}` };
+    const host = hosts?.get(hostId);
+    if (!host) return { placement: null, diagnostic: `masonry_wrap host "${hostId}" not found` };
+    const hostResolved = resolveItem(host, wallSegments, hosts, anchors, new Set([...visited, hostId]));
+    if (hostResolved.diagnostic !== undefined || !hostResolved.placement) {
+      return { placement: null, diagnostic: `masonry_wrap host "${hostId}": ${hostResolved.diagnostic ?? 'has no planar placement'}` };
+    }
+    const hostDims = furnitureFootprint(host), dims = furnitureFootprint(item);
+    if (!hostDims.width || !hostDims.depth || !dims.width || !dims.depth) {
+      return { placement: null, diagnostic: 'masonry_wrap 宿主与派生件必须有 width/depth' };
+    }
+    const eastWall = wallSegments.get(anchor.wall)?.[0];
+    const southWall = wallSegments.get(anchor.second_wall)?.[0];
+    const openingWall = wallSegments.get(anchor.opening_wall)?.[0];
+    if (!eastWall || !southWall || !openingWall) return { placement: null, diagnostic: 'masonry_wrap 宿主墙或洞口墙缺失' };
+    const opening = openingWall.openings?.find((entry) => entry.id === anchor.opening_id);
+    if (!opening) return { placement: null, diagnostic: `masonry_wrap 洞口 "${anchor.opening_id}" 未在墙 "${anchor.opening_wall}" 的已解 openings 中找到` };
+    const eastAxis = wallSegmentAxis(eastWall), southAxis = wallSegmentAxis(southWall), openingAxis = wallSegmentAxis(openingWall);
+    if (eastAxis !== 'ns' || southAxis !== 'ew' || openingAxis !== 'ew') {
+      return { placement: null, diagnostic: 'masonry_wrap 要求东墙南北向、南墙/洞口墙东西向' };
+    }
+    try {
+      const sign = (side: WallSide) => side === 'east' || side === 'south' ? 1 : -1;
+      const east = eastWall.x1 + sign(anchor.wall_side) * faceDistance(eastWall, anchor.wall_side, eastAxis);
+      const south = southWall.z1 + sign(anchor.second_wall_side) * faceDistance(southWall, anchor.second_wall_side, southAxis);
+      const hostNorth = hostResolved.placement.z - hostDims.depth / 2;
+      const north = hostNorth - anchor.masonry_thickness - anchor.finish_thickness;
+      const west = opening.x + opening.width / 2;
+      if (Math.abs(east - west - dims.width) > 1e-6 || Math.abs(south - north - dims.depth) > 1e-6) {
+        return { placement: null, diagnostic: `masonry_wrap 尺寸声明与关系解算不符：声明 ${dims.width}×${dims.depth}，关系 ${east - west}×${south - north}` };
+      }
+      return { placement: { x: (west + east) / 2, z: (north + south) / 2 } };
+    } catch (error) {
+      return { placement: null, diagnostic: `masonry_wrap 完成面解不出（${(error as Error).message}）` };
+    }
+  }
+  if (anchor.source === 'wall_corner') {
+    if (anchor.second_wall === undefined || anchor.second_wall_side === undefined) {
+      return { placement: null, diagnostic: 'wall_corner 必须声明 id + second_wall 及两侧 wall_side（两道正交实体墙的完成面交点）' };
+    }
+    const first = wallSegments.get(anchor.id)?.[0];
+    const second = wallSegments.get(anchor.second_wall)?.[0];
+    if (!first || !second) return { placement: null, diagnostic: `wall_corner 宿主墙缺失：${anchor.id} / ${anchor.second_wall}` };
+    const firstAxis = wallSegmentAxis(first), secondAxis = wallSegmentAxis(second);
+    if (firstAxis === secondAxis || firstAxis === null || secondAxis === null) {
+      return { placement: null, diagnostic: `wall_corner 两墙须轴对齐且正交：${anchor.id}(${firstAxis}) / ${anchor.second_wall}(${secondAxis})` };
+    }
+    if ((firstAxis === 'ns' && anchor.wall_side !== 'east' && anchor.wall_side !== 'west')
+      || (firstAxis === 'ew' && anchor.wall_side !== 'north' && anchor.wall_side !== 'south')
+      || (secondAxis === 'ns' && anchor.second_wall_side !== 'east' && anchor.second_wall_side !== 'west')
+      || (secondAxis === 'ew' && anchor.second_wall_side !== 'north' && anchor.second_wall_side !== 'south')) {
+      return { placement: null, diagnostic: `wall_corner wall_side 与墙轴不符：${anchor.id}/${anchor.wall_side} / ${anchor.second_wall}/${anchor.second_wall_side}` };
+    }
+    try {
+      const firstFace = faceDistance(first, anchor.wall_side!, firstAxis);
+      const secondFace = faceDistance(second, anchor.second_wall_side, secondAxis);
+      const sign = (side: WallSide) => side === 'east' || side === 'south' ? 1 : -1;
+      const dims = furnitureFootprint(item);
+      if (dims.width === undefined || dims.depth === undefined) return { placement: null, diagnostic: 'wall_corner 派生件必须有 width/depth' };
+      // 声明锚点 = 两个完成面的交点；实体中心从交点向房间内退半宽/半深。
+      return { placement: firstAxis === 'ns'
+        ? { x: first.x1 + sign(anchor.wall_side!) * (firstFace + dims.width / 2), z: second.z1 + sign(anchor.second_wall_side) * (secondFace + dims.depth / 2) }
+        : { x: second.x1 + sign(anchor.second_wall_side) * (secondFace + dims.width / 2), z: first.z1 + sign(anchor.wall_side!) * (firstFace + dims.depth / 2) } };
+    } catch (error) {
+      return { placement: null, diagnostic: `wall_corner 完成面解不出（${(error as Error).message}）` };
+    }
+  }
+  if (anchor.source === 'furniture_wall') {
+    if (anchor.wall === undefined || anchor.wall_side === undefined) {
+      return { placement: null, diagnostic: 'furniture_wall 必须声明宿主 id、wall 与 wall_side（背脸贴墙完成面）' };
+    }
+    const wall = wallSegments.get(anchor.wall)?.[0];
+    if (!wall) return { placement: null, diagnostic: `furniture_wall wall "${anchor.wall}" not found` };
+    const hostId = anchor.id;
+    if (visited.has(hostId)) return { placement: null, diagnostic: `anchor 循环依赖：${[...visited, hostId].join(' -> ')}` };
+    const host = hosts?.get(hostId);
+    if (!host) return { placement: null, diagnostic: `anchor host "${hostId}" not found in furnishings` };
+    const hostResolved = resolveItem(host, wallSegments, hosts, anchors, new Set([...visited, hostId]));
+    if (hostResolved.diagnostic !== undefined || !hostResolved.placement) {
+      return { placement: null, diagnostic: `anchor host "${hostId}": ${hostResolved.diagnostic ?? 'has no planar placement'}` };
+    }
+    const hostDims = furnitureFootprint(host), dims = furnitureFootprint(item);
+    if (!hostDims.width || !hostDims.depth || !dims.width || !dims.depth) {
+      return { placement: null, diagnostic: 'furniture_wall 宿主与派生件必须有 width/depth' };
+    }
+    const axis = wallSegmentAxis(wall);
+    if (axis === null) return { placement: null, diagnostic: `furniture_wall 只支持轴对齐墙：${anchor.wall}` };
+    if ((axis === 'ns' && anchor.wall_side !== 'east' && anchor.wall_side !== 'west')
+      || (axis === 'ew' && anchor.wall_side !== 'north' && anchor.wall_side !== 'south')) {
+      return { placement: null, diagnostic: `furniture_wall wall_side ${anchor.wall_side} 与墙轴 ${axis} 不符` };
+    }
+    try {
+      const distance = faceDistance(wall, anchor.wall_side, axis);
+      const sign = anchor.wall_side === 'east' || anchor.wall_side === 'south' ? 1 : -1;
+      const alongOffset = anchor.offset?.x ?? 0;
+      return { placement: axis === 'ns'
+        ? { x: wall.x1 + sign * (distance + dims.depth / 2), z: hostResolved.placement.z + alongOffset }
+        : { x: hostResolved.placement.x + alongOffset, z: wall.z1 + sign * (distance + dims.depth / 2) } };
+    } catch (error) {
+      return { placement: null, diagnostic: `furniture_wall 完成面解不出（${(error as Error).message}）` };
+    }
   }
   if (anchor.source === 'furniture') {
     const hostId = anchor.id;

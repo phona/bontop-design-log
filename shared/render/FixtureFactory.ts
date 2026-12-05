@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout } from '../types.js';
 import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
+import { resolveSupportSurface } from '../furniture-support.js';
 
 interface FixturePart {
   shape: 'box' | 'rounded_box' | 'capsule' | 'cylinder';
@@ -731,11 +732,33 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 建模基准 CXW-120-MJ08：896×353×573mm；侧吸形态 = 上部风机框 + 下部前倾面板。
+    // 底 1.35 / 顶 1.923 为设计值，纵向尺寸仍由条目 cabinetHeight 与配方 Box3 对齐。
     type: 'range_hood',
     parts: [
-      { shape: 'box', size: [0.9, 0.3, 0.5], position: [0, 1.5, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.3 },
-      // 2026-11-12 ceiling_kitchen 完成面 2.65→2.50：排烟道短 0.15m（顶 2.55→2.40），与完成面的 0.10m 间隙与旧口径一致；罩体不动。
-      { shape: 'box', size: [0.3, 0.75, 0.3], position: [0, 2.025, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.3 },
+      { shape: 'box', size: [0.896, 0.25, 0.353], position: [0, 1.798, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-fan-box', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.896, 0.423, 0.12], position: [0, 1.5615, 0.1165], color: '#353a3c', metalness: 0.25, roughness: 0.25, part: 'hood-inclined-front-panel', materialRole: 'appliance_front' },
+    ],
+  },
+  {
+    // 公共烟道井：贴东/南墙的落地实心体，穿吊顶至楼板；抖家图纸读数、未实测（±0.03m）。
+    type: 'flue_shaft',
+    parts: [
+      { shape: 'box', size: [0.409, 2.91, 0.37], position: [0, 1.455, 0], color: '#b9b6ae', roughness: 0.9, part: 'flue-shaft-solid', materialRole: 'ceramic' },
+    ],
+  },
+  {
+    // 烟道包管：红砖立砌 + 轻质填充 + 抹灰贴砖；580×455mm 为业主裁定完成面包络。
+    type: 'masonry_wrap',
+    parts: [
+      { shape: 'box', size: [0.58, 2.91, 0.455], position: [0, 1.455, 0], color: '#b9b6ae', roughness: 0.9, part: 'flue-masonry-wrap', materialRole: 'ceramic' },
+    ],
+  },
+  {
+    // 烟机装饰罩：坐在烟机顶面并贴东墙；0.32×0.28×0.577m 为待 SKU 核的设计值。
+    type: 'duct_cover',
+    parts: [
+      { shape: 'box', size: [0.32, 0.577, 0.28], position: [0, 2.2115, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-chimney-cover', materialRole: 'fixture_metal' },
     ],
   },
   {
@@ -1665,7 +1688,23 @@ export function buildFixture(type: string): THREE.Group | null {
  * 注意：本函数与 SceneBuilder.buildFurniture 是两份分发，必须同步改动；支撑检查是
  * 哨兵——两路漂移时建模底/顶对不上支撑声明，verify:furniture 即红。
  */
-export function buildFurnishingModel(item: FurnishingItem): THREE.Group | null {
+export function buildFurnishingModel(
+  item: FurnishingItem,
+  hosts: ReadonlyMap<string, Pick<FurnishingItem, 'support' | 'cabinetHeight'>> = new Map(),
+): THREE.Group | null {
+  if (item.type === 'duct_cover') {
+    if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined
+      || item.support?.kind !== 'furniture') {
+      throw new Error('duct_cover 必须声明 width/depth/cabinetHeight 与 furniture 支撑');
+    }
+    const surface = resolveSupportSurface(item.support, hosts);
+    // 顶面严格等于派生承托面 + 声明高度；避免 Box3 float32 缩放把完成面压到吊顶面下。
+    const group = new THREE.Group();
+    addBox(group, 'duct_cover', 0, [item.width, item.cabinetHeight, item.depth],
+      [0, surface + item.cabinetHeight / 2, 0], '#c7c9c8',
+      { metalness: 0.55, roughness: 0.32, part: 'hood-chimney-cover', materialRole: 'fixture_metal' });
+    return group;
+  }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
     return buildCabinetBase({
       width: item.width,
@@ -1709,11 +1748,22 @@ export function buildFurnishingModel(item: FurnishingItem): THREE.Group | null {
     }
   }
   if (model && item.cabinetHeight !== undefined && item.cabinetHeight > 0) {
-    // 行内高度优先：Y 缩放分母用 Box3 实测总高（与 SceneBuilder.buildFurniture 同口径）。
+    // 行内高度优先：先按实测总高缩放，再把支撑脸锚回声明位置。缩放围绕局部原点会把
+    // 挂墙件底一起挪走（range_hood 0.573→0.673 时底从 1.35 漂到 1.586），这里显式复位。
     const box = new THREE.Box3().setFromObject(model);
     const builtHeight = box.max.y - box.min.y;
     if (builtHeight > 0) {
       model.scale.y = item.cabinetHeight / builtHeight;
+      model.updateMatrixWorld(true);
+      const scaled = new THREE.Box3().setFromObject(model);
+      const support = item.support;
+      if (support?.kind === 'wall') model.position.y += support.bottom - scaled.min.y;
+      else if (support?.kind === 'floor') model.position.y += -scaled.min.y;
+      else if (support?.kind === 'furniture') {
+        model.position.y += resolveSupportSurface(support, hosts) - scaled.min.y;
+      } else if (support?.kind === 'ceiling') {
+        model.position.y += support.face - (support.drop ?? 0) - scaled.max.y;
+      }
     }
   }
   return model;
@@ -1724,8 +1774,11 @@ export function buildFurnishingModel(item: FurnishingItem): THREE.Group | null {
  * 支撑检查读它：floor/wall/furniture 比底，inset 比「底 < 面 ≤ 顶」，ceiling 比顶。
  * 无模型时返回 null（调用方按该件无竖向几何处理）。
  */
-export function furnishingBuiltBounds(item: FurnishingItem): { bottom: number; top: number } | null {
-  const model = buildFurnishingModel(item);
+export function furnishingBuiltBounds(
+  item: FurnishingItem,
+  hosts: ReadonlyMap<string, Pick<FurnishingItem, 'support' | 'cabinetHeight'>> = new Map(),
+): { bottom: number; top: number } | null {
+  const model = buildFurnishingModel(item, hosts);
   if (!model) return null;
   const box = new THREE.Box3().setFromObject(model);
   return { bottom: box.min.y, top: box.max.y };

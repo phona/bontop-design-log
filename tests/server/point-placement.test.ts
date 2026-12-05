@@ -386,6 +386,6 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
     // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点由地面/家具锚改为墙锚，checked 84→88。
     // 2026-12-05 厨房无主灯：sock_kitchen_east_counter 随东墙烟道让位删除（沿墙点位 −1），88→87；
     // 新增 6 盏灯具为 absolute 点位、厨房开关仍沿墙（w_vrv_east 东脸），均不改本计数。
-    assert.equal(checked, 87);
+    assert.equal(checked, 88); // 2026-12-05 新增烟机顶出风点位
   });
 });

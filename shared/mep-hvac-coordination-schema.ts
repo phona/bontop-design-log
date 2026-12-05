@@ -1,13 +1,13 @@
 import { load as parseYaml } from 'js-yaml';
 import { z } from 'zod';
 import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, VrfOutdoorUnit } from './types.js';
-import { resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
+import { resolvePointPlacementInWalls, resolvePointHeight, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
 import { outdoorConnectionPlan } from './hvac-outdoor.js';
 
 export const MepLayerSchema = z.enum([
   'strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant',
-  'condensate', 'supply_air', 'return_air',
+  'condensate', 'supply_air', 'return_air', 'kitchen_exhaust',
 ]);
 export type MepLayer = z.infer<typeof MepLayerSchema>;
 export const MepStatusSchema = z.enum(['confirmed', 'inferred', 'pending']);
@@ -411,6 +411,14 @@ export const MepRouteSchema = z.object({
   // DEC-2026-10-17-R17 台体穿越声明：端点/目标位于 bay_sill 覆盖区内时，管线以套管形式
   // 穿越建模实心台体（模型无台体开洞概念）。列出穿越的 bay_sill id，lint 跳过该对碰撞。
   sill_crossings: z.array(z.string().min(1)).optional(),
+  /** 路线在设计包络内穿行的家具实体（如烟管在装饰罩/烟道井内）；lint 显式降为 warning 并保留可复核声明，不关闭碰撞规则。 */
+  furniture_crossings: z.array(z.string().min(1)).optional(),
+  /** 未决对象声明；pending 路线由 element-state/档案侧核四字段完整性。 */
+  blocker: z.object({
+    kind: z.enum(['site_measurement', 'pending_selection', 'pending_vendor_drawing', 'pending_adjudication', 'unclosed_conflict']),
+    owner: z.array(z.enum(['业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司', '经销商'])).min(1),
+    trigger: z.string().min(1), reverses_if: z.string().min(1), rationale: z.string().min(1),
+  }).strict().optional(),
   // 显式支撑站：把开放平台/墙面的管卡、支架纳入模型，lint 按真实站位打断无依托连续段。
   supports: z.array(MepRouteSupportSchema).optional(),
   flow_direction: z.string().min(1).optional(), slope: z.number().finite().optional(), penetration: z.unknown().optional(),
@@ -1245,17 +1253,18 @@ function resolvedPointEndpoint(
   mountHosts: ReadonlyMap<string, PointMountHost> | undefined,
   siblings?: ReadonlyMap<string, PointPlacementInput>,
 ): { x: number; z: number; y?: number } | undefined {
+  const resolvedY = point.anchor?.height_from === 'host_top' ? resolvePointHeight(point, mountHosts) : y;
   const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
   if (!placement) {
     if (diagnostic === undefined) return undefined;
     // 无墙/家具上下文时（pointWalls 与 mountHosts 均缺失）退回声明坐标：断言模式下相等，
     // 且少数 takeoff 脚本不装布局；有上下文却解失败则是真错误，交回 undefined 让上层显形。
     if (pointWalls === undefined && typeof point.x === 'number' && typeof point.z === 'number') {
-      return { x: point.x, z: point.z, y };
+      return { x: point.x, z: point.z, y: resolvedY };
     }
     return undefined;
   }
-  return { x: placement.x, z: placement.z, y };
+  return { x: placement.x, z: placement.z, y: resolvedY };
 }
 
 export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?: number }, sources: MepEndpointSources, junctions: MepJunction[] = []): { x: number; z: number; y?: number } | undefined {

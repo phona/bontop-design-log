@@ -43,6 +43,7 @@ export function runMepLint(): MepLintResult {
   return lintMepCoordination(config, sources, {
     layout,
     ceiling,
+    furnishings: house.furnishings ?? {},
     baySills: buildMepBaySillCollisionVolumes(layout, overlay),
     furnitureVolumes: buildMepFurnitureCollisionVolumes(),
     suppressedWallIds: suppressedWallIdList,

@@ -901,18 +901,61 @@
       "diameter": 0.02
     },
     {
+      "id": "duct_kitchen_hood_outlet",
+      "room": "kitchen",
+      "type": "duct",
+      "anchor": {
+        "source": "furniture",
+        "id": "kitchen.range_hood",
+        "offset": {
+          "x": 0.0365,
+          "z": 0
+        },
+        "height_from": "host_top"
+      },
+      "note": "2026-12-05 设计值/推断：烟机顶出风口，anchor 随 kitchen.range_hood 平面移动，height_from=host_top 随烟机底 1.35 + 声明高度派生（当前 1.923）；x 偏移 0.0365m 使孔心位于贴墙包络中心 10.7255。φ180 管在此穿吊顶，孔心同点位、φ190。顶面出风口实际位置未核到。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "status": "inferred",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "业主",
+          "厂家"
+        ],
+        "trigger": "烟机型号冻结并核顶面出风口平面位置",
+        "reverses_if": "若实际出风口不在顶面中心，按说明书改本点 anchor.offset；平面与标高随烟机/灶台关系自动派生",
+        "rationale": "CXW-120-MJ08 出风口顶面位置未核到；当前以烟机中心 + 0.0365m 东偏定位，标高取 host_top，均为设计值"
+      },
+      "construction_status": "pending",
+      "not_for_construction": true,
+      "diameter": 0.18
+    },
+    {
       "id": "duct_kitchen_exhaust",
       "room": "kitchen",
       "type": "duct",
-      "x": 10.4755,
-      "z": 1.15,
-      "absolute": true,
-      "note": "2026-11-30 阶段 2 几何重标（B2）：厨房南墙由 z=2.40 北移到 z=1.4475（真墙）、东墙 w_ent_west 中线 x 11.11→10.9855——旧值 (10.60,1.50) 已落到客餐厅（新厨房南界完成面 z=1.345 以南），本点按「距东墙完成面西 0.39m、油烟机以南」同口径挪到 (10.4755,1.15)（range_hood 解算新位 (10.6255,0.950)）。厨房排烟道锚点：**2026-10-09 迁位**——据邻户原始结构图 YS-01 + 业主现场指认，公共烟道在厨房东墙 w_ent_west（实体墙）油烟机/冰箱高柜旁；原推断值 (9.0,0.1) 落在被 suppress 的北玻璃幕墙 w_kit_north 上、土建烟道不可能与幕墙共存，故废。新值 (10.60,1.50) 取油烟机(10.50,1.18)与东墙南端冰箱高柜之间的 industry-standard 推断位，紧贴油烟机、烟管改走相邻高柜内、不再横穿 150mm 铝扣板吊顶空腔（连带消解 φ150 占满空腔）。raster 1:65 读数有限，精确 mm 待量房实测后回写并升 measured。断面按 0.15m 口径协调。**本轮不画 MEP route**：排烟道属成品土建管井，油烟机烟管走向待 SKU 与量房；mep-hvac-coordination 的 supply_air/return_air 层不覆盖排烟道，故不新增 duct 路线。不作为施工依据，量房日实测后升级 status: measured；2026-10-14 3D trial 将 range_hood 候选移至 (10.50,1.50)，与本 inferred marker z 对齐且中心x差0.10m；烟道坐标和 ±0.20m / not_for_construction 状态均未改，准确接口/烟管走向待量房及SKU复核。",
+      "mount": {
+        "furniture_id": "kitchen.flue_box",
+        "face": "north",
+        "along": 0.44,
+        "face_offset": 0
+      },
+      "note": "2026-12-05 图纸读数、未实测：公共烟道井外框取自 survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf 第 0 页「原始结构图」烟道图例（17.28×15.64 pt，按尺寸链 16125 / 15210 / 10695 标定 23.665 mm/pt，得 0.409×0.370m）；业主裁定砌砖包管，接口随 kitchen.flue_box 北面挂载解算 (10.7255,0.890)，中心高 2.62、开孔 φ190 为设计值，管穿过包管与井体墙上的洞口进井。历史：2026-11-30 阶段 2 几何重标（B2）：厨房南墙由 z=2.40 北移到 z=1.4475（真墙）、东墙 w_ent_west 中线 x 11.11→10.9855——旧值 (10.60,1.50) 已落到客餐厅（新厨房南界完成面 z=1.345 以南），本点按「距东墙完成面西 0.39m、油烟机以南」同口径挪到 (10.4755,1.15)（range_hood 解算新位 (10.6255,0.950)）。厨房排烟道锚点：**2026-10-09 迁位**——据邻户原始结构图 YS-01 + 业主现场指认，公共烟道在厨房东墙 w_ent_west（实体墙）油烟机/冰箱高柜旁；原推断值 (9.0,0.1) 落在被 suppress 的北玻璃幕墙 w_kit_north 上、土建烟道不可能与幕墙共存，故废。新值 (10.60,1.50) 取油烟机(10.50,1.18)与东墙南端冰箱高柜之间的 industry-standard 推断位，紧贴油烟机、烟管改走相邻高柜内、不再横穿 150mm 铝扣板吊顶空腔（连带消解 φ150 占满空腔）。raster 1:65 读数有限，精确 mm 待量房实测后回写并升 measured。断面按 0.15m 口径协调。**本轮不画 MEP route**：排烟道属成品土建管井，油烟机烟管走向待 SKU 与量房；mep-hvac-coordination 的 supply_air/return_air 层不覆盖排烟道，故不新增 duct 路线。不作为施工依据，量房日实测后升级 status: measured；2026-10-14 3D trial 将 range_hood 候选移至 (10.50,1.50)，与本 inferred marker z 对齐且中心x差0.10m；烟道坐标和 ±0.20m / not_for_construction 状态均未改，准确接口/烟管走向待量房及SKU复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 2.62,
       "status": "inferred",
+      "blocker": {
+        "kind": "site_measurement",
+        "owner": [
+          "量房",
+          "物业"
+        ],
+        "trigger": "现场实测公共烟道井北面接口位置与中心高",
+        "reverses_if": "实测接口低于 2.60 且物业不允许吊顶以上另开孔时，烟管改罩内升 2.40 南接，并新增过渡包管板实体与点位排除体",
+        "rationale": "烟道外框为抖家图纸读数、未实测；包管北面接口高度与 φ190 开孔为设计值"
+      },
       "construction_status": "pending",
-      "uncertainty_m": 0.2,
+      "uncertainty_m": 0.03,
       "not_for_construction": true,
-      "diameter": 0.15
+      "diameter": 0.19
     },
     {
       "id": "duct_mbath_exhaust",

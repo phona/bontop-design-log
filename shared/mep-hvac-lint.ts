@@ -1,5 +1,6 @@
-import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
+import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from './point-placement.js';
+import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 import {
   isMepPhysicalRoute,
   mepRouteSupportPoints,
@@ -16,6 +17,8 @@ export interface MepLintIssue {
   code: string;
   message: string;
   routeId?: string;
+  /** 点位级规则（如 point_in_duct_exclusion_zone）的命中点位。 */
+  pointId?: string;
   relatedRouteId?: string;
   /** Finding 分类：硬门禁 / 量房后复判 / 模型包络近似；must_fix_before_briefing 会被 add() 提升为 error。 */
   category?: MepLintCategory;
@@ -50,6 +53,8 @@ export interface MepFurnitureCollisionVolume {
 export interface MepLintLayoutContext {
   layout?: ResolvedLayout;
   ceiling?: CeilingZone[];
+  /** 全量 furnishings：点位避让规则据此取得排除体类型清单，包络仍由共享家具解算产出。 */
+  furnishings?: FurnishingsYaml;
   /** Resolved bay_sill extrusions; outline must match the rendered footprint. */
   baySills?: MepBaySillCollisionVolume[];
   /** Runtime bounds for fixed casework and service appliances, excluding declared MEP placeholders. */
@@ -77,7 +82,7 @@ const SOLID_CEILING_TYPES = new Set(['drop', 'integrated', 'aluminum_buckle']);
  * 同步落点：`config/facts.yaml` 契约 `c.mep_layer_below_drop_bottom` 的 registered_conflicts / check 口径、
  * `docs/mep-construction-guidance.md` §0/§3.3/§6、`原量房台账（已于 S2-B 退场）` #41。
  */
-const CEILING_CARRIED_LAYERS = new Set(['strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air']);
+const CEILING_CARRIED_LAYERS = new Set(['strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust']);
 
 /** (e) issue code → 分桶。未登记 code 一律按「交底前必须清」处理（数据/契约缺口，不是量房能消的近似）。 */
 const ISSUE_CATEGORY: Record<string, MepLintCategory> = {
@@ -96,6 +101,7 @@ const ISSUE_CATEGORY: Record<string, MepLintCategory> = {
   endpoint_elevation_mismatch: 'must_fix_before_briefing',
   mep_endpoint_service_conflict: 'must_fix_before_briefing',
   route_furniture_collision: 'must_fix_before_briefing',
+  point_in_duct_exclusion_zone: 'must_fix_before_briefing',
   endpoint_inaccessible: 'must_fix_before_briefing',
   route_endpoint_unusable: 'must_fix_before_briefing',
   route_overlap: 'must_fix_before_briefing',
@@ -135,7 +141,7 @@ const ENDPOINT_BIND_TOLERANCE = 0.02;
 // issue #98 第五阶段 S1（E4）：送/回风层纳入端点绑定兜底。今天命中数为 0 的「干净」是层不在
 // 范围内的假象——5 条 inline `to:` 逐位抄写 hvac terminal 的 xyz（A §3.4 / B F1 两轨一致），
 // terminal 一移 MEP 端点留原地、两个 validator 不抛、lint 109/241 不变（探针 P2）。
-const ENDPOINT_BIND_LAYERS = new Set(['water_supply', 'drainage', 'strong_power', 'weak_power', 'supply_air', 'return_air']);
+const ENDPOINT_BIND_LAYERS = new Set(['water_supply', 'drainage', 'strong_power', 'weak_power', 'supply_air', 'return_air', 'kitchen_exhaust']);
 const PLUMBING_SUPPLY_TYPES = new Set(['faucet', 'toilet', 'shower', 'shower_inlet', 'washer', 'faucet_outdoor', 'water_supply']);
 const PLUMBING_DRAIN_TYPES = new Set(['drain', 'drain_riser']);
 /** Objects that can cover a plug or service point; ordinary movable furniture is handled by route collision, not assumed to block access. */
@@ -148,6 +154,12 @@ function endpointBindPool(route: MepRoute, sources: MepEndpointSources): Array<{
   // 与装饰段同池参与距离比较无副作用——它们在设备带外/地面层，与吊顶内风管端点不会 ≤0.02m。
   if (route.layer === 'supply_air' || route.layer === 'return_air') {
     return sources.hvacTerminals.map((terminal) => ({ id: terminal.id, x: terminal.position.x, z: terminal.position.z }));
+  }
+  if (route.layer === 'kitchen_exhaust') {
+    return sources.plumbing.filter((point) => point.type === 'duct').flatMap((point) => {
+      const plan = pointPlan(point, sources);
+      return plan ? [{ id: point.id, ...plan }] : [];
+    });
   }
   const pool = route.layer === 'water_supply'
     ? sources.plumbing.filter((point) => PLUMBING_SUPPLY_TYPES.has(point.type))
@@ -204,9 +216,9 @@ const GRAVITY_MIN_RUN = 0.3;
 /** (b) 斜线段阈值：Δx 与 Δz 同时超过 2cm 即算平面斜线（小于放线/取整公差）。 */
 const ORTHOGONAL_TOLERANCE = 0.02;
 /** 项目走线按正交折线表达；全部 MEP 专业检查平面斜线。 */
-const ORTHOGONAL_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air']);
+const ORTHOGONAL_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust']);
 /** 非重力专业不能把平面位移和升降合并成一根 3D 斜线；重力水管的 y 坡度另由坡度规则负责。 */
-const ORTHOGONAL_ELEVATION_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'refrigerant', 'supply_air', 'return_air']);
+const ORTHOGONAL_ELEVATION_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'refrigerant', 'supply_air', 'return_air', 'kitchen_exhaust']);
 const ORTHOGONAL_STRICT_PLAN_LAYERS = new Set(['water_supply', 'drainage']);
 const ORTHOGONAL_MIN_PLAN_RUN = 0.3;
 const ORTHOGONAL_MIN_ELEVATION_PLAN_RUN = 0.12;
@@ -1193,6 +1205,20 @@ function shearParallelRun(points: Point[], wall: ResolvedWall): { run: number; d
 
 export function lintMepCoordination(config: MepCoordination, sources: MepEndpointSources, context: MepLintLayoutContext = {}): MepLintResult {
   const result: MepLintResult = { errors: [], warnings: [], counts: { errors: 0, warnings: 0, routes: config.routes.length, resolvedRoutes: 0 }, categories: emptyCategoryBuckets() };
+  // 给排水点位与电气 lint 共用同一个避让判定；这里只查 plumbing，避免同一电气点位在两个门禁重复计数。
+  if (context.furnishings !== undefined) {
+    for (const hit of lintPointDuctExclusions(sources.plumbing, context.furnishings, {
+      pointWalls: sources.pointWalls,
+      mountHosts: sources.mountHosts,
+    }).issues) {
+      add(result, {
+        level: hit.level,
+        code: hit.code,
+        message: hit.message,
+        pointId: hit.id,
+      });
+    }
+  }
   const ids = sourceIds(sources);
   for (const junction of config.junctions) ids.add(junction.id);
   const resolved = resolveMepRoutes(config, sources);
@@ -1707,9 +1733,16 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         if (insideRun >= 0.25) collisions.set(volume.id, insideRun);
       }
       for (const [furnitureId, insideRun] of collisions) {
+        const declaredCrossing = route.furniture_crossings?.includes(furnitureId) === true;
         add(result, {
-          ...issue(route.status === 'confirmed' ? 'error' : 'warning', 'route_furniture_collision', `Route ${route.id} envelope runs ${insideRun.toFixed(2)}m inside furnishing ${furnitureId}; declare a service chase/open niche or reroute outside the furnishing`, route.id),
-          ...(isRequirementLike ? { category: 'envelope_approximation' as const } : {}),
+          ...issue(
+            declaredCrossing ? 'warning' : route.status === 'confirmed' ? 'error' : 'warning',
+            'route_furniture_collision',
+            declaredCrossing
+              ? `Route ${route.id} envelope runs ${insideRun.toFixed(2)}m inside furnishing ${furnitureId}; explicitly declared furniture_crossings (design enclosure/service path, verify on site)`
+              : `Route ${route.id} envelope runs ${insideRun.toFixed(2)}m inside furnishing ${furnitureId}; declare a service chase/open niche or reroute outside the furnishing`,
+            route.id),
+          ...(isRequirementLike || declaredCrossing ? { category: 'envelope_approximation' as const } : {}),
         });
       }
     }
@@ -1795,6 +1828,14 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         for (const bay of context.baySills ?? []) {
           if (!declaredSills.has(bay.id) || bay.outline.length < 3 || !(bay.height > 0)) continue;
           if (y >= bay.sill - 1e-9 && y <= bay.sill + bay.height + 1e-9 && pointInFootprint(p, bay.outline)) return true;
+        }
+        // 显式声明在设备/井体包络内穿行（如烟管在装饰罩、烟道井内）：包络即依托，
+        // 与 sill_crossings 同口径；未声明仍由 unsupported_span 显形。
+        for (const volume of context.furnitureVolumes ?? []) {
+          if (!route.furniture_crossings?.includes(volume.id)) continue;
+          if (p.x >= volume.bounds.minX - 1e-9 && p.x <= volume.bounds.maxX + 1e-9
+            && p.z >= volume.bounds.minZ - 1e-9 && p.z <= volume.bounds.maxZ + 1e-9
+            && y >= volume.bounds.minY - 1e-9 && y <= volume.bounds.maxY + 1e-9) return true;
         }
         for (const chord of supportWallChords) {
           if (y > chord.height + 1e-9) continue;

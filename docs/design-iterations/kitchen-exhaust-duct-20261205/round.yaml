@@ -1,0 +1,718 @@
+schema: design-iteration-round/v1
+iteration_id: kitchen-exhaust-duct-20261205
+index:
+  order: 80
+  topic: kitchen
+  review_state: implementation
+  supersedes: none
+  note: "2026-12-05 厨房烟管建模：新增烟道井 kitchen.flue_shaft、砌砖包管 kitchen.flue_box 与装饰罩 kitchen.hood_chimney_cover 实体，烟机改为 CXW-120-MJ08 侧吸基准包络，东墙地柜南端退 75mm；新增 kitchen_exhaust 排油烟专业与 duct-hood-to-flue 路线，DXF 后缀 EX；点位落入井体/包管/罩体由 point_in_duct_exclusion_zone 报 error。业主定稿包砖 580×455mm、门洞净宽 2.785m 不变；烟道外框为抖家图纸读数 409×370mm、未实测，接口高 2.62m、φ190 开孔、罩尺寸与路线均为设计值/推断。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: kitchen-exhaust-duct-20261205
+  subject: 厨房公共烟道井、烟机装饰罩与排烟管建模及点位避让门禁
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-kitchen-exhaust-duct-20261205
+    authority: "2026-12-05 业主会话：要做烟管建模，不然老是有开关插座贴着烟管墙体去设计；烟机你搜搜，小米的。建模与点位门禁由并行代理落盘，档案员只同步轮次、采购证据、施工指导与生成物。"
+    frozen_at: "2026-12-05"
+    normalized_decisions:
+      - 公共烟道井与烟机装饰罩必须是模型实体，不能只保留点位或文字注记。
+      - 以米家智能平嵌侧吸油烟机 S1（CXW-120-MJ08）为建模基准；这不是业主已定采购型号。
+      - 烟机、装饰罩、烟道井、出风口与排烟管按墙/家具关系派生，换型号时只改尺寸声明并重解关联对象。
+      - 新增 kitchen_exhaust 排油烟专业，DXF 候选/正式图层后缀均为 EX。
+      - 电气与给排水点位落入 flue_shaft、flue_box 或 duct_cover 排除体时直接报 point_in_duct_exclusion_zone error。
+      - 业主 2026-12-05 裁定烟道包砖：门洞净宽 2.785m 不缩，包管完成面 580×455mm、西面与门洞东边缘齐平；东墙地柜南端退至 z=0.880，灶台与烟机不动。
+      - 包管西面 171mm 不砌实心，采用立砖 + 轻质填充；北/西两面砌到楼板底并挂网跨缝抹灰后贴砖。
+      - 不改 survey/ 参照文件与映射；抖家图纸读数先登记在本轮 datum，是否补入 survey 由业主定。
+      - 本轮不关账，过程图只留 tmp/capture/，不进 git。
+  priority:
+    - 让开关、插座和给排水点在设计阶段避开烟道井与装饰罩实体。
+    - 把烟机顶出风口、罩内竖升、吊顶开孔与公共烟道接口画成可检查的关系链。
+    - 保留既有采购候选与淘汰理由，把新增说明书证据作为补强而不是静默替换。
+    - 明确哪些值是图纸读数、设计值或推断，避免把协调模型当施工放线。
+  allowed_scope:
+    changes:
+      - AGENTS.md
+      - config/anti-penetration.yaml
+      - config/facts.yaml
+      - config/house.yaml
+      - config/mep-hvac-coordination.yaml
+      - config/mep-takeoff.yaml
+      - config/model-package-links.yaml
+      - config/plumbing.yaml
+      - config/spatial-validation.yaml
+      - data/project-render-facts.json
+      - docs/CURRENT-VALUES.md
+      - docs/README.md
+      - docs/design-iterations/INDEX.yaml
+      - docs/design-iterations/kitchen-exhaust-duct-20261205/round.yaml
+      - docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+      - docs/dressing-map.md
+      - docs/mep-construction-guidance.md
+      - schedule/checklist.md
+      - schedule/phase-1/budget.md
+      - schedule/phase-1/checklist.md
+      - schedule/phase-1/control.yaml
+      - schedule/phase-1/cost.md
+      - schedule/phase-1/schedule.md
+      - schedule/phase-2/checklist.md
+      - schedule/phase-3/checklist.md
+      - schedule/procurement.md
+      - scripts/render/diagrams/draw-mep-hvac-plan.py
+      - scripts/schedule/cost-by-object.ts
+      - scripts/verify/data/verify-data-consistency.ts
+      - scripts/verify/mep/verify-mep-lint.ts
+      - scripts/verify/placement/verify-furniture-placement.ts
+      - server/index.ts
+      - server/mep-lint-context.ts
+      - shared/dxf/project-dxf.ts
+      - shared/electrical-lint.ts
+      - shared/facts-lint.ts
+      - shared/furniture-placement.ts
+      - shared/furniture-support.ts
+      - shared/mep-hvac-coordination-schema.ts
+      - shared/mep-hvac-lint.ts
+      - shared/penetration/clearance.ts
+      - shared/penetration/openings.ts
+      - shared/penetration/rules.ts
+      - shared/penetration/scene.ts
+      - shared/placement-indexes.ts
+      - shared/point-duct-exclusion.ts
+      - shared/point-placement.ts
+      - shared/project-render-facts-schema.ts
+      - shared/render/FixtureFactory.ts
+      - shared/render/InfrastructureBuilder.ts
+      - shared/render/SceneBuilder.ts
+      - shared/spatial-validation.ts
+      - shared/types.ts
+      - tests/server/cost-by-object.test.ts
+      - tests/server/element-state.test.ts
+      - tests/server/hvac-mep-drift-guard.test.ts
+      - tests/server/kitchen-duct-relations.test.ts
+      - tests/server/kitchen-exhaust-duct.test.ts
+      - tests/server/mep-air-ducts.test.ts
+      - tests/server/mep-hvac-coordination.test.ts
+      - tests/server/mep-hvac-lint.test.ts
+      - tests/server/mep-refrigerant-axes.test.ts
+      - tests/server/mep-takeoff.test.ts
+      - tests/server/mep-weak-power.test.ts
+      - tests/server/penetration-registry.test.ts
+      - tests/server/penetration-structural.test.ts
+      - tests/server/point-duct-exclusion.test.ts
+      - tests/server/point-placement.test.ts
+      - tests/server/project-catalog.test.ts
+      - tests/server/stage1-mep-unified-export.test.ts
+      - tests/server/stage2-tier1-move.test.ts
+  forbidden:
+    changes:
+      - 档案员不改 config 几何、点位、规则或测试；这些由并行建模代理负责。
+      - 不改 survey/701_plan_reference.yaml 或 survey/701_plan_reference_map.yaml。
+      - 不把抖家 600×470mm 原尺寸包管纳入模型；业主定稿为 580×455mm，且不缩 2.785m 门洞。
+      - 不启动、关闭或重启服务。
+      - 不 git add、commit、push、开 PR 或碰 master。
+  open_questions:
+    - "业主：是否把抖家原始结构图的烟道图例读数登记进 survey/701_plan_reference.yaml；本轮未改 survey。"
+    - "业主：罩内直连走法需要把装饰罩加宽到贴包管（z 约 0.2–0.89m），这是可见的立面变化，业主尚未裁定；当前模型仍为 0.32×0.28×0.577m 装饰罩。"
+    - "设计/预算：墙砖算量未含包管北外露面 0.58×2.5=1.45㎡、西外露面 0.455×2.5=1.1375㎡、被盖住的原南墙垛 0.171×2.5=0.4275㎡；井体外露面历来也未算。吊顶算量仍计入包管 footprint 0.58×0.455=0.2639㎡。本轮只登记缺口，不扩算量机制。"
+    - "业主/厂家：烟机最终型号；CXW-120-MJ08 平嵌 S1 的建议安装高度、顶面出风口平面位置、装饰罩/加长罩外形尺寸与伸缩行程；平嵌 S1 包装清单没有装饰罩，本厨房上方无吊柜，须另配罩或做柜。"
+    - "量房/物业：公共烟道井实际位置、截面、北面接口中心高、是否允许在吊顶以上另开孔、现有止逆阀与公共烟道出口尺寸；井体进气口在哪一面、是否主副烟道。"
+    - "量房/施工：南墙与东墙在吊顶空腔内有无梁，决定 2.62m 高的南向段能否走。"
+    - "安装师傅：最终烟管长度、弯头数量、开孔与扩口责任、安装费和辅材费。"
+    - "业主/厂家：第三方比价页价格线索是否能在京东页面直接复核，以及南宁库存、优惠、安装与辅材全包价。"
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、y 向上；北朝上；单位米。"
+  authorities:
+    geometry: config/layout/model-geometry.yaml
+    furnishings: config/house.yaml
+    points: config/plumbing.yaml
+    routes: config/mep-hvac-coordination.yaml
+    ceiling: config/model/envelope/ceiling.yaml
+    point_placement: shared/point-placement.ts
+    furniture_placement: shared/furniture-placement.ts
+  walls:
+    w_ent_west:
+      thickness_m: 0.240
+      line_datum: centerline
+      centerline_x_m: 10.9855
+      kitchen_face_x_m: 10.8655
+      evidence: "配置声明；config/layout/model-geometry.yaml:450-452"
+    w_kit_south:
+      thickness_m: 0.205
+      line_datum: centerline
+      centerline_z_m: 1.4475
+      kitchen_face_z_m: 1.345
+      evidence: "配置声明；config/layout/model-geometry.yaml:992-994"
+  sliding_door:
+    id: kitchen_dining_sliding_door
+    wall: w_kit_south
+    center_x_m: 8.893
+    clear_width_m: 2.785
+    east_edge_x_m: 10.2855
+    calculation: "8.893 + 2.785 / 2 = 10.2855；包管西面与洞口东边缘齐平，门洞净宽不缩。"
+    evidence: "配置声明 + 业主 2026-12-05 裁定；config/layout/model-geometry.yaml 的 w_kit_south.openings"
+  room:
+    id: kitchen
+    net_height_m: 2.910
+    net_height_evidence: "业主 2026-11-27 实测 2909/2915/2907mm 均值；config/layout/model-geometry.yaml:201-205"
+  ceiling:
+    id: ceiling_kitchen
+    finish_height_m: 2.50
+    area: [7.4005, -0.215, 10.9855, 1.4475]
+    evidence: "设计值/配置声明；config/model/envelope/ceiling.yaml:126-133"
+  flue_drawing:
+    path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+    page: 0
+    sheet_title: "原始结构图"
+    publisher: "抖家"
+    drawing_date: "2026-11-30"
+    location: "厨房东南角，贴东墙、贴南墙"
+    orientation: "下=北、左=东，与量房图原始朝向一致"
+    vector_frame_pt: [17.28, 15.64]
+    scale_calibration:
+      dimension_chain_mm: [16125, 15210, 10695]
+      scale_mm_per_pt: 23.665
+    derived_frame_m: [0.409, 0.370]
+    evidence_level: "图纸读数、未实测"
+    measured_by: "2026-12-05 主会话量 PDF 矢量线"
+    archive_note: "档案员按任务书与 config note 登记，未打开 survey/ 下图片或 PDF。"
+  range_hood:
+    id: kitchen.range_hood
+    baseline_sku: "米家智能平嵌侧吸油烟机 S1（CXW-120-MJ08）"
+    width_m: 0.896
+    depth_m: 0.353
+    height_m: 0.573
+    bottom_m: 1.35
+    top_m: 1.923
+    host: kitchen.gas_stove
+    host_center: [10.6255, 0.365]
+    wall: w_ent_west
+    expected_bounds:
+      x: [10.5125, 10.8655]
+      z: [-0.083, 0.813]
+      y: [1.35, 1.923]
+    evidence_level: "官方说明书尺寸 + 设计值/推断"
+    install_height_note: "灶面约 0.93 + 0.42 = 1.35；350–450mm 为侧吸 S1 说明书口径，平嵌 S1 建议安装高度未核到，沿用同系列区间属推断。"
+  flue_shaft:
+    id: kitchen.flue_shaft
+    width_m: 0.409
+    depth_m: 0.370
+    height_m: 2.910
+    expected_bounds:
+      x: [10.4565, 10.8655]
+      z: [0.975, 1.345]
+      y: [0, 2.91]
+    interface:
+      point_id: duct_kitchen_exhaust
+      mounted_object: kitchen.flue_box
+      center: [10.7255, 0.890, 2.62]
+      opening_diameter_m: 0.190
+      note: "接口实际挂载包管北面；管穿过包管与井体墙上的洞口进井，井体本体包络不动。"
+    evidence_level: "外框为图纸读数；接口位置/高度/开孔为设计值/推断"
+  flue_box:
+    id: kitchen.flue_box
+    width_m: 0.580
+    depth_m: 0.455
+    height_m: 2.910
+    expected_bounds:
+      x: [10.2855, 10.8655]
+      z: [0.890, 1.345]
+      y: [0, 2.91]
+    calculation:
+      west_x: "门洞东边缘 8.893 + 2.785/2 = 10.2855"
+      east_x: "东墙厨房侧结构面 10.9855 - 0.240/2 = 10.8655"
+      width: "10.8655 - 10.2855 = 0.580"
+      north_z: "南墙厨房侧面 1.345 - (井体南北 0.370 + 立砖 0.060 + 面层 0.025) = 0.890"
+      depth: "1.345 - 0.890 = 0.455"
+    construction:
+      brick_thickness_m: 0.060
+      finish_thickness_m: 0.025
+      west_fill: "171mm 立砖 + 轻质填充，不砌实心，避免约 600kg 压楼板"
+      faces: "北面、西面砌到楼板底；新砖与原墙拉结，挂钢丝网跨缝抹灰，再贴砖"
+    evidence_level: "业主裁定 + 设计值；井体外框仍为图纸读数、未实测"
+  chimney_cover:
+    id: kitchen.hood_chimney_cover
+    width_m: 0.320
+    depth_m: 0.280
+    height_m: 0.577
+    expected_bounds:
+      x: [10.5855, 10.8655]
+      z: [0.205, 0.525]
+      y: [1.923, 2.50]
+    evidence_level: "设计值，尺寸与行程待 SKU 说明书核"
+  exhaust_route:
+    id: duct-hood-to-flue
+    layer: kitchen_exhaust
+    dxf_suffix: EX
+    from:
+      point_id: duct_kitchen_hood_outlet
+      xyz: [10.7255, 0.365, 1.923]
+    via:
+      - [10.7255, 0.365, 2.62]
+    to:
+      point_id: duct_kitchen_exhaust
+      xyz: [10.7255, 0.890, 2.62]
+    outer_diameter_m: 0.180
+    ceiling_opening:
+      center: [10.7255, 0.365]
+      diameter_m: 0.190
+    approximate_length_m: 1.22
+    length_calculation: "竖升 2.62 - 1.923 = 0.697m；南向 0.890 - 0.365 = 0.525m；合计 1.222m。"
+    bend_count: 1
+    evidence_level: "设计值/推断"
+  alternate_route:
+    modeled: false
+    trigger: "现场烟道预留接口中心低于 2.60m，且物业不允许在吊顶以上另开孔"
+    path: "罩内升到 2.40m 后直接向南穿包管北面进井"
+    added_object: "罩顶到井体之间的过渡包管板；采用时必须同时进点位排除体"
+  hood_direct_alternate:
+    modeled: false
+    trigger: "现场进气口在井体北面、中心高 2.0–2.4m"
+    path: "烟管在罩内升到接口高度后直接南进包管北面，全长约 0.9m、不穿吊顶"
+    prerequisite: "装饰罩加宽到贴包管（z 约 0.2–0.89m），属于可见立面变化，业主尚未裁定"
+  rejected_masonry_cover:
+    source: "抖家图纸第 3 页「砌墙示意图」标「砌烟道」600×470mm"
+    adopted: false
+    reason: "600mm 西面到 x=10.2655，会伸进推拉门洞 20mm；南北 470mm 也会把井体北面压到 z=0.875。原尺寸不可行，不能被当作定稿。"
+  final_masonry_cover:
+    adopted: true
+    authority: "业主 2026-12-05 裁定"
+    size_m: [0.580, 0.455, 2.910]
+    bounds: "x[10.2855,10.8655] × z[0.890,1.345] × y[0,2.91]"
+    cabinet_change: "kitchen.cabinet_run_east 南端 z=0.955→0.880，柜长 1.03→0.955m；灶台与烟机不动。"
+  takeoff_gaps:
+    wall_tile:
+      north_face_sqm_at_2_5m: 1.450
+      west_face_sqm_at_2_5m: 1.1375
+      covered_wall_stub_sqm_at_2_5m: 0.4275
+      shaft_faces: "井体外露面历来未算"
+      status: "已知缺口，本轮不扩 masonry takeoff"
+    ceiling:
+      wrap_footprint_sqm: 0.2639
+      calculation: "0.580 × 0.455 = 0.2639"
+      status: "吊顶算量仍把包管 footprint 计在吊顶内"
+fact_table:
+  evidence_note: "说明书、价格与图纸量读来自任务书所附主会话 2026-12-05 核验记录；档案员未重新访问商品网页，也未打开 survey/ 下图片或 PDF。"
+  confirmed:
+    - "config/house.yaml:647-650 已声明 kitchen.range_hood、kitchen.flue_shaft、kitchen.flue_box、kitchen.hood_chimney_cover 的行内尺寸、关系锚点、状态与 blocker；包管完成面 0.580×0.455×2.91m。"
+    - "config/house.yaml:639 的 kitchen.cabinet_run_east 柜长 1.03→0.955m，南端 z=0.955→0.880，与包管北面留 10mm 缝；灶台中心仍 (10.6255,0.365)。"
+    - "config/anti-penetration.yaml:121-137 仅保留包管包含井体与装饰罩坐烟机顶两条家具对家具豁免；井体/包管的贴墙和穿吊顶由 collisionRole=structural 处理，不再使用 4 条墙/吊顶 relationship waiver。"
+    - "config/plumbing.yaml:455-490 已声明 duct_kitchen_hood_outlet 与 duct_kitchen_exhaust；前者 anchor 到 kitchen.range_hood、offset x=0.0365、height_from=host_top，平面与标高随烟机自动派生；后者挂载 kitchen.flue_box 北面，解算 (10.7255,0.890)、高 2.62m、直径 0.19m、uncertainty_m 0.03。"
+    - "tests/server/kitchen-duct-relations.test.ts:33-70、77-102 钉断烟机改高时出风口 host_top 与路线起点跟随、灶台移动时出风口平面跟随；不是人工同步绝对坐标。"
+    - "config/mep-hvac-coordination.yaml:24,270 已新增 kitchen_exhaust 层与 duct-hood-to-flue 路线；当前 146 条路线、9 个专业。"
+    - "shared/dxf/project-dxf.ts:123 已登记 kitchen_exhaust → suffix EX / 排油烟；头注 :44-46 同时列出正式与候选 EX 图层。"
+    - "shared/point-duct-exclusion.ts:20-24 已定义 point_in_duct_exclusion_zone、排除类型 flue_shaft/masonry_wrap/duct_cover 与 86mm 面板半宽/半高 0.043m。"
+    - "tests/server/penetration-structural.test.ts:17-57 钉断结构声明件跳过家具—墙/吊顶规则、普通家具仍报、家具—家具仍生效，以及包管西移 20mm 必须报 pen.furniture.opening_blocked。"
+    - "shared/electrical-lint.ts:238-243 与 scripts/verify/data/verify-data-consistency.ts:220-231 已把同一规则接入电气与给排水门禁。"
+    - "tests/server/kitchen-exhaust-duct.test.ts:39-52 钉断包管/井/罩/烟机包络与柜长；:73-105 钉断路线三点、管径、furniture_crossings 与 EX 映射。"
+    - "tests/server/point-duct-exclusion.test.ts:64-123 覆盖现状零命中、井/包管/罩反向探针、给排水共用判定与 type=duct 类型豁免；:158-190 覆盖 ±43mm 边界与缺高度 fail-closed。"
+  official_manual:
+    - "米家智能侧吸油烟机 S1（CXW-260-MJ02C / MJ02A）：896×400×524mm；建议安装高度 350–450mm；包装出风管 φ180；吊顶出风管开孔 φ190；烟管一般不超过 1.5m、转弯半径尽可能大；公共烟道出口小于管径须扩大；出风管不要插入公共烟道太深；装饰罩与加长装饰罩需联系售后单独购买。来源：book118 说明书 OCR 转载文档 7144030133006014、6031201052010021（2023-12）。"
+    - "米家智能平嵌侧吸油烟机 S1（CXW-120-MJ08）：896×353×573mm；工作风量 11 / 高挡 20 / 爆炒 25 m³/min；最大静压 1000Pa；包装清单出风管 φ180。包装清单另列吸油烟机、挂板、出风罩、出风罩垫、膨胀管、木螺钉、螺钉、防脱螺钉、铝箔纸、油杯与说明书，没有装饰罩；平嵌款靠上方吊柜遮管。来源：book118 文档 8062136023006061（2024-04）；百度百科词条引小米商城/有品。"
+  weak_source:
+    - "米家智能吸油烟机 2 侧吸（CXW-260-MJ11）：896×353×570mm、出风口径 180mm；来源为电商对比页，弱来源，未当官方规格。"
+    - "行业装饰罩规格弱线索：方太 900 侧吸 JQ02T 外罩高 450×宽 404.8×深 320mm，内罩高 400×宽 401.2×深 316mm，两节伸缩；来源为装修问答页，只说明行业常见两节伸缩形态，不作为米家配件尺寸。"
+  online_standard_transcription:
+    evidence_level: "网上条文转载；未核纸质原文"
+    entries:
+      - "粤14J/T906《住宅高性能排气道系统》（广东省建筑标准设计推荐性通用图集，2014）6.1.10：排气道外壁做水泥砂浆面层粉刷时，应采用热镀锌钢丝网或耐碱玻璃纤维网格布防裂增强，与周边墙面搭接宽度不应小于 200mm，粉刷层厚度不应小于 10mm；室外安装的排气道应及时在外围砌砖保护。"
+      - "粤14J/T906 6.1.3：各楼层进气口方向和位置由设计确定、生产厂家现场切割，后期改变方位须把原进气口密封。"
+      - "JG/T 194-2018《住宅厨房和卫生间排烟(气)道制品》：适用于钢丝网水泥预制管道；进气口按位置分 S 型（排气道上部 1/3 以内）与 X 型（下部 1/3 以内）。"
+      - "CECS 390:2014《住宅排气道系统应用技术规程》4.1.6：任何管线严禁横向或竖向穿越排气道。"
+      - "上述条文没有一条强制室内烟道包砖；包砖是施工惯例与业主裁定，不得写成规范强制。"
+  price_lead:
+    - "2026-12-04 第三方比价页线索：平嵌侧吸 S1 单烟机京东现售价 ¥1299、到手约 ¥1189.05；侧吸 S1 升级款 ¥1175。未在京东页面直接核，只能当线索。"
+  drawing_read:
+    - "抖家 2026-11-30 原始结构图第 0 页厨房东南角烟道图例外框 17.28×15.64pt；按尺寸链 16125 / 15210 / 10695 标定 23.665mm/pt，得东西 409mm、南北 370mm；贴东墙、贴南墙。证据等级为图纸读数、未实测。"
+    - "抖家同文件第 3 页「砌墙示意图」标「砌烟道」600×470mm；600mm 西面到 x=10.2655，会伸进 2.785m 门洞 20mm，原尺寸不可行。业主定稿为 580×455mm，西面与门洞东边缘 x=10.2855 齐平。"
+  construction_practice:
+    evidence_level: "瓦工/装修公司文章，非规范；未核纸质原文"
+    entries:
+      - "预制烟道壁薄约 1–2cm、表面光滑不吸水，直接贴砖易空鼓开裂；文章把做法分为红砖立砌包一圈（最可靠，每面 +80–90mm）、挂钢丝网抹灰（减少开裂但不保证）、直接贴砖（最差）三档。"
+      - "施工要点：砌到顶，新旧墙拉结并挂网跨缝，排烟孔位置高度先与橱柜图对齐，止逆阀装在瓷砖完成面，完成面控制在 600mm 以内与橱柜协调。"
+  duct_length_comparison:
+    evidence_level: "厂家官方文章/说明书/官网 FAQ；未核纸质原文"
+    entries:
+      - "小米官方安装文章：出风管应尽量短，一般不超过 1.5m，转弯半径尽可能大；公共烟道开孔不小于 φ180。"
+      - "海尔说明书：万向风管长度不大于 3m，弯头小于 2 个，单个弯度大于等于 90 度；开孔不小于 φ180。"
+      - "方太澳洲官网 FAQ：总长度不应超过 5m，弯角数量不应超过 3 个；开孔不小于 φ180。三家口径不同，不可混为同一放宽标准；本项目采用小米 ≤1.5m 边界。"
+      - "防火止回阀常见开孔为 180×180mm 方孔或 φ180 圆孔；具体型号与开孔由安装师傅按现场和烟机说明书核。"
+  inferred:
+    - "选 CXW-120-MJ08 作建模基准的理由：三款小米侧吸中静压最高 1000Pa，适合开放式厨房接公共烟道；φ180 出风管有包装清单出处；机身最薄 353mm。这是建模选择，不是采购放行。"
+    - "烟机底 1.35m、顶 1.923m；平嵌 S1 的建议安装高度未核到，沿用同系列 350–450mm 区间属推断。"
+    - "烟道井北面接口中心 (10.7255,0.890,2.62)、φ190 开孔、装饰罩 0.32×0.28×0.577m 与烟管三点路径均为设计值/推断；接口挂载 kitchen.flue_box 北面，管穿过包管与井体墙上的洞口进井。"
+    - "当前烟管全长约 1.22m、1 个弯；安装边界不超过 1.5m，但路线变更后没有单独的长度断言，需要交底复核。"
+  user_decision:
+    - "要做烟管建模，不然老是有开关插座贴着烟管墙体去设计。"
+    - "烟机你搜搜，小米的。"
+    - "得包砖吧，这个好像是家装业界标准？"
+    - "包吧，也能减少折叠门的滑动距离，不然滑动越长，越不可靠了"
+    - "直接按 2.785m 门洞 + 580 包管定稿就行，别硬缩门洞。"
+  site_pending:
+    - "公共烟道井实际位置、截面、接口中心高与允许开孔范围；进气口所在面、是否主副烟道。"
+    - "南墙/东墙吊顶空腔内梁位，决定 2.62m 南向段是否可走。"
+    - "烟机最终型号、顶面出风口位置、装饰罩/加长罩尺寸与行程。"
+    - "平嵌 S1 建议安装高度、安装费、打孔/加长烟管/加长罩辅材费。"
+    - "第三方价格线索的京东页面、南宁库存与全安装成本复核。"
+objects:
+  - id: kitchen.flue_shaft
+    change: "新增 furnishing type flue_shaft 落地实心体，贴东/南墙完成面，穿厨房吊顶到 2.91m 楼板；进入路线障碍、穿透检查与点位排除体。"
+    values:
+      bounds: "x[10.4565,10.8655] × z[0.975,1.345] × y[0,2.91]"
+      uncertainty_m: 0.03
+      status: inferred
+      construction_status: pending
+      not_for_construction: true
+      collisionRole: structural
+    evidence_level: "图纸读数 / 推断（未实测）"
+    sources:
+      - "config/house.yaml:648"
+      - "docs/design-iterations/kitchen-exhaust-duct-20261205/round.yaml datum.flue_drawing"
+    blocker:
+      kind: site_measurement
+      owner: [量房, 物业, 柜商]
+      trigger: "现场实测公共烟道位置、截面与北面接口中心高"
+      reverses_if: "实测位置/截面/接口高变化时改本件声明；接口低于 2.60 且物业不允许吊顶以上另开孔时改走 2.40m 备选并新增过渡包管板排除体；现场实测进气口位置高度、井体外框与图纸读数不符时改包管包络并重算"
+      rationale: "外框来自抖家图纸读数，井内实际净空、接口与检修口均未实测"
+  - id: kitchen.flue_box
+    change: "新增 furnishing type masonry_wrap 砌砖包管完成面，包含 kitchen.flue_shaft；西面与 2.785m 门洞东边缘齐平，进入路线障碍、穿透检查与点位排除体。"
+    values:
+      bounds: "x[10.2855,10.8655] × z[0.890,1.345] × y[0,2.91]"
+      size_m: [0.58, 0.455, 2.91]
+      brick_thickness_m: 0.060
+      finish_thickness_m: 0.025
+      west_fill: "171mm 立砖 + 轻质填充，不砌实心"
+      status: design
+      construction_status: pending
+      not_for_construction: true
+      collisionRole: structural
+    evidence_level: "业主裁定 / 设计值；井体外框为图纸读数、未实测"
+    sources:
+      - "config/house.yaml:649"
+      - "tests/server/kitchen-exhaust-duct.test.ts:39-52"
+      - "tests/server/penetration-structural.test.ts:42-50"
+    blocker:
+      kind: site_measurement
+      owner: [量房, 物业, 柜商, 施工]
+      trigger: "实测进气口所在面、中心高度、是否主副烟道，复核井体外框与南墙/东墙吊顶空腔内梁位"
+      reverses_if: "实测进气口位置高度或井体外框与图纸读数不符时改包管包络并重算；罩内直连需加宽装饰罩时先由业主裁定可见立面变化"
+      rationale: "业主已裁定包砖，但井体与接口仍为图纸读数/设计值；墙砖和吊顶算量缺口本轮只登记不扩机制"
+  - id: kitchen.flue_shaft::collisionRole
+    change: "井体声明 collisionRole=structural：穿透层跳过家具—墙与家具—吊顶，家具—家具、玻璃和门洞规则仍生效；不再用墙/吊顶 waiver 代替结构声明。"
+    values:
+      collisionRole: structural
+      retained_rules: [pen.furniture.furniture, pen.furniture.opening_blocked]
+      skipped_rules: [furniture_wall_collision, furniture_ceiling_collision]
+    evidence_level: "代码事实 / 已实现，待编排终跑"
+    sources:
+      - "config/house.yaml:648"
+      - "config/spatial-validation.yaml:122"
+      - "tests/server/penetration-structural.test.ts:17-39"
+    blocker:
+      kind: rule_scope_review
+      owner: [机电设计, 施工]
+      trigger: "改动 collisionRole 透传、穿透采集层或结构类型清单"
+      reverses_if: "任何结构件被误标 structural 时恢复普通家具规则并补反向测试"
+      rationale: "structural 只表达土建属性，不得成为绕过家具互撞或门洞规则的通用豁免"
+  - id: kitchen.flue_box::collisionRole
+    change: "包管声明 collisionRole=structural，并按空间关系登记 kitchen_flue_box_contains_shaft 家具对家具 contained 豁免；门洞遮挡规则不豁免。"
+    values:
+      collisionRole: structural
+      waiver: kitchen_flue_box_contains_shaft
+      retained_rules: [pen.furniture.furniture, pen.furniture.opening_blocked]
+      skipped_rules: [furniture_wall_collision, furniture_ceiling_collision]
+    evidence_level: "业主裁定 + 代码事实 / 已实现，待编排终跑"
+    sources:
+      - "config/house.yaml:649"
+      - "config/anti-penetration.yaml:121-127"
+      - "config/spatial-validation.yaml:123"
+      - "tests/server/penetration-structural.test.ts:42-57"
+    blocker:
+      kind: rule_scope_review
+      owner: [机电设计, 施工]
+      trigger: "包管几何、门洞边缘或 collisionRole 声明变化"
+      reverses_if: "包管西面小于 x=10.2855 时 pen.furniture.opening_blocked 必须报错；不得用 waiver 或 structural 关掉门洞规则"
+      rationale: "包管贴墙穿顶是构造关系，但不得侵占 2.785m 门洞"
+  - id: kitchen.hood_chimney_cover
+    change: "新增 furnishing type duct_cover，居中坐在烟机顶面、背脸贴东墙，顶到吊顶完成面；进入点位排除体。"
+    values:
+      bounds: "x[10.5855,10.8655] × z[0.205,0.525] × y[1.923,2.50]"
+      size_m: [0.32, 0.28, 0.577]
+      status: pending
+      construction_status: pending
+      not_for_construction: true
+    evidence_level: "设计值 / 待 SKU 说明书核"
+    sources:
+      - "config/house.yaml:649"
+      - "shared/render/FixtureFactory.ts:750-754"
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 厂家]
+      trigger: "烟机 SKU 冻结并核装饰罩/加长罩外形尺寸与伸缩行程"
+      reverses_if: "行程不足时加配套加长罩；改尺寸只改本件声明，罩内烟管与吊顶开孔随烟机/接口关系重解；若现场走罩内直连，加宽至贴包管须业主先裁定立面变化"
+      rationale: "CXW-120-MJ08 包装清单没有装饰罩，平嵌款靠上方吊柜遮管；本厨房上方无吊柜，须另配罩或做柜，外形与行程未核到"
+  - id: kitchen.range_hood
+    change: "由 0.9×0.5m 顶吸 T 形代理改为 CXW-120-MJ08 侧吸基准；尺寸改住房产行内声明，位置随灶台并贴东墙。"
+    values:
+      size_m: [0.896, 0.353, 0.573]
+      bottom_m: 1.35
+      top_m: 1.923
+      bounds: "x[10.5125,10.8655] × z[-0.083,0.813] × y[1.35,1.923]"
+      status: pending
+      construction_status: pending
+      not_for_construction: true
+    evidence_level: "官方说明书尺寸 + 设计值 / 推断"
+    sources:
+      - "config/house.yaml:647"
+      - "shared/render/FixtureFactory.ts:734-740"
+      - "shared/types.ts:2542"
+    blocker:
+      kind: pending_selection
+      owner: [业主, 厂家]
+      trigger: "烟机型号冻结并取得出风口平面位置与安装说明书"
+      reverses_if: "换型号只改本件 width/depth/cabinetHeight；若出风口不在顶面中心，改烟机顶出风点位与烟管路线"
+      rationale: "业主尚未定型号；平嵌 S1 建议安装高度与顶面出风口位置未核到"
+  - id: kitchen.cabinet_run_east
+    change: "为包管让位，仅缩短南端灶台柜：柜长 1.03→0.955m，南端 z=0.955→0.880，与包管北面 z=0.890 留 10mm 缝；灶台中心 (10.6255,0.365) 与烟机不动。"
+    values:
+      length_m: 0.955
+      south_edge_z_m: 0.880
+      gap_to_flue_box_m: 0.010
+      removed_length_m: 0.075
+    evidence_level: "业主裁定 / 设计值"
+    sources:
+      - "config/house.yaml:639"
+      - "tests/server/kitchen-exhaust-duct.test.ts:46-49"
+    blocker:
+      kind: site_measurement
+      owner: [柜商, 量房]
+      trigger: "现场井体外框、包管完成面或灶具开孔实测变化"
+      reverses_if: "包管北面或灶台中心变化时重算柜长/锚点与 10mm 缝；不得用缩短门洞替代"
+      rationale: "包管定稿 580×455mm 后只需缩短地柜南端，烟机与灶台保持原位"
+  - id: duct-hood-to-flue
+    change: "新增排油烟路线：烟机顶出风口在装饰罩内竖升至 2.62m，再向南穿烟道包管北面进井；声明 furniture_crossings，不穿实体墙。"
+    values:
+      layer: kitchen_exhaust
+      dxf_suffix: EX
+      points: "(10.7255,0.365,1.923) → (10.7255,0.365,2.62) → (10.7255,0.890,2.62)"
+      outer_diameter_m: 0.18
+      approximate_length_m: 1.22
+      bend_count: 1
+      ceiling_opening: "孔心 (10.7255,0.365)，φ190"
+      status: inferred
+      source_status: proposed
+      construction_status: pending
+    evidence_level: "设计值 / 推断"
+    sources:
+      - "config/mep-hvac-coordination.yaml:270"
+      - "shared/dxf/project-dxf.ts:123"
+    blocker:
+      kind: site_measurement
+      owner: [量房, 物业, 厂家, 安装师傅]
+      trigger: "实测进气口所在面与中心高、允许开孔范围和吊顶空腔梁位，并核烟机顶出风口位置"
+      reverses_if: "接口中心低于 2.60 且物业不允许吊顶以上另开孔时，改罩内升 2.40m 后南接并新增过渡包管板实体与点位排除体；若进气口在井体北面 2.0–2.4m 且业主裁定加宽罩，则改罩内直连、约 0.9m、不穿吊顶"
+      rationale: "接口高度与出风口位置均未实测/未核；当前 2.62m 与 φ190 开孔是设计值，路线长度/弯数没有专门 lint 断言"
+  - id: duct_kitchen_hood_outlet
+    task_alias: duct_hood_outlet
+    change: "新增烟机顶出风口锚点，作为 duct-hood-to-flue 起点；anchor 挂 kitchen.range_hood，平面随烟机/灶台关系派生，height_from=host_top 使标高随烟机顶面派生，不再声明绝对 x/z/height。"
+    values:
+      anchor: "source=furniture, id=kitchen.range_hood, offset={x:0.0365,z:0}, height_from=host_top"
+      resolved_xyz: [10.7255, 0.365, 1.923]
+      diameter_m: 0.18
+      status: inferred
+      construction_status: pending
+      not_for_construction: true
+    evidence_level: "设计值 / 推断；关系派生为代码事实"
+    sources:
+      - "config/plumbing.yaml:455-469"
+      - "shared/point-placement.ts"
+      - "tests/server/kitchen-duct-relations.test.ts:33-70,77-102"
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 厂家]
+      trigger: "烟机型号冻结并核顶面出风口平面位置"
+      reverses_if: "若实际出风口不在顶面中心，按说明书改本点 anchor.offset；平面与标高随烟机/灶台关系自动派生，duct-hood-to-flue 起点同步重解"
+      rationale: "CXW-120-MJ08 出风口顶面位置未核到；当前以烟机中心 + 0.0365m 东偏定位、标高取 host_top，均为设计值"
+  - id: duct_kitchen_exhaust
+    change: "由旧绝对锚点 (10.4755,1.15)、φ150、±0.2m 推断改为挂载 kitchen.flue_box 北面的接口点；位置随包管解算，直径改 φ190、不确定度改 0.03m。"
+    values:
+      mount: "kitchen.flue_box / face=north / along=0.44"
+      resolved_xy: [10.7255, 0.890]
+      height_m: 2.62
+      diameter_m: 0.19
+      uncertainty_m: 0.03
+      status: inferred
+      construction_status: pending
+      not_for_construction: true
+    evidence_level: "外框图纸读数 + 接口设计值 / 推断"
+    sources:
+      - "config/plumbing.yaml:474-490"
+      - "tests/server/kitchen-exhaust-duct.test.ts:81-90"
+    blocker:
+      kind: site_measurement
+      owner: [量房, 物业, 安装师傅]
+      trigger: "现场实测公共烟道进气口所在面、位置与中心高"
+      reverses_if: "实测接口低于 2.60 且物业不允许吊顶以上另开孔时，烟管改罩内升 2.40m 南接，并新增过渡包管板实体与点位排除体；若井体北面接口在 2.0–2.4m 且业主裁定加宽罩，改罩内直连"
+      rationale: "烟道外框为图纸读数、未实测；包管北面接口高度与 φ190 开孔为设计值"
+  - id: point_in_duct_exclusion_zone
+    change: "新增跨对象点位避让规则；电气与给排水共用 shared/point-duct-exclusion.ts，对 flue_shaft/masonry_wrap/duct_cover 建 3D 排除体，按 86mm 面板 ±43mm 包络判定，命中即 error。"
+    values:
+      exclusion_types: [flue_shaft, masonry_wrap, duct_cover]
+      panel_half_size_m: 0.043
+      severity: error
+      type_exemption: "仅 type=duct 排烟接口按类型豁免，并登记 ductInterfaceExemptions"
+    evidence_level: "代码事实 / 已实现，待单项验证"
+    sources:
+      - "shared/point-duct-exclusion.ts:20-23,94-132"
+      - "shared/electrical-lint.ts:238-243"
+      - "scripts/verify/data/verify-data-consistency.ts:220-231"
+    blocker:
+      kind: rule_scope_review
+      owner: [机电设计]
+      trigger: "新增非 86mm 面板、非接口 type=duct 点位，或改动排除类型/尺寸解算"
+      reverses_if: "扩大面板包络、收紧 duct 豁免为接口 id，或新增排除类型时同步规则与反向测试"
+      rationale: "当前按类型豁免所有 duct，且固定 86mm 面板；未来声明变化可能让规则静默放行"
+  - id: masonry_takeoff::flue_box_gap
+    change: "登记不算量机制缺口：墙砖算量只认墙，包管两个外露面与被盖住的原南墙墙垛均未进入 shared/masonry-takeoff.ts；井体外露面历来也未算。吊顶矩形算量仍包含包管 footprint。"
+    values:
+      wall_tile_height_m: 2.5
+      north_face_sqm: 1.450
+      west_face_sqm: 1.1375
+      covered_wall_stub_sqm: 0.4275
+      ceiling_footprint_sqm: 0.2639
+      mechanism_changed: false
+    evidence_level: "代码/配置事实 + 设计值"
+    sources:
+      - "config/house.yaml:649 blocker.rationale"
+      - "shared/masonry-takeoff.ts"
+      - "shared/ceiling-takeoff.ts"
+    blocker:
+      kind: takeoff_gap
+      owner: [设计, 预算, 施工]
+      trigger: "包管施工做法冻结或下一轮扩算量机制"
+      reverses_if: "把包管外露面、被盖墙垛与吊顶 footprint 扣除纳入既有 takeoff 时，须同步契约、测试与预算，不在本轮静默改数"
+      rationale: "本轮只登记已知缺口，避免把未算面积当已含或编造金额"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: expected_pass_pending_orchestrator
+  aesthetic_status: pending_owner_review
+  functional_status: pending_site_verification
+  verification_note: "下列前六项按任务书预期登记，由编排脚本终跑后对账；其余既有单项结果保留上一任档案员记录，本轮档案员未重跑。本轮只跑五个生成器与文档单项校验，不跑被禁止的全套门禁。"
+  verification:
+    - command: "npm run verify:all"
+      result: "22/23 通过；唯一失败项为 verify-mep（47 error / 243 warning）"
+      status: completed_with_known_failure
+    - command: "npm run test:server"
+      result: "2138/2142 通过；4 条失败与基线同名"
+      status: completed_with_baseline_failures
+    - command: "npm run test:app"
+      result: "986/986 通过"
+      status: passed
+    - command: "npm run typecheck"
+      result: "退出码 0"
+      status: passed
+    - command: "npm run gate:visual"
+      result: "退出码 0"
+      status: passed
+    - command: "反向探针：npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:electrical"
+      result: "退出码 1；point_in_duct_exclusion_zone 出现 3 次，满足期待非 0 退出且 ≥2"
+      status: passed_expected_nonzero
+    - command: "env -C /home/tao/projects/bontop-wt/kitchen-lighting ./node_modules/.bin/tsx --test tests/server/kitchen-exhaust-duct.test.ts tests/server/point-duct-exclusion.test.ts"
+      result: "上一任档案员记录 12/12 通过，0 失败；本轮档案员未重跑，待编排终跑对账"
+      status: recorded_by_previous_archivist_not_rerun
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:electrical"
+      result: "退出 0；0 error / 53 warning"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:facts"
+      result: "退出 0；0 error / 199 warning"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:consistency"
+      result: "退出 0；0 error / 11 warning；点位避让 0 error，duct 类型豁免 2 条"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:furniture"
+      result: "退出 0；0 error / 3 warning"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:penetration"
+      result: "退出 0；0 error / 2 warning / 0 info"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:spatial"
+      result: "上一任档案员记录曾退出 1（4 error / 1 warning），对应 4 条 relationship waiver；后续改用 collisionRole=structural 与两条家具对家具豁免。本轮档案员未重跑，终跑后对账。"
+      status: recorded_by_previous_archivist_not_rerun
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:collision"
+      result: "退出 0；verify-collision-coverage OK"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:rules"
+      result: "退出 0；verify-rules OK（10 warning）"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:mep"
+      result: "退出 1；47 error / 243 warning；duct-hood-to-flue 在 kitchen.hood_chimney_cover 内的 0.67m 为已声明 furniture_crossings warning"
+      status: failed_known_gate
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:mep-takeoff"
+      result: "退出 0；verify:mep-takeoff OK（pending blocker 已显式登记）"
+      status: passed
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:document-references"
+      result: "本轮档案员实跑退出 0；Document reference lint 0 error"
+      status: passed_this_session
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:doc-index"
+      result: "本轮档案员实跑退出 0；docs root=14，iterations=63+20 archived，HVAC=6，recent rows=20"
+      status: passed_this_session
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:current-values"
+      result: "本轮档案员实跑退出 0；Current-values lint 0 error"
+      status: passed_this_session
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:yaml-hash"
+      result: "本轮档案员实跑退出 0；134 个文件 0 error"
+      status: passed_this_session
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:project-render-facts"
+      result: "本轮档案员实跑退出 0；electrical=21 lighting fixtures，plumbing=39，ceiling=27，HVAC renderable=47"
+      status: passed_this_session
+    - command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-lighting run verify:schedule"
+      result: "本轮档案员实跑退出 0；schedule control valid（3 phases / 25 phase-1 packages / 109 cost components）"
+      status: passed_this_session
+    - command: "env -C /home/tao/projects/bontop-wt/kitchen-lighting ./node_modules/.bin/tsx scripts/verify/iterations/verify-iteration-metadata.ts"
+      result: "本轮档案员实跑退出 0；Iteration metadata lint 0 error（205 files）"
+      status: passed_this_session
+    - command: "schedule:render → generate:project-render-facts → export:dressing-map → docs:generate-index → docs:generate-current-values"
+      result: "本轮档案员按顺序实跑，五个生成器均退出 0；INDEX.yaml 87 entries，dressing-map 21 lights / 38 topics，project-render-facts 21 lighting fixtures"
+      status: passed_this_session
+  evidence:
+    views: []
+    note: "过程图只写 tmp/capture/kitchen-duct-20261205/，不入 git；本轮不关账。"
+  blockers:
+    - id: orchestrator_final_gate_pending
+      owner: "编排脚本"
+      trigger: "verify:all、test:server、test:app、typecheck、gate:visual 与反向探针终跑"
+      reverses_if: "终跑结果与本轮预期不一致时，按真实退出码回改 verification；档案员不代跑被禁全套"
+      evidence: "任务书要求先按预期登记；上一任 verify:spatial 的 4 条 relationship waiver 已由 collisionRole=structural 替代，待终跑确认。"
+  deleted:
+    - "duct_kitchen_exhaust 的旧绝对锚点语义：(10.4755,1.15)、直径 0.15m、uncertainty_m 0.2；改为挂载 kitchen.flue_box 北面，解算 (10.7255,0.890)、直径 0.19m、uncertainty_m 0.03。"
+    - "kitchen.range_hood 的顶吸 T 形双盒代理（0.9×0.3×0.5 与 0.3×0.75×0.3）；改为 CXW-120-MJ08 侧吸上部风机框 + 前倾面板代理。"
+    - "FURNITURE_DIMS 中 range_hood 的 0.9×0.5m 目录尺寸；尺寸迁到 config/house.yaml 行内 0.896×0.353×0.573m，避免换 SKU 时两处数字漂移。"
+    - "kitchen.cabinet_run_east 南端 0.075m 柜体：柜长 1.03→0.955m，南端 z=0.955→0.880；灶台中心 (10.6255,0.365) 与烟机不动。"
+    - "4 条绑墙/吊顶的无效 relationship waiver：kitchen_flue_shaft_south_wall、kitchen_flue_shaft_walls、kitchen_flue_shaft_ceiling、kitchen_hood_cover_ceiling；改由井体/包管 collisionRole=structural 表达，只保留包管包含井体与装饰罩坐烟机顶两条家具对家具豁免。"
+  overturned:
+    - "「公共烟道只画推断锚点、不画 MEP 路线」→ 本轮新增 kitchen.flue_shaft 实体、两个接口点与 duct-hood-to-flue 路线，烟管走向可检查。"
+    - "「range_hood 用 0.9×0.5m 顶吸代理即可」→ 采购候选是侧吸/平嵌侧吸，代理改为 0.896×0.353×0.573m 的 CXW-120-MJ08 基准形态。"
+    - "「supply_air/return_air 层不覆盖排烟道，所以不新增 duct 路线」→ 新增 kitchen_exhaust 专业，DXF 候选/正式后缀 EX；不再借风专业图层表达排烟。"
+    - "「抖家包管本轮不采用 / 业主采用包管则灶台柜与烟机北移」→ 业主 2026-12-05 裁定包砖，门洞净宽 2.785m 不缩，包管定稿 580×455mm；只把东墙地柜南端退 75mm，灶台与烟机不动。推翻理由：业主明确要求减少折叠门滑动距离并拒绝缩门洞，且 600×470mm 原尺寸会伸进门洞 20mm。"
+    - "「井体贴墙、穿吊顶、罩顶到吊顶靠 waiver 声明即可」→ 4 条 relationship waiver 无法稳定解析墙/吊顶实例；改为井体/包管 collisionRole=structural，家具—家具与门洞规则仍生效。"
+    - "「平嵌 S1 包装内含装饰罩」→ 包装清单没有装饰罩，平嵌款靠上方吊柜遮管；本厨房烟机上方无吊柜，1.923–2.50m 的 577mm 立管段须另配罩或做柜。"
+  silent_failure_conditions:
+    - "kitchen.flue_shaft 实测位置或截面与图纸读数 0.409×0.370m 不符时，duct_kitchen_exhaust、duct-hood-to-flue 与 point_in_duct_exclusion_zone 会一起按错误包络放行；owner=量房/物业/柜商，trigger=水电交底前实测井位、截面与接口高。"
+    - "现场进气口不在井体北面，或中心低于 2.60m 且物业不允许吊顶以上另开孔时，当前 2.62m 路线不可施工；owner=物业/安装师傅/量房，trigger=接口实测与开孔许可确认；反转=罩内升 2.40m 南接并新增过渡包管板实体与点位排除体。"
+    - "kitchen.hood_chimney_cover 实际伸缩行程不足 0.577m，或平嵌 S1 根本没有随箱装饰罩时，罩顶到 2.50m 吊顶的闭合关系不成立；owner=业主/厂家，trigger=SKU 冻结并取得装饰罩/加长罩说明书；反转=加配套加长罩、另配罩或改做柜。"
+    - "更换烟机型号导致机身深于 0.353m、罩宽大于 0.32m 或出风口不在顶面中心时，既有 bounds、吊顶孔心与路线起点会静默失配；owner=业主/厂家/机电设计，trigger=任何 SKU 变更；反转=只改尺寸声明并重解烟机、罩、出风口与路线。"
+    - "point_in_duct_exclusion_zone 按 type=duct 类型豁免而非接口 id 白名单；将来若把非接口点标成 duct，会静默跳过 86mm 面板检查；owner=机电设计，trigger=新增或改写 type=duct 点位；反转=豁免收紧为 duct_kitchen_hood_outlet / duct_kitchen_exhaust 两个接口 id。"
+    - "规则固定按 86×86mm 面板、±43mm 高度包络；实际使用更大面板、装饰盖或安装盒时会碰井体/罩体而 lint 仍可能放行；owner=水电师傅/面板厂家，trigger=点位 SKU 或底盒规格变化；反转=扩大包络或增加按对象尺寸声明。"
+    - "duct-hood-to-flue 当前约 1.22m、1 个弯；若改路后超过 1.5m 或增加弯头，现有 lint 没有专门的烟管长度/弯数断言；owner=机电设计/安装师傅，trigger=任何路线或接口变更；反转=按小米说明书重算并改路，不能套用海尔 3m 或方太 5m 的更宽口径。"
+    - "kitchen.flue_box 西面若从 x=10.2855 移到抖家 600mm 方案的 x=10.2655，会伸进 2.785m 门洞 20mm；模型内由 pen.furniture.opening_blocked 拦截，现场若擅自缩门洞或加大包管则门禁看不到；owner=施工/门商/业主，trigger=包管放线或门洞变更；反转=保持 580×455mm 与 2.785m 门洞，不得用 waiver 关门洞规则。"
+    - "墙砖算量只认墙，未含包管北面 0.58×2.5=1.45㎡、西面 0.455×2.5=1.1375㎡、被盖住的原南墙垛 0.171×2.5=0.4275㎡，井体外露面历来也未算；owner=设计/预算/施工，trigger=包管做法冻结或预算重算；反转=扩既有 takeoff 并同步契约/测试，不在本轮静默改数。"
+    - "吊顶算量仍把包管 footprint 0.58×0.455=0.2639㎡ 计在吊顶内；owner=设计/预算，trigger=吊顶算量修正；反转=在既有 ceiling takeoff 中显式扣除并同步报价。"
+    - "罩内直连需要把装饰罩加宽到贴包管（z 约 0.2–0.89m），这是可见立面变化且业主尚未裁定；owner=业主/厂家/设计，trigger=现场进气口在井体北面 2.0–2.4m；反转=业主批准加宽罩后再改模型、点位排除体与路线。"
+    - "南墙/东墙吊顶空腔内梁位未实测，2.62m 南向段可能撞梁或无法开孔；owner=量房/施工/机电设计，trigger=吊顶开工前现场扫梁与开孔许可确认；反转=改走 2.40m 备选或罩内直连，并重算管长与排除体。"
+implementation:
+  status: documentation_synced_pending_orchestrator_gate
+  note: "建模、规则与测试由并行代理完成；档案员已按业主 E 段修正轮次、README 目录数、采购证据、施工指导，并核对 AGENTS 的 EX 后缀已存在。当前仅待编排脚本终跑对账；survey 登记、罩内直连立面变化与算量缺口保持开放，不冒充已解决。"
+  commit_or_push: not_authorized_not_done

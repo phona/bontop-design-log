@@ -119,6 +119,9 @@ furniture_profiles:
   master_hot_season_low_dresser: { profile: freestanding }
   plant_fiddle: { profile: freestanding }
   range_hood: { profile: freestanding }
+  flue_shaft: { profile: freestanding } # 实体井：collisionRole=structural，墙/吊顶规则跳过，门洞与家具互撞仍生效
+  masonry_wrap: { profile: freestanding } # 业主裁定砌砖包管：collisionRole=structural，墙/吊顶规则跳过，门洞与家具互撞仍生效
+  duct_cover: { profile: freestanding } # 实体罩：坐烟机顶/顶吊顶由 waivers 授权，不按柜体墙面净距规则处理
   robot_dock_gbath: { profile: freestanding }
   rollable_training_mat: { profile: freestanding }
   shelf: { profile: freestanding }

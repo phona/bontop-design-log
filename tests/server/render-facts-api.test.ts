@@ -146,7 +146,9 @@ describe('render facts API', () => {
   });
 
   it('returns electrical topology with lint independently of MEP route data', async () => {
-    const app = createApp(() => facts);
+    const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const context: MepLintLayoutContext = { layout, ceiling: facts.ceiling, suppressedWallIds: suppressedWallIds(layout.walls) };
+    const app = createApp(() => facts, undefined, () => context);
     const response = await request(app).get('/api/electrical-topology').expect(200);
     assert.equal(response.body.circuits.length, 22); // DEC-2026-10-04-R2：+hvac_power_outdoor_a2 外机专用回路；DEC-2026-10-05-R3：浴霸拆每卫一路（20→21）；DEC-2026-10-13-R5：删电视墙灯带整条回路（21→20）
     assert.equal(response.body.controls.length, 10); // 2026-12-05 厨房无主灯：control_kitchen_light 拆成任务层 control_kitchen_task + 环境层 control_kitchen_ambient（同一个双开开关点 switch_kitchen），9→10；DEC-2026-10-12-R2 删 control_mbath_light / control_gbath_light 后 11→9

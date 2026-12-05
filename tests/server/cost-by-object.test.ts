@@ -190,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 45 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 48 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -224,7 +224,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.cabinet_run_oven',
       'kitchen.countertop_bridge',
       'kitchen.dishwasher',
+      'kitchen.flue_box',
+      'kitchen.flue_shaft',
       'kitchen.gas_stove',
+      'kitchen.hood_chimney_cover',
       'kitchen.range_hood',
       'kitchen.sink',
       'kitchen.water_heater',
@@ -313,7 +316,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 总 placed 64→67，未绑定仍 67−46=21 件。口袋柜为 overlay，不计入本 furnishings 报表。
     // 2026-12-04：46 → 51——西墙通顶柜改矮柜（替换不增量），新增东墙烤箱柜、
     // 导台台面 anti-penetration 关系与两端柜体关系，共 +5 个机器绑定对象。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*51\*\* 件/);
+    // 2026-12-05：51 → 53——烟道井与装饰罩进包链接/穿透豁免通道。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*54\*\* 件/);
   });
 });
 

@@ -692,7 +692,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       assertXZ(placement, reference, `${point.id}`);
       assertXZ(placement.datum, reference.datum, `${point.id} datum`);
     }
-    assert.equal(mountPoints, 2, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(mountPoints, 3, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径'); // 2026-12-05 新增 duct_kitchen_exhaust 挂载包管北面
 
     let wallFurniture = 0;
     for (const item of allRawFurnishings) {

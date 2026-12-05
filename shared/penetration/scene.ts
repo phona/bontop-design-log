@@ -68,6 +68,7 @@ export interface BoxEntry {
   pathSegments?: GlassPathSegment[];
   partId?: string;
   collisionRole?: 'structural' | 'internal';
+  ceilingContact?: 'finish';
   hostWallId?: string;
   object?: THREE.Object3D;
 }
@@ -228,7 +229,7 @@ function ceilingBoxes(result: ReturnType<typeof buildScene>): BoxEntry[] {
   result.exportRoot.traverse((object) => {
     if (object.userData.type !== 'ceiling_zone_solid') return;
     const box = objectBox(object);
-    if (box) boxes.push({ entity: String(object.userData.objectId ?? object.name), type: 'ceiling', room: object.userData.roomId as string | undefined, box, object });
+    if (box) boxes.push({ entity: String(object.userData.objectId ?? object.name), type: 'ceiling', room: object.userData.roomId as string | undefined, ...(typeof object.userData.part === 'string' ? { partId: object.userData.part } : {}), box, object });
   });
   return boxes;
 }
@@ -241,7 +242,10 @@ function furnitureEntries(result: ReturnType<typeof buildScene>): BoxEntry[] {
     const parts = entity.split(':');
     const room = object.userData.roomId as string | undefined ?? (parts[0] === 'furniture' ? parts[1] : undefined);
     const type = String(object.userData.furnishingType ?? (parts[0] === 'furniture' ? parts[2] : ''));
-    return [{ entity, type, room, box, hostWallId: object.userData.wallId as string | undefined, object }];
+    const collisionRole = object.userData.collisionRole === 'structural' || object.userData.collisionRole === 'internal'
+      ? object.userData.collisionRole : undefined;
+    const ceilingContact = object.userData.ceilingContact === 'finish' ? 'finish' as const : undefined;
+    return [{ entity, type, room, box, ...(collisionRole ? { collisionRole } : {}), ...(ceilingContact ? { ceilingContact } : {}), hostWallId: object.userData.wallId as string | undefined, object }];
   });
 }
 
@@ -397,6 +401,8 @@ export function collectPenetrationObjects(result: ReturnType<typeof buildScene>,
       id: entry.entity,
       type: entry.type,
       ...(entry.room ? { room: entry.room } : {}),
+      ...(entry.collisionRole ? { collisionRole: entry.collisionRole } : {}),
+      ...(entry.ceilingContact ? { ceilingContact: entry.ceilingContact } : {}),
       box: entry.box,
       ...(entry.hostWallId ? { hostWallId: entry.hostWallId } : {}),
     })),
@@ -418,7 +424,7 @@ export function collectPenetrationObjects(result: ReturnType<typeof buildScene>,
       ...(entry.collisionRole ? { collisionRole: entry.collisionRole } : {}),
       ...(entry.pathSegments ? { pathSegments: entry.pathSegments } : {}),
     })),
-    ceilings: ceilingEntries.map((entry): RuntimeSpatialObject => ({ id: entry.entity, type: entry.type, box: entry.box })),
+    ceilings: ceilingEntries.map((entry): RuntimeSpatialObject => ({ id: entry.entity, type: entry.type, box: entry.box, ...(entry.partId ? { partId: entry.partId } : {}) })),
     wallEntries,
     glassEntries,
     furnitureEntries: furniture,
