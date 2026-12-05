@@ -789,6 +789,7 @@ export class HouseScene implements SceneApi {
     this.controls.maxPolarAngle = enabled ? 0.1 : Math.PI / 2 - 0.05;
     if (enabled) this.applyPlanCut();
     else this.restorePlanCut();
+    this.applyAmbientOcclusion();
     this.requestRender();
   }
 
@@ -3966,8 +3967,16 @@ export class HouseScene implements SceneApi {
   setAmbientOcclusionEnabled(enabled: boolean): void {
     if (this.ambientOcclusionEnabled === enabled) return;
     this.ambientOcclusionEnabled = enabled;
-    this.postPipeline?.setAoEnabled(enabled);
+    this.applyAmbientOcclusion();
     this.requestRender();
+  }
+
+  /**
+   * 遮蔽的实际生效态 = 用户开关 且 非俯视。俯视是正交 + 1.30 m 剖切：遮蔽用的 G-buffer 是覆盖材质渲染、
+   * 不带裁剪平面，剖切处只会出脏边；合流约定俯视只留轮廓线。
+   */
+  private applyAmbientOcclusion(): void {
+    this.postPipeline?.setAoEnabled(this.ambientOcclusionEnabled && !this.isTopDown());
   }
 
   private ensurePostPipeline(): RenderPostPipeline {
@@ -3980,7 +3989,7 @@ export class HouseScene implements SceneApi {
         includedObjectTypes: ['platform'],
         glassMeshes: () => this.glassMeshes,
       });
-      this.postPipeline.setAoEnabled(this.ambientOcclusionEnabled);
+      this.applyAmbientOcclusion();
     }
     return this.postPipeline;
   }

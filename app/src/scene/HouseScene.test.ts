@@ -1014,6 +1014,28 @@ describe('HouseScene', () => {
     expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
   });
 
+  it('俯视态挂起遮蔽、退出后恢复用户开关（合流约定：俯视只留轮廓线）', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+    scene.frameTopDown(0, 16, -2, 12);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.setTopDown(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+    // 用户关掉的遮蔽不因进出俯视被打开
+    scene.setAmbientOcclusionEnabled(false);
+    scene.frameTopDown(0, 16, -2, 12);
+    scene.setTopDown(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+  });
+
   it('俯视下出帧：后期管线跟随正交活动相机', () => {
     (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
     const canvas = {
