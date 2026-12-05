@@ -62,18 +62,15 @@ test('热水器与机器人强电都有真实路由端点绑定', () => {
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
 
-  for (const [routeId, pointId] of [
-    ['strong-power-kitchen-waterheater', 'sock_balcony_waterheater'],
-    ['strong-power-service-robot', 'sock_gbath_robot'],
-  ]) {
-    const route = resolved.routes.find((candidate) => candidate.route.id === routeId);
-    assert.ok(route, `${routeId} must exist`);
-    assert.deepEqual(route.unresolved, [], `${routeId} must not have unresolved endpoints`);
-    assert.ok(route.to, `${routeId} must resolve a to endpoint`);
+  for (const pointId of ['sock_balcony_waterheater', 'sock_gbath_robot']) {
+    const route = resolved.routes.find((candidate) => candidate.route.layer === 'strong_power' && candidate.route.to === pointId);
+    assert.ok(route, `${pointId} must have a strong-power route`);
+    assert.deepEqual(route.unresolved, [], `${pointId} route must not have unresolved endpoints`);
+    assert.ok(route.to, `${pointId} route must resolve a to endpoint`);
     const point = pointPlan(pointId);
-    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${routeId} to.x`);
-    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${routeId} to.z`);
-    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${routeId} to.y`);
+    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${pointId} to.x`);
+    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${pointId} to.z`);
+    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${pointId} to.y`);
   }
 });
 
@@ -212,7 +209,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   }
 
   const topology = load<{ circuits: Array<{ id: string; member_point_ids: string[] }> }>('config/electrical-topology.yaml');
-  assert.equal(topology.circuits.length, 22);
+  assert.equal(topology.circuits.length, 23);
   const members = (id: string) => topology.circuits.find((circuit) => circuit.id === id)?.member_point_ids ?? [];
   assert.ok(members('ordinary_power_kitchen').includes('sock_kitchen_appliance_cabinet'));
   assert.ok(members('ordinary_power_kitchen').includes('sock_gbath_robot'));
@@ -228,37 +225,28 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     hvac: load('config/hvac.yaml'),
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
-  const routePoints = [
-    ['strong-power-kitchen', 'sock_kitchen_counter_east'],
-    ['strong-power-kitchen-east', 'sock_kitchen_east_counter'],
-    ['strong-power-kitchen-appliance-cabinet', 'sock_kitchen_appliance_cabinet'],
-    ['strong-ded-oven', 'sock_kitchen_oven'],
-    ['strong-power-kitchen-island', 'sock_kitchen_island_floor'],
-    ['strong-ded-dishwasher', 'sock_kitchen_dishwasher'],
-    ['strong-power-service-robot', 'sock_gbath_robot'],
-    ['strong-power-kitchen-purifier', 'sock_kitchen_purifier'],
-    ['strong-power-kitchen-hood', 'sock_kitchen_hood'],
-    ['strong-power-kitchen-gas', 'sock_kitchen_gas'],
-  ] as const;
-  for (const [routeId, pointId] of routePoints) {
-    const route = resolved.routes.find((candidate) => candidate.route.id === routeId);
-    assert.ok(route, `${routeId} must exist`);
-    assert.deepEqual(route.unresolved, [], `${routeId} must resolve`);
-    assert.ok(route.to, `${routeId} must resolve a to endpoint`);
+  const floorPoints = new Set([
+    'sock_kitchen_east_counter', 'sock_kitchen_oven', 'sock_kitchen_dishwasher',
+    'sock_gbath_robot', 'sock_kitchen_purifier',
+  ]);
+  const pointIds = [
+    'sock_kitchen_counter_east', 'sock_kitchen_east_counter', 'sock_kitchen_appliance_cabinet',
+    'sock_kitchen_oven', 'sock_kitchen_island_floor', 'sock_kitchen_dishwasher',
+    'sock_gbath_robot', 'sock_kitchen_purifier', 'sock_kitchen_hood', 'sock_kitchen_gas',
+  ];
+  for (const pointId of pointIds) {
+    const route = resolved.routes.find((candidate) => candidate.route.layer === 'strong_power' && candidate.route.to === pointId);
+    assert.ok(route, `${pointId} must have a strong-power route`);
+    assert.deepEqual(route.unresolved, [], `${pointId} route must resolve`);
+    assert.ok(route.to, `${pointId} route must resolve a to endpoint`);
     const point = pointPlan(pointId);
-    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${routeId} to.x`);
-    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${routeId} to.z`);
-    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${routeId} to.y`);
+    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${pointId} to.x`);
+    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${pointId} to.z`);
+    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${pointId} to.y`);
+    assert.equal(route.route.method, floorPoints.has(pointId) ? 'floor_branch_candidate' : 'conduit');
   }
-  for (const routeId of ['strong-power-kitchen-island', 'strong-ded-dishwasher', 'strong-power-service-robot', 'strong-power-kitchen-purifier']) {
-    const route = coordination.routes.find((candidate) => candidate.id === routeId)!;
-    assert.equal(route.method, 'conduit');
-  }
-  for (const routeId of ['strong-ded-dishwasher', 'strong-power-service-robot', 'strong-power-kitchen-purifier']) {
-    const route = coordination.routes.find((candidate) => candidate.id === routeId)!;
-    assert.equal(route.from, 'bend_corridor');
+  for (const pointId of ['sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']) {
+    const route = coordination.routes.find((candidate) => candidate.to === pointId)!;
     assert.ok(route.sill_crossings?.includes('kitchen_north_bay'));
   }
-  const islandRoute = coordination.routes.find((candidate) => candidate.id === 'strong-power-kitchen-island')!;
-  assert.equal(islandRoute.from, 'panel_strong_entry_left');
 });

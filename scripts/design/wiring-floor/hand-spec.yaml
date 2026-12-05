@@ -1,0 +1,539 @@
+remove:
+- strong-light-entry-switch-garden
+- strong-power-garden
+- strong-light-bedrooms-master-bed-l
+- strong-light-bedrooms-master-door
+upsert:
+- id: strong-light-entry-switch-garden
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 1.3
+  from: light_entry_foyer
+  via:
+  - kind: axis_run
+    axis: z
+    to: 4.45
+  - kind: axis_run
+    axis: x
+    to: 15.4955
+  - kind: axis_run
+    axis: z
+    to: -0.05
+  - kind: vertical_to
+    height: to
+  to: switch_garden
+  penetration:
+  - wall: w_part_b
+    height: 2.55
+    note: 2026-12-05 C1 电梯井避让：自玄关灯北行，正交穿待拆薄隔墙 B 后从井道以北绕行；穿点由墙线解算。
+  - wall: w_be_north
+    height: 2.55
+    note: 2026-12-05 C1 电梯井避让：在井道以北 z=4.45 东行后沿东墙南行，正交穿 w_be_north 剪力墙实体段；穿点由墙线解算，套管与筋位交底前复核。
+  - wall: w_be_west
+    at:
+      x: 13.4704
+      z: 4.45
+    height: 2.55
+    note: 2026-12-05 评审修复：横段改走 w_be_north 北完成面以外 z=4.45，正交穿 w_be_west 北端实体墙；穿点显式声明，标高 2.55m，套管/筋位交底前复核。
+  label: 入户花园开关供电（lighting_entry_base；自玄关筒灯 light_entry_foyer 分支）
+  reason: 2026-12-05 C1：A3 电梯井禁行规则命中旧 y=0.35 横段。业主 12-05 走地整改口径要求高位开关仍走顶，故自 light_entry_foyer 在门厅/走廊吊顶 y=2.55 北行至 z=4.45（w_be_north 北完成面 4.3795 以外），再东行至 x=15.4955（井道东缘 15.325 以外），沿东墙内侧南行至 switch_garden 上方下引；全高不进入井道。旧垫层/线槽横段及 w_foyer_outer_east 旧声明作废。；2026-12-05 评审修复：撤销 z=4.24 的“60mm间隙”说法——该纬度实际落在 345mm 厚 w_be_north 剪力墙身内。现改在墙北完成面以外 z=4.45 横走，仅在 w_be_west 北端与 w_be_north 东段各穿一次实体墙；owner=机电/结构设计，trigger=水电交底前复核配筋与套管，reverses_if=现场不允许该处钻孔则重新裁定绕行，不得埋管穿墙身。
+- id: strong-power-garden
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 1.3
+  from: bend_corridor
+  via:
+  - kind: axis_jog
+    axis: corridor_axis
+  - kind: axis_run
+    axis: corridor_axis
+    to: 12.24545
+  - kind: axis_run
+    axis: z
+    to: 4.45
+  - kind: axis_run
+    axis: x
+    to: 15.5555
+  - kind: axis_run
+    axis: z
+    to: 1.65
+  - kind: vertical_to
+    height: to
+  to: sock_garden
+  penetration:
+  - wall: w_part_a
+    height: 2.55
+    note: 走廊轴东行正交穿待拆薄隔墙 A，穿点由墙线解算。
+  - wall: w_be_north
+    height: 2.55
+    note: 2026-12-05 C3：在井道以北 z=4.45 东行后沿 w_ent_east 南行，正交穿 w_be_north 剪力墙实体段；穿点由墙线解算，不穿 suppressed 玻璃栏板。
+  - wall: w_be_west
+    at:
+      x: 13.4704
+      z: 4.45
+    height: 2.55
+    note: 2026-12-05 评审修复：横段改走 w_be_north 北完成面以外 z=4.45，正交穿 w_be_west 北端实体墙；穿点显式声明，标高 2.55m，套管/筋位交底前复核。
+  label: 入户花园电源回路（ordinary_power_garden）
+  reason: 2026-12-05 C3：旧路在 y=0.35 自 x=11.2 东行至 sock_garden，横穿 suppressed 玻璃栏板 w_ent_west_railing；栏板与电梯井在平面直接相接，不能从二者之间穿过。按业主 12-05 高位仍走顶、低位走地口径，改在走廊/门厅吊顶 y=2.55 北行至 z=4.45（w_be_north 北完成面 4.3795 以外），东行至 x=15.5555（井道东缘 15.325 以外），再沿东墙南行至插座下方下引；全高避开井道与玻璃栏板。；2026-12-05 评审修复：撤销 z=4.24 的“60mm间隙”说法——该纬度实际落在 345mm 厚 w_be_north 剪力墙身内。现改在墙北完成面以外 z=4.45 横走，仅在 w_be_west 北端与 w_be_north 东段各穿一次实体墙；owner=机电/结构设计，trigger=水电交底前复核配筋与套管，reverses_if=现场不允许该处钻孔则重新裁定绕行，不得埋管穿墙身。
+- id: strong-light-living-switch-entrance
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with:
+  - strong-light-living
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 1.3
+  from: bend_corridor
+  via:
+  - kind: axis_jog
+    axis: corridor_axis
+  - kind: axis_run
+    axis: corridor_axis
+    to: 12.8255
+  - kind: axis_run
+    axis: z
+    to: 2.485
+  - kind: vertical_to
+    height: to
+  to: switch_living_entrance
+  penetration:
+  - wall: w_part_a
+    height: 2.55
+    note: 2026-12-05 C2：走廊轴东行正交穿待拆薄隔墙 A；穿点由墙线解算。
+  - wall: w_part_b
+    height: 2.55
+    note: 2026-12-05 C2：门厅吊顶内南下段正交穿待拆薄隔墙 B；穿点由墙线解算。
+  label: 客厅入户侧双控开关供电（lighting_living_base）
+  reason: 2026-12-05 C2：补 switch_living_entrance 无走线缺口。高位开关仍走顶，自同回路 strong-light-living 上游 bend_corridor 沿走廊吊顶东行，在门厅吊顶内南下至 w_cent_south 西脸墙垛再下引；与 strong-light-living 共干管不另起回路，避免从灯具逆向跨越无吊顶开放带。
+- id: strong-light-living-switch-corridor
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-light-living
+  method: conduit
+  diameter: 0.02
+  from_height: 1.3
+  to_height: 1.3
+  from: switch_living_entrance
+  via:
+  - kind: level
+    y: 2.55
+  - kind: axis_run
+    axis: z
+    to: 3.255
+  - kind: vertical_to
+    height: to
+  to: switch_living_corridor
+  label: 客厅走廊侧双控开关联络供电（lighting_living_base）
+  reason: 2026-12-05 C2：补 switch_living_corridor 无走线缺口。按 control_living_entrance_corridor 双控关系，自 switch_living_entrance 在 w_cent_south 西脸墙内升至 2.55m，沿同一实体墙南行 0.77m 后下引；不穿门洞，不新增吊顶。
+- id: strong-light-dining-switch
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with:
+  - strong-light-dining
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 1.3
+  from: bend_corridor
+  via:
+  - kind: axis_run
+    axis: x
+    to: 7.45
+  - kind: axis_run
+    axis: z
+    to: 4.05
+  - kind: axis_run
+    axis: x
+    to: 7.5185
+  - kind: vertical_to
+    height: to
+  to: switch_dining
+  label: 餐桌灯单控开关供电（lighting_dining）
+  reason: 2026-12-05 C2：补 switch_dining 无走线缺口。自同回路 strong-light-dining 的上游 bend_corridor 借道餐厅西服务带 x=7.45，沿 w_gbath_east 东脸北上至 switch_dining 所在门厅墙垛下引；高位开关走顶，与 strong-light-dining 共干管不另起回路，避免从灯具逆向跨越无吊顶开放带。
+- id: strong-light-kitchen-switch
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with:
+  - strong-light-kitchen
+  method: conduit
+  diameter: 0.02
+  from_height: 2.7
+  to_height: 1.3
+  from: light_kitchen_panel
+  via:
+  - kind: axis_run
+    axis: x
+    to: 10.8655
+  - kind: axis_run
+    axis: z
+    to: 1.3
+  - kind: vertical_to
+    height: to
+  to: switch_kitchen
+  label: 厨房灯光开关供电（lighting_kitchen_panel；当前 HEAD 口径）
+  reason: 2026-12-05 C2：补 switch_kitchen 无走线缺口。自同回路 light_kitchen_panel 在厨房吊顶东行至 w_ent_west 西脸，再南行至开关上方下引；高位开关仍走顶。本腿只按当前 HEAD 单控拓扑绘制，可能被并行分支 feat/kitchen-lighting 的开关拆分覆盖，合并时按该分支重核。
+- id: strong-power-mbath-toilet-branch
+  layer: strong_power
+  status: pending
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-power-service
+  method: conduit
+  diameter: 0.02
+  from_height: 0.95
+  to_height: 0.3
+  from: sock_mbath_vanity
+  via:
+  - kind: axis_run
+    axis: z
+    to: 0.75
+  - kind: vertical_to
+    height: to
+  to: sock_mbath_toilet
+  label: 主卫智能马桶位防溅插座支线（ordinary_power_service）
+  reason: 2026-12-05 C2：补 sock_mbath_toilet 无走线缺口。同回路上游 sock_mbath_vanity 同在 w_mbath_east 西脸，沿实体墙北行 0.25m 后下引至挪位后的 h=0.30 插座；电气点北移 0.30m 避开 water-master-bath 竖管，给排水点位与立管不动，坑距/SKU 定标后复核。
+- id: strong-power-gbath-vanity-branch
+  layer: strong_power
+  status: pending
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-power-gbath
+  method: conduit
+  diameter: 0.02
+  from_height: 2.7
+  to_height: 1.0
+  from:
+    x: 7.5185
+    y: 2.7
+    z: 3.4
+  via:
+  - kind: axis_run
+    axis: z
+    to: 3.42
+  - kind: level
+    y: 2.75
+  - kind: axis_run
+    axis: x
+    to: 7.293
+  - kind: vertical_to
+    height: to
+  to: sock_gbath_vanity
+  penetration:
+  - wall: w_gbath_east
+    at:
+      x: 7.4005
+      z: 3.42
+    height: 2.75
+    note: 2026-12-05 评审修复：从 strong-power-gbath 当前折点 (7.5185,2.70,3.40) 分支，抬至 2.75m 越过 x=7.45 冷媒竖管后正交穿 w_gbath_east，到插座轴线下引；穿点 (7.4005,3.42)，标高 2.75m。
+  label: 客卫洗漱位双联西插座支线（ordinary_power_service）
+  reason: 2026-12-05 评审修复：strong-power-gbath 末段抬高后，支线起点同步改为父线真实折点 (7.5185,2.70,3.40)，消除 100mm 断口；横移 0.02m 后抬至 2.75m 越过冷媒竖管，再正交穿东墙至 sock_gbath_vanity 下引。不从低位马桶点起线，电气归属 ordinary_power_service。
+- id: strong-power-gbath-vanity-2-branch
+  layer: strong_power
+  status: pending
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-power-gbath
+  method: conduit
+  diameter: 0.02
+  from_height: 1.0
+  to_height: 1.0
+  from: sock_gbath_vanity
+  via:
+  - kind: axis_run
+    axis: z
+    to: 3.89
+  to: sock_gbath_vanity_2
+  label: 客卫洗漱位双联东插座支线（ordinary_power_service）
+  reason: 2026-12-05 C2：补 sock_gbath_vanity_2 无走线缺口。自同墙上游 sock_gbath_vanity 北行 0.47m 接双联东位，同一 h=1.00 墙内支线，不另起回路。
+- id: strong-ded-balcony-dryer-branch
+  layer: strong_power
+  status: pending
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-ded-washer-dryer
+  method: conduit
+  diameter: 0.02
+  from_height: 2.7
+  to_height: 1.85
+  from:
+    x: 5.7
+    y: 2.7
+    z: 1.22
+  via:
+  - kind: axis_run
+    axis: x
+    to: 5.8555
+  - kind: vertical_to
+    height: to
+  to: sock_balcony_dryer
+  label: 烘干机专用插座支线（dedicated_balcony_dryer）
+  reason: 2026-12-05 评审修复：dryer 与 washer 分属 dedicated_balcony_dryer / dedicated_balcony_washer，禁止从洗衣机插座串接。改从 strong-ded-washer-dryer 物理干线在 dryer 纬度 (5.70,2.70,1.22) 的分支点取 dedicated_balcony_dryer 独立回路导线，东引至 dryer 墙位后下引；共用物理路径不等于共用断路器回路。
+  penetration:
+  - wall: w_balc_west
+    at:
+      x: 5.8005
+      z: 1.22
+    height: 2.7
+    note: 2026-12-05 评审修复：dedicated_balcony_dryer 独立回路从物理干线分支后正交穿 w_balc_west 到 dryer 墙位，穿点 (5.8005,1.22)，标高 2.70m。
+- id: strong-power-balcony-drying-branch
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with: []
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 2.5
+  from: bend_corridor
+  via:
+  - kind: axis_jog
+    axis: corridor_axis
+  - kind: axis_run
+    axis: corridor_axis
+    to: 7.6
+  - kind: axis_run
+    axis: z
+    to: 3.1
+  - kind: axis_run
+    axis: x
+    to: 8.0
+  - kind: axis_run
+    axis: z
+    to: 2.25
+  - kind: axis_run
+    axis: x
+    to: 5.91
+  - kind: axis_run
+    axis: z
+    to: 0.76
+  - kind: level
+    y: 2.7
+  - kind: axis_run
+    axis: x
+    to: 6.4
+  - kind: vertical_to
+    height: to
+  to: sock_balcony_drying
+  label: 电动晾衣架吊顶电源支线（ordinary_power_service）
+  reason: 2026-12-05 评审修复：sock_balcony_drying 属 ordinary_power_service，不能从 dedicated_balcony_washer 插座取电。改自 bend_corridor 以独立导管沿走廊/餐厅服务带与洗烘干线错位平行敷设，穿客卫东墙与阳台南墙到晾衣架位，再下引至 h=2.50；全程不与洗烘专用回路共用电气连接或物理总管。
+  penetration:
+  - wall: w_gbath_east
+    height: 2.55
+    note: 2026-12-05 评审修复：独立支线正交穿客卫东墙，穿点由墙线解算；不与洗烘专用回路共管。
+  - wall: w_balc_south
+    height: 2.55
+    note: 2026-12-05 评审修复：独立支线正交穿阳台南墙进生活阳台，穿点由墙线解算。
+- id: strong-power-master-curtain-branch
+  sill_crossings:
+  - master_bedroom_south_bay
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  route_kind: physical
+  shared_trunk_with:
+  - strong-power-master
+  method: conduit
+  diameter: 0.02
+  from_height: 0.9
+  to_height: 2.65
+  from: sock_master_bed_r_head
+  via:
+  - kind: level
+    y: 2.7
+  - kind: axis_run
+    axis: z
+    to: 9.485
+  - kind: vertical_to
+    height: to
+  to: sock_master_curtain
+  label: 主卧电动窗帘预留电源支线（ordinary_power_master）
+  reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区。
+- id: strong-light-living-west-down-1-branch
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with:
+  - strong-light-living-west-downlights
+  method: conduit
+  diameter: 0.02
+  from_height: 2.65
+  to_height: 2.65
+  from: light_living_west_down_2
+  via:
+  - kind: level
+    y: 2.7
+  - kind: axis_run
+    axis: z
+    to: 6.45
+  - kind: vertical_to
+    height: to
+  to: light_living_west_down_1
+  label: 客厅西侧边吊筒灯1支线（lighting_living_base）
+  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶。
+- id: strong-light-living-east-down-1-branch
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  shared_trunk_with:
+  - strong-light-living-east-downlights
+  method: conduit
+  diameter: 0.02
+  from_height: 2.65
+  to_height: 2.65
+  from: light_living_east_down_2
+  via:
+  - kind: level
+    y: 2.7
+  - kind: axis_run
+    axis: z
+    to: 6.45
+  - kind: vertical_to
+    height: to
+  to: light_living_east_down_1
+  label: 客厅东侧边吊筒灯1支线（lighting_living_base）
+  reason: 2026-12-05 C2：补 light_living_east_down_1 无走线缺口。自同串上游 light_living_east_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-east-downlights 共干管，高位灯具仍走顶。
+- id: strong-power-gbath
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: conduit
+  diameter: 0.02
+  from_height: 2.55
+  to_height: 0.3
+  from: bend_corridor
+  via:
+  - kind: axis_jog
+    axis: corridor_axis
+  - kind: axis_run
+    axis: corridor_axis
+    to: 6.7
+  - kind: vertical_to
+    level: level_kitchen_b_270
+  - kind: axis_run
+    axis: z
+    to: 3.55
+  - kind: axis_run
+    axis: z
+    to: 3.4
+  - kind: axis_run
+    axis: x
+    to: 7.5185
+  - kind: level
+    y: 2.75
+  - kind: axis_run
+    axis: z
+    to: to
+  - kind: axis_run
+    axis: x
+    to: to
+  to: sock_gbath_toilet
+  label: 客卫普通电源回路（ordinary_power_service；DEC-2026-10-03-R1 智能马桶位 position_status pending，交底前与给水错位+防溅盒）
+  reason: '同 strong-light-gbath 穿孔带平行第三孔进客卫吊顶上方：sock_gbath_toilet (7.20,2.83) 沿 w_gbath_east 西脸下引（2026-10-23 DEC-2026-10-23-R04 随墙线 +0.10）、sock_gbath_vanity (7.05,3.55) 东折北上开放洗漱带下引（墙排给排水同区终核）。；DEC-2026-10-06-R5 分区分层标高升入降板空腔（from_height 2.45→2.55，via 折线按梁硬约束重列（6 点，平面 x/z 见 planNote），penetration height 2.45→2.7；在 (6.7,4.60) 走廊吊顶内增设竖向升降段（2.55→2.70），客卫段主体 ≥2.70；2026-12-03 马桶北移后，末端在 x=7.5185 降至 2.60m 再回穿东墙，避开冷媒主管 2.70m 水平交叉）；DEC-2026-10-17-R13 干线正交化：via 首位插入 bend_corridor 北向正交 jog 段；DEC-2026-10-17-R20：sock_gbath_vanity 迁移，历史 reason 中相关表述作废，以点位表现状为准；2026-11-30 阶段 3.9 route_overlap 显形登记（不消音）：竖井 x=7.353 与 drain-gbath-vanity-to-riser（x=7.380）及 water-guest-bath（x=7.353）包络相交；强电/给水/排水共墙排需分层，具体排列属机电深化。owner=机电设计；trigger=客卫墙排综合深化；reverses_if=批准调整 x/标高并复算。verify:mep 仍保留 route_overlap，交验收人裁。；2026-12-05 第2轮门禁修复：C3 将 sock_gbath_toilet 北移至 z=3.03 后，旧末端 y=2.60 横段新撞 refrigerant-trunk segment #7；仅在回穿东墙前抬至 2.75m，保持点位、立管与既有干管不变，消除该新增 overlap。'
+  penetration:
+  - wall: w_gbath_east
+    at:
+      x: 7.4005
+      z: 3.4
+    height: 2.7
+    note: 既有入客卫穿墙：走廊吊顶段自 x=6.7 正交穿 w_gbath_east 至东完成面外侧管位，穿点 (7.4005,3.40)，标高 2.70m。
+  - wall: w_gbath_east
+    at:
+      x: 7.4005
+      z: 3.03
+    height: 2.75
+    note: 2026-12-05 第2轮修复：回穿横段在 x=7.5185 抬至 2.75m 后正交穿 w_gbath_east 至 sock_gbath_toilet 轴线，穿点 (7.4005,3.03)，标高 2.75m；与入墙穿点分开记录套管。
+  - wall: w_gbath_south_entry
+    height: 2.7
+    note: 2026-11-27 量房回填：于 (6.700,4.04) 正交穿客卫南缘入口墙（开发商门洞墙，墙线由 z=3.64 南移至 4.04）；标高 2.700 为本轮实算穿越点标高。穿点距门洞 d_gbath（x[5.815,6.680]，高 2.445m）东缘 0.02m，在实体垛上，套管须与门套保持间隙。
+- id: strong-floor-light-master-bed-link
+  layer: strong_power
+  route_kind: physical
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: floor_branch_candidate
+  diameter: 0.016
+  from: switch_master_bed_north
+  from_height: 0.75
+  to_height: 0.75
+  via:
+  - kind: level
+    y: 0.02
+  - kind: axis_run
+    axis: x
+    to: 3.93
+  - kind: axis_run
+    axis: z
+    to: 8.598
+  - kind: axis_run
+    axis: x
+    to: to
+  - kind: level
+    y: 0.75
+  to: switch_master_bed_l
+  sill_crossings:
+  - master_bedroom_south_bay
+  label: 主卧三控联络管（走地）：北床头→南床头
+  reason: 2026-12-05 H2：旧 strong-light-bedrooms-master-bed-l 在 w_mb_east 剪力墙体内水平敷设 2.31m，属禁止横槽，撤回。联络管改走垫层 y=0.02，与 strong-floor-master-master-bed-r-head 并排（x=3.93 对 x=3.95），到南床头开关轴线后竖升 0.73m；浅槽先扫筋，比旧位置上引到吊顶空腔（1.45–1.80m×2）短。control_master_bed_door 三控拓扑与 travellers 不变，两根联络管在开关底盒之间整根不断，垫层内不设接线盒。
+- id: strong-floor-light-master-door-link
+  layer: strong_power
+  route_kind: physical
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: floor_branch_candidate
+  diameter: 0.016
+  from: switch_master_bed_north
+  from_height: 0.75
+  to_height: 1.3
+  via:
+  - kind: level
+    y: 0.02
+  - kind: axis_run
+    axis: x
+    to: 3.93
+  - kind: axis_run
+    axis: z
+    to: 5.43
+  - kind: axis_run
+    axis: x
+    to: to
+  - kind: level
+    y: 1.3
+  to: switch_master_door
+  label: 主卧三控联络管（走地）：北床头→门口
+  reason: 2026-12-05 H2：旧 strong-light-bedrooms-master-door 在 w_mb_east 剪力墙体内水平敷设 0.86m，属禁止横槽，撤回。联络管改走垫层 y=0.02，与 strong-floor-master-master-bed-r-head 并排（x=3.93 对 x=3.95），到门口开关轴线后竖升 1.28m；浅槽先扫筋，比旧位置上引到吊顶空腔（1.45–1.80m×2）短。control_master_bed_door 三控拓扑与 travellers 不变，两根联络管在开关底盒之间整根不断，垫层内不设接线盒。

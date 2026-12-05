@@ -48,10 +48,6 @@ const SLICE_IDS = [
   'strong-ac-study',
   'strong-ac-outdoor',
   'strong-power-weakbox',
-  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：餐桌地插路由 strong-power-living-table
-  // 随 sock_living_table 一并删除，客厅只留 1 个中心地插；本切片改由中心地插路由
-  // strong-power-living-center 接替（同款竖井三步 via：from_face_jog / from_drop / shaft_run）。
-  'strong-power-living-center',
 ] as const;
 type SliceId = (typeof SLICE_IDS)[number];
 /** 引用走廊轴的 8 条路由（center / weakbox 走竖井拓扑，不引用 axes 表）。 */
@@ -154,9 +150,6 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-11-30 阶段 3.9：与 strong-main 同款玄关墙角绕行（前置两步）。
   'strong-ac-outdoor': ['axis_run', 'axis_run', 'axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run'],
   'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],
-  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：中心地插路由接替已删的餐桌地插路由，
-  // 同款竖井三步 via，步型序列不变。
-  'strong-power-living-center': ['from_face_jog', 'from_drop', 'shaft_run'],
 };
 
 /** strong-ded-bathheaters-mbath 的关系步型序列（本批 51 条迁移为关系步；旧绝对 via
@@ -426,13 +419,7 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     assert.equal(route.construction_status, 'pending', `${id} 施工状态须留 pending`);
     assert.equal(route.status, 'inferred', `${id} 状态须为 inferred`);
     assert.equal(route.source_status, 'proposed', `${id} 来源状态须为 proposed`);
-    // 中心地插路由非 batch 2 迁移件，是 2026-11-28 地插方案落地（首轮盲审 B-1 修复）
-    // 新建的接替路由，reason 记 B-1 定稿说明而非 batch 2 迁移说明。
-    if (id === 'strong-power-living-center') {
-      assert.ok((route.reason ?? '').includes('2026-11-28'), `${id} reason 须记地插方案落地（B-1）说明`);
-    } else {
-      assert.ok((route.reason ?? '').includes('2026-11-15 #98 MEP batch 2'), `${id} reason 须记 batch 2 迁移说明`);
-    }
+    assert.ok((route.reason ?? '').includes('2026-11-15 #98 MEP batch 2'), `${id} reason 须记 batch 2 迁移说明`);
   }
   // outdoor / weakbox 的 level 方向规则：level 目标值取声明本身，不钉具体数——
   // outdoor 是升位（level y 高于起算标高）、weakbox 是下引（level y 低于起算标高），
@@ -455,12 +442,6 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     slicePoints(report, 'strong-power-weakbox').some((p) => Math.abs((p.y ?? 0) - weakboxLevelY) <= TOL),
     'weakbox 解算折线须实际到达声明的下引标高',
   );
-  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：两臂地插路由 strong-power-living-sofa-l/r
-  // 已删除，由唯一中心地插路由 strong-power-living-center 接替，同款竖井三步 via。
-  {
-    const route = all.coordination.routes.find((r) => r.id === 'strong-power-living-center')!;
-    assert.deepEqual(route.via.map((s: any) => s.kind), ['from_face_jog', 'from_drop', 'shaft_run'], 'strong-power-living-center 须仍为三步');
-  }
   // mbath 已随本批 51 条迁移为关系步：步型序列 + 步目标规则，不再整段钉死 via。
   const mbath = all.coordination.routes.find((r) => r.id === 'strong-ded-bathheaters-mbath')!;
   assert.deepEqual(mbath.via.map((s: any) => s.kind), MBATH_KINDS, 'mbath via 步型须为预期序列');
@@ -542,9 +523,7 @@ test('C2a：走廊轴值 +0.1m——只改一处声明，8 条轴路由跟随，
     });
   }
   // 不引用轴线的路由逐字节相同。
-  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：两臂地插与餐桌地插路由已删，
-  // 不动清单改由唯一中心地插路由 strong-power-living-center（同款竖井拓扑）接替。
-  for (const id of ['strong-power-weakbox', 'strong-power-living-center']) {
+  for (const id of ['strong-power-weakbox']) {
     assert.deepEqual(slicePoints(after.report, id), slicePoints(before.report, id), `${id} 不得移动`);
   }
 });
@@ -798,48 +777,49 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 58 条轴路由 unresolved、其余 87 条照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时全部轴路由 unresolved，其余路由照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
+  const axisNames = new Set(all.coordination.axes.map((axis) => axis.id));
+  const axisRouteIds = all.coordination.routes
+    .filter((route) => route.via.some((step: any) => typeof step.axis === 'string' && axisNames.has(step.axis)))
+    .map((route) => route.id);
+  const takeoffAxisIds = all.coordination.routes
+    .filter((route) => axisRouteIds.includes(route.id) && (route.layer === 'strong_power' || route.layer === 'weak_power'))
+    .map((route) => route.id);
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 58 条轴路由 unresolved（强电 46 + 弱电 7 + 冷媒 5）');
-  for (const id of ALL_AXIS_IDS) {
+  assert.deepEqual(unresolvedIds, [...axisRouteIds].sort(), '恰好全部引用 axes 表的路由 unresolved');
+  for (const id of axisRouteIds) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 58, '其余路由须照常解出');
-  // lint：58 条各报一条 endpoint_unresolved error。
+  assert.equal(after.report.resolved, before.report.total - axisRouteIds.length, '其余路由须照常解出');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 58, 'lint 须报 58 条 endpoint_unresolved');
-  assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
+  assert.equal(endpointErrors.length, axisRouteIds.length, 'lint 须逐条报 endpoint_unresolved');
+  assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...axisRouteIds].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
-  // takeoff：broken 的新 unresolved 恰好为 51 条（kind error）。
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 51 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
-  // DXF：errors 点名 broken 路由且不含其几何；健康 DXF 无 errors 且含切片路由。
-  // labels:'ascii'（utf8 模式写 route.label 中文名，id 只作 fallback；ascii 模式显式用 id）。
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...takeoffAxisIds].sort(), 'takeoff 新增 error unresolved 恰好为进算量轴路由');
   const dxfInput = (coord: MepCoordination) => ({
     house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [] },
     mep: { coordination: coord, sources: before.sources },
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 58, 'DXF 须报 58 条路由错误');
-  // 子串匹配会把 healthy 长 id（如 strong-power-living-center）误判为 broken 的
-  // strong-power-living：须按 token 边界匹配（前后都不是 id 字符）。
+  assert.equal(brokenDxf.errors.length, axisRouteIds.length, 'DXF 须逐条报路由错误');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);
   };
-  for (const id of ALL_AXIS_IDS) {
+  for (const id of axisRouteIds) {
     assert.ok(brokenDxf.errors.some((e) => e.includes(id)), `DXF 错误须点名 ${id}`);
     assert.ok(!dxfHasToken(brokenDxf.dxf, id), `DXF 不得含 broken 路由 ${id} 的几何`);
   }

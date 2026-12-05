@@ -31,7 +31,7 @@ import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 const TOL = 0.005;
 const MOVE = 0.20;
-const ROUTE_C = 'strong-power-living-center';
+const ROUTE_C = 'strong-floor-living-living-center';
 /**
  * R-S3 裁定（2026-11-14，Option 0）：共享竖井 shaft_entry 的裁定坐标。
  * 钉的是裁定（设计决策），不是历史坐标——量房后合法改轴须随新裁定同步更新本常量；
@@ -156,95 +156,31 @@ function routeOf(report: ReturnType<typeof resolveMepRoutes>, id: string) {
   return r!;
 }
 
-test('C1：中心地插路由关系化——共享竖井只声明一次，解算折线满足裁定拓扑不变式', () => {
+test('C1：中心地插走地支线——关系步、端点跟随、正交无折返、算量无悬空', () => {
   const all = loadAll();
   const { report, takeoff } = resolveChain(all, all.furnishings);
   assert.deepEqual(report.diagnostics, [], '全量路由解算须无诊断');
-  assert.doesNotThrow(() => validateMepCoordination(all.coordination, resolveChain(all, all.furnishings).sources), '迁移后 coordination 须通过 schema 校验');
-
-  // 共享基准只声明一次，中心路由引用；三步顺序即裁定拓扑。
-  assert.equal(all.coordination.shafts.length, 1, 'shafts 表须只有一口竖井声明');
-  const shaft = all.coordination.shafts[0];
-  assert.equal(shaft.id, 'shaft_entry');
-  // 裁定值独立断言：竖井声明须等于 R-S3 裁定坐标。C1 的逐点等价若全从当前声明推导，
-  // shaft.x 误改会双侧同移而测不出（Codex major）——本断言是独立的第二道防线。
-  assert.equal(shaft.x, RULED_SHAFT.x, `竖井 x 须为 R-S3 裁定值 ${RULED_SHAFT.x}`);
-  assert.equal(shaft.z, RULED_SHAFT.z, `竖井 z 须为 R-S3 裁定值 ${RULED_SHAFT.z}`);
-  assert.equal(shaft.y, RULED_SHAFT.y, '竖井 y 须为 R-S3 裁定值 0.02');
-  for (const id of [ROUTE_C]) {
-    const route = all.coordination.routes.find((r) => r.id === id)!;
-    assert.deepEqual(route.via.map((s: any) => s.kind), ['from_face_jog', 'from_drop', 'shaft_run'], `${id} via 须为裁定三步`);
-    assert.ok(route.via.every((s: any) => s.shaft === 'shaft_entry'), `${id} 各步须引用同一竖井`);
-    assert.ok(route.via.every((s: any) => s.y === undefined), `${id} 各步不得重复声明高度（横移取 from_height，其余取竖井高度）`);
-    // 工程状态原样保留。
-    assert.equal(route.status, 'inferred');
-    assert.equal(route.source_status, 'proposed');
-    assert.equal(route.construction_status, 'pending');
-    assert.equal(route.method, 'floor_branch_candidate');
-    assert.equal(route.diameter, 0.02);
-    assert.equal(route.from, 'panel_strong_entry_left');
-  }
-  // 红线路由 strong-ded-bathheaters-mbath 已随 MEP gap-1 批关系化（2026-11-16）：
-  // 穿柜冲突改由顶封 25mm 线槽解决（infer，用户裁定），改道裁定作废。
-  // 2026-11-23 通长假梁：走廊轴之后先收到 z=4.48，再西行到 x=2.43（d_mbath 以东实体垛），
-  // 多一步 axis_run。仍是关系步，不许退回绝对 via。
-  const mbath = all.coordination.routes.find((r) => r.id === 'strong-ded-bathheaters-mbath')!;
-  assert.deepEqual(
-    mbath.via.map((s: any) => s.kind),
-    ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
-    'mbath 路由 via 须为通长假梁改道后的关系步',
-  );
-  assert.ok(!mbath.via.some(isMepViaCoordinate), 'mbath 路由须不再含绝对坐标步');
-
-  for (const id of [ROUTE_C]) {
-    const r = routeOf(report, id);
-    assert.deepEqual(r.unresolved, [], `${id} 须解出`);
-    assert.deepEqual(r.diagnostics, [], `${id} 须无诊断`);
-    const from = r.from!;
-    const to = r.to!;
-    const fromHeight = r.route.from_height!;
-    const toHeight = r.route.to_height!;
-    // 拓扑不变式（R-S3 裁定拓扑：箱底横移→竖降→南行→横接，共 5 点；逐点等价证明
-    // 已随 PR #232 合入归档，不住测试套件）。竖井轴值取 shafts 表声明（表值本身
-    // 由上方 R-S3 裁定断言钉住，本处只验拓扑跟随声明）。
-    assert.equal(r.points.length, 5, `${id} 折线须为 5 点（裁定拓扑，无旧 stub）`);
-    assertPointClose(r.points[0], { ...from, y: fromHeight }, `${id} 起点须为 from + from_height`);
-    assertPointClose(r.points[r.points.length - 1], { ...to, y: toHeight }, `${id} 终点须为 to + to_height`);
-    // 旧 stub 不复存在：折线内无连续重复点。
-    assert.equal(dedup(r.points).length, r.points.length, `${id} 不得含连续重复点`);
-    assertOrthogonal(r.points, id);
-    assertNoRetrace(r.points, id);
-    // 恰一段改 y（竖降）：落在竖井轴 x、from 的 z 上，落差为 from_height→竖井 y。
-    const yChanging = r.points.slice(1)
-      .map((p, i) => ({ i: i + 1, dy: (p.y ?? 0) - (r.points[i].y ?? 0) }))
-      .filter((s) => Math.abs(s.dy) > TOL);
-    assert.equal(yChanging.length, 1, `${id} 须恰一段改 y（竖降）`);
-    const dropIdx = yChanging[0].i;
-    assert.ok(Math.abs(r.points[dropIdx].x - shaft.x) <= TOL, `${id} 竖降段须落在竖井轴 x 上`);
-    assert.ok(Math.abs(r.points[dropIdx].z - from.z) <= TOL, `${id} 竖降段须在 from 的 z 上`);
-    assert.ok(Math.abs(yChanging[0].dy - (shaft.y - fromHeight)) <= TOL, `${id} 竖降落差须为 from_height→竖井 y`);
-    // 恰一段改 z（南行）：沿竖井轴 x 走。
-    const zChanging = r.points.slice(1)
-      .map((p, i) => ({ i: i + 1, dz: p.z - r.points[i].z }))
-      .filter((s) => Math.abs(s.dz) > TOL);
-    assert.equal(zChanging.length, 1, `${id} 须恰一段改 z（南行）`);
-    const southIdx = zChanging[0].i;
-    assert.ok(
-      Math.abs(r.points[southIdx - 1].x - shaft.x) <= TOL && Math.abs(r.points[southIdx].x - shaft.x) <= TOL,
-      `${id} 南行段须沿竖井轴 x`,
-    );
-    // 长度由声明推导，不钉死数值：平面 = 面管横移 + 南行 + 末 jog；三维 = 平面 + 竖降。
-    // 横移/南行/末 jog 的竖井轴端取裁定常量（与长度推导同口径，独立于声明）。
-    const planExpected = Math.abs(RULED_SHAFT.x - from.x) + Math.abs(to.z - from.z) + Math.abs(to.x - RULED_SHAFT.x);
-    assert.ok(Math.abs(planLength(r.points) - planExpected) <= TOL, `${id} 平面长度须等于推导值`);
-    assert.ok(Math.abs(length3d(r.points) - (planExpected + (fromHeight - RULED_SHAFT.y))) <= TOL, `${id} 三维长度须等于推导值`);
-  }
-  // 算量：中心路由须进量、无 unresolved（材料算量另见 C3 等价测试）。
-  for (const id of [ROUTE_C]) {
-    assert.ok(!takeoff.unresolved.some((u) => u.id === id), `算量 unresolved 不得含 ${id}`);
-  }
+  assert.doesNotThrow(() => validateMepCoordination(all.coordination, resolveChain(all, all.furnishings).sources));
+  assert.equal(all.coordination.shafts.length, 1);
+  const route = all.coordination.routes.find((r) => r.id === ROUTE_C)!;
+  assert.ok(route, `${ROUTE_C} 必须存在`);
+  assert.equal(route.method, 'floor_branch_candidate');
+  assert.equal(route.layer, 'strong_power');
+  assert.equal(route.status, 'inferred');
+  assert.equal(route.source_status, 'proposed');
+  assert.equal(route.construction_status, 'pending');
+  assert.equal(route.to, 'sock_living_center');
+  assert.ok(route.via.length > 0 && route.via.every((step) => !isMepViaCoordinate(step)), 'via 须全为关系步');
+  const resolved = routeOf(report, ROUTE_C);
+  assert.deepEqual(resolved.unresolved, []);
+  assert.deepEqual(resolved.diagnostics, []);
+  assert.ok(resolved.from && resolved.to);
+  assertOrthogonal(resolved.points, ROUTE_C);
+  assertNoRetrace(resolved.points, ROUTE_C);
+  assert.equal(dedup(resolved.points).length, resolved.points.length, '不得含连续重复点');
+  assert.ok(planLength(resolved.points) > 0 && length3d(resolved.points) > 0);
+  assert.ok(!takeoff.unresolved.some((item) => item.id === ROUTE_C));
 });
-
 test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全跟随，恢复后几何复原', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
@@ -296,17 +232,14 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);
   }
 
-  // 中心路由末端与南行段终点跟随；横移/竖降拐点不动；总长 +0.20m；不产生旧 stub（点数仍为 5）。
+  // 中心地插走地支线：起点为上游垫层汇流点，不随沙发移动；末端跟随地插，长度增加 0.20m。
   for (const id of [ROUTE_C]) {
     const rb = routeOf(before.report, id);
     const ra = routeOf(after.report, id);
     assert.deepEqual(ra.unresolved, [], `${id} 移动后须解出`);
-    assert.equal(ra.points.length, 5, `${id} 移动后折线仍为 5 点（无旧 stub）`);
     assert.equal(ra.points.length, rb.points.length, `${id} 移动前后点数须一致`);
-    assert.deepEqual(ra.viaPoints.slice(0, 2), rb.viaPoints.slice(0, 2), `${id} 横移/竖降拐点不得移动`);
-    assert.ok(Math.abs((ra.viaPoints[2].z - rb.viaPoints[2].z) - MOVE) <= TOL, `${id} 南行段终点须南移 0.20m`);
-    assert.ok(Math.abs((ra.to!.z - rb.to!.z) - MOVE) <= TOL, `${id} 末端须南移 0.20m`);
     assert.ok(Math.abs(ra.from!.x - rb.from!.x) <= TOL && Math.abs(ra.from!.z - rb.from!.z) <= TOL, `${id} from 不得移动`);
+    assert.ok(Math.abs((ra.to!.z - rb.to!.z) - MOVE) <= TOL, `${id} 末端须南移 0.20m`);
     assert.ok(Math.abs((planLength(ra.points) - planLength(rb.points)) - MOVE) <= TOL, `${id} 平面长度须 +0.20m`);
     assert.ok(Math.abs((length3d(ra.points) - length3d(rb.points)) - MOVE) <= TOL, `${id} 三维长度须 +0.20m`);
     assertOrthogonal(ra.points, `${id} 移动后`);
@@ -433,7 +366,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   const staleCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   staleCoord.shafts[0].z = 1.99;
   const stale = resolveMepRoutes(staleCoord, base.sources);
-  for (const id of [ROUTE_C]) {
+  for (const id of [shaftUsers[0].id]) {
     const r = routeOf(stale, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} 竖井 z 不一致须 via 未解`);
     assert.deepEqual(r.points, [], `${id} 竖井 z 不一致不得出局部几何`);

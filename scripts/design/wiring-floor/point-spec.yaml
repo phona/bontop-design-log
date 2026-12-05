@@ -1,0 +1,72 @@
+# 点位改动规格（整改方案批次 2；apply.py 按 id 套用，gen.py 同步使用其位置）
+# 每条：id + 改动字段 + why。删除线下的旧值写在 old 里，便于 diff 出删了什么。
+version: 1
+overrides:
+  - id: sock_master_bed_r_head
+    old: {height: 0.75}
+    set: {height: 0.90}
+    why: "落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
+  - id: sock_master_bed_r
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "同上，0.70 低于台面"
+  - id: sock_guest_bed_l
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "落在客房南飘窗投影内（z≥7.52，窗台派生 735）；抬到台面上方"
+  - id: sock_guest_bed_r
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "同上"
+  - id: sock_parent_bed_r
+    old: {along: 3.35}
+    set: {along: 3.17}
+    why: "z=8.58 刚进书房南飘窗投影 0.07m（台面 750 > 插座 0.70）；北移到 z=8.40 台面外"
+  - id: sock_child_desk
+    old: {kind: absolute, x: 2.95, z: 0.00, height: 0.02, type: floor_socket}
+    set: {kind: wall, wall: w_mbath_east, wall_side: east, along: 0.37, face_offset: 0.04, height: 1.10, type: socket}
+    host_intent: "儿童房书桌位墙插（西墙 w_mbath_east 东脸，书桌在北飘窗台面上、桌面 750）"
+    why: "地插 (2.95,0.00) 在儿童房北飘窗台面投影内（进深 1.16、台面 750），会被台面盖住；改西墙墙插 h=1.10（解算 z=0.10），走地线进飘窗投影仅末段"
+  - id: net_child
+    old: {kind: absolute, x: 2.95, z: 0.00, height: 0.02}
+    set: {kind: wall, wall: w_mbath_east, wall_side: east, along: 0.57, face_offset: 0.04, height: 1.10, type: network}
+    host_intent: "儿童房书桌网口（西墙东脸，与 sock_child_desk 同高并排，解算 z=0.30）"
+    why: "同上，网口与书桌插座并排改墙插 h=1.10（解算 z=0.30）；飘窗空腔可穿管待现场核，不成立则两点南移到飘窗以南墙面"
+  - id: sock_child_bed
+    old: {along: 1.47}
+    set: {along: 0.95}
+    why: "先北移 0.15m 后复跑仍撞热水管： heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段覆盖 z=1.15–2.60，不是仅 z=0.18 转角；继续北移至 z=0.68，使竖升与末段都在该竖直段以北，避开 route_overlap"
+  - id: net_parent
+    old: {along: 2.05}
+    set: {along: 2.136}
+    why: "与 sock_parent_desk 同位时强弱电竖升管重合；东移一模块位 0.086m，保持同墙同高但管中心错开"
+  - id: net_study
+    old: {along: 3.08}
+    set: {along: 3.166}
+    why: "与 sock_study_desk 同位时强弱电竖升管重合；南移一模块位 0.086m，并避开 sock_study_curtain 既有走顶竖升管"
+  - id: sock_mbath_toilet
+    old: {along: 0.72}
+    set: {along: 1.02}
+    why: "C2 消主卫水电同位：旧沿位 0.72 解算 (2.7105,0.45,h0.30)，与 water-master-bath 竖管 (2.7105,z0.45,y0.22–0.80) 空间重合；仅挪电气点位，北移 0.30m 至 (2.7105,0.75,h0.30)，满足 GB 50327-2001 16.3.7 电管与水管平行净距，仍在马桶侧后方；对照 routes.json 的 _plumbing 点，距 toilet_mbath/drain_mbath_toilet 0.30m、距 faucet_mbath_vanity/drain_mbath_vanity 0.70m，均 ≥0.15m；owner=水电交底复核，SKU 坑距变化时重核"
+  - id: sock_gbath_toilet
+    old: {along: 1.4725}
+    set: {along: 1.6725}
+    why: "C3 消除 mep_endpoint_service_conflict：原沿位 1.4725（z=2.83）与给水 toilet_gbath 完全同位；北移 0.20m 至 z=3.03，满足与角阀横向错开 ≥0.15m 的既定口径，strong-power-gbath 既有路线随端点自动跟随；旧 note 中同轴表述由本句作废"
+  - id: sock_waterbar
+    old: {count: 3}
+    set: {count: 2}
+    why: "拆成两只：EM450 咖啡机 + 1 预留留本点；S1 即热饮水机（零售页 2100W）分出到 sock_waterbar_s1 单独回路（GB 55038-2025 7.4.4）"
+new_points:
+  - id: sock_waterbar_s1
+    anchor_after: sock_waterbar
+    spec:
+      status: inferred
+      room: living_dining
+      wall: w_gbath_east
+      wall_side: east
+      along: 2.3765
+      face_offset: 0.04
+      type: socket
+      height: 1.1
+      count: 1
+      note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734，靠饮水机 S1 z=3.64 一侧）；零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living"

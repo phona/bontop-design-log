@@ -285,7 +285,7 @@ const SECTIONS: Section[] = [
         label: '回路总数',
         value: (c) => `${(c.topology.circuits as any[]).length} 路`,
         source: 'config/electrical-topology.yaml:5',
-        note: 'circuits.length=20；DEC-2026-10-13-R5 删电视墙灯带整条照明回路后回到 20；fact.circuit_count 对账 ※',
+        note: (c) => `circuits.length=${(c.topology.circuits as any[]).length}；2026-12-05 走地整改新增 dedicated_waterbar_s1 后为 23 路；fact.circuit_count 对账 ※`,
       },
       {
         label: '空调内机回路',

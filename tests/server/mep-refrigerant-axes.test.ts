@@ -678,7 +678,13 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     assert.match(r.diagnostics[0], /引用未知轴线/, `${id} 诊断须点名轴线`);
   }
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 89, '其余路由不得被牵连（合并后 147 − 58 条具名轴线路由）');
+  const axisNames = new Set(all.coordination.axes.map((axis) => axis.id));
+  const expectedUnresolved = all.coordination.routes
+    .filter((route) => route.via.some((step: any) => typeof step.axis === 'string' && axisNames.has(step.axis)))
+    .map((route) => route.id).sort();
+  assert.deepEqual(noAxes.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort(), expectedUnresolved,
+    '恰好全部引用 axes 表的路由未解，其余路由不得被牵连');
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, base.report.total - expectedUnresolved.length);
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
