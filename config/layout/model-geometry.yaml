@@ -1069,10 +1069,13 @@ walls:
 # 不得作为开孔/穿梁/压标高的施工依据（verify:mep 的 beam_collision 仍以 config/hvac.yaml 的
 # reference_constraints 为权威输入，本表不参与几何判定）。
 #
-# 单一真相纪律：邻户实测读法的权威副本住 config/hvac.yaml 的 reference_constraints
-# （外部原件 survey/neighbor_ys01_original_structure_2025-06.png 只在那处登记一次），
-# 这里的 `inferred.neighbor_ref` 是**指针**（hvac 约束 id），不复制数字——避免第二份真相。
-# 本表只承载「梁体推断」表的板跨结构推断（pending-site-data #1）。
+# 单一真相纪律：图纸梁位读数的权威副本住 config/hvac.yaml 的 reference_constraints
+# （来源图纸只在那处登记一次），这里的 `inferred.constraint_ref` 是**指针**（hvac 约束 id），
+# 不复制数字——避免第二份真相。2026-12-06 邻户图退役：原按邻户同户型图登记的三条指针梁
+# （幕墙带浅梁、厨房局部梁头、主卫局部梁头）删除，改指自家原始结构图上标了 LW/LH 的梁；
+# 指针字段由 neighbor_ref 改名 constraint_ref。
+# 前 4 条承载「梁体推断」表的板跨结构推断（pending-site-data #1）——不是图纸读数，自家图上
+# 未见对应梁线，留待现场复核。
 beams:
   - id: beam_z555_x0_72
     orientation: east_west
@@ -1118,34 +1121,54 @@ beams:
       basis: "结构分界线（pending-site-data #1 梁体推断表第 4 行）"
     note: "南北向；与东南房错台线 9.88 相邻，量房复核"
 
-  # 幕墙带浅梁：邻户图「宽扁梁读法作废——梁仅为 LD:100–180 组 = 浅梁（底沉 100–180，
-  # 梁底≈2.65–2.73）」。数字不在此复制，指针指 hvac.yaml 的 reference_constraints。
-  - id: beam_curtain_wall_shallow_band
+  # 以下 5 条是自家原始结构图（抖家 2026-11-30 出图第 1 页）上标了 LW/LH 的梁，范围、梁底、
+  # 不确定度与复核动作一律见 hvac reference_constraints，这里只给定位线与指针。
+  - id: beam_kitchen_north
     orientation: east_west
-    line: { x1: 0.00, x2: 16.40, z1: 0.00, z2: 9.95 }
+    line: { x1: 5.86, x2: 9.95, z1: -0.18, z2: -0.18 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图宽扁梁读法作废：幕墙带梁仅为 LD:100–180 组浅梁（底沉 100–180mm，梁底≈2.65–2.73）；具体范围/梁底以指针所指 hvac 约束为准"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_north_ld180"
-    note: "指针式登记（不复制数字）：北厨房窗带的浅梁范围、梁底与±150mm 不确定度见 hvac reference_constraints；南侧窗带约束 ref_south_window_band_ld100 于 2026-12-03 业主裁定删除（邻户图推断、量房未复核）"
+      basis: "自家图阳台段标 LW:200 LH:300，南边缘虚线在厨房内延至 x≈9.95；厨房段梁底取业主 2026-11-27 实测 2.60"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_kitchen_north"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z −0.28..−0.08、梁底与复核条件见 hvac reference_constraints"
 
-  - id: beam_kitchen_local_head
-    orientation: north_south
-    line: { x1: 9.00, x2: 9.40, z1: 1.50, z2: 2.10 }
+  - id: beam_kitchen_south
+    orientation: east_west
+    line: { x1: 7.46, x2: 10.21, z1: 1.475, z2: 1.475 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞；并存的虚线梁候选 ref_kitchen_dashed_beam_candidate 于 2026-12-04 业主裁定删除，本条收口为厨房唯一梁头待核项"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_local_beam_head"
-    note: "指针式登记：范围、梁底（2.56）与量房裁定条件见 hvac reference_constraints；z2 由 2.66 收回 2.10 是本条自身原登记范围（z1.5–2.1），不再覆盖已删候选的虚线梁对 z2.48–2.66"
+      basis: "自家图厨房南墙线上标 LW:210 LH:180"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_kitchen_south"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 1.37..1.58、梁底与复核条件见 hvac reference_constraints"
 
-  - id: beam_master_bath_local_head
-    orientation: north_south
-    line: { x1: 1.20, x2: 1.90, z1: 3.10, z2: 4.52 }
+  - id: beam_master_bedroom_west
+    orientation: east_west
+    line: { x1: 1.12, x2: 2.60, z1: 4.065, z2: 4.065 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图 LH:250/LH:420/LW:400 局部投影解读为小梁头，不是窗洞；三个候选（LH:250/LH:420/原登记）量房各量一遍再定归属"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_master_bath_local_beam_head, ref_master_bath_lh250_candidate, ref_master_bath_lh420_candidate"
-    note: "指针式登记：候选范围、梁底（2.41/2.58）与量房裁定条件见 hvac reference_constraints"
+      basis: "自家图标 LW:410 LH:400，在主卧北带、儿童房南墙线以西"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_master_bedroom_west"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 3.86..4.27、梁底与复核条件见 hvac reference_constraints"
+
+  - id: beam_child_south
+    orientation: east_west
+    line: { x1: 2.60, x2: 5.63, z1: 3.96, z2: 3.96 }
+    structure_status: inferred
+    not_for_construction: true
+    inferred:
+      basis: "同一条梁的窄段：自家图北边缘虚线延至 x≈5.63，标 LW:200 LH:400，贴儿童房南墙 w_nw_south 北侧"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_child_south"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 3.86..4.06、梁底与复核条件见 hvac reference_constraints"
+
+  - id: beam_corridor_east
+    orientation: north_south
+    line: { x1: 7.35, x2: 7.35, z1: 4.27, z2: 5.47 }
+    structure_status: inferred
+    not_for_construction: true
+    inferred:
+      basis: "自家图标 LW:220 LH:270，位于客卫门墙与书房北墙之间的走廊东口"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_corridor_east"
+    note: "指针式登记（不复制数字）：南北向，定位线取梁投影中线；投影范围 x 7.24..7.46、梁底与复核条件见 hvac reference_constraints"

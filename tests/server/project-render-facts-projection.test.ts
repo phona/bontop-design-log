@@ -157,7 +157,7 @@ describe('buildProjectRenderFactsProjection', () => {
     assert.equal('diagram' in archived.hvac, false);
   });
 
-  it('strictly validates neighbor reference constraints and constrained routes', () => {
+  it('strictly validates drawing reference constraints and constrained routes', () => {
     const yaml = `plans:
   - id: A2
     kind: vrf_ducted
@@ -166,26 +166,29 @@ describe('buildProjectRenderFactsProjection', () => {
       anchors: []
       terminals: []
       reference_constraints:
-        - id: neighbor_beam
+        - id: drawing_beam
           status: inferred
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
           range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }
           reference_beam_bottom_y: 2.65
           risk: net height
-          reason: neighbor reference
+          reason: drawing reading
           survey_confirmation: measure own beam
       routes: []
 `;
     const parsed = parseProjectHvacFacts(yaml);
     assert.equal(parsed.plans[0].diagram.reference_constraints[0].status, 'inferred');
     assert.throws(() => parseProjectHvacFacts(yaml.replace('status: inferred', 'status: confirmed')), /Invalid option/);
+    // 2026-12-06 邻户图退役：来源不钉死路径，但不确定度必须为正、来源不能为空。
+    assert.throws(() => parseProjectHvacFacts(yaml.replace('uncertainty_m: 0.1', 'uncertainty_m: 0')), /./);
+    assert.throws(() => parseProjectHvacFacts(yaml.replace(/source: \S+\n/, 'source: ""\n')), /./);
     assert.throws(() => parseProjectHvacFacts(yaml.replace('          survey_confirmation: measure own beam\n', '')), /survey_confirmation/);
     const constrained = structuredClone(parsed);
     constrained.plans[0].diagram.anchors.push({ id: 'a', status: 'inferred', system: 'refrigerant', position: { x: 1, y: 2, z: 3 }, reason: 'test' });
     constrained.plans[0].diagram.anchors.push({ id: 'b', status: 'inferred', system: 'refrigerant', position: { x: 2, y: 2, z: 3 }, reason: 'test' });
-    constrained.plans[0].diagram.routes.push({ id: 'route', status: 'confirmed', system: 'refrigerant', from: 'a', to: 'b', constraint_refs: ['neighbor_beam'], reason: 'test' });
+    constrained.plans[0].diagram.routes.push({ id: 'route', status: 'confirmed', system: 'refrigerant', from: 'a', to: 'b', constraint_refs: ['drawing_beam'], reason: 'test' });
     assert.throws(() => validateProjectHvacFacts(constrained, facts), /cannot be confirmed/);
     constrained.plans[0].diagram.routes[0].status = 'inferred';
     constrained.plans[0].diagram.routes[0].constraint_refs = ['missing'];

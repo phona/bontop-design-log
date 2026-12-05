@@ -336,8 +336,8 @@ const SECTIONS: Section[] = [
       {
         label: '结构层高/室内净高',
         value: (c) => `${fmt2(c.house.project.floor_height)} m`,
-        source: 'config/house.yaml:7；docs/mep-construction-guidance.md:76',
-        note: '邻户结构板 +2830 佐证；fact.floor_height_net 由 house.yaml 派生 ※',
+        source: 'config/house.yaml:7；survey/701_survey_corrected.yaml room_heights_mm',
+        note: '业主 2026-11-27 激光实测客厅 2820 / 餐厅 2826（卧室区 2885–2910）佐证；fact.floor_height_net 由 house.yaml 派生 ※',
       },
       {
         label: 'A 区吊顶完成面',

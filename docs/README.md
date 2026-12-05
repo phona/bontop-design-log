@@ -93,7 +93,7 @@
 
 | 文档 | 现行路径 | 角色 | 状态 |
 |---|---|---|---|
-| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与邻户梁参考出处，保留正文 |
+| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与梁参考出处，保留正文 |
 | `hvac-vendor-confirmation-sheet.md` | `docs/hvac/hvac-vendor-confirmation-sheet.md` | 厂家上门一页纸：A 已定事实 / B 待答问题 / C 不接受答案 / D 必带纸面 | 现役操作工具；`config/facts.yaml` 登记为汇总视图，不是第二份数字真相 |
 
 ### C. 带日期的分析快照（5 个）——日期是快照标记，不是临时标记

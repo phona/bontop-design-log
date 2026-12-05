@@ -113,10 +113,10 @@
     },
     {
       "code": "reference_constraint_uncertain",
-      "count": 9,
+      "count": 5,
       "category": "envelope_approximation",
       "disposition": "accept",
-      "basis": "模型包络近似：10 条邻户图比例映射的参考梁位（±150mm、not_for_construction）按 §2.5 口径只提醒不判碰撞，reference_constraint_uncertain 对 confirmed 约束直接跳过、永不出 error；§2.5.1 现状为 2 条 inferred + 8 条 pending（2026-10-25 梁体修正：原 5 条中 2 条位置/归属存疑各有并存候选 + 新增 6 条候选；2026-12-03 业主裁定删除 ref_south_window_band_ld100 南侧窗带约束，11→10），beam_collision 规则休眠｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。",
+      "basis": "模型包络近似：自家原始结构图（抖家 2026-11-30）读出的 5 条参考梁位（±0.10m、not_for_construction、pending）按 §2.5 口径只提醒不判碰撞，reference_constraint_uncertain 对 confirmed 约束直接跳过、永不出 error；beam_collision 规则休眠｜2026-12-06 邻户图退役：原邻户图比例映射的参考约束（2026-10-25 梁体修正后 11 条，2026-12-03 删南侧窗带 11→10，2026-12-04 删厨房虚线梁候选 10→9）全部删除，换成自家图 5 条，count 按 verify:mep 实算 9→5；处置理由未放宽，详见 docs/mep-construction-guidance.md §2.5。",
       "owner": "量房（梁位实测）",
       "clearing_condition": "量房逐条实测梁底并转 confirmed 后由 beam_collision 接手硬判定；本项不要求提前清除，但 §5 的量房清单必须逐条拍照回填"
     },
@@ -175,11 +175,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 296,
+    "mep_total_warnings": 292,
     "mep_buckets": {
       "must_fix_before_briefing": 48,
       "survey_dependent": 114,
-      "envelope_approximation": 182
+      "envelope_approximation": 178
     },
     "electrical_total_warnings": 57,
     "electrical_by_disposition": {
@@ -192,7 +192,7 @@
   },
   "final_state": {
     "status": "open",
-    "lint": "verify:mep 48 errors / 296 warnings；2026-12-05 飘窗补光后，ceiling_clearance_unverified 50→57、penetration_door_clearance 28→35、bay_sill_crossing_declared 15→37；电气 0 error / 57 warnings。",
+    "lint": "verify:mep 48 errors / 292 warnings；2026-12-05 飘窗补光后，ceiling_clearance_unverified 50→57、penetration_door_clearance 28→35、bay_sill_crossing_declared 15→37；2026-12-06 邻户图退役，reference_constraint_uncertain 9→5（296→292）；电气 0 error / 57 warnings。",
     "tests": "tests/server/mep-guidance-baseline.test.ts 动态对账本文数与 docs/mep-construction-guidance.md §0/§6、docs/pending-site-data.md 表头口径",
     "disclaimer": "全部 route 仍为 preliminary/proposed/pending，非施工放线依据；DEC-2026-10-06-R1 新增 6 条 design_requirement 给排水需求路线、以及 2026-11-14 全带泵重画后的 condensate 五条支管（泵扬 2.70 + 1% 坡直达客卫固定候选点，R5 残留已关闭）同样不构成放线许可；本台账只记录「哪些 warning 可以带着走、哪些必须交底前清」，不构成任何放线许可"
   }

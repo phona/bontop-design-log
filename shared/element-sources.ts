@@ -58,7 +58,7 @@ export const ELEMENT_SOURCES = {
  *   HVAC `confirmed` → `confirmed`：有成交/裁定依据的确认（如 DEC-2026-10-04-R1 房间映射业主
  *                                 确认）。它对应 ElementState 的 confirmed——「有依据的确认」，
  *                                 而非电气的 measured（实测几何）/likely（未核实估计）。
- *   HVAC `inferred`  → `inferred` ：按邻户图、吊顶走向等示意，未经自家量房核实——与电气 inferred 同义。
+ *   HVAC `inferred`  → `inferred` ：按图纸示意、吊顶走向等推断，未经现场核实——与电气 inferred 同义。
  *   HVAC `pending`   → `pending`  ：明确待量房/厂家深化、未冻结——与电气 pending 同义。
  *
  * 之所以 confirmed 直接对应 confirmed：ElementState 词汇里 confirmed 的语义就是「有依据的裁定」，

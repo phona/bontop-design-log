@@ -403,7 +403,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
   bay_sill_crossing_declared: 37,
-  reference_constraint_uncertain: 9,
+  // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
+  reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   nonphysical_route: 13,
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。

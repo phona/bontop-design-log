@@ -1,6 +1,6 @@
 # 机电走线施工指导（水路 / 电路 / 中央空调，燃气除外）
 
-> 状态：**协调级 v1（2026-09-01）**。本文档把 `config/mep-hvac-coordination.yaml`（158 条走线；2026-09-07 补全普通插座/照明/专用回路实体走线，DEC-2026-09-07-057；2026-10-04 DEC-2026-10-04-R2 补外机供电 strong-ac-outdoor，72→73；2026-10-05 给排水 v1 补 5 条排水路线并改 water-kitchen-requirement 端点，73→78；2026-10-05 DEC-2026-10-05-R18 两台内机方向相反+下出风成组补 2 条送风路线，78→80；2026-10-06 DEC-2026-10-06-R1 给排水缺项兜底补 7 条给排水路线，80→87；2026-10-07 v1 水路估算：6 条给水 + 1 条排水 requirement 按推断锚点提升为 physical（uncertainty ±0.3m、construction_status 恒 pending），并新增 5 条 water-v1-* 正交干管路由（热水器→两卫冷/热/回水），87→133；DEC-2026-10-07-R15 删除 NP-4b 夜灯路线后当前为 132；2026-10-08 DEC-2026-10-08-W01 上下水按最佳实践推断落库：新建 water_entry / drain_riser_balcony 两个推断点位（坐标取自既有候选路线端点，一个数都没新造），15 条给排水路线端点由内联坐标改绑点位 id，新增净水器进水与阳台地漏两条路线——132→134，给排水点位 27→29；全部 status: inferred / construction_status: pending / not_for_construction，量房日升级 measured；2026-10-12~10-17 各批删改以 config 同名头部计数链为准，DEC-2026-10-17-R20 水电 review 落地删除 2 条旧位路线（strong-ded-fridge / strong-power-parent-child-parentbed-l，新位走线专项另画），130→128；同批走线专项为 7 个新点位补 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid），128→135；2026-10-23 DEC-2026-10-23-R03 客卫沉箱二次排水补 1 条需求路线，137→138；2026-10-27 DEC-2026-10-27-R01 书房删除床头开关，删 strong-light-bedrooms-parent-bed 路线，138→137；2026-11-27 PR #270 机器人泊位上下水补 2 条路线（water-robot-dock-supply / drain-robot-dock-to-riser），137→139）；2026-11-28 地插方案落地：删 3 条地插路由、加 1 条中心地插路由（139→137）与邻户原始结构图（`survey/neighbor_ys01_original_structure_2025-06.png`）读出的墙体类型合并成一份施工沟通底稿。
+> 状态：**协调级 v1（2026-09-01）**。本文档把 `config/mep-hvac-coordination.yaml`（158 条走线；2026-09-07 补全普通插座/照明/专用回路实体走线，DEC-2026-09-07-057；2026-10-04 DEC-2026-10-04-R2 补外机供电 strong-ac-outdoor，72→73；2026-10-05 给排水 v1 补 5 条排水路线并改 water-kitchen-requirement 端点，73→78；2026-10-05 DEC-2026-10-05-R18 两台内机方向相反+下出风成组补 2 条送风路线，78→80；2026-10-06 DEC-2026-10-06-R1 给排水缺项兜底补 7 条给排水路线，80→87；2026-10-07 v1 水路估算：6 条给水 + 1 条排水 requirement 按推断锚点提升为 physical（uncertainty ±0.3m、construction_status 恒 pending），并新增 5 条 water-v1-* 正交干管路由（热水器→两卫冷/热/回水），87→133；DEC-2026-10-07-R15 删除 NP-4b 夜灯路线后当前为 132；2026-10-08 DEC-2026-10-08-W01 上下水按最佳实践推断落库：新建 water_entry / drain_riser_balcony 两个推断点位（坐标取自既有候选路线端点，一个数都没新造），15 条给排水路线端点由内联坐标改绑点位 id，新增净水器进水与阳台地漏两条路线——132→134，给排水点位 27→29；全部 status: inferred / construction_status: pending / not_for_construction，量房日升级 measured；2026-10-12~10-17 各批删改以 config 同名头部计数链为准，DEC-2026-10-17-R20 水电 review 落地删除 2 条旧位路线（strong-ded-fridge / strong-power-parent-child-parentbed-l，新位走线专项另画），130→128；同批走线专项为 7 个新点位补 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid），128→135；2026-10-23 DEC-2026-10-23-R03 客卫沉箱二次排水补 1 条需求路线，137→138；2026-10-27 DEC-2026-10-27-R01 书房删除床头开关，删 strong-light-bedrooms-parent-bed 路线，138→137；2026-11-27 PR #270 机器人泊位上下水补 2 条路线（water-robot-dock-supply / drain-robot-dock-to-riser），137→139）；2026-11-28 地插方案落地：删 3 条地插路由、加 1 条中心地插路由（139→137）与邻户原始结构图读出的墙体类型合并成一份施工沟通底稿（该图 2026-12-06 退役删除，§2 已改按自家原始结构图）。
 > **不是施工放线依据**：所有坐标为协调值，穿墙点、梁位、立管、墙体类型均需交房量房后终核修正。配置驱动，修正只改 yaml，渲染与校验自动跟随。
 
 ## 0. 规模口径（与 config/facts.yaml 对账）
@@ -22,7 +22,7 @@
 >
 > - **A 区**（走廊满吊 / 门厅满吊 / 客厅北缘边吊 / 餐厅两条服务带 / 各房边吊，完成面 **2.50**）：强电 **2.55**、弱电 **2.60**、冷凝水 **2.65**、冷媒 **2.60**（冷媒取 2.60 而非 2.65 是梁硬约束所致，见 §3.3），上限 **≤2.75**；层间关系保持 强电 → 弱电 → 冷凝水 → 冷媒 → 送风 2.68 → 回风 2.72。
 > - **B 区**（厨房铝扣板 / 主卫铝扣板 / 客卫铝扣板，完成面 **2.65**，空腔仅 150mm）：进入该区的管路段 **≥2.70 且 ≤2.76**；不进 B 区的路线不动。
-> - **梁硬约束**：任一路由在 5 条参考梁约束带内必须 **≤ 该梁参考梁底 −0.05m**（南窗带 2.73→2.68、厨房北窗带 2.65→2.60、厨房局部梁头 2.56→2.51、主卫梁头 2.41→2.36、走廊服务带 2.65→2.60）。不能同时满足「高于完成面」与「低于梁底」时**优先改平面绕开梁带**（保持正交折线、不新增穿墙、不改吊顶范围、不新增路线），确实绕不开的保留原标高并逐条显式登记。
+> - **梁硬约束**：任一路由在参考梁投影内必须 **≤ 该梁参考梁底 −0.05m**（2026-12-06 起为自家图 5 条：厨房北侧梁 2.60→2.55、厨房南墙梁 2.72→2.67、主卧北带梁与儿童房南墙梁 2.50→2.45、走廊东口梁 2.63→2.58，见 §3.3 梁硬约束表）。不能同时满足「高于完成面」与「低于梁底」时**优先改平面绕开梁带**（保持正交折线、不新增穿墙、不改吊顶范围、不新增路线），确实绕不开的保留原标高并逐条显式登记。
 > - **配套口径修正（DEC 明文授权，写进 `shared/mep-hvac-lint.ts` 与本契约）**：`ceiling_clearance_unverified` / `c.mep_layer_below_drop_bottom` 的比较范围收窄为**吊顶承载层**（强电/弱电/冷媒/冷凝水/送风/回风），**走地给排水（water_supply 0.18 / drainage 0.10）退出比较**——地面管与吊顶完成面无可比性，原口径把地面管计入冲突、稀释真信号。
 >
 > **2026-11-30 阶段 2 几何重标对账减量 −18**：吊顶分区与 MEP 路线随参照墙中线双双位移（B4 重画 ceiling.yaml：客厅带 ceiling_living 由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]、厨房北带算厨房后 ceiling_kitchen 与厨房北墙柜体整条北移约 1.165m、客卫合并成一间、走廊/门厅/窗帘盒各带随房间新界重画；B2 路线随新几何落位），18 处低于完成面 hit 合法消失，实算 45→27，涉及路线 38→25、分区 16→14（curtain_box_study_south、ceiling_corridor、ceiling_main_corridor、ceiling_dining_north_band 退出涉及集合）；无路线增删改标高；双引擎一致（verify:facts 实算 27 处与 verify:mep survey_dependent 桶 ceiling_clearance_unverified ×27）；DEC 体系已退役、无新 DEC 编号，授权为本次几何重标本身（业主三方量房 + 2026-11-29/30 裁定进仓）。契约 registered_conflicts 已同批同步 45→27（见 config/facts.yaml 本契约注释链）——**这是登记基数同步，不是消音**：severity/tolerance/三方对账结构一字未动，机器实算仍是唯一裁判。
@@ -38,31 +38,44 @@
   > 口径：现行 route 级穿墙声明写在 `config/mep-hvac-coordination.yaml` 每条 route 的 `penetration` 数组里，合计 **173 条声明、落在 72 个不同孔位**（同一墙同一坐标由多条路线共用一孔，如 w_strip_east(4.2,4.6) 多管同孔；2026-11-08 issue #98 第五阶段 S3 按实测修订——本行旧数「40 条声明 / 21 个孔位」为 stale 旧值，机器计数契约在 `tests/server/penetration-derivation.test.ts`；2026-11-14 全带泵重画：60→61（condensate-parent 新穿 w_st_north 1 条），孔位仍 33——旧主卧孔 w_mbath_south@2.300,2.860 随旧路由消失、新 parent 孔 w_st_north@5.400,5.550 补入、新主卧孔与 strong-ac-master 等共用 w_strip_east@4.200,4.600；2026-11-16 强电关系化：61→62（strong-light-child 补 w_strip_east 穿墙声明 1 条），孔位仍 33；2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，冷腿 z=2.76→2.61 后三处穿墙点与热腿分孔（w_gbath_east/w_gbath_west/w_mbath_east 各 +1），孔位 33→36；声明仍 62；2026-11-26/27 量房回填 PR #270：62→87（+34/−9），孔位 36→48；2026-11-27 自家设计走一轮：87→103（+18/−2：新墙 w_gbath_south_entry 17 条 + condensate-child@w_nw_south 1 条 − supply-air-child 2 条随儿童房送风支管改道删除），孔位 48→55（新墙 6 孔 + w_gbath_west_open_vanity@5.690,3.840 + w_nw_south@4.400,3.750 − w_nw_south@3.700,3.750 随旧路由消失）；2026-11-28 9 条拍板实施（A2/A3）：103→99（删 4 条：冰箱专线改地面开槽删 strong-ded-fridge-living@w_gbath_south/@w_gbath_east/@w_gbath_south_entry，弱电备用线改走主卧入户门删 weak-master@w_mb_east），孔位 55→54（只少 w_mb_east@4.160,6.300 一孔——该孔仅弱电备用线一家声明；冰箱 3 孔均与他路共用：w_gbath_south@7.450,3.640、w_gbath_east@7.500,3.300、w_gbath_south_entry@7.450,4.040 仍在）；2026-11-28 家具/走线委托实施：声明 99 不变（strong-power-child 穿墙声明由 w_strip_east 改 w_nw_south，一出一入），孔位 54→53（只少 w_strip_east@4.160,4.000 一孔——该孔仅儿童房书桌插座旧垫层路由一家声明，随改走吊顶消失；新穿点 w_nw_south@4.350,3.750 与 strong-ac-child / refrigerant-child 同孔，+0）。其中 99 条 at 可由「路线折线 ∩ 墙段」唯一交点派生（≤1e-9 恒等实证），S3 起已删字面 at、由 `shared/mep-hvac-lint.ts` 派生；48 条保留手写 at（见测试文件 KEPT_48 头注）；155 条 height（套管标高设计值）与 note（现场依赖语义）全部保留。2026-11-30 阶段 3.9 MEP 跟随重标：99→144（+56 条重标新穿墙声明 −11 条孤儿/删除墙声明），孔位 53→76；每条新穿点由墙线解算派生或按新墙端点改挂，删除清单与派生表见 `tmp/capture/mepfix/report.md` 与测试 DERIVED_95/KEPT_49。2026-12-02 外机迁移：声明总数仍 147、孔位仍 80（refrigerant-trunk 的 w_kit_balc_door 穿点声明替换为 w_kit_west，旧门头孔移除、新外机侧孔补入）；起点改新外机东侧接管点 (6.917,−0.75)，室外升至 2.70m 后正交穿 w_kit_west (7.4005,−0.75)（以上为 2026-12-02 旧坐标，现已由 provisional z=-0.8275 取代），随后沿 x=7.45 南下。此前阳台门绕行口径作废。2026-12-03 MEP 实施：声明 149→148、孔位 81→74——热水器改西墙锚后，两卫热水/回水改穿 w_kit_west、w_balc_south、w_gbath_west、w_mbath_east，旧 w_vrv_east/南墙/门洞占位声明删除；电器柜 rough-in 新增 w_kit_south 声明。2026-12-03 客卫台盆移东墙：删除 drain-gbath-vanity-to-riser@w_gbath_south_entry 一条声明与一个孔位，声明 148→147、孔位 74→73。2026-12-03 客卫淋浴缩小：冷水口穿孔由 z=2.60 移至 z=2.15 后与既有孔位合并，孔位 73→72；2026-12-03 走线重标校对：axis_living_south_z555 5.455→5.51，strong-power-parent-child-guest-west@w_be_west 手写 at.z 随折点派生交点 5.455→5.51，该穿点不再与既有孔重合，孔位 72→73、门头穿梁 23→22。2026-12-04 主卧假梁北移贴墙：机位/风口/插座同轴西移、d_mb 洞口重标为 z[4.2425,5.1425]，condensate-master 新穿点 w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（声明仍 147、孔位仍同墙同点去重）；12-03 因 w_be_west@5.51 独立成孔的 strong-power-parent-child-guest-west 手写 at 回退与他路同孔，孔位 73→72、门头穿梁 22→28（均过门头穿梁、survey_dependent）。2026-12-04 厨房电气/MEP 改造：洗碗机/机器人改 shaft_entry 垫层专线，删 4 条旧穿墙声明；新增微蒸烤/烟机/燃气报警三条吊顶专线，各补 3 条声明；另为洗碗机/机器人/净水器三条垫层线补口袋门洞口地面过线声明 3 条，声明 147→155。新增吊顶穿点均与既有走廊轴及 x=8.6 门楝孔重合；两条洞口地面过线声明也与既有孔位重合，孔位仍 72。2026-12-04 客厅/走廊/玄关筒灯布点：新增西/东边吊供电路由各1条穿墙声明，花园开关改走垫层后保留 w_cent_south/w_foyer_outer_east 2条，入口基础路由撤销 w_cent_south 1条；当前声明159、孔位70。2026-12-05 迭代 balcony-basin：声明 159→161（water-balcony-basin@w_kit_west 与 water-balcony 同孔 +0，drain-balcony-basin-to-riser@w_balc_south 新孔），孔位 70→71。2026-12-05 飘窗补光：厨房/主卧/主卫照明路由新增穿墙声明，声明 161→173、孔位 71→72。`design-datum.yaml` 是 2026-09-01 v1 留档（15 条），**不是现行清点工具**，两套都以量房实测终核。
 - 权威几何：`config/layout/model-geometry.yaml`；吊顶通道：`config/model/envelope/ceiling.yaml`；走线：`config/mep-hvac-coordination.yaml`（每条 route 的 reason 字段含逐条说明）。
 
-## 2. 墙体类型参考图 v1（邻户图比例映射）
+## 2. 墙体类型参考（自家原始结构图，2026-12-06 起）
 
-读图口径：实心黑填充 = 剪力墙/结构柱；空心双线 = 填充墙；带 LD/LH/LW 标注的多线 = 窗带/幕墙。邻户图东西向尺寸链 16.65m 与模型 15.85m 有差，**只能做轴线级映射，不能坐标级映射**；交房后以物业结构图 + 钢筋探测仪终核。
+来源：`survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf` 第 1 页「原始结构图」（抖家 2026-11-30 出图，业主确认是自家图）。读图口径：**斜线填充 = 剪力墙/混凝土墙，只画双线 = 砌体墙**；图为南朝上，位置按尺寸链标定到量房参照系（残差 ±2/±7mm），墙线与量房参照多数差 ≤15mm，五处差 40–55mm（厨房西墙、客卫西墙、主卧东墙、书房东墙、门厅东墙）。本节是**图纸读数**，未经现场或物业结构图确认；终核办法是找物业要结构图，或现场敲击加钢筋探测仪。2026-12-06 之前本节是邻户同户型图的比例映射，业主裁定退役，下表按自家图重判。「现有穿点」= `config/mep-hvac-coordination.yaml` 各路线对该墙的穿墙声明条数。
 
-### 2.1 判读为剪力墙/结构（参考置信：高）——打孔开槽按承重墙工艺
+### 2.1 自家图斜线填充（剪力墙/混凝土墙）——打孔开槽按承重墙工艺，钻孔前必须探测钢筋
 
-| 墙 id | 位置 | 与本方案的关系 |
-|---|---|---|
-| w_mb_east | x=4.2 南段（主卧东/父母房西） | condensate-parent 贴此墙东侧南下（不穿）；下引点位优先避开 |
-| w_strip_east | x=4.2 北段（套间条带东） | ⚠️ 三管同孔穿点 (4.2,4.6) 在此墙（冷媒/电源/弱电进主卧檐口）——钻孔前必须探测钢筋 |
-| w_mbath_east | x=2.6（主卫东/西北卧西） | 无穿越；置信中（图上黑段与 2.6 轴线粗对） |
-| w_foyer_east | 门厅东（配电箱墙） | 模型注释已标承重，与图一致；强电箱/弱电箱挂此墙 |
-| w_be_north | 书房北（邻电梯厅） | 无穿越，禁入侧 |
-| w_east_upper | 东外框 | 无穿越 |
+| 墙 id | 位置 | 模型 `structure` | 现有穿点 | 备注 |
+|---|---|---|---|---|
+| w_ent_west | 厨房东墙 | 未标 | 2 | |
+| w_blk_north | 入户花园北墙脚段 | 未标 | 1 | |
+| w_cent_south | 门厅东墙（配电箱墙） | shear / inferred | 1 | 强电箱、弱电箱所在墙，箱在墙的哪一侧待现场定；自家图与量房参照的墙线差约 40mm |
+| w_be_north_west / w_be_north | 书房北（邻电梯厅） | shear / inferred | 0 | 禁入侧 |
+| w_east_upper | 东外框 | shear / inferred | 0 | |
+| w_mb_east | 主卧东墙 | shear / inferred | 0 | 下引点位优先避开；自家图与量房参照的墙线差约 50mm |
+| w_mbath_east | 主卫东墙 | shear / inferred | 4 | |
+| w_be_west | 书房西墙 | 未标 | 9 | 旧表按邻户图记为填充墙、门洞旁有结构柱；自家图整道填充，按剪力墙工艺执行 |
+| w_st_east / w_st_east_thick | 书房东墙（客厅西墙） | 未标 | 3 | 旧表「图上分辨度不足，暂记填充墙待核」；自家图墙线差约 50mm、墙厚 150 对量房 225 |
+| w_liv_east_s | 客厅东南角墙 | 未标 | 1 | 同上 |
+| w_nw_south | 儿童房南墙 | 未标 | 6 | 旧表按邻户图记为填充墙 |
+| w_balc_west | 生活阳台西墙 | 未标 | 1 | |
+| w_balc_south | 生活阳台与客卫之间的墙（客卫北窗所在） | 未标 | 7 | 阳台洗手盆、洗衣机接客卫立管的穿点都在此 |
+| w_gbath_east | 客卫东墙 | 未标 | 14 | 旧表按邻户图记为填充墙 |
+| w_kit_south | 厨房南墙 | 未标 | 17 | 厨房与餐厨之间推拉门洞两侧 |
+| w_be_south | 东南客房南墙 | 未标 | 0 | |
 
-### 2.2 判读为填充墙（参考置信：中）——开槽相对自由
+> 「未标」= 模型 `structure` 尚未声明剪力墙，`verify:mep` 因此不对这些穿点报 `shear_wall_penetration`。上表 12 道未标墙合计 61 个穿点；回填 `structure: shear` 后警告会成批出现，须与走线重排同批做，不在本次改动范围内。
 
-| 墙 id | 位置 | 备注 |
-|---|---|---|
-| w_vrv_east / w_kit_west | x=7.2 链（厨房西墙北段 / 生活阳台东共墙南段） | 两段均为现存实体墙；冷媒主干、水电穿厨房西墙均在此链，约束最小 |
-| w_nw_south | z=4.3（儿童房南） | 穿点 x=4.35 距门洞仅 0.20m，量房重点复核 |
-| w_st_north | z=5.55（书房北/走廊南） | 三管穿点 x=5.5 |
-| w_be_west | x=13.4（书房西） | 主体填充墙，门洞旁有结构柱；过门头穿点 (13.4,5.9)/(13.4,6.29) 避开柱位 |
-| w_gbath_south / w_gbath_east* | 客卫南/东 | 给水沿门洞区间低位通过，非穿孔 |
-| w_st_east / w_liv_east / w_ent_west | 书房东/客厅东/入户花园西 | 图上分辨度不足，暂记填充墙待核 |
+### 2.2 自家图未填充（砌体墙）——开槽相对自由，仍须现场敲击复核
+
+| 墙 id | 位置 | 现有穿点 | 备注 |
+|---|---|---|---|
+| w_kit_west | 厨房西墙 | 7 | **两边说法矛盾**：量房方记「结构」，自家图未填充。热水器 5 个拆改孔和冷媒主管穿墙都在这面墙，现场确认前不得按砌体墙开孔；墙线差约 40mm |
+| w_vrv_east | 厨房西墙南段 / 阳台东墙 | 0 | |
+| w_kit_balc_door | 厨房与阳台门洞段 | 0 | |
+| w_ent_south_w | 入户门墙 | 0 | |
+| w_mbath_south | 主卫南墙 | 5 | 模型登记为新建隔墙（inferred）；量房参照与自家图都画成现有墙，口径待统一 |
+| w_gbath_west | 客卫西墙（儿童房东墙） | 5 | 自家图与量房参照的墙线差约 50mm |
+| w_part_a / w_part_b / w_st_partition | 三道待拆隔墙 | 41 | 拆改层已登记拆除，穿点随拆除作废 |
 
 ### 2.3 幕墙/窗带（禁挂、禁穿孔、禁开槽）
 
@@ -72,41 +85,35 @@ w_mb_south / w_st_south / w_liv_south / w_be_south（南面全链）、w_west_*�
 
 w_mbath_south（2026-08-25 台盆外移条带新建墙，给水穿点 x=0.575、冷凝水穿点 x=2.3 在此墙；2026-11-08 按实测修订——原文 x=0.26 / x=2.0 已 stale，给水穿点经 2026-10-06-R1 修正至 0.575（water-master-bath note 在案），冷凝水现值 2.30（condensate-master note 在案））——新建轻体墙开槽最自由，但要在砌筑时预埋线管/套管，不要砌完再剔。
 
-## 2.5 梁位参考图 v1（邻户图比例映射）
+## 2.5 梁位参考（自家原始结构图）
 
-读图口径：图例中虚线 = 梁线；每个房间中央的 **+2830 = 结构板底标高**（与我们模型层高 2.8m 一致）；梁旁的 LD/LH 数字 = **板底下挂深度（mm）**，即 **梁底标高 ≈ 2.83 − 下挂/1000**。下挂 750/760 这类大数值更可能是窗洞口高度而非梁，不计入梁位。全部条目为轴线级映射，`verify:mep` 中以 `reference_constraint_uncertain` warning 形式常驻提醒，**不得据此开孔或穿梁**。
+读图口径：两条虚线夹 LW/LH 标注 = 梁（LW 梁宽、LH 梁高，毫米），梁底 = 该处板底 − 梁高；不带的单条虚线是低顶区/飘窗边线，不计梁位。图上共 4 处 LW/LH 标注，主卧那条分宽 410、宽 200 两段登记，共 5 条，全部 `pending`；`verify:mep` 中以 `reference_constraint_uncertain` warning 常驻提醒，**不得据此开孔或穿梁**。
 
-### 2.5.1 已录入 config/hvac.yaml 的 10 条（lint 自动校验）
+### 2.5.1 已录入 config/hvac.yaml 的 5 条（lint 自动校验）
 
 | id | 图上标注 | 梁底参考 | 范围（模型坐标） | 影响 |
 |---|---|---|---|---|
-| ref_kitchen_north_ld180 | 厨房北窗带 LD:180 | 2.65m | x[7.7,10.8] z[-0.15,0.25] | 影响冷媒主管转入与冷凝水坡度 |
-| ref_kitchen_local_beam_head | LH:270/LW:210 | 2.56m | x[9.0,9.4] z[1.5,2.1] | 厨房局部梁头，阻断北侧服务带横绕；**位置存疑**（2026-10-25：LH:270/LW:210 文字约在 (9.10,3.24)，与本范围差约 1.4m；并存候选 ref_kitchen_dashed_beam_candidate 已于 2026-12-04 业主裁定删除，本条为厨房唯一梁头待核项） |
-| ref_master_bath_local_beam_head | LH:420/LW:400 | 2.41m | x[1.2,1.9] z[3.5,4.1] | 主卫梁头；冷凝水穿点 x=2.0 已贴其东缘避让；**归属存疑**（2026-10-25：LH:420/LW:400 文字约在 (1.44,5.27) 不在本范围，LH:250 文字约在 (1.44,3.90) 正落本范围，与 ref_master_bath_lh250_candidate 并存） |
-| ref_master_bath_lh250_candidate | LH:250 | 2.58m | x[1.2,1.9] z[3.10,3.50] | 主卫 LH:250 梁头候选（同一足印的两种底沉读法，非两个独立梁头） |
-| ref_master_bath_lh420_candidate | LH:420/LW:400 | 2.41m | x[1.2,1.9] z[4.32,4.72] | 主卫 LH:420 文字所在处候选梁头；若为真，按 2.41m 复核该处贴顶段 |
-| ref_corridor_service_band | 走廊浅梁组 | 2.65m | x[6.9,7.5] z[3.6,8.0] | 主干/分支汇集区，偏差影响所有入房转弯；原 5 条中证据最弱（无单条 LH/LW 标签），定线前不得引用作梁底依据 |
-| ref_child_guest_bath_north_beam_candidate | LH:400/LW:200 | 2.43m | x[4.4,4.8] z[4.43,4.83] | 儿童房/客卫北侧梁头候选，紧邻儿童房穿点 x=4.35 墙面，量房优先核这条 |
-| ref_north_window_band_ld150_candidate | 北侧窗带 LD:150 | 2.68m | x[6.3,6.7] z[0.17,0.57] | 北侧窗带浅梁候选，可能影响主管转入与吊顶净空 |
-| ref_north_window_band_ld100_candidate | 北侧窗带 LD:100 | 2.73m | x[3.5,3.9] z[1.28,1.68] | 北侧窗带浅梁候选，可能影响主管转入与吊顶净空 |
+| ref_beam_kitchen_north | LW:200 LH:300 | 2.60m（业主实测） | x[5.86,9.95] z[−0.28,−0.08] | 冷媒主管（标高 2.70）与 8 条强电路线在梁投影内高于梁底；现场定梁底与开发商预留孔位后须过孔或降到梁底以下 |
+| ref_beam_kitchen_south | LW:210 LH:180 | 2.72m | x[7.46,10.21] z[1.37,1.58] | 厨房与餐厨之间推拉门洞上方 |
+| ref_beam_master_bedroom_west | LW:410 LH:400 | 2.50m | x[1.12,2.60] z[3.86,4.27] | 与业主实测主卧梁底 2.50 一致 |
+| ref_beam_child_south | LW:200 LH:400 | 2.50m | x[2.60,5.63] z[3.86,4.06] | 儿童房内机接口的冷媒、送回风、电源及 5 条电气路线在梁投影内高于梁底；内机是否压梁须现场确认 |
+| ref_beam_corridor_east | LW:220 LH:270 | 2.63m | x[7.24,7.46] z[4.27,5.47] | 业主实测「走廊梁近端」梁底 2.545，低 0.085m，是否同一根梁待现场确认 |
 
-> 状态口径（2026-10-06 与 `config/hvac.yaml` 对齐；2026-10-25 梁体修正后 11 条，2026-12-03 删 `ref_south_window_band_ld100` 后 10 条，2026-12-04 删 `ref_kitchen_dashed_beam_candidate` 后 9 条）：**2 条 `inferred`**（`ref_kitchen_north_ld180` / `ref_corridor_service_band`）+ **7 条 `pending`**（原 2 条 `ref_kitchen_local_beam_head` / `ref_master_bath_local_beam_head`，位置/归属存疑；并存候选 `ref_master_bath_lh250_candidate` / `ref_master_bath_lh420_candidate` / `ref_child_guest_bath_north_beam_candidate` / `ref_north_window_band_ld150_candidate` / `ref_north_window_band_ld100_candidate`）。**均未 confirmed**，`beam_collision` 规则因此休眠（见 §6），9 条都只以 `reference_constraint_uncertain` warning 形式常驻提醒；量房逐条实测后按 §6 的墙/约束 confirmed 口径升级。**删除沿革**：① `ref_south_window_band_ld100`（南侧窗带 LD:100，x[1.8,15.2] z[9.65,9.95]，梁底 2.73m）系邻户原始结构图比例映射推断、量房未逐条复核，2026-12-03 业主裁定删除；引用它的 5 处 `constraint_refs` 与 `beam_curtain_wall_shallow_band` 的 `neighbor_ref` 指针同步收窄。② `ref_kitchen_dashed_beam_candidate`（厨房虚线梁对，x[7.37,10.15] z[2.48,2.66]，梁底 2.56m）与 `ref_kitchen_local_beam_head` 为同一 LH:270/LW:210 标签的两种读法，图上未见自家对应梁实体、量房未复核，2026-12-04 业主裁定删除；`beam_kitchen_local_head` 的 `neighbor_ref` 收窄为本条、`line.z2` 由 2.66 收回自身原登记 2.10。
+> 状态口径（2026-12-06 邻户图退役）：5 条全部 `pending`，无 `confirmed`，`beam_collision` 规则因此休眠（见 §6）。现场逐条实测后要升级 `confirmed`，须先放开 `HvacReferenceConstraintSchema` 的 status（现只收 inferred/pending）。
 >
-> **z 标定口径（2026-10-25 Framework B，重要）**：邻户图的**竖向尺寸链相对平面主体被压缩约 11–13%**（链自报 10030mm 仅跨 orig y 1410px，而平面主体厨房北墙北脸 orig y 976–978 至客厅南墙北脸 orig y 2520 跨 1543px 对应 9.80m），直接按链读数会把所有 z 系统性读小。本表 z 值一律按平面主体两要素标定——厨房北墙北脸 pdf_y 325.8 ↔ z 0.00、客厅南墙北脸 pdf_y 840.0 ↔ z 9.80（52.469 pt/m，300dpi 下 orig_y = 977.4 + 157.4×z）。
+> **删除沿革**（业主裁定，删的都是邻户同户型图的比例映射）：2026-12-03 删 `ref_south_window_band_ld100`；2026-12-04 删 `ref_kitchen_dashed_beam_candidate`；2026-12-06 其余 9 条全部删除，对应关系——`ref_kitchen_north_ld180` → `ref_beam_kitchen_north`；`ref_master_bath_local_beam_head` / `ref_master_bath_lh250_candidate` / `ref_master_bath_lh420_candidate` 三个候选 → `ref_beam_master_bedroom_west`（同一条 410×400 梁的误读）；`ref_corridor_service_band` → `ref_beam_corridor_east`（走廊东口一根梁，不再是 z 3.6–8.0 的整条带）；`ref_child_guest_bath_north_beam_candidate` → `ref_beam_child_south`；`ref_kitchen_local_beam_head`、`ref_north_window_band_ld150_candidate`、`ref_north_window_band_ld100_candidate` 在自家图上无对应梁，直接删除。路线的 `constraint_refs` 同日按「平面投影落在梁投影内即受该梁复核约束」重挂。
 >
-> **R01 墙线已按本口径落模并经独立复测**：`DEC-2026-10-25-R01` 第二个 commit（3564c0d）已按本体标定重算，独立像素复测结果——南墙薄段北脸实测 z≈2.94（模型 3.00）、厚块实测 z[2.68,3.28]×x[10.75,11.63]（模型注记 z[2.72,3.25]×x[10.81,11.59]）、中竖墙实测 z[2.72,4.84] 西脸 x≈12.70（模型 12.77 / z[2.72,4.82]），主项偏差均 ≤0.07m。**唯一待核**：北厚墙模型线 4.82 注释写“北脸”，但实测墙带为 z[4.54,4.79]——4.82 实际贴近南脸（差 0.03m）、距北脸 0.28m，属取面标注不一致而非系统误差，量房时一并核该取哪个面。
+> **本节旧文删除清单**（铁律第 5 条）：① 旧读图口径（实心黑=剪力墙、邻户图 16.65m 尺寸链只能做轴线级映射、板底 +2830 与 LD 下挂换算）；② 旧 §2.1 六行、§2.2 六行的逐墙判读及路由注记（穿点 x=4.35 距门洞 0.20m、三管穿点 x=5.5、门洞旁结构柱、配电箱墙等，坐标与墙 id 多已随 2026-11-30 重标失效）。其中被自家图推翻的分类：`w_nw_south`、`w_be_west`、`w_st_east`、`w_liv_east`、`w_ent_west`、`w_gbath_east` 旧记填充墙或待核，自家图斜线填充；`w_strip_east` 旧记剪力墙，量房参照已改为新砌门垛墙。③ 旧 §2.5.1 的 9 行约束表与「2 条 inferred + 7 条 pending」口径；④ z 标定口径（邻户图竖向尺寸链压缩 11–13%、52.469 pt/m）与 R01 墙线像素复测段；⑤ §2.5.2 的主卫 LH:250 / LH:420 梁头、儿童房/客卫北 LH:400/LW:200、玄关 LH:710 等候选判读。§2.3、§2.4 原文未动；§2.5.3 只把书房门头那句的旧参考梁底改成退役说明。
 
-### 2.5.2 图上可见的候选（2026-10-25 梁体修正后，LH:250 / LH:420 / LH:400/LW:200 / LD:150 / LD:100 均已录入 config 为 pending 候选）
+### 2.5.2 自家图上未标截面的线与现场要补量的梁
 
-- **主卫 LH:250**（竖向虚线，约 x≈1.0 一线）→ 已录入 `ref_master_bath_lh250_candidate`（pending，梁底 2.58m），影响主卫冷凝水/给水贴顶段；也可能是沉箱构造线，待量房拍照判读后定 2.41 还是 2.58；
-- **主卫 LH:420/LW:400**（约 (1.44,5.27)）→ 已录入 `ref_master_bath_lh420_candidate`（pending，梁底 2.41m）；量房时核该处是否另有一条 LH:420 梁头；
-- **儿童房/客卫北 LH:400/LW:200**（约 x≈4.0 一线）→ 已录入 `ref_child_guest_bath_north_beam_candidate`（pending，梁底 2.43m），紧邻儿童房穿点 x=4.35 所在墙面，**量房时优先核这条**；
-- 玄关区 LH:710、各房间南向 LH:750/760 + LW:1160/1380——按窗洞口判读，不计梁位。
+- 厨房内 z≈−0.08 的单条虚线是厨房北侧梁的南边缘（阳台段才标 LW/LH），已并入 `ref_beam_kitchen_north`；
+- 飘窗边线（儿童房北 z≈1.12、客房南 z≈7.38、主卧南 z≈8.22、主卧西 x≈1.12）无 LW/LH，不计梁位；
+- 业主照片里见过的「主卧两垂直梁」「走廊远端梁」在自家图上没有标注——现场逐根补量梁底、梁宽、端点。
 
 ### 2.5.3 硬规则
 
-管线不得穿梁（梁底受力筋密集，规范禁止梁上开洞钻孔，严于剪力墙开槽）；走线空间 = 梁底以下；绕梁优先，实测梁底低于参考值时下调穿点或改路。书房过门头穿点 2.45–2.55m 即按"门洞顶 2.1m 与参考梁底 2.65m 之间窗口"设定，梁底实测偏低则整条改路。
-
+管线不得穿梁（梁底受力筋密集，规范禁止梁上开洞钻孔，严于剪力墙开槽）；走线空间 = 梁底以下；绕梁优先，实测梁底低于参考值时下调穿点或改路。书房过门头穿点 2.45–2.55m 原按「门洞顶 2.1m 与邻户图参考梁底 2.65m 之间窗口」设定（该图 2026-12-06 退役，自家图在书房门头未标梁），梁底现场实测前不得开钻，实测偏低则整条改路。
 ## 3. 规格与依据（三档置信度）
 
 
@@ -161,14 +168,17 @@ w_mbath_south（2026-08-25 台盆外移条带新建墙，给水穿点 x=0.575、
 
 分区上限：A 区 ≤**2.75**（轻钢龙骨+板材占用后）；B 区 ≤**2.75**（同 A 区；旧口径 2.76 已废止）。
 
-**梁硬约束（与 §2.5.1 的 10 条参考梁对应，上限 = 参考梁底 −0.05m）**：
+**梁硬约束（与 §2.5.1 的 5 条参考梁对应，上限 = 参考梁底 −0.05m）**：
 
-| 参考梁 | 参考梁底 | 带内上限 | 本轮处置 |
+| 参考梁 | 参考梁底 | 带内上限 | 现状（2026-12-06 按现行走线实算，梁位现场确认后复判） |
 |---|---:|---:|---|
-| ref_kitchen_north_ld180（x[7.7,10.8] z[-0.15,0.25]） | 2.65 | 2.60 | 无路线进入该带 |
-| ref_kitchen_local_beam_head（x[9.0,9.4] z[1.5,2.1]） | 2.56 | 2.51 | **绕梁改道**：`strong-light-kitchen` / `strong-ded-dishwasher` 原 x=9.0 竖段贴梁头西缘，与厨房铝扣板 ≥2.70 无解，改沿服务带边缘西折至 x=8.6 正交下行后东折到位 |
-| ref_master_bath_local_beam_head（x[1.2,1.9] z[3.5,4.1]） | 2.41 | 2.36 | `strong-power-mbath-service` 的 x=1.5 竖段压至 **2.35**（该段无吊顶、无完成面下限，按梁约束取值而非"压标高糊过去"） |
-| ref_corridor_service_band（x[6.9,7.5] z[3.6,8.0]） | 2.65 | 2.60 | 主干/分支带内全部 ≤2.60（强电 2.55、弱电/冷媒 2.60）；`condensate-living` / `condensate-dining` **绕不开**——末端立管接点 (6.70,3.70) 固定、客卫吊顶区除北缘开放边外四面有墙，重力管不得上弯，无法同时满足「梁带内 ≤2.60」与「客卫段 ≥2.70」，按 DEC「确实绕不开的保留原标高」保留原值并列为显式残留（量房实测梁底后复判） |
+| ref_beam_kitchen_north（x[5.86,9.95] z[−0.28,−0.08]） | 2.60 | 2.55 | 冷媒主管（2.70）与 8 条强电路线（含外机供电）在梁投影内高于上限；现场定梁底与开发商预留孔位后须过孔或降到上限以下 |
+| ref_beam_kitchen_south（x[7.46,10.21] z[1.37,1.58]） | 2.72 | 2.67 | 无路线高于上限 |
+| ref_beam_master_bedroom_west（x[1.12,2.60] z[3.86,4.27]） | 2.50 | 2.45 | `strong-power-mbath-service` 在梁投影内高于上限 |
+| ref_beam_child_south（x[2.60,5.63] z[3.86,4.06]） | 2.50 | 2.45 | 儿童房内机接口的冷媒、送回风、电源及 5 条电气路线在梁投影内高于上限 |
+| ref_beam_corridor_east（x[7.24,7.46] z[4.27,5.47]） | 2.63 | 2.58 | 只在走廊东口一小段：弱电 3 条（weak-main-living / weak-gateway / weak-ap-master）按现行包络高于梁底；冷媒主管与各支路 2.60 贴梁底通过，余量 0.03m，不足 0.05m 净距；冷凝水候选路线不参与碰撞判定 |
+
+> 2026-12-06 邻户图退役前，上表是邻户图比例映射的 4 条约束（厨房北窗带 2.65、厨房梁头 2.56、主卫梁头 2.41、走廊服务带 2.65），上表三层标高备注里的「梁带内 ≤2.60」即按走廊服务带 2.65−0.05 定的旧口径。现行 5 条的上限各不相同，以本表「带内上限」为准；标高取值本身未改，待现场定梁底后复判。
 
 **A→B 升位做法**：进入厨卫铝扣板的路线不在梁带内直接换标高——统一在**服务带内设竖向升降段**（同一 x/z 两点、只改 y，模型既有竖向做法），或在**不带梁的服务带水平段**上完成升位，确保梁带内段落始终 ≤2.60、厨卫段落整体 ≥2.70。
 
@@ -219,7 +229,7 @@ w_mbath_south（2026-08-25 台盆外移条带新建墙，给水穿点 x=0.575、
 
 1. 玻璃幕墙/窗带墙体：禁止挂点、打孔、开槽（项目铁律）。
 2. 判读为剪力墙的墙面（§2.1）：禁止横槽；竖槽前先钢筋探测仪扫筋；φ16 单回路浅槽 + 40mm 薄底盒为上限；装不下就把点位挪到填充墙。
-3. 三管同孔区（w_strip_east z=4.6、w_st_north x=5.5、w_nw_south x=4.35、w_be_west 过门头）：钻孔分散排列，禁止并排大孔；过门头穿点 2.45–2.55m 位于门洞顶 2.1m 与参考梁底 2.65m 之间，量房实测梁底后方可开钻。
+3. 三管同孔区（w_strip_east z=4.6、w_st_north x=5.5、w_nw_south x=4.35、w_be_west 过门头）：钻孔分散排列，禁止并排大孔；过门头穿点 2.45–2.55m 原按门洞顶 2.1m 与邻户图参考梁底 2.65m 之间设定（该图 2026-12-06 退役，自家图在此未标梁），量房实测梁底后方可开钻。
 4. 重力管全程保坡，冷凝水禁止上弯、禁止直插地漏（要有存水弯/间接排水，最终接入点现场定）。
 5. 新建隔墙（§2.4）砌筑时预埋套管，不后剔。
 
@@ -276,7 +286,7 @@ npm run typecheck
 |---|---:|---|
 |   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 48）   | 48 | route_overlap 44 + suppressed_wall_crossing 2 + unsupported_span 1 + mep_endpoint_service_conflict 1（2026-12-04 主卫南墙回退后实算；主卫换位/南墙回退使 route_overlap +1、unsupported_span -1） |
  |   MEP survey_dependent（量房后自然消/复判）   | 114 | ceiling_clearance_unverified 57 + penetration_door_clearance 35 + route_insulation_unverified 7 + inline_endpoint_without_point_anchor 5 + shear_wall_penetration 5 + shear_wall_parallel_route 5（2026-12-05 飘窗补光后实算） |
- |   MEP envelope_approximation（模型包络近似/非物理需求）   | 182 | route_overlap 81 + route_clearance_unverified 25 + route_overlap_declared_trunk 14 + nonphysical_route 13 + reference_constraint_uncertain 9 + bay_sill_crossing_declared 37 + route_not_orthogonal 1 + supply_return_overlap 1 + unsupported_span 1（2026-12-05 飘窗补光后实算） |
+ |   MEP envelope_approximation（模型包络近似/非物理需求）   | 178 | route_overlap 81 + route_clearance_unverified 25 + route_overlap_declared_trunk 14 + nonphysical_route 13 + reference_constraint_uncertain 5 + bay_sill_crossing_declared 37 + route_not_orthogonal 1 + supply_return_overlap 1 + unsupported_span 1（2026-12-06 邻户图退役后实算：参考梁约束 9→5） |
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
 >
 > **DEC-2026-10-17-R20 走线专项增量**：为 R20 批次 7 个新点位落地 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid，128→135），**must_fix 桶 166 逐 code 零增量**；增量全部落在允许的 survey/envelope 桶（survey +5、envelope +3，逐 code 见两行明细内注）——新路线自身不带任何交底前必清项，穿墙/共孔/贴干线均以声明通道表达。

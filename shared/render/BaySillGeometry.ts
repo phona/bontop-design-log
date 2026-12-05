@@ -169,7 +169,7 @@ export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: Resolv
   }
   const source = orderedSegments(refs);
   // 上飘窗收敛到户型内部：窗台/窗带位于幕墙内侧，从墙线向所属房间一侧延伸 depth，
-  // 绝不凸出建筑外轮廓（依据 survey/neighbor_ys01 原始结构图与 DEC-035；
+  // 绝不凸出建筑外轮廓（依据自家原始结构图 survey/doujia-701-20261130/ 的飘窗边线与 DEC-035；
   // "x<1.1 为飘窗不可站"等室内设计决策也以室内条带语义为准）。
   const prepared: Segment[] = source.map((segment) => {
     const inwardSide = sideForSegment(segment, rooms);
