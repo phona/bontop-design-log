@@ -1791,7 +1791,14 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'pipe_box':
       // 包管盒不渲染：立管位是 infer（±0.3m），量房前渲成实体会把未核实几何
       // 当成事实；量只走 masonry-takeoff（见 shared/masonry-takeoff.ts）。
-      // 碰撞：不需要（贴墙角盒，不占通道）。
+      // 碰撞：不需要（贴墙角盒，不占通道）。拆改检视层另起幽灵体（见
+      // shared/render/renovation-inspection.ts）。
+      return;
+    case 'surface_strip':
+    case 'demo_door':
+    case 'demo_railing':
+      // 拆改检视层专属声明：面积剥离 / 待拆门体 / 待拆栏杆，只在检视层显示，
+      // 正常视图不渲染、不进碰撞/DXF/算量。
       return;
     default: {
       const exhaustive: never = element;
@@ -2183,11 +2190,22 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
     report,
   );
   // 拆改检视层只进 viewOnlyRoot：正常视图仍看拆除后的打通状态，碰撞/DXF/算量不消费本层。
+  // 包管幽灵体的位置只认给排水立管锚点：缺哪个 riser，哪个包管进 missing，不编坐标。
+  const risers = new Map<string, { x: number; z: number }>();
+  for (const point of input.plumbing ?? []) {
+    const x = point.x;
+    const z = point.z;
+    if (point.type === 'drain_riser' && x !== undefined && z !== undefined && Number.isFinite(x) && Number.isFinite(z)) {
+      risers.set(point.id, { x, z });
+    }
+  }
   const renovationInspection = buildRenovationInspectionOverlays({
     root: viewOnlyRoot,
     sourceRoot: exportRoot,
     elements: input.elements,
     wallHeights,
+    risers,
+    rooms: input.rooms,
   });
   for (const message of renovationInspection.missing) report.unsupported.push(message);
   for (const wall of input.walls) {

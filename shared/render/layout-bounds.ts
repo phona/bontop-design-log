@@ -88,6 +88,20 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
       case 'pipe_box':
         // 包管盒不渲染、无线段/点位：盒贴所包立管的墙角，bounds 由宿主墙承担。
         break;
+      case 'surface_strip': {
+        // 表面剥离：墙面按命名宿主墙外扩，顶面在房间轮廓内，bounds 由宿主承担。
+        if (element.surface === 'wall') {
+          for (const wallId of element.walls ?? []) {
+            const host = (input.elements ?? []).find((candidate) => candidate.type === 'wall' && candidate.id === wallId);
+            if (host?.type === 'wall') expandSegment(host.x1, host.z1, host.x2, host.z2, wallFaces(host).thickness / 2 + 0.02);
+          }
+        }
+        break;
+      }
+      case 'demo_door':
+      case 'demo_railing':
+        // 待拆门体/栏杆：无自有几何，bounds 由宿主墙/栏杆承担。
+        break;
       case 'wall_fill': {
         // 找平层依附宿主墙；用宿主墙整段外扩一个找平厚度，保证俯视/相机 bounds 不裁掉补层。
         const host = (input.elements ?? []).find((candidate) => candidate.type === 'wall' && candidate.id === element.wall);

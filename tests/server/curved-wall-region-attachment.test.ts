@@ -7,6 +7,7 @@ import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
+import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
 import { computePaintScope, type PaintWallInput } from '../../shared/paint-scope.js';
 
 /**
@@ -27,6 +28,9 @@ import { computePaintScope, type PaintWallInput } from '../../shared/paint-scope
 const MG: any = load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
 const layout = resolveLayout(MG);
 const walls: any[] = layout.walls;
+// 生产场景的给排水点：拆改检视层的包管幽灵体只认 drain_riser 锚点，不传 plumbing
+// 时三处包管进 missing、unsupported 非空（fail-closed）；生产构建必须传真实点位。
+const PLUMBING = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 
 /** 全部墙段（折线段优先，否则单段）——独立于被测代码，用于算「离墙多远」。 */
 function wallSegments(): Array<{ id: string; x1: number; z1: number; x2: number; z2: number }> {
@@ -173,6 +177,7 @@ test('every wall_region / paint_region mesh in the production scene hugs a real 
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: PLUMBING,
   } as any);
   assert.deepEqual(scene.report.unsupported, [], '生产声明必须全部落地');
   const meshes = [...regionMeshes(scene.exportRoot, 'wall_region'), ...regionMeshes(scene.exportRoot, 'paint_region')];

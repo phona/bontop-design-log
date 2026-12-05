@@ -1,6 +1,7 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
 # bay_sill 19 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1 = 39 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层），id 零重编号。
+# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 47 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -677,3 +678,109 @@ elements:
       reverses_if: 吊柜遮住露出段，则本盒取消；实测立管不在厨房东北角，则改盒位
       rationale: 模型立管位为排水路由端点推断（±0.3m），吊柜遮挡与否未经实测
     note: "墙角盒（两面 0.20m × 1.61m），只包台面以上露出段（台面完成面 0.89 → 吊顶完成面 2.50）；台面以下藏在地柜后不包。量房触发：确认吊柜是否遮住露出段——遮住则本盒取消。"
+  # === 表面剥离与待拆件（2026-12-05，业主定范围，拆改师傅口径） ===
+  # 只进拆改检视层（橙色 modify / 红色 demolish），不渲染、不进碰撞/DXF/算量；成本
+  # 另按拆改打包价算，本文件不含金额。
+  # 客餐厅三道薄隔墙（w_part_a / w_part_b / w_st_partition）内的门窗随墙一并拆：
+  # 模型里这三道墙没有门窗洞口声明，故无独立几何，不另立项。
+  # 铲防水：只铲两卫墙面内侧；两卫地面不铲（开发商地面防水三层，标准够高，保留）。
+  # 铲腻子：客厅与生活阳台的顶面加墙面（开发商腻子，未刷墙固会掉）；其余房间顶面未确认，不扩大。
+  - id: strip_waterproof_mbath
+    type: surface_strip
+    room: master_bath
+    surface: wall
+    walls: [w_mbath_east, w_mbath_south]
+    work: strip_waterproof
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核原防水范围与墙面状况后改铲除高度
+      rationale: 墙面满高显示，现场按原防水实际范围铲，地面明确不铲
+    note: "主卫墙面铲防水（东墙与南墙内侧，西/北为玻璃幕墙无防水层）。地面不铲：开发商地面防水三层，保留。"
+  - id: strip_waterproof_gbath
+    type: surface_strip
+    room: guest_bath
+    surface: wall
+    walls: [w_gbath_west, w_balc_south, w_gbath_east, w_gbath_south_entry]
+    work: strip_waterproof
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核原防水范围与墙面状况后改铲除高度
+      rationale: 墙面满高显示，现场按原防水实际范围铲，地面明确不铲
+    note: "客卫墙面铲防水（西/北/东/南四墙内侧）。地面不铲：开发商地面防水三层，保留。北墙窗洞处墙面照铲，洞口本身无面。"
+  - id: strip_putty_living_walls
+    type: surface_strip
+    room: living_dining
+    surface: wall
+    walls: [w_blk_north, w_ent_south_w, w_be_north_west, w_be_west, w_st_east, w_st_east_thick, w_liv_east_s, w_kit_south]
+    work: strip_putty
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核腻子范围后改墙表
+      rationale: 墙表按客厅实墙枚举，玻璃幕墙与开放边无面可铲
+    note: "客厅墙面铲开发商腻子（未刷墙固会掉）。不含玻璃幕墙；墙面按满高显示，洞口跨段不扣洞。"
+  - id: strip_putty_living_ceiling
+    type: surface_strip
+    room: living_dining
+    surface: ceiling
+    work: strip_putty
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核顶面腻子范围后改项
+      rationale: 顶面只点了客厅与生活阳台，其余房间未确认
+    note: "客厅顶面铲开发商腻子。顶面为原顶 2.82，北缘吊顶带不在此项；其余房间顶面未确认，不扩大。"
+  - id: strip_putty_balc_ceiling
+    type: surface_strip
+    room: balcony
+    surface: ceiling
+    work: strip_putty
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核顶面腻子范围后改项
+      rationale: 阳台顶高 2.8 为推断值，现场复核
+    note: "生活阳台顶面铲开发商腻子。阳台顶高 2.8 为推断值。"
+  - id: strip_paint_tile_balc_walls
+    type: surface_strip
+    room: balcony
+    surface: wall
+    walls: [w_balc_west, w_balc_south, w_kit_balc_door, w_vrv_east]
+    work: strip_paint_tile
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 2026-12-05 用户定范围
+      reverses_if: 现场复核外墙漆范围与贴砖做法后改墙表
+      rationale: 阳台四面实墙全列，北边敞开无墙
+    note: "生活阳台墙面去外墙漆（含其下开发商腻子）后贴瓷砖。既有 0.30m 踢脚砖段一并处理，现场确认。"
+  - id: demo_door_bese
+    type: demo_door
+    door: d_bese
+    room: bedroom_se
+    status: confirmed
+    note: "东南次卧开发商原始门体拆除。模型里 d_bese 的 800×2000 为新装成品门，不属拆除；原始门体无几何声明，层里只记规格。"
+  - id: demo_railing_glass_walls
+    type: demo_railing
+    scope: "带玻璃外墙一圈栏杆中模型未建模的部分"
+    status: inferred
+    blocker:
+      kind: site_measurement
+      owner: [业主]
+      trigger: 现场核对各玻璃外墙栏杆位置与长度
+      reverses_if: 现场确认某处无栏杆则减项
+      rationale: 模型仅有两处栏杆 run，其余玻璃外墙栏杆范围未建模
+    note: "已建模的两处栏杆（vrv_nw_railing、entry_garden_nw_railing）不拆（2026-12-05 用户定：生活阳台与入户花园栏杆保留），层不染红；其余玻璃外墙栏杆未建模，无几何，现场按实拆。"

@@ -7,6 +7,7 @@ import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
+import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
 import { suppressedWallIds } from '../../shared/suppression.js';
 
 // 贴砖检视态子系统（DEC-2026-10-07-R08）。三道防线：
@@ -17,6 +18,9 @@ import { suppressedWallIds } from '../../shared/suppression.js';
 const MG: any = load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
 const OV: any = parseOverlayFiles();
 const RESOLVED_LAYOUT: any = resolveLayout(MG);
+// 生产场景的给排水点：拆改检视层的包管幽灵体只认 drain_riser 锚点，不传 plumbing
+// 时三处包管进 missing、unsupported 非空（fail-closed）；生产构建必须传真实点位。
+const PLUMBING = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 function sillWallLength(wallId: string): number {
   // 与 shared/masonry-takeoff.ts / SceneBuilder 的墙长口径一致：弧墙按 resolved
   // polyline 各段累计，不能退回 model-geometry 首尾点弦长。
@@ -66,6 +70,7 @@ function sceneWithWallTile() {
     rooms: resolveLayout(MG).rooms,
     elements: merged,
     furnishings: {},
+    plumbing: PLUMBING,
   } as any);
 }
 

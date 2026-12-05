@@ -439,6 +439,82 @@ const WallFillSchema = z
     message: 'wall_fill status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
   });
 
+// 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
+// 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量。墙面必须命名宿主墙
+// （top 缺省取各墙自身高度），顶面只认房间、不命名墙；inferred/pending/
+// undeclared 必须带 blocker。
+const SurfaceStripSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('surface_strip'),
+    room: z.string().min(1),
+    surface: z.enum(['wall', 'ceiling']),
+    walls: z.array(z.string().min(1)).min(1).optional(),
+    work: z.enum(['strip_waterproof', 'strip_putty', 'strip_paint_tile']),
+    bottom: z.number().nonnegative().optional(),
+    top: z.number().positive().optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((strip) => strip.surface === 'ceiling' || (strip.walls !== undefined && strip.walls.length > 0), {
+    message: 'surface_strip 墙面必须命名宿主墙 walls',
+  })
+  .refine((strip) => strip.surface === 'wall' || strip.walls === undefined, {
+    message: 'surface_strip 顶面不命名墙 walls',
+  })
+  .refine((strip) => strip.top === undefined || strip.bottom === undefined || strip.top > strip.bottom, {
+    message: 'surface_strip top 必须高于 bottom',
+  })
+  .refine((strip) => {
+    const required = strip.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(strip.status);
+    return !required || strip.blocker !== undefined;
+  }, {
+    message: 'surface_strip status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
+// 待拆门体（2026-12-05）：开发商原始门体。模型里只有新装成品门（door_leaf_*），
+// 原始门体无几何声明——层里只出拆除规格、几何进 missing，不编坐标。
+const DemoDoorSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('demo_door'),
+    door: z.string().min(1),
+    room: z.string().min(1).optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((item) => {
+    const required = item.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(item.status);
+    return !required || item.blocker !== undefined;
+  }, {
+    message: 'demo_door status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
+// 待拆栏杆（2026-12-05）：带玻璃外墙一圈栏杆中模型未建模的部分。已建模的两处
+// railing_run 不拆（2026-12-05 用户定：生活阳台与入户花园栏杆保留），层不染红；
+// 其余无几何声明——层里只出拆除规格、几何进 missing。
+const DemoRailingSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('demo_railing'),
+    scope: z.string().min(1),
+    room: z.string().min(1).optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((item) => {
+    const required = item.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(item.status);
+    return !required || item.blocker !== undefined;
+  }, {
+    message: 'demo_railing status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
 const OverlaySchema = z
   .object({
     version: z.literal(1),
@@ -459,6 +535,9 @@ const OverlaySchema = z
           CurtainSchema,
           PipeBoxSchema,
           WallFillSchema,
+          SurfaceStripSchema,
+          DemoDoorSchema,
+          DemoRailingSchema,
         ])
       )
       .default([]),

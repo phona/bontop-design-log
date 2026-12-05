@@ -1124,7 +1124,15 @@ export type SceneElement =
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染
   // （SceneBuilder 显式跳过：立管位是 inferred ±0.3m，量房前渲成实体会把未核实
   // 几何当成事实）；碰撞不需要（贴墙角盒，不占通道）。
-  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string };
+  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
+  // 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量；墙面按命名墙 +
+  // 房间侧出幽灵板（top 缺省取各墙自身高度），顶面克隆房间顶板。overlay schema 14 → 17 类。
+  | { type: 'surface_strip'; id: string; room: string; surface: 'wall' | 'ceiling'; walls?: string[]; work: 'strip_waterproof' | 'strip_putty' | 'strip_paint_tile'; bottom?: number; top?: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 待拆门体 / 栏杆（2026-12-05）：原始门体、未建模栏杆等无几何可挂的拆除项。
+  // 只有声明 + note，层里只出规格、几何进 missing，不编坐标。
+  | { type: 'demo_door'; id: string; door: string; room?: string; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  | { type: 'demo_railing'; id: string; scope: string; room?: string; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string };
 
 export interface CadLayoutYaml {
   version: string;

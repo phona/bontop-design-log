@@ -60,7 +60,7 @@ function main() {
   // 房间特征——它们都是「要刷漆/贴砖的声明面」，不产碰撞体、不进 first-person 碰撞
   // （与下沉前 wall_region/sill_region/paint_region/paint_sill_region/paint_ceiling_region
   // 被登记为 non-collidable 是同一结论）。漏登记新元素类型仍会 fail-closed 报 unknown。
-  const nonCollidableTypes = new Set(['floor_region', 'bay_sill', 'railing_run', 'frosted_privacy', 'shower_screen', 'curtain', 'skirting_region', 'pipe_box', 'wall_fill']); // 踢脚线/包管盒/墙面找平层都是饰面，不占通道、不进 first-person 碰撞
+  const nonCollidableTypes = new Set(['floor_region', 'bay_sill', 'railing_run', 'frosted_privacy', 'shower_screen', 'curtain', 'skirting_region', 'pipe_box', 'wall_fill', 'surface_strip', 'demo_door', 'demo_railing']); // 踢脚线/包管盒/墙面找平层都是饰面，不占通道、不进 first-person 碰撞；表面剥离/待拆门体/待拆栏杆只进拆改检视层，不渲染
   const conditionalCollidableTypes = new Set(['sliding_door_run', 'pocket_door_run', 'single_pocket_door_run']);
 
   for (const el of overlay.elements ?? []) {
