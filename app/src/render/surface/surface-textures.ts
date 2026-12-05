@@ -25,7 +25,8 @@ const RECIPES: Record<SurfaceProcess, SurfaceRecipe> = {
   fabric: { size: 256, worldSize: 0.5, seed: 2202, normalStrength: 2.6, roughMean: 0.94, roughVariation: 0.035, relief: 22 },
   // 512px / 1m = 512ppm；顺纹沿 U，不按零件颜色猜木种。
   wood: { size: 512, worldSize: 1, seed: 3303, normalStrength: 1.6, roughMean: 0.72, roughVariation: 0.045, relief: 14 },
-  lacquer: { size: 256, worldSize: 0.5, seed: 4404, normalStrength: 1.8, roughMean: 0.82, roughVariation: 0.06, relief: 18 },
+  // 512px / 0.5m = 1024ppm；128 格 = 3.9mm 细漆面颗粒，2–3m 由 mipmap 收敛。
+  lacquer: { size: 512, worldSize: 0.5, seed: 4404, normalStrength: 0.7, roughMean: 0.82, roughVariation: 0.035, relief: 8 },
   metal: { size: 256, worldSize: 0.25, seed: 5505, normalStrength: 1.5, roughMean: 0.68, roughVariation: 0.05, relief: 12 },
   stone: { size: 512, worldSize: 1, seed: 6606, normalStrength: 1.8, roughMean: 0.88, roughVariation: 0.04, relief: 16 },
 };
@@ -37,9 +38,9 @@ function hash2(x: number, y: number, seed: number): number {
 }
 
 /** x/y 为 0–1 归一化坐标，cells 是整张贴图上的周期数，保证四边无缝 wrap。 */
-function periodicNoise(x: number, y: number, cells: number, seed: number): number {
-  const fx = x * cells * Math.PI * 2;
-  const fy = y * cells * Math.PI * 2;
+export function periodicNoise(x: number, y: number, cells: number, seed: number): number {
+  const fx = x * cells;
+  const fy = y * cells;
   const ix = Math.floor(fx), iy = Math.floor(fy);
   const tx = fx - ix, ty = fy - iy;
   const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
@@ -51,9 +52,9 @@ function periodicNoise(x: number, y: number, cells: number, seed: number): numbe
   return (a + (b - a) * sx) * (1 - sy) + (c + (d - c) * sx) * sy;
 }
 
-function periodicNoiseXY(x: number, y: number, cellsX: number, cellsY: number, seed: number): number {
-  const fx = x * cellsX * Math.PI * 2;
-  const fy = y * cellsY * Math.PI * 2;
+export function periodicNoiseXY(x: number, y: number, cellsX: number, cellsY: number, seed: number): number {
+  const fx = x * cellsX;
+  const fy = y * cellsY;
   const ix = Math.floor(fx), iy = Math.floor(fy);
   const tx = fx - ix, ty = fy - iy;
   const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
@@ -68,7 +69,7 @@ function periodicNoiseXY(x: number, y: number, cellsX: number, cellsY: number, s
 
 function sampleHeight(process: SurfaceProcess, x: number, y: number, size: number, seed: number): number {
   const nx = x / size, ny = y / size;
-  const fineCells = process === 'stone' ? 64 : process === 'lacquer' ? 24 : 48;
+  const fineCells = process === 'stone' ? 64 : process === 'lacquer' ? 128 : 48;
   const fine = periodicNoise(nx, ny, fineCells, seed) - 0.5;
   const broad = periodicNoise(nx, ny, 6, seed + 17) - 0.5;
   if (process === 'fabric') {

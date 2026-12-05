@@ -22,7 +22,7 @@ function makeCanvas() {
 
 (globalThis as any).document = { createElement: vi.fn(() => makeCanvas()) };
 
-import { SurfaceTextureLibrary } from './surface-textures.js';
+import { SurfaceTextureLibrary, periodicNoise, periodicNoiseXY } from './surface-textures.js';
 import { SurfaceDetailDecorator } from './SurfaceDetailDecorator.js';
 import { furnitureSurfaceRule } from './furniture-surfaces.js';
 import { calibrateBoxUvToMeters } from './metric-uv.js';
@@ -30,6 +30,18 @@ import { TextureManager } from '../TextureManager.js';
 
 describe('程序化表面细节', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it('周期噪声四边连续：noise(0,y) ≈ noise(1−ε,y)，noise(x,0) ≈ noise(x,1−ε)', () => {
+    const epsilon = 1e-6;
+    for (const y of [0, 0.37, 0.82]) {
+      expect(Math.abs(periodicNoise(0, y, 48, 1101) - periodicNoise(1 - epsilon, y, 48, 1101))).toBeLessThan(1e-3);
+      expect(Math.abs(periodicNoiseXY(0, y, 6, 48, 3303) - periodicNoiseXY(1 - epsilon, y, 6, 48, 3303))).toBeLessThan(1e-3);
+    }
+    for (const x of [0, 0.37, 0.82]) {
+      expect(Math.abs(periodicNoise(x, 0, 48, 1101) - periodicNoise(x, 1 - epsilon, 48, 1101))).toBeLessThan(1e-3);
+      expect(Math.abs(periodicNoiseXY(x, 0, 6, 48, 3303) - periodicNoiseXY(x, 1 - epsilon, 6, 48, 3303))).toBeLessThan(1e-3);
+    }
+  });
 
   it('六种工艺共享生成、确定性、无缝 wrap 且不写入 albedo 调制', () => {
     const a = new SurfaceTextureLibrary();
@@ -39,7 +51,7 @@ describe('程序化表面细节', () => {
       expect(a.get(process)).toBe(first);
       const second = b.get(process);
       const canvas = first.normalMap.image as HTMLCanvasElement;
-      expect(canvas.width).toBe(process === 'wall' || process === 'wood' || process === 'stone' ? 512 : 256);
+      expect(canvas.width).toBe(process === 'wall' || process === 'wood' || process === 'stone' || process === 'lacquer' ? 512 : 256);
       expect(first.normalMap.wrapS).toBe(THREE.RepeatWrapping);
       expect(first.normalMap.generateMipmaps).toBe(true);
       expect(first.normalMap.minFilter).toBe(THREE.LinearMipmapLinearFilter);
@@ -65,7 +77,7 @@ describe('程序化表面细节', () => {
       expect(seamY / width, `${process} seam Y`).toBeLessThan((stepY / (width * (height - 1))) * 3);
     }
     expect(a.textureCount).toBe(12);
-    expect(a.estimatedMemoryMiB).toBeCloseTo(10, 1);
+    expect(a.estimatedMemoryMiB).toBeCloseTo(12, 1);
   });
 
   it('声明表只认家具类型和 materialRole，未知组合不装饰', () => {
