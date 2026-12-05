@@ -7,12 +7,14 @@ const NIGHT_BACKGROUND = new THREE.Color('#0a0a18');
 const STATIC_ENV_ALTITUDE = 50;
 const SOLAR_ENV_STEP_DEG = 10;
 const AMBIENT_GAIN = 0.18;
-const FILL_INTENSITY = 0.12;
-const STATIC_SUN_INTENSITY = 2.8;
-const HEMISPHERE_INTENSITY = 0.32;
+const FILL_INTENSITY = 0.8;
+const STATIC_SUN_INTENSITY = 3.4;
+const HEMISPHERE_INTENSITY = 0.45;
+const CEILING_BOUNCE_INTENSITY = 0.65;
+const FLOOR_FILL_INTENSITY = 1.2;
 const ENV_WIDTH = 256;
 const ENV_HEIGHT = 128;
-const ENV_INTENSITY = 1.25;
+const ENV_INTENSITY = 1.1;
 
 export interface SolarStateInput {
   altitudeDeg: number;
@@ -26,6 +28,8 @@ export class EnvironmentManager {
   private fillLight!: THREE.DirectionalLight;
   private ambientLight!: THREE.AmbientLight;
   private hemisphereLight!: THREE.HemisphereLight;
+  private ceilingBounceLight!: THREE.DirectionalLight;
+  private floorFillLight!: THREE.DirectionalLight;
   private envMap: THREE.Texture | null = null;
   private staticEnvMap: THREE.Texture | null = null;
   private solarEnvMaps = new Map<number, THREE.Texture>();
@@ -73,14 +77,14 @@ export class EnvironmentManager {
         const offset = (y * ENV_WIDTH + x) * 4;
         if (dirY >= 0) {
           const sky = (0.58 + 0.62 * Math.pow(dirY, 0.55)) * daylight;
-          data[offset] = sky * 0.96;
-          data[offset + 1] = sky * 0.99;
+          data[offset] = sky * 0.76;
+          data[offset + 1] = sky * 0.9;
           data[offset + 2] = sky;
         } else {
           const ground = (0.08 + 0.10 * Math.pow(-dirY, 0.4)) * daylight;
-          data[offset] = ground;
-          data[offset + 1] = ground * 0.98;
-          data[offset + 2] = ground * 0.94;
+          data[offset] = ground * 0.88;
+          data[offset + 1] = ground * 0.97;
+          data[offset + 2] = ground;
         }
         data[offset + 3] = 1;
       }
@@ -109,20 +113,28 @@ export class EnvironmentManager {
   }
 
   private setupLights(): void {
-    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.06);
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.08);
     this.scene.add(this.ambientLight);
 
-    this.hemisphereLight = new THREE.HemisphereLight(0xdce8ff, 0xa39a90, HEMISPHERE_INTENSITY);
+    this.hemisphereLight = new THREE.HemisphereLight(0xbcd8ff, 0xb4bcc4, HEMISPHERE_INTENSITY);
     this.scene.add(this.hemisphereLight);
 
     this.dirLight = new THREE.DirectionalLight(0xffffff, STATIC_SUN_INTENSITY);
-    this.dirLight.position.set(12, 20, 8);
+    this.dirLight.position.set(12, 20, -8);
     this.dirLight.castShadow = true;
     this.scene.add(this.dirLight);
 
-    this.fillLight = new THREE.DirectionalLight(0xffffff, FILL_INTENSITY);
-    this.fillLight.position.set(-10, 8, -10);
+    this.fillLight = new THREE.DirectionalLight(0xe6eeff, FILL_INTENSITY);
+    this.fillLight.position.set(0, 6, 12);
     this.scene.add(this.fillLight);
+
+    this.ceilingBounceLight = new THREE.DirectionalLight(0xdce6ff, CEILING_BOUNCE_INTENSITY);
+    this.ceilingBounceLight.position.set(0, -10, 0);
+    this.scene.add(this.ceilingBounceLight);
+
+    this.floorFillLight = new THREE.DirectionalLight(0xe6eeff, FLOOR_FILL_INTENSITY);
+    this.floorFillLight.position.set(0, 20, 0);
+    this.scene.add(this.floorFillLight);
   }
 
   private setupShadows(): void {
@@ -181,9 +193,11 @@ export class EnvironmentManager {
     } else {
       this.ambientLight.intensity = light.ambientIntensity * AMBIENT_GAIN;
       this.hemisphereLight.intensity = HEMISPHERE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.floorFillLight.intensity = FLOOR_FILL_INTENSITY * Math.min(1, light.sunIntensity);
       this.envMap = this.environmentForSolar(this.lastState.altitudeDeg);
       this.scene.environment = this.iblEnabled ? this.envMap : null;
-      this.fillLight.color.setHex(0xffffff);
+      this.fillLight.color.setHex(0xe6eeff);
       this.fillLight.intensity = FILL_INTENSITY;
       this.ambientLight.color.setHex(0xffffff);
     }
@@ -206,6 +220,8 @@ export class EnvironmentManager {
     this.dirLight.intensity = 0;
     this.ambientLight.intensity = 0;
     this.hemisphereLight.intensity = 0;
+    this.ceilingBounceLight.intensity = 0;
+    this.floorFillLight.intensity = 0;
     this.ambientLight.color.setHex(0x9aa6cf);
     this.fillLight.color.setHex(0x7f8ab0);
     this.fillLight.intensity = 0;
@@ -217,11 +233,13 @@ export class EnvironmentManager {
     this.dirLight.visible = true;
     this.dirLight.intensity = STATIC_SUN_INTENSITY;
     this.dirLight.color.setHex(0xffffff);
-    this.dirLight.position.set(12, 20, 8);
-    this.ambientLight.intensity = 0.06;
+    this.dirLight.position.set(12, 20, -8);
+    this.ambientLight.intensity = 0.08;
     this.hemisphereLight.intensity = HEMISPHERE_INTENSITY;
+    this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY;
+    this.floorFillLight.intensity = FLOOR_FILL_INTENSITY;
     this.ambientLight.color.setHex(0xffffff);
-    this.fillLight.color.setHex(0xffffff);
+    this.fillLight.color.setHex(0xe6eeff);
     this.fillLight.intensity = FILL_INTENSITY;
     if (!this.staticEnvMap) this.staticEnvMap = this.generateEnvironment(STATIC_ENV_ALTITUDE);
     this.envMap = this.staticEnvMap;
