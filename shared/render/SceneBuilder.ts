@@ -602,6 +602,30 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const panelDir = inward ? inwardNormal : opening.swing === 'outward' ? wallNormal : { x: -uz, z: ux };
       panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
+      // 门扇细节只作为 panel 的子 mesh 叠加：原门扇几何、命名与 userData 保持不变。
+      // 同一材质的压线会随 doors scope 合批，不增加逐门 draw call。
+      const handleMat = new THREE.MeshStandardMaterial({ color: 0x6f5b45, metalness: 0.75, roughness: 0.32 });
+      const addPanelDetail = (mesh: THREE.Mesh, detail: string) => {
+        mesh.userData.doorDetail = detail;
+        mesh.castShadow = true;
+        panel.add(mesh);
+      };
+      for (const face of [-1, 1] as const) {
+        for (const side of [-1, 1] as const) {
+          const verticalMolding = new THREE.Mesh(new THREE.BoxGeometry(0.012, leafH - 0.12, 0.002), doorMat);
+          verticalMolding.position.set(side * (leafW / 2 - 0.06), 0, face * 0.021);
+          addPanelDetail(verticalMolding, 'leaf-molding-vertical');
+          const horizontalMolding = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.12, 0.012, 0.002), doorMat);
+          horizontalMolding.position.set(0, side * (leafH / 2 - 0.06), face * 0.021);
+          addPanelDetail(horizontalMolding, 'leaf-molding-horizontal');
+        }
+        const backplate = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.10, 0.006), handleMat);
+        backplate.position.set(leafW / 2 - 0.07, 0, face * 0.023);
+        addPanelDetail(backplate, 'handle-backplate');
+        const lever = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.018, 0.018), handleMat);
+        lever.position.set(leafW / 2 - 0.12, 0, face * 0.035);
+        addPanelDetail(lever, 'handle-lever');
+      }
       const frameThick = 0.05; const frameDepth = 0.15;
       // 回填：门头（全洞宽 × 门头高差）+ 侧边（宽差 × 成品门高，落在非合页侧）。
       // 画在洞口平面内（沿墙方向 × 高度），用墙材质；独立 type 便于拾取与门扇区分。
@@ -628,6 +652,23 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       // 侧框高度 = 门洞高 + 一次框厚（顶部与上框齐平、底部齐地），与电梯门(:584) 同口径。
       // 旧值 frameThick*2 让侧框顶比上框顶高 0.05m，门洞顶两侧冒出小方块（2026-12-04 看图）。
       const frameHeight = opening.height + frameThick;
+      const casingWidth = 0.018;
+      const casingDepth = 0.012;
+      const frameRotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), wallRotation);
+      const inverseFrameRotation = frameRotation.clone().invert();
+      const localWallNormal = new THREE.Vector3(-uz, 0, ux).applyQuaternion(inverseFrameRotation);
+      const localWallShift = new THREE.Vector3(boxShift.x, 0, boxShift.z).applyQuaternion(inverseFrameRotation);
+      const wallCenterAlongNormal = localWallShift.dot(localWallNormal);
+      const addCasing = (parent: THREE.Mesh, detail: string, size: [number, number, number], position: [number, number, number]) => {
+        for (const face of [-1, 1] as const) {
+          const surface = wallCenterAlongNormal + face * faces.thickness / 2;
+          const casing = new THREE.Mesh(new THREE.BoxGeometry(...size), frameMat);
+          casing.position.set(position[0], position[1], surface + face * casingDepth / 2);
+          casing.userData.doorDetail = detail;
+          casing.castShadow = true;
+          parent.add(casing);
+        }
+      };
       for (const side of [-1, 1] as const) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
         const frameT = t + side * half;
@@ -638,6 +679,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           ? `${wall.id}:${opening.id}:frame:${side < 0 ? 'left' : 'right'}`
           : `${opening.id}:frame:${side < 0 ? 'left' : 'right'}`;
         make(frame, frameId);
+        addCasing(frame, 'casing-vertical', [casingWidth, frameHeight, casingDepth], [side * (frameThick / 2 + casingWidth / 2), 0, 0]);
       }
       if (!opening.conceal_header) {
         const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
@@ -645,6 +687,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         // 口袋门(:644) 同口径。曾误写 sill + frameThick*1.5 = 0.075m，把上框掉到地面，
         // 横跨门洞与两侧侧梃在地面交叉凸出（书房门框等所有普通门，2026-12-04 业主看图指出）。
         topFrame.position.set(center.x, sill + opening.height + frameThick / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+        addCasing(topFrame, 'casing-top', [opening.width + frameThick * 2 + casingWidth * 2, casingWidth, casingDepth], [0, frameThick / 2 + casingWidth / 2, 0]);
       }
     } else if (opening.type === 'pocket_door') {
       // 口袋门只画固定门框；门扇与套板由 single_pocket_door_run / pocket_door_run 负责。

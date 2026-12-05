@@ -1823,9 +1823,11 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
     const frontGap = Math.min(0.018, bayWidth * 0.05);
     const frontWidth = bayWidth - frontGap;
     const panelHeight = bodyHeight - topGap - bottomGap;
+    const panelTop = plinthHeight + bottomGap + panelHeight;
     for (let bay = 0; bay < bayCount; bay++) {
       const x = -width / 2 + bayWidth * (bay + 0.5);
       addBox(group, 'cabinet_base', i++, [frontWidth, panelHeight, panelDepth], [x, plinthHeight + bottomGap + panelHeight / 2, panelZ], '#c3a986', { part: `fixed-panel-${bay + 1}`, materialRole: 'door_front' });
+      addBox(group, 'cabinet_base', i++, [Math.min(0.16, frontWidth * 0.4), 0.008, 0.002], [x, panelTop - 0.035, -depth / 2 + handleDepth - 0.001], '#8d775b', { part: `fixed-handleless-slot-${bay + 1}`, materialRole: 'door_reveal' });
     }
     for (let bay = 1; bay < bayCount; bay++) {
       const x = -width / 2 + bayWidth * bay;
@@ -1842,6 +1844,9 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
       const drawerBottom = drawerTop - drawerHeight;
       addBox(group, 'cabinet_base', i++, [frontWidth, drawerHeight, panelDepth], [0, (drawerBottom + drawerTop) / 2, panelZ], '#b18f68', { part: `drawer-front-${row + 1}`, materialRole: 'drawer_front' });
       addBox(group, 'cabinet_base', i++, [handleWidth, handleHeight, handleDepth], [0, drawerTop - Math.min(0.03, drawerHeight * 0.25), handleZ], '#5a4a3d', { part: `drawer-handle-${row + 1}`, materialRole: 'hardware', metalness: 0.65, roughness: 0.35 });
+      if (row < drawerRows - 1) {
+        addBox(group, 'cabinet_base', i++, [frontWidth, 0.006, 0.002], [0, drawerBottom - seamGap / 2, -depth / 2 + handleDepth - 0.001], '#8d775b', { part: `drawer-shadow-reveal-${row + 1}`, materialRole: 'door_reveal' });
+      }
     }
   } else {
     const bayCount = Math.max(1, Math.ceil(width / 0.6));
@@ -1867,6 +1872,9 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
       if (doorHeight > 0) {
         addBox(group, 'cabinet_base', i++, [frontWidth, doorHeight, panelDepth], [x, (doorBottom + doorTop) / 2, panelZ], '#c3a986', { part: `door-panel-${bay + 1}`, materialRole: 'door_front' });
         addBox(group, 'cabinet_base', i++, [handleWidth, handleHeight, handleDepth], [x, doorTop - Math.min(0.04, doorHeight * 0.15), handleZ], '#5a4a3d', { part: `door-handle-${bay + 1}`, materialRole: 'hardware', metalness: 0.65, roughness: 0.35 });
+        if (bay === 0) {
+          addBox(group, 'cabinet_base', i++, [frontWidth, 0.006, 0.002], [x, drawerBottom - seamGap / 2, -depth / 2 + handleDepth - 0.001], '#8d775b', { part: 'drawer-door-shadow-reveal', materialRole: 'door_reveal' });
+        }
       }
     }
     for (let bay = 1; bay < bayCount; bay++) {
@@ -2108,12 +2116,17 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     if (robotCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     if (ovenCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     const frontZ = -spec.depth / 2 - 0.006;
+    const revealZ = -spec.depth / 2 - 0.013;
     if (bay === 0) {
+      const doorTop = cabinetHeight - 0.20 - drawerHeight;
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, drawerHeight, 0.012], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.max(0.08, width - 0.018), cabinetHeight - 0.28 - drawerHeight, 0.012], [x, 0.08 + (cabinetHeight - 0.28 - drawerHeight) / 2, frontZ], '#c3a986', { part: 'door-panel-1', materialRole: 'door_front' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.min(width - 0.08, 0.28), 0.012, 0.006], [x, cabinetHeight - 0.08 - drawerHeight / 2, -spec.depth / 2 - 0.017], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware' });
+      addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, 0.006, 0.002], [x, cabinetHeight - 0.08 - drawerHeight - 0.003, revealZ], '#8d775b', { part: 'drawer-door-shadow-reveal', materialRole: 'door_reveal' });
+      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(0.16, (width - 0.018) * 0.4), 0.008, 0.002], [x, doorTop - 0.04, revealZ], '#8d775b', { part: 'door-handleless-slot-1', materialRole: 'door_reveal' });
     } else {
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, cabinetHeight - 0.18, 0.012], [x, cabinetHeight / 2, frontZ], '#c3a986', { part: `door-panel-${bay + 1}`, materialRole: 'door_front' });
+      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(0.16, (width - 0.018) * 0.4), 0.008, 0.002], [x, cabinetHeight - 0.13, revealZ], '#8d775b', { part: `door-handleless-slot-${bay + 1}`, materialRole: 'door_reveal' });
     }
   }
   for (let bay = 1; bay < bayCount; bay++) {
