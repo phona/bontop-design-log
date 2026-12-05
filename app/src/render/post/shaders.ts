@@ -31,16 +31,12 @@ void main() {
 }
 `;
 
-export const outlineFragmentShader = /* glsl */ `
-uniform sampler2D tDiffuse;
+export const outlineEdgeFragmentShader = /* glsl */ `
 uniform sampler2D tNormal;
 uniform sampler2D tDepth;
 uniform sampler2D tGlassMask;
 uniform vec2 uResolution;
 uniform mat4 uProjectionInverse;
-uniform vec3 uColor;
-uniform float uOpacity;
-uniform float uBlackFloor;
 varying vec2 vUv;
 
 vec3 viewNormal(vec2 uv) {
@@ -83,15 +79,13 @@ float edgeAt(vec2 uv, vec3 Nc, float glass) {
 }
 
 void main() {
-  vec4 diffuse = texture2D(tDiffuse, vUv);
-  diffuse.rgb = max(diffuse.rgb, vec3(uBlackFloor));
   float centerDepth = texture2D(tDepth, vUv).x;
-  float glass = texture2D(tGlassMask, vUv).r;
   if (centerDepth >= 0.99999) {
-    gl_FragColor = diffuse;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
     return;
   }
 
+  float glass = texture2D(tGlassMask, vUv).r;
   vec2 texel = 1.0 / uResolution;
   vec3 centerNormal = viewNormal(vUv);
   float edge = 0.0;
@@ -103,6 +97,34 @@ void main() {
   edge = max(edge, 0.7 * edgeAt(vUv + vec2(-texel.x, texel.y), centerNormal, glass));
   edge = max(edge, 0.7 * edgeAt(vUv + vec2(texel.x, -texel.y), centerNormal, glass));
   edge = max(edge, 0.7 * edgeAt(vUv - texel, centerNormal, glass));
+  gl_FragColor = vec4(edge, 0.0, 0.0, 1.0);
+}
+`;
+
+export const outlineFragmentShader = /* glsl */ `
+uniform sampler2D tDiffuse;
+uniform sampler2D tEdge;
+uniform vec2 uResolution;
+uniform vec3 uColor;
+uniform float uOpacity;
+uniform float uBlackFloor;
+varying vec2 vUv;
+
+void main() {
+  vec4 diffuse = texture2D(tDiffuse, vUv);
+  diffuse.rgb = max(diffuse.rgb, vec3(uBlackFloor));
+  vec2 texel = 1.0 / uResolution;
+  float centerEdge = texture2D(tEdge, vUv).r;
+  float neighborEdge = 0.0;
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv + vec2(texel.x, 0.0)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv - vec2(texel.x, 0.0)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv + vec2(0.0, texel.y)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv - vec2(0.0, texel.y)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv + texel).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv + vec2(-texel.x, texel.y)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv + vec2(texel.x, -texel.y)).r);
+  neighborEdge = max(neighborEdge, texture2D(tEdge, vUv - texel).r);
+  float edge = max(centerEdge, 0.50 * neighborEdge);
   float alpha = smoothstep(0.35, 0.75, edge) * uOpacity;
   gl_FragColor = vec4(mix(diffuse.rgb, uColor, alpha), diffuse.a);
 }

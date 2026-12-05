@@ -78,7 +78,7 @@ vi.mock('three/examples/jsm/postprocessing/OutputPass.js', () => ({
 }));
 
 import { RenderPostPipeline } from './RenderPostPipeline.js';
-import { outlineFragmentShader } from './shaders.js';
+import { outlineEdgeFragmentShader, outlineFragmentShader } from './shaders.js';
 
 function makePipeline(maxSamples = 4) {
   const scene = new THREE.Scene();
@@ -118,7 +118,7 @@ type MockGtaoPass = {
   setSize: ReturnType<typeof vi.fn>;
 };
 
-type OutlineMaterial = {
+type OutlineEdgeMaterial = {
   uniforms: { uProjectionInverse: { value: THREE.Matrix4 } };
 };
 
@@ -158,6 +158,13 @@ describe('RenderPostPipeline', () => {
     expect(composer.setSize).toHaveBeenLastCalledWith(1000, 600);
     expect(fxaa.material.uniforms.resolution.value.x).toBeCloseTo(1 / 1500);
     expect(fxaa.material.uniforms.resolution.value.y).toBeCloseTo(1 / 900);
+    const outline = composer.passes[6] as {
+      setSize: (width: number, height: number) => void;
+      edgeRenderTarget: { width: number; height: number };
+    };
+    outline.setSize(1500, 900);
+    expect(outline.edgeRenderTarget.width).toBe(1500);
+    expect(outline.edgeRenderTarget.height).toBe(900);
   });
 
   it('setCamera 同步 Render/G-buffer/GTAO/轮廓线投影，同相机改投影不重编译 GTAO', () => {
@@ -169,7 +176,7 @@ describe('RenderPostPipeline', () => {
     const render = composer.passes[0] as { camera: unknown };
     const contact = composer.passes[2] as MockGtaoPass;
     const broad = composer.passes[3] as MockGtaoPass;
-    const outline = composer.passes[6] as { material: OutlineMaterial };
+    const outline = composer.passes[6] as { edgeMaterial: OutlineEdgeMaterial };
     expect(render.camera).toBe(ortho);
     expect(contact.camera).toBe(ortho);
     expect(broad.camera).toBe(ortho);
@@ -177,26 +184,29 @@ describe('RenderPostPipeline', () => {
     expect(contact.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy).toHaveBeenCalledWith(ortho.projectionMatrix);
     expect(contact.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy).toHaveBeenCalledWith(ortho.projectionMatrixInverse);
     expect(contact.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy).toHaveBeenCalledWith(ortho.projectionMatrixInverse);
-    expect(outline.material.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
+    expect(outline.edgeMaterial.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
 
     const setSizeCalls = contact.setSize.mock.calls.length;
     ortho.zoom = 2;
     ortho.updateProjectionMatrix();
     pipeline.setCamera(ortho);
     expect(contact.setSize).toHaveBeenCalledTimes(setSizeCalls);
-    expect(outline.material.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
+    expect(outline.edgeMaterial.uniforms.uProjectionInverse.value.equals(ortho.projectionMatrixInverse)).toBe(true);
   });
 
-  it('轮廓线使用平面预测深度边与法线折痕边，不含纵向续线循环', () => {
-    expect(outlineFragmentShader).toContain('uniform mat4 uProjectionInverse');
-    expect(outlineFragmentShader).toContain('float planeEdge(vec2 uvC, vec2 uvN, vec3 Nc)');
-    expect(outlineFragmentShader).toContain('vec3 pred = Pn * (dot(Nc, Pc) / denom);');
-    expect(outlineFragmentShader).toContain('smoothstep(0.30, 0.60, normalDelta)');
-    expect(outlineFragmentShader).toContain('0.7 * edgeAt');
+  it('轮廓线使用平面预测/折痕边，并在合成前做 3×3 最大滤波', () => {
+    expect(outlineEdgeFragmentShader).toContain('uniform mat4 uProjectionInverse');
+    expect(outlineEdgeFragmentShader).toContain('float planeEdge(vec2 uvC, vec2 uvN, vec3 Nc)');
+    expect(outlineEdgeFragmentShader).toContain('vec3 pred = Pn * (dot(Nc, Pc) / denom);');
+    expect(outlineEdgeFragmentShader).toContain('float eps = 0.010 * abs(Pc.z) + 0.004;');
+    expect(outlineEdgeFragmentShader).toContain('smoothstep(0.30, 0.60, normalDelta)');
+    expect(outlineEdgeFragmentShader).toContain('if (glass > 0.5) return crease;');
+    expect(outlineEdgeFragmentShader).not.toContain('for (');
+    expect(outlineEdgeFragmentShader).not.toContain('relative');
+    expect(outlineFragmentShader).toContain('float centerEdge = texture2D(tEdge, vUv).r;');
+    expect(outlineFragmentShader.match(/texture2D\(tEdge/g)).toHaveLength(9);
+    expect(outlineFragmentShader).toContain('float edge = max(centerEdge, 0.50 * neighborEdge);');
     expect(outlineFragmentShader).toContain('smoothstep(0.35, 0.75, edge)');
-    expect(outlineFragmentShader).toContain('if (glass > 0.5) return crease;');
-    expect(outlineFragmentShader).not.toContain('for (');
-    expect(outlineFragmentShader).not.toContain('relative');
   });
 
   it('关闭 AO 只停双尺度 GTAO 与合成，G-buffer 和轮廓线继续运行', () => {
