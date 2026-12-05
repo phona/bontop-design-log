@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：145 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 145); // 2026-12-04 并行新增照明路由后 144→145
+test('端点全部可解析：147 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 147); // 2026-12-05 迭代 balcony-basin 阳台洗手盆一给一排 +2，145→147 // 2026-12-04 并行新增照明路由后 144→145
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -327,12 +327,12 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 112); // 2026-12-04 厨房零地插收口后实测 // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
+  assert.equal(takeoff.coverage.routedPointIds.length, 114); // 2026-12-05 迭代 balcony-basin 阳台洗手盆龙头 faucet_balcony_basin 与墙排 drain_balcony_basin 随两条新路线进 routed，112→114 // 2026-12-04 厨房零地插收口后实测 // 2026-12-03 洗碗机进水改绑家具锚并补路线，105→106；电器柜 pending 点不计入 // 2026-12-02 独立复核修复：热水器/机器人强电专线覆盖两点，103→105；// 2026-11-28 地插方案落地：删 3 地插点（两臂+餐桌）、加 1 中心地插点（105→103）；2026-11-27 PR #270：机器人泊位新增 faucet_robot_dock / drain_robot_dock 两点随新路线进入 routed，103→105；2026-11-17 量价算法审计跟进 blocking 2：两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet 随冷干管改道进入 routed，101→103； // DEC-2026-10-27-R01 删床头开关与供电路，routed 点位 102→101； // W02：+water_heater 锚点；R1 删两条照明路由后 104→102；R2 删四条卫浴照明路由后 102→98；DEC-2026-10-13-R5 删 strong-light-tv 后 98→97；DEC-2026-10-17-R20 删两条电源路由后 97→95；同批走线专项 7 条新路线覆盖 7 个新点位 95→102
   assert.equal(takeoff.coverage.byType.socket?.routed, 45); // 四个厨房地插改墙插后 socket routed 40→45
-  assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
+  assert.equal(takeoff.coverage.byType.faucet?.routed, 8); // 2026-12-05 迭代 balcony-basin faucet_balcony_basin 进 routed，7→8 // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
-  assert.equal(takeoff.coverage.byType.drain?.routed, 12); // 2026-11-27 PR #270：drain_robot_dock 随泵排支路进入 routed，11→12
+  assert.equal(takeoff.coverage.byType.drain?.routed, 13); // 2026-12-05 迭代 balcony-basin drain_balcony_basin 随墙排路线进入 routed，12→13 // 2026-11-27 PR #270：drain_robot_dock 随泵排支路进入 routed，11→12
   // W03 注意：两卫 4 处地漏**本来就在 routed 里**（drain-master-bath / drain-guest-bath 已把它们连成链），
   // 只是链子在 drain_mbath_floor / drain_gbath_floor 断头、没接立管；W03 补的是"接到立管"而非覆盖率，
   // 故 routed 仍为 104、排水 de50 由 16.09m → 21.39m（+5.30m）才是本轮的真实效果。

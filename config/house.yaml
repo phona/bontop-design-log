@@ -321,7 +321,7 @@ rooms:
     area: 2.564
     status: "design"
     orientation: "北"
-    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内；2026-12-03 冻结共墙 w_vrv_east 阳台侧涂漆，其余湿区墙砖仍按各墙 finish.tile_bands 声明"
+    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内；2026-12-03 冻结共墙 w_vrv_east 阳台侧涂漆，其余湿区墙砖仍按各墙 finish.tile_bands 声明；2026-12-05 东南角加小洗手盆 balcony.basin（0.45×0.35×0.80，贴 w_balc_south 北脸朝北，不设镜子），给水 faucet_balcony_basin、墙排 drain_balcony_basin"
     windows: []
     doors:
       - width: 0.90
@@ -682,6 +682,12 @@ furnishings:
     # 洗烘叠放贴西墙（给水 faucet_balcony_washer / 墙排 drain_balcony_washer / 插座 sock_balcony_washer 均在 w_balc_west z=1.5）
     - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.10, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；2026-12-02 南移0.60m避阳台门90°扫掠与东向0.50m开门包络，机身/门包络均零命中；给水/墙排/插座同量南移，待SKU复核
     - { type: dryer, id: balcony.dryer, support: { kind: furniture, host: balcony.washer, surface: 0.88 }, anchor: { source: furniture, id: balcony.washer, offset: { x: 0, z: 0 } }, rotation: 90 }    # 热泵烘干机专用支架叠放洗衣机上（承重 ≥120kg，budget-pitfalls laundry_stack）
+    # 2026-12-05 迭代 balcony-basin（业主裁定）：东南角小洗手盆贴南墙 w_balc_south 北脸、面朝北（方案 A），不设镜子、不加镜前灯。
+    # 柜体复用 vanity 配方（储物门区+抽屉，与客卫浴室柜同款小一号）：0.45×0.35×0.80，东端顶东隔断 w_vrv_east 西完成面 7.293，
+    # 柜体 AABB x[6.843,7.293] z[0.88,1.23]；台面 0.84、盆沿 0.92 均低于客卫北窗窗台 1.36（柜西缘较窗东缘 6.8805 偏西 37.5mm，全在窗台以下，不挡窗）。
+    # 洗衣机前脸 x=6.5055 至柜西缘净距 0.3375；盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠矩形内，站位是否被挡取决于门合页侧（见 model-geometry 该洞口现行声明）。
+    - { type: vanity, id: balcony.basin, support: { kind: floor }, wall: w_balc_south, wall_side: north, rotation: 180, along: 1.2675, wall_clearance: 0.0, vanity_layout: { width: 0.45, depth: 0.35, height: 0.80, robot_bay_width: 0.23, robot_bay_clear_width: 0.17, panel_thickness: 0.02 }, note: "2026-12-05 业主裁定：生活阳台东南角小洗手盆，背靠客卫北墙、面朝北，不设镜子。柜体 0.45×0.35×0.80 为设计预演值（inferred）：复用 vanity 配方，robot_bay_* 字段按通用储物门区描述（同 gbath.vanity 口径，不放机器人）。东端顶东隔断西完成面 7.293；给水 faucet_balcony_basin / 墙排 drain_balcony_basin 同沿位。防溅背板砖带未登记（随 SKU 定尺寸后补，见 blocker）。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "阳台小盆柜、台盆与龙头 SKU 选型（走 shopping-research）", reverses_if: "SKU 外廓宽深高偏离 0.45×0.35×0.80 时按实测重算 along 与净距；洗衣机前 0.3375 净距影响滚筒开门取放则收窄柜宽（窗东实墙段仅 0.4125，配方盆宽 0.42，柜宽下限约 0.44）；现场复尺南墙北脸或东隔断西脸位置变化时同步", rationale: "柜体尺寸是设计预演不是选型结论：配方盆宽固定 0.42，柜宽取 0.45 留 15mm 边；阳台为未封闭阳台，柜体须选防潮材质，SKU 冻结后复核。盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠带内：门若取南合页（主工作树 12-04 未提交改动），门全开时扇面沿 z=0.675 横在盆前约 0.2m、站位被封死，须门开约 50° 以内或进门后关门；北合页（HEAD 冻结值，扇面沿 z=-0.145）无此问题——合页侧待业主裁定，未裁定前本柜按北合页口径出图" } }
+    - { type: faucet } # count-only：随阳台洗手盆（预算口径同客卫），给水见 plumbing.yaml faucet_balcony_basin
     - { type: ceiling_light }
   entry_garden:
     # 成品矮鞋柜+自立洞洞板，靠花园东侧落地摆放，避开西墙开关/水龙头/插座。

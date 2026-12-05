@@ -1,8 +1,8 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-04，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-05，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 94 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 96 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -136,6 +136,8 @@
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | balcony | washer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
 | balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
+| balcony | vanity | 1 | 0.45×0.35 | (7.068, 1.055) / 180°（解算） |
+| balcony | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | balcony | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.3255, 1.35) / 270° |
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |

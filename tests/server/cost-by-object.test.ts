@@ -190,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 45 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 46 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -204,8 +204,11 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 经 COST-150-01 targets 与 MODEL-P2-100 进归属）。
     // 2026-12-03：43 → 44——口袋门电器柜经 COST-150-13 targets 与 MODEL-PKG-150 进归属；随后单柜化为 pocket_cabinet_kitchen overlay，数量不变。
     // 口袋柜是 overlay，不走本报表的 furnishings inventory；包高亮反查由 package-scope 专项覆盖。
+    // 2026-12-05 迭代 balcony-basin：45 → 46 件——阳台小洗手盆柜 balcony.basin 经 COST-150-14 targets 与 MODEL-PKG-100/150
+    // 包链接进归属（+1）；COST-150-14 planned_cny 为 null（待选型询价），不进合计金额。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
+      'balcony.basin',
       'balcony.dryer',
       'balcony.washer',
       'bnw.bed_150',
@@ -313,7 +316,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 总 placed 64→67，未绑定仍 67−46=21 件。口袋柜为 overlay，不计入本 furnishings 报表。
     // 2026-12-04：46 → 51——西墙通顶柜改矮柜（替换不增量），新增东墙烤箱柜、
     // 导台台面 anti-penetration 关系与两端柜体关系，共 +5 个机器绑定对象。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*51\*\* 件/);
+    // 2026-12-05 迭代 balcony-basin：51 → 52——阳台小洗手盆柜 balcony.basin 经 cost_target 与 model_package_link 两通道进反查（+1）。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*52\*\* 件/);
   });
 });
 
