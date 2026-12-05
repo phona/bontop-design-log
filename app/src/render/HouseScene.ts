@@ -48,6 +48,7 @@ import type { HoverTarget } from '../ui/HoverTooltip.js';
 import { TextureManager } from './TextureManager.js';
 import type { MaterialAppearance } from './TextureFactory.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
+import { RenderPostPipeline } from './post/RenderPostPipeline.js';
 import { parseSceneInput } from '@shared/render/scene-input';
 import { HvacDiagramRenderer } from './HvacDiagramRenderer.js';
 import { MepCoordinationRenderer } from './MepCoordinationRenderer.js';
@@ -254,6 +255,9 @@ export class HouseScene implements SceneApi {
   private placementDiagnostics: ScenePlacementDiagnostics = { scene: [], hvac: [], points: [] };
   private textureManager = new TextureManager();
   private envManager: EnvironmentManager;
+  private postPipeline: RenderPostPipeline | null = null;
+  private renderQuality: 'enhanced' | 'plain' = 'enhanced';
+  private ambientOcclusionEnabled = true;
   private topDownLayoutBounds: LayoutBounds = DEFAULT_LAYOUT_BOUNDS;
   private readonly ORBIT_POSITION = new THREE.Vector3(7.4, 14, 19.2);
   private readonly ORBIT_TARGET = new THREE.Vector3(7.4, 0, 3.65);
@@ -292,6 +296,9 @@ export class HouseScene implements SceneApi {
       this.rejectReady = reject;
     });
     this.canvas = canvas;
+    this.renderQuality = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+      ? 'plain'
+      : 'enhanced';
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1a1a20');
 
@@ -3582,6 +3589,7 @@ export class HouseScene implements SceneApi {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+    this.postPipeline?.setSize(width, height, this.renderer.getPixelRatio());
     this.requestRender();
   }
 
@@ -3640,9 +3648,45 @@ export class HouseScene implements SceneApi {
     this.cameraAnimator.update(deltaTime);
   }
 
+  getRenderQuality(): 'enhanced' | 'plain' {
+    return this.renderQuality;
+  }
+
+  setRenderQuality(quality: 'enhanced' | 'plain'): void {
+    if (this.renderQuality === quality) return;
+    this.renderQuality = quality;
+    this.requestRender();
+  }
+
+  setAmbientOcclusionEnabled(enabled: boolean): void {
+    if (this.ambientOcclusionEnabled === enabled) return;
+    this.ambientOcclusionEnabled = enabled;
+    this.postPipeline?.setAoEnabled(enabled);
+    this.requestRender();
+  }
+
+  private ensurePostPipeline(): RenderPostPipeline {
+    if (!this.postPipeline) {
+      this.postPipeline = new RenderPostPipeline({
+        scene: this.scene,
+        camera: this.camera,
+        renderer: this.renderer,
+        includedRoots: [this.exportRoot],
+        includedObjectTypes: ['platform'],
+        glassMeshes: () => this.glassMeshes,
+      });
+      this.postPipeline.setAoEnabled(this.ambientOcclusionEnabled);
+    }
+    return this.postPipeline;
+  }
+
   renderFrame(): void {
     this.updateCompassLabels();
-    this.renderer.render(this.scene, this.camera);
+    if (this.renderQuality === 'enhanced') {
+      this.ensurePostPipeline().render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   render(): void {
@@ -3730,6 +3774,8 @@ export class HouseScene implements SceneApi {
     this.decorations.dispose();
     this.materials.dispose();
     this.batcher.disposeAll();
+    this.envManager.dispose();
+    this.postPipeline?.dispose();
     this.renderer.dispose();
   }
 }

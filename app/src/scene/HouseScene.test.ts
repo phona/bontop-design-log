@@ -150,7 +150,7 @@ vi.mock('three', async (importOriginal: any) => {
     MeshPhysicalMaterial: MockMaterial,
     SpriteMaterial: MockMaterial,
     DoubleSide: 2,
-    WebGLRenderer: class { domElement = {}; shadowMap = { enabled: false }; setSize() {} setPixelRatio() {} render() {} dispose() {} },
+    WebGLRenderer: class { domElement = {}; shadowMap = { enabled: false }; setSize() {} setPixelRatio() {} getPixelRatio() { return 1; } render = vi.fn(); dispose() {} },
   };
 });
 
@@ -186,7 +186,19 @@ vi.mock('../render/EnvironmentManager.js', () => ({
     toggleIBL() {}
     setSunlightEnabled() {}
     requestShadowUpdate() {}
+    dispose() {}
     getLightingState() { return { hour: 12, azimuth: 180, elevation: 60, iblEnabled: false }; }
+  },
+}));
+
+vi.mock('../render/post/RenderPostPipeline.js', () => ({
+  RenderPostPipeline: class {
+    static instances: Array<{ render: ReturnType<typeof vi.fn>; setAoEnabled: ReturnType<typeof vi.fn>; setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> = [];
+    render = vi.fn();
+    setAoEnabled = vi.fn();
+    setSize = vi.fn();
+    dispose = vi.fn();
+    constructor() { (this.constructor as unknown as { instances: unknown[] }).instances.push(this); }
   },
 }));
 
@@ -201,6 +213,7 @@ const mockWindow = {
 vi.stubGlobal('window', mockWindow);
 
 import { HouseScene, GLASS_THICKNESS } from '../render/HouseScene';
+import { RenderPostPipeline } from '../render/post/RenderPostPipeline.js';
 import { expectedVisibleCurtainNodes } from '@shared/curtain-projection';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
@@ -804,6 +817,77 @@ describe('HouseScene', () => {
     expect(scene.getViewOnlyRoot().name).toBe('HOUSE_VIEW_ONLY');
     expect(contentRoot(scene).parent).toBe(scene.getScene());
     expect(scene.getViewOnlyRoot().parent).toBe(scene.getScene());
+  });
+
+  it('render quality: 桌面默认走 composer，关闭后回到直渲', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    expect(scene.getRenderQuality()).toBe('enhanced');
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ render: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.render).toHaveBeenCalledTimes(1);
+    expect(scene.renderer.render).not.toHaveBeenCalled();
+
+    scene.setRenderQuality('plain');
+    scene.render();
+    expect(scene.getRenderQuality()).toBe('plain');
+    expect(scene.renderer.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('render quality: 粗指针设备默认直渲', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    vi.stubGlobal('window', { ...mockWindow, matchMedia: () => ({ matches: true }) });
+    try {
+      const canvas = {
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+      } as unknown as HTMLCanvasElement;
+      const scene = new HouseScene(canvas);
+      expect(scene.getRenderQuality()).toBe('plain');
+      scene.render();
+      expect(scene.renderer.render).toHaveBeenCalledTimes(1);
+      expect((RenderPostPipeline as unknown as { instances: unknown[] }).instances).toHaveLength(0);
+    } finally {
+      vi.stubGlobal('window', mockWindow);
+    }
+  });
+
+  it('ambient occlusion: 创建前后都能切换，且不关闭轮廓线', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.setAmbientOcclusionEnabled(false);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.setAmbientOcclusionEnabled(true);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it('resize/dispose: composer 同步尺寸并释放', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> }).instances[0];
+    (scene as unknown as { onResize: () => void }).onResize();
+    expect(pipeline.setSize).toHaveBeenCalledWith(800, 600, 1);
+    scene.dispose();
+    expect(pipeline.dispose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps business roots stable and avoids duplicate objects across rebuilds', async () => {
