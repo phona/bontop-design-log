@@ -182,6 +182,7 @@ type ProjectData = {
 export class HouseScene implements SceneApi {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  private readonly topDownCamera: THREE.OrthographicCamera;
   renderer: THREE.WebGLRenderer;
   controls: OrbitControls;
   rooms: Record<string, RoomObject> = {};
@@ -300,6 +301,8 @@ export class HouseScene implements SceneApi {
       200
     );
     this.camera.position.copy(this.ORBIT_POSITION);
+    this.topDownCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    this.topDownCamera.up.set(0, 0, -1);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     // Keep the browser preview on an explicit, stable display pipeline. Scene and
@@ -324,14 +327,22 @@ export class HouseScene implements SceneApi {
     this.controls.maxDistance = 60;
 
     this.cameraAnimator = new CameraAnimator(this.camera, this.controls);
-    this.topDownView = new TopDownView(this.cameraAnimator, this.camera, {
-      bounds: this.topDownLayoutBounds,
-      orbitPosition: this.ORBIT_POSITION,
-      orbitTarget: this.ORBIT_TARGET,
-      topDownHeight: 28,
-      durationMs: 400,
-    });
+    this.topDownView = new TopDownView(
+      this.cameraAnimator,
+      this.camera,
+      this.topDownCamera,
+      this.controls,
+      {
+        bounds: this.topDownLayoutBounds,
+        orbitPosition: this.ORBIT_POSITION,
+        orbitTarget: this.ORBIT_TARGET,
+        topDownHeight: 28,
+        durationMs: 400,
+      },
+    );
     this.topDownView.setOnChange((enabled) => this.onTopDownChange(enabled));
+    this.cameraAnimator.addOnComplete((mode) => this.setMode(mode));
+    this.cameraAnimator.addOnInterrupt((mode) => this.setMode(mode));
     this.topicRegistry = new TopicRegistry(this);
 
     this.exportRoot.name = 'HOUSE_EXPORT';
@@ -383,6 +394,11 @@ export class HouseScene implements SceneApi {
 
   getCamera(): THREE.PerspectiveCamera {
     return this.camera;
+  }
+
+  /** 当前唯一出帧相机；轨道/第一人为透视，俯视完成后为正交。 */
+  get activeCamera(): THREE.Camera {
+    return this.topDownView?.activeCamera ?? this.camera;
   }
 
   getViewOnlyRoot(): THREE.Group {
@@ -437,6 +453,12 @@ export class HouseScene implements SceneApi {
 
   toggleTopDown(): void {
     this.topDownView?.toggle();
+  }
+
+  /** 验收/合流接口：同步把俯视相机完整取景到给定 model-geometry 矩形。 */
+  frameTopDown(minX: number, maxX: number, minZ: number, maxZ: number): void {
+    this.topDownView.frameTopDown(minX, maxX, minZ, maxZ);
+    this.requestRender();
   }
 
   isReady(): boolean {
@@ -714,11 +736,9 @@ export class HouseScene implements SceneApi {
   private onTopDownChange(enabled: boolean): void {
     this.topicGroup.visible = !enabled;
     this.decorations.setGridOpacity(enabled ? 0.15 : 1.0);
-    if (enabled) {
-      this.controls.maxPolarAngle = 0.1;
-    } else {
-      this.controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    }
+    this.controls.enabled = !enabled && this._mode === 'orbit';
+    this.controls.enableRotate = !enabled;
+    this.controls.maxPolarAngle = enabled ? 0.1 : Math.PI / 2 - 0.05;
     this.requestRender();
   }
 
@@ -2665,8 +2685,9 @@ export class HouseScene implements SceneApi {
   }
 
   getCameraState(): CameraState {
+    const camera = this.activeCamera;
     return {
-      position: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      position: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
       target: { x: this.controls.target.x, y: this.controls.target.y, z: this.controls.target.z },
     };
   }
@@ -2677,7 +2698,9 @@ export class HouseScene implements SceneApi {
 
   setMode(mode: 'orbit' | 'first-person' | 'top-down') {
     this._mode = mode;
-    this.controls.enabled = mode === 'orbit';
+    if (mode === 'top-down' && !this.isTopDown()) this.topDownView.enable();
+    if (mode !== 'top-down' && this.isTopDown()) this.topDownView.disable();
+    this.controls.enabled = mode === 'orbit' && !this.isTopDown();
     // 天花板：第一人称显示（沉浸），轨道/俯视隐藏（保持 dollhouse 俯视通透）
     this.setCeilingVisible(mode === 'first-person');
     if (mode === 'first-person' && this.mepOverviewState) {
@@ -3482,7 +3505,7 @@ export class HouseScene implements SceneApi {
 
   raycastFromScreenCenter(options?: { hoverableOnly?: boolean }): HoverTarget | null {
     const { hoverableOnly = false } = options ?? {};
-    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
+    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.activeCamera);
     return this.targetFromIntersects(this.raycaster.intersectObjects(this.scene.children, true), hoverableOnly);
   }
 
@@ -3513,12 +3536,13 @@ export class HouseScene implements SceneApi {
     const height = Math.max(1, rect.height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.topDownView.setAspect(this.camera.aspect);
     this.renderer.setSize(width, height, false);
     this.requestRender();
   }
 
   raycastRoomAtPointer(): string | null {
-    this.raycaster.setFromCamera(this.lastPointer, this.camera);
+    this.raycaster.setFromCamera(this.lastPointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     const hits = intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3533,7 +3557,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    this.raycaster.setFromCamera(pointer, this.camera);
+    this.raycaster.setFromCamera(pointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     return pickRoomIdFromHits(intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3550,7 +3574,7 @@ export class HouseScene implements SceneApi {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
+    this.raycaster.setFromCamera(this.pointer, this.activeCamera);
     const target = this.targetFromIntersects(
       this.raycaster.intersectObjects(this.scene.children, true),
       false,
@@ -3566,7 +3590,7 @@ export class HouseScene implements SceneApi {
     const now = performance.now();
     const deltaTime = now - this.lastRenderTime;
     this.lastRenderTime = now;
-    if (this._mode === 'orbit' && !this.cameraAnimator.isAnimating()) {
+    if ((this._mode === 'orbit' || this.topDownView.isOrthographicActive()) && !this.cameraAnimator.isAnimating()) {
       this.controls.update();
     }
     this.cameraAnimator.update(deltaTime);
@@ -3574,7 +3598,7 @@ export class HouseScene implements SceneApi {
 
   renderFrame(): void {
     this.updateCompassLabels();
-    this.renderer.render(this.scene, this.camera);
+    this.renderer.render(this.scene, this.activeCamera);
   }
 
   render(): void {
@@ -3607,7 +3631,7 @@ export class HouseScene implements SceneApi {
       const el = this.compassEls[key];
       if (!el) continue;
       const anchor = this.COMPASS_ANCHORS[key];
-      const projected = anchor.clone().project(this.camera);
+      const projected = anchor.clone().project(this.activeCamera);
       if (projected.z > 1) {
         el.style.opacity = '0';
         continue;
@@ -3627,7 +3651,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    raycaster.setFromCamera(mouse, this.camera);
+    raycaster.setFromCamera(mouse, this.activeCamera);
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const intersection = new THREE.Vector3();
     const hit = raycaster.ray.intersectPlane(floorPlane, intersection);

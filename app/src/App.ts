@@ -307,7 +307,7 @@ export class App {
     this.hoverTooltip = new HoverTooltip();
     this.analysisTools = new AnalysisTools(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       document.getElementById('app')!,
     );
     this.overviewMenu = new OverviewMenu({
@@ -415,7 +415,7 @@ export class App {
     this.reportPlacementDiagnostics();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -3191,7 +3191,7 @@ export class App {
     this.annotationRenderer?.clear();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -3247,7 +3247,7 @@ export class App {
       this.annotationRenderer?.clear();
       this.annotationRenderer = new AnnotationRenderer(
         this.houseScene.scene,
-        this.houseScene.camera,
+        () => this.houseScene.activeCamera,
         this.houseScene.getViewOnlyRoot(),
       );
       await this.refreshInfrastructure();
@@ -3294,7 +3294,7 @@ export class App {
         this.annotationRenderer?.clear();
         this.annotationRenderer = new AnnotationRenderer(
           this.houseScene.scene,
-          this.houseScene.camera,
+          () => this.houseScene.activeCamera,
           this.houseScene.getViewOnlyRoot(),
         );
         await this.refreshInfrastructure();
