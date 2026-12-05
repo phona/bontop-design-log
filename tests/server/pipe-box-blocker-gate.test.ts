@@ -222,7 +222,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 106, `待决条目总数仍为 106：${rows.length}`); // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：任务层筒灯 light_kitchen_soffit_1..4 带 site_measurement blocker +4、退役的 light_kitchen_panel −1，103→106（与 element-state 带 blocker 构件数 45→48 同口径）；2026-12-04 survey/701_plan_reference_map.yaml 的 design_deviations 清空，待决视图 −1 // 2026-12-03 删除两个已失效窗帘盒 blocker 110→108；同日量房校对把厨房/主卫/客卫吊顶 note 的「梁底待量房」改为实测梁底（厨房 2.60、客卫 2.603；主卫量房未给梁底标量），三区不再命中 needsSurvey 关键词而退出待决视图，108→105——语义正确（梁底已实测），非消音。
+    assert.equal(rows.length, 105, `待决条目总数仍为 105：${rows.length}`); // 2026-12-05 厨房无主灯首次落地：任务层 4 盏筒灯带 site_measurement blocker +4、退役的 light_kitchen_panel −1，103→106（与 element-state 带 blocker 构件数 45→48 同口径）；同日业主复裁飘窗底 4→3、删飘窗底第 4 盏，106→105；2026-12-04 survey/701_plan_reference_map.yaml 的 design_deviations 清空，待决视图 −1 // 2026-12-03 删除两个已失效窗帘盒 blocker 110→108；同日量房校对把厨房/主卫/客卫吊顶 note 的「梁底待量房」改为实测梁底（厨房 2.60、客卫 2.603；主卫量房未给梁底标量），三区不再命中 needsSurvey 关键词而退出待决视图，108→105——语义正确（梁底已实测），非消音。
   });
 });
 

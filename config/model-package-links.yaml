@@ -236,8 +236,8 @@ links:
     # night_light] 解析成这 16 个在役灯具点位 id（ceiling_light 1 + dome 6 +
     # downlight 4 + night_light 5）。以后新增灯具不再自动进 scope，须显式加 id。
     # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope。
-    # 2026-12-05 迭代 kitchen-no-main-light：light_kitchen_panel 退出，换厨房嵌入式筒灯 7 盏（上飘窗底 4 + 吊顶 3）。
-    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_entry_down, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_soffit_4, light_kitchen_ceiling_1, light_kitchen_ceiling_2, light_kitchen_ceiling_3, night_guest_bed_side, night_guest_head, night_guest_door, night_living_north, night_corridor]}}]
+    # 2026-12-05 迭代 kitchen-no-main-light：light_kitchen_panel 退出，换厨房嵌入式灯具 6 盏（上飘窗底 3 + 吊顶 3）。
+    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_entry_down, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_ceiling_1, light_kitchen_ceiling_2, light_kitchen_ceiling_3, night_guest_bed_side, night_guest_head, night_guest_door, night_living_north, night_corridor]}}]
   - id: MODEL-PKG-125
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-125}

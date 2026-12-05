@@ -64,26 +64,21 @@
   reason: "2026-08-26 灯光整改：light_entry_foyer 按既有玄关吊顶内嵌安装表现，饰圈贴完成面；沿用 anchorY=2.5，不改吊顶。"
   applies_to: [web, blender]
 # 2026-12-05 退役：light_kitchen_panel 的 override 随点位删除（厨房无主灯，迭代 kitchen-no-main-light）。
-# 替代的 7 盏嵌入式筒灯的 override 见下：渲染链对每个灯位 fail-closed（缺 override 即 throw），
+# 替代的 6 盏嵌入式灯具的 override 见下：渲染链对每个灯位 fail-closed（缺 override 即 throw），
 # anchorY = electrical.height（吊顶 2.50 / 上飘窗底面 2.201），offset 0。
 - id: light_kitchen_soffit_1
   anchorY_offset: 0
-  basis: "厨房任务层筒灯 1/4：嵌上飘窗 kitchen_north_bay 底板，安装完成面 = 底面 2.201（electrical.height），灯环贴底面、灯体藏进底板以上空腔"
+  basis: "厨房任务层射灯 1/3：嵌上飘窗 kitchen_north_bay 底板，安装完成面 = 底面 2.201（electrical.height），灯环贴底面、灯体藏进底板以上空腔"
   reason: "2026-12-05 迭代 kitchen-no-main-light：业主确认底板上有空腔、可开孔；宿主面为上飘窗底板（verify:spatial 经 baySills 参选），不下沉。"
   applies_to: [web, blender]
 - id: light_kitchen_soffit_2
   anchorY_offset: 0
-  basis: "厨房任务层筒灯 2/4：同 light_kitchen_soffit_1，安装完成面 = 上飘窗底面 2.201"
+  basis: "厨房任务层射灯 2/3：同 light_kitchen_soffit_1，安装完成面 = 上飘窗底面 2.201"
   reason: "2026-12-05 迭代 kitchen-no-main-light：同 light_kitchen_soffit_1。"
   applies_to: [web, blender]
 - id: light_kitchen_soffit_3
   anchorY_offset: 0
-  basis: "厨房任务层筒灯 3/4：同 light_kitchen_soffit_1，安装完成面 = 上飘窗底面 2.201"
-  reason: "2026-12-05 迭代 kitchen-no-main-light：同 light_kitchen_soffit_1。"
-  applies_to: [web, blender]
-- id: light_kitchen_soffit_4
-  anchorY_offset: 0
-  basis: "厨房任务层筒灯 4/4：同 light_kitchen_soffit_1，安装完成面 = 上飘窗底面 2.201"
+  basis: "厨房任务层射灯 3/3：同 light_kitchen_soffit_1，安装完成面 = 上飘窗底面 2.201"
   reason: "2026-12-05 迭代 kitchen-no-main-light：同 light_kitchen_soffit_1。"
   applies_to: [web, blender]
 - id: light_kitchen_ceiling_1

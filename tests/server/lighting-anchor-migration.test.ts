@@ -7,7 +7,7 @@
 //
 // 本文件钉住三件事：
 // ① 4 盏迁移吸顶灯 overrides 归零、basis 引 R12、派生锚点 == electrical.height
-//    （2026-12-05 厨房无主灯迭代 kitchen-no-main-light：light_kitchen_panel 退役，厨房改 7 盏嵌入式筒灯，
+//    （2026-12-05 厨房无主灯迭代 kitchen-no-main-light：light_kitchen_panel 退役，厨房改 6 盏嵌入式灯具，
 //    其宿主面断言见下方 kitchen 用例；其余 4 盏落在原顶平顶区，各房实测板底）；
 // ② dome 默认分支几何包围盒顶 == 锚点（灯体贴顶，这是 detached 检查的通过前提；
 //    若未来改几何导致「顶≠锚点」，本测试先红，防止检查与渲染再次脱钩）；
@@ -78,9 +78,9 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
     }
   });
 
-  it('kitchen 嵌入式筒灯安装面与宿主面一致（吊顶 3 盏 → ceiling_kitchen 2.50；上飘窗底 4 盏 → kitchen_north_bay 底面 2.201）', () => {
+  it('kitchen 嵌入式筒灯安装面与宿主面一致（吊顶 3 盏 → ceiling_kitchen 2.50；上飘窗底 3 盏 → kitchen_north_bay 底面 2.201）', () => {
     // 2026-12-05 迭代 kitchen-no-main-light：平板灯 light_kitchen_panel 退役（厨房无主灯）。
-    // 环境层 3 盏嵌铝扣板吊顶；任务层 4 盏嵌上飘窗底板——底板以上有空腔、可开孔（业主 2026-12-05 确认），
+    // 环境层 3 盏嵌铝扣板吊顶；任务层 3 盏嵌上飘窗底板——底板以上有空腔、可开孔（业主 2026-12-05 确认），
     // 宿主面是 bay_sill 的底面而不是任何吊顶分区（ceiling_kitchen 北界已收到飘窗前缘 z=-0.215）。
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const zones = parseCeilingZones(read('config/model/envelope/ceiling.yaml'));
@@ -102,7 +102,7 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
     for (const id of ['light_kitchen_ceiling_1', 'light_kitchen_ceiling_2', 'light_kitchen_ceiling_3']) {
       expectHost(id, 'ceiling_kitchen', 'aluminum_buckle', 2.5);
     }
-    for (const id of ['light_kitchen_soffit_1', 'light_kitchen_soffit_2', 'light_kitchen_soffit_3', 'light_kitchen_soffit_4']) {
+    for (const id of ['light_kitchen_soffit_1', 'light_kitchen_soffit_2', 'light_kitchen_soffit_3']) {
       expectHost(id, 'kitchen_north_bay', 'bay_sill', 2.201);
     }
     // 不传 baySills 时任务层灯位没有吊顶宿主：证明底板宿主确由 baySills 参选提供，不是碰巧落在某个分区里。

@@ -9,7 +9,7 @@
 |---|---:|---|
 | `config/mep-hvac-coordination.yaml` | 共 145 条路由 | `fact.mep_routes_count` |
 | `config/mep-hvac-coordination.yaml` | 共 8 层（强电/弱电/给水/排水/冷媒/冷凝水/送风/回风） | `fact.mep_layers_count` |
-| `config/electrical.yaml` | 共 107 个点位 | `fact.electrical_points_count` |
+| `config/electrical.yaml` | 共 106 个点位 | `fact.electrical_points_count` |
 | `config/plumbing.yaml` | 共 38 个点位 | `fact.plumbing_points_count` |
 | `config/model/envelope/ceiling.yaml` | 共 27 个吊顶分区 | `fact.ceiling_zones_count` |
 | `config/mep-hvac-coordination.yaml` 路线点位 vs 吊顶完成面 | 低于降板完成面的既有冲突 32 处（2026-12-05 厨房无主灯：ceiling_kitchen 北界收到上飘窗 kitchen_north_bay 前缘，飘窗带内本无 2.50 吊顶，8 条厨房路线在带内的下引段误计消失，实算 40→32；前次 2026-12-04 主卫南墙回退+补主卧北条带平顶 ceiling_master_bedroom_strip，吊顶覆盖变化使实算 31→30；前次 2026-12-04 主卧假梁加宽到与走廊完全同深，梁 footprint 扩大覆盖更多 MEP 点，实算 30→31；前次 2026-12-03 业主裁定边吊贴北墙，DEC-LOG-20261203-AC-CEILING-BAND-ALIGNMENT） | 契约 `c.mep_layer_below_drop_bottom`（`registered_conflicts: 32`） |

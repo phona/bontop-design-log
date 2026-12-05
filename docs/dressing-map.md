@@ -120,7 +120,7 @@
 | kitchen | cabinet_base | 3 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | cabinet_wall | 2 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | countertop_quartz | 5 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | ceiling_light | 7 | — | count-only（无家具体块，按实物补摆） |
+| kitchen | ceiling_light | 6 | — | count-only（无家具体块，按实物补摆） |
 | master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.45) / 270° |
 | master_bath | mb_washbasin_cabinet | 1 | 1.5×0.5 | (2.410, 1.800) / 270°（解算） |
 | master_bath | mirror_cabinet_gbath | 1 | 1.5×0.16 | (2.571, 1.800) / 270°（解算） |
@@ -141,7 +141,7 @@
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |
 | entry_garden | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 
-## 3. 灯光点位（22 个）→ 灯具与光源摆放单
+## 3. 灯光点位（21 个）→ 灯具与光源摆放单
 
 | id | 房间 | 类型 | 位置 (x, z) | 高度 (m) | 色温 (K) | 回路 | 备注 |
 |---|---|---|---|---|---|---|---|
@@ -155,13 +155,12 @@
 | light_corridor_1 | main_corridor | 筒灯 | (5.7, 4.9) | 2.5 | 3000 | lighting_entry_base | 历史旧位：坐标由原(7.9,5.75)调整至既有ceiling_living范围(7.9,5.0)，避开电视高柜x≤7.55并靠近走廊口；原点嵌入既有边吊、不新增吊顶；这些旧位理由和坐标由DEC-2026-10-15-C02覆盖。当前点：因距餐厅下出风槽投影边约75mm，迁至主走廊中段(5.70,4.90)，嵌入ceiling_main_corridor吊底y=2.50；归入lighting_entry_base的回路与开关控制拓扑保持，线路同步协调。开孔、上方风管/梁/冷媒/冷凝水/桥架与龙骨净距待现场复核；坐标是设计候选值，未实测。状态依据：lighting_entry_base回路confirmed，当前灯位为业主明确确认的预演位置。 |
 | light_entry_down | entry_garden | 筒灯 | (13, 1.45) | 2.9 | 3000 | lighting_entry_base | 玄关筒灯；状态依据：归入 topology 回路 lighting_entry_base（confirmed），玄关筒灯为设计声明→inferred；位置为设计值未实测 |
 | light_entry_foyer | living_dining | 筒灯 | (12.4, 4.05) | 2.5 | 3000 | lighting_entry_base | 室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。 |
-| light_kitchen_soffit_1 | kitchen | 筒灯 | (7.8, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层筒灯 1/4（上飘窗底板，水槽正上方）：嵌 kitchen_north_bay 底板，height=2.201 即底面标高（2026-11-27 实测 2201），灯体坐在底板以上空腔内；x=7.80 对准水槽中心 kitchen.sink，z=-0.85 近北墙台面中线（台面 z[-1.165,-0.565]）。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_task（switch_kitchen 键 1）；位置为设计候选、未实测。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| light_kitchen_soffit_2 | kitchen | 筒灯 | (8.75, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层筒灯 2/4（上飘窗底板）：洗碗机桥位与机器人基站前方台面正上方，与 1/3 号间距 0.95m；其余口径同 light_kitchen_soffit_1（h=2.201、control_kitchen_task、设计候选未实测）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| light_kitchen_soffit_3 | kitchen | 筒灯 | (9.7, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层筒灯 3/4（上飘窗底板）：东北柜（RO 净水器所在段）台面正上方，间距 0.95m；其余口径同 light_kitchen_soffit_1。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| light_kitchen_soffit_4 | kitchen | 筒灯 | (10.55, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层筒灯 4/4（上飘窗底板）：东北柜东端、烤箱柜北段台面上方，间距 0.85m（东端收口，距东墙完成面 10.866 约 0.32m）；其余口径同 light_kitchen_soffit_1。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| light_kitchen_ceiling_1 | kitchen | 筒灯 | (8.15, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 1/3（ceiling_kitchen 铝扣板）：height=2.50 即吊顶完成面；x/z 为修正后吊顶区（北界收到上飘窗前缘 z=-0.215）的 300 模数中心，三盏等距 0.90m，位于过道上空。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_ambient（switch_kitchen 键 2）；位置为设计候选、未实测。 |
-| light_kitchen_ceiling_2 | kitchen | 筒灯 | (9.05, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 2/3（ceiling_kitchen 铝扣板，过道中部）；口径同 light_kitchen_ceiling_1（h=2.50、300 模数中心、control_kitchen_ambient、设计候选未实测）。 |
-| light_kitchen_ceiling_3 | kitchen | 筒灯 | (9.95, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 3/3（ceiling_kitchen 铝扣板，灶台前方）：距东墙台面前缘（x=10.305）约 0.35m、距烟机立管罩西面约 0.52m；灶眼照明由烟机自带灯承担，本盏只照台面前沿与过道。口径同 light_kitchen_ceiling_1。 |
+| light_kitchen_soffit_1 | kitchen | 筒灯 | (8.293, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层射灯 1/3（上飘窗底板）：三列居中、等距 0.90m、左右各留 0.8925m，与吊顶 light_kitchen_ceiling_1..3 逐列对齐；本盏安装时调角照向洗手台（水槽中心 x=7.80，水平偏 0.493m），不垂直下照。选可调角度防眩嵌入式射灯（调节范围 ≥30°），不再要求宽光束。嵌 kitchen_north_bay 底板，height=2.201 即底面标高（2026-11-27 实测 2201），灯体坐在底板以上空腔内；z=-0.85 近北墙台面中线（台面 z[-1.165,-0.565]）。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_task（switch_kitchen 键 1）；位置为设计候选、未实测。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_kitchen_soffit_2 | kitchen | 筒灯 | (9.193, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层射灯 2/3（上飘窗底板）：三列居中、等距 0.90m、左右各留 0.8925m，与吊顶 light_kitchen_ceiling_1..3 逐列对齐；本盏安装时调角照向切菜台（x 约 8.2–9.3），不垂直下照。选可调角度防眩嵌入式射灯（调节范围 ≥30°），不再要求宽光束；其余口径同 light_kitchen_soffit_1（h=2.201、control_kitchen_task、设计候选未实测）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_kitchen_soffit_3 | kitchen | 筒灯 | (10.093, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层射灯 3/3（上飘窗底板）：三列居中、等距 0.90m、左右各留 0.8925m，与吊顶 light_kitchen_ceiling_1..3 逐列对齐；本盏安装时调角照向备菜台（x 约 9.3–10.3），不垂直下照。选可调角度防眩嵌入式射灯（调节范围 ≥30°），不再要求宽光束；其余口径同 light_kitchen_soffit_1。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_kitchen_ceiling_1 | kitchen | 筒灯 | (8.293, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 1/3（ceiling_kitchen 铝扣板，过道西列）：height=2.50 即吊顶完成面；三列在飘窗与吊顶区同宽 3.585m 内整体居中、等距 0.90m、左右各留 0.8925m，并与上飘窗底 light_kitchen_soffit_1..3 逐列对齐。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_ambient（switch_kitchen 键 2）；位置为设计候选、未实测。 |
+| light_kitchen_ceiling_2 | kitchen | 筒灯 | (9.193, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 2/3（ceiling_kitchen 铝扣板，过道中列）：三列居中等距 0.90m、左右各留 0.8925m，与上飘窗底射灯逐列对齐；口径同 light_kitchen_ceiling_1（h=2.50、control_kitchen_ambient、设计候选未实测）。 |
+| light_kitchen_ceiling_3 | kitchen | 筒灯 | (10.093, 0.535) | 2.5 | 4000 | lighting_bedrooms_bath | 厨房环境层筒灯 3/3（ceiling_kitchen 铝扣板，灶台前方）：三列居中等距 0.90m、左右各留 0.8925m，与上飘窗底射灯逐列对齐；距东墙台面前缘（x=10.305）约 0.21m、距烟机立管罩西面约 0.38m；灶眼照明由烟机自带灯承担，本盏只照台面前沿与过道。口径同 light_kitchen_ceiling_1。 |
 | night_guest_bed_side | bedroom_se | 起夜灯 | (13.51, 7.047) | 0.3 | — | lighting_bedrooms_bath | 起夜 NP-1 床沿下位灯（R15）：挂在客房西墙 w_be_west 卧室侧、床西侧（上下床侧）地面引导，与床西缘距约 1.0m；避 d_bese 门扫掠域（z 6.05 洞口以北/以南均不侵入）；高度 0.30m 符合 night_light 0.25–0.40m 区间；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），起夜 NP-1 床沿灯为设计声明→inferred；挂 w_be_west 实体隔墙、高度符合夜灯区间，位置为设计值未实测 |
 | night_guest_head | bedroom_se | 起夜灯 | (16.391, 7.346) | 0.35 | — | lighting_bedrooms_bath | 起夜 NP-2 床头小夜灯（R15）：床头正上方低位，触摸+感应双模；w_east_upper 剪力墙 inferred，挂装条件 site_pending；回路归属 lighting_bedrooms_bath（proposed），起夜 NP-2 床头小夜灯（topology 回路）；；2026-10-28 DEC-2026-10-28-R04：随 switch_guest_bed 一并南移至 (16.40,8.55)——原 (16.40,7.60) 同被 bed_150 床头板遮挡（板顶 0.80m 高于本灯 0.35m，触摸位不可达、光线被挡回墙面），新位在床南缘外 0.20m、 bedside 即触即亮，且与 switch_guest_bed 保持同点竖直流叠（MEP strong-light-bedrooms-study-guest-night 共享下引段不变）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | night_guest_door | living_dining | 起夜灯 | (13.43, 6.347) | 0.3 | — | lighting_entry_base | 起夜 NP-3 客房门外灯（R15）：挂在 d_bese 门洞以南的客厅侧墙面（门洞跨度约 z[4.43,5.315]，本点位 z=6.115 在跨度外 0.80m，避开 stay-in-opening 校验），出门即亮；w_be_west 为实体隔墙非玻璃幕墙；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-3 客房门外灯为设计声明→inferred；门洞以南避开门扇扫掠，位置为设计值未实测 |
@@ -190,7 +189,7 @@
 | master_bedroom_west_mid_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙中段飘窗（2026-10-09 由 corridor_west_bay 改名，DEC-2026-10-09-P10：原名「走廊西墙」与几何不符——outline x[0,1.1]×z[2.86,5.55] 整块在 master_bedroom 矩形内，且模型里根本没有 corridor 这个 room，走廊本体在 x[4.2,7.2]×z[4.3,6.45]，离这扇窗 4 米。只改 id 不动几何/面积/room） |
 | master_bath_west_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西北角飘窗 |
 | bedroom_nw_north_bay | 飘窗 | 深 1.16m / 台高 2.156m | 西北次卧北墙飘窗（北墙 z≈0；旧「z=1.10 凹进段」作废，2026-11-26 量房北墙拉直）。2026-11-27 业主实测：地面到下飘窗 2152/2159/2158，均值 2156，下飘窗高 750，深约 1160；顶 2156+750=2906，对层高 2.905 差 1mm，闭合。量房 DWG 2165/750 作废。 |
-| kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 4 盏嵌入式筒灯 light_kitchen_soffit_1..4 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。 |
+| kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。 |
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
 | mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150 |
 | mbath_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款 |
