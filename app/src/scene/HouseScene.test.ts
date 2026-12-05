@@ -305,8 +305,12 @@ describe('HouseScene', () => {
     scene.planCutMeshMaterials = new Map();
     scene.planCutMaterialSnapshots = new Map();
     scene.planCutHiddenObjects = new Map();
+    scene.planCutHvacUnits = new Map();
+    scene.planCutHvacHidden = new Set();
     scene.planCutCameraLayers = new Map();
     scene.planCutFillMaterials = [];
+    scene.hvacRenderer = { isCoordinationVisible: () => false };
+    scene.mepOverviewState = undefined;
     scene.renderer = { localClippingEnabled: false };
     scene.camera = new THREE.PerspectiveCamera();
     scene.topDownCamera = new THREE.OrthographicCamera();
@@ -2205,6 +2209,56 @@ describe('HouseScene', () => {
     expect(included.some((id) => id.includes(':route:'))).toBe(false);
     expect(included.some((id) => id.includes(':reference:'))).toBe(false);
     expect(scene.getHvacExportStatus()).toMatchObject({ required: true, ready: true, missing: [], terminalCount: 5 });
+
+    const hvacUnits = [...(scene as any).hvacEntityIndex.all.values()].map((unit: THREE.Object3D) => ({
+      unit,
+      minY: new THREE.Box3().setFromObject(unit).min.y,
+    }));
+    const highUnits = hvacUnits.filter(({ minY }) => minY >= PLAN_CUT_HEIGHT_Y);
+    const lowUnits = hvacUnits.filter(({ minY }) => minY < PLAN_CUT_HEIGHT_Y);
+    expect(highUnits.length).toBeGreaterThan(0);
+    expect(lowUnits.length).toBeGreaterThan(0);
+    const exportBeforePlan = scene.getHvacExportStatus();
+    const setUnitVisible = vi.spyOn((scene as any).batcher, 'setUnitVisible');
+
+    scene.frameTopDown(0, 10, 0, 10);
+    for (const { unit } of highUnits) {
+      expect(unit.visible).toBe(false);
+      expect(setUnitVisible).toHaveBeenCalledWith(unit, false);
+    }
+    for (const { unit } of lowUnits) expect(unit.visible).toBe(true);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setHvacCoordinationVisible(true);
+    for (const { unit } of highUnits) {
+      expect(unit.visible).toBe(true);
+      expect(setUnitVisible).toHaveBeenCalledWith(unit, true);
+    }
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setHvacCoordinationVisible(false);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+
+    (scene as any).mepOverviewState = {};
+    (scene as any).syncPlanCutHvacVisibility();
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    (scene as any).mepOverviewState = undefined;
+    (scene as any).syncPlanCutHvacVisibility();
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setTopDown(false);
+    scene.cameraAnimator.update(400);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.frameTopDown(0, 10, 0, 10);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+    scene.setTopDown(false);
+    scene.cameraAnimator.update(400);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    setUnitVisible.mockRestore();
 
     scene.clearHvacProjection();
     expect(scene.getHvacExportStatus()).toEqual({
