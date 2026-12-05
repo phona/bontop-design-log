@@ -152,9 +152,9 @@ describe('render facts API', () => {
     assert.equal(response.body.controls.length, 12); // 2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12
     assert.equal(response.body.panels[0].id, 'panel_strong');
     assert.equal(response.body.panels[0].source_point_id, 'panel_strong_entry_left');
-    assert.equal(response.body.lint.counts.errors, 226); // 2026-12-05 飘窗补光新增灯具/路由后 fixture 实测
+    assert.equal(response.body.lint.counts.errors, 224); // 2026-12-05 飘窗补光后 226；厨房照明并线后 224
     assert.equal(response.body.lint.counts.warnings, 27); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测
-    assert.equal(response.body.lint.counts.coveredPoints, 87); // 2026-12-05 飘窗补光新增 12 盏灯具入回路后 fixture 实测
+    assert.equal(response.body.lint.counts.coveredPoints, 86); // 2026-12-05 飘窗补光后 87；厨房照明并线删 sock_kitchen_east_counter 后 86
     assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 8); // 2026-12-04 新增 ordinary_power_island
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'control_target_missing'), false);
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'electrical_parameters_pending'), false);

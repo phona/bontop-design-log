@@ -9,6 +9,7 @@ import { lintMepCoordination, type MepLintLayoutContext } from '../../shared/mep
 import type { FurnishingsYaml, ProjectRenderFacts, ResolvedLayout, VertexLayoutYaml } from '../../shared/types.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { parseOverlayFiles } from '../../server/overlay-merge.js';
+import { buildMepBaySillCollisionVolumes } from '../../server/mep-lint-context.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { buildMepFurnitureCollisionVolumes } from '../../server/mep-lint-context.js';
@@ -39,7 +40,14 @@ const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply',
 // 唯一权威实现 shared/suppression.ts（原 parseOverlayFiles().suppress 顶层清单已删）。
 const suppressedWallIds = suppressedWallIdsOf(realLayout.walls);
 function realContext(): MepLintLayoutContext {
-  return { layout: realLayout, ceiling, suppressedWallIds, referenceConstraints: hvac.plans[0].diagram.reference_constraints };
+  // 2026-12-05 厨房无主灯：(f) 飞线依托的「已声明 sill_crossings 台体内」依托读 context.baySills，
+  // 本 harness 必须带与 verify:mep 同源的台体（buildMepBaySillCollisionVolumes），否则厨房空腔 2.70
+  // 的 6 条路线在 harness 里会假性飞线。furnitureVolumes 仍不传（家具碰撞码本口径下仍须为 0）。
+  return {
+    layout: realLayout, ceiling, suppressedWallIds,
+    referenceConstraints: hvac.plans[0].diagram.reference_constraints,
+    baySills: buildMepBaySillCollisionVolumes(realLayout, parseOverlayFiles()),
+  };
 }
 function countByCode(result: ReturnType<typeof lintMepCoordination>, code: string): number {
   // R19 起 must_fix 桶进 errors[]：按 code 计数须两数组合计，否则分级迁移会让计数假性归零
@@ -235,6 +243,10 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 // 2026-12-05：新增 water-balcony-basin / drain-balcony-basin-to-riser（阳台东南角小洗手盆的
 // 给水支路与墙排接客卫立管），合并后 147。
+// strong-power-kitchen-hood / strong-power-kitchen-gas，140→145。
+// 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：新增任务层灯线 strong-light-kitchen-soffit
+// （吊顶 3 盏环境层仍走 strong-light-kitchen，改到 light_kitchen_ceiling_1）；strong-power-kitchen-east
+// 随 sock_kitchen_east_counter 点位删除（东墙烟道让位），登记集内一并移除；145 条不变。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-main', 'strong-ac-living', 'strong-ac-dining', 'strong-ac-master',
   'strong-ac-parent', 'strong-ac-child', 'strong-ac-study', 'strong-ac-outdoor',
@@ -270,13 +282,13 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
   'strong-light-entry-switch-garden', 'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
-  'strong-power-kitchen-east', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
+  'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
-  // 2026-12-05 飘窗补光：厨房 4 条、主卧 4 条、主卫 3 条。
+  // 2026-12-05 飘窗补光：主卧 4 条、主卫 3 条。厨房另 4 条（strong-light-kitchen-south / -south-west /
+  // -bay-1 / -bay-2）随 2026-12-05 厨房照明并线让位删除，任务层专线 strong-light-kitchen-soffit 已在上方。
   'strong-light-master-bay-north', 'strong-light-master-bay-south', 'strong-light-master-bay-corner',
   'strong-light-master-bay-south-east',
-  'strong-light-kitchen-south', 'strong-light-kitchen-south-west', 'strong-light-kitchen-bay-1', 'strong-light-kitchen-bay-2',
   'strong-light-mbath-north', 'strong-light-mbath-west', 'strong-light-mbath-corner',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
@@ -428,13 +440,14 @@ const NO_LAYOUT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   route_furniture_collision: 0,
   unsupported_span: 0,
 };
-// realContext 用例的 envelope 单独立上限（Codex 五审 major）：realContext() 不传 baySills /
-// furnitureVolumes，飘窗穿越与家具碰撞两码本口径下必须为 0；复用全上下文配额（11 / 2）
-// 会让这两类检查漏进来时静默通过（旧分码 deepEqual 本要求二者不存在）。完整配额只
-// 用于 verify:mep 全上下文。
+// realContext 用例的 envelope 单独立上限（Codex 五审 major）：realContext() 不传 furnitureVolumes，
+// 家具碰撞码本口径下必须为 0；复用全上下文配额会让这类检查漏进来时静默通过（旧分码 deepEqual
+// 本要求其不存在）。完整配额只用于 verify:mep 全上下文。
+// 2026-12-05 厨房无主灯：realContext() 改带 baySills（(f) 飞线依托读台体，缺它厨房 6 条路线假性飞线），
+// bay_sill_crossing_declared 因此与全上下文同值、改用 ENVELOPE_CEILINGS 的上限；「无台体上下文时
+// 不得凭空出飘窗码」改由 (f) 台体依托规则测试直接断言。
 const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   ...ENVELOPE_CEILINGS,
-  bay_sill_crossing_declared: 0,
   route_furniture_collision: 0,
 };
 // 无依托段总数上限（must_fix ≤9 + envelope ≤0；只许减少）。
@@ -452,7 +465,10 @@ const UNSUPPORTED_SPAN_CEILING = 3;
 // 该 2.05m 为柜面插座吊顶供线的固有值（层高 2.55→插座 0.30），无法再缩短而不改设计。
 // 2026-11-30 阶段 3.9 最终：strong-power-garden 3.96m 已改线消除；剩余最长为
 // strong-power-parent 2.37m（主线既有路线，随重标几何实测显形，owner/trigger 见 route reason）。
-const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.37;
+// 2026-12-05 厨房无主灯：2.37→2.04。(f) 飞线依托新认「路线已声明 sill_crossings 的台体内」为依托后，
+// strong-power-parent 末段 z 8.51–8.81 落在它自己声明的 study_south_bay 套管穿越段内，最长段 2.37→1.97m；
+// 现最长为 condensate-living-dining-trunk 的 2.04m 竖直段（envelope 桶，未变）。只许缩短，收紧以锁住。
+const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.04;
 function assertKnownRouteIds(routes: ReadonlyArray<{ id: string }>, where: string): void {
   for (const route of routes) {
     assert.ok(KNOWN_ROUTE_IDS.has(route.id), `${where} 出现未登记的新路线 ${route.id}：须显式登记并写清原因`);
@@ -1030,8 +1046,9 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   // 各代码条数不得超过上限（现值即上限，只许减少、不许增长；增长须显式登记并写清原因）。
   assertMustFixCeilings(buckets.must_fix_before_briefing.codes, HARNESS_MUST_FIX_CEILINGS, 'must_fix 分桶');
   assertBucketCeilings(buckets.survey_dependent.codes, SURVEY_CEILINGS, 'survey 分桶');
-  // Codex 五审 major：本 harness 无 baySills / furnitureVolumes 上下文，飘窗穿越与家具碰撞
-  // 两码必须为 0，用单独立上限 REAL_CONTEXT_ENVELOPE_CEILINGS；全上下文配额只用于 verify:mep。
+  // Codex 五审 major：本 harness 无 furnitureVolumes 上下文，家具碰撞码必须为 0，用单独立上限
+  // REAL_CONTEXT_ENVELOPE_CEILINGS；全上下文配额只用于 verify:mep。
+  // 2026-12-05 厨房无主灯：本 harness 改带 baySills（见 realContext 注），飘窗穿越声明码与全上下文同值。
   assertBucketCeilings(buckets.envelope_approximation.codes, REAL_CONTEXT_ENVELOPE_CEILINGS, 'envelope 分桶');
   // must_fix 总数断言已删（Codex minor）：总数是各桶之和，上限已把守住；消掉问题不再使测试变红。
   // 飞线依托检查自证：最长飞线是 strong-power-living 出边吊后的 4.16m 无依托段（reason 声称「平吊板上方敷设」
@@ -1456,4 +1473,36 @@ test('sill_crossings 声明跳过台体碰撞；未声明仍报（DEC-2026-10-17
     declared.warnings.some((i) => i.code === 'bay_sill_crossing_declared' && /DECLARED bay_sill/.test(i.message)),
     '声明穿越必须以 bay_sill_crossing_declared warning 显形',
   );
+});
+
+test('(f) 飞线依托：已声明 sill_crossings 的台体内算依托，未声明或超出台体标高区间仍是飞线（2026-12-05 厨房无主灯）', () => {
+  // 厨房上飘窗底面 2.201、高 0.70，厨房空腔 2.70 的路线穿在台体里。ceiling_kitchen 北界收到飘窗前缘后
+  // 吊顶分区不再盖住它，依托只能来自路线自己声明的 sill_crossings（管穿在台体里，与穿墙段同理）。
+  // 声明对是否属实仍由 bay_sill_crossing_declared warning 显形，体碰撞由 bay_sill_collision 负责。
+  const bay = { id: 'test_bay', outline: [{ x: 2.5, z: 0 }, { x: 3.5, z: 0 }, { x: 3.5, z: 1 }, { x: 2.5, z: 1 }], sill: 2.2, height: 0.7 };
+  // ceiling 显式置空：不传时 lint 回退到真实配置的 sources.ceiling，测试坐标会碰巧落进真实吊顶分区。
+  const context = { ...supportContext([FAR_WALL]), ceiling: [], baySills: [bay] };
+  const inBay = (y: number, extra: Record<string, unknown> = {}) => sample({
+    id: 'in-bay', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: y, to_height: y, from: { x: 2.6, z: 0.5, y }, to: { x: 3.4, z: 0.5, y }, ...extra,
+  });
+  const flying = (result: ReturnType<typeof lintMepCoordination>): boolean => [...result.errors, ...result.warnings].some((i) => i.code === 'unsupported_span');
+
+  const undeclared = lintMepCoordination(inBay(2.7), sources, context);
+  assert.match(undeclared.errors.find((i) => i.code === 'unsupported_span')!.message, /flies unsupported for 0\.80m/, '未声明就进台体仍是飞线');
+  assert.ok(undeclared.errors.some((i) => i.code === 'bay_sill_collision'), '体碰撞照报');
+
+  const declared = lintMepCoordination(inBay(2.7, { sill_crossings: ['test_bay'] }), sources, context);
+  assert.equal(flying(declared), false, '已声明穿越的台体内有依托');
+  assert.ok(declared.warnings.some((i) => i.code === 'bay_sill_crossing_declared'), '声明对仍以 warning 显形');
+
+  // 声明只覆盖 sill..sill+height：台体顶以上、底面以下都无依托
+  assert.ok(flying(lintMepCoordination(inBay(2.95, { sill_crossings: ['test_bay'] }), sources, context)), '台体顶（2.90）以上仍是飞线');
+  assert.ok(flying(lintMepCoordination(inBay(2.1, { sill_crossings: ['test_bay'] }), sources, context)), '底面（2.20）以下仍是飞线');
+  // 声明的是别的台体（上下文里不存在），不给本台体依托
+  assert.ok(flying(lintMepCoordination(inBay(2.7, { sill_crossings: ['another_bay'] }), sources, context)), '声明必须点名本台体');
+  // 上下文里没有台体时不凭空出飘窗码，也不给台体依托（原 realContext harness 的「无上下文两码为 0」口径在此直接断言）
+  const noBayContext = lintMepCoordination(inBay(2.7, { sill_crossings: ['test_bay'] }), sources, { ...supportContext([FAR_WALL]), ceiling: [] });
+  assert.equal([...noBayContext.errors, ...noBayContext.warnings].some((i) => i.code.startsWith('bay_sill')), false, '无台体上下文不得出飘窗码');
+  assert.ok(flying(noBayContext), '无台体上下文即无台体依托');
 });

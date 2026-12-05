@@ -193,7 +193,8 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 2],
     ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
-    ['sock_kitchen_east_counter', 'socket', 10.9255, 1.15, 1.15, 5],
+    // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
+    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 2 位 + 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
     ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
@@ -230,7 +231,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const resolved = resolveMepRoutes(coordination, sources);
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
-    ['strong-power-kitchen-east', 'sock_kitchen_east_counter'],
+    // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。
     ['strong-power-kitchen-appliance-cabinet', 'sock_kitchen_appliance_cabinet'],
     ['strong-ded-oven', 'sock_kitchen_oven'],
     ['strong-power-kitchen-island', 'sock_kitchen_island_floor'],

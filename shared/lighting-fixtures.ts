@@ -241,9 +241,27 @@ export function ceilingMountGapTolerance(point: ElectricalPoint): number {
   return 0.02;
 }
 
+/** 顶装灯的平面宿主面身份：吊顶分区，或上飘窗底板（`type: 'bay_sill'`）。 */
+export interface LightingHostSurface {
+  id: string;
+  type: string;
+  room?: string;
+}
+
 export interface CeilingHost {
-  zone: CeilingZone;
+  zone: LightingHostSurface;
   surfaceY: number;
+}
+
+/**
+ * 上飘窗底板作为顶装灯宿主的最小声明：`sill` = 底面标高（开孔嵌入筒灯的安装完成面），
+ * `outline` = 与 3D 同源的平面轮廓（shared/render/BaySillGeometry.buildBaySillGeometry）。
+ * 上飘窗是结构面、不是吊顶分区（不进吊顶算量），所以不走 ceilingZones，由调用方另行传入。
+ */
+export interface BaySillHostSurface {
+  id: string;
+  sill: number;
+  outline: Array<{ x: number; z: number }>;
 }
 
 /**
@@ -251,13 +269,16 @@ export interface CeilingHost {
  * 调用方回退房间原顶。吊顶分区可以登记在邻室名下却横跨本点平面位置（门厅跨
  * entry_garden/living_dining 过渡带），所以按与渲染吊顶同一份圆角 footprint 判定，
  * 并取最低覆盖面——那是看得见的宿主面。
+ * 传入 `baySills` 时上飘窗底板同样参选（2026-12-05 厨房无主灯：飘窗底开孔嵌灯，
+ * 底面 2.201 低于吊顶 2.50，是灯真正贴的那张面），仍取最低覆盖面。
  */
 export function selectCeilingHost(
   point: { x: number; z: number },
   ceilingZones: CeilingZone[],
   rooms: ResolvedRoom[],
+  baySills: readonly BaySillHostSurface[] = [],
 ): CeilingHost | undefined {
-  const ceilingHosts = ceilingZones.flatMap<CeilingHost>((candidate) => {
+  const zoneHosts = ceilingZones.flatMap<CeilingHost>((candidate) => {
     if (!isSolidCeilingZone(candidate)) return [];
     const footprint = ceilingFootprint(candidate);
     if (!footprint || !pointInFootprint({ x: point.x, z: point.z }, footprint)) return [];
@@ -266,7 +287,11 @@ export function selectCeilingHost(
     const surfaceY = ceilingSurfaceY(candidate, hostRoom.height);
     return surfaceY === undefined ? [] : [{ zone: candidate, surfaceY }];
   });
-  return ceilingHosts.reduce<CeilingHost | undefined>(
+  const bayHosts = baySills.flatMap<CeilingHost>((bay) =>
+    bay.outline.length >= 3 && pointInFootprint({ x: point.x, z: point.z }, bay.outline)
+      ? [{ zone: { id: bay.id, type: 'bay_sill' }, surfaceY: bay.sill }]
+      : []);
+  return [...zoneHosts, ...bayHosts].reduce<CeilingHost | undefined>(
     (lowest, candidate) => !lowest || candidate.surfaceY < lowest.surfaceY ? candidate : lowest,
     undefined,
   );

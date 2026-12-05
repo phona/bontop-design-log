@@ -661,8 +661,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位；儿童房开关/线控器最终贴墙做在
     // 衣柜东侧墙垛，仍计沿墙点位，挂载点位维持 2。
     // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点改墙锚，沿墙点位 80→84。
-    // 2026-12-05 合并 balcony-basin 龙头/墙排两点，沿墙点位 81→83；飘窗补光新增 3 个墙控开关，83→86。
-    assert.equal(wallPoints, 86, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    // 2026-12-05 合并 balcony-basin 龙头/墙排两点，沿墙点位 81→83；飘窗补光新增 3 个墙控开关，83→86；厨房照明并线删 switch_kitchen_bay 与 sock_kitchen_east_counter，86→84。
+    assert.equal(wallPoints, 84, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {

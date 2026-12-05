@@ -146,9 +146,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 158); // 2026-12-05 飘窗补光新增 11 条照明路由，147→158
+  assert.equal(report.total, 154); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=147/unresolved=0 才算健康）
-  assert.equal(report.resolved, 158); // 2026-12-05 与 total 同步
+  assert.equal(report.resolved, 154); // 2026-12-05 与 total 同步
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];

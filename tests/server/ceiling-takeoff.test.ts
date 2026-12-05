@@ -73,7 +73,7 @@ test('逐分区净面积与声明一致（含圆角/阴角修正）', () => {
   // 2026-11-30 阶段 2 几何重标（B6）：厨房北带算厨房、北墙柜线北移 1.165m，各分区矩形随
   // 新房间/墙线轮廓重画，下列期望值全部按新 area 实算重核。
   // 直角区：外框即净面积
-  assert.ok(Math.abs(byId.get('ceiling_kitchen')!.netAreaM2 - 9.9035625) < 1e-9); // 厨房 x[7.4005,10.9855]×z[−1.315,1.4475] = 3.585×2.7625
+  assert.ok(Math.abs(byId.get('ceiling_kitchen')!.netAreaM2 - 5.9600625) < 1e-9); // 厨房 x[7.4005,10.9855]×z[−0.215,1.4475] = 3.585×1.6625（2026-12-05 厨房无主灯：北界由厨房北墙线 z=−1.315 收到上飘窗 kitchen_north_bay 前缘，北带 3.585×1.1 是上飘窗底板、上方为台体，本无铝扣板；旧值 9.9035625 = 3.585×2.7625 把它多算了）
   assert.ok(Math.abs(byId.get('ceiling_guest_bath')!.netAreaM2 - 4.521274) < 1e-9); // 客卫 x[5.7504,7.4005]×z[1.3575,4.0975] = 1.6501×2.74
   assert.ok(Math.abs(byId.get('ceiling_main_corridor')!.netAreaM2 - 2.1643875) < 1e-9); // 主走廊西段 x[4.2654,5.7504]×z[4.0525,5.51] = 1.485×1.4575
   assert.ok(Math.abs(byId.get('ceiling_main_corridor_east')!.netAreaM2 - 2.33076625) < 1e-9); // 主走廊东段 x[5.7504,7.4005]×z[4.0975,5.51] = 1.6501×1.4125
@@ -166,8 +166,8 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.gypsum_board.zones, 15); // 2026-12-04 客厅浅口字顶新增三条边带，12→15
   assert.ok(Math.abs(byClass.gypsum_board.netAreaM2 - 37.11956629132356) < 0.01);
   assert.equal(byClass.aluminum_buckle.zones, 3);
-  assert.ok(Math.abs(byClass.aluminum_buckle.netAreaM2 - 22.051324) < 0.01); // R04：客卫吊顶 +0.21；2026-11-27 量房回填：厨房 8.64→9.2055、主卫 4.576→8.8305、客卫 3.36→4.8508；2026-11-30 阶段 2 重标：厨房 9.2055→9.9036、主卫 8.8305→7.6265、客卫 4.8508→4.5213，22.8868→22.051；2026-12-02 主卫南墙北移 600mm：主卫吊顶 7.6265→6.0335，22.051→20.458
-  assert.equal(byClass.aluminum_buckle.panelCount, 270);
+  assert.ok(Math.abs(byClass.aluminum_buckle.netAreaM2 - 18.107824) < 0.01); // R04：客卫吊顶 +0.21；2026-11-27 量房回填：厨房 8.64→9.2055、主卫 4.576→8.8305、客卫 3.36→4.8508；2026-11-30 阶段 2 重标：厨房 9.2055→9.9036、主卫 8.8305→7.6265、客卫 4.8508→4.5213，22.8868→22.051；2026-12-02 主卫南墙北移 600mm：主卫吊顶 7.6265→6.0335，22.051→20.458；2026-12-04 主卫南墙回退（z 至 2.6025）：主卫吊顶 6.0335→7.6265，20.458→22.051；2026-12-05 厨房无主灯：厨房北界收到上飘窗前缘 9.9036→5.9601，22.051→18.108
+  assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
   assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.458) < 0.01); // 2026-11-27 量房回填：客厅盒 1.10→1.0925、主卧南盒 1.05→1.04、主卧西盒 0.825→0.8125、书房南盒（parent）0.75→0.7475、东南客房盒 0.7375→0.74；2026-11-30 阶段 2 重标：4.4325→4.458
@@ -175,8 +175,8 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 1);
   assert.ok(Math.abs(byClass.drying_rack.netAreaM2 - 1.0079679632679484) < 1e-9); // 2026-12-04 厚度校正到 2.65m 完成面并加 SW/NE R100
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 64.63710825459151) < 0.01)
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 121.24928577099598) < 0.05);
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.69360825459152) < 0.01)
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 116.403785770996) < 0.05);
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
@@ -194,12 +194,12 @@ test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () 
 });
 
 test('铝扣板板块数：eps-ceil，浮点不会多算一块板', () => {
-  assert.equal(byId.get('ceiling_kitchen')!.panelCount, 120);   // ⌈3.585/0.3⌉×⌈2.7625/0.3⌉ = 12×10（2026-11-30 阶段 2：厨房北带算厨房、北墙柜线北移 1.165m，3.585×2.7625）
+  assert.equal(byId.get('ceiling_kitchen')!.panelCount, 72);   // ⌈3.585/0.3⌉×⌈1.6625/0.3⌉ = 12×6（2026-11-30 阶段 2：厨房北带算厨房、北墙柜线北移 1.165m，3.585×2.7625；2026-12-05 厨房无主灯：北界收到上飘窗前缘 z=−0.215，深 2.7625→1.6625，120→72）
   assert.equal(byId.get('ceiling_master_bath')!.panelCount, 90); // ⌈2.655/0.3⌉×⌈2.2725/0.3⌉ = 9×8（2026-11-30 阶段 2：主卫吊顶 x[0.1205,2.7755]×z[−0.27,2.6025]；2026-12-02 主卫南墙北移 600mm：z[−0.27,2.0025]、房间面积 6.0335，吊顶分区为整矩形。旧断言 110 自 2026-11-28 A1 起就已陈旧）
   // 旧宽 1.5/0.3 在浮点下是 5.000000000000001：裸 Math.ceil 会误算 6 列（eps-ceil 防线见实现）；
   // 2026-11-30 阶段 2 后客卫 1.6501×2.74 → ⌈1.6501/0.3⌉=6 列 × ⌈2.74/0.3⌉=10 行 = 60
   assert.equal(byId.get('ceiling_guest_bath')!.panelCount, 60);
-  assert.equal(takeoff.aluminumBucklePanelCount, 270);
+  assert.equal(takeoff.aluminumBucklePanelCount, 222); // 2026-12-05 厨房无主灯：厨房 120→72，270→222
 });
 
 test('完成面标高与房间对照：原顶房间显形，不静默跳过', () => {
