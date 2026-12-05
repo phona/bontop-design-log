@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { calibrateBoxUvToMeters, calibrateCylinderUvToMeters, calibrateRoundedBoxUvToMeters } from './metric-uv.js';
+import { calibrateBoxUvToMeters, calibrateCylinderUvToMeters, calibrateLatheUvToMeters, calibrateRoundedBoxUvToMeters } from './metric-uv.js';
 
 describe('米制 UV 标定', () => {
   it('1m×2m×3m 盒体六面均为 1 米 = 1 个 UV 周期，且重复执行不再放大', () => {
@@ -39,7 +39,34 @@ describe('米制 UV 标定', () => {
     }
     expect(Math.max(...us) - Math.min(...us)).toBeCloseTo(2);
     expect(Math.max(...vs) - Math.min(...vs)).toBeCloseTo(2);
+    const topIndex = Array.from({ length: uv.count }, (_, i) => i).find((i) => geometry.getAttribute('normal').getY(i) > 0.9)!;
+    expect(uv.getX(topIndex)).toBeCloseTo(geometry.getAttribute('position').getX(topIndex));
+    expect(uv.getY(topIndex)).toBeCloseTo(geometry.getAttribute('position').getZ(topIndex));
     expect(calibrateCylinderUvToMeters(geometry)).toBe(false);
+  });
+
+  it('旋转体端盖以局部原点为中心按 XZ 投影，侧面保持等距米制', () => {
+    const profile = [[0, 0], [0.5975, 0], [0.6, 0.0025], [0.6, 0.0375], [0.5975, 0.04], [0, 0.04]] as Array<[number, number]>;
+    const geometry = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 24);
+    geometry.translate(0, -0.02, 0);
+    expect(calibrateLatheUvToMeters(geometry)).toBe(true);
+    const uv = geometry.getAttribute('uv');
+    const normal = geometry.getAttribute('normal');
+    const position = geometry.getAttribute('position');
+    let caps = 0, sides = 0;
+    for (let i = 0; i < uv.count; i++) {
+      if (Math.abs(normal.getY(i)) > 0.5) {
+        caps++;
+        expect(uv.getX(i)).toBeCloseTo(position.getX(i));
+        expect(uv.getY(i)).toBeCloseTo(position.getZ(i));
+      } else {
+        sides++;
+        expect(uv.getY(i)).toBeCloseTo(position.getY(i));
+      }
+    }
+    expect(caps).toBeGreaterThan(0);
+    expect(sides).toBeGreaterThan(0);
+    expect(calibrateLatheUvToMeters(geometry)).toBe(false);
   });
 
   it('圆角盒按主导面投影，1m 面仍保持 1 米周期', () => {

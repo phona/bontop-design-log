@@ -6,15 +6,15 @@ export interface FurnitureSurfaceRule {
 }
 
 const CABINET_ROLES: Record<string, FurnitureSurfaceRule> = {
-  cabinet_body: { process: 'lacquer', normalScale: 0.12 },
-  back_panel: { process: 'lacquer', normalScale: 0.1 },
-  door_front: { process: 'lacquer', normalScale: 0.12 },
-  drawer_front: { process: 'lacquer', normalScale: 0.12 },
-  end_panel: { process: 'lacquer', normalScale: 0.12 },
-  shelf: { process: 'lacquer', normalScale: 0.1 },
-  plinth: { process: 'lacquer', normalScale: 0.08 },
-  top_filler: { process: 'lacquer', normalScale: 0.08 },
-  countertop: { process: 'stone', normalScale: 0.2 },
+  cabinet_body: { process: 'lacquer', normalScale: 0.35 },
+  back_panel: { process: 'lacquer', normalScale: 0.28 },
+  door_front: { process: 'lacquer', normalScale: 0.35 },
+  drawer_front: { process: 'lacquer', normalScale: 0.35 },
+  end_panel: { process: 'lacquer', normalScale: 0.3 },
+  shelf: { process: 'lacquer', normalScale: 0.28 },
+  plinth: { process: 'lacquer', normalScale: 0.18 },
+  top_filler: { process: 'lacquer', normalScale: 0.18 },
+  countertop: { process: 'stone', normalScale: 0.28 },
   hardware: { process: 'metal', normalScale: 0.16 },
 };
 
@@ -44,18 +44,18 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
   },
   dressing_stool: {
     upholstery: { process: 'fabric', normalScale: 0.34 },
-    cabinet_body: { process: 'wood', normalScale: 0.22 },
+    cabinet_body: { process: 'wood', normalScale: 0.18 },
   },
   dining_table_round: {
-    countertop: { process: 'wood', normalScale: 0.26 },
+    countertop: { process: 'wood', normalScale: 0.18 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
   },
   coffee_table: {
-    countertop: { process: 'wood', normalScale: 0.26 },
+    countertop: { process: 'wood', normalScale: 0.18 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
   },
   bed_180: {
-    frame: { process: 'wood', normalScale: 0.24 },
+    frame: { process: 'wood', normalScale: 0.18 },
     upholstery: { process: 'fabric', normalScale: 0.32 },
   },
   floor_lamp: { fixture_metal: { process: 'metal', normalScale: 0.16 } },

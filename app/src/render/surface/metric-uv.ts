@@ -6,7 +6,7 @@ function isRoundedBox(geometry: THREE.BufferGeometry): boolean {
   // three 的 RoundedBoxGeometry 继承 BoxGeometry，type/parameters 仍是盒体值；
   // 它只重写位置/法线且为非索引高细分网格，不能按 parameters 再标一次。
   return geometry.constructor.name === 'RoundedBoxGeometry'
-    || (geometry.index === null && geometry.getAttribute('uv')?.count > 24);
+    || (geometry.type === 'BoxGeometry' && geometry.index === null && geometry.getAttribute('uv')?.count > 24);
 }
 
 /**
@@ -32,7 +32,7 @@ export function calibrateBoxUvToMeters(geometry: THREE.BufferGeometry, scale: Me
   return true;
 }
 
-/** 圆柱桌面按 XZ 平面投影，木纹不会绕圆桌变成同心圆；侧壁保持周向 UV。 */
+/** 圆柱/锥台端盖以局部原点为中心按 XZ 平面投影；侧壁保持周向等距米制。 */
 export function calibrateCylinderUvToMeters(geometry: THREE.BufferGeometry, scale: MetricScale = [1, 1, 1]): boolean {
   if (geometry.type !== 'CylinderGeometry' || geometry.userData.surfaceMetricUv === true) return false;
   const parameters = (geometry as THREE.CylinderGeometry).parameters;
@@ -40,14 +40,37 @@ export function calibrateCylinderUvToMeters(geometry: THREE.BufferGeometry, scal
   const normal = geometry.getAttribute('normal');
   const position = geometry.getAttribute('position');
   if (!parameters || !uv || !normal || !position) return false;
-  const radius = Math.max(parameters.radiusTop, parameters.radiusBottom);
   for (let i = 0; i < uv.count; i++) {
     const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
     if (Math.abs(normal.getY(i)) > 0.5) {
-      uv.setXY(i, (x + radius) * Math.abs(scale[0]), (z + radius) * Math.abs(scale[2]));
+      uv.setXY(i, x * Math.abs(scale[0]), z * Math.abs(scale[2]));
     } else {
+      const radius = Math.hypot(x, z);
       const angle = Math.atan2(z, x) + Math.PI;
-      uv.setXY(i, (angle / (Math.PI * 2)) * Math.PI * 2 * radius, (y + parameters.height / 2) * Math.abs(scale[1]));
+      uv.setXY(i, (angle / (Math.PI * 2)) * Math.PI * 2 * radius, y * Math.abs(scale[1]));
+    }
+  }
+  uv.needsUpdate = true;
+  geometry.userData.surfaceMetricUv = true;
+  return true;
+}
+
+/** 旋转体端盖同样按 XZ 平面投影；侧面用角度×当前半径与高度保持等距米制。 */
+export function calibrateLatheUvToMeters(geometry: THREE.BufferGeometry, scale: MetricScale = [1, 1, 1]): boolean {
+  if (geometry.type !== 'LatheGeometry' || geometry.userData.surfaceMetricUv === true) return false;
+  const uv = geometry.getAttribute('uv');
+  const normal = geometry.getAttribute('normal');
+  const position = geometry.getAttribute('position');
+  if (!uv || !normal || !position) return false;
+  for (let i = 0; i < uv.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    if (Math.abs(normal.getY(i)) > 0.5) {
+      uv.setXY(i, x * Math.abs(scale[0]), z * Math.abs(scale[2]));
+    } else {
+      const radius = Math.hypot(x, z);
+      const angle = Math.atan2(z, x) + Math.PI;
+      const radialScale = (Math.abs(scale[0]) + Math.abs(scale[2])) / 2;
+      uv.setXY(i, angle * radius * radialScale, y * Math.abs(scale[1]));
     }
   }
   uv.needsUpdate = true;

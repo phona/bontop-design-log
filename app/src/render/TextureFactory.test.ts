@@ -71,6 +71,8 @@ vi.mock('three', () => ({
     }
   },
   RepeatWrapping: 1000,
+  LinearFilter: 1006,
+  LinearMipmapLinearFilter: 1008,
   SRGBColorSpace: 'srgb',
 }));
 

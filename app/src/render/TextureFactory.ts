@@ -221,6 +221,11 @@ function drawManufacturerAtlasTextures(appearance: MaterialAppearance, source: M
   normalTex.wrapS = normalTex.wrapT = THREE.RepeatWrapping;
   const roughTex = new THREE.CanvasTexture(roughCanvas);
   roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+  for (const texture of [mapTex, normalTex, roughTex]) {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  }
   const placements: Array<{ x: number; y: number; angle: number }> = [];
 
   if (pattern === 'herringbone') {
@@ -893,6 +898,11 @@ function drawWoodPlankTextures(appearance: MaterialAppearance): ProceduralTextur
   const roughTex = new THREE.CanvasTexture(roughCanvas);
   roughTex.wrapS = THREE.RepeatWrapping;
   roughTex.wrapT = THREE.RepeatWrapping;
+  for (const texture of [mapTex, normalTex, roughTex]) {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  }
 
   return { map: mapTex, normalMap: normalTex, roughnessMap: roughTex, worldSize: S };
 }

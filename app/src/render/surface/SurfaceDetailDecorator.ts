@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { calibrateBoxUvToMeters, calibrateCylinderUvToMeters, calibrateRoundedBoxUvToMeters } from './metric-uv.js';
+import { calibrateBoxUvToMeters, calibrateCylinderUvToMeters, calibrateLatheUvToMeters, calibrateRoundedBoxUvToMeters, type MetricScale } from './metric-uv.js';
 import { furnitureSurfaceRule } from './furniture-surfaces.js';
 import { SurfaceTextureLibrary, type SurfaceProcess } from './surface-textures.js';
 
@@ -71,6 +71,11 @@ export class SurfaceDetailDecorator {
     const furnitureType = ancestorType(mesh, 'furnishingType');
     const rule = furnitureSurfaceRule(furnitureType, data.materialRole);
     if (!isWall && !rule) return;
+    if (rule && !this.calibrate(mesh)) {
+      // capsule/tube 等没有可证明的米制展开，保留原材质，避免硬套出拉伸/摩尔纹。
+      this.stats.skipped++;
+      return;
+    }
 
     let rejected = false;
     eachMaterial(mesh, (material) => {
@@ -84,7 +89,6 @@ export class SurfaceDetailDecorator {
         if (objectType !== 'wall') this.calibrate(mesh);
         this.apply(material, 'wall', WALL_NORMAL_SCALE, afterPreview);
       } else if (rule) {
-        this.calibrate(mesh);
         this.apply(material, rule.process, rule.normalScale, afterPreview);
       }
       this.decorated.add(material);
@@ -98,14 +102,18 @@ export class SurfaceDetailDecorator {
     }
   }
 
-  private calibrate(mesh: THREE.Mesh): void {
+  private calibrate(mesh: THREE.Mesh): boolean {
     if (typeof mesh.updateWorldMatrix === 'function') mesh.updateWorldMatrix(true, false);
     const scale = typeof mesh.getWorldScale === 'function'
       ? mesh.getWorldScale(new THREE.Vector3())
       : new THREE.Vector3(1, 1, 1);
-    calibrateBoxUvToMeters(mesh.geometry, [scale.x, scale.y, scale.z]);
-    calibrateCylinderUvToMeters(mesh.geometry, [scale.x, scale.y, scale.z]);
-    calibrateRoundedBoxUvToMeters(mesh.geometry, [scale.x, scale.y, scale.z]);
+    const metric: MetricScale = [scale.x, scale.y, scale.z];
+    const geometry = mesh.geometry;
+    if (calibrateBoxUvToMeters(geometry, metric)) return true;
+    if (calibrateCylinderUvToMeters(geometry, metric)) return true;
+    if (calibrateLatheUvToMeters(geometry, metric)) return true;
+    if (calibrateRoundedBoxUvToMeters(geometry, metric)) return true;
+    return geometry.userData.surfaceMetricUv === true;
   }
 
   private apply(material: THREE.MeshStandardMaterial, process: SurfaceProcess, normalScale: number, afterPreview: boolean): void {
@@ -117,7 +125,6 @@ export class SurfaceDetailDecorator {
     const maps = this.textures.get(process);
     material.normalMap = maps.normalMap;
     material.roughnessMap = maps.roughnessMap;
-    if (maps.modulationMap && !material.map) material.map = maps.modulationMap;
     material.normalScale.set(normalScale, normalScale);
     material.userData.surfaceDetailProcess = process;
     material.needsUpdate = true;
