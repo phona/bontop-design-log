@@ -6,14 +6,14 @@ export interface FurnitureSurfaceRule {
 }
 
 const CABINET_ROLES: Record<string, FurnitureSurfaceRule> = {
-  cabinet_body: { process: 'lacquer', normalScale: 0.35 },
-  back_panel: { process: 'lacquer', normalScale: 0.28 },
-  door_front: { process: 'lacquer', normalScale: 0.35 },
-  drawer_front: { process: 'lacquer', normalScale: 0.35 },
-  end_panel: { process: 'lacquer', normalScale: 0.3 },
-  shelf: { process: 'lacquer', normalScale: 0.28 },
-  plinth: { process: 'lacquer', normalScale: 0.18 },
-  top_filler: { process: 'lacquer', normalScale: 0.18 },
+  cabinet_body: { process: 'lacquer', normalScale: 0.08 },
+  back_panel: { process: 'lacquer', normalScale: 0.08 },
+  door_front: { process: 'lacquer', normalScale: 0.08 },
+  drawer_front: { process: 'lacquer', normalScale: 0.08 },
+  end_panel: { process: 'lacquer', normalScale: 0.08 },
+  shelf: { process: 'lacquer', normalScale: 0.08 },
+  plinth: { process: 'lacquer', normalScale: 0.08 },
+  top_filler: { process: 'lacquer', normalScale: 0.08 },
   countertop: { process: 'stone', normalScale: 0.28 },
   hardware: { process: 'metal', normalScale: 0.16 },
 };
