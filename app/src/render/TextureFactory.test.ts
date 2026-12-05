@@ -59,7 +59,7 @@ vi.mock('three', () => ({
     wrapS = 0;
     wrapT = 0;
     colorSpace = '';
-    constructor(_canvas: HTMLCanvasElement) {}
+    constructor(public image: HTMLCanvasElement) {}
   },
   Texture: class {
     wrapS = 0;
@@ -127,6 +127,10 @@ describe('TextureFactory', () => {
       expect(result.normalMap).toBeDefined();
       expect(result.roughnessMap).toBeDefined();
       expect(result.worldSize).toBeCloseTo(4.8, 5);
+      expect(result.map.image.width).toBe(2176);
+      expect(result.normalMap?.image.width).toBe(2176);
+      expect(2176 / 4.8).toBeGreaterThan(400);
+      expect(2176 / ((7 * 1050) / Math.SQRT2 / 1000)).toBeGreaterThan(400);
     }
   });
 
