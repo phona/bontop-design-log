@@ -95,7 +95,7 @@ export class AnnotationRenderer {
 
   constructor(
     private scene: THREE.Scene,
-    private camera: THREE.Camera,
+    private camera: THREE.Camera | (() => THREE.Camera),
     private readonly viewOnlyRoot: THREE.Object3D = scene,
   ) {
     Object.values(this.layerGroups).forEach(g => this.group.add(g));
@@ -248,7 +248,7 @@ export class AnnotationRenderer {
 
   updateLabels(): void {
     if (!this.group.visible) return;
-    const camPos = this.camera.position;
+    const camPos = (typeof this.camera === 'function' ? this.camera() : this.camera).position;
     for (const sprite of this.labelSprites) {
       if (!sprite.parent) continue;
       const worldPos = new THREE.Vector3();

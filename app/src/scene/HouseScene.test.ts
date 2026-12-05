@@ -16,6 +16,8 @@ vi.mock('three', async (importOriginal: any) => {
     scale = { x: 1, y: 1, z: 1, set: function(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; } };
     castShadow = false;
     receiveShadow = false;
+    visible = true;
+    layers = { mask: 0, set() {}, enable() {} };
     add(child: MockObject3D) { child.parent = this; this.children.push(child); }
     remove(child: MockObject3D) { const i = this.children.indexOf(child); if (i >= 0) { this.children.splice(i, 1); child.parent = null; } return child; }
     traverse(cb: (obj: MockObject3D) => void) { cb(this); this.children.forEach(c => c.traverse(cb)); }
@@ -68,6 +70,12 @@ vi.mock('three', async (importOriginal: any) => {
     transparent = false;
     opacity = 1;
     visible = true;
+    clippingPlanes: unknown = null;
+    clipShadows = false;
+    depthTest = true;
+    depthWrite = true;
+    needsUpdate = false;
+    toneMapped = true;
     map: unknown = null;
     clone() { return new (this.constructor as any)(); }
     set() { return this; }
@@ -102,7 +110,13 @@ vi.mock('three', async (importOriginal: any) => {
       }
     },
     Sprite: class extends MockObject3D {},
-    PerspectiveCamera: class extends MockObject3D { aspect = 1; updateProjectionMatrix() {} lookAt() {} },
+    PerspectiveCamera: __three.PerspectiveCamera,
+    OrthographicCamera: __three.OrthographicCamera,
+    Line: class extends MockObject3D {
+      material: any;
+      geometry: any;
+      constructor(geometry?: any, material?: any) { super(); this.geometry = geometry; this.material = material; }
+    },
     AmbientLight: class extends MockObject3D {},
     DirectionalLight: class extends MockObject3D { shadow = { mapSize: { width: 0, height: 0 } }; castShadow = false; },
     GridHelper: class extends MockObject3D {},
@@ -116,6 +130,10 @@ vi.mock('three', async (importOriginal: any) => {
       clone() { return new (this.constructor as any)(this.x, this.y, this.z); }
       add(v: any) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
       addVectors(a: any, b: any) { this.x = a.x + b.x; this.y = a.y + b.y; this.z = a.z + b.z; return this; }
+      lerpVectors(a: any, b: any, t: number) { this.x = a.x + (b.x - a.x) * t; this.y = a.y + (b.y - a.y) * t; this.z = a.z + (b.z - a.z) * t; return this; }
+      normalize() { const length = Math.hypot(this.x, this.y, this.z) || 1; this.x /= length; this.y /= length; this.z /= length; return this; }
+      negate() { this.x = -this.x; this.y = -this.y; this.z = -this.z; return this; }
+      distanceTo(v: any) { return Math.hypot(this.x - v.x, this.y - v.y, this.z - v.z); }
       multiplyScalar(s: number) { this.x *= s; this.y *= s; this.z *= s; return this; }
       setFromMatrixPosition(m: any) { const e = m.elements; this.x = e[12]; this.y = e[13]; this.z = e[14]; return this; }
     },
@@ -138,6 +156,10 @@ vi.mock('three', async (importOriginal: any) => {
       clone() { const c = new (this.constructor as any)(this.r, this.g, this.b); return c; }
     },
     PlaneGeometry: class {
+      parameters: { width: number; height: number };
+      constructor(width = 1, height = 1) { this.parameters = { width, height }; }
+      rotateX() {}
+      applyQuaternion() {}
       getAttribute() {
         return { count: 0, getX: () => 0, getY: () => 0, setXY() {}, needsUpdate: false };
       }
@@ -150,25 +172,43 @@ vi.mock('three', async (importOriginal: any) => {
     MeshPhysicalMaterial: MockMaterial,
     SpriteMaterial: MockMaterial,
     DoubleSide: 2,
-    WebGLRenderer: class { domElement = {}; shadowMap = { enabled: false }; setSize() {} setPixelRatio() {} render() {} dispose() {} },
+    WebGLRenderer: class { domElement = {}; shadowMap = { enabled: false }; localClippingEnabled = false; setSize() {} setPixelRatio() {} getPixelRatio() { return 1; } render = vi.fn(); dispose() {} },
   };
 });
 
-vi.mock('three/examples/jsm/controls/OrbitControls.js', () => ({
-  OrbitControls: class {
-    target = { x: 0, y: 0, z: 0, set() {}, copy() {}, clone() { return { x: 0, y: 0, z: 0, set() {}, copy() {} }; } };
-    enabled = true;
-    enableDamping = true;
-    dampingFactor = 0.08;
-    maxPolarAngle = 0;
-    minDistance = 1;
-    maxDistance = 60;
-    update() {}
-    dispose() {}
-    addEventListener() {}
-    removeEventListener() {}
-  },
-}));
+vi.mock('three/examples/jsm/controls/OrbitControls.js', () => {
+  class Target {
+    x = 0; y = 0; z = 0;
+    set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; }
+    setY(y: number) { this.y = y; return this; }
+    copy(v: any) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
+    clone() { return new Target().copy(this); }
+    add(v: any) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+  }
+  return {
+    OrbitControls: class {
+      object: any;
+      target = new Target();
+      enabled = true;
+      enableDamping = true;
+      dampingFactor = 0.08;
+      enableRotate = true;
+      enablePan = true;
+      enableZoom = true;
+      screenSpacePanning = true;
+      minZoom = 0;
+      maxZoom = Number.POSITIVE_INFINITY;
+      maxPolarAngle = 0;
+      minDistance = 1;
+      maxDistance = 60;
+      constructor(camera: any) { this.object = camera; }
+      update() {}
+      dispose() {}
+      addEventListener() {}
+      removeEventListener() {}
+    },
+  };
+});
 
 vi.mock('../topics/TopicRegistry.js', () => ({
   TopicRegistry: class {
@@ -186,7 +226,20 @@ vi.mock('../render/EnvironmentManager.js', () => ({
     toggleIBL() {}
     setSunlightEnabled() {}
     requestShadowUpdate() {}
+    dispose() {}
     getLightingState() { return { hour: 12, azimuth: 180, elevation: 60, iblEnabled: false }; }
+  },
+}));
+
+vi.mock('../render/post/RenderPostPipeline.js', () => ({
+  RenderPostPipeline: class {
+    static instances: Array<{ render: ReturnType<typeof vi.fn>; setCamera: ReturnType<typeof vi.fn>; setAoEnabled: ReturnType<typeof vi.fn>; setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> = [];
+    render = vi.fn();
+    setCamera = vi.fn();
+    setAoEnabled = vi.fn();
+    setSize = vi.fn();
+    dispose = vi.fn();
+    constructor() { (this.constructor as unknown as { instances: unknown[] }).instances.push(this); }
   },
 }));
 
@@ -200,7 +253,8 @@ const mockWindow = {
 
 vi.stubGlobal('window', mockWindow);
 
-import { HouseScene, GLASS_THICKNESS } from '../render/HouseScene';
+import { HouseScene, GLASS_THICKNESS, PLAN_CUT_HEIGHT_Y } from '../render/HouseScene';
+import { RenderPostPipeline } from '../render/post/RenderPostPipeline.js';
 import { expectedVisibleCurtainNodes } from '@shared/curtain-projection';
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
@@ -248,6 +302,101 @@ function contentRoot(scene: HouseScene): any {
 describe('HouseScene', () => {
   it('wires window glass to the BrowserSceneMaterials registered fast path', () => {
     expect(readFileSync('src/render/HouseScene.ts', 'utf8')).toContain('windowGlass: () => this.materials.makeWindowGlassMaterial()');
+  });
+
+  it('cuts only architectural shells, fills wall caps, hides high presentation objects, and restores every snapshot', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.exportRoot = new THREE.Group();
+    scene.viewOnlyRoot = new THREE.Group();
+    scene.scene = new THREE.Scene();
+    scene.scene.add(scene.exportRoot);
+    scene.scene.add(scene.viewOnlyRoot);
+    scene.planCutRoot = new THREE.Group();
+    scene.viewOnlyRoot.add(scene.planCutRoot);
+    scene.planCutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), PLAN_CUT_HEIGHT_Y);
+    scene.planCutActive = false;
+    scene.planCutMeshes = [];
+    scene.planCutMeshMaterials = new Map();
+    scene.planCutMaterialSnapshots = new Map();
+    scene.planCutHiddenObjects = new Map();
+    scene.planCutHvacUnits = new Map();
+    scene.planCutHvacHidden = new Set();
+    scene.planCutCameraLayers = new Map();
+    scene.planCutFillMaterials = [];
+    scene.hvacRenderer = { isCoordinationVisible: () => false };
+    scene.mepOverviewState = undefined;
+    scene.renderer = { localClippingEnabled: false };
+    scene.camera = new THREE.PerspectiveCamera();
+    scene.topDownCamera = new THREE.OrthographicCamera();
+    scene.topDownView = { isEnabled: () => true };
+    scene.requestRender = vi.fn();
+    scene.auditSceneElements = [
+      { type: 'wall', id: 'w_shear', x1: 0, z1: 0, x2: 2, z2: 0, structure: 'shear', openings: [] },
+      { type: 'wall', id: 'w_normal', x1: 0, z1: 1, x2: 2, z2: 1, openings: [] },
+    ];
+
+    const shear = new THREE.Mesh(new THREE.BoxGeometry(2, 2.8, 0.12), new THREE.MeshStandardMaterial());
+    (shear as any).isMesh = true;
+    shear.position.set(1, 1.4, 0);
+    shear.userData = { type: 'wall', objectId: 'w_shear:0', wallType: 'interior' };
+    const normal = new THREE.Mesh(new THREE.BoxGeometry(2, 2.8, 0.12), new THREE.MeshStandardMaterial());
+    (normal as any).isMesh = true;
+    normal.position.set(1, 1.4, 1);
+    normal.userData = { type: 'wall', objectId: 'w_normal:0', wallType: 'interior' };
+    const light = new THREE.Group();
+    light.userData = { type: 'lighting_fixture', fixtureType: 'dome' };
+    scene.scene.add(light);
+    const ceilingSolid = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 1), new THREE.MeshStandardMaterial());
+    (ceilingSolid as any).isMesh = true;
+    ceilingSolid.position.y = 2.6;
+    ceilingSolid.userData = { type: 'ceiling_zone_solid' };
+    const inspection = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.01), new THREE.MeshStandardMaterial());
+    (inspection as any).isMesh = true;
+    inspection.visible = false;
+    inspection.userData = { type: 'wall_region', inspectionLayer: 'wall-tile' };
+    const inspectionPlanes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 9)];
+    (inspection.material as any).clippingPlanes = inspectionPlanes;
+    const platform = new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 1), new THREE.MeshStandardMaterial());
+    (platform as any).isMesh = true;
+    platform.userData = { type: 'platform' };
+    for (const object of [shear, normal, ceilingSolid, inspection, platform]) scene.exportRoot.add(object);
+
+    scene.applyPlanCut();
+    scene.applyPlanCut();
+
+    expect(shear.material.clippingPlanes).toEqual([scene.planCutPlane]);
+    expect(shear.material.clipShadows).toBe(true);
+    expect(normal.material.clippingPlanes).toEqual([scene.planCutPlane]);
+    expect(light.visible).toBe(false);
+    expect(ceilingSolid.visible).toBe(false);
+    expect(inspection.visible).toBe(false);
+    expect(inspection.material.clippingPlanes).toBe(inspectionPlanes);
+    expect(inspection.material.clipShadows).toBe(false);
+    expect(platform.visible).toBe(true);
+    expect(platform.material.clippingPlanes).toBeNull();
+    const caps = scene.planCutRoot.children.filter((child: any) => child.userData.type === 'plan_cut_fill');
+    expect(caps).toHaveLength(2);
+    expect(caps.map((cap: any) => cap.userData.fillKind).sort()).toEqual(['shear', 'wall']);
+    expect(caps.every((cap: any) => Math.abs(cap.position.y - (PLAN_CUT_HEIGHT_Y + 0.002)) < 1e-9)).toBe(true);
+    expect(scene.camera.layers.mask & 2).toBe(2);
+
+    const replacement = new THREE.MeshStandardMaterial();
+    shear.material = replacement;
+    scene.syncPlanCutMaterials();
+    expect(replacement.clippingPlanes).toEqual([scene.planCutPlane]);
+
+    scene.restorePlanCut();
+
+    expect(shear.material.clippingPlanes).toBeNull();
+    expect(shear.material.clipShadows).toBe(false);
+    expect(normal.material.clippingPlanes).toBeNull();
+    expect(light.visible).toBe(true);
+    expect(ceilingSolid.visible).toBe(true);
+    expect(inspection.visible).toBe(false);
+    expect(inspection.material.clippingPlanes).toBe(inspectionPlanes);
+    expect(platform.material.clippingPlanes).toBeNull();
+    expect(scene.planCutRoot.visible).toBe(false);
+    expect(scene.camera.layers.mask & 2).toBe(0);
   });
 
   it('renders the declared pipe-chase inspection layer above its transparent covers and restores normal state', () => {
@@ -800,10 +949,129 @@ describe('HouseScene', () => {
     expect(scene).toBeDefined();
     expect(scene.getScene()).toBeDefined();
     expect(scene.getCamera()).toBeDefined();
+    expect(scene.activeCamera).toBe(scene.getCamera());
+    scene.frameTopDown(0, 16, -2, 12);
+    expect(scene.isTopDown()).toBe(true);
+    expect((scene.activeCamera as THREE.OrthographicCamera).isOrthographicCamera).toBe(true);
+    scene.setTopDown(false);
+    scene.cameraAnimator.update(400);
+    expect(scene.activeCamera).toBe(scene.getCamera());
+    expect(scene.getCamera().fov).toBe(55);
     expect(contentRoot(scene).name).toBe('HOUSE_EXPORT');
     expect(scene.getViewOnlyRoot().name).toBe('HOUSE_VIEW_ONLY');
     expect(contentRoot(scene).parent).toBe(scene.getScene());
     expect(scene.getViewOnlyRoot().parent).toBe(scene.getScene());
+  });
+
+  it('render quality: 桌面默认走 composer，关闭后回到直渲', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    expect(scene.getRenderQuality()).toBe('enhanced');
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ render: ReturnType<typeof vi.fn>; setCamera: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setCamera).toHaveBeenCalledWith(scene.getCamera());
+    expect(pipeline.render).toHaveBeenCalledTimes(1);
+    expect(scene.renderer.render).not.toHaveBeenCalled();
+
+    scene.setRenderQuality('plain');
+    scene.render();
+    expect(scene.getRenderQuality()).toBe('plain');
+    expect(scene.renderer.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('render quality: 粗指针设备默认直渲', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    vi.stubGlobal('window', { ...mockWindow, matchMedia: () => ({ matches: true }) });
+    try {
+      const canvas = {
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+      } as unknown as HTMLCanvasElement;
+      const scene = new HouseScene(canvas);
+      expect(scene.getRenderQuality()).toBe('plain');
+      scene.render();
+      expect(scene.renderer.render).toHaveBeenCalledTimes(1);
+      expect((RenderPostPipeline as unknown as { instances: unknown[] }).instances).toHaveLength(0);
+    } finally {
+      vi.stubGlobal('window', mockWindow);
+    }
+  });
+
+  it('ambient occlusion: 创建前后都能切换，且不关闭轮廓线', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.setAmbientOcclusionEnabled(false);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.setAmbientOcclusionEnabled(true);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+  });
+
+  it('俯视态挂起遮蔽、退出后恢复用户开关（合流约定：俯视只留轮廓线）', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+    scene.frameTopDown(0, 16, -2, 12);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.setTopDown(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+    // 用户关掉的遮蔽不因进出俯视被打开
+    scene.setAmbientOcclusionEnabled(false);
+    scene.frameTopDown(0, 16, -2, 12);
+    scene.setTopDown(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+  });
+
+  it('俯视下出帧：后期管线跟随正交活动相机', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    scene.frameTopDown(0, 16, -2, 12);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setCamera: ReturnType<typeof vi.fn>; render: ReturnType<typeof vi.fn> }> }).instances[0];
+    expect((scene.activeCamera as THREE.OrthographicCamera).isOrthographicCamera).toBe(true);
+    expect(pipeline.setCamera).toHaveBeenLastCalledWith(scene.activeCamera);
+    expect(pipeline.render).toHaveBeenCalledTimes(2);
+  });
+
+  it('resize/dispose: composer 同步尺寸并释放', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setSize: ReturnType<typeof vi.fn>; dispose: ReturnType<typeof vi.fn> }> }).instances[0];
+    (scene as unknown as { onResize: () => void }).onResize();
+    expect(pipeline.setSize).toHaveBeenCalledWith(800, 600, 1);
+    scene.dispose();
+    expect(pipeline.dispose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps business roots stable and avoids duplicate objects across rebuilds', async () => {
@@ -1513,6 +1781,12 @@ describe('HouseScene', () => {
     };
     await scene.buildFromCatalog(projectData);
     expect(() => scene.setCameraTarget('test_room')).not.toThrow();
+
+    scene.frameTopDown(0, 10, 0, 10);
+    scene.setCameraTarget('test_room');
+    expect((scene.activeCamera as THREE.OrthographicCamera).isOrthographicCamera).toBe(true);
+    expect(scene.activeCamera.position.x).toBeCloseTo(5);
+    expect(scene.activeCamera.position.z).toBeCloseTo(5);
   });
 
   it('targets HVAC equipment through the entity index after batching removes the source mesh', () => {
@@ -2060,6 +2334,56 @@ describe('HouseScene', () => {
     expect(included.some((id) => id.includes(':route:'))).toBe(false);
     expect(included.some((id) => id.includes(':reference:'))).toBe(false);
     expect(scene.getHvacExportStatus()).toMatchObject({ required: true, ready: true, missing: [], terminalCount: 5 });
+
+    const hvacUnits = [...(scene as any).hvacEntityIndex.all.values()].map((unit: THREE.Object3D) => ({
+      unit,
+      minY: new THREE.Box3().setFromObject(unit).min.y,
+    }));
+    const highUnits = hvacUnits.filter(({ minY }) => minY >= PLAN_CUT_HEIGHT_Y);
+    const lowUnits = hvacUnits.filter(({ minY }) => minY < PLAN_CUT_HEIGHT_Y);
+    expect(highUnits.length).toBeGreaterThan(0);
+    expect(lowUnits.length).toBeGreaterThan(0);
+    const exportBeforePlan = scene.getHvacExportStatus();
+    const setUnitVisible = vi.spyOn((scene as any).batcher, 'setUnitVisible');
+
+    scene.frameTopDown(0, 10, 0, 10);
+    for (const { unit } of highUnits) {
+      expect(unit.visible).toBe(false);
+      expect(setUnitVisible).toHaveBeenCalledWith(unit, false);
+    }
+    for (const { unit } of lowUnits) expect(unit.visible).toBe(true);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setHvacCoordinationVisible(true);
+    for (const { unit } of highUnits) {
+      expect(unit.visible).toBe(true);
+      expect(setUnitVisible).toHaveBeenCalledWith(unit, true);
+    }
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setHvacCoordinationVisible(false);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+
+    (scene as any).mepOverviewState = {};
+    (scene as any).syncPlanCutHvacVisibility();
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    (scene as any).mepOverviewState = undefined;
+    (scene as any).syncPlanCutHvacVisibility();
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.setTopDown(false);
+    scene.cameraAnimator.update(400);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+
+    scene.frameTopDown(0, 10, 0, 10);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(false);
+    expect(scene.getHvacExportStatus()).toEqual(exportBeforePlan);
+    scene.setTopDown(false);
+    scene.cameraAnimator.update(400);
+    for (const { unit } of highUnits) expect(unit.visible).toBe(true);
+    setUnitVisible.mockRestore();
 
     scene.clearHvacProjection();
     expect(scene.getHvacExportStatus()).toEqual({

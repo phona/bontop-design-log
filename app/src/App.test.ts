@@ -120,7 +120,17 @@ vi.mock('./render/EnvironmentManager.js', () => ({
     setSunlightEnabled() {}
     setInteriorOnlyNightPreview() {}
     requestShadowUpdate() {}
+    dispose() {}
     getLightingState() { return { hour: 12, azimuth: 180, elevation: 60, iblEnabled: false, isNight: false, altitudeDeg: 60 }; }
+  },
+}));
+
+vi.mock('./render/post/RenderPostPipeline.js', () => ({
+  RenderPostPipeline: class {
+    render() {}
+    setAoEnabled() {}
+    setSize() {}
+    dispose() {}
   },
 }));
 
@@ -215,10 +225,12 @@ function createMockElement(id?: string) {
 
 const exportDxfButton = createMockElement('export-dxf-btn');
 const hvacCoordinationButton = createMockElement('hvac-coordination-btn');
+const renderQualityButton = createMockElement('render-quality-btn');
 const mockDocument = {
   getElementById: vi.fn((id: string) => {
     if (id === 'export-dxf-btn') return exportDxfButton;
     if (id === 'hvac-coordination-btn') return hvacCoordinationButton;
+    if (id === 'render-quality-btn') return renderQualityButton;
     return createMockElement(id);
   }),
   createElement: vi.fn((tag: string) => ({
@@ -330,6 +342,8 @@ describe('App', () => {
     createdBlobs.length = 0;
     exportDxfButton.addEventListener.mockClear();
     hvacCoordinationButton.addEventListener.mockClear();
+    renderQualityButton.addEventListener.mockClear();
+    renderQualityButton.classList.toggle.mockClear();
     hvacCoordinationButton.textContent = '';
     hvacCoordinationButton.disabled = false;
     canvas = {
@@ -377,6 +391,22 @@ describe('App', () => {
     await app.start();
 
     expect(mockRequestAnimationFrame).toHaveBeenCalled();
+  });
+
+  it('render quality button and command toggle the same scene switch without a shortcut', async () => {
+    const app = createApp();
+    await app.start();
+    const initial = app['houseScene'].getRenderQuality();
+    const click = renderQualityButton.addEventListener.mock.calls.find(([event]) => event === 'click')![1] as () => void;
+    click();
+    expect(app['houseScene'].getRenderQuality()).toBe(initial === 'enhanced' ? 'plain' : 'enhanced');
+    expect(renderQualityButton.classList.toggle).toHaveBeenLastCalledWith('active', initial !== 'enhanced');
+
+    const command = app['commandRegistry'].get('settings.render_quality')!;
+    expect(command.shortcut).toBeUndefined();
+    const beforeCommand = app['houseScene'].getRenderQuality();
+    expect(app['commandRegistry'].execute('settings.render_quality')).toBe(true);
+    expect(app['houseScene'].getRenderQuality()).toBe(beforeCommand === 'enhanced' ? 'plain' : 'enhanced');
   });
 
   it('should call schemePanel.init with topics on start', async () => {

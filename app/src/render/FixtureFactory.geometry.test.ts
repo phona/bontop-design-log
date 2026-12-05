@@ -1,0 +1,110 @@
+import * as THREE from 'three';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  buildBathSideCabinetRun,
+  buildCabinetBase,
+  buildCondensateAcOutlet,
+  buildCondensateServiceChase,
+  buildCondensateWardrobeEntry,
+  buildFixture,
+  buildKitchenCabinetRun,
+  buildKitchenCountertopBridge,
+  buildVanity,
+  buildWardrobe180,
+  getRecipeTypes,
+} from './FixtureFactory.js';
+import { buildCondensateChain } from '@shared/condensate-chain';
+
+type Bounds = { min: number[]; max: number[]; size: number[] } | null;
+type Golden = { recipes: Record<string, Bounds>; builders: Record<string, Bounds> };
+
+const goldenUrl = new URL('../../../shared/render/fixture-geometry-golden.json', import.meta.url.replace(/^\/@fs/, ''));
+const golden = JSON.parse(readFileSync(goldenUrl, 'utf8')) as Golden;
+const TOLERANCE_M = 0.000001;
+
+function actualBounds(object: THREE.Object3D | null): Bounds {
+  if (!object) return null;
+  object.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(object);
+  if (box.isEmpty()) return null;
+  const round = (value: number) => Math.round(value * 1e6) / 1e6;
+  return {
+    min: [box.min.x, box.min.y, box.min.z].map(round),
+    max: [box.max.x, box.max.y, box.max.z].map(round),
+    size: [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(round),
+  };
+}
+
+function expectSameBounds(actual: Bounds, expected: Bounds): void {
+  expect(actual).not.toBeNull();
+  expect(expected).not.toBeNull();
+  for (const key of ['min', 'max', 'size'] as const) {
+    expect(actual![key], key).toHaveLength(3);
+    for (let axis = 0; axis < 3; axis++) {
+      expect(Math.abs(actual![key][axis] - expected![key][axis]), `${key}[${axis}]`).toBeLessThanOrEqual(TOLERANCE_M);
+    }
+  }
+}
+
+const chainAnchors = {
+  hvacAnchors: new Map([['indoor_master', { x: 3.70, z: 5.10 }]]),
+  hvacTerminals: [{ id: 'condensate_master_candidate', position: { x: 2.0, y: 0.1, z: 2.5 } }],
+  mepRoute: { penetration: [{ wall: 'w_mbath_south', at: { x: 2.30, z: 2.86 } }] },
+  wardrobe: { type: 'master_north_wall_wardrobe_950', id: 'mb.wardrobe_950', x: 2.45, z: 4.59, rotation: 0, support: { kind: 'floor' as const } },
+  wallRun: { type: 'mb_vanity_pvc_box', id: 'mb.vanity_pvc_box', wall: 'w_mbath_east', wall_side: 'west' as const, along: 2.60, rotation: 270, support: { kind: 'floor' as const } },
+  wallSegments: new Map([
+    ['w_mb_east', [{ x1: 4.20, z1: 5.55, x2: 4.20, z2: 9.80, thickness: 0.12, line_datum: 'centerline' as const }]],
+    ['w_mbath_east', [{ x1: 2.60, z1: 1.10, x2: 2.60, z2: 4.30, thickness: 0.12, line_datum: 'centerline' as const }]],
+    ['w_mbath_south', [{ x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86, thickness: 0.12, line_datum: 'centerline' as const }]],
+  ]),
+};
+const chain = buildCondensateChain(chainAnchors);
+if (!chain.geometry) throw new Error(`condensate chain failed: ${JSON.stringify(chain.diagnostics)}`);
+
+const builderCases: Record<string, THREE.Object3D | null> = {
+  buildWardrobe180_default: buildWardrobe180(),
+  buildWardrobe180_tall: buildWardrobe180(2.8),
+  buildWardrobe180_narrow: buildWardrobe180(2.5, 1.5),
+  buildCabinetBase_mixed: buildCabinetBase({ width: 0.40, depth: 0.665, cabinetHeight: 0.86 }),
+  buildCabinetBase_fixed: buildCabinetBase({ width: 0.90, depth: 0.60, cabinetHeight: 0.86, front_style: 'fixed' }),
+  buildCabinetBase_drawers: buildCabinetBase({ width: 0.60, depth: 0.60, cabinetHeight: 0.86, front_style: 'drawers', drawer_rows: 3 }),
+  buildCabinetBase_open_back: buildCabinetBase({ width: 0.60, depth: 0.60, cabinetHeight: 0.86, back_access: 'open', back_open_depth: 0.24, back_shelves: 2 }),
+  buildBathSideCabinetRun: buildBathSideCabinetRun({ length: 1.2, depth: 0.5 }),
+  buildVanity: buildVanity({ width: 0.69, depth: 0.5, height: 0.75, robot_bay_width: 0.5, robot_bay_clear_width: 0.46, panel_thickness: 0.02, drawer_width: 0.19 }),
+  buildKitchenCountertopBridge: buildKitchenCountertopBridge({ length: 1.0, depth: 0.6, countertopThickness: 0.03 }),
+  buildKitchenCabinetRun_standard: buildKitchenCabinetRun({ length: 3.6, depth: 0.6 }),
+  buildKitchenCabinetRun_oven: buildKitchenCabinetRun({
+    length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03,
+    cutouts: [{ kind: 'oven', id: 'kitchen-oven', offset: [0, 0], size: [0.56, 0.59], opening_bottom_m: 0.15 }],
+  }),
+  buildKitchenCabinetRun_robot: buildKitchenCabinetRun({
+    length: 1.28, depth: 0.6, cabinetHeight: 0.86, countertopThickness: 0.03,
+    cutouts: [{
+      kind: 'robot_dock', id: 'kitchen-robot-dock-notch', offset: [0.3595, 0.0835], size: [0.45, 0.45],
+      opening_height_m: 0.75, opening_bottom_m: 0.08,
+      door: { type: 'hinged', width_m: 0.45, hinge: 'end_panel', hinge_side: 'east', bottom_opening_m: [0.4, 0.12], top_m: 0.84, vented: true },
+    }],
+  }),
+  buildCondensateAcOutlet: buildCondensateAcOutlet(chain.geometry),
+  buildCondensateWardrobeEntry: buildCondensateWardrobeEntry(chain.geometry),
+  buildCondensateServiceChase: buildCondensateServiceChase(chain.geometry),
+};
+
+describe('fixture geometry golden bounds', () => {
+  it('covers every registered recipe exactly once', () => {
+    expect(Object.keys(golden.recipes).sort()).toEqual([...getRecipeTypes()].sort());
+  });
+
+  it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
+    expectSameBounds(actualBounds(buildFixture(type)), expected);
+  });
+
+  it('covers every golden builder case exactly once', () => {
+    expect(Object.keys(builderCases).sort()).toEqual(Object.keys(golden.builders).sort());
+  });
+
+  it.each(Object.entries(golden.builders))('builder %s keeps its pre-change AABB', (name, expected) => {
+    expectSameBounds(actualBounds(builderCases[name]), expected);
+  });
+});

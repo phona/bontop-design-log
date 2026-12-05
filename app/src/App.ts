@@ -312,7 +312,7 @@ export class App {
     this.hoverTooltip = new HoverTooltip();
     this.analysisTools = new AnalysisTools(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       document.getElementById('app')!,
     );
     this.overviewMenu = new OverviewMenu({
@@ -421,7 +421,7 @@ export class App {
     this.reportPlacementDiagnostics();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -468,6 +468,7 @@ export class App {
     this.setupLightingPreviewPanel();
     this.setupHumidity();
     this.setupGlassFidelity();
+    this.setupRenderQuality();
     this.setupCommandRegistry();
     this.restorePersistedViewState();
     this.updateModeIndicator();
@@ -575,6 +576,26 @@ export class App {
     this.houseScene.setGlassHighFidelity(enabled);
     this.glassFidelityButton?.sync();
     this.requestRender();
+  }
+
+  private setupRenderQuality(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    if (!el) throw new Error('App: #render-quality-btn element not found in DOM');
+    el.addEventListener('click', () => {
+      this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced');
+    });
+    this.syncRenderQualityButton();
+  }
+
+  private setRenderQuality(quality: 'enhanced' | 'plain'): void {
+    this.houseScene.setRenderQuality(quality);
+    this.syncRenderQualityButton();
+    this.requestRender();
+  }
+
+  private syncRenderQualityButton(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    el?.classList.toggle('active', this.houseScene.getRenderQuality() === 'enhanced');
   }
 
   private setupSunlight(): void {
@@ -1750,6 +1771,14 @@ export class App {
         category: '设置',
         run: () => this.setGlassHighFidelity(!this.houseScene.getGlassHighFidelity()),
         getActive: () => this.houseScene.getGlassHighFidelity(),
+      },
+      {
+        id: 'settings.render_quality',
+        label: '遮蔽与轮廓线',
+        engineeringNote: 'GTAO 接触遮蔽 + 深度/法线轮廓线；桌面默认开启，触屏默认关闭',
+        category: '设置',
+        run: () => this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced'),
+        getActive: () => this.houseScene.getRenderQuality() === 'enhanced',
       },
 
       // 工程（第一人称编辑态；桌面专属约束在 Step 4 由 available 收紧）
@@ -3234,7 +3263,7 @@ export class App {
     this.annotationRenderer?.clear();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -3290,7 +3319,7 @@ export class App {
       this.annotationRenderer?.clear();
       this.annotationRenderer = new AnnotationRenderer(
         this.houseScene.scene,
-        this.houseScene.camera,
+        () => this.houseScene.activeCamera,
         this.houseScene.getViewOnlyRoot(),
       );
       await this.refreshInfrastructure();
@@ -3337,7 +3366,7 @@ export class App {
         this.annotationRenderer?.clear();
         this.annotationRenderer = new AnnotationRenderer(
           this.houseScene.scene,
-          this.houseScene.camera,
+          () => this.houseScene.activeCamera,
           this.houseScene.getViewOnlyRoot(),
         );
         await this.refreshInfrastructure();
