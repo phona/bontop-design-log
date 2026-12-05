@@ -179,6 +179,8 @@ export class CameraAnimator {
     }
     const interruptedMode = this.mode;
     for (const listener of this.interruptListeners) listener(interruptedMode);
+    // 保留 App 既有的模式 UI 回调；TopDownView 只听 completeListeners，不会把中断误判成完成。
+    this.onComplete?.(interruptedMode);
   }
 
   isAnimating(): boolean {

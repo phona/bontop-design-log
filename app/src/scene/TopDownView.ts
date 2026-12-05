@@ -166,6 +166,7 @@ export class TopDownView {
     this.controls.minZoom = 0.2;
     this.controls.maxZoom = 12;
     this.controls.update();
+    this.orthographicCamera.updateMatrixWorld(true);
   }
 
   private restorePerspectiveControls(): void {
@@ -199,13 +200,14 @@ export class TopDownView {
     camera.up.copy(TOP_DOWN_UP);
     camera.lookAt(camera.position.x, 0, camera.position.z);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
     this.controls.target.set(camera.position.x, 0, camera.position.z);
   }
 
   private matchedPerspectiveFov(): number {
     const target = this.controls.target.clone().setY(0);
     const distance = Math.max(0.001, this.orthographicCamera.position.distanceTo(target));
-    const viewHeight = this.orthographicCamera.top - this.orthographicCamera.bottom;
+    const viewHeight = (this.orthographicCamera.top - this.orthographicCamera.bottom) / this.orthographicCamera.zoom;
     return THREE.MathUtils.radToDeg(2 * Math.atan(viewHeight / (2 * distance)));
   }
 }

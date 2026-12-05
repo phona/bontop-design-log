@@ -114,7 +114,19 @@ describe('TopDownView orthographic plan camera', () => {
     expect(view.activeCamera).toBe(perspective);
 
     view.frameTopDown(0, 16, -2, 12);
-    expect(view.activeCamera.isOrthographicCamera).toBe(true);
+    expect((view.activeCamera as THREE.OrthographicCamera).isOrthographicCamera).toBe(true);
+  });
+
+  it('matches the current orthographic zoom when starting the exit transition', () => {
+    const { perspective, orthographic, animator, view } = makeView();
+    view.frameTopDown(0, 16, -2, 12);
+    orthographic.zoom = 2;
+    orthographic.updateProjectionMatrix();
+
+    view.disable();
+    expect(perspective.fov).toBeLessThan(55);
+    animator.update(400);
+    expect(perspective.fov).toBe(55);
   });
 
   it('keeps orthographic zoom available while rotation stays disabled', () => {
