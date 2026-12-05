@@ -25,7 +25,7 @@ export class SceneGBufferPass extends Pass {
   readonly glassMaskRenderTarget: WebGLRenderTarget;
 
   private readonly scene: Scene;
-  private readonly camera: Camera;
+  private camera: Camera;
   private readonly includedRoots: Set<Object3D>;
   private readonly includedObjectTypes: Set<string>;
   private readonly glassMeshes: () => Object3D[];
@@ -73,6 +73,11 @@ export class SceneGBufferPass extends Pass {
       stencilBuffer: false,
     });
     this.glassMaskRenderTarget.texture.name = 'RenderPost.glassMask';
+  }
+
+  /** 出帧相机可切换（俯视为正交相机）；法线 / 深度必须与颜色 pass 同机位。 */
+  setCamera(camera: Camera): void {
+    this.camera = camera;
   }
 
   render(renderer: WebGLRenderer): void {

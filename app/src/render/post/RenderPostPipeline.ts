@@ -1,4 +1,5 @@
 import {
+  Camera,
   Color,
   Object3D,
   OrthographicCamera,
@@ -58,7 +59,7 @@ class ApplyAoPass extends Pass {
 class OutlinePass extends Pass {
   readonly material: ShaderMaterial;
   private readonly fsQuad: FullScreenQuad;
-  private readonly camera: PerspectiveCamera | OrthographicCamera;
+  private camera: PerspectiveCamera | OrthographicCamera;
   private readonly gbuffer: SceneGBufferPass;
 
   constructor(camera: PerspectiveCamera | OrthographicCamera, gbuffer: SceneGBufferPass) {
@@ -83,6 +84,10 @@ class OutlinePass extends Pass {
       depthWrite: false,
     });
     this.fsQuad = new FullScreenQuad(this.material);
+  }
+
+  setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
+    this.camera = camera;
   }
 
   render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
@@ -121,10 +126,12 @@ export class RenderPostPipeline {
   private readonly applyAoPass: ApplyAoPass;
   private readonly outlinePass: OutlinePass;
   private readonly outputPass: OutputPass;
+  private camera: PerspectiveCamera | OrthographicCamera;
   private aoEnabled = true;
 
   constructor(options: RenderPostPipelineOptions) {
     const { scene, camera, renderer, includedRoots, includedObjectTypes, glassMeshes } = options;
+    this.camera = camera;
     const size = renderer.getSize(new Vector2());
     const pixelRatio = renderer.getPixelRatio();
     this.composer = new EffectComposer(renderer);
@@ -184,6 +191,28 @@ export class RenderPostPipeline {
 
   isAoEnabled(): boolean {
     return this.aoEnabled;
+  }
+
+  /**
+   * 出帧相机可切换（俯视模式是正交相机）：法线 / 深度 G-buffer、遮蔽、轮廓线必须与颜色 pass 同机位。
+   * GTAO 着色器按投影类型分支（PERSPECTIVE_CAMERA 宏在构造时定死），切换投影类型要同步宏并重编译。
+   */
+  setCamera(camera: Camera): void {
+    if (this.camera === camera) return;
+    // 失败即抛：轮廓线要读 near / far、GTAO 按投影类型分支，放行一台别的相机只会得到一张错图而无人知晓。
+    if (!(camera instanceof PerspectiveCamera || camera instanceof OrthographicCamera)) {
+      throw new Error(`RenderPostPipeline.setCamera: 只接受透视 / 正交相机，收到 ${camera.type}`);
+    }
+    this.camera = camera;
+    this.renderPass.camera = camera;
+    this.gbufferPass.setCamera(camera);
+    this.aoPass.camera = camera;
+    const perspective = camera instanceof PerspectiveCamera ? 1 : 0;
+    if (this.aoPass.gtaoMaterial.defines.PERSPECTIVE_CAMERA !== perspective) {
+      this.aoPass.gtaoMaterial.defines.PERSPECTIVE_CAMERA = perspective;
+      this.aoPass.gtaoMaterial.needsUpdate = true;
+    }
+    this.outlinePass.setCamera(camera);
   }
 
   setSize(width: number, height: number, pixelRatio: number): void {

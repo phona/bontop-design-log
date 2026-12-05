@@ -39,6 +39,8 @@ vi.mock('three/examples/jsm/postprocessing/GTAOPass.js', () => ({
     kind = 'gtao';
     enabled = true;
     output = 0;
+    camera: unknown = null;
+    gtaoMaterial = { defines: { PERSPECTIVE_CAMERA: 1 }, needsUpdate: false };
     setGBuffer = vi.fn();
     updateGtaoMaterial = vi.fn();
     updatePdMaterial = vi.fn();
@@ -72,7 +74,7 @@ function makePipeline(maxSamples = 4) {
     includedObjectTypes: ['platform'],
     glassMeshes: () => [],
   });
-  return { pipeline, composer: composerMocks.instances.at(-1)! };
+  return { pipeline, composer: composerMocks.instances.at(-1)!, camera };
 }
 
 describe('RenderPostPipeline', () => {
@@ -115,6 +117,43 @@ describe('RenderPostPipeline', () => {
     pipeline.setAoEnabled(true);
     expect(gtao.enabled).toBe(true);
     expect(applyAo.enabled).toBe(true);
+  });
+
+  it('setCamera：换出帧相机时各 pass 同步；投影类型变了才重编译 GTAO', () => {
+    const { pipeline, composer, camera } = makePipeline();
+    const [render, gbuffer, gtao, , outline] = composer.passes as Array<{
+      camera?: unknown;
+      gtaoMaterial?: { defines: { PERSPECTIVE_CAMERA: number }; needsUpdate: boolean };
+    }>;
+    const material = () => gtao.gtaoMaterial!;
+    const gbufferSpy = vi.spyOn(gbuffer as unknown as { setCamera: (c: unknown) => void }, 'setCamera');
+    const outlineSpy = vi.spyOn(outline as unknown as { setCamera: (c: unknown) => void }, 'setCamera');
+    const ortho = new THREE.OrthographicCamera(-8, 8, 5, -5, 0.1, 200);
+
+    pipeline.setCamera(ortho);
+    expect(render.camera).toBe(ortho);
+    expect(gtao.camera).toBe(ortho);
+    expect(gbufferSpy).toHaveBeenCalledWith(ortho);
+    expect(outlineSpy).toHaveBeenCalledWith(ortho);
+    expect(material().defines.PERSPECTIVE_CAMERA).toBe(0);
+    expect(material().needsUpdate).toBe(true);
+
+    // 同一台相机重复设置：不重复同步、不重编译
+    material().needsUpdate = false;
+    pipeline.setCamera(ortho);
+    expect(gbufferSpy).toHaveBeenCalledTimes(1);
+    expect(material().needsUpdate).toBe(false);
+
+    // 换回透视相机：宏回到 1 并重编译
+    pipeline.setCamera(camera);
+    expect(material().defines.PERSPECTIVE_CAMERA).toBe(1);
+    expect(material().needsUpdate).toBe(true);
+    expect(render.camera).toBe(camera);
+  });
+
+  it('setCamera：收到透视 / 正交以外的相机直接抛错，不出错图', () => {
+    const { pipeline } = makePipeline();
+    expect(() => pipeline.setCamera(new THREE.Camera())).toThrow(/只接受透视 \/ 正交相机/);
   });
 
   it('按需出帧并释放全部 pass', () => {

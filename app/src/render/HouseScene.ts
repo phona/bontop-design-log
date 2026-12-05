@@ -83,6 +83,28 @@ import type { ProjectApiHouse, ProjectApiResponse } from '@shared/api-project';
 import { sourceWallIdOf } from '@shared/package-scope';
 
 export const GLASS_THICKNESS = 0.024;
+/** 俯视剖切面：高于 0.90–0.95m 台面与 0.75m 餐桌，低于 2.0–2.1m 门洞顶及约 1.5m 吊柜底。 */
+export const PLAN_CUT_HEIGHT_Y = 1.3;
+const PLAN_CUT_NORMAL_COLOR = 0x8d949b;
+const PLAN_CUT_SHEAR_COLOR = 0x4a5057;
+const PLAN_CUT_LAYER = 1;
+const ARCHITECTURAL_CUT_TYPES = new Set([
+  'wall',
+  'wall_run',
+  'wall_corner_fill',
+  'lintel',
+  'door',
+  'door_infill',
+  'window',
+  'bay_sill',
+  'curtain_run',
+  'sliding_door_run',
+  'pocket_door_run',
+  'single_pocket_door_run',
+  'frosted_privacy',
+  'shower_screen',
+]);
+const CEILING_FIXTURE_TYPES = new Set(['ceiling_light', 'dome', 'pendant', 'track_light', 'downlight', 'led_strip']);
 const DEFAULT_FLOOR = '#e8e0d5';
 
 /**
@@ -183,6 +205,7 @@ type ProjectData = {
 export class HouseScene implements SceneApi {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  private readonly topDownCamera: THREE.OrthographicCamera;
   renderer: THREE.WebGLRenderer;
   controls: OrbitControls;
   rooms: Record<string, RoomObject> = {};
@@ -259,6 +282,16 @@ export class HouseScene implements SceneApi {
   private renderQuality: 'enhanced' | 'plain' = 'enhanced';
   private ambientOcclusionEnabled = true;
   private topDownLayoutBounds: LayoutBounds = DEFAULT_LAYOUT_BOUNDS;
+  // 俯视剖切是表现层状态：只快照建筑外壳材质与高层表现件显隐，绝不遍历检视层规则。
+  private readonly planCutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), PLAN_CUT_HEIGHT_Y);
+  private readonly planCutRoot = new THREE.Group();
+  private planCutActive = false;
+  private planCutMeshes: THREE.Mesh[] = [];
+  private planCutMeshMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private planCutMaterialSnapshots = new Map<THREE.Material, { clippingPlanes: THREE.Plane[] | null; clipShadows: boolean }>();
+  private planCutHiddenObjects = new Map<THREE.Object3D, boolean>();
+  private planCutCameraLayers = new Map<THREE.Camera, number>();
+  private planCutFillMaterials: Array<THREE.MeshBasicMaterial | THREE.LineBasicMaterial> = [];
   private readonly ORBIT_POSITION = new THREE.Vector3(7.4, 14, 19.2);
   private readonly ORBIT_TARGET = new THREE.Vector3(7.4, 0, 3.65);
   private hvacRenderer: HvacDiagramRenderer;
@@ -309,6 +342,8 @@ export class HouseScene implements SceneApi {
       200
     );
     this.camera.position.copy(this.ORBIT_POSITION);
+    this.topDownCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    this.topDownCamera.up.set(0, 0, -1);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     // Keep the browser preview on an explicit, stable display pipeline. Scene and
@@ -333,14 +368,22 @@ export class HouseScene implements SceneApi {
     this.controls.maxDistance = 60;
 
     this.cameraAnimator = new CameraAnimator(this.camera, this.controls);
-    this.topDownView = new TopDownView(this.cameraAnimator, this.camera, {
-      bounds: this.topDownLayoutBounds,
-      orbitPosition: this.ORBIT_POSITION,
-      orbitTarget: this.ORBIT_TARGET,
-      topDownHeight: 28,
-      durationMs: 400,
-    });
+    this.topDownView = new TopDownView(
+      this.cameraAnimator,
+      this.camera,
+      this.topDownCamera,
+      this.controls,
+      {
+        bounds: this.topDownLayoutBounds,
+        orbitPosition: this.ORBIT_POSITION,
+        orbitTarget: this.ORBIT_TARGET,
+        topDownHeight: 28,
+        durationMs: 400,
+      },
+    );
     this.topDownView.setOnChange((enabled) => this.onTopDownChange(enabled));
+    this.cameraAnimator.addOnComplete((mode) => this.setMode(mode));
+    this.cameraAnimator.addOnInterrupt((mode) => this.setMode(mode));
     this.topicRegistry = new TopicRegistry(this);
 
     this.exportRoot.name = 'HOUSE_EXPORT';
@@ -349,6 +392,9 @@ export class HouseScene implements SceneApi {
     this.viewOnlyRoot = this.decorations.root;
     this.builderViewRoot.name = 'HOUSE_VIEW_ONLY_DYNAMIC';
     this.viewOnlyRoot.add(this.builderViewRoot);
+    this.planCutRoot.name = 'PLAN_CUT_OVERLAY';
+    this.planCutRoot.visible = false;
+    this.viewOnlyRoot.add(this.planCutRoot);
     this.envManager = new EnvironmentManager(this.scene, this.renderer);
     this.hvacRenderer = new HvacDiagramRenderer(this.scene);
     this.mepRenderer = new MepCoordinationRenderer(this.scene);
@@ -392,6 +438,11 @@ export class HouseScene implements SceneApi {
 
   getCamera(): THREE.PerspectiveCamera {
     return this.camera;
+  }
+
+  /** 当前唯一出帧相机；轨道/第一人为透视，俯视完成后为正交。 */
+  get activeCamera(): THREE.Camera {
+    return this.topDownView?.activeCamera ?? this.camera;
   }
 
   getViewOnlyRoot(): THREE.Group {
@@ -448,6 +499,12 @@ export class HouseScene implements SceneApi {
     this.topDownView?.toggle();
   }
 
+  /** 验收/合流接口：同步把俯视相机完整取景到给定 model-geometry 矩形。 */
+  frameTopDown(minX: number, maxX: number, minZ: number, maxZ: number): void {
+    this.topDownView.frameTopDown(minX, maxX, minZ, maxZ);
+    this.requestRender();
+  }
+
   isReady(): boolean {
     return this.readyState === 'ready';
   }
@@ -458,6 +515,9 @@ export class HouseScene implements SceneApi {
 
   async captureFloorPlan(options: CaptureOptions = {}): Promise<string> {
     await this.whenReady();
+    // 取证入口保持原语义：即使当前处于俯视态，也按未剖切场景渲染，结束后恢复俯视剖切。
+    const resumePlanCut = this.planCutActive;
+    if (resumePlanCut) this.restorePlanCut();
     let renderTarget: THREE.WebGLRenderTarget | null = null;
     const prevTopicVisible = this.topicGroup.visible;
     const prevExportVisible = this.exportRoot.visible;
@@ -552,6 +612,7 @@ export class HouseScene implements SceneApi {
       if (renderTarget) {
         renderTarget.dispose();
       }
+      if (resumePlanCut) this.applyPlanCut();
     }
   }
 
@@ -723,12 +784,234 @@ export class HouseScene implements SceneApi {
   private onTopDownChange(enabled: boolean): void {
     this.topicGroup.visible = !enabled;
     this.decorations.setGridOpacity(enabled ? 0.15 : 1.0);
-    if (enabled) {
-      this.controls.maxPolarAngle = 0.1;
-    } else {
-      this.controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    }
+    this.controls.enabled = enabled ? !this.cameraAnimator.isAnimating() : this._mode === 'orbit';
+    this.controls.enableRotate = !enabled;
+    this.controls.maxPolarAngle = enabled ? 0.1 : Math.PI / 2 - 0.05;
+    if (enabled) this.applyPlanCut();
+    else this.restorePlanCut();
     this.requestRender();
+  }
+
+  /** 只在俯视态启用；检视层/诊断层按 type 与 inspectionLayer 明确排除。 */
+  private applyPlanCut(): void {
+    if (!this.isTopDown() || this.planCutActive) return;
+    this.planCutActive = true;
+    this.renderer.localClippingEnabled = true;
+    if (this.planCutRoot.parent !== this.viewOnlyRoot) this.viewOnlyRoot.add(this.planCutRoot);
+    this.clearPlanCutOverlay();
+    this.planCutRoot.visible = true;
+
+    const shearWallIds = new Set<string>();
+    for (const element of this.auditSceneElements) {
+      if ((element.type === 'wall' || element.type === 'wall_run')
+        && (element as { structure?: string }).structure === 'shear') {
+        shearWallIds.add(element.id);
+      }
+    }
+
+    const cutMeshes = new Set<THREE.Mesh>();
+    const hiddenRoots = new Set<THREE.Object3D>();
+    this.exportRoot.traverse((object) => {
+      if (this.isPlanCutProtected(object)) return;
+      const type = String(object.userData?.type ?? '');
+      if (ARCHITECTURAL_CUT_TYPES.has(type)) {
+        if ((object as THREE.Mesh).isMesh) cutMeshes.add(object as THREE.Mesh);
+        else object.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh && !this.isPlanCutProtected(child)) cutMeshes.add(child as THREE.Mesh);
+        });
+      }
+    });
+    // InteriorLightingSystem 直接挂 scene；灯具表现mesh与点位/检视层按元数据区分。
+    this.scene.traverse((object) => {
+      if (this.isPlanCutProtected(object)) return;
+      const type = String(object.userData?.type ?? '');
+      const fixtureType = String(object.userData?.fixtureType ?? '');
+      const furnishingType = String(object.userData?.furnishingType ?? '');
+      if (type === 'ceiling_zone_solid'
+        || furnishingType === 'ceiling_light'
+        || (type === 'lighting_fixture' && CEILING_FIXTURE_TYPES.has(fixtureType))) {
+        hiddenRoots.add(object);
+        return;
+      }
+      // 其余表现件仅当整个包围盒都在剖切面之上时隐藏；高柜不在此列。
+      if ((type === 'curtain' || type === 'lighting_fixture') && !hiddenRoots.has(object)) {
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (!bounds.isEmpty() && bounds.min.y >= PLAN_CUT_HEIGHT_Y) hiddenRoots.add(object);
+      }
+    });
+
+    this.planCutMeshes = [...cutMeshes];
+    for (const mesh of this.planCutMeshes) {
+      this.syncPlanCutMeshMaterial(mesh);
+      this.addPlanCutCap(mesh, shearWallIds);
+    }
+    for (const object of hiddenRoots) {
+      if (!this.planCutHiddenObjects.has(object)) this.planCutHiddenObjects.set(object, object.visible);
+      object.visible = false;
+    }
+
+    this.addPlanCutLines();
+    this.planCutRoot.traverse((object) => object.layers.set(PLAN_CUT_LAYER));
+    for (const camera of [this.camera, this.topDownCamera]) {
+      if (!this.planCutCameraLayers.has(camera)) this.planCutCameraLayers.set(camera, camera.layers.mask);
+      camera.layers.enable(PLAN_CUT_LAYER);
+    }
+  }
+
+  private isPlanCutProtected(object: THREE.Object3D): boolean {
+    return typeof object.userData?.inspectionLayer === 'string'
+      || object.userData?.inspectionVisibleOnly === true
+      || object.userData?.type === 'plan_cut_fill';
+  }
+
+  /** 高亮/材质预览可能替换墙材质；每帧只对新材质补裁剪，不改检视层材质。 */
+  private syncPlanCutMaterials(): void {
+    if (!this.planCutActive) return;
+    for (const mesh of this.planCutMeshes) this.syncPlanCutMeshMaterial(mesh);
+    // 灯光系统会在日间/夜间同步时重写 visual.visible；俯视态每帧重新守住隐藏快照。
+    for (const object of this.planCutHiddenObjects.keys()) object.visible = false;
+  }
+
+  private syncPlanCutMeshMaterial(mesh: THREE.Mesh): void {
+    const current = mesh.material;
+    if (this.planCutMeshMaterials.get(mesh) === current) return;
+    const materials = Array.isArray(current) ? current : [current];
+    for (const material of materials) {
+      if (this.planCutMaterialSnapshots.has(material)) continue;
+      this.planCutMaterialSnapshots.set(material, {
+        clippingPlanes: material.clippingPlanes,
+        clipShadows: material.clipShadows,
+      });
+      material.clippingPlanes = [this.planCutPlane];
+      material.clipShadows = true;
+      material.needsUpdate = true;
+    }
+    this.planCutMeshMaterials.set(mesh, current);
+  }
+
+  private addPlanCutCap(mesh: THREE.Mesh, shearWallIds: ReadonlySet<string>): void {
+    const parameters = (mesh.geometry as THREE.BufferGeometry & {
+      parameters?: { width?: number; depth?: number };
+    }).parameters;
+    if (!parameters?.width || !parameters?.depth) return;
+    mesh.updateWorldMatrix(true, false);
+    const bounds = new THREE.Box3().setFromObject(mesh);
+    if (bounds.isEmpty() || bounds.min.y >= PLAN_CUT_HEIGHT_Y || bounds.max.y <= PLAN_CUT_HEIGHT_Y) return;
+
+    const position = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    mesh.matrixWorld.decompose(position, quaternion, scale);
+    const sourceId = sourceWallIdOf(String(mesh.userData?.objectId ?? ''));
+    const shear = shearWallIds.has(sourceId) || mesh.userData?.wallType === 'structure';
+    let material = this.planCutFillMaterials[shear ? 1 : 0];
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({
+        color: shear ? PLAN_CUT_SHEAR_COLOR : PLAN_CUT_NORMAL_COLOR,
+        side: THREE.FrontSide,
+        toneMapped: false,
+      });
+      this.planCutFillMaterials[shear ? 1 : 0] = material;
+    }
+    const geometry = new THREE.PlaneGeometry(
+      parameters.width * Math.abs(scale.x),
+      parameters.depth * Math.abs(scale.z),
+    );
+    geometry.rotateX(-Math.PI / 2);
+    geometry.applyQuaternion(quaternion);
+    const cap = new THREE.Mesh(geometry, material);
+    cap.position.set(position.x, PLAN_CUT_HEIGHT_Y + 0.002, position.z);
+    cap.userData = {
+      type: 'plan_cut_fill',
+      fillKind: shear ? 'shear' : 'wall',
+      sourceObjectId: mesh.userData?.objectId,
+    };
+    cap.renderOrder = 5;
+    cap.raycast = () => undefined;
+    this.planCutRoot.add(cap);
+  }
+
+  /** 窗/幕墙在正俯视下只留声明几何的细线，不保留整高玻璃面。 */
+  private addPlanCutLines(): void {
+    const material = new THREE.LineBasicMaterial({
+      color: 0x6f7780,
+      transparent: true,
+      opacity: 0.75,
+      toneMapped: false,
+    });
+    this.planCutFillMaterials.push(material);
+    const addLine = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(a.x, PLAN_CUT_HEIGHT_Y + 0.004, a.z),
+        new THREE.Vector3(b.x, PLAN_CUT_HEIGHT_Y + 0.004, b.z),
+      ]);
+      const line = new THREE.Line(geometry, material);
+      line.raycast = () => undefined;
+      this.planCutRoot.add(line);
+    };
+
+    for (const element of this.auditSceneElements) {
+      if (element.type === 'curtain_run') {
+        const paths = element.parts?.length ? element.parts.map((part) => part.points) : [element.points];
+        for (const points of paths) {
+          for (let index = 1; index < points.length; index++) addLine(points[index - 1], points[index]);
+        }
+      }
+      if (element.type !== 'wall') continue;
+      const segments = element.segments?.length ? element.segments : [element];
+      for (const opening of element.openings ?? []) {
+        if (opening.type !== 'window') continue;
+        const segment = segments.find((candidate) => {
+          const dx = candidate.x2 - candidate.x1;
+          const dz = candidate.z2 - candidate.z1;
+          const lengthSq = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((opening.x - candidate.x1) * dx + (opening.z - candidate.z1) * dz) / lengthSq));
+          return Math.hypot(opening.x - (candidate.x1 + t * dx), opening.z - (candidate.z1 + t * dz)) < 0.05;
+        }) ?? segments[0];
+        const length = Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1) || 1;
+        const ux = (segment.x2 - segment.x1) / length;
+        const uz = (segment.z2 - segment.z1) / length;
+        const half = opening.width / 2;
+        addLine(
+          { x: opening.x - ux * half, z: opening.z - uz * half },
+          { x: opening.x + ux * half, z: opening.z + uz * half },
+        );
+      }
+    }
+  }
+
+  private restorePlanCut(): void {
+    if (!this.planCutActive) return;
+    for (const [object, visible] of this.planCutHiddenObjects) object.visible = visible;
+    for (const [material, snapshot] of this.planCutMaterialSnapshots) {
+      material.clippingPlanes = snapshot.clippingPlanes;
+      material.clipShadows = snapshot.clipShadows;
+      material.needsUpdate = true;
+    }
+    for (const [camera, mask] of this.planCutCameraLayers) camera.layers.mask = mask;
+    this.planCutRoot.visible = false;
+    this.planCutHiddenObjects.clear();
+    this.planCutMaterialSnapshots.clear();
+    this.planCutMeshMaterials.clear();
+    this.planCutCameraLayers.clear();
+    this.planCutMeshes = [];
+    this.planCutActive = false;
+  }
+
+  private clearPlanCutOverlay(): void {
+    const materials = new Set<THREE.Material>();
+    for (const child of [...this.planCutRoot.children]) {
+      this.planCutRoot.remove(child);
+      child.traverse((object) => {
+        const renderable = object as THREE.Mesh;
+        renderable.geometry?.dispose();
+        const material = renderable.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(material)) for (const item of material) materials.add(item);
+        else if (material) materials.add(material);
+      });
+    }
+    for (const material of materials) material.dispose();
+    this.planCutFillMaterials = [];
   }
 
   async buildFromCatalog(projectData: ProjectData, anchorWalls?: WallSegment[]): Promise<void> {
@@ -741,6 +1024,8 @@ export class HouseScene implements SceneApi {
       this.rejectReady = reject;
     });
     try {
+    this.restorePlanCut();
+    this.clearPlanCutOverlay();
     this.clearRoot(this.exportRoot);
     this.clearRoot(this.builderViewRoot);
     this.clearRoot(this.viewOnlyRoot, (object) => object.userData.type === 'platform');
@@ -905,6 +1190,8 @@ export class HouseScene implements SceneApi {
     // hover 用的分区算量缓存随重建失效
     this.ceilingZoneInfoCache = null;
     this.setCeilingVisible(this._mode === 'first-person');
+    if (this.planCutRoot.parent !== this.viewOnlyRoot) this.viewOnlyRoot.add(this.planCutRoot);
+    if (this.isTopDown()) this.applyPlanCut();
     // 状态叠加层若正开着：旧快照指向已被移出场景的 mesh，先还原（清快照+移标记），
     // 稍后 electrical/plumbing 合批完再重放（见文件末尾 remergeStaticUnits 之后）。
     if (this.elementStateHighlightActive) this.restoreElementStateMaterials();
@@ -2722,6 +3009,17 @@ export class HouseScene implements SceneApi {
 
   setCameraTarget(targetId: string) {
     const r = this.rooms[targetId];
+    if (this.isTopDown()) {
+      if (r) {
+        this.frameTopDown(r.x - r.width / 2, r.x + r.width / 2, r.z - r.depth / 2, r.z + r.depth / 2);
+        return;
+      }
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        this.frameTopDown(target.x - 2.5, target.x + 2.5, target.z - 2.5, target.z + 2.5);
+        return;
+      }
+    }
     if (r) {
       const target = new THREE.Vector3(r.x, 0, r.z);
       const camPos = new THREE.Vector3(r.x + 6, 8, r.z + 8);
@@ -2737,8 +3035,9 @@ export class HouseScene implements SceneApi {
   }
 
   getCameraState(): CameraState {
+    const camera = this.activeCamera;
     return {
-      position: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      position: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
       target: { x: this.controls.target.x, y: this.controls.target.y, z: this.controls.target.z },
     };
   }
@@ -2749,7 +3048,11 @@ export class HouseScene implements SceneApi {
 
   setMode(mode: 'orbit' | 'first-person' | 'top-down') {
     this._mode = mode;
-    this.controls.enabled = mode === 'orbit';
+    if (mode === 'top-down' && !this.isTopDown()) this.topDownView.enable();
+    if (mode !== 'top-down' && this.isTopDown()) this.topDownView.disable();
+    this.controls.enabled = mode === 'top-down'
+      ? this.topDownView.isOrthographicActive()
+      : mode === 'orbit' && !this.isTopDown();
     // 天花板：第一人称显示（沉浸），轨道/俯视隐藏（保持 dollhouse 俯视通透）
     this.setCeilingVisible(mode === 'first-person');
     if (mode === 'first-person' && this.mepOverviewState) {
@@ -3557,7 +3860,7 @@ export class HouseScene implements SceneApi {
 
   raycastFromScreenCenter(options?: { hoverableOnly?: boolean }): HoverTarget | null {
     const { hoverableOnly = false } = options ?? {};
-    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
+    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.activeCamera);
     return this.targetFromIntersects(this.raycaster.intersectObjects(this.scene.children, true), hoverableOnly);
   }
 
@@ -3588,13 +3891,14 @@ export class HouseScene implements SceneApi {
     const height = Math.max(1, rect.height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.topDownView.setAspect(this.camera.aspect);
     this.renderer.setSize(width, height, false);
     this.postPipeline?.setSize(width, height, this.renderer.getPixelRatio());
     this.requestRender();
   }
 
   raycastRoomAtPointer(): string | null {
-    this.raycaster.setFromCamera(this.lastPointer, this.camera);
+    this.raycaster.setFromCamera(this.lastPointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     const hits = intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3609,7 +3913,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    this.raycaster.setFromCamera(pointer, this.camera);
+    this.raycaster.setFromCamera(pointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     return pickRoomIdFromHits(intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3626,7 +3930,7 @@ export class HouseScene implements SceneApi {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
+    this.raycaster.setFromCamera(this.pointer, this.activeCamera);
     const target = this.targetFromIntersects(
       this.raycaster.intersectObjects(this.scene.children, true),
       false,
@@ -3639,10 +3943,11 @@ export class HouseScene implements SceneApi {
   private lastRenderTime = performance.now();
 
   updateCameras(): void {
+    this.syncPlanCutMaterials();
     const now = performance.now();
     const deltaTime = now - this.lastRenderTime;
     this.lastRenderTime = now;
-    if (this._mode === 'orbit' && !this.cameraAnimator.isAnimating()) {
+    if ((this._mode === 'orbit' || this.topDownView.isOrthographicActive()) && !this.cameraAnimator.isAnimating()) {
       this.controls.update();
     }
     this.cameraAnimator.update(deltaTime);
@@ -3682,10 +3987,13 @@ export class HouseScene implements SceneApi {
 
   renderFrame(): void {
     this.updateCompassLabels();
+    // 两条渲染路径都走活动相机：俯视模式是正交相机（任务 B），直渲与后期管线不得各看一台相机。
     if (this.renderQuality === 'enhanced') {
-      this.ensurePostPipeline().render();
+      const pipeline = this.ensurePostPipeline();
+      pipeline.setCamera(this.activeCamera);
+      pipeline.render();
     } else {
-      this.renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.activeCamera);
     }
   }
 
@@ -3719,7 +4027,7 @@ export class HouseScene implements SceneApi {
       const el = this.compassEls[key];
       if (!el) continue;
       const anchor = this.COMPASS_ANCHORS[key];
-      const projected = anchor.clone().project(this.camera);
+      const projected = anchor.clone().project(this.activeCamera);
       if (projected.z > 1) {
         el.style.opacity = '0';
         continue;
@@ -3739,7 +4047,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    raycaster.setFromCamera(mouse, this.camera);
+    raycaster.setFromCamera(mouse, this.activeCamera);
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const intersection = new THREE.Vector3();
     const hit = raycaster.ray.intersectPlane(floorPlane, intersection);
@@ -3766,6 +4074,8 @@ export class HouseScene implements SceneApi {
   dispose(): void {
     window.removeEventListener('resize', this.boundOnWindowResize);
     this.canvasResizeObserver.disconnect();
+    this.restorePlanCut();
+    this.clearPlanCutOverlay();
     // 高亮层栈：清掉所有未触发定时器——整体销毁中，恢复动作反而可能写进已 dispose 的批次纹理
     this.highlightStack.dispose();
     this.hvacRenderer.dispose();
