@@ -1,13 +1,10 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout } from '../types.js';
 import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
+import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geometry.js';
 
-interface FixturePart {
-  shape: 'box' | 'rounded_box' | 'capsule' | 'cylinder';
-  size: [number, number, number];
-  cornerRadius?: number;
+interface FixturePart extends FixtureGeometryPart {
   position?: [number, number, number];
   rotation?: [number, number, number];
   color: string;
@@ -96,9 +93,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // footprint instead of accepting a silently skipped type.
     type: 'floor_lamp',
     parts: [
-      { shape: 'box', size: [0.30, 0.025, 0.30], position: [0, 0.0125, 0], color: '#4b4035', metalness: 0.45, roughness: 0.5, part: 'base', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.025, 1.38, 0.025], position: [0, 0.70, 0], color: '#6f6255', metalness: 0.65, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.26, 0.24, 0.26], position: [0, 1.48, 0], color: '#e8dfcf', roughness: 0.8, part: 'shade', materialRole: 'fixture_diffuser' },
+      { shape: 'frustum', size: [0.14, 0.025, 0.15], position: [0, 0.0125, 0], color: '#4b4035', metalness: 0.45, roughness: 0.5, part: 'base', materialRole: 'fixture_metal' },
+      { shape: 'tube', size: [0.025, 1.355, 0.025], points: [[0, 0.025, 0], [0, 1.38, 0]], radius: 0.0125, position: [0, 0, 0], color: '#6f6255', metalness: 0.65, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
+      { shape: 'lathe', size: [0.26, 0.24, 0.26], profile: [[0, 0], [0.13, 0], [0.10, 0.24], [0, 0.24]], position: [0, 1.48, 0], color: '#e8dfcf', roughness: 0.8, part: 'shade', materialRole: 'fixture_diffuser' },
     ],
   },
   {
@@ -414,10 +411,12 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     type: 'sofa_3seat',
     parts: [
-      { shape: 'box', size: [3.2, 0.4, 0.9], position: [0, 0.2, 0], color: '#6B8E9B' },
-      { shape: 'box', size: [3.2, 0.5, 0.15], position: [0, 0.55, -0.38], color: '#5A7D8A' },
-      { shape: 'box', size: [0.15, 0.4, 0.9], position: [-1.6, 0.4, 0], color: '#5A7D8A' },
-      { shape: 'box', size: [0.15, 0.4, 0.9], position: [1.6, 0.4, 0], color: '#5A7D8A' },
+      { shape: 'rounded_box', size: [3.12, 0.20, 0.90], cornerRadius: 0.035, position: [0, 0.20, 0], color: '#6B8E9B', part: 'base-frame', materialRole: 'upholstery' },
+      ...[-1.0, 0, 1.0].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.96, 0.22, 0.72] as [number, number, number], cornerRadius: 0.055, position: [x, 0.40, 0.05] as [number, number, number], color: '#6B8E9B', part: `seat-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      ...[-1.0, 0, 1.0].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.96, 0.44, 0.18] as [number, number, number], cornerRadius: 0.045, position: [x, 0.58, -0.365] as [number, number, number], color: '#5A7D8A', part: `back-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      { shape: 'rounded_box', size: [0.15, 0.50, 0.90], cornerRadius: 0.06, position: [-1.60, 0.42, 0], color: '#5A7D8A', part: 'arm-left', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.15, 0.50, 0.90], cornerRadius: 0.06, position: [1.60, 0.42, 0], color: '#5A7D8A', part: 'arm-right', materialRole: 'upholstery' },
+      ...[-1.35, 1.35].flatMap((x) => [-0.32, 0.32].map((z, index) => ({ shape: 'frustum' as const, size: [0.013, 0.12, 0.020] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#444444', metalness: 0.8, roughness: 0.4, part: `leg-${x < 0 ? 'left' : 'right'}-${index + 1}`, materialRole: 'hardware' }))),
     ],
   },
   {
@@ -434,9 +433,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-02 抖家图圆桌：Ø1.20m，单柱底座；与旧长方形 dining_table 同色木面。
     type: 'dining_table_round',
     parts: [
-      { shape: 'cylinder', size: [0.6, 0.04, 0.6], position: [0, 0.75, 0], color: '#A0846B' },
-      { shape: 'cylinder', size: [0.05, 0.71, 0.05], position: [0, 0.355, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'cylinder', size: [0.32, 0.03, 0.32], position: [0, 0.015, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'lathe', size: [1.20, 0.04, 1.20], profile: [[0, 0], [0.5975, 0], [0.60, 0.0025], [0.60, 0.0375], [0.5975, 0.04], [0, 0.04]], position: [0, 0.75, 0], color: '#A0846B', part: 'tabletop', materialRole: 'countertop' },
+      { shape: 'frustum', size: [0.57, 0.012, 0.58], position: [0, 0.728, 0], color: '#A0846B', roughness: 0.55, part: 'tabletop-transition', materialRole: 'countertop' },
+      { shape: 'frustum', size: [0.035, 0.722, 0.0225], position: [0, 0.361, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'center-column', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.30, 0.03, 0.32], position: [0, 0.015, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
     ],
   },
   {
@@ -452,24 +452,21 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 与 0.91m 台面形成约 0.25m 座面差，短时早餐使用。
     type: 'stool_round',
     parts: [
-      { shape: 'cylinder', size: [0.17, 0.05, 0.17], position: [0, 0.635, 0], color: '#8a7a68' },
-      { shape: 'cylinder', size: [0.025, 0.61, 0.025], position: [0, 0.305, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'cylinder', size: [0.15, 0.02, 0.15], position: [0, 0.01, 0], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'box', size: [0.24, 0.012, 0.012], position: [0, 0.22, 0.11], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-north', materialRole: 'hardware' },
-      { shape: 'box', size: [0.24, 0.012, 0.012], position: [0, 0.22, -0.11], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-south', materialRole: 'hardware' },
-      { shape: 'box', size: [0.012, 0.012, 0.24], position: [0.11, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-east', materialRole: 'hardware' },
-      { shape: 'box', size: [0.012, 0.012, 0.24], position: [-0.11, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-west', materialRole: 'hardware' },
+      { shape: 'lathe', size: [0.34, 0.05, 0.34], profile: [[0, 0], [0.155, 0], [0.17, 0.008], [0.17, 0.042], [0.155, 0.05], [0, 0.05]], position: [0, 0.635, 0], color: '#8a7a68', part: 'seat', materialRole: 'upholstery' },
+      { shape: 'frustum', size: [0.015, 0.61, 0.011], position: [0, 0.305, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'stem', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.14, 0.02, 0.15], position: [0, 0.01, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
+      { shape: 'tube', size: [0.232, 0.012, 0.232], points: Array.from({ length: 12 }, (_, index) => [Math.cos(index / 12 * Math.PI * 2) * 0.11, 0, Math.sin(index / 12 * Math.PI * 2) * 0.11] as [number, number, number]), radius: 0.006, closed: true, segments: 48, position: [0, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-ring', materialRole: 'hardware' },
     ],
   },
   {
     type: 'dining_chair',
     parts: [
-      { shape: 'box', size: [0.45, 0.04, 0.45], position: [0, 0.45, 0], color: '#888888' },
-      { shape: 'box', size: [0.45, 0.4, 0.04], position: [0, 0.65, -0.2], color: '#666666' },
-      { shape: 'box', size: [0.03, 0.43, 0.03], position: [-0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'box', size: [0.03, 0.43, 0.03], position: [0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'box', size: [0.03, 0.43, 0.03], position: [-0.19, 0.215, 0.19], color: '#444444', metalness: 0.8, roughness: 0.4 },
-      { shape: 'box', size: [0.03, 0.43, 0.03], position: [0.19, 0.215, 0.19], color: '#444444', metalness: 0.8, roughness: 0.4 },
+      { shape: 'rounded_box', size: [0.45, 0.08, 0.45], cornerRadius: 0.0336, position: [0, 0.45, 0], color: '#888888', roughness: 0.9, part: 'seat', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.45, 0.40, 0.06], cornerRadius: 0.025, position: [0, 0.65, -0.19], color: '#666666', roughness: 0.9, part: 'back', materialRole: 'upholstery' },
+      { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [-0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-left', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-right', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [-0.19, 0.215, 0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-front-left', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [0.19, 0.215, 0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-front-right', materialRole: 'hardware' },
     ],
   },
   {
@@ -817,8 +814,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 圆柱底座直径 0.5m。目录尺寸仍记 0.7×0.7（直径口径）。
     type: 'coffee_table',
     parts: [
-      { shape: 'cylinder', size: [0.35, 0.04, 0.35], position: [0, 0.4, 0], color: '#3a2f26' },
-      { shape: 'cylinder', size: [0.25, 0.38, 0.25], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4 },
+      { shape: 'lathe', size: [0.70, 0.04, 0.70], profile: [[0, 0], [0.3475, 0], [0.35, 0.0025], [0.35, 0.0375], [0.3475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#3a2f26', part: 'tabletop', materialRole: 'countertop' },
+      { shape: 'frustum', size: [0.23, 0.38, 0.25], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
     ],
   },
   {
@@ -1319,13 +1316,7 @@ function addPart(
   part: FixturePart,
   surface?: string,
 ): THREE.Mesh {
-  const geo = part.shape === 'cylinder'
-    ? new THREE.CylinderGeometry(part.size[0], part.size[0], part.size[1], 12)
-    : part.shape === 'rounded_box'
-      ? new RoundedBoxGeometry(...part.size, 3, part.cornerRadius ?? 0.004)
-      : part.shape === 'capsule'
-        ? capsuleGeometry(part.size)
-        : new THREE.BoxGeometry(...part.size);
+  const geo = createFixtureGeometry(part);
   const materialRole = part.materialRole ?? (surface ?? 'body');
   const isOverlaySurface = materialRole === 'door_front'
     || materialRole === 'drawer_front'
@@ -1367,26 +1358,6 @@ function addPart(
   if (surface) mesh.userData.surface = surface;
   group.add(mesh);
   return mesh;
-}
-
-function capsuleGeometry([width, height, depth]: [number, number, number]): THREE.ExtrudeGeometry {
-  const radius = width / 2;
-  const straightHalf = Math.max(0, height / 2 - radius);
-  const shape = new THREE.Shape();
-  shape.moveTo(-radius, -straightHalf);
-  shape.lineTo(-radius, straightHalf);
-  shape.absarc(0, straightHalf, radius, Math.PI, 0, true);
-  shape.lineTo(radius, -straightHalf);
-  shape.absarc(0, -straightHalf, radius, 0, -Math.PI, true);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: false,
-    steps: 1,
-    curveSegments: 12,
-  });
-  geometry.translate(0, 0, -depth / 2);
-  return geometry;
 }
 
 function addBox(group: THREE.Group, fixtureType: string, index: number, size: [number, number, number], position: [number, number, number], color: string, options: Partial<FixturePart> = {}, surface?: string): THREE.Mesh {

@@ -72,16 +72,20 @@ describe('training fixtures', () => {
     expect(safetyBars.every((child) => child instanceof THREE.Mesh && child.geometry.type === 'BoxGeometry')).toBe(true);
     for (const bar of safetyBars) {
       const geometry = (bar as THREE.Mesh).geometry as THREE.BoxGeometry;
-      expect(geometry.parameters.width).toBeCloseTo(0.07, 5);
-      expect(geometry.parameters.height).toBeCloseTo(0.07, 5);
-      expect(geometry.parameters.depth).toBeCloseTo(0.98, 5);
-      expect(geometry.parameters.depth).toBeGreaterThan(geometry.parameters.width);
+      geometry.computeBoundingBox();
+      const size = geometry.boundingBox!.getSize(new THREE.Vector3());
+      expect(size.x).toBeCloseTo(0.07, 5);
+      expect(size.y).toBeCloseTo(0.07, 5);
+      expect(size.z).toBeCloseTo(0.98, 5);
+      expect(size.z).toBeGreaterThan(size.x);
     }
     expect(safetyBars.map((child) => child.position.y)).toEqual([0.82, 0.98]);
     expect(safetyBars.map((child) => child.position.x)).toEqual([-0.54, 0.54]);
     expect(safetyBars.every((child) => child.position.z === 0.11)).toBe(true);
     expect(safetyBars.every((child) => {
-      const halfLength = ((child as THREE.Mesh).geometry as THREE.BoxGeometry).parameters.depth / 2;
+      const geometry = (child as THREE.Mesh).geometry as THREE.BoxGeometry;
+      geometry.computeBoundingBox();
+      const halfLength = geometry.boundingBox!.getSize(new THREE.Vector3()).z / 2;
       expect(child.position.z - halfLength).toBeCloseTo(-0.38, 5);
       expect(child.position.z + halfLength).toBeCloseTo(0.60, 5);
       return true;
