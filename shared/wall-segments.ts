@@ -15,7 +15,16 @@
  * fail-closed 那条（抛错）：窗台高是算量输入，按 0 算会把整段墙当落地洞口扣掉，涂装/贴砖
  * 面积凭空变小。本案 model-geometry 的 9 条 openings 全部是 door 且全部不写 sill，
  * 该裁决对现行数据零行为变化，只对将来的窗/垭口声明生效。
+ *
+ * 2026-11-29（平面图导出）收编 `wallSolidPieces`：一面墙「真正占位」的子段——有 segments 细分时
+ * 优先用细分段、否则主线，每段再经 splitSegmentByOpenings 按洞切分；拆除墙的洞口随墙作废、
+ * 不切分。原为 shared/dxf/project-dxf.ts emitWalls 的内联逻辑，现 DXF 与平面图
+ * （shared/plan/floor-plan.ts）共用，切分结果逐位相同。洞口两端点（沿墙方向、宽度的两端）在
+ * shared/door-swing.ts 的 `openingEnds`——与 doorLeaf 共用 `openingAlongWall` 的墙向单位向量。
  */
+
+/** 墙厚/线别单一解算（2026-11-29 阶段 1）：faceDistance/wallFaces 唯一实现，禁止再写字面量墙厚。 */
+import { faceDistance } from './wall-faces.js';
 
 export interface SceneSegment {
   x1: number;
@@ -89,7 +98,7 @@ const DOOR_SILL_M = 0;
 
 /** 洞口洞底标高：门取完成面，其余缺声明即抛错（不能按落地算，那会多扣面积）。 */
 function openingSill(opening: { id: string; type: string; sill?: number }): number {
-  if (opening.type === 'door') return DOOR_SILL_M;
+  if (opening.type === 'door' || opening.type === 'pocket_door' || opening.type === 'sliding_door') return DOOR_SILL_M;
   if (opening.sill === undefined) {
     throw new Error(
       `洞口 ${opening.id}（type=${opening.type}）缺 sill：非门洞口的洞底标高无法推断，按 0 算会把整段墙面当落地洞口扣掉（涂装面积凭空变小）`,
@@ -162,7 +171,7 @@ export function openingsAlongWall(wall: OpeningsWallInput): WallOpeningSpan[] {
     const bottom = openingSill(opening);
     spans.push({
       id: opening.id,
-      kind: opening.type === 'door' ? 'door' : 'window',
+      kind: opening.type === 'door' || opening.type === 'pocket_door' || opening.type === 'sliding_door' ? 'door' : 'window',
       from: along - half,
       to: along + half,
       bottom,
@@ -211,6 +220,43 @@ export function splitSegmentByOpenings(segment: SceneSegment, openings: SceneOpe
 }
 
 /**
+ * 一面墙的「源段」：有 segments 细分时用细分段，否则主线（尚未按洞口切分）。
+ *
+ * 与 wallSolidPieces 同一取段口径，单独导出给需要按源段分组的消费方（DXF 折点封头按源段画，
+ * 不能拿切分后的小段反推）。取段规则只有这一处。
+ */
+export function wallSourceSegments(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[] {
+  return wall.segments?.length
+    ? wall.segments
+    : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+}
+
+/**
+ * 一面墙「真正占位」的子段，按源段分组（外层一条 = 一条源段，内为按洞口切开的小段）。
+ *
+ * 与 3D 渲染同口径（SceneBuilder.addWallElement）：源段走 wallSourceSegments，每段再经
+ * splitSegmentByOpenings 按洞口切分。拆除墙的洞口随墙作废（墙体本身拆除，洞口无意义），
+ * 不切分。DXF 画单线、平面图画双线，切分结果必须逐位相同。
+ */
+export function wallSolidPiecesBySource(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[][] {
+  return wallSourceSegments(wall).map((source) =>
+    wall.openings?.length && !wall.demolish ? splitSegmentByOpenings(source, wall.openings) : [source]);
+}
+
+/**
+ * 一面墙「真正占位」的子段（洞口已切开的墙段，米，local 坐标）= wallSolidPiecesBySource 摊平。
+ */
+export function wallSolidPieces(
+  wall: OpeningsWallInput & { demolish?: boolean },
+): SceneSegment[] {
+  return wallSolidPiecesBySource(wall).flat();
+}
+
+/**
  * 沿折线链（墙的 segments 细分或单段主线）逐段累计取距离处的点——wall_region/paint_region/
  * skirting_region 的 along 语义（3D 侧 SceneBuilder.pointAt 同算法，DXF 导出共用本实现）。
  * 超出总长返回 null。
@@ -234,40 +280,34 @@ export function polylineLength(segments: readonly SceneSegment[]): number {
   return segments.reduce((sum, segment) => sum + Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1), 0);
 }
 
-/** 墙厚（米）。唯一声明在 shared/furniture-placement.ts，其余一律 import——禁止再写字面量。 */
-import { WALL_THICKNESS } from './furniture-placement.js';
-
 /**
  * 完成面偏移解析器（2026-11-07 issue #98 第三阶段 S4，设计文档 §5.4）。
  *
  * 「房间侧完成面」离墙模型线多远，原先每个消费者各自写：SceneBuilder 私有常量
- * `PAINT_FACE_OFFSET = WALL_THICKNESS/2 + 0.008 = 0.068`（paint/skirting 用），
+ * `PAINT_FACE_OFFSET = 半墙厚 + 0.008 = 0.068`（paint/skirting 用），
  * wall_region/sill_region 不偏移（走中心线 + depthTest=false），DXF 标注另偏移 300mm，
  * shared/finish/rules.ts 的 F09 容差 0.12m 只是散文复述这个数。同一堵墙两种基准。
  *
- * 现在按 `line_datum` 统一解算：
- * - `centerline`（当前唯一合法值，2026-11-06 业主口径 A）：模型线即渲染墙盒中心线，
- *   完成面 = 线 ± WALL_THICKNESS/2，再留 8mm 间隙避开 z-fighting；
- * - **未声明 line_datum 时不设默认值**（pending #76 量房未裁，object-first
- *   types.ts:1046-1047 明令）：抛错让调用方显形，而不是静默按 centerline 工作——
- *   否则 #76 裁定「脸/心翻转」时，绕过解析器的消费者会静默留旧基准。
+ * 现在按墙声明统一解算（2026-11-29 阶段 1，单一实现 shared/wall-faces.ts）：
+ * - 偏移 = `faceDistance(墙, side, axis)`（模型线到 side 那一面的距离）+ 0.008；
+ * - `centerline`（2026-11-06 业主口径 A）：两面等距 = 墙厚之半，阶段 1（全墙
+ *   thickness 0.12 + centerline）下偏移恒为 0.068，与旧全局 WALL_THICKNESS 口径逐值相同；
+ * - `face:*` 下两面距离不同，「哪一面」必须由调用方给（side + axis）——判不出就抛错，
+ *   不许猜。
+ * - **未声明 line_datum/thickness 时抛错**（fail-closed，不设默认值）：让调用方显形，
+ *   而不是静默按 centerline 工作——否则 #76 裁定「脸/心翻转」时，绕过解析器的消费者会
+ *   静默留旧基准。
  *
- * 消费方：SceneBuilder 的 paint/skirting 分支、DXF 标注偏移、finish/rules 的 F09 容差。
+ * 消费方：SceneBuilder 的 paint/skirting 分支、finish/rules 的 F09 容差。
  * #76 翻转时只改这里与墙声明，155 个面层声明（along）一个都不用动——这正是
  * 「面层是特征不是对象」的红利。
  */
 export function wallFaceOffset(
-  wall: { line_datum?: 'centerline'; id?: string },
-  _room?: string,
+  wall: import('./wall-faces.js').WallFaceInput,
+  side: import('./types.js').WallSide,
+  axis: import('./wall-faces.js').WallAxis | null,
 ): number {
-  if (wall.line_datum !== 'centerline') {
-    throw new Error(
-      `墙 ${wall.id ?? '(无 id)'} 未声明 line_datum（或取值不受支持）：完成面偏移无法解算。`
-      + ' 2026-11-06 业主口径 A 起 line_datum 必须显式声明（当前唯一合法值 centerline）；'
-      + 'pending #76 量房裁定前不得设默认值，否则脸/心翻转会静默留下旧基准。',
-    );
-  }
-  return WALL_THICKNESS / 2 + 0.008;
+  return faceDistance(wall, side, axis) + 0.008;
 }
 
 /**

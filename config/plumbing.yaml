@@ -1,35 +1,36 @@
 - id: faucet_mbath_vanity
-  room: master_bedroom  # 位于套间条带（主卫南隔墙南侧，2026-08-25 台盆外移）
-  wall: w_mbath_south
-  wall_side: south
-  along: 0.575
+  room: master_bath  # 2026-12-03 随台盆移到东墙南段
+  wall: w_mbath_east
+  wall_side: west
+  along: 1.72
   face_offset: 0.04
   type: faucet
   water_temp: "mixed"
   water_dn: 20
-  height: 0.8
-  note: "台盆外移条带，墙排穿墙回主卫沉箱接原立管；2026-09-02 初版（迭代 mb-washbasin-curtain-20260901，假定玻璃通高）：盆随柜体收宽东移并居中至 x=0.575，柜体 x[0.05,1.10]；DEC-2026-10-03-R1：当前 faucet_kitchen_sink 同款 h=0.8 是抽象服务点，不足施工——台上盆+壁挂龙头需单独定义冷热水预埋、暗装阀体/出水嘴高度与墙排中心，等后才能埋设，水电工不得按 0.8m 抽象点直接开槽（site_pending）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  height: 1.05
+  note: "2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长到 1.50m 南端顶南墙，单盆偏北 0.35m（避主卫门内开扫掠），龙头随盆沿位 1.395→1.72（z=1.125→1.45）。台上盆+壁挂龙头设计值不变：出水嘴 1.05m、暗装阀体 1.00m、冷热水间距 150mm；SKU 冻结后复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
-  status: pending
+  status: inferred
+  construction_status: pending
   blocker:
     kind: pending_selection
     owner: ["业主", "商家"]
-    trigger: "台盆/龙头 SKU 冻结"
-    reverses_if: "SKU 变更致台上盆+壁挂龙头的冷热水预埋、暗装阀体/出水嘴高度与墙排中心重定义；水电工不得按 0.8m 抽象点直接开槽"
-    rationale: "h=0.8 是抽象服务点、不足施工，等台盆/龙头 SKU 冻结后才能埋设（site_pending）"
+    trigger: "台盆/龙头 SKU 冻结（型式已定墙上壁挂台盆）"
+    reverses_if: "SKU 冻结后若暗装阀体/出水嘴高度与墙排中心与本轮设计值（阀体 1.00m/出水嘴 1.05m/墙排 0.45m）不符，按 SKU 重定；水电工按本轮设计值开槽，SKU 冻结后复核。"
+    rationale: "2026-12-03 业主裁定主卫台盆为墙上壁挂式，与现行设计值（壁挂龙头 阀体 1.00m/出水嘴 1.05m/墙排 0.45m）一致，坐标不变；仅 SKU 未冻结，冻结后复核。"
 - id: drain_mbath_vanity
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-03-R1（台盆/龙头 SKU 未冻结、h=0.35 为抽象服务点）与 2026-10-05 给排水 v1 推断落库（立管 #19 推断值）
   status: inferred
   construction_status: pending
-  room: master_bedroom  # 位于套间条带（2026-08-25 台盆外移）
-  wall: w_mbath_south
-  wall_side: south
-  along: 0.575
+  room: master_bath  # 2026-12-03 随台盆移到东墙南段
+  wall: w_mbath_east
+  wall_side: west
+  along: 1.72
   face_offset: 0.04
   type: drain
   drain_dn: 50
-  height: 0.35
-  note: "2026-08-25 台盆墙排下水（h0.35），穿墙回主卫沉箱接原立管；2026-09-02 初版随盆居中移至 x=0.575（假定情形，待量房核立管位置与下沉:300 分界线后终核）；2026-10-05 给排水 v1 落地：已画 MEP route `drain-mbath-vanity-to-riser`（穿 w_mbath_south 回主卫沉箱，接推断立管 drain_riser_master_bath (0.3,1.3)），该路线带精度三件套 status: inferred / source_status: plan_supported / construction_status: pending，不作为施工依据，量房升级。原「立管位置未定 → 无法成线」的阻塞由 原量房台账 #19（已退场，未决项现由对象 blocker 承载） 推断值 (0.3,1.3) ±0.3m 落模型解除（推断 ≠ 实测）；台盆/龙头 SKU 仍未冻结（DEC-2026-10-03-R1：台上盆+壁挂龙头的冷热水预埋、暗装阀体/出水嘴高度与墙排中心待 SKU），h=0.35 为抽象服务点，水电工不得按此直接开槽"
+  height: 0.45
+  note: "2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长到 1.50m、单盆偏北 0.35m，墙排随盆沿位 1.395→1.72（z=1.125→1.45），墙排中心 0.45m；路线 drain-mbath-vanity-to-riser 按新点位重画（西行出柜后仍避淋浴屏 x=1.20）。立管 #19 推断值 (0.3,1.3) ±0.3m，量房日升级 measured；SKU 冻结后复核。"
 
 - id: shower_mbath
   room: master_bath
@@ -63,12 +64,12 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 0.4
+  along: 0.72
   face_offset: -0.06
   type: toilet
   water_temp: "cold"
   water_dn: 20
-  note: "主卫马桶给水（DEC-2026-09-08-R1 补声明 wall_side west；DEC-2026-10-03-R1：坐便器形式（落地/壁挂）与坑距未定——壁挂则给水、电、排污全部进假墙，现有墙挂模型整体作废。与同柱电点 sock_mbath_toilet (2.60,1.50) h=0.3 撞线，交底前横向错开 ≥0.15m 或竖向分层；SKU 见 pending-site-data #31）"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45（浴室柜加长顶南墙后收窄马桶-洗漱台净距），给水沿位 0.42→0.72（z=0.45），与 sock_mbath_toilet 同轴；坐便器形式/坑距未定，壁挂则给水、电、排污全部进假墙，现有墙挂模型整体作废。"
 
 # DEC-2026-10-03-R1 补齐主卫马桶排污口：原 plumbing.yaml 无主卫坐便器排污点，
 # 最近的是干区地漏 drain_mbath_floor (2.0,1.15)，距马桶中心 0.94m——地漏不能替代马桶排污。
@@ -87,9 +88,9 @@
   drain_dn: 110
   absolute: true
   x: 2.275
-  z: 1.50
+  z: 0.45
   height: 0.02
-  note: "DEC-2026-10-03-R1 主卫马桶排污口（对齐马桶中心 (2.60,1.50)）：同层排水沉箱内接入，与干区地漏 drain_mbath_floor (2.0,1.15) 是两回事，不得并入地漏。2026-10-05 给排水 v1 落地：已画 MEP route `drain-mbath-toilet-to-riser`（gravity_floor_drain，同层沉箱内接入推断立管 drain_riser_master_bath (0.3,1.3)），该路线带精度三件套 status: inferred / source_status: plan_supported / construction_status: pending，不作为施工依据，量房升级；坑距、坐便器形式（落地/壁挂，pending #31/#36）、主卫排水立管实测位置（pending #19）均待量房与 SKU 冻结后终核；DEC-2026-10-06-R1 管径分级：本马桶排污点口径 de110（管径字段本点未标 diameter，按 de110 分级补注）。2026-10-26 坐标修正记录：上文“对齐马桶中心 (2.60,1.50)”为误记——2026-09-08 家具马桶西移 25mm 后，(2.60,1.50) 只是马桶东缘与共墙 w_mbath_east 中心线（x=2.60）齐平之位，不是马桶中心；马桶本体 mbath.toilet（placement x=2.275）footprint 为 x[2.050,2.600]、base 中心 (2.275,1.50)，本点按原对齐意图修正为 footprint 中心 (2.275,1.50)，排污口落盆体下方而非墙边；同时消除 0.15m 见方 drain marker（无墙引用按裸坐标放置）骑共墙中心线、东缘突出儿童房（bedroom_nw，x>2.66）1.5cm 的问题；MEP route drain-mbath-toilet-to-riser 按点位 id 绑定自动跟随（西段 2.30m→1.975m，坡度链同步回算，见该路线 reason）。"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移，排污口随本体中心 (2.275,0.15)→(2.275,0.45)；同层排水沉箱内接入，与干区地漏 drain_mbath_floor 分开，不得并入地漏。路线 drain-mbath-toilet-to-riser 按点位绑定自动重算（南行段 1.15→0.85m）；坐便器形式/坑距与立管实测位置仍 site_pending。"
 
 - id: drain_mbath_shower
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；挡水坎/找坡与立管实测位待量房
@@ -102,7 +103,7 @@
   x: 0.60
   z: 2.20
   height: 0.02
-  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
+  note: "主卫淋浴地漏（地面；2026-08-25 隔墙北移 z=2.86 后随湿区内收）；2026-12-04 撤销 12-02 的 600mm 北移，南墙恢复 z=2.6025：地漏由 z=1.60 回退到 z=2.20——淋浴头 shower_mbath 随南墙锚回 (0.68,2.51)，地漏保持其北 0.31m 原距，仍在淋浴屏风 shower_screen_mbath 南端（z=2.26）北侧 0.06m、湿区内；两条排水路线（drain-master-bath、drain-mbath-shower-to-riser）随之恢复原走向。历史：2026-12-02 南墙北移时 z 2.20 越出当时南界才北移到 1.60，该约束随墙回退消失。DEC-2026-10-08-W03 已画推断路线 drain-mbath-shower-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），挡水坎/找坡与立管实测位待量房"
 
 - id: drain_mbath_floor
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；沉箱最低点与立管实测位待量房
@@ -115,45 +116,52 @@
   x: 2.0
   z: 1.15
   height: 0.02
-  note: "主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点"
+  note: "主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+
+  blocker:
+    kind: site_measurement
+    owner: ["量房"]
+    trigger: "2026-11-27 业主实测：主卫两个沉箱，深约 370 与 330（量房 350 作废）；最低点已有二次排水口，洞口直径约 140mm（照片 32/33 与特写核实）。待核：洞口是否接通排污立管、是否堵塞、找坡 1% 否。改为核查已有口，不新开洞（#50）"
+    reverses_if: "地面泄水与防水层下二次排水不得并入同一接点。若核查确认 140mm 口不通立管或堵塞，按 DEC-2026-10-06-R1 自做二次排水；若接通且畅通，自做方案停，只核查"
+    rationale: "2026-11-27 业主实测：主卫两个沉箱（371/363/394 与 323/332/330 两组数），深约 370 与 330，非单一 350（量房 350 作废）。最低点已有开发商二次排水口（洞口约 140mm，照片核实），DN50 管可入，不用新开洞。改为核查已有口：接通立管否、堵塞否、找坡 1% 否；倒水试通。模型没有沉箱深度字段，不新造 schema，数记在本 blocker。防水重做，防水高度不追。"
 
 - id: faucet_gbath_vanity
   room: guest_bath
-  wall: w_gbath_east_open_vanity
+  wall: w_gbath_east
   wall_side: west
-  along: 0.405
+  along: 2.2975
   type: faucet
   water_temp: "mixed"
   water_dn: 20
-  height: 0.84
+  height: 1.0
   status: inferred
   construction_status: pending
-  note: "客卫洗手池龙头：复用标准 faucet 模型，东侧延伸实体墙西侧（wall_side=west），中心线 z=3.955（与台盆共用中心线，2026-11-06 随 DEC-2026-11-05-R5 柜体北移 3cm 由 3.90 调整），底座标高约0.84m，贴近0.77m台面并避开台盆；墙体挂载与给排水按现场复核（DEC-2026-09-09-R1：给水预留三通，兼扫地机基站进水；排水接台盆下水——该下水路由本身待现场确认；DEC-2026-09-09-R6：悬浮柜+台下基站后下水定案墙排——穿南墙回内卫沉箱，地面无管，见 drain_gbath_vanity）。status: inferred + construction_status: pending（2026-11-06 issue #98 PR-4 显式申报）——本点为设计推断位、未实测，挂载与给排水按现场复核、pending-site-data #75（基站进水水压实测+减压阀位）绑本点，实测前不冻结；同 faucet_kitchen_dishwasher 口径（给水未画路线前不标 confirmed）；2026-11-06 issue #98 PR-6 宿主核实=墙挂（不挂柜）：本点按墙面龙头贴 w_gbath_east_open_vanity 西脸（note 既有「墙体挂载」口径；shared/render/FixtureFactory.ts buildVanity 亦按标准墙面龙头建模、龙头由本 plumbing 点位统一生成），台上盆占台面 x[6.70,6.98]、龙头在盆后墙面上方，与柜体无挂载关系；按 2026-11-06 口径 A（墙线=渲染墙盒中心线、完成面=线±WALL_THICKNESS/2，shared/furniture-placement.ts 单一口径）迁到西完成面 x 7.05→7.14（= 墙线 7.20 − 半墙厚 0.06，与 vanity / mirror_cabinet_gbath 背沿同一完成面）；精度三件套维持 status: inferred + construction_status: pending（设计推断位、未实测，pending-site-data #75 绑本点），迁移后离墙线 0.06m ≤0.15m 无 verify-point-placement 告警；所连 MEP 路线（water-guest-bath / water-hot-water-gbath-requirement）按点位 id 绑定自动跟随，route_not_orthogonal 既有告警条数与分桶不变（该线为 candidate 估算口径、量房日重画），穿墙 penetration 声明点 (7.05,3.55) 与实际交点偏差 0.066m ≤0.25m 仍合规"
+  note: "2026-12-03 业主裁定台盆移东墙南段：本点随 gbath.vanity 改挂 w_gbath_east 西脸，沿位 2.2975，完成面基点 (7.293,3.655)，与台盆/镜柜同轴。旧南墙 w_gbath_south_entry 沿位 1.29、(7.0404,4.04) 作废。出水嘴 1.00m、暗装阀体 0.95m、冷热水进水口间距 150mm（左热右冷）保持原设计推断；SKU 冻结后复核。所连 water-guest-bath 按点位 id 绑定自动跟随。"
 
 - id: drain_gbath_vanity
   room: guest_bath
-  wall: w_gbath_south
-  wall_side: north
-  along: 1.3
+  wall: w_gbath_east
+  wall_side: west
+  along: 2.2975
   face_offset: -0.06
   type: drain
   drain_dn: 50
-  height: 0.3
+  height: 0.45
   status: inferred
   construction_status: pending
-  note: "客卫洗漱区台盆墙排穿墙点（DEC-2026-09-09-R6：悬浮台盆柜+台下扫地机基站，下水不得走地面——下水器柜内转 90° 穿 w_gbath_south 回内卫沉箱/排水系统；穿点 x=6.90 对齐台盆轴线，避 d_gbath 门洞 x[5.70,6.40]；穿墙套管/坡度/沉箱与立管关系待现场及水电交底终核）；2026-10-05 给排水 v1 落地：已画 MEP route `drain-gbath-vanity-to-riser`（穿 w_gbath_south 回内卫，接推断立管 drain_riser_guest_bath (5.8,2.4)），该路线带精度三件套 status: inferred / source_status: plan_supported / construction_status: pending，不作为施工依据，量房升级；台盆 SKU 仍未冻结，柜内转 90° 的存水弯/净高待 SKU 冻结后终核。status/construction_status 与同族 drain_mbath_vanity、所连路线精度三件套同口径：本点为设计推断位、非实测，量房日升级 measured 后回写"
+  note: "2026-12-03 随台盆移东墙南段：墙排中心 (7.353,3.655)，h=0.45m，DN50；旧南墙位 (7.0404,4.10) 作废。MEP 路线 drain-gbath-vanity-to-riser 自本点东行 27mm 至东墙竖井 x=7.38，再北行接入照片推断立管 (7.38,1.48)，按 1% 重算坡度。柜内存水弯与净高仍待台盆 SKU 冻结后终核。"
 
 - id: shower_gbath
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 0.05
+  along: 0.6425
   face_offset: -0.06
   type: shower
   water_temp: "mixed"
   water_dn: 20
   height: 1.0
-  note: "2026-08-29 客卫北端淋浴花洒；东墙实体墙西侧挂载，坐东朝西，淋浴区 z≈2.30~2.75；**本轮不画 MEP route**：给水管路由无定案（给水入户点 pending #8、热水器位置 pending #26），量房前画线等于编路由，待量房 + 花洒 SKU 后单独深化（pending #44）；状态依据：花洒本体与挂位为 2026-08-29 确定的设计值（DEC 原文：git show 8abfbe3b:docs/decisions/12-plumbing.md 登记该两点给水路线端点内联问题），故 status=inferred；pending 的是给水管路而非本点位位置"
+  note: "2026-12-03 业主复核后缩小淋浴区：本点随花洒北移到 z=2.00，沿位 0.6425（自客卫北界 z=1.3575 起量），与地漏 drain_gbath_shower 同轴。东墙实体墙西侧挂载，坐东朝西；旧 z=2.45/沿位1.0925作废。花洒 SKU 与给水管路仍待量房后深化。"
   status: inferred
 
 - id: shower_gbath_cold_inlet
@@ -165,7 +173,7 @@
   water_temp: "cold"
   water_dn: 20
   height: 1.0
-  note: "客卫淋浴冷水进水口（2026-11-17 量价算法审计 D4 跟进，Codex blocking）：与热水立管同为混水阀两进水口，标准间距 150mm（infer）；花洒挂东墙、使用者面朝东，热水左（北）、冷水右（南），故冷口在热水南侧 0.15m（沿位由宿主花洒派生 along_host: shower_gbath +0.15，宿主移动本口自动跟随）；热水立管保持花洒点位 (7.20,2.45)，对中偏差 75mm 在 v1 ±0.3m 不确定度内。量房后按实测阀体位置回写。"
+  note: "客卫淋浴冷水进水口（2026-11-17 量价算法审计 D4 跟进，Codex blocking）：与热水立管同为混水阀两进水口，标准间距 150mm（infer）；花洒挂东墙、使用者面朝东，热水左（北）、冷水右（南），故冷口在热水南侧 0.15m（沿位由宿主花洒派生 along_host: shower_gbath +0.15，宿主移动本口自动跟随）。2026-12-03 花洒北移到 z=2.00 后，冷口随至 z=2.15；量房后按实测阀体位置回写。"
   status: inferred
 
 - id: toilet_gbath
@@ -175,13 +183,13 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 0.65
+  along: 1.4725
   face_offset: -0.06
   type: toilet
   water_temp: "cold"
   water_dn: 20
   height: 0.3
-  note: "2026-08-29 客卫南段马桶给水；东墙实体墙西侧挂载，坐东朝西，服务马桶中心 (6.75,3.05)，真实模型 AABB x[6.525,7.075]、z[2.85,3.25]，完全位于隔断南侧并避开西侧入口及外门扫掠；DEC-2026-10-03-R1：与同柱电点 sock_gbath_toilet (7.20,3.05) h=0.3（2026-10-23 DEC-2026-10-23-R04 随东墙线 7.10→7.20 同步）、sock_gbath_towel h=1.2、干区地漏 drain_gbath_floor (6.45,3.05) 需统一竖向分层口径；坐便器形式与坑距未定，SKU 见 pending-site-data #31"
+  note: "2026-12-03 业主要求马桶北移居中：本点随 gbath.toilet 改到 z=2.83，沿位 1.4725（自客卫北界 z=1.3575 起量），与马桶中心及 sock_gbath_toilet 同轴。旧 z=3.05/沿位1.6925作废。东墙实体墙西侧挂载，坐东朝西；真实模型 AABB x[6.675,7.225]、z[2.63,3.03]，在玻璃屏与台盆柜之间居中。坐便器形式、坑距及与插座的横向错位仍待 SKU 冻结后终核。"
 
 - id: drain_gbath_shower
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W03 推断路线；立管实测位待量房
@@ -192,9 +200,9 @@
   drain_dn: 50
   absolute: true
   x: 6.30
-  z: 2.45
+  z: 2.00
   height: 0.02
-  note: "2026-08-29 客卫北端淋浴地漏（地面，与花洒同步）；DEC-2026-10-08-W03 已画推断路线 drain-gbath-shower-to-riser（1% 坡接客卫推断立管，construction_status: pending、不作为施工依据），立管实测位待量房"
+  note: "2026-12-03 业主复核后缩小淋浴区：地漏随花洒北移到 (6.30,2.00)，与 shower_gbath 同轴；旧 z=2.45 作废。DEC-2026-10-08-W03 已画推断路线 drain-gbath-shower-to-riser（1% 坡接客卫推断立管，construction_status: pending、不作为施工依据），立管实测位待量房"
 
 - id: drain_gbath_floor
   room: guest_bath
@@ -204,41 +212,37 @@
   x: 6.45
   z: 3.05
   height: 0.02
-  note: "2026-08-29 客卫南段马桶/干区地漏（地面，随马桶中心调整至 z=3.05）；DEC-2026-10-08-W03 已画推断路线 drain-gbath-floor-to-riser（1% 坡接客卫推断立管，construction_status: pending、不作为施工依据），立管实测位待量房；外置洗漱区地漏若需要另行深化；DEC-2026-10-23-R03：本点兼作客卫沉箱二次排水口候选锚点（沉箱最低处候选，与 pending #74 客卫二次排水同位登记），二次排水需求路线 drain-gbath-secondary-requirement 以本点为最低处候选锚点、以 design_requirement 表达需求（示意段自锚点东侧 0.15m 起画，全程避开 drain-guest-bath 串联支路中线、独立接立管）——注意地面泄水与防水层下二次排水是两回事，不得并入同一接点（与主卫 drain_mbath_floor / #50 同口径），最低点与二次口位待量房。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-08-29 客卫干区地漏；2026-12-03 马桶北移居中后，本点保持 (6.45,3.05) 不动，位于马桶南侧、台盆柜北侧，不随马桶中心移动。DEC-2026-10-08-W03 已画推断路线 drain-gbath-floor-to-riser（1% 坡接客卫推断立管，construction_status: pending、不作为施工依据），立管实测位待量房；东墙洗漱带地面泄水若需要另行深化；DEC-2026-10-23-R03：本点兼作客卫沉箱二次排水口候选锚点（沉箱最低处候选，与 pending #74 客卫二次排水同位登记），二次排水需求路线 drain-gbath-secondary-requirement 以本点为最低处候选锚点、以 design_requirement 表达需求（示意段自锚点东侧 0.15m 起画，全程避开 drain-guest-bath 串联支路中线、独立接立管）——注意地面泄水与防水层下二次排水是两回事，不得并入同一接点（与主卫 drain_mbath_floor / #50 同口径），最低点与二次口位待量房。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
     kind: site_measurement
     owner: ["量房"]
-    trigger: "量房实测客卫沉箱最低点与二次排水口位（#74）"
-    reverses_if: "地面泄水与防水层下二次排水不得并入同一接点；最低点实测后重画推断路线"
-    rationale: "立管实测位待量房；本点兼作客卫沉箱二次排水口候选锚点，与 pending #74 同位登记"
+    trigger: "2026-11-27 业主实测：客卫下沉 410/409，深约 410（量房 350 作废）；沉箱无排水口（业主确认，开发商未设）。二次排水按 DEC-2026-10-06-R1 自做：DN50 最低点、1% 找坡、独立接立管、轻质回填、回填前通球与闭水（#74）。2026-11-27 业主裁定：客卫二次回填须重做——沉箱现部分回填，装新二次排水口须先挖开回填、装完口再用轻质材料重新填，属二次排水工程自带步骤。"
+    reverses_if: "地面泄水与防水层下二次排水不得并入同一接点；最低点实测后重画推断路线。若核查确认开发商已做二次排水且口位可用，自做方案停"
+    rationale: "2026-11-27 业主实测：客卫下沉 410mm（量房 350 作废），沉箱无二次排水口，开发商未设。按 2026-10-23 业主裁定自做二次排水（DEC-2026-10-06-R1：DN50 最低点 + 1% 找坡 + 独立于马桶/地漏支管 + 轻质回填 + 回填前通球与闭水）。模型没有沉箱深度字段，不新造 schema，数记在本 blocker。防水重做，防水高度不追。"
 - id: faucet_kitchen_sink
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-08-02-013 台面定位与 2026-10-05 v1 推断；x 坐标以 #7/#16 立管与 #8 入户点为前提
+  # S1-B 状态申报（issue #98）：依据 DEC-2026-08-02-013 台面定位与 2026-10-05 v1 推断；入户点/立管仍待实测
   status: inferred
   construction_status: pending
   room: kitchen
   type: faucet
   water_temp: "mixed"
   water_dn: 20
-  absolute: true
-  host_intent: "kitchen.sink 水槽（北墙地柜台下）"
-  x: 9.50
-  z: 0.30
+  anchor: { source: furniture, id: kitchen.sink, offset: { x: 0, z: 0 } }
+  host_intent: "kitchen.sink 水槽（北墙西北地柜开孔内）"
   height: 0.8
-  note: "厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；2026-10-05 给排水 v1 落地：排水侧已画 MEP route `drain-kitchen-sink-to-riser`（gravity_floor_drain 接推断立管 drain_riser_kitchen (10.5,0.3)），给水侧 `water-kitchen-requirement` 的 to 已由显式坐标改指本点位，method 由 floor_branch_candidate 升为 floor_branch、status 升为 inferred（两条均带精度三件套，不作为施工依据，量房升级）；⚠️ x 坐标仍以厨房排水立管实测（pending #7/#16）与给水入户点（pending #8）为前提，净水器 faucet_kitchen_purifier 与本点同坐标 (9.50,0.30)、同支路（按 strong-power-kitchen 惯例在 reason 声明共支路，不新增 to 数组）"
+  note: "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接推断立管 drain_riser_kitchen (10.5,0.3)，给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。"
 
 - id: faucet_kitchen_purifier
   room: kitchen
   type: faucet
   water_temp: "cold"
   water_dn: 20
-  absolute: true
+  anchor: { source: furniture, id: kitchen.ro_purifier, offset: { x: 0, z: 0 } }
   host_intent: "kitchen.ro_purifier 净水支路水柱"
-  x: 9.50
-  z: 0.30
   height: 0.3
-  note: "厨房净水器给水（DEC-2026-08-02-013 北墙落地柜台下，与水槽同侧）；DEC-2026-10-06-R1 RO 浓水排放：净水器浓水不得直插密封下水，须接水槽排水三通或专用排污点（接管高度/水气分离/防虹吸做法），接管方式随 后定（pending-site-data #52）。DEC-2026-10-08-W01：给水侧已画 MEP 路线 `water-purifier-branch`（自 faucet_kitchen_sink 共支路、同平面纯竖向 0.50m，status inferred / construction_status pending / not_for_construction，route_kind physical 不计 candidate）；上游给水入户点 pending #8 已于 W01 落推断点位 water_entry。**仍待定**：RO 净水器 SKU（是否带泵/压力桶决定管径与走向）与量房，故本点管径走向未冻结（pending #44）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 冻结：净水器给水点改锚 kitchen.ro_purifier，随机身家具锚定位，不再维护 absolute/x/z 第二来源。厨房净水器给水（DEC-2026-08-02-013 北墙落地柜台下）；DEC-2026-10-06-R1 RO 浓水排放：净水器浓水不得直插密封下水，须接水槽排水三通或专用排污点（接管高度/水气分离/防虹吸做法），接管方式随后定（pending-site-data #52）。DEC-2026-10-08-W01：给水侧已画 MEP 路线 `water-purifier-branch`（自 faucet_kitchen_sink (7.80,-0.885) 冷水角阀三通先下引至 h0.30，再东行 2.3905m 至 x=10.1905，最后北行 0.02m 至 faucet_kitchen_purifier (10.1905,-0.865)，status inferred / construction_status pending / not_for_construction，route_kind physical 不计 candidate）；旧“同平面纯竖向 0.50m”口径作废；上游给水入户点 pending #8 已于 W01 落推断点位 water_entry。**仍待定**：RO 净水器 SKU（是否带泵/压力桶决定管径与走向）与量房，故本点管径走向未冻结（pending #44）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
@@ -252,15 +256,36 @@
   type: faucet
   water_temp: "cold"
   water_dn: 20
-  absolute: true
+  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }
   host_intent: "kitchen.dishwasher 洗碗机进水"
-  x: 9.30
-  z: 0.30
   height: 0.3
   status: inferred
   construction_status: pending
   not_for_construction: true
-  note: "洗碗机给水（DEC-2026-10-17-R20 补建模：此前全模型未声明洗碗机给水，水电交底单会漏项；给水自水槽下角阀三通引出，与 drain_kitchen_dishwasher (9.00) 同区、与 sock_kitchen_dishwasher (9.30) 同位不同系统；随洗碗机 SKU（排水泵/接管方式）与量房终核。给水路线待走线专项与 water-purifier-branch 同批深化；**本轮不画 MEP route**：给水入户点 pending #8 与洗碗机 SKU 未选型，量房前画线等于编路由（pending #44，口径同 shower_mbath/shower_gbath））"
+  note: "2026-12-03 冻结：洗碗机进水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.30,0.30) 作废。给水自水槽下冷水角阀三通引出，路线 `water-kitchen-dishwasher-branch` 以本点为终点；与 sock_kitchen_dishwasher (9.50,-0.865) 同区不同系统。洗碗机 SKU（排水泵/接管方式）与量房仍待终核。"
+
+- id: faucet_robot_dock
+  room: kitchen
+  type: faucet
+  water_temp: "cold"
+  water_dn: 20
+  anchor: { source: furniture, id: gbath.robot_dock, offset: { x: 0, z: 0 } }
+  height: 0.25
+  status: inferred
+  construction_status: pending
+  not_for_construction: true
+  note: "2026-12-03 冻结：机器人给水点保持家具锚 gbath.robot_dock（offset 0,0），当前解算 (8.42,-0.7815)；旧位 (7.6805,-0.685) 与更早的 (7.78,0.35) 作废。基站自动上下水主方案为厨房水槽——进水自 faucet_kitchen_sink (7.80,-0.885) 下冷水角阀三通引出，沿北墙地柜踢脚线东行 0.62m、再南行 0.1035m 至基站，基站端设独立角阀（本点，h=0.25）；路线 `water-robot-dock-supply` 为正交折线，不再穿过洗碗机柜段。进水压力 0.08–0.8MPa（云鲸 JX 手册 YJCC034 证实，基站 YJCB034S）。插座 sock_gbath_robot 随同一家具锚解算 (8.72,-0.4815)，距基站 0.424m。穿西墙接阳台洗衣机供水为备选、不画线。本点为设计推断位、未实测，须云鲸官方预约勘测（400-080-0630）后终核。"
+
+- id: drain_robot_dock
+  room: kitchen
+  type: drain
+  drain_dn: 50
+  anchor: { source: furniture, id: gbath.robot_dock, offset: { x: 0, z: 0 } }
+  height: 0.12
+  status: inferred
+  construction_status: pending
+  not_for_construction: true
+  note: "2026-12-03 冻结：机器人排水点保持家具锚 gbath.robot_dock（offset 0,0），当前解算 (8.42,-0.7815)；旧位 (7.6805,-0.685) 与更早的 (7.78,0.35) 作废。基站泵排水至水槽排水三通、与水槽共用去立管主管（见路线 drain-robot-dock-to-riser）：自本点西行 0.62m 至水槽轴线 x=7.80，北行 0.1035m 至 z=-0.885，再接入厨房排水共段；1% 微坡、无反坡、抬高≤0.50m，不得直插洗碗机排水管（两路均为泵排水、同时排水会串水反水）。出水口标高 h=0.12 为推断值（泵排允许抬高，勘测终核），全程高于水槽/洗碗机主管 y=0.02–0.05885m 包络。排水泵排口径依据云鲸牵头的团体标准《家用清洁机器人基站自动上下水装置安装规范》与安装师傅自检项（进水阀、排水泵、水位校准），非 JX 手册证实——JX 手册（YJCC034，2026-11-27 用户提供）无排水走管图、未载排水方式；污水管全程离地高度≤80cm 载于云鲸自动上下水模块官方手册；安装商标准：排水泵、抬高≤50cm，须云鲸官方预约勘测（400-080-0630）终核。管径 DN50（下直管≥40mm，团体标准）。本点为设计推断位、未实测。"
 
 - id: drain_kitchen_sink
   # S1-B 状态申报（issue #98）：依据 DEC-2026-08-02-013 与 2026-10-05 v1 推断落库；#7/#16 实测为准
@@ -269,11 +294,9 @@
   room: kitchen
   type: drain
   drain_dn: 50
-  absolute: true
-  x: 9.5
-  z: 0.3
+  anchor: { source: furniture, id: kitchen.sink, offset: { x: 0, z: 0 } }
   height: 0.02
-  note: "厨房洗菜盆下水（DEC-2026-08-02-013 移至北墙地面）；2026-10-05 给排水 v1 落地：已画 MEP route `drain-kitchen-sink-to-riser`（gravity_floor_drain 接推断立管 drain_riser_kitchen (10.5,0.3)，同 z 无折线），该路线带精度三件套 status: inferred / source_status: plan_supported / construction_status: pending，不作为施工依据，量房升级；⚠️ 接立管位置以 pending #7/#16 实测为准，量房日升级 measured 后回写"
+  note: "2026-12-03 冻结：水槽下水改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 作废。`drain-kitchen-sink-to-riser` 以本点为起点，东行至 x=10.50 后南行接推断立管 drain_riser_kitchen (10.50,0.30)；按 1% 坡重算起点标高 0.05885m。接立管位置以 pending #7/#16 实测为准，量房日升级 measured 后回写。"
 
 - id: faucet_balcony_washer
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W02（上游改绑 water_heater 锚点）；量房后以热水器实测位为准
@@ -282,13 +305,13 @@
   room: balcony
   wall: w_balc_west
   wall_side: east
-  along: 0.5
+  along: 1.10
   face_offset: -0.06
   type: faucet
   water_temp: "mixed"
   water_dn: 20
   height: 0.8
-  note: "生活阳台洗衣机给水（DEC-2026-10-08-W02：上游 from 由内联 (7.3,1.08) 改绑 water_heater 锚点，与热水器平面差 0.08m 属原候选偏移，量房后以热水器实测位为准）"
+  note: "生活阳台洗衣机给水（DEC-2026-10-08-W02）：2026-12-03 随热水器迁 w_kit_west 东脸重画，`water-balcony` 自 water_heater (7.588,-0.965) 正交西行穿 w_kit_west，沿阳台侧 x=7.20 南行至 z=0.94，再西行至本点 (5.8555,0.94)；不再绕厨房东墙或穿 w_ent_west。给水入户点/热水器实测位仍是上游前提。"
 
 - id: drain_balcony_floor
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R1（改专用墙排后仅作地面泄水）与 DEC-2026-10-08-W01 路线；#51 立管实测待量房
@@ -299,15 +322,15 @@
   drain_dn: 50
   absolute: true
   x: 6.5
-  z: 1.5
+  z: 0.35
   height: 0.02
   note: "生活阳台地漏（地面）；DEC-2026-10-06-R1：洗衣机排水改走专用墙排→阳台立管（见 MEP route drain-balcony），**不通本点**，两路不共用防反水；本点仅作阳台地面泄水。DEC-2026-10-08-W01：已画 MEP 路线 `drain-balcony-floor-to-riser`（同平面纯竖直接入 drain_riser_balcony，status inferred / construction_status pending / not_for_construction）；汇入形式（三通/存水弯/水封）与阳台排水立管实测位仍待量房（pending #51）"
 
 - id: faucet_garden
   room: entry_garden
-  wall: w_ent_west
-  wall_side: east
-  along: 1.5
+  wall: w_ent_east
+  wall_side: west
+  along: 2.23
   face_offset: -0.06
   type: faucet
   water_temp: "cold"
@@ -316,7 +339,7 @@
   status: inferred
   construction_status: pending
   not_for_construction: true
-  note: "入户花园浇花水龙头（DEC-2026-09-08-R1 补声明 wall_side east）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**：给水入户点未定（pending #8，5 处给水 shower_mbath/shower_gbath/faucet_kitchen_sink/faucet_kitchen_purifier/faucet_garden 的路线均以该项为前提）+ 开发商完成面开槽/明敷需物业确认，待量房 + 物业确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留"
+  note: "2026-11-30 阶段 2 几何重标（B2）：旧宿主墙 w_ent_west（厨房东墙，x 11.11→10.9855）东脸现在面对的是业主 2026-11-30 现场确认的 405mm 宽露天间隙（通往下层），入户花园西界已退到 x=11.5105——旧宿主墙与花园不再相邻，本点旧声明不成立（verify:rules 报 bounds：(11.0455,0.95) 超出 entry_garden）。改挂花园唯一可挂载的实体墙 w_ent_east（西脸，A 节保留的围护墙，非 suppress），along 1.5→2.23（新墙中点，对应花园中大深 z≈0.42，与旧点「花园中央」同意图）。入户花园业主确认能否开孔/接管（开发商已完成区，见 house.yaml corrections 2026-08-02）；若不能，按业主 2026-10-05 已接受的选项删除本点。旧口径（原挂厨房东墙东脸、wall_side east、along 1.5→z=0.95）作废。；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**：给水入户点未定（pending #8，5 处给水 shower_mbath/shower_gbath/faucet_kitchen_sink/faucet_kitchen_purifier/faucet_garden 的路线均以该项为前提）+ 开发商完成面开槽/明敷需物业确认，待量房 + 物业确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；water-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
 
 - id: drain_garden
   room: entry_garden
@@ -329,7 +352,7 @@
   status: inferred
   construction_status: pending
   not_for_construction: true
-  note: "入户花园地漏（地面）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**（业主决定）：是否存在既有排水接点、能否新开孔均需量房 + 物业确认，且入户花园排水走向未定案，待确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留"
+  note: "入户花园地漏（地面）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**（业主决定）：是否存在既有排水接点、能否新开孔均需量房 + 物业确认，且入户花园排水走向未定案，待确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；drain-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
 
 # === 新增点位（2026-07-25 基线补齐） ===
 
@@ -340,21 +363,20 @@
   room: kitchen
   type: drain
   drain_dn: 50
-  absolute: true
-  x: 9.00
-  z: 0.30
+  anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }
   height: 0.02
-  note: "洗碗机排水（DEC-2026-08-02-013 移至北墙厨下）；2026-10-05 给排水 v1 落地：已画 MEP route `drain-kitchen-dishwasher-to-riser`（gravity_floor_drain 接推断立管 drain_riser_kitchen (10.5,0.3)，与 drain-kitchen-sink-to-riser 同立管并联同轴，不重复画管），该路线带精度三件套 status: inferred / source_status: plan_supported / construction_status: pending，不作为施工依据，量房升级；⚠️ 原 note 的「接排水管」至此落到推断立管（pending #7/#16），洗碗机 SKU 仍未选型（排水泵/高度影响接管方式），量房+SKU 后终核"
+  note: "2026-12-03 冻结：洗碗机下水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.00,0.30) 作废。`drain-kitchen-dishwasher-to-riser` 东行至 x=10.50 后接入水槽共段与推断立管 (10.50,0.30)；按 1% 坡重算起点标高 0.047045m。洗碗机 SKU（排水泵/高度影响接管方式）与 pending #7/#16 立管实测仍待终核。"
 
 - id: drain_balcony_washer
   room: balcony
   type: drain
   drain_dn: 50
-  absolute: true
-  x: 5.80
-  z: 1.50
-  height: 0.60
-  note: "洗衣机墙排排水（不走地漏，防反水）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  wall: w_balc_west
+  wall_side: east
+  along: 1.10
+  face_offset: 0.05
+  height: 0.6085
+  note: "2026-12-02 洗烘南移0.60m避阳台门扫掠：本墙排随洗衣机改挂 w_balc_west 东脸 along=1.10、face_offset=0.05，解算 (5.9655,0.94)，不再手写 absolute/x/z；路线正交东行至 x=6.50 后南行至既有立管 (6.50,0.35)，全程1.1245m、2%坡需落差22.49mm，故起点高度0.60→0.6085m。洗衣机排水（不走地漏，防反水）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 # === 给排水 v1 落地（2026-10-05）：pending #6/#7/#16/#17/#18/#19 的推断锚点入模型 ===
 #
@@ -372,8 +394,47 @@
     kind: site_measurement
     owner: ["量房"]
     trigger: "量房确认阳台排水立管实测位（#51）"
-    reverses_if: "实测立管位与现接入方向 (6.5,1.5) 不符时改接，并把 drain-balcony 终点 from 显式坐标升为实体立管点位"
+    reverses_if: "实测立管位与现接入方向 (6.50,0.35) 不符时改接，并把 drain-balcony 终点 from 显式坐标升为实体立管点位"
     rationale: "洗衣机排水须专用墙排接入立管、不通地面泄水地漏（否则共路反水）"
+
+# 2026-12-05 迭代 balcony-basin：生活阳台东南角小洗手盆（balcony.basin）的给水与墙排。
+# 排水走客卫排污立管（客卫东北角，业主 2026-11-27 照片核实），不通阳台地漏、不与洗衣机墙排共用存水弯（防串水反水）。
+- id: faucet_balcony_basin
+  room: balcony
+  wall: w_balc_south
+  wall_side: north
+  along: 1.2675
+  type: faucet
+  water_temp: "mixed"
+  water_dn: 20
+  height: 1.05
+  status: inferred
+  construction_status: pending
+  note: "2026-12-05 迭代 balcony-basin：阳台小洗手盆龙头，随 balcony.basin 挂 w_balc_south 北脸，沿位 1.2675，与台盆同轴；出水嘴 1.05m（盆沿 0.92 上方 0.13m，同客卫口径）。所连 water-balcony-basin 自热水器沿阳台东侧 x=7.20 干管南行引入，与 water-balcony 共段。热水自同轴热水干管（water-v1-heater-to-gbath-hot，垫层 0.18m）三通并行接入，不另画线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_selection
+    owner: ["业主", "商家"]
+    trigger: "阳台台盆与龙头 SKU 选型"
+    reverses_if: "龙头改台盆上式时出水点由墙面改到台面，本点高度与路线末段随之改写；业主不要热水则删去热水三通口径"
+    rationale: "墙出龙头 1.05m 与出水点位置是设计预演值，随柜体与龙头形式冻结后复核"
+- id: drain_balcony_basin
+  room: balcony
+  type: drain
+  drain_dn: 50
+  wall: w_balc_south
+  wall_side: north
+  along: 1.2675
+  face_offset: -0.06
+  height: 0.50
+  status: inferred
+  construction_status: pending
+  note: "2026-12-05 迭代 balcony-basin：阳台小洗手盆墙排中心，挂 w_balc_south 北脸沿位 1.2675，face_offset -0.06 即凹进墙面 60mm（同 drain_gbath_vanity 口径，与同轴龙头点错开），墙排中心 (7.068,1.29)，h=0.50m，DN50，独立水封。路线 drain-balcony-basin-to-riser 自本点南行正交穿 w_balc_south（255 厚）后东行接入客卫排污立管 drain_riser_guest_bath，全程 0.502m、2% 坡；穿墙点 x≈7.068，与热水/回水干管穿墙点 x=7.20 错开约 0.13m，不得同孔。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "水电交底前现场核实：客卫北墙 w_balc_south（255 厚）是砌体还是剪力墙；客卫排污立管精确位置（现为照片估位）"
+    reverses_if: "若北墙为剪力墙且物业不许开孔，改接洗衣机墙排所在的阳台排水立管（须先实测该立管）；若立管不在客卫东北角，按实测重画本路线"
+    rationale: "穿客卫北墙接 DN110 立管是全屋最短的排水接法；墙体材质与立管位均未实测。接点落在客卫淋浴区东北角，须随包立管封合并留检修口；往共用立管加三通须物业配合、楼上短暂停水；盆使用频次低时存水弯易干，须每周放水或选防臭芯"
 - id: drain_riser_master_bath
   room: master_bath
   type: drain_riser
@@ -386,21 +447,21 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "主卫排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #19（已退场，未决项现由对象 blocker 承载）（#6 卫生间排水立管同源）登记的主卫推断值 (0.3,1.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-mbath-vanity-to-riser / drain-mbath-toilet-to-riser 两条 v1 MEP route。⚠️ 推断位落在主卫西北圆弧幕墙的切角外侧（距弧心 (1.00,2.10) 1.06m > r=1.00），量房重点核立管是否在房间内侧；点位不声明 wall（不在任何墙线上，AGENTS.md 挂墙点位 wall_side 规则不适用）；DEC-2026-10-06-R1 管径分级：本主卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径 de110/de75/de50 分级留待 #41 轮批量裁定）。"
+  note: "主卫排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #19（已退场，未决项现由对象 blocker 承载）（#6 卫生间排水立管同源）登记的主卫推断值 (0.3,1.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-mbath-vanity-to-riser / drain-mbath-toilet-to-riser 两条 v1 MEP route。⚠️ 推断位落在主卫西北圆弧幕墙的切角外侧（距弧心 (1.00,2.10) 1.06m > r=1.00），量房重点核立管是否在房间内侧；点位不声明 wall（不在任何墙线上，AGENTS.md 挂墙点位 wall_side 规则不适用）；DEC-2026-10-06-R1 管径分级：本主卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径 de110/de75/de50 分级留待 #41 轮批量裁定）。2026-11-27 业主照片核实：主卫排污立管在阳台（照片 39，两根白色 PVC 立管）。坐标仍为推断值（±0.3m），未实测。2026-11-27 自家设计走一轮：四条排水路由（台盆/马桶/淋浴/干区地漏）均按本推断坐标 (0.3,1.3)±0.3m 画线、标 infer；台盆路由 via 已改 slope_run 关系步，实测移位后自动跟随；实测后升级 measured 并回写。"
 
 - id: drain_riser_guest_bath
   room: guest_bath
   type: drain_riser
   drain_dn: 110
   absolute: true
-  x: 5.80
-  z: 2.40
+  x: 7.38
+  z: 1.48
   diameter: 0.075
   status: inferred
   construction_status: pending
   not_for_construction: true
-  uncertainty_m: 0.3
-  note: "客卫排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #6（已退场，未决项现由对象 blocker 承载）（卫生间排水立管）登记的客卫推断值 (5.8,2.4)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-gbath-vanity-to-riser；点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本客卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。"
+  uncertainty_m: 0.1
+  note: "客卫排水立管锚点（2026-10-05 v1 落地）：坐标原取自 原量房台账 #6（已退场，未决项现由对象 blocker 承载）（卫生间排水立管）登记的客卫推断值 (5.8,2.4)，属图纸/规范推断，不确定度 ±0.3m；2026-11-27 业主照片 738223_22_hkb3.jpg 核实：立管在北窗（CW 550）边东北墙角，两根白色 PVC 立管、前根较粗约 DN110、底有向西横弯头，紧贴东墙。2026-11-27 业主裁定按照片改至 (7.38,1.48)：东完成面 7.44、西减 DN110 半径约 0.055 得 7.385，北完成面 1.42、北加约 0.055 得 1.475，取整 7.38/1.48，不确定度 ±0.1m（照片估，未实测）。竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + 三条客卫排水支路；点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本客卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。阳台东北角无立管（GLM/DWG 该处读法错误，业主否认、照片 15 证实）。旧推断值 (5.8,2.4) 作废（偏约 1.9m）。"
 
 - id: drain_riser_kitchen
   room: kitchen
@@ -414,7 +475,7 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "厨房排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #7（已退场，未决项现由对象 blocker 承载） 与 #16（两条同值登记）推断的厨房排水立管 (10.5,0.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser，以及 faucet_kitchen_sink / drain_kitchen_sink 的 x 坐标口径（DEC-2026-08-02-013 北墙落地柜台面）；点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本厨房排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。"
+  note: "厨房排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #7（已退场，未决项现由对象 blocker 承载） 与 #16（两条同值登记）推断的厨房排水立管 (10.5,0.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser / drain-robot-dock-to-riser；水槽/洗碗机/机器人给排水点已改家具锚，不再维护 x 坐标第二来源。点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本厨房排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。"
 
 - id: gas_meter_kitchen
   room: kitchen
@@ -434,14 +495,14 @@
   room: kitchen
   type: duct
   absolute: true
-  x: 10.60
-  z: 1.50
+  x: 10.4755
+  z: 1.15
   diameter: 0.15
   status: inferred
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.2
-  note: "厨房排烟道锚点：**2026-10-09 迁位**——据邻户原始结构图 YS-01 + 业主现场指认，公共烟道在厨房东墙 w_ent_west（实体墙）油烟机/冰箱高柜旁；原推断值 (9.0,0.1) 落在被 suppress 的北玻璃幕墙 w_kit_north 上、土建烟道不可能与幕墙共存，故废。新值 (10.60,1.50) 取油烟机(10.50,1.18)与东墙南端冰箱高柜之间的 industry-standard 推断位，紧贴油烟机、烟管改走相邻高柜内、不再横穿 150mm 铝扣板吊顶空腔（连带消解 φ150 占满空腔）。raster 1:65 读数有限，精确 mm 待量房实测后回写并升 measured。断面按 0.15m 口径协调。**本轮不画 MEP route**：排烟道属成品土建管井，油烟机烟管走向待 SKU 与量房；mep-hvac-coordination 的 supply_air/return_air 层不覆盖排烟道，故不新增 duct 路线。不作为施工依据，量房日实测后升级 status: measured；2026-10-14 3D trial 将 range_hood 候选移至 (10.50,1.50)，与本 inferred marker z 对齐且中心x差0.10m；烟道坐标和 ±0.20m / not_for_construction 状态均未改，准确接口/烟管走向待量房及SKU复核。"
+  note: "2026-11-30 阶段 2 几何重标（B2）：厨房南墙由 z=2.40 北移到 z=1.4475（真墙）、东墙 w_ent_west 中线 x 11.11→10.9855——旧值 (10.60,1.50) 已落到客餐厅（新厨房南界完成面 z=1.345 以南），本点按「距东墙完成面西 0.39m、油烟机以南」同口径挪到 (10.4755,1.15)（range_hood 解算新位 (10.6255,0.950)）。厨房排烟道锚点：**2026-10-09 迁位**——据邻户原始结构图 YS-01 + 业主现场指认，公共烟道在厨房东墙 w_ent_west（实体墙）油烟机/冰箱高柜旁；原推断值 (9.0,0.1) 落在被 suppress 的北玻璃幕墙 w_kit_north 上、土建烟道不可能与幕墙共存，故废。新值 (10.60,1.50) 取油烟机(10.50,1.18)与东墙南端冰箱高柜之间的 industry-standard 推断位，紧贴油烟机、烟管改走相邻高柜内、不再横穿 150mm 铝扣板吊顶空腔（连带消解 φ150 占满空腔）。raster 1:65 读数有限，精确 mm 待量房实测后回写并升 measured。断面按 0.15m 口径协调。**本轮不画 MEP route**：排烟道属成品土建管井，油烟机烟管走向待 SKU 与量房；mep-hvac-coordination 的 supply_air/return_air 层不覆盖排烟道，故不新增 duct 路线。不作为施工依据，量房日实测后升级 status: measured；2026-10-14 3D trial 将 range_hood 候选移至 (10.50,1.50)，与本 inferred marker z 对齐且中心x差0.10m；烟道坐标和 ±0.20m / not_for_construction 状态均未改，准确接口/烟管走向待量房及SKU复核。"
 
 # === 2026-10-09 两卫浴霸换气排风 infer（业界标准，量房敲定；业主批准先 infer 一版）===
 # 依据 acceptance.yaml check_hvac_exhaust_outlet（DEC-2026-10-06-R1）：两卫排风出外墙 φ100 防火止回阀、禁接公共烟道与排水立管。
@@ -477,7 +538,7 @@
   room: kitchen
   type: water_supply
   absolute: true
-  x: 7.35
+  x: 7.65
   z: 0.45
   height: 0.18
   water_temp: cold
@@ -487,14 +548,41 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "给水入户点（台账 #8；DEC-2026-10-08-W01 按最佳实践推断落库；DEC-2026-10-07-F03 修正落位）。**两个语义解耦**：① 平台侧接入候选——水自 VRV 设备平台侧穿 w_vrv_east 垫层入户，接入折点 (7.00,0.45)（墙外侧）由 water-kitchen-requirement 的折线与穿墙声明表达，口径不变（pending #8 量房闭环）；② 本点位=穿墙后的**户内阀位锚点**（总阀→减压阀→前置过滤器安装位，acceptance.yaml check_plumb_prefilter_and_prv + pending #49 联动）——阀件必须在户内可操作位，落 (7.35,0.45)（厨房西北角、墙内侧 0.15m，bound 合规）。业界依据：新交付住宅水表井多在公区/户外，入户管通常经设备平台/管井进厨房；本户型厨房与平台仅一墙（x=7.2），是最短路径。**量房日第一项必须闭环**：拍全屋给水立管/水表/分水器 → 定 x/z/管径 → 回写本点并升 status: measured。在此之前不得作为施工依据（not_for_construction: true）。⚠️ 平台侧能否开孔/接管需物业确认；若物业禁止，入户点改厨房北墙或生活阳台，届时本点与 5 条引用路线一起改写。户内安装顺序按 acceptance.yaml check_plumb_prefilter_and_prv：总阀 → 减压阀 → 前置过滤器位"
+  note: "给水入户点（台账 #8；DEC-2026-10-08-W01 按最佳实践推断落库；DEC-2026-10-07-F03 修正落位）。**两个语义解耦**：① 平台侧接入候选——水自 VRV 设备平台侧穿实体墙入户，旧折点 (7.00,0.45) 与旧 w_vrv_east 穿点 (7.4005,0.45) 不再作为 `water-kitchen-requirement` 的在路线穿孔声明；实际平台侧接入段仍待量房/物业确认，若确定由平台接入，须另画上游段并按实体墙/门洞避让重声明。② 本点位=穿墙后的**户内阀位锚点**（总阀→减压阀→前置过滤器安装位，acceptance.yaml check_plumb_prefilter_and_prv + pending #49 联动）——阀件必须在户内可操作位，声明坐标 (7.65,0.45)（厨房西北角、户内侧，bound 合规）。业界依据：新交付住宅水表井多在公区/户外，入户管通常经设备平台/管井进厨房；本户型厨房与平台仅一墙（x=7.2），是最短路径。**量房日第一项必须闭环**：拍全屋给水立管/水表/分水器 → 定 x/z/管径 → 回写本点并升 status: measured。在此之前不得作为施工依据（not_for_construction: true）。⚠️ 平台侧能否开孔/接管需物业确认；若物业禁止，入户点改厨房北墙或生活阳台，届时本点与引用路线一起改写。户内安装顺序按 acceptance.yaml check_plumb_prefilter_and_prv：总阀 → 减压阀 → 前置过滤器位"
+
+# === 2026-11-27 业主裁定：全屋增压泵不装、只预留（reserve-only）===
+# 2026-12-03 冻结：pump_reserve 是柜内预留包络，不是给水管线端点；锚定厨房东北地柜，
+# 正常 3D 隐藏，仅 MEP/预留检视层显示中性线框；不进算量、路由、topology 或验收必装项。
+# 插座见 config/electrical.yaml sock_booster_pump_reserve。
+- id: pump_booster_reserve
+  room: kitchen
+  type: pump_reserve
+  host_intent: "全屋增压泵预留位（reserve-only，不装泵；厨房东北地柜内）"
+  anchor:
+    source: furniture
+    id: kitchen.cabinet_run_north_east
+    offset:
+      x: 0.4795
+      z: 0
+  height: 0.18
+  status: pending
+  construction_status: pending
+  not_for_construction: true
+  uncertainty_m: 0.3
+  blocker:
+    kind: pending_selection
+    owner: ["业主"]
+    trigger: "实测入户动压低于 0.15MPa，或双卫同时开水流明显变小"
+    reverses_if: "触发条件成立时加装增压泵，预留转实装（泵型/功率随 SKU 定，管路与回路随之落）；入户动压实测 ≥0.15MPa 且双卫同开无明显变小，预留维持 reserve-only、不激活"
+    rationale: "2026-11-27 业主裁定：全屋增压泵不装、只预留。依据：设计已有减压阀 0.25MPa（预期水压偏高而非偏低）、热水器自带增压、纯手持花洒；入户水压未实测（pending #8），预留是保险。"
+  note: "全屋增压泵预留位（2026-11-27 业主裁定不装、只预留，reserve-only）：只画 0.30×0.20×0.25m 中性线框预留包络，不画泵体、不计入算量（无路由、无量）、不进 topology 或验收必装项。**本轮不画 MEP route**（reserve-only 预留位，无管路；激活时随泵落管路与回路）。2026-12-03 冻结：原 type: water_supply + absolute (8.30,0.30) 退役，改 type: pump_reserve，锚定 kitchen.cabinet_run_north_east（柜中心 10.1205,−0.865）+ offset x 0.4795，最终解算 (10.60,−0.865)；不再声明 x/z、water_temp、water_dn 或 diameter，位置随柜体走、不再随 water_entry 走。厨房东北地柜只预留、不安装，激活时该柜段须适配（抽屉拆除/开放格），属安装时柜体深化。电源见 sock_booster_pump_reserve（泵位西 0.15m、柜内 h=0.3、电源走地面）。定稿 CAD 与水电交底包必须带上这一项（位置 + 插座），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 - id: drain_riser_balcony
   room: balcony
   type: drain_riser
   absolute: true
   x: 6.50
-  z: 1.50
+  z: 0.35
   height: 0.586
   drain_dn: 110
   diameter: 0.075
@@ -510,10 +598,8 @@
 - id: water_heater
   room: kitchen
   type: water_heater
-  absolute: true
-  x: 7.30
-  z: 1.00
-  height: 1.20
+  anchor: { source: furniture, id: kitchen.water_heater }
+  height: 1.24
   water_temp: mixed
   water_dn: 20
   diameter: 0.025
@@ -521,4 +607,10 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：平面坐标 (7.30,1.00) 取自 config/house.yaml:524 furnishings 锚点 water_heater（rot 270，w_vrv_east 厨房侧、避开 w_balc_east 阳台门洞），**一个数都没新造**；此前 6 条给排水路线把该坐标写成内联字面量（(7.3,1.0)/(7.3,1.08)），点位一移位路线全部静默 stale，本轮落成模型对象后统一改绑。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达，本点位 height 1.20 为挂装中心参考、不参与竖向下引计算（各路 to_height 0.18/0.35 均低于它）。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、h=1.8 插座是否被机身遮挡（sock_balcony_waterheater）、排烟与燃气审批；坐标更新只改本点，6 条路线自动跟随。"
+  note: "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：2026-12-03 冻结平面绑定 house.yaml furnishings 的 kitchen.water_heater（w_kit_west 东脸，along=0.35，中心 (7.588,-0.965)），不再维护 absolute/x/z，家具移位时管道端点自动跟随。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达；本点位 height 1.24 为挂装中心参考（机身底 1.07m、顶 1.41m，中心 1.24m），不参与竖向下引计算。插座 sock_balcony_waterheater 同墙 along=0.35、h=1.55，位于机身上方。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、燃气/排烟/物业条件。旧 w_kit_south 锚位 (10.6355,1.2575)、旧绝对坐标 (7.60,1.00)/(7.30,1.00) 与旧插座 h=1.8/2.05 口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_selection
+    owner: ["业主", "商家", "燃气公司", "物业", "量房"]
+    trigger: "热水器 SKU 冻结并完成量房、燃气/排烟/物业条件核实"
+    reverses_if: "SKU 尺寸/接口或现场燃气、排烟、墙体条件与当前锚位及标高不兼容时，重选 SKU 或迁移锚位并回改给排水/电气路线；全部条件核实兼容后解锁 pending"
+    rationale: "当前仅为家具锚定的 inferred 管道锚点；机身尺寸、挂装高度、燃气供气、排烟路径与物业许可均未终核，未核验前不得作为施工依据"

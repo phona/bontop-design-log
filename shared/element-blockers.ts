@@ -26,7 +26,7 @@ export const BLOCKER_KINDS: readonly BlockerKind[] = [
 
 /** `blocker.owner` 的合法枚举。 */
 export const BLOCKER_OWNERS: readonly BlockerOwner[] = [
-  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司',
+  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司', '经销商', // 2026-11-28 B4：空调经销商（昊昊）为预留孔现场定位的属主之一
 ];
 
 /** 需要 blocker 的状态词。 */

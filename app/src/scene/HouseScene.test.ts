@@ -6,6 +6,7 @@ import { describe, it, expect, vi, afterAll } from 'vitest';
 vi.mock('three', async (importOriginal: any) => {
   const __three = await importOriginal();
   class MockObject3D {
+    name = '';
     userData: Record<string, unknown> = {};
     children: MockObject3D[] = [];
     parent: MockObject3D | null = null;
@@ -18,10 +19,35 @@ vi.mock('three', async (importOriginal: any) => {
     add(child: MockObject3D) { child.parent = this; this.children.push(child); }
     remove(child: MockObject3D) { const i = this.children.indexOf(child); if (i >= 0) { this.children.splice(i, 1); child.parent = null; } return child; }
     traverse(cb: (obj: MockObject3D) => void) { cb(this); this.children.forEach(c => c.traverse(cb)); }
+    getObjectByName(name: string): MockObject3D | undefined {
+      if (this.name === name) return this;
+      for (const child of this.children) {
+        const found = child.getObjectByName(name);
+        if (found) return found;
+      }
+      return undefined;
+    }
     rotateX(x: number) { this.rotation.x += x; }
     rotateY(y: number) { this.rotation.y += y; }
     rotateZ(z: number) { this.rotation.z += z; }
     getWorldPosition(t: any) { t.x = this.position.x; t.y = this.position.y; t.z = this.position.z; return t; }
+    // Box3.setFromObject() 会先更新世界矩阵，再用地 fixture 的几何包围盒判断厚件。
+    // 真实 Object3D 的这个方法不能只做空桩，否则矩阵仍是 undefined。
+    matrixWorld = new __three.Matrix4();
+    updateWorldMatrix(updateParents = false, updateChildren = false) {
+      const parent = this.parent as MockObject3D | null;
+      if (updateParents && parent) parent.updateWorldMatrix(true, false);
+      const quaternion = new __three.Quaternion().setFromEuler(
+        new __three.Euler(this.rotation.x, this.rotation.y, this.rotation.z),
+      );
+      this.matrixWorld.compose(
+        new __three.Vector3(this.position.x, this.position.y, this.position.z),
+        quaternion,
+        new __three.Vector3(this.scale.x, this.scale.y, this.scale.z),
+      );
+      if (parent?.matrixWorld) this.matrixWorld.premultiply(parent.matrixWorld);
+      if (updateChildren) this.children.forEach((child) => child.updateWorldMatrix(false, true));
+    }
   }
 
   class MockMaterial {
@@ -88,6 +114,10 @@ vi.mock('three', async (importOriginal: any) => {
       set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; }
       copy(v: any) { this.x = v.x; this.y = v.y; this.z = v.z; return this; }
       clone() { return new (this.constructor as any)(this.x, this.y, this.z); }
+      add(v: any) { this.x += v.x; this.y += v.y; this.z += v.z; return this; }
+      addVectors(a: any, b: any) { this.x = a.x + b.x; this.y = a.y + b.y; this.z = a.z + b.z; return this; }
+      multiplyScalar(s: number) { this.x *= s; this.y *= s; this.z *= s; return this; }
+      setFromMatrixPosition(m: any) { const e = m.elements; this.x = e[12]; this.y = e[13]; this.z = e[14]; return this; }
     },
     // 带 r/g/b 的 Color（原桩无字段，highlightObjects/highlightPoints 的颜色断言不可用）；
     // set/copy/clone 保持可供 spy。hex 形态只服务 0xffaa00 这类高亮色。
@@ -113,8 +143,7 @@ vi.mock('three', async (importOriginal: any) => {
       }
       dispose() {}
     },
-    BoxGeometry: class { dispose() {} },
-    // Shape / Path / ExtrudeGeometry / ShapeGeometry: real three (step A) — fake command-log removed
+    // BoxGeometry 必须保留真实 BufferGeometry：EdgesGeometry 与 Box3 都会读取其 index/position。
     CanvasTexture: class {},
     MeshStandardMaterial: MockMaterial,
     MeshBasicMaterial: MockMaterial,
@@ -217,6 +246,10 @@ function contentRoot(scene: HouseScene): any {
 }
 
 describe('HouseScene', () => {
+  it('wires window glass to the BrowserSceneMaterials registered fast path', () => {
+    expect(readFileSync('src/render/HouseScene.ts', 'utf8')).toContain('windowGlass: () => this.materials.makeWindowGlassMaterial()');
+  });
+
   it('renders the declared pipe-chase inspection layer above its transparent covers and restores normal state', () => {
     const scene = Object.create(HouseScene.prototype) as any;
     scene.exportRoot = new THREE.Group();
@@ -519,8 +552,9 @@ describe('HouseScene', () => {
     // 旧 mock 只给 exportRoot：墙长靠 wall mesh 的 geometry.parameters.width=3 反推，
     // 墙高根本没被用到。现在两者都来自 wallSegmentIndex / rooms（HouseScene.ts:1099-1102），
     // 所以必须补真实索引；顺带把虚构墙 w_x 换成真实布局里书房北墙 w_st_north
-    // （model-geometry：v_mb_ne→v_st_ne，3.00m；overlay 的 paint_study_w_st_north 正是 [0, 3.00]），
-    // 3m 声明的墙长依据从此是真的，不是测试里手编的 3。
+    // （model-geometry：v_mb_ne→v_st_ne，2.99m；model-geometry 的 paint_study_w_st_north 正是 [0, 2.99]），
+    // 2.99m 声明的墙长依据从此是真的，不是测试里手编的 3。2026-11-27 量房回填后该墙为 2.99m，
+    // 沿用旧 3.00m 会触发 outOfWallSpan、ready 恒 false。
     scene.wallSegmentIndex = realWallSegments;
     scene.rooms = realRooms;
     const mk = (objectId: string, regionId: string, along: [number, number], regionAlong: [number, number], width: number, height: number, rectBottom = 0) => {
@@ -540,16 +574,16 @@ describe('HouseScene', () => {
     };
     const wall = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
     wall.userData = { type: 'wall', objectId: 'w_st_north' };
-    (wall.geometry as any).parameters = { width: 3, height: 2.8, depth: 0.12 };
+    (wall.geometry as any).parameters = { width: 2.99, height: 2.8, depth: 0.12 };
     scene.exportRoot.add(wall);
-    // 一段 3m 声明被 0.9m 门洞拆成 左条 + 右条 + 楣上通长带
-    mk('r:s0', 'r', [0, 1.05], [0, 3], 1.05, 2.1, 0);
-    mk('r:s1', 'r', [1.95, 3], [0, 3], 1.05, 2.1, 0);
-    mk('r:s2', 'r', [0, 3], [0, 3], 3, 0.7, 2.1);
+    // 一段 2.99m 声明被 0.9m 门洞拆成 左条 + 右条 + 楣上通长带
+    mk('r:s0', 'r', [0, 1.05], [0, 2.99], 1.05, 2.1, 0);
+    mk('r:s1', 'r', [1.95, 2.99], [0, 2.99], 1.04, 2.1, 0);
+    mk('r:s2', 'r', [0, 2.99], [0, 2.99], 2.99, 0.7, 2.1);
 
     const status = scene.getPaintInspectionStatus();
-    expect(status.grossWallAreaSqm).toBeCloseTo(8.4, 3);   // 3 × 2.8
-    expect(status.wallAreaSqm).toBeCloseTo(6.51, 3);       // 1.05×2.1 ×2 + 3×0.7
+    expect(status.grossWallAreaSqm).toBeCloseTo(8.372, 3); // 2.99 × 2.8
+    expect(status.wallAreaSqm).toBeCloseTo(6.482, 3);     // 1.05×2.1 + 1.04×2.1 + 2.99×0.7
     expect(status.gapAreaSqm).toBeCloseTo(1.89, 3);        // 0.9 × 2.1
     expect(status.byRoom['study'].segments).toBe(1);
     expect(status.ready).toBe(true);
@@ -692,6 +726,70 @@ describe('HouseScene', () => {
     expect(scene.setElectricalTopologyVisible).toHaveBeenLastCalledWith(false);
   });
 
+  it('shows pump reserve envelopes only while an MEP inspection layer is active', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    const reserve = new THREE.Group();
+    reserve.userData = { inspectionLayer: 'pump-reserve', inspectionVisibleOnly: true };
+    reserve.visible = false;
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    wire.userData = { inspectionLayer: 'pump-reserve', inspectionVisibleOnly: true };
+    wire.visible = false;
+    reserve.add(wire);
+    scene.infrastructureMeshes = [reserve];
+    scene.batcher = { setUnitVisible: vi.fn() };
+    scene.mepRenderer = { setVisible: vi.fn() };
+    scene.requestRender = vi.fn();
+
+    scene.setMepCoordinationVisible(true);
+    expect(reserve.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(reserve, true);
+
+    scene.mepOverviewState = {};
+    scene.setMepCoordinationVisible(false);
+    expect(reserve.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+
+    scene.mepOverviewState = undefined;
+    scene.setMepCoordinationVisible(false);
+    expect(reserve.visible).toBe(false);
+    expect(wire.visible).toBe(false);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(reserve, false);
+  });
+
+  it('shows the water entry anchor only while an MEP inspection layer is active', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    const anchor = new THREE.Group();
+    anchor.userData = { inspectionLayer: 'water-entry', inspectionVisibleOnly: true };
+    anchor.visible = false;
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    wire.userData = { inspectionLayer: 'water-entry', inspectionVisibleOnly: true };
+    wire.visible = false;
+    anchor.add(wire);
+    scene.infrastructureMeshes = [anchor];
+    scene.batcher = { setUnitVisible: vi.fn() };
+    scene.mepRenderer = { setVisible: vi.fn() };
+    scene.requestRender = vi.fn();
+    scene.rooms = { kitchen: { name: '厨房' } };
+
+    scene.setMepCoordinationVisible(true);
+    expect(anchor.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(anchor, true);
+
+    scene.mepOverviewState = {};
+    scene.setMepCoordinationVisible(false);
+    expect(anchor.visible).toBe(true);
+    expect(wire.visible).toBe(true);
+
+    scene.mepOverviewState = undefined;
+    scene.setMepCoordinationVisible(false);
+    expect(anchor.visible).toBe(false);
+    expect(wire.visible).toBe(false);
+    expect(scene.batcher.setUnitVisible).toHaveBeenLastCalledWith(anchor, false);
+    expect((scene as any).objectDisplayName('plumbing:water_entry', 'plumbing', 'kitchen', 'water_supply')).toContain('入户阀件锚点');
+  });
+
   it('should initialize', () => {
     const canvas = {
       addEventListener: vi.fn(),
@@ -805,7 +903,7 @@ describe('HouseScene', () => {
           { id: 'room1', name: 'Room 1', x: 0, z: 0, width: 4, depth: 4, height: 3, type: 'public' as const },
         ],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:outer', x1: -2, z1: -2, x2: -2, z2: 2 },
+          { type: 'wall' as const, id: 'wall:outer', x1: -2, z1: -2, x2: -2, z2: 2, thickness: 0.12, line_datum: 'centerline' as const },
         ],
       },
       topics: [],
@@ -841,7 +939,8 @@ describe('HouseScene', () => {
     let wallCount = 0;
     scene.getScene().traverse((obj: any) => {
       if (obj.userData?.type === 'floor') floorCount++;
-      if (obj.userData?.type === 'wall') wallCount++;
+      // 墙角补块（isCornerFill）是渲染层的角部实体填充，不是房间墙本体，不计入墙数。
+      if (obj.userData?.type === 'wall' && !obj.userData?.isCornerFill) wallCount++;
     });
     expect(floorCount).toBe(1);
     expect(wallCount).toBe(4);
@@ -860,8 +959,8 @@ describe('HouseScene', () => {
           { id: 'a', name: 'A', x: 0, z: 0, width: 4, depth: 3, height: 3, type: 'public' as const },
         ],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:0', x1: -2, z1: -1.5, x2: 2, z2: -1.5 },
-          { type: 'wall' as const, id: 'wall:1', x1: -2, z1: 1.5, x2: 2, z2: 1.5 },
+          { type: 'wall' as const, id: 'wall:0', x1: -2, z1: -1.5, x2: 2, z2: -1.5, thickness: 0.12, line_datum: 'centerline' as const },
+          { type: 'wall' as const, id: 'wall:1', x1: -2, z1: 1.5, x2: 2, z2: 1.5, thickness: 0.12, line_datum: 'centerline' as const },
         ],
       },
       topics: [],
@@ -1306,7 +1405,7 @@ describe('HouseScene', () => {
           { id: 'b', name: 'B', x: 2.5, z: 0, width: 3, depth: 4, height: 3, type: 'public' as const },
         ],
         // A single shared wall segment between the two rooms.
-        sceneElements: [{ type: 'wall' as const, id: 'wall:shared', x1: 0, z1: -2, x2: 0, z2: 2 }],
+        sceneElements: [{ type: 'wall' as const, id: 'wall:shared', x1: 0, z1: -2, x2: 0, z2: 2, thickness: 0.12, line_datum: 'centerline' as const }],
       },
       topics: [],
     };
@@ -1416,10 +1515,91 @@ describe('HouseScene', () => {
     expect(() => scene.setCameraTarget('test_room')).not.toThrow();
   });
 
+  it('targets HVAC equipment through the entity index after batching removes the source mesh', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.rooms = {};
+    scene.scene = new THREE.Scene();
+    scene.topicGroup = new THREE.Group();
+    scene.cameraAnimator = { animateTo: vi.fn() };
+    scene.requestRender = vi.fn();
+    const equipment = new THREE.Mesh(new THREE.BoxGeometry(0.634, 0.404, 0.4), new THREE.MeshBasicMaterial());
+    equipment.position.set(6.6, 0.252, -0.75);
+    equipment.updateWorldMatrix(true, false);
+    scene.hvacEntityIndex = { all: new Map([['hvac:A2:anchor:outdoor_a2', equipment]]), equipment: new Map(), terminals: new Map() };
+
+    scene.setCameraTarget('hvac:A2:anchor:outdoor_a2');
+
+    expect(scene.cameraAnimator.animateTo).toHaveBeenCalledWith(
+      expect.objectContaining({ x: 10.6, y: 4.252, z: 3.25 }),
+      expect.objectContaining({ x: 6.6, y: 0.252, z: -0.75 }),
+      500,
+    );
+  });
+
+  it('targets a batched instance through batchUserData when no entity index entry exists', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.rooms = {};
+    scene.scene = new THREE.Scene();
+    scene.topicGroup = new THREE.Group();
+    scene.cameraAnimator = { animateTo: vi.fn() };
+    scene.requestRender = vi.fn();
+    scene.hvacEntityIndex = { all: new Map(), equipment: new Map(), terminals: new Map() };
+    const batch = new THREE.BatchedMesh(1, 1, 1);
+    batch.userData.batchUserData = new Map([[0, { objectId: 'plumbing:probe' }]]);
+    (batch as any).getMatrixAt = vi.fn((_id: number, matrix: THREE.Matrix4) => matrix.makeTranslation(1, 2, 3));
+    (batch as any).getVisibleAt = vi.fn(() => true);
+    scene.scene.add(batch);
+
+    scene.setCameraTarget('plumbing:probe');
+
+    expect(scene.cameraAnimator.animateTo).toHaveBeenCalledWith(
+      expect.objectContaining({ x: 5, y: 6, z: 7 }),
+      expect.objectContaining({ x: 1, y: 2, z: 3 }),
+      500,
+    );
+  });
+
+  it('labels pump reserve envelopes and keeps the label in the MEP inspection layer', () => {
+    const ctx = {
+      fillStyle: '', strokeStyle: '', lineWidth: 0, font: '',
+      fillRect: vi.fn(), strokeRect: vi.fn(), fillText: vi.fn(),
+    } as unknown as CanvasRenderingContext2D;
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+    try {
+      const scene = Object.create(HouseScene.prototype) as any;
+      scene.rooms = { kitchen: { name: '厨房' } };
+      const root = new THREE.Group();
+      root.userData = { inspectionLayer: 'pump-reserve' };
+      root.visible = false;
+      const wire = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.25), new THREE.MeshBasicMaterial());
+      (wire as any).isMesh = true;
+      wire.userData = { inspectionLayer: 'pump-reserve' };
+      root.add(wire);
+      (scene as any).ensurePumpReserveLabel(root);
+      const label = root.getObjectByName('pump-reserve-label') as any;
+      expect(label).toBeDefined();
+      expect(label.userData).toMatchObject({ inspectionLayer: 'pump-reserve', reserveLabel: true });
+      expect((wire.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+
+      scene.infrastructureMeshes = [root];
+      scene.mepRenderer = { setVisible: vi.fn() };
+      scene.batcher = { setUnitVisible: vi.fn() };
+      scene.requestRender = vi.fn();
+      scene.setMepCoordinationVisible(true);
+      expect(label.visible).toBe(true);
+      scene.setMepCoordinationVisible(false);
+      expect(label.visible).toBe(false);
+      expect((scene as any).objectDisplayName('plumbing:pump_booster_reserve', 'plumbing', 'kitchen', 'pump_reserve')).toContain('增压泵预留位');
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+
   it('should render without throwing', () => {
     const canvas = {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
     } as unknown as HTMLCanvasElement;
     const scene = new HouseScene(canvas);
     expect(() => scene.render()).not.toThrow();
@@ -1699,8 +1879,8 @@ describe('HouseScene', () => {
       house: {
         rooms: [],
         sceneElements: [
-          { type: 'wall' as const, id: 'wall:vertical', x1: 2, z1: -1, x2: 2, z2: 3, line_datum: 'centerline' as const },
-          { type: 'wall' as const, id: 'w_mbath_south', x1: 0, z1: 3.26, x2: 2.6, z2: 3.26, line_datum: 'centerline' as const },
+          { type: 'wall' as const, id: 'wall:vertical', x1: 2, z1: -1, x2: 2, z2: 3, line_datum: 'centerline' as const, thickness: 0.12 },
+          { type: 'wall' as const, id: 'w_mbath_south', x1: 0, z1: 3.26, x2: 2.6, z2: 3.26, line_datum: 'centerline' as const, thickness: 0.12 },
         ],
       },
       topics: [],
@@ -1713,10 +1893,10 @@ describe('HouseScene', () => {
         { id: 'switch-1', room: 'room', type: 'switch', x: 0, z: 1.5, along: 2.5, height: 1.2, wall: 'wall:vertical', wallSide: 'west' },
         { id: 'switch-west', room: 'room', type: 'switch', x: 2, z: 0.5, along: 1.5, height: 1.2, wall: 'wall:vertical', wallSide: 'west' },
         { id: 'switch-east', room: 'room', type: 'switch', x: 2, z: 2.5, along: 3.5, height: 1.2, wall: 'wall:vertical', wallSide: 'east' },
-        { id: 'switch-mbath-north', room: 'room', type: 'switch', x: 1, z: 3.21, along: 1, height: 1.2, wall: 'w_mbath_south' },
-        { id: 'switch-mbath-south', room: 'room', type: 'switch', x: 2, z: 3.31, along: 2, height: 1.2, wall: 'w_mbath_south' },
+        { id: 'switch-mbath-north', room: 'room', type: 'switch', x: 1, z: 3.21, along: 1, height: 1.2, wall: 'w_mbath_south', wallSide: 'north' },
+        { id: 'switch-mbath-south', room: 'room', type: 'switch', x: 2, z: 3.31, along: 2, height: 1.2, wall: 'w_mbath_south', wallSide: 'south' },
       ],
-      [{ id: 'faucet-1', room: 'room', type: 'faucet', x: 2, z: 2, along: 3, height: 1.0, wall: 'wall:vertical' }],
+      [{ id: 'faucet-1', room: 'room', type: 'faucet', x: 2, z: 2, along: 3, height: 1.0, wall: 'wall:vertical', wallSide: 'west' }],
     );
 
     const getModel = (objectId: string) => scene.getViewOnlyRoot().children.find((object: any) => object.userData?.objectId === objectId) as any;
@@ -1856,7 +2036,7 @@ describe('HouseScene', () => {
           ],
           terminals: ['supply_living', 'supply_bedroom_1', 'supply_bedroom_2', 'supply_bedroom_3', 'supply_study'].map((id, index) => ({ id, status: 'confirmed', system: 'supply_air', position: { x: index + 1, y: 2.8, z: 2 } })),
           routes: [{ id: 'trunk', status: 'confirmed', system: 'refrigerant', from: 'outdoor', to: 'indoor_living' }],
-          reference_constraints: [{ id: 'reference', status: 'inferred', source: 'survey/neighbor_ys01_original_structure_2025-06.png', uncertainty_m: 0.15, not_for_construction: true, range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }, reference_beam_bottom_y: 2.65, risk: 'test', reason: 'test', survey_confirmation: 'test' }],
+          reference_constraints: [{ id: 'reference', status: 'inferred', source: 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf', uncertainty_m: 0.15, not_for_construction: true, range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }, reference_beam_bottom_y: 2.65, risk: 'test', reason: 'test', survey_confirmation: 'test' }],
         },
       },
     };
@@ -2682,7 +2862,7 @@ describe('HouseScene 诊断生命周期：diagnostics 只描述当前这次场�
   const electrical = [{ id: 'sock_living_ac', room: 'living', type: 'socket' as const, x: 9, z: 7, height: 0.3 }];
   const ceiling = [{ id: 'ac_living', room: 'living', type: 'ac_indoor' as const, x: 10, z: 7, height: 2.85 }];
   // 与 config/hvac.yaml 同形：锚点 id outdoor_a2 → ref outdoor id vrf_outdoor_a2（外机本体）。
-  const outdoor = [{ id: 'vrf_outdoor_a2', platform: 'west_platform', x: 6.4, z: 0.5, direction: 'south' as const, width: 0.99, depth: 0.4, height: 0.81, model: 'MJV-200W-E01-LHIV' }];
+  const outdoor = [{ id: 'vrf_outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south' as const, width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' as const }, model: 'MJV-200W-E01-LHIV' }];
   const diagram = {
     anchors: [
       { id: 'outdoor_a2', status: 'confirmed' as const, system: 'refrigerant' as const, ref: { source: 'outdoor' as const, id: 'vrf_outdoor_a2' } },
@@ -2800,5 +2980,74 @@ describe('HouseScene 诊断生命周期：diagnostics 只描述当前这次场�
     } finally {
       errorSpy.mockRestore();
     }
+  });
+
+  it('拆改检视层只切自己的网格，并按快照精确恢复', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.builderViewRoot = new THREE.Group();
+    scene.exportRoot = new THREE.Group();
+    scene.demolitionRenovationActive = false;
+    const renovation = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.34, depthTest: false, depthWrite: false }));
+    renovation.userData = {
+      inspectionLayer: 'demolition-renovation', inspectionVisibleOnly: true, inspectionOpacity: 0.34,
+      renovationAction: 'demolish', sourceObjectId: 'w_part_a',
+      inspectionInitial: { visible: false, opacity: 0.34, transparent: true, depthTest: false, depthWrite: false, renderOrder: 0 },
+    };
+    renovation.visible = false;
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ opacity: 0.38 }));
+    tile.userData = { inspectionLayer: 'wall-tile', inspectionInitial: { visible: false, opacity: 0.38, transparent: true, depthTest: true, depthWrite: false, renderOrder: 0 } };
+    tile.visible = false;
+    tile.renderOrder = 0;
+    scene.builderViewRoot.add(renovation);
+    scene.exportRoot.add(tile);
+
+    scene.setDemolitionRenovationVisible(true);
+    expect(renovation.visible).toBe(true);
+    expect(renovation.renderOrder).toBe(110);
+    expect((renovation.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+    expect(tile.visible).toBe(false);
+    expect(tile.renderOrder).toBe(0);
+
+    scene.setDemolitionRenovationVisible(false);
+    expect(renovation.visible).toBe(false);
+    expect(renovation.renderOrder).toBe(0);
+    expect((renovation.material as THREE.MeshBasicMaterial).opacity).toBe(0.34);
+    expect((renovation.material as THREE.MeshBasicMaterial).depthTest).toBe(false);
+    expect(tile.visible).toBe(false);
+  });
+
+  it('拆改状态按源对象去重计数', () => {
+    const scene = Object.create(HouseScene.prototype) as any;
+    scene.builderViewRoot = new THREE.Group();
+    scene.demolitionRenovationActive = true;
+    for (const [action, sourceObjectId] of [['demolish', 'w_part_a'], ['demolish', 'w_part_a'], ['modify', 'living_west_step_fill'], ['new', 'w_st_north']] as const) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+      mesh.userData = { inspectionLayer: 'demolition-renovation', renovationAction: action, sourceObjectId };
+      scene.builderViewRoot.add(mesh);
+    }
+    expect(scene.getDemolitionRenovationStatus()).toEqual({ active: true, total: 3, demolish: 1, modify: 1, new: 1 });
+  });
+
+  it('拆改层在场景重建后保持开启并重放', async () => {
+    const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    const projectData = {
+      house: {
+        rooms: [],
+        sceneElements: [{ type: 'wall', id: 'w_new', x1: 0, z1: 0, x2: 1, z2: 0, thickness: 0.12, line_datum: 'centerline', structure: 'new_partition', structure_status: 'confirmed' }],
+      },
+      topics: [],
+    };
+    await scene.buildFromCatalog(projectData as any);
+    scene.setDemolitionRenovationVisible(true);
+    expect(scene.getDemolitionRenovationStatus().active).toBe(true);
+    await scene.buildFromCatalog(projectData as any);
+    expect(scene.getDemolitionRenovationStatus()).toMatchObject({ active: true, total: 1, new: 1 });
+    const meshes: THREE.Mesh[] = [];
+    (scene as any).builderViewRoot.traverse((object: any) => {
+      if (object.userData?.inspectionLayer === 'demolition-renovation') meshes.push(object);
+    });
+    expect(meshes).toHaveLength(1);
+    expect(meshes[0].visible).toBe(true);
   });
 });

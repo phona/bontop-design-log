@@ -1,0 +1,160 @@
+schema: design-iteration-round/v1
+iteration_id: electrical-door-sweep-review-20261203
+index:
+  order: 69
+  topic: electrical
+  review_state: implementation
+  supersedes: none
+  note: 电路图 review 修正儿童房门口开关与空调线控器落入 d_bnw 门扇扫掠区的问题；业主最终裁定衣柜收窄至 1.4m、加宽墙垛，两个面板靠拢成 172mm 双联贴墙安装，MEP 路由同步改线，并新增电气面板 vs 门扇扫掠的 error 级门禁。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: electrical-door-sweep-review-20261203
+  subject: 儿童房电气面板退出门扇扫掠与门禁加固
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-electrical-door-sweep-review-20261203
+    authority: 2026-12-03 业主电路图 review：“儿童房的开关都装到了门上了”
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 儿童房灯光开关与空调线控器不得落在 d_bnw 门扇开启扫掠区内。
+      - 两个面板按业主最终裁定贴墙做在南墙衣柜东侧墙垛，进门左手柜子边可操作，不挂柜面、不占东墙。
+      - 衣柜最终收窄至 1.4m，墙垛拓宽至 530mm；172mm 双联整组左移，柜侧留 100mm、门侧留 258mm，不再挤在门框旁。
+      - 电气 lint 新增跨对象门禁：86 面板侵入门扇扫掠即 error，不再只靠看图发现。
+  priority:
+    - 消除门扇遮挡开关/线控器的功能性冲突。
+    - 保持 control_child_light 双控拓扑与面板成组关系。
+    - 同步 MEP 路由、算量快照、render facts 与 dressing map。
+  allowed_scope:
+    changes:
+      - 收窄 bnw.wardrobe_180 至 1.4m，并同步 renderer 的行内宽度支持。
+      - 修改 switch_child、ac_panel_child 的墙垛沿墙位置与说明。
+      - 修改 strong-light-bedrooms-child-door 路由与算量快照。
+      - 在 shared/electrical-lint.ts 增加门扇扫掠碰撞规则及回归测试。
+      - 生成 current-values、render facts、dressing map 与迭代索引。
+    forbidden:
+      changes:
+        - 不修改儿童房门洞、铰链、开向或床/书桌摆位；仅按业主裁定收窄衣柜。
+        - 不提交、不推送、不碰 master。
+  open_questions:
+    - 现场门套/门扇实际厚度与开向是否与模型一致。
+    - 开关/线控器 SKU 确定后复核面板尺寸与底盒深度。
+    - 儿童房衣柜收窄至 1.4m 后的 SKU、报价与挂衣容量需柜商复核。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  child_room:
+    door: { id: d_bnw, wall: w_nw_south, center: { x: 5.1955, z: 4.0525 }, width: 0.98, height: 2.445, hinge: end, swing: inward }
+    hinge: { x: 5.6855, z: 4.0525 }
+    open_leaf_tip: { x: 5.6855, z: 3.0725 }
+    host_wall: { id: w_gbath_west, thickness: 0.13, from_z: 1.3575, to_z: 4.0525 }
+  panels:
+    switch_child:
+      old: { wall: w_gbath_west, along: 2.30, z: 3.6575 }
+      new: { wall: w_nw_south, wall_side: north, along: 1.542, x: 4.3175, z: 4.01, height: 1.3 }
+      distance_to_door_hinge_m: 1.373
+    ac_panel_child:
+      old: { wall: w_gbath_west, along: 2.42, z: 3.7775 }
+      new: { wall: w_nw_south, wall_side: north, along: 1.628, x: 4.4035, z: 4.01, height: 1.3 }
+      distance_to_door_hinge_m: 1.287
+fact_table:
+  confirmed:
+    - d_bnw 铰链在东端、扇向北内开；开启 90° 后门扇贴东墙，覆盖 z[3.0725,4.0525]，来源 config/layout/model-geometry.yaml 与 shared/door-swing.ts。
+    - 旧 switch_child / ac_panel_child 沿位 2.30 / 2.42 解算为 z=3.6575 / 3.7775，均在门扇扫掠区内。
+    - bnw.wardrobe_180 最终宽 1.4m，东缘 x=4.1755；门洞西缘 x=4.7055，墙垛加宽至 530mm。
+    - 新位置贴 w_nw_south 北脸 along=1.542/1.628，解算 x=4.3175/4.4035、z=4.01；面板 3D 中心按薄板惯例为 z=3.935，距 d_bnw 铰链约 1.29–1.37m，完全在门扇扫掠区外。
+    - 3D 薄板惯例与门扇扫掠分别由 shared/point-placement.ts、shared/penetration/envelopes.ts 单一实现。
+  inferred:
+    - 172mm 双联整组左移后，面板左缘距柜东缘约 100mm、右缘距门洞西缘约 258mm，门侧不再局促。
+    - 衣柜保持 1.4m，不再继续牺牲挂衣容量；柜前通道与床尾净距维持不变。
+    - 面板最终尺寸随开关/线控器 SKU 复核；当前按 86×86mm 面板包络判定。
+  user_decision:
+    - 业主指出儿童房开关被装到门上，要求 review 电路图。
+    - 业主否决东墙方案，明确“放到另一侧，柜子这边”。
+    - 业主进一步明确“贴墙做，不要做到柜子上”，最终落衣柜东侧墙垛。
+    - 业主指出“柜子往里收一收，开关都放不下了”，裁定衣柜由 1.8m 收窄至 1.6m。
+    - 业主再次要求“柜子再过去一点，开关跟线控器并排到一起”，最终衣柜收窄至 1.4m、面板靠拢成 172mm 双联。
+    - 业主指出居中双联仍局促，要求“开关线控器往左挪一下，按照最佳实践设计”；最终整组左移，柜侧 100mm、门侧 258mm。
+  site_pending:
+    - 门套/门扇实际厚度、开向与底盒深度现场复核。
+    - 开关/线控器 SKU 与底盒规格定标后复核。
+objects:
+  - id: bnw.wardrobe_180
+    change: width 最终 1.4m，东缘 x=4.1755，墙垛 130→530mm。
+  - id: wardrobe_180-renderer
+    change: buildWardrobe180 新增 width 参数并按比例缩放 X，SceneBuilder/FixtureFactory 同步传 item.width，避免声明与 3D 外形不一致。
+  - id: switch_child
+    change: w_gbath_west 西脸 along=2.30 → w_nw_south 北脸 along=1.542（x=4.3175,z=4.01,h=1.30），双联整组左移。
+  - id: ac_panel_child
+    change: w_gbath_west 西脸 along=2.42 → w_nw_south 北脸 along=1.628（x=4.4035,z=4.01,h=1.30），与开关中心距 86mm、双联合宽 172mm。
+  - id: strong-light-bedrooms-child-door
+    change: 删除旧东墙绕行段，改为灯位北行至 z=3.25、下沉 2.53m 绕开风管/冷凝水，再至衣柜东侧墙垛下引。
+  - id: electrical-lint.door-sweep
+    change: 新增 electrical_panel_door_swing_collision error；覆盖 socket/switch/switch_2way/ac_controller 的墙、绝对与柜面挂载位置，按 36 楔精细扫掠判定。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_evidence
+  aesthetic_status: pending_owner_review
+  functional_status: pending_site_verification
+  verification:
+    - { command: "npm run typecheck", result: pass }
+    - { command: "npm run test:app", result: "981/981 pass" }
+    - { command: "npm run verify:furniture", result: "OK，3 条既有 warning" }
+    - { command: "npx tsx --test tests/server/electrical-lint.test.ts", result: "18/18 pass" }
+    - { command: "npx tsx --test --test-name-pattern '双控附加控制线按控制声明' tests/server/mep-takeoff.test.ts", result: pass }
+    - { command: "npm run verify:electrical", result: "0 error / 55 warning" }
+    - { command: "npm run verify:spatial", result: "0 error / 1 条既有 wall_near_miss warning" }
+    - { command: "npm run verify:facts", result: pass }
+    - { command: "npm run gate:visual", result: CLEAR }
+    - { command: "npm run export:dxf", result: pass }
+    - { command: "npm run verify:all", result: "verify-mep 52 errors / 225 warnings；修改的 child-door 路由无 error，失败为当前工作树既有 MEP 债务" }
+    - { command: "npm run ci:verify-all", result: "22/23；唯一失败 verify-mep 为基线内，无基线外新失败" }
+    - { command: "npm run test:server", result: "2089/2093 pass；4 条失败均为当前工作树既有问题" }
+    - { command: "npm run ci:test-server", result: "5 条基线外失败（masonry-quotes/MEP-baseline/penetration），均与本轮儿童房改动无关" }
+  runtime_evidence:
+    wardrobe: { id: bnw.wardrobe_180, width: 1.4, east_edge_x: 4.1755, wall_stub_width_m: 0.53 }
+    switch_child: { wall: w_nw_south, wall_side: north, along: 1.542, x: 4.3175, resolver_z: 4.01, render_z: 3.935 }
+    ac_panel_child: { wall: w_nw_south, wall_side: north, along: 1.628, x: 4.4035, resolver_z: 4.01, render_z: 3.935 }
+    strong_power_conduit_m: 380.0035225692262
+    dual_control_extra_m: 20.338605
+  owner_visual_followup_20261203:
+    # 纯视觉微调（playbook §5：间距数值，不开五件套）；业主看图反馈「线控器和开关位置太怪」，多轮澄清后定稿。
+    # 方位教训：业主在儿童房内朝南看，画面左=门洞、右=柜；「往左挪」= 往门方向 = along 增大。曾三次理解反方向，见记忆 child-panel-move-toward-door-direction。
+    trigger: "业主看图反馈线控器+开关位置太怪；多轮澄清，最终『再往左挪一点』收口：柜加宽到 1.5m，面板组贴门侧。"
+    change: "bnw.wardrobe_180 宽 1.4→1.5m（东缘 x=4.1755→4.2755）；双联整组在 d_bnw 西侧墙垛内向门洞方向累计移动 189mm：switch_child along 1.542→1.731（x 4.3175→4.5065）、ac_panel_child along 1.628→1.817（x 4.4035→4.5925）；h=1.3、中心距 86mm、双联合宽 172mm 不变。"
+    delta:
+      wardrobe_width_m: "1.4 → 1.5（东缘 4.1755 → 4.2755）"
+      wall_stub_width_m: "0.53 → 0.43"
+      gap_to_wardrobe_mm: "100 → 188"
+      gap_to_door_jamb_mm: "258 → 70（门套贴边 warning 登记，距门洞边缘 0.07m）"
+      distance_to_hinge_m: "开关 1.37→1.19、线控器 1.29→1.09（仍远在门扇扫掠区外，verify:electrical door-sweep 0 error）"
+      strong_power_conduit_m: "380.003523 → 380.192523（+0.189）"
+      dual_control_extra_m: "20.338605 → 20.537055（+0.19845）"
+    overturned: "推翻『柜侧 100 / 门侧 258』原版及『柜侧 150 / 门侧 208』『柜侧 237 / 门侧 121』『柜侧 158 / 门侧 100』三个中间值。最终：柜 1.5m、柜侧 188 / 门侧 70。"
+    verification_pending: true
+    site_pending: "面板最终尺寸随开关/线控器 SKU 复核，当前仍按 86×86mm 包络判定。"
+  known_unrelated_failures:
+    - "masonry-quotes：当前工作树瓦工报价/算量基线漂移，非儿童房家具电气改动。"
+    - "mep-guidance-baseline：验收断言仍钉 48 errors，当前工作树实算 52；本轮未扩基线。"
+    - "penetration CLI / fridge trial：入户门扫区与当前工作树新增 railing 相交，非儿童房改动。"
+  deleted:
+    - 删除旧 strong-light-bedrooms-child-door 的东墙 z=3.6575 绕行与升回 2.70m 步骤；保留下沉避让，但标高改为 2.53m 并转向衣柜东脸。
+    - 删除“switch_child/ac_panel_child 位于 d_bnw 门洞北侧即不被门扇扫掠”的错误判断。
+  overturned:
+    - 推翻 2026-12-03 早前“门边东墙 along=2.30/2.42 安全”的判断；铰链在东端内开时，开门后门扇正贴该墙。
+    - 推翻助手提出的“退到东墙 along=1.5825/1.4625”方案；业主裁定放柜子边。
+    - 推翻助手进一步提出的“挂衣柜东侧板”方案；业主明确贴墙做，最终落衣柜东侧墙垛。
+    - 推翻衣柜保持 1.8m 宽的摆位；业主要求往里收，最终收窄至 1.4m 以容纳并排面板。
+    - 推翻衣柜保持 1.6m 宽与面板中心距 120mm 的方案；业主要求柜子再过去、面板靠拢，最终 1.4m 柜 + 86mm 中心距双联。
+    - 推翻双联居中方案；业主认为门侧局促，最终整组左移，柜侧 100mm、门侧 258mm。
+  silent_failure_conditions:
+    - 只看门洞北侧而不检查门扇开启尖端，面板会继续被门扇盖住。
+    - 门洞铰链/开向变化而点位不动，原有净空结论失效。
+    - 衣柜声明收窄但 renderer 仍按旧宽度建模，3D 与墙垛净空不一致。
+    - 旧墙垛口径未随衣柜收窄更新，面板继续按错误沿位安装。
+    - MEP 路由不同步改到新墙垛，算量与采购继续沿用旧东墙绕行长度。
+implementation:
+  status: implemented_uncommitted_owner_visual_review_pending
+  commit_or_push: not_authorized

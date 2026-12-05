@@ -44,8 +44,16 @@ function material(status: HvacStatus, dashed = false): THREE.Material {
   return new THREE.MeshStandardMaterial({ color: STATUS_COLOR[status], transparent: true, opacity, roughness: 0.55 });
 }
 
-/** 内机暂定包络（米）：非实机尺寸，仅用于口位可达性预演；长边沿边吊走向（x 向）。DEC-2026-10-27-R03。 */
-export const INDOOR_UNIT_ENVELOPE = { width: 0.9, height: 0.25, depth: 0.5, centerY: 2.65 } as const;
+/** 内机暂定包络（米）：非实机尺寸，仅用于口位可达性预演；长边沿边吊走向（x 向）。DEC-2026-10-27-R03。
+ *  2026-12-04 业主裁定：包络中心不再硬编码 2.65，改由 ceiling.yaml 内机的 height 派生。
+ *  height 语义 = 包络顶面（见 shared/mep-hvac-lint.ts ceilingSurfaceY 注），故中心 = height − height/2。
+ *  fallback 2.65 仅为缺 height 的旧 fixture 兜底，不再是真值。 */
+export const INDOOR_UNIT_ENVELOPE = { width: 0.9, height: 0.25, depth: 0.5, fallbackCenterY: 2.65 } as const;
+
+/** 包络中心高 = 声明顶面 − 半包络高（config height 为顶面语义）。 */
+export function indoorEnvelopeCenterY(topY: number | undefined): number {
+  return (topY ?? INDOOR_UNIT_ENVELOPE.fallbackCenterY + INDOOR_UNIT_ENVELOPE.height / 2) - INDOOR_UNIT_ENVELOPE.height / 2;
+}
 
 export class HvacDiagramRenderer {
   readonly group = new THREE.Group();
@@ -90,7 +98,7 @@ export class HvacDiagramRenderer {
     for (const constraint of diagram.reference_constraints) this.addReferenceConstraint(planId, constraint);
     for (const zone of sources.ceiling) {
       if (zone.type !== 'ac_indoor' || zone.x === undefined || zone.z === undefined) continue;
-      this.addIndoorUnitEnvelope(planId, zone.id, zone.x, zone.z);
+      this.addIndoorUnitEnvelope(planId, zone.id, zone.x, zone.z, zone.height);
     }
   }
 
@@ -163,11 +171,12 @@ export class HvacDiagramRenderer {
 
   /**
    * 内机简化包络（DEC-2026-10-27-R03）：repo 内无任何内机实测机身尺寸与服务侧数据，
-   * 故不取 ceiling.yaml 之外的数据；盒子是暂定包络（0.90×0.25×0.50、腔内中心 y=2.65），
+   * 盒子是暂定包络（0.90×0.25×0.50），中心 y 由 ceiling.yaml 的 height（顶面语义）派生，
+   * 与 3D 锚点 HvacBuilder.resolveAnchor 读同一个 height，不再硬编码 2.65（2026-12-04 业主裁定）。
    * 状态一律 inferred（琥珀色）、服务侧一律 pending（不编造方位），等厂家安装图终核。
    * 已确认的制冷剂配管锚点（indoor_living 等）另有其物，不动。
    */
-  private addIndoorUnitEnvelope(planId: string, unitId: string, x: number, z: number): void {
+  private addIndoorUnitEnvelope(planId: string, unitId: string, x: number, z: number, topY?: number): void {
     const objectId = `hvac:${planId}:unit:${unitId}`;
     const envelope = new THREE.Group();
     const fill = new THREE.Mesh(
@@ -180,7 +189,7 @@ export class HvacDiagramRenderer {
       new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.6 }),
     );
     envelope.add(outline);
-    envelope.position.set(x, INDOOR_UNIT_ENVELOPE.centerY, z);
+    envelope.position.set(x, indoorEnvelopeCenterY(topY), z);
     envelope.name = objectId;
     envelope.userData = {
       type: 'hvac_unit_envelope', objectId, unitId, status: 'inferred', service_side: 'pending',
@@ -234,7 +243,7 @@ export class HvacDiagramRenderer {
     mesh.name = `hvac:${planId}:reference:${constraint.id}`;
     mesh.userData = {
       type: 'hvac_reference_constraint', objectId: mesh.name,
-      name: constraint.id, reason: constraint.reason, source: constraint.source, uncertainty: '±150mm',
+      name: constraint.id, reason: constraint.reason, source: constraint.source, uncertainty: `±${Math.round(constraint.uncertainty_m * 1000)}mm`,
       not_for_construction: constraint.not_for_construction, status: constraint.status,
       risk: constraint.risk, surveyConfirmation: constraint.survey_confirmation,
       range: constraint.range, reference_beam_bottom_y: constraint.reference_beam_bottom_y,

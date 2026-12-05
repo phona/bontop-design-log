@@ -31,7 +31,7 @@ export type MepQuoteRateKey =
   // ── 电工管 ──
   | 'conduit_20' | 'conduit_25'
   // ── 导线 ──
-  | 'wire_1_5' | 'wire_2_5' | 'wire_4_0' | 'wire_trunk'
+  | 'wire_1_5' | 'wire_2_5' | 'wire_4_0' | 'wire_10' | 'wire_trunk'
   // ── 配电与保护 ──
   | 'breaker_mcb' | 'breaker_rcd' | 'spd' | 'panel'
   // ── 器件与阀件 ──
@@ -46,7 +46,7 @@ export const MEP_SPEC: QuoteCardSpec<MepQuoteRateKey> = {
     'water_cold_20', 'water_cold_25', 'water_hot_20', 'water_hot_25', 'water_mixed_20', 'fitting_ppr',
     'drain_50', 'drain_75', 'drain_110', 'fitting_pvc',
     'conduit_20', 'conduit_25',
-    'wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_trunk',
+    'wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_10', 'wire_trunk',
     'breaker_mcb', 'breaker_rcd', 'spd', 'panel',
     'box86', 'leb_kit', 'entry_valve_kit', 'gas_alarm_kit', 'exhaust_duct_kit', 'hot_pipe_insulation',
     'cat6',
@@ -68,6 +68,7 @@ export const MEP_SPEC: QuoteCardSpec<MepQuoteRateKey> = {
     wire_1_5: 'BV 1.5mm²（照明/灯控）',
     wire_2_5: 'BV 2.5mm²（普通插座/空调）',
     wire_4_0: 'BV 4mm²（厨房/大功率）',
+    wire_10: 'BV 10mm²（空调外机专用回路）',
     wire_trunk: '强电主干线（线径待 #45 裁定）',
     breaker_mcb: '微型断路器 1P C16',
     breaker_rcd: '漏电断路器 1P+N RCBO',
@@ -151,6 +152,7 @@ export function mepQuoteQuantities(takeoff: MepTakeoff, areaSqm: number): Record
     wire_1_5: wire('1.5') + dualControlExtraM,
     wire_2_5: wire('2.5'),
     wire_4_0: wire('4.0'),
+    wire_10: wire('10'),
     wire_trunk: takeoff.trunkConduitM,
     breaker_mcb: takeoff.devices.breakers.mcbOnly,
     breaker_rcd: takeoff.devices.breakers.withRcd,
@@ -197,7 +199,7 @@ const MATERIAL_UNITS: Partial<Record<MepQuoteRateKey, string>> = {
   water_cold_20: '元/m', water_cold_25: '元/m', water_hot_20: '元/m', water_hot_25: '元/m', water_mixed_20: '元/m',
   fitting_ppr: '元/m', drain_50: '元/m', drain_75: '元/m', drain_110: '元/m', fitting_pvc: '元/m',
   conduit_20: '元/m', conduit_25: '元/m',
-  wire_1_5: '元/m', wire_2_5: '元/m', wire_4_0: '元/m', wire_trunk: '元/m', hot_pipe_insulation: '元/m', cat6: '元/m',
+  wire_1_5: '元/m', wire_2_5: '元/m', wire_4_0: '元/m', wire_10: '元/m', wire_trunk: '元/m', hot_pipe_insulation: '元/m', cat6: '元/m',
   breaker_mcb: '元/个', breaker_rcd: '元/个', spd: '元/个', panel: '元/模', box86: '元/个',
   leb_kit: '元/套', entry_valve_kit: '元/套', gas_alarm_kit: '元/套', exhaust_duct_kit: '元/套',
 };

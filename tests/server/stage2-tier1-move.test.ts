@@ -157,8 +157,8 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'study', id: 'study.seasonal_wardrobe_step_north', wall: 'w_mb_east', wall_side: 'east' },
     { room: 'study', id: 'study.seasonal_wardrobe_step_south', wall: 'w_mb_east', wall_side: 'east' },
     { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_west', wall_side: 'east' },
-    { room: 'master_bedroom', id: 'mb.washbasin_cabinet', wall: 'w_mbath_south', wall_side: 'south' },
-    { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_lower', wall_side: 'east' },
+    { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
+    { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
     { room: 'master_bedroom', id: 'mb.dressing_table', wall: 'w_west_upper', wall_side: 'east' },
     { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
   ];
@@ -176,7 +176,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'kitchen', id: 'kitchen.dishwasher', host: 'kitchen.countertop_bridge' },
     { room: 'kitchen', id: 'kitchen.gas_stove', host: 'kitchen.cabinet_run_east' },
     { room: 'kitchen', id: 'kitchen.range_hood', host: 'kitchen.gas_stove' },
-    { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_east' },
+    { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_west' },
     { room: 'kitchen', id: 'kitchen.ro_purifier', host: 'kitchen.cabinet_run_north_east' },
     { room: 'study', id: 'study.chair', host: 'study.desk' },
     { room: 'balcony', id: 'balcony.dryer', host: 'balcony.washer' },
@@ -191,21 +191,32 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
   }
 });
 
-test('Tier 1 厨房北段：北柜东段沿墙 −0.20m，水槽与净水器跟随，其余厨房件不动', () => {
+test('Tier 1 厨房西北段：北柜西段沿墙 +0.20m，水槽跟随，东北柜与净水器不动', () => {
+  moveExperiment('kitchen', 'kitchen.cabinet_run_north_west', MOVE,
+    [
+      { id: 'kitchen.sink', dx: MOVE, dz: 0 },
+    ],
+    [
+      'kitchen.cabinet_run_north_east', 'kitchen.ro_purifier', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
+    ],
+    { dx: MOVE, dz: 0 });
+});
+
+test('Tier 1 厨房东北段：北柜东段沿墙 −0.20m，净水器跟随，西北柜与水槽不动', () => {
   moveExperiment('kitchen', 'kitchen.cabinet_run_north_east', -MOVE,
     [
-      { id: 'kitchen.sink', dx: -MOVE, dz: 0 },
       { id: 'kitchen.ro_purifier', dx: -MOVE, dz: 0 },
     ],
     [
-      'kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_north_west', 'kitchen.sink', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
       'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
     ],
     { dx: -MOVE, dz: 0 });
 });
 
 test('Tier 1 厨房东段：东柜沿墙 −0.20m（南移），灶与烟机跟随，北段不动', () => {
-  // w_ent_west 自 (10.80,3.00) 向北：along −0.20 ⇒ 中心 z +0.20（南移）。
+  // w_ent_west 自 (11.11,3.00) 向北：along −0.20 ⇒ 中心 z +0.20（南移）。
   moveExperiment('kitchen', 'kitchen.cabinet_run_east', -MOVE,
     [
       { id: 'kitchen.gas_stove', dx: 0, dz: MOVE },
@@ -249,18 +260,20 @@ test('Tier 1 书房北柜：北墙柜沿墙 +0.20m，两西墙腿不跟随（独
     { dx: MOVE, dz: 0 });
 });
 
-test('Tier 1 阳台：洗衣机沿墙 +0.20m，烘干机跟随（叠放）', () => {
-  moveExperiment('balcony', 'balcony.washer', MOVE,
-    [{ id: 'balcony.dryer', dx: 0, dz: MOVE }],
+test('Tier 1 阳台：洗衣机沿墙 -0.20m，烘干机跟随（叠放）', () => {
+  moveExperiment('balcony', 'balcony.washer', -MOVE,
+    [{ id: 'balcony.dryer', dx: 0, dz: -MOVE }],
     ['kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_east'],
-    { dx: 0, dz: MOVE });
+    { dx: 0, dz: -MOVE });
 });
 
-test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m，毛巾组不跟随（独立墙锚）', () => {
-  moveExperiment('master_bedroom', 'mb.washbasin_cabinet', MOVE,
+test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m（南移，w_mbath_east 沿墙向 +z），毛巾组不跟随（独立墙锚）', () => {
+  // 2026-11-27 干湿分离放弃：洗手柜由 master_bedroom（w_mbath_south 南脸）移入 master_bath，
+  // 贴 w_mbath_east 西侧；沿墙向为 +z，along +0.20m ⇒ 中心 z +0.20（南移），x 不动。
+  moveExperiment('master_bath', 'mb.washbasin_cabinet', MOVE,
     [],
     ['mbath.towel_set', 'mb.dressing_table', 'mb.dressing_stool', 'mb.bed_180'],
-    { dx: MOVE, dz: 0 });
+    { dx: 0, dz: MOVE });
 });
 
 test('Tier 1 主卧梳妆：梳妆台沿墙 +0.20m，凳跟随', () => {
@@ -278,8 +291,11 @@ test('Tier 1 西北卧搁板：搁板沿墙 +0.20m，无跟随，床与衣柜不
 });
 
 test('Tier 1 主卫毛巾：毛巾组沿墙 +0.20m，无跟随，马桶与洗手柜不动', () => {
+  // 2026-11-30 阶段 2 几何重标：宿主墙由 w_west_lower（z 0.06..2.655）改名/重划为
+  // w_west_ap（z 2.55..0.30，中线 x 0→0.1205、厚 0.12→0.238），沿墙向为 −z（自南端
+  // 2.55 向北量）。along +0.20 ⇒ 中心 z −0.20（北移）。
   moveExperiment('master_bath', 'mbath.towel_set', MOVE,
     [],
     ['mbath.toilet', 'mb.washbasin_cabinet', 'mb.dressing_table'],
-    { dx: 0, dz: MOVE });
+    { dx: 0, dz: -MOVE });
 });

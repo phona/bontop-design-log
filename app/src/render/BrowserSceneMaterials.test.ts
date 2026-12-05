@@ -14,6 +14,22 @@ describe('BrowserSceneMaterials glass roles', () => {
     expect(material.transparent).toBe(true);
   });
 
+  it('keeps window glass on the registered opacity fast path even with high fidelity enabled', () => {
+    const materials = new BrowserSceneMaterials();
+    const windowGlass = materials.makeWindowGlassMaterial();
+
+    expect(windowGlass).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(windowGlass.transmission).toBe(0);
+    expect(windowGlass.transparent).toBe(true);
+    expect(windowGlass.depthWrite).toBe(false);
+
+    materials.setGlassHighFidelity(true);
+    expect(windowGlass.transmission).toBe(0);
+    const lateWindowGlass = materials.makeWindowGlassMaterial();
+    expect(lateWindowGlass.transmission).toBe(0);
+    materials.dispose();
+  });
+
   it('高保真开关对已创建的玻璃材质原地生效/还原', () => {
     const materials = new BrowserSceneMaterials();
     const lowE = materials.makeLowEGlassMaterial();

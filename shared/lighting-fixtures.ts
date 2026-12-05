@@ -100,8 +100,9 @@ export function buildRenderLightingFixtures(
     }
     // 平面位置（issue #98 S1/S2/S3）：mount 走解析器宿主脸解果（宿主移动灯自动跟随）；
     // 挂墙灯具走解析器墙线解果（与 3D 基础设施/DXF/MEP 同一解算——这 4 盏挂墙起夜灯的
-    // face_offset 都是 -0.06，解果恰在墙中心线上，NightLightGeometry 再叠加半墙厚+灯体
-    // 半厚+缝，与 S3 前「声明 x/z + 渲染偏移」逐位相同）；其余灯具（C 组顶面灯位/绝对
+    // face_offset 都是 -0.06，解果恰在墙中心线上，NightLightGeometry 再叠加按墙解算的
+    // 完成面距离（wallFaceDistance，shared/wall-faces.ts）+灯体半厚+缝，与 S3 前「声明 x/z +
+    // 渲染偏移」逐位相同）；其余灯具（C 组顶面灯位/绝对
     // 基准）仍是「声明 x/z + overrides 偏移」口径，缺 x/z 即 fail-closed，不猜坐标。
     let planeX: number;
     let planeZ: number;
@@ -110,6 +111,8 @@ export function buildRenderLightingFixtures(
     // 允许省略 wall_side（schema refine 只要求 id + offset），丢继承值会让夜灯下游
     // getNightLightMountNormal 抛错。wall 分支不需要它（schema 要求 wall_side 齐备）。
     let resolvedWallSide: RenderLightingFixture['wallSide'];
+    // 模型线到完成面的距离（wall/along_host 分支解算产物，挂墙灯具几何消费；见下）。
+    let wallFaceDistance: number | undefined;
     if (fixture.mount !== undefined) {
       const { placement, diagnostic } = resolvePointPlacementInWalls(fixture, undefined, mountHosts);
       if (!placement || placement.kind !== 'mount') {
@@ -124,6 +127,9 @@ export function buildRenderLightingFixtures(
       }
       planeX = placement.x;
       planeZ = placement.z;
+      // 模型线到 wall_side 完成面的距离（2026-11-29 阶段 1 按墙解算，shared/wall-faces.ts）：
+      // WallLampGeometry / NightLightGeometry 的 wall 分支在此之上追加灯体半厚 + 安装缝。
+      wallFaceDistance = placement.wallFaceDistance;
     } else if (fixture.anchor !== undefined) {
       // 夜灯 + furniture anchor 不支持（issue #98 二阶段 S1 收口）：anchor 只表示相对位置，
       // 不提供安装朝向；夜灯渲染（NightLightGeometry）必需 wallSide 或 furniture_face
@@ -152,6 +158,7 @@ export function buildRenderLightingFixtures(
       planeX = placement.x;
       planeZ = placement.z;
       resolvedWallSide = placement.wallSide;
+      wallFaceDistance = placement.wallFaceDistance;
     } else {
       if (fixture.x === undefined || fixture.z === undefined) {
         throw new Error(`Lighting fixture ${fixture.id} has no electrical x/z: 绝对灯位必须声明坐标`);
@@ -182,6 +189,7 @@ export function buildRenderLightingFixtures(
       ...(fixture.recessed !== undefined ? { recessed: fixture.recessed } : {}),
       ...(fixture.wall !== undefined ? { wallId: fixture.wall } : {}),
       ...(effectiveWallSide !== undefined ? { wallSide: effectiveWallSide } : {}),
+      ...(wallFaceDistance !== undefined ? { wallFaceDistance } : {}),
       ...(fixture.mountAnchor !== undefined ? { mountAnchor: fixture.mountAnchor } : {}),
     };
   });
@@ -233,9 +241,27 @@ export function ceilingMountGapTolerance(point: ElectricalPoint): number {
   return 0.02;
 }
 
+/** 顶装灯的平面宿主面身份：吊顶分区，或上飘窗底板（`type: 'bay_sill'`）。 */
+export interface LightingHostSurface {
+  id: string;
+  type: string;
+  room?: string;
+}
+
 export interface CeilingHost {
-  zone: CeilingZone;
+  zone: LightingHostSurface;
   surfaceY: number;
+}
+
+/**
+ * 上飘窗底板作为顶装灯宿主的最小声明：`sill` = 底面标高（开孔嵌入筒灯的安装完成面），
+ * `outline` = 与 3D 同源的平面轮廓（shared/render/BaySillGeometry.buildBaySillGeometry）。
+ * 上飘窗是结构面、不是吊顶分区（不进吊顶算量），所以不走 ceilingZones，由调用方另行传入。
+ */
+export interface BaySillHostSurface {
+  id: string;
+  sill: number;
+  outline: Array<{ x: number; z: number }>;
 }
 
 /**
@@ -243,13 +269,16 @@ export interface CeilingHost {
  * 调用方回退房间原顶。吊顶分区可以登记在邻室名下却横跨本点平面位置（门厅跨
  * entry_garden/living_dining 过渡带），所以按与渲染吊顶同一份圆角 footprint 判定，
  * 并取最低覆盖面——那是看得见的宿主面。
+ * 传入 `baySills` 时上飘窗底板同样参选（2026-12-05 厨房无主灯：飘窗底开孔嵌灯，
+ * 底面 2.201 低于吊顶 2.50，是灯真正贴的那张面），仍取最低覆盖面。
  */
 export function selectCeilingHost(
   point: { x: number; z: number },
   ceilingZones: CeilingZone[],
   rooms: ResolvedRoom[],
+  baySills: readonly BaySillHostSurface[] = [],
 ): CeilingHost | undefined {
-  const ceilingHosts = ceilingZones.flatMap<CeilingHost>((candidate) => {
+  const zoneHosts = ceilingZones.flatMap<CeilingHost>((candidate) => {
     if (!isSolidCeilingZone(candidate)) return [];
     const footprint = ceilingFootprint(candidate);
     if (!footprint || !pointInFootprint({ x: point.x, z: point.z }, footprint)) return [];
@@ -258,7 +287,11 @@ export function selectCeilingHost(
     const surfaceY = ceilingSurfaceY(candidate, hostRoom.height);
     return surfaceY === undefined ? [] : [{ zone: candidate, surfaceY }];
   });
-  return ceilingHosts.reduce<CeilingHost | undefined>(
+  const bayHosts = baySills.flatMap<CeilingHost>((bay) =>
+    bay.outline.length >= 3 && pointInFootprint({ x: point.x, z: point.z }, bay.outline)
+      ? [{ zone: { id: bay.id, type: 'bay_sill' }, surfaceY: bay.sill }]
+      : []);
+  return [...zoneHosts, ...bayHosts].reduce<CeilingHost | undefined>(
     (lowest, candidate) => !lowest || candidate.surfaceY < lowest.surfaceY ? candidate : lowest,
     undefined,
   );

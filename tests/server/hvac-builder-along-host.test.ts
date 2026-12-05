@@ -10,7 +10,7 @@ import type { ElectricalPoint, HvacDiagram } from '../../shared/types.js';
 // 跑 tests/server/**，test:app 只跑 app/ 内 vitest），故本回归放 tests/server/。
 describe('HvacBuilder along_host electrical ref', () => {
   it('resolves an anchor whose electrical ref is an along_host point', () => {
-    const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const }]]);
+    const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const, thickness: 0.12 }]]);
     const electrical: ElectricalPoint[] = [
       { id: 'sock_ac_host', room: 'living', type: 'socket', wall: 'w_test', wallSide: 'west', along: 2, height: 0.3 },
       { id: 'sock_ac_derived', room: 'living', type: 'socket', wallSide: 'west', along_host: { id: 'sock_ac_host', offset: 0.5 }, height: 0.3 },
@@ -31,7 +31,7 @@ describe('HvacBuilder along_host electrical ref', () => {
   });
 
   it('still surfaces a diagnostic when the along_host ref is broken', () => {
-    const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const }]]);
+    const pointWalls = new Map([['w_test', { segments: [{ x1: 4, z1: 0, x2: 4, z2: 10 }], line_datum: 'centerline' as const, thickness: 0.12 }]]);
     const electrical: ElectricalPoint[] = [
       { id: 'sock_ac_derived', room: 'living', type: 'socket', wallSide: 'west', along_host: { id: 'no_such_point', offset: 0.5 }, height: 0.3 },
     ];

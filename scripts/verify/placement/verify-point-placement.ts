@@ -12,7 +12,7 @@
  * 直接给出，不是 clamp 的必然复读。
  */
 
-import { WALL_THICKNESS } from '../../../shared/furniture-placement.js';
+import { faceDistance, wallFaces, wallSegmentAxis, type LineDatum } from '../../../shared/wall-faces.js';
 import {
   pointPlacementIndex,
   resolvePointPlacementInWalls,
@@ -32,7 +32,9 @@ export type PlacementWall = {
   segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>;
   openings?: PlacementOpening[];
   /** 墙线基准（model-geometry line_datum 透传）：完成面偏移解算用，缺声明即抛错（口径 A）。 */
-  line_datum?: 'centerline';
+  line_datum?: LineDatum;
+  /** 墙厚（米，model-geometry thickness 透传，2026-11-29 阶段 1）：完成面距离按墙解算。 */
+  thickness?: number;
 };
 
 export type PlacementOpening = {
@@ -73,7 +75,7 @@ const EPS = 1e-9;
 const SIDE_AXIS_EPS = 1e-6;
 const WALL_SIDES = new Set(['north', 'south', 'east', 'west']);
 /** 全高洞口（门/垭口/推拉门）：点位不得落入。窗（窗台高）不在此列——面盘高度低于窗台。 */
-const OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door']);
+const OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'pocket_door']);
 const SIDE_VECTORS = {
   north: { x: 0, z: -1 },
   south: { x: 0, z: 1 },
@@ -83,6 +85,33 @@ const SIDE_VECTORS = {
 
 function distance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
+}
+
+/**
+ * 完成面基准距离（米）：模型线到「该点位安装面」的距离，按宿主墙声明独立复算
+ * （2026-11-29 阶段 1，shared/wall-faces.ts faceDistance / wallFaces；不再有全局
+ * 按墙解算的完成面距离，阶段 1 全墙 centerline = 墙厚之半 0.06）。
+ * - centerline（或缺声明但宿主墙是 suppressed 豁免形态）：两面等距 = 墙厚之半；
+ * - face:*：按点位 wall_side 解——缺 wall_side 时侧别正是要推断的量，判不出返回错误文案
+ *   （不许猜）；axis 按墙主线段坐标判（wall-faces.wallSegmentAxis，斜墙段抛错）。
+ * 返回 string = 判不出/声明非法的原因（调用方报 error 显形）。
+ */
+function expectedFaceBase(wall: PlacementWall, item: PlacementItem): number | string {
+  try {
+    const faces = wallFaces(wall);
+    if (wall.line_datum === undefined || wall.line_datum === 'centerline') {
+      return faces.thickness / 2;
+    }
+    if (item.wall_side === undefined) {
+      return `宿主墙 ${wall.id} line_datum=${wall.line_datum} 且点位缺 wall_side：安装面判不出，不许猜`;
+    }
+    const segments = wall.segments?.length
+      ? wall.segments
+      : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+    return faceDistance(wall, item.wall_side, wallSegmentAxis(segments[0]));
+  } catch (error) {
+    return `宿主墙 ${wall.id} 完成面偏移无法解算：${(error as Error).message}（2026-11-06 业主口径 A 起 line_datum 必须显式声明；thickness 除 suppressed 墙外必填；pending #76 裁定前不设默认值）`;
+  }
 }
 
 function wallSideAxis(dx: number, dz: number): 'horizontal' | 'vertical' | undefined {
@@ -139,6 +168,7 @@ export function resolveAlongHostItems(
           ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
           : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }],
         ...(wall.line_datum ? { line_datum: wall.line_datum } : {}),
+        ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
       },
     ]),
   );
@@ -236,10 +266,17 @@ export function checkWallPointPlacements(
         normalSign = Math.sign(expected.x * left.x + expected.z * left.z) || 1;
       } else {
         // 缺 wall_side：按 face_offset 的符号推侧别（完成面在墙线正侧，负偏移穿到另一侧）。
-        // 基准 = 口径 A 纯完成面 WALL_THICKNESS/2（2026-11-07 S2，与点位解算器同口径）——
-        // 不再用 wallFaceOffset()（内含 0.008 漆面/踢脚渲染缝）。
-        const offset = WALL_THICKNESS / 2 + (item.face_offset ?? 0);
-        normalSign = offset < -EPS ? -1 : 1;
+        // 基准 = 按墙解算的完成面距离（2026-11-29 阶段 1，shared/wall-faces.ts）：centerline
+        // 两面等距 = 墙厚之半（阶段 1 = 0.06，与旧 WALL_THICKNESS/2 逐值相同）；face:*
+        // 宿主墙两面距离不同、且侧别正是要推的量——判不出即报 error 显形，不许猜。
+        const base = expectedFaceBase(wall, item);
+        if (typeof base === 'string') {
+          issues.push({ level: 'error', id: item.id, wall: item.wall, message: base });
+          normalSign = 1;
+        } else {
+          const offset = base + (item.face_offset ?? 0);
+          normalSign = offset < -EPS ? -1 : 1;
+        }
       }
       const roomSign = Math.sign((roomCentroid.x - datum.x) * left.x + (roomCentroid.z - datum.z) * left.z);
       if (roomSign !== 0 && normalSign !== roomSign) {
@@ -252,29 +289,32 @@ export function checkWallPointPlacements(
       }
     }
 
-    // 离墙线距离：口径 A 完成面（WALL_THICKNESS/2）+ face_offset 是显式声明，异常值
-    // （如 sock_gbath_robot 的 0.15m）仍要显形——它不是「x/z 与墙线的偏差」，而是点位
-    // 离开完成面的意图量。宿主墙缺 line_datum 由点位解算器 fail-closed 显形（同一口径），
-    // 这里只复核声明本身可解。
-    if (wall.line_datum !== 'centerline') {
-      issues.push({
-        level: 'error',
-        id: item.id,
-        wall: item.wall,
-        message: '宿主墙未声明 line_datum：完成面偏移无法解算（2026-11-06 业主口径 A 起必须显式声明，pending #76 裁定前不设默认值）',
-      });
-    } else {
-      const offset = WALL_THICKNESS / 2 + (item.face_offset ?? 0);
-      // 边界含等于（sock_gbath_robot 的 0.15m 是真实异常值：点站在离完成面 90mm 处，
-      // 迁机器人仓侧面后坐标待定，S2 已按「旧坐标不得用于下单」登记）——显形比容差浮点更重要。
-      if (Math.abs(offset) >= tolerance - EPS) {
+    // 离墙线距离：口径 A 完成面（按墙解算，2026-11-29 阶段 1）+ face_offset 是显式声明，
+    // 异常值（如 sock_gbath_robot 的 0.15m）仍要显形——它不是「x/z 与墙线的偏差」，而是点位
+    // 离开完成面的意图量。宿主墙缺 line_datum/thickness 由 shared/wall-faces.ts fail-closed
+    // 显形（同一口径），这里只复核声明本身可解。
+    {
+      const base = expectedFaceBase(wall, item);
+      if (typeof base === 'string') {
         issues.push({
-          level: 'warning',
+          level: 'error',
           id: item.id,
           wall: item.wall,
-          distance: Math.abs(offset),
-          message: `点位离墙线垂直距离 ${Math.abs(offset).toFixed(2)}m（完成面 ${(WALL_THICKNESS / 2).toFixed(3)}m + face_offset ${(item.face_offset ?? 0).toFixed(3)}m）`,
+          message: base,
         });
+      } else {
+        const offset = base + (item.face_offset ?? 0);
+        // 边界含等于（sock_gbath_robot 的 0.15m 是真实异常值：点站在离完成面 90mm 处，
+        // 迁机器人仓侧面后坐标待定，S2 已按「旧坐标不得用于下单」登记）——显形比容差浮点更重要。
+        if (Math.abs(offset) >= tolerance - EPS) {
+          issues.push({
+            level: 'warning',
+            id: item.id,
+            wall: item.wall,
+            distance: Math.abs(offset),
+            message: `点位离墙线垂直距离 ${Math.abs(offset).toFixed(2)}m（完成面 ${base.toFixed(3)}m + face_offset ${(item.face_offset ?? 0).toFixed(3)}m）`,
+          });
+        }
       }
     }
 

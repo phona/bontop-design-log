@@ -21,10 +21,13 @@ const anchors: Pick<BuildCondensateChainInput, 'hvacAnchors' | 'hvacTerminals' |
 };
 const wardrobe = { type: 'master_north_wall_wardrobe_950', id: 'mb.wardrobe_950', x: 2.45, z: 4.59, rotation: 0, support: { kind: 'floor' as const } };
 const wallRun = { type: 'mb_vanity_pvc_box', id: 'mb.vanity_pvc_box', wall: 'w_mbath_east', wall_side: 'west' as const, along: 2.60, rotation: 270, support: { kind: 'floor' as const } };
-const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number }>>([
-  ['w_mb_east', [{ x1: 4.20, z1: 5.55, x2: 4.20, z2: 9.80 }]],
-  ['w_mbath_east', [{ x1: 2.60, z1: 1.10, x2: 2.60, z2: 4.30 }]],
-  ['w_mbath_south', [{ x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86 }]],
+// 墙段夹具带 thickness/line_datum（2026-11-29 阶段 1）：链的完成面距离按宿主墙声明解算
+// （shared/wall-faces.ts），无声明的墙段 fail-closed 拒解。0.12 + centerline 与旧全局
+// WALL_THICKNESS 口径逐值相同，期望坐标全部不变。
+const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: 'centerline' }>>([
+  ['w_mb_east', [{ x1: 4.20, z1: 5.55, x2: 4.20, z2: 9.80, thickness: 0.12, line_datum: 'centerline' }]],
+  ['w_mbath_east', [{ x1: 2.60, z1: 1.10, x2: 2.60, z2: 4.30, thickness: 0.12, line_datum: 'centerline' }]],
+  ['w_mbath_south', [{ x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86, thickness: 0.12, line_datum: 'centerline' }]],
 ]);
 
 function chainWith(overrides: Partial<BuildCondensateChainInput> = {}) {
@@ -275,9 +278,11 @@ test('buildScene 侧锚点接线：合成 diagram + 穿墙点解出三件，缺�
     ],
   };
   const walls = [
-    { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8 },
-    { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8 },
-    { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8 },
+    // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：挂墙家具的完成面距离按墙声明解算，
+    // 无声明的墙 fail-closed 拒解。0.12 + centerline 与旧全局 WALL_THICKNESS 逐值相同。
+    { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
   ];
   const rooms = [{ id: 'master_bedroom', name: '主卧', x: 2.1, z: 5.55, width: 4.2, depth: 4.25, height: 2.8, type: 'private' as const, boundary_count: 4 }];
   const ok = buildScene({

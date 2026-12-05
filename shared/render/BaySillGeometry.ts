@@ -145,11 +145,31 @@ function orderedSegments(refs: BaySillWallReference[]): BaySillSegment[] {
   return ordered;
 }
 
-export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: ResolvedRoom[], depth: number): BaySillGeometry {
+export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: ResolvedRoom[], depth: number, explicitFrontPath?: readonly BaySillPoint[]): BaySillGeometry {
   if (!(depth > 0) || !Number.isFinite(depth)) throw new Error('bay_sill depth must be positive and finite');
+  // 显式室内前缘（front_path，按对象 opt-in）。仅用于主卧 SW 圆角：西/南飘窗的
+  // 前缘在此收成干净直角，替代 depth>radius 时穿心翻折的径向弧。墙侧边仍由 wallRefs
+  // 解算（外轮廓 R535 圆角一字不动）。未声明的对象走原路径，主卫因此零影响。
+  if (explicitFrontPath) {
+    if (explicitFrontPath.length < 2) throw new Error('bay_sill front_path requires at least 2 points');
+    for (const point of explicitFrontPath) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) throw new Error('bay_sill front_path contains non-finite point');
+    }
+    const source = orderedSegments(refs);
+    const frontPath = explicitFrontPath.map((point) => ({ ...point }));
+    const wallPath = source.map((segment) => ({ x: segment.x1, z: segment.z1 }));
+    const last = source.at(-1)!;
+    if (Math.hypot(last.x2 - wallPath.at(-1)!.x, last.z2 - wallPath.at(-1)!.z) > CONTINUITY_EPSILON) wallPath.push({ x: last.x2, z: last.z2 });
+    // 反转副本而非原地 reverse：wallPath 要保持墙线顺序，computePaintSillScope 靠
+    // wallPath[0]↔frontPath[0] 与 frontPath.at(-1)↔wallPath.at(-1) 取两端端面。
+    const wallPathReversed = [...wallPath].reverse();
+    const outline = [...frontPath, ...wallPathReversed];
+    if (outline.length < 4 || Math.abs(outline.reduce((sum, p, i) => { const q = outline[(i + 1) % outline.length]; return sum + p.x * q.z - q.x * p.z; }, 0)) < 1e-9) throw new Error('bay_sill front_path produced a degenerate footprint');
+    return { outline, segments: source, frontPath, wallPath };
+  }
   const source = orderedSegments(refs);
   // 上飘窗收敛到户型内部：窗台/窗带位于幕墙内侧，从墙线向所属房间一侧延伸 depth，
-  // 绝不凸出建筑外轮廓（依据 survey/neighbor_ys01 原始结构图与 DEC-035；
+  // 绝不凸出建筑外轮廓（依据自家原始结构图 survey/doujia-701-20261130/ 的飘窗边线与 DEC-035；
   // "x<1.1 为飘窗不可站"等室内设计决策也以室内条带语义为准）。
   const prepared: Segment[] = source.map((segment) => {
     const inwardSide = sideForSegment(segment, rooms);

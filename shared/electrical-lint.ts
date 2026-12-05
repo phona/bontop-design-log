@@ -5,9 +5,12 @@ import type {
   FurnishingsYaml,
   ResolvedLayout,
 } from './types.js';
-import { pointPlacementIndex, resolvePointPlacementInWalls } from './point-placement.js';
+import * as THREE from 'three';
+import { pointPlacementIndex, resolvePointPlacementInWalls, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacement } from './point-placement.js';
 import { buildPlacementIndexes } from './placement-indexes.js';
 import { derivePointCircuits } from './point-circuits.js';
+import { doorSwingGeometry, doorSwingObbs } from './penetration/envelopes.js';
+import { satOverlap, type Obb } from './penetration/obb.js';
 
 const LIGHT_TYPES = new Set(['ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']);
 const PANEL_TYPES = new Set(['strong_panel', 'weak_panel']);
@@ -51,6 +54,61 @@ function distanceToSegment(point: { x: number; z: number }, segment: { x1: numbe
   if (lengthSquared <= 1e-12) return Math.hypot(point.x - segment.x1, point.z - segment.z1);
   const t = Math.max(0, Math.min(1, ((point.x - segment.x1) * dx + (point.z - segment.z1) * dz) / lengthSquared));
   return Math.hypot(point.x - (segment.x1 + t * dx), point.z - (segment.z1 + t * dz));
+}
+
+// 86 面板与门扇扫掠是跨对象关系：点位自己守不住“门打开会不会挡住它”，
+// 因此由电气 lint 统一执法。几何沿用 3D 的薄板惯例与门扇单一实现，避免
+// “图上看着在墙上、实际门一开就盖住”的静默失效（2026-12-03 儿童房 review）。
+const DOOR_SWEEP_PANEL_TYPES = new Set(['socket', 'switch', 'switch_2way', 'ac_controller']);
+const DOOR_SWEEP_WEDGES = 36;
+const PANEL_HALF_WIDTH = 0.043;
+const PANEL_HALF_HEIGHT = 0.043;
+const PANEL_HALF_DEPTH = 0.010;
+
+function electricalPanelObb(point: ElectricalPoint, placement: PointPlacement): Obb | null {
+  if (typeof point.height !== 'number' || !Number.isFinite(point.height)) return null;
+  if (placement.kind === 'wall') {
+    // 与 InfrastructureBuilder.placeModel 同一薄板口径：完成面 + 墙缝 + 半件厚。
+    const offset = placement.wallFaceDistance + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS;
+    return {
+      center: new THREE.Vector3(
+        placement.datum.x + placement.normal.x * offset,
+        point.height,
+        placement.datum.z + placement.normal.z * offset,
+      ),
+      axes: [
+        new THREE.Vector3(placement.normal.z, 0, -placement.normal.x),
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(placement.normal.x, 0, placement.normal.z),
+      ],
+      half: [PANEL_HALF_WIDTH, PANEL_HALF_HEIGHT, PANEL_HALF_DEPTH],
+    };
+  }
+  if (placement.kind === 'absolute') {
+    return {
+      center: new THREE.Vector3(placement.x, point.height, placement.z),
+      axes: [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)],
+      half: [PANEL_HALF_WIDTH, PANEL_HALF_HEIGHT, PANEL_HALF_DEPTH],
+    };
+  }
+  if (placement.kind === 'mount') {
+    // 与 InfrastructureBuilder 的柜面薄件分支一致：脸面 + surface_gap + 半件厚。
+    const offset = (placement.surfaceGap ?? POINT_WALL_GAP) + POINT_FIXTURE_HALF_THICKNESS;
+    return {
+      center: new THREE.Vector3(
+        placement.x + placement.normal.x * offset,
+        point.height,
+        placement.z + placement.normal.z * offset,
+      ),
+      axes: [
+        new THREE.Vector3(placement.normal.z, 0, -placement.normal.x),
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(placement.normal.x, 0, placement.normal.z),
+      ],
+      half: [PANEL_HALF_WIDTH, PANEL_HALF_HEIGHT, PANEL_HALF_DEPTH],
+    };
+  }
+  return null;
 }
 
 export interface ElectricalLintContext {
@@ -150,9 +208,10 @@ export function lintElectricalTopology(
   const tvSocket = pointMap.get('sock_living_tv');
   // #238 Codex major：低柜不得只按声明 x/z 找——Tier 2 起 tv_wall_low 锚 ld.tv_65、无声明坐标，
   // 带 x/z 条件会把关系锚低柜排除出本检查（静默死亡）。位置在下面经共享解算取。
+  // 2026-12-04：西墙北段也复用 tv_wall_low 配方，必须按稳定 ID 指名南段电视柜，不能取第一个同 type 实例。
   const tvCabinet = Object.values(context.furnishings ?? {})
     .flat()
-    .find((item) => item.type === 'tv_wall_low');
+    .find((item) => item.id === 'ld.tv_wall_low');
   // (e) 防生活阳台式复发：ceiling_light 预算行（count>0，缺省=1）所在房间必须有至少一个照明类点位。
   const roomsWithCeilingLightBudget = new Set<string>();
   for (const [roomId, items] of Object.entries(context.furnishings ?? {})) {
@@ -191,6 +250,29 @@ export function lintElectricalTopology(
     if (placement) return { x: placement.x, z: placement.z };
     return typeof point.x === 'number' && typeof point.z === 'number' ? { x: point.x, z: point.z } : undefined;
   };
+  if (context.layout) {
+    const swings = context.layout.walls.flatMap((wall) => (wall.openings ?? []).flatMap((opening) => {
+      const geometry = doorSwingGeometry(wall, opening, context.layout!.rooms);
+      return geometry ? [{ opening, geometry, boxes: doorSwingObbs(geometry, DOOR_SWEEP_WEDGES) }] : [];
+    }));
+    for (const point of points) {
+      if (!DOOR_SWEEP_PANEL_TYPES.has(point.type)) continue;
+      const { placement } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
+      if (!placement) continue;
+      const panel = electricalPanelObb(point, placement);
+      if (!panel) continue;
+      for (const swing of swings) {
+        if (panel.center.y + panel.half[1] < swing.geometry.sill
+          || panel.center.y - panel.half[1] > swing.geometry.sill + swing.geometry.height) continue;
+        const hit = swing.boxes.map((box) => satOverlap(panel, box)).find((overlap) => overlap !== null);
+        if (!hit) continue;
+        issue('error', 'electrical_panel_door_swing_collision',
+          `Electrical panel ${point.id} (${point.type}, ${point.room}) at (${panel.center.x.toFixed(3)},${panel.center.z.toFixed(3)}) intersects door ${swing.opening.id} swing by ${(hit.depth * 1000).toFixed(1)}mm; move the panel outside the leaf sweep`,
+          point.id);
+        break;
+      }
+    }
+  }
   // tv 插座 ↔ tv_wall_low 低柜 ≤1.5m（与 config/verify-rules.yaml 的 tv_socket_to_stand 同口径，
   // 两条门禁各自显形）。平面坐标走单一解算（issue #98 S3：tv 插座是沿墙点位，不再声明绝对 x/z）。
   // 低柜位置：绝对声明优先；关系锚家具（Tier 2 起 tv_wall_low 锚 ld.tv_65）取共享解算的宿主位置

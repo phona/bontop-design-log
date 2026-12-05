@@ -72,6 +72,11 @@ const WallRunSchema = z
     type: z.literal('wall_run'),
     points: z.array(PointSchema).min(2),
     height: z.number().positive().default(3.0),
+    // 厚度与线别（2026-11-29 阶段 1，与 model-geometry 墙一视同仁）：wall_run 是实体墙，
+    // thickness（米，> 0）与 line_datum 必填——缺声明 schema 直接拒绝，解析层不兜底。
+    // 轴线对齐校验（face:* 只能在轴对齐段上）由消费方经 shared/wall-faces.ts 在解算时执行。
+    thickness: z.number().finite().positive(),
+    line_datum: z.enum(['centerline', 'face:north', 'face:south', 'face:east', 'face:west']),
   })
   .strict();
 
@@ -196,6 +201,48 @@ const SlidingDoorRunSchema = z
   })
   .strict();
 
+// 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side 声明口袋所在端：
+// 'start' = points[0] 端（厨房门：西端，冰箱一侧），'end' = points[1] 端。
+// 渲染与穿透包络按 pocket_side 决定开态叠收方向（与 sliding_door_run 的东端叠收相反）。
+const PocketDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('pocket_door_run'),
+    points: z.array(PointSchema).min(2),
+    height: z.number().positive().default(2.1),
+    panels: z.number().int().min(2).default(3),
+    open: z.boolean().default(true),
+    pocket_side: z.enum(['start', 'end']),
+    conceal_track: z.boolean().optional(),
+  })
+  .strict();
+
+// 单扇实心吊轨口袋门（2026-12-03）：与多扇长虹玻璃 pocket_door_run 分型，
+// 避免把实心卫生间门误套进厨房玻璃门的渲染/碰撞语义。
+const SinglePocketDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    opening_id: z.string().min(1),
+    type: z.literal('single_pocket_door_run'),
+    points: z.array(PointSchema).min(2),
+    height: z.number().positive(),
+    open: z.boolean().default(true),
+    pocket_side: z.enum(['start', 'end']),
+    mount_side: z.enum(['north', 'south', 'east', 'west']),
+    leaf_thickness: z.number().positive(),
+    casing_depth: z.number().positive(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((door) => door.casing_depth > door.leaf_thickness, {
+    message: 'single_pocket_door_run casing_depth must be greater than leaf_thickness',
+  })
+  .refine((door) => !['likely', 'inferred', 'pending', 'undeclared'].includes(door.status ?? 'inferred') || door.blocker !== undefined, {
+    message: 'single_pocket_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
+  });
+
 const FrostedPrivacySchema = z
   .object({
     id: z.string().min(1),
@@ -246,6 +293,9 @@ const BaySillSchema = z
     depth: z.number().positive(),
     sill: z.number().min(0),
     height: z.number().positive(),
+    // 显式室内前缘（主卧 SW 圆角 opt-in）：墙侧边仍由 wallRefs 解算，外轮廓圆角不动。
+    // 只给需要把前缘收成直角的对象声明；未声明者（含主卫）走原径向偏移路径。
+    front_path: z.array(PointSchema).min(2).optional(),
     // 沿墙区间（自 from 端累计）。仅当飘窗/窗带落在**有涂装声明的实体墙**上时才必须写：
     // 涂装范围按实扣窗洞需要它定位；缺了会被 shared/paint-scope.ts 记 warning 而不是静默少扣。
     along: z.tuple([z.number().nonnegative(), z.number().positive()]).optional(),
@@ -257,6 +307,9 @@ const BaySillSchema = z
   .strict()
   .refine(d => d.points || d.wall || (d.walls && d.walls.length > 0), {
     message: 'Must specify points, wall, or walls',
+  })
+  .refine(d => !d.front_path || d.wall || (d.walls && d.walls.length > 0), {
+    message: 'front_path requires wall or walls for topology and finish ownership',
   });
 
 const RailingRunSchema = z
@@ -354,6 +407,114 @@ const PipeBoxSchema = z
       'pipe_box status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker（卡在谁/何时解锁/何时反转），不许留空后由视图合成',
   });
 
+// 墙面找平/填平层（2026-12-05）：客厅西墙100mm厚度台阶的完成面补层。
+// 宿主墙/房间侧/沿墙区间是唯一定位来源；bottom 为底标高，height 为顶标高（不是带高）。
+// 这是饰面，不进碰撞墙表；inferred/pending/undeclared 必须带 blocker。
+const WallFillSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('wall_fill'),
+    wall: z.string().min(1),
+    room: z.string().min(1),
+    wall_side: z.enum(['north', 'south', 'east', 'west']),
+    along: z.tuple([z.number().nonnegative(), z.number().positive()]),
+    bottom: z.number().nonnegative(),
+    height: z.number().positive(),
+    thickness: z.number().positive(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((fill) => fill.height > fill.bottom, {
+    message: 'wall_fill height（顶标高）必须高于 bottom',
+  })
+  .refine((fill) => fill.thickness > 0, {
+    message: 'wall_fill thickness 必须 > 0',
+  })
+  .refine((fill) => {
+    const required = fill.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(fill.status);
+    return !required || fill.blocker !== undefined;
+  }, {
+    message: 'wall_fill status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
+// 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
+// 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量。墙面必须命名宿主墙
+// （top 缺省取各墙自身高度），顶面只认房间、不命名墙；inferred/pending/
+// undeclared 必须带 blocker。
+const SurfaceStripSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('surface_strip'),
+    room: z.string().min(1),
+    surface: z.enum(['wall', 'ceiling']),
+    walls: z.array(z.string().min(1)).min(1).optional(),
+    work: z.enum(['strip_waterproof', 'strip_putty', 'strip_paint_tile']),
+    bottom: z.number().nonnegative().optional(),
+    top: z.number().positive().optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((strip) => strip.surface === 'ceiling' || (strip.walls !== undefined && strip.walls.length > 0), {
+    message: 'surface_strip 墙面必须命名宿主墙 walls',
+  })
+  .refine((strip) => strip.surface === 'wall' || strip.walls === undefined, {
+    message: 'surface_strip 顶面不命名墙 walls',
+  })
+  .refine((strip) => strip.top === undefined || strip.bottom === undefined || strip.top > strip.bottom, {
+    message: 'surface_strip top 必须高于 bottom',
+  })
+  .refine((strip) => {
+    const required = strip.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(strip.status);
+    return !required || strip.blocker !== undefined;
+  }, {
+    message: 'surface_strip status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
+// 待拆门体（2026-12-05）：开发商原始门体。模型里只有新装成品门（door_leaf_*），
+// 原始门体无几何声明——层里只出拆除规格、几何进 missing，不编坐标。
+const DemoDoorSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('demo_door'),
+    door: z.string().min(1),
+    room: z.string().min(1).optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((item) => {
+    const required = item.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(item.status);
+    return !required || item.blocker !== undefined;
+  }, {
+    message: 'demo_door status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
+// 待拆栏杆（2026-12-05）：带玻璃外墙一圈栏杆中模型未建模的部分。已建模的两处
+// railing_run 不拆（2026-12-05 用户定：生活阳台与入户花园栏杆保留），层不染红；
+// 其余无几何声明——层里只出拆除规格、几何进 missing。
+const DemoRailingSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('demo_railing'),
+    scope: z.string().min(1),
+    room: z.string().min(1).optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((item) => {
+    const required = item.status === undefined || ['pending', 'undeclared', 'inferred', 'likely'].includes(item.status);
+    return !required || item.blocker !== undefined;
+  }, {
+    message: 'demo_railing status 为 pending/undeclared/inferred/likely 或缺省时必须声明 blocker',
+  });
+
 const OverlaySchema = z
   .object({
     version: z.literal(1),
@@ -365,12 +526,18 @@ const OverlaySchema = z
           SkirtingRegionSchema,
           ShowerScreenSchema,
           SlidingDoorRunSchema,
+          PocketDoorRunSchema,
+          SinglePocketDoorRunSchema,
           FrostedPrivacySchema,
           FloorRegionSchema,
           BaySillSchema,
           RailingRunSchema,
           CurtainSchema,
           PipeBoxSchema,
+          WallFillSchema,
+          SurfaceStripSchema,
+          DemoDoorSchema,
+          DemoRailingSchema,
         ])
       )
       .default([]),
@@ -580,7 +747,9 @@ export function mergeSceneElements(
   const kept: SceneElement[] = [];
   walls.forEach((w, i) => {
     if (!isWallSuppressed(w)) {
-      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
+      // thickness/line_datum 同路透传（2026-11-29 阶段 1）：场景墙元素必须携带厚度与线别，
+      // 否则 3D 墙盒/碰撞 AABB/俯瞰 bounds 的按墙解算（shared/wall-faces.ts）拿不到声明。
+      kept.push({ type: 'wall', id: w.id ?? `wall:seg:${i}`, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, ...(w.thickness !== undefined ? { thickness: w.thickness } : {}), ...(w.segments ? { segments: w.segments } : {}), ...(w.openings ? { openings: w.openings } : {}), ...(w.finish ? { finish: w.finish } : {}), ...(w.line_datum ? { line_datum: w.line_datum } : {}), ...(w.structure ? { structure: w.structure, structure_status: w.structure_status } : {}), ...(w.demolish ? { demolish: true } : {}), ...(w.rooms?.length ? { rooms: w.rooms } : {}) });
     }
   });
 

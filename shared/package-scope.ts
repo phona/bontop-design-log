@@ -326,9 +326,9 @@ export function buildObjectPackageIndex(
     const packageId = link.budget_ref?.id;
     if (!packageId) continue;
     const {roomIds, objectIds, pointIds, projectScope} = resolvePackageScope(link, project);
-    // 全项目范围的包（PKG-000/005/010/142/170 等）不占反查——否则点任何对象
-    // 都跳它，噪声淹没真实归属
-    if (projectScope) continue;
+    // 全项目范围包默认不占反查；但若同一 link 还声明了显式 ids/room_ids，
+    // 这些具体对象仍应可反查（2026-12-03 口袋门组合柜：furnishings all + overlay id）。
+    if (projectScope && roomIds.length === 0 && objectIds.length === 0) continue;
     // 点位也进索引：点电气/给排水对象的拾取链路（batchUserData 桥接）是通的，
     // 能反查归属包；高亮侧同样消费这批 id（第三步已落地，见 pointIds 注释）。
     for (const id of [...roomIds, ...objectIds, ...pointIds]) {

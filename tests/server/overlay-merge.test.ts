@@ -352,16 +352,22 @@ elements:
     assert.equal(door, undefined);
   });
 
-  it('loads the guest bath shower screen declaration from the real overlay', () => {
-    const overlay = parseOverlayFiles();
-    const screen = overlay.elements.find((element) => element.id === 'shower_screen_gbath');
-    assert.equal(screen?.type, 'shower_screen');
-    if (screen?.type === 'shower_screen') {
-      assert.deepEqual(screen.points, [{ x: 7.10, z: 2.80 }, { x: 6.30, z: 2.80 }]);
-      assert.equal(screen.height, 1.95);
-      assert.equal(screen.sill, 0);
-    }
+  it('entry garden railing covers the north and west edges as one continuous run', () => {
+    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const elements = mergeSceneElements(layout.walls as WallSegment[], parseOverlayFiles());
+    const railing = elements.find((element) => element.id === 'entry_garden_nw_railing');
+    assert.ok(railing && railing.type === 'railing_run');
+    if (railing?.type !== 'railing_run') return;
+    assert.equal(railing.height, 1.0);
+    assert.deepEqual(railing.points, [
+      { x: 15.5555, z: -1.315 },
+      { x: 11.5105, z: -1.315 },
+      { x: 11.5105, z: 2.155 },
+    ]);
+    assert.ok(!elements.some((element) => element.type === 'wall'
+      && (element.id === 'w_ent_north_railing' || element.id === 'w_ent_west_railing')));
   });
+
 
   it('accepts floor_region and bay_sill in overlay', () => {
     const cfg = parseOverlay(`
@@ -424,58 +430,8 @@ describe('resolveWallRef', () => {
     assert.throws(() => resolveWallRef('w999', walls), /Unknown wall id: w999/);
   });
 
-  it('keeps the northwest round corner curtain on the arc and recess walls only', () => {
-    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-    const overlay = parseOverlayFiles();
-    const elements = mergeSceneElements(layout.walls, overlay);
-    const westCurtain = elements.find((element) => element.id === 'west_curtain');
-    assert.equal(westCurtain?.type, 'curtain_run');
-    if (westCurtain?.type === 'curtain_run') {
-      assert.equal(westCurtain.parts?.length, 6);
-      assert.ok(!westCurtain.parts?.some((part) => part.id === 'w_west_top'));
-      assert.equal(westCurtain.parts?.find((part) => part.id === 'w_mb_south')?.wallRefs[0], 'w_mb_south');
-      assert.ok(westCurtain.parts?.find((part) => part.id === 'w_mb_south')?.points.some((point) => point.radius !== undefined));
-    }
 
-    const northwestCurtain = elements.find((element) => element.id === 'north_recess_curtain');
-    assert.equal(northwestCurtain?.type, 'curtain_run');
-    if (northwestCurtain?.type === 'curtain_run') {
-      assert.equal(northwestCurtain.parts, undefined);
-      // 2026-09-17：西北角即圆角（w_west_top 已从 model-geometry 删除），本 run 从弧切点 (0,2.10) 起，不含折返
-      assert.deepEqual(northwestCurtain.points[0], { x: 0, z: 2.1 });
-      assert.ok(northwestCurtain.points.some((point) => point.radius === 1 && point.cx === 1 && point.cz === 2.1));
-      assert.deepEqual(northwestCurtain.points.at(-1), { x: 5.6, z: 1.1 });
-    }
-  });
 
-  it('preserves the v_vrv_n arc and ownership across the real railing refs', () => {
-    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-    const overlay = parseOverlayFiles();
-    const elements = mergeSceneElements(layout.walls, overlay);
-    const railing = elements.find((element) => element.id === 'vrv_nw_railing');
-    assert.equal(railing?.type, 'railing_run');
-    assert.ok(railing && railing.points.some((point) => point.radius === 1 && point.cx === 6.6 && point.cz === 1));
-    assert.deepEqual(railing?.points.at(-1), { x: 7.2, z: 0 });
-
-    const bay = elements.find((element) => element.id === 'master_bath_west_bay');
-    assert.equal(bay?.type, 'bay_sill');
-    assert.ok(bay && bay.wallRefs?.every((ref) => ref.segments.every((segment) => segment.wallId === ref.wallId)));
-    assert.deepEqual(bay && bay.type === 'bay_sill' ? bay.wallRefs?.map((ref) => ref.wallId) : undefined, ['w_west_ap', 'w_bath_north']);
-    const refs = bay && bay.type === 'bay_sill' ? bay.wallRefs! : [];
-    assert.equal(refs[0]?.segments.length, 0);
-    assert.equal(refs[1]?.segments.filter((segment) => segment.kind === 'arc').length, 16);
-    assert.equal(refs[1]?.segments.at(-1)?.kind, 'line');
-    assert.equal(refs[1]?.segments[0].x1, 0);
-    assert.equal(refs[1]?.segments[0].z1, 2.1);
-  });
-
-  it('keeps the entry garden railing as a plain two-point line', () => {
-    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-    const overlay = parseOverlayFiles();
-    const elements = mergeSceneElements(layout.walls, overlay);
-    const railing = elements.find((element) => element.id === 'entry_garden_north_railing');
-    assert.deepEqual(railing && railing.type === 'railing_run' ? railing.points : undefined, [{ x: 15.25, z: 0 }, { x: 10.8, z: 0 }]);
-  });
 });
 
 describe('parseOverlay sliding_door_run (DEC-022)', () => {
@@ -504,5 +460,51 @@ elements:
 `),
       /points/
     );
+  });
+
+  it('accepts a single solid pocket door with blocker', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: mbath_single_pocket_door
+    type: single_pocket_door_run
+    opening_id: d_mbath
+    points: [{x: 1.1604, z: 2.055}, {x: 1.9504, z: 2.055}]
+    height: 2.45
+    pocket_side: start
+    mount_side: south
+    leaf_thickness: 0.04
+    casing_depth: 0.10
+    status: inferred
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家]
+      trigger: 厂家节点
+      reverses_if: 尺寸不符时重算
+      rationale: 厂家尺寸待核
+`);
+    const el = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'single_pocket_door_run' }>;
+    assert.equal(el.type, 'single_pocket_door_run');
+    assert.equal(el.open, true);
+    assert.equal(el.pocket_side, 'start');
+    assert.equal(el.mount_side, 'south');
+  });
+
+  it('rejects single pocket door without blocker or with invalid casing depth', () => {
+    const base = `
+version: 1
+elements:
+  - id: d
+    type: single_pocket_door_run
+    opening_id: d_pocket
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.2
+    pocket_side: start
+    mount_side: south
+    leaf_thickness: 0.04
+    casing_depth: 0.10
+`;
+    assert.throws(() => parseOverlay(base), /blocker/);
+    assert.throws(() => parseOverlay(`${base}    status: confirmed\n`.replace('casing_depth: 0.10', 'casing_depth: 0.03')), /casing_depth/);
   });
 });

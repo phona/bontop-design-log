@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { CollisionDetector } from './CollisionDetector.js';
 import type { WallSegment } from '@shared/types';
 
+// 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：碰撞 AABB 半厚按墙声明解算
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 下盒逐值不变。
 const simpleWalls: WallSegment[] = [
-  { id: 'north', x1: -2, z1: -2, x2: 2, z2: -2 },
-  { id: 'south', x1: 2, z1: 2, x2: -2, z2: 2 },
-  { id: 'east', x1: 2, z1: -2, x2: 2, z2: 2 },
-  { id: 'west', x1: -2, z1: 2, x2: -2, z2: -2 },
+  { id: 'north', x1: -2, z1: -2, x2: 2, z2: -2, thickness: 0.12, line_datum: 'centerline' },
+  { id: 'south', x1: 2, z1: 2, x2: -2, z2: 2, thickness: 0.12, line_datum: 'centerline' },
+  { id: 'east', x1: 2, z1: -2, x2: 2, z2: 2, thickness: 0.12, line_datum: 'centerline' },
+  { id: 'west', x1: -2, z1: 2, x2: -2, z2: -2, thickness: 0.12, line_datum: 'centerline' },
 ];
 
 describe('CollisionDetector', () => {
@@ -56,7 +58,7 @@ describe('CollisionDetector', () => {
 
   it('creates gap in wall for door opening', () => {
     const wallWithDoor: WallSegment[] = [
-      { id: 'north', x1: -2, z1: -2, x2: 2, z2: -2, openings: [
+      { id: 'north', x1: -2, z1: -2, x2: 2, z2: -2,  thickness: 0.12, line_datum: 'centerline', openings: [
         { id: 'd1', type: 'door', x: 0, z: -2, width: 1.0, height: 2.1 },
       ]},
     ];
@@ -76,8 +78,8 @@ describe('CollisionDetector', () => {
   describe('curtain_run collision segments', () => {
     it('blocks movement through multi-segment curtain wall', () => {
       const curtainWalls: WallSegment[] = [
-        { id: 'cr:col:0', x1: 7.2, z1: 9.8, x2: 13.4, z2: 9.8 },
-        { id: 'cr:col:1', x1: 13.4, z1: 9.8, x2: 16.4, z2: 9.8 },
+        { id: 'cr:col:0', x1: 7.2, z1: 9.8, x2: 13.4, z2: 9.8 , thickness: 0.12, line_datum: 'centerline' },
+        { id: 'cr:col:1', x1: 13.4, z1: 9.8, x2: 16.4, z2: 9.8 , thickness: 0.12, line_datum: 'centerline' },
       ];
       const cd = new CollisionDetector(curtainWalls);
       const result = cd.tryMove({ x: 10, y: 1.7, z: 9.4 }, { x: 10, y: 1.7, z: 9.9 });
@@ -86,8 +88,8 @@ describe('CollisionDetector', () => {
 
     it('each curtain segment produces an AABB', () => {
       const curtainWalls: WallSegment[] = [
-        { id: 'c:0', x1: 0, z1: 5, x2: 3, z2: 5 },
-        { id: 'c:1', x1: 3, z1: 5, x2: 3, z2: 8 },
+        { id: 'c:0', x1: 0, z1: 5, x2: 3, z2: 5 , thickness: 0.12, line_datum: 'centerline' },
+        { id: 'c:1', x1: 3, z1: 5, x2: 3, z2: 8 , thickness: 0.12, line_datum: 'centerline' },
       ];
       const cd = new CollisionDetector(curtainWalls);
       expect(cd.getWalls().length).toBe(2);
@@ -95,7 +97,7 @@ describe('CollisionDetector', () => {
 
     it('allows movement parallel to curtain wall', () => {
       const curtainWalls: WallSegment[] = [
-        { id: 'c:0', x1: 7.2, z1: 9.8, x2: 16.4, z2: 9.8 },
+        { id: 'c:0', x1: 7.2, z1: 9.8, x2: 16.4, z2: 9.8 , thickness: 0.12, line_datum: 'centerline' },
       ];
       const cd = new CollisionDetector(curtainWalls);
       const result = cd.tryMove({ x: 8, y: 1.7, z: 9.4 }, { x: 12, y: 1.7, z: 9.4 });
@@ -107,7 +109,7 @@ describe('CollisionDetector', () => {
   describe('narrow door passability', () => {
     it('lets a centered capsule walk straight through a 0.7m door', () => {
       const wallWithNarrowDoor: WallSegment[] = [
-        { id: 'south', x1: -2, z1: 2, x2: 2, z2: 2, openings: [
+        { id: 'south', x1: -2, z1: 2, x2: 2, z2: 2,  thickness: 0.12, line_datum: 'centerline', openings: [
           { id: 'd_narrow', type: 'door', x: 0, z: 2, width: 0.7, height: 2.1 },
         ]},
       ];
@@ -121,7 +123,7 @@ describe('CollisionDetector', () => {
 
     it('does not erode the door gap with longitudinal wall expansion', () => {
       const wallWithNarrowDoor: WallSegment[] = [
-        { id: 'south', x1: -2, z1: 2, x2: 2, z2: 2, openings: [
+        { id: 'south', x1: -2, z1: 2, x2: 2, z2: 2,  thickness: 0.12, line_datum: 'centerline', openings: [
           { id: 'd_narrow', type: 'door', x: 0, z: 2, width: 0.7, height: 2.1 },
         ]},
       ];

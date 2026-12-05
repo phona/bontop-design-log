@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { HvacAnchor, HvacTerminal, ProjectRenderFactsProjection, Vec3 } from '../types.js';
 import { buildHvacEntityDescriptors, type HvacBuilderSources, type HvacEntityDescriptor } from './HvacBuilder.js';
+import { hvacDirectionRotation } from '../hvac-outdoor.js';
 
 const STATUS_COLOR: Record<HvacAnchor['status'], number> = {
   confirmed: 0x38bdf8,
@@ -33,15 +34,20 @@ function metadata(object: THREE.Object3D, type: 'hvac_equipment' | 'hvac_termina
     reason: descriptor.source.reason,
     status: descriptor.status,
     system: descriptor.system,
+    ...(descriptor.dimensions ? { dimensions: descriptor.dimensions } : {}),
+    ...(descriptor.direction !== undefined ? { direction: descriptor.direction } : {}),
+    ...(descriptor.bottom_y !== undefined ? { bottom_y: descriptor.bottom_y } : {}),
     ...extra,
   };
 }
 
-function buildAnchorGeometry(anchor: HvacAnchor): THREE.Mesh {
+function buildAnchorGeometry(descriptor: HvacEntityDescriptor): THREE.Mesh {
+  const anchor = descriptor.source as HvacAnchor;
   const isOutdoor = anchor.ref?.source === 'outdoor';
   const isIndoor = anchor.ref?.source === 'ceiling';
+  if (isOutdoor && !descriptor.dimensions) throw new Error(`hvac outdoor ${descriptor.objectId}: 缺少声明尺寸，禁止写死包络`);
   const geometry = isOutdoor
-    ? new THREE.BoxGeometry(0.9, 0.7, 0.335)
+    ? new THREE.BoxGeometry(descriptor.dimensions!.width, descriptor.dimensions!.height, descriptor.dimensions!.depth)
     : isIndoor
       ? new THREE.BoxGeometry(0.8, 0.12, 0.5)
       : new THREE.BoxGeometry(0.12, 0.12, 0.12);
@@ -164,9 +170,10 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
 
 function addDescriptor(root: THREE.Group, descriptor: HvacEntityDescriptor, index: HvacEntityIndex): void {
   const object = descriptor.kind === 'anchor'
-    ? buildAnchorGeometry(descriptor.source as HvacAnchor)
+    ? buildAnchorGeometry(descriptor)
     : buildTerminalGeometry(descriptor.source as HvacTerminal);
   object.position.set(descriptor.position.x, descriptor.position.y, descriptor.position.z);
+  if (descriptor.direction !== undefined) object.rotation.y = hvacDirectionRotation(descriptor.direction);
   const source = descriptor.source as HvacTerminal;
   const anchor = descriptor.source as HvacAnchor;
   metadata(object, descriptor.kind === 'anchor' ? 'hvac_equipment' : 'hvac_terminal', descriptor, descriptor.kind === 'terminal'

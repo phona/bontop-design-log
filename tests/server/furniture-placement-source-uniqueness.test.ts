@@ -10,7 +10,9 @@ import { resolveFurniturePlacement, type PlacementItem, type WallLike } from '..
 
 // 手抄 config/layout/model-geometry.yaml 的 w_gbath_east_open_vanity（与
 // gbath-wall-datum.test.ts 的 WALLS 同源；本测试只关心来源互斥，不重复几何一致性断言）。
-const VANITY_WALL: WallLike = { x1: 7.2, z1: 3.55, x2: 7.2, z2: 4.3 };
+// 墙段夹具带 thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按墙声明解完成面距离
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 与旧全局口径同值。
+const VANITY_WALL: WallLike = { x1: 7.2, z1: 3.55, x2: 7.2, z2: 4.3, thickness: 0.12, line_datum: 'centerline' };
 const SEGMENTS = new Map([['w_gbath_east_open_vanity', [VANITY_WALL]]]);
 
 /** 已迁移形态的典型条目（guest_bath 镜柜，无 x/z）。 */

@@ -73,12 +73,16 @@ tolerance_profiles:
 # 新增放置类型必须在此登记，禁止由代码按字符串名推断角色。
 furniture_profiles:
   # ── built_in_casework：固定安装 / 嵌墙 / 通顶定制（衣柜、橱柜、台面、浴室柜、护墙板类）──
+  cabinet_base: { profile: built_in_casework }
+  bath_side_cabinet: { profile: built_in_casework }
   entry_half_height_cabinet: { profile: built_in_casework }
   heated_towel_rack: { profile: built_in_casework }
   kitchen_cabinet_run: { profile: built_in_casework }
   kitchen_countertop_bridge: { profile: built_in_casework }
+  pocket_door_appliance_cabinet: { profile: built_in_casework }
   mb_full_height_cabinet: { profile: built_in_casework }
   mb_washbasin_cabinet: { profile: built_in_casework }
+  master_north_wall_wardrobe_950: { profile: built_in_casework }
   mirror_cabinet_gbath: { profile: built_in_casework }
   study_seasonal_wardrobe_wall: { profile: built_in_casework }
   vanity: { profile: built_in_casework }
@@ -95,12 +99,14 @@ furniture_profiles:
   desk: { profile: freestanding }
   dining_chair: { profile: freestanding }
   dining_table: { profile: freestanding }
+  dining_table_round: { profile: freestanding } # 2026-12-02 抖家图圆桌 Ø1.20m
   dishwasher: { profile: freestanding }
   dressing_stool: { profile: freestanding }
   dryer: { profile: freestanding }
   floor_lamp: { profile: freestanding }
   fridge: { profile: freestanding }
   garden_entry_station: { profile: freestanding }
+  kitchen_island: { profile: freestanding } # 2026-12-03 业主收北缝：1.64×0.665m
   mijia_tea_bar_pro: { profile: freestanding }
   waterbar_low_sideboard_400_preview: { profile: freestanding }
   waterbar_low_cabinet_800_preview: { profile: freestanding }
@@ -118,9 +124,11 @@ furniture_profiles:
   shelf: { profile: freestanding }
   sink: { profile: freestanding }
   sofa_3seat: { profile: freestanding }
+  stool_round: { profile: freestanding } # 2026-12-02 抖家图岛台圆凳 Ø0.34m
   toilet: { profile: freestanding }
   towel_set: { profile: freestanding }
   tv_65: { profile: freestanding }
+  tv_display_cabinet: { profile: freestanding }
   tv_wall_low: { profile: freestanding }
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }
@@ -141,33 +149,60 @@ furniture_profile_overrides:
 mep_coordination_types: []
 
 # 原始墙段端点落在另一墙段中部时，必须在此声明 T/L 接头；交叉线没有此声明会失败。
+# 2026-11-30 阶段 2 重标：坐标全部按新几何（参照墙中线系）重算，比对容差 10mm
+# （shared/spatial-validation.ts 的 junctionAllows 按声明坐标比对实际交点）。
+# 逐条去向（保留改坐标 / 改写 / 删除 / 新增）见各条 reason 与下方两段「重标删除台账」注释。
 junctions:
-  - { id: mbath_south_to_east, type: t, walls: [w_mbath_south, w_mbath_east], x: 2.60, z: 2.86 }
-  - { id: nw_north_to_balc_west, type: t, walls: [w_nw_north, w_balc_west], x: 5.60, z: 1.10 }
-  - { id: be_south_to_west, type: t, walls: [w_be_south, w_be_west], x: 13.40, z: 9.88 }
-  - { id: liv_south_to_be_west, type: t, walls: [w_liv_south, w_be_west], x: 13.40, z: 9.80, reason: "2026-10-23 DEC-2026-10-23-R04：东南房玻璃线 9.88 与客餐厅玻璃线 9.80 错台，w_be_west 南延跨过 w_liv_south 东端形成 T 接" }
-  - { id: foyer_outer_to_be_north, type: t, walls: [w_foyer_outer_east, w_be_north], x: 15.25, z: 4.82 }
-  - { id: strip_east_to_nw_south, type: t, walls: [w_strip_east, w_nw_south], x: 4.20, z: 4.30 }
-  - { id: vrv_gap_to_balc_west, type: t, walls: [w_vrv_nw_gap, w_balc_west], x: 5.60, z: 1.00 }
-  - { id: blk_north_to_ent_west, type: t, walls: [w_blk_north, w_ent_west], x: 10.80, z: 2.72, reason: "2026-10-26 DEC-2026-10-26-R01：黑块北脸西端落厨房东墙（w_ent_west）中部" }
-  - { id: blk_east_north_to_ent_south_w, type: t, walls: [w_blk_east_north, w_ent_south_w], x: 11.49, z: 3.00, reason: "2026-10-26 DEC-2026-10-26-R03：黑块东脸由 11.59 西缩至 11.49（避 d_ent 西铰链），本接点落入户南墙实墙段（x[10.80,11.54]），距门洞西 jamb 11.545 计 0.055m；块东脸量房终核" }
-  - { id: blk_east_south_to_ent_south_w, type: t, walls: [w_blk_east_south, w_ent_south_w], x: 11.49, z: 3.00, reason: "2026-10-26 DEC-2026-10-26-R03：黑块东脸由 11.59 西缩至 11.49（避 d_ent 西铰链），本接点落入户南墙实墙段（x[10.80,11.54]），距门洞西 jamb 11.545 计 0.055m；块东脸量房终核" }
-  - { id: pier_north_to_mb_east, type: t, walls: [w_pier_north, w_mb_east], x: 4.20, z: 8.31, reason: "2026-10-26 DEC-2026-10-26-R02：墙垛北脸西端落主卧东墙（w_mb_east）中部" }
-  - { id: pier_south_to_mb_east, type: t, walls: [w_pier_south, w_mb_east], x: 4.20, z: 8.71, reason: "2026-10-26 DEC-2026-10-26-R02：墙垛南脸西端落主卧东墙（w_mb_east）中部" }
+  - { id: mbath_south_to_east, type: t, walls: [w_mbath_south, w_mbath_east], x: 2.7755, z: 2.6025, reason: "2026-12-04 撤销 12-02 南墙北移，恢复量房：主卫东墙中线 X=2415（x=2.7755）× 主卫南墙中线 Z=3727.5（z=2.6025）；12-02 北移值 2.0025（Z=3127.5）作废；更旧值 2.90/2.655 是墙内脸读法" }
+  - { id: be_south_to_west, type: t, walls: [w_be_south, w_be_west], x: 13.4704, z: 8.676, reason: "2026-11-26 量房：东南房南墙收到 z=8.47，西墙 x=13.37；2026-11-30 重标后南墙 Z=9801（z=8.676）、西墙 X=13110（x=13.4704）" }
+  - { id: liv_south_to_be_west, type: t, walls: [w_liv_south, w_be_west], x: 13.4704, z: 9.68, reason: "2026-11-26 量房：东南房南墙收到 z=8.47（R04 的 9.88 玻璃线作废），w_be_west x=13.37 自 z=8.47 续到南外线 z=9.80，落 w_liv_south 东端形成 T 接；2026-11-30 重标：w_be_west X=13110、南玻璃 g_south_liv Z=10805（z=9.68）" }
+  - { id: foyer_outer_to_be_north, type: t, walls: [w_foyer_outer_east, w_be_north], x: 15.3255, z: 4.207, reason: "2026-11-30 重标：电梯井东墙 X=14965（x=15.3255）南端落客房北墙中线 Z=5332（z=4.207）；旧值 15.25/4.035 作废" }
+  - { id: strip_east_to_nw_south, type: t, walls: [w_strip_east, w_nw_south], x: 4.2654, z: 4.0525, reason: "2026-11-30 重标：主卧门垛墙（w_strip_east，X=3905）南端落儿童房南墙中线 Z=5177.5（z=4.0525）；旧值 4.16/3.75 作废" }
+  - { id: blk_north_to_ent_west, type: t, walls: [w_blk_north, w_ent_west], x: 10.9855, z: 2.45, reason: "2026-10-26 DEC-2026-10-26-R01：黑块北脸西端落厨房东墙（w_ent_west）中部；2026-11-30 重标：脚块 5 段合成 w_blk_north（Z=3575，z=2.45）、w_ent_west X=10625（x=10.9855），旧值 11.11/2.72 作废" }
+  - { id: kit_south_to_ent_west, type: t, walls: [w_kit_south, w_ent_west], x: 10.9855, z: 1.4475, reason: "2026-11-30 重标：原 kit_west_to_ent_west（旧厨房西墙南端 x=11.11 落入户花园西墙）改判——新厨房西墙 w_kit_west 在 X=7040、不再接 w_ent_west；改为厨房南墙 w_kit_south（Z=2572.5，z=1.4475）东端落厨房东墙 w_ent_west 中部" }
+  - { id: gbath_east_to_kit_south, type: t, walls: [w_gbath_east, w_kit_south], x: 7.4005, z: 1.4475, reason: "2026-11-30 重标新增：厨房南墙（Z=2572.5）西端落客卫东墙（X=7040）中部——旧模型此处是推拉门开口 + 东垛，无墙无接点" }
+  - { id: nw_north_to_mbath_east, type: t, walls: [w_nw_north, w_mbath_east], x: 2.7755, z: -0.16, reason: "2026-11-30 重标新增：儿童房北窗带（g_north_nw，Z=965，z=-0.16）西端 X=2415 落主卫东墙（w_mbath_east，X=2415）内侧；旧模型该处由 110mm 台阶回边 w_mbath_ne_return 占位（已删）" }
+  - { id: cent_south_to_be_north, type: t, walls: [w_cent_south, w_be_north], x: 12.8855, z: 4.207, reason: "2026-11-30 重标新增：客房北墙（w_be_north，Z=5332）西端落门厅东界墙（w_cent_south，X=12525）内侧；该墙 demolish→solid，两侧接点随之新生" }
+  - { id: cent_south_to_part_b, type: t, walls: [w_cent_south, w_part_b], x: 12.8855, z: 4.215, reason: "2026-11-30 重标新增：客餐厅薄隔墙 B（w_part_b，Z=5340）东端落门厅东界墙（w_cent_south）内侧；薄隔墙三道为新建 demolish，接点按参照墙中线多边形登记" }
+  - { id: mb_east_to_st_north, type: t, walls: [w_mb_east, w_st_north], x: 4.2654, z: 5.51, reason: "2026-11-30 重标新增：新砌书房北墙（w_st_north，Z=6635，z=5.51）西端落主卧|书房墙（w_mb_east，X=3905）内侧" }
+  # 2026-11-30 重标删除的接头（关系本身没了，不是漏登记）：
+  #   nw_north_to_balc_west —— 儿童房北窗带东端（X=5440）与儿童房东墙北段（w_balc_west）北端
+  #     现在是同一顶点 v_balc_sw（共享端点合法，无需 T 声明）；旧 T 接（x=5.69,z=-0.04）随旧几何作废。
+  #   kit_west_to_plat_south —— 厨房西墙北段（w_kit_west）南端落设备平台南墙东端
+  #     2026-12-02 业主现场确认设备平台与生活阳台之间无墙、原始墙体也没有，墙对象 w_plat_south
+  #     删除，T 接关系随之作废；w_kit_west 南端（v_kit_w_north，z=-0.145）现与 w_kit_balc_door
+  #     北端共享端点，合法接头，无需 T 声明。
+  #   vrv_gap_to_balc_west —— 设备平台西窗（X=5435）与儿童房东墙北段（X=5440）按参照错开 5mm
+  #     且 Z 范围不重叠（310..880 vs 965..2482.5），两段不再相交；旧 100mm 共线重合随旧几何作废。
+  #   blk_east_north_to_ent_south_w / blk_east_south_to_ent_south_w —— 宿主墙 w_blk_east_north /
+  #     w_blk_east_south 随黑块 5 段合成 w_blk_north 删除。
+  #   nw_south_to_gbath_west_open_vanity —— 宿主墙 w_gbath_west_open_vanity 并入 w_gbath_west；
+  #     儿童房南墙东端与客卫西墙南端现在是同一顶点 v_nw_bedroom_s（共享端点合法）。
+  # 2026-11-26 量房：书房墙垛（w_pier_*）已随参照删除，主卧东墙（w_mb_east）中线 x=4.2654，无 T 接。
 
-# 设备平台缺口与阳台西墙在量房线稿中保留 100mm 端部重合，作为一个
-# 声明式 T 接头处理；超过此值仍按墙线重复/穿插报错。
+# 设备平台缺口与阳台西墙的端部收口，按声明式重叠白名单处理；超过登记值仍按墙线
+# 重复/穿插报错（不允许静默的共线重叠）。
+# 2026-11-30 重标：参照把两者各就各位——设备平台西窗 g_west_platform 中线 X=5435、
+# 儿童房东墙北段 w_nw_east 中线 X=5440，错开 5mm 且 Z 范围不重叠（310..880 vs 965..2482.5），
+# 已不再共线（validateWallTopology 的 sameLine 判据 1mm 内不成立），本条当前不生效。
+# 保留作回归兜底：若将来两段被改回同线，重叠量仍受本条约束，不会静默变成重复墙。
 allowed_collinear_overlaps:
-  - { walls: [w_vrv_nw_gap, w_balc_west], max_overlap: 0.10, reason: "VRV 平台缺口与阳台西墙端部收口" }
+  - { walls: [w_vrv_nw_gap, w_balc_west], max_overlap: 0.10, reason: "VRV 平台缺口与阳台西墙端部收口（2026-11-30 重标后错开 5mm、不共线，本条为兜底白名单）" }
 
 # 玻璃/栏杆路径与仍保留的相邻墙只允许在已知量房线稿接头处接触。
-# 这些声明不允许同一路径穿过任意实体墙；它们只消除三处结构性端部
-# 连接（VRV 栏杆收口、北凹口幕墙收口、东南凹口南幕墙 T 接）。
+# 这些声明不允许同一路径穿过任意实体墙；它们只消除结构性端部/T 接接触
+# （当前两条：北凹口幕墙东端收口、北凹口幕墙西端在主卫东墙的 T 接；
+# 旧「VRV 栏杆收口」「东南凹口南幕墙 T 接」两条的关系本身已在重标中消失，见下方台账）。
+# 2026-11-30 重标：坐标按新几何重算；两处关系本身消失（见各条 reason 与删除台账）。
 allowed_overlay_wall_junctions:
-  - { element: vrv_nw_railing, wall: w_balc_west, type: overlap, x: 5.60, z: 1.05, max_overlap: 0.10, reason: "VRV 平台缺口与阳台西墙端部收口" }
-  - { element: north_recess_curtain, wall: w_balc_west, type: endpoint, x: 5.60, z: 1.10, reason: "北凹口幕墙与阳台西墙端部接头" }
-  - { element: south_east_curtain, wall: w_be_west, type: endpoint, x: 13.40, z: 9.88, reason: "东南房南幕墙西端与客房西墙南端同点收头（2026-10-23 DEC-2026-10-23-R04 玻璃线改 9.88 后由原凹口 T 接变为端点接；原 z=8.70 废止）" }
-  - { element: living_south_curtain, wall: w_be_west, type: endpoint, x: 13.40, z: 9.80, reason: "2026-10-23 DEC-2026-10-23-R04：客餐厅南幕墙东端收于东南房西墙（两玻璃线错台 0.08，幕墙端点抵 w_be_west 中段）" }
+  - { element: north_recess_curtain, wall: w_balc_west, type: endpoint, x: 5.8005, z: -0.16, reason: "2026-11-30 重标：儿童房北窗带（g_north_nw）东端 X=5440 与儿童房东墙北段（w_balc_west，X=5440）北端 Z=965 是同一顶点 v_balc_sw，共享端点；旧声明 x=5.69,z=-0.04 作废" }
+  - { element: north_recess_curtain, wall: w_mbath_east, type: t, x: 2.7755, z: -0.16, reason: "2026-11-30 重标新增：北凹口幕墙西段（w_nw_north，Z=965）西端 X=2415 落主卫东墙（w_mbath_east，X=2415）内侧——旧 110mm 台阶回边 w_mbath_ne_return 删除后此处成为新的 T 接（glass_wall_t_junction）" }
+  # 2026-11-30 重标删除的声明（关系本身没了，不是漏登记）：
+  #   vrv_nw_railing↔w_balc_west —— 设备平台西窗（X=5435）与儿童房东墙北段（X=5440）错开 5mm
+  #     且 Z 不重叠，栏杆路径不再接触该墙；旧「重合 0.11m」随旧几何作废。
+  #   living_south_curtain↔w_liv_east_s —— 参照 g_south_liv 东端 X=13010、客房南侧西隔墙
+  #     w_bay_se_west 中线 X=13110，两者按参照留 100mm 缺口（reference note：「推断：南玻璃止于其西脸
+  #     13010」），幕墙东端不再收于 w_liv_east_s；旧共享端点（13.37,9.80）随旧几何作废。
 
 # 「合法重叠」白名单（relationships）已于 2026-10-09 整体迁入
 # config/anti-penetration.yaml 的 waivers[]：原 13 条只按 type + 两个 runtime id 声明，

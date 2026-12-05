@@ -3,6 +3,8 @@ import type { ResolvedWall, ResolvedRoom, ResolvedOpening, SceneElement } from '
 import type { Aabb3 } from '../spatial-validation.js';
 import type { BoxEntry } from './scene.js';
 import { obbFromObject, satOverlap, type Obb } from './obb.js';
+import { doorInwardNormal } from '../door-swing.js';
+import { singlePocketDoorGeometry, type SinglePocketDoorElement } from '../render/SinglePocketDoorGeometry.js';
 import type { EnvelopeConfig, EnvelopeKind, FurnitureEnvelopeSpec, WorldFace } from './types.js';
 
 /**
@@ -160,20 +162,7 @@ function wardrobeFrontFace(entry: BoxEntry, spec: FurnitureEnvelopeSpec): WorldF
 
 // ── 门扇开启弧（door_swing）────────────────────────────────────────────────
 
-/** 复刻 SceneBuilder.doorInwardNormal：朝 opening.room 一侧的墙法向。 */
-function doorInwardNormal(source: { x1: number; z1: number; x2: number; z2: number }, opening: ResolvedOpening, rooms: ResolvedRoom[]): { x: number; z: number } {
-  const dx = source.x2 - source.x1;
-  const dz = source.z2 - source.z1;
-  const length = Math.hypot(dx, dz) || 1;
-  const left = { x: -dz / length, z: dx / length };
-  const room = opening.room ? rooms.find((candidate) => candidate.id === opening.room) : undefined;
-  if (room) {
-    const wallCenter = { x: (source.x1 + source.x2) / 2, z: (source.z1 + source.z2) / 2 };
-    const side = (room.x - wallCenter.x) * left.x + (room.z - wallCenter.z) * left.z;
-    if (Math.abs(side) > 1e-6) return side > 0 ? left : { x: -left.x, z: -left.z };
-  }
-  return { x: -left.x, z: -left.z };
-}
+// doorInwardNormal：shared/door-swing.ts 单一实现（原此处为 SceneBuilder 的复刻，2026-11-29 收编）。
 
 export interface DoorSwingGeometry {
   openingId: string;
@@ -214,9 +203,10 @@ export function doorSwingGeometry(wall: ResolvedWall, opening: ResolvedOpening, 
     hinge,
     closedDir,
     openDir: panelDir,
-    leafLength: opening.width,
+    // 门扇扫掠按成品门尺寸（2026-12-04）；缺省回退原始洞口。合页仍贴原始洞边（上面的 half）。
+    leafLength: opening.door_leaf_width ?? opening.width,
     sill: opening.sill ?? 0,
-    height: opening.height,
+    height: opening.door_leaf_height ?? opening.height,
   };
 }
 
@@ -298,6 +288,76 @@ export function slidingOpenObbs(element: SlidingDoorLike): Obb[] {
       center: new THREE.Vector3(cx, element.height / 2, cz),
       axes: [axisU, BASIS[1].clone(), axisN],
       half: [panelWidth / 2, element.height / 2, depth / 2 + 0.05],
+    });
+  }
+  return boxes;
+}
+
+interface PocketDoorLike extends SlidingDoorLike {
+  pocket_side: 'start' | 'end';
+}
+
+/**
+ * 复刻 SceneBuilder.addPocketDoorRun 的**开启态**面板位置：门扇同沿位叠收进口袋侧、
+ * 无沿向错开（栈体宽 = 一扇宽），法向每片错 0.05m（平行轨道）。
+ * 'start' = points[0] 端，沿位 panelWidth/2 - 0.05；'end' = points[1] 端，
+ * 沿位 length - panelWidth/2 + 0.05。只对 open:true 建模；关闭态不生成包络。
+ */
+export function pocketOpenObbs(element: PocketDoorLike): Obb[] {
+  const [a, b] = element.points;
+  if (!a || !b) return [];
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 0.001) return [];
+  const ux = dx / length;
+  const uz = dz / length;
+  const nx = -dz / length;
+  const nz = dx / length;
+  const angle = Math.atan2(dz, dx);
+  const panels = element.panels ?? 3;
+  const panelWidth = length / panels;
+  const depth = 0.04; // 与 SceneBuilder 一致的门扇厚
+  const along = element.pocket_side === 'end' ? length - panelWidth / 2 + 0.05 : panelWidth / 2 - 0.05;
+  const boxes: Obb[] = [];
+  for (let i = 0; i < panels; i++) {
+    const track = i * 0.05 - 0.05;
+    const cx = a.x + ux * along + nx * track;
+    const cz = a.z + uz * along + nz * track;
+    const axisU = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const axisN = new THREE.Vector3(Math.cos(angle + Math.PI / 2), 0, Math.sin(angle + Math.PI / 2));
+    boxes.push({
+      center: new THREE.Vector3(cx, element.height / 2, cz),
+      axes: [axisU, BASIS[1].clone(), axisN],
+      half: [panelWidth / 2, element.height / 2, depth / 2 + 0.05],
+    });
+  }
+  return boxes;
+}
+
+/** 单扇实心口袋门：门扇 + 固定 U 形套板，均用同一几何解算生成 shadow 包络。 */
+export function singlePocketDoorObbs(element: SinglePocketDoorElement): Obb[] {
+  const geometry = singlePocketDoorGeometry(element);
+  if (!geometry) return [];
+  const axisU = new THREE.Vector3(Math.cos(geometry.angle), 0, Math.sin(geometry.angle));
+  const axisN = new THREE.Vector3(geometry.mountX, 0, geometry.mountZ);
+  const axisY = BASIS[1].clone();
+  const boxes: Obb[] = [{
+    center: new THREE.Vector3(geometry.leaf.x, element.height / 2, geometry.leaf.z),
+    axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+    half: [geometry.leaf.width / 2, element.height / 2, geometry.leaf.thickness / 2],
+  }];
+  const front = geometry.casing.front;
+  boxes.push({
+    center: new THREE.Vector3(front.x, element.height / 2, front.z),
+    axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+    half: [front.width / 2, element.height / 2, front.thickness / 2],
+  });
+  for (const side of geometry.casing.sides) {
+    boxes.push({
+      center: new THREE.Vector3(side.x, element.height / 2, side.z),
+      axes: [axisU.clone(), axisY.clone(), axisN.clone()],
+      half: [side.thickness / 2, element.height / 2, side.depth / 2],
     });
   }
   return boxes;
@@ -456,6 +516,34 @@ export function computeEnvelopeShadow(input: EnvelopeInput): EnvelopeReport {
         enabled_by: element.id,
         declared_basis: `config/model/envelope/openings.yaml ${element.id}（sliding_door_run open:true panels=${value.panels ?? 3}）；开启态面板位置复刻 SceneBuilder 叠收公式`,
         boxes: slidingOpenObbs(value),
+      });
+    }
+  }
+
+  // ②b 口袋门开启态（2026-12-02）：门扇同沿位叠收进口袋侧，包络复刻 SceneBuilder 口袋叠收公式
+  if (cfg.sliding_open?.enabled !== false) {
+    for (const element of input.elements) {
+      if (element.type !== 'pocket_door_run') continue;
+      const value = element as unknown as PocketDoorLike;
+      if (value.open !== true) continue; // 只对 open:true 建模
+      pending.push({
+        envelope_id: `envelope:pocket_open:${element.id}`,
+        owner: `pocket_door:${element.id}`,
+        kind: 'sliding_open',
+        enabled_by: element.id,
+        declared_basis: `config/model/envelope/openings.yaml ${element.id}（pocket_door_run open:true panels=${value.panels ?? 3} pocket_side=${value.pocket_side}）；开启态面板位置复刻 SceneBuilder 口袋叠收公式`,
+        boxes: pocketOpenObbs(value),
+      });
+    }
+    for (const element of input.elements) {
+      if (element.type !== 'single_pocket_door_run') continue;
+      pending.push({
+        envelope_id: `envelope:single_pocket:${element.id}`,
+        owner: `single_pocket_door:${element.id}`,
+        kind: 'sliding_open',
+        enabled_by: element.id,
+        declared_basis: `config/model/envelope/openings.yaml ${element.id}（single_pocket_door_run open=${element.open ?? true} pocket_side=${element.pocket_side} mount_side=${element.mount_side}）；门扇与 U 形套板复用 SinglePocketDoorGeometry`,
+        boxes: singlePocketDoorObbs(element),
       });
     }
   }

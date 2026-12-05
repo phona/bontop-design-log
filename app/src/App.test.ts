@@ -256,6 +256,12 @@ import { App } from './App';
 
 describe('App', () => {
   let canvas: any;
+  const createdApps: App[] = [];
+  const createApp = (): App => {
+    const app = new App(canvas);
+    createdApps.push(app);
+    return app;
+  };
 
   const mockProjectData = {
     house: {
@@ -311,6 +317,12 @@ describe('App', () => {
     if (urlStr.includes('/api/schemes')) {
       return { ok: true, json: async () => [] } as Response;
     }
+    if (urlStr.includes('/api/config-status')) {
+      return { ok: true, json: async () => ({ configs: [] }) } as Response;
+    }
+    if (urlStr.includes('/api/schedule/state')) {
+      return { ok: true, json: async () => ({ packages: [] }) } as Response;
+    }
     return { ok: true, json: async () => ({}) } as Response;
   };
 
@@ -331,17 +343,21 @@ describe('App', () => {
   });
 
   afterEach(() => {
+    // StateSync 启动后会持续轮询；不销毁实例就会在 mock 恢复后向 Node 发相对 URL 请求。
+    for (const app of createdApps.splice(0)) {
+      if (!(app as any).disposed) app.dispose();
+    }
     vi.restoreAllMocks();
   });
 
   it('should create an instance with canvas', () => {
-    const app = new App(canvas);
+    const app = createApp();
     expect(app).toBeDefined();
     expect(app.isReady()).toBe(false);
   });
 
   it('marks app ready only after start completes', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     expect(app.isReady()).toBe(false);
     const pending = app.whenReady();
     await app.start();
@@ -350,28 +366,28 @@ describe('App', () => {
   });
 
   it('should fetch project data on start', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     expect(global.fetch).toHaveBeenCalledWith('/api/project-snapshot');
   });
 
   it('should start render loop', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     expect(mockRequestAnimationFrame).toHaveBeenCalled();
   });
 
   it('should call schemePanel.init with topics on start', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     expect(app['schemePanel'].getActiveTopicId()).toBeDefined();
   });
 
   it('should call dispose and cancel animation frame', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     app.dispose();
@@ -379,7 +395,7 @@ describe('App', () => {
   });
 
   it('should update scene and panel on scheme change', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     const setSelectionSpy = vi.spyOn(app['houseScene'], 'setSelection');
@@ -403,7 +419,7 @@ describe('App', () => {
   });
 
   it('applies polled presentation state to the scene and panels', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const apply = vi.spyOn(app['houseScene'], 'applyCurtainPresentationState');
     const state = { default: 'privacy' as const, roomOverrides: { living_room: 'blackout' as const }, updatedAt: '2' };
@@ -413,7 +429,7 @@ describe('App', () => {
   });
 
   it('cycles C through persistent whole-house curtain states', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const update = vi.spyOn(app['stateSync'], 'updateCurtainState').mockResolvedValue({ default: 'privacy', roomOverrides: {}, updatedAt: '2' });
     const keydown = documentEventListeners.keydown.at(-1)!;
@@ -433,9 +449,9 @@ describe('App', () => {
       if (urlStr.includes('/api/topics')) return { ok: true, json: async () => [{ id: 'hvac', name: 'HVAC', options: [{ id: 'A1', name: 'A1' }] }] } as Response;
       if (urlStr.includes('/api/budget')) return { ok: true, json: async () => ({ totalBudget: 0, totalActual: 0, categories: [], lineItems: [] }) } as Response;
       if (urlStr.includes('/api/risks')) return { ok: true, json: async () => ({ risks: [], constraintViolations: [] }) } as Response;
-      return { ok: true, json: async () => ({}) } as Response;
+      return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     await app.start();
     const toggleMeasurement = vi.spyOn(app['analysisTools'], 'toggleMeasurement');
@@ -449,7 +465,7 @@ describe('App', () => {
   });
 
   it('should handle visual command set_camera_target', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     const setCameraTargetSpy = vi.spyOn(app['houseScene'], 'setCameraTarget');
@@ -467,7 +483,7 @@ describe('App', () => {
   });
 
   it('should handle visual command highlight_object', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     const highlightObjectSpy = vi.spyOn(app['houseScene'], 'highlightObject');
@@ -485,7 +501,7 @@ describe('App', () => {
   });
 
   it('should update offline indicator on offline change', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     const setOfflineSpy = vi.spyOn(app['offlineIndicator'], 'setOffline');
@@ -497,7 +513,7 @@ describe('App', () => {
   });
 
   it('keeps HVAC coordination unavailable for an unimplemented projection', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
 
     expect(app['hvacCoordinationState']).toBe('unimplemented');
@@ -531,9 +547,9 @@ describe('App', () => {
       if (urlStr.includes('/api/layouts')) return { ok: true, json: async () => ({ layouts: [] }) } as Response;
       if (urlStr.includes('/api/budget')) return { ok: true, json: async () => ({ totalBudget: 0, totalActual: 0, categories: [], lineItems: [] }) } as Response;
       if (urlStr.includes('/api/risks')) return { ok: true, json: async () => ({ risks: [], constraintViolations: [] }) } as Response;
-      return { ok: true, json: async () => ({}) } as Response;
+      return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     vi.spyOn(app['houseScene'], 'getHvacExportStatus').mockReturnValue({ required: true, ready: true, expected: ['hvac:A2:anchor:outdoor'], included: ['hvac:A2:anchor:outdoor'], missing: [], terminalCount: 0 });
     const setVisible = vi.spyOn(app['houseScene'], 'setHvacCoordinationVisible');
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
@@ -548,8 +564,13 @@ describe('App', () => {
     expect(app['hvacCoordinationVisible']).toBe(true);
   });
 
+  it('explains pump reserve wireframes in the MEP legend', () => {
+    const source = readFileSync('src/App.ts', 'utf8');
+    expect(source).toContain("['reserve', '□ 增压泵预留位 · reserve-only（不装泵）']");
+  });
+
   it('does not mark detached or missing HVAC entities ready', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     vi.spyOn(app['houseScene'], 'getHvacExportStatus').mockReturnValue({ required: true, ready: false, expected: ['hvac:A2:anchor:outdoor'], included: [], missing: ['hvac:A2:anchor:outdoor'], terminalCount: 0 });
     await app.start();
 
@@ -561,7 +582,7 @@ describe('App', () => {
   // （旧行为还会强行拉预演工作台，挤出「对象信息点开没东西」）；#pkg= 深链仍落 detail。
   it('boot：无 hash 首访 = 3D 页，不自动开审批页', async () => {
     location.hash = '';
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     expect(app['approvalView']).toBe(null);
   });
@@ -569,7 +590,7 @@ describe('App', () => {
   it('boot：#pkg= 深链落审批页 detail', async () => {
     location.hash = '#pkg=PKG-060';
     try {
-      const app = new App(canvas);
+      const app = createApp();
       await app.start();
       expect(app['approvalView']).toBe('detail');
     } finally {
@@ -582,7 +603,7 @@ describe('App', () => {
   it('boot：#approval=gantt 深链打开动态甘特子页', async () => {
     location.hash = '#approval=gantt';
     try {
-      const app = new App(canvas);
+      const app = createApp();
       await app.start();
       expect(app['approvalView']).toBe('gantt');
       expect(app['ganttPanel']?.isVisible()).toBe(true);
@@ -601,7 +622,7 @@ describe('App', () => {
     ];
     for (const {subPage, panel} of cases) {
       location.hash = `#approval=${subPage}`;
-      const app = new App(canvas);
+      const app = createApp();
       try {
         await app.start();
         expect(app['approvalView']).toBe(subPage);
@@ -618,7 +639,7 @@ describe('App', () => {
   it('审批页打开期间 toggleMode 是 no-op（命令面板漏网入口）', async () => {
     location.hash = '#approval=flow';
     try {
-      const app = new App(canvas);
+      const app = createApp();
       await app.start();
       expect(app['approvalView']).toBe('flow');
       const modeBefore = app['houseScene'].mode;
@@ -635,7 +656,7 @@ describe('App', () => {
   it('退出审批页后持久化仍保留上次子页（刷新后点审批回该子页）', async () => {
     location.hash = '#approval=flow';
     try {
-      const app = new App(canvas);
+      const app = createApp();
       await app.start();
       expect(app['approvalView']).toBe('flow');
       app['toggleApprovalView'](); // 退出
@@ -655,7 +676,7 @@ describe('App', () => {
   it('viewPackageIn3d：replace 兜底路径下审批页必须真的关', async () => {
     location.hash = '#pkg=PKG-060';
     try {
-      const app = new App(canvas);
+      const app = createApp();
       await app.start();
       expect(app['approvalView']).toBe('detail');
       // 路由镜像已是 detail 且不可 pop（未经 push 进入）——模拟深链首 entry
@@ -679,7 +700,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -707,7 +728,7 @@ describe('App', () => {
     const projectWithWall = {
       house: {
         rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }],
-        sceneElements: [{ type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline' }],
+        sceneElements: [{ type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline', thickness: 0.12 }],
       },
     };
     const factsWithBadPoint = {
@@ -732,7 +753,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -762,7 +783,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     mockDocument.createElement.mockClear();
@@ -797,7 +818,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -836,7 +857,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     mockDocument.createElement.mockClear();
@@ -869,7 +890,7 @@ describe('App', () => {
       if (urlStr.includes('/api/project')) {
         return { ok: true, json: async () => ({ topics: [], house: {
           rooms: [{ id: 'r', name: 'R', x: 0, z: 0, width: 1, depth: 1, height: 2.8 }],
-          sceneElements: [{ type: 'wall', id: 'w_cached', x1: 0, z1: 0, x2: 1, z2: 0 }],
+          sceneElements: [{ type: 'wall', id: 'w_cached', x1: 0, z1: 0, x2: 1, z2: 0, thickness: 0.12, line_datum: 'centerline' }],
         } }) } as Response;
       }
       if (urlStr.includes('/api/schedule/state')) {
@@ -879,7 +900,7 @@ describe('App', () => {
     };
     // overrides.yaml 失败 → facts loader 整包 stale：缓存点位与吊顶都不出现
     vi.spyOn(global, 'fetch').mockImplementation(makeFetch('config/render/overrides.yaml'));
-    let app = new App(canvas);
+    let app = createApp();
     await app.start();
     mockDocument.createElement.mockClear();
     await (exportDxfButton.addEventListener.mock.calls.find((call) => call[0] === 'click')?.[1] as () => Promise<void>)();
@@ -891,7 +912,7 @@ describe('App', () => {
 
     // model-geometry.yaml 失败 → 几何隔离：缓存墙体不出现，但直读磁盘的说明在
     vi.spyOn(global, 'fetch').mockImplementation(makeFetch('config/layout/model-geometry.yaml'));
-    app = new App(canvas);
+    app = createApp();
     await app.start();
     mockDocument.createElement.mockClear();
     await (exportDxfButton.addEventListener.mock.calls.find((call) => call[0] === 'click')?.[1] as () => Promise<void>)();
@@ -907,7 +928,7 @@ describe('App', () => {
     // 门禁生效时导出必须 fail-closed（定位诊断），而不是交付按旧墙定位的图纸。
     // 快照重做后旧墙表与家具声明同在快照里（顶层 walls + house.furnishingsAll，同一份
     // catalog）；configReloadDegraded 门禁必须把整份快照的几何与墙表一起隔离，家具无墙可解。
-    const staleWall = { id: 'w_stale', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
+    const staleWall = { id: 'w_stale', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const staleAnchored = { type: 'master_dressing_table', id: 'f_stale', wall: 'w_stale', wall_side: 'south', along: 1.0, wall_clearance: 0 };
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
@@ -923,7 +944,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -946,13 +967,13 @@ describe('App', () => {
     // 锚不存在的 w_other）故意不一致：旧实现用后者配快照墙表——along 合法时静默导出
     // 错误位置，config-status 全成功也识别不了。本用例钉住：导出必须用快照内的
     // furnishingsAll，/api/furnishings 的返回即使可达也不得进图。
-    const snapWall = { id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
+    const snapWall = { id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapFurniture = { type: 'master_dressing_table', id: 'f_snap', wall: 'w_snap', wall_side: 'south', along: 1.0, wall_clearance: 0, width: 1.2, depth: 0.5, support: { kind: 'floor' as const } };
     const otherFurniture = { type: 'kitchen_cabinet_run', id: 'f_other', wall: 'w_other', wall_side: 'south', along: 1.0, length: 1.0, depth: 0.6 };
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
       if (urlStr.includes('/api/project-snapshot')) {
-        return { ok: true, json: async () => ({ house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [{ type: 'wall', id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' }], furnishingsAll: { living_room: [snapFurniture] } }, walls: [snapWall] }) } as Response;
+        return { ok: true, json: async () => ({ house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [{ type: 'wall', id: 'w_snap', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 }], furnishingsAll: { living_room: [snapFurniture] } }, walls: [snapWall] }) } as Response;
       }
       if (urlStr.includes('/api/furnishings')) {
         return { ok: true, json: async () => ({ living_room: [otherFurniture] }) } as Response;
@@ -968,7 +989,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     vi.spyOn(app['houseScene'], 'buildFromCatalog').mockImplementation(async () => undefined);
     await app.start();
     const toast = vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
@@ -990,9 +1011,9 @@ describe('App', () => {
     // 启动时快照里的墙表是 w_start；AI 会话移墙后切阶段，项目响应与墙表必须同批刷新——
     // 旧实现只换项目不换墙表，挂靠对象静默按旧墙解算。回滚同样不混装：切换中途失败时，
     // 旧项目 + 旧墙表一起恢复，而不是新墙表配旧项目。
-    const startWall = { id: 'w_start', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const phaseWall = { id: 'w_phase', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
-    const rollbackWall = { id: 'w_rollback', x1: 0, z1: 0, x2: 9, z2: 0, line_datum: 'centerline' };
+    const startWall = { id: 'w_start', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const phaseWall = { id: 'w_phase', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const rollbackWall = { id: 'w_rollback', x1: 0, z1: 0, x2: 9, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     let wallsVersion = 'start';
     vi.spyOn(global, 'fetch').mockImplementation(async (url: string | URL | Request) => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
@@ -1005,7 +1026,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     expect(app['anchorWalls']).toEqual([startWall]);
     vi.spyOn(app as any, 'showToast').mockImplementation(() => undefined);
@@ -1027,8 +1048,8 @@ describe('App', () => {
     // projectData（B）配 A 的墙表建场，同名墙坐标不同即静默错位。快照重做后每轮只拉
     // 一次 /api/project-snapshot，串行化后每轮用自己的快照，末次建场必为
     // (B 项目, B 墙表)，共享态亦为 B。本用例把 A 的快照挂起、让 B 排队等 A 完成。
-    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
+    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapshotA = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallA], layoutMarker: 'a' };
     const snapshotB = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallB], layoutMarker: 'b' };
     let releaseSnapshotA!: () => void;
@@ -1047,7 +1068,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const buildSpy = vi.spyOn(app['houseScene'], 'buildFromCatalog').mockImplementation(async () => undefined);
     buildSpy.mockClear();
@@ -1072,8 +1093,8 @@ describe('App', () => {
     // 快照 A 挂起、快照 B 先完成：两个 doLayoutChange 直接并发（绕过 rebuildQueue 串行化），
     // A 的快照后返回时 B 已提交——提交水位必须让 A 静默丢弃（不提交、不建场），末态必为 B。
     // 断言按稳定对象 id 定位（墙 id w_b、项目 layoutMarker），不钉任何坐标值。
-    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline' };
-    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline' };
+    const wallA = { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, line_datum: 'centerline', thickness: 0.12 };
+    const wallB = { id: 'w_b', x1: 0, z1: 0, x2: 5, z2: 0, line_datum: 'centerline', thickness: 0.12 };
     const snapshotA = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallA], layoutMarker: 'a' };
     const snapshotB = { house: { rooms: [{ id: 'living_room', name: 'Living', x: 0, z: 0, width: 5, depth: 4, height: 3, type: 'public' }], sceneElements: [] }, walls: [wallB], layoutMarker: 'b' };
     let releaseSnapshotA!: () => void;
@@ -1092,7 +1113,7 @@ describe('App', () => {
       }
       return defaultFetchMock(url);
     });
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const buildSpy = vi.spyOn(app['houseScene'], 'buildFromCatalog').mockImplementation(async () => undefined);
     buildSpy.mockClear();
@@ -1117,7 +1138,7 @@ describe('App', () => {
   // 点位走 highlightPoints（第三步落地后点位不再被静默丢弃）。start() 已把 projectData
   // 拉到手，这里只覆写 links 响应，验证聚合口径与「失败不打断审批流」。
   it('点包高亮聚合全部 link：房间进 highlightObjects、点位进 highlightPoints', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const objectsSpy = vi.spyOn(app['houseScene'], 'highlightObjects');
     const pointsSpy = vi.spyOn(app['houseScene'], 'highlightPoints');
@@ -1145,7 +1166,7 @@ describe('App', () => {
         } as Response;
       }
       // 其余端点与 beforeEach 默认同口径（ok + 空对象），避免给后台轮询面板制造新的未处理拒绝
-      return { ok: true, json: async () => ({}) } as Response;
+      return defaultFetchMock(url);
     });
 
     app['highlightApprovalPackage']('PKG-1');
@@ -1160,7 +1181,7 @@ describe('App', () => {
   // 点位，highlightPoints 收空数组，详情面板「点位 0 个」、流程图按钮还被判「没有具体
   // 3D 范围」而禁用。这条断言钉住新口径：all → 该分类全部点位 id（带场景前缀）。
   it('点包高亮：点位来源的 select.all 展开成该分类全部点位（PKG-040 水电改造）', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     // projectData 补上点位全量清单（/api/project 的 house.electrical/house.plumbing；
     // sceneElements 里没有点位，resolvePackageScope 只认这两个字段）。其余字段保留，
@@ -1202,7 +1223,7 @@ describe('App', () => {
           }),
         } as Response;
       }
-      return { ok: true, json: async () => ({}) } as Response;
+      return defaultFetchMock(url);
     });
 
     app['highlightApprovalPackage']('PKG-040');
@@ -1220,7 +1241,7 @@ describe('App', () => {
   });
 
   it('点包高亮：links 拉取失败时不高亮也不抛（高亮失败不打断审批流）', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     const objectsSpy = vi.spyOn(app['houseScene'], 'highlightObjects');
     const pointsSpy = vi.spyOn(app['houseScene'], 'highlightPoints');
@@ -1228,7 +1249,7 @@ describe('App', () => {
       const urlStr = typeof url === 'string' ? url : url instanceof URL ? url.toString() : (url as Request).url;
       // 只有 links 端点失败（其余同 beforeEach 默认口径），隔离验证「拉取失败不抛不高亮」
       if (urlStr.includes('/api/model-package-links')) return { ok: false, json: async () => ({}) } as Response;
-      return { ok: true, json: async () => ({}) } as Response;
+      return defaultFetchMock(url);
     });
 
     expect(() => app['highlightApprovalPackage']('PKG-1')).not.toThrow();
@@ -1243,7 +1264,7 @@ describe('App', () => {
   // 当前选中仍命中本轮集合 → 保留（记住用户上次选择）；否则留空 + 流程图提示
   // 由业主点节点选。单包行为不变（仍落该包，维持 #49 深链口径）。
   it('3D 反查命中多包：选中态不预设首个包，保留仍命中的上次选择', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     // start() 已把 projectData 拉到到手；注入 links：living_room 同属 PKG-1/PKG-2
     (app as any).projectData = {
@@ -1288,7 +1309,7 @@ describe('App', () => {
   // #67 的单包口径守门：反查只命中一个包时维持旧行为——选中并落该包（详情/
   // 分享链接需要一个确定目标），别被多包分支的「留空」误伤。
   it('3D 反查命中单包：选中态仍落该包（#67 不误伤单包口径）', async () => {
-    const app = new App(canvas);
+    const app = createApp();
     await app.start();
     (app as any).projectData = {
       ...(app as any).projectData,

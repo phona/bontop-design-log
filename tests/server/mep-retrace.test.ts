@@ -81,7 +81,13 @@ test('全仓折返不变式：全部已解算路由无折返', () => {
   for (const item of resolution.routes) {
     const points = item.points ?? [];
     if (points.length < 2) continue;
-    const found = findRouteRetraces(points as MepPoint3D[]);
+    // pending 高度的 rough-in 终点（电器柜插座）沿用上一折点标高仅用于折返检测，
+    // 不参与 takeoff/施工标高；避免 optional y 被 cast 成 undefined 后产生 NaN 段长。
+    const points3d = points.map((point, index) => ({
+      ...point,
+      y: point.y ?? points[index - 1]?.y ?? 0,
+    })) as MepPoint3D[];
+    const found = findRouteRetraces(points3d);
     if (found.length > 0) {
       folded.push(`${item.route.id}: ${found.map((f) => `段${f.segmentA}→${f.segmentB} 重叠${f.overlapM.toFixed(2)}m`).join('；')}`);
     }

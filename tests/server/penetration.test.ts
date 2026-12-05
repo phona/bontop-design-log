@@ -271,14 +271,24 @@ describe('penetration CLI integration', () => {
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout);
     const hits = report.shadow.envelopes.hits as Array<{ envelope_id: string; overlaps: Array<{ entity: string }> }>;
-    const slider = hits.find((hit) => hit.envelope_id === 'envelope:sliding_open:kitchen_dining_sliding_door');
+    // 2026-12-02 设计变更：厨房四联动长虹玻璃推拉门改为口袋门（门扇开态叠收进口袋柜），
+    // 生产影子里的开启态包络由 envelope:sliding_open:… 改为 envelope:pocket_open:…（叠收公式
+    // 复刻 SceneBuilder 口袋叠收公式，见 shared/penetration/envelopes.ts ②b）。
+    const slider = hits.find((hit) => hit.envelope_id === 'envelope:pocket_open:kitchen_dining_sliding_door');
     assert.ok(slider, 'the production shadow must include the open Longhong panel stack');
     assert.ok(!slider.overlaps.some((overlap) => overlap.entity === 'kitchen.cabinet_run_east'),
       'the final 1.95m east run must clear the open slider stack (the rejected 2.05m run overlapped it)');
     assert.ok(!hits.some((hit) => hit.envelope_id.startsWith('envelope:env.fridge.door:ld.fridge')),
       'the west-facing 0.60m fridge opening envelope must remain clear of placed furniture and door sweeps');
-    assert.ok(!hits.some((hit) => hit.envelope_id === 'envelope:door_swing:d_ent'),
-      'the entry-door swing must not intersect the fridge/cabinet trial');
+    // 2026-12-03 入户花园西侧补连续栏杆（entry_garden_nw_railing）后，d_ent 内开门扇扫掠与
+    // 栏杆扶手产生新建设计交叉（另案处理）；本用例原本守的是「门扇不得撞冰箱/电器柜试摆」。
+    // 把断言收窄到它声明守护的对象，不因无关的栏杆交叉误判。
+    const doorSwing = hits.find((hit) => hit.envelope_id === 'envelope:door_swing:d_ent');
+    if (doorSwing) {
+      assert.ok(!doorSwing.overlaps.some((overlap: { entity: string }) =>
+        /fridge|cabinet|kitchen\./.test(overlap.entity)),
+        'the entry-door swing must not intersect the fridge/cabinet trial');
+    }
   });
 
   it('fails closed when the runtime scene cannot be built', () => {

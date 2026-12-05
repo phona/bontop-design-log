@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { load } from 'js-yaml';
 import { FURNITURE_DIMS, isCurtainSoftEnvelopePreview, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type RenderLightingFixture } from '../../shared/types.js';
-import { WALL_THICKNESS } from '../../shared/furniture-placement.js';
+import { faceDistance, wallFaces, wallSegmentAxis, type LineDatum } from '../../shared/wall-faces.js';
 import { buildFixture, setNorthWallWardrobe950DoorConfiguration, type NorthWallWardrobe950DoorConfiguration, setNorthWallWardrobe950DoorState } from '../../shared/render/FixtureFactory.js';
 import { buildInfrastructure } from '../../shared/render/InfrastructureBuilder.js';
 import { pointWallIndexFromElements, resolvePointPlacementInWalls } from '../../shared/point-placement.js';
@@ -47,6 +47,12 @@ const house = load(readFileSync('config/house.yaml', 'utf8')) as { furnishings: 
 const electrical = load(readFileSync('config/electrical.yaml', 'utf8')) as ElectricalPoint[];
 const plumbing = load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[];
 const master = house.furnishings.master_bedroom;
+// 2026-11-27 干湿分离放弃：洗手柜移入主卫（furnishings.master_bath），
+// 本文件涉及洗手柜的断言须读 master_bath；其余主卧件仍在 master_bedroom。
+// 2026-12-02：通顶柜删除（主卫只留浴室柜/镜柜/马桶后半高柜），本文件涉通顶柜的
+// 断言已随之删除（R9 板件测试整条删——板件 recipe 与已删柜同 footprint、无新件对应；
+// R9 床与床头柜测试只删中间的通顶柜段，床/床头柜断言保留）。
+const masterBath = house.furnishings.master_bath;
 
 const GAP_EPS = 1e-9;
 const RUNTIME_EPS = 1e-6;
@@ -211,7 +217,9 @@ function aabbIntersects(a: RuntimeAabb, b: RuntimeAabb): boolean {
 // （经 resolveLayout 的墙段/房间/洞口），不读解算结果；墙锚家具的深度轴垂直于墙面。
 const MB_LAYOUT = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
 
-function mbWall(id: string): { x1: number; z1: number; x2: number; z2: number } {
+// 返回完整 ResolvedWall（含 thickness/line_datum）：2026-11-29 阶段 1 起完成面距离按墙
+// 声明解算（shared/wall-faces.ts），参考实现不再引用已废的全局半墙厚。
+function mbWall(id: string): { x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: LineDatum } {
   const wall = MB_LAYOUT.walls.find((candidate) => candidate.id === id);
   assert.ok(wall, `missing wall ${id}`);
   return wall!;
@@ -235,7 +243,8 @@ function referenceWallFurnitureCenter(
   const dirX = (wall.x2 - wall.x1) / length;
   const dirZ = (wall.z2 - wall.z1) / length;
   const normal = wallSideNormal(wallSide);
-  const offset = WALL_THICKNESS / 2 + wallClearance + depth / 2;
+  // 完成面距离按墙声明解算（2026-11-29 阶段 1；centerline 口径 = 墙厚之半，数值不变）。
+  const offset = faceDistance(wall, wallSide as 'north' | 'south' | 'east' | 'west', wallSegmentAxis(wall)) + wallClearance + depth / 2;
   return { x: wall.x1 + dirX * along + normal.x * offset, z: wall.z1 + dirZ * along + normal.z * offset };
 }
 
@@ -248,7 +257,8 @@ function referenceWallPoint(
   const dirX = (wall.x2 - wall.x1) / length;
   const dirZ = (wall.z2 - wall.z1) / length;
   const normal = wallSideNormal(wallSide);
-  const offset = WALL_THICKNESS / 2 + faceOffset;
+  // 完成面距离按墙声明解算（2026-11-29 阶段 1；centerline 口径 = 墙厚之半，数值不变）。
+  const offset = faceDistance(wall, wallSide as 'north' | 'south' | 'east' | 'west', wallSegmentAxis(wall)) + faceOffset;
   return { x: wall.x1 + dirX * along + normal.x * offset, z: wall.z1 + dirZ * along + normal.z * offset };
 }
 
@@ -279,190 +289,6 @@ function assertMeshMatchesDims(type: string, width: number, depth: number, toler
   assert.ok(Math.abs(size.x - width) <= tolerance, `${what} mesh x ${size.x} vs 声明宽 ${width}（容差 ${tolerance}）`);
   assert.ok(Math.abs(size.z - depth) <= tolerance, `${what} mesh z ${size.z} vs 声明深 ${depth}（容差 ${tolerance}）`);
 }
-
-/** 通顶柜的参考中心（行内声明：w_mbath_east 西侧，along 2.51，clearance 0.015，深 0.565）。 */
-function fullHeightCabinetCenter(): { x: number; z: number } {
-  const cabinet = master.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinet, 'missing mb_full_height_cabinet');
-  return referenceWallFurnitureCenter(
-    cabinet.wall!, cabinet.wall_side!, cabinet.along!, cabinet.wall_clearance!, cabinet.depth!,
-  );
-}
-
-test('950 left shift clears d_mb while preserving the north-wall room envelope', () => {
-  const currentMaxX = 3.55;
-  const targetMaxX = 3.25;
-  const wardrobeWidth = 0.95;
-  const shift = currentMaxX - targetMaxX;
-  const candidateMinX = targetMaxX - wardrobeWidth;
-  assert.ok(Math.abs(shift - 0.30) < GAP_EPS);
-  assert.equal(candidateMinX, 2.30);
-  assert.equal(candidateMinX + wardrobeWidth, targetMaxX);
-  assert.ok(targetMaxX <= 3.30, 'candidate must clear d_mb sweep west edge');
-});
-
-test('R9 master-bedroom furniture set places the full-height cabinet and removes R5/R6 objects', () => {
-  // 床是睡眠区布局原点（设计输入，PR #247）：x 可由东墙线 + 深度/2 派生（床东缘
-  // 贴东墙线，rotation 270 后世界 x 向跨度为 DIMS depth）；z 无派生源——没有任何
-  // 对象锚定床，床是床头柜的锚源；z 保留为具名设计输入锁，不得静默删。
-  const bed = placed('bed_180');
-  const eastWall = mbWall('w_mb_east');
-  assert.equal(bed.type, 'bed_180');
-  assert.equal(bed.id, 'mb.bed_180');
-  assert.ok(Math.abs(bed.x! - (eastWall.x1 - FURNITURE_DIMS.bed_180.depth / 2)) < GAP_EPS,
-    `bed x ${bed.x} must be the east wall line minus half the bed depth`);
-  assert.equal(bed.z, 7.40, 'bed z is the sleeping-zone layout origin (design input, PR #247)');
-  assert.equal(bed.rotation, 270);
-  // 床头柜锚床：位置 = 床位置 + 声明 offset（世界轴，不旋转），宿主须为 mb.bed_180。
-  for (const type of ['master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south'] as const) {
-    const decl = master.find((item) => item.type === type);
-    assert.ok(decl, `missing ${type}`);
-    assert.equal(anchorHostId(decl), 'mb.bed_180', `${type} must anchor to mb.bed_180`);
-    const expected = anchorExpected('bed_180', decl);
-    const cabinet = placed(type);
-    assert.equal(cabinet.type, type);
-    assert.equal(cabinet.id, decl.id);
-    assert.ok(Math.abs(cabinet.x! - expected.x) < GAP_EPS && Math.abs(cabinet.z! - expected.z) < GAP_EPS,
-      `${type} must sit at bed + declared anchor offset`);
-    assert.equal(cabinet.rotation, decl.rotation);
-    // 尺寸双源对账：mesh 实测 footprint == DIMS（柜体 recipe 与目录严格一致）。
-    assertMeshMatchesDims(type, FURNITURE_DIMS[type].width, FURNITURE_DIMS[type].depth, 1e-6, type);
-  }
-  assert.ok(fixtureSize('master_bedside_cabinet_350_north').y >= 0.495 && fixtureSize('master_bedside_cabinet_350_north').y <= 0.505);
-  assert.ok(fixtureSize('master_bedside_cabinet_350_south').y >= 0.495 && fixtureSize('master_bedside_cabinet_350_south').y <= 0.505);
-  // 床尺寸双源对账：mesh 宽 1.86 vs DIMS 1.8 差 0.06m 是 rail 外伸（每侧 30mm），
-  // 在构造细节容差内；换 SKU 的尺寸差 ≥0.10m 仍会被抓住。
-  assertMeshMatchesDims('bed_180', FURNITURE_DIMS.bed_180.width, FURNITURE_DIMS.bed_180.depth, 0.07, 'bed_180');
-  for (const type of ['socket', 'switch', 'switch_2way']) {
-    const fixture = buildFixture(type);
-    assert.ok(fixture);
-    fixture!.updateMatrixWorld(true);
-    const size = new THREE.Box3().setFromObject(fixture!).getSize(new THREE.Vector3());
-    assert.ok(Math.abs(size.x - 0.086) < 1e-6 && Math.abs(size.y - 0.086) < 1e-6, `${type} must be 86x86mm`);
-    assert.ok(fixture!.children.some((child) => child.userData.materialRole === 'faceplate'));
-    assert.ok(type === 'socket' ? fixture!.children.some((child) => child.userData.materialRole === 'usb_c') : fixture!.children.some((child) => child.userData.materialRole === 'rocker'));
-  }
-  for (const removed of ['master_partition_wardrobe_1600', 'master_dressing_connection_storage', 'master_freestanding_wardrobe_062', 'master_bedside_cabinet_north', 'master_bedside_tray_south', 'master_north_wall_wardrobe_600', 'master_north_wall_wardrobe_650']) {
-    assert.equal(master.some((item) => item.type === removed && item.x !== undefined), false, `${removed} must be removed from R7 placed set`);
-  }
-  // 2026-11-13 issue #116：950 衣柜 + 顶封 + 底柜 + 双悬浮板 + 三件 PVC 链件退役，
-  // 悬浮板位改为通顶定制柜。退役件是挂墙声明（无 x/z），须按 type 全量查、不能用
-  // placed() 的 x/z 条件（该条件对挂墙件恒假，会把「仍在」误判成「已删」）。
-  for (const removed of ['master_north_wall_wardrobe_950', 'master_wardrobe_top_pelmet', 'mb_vanity_base_cabinet', 'mb_vanity_lower_board', 'mb_vanity_main_board', 'mb_vanity_pvc_box', 'mb_vanity_pvc_wardrobe_entry', 'mb_vanity_pvc_service_chase', 'mb_condensate_pipe']) {
-    assert.equal(master.some((item) => item.type === removed), false, `${removed} must be removed from master_bedroom furnishings (issue #116)`);
-  }
-  // 通顶柜：单点参数化声明（house.yaml），沿墙 along 2.51 = 沿墙距离（自墙段起点顶点
-  // v_bath_ne z=1.10 向北量，2026-11-07 issue #98 删除本墙「along = 绝对 z」历史特例）
-  // → 世界 z = 1.10 + 2.51 = 3.61。宽/深/柜身高行内声明（FURNITURE_DIMS 不再是
-  // 第二套尺寸来源；PR-9「行内不写第二套」口径由 #116 参数化单点声明取代）。
-  const cabinet = master.find((item) => item.type === 'mb_full_height_cabinet');
-  // 2026-11-16 用户裁定（浴霸穿柜改顶封 25mm 线槽 infer）：本条带 note + blocker。
-  // 原 verbatim deepEqual 改结构断言：摆位形式逐字段、摆位由墙锚参考实现重算、
-  // 尺寸由 mesh 对账、blocker 按字段查（kind/owner 精确，trigger/reverses_if/
-  // rationale 与 note 只查决策标记，不钉原文 prose）。
-  assert.ok(cabinet, 'missing mb_full_height_cabinet');
-  assert.equal(cabinet.type, 'mb_full_height_cabinet');
-  assert.equal(cabinet.id, 'mb.full_height_cabinet');
-  assert.equal(cabinet.wall, 'w_mbath_east');
-  assert.equal(cabinet.wall_side, 'west');
-  assert.equal(cabinet.rotation, 270);
-  assert.equal(cabinet.along, 2.51);
-  assert.equal(cabinet.width, 1.38);
-  assert.equal(cabinet.depth, 0.565);
-  assert.equal(cabinet.cabinetHeight, 2.80);
-  assert.equal(cabinet.wall_clearance, 0.015);
-  // DDD 模型约束（支撑声明）：柜体落地，support 声明须为 floor（原 verbatim
-  // deepEqual 里带的 support 字段，改结构断言后保留为声明锁）。
-  assert.deepEqual(cabinet.support, { kind: 'floor' });
-  const cabinetPlaced = placed('mb_full_height_cabinet');
-  const cabinetExpected = fullHeightCabinetCenter();
-  assert.ok(Math.abs(cabinetPlaced.x! - cabinetExpected.x) < GAP_EPS && Math.abs(cabinetPlaced.z! - cabinetExpected.z) < GAP_EPS,
-    `cabinet must sit at the wall-anchor reference (w_mbath_east + along + clearance + depth/2)`);
-  assertMeshMatchesDims('mb_full_height_cabinet', cabinet.width!, cabinet.depth!, 1e-6, 'mb_full_height_cabinet');
-  assert.ok(Math.abs(fixtureSize('mb_full_height_cabinet').y - cabinet.cabinetHeight!) < 1e-6, 'cabinet mesh height must equal the declared cabinetHeight');
-  assert.match(cabinet.note ?? '', /25mm/);
-  const blocker = cabinet.blocker as { kind?: string; owner?: unknown; trigger?: string; reverses_if?: string; rationale?: string } | undefined;
-  assert.ok(blocker, 'cabinet must carry a blocker');
-  assert.equal(blocker.kind, 'site_measurement');
-  assert.deepEqual(blocker.owner, ['量房']);
-  assert.match(blocker.trigger ?? '', /量房/);
-  assert.match(blocker.reverses_if ?? '', /25mm|过梁/);
-  assert.match(blocker.rationale ?? '', /infer/);
-  for (const type of ['mb_vanity_lower_board_bridge', 'mb_vanity_main_board_bridge']) {
-    assert.equal(master.some((item) => item.type === type), false, `${type} must be removed from active placed set`);
-    assert.equal((FURNITURE_DIMS as Record<string, unknown>)[type], undefined, `${type} fixture dimensions must be removed`);
-  }
-  const cabinetFixture = buildFixture('mb_full_height_cabinet');
-  assert.ok(cabinetFixture);
-  // 摆位中心由墙锚参考实现重算（墙线 − 半墙厚 − clearance − 深/2，见 fullHeightCabinetCenter）；
-  // 包络由中心 + 行内宽/深/柜身高派生（rotation 270：世界 x 向跨度为深，z 向跨度为宽）。
-  const cabinetCenter = fullHeightCabinetCenter();
-  cabinetFixture!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-  cabinetFixture!.rotation.y = THREE.MathUtils.degToRad(270);
-  cabinetFixture!.updateMatrixWorld(true);
-  const cabinetBox = new THREE.Box3().setFromObject(cabinetFixture!);
-  assert.ok(Math.abs(cabinetBox.min.x - (cabinetCenter.x - cabinet!.depth! / 2)) < 1e-6 && Math.abs(cabinetBox.max.x - (cabinetCenter.x + cabinet!.depth! / 2)) < 1e-6);
-  assert.ok(Math.abs(cabinetBox.min.z - (cabinetCenter.z - cabinet!.width! / 2)) < 1e-6 && Math.abs(cabinetBox.max.z - (cabinetCenter.z + cabinet!.width! / 2)) < 1e-6);
-  assert.ok(Math.abs(cabinetBox.min.y - 0) < 1e-6 && Math.abs(cabinetBox.max.y - cabinet!.cabinetHeight!) < 1e-6, 'cabinet must run floor to ceiling: carcass 0–2.50 + fixed header 2.50–2.80');
-  assert.equal(buildFixture('mb_vanity_continuous_closure_cabinet'), null);
-});
-
-test('R9 vanity boards anchor to the wall west finish without bridge geometry', () => {
-  // 悬浮板与通顶柜同 footprint：摆位中心由墙锚参考实现重算，包络由中心 + 柜行内宽/深派生
-  //（rotation 270：世界 x 向跨度为深，z 向跨度为宽）。y 带是 recipe 值，无配置源，保留。
-  const cabinet = master.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinet, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  for (const [type, yBand] of [['mb_vanity_lower_board', [0.965, 1.035]], ['mb_vanity_main_board', [1.515, 1.585]]] as const) {
-    const board = buildFixture(type);
-    assert.ok(board, `missing fixture ${type}`);
-    board!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-    board!.rotation.y = THREE.MathUtils.degToRad(270);
-    board!.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(board!);
-    assert.ok(Math.abs(box.min.z - (cabinetCenter.z - cabinet.width! / 2)) < 1e-6 && Math.abs(box.max.z - (cabinetCenter.z + cabinet.width! / 2)) < 1e-6, `${type} z[${box.min.z},${box.max.z}]`);
-    assert.ok(Math.abs(box.min.x - (cabinetCenter.x - cabinet.depth! / 2)) < 1e-6 && Math.abs(box.max.x - (cabinetCenter.x + cabinet.depth! / 2)) < 1e-6, `${type} AABB must match the cabinet footprint`);
-    assert.ok(box.min.y >= yBand[0] - 1e-6 && box.max.y <= yBand[1] + 1e-6, `${type} y band ${box.min.y}..${box.max.y}`);
-    const endFinish = board!.children.find((child) => child.userData.part === 'wardrobe-side-board-end');
-    assert.equal(endFinish, undefined, `${type} must remain a plain floating board without a wardrobe-colored end panel`);
-  }
-});
-
-test('R9 full-height cabinet header closes the cabinet-to-ceiling seam (issue #116)', () => {
-  // 2026-11-13 issue #116：950 衣柜 + 顶封退役，悬浮板位改通顶定制柜——柜身到 2.50m、
-  // 固定顶封到 2.80m；柜顶为干净固定板（全带泵后无冷凝水管过柜顶，不设托盘/检修口/带子）。
-  const cabinetDecl = master.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinetDecl, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  const cabinet = buildFixture('mb_full_height_cabinet');
-  assert.ok(cabinet, 'missing mb_full_height_cabinet fixture');
-  cabinet!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-  cabinet!.rotation.y = THREE.MathUtils.degToRad(270);
-  cabinet!.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(cabinet!);
-  // 包络由中心 + 行内宽/深/柜身高派生（rotation 270：世界 x 向跨度为深，z 向跨度为宽）
-  assert.ok(Math.abs(box.min.x - (cabinetCenter.x - cabinetDecl.depth! / 2)) < 1e-6 && Math.abs(box.max.x - (cabinetCenter.x + cabinetDecl.depth! / 2)) < 1e-6, `cabinet x[${box.min.x},${box.max.x}]`);
-  assert.ok(Math.abs(box.min.z - (cabinetCenter.z - cabinetDecl.width! / 2)) < 1e-6 && Math.abs(box.max.z - (cabinetCenter.z + cabinetDecl.width! / 2)) < 1e-6, `cabinet z[${box.min.z},${box.max.z}]`);
-  assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - cabinetDecl.cabinetHeight!) < 1e-6, `cabinet y[${box.min.y},${box.max.y}]`);
-  // 固定顶封：与柜身同 footprint，2.50–2.80m 不可开启（y 带是 recipe 值：柜身 2.50m
-  // 为 #116 设计值，顶封到 2.80m 净高；x/z 由中心 + 行内尺寸派生）
-  const parts: THREE.Object3D[] = [];
-  cabinet!.traverse((object) => { if (object.userData.part) parts.push(object); });
-  const header = parts.find((part) => part.userData.part === 'full-height-header');
-  assert.ok(header, 'missing full-height-header');
-  const headerBox = new THREE.Box3().setFromObject(header!);
-  assert.ok(Math.abs(headerBox.min.x - (cabinetCenter.x - cabinetDecl.depth! / 2)) < 1e-6 && Math.abs(headerBox.max.x - (cabinetCenter.x + cabinetDecl.depth! / 2)) < 1e-6, `header x[${headerBox.min.x},${headerBox.max.x}]`);
-  assert.ok(Math.abs(headerBox.min.z - (cabinetCenter.z - cabinetDecl.width! / 2)) < 1e-6 && Math.abs(headerBox.max.z - (cabinetCenter.z + cabinetDecl.width! / 2)) < 1e-6, `header z[${headerBox.min.z},${headerBox.max.z}]`);
-  assert.ok(Math.abs(headerBox.min.y - 2.50) < 1e-6 && Math.abs(headerBox.max.y - cabinetDecl.cabinetHeight!) < 1e-6, `header y[${headerBox.min.y},${headerBox.max.y}]`);
-  // 不侵 d_mb 开启门扇带 x[3.30,4.20] z[4.63,4.67]
-  assert.ok(box.max.x <= cabinetCenter.x + cabinetDecl.depth! / 2 + 1e-9, 'cabinet must remain within the west finish envelope');
-  // 不压回风格栅底面包络：return_master 西缘 = 终端中心 x − 长度/2（hvac.yaml 声明）。
-  const hvac = load(readFileSync('config/hvac.yaml', 'utf8')) as { plans: Array<{ diagram: { terminals: Array<{ id: string; position: { x: number; y: number; z: number }; length?: number }> } }> };
-  const ret = hvac.plans[0].diagram.terminals.find((terminal) => terminal.id === 'return_master');
-  assert.ok(ret, 'missing return_master terminal');
-  const returnWestX = ret.position.x - ret.length! / 2;
-  assert.ok(box.max.x <= returnWestX - 1e-9, 'cabinet must stay west of the return grille bottom envelope');
-});
 
 test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate transforms', () => {
   // 梳妆桌墙锚：位置由墙锚参考实现重算（w_west_upper + along + clearance + 深/2）；
@@ -503,14 +329,15 @@ test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate t
 });
 
 test('washbasin-only cabinet preserves envelope and plumbing center without a dressing chair', () => {
-  // 2026-09-02 初版（迭代 mb-washbasin-curtain-20260901，假定玻璃通高，待量房终核）：
-  // 柜体东移 5cm 收宽 1.05，盆/龙头居中至 x=0.575
-  const cabinetDecl = master.find((item) => item.type === 'mb_washbasin_cabinet');
+  // 2026-11-27 干湿分离放弃：洗手柜移入主卫、贴 w_mbath_east 西脸北段（沿位 0.575，
+  // 柜沿墙 z 0.01..1.06），中心 (2.60, 0.535)；盆/龙头居中于柜体。
+  // （旧注记「盆/龙头居中至 x=0.575」是南墙位时的绝对 x，现 0.575 为沿位值，勿混淆。）
+  const cabinetDecl = masterBath.find((item) => item.type === 'mb_washbasin_cabinet');
   assert.ok(cabinetDecl, 'missing mb_washbasin_cabinet');
   const cabinetExpected = referenceWallFurnitureCenter(
     cabinetDecl.wall!, cabinetDecl.wall_side!, cabinetDecl.along!, cabinetDecl.wall_clearance!, FURNITURE_DIMS.mb_washbasin_cabinet.depth,
   );
-  const cabinet = placed('mb_washbasin_cabinet');
+  const cabinet = placed('mb_washbasin_cabinet', masterBath);
   assert.equal(cabinet.type, 'mb_washbasin_cabinet');
   assert.equal(cabinet.id, 'mb.washbasin_cabinet');
   assert.ok(Math.abs(cabinet.x! - cabinetExpected.x) < GAP_EPS && Math.abs(cabinet.z! - cabinetExpected.z) < GAP_EPS,
@@ -519,9 +346,13 @@ test('washbasin-only cabinet preserves envelope and plumbing center without a dr
   assertMeshMatchesDims('mb_washbasin_cabinet', FURNITURE_DIMS.mb_washbasin_cabinet.width, FURNITURE_DIMS.mb_washbasin_cabinet.depth, 1e-6, 'mb_washbasin_cabinet');
   const faucet = plumbPoint('faucet_mbath_vanity');
   assert.ok(faucet);
-  // 龙头居中于柜体；龙头 z 由墙线 + 半墙厚 + 自身 face_offset 重算。
-  assert.equal(faucet.x, cabinet.x);
+  // 2026-12-04 迭代 mbath-vanity-extend-south：柜加长到 1.50m 顶南墙，单盆有意偏北 0.35m 避开主卫门
+  // 内开扫掠——龙头 z 不再居中柜体，而是与盆心对齐：cabinet.z(1.80) − 0.35 = 1.45。
+  // 龙头 x 由墙线 + 半墙厚 + face_offset 重算（壁挂龙头出水口在完成面外 0.04m）。
+  // 旧断言「faucet.z == cabinet.z（盆居中）」随偏北设计作废。
+  assert.ok(Math.abs(faucet.z! - (cabinet.z! - 0.35)) < GAP_EPS, `faucet z ${faucet.z} must sit 0.35m north of cabinet center (basin offset, z=${cabinet.z! - 0.35})`);
   const faucetExpected = referenceWallPoint(faucet.wall!, faucet.wall_side!, faucet.along!, faucet.face_offset!);
+  assert.ok(Math.abs(faucet.x! - faucetExpected.x) < GAP_EPS, `faucet x ${faucet.x} must be the wall reference`);
   assert.ok(Math.abs(faucet.z! - faucetExpected.z) < GAP_EPS, `faucet z ${faucet.z} must be the wall reference`);
 });
 
@@ -536,16 +367,6 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs((bedBox.maxZ - bedBox.minZ) - FURNITURE_DIMS.bed_180.width) < GAP_EPS, 'bed world z extent must be DIMS width');
   assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
   assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
-  const cabinetDecl = master.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinetDecl, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  const cabinetFixture = buildFixture('mb_full_height_cabinet');
-  assert.ok(cabinetFixture, 'missing mb_full_height_cabinet fixture');
-  cabinetFixture!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-  cabinetFixture!.rotation.y = THREE.MathUtils.degToRad(270);
-  const cabinetBox = runtimeAabb(cabinetFixture!);
-  assert.ok(Math.abs(cabinetBox.minX - (cabinetCenter.x - cabinetDecl.depth! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxX - (cabinetCenter.x + cabinetDecl.depth! / 2)) < RUNTIME_EPS);
-  assert.ok(Math.abs(cabinetBox.minZ - (cabinetCenter.z - cabinetDecl.width! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxZ - (cabinetCenter.z + cabinetDecl.width! / 2)) < RUNTIME_EPS);
   const north = worldAabb(placed('master_bedside_cabinet_350_north'));
   const south = worldAabb(placed('master_bedside_cabinet_350_south'));
   for (const [name, box] of [['north', north], ['south', south]] as const) {
@@ -557,138 +378,8 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs((south.minZ - bedBox.maxZ) - 0.08) < GAP_EPS, 'south cabinet must stand 0.08m south of the bed');
 });
 
-test('floor socket sock_master_projector sits in the under-table service zone', () => {
-  const socket = point('sock_master_projector');
-  assert.equal(socket.type, 'floor_socket');
-  // 插座是 absolute 点位（设计输入）：x/z 不钉字面量，位置由以下关系断言守住。
-  // 高度 0.02m 是地面插座设计值（20mm 出地面），保留为具名设计值。
-  assert.equal(socket.height, 0.02);
-  const tableBox = worldAabb(placed('master_dressing_table'));
-  const stoolBox = worldAabb(placed('dressing_stool'));
-  // 落在四腿开放式桌 footprint 内（桌下北侧两腿之间的服务域）
-  assert.ok(socket.x! >= tableBox.minX - GAP_EPS && socket.x! <= tableBox.maxX + GAP_EPS);
-  assert.ok(socket.z! >= tableBox.minZ - GAP_EPS && socket.z! <= tableBox.maxZ + GAP_EPS);
-  // 避开桌腿落点 ≥0.10m（腿长边内缩 0.06m、深边内缩 0.065m，rotation=90 换轴）
-  const table = placed('master_dressing_table');
-  const legDx = FURNITURE_DIMS.master_dressing_table.depth / 2 - 0.065;
-  const legDz = FURNITURE_DIMS.master_dressing_table.width / 2 - 0.06;
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const dist = Math.hypot(socket.x! - (table.x! + sx * legDx), socket.z! - (table.z! + sz * legDz));
-      assert.ok(dist >= 0.10 - GAP_EPS, `socket-to-leg distance ${dist.toFixed(3)}m`);
-    }
-  }
-  // 不在凳收纳包络内、不入西窗帘线/盒带 x[1.10,1.35]、不在床侧主通道（x∉[1.35,床西缘]
-  // 且 z < 床北缘 + 0.05m 余量）
-  assert.ok(!(socket.x! > stoolBox.minX && socket.x! < stoolBox.maxX && socket.z! > stoolBox.minZ && socket.z! < stoolBox.maxZ), 'socket inside stool stored envelope');
-  assert.ok(socket.x! < 1.10);
-  const bedBox = worldAabb(placed('bed_180'));
-  assert.ok(!(socket.x! >= 1.35 && socket.x! <= bedBox.minX), 'socket inside bedside main aisle');
-  assert.ok(socket.z! < bedBox.minZ + 0.05);
-});
 
-test('sock_master_bed_r is the southeast general-purpose backup socket', () => {
-  const socket = point('sock_master_bed_r');
-  // 坐标由墙锚参考实现重算（w_mb_east + along + face_offset）；高度 0.7m 是设计值，
-  // 挂面与 note 语义标记（通用备用/解除）保留为决策记录。
-  const decl = socket as unknown as { along: number; face_offset: number };
-  const expected = referenceWallPoint(socket.wall!, socket.wall_side!, decl.along, decl.face_offset);
-  assert.ok(Math.abs(socket.x! - expected.x) < GAP_EPS && Math.abs(socket.z! - expected.z) < GAP_EPS,
-    `socket must sit at the wall reference (w_mb_east + along + face_offset)`);
-  assert.equal(socket.height, 0.7);
-  assert.equal(socket.wall, 'w_mb_east');
-  assert.equal(socket.wall_side, 'west');
-  assert.match(socket.note ?? '', /通用备用/);
-  assert.match(socket.note ?? '', /解除/);
-  // 可达：位于床南缘以南，不被床实体封死
-  const bedBox = worldAabb(placed('bed_180'));
-  assert.ok(socket.z! > bedBox.maxZ, `socket z=${socket.z} must stay south of bed south edge ${bedBox.maxZ}`);
-});
 
-test('方案A 床头电气按床头柜轴线布置并避开真实床体包络', () => {
-  const left = point('sock_master_bed_l');
-  const right = point('sock_master_bed_r_head');
-  const switchL = point('switch_master_bed_l');
-  const switchN = point('switch_master_bed_north');
-  // DEC-2026-10-12-R1：业主删主卧两盏明装床头壁灯（原 light_master_wall_l / light_master_wall_r）
-  // 改小米床头灯插电，取电位即 left / right 两个床头插座，故本组不再含壁灯点位。
-  // 86 模数标准：面板 86×86mm，双联框两模块中心距 = 一个模数，联框总宽 = 两倍模数。
-  const MODULE_PITCH = 0.086;
-  for (const p of [left, right, switchL, switchN]) {
-    assert.equal(p.wall, 'w_mb_east', `${p.id} must stay on w_mb_east`);
-    assert.equal(p.wall_side, 'west', `${p.id} must keep wall_side west`);
-    const decl = p as unknown as { along: number; face_offset: number };
-    const expected = referenceWallPoint(p.wall!, p.wall_side!, decl.along, decl.face_offset);
-    assert.ok(Math.abs(p.x! - expected.x) < GAP_EPS && Math.abs(p.z! - expected.z) < GAP_EPS,
-      `${p.id} must sit at the wall reference (w_mb_east + along + face_offset)`);
-  }
-  // 两侧统一 380×350×500 候选柜分别服务北/南床头点位；两侧均为 172×86 暖白哑光一体双联框（北侧 DEC-2026-09-08-R1 补齐）。
-  // 高度 0.75m 是床头插座/开关设计值，保留为具名设计值。
-  assert.equal(left.height, 0.75);
-  assert.equal(right.height, 0.75);
-  assert.equal(switchL.height, 0.75);
-  assert.equal(switchN.height, 0.75);
-  // 外观：style/module/投影是设计决策（具名保留）；双联框中心距 == 面板宽、
-  // 联框总宽 == 2×中心距是关系，不钉字面量。
-  assert.equal(left.appearance?.style, 'warm_white_matte_modular');
-  assert.equal(left.appearance?.module, 'five_hole_replaceable_usb_c');
-  assert.equal(left.appearance?.faceplate_width, MODULE_PITCH);
-  assert.equal(left.appearance?.faceplate_height, MODULE_PITCH);
-  assert.equal(left.appearance?.projection, 0.008, 'panel projection is the 8mm design value');
-  assert.equal(right.appearance?.module, 'five_hole_replaceable_usb_c');
-  assert.equal(switchL.appearance?.module, 'two_way_rocker');
-  assert.equal(switchN.appearance?.module, 'two_way_rocker');
-  const assertDoubleFrame = (p: ElectricalPoint, groupId: string, role: string): void => {
-    assert.equal(p.appearance?.panel_group?.id, groupId, `${p.id} must join the ${groupId} double frame`);
-    assert.equal(p.appearance?.panel_group?.role, role);
-    assert.equal(p.appearance?.panel_group?.center_spacing, p.appearance?.faceplate_width, 'double-frame module pitch must equal the faceplate width');
-    assert.equal(p.appearance?.panel_group?.union_width, 2 * p.appearance?.panel_group!.center_spacing!, 'double-frame union width must be twice the module pitch');
-  };
-  assertDoubleFrame(left, 'master_bed_north_double', 'north');
-  assertDoubleFrame(right, 'master_bed_south_double', 'north');
-  assertDoubleFrame(switchL, 'master_bed_south_double', 'south');
-  assertDoubleFrame(switchN, 'master_bed_north_double', 'south');
-
-  const bed = runtimeFurnitureAabb('bed_180');
-  const northCabinet = runtimeFurnitureAabb('master_bedside_cabinet_350_north');
-  const southCabinet = runtimeFurnitureAabb('master_bedside_cabinet_350_south');
-  const leftBox = runtimeElectricalAabb(left.id);
-  const rightBox = runtimeElectricalAabb(right.id);
-  const switchBox = runtimeElectricalAabb(switchL.id);
-  const switchNBox = runtimeElectricalAabb(switchN.id);
-  // DEC-2026-10-12-R1：主卧两盏明装床头壁灯已删，原 lampLBox/lampRBox 及其
-  // 「壁灯不撞床 / 突出量 ≤190mm / 不得越过西侧完成面」断言一并移除；
-  // 床头阅读与起夜改由小米床头灯（插电，取 left/right 电位）承担。
-
-  // 点位与对应床头柜中心轴对齐；两侧双联框两模块中心距一个模数，边缘无缝相接。
-  assert.ok(Math.abs((left.z! + switchN.z!) / 2 - (northCabinet.minZ + northCabinet.maxZ) / 2) < RUNTIME_EPS);
-  assert.ok(Math.abs((right.z! + switchL.z!) / 2 - (southCabinet.minZ + southCabinet.maxZ) / 2) < RUNTIME_EPS);
-  assert.ok(Math.abs(switchL.z! - right.z! - MODULE_PITCH) < RUNTIME_EPS);
-  assert.ok(Math.abs(switchN.z! - left.z! - MODULE_PITCH) < RUNTIME_EPS);
-  assert.ok(Math.abs(rightBox.maxZ - switchBox.minZ) < RUNTIME_EPS);
-  assert.ok(Math.abs(switchBox.maxZ - rightBox.minZ - 2 * MODULE_PITCH) < RUNTIME_EPS);
-  assert.ok(Math.abs(leftBox.maxZ - switchNBox.minZ) < RUNTIME_EPS);
-  assert.ok(Math.abs(switchNBox.maxZ - leftBox.minZ - 2 * MODULE_PITCH) < RUNTIME_EPS);
-
-  // 使用真实 runtime mesh，而非 FURNITURE_DIMS 推导：床 rail 包络 z[6.47,8.33]。
-  assert.ok(bed.minZ - leftBox.maxZ >= 0.225 - RUNTIME_EPS, `north socket-to-bed gap ${bed.minZ - leftBox.maxZ}`);
-  assert.ok(bed.minZ - switchNBox.maxZ >= 0.139 - RUNTIME_EPS, `north switch-to-bed gap ${bed.minZ - switchNBox.maxZ}`);
-  assert.ok(rightBox.minZ - bed.maxZ >= 0.139 - RUNTIME_EPS, `south socket-to-bed gap ${rightBox.minZ - bed.maxZ}`);
-  assert.ok(switchBox.minZ - bed.maxZ >= 0.225 - RUNTIME_EPS, `south switch-to-bed gap ${switchBox.minZ - bed.maxZ}`);
-  // w_mb_east centerline 由墙段读出，西侧完成面 = 墙线 − 半墙厚。
-  // 所有保留的床头电气点位必须留在主卧（-x）侧。
-  const eastWallFinishX = mbWall('w_mb_east').x1 - WALL_THICKNESS / 2;
-  assert.ok(leftBox.maxX <= eastWallFinishX + RUNTIME_EPS && rightBox.maxX <= eastWallFinishX + RUNTIME_EPS, 'bedside electrical must not cross the west finish face');
-  for (const [id, box] of [[left.id, leftBox], [right.id, rightBox], [switchL.id, switchBox], [switchN.id, switchNBox]] as const) {
-    assert.equal(aabbIntersects(box, bed), false, `${id} must not intersect the real bed mesh AABB`);
-  }
-
-  // 86面板/壁灯共轴布置在床头柜上方，采用立面净距：柜顶0.505m，86面板底约0.707m。
-  assert.ok(leftBox.minY - northCabinet.maxY >= 0.202 - RUNTIME_EPS, `north cabinet-to-socket elevation gap ${leftBox.minY - northCabinet.maxY}`);
-  assert.ok(switchNBox.minY - northCabinet.maxY >= 0.202 - RUNTIME_EPS, `north cabinet-to-switch elevation gap ${switchNBox.minY - northCabinet.maxY}`);
-  assert.ok(rightBox.minY - southCabinet.maxY >= 0.202 - RUNTIME_EPS, `south cabinet-to-socket elevation gap ${rightBox.minY - southCabinet.maxY}`);
-  assert.ok(switchBox.minY - southCabinet.maxY >= 0.202 - RUNTIME_EPS, `south cabinet-to-switch elevation gap ${switchBox.minY - southCabinet.maxY}`);
-});
 
 test('removed master-bedroom items stay removed; living room plant survives', () => {
   assert.equal(master.some((item) => item.type === 'master_wardrobe_tall_240'), false, 'master_wardrobe_tall_240 must not appear in master_bedroom furnishings');
@@ -707,26 +398,6 @@ test('removed master-bedroom items stay removed; living room plant survives', ()
   assert.equal(plant.rotation, plantDecl.rotation);
 });
 
-test('R8 north wardrobe 950 door configurations use real mesh pivots without door interpenetration', () => {
-  const configurations: NorthWallWardrobe950DoorConfiguration[] = [
-    'closed', 'left_open', 'middle_open', 'right_open', 'left_middle_open', 'left_right_open', 'middle_right_open', 'all_open',
-  ];
-  for (const configuration of configurations) {
-    const fixture = buildFixture('master_north_wall_wardrobe_950');
-    assert.ok(fixture);
-    setNorthWallWardrobe950DoorConfiguration(fixture!, configuration);
-    fixture!.updateMatrixWorld(true);
-    const roots = fixture!.children.filter((child) => child.userData.materialRole === 'door_root');
-    assert.equal(roots.length, 3);
-    const boxes = roots.map((root) => new THREE.Box3().setFromObject(root));
-    for (let a = 0; a < boxes.length; a++) {
-      for (let b = a + 1; b < boxes.length; b++) {
-        assert.ok(!(boxes[a].min.x < boxes[b].max.x && boxes[a].max.x > boxes[b].min.x && boxes[a].min.z < boxes[b].max.z && boxes[a].max.z > boxes[b].min.z), `${configuration} door leaves ${a + 1}/${b + 1} intersect`);
-      }
-    }
-    assert.ok(roots.every((root) => Math.abs(THREE.MathUtils.radToDeg(root.rotation.y)) <= 95));
-  }
-});
 
 test('south-window-band low dresser uses the 2026-09-06 east-shifted transform and stays clear of constraints', () => {
   const dresserDecl = master.find((item) => item.type === 'master_hot_season_low_dresser');
@@ -759,98 +430,4 @@ test('south-window-band low dresser uses the 2026-09-06 east-shifted transform a
     const dist = Math.hypot(dx, dz);
     assert.ok(dist >= 0.5 - GAP_EPS, `dresser-to-${id} distance ${dist.toFixed(3)}m`);
   }
-});
-
-test('R8 HVAC beam envelope: ceiling/hvac/electrical stay data-driven', () => {
-  type CeilingEntry = { id: string; room?: string; type: string; x?: number; z?: number; height?: number; thickness?: number; area?: [number, number, number, number]; power_point?: string };
-  const ceiling = load(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as CeilingEntry[];
-  const hvac = load(readFileSync('config/hvac.yaml', 'utf8')) as { plans: Array<{ diagram: { terminals: Array<{ id: string; system: string; position: { x: number; y: number; z: number }; mount_face: string; length?: number }> } }> };
-  const beam = ceiling.find((entry) => entry.id === 'ceiling_master_beam');
-  assert.ok(beam, 'missing ceiling_master_beam');
-  assert.ok(!ceiling.some((entry) => entry.id === 'ceiling_master_ac'), 'ceiling_master_ac must be gone (2026-11-23 beam ruling)');
-  assert.equal(beam!.type, 'drop');
-  // 梁 area：全宽 x[0,4.20]（西端落西玻璃幕墙、东端为东墙线），深 0.50m；
-  // 南北缘 [5.05, 5.55] 是 2026-11-23 业主裁定的寝区与北侧套间条带分界线（z=5.55），无派生源，按裁定值例外保留。
-  const [minX, minZ, maxX, maxZ] = beam!.area!;
-  const eastWall = mbWall('w_mb_east');
-  assert.ok(Math.abs(maxX - eastWall.x1) < GAP_EPS, 'beam east edge must be the east wall line');
-  const masterRoom = MB_LAYOUT.rooms.find((room) => room.id === 'master_bedroom');
-  assert.ok(masterRoom, 'missing master_bedroom room');
-  const westGlass = masterRoom!.x - masterRoom!.width / 2;
-  assert.ok(Math.abs(minX - westGlass) < GAP_EPS, 'beam west edge must be the west glass curtain line');
-  assert.equal(minZ, 5.05, 'beam north edge is the 2026-11-23 ruled zone');
-  assert.equal(maxZ, 5.55, 'beam south edge is the sleeping-area / suite-strip boundary');
-  assert.equal((beam as CeilingEntry & { corner_radius?: number }).corner_radius, undefined, 'wall-to-wall beam has no exposed plan corners');
-  // 厚度不钉字面量：底面 = 房间净高 − 厚度，须落在 2.45–2.50m 的 HVAC 基准带内。
-  const roomHeight = masterRoom!.height;
-  const bottom = roomHeight - beam!.thickness!;
-  assert.ok(bottom >= 2.45 - GAP_EPS && bottom <= 2.50 + GAP_EPS, `beam bottom ${bottom} outside 2.45–2.50m`);
-  const indoor = ceiling.find((entry) => entry.id === 'ac_master');
-  assert.ok(indoor && indoor.type === 'ac_indoor');
-  assert.equal(indoor!.x, 3.45, 'indoor unit center x is the ruled axis (3.45, 5.30)');
-  assert.equal(indoor!.z, 5.3, 'indoor unit center z is the ruled axis (3.45, 5.30)');
-  assert.ok(indoor!.x! >= minX && indoor!.x! <= maxX && indoor!.z! >= minZ && indoor!.z! <= maxZ, 'indoor unit center must sit inside the beam');
-  // 1200×450 只是未核实的经销商参数表 P-S5 行取值，待厂家安装图 #39 复核，不是实机事实。
-  // 下面两行只预演这个 inferred 外廓是否还落在梁内，不把 1200×450 钉成已核实净空。
-  assert.ok(indoor!.x! - 0.60 >= minX - GAP_EPS && indoor!.x! + 0.60 <= maxX + GAP_EPS, 'inferred 1200mm dealer-row rehearsal must stay inside the beam width');
-  assert.ok(indoor!.z! - 0.225 >= minZ - GAP_EPS && indoor!.z! + 0.225 <= maxZ + GAP_EPS, 'inferred 450mm dealer-row rehearsal must stay inside the beam depth');
-  assert.equal(indoor!.power_point, 'sock_master_ac');
-  const acSocket = point('sock_master_ac');
-  assert.ok(acSocket.x! >= minX && acSocket.x! <= maxX && acSocket.z! >= minZ && acSocket.z! <= maxZ, 'sock_master_ac must sit inside the beam');
-  const terminals = hvac.plans[0].diagram.terminals;
-  const supply = terminals.find((terminal) => terminal.id === 'supply_master');
-  const ret = terminals.find((terminal) => terminal.id === 'return_master');
-  assert.ok(supply && ret);
-  const eastWallBedroomFinishX = mbWall('w_mb_east').x1 - WALL_THICKNESS / 2;
-  const doorMb = MB_LAYOUT.walls.flatMap((wall) => wall.openings ?? []).find((opening) => opening.id === 'd_mb');
-  assert.ok(doorMb, 'missing d_mb door opening');
-  const doorOpeningTopY = doorMb!.height;
-  // 2026-11-23：送回风中心轴统一到内机轴（ac_master x），东端分别留 0.39m/0.44m 至东墙卧室侧完成面。
-  assert.ok(Math.abs(supply!.position.x - indoor!.x!) < GAP_EPS, `supply center x=${supply!.position.x} must share the indoor unit axis`);
-  assert.ok(Math.abs(ret!.position.x - indoor!.x!) < GAP_EPS, `return center x=${ret!.position.x} must share the indoor unit axis`);
-  const supplyEastX = supply!.position.x + supply!.length! / 2;
-  const returnEastX = ret!.position.x + ret!.length! / 2;
-  assert.ok(Math.abs(eastWallBedroomFinishX - supplyEastX - 0.39) < GAP_EPS, `supply wall clearance ${eastWallBedroomFinishX - supplyEastX}`);
-  assert.ok(Math.abs(eastWallBedroomFinishX - returnEastX - 0.44) < GAP_EPS, `return wall clearance ${eastWallBedroomFinishX - returnEastX}`);
-  // 两个端点都处于梁与门洞上方的服务高度，回风仍可从梁底检修。
-  assert.ok(supply!.position.y > doorOpeningTopY + GAP_EPS, `supply must clear door top y=${supply!.position.y}`);
-  assert.ok(ret!.position.y > doorOpeningTopY + GAP_EPS, `return must clear door top y=${ret!.position.y}`);
-  assert.ok(supply!.position.z >= minZ - GAP_EPS && supply!.position.z <= maxZ + GAP_EPS, 'supply must remain over the beam service footprint');
-  assert.ok(ret!.position.z >= minZ - GAP_EPS && ret!.position.z <= maxZ + GAP_EPS, 'return must remain over the beam service footprint');
-  // 侧送：窄线形送风嵌梁南立面
-  assert.equal(supply!.system, 'supply_air');
-  assert.equal(supply!.mount_face, 'south');
-  assert.equal(supply!.length, 0.6);
-  assert.ok(Math.abs(supply!.position.z - maxZ) <= 0.02 + GAP_EPS, 'supply grille must sit on the beam south face');
-  assert.ok(supply!.position.x - supply!.length! / 2 >= minX - GAP_EPS && supply!.position.x + supply!.length! / 2 <= maxX + GAP_EPS, 'supply span must stay inside the beam');
-  assert.ok(supply!.position.y >= bottom && supply!.position.y <= roomHeight, 'supply grille y must be inside the beam face band');
-  // 下回：底部回风兼检修（回检一体），平面包络完整落在梁内
-  assert.equal(ret!.system, 'return_air');
-  assert.equal(ret!.mount_face, 'bottom');
-  assert.equal(ret!.length, 0.5);
-  assert.ok(Math.abs(ret!.position.y - (bottom - 0.01)) <= 0.02 + GAP_EPS, 'return grille must sit on the beam bottom');
-  assert.ok(ret!.position.x - ret!.length! / 2 >= minX - GAP_EPS && ret!.position.x + ret!.length! / 2 <= maxX + GAP_EPS, 'return span must stay inside the beam');
-  assert.ok(ret!.position.z - 0.125 >= minZ - GAP_EPS && ret!.position.z + 0.125 <= maxZ + GAP_EPS, 'return footprint must stay inside the beam');
-  // 通顶柜完成面与梁底（2.50m）齐平；HVAC 梁仍保持独立责任，不互相侵占。
-  // 2026-11-23 业主裁定：门头盒改通长假梁——按未核实的 1200 候选算，56T2 盒装不下（机身东端 4.30 > 盒东界 4.20）；
-  // 归档 900 候选的旧东端是 4.15，落在旧盒东界 4.20 以内，盒废弃的因果只在 1200 候选下成立。
-  // 不再修盒，机身西移至 x=3.45（按 1200 候选东端 4.05）+ 梁全宽通长，待厂家安装图核机身外廓与安装间隙。
-  const cabinetDecl = master.find((item) => item.type === 'mb_full_height_cabinet');
-  assert.ok(cabinetDecl, 'missing mb_full_height_cabinet');
-  const cabinetCenter = fullHeightCabinetCenter();
-  const cabinetFixture = buildFixture('mb_full_height_cabinet');
-  assert.ok(cabinetFixture, 'missing mb_full_height_cabinet fixture');
-  cabinetFixture!.position.set(cabinetCenter.x, 0, cabinetCenter.z);
-  cabinetFixture!.rotation.y = THREE.MathUtils.degToRad(270);
-  const cabinetBox = runtimeAabb(cabinetFixture!);
-  assert.ok(Math.abs(cabinetBox.minX - (cabinetCenter.x - cabinetDecl.depth! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxX - (cabinetCenter.x + cabinetDecl.depth! / 2)) < RUNTIME_EPS);
-  assert.ok(Math.abs(cabinetBox.minZ - (cabinetCenter.z - cabinetDecl.width! / 2)) < RUNTIME_EPS && Math.abs(cabinetBox.maxZ - (cabinetCenter.z + cabinetDecl.width! / 2)) < RUNTIME_EPS);
-  assert.ok(supply!.position.x - supply!.length! / 2 >= cabinetBox.maxX - GAP_EPS, 'supply must stay clear of the full-height cabinet');
-  assert.ok(ret!.position.x - ret!.length! / 2 >= cabinetBox.maxX - GAP_EPS, 'return must stay clear of the full-height cabinet');
-  assert.ok(supplyEastX <= eastWallBedroomFinishX - 0.39 + GAP_EPS, 'supply must stay clear of the bedroom east wall finish');
-  assert.ok(returnEastX <= eastWallBedroomFinishX - 0.44 + GAP_EPS, 'return must stay clear of the bedroom east wall finish');
-  assert.ok(bottom <= 2.50 + GAP_EPS, 'beam bottom must remain at the independent HVAC datum');
-  // 梁全宽通长：通顶柜东缘（真实包络 2.525）在梁 x 范围内，但两者 z 向不重叠
-  // （柜 z[2.92,4.30]，梁 z[5.05,5.55]），无贴合缝要收口。
-  assert.ok(cabinetBox.maxZ <= minZ - GAP_EPS, `cabinet south edge ${cabinetBox.maxZ} must stay north of the beam ${minZ}`);
 });

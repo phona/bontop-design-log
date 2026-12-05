@@ -152,7 +152,27 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   //    2026-11-23 通长假梁改道（门头盒暴露的飞线改贴墙/进梁，空调电源末段拆正交）：
   //    verify:mep 实算 88→83（route_overlap 56→54、unsupported_span 8→5、
   //    route_not_orthogonal 仍为 0）。这是几何变了以后的实算钉，不是放宽上限。
-  assert.equal(mep.counts.errors, 83, `verify:mep must_fix errors 应为 83，实际 ${mep.counts.errors}`);
+  //    2026-11-27 量房回填 + 自家设计走一轮：83→87（本轮接手时 HEAD 实测：
+  //    量房回填与干湿分离放弃移台盆后，客卫南缘入口墙新增穿墙未声明 18 处 +
+  //    孤儿声明 2 条；survey 91→95、envelope 134→132，见 guidance §6 表与台账）
+  //    →67（本轮：补 17 条客卫南缘入口墙穿墙声明 + 清 2 条孤儿声明，
+  //    penetration_missing 18→0、penetration_declaration_orphaned 2→0；
+  //    其余 must_fix 码不变）。这是几何变了以后的实算钉，不是放宽上限。
+  //    2026-11-28 9 条拍板实施：67→64（route_furniture_collision 7→5：A2 冰箱专线
+  //    改地面开槽、冰箱↔客卫洗手台柜 0.43m 碰撞消除，A3 弱电备用线改走主卧入户门、
+  //    弱电↔书房衣柜踏步 2.26m 碰撞消除；endpoint_inaccessible 1→0：A5 洗碗机插座
+  //    东移 20 公分出机身；route_overlap 53 不变：A3 −1 与 A5 +1 相抵；其余码不变）。
+  //    这是几何变了以后的实算钉，不是放宽上限。
+  //    2026-11-28 家具/走线委托实施：64→65（unsupported_span 3→4：夜灯插座
+  //    strong-light-entry-night-mid 由垫层改走吊顶 conduit，末段贴半高柜东脸竖直下引
+  //    2.05m（2.55→0.30），lint 仅认吊顶/墙/地面为支撑、不认家具面，故报
+  //    unsupported_span——为 lint 模型缺口（贴柜下引有实体依托），非设计缺陷，
+  //    见路由 reason 接受记录；其余码不变）。这是几何变了以后的实算钉，不是放宽上限。
+  // 2026-12-04 厨房墙插化后实算：47 = route_overlap 43 + suppressed_wall_crossing 2
+  // + unsupported_span 1 + mep_endpoint_service_conflict 1。2026-12-03 的 48 为旧快照，
+  // 后续并发布局/路由改动已使 must_fix 回到 48；本轮主卫换位与口袋门未新增 error。
+  // §6 表与治理台账须同步改，否则本测试在表行对账处红。
+  assert.equal(mep.counts.errors, 48, `verify:mep must_fix errors 应为 48，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 
@@ -321,7 +341,12 @@ test('文档不许再把 2026-09-07 的快照当现行基线', () => {
   // 旧基线 0 error / 22 warning、15 条已接受项、68 条路线 / 13 个吊顶分区、13 处穿墙点
   assert.equal(/0 error \/ 22 warning/.test(guidance), false, '§6 的旧基线「0 error / 22 warning」必须已替换为实跑口径');
   assert.equal(/68 条路线/.test(guidance), false, '§0 不许再出现旧口径 68 条路线');
-  assert.match(guidance, /涉及\s*\*\*34 条路线 \/ 12 个吊顶分区\*\*/); // 2026-11-16 Codex blocking 修复后现值 34/12（study-curtain 2 处 110mm hit 清零，该路由退出涉及集合，curtain_box_parent_south 与 drying_rack_living 退出涉及分区）
+  // 2026-11-30 阶段 2 几何重标：现值 38/16 → 25/14（沿革链写在文档 §0 与本文件 §0 测试）。
+  // 本行原为「钉现值 38/16」，与 §0 测试（文档数 == 机器实算）重复且几何一动就红；
+  // 按业主 2026-11-30「只断言规则/句式、不钉数字」的口径改为钉句式：文档必须给出一条
+  // 「当前实算 **N 处**…涉及 **N 条路线 / N 个吊顶分区**」的现值句（数值由 §0 测试对机器实算）。
+  assert.match(guidance, /当前实算 \*\*\d+ 处\*\*「路线点位低于所经吊顶完成面」，涉及 \*\*\d+ 条路线 \/ \d+ 个吊顶分区\*\*/);
+  // 注意：本行只钉「文档不是 2026-09-07 旧快照」，不等同于「文档与实算一致」——与实算一致由 §0 测试钉住。
   // DEC-2026-10-28-R05：三个旧 curtain_box_* 分区退出涉及集合，分区数合法回到 13（16→13），旧快照守卫改钉路线数
   assert.equal(/68 条路线/.test(guidance), false, '§0 不许再出现旧口径 68 条路线');
   assert.equal(/design-datum\.yaml`（13 处）/.test(guidance), false, '§1 的穿墙点留档条数必须已按 design-datum.yaml 实条数改写');

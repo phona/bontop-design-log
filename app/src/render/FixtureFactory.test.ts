@@ -8,6 +8,7 @@ import * as sharedFixtures from '@shared/render/FixtureFactory';
 import * as sharedUv from '@shared/render/uv-utils';
 import {
   buildBathSideCabinetRun,
+  buildCabinetBase,
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
@@ -24,6 +25,7 @@ describe('shared render compatibility entries', () => {
     expect(appFixtures.buildFixture).toBe(sharedFixtures.buildFixture);
     expect(appFixtures.buildWardrobe180).toBe(sharedFixtures.buildWardrobe180);
     expect(appFixtures.buildBathSideCabinetRun).toBe(sharedFixtures.buildBathSideCabinetRun);
+    expect(appFixtures.buildCabinetBase).toBe(sharedFixtures.buildCabinetBase);
     expect(appFixtures.buildKitchenCabinetRun).toBe(sharedFixtures.buildKitchenCabinetRun);
     expect(appFixtures.getRecipeTypes).toBe(sharedFixtures.getRecipeTypes);
     expect(appCeiling.buildCeilingZone).toBe(sharedCeiling.buildCeilingZone);
@@ -204,6 +206,129 @@ describe('kitchen cabinet runs', () => {
     expect(cabinet.children.some((child) => child.userData.part === 'end-panel-left')).toBe(true);
     expect(cabinet.children.some((child) => child.userData.part === 'end-panel-right')).toBe(true);
   });
+
+  it('builds a parameterized cabinet_base with exact declared envelope and south-facing front after rotation', () => {
+    const cabinet = buildCabinetBase({ width: 0.40, depth: 0.665, cabinetHeight: 0.86 });
+    cabinet.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(cabinet);
+    const size = box.getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(0.40, 6);
+    expect(size.y).toBeCloseTo(0.86, 6);
+    expect(size.z).toBeCloseTo(0.665, 6);
+    expect(cabinet.children.some((child) => child.userData.part === 'plinth')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.materialRole === 'drawer_front')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.materialRole === 'door_front')).toBe(true);
+    const front = cabinet.children.find((child) => child.userData.materialRole === 'door_front')!;
+    expect(new THREE.Box3().setFromObject(front).max.z).toBeLessThanOrEqual(0);
+  });
+
+  it('opens an oven cavity through the carcass while keeping the countertop continuous', () => {
+    const cabinet = buildKitchenCabinetRun({
+      length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03,
+      cutouts: [{ kind: 'oven', id: 'kitchen-oven', offset: [0, 0], size: [0.56, 0.59], opening_bottom_m: 0.15 }],
+    });
+    cabinet.updateMatrixWorld(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'carcass')).toBe(false);
+    expect(cabinet.children.some((child) => child.userData.part === 'oven-cavity')).toBe(true);
+    expect(cabinet.children.filter((child) => String(child.userData.part).startsWith('oven-frame-'))).toHaveLength(4);
+    expect(cabinet.children.some((child) => child.userData.part === 'oven-door')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'countertop')).toBe(true);
+    expect(cabinet.children.some((child) => String(child.userData.part).startsWith('countertop-'))).toBe(false);
+    const size = new THREE.Box3().setFromObject(cabinet).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(0.64, 6);
+    expect(size.y).toBeCloseTo(0.89, 6);
+    expect(size.z).toBeCloseTo(0.64, 6);
+  });
+
+  it('opens the robot bay through the carcass and keeps the closed door clear of the dock', () => {
+    const cabinet = buildKitchenCabinetRun({
+      length: 1.28, depth: 0.6, cabinetHeight: 0.86, countertopThickness: 0.03,
+      cutouts: [{
+        kind: 'robot_dock', id: 'kitchen-robot-dock-notch', offset: [0.3595, 0.0835], size: [0.45, 0.45],
+        opening_height_m: 0.75, opening_bottom_m: 0.08,
+        door: { type: 'hinged', width_m: 0.45, hinge: 'end_panel', hinge_side: 'east', bottom_opening_m: [0.4, 0.12], top_m: 0.84, vented: true },
+      }],
+    });
+    cabinet.updateMatrixWorld(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'carcass')).toBe(false);
+    expect(cabinet.children.some((child) => child.userData.part === 'robot-notch-carcass-west')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'robot-notch-carcass-east')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'end-panel-left')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'end-panel-right')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'robot-notch-activity-shelf')).toBe(true);
+    expect(cabinet.children.filter((child) => child.userData.part?.startsWith('robot-notch-door-vent-'))).toHaveLength(3);
+    const doorPanels = cabinet.children.filter((child) => child.userData.part?.startsWith('robot-notch-door-') && child.userData.part !== 'robot-notch-door-hinge-stile');
+    expect(doorPanels).toHaveLength(5);
+    for (const panel of doorPanels) {
+      const box = new THREE.Box3().setFromObject(panel);
+      expect(box.min.y).toBeGreaterThanOrEqual(0.12 - 1e-6);
+      expect(box.max.y).toBeLessThanOrEqual(0.84 + 1e-6);
+      expect(box.min.z).toBeGreaterThan(0.333 + 1e-9);
+    }
+
+    const openingMinX = 0.3595 - 0.45 / 2;
+    const openingMaxX = 0.3595 + 0.45 / 2;
+    const plinths = cabinet.children.filter((child) => child.userData.materialRole === 'plinth');
+    expect(plinths).toHaveLength(2);
+    const plinthBoxes = plinths.map((plinth) => new THREE.Box3().setFromObject(plinth)).sort((a, b) => a.min.x - b.min.x);
+    expect(plinthBoxes[0].min.x).toBeCloseTo(-0.60, 6);
+    expect(plinthBoxes[0].max.x).toBeCloseTo(openingMinX, 6);
+    expect(plinthBoxes[1].min.x).toBeCloseTo(openingMaxX, 6);
+    expect(plinthBoxes[1].max.x).toBeCloseTo(0.60, 6);
+
+    const dock = buildFixture('robot_dock_gbath')!;
+    dock.position.set(0.3595, 0, 0.0835);
+    const world = new THREE.Group();
+    world.add(cabinet, dock);
+    world.updateMatrixWorld(true);
+    const dockBase = dock.children.find((child) => child.userData.part === 'dock-base');
+    expect(dockBase).toBeDefined();
+    const dockBaseBox = new THREE.Box3().setFromObject(dockBase!);
+    for (const plinth of plinths) {
+      expect(new THREE.Box3().setFromObject(plinth).intersectsBox(dockBaseBox)).toBe(false);
+    }
+  });
+
+  it('keeps water_supply as a hidden neutral inspection wireframe', () => {
+    const fixture = buildFixture('water_supply')!;
+    expect(fixture.children).toHaveLength(1);
+    const wire = fixture.children[0] as THREE.Mesh;
+    expect(wire.userData).toMatchObject({
+      part: 'water-entry-valve-anchor',
+      inspectionLayer: 'water-entry',
+      inspectionVisibleOnly: true,
+    });
+    expect(wire.visible).toBe(false);
+    expect((wire.material as THREE.MeshStandardMaterial).wireframe).toBe(true);
+  });
+
+  it('builds the frozen water heater at bottom 1.07m and top 1.41m', () => {
+    const heater = buildFixture('water_heater')!;
+    heater.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(heater);
+    expect(box.min.x).toBeCloseTo(-0.27, 6);
+    expect(box.min.y).toBeCloseTo(1.07, 6);
+    expect(box.min.z).toBeCloseTo(-0.0875, 6);
+    expect(box.max.x).toBeCloseTo(0.27, 6);
+    expect(box.max.y).toBeCloseTo(1.41, 6);
+    expect(box.max.z).toBeCloseTo(0.0875, 6);
+  });
+
+  it('builds the 600×350×2495mm pocket-door appliance cabinet with sliding storage doors and a vented appliance bay', () => {
+    expect(getRecipeTypes()).toContain('pocket_door_appliance_cabinet');
+    const cabinet = buildFixture('pocket_door_appliance_cabinet')!;
+    cabinet.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(cabinet).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(0.60, 6);
+    expect(size.y).toBeCloseTo(2.495, 6);
+    expect(size.z).toBeCloseTo(0.35, 6);
+    expect(cabinet.children.some((child) => child.userData.part === 'top-filler')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'lower-sliding-door')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'upper-sliding-door')).toBe(true);
+    expect(cabinet.children.filter((child) => String(child.userData.part).startsWith('appliance-bay-vent-'))).toHaveLength(5);
+    expect(cabinet.children.some((child) => child.userData.part === 'appliance-power-reserve' && child.userData.inspectionVisibleOnly === true)).toBe(true);
+    expect(cabinet.children.some((child) => String(child.userData.part).toLowerCase().includes('tv'))).toBe(false);
+  });
 });
 
 describe('wardrobe fixtures', () => {
@@ -358,6 +483,18 @@ describe('living room TV proposal fixtures', () => {
     expect(lowCabinet.y).toBeLessThan(0.51);
   });
 
+  it('builds the taller display cabinet with drawers and open shelving', () => {
+    const display = buildFixture('tv_display_cabinet');
+    expect(display).not.toBeNull();
+    display!.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(display!).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(1.35, 2);
+    expect(size.z).toBeCloseTo(0.35, 2);
+    expect(size.y).toBeCloseTo(1.10, 2);
+    expect(display!.children.some((part) => part.userData.part === 'drawer-front-upper')).toBe(true);
+    expect(display!.children.some((part) => part.userData.part === 'display-shelf-upper')).toBe(true);
+  });
+
   it('uses five visible legs so the low cabinet is a freestanding piece', () => {
     const lowCabinet = buildFixture('tv_wall_low');
     const legs = lowCabinet!.children.filter((part) => part instanceof THREE.Mesh && part.geometry.type === 'CylinderGeometry');
@@ -394,10 +531,12 @@ describe('condensate coordination fixtures', () => {
     // along 2.60 = 沿墙距离（自起点顶点 v_bath_ne z=1.10 起算）→ 世界锚点 z=3.70，
     // 即管行 z[3.10,4.30] 中点（issue #98 PR-9 删除「along = 绝对 z」特例后的口径）。
     wallRun: { type: 'mb_vanity_pvc_box', id: 'mb.vanity_pvc_box', wall: 'w_mbath_east', wall_side: 'west' as const, along: 2.60, rotation: 270, support: { kind: 'floor' as const } },
+    // 墙段夹具带 thickness/line_datum（2026-11-29 阶段 1）：链解算按宿主墙声明解完成面
+    // 距离（shared/wall-faces.ts）；0.12 + centerline 与旧全局 WALL_THICKNESS 同值。
     wallSegments: new Map([
-      ['w_mb_east', [{ x1: 4.20, z1: 5.55, x2: 4.20, z2: 9.80 }]],
-      ['w_mbath_east', [{ x1: 2.60, z1: 1.10, x2: 2.60, z2: 4.30 }]],
-      ['w_mbath_south', [{ x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86 }]],
+      ['w_mb_east', [{ x1: 4.20, z1: 5.55, x2: 4.20, z2: 9.80, thickness: 0.12, line_datum: 'centerline' as const }]],
+      ['w_mbath_east', [{ x1: 2.60, z1: 1.10, x2: 2.60, z2: 4.30, thickness: 0.12, line_datum: 'centerline' as const }]],
+      ['w_mbath_south', [{ x1: 0.40, z1: 2.86, x2: 2.60, z2: 2.86, thickness: 0.12, line_datum: 'centerline' as const }]],
     ]),
   };
   const chain = buildCondensateChain(chainAnchors);

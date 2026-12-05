@@ -365,7 +365,7 @@ export function computePaintScopeForLayout(
   const bayOutlines: Record<string, BaySillPoint[]> = {};
   for (const [id, bay] of bayById) {
     if (bay.type !== 'bay_sill' || !bay.wallRefs?.length) continue;
-    bayOutlines[id] = buildBaySillGeometry(bay.wallRefs, layout.rooms, bay.depth).outline;
+    bayOutlines[id] = buildBaySillGeometry(bay.wallRefs, layout.rooms, bay.depth, bay.front_path).outline;
   }
   const sillScopes = dedupeAdjacentBayCaps(
     inputs.sillRegions.map((declaration) => {
@@ -373,7 +373,7 @@ export function computePaintScopeForLayout(
       const room = roomById.get(declaration.room);
       if (!bay || bay.type !== 'bay_sill' || !bay.wallRefs?.length) throw new Error(`paint_sill_region ${declaration.id} references unresolved bay_sill ${declaration.element}`);
       if (!room) throw new Error(`paint_sill_region ${declaration.id} references unknown room ${declaration.room}`);
-      const geometry = buildBaySillGeometry(bay.wallRefs, layout.rooms, bay.depth);
+      const geometry = buildBaySillGeometry(bay.wallRefs, layout.rooms, bay.depth, bay.front_path);
       return computePaintSillScope(declaration, geometry, bay, room, ceilingZones, layout.walls as any);
     }),
     bayOutlines,

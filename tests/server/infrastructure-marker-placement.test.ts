@@ -1,7 +1,7 @@
 // marker 穿墙回归单测：深 fixture（比墙厚的马桶/洗衣机类）不得按薄面板约定挂装后捅到邻房。
 //
 // 2026-10-26 事件：`placeModel` 曾对所有压墙点位一律用薄面板约定——origin 偏移
-// `WALL_THICKNESS/2 + WALL_GAP + FIXTURE_HALF_THICKNESS`。马桶 recipe 朝墙厚 0.325m >
+// `完成面距离(按墙解算) + WALL_GAP + FIXTURE_HALF_THICKNESS`。马桶 recipe 朝墙厚 0.325m >
 // 墙厚 0.12m，其朝墙极端（水箱）被推到墙的另一侧：toilet_mbath 整块水箱落进儿童房、
 // toilet_gbath 越 w_gbath_east 东脸 19cm。修复后，朝墙厚度超过墙厚的 fixture 改为把朝墙端
 // 贴到墙脸（只留 WALL_GAP）；强/弱电箱是"本体坐在墙里"的埋墙箱体（FixtureFactory recipe
@@ -153,23 +153,28 @@ describe('infrastructure marker placement (real scene)', () => {
     // 权威墙脸：w_mbath_east / w_gbath_east 的 runtime wall mesh（东脸即儿童房/客厅侧）。
     const mbathEastFace = Math.max(...walls.filter((wall) => wall.wallId === 'w_mbath_east').map((wall) => wall.box.max.x));
     const gbathEastFace = Math.max(...walls.filter((wall) => wall.wallId === 'w_gbath_east').map((wall) => wall.box.max.x));
-    assert.ok(Math.abs(mbathEastFace - 2.66) < 1e-6, `w_mbath_east east face moved: ${mbathEastFace}`);
-    assert.ok(Math.abs(gbathEastFace - 7.26) < 1e-6, `w_gbath_east east face moved: ${gbathEastFace}`);
+    // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 x 2.90→2.7755、厚 0.12→0.25（东脸 2.96→2.9005）；
+    // w_gbath_east 中线 x 7.50→7.4005、厚 0.12→0.215（东脸 7.56→7.508）。
+    assert.ok(Math.abs(mbathEastFace - 2.9005) < 1e-6, `w_mbath_east east face moved: ${mbathEastFace}`);
+    assert.ok(Math.abs(gbathEastFace - 7.508) < 1e-6, `w_gbath_east east face moved: ${gbathEastFace}`);
     assert.ok(mbath.box.max.x <= mbathEastFace + FAR_FACE_TOLERANCE,
       `toilet_mbath must not cross w_mbath_east east face ${mbathEastFace} (got max.x=${mbath.box.max.x})`);
     assert.ok(gbath.box.max.x <= gbathEastFace + FAR_FACE_TOLERANCE,
       `toilet_gbath must not cross w_gbath_east east face ${gbathEastFace} (got max.x=${gbath.box.max.x})`);
     // 深 fixture 锚定：水箱朝墙端贴到墙西脸、只留 WALL_GAP(5mm)，整体随之西移。
-    assert.ok(Math.abs(mbath.box.max.x - 2.535) < 0.002, `toilet_mbath tank back should stop at x=2.535 (got ${mbath.box.max.x})`);
-    assert.ok(Math.abs(mbath.box.min.x - 1.985) < 0.002, `toilet_mbath bowl end should reach x=1.985 (got ${mbath.box.min.x})`);
-    assert.ok(Math.abs(gbath.box.max.x - 7.135) < 0.002, `toilet_gbath tank back should stop at x=7.135 (got ${gbath.box.max.x})`);
-    assert.ok(Math.abs(gbath.box.min.x - 6.585) < 0.002, `toilet_gbath bowl end should reach x=6.585 (got ${gbath.box.min.x})`);
+    // 2026-11-27 量房回填：w_mbath_east 中心线 2.60→2.90（西脸 2.84）、w_gbath_east 7.20→7.50（西脸 7.44）。
+    // 2026-11-30 阶段 2 几何重标：w_mbath_east 中线 2.90→2.7755、厚 0.12→0.25（西完成面 2.6505）；
+    // w_gbath_east 中线 7.50→7.4005、厚 0.12→0.215（西完成面 7.293）。水箱贴完成面 −5mm，整体随之西移。
+    assert.ok(Math.abs(mbath.box.max.x - 2.6455) < 0.002, `toilet_mbath tank back should stop at x=2.6455 (got ${mbath.box.max.x})`);
+    assert.ok(Math.abs(mbath.box.min.x - 2.0955) < 0.002, `toilet_mbath bowl end should reach x=2.0955 (got ${mbath.box.min.x})`);
+    assert.ok(Math.abs(gbath.box.max.x - 7.288) < 0.002, `toilet_gbath tank back should stop at x=7.288 (got ${gbath.box.max.x})`);
+    assert.ok(Math.abs(gbath.box.min.x - 6.738) < 0.002, `toilet_gbath bowl end should reach x=6.738 (got ${gbath.box.min.x})`);
     const tank = (group: MarkerEntry) => group.object.children.find((child) => child.userData.part === 'toilet-tank');
     const mbathTank = tank(mbath);
     const gbathTank = tank(gbath);
     assert.ok(mbathTank && gbathTank, 'toilet tank part must exist');
-    assert.ok(Math.abs(worldBox(mbathTank).max.x - 2.535) < 0.002, 'toilet_mbath tank must stop 5mm off the wall face');
-    assert.ok(Math.abs(worldBox(gbathTank).max.x - 7.135) < 0.002, 'toilet_gbath tank must stop 5mm off the wall face');
+    assert.ok(Math.abs(worldBox(mbathTank).max.x - 2.6455) < 0.002, 'toilet_mbath tank must stop 5mm off the wall face');
+    assert.ok(Math.abs(worldBox(gbathTank).max.x - 7.288) < 0.002, 'toilet_gbath tank must stop 5mm off the wall face');
   });
 
   it('keeps the recessed panel boxes on the thin-panel convention (unchanged by the deep-fixture anchor)', () => {
@@ -180,17 +185,20 @@ describe('infrastructure marker placement (real scene)', () => {
     // 埋墙箱体豁免的位置哨兵：修复前后完全一致（弱电箱声明深度 0.30，recipe 缩放后朝墙厚
     // 0.15 > 墙厚，若误入深 fixture 分支会整体东移约 0.14m）。弱电箱盒体按设计跨立墙板
     // （body sits in the wall），故不受远面规则约束。
-    assert.ok(Math.abs(weak.box.min.x - 10.66) < 0.001, `weak panel min.x drifted: ${weak.box.min.x}`);
-    assert.ok(Math.abs(weak.box.max.x - 11.005) < 0.001, `weak panel max.x drifted: ${weak.box.max.x}`);
-    assert.ok(Math.abs(strong.box.min.x - 10.6829) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
-    assert.ok(Math.abs(strong.box.max.x - 10.91) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
+    // 2026-11-27 量房回填：w_ent_west 10.80→11.11，两箱整体东移 +0.31。
+    // 2026-11-30 阶段 2 几何重标：w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45，
+    // 两箱沿位重挂后整体西移约 0.19m（弱电箱 10.97→10.7855、强电箱 10.9929→10.8084）。
+    assert.ok(Math.abs(weak.box.min.x - 10.7855) < 0.001, `weak panel min.x drifted: ${weak.box.min.x}`);
+    assert.ok(Math.abs(weak.box.max.x - 11.1305) < 0.001, `weak panel max.x drifted: ${weak.box.max.x}`);
+    assert.ok(Math.abs(strong.box.min.x - 10.808438) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
+    assert.ok(Math.abs(strong.box.max.x - 11.0355) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
   });
 });
 
 describe('placeModel anchoring rules (synthetic points)', () => {
-  // w_mbath_east 中心线段（与 model-geometry 一致）：slab x[2.540,2.660]，儿童房在 x>2.66。
+  // 合成墙段（旧口径中心线 x=2.6、slab x[2.540,2.660]；规则本身不依赖真实墙位，真实墙已随量房移到 x=2.90）。
   const wallSegments = new Map<string, PointWall>([
-    ['w_mbath_east', { segments: [{ x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3 }], line_datum: 'centerline' }],
+    ['w_mbath_east', { segments: [{ x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3 }], line_datum: 'centerline', thickness: 0.12 }],
   ]);
   // along 自墙段起点 (2.6,1.1) 累计：z=1.5 → along=0.4（与 x/z 声明等价，见 point-placement.ts）
   const anchor = { x: 2.6, z: 1.5, along: 0.4, wall: 'w_mbath_east', wallSide: 'west' } as const;
@@ -224,7 +232,7 @@ describe('placeModel anchoring rules (synthetic points)', () => {
       mount_height: 0.5, body_height: 0.4, width: 0.4, depth: 0.3,
     };
     const segments = new Map<string, PointWall>([
-      ['w_ent_west', { segments: [{ x1: 10.8, z1: 2.4, x2: 10.8, z2: 3.0 }], line_datum: 'centerline' }],
+      ['w_ent_west', { segments: [{ x1: 10.8, z1: 2.4, x2: 10.8, z2: 3.0 }], line_datum: 'centerline', thickness: 0.12 }],
     ]);
     const box = worldBox(buildInfrastructure({ electrical: [panel], plumbing: [], pointWalls: segments }).electrical[0]);
     // 薄面板公式：offset = 0.075 - 0.13 = -0.055，沿朝房法线（west）作用于中心线

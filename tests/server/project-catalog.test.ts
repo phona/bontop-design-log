@@ -102,7 +102,8 @@ describe('ProjectCatalog', () => {
     assert.ok(materials.length >= 28);
     const sofa = materials.find((m) => m.id === 'sofa_3seat_01');
     assert.ok(sofa);
-    assert.equal(sofa.spec, '2800×900×750mm（坐高≤420mm）');
+    // 2026-11-28 沙发改 3.2m（用户裁定：直排 3.2 米三人位、落地灯挪开），规格随设计值走
+    assert.equal(sofa.spec, '3200×900×750mm（坐高≤420mm）');
     assert.equal(sofa.alternative_group, 'sofa');
   });
 
@@ -128,7 +129,7 @@ describe('ProjectCatalog', () => {
     const catalog = ProjectCatalog.load('.');
     const counts = catalog.getFurnishingCounts('living_dining');
     assert.equal(counts.sofa_3seat, 1);
-    assert.equal(counts.dining_chair, 4, '4 placed dining_chair entries derive to count 4 (餐桌横置西北角：南北各2椅)');
+    assert.equal(counts.dining_chair, 6, '6 placed dining_chair entries derive to count 6 (圆桌 Ø1.35m 配 6 椅，2026-12-02：南北各 2 椅 + 东西各 1 椅)');
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
@@ -146,21 +147,28 @@ describe('ProjectCatalog', () => {
     const close = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
     const at = (type: string, x: number, z: number): boolean =>
       kitchen.furnishings.placed.some((p) => p.type === type && close(p.x, x) && close(p.z, z));
-    assert.equal(kitchen.furnishings.placed.filter((p) => p.type === 'kitchen_cabinet_run').length, 3, '北墙两段 + 东墙一段 run 必须在 placed 里');
-    assert.ok(at('kitchen_cabinet_run', 7.86, 0.32), 'cabinet_run_north_west 应解在 (7.86, 0.32)');
-    assert.ok(at('kitchen_cabinet_run', 9.94, 0.32), 'cabinet_run_north_east 应解在 (9.94, 0.32)');
-    assert.ok(at('kitchen_cabinet_run', 10.48, 1.275), 'cabinet_run_east 应解在 (10.48, 1.275)');
-    assert.ok(at('kitchen_countertop_bridge', 8.8, 0.32), 'countertop_bridge 应解在 (8.8, 0.32)');
-    assert.ok(at('dishwasher', 8.8, 0.30), 'dishwasher（anchor ← bridge）应解在 (8.8, 0.30)');
-    assert.ok(at('gas_stove', 10.5, 1.5), 'gas_stove（anchor ← east run）应解在 (10.5, 1.5)');
-    assert.ok(at('range_hood', 10.5, 1.5), 'range_hood（anchor ← stove）应解在 (10.5, 1.5)');
-    assert.ok(at('sink', 9.5, 0.30), 'sink（anchor ← NE run）应解在 (9.5, 0.30)');
-    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.05, 0.32), 'ro_purifier（anchor ← NE run）应解在 (10.05, 0.32)');
+    assert.equal(kitchen.furnishings.placed.filter((p) => p.type === 'kitchen_cabinet_run').length, 5, '北墙两段 + 东墙烤箱/灶台两段 + 西墙矮柜必须在 placed 里');
+    // 2026-11-27 量房回填：厨房北墙 w_kit_north 起点 7.20→7.50（x +0.30）、北墙完成面 z −0.15→0.17（z −0.15）；
+    // 入户西墙 w_ent_west 10.80→11.11（东段 x +0.31）；阳台 washer 随平台北墙改位 (5.95,1.5)→(6.04,0.35)。
+    // 2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m，w_kit_north 中线 z −0.15→−1.315、
+    // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
+    assert.ok(at('kitchen_cabinet_run', 8.0605, -0.865), 'cabinet_run_north_west 应解在 (8.0605, −0.865)');
+    assert.ok(at('kitchen_cabinet_run', 10.1205, -0.865), 'cabinet_run_north_east 应解在 (10.1205, −0.865)');
+    assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
+    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.44), 'cabinet_run_east 应解在 (10.6055, 0.44)');
+    assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');
+    assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.865), 'countertop_bridge 应解在 (8.9805, −0.865)');
+    assert.ok(at('dishwasher', 8.9805, -0.885), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.885)');
+    assert.ok(at('gas_stove', 10.6255, 0.365), 'gas_stove（anchor ← east run）应解在 (10.6255, 0.365)');
+    assert.ok(at('range_hood', 10.6255, 0.365), 'range_hood（anchor ← stove）应解在 (10.6255, 0.365)');
+    assert.ok(at('sink', 7.80, -0.885), 'sink（anchor ← NW run）应解在 (7.80, −0.885)');
+    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.1905, -0.865), 'ro_purifier（anchor ← NE run）应解在 (10.1905, −0.865)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 5.95) && close(p.z, 1.5)), 'washer（墙锚）应解在 (5.95, 1.5)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 5.95) && close(p.z, 1.5)), 'dryer（anchor ← washer，叠放）应解在 (5.95, 1.5)');
+    // 2026-12-02 洗烘南移0.60m避阳台门扫掠：沿位 0.50→1.10 ⇒ 中心 (6.2055, 0.94)。
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'washer（墙锚）应解在 (6.2055, 0.94)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'dryer（anchor ← washer，叠放）应解在 (6.2055, 0.94)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {
@@ -204,24 +212,30 @@ describe('ProjectCatalog — vertex v2.0 data path', () => {
     // w_mb_win was an unconfirmed CAD residue and is intentionally removed;
     // the shared master-bedroom/east-parent-room wall is continuous.
     assert.equal((masterBedroom.wallOpenings ?? []).some(o => o.id === 'w_mb_win'), false);
-    const bedroomDoors = (masterBedroom.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door');
+    const bedroomDoors = (masterBedroom.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door' || o.type === 'pocket_door');
     assert.ok(bedroomDoors.some(o => o.id === 'd_mb'), 'master_bedroom should have entry d_mb');
     const masterBath = catalog.getRoom('master_bath');
     assert.ok(masterBath);
-    const doors = (masterBath.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door');
+    const doors = (masterBath.wallOpenings ?? []).filter(o => o.type === 'door' || o.type === 'sliding_door' || o.type === 'pocket_door');
     assert.equal(doors.some(o => o.id === 'd_mb'), false, 'd_mb is the master-bedroom entry, not a master_bath door');
     assert.ok(doors.length >= 1, `master_bath should have bath door d_mbath, got ${doors.length}`);
     const door = doors.find(o => o.id === 'd_mbath') ?? doors[0];
     assert.ok(door.x !== undefined && door.z !== undefined, 'door should have absolute x/z');
   });
 
-  it('getDataPrecision reports inferred geometry and material confirmation stats (决策闭环)', () => {
+  it('getDataPrecision reports inferred geometry/structure but completed survey (决策闭环)', () => {
     const catalog = ProjectCatalog.load('.');
     const confidence = catalog.getDataPrecision();
+    // 2026-11-27 业主激光实测 + 修正版 DWG 后：geometry/structure 的 coarse 值仍为 inferred
+    // （两轮量房均无逐间净平面尺寸、无梁位平面），但 survey_completed 翻 true →
+    // overallMaturity 从 inferred 升 partial。逐项实测登记在 config/house.yaml 的 survey_coverage 段。
+    // 与 c38c6b5c（archive 分支，只基于 2026-11-26 PDF）不同：source_doc 不再指向 ky51，
+    // 改指 2026-11-27 权威量房登记 survey/701_survey_corrected.yaml。
     assert.equal(confidence.geometry, 'inferred');
     assert.equal(confidence.structure, 'inferred');
-    assert.equal(confidence.surveyCompleted, false);
-    assert.equal(confidence.overallMaturity, 'inferred');
+    assert.equal(confidence.surveyCompleted, true);
+    assert.equal(confidence.overallMaturity, 'partial');
+    assert.ok(confidence.sourceDoc?.includes('701_survey_corrected'), 'source_doc 指向 2026-11-27 权威量房登记');
     assert.ok(confidence.materials.total > 0, 'has materials');
     assert.ok(confidence.materials.candidate > 0, 'candidate materials exist');
     assert.equal(

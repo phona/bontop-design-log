@@ -24,7 +24,7 @@ describe('待决视图载体覆盖', () => {
     const beams = rows.filter((row) => row.id.startsWith('layout:beam:'));
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'layout:beams');
     assert.ok(carrier, '载体表必须登记 layout:beams');
-    assert.equal(beams.length, 7); // 4 条结构梁推断 + 3 条指针式登记
+    assert.equal(beams.length, 9); // 4 条结构梁推断 + 5 条指针式登记（2026-12-06 邻户图退役：3 条邻户指针梁换成自家图 5 条）
     assert.equal(beams.length, carrier.pendingIds().length);
     for (const row of beams) {
       assert.equal(row.kind, 'beam');
@@ -69,13 +69,57 @@ describe('待决视图载体覆盖', () => {
   it('hvac reference_constraints 逐条进入量房清单（梁底读数的权威副本）', () => {
     const rows = collectRows();
     const refs = rows.filter((row) => row.id.startsWith('hvac:ref:'));
-    assert.equal(refs.length, 11);
+    assert.equal(refs.length, 5); // 2026-12-03 删 ref_south_window_band_ld100（11→10）；2026-12-04 删 ref_kitchen_dashed_beam_candidate（10→9）；2026-12-06 邻户图退役，9 条邻户图约束换成自家图 5 条
     for (const row of refs) {
       assert.deepEqual(row.blocker.owner, ['量房']);
       assert.match(row.blocker.trigger, /交房量房/);
       assert.match(row.measure ?? '', /梁底/);
       assert.match(row.measure ?? '', /not_for_construction=true/);
     }
+  });
+
+  it('主卫通顶柜已删除，不再进入量房清单（2026-12-02：通顶柜删除，量房清单同步清零）', () => {
+    // 2026-11-28 B4 旧口径（通顶柜随干湿分离放弃移入主卫、逐条进入量房清单）已随
+    // 2026-12-02 通顶柜删除作废；主卫现无待量房家具，删除不得在清单里留孤儿行。
+    const rows = collectRows();
+    const items = rows.filter((row) => row.id === 'furniture:mb.full_height_cabinet');
+    const carrier = PENDING_CARRIERS.find((item) => item.id === 'furniture:master_bath');
+    assert.ok(carrier, '载体表必须登记 furniture:master_bath');
+    assert.equal(items.length, 0, '已删通顶柜不得残留在量房清单');
+    assert.equal(carrier.pendingIds().length, 0, '主卫已无待量房家具');
+    assert.equal(items.length, carrier.pendingIds().length);
+  });
+
+  it('开发商预留空调孔逐条进入量房清单（2026-11-28 B4：7 处照片证据，H3 恢复）', () => {
+    const rows = collectRows();
+    const holes = rows.filter((row) => row.id.startsWith('hvac:hole:'));
+    const carrier = PENDING_CARRIERS.find((item) => item.id === 'hvac:developer-reserved-holes');
+    assert.ok(carrier, '载体表必须登记 hvac:developer-reserved-holes');
+    assert.equal(holes.length, 7);
+    assert.equal(holes.length, carrier.pendingIds().length);
+    assert.deepEqual(
+      holes.map((row) => row.id).sort(),
+      [
+        'hvac:hole:hole_bedroom_se_door_beam',
+        'hvac:hole:hole_corridor_beam_far',
+        'hvac:hole:hole_corridor_beam_near',
+        'hvac:hole:hole_kitchen_balcony_door_wall',
+        'hvac:hole:hole_kitchen_north_beam',
+        'hvac:hole:hole_room_two_beams_a',
+        'hvac:hole:hole_room_two_beams_b',
+      ],
+    );
+    for (const row of holes) {
+      assert.equal(row.kind, 'hvac_developer_hole');
+      assert.equal(row.blocker.kind, 'site_measurement');
+      assert.deepEqual(row.blocker.owner, ['经销商', '厂家']);
+      assert.match(row.blocker.trigger, /现场定位/);
+      assert.match(row.measure ?? '', /对应管路与精确位置/);
+      assert.match(row.measure ?? '', /not_for_construction=true/); // collectRows 把 currentValue 折进 measure（「现场要量的字段 + 当前推断值」）
+    }
+    // H3（hole_kitchen_balcony_door_wall）2026-11-28 业主裁定由 void 恢复为 inferred，必须在清单里
+    const h3 = holes.find((row) => row.id === 'hvac:hole:hole_kitchen_balcony_door_wall')!;
+    assert.equal(h3.status, 'inferred');
   });
 
   it('给排水 construction_status: pending 的点位不再整类漏出清单', () => {
@@ -92,7 +136,7 @@ describe('待决视图载体覆盖', () => {
     const issues = checkCarrierCoverage(withoutBeams);
     const beamIssue = issues.find((issue) => issue.carrier === 'layout:beams');
     assert.ok(beamIssue, '梁体整类被拿掉时自检必须报错');
-    assert.equal(beamIssue.missing.length, 7);
+    assert.equal(beamIssue.missing.length, 9);
     assert.ok(beamIssue.missing.every((id) => id.startsWith('layout:beam:')));
   });
 

@@ -3,6 +3,7 @@ import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, Light
 import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
+import { doorInwardNormal } from '../door-swing.js';
 import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
@@ -10,6 +11,7 @@ import { buildHvacGeometry, type HvacEntityIndex } from './HvacGeometryBuilder.j
 import { buildCeilingZone, type CeilingZoneSpec } from './CeilingZoneBuilder.js';
 import {
   buildBathSideCabinetRun,
+  buildCabinetBase,
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
@@ -24,12 +26,17 @@ import { clipAlongSpan, pointAlongPolyline, polylineLength, wallFaceOffset } fro
 import { scalePlaneUvToMeters } from './uv-utils.js';
 import { curtainRibbonShape, curtainShape, gatheredCurtainSegments, offsetCurtainPointsInterior, roundedShape } from './CurtainGeometry.js';
 import { buildBaySillGeometry } from './BaySillGeometry.js';
+import { singlePocketDoorGeometry } from './SinglePocketDoorGeometry.js';
 import { computePaintSillScope } from '../paint-sill-scope.js';
 import { buildRailingGeometry } from './RailingGeometryBuilder.js';
 import { computePaintScope, type PaintWallInput, type PaintWindowInput } from '../paint-scope.js';
-import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, resolveVanityLayout, type PlacementAnchors, type PlacementItem, WALL_THICKNESS } from '../furniture-placement.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, resolveVanityLayout, type PlacementAnchors, type PlacementItem } from '../furniture-placement.js';
+import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '../wall-faces.js';
+import { suppressedWallIdSet } from '../suppression.js';
 import { resolveCondensatePlacementAnchors, type CondensateChainGeometry } from '../condensate-chain.js';
 import { furnitureObjectId } from '../furniture-object-id.js';
+import { floorSupportElevation, type FurnishingPlatformHeight } from '../furniture-support.js';
+import { buildRenovationInspectionOverlays } from './renovation-inspection.js';
 
 export { resolveFurniturePlacement };
 /** Tile inspection overlay colors. Visible face (正砖) vs cabinet-covered face (杂砖). */
@@ -66,6 +73,8 @@ export interface SceneBuildReport {
   hvacEquipment: number;
   hvacTerminals: number;
   hvacStatus: 'implemented' | 'unimplemented';
+  /** 墙角补块数量（2026-12-04）：渲染层按共享端点直角推导补的角块，仅视觉、不进碰撞/算量。 */
+  wallCornerFills: number;
   skippedFurniture: string[];
   /**
    * 家具摆位诊断（issue #98 PR-3）：定位声明解析失败（断引用 / along 越界 / 负净宽 /
@@ -81,14 +90,19 @@ export interface SceneMaterialProvider {
   wall?: (context: { element: Extract<SceneElement, { type: 'wall' }>; shaft: boolean }) => THREE.Material;
   door?: (context: { opening: ResolvedOpening; elevator: boolean }) => THREE.Material;
   doorFrame?: (context: { opening: ResolvedOpening; elevator: boolean }) => THREE.Material;
+  windowFrame?: (opening: ResolvedOpening) => THREE.Material;
+  windowGlass?: (opening: ResolvedOpening) => THREE.Material;
+  windowSill?: (opening: ResolvedOpening) => THREE.Material;
   lintel?: (context: { wall: Extract<SceneElement, { type: 'wall' }>; opening: ResolvedOpening }) => THREE.Material;
   curtain?: (context: { element: Extract<SceneElement, { type: 'curtain' }>; layer: 'sheer' | 'blackout' | 'blinds'; variant: 'deployed' | 'gathered' }) => THREE.Material;
   curtainRun?: (element: Extract<SceneElement, { type: 'curtain_run' }>) => THREE.Material;
   frostedPrivacy?: (element: Extract<SceneElement, { type: 'frosted_privacy' }>) => THREE.Material;
   showerScreen?: (element: Extract<SceneElement, { type: 'shower_screen' }>) => THREE.Material;
-  slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' }>) => THREE.Material;
-  slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' }>) => THREE.Material;
-  slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' }>; paneWidth: number }) => THREE.Material;
+  slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>) => THREE.Material;
+  slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>) => THREE.Material;
+  slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>; paneWidth: number }) => THREE.Material;
+  singlePocketDoorLeaf?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
+  singlePocketDoorCasing?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
 }
 
 export interface SceneBuilderOptions {
@@ -126,6 +140,8 @@ export interface ScenePlatform {
 export interface SceneBuilderInput {
   rooms: ResolvedRoom[];
   platform?: ScenePlatform;
+  /** 其余独立室外构件（如北平台）：与 platform: 同款画地面，不进 rooms。 */
+  platforms?: ScenePlatform[];
   walls: Array<WallSegment & { height?: number }>;
   elements: SceneElement[];
   ceilingZones?: CeilingZoneSpec[];
@@ -164,6 +180,8 @@ export interface SceneBuildIndex {
   curtainRuns: Map<string, THREE.Object3D[]>;
   curtains: Map<string, CurtainBuildEntry>;
   slidingDoorGroups: Map<string, THREE.Group>;
+  pocketDoorGroups: Map<string, THREE.Group>;
+  singlePocketDoorGroups: Map<string, THREE.Group>;
   electrical: Map<string, THREE.Group>;
   plumbing: Map<string, THREE.Group>;
   lightingFixtures: Map<string, THREE.Group>;
@@ -192,6 +210,8 @@ type Point = { x: number; z: number };
 type WallElement = Extract<SceneElement, { type: 'wall' }>;
 type CurtainElement = Extract<SceneElement, { type: 'curtain' }>;
 type SlidingDoorElement = Extract<SceneElement, { type: 'sliding_door_run' }>;
+type PocketDoorElement = Extract<SceneElement, { type: 'pocket_door_run' }>;
+type SinglePocketDoorElement = Extract<SceneElement, { type: 'single_pocket_door_run' }>;
 type BaySillElement = Extract<SceneElement, { type: 'bay_sill' }>;
 
 /**
@@ -216,11 +236,14 @@ function applyPlanFootprint(mesh: THREE.Mesh): void {
  * 这里按折线逐段裁剪，返回的每段都是墙上真实的一段直线，调用方逐段出网即可。
  * 直墙只有一段（不拆）；只有沿墙区间跨越多个折线段时才拆。
  */
-function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass'>> {
+function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'windowFrame' | 'windowGlass' | 'windowSill' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass' | 'singlePocketDoorLeaf' | 'singlePocketDoorCasing'>> {
   return {
     wall: ({ shaft }) => new THREE.MeshStandardMaterial({ color: shaft ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
     door: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x888899 : 0x8b4513, roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0 }),
     doorFrame: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x333336 : 0x555555, roughness: elevator ? 0.35 : 0.7, metalness: elevator ? 0.6 : 0 }),
+    windowFrame: () => new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.45, metalness: 0.5 }),
+    windowGlass: () => glassMaterial(),
+    windowSill: () => new THREE.MeshStandardMaterial({ color: 0xe5e2db, roughness: 0.75 }),
     lintel: ({ wall }) => new THREE.MeshStandardMaterial({ color: wall.id.includes('elev') ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
     curtain: ({ layer, variant }) => new THREE.MeshStandardMaterial({ color: layer === 'sheer' ? 0xf5f2ea : layer === 'blackout' ? 0xcfc8ba : 0xdfe3e6, transparent: layer !== 'blackout', opacity: layer === 'sheer' ? 0.35 : layer === 'blinds' ? 0.75 : 1, roughness: layer === 'sheer' ? 0.9 : layer === 'blinds' ? 0.6 : 0.95, side: THREE.DoubleSide, depthWrite: false }),
     curtainRun: () => glassMaterial(),
@@ -229,6 +252,8 @@ function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door
     slidingDoorRail: () => new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.6, roughness: 0.4 }),
     slidingDoorFrame: () => new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.5, roughness: 0.45 }),
     slidingDoorGlass: () => glassMaterial(),
+    singlePocketDoorLeaf: () => new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.6, metalness: 0 }),
+    singlePocketDoorCasing: () => new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }),
   };
 }
 
@@ -294,33 +319,164 @@ function addRoomGeometry(root: THREE.Group, room: ResolvedRoom, report: SceneBui
   }
 }
 
-function addLineMeshes(root: THREE.Group, points: Point[], height: number, thickness: number, material: THREE.Material, type: string, id: string, y = 0): void {
+function addLineMeshes(root: THREE.Group, points: Point[], height: number, thickness: number, material: THREE.Material, type: string, id: string, y = 0): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const mesh = createLineMesh(points[i], points[i + 1], height, thickness, material);
     if (!mesh) continue;
     setSceneObjectMetadata(mesh, type, `${id}:${i}`);
     mesh.position.y += y;
     root.add(mesh);
+    meshes.push(mesh);
   }
+  return meshes;
 }
 
-function doorInwardNormal(
-  source: { x1: number; z1: number; x2: number; z2: number },
-  opening: ResolvedOpening,
-  rooms: ResolvedRoom[],
-): Point {
-  const dx = source.x2 - source.x1;
-  const dz = source.z2 - source.z1;
-  const length = Math.hypot(dx, dz) || 1;
-  const left = { x: -dz / length, z: dx / length };
-  const room = opening.room ? rooms.find((candidate) => candidate.id === opening.room) : undefined;
-  if (room) {
-    const wallCenter = { x: (source.x1 + source.x2) / 2, z: (source.z1 + source.z2) / 2 };
-    const side = (room.x - wallCenter.x) * left.x + (room.z - wallCenter.z) * left.z;
-    if (Math.abs(side) > 1e-6) return side > 0 ? left : { x: -left.x, z: -left.z };
+/** 单位法线 → WallSide 方位词（faceDistance 的 side 参数）：轴对齐墙段下法线必与某轴对齐。 */
+function sideOfNormal(normal: { x: number; z: number }): 'north' | 'south' | 'east' | 'west' {
+  return Math.abs(normal.x) >= Math.abs(normal.z)
+    ? (normal.x > 0 ? 'east' : 'west')
+    : (normal.z > 0 ? 'south' : 'north');
+}
+
+// doorInwardNormal 已抽至 shared/door-swing.ts（2026-11-29，平面图导出共用同一开向判定），本文件 import。
+
+/**
+ * 墙角补块（2026-12-04 业主看图裁定）：墙盒按中心线端点建（createLineMesh），两墙在共享
+ * 顶点成角时，各自只覆盖到自身中心线 ±半厚，外侧象限缺一块约 (t/2)×(t/2) 的矩形，第一人称
+ * 近景读作「两面墙夹一条竖缝 / 阳角没墙体对象」。DXF 平面图墙角本就是实心（双线 + 段端封头），
+ * 补块让 3D 与 DXF 同口径——是把已声明的墙变成实体几何，与 createLineMesh 同类，不发明设计意图。
+ *
+ * 判定（只用墙体声明拓扑，不读 room.boundary，因此开放边/自由端自然不进候选）：
+ * - 收集所有实际渲染的墙段（非 demolish / 非 suppressed）的 source segment 原始两端点
+ *   （在 splitSegmentByOpenings 之前取，门洞切出的端点不参与）；
+ * - 端点按坐标量化分组（1e-4m）；同一点需被 ≥2 道**不同墙**用到，且不同墙的射线方向不共线
+ *   （|点积| ≤ 0.999）才判为真墙角（同墙折点/跨墙共线不补）；
+ * - 补块中心 = 角点 − normalize(ûA + ûB) × max(t)/2（外角象限），边长 = max(tA,tB)，
+ *   高度 = min(两墙高)。与两墙适度重叠确保填满缺口；同材质不产生可见 z-fighting。
+ *
+ * 只加渲染 mesh，不改 model-geometry / input.walls / 碰撞墙表，符合页面只读铁律。
+ */
+interface CornerEnd {
+  wallId: string;
+  x: number;
+  z: number;
+  /** 从角点指向该段另一端的内指单位向量。 */
+  ux: number;
+  uz: number;
+  thickness: number;
+  height: number;
+  roomId?: string;
+  shaft: boolean;
+}
+const CORNER_GROUP_EPS = 1e-4;
+const CORNER_COLLINEAR_DOT = 0.999;
+
+function addWallCornerFills(
+  root: THREE.Group,
+  walls: readonly WallElement[],
+  wallHeights: ReadonlyMap<string | undefined, number>,
+  suppressedIds: ReadonlySet<string>,
+  provider: SceneMaterialProvider,
+  report: SceneBuildReport,
+): void {
+  const ends: CornerEnd[] = [];
+  for (const wall of walls) {
+    if (wall.demolish || suppressedIds.has(wall.id)) continue;
+    let faces;
+    try { faces = wallFaces(wall); } catch { continue; }
+    if (faces.thickness <= 0) continue; // suppressed 墙按零厚线计，无实体可补
+    const off = centerOffsetVector(wall);
+    const shaft = wall.id.includes('elev') || wall.id.includes('foyer_outer_east') || wall.id.includes('foyer_north_east');
+    const height = wallHeights.get(wall.id) ?? 3.0;
+    // source segment 原始端点；弧墙 segments 的相邻段端点同属一道墙，会在分组阶段被排除。
+    const sourceSegments = wall.segments?.length ? wall.segments : [wall];
+    for (const seg of sourceSegments) {
+      const dx = seg.x2 - seg.x1, dz = seg.z2 - seg.z1;
+      const len = Math.hypot(dx, dz);
+      if (len < CORNER_GROUP_EPS) continue;
+      for (const [x, z] of [[seg.x1, seg.z1], [seg.x2, seg.z2]] as const) {
+        // 内指方向：从此端点指向另一端
+        const atStart = Math.abs(x - seg.x1) < CORNER_GROUP_EPS && Math.abs(z - seg.z1) < CORNER_GROUP_EPS;
+        const sign = atStart ? 1 : -1;
+        ends.push({
+          wallId: wall.id, x: x + off.x, z: z + off.z,
+          ux: (sign * dx) / len, uz: (sign * dz) / len,
+          thickness: faces.thickness, height, roomId: wall.rooms?.[0], shaft,
+        });
+      }
+    }
   }
-  // Preserve the historical inward side when no room side can be established.
-  return { x: -left.x, z: -left.z };
+
+  const groups = new Map<string, CornerEnd[]>();
+  for (const end of ends) {
+    const key = `${Math.round(end.x / CORNER_GROUP_EPS)}:${Math.round(end.z / CORNER_GROUP_EPS)}`;
+    const group = groups.get(key) ?? [];
+    group.push(end);
+    groups.set(key, group);
+  }
+
+  const materials = { ...defaultMaterials(), ...provider };
+  let filled = 0;
+  for (const [key, group] of groups) {
+    if (group.length < 2) continue;
+    const byWall = new Map<string, CornerEnd>();
+    for (const end of group) if (!byWall.has(end.wallId)) byWall.set(end.wallId, end);
+    if (byWall.size < 2) continue; // 同墙折点（含弧墙）不是墙角
+    const distinct = [...byWall.values()];
+    // 必须有一对不同墙的射线不共线；全共线则是同墙延续或跨墙对接，不补。
+    let angled = false;
+    for (let i = 0; i < distinct.length; i++) for (let j = i + 1; j < distinct.length; j++) {
+      if (Math.abs(distinct[i].ux * distinct[j].ux + distinct[i].uz * distinct[j].uz) <= CORNER_COLLINEAR_DOT) {
+        angled = true;
+        break;
+      }
+    }
+    if (!angled) continue;
+
+    // 选一对不共线的墙算缺口；>2 墙共享一点时取第一对，补块覆盖公共外角。
+    let a = distinct[0], b = distinct[1];
+    outer: for (let i = 0; i < distinct.length; i++) for (let j = i + 1; j < distinct.length; j++) {
+      if (Math.abs(distinct[i].ux * distinct[j].ux + distinct[i].uz * distinct[j].uz) <= CORNER_COLLINEAR_DOT) {
+        a = distinct[i]; b = distinct[j]; break outer;
+      }
+    }
+    // 精确缺口矩形（不外凸）：墙 A 覆盖沿 ûA 的半无限带（垂直方向 ±tA/2），墙 B 同理。
+    // 外角缺口是两带都没覆盖的那个楔形紧邻角点的部分——从角点出发，一条边沿墙 A 的法线
+    // （朝 B 的反方向，即 −ûB 去掉平行于 ûA 的分量）走 tA/2，另一条边沿墙 B 的法线走 tB/2。
+    // 结果矩形严格落在两墙厚度包络内（例：tA=0.215/tB=0.115 的直角，缺口 0.1075×0.0575），
+    // 不向外凸出——早期用 t×t 沿 45° 外偏 t/2 会凸进房间，已推翻。
+    const projOnA = -b.ux * a.ux + -b.uz * a.uz;
+    let nAx = -b.ux - projOnA * a.ux, nAz = -b.uz - projOnA * a.uz;
+    const nALen = Math.hypot(nAx, nAz);
+    const projOnB = -a.ux * b.ux + -a.uz * b.uz;
+    let nBx = -a.ux - projOnB * b.ux, nBz = -a.uz - projOnB * b.uz;
+    const nBLen = Math.hypot(nBx, nBz);
+    if (nALen < CORNER_GROUP_EPS || nBLen < CORNER_GROUP_EPS) continue; // 退化（共线）无外角
+    nAx /= nALen; nAz /= nALen; nBx /= nBLen; nBz /= nBLen;
+    const cornerX = (a.x + b.x) / 2, cornerZ = (a.z + b.z) / 2;
+    const cx = cornerX + nAx * (a.thickness / 4) + nBx * (b.thickness / 4);
+    const cz = cornerZ + nAz * (a.thickness / 4) + nBz * (b.thickness / 4);
+    const sizeX = Math.abs(nAx) * (a.thickness / 2) + Math.abs(nBx) * (b.thickness / 2);
+    const sizeZ = Math.abs(nAz) * (a.thickness / 2) + Math.abs(nBz) * (b.thickness / 2);
+    if (sizeX < CORNER_GROUP_EPS || sizeZ < CORNER_GROUP_EPS) continue;
+    const h = Math.min(a.height, b.height);
+    const [gx, gz] = key.split(':').map((n) => Number(n) * CORNER_GROUP_EPS);
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sizeX, h, sizeZ),
+      materials.wall({ element: { type: 'wall', id: `corner:${gx},${gz}`, x1: gx, z1: gz, x2: gx, z2: gz }, shaft: a.shaft || b.shaft }),
+    );
+    mesh.position.set(cx, h / 2, cz);
+    // 独立 type（不进 wallMeshes）：穿墙判定/快照只读真实墙，补块是角部视觉填充，
+    // 若标 'wall' 会因粗略的方形角块侵入贴墙家具而误报 furniture_wall_collision。
+    setSceneObjectMetadata(mesh, 'wall_corner_fill', `corner:${gx.toFixed(4)},${gz.toFixed(4)}`);
+    mesh.userData.wallType = a.shaft || b.shaft ? 'structure' : 'interior';
+    mesh.userData.isCornerFill = true;
+    mesh.userData.roomId = a.roomId;
+    root.add(mesh);
+    filled++;
+  }
+  report.wallCornerFills = filled;
 }
 
 function addWallElement(root: THREE.Group, wall: WallElement, height: number, report: SceneBuildReport, index: SceneBuildIndex, provider: SceneMaterialProvider, rooms: ResolvedRoom[], paintWindows: PaintWindowInput[] = []): void {
@@ -333,51 +489,64 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
   const wallSegments: THREE.Mesh[] = [];
   const lintels: THREE.Mesh[] = [];
   let segmentIndex = 0;
+  // 墙厚按墙声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：墙盒厚度 + face:* 线别下
+  // 盒中心相对模型线的位移。缺声明（thickness/line_datum）时 fail-closed 抛错——场景墙元素
+  // 来自解析层强制过声明的墙表，走不到这里即说明上游漏透传。
+  const faces = wallFaces(wall);
+  const boxShift = centerOffsetVector(wall);
+  const addWallPanel = (
+    segA: Point,
+    segB: Point,
+    panelHeight: number,
+    baseId: string,
+    faceSpans: ReturnType<typeof computeWallFaceSpans>,
+    bottom = 0,
+  ) => {
+    for (let spanIndex = 0; spanIndex < faceSpans.length; spanIndex++) {
+      const span = faceSpans[spanIndex];
+      const a = { x: segA.x + (segB.x - segA.x) * span.t0, z: segA.z + (segB.z - segA.z) * span.t0 };
+      const b = { x: segA.x + (segB.x - segA.x) * span.t1, z: segA.z + (segB.z - segA.z) * span.t1 };
+      const useFaceMaterials = !!span.left && !!span.right && span.left !== span.right;
+      let meshMaterial: THREE.Material | THREE.Material[] = material;
+      let faceRooms: { left: string | null; right: string | null } | undefined;
+      let faceSlots: { left: number; right: number } | undefined;
+      if (useFaceMaterials) {
+        faceSlots = wallFaceSlots(b.x - a.x, b.z - a.z);
+        faceRooms = { left: span.left, right: span.right };
+        const mats: THREE.Material[] = [material, material, material, material, material, material];
+        mats[faceSlots.left] = material.clone();
+        mats[faceSlots.right] = material.clone();
+        meshMaterial = mats;
+      }
+      const mesh = createLineMesh(a, b, panelHeight, faces.thickness, meshMaterial, { uvUnits: 'meters' });
+      if (!mesh) continue;
+      mesh.position.x += boxShift.x;
+      mesh.position.z += boxShift.z;
+      mesh.position.y += bottom;
+      const objectId = faceSpans.length > 1 ? `${baseId}.${spanIndex}` : baseId;
+      const segmentExportName = exportName ? `${objectId}:room=${wall.rooms!.join('|')}` : objectId;
+      setSceneObjectMetadata(mesh, 'wall', objectId, segmentExportName);
+      mesh.userData.wallType = wallType;
+      mesh.userData.roomId = wall.rooms?.[0];
+      if (faceRooms && faceSlots) {
+        mesh.userData.faceRooms = faceRooms;
+        mesh.userData.faceSlots = faceSlots;
+      }
+      root.add(mesh); wallSegments.push(mesh); report.walls++;
+    }
+  };
   for (const source of sourceSegments) {
     const segments = wall.openings?.length ? splitSegmentByOpenings(source, wall.openings) : [source];
     for (const segment of segments) {
-      // 共墙按面给材质（DEC-2026-10-07-R12）：墙左右两侧贴邻房间 finish 不同时用材质数组，
-      // 两个侧面各跟贴邻房间；区间过渡点来自房间多边形顶点的墙线投影。
-      const faceSpans = computeWallFaceSpans(segment, rooms, WALL_THICKNESS / 2 + 0.02);
-      for (let spanIndex = 0; spanIndex < faceSpans.length; spanIndex++) {
-        const span = faceSpans[spanIndex];
-        const segA = { x: segment.x1 + (segment.x2 - segment.x1) * span.t0, z: segment.z1 + (segment.z2 - segment.z1) * span.t0 };
-        const segB = { x: segment.x1 + (segment.x2 - segment.x1) * span.t1, z: segment.z1 + (segment.z2 - segment.z1) * span.t1 };
-        // 两侧贴邻不同房间才拆面（同房间两脸同材质）；单侧临空保持整段单材质。
-        const useFaceMaterials = !!span.left && !!span.right && span.left !== span.right;
-        let meshMaterial: THREE.Material | THREE.Material[] = material;
-        let faceRooms: { left: string | null; right: string | null } | undefined;
-        let faceSlots: { left: number; right: number } | undefined;
-        if (useFaceMaterials) {
-          faceSlots = wallFaceSlots(segB.x - segA.x, segB.z - segA.z);
-          faceRooms = { left: span.left, right: span.right };
-          // 槽位 0..3（两端头/顶/底）共用基础材质；两个大侧面各 clone 一份供按房间独立换材。
-          const mats: THREE.Material[] = [material, material, material, material, material, material];
-          mats[faceSlots.left] = material.clone();
-          mats[faceSlots.right] = material.clone();
-          meshMaterial = mats;
-        }
-        const mesh = createLineMesh(
-          segA,
-          segB,
-          height,
-          WALL_THICKNESS,
-          meshMaterial,
-          { uvUnits: 'meters' },
-        );
-        if (!mesh) continue;
-        const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
-        const objectId = faceSpans.length > 1 ? `${baseId}.${spanIndex}` : baseId;
-        const segmentExportName = exportName ? `${objectId}:room=${wall.rooms!.join('|')}` : objectId;
-        setSceneObjectMetadata(mesh, 'wall', objectId, segmentExportName);
-        mesh.userData.wallType = wallType;
-        mesh.userData.roomId = wall.rooms?.[0];
-        if (faceRooms && faceSlots) {
-          mesh.userData.faceRooms = faceRooms;
-          mesh.userData.faceSlots = faceSlots;
-        }
-        root.add(mesh); wallSegments.push(mesh); report.walls++;
-      }
+      const faceSpans = computeWallFaceSpans(segment, rooms, faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02);
+      const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
+      addWallPanel(
+        { x: segment.x1, z: segment.z1 },
+        { x: segment.x2, z: segment.z2 },
+        height,
+        baseId,
+        faceSpans,
+      );
       segmentIndex++;
     }
   }
@@ -421,31 +590,155 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameWidth * 2, frameWidth, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameWidth / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
     } else if (opening.type === 'door') {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(opening.width, opening.height, 0.04), doorMat);
+      // 成品门扇尺寸（缺省 = 原始洞口）。原始 width/height 是 CAD 量房毛坯洞口、不可改；
+      // 成品门小于洞口时，门扇用 leaf 尺寸，多出的门头/侧边用回填 mesh 填实（2026-12-04）。
+      const leafW = opening.door_leaf_width ?? opening.width;
+      const leafH = opening.door_leaf_height ?? opening.height;
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.04), doorMat);
       const inwardNormal = doorInwardNormal(source, opening, rooms);
       const wallNormal = { x: -uz, z: ux }; const inward = opening.swing === 'inward'; const hingeAtEnd = opening.hinge === 'end';
+      // 合页仍贴原始洞口边（half 用原始洞宽），门扇从合页沿法线伸出成品门宽。
       const hingeOffset = inward || opening.swing === 'outward' ? (hingeAtEnd ? half : -half) : -half;
       const hinge = { x: source.x1 + ux * (t + hingeOffset), z: source.z1 + uz * (t + hingeOffset) };
       const panelDir = inward ? inwardNormal : opening.swing === 'outward' ? wallNormal : { x: -uz, z: ux };
-      panel.position.set(hinge.x + panelDir.x * half, sill + opening.height / 2, hinge.z + panelDir.z * half);
+      panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
-      const frameThick = 0.05; const frameDepth = 0.15; const frameHeight = opening.height + frameThick * 2;
+      const frameThick = 0.05; const frameDepth = 0.15;
+      // 回填：门头（全洞宽 × 门头高差）+ 侧边（宽差 × 成品门高，落在非合页侧）。
+      // 画在洞口平面内（沿墙方向 × 高度），用墙材质；独立 type 便于拾取与门扇区分。
+      // 深度 = 宿主墙厚（不是门框深 0.15）：薄墙 115/120mm 用 0.15 会从墙面凸出 15–17.5mm
+      // 很难看；回填是墙的一部分，厚度就该与墙齐平（2026-12-04 看图修正）。
+      if (leafH < opening.height - 1e-4 || leafW < opening.width - 1e-4) {
+        const addInfill = (len: number, h: number, alongT: number, y: number, suffix: string) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, faces.thickness), material);
+          mesh.position.set(source.x1 + ux * alongT + boxShift.x, y, source.z1 + uz * alongT + boxShift.z);
+          mesh.rotation.y = wallRotation;
+          setSceneObjectMetadata(mesh, 'door_infill', `${opening.id}:${suffix}`);
+          mesh.userData.infill = true; mesh.userData.wallType = wallType;
+          root.add(mesh);
+        };
+        if (leafH < opening.height - 1e-4) {
+          addInfill(opening.width, opening.height - leafH, t, sill + (leafH + opening.height) / 2, 'header_infill');
+        }
+        if (leafW < opening.width - 1e-4) {
+          const sideW = opening.width - leafW;
+          const sideT = t + (hingeAtEnd ? -leafW / 2 : leafW / 2);
+          addInfill(sideW, leafH, sideT, sill + leafH / 2, 'side_infill');
+        }
+      }
+      // 侧框高度 = 门洞高 + 一次框厚（顶部与上框齐平、底部齐地），与电梯门(:584) 同口径。
+      // 旧值 frameThick*2 让侧框顶比上框顶高 0.05m，门洞顶两侧冒出小方块（2026-12-04 看图）。
+      const frameHeight = opening.height + frameThick;
       for (const side of [-1, 1] as const) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
         const frameT = t + side * half;
         frame.position.set(source.x1 + ux * frameT, sill + frameHeight / 2, source.z1 + uz * frameT);
+        frame.rotation.y = wallRotation;
+        // 顶框/过梁隐藏后，侧框是这面墙的唯一可见实体；objectId 保留墙前缀，包范围与反查仍可桥接源墙。
+        const frameId = opening.conceal_header
+          ? `${wall.id}:${opening.id}:frame:${side < 0 ? 'left' : 'right'}`
+          : `${opening.id}:frame:${side < 0 ? 'left' : 'right'}`;
+        make(frame, frameId);
+      }
+      if (!opening.conceal_header) {
+        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
+        // 上框横档必须落在门洞顶部（sill + opening.height + frameThick/2），与电梯门(:590)、
+        // 口袋门(:644) 同口径。曾误写 sill + frameThick*1.5 = 0.075m，把上框掉到地面，
+        // 横跨门洞与两侧侧梃在地面交叉凸出（书房门框等所有普通门，2026-12-04 业主看图指出）。
+        topFrame.position.set(center.x, sill + opening.height + frameThick / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+      }
+    } else if (opening.type === 'pocket_door') {
+      // 口袋门只画固定门框；门扇与套板由 single_pocket_door_run / pocket_door_run 负责。
+      const frameThick = 0.05;
+      const singleFrame = opening.pocket_frame === 'single';
+      const frameDepth = singleFrame ? (opening.frame_depth ?? 0.08) : 0.15;
+      const frameHeight = opening.height + frameThick * 2;
+      const frameShift = { x: 0, z: 0 };
+      if (singleFrame && opening.frame_mount_side) {
+        const left = { x: -uz, z: ux };
+        const right = { x: uz, z: -ux };
+        const side = opening.frame_mount_side;
+        const mountNormal = side === 'south' ? (left.z >= right.z ? left : right)
+          : side === 'north' ? (left.z <= right.z ? left : right)
+          : side === 'east' ? (left.x >= right.x ? left : right)
+          : (left.x <= right.x ? left : right);
+        const offset = faces.thickness / 2 - frameDepth / 2;
+        frameShift.x = boxShift.x + mountNormal.x * offset;
+        frameShift.z = boxShift.z + mountNormal.z * offset;
+      }
+      for (const side of [-1, 1]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
+        const frameT = t + side * (half + (singleFrame ? frameThick / 2 : 0));
+        frame.position.set(source.x1 + ux * frameT + frameShift.x, sill + frameHeight / 2, source.z1 + uz * frameT + frameShift.z);
         frame.rotation.y = wallRotation; make(frame, `${opening.id}:frame:${side < 0 ? 'left' : 'right'}`);
       }
-      const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
-      topFrame.position.set(center.x, sill + opening.height + frameThick * 1.5, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
-    } else if (opening.type === 'sliding_door') {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(opening.width, opening.height, 0.04), doorMat);
-      panel.position.set(center.x, sill + opening.height / 2, center.z); panel.rotation.y = wallRotation; make(panel, opening.id);
+      // 多扇口袋门的顶轨由 pocket_door_run 自身承担并藏入吊顶，不再额外画洞口上框。
+      if (singleFrame && !opening.conceal_header) {
+        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
+        topFrame.position.set(center.x + frameShift.x, sill + opening.height + frameThick / 2, center.z + frameShift.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+      }
+    } else if (opening.type === 'window') {
+      // 视觉默认（非施工尺寸）：框 40mm、玻璃 18mm、窗台出墙 30mm；洞口宽/高/窗台标高仍只读声明。
+      const frameWidth = 0.04;
+      const glassThickness = 0.018;
+      const sillProjection = 0.03;
+      const windowCenter = { x: center.x + boxShift.x, z: center.z + boxShift.z };
+      const frameMatWindow = materials.windowFrame(opening);
+      const glassMatWindow = materials.windowGlass(opening);
+      const sillMatWindow = materials.windowSill(opening);
+      const makeWindow = (mesh: THREE.Mesh, part: string, castShadow = true) => {
+        setSceneObjectMetadata(mesh, 'window', opening.id);
+        mesh.userData.windowPart = part;
+        mesh.rotation.y = wallRotation;
+        mesh.castShadow = castShadow;
+        root.add(mesh);
+      };
+      // 外框占满声明洞口，玻璃净空由框宽扣除；整体 width/height 不因视觉框宽而放大。
+      for (const side of [-1, 1] as const) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(frameWidth, opening.height, faces.thickness), frameMatWindow);
+        frame.position.set(windowCenter.x + ux * side * (half - frameWidth / 2), sill + opening.height / 2, windowCenter.z + uz * side * (half - frameWidth / 2));
+        makeWindow(frame, `frame:${side < 0 ? 'left' : 'right'}`);
+      }
+      for (const edge of ['bottom', 'top'] as const) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(opening.width - frameWidth * 2, frameWidth, faces.thickness), frameMatWindow);
+        frame.position.set(windowCenter.x, sill + (edge === 'bottom' ? frameWidth / 2 : opening.height - frameWidth / 2), windowCenter.z);
+        makeWindow(frame, `frame:${edge}`);
+      }
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(opening.width - frameWidth * 2, opening.height - frameWidth * 2, glassThickness), glassMatWindow);
+      glass.position.set(windowCenter.x, sill + opening.height / 2, windowCenter.z);
+      makeWindow(glass, 'glass', false);
+      // 窗台顶面 = 声明 sill；厚度借用框宽，沿墙法向两侧各出墙 30mm。
+      const sillMesh = new THREE.Mesh(new THREE.BoxGeometry(opening.width, frameWidth, faces.thickness + sillProjection * 2), sillMatWindow);
+      sillMesh.position.set(windowCenter.x, sill - frameWidth / 2, windowCenter.z);
+      makeWindow(sillMesh, 'sill');
     }
+    // 窗台以下实体必须单独补回：splitSegmentByOpenings 只负责 2D 沿墙缺口，
+    // 不能把 sill>0 的窗下墙整段删掉。该 panel 与墙盒共用厚度、线别、共墙双面材质和索引。
+    if (sill > 0.001) {
+      const spandrelA = { x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) };
+      const spandrelB = { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) };
+      const spandrelSpans = computeWallFaceSpans(
+        { x1: spandrelA.x, z1: spandrelA.z, x2: spandrelB.x, z2: spandrelB.z },
+        rooms,
+        faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02,
+      );
+      addWallPanel(spandrelA, spandrelB, sill, `${wall.id}:${opening.id}:spandrel`, spandrelSpans);
+    }
+    // sliding_door 不再补实心板：洞口只留玻璃扇渲染，实心板（doorMat）已按业主裁定删除。
+    // 多扇口袋门的门头/过梁藏入吊顶；声明 conceal_header 的洞口同样不单独渲染，避免正常视角露出深色上框。
     const top = sill + opening.height;
-    if (top < height - 0.001) {
-      const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, WALL_THICKNESS, materials.lintel({ wall, opening }));
-      if (lintel) { lintel.position.y = top + (height - top) / 2; setSceneObjectMetadata(lintel, 'lintel', `${opening.id}:lintel`); root.add(lintel); lintels.push(lintel); }
+    const concealHeader =
+      opening.conceal_header === true
+      || (opening.type === 'pocket_door' && opening.pocket_frame !== 'single');
+    if (!concealHeader && top < height - 0.001) {
+      const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, faces.thickness, materials.lintel({ wall, opening }));
+      if (lintel) {
+        lintel.position.y = top + (height - top) / 2;
+        // 过梁随墙盒平移（face:* 线别；centerline 时为 0）。
+        lintel.position.x += boxShift.x;
+        lintel.position.z += boxShift.z;
+        setSceneObjectMetadata(lintel, 'lintel', `${wall.id}:${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
+      }
     }
   }
   index.openingWallSegments.set(wall.id, wallSegments); index.lintels.set(wall.id, lintels); if (wall.openings?.length) report.unsupported = report.unsupported.filter((entry) => !entry.startsWith(`${wall.id}:`));
@@ -509,6 +802,121 @@ function addSlidingDoorRun(root: THREE.Group, element: SlidingDoorElement, provi
     panel.position.set(a.x + (b.x - a.x) * (along / length) + nx * track, element.height / 2, a.z + (b.z - a.z) * (along / length) + nz * track);
     panel.rotation.y = angle;
     group.add(panel);
+  }
+  if (!existing) root.add(group);
+  return group;
+}
+
+// 口袋门（2026-12-02）：四联动长虹玻璃口袋门。复用 sliding_door_run 的轨道/边框/
+// 长虹玻璃材质与闭态铺满逻辑；开态门扇无沿向错开、同沿位叠收进口袋侧
+// （pocket_side 'start' = points[0] 端，沿位 panelWidth/2 - 0.05；
+// 'end' = points[1] 端，沿位 length - panelWidth/2 + 0.05），
+// 栈体藏进口袋侧，洞口全开。栈体宽 = 一扇宽（无错开）；
+// conceal_track=true 时轨道藏入吊顶，不另渲染黑色上轨。
+function addPocketDoorRun(root: THREE.Group, element: PocketDoorElement, provider: SceneMaterialProvider, existing?: THREE.Group): THREE.Group | null {
+  if (element.points.length < 2) return null;
+  if (existing) { while (existing.children.length) existing.remove(existing.children[0]); }
+  const materials = { ...defaultMaterials(), ...provider };
+  const [a, b] = [element.points[0], element.points[1]];
+  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  if (length < 1e-9) return null;
+  const angle = Math.atan2(b.z - a.z, b.x - a.x);
+  const nx = -(b.z - a.z) / length;
+  const nz = (b.x - a.x) / length;
+  const group = existing ?? new THREE.Group();
+  setSceneObjectMetadata(group, 'pocket_door_run', element.id);
+  group.name = `pocket_door:${element.id}`;
+  if (!element.conceal_track) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(length, 0.06, 0.16), materials.slidingDoorRail(element));
+    rail.name = `pocket_door:${element.id}:rail`;
+    rail.position.set((a.x + b.x) / 2, element.height + 0.03, (a.z + b.z) / 2);
+    rail.rotation.y = angle;
+    group.add(rail);
+  }
+  const panels = element.panels ?? 3;
+  const panelWidth = length / panels;
+  const frame = 0.025;
+  const depth = 0.04;
+  const outerWidth = panelWidth - 0.06;
+  const paneWidth = outerWidth - 2 * frame;
+  const paneHeight = element.height - 2 * frame;
+  const frameMaterial = materials.slidingDoorFrame(element);
+  const glass = materials.slidingDoorGlass({ element, paneWidth });
+  for (let i = 0; i < panels; i++) {
+    // 闭态铺满洞口；开态同沿位叠收进口袋侧（无沿向错开，栈体宽 = 一扇宽）。
+    const along = element.open === false ? (i + 0.5) * panelWidth : (element.pocket_side === 'end' ? length - panelWidth / 2 + 0.05 : panelWidth / 2 - 0.05);
+    const track = i * 0.05 - 0.05;
+    const panel = new THREE.Group();
+    panel.name = `pocket_door:${element.id}:panel:${i}`;
+    const metadata = { objectId: `pocket_door:${element.id}`, hoverable: true, type: 'pocket_door' };
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(paneWidth, paneHeight, 0.008), glass);
+    pane.userData = metadata;
+    pane.name = `pocket_door:${element.id}:pane:${i}`;
+    panel.add(pane);
+    for (const ySign of [1, -1] as const) {
+      // 顶轨隐藏时，门扇上框也一并藏入吊顶，只保留下框和两侧边框。
+      if (element.conceal_track && ySign === 1) continue;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(outerWidth, frame, depth), frameMaterial);
+      bar.position.y = ySign * (element.height / 2 - frame / 2);
+      bar.userData = metadata;
+      bar.name = `pocket_door:${element.id}:bar:${i}:${ySign}`;
+      panel.add(bar);
+    }
+    for (const xSign of [1, -1] as const) {
+      const stile = new THREE.Mesh(new THREE.BoxGeometry(frame, paneHeight, depth), frameMaterial);
+      stile.position.x = xSign * (outerWidth / 2 - frame / 2);
+      stile.userData = metadata;
+      stile.name = `pocket_door:${element.id}:stile:${i}:${xSign}`;
+      panel.add(stile);
+    }
+    panel.position.set(a.x + (b.x - a.x) * (along / length) + nx * track, element.height / 2, a.z + (b.z - a.z) * (along / length) + nz * track);
+    panel.rotation.y = angle;
+    group.add(panel);
+  }
+  if (!existing) root.add(group);
+  return group;
+}
+
+// 单扇实心吊轨口袋门：门扇开态向 pocket_side 叠收，主卧侧 U 形套板遮住门扇；
+// 与厨房四联动长虹玻璃 pocket_door_run 分型，避免把实心门套进玻璃渲染语义。
+function addSinglePocketDoorRun(root: THREE.Group, element: SinglePocketDoorElement, provider: SceneMaterialProvider, existing?: THREE.Group): THREE.Group | null {
+  const geometry = singlePocketDoorGeometry(element);
+  if (!geometry) return null;
+  if (existing) { while (existing.children.length) existing.remove(existing.children[0]); }
+  const materials = { ...defaultMaterials(), ...provider };
+  const group = existing ?? new THREE.Group();
+  setSceneObjectMetadata(group, 'single_pocket_door_run', element.id);
+  group.name = `single_pocket_door:${element.id}`;
+
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(geometry.rail.length, 0.06, geometry.rail.depth), materials.slidingDoorRail(element));
+  rail.name = `single_pocket_door:${element.id}:rail`;
+  rail.position.set(geometry.rail.x, element.height + 0.03, geometry.rail.z);
+  rail.rotation.y = geometry.angle;
+  group.add(rail);
+
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(geometry.leaf.width, element.height, geometry.leaf.thickness), materials.singlePocketDoorLeaf(element));
+  leaf.name = `single_pocket_door:${element.id}:leaf`;
+  leaf.userData = { objectId: `single_pocket_door:${element.id}`, hoverable: true, type: 'pocket_door', singlePocketDoorLeaf: true };
+  leaf.position.set(geometry.leaf.x, element.height / 2, geometry.leaf.z);
+  leaf.rotation.y = geometry.angle;
+  group.add(leaf);
+
+  const casingParts: THREE.Mesh[] = [];
+  const front = new THREE.Mesh(new THREE.BoxGeometry(geometry.casing.front.width, element.height, geometry.casing.front.thickness), materials.singlePocketDoorCasing(element));
+  front.name = `single_pocket_door:${element.id}:casing:front`;
+  front.position.set(geometry.casing.front.x, element.height / 2, geometry.casing.front.z);
+  front.rotation.y = geometry.angle;
+  casingParts.push(front);
+  geometry.casing.sides.forEach((side, index) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(side.thickness, element.height, side.depth), materials.singlePocketDoorCasing(element));
+    mesh.name = `single_pocket_door:${element.id}:casing:side:${index}`;
+    mesh.position.set(side.x, element.height / 2, side.z);
+    mesh.rotation.y = geometry.angle;
+    casingParts.push(mesh);
+  });
+  for (const part of casingParts) {
+    part.userData = { objectId: `single_pocket_door:${element.id}`, hoverable: false, type: 'single_pocket_door_casing' };
+    group.add(part);
   }
   if (!existing) root.add(group);
   return group;
@@ -748,15 +1156,26 @@ function addWallPaintBand(
     return;
   }
 
-  // 完成面偏移：解析器按 line_datum 统一算（centerline = 半墙厚 + 8mm 避 z-fighting）。
-  // 宿主墙没声明 line_datum 时**不猜基准**（#76 量房未裁前不设默认值）：与「拿不到房间
+  // 完成面偏移：解析器按墙声明（line_datum + thickness）逐段算——每段按自己的房间侧
+  // （segNormal）与轴向取 faceDistance + 8mm 避 z-fighting（centerline 下两面等距，
+  // 阶段 1 全墙 = 0.068，与旧全局口径逐值相同；face:* 下两面距离不同，按侧解算才不出错面）。
+  // 宿主墙缺声明/声明非法时**不猜基准**（#76 量房未裁前不设默认值）：与「拿不到房间
   // 中心点」同一处理——进 report.unsupported 显形，不静默产出一层错几何（也不抛异常炸掉
-  // 整个场景）。生产配置里 18 面涂漆/踢脚宿主墙已全部显式声明。
-  if (wall.line_datum !== 'centerline') {
-    report.unsupported.push(`${id}: paint_band 宿主墙 ${wall.id} 未声明 line_datum（完成面偏移无法解算；pending #76 量房裁定前不设默认值），本段不出网`);
+  // 整个场景）。生产配置里涂漆/踢脚宿主墙已全部显式声明。
+  let pieceOffsets: number[];
+  try {
+    pieceOffsets = pieces.map(({ a, b }) => {
+      const segDir = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const segLeft = { x: -(b.z - a.z) / segDir, z: (b.x - a.x) / segDir };
+      const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+      const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
+      const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+      return wallFaceOffset(wall, sideOfNormal(segNormal), wallSegmentAxis({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }));
+    });
+  } catch (error) {
+    report.unsupported.push(`${id}: paint_band 宿主墙 ${wall.id} 完成面偏移无法解算（${(error as Error).message}；pending #76 量房裁定前不设默认值），本段不出网`);
     return;
   }
-  const faceOffset = wallFaceOffset(wall, band.room);
   pieces.forEach(({ rect, a, b }, index) => {
     const segSpan = Math.hypot(b.x - a.x, b.z - a.z);
     if (segSpan <= 1e-9) return;
@@ -767,6 +1186,7 @@ function addWallPaintBand(
     const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
     const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
     const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+    const faceOffset = pieceOffsets[index];
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, rect.top - rect.bottom), material);
     mesh.position.set(
       segMid.x + segNormal.x * faceOffset,
@@ -939,7 +1359,7 @@ function addSillTileBand(
       report.unsupported.push(`${id}: sill_region face=underside 需要 target 带 resolved wallRefs`);
       return;
     }
-    const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth);
+    const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
     const shape = new THREE.Shape();
     shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);
     for (const point of geometry.outline.slice(1)) shape.lineTo(point.x, point.z);
@@ -994,7 +1414,7 @@ function addSillPaintBand(
     report.unsupported.push(`${id}: paint_sill_region requires bay_sill ${bay.id} with resolved wallRefs and room ${band.room}`);
     return;
   }
-  const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth);
+  const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
   // element 由宿主构件给出（S4 前是声明的 element: 引用，现在声明就住在构件里）——
   // dedupeAdjacentBayCaps 靠它把「自己」从相邻构件表里排除。
   const scope = computePaintSillScope({ ...band, element: bay.id }, geometry, bay, room, ceilingZones, walls);
@@ -1082,7 +1502,7 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'bay_sill': {
       if (element.points.length < 2) return;
       const geometry = element.wallRefs
-        ? buildBaySillGeometry(element.wallRefs, rooms, element.depth)
+        ? buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path)
         : { outline: element.points, segments: [] };
       const shape = new THREE.Shape();
       shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);
@@ -1106,9 +1526,92 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       }
       return;
     }
-    case 'wall_run':
-      addLineMeshes(root, element.points, element.height, WALL_THICKNESS, new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }), element.type, id);
+    case 'wall_run': {
+      // 墙厚按 wall_run 自己的声明解算（2026-11-29 阶段 1：与 model-geometry 墙一视同仁，
+      // envelope schema 必填）。face:* 线别下盒中心随声明面平移（centerline 时为 0）。
+      const faces = wallFaces(element);
+      const shift = centerOffsetVector(element);
+      const runMeshes = addLineMeshes(root, element.points, element.height, faces.thickness, new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }), element.type, id);
+      for (const mesh of runMeshes) {
+        mesh.position.x += shift.x;
+        mesh.position.z += shift.z;
+      }
       return;
+    }
+    case 'wall_fill': {
+      // 墙面找平/填平层：宿主墙结构不动，只在声明房间侧补出完成面厚度。
+      // 与 wall_corner_fill 一样只出渲染网格，不进碰撞墙表；沿墙区间/墙侧必须显式声明。
+      const wall = walls.find((candidate) => candidate.id === element.wall);
+      if (!wall) {
+        report.unsupported.push(`${id}: wall_fill references unknown wall ${element.wall}`);
+        return;
+      }
+      const room = rooms.find((candidate) => candidate.id === element.room);
+      if (!room) {
+        report.unsupported.push(`${id}: wall_fill references unknown room ${element.room}`);
+        return;
+      }
+      const polyline: WallSegment[] = wall.segments?.length
+        ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
+        : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+      const total = polylineLength(polyline);
+      const from = Math.min(element.along[0], element.along[1]);
+      const to = Math.max(element.along[0], element.along[1]);
+      if (!(total > 0) || from < -1e-9 || to > total + 1e-9 || to - from <= 1e-9) {
+        report.unsupported.push(`${id}: wall_fill along [${from}, ${to}] is outside wall ${element.wall} (length ${total.toFixed(3)})`);
+        return;
+      }
+      if (!(element.height > element.bottom) || !(element.thickness > 0)) {
+        report.unsupported.push(`${id}: wall_fill requires height > bottom and thickness > 0`);
+        return;
+      }
+      const clipped = clipAlongSpan(polyline, from, to);
+      const wallElement: Extract<SceneElement, { type: 'wall' }> = {
+        type: 'wall',
+        id: wall.id ?? element.wall,
+        x1: wall.x1,
+        z1: wall.z1,
+        x2: wall.x2,
+        z2: wall.z2,
+        ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+        ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      };
+      const material = provider.wall?.({ element: wallElement, shaft: false }) ?? new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 });
+      const sideDirection: Record<WallSide, { x: number; z: number }> = {
+        north: { x: 0, z: -1 },
+        south: { x: 0, z: 1 },
+        east: { x: 1, z: 0 },
+        west: { x: -1, z: 0 },
+      };
+      clipped.forEach((segment, index) => {
+        const dx = segment.b.x - segment.a.x;
+        const dz = segment.b.z - segment.a.z;
+        const length = Math.hypot(dx, dz);
+        if (length <= 1e-9) return;
+        const tangent = { x: dx / length, z: dz / length };
+        const left = { x: -tangent.z, z: tangent.x };
+        const right = { x: -left.x, z: -left.z };
+        const authored = sideDirection[element.wall_side];
+        const normal = left.x * authored.x + left.z * authored.z >= right.x * authored.x + right.z * authored.z ? left : right;
+        const axis = wallSegmentAxis({ x1: segment.a.x, z1: segment.a.z, x2: segment.b.x, z2: segment.b.z });
+        let faceOffset: number;
+        try {
+          faceOffset = faceDistance(wall, element.wall_side, axis);
+        } catch (error) {
+          report.unsupported.push(`${id}: wall_fill 完成面距离解不出（${(error as Error).message}）`);
+          return;
+        }
+        const offset = faceOffset + element.thickness / 2;
+        const a = { x: segment.a.x + normal.x * offset, z: segment.a.z + normal.z * offset };
+        const b = { x: segment.b.x + normal.x * offset, z: segment.b.z + normal.z * offset };
+        const meshes = addLineMeshes(root, [a, b], element.height - element.bottom, element.thickness, material, element.type, `${id}:${index}`, element.bottom);
+        for (const mesh of meshes) {
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+        }
+      });
+      return;
+    }
     case 'skirting_region': {
       // 踢脚线常显条带（DEC-2026-10-28-R02）：与墙特征面层（wall.finish.*）的检视态不同，
       // 本类型在正常视图里就可见：不透明、贴房间侧墙面（wallFaceOffset 解析器输出，半墙厚 + 8mm，
@@ -1152,20 +1655,31 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
         report.unsupported.push(`${id}: skirting_region resolved to a zero-length span on wall ${element.wall}`);
         return;
       }
-      // 完成面偏移同样走 wallFaceOffset 解析器（S4 收编私有常量）：宿主墙未声明
-      // line_datum 时显形不出网，不猜基准（#76 未裁前不设默认值）。
-      if (wall.line_datum !== 'centerline') {
-        report.unsupported.push(`${id}: skirting_region 宿主墙 ${element.wall} 未声明 line_datum（完成面偏移无法解算），本段不出网`);
+      // 完成面偏移同样走 wallFaceOffset 解析器（S4 收编私有常量；2026-11-29 阶段 1 起按墙
+      // 声明 line_datum + thickness 逐段解算）：宿主墙缺声明/声明非法时显形不出网，不猜基准
+      // （#76 未裁前不设默认值）。
+      let subOffsets: number[];
+      try {
+        subOffsets = clipped.map(({ a, b }) => {
+          const segDir = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+          const segLeft = { x: -(b.z - a.z) / segDir, z: (b.x - a.x) / segDir };
+          const segMid = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
+          const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
+          const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+          return wallFaceOffset(wall, sideOfNormal(segNormal), wallSegmentAxis({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }));
+        });
+      } catch (error) {
+        report.unsupported.push(`${id}: skirting_region 宿主墙 ${element.wall} 完成面偏移无法解算（${(error as Error).message}），本段不出网`);
         return;
       }
-      const skirtFaceOffset = wallFaceOffset(wall, element.room);
       const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(element.color ?? DEFAULT_PAINT),
         roughness: 0.9,
         side: THREE.DoubleSide,
       });
       let pieceIndex = 0;
-      for (const { a, b } of clipped) {
+      for (let clippedIndex = 0; clippedIndex < clipped.length; clippedIndex++) {
+        const { a, b } = clipped[clippedIndex];
         const subsegments = (wall as { openings?: ResolvedOpening[] }).openings?.length
           ? splitSegmentByOpenings({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }, (wall as { openings: ResolvedOpening[] }).openings)
           : [{ x1: a.x, z1: a.z, x2: b.x, z2: b.z }];
@@ -1179,6 +1693,7 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
           const segMid = { x: (sub.x1 + sub.x2) / 2, z: (sub.z1 + sub.z2) / 2 };
           const segSide = (room.x - segMid.x) * segLeft.x + (room.z - segMid.z) * segLeft.z;
           const segNormal = Math.abs(segSide) > 1e-6 ? (segSide > 0 ? segLeft : { x: -segLeft.x, z: -segLeft.z }) : segLeft;
+          const skirtFaceOffset = subOffsets[clippedIndex];
           const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, height - bottom), material);
           mesh.position.set(
             segMid.x + segNormal.x * skirtFaceOffset,
@@ -1254,6 +1769,12 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'sliding_door_run':
       addSlidingDoorRun(root, element, provider, undefined);
       return;
+    case 'pocket_door_run':
+      addPocketDoorRun(root, element, provider, undefined);
+      return;
+    case 'single_pocket_door_run':
+      addSinglePocketDoorRun(root, element, provider, undefined);
+      return;
     case 'frosted_privacy': {
       if (element.points.length < 2) return;
       const materials = { ...defaultMaterials(), ...provider };
@@ -1270,7 +1791,14 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'pipe_box':
       // 包管盒不渲染：立管位是 infer（±0.3m），量房前渲成实体会把未核实几何
       // 当成事实；量只走 masonry-takeoff（见 shared/masonry-takeoff.ts）。
-      // 碰撞：不需要（贴墙角盒，不占通道）。
+      // 碰撞：不需要（贴墙角盒，不占通道）。拆改检视层另起幽灵体（见
+      // shared/render/renovation-inspection.ts）。
+      return;
+    case 'surface_strip':
+    case 'demo_door':
+    case 'demo_railing':
+      // 拆改检视层专属声明：面积剥离 / 待拆门体 / 待拆栏杆，只在检视层显示，
+      // 正常视图不渲染、不进碰撞/DXF/算量。
       return;
     default: {
       const exhaustive: never = element;
@@ -1285,6 +1813,18 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
   if (item.type === 'condensate_pipe_ac_outlet') return condensateChain ? buildCondensateAcOutlet(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_wardrobe_entry') return condensateChain ? buildCondensateWardrobeEntry(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_service_chase') return condensateChain ? buildCondensateServiceChase(condensateChain) : null;
+  if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
+    return buildCabinetBase({
+      width: item.width,
+      depth: item.depth,
+      cabinetHeight: item.cabinetHeight,
+      back_access: item.back_access,
+      back_open_depth: item.back_open_depth,
+      back_shelves: item.back_shelves,
+      drawer_rows: item.drawer_rows,
+      front_style: item.front_style,
+    });
+  }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
     return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
   }
@@ -1294,7 +1834,7 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
   }
-  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight);
+  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
   // 客卫台盆柜（DEC-2026-11-05-R5）：柜体分割由 house.yaml vanity_layout 声明驱动，
   // 不再有写死尺寸的 recipe（issue #98 PR-3）。布局非法时 resolveFurniturePlacement 已记
   // 诊断并跳过该件，这里返回 null 只是兜底，不会再建第二个"默认柜"。
@@ -1509,6 +2049,7 @@ function addFurniture(
   options?: SceneBuilderOptions,
   preResolvedAnchors?: PlacementAnchors,
   preResolvedHosts?: ReadonlyMap<string, PlacementItem>,
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
 ): void {
   // mount 宿主索引（稳定 id → 条目）：挂载家具的世界坐标由宿主摆位 + 宿主布局推出。
   // （二阶段 S1 修复轮 / Codex blocking）buildScene 传入全量宿主表时直接复用：逐件解算
@@ -1541,7 +2082,12 @@ function addFurniture(
         continue;
       }
       const objectId = furnitureObjectId(roomId, item, index);
-      model.position.set(placement.x, 0, placement.z);
+      const supportElevation = floorSupportElevation(item.support, platforms);
+      if (supportElevation === null) {
+        report.placementDiagnostics.push(`${roomId}:${item.type}: floor 支撑平台 "${item.support?.kind === 'floor' ? item.support.platform : ''}" 不在平台索引中`);
+        continue;
+      }
+      model.position.set(placement.x, supportElevation, placement.z);
       model.rotation.y = THREE.MathUtils.degToRad(item.rotation ?? 0);
       setSceneObjectMetadata(model, 'furniture', objectId);
       model.userData.furnishingType = item.type;
@@ -1584,12 +2130,12 @@ function addFurniture(
 }
 
 export function buildScene(input: SceneBuilderInput): SceneBuildResult {
-  const report: SceneBuildReport = { rooms: 0, walls: 0, ceilings: 0, ceilingZones: 0, furniture: 0, electrical: 0, plumbing: 0, lightingFixtures: 0, hvacEquipment: 0, hvacTerminals: 0, hvacStatus: input.options?.hvac?.projection?.hvac.status ?? 'unimplemented', skippedFurniture: [], placementDiagnostics: [], skippedPlumbing: [], unsupported: [] };
+  const report: SceneBuildReport = { rooms: 0, walls: 0, ceilings: 0, ceilingZones: 0, furniture: 0, electrical: 0, plumbing: 0, lightingFixtures: 0, hvacEquipment: 0, hvacTerminals: 0, hvacStatus: input.options?.hvac?.projection?.hvac.status ?? 'unimplemented', wallCornerFills: 0, skippedFurniture: [], placementDiagnostics: [], skippedPlumbing: [], unsupported: [] };
   const provider = input.options?.materialProvider ?? {};
   const index = {
     rooms: Object.fromEntries(input.rooms.map((room) => [room.id, { ...room }])),
     floorMeshes: [], wallMeshes: [], ceilingMeshes: [], furnitureMeshes: [],
-    countertopMeshes: [], glassMeshes: [], doorMeshes: [], curtainRuns: new Map(), curtains: new Map(), slidingDoorGroups: new Map(), electrical: new Map(), plumbing: new Map(), lightingFixtures: new Map(), wallSegments: new Map(), pointWalls: new Map(), mountHosts: new Map(), openingWallSegments: new Map(), lintels: new Map(), hvac: { equipment: new Map(), terminals: new Map(), all: new Map() },
+    countertopMeshes: [], glassMeshes: [], doorMeshes: [], curtainRuns: new Map(), curtains: new Map(), slidingDoorGroups: new Map(), pocketDoorGroups: new Map(), singlePocketDoorGroups: new Map(), electrical: new Map(), plumbing: new Map(), lightingFixtures: new Map(), wallSegments: new Map(), pointWalls: new Map(), mountHosts: new Map(), openingWallSegments: new Map(), lintels: new Map(), hvac: { equipment: new Map(), terminals: new Map(), all: new Map() },
   } as SceneBuildIndex;
   const exportRoot = new THREE.Group();
   exportRoot.name = 'HOUSE_EXPORT';
@@ -1599,6 +2145,12 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   if (input.platform) {
     addPlatform(viewOnlyRoot, input.platform);
     index.rooms[input.platform.id] = { ...input.platform };
+  }
+  // 其余独立室外构件（如北平台）：与 platform: 同款画地面；index.rooms 登记 id，
+  // 以便点选名字按 roomId 找对（见 HouseScene.objectDisplayName）。
+  for (const extra of input.platforms ?? []) {
+    addPlatform(viewOnlyRoot, extra);
+    index.rooms[extra.id] = { ...extra };
   }
   const wallHeights = new Map(input.walls.map((wall) => [wall.id, wall.height ?? 3.0]));
   // 涂装按实扣窗洞的声明源：envelope/openings.yaml 的 bay_sill（sill=洞底，height=窗带高）。
@@ -1621,12 +2173,53 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
         }));
     });
   for (const element of input.elements) {
+    // demolish: true 的待拆除墙不渲染（拆改算量视图看拆除后的打通状态）；
+    // 墙仍保留在模型与 wallSegments 索引内，DXF 另走 A-WALL-DEMO 图层。
+    if (element.type === 'wall' && element.demolish) continue;
     if (element.type === 'wall') addWallElement(exportRoot, element, wallHeights.get(element.id) ?? 3.0, report, index, provider, input.rooms, paintWindows);
     else addOverlayElement(exportRoot, element, report, input.options?.curtainRooms ?? input.rooms, provider, index, input.walls, paintWindows, input.ceilingZones);
   }
+  // 墙角补块：所有墙建完后一次性推导，判定只用墙体声明拓扑（与 addWallElement 同源的
+  // input.elements wall 列表），开放边/自由端/弧墙折点/门洞切点自然不进候选。
+  addWallCornerFills(
+    exportRoot,
+    input.elements.filter((element): element is WallElement => element.type === 'wall'),
+    wallHeights,
+    suppressedWallIdSet(input.walls),
+    provider,
+    report,
+  );
+  // 拆改检视层只进 viewOnlyRoot：正常视图仍看拆除后的打通状态，碰撞/DXF/算量不消费本层。
+  // 包管幽灵体的位置只认给排水立管锚点：缺哪个 riser，哪个包管进 missing，不编坐标。
+  const risers = new Map<string, { x: number; z: number }>();
+  for (const point of input.plumbing ?? []) {
+    const x = point.x;
+    const z = point.z;
+    if (point.type === 'drain_riser' && x !== undefined && z !== undefined && Number.isFinite(x) && Number.isFinite(z)) {
+      risers.set(point.id, { x, z });
+    }
+  }
+  const renovationInspection = buildRenovationInspectionOverlays({
+    root: viewOnlyRoot,
+    sourceRoot: exportRoot,
+    elements: input.elements,
+    wallHeights,
+    risers,
+    rooms: input.rooms,
+  });
+  for (const message of renovationInspection.missing) report.unsupported.push(message);
   for (const wall of input.walls) {
     if (!wall.id) continue;
-    const segments = wall.segments?.length ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })) : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+    // 挂墙解算用墙段表：thickness/line_datum 随宿主墙声明复制到每一段（2026-11-29 阶段 1，
+    // 与 placement-indexes.wallSegmentsFromElements 同一构造）——resolveItem 经
+    // shared/wall-faces.ts 按墙解算完成面距离，段上必须带得有声明。
+    const wallFacesDecl = {
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+      ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+    };
+    const segments = wall.segments?.length
+      ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2, ...wallFacesDecl }))
+      : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, ...wallFacesDecl }];
     index.wallSegments.set(wall.id, segments);
   }
   const furnishings = input.furnishings ?? {};
@@ -1693,7 +2286,12 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
   }
   report.plumbing = infrastructure.plumbing.length;
   addCeilingZones(exportRoot, input.ceilingZones ?? [], input.rooms, report);
-  addFurniture(exportRoot, furnishings, report, index.wallSegments, input.options, sceneAnchors, hostIndex);
+  const platformHeights = new Map<string, FurnishingPlatformHeight>(
+    [input.platform, ...(input.platforms ?? [])]
+      .filter((platform): platform is ScenePlatform => platform !== undefined)
+      .map((platform) => [platform.id, { height: platform.height }]),
+  );
+  addFurniture(exportRoot, furnishings, report, index.wallSegments, input.options, sceneAnchors, hostIndex, platformHeights);
   // （二阶段 S1 修复轮）批量诊断补入报告：逐件循环只走渲染表（阶段过滤），阶段外宿主
   // 的解算失败只在批量解算里出现——不补入即静默丢件。已渲染件的失败逐件循环已报，
   // 按 id 去重，不重复入列。
@@ -1738,6 +2336,8 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
       }
     }
     if (type === 'sliding_door_run') index.slidingDoorGroups.set(String(object.userData.objectId), object as THREE.Group);
+    if (type === 'pocket_door_run') index.pocketDoorGroups.set(String(object.userData.objectId), object as THREE.Group);
+    if (type === 'single_pocket_door_run') index.singlePocketDoorGroups.set(String(object.userData.objectId), object as THREE.Group);
     if (type === 'door') index.doorMeshes.push(object as THREE.Mesh);
   });
 
@@ -1750,6 +2350,16 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
 export function refreshSlidingDoorGroup(root: THREE.Group, group: THREE.Group, element: SlidingDoorElement, provider: SceneMaterialProvider = {}): THREE.Group | null {
   if (!group.parent) root.add(group);
   return addSlidingDoorRun(root, element, provider, group);
+}
+
+export function refreshPocketDoorGroup(root: THREE.Group, group: THREE.Group, element: PocketDoorElement, provider: SceneMaterialProvider = {}): THREE.Group | null {
+  if (!group.parent) root.add(group);
+  return addPocketDoorRun(root, element, provider, group);
+}
+
+export function refreshSinglePocketDoorGroup(root: THREE.Group, group: THREE.Group, element: SinglePocketDoorElement, provider: SceneMaterialProvider = {}): THREE.Group | null {
+  if (!group.parent) root.add(group);
+  return addSinglePocketDoorRun(root, element, provider, group);
 }
 
 export type CliBuildReport = SceneBuildReport;

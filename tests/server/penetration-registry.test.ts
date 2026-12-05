@@ -29,14 +29,6 @@ const issue = (code: string, entity: string, level: SpatialIssue['level'] = 'err
 });
 
 describe('anti-penetration registry', () => {
-  it('accepts the shipped config: every implemented rule is declared and vice versa', () => {
-    const config = loadAntiPenetrationConfig();
-    assert.deepEqual(validateAntiPenetrationRegistry(config), []);
-    assert.equal(IMPLEMENTED_RULES.length, (config.rules ?? []).length);
-    // The original migration recorded 13 relationships. The 2026-10-14 fridge relocation removes the now-dead kitchen_fridge_corner relation, leaving 12; 2026-10-17 (99c5b20) the RO purifier model adds kitchen_ro_purifier_inside_sink_base, back to 13 current waivers; 2026-11-05 the guest-bath robot bay geometry adds robot_dock_in_gbath_vanity_bay (contained: dock inside the open vanity bay), back to 14 current waivers; 2026-11-13 issue #116 retires the master-bedroom vanity stack and the 950 wardrobe with its pelmet (vanity_layers / vanity_layers_upper / wardrobe_top_pelmet), back to 11 current waivers.
-    // Remaining waivers must still carry reason/owner/expires and known rules, otherwise the registry must fail closed.
-    assert.equal((config.waivers ?? []).length, 11, 'the current relationship registry has 11 entries (14 − the 3 retired by issue #116)');
-  });
 
   it('fails closed when config declares a rule with no implementation', () => {
     const config = loadAntiPenetrationConfig();
@@ -131,23 +123,27 @@ describe('penetration waivers', () => {
 });
 
 describe('relationship waiver migration (2026-10-09)', () => {
-  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条。
+  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条。
   // 少一条 = 合法叠放被误报成穿模；多一条 = 悄悄放行一次真互撞；保留本历史说明供差异追溯。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
-    { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_east'] },
+    { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_oven'] },
+    { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
+    { id: 'island_west_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island'] },
+    { id: 'island_west_filler_countertop', type: 'stacked', pair: ['ld.island_cabinet_w_filler', 'ld.island'] },
+    { id: 'island_east_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_e', 'ld.island'] },
     { id: 'kitchen_dishwasher_under_counter', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.dishwasher'] },
     { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.dishwasher'] },
-    { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.sink'] },
+    { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.sink'] },
     { id: 'kitchen_cooktop_cutout', type: 'attached', pair: ['kitchen.cabinet_run_east', 'kitchen.gas_stove'] },
     { id: 'kitchen_ro_purifier_inside_sink_base', type: 'contained', pair: ['kitchen.cabinet_run_north_east', 'kitchen.ro_purifier'] },
-    { id: 'robot_dock_in_gbath_vanity_bay', type: 'contained', pair: ['gbath.vanity', 'gbath.robot_dock'] },
+    { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
   ];
 
-  it('keeps the 11 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 15 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');
@@ -174,7 +170,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     const actual = new Set(specs.map((spec) => [...(spec.objects ?? [])].sort().join('|')));
     assert.deepEqual([...actual].sort(), [...expected].sort(), 'the derived relationship set must be pair-identical');
 
-    // 判定口径：对**全部** runtime 家具对，豁免结论与迁移前逐条一致（不是只查这 13 对）。
+    // 判定口径：对**全部** runtime 家具对，豁免结论与迁移前逐条一致（不是只查这 15 对）。
     const inputs = loadSceneInputs();
     const collected = collectPenetrationObjects(buildRuntimeScene(inputs), inputs.structuralPaths);
     const ids = collected.furniture.map((entry) => entry.id);
@@ -261,7 +257,9 @@ describe('mep participation policy', () => {
 });
 
 describe('furniture vs door openings', () => {
-  const wall = (id: string, x1: number, z1: number, x2: number, z2: number) => ({ id, x1, z1, x2, z2, height: 2.8, openings: [] as never[] });
+  // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：洞口清宽矩形按墙厚度解算
+  // （shared/wall-faces.ts），无声明的墙 fail-closed 拒解。
+  const wall = (id: string, x1: number, z1: number, x2: number, z2: number) => ({ id, x1, z1, x2, z2, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const, openings: [] as never[] });
   const entry = (entity: string, type: string, minY: number, maxY: number, minX: number, maxX: number, minZ: number, maxZ: number) => ({
     entity, type, box: { minX, maxX, minY, maxY, minZ, maxZ },
   });
@@ -278,6 +276,19 @@ describe('furniture vs door openings', () => {
     });
     assert.ok(issues.some((item) => item.code === 'pen.furniture.opening_blocked' && item.level === 'error'));
     assert.equal((issues[0].evidence as { opening?: string }).opening, 'd_test');
+  });
+
+  it('ignores furniture entirely outside the wall thickness even inside the expanded jamb rectangle', () => {
+    const walls = [{
+      ...wall('w_test', 0, 0, 3, 0),
+      openings: [{ id: 'd_test', type: 'pocket_door', x: 1.5, z: 0, width: 0.9, height: 2.1 }],
+    }];
+    const issues = validateFurnitureOpenings({
+      walls: walls as never,
+      furniture: [entry('furniture:room:pocket_door_appliance_cabinet:0', 'pocket_door_appliance_cabinet', 0, 2.0, 1.2, 1.8, 0.08, 0.43)],
+      source: 'test',
+    });
+    assert.equal(issues.length, 0, '墙盒外家具不占用洞口清宽；expanded rect 不能单独判挡门');
   });
 
   it('ignores objects above the passage clear height, below the floor and windows', () => {

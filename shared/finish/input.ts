@@ -116,6 +116,8 @@ export function buildFinishScopeInput(tolerance = 0.01): FinishScopeInput {
       length: polyline.reduce((sum: number, s: any) => sum + Math.hypot(s.x2 - s.x1, s.z2 - s.z1), 0),
       suppressed: Boolean(wall.suppressed),
       ...(wall.line_datum ? { line_datum: wall.line_datum } : {}),
+      // 墙厚同路透传（2026-11-29 阶段 1）：F09 涂漆面容差按墙解算（shared/wall-faces.ts）。
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
     };
   }
 

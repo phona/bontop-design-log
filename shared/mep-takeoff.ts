@@ -229,6 +229,8 @@ export function parseWireSizeMm2(raw: string | undefined): string | null {
 }
 
 const SUPPLY_TYPES = new Set(['faucet', 'toilet', 'shower', 'shower_inlet', 'washer', 'faucet_outdoor', 'water_supply', 'water_heater']);
+// reserve-only 包络不是管线端点：即使漏配 non_mep_items，也不能进入覆盖度/采购量。
+const NON_MEP_PLUMBING_TYPES = new Set(['pump_reserve']);
 const BOX_TYPES = new Set(['socket', 'floor_socket', 'switch', 'switch_2way', 'network', 'usb']);
 
 type PipeSegmentSpec = {
@@ -1318,7 +1320,8 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   const unroutedPointIds: string[] = [];
 
   const considerPoint = (point: ElectricalPoint | PlumbingPoint, kind: 'electrical' | 'plumbing'): void => {
-    if (nonMepPointIds.has(point.id)) return; // 燃气表/烟道：已在 excluded 显形，不进水电量
+    if (nonMepPointIds.has(point.id)) return; // 燃气表/烟道/增压泵预留：已在 excluded 显形，不进水电量
+    if (kind === 'plumbing' && NON_MEP_PLUMBING_TYPES.has(point.type)) return;
     if (kind === 'electrical' && isDeferredElectricalPoint(point as ElectricalPoint)) return;
     const type = point.type;
     allowanceByType[type] ??= { total: 0, routed: 0, unrouted: 0 };

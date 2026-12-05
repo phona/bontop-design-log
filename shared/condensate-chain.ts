@@ -31,7 +31,8 @@
  * 若日后确认链永久不用再另案清理。
  */
 
-import { declaredFurnitureDims, resolveFurniturePlacement, WALL_THICKNESS, type PlacementAnchors, type PlacementItem, type WallLike } from './furniture-placement.js';
+import { declaredFurnitureDims, resolveFurniturePlacement, type PlacementAnchors, type PlacementItem, type WallLike } from './furniture-placement.js';
+import { faceDistance } from './wall-faces.js';
 import { CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainFurnitureType } from './types.js';
 import type { HvacDiagram } from './types.js';
 import { hvacAnchorPositions, type HvacBuilderSources } from './render/HvacBuilder.js';
@@ -41,7 +42,7 @@ import { deriveMepPenetrationPoint, type PenetrationWallShape } from './mep-hvac
 export { CONDENSATE_CHAIN_FURNITURE_TYPES };
 export type { CondensateChainFurnitureType };
 
-/** 管心距完成面的净距（既有约定：墙行 2.50 = 西完成面 2.54 − 0.04；空调盒转点 4.10 = 卧室侧完成面 4.14 − 0.04）。 */
+/** 管心距完成面的净距（既有约定：墙行 2.50 = 西完成面 2.54 − 0.04；空调盒转点 4.10 = 卧室侧完成面 4.14 − 0.04；完成面 = faceDistance 按墙解算——2026-11-29 阶段 1 起不再是全局半墙厚，阶段 1 数值不变）。 */
 export const CHAIN_CLEARANCE_FROM_FINISH = 0.04;
 /** 衣柜顶服务带管心相对衣柜中心线的北偏（既有声明值 4.62 = 4.59 + 0.03）。 */
 export const SERVICE_BAND_OFFSET_Z = 0.03;
@@ -151,22 +152,27 @@ export interface ResolveCondensateChainInput {
   hosts?: ReadonlyMap<string, PlacementItem>;
 }
 
+/** 完成面距离按墙声明解算（2026-11-29 阶段 1，单一实现 shared/wall-faces.ts；centerline 口径 = 墙厚之半）。 */
+function chainFaceDistance(wall: ChainWallLike, side: 'north' | 'south' | 'east' | 'west', axis: 'ns' | 'ew'): number {
+  return faceDistance(wall, side, axis);
+}
+
 /** 竖直墙的「链所在侧」完成面 x：链（衣柜/管行）在墙的哪一侧就取哪侧完成面。 */
 function finishXOnChainSide(wall: ChainWallLike, chainX: number): number {
   const lineX = Math.abs(wall.x2 - wall.x1) < 1e-9 ? wall.x1 : (wall.x1 + wall.x2) / 2;
-  return chainX < lineX ? lineX - WALL_THICKNESS / 2 : lineX + WALL_THICKNESS / 2;
+  return chainX < lineX ? lineX - chainFaceDistance(wall, 'west', 'ns') : lineX + chainFaceDistance(wall, 'east', 'ns');
 }
 
 /** 竖直墙指定侧的完成面 x（side 语义同 wall_side：west = 取墙线西侧完成面）。 */
 function finishXOnSide(wall: ChainWallLike, side: 'west' | 'east'): number {
   const lineX = Math.abs(wall.x2 - wall.x1) < 1e-9 ? wall.x1 : (wall.x1 + wall.x2) / 2;
-  return side === 'west' ? lineX - WALL_THICKNESS / 2 : lineX + WALL_THICKNESS / 2;
+  return side === 'west' ? lineX - chainFaceDistance(wall, 'west', 'ns') : lineX + chainFaceDistance(wall, 'east', 'ns');
 }
 
 /** 水平墙的「链所在侧」完成面 z（链在墙的哪一侧就取哪侧完成面）。 */
 function finishZOnChainSide(wall: ChainWallLike, chainZ: number): number {
   const lineZ = Math.abs(wall.z2 - wall.z1) < 1e-9 ? wall.z1 : (wall.z1 + wall.z2) / 2;
-  return chainZ < lineZ ? lineZ - WALL_THICKNESS / 2 : lineZ + WALL_THICKNESS / 2;
+  return chainZ < lineZ ? lineZ - chainFaceDistance(wall, 'north', 'ew') : lineZ + chainFaceDistance(wall, 'south', 'ew');
 }
 
 /**

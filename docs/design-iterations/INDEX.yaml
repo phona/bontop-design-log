@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 66
+  dir_count: 86
   stray_file_count: 1
-  external_refs_total: 108
+  external_refs_total: 118
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -66,7 +66,7 @@ entries:
     topic: mep
     review_state: delivery_ready
     supersedes: box-spec
-    external_refs: 15
+    external_refs: 13
     note: facts.yaml L937/L941 的 error 级读者指向本目录 fact-table.yaml 与 design-datum.yaml，路径不可动
   - dir: hvac-caliber-sync-20261005
     topic: mep
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 6
+    external_refs: 9
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -195,7 +195,7 @@ entries:
     topic: master-bedroom
     review_state: incomplete
     supersedes: none
-    external_refs: 6
+    external_refs: 1
   - dir: archive/master-bedroom-bedside-electrical-20260908
     topic: master-bedroom
     review_state: implementation_verified_site_pending
@@ -432,3 +432,123 @@ entries:
     supersedes: none
     external_refs: 0
     note: 2026-10-20 批次 1 迁入 archive/（零外部引用且零目录内互引）
+  - dir: doujia-alignment-20261202
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 5
+    note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；厨房布局与 MEP 已实施，热水器锚 w_kit_west 东脸；北平台浅柜撤销。西墙电器柜现为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设门套、封边或遮挡板；旧柜背遮挡、独立挡板、薄隔板、单对象与两对象合并布局均为 superseded 历史。现行开放态无门套已取证，不代表现场验收，既有 MEP 基线与现场项未关闭，未交付。
+  - dir: mbath-pocket-door-bay-corner-20261203
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。口袋门轨道收进主卧侧 100mm 套板，固定框/门头改薄贴主卧侧墙脸。本轮飘窗几何、低反坎合并与主卫西北拉平改动已全部回退，主卧西南问题保留讨论。
+  - dir: gbath-vanity-east-wall-20261203
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 2
+    note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。
+  - dir: electrical-door-sweep-review-20261203
+    topic: electrical
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 电路图 review 修正儿童房门口开关与空调线控器落入 d_bnw 门扇扫掠区的问题；业主最终裁定衣柜收窄至 1.4m、加宽墙垛，两个面板靠拢成 172mm 双联贴墙安装，MEP 路由同步改线，并新增电气面板 vs 门扇扫掠的 error 级门禁。
+  - dir: mb-sw-bay-right-angle-20261203
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-03 重新授权窄修复：主卧西飘窗最南端的 0.22m 翻折缺口，靠西/南两件 bay_sill 的显式 front_path 把室内前缘收成干净直角；外轮廓 R535 圆角、西飘窗柜子正对的直墙段、主卫上飘窗全部不动。原 12-03「飘窗改动全撤」裁定的其余部分（主卫西北拉平、低反坎合并、全局相邻收口）继续有效，不恢复。
+  - dir: electrical-survey-recheck-20261203
+    topic: electrical
+    review_state: incomplete
+    supersedes: none
+    external_refs: 0
+    note: 纯审计报告——12-02/03 新量房数据与业主《插座布置图》回来后，梳理开关/插座/线控器哪些已重校、哪些待复核、哪些现场待定。不落盘任何配置改动、不提交。
+  - dir: mb-west-bay-lower-completion-20261203
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-03 裁定补齐主卧西墙北段（w_west_lower, z 2.055~4.0525）上飘窗台面，与前段同为 depth 0.96/sill 2.149，西飘窗整条前缘从洗漱区北端连续到 SW 直角交点；同日追加删除洗漱区全套帘（磨砂隐私层/百叶/布帘，写死 x=0 重标后悬在玻璃外），主卫不动。
+  - dir: ac-ceiling-band-alignment-20261203
+    topic: hvac
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-03 看图指出主卧与东南次卧（客房 bedroom_se）空调内机吊顶位置不对，裁定两条带整体平移——主卧通长假梁南缘对齐走廊/客厅设备带南缘 z=5.51（+0.055m，形成一条贯通东西的吊顶横管），客房北墙边吊贴 w_be_north z=4.207（−1.343m，恢复柜顶抵吊底的酒店式入口吊顶）。机身/送回/检修口随带心同 Δ，x/带深/标高不变。**2026-12-04 追加裁定：主卧通长假梁因"悬梁感丑、内机要走边吊贴墙整齐"整体北移 0.9575m 至 z[4.0525,4.5525]，推翻 12-03 的"南缘 5.51 东西贯通"口径——新梁北缘贴儿童房/主卫南墙、东端 x=4.2654 与走廊共边、从 d_mb 门头上方转接走廊，成贴墙 L 形吊顶；机身/送回/插座随 Δz=−0.9575 同动；北墙空穴（主卫门前灰空间）封齐做柜消灭死角。客房带 12-03 成果不动。**
+  - dir: entry-ceiling-flush-to-column-20261204
+    topic: ceiling
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-04 看图指出入户玄关与餐厅之间吊顶不连续、称餐厅是「口字形吊顶」，要「拉平到柱子」。同日两轮裁定：先按 AskUserQuestion 选「补断口连成一片 2.50m 平顶」（把玄关平顶西扩到柱线）→ 业主再看图发现整片平顶把口字的立面边抹没了、很丑，当日推翻，改选「玄关改成一条降板边、拉到柱子收口」→ 进一步确认走「补口字东边」。最终方案：撤销玄关平顶西扩（退回 B4 矩形），新增独立边带 ceiling_dining_east_band（有立面的 2.50m 降板带，北端收于入户脚块柱子、南接客厅边吊），与既有西带/北带/客厅北缘边吊合成围餐桌的完整口字，餐桌上方仍保 2.82m 原顶。纯视觉微调（改/加声明），按 visual-change-playbook §5 只记单轮 round.yaml，不开五件套。
+  - dir: mbath-south-wall-restore-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 裁定撤销 2026-12-02「主卫南墙北移 600mm」——理由是砖面与玻璃幕墙衔接难做。南墙中线恢复量房原值 Z=3727.5（模型 z 2.0025→2.6025）；连带浴霸/地漏/排风扇/MEP 穿点/吊顶南界回退，主卫口袋门退场改普通平开门（向内开、合页在东），主卫东墙衣柜缩短至 1.449m 并降高至 2.50m，浴室吊顶与空调假梁之间新增主卧北条带石膏板平顶封洞。12-03 的台盆东墙南段、西飘窗补齐、洗漱区删帘全部保留；12-02 北墙两段衣柜墓碑不恢复。
+  - dir: living-ceiling-shallow-ring-20261204
+    topic: ceiling
+    review_state: blocked
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 裁定客厅做浅口字边吊呼应餐厅；不做悬浮顶、不做灯带、不做 cove 垂面弧；后续追加东西侧4盏筒灯，并重新布点走廊/玄关筒灯。西墙通顶柜改连续成品矮柜以释放 2.65m 边吊。本轮只改客厅口字顶、西墙柜与必要 MEP 协调，不改餐厅/玄关既有吊顶。
+  - dir: mbath-vanity-extend-south-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+  - dir: demolition-renovation-layer-20261205
+    topic: inspection_layer
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主要求页面新增拆除/改造检视图层，类似吊顶分区与墙面区域；图层只读，模型配置仍由 AI 会话更新。
+  - dir: kitchen-renovation-implementation-20261204
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。2026-12-05 安全收口：洗碗机/蒸烤箱/RO 改相邻柜侧固定插座，原装插头直插，严禁排插、延长线或柜内转接。
+  - dir: kitchen-breakfast-bar-storage-20261204
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 审定早餐吧台方向；功能复核后再次批准修订：总深 665mm = 南侧 200mm 坐人外伸 + 北侧 465mm 柜体；西侧 1.06m 厨房开放格+0.18m 封闭填板，东端 0.40m 南向三抽；双凳西移、取消柜前脚踏；圆桌六椅不动。
+  - dir: mbath-toilet-south-shift-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 看 3D 反馈「马桶跟洗漱台的距离怪怪的」。诊断：浴室柜加长 1.50m 顶南墙后柜整体南移 0.675m，柜北缘从 z=0.60 退到 1.05，马桶（z=0.15）与柜净距由 0.25m 变成 0.70m（近 3 倍）、中心距由约 0.98m 变 1.30m——业界常见 0.3–0.6m，偏宽。业主选「马桶南移补齐」：马桶 z 0.15→0.45、给水/插座沿位 0.42→0.72、排污 z 0.15→0.45，净距回到约 0.40m、中心距约 1.0m。两条 MEP 路线关系型跟随（给水中间折点 z 0.15→0.45、排污 from_height 0.05125→0.04825），control.yaml 给排水管长 parity 同步实算值。
+  - dir: mbath-mirror-full-width-20261204
+    topic: general
+    review_state: delivery_ready
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-04 反馈「镜子想做一片过去的，这样更通透」，并已选定「镜柜加长成 1.5m 整片镜面」。主卫镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜面 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成一整片镜面门板（保留镜柜储物）。联动：原沿位 2.32（z=2.05）镜下插座落进整片镜柜投影、强电末段下引穿柜，插座改到镜柜北缘外沿位 1.27（z=1.00）。门向问题（外开/幽灵门/三分区）经多轮讨论，本轮不改门、维持 12-04 内开裁定，另轮再定。
+  - dir: balcony-basin-20261205
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-05 要在生活阳台东南角加个小洗手盆。可行性研究给出两个贴法（A 贴南墙 w_balc_south 北脸朝北 / B 贴东隔断 w_vrv_east 西脸朝西），业主裁定走 A、不设镜子。已落模型：柜体 balcony.basin 复用 vanity 配方 0.45×0.35×0.80（台面 0.84、盆沿 0.92，低于客卫北窗窗台 1.36 不挡窗），东端顶东隔断；龙头 1.05 与墙排 0.50 两点挂 w_balc_south；给水 water-balcony-basin 与洗衣机给水共段引入、冷水单管；墙排 drain-balcony-basin-to-riser 正交穿客卫北墙接 DN110 立管 0.502m（两步关系步，立管实测回写后自动跟随）。穿墙声明 159→161、路线 145→147。SKU 未选（COST-150-14 金额待询价）；墙体材质、立管实位、门合页侧三项待现场核实。
+  - dir: kitchen-no-main-light-20261205
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 3 盏可调角防眩射灯 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 106、MEP 路线 145；水电改造 ¥20,671→¥20,604，已知合计 ¥171,309→¥171,242。
+  - dir: bay-window-lighting-20261205
+    topic: lighting
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 2026-12-06 业主裁定：厨房部分让位给迭代 kitchen-no-main-light-20261205（上飘窗底 3 盏可调角射灯 + 吊顶 3 盏筒灯、西墙双开）；本条里厨房 4 主灯 + 2 洗切补光是已取代的原方案，主卧、主卫部分不变。厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。

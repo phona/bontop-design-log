@@ -14,7 +14,9 @@ test('scene input parser derives rectangle walls and does not mutate source', ()
   assert.deepEqual(source, before);
   assert.equal(result.walls.length, 4);
   assert.equal(result.elements.length, 4);
-  assert.deepEqual(result.walls[0], { id: 'wall:room:north', x1: -1, z1: -1, x2: 3, z2: -1, height: 3, rooms: ['room'] });
+  // 合成墙自带 thickness 0.12 + line_datum centerline（2026-11-29 阶段 1：合成对象的
+  // 显式属性，与旧全局 WALL_THICKNESS 时代的实际行为逐值一致）。
+  assert.deepEqual(result.walls[0], { id: 'wall:room:north', x1: -1, z1: -1, x2: 3, z2: -1, height: 3, thickness: 0.12, line_datum: 'centerline', rooms: ['room'] });
   assert.notEqual(result.ceilingZones[0], source.ceilingZones[0]);
   assert.notEqual(result.ceilingZones[0].area, source.ceilingZones[0].area);
 });

@@ -10,8 +10,10 @@ const wall = {
   x2: 10,
   z2: 0,
   openings: [{ id: 'd_test', type: 'door', x: 5, z: 0, width: 2 }],
-  // 墙线基准（口径 A）：离完成面距离按 line_datum 解算，真实墙条目均声明
+  // 墙线基准与厚度（口径 A + 2026-11-29 阶段 1）：离完成面距离按 line_datum + thickness
+  // 经 shared/wall-faces.ts 按墙解算，真实墙条目均声明
   line_datum: 'centerline' as const,
+  thickness: 0.12,
 };
 
 describe('wall point placement consistency', () => {

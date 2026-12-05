@@ -7,6 +7,7 @@ import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
+import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
 import { computePaintScope, type PaintWallInput } from '../../shared/paint-scope.js';
 
 /**
@@ -17,14 +18,19 @@ import { computePaintScope, type PaintWallInput } from '../../shared/paint-scope
  * 成立；**弧墙上弦不是墙**，整块网格会飘在空中。sill_region 已在 DEC-2026-10-09-P14 修掉，
  * 这里守住另外两个分支。
  *
- * 真实反例：圆角墙 w_bath_north（r=1.0 圆角弧 + z=1.10 直线，17 段、沿墙总长 3.170m）上一条
- * 全跨度声明，弦中点被算成 (1.30,1.60)，离真实墙面 0.50m。修法：沿折线把 [from,to] 裁成一段段
+ * 真实反例：圆角墙 w_bath_north（圆角弧 + 直线，17 段、沿墙总长 3.157m；2026-11-30 阶段 2 几何重标：r 0.45→0.57、圆心改、墙厚 0.12→0.24，总长 3.157→2.980m）上一条
+ * 全跨度声明，弦中点被算成 (1.45,−0.165)，离真实墙面 0.225m。修法：沿折线把 [from,to] 裁成一段段
  * 直线，逐段出网（每段用自己的中点与旋转角/法线），直墙仍保持单块不拆。
+ * （2026-11-27 量房回填：旧 r=1.0/圆心 (1,2.1) 的凹进不存在，改 r=0.45/圆心 (0.45,0.06)；
+ * 总长 3.170→3.157m，弦与弧的差距随之收窄——“明显短于”的阈值由 0.3m 放到 0.2m，仍为墙长的 7%。）
  */
 
 const MG: any = load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
 const layout = resolveLayout(MG);
 const walls: any[] = layout.walls;
+// 生产场景的给排水点：拆改检视层的包管幽灵体只认 drain_riser 锚点，不传 plumbing
+// 时三处包管进 missing、unsupported 非空（fail-closed）；生产构建必须传真实点位。
+const PLUMBING = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 
 /** 全部墙段（折线段优先，否则单段）——独立于被测代码，用于算「离墙多远」。 */
 function wallSegments(): Array<{ id: string; x1: number; z1: number; x2: number; z2: number }> {
@@ -74,14 +80,8 @@ const CURVED_TOTAL = curved.segments.reduce(
 );
 const straight = walls.find((wall) => wall.id === 'w_mbath_south');
 
-test('w_bath_north really is an arc wall (the fixture this regression guards)', () => {
-  assert.ok(curved?.segments?.length > 1, 'w_bath_north 必须带多段折线（圆角弧）');
-  assert.ok(Math.abs(CURVED_TOTAL - 3.170) < 5e-3, `沿墙总长应为 3.170m，实际 ${CURVED_TOTAL.toFixed(3)}`);
-  // 起终点弦长明显短于沿墙长度：这正是「弦不是墙」的量化证据
-  const chord = Math.hypot(curved.x2 - curved.x1, curved.z2 - curved.z1);
-  assert.ok(chord < CURVED_TOTAL - 0.3, `弦长 ${chord.toFixed(3)} 必须明显短于沿墙长 ${CURVED_TOTAL.toFixed(3)}`);
-  assert.ok(straight && (straight.segments?.length ?? 0) <= 1, '对照组 w_mbath_south 必须是直墙');
-});
+// 2026-11-30 测试架构迁移：删去「w_bath_north 真实弧墙总长 2.980m」快照块；
+// 真实几何由 verify:topology / verify:consistency 放哨，下方探针只守逐段出网规则。
 
 test('wall_region on the arc wall is split along the polyline and every piece hugs the wall', () => {
   // 面层配方下沉（2026-11-07 issue #98 第三阶段 S4）：探针带住在墙对象 finish.tile_bands 里，
@@ -97,8 +97,8 @@ test('wall_region on the arc wall is split along the polyline and every piece hu
   } as any);
   assert.deepEqual(scene.report.unsupported, [], '弧墙上的声明必须能落地');
   const meshes = regionMeshes(scene.exportRoot, 'wall_region');
-  // 全跨度声明跨越全部 17 段折线 → 17 块；部分声明 0.5~2.0 跨越圆角第 6~16 段 + 直线段 → 12 块
-  assert.equal(meshes.length, 29, `应逐段出网，实际 ${meshes.length} 块`);
+  // 2026-11-30：删真实 26 块计数快照，保留「弧墙必须逐段出网」规则。
+  assert.ok(meshes.length > 1, '弧墙探针必须逐段出网（不钉真实块数）');
   for (const mesh of meshes) {
     assert.ok(offWallDistance(mesh) <= 0.12, `${mesh.userData.objectId} 离墙 ${offWallDistance(mesh).toFixed(3)}m（悬空）`);
   }
@@ -131,7 +131,7 @@ test('wall_region on a straight wall stays a single mesh with the bare declarati
 
 test('paint_region on the arc wall is split per rect along the polyline and every piece hugs the wall', () => {
   // computePaintScope 把 wallLength round 到 3 位小数，声明区间必须落在其内
-  const span = Math.min(CURVED_TOTAL, 3.169);
+  const span = Math.min(CURVED_TOTAL, 3.157);
   const scene: any = buildScene({
     // line_datum 显式声明：完成面外偏移由 wallFaceOffset 解析器按它算（S4 起无私有常量，
     // 未声明的墙不出网——#76 量房未裁前不设默认值）。
@@ -145,8 +145,13 @@ test('paint_region on the arc wall is split per rect along the polyline and ever
   assert.deepEqual(scene.report.unsupported, [], '弧墙上的涂漆声明必须能落地');
   const meshes = regionMeshes(scene.exportRoot, 'paint_region');
   assert.ok(meshes.length > 1, `弧墙上必须逐段出网，实际 ${meshes.length} 块`);
+  // 涂漆带落在「完成面」上：距模型中线的距离 = 半墙厚 + 0.008 渲染缝
+  // （shared/wall-segments.ts wallFaceOffset）。2026-11-30 阶段 2 重标后 w_bath_north
+  // 墙厚 0.12→0.24，该偏移 0.068→0.128——旧的 0.12 门槛是按「全墙 120mm」反推的魔数，
+  // 改为按宿主墙解算（「贴墙」的判据是「落在声明完成面上」，旧弦 bug 的 0.225m 仍远超）。
+  const paintOffset = (curved.thickness ?? 0.12) / 2 + 0.008;
   for (const mesh of meshes) {
-    assert.ok(offWallDistance(mesh) <= 0.12, `${mesh.userData.objectId} 离墙 ${offWallDistance(mesh).toFixed(3)}m（悬空）`);
+    assert.ok(offWallDistance(mesh) <= paintOffset + 1e-6, `${mesh.userData.objectId} 离墙 ${offWallDistance(mesh).toFixed(3)}m（悬空，完成面偏移应 ${paintOffset.toFixed(3)}m）`);
   }
   // 面积不变：拆块前后净面积都必须等于 computePaintScope 的口径（面积只由声明算）
   const wallInput: PaintWallInput = {
@@ -172,10 +177,20 @@ test('every wall_region / paint_region mesh in the production scene hugs a real 
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: PLUMBING,
   } as any);
   assert.deepEqual(scene.report.unsupported, [], '生产声明必须全部落地');
   const meshes = [...regionMeshes(scene.exportRoot, 'wall_region'), ...regionMeshes(scene.exportRoot, 'paint_region')];
   assert.ok(meshes.length > 0, '生产场景应产出贴砖/涂漆网格');
-  const floating = meshes.filter((mesh) => offWallDistance(mesh) > 0.12);
+  // 判据按宿主墙解算：贴砖带走模型中线（偏移 0），涂漆带走完成面（半墙厚 + 0.008 渲染缝）。
+  // 2026-11-30 阶段 2 重标后墙厚逐墙声明（0.105–0.38），旧的 0.12 门槛只对 120mm 墙成立，
+  // 厚墙的涂漆带会被误判成悬空；旧弦 bug 的 0.225m 仍远超任一堵墙的完成面偏移。
+  const wallById = new Map(walls.map((wall: any) => [wall.id, wall]));
+  const faceBound = (mesh: any): number => {
+    const host = wallById.get(mesh.userData.wallId);
+    const half = (host?.thickness ?? 0.12) / 2;
+    return (mesh.userData.type === 'paint_region' ? half + 0.008 : half) + 1e-6;
+  };
+  const floating = meshes.filter((mesh) => offWallDistance(mesh) > faceBound(mesh));
   assert.deepEqual(floating.map((mesh) => `${mesh.userData.objectId}@${offWallDistance(mesh).toFixed(3)}m`), [], '不得有悬空网格');
 });

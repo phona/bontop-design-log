@@ -1,0 +1,84 @@
+schema: design-iteration-round/v1
+iteration_id: mb-west-bay-lower-completion-20261203
+index:
+  order: 70
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-03 裁定补齐主卧西墙北段（w_west_lower, z 2.055~4.0525）上飘窗台面，与前段同为 depth 0.96/sill 2.149，西飘窗整条前缘从洗漱区北端连续到 SW 直角交点；同日追加删除洗漱区全套帘（磨砂隐私层/百叶/布帘，写死 x=0 重标后悬在玻璃外），主卫不动。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mb-west-bay-lower-completion-20261203
+  subject: 主卧西墙北段补齐上飘窗台面
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mb-west-bay-lower-completion-20261203
+    authority: 2026-12-03 业主会话裁定（「补上上飘窗」）
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 给 w_west_lower 补一件 bay_sill，depth 0.96 / sill 2.149 / height 0.75，与中段/上段同口径。
+      - 洗漱盆区布帘/百叶/磨砂层由业主 2026-12-03 追加裁定全删。
+      - 主卫飘窗、SW 直角修复成果均不动。
+  priority:
+    - 让西飘窗整条前缘连续、没有断口。
+  allowed_scope:
+    changes:
+      - openings.yaml 增 master_bedroom_west_lower_bay 及其涂装声明。
+      - 同步算量镜像字段、补回归测试、更新索引与取证。
+  forbidden:
+    changes:
+      - 不改主卫任何飘窗；窗帘遵守业主追加裁定（洗漱区三件全删）。
+      - 不改已修好的 SW 直角收口与外圆角。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 交房复尺核对北段物理台面是否延续量房整体 sill 750 / 深 960 口径。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  west_front_x: 1.1404
+  segments:
+    lower: { wall: w_west_lower, z: [2.055, 4.0525] }
+    mid: { wall: w_west_mid, z: [4.0525, 5.23] }
+    upper: { wall: w_west_upper, z: [5.23, 8.43] }
+fact_table:
+  confirmed:
+    - 量房主卧西飘窗整体 sill 750 / 深 960（survey/701_survey_corrected.yaml:45-51）。
+    - 补前西三段前缘 x=1.1404 连续：lower z[2.055,4.0525]、mid z[4.0525,5.23]、upper z[5.23,8.43]。
+    - 普通漆面积 301.612→305.028㎡、普通漆窗台 34.112→37.528㎡，control.yaml 镜像已同步，verify:facts 全绿。
+  inferred:
+    - 北段物理台面按整体量房口径补齐，待复尺确认。
+  user_decision:
+    - 补上上飘窗台面，主卫照旧。
+    - 2026-12-03 追加裁定：删除洗漱区全套帘（frosted_mb_washbasin_privacy 磨砂层、curtain_mb_washbasin_blinds 百叶、curtain_master_strip_fabric 布帘；均为写死 x=0 重标后悬在玻璃外的碎片），DEC-2026-09-02-051 及补 1/2/3 作废。
+objects:
+  - id: master_bedroom_west_lower_bay
+    change: 新增 bay_sill（w_west_lower, depth 0.96, sill 2.149, height 0.75, paint ordinary）。
+  - id: curtain_mb_washbasin_blinds / curtain_master_strip_fabric / frosted_mb_washbasin_privacy
+    change: 三项全删（写死 x=0 重标后渲染在玻璃外，从室外看是悬空碎片）；DEC-2026-09-02-051 及补 1/2/3 作废。
+  - id: master_bath_west_bay
+    change: 不变。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run typecheck, result: pass }
+    - { command: npm run verify:facts, result: "EXIT 0，paint_area_parity 3 处一致 305.028㎡" }
+    - { command: "tsx --test bay-sill-geometry.test.ts", result: "8/8 pass（含三段前缘连续性用例）" }
+    - { command: npm run gate:visual, result: CLEAR }
+    - { command: npm run test:app, result: "984/984 pass" }
+  deleted:
+    - frosted_mb_washbasin_privacy / curtain_mb_washbasin_blinds / curtain_master_strip_fabric 三元素（DEC-2026-09-02-051 及补 1/2/3 作废）。
+  overturned:
+    - DEC-2026-09-02-051 及补 1/2/3「条带洗漱区布帘/百叶/磨砂隐私层」由业主 2026-12-03 裁定全部删除（写死 x=0 重标后渲染在玻璃外，成悬空碎片）。
+    - 12-03 SW 直角修复保留。
+  silent_failure_conditions:
+    - 新段 depth/sill 若与中段不一致，前缘会出台阶——连续性回归测试守住。
+    - 算量镜像不同步则 paint_area_parity 红——已同步。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

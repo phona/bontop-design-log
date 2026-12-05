@@ -26,8 +26,7 @@ const sources: MepEndpointSources = { electrical, plumbing, ceiling: [], hvacAnc
 // 直读 x/z 的 pointMountHostIndex 会把它静默排除，锚定点位随即断引用。
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
 const realPointWalls = pointWallIndexFromElements(realLayout.walls);
-const { mountHosts: realMountHosts } = buildPlacementIndexes({
-  geometry: { walls: realLayout.walls },
+const { mountHosts: realMountHosts } = buildPlacementIndexes({ geometry: { walls: realLayout.walls },
   furnishings: (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml }).furnishings ?? {},
 });
 
@@ -43,7 +42,7 @@ function sourceIds(): MepEndpointSources {
     // 第一句就抛 "Duplicate MEP endpoint id outdoor_a2"，把本文件所有测试挡在断言之前。
     // 真实生产路径 endpointSourcesFromFacts（schema:214-226）从 plan.diagram.anchors 与 plan.outdoor 分建、
     // id 不重叠，所以生产不会撞车；此前夹具把 outdoor_a2 同时塞进两个 kind 是测试自身写错。
-    // outdoor_a2 仍由下面的 outdoor 条目提供，sources.outdoor 一样能解析到 (6.4, 0.5)。
+    // outdoor_a2 仍由下面的 outdoor 条目提供，sources.outdoor 一样能解析到东侧接管点 (6.917, -0.75)。
     hvacAnchors: [...['indoor_living', 'indoor_dining', 'indoor_master', 'indoor_study', 'indoor_parent', 'indoor_child', 'bend_corridor'].map((id) => ({ id, status: 'inferred' as const, system: 'refrigerant' as const, position: { x: 0, y: 0, z: 0 } })),
       // DEC-2026-10-19-R25 汇流拓扑新增的两个出水口候选锚点（与 hvac.yaml/facts 口径一致：pending / condensate）——bf29283 当时漏同步本夹具，validate 在此抛 unknown endpoint
       { id: 'condensate_living_outlet_candidate', status: 'pending' as const, system: 'condensate' as const, position: { x: 0, y: 0, z: 0 } },
@@ -52,7 +51,7 @@ function sourceIds(): MepEndpointSources {
     // 夹具须提供 supply_dining / return_dining / supply_living_bottom / supply_dining_bottom 的存在性
     // （否则 validateMepCoordination 以 "references unknown endpoint" 挡住——那是夹具缺口，不是配置错）。
     hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_living_candidate', 'condensate_master_candidate', 'condensate_study_candidate', 'condensate_parent_candidate', 'condensate_child_candidate', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
-    outdoor: [{ id: 'outdoor_a2', platform: 'west_platform', x: 6.4, z: 0.5, direction: 'south', width: 0.9, depth: 0.335, height: 0.7, model: 'test' }],
+    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: 'test' }],
   };
 }
 
@@ -63,6 +62,16 @@ test('MEP proposal parses with evidence and pending construction metadata', () =
   assert.ok(config.routes.some((route) => route.source_status === 'plan_supported' && route.layer === 'drainage'));
   assert.ok(config.routes.some((route) => route.source_status === 'design_requirement' && route.layer === 'water_supply'));
   validateMepCoordination(config, sourceIds());
+});
+
+test('MEP outdoor endpoint uses the declared east-side connection, not the unit center', () => {
+  const endpointSources = sourceIds();
+  assert.deepEqual(resolveMepEndpoint('outdoor_a2', endpointSources), { x: 6.917, z: -0.75 });
+  const rotated = {
+    ...endpointSources,
+    outdoor: [{ ...endpointSources.outdoor[0], direction: 'east' }],
+  };
+  assert.deepEqual(resolveMepEndpoint('outdoor_a2', rotated), { x: 6.6, z: -1.067 });
 });
 
 test('legacy routes receive preliminary and pending defaults', () => {
@@ -118,7 +127,7 @@ test('MEP route resolution reports direct coordinates, HVAC refs, and unresolved
   assert.equal(report.resolved, 1);
   assert.equal(report.unresolved, 1);
   assert.deepEqual(report.routes[0].from, { x: 1, z: 2 });
-  assert.deepEqual(report.routes[0].to, { x: 6.4, z: 0.5 });
+  assert.deepEqual(report.routes[0].to, { x: 6.917, z: -0.75 });
   assert.deepEqual(report.routes[1].unresolved, ['from', 'to']);
   assert.throws(() => validateMepCoordination(testConfig, testSources), /endpoint is unresolved/);
 });
@@ -137,9 +146,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 137); // DEC-2026-10-27-R01 删床头路线 strong-light-bedrooms-parent-bed 后 138→137； // 80→87（DEC-2026-10-06-R1 给排水兜底）→92（2026-10-07 v1 水路估算：6 条要求提升 + 5 条干管）→102（2026-10-07 DEC-2026-10-07-M04 声明式补客客厅 ordinary_power_living 十条路由）→137（2026-10-07 之后 config/mep-hvac-coordination.yaml 继续补路由）→135（DEC-2026-10-12-R1 删 strong-light-bedrooms-master-wall-l/-r 两条路由）→131（DEC-2026-10-12-R2 业主裁定两卫照明用浴霸三合一自带，删 strong-light-gbath / -mbath-panel / -mbath-switch / -gbath-switch 四条卫浴照明路由）→130（DEC-2026-10-13-R5 删 strong-light-tv）→128（DEC-2026-10-17-R20 删 strong-ded-fridge / strong-power-parent-child-parentbed-l，冰箱改由 sock_fridge_living 就近取电）→135（DEC-2026-10-17-R20 走线专项为 7 个新点位补 7 条路线）→136（DEC-2026-10-18-R21 补画 strong-power-living-water 下引 1 条）→137（DEC-2026-10-19-R25 新增客餐厅DN32共用主管）→138（DEC-2026-10-23-R03 新增客卫沉箱二次排水需求路线 drain-gbath-secondary-requirement）
-  // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=136/unresolved=0 才算健康）
-  assert.equal(report.resolved, 137); // DEC-2026-10-27-R01 删床头路线后与 total 同步 137； // R25后与 total 同步：137 条全部解析成功，无 unresolved；DEC-2026-10-23-R03 后 138 条全部解析成功
+  assert.equal(report.total, 154); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154
+  // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=147/unresolved=0 才算健康）
+  assert.equal(report.resolved, 154); // 2026-12-05 与 total 同步
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];
@@ -163,11 +172,15 @@ test('degenerate candidate routes are never physical or confirmed', () => {
   assert.throws(() => validateMepCoordination(confirmed, sourceIds()), /degenerate self-connection/);
 });
 
-test('gravity condensate resolution carries pending warning metadata', () => {
+test('condensate candidate resolution carries pending review metadata', () => {
+  // 2026-12-03 边吊贴北墙：condensate-study 短带内无法满足重力 1%，随全屋口径改
+  // pump_condensate_candidate（from_height 2.70）；pendingReview 仍由 construction_status:
+  // pending 保证，重力专属 warning 不再出现（method 已不含 gravity）。
   const route = config.routes.find((item) => item.id === 'condensate-study')!;
   const report = resolveMepRoutes({ ...config, routes: [route] }, endpointSourcesFromFacts({ electrical, plumbing, ceiling: parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'], hvac: parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'] }));
   assert.equal(report.routes[0].metadata.pendingReview, true);
-  assert.match(report.routes[0].metadata.warning ?? '', /重力冷凝水候选路线/);
+  assert.equal(route.method, 'pump_condensate_candidate');
+  assert.equal(report.routes[0].metadata.warning, undefined);
   assert.equal(route.status, 'pending');
 });
 

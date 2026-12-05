@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { load as parseYaml } from 'js-yaml';
+import { resolveLayout } from '../../server/layout-resolver.js';
+import { mergeSceneElements, parseOverlayFiles } from '../../server/overlay-merge.js';
+import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildRenovationInspectionOverlays, deriveRenovationInspectionSpecs } from '../../shared/render/renovation-inspection.js';
+import type { PlumbingPoint, SceneElement } from '../../shared/types.js';
+
+const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
+const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
+
+function build(plumbing?: PlumbingPoint[]) {
+  return buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {}, ...(plumbing ? { plumbing } : {}) } as any);
+}
+
+function overlays(root: THREE.Object3D): THREE.Mesh[] {
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((object) => {
+    if (object.userData?.inspectionLayer === 'demolition-renovation') meshes.push(object as THREE.Mesh);
+  });
+  return meshes;
+}
+
+/** 三处立管锚点（config/plumbing.yaml 的 drain_riser，absolute）。 */
+const RISERS: PlumbingPoint[] = [
+  { id: 'drain_riser_master_bath', room: 'master_bath', type: 'drain_riser', absolute: true, x: 0.30, z: 1.30 },
+  { id: 'drain_riser_guest_bath', room: 'guest_bath', type: 'drain_riser', absolute: true, x: 7.38, z: 1.48 },
+  { id: 'drain_riser_kitchen', room: 'kitchen', type: 'drain_riser', absolute: true, x: 10.50, z: 0.30 },
+];
+
+test('现有声明派生拆改规格，demolish 优先于 new_partition', () => {
+  const specs = deriveRenovationInspectionSpecs(elements);
+  const partition = specs.find((spec) => spec.targetId === 'w_st_partition');
+  assert.ok(partition);
+  assert.equal(partition.action, 'demolish');
+  assert.equal(specs.some((spec) => spec.targetId === 'w_st_partition' && spec.action === 'new'), false);
+  assert.ok(specs.some((spec) => spec.targetId === 'living_west_step_fill' && spec.action === 'modify'));
+
+  // 2026-12-05 批：三处包管进 modify，六项表面剥离进 modify。
+  for (const id of ['pipe_box_mbath_riser', 'pipe_box_gbath_riser', 'pipe_box_kitchen_riser']) {
+    assert.ok(specs.some((spec) => spec.targetId === id && spec.action === 'modify' && spec.targetType === 'pipe_box'), id);
+  }
+  for (const id of ['strip_waterproof_mbath', 'strip_waterproof_gbath', 'strip_putty_living_walls', 'strip_putty_living_ceiling', 'strip_putty_balc_ceiling', 'strip_paint_tile_balc_walls']) {
+    assert.ok(specs.some((spec) => spec.targetId === id && spec.action === 'modify' && spec.targetType === 'surface_strip'), id);
+  }
+  // 防水只算墙面：地面不在范围里（surface 只有 wall/ceiling，没有 floor）。
+  assert.equal(specs.some((spec) => spec.targetType === 'surface_strip' && (spec.surface as string | undefined) === 'floor'), false);
+  // 栏杆不拆：已建模两处栏杆（生活阳台 vrv_nw_railing、入户花园 entry_garden_nw_railing）
+  // 2026-12-05 用户定保留，层不染红；未建模栏杆只记 demo_railing 规格。
+  for (const id of ['vrv_nw_railing', 'entry_garden_nw_railing']) {
+    assert.equal(specs.some((spec) => spec.targetId === id), false, id);
+  }
+  assert.ok(specs.some((spec) => spec.targetId === 'demo_door_bese' && spec.action === 'demolish' && spec.targetType === 'demo_door'));
+  assert.ok(specs.some((spec) => spec.targetId === 'demo_railing_glass_walls' && spec.action === 'demolish' && spec.targetType === 'demo_railing'));
+});
+
+test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙体', () => {
+  const scene = build();
+  const viewMeshes = overlays(scene.viewOnlyRoot);
+  const exportMeshes = overlays(scene.exportRoot);
+  assert.ok(viewMeshes.length >= 4, `当前至少有 3 段拆除墙 + 1 处找平层，实际 ${viewMeshes.length}`);
+  assert.equal(exportMeshes.length, 0);
+  // 不传 plumbing 时三处包管无立管锚点可落，进 missing（fail-closed），不是静默缺失；
+  // 无几何的两项（原始门体 / 未建模栏杆）只记 notes，不进 report.unsupported。
+  assert.deepEqual(
+    scene.report.unsupported.map((message) => message.split(':')[0]).sort(),
+    ['pipe_box_gbath_riser', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser'],
+  );
+
+  const actions = new Set(viewMeshes.map((mesh) => mesh.userData.renovationAction));
+  assert.deepEqual([...actions].sort(), ['demolish', 'modify', 'new']);
+
+  for (const mesh of viewMeshes) {
+    assert.equal(mesh.visible, false);
+    assert.equal(mesh.renderOrder, 0);
+    assert.equal(mesh.userData.inspectionVisibleOnly, true);
+    assert.ok(mesh.userData.inspectionInitial);
+    assert.equal(mesh.userData.inspectionInitial.visible, false);
+    assert.ok(mesh.userData.sourceObjectId);
+    const material = mesh.material as THREE.MeshBasicMaterial;
+    assert.equal(material.transparent, true);
+    assert.equal(material.depthTest, false);
+    assert.equal(material.depthWrite, false);
+  }
+
+  const demolitionIds = new Set(viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'demolish').map((mesh) => mesh.userData.sourceObjectId));
+  assert.deepEqual([...demolitionIds].sort(), ['w_part_a', 'w_part_b', 'w_st_partition']);
+
+  const normalWallIds = new Set<string>();
+  scene.exportRoot.traverse((object) => {
+    if (object.userData?.type === 'wall' && object.userData?.objectId) normalWallIds.add(String(object.userData.objectId));
+  });
+  for (const id of ['w_part_a', 'w_part_b', 'w_st_partition']) assert.equal(normalWallIds.has(id), false, `${id} 正常视图仍应跳过`);
+
+  const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
+  // 1 找平 + 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 = 21。
+  assert.equal(modifyMeshes.length, 21);
+  assert.deepEqual(
+    [...new Set(modifyMeshes.map((mesh) => mesh.userData.sourceObjectId))].sort(),
+    ['living_west_step_fill', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
+  );
+  for (const mesh of modifyMeshes) {
+    assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
+  }
+  // 顶板克隆用双面材质，从下往上也可见。
+  for (const id of ['strip_putty_living_ceiling', 'strip_putty_balc_ceiling']) {
+    const ceiling = modifyMeshes.find((mesh) => mesh.userData.sourceObjectId === id);
+    assert.ok(ceiling, id);
+    assert.equal((ceiling.material as THREE.MeshBasicMaterial).side, THREE.DoubleSide);
+  }
+
+  const newIds = new Set(viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'new').map((mesh) => mesh.userData.sourceObjectId));
+  assert.deepEqual([...newIds].sort(), ['w_mbath_south', 'w_st_north', 'w_strip_east']);
+});
+
+test('传立管锚点时三处包管幽灵体落位，unsupported 回到空', () => {
+  const scene = build(RISERS);
+  const viewMeshes = overlays(scene.viewOnlyRoot);
+  const pipeBoxes = viewMeshes.filter((mesh) => mesh.userData.targetType === 'pipe_box');
+  assert.equal(pipeBoxes.length, 3);
+  const expected: Record<string, { x: number; z: number; bottom: number; top: number }> = {
+    pipe_box_mbath_riser: { x: 0.30, z: 1.30, bottom: 0, top: 2.50 },
+    pipe_box_gbath_riser: { x: 7.38, z: 1.48, bottom: 0, top: 2.50 },
+    pipe_box_kitchen_riser: { x: 10.50, z: 0.30, bottom: 0.89, top: 2.50 },
+  };
+  for (const mesh of pipeBoxes) {
+    const id = String(mesh.userData.sourceObjectId);
+    const want = expected[id];
+    assert.ok(want, id);
+    assert.equal(mesh.userData.renovationAction, 'modify');
+    assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
+    assert.equal(mesh.userData.renovationStatus, 'inferred');
+    assert.equal(mesh.position.x, want.x);
+    assert.equal(mesh.position.z, want.z);
+    assert.equal(mesh.position.y, want.bottom + (want.top - want.bottom) / 2);
+    const geometry = mesh.geometry as THREE.BoxGeometry;
+    assert.equal(geometry.parameters.width, 0.2);
+    assert.equal(geometry.parameters.depth, 0.2);
+    assert.equal(geometry.parameters.height, want.top - want.bottom);
+  }
+  assert.deepEqual(scene.report.unsupported, []);
+  const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
+  assert.equal(modifyMeshes.length, 24);
+});
+
+test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {
+  const scene = build();
+  const result = buildRenovationInspectionOverlays({
+    root: new THREE.Group(),
+    sourceRoot: scene.exportRoot,
+    elements,
+    rooms: layout.rooms,
+  });
+  // 声明性记录：原始门体 / 未建模栏杆只有声明 + note，无几何、不编坐标。
+  assert.deepEqual(
+    result.notes.map((message) => message.split(':')[0]).sort(),
+    ['demo_door_bese', 'demo_railing_glass_walls'],
+  );
+  // 不传 risers 时三处包管进 missing（fail-closed）；传了则 missing 为空（上一用例已断言）。
+  assert.deepEqual(
+    result.missing.map((message) => message.split(':')[0]).sort(),
+    ['pipe_box_gbath_riser', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser'],
+  );
+  // 计数按件不按 mesh：拆除 3 件（3 墙；两处栏杆 2026-12-05 用户定不拆，不计）；
+  // 改造 7 处（6 剥离项 + 1 找平，不按板数计）；新砌沿用既有按源 mesh 计（每墙 2 个 mesh → 6）。
+  assert.deepEqual(result.counts, { demolish: 3, modify: 7, new: 6 });
+});
+
+test('拆除墙幽灵体按结构墙厚与标高构建，不依赖正常墙体 mesh', () => {
+  const scene = build();
+  const demolition = overlays(scene.viewOnlyRoot).filter((mesh) => mesh.userData.renovationAction === 'demolish' && mesh.userData.targetType === 'wall');
+  assert.equal(demolition.length, 3);
+  for (const mesh of demolition) {
+    const geometry = mesh.geometry as THREE.BoxGeometry;
+    assert.ok(geometry.parameters.height > 2.8);
+    assert.ok(geometry.parameters.depth > 0);
+  }
+});

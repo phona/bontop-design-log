@@ -10,12 +10,14 @@
  * clamp——clamp 正是 sock_weakbox 242mm 静默偏差的机制根源。
  *
  * 解果的三个位置分量（消费者按需取用，全部来自同一次解算）：
- * - `datum`：墙线（中心线）上 along 处的点。3D 渲染与 DXF 出图在它上面按**薄板惯例**
- *   （THIN_PLATE_FACE_OFFSET = 半墙厚 + 墙缝 + 半件厚 = 0.075m）偏移——2026-11-07 业主裁定
- *   「DXF 迁就 3D 投影」，该偏移是投影真值，DXF 与 3D 从此按构造同点。
+ * - `datum`：墙线（模型线）上 along 处的点。3D 渲染与 DXF 出图在它上面按**薄板惯例**
+ *   （模型线到该面距离 faceDistance + 墙缝 0.005 + 半件厚 0.01；2026-11-29 阶段 1 起按墙
+ *   解算，全墙 centerline 时 = 0.075m）偏移——2026-11-07 业主裁定「DXF 迁就 3D 投影」，
+ *   该偏移是投影真值，DXF 与 3D 从此按构造同点。
  * - `x/z`：完成面 + face_offset 处的点位（S2 起 face_offset 基准 = 口径 A 纯完成面
- *   WALL_THICKNESS/2 = 0.06，不再叠加 wallFaceOffset 里 0.008 的漆面/踢脚防 z-fighting 缝隙
- *   ——那是渲染概念，折进坐标会让惯用组 0.04 / sock_gbath_robot 0.09 的意图值全错 8mm）。
+ *   faceDistance（按墙解算，阶段 1 全墙 centerline 时 = 0.06），不再叠加 wallFaceOffset 里
+ *   0.008 的漆面/踢脚防 z-fighting 缝隙——那是渲染概念，折进坐标会让惯用组 0.04 /
+ *   sock_gbath_robot 0.09 的意图值全错 8mm）。
  *   迁移期它必须等于声明的 x/z（断言字段，容差 0.005m，见 tests/server/point-placement.test.ts）；
  *   MEP 路线端点取它（管线接在底盒上，不在面盘上）。
  * - `mount`（issue #98 S2 真挂载，处置表 A 组）：位置 = 宿主脸平面点 + along（沿脸位置）+
@@ -23,9 +25,9 @@
  *   x/z 人工同步）已废——宿主移动时点位自动跟随，不再靠 note 记「随柜西移至 11.42」。
  *
  * **消费方 basis 分裂（口径选择，不是错误）**：`datum`+薄板惯例与 `x/z` 不是同一个基准——DXF
- * 圈心与 3D 夹具以 datum + THIN_PLATE_FACE_OFFSET（0.075）为基准（3D 电箱与超厚件另有
+ * 圈心与 3D 夹具以 datum + 薄板惯例（阶段 1 = 0.075）为基准（3D 电箱与超厚件另有
  * 按 frontProjection/贴墙内凹的微调），MEP 端点与电气回路归属叠加层
- * （app/src/render/ElectricalTopologyRenderer.ts）取 `x/z`（= 墙线 + WALL_THICKNESS/2 +
+ * （app/src/render/ElectricalTopologyRenderer.ts）取 `x/z`（= 墙线 + wallFaceDistance +
  * face_offset，底盒中心）。79 个沿墙点位两者平面差 = |0.075 − (0.06 + face_offset)|：66 点差
  * 75mm（65 点 face_offset=-0.06 落在墙线上 + 1 点 face_offset=0.09）、10 点差 25mm（0.04）、3 点差 15mm
  * （face_offset 缺省 = 纯完成面 0.06；这 3 点在 8abfbe3b 旧声明里离墙线 0.15m）。看图/看层时
@@ -39,7 +41,8 @@
  */
 
 import type { WallSide } from './types.js';
-import { WALL_THICKNESS, declaredFurnitureDims, type PlacementItem, type ResolvedFurnitureHost } from './furniture-placement.js';
+import { declaredFurnitureDims, type PlacementItem, type ResolvedFurnitureHost } from './furniture-placement.js';
+import { faceDistance, wallSegmentAxis, type LineDatum, type WallFaceInput } from './wall-faces.js';
 import { pointAlongPolyline, polylineLength } from './wall-segments.js';
 
 /** 墙段最小形态（SceneSegment 同构；ChainWallLike / InfrastructureWallSegment 亦满足）。 */
@@ -50,10 +53,10 @@ export interface PointWallSegment {
   z2: number;
 }
 
-/** 宿主墙解算上下文：折线段 + 线基准（line_datum 缺声明时解算失败，不设默认值）。 */
-export interface PointWall {
+/** 宿主墙解算上下文：折线段 + 线基准 + 墙厚（2026-11-29 阶段 1 起按墙解算，单一实现 shared/wall-faces.ts）。
+ * line_datum/thickness 缺声明且非 suppressed 时解算失败，不设默认值。 */
+export interface PointWall extends WallFaceInput {
   segments: readonly PointWallSegment[];
-  line_datum?: 'centerline';
 }
 
 /** 点位定位声明的最小形态（ElectricalPoint / PlumbingPoint 的定位相关子集）。
@@ -171,7 +174,7 @@ export function pointMountHostIndexFromResolved(
 }
 
 export interface PointPlacementWall {
-  /** 墙线（中心线）上 along 处的点——3D/DXF 薄板惯例偏移的基准。 */
+  /** 墙线（模型线）上 along 处的点——3D/DXF 薄板惯例偏移的基准。 */
   datum: { x: number; z: number };
   /** 完成面 + face_offset 处的点位（迁移期断言目标；MEP 路线端点取它）。 */
   x: number;
@@ -181,7 +184,9 @@ export interface PointPlacementWall {
   wallSide: WallSide;
   /** 指向 wall_side 侧的单位法线（世界坐标）。 */
   normal: { x: number; z: number };
-  /** 离开墙中心线的总偏移 = WALL_THICKNESS/2（口径 A 完成面）+ face_offset（米）。 */
+  /** 模型线到 wall_side 侧完成面的距离（米；shared/wall-faces.ts faceDistance 按宿主墙声明解出，2026-11-29 阶段 1）。 */
+  wallFaceDistance: number;
+  /** 离开墙模型线的总偏移 = wallFaceDistance（按墙解算的完成面距离）+ face_offset（米）。 */
   offsetFromCenterline: number;
 }
 
@@ -216,17 +221,17 @@ export interface PointPlacementResolution {
 const ALONG_EPS = 1e-6;
 
 /**
- * 薄板惯例偏移（米）：墙中心线 → 面盘安装面。3D 渲染（InfrastructureBuilder.placeModel 原
- * 口径）与 DXF 出图共用这一份——2026-11-07 业主裁定「DXF 迁就 3D 投影」，0.075 是投影真值，
- * 施工图底盒整体移动 25mm / 75mm 两档是该裁定的预期交付物变更（79 个沿墙点位中 65 个原先
- * 画在 120mm 墙身中心线上，移动 75mm；10 个完成面+0.04 点移动 25mm；4 个完成面+0.09 点移动
- * 75mm；不存在 15mm 档）。
+ * 薄板惯例偏移（米）：模型线 → 面盘安装面 = wallFaceDistance（按墙解算的完成面距离，
+ * shared/wall-faces.ts faceDistance）+ POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS。
+ * 2026-11-07 业主裁定「DXF 迁就 3D 投影」，3D 渲染（InfrastructureBuilder.placeModel）
+ * 与 DXF 出图共用这一构造——阶段 1（全墙 thickness 0.12 + centerline）下 wallFaceDistance
+ * 恒为 0.06，偏移恒为 0.075，与旧全局常量 THIN_PLATE_FACE_OFFSET 逐值相同（该常量已废，
+ * 不再有模块级墙厚可引用）。
  */
 /** 面盘与完成面之间的安装缝（米）。 */
 export const POINT_WALL_GAP = 0.005;
 /** 薄型面件半厚（米）：插座/开关面板类。 */
 export const POINT_FIXTURE_HALF_THICKNESS = 0.01;
-export const THIN_PLATE_FACE_OFFSET = WALL_THICKNESS / 2 + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS;
 
 const SIDE_VECTORS: Record<WallSide, { x: number; z: number }> = {
   north: { x: 0, z: -1 },
@@ -314,11 +319,11 @@ function resolveMountedPoint(
   };
 }
 
-/** 折线累计解算：返回 along 处的点与该段切向（pointAlongPolyline 取点，本函数补切向）。 */
+/** 折线累计解算：返回 along 处的点、该段切向与所在段（pointAlongPolyline 取点，本函数补切向；段供轴向判定）。 */
 function pointAndTangentOnPolyline(
   segments: readonly PointWallSegment[],
   along: number,
-): { point: { x: number; z: number }; tangent: { x: number; z: number } } | null {
+): { point: { x: number; z: number }; tangent: { x: number; z: number }; segment: PointWallSegment } | null {
   const point = pointAlongPolyline(segments, along);
   if (!point) return null;
   let remaining = along;
@@ -329,6 +334,7 @@ function pointAndTangentOnPolyline(
       return {
         point,
         tangent: { x: (segment.x2 - segment.x1) / length, z: (segment.z2 - segment.z1) / length },
+        segment,
       };
     }
     remaining -= length;
@@ -381,11 +387,14 @@ function resolveAnchoredPoint(
  * 点位定位解算。定位来源必须唯一（与 resolveFurniturePlacement 同构）：
  * `wall + along` / `mount` / `anchor` / `absolute` 四者之一，同时声明多个即诊断失败。
  * 越界（along 超出墙段总长 / 宿主脸长度）返回诊断，**不 clamp**。
+ *
+ * `hostWall`（2026-11-29 阶段 1）是沿墙点位宿主墙的完整声明（折线段 + line_datum +
+ * thickness）：完成面距离按 shared/wall-faces.ts faceDistance 按墙解算，不再有全局半墙厚。
  */
 export function resolvePointPlacement(
   point: PointPlacementInput,
   wallSegments: ReadonlyMap<string, readonly PointWallSegment[]> | undefined,
-  lineDatum?: 'centerline',
+  hostWall?: PointWall,
   mountHosts?: ReadonlyMap<string, PointMountHost>,
 ): PointPlacementResolution {
   const id = point.id ?? '(无 id)';
@@ -448,23 +457,27 @@ export function resolvePointPlacement(
     if (!located) {
       return { placement: null, diagnostic: `点位 ${id}: along=${point.along} 在墙 "${point.wall}" 上解不出点（折线退化？）` };
     }
-    const { point: datum, tangent } = located;
+    const { point: datum, tangent, segment } = located;
     const left = { x: -tangent.z, z: tangent.x };
     const right = { x: tangent.z, z: -tangent.x };
     const authored = SIDE_VECTORS[wallSide];
     const normal = left.x * authored.x + left.z * authored.z >= right.x * authored.x + right.z * authored.z ? left : right;
-    // 完成面基点 = 口径 A 的墙线 ± WALL_THICKNESS/2（2026-11-06 业主口径 A，声明唯一在
-    // shared/furniture-placement.ts WALL_THICKNESS）。宿主墙缺 line_datum 照旧 fail-closed
-    // （pending #76 裁定前不设默认值）——但不复用 wallFaceOffset() 的返回值：那里面还叠着
-    // 0.008 的漆面/踢脚防 z-fighting 缝隙，是渲染概念；折进点位坐标会让 face_offset 的
-    // 意图值（惯用组 0.04、sock_gbath_robot 0.09）全都错 8mm。
-    if (lineDatum !== 'centerline') {
+    // 完成面基点 = 模型线沿 wall_side 法线前进 faceDistance（按宿主墙声明解算：2026-11-06
+    // 业主口径 A 的 centerline 下 = 墙厚之半；2026-11-29 阶段 1 起按墙解算，单一实现
+    // shared/wall-faces.ts）。宿主墙缺 line_datum/thickness 照旧 fail-closed（faceDistance
+    // 抛错）——但不复用 wallFaceOffset() 的返回值：那里面还叠着 0.008 的漆面/踢脚防
+    // z-fighting 缝隙，是渲染概念；折进点位坐标会让 face_offset 的意图值（惯用组 0.04、
+    // sock_gbath_robot 0.09）全都错 8mm。
+    let wallFaceDistance: number;
+    try {
+      wallFaceDistance = faceDistance(hostWall ?? {}, wallSide, wallSegmentAxis(segment));
+    } catch (error) {
       return {
         placement: null,
-        diagnostic: `点位 ${id}: 宿主墙 "${point.wall}" 未声明 line_datum（或取值不受支持）：完成面偏移无法解算。2026-11-06 业主口径 A 起 line_datum 必须显式声明（当前唯一合法值 centerline）；pending #76 量房裁定前不得设默认值`,
+        diagnostic: `点位 ${id}: 宿主墙 "${point.wall}" 完成面偏移无法解算：${(error as Error).message}（2026-11-06 业主口径 A 起 line_datum 必须显式声明；thickness 除 suppressed 墙外必填；pending #76 量房裁定前不得设默认值）`,
       };
     }
-    const offset = WALL_THICKNESS / 2 + (point.face_offset ?? 0);
+    const offset = wallFaceDistance + (point.face_offset ?? 0);
     return {
       placement: {
         kind: 'wall',
@@ -475,6 +488,7 @@ export function resolvePointPlacement(
         wallId: point.wall,
         wallSide,
         normal,
+        wallFaceDistance,
         offsetFromCenterline: offset,
       },
     };
@@ -492,18 +506,18 @@ export function resolvePointPlacement(
 }
 
 /** 宿主墙索引的输入元素（layout.walls 的墙对象 / 场景墙元素 / 墙段数组均满足）。 */
-export interface PointWallElementInput {
+export interface PointWallElementInput extends WallFaceInput {
   id?: string;
   x1?: number;
   z1?: number;
   x2?: number;
   z2?: number;
   segments?: readonly PointWallSegment[];
-  line_datum?: 'centerline';
+  line_datum?: LineDatum;
 }
 
 /**
- * 从场景墙元素建点位宿主墙索引（id → 折线段 + line_datum）。DXF 装配、MEP 端点解析、
+ * 从场景墙元素建点位宿主墙索引（id → 折线段 + line_datum + thickness）。DXF 装配、MEP 端点解析、
  * 浏览器 MEP 渲染共用这一份构造，避免每个调用方各写一遍「segments 缺省取主线」。
  */
 export function pointWallIndexFromElements(
@@ -517,6 +531,8 @@ export function pointWallIndexFromElements(
         ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
         : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }],
       ...(wall.line_datum ? { line_datum: wall.line_datum } : {}),
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+      ...(wall.suppressed !== undefined ? { suppressed: wall.suppressed } : {}),
     });
   }
   return index;
@@ -583,5 +599,5 @@ export function resolvePointPlacementInWalls(
     return resolvePointPlacementInWalls(synthetic, walls, mountHosts, siblings, visited);
   }
   const host = point.wall !== undefined ? walls?.get(point.wall) : undefined;
-  return resolvePointPlacement(point, host ? new Map([[point.wall!, host.segments]]) : undefined, host?.line_datum, mountHosts);
+  return resolvePointPlacement(point, host ? new Map([[point.wall!, host.segments]]) : undefined, host, mountHosts);
 }

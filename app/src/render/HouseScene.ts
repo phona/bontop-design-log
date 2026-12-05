@@ -56,11 +56,12 @@ import type { MepCoordination } from '@shared/mep-hvac-coordination-schema';
 import { checkHvacExport } from './hvac-export-check.js';
 import { BrowserSceneDecorations } from './BrowserSceneDecorations.js';
 import { BrowserSceneMaterials } from './BrowserSceneMaterials.js';
-import { buildScene, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
+import { buildScene, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
 import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeometryBuilder';
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
 import { pointPlacementIndex, resolvePointPlacementInWalls, type PointMountHost, type PointWall } from '@shared/point-placement';
+import { faceDistance, wallSegmentAxis } from '@shared/wall-faces';
 import { buildPlacementIndexes } from '@shared/placement-indexes';
 import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@shared/render/layout-bounds';
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
@@ -75,7 +76,6 @@ import {
 } from './analysis/element-state-colors.js';
 import type { WallSegment, ResolvedRoom, ResolvedOpening } from '@shared/types';
 import type { ProjectApiHouse, ProjectApiResponse } from '@shared/api-project';
-import { WALL_THICKNESS } from '@shared/furniture-placement';
 // 墙 mesh objectId → 源墙 id 的唯一实现（shared/package-scope.ts）：审计面判 suppress、
 // 以及 applyEmissiveHighlight 的二级命中都靠它把 `墙id:N`/`墙id:N.M` 桥回稳定墙 id——
 // links 的墙 select.ids 是稳定 id，不桥接就会「选了墙却高亮不到」。
@@ -216,6 +216,8 @@ export class HouseScene implements SceneApi {
   private elementStateOriginalMaterials = new Map<THREE.Mesh, { material: THREE.Material; renderOrder: number; visible: boolean }>();
   private elementStateMarkerGroup: THREE.Group | null = null;
   private elementStateMarkerGeometry: THREE.SphereGeometry | null = null;
+  // 拆改检视层：只读投影 existing demolish/new_partition/wall_fill，平级独立且重建后可重放。
+  private demolitionRenovationActive = false;
   private curtainRegistry = new Map<string, CurtainRegistryEntry>();
   private curtainPresentationState: CurtainPresentationState = { default: 'open', roomOverrides: {}, updatedAt: '' };
   private glassMeshes: THREE.Mesh[] = [];
@@ -462,6 +464,14 @@ export class HouseScene implements SceneApi {
     this.topicGroup.visible = false;
     this.exportRoot.visible = true;
     this.viewOnlyRoot.visible = options.includeViewOnly === true;
+    // 平台地面是建筑实体几何，俯瞰要画出来；其余 view-only 覆盖层（MEP/电气拓扑
+    // 等）仍隐藏。viewOnlyRoot 隐藏时子节点不渲染，所以抓图期间把平台 mesh 临时
+    // 挂到 exportRoot 下（平台本来就是 viewOnlyRoot 的直属子节点，抓完原样挂回）。
+    const platformMeshes: THREE.Object3D[] = [];
+    this.viewOnlyRoot.traverse((object) => {
+      if (object.userData.type === 'platform') platformMeshes.push(object);
+    });
+    for (const mesh of platformMeshes) this.exportRoot.add(mesh);
     this.decorations.setGridOpacity(0);
     if (!options.includeFurniture) {
       for (const mesh of this.furnitureMeshes) {
@@ -519,6 +529,7 @@ export class HouseScene implements SceneApi {
       this.topicGroup.visible = prevTopicVisible;
       this.exportRoot.visible = prevExportVisible;
       this.viewOnlyRoot.visible = prevViewOnlyVisible;
+      for (const mesh of platformMeshes) this.viewOnlyRoot.add(mesh);
       this.decorations.setGridOpacity(prevGridOpacity);
       for (let i = 0; i < this.furnitureMeshes.length; i++) {
         this.furnitureMeshes[i].visible = prevFurnitureVisible[i];
@@ -594,9 +605,16 @@ export class HouseScene implements SceneApi {
     // vanity 自 issue #98 PR-3 起挂墙定位（无绝对 x/z）：审计框直接取 runtime mesh AABB，
     // 不再按手写半宽拼框（旧 ±0.20/±0.40 是柜深 0.40 时代的口径，已随声明源删除）。
     const vanityBox = aabb(this.findAuditObject('gbath.vanity'));
+    const vanityConfig = this.auditFurnishings.guest_bath?.find((item) => item.id === 'gbath.vanity');
+    const vanityFacing = vanityConfig?.wall_side ?? 'west';
+    const facingArrow: Record<WallSide, string> = { north: '↑', south: '↓', east: '→', west: '←' };
+    const facingName: Record<WallSide, string> = { north: '北', south: '南', east: '东', west: '西' };
     const configuredToilet = this.auditFurnishings.guest_bath?.find((item) => item.type === 'toilet' && item.x !== undefined && item.z !== undefined);
     const toiletBox = configuredToilet ? { minX: configuredToilet.x! - 0.225, maxX: configuredToilet.x! + 0.325, minZ: configuredToilet.z! - 0.20, maxZ: configuredToilet.z! + 0.20 } : aabb(this.findAuditObject('gbath.toilet'));
     const screenBox = segmentBox(points('shower_screen_gbath'));
+    const westWall = this.auditSceneElements.find((candidate) => candidate.type === 'wall' && candidate.id === 'w_gbath_west');
+    if (!westWall || westWall.type !== 'wall') throw new Error('captureRoomAudit: 缺 w_gbath_west，无法解算西侧开敞入口净宽');
+    const westFaceX = Math.max(westWall.x1, westWall.x2) + faceDistance(westWall, 'east', wallSegmentAxis(westWall));
     const shower = this.auditPlumbing.find((candidate) => candidate.room === 'guest_bath' && candidate.type === 'shower');
     // 2026-11-09 修 Codex minor：shower_gbath 的 x/z 声明已在第四阶段 S3 删光（改 wall/along 定位），
     // 原分支因此必然回落到硬编码 (7.10, 2.45)——而单一解算器的现位是 (7.20, 2.45)，差 100mm，
@@ -606,10 +624,8 @@ export class HouseScene implements SceneApi {
     const showerPlacement = shower ? resolvePointPlacementInWalls(shower, this.pointWallIndex, this.mountHostIndex, pointPlacementIndex(this.auditPlumbing)).placement : undefined;
     const showerPoint = showerPlacement ? { x: showerPlacement.x, z: showerPlacement.z } : { x: 7.10, z: 2.45 };
     const dividerZ = screenBox ? (screenBox.minZ + screenBox.maxZ) / 2 : 2.80;
-    const vanitySouth = vanityBox?.minZ ?? dividerZ;
     rect(bounds.minX, bounds.maxX, dividerZ, bounds.maxZ, 'rgba(245, 158, 11, 0.18)', '#d97706', 4);
     rect(bounds.minX, bounds.maxX, bounds.minZ, dividerZ, 'rgba(14, 165, 233, 0.18)', '#0284c7', 4);
-    rect(bounds.minX, bounds.maxX, vanitySouth, bounds.maxZ, 'rgba(168, 85, 247, 0.16)', '#7e22ce', 3);
     for (const candidate of this.auditSceneElements) {
       if (candidate.type === 'wall') {
         const x1 = candidate.x1; const z1 = candidate.z1; const x2 = candidate.x2; const z2 = candidate.z2;
@@ -629,11 +645,15 @@ export class HouseScene implements SceneApi {
     const drawVanity = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const inset = Math.min(w, d) * 0.16;
       rect(box.minX, box.maxX, box.minZ, box.maxZ, 'rgba(124, 58, 237, 0.28)', '#4c1d95', 8);
-      line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      if (vanityFacing === 'west') line(box.maxX, box.minZ, box.maxX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'east') line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'north') line(box.minX, box.minZ, box.maxX, box.minZ, '#2e1065', 14);
+      else line(box.minX, box.maxZ, box.maxX, box.maxZ, '#2e1065', 14);
       rect(box.minX + inset, box.maxX - inset, box.minZ + inset, box.maxZ - inset, 'rgba(255,255,255,0.82)', '#6d28d9', 5);
       const basin = point((box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2); ctx.fillStyle = '#bfdbfe'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(basin.x, basin.y, Math.max(18, Math.abs(sx) * w * 0.19), Math.max(12, Math.abs(sz) * d * 0.22), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       const markerZ = clamp(box.minZ + d * 0.5, bounds.minZ + 0.45, bounds.maxZ - 0.45);
-      arrowWest((box.minX + box.maxX) / 2, markerZ); label('台盆正面←西', (box.minX + box.maxX) / 2, markerZ - 0.32);
+      if (vanityFacing === 'west') arrowWest((box.minX + box.maxX) / 2, markerZ);
+      label(`台盆正面${facingArrow[vanityFacing]}${facingName[vanityFacing]}`, (box.minX + box.maxX) / 2, markerZ - 0.32);
     };
     const drawToilet = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const tankW = Math.max(w * 0.28, 0.12); const tankX = box.maxX - tankW;
@@ -649,11 +669,11 @@ export class HouseScene implements SceneApi {
       label('花洒朝西', clamp(x - 0.55, bounds.minX + 0.7, bounds.maxX - 0.7), z + 0.32);
     };
     if (screenBox) { line(screenBox.minX, dividerZ, screenBox.maxX, dividerZ, '#075bd5', 24); label(`玻璃隔断 z=${dividerZ.toFixed(2)}`, (screenBox.minX + screenBox.maxX) / 2, dividerZ - 0.32); }
-    if (screenBox) { const gapWestX = 5.60; const g0 = point(gapWestX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label('西侧开敞入口←无门', (gapWestX + screenBox.minX) / 2, dividerZ + 0.58); }
+    if (screenBox) { const gapWidth = screenBox.minX - westFaceX; const g0 = point(westFaceX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label(`西侧开敞入口 ${gapWidth.toFixed(2)}m←无门`, (westFaceX + screenBox.minX) / 2, dividerZ + 0.58); }
     drawVanity(vanityBox); drawToilet(toiletBox); drawShower({ minX: showerPoint.x, maxX: showerPoint.x, minZ: showerPoint.z, maxZ: showerPoint.z });
     label(`马桶 AABB x[${toiletBox?.minX.toFixed(3) ?? 'n/a'},${toiletBox?.maxX.toFixed(3) ?? 'n/a'}] z[${toiletBox?.minZ.toFixed(3) ?? 'n/a'},${toiletBox?.maxZ.toFixed(3) ?? 'n/a'}]`, bounds.minX + 0.05, bounds.minZ + 0.28, '#991b1b', 'bold 20px sans-serif');
     line(bounds.minX, bounds.maxZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label(`南墙 z=${bounds.maxZ.toFixed(2)}`, bounds.minX + 0.08, bounds.maxZ - 0.16, '#17212b', 'bold 20px sans-serif');
-    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label('南侧开放边', bounds.minX + 0.08, bounds.maxZ + 0.28, '#475569', 'bold 20px sans-serif');
+    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12);
     label('北 ↑', bounds.minX + 0.12, bounds.minZ + 0.34, '#111827'); label('东 →', bounds.maxX - 0.58, (bounds.minZ + bounds.maxZ) / 2, '#111827');
     ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#111827'; ctx.fillText(`客卫专用平面审查 · bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}]`, 30, 42);
     return canvas.toDataURL('image/png');
@@ -687,7 +707,7 @@ export class HouseScene implements SceneApi {
       ctx.font = 'bold 22px sans-serif';
       ctx.fillText(view === 'high-perspective' ? '客卫高位透视审查' : '客卫正俯瞰审查 · 北↑ 东→', 32, 48);
       ctx.font = '16px sans-serif';
-      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · toilet/vanity 朝西`, 32, 74);
+      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · 洁具朝向见平面标注`, 32, 74);
       ctx.restore();
     }
     return canvas.toDataURL('image/png');
@@ -736,6 +756,7 @@ export class HouseScene implements SceneApi {
     this.infrastructureMeshes = [];
     this.doorMeshes = [];
     this.slidingDoorGroups.clear();
+    this.singlePocketDoorGroups.clear();
     this.wallSegmentIndex.clear();
     this.pointWallIndex.clear();
     this.roomMeta.clear();
@@ -751,6 +772,7 @@ export class HouseScene implements SceneApi {
       // 与下方 furnishings/electrical 的 `?? {}` / `?? []` 同一口径。
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
       // 定位基准墙全量（#98 Tier 1）：/api/project-snapshot 顶层 walls 下发的表，由 App 经
       // buildFromCatalog 第二参数传入——不挂在 projectData 上（api-project-scene-
@@ -772,6 +794,7 @@ export class HouseScene implements SceneApi {
       curtainRun: () => this.materials.makeLowEGlassMaterial(),
       frostedPrivacy: () => this.materials.makeFrostedPrivacyMaterial(),
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
+      windowGlass: () => this.materials.makeWindowGlassMaterial(),
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     };
     // 暖通实体装配源（issue #98 S1，E7）：原 `projectData.renderFactsSources ?? buildHvacBuilderSources({projection})`
@@ -840,6 +863,8 @@ export class HouseScene implements SceneApi {
     this.glassMeshes = index.glassMeshes;
     this.doorMeshes = index.doorMeshes;
     this.slidingDoorGroups = index.slidingDoorGroups;
+    this.pocketDoorGroups = index.pocketDoorGroups;
+    this.singlePocketDoorGroups = index.singlePocketDoorGroups;
     this.wallSegmentIndex = index.wallSegments;
     this.pointWallIndex = index.pointWalls;
     this.mountHostIndex = index.mountHosts;
@@ -854,8 +879,10 @@ export class HouseScene implements SceneApi {
     this.topDownLayoutBounds = computeLayoutBounds({
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
-      wallThickness: WALL_THICKNESS,
+      // 墙厚逐墙按声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：
+      // 不再传全局 WALL_THICKNESS（该常量已删，computeLayoutBounds 也无兜底默认）。
       glassThickness: GLASS_THICKNESS,
       defaultBounds: DEFAULT_LAYOUT_BOUNDS,
     });
@@ -902,6 +929,8 @@ export class HouseScene implements SceneApi {
     // 状态叠加层重放：此时 electrical 已合批、unit 组带坐标在场；给排水点位由
     // placeInfrastructureFixtures 稍后落位，那里会再重放一次把 plumbing 标记补齐。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
+    // 拆改层在重建后重放；新 mesh 已带 inspectionInitial，不依赖旧场景快照。
+    if (this.demolitionRenovationActive) this.setDemolitionRenovationVisible(true);
     this.readyState = 'ready';
     this.resolveReady();
     } catch (error) {
@@ -1391,6 +1420,67 @@ export class HouseScene implements SceneApi {
       mesh.visible = visible ? true : Boolean(initial.visible ?? false);
     });
     this.requestRender();
+  }
+
+  /** 拆改检视层：红=拆除、橙=改造/找平、蓝=新砌；只碰自己的 inspectionLayer。 */
+  setDemolitionRenovationVisible(visible: boolean): void {
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const mesh = object as THREE.Mesh;
+      const initial = (mesh.userData?.inspectionInitial ?? {}) as Record<string, unknown>;
+      const materials = Array.isArray(mesh.material)
+        ? (mesh.material as THREE.Material[])
+        : mesh.material
+          ? [(mesh.material as THREE.Material)]
+          : [];
+      for (const material of materials) {
+        if (visible) {
+          material.transparent = true;
+          material.opacity = Number(mesh.userData?.inspectionOpacity ?? 0.38);
+          material.depthTest = false;
+          material.depthWrite = false;
+        } else {
+          material.transparent = initial.transparent !== false;
+          material.opacity = Number(initial.opacity ?? 0.38);
+          material.depthTest = initial.depthTest !== false;
+          material.depthWrite = initial.depthWrite !== false;
+        }
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = visible ? 110 : Number(initial.renderOrder ?? 0);
+      mesh.visible = visible ? true : Boolean(initial.visible ?? false);
+    });
+    this.demolitionRenovationActive = visible;
+    this.requestRender();
+  }
+
+  /** 按源对象去重计数，避免一段墙拆成多 mesh 后把数量报大。 */
+  getDemolitionRenovationStatus(): {
+    active: boolean;
+    total: number;
+    demolish: number;
+    modify: number;
+    new: number;
+  } {
+    const ids: Record<'demolish' | 'modify' | 'new', Set<string>> = {
+      demolish: new Set(),
+      modify: new Set(),
+      new: new Set(),
+    };
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const action = object.userData?.renovationAction as 'demolish' | 'modify' | 'new' | undefined;
+      if (!action) return;
+      const sourceId = String(object.userData?.sourceObjectId ?? object.userData?.objectId ?? '');
+      if (sourceId) ids[action].add(sourceId);
+    });
+    return {
+      active: this.demolitionRenovationActive,
+      total: ids.demolish.size + ids.modify.size + ids.new.size,
+      demolish: ids.demolish.size,
+      modify: ids.modify.size,
+      new: ids.new.size,
+    };
   }
 
   /**
@@ -1889,7 +1979,80 @@ export class HouseScene implements SceneApi {
 
   setMepCoordinationVisible(visible: boolean): void {
     this.mepRenderer.setVisible(visible);
+    this.setPumpReserveInspectionVisible(visible || this.mepOverviewState !== undefined);
+    this.setWaterEntryInspectionVisible(visible || this.mepOverviewState !== undefined);
     this.requestRender();
+  }
+
+  /** 为 reserve-only 线框包络补可见名称，避免与通用选择/调试包围盒混淆。 */
+  private ensurePumpReserveLabel(root: THREE.Group): void {
+    if (root.getObjectByName('pump-reserve-label')) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = 'rgba(20,24,28,0.88)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#8a9298';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    ctx.fillStyle = '#f3f4f6';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('增压泵预留位', 20, 52);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('reserve-only · 不装泵', 20, 96);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, depthTest: false, depthWrite: false,
+    }));
+    label.name = 'pump-reserve-label';
+    label.position.set(0, 0.28, 0);
+    label.scale.set(1.2, 0.3, 1);
+    label.renderOrder = 130;
+    label.raycast = () => undefined;
+    label.userData = { inspectionLayer: 'pump-reserve', reserveLabel: true };
+    root.add(label);
+    // 预留位在柜内，普通深度测试会被柜门/侧板完全遮住；检视层用透视线框 + 名称浮签
+    // 让业主能定位“预留在这里”，正常 3D 仍随 root 一起隐藏。
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        material.depthTest = false;
+        material.transparent = true;
+        material.opacity = 0.9;
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = 120;
+    });
+  }
+
+  /** 增压泵预留包络只在 MEP/预留检视层显示；正常 3D 必须保持隐藏。 */
+  private setPumpReserveInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'pump-reserve') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'pump-reserve') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
+  }
+
+  /** 入户阀件锚点只在 MEP 检视层显示；正常 3D 不画成实体设备箱。 */
+  private setWaterEntryInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'water-entry') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'water-entry') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
   }
 
   setMepLayerVisible(layer: import('@shared/mep-hvac-coordination-schema').MepRoute['layer'], visible: boolean): void {
@@ -1918,7 +2081,11 @@ export class HouseScene implements SceneApi {
       this.setCeilingVisible(true, 0.22);
       this.ceilingRaycast = this.ceilingMeshes.map((mesh) => mesh.raycast);
       this.ceilingMeshes.forEach((mesh) => { mesh.raycast = () => undefined; });
-      this.infrastructureMeshes.forEach((mesh) => { mesh.visible = true; this.batcher?.setUnitVisible(mesh, true); });
+      this.infrastructureMeshes.forEach((mesh) => {
+        if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
+        mesh.visible = true;
+        this.batcher?.setUnitVisible(mesh, true);
+      });
       this.setHvacCoordinationVisible(hvacVisible);
       // Overview must not flatten confirmed/inferred/pending base opacity differences.
       this.mepRenderer.setOpacityMultiplier(1);
@@ -1936,7 +2103,11 @@ export class HouseScene implements SceneApi {
           if (raycast) mesh.raycast = raycast;
         });
         this.ceilingRaycast = [];
-        this.infrastructureMeshes.forEach((mesh) => { mesh.visible = state.infrastructure; this.batcher?.setUnitVisible(mesh, state.infrastructure); });
+        this.infrastructureMeshes.forEach((mesh) => {
+          if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
+          mesh.visible = state.infrastructure;
+          this.batcher?.setUnitVisible(mesh, state.infrastructure);
+        });
         this.setHvacCoordinationVisible(state.hvac);
         this.mepRenderer.setOpacityMultiplier(state.mepOpacityMultiplier);
         this.setMepCoordinationVisible(state.mep);
@@ -2026,6 +2197,8 @@ export class HouseScene implements SceneApi {
   }
 
   private slidingDoorGroups = new Map<string, THREE.Group>();
+  private pocketDoorGroups = new Map<string, THREE.Group>();
+  private singlePocketDoorGroups = new Map<string, THREE.Group>();
 
   refreshSlidingDoor(el: Extract<SceneElement, { type: 'sliding_door_run' }>): void {
     const group = this.slidingDoorGroups.get(el.id);
@@ -2034,6 +2207,35 @@ export class HouseScene implements SceneApi {
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     });
     this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshPocketDoor(el: Extract<SceneElement, { type: 'pocket_door_run' }>): void {
+    const group = this.pocketDoorGroups.get(el.id);
+    if (!group) return;
+    refreshPocketDoorGroup(this.exportRoot, group, el, {
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+    });
+    this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshSinglePocketDoor(el: Extract<SceneElement, { type: 'single_pocket_door_run' }>): void {
+    const group = this.singlePocketDoorGroups.get(el.id);
+    if (!group) return;
+    let leafMaterial: THREE.Material | undefined;
+    let casingMaterial: THREE.Material | undefined;
+    group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object.userData.singlePocketDoorLeaf) leafMaterial = object.material;
+      else if (object.userData.type === 'single_pocket_door_casing') casingMaterial = object.material;
+    });
+    const provider: SceneMaterialProvider = {};
+    if (leafMaterial) provider.singlePocketDoorLeaf = () => leafMaterial!;
+    if (casingMaterial) provider.singlePocketDoorCasing = () => casingMaterial!;
+    refreshSinglePocketDoorGroup(this.exportRoot, group, el, provider);
     this.requestShadowUpdate();
     this.requestRender();
   }
@@ -2072,8 +2274,11 @@ export class HouseScene implements SceneApi {
     for (const model of result.objects) {
       this.decorations.addMarker(model);
       if (MERGE_STATIC_UNITS && isMergeableUnit(model)) mergeUnitMaterials(model);
+      if (model.userData?.inspectionLayer === 'pump-reserve') this.ensurePumpReserveLabel(model);
     }
     this.batcher.batchScope('plumbing', result.objects, this.decorations.root);
+    // 点位重载时若 MEP 检视层仍开着，预留包络跟随当前层状态，不因重建回到正常 3D。
+    this.setPumpReserveInspectionVisible(this.mepRenderer.group.visible || this.mepOverviewState !== undefined);
     // 状态叠加层若正开着：给排水点位刚落位，重放一次把 plumbing 标记层补齐
     // （非合批 mesh 已在快照里，重复进入只是重新上色，不重复快照）。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
@@ -2280,6 +2485,14 @@ export class HouseScene implements SceneApi {
     this.batcher?.updateScopeMaterials('doors', (material) => {
       (material as THREE.MeshStandardMaterial).color?.set(appearance.color);
     });
+    // 单扇口袋门是动态门，不进入 doors 合批；换色时单独遍历其门扇。
+    for (const group of this.singlePocketDoorGroups.values()) {
+      group.traverse((object) => {
+        if (object.userData?.singlePocketDoorLeaf && object instanceof THREE.Mesh) {
+          (object.material as THREE.MeshStandardMaterial).color?.set(appearance.color);
+        }
+      });
+    }
   }
 
   getAllRoomIds(): string[] {
@@ -2451,6 +2664,55 @@ export class HouseScene implements SceneApi {
     this.highlightStack.acquireMaterial(mat, color, durationMs);
   }
 
+  /** 目标对象的世界坐标：普通场景对象、HVAC 实体索引、合批实例、topic 对象四路同源。 */
+  private resolveObjectWorldPosition(targetId: string): THREE.Vector3 | null {
+    let position: THREE.Vector3 | null = null;
+    this.scene.traverse((obj) => {
+      if (position || obj.userData?.objectId !== targetId) return;
+      position = obj.getWorldPosition(new THREE.Vector3());
+    });
+    if (position) return position;
+
+    // 合批器会把源 mesh 从父节点摘下；HVAC 索引仍持有该 mesh 及其最后更新的 matrixWorld。
+    // 用它还原实体中心，避免 setCameraTarget 把“已合批”误判成“对象不存在”。
+    const indexed = this.hvacEntityIndex.all.get(targetId) as THREE.Mesh | undefined;
+    if (indexed?.geometry) {
+      if (!indexed.geometry.boundingBox) indexed.geometry.computeBoundingBox();
+      if (indexed.geometry.boundingBox) {
+        return indexed.geometry.boundingBox.clone().applyMatrix4(indexed.matrixWorld).getCenter(new THREE.Vector3());
+      }
+    }
+
+    // 其它合批对象（电气/给排水等）没有 HVAC 索引：从 batchUserData 找实例矩阵。
+    // 同一 unit 可能拆成多个零件，取全部命中实例的世界位置均值，避免相机对准某个边角。
+    const batchPositions: THREE.Vector3[] = [];
+    this.scene.traverse((obj) => {
+      const batch = obj as THREE.BatchedMesh;
+      if (!batch.isBatchedMesh || typeof batch.getMatrixAt !== 'function') return;
+      const userDataById = batch.userData?.batchUserData as Map<number, Record<string, unknown>> | undefined;
+      if (!(userDataById instanceof Map)) return;
+      for (const [instanceId, userData] of userDataById) {
+        if (userData.objectId !== targetId) continue;
+        if (typeof batch.getVisibleAt === 'function' && !batch.getVisibleAt(instanceId)) continue;
+        const matrix = new THREE.Matrix4();
+        batch.getMatrixAt(instanceId, matrix).premultiply(batch.matrixWorld);
+        batchPositions.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+      }
+    });
+    if (batchPositions.length > 0) {
+      const center = new THREE.Vector3();
+      for (const point of batchPositions) center.add(point);
+      return center.multiplyScalar(1 / batchPositions.length);
+    }
+
+    this.topicGroup.traverse((obj) => {
+      if (!position && obj.userData?.objectId === targetId) {
+        position = obj.getWorldPosition(new THREE.Vector3());
+      }
+    });
+    return position;
+  }
+
   setCameraTarget(targetId: string) {
     const r = this.rooms[targetId];
     if (r) {
@@ -2458,26 +2720,10 @@ export class HouseScene implements SceneApi {
       const camPos = new THREE.Vector3(r.x + 6, 8, r.z + 8);
       this.cameraAnimator.animateTo(camPos, target, 500);
     } else {
-      let found = false;
-      this.scene.traverse((obj) => {
-        if (!found && obj.userData?.objectId === targetId) {
-          const pos = new THREE.Vector3();
-          (obj as THREE.Object3D).getWorldPosition(pos);
-          const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-          this.cameraAnimator.animateTo(camPos, pos, 500);
-          found = true;
-        }
-      });
-      if (!found) {
-        this.topicGroup.traverse((obj) => {
-          if (!found && obj.userData?.objectId === targetId) {
-            const pos = new THREE.Vector3();
-            obj.getWorldPosition(pos);
-            const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-            this.cameraAnimator.animateTo(camPos, pos, 500);
-            found = true;
-          }
-        });
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        const camPos = new THREE.Vector3(target.x + 4, target.y + 4, target.z + 4);
+        this.cameraAnimator.animateTo(camPos, target, 500);
       }
     }
     this.requestRender();
@@ -3063,6 +3309,9 @@ export class HouseScene implements SceneApi {
       wall: '墙面',
       ceiling: '顶面',
       ceiling_zone_solid: '吊顶',
+      demolition_region: '拆改 · 拆除',
+      renovation_region: '拆改 · 改造/找平',
+      new_partition_region: '拆改 · 新砌',
       door: '门',
       window: '窗',
       hvac_indoor: '空调内机',
@@ -3079,8 +3328,11 @@ export class HouseScene implements SceneApi {
       east: '东',
     };
 
-    if (type === 'platform' && this.platform) {
-      return this.platform.name;
+    // 平台点选名字按 roomId 找（北平台等其余构件与西设备平台各有名字；
+    // 只读 this.platform 会把北平台也叫成西设备平台）。
+    if (type === 'platform') {
+      if (roomId && room?.name) return room.name;
+      if (this.platform) return this.platform.name;
     }
 
     const fixtureLabel: Record<string, string> = {
@@ -3098,6 +3350,8 @@ export class HouseScene implements SceneApi {
       toilet: '马桶',
       shower: '淋浴',
       drain: '地漏',
+      water_supply: '入户阀件锚点',
+      pump_reserve: '增压泵预留位',
       washer: '洗衣机给排水',
       ceiling_light: '吸顶灯',
       pendant: '吊灯',

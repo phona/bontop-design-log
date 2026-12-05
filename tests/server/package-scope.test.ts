@@ -288,6 +288,17 @@ describe('buildObjectPackageIndex', () => {
     assert.equal(index.get('w_kit_north'), undefined, '全项目范围包不得占反查');
   });
 
+  it('全项目范围 link 中的显式 overlay id 仍占反查（通用示例）', () => {
+    const index = buildObjectPackageIndex([
+      {id: 'MODEL-PKG-150', budget_ref: {id: 'PKG-150'}, scope: [
+        {source: 'furnishings', select: {all: true}},
+        {source: 'overlay', select: {ids: ['test_overlay']}},
+      ]},
+    ], {house: {rooms: [{id: 'kitchen'}], sceneElements: [{id: 'test_overlay', type: 'wall_run'}]}});
+    assert.deepEqual(index.get('test_overlay'), ['PKG-150']);
+    assert.equal(index.get('w_kit_north'), undefined, 'all=true 不得把其他墙对象顺手纳入反查');
+  });
+
   it('点位 id 也进反查索引，键是带前缀的场景 objectId（与拾取侧解析值对齐）', () => {
     const index = buildObjectPackageIndex([
       {id: 'MODEL-PKG-145', budget_ref: {id: 'PKG-145'}, scope: [{source: 'electrical', select: {ids: ['sock_kitchen_gas']}}]},
@@ -390,6 +401,33 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
     assert.ok(result.pointIds.includes('electrical:sock_gbath_robot'));
   });
 
+  it('正查 PKG-150 保留全家具范围，口袋门归 PKG-090', () => {
+    const furnitureLink = links.links.find((item) => item.id === 'MODEL-PKG-150');
+    assert.ok(furnitureLink, 'MODEL-PKG-150 必须存在');
+    const project: ProjectScopeInput = {
+      house: {
+        rooms: [{id: 'kitchen'}],
+        sceneElements: [
+          {id: 'kitchen_dining_sliding_door', type: 'pocket_door_run'},
+          {id: 'kitchen.pocket_door_appliance_cabinet', type: 'pocket_door_appliance_cabinet'},
+        ],
+      },
+    };
+    const furnitureResult = resolvePackageScope(furnitureLink, project);
+    assert.equal(furnitureResult.projectScope, true, 'furnishings all=true 仍保留全家具范围');
+    assert.deepEqual(furnitureResult.unresolved, []);
+
+    const doorLink = links.links.find((item) => item.id === 'MODEL-PKG-090');
+    assert.ok(doorLink, 'MODEL-PKG-090 必须存在');
+    const doorResult = resolvePackageScope(doorLink, project);
+    assert.ok(doorResult.objectIds.includes('kitchen_dining_sliding_door'));
+    assert.ok(!doorResult.objectIds.includes('pocket_screen_kitchen'));
+    assert.ok(!doorResult.objectIds.includes('pocket_door_concealment_kitchen'));
+    const index = buildObjectPackageIndex(links.links, project);
+    assert.ok(index.get('kitchen_dining_sliding_door')?.includes('PKG-090'));
+    assert.equal(index.get('pocket_door_concealment_kitchen'), undefined);
+  });
+
   it('验收项按对象 id 可追溯：check_plumb_external_vanity_waterproof 点名 gbath.vanity 且挂 PKG-050', () => {
     const acceptance = parseYaml(readFileSync('config/acceptance.yaml', 'utf8')) as {
       phases: Array<{ items: Array<{ id: string; item: string; standard: string }> }>;
@@ -431,11 +469,11 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
   function productionScene() {
     const mg = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(mg);
-    const merged = mergeSceneElements(layout.walls as never, parseOverlayFiles());
+    const elements = mergeSceneElements(layout.walls as never, parseOverlayFiles());
     const scene = buildScene({
       walls: layout.walls,
       rooms: layout.rooms,
-      elements: merged,
+      elements,
       ceilingZones: loadCeilingConfig(),
       furnishings: {},
     } as never) as unknown as {exportRoot: {traverse: (fn: (o: never) => void) => void}};
@@ -446,7 +484,9 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
     });
     // 源墙 id 集合：桥接的兜底域（`墙id:N`/`墙id:N.M` → 墙id）
     const sourceWallIds = new Set([...objectIds].map(sourceWallIdOf));
-    return {objectIds, sourceWallIds};
+    // 待拆墙按设计不出现在拆除后的 3D 场景里，但仍属于 PKG-020 的合法范围。
+    const demolishWallIds = new Set(elements.filter((element) => element.type === 'wall' && element.demolish).map((element) => element.id));
+    return {objectIds, sourceWallIds, demolishWallIds};
   }
 
   it('每条 link 的非家具 objectId 全部可在场景里命中（直接或经源墙 id 桥接）', () => {
@@ -459,7 +499,8 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
         sceneElements: mergeSceneElements(layout.walls as never, parseOverlayFiles()).map((element) => ({id: element.id, type: element.type})),
       },
     };
-    const {objectIds, sourceWallIds} = productionScene();
+    const {objectIds, sourceWallIds, demolishWallIds} = productionScene();
+    assert.ok(objectIds.has('w_vrv_east'), 'w_vrv_east 冻结为现存实体墙，必须由正常墙对象命中');
     const checked: string[] = [];
     const checkedIds = new Set<string>();
     for (const link of links.links) {
@@ -468,7 +509,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       // 非家具对象 id（不含点号）：墙 / 围护构件 / floor zone / 派生踢脚 / 帘布 / 隔断。
       const hostIds = scopeIds.filter((id) => !id.includes('.'));
       for (const id of hostIds) {
-        const hit = objectIds.has(id) || sourceWallIds.has(id);
+        const hit = objectIds.has(id) || sourceWallIds.has(id) || demolishWallIds.has(id);
         assert.ok(hit, `${link.id} 的对象 id ${id} 在 buildScene 产出里命中不了（objectId 直接命中与 sourceWallIdOf 桥接都失败）——选择器又会静默 no-op`);
         checkedIds.add(id);
       }
@@ -479,7 +520,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       assert.ok(checked.some((entry) => entry.startsWith(id)), `${id} 应带非家具对象 id 并接受命中检查`);
     }
     // S6 新写进 links 的 id 家族逐个点名：都真的过了命中检查（不是只写在 YAML 里）
-    for (const id of ['north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath']) {
+    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath']) {
       assert.ok(checkedIds.has(id), `${id} 应进入命中检查集合（S6 的 ids 直选）`);
     }
   });
@@ -504,14 +545,14 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       },
     };
     const index = buildObjectPackageIndex(links.links, project);
-    const {objectIds} = productionScene();
-    // 索引里的每个墙键，必须至少有一个场景 objectId 直接等于它或桥回它
+    const {objectIds, demolishWallIds} = productionScene();
+    // 索引里的每个墙键，必须至少有一个场景 objectId 直接等于它或桥回它；待拆墙允许仅在模型声明中存在。
     const wallKeys = [...index.keys()].filter((key) => /^w_/.test(key));
     assert.ok(wallKeys.length > 0, '索引里应有墙键');
     const sceneWallIds = new Set([...objectIds].map(sourceWallIdOf));
     for (const key of wallKeys) {
       assert.ok(
-        objectIds.has(key) || sceneWallIds.has(key),
+        objectIds.has(key) || sceneWallIds.has(key) || demolishWallIds.has(key),
         `索引墙键 ${key} 在场景里没有对应 objectId（点这面墙反查不到包）`,
       );
     }

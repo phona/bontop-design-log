@@ -13,9 +13,14 @@ const HOSTS = new Map<string, unknown>([
   ['balcony.washer', {}],
 ]);
 
-function errorsFor(support: FurnishingSupport | undefined, bounds: FurnishingBuiltBounds | null, hosts = HOSTS): string[] {
+function errorsFor(
+  support: FurnishingSupport | undefined,
+  bounds: FurnishingBuiltBounds | null,
+  hosts = HOSTS,
+  platforms?: ReadonlyMap<string, { height?: number }>,
+): string[] {
   const errors: string[] = [];
-  checkSupport('test-item', support, bounds, hosts, errors);
+  checkSupport('test-item', support, bounds, hosts, errors, platforms);
   return errors;
 }
 
@@ -25,6 +30,13 @@ describe('furniture 支撑检查（2026-11-16 DDD 模型约束）', () => {
     assert.deepEqual(errorsFor({ kind: 'floor' }, { bottom: 0.004, top: 0.75 }), [], '4mm 在 5mm 容差内');
     assert.equal(errorsFor({ kind: 'floor' }, { bottom: 0.052, top: 0.9 }).length, 1, '52mm 悬空必须报错（洗衣机旧配方即此数）');
     assert.equal(errorsFor({ kind: 'floor' }, { bottom: -0.01, top: 0.75 }).length, 1, '下沉 10mm 也报错');
+  });
+
+  it('floor + platform：建模底 = 平台顶面；平台断引用拒绝通过', () => {
+    const platforms = new Map([['north_platform', { height: 0.05 }]]);
+    assert.deepEqual(errorsFor({ kind: 'floor', platform: 'north_platform' }, { bottom: 0.05, top: 2.45 }, HOSTS, platforms), []);
+    assert.equal(errorsFor({ kind: 'floor', platform: 'north_platform' }, { bottom: 0, top: 2.4 }, HOSTS, platforms).length, 1, '底座嵌入平台必须报错');
+    assert.match(errorsFor({ kind: 'floor', platform: 'missing' }, { bottom: 0, top: 2.4 }, HOSTS, platforms)[0], /不在平台索引中/);
   });
 
   it('wall：建模底 = 声明挂高通过；偏差超容差报错', () => {
@@ -91,6 +103,7 @@ describe('furniture 支撑检查（2026-11-16 DDD 模型约束）', () => {
     assert.match(malformed({})[0], /未知的 support kind/);
     assert.match(malformed({ kind: 'wal', bottom: 1.1 })[0], /未知的 support kind/);
     assert.match(malformed({ kind: 'wall' })[0], /缺必填数值 bottom/);
+    assert.match(malformed({ kind: 'floor', platform: '' })[0], /platform 须为非空平台 id/);
     assert.match(malformed({ kind: 'wall', bottom: Number.NaN })[0], /缺必填数值 bottom/);
     assert.match(malformed({ kind: 'wall', bottom: Infinity })[0], /缺必填数值 bottom/);
     assert.match(malformed({ kind: 'ceiling' })[0], /缺必填数值 face/);

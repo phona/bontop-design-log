@@ -4,6 +4,10 @@
  * the browser app and the Node.js server.
  */
 
+// 类型-only 引用（编译期擦除，不产生运行时依赖）：墙线基准枚举的唯一实现住
+// shared/wall-faces.ts（wallFaces/faceDistance 单一解算）。
+import type { LineDatum } from './wall-faces.js';
+
 export interface Vec3 {
   x: number;
   y: number;
@@ -18,7 +22,7 @@ export interface CameraState {
 
 export interface ResolvedOpening {
   id: string;
-  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）
+  type: string; // 'door' | 'window' | 'cased_opening'（垭口：只开墙洞，无门扇）| 'sliding_door' | 'pocket_door'（口袋门，门扇由 envelope 的 pocket_door_run / single_pocket_door_run 渲染）
   x: number;
   z: number;
   width: number;
@@ -27,6 +31,23 @@ export interface ResolvedOpening {
   room?: string;
   swing?: 'inward' | 'outward';
   hinge?: 'start' | 'end';
+  /** MEP 门洞净距检查是否按门处理；大跨度口袋门可显式关闭，避免把过梁穿孔误报为普通门净距。 */
+  door_clearance?: boolean;
+  /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
+  pocket_frame?: 'single' | 'multi';
+  /** 单扇口袋门固定框/门头的南北向安装深度；缺省时沿用既有 150mm 门框。 */
+  frame_depth?: number;
+  /** 单扇口袋门固定框/门头贴墙安装面；与 single_pocket_door_run.mount_side 同口径。 */
+  frame_mount_side?: 'north' | 'south' | 'east' | 'west';
+  /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
+  conceal_header?: boolean;
+  /**
+   * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
+   * 本字段是装进去的成品门扇；差值由渲染层做门头/侧边回填。缺省时门扇=洞口、回填为 0，
+   * 保证未声明的门行为不变。仅普通 door 消费；MEP/贴砖/plan-reference 仍按原始洞口口径。
+   */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface RoomLayout {
@@ -260,6 +281,23 @@ export interface OpeningDef {
   room?: string;
   swing?: 'inward' | 'outward';
   hinge?: 'start' | 'end';
+  /** MEP 门洞净距检查是否按门处理；大跨度口袋门可显式关闭，避免把过梁穿孔误报为普通门净距。 */
+  door_clearance?: boolean;
+  /** 口袋门固定门框形式：single=门框外移留净宽；multi=既有洞边门框。 */
+  pocket_frame?: 'single' | 'multi';
+  /** 单扇口袋门固定框/门头的南北向安装深度；缺省时沿用既有 150mm 门框。 */
+  frame_depth?: number;
+  /** 单扇口袋门固定框/门头贴墙安装面；与 single_pocket_door_run.mount_side 同口径。 */
+  frame_mount_side?: 'north' | 'south' | 'east' | 'west';
+  /** 洞口过梁/上框藏入吊顶，正常视角不单独渲染。 */
+  conceal_header?: boolean;
+  /**
+   * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
+   * 本字段是装进去的成品门扇；差值由渲染层做门头/侧边回填。缺省时门扇=洞口、回填为 0，
+   * 保证未声明的门行为不变。仅普通 door 消费；MEP/贴砖/plan-reference 仍按原始洞口口径。
+   */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface HouseRoom {
@@ -412,10 +450,13 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   roomId: 'master_bedroom',
   topBox: { z: [8.7, 8.95], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
-    wallZ: 9.8,
+    // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
+    // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
+    // master-bedroom-dressing.test.ts 按房间几何断言 wallZ == 主卧南缘。
+    wallZ: 9.61,
     interiorOffset: 0.12,
     thickness: 0.12,
-    z: [9.56, 9.68],
+    z: [9.37, 9.49],
     confidence: 'inferred',
     status: 'site_pending',
     conflictLevel: 'warning',
@@ -869,6 +910,10 @@ export interface ResolvedWallSegment {
   z1: number;
   x2: number;
   z2: number;
+  /** 墙厚（米，宿主墙 WallDef.thickness 逐段复制；除 suppressed 墙外解析层保证已声明且 > 0）。 */
+  thickness?: number;
+  /** 墙线基准（宿主墙 WallDef.line_datum 逐段复制；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
   kind?: 'line' | 'arc';
   arcOwner?: string;
   radius?: number;
@@ -884,6 +929,8 @@ export interface WallSegment {
   z1: number;
   x2: number;
   z2: number;
+  /** 墙厚（米，> 0；WallDef.thickness 透传）。除 suppressed 墙外必填——解析层强制，缺声明 fail-closed 抛错。 */
+  thickness?: number;
   segments?: Array<ResolvedWallSegment>;
   fromX?: number;
   fromZ?: number;
@@ -895,8 +942,13 @@ export interface WallSegment {
   rooms?: string[];
   /** 面层配方（WallDef.finish 透传，2026-11-07 issue #98 S4 下沉）：贴砖带 + 涂装带。 */
   finish?: WallFinish;
-  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */
-  line_datum?: 'centerline';
+  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
+  /** 结构类型（ResolvedWall.structure 透传，2026-11-28 平面示意图：剪力墙与隔墙区分出图）。 */
+  structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
+  structure_status?: 'confirmed' | 'inferred';
+  /** 待拆除（ResolvedWall.demolish 透传）：拆除前保留在模型内，DXF 进 A-WALL-DEMO 图层。 */
+  demolish?: boolean;
   /** suppress 改判透传（WallDef.suppressed，2026-11-07 issue #98 S3）：消费方经 shared/suppression.ts。 */
   suppressed?: WallSuppression;
 }
@@ -1031,9 +1083,12 @@ export type SceneElement =
   // case 分支改为对象属性驱动；检视态三层隔离（wall-tile / wall-paint / pipe-chase）
   // 的 userData.inspectionLayer 与开关原样保留。
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
-  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: 'centerline' }
+  | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
   | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
-  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number }
+  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
+  // 墙面找平/填平层（2026-12-05）：独立于结构墙厚的完成面补层。只渲染面层，不改墙中线/房间边界；
+  // 碰撞不需要（与 wall_corner_fill 同属饰面），但必须声明宿主墙、房间侧和沿墙区间，禁止写绝对 x/z。
+  | { type: 'wall_fill'; id: string; wall: string; room: string; wall_side: WallSide; along: [number, number]; bottom: number; height: number; thickness: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   // 踢脚线常显条带（DEC-2026-10-28-R01/R02）：与墙特征面层的检视态不同，
   // 本类型在正常视图里就可见、不透明、贴房间侧墙面。height 必填且代码里不得给默认值——
   // 高度是可调数据。S5（2026-11-07）：24 段平级声明已删（finish-surfaces.yaml 退场），
@@ -1054,15 +1109,30 @@ export type SceneElement =
   // 再按 follow 房间的有效材质和干/湿费率计量；单独的 follow 仍表示外部过渡区。
   // `excluded` 只保留给几何说不清的例外（开发商已铺 / 业主裁定不铺），且必须带 reason。
   | { type: 'floor_region'; id: string; points: CurtainPoint[]; room?: string; reason?: string; follow?: string; excluded?: boolean }
-  | { type: 'bay_sill'; id: string; points: OverlayPoint[]; depth: number; sill: number; height: number; reason?: string; wallRefs?: BaySillWallReference[]; along?: [number, number]; finish?: BaySillFinish }
+  | { type: 'bay_sill'; id: string; points: OverlayPoint[]; depth: number; sill: number; height: number; reason?: string; wallRefs?: BaySillWallReference[]; front_path?: OverlayPoint[]; along?: [number, number]; finish?: BaySillFinish }
   | { type: 'railing_run'; id: string; points: CurtainPoint[]; height: number }
   | { type: 'sliding_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean }
+  // 口袋门（2026-12-02）：四联动长虹玻璃口袋门。pocket_side = 口袋所在端（'start' = points[0] 端，
+  // 'end' = points[1] 端）；开态门扇叠收进口袋侧（沿位 panelWidth/2 - 0.05，无沿向错开），
+  // 闭态铺满洞口。overlay schema 11 → 12 类。
+  | { type: 'pocket_door_run'; id: string; points: OverlayPoint[]; height: number; panels?: number; open?: boolean; pocket_side: 'start' | 'end'; conceal_track?: boolean }
+  // 单扇实心吊轨口袋门（2026-12-03）：门扇固定一枚，开态向 pocket_side 叠收；
+  // mount_side 声明门扇/套板所处的墙脸，leaf_thickness 与 casing_depth 为设计推定值，厂家节点冻结后复核。
+  | { type: 'single_pocket_door_run'; id: string; opening_id: string; points: OverlayPoint[]; height: number; open?: boolean; pocket_side: 'start' | 'end'; mount_side: 'north' | 'south' | 'east' | 'west'; leaf_thickness: number; casing_depth: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   | { type: 'shower_screen'; id: string; points: OverlayPoint[]; height: number; sill?: number }
   | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number }
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染
   // （SceneBuilder 显式跳过：立管位是 inferred ±0.3m，量房前渲成实体会把未核实
   // 几何当成事实）；碰撞不需要（贴墙角盒，不占通道）。
-  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string };
+  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
+  // 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量；墙面按命名墙 +
+  // 房间侧出幽灵板（top 缺省取各墙自身高度），顶面克隆房间顶板。overlay schema 14 → 17 类。
+  | { type: 'surface_strip'; id: string; room: string; surface: 'wall' | 'ceiling'; walls?: string[]; work: 'strip_waterproof' | 'strip_putty' | 'strip_paint_tile'; bottom?: number; top?: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 待拆门体 / 栏杆（2026-12-05）：原始门体、未建模栏杆等无几何可挂的拆除项。
+  // 只有声明 + note，层里只出规格、几何进 missing，不编坐标。
+  | { type: 'demo_door'; id: string; door: string; room?: string; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  | { type: 'demo_railing'; id: string; scope: string; room?: string; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string };
 
 export interface CadLayoutYaml {
   version: string;
@@ -1107,11 +1177,22 @@ export interface WallDef {
   from: string;
   to: string;
   height: number;
+  /**
+   * 墙厚（米，必须 > 0；2026-11-29 阶段 1 起必填）：除 suppressed 墙外必填，缺失/非有限数/
+   * ≤ 0 在解析层（server/layout-resolver.ts resolveWall）抛错，不许代码兜底默认。
+   * 全部厚度/完成面距离解算走 shared/wall-faces.ts（wallFaces / faceDistance）。
+   */
+  thickness?: number;
   openings?: OpeningDef[];
   /** 结构类型：shear=剪力墙(禁开横槽/慎穿孔), fill=填充墙, curtain=幕墙(禁挂载), new_partition=新建隔墙 */
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
-  /** 结构类型来源：confirmed=交房实测/图纸确认, inferred=邻户同户型图推断 */
+  /** 结构类型来源：confirmed=交房实测/图纸确认, inferred=按图纸或结构推断、未经现场确认 */
   structure_status?: 'confirmed' | 'inferred';
+  /**
+   * 待拆除（2026-11-27 业主裁定，PKG-020）：拆除前保留在模型内，拆除执行后按实测删除。
+   * DXF 出图进 A-WALL-DEMO 图层（虚线 + 拆标注），平面示意图同口径。未声明 = 保留。
+   */
+  demolish?: boolean;
   /**
    * suppress 改判（2026-11-07 issue #98 第三阶段 S3）：实体表现被围护对象接管。
    * 声明侧语义与字段口径见 WallSuppression；消费方一律经 shared/suppression.ts，
@@ -1120,11 +1201,15 @@ export interface WallDef {
   suppressed?: WallSuppression;
   /**
    * 墙线基准语义（2026-11-06 业主口径 A，落实 pending #76）：centerline = 模型线即渲染墙盒
-   * 中心线，完成面 = 线 ± WALL_THICKNESS/2。挂墙家具的宿主墙必须声明（verify-furniture-placement
-   * 强制）；当前唯一合法值 centerline——脸/心翻转待 #76 量房裁定后扩枚举并同步全部消费方
-   * （furniture-placement / InfrastructureBuilder / DXF），不得只改声明。
+   * 中心线，完成面 = 线 ± 墙厚之半（厚度按墙声明经 shared/wall-faces.ts 解出，不再有全局
+   * WALL_THICKNESS）。挂墙家具的宿主墙必须声明（verify-furniture-placement 强制）。
+   * 2026-11-29 阶段 1 起枚举扩为 LineDatum（centerline | face:north/south/east/west）：
+   * face:* 只允许用在轴线对齐的墙段上，且 datum 方向须与墙轴一致——解析层经
+   * shared/wall-faces.ts 的 assertFaceDatumOnAxis 校验。脸/心翻转待 #76 量房裁定，
+   * 扩枚举时同步全部消费方（furniture-placement / InfrastructureBuilder / DXF），
+   * 不得只改声明。
    */
-  line_datum?: 'centerline';
+  line_datum?: LineDatum;
   /**
    * 面层配方（2026-11-07 issue #98 第三阶段 S4 下沉）：该墙脸上的贴砖带与涂装带。
    * 原 overlay.yaml 的 wall_region(18)/paint_region(31) 平级元素，按 issue #98 判据
@@ -1158,13 +1243,13 @@ export interface PlatformDef {
 
 /**
  * 结构梁（issue #98 第六阶段 S2-A：把 `原量房台账（已于 S2-B 退场）` 的「梁体推断」表
- * 与「邻户实测参考」里的梁体读数上到几何对象本体）。
+ * 里的板跨推断，以及图纸读出的梁位，上到几何对象本体）。
  *
  * 全部条目都是**量房待填目标**：`structure_status: inferred` + `not_for_construction: true`，
- * 不得作为开孔/穿梁/压标高的施工依据。邻户实测读数的权威副本住
- * `config/hvac.yaml` 的 `reference_constraints`（外部原件
- * `survey/neighbor_ys01_original_structure_2025-06.png` 只在那处登记一次），
- * 这里的 `inferred.neighbor_ref` 是**指针**，不复制数字——避免第二份真相。
+ * 不得作为开孔/穿梁/压标高的施工依据。图纸梁位读数的权威副本住
+ * `config/hvac.yaml` 的 `reference_constraints`（来源图纸只在那处登记一次），
+ * 这里的 `inferred.constraint_ref` 是**指针**，不复制数字——避免第二份真相。
+ * 2026-12-06 邻户图退役：原按邻户同户型图登记的三条指针梁删除，指针字段由 neighbor_ref 改名。
  */
 export interface BeamDef {
   id: string;
@@ -1176,12 +1261,12 @@ export interface BeamDef {
   structure_status: 'inferred';
   /** true = 不得作为施工依据（推断值，量房后才可进交底）。 */
   not_for_construction: true;
-  /** 推断依据：height/width 为区间时给 [min, max]；basis 说清凭什么推；neighbor_ref 指 hvac 约束 id。 */
+  /** 推断依据：height/width 为区间时给 [min, max]；basis 说清凭什么推；constraint_ref 指 hvac 约束 id。 */
   inferred: {
     height?: [number, number];
     width?: [number, number] | number;
     basis: string;
-    neighbor_ref?: string;
+    constraint_ref?: string;
   };
   note?: string;
 }
@@ -1194,6 +1279,13 @@ export interface VertexLayoutYaml {
   vertices: Vertex[];
   rooms: RoomDef[];
   platform?: PlatformDef;
+  /**
+   * 其余独立室外构件（如北平台 north_platform）：与 platform: 同形（id/name/
+   * boundary/height），只作几何记录、不进 rooms、不进套内与赠送面积汇总。
+   * 渲染层读它画地面；其余消费方（算量/包/核查）不读，见 model-geometry.yaml
+   * platforms: 注释。
+   */
+  platforms?: PlatformDef[];
   walls: WallDef[];
   /**
    * 结构梁（issue #98 S2-A 从 pending-site-data 台账上对象）。当前只作登记与测试读取，
@@ -1215,6 +1307,8 @@ export interface ResolvedWall {
   x2: number;
   z2: number;
   height: number;
+  /** 墙厚（米，WallDef.thickness 透传；除 suppressed 墙外解析层保证已声明且 > 0）。 */
+  thickness?: number;
   segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>;
   openings?: ResolvedOpening[];
   fromX?: number;
@@ -1226,10 +1320,12 @@ export interface ResolvedWall {
   bayRooms?: string[];
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
   structure_status?: 'confirmed' | 'inferred';
+  /** 待拆除（WallDef.demolish 透传）：拆除前保留在模型内，DXF 进 A-WALL-DEMO 图层。 */
+  demolish?: boolean;
   /** 面层配方（WallDef.finish 透传，2026-11-07 issue #98 S4 下沉）。 */
   finish?: WallFinish;
-  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释）。 */
-  line_datum?: 'centerline';
+  /** 墙线基准语义（WallDef.line_datum 透传，口径见其注释；枚举唯一实现 shared/wall-faces.ts）。 */
+  line_datum?: LineDatum;
   /** suppress 改判透传（WallDef.suppressed，2026-11-07 issue #98 S3）：消费方经 shared/suppression.ts。 */
   suppressed?: WallSuppression;
 }
@@ -1237,6 +1333,8 @@ export interface ResolvedWall {
 export interface ResolvedLayout {
   rooms: ResolvedRoom[];
   platform?: ResolvedRoom;
+  /** 其余独立室外构件（见 VertexLayoutYaml.platforms），渲染层画地面用。 */
+  platforms?: ResolvedRoom[];
   walls: ResolvedWall[];
   vertices: Vertex[];
   openEdges: Array<{ room: string; from: string; to: string }>;
@@ -1291,7 +1389,7 @@ export type ElectricalPointStatus = 'measured' | 'likely' | 'inferred' | 'pendin
  *
  *   measured   现场实测几何（电气/给排水既有精度词）
  *   likely     未核实估计（电气/给排水既有精度词，词汇表映射为 inferred）
- *   inferred   图纸/邻户图/设计推断，未经自家量房核实
+ *   inferred   图纸读数/设计推断，未经现场复核
  *   pending    明确待量房/待选型/待深化图/待裁定——**必须同时声明 `blocker`**
  *   confirmed  有成交/裁定依据的确认（HVAC anchor 既有词，S2-A 起三类构件同词同义）
  *   undeclared 显形申报「本构件状态未申报」——**必须同时声明 `blocker`**（卡在什么上）
@@ -1315,7 +1413,7 @@ export type BlockerKind =
 /** 阻塞项责任方（`blocker.owner`）：谁推动才能解锁。可多值。 */
 export type BlockerOwner =
   | '业主' | '设计' | '量房' | '厂家' | '商家'
-  | '电工' | '柜商' | '运营商' | '物业' | '燃气公司';
+  | '电工' | '柜商' | '运营商' | '物业' | '燃气公司' | '经销商'; // 2026-11-28 B4：空调经销商（昊昊）为预留孔现场定位的属主之一
 
 /**
  * 构件自带的未决声明（issue #98 S2-A）：`status` 为 pending / undeclared 时必填。
@@ -1379,6 +1477,15 @@ export interface ElectricalPoint {
   face_offset?: number;
   /** 家具挂载定位来源（issue #98 S2 真挂载：位置 = 宿主脸 + along + face_offset，解析见 shared/point-placement.ts）。 */
   mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along: number; face_offset?: number };
+  /** 上飘窗底面灯具宿主：x/z 仍走 absolute，height 必须等于 bay.sill；供空间校验核对安装面。 */
+  bay_mount?: { bay_id: string; face: 'underside' };
+  /** 驱动器与检修路径声明；禁止把驱动封死在飘窗空腔内。 */
+  driver_service?: {
+    location: 'ceiling_void' | 'fixture_base';
+    access: string;
+    replaceable_from_below: boolean;
+    min_service_clearance_m: number;
+  };
   /** 锚点引用定位来源（S4：F 组转家具挂载 / 暖通 ref 通道）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
   anchor?: { source: string; id: string; offset?: { x: number; z: number } };
   /** 显式绝对坐标意图（C/D/E/F 组：顶面灯位/建筑服务基准/地面排水/器具邻接点）。 */
@@ -1392,6 +1499,8 @@ export interface ElectricalPoint {
   along_host?: { id: string; offset: number };
   mountAnchor?: FurnitureFaceMountAnchor;
   temp?: number;
+  /** 灯具光束角（全角，度）；与 temp 同为光学意图，供避障/眩光复核。 */
+  beam_angle_deg?: number;
   count?: number;
   heads?: number;
   recessed?: boolean;
@@ -1406,8 +1515,9 @@ export interface ElectricalPoint {
    *
    * 构件状态唯一来源是 `status`（见 ComponentStatus 注）。本字段只剩一个消费者：
    * `shared/mep-takeoff.ts` 的算量延期判定（`status === 'pending' && position_status === 'pending'`
-   * = 「点位尚未具备可报价/施工的稳定归属」）。当前仅 sock_child_ac / sock_kitchen_oven
-   * 两个预留占位点声明它；其余点位的「位置待核」已由 `status: pending` + `blocker` 承载。
+   * = 「点位尚未具备可报价/施工的稳定归属」）。当前仅 sock_child_ac / sock_kitchen_oven /
+   * sock_booster_pump_reserve 三个预留占位点声明它（2026-11-27 增压泵预留插座加入；双 pending
+   * 仍是算量延期的判定条件，字段只许具名预留点用）；其余点位的「位置待核」已由 `status: pending` + `blocker` 承载。
    */
   position_status?: ElectricalPointStatus;
   /** 未决声明：`status` 为 pending / undeclared 时必填（issue #98 S2-A）。 */
@@ -1428,7 +1538,7 @@ export interface ElectricalPoint {
 export type ElectricalTopologyStatus = 'confirmed' | 'proposed' | 'pending';
 export type ElectricalPanelKind = 'strong' | 'weak';
 export type ElectricalCircuitPurpose = 'lighting' | 'hvac_power' | 'dedicated_load' | 'ordinary_power';
-export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway';
+export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer';
 
 export interface ElectricalTopologyPanel {
   id: string;
@@ -1490,7 +1600,9 @@ export interface ElectricalLintResult {
 // pending-site-data #6/#7/#16/#19（排水立管）、#9/#18（燃气表）、#10/#17（厨房排烟道，
 // 业主 2026-10-05 批准并入 plumbing.yaml，不新建 ductwork.yaml）。三个值都只承载
 // **已登记的推断锚点**：坐标必须能在 原量房台账（已于 S2-B 退场） 找到出处，一个数都不新造。
-export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater';
+// pump_reserve 是 reserve-only 的柜内预留包络，不是给水管线端点：不得带 water_temp/water_dn/
+// diameter，不进 MEP 路由、算量、topology 或验收必装项；仅由预留/MEP 检视层显示线框。
+export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater' | 'pump_reserve';
 
 /**
  * 给排水点位精度等级。取值口径与 原量房台账（已于 S2-B 退场） 的三级精度一致
@@ -1629,6 +1741,10 @@ export interface VrfOutdoorUnit {
   width: number;
   depth: number;
   height: number;
+  /** 外机底面标高（米）；缺省 0，声明后实体中心 = bottom_y + height / 2。 */
+  bottom_y?: number;
+  /** 冷媒接管侧；MEP 端点按外机朝向与声明尺寸派生，不再把外机中心当接管点。 */
+  connection?: { side: 'north' | 'south' | 'east' | 'west' };
   model: string;
   note?: string;
 }
@@ -1677,8 +1793,10 @@ export interface HvacTerminal {
 export interface HvacReferenceConstraint {
   id: string;
   status: Exclude<HvacStatus, 'confirmed'>;
-  source: 'survey/neighbor_ys01_original_structure_2025-06.png';
-  uncertainty_m: 0.15;
+  /** 证据来源（仓内路径）。2026-12-06 邻户图退役后为自家原始结构图；现场复核后可换成实测记录。 */
+  source: string;
+  /** 读数不确定度（米）：按来源如实填，不钉死。 */
+  uncertainty_m: number;
   not_for_construction: true;
   range: { x1: number; x2: number; z1: number; z2: number };
   reference_bottom_drop_m?: number;
@@ -1700,11 +1818,28 @@ export interface HvacRoute {
   reason?: string;
 }
 
+export interface HvacReservedHole {
+  id: string;
+  status: 'inferred' | 'pending' | 'void';
+  room: string | null;
+  host: string;
+  position: { x: number; z: number; y: number } | null;
+  diameter_m: number;
+  source: string;
+  uncertainty_m: number | null;
+  not_for_construction: true;
+  note: string;
+  survey_confirmation: string;
+  // 2026-11-27 自家设计走一轮：本孔对应的冷媒路由 id（设计声明，infer）；null = 本轮设计无路由用此孔。
+  serves_route?: string | null;
+}
+
 export interface HvacDiagram {
   anchors: HvacAnchor[];
   terminals: HvacTerminal[];
   routes: HvacRoute[];
   reference_constraints: HvacReferenceConstraint[];
+  developer_reserved_holes?: HvacReservedHole[];
 }
 
 export interface HvacLoadDesignRoom {
@@ -1991,6 +2126,13 @@ export interface RenderLightingFixture {
   wallId?: string;
   /** Cardinal direction from the wall into the owning room. */
   wallSide?: WallSide;
+  /**
+   * 模型线到宿主墙「wallSide 那一面」的距离（米，shared/wall-faces.ts faceDistance 解算，
+   * 2026-11-29 阶段 1 起按墙声明解出）。挂墙灯具几何（WallLampGeometry / NightLightGeometry
+   * 的 wall 分支）在此之上追加灯体半厚 + 安装缝；mount（柜面）分支不带此字段（宿主脸已在
+   * position 上）。缺失 + wall 分支消费时灯具几何 fail-closed 抛错。
+   */
+  wallFaceDistance?: number;
   /** Explicit cabinet/furniture face anchor for wall-free mounted fixtures. */
   mountAnchor?: FurnitureFaceMountAnchor;
 }
@@ -2040,6 +2182,32 @@ export interface FurnishingCutout {
   center?: [number, number];
   offset?: [number, number];
   size: [number, number];
+  /** robot_dock 柜体真实开口高度（m，inferred，待基站/柜体实物复核）。 */
+  opening_height_m?: number;
+  /** robot_dock 柜体真实开口底标高（m，inferred，避踢脚）。 */
+  opening_bottom_m?: number;
+  /** 缺口平开门（仅 robot_dock 缺口）：平时关着挡基站，维护时打开。 */
+  door?: FurnishingCutoutDoor;
+}
+
+/**
+ * 缺口平开门（2026-11-27 业主裁定）：缺口加一扇平开门，平时关着挡基站，
+ * 维护时打开。门底部留口供机器人进出，门不封死（留口即通风口）。
+ */
+export interface FurnishingCutoutDoor {
+  /** 平开门，合页装柜体端板上。 */
+  type: 'hinged';
+  /** 门板宽（m），与缺口同宽 0.45。 */
+  width_m: number;
+  /** 合页侧：柜体端板；east 避开水槽与进站通道。 */
+  hinge: 'end_panel';
+  hinge_side: 'west' | 'east';
+  /** 门板顶标高（m，inferred）：0.84，台面 0.86 下留 20mm 散热缝。 */
+  top_m: number;
+  /** 门底部机器人进出开口 [宽, 高]（m）：约 0.40×0.12，对准基站正面（机器人实物 95mm 高、364mm 宽，留余量）；约数，现场按基站实物复核后钉死。 */
+  bottom_opening_m: [number, number];
+  /** 门不封死：底部开口即通风口，基站烘干拖布的热气须散出；门板顶部不顶死台面。 */
+  vented: boolean;
 }
 
 /**
@@ -2084,7 +2252,8 @@ export interface FurnitureAnchor {
  *
  * 五种承托（校验语义见 scripts/verify/placement/verify-furniture-placement.ts 的
  * 支撑检查；底/顶高取 FixtureFactory 建模实测 Box3，与 SceneBuilder 同口径）：
- * - `floor`：落地，建模底 = 0（地面）。
+ * - `floor`：落地，建模底 = 0（地面）；声明 `platform` 时以该室外平台顶面为承托面，
+ *   平台高度只读 model-geometry 的 `platforms[].height`，不在 furniture 条目重复写死。
  * - `wall`：挂墙，`bottom` = 挂件建模最低点（灯/镜柜/毛巾架/油烟机/壁挂炉等）。
  * - `furniture`：搁置在另一件家具的水平面上，`host` 为承托件的稳定 id（可多件，如
  *   桥接台面跨两段柜体），`surface` = 承托面高度，建模底须等于它。
@@ -2096,7 +2265,7 @@ export interface FurnitureAnchor {
  * 缺失即摆位解算诊断失败（shared/furniture-placement.ts）；count-only 条目不需要。
  */
 export type FurnishingSupport =
-  | { kind: 'floor' }
+  | { kind: 'floor'; platform?: string }
   | { kind: 'wall'; bottom: number }
   | { kind: 'furniture'; host: string | string[]; surface: number }
   | { kind: 'inset'; host: string | string[]; surface: number }
@@ -2154,7 +2323,7 @@ export interface FurnishingItem {
   along?: number;
   /**
    * Finish-face retreat for a wall-anchored body (metres). May be negative:
-   * line-authored legacy backs sit inside the 0.06 finish-face datum
+   * line-authored legacy backs sit inside the per-wall finish-face datum (faceDistance; stage-1 centerline = half thickness = 0.06)
    * (back at wall line − |clearance|), preserved as-is by equivalence migration.
    */
   wall_clearance?: number;
@@ -2164,8 +2333,20 @@ export interface FurnishingItem {
   width?: number;
   depth?: number;
   cabinetHeight?: number;
+  /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
+  height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
+  back_access?: 'closed' | 'open';
+  /** cabinet_base 柜背开放格进深（m），仅 back_access: open 时允许且必须声明。 */
+  back_open_depth?: number;
+  /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
+  back_shelves?: number;
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  drawer_rows?: number;
+  /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
+  front_style?: 'mixed' | 'drawers' | 'fixed';
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
   mount?: FurnitureMount;
   /** 锚点派生摆位：挂到另一份配置的锚点对象上（见 FurnitureAnchor），禁写 x/z。 */
@@ -2214,6 +2395,16 @@ export interface PlacedFurnishing {
   cabinetHeight?: number;
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
+  back_access?: 'closed' | 'open';
+  /** cabinet_base 柜背开放格进深（m），仅 back_access: open 时允许且必须声明。 */
+  back_open_depth?: number;
+  /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
+  back_shelves?: number;
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  drawer_rows?: number;
+  /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
+  front_style?: 'mixed' | 'drawers' | 'fixed';
 }
 
 export interface RoomFurnishings {
@@ -2291,7 +2482,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_base_cabinet: { width: 1.38, depth: 0.565 }, // 2026-09-07：1.38m×0.565m×0.62m；摆位 AABB x[1.96,2.525] z[2.92,4.30]（背面=墙线 2.60−半墙厚 0.06−wall_clearance 0.015=2.525；2026-11-06 口径 A 校验共享化后按真实摆位更正，旧 x[1.975,2.54] 系忽略 clearance 的幻影包络），同时避开东墙与主卫南墙
   mirror_cabinet_gbath: { width: 0.66, depth: 0.14 }, // DEC-2026-09-09-R2 客卫镜柜（y[1.10,2.00] 挂墙，沿墙 0.66m——2026-11-06 随 DEC-2026-11-05-R5 柜体北移由 0.70 收窄，北缘避南墙南脸 3.61）
   heated_towel_rack: { width: 0.55, depth: 0.10 }, // DEC-2026-10-17-R20 客卫电热毛巾架：梯式 0.55W(沿墙)×0.10D(凸出)×0.75H，挂墙 y[1.05,1.80]；SKU 未选型，图示代理尺寸
-  robot_dock_gbath: { width: 0.41, depth: 0.433 }, // DEC-2026-09-09-R6 客卫扫地机基站（藏悬空台盆柜下；2026-11-02 本 PR 改为云鲸 JX 超薄上下水版 YJCC034 实尺寸 410×433×280mm，柜体底缘 0.30 不动）
+  robot_dock_gbath: { width: 0.41, depth: 0.433 }, // 2026-12-03 冻结：云鲸 JX 超薄上下水版 YJCC034 实尺寸 410×433×280mm，泊入厨房西北柜东端真实通深开口
   // 2026-11-07（issue #98 PR-11）条带柜组 FURNITURE_DIMS 清理：两块悬浮板
   // （mb_vanity_lower_board / mb_vanity_main_board）的尺寸声明已在 PR-9「条带柜组摆位统一」
   // 随条目迁进 house.yaml 行内 width/depth（同一数字只留一处），目录条目删。
@@ -2308,7 +2499,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_box: { width: 1.20, depth: 0.08 }, // w_mbath_east 西侧冷凝水墙行 (2.50,4.30)->(2.50,3.10)——冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；中心离墙完成面约40mm，wall anchor 使用 w_mbath_east west，管径/坡度待深化
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
-  mb_washbasin_cabinet: { width: 1.05, depth: 0.50 }, // 2026-09-02 初版：西让 5cm 百叶升降缝、东留 5cm 门套缝，收宽 1.10→1.05 且盆居中（假定玻璃通高，待量房终核）；2026-09-01 取消梳妆膝位，东侧封闭抽屉收纳
+  mb_washbasin_cabinet: { width: 1.50, depth: 0.50 }, // 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
   master_dressing_table: { width: 0.90, depth: 0.45 }, // 2026-09-03 改 900W×450D×750H 四腿开放式独立桌并迁西侧北段：rotation=90 后长边沿世界 z、正面（抽屉/座位侧）朝东，桌面镜/桌灯在局部 -z 侧
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间
@@ -2325,8 +2516,11 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   study_seasonal_wardrobe_wall: { width: 1.70, depth: 0.55 }, // 2026-09-03 书房东墙季节后台柜：1.70m 沿墙×0.55m 深×2.40m 高（非通顶）；rotation=270 后长边沿世界 z、柜门朝西；2026-11-16 核实：1.70 是配方基数，不改——三件行内宽 1.80/0.322/1.86 各自优先（vanity_layout > inline > DIMS），改目录会动渲染门面余量（furniture-inline-dimensions.test.ts 钉住 stub 北端 6.128），不拆 type
   towel_set: { width: 0.04, depth: 0.28 }, // Blender add_bath_fixtures 比例的声明式毛巾杆+毛巾，按东墙贴靠投影登记
-  sofa_3seat: { width: 2.8, depth: 0.9 },
+  sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
   dining_table: { width: 1.4, depth: 0.8 },
+  dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅
+  kitchen_island: { width: 1.64, depth: 0.6 }, // 2026-12-02 抖家图岛台：实测 1.64×0.60m，高 0.90m，配 2 圆凳
+  stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m、带方形脚踏
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },
   tv_65: { width: 1.45, depth: 0.25 },
@@ -2337,6 +2531,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   garden_entry_station: { width: 1.1, depth: 0.38 }, // 可移动鞋柜+自立洞洞板，不挂墙
   entry_half_height_cabinet: { width: 2.0, depth: 0.35 }, // 门内右手定制半高柜，沿 z=3.10-5.10 向客厅延伸
   wall_cabinet_tall: { width: 1.35, depth: 0.35 }, // 西墙实体墙段 z=5.55-6.90
+  tv_display_cabinet: { width: 1.35, depth: 0.35 }, // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架
   tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）
   desk: { width: 1.2, depth: 0.6 }, // 2026-11-16 核实：0.6 是 study.desk 的目录值（该件无行内尺寸，走目录）；bnw.desk 窄桌行内 depth 0.45 优先，目录不改——同 type 两件不同深，拆 type 成本高于收益，行内值优先（vanity_layout > inline > DIMS）
   bookshelf: { width: 0.8, depth: 0.3 },
@@ -2369,7 +2564,8 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   washer: { width: 0.6, depth: 0.6 }, // 2026-08-23 阳台洗烘叠放（贴 w_balc_west，与 dryer 同 footprint）
   dryer: { width: 0.6, depth: 0.6 }, // 叠放洗衣机上方，与 washer 同位（STACKED_PAIRS 豁免重叠）
   dishwasher: { width: 0.6, depth: 0.6 }, // 2026-08-23 厨下（北墙地柜留位 x∈[8.5,9.1]，水槽柜西侧紧邻）
-  water_heater: { width: 0.36, depth: 0.16 }, // 2026-08-23 燃气壁挂（⚠️暂定位，pending-site-data #26）
+  water_heater: { width: 0.54, depth: 0.175 }, // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m（FixtureFactory recipe）
+  pocket_door_appliance_cabinet: { width: 0.60, depth: 0.35 }, // 西墙普通电器柜，600×350mm；2.0m 柜体 + 0.495m 固定顶封，总高 2.495m（按2.50m吊顶留5mm竣工缝，inferred/site_pending）
 };
 
 export interface LaborRate {

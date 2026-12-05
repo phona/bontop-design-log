@@ -101,13 +101,13 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
     }
   });
 
-  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（39 不变）', () => {
+  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（32）', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数仍为 39：${gate.checked}`);
+    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数仍为 32：${gate.checked}`); // 2026-12-04 厨房预留点位状态收口后 39→31
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -222,7 +222,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 99, `待决条目总数仍为 99：${rows.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 electrical:sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred）后待决视图多这一行
+    assert.equal(rows.length, 118, `待决条目总数仍为 109：${rows.length}`); // 2026-12-05 飘窗补光 109→125；厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118
   });
 });
 

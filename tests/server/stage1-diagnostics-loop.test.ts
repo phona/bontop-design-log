@@ -13,7 +13,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HvacDiagram } from '../../shared/types.js';
 
-const WALLS = [{ id: 'w_test', x1: 0, z1: 0, x2: 4, z2: 0, height: 2.8 }];
+// 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：墙盒渲染与挂墙解算按墙声明解算。
+const WALLS = [{ id: 'w_test', x1: 0, z1: 0, x2: 4, z2: 0, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const }];
 const ROOMS = [{ id: 'test_room', name: 'Test', x: 2, z: 0, width: 4, depth: 2, height: 2.8, type: 'private' as const, boundary_count: 4 }];
 
 function wallCabinet(id: string, along: number) {
@@ -153,10 +154,11 @@ function chainInputs(options: { withPenetration?: boolean } = {}) {
       { type: 'mb_vanity_pvc_service_chase', id: 'mb.vanity_pvc_service_chase_phase2', anchor: { source: 'chain' as const, id: 'wardrobe_east_band' }, rotation: 0 },
     ],
   };
+  // 墙夹具带 thickness/line_datum（2026-11-29 阶段 1）：链解算与挂墙解算按墙声明解算。
   const walls = [
-    { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8 },
-    { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8 },
-    { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8 },
+    { id: 'w_mbath_east', x1: 2.6, z1: 1.1, x2: 2.6, z2: 4.3, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_mb_east', x1: 4.2, z1: 5.55, x2: 4.2, z2: 9.8, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_mbath_south', x1: 0.4, z1: 2.86, x2: 2.6, z2: 2.86, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
   ];
   const rooms = [{ id: 'master_bedroom', name: '主卧', x: 2.1, z: 5.55, width: 4.2, depth: 4.25, height: 2.8, type: 'private' as const, boundary_count: 4 }];
   return {

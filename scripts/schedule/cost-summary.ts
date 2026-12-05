@@ -81,7 +81,7 @@
  *  涂装 9,357 ← 计算器科目 painting：actual（人工，paint-scope 实算面积 × base.json
  *    费率 25 元/㎡）+ candidateActual（latex_paint_01 候选材料）。PKG-080 无
  *    estimated_need，包侧没有第二个数，不构成双算。
- *  洁具 14,798 ← PKG-100 estimated_need_cny（构成 5,598 + 3,500 + 1,300 + 1,100 +
+ *  洁具 14,026 ← PKG-100 estimated_need_cny（构成 4,826 + 3,500 + 1,300 + 1,100 +
  *    1,800 + 1,500，断言构成和；不含浴霸，见 need 注解）。科目 sanitary 的 1,600
  *    只是安装人工（200 元/件 × fixture_count），与本行同范围，不另计。
  *  橱柜 13,500 ← PKG-110 estimated_need_cny（构成 12,000 + 1,500，断言构成和）。
@@ -1018,7 +1018,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
  * 量整体归零会静默出 ¥0 行、NaN 会渲染成 ¥NaN 且全文全等校验因确定性输
  * 出而通过。故 total 必须有限且 > 0。
  * ④ **导线/网线量与 takeoff 对账**（2026-11-16 量价算法审计 D6/D7，
- * 仅 takeoff 传入时查）：报价行 wire_1_5+wire_2_5+wire_4_0 必须等于
+ * 仅 takeoff 传入时查）：报价行 wire_1_5+wire_2_5+wire_4_0+wire_10 必须等于
  * `takeoff.wire.totalWireM`（含双控附加线 dualControlExtraM；wire_trunk
  * 是主干线、另行计价，不在 totalWireM 内），cat6 必须等于
  * `cat6M + ΣextraCoresApplied×lossApplied`（net_gateway 第二根线）。
@@ -1042,7 +1042,7 @@ export function assertActiveMepQuoteIntegrity(
       }
       return row.quantity;
     };
-    const wireSum = qty('wire_1_5') + qty('wire_2_5') + qty('wire_4_0');
+    const wireSum = qty('wire_1_5') + qty('wire_2_5') + qty('wire_4_0') + qty('wire_10');
     if (Math.abs(wireSum - takeoff.wire.totalWireM) > 1e-6) {
       throw new Error(`cost summary: 报价导线量 ${wireSum} ≠ takeoff.wire.totalWireM ${takeoff.wire.totalWireM}——双控附加线（dualControlExtraM ${takeoff.wire.dualControlExtraM}m）漏进报价行或被重复计入；wire_trunk（主干线）另行计价，不参与本式`);
     }
@@ -1498,7 +1498,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     const laborPart = subtotalOf('labor_by_area');
     const laborRate = comparison.rows.find((row) => row.key === 'labor_by_area')?.per_unit;
     if (laborRate == null) throw new Error('cost summary: 生效水电报价卡缺清包人工单价');
-    const wirePart = subtotalOf('wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_trunk');
+    const wirePart = subtotalOf('wire_1_5', 'wire_2_5', 'wire_4_0', 'wire_10', 'wire_trunk');
     const conduitPart = subtotalOf('conduit_20', 'conduit_25');
     const restPart = total - laborPart - wirePart - conduitPart;
     rows.push({
@@ -1580,7 +1580,8 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     const pipeBoxLabor = pipeBoxLaborPrices(masonryCard);
     const pipeBoxLaborCny = pipeBoxPrices.laborCny;
     const pipeBoxMaterialCny = pipeBoxPrices.materialCny;
-    const wallTilePart = 2704; // 2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519）
+    // 2026-12-03 本轮飘窗改动全撤：恢复两条低反坎，全量 40.63894㎡ ×70 ≈ 2,845。
+    const wallTilePart = 2899; // 2026-12-04 主卫南墙回退：全量 40.63894→40.998936㎡ ×70 ≈ 2,869.93 → 2,870。历史：2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519；2026-11-26 量房回填后 2,672：墙砖量 38.6276→38.1724 ㎡；2026-11-27 业主实测回填后 2,670：墙砖量 38.1724→38.1363 ㎡，窗台面 15.9774→15.9413 ㎡；2026-11-27 干湿分离放弃后 2,698：台盆贴砖带移墙（客卫旧带 −0.170 + 新带 +0.228、主卫新带 +0.347），墙段 19.5510→19.9552 ㎡，全量 38.1363→38.5405 ㎡；2026-11-27 客卫门洞移至开发商口后 2,693：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715 ㎡；2026-11-27 阳台门取消后 2,678：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除（墙砖 −0.216㎡），全量 38.4715→38.2555 ㎡；2026-11-30 阶段 2 几何重标后 2,713：墙砖/窗台面随宿主墙与构件按参照墙中线重标（墙段 19.6702→20.9348㎡、窗台面 15.9413→15.1770㎡、包管盒面 2.644㎡ 不变），全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91；2026-12-02 主卫南墙北移 600mm 后 2,700：窗台面 15.1770→14.9970㎡，全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31；2026-12-03 w_vrv_east 新增厨房侧贴砖带后 2,820：全量 38.5758→40.2821㎡；2026-12-03 主卫换位后 2,833：全量 40.2821→40.46884㎡；2026-12-03 几何对账后 2,825：弧段按共享 footprint 实算，全量 40.46884→40.36258㎡；2026-12-03 客卫台盆移东墙后 2,826：全量 40.36258→40.36768㎡；2026-12-03 客卫淋浴缩小后 2,837：全量 40.36768→40.53268㎡；2026-12-03 飘窗回退后 2,845：全量 40.53268→40.63894㎡）
     if (Math.abs(tileSqm * 70 - wallTilePart) > 1) {
       throw new Error(`cost summary: 墙砖主材对不上（${qty(tileSqm, 4)} ㎡ × 70 = ${qty(tileSqm * 70, 2)}，映射登记 ${wallTilePart}）`);
     }
@@ -1675,7 +1676,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
   // ── 洁具（PKG-100）：estimated_need，构成断言 ──
   {
     const need = needOf(control, 'PKG-100');
-    assertDecomposition('cost-sanitary', [5598, 3500, 1300, 1100, 1800, 1500], need);
+    assertDecomposition('cost-sanitary', [4826, 3500, 1300, 1100, 1800, 1500], need);
     rows.push({
       id: 'cost-sanitary',
       name: '洁具与五金',
@@ -1686,7 +1687,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       tierReason: '报价轮构成含封顶价与候选项（马桶未锁定、浴室柜待报价），未锁价',
       // need 构成逐项对应 -01..-05 与六条来源轮次；-06 浴霸自购，不计价登记。
       coversItems: ['COST-100-01', 'COST-100-02', 'COST-100-03', 'COST-100-04', 'COST-100-05', 'QR-2026-10-03-14', 'QR-2026-10-03-15', 'QR-2026-10-03-16', 'QR-2026-10-03-17', 'QR-2026-10-03-18', 'QR-2026-10-03-19'],
-      derivation: `业主询价轮次（2026-10-03）经 DEC-2026-10-05-R12、DEC-2026-10-07-R02 两次收口：智能马桶封顶 ${yuan(5598)}（九牧 ZQ6650 cap、未锁定）+ 浴室柜 ${yuan(3500)}（主卫 ${yuan(1500)} + 客卫 ${yuan(2000)}）+ 花洒 ${yuan(1300)} + 龙头下水角阀 ${yuan(1100)} + 固定玻璃屏 ${yuan(1800)} + 通用五金 ${yuan(1500)} = PKG-100 的 estimated_need_cny ${yuan(need)}。不含浴霸：COST-100-06 业主自购待决策（QR-2026-10-05-01 ${yuan(1362)}）未计入`,
+      derivation: `业主询价轮次（2026-10-03）经 DEC-2026-10-05-R12、DEC-2026-10-07-R02 两次收口，2026-11-27 自家设计走一轮马桶换型：智能马桶 ${yuan(4826)}（九牧 ZS690P ¥2,413.15/台×2=¥4,826.30，计价取整 ¥4,826；京东/天猫实付价，ZQ6650 cap 作废）+ 浴室柜 ${yuan(3500)}（主卫 ${yuan(1500)} + 客卫 ${yuan(2000)}）+ 花洒 ${yuan(1300)} + 龙头下水角阀 ${yuan(1100)} + 固定玻璃屏 ${yuan(1800)} + 通用五金 ${yuan(1500)} = PKG-100 的 estimated_need_cny ${yuan(need)}。不含浴霸：COST-100-06 业主自购待决策（QR-2026-10-05-01 ${yuan(1362)}）未计入`,
     });
   }
 
@@ -1768,7 +1769,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-125-01', 'COST-125-02', 'QR-2026-10-03-22'],
-      derivation: '量已算出：面板点位 17 只灯控 + 56 只插座 + 6 个网口面板（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
+      derivation: '量已算出：面板点位 14 只灯控 + 54 只普通插座 + 3 只地插 + 7 个网口面板，合计 78 个面板点（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
     },
     {
       id: 'unpriced-finishing',

@@ -18,9 +18,13 @@ import { resolveFurniturePlacement } from '../../shared/furniture-placement.js';
 // 合成三段墙：主线 (0,0)→(4,0)；首段短（0.5m）且偏离主线，余段沿主线方向。
 // along=0.45、半宽 0.2 时：主线域 [0.2, 3.8] 放行，首段域 [0.2, ~0.30] 越界——
 // 恰是审计报告里的反例形状（w_mb_south 上 along=0.5、半宽 0.5 过主线域、不过首段域）。
+// thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按墙声明解完成面距离；多段墙（含
+// 斜弦段）在 centerline 线别下两面等距，faceDistance 的 axis 判不出（null）也合法。
 const ARC_WALL = {
   id: 'w_arc_test',
   x1: 0, z1: 0, x2: 4, z2: 0,
+  thickness: 0.12,
+  line_datum: 'centerline' as const,
   segments: [
     { x1: 0, z1: 0, x2: 0.5, z2: 0.05 },
     { x1: 0.5, z1: 0.05, x2: 2.2, z2: 0.12 },
@@ -44,9 +48,11 @@ function makeItem(along: number) {
 
 test('wallSegmentsFromElements：有 segments 走细分段，无 segments 才取主线', () => {
   const segments = wallSegmentsFromElements([ARC_WALL]);
-  assert.deepEqual(segments.get('w_arc_test'), ARC_WALL.segments);
+  // 2026-11-29 阶段 1：wallSegmentsFromElements 把宿主墙的 thickness/line_datum 复制到
+  // 每段（挂墙解算按墙声明解完成面距离），段坐标本身不变。
+  assert.deepEqual(segments.get('w_arc_test'), ARC_WALL.segments.map((s) => ({ ...s, thickness: 0.12, line_datum: 'centerline' })));
   const mainlineOnly = wallSegmentsFromElements([{ ...ARC_WALL, segments: undefined }]);
-  assert.deepEqual(mainlineOnly.get('w_arc_test'), [{ x1: 0, z1: 0, x2: 4, z2: 0 }]);
+  assert.deepEqual(mainlineOnly.get('w_arc_test'), [{ x1: 0, z1: 0, x2: 4, z2: 0, thickness: 0.12, line_datum: 'centerline' }]);
 });
 
 test('正例：批量与逐件在多段墙上给出同一位置，且该位置在弧上而非弦上', () => {

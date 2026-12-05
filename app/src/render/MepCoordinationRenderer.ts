@@ -29,6 +29,9 @@ export class MepCoordinationRenderer {
   private opacityMultiplier = 1;
   private readonly baseOpacity = new Map<THREE.Material, number>();
   private readonly endpointIndex = new Map<string, Set<THREE.Object3D>>();
+  // confirmed HVAC 设备在 HvacGeometryBuilder 中固定为青色 0x38bdf8；候选 MEP 路线改用玫红，
+  // 避免同色让“候选管路”被读成“已确认设备”。需求路线仍保留紫色。
+  private readonly candidateRouteColor = 0xf472b6;
   private readonly statusColors: Record<MepRoute['status'], number> = {
     confirmed: 0x22c55e,
     inferred: 0xf59e0b,
@@ -95,7 +98,7 @@ export class MepCoordinationRenderer {
         name: route.label ?? route.id,
         status: route.status, source_status: route.source_status, construction_status: route.construction_status,
         layer: route.layer, method: route.method,
-        diameter: route.diameter, width: route.width, depth: route.depth,
+        diameter: route.diameter, width: route.width, depth: route.depth, spec: route.spec,
         from_height: route.from_height, to_height: route.to_height,
         label: route.label, reason: route.reason, endpointMeta, points: rawPoints,
         physicalRoute: isMepPhysicalRoute(route, rawPoints), routeKind,
@@ -120,7 +123,7 @@ export class MepCoordinationRenderer {
       }
       const opacity = route.status === 'confirmed' ? 0.88 : route.status === 'pending' ? 0.32 : 0.58;
       const isNonPhysical = routeKind !== undefined || endsAtCondensateCandidate;
-      const routeColor = routeKind === 'requirement' ? 0xa78bfa : visualCandidate ? 0x38bdf8 : this.statusColors[route.status];
+      const routeColor = routeKind === 'requirement' ? 0xa78bfa : visualCandidate ? this.candidateRouteColor : this.statusColors[route.status];
       const material = new THREE.MeshBasicMaterial({
         color: routeColor || hexColor(layer.color), transparent: true,
         opacity: opacity * this.opacityMultiplier, depthWrite: !isNonPhysical,

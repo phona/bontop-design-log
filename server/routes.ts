@@ -823,6 +823,8 @@ export function createApiRouter(deps: ApiDeps): Router {
       house: {
         rooms: projectCatalog.getRooms(),
         platform: projectCatalog.getPlatform(),
+        /** 其余独立室外构件（platforms: 列表，如北平台）：只供渲染画地面。 */
+        platforms: projectCatalog.getPlatforms(),
         // 阶段可见家具（几何渲染用）。**定位宿主不用它**——见 furnishingsAll。
         furnishings: projectCatalog.getFurnishingsForPhase(phase),
         // 2026-11-09 结构修复（Codex 第 9 轮 blocking + 前 3 轮同主题补丁的根因）：

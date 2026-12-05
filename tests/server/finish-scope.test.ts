@@ -41,6 +41,8 @@ test('finish-scope：砖漆互斥裁定后真实配置必须全干净（0 error 
   assert.deepEqual(result.registryIssues, [], '覆盖矩阵必须干净');
 });
 
+
+
 test('finish-scope：C18 后的 stale 挡水条已删除，厨房东墙只剩整段正砖一条声明', () => {
   const input = buildInput();
   const kitchenTiles = input.walls.filter((w) => w.wall === 'w_ent_west' && w.finish === 'tile');
@@ -53,20 +55,38 @@ test('finish-scope：C18 后的 stale 挡水条已删除，厨房东墙只剩整
 test('finish-scope：height 字段是顶面标高不是高度（回归测试）', () => {
   // walltile_gbath_east_vanity_splash: bottom 0.77 / height 1.10，reason 写「0.77 台面 → 1.10 镜柜下沿」
   // 若按 bottom+height 算成 [0.77,1.87]，竖向重叠会从 0.33 变 1.10——曾在这里算错。
-  // DEC-2026-10-09-P07 后该处的漆声明已拆成上下两段、让出两条砖带，所以不再有 issue；
-  // 这里改成直接钉 buildInput 解析出的竖向带，防止口径回退。
+  // 2026-12-03 台盆移东墙南段：防溅带随墙迁到 w_gbath_east 沿 [1.9525,2.6425]；
+  // 东墙马桶区漆带 bottom 0.30，台盆区防溅带以上漆带 bottom 1.10，两段互斥；2026-12-03 淋浴缩小后马桶区漆带北界随之一并北移。
   const input = buildInput();
   const splash = input.walls.find((w) => w.id === 'walltile_gbath_east_vanity_splash');
   assert.ok(splash, '台盆防溅带声明必须存在');
+  assert.equal(splash.wall, 'w_gbath_east');
+  assert.deepEqual(splash.along, [1.9525, 2.6425]);
   assert.equal(splash.bottom, 0.77);
   assert.equal(splash.top, 1.1, 'height 是顶面标高：top 必须等于 1.10，不是 0.77+1.10=1.87');
-  const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower');
-  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_upper');
-  assert.ok(lower && upper, '砖漆互斥后客卫开放洗漱区东墙必须拆成上下两段漆');
+  const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east');
+  const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_vanity_above');
+  assert.ok(lower, '客卫东墙马桶区漆带必须存在');
+  assert.deepEqual(lower.along, [0.8425, 1.9525]);
   assert.equal(lower.bottom, 0.30);
-  assert.equal(lower.top, 0.77);
+  assert.equal(lower.top, 2.80);
+  assert.ok(upper, '客卫东墙台盆区防溅带以上漆带必须存在');
+  assert.deepEqual(upper.along, [1.9525, 2.6425]);
   assert.equal(upper.bottom, 1.10);
   assert.equal(upper.top, 2.80);
+  assert.equal(input.walls.find((w) => w.id === 'walltile_gbath_south_vanity_splash'), undefined, '旧南墙防溅带已删除');
+  assert.equal(input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_open_vanity_lower'), undefined, '旧开放洗漱区漆带已删除');
+});
+
+test('finish-scope：厨房上飘窗已由漆改砖，sill_region 的 face 枚举必须含 underside', () => {
+  const input = buildInput();
+  const kitchen = input.sills.filter((s) => s.element === 'kitchen_north_bay');
+  assert.equal(kitchen.length, 2, `厨房上飘窗应有 front + underside 两条瓷砖声明，实际 ${kitchen.map((k) => k.id).join(',')}`);
+  assert.deepEqual(kitchen.map((k) => k.faces[0]).sort(), ['front', 'underside']);
+  assert.ok(kitchen.every((k) => k.finish === 'tile'), '必须全是瓷砖，不是漆');
+  // 同一 element 的 front 被漆和砖同时声明才会被 F02 抓；现在只剩砖，必须干净
+  const result = runFinishScopeChecks(input, TODAY, loadFinishLintConfig());
+  assert.deepEqual(blockingIssues(result.issues), [], '厨房上飘窗改贴砖后不应有任何 issue');
 });
 
 test('finish-scope：双面涂漆合法，跨房间不报', () => {
@@ -196,16 +216,6 @@ test('finish-scope F06：真实配置的铝扣板 zone 必须都整块落在自�
   assert.deepEqual(result.issues.filter((i) => i.code.startsWith('finish.buckle_zone')), [], '厨房/主卫/客卫的铝扣板必须都在房间内');
 });
 
-test('finish-scope：厨房上飘窗已由漆改砖，sill_region 的 face 枚举必须含 underside', () => {
-  const input = buildInput();
-  const kitchen = input.sills.filter((s) => s.element === 'kitchen_north_bay');
-  assert.equal(kitchen.length, 2, `厨房上飘窗应有 front + underside 两条瓷砖声明，实际 ${kitchen.map((k) => k.id).join(',')}`);
-  assert.deepEqual(kitchen.map((k) => k.faces[0]).sort(), ['front', 'underside']);
-  assert.ok(kitchen.every((k) => k.finish === 'tile'), '必须全是瓷砖，不是漆');
-  // 同一 element 的 front 被漆和砖同时声明才会被 F02 抓；现在只剩砖，必须干净
-  const result = runFinishScopeChecks(input, TODAY, loadFinishLintConfig());
-  assert.deepEqual(blockingIssues(result.issues), [], '厨房上飘窗改贴砖后不应有任何 issue');
-});
 
 // F08：声明必须附着在 3D 实体
 test('finish-scope F08：真实配置的每个面层声明都附着在场景实体上', () => {
@@ -345,12 +355,19 @@ test('finish-scope F09：网格飘离墙面 >0.12m → error（弧墙弦中点�
 
 test('finish-scope F09：合法偏移不误报——漆面外偏移 0.068m、台面在 depth/2 处', () => {
   const input = buildInput();
-  // 逐块复算：把判据反向往容差上靠，确认真实配置里最坏的情况也稳稳在 0.12m 内
+  // 逐块复算：把判据反向往容差上靠，确认真实配置里最坏的情况也稳稳在容差内。
+  // 容差按宿主墙解算（shared/finish/rules.ts F09：wallFaceOffset = 半墙厚 + 0.008，再加
+  // MESH_ATTACH_MARGIN 0.05）。2026-11-30 阶段 2 重标后墙厚逐墙声明（最厚 0.38），
+  // 旧的 0.12 门槛只对 120mm 墙成立，改为按最厚墙解算的上界。
+  const maxFaceOffset = Math.max(
+    ...Object.values(input.wallGeometry).map((geometry) => ((geometry.thickness ?? 0.12) / 2) + 0.008),
+  );
+  const worstBound = maxFaceOffset + 0.05;
   const worst = input.sceneMeshes!
     .filter((mesh) => mesh.type === 'paint_region')
     .map((mesh) => ({ id: mesh.objectId, d: distanceToPolylineFor(mesh, input) }))
     .sort((a, b) => b.d - a.d)[0];
-  assert.ok(worst.d <= 0.12, `漆面最大偏移必须 ≤0.12m（PAINT_FACE_OFFSET=0.068），实际 ${worst.d}`);
+  assert.ok(worst.d <= worstBound, `漆面最大偏移必须 ≤${worstBound.toFixed(3)}m（wallFaceOffset + 0.05 余量），实际 ${worst.d}`);
   const issues = validateFinishScope(input).filter((i) => i.code === 'finish.mesh_unattached');
   assert.deepEqual(issues, [], '合法偏移不许误报');
 });

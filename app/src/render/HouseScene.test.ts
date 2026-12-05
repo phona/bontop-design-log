@@ -106,10 +106,10 @@ describe('HouseScene room audit capture', () => {
     expect(source).toContain("findAuditObject('gbath.toilet')");
     expect(source).toContain('this.auditPlumbing');
     expect(source).toContain('toiletBox?.minX.toFixed(3)');
-    expect(source).toContain('台盆正面←西');
+    expect(source).toContain('台盆正面${facingArrow[vanityFacing]}${facingName[vanityFacing]}');
     expect(source).toContain('马桶朝西');
     expect(source).toContain('花洒朝西');
-    expect(source).toContain('西侧开敞入口←无门');
+    expect(source).toContain('西侧开敞入口 ${gapWidth.toFixed(2)}m←无门');
     expect(source).toContain('const clamp =');
     expect(source).toContain("ctx.fillStyle = '#000000'");
     expect(source).toContain('ctx.measureText(text)');
@@ -119,7 +119,8 @@ describe('HouseScene room audit capture', () => {
     expect(source).toContain('西侧开敞入口');
     expect(source).toContain('无门');
     expect(source).toContain('南墙 z=');
-    expect(source).toContain('南侧开放边');
+    expect(source).not.toContain('南侧开放边');
+    expect(source).toContain('洁具朝向见平面标注');
     expect(source).toContain('北 ↑');
     expect(source).toContain('东 →');
     expect(source).toContain("'#075bd5'");

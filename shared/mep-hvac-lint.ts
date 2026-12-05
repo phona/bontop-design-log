@@ -1,7 +1,9 @@
 import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
+import { tangentArc } from './arc.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from './point-placement.js';
 import {
   isMepPhysicalRoute,
+  mepRouteSupportPoints,
   resolveMepEndpoint,
   resolveMepRoutes,
   type MepCoordination,
@@ -238,6 +240,9 @@ const SUPPORT_VERTICAL_PLANAR = 0.05;
 export const SUPPORT_FLOOR_BAND_MAX = 0.35;
 const SUPPORT_SAMPLE_STEP = 0.1;
 const SUPPORT_MIN_UNSUPPORTED_RUN = 0.3;
+// 显式支撑站的捕获半径（m）：与 0.1m 采样步长配套，站心两侧各覆盖半个采样步；
+// 只打断连续无依托段，不把整条路线豁免。refrigerant pipe_stand 还须在 schema 声明减振+护套。
+const SUPPORT_STATION_RADIUS_M = 0.05;
 /**
  * (f) 首末段设备接线段依托（DEC-2026-10-07-F02 口径）：原顶 2.80 区的灯具/地插/外机接线段
  * 走楼板底抹灰层暗敷或设备自带路径（吸顶灯接线盒、灯轨槽、外机连接管），是标准工艺且有结构依托——
@@ -297,6 +302,7 @@ export function isSolidCeilingZone(zone: CeilingZone): boolean {
 
 type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
 const CEILING_CORNERS: readonly CeilingCorner[] = ['nw', 'ne', 'se', 'sw'];
+const MIRRORED_OPEN: Record<CeilingCorner, CeilingCorner> = { sw: 'nw', se: 'sw', ne: 'se', nw: 'ne' };
 export type FootprintPoint = { x: number; z: number };
 
 function footprintArcSamples(center: FootprintPoint, start: FootprintPoint, end: FootprintPoint): FootprintPoint[] {
@@ -336,6 +342,9 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
     radii[corner] = round;
     fillets[corner] = fillet;
   }
+  for (const [corner, open] of Object.entries(zone.concave_fillets_open ?? {}) as Array<[CeilingCorner, CeilingCorner]>) {
+    if (!CEILING_CORNERS.includes(corner) || fillets[corner] <= 0 || open !== MIRRORED_OPEN[corner]) return undefined;
+  }
   const edges: Array<[CeilingCorner, CeilingCorner, number]> = [
     ['sw', 'se', width], ['se', 'ne', depth], ['ne', 'nw', width], ['nw', 'sw', depth],
   ];
@@ -358,9 +367,17 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
     let entry: FootprintPoint, exit: FootprintPoint;
     let arc: { center: FootprintPoint; start: FootprintPoint; end: FootprintPoint } | undefined;
     if (fillet > 0) {
-      entry = { x: point.x + dirIn.x * fillet, z: point.z + dirIn.z * fillet };
-      exit = { x: point.x + dirOut.x * fillet, z: point.z + dirOut.z * fillet };
-      arc = { center: { x: point.x + (dirIn.x + dirOut.x) * fillet, z: point.z + (dirIn.z + dirOut.z) * fillet }, start: entry, end: exit };
+      const sign = zone.concave_fillets_open?.[event.key] ? -1 : 1;
+      const tangent = tangentArc(
+        point,
+        { x: point.x + sign * dirIn.x * fillet, z: point.z + sign * dirIn.z * fillet },
+        { x: point.x + sign * dirOut.x * fillet, z: point.z + sign * dirOut.z * fillet },
+        fillet,
+      );
+      if (!tangent) return undefined;
+      entry = tangent.start;
+      exit = tangent.end;
+      arc = { center: tangent.center, start: entry, end: exit };
     } else if (round > 0) {
       entry = { x: point.x - dirIn.x * round, z: point.z - dirIn.z * round };
       exit = { x: point.x + dirOut.x * round, z: point.z + dirOut.z * round };
@@ -1022,8 +1039,11 @@ function doorSpans(wall: ResolvedWall, vertices?: Vertex[]): DoorSpan[] {
   const spans: DoorSpan[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'object' || entry === null) continue;
-    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; anchor?: unknown; offset?: unknown };
-    if (typeof e.type === 'string' && e.type !== 'door') continue;
+    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; anchor?: unknown; offset?: unknown; door_clearance?: unknown };
+    if (typeof e.type === 'string' && e.type !== 'door') {
+      const pocketAsDoor = (e.type === 'pocket_door' || e.type === 'sliding_door') && e.door_clearance === true;
+      if (!pocketAsDoor) continue;
+    }
     if (typeof e.width !== 'number' || !(e.width > 0)) continue; // 洞宽不可解析 → 静默跳过
     const center = openingCenter(e, wall, axis, vmap);
     if (center === undefined) continue; // 锚点/offset 不可解 → 静默跳过（不报错、不误报）
@@ -1232,7 +1252,17 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       add(result, issue('error', 'endpoint_unresolved', message, route.id));
     }
     const points = item.points;
+    const supportStations = points.length > 0 ? mepRouteSupportPoints(route, points) : [];
     const isRequirementLike = route.source_status === 'design_requirement' || route.route_kind === 'requirement' || route.route_kind === 'candidate';
+    // 柜侧固定插座的宿主柜体是合法依托：管线进入宿主柜内接到固定插座不算穿柜，
+    // 竖降也不应按“开放空间飞线”报错；其它家具/电器仍逐段检查。
+    const attachedFurnitureIds = new Set<string>();
+    for (const endpoint of [route.from, route.to]) {
+      if (typeof endpoint !== 'string') continue;
+      const point = sources.electrical.find((candidate) => candidate.id === endpoint);
+      if (point?.mount?.furniture_id) attachedFurnitureIds.add(point.mount.furniture_id);
+      if (point?.mountAnchor?.furnitureId) attachedFurnitureIds.add(point.mountAnchor.furnitureId);
+    }
     for (const side of ['from', 'to'] as const) {
       const endpoint = route[side];
       if (typeof endpoint !== 'string') continue;
@@ -1246,6 +1276,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         const blockingFurniture = context.furnitureVolumes.find((volume) => FURNITURE_ENDPOINT_ACCESS_TYPES.has(volume.type)
           && (!volume.room || volume.room === electrical.room)
           && electrical.mountAnchor?.furnitureId !== volume.id
+          && electrical.mount?.furniture_id !== volume.id
           && electricalPlan.x >= volume.bounds.minX && electricalPlan.x <= volume.bounds.maxX
           && electricalPlan.z >= volume.bounds.minZ && electricalPlan.z <= volume.bounds.maxZ
           && endpointHeight >= volume.bounds.minY && endpointHeight <= volume.bounds.maxY);
@@ -1471,10 +1502,14 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     // Bay sills render as solid extrusions. Check the route centerline against
     // both the exact rendered plan polygon and its sill..sill+height interval;
     // testing only route vertices would miss segments that pass through.
+    // DEC-2026-10-17-R17：声明 sill_crossings 的路线按「套管穿越台体」处理，跳过体碰撞
+    // （端点位于台体覆盖区内时穿越不可避免；声明对是否属实由量房与施工方判定）。
+    // 同一份声明也是 (f) 飞线依托检查里「台体内」依托的开关（2026-12-05 厨房无主灯迭代）：
+    // 吊顶分区不再盖住厨房上飘窗 footprint 后，厨房空腔 2.70 的 6 条路线失去了借来的依托——
+    // 它们的管本来就穿在已声明的台体里，内嵌于台体即依托，与穿墙段同理。未声明就进台体的
+    // 路线仍是飞线（体碰撞由 bay_sill_collision 独立负责）。
+    const declaredSills = new Set(route.sill_crossings ?? []);
     if (context.baySills?.length && points.length >= 2) {
-      // DEC-2026-10-17-R17：声明 sill_crossings 的路线按「套管穿越台体」处理，跳过体碰撞
-      // （端点位于台体覆盖区内时穿越不可避免；声明对是否属实由量房与施工方判定）。
-      const declaredSills = new Set(route.sill_crossings ?? []);
       const fallbackY = layer?.height ?? 0;
       for (const bay of context.baySills) {
         let intersectingSegment: { index: number; a: Point; b: Point } | undefined;
@@ -1615,7 +1650,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         }
         if (wall.structure === 'shear') {
           const hard = wall.structure_status === 'confirmed' && route.status === 'confirmed';
-          const suffix = wall.structure_status === 'confirmed' ? '' : ' (wall structure inferred from neighbor plan, pending survey confirmation)';
+          const suffix = wall.structure_status === 'confirmed' ? '' : ' (wall structure inferred from own structure drawing, pending site confirmation)';
           add(result, issue(hard ? 'error' : 'warning', 'shear_wall_penetration', `Route ${route.id} penetrates shear wall ${wall.id}${suffix}; core drilling on shear walls requires confirmed structure data, sleeves and avoidance of rebar zones`, route.id));
         }
       }
@@ -1651,9 +1686,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       const radius = routeEnvelopeRadius(route);
       const collisions = new Map<string, number>();
       for (const volume of context.furnitureVolumes) {
-        const attachedEndpoint = [route.from, route.to].some((endpoint) => typeof endpoint === 'string'
-          && sources.electrical.find((point) => point.id === endpoint)?.mountAnchor?.furnitureId === volume.id);
-        if (attachedEndpoint) continue;
+        if (attachedFurnitureIds.has(volume.id)) continue;
         let insideRun = 0;
         for (let index = 1; index < points.length; index += 1) {
           const a = points[index - 1], b = points[index];
@@ -1764,15 +1797,25 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     }
     // (f) 飞线依托检查：吊顶承载层的每段按 0.1m 的实际3D长度采样，样本必须落在至少一类依托上——
     // 吊顶空腔内（实心分区 footprint 且 ≥ 完成面）、贴墙 ≤0.25m（含穿墙段：穿墙样本到墙段距离≈0，
-    // 声明缺口由 penetration_missing 独立负责，不在此重复计费）、垫层内 ≤0.35m。长竖降必须贴实体墙/在吊顶腔或垫层中。
-    // 无依托连续 ≥0.3m（与 GRAVITY_MIN_RUN 同族的端点就位 jog 容差）即报；每条路线只报最长一段 + 缺口统计。
+    // 声明缺口由 penetration_missing 独立负责，不在此重复计费）、垫层内 ≤0.35m，或显式声明的管卡/支架站。
+    // 长竖降必须贴实体墙/在吊顶腔或垫层中。已声明 sill_crossings 的台体内（sill..sill+height）同属依托：
+    // 管穿在台体里，与穿墙段同理；未声明的台体内不算（bay_sill_collision 负责显形）。
+    // 无依托连续 ≥0.3m 即报；每条路线只报最长一段 + 缺口统计。
     if (context.layout && CEILING_CARRIED_LAYERS.has(route.layer) && points.length >= 2) {
       const layerHeight = layer?.height ?? 0;
       const supportedAt = (p: Point): boolean => {
         const y = p.y ?? layerHeight;
         if (y <= SUPPORT_FLOOR_BAND_MAX) return true;
+        for (const station of supportStations) {
+          if (Math.abs(y - station.y) <= SUPPORT_STATION_RADIUS_M
+            && Math.hypot(p.x - station.x, p.z - station.z) <= SUPPORT_STATION_RADIUS_M + 1e-9) return true;
+        }
         for (const zone of supportCeilingZones) {
           if (y >= zone.surfaceY - 1e-9 && pointInFootprint(p, zone.footprint)) return true;
+        }
+        for (const bay of context.baySills ?? []) {
+          if (!declaredSills.has(bay.id) || bay.outline.length < 3 || !(bay.height > 0)) continue;
+          if (y >= bay.sill - 1e-9 && y <= bay.sill + bay.height + 1e-9 && pointInFootprint(p, bay.outline)) return true;
         }
         for (const chord of supportWallChords) {
           if (y > chord.height + 1e-9) continue;

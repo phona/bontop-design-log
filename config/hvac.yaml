@@ -2,7 +2,7 @@ plans:
   - id: A2
     kind: vrf_ducted
     name: "美的领航者Ⅳ 一拖六（成交）"
-    summary: "20kW 外机 MJV-200W-E01-LHIV + 六台双出风 /P-SS 带冷凝提升泵内机；DEC-2026-10-04-R1 定标成交"
+    summary: "20kW 外机 MJV-200W-E01-LHIV + 六台双出风 /P-SS 带冷凝提升泵内机；DEC-2026-10-04-R1 定标成交 ‖ 2026-11-27 业主实拍开发商预留空调孔 7 处（照片归档 survey/photos/ac_hole_*_20261127.jpg）：①入户花园无预留孔（照片 #5 深灰墙实为东南卧室门梁，见 H1）；②厨房：北梁孔 1 处（H2），阳台门上方墙孔 1 处（H3，2026-11-28 业主裁定保留：孔确实存在，就算改门也得打，不然外机管子进不来）；③走廊梁孔 1 处（走廊梁底实测 2.545、板底 2.898，冷媒 2.60 在梁高带内，若主管过此梁须走孔、不得下穿吊顶）；④走廊远端梁孔 1 处；⑤主卧两垂直梁各 1 孔。孔位无实测坐标，仅按照片描述登记，不得据此定穿点；经销商/厂家 2026-11-27 现场定位时确认每孔对应管路。模型穿点（w_strip_east/w_st_north/w_nw_south/w_be_west，2.55）为推断值，未证实与开发商孔重合。孔位结构化登记见 diagram.developer_reserved_holes（H1–H7 登记 7 处、可用 7 处：H1 东南卧室门梁、H2 厨房北梁、H3 厨房阳台门上墙（inferred，2026-11-28 业主裁定保留）、H4 走廊梁近端、H5 走廊远端梁、H6/H7 主卧两垂直梁（a↔b 对应哪道梁未确证）；可用孔全部 infer，待经销商/厂家现场定位核对）。ac_child 已裁定（2026-12-03 业主）：由现行越房穿 w_nw_south 的机位改到儿童房南墙门洞上方，避开越房穿点孤悬。精确坐标待厂家深化图 #39（28T2 机身外廓/接线盒方位）与门洞上方过梁实测后落定，故机位/边吊带/风口坐标本轮不改、仍为预演值；#39 到手后须同步 ceiling.yaml 的 ac_child 与 ceiling_child_ac、本文件 supply_child/return_child/access_child 的 position 与 offset 恒等式、mep-hvac-coordination.yaml 的 strong-ac-child/refrigerant-child/condensate-child/supply-air-child/return-air-child 末段，以及相关测试 pin。"
     # 商务口径（2026-10-13 阶段 3 新增的**机器可读**块）：预算与选型面板的单价只读这里。
     # 历史：单价原先硬编码在 shared/houseData.ts 的七套 invented 报价表里（A2 = 29,000），
     # 与合同成交价 36,000 并存，业主端长期看到 29,000。那些表已删除。
@@ -40,18 +40,20 @@ plans:
         transcript_grade_limit: "含否口径据 evidence-notes 对合同附件备注 2/5 的历史转录；备注页原件不在已归档两页内，补齐前为转录级证据（待办挂 原量房台账 #39（已退场，未决项现由对象 blocker 承载）⑥）"
     outdoor:
       id: vrf_outdoor_a2
-      platform: west_platform
-      x: 6.40
-      z: 0.50
+      platform: north_platform
+      x: 6.60
+      z: -0.8275
       direction: south
-      width: 0.99
+      width: 0.634
       depth: 0.40
-      height: 0.81
+      height: 0.404
+      bottom_y: 0.05
+      connection: { side: east }
       model: "美的领航者Ⅳ MJV-200W-E01-LHIV（成交配置 DEC-2026-10-04-R1，20kW / 大7匹；领航者Ⅳ系列，区别于三代 MJV-200W-E01-LHⅢ）"
-      note: "成交配置 DEC-2026-10-04-R1：20kW 外机配六台双出风内机，额定能力合计 25.3kW，名义连接率 1.265（约 1.27）。⚠️外廓 0.99×0.40×0.81m 为 7HP 常见规格 **estimated**，200W 级实测尺寸、平台散热（百叶有效通风面积/进排风净距/检修距离/热短路）与 1.6×1.00m 西平台（bbox 口径；含 r=1.0 西北圆角后可用约 1.39㎡，依据 model-geometry.yaml platform.boundary + overlay.yaml north_platform_floor）的适配均 site_pending。**供电制式已由业主 2026-10-04 确认为 220V（DEC-2026-10-04-R1），本条待核项已收窄一项**，2026-10-06 业主补图证实三代 MJV-200W-E01-LHⅢ 参数列外形 951×1333×382（原图未标单位）、制冷额定 5.9kW/27A、最大输入 8.56kW/39A；同代际对照仅供识别旧占位外廓不可信，不能证明合同四代 MJV-200W-E01-LHIV 尺寸与配电；原图及去重哈希见 docs/design-iterations/hvac-resix-20261003/evidence/evidence-notes.md。历史：DEC-2026-09-07-055 的 7HP/21.4kW/138% 出局结论保留追溯 ‖ DEC-2026-10-04-R2：外机供电已单独成路（第 20 路 hvac_power_outdoor_a2，C32A+漏保 / 4.0mm²(φ20) proposed，待厂家配电图）；点位 sock_vrf_outdoor_a2 @(7.20,0.50,1.60)（外机本体 @(6.40,0.50)；取电点按预案挂平台东界墙 w_vrv_east 厨房侧脸，落位说明见 config/electrical.yaml）；输入功率估 ≈6kW（20kW 制冷量 / 估 EER≈3.5）；实际接线（专用插座 vs 硬接线）与平台防水/开孔待厂家图与物业核定。⚠️ 外廓 0.99×0.40×0.81m 仍为 estimated；其 0.81m 高与业主补图所列三代 200W 的 1.333m 参考高度相差 0.523m。旧占位值无厂家依据，不能据此判定合同四代机型能否容纳；须厂家提供 LHIV 对应外形、安装净距与平台通风图。"
+      note: "2026-12-02 业主冻结实施：外机迁 north_platform，provisional 中心 (6.60,−0.8275)、正面 south（+z），宽×深×高外廓 0.634×0.400×0.404m，底面 bottom_y=0.05m 落平台顶；depth 0.400m 为 inferred，坐标与底座完成面仍待现场复尺/安装图，不是放线值。旧 west_platform 落位 (6.40,0.50) 与 0.99×0.40×0.81m 估尺作废；业主 2026-10-06 提供的三代 MJV-200W-E01-LHⅢ 图（951×1333×382，原图未标单位）仅保留为旧占位不可信的历史参考，不能证明合同四代 LHIV 尺寸。当前规格来源：docs/design-iterations/doujia-alignment-20261202/round.yaml 与 survey/doujia-701-20261130/manual-01/10/12；合同型号完整手册/铭牌仍待厂家对应。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。冷媒实际规格：室外 φ19×1.0/φ9.52×0.8，71/80 室内侧 φ16×1.0/φ9.52×0.8；MEP diameter=0.032m 仅为协调包络，不是实管径。north_platform bbox 约 1.6051×1.14m，手册上方≥30cm、右侧≥60cm、左侧≥50cm、前方≥200cm 的净距、底座锚固/防雨、通风散热、检修与搬运路径均 site_pending；若净距/结构/物业条件不满足即重选位并回改管路/电气。取电点 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，对应 z=-0.365），平台侧最终出墙/硬接线方式待厂家正式配电图。最终落位、正式配电、搬运路径、底座/通风/检修净距与物业条件仍为 site_pending。"
     load_design:
       status: confirmed
-      basis: "DEC-2026-10-03-R6 为设计负荷与室内机分级依据；原设计机型合计 21.6kW 不代表成交设备额定值。面积口径：客餐厅 living_dining 实际 43.1734㎡（polygon 实测；bbox 45.88㎡ 含 2.71㎡ 凹口；2026-10-25 DEC-2026-10-25-R01 本体标定重算后 44.58→43.1734，热区拆分约数不变）。按气流覆盖拆两个热区：客厅区约 31㎡，设计负荷估算 7.1kW（229W/㎡）；餐区约 14㎡，设计负荷估算 2.8kW（200W/㎡）；两区设计负荷估算合计 9.9kW ÷ 43.1734㎡ ≈ 229W/㎡。同小区参考方案（邦泰璟和 110，2026-04-27）口径为「负荷估 230W/㎡、设备选 145W/㎡」；分房间冷负荷计算书仍待经销商提供，不把估算当作已核算负荷。设计参数（经销商报价单，南宁，GB 50736 口径）：夏季室外干球 34.2℃、湿球 27.5℃、最热月平均相对湿度 82%；室内 24–28℃、相对湿度 40–65%、风速 ≤0.3m/s；冬季室外干球 7℃、最冷月平均相对湿度 75%。DEC-2026-10-04-R1 成交内机映射（业主确认）：客厅 MJV-71T2/P-SS 7.1kW（ac_living）；餐厅 MJV-42T2/P-SS 4.2kW（ac_dining）；主卧 MJV-56T2/P-SS 5.6kW（ac_master，中心 (3.45,5.30)；2026-11-23 业主裁定门头盒改通长假梁、机位西移）；书房、儿童房、客房各 MJV-28T2/P-SS 2.8kW（ac_parent/ac_child/ac_study；2026-10-05 功能互换后房间功能名，机位/型号不变）。六台均为双出风并带冷凝提升泵。成交内机额定能力合计 25.3kW，外机名义额定制冷量 20.0kW，连接率 25.3÷20.0=1.265（约 1.27）。下方每房 load_kw 与 basis 保留原设计估算口径，和成交设备型号/额定能力分开记录。原有平面机位和风口均为方案协调信息；成交容量变化后的机位、风口、吊顶净空、冷媒与冷凝水路径，待量房和厂家深化后复核，不作为施工冻结图。降额、组合运行能力及长配管修正须以厂家曲线与配管资料核实，不将方案估计写成设备性能。外机平台待核：西平台 1.6×1.00m（bbox 口径，含 r=1.0 西北圆角后可用约 1.39㎡），处于玻璃幕墙体系，须核算百叶有效通风面积、进排风净距、检修距离与热短路；三代 200W 参数图已由业主提供并归档（外形 951×1333×382，图未标单位）；它与成交四代 LHIV 型号不同，成交外机实际尺寸、最大电流仍待厂家对应型号资料确认。厨房空调不计入（开门借餐厅冷气+循环扇），新风另案 ‖ **采购成交（DEC-2026-10-04-R1，2026-10-04 定标）**：成交方南宁长旺建材家居市场美的中央空调智慧空气馆长旺家中店，合同附件（第十二条）分项报价——外机 MJV-200W-E01-LHIV 20kW 14,124 元、安装 1,400 元/台×6=8,400 元、**合计 36,000 元（含辅材；不含复合风管与风口加长（加长 100 元/米另计）、不含税）**；风口尺寸见合同附件（回风 1000×300 / 1300×300，出风 750×150 / 1000×150）。房间映射已由业主确认并写入；剩余待核：①外机实测尺寸与西平台散热核算；②厂家多台内机合并供电与外机正式配电图；③风口加长计价与分房间冷负荷计算书。状态：contract_decided / vendor_verification_pending / construction_not_frozen；外机供电已按 GB 55038 7.4.4 单独成路、回路总数 19→20（DEC-2026-10-04-R2）。"
+      basis: "DEC-2026-10-03-R6 为设计负荷与室内机分级依据；原设计机型合计 21.6kW 不代表成交设备额定值。面积口径：客餐厅 living_dining 实际 47.2945㎡（2026-11-30 阶段 2 几何重标：参照墙中线多边形，含入户门厅内台阶；bbox 51.1024㎡；旧 43.5618 / 42.72 / 43.1734 作废，热区拆分约数未重算——面积 +8.6%，负荷基数须重核，见本行末）。按气流覆盖拆两个热区：客厅区约 31㎡，设计负荷估算 7.1kW（229W/㎡）；餐区约 14㎡，设计负荷估算 2.8kW（200W/㎡）；两区设计负荷估算合计 9.9kW ÷ 47.2945㎡ ≈ 209.3W/㎡。同小区参考方案（邦泰璟和 110，2026-04-27）口径为「负荷估 230W/㎡、设备选 145W/㎡」；分房间冷负荷计算书仍待经销商提供，不把估算当作已核算负荷。设计参数（经销商报价单，南宁，GB 50736 口径）：夏季室外干球 34.2℃、湿球 27.5℃、最热月平均相对湿度 82%；室内 24–28℃、相对湿度 40–65%、风速 ≤0.3m/s；冬季室外干球 7℃、最冷月平均相对湿度 75%。DEC-2026-10-04-R1 成交内机映射（业主确认）：客厅 MJV-71T2/P-SS 7.1kW（ac_living）；餐厅 MJV-42T2/P-SS 4.2kW（ac_dining）；主卧 MJV-56T2/P-SS 5.6kW（ac_master，中心 (3.45,5.205)；2026-11-23 业主裁定门头盒改通长假梁、机位西移；2026-11-27 量房回填梁北移 0.095m，机位随梁北移至 z=5.205）；书房、儿童房、客房各 MJV-28T2/P-SS 2.8kW（ac_parent/ac_child/ac_study；2026-10-05 功能互换后房间功能名，机位/型号不变）。六台均为双出风并带冷凝提升泵。成交内机额定能力合计 25.3kW，外机名义额定制冷量 20.0kW，连接率 25.3÷20.0=1.265（约 1.27）。下方每房 load_kw 与 basis 保留原设计估算口径，和成交设备型号/额定能力分开记录。原有平面机位和风口均为方案协调信息；成交容量变化后的机位、风口、吊顶净空、冷媒与冷凝水路径，待量房和厂家深化后复核，不作为施工冻结图。降额、组合运行能力及长配管修正须以厂家曲线与配管资料核实，不将方案估计写成设备性能。外机已改 north_platform provisional (6.60,-0.8275)，634×400×404mm，底部 y=0.05；西平台旧落位与 0.99×0.40×0.81m 估尺作废。最终落位、正式配电、搬运与物业条件仍 site_pending。北平台 bbox 约 1.6051×1.14m，仍须按手册核上方/两侧/前方净距、底座、搬运与散热；三代 200W 图 951×1333×382 仅历史参考，合同 LHIV 完整手册/铭牌仍待核。厨房空调不计入（开门借餐厅冷气+循环扇），新风另案 ‖ **采购成交（DEC-2026-10-04-R1，2026-10-04 定标）**：成交方南宁长旺建材家居市场美的中央空调智慧空气馆长旺家中店，合同附件（第十二条）分项报价——外机 MJV-200W-E01-LHIV 20kW 14,124 元、安装 1,400 元/台×6=8,400 元、**合计 36,000 元（含辅材；不含复合风管与风口加长（加长 100 元/米另计）、不含税）**；风口尺寸见合同附件（回风 1000×300 / 1300×300，出风 750×150 / 1000×150）。房间映射已由业主确认并写入；剩余待核：①北平台 provisional 落位、底座/通风/检修/搬运与合同机型手册匹配；②厂家多台内机合并供电与外机正式配电图（当前 220V 单相/C40A/3×10mm²）；③风口加长计价与分房间冷负荷计算书。状态：contract_decided / vendor_verification_pending / construction_not_frozen；外机供电已按 GB 55038 7.4.4 单独成路、回路总数 19→20（DEC-2026-10-04-R2）。"
       indoor_nominal_kw_total: 25.3
       outdoor_nominal_kw: 20.0
       connection_ratio: "1.265（25.3÷20；约 1.27）"
@@ -71,10 +73,10 @@ plans:
         - room: master_bedroom
           basis: "寝区约 17.9㎡，R6 由 3.4kW 上调至 4.5kW（≈251W/㎡，业主/经销商口径）"
           load_kw: 4.5
-          indoor: "成交：MJV-56T2/P-SS 双出风 5.6kW，带冷凝提升泵（DEC-2026-10-04-R1；主卧，ac_master，中心 (3.45,5.30)）"
-          note: "通长假梁几何与冷媒/冷凝水路由须随成交容量复核；泵后排水接法、检修空间和坡度待厂家与现场确认，量房及厂家深化前不冻结。2026-11-23 业主裁定门头盒改通长假梁，机位中心 (3.45,5.30)。"
+          indoor: "成交：MJV-56T2/P-SS 双出风 5.6kW，带冷凝提升泵（DEC-2026-10-04-R1；主卧，ac_master，中心 (3.45,5.205)）"
+          note: "通长假梁几何与冷媒/冷凝水路由须随成交容量复核；泵后排水接法、检修空间和坡度待厂家与现场确认，量房及厂家深化前不冻结。2026-11-23 业主裁定门头盒改通长假梁，机位中心 (3.45,5.30)；2026-11-27 量房回填梁北移 0.095m，机位随梁北移至 z=5.205（梁中心），送风口同步 5.535→5.44。"
         - room: study
-          basis: "书房 12.75㎡（2026-10-05 功能互换：原父母房，面积/机位/型号不变），R6 定 28 级 2.8kW（≈220W/㎡，业主/经销商口径）"
+          basis: "书房 12.3598㎡（2026-11-30 阶段 2 几何重标；旧 12.99 / 12.75㎡。2026-10-05 功能互换：原父母房，机位/型号不变），R6 定 28 级 2.8kW（≈220W/㎡，业主/经销商口径）"
           load_kw: 2.8
           indoor: "成交：MJV-28T2/P-SS 双出风 2.8kW，带冷凝提升泵（DEC-2026-10-04-R1；书房，ac_parent）"
           note: "客房成交型号已由业主确认；机位、吊顶净空及冷媒/冷凝水路由待量房和厂家深化复核。"
@@ -90,125 +92,168 @@ plans:
           note: "客房成交型号已由业主确认；机位、吊顶净空及冷媒/冷凝水路由待量房和厂家深化复核。"
     diagram:
       reference_constraints:
-        - id: ref_south_window_band_ld100
-          status: inferred
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+        # 2026-12-06 邻户图退役（业主裁定）：原 9 条按邻户同户型图比例映射的参考约束全部删除，
+        # 换成自家原始结构图（抖家 2026-11-30 出图，第 1 页）上标了 LW/LH 的 4 条梁——主卧那条分
+        # 宽 410、宽 200 两段登记，共 5 条。读法：两条虚线夹 LW/LH 标注 = 梁，梁底 = 板底 − 梁高；
+        # 平面位置按图上尺寸链标定到量房参照系（残差 ±2/±7mm）再转模型坐标。
+        # status 一律 pending：待业主现场量梁底、梁宽后升级，仍不是开孔/穿梁/压标高的施工依据。
+        # 旧约束去向：厨房局部梁头、北侧窗带 LD:150/LD:100 在自家图上没有标 LW/LH 的对应梁，直接删；
+        # 主卫 LH:250/LH:420 两个候选实为同一条 410×400 梁的误读，并入 ref_beam_master_bedroom_west。
+        # 路线的 constraint_refs 按「路线平面投影落在梁投影内即受该梁复核约束」重挂（2026-12-06，
+        # 用 verify:mep 的 beam_collision 规则把梁底临时压到 0.01 求得）：冷媒主管挂北厨房梁与
+        # 走廊东口梁，四条东西向支路挂走廊东口梁，儿童房支路挂儿童房南墙梁；两条冷凝水示意路线
+        # 不经过任何一条梁的投影，不再挂。
+        - id: ref_beam_kitchen_north
+          status: pending
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
-          range: { x1: 1.8, x2: 15.2, z1: 9.65, z2: 9.95 }
-          reference_bottom_drop_m: 0.10
-          reference_beam_bottom_y: 2.73
-          risk: "南侧窗带及浅梁可能压缩室内机、风口和冷媒转入的吊顶净空。"
-          reason: "同户型邻户原始结构图标注南侧 LD:100；仅作比例映射参考。"
-          survey_confirmation: "量房复核自家南侧窗带范围、梁底标高和可用吊顶净空；不得据此开孔或穿梁。"
-        - id: ref_kitchen_north_ld180
-          status: inferred
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          range: { x1: 5.86, x2: 9.95, z1: -0.28, z2: -0.08 }
+          reference_bottom_drop_m: 0.3
+          reference_beam_bottom_y: 2.6
+          risk: "厨房/阳台北侧梁影响冷媒主管转入、冷凝水坡度和吊顶净空。按现行几何，冷媒主管（标高 2.70）与 8 条强电路线（含外机供电）在本梁投影内高于参考梁底 2.60；现场定梁底与开发商预留孔位后须过孔或降到梁底以下。"
+          reason: "自家图阳台段两条虚线标 LW:200 LH:300（x 5.86–7.26），南边缘虚线在厨房内延至 x≈9.95；厨房段图上未标截面，梁底取业主 2026-11-27 实测 2.60（板底 2.91，见 developer_reserved_holes 的 hole_kitchen_north_beam）。"
+          survey_confirmation: "现场量梁底离地（两端各量一次）、梁宽、离北玻璃距离；复核后升级 status。不得据此开孔或穿梁。"
+        - id: ref_beam_kitchen_south
+          status: pending
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
-          range: { x1: 7.7, x2: 10.8, z1: -0.15, z2: 0.25 }
+          range: { x1: 7.46, x2: 10.21, z1: 1.37, z2: 1.58 }
           reference_bottom_drop_m: 0.18
-          reference_beam_bottom_y: 2.65
-          risk: "北厨房窗带浅梁可能影响主管转入、冷凝水坡度和吊顶净空。"
-          reason: "同户型邻户原始结构图北厨房窗带标注 LD:180；仅作比例映射参考。"
-          survey_confirmation: "量房复核自家厨房北侧梁底、窗台及立管位置；不得据此开孔或穿梁。"
-        - id: ref_kitchen_local_beam_head
+          reference_beam_bottom_y: 2.72
+          risk: "厨房南墙梁在厨房与餐厨之间推拉门洞上方，限制厨房南带贴顶段的标高。"
+          reason: "自家图厨房南墙线上两条虚线标 LW:210 LH:180，x 7.46–10.21；梁底按板底 +2900 减 180 反算 2.72，未经现场复核。"
+          survey_confirmation: "现场量梁底离地（两端各量一次）、梁宽；复核后升级 status。不得据此开孔或穿梁。"
+        - id: ref_beam_master_bedroom_west
           status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
-          range: { x1: 9.0, x2: 9.4, z1: 1.5, z2: 2.1 }
-          reference_beam_bottom_y: 2.56
-          risk: "厨房局部梁头可能阻断北侧服务带的横向绕行。"
-          reason: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞。位置存疑（2026-10-25 梁体修正，Framework B 重算）：LH:270/LW:210 文字中心约在 (9.10,2.58)，正落虚线梁对 z2.48–2.66 上（见 ref_kitchen_dashed_beam_candidate），标签与梁对配对；本登记范围 z1.5–2.1 无画出梁线、仅为历史登记，量房定后删其一。几何与梁底暂不动，MEP 绕行注记仍引用本条。"
-          survey_confirmation: "量房拍照并测量自家梁头投影、梁底和相邻管井，重点核 z≈2.5 虚线梁对与本登记 z1.5–2.1 哪一处为真；不得据此开孔或穿梁。"
-        - id: ref_kitchen_dashed_beam_candidate
+          range: { x1: 1.12, x2: 2.6, z1: 3.86, z2: 4.27 }
+          reference_bottom_drop_m: 0.4
+          reference_beam_bottom_y: 2.5
+          risk: "主卧北侧 400 高梁限制主卧北带贴顶段与吊顶造型。"
+          reason: "自家图两条虚线标 LW:410 LH:400，x 1.12–2.60，在主卧北带、儿童房南墙线以西；梁底与业主 2026-11-27 实测主卧梁底 2.50（板底 2904）一致。"
+          survey_confirmation: "现场量梁底离地（两端各量一次）、梁宽、东西端点；复核后升级 status。不得据此开孔或穿梁。"
+        - id: ref_beam_child_south
           status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
-          range: { x1: 7.37, x2: 10.15, z1: 2.48, z2: 2.66 }
+          range: { x1: 2.6, x2: 5.63, z1: 3.86, z2: 4.06 }
+          reference_bottom_drop_m: 0.4
+          reference_beam_bottom_y: 2.5
+          risk: "儿童房南墙梁约束主卧门侧过梁窗口与主卧入口一带的贴顶走线。按现行几何，儿童房内机接口的冷媒、送回风、电源及 5 条电气路线在本梁投影内高于参考梁底 2.50，内机（中心约 x 4.40、z 3.80）是否压梁须现场确认。"
+          reason: "同一条梁的窄段：北边缘虚线延至 x≈5.63，标 LW:200 LH:400，贴儿童房南墙 w_nw_south 北侧；业主预留孔 hole_corridor_beam_far 的估值位置 (4.20,4.00) 落在本段上。"
+          survey_confirmation: "现场量梁底离地（两端各量一次）、梁宽、东端点；复核后升级 status。不得据此开孔或穿梁。"
+        - id: ref_beam_corridor_east
+          status: pending
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
+          not_for_construction: true
+          range: { x1: 7.24, x2: 7.46, z1: 4.27, z2: 5.47 }
           reference_bottom_drop_m: 0.27
-          reference_beam_bottom_y: 2.56
-          risk: "厨房虚线梁候选若为真，北侧服务带横向绕行与厨房吊顶衔接段均须避让。"
-          reason: "邻户图厨房区虚线梁对（x7.37–10.15、z2.48/2.66，长约 2.78m、两线间距约 0.18m 对上 LW:210），按 LH:270 换算梁底 2.56；LH:270/LW:210 标签中心约 z2.58 正落两线之间，标签与梁对配对；与 ref_kitchen_local_beam_head 并存候选（原登记 z1.5–2.1 无画出梁线），量房定后删其一。"
-          survey_confirmation: "量房实测该虚线梁对是否存在、梁底与截面；若确认，删除 ref_kitchen_local_beam_head 的 z1.5–2.1 登记并更新 MEP 绕行注记；不得据此开孔或穿梁。"
-        - id: ref_master_bath_local_beam_head
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
-          not_for_construction: true
-          range: { x1: 1.2, x2: 1.9, z1: 3.5, z2: 4.1 }
-          reference_beam_bottom_y: 2.41
-          risk: "主卫局部梁头可能限制冷凝水支管抬高与检修空间。"
-          reason: "邻户图 LH:420/LW:400 局部投影解读为小梁头，不是窗洞。归属存疑（2026-10-25 梁体修正，Framework B 重算）：LH:250 文字约在 (1.44,3.30)、LH:420/LW:400 文字约在 (1.44,4.52)，本登记范围 z3.5–4.1 居二者之间、两端皆不贴合，疑为两头 conflation；见并存候选 ref_master_bath_lh250_candidate（LH:250 头）与 ref_master_bath_lh420_candidate（LH:420 头）。几何与梁底暂不动，MEP 压标高注记仍引用本条。"
-          survey_confirmation: "量房拍照并测量自家梁头投影、梁底、沉箱和排水立管，两个西侧梁头（LH:250 约 z3.30 与 LH:420 约 z4.52）各量一遍再定归属；不得据此开孔或穿梁。"
-        - id: ref_master_bath_lh250_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
-          not_for_construction: true
-          range: { x1: 1.2, x2: 1.9, z1: 3.10, z2: 3.50 }
-          reference_bottom_drop_m: 0.25
-          reference_beam_bottom_y: 2.58
-          risk: "主卫 LH:250 梁头若为真，冷凝水支管抬高与检修空间按 2.58m 复核，不按 2.41m。"
-          reason: "邻户图 LH:250 文字约在 (1.44,3.30)；按 LH:250 换算梁底 2.58，与原登记 2.41 差 0.17m。本条与原条为同一足印区的两种读法（原条 z3.5–4.1 居 3.30 与 4.52 之间），不是两个独立梁头；另见 LH:420 候选 ref_master_bath_lh420_candidate。"
-          survey_confirmation: "量房实测该足印内梁头的底沉，定 2.41 还是 2.58，删错误的一条；同时核 (1.44,4.52) 附近 LH:420 梁头（见 ref_master_bath_lh420_candidate）；不得据此开孔或穿梁。"
-        - id: ref_master_bath_lh420_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
-          not_for_construction: true
-          range: { x1: 1.2, x2: 1.9, z1: 4.32, z2: 4.72 }
-          reference_bottom_drop_m: 0.42
-          reference_beam_bottom_y: 2.41
-          risk: "主卫 LH:420 梁头若为真，冷凝水支管压标高按 2.41m 复核，但位置在原登记以南，不按原登记 z3.5–4.1 避让。"
-          reason: "邻户图 LH:420/LW:400 文字约在 (1.44,4.52)，在 ref_master_bath_local_beam_head 登记范围 z3.5–4.1 以南；按 LH:420 换算梁底 2.41，与原登记底一致但位置不同——原登记疑为 LH:250（3.30）与 LH:420（4.52）两头的 conflation。本条与 LH:250 候选并存，量房定后删错误项。"
-          survey_confirmation: "量房实测 (1.44,4.52) 附近梁头是否存在、梁底与截面；与 LH:250 候选（3.30）二选一或双确认后，删错误项；不得据此开孔或穿梁。"
-        - id: ref_corridor_service_band
+          reference_beam_bottom_y: 2.63
+          risk: "走廊东口梁是主管与分支的汇集处，参考梁位偏差会影响所有入房转弯。"
+          reason: "自家图两条虚线标 LW:220 LH:270，位于客卫门墙与书房北墙之间的走廊东口；梁底按板底 2898 减 270 反算 2.63。业主实测「走廊梁近端」梁底 2.545（低 0.085m），孔位估值 (7.20,3.89) 在本段以北 0.38m——是否同一条梁待现场确认。"
+          survey_confirmation: "现场量该梁两端梁底、梁宽与南北端点，核对与业主实测 2.545 的差；复核后升级 status。不得据此开孔或穿梁。"
+      developer_reserved_holes:
+        # 开发商预留空调孔（2026-11-27 业主实拍 7 处，2026-11-27 17:02 业主点头标进模型）。
+        # 位置全部按照片推断（infer），无实测坐标，不得据此定穿点；经销商/厂家 2026-11-27 现场定位时
+        # 确认每孔对应管路。孔径约 0.10m 为照片估（白色套环外径），未实测。模型穿点
+        # （w_strip_east/w_st_north/w_nw_south/w_be_west，2.55）为设计推断值，未证实与本列孔重合。
+        # 本列只登记开发商孔，不产生 MEP 路线穿墙声明（penetration 计数不变）。
+        # 2026-11-27 自家设计走一轮：每孔加 serves_route（设计声明，infer）记对应冷媒路由——
+        # H1→refrigerant-study、H4→refrigerant-trunk、H5→refrigerant-child、H6/H7→refrigerant-master；
+        # H2 本轮设计无路由过梁（最近路由 1.26m）记 null，H3 2026-11-28 业主裁定恢复为 inferred（见本孔 note），serves_route 仍记 null（待现场定位定对应管路）。
+        # 2026-11-27 业主确认修正：照片 #5（深灰墙）实为东南卧室门梁，入户花园无预留孔
+        # （H1 改登记）；H6/H7 为主卧两垂直梁；H3 宿主墙 w_balc_east 为待拆隔断，2026-11-27 曾随墙作废（status void），
+        # 2026-11-28 业主裁定恢复为 inferred（孔确实存在，就算改门也得打，不然外机管子进不来）。登记 7 处，可用 7 处。
+        - id: hole_bedroom_se_door_beam
           status: inferred
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          room: bedroom_se
+          host: "东南卧室门梁"
+          position: null
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_bedroom_se_door_beam_20261127.jpg
+          uncertainty_m: null
           not_for_construction: true
-          range: { x1: 6.9, x2: 7.5, z1: 3.6, z2: 8.0 }
-          reference_bottom_drop_m: 0.18
-          reference_beam_bottom_y: 2.65
-          risk: "走廊服务带是主干与分支的汇集区，参考梁位偏差会影响所有入房转弯。"
-          reason: "按邻户浅梁组及现有走廊吊顶示意划定的协调带，不是自家结构定位。五条中证据最弱：无单条 LH/LW 标签，定线前不得引用本带作梁底依据。"
-          survey_confirmation: "量房沿走廊逐段测梁底、宽度、套管条件和吊顶净高；绕梁优先，不得默认穿梁。"
-        - id: ref_child_guest_bath_north_beam_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          note: "照片 #5（深灰墙）实为东南卧室门梁上的孔，2026-11-27 业主确认：不是入户花园门上方墙孔，入户花园无预留空调孔。原登记 position {x: 12.19, z: 3.00, y: 2.50} 由入户花园门 d_ent 推导，现作废，不编坐标；精确位置待经销商/厂家现场定位时确认。2026-11-27 自家设计走一轮：serves_route=refrigerant-study——东南卧室唯一进房冷媒路由（穿 w_be_west (13.37,5.9)，门头上方 y=2.6），本孔在门梁上，现场定位时核对孔位与穿点是否重合。"
+          survey_confirmation: "经销商/厂家现场定位时确认本孔对应管路与精确位置；不得据此开孔或穿梁。"
+          serves_route: refrigerant-study
+        - id: hole_kitchen_north_beam
+          status: inferred
+          room: kitchen
+          host: "厨房北梁（CW 2575 窗上方梁，梁底 2.60、板底 2.91）"
+          position: { x: 8.50, z: -0.15, y: 2.75 }
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_balcony_room_beam_20261127.jpg
+          uncertainty_m: 0.3
           not_for_construction: true
-          range: { x1: 4.4, x2: 4.8, z1: 4.43, z2: 4.83 }
-          reference_bottom_drop_m: 0.40
-          reference_beam_bottom_y: 2.43
-          risk: "儿童房/客卫北侧梁头若为真，北侧房间吊顶与服务带须避让。"
-          reason: "邻户图 LH:400/LW:200 文字约在 (4.60,4.63)，此前只在 MEP 注记提过“儿童房/客卫北候选梁约 x=4.0”，未进 reference_constraints；本条补登记，范围取文字点附近 ±0.2m 候选框。"
-          survey_confirmation: "量房实测该处梁头是否存在、梁底与截面；不得据此开孔或穿梁。"
-        - id: ref_north_window_band_ld150_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          note: "阳台那间房（厨房）梁孔，照片见梁西端附近白环；走廊照片同梁亦见（ac_hole_corridor_20261127.jpg 右上）。厨房梁底 2.60 = 冷媒主管标高 2.60，但现行设计冷媒主管最北只到 z=0.5，本孔 (8.50,-0.15) 距最近路由 1.26m，无路由过此梁——此前“主管过此梁须走孔”的说法按现行几何不成立，已更正；serves_route 记 null，待经销商/厂家现场定位时确认是否另有管路用此孔。"
+          survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔对应管路；不得据此开孔或穿梁。"
+          serves_route: null
+        - id: hole_kitchen_balcony_door_wall
+          status: inferred
+          room: kitchen
+          host: "厨房西墙阳台门上方墙（d_kit_balc 门顶墙，x=7.50）"
+          position: { x: 7.50, z: 1.88, y: 2.65 }
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_balcony_room_beam_and_wall_20261127.jpg
+          uncertainty_m: 0.3
           not_for_construction: true
-          range: { x1: 6.3, x2: 6.7, z1: 0.17, z2: 0.57 }
-          reference_bottom_drop_m: 0.15
-          reference_beam_bottom_y: 2.68
-          risk: "北侧窗带浅梁若为真，可能影响主管转入与吊顶净空。"
-          reason: "邻户图北侧窗带 LD:150 文字约在 (6.50,0.37)，此前漏登记；本条补登记，范围取文字点附近 ±0.2m 候选框。"
-          survey_confirmation: "量房实测该处窗带梁底与范围；不得据此开孔或穿梁。"
-        - id: ref_north_window_band_ld100_candidate
-          status: pending
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          note: "作废 2026-11-27（业主确认）：宿主墙 w_balc_east 为开发商仅为标记赠送面积而砌的隔断，待拆除，阳台门 d_kit_balc 并不存在；本孔随墙作废，不再定位、不再计入可用孔。厨房可用预留孔只剩 H2（hole_kitchen_north_beam）。原登记：阳台门上方墙孔，门洞 z 1.36..2.40、中心 z=1.88，孔取门顶上方 y=2.65（板底 2.91 以下）。同张照片亦见梁孔（hole_kitchen_north_beam，计一次）。serves_route=null（作废孔，无对应路由）。2026-11-28 业主裁定 B4 修正：上述作废结论作废——H3 确实存在且必须保留，就算改门也得打，不然外机管子进不来；status 由 void 恢复为 inferred，精确位置与对应管路待经销商/厂家现场定位时确认；serves_route 仍记 null。"
+          survey_confirmation: "经销商/厂家现场定位时确认本孔对应管路与精确位置；不得据此开孔或穿梁。"
+          serves_route: null
+        - id: hole_corridor_beam_near
+          status: inferred
+          room: main_corridor
+          host: "走廊梁近端（书房东墙延伸段梁，梁底 2.545、板底 2.898）"
+          position: { x: 7.20, z: 3.89, y: 2.72 }
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_corridor_20261127.jpg
+          uncertainty_m: 0.3
           not_for_construction: true
-          range: { x1: 3.5, x2: 3.9, z1: 1.28, z2: 1.68 }
-          reference_bottom_drop_m: 0.10
-          reference_beam_bottom_y: 2.73
-          risk: "北侧窗带浅梁若为真，可能影响主管转入与吊顶净空。"
-          reason: "邻户图北侧窗带 LD:100 文字约在 (3.72,1.48)，此前漏登记；本条补登记，范围取文字点附近 ±0.2m 候选框。"
-          survey_confirmation: "量房实测该处窗带梁底与范围；不得据此开孔或穿梁。"
+          note: "走廊梁孔近端：冷媒主管标高 2.60 在梁高带内（梁底 2.545 < 2.60 < 板底 2.898），主管过此梁须走孔、不得下穿吊顶。走廊照片两角度同孔（ac_hole_corridor_b_20261127.jpg），计一次。2026-11-27 自家设计走一轮：serves_route=refrigerant-trunk——冷媒主管在 (7.45,3.89) 穿走廊梁，距本孔 (7.20,3.89) 0.25m。"
+          survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔对应管路；不得据此开孔或穿梁。"
+          serves_route: refrigerant-trunk
+        - id: hole_corridor_beam_far
+          status: inferred
+          room: main_corridor
+          host: "走廊远端梁（走廊西端、主卧门侧梁）"
+          position: { x: 4.20, z: 4.00, y: 2.72 }
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_corridor_20261127.jpg
+          uncertainty_m: 0.5
+          not_for_construction: true
+          note: "走廊远端梁孔：照片远景小孔（走廊尽头开洞外见蓝楼），梁体归属未确证，位置不确定度 ±0.5m。现场定位时确认梁与管路。2026-11-27 自家设计走一轮：serves_route=refrigerant-child——儿童房冷媒支路在 (4.35,4.0) 过 z=4.0，距本孔 (4.20,4.00) 0.15m。"
+          survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔对应管路与所在梁；不得据此开孔或穿梁。"
+          serves_route: refrigerant-child
+        - id: hole_room_two_beams_a
+          status: inferred
+          room: master_bedroom
+          host: "主卧两垂直梁之一（入口门梁 / 通向主卫方向梁之一，a↔b 对应关系未确证）"
+          position: null
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_room_two_beams_20261127.jpg
+          uncertainty_m: null
+          not_for_construction: true
+          note: "2026-11-27 业主确认：本孔与 hole_room_two_beams_b 同属主卧，两垂直梁各 1 孔（一孔在主卧入口门梁上、一孔在通向主卫方向的梁上）。照片见两孔左右并列，但业主未说哪一孔对应哪道梁，a↔b 对应关系不得猜、不编坐标。现场定位时确认每孔所在梁与对应管路。2026-11-27 自家设计走一轮：serves_route=refrigerant-master——主卧唯一进房冷媒路由；a↔b 对应哪道梁未确证，两孔同指本路由，现场定位时分清。"
+          survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔所在梁与对应管路；不得据此开孔或穿梁。"
+          serves_route: refrigerant-master
+        - id: hole_room_two_beams_b
+          status: inferred
+          room: master_bedroom
+          host: "主卧两垂直梁之二（入口门梁 / 通向主卫方向梁之一，a↔b 对应关系未确证）"
+          position: null
+          diameter_m: 0.10
+          source: survey/photos/ac_hole_room_two_beams_20261127.jpg
+          uncertainty_m: null
+          not_for_construction: true
+          note: "与 hole_room_two_beams_a 同房间、同照片，主卧另一道垂直梁上的孔。两孔分属主卧入口门梁与通向主卫方向的梁，a↔b 对应关系未确证，不编坐标、不猜对应。2026-11-27 自家设计走一轮：serves_route=refrigerant-master——主卧唯一进房冷媒路由；a↔b 对应哪道梁未确证，两孔同指本路由，现场定位时分清。"
+          survey_confirmation: "经销商/厂家 2026-11-27 现场定位时确认本孔所在梁与对应管路；不得据此开孔或穿梁。"
+          serves_route: refrigerant-master
       anchors:
         - id: outdoor_a2
           status: confirmed
@@ -327,57 +372,57 @@ plans:
         - id: supply_living
           status: inferred
           system: supply_air
-          position: { x: 11.45, y: 2.65, z: 5.56 }
+          position: { x: 11.45, y: 2.65, z: 5.52 }
           mount_face: south
           length: 3.5
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 三层线语言：侧立面层南向上出风功能段，只属 71T2（ac_living，x=10.30；与 42T2 反向安装、水平送风朝南），有效段 x[9.70,13.20]（3.5m 通长风槽 matte_black，linear_slot 满长叶片无外框）。段外同面 x[7.20,9.70] 由 LD-deco-side-south 封闭装饰段同款延续（背板封闭、无风道、不得误读为共用风道）。合同附件出风名义尺寸 1000×150、通长加长 100 元/米另计；有效面积/静压/风速按 71T2 实际风量与厂家安装图核算，叶片可调避直吹，施工未冻结。；DEC-2026-10-15-C02：随新南边界z=5.55外移至中心z=5.56，保留x范围和3.5m长度；有效面积、风量和静压待厂家复核。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 三层线语言：侧立面层南向上出风功能段，只属 71T2（ac_living，x=10.30；与 42T2 反向安装、水平送风朝南），有效段 x[9.70,13.20]（3.5m 通长风槽 matte_black，linear_slot 满长叶片无外框）。段外同面 x[7.20,9.70] 由 LD-deco-side-south 封闭装饰段同款延续（背板封闭、无风道、不得误读为共用风道）。合同附件出风名义尺寸 1000×150、通长加长 100 元/米另计；有效面积/静压/风速按 71T2 实际风量与厂家安装图核算，叶片可调避直吹，施工未冻结。；DEC-2026-10-15-C02：随新南边界z=5.55外移至中心z=5.56，保留x范围和3.5m长度；有效面积、风量和静压待厂家复核。2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455（整带北移 0.095m），风口中心随之北移至 z=5.465（仍取南缘外 0.01m，侧装 0.02m 容差内）。"
         - id: return_living
           status: inferred
           system: return_air
-          position: { x: 10.95, y: 2.49, z: 4.725 }
+          position: { x: 10.95, y: 2.49, z: 4.705 }
           mount_face: bottom
           length: 1.0
           render_style: linear_slot
           finish: matte_black
-          reason: "DEC-2026-10-07-R03 历史位置 x=12.60；DEC-2026-10-18-R01/R02 历史候选 x=11.40/12.00；DEC-2026-10-19-R01 将回风行独立居中调整至 x=10.95，回风排两中心平均 x=10.30。底面后侧回风/滤网/检修一体格栅仅属 71T2，长度 1.0m，linear_slot；R03历史下出风行z=4.85，R04当前下出风/回风行z=5.125/4.725。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压、回风底回/侧回接口及检修尺寸均 site_pending；铰接回检一体，滤网及内机经格栅维护。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 历史位置 x=12.60；DEC-2026-10-18-R01/R02 历史候选 x=11.40/12.00；DEC-2026-10-19-R01 将回风行独立居中调整至 x=10.95，回风排两中心平均 x=10.30。底面后侧回风/滤网/检修一体格栅仅属 71T2，长度 1.0m，linear_slot；R03历史下出风行z=4.85，R04当前下出风/回风行z=5.125/4.725。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压、回风底回/侧回接口及检修尺寸均 site_pending；铰接回检一体，滤网及内机经格栅维护。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: supply_dining
           status: inferred
           system: supply_air
-          position: { x: 8.70, y: 2.65, z: 4.30 }
+          position: { x: 8.70, y: 2.65, z: 4.3 }
           mount_face: north
           length: 2.0
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 三层线语言：侧立面层北向上出风功能段，只属 42T2（ac_dining，x=8.00，整机旋转 180° 后水平送风朝北服务餐区），有效段 x[7.70,9.70]（2.0m 通长风槽 matte_black，linear_slot 无外框）。段外同面 x[9.70,13.40] 由 LD-deco-side-north 封闭装饰段延续（背板封闭、无风道）；西端 x[7.20,7.70] 保持与餐厅西服务带 ceiling_dining_west_band 的正交交接、不贴百叶（R18 附则正交语言不变）。合同附件出风名义 750×150、加长 100 元/米另计；有效面积/静压/风速与旋转 180° 允许性以厂家安装图为约束，叶片可调避餐桌直吹，施工未冻结。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 三层线语言：侧立面层北向上出风功能段，只属 42T2（ac_dining，x=8.00，整机旋转 180° 后水平送风朝北服务餐区），有效段 x[7.70,9.70]（2.0m 通长风槽 matte_black，linear_slot 无外框）。段外同面 x[9.70,13.37] 由 LD-deco-side-north 封闭装饰段延续（背板封闭、无风道）；西端 x[7.15,7.70] 保持与餐厅西服务带 ceiling_dining_west_band 的正交交接、不贴百叶（R18 附则正交语言不变）。合同附件出风名义 750×150、加长 100 元/米另计；有效面积/静压/风速与旋转 180° 允许性以厂家安装图为约束，叶片可调避餐桌直吹，施工未冻结。2026-11-27 量房回填：东段随客厅东墙 13.40→13.37 收至 [9.70,13.37]，西端空白随西墙 7.20→7.15 外延至 [7.15,7.70]。"
         - id: supply_living_bottom
           status: inferred
           system: supply_air
-          position: { x: 12.00, y: 2.50, z: 5.125 }
+          position: { x: 12.00, y: 2.50, z: 5.105 }
           mount_face: bottom
           length: 0.9
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 历史下出风位置与 ac_living 机身轴 x=10.30 对齐；DEC-2026-10-18-R02 历史候选 x=10.90。DEC-2026-10-19-R01 按业主纠正将下出风排独立居中，当前 x=12.00；餐厅/客厅两下出风中心平均 x=10.30，与回风排各自居中。与R03历史回风行z=4.45分列；R04当前供/回风行z=5.125/4.725，长度0.90m。段间与段端由 LD-deco-supply-* 封闭装饰段同款延续。合同附件出风名义 1000×150；有效面积/静压/风速按风量核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 历史下出风位置与 ac_living 机身轴 x=10.30 对齐；DEC-2026-10-18-R02 历史候选 x=10.90。DEC-2026-10-19-R01 按业主纠正将下出风排独立居中，当前 x=12.00；餐厅/客厅两下出风中心平均 x=10.30，与回风排各自居中。与R03历史回风行z=4.45分列；R04当前供/回风行z=5.125/4.725，长度0.90m。段间与段端由 LD-deco-supply-* 封闭装饰段同款延续。合同附件出风名义 1000×150；有效面积/静压/风速按风量核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: supply_dining_bottom
           status: inferred
           system: supply_air
-          position: { x: 8.60, y: 2.50, z: 5.125 }
+          position: { x: 8.60, y: 2.50, z: 5.105 }
           mount_face: bottom
           length: 0.9
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 三层线语言：底面前侧下出风功能段，只属 42T2（旋转 180°）双出风第二出口（历史位置与 ac_dining 机身轴 x=8.00 对齐；y=2.50 边吊底面，与客厅下出风同z=4.85轴线、等宽0.9m为R03历史；R04当前下出风行z=5.125）。DEC-2026-10-18-R02 候选 x=8.60；DEC-2026-10-19-R01 保持餐厅端子 x=8.60，并将下出风排与回风排分别居中于 x=10.30。段间与段端由 LD-deco-supply-* 封闭装饰段延续。合同附件出风名义 750×150；有效面积/静压/风速与旋转 180° 允许性按厂家图核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 三层线语言：底面前侧下出风功能段，只属 42T2（旋转 180°）双出风第二出口（历史位置与 ac_dining 机身轴 x=8.00 对齐；y=2.50 边吊底面，与客厅下出风同z=4.85轴线、等宽0.9m为R03历史；R04当前下出风行z=5.125）。DEC-2026-10-18-R02 候选 x=8.60；DEC-2026-10-19-R01 保持餐厅端子 x=8.60，并将下出风排与回风排分别居中于 x=10.30。段间与段端由 LD-deco-supply-* 封闭装饰段延续。合同附件出风名义 750×150；有效面积/静压/风速与旋转 180° 允许性按厂家图核算，施工未冻结。；DEC-2026-10-19-R02 R04 下出风行居中至 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: return_dining
           status: inferred
           system: return_air
-          position: { x: 9.65, y: 2.49, z: 4.725 }
+          position: { x: 9.65, y: 2.49, z: 4.705 }
           mount_face: bottom
           length: 0.9
           render_style: linear_slot
           finish: matte_black
-          reason: "DEC-2026-10-05-R20/DEC-2026-10-07-R03 历史位置中心 x=7.90（R20 从 7.40 东移以消除越带跨缝并避免走廊侧部分回风）；DEC-2026-10-18-R01/R02 历史候选中心 x=9.10/9.70；DEC-2026-10-19-R01 将回风行独立居中调整至 x=9.65，与客厅回风 x=10.95 的中心平均 x=10.30。当前段域 x[9.20,10.10]，西缘距冷媒主管轴 x=7.45 约 1.75m。长度 0.9m，linear_slot；与 living 回风同排同语言、同回风开口高度。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压及检修尺寸仍需工程深化；铰接回检一体。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-05-R20/DEC-2026-10-07-R03 历史位置中心 x=7.90（R20 从 7.40 东移以消除越带跨缝并避免走廊侧部分回风）；DEC-2026-10-18-R01/R02 历史候选中心 x=9.10/9.70；DEC-2026-10-19-R01 将回风行独立居中调整至 x=9.65，与客厅回风 x=10.95 的中心平均 x=10.30。当前段域 x[9.20,10.10]，西缘距冷媒主管轴 x=7.45 约 1.75m。长度 0.9m，linear_slot；与 living 回风同排同语言、同回风开口高度。历史材质：R16 标准白回风按 R03 业主指令改 matte_black，回退选项保留在原 brief。回风名义尺寸 1000×300/1300×300 的具体映射、模型高度 0.25 与名义 300mm 的差、有效面积、风量/静压及检修尺寸仍需工程深化；铰接回检一体。此位置仅为设计预演，不是施工定位。；DEC-2026-10-19-R02 R04 回风行居中至 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-side-south
           kind: decorative_louver
           status: pending
@@ -385,12 +430,12 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 8.45, y: 2.65, z: 5.56 }
+          position: { x: 8.55025, y: 2.65, z: 5.52 }
           mount_face: south
-          length: 2.5
+          length: 2.2995
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 装饰延续段（封闭）：南立面新边界 z=5.55（原z=5.20），百叶中心z=5.56 x[7.20,9.70]，与 supply_living 功能段同面、同高、同款 matte_black linear_slot，把侧立面上出风层连成整条线。背板封闭、无风道连接、不得并入任何 MEP route、不得与 71T2/42T2 共用送回风；有效通风面积由相邻功能段承担，装饰段本身不通气；长度/高度与厂家槽口规格待安装图终核，施工未冻结。；DEC-2026-10-15-C02：随新南边界z=5.55移至中心z=5.56，保留x范围和2.5m长度；此段仍是封闭装饰槽，不接风道。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 装饰延续段（封闭）：南立面新边界 z=5.55（原z=5.20），百叶中心z=5.465 x[7.15,9.70]，与 supply_living 功能段同面、同高、同款 matte_black linear_slot，把侧立面上出风层连成整条线。背板封闭、无风道连接、不得并入任何 MEP route、不得与 71T2/42T2 共用送回风；有效通风面积由相邻功能段承担，装饰段本身不通气；长度/高度与厂家槽口规格待安装图终核，施工未冻结。；DEC-2026-10-15-C02：随新南边界z=5.55移至中心z=5.56，保留x范围和2.5m长度；此段仍是封闭装饰槽，不接风道。2026-11-27 量房回填：边吊南缘 5.55→5.455，装饰段中心随之北移至 z=5.465；西端随客厅西墙 7.20→7.15 外延 0.05m，段长 2.5→2.55m、中心 x=8.425（东端 x=9.70 不动，接 supply_living）。"
         - id: LD-deco-side-north
           kind: decorative_louver
           status: pending
@@ -398,12 +443,12 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.55, y: 2.65, z: 4.30 }
+          position: { x: 11.5852, y: 2.65, z: 4.3 }
           mount_face: north
-          length: 3.7
+          length: 3.7704
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 装饰延续段（封闭）：北立面 z=4.30 上出风层 x[9.70,13.40]，与 supply_dining 功能段同面、同高、同款 matte_black linear_slot，延续餐厅侧立面整条线。背板封闭、无风道连接、不进 MEP route；西端 x[7.20,7.70] 保持与 ceiling_dining_west_band 正交交接、不贴百叶（R18 附则）。尺寸待厂家安装图终核，施工未冻结。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 装饰延续段（封闭）：北立面 z=4.30 上出风层 x[9.70,13.37]，与 supply_dining 功能段同面、同高、同款 matte_black linear_slot，延续餐厅侧立面整条线。背板封闭、无风道连接、不进 MEP route；西端 x[7.15,7.70] 保持与 ceiling_dining_west_band 正交交接、不贴百叶（R18 附则）。尺寸待厂家安装图终核，施工未冻结。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535（西端 x=9.70 不动，接 supply_dining）；西端空白随西墙 7.20→7.15 外延至 [7.15,7.70]（见 LD_DECO_INTENTIONAL_BLANKS）。"
         - id: LD-deco-supply-west
           kind: decorative_louver
           status: pending
@@ -411,13 +456,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 7.675, y: 2.50, z: 5.125 }
+          position: { x: 7.77525, y: 2.50, z: 5.105 }
           mount_face: bottom
-          length: 0.95
+          length: 0.7495
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03 历史西段 x[7.20,7.55]；DEC-2026-10-18-R02 调整为封闭装饰段 x[7.20,8.15]，承接新 supply_dining_bottom 西缘。背板封闭、无风道连接、不进 MEP route、不得误做共用送风道。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 历史西段 x[7.20,7.55]；DEC-2026-10-18-R02 调整为封闭装饰段 x[7.15,8.15]，承接新 supply_dining_bottom 西缘。背板封闭、无风道连接、不进 MEP route、不得误做共用送风道。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 0.95→1.00m、中心 x=7.65（东端 x=8.15 不动，接 supply_dining_bottom）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-supply-mid
           kind: decorative_louver
           status: pending
@@ -425,13 +470,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.30, y: 2.50, z: 5.125 }
+          position: { x: 10.30, y: 2.50, z: 5.105 }
           mount_face: bottom
           length: 2.5
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03/R02 历史中段 x[8.45,9.85]/[9.05,10.45]；DEC-2026-10-19-R01 调整为封闭装饰段 x[9.05,11.55]，填补独立居中后的两处下出风之间。两台机器送风仍独立，本段仅视觉延续。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03/R02 历史中段 x[8.45,9.85]/[9.05,10.45]；DEC-2026-10-19-R01 调整为封闭装饰段 x[9.05,11.55]，填补独立居中后的两处下出风之间。两台机器送风仍独立，本段仅视觉延续。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-supply-east
           kind: decorative_louver
           status: pending
@@ -439,13 +484,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 12.925, y: 2.50, z: 5.125 }
+          position: { x: 12.9602, y: 2.50, z: 5.105 }
           mount_face: bottom
-          length: 0.95
+          length: 1.0204
           grille_height: 0.15
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-07-R03/R02 历史东段 x[10.75,13.40]/[11.35,13.40]；DEC-2026-10-19-R01 调整为封闭装饰段 x[12.45,13.40]，自新 supply_living_bottom 东缘延续至设备带东端。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03/R02 历史东段 x[10.75,13.40]/[11.35,13.40]；DEC-2026-10-19-R01 调整为封闭装饰段 x[12.45,13.37]，自新 supply_living_bottom 东缘延续至设备带东端。背板封闭、无风道连接、不进 MEP route。；DEC-2026-10-19-R02 R04 当前下出风装饰行 z=5.125。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 0.95→0.92m、中心 x=12.91（西端 x=12.45 不动，接 supply_living_bottom）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-west
           kind: decorative_louver
           status: pending
@@ -453,13 +498,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 8.20, y: 2.49, z: 4.725 }
+          position: { x: 8.30025, y: 2.49, z: 4.705 }
           mount_face: bottom
-          length: 2.0
+          length: 1.7995
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 西段 x[7.20,9.20]，填补至新 return_dining 西缘；背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 西段 x[7.15,9.20]，填补至新 return_dining 西缘；背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅西墙 7.20→7.15，段长 2.0→2.05m、中心 x=8.175（东端 x=9.20 不动，接 return_dining）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-mid
           kind: decorative_louver
           status: pending
@@ -467,13 +512,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.275, y: 2.49, z: 4.725 }
+          position: { x: 10.275, y: 2.49, z: 4.705 }
           mount_face: bottom
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
           length: 0.35
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 中段 x[10.10,10.45]，填补两处独立居中回风功能段之间的非功能区；本段仅视觉延续。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 中段 x[10.10,10.45]，填补两处独立居中回风功能段之间的非功能区；本段仅视觉延续。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: LD-deco-return-east
           kind: decorative_louver
           status: pending
@@ -481,13 +526,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 12.425, y: 2.49, z: 4.725 }
+          position: { x: 12.4602, y: 2.49, z: 4.705 }
           mount_face: bottom
-          length: 1.95
+          length: 2.0204
           grille_height: 0.25
           finish: matte_black
           render_style: linear_slot
-          reason: "DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 东段 x[11.45,13.40]，自新 return_living 东缘延续至设备带东端。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-19-R01 装饰延续段（封闭）：R03历史底面后侧回风/检修层 z=4.45 东段 x[11.45,13.37]，自新 return_living 东缘延续至设备带东端。背板封闭、无风道连接、不开滤网/检修口。；DEC-2026-10-19-R02 R04 当前回风装饰行 z=4.725。2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 1.95→1.92m、中心 x=12.41（西端 x=11.45 不动，接 return_living）。；2026-11-28 业主裁定 B3：两排末端整体北移 0.0475m 至吊顶带新中心 4.8775（下出风行 5.125→5.0775、回风行 4.725→4.6775），只改图纸，10 个末端；探针 D 规则本身不动。"
         - id: condensate_living_candidate
           kind: condensate_drain_candidate
           status: pending
@@ -536,35 +581,35 @@ plans:
         - id: supply_master
           status: inferred
           system: supply_air
-          position: { x: 3.45, y: 2.62, z: 5.535 }
+          position: { x: 2.2654, y: 2.62, z: 5.495 }
           mount_face: south
           length: 0.6
-          reason: "主卧0.6m窄线形送风口（R9），中心轴统一至x=3.45，嵌通长假梁 ceiling_master_beam 南立面侧送朝南进睡眠区；东端x=3.75，距主卧东墙卧室侧完成面约0.39m；梁南缘 z=5.55，风口 z=5.535 距南立面 0.015m（送风口槽位嵌于梁南立面，中心线在立面内 0.015m 是沿用门头盒期南立面偏移的预演口径；出风口实际高度待 #39，几何不动）；实际长度按风量深化。2026-11-23 业主裁定门头盒改通长假梁，送风轴随机身中心西移 0.25m（3.70→3.45）。"
+          reason: "主卧0.6m窄线形送风口（R9），中心轴统一至x=3.45，嵌通长假梁 ceiling_master_beam 南立面侧送朝南进睡眠区；东端x=3.75，距主卧东墙卧室侧完成面约0.35m；梁南缘 z=5.51，风口 z=5.495 距南立面 0.015m（送风口槽位嵌于梁南立面，中心线在立面内 0.015m 是沿用门头盒期南立面偏移的预演口径；出风口实际高度待 #39，几何不动）；实际长度按风量深化。2026-11-23 业主裁定门头盒改通长假梁，送风轴随机身中心西移 0.25m（3.70→3.45）。2026-11-27 梁南缘 5.55→5.455（实测回填），风口随梁北移 0.095m（5.535→5.44），仍贴南立面。2026-12-03 业主裁定「一条吊顶横管东西」：梁南缘随走廊带/客厅设备带南缘统一至 5.51（梁整体南移 0.055m），风口按「距南立面 0.015m」同规则重算 5.44→5.495（+0.055m），仍贴南立面；x=3.45、y=2.62 不动。2026-12-04 业主裁定「贴墙边吊、从门头上方接走廊」推翻 12-03 南缘对齐：梁整体北移 0.9575m 至 z[4.0525,4.5525]，风口按同一「距南立面 0.015m」规则重算 5.495→4.5375（−0.9575m），仍贴南立面侧送。2026-12-04 追加裁定「送风口对准床尾吹」：床 mb.bed_180 rotation=270 床头贴东墙 x=4.2654、床尾在西端 x=2.2654，送风轴由 x=3.45 西移至 x=2.2654（=床西端，0.6m 风口覆盖 x[1.9654,2.5654] 正对床尾），机身 ac_master 与回风同轴西移。2026-12-04 再裁定「梁加宽到与走廊同深 1.4575m」：梁 z[4.0525,4.5525]→[4.0525,5.510]，南立面由 4.5525 移到 5.51，风口按「距南立面 0.015m」重算 4.5375→5.495（贴新南立面）；x=2.2654、y=2.62 不动。"
         - id: return_master
           status: inferred
           system: return_air
-          position: { x: 3.45, y: 2.49, z: 5.20 }
+          position: { x: 2.2654, y: 2.49, z: 4.78125 }
           mount_face: bottom
           length: 0.5
-          reason: "主卧0.5m线形回风（回检一体：铰接回风格栅兼检修口，不另设面板），中心轴与送风统一至x=3.45，底装于通长假梁底面（门口通行上方，远离床区）；东端x=3.70，距主卧东墙卧室侧完成面约0.44m；设备检修包络与家具独立，尺寸待厂家深化。2026-11-23 业主裁定门头盒改通长假梁，回风轴随机身中心西移 0.25m（3.70→3.45）。"
+          reason: "主卧0.5m线形回风（回检一体：铰接回风格栅兼检修口，不另设面板），中心轴与送风统一至x=3.45，底装于通长假梁底面（门口通行上方，远离床区）；东端x=3.70，距主卧东墙卧室侧完成面约0.40m；设备检修包络与家具独立，尺寸待厂家深化。2026-11-23 业主裁定门头盒改通长假梁，回风轴随机身中心西移 0.25m（3.70→3.45）。2026-11-27 东墙完成面随实测回填西移，东端距东墙 0.44→0.40m；回风位置不动（z=5.20 仍在梁深内）。2026-12-03 业主裁定「一条吊顶横管东西」：梁整体南移 0.055m（z[4.955,5.455]→[5.010,5.510]），回风口随机身/带心同 Δ 南移至 z=5.255（仍在梁深内、与机身 5.260 同轴）；x=3.45、y=2.49 不动。2026-12-04 业主裁定「贴墙边吊、从门头上方接走廊」推翻 12-03 南缘对齐：梁整体北移 0.9575m 至 z[4.0525,4.5525]，回风口随机身同 Δ 北移至 z=4.3025，与机身同轴（消除历史 5mm 偏移）。2026-12-04 追加裁定「送风口对准床尾吹」：回风轴随机身/送风由 x=3.45 西移至 x=2.2654（床尾 x），与机身 (2.2654,4.3025)、送风 (2.2654,4.5375) 同轴。2026-12-04 再裁定「梁加宽到与走廊同深 1.4575m」：梁 z[4.0525,4.5525]→[4.0525,5.510]，带心 4.3025→4.78125，回风随机身至带心 z=4.78125（底装于加宽后的梁底面）；x=2.2654、y=2.49 不动。"
         - id: supply_study
           status: inferred
           system: supply_air
-          position: { x: 15.1, y: 2.65, z: 6.16 }
+          position: { x: 15.1, y: 2.65, z: 4.817 }
           mount_face: south
-          reason: "客房送风口侧装于北墙边吊南立面（侧送），避南侧凸窗，尺寸待厂家深化；2026-10-05 功能互换后床位于风口南侧（z≥6.85），交付时拨百叶导叶避开床面直吹。"
+          reason: "客房送风口侧装于北墙边吊南立面（侧送），避南侧凸窗，尺寸待厂家深化；2026-10-05 功能互换后床位于风口南侧（z≥6.85），交付时拨百叶导叶避开床面直吹。2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m（南缘 6.15→4.807），风口按「距南立面 0.010m」同规则重算 6.16→4.817（−1.343m），仍贴南立面侧送；床北缘 z=6.97，风口到床净距由 0.81m 增至 2.153m，直吹风险下降；x=15.1、y=2.65 不动。"
         - id: return_study
           status: inferred
           system: return_air
-          position: { x: 15.7, y: 2.49, z: 5.85 }
+          position: { x: 15.7, y: 2.49, z: 4.507 }
           mount_face: bottom
-          reason: "客房回风口下回底装于边吊底面，回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。"
+          reason: "客房回风口下回底装于边吊底面，回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m，回风口随带心由 z=5.85 北移至 4.507（与机身 (15.1,4.507) 同轴），x=15.7、y=2.49 不动。"
         - id: supply_parent
           status: inferred
           system: supply_air
-          position: { x: 6.5, y: 2.65, z: 6.44 }
+          position: { x: 6.5, y: 2.65, z: 6.345 }
           mount_face: south
-          reason: "书房送风口侧装于北缘边吊南立面（靠走廊侧，侧送），DEC-2026-10-28-R03 酒店标准入口吊顶紧凑布局：中心 x=6.5（门口上方，与回风 return_parent 上下对齐）；百叶贴顶方向（标准设置，气流贴顶后缓降、不直吹人）；尺寸待厂家深化；z 由 6.46 改 6.44 取整，避免越 ceiling_corridor 边吊南缘 z=6.45 10mm。"
+          reason: "书房送风口侧装于北缘边吊南立面（靠走廊侧，侧送），DEC-2026-10-28-R03 酒店标准入口吊顶紧凑布局：中心 x=6.5（门口上方，与回风 return_parent 上下对齐）；百叶贴顶方向（标准设置，气流贴顶后缓降、不直吹人）；尺寸待厂家深化；z 由 6.46 改 6.44 取整，避免越 ceiling_corridor 边吊南缘 z=6.45 10mm。2026-11-27 量房回填：书房北缘边吊南缘 6.45→6.355（整带北移 0.095m），风口中心随之北移至 z=6.345（仍取南缘内 0.01m）。"
         - id: return_parent
           status: inferred
           system: return_air
@@ -574,45 +619,45 @@ plans:
         - id: supply_child
           status: inferred
           system: supply_air
-          position: { x: 3.7, y: 2.65, z: 3.69 }
+          position: { x: 3.7, y: 2.65, z: 3.9925 }
           mount_face: north
-          reason: "儿童房送风口侧装于南墙边吊北立面（靠走廊侧，朝北侧送），尺寸待厂家深化。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。儿童房送风口侧装于南墙边吊北立面（靠走廊侧，朝北侧送），尺寸待厂家深化。"
         - id: return_child
           status: inferred
           system: return_air
-          position: { x: 4.9, y: 2.49, z: 4.0 }
+          position: { x: 4.9, y: 2.49, z: 3.8025 }
           mount_face: bottom
-          reason: "儿童房回风口下回底装于南墙边吊顶底面、衣柜（x≤4.4）以东避让柜顶；回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。儿童房回风口下回底装于南墙边吊顶底面、衣柜（x≤4.4）以东避让柜顶；回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。2026-11-27 量房回填：南墙边吊由 [2.60,3.70,5.60,4.30] 北移至 [2.90,3.25,5.69,3.75]（带心 z=3.5），回风口随内机北移 0.5m 至带心 z=3.5。"
         - id: access_dining
           status: inferred
           system: access
-          position: { x: 8.00, y: 2.49, z: 4.70 }
+          position: { x: 8.00, y: 2.49, z: 4.69 }
           mount_face: bottom
           length: 0.6
           grille_height: 0.6
           serves_unit: ac_dining
-          offset: { x: 0, z: -0.05 }
-          reason: "DEC-2026-10-27-R03 餐厅内机检修口：底装于客厅北缘边吊底面，服务 ac_dining（42T2，机身 8.00, 4.75）；回风 return_dining 在机身东 1.65m 外够不到机身，故另设面板（不沿用回检一体口径）。暂定 600×600，中心 z=4.70（机身中心 4.75 北移 0.05——2026-11-08 S2 改字不改值：Δz=4.70−4.75=−0.05 为北，原「南移」与 +z=南 约定冲突，为避让 supply_dining_bottom 北缘 z=5.05、留 0.05 缝）；结构化 offset (0,−0.05) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆。"
+          offset: { x: 0, z: -0.06 }
+          reason: "2026-11-30 阶段 2 几何重标（B2）：该口原 z=4.70（offset 0,-0.05）与新回风行 z=4.705 相差 0.005m，落进 LD-deco 行分组容差内且 x 段 [7.70,8.30] 落入 LD-deco-return-west [7.4005,9.20] 段内——为让本口独占一行、不与装饰段相压，z 改 4.69、offset 改 (0,-0.06)（保持 offset == position − 宿主 position 恒等）。⚠️存在早期就有的实附加问题：本口 0.6×0.6 面板（z 4.39..4.99）与 LD-deco-return-west 槽（z=4.705）在 x 上相叠，即装饰槽会覆盖检修口——2026-12-03 业主裁定：移检修口、保留装饰槽（保住餐区一圈装饰百叶连续性）；检修口具体新位待风口/检修深化按可及性落定（不发明坐标），本轮 position 维持预演值。DEC-2026-10-27-R03 餐厅内机检修口：底装于客厅北缘边吊底面，服务 ac_dining（42T2，机身 8.00, 4.75）；回风 return_dining 在机身东 1.65m 外够不到机身，故另设面板（不沿用回检一体口径）。暂定 600×600，中心 z=4.70（机身中心 4.75 北移 0.05——2026-11-08 S2 改字不改值：Δz=4.70−4.75=−0.05 为北，原「南移」与 +z=南 约定冲突，为避让 supply_dining_bottom 北缘 z=5.05、留 0.05 缝）；结构化 offset (0,−0.05) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆。"
         - id: access_study
           status: inferred
           system: access
-          position: { x: 15.05, y: 2.49, z: 5.85 }
+          position: { x: 15.05, y: 2.49, z: 4.507 }
           mount_face: bottom
           length: 0.6
           grille_height: 0.6
           serves_unit: ac_study
           offset: { x: -0.05, z: 0 }
-          reason: "DEC-2026-10-27-R03 客房内机检修口：底装于客房北墙边吊底面，服务 ac_study（28T2，机身 15.1, 5.85）；回风 return_study 在机身东 0.60m 外经风管连接够不到机身，故另设面板。暂定 600×600，中心 x=15.05（机身中心 15.1 西移 0.05，为避让 return_study 西缘 x=15.40、留 0.05 缝）；结构化 offset (−0.05,0) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆；补前确认下方无柜体遮挡。"
+          reason: "DEC-2026-10-27-R03 客房内机检修口：底装于客房北墙边吊底面，服务 ac_study（28T2，机身 15.1, 5.85）；回风 return_study 在机身东 0.60m 外经风管连接够不到机身，故另设面板。暂定 600×600，中心 x=15.05（机身中心 15.1 西移 0.05，为避让 return_study 西缘 x=15.40、留 0.05 缝）；结构化 offset (−0.05,0) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆；补前确认下方无柜体遮挡。2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m，检修口随机身同 Δ 至 (15.05,4.507)，offset (−0.05,0) 恒等仍成立（新机身 (15.1,4.507)）；下方 1.8m 衣柜顶 2.50m 抵吊底 2.50m，检修口位于衣柜上方吊顶内、卡扣可拆卸不受柜体遮挡（柜顶即吊底），仍须现场确认检修可达性。"
         - id: access_child
           status: inferred
           system: access
-          position: { x: 4.25, y: 2.49, z: 4.0 }
+          position: { x: 4.25, y: 2.49, z: 3.8025 }
           mount_face: bottom
           length: 0.6
           grille_height: 0.6
           serves_unit: ac_child
           offset: { x: -0.15, z: 0 }
-          reason: "DEC-2026-10-27-R03 儿童房内机检修口：底装于儿童房南墙边吊底面，服务 ac_child（28T2，机身 4.4, 4.0）；回风 return_child 在机身东 0.50m 外经风管连接够不到机身，故另设面板。暂定 600×600，中心 x=4.25（机身中心 4.4 西移 0.15，为避让 return_child 西缘 x=4.60、留 0.05 缝，仍覆盖机身西段）；结构化 offset (−0.15,0) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆。补前确认：机身 x=4.4 正处衣柜东缘，若实机压在衣柜上方则底口改侧口或移位（本 PR 先按底口建，待确认项，不静默定案）。"
+          reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-27-R03 儿童房内机检修口：底装于儿童房南墙边吊底面，服务 ac_child（28T2，机身 4.4, 3.5）；回风 return_child 在机身东 0.50m 外经风管连接够不到机身，故另设面板。暂定 600×600，中心 x=4.25（机身中心 4.4 西移 0.15，为避让 return_child 西缘 x=4.60、留 0.05 缝，仍覆盖机身西段）；结构化 offset (−0.15,0) 即此关系（业主裁定一 2026-11-08，validate 断言 offset == position − 机身 position，坐标真值仍只有 position 一份）；尺寸待厂家安装图终核、只许放大不许缩小；卡扣可拆卸、与吊顶同材质同漆。补前确认：机身 x=4.4 正处衣柜东缘，若实机压在衣柜上方则底口改侧口或移位（本 PR 先按底口建，待确认项，不静默定案）。2026-11-27 量房回填：南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m 至带心 z=3.5，offset (−0.15,0) 不变（机身与检修口同移）。"
       routes:
         - id: refrigerant_trunk
           status: inferred
@@ -620,8 +665,8 @@ plans:
           from: outdoor_a2
           to: indoor_living
           via: [bend_corridor]
-          constraint_refs: [ref_kitchen_north_ld180, ref_kitchen_local_beam_head, ref_corridor_service_band]
-          reason: "冷媒主管仅为协调示意；北厨房与走廊参考梁位按绕梁优先，管径、分歧、套管和实际走向待自家量房及厂家深化，不得默认穿梁或开孔。"
+          constraint_refs: [ref_beam_kitchen_north, ref_beam_corridor_east]
+          reason: "冷媒主管仅为协调示意；2026-12-02 起点改新外机东侧接管点，穿 w_kit_west 后沿 x=7.45 南下。实际配管规格：室外 φ19×1.0/φ9.52×0.8，71/80 室内侧 φ16×1.0/φ9.52×0.8；diameter=0.032m 仅为协调包络，不是实管径。北厨房梁与走廊东口梁的参考梁位按绕梁优先，分歧、套管和实际走向待现场复核及厂家深化，不得默认穿梁或开孔。"
         - id: power_living_route
           status: confirmed
           system: power
@@ -633,7 +678,7 @@ plans:
           from: bend_corridor
           to: indoor_dining
           via: [branch_dining]
-          constraint_refs: [ref_corridor_service_band]
+          constraint_refs: [ref_beam_corridor_east]
           reason: "对应 MEP refrigerant-dining：按已登记的 bend_corridor 至餐厅内机协调支路表达；坐标沿用既有 MEP 节点与 ceiling.ac_dining，机身接口、分歧、套管、梁位及实际配管待厂家图与量房复核，施工未冻结。"
         - id: power_dining_route
           status: inferred
@@ -647,32 +692,32 @@ plans:
           from: bend_corridor
           to: indoor_master
           via: [branch_master]
-          constraint_refs: [ref_corridor_service_band, ref_south_window_band_ld100]
-          reason: "主卧冷媒支路仅为协调示意，走廊服务带和南侧窗带参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
+          constraint_refs: [ref_beam_corridor_east]
+          reason: "主卧冷媒支路仅为协调示意，走廊东口梁参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
         - id: refrigerant_study_branch
           status: inferred
           system: refrigerant
           from: bend_corridor
           to: indoor_study
           via: [branch_study]
-          constraint_refs: [ref_corridor_service_band, ref_south_window_band_ld100]
-          reason: "客房冷媒支路仅为协调示意，走廊服务带和南侧窗带参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
+          constraint_refs: [ref_beam_corridor_east]
+          reason: "客房冷媒支路仅为协调示意，走廊东口梁参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
         - id: refrigerant_parent_branch
           status: inferred
           system: refrigerant
           from: bend_corridor
           to: indoor_parent
           via: [branch_parent]
-          constraint_refs: [ref_corridor_service_band, ref_south_window_band_ld100]
-          reason: "客房冷媒支路仅为协调示意，走廊服务带和南侧窗带参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
+          constraint_refs: [ref_beam_corridor_east]
+          reason: "客房冷媒支路仅为协调示意，走廊东口梁参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
         - id: refrigerant_child_branch
           status: inferred
           system: refrigerant
           from: bend_corridor
           to: indoor_child
           via: [branch_child]
-          constraint_refs: [ref_corridor_service_band]
-          reason: "儿童房冷媒支路仅为协调示意，走廊服务带参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
+          constraint_refs: [ref_beam_child_south]
+          reason: "儿童房冷媒支路仅为协调示意，儿童房南墙梁（ref_beam_child_south）参考梁位绕行优先；分歧、管径、套管待量房及厂家深化，不得默认穿梁或开孔。"
         - id: power_master_route
           status: confirmed
           system: power
@@ -733,29 +778,25 @@ plans:
           system: condensate
           from: indoor_master
           to: condensate_master_candidate
-          constraint_refs: [ref_master_bath_local_beam_head]
-          reason: "已失效留档、不参与现行路由（status 保持 pending：schema 只有 confirmed|inferred|pending，升 inferred 会把作废折线说成现行）。出口坐标已改到新机位 (3.45,5.30)，本条折线仍是 2026-11-14 全带泵重画前、经已删延伸空调盒（原门头盒）的旧路由：沿 (4.10,4.62)→(2.925,4.62) 西行，该段在新梁北缘 z=5.05 以北，现作废，不得进入算量。留档折线其余点：柜内转至管心 x=2.50（w_mbath_east 西完成面 x≈2.54 外留约40mm，不穿墙），沿墙侧下行至 (2.50,3.10)，临近 w_mbath_south 向西短折至 x=2.30，并在 (2.30,2.86) 穿越该墙（避开 d_mbath 洞口 x[1.15,1.95] 与东端 T 墙角 x=2.60），进入原 ceiling_master_bath 后折至候选点上方 (2.00,2.50)，最后竖直下引到 (2.00,0.10,2.50)。替代路由待 #39 与量房后定；本条不提供新路径坐标。MEP 侧 condensate-master 是另行已改到梁上、仍为 pending 的候选，不是本条。"
+          reason: "已失效留档、不参与现行路由（status 保持 pending：schema 只有 confirmed|inferred|pending，升 inferred 会把作废折线说成现行）。2026-12-06 邻户图退役：原引用的参考梁约束 ref_master_bath_local_beam_head 已删；自家图上该处是 ref_beam_master_bedroom_west（x 1.12–2.60、z 3.86–4.27），本留档折线在 x=2.50 处穿过其投影，因不参与现行路由不再挂约束。出口坐标已改到新机位 (3.45,5.30)，本条折线仍是 2026-11-14 全带泵重画前、经已删延伸空调盒（原门头盒）的旧路由：沿 (4.10,4.62)→(2.925,4.62) 西行，该段在新梁北缘 z=5.05 以北，现作废，不得进入算量。留档折线其余点：柜内转至管心 x=2.50（w_mbath_east 西完成面 x≈2.54 外留约40mm，不穿墙），沿墙侧下行至 (2.50,3.10)，临近 w_mbath_south 向西短折至 x=2.30，并在 (2.30,2.86) 穿越该墙（避开 d_mbath 洞口 x[1.15,1.95] 与东端 T 墙角 x=2.60），进入原 ceiling_master_bath 后折至候选点上方 (2.00,2.50)，最后竖直下引到 (2.00,0.10,2.50)。替代路由待 #39 与量房后定；本条不提供新路径坐标。MEP 侧 condensate-master 是另行已改到梁上、仍为 pending 的候选，不是本条。"
         - id: condensate_study_candidate_route
           status: pending
           system: condensate
           from: indoor_study
           to: condensate_study_candidate
-          constraint_refs: [ref_south_window_band_ld100]
-          reason: "冷凝水坡度、存水弯和立管接点待现场确认；南侧参考窗带梁位绕行优先，不得默认穿梁、开孔或接入现有地漏。"
+          reason: "冷凝水坡度、存水弯和立管接点待现场确认；不得默认穿梁、开孔或接入现有地漏。"
         - id: condensate_parent_candidate_route
           status: pending
           system: condensate
           from: indoor_parent
           to: condensate_parent_candidate
-          constraint_refs: [ref_south_window_band_ld100]
-          reason: "冷凝水坡度、存水弯和立管接点待现场确认；南侧参考窗带梁位绕行优先，不得默认穿梁、开孔或接入现有地漏。"
+          reason: "冷凝水坡度、存水弯和立管接点待现场确认；不得默认穿梁、开孔或接入现有地漏。"
         - id: condensate_child_candidate_route
           status: pending
           system: condensate
           from: indoor_child
           to: condensate_child_candidate
-          constraint_refs: [ref_corridor_service_band]
-          reason: "冷凝水坡度、存水弯和立管接点待现场确认；走廊服务带参考梁位绕行优先，不得默认穿梁、开孔或接入现有地漏。"
+          reason: "冷凝水坡度、存水弯和立管接点待现场确认；绕梁优先，不得默认穿梁、开孔或接入现有地漏。"
         - id: supply_living_route
           status: inferred
           system: supply_air

@@ -25,6 +25,8 @@
 
 | 末改 | 文件 | 本次改动性质 |
 |---|---|---|
+| 2026-12-05 | `docs/design-iterations/bay-window-lighting-20261205/` | 厨房/主卧/主卫上飘窗补光：厨房 4 主灯+2 洗切补光，主卧 L 形 4 盏氛围灯，主卫 2 干区+1 西北转角晾晒灯；智能分控与 MEP/回路同步落盘 |
+| 2026-12-04 | `config/model/envelope/ceiling.yaml` | 玄关吊顶补断口拉平到入户脚块柱线 x=10.9855（`ceiling_entry_foyer` 西缘 11.6054→10.9855，净 2.70361→4.0128㎡），连成连续 2.50m 平顶；轮次见 `docs/design-iterations/entry-ceiling-flush-to-column-20261204/` |
 | 2026-11-10 | `docs/schedule-coordination-design.md` | 新建：issue #202 切片 A 设计记录（角色协调与动态施工排程——事实归属/四条时间线/最小排程算法/三面板/PR 切片 S0-S4） |
 | 2026-11-04 | `docs/self-install-approval-design.md` | 登记 issue #65 落地：点位来源 select.all 展开（残留 P2-6 关闭），PKG-040 得 137 个水电点位 |
 | 2026-11-02 | `docs/self-install-approval-design.md` | 自装交互审批设计稿迁入 docs/（v1 口径定稿、v2 新增为提案待拍板） |
@@ -53,7 +55,7 @@
 | 目录 | 内容 | 性质 |
 |---|---|---|
 | `decisions/` | 已退场（原 20 文件：18 个主题文件 + 1 个归档分册 + README，292 条 DEC；2026-11-09 S3 整份删除） | **不再存在**。追溯：编号见 `config/decision-knowledge.yaml` 的 `retired` 段；原文 `git show 8abfbe3b:docs/decisions/<file>.md`（墓碑见本文件「退场墓碑」节） |
-| `design-iterations/` | 46 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
+| `design-iterations/` | 66 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
 | `standards/` | 1 个 md | 起夜路径照明标准 |
 | `hvac/` | 6 个 md | 暖通专题。2026-10-20 从根目录迁出，消除「一眼过去全是 hvac」的平铺噪声 |
 
@@ -91,7 +93,7 @@
 
 | 文档 | 现行路径 | 角色 | 状态 |
 |---|---|---|---|
-| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与邻户梁参考出处，保留正文 |
+| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与梁参考出处，保留正文 |
 | `hvac-vendor-confirmation-sheet.md` | `docs/hvac/hvac-vendor-confirmation-sheet.md` | 厂家上门一页纸：A 已定事实 / B 待答问题 / C 不接受答案 / D 必带纸面 | 现役操作工具；`config/facts.yaml` 登记为汇总视图，不是第二份数字真相 |
 
 ### C. 带日期的分析快照（5 个）——日期是快照标记，不是临时标记

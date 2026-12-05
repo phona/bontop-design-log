@@ -94,7 +94,7 @@ include_terminal_drop: true
 # 竖向下引实际只贡献 1.35m——因为已画线端点以顶面设备为主（空调插座 2.5m、灯具 2.7~2.8m、箱体 1.65m）。
 # 低装插座/开关没有路由，其下引段随该点位一起落在 unroutedPoints，不进采购量。
 # 因此本开关不是"修正大缺口"，而是让两类点位口径一致：谁的下引都不漏、也不重。
-trunk_note: '强电主干承载全部 20 回路，线径取决于 #45 进线相数/需用系数裁定；裁定前不进数'
+trunk_note: '强电主干承载全部 22 回路，线径取决于 #45 进线相数/需用系数裁定；裁定前不进数'
 
 # 配电箱模数：modules = circuits + main_switch_poles + spd_modules，再按 spare_ratio 向上取整
 panel:
@@ -135,6 +135,7 @@ declared_devices:
 non_mep_items:
   - { id: gas_meter_kitchen, reason: '燃气表与燃气管道由燃气公司施工（COST-040-09 单独结算）' }
   - { id: duct_kitchen_exhaust, reason: '开发商既有烟道；公共烟道止回阀属橱柜/烟机安装边界' }
+  - { id: pump_booster_reserve, reason: '全屋增压泵仅预留（pump_reserve 柜内线框包络），未激活前不进算量/覆盖度；触发条件=实测入户动压低于 0.15MPa 或双卫同时开水流明显变小，触发时移除本排除并补管路与独立回路（泵功率待 SKU 定）' }
 
 # 口径等级：estimated_from_routes = 路由与点位均为 inferred/proposed；measured_after_survey = 量房后
 status_rule: '任何 covered_layers 内 physical route 的 construction_status 仍为 pending → estimated_from_routes'
@@ -145,36 +146,43 @@ status_rule: '任何 covered_layers 内 physical route 的 construction_status �
 # mixed = 两根物理管（热 + 冷），由 pipeKeysForWater 自动拆成 mixed/dn 与 cold/dn 两个桶。
 pipe_route_segments:
   # —— 已画的末端支路（physical）——
-  water-master-bath:                [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 4, water_temp: cold, water_dn: 20}]  # 2026-11-16 MEP gap-2：末段斜线拆为 z-run 后折线为 5 点（0–4），冷水段延至下标 4
-  water-guest-bath:                 [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 7, water_temp: cold, water_dn: 20}]  # DEC-2026-10-17-R13：末端立管加正交就位角点后折线为 8 点（0–7）
-  water-balcony:                    [{from_index: 0, to_index: 4, water_temp: mixed, water_dn: 20}]  # DEC-2026-10-08-W02：插入 0.08m 端点就位 jog via 后折线为 5 点（0–4）
+  water-master-bath:                [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
+  water-guest-bath:                 [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
+  water-balcony:                    [{from_index: 0, to_index: 5, water_temp: mixed, water_dn: 20}]  # 2026-12-03 热水器迁西墙：西行穿 w_kit_west→阳台侧南行→西行到洗衣机→竖直到 h0.80，折线6点（0–5）
+  water-balcony-basin:              [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 20}]  # 2026-12-05 迭代 balcony-basin：西行穿 w_kit_west→阳台侧 x=7.20 南行→西行南折到龙头→竖直到 h1.05，折线7点（0–6）；只画冷水单管，热水支管自同轴热水干管三通接入、未画线不进量
   water-kitchen-requirement:        [{from_index: 0, to_index: 3, water_temp: mixed, water_dn: 20}]
-  water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 1, water_temp: cold, water_dn: 20}]
-  drain-balcony:                    [{from_index: 0, to_index: 1, drain_dn: 50}]
-  drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]
-  drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]
-  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 1, drain_dn: 50}]
-  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 1, drain_dn: 50}]
+  water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 20}]
+  drain-balcony:                    [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-12-02 洗烘南移：折线3点（0–2）
+  drain-balcony-basin-to-riser:     [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-12-05 迭代 balcony-basin：墙排点南行穿 w_balc_south 中线→东行接客卫立管，折线4点（0–3）；整段 DN50 接 de110 立管
+  drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 5, drain_dn: 50}]  # 2026-12-03 台盆南移后改四段正交折线（0–5）；整段 DN50 接 de110 立管
+  drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-03 台盆移东墙：27mm东行→北行→端点跟随，折线5点（0–4）；整段 DN50
+  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：台盆/洗碗机随厨房北带北移约 1.165m，折线由 2 点（0–1）变 3 点（0–2）；整段 DN50 覆盖到下标 2
+  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：同上，折线 3 点（0–2）；整段 DN50 覆盖到下标 2
+  # 2026-12-01 Grok blocking 修复：机器人泊位上下水随厨房北带重标。
+  # 进水支路折线 4 点（0–3）、冷水 DN20；排水折线 6 点（0–5）、整段 DN50
+  # （含水槽三通与 x=10.5 南向共段）。
+  water-robot-dock-supply:          [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 20}]
+  drain-robot-dock-to-riser:        [{from_index: 0, to_index: 5, drain_dn: 50}]
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
-  water-entry-valve-requirement:      [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 25}]
-  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 25}]
+  water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）
+  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 热水器迁西墙：北行至 z=-0.965→西行到家具锚，折线4点（0–3）
   water-hot-water-mbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
-  water-hot-water-gbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
-  water-water-heater-recirc-requirement: [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
+  water-hot-water-gbath-requirement:  [{from_index: 0, to_index: 4, water_temp: hot, water_dn: 25}]  # 2026-12-03 台盆移东墙：东行→南行→西行→竖直，折线5点（0–4）
+  water-water-heater-recirc-requirement: [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]  # 2026-12-03 回水起点段：淋浴北行至 z=1.15，折线3点（0–2）
   drain-kitchen-requirement:          [{from_index: 0, to_index: 3, drain_dn: 50}]
   # —— v1 估算干管（2026-10-07 新增，uncertainty ±0.3m，量房实测后改写）——
-  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 3, water_temp: hot, water_dn: 25}]
+  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 8, water_temp: hot, water_dn: 25}]  # 2026-12-03 西墙锚重画：西行→南行→西行→北上→西穿→南行到花洒→竖直，折线9点（0–8）
   water-v1-entry-to-mbath-cold:  [{from_index: 0, to_index: 4, water_temp: cold, water_dn: 25}]
-  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 3, water_temp: hot, water_dn: 20}]
+  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 6, water_temp: hot, water_dn: 20}]  # 2026-12-03 与主卫共段后东行/北行到花洒→竖直，折线7点（0–6）
   water-v1-entry-to-gbath-cold:  [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 20}]
-  water-v1-recirc-loop:          [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 20}]
+  water-v1-recirc-loop:          [{from_index: 0, to_index: 7, water_temp: hot, water_dn: 20}]  # 2026-12-03 西墙锚重画：淋浴→z1.15→x2.85→z2.60→x7.20→热水器，折线8点（0–7）
   drain-mbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]
   # DEC-2026-10-23-R03 客卫沉箱二次排水需求路线：与主卫同口径，整段 DN50。
   drain-gbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]
   # DEC-2026-10-08-W01 新增 2 条（端点均为点位 id，但规格需显式声明：
   # 净水器支路只走冷水、阳台地漏支管 de50 而入流立管 de110，端点规格不一致，禁止按首端点扩散）
-  water-purifier-branch:           [{from_index: 0, to_index: 1, water_temp: cold, water_dn: 20}]
+  water-purifier-branch:           [{from_index: 0, to_index: 4, water_temp: cold, water_dn: 20}]  # 2026-12-03 水槽西迁：先下引 h0.30→东行到 RO→北行到位，折线5点（0–4）
   drain-balcony-floor-to-riser:    [{from_index: 0, to_index: 1, drain_dn: 50}]
   # DEC-2026-10-08-W03 两卫 4 处地漏支路：点位 drain_dn 50 → 立管 drain_dn 110，端点规格不一致，
   # 显式声明支管口径 de50（接入立管的分歧/水封做法待量房）。

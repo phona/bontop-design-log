@@ -22,20 +22,33 @@ import { load as parseYaml } from 'js-yaml';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { parseElectricalPoints, parseElectricalTopology, parsePlumbingPoints, PlumbingPointSchema } from '../../shared/project-render-facts-schema.js';
 import {
+  POINT_FIXTURE_HALF_THICKNESS,
+  POINT_WALL_GAP,
   pointPlacementIndex,
   pointWallIndexFromElements,
   resolvePointPlacement,
   resolvePointPlacementInWalls,
-  THIN_PLATE_FACE_OFFSET,
   type PointMountHost,
   type PointPlacementInput,
   type PointWall,
   type PointWallSegment,
 } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
-import { WALL_THICKNESS } from '../../shared/furniture-placement.js';
+import { faceDistance, wallFaces } from '../../shared/wall-faces.js';
 import type { PlacementItem } from '../../shared/furniture-placement.js';
 import type { ElectricalPoint, PlumbingPoint, VertexLayoutYaml } from '../../shared/types.js';
+
+/**
+ * 薄板惯例偏移（2026-11-29 阶段 1 按墙解算）：模型线到该面距离 + 墙缝 + 半件厚。
+ * 旧模块级常量 THIN_PLATE_FACE_OFFSET 已随全局 WALL_THICKNESS 废除——构造式只剩这里
+ * 与生产消费点（InfrastructureBuilder / project-dxf）各写一遍的 faceDistance 组合式。
+ */
+function thinPlateOffset(wall: PointWall, side: 'north' | 'south' | 'east' | 'west'): number {
+  const segments = wall.segments;
+  const dx = Math.abs(segments[0].x2 - segments[0].x1);
+  const dz = Math.abs(segments[0].z2 - segments[0].z1);
+  return faceDistance(wall, side, dx < 1e-6 ? 'ns' : 'ew') + POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS;
+}
 
 const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf-8')) as VertexLayoutYaml);
 const electrical = parseElectricalPoints(readFileSync('config/electrical.yaml', 'utf-8'));
@@ -54,7 +67,7 @@ const topology = parseElectricalTopology(readFileSync('config/electrical-topolog
 
 describe('point placement resolver (issue #98 S1/S2/S3)', () => {
   it('resolves along from the wall start vertex along the polyline (same origin as furniture placement)', () => {
-    const wall: PointWall = { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' };
+    const wall: PointWall = { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 };
     const walls = new Map<string, PointWall>([['wall', wall]]);
     // 起算点 = 墙段起点顶点 (2,-1)：along=1.5 → (2, 0.5)
     const { placement } = resolvePointPlacementInWalls({ id: 'p', wall: 'wall', wall_side: 'west', along: 1.5 }, walls);
@@ -66,8 +79,20 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
     assert.equal(placement.z, 0.5);
   });
 
+  it('uses declared length as the mount-host width for continuous cabinet runs', () => {
+    const host = mountHosts.get('kitchen.cabinet_run_north_east');
+    assert.equal(host?.width, 1.68, 'length 型柜体的 mount 宿主宽必须取声明 length');
+    const point = electrical.find((item) => item.id === 'sock_kitchen_dishwasher');
+    assert.ok(point);
+    const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts);
+    assert.equal(diagnostic, undefined);
+    assert.ok(placement && placement.kind === 'mount');
+    assert.equal(placement.furnitureId, 'kitchen.cabinet_run_north_east');
+    assert.equal(placement.face, 'west');
+  });
+
   it('offsets the resolved point by face_offset away from the finished face', () => {
-    const walls = new Map<string, PointWall>([['wall', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline' }]]);
+    const walls = new Map<string, PointWall>([['wall', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 }]]);
     const { placement } = resolvePointPlacementInWalls({ id: 'p', wall: 'wall', wall_side: 'south', along: 5, face_offset: 0.04 }, walls);
     assert.ok(placement && placement.kind === 'wall');
     // 南脸 = +z：完成面 0.06（口径 A WALL_THICKNESS/2；S2 起不再叠加漆面渲染缝 0.008）+ face_offset 0.04
@@ -77,7 +102,7 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
 
   it('returns a diagnostic instead of clamping when along overruns the wall span', () => {
     // sock_weakbox 242mm 事故的机制根源就是「投影超段就悄悄钳到端点」；现在必须 fail-closed。
-    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 10.8, z1: 0, x2: 10.8, z2: 3 }], line_datum: 'centerline' }]]);
+    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 10.8, z1: 0, x2: 10.8, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]);
     const { placement, diagnostic } = resolvePointPlacementInWalls({ id: 'sock_weakbox', wall: 'w', wall_side: 'west', along: 3.23 }, walls);
     assert.equal(placement, null);
     assert.match(diagnostic ?? '', /along=3\.230 越出墙段/);
@@ -85,21 +110,24 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
   });
 
   it('rejects a wall point without along (x/z is an assertion field, not a placement source)', () => {
-    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline' }]]);
+    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 }]]);
     const { placement, diagnostic } = resolvePointPlacementInWalls({ id: 'p', wall: 'w', wall_side: 'south', x: 5, z: 0 }, walls);
     assert.equal(placement, null);
     assert.match(diagnostic ?? '', /wall \+ along 齐备/);
   });
 
   it('requires an explicit line_datum for the finished-face offset (no silent default)', () => {
-    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }] }]]);
+    // 夹具只缺 line_datum（thickness 已声明）——隔离「线别缺声明」这一种失败。
+    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], thickness: 0.12 }]]);
     const { placement, diagnostic } = resolvePointPlacementInWalls({ id: 'p', wall: 'w', wall_side: 'south', along: 5 }, walls);
     assert.equal(placement, null);
-    assert.match(diagnostic ?? '', /未声明 line_datum/);
+    // 2026-11-29 阶段 1：诊断文案改为 shared/wall-faces.ts 的按墙解算措辞（带墙 id + 原因），
+    // 语义不变——缺 line_datum 即失败，不设默认值。
+    assert.match(diagnostic ?? '', /缺 line_datum 声明/);
   });
 
   it('keeps the four placement sources mutually exclusive', () => {
-    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline' }]]);
+    const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 }]]);
     assert.match(resolvePointPlacementInWalls({ id: 'p', wall: 'w', wall_side: 'south', along: 5, absolute: true }, walls).diagnostic ?? '', /定位来源必须唯一/);
     assert.match(resolvePointPlacementInWalls({ id: 'p', wall: 'w', wall_side: 'south', along: 5, mount: { furniture_id: 'f', face: 'east', along: 0.5 } }, walls).diagnostic ?? '', /mount 与/);
     assert.match(resolvePointPlacementInWalls({ id: 'p', anchor: { source: 'hvac', id: 'a' }, x: 1, z: 1 }, walls).diagnostic ?? '', /anchor 定位解析未实现/);
@@ -113,13 +141,17 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
 
   it('exposes the thin-plate convention shared by 3D rendering and DXF export', () => {
     // 业主 2026-11-07 裁定「DXF 迁就 3D 投影」：datum + 0.075 是投影真值。
-    assert.ok(Math.abs(THIN_PLATE_FACE_OFFSET - 0.075) < 1e-12);
+    // 2026-11-29 阶段 1 按墙解算：0.075 = faceDistance(宿主墙, 安装面, 轴向) + 墙缝 + 半件厚
+    // （旧模块级常量 THIN_PLATE_FACE_OFFSET 已废；解析 + faceDistance 构造 == 声明基准）。
+    const wall: PointWall = { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 };
+    assert.ok(Math.abs(thinPlateOffset(wall, 'south') - 0.075) < 1e-12);
+    assert.ok(Math.abs(thinPlateOffset(wall, 'north') - 0.075) < 1e-12);
   });
 });
 
 describe('along_host derived position (PR #260 fix round 2, Codex major)', () => {
   // 横墙 (0,0)→(10,0)，北脸 = -z：宿主 along 5 → datum (5, 0)，落位 (5, -0.06)。
-  const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline' }]]);
+  const walls = new Map<string, PointWall>([['w', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 }]]);
   const host: PointPlacementInput = { id: 'shower', wall: 'w', wall_side: 'north', along: 5 };
   const inlet: PointPlacementInput = { id: 'inlet', along_host: { id: 'shower', offset: -0.15 }, wall_side: 'north' };
   const siblings = new Map<string, PointPlacementInput>([['shower', host], ['inlet', inlet]]);
@@ -283,20 +315,36 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       if (!point.wall && !point.along_host) continue;
       const { placement } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
       assert.ok(placement && placement.kind === 'wall', `${point.id}: 解算失败`);
+      // 薄板惯例偏移按墙解算（2026-11-29 阶段 1）：faceDistance（宿主墙声明）+ 墙缝 + 半件厚，
+      // 阶段 1 全墙 centerline 下 = 0.075，与旧 THIN_PLATE_FACE_OFFSET 常量逐值相同。
+      const hostWall = pointWalls.get(placement.wallId)!;
+      const thinOffset = thinPlateOffset(hostWall, placement.wallSide);
       const rendered = {
-        x: placement.datum.x + placement.normal.x * THIN_PLATE_FACE_OFFSET,
-        z: placement.datum.z + placement.normal.z * THIN_PLATE_FACE_OFFSET,
+        x: placement.datum.x + placement.normal.x * thinOffset,
+        z: placement.datum.z + placement.normal.z * thinOffset,
       };
-      // 渲染位置必须离开墙身（不再画在 120mm 墙体中心线上）
+      // 渲染位置必须离开墙身（不再画在墙体中心线上）
       const wall = pointWalls.get(placement.wallId)!;
       const segment: PointWallSegment = wall.segments[0];
       const length = Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1);
       assert.ok(length > 0);
       const distanceToLine = Math.abs((rendered.x - segment.x1) * (segment.z2 - segment.z1) - (rendered.z - segment.z1) * (segment.x2 - segment.x1)) / length;
-      assert.ok(distanceToLine > 0.07, `${point.id}: 渲染位置应离开墙身（距墙线 ${distanceToLine.toFixed(3)}m）`);
+      // 2026-11-30 阶段 2 重标：墙厚逐墙声明（0.105–0.38），旧的 0.07 门槛是按「全墙 120mm」
+      // 反推的魔数——w_mbath_south 已 105mm 厚，薄板偏移 0.0675m 会误判。改为按宿主墙解算：
+      // 落位必须正好等于薄板惯例偏移，且必须落在墙身之外（> 半墙厚）。
+      assert.ok(
+        Math.abs(distanceToLine - thinOffset) <= 1e-9,
+        `${point.id}: 渲染位置应等于薄板惯例偏移 ${thinOffset.toFixed(4)}，实测 ${distanceToLine.toFixed(4)}m`,
+      );
+      assert.ok(
+        distanceToLine > (wall.thickness ?? 0.12) / 2 + 1e-9,
+        `${point.id}: 渲染位置应离开墙身（距墙线 ${distanceToLine.toFixed(3)}m > 半墙厚 ${((wall.thickness ?? 0.12) / 2).toFixed(3)}m）`,
+      );
       checked++;
     }
-    assert.equal(checked, 81); // 79 沿墙 + 2 新增冷水进口点位（2026-11-17 量价算法审计跟进 blocking 2）
+    const expected = [...electrical, ...plumbing].filter((point) => point.wall || point.along_host).length;
+    assert.equal(checked, expected);
+    assert.ok(expected >= 70, `沿墙点位数量异常偏小（${expected}）——疑似配置遗漏`);
   });
 
   it('resolves every point the electrical topology view needs (S3 regression: B1 class)', () => {
@@ -326,8 +374,10 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
 
   it('keeps MEP endpoints on the resolver basis (wall: finished face; mount: host face)', () => {
     // MEP 路线端点：沿墙点位 = 解算器完成面基点（管线接在底盒上，不在面盘上，取 datum +
-    // WALL_THICKNESS/2 + face_offset 而不是 3D/DXF 的 datum + 0.075 薄板位置）；mount 挂载
+    // 按墙解算的完成面距离 + face_offset 而不是 3D/DXF 的 datum + 0.075 薄板位置）；mount 挂载
     // 点位 = 宿主脸解果。S3 起这些点位不再声明 x/z，端点坐标按构造只有解算器一个来源。
+    // 2026-11-29 阶段 1：参考解走 wallFaces(宿主墙).thickness/2（独立于解算器的 faceDistance
+    // 路径；centerline 口径两面等距 = 墙厚之半，阶段 1 = 0.06，数值不变）。
     let checked = 0;
     const siblings = pointPlacementIndex([...electrical, ...plumbing]);
     for (const point of [...electrical, ...plumbing]) {
@@ -335,15 +385,17 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
       assert.equal(diagnostic, undefined, `${point.id}: ${diagnostic ?? ''}`);
       assert.ok(placement && (placement.kind === 'wall' || placement.kind === 'mount'), `${point.id}: 解算失败`);
-      // 完成面基点必须离开墙中心线恰好一个「半墙厚 + face_offset」——端点既不在墙身里，
+      // 完成面基点必须离开墙线恰好一个「完成面距离 + face_offset」——端点既不在墙身里，
       // 也不悄悄落在面盘偏移（0.075）上。
-      const expectedOffset = placement.kind === 'wall' ? WALL_THICKNESS / 2 + (point.face_offset ?? 0) : undefined;
       if (placement.kind === 'wall') {
-        assert.ok(Math.abs(placement.offsetFromCenterline - expectedOffset!) < 1e-12, `${point.id}: 完成面基点偏移量错误`);
+        const hostWall = pointWalls.get(placement.wallId)!;
+        const expectedOffset = wallFaces(hostWall).thickness / 2 + (point.face_offset ?? 0);
+        assert.ok(Math.abs(placement.offsetFromCenterline - expectedOffset) < 1e-12, `${point.id}: 完成面基点偏移量错误`);
       }
       checked++;
     }
-    // 79 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
-    assert.equal(checked, 83);
+    // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
+    // 2026-12-05 洗碗机/烤箱/RO 改柜侧 mount，island/robot 保持墙锚；合并 balcony-basin 龙头/墙排两点后，墙锚与挂载合计 88→90；飘窗补光新增 3 个墙控开关，90→93；厨房照明并线删 switch_kitchen_bay 与 sock_kitchen_east_counter，93→91。
+    assert.equal(checked, 91);
   });
 });

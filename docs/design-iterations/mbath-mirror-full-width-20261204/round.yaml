@@ -1,0 +1,103 @@
+schema: design-iteration-round/v1
+iteration_id: mbath-mirror-full-width-20261204
+index:
+  order: 78
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-04 反馈「镜子想做一片过去的，这样更通透」，并已选定「镜柜加长成 1.5m 整片镜面」。主卫镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜面 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成一整片镜面门板（保留镜柜储物）。联动：原沿位 2.32（z=2.05）镜下插座落进整片镜柜投影、强电末段下引穿柜，插座改到镜柜北缘外沿位 1.27（z=1.00）。门向问题（外开/幽灵门/三分区）经多轮讨论，本轮不改门、维持 12-04 内开裁定，另轮再定。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mbath-mirror-full-width-20261204
+  subject: 主卫镜柜加长成 1.5m 整片镜面
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mbath-mirror-full-width-20261204
+    authority: 2026-12-04 业主会话裁定（AskUserQuestion 选「镜柜加长成 1.5m 整片镜面（推荐）」）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 主卫镜柜 mbath.mirror_cabinet 沿位 1.72→2.07、行内宽 1.0→1.5m，镜沿墙 z[0.95,1.95]→[1.05,2.55]，覆盖整条 1.50m 浴室柜上方、南端抵南墙北完成面 2.55，成整片镜面门板；保留镜柜储物。
+      - 深度 0.16m、底 1.10m 不变（抬底到 1.16 需新镜柜类型、净空 290mm 待专门切片，沿 upper 轮次登记）。
+      - 镜下双联插座 sock_mbath_vanity 沿位 2.32→1.27（z=2.05→1.00，镜柜北缘 z=1.05 以外 0.05m、盆心 z=1.45 以北 0.45m），避免强电末段下引穿整片镜柜；带防溅盒、h=0.95 不变。
+      - strong-power-mbath-service reason 同步插座沿位轨迹；本轮不改变任何管长登记值（插座移动仅在墙内末段，属同一关系型路线的端点跟随）。
+      - 门（d_mbath）维持 12-04 swing=inward + hinge=end 裁定，本轮不改。
+  priority:
+    - 兑现业主要的一整片镜面通透感，保留镜柜收纳。
+    - 消除强电末段穿整片镜柜的真实碰撞（mep-hvac-lint 家具碰撞）。
+  allowed_scope:
+    changes:
+      - config/house.yaml 镜柜行；config/electrical.yaml 插座沿位与 note；config/mep-hvac-coordination.yaml strong-power reason。
+      - 设计迭代记录与索引。
+  forbidden:
+    changes:
+      - 不动浴室柜/马桶/龙头/墙排/盆/淋浴屏/门；不改墙/门洞/量房参照。
+      - 不改客卫 gbath.mirror_cabinet（行内覆盖只作用于主卫件，共享配方不动）。
+      - 不碰工作区并行在途的厨房/吊顶/照明改动（git status 里的其它 M 文件）。
+      - 不提交、不推送、不碰 master（实现后单独提交/推送到 feat/reanchor-geometry）。
+  open_questions:
+    - 镜柜整片 1.5m/深 0.16m/底 1.10m（净空 290mm）为设计预演，SKU 冻结后复核；抬底到 350mm 净空需新镜柜类型，待专门切片。
+    - 门向（外开主卧/幽灵门/淋浴屏隔断）经讨论未定；业主关心外开观感，另轮再裁。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  mirror:
+    id: mbath.mirror_cabinet
+    along: 2.07
+    center_z: 1.80
+    width_m: 1.5
+    depth_m: 0.16
+    bottom_y: 1.10
+    aabb_z: "[1.05,2.55]"  # 覆盖整条浴室柜 z[1.05,2.55]、南端抵南墙北完成面
+    note: 行内 width/depth 覆盖只作用于主卫件；客卫共享配方 mirror_cabinet_gbath 0.66/0.14 不动。
+  socket:
+    id: sock_mbath_vanity
+    along_before: 2.32  # z=2.05，落进整片镜柜投影、强电穿柜
+    along_after: 1.27   # z=1.00，镜柜北缘 z=1.05 以外 0.05m
+    z_before: 2.05
+    z_after: 1.00
+    height: 0.95
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前；改动后见交付汇报）。
+    - verify:furniture OK（整片镜柜摆位不越界/不撞门/不重叠）。
+    - 镜柜仅主卫一件带行内 width/depth；客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不变。
+  inferred:
+    - 整片镜柜 1.5m/深 0.16m 为设计预演，SKU 冻结后复核。
+  user_decision:
+    - 「镜子想做一片过去的，这样更通透」→ 选「镜柜加长成 1.5m 整片镜面」（非纯镜面去储物、非维持 1.0m）。
+    - 门向多轮讨论后未定，本轮不改门。
+objects:
+  - id: mbath.mirror_cabinet
+    change: along 1.72→2.07、行内 width 1.0→1.5m，镜沿墙 z[0.95,1.95]→[1.05,2.55] 覆盖整条浴室柜上方、南端抵南墙；保留镜柜储物。旧沿位 1.72/宽 1.0 作废。
+  - id: sock_mbath_vanity
+    change: 沿位 2.32→1.27（z=2.05→1.00，镜柜北缘以外），避免强电末段下引穿整片镜柜；带防溅盒/h=0.95 不变。旧沿位 2.32 作废。
+  - id: strong-power-mbath-service
+    change: reason 同步插座沿位轨迹 2.32→1.27；路线本体（via/端点/穿墙点）不变，管长登记值不变。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前；改动后见交付汇报）" }
+    - { command: npm run verify:furniture, result: "OK（3 warning 均为既有，与本轮无关）" }
+    - { command: npm run verify:facts, result: "本轮未改任何管长登记值；工作区强电 parity 红来自并行厨房新增 5 条 MEP 路线（干净 HEAD worktree 强电 parity 378.5428 通过），非本轮" }
+    - { command: npm run typecheck, result: "exit 0" }
+  evidence:
+    views: [master_bath_full_width_mirror]
+  deleted:
+    - 旧镜柜沿位 1.72 / 宽 1.0（note 标作废）。
+    - 旧插座沿位 2.32（note 标作废）。
+  overturned:
+    - 上轮「镜柜宽 1.0m（z[0.95,1.95]）跟盆同轴」——业主「镜子做一片过去、更通透」，本轮改 1.5m 整片覆盖整条柜体上方，不再跟盆居中（盆仍偏北 0.35m）。
+  silent_failure_conditions:
+    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽；靠「仅主卫件带行内 width/depth」守住。
+    - 插座若漏移仍落 z=2.05 → 强电末段穿整片镜柜（mep-hvac-lint 家具碰撞）；已移到 z=1.00 镜柜北缘外。
+    - 镜柜 z[1.05,2.55] 南端若算错越过南墙完成面 2.55 → verify:furniture 越界拦截；本轮 OK。
+    - 整片镜柜遮挡门视线属视觉取舍（未被机器检测）：门内开合页东，全开门叶 x≈1.95 会挡进门看向镜柜的视线；业主已知悉，门向另轮再定。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

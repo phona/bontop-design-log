@@ -1,8 +1,24 @@
 import * as THREE from 'three';
 import type { LightingRenderConfig, RenderLightingFixture, WallLampConfig } from '../types.js';
 
-export const DEFAULT_WALL_HALF_THICKNESS = 0.06;
 const BACKPLATE_DEPTH = 0.008;
+
+/**
+ * 挂墙灯具的完成面距离（米）：模型线到 wallSide 那一面的距离，按宿主墙声明解算
+ * （shared/wall-faces.ts faceDistance，2026-11-29 阶段 1）。解算产物随
+ * RenderLightingFixture.wallFaceDistance 从 shared/lighting-fixtures.ts 传入；
+ * 旧全局 `DEFAULT_WALL_HALF_THICKNESS = 0.06` 已废——centerline 口径下面距离 = 墙厚之半
+ * （阶段 1 全墙 0.12 → 0.06，数值不变），face:* 口径下两面距离不同，必须按墙解算。
+ * wall 分支灯具缺该字段 = 派生链漏透传，fail-closed 抛错（不猜半墙厚）。
+ */
+function fixtureWallFaceDistance(fixture: RenderLightingFixture): number {
+  if (fixture.wallFaceDistance === undefined) {
+    throw new Error(
+      `Lighting fixture ${fixture.id} 缺 wallFaceDistance：挂墙灯具的完成面距离必须由 shared/lighting-fixtures.ts 按宿主墙声明解出（shared/wall-faces.ts），不许按旧全局半墙厚 0.06 兜底`,
+    );
+  }
+  return fixture.wallFaceDistance;
+}
 
 const FALLBACK_WALL_LAMP: Omit<WallLampConfig, 'id'> = {
   type: 'wall_lamp',
@@ -44,7 +60,7 @@ function cylinderAlong(object: THREE.Object3D, direction: THREE.Vector3): void {
 
 export function getWallLampLensPosition(fixture: RenderLightingFixture, config: WallLampConfig): THREE.Vector3 {
   const normal = wallSideNormal(fixture.wallSide) ?? new THREE.Vector3(1, 0, 0);
-  const finishFace = new THREE.Vector3(fixture.position.x, fixture.position.y, fixture.position.z).addScaledVector(normal, DEFAULT_WALL_HALF_THICKNESS);
+  const finishFace = new THREE.Vector3(fixture.position.x, fixture.position.y, fixture.position.z).addScaledVector(normal, fixtureWallFaceDistance(fixture));
   return finishFace.addScaledVector(normal, BACKPLATE_DEPTH + config.armLength + config.headLength + 0.0005);
 }
 
@@ -55,7 +71,7 @@ export function buildWallLampVisual(
 ): THREE.Group {
   const group = new THREE.Group();
   const normal = wallSideNormal(fixture.wallSide) ?? new THREE.Vector3(1, 0, 0);
-  const finishFace = new THREE.Vector3(fixture.position.x, fixture.position.y, fixture.position.z).addScaledVector(normal, DEFAULT_WALL_HALF_THICKNESS);
+  const finishFace = new THREE.Vector3(fixture.position.x, fixture.position.y, fixture.position.z).addScaledVector(normal, fixtureWallFaceDistance(fixture));
   const black = new THREE.MeshStandardMaterial({ color: 0x17191b, roughness: 0.78, metalness: 0.24 });
   const blackDetail = new THREE.MeshStandardMaterial({ color: 0x303338, roughness: 0.72, metalness: 0.18 });
   const lensMaterial = new THREE.MeshStandardMaterial({

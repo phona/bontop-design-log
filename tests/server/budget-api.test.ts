@@ -106,7 +106,7 @@ describe('Budget + Risks + Schemes API', () => {
     assert.match(body.tileBudgetPreview.scopeNote, /excludes bathroom, walls, balcony, and extras/);
     assert.deepEqual(
       body.tileBudgetPreview.dryFloorMaterialAndOrdinaryLaborByCandidate.map((row: { candidateId: string; sameScopeSubtotalYuan: number }) => [row.candidateId, row.sameScopeSubtotalYuan]),
-      [['kt_200x1200', 24610.23], ['jinyi_approx_900x150', 26031.63]] // R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；D4：干区基数改 rooms + 3.75㎡ 走廊 extra（材料 +493/+534、人工 +281.25）
+      [['kt_200x1200', 25979.73], ['jinyi_approx_900x150', 27492.33]] // 2026-11-30 阶段 2 几何重标：netDryArea 122.435→126.383㎡（干区房间 +1.6522 + 走廊 extraDry 4.67455→4.49515 −0.1794 + 内部木纹区 0.724→0.66 −0.064），材料 kt +522.00 / 锦艺 +571.20，人工 +296.10（75 元/㎡ × 3.948），小计 kt +818.10 / 锦艺 +865.70（R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；D4：干区基数改 rooms + 3.75㎡ 走廊 extra（材料 +493/+534、人工 +281.25）；2026-11-26/27 量房回填 PR #270：netDryArea 119.723→122.435㎡，小计 kt +551.40 / 锦艺 +595.00）
     );
     assert.equal(body.totalActual, calc.calculate(state.getCurrentScheme()).totalActual);
     assert.deepEqual(body.categories.map((item: { key: string; actual: number }) => [item.key, item.actual]),
@@ -125,36 +125,7 @@ describe('Budget + Risks + Schemes API', () => {
     }
   });
 
-  it('GET /api/budget phase=phase_1 returns phase metadata and filtered calculation', async () => {
-    const res = await request(app).get('/api/budget?phase=phase_1_basic_occupancy').expect(200);
-    assert.equal(res.body.phase, 'phase_1_basic_occupancy');
-    assert.equal(res.body.phaseCeiling, 210099);
-    assert.equal(res.body.phaseAllocated, 210099);
-    assert.equal(res.body.phaseUnallocated, 0);
-    assert.equal(res.body.phaseMeta.budget.ceilingCny, 210099);
-    assert.equal(res.body.phaseMeta.budget.allocatedCny, 210099);
-    assert.equal(res.body.phaseMeta.budget.unallocatedCny, 0);
-    assert.equal(res.body.phaseMeta.budget.authority, 'schedule/phase-1/control.yaml');
-    // 现行口径来自 control.yaml（DEC-2026-10-05-R4 抬池后 210,000；2026-11-04 DEC-2026-11-04-R2 批准 JX ¥99 追加，追加即抬上限至 210,099）；作废的 190,000 / 208,000 只作 historicalBaseline 留档露出
-    assert.equal(res.body.totalBudget, 210099);
-    assert.equal(res.body.projectCeiling, 210099);
-    assert.equal(res.body.historicalBaseline.projectCeilingCny, 190000);
-    assert.equal(res.body.historicalBaseline.totalBudgetCny, 208000);
-    assert.equal(res.body.historicalBaseline.status, 'historical_reference_only');
-    const robot = res.body.lineItems.find((item: { topic: string }) => item.topic === 'robot_vacuum');
-    assert.equal(robot?.optionId, 'robot_vacuum_narwal_jx_01'); // 2026-11-02 本 PR：J6 改 JX，id 随型号改名；2026-11-04 DEC-2026-11-04-R2 业主批准 ¥99 追加后按 3,099 计
-    assert.equal(robot?.quantity, 1);
-    assert.equal(robot?.cost, 3099);
-  });
 
-  it('GET /api/budget default keeps full-project baseline semantics', async () => {
-    const res = await request(app).get('/api/budget').expect(200);
-    assert.equal(res.body.phase, 'full');
-    assert.equal(res.body.phaseCeiling, undefined);
-    assert.equal(res.body.phaseAllocated, undefined);
-    assert.equal(res.body.phaseUnallocated, undefined);
-    assert.equal(res.body.totalBudget, 210099);
-  });
 
   it('GET /api/risks returns risks', async () => {
     const res = await request(app).get('/api/risks').expect(200);

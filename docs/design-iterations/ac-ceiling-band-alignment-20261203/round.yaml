@@ -1,0 +1,116 @@
+schema: design-iteration-round/v1
+iteration_id: ac-ceiling-band-alignment-20261203
+index:
+  order: 71
+  topic: hvac
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-03 看图指出主卧与东南次卧（客房 bedroom_se）空调内机吊顶位置不对，裁定两条带整体平移——主卧通长假梁南缘对齐走廊/客厅设备带南缘 z=5.51（+0.055m，形成一条贯通东西的吊顶横管），客房北墙边吊贴 w_be_north z=4.207（−1.343m，恢复柜顶抵吊底的酒店式入口吊顶）。机身/送回/检修口随带心同 Δ，x/带深/标高不变。**2026-12-04 追加裁定：主卧通长假梁因"悬梁感丑、内机要走边吊贴墙整齐"整体北移 0.9575m 至 z[4.0525,4.5525]，推翻 12-03 的"南缘 5.51 东西贯通"口径——新梁北缘贴儿童房/主卫南墙、东端 x=4.2654 与走廊共边、从 d_mb 门头上方转接走廊，成贴墙 L 形吊顶；机身/送回/插座随 Δz=−0.9575 同动；北墙空穴（主卫门前灰空间）封齐做柜消灭死角。客房带 12-03 成果不动。**
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: ac-ceiling-band-alignment-20261203
+  subject: 主卧通长假梁与客房北墙边吊整体平移对齐
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-ac-ceiling-band-alignment-20261203
+    authority: 2026-12-03 业主会话裁定（「一条吊顶横管东西」+「贴到北墙」）
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 主卧 ceiling_master_beam 南缘 5.455→5.51，对齐 ceiling_main_corridor / _east / ceiling_living 共用南缘 5.51，带整体 +0.055m；ac_master 与送/回风口随动。
+      - 客房 ceiling_study_ac + _corner 整体北移 1.343m，北缘贴 w_be_north 中线 z=4.207；ac_study 与送/回/检修口随动；restore 柜顶 2.50m 抵吊底 2.50m。
+      - 主卧对齐口径选「南缘对齐」而非「两带同深」或「带心对齐」——走廊带深 1.4575m、客厅带深 1.21m 无统一深度可对齐，只有南缘 5.51 是三者共有的真基准。
+  priority:
+    - 主卧/走廊/客厅吊顶南缘拉成一条东西贯通的边线。
+    - 客房边吊兑现「北墙边吊」的名称与酒店式入口吊顶关系。
+  allowed_scope:
+    changes:
+      - config/model/envelope/ceiling.yaml 两条带的 area 与四台内机 z、相关 note/blocker。
+      - config/hvac.yaml 五个风口/检修口 position 与 reason；MEP 路线随带重画。
+      - config/house.yaml 客房衣柜 note；对应测试快照、生成物与索引。
+  forbidden:
+    changes:
+      - 不改带深、厚度、完成面标高 2.50m、x 界与房间几何。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 交房复尺核对客房新带底 2.50m 与衣柜顶封 2.50m 的实际抵接（厂家图 "#39" 外廓为主卧机身反转条件）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  master:
+    band_old: [0.1804, 4.955, 4.2654, 5.455]
+    band_new: [0.1804, 5.010, 4.2654, 5.510]
+    delta_z: +0.055
+    ac_master: { x: 3.45, z_old: 5.205, z_new: 5.260 }
+  guest:
+    band_old: [13.4704, 5.55, 15.80, 6.15]
+    band_new: [13.4704, 4.207, 15.80, 4.807]
+    corner_old: [15.80, 5.55, 16.4505, 5.85]
+    corner_new: [15.80, 4.207, 16.4505, 4.507]
+    delta_z: -1.343
+    ac_study: { x: 15.1, z_old: 5.85, z_new: 4.507 }
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前/后各一次）：浏览器渲染的是当前 config。
+    - ceiling_main_corridor / _east / ceiling_living 南缘统一 z=5.51（config/model/envelope/ceiling.yaml）。
+    - 客房板底 2.885、带厚 0.385 → 吊底 2.50m；衣柜柜身 2.40+顶封 0.10=2.50m（config/house.yaml / FixtureFactory 默认）。
+    - d_bese 门洞 z[4.430,5.315]、高 2.465m，与客房新带 z≤4.807 不冲突（model-geometry.yaml）。
+  inferred:
+    - 主卧机身 1200mm 外廓仍为未入库经销商 P-S5 行推断值，厂家图 "#39" 到手后复核（blocker 单一真相）。
+  user_decision:
+    - 主卧对齐走廊带——选南缘对齐；客房贴到北墙。
+    - 2026-12-04 追加裁定：内机竖向口径统一到「渲染读 config height」——琥珀包络中心改由 ceiling.yaml 内机 height（顶面语义）派生，去掉硬编码 2.65；俯视/全设计的青色诊断标记保持显形（便于对位，不隐藏）。
+    - 2026-12-04 追加裁定（推翻 12-03 南缘对齐）：主卧假梁因悬梁感丑、内机要走边吊贴墙整齐，整体北移 0.9575m 贴儿童房/主卫南墙（北缘 4.0525、东端接走廊、从 d_mb 门头上方转接）；机身/送回/插座随 Δz=−0.9575 同动；北墙空穴封齐做柜消灭死角。
+    - 2026-12-04 再追加裁定：「空调内机要对着床尾吹」——床 mb.bed_180 rotation=270 床头贴东墙 x=4.2654、床尾在西端 x=2.2654；机身/送/回轴由 x=3.45 西移至床尾 x=2.2654（0.6m 送风覆盖 x[1.9654,2.5654]），插座随至 x=2.8654。这是继"贴墙边吊"后对同一根梁的第二次调整。
+    - 2026-12-04 第三次裁定：「吊顶宽度再加一些、与走廊完全同深」——梁深 0.5→1.4575m、南缘 4.5525→5.51（北缘 4.0525 锚定、与走廊北缘共边），与走廊/客厅设备带成一整条 x[0.1804,13.4704]×z[4.0525,5.51] 连续平顶；机身/回风随新带心 z=4.3025→4.78125、送风贴新南立面 5.495、插座 z→4.82125。净面积 2.0425→5.9539㎡（+3.9114㎡）。
+objects:
+  - id: ceiling_master_beam / ac_master / supply_master / return_master / sock_master_ac
+    change: 12-03 先 +0.055m 南缘对齐；**12-04 推翻并整体北移 0.9575m**——area z[5.010,5.510]→[4.0525,4.5525]（北缘贴儿童房/主卫南墙、东端 x=4.2654 接走廊、从 d_mb 门头上方转接）。机身/送/回最终 (2.2654,4.3025)/(2.2654,4.5375)/(2.2654,4.3025)：先随带心北移（z 5.260/5.495/5.255→4.3025/4.5375/4.3025，消除历史5mm），再按 12-04「送风对准床尾」由 x=3.45 西移至床尾 x=2.2654（床 rotation=270 床头贴东墙4.2654、床尾西端2.2654；0.6m送风覆盖 x[1.9654,2.5654] 正对床尾）；插座 (4.05,5.30)→(2.8654,4.3425)（机身东侧0.60m）。**12-04 第三次：梁加宽到与走廊同深 1.4575m，area →[0.1804,4.0525,4.2654,5.510]（北缘锚、南缘 4.5525→5.51），净 2.0425→5.9539㎡（+3.9114㎡）；机身/回 z→4.78125、送 z→5.495、插座 z→4.82125。** 厚0.404/底2.50/x界不变。五条MEP路线随动重排。
+  - id: ceiling_study_ac / ceiling_study_ac_corner / ac_study / supply_study / return_study / access_study
+    change: 整体 −1.343m；带 z[5.55,6.15]→[4.207,4.807]、角块 z[5.55,5.85]→[4.207,4.507]，机身 (15.1,5.85)→(15.1,4.507)，送 6.16→4.817、回/检修 5.85→4.507；送风到床北缘净距 0.81→2.153m。
+  - id: bese.wardrobe_180
+    change: 家具本身不动（AABB x[14.431,16.231] z[4.320,4.920]）；因吊顶北移，恢复柜顶 2.50m 抵吊底 2.50m。verify-furniture-placement 由「禁入降板区」改为按柜顶≤吊底高度判定。
+  - id: hvac-unit-envelope（app/src/render/HvacDiagramRenderer.ts）
+    change: 2026-12-04 业主裁定：包络中心由硬编码 2.65 改为读 ceiling.yaml 内机 height（顶面语义，中心=height−0.125），与 3D 锚点 HvacBuilder.resolveAnchor 读同一 height；六台包络顶=config height、底≥腔底 2.50，全部藏进吊顶不穿板。config 的 height 数值（2.82/2.85）本身正确、不改。俯视青色诊断标记保持显形。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pass
+  functional_status: pass_static_views_only
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前后各一次）" }
+    - { command: npm run typecheck, result: pass }
+    - { command: npm run verify:all, result: "22/23 pass；唯一失败 verify-mep=50 errors 为 CI 基线存量（基线 52，本轮反降 2）" }
+    - { command: npm run verify:facts, result: "OK（0 error，192 warning）" }
+    - { command: npm run verify:furniture, result: "OK（3 warning）" }
+    - { command: npm run test:server, result: "2078 pass / 18 fail（0 新失败 vs HEAD；直接相关 49/49 pass）" }
+    - { command: npm run test:app, result: "984/984 pass" }
+    - { command: npm run verify:mep, result: "50 errors（≤52 基线，本轮 12 条新增错误全清）" }
+  evidence:
+    manifest: tmp/capture/ac-band-alignment-20261203/manifest.json
+    views: [full_design_topdown, master_band_aligned, guest_band_northwall, master_fp_opaque, master_fp_translucent]
+    north_wall_variant:
+      manifest: tmp/capture/ac-beam-north-20261204/manifest.json
+      views: [full_design_topdown, master_north_beam, master_orbit]
+    widened_variant:
+      manifest: tmp/capture/ac-beam-widen-20261204/manifest.json
+      views: [full_design_topdown, master_continuous_ceiling]
+  deleted: []
+  overturned:
+    - 客房 ceiling_study_ac note「z[5.55,6.15] 是设计位、南北界不动、与北墙相距 1.34m 非墙线跟随」——由 2026-12-03 贴北墙裁定推翻。
+    - config/house.yaml 客房段「柜顶 2.50m 与吊底抵接关系解除」——随边吊北移恢复抵接，推翻。
+    - scripts/verify/placement/verify-furniture-placement.ts「衣柜不得进入客房降板区」一刀切禁令——改按柜顶/吊底高度判定（与书房/西北次卧室同款柜顶抵吊底）。
+    - 主卧 ceiling_master_beam note「梁体 z 保持 [4.955,5.455]，不回退」——该句是 2026-11-30 相对更早设计线的口径；本次 2026-12-03 是有意新的南缘对齐裁定，非回退。
+    - "2026-12-03「一条吊顶横管东西、南缘 5.51 对齐」口径由 12-04 业主裁定推翻（悬梁感丑、内机要走边吊贴墙整齐）——改为北移贴墙 L 形（北缘 4.0525 贴墙、东端接走廊、门头上方转接）；不再追求 x[0.18,13.47] 南缘 5.51 一条线，改追求贴墙+接走廊的边吊语言。"
+    - app/src/render/HvacDiagramRenderer.ts 包络中心硬编码 2.65（DEC-2026-10-27-R03「腔内中心 y=2.65」）——2026-12-04 业主裁定改由 config height 派生；height 顶面语义是 shared/mep-hvac-lint.ts 既有口径，非新发明。
+  silent_failure_conditions:
+    - 带动而机身/风口不动 → terminal_outside_ceiling_band lint 显形；测试快照钉住新坐标。
+    - 主卧梁北缘不等于 4.0525 或东端 x≠4.2654 → 贴墙 L 形接走廊断开，靠 gate:visual 与指定机位取证核查。（原 12-03「南缘 5.51 贯通」已被 12-04 推翻，不再作验收基准）
+    - 客房带底若低于柜顶 → verify-furniture-placement 高度判定报 error。
+    - 主卧 1200mm 外廓若被厂家图推翻 → blocker.reverses_if 触发，机位/风口/排水重算。
+    - 包络中心改读 height 后若某台 height 超板底或包络底低于吊顶完成面 → 穿顶/穿吊顶；本轮六台逐一算过：顶=height、底≥2.50 腔底，全部在腔内。yaml-hash 门禁守 height 字面值，渲染测试钉住 2.725。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

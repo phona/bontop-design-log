@@ -1,0 +1,145 @@
+schema: design-iteration-round/v1
+iteration_id: balcony-basin-20261205
+index:
+  order: 79
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: "业主 2026-12-05 要在生活阳台东南角加个小洗手盆。可行性研究给出两个贴法（A 贴南墙 w_balc_south 北脸朝北 / B 贴东隔断 w_vrv_east 西脸朝西），业主裁定走 A、不设镜子。已落模型：柜体 balcony.basin 复用 vanity 配方 0.45×0.35×0.80（台面 0.84、盆沿 0.92，低于客卫北窗窗台 1.36 不挡窗），东端顶东隔断；龙头 1.05 与墙排 0.50 两点挂 w_balc_south；给水 water-balcony-basin 与洗衣机给水共段引入、冷水单管；墙排 drain-balcony-basin-to-riser 正交穿客卫北墙接 DN110 立管 0.502m（两步关系步，立管实测回写后自动跟随）。穿墙声明 159→161、路线 145→147。SKU 未选（COST-150-14 金额待询价）；墙体材质、立管实位、门合页侧三项待现场核实。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: balcony-basin-20261205
+  subject: 生活阳台东南角小洗手盆（贴南墙朝北，不设镜子）
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-balcony-basin-20261205
+    authority: "2026-12-05 业主会话裁定：可行 → 不搞镜子 → 不走 B、走 A（贴南墙朝北）→ continue 落模型"
+    frozen_at: '2026-12-05'
+    normalized_decisions:
+      - 贴法定 A：背靠客卫北墙 w_balc_south、面朝北；B（挂东隔断朝西）被业主否决，不再保留。
+      - 不设镜子，因此也不设镜前灯/镜柜；上方墙面不做任何构件。
+      - 柜体复用 vanity 配方（储物门区 + 抽屉，与客卫浴室柜同款小一号），0.45×0.35×0.80m；东端顶东隔断 w_vrv_east 西完成面。
+      - 排水接客卫排污立管（DN110），不通阳台地漏、不与洗衣机墙排共用水封；给水沿阳台东侧干管与洗衣机给水共段引入。
+  priority:
+    - 兑现业主的「东南角搞个小洗手盆」，按业主选的 A 贴法落模型。
+    - 给排水走最短正交路径，机器可解算：点位挂墙 + 路线关系步，量随对象派生。
+    - 不动墙、门洞、立管与量房参照；未实测的事实全部挂 blocker，不写成结论。
+  allowed_scope:
+    changes:
+      - config/house.yaml：balcony 加 balcony.basin（vanity）与 count-only 龙头；房间 note 追加。
+      - config/plumbing.yaml：faucet_balcony_basin / drain_balcony_basin 两点（均带 blocker）。
+      - config/mep-hvac-coordination.yaml：water-balcony-basin / drain-balcony-basin-to-riser 两条路线。
+      - config/mep-takeoff.yaml：两条路线的 pipe_route_segments。
+      - config/model-package-links.yaml、schedule/phase-1/control.yaml（targets、管长/点数 parity、COST-150-14）、schedule/phase-scope.yaml。
+      - 计数镜像与台账：docs/mep-construction-guidance.md、config/facts.yaml、mep-lint-governance 轮的治理台账（豁免保留件）。
+      - shared/pending-carriers.ts：furnishings.balcony 豁免段（选型候选，同早餐吧凳口径）。
+      - 测试钉值、生成物、索引。
+    forbidden:
+      - 不动墙/门洞/门合页/量房参照（故本轮不跑 verify:plan-reference）。
+      - 不回写 drain_riser_guest_bath 坐标（重标前的值，现落东墙墙厚内）——属业主 11-27 按照片裁定的数，须业主另行裁定后改。
+      - 不选 SKU、不填金额（COST-150-14 planned_cny 保持 null）；选型走 shopping-research。
+      - 不提交到 master、不推送、不开 PR。
+  open_questions:
+    - 客卫北墙 w_balc_south（255 厚）是砌体还是剪力墙——决定墙排能否穿墙；剪力墙且物业不许开孔时改接阳台排水立管（见 drain_balcony_basin blocker 的 reverses_if）。
+    - 客卫排污立管实位：现坐标 (7.38,1.48) 为重标前基准，现落东墙墙厚内；路线已写成关系步，实测回写后自动跟随，管长与孔位计数会随之变。
+    - "阳台门 d_kit_balc 合页侧与贴法 A 直接冲突，待业主裁定。HEAD 为北合页（hinge: start，12-02 冻结），门扇全开沿 z=-0.145，盆前站位不受挡；主工作树另有未提交的 12-04 改动改南合页（hinge: end，注释记为业主确认保留开发商赠送门），门扇全开沿 z=0.675，正落在洗手盆与洗烘前方 0.2m，盆前站位被封死——届时须门开约 50° 以内或进门后关门。本轮截图按 HEAD 北合页渲染，不代表南合页效果。"
+    - 是否带热水：热水自同轴热水干管三通接入，未画线、不进算量；业主不要热水则删该口径。
+    - 防溅背板（盆后墙面的瓷砖/涂饰带）未建模；阳台为未封闭阳台，材质须防潮，随 SKU 选型一并定。
+    - house.yaml 阳台房间 note 仍写「玻璃幕墙封闭」，与现况（北侧平台敞开、未封闭）不符——本轮未改，待专门切片。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  derivation: w_balc_south 自西端 x=5.8005 东行，中线 z=1.3575、厚 0.255（北完成面 1.23 / 南完成面 1.485）；沿位 along = 世界 x − 5.8005。量房毫米系换算 local_x = ref_mm/1000 + 0.3605、local_z = ref_mm/1000 − 1.125。
+  cabinet:
+    id: balcony.basin
+    wall: w_balc_south
+    wall_side: north
+    rotation: 180
+    along: 1.2675
+    size_m: "0.45×0.35×0.80"
+    aabb: "x[6.843,7.293] z[0.88,1.23]"
+    aabb_ref_mm: "X[6483,6933] Z[2005,2355]"
+    countertop_y: 0.84
+    basin_rim_y: 0.92
+    east_end: 东端 7.293 顶东隔断 w_vrv_east 西完成面。
+    clearances: "洗衣机前脸 x=6.5055 至柜西缘净距 0.3375；柜顶 0.84/盆沿 0.92 低于客卫北窗窗台 1.36（柜西缘 6.843 较窗东缘 6.8805 偏西 37.5mm，全在窗台以下）。"
+  points:
+    faucet_balcony_basin: "along 1.2675、h 1.05、mixed DN20；解算基点 (7.068,1.230)。"
+    drain_balcony_basin: "along 1.2675、face_offset -0.06（凹进墙面 60mm，与龙头点错开）、h 0.50、DN50；解算 (7.068,1.290)。"
+  routes:
+    water-balcony-basin: "water_heater (7.588,-0.965) 西行穿 w_kit_west@7.4005,-0.965（与 water-balcony 同孔，h0.25）→ x=7.20 南行 2.115m 至 z=1.15 → 西行 0.132m → 南行 0.08m 至龙头 → 竖直升至 1.05；7 点、3.515m；shared_trunk_with water-balcony。"
+    drain-balcony-basin-to-riser: "墙排点南行 0.19m 穿 w_balc_south（穿点 7.068,1.3575，与热水/回水干管穿点 x=7.20 错开 0.132m，不得同孔）→ 东行 0.312m 至 drain_riser_guest_bath (7.38,1.48)；4 点、0.502m、2% 坡、终端约 0.490m；via 两步均 to:'to'。"
+  door:
+    id: d_kit_balc
+    note: 盆前站位（z<0.88）落在门扇扫掠矩形内；柜体本身在扫掠矩形外。门合页侧决定门全开时是否挡住站位。
+  industry_reference:
+    source: 业界常用小尺寸洗手盆柜档（宽 450–500、深 350、高 800；台面 800–850）。
+    decision: 柜 0.45×0.35×0.80 是能放下常规台盆的最小档；再窄盆心距东隔断过近、龙头难安装。
+fact_table:
+  confirmed:
+    - 业主裁定：贴法 A（贴南墙朝北），不设镜子。
+    - 客卫排污立管在客卫北窗边东北墙角、两根 PVC 立管、前根约 DN110（业主 2026-11-27 照片 738223_22_hkb3.jpg 核实）。
+    - 生活阳台为未封闭阳台（北侧平台敞开、栏杆 vrv_nw_railing 高 1.0）。
+    - 解算值（本轮实跑仓库解算器）：柜 AABB、两点基点、两条路线折线与长度、穿墙派生点均如 datum 所列；独立几何基准测试逐点对照通过。
+  inferred:
+    - 柜体尺寸、龙头 1.05 / 墙排 0.50 为设计预演值，随 SKU 选型复核。
+    - 墙排穿客卫北墙的墙体材质未实测；立管坐标为照片估位 ±0.1m 且为重标前基准。
+    - 给水算量 +3.7962m 大于折线长 3.515m，因算量用栅格并集口径、非折线长。
+  user_decision:
+    - 「帮我研究一下，我想在生活阳台的东南角，搞个小洗手盆，可行吗？」
+    - 「会丑吗？」
+    - 「不搞镜子」
+    - 「不走A吗？B感觉好怪，不是坐南朝着北面么」
+objects:
+  - id: balcony.basin
+    change: 新增 vanity（vanity_layout 0.45×0.35×0.80），墙锚 w_balc_south 北脸、rotation 180、along 1.2675；blocker pending_selection（业主/商家）。
+  - id: faucet（balcony count-only）
+    change: 新增 count-only 龙头 1 只（预算口径同客卫）。
+  - id: faucet_balcony_basin
+    change: 新增龙头点；blocker pending_selection（业主/商家）。
+  - id: drain_balcony_basin
+    change: 新增墙排点，face_offset -0.06；blocker site_measurement（业主/电工）。
+  - id: water-balcony-basin
+    change: 新增给水路线（冷水单管，热水三通不画线）；穿 w_kit_west 与 water-balcony 共用一孔。
+  - id: drain-balcony-basin-to-riser
+    change: 新增排水路线；穿 w_balc_south 新增一孔。首版把立管 z=1.48 写死在首步，立管位移后整条 unresolved（mep-drainage C2b 抓到），改为两步关系步。
+  - id: PKG-040 / PKG-050 / PKG-100 / PKG-150
+    change: targets 按稳定 id 纳入新对象（合并目标分支后 PKG-040 为 297 / PKG-050 57 / PKG-100 29 / PKG-150 71）。
+  - id: COST-040-01 / COST-040-02 / COST-040-04
+    change: 给水 74.465244→78.261444m；排水 38.83857999349445→39.38084841465342m；已路由点位 112→114。
+  - id: COST-150-14
+    change: 新增「生活阳台小洗手盆柜」，planned_cny null、status selection_pending。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pending_owner_review
+  aesthetic_status: pending_owner_review
+  functional_status: pass
+  verification:
+    - { command: npm run verify:furniture, result: "OK（3 warning 均为既有）" }
+    - { command: npm run verify:mep, result: "合并目标分支后 must_fix 48（目标分支原值）；warning 260， balcony-basin 共段声明 +1，无新增 error" }
+    - { command: npm run verify:mep-takeoff, result: "通过；给水 78.3m、排水 39.4m" }
+    - { command: npm run verify:facts, result: "OK（199 warning）" }
+    - { command: npm run verify:schedule, result: "control valid" }
+    - { command: npm run ci:typecheck, result: "0 失败" }
+    - { command: npm run ci:test-server, result: "5 条失败＝目标分支基线集（弱电 C1/C3、对象链接 ×3），合并 0 新增" }
+    - { command: npm run ci:test-app, result: "993/993 通过" }
+    - { command: npm run ci:verify-all, result: "实际失败 1 条（verify-mep，目标分支基线内），对照通过" }
+  evidence:
+    views: [balcony_basin_overview, balcony_basin_closeup]
+  deleted: []
+  overturned:
+    - 本轮研究阶段对贴法 B（挂东隔断朝西）的推荐——业主否决（「B感觉好怪」），改走 A。
+    - 研究阶段默认配镜前灯的做法——业主裁定「不搞镜子」，镜与镜前灯一并取消。
+  silent_failure_conditions:
+    - 门合页若取南合页且门全开 → 盆前站位被封死；机器只查柜体 AABB 与门扇扫掠（柜体 z≥0.88 在扫掠矩形外），查不到站位，靠本条与柜 blocker 提示。
+    - 立管按实测回写后，排水路线自动跟随，但管长 parity、孔位计数与钉值会静默变红——属预期显形，届时按实算同步。
+    - 热水支管不画线 → 不进算量，带热水时给水实际用量比账面多一小段。
+    - 算量按路线逐条计孔 → 与洗衣机给水共用的 w_kit_west 孔被计 2 次（多 1 孔，金额很小）。
+    - 防溅背板未建模 → 现场若不做，盆后墙面受潮；无机器守卫，靠选型时一并定。
+    - 龙头改台盆上式 → 出水点由墙面改到台面，龙头点高度与给水末段须改写（blocker reverses_if）。
+implementation:
+  status: complete
+  commit_or_push: commit_authorized_not_pushed

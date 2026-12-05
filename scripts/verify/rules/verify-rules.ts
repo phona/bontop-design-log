@@ -39,6 +39,8 @@ interface Positioned {
   z?: number;
   note?: string;
   type?: string;
+  absolute?: boolean;
+  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
 }
 
 /** 吊顶平面角（area [x1,z1,x2,z2] 的四角），逐角圆角 corner_radii 的合法键。 */
@@ -106,6 +108,33 @@ function main(): void {
       }
       item.x = placement.x;
       item.z = placement.z;
+    }
+  }
+
+  // 2026-12-04 增压泵预留语义：泵位仍锚定厨房东北柜、随柜移动；实体插座已删除。
+  // 最终坐标是柜中心 + offset 的解算结果，禁止回填成第二份绝对坐标。
+  const pumpReserveExpectations = [
+    { source: 'plumbing', item: plumbing.find((item) => item.id === 'pump_booster_reserve'), type: 'pump_reserve', offsetX: 0.4795, x: 10.60, z: -0.865 },
+  ] as const;
+  if (electrical.some((item) => item.id === 'sock_booster_pump_reserve')) {
+    report('error', '[pump_reserve] electrical: sock_booster_pump_reserve 已删除，不得恢复实体插座点位');
+  }
+  for (const expected of pumpReserveExpectations) {
+    const item = expected.item;
+    if (!item) {
+      report('error', `[pump_reserve] ${expected.source}: 缺少 ${expected.source === 'plumbing' ? 'pump_booster_reserve' : 'sock_booster_pump_reserve'}`);
+      continue;
+    }
+    if (item.type !== expected.type) report('error', `[pump_reserve] ${expected.source}/${item.id}: type 必须为 ${expected.type}，实际 ${item.type}`);
+    if (item.absolute === true) report('error', `[pump_reserve] ${expected.source}/${item.id}: 不得声明 absolute（位置只认柜体 anchor）`);
+    if (item.anchor?.source !== 'furniture' || item.anchor.id !== 'kitchen.cabinet_run_north_east') {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: 必须锚定 kitchen.cabinet_run_north_east`);
+    }
+    if (item.anchor?.offset?.x !== expected.offsetX || (item.anchor?.offset?.z ?? 0) !== 0) {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: anchor offset 必须为 x+${expected.offsetX}/z0`);
+    }
+    if (item.x === undefined || item.z === undefined || Math.abs(item.x - expected.x) > 1e-9 || Math.abs(item.z - expected.z) > 1e-9) {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: 解算坐标应为 (${expected.x},${expected.z})，实际 (${item.x},${item.z})`);
     }
   }
 

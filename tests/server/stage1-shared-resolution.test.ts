@@ -19,7 +19,9 @@ import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { parseElectricalPoints } from '../../shared/project-render-facts-schema.js';
 import type { FurnishingsYaml } from '../../shared/types.js';
 
-const WALLS = new Map([['w1', [{ x1: 0, z1: 0, x2: 5, z2: 0 }]]]);
+// 墙段夹具带 thickness/line_datum（2026-11-29 阶段 1）：挂墙解算按墙声明解完成面距离
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 与旧全局口径同值。
+const WALLS = new Map([['w1', [{ x1: 0, z1: 0, x2: 5, z2: 0, thickness: 0.12, line_datum: 'centerline' as const }]]]);
 
 const VANITY_LAYOUT = {
   width: 0.9, depth: 0.5, height: 0.75,
@@ -124,7 +126,7 @@ test('buildPlacementIndexes：诊断随 indexes 流出；缺 geometry 时部分�
     ],
   };
   const full = buildPlacementIndexes({
-    geometry: { walls: [{ id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0 }] },
+    geometry: { walls: [{ id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0, thickness: 0.12, line_datum: 'centerline' }] },
     furnishings,
   });
   assert.deepEqual(full.furnitureDiagnostics, []);
@@ -140,7 +142,7 @@ test('buildPlacementIndexes：诊断随 indexes 流出；缺 geometry 时部分�
 });
 
 test('buildPlacementIndexes：墙输入为一次性 iterable（Map.values()）时两处索引都不丢墙', () => {
-  const wallsById = new Map([['w1', { id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0 }]]);
+  const wallsById = new Map([['w1', { id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0, thickness: 0.12, line_datum: 'centerline' as const }]]);
   const indexes = buildPlacementIndexes({
     // DXF 入口（shared/dxf/project-dxf.ts）正是这样传 wallsById.values()：迭代器只能走一次，
     // 旧实现先建 pointWalls 再建家具墙段，第二遍得到空表，墙锚家具被静默排除。

@@ -1,0 +1,141 @@
+schema: design-iteration-round/v1
+iteration_id: mbath-vanity-extend-south-20261204
+index:
+  order: 74
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mbath-vanity-extend-south-20261204
+  subject: 主卫浴室柜加长顶南墙、删南墙半高柜、盆偏北避门
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mbath-vanity-extend-south-20261204
+    authority: 2026-12-04 业主会话裁定（四轮 AskUserQuestion：拉平方式/加长方案/业界最佳实践/门盆冲突）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 删 mbath.toilet_half_height_cabinet（南墙半高柜）整条，schedule/phase-1/control.yaml targets 同步移除。
+      - 浴室柜 mb.washbasin_cabinet 沿 w_mbath_east 加长 1.05→1.50m，along 1.395→2.07（中心 z=1.125→1.80），AABB z[1.05,2.55] 南端顶南墙北完成面 2.55（中线 2.6025−半墙厚 0.0525）；尺寸走 FURNITURE_DIMS + 配方（盆不变形，不靠行内 scale）。
+      - 单盆装配点偏北 0.35m：配方盆/龙头局部 x=-0.35（rotation 270 下局部 −x=世界北），盆心 z=1.45、站位 z[1.25,1.65] 避开 d_mbath 内开合页东扫掠 z[1.81,2.60]；柜 x≥2.16 在扫掠 x 上限 1.95 以东。
+      - 保留 12-04 门裁定：d_mbath swing=inward + hinge=end（向主卫内开、合页东），不改门洞位置尺寸；盆改偏北而非动门。
+      - 镜柜 mbath.mirror_cabinet 随盆 along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16 经 SceneBuilder 等比缩放本件（客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不动）；底 1.10m 保持。
+      - 点位随盆：faucet_mbath_vanity / drain_mbath_vanity along 1.395→1.72（z=1.45）；sock_mbath_vanity along 1.82→2.32（z=2.05，镜柜南缘 z=1.95 以南 0.10m；原取 2.145/z=1.875 落在加宽镜柜投影内致强电末段穿柜，修正退到镜柜外）。
+      - MEP 三条关系型路线跟随端点：drain-mbath-vanity-to-riser via 保持（起点 z 1.125→1.45，南行段 0.495→0.17m，全程 3.1255→2.8005m）；strong-power-mbath-service / water-master-bath 末段 to:'to' 自动跟随，reason 更新。
+  priority:
+    - 兑现业主要的「浴室柜拉平到南墙 + 做长」，同时盆前站位不被内开门扇扫到。
+    - 按业界最佳实践：长单盆柜 + 连续台面 + 一组墙排；台面深 500mm/高 810mm 达标；双盆因站立空间 0.96m 不取。
+    - 家具/点位/MEP 单一数据源联动，不动墙/门洞/量房参照。
+  allowed_scope:
+    changes:
+      - config/house.yaml 删半高柜、柜加长、镜柜行内尺寸与沿位。
+      - shared/types.ts FURNITURE_DIMS 柜宽 1.05→1.50；shared/render/FixtureFactory.ts 柜配方加长 + 盆/龙头装配点偏北。
+      - config/plumbing.yaml / electrical.yaml 点位沿位随盆；config/mep-hvac-coordination.yaml 三条路线 reason 与起点描述。
+      - schedule/phase-1/control.yaml targets 删半高柜 id。
+      - 测试快照、生成物、索引。
+  forbidden:
+    changes:
+      - 不动墙/门洞/量房参照（故本轮不跑 verify:plan-reference）；不改门 swing/hinge；不改完成面标高。
+      - 改镜柜共享配方连带客卫 gbath.mirror_cabinet（用行内覆盖隔离，不静默改客卫）。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 镜柜净空：现底 1.10m、台面 0.81m → 净空约 290mm，低于业界推荐 350mm；抬底到 1.16m 需改共享配方（会连带客卫），本轮不做，登记为待专门切片。
+    - 台盆/龙头/镜柜 SKU 未冻结，偏北 0.35m 与镜柜宽 1.0m/深 0.16m 为设计预演，SKU 冻结后复核（blocker 承载）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  derivation: 东墙 w_mbath_east 沿位 = 世界 z + 0.27（墙起点 v_bath_ne z=-0.27）；rotation 270 下局部宽→世界 z、局部深→世界 x。
+  vanity:
+    id: mb.washbasin_cabinet
+    wall: w_mbath_east
+    wall_side: west
+    rotation: 270
+    along: 2.07
+    center_z: 1.80
+    length_m: 1.50
+    aabb: "x[2.1605,2.6605] z[1.05,2.55]"
+    basin_center_z: 1.45  # 局部装配点 x=-0.35 → 世界 z = 1.80-0.35
+    stand_zone_z: "[1.25,1.65]"
+  mirror:
+    id: mbath.mirror_cabinet
+    along: 1.72
+    center_z: 1.45
+    width_m: 1.0
+    depth_m: 0.16
+    bottom_y: 1.10
+    aabb_z: "[0.95,1.95]"
+  door:
+    id: d_mbath
+    opening_x: "[1.1604,1.9504]"
+    swing: inward
+    hinge: end
+    sweep_region: "x[1.16,1.95] z[1.81,2.60]"
+    note: 12-04 业主裁定保留；盆改偏北避让，不动门。
+  industry_reference:
+    source: 业界最佳实践（单/双盆宽度门槛、镜柜净空≥350mm、台面深 480-550mm、台面高 800-850mm）
+    decision: 长单盆柜 + 连续台面 + 一组墙排；双盆需 1.2m 起且两人同时用，本站位空间仅 0.96m，不取。
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前）；家具摆位 verify:furniture OK（3 warning 均为既有、与本轮无关）。
+    - 主卫南墙 2026-12-04 已恢复量房原值 z=2.6025；d_mbath 内开合页东，洞口 x[1.1604,1.9504]。
+    - 浴室柜 mb_washbasin_cabinet 全仓唯一实例（客卫用 vanity 类型），改配方不影响客卫柜。
+    - mirror_cabinet_gbath 配方被主卫/客卫共用：行内 width/depth 覆盖只作用于主卫件（客卫无行内尺寸）。
+  inferred:
+    - 盆偏北 0.35m、镜柜宽 1.0m/深 0.16m 为业界口径下的设计预演，SKU 冻结后复核。
+    - 柜 1.50m/镜柜 1.0m 为设计值，现场复尺（东墙净长/平整度/门扇实际扫掠）后复核。
+  user_decision:
+    - 「删掉南向柜，让整个浴室柜跟浴室镜拉平过去到南边墙体上」→ 沿东墙南移顶南墙、柜做长。
+    - 「盆镜居中重排」→ 后续看图发现门挡洗手台，改「盆偏北避门」，保留门内开裁定。
+    - 「参考业界最佳设计」→ 长单盆柜而非满墙双盆。
+objects:
+  - id: mbath.toilet_half_height_cabinet
+    change: 整条删除（house.yaml 条目 + note）；schedule/phase-1/control.yaml targets 同步移除。bath_side_cabinet 类型因此 0 实例，本轮只删实例、代码路径暂留待专门切片。
+  - id: mb.washbasin_cabinet
+    change: 长度 1.05→1.50m（FURNITURE_DIMS + 配方，两段柜体 0.525→0.75、台面 1.05→1.50），along 1.395→2.07（中心 z=1.80，AABB z[1.05,2.55] 顶南墙）；盆/龙头装配点局部 x=-0.35（偏北 0.35m、盆心 z=1.45）。旧沿位 1.395/长 1.05 作废。
+  - id: mbath.mirror_cabinet
+    change: along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16（SceneBuilder 等比缩放本件，客卫共享配方不动）；底 1.10m 保持。旧沿位 1.395 作废。
+  - id: faucet_mbath_vanity / drain_mbath_vanity
+    change: along 1.395→1.72（z=1.125→1.45），墙排/龙头设计值（阀体 1.00/出水嘴 1.05/墙排中心 0.45m）不变。
+  - id: sock_mbath_vanity
+    change: along 1.82→2.32（z=1.55→2.05，镜柜南缘 z=1.95 以南 0.10m；中间取 2.145/z=1.875 会落在加宽镜柜投影内致强电末段穿柜，修正退到镜柜外），镜下双联带防溅盒。
+  - id: drain-mbath-vanity-to-riser
+    change: 起点随墙排 z 1.125→1.45，via 保持（西行 x=2.10 → 南行 z=1.62 → 西行 x=0.30 → 北行立管 (0.30,1.30)），南行段 0.495→0.17m、全程 3.1255→2.8005m；删旧「避半高柜 mesh 北缘」口径。
+  - id: strong-power-mbath-service / water-master-bath
+    change: 末段关系型 to:'to' 随插座/龙头端点自动跟随；reason 更新（插座沿位 2.32、龙头 z=1.45、口袋门复核口径作废）。强电管长 378.6428→378.5428m、给水总长 74.4112→75.1132m、排水总长 39.5169→39.1658m，已同步 control.yaml COST-040-01/02/04 quantity_declared（verify-facts parity 通过）。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前 + 改动后各一次）" }
+    - { command: npm run verify:furniture, result: "OK（3 warning 均为既有，与本轮无关）" }
+    - { command: npm run verify:facts, result: "本轮 MEP 三条 parity 同步后 0 error（全集另有吊顶切片并行改动的 7 条 error，与本轮无关）" }
+    - { command: "npm run docs:generate-index / schedule:render / docs:generate-current-values / generate:project-render-facts", result: "已重跑，生成物同步" }
+    - { command: "npx tsx --test（本轮改的 6 个测试：master-bedroom-dressing / mb-along-wall-distance / mep-drainage / mep-hvac-lint / mep-guidance-baseline / resolver-baseline / shared/scene-builder）", result: "全过（mep 三项 47/47、mb-along 9/9、dressing+resolver+scene-builder 64/64）" }
+    - { command: npm run test:server, result: "本轮改的测试全过；全集其余红（budget/ceiling/API/element-state/penetration/MEP 基线）来自工作区并行在途改动——干净 HEAD worktree 上代表性测试 71/71 全绿证实非本轮引入" }
+    - { command: npm run typecheck, result: "本轮改动无类型错误；唯一红为并行新增未跟踪文件 tests/server/wall-corner-fills.test.ts（height 属性），非本轮" }
+    - { command: npm run ci:verify-all, result: "verify-mep 为存量基线红；verify-doc-index / current-values 已修绿" }
+  evidence:
+    views: [master_bath_vanity_south_flush, master_bath_door_vs_basin_standing]
+  deleted:
+    - mbath.toilet_half_height_cabinet 家具条目及其 note（南墙半高柜）。
+    - schedule/phase-1/control.yaml targets 中的 mbath.toilet_half_height_cabinet id。
+    - 三处 note 中「半高柜作为回柜 / 避半高柜 mesh 北缘 1.722m」旧口径（house.yaml 柜/镜柜 note、mep 排水 reason）。
+    - 旧沿位声明：柜/镜柜/龙头/墙排 1.395、插座 1.82（均在新 note 标为作废）。
+  overturned:
+    - 2026-12-03「台盆沿 w_mbath_east 沿位 1.395、半高柜作为台盆南侧回柜」——本轮推翻：柜加长 1.50m 顶南墙，半高柜删除，盆心/点位沿位随盆南移并偏北。
+    - 「盆严格居中」中间方案——业主看图发现门挡洗手台后，本轮改为盆偏北 0.35m 避门，不动 12-04 门裁定。
+  silent_failure_conditions:
+    - 盆偏北若退回居中（z≈1.80）→ 站位 z[1.60,2.00] 撞 d_mbath 内开扫掠 z[1.81,2.60]；靠配方装配点局部 x=-0.35 与 verify:furniture 门扇检查守住（柜体本身 x≥2.16 不撞门，机器查的是使用空间，靠设计口径守）。
+    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽改深；靠「仅主卫件带行内 width/depth」守住，客卫无行内尺寸。
+    - 柜 1.50m 若靠行内 scale 放大（而非 FURNITURE_DIMS+配方）→ 盆/龙头被等比拉伸变形；靠配方实建 + scale=1 守住。
+    - 抬镜柜底到 1.16m 若直接改共享配方 → 客卫镜柜底同抬、净空变化；本轮不动 shared 配方 y，净空 290mm 登记待专门切片。
+    - 柜 AABB 若超出房间边界/撞门扫掠 → verify:furniture 拦截；本轮 OK。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

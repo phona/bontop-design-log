@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-10-12",
+  "updatedAt": "2026-11-23T11:39:47.935Z",
   "selections": {
     "floor": {
-      "default": "floor_tile_kt_200x1200_01",
+      "default": "floor_pbr_tile_612",
       "roomOverrides": {
         "master_bath": "floor_tile_antislip_400",
         "guest_bath": "floor_tile_deco_small",

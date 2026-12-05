@@ -1,6 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { StateSync } from './StateSync';
 
+/** start() 会同时轮询五个端点；未在用例内特化的端点返回各自契约的合法空响应。 */
+function defaultPollResponse(urlStr: string): Response {
+  if (urlStr.includes('/api/config-status')) {
+    return { ok: true, json: async () => ({ configs: [] }) } as Response;
+  }
+  if (urlStr.includes('/api/presentation-state')) {
+    return { ok: true, json: async () => ({ default: 'open', roomOverrides: {}, updatedAt: '' }) } as Response;
+  }
+  if (urlStr.includes('/api/budget')) {
+    return { ok: true, json: async () => ({ totalBudget: 0, totalActual: 0, categories: [], lineItems: [] }) } as Response;
+  }
+  return { ok: true, json: async () => [] } as Response;
+}
+
 describe('StateSync', () => {
   let stateSync: StateSync;
 
@@ -21,7 +35,7 @@ describe('StateSync', () => {
         if (urlStr.includes('/api/scheme/current')) {
           throw new Error('Network error');
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const offlineCallback = vi.fn();
@@ -58,7 +72,7 @@ describe('StateSync', () => {
           if (schemeCallCount === 3) return { ok: true, json: async () => scheme2 } as Response;
           return { ok: true, json: async () => scheme2 } as Response;
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const schemeCallback = vi.fn();
@@ -94,12 +108,12 @@ describe('StateSync', () => {
         }
         if (urlStr.includes('/api/visual-commands')) {
           vcCallCount++;
-          if (vcCallCount === 1) return { ok: true, json: async () => [] } as Response;
+          if (vcCallCount === 1) return defaultPollResponse(urlStr);
           if (vcCallCount === 2) return { ok: true, json: async () => [cmd1] } as Response;
           if (vcCallCount === 3) return { ok: true, json: async () => [cmd1, cmd2] } as Response;
           return { ok: true, json: async () => [cmd1, cmd2] } as Response;
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const commandCallback = vi.fn();
@@ -132,7 +146,7 @@ describe('StateSync', () => {
           if (schemeCallCount === 1) throw new Error('Network error');
           return { ok: true, json: async () => scheme } as Response;
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const offlineCallback = vi.fn();
@@ -161,7 +175,7 @@ describe('StateSync', () => {
       if (value.includes('/api/config-status')) return { ok: true, json: async () => ({ configs: [] }) } as Response;
       if (value.includes('/api/scheme/current')) return { ok: true, json: async () => ({ updatedAt: '', selections: {} }) } as Response;
       if (value.includes('/api/budget')) return { ok: true, json: async () => ({ totalBudget: 0, totalActual: 0, categories: [], lineItems: [] }) } as Response;
-      return { ok: true, json: async () => [] } as Response;
+      return defaultPollResponse(value);
     });
     const callback = vi.fn();
     stateSync.onPresentationStateChange(callback);
@@ -239,9 +253,9 @@ describe('StateSync', () => {
         if (urlStr.includes('/api/visual-commands')) {
           vcCallCount++;
           if (vcCallCount === 1) return { ok: true, json: async () => [cmd] } as Response;
-          return { ok: true, json: async () => [] } as Response;
+          return defaultPollResponse(urlStr);
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     stateSync.start();
@@ -263,9 +277,9 @@ describe('StateSync', () => {
         if (urlStr.includes('/api/visual-commands')) {
           vcCallCount2++;
           if (vcCallCount2 === 1) return { ok: true, json: async () => [cmd] } as Response;
-          return { ok: true, json: async () => [] } as Response;
+          return defaultPollResponse(urlStr);
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const commandCallback = vi.fn();
@@ -295,11 +309,11 @@ describe('StateSync', () => {
         if (urlStr.includes('/api/visual-commands')) {
           vcCallCount++;
           if (vcCallCount === 1) return { ok: true, json: async () => [expiredCmd] } as Response;
-          if (vcCallCount === 2) return { ok: true, json: async () => [] } as Response;
+          if (vcCallCount === 2) return defaultPollResponse(urlStr);
           if (vcCallCount === 3) return { ok: true, json: async () => [newCmd] } as Response;
-          return { ok: true, json: async () => [] } as Response;
+          return defaultPollResponse(urlStr);
         }
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       });
 
     const commandCallback = vi.fn();
@@ -322,7 +336,7 @@ describe('StateSync', () => {
       if (urlStr.includes('/api/config-status')) {
         return { ok: true, json: async () => ({ configs: [{ path: 'config/x.yaml', status: 'failed', error: 'bad' }] }) } as Response;
       }
-      return { ok: true, json: async () => [] } as Response;
+      return defaultPollResponse(urlStr);
     });
 
     const sync = new StateSync();
@@ -351,7 +365,7 @@ describe('StateSync', () => {
         return { ok: true, json: async () => ({ version: 1, selections: [] }) } as Response;
       }
       if (urlStr.includes('/api/visual-commands')) {
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       }
       if (urlStr.includes('/api/budget')) {
         budgetCallCount++;
@@ -359,7 +373,7 @@ describe('StateSync', () => {
         if (budgetCallCount === 2) return { ok: true, json: async () => budget2 } as Response;
         return { ok: true, json: async () => budget2 } as Response;
       }
-      return { ok: true, json: async () => [] } as Response;
+      return defaultPollResponse(urlStr);
     });
 
     const budgetCallback = vi.fn();
@@ -385,12 +399,12 @@ describe('StateSync', () => {
         return { ok: true, json: async () => ({ version: 1, selections: [] }) } as Response;
       }
       if (urlStr.includes('/api/visual-commands')) {
-        return { ok: true, json: async () => [] } as Response;
+        return defaultPollResponse(urlStr);
       }
       if (urlStr.includes('/api/budget')) {
         return { ok: true, json: async () => budget } as Response;
       }
-      return { ok: true, json: async () => [] } as Response;
+      return defaultPollResponse(urlStr);
     });
 
     const budgetCallback = vi.fn();
@@ -414,7 +428,7 @@ describe('StateSync', () => {
       if (urlStr.includes('/api/config-status')) {
         return { ok: true, json: async () => ({ configs: [{ path: 'config/x.yaml', status: 'ok' }] }) } as Response;
       }
-      return { ok: true, json: async () => [] } as Response;
+      return defaultPollResponse(urlStr);
     });
 
     const sync = new StateSync();

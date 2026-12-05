@@ -1,0 +1,126 @@
+schema: design-iteration-round/v1
+iteration_id: mbath-pocket-door-bay-corner-20261203
+index:
+  order: 67
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: 主卫按业主裁定改为马桶北、台盆/镜柜南，并采用单扇吊轨口袋门；保留现南墙与主卧衣柜。口袋门轨道收进主卧侧 100mm 套板，固定框/门头改薄贴主卧侧墙脸。本轮飘窗几何、低反坎合并与主卫西北拉平改动已全部回退，主卧西南问题保留讨论。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mbath-pocket-door-bay-corner-20261203
+  subject: 主卫换位与单扇口袋门（本轮飘窗改动已回退）
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mbath-pocket-door-bay-corner-20261203
+    authority: 2026-12-03 业主会话裁定
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 主卫保留 2026-12-02 北移 600mm 的南墙和 mb.wardrobe_mbath_east，不恢复量房南墙。
+      - 马桶移到东墙北段，台盆与镜柜移到东墙南段。
+      - 主卫门采用单扇吊轨口袋门，西门/start 叠收，主卧侧浅口袋/遮挡套板，不做墙内深口袋。
+      - 业主提供的视频仅作门型形式参考，不从中提取尺寸。
+      - 本轮飘窗几何、低反坎合并、相邻收口、主卫西北拉平及 front_path 机制全部回退；主卧西南问题待重新讨论。
+  priority:
+    - 先消除主卫门扇与台盆使用区冲突，保留现南墙和衣柜。
+    - 台盆、镜柜、给排水、电气和饰面保持单一数据源联动。
+    - 保留口袋门修复，不把已回退的飘窗改动重新带回。
+  allowed_scope:
+    changes:
+      - 修改主卫家具、给排水、电气、MEP 路线和东墙饰面分段。
+      - 新增单扇实心口袋门构件及渲染、碰撞、穿透、DXF、平面图和对象链接支持。
+      - 更新对应测试、预算描述、采购描述和生成物。
+  forbidden:
+    changes:
+      - 不恢复主卫量房南墙，不移动 mb.wardrobe_mbath_east。
+      - 不保留本轮 bay_sill 几何增强、低反坎合并、相邻收口、主卫西北拉平或 front_path 机制。
+      - 不修改厨房现有多扇长虹玻璃 pocket_door_run 的行为。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 口袋门套板深度、门厚、轨道高度和西端收口以厂家节点与现场复核为准。
+    - 坐便器形式/坑距、台盆龙头 SKU、主卫立管实测位置继续 site_pending。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  master_bath:
+    room_clear_envelope: x[0.2395, 2.6505], z[-0.1500, 1.9500]
+    east_wall: w_mbath_east, west finish x=2.6505, from z=-0.27
+    toilet: { x: 2.275, z: 0.15, rotation: 270 }
+    vanity: { wall: w_mbath_east, wall_side: west, along: 1.395, center_z: 1.125 }
+    mirror: { wall: w_mbath_east, wall_side: west, along: 1.395, center_z: 1.125 }
+    half_height_cabinet: 保留原声明，作为台盆南侧柜
+    door_opening: { id: d_mbath, x: [1.1604, 1.9504], width: 0.79, height: 2.45 }
+    pocket_door: { type: single_pocket_door_run, pocket_side: start, mount_side: master_bedroom, leaf: solid, rail_depth: 0.10, rail_z: [2.055, 2.155], frame_depth: 0.08, frame_mount_side: south, frame_z: [1.975, 2.055] }
+fact_table:
+  confirmed:
+    - 本轮后主卫台盆/镜柜在南、马桶在北，来源 config/house.yaml:654-658。
+    - 主卫南墙 2026-12-02 北移 600mm，来源 survey/701_plan_reference_map.yaml:92-101。
+    - mb.wardrobe_mbath_east 位于主卫东墙西脸 z[2.003,4.052]，来源 config/house.yaml:514。
+    - 主卫门洞 x[1.1604,1.9504]，来源 config/layout/model-geometry.yaml:726-735。
+    - 本轮飘窗改动已回退：主卧西南恢复 master_bedroom_west_upper_waterproof_ledge 与 master_bedroom_south_waterproof_ledge 两件独立低反坎。
+  inferred:
+    - 台盆 along=1.395 后，马桶—台盆约 250mm、台盆—半高柜约 72mm。
+    - 单扇口袋门采用主卧侧浅套板可避开西侧冷水管/淋浴阀和东侧柜体。
+  user_decision:
+    - 马桶北、台盆/镜柜南。
+    - 单扇吊轨口袋门。
+    - 本轮飘窗改动全部回退，主卧西南问题保留讨论。
+  site_pending:
+    - 口袋门厂家尺寸与轨道/门头节点。
+    - 坐便器 SKU/坑距、台盆龙头 SKU、立管实测位置。
+objects:
+  - id: mbath.toilet
+    change: 移至 (2.275,0.15)，给水/插座/排污同步。
+  - id: mb.washbasin_cabinet
+    change: along 0.745→1.395，中心 z=1.125。
+  - id: mbath.mirror_cabinet
+    change: along 0.745→1.395，与台盆同轴。
+  - id: mbath.toilet_half_height_cabinet
+    change: 位置不变，角色改为台盆南侧柜。
+  - id: d_mbath
+    change: 保留稳定洞口 ID，门型改单扇口袋门；固定框/门头深 0.08m，贴主卧侧墙脸 z[1.975,2.055]。
+  - id: mbath_single_pocket_door
+    change: 新增单扇实心吊轨口袋门，start 向西叠收，主卧侧 100mm 浅套板；轨道深 0.10m，完全位于套板内 z[2.055,2.155]。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pending_review
+  functional_status: pending_review
+  evidence:
+    - path: evidence/final/mbath-pocket-door-open.png
+      state: open
+    - path: evidence/final/mbath-pocket-door-closed.png
+      state: closed
+    - path: evidence/final/browser-runtime.json
+      checks: [ready, no_config_error_banner, stable_object_ids, bay_rollback_confirmed]
+  verification:
+    - { command: "npm run typecheck", result: pass }
+    - { command: "飘窗回退定向测试", result: "229/229 pass" }
+    - { command: "npm run verify:facts", result: "飘窗/涂装 parity 通过：总贴砖 40.63893638926525㎡、普通漆 304.001㎡；剩余 2 条 MEP parity 为并发范围外改动" }
+    - { command: "npm run verify:schedule", result: OK }
+    - { command: "npm run verify:model-package-links", result: "0 error / 0 warning" }
+    - { command: "npm run test:app", result: "981/981 pass（回退后复跑）" }
+    - { command: "npm run gate:visual", result: CLEAR }
+    - { command: "浏览器回退复核", result: "merged 低反坎对象已消失；west_upper/south 两件旧低反坎恢复；主卫两件 bay 包围盒回到回退前值" }
+  known_unrelated_failures:
+    - "verify-mep：并发改动后存量 52 errors / 225 warnings；不在本轮主卧范围。"
+    - "verify-facts：并发 MEP 强电导管/双控线 parity 不一致；飘窗、墙砖、涂装 parity 已通过。"
+    - "tests/server/penetration-derivation.test.ts：并发 MEP 穿墙计数契约与施工指导文档清点句不一致。"
+    - "export:plan:dims：并发 w_kit_balc_door 解析为零长度墙段。"
+  deleted:
+    - 删除主卫原铰链门的平开语义与旧扫区描述。
+    - 本轮 bay_sill 切线交会、相邻收口、统一 geometry map、多墙低反坎算量、主卫西北拉平及 front_path 机制全部撤回。
+    - 删除主卫西北拉平隔离图与 flattenedBay 运行记录。
+  overturned:
+    - 主卫原“台盆北、马桶南”摆位被业主新裁定取代。
+    - 本轮飘窗几何修复被业主“本轮飘窗改动全撤”裁定取代。
+  silent_failure_conditions:
+    - 新口袋门未纳入材质、碰撞、穿透或导出链路。
+    - 单扇口袋门轨道或固定框未跟随 mount_side，跨门洞中线侵入主卫上飘窗。
+    - 回退后仍残留 front_path、buildBaySillGeometryMap、reconcileAdjacentBayGeometries 或 merged low-ledge 引用，导致飘窗改动没有真正撤干净。
+implementation:
+  status: in_progress
+  commit_or_push: not_authorized

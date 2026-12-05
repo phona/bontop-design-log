@@ -1506,8 +1506,7 @@ test('facts 门禁点位与统一出口逐点一致：五条冷凝水支管终�
   const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
   const load = (rel: string): unknown => parseYaml(readFileSync(rel, 'utf8'));
   const layout = resolveLayout(load('config/layout/model-geometry.yaml') as VertexLayoutYaml);
-  const { mountHosts } = buildPlacementIndexes({
-    geometry: { walls: layout.walls },
+  const { mountHosts } = buildPlacementIndexes({ geometry: { walls: layout.walls },
     furnishings: (load('config/house.yaml') as { furnishings?: FurnishingsYaml }).furnishings ?? {},
   });
   const sources = endpointSourcesFromFacts(

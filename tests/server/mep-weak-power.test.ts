@@ -3,9 +3,9 @@
  *
  * 新步型 axis_jog / axis_run / run（仅带 y 斜段遗留） / level（shared/mep-hvac-coordination-schema.ts）：
  * 共用轴线只在顶层 axes 表声明一次（weak_axis_438 z=4.38、5 条共用；weak_axis_455
- * z=4.55、2 条共用），北上段 x=10.8 不另声明——7 条共用同一 from 端点
- * panel_weak_entry_left（解算落点 (10.80,2.98)），游标 x 即 from.x，箱位移动自动跟随。
- * shafts 里的 shaft_entry (10.74,2.98,y=0.02) 是强电垫层轴，不得挪用到弱电。
+ * z=4.55、2 条共用），北上段 x=10.9255 不另声明——7 条共用同一 from 端点
+ * panel_weak_entry_left（解算落点 (10.9255,2.01)），游标 x 即 from.x，箱位移动自动跟随。
+ * shafts 里的 shaft_entry (10.8655,2.01,y=0.02) 是强电垫层轴，不得挪用到弱电。
  * 验收分层：A 机制（合成夹具）→ C1 等价（真实配置逐点钉 merge-base 基线）→
  * C2 传动 → C3 消费者对账 → C4 反例。测试注入一律按稳定对象 id 结构化改字段，
  * 不做 YAML 文本匹配；新测试用 js-yaml 解析改字段，不得字符串 replace。
@@ -298,8 +298,7 @@ const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'ut
 const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'];
 const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-const { mountHosts: realMountHosts } = buildPlacementIndexes({
-  geometry: { walls: realLayout.walls },
+const { mountHosts: realMountHosts } = buildPlacementIndexes({ geometry: { walls: realLayout.walls },
   furnishings: (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml }).furnishings ?? {},
 });
 const realSources = endpointSourcesFromFacts(
@@ -316,53 +315,64 @@ const WEAK_IDS = ['weak-main-living', 'weak-master', 'weak-parent', 'weak-study'
  * 其余逐点等价，容差 1e-9）。三维/平面长度为同基线实算值。
  * 例外（gap-2 正交拆分，本批）：weak-main-living / weak-master / weak-parent 的末段
  * 斜线被拆为正交腿——main-living 末段 +x-run 至 7.2（z=7.6）再 +z-run 至 7.7，
- * master 末段 +x-run 至 4.2 再 +z-run 至 6.5，parent 末段 +x-run 至 7.2；
+ * master 末段 +x-run 至 4.2 再 +z-run 至 6.5（本句已被 2026-11-28 A3 例外取代，见下），
+ * parent 末段 +x-run 至 7.2；
  * 新增点均为斜线拆分角点（落在原斜线两端构成的正交包络上），其余点与基线一致，
  * 长度按新折线实算（平面/三维长度见 EXPECTED_LENGTHS）。
  * 例外（2026-11-17 Retrace）：weak-master 删 x→4.05 往返点（[4.05, 2.6, 4.55]），
  * 点列与长度同步减 0.10m（10.42/12.72→10.32/12.62）。
+ * 例外（2026-11-28 业主裁定 A3）：weak-master 不再穿书房——删 w_mb_east 穿墙声明与
+ * 东折段（2.4 降层 + 东行至 4.2 + 南行至 6.5 + 下引），沿主卧东墙内侧南行至 z=5.9
+ * （床头柜北缘以北 0.17m）竖直下引至落点 (4.1, 5.9, 0.3)；点列 11→8，长度
+ * 10.63/12.93→9.93/12.23（平面/三维各 −0.70m）。
+ * 例外（2026-11-26/27 量房回填 PR #270）：弱电箱位随 w_ent_west 西移，出箱面 x 10.8→11.11；
+ * 客厅/书房北墙 z 5.55→5.455、东墙 x 13.40→13.37，net_living/net_parent/net_study 沿位跟随；
+ * weak-ap-master 穿点与 via 标高 2.51→2.65。点列与长度均为同基线实算值。
  * [x, y, z]。
  */
+// 2026-11-30 阶段 2 几何重标（B6）：弱电箱 panel_weak_entry_left 随 w_ent_west 重挂
+// （中线 x 11.11→10.9855、南端 z 3.00→2.45，along 0.02），出箱面 (11.11,2.98)→(10.9255,2.43)；
+// 各沿墙末端（w_be_west 13.37→13.4704、客厅北墙 5.455→5.51 等）随之改值。下列点列与
+// 长度均为同基线（重标后现配置）实算值。
+// 2026-11-30 阶段 3.9：7 条弱电出线统一补玄关墙角绕行两步
+// (10.9255,2.43)→(10.9255,2.45)→(11.6054,2.45)→原走廊轴；weak-parent 另随
+// w_st_east 东移把贴墙竖井 x=7.000→7.113。以下点列/长度均为新几何实算值。
+// 2026-12-02 抖家红框北移：弱电箱沿位 0.02→0.44，首点 (10.9255,2.43)→(10.9255,2.01)，
+// 其余点不动；首段 0.02→0.44m，长度各 +0.42m。
 const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
   'weak-main-living': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 7.6], [7.2, 2.6, 7.6], [7.2, 2.6, 7.7], [7.2, 0.3, 7.7],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 7.6], [7.3155, 2.6, 7.6], [7.3155, 2.6, 7.66], [7.3155, 0.3, 7.66],
   ],
   'weak-master': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.38], [7.2, 2.6, 4.38], [4.6, 2.6, 4.38], [4.6, 2.6, 4.55],
-    [4.1, 2.6, 4.55], [4.1, 2.6, 6.3], [4.1, 2.4, 6.3], [4.2, 2.4, 6.3], [4.2, 2.4, 6.5], [4.2, 0.3, 6.5],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.2, 2.6, 4.38], [4.6, 2.6, 4.38], [4.6, 2.6, 4.55], [4.1, 2.6, 4.55], [4.1, 2.6, 5.9], [4.1, 0.3, 5.9],
   ],
   'weak-parent': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.38], [5.5, 2.6, 4.38], [5.5, 2.6, 5.7],
-    [7, 2.6, 5.7], [7, 2.6, 7.6], [7.2, 2.6, 7.6], [7.2, 0.3, 7.6],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [5.5, 2.6, 4.38], [5.5, 2.6, 5.7], [7.113, 2.6, 5.7], [7.113, 2.6, 7.56], [7.2105, 2.6, 7.56], [7.2105, 0.3, 7.56],
   ],
   'weak-study': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.55], [12.65, 2.6, 4.55], [12.65, 2.6, 5.55],
-    [13.34, 2.6, 5.55], [13.34, 2.6, 5.61], [13.34, 2.45, 5.61], [13.34, 2.45, 7.8], [13.4, 0.3, 7.9],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [12.65, 2.6, 4.55], [12.65, 2.6, 5.51], [13.34, 2.6, 5.51], [13.34, 2.6, 5.61], [13.34, 2.45, 5.61], [13.34, 2.45, 7.8], [13.5104, 2.45, 7.8], [13.5104, 2.45, 7.347], [13.5104, 0.3, 7.347],
   ],
   'weak-gateway': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 5.7], [7.2, 0.3, 5.7],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 5.66], [7.3155, 2.6, 5.66], [7.3155, 0.3, 5.66],
   ],
   'weak-ap': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.6, 4.75],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.6, 4.75],
   ],
-  // 2026-11-23：穿墙仍在 (4.20,4.48) y=2.51。进梁后在 x=4.15 升到 2.64 再西行，
-  // 与照明 2.55、冷媒 2.60 错开；末点重复是解算器追加的端点，零长。
   'weak-ap-master': [
-    [10.8, 2.6, 2.98], [10.8, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.51, 4.55],
-    [7.2, 2.51, 4.55], [4.6, 2.51, 4.55], [4.6, 2.51, 4.48], [4.15, 2.51, 4.48],
-    [4.15, 2.51, 5.08], [4.15, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08],
-    [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.15, 2.65, 4.48], [4.15, 2.65, 5.08], [4.15, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
   ],
 };
-/** [平面长度, 三维长度]，merge-base 基线实算值（1e-9 容差）。 */
+/** [平面长度, 三维长度]，merge-base 基线实算值（1e-9 容差）。2026-11-26/27 量房回填后同基线实算值。 */
+// 2026-11-30 阶段 3.9：随上方点列实算（玄关墙角绕行 + weak-parent 贴墙跟随）。
+// 2026-12-02 抖家红框北移：弱电箱沿位 0.02→0.44（解算 z=2.01），7 条路由首段由 0.02m 延长为 0.44m，平面/三维长度各 +0.42m。
 const EXPECTED_LENGTHS: Record<string, [number, number]> = {
-  'weak-main-living': [8.32, 10.62],
-  'weak-master': [10.32, 12.62], // 2026-11-17 Retrace：删 x→4.05 往返段（0.55+0.05→0.50，−0.10m）
-  'weak-parent': [11.62, 13.92],
-  'weak-study': [7.476619038, 9.663160468],
-  'weak-gateway': [6.32, 8.522172887],
-  'weak-ap': [3.97, 3.97],
-  'weak-ap-master': [11.16, 11.54], // 2026-11-23 梁内改正交：平面 11.16、三维 11.54（含 2.51→2.64→2.80 两段竖管）
+  'weak-main-living': [10.6508, 12.9508],
+  'weak-master': [12.0753, 14.3753],
+  'weak-parent': [14.0458, 16.3458],
+  'weak-study': [8.8279, 11.1279],
+  'weak-gateway': [8.6508, 10.9508],
+  'weak-ap': [6.4253, 6.4253],
+  'weak-ap-master': [13.6153, 13.8353],
 };
 
 function weakPoints(report: ReturnType<typeof resolveMepRoutes>): Record<string, string> {
@@ -379,13 +389,13 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
     { id: 'weak_axis_438', axis: 'z', value: 4.38, y: 2.6 },
     { id: 'weak_axis_455', axis: 'z', value: 4.55, y: 2.6 },
     { id: 'axis_trunk_x745', axis: 'x', value: 7.45, reason: 'x=7.45 冷媒主管轴，与 strong-ac-outdoor 外机供电共用。来源：餐厅西侧服务带 note「藏冷媒主管 x=7.45 轴线」+ refrigerant-trunk / strong-ac-outdoor 既有几何。' },
-    { id: 'axis_living_south_z555', axis: 'z', value: 5.55, reason: 'z=5.55 客厅北缘边吊南缘 / w_st_north 墙线。来源：ceiling_living area 南缘 z=5.55 + 墙顶点 v_mb_ne/v_st_ne z=5.55。refrigerant-study 沿此线东行至 w_be_west。' },
-    { id: 'axis_be_west_x1340', axis: 'x', value: 13.4, reason: 'x=13.4 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.40 + ceiling_living area 东缘 x=13.40。refrigerant-study 沿此线南下至穿点。' },
+    { id: 'axis_living_south_z555', axis: 'z', value: 5.51, reason: 'z=5.51 客厅北缘边吊南缘 / w_st_north 墙线。来源：ceiling_living area 南缘 z=5.51 + 墙顶点 v_mb_ne/v_st_ne z=5.51（2026-11-30 阶段 2 几何重标，原 5.455 作废）。refrigerant-study 沿此线东行至 w_be_west。axis id 内 z555 为历史名（源自更早的 5.55 口径），值以本条为准。' },
+    { id: 'axis_be_west_x1340', axis: 'x', value: 13.4704, reason: 'x=13.4704 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.4704 + ceiling_living area 东缘 x=13.4704（2026-11-30 阶段 2 几何重标，原 13.37 作废）。refrigerant-study 沿此线南下至穿点。axis id 内 x1340 为历史名（源自更早的 13.40 口径），值以本条为准。' },
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 137, '路由总数不变');
-  assert.equal(report.resolved, 137);
+  assert.equal(report.total, 154, '路由总数随厨房照明并线更新'); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154
+  assert.equal(report.resolved, 154);
   assert.deepEqual(report.diagnostics, []);
   for (const id of WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;
@@ -456,7 +466,7 @@ test('C2 传动：net_parent 南移 0.20m，weak-parent 末段跟随、weak-main
   assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
 });
 
-test('C3 消费者对账：lint 60/164 与逐路由计数同基线、DXF 无错且含 7 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
+test('C3 消费者对账：lint 仅含已知码（规则断言，不钉总数）与逐路由计数同基线、DXF 无错且含 7 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
   // lint：raw 口径 60 errors / 164 warnings（本批实算；gap-2 正交拆分后三条弱电的
   // route_not_orthogonal 消失，overlap 计数随折线变化；childbed 竖直优先修法另增
   // 1 处冷媒/childbed 重叠 error 与 1 处 envelope warning；2026-11-16 Codex blocking
@@ -478,10 +488,34 @@ test('C3 消费者对账：lint 60/164 与逐路由计数同基线、DXF 无错�
   // strong-ac-master 末段斜升 +1 相抵）。
   // 2026-11-23 改道后 raw 口径 58/164：strong-ac-master 斜升已拆成正交腿（error −1），
   // 另有 1 条非弱电 route_overlap error 与 1 条非弱电 warning 消失。弱电逐路由计数不变。
+  // 2026-11-26/27 量房回填 PR #270：errors 58→56、warnings 164→169。
+  // errors −2：主卧灯位改道（light_master_dome 移位）消掉 weak-master 与
+  // strong-light-bedrooms-master-bed-l / -bed-north 的 2 处 route_overlap。
+  // warnings +5：ceiling_clearance −1（return-air-master / return-air-parent 完成面下调）、
+  // route_clearance +2、route_overlap +4（weak-ap-master 2.51→2.65 升位新增 3 处
+  // route_overlap 警告，见 weak-ap-master 点列注；其余 +1 为 condensate-child 改道）。
+  // weak-master errors route_overlap 8→6（上文 2 处消失）；其余弱电逐路由计数不变。
   // 不抬 mep-hvac-lint 的分码上限。verify:mep CLI 口径由 mep-guidance-baseline 另行钉死。
+  // 2026-11-28（首轮盲审 M-1 修复）：以下两处总数钉死改为规则断言（用户明示“测试应
+  // 断言规则而不是数据”）。实测：errors 在 #271 时已是 57（C3 的 56 在 #271 即已过期，
+  // warnings 当时仍为 169）；#271→0ee1d354 间 warnings 169→180（B3 两排末端北移约 5cm，
+  // route_overlap +19、route_clearance −10 等），errors 保持 57（A5 洗碗机插座东移 20cm
+  // 使 strong-ded-dishwasher route_overlap error 1→2，同期他处变化相抵）；B-1 地插改动
+  // （删 3 条地插路由、加 1 条中心地插路由）后总数不变，仍为 57/180（本轮工作树实测）。
+  // 总数回归覆盖仍在 verify:mep CLI 口径（mep-guidance-baseline.test.ts:171 钉死
+  // must_fix 65 与 §6 表构成）；weak-master 的 ceiling_clearance 警告随 A3（弱电备用线
+  // 改走主卧入户门，删 2.40m 下降段）清零，见下文逐路由计数。
   const lintResult = lintMepCoordination(project, realSources);
-  assert.equal(lintResult.errors.length, 58, `lint errors 应为 58，实际 ${lintResult.errors.length}`);
-  assert.equal(lintResult.warnings.length, 164, `lint warnings 应为 164，实际 ${lintResult.warnings.length}`);
+  // 2026-11-30 阶段 3.9：drain-mbath-vanity-to-riser 斜段涉及坡度/立管标高设计裁定，显形登记。
+  const KNOWN_ERROR_CODES = new Set(['route_overlap', 'mep_endpoint_service_conflict', 'floor_band_method_mismatch', 'route_not_orthogonal']);
+  const KNOWN_WARNING_CODES = new Set(['ceiling_clearance_unverified', 'inline_endpoint_without_point_anchor', 'nonphysical_route', 'route_clearance_unverified', 'route_insulation_unverified', 'route_not_orthogonal', 'route_overlap', 'route_overlap_declared_trunk', 'supply_return_overlap']);
+  for (const issue of lintResult.errors) {
+    assert.ok(KNOWN_ERROR_CODES.has(issue.code), `lint error 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
+  }
+  for (const issue of lintResult.warnings) {
+    assert.ok(KNOWN_WARNING_CODES.has(issue.code), `lint warning 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
+  }
+  assert.ok(![...lintResult.errors, ...lintResult.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
   const perRoute = (issues: Array<{ code: string; routeId?: string }>): Record<string, Record<string, number>> => {
     const out: Record<string, Record<string, number>> = {};
     for (const issue of issues) {
@@ -493,15 +527,15 @@ test('C3 消费者对账：lint 60/164 与逐路由计数同基线、DXF 无错�
   };
   assert.deepEqual(perRoute(lintResult.errors), {
     'weak-main-living': { route_overlap: 3 },
-    'weak-master': { route_overlap: 8 },
+    'weak-master': { route_overlap: 6 }, // 2026-11-27 回填：主卧灯位改道，2 处与 bed-l / bed-north 的重叠消失
     'weak-parent': { route_overlap: 6 },
-    'weak-study': { route_overlap: 5 },
+    'weak-study': { route_overlap: 3 }, // 2026-12-04 主卧/主卫墙位恢复后弱电书房路由重叠基线随之回落
     'weak-gateway': { route_overlap: 3 },
     'weak-ap': { route_overlap: 2 },
   }, 'errors 逐路由计数须同基线');
   assert.deepEqual(perRoute(lintResult.warnings), {
-    'weak-master': { ceiling_clearance_unverified: 1, route_overlap: 1 },
-    'weak-gateway': { ceiling_clearance_unverified: 1, route_overlap: 1 },
+    'weak-master': { route_overlap: 1 },
+    'weak-gateway': { route_overlap: 1 }, // 2026-11-30 阶段 3.9：玄关绕行入吊顶，原 ceiling_clearance 1 条消失
     'weak-main-living': { route_overlap: 1 },
     'weak-parent': { route_overlap: 1 },
     'weak-ap': { route_overlap: 2 },
