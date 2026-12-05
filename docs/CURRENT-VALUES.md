@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:73aecc5152ea78a03c26b8a8a4cf82f88e646d825b616950a4b6ea04e8a3352c -->
+     inputs-fingerprint: sha256:958c65ec220cf64b882a9c5764188bb05efdad616d3e1db3f53530117853b9a2 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -56,7 +56,7 @@
 | B 区铝扣板完成面 | 2.39 m | config/mep-hvac-coordination.yaml:12 | 0.30m 降板（2.80−0.30）；厨房/主卫/客卫三区，空腔 300mm（2026-11-12 由 0.15m 板厚/空腔 150mm 下调） |
 | 客餐厅面积 | 47.29 ㎡ | config/house.yaml:178；config/hvac.yaml:36 | polygon 实测；bbox 45.88 ㎡含 2.71㎡ 凹口 ※（2026-10-25 DEC-2026-10-25-R01 本体标定重算后客餐厅 44.58→43.1734㎡，凹口 1.30→2.71㎡） |
 | 套内面积 | 94.76 ㎡ | config/house.yaml:6 | 合同净口径；与毛口径/赠送/建面三口径未闭合见 pending-site-data.md #40 ※ |
-| MEP 路线总数 | 147 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
+| MEP 路线总数 | 149 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
 
 ## 材料选型
 

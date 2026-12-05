@@ -101,6 +101,9 @@ const ISSUE_CATEGORY: Record<string, MepLintCategory> = {
   route_endpoint_unusable: 'must_fix_before_briefing',
   route_overlap: 'must_fix_before_briefing',
   route_clearance_unverified: 'envelope_approximation',
+  alteration_penetration_unresolved: 'must_fix_before_briefing',
+  alteration_penetration_wall_unknown: 'must_fix_before_briefing',
+  alteration_penetration_height_mismatch: 'survey_dependent',
   // (f) 2026-10-07 飞线依托检查：吊顶承载层路线的水平/斜向/垂直段全程无依托（吊顶空腔/贴墙/穿墙/垫层）= 悬空飞线，
   // 渲染得出、现场做不出；requirement/candidate 路线由 issue 处按实例改判 envelope_approximation。
   unsupported_span: 'must_fix_before_briefing',
@@ -205,9 +208,9 @@ const GRAVITY_MIN_RUN = 0.3;
 /** (b) 斜线段阈值：Δx 与 Δz 同时超过 2cm 即算平面斜线（小于放线/取整公差）。 */
 const ORTHOGONAL_TOLERANCE = 0.02;
 /** 项目走线按正交折线表达；全部 MEP 专业检查平面斜线。 */
-const ORTHOGONAL_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air']);
+const ORTHOGONAL_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas']);
 /** 非重力专业不能把平面位移和升降合并成一根 3D 斜线；重力水管的 y 坡度另由坡度规则负责。 */
-const ORTHOGONAL_ELEVATION_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'refrigerant', 'supply_air', 'return_air']);
+const ORTHOGONAL_ELEVATION_LAYERS = new Set(['strong_power', 'weak_power', 'water_supply', 'refrigerant', 'supply_air', 'return_air', 'gas']);
 const ORTHOGONAL_STRICT_PLAN_LAYERS = new Set(['water_supply', 'drainage']);
 const ORTHOGONAL_MIN_PLAN_RUN = 0.3;
 const ORTHOGONAL_MIN_ELEVATION_PLAN_RUN = 0.12;
@@ -981,6 +984,24 @@ export function deriveMepPenetrationPoint(points: Point[], wall: PenetrationWall
     return { diagnostic: `route crosses the wall at ${crossings.length} points; penetration at is ambiguous and must stay declared` };
   }
   return { diagnostic: 'route has no strict crossing with the wall (collinear hug / endpoint on wall / intent point); penetration at cannot be derived' };
+}
+
+/** 路线在给定平面穿点处的插值标高；只接受唯一线段投影，竖直/退化段不猜。 */
+function routeElevationAtPlanPoint(points: Point[], at: { x: number; z: number }): number | undefined {
+  for (let index = 1; index < points.length; index += 1) {
+    const a = points[index - 1], b = points[index];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const lengthSq = dx * dx + dz * dz;
+    if (lengthSq <= 1e-12) continue;
+    const t = ((at.x - a.x) * dx + (at.z - a.z) * dz) / lengthSq;
+    if (t < -1e-6 || t > 1 + 1e-6) continue;
+    const x = a.x + t * dx, z = a.z + t * dz;
+    if (Math.hypot(x - at.x, z - at.z) > 1e-6) continue;
+    const ay = a.y, by = b.y;
+    if (ay === undefined || by === undefined) return undefined;
+    return ay + t * (by - ay);
+  }
+  return undefined;
 }
 
 /** lint 内部便捷式：唯一交点 → 派生点；否则 undefined（多交点/无交点不派生）。 */
@@ -1980,6 +2001,29 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         a.route.id, b.route.id),
       ...(requirementLike || sameIndoorAnchor || collision.approximate ? { category: 'envelope_approximation' as const } : {}),
     });
+  }
+
+  for (const hole of config.alteration_penetrations) {
+    if (!context.layout) continue;
+    const item = resolved.routes.find((candidate) => candidate.route.id === hole.route_id);
+    if (!item || item.unresolved.length > 0 || item.points.length < 2) {
+      add(result, issue('error', 'alteration_penetration_unresolved', `Alteration penetration ${hole.id} canonical route ${hole.route_id} is unresolved`, hole.route_id));
+      continue;
+    }
+    const wall = context.layout?.walls.find((candidate) => candidate.id === hole.wall);
+    if (!wall) {
+      add(result, issue('error', 'alteration_penetration_wall_unknown', `Alteration penetration ${hole.id} references unknown wall ${hole.wall}`, hole.route_id));
+      continue;
+    }
+    const derived = deriveMepPenetrationPoint(item.points, wall);
+    if (!('point' in derived)) {
+      add(result, issue('error', 'alteration_penetration_unresolved', `Alteration penetration ${hole.id} cannot derive a unique crossing on ${hole.wall}: ${derived.diagnostic}`, hole.route_id));
+      continue;
+    }
+    const routeY = routeElevationAtPlanPoint(item.points, derived.point);
+    if (routeY !== undefined && Math.abs(routeY - hole.height) > 0.05) {
+      add(result, issue('warning', 'alteration_penetration_height_mismatch', `Alteration penetration ${hole.id} declares h=${hole.height.toFixed(2)}m but route ${hole.route_id} crosses at h=${routeY.toFixed(2)}m`, hole.route_id));
+    }
   }
 
   for (const ref of context.referenceConstraints ?? []) {

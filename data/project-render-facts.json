@@ -914,7 +914,7 @@
       "x": 8,
       "z": 0.2,
       "absolute": true,
-      "note": "厨房燃气表锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #18（已退场，未决项现由对象 blocker 承载）（#9 同源）登记的推断值 (8.0,0.2) h=1.5，属图纸/规范推断，不确定度 ±0.2m；表体口径按电点 sock_kitchen_gas 的报警器同侧协调。**本轮不画 MEP route**：本项目机电走线不含燃气（docs/mep-construction-guidance.md 标题口径「燃气除外」），燃气路由待燃气公司方案（pending #26/#32，气源/表位/切断阀未定）。不作为施工依据，量房日实测后升级 status: measured 并回写本点与热水器/灶具定位",
+      "note": "厨房燃气表锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #18（已退场，未决项现由对象 blocker 承载）（#9 同源）登记的推断值 (8.0,0.2) h=1.5，属图纸/规范推断，不确定度 ±0.2m；表体口径按电点 sock_kitchen_gas 的报警器同侧协调。**本轮不画 MEP route（全屋燃气管）**：2026-12-05 仅新增热水器穿墙接入短段 gas-kl7pro-supply（候选），燃气管路由仍待燃气公司方案（pending #26/#32，气源/表位/切断阀未定）。不作为施工依据，量房日实测后升级 status: measured 并回写本点与热水器/灶具定位",
       "height": 1.5,
       "status": "inferred",
       "construction_status": "pending",
@@ -1034,8 +1034,8 @@
         "source": "furniture",
         "id": "kitchen.water_heater"
       },
-      "note": "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：2026-12-03 冻结平面绑定 house.yaml furnishings 的 kitchen.water_heater（w_kit_west 东脸，along=0.35，中心 (7.588,-0.965)），不再维护 absolute/x/z，家具移位时管道端点自动跟随。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达；本点位 height 1.24 为挂装中心参考（机身底 1.07m、顶 1.41m，中心 1.24m），不参与竖向下引计算。插座 sock_balcony_waterheater 同墙 along=0.35、h=1.55，位于机身上方。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、燃气/排烟/物业条件。旧 w_kit_south 锚位 (10.6355,1.2575)、旧绝对坐标 (7.60,1.00)/(7.30,1.00) 与旧插座 h=1.8/2.05 口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
-      "height": 1.24,
+      "note": "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：2026-12-03 冻结平面绑定 house.yaml furnishings 的 kitchen.water_heater（w_kit_west 东脸，along=0.35，中心 (7.588,-0.965)），不再维护 absolute/x/z，家具移位时管道端点自动跟随。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达；本点位 height 1.34 为挂装中心参考（机身底 1.07m、顶 1.61m，中心 1.34m），不参与竖向下引计算。插座 sock_balcony_waterheater 同墙 along=0.78、h=1.55，位于机身南侧，水平净距约 0.26m。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、燃气/排烟/物业条件。旧 w_kit_south 锚位 (10.6355,1.2575)、旧绝对坐标 (7.60,1.00)/(7.30,1.00) 与旧插座 h=1.8/2.05 口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 1.34,
       "status": "inferred",
       "blocker": {
         "kind": "pending_selection",
@@ -1056,6 +1056,68 @@
       "diameter": 0.025,
       "water_temp": "mixed",
       "water_dn": 20
+    },
+    {
+      "id": "flue_outlet_water_heater",
+      "room": "kitchen",
+      "type": "flue_outlet",
+      "anchor": {
+        "source": "furniture",
+        "id": "kitchen.water_heater",
+        "offset": {
+          "x": 0,
+          "z": 0
+        }
+      },
+      "note": "KL7PRO 排烟出口锚点：厂家说明书记排烟管 φ60；A/B 版排烟轴心到机器左侧 M=171/154mm，按修正后 340mm 宽机身定位，A 版轴心接近机身中心（偏移取 0），B 版约南偏 16mm。标高 1.61m 为当前机身顶，仅用于候选烟管起点；孔心与室外延伸由 flue-kl7pro 路线和 alteration_penetrations 登记。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 1.61,
+      "status": "inferred",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家",
+          "物业",
+          "燃气公司"
+        ],
+        "trigger": "实物版本/挂架尺寸确认，且物业/燃气公司批准 w_kit_west 结构墙开孔",
+        "reverses_if": "实物为 B 版、挂装高度变化或结构墙不允许 φ75 开孔时，重算出口偏移、孔位与烟管走向",
+        "rationale": "排烟出口偏移和结构开孔许可未终核，当前只用于 3D 拆改预演"
+      },
+      "construction_status": "pending",
+      "uncertainty_m": 0.05,
+      "not_for_construction": true,
+      "diameter": 0.06
+    },
+    {
+      "id": "gas_connection_water_heater",
+      "room": "kitchen",
+      "type": "gas_connection",
+      "anchor": {
+        "source": "furniture",
+        "id": "kitchen.water_heater",
+        "offset": {
+          "x": 0,
+          "z": -0.02
+        }
+      },
+      "note": "KL7PRO 燃气接口锚点：按厂家底视图 A 版 E+F=192mm 从机器左侧定位，修正后 340mm 宽机身对应机身中心以北约 20mm；h1.10m 与 DN20 仅作候选协调，燃气管径/标高/穿墙孔由燃气公司书面方案确定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "height": 1.1,
+      "status": "inferred",
+      "blocker": {
+        "kind": "pending_adjudication",
+        "owner": [
+          "燃气公司",
+          "厂家",
+          "物业"
+        ],
+        "trigger": "燃气公司出具供气管径、接口标高、穿墙套管与通气方案",
+        "reverses_if": "燃气公司采用不同管径、接口高度或不允许该位置穿孔时，重选接口并回改 gas-kl7pro-supply 与燃气孔登记",
+        "rationale": "燃气路由与结构开孔属燃气公司审批范围，当前不得作为施工依据"
+      },
+      "construction_status": "pending",
+      "uncertainty_m": 0.1,
+      "not_for_construction": true,
+      "diameter": 0.02
     }
   ],
   "ceiling": [

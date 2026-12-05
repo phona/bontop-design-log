@@ -25,7 +25,7 @@ import {
 import type { ElectricalPoint } from '../../shared/types.js';
 
 const LAYERS = Object.fromEntries(
-  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air']
+  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue']
     .map((id) => [id, { label: id, color: '#fff', height: 2.55 }]),
 );
 

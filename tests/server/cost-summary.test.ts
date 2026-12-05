@@ -81,19 +81,21 @@ describe('成本总表 cost-summary', () => {
     }
   });
 
-  it('未定价恰为五项、金额全为 null 且不计入合计', () => {
+  it('未定价恰为六项、金额全为 null 且不计入合计', () => {
     assert.deepEqual(
       data.unpriced.map((row) => row.packageIds[0]).sort(),
-      ['PKG-005', 'PKG-050', 'PKG-090', 'PKG-125', 'PKG-135'],
+      ['PKG-005', 'PKG-020', 'PKG-050', 'PKG-090', 'PKG-125', 'PKG-135'],
     );
     for (const row of data.unpriced) assert.equal(row.amountCny, null, `${row.id} 未定价行金额必须为 null`);
     const pricedPackages = new Set(data.rows.flatMap((row) => row.packageIds));
     for (const row of data.unpriced) {
-      // 防水（PKG-050）是唯一例外：人工已定价、材料未定价，同一包两边各出现一次且必须成对
-      if (row.packageIds[0] === 'PKG-050') continue;
+      // 防水（PKG-050）人工已定价、材料未定价；拆改（PKG-020）原有项目已定价、热水器 5 孔新增项未定价。
+      // 两者都是同一包两边各出现一次且必须成对，未定价行金额仍为 null。
+      if (row.packageIds[0] === 'PKG-050' || row.packageIds[0] === 'PKG-020') continue;
       assert.ok(!pricedPackages.has(row.packageIds[0]), `${row.packageIds[0]} 同时出现在定价行与未定价清单`);
     }
     assert.ok(pricedPackages.has('PKG-050'), '防水人工应在定价行内');
+    assert.ok(pricedPackages.has('PKG-020'), '拆改包原有定价项应在定价行内');
   });
 
   it('防垫数回归：篡改全部 planned_cny 后，每行金额逐分不变', () => {

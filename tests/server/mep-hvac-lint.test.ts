@@ -33,7 +33,7 @@ const sources = endpointSourcesFromFacts(
   pointWallIndexFromElements(realLayout.walls),
   realMountHosts,
 );
-const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((id) => [id, { label: id, color: '#fff', height: 2 }])) as ProjectRenderFacts extends never ? never : typeof config.layers;
+const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((id) => [id, { label: id, color: '#fff', height: 2 }])) as ProjectRenderFacts extends never ? never : typeof config.layers;
 
 // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：读墙条目自身的 suppressed 属性，
 // 唯一权威实现 shared/suppression.ts（原 parseOverlayFiles().suppress 顶层清单已删）。
@@ -230,7 +230,7 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（147 条，2026-12-05 迭代 balcony-basin；新增路线须显式登记，删除不使测试变红）。
+// 路线 id 登记集（149 条，2026-12-05 热水器排烟/燃气候选线；新增路线须显式登记，删除不使测试变红）。
 // 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 // 2026-12-05：新增 water-balcony-basin / drain-balcony-basin-to-riser（阳台东南角小洗手盆的
@@ -273,6 +273,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-kitchen-east', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
+  'flue-kl7pro', 'gas-kl7pro-supply',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
 const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -400,7 +401,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   bay_sill_crossing_declared: 15,
   reference_constraint_uncertain: 11,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
-  nonphysical_route: 13,
+  // 2026-12-05 热水器排烟/燃气 2 条 candidate 路线，13→15。
+  nonphysical_route: 15,
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）

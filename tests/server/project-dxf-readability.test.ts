@@ -122,7 +122,7 @@ function mepWith(routes: unknown[], extra: Record<string, unknown> = {}): NonNul
 
 // --- 1. 专业 → 子图层 ---
 
-test('project-dxf: 八个专业各进自己的 M-CAND-<后缀> 子图层，不进 M-CAND / M-ROUTE（pending 全候选）', () => {
+test('project-dxf: 十个专业各进自己的 M-CAND-<后缀> 子图层，不进 M-CAND / M-ROUTE（pending 全候选）', () => {
   const routes = Object.keys(ROUTE_DISCIPLINES).map((layer, i) => ({
     id: `r_${layer}`, layer, status: 'pending', construction_status: 'pending', from: { x: i, z: 0 }, to: { x: i + 0.5, z: 0 }, via: [],
   }));
@@ -173,14 +173,52 @@ test('project-dxf: 显式管架随路线图层导出，候选路线仍隔离 M-C
   assert.equal(texts.filter((e) => e['8'] === 'M-CAND-R' && (e['1'] ?? '').startsWith('r_formal:S')).length, 0);
 });
 
+test('project-dxf: alteration_penetrations 随 canonical route 画孔位圆与孔径/标高', () => {
+  const route = { id: 'r_water', layer: 'water_supply', status: 'pending', construction_status: 'pending', from: { x: 0, z: 0, y: 0.5 }, to: { x: 2, z: 0, y: 0.5 }, via: [] };
+  const coordination = {
+    version: '1', status: 'ok', layers: {}, routes: [route], junctions: [],
+    alteration_penetrations: [{ id: 'h1', route_id: 'r_water', wall: 'w', height: 0.5, hole_diameter: 0.08, service: 'water_hot', label: '热水孔', status: 'pending', construction_status: 'pending', seal: '防火封堵', repair: '修补', note: 'test' }],
+  } as never;
+  const result = buildProjectDxf({
+    house: house(),
+    mep: {
+      coordination,
+      sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [], pointWalls: new Map([['w', { id: 'w', thickness: 0.2, line_datum: 'centerline', segments: [{ x1: 1, z1: -1, x2: 1, z2: 1 }] }]]) } as never,
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const circles = parseEntities(result.dxf).filter((e) => e.type === 'CIRCLE' && e['8'] === 'M-CAND-S');
+  assert.ok(circles.some((e) => Math.abs(Number(e['40']) - 40) < 1e-6), 'φ80 孔应画半径 40mm 圆');
+  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === 'M-CAND-S');
+  assert.ok(texts.some((e) => (e['1'] ?? '').includes('h1 φ80 H0.50')), '孔位文字应含编号、孔径和标高');
+});
+
+test('project-dxf: alteration_penetrations 缺墙几何时 fail-closed，不静默漏孔', () => {
+  const route = { id: 'r_water', layer: 'water_supply', status: 'pending', construction_status: 'pending', from: { x: 0, z: 0, y: 0.5 }, to: { x: 2, z: 0, y: 0.5 }, via: [] };
+  const coordination = {
+    version: '1', status: 'ok', layers: {}, routes: [route], junctions: [],
+    alteration_penetrations: [{ id: 'h1', route_id: 'r_water', wall: 'missing_wall', height: 0.5, hole_diameter: 0.08, service: 'water_hot', label: '热水孔', status: 'pending', construction_status: 'pending', seal: '防火封堵', repair: '修补', note: 'test' }],
+  } as never;
+  const result = buildProjectDxf({
+    house: house(),
+    mep: {
+      coordination,
+      sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [], pointWalls: new Map() } as never,
+    },
+  });
+  assert.equal(result.errors.length, 1);
+  assert.match(result.errors[0], /h1/);
+  assert.match(result.errors[0], /missing_wall/);
+});
+
 test('project-dxf: 专业不在表里 → errors 点名路线 id，不归默认层、不抛未捕获异常', () => {
   const result = buildProjectDxf({ house: house(), mep: mepWith([
     { id: 'r_known', layer: 'strong_power', status: 'pending', construction_status: 'pending', from: { x: 0, z: 0 }, to: { x: 2, z: 0 }, via: [] },
-    { id: 'r_gas', layer: 'gas', status: 'pending', construction_status: 'pending', from: { x: 0, z: 1 }, to: { x: 2, z: 1 }, via: [] },
+    { id: 'r_unknown', layer: 'unknown_discipline', status: 'pending', construction_status: 'pending', from: { x: 0, z: 1 }, to: { x: 2, z: 1 }, via: [] },
   ]) });
   assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /r_gas/);
-  assert.match(result.errors[0], /gas/);
+  assert.match(result.errors[0], /r_unknown/);
+  assert.match(result.errors[0], /unknown_discipline/);
   assert.match(result.errors[0], /未知管线专业/);
   const layers = new Set(parseEntities(result.dxf).map((e) => e['8']));
   assert.equal(layers.has(DXF_LAYERS.M_CAND[0]) && parseEntities(result.dxf).some((e) => e['8'] === DXF_LAYERS.M_CAND[0] && e.type === 'LINE'), false, '不得有 LINE 落 M-CAND');
@@ -188,12 +226,14 @@ test('project-dxf: 专业不在表里 → errors 点名路线 id，不归默认�
   assert.throws(() => routeLayerName('plumbing' as never, true), /未知管线专业/);
 });
 
-test('project-dxf: 排水 / 冷凝水子图层为 DASHED，其余 CONTINUOUS；LTYPE 表真实定义 DASHED', () => {
+test('project-dxf: 排水 / 冷凝水 / 燃气 / 排烟子图层为 DASHED，其余 CONTINUOUS；LTYPE 表真实定义 DASHED', () => {
   const result = buildProjectDxf({ house: house(), mep: mepWith([]) });
   const layers = tableRecords(result.dxf, 'LAYER');
   const lt = (name: string) => layers.find((l) => l['2'] === name)?.['6'];
   assert.equal(lt('M-CAND-D'), 'DASHED');
   assert.equal(lt('M-CAND-C'), 'DASHED');
+  assert.equal(lt('M-CAND-G'), 'DASHED');
+  assert.equal(lt('M-CAND-F'), 'DASHED');
   assert.equal(lt('M-ROUTE-D'), 'DASHED');
   assert.equal(lt('M-CAND-E'), 'CONTINUOUS');
   assert.equal(lt(DXF_LAYERS.WALL_DEMO[0]), 'DASHED');

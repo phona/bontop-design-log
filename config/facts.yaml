@@ -607,14 +607,21 @@ facts:
   # 2026-12-05 迭代 balcony-basin：声明 159→161（water-balcony-basin@w_kit_west 与 water-balcony 同孔 +0，drain-balcony-basin-to-riser@w_balc_south 新孔），孔位 70→71。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **161 条声明、落在 71 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **163 条声明、落在 72 个不同孔位**"
     unit: 条
     as_of: 2026-12-05
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*161 条声明、落在 71 个不同孔位\*\*'
+        extract: '合计 \*\*163 条声明、落在 72 个不同孔位\*\*'
         severity: error
         expect_matches: 1
+
+  - id: fact.water_heater_alteration_penetrations
+    kind: derived
+    value: "@config/mep-hvac-coordination.yaml:alteration_penetrations.length"
+    unit: 孔
+    as_of: 2026-12-05
+    note: '热水器专属实体拆改孔：排烟 1、水管 3、燃气 1；共享路由不重复计孔。'
 
   - id: fact.hvac_contract_cny
     kind: narrative
@@ -2487,6 +2494,7 @@ coverage:
   - { file: config/mep-hvac-coordination.yaml, field: "note", readers: ["shared/mep-hvac-coordination-schema.ts"] }
   - { file: config/mep-hvac-coordination.yaml, field: "layers", readers: ["shared/mep-hvac-coordination-schema.ts", "shared/mep-hvac-lint.ts"] }
   - { file: config/mep-hvac-coordination.yaml, field: "routes", readers: ["shared/mep-hvac-coordination-schema.ts", "shared/mep-hvac-lint.ts"] }
+  - { file: config/mep-hvac-coordination.yaml, field: "alteration_penetrations", readers: ["shared/mep-hvac-coordination-schema.ts", "shared/mep-hvac-lint.ts", "shared/mep-takeoff.ts", "shared/pending-carriers.ts", "app/src/render/MepCoordinationRenderer.ts", "shared/dxf/project-dxf.ts"] }
   - { file: config/plumbing.yaml, field: "*", readers: [] }
   - { file: config/procurement.yaml, field: "materials", readers: ["shared/project-render-facts-projection.ts", "shared/project-render-facts-schema.ts"] }
   - { file: config/render/lighting.yaml, field: "fixtures", readers: ["shared/project-render-facts-projection.ts", "shared/project-render-facts-schema.ts"] }

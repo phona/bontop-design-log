@@ -1583,7 +1583,8 @@ export interface ElectricalLintResult {
 // **已登记的推断锚点**：坐标必须能在 原量房台账（已于 S2-B 退场） 找到出处，一个数都不新造。
 // pump_reserve 是 reserve-only 的柜内预留包络，不是给水管线端点：不得带 water_temp/water_dn/
 // diameter，不进 MEP 路由、算量、topology 或验收必装项；仅由预留/MEP 检视层显示线框。
-export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater' | 'pump_reserve';
+// 2026-12-05 新增 `gas_connection` / `flue_outlet`：热水器燃气/排烟接口的家具锚点，只作候选协调，不进入水电算量。
+export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'gas_connection' | 'duct' | 'flue_outlet' | 'water_supply' | 'water_heater' | 'pump_reserve';
 
 /**
  * 给排水点位精度等级。取值口径与 原量房台账（已于 S2-B 退场） 的三级精度一致
@@ -2543,7 +2544,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   washer: { width: 0.6, depth: 0.6 }, // 2026-08-23 阳台洗烘叠放（贴 w_balc_west，与 dryer 同 footprint）
   dryer: { width: 0.6, depth: 0.6 }, // 叠放洗衣机上方，与 washer 同位（STACKED_PAIRS 豁免重叠）
   dishwasher: { width: 0.6, depth: 0.6 }, // 2026-08-23 厨下（北墙地柜留位 x∈[8.5,9.1]，水槽柜西侧紧邻）
-  water_heater: { width: 0.54, depth: 0.175 }, // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m（FixtureFactory recipe）
+  water_heater: { width: 0.34, depth: 0.175 }, // 2026-12-05 修正：KL7PRO 340mm 宽 × 540mm 高 × 175mm 厚，底 1.07m、顶 1.61m
   pocket_door_appliance_cabinet: { width: 0.60, depth: 0.35 }, // 西墙普通电器柜，600×350mm；2.0m 柜体 + 0.495m 固定顶封，总高 2.495m（按2.50m吊顶留5mm竣工缝，inferred/site_pending）
 };
 

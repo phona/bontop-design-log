@@ -1143,10 +1143,12 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m；旧 0.855m 高代理作废。
+    // 2026-12-05 修正：KL7PRO 实测方向为 340mm 宽 × 540mm 高 × 175mm 厚；旧 540×340 宽高写反。
     type: 'water_heater',
     parts: [
-      { shape: 'box', size: [0.54, 0.34, 0.175], position: [0, 1.24, 0], color: '#f5f5f5', roughness: 0.3, part: 'water-heater-body', materialRole: 'appliance_case' },
+      { shape: 'box', size: [0.34, 0.54, 0.175], position: [0, 1.34, 0], color: '#f0f2f4', roughness: 0.28, part: 'water-heater-body', materialRole: 'appliance_case' },
+      { shape: 'box', size: [0.30, 0.48, 0.006], position: [0, 1.35, 0.0845], color: '#252a31', roughness: 0.16, part: 'water-heater-front-panel', materialRole: 'appliance_case' },
+      { shape: 'box', size: [0.12, 0.04, 0.002], position: [0, 1.47, 0.0865], color: '#67c7ef', roughness: 0.2, part: 'water-heater-display', materialRole: 'appliance_case' },
       { shape: 'box', size: [0.05, 0.04, 0.05], position: [0, 1.09, 0], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'water-heater-lower-connection', materialRole: 'fixture_metal' },
     ],
   },

@@ -42,14 +42,16 @@ test('热水器冻结在厨房西墙东脸，机身尺寸与插座净高一致',
   assert.equal(heater.wall_side, 'east');
   assert.equal(heater.along, 0.35);
   assert.equal(heater.rotation, 90);
-  assert.equal(heater.width, 0.54);
+  assert.equal(heater.width, 0.34);
   assert.equal(heater.depth, 0.175);
+  assert.equal(heater.cabinetHeight, 0.54);
   assert.ok(Math.abs(resolved.placement.x - 7.588) < 1e-9, '机身中心 = 墙中线 7.4005 + 半墙厚 0.10 + 半件厚 0.0875');
   assert.ok(Math.abs(resolved.placement.z + 0.965) < 1e-9, '沿墙 0.35 = z -1.315 + 0.35');
 
-  // 插座随热水器同墙 along=0.35，h=1.55；86mm 板底须高于 1.41m 机顶。
+  // 插座移到机身南侧 along=0.78（z=-0.535），与 340mm 宽机身边缘保持约 260mm 水平净距。
   const socket = pointPlan('sock_balcony_waterheater');
-  assert.ok(socket.y! - 0.043 >= 1.07 + 0.34 + 0.005, '86mm插座板底须与1.41m热水器顶保持至少5mm');
+  assert.ok(Math.abs(socket.z + 0.535) < 1e-9, '插座应在机身南侧');
+  assert.ok(socket.z - (resolved.placement.z + heater.width / 2) >= 0.15, '插座与机身水平净距须 ≥15cm');
 });
 
 test('热水器与机器人强电都有真实路由端点绑定', () => {
@@ -177,7 +179,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   const heaterSocket = rawElectrical.find((candidate) => candidate.id === 'sock_balcony_waterheater')!;
   assert.equal(heaterSocket.wall, 'w_kit_west');
   assert.equal(heaterSocket.wall_side, 'east');
-  assert.equal(heaterSocket.along, 0.35);
+  assert.equal(heaterSocket.along, 0.78);
   assert.equal(heaterSocket.height, 1.55);
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;

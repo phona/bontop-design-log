@@ -42,9 +42,10 @@
  *           A-GLAZING / A-DOOR / A-ROOM / A-FURN / A-WFIN-TILE / A-WFIN-PAINT / A-SKIRT / F-FLOOR / C-CEIL
  *     点位：E-POWER / E-SWITCH / E-LIGHT / P-POINTS / M-HVAC
  *     正式管线：M-ROUTE-E 强电 / -W 弱电 / -S 给水 / -D 排水（虚线）/ -C 冷凝水（虚线）/ -R 冷媒 /
- *           -SA 送风 / -RA 回风
- *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA
+ *           -SA 送风 / -RA 回风 / -G 燃气 / -F 热水器排烟
+ *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA / -G / -F
  *     设备点：M-ROUTE（正式 anchor/terminal/junction）/ M-CAND（候选设备点）——只放设备点，不放路线本体
+ *     拆改孔：alteration_penetrations 按 canonical route 的专业图层画圆 + 孔径/标高，候选孔随 M-CAND 隔离
  *     说明：D-NOTES（交付限制）/ D-LEGEND（图名 + 图例，左上角 D-NOTES 之上、紧贴；
  *           2026-11-30 验收裁定：任务书「D-NOTES 下面」与图面几何冲突，改回之上）
  *   专业不在表里 → errors 点名路线 id，不归默认层（routeLayerName 抛错）。
@@ -72,6 +73,7 @@ import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-indexes.js';
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
 import { DxfWriter } from './dxf-writer.js';
+import { deriveMepPenetrationPoint } from '../mep-hvac-lint.js';
 
 /** local 米（Y-up，+z 南）→ 图纸毫米（北朝上）。全仓唯一换算点。 */
 export function toDxf(localX: number, localZ: number): [number, number] {
@@ -120,6 +122,8 @@ export const ROUTE_DISCIPLINES = {
   refrigerant: { suffix: 'R', color: 30, linetype: 'CONTINUOUS', name: '冷媒' },
   supply_air: { suffix: 'SA', color: 2, linetype: 'CONTINUOUS', name: '送风' },
   return_air: { suffix: 'RA', color: 42, linetype: 'CONTINUOUS', name: '回风' },
+  gas: { suffix: 'G', color: 2, linetype: 'DASHED', name: '燃气' },
+  flue: { suffix: 'F', color: 30, linetype: 'DASHED', name: '热水器排烟' },
 } as const satisfies Record<string, { suffix: string; color: number; linetype: 'CONTINUOUS' | 'DASHED'; name: string }>;
 
 export type RouteDiscipline = keyof typeof ROUTE_DISCIPLINES;
@@ -1282,6 +1286,39 @@ function emitSupportStations(
   });
 }
 
+/** 把显式登记的实体拆改孔画到其 canonical route 的同一专业图层。 */
+function emitAlterationPenetrationsForRoute(options: {
+  writer: DxfWriter;
+  textLayout: TextLayout;
+  layer: string;
+  coordination: MepCoordination;
+  sources: MepEndpointSources;
+  routeId: string;
+  points: Array<{ x: number; y?: number; z: number }>;
+  errors: string[];
+}): void {
+  const { writer, textLayout, layer, coordination, sources, routeId, points, errors } = options;
+  for (const hole of coordination.alteration_penetrations ?? []) {
+    if (hole.route_id !== routeId) continue;
+    const wall = sources.pointWalls?.get(hole.wall);
+    if (!wall || wall.segments.length === 0) {
+      errors.push(`mep alteration ${hole.id}: wall ${hole.wall} 无几何，未导出孔位——修复声明后重导`);
+      continue;
+    }
+    const first = wall.segments[0];
+    const derived = deriveMepPenetrationPoint(points, { x1: first.x1, z1: first.z1, x2: first.x2, z2: first.z2, segments: [...wall.segments] });
+    if (!('point' in derived)) {
+      errors.push(`mep alteration ${hole.id}: 无法派生唯一穿墙点，未导出孔位——修复声明后重导`);
+      continue;
+    }
+    const [x, y] = toDxf(derived.point.x, derived.point.z);
+    const radius = hole.hole_diameter * 1000 / 2;
+    writer.addCircle(layer, x, y, radius);
+    const text = `${hole.id} φ${Math.round(hole.hole_diameter * 1000)} H${hole.height.toFixed(2)}`;
+    textLayout.placeLabel(writer, layer, text, x + radius, y + radius, SUPPORT_TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
+  }
+}
+
 function emitMep(
   writer: DxfWriter,
   coordination: MepCoordination,
@@ -1339,6 +1376,7 @@ function emitMep(
     const routeText = `${resolved.route.id} ${specText}${elevText}`;
     emitRouteGeometry(writer, textLayout, layerName, points, routeText, gravityArrow(resolved));
     emitSupportStations(writer, textLayout, layerName, resolved.route, points);
+    emitAlterationPenetrationsForRoute({ writer, textLayout, layer: layerName, coordination, sources, routeId: resolved.route.id, points, errors });
   }
   // junction 随关联路线隔离（codex 二审 major）：汇流节点的 inlet/outlet 路线任一是候选，
   // 节点就跟去 M-CAND——否则关掉候选层会留下看似可放线的孤立正式节点。

@@ -288,6 +288,7 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     resolution: mepResolution,
     rules: mepRules,
     penetrationWalls: catalog.getWalls(),
+    alterationPenetrations: mepCoordination.alteration_penetrations.length,
   });
 
   return {

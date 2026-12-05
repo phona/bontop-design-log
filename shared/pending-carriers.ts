@@ -602,6 +602,85 @@ function collectPipeBoxPendingRows(): PendingCarrierItem[] {
   return readPipeBoxPendingItems().map((box) => buildPipeBoxPendingRow(box));
 }
 
+// ── mep:alteration-penetrations：实体拆改孔（2026-12-05 入账） ────────────────
+// 拆改孔不是 SceneElement，3D/DXF 只画 inspection-only 标记；但每个孔都带
+// status/blocker，且开孔许可、套管外径与标高必须现场/厂家/燃气/物业复核，
+// 因此必须进待决视图。平面位置仍由 route_id ∩ wall 唯一派生，本模块只读声明，
+// 不在这里另写一份 x/z。
+
+interface AlterationPenetrationPendingSource {
+  id: string;
+  route_id: string;
+  wall: string;
+  height: number;
+  hole_diameter: number;
+  service: string;
+  label: string;
+  status: string;
+  serves_routes: string[];
+  seal: string;
+  repair: string;
+  note?: string;
+  blocker?: ComponentBlocker;
+}
+
+function readAlterationPenetrations(): AlterationPenetrationPendingSource[] {
+  const file = 'config/mep-hvac-coordination.yaml';
+  const doc = asRecord(readYamlDocument(file), file);
+  const holes = doc.alteration_penetrations;
+  if (!Array.isArray(holes)) throw new Error(`${file} 缺 alteration_penetrations 段：拆改孔载体无法按条目读`);
+  const pending: AlterationPenetrationPendingSource[] = [];
+  for (const entry of holes) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const record = entry as Record<string, unknown>;
+    if (!hasPendingSemantics(record)) continue;
+    const servesRoutes = record.serves_routes;
+    if (!Array.isArray(servesRoutes) || servesRoutes.some((id) => typeof id !== 'string')) {
+      throw new Error(`${file} alteration_penetrations 条目的 serves_routes 必须是字符串数组`);
+    }
+    pending.push({
+      id: requireString(record.id, `${file} alteration_penetrations 条目`),
+      route_id: requireString(record.route_id, `${file} ${String(record.id)}.route_id`),
+      wall: requireString(record.wall, `${file} ${String(record.id)}.wall`),
+      height: requireNumber(record.height, `${file} ${String(record.id)}.height`),
+      hole_diameter: requireNumber(record.hole_diameter, `${file} ${String(record.id)}.hole_diameter`),
+      service: requireString(record.service, `${file} ${String(record.id)}.service`),
+      label: requireString(record.label, `${file} ${String(record.id)}.label`),
+      status: requireString(record.status, `${file} ${String(record.id)}.status`),
+      serves_routes: servesRoutes as string[],
+      seal: requireString(record.seal, `${file} ${String(record.id)}.seal`),
+      repair: requireString(record.repair, `${file} ${String(record.id)}.repair`),
+      ...(typeof record.note === 'string' ? { note: record.note } : {}),
+      ...(record.blocker ? { blocker: record.blocker as ComponentBlocker } : {}),
+    });
+  }
+  return pending;
+}
+
+/** 拆改孔必须原样带对象自己的 blocker；缺声明即拒绝生成“已登记属主”的假行。 */
+export function buildAlterationPenetrationPendingRow(hole: AlterationPenetrationPendingSource): PendingCarrierItem {
+  if (!hole.blocker) {
+    throw new Error(`拆改孔 ${hole.id}（status=${hole.status}）未声明 blocker：待决视图不得合成 fallback blocker`);
+  }
+  return {
+    id: `mep:penetration:${hole.id}`,
+    kind: 'alteration_penetration',
+    label: hole.label,
+    status: hole.status,
+    ...(hole.note ? { note: hole.note } : {}),
+    blocker: hole.blocker,
+    measure: hole.blocker.trigger,
+    currentValue:
+      `宿主墙 ${hole.wall}、孔心高 ${hole.height.toFixed(2)}m、开孔 φ${(hole.hole_diameter * 1000).toFixed(0)}mm、` +
+      `服务 ${hole.service}、路线 ${hole.route_id}、服务路线 ${hole.serves_routes.join('/') || '未登记'}；` +
+      `封堵：${hole.seal}；修补：${hole.repair}；status=${hole.status}`,
+  };
+}
+
+function collectAlterationPenetrationRows(): PendingCarrierItem[] {
+  return readAlterationPenetrations().map(buildAlterationPenetrationPendingRow);
+}
+
 // ── 载体登记表 ──────────────────────────────────────────────────────────────
 
 /**
@@ -668,6 +747,14 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     description: '排水立管包管盒（2026-11-17 入账）：不是 SceneElement，行由本表并入量房清单',
     pendingIds: () => readPipeBoxPendingItems().map((box) => `pipe_box:${box.id}`).sort(),
     rows: collectPipeBoxPendingRows,
+  },
+  {
+    id: 'mep:alteration-penetrations',
+    file: 'config/mep-hvac-coordination.yaml',
+    section: 'alteration_penetrations',
+    description: '实体拆改孔（2026-12-05 热水器 5 孔入账）：不是 SceneElement，开孔许可/套管/标高须现场与厂家、燃气、物业复核',
+    pendingIds: () => readAlterationPenetrations().map((hole) => `mep:penetration:${hole.id}`).sort(),
+    rows: collectAlterationPenetrationRows,
   },
 ];
 

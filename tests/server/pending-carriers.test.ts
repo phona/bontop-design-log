@@ -14,6 +14,7 @@ import * as path from 'node:path';
 import { collectRows } from '../../scripts/docs/generate-pending-view.js';
 import {
   PENDING_CARRIERS,
+  buildAlterationPenetrationPendingRow,
   checkCarrierCoverage,
   findUnregisteredPendingSections,
 } from '../../shared/pending-carriers.js';
@@ -128,6 +129,50 @@ describe('待决视图载体覆盖', () => {
     for (const id of ['plumbing:drain_riser_master_bath', 'plumbing:toilet_mbath', 'plumbing:water_entry']) {
       assert.ok(ids.has(id), `${id} 应进入量房清单`);
     }
+  });
+
+  it('热水器 5 个实体拆改孔逐条进入待决清单，blocker 与孔径/标高来自对象声明', () => {
+    const rows = collectRows();
+    const holes = rows.filter((row) => row.id.startsWith('mep:penetration:'));
+    assert.deepEqual(
+      holes.map((row) => row.id).sort(),
+      [
+        'mep:penetration:pen_kitchen_water_heater_balcony',
+        'mep:penetration:pen_kitchen_water_heater_flue',
+        'mep:penetration:pen_kitchen_water_heater_gas',
+        'mep:penetration:pen_kitchen_water_heater_hot',
+        'mep:penetration:pen_kitchen_water_heater_recirc',
+      ],
+    );
+    const carrier = PENDING_CARRIERS.find((item) => item.id === 'mep:alteration-penetrations');
+    assert.ok(carrier, '载体表必须登记 mep:alteration-penetrations');
+    assert.equal(holes.length, carrier.pendingIds().length);
+    for (const row of holes) {
+      assert.equal(row.kind, 'alteration_penetration');
+      assert.equal(row.status, 'pending');
+      assert.ok(row.blocker.owner.length > 0);
+      assert.match(row.measure ?? '', /w_kit_west/);
+      assert.match(row.measure ?? '', /开孔|套管|管径|排烟/);
+    }
+    const flue = holes.find((row) => row.id.endsWith('_flue'))!;
+    assert.match(flue.measure ?? '', /φ75/);
+    assert.match(flue.measure ?? '', /1\.68m/);
+  });
+
+  it('拆改孔缺 blocker 时拒绝生成合成属主的假行', () => {
+    assert.throws(() => buildAlterationPenetrationPendingRow({
+      id: 'probe_hole',
+      route_id: 'probe_route',
+      wall: 'w_probe',
+      height: 1.0,
+      hole_diameter: 0.04,
+      service: 'water_hot',
+      label: '探针孔',
+      status: 'pending',
+      serves_routes: ['probe_route'],
+      seal: '封堵',
+      repair: '修补',
+    }), /未声明 blocker/);
   });
 
   it('反向锚：梁体整类缺席必须被自检报出来（原实现发现不了）', () => {

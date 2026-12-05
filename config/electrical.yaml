@@ -841,12 +841,12 @@
   room: kitchen
   wall: w_kit_west
   wall_side: east
-  along: 0.35
+  along: 0.78
   face_offset: 0.04
   type: socket
   height: 1.55
   count: 1
-  note: "燃气热水器插座；2026-12-03 随热水器冻结在 w_kit_west 东脸、along=0.35（z=-0.965），h=1.55 为约值：86mm 插座板底 1.507m，高于热水器顶 1.41m 约 97mm，且位于机身西侧完成面外，不被机身遮挡。旧 w_kit_south 挂位 (10.5755,1.305)、h=2.05 与更早的 w_vrv_east/h=1.8 方案作废。排烟与燃气路由需物业/燃气公司确认（CO 安全），见 pending-site-data.md #26。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "燃气热水器插座；2026-12-05 随机身比例修正移到 w_kit_west 东脸 along=0.78（z=-0.535）、h=1.55，位于 340mm 宽机身南侧，水平净距约 0.26m，满足 CJJ 12-2013 §4.5.3 的 15cm 要求并不再位于机身正上方。旧 along=0.35/z=-0.965 与机顶 1.41m 口径作废。排烟与燃气路由仍需物业/燃气公司确认。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 # DEC-2026-10-04-R2 外机（美的领航者Ⅳ MJV-200W-E01-LHIV 20kW）专用取电点位：四层数据缺口补齐的电气点位层。
   status: pending
