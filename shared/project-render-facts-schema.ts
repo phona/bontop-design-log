@@ -14,9 +14,11 @@ import {
   type RenderLightingOverride,
   type LightingRenderConfig,
 } from './types.js';
-import { CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
+import { CEILING_PANEL_GLOSSES, CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
 
 const finiteNumber = z.number().refine(Number.isFinite, 'must be finite');
+/** 板面色/缝色只收 #rrggbb（与 verify:rules 的 ceiling_buckle_panel 同一正则）。 */
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be #rrggbb');
 const nonEmpty = z.string().trim().min(1);
 const WallSideSchema = z.enum(['north', 'south', 'east', 'west']);
 
@@ -288,7 +290,17 @@ export const CeilingZoneSchema = z.object({
     south: finiteNumber.positive().optional(),
     west: finiteNumber.positive().optional(),
   }).strict().optional(),
-  buckle_panel: z.object({ module: finiteNumber, seam_width: finiteNumber.optional(), seam_color: z.string().optional() }).strict().optional(),
+  // 板面色 color / 光泽档 gloss（2026-12-05 厨卫三区统一哑光白）；strict：错字在这里报错，不进渲染。
+  buckle_panel: z
+    .object({
+      module: finiteNumber,
+      seam_width: finiteNumber.optional(),
+      seam_color: hexColor.optional(),
+      color: hexColor.optional(),
+      gloss: z.enum(CEILING_PANEL_GLOSSES).optional(),
+    })
+    .strict()
+    .optional(),
   // 工艺/计价类别（算量与高亮口径）。strict schema：错字直接在这里报错，不进算量。
   trade: z.enum(CEILING_TRADE_CLASSES).optional(),
   pricing_form: z.enum(CEILING_PRICING_FORMS).optional(),

@@ -128,7 +128,7 @@ decisions:
       - 石膏板 12mm
       - 背板 ≥9mm（现行 check_carp_board 口径）
     status: open
-    missing_evidence: "业主书面拍板记录"
+    missing_evidence: "业主书面拍板记录。2026-12-05 部分拍板：铝扣板颜色与光泽已由业主裁定三区统一哑光白，落在 config/model/envelope/ceiling.yaml 三区 buckle_panel 的 color/gloss（verify:rules 的 ceiling_buckle_finish_consistent 执法，各区的色号/表面工艺/厚度未决项在分区自己的 blocker）；本门仍未拍板的是铝扣板厚度、边框、表面工艺（烤漆覆膜/滚涂）、收边是否含报价，以及石膏板档位、JS 涂料版本、PPR S 系列是否写进合同——保持 open"
     blocks:
       - check_carp_board
     blocked_effect: 报告口径「条件不满足，回退到不下单」；厚度档位未定前 check_carp_board 不得判 passed；铝扣板与 JS 涂料仓内无验收项，属覆盖缺口。
