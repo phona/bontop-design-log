@@ -8,18 +8,25 @@ void main() {
 `;
 
 export const applyAoFragmentShader = /* glsl */ `
-uniform sampler2D tAo;
+uniform sampler2D tContactAo;
+uniform sampler2D tBroadAo;
 uniform sampler2D tOriginal;
 uniform sampler2D tGlassMask;
-uniform float uIntensity;
+uniform sampler2D tNormal;
+uniform float uContactIntensity;
+uniform float uBroadIntensity;
 varying vec2 vUv;
 
 void main() {
   vec3 original = texture2D(tOriginal, vUv).rgb;
-  float ao = texture2D(tAo, vUv).r;
   float glass = texture2D(tGlassMask, vUv).r;
-  ao = mix(ao, 1.0, glass);
-  float attenuation = clamp(mix(1.0, ao, uIntensity), 0.0, 1.0);
+  float contact = mix(texture2D(tContactAo, vUv).r, 1.0, glass);
+  float broad = mix(texture2D(tBroadAo, vUv).r, 1.0, glass);
+  vec3 normal = normalize(texture2D(tNormal, vUv).xyz * 2.0 - 1.0);
+  float floorMask = smoothstep(0.35, 0.7, normal.y);
+  float contactAttenuation = 1.0 - uContactIntensity * (1.0 - contact);
+  float broadAttenuation = max(0.88, 1.0 - uBroadIntensity * (1.0 - broad) * floorMask);
+  float attenuation = clamp(contactAttenuation * broadAttenuation, 0.55, 1.0);
   gl_FragColor = vec4(original * attenuation, 1.0);
 }
 `;
@@ -34,27 +41,29 @@ uniform float uNear;
 uniform float uFar;
 uniform vec3 uColor;
 uniform float uOpacity;
+uniform float uBlackFloor;
 varying vec2 vUv;
-
-float viewZ(float depth) {
-  return uNear * uFar / (uFar - depth * (uFar - uNear));
-}
 
 vec3 viewNormal(vec2 uv) {
   return normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0);
 }
 
-float depthEdge(vec2 uv, float centerDepth) {
+float silhouetteEdge(vec2 uv, float centerDepth) {
   float neighborDepth = texture2D(tDepth, uv).x;
-  if (centerDepth >= 0.99999 || neighborDepth >= 0.99999) return 0.0;
-  float centerZ = viewZ(centerDepth);
-  float neighborZ = viewZ(neighborDepth);
-  float relative = abs(centerZ - neighborZ) / max(centerZ, 0.05);
-  return smoothstep(0.012, 0.035, relative);
+  if (centerDepth >= 0.99999 || neighborDepth < 0.99999) return 0.0;
+  float farDepth = texture2D(tDepth, vUv + (uv - vUv) * 2.0).x;
+  return farDepth >= 0.99999 ? 1.0 : 0.0;
+}
+
+float rawEdge(vec2 uv, float centerDepth, vec3 centerNormal) {
+  float normalDelta = 1.0 - dot(centerNormal, viewNormal(uv));
+  float normalEdge = smoothstep(0.35, 0.75, normalDelta);
+  return max(silhouetteEdge(uv, centerDepth), normalEdge);
 }
 
 void main() {
   vec4 diffuse = texture2D(tDiffuse, vUv);
+  diffuse.rgb = max(diffuse.rgb, vec3(uBlackFloor));
   float centerDepth = texture2D(tDepth, vUv).x;
   float glass = texture2D(tGlassMask, vUv).r;
   if (centerDepth >= 0.99999 || glass > 0.5) {
@@ -64,29 +73,27 @@ void main() {
 
   vec2 texel = 1.0 / uResolution;
   vec3 centerNormal = viewNormal(vUv);
-  float edge = 0.0;
-  edge = max(edge, depthEdge(vUv + vec2(texel.x, 0.0), centerDepth));
-  edge = max(edge, depthEdge(vUv - vec2(texel.x, 0.0), centerDepth));
-  edge = max(edge, depthEdge(vUv + vec2(0.0, texel.y), centerDepth));
-  edge = max(edge, depthEdge(vUv - vec2(0.0, texel.y), centerDepth));
-
-  vec2 diagonal = texel * 0.70710678;
-  edge = max(edge, depthEdge(vUv + vec2(diagonal.x, diagonal.y), centerDepth));
-  edge = max(edge, depthEdge(vUv + vec2(-diagonal.x, diagonal.y), centerDepth));
-  edge = max(edge, depthEdge(vUv + vec2(diagonal.x, -diagonal.y), centerDepth));
-  edge = max(edge, depthEdge(vUv - diagonal, centerDepth));
-
-  float normalEdge = 0.0;
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv + vec2(texel.x, 0.0))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv - vec2(texel.x, 0.0))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv + vec2(0.0, texel.y))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv - vec2(0.0, texel.y))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv + vec2(diagonal.x, diagonal.y))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv + vec2(-diagonal.x, diagonal.y))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv + vec2(diagonal.x, -diagonal.y))));
-  normalEdge = max(normalEdge, 1.0 - dot(centerNormal, viewNormal(vUv - diagonal)));
-  edge = max(edge, smoothstep(0.18, 0.55, normalEdge));
-
-  gl_FragColor = vec4(mix(diffuse.rgb, uColor, edge * uOpacity), diffuse.a);
+  float centerEdge = rawEdge(vUv, centerDepth, centerNormal);
+  float neighborEdge = 0.0;
+  neighborEdge = max(neighborEdge, rawEdge(vUv + vec2(texel.x, 0.0), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv - vec2(texel.x, 0.0), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv + vec2(0.0, texel.y), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv - vec2(0.0, texel.y), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv + texel, centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv + vec2(-texel.x, texel.y), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv + vec2(texel.x, -texel.y), centerDepth, centerNormal));
+  neighborEdge = max(neighborEdge, rawEdge(vUv - texel, centerDepth, centerNormal));
+  float edge = max(centerEdge, neighborEdge * 0.55);
+  vec3 centerSurfaceColor = texture2D(tDiffuse, vUv).rgb;
+  for (int i = 2; i <= 32; i += 2) {
+    vec2 uv = vUv + vec2(0.0, texel.y * float(i));
+    float sampleDepth = texture2D(tDepth, uv).x;
+    vec3 sampleColor = texture2D(tDiffuse, uv).rgb;
+    if (sampleDepth < 0.99999 && distance(sampleColor, centerSurfaceColor) < 0.08) {
+      edge = max(edge, rawEdge(uv, sampleDepth, viewNormal(uv)));
+    }
+  }
+  float alpha = smoothstep(0.06, 0.68, edge) * uOpacity;
+  gl_FragColor = vec4(mix(diffuse.rgb, uColor, alpha), diffuse.a);
 }
 `;

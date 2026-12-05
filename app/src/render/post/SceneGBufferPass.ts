@@ -25,7 +25,7 @@ export class SceneGBufferPass extends Pass {
   readonly glassMaskRenderTarget: WebGLRenderTarget;
 
   private readonly scene: Scene;
-  private readonly camera: Camera;
+  private camera: Camera;
   private readonly includedRoots: Set<Object3D>;
   private readonly includedObjectTypes: Set<string>;
   private readonly glassMeshes: () => Object3D[];
@@ -135,6 +135,10 @@ export class SceneGBufferPass extends Pass {
       current = current.parent;
     }
     return false;
+  }
+
+  setCamera(camera: Camera): void {
+    this.camera = camera;
   }
 
   setSize(width: number, height: number): void {

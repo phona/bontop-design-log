@@ -13,7 +13,9 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
+import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
 import { SceneGBufferPass } from './SceneGBufferPass.js';
 import {
   applyAoFragmentShader,
@@ -25,14 +27,17 @@ class ApplyAoPass extends Pass {
   readonly material: ShaderMaterial;
   private readonly fsQuad: FullScreenQuad;
 
-  constructor(glassMask: WebGLRenderTarget['texture']) {
+  constructor(contactAo: WebGLRenderTarget['texture'], broadAo: WebGLRenderTarget['texture'], glassMask: WebGLRenderTarget['texture'], normal: WebGLRenderTarget['texture']) {
     super();
     this.material = new ShaderMaterial({
       uniforms: {
-        tAo: { value: null },
+        tContactAo: { value: contactAo },
+        tBroadAo: { value: broadAo },
         tOriginal: { value: null },
         tGlassMask: { value: glassMask },
-        uIntensity: { value: 1.5 },
+        tNormal: { value: normal },
+        uContactIntensity: { value: 0.65 },
+        uBroadIntensity: { value: 0.9 },
       },
       vertexShader: fullscreenVertexShader,
       fragmentShader: applyAoFragmentShader,
@@ -43,8 +48,7 @@ class ApplyAoPass extends Pass {
   }
 
   render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
-    this.material.uniforms.tAo.value = readBuffer.texture;
-    this.material.uniforms.tOriginal.value = writeBuffer.texture;
+    this.material.uniforms.tOriginal.value = readBuffer.texture;
     renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
     this.fsQuad.render(renderer);
   }
@@ -58,7 +62,7 @@ class ApplyAoPass extends Pass {
 class OutlinePass extends Pass {
   readonly material: ShaderMaterial;
   private readonly fsQuad: FullScreenQuad;
-  private readonly camera: PerspectiveCamera | OrthographicCamera;
+  private camera: PerspectiveCamera | OrthographicCamera;
   private readonly gbuffer: SceneGBufferPass;
 
   constructor(camera: PerspectiveCamera | OrthographicCamera, gbuffer: SceneGBufferPass) {
@@ -76,6 +80,7 @@ class OutlinePass extends Pass {
         uFar: { value: camera.far },
         uColor: { value: new Color('#2b2f33') },
         uOpacity: { value: 0.82 },
+        uBlackFloor: { value: 0.04 },
       },
       vertexShader: fullscreenVertexShader,
       fragmentShader: outlineFragmentShader,
@@ -83,6 +88,12 @@ class OutlinePass extends Pass {
       depthWrite: false,
     });
     this.fsQuad = new FullScreenQuad(this.material);
+  }
+
+  setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
+    this.camera = camera;
+    this.material.uniforms.uNear.value = camera.near;
+    this.material.uniforms.uFar.value = camera.far;
   }
 
   render(renderer: WebGLRenderer, writeBuffer: WebGLRenderTarget, readBuffer: WebGLRenderTarget): void {
@@ -112,21 +123,25 @@ export interface RenderPostPipelineOptions {
   glassMeshes: () => Object3D[];
 }
 
-/** On-demand RenderPass → G-buffer → GTAO → depth/normal outline → OutputPass. */
+/** On-demand RenderPass → G-buffer → two-scale GTAO → outline → OutputPass → FXAA. */
 export class RenderPostPipeline {
   private readonly composer: EffectComposer;
   private readonly renderPass: RenderPass;
   private readonly gbufferPass: SceneGBufferPass;
-  private readonly aoPass: GTAOPass;
+  private readonly contactAoPass: GTAOPass;
+  private readonly broadAoPass: GTAOPass;
   private readonly applyAoPass: ApplyAoPass;
   private readonly outlinePass: OutlinePass;
   private readonly outputPass: OutputPass;
+  private readonly fxaaPass: ShaderPass;
   private aoEnabled = true;
 
   constructor(options: RenderPostPipelineOptions) {
     const { scene, camera, renderer, includedRoots, includedObjectTypes, glassMeshes } = options;
     const size = renderer.getSize(new Vector2());
     const pixelRatio = renderer.getPixelRatio();
+    const width = Math.max(1, Math.round(size.x * pixelRatio));
+    const height = Math.max(1, Math.round(size.y * pixelRatio));
     this.composer = new EffectComposer(renderer);
     const samples = Math.min(4, renderer.capabilities.maxSamples);
     this.composer.renderTarget1.samples = samples;
@@ -138,47 +153,93 @@ export class RenderPostPipeline {
     this.gbufferPass = new SceneGBufferPass(
       scene,
       camera,
-      Math.max(1, Math.round(size.x * pixelRatio)),
-      Math.max(1, Math.round(size.y * pixelRatio)),
+      width,
+      height,
       includedRoots,
       includedObjectTypes,
       glassMeshes,
     );
-    this.aoPass = new GTAOPass(
-      scene,
-      camera,
-      Math.max(1, Math.round(size.x * pixelRatio)),
-      Math.max(1, Math.round(size.y * pixelRatio)),
-    );
-    // r166 的构造函数在传入外部 G-buffer 时会访问尚未创建的 internal normalRenderTarget；
-    // 先让它建内部目标，再替换为共享 prepass，避免 three 自带 API 的空引用。
-    this.aoPass.setGBuffer(this.gbufferPass.depthTexture, this.gbufferPass.normalRenderTarget.texture);
-    this.aoPass.output = GTAOPass.OUTPUT.Denoise;
-    this.aoPass.updateGtaoMaterial({
-      radius: 1.3,
+    this.contactAoPass = this.createAoPass(scene, camera, width, height, {
+      radius: 0.28,
+      distanceExponent: 1,
+      thickness: 0.35,
+      distanceFallOff: 1,
+      scale: 1.2,
+      samples: 32,
+      screenSpaceRadius: false,
+    }, { lumaPhi: 12, depthPhi: 4, normalPhi: 6, radius: 8, samples: 32 });
+    this.broadAoPass = this.createAoPass(scene, camera, width, height, {
+      radius: 2.5,
       distanceExponent: 1,
       thickness: 0.8,
       distanceFallOff: 1,
-      scale: 1.4,
+      scale: 1.2,
       samples: 16,
       screenSpaceRadius: false,
-    });
-    this.aoPass.updatePdMaterial({ lumaPhi: 8, depthPhi: 2, normalPhi: 3, radius: 4, samples: 16 });
-    this.applyAoPass = new ApplyAoPass(this.gbufferPass.glassMaskRenderTarget.texture);
+    }, { lumaPhi: 8, depthPhi: 2, normalPhi: 3, radius: 4, samples: 16 });
+    this.applyAoPass = new ApplyAoPass(
+      this.contactAoPass.gtaoMap,
+      this.broadAoPass.gtaoMap,
+      this.gbufferPass.glassMaskRenderTarget.texture,
+      this.gbufferPass.normalRenderTarget.texture,
+    );
     this.outlinePass = new OutlinePass(camera, this.gbufferPass);
     this.outputPass = new OutputPass();
+    this.fxaaPass = new ShaderPass(FXAAShader);
 
     this.composer.addPass(this.renderPass);
     this.composer.addPass(this.gbufferPass);
-    this.composer.addPass(this.aoPass);
+    this.composer.addPass(this.contactAoPass);
+    this.composer.addPass(this.broadAoPass);
     this.composer.addPass(this.applyAoPass);
     this.composer.addPass(this.outlinePass);
     this.composer.addPass(this.outputPass);
+    this.composer.addPass(this.fxaaPass);
+    this.updateFxaaResolution(size.x, size.y, pixelRatio);
+  }
+
+  private createAoPass(
+    scene: Scene,
+    camera: PerspectiveCamera | OrthographicCamera,
+    width: number,
+    height: number,
+    gtao: Parameters<GTAOPass['updateGtaoMaterial']>[0],
+    denoise: Parameters<GTAOPass['updatePdMaterial']>[0],
+  ): GTAOPass {
+    const pass = new GTAOPass(scene, camera, width, height);
+    // r166 的构造函数在传入外部 G-buffer 时会访问尚未创建的 internal normalRenderTarget；
+    // 先让它建内部目标，再替换为共享 prepass，避免 three 自带 API 的空引用。
+    pass.setGBuffer(this.gbufferPass.depthTexture, this.gbufferPass.normalRenderTarget.texture);
+    pass.output = GTAOPass.OUTPUT.Off;
+    pass.needsSwap = false;
+    pass.updateGtaoMaterial(gtao);
+    pass.updatePdMaterial(denoise);
+    return pass;
+  }
+
+  private updateFxaaResolution(width: number, height: number, pixelRatio: number): void {
+    this.fxaaPass.material.uniforms.resolution.value.set(
+      1 / Math.max(1, width * pixelRatio),
+      1 / Math.max(1, height * pixelRatio),
+    );
+  }
+
+  setCamera(camera: PerspectiveCamera | OrthographicCamera): void {
+    this.renderPass.camera = camera;
+    this.gbufferPass.setCamera(camera);
+    for (const pass of [this.contactAoPass, this.broadAoPass]) {
+      pass.camera = camera;
+      pass.gtaoMaterial.defines.PERSPECTIVE_CAMERA = (camera as PerspectiveCamera).isPerspectiveCamera === true ? 1 : 0;
+      pass.gtaoMaterial.needsUpdate = true;
+      pass.setSize(pass.width, pass.height);
+    }
+    this.outlinePass.setCamera(camera);
   }
 
   setAoEnabled(enabled: boolean): void {
     this.aoEnabled = enabled;
-    this.aoPass.enabled = enabled;
+    this.contactAoPass.enabled = enabled;
+    this.broadAoPass.enabled = enabled;
     this.applyAoPass.enabled = enabled;
   }
 
@@ -189,6 +250,7 @@ export class RenderPostPipeline {
   setSize(width: number, height: number, pixelRatio: number): void {
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(width, height);
+    this.updateFxaaResolution(width, height, pixelRatio);
   }
 
   render(): void {
@@ -197,10 +259,12 @@ export class RenderPostPipeline {
 
   dispose(): void {
     this.gbufferPass.dispose();
-    this.aoPass.dispose();
+    this.contactAoPass.dispose();
+    this.broadAoPass.dispose();
     this.applyAoPass.dispose();
     this.outlinePass.dispose();
     this.outputPass.dispose();
+    this.fxaaPass.dispose();
     this.composer.dispose();
   }
 }
