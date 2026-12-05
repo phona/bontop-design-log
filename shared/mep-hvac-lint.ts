@@ -1650,7 +1650,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         }
         if (wall.structure === 'shear') {
           const hard = wall.structure_status === 'confirmed' && route.status === 'confirmed';
-          const suffix = wall.structure_status === 'confirmed' ? '' : ' (wall structure inferred from neighbor plan, pending survey confirmation)';
+          const suffix = wall.structure_status === 'confirmed' ? '' : ' (wall structure inferred from own structure drawing, pending site confirmation)';
           add(result, issue(hard ? 'error' : 'warning', 'shear_wall_penetration', `Route ${route.id} penetrates shear wall ${wall.id}${suffix}; core drilling on shear walls requires confirmed structure data, sleeves and avoidance of rebar zones`, route.id));
         }
       }

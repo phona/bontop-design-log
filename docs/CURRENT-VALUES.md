@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:92f192a6bde95814c1238012106288858710c59fa34eb6026739e248467f7165 -->
+     inputs-fingerprint: sha256:335dc77be5db9abff556a2b73589a8cb81c0d545e1460de197d843bbdde58606 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -51,7 +51,7 @@
 
 | 口径 | 现行值 | 权威源（file:line） | 备注 |
 |---|---|---|---|
-| 结构层高/室内净高 | 2.80 m | config/house.yaml:7；docs/mep-construction-guidance.md:76 | 邻户结构板 +2830 佐证；fact.floor_height_net 由 house.yaml 派生 ※ |
+| 结构层高/室内净高 | 2.80 m | config/house.yaml:7；survey/701_survey_corrected.yaml room_heights_mm | 业主 2026-11-27 激光实测客厅 2820 / 餐厅 2826（卧室区 2885–2910）佐证；fact.floor_height_net 由 house.yaml 派生 ※ |
 | A 区吊顶完成面 | 2.48 m | config/mep-hvac-coordination.yaml:7 | 0.30m 降板（2.80−0.30）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文） |
 | B 区铝扣板完成面 | 2.39 m | config/mep-hvac-coordination.yaml:12 | 0.30m 降板（2.80−0.30）；厨房/主卫/客卫三区，空腔 300mm（2026-11-12 由 0.15m 板厚/空腔 150mm 下调） |
 | 客餐厅面积 | 47.29 ㎡ | config/house.yaml:178；config/hvac.yaml:36 | polygon 实测；bbox 45.88 ㎡含 2.71㎡ 凹口 ※（2026-10-25 DEC-2026-10-25-R01 本体标定重算后客餐厅 44.58→43.1734㎡，凹口 1.30→2.71㎡） |

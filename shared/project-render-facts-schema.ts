@@ -420,8 +420,10 @@ export const HvacTerminalSchema = z.object({
 export const HvacReferenceConstraintSchema = z.object({
   id: nonEmpty,
   status: z.enum(['inferred', 'pending']),
-  source: z.literal('survey/neighbor_ys01_original_structure_2025-06.png'),
-  uncertainty_m: z.literal(0.15),
+  // 2026-12-06 邻户图退役：来源与不确定度不再钉死单一值（原为邻户图路径 + ±150mm）；
+  // 「同一来源、不确定度为正」由 tests/server/element-state.test.ts 钉住。
+  source: nonEmpty,
+  uncertainty_m: finiteNumber.positive(),
   not_for_construction: z.literal(true),
   range: z.object({ x1: finiteNumber, x2: finiteNumber, z1: finiteNumber, z2: finiteNumber }).strict().superRefine((value, ctx) => {
     if (value.x1 >= value.x2) ctx.addIssue({ code: 'custom', message: 'reference constraint range x1 must be less than x2', path: ['x1'] });

@@ -14,9 +14,9 @@ const diagram: HvacDiagram = {
   ],
   routes: [],
   reference_constraints: [{
-    id: 'south_band', status: 'inferred', source: 'survey/neighbor_ys01_original_structure_2025-06.png', uncertainty_m: 0.15, not_for_construction: true,
+    id: 'south_band', status: 'inferred', source: 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf', uncertainty_m: 0.1, not_for_construction: true,
     range: { x1: 1, x2: 3, z1: 4, z2: 4.3 }, reference_beam_bottom_y: 2.73,
-    risk: '净空待确认', reason: '邻户参考', survey_confirmation: '量房复核自家梁底',
+    risk: '净空待确认', reason: '图纸读数', survey_confirmation: '现场复核梁底',
   }],
 };
 
@@ -48,7 +48,7 @@ describe('HvacDiagramRenderer', () => {
     const reference = byId(scene, 'hvac:A2:reference:south_band');
     expect(candidate?.userData).toMatchObject({ type: 'hvac_condensate_candidate', notForConstruction: true });
     expect(candidate?.parent?.name).toBe('HVAC_COORDINATION');
-    expect(reference?.userData).toMatchObject({ type: 'hvac_reference_constraint', source: 'survey/neighbor_ys01_original_structure_2025-06.png', uncertainty: '±150mm' });
+    expect(reference?.userData).toMatchObject({ type: 'hvac_reference_constraint', source: 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf', uncertainty: '±100mm' });
     expect(reference?.parent?.name).toBe('HVAC_COORDINATION');
     expect(value.group.parent).toBe(scene);
   });
