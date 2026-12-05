@@ -276,7 +276,7 @@ npm run typecheck
 |---|---:|---|
 |   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error、由验收断言单独锁定 48）   | 48 | route_overlap 44 + suppressed_wall_crossing 2 + unsupported_span 1 + mep_endpoint_service_conflict 1（2026-12-04 主卫南墙回退后实算；主卫换位/南墙回退使 route_overlap +1、unsupported_span -1） |
  |   MEP survey_dependent（量房后自然消/复判）   | 100 | ceiling_clearance_unverified 50 + penetration_door_clearance 28 + route_insulation_unverified 7 + inline_endpoint_without_point_anchor 5 + shear_wall_penetration 5 + shear_wall_parallel_route 5（2026-12-05 柜侧直插与并行改动合并实算） |
- |   MEP envelope_approximation（模型包络近似/非物理需求）   | 160 | route_overlap 81 + route_clearance_unverified 25 + route_overlap_declared_trunk 13 + nonphysical_route 13 + reference_constraint_uncertain 9 + bay_sill_crossing_declared 16 + route_not_orthogonal 1 + supply_return_overlap 1 + unsupported_span 1（2026-12-05 柜侧直插与并行改动合并实算） |
+ |   MEP envelope_approximation（模型包络近似/非物理需求）   | 159 | route_overlap 81 + route_clearance_unverified 25 + route_overlap_declared_trunk 13 + nonphysical_route 13 + reference_constraint_uncertain 9 + bay_sill_crossing_declared 15 + route_not_orthogonal 1 + supply_return_overlap 1 + unsupported_span 1（2026-12-05 柜侧直插与并行改动合并实算） |
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
 >
 > **DEC-2026-10-17-R20 走线专项增量**：为 R20 批次 7 个新点位落地 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid，128→135），**must_fix 桶 166 逐 code 零增量**；增量全部落在允许的 survey/envelope 桶（survey +5、envelope +3，逐 code 见两行明细内注）——新路线自身不带任何交底前必清项，穿墙/共孔/贴干线均以声明通道表达。

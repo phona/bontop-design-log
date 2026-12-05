@@ -305,7 +305,7 @@ function referenceDims(item: FurnishingItem): { width: number; depth: number } {
     return { width: item.vanity_layout.width, depth: item.vanity_layout.depth };
   }
   const catalog = FURNITURE_DIMS[item.type];
-  const width = item.width ?? catalog?.width;
+  const width = item.width ?? (LENGTH_BASED_TYPES.has(item.type) ? item.length : undefined) ?? catalog?.width;
   const depth = item.depth ?? catalog?.depth;
   if (width === undefined || depth === undefined) throw new Error(`家具 ${item.id ?? item.type}: 声明与目录都缺宽深`);
   return { width, depth };
@@ -627,7 +627,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：78 沿墙点位 + 2 沿墙派生点位 + 2 挂载点位 + 26 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：81 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 26 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -661,7 +661,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-03 口袋柜电器位锚点派生部件，不新增沿墙点位；儿童房开关/线控器最终贴墙做在
     // 衣柜东侧墙垛，仍计沿墙点位，挂载点位维持 2。
     // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点改墙锚，沿墙点位 80→84。
-    assert.equal(wallPoints, 84, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 81, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -690,7 +690,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       assertXZ(placement, reference, `${point.id}`);
       assertXZ(placement.datum, reference.datum, `${point.id} datum`);
     }
-    assert.equal(mountPoints, 2, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(mountPoints, 5, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let wallFurniture = 0;
     for (const item of allRawFurnishings) {

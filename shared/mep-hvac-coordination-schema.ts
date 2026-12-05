@@ -392,7 +392,7 @@ export function isMepViaCoordinate(step: MepVia): step is { x: number; z: number
 export const MepRouteSupportSchema = z.object({
   segment: z.number().int().nonnegative(),
   at_m: z.number().finite().nonnegative(),
-  kind: z.enum(['pipe_stand', 'wall_clamp', 'ceiling_hanger']),
+  kind: z.enum(['pipe_stand', 'wall_clamp', 'ceiling_hanger', 'cabinet_clamp']),
   vibration_isolated: z.boolean().optional(),
   protective_sleeve: z.boolean().optional(),
   note: z.string().min(1),

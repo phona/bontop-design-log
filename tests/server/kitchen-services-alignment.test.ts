@@ -97,7 +97,7 @@ test('机器人给排水使用家具锚，随基站移动而不保留 absolute/x
   }
 });
 
-test('净水器保留东北柜世界位，给水随机身家具锚、插座改东墙可及墙插', () => {
+test('净水器保留东北柜世界位，给水随机身家具锚、插座改相邻柜侧固定插座', () => {
   const purifier = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.ro_purifier');
   assert.ok(purifier);
   assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: 0.07, z: 0 } });
@@ -117,10 +117,9 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   const socket = load<Array<Record<string, unknown>>>('config/electrical.yaml').find((candidate) => candidate.id === 'sock_kitchen_purifier');
   assert.ok(socket);
   assert.equal(socket.type, 'socket');
-  assert.equal(socket.wall, 'w_ent_west');
-  assert.equal(socket.wall_side, 'west');
-  assert.equal(socket.along, 3.45);
-  assert.equal(socket.height, 1.15);
+  assert.deepEqual(socket.mount, { furniture_id: 'kitchen.cabinet_run_north_east', face: 'west', along: 0.05, face_offset: -0.02, surface_gap: 0.003 });
+  assert.equal(socket.height, 0.50);
+  assert.equal(socket.wall, undefined);
   assert.equal(socket.anchor, undefined);
 });
 
@@ -192,13 +191,13 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 2],
-    ['sock_kitchen_oven', 'socket', 10.8255, -0.375, 1.25, 1],
+    ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     ['sock_kitchen_east_counter', 'socket', 10.9255, 1.15, 1.15, 5],
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
-    ['sock_kitchen_dishwasher', 'socket', 10.8255, -0.65, 1.15, 1],
+    ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
     ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
-    ['sock_kitchen_purifier', 'socket', 10.9255, -1.0, 1.15, 1],
+    ['sock_kitchen_purifier', 'socket', 9.3005, -1.115, 0.50, 1],
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);

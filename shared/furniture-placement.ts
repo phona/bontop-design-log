@@ -130,9 +130,21 @@ const MOUNT_SLOTS: readonly string[] = ['robot_bay'];
  * 那是 verify AABB 的包络口径，DXF 按 carcass 出口径，两者刻意保持差异）。
  * 优先级：vanity_layout（柜体分割唯一声明源）> 行内 width/depth > FURNITURE_DIMS 目录。
  */
+/** length 型家具：3D buildFurniture 对这三类按 item.length 建模（连续柜/桥接台面/洁柜侧柜），不咨询目录宽度。 */
+const LENGTH_BASED_FURNITURE_TYPES: ReadonlySet<string> = new Set([
+  'kitchen_cabinet_run',
+  'kitchen_countertop_bridge',
+  'bath_side_cabinet',
+]);
+
 export function declaredFurnitureDims(item: PlacementItem): { width: number | undefined; depth: number | undefined } {
   if (item.type === 'vanity' && item.vanity_layout !== undefined) {
     return { width: item.vanity_layout.width, depth: item.vanity_layout.depth };
+  }
+  // length 型柜体/台面的“宽”就是声明 length；mount 宿主与墙锚共用同一尺寸来源，
+  // 否则柜侧固定插座会因 width 缺失而无法解算宿主脸。
+  if (LENGTH_BASED_FURNITURE_TYPES.has(item.type) && item.length !== undefined) {
+    return { width: item.length, depth: item.depth ?? FURNITURE_DIMS[item.type]?.depth };
   }
   // cabinet_base 是参数化 placed 柜体：宽深只认条目行内声明，禁止目录或默认尺寸兜底。
   // 缺声明时保持 undefined，由摆位/建模门禁显形；count-only 条目仍走 placement=null。
@@ -142,13 +154,6 @@ export function declaredFurnitureDims(item: PlacementItem): { width: number | un
   const dims = FURNITURE_DIMS[item.type];
   return { width: item.width ?? dims?.width, depth: item.depth ?? dims?.depth };
 }
-
-/** length 型家具：3D buildFurniture 对这三类按 item.length 建模（连续柜/桥接台面/洁柜侧柜），不咨询目录宽度。 */
-const LENGTH_BASED_FURNITURE_TYPES: ReadonlySet<string> = new Set([
-  'kitchen_cabinet_run',
-  'kitchen_countertop_bridge',
-  'bath_side_cabinet',
-]);
 
 /**
  * 家具平面外包络尺寸（3D buildFurniture 同优先级，codex 十六审 major）：

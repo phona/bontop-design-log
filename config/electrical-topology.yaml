@@ -117,7 +117,7 @@ circuits:
     capacity: "≈2.2kW"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "洗碗机单独回路；容量/线径/断路器待确认（2kW 以上设备单独成路，GB 55038 7.4.4）；2026-11-02 一二期对调（#152）：洗碗机进一期，本回路为一期回路。2026-12-04 零地插收口：sock_kitchen_dishwasher 为东墙可及墙插，经 2.0–2.4m 柜侧保护管引至设备，柜商须留可拆检修口。"
+    note: "洗碗机单独回路；容量/线径/断路器待确认（2kW 以上设备单独成路，GB 55038 7.4.4）；2026-11-02 一二期对调（#152）：洗碗机进一期，本回路为一期回路。2026-12-05 直插收口：sock_kitchen_dishwasher 为相邻东北柜西侧板固定插座，原装插头穿 Φ50–60mm 侧孔直插，不经排插/延长线/转接；柜商须留可拆检修口。"
   - id: dedicated_kitchen_oven
     panel_id: panel_strong
     purpose: dedicated_load
@@ -231,7 +231,7 @@ circuits:
     capacity: "≈3.5kW（台面小电器峰值；烟机≈0.3、净水≈0.05、热水器控制器≈0.05、燃气报警≈0.05；微波炉+饭煲按 SKU 终核）"
     wire_size: "4.0mm²(φ20)"
     breaker: "C20A+漏保"
-    note: "厨房插座回路（2026-09-07-056 新增）：台面/净水/烟机/燃气报警/燃气热水器控制器；2026-12-04 二次收口为厨房零地插，含西墙矮柜微波炉+饭煲 2 位墙插、东墙南北两区各 5 位台面墙插、RO 墙插、烟机、燃气报警、热水器控制器与机器人西墙低位墙插。sock_kitchen_counter 与 sock_booster_pump_reserve 已删除；微蒸烤不共本路，单独走 dedicated_kitchen_oven。capacity 为方案值，交底按实际电器终核。"
+    note: "厨房插座回路（2026-09-07-056 新增）：台面/净水/烟机/燃气报警/燃气热水器控制器；2026-12-04 二次收口为厨房零地插，含西墙矮柜微波炉+饭煲 2 位墙插、东墙南北两区各 5 位台面墙插、RO 柜侧固定插座、烟机、燃气报警、热水器控制器与机器人西墙低位墙插。sock_kitchen_counter 与 sock_booster_pump_reserve 已删除；微蒸烤不共本路，单独走 dedicated_kitchen_oven。capacity 为方案值，交底按实际电器终核。"
   - id: ordinary_power_island
     panel_id: panel_strong
     purpose: ordinary_power
@@ -322,5 +322,5 @@ pending_parameters:
   - "强弱电箱之间的实际分隔与进线关系待现场确认"
   - "空调6台内机供电分组待厂家配电图确认：成交型号为客厅71T2、餐厅42T2、主卧56T2、书房/儿童房/客房28T2×3，均为 P-SS 泵型；不得沿用型号功率/泵负荷估值作为定案。hvac_power_living 已含 sock_dining_ac；厂家需确认额定负荷、内机与泵供电/端子、集中或逐台供电方式，之后再冻结回路拆并及点位 type。"
   - "中央空调外机供电**已单独成路** hvac_power_outdoor_a2（DEC-2026-10-04-R2，当时为第 20 路；DEC-2026-10-05-R3 浴霸拆两路后回路总数 21；2026-12-04 厨房新增两路后总数 22）：20kW 外机按 GB 55038 7.4.4 属 2kW 及以上用电设备、已单独成路；2026-12-03 规格为 220V 单相 / C40A / 3×10mm²，通讯 2 芯屏蔽×2.75mm²。箱体位数按 22 路重算，双排结论不变。仍待厂家正式配电图与量房终核：sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，z=-0.365），平台侧最终出墙/硬接线/防水可切断方式；若厂家最大电流、端子制式或安装方式不同，按正式图升级并重新定义点位 type 与回路口径"
-  - "微蒸烤一体机候选（美的 GC5，额定 3200W，DEC-2026-10-05-R4 业主定标方向；设备二期到货）：2026-12-04 已落 `sock_kitchen_oven` 墙插（w_ent_west 西脸 along=2.825、face_offset=0.04、h=1.25）并新增 `dedicated_kitchen_oven`（C16A+漏保 / 2.5mm² / ≈3.2kW），回路总数 20→22 与导台墙插回路同步。落位硬约束：必须落在柜外/开放格可徒手插拔处，禁止藏在机器背后；设备 SKU 与 600mm 烤箱柜开孔冻结后复核功率、插头方向与散热。"
+  - "微蒸烤一体机候选（美的 GC5，额定 3200W，DEC-2026-10-05-R4 业主定标方向；设备二期到货）：2026-12-05 已落 `sock_kitchen_oven` 相邻灶台柜西侧板固定插座（mount along=0.08、h=0.50）并新增 `dedicated_kitchen_oven`（C16A+漏保 / 2.5mm² / ≈3.2kW），回路总数 20→22 与导台墙插回路同步。原装插头穿柜侧孔直插，禁止藏在机器背后、禁止排插/延长线转接；设备 SKU 与 600mm 烤箱柜开孔冻结后复核功率、插头规格与线长。"
   - "2026-10-17（DEC-2026-10-17-R20）：本批新增点位（sock_fridge_living、sock_waterbar、sock_kitchen_east_counter、sock_weakbox、net_master_ap、light_balcony_dome、night_living_mid）的 MEP 走线未画，属走线专项（与 verify:mep must-fix 存量清理同期，交底前必须闭合）；mep-hvac-coordination 中 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条旧位路线已随点位删除同步删除"

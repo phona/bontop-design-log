@@ -1254,6 +1254,15 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     const points = item.points;
     const supportStations = points.length > 0 ? mepRouteSupportPoints(route, points) : [];
     const isRequirementLike = route.source_status === 'design_requirement' || route.route_kind === 'requirement' || route.route_kind === 'candidate';
+    // 柜侧固定插座的宿主柜体是合法依托：管线进入宿主柜内接到固定插座不算穿柜，
+    // 竖降也不应按“开放空间飞线”报错；其它家具/电器仍逐段检查。
+    const attachedFurnitureIds = new Set<string>();
+    for (const endpoint of [route.from, route.to]) {
+      if (typeof endpoint !== 'string') continue;
+      const point = sources.electrical.find((candidate) => candidate.id === endpoint);
+      if (point?.mount?.furniture_id) attachedFurnitureIds.add(point.mount.furniture_id);
+      if (point?.mountAnchor?.furnitureId) attachedFurnitureIds.add(point.mountAnchor.furnitureId);
+    }
     for (const side of ['from', 'to'] as const) {
       const endpoint = route[side];
       if (typeof endpoint !== 'string') continue;
@@ -1267,6 +1276,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         const blockingFurniture = context.furnitureVolumes.find((volume) => FURNITURE_ENDPOINT_ACCESS_TYPES.has(volume.type)
           && (!volume.room || volume.room === electrical.room)
           && electrical.mountAnchor?.furnitureId !== volume.id
+          && electrical.mount?.furniture_id !== volume.id
           && electricalPlan.x >= volume.bounds.minX && electricalPlan.x <= volume.bounds.maxX
           && electricalPlan.z >= volume.bounds.minZ && electricalPlan.z <= volume.bounds.maxZ
           && endpointHeight >= volume.bounds.minY && endpointHeight <= volume.bounds.maxY);
@@ -1672,9 +1682,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       const radius = routeEnvelopeRadius(route);
       const collisions = new Map<string, number>();
       for (const volume of context.furnitureVolumes) {
-        const attachedEndpoint = [route.from, route.to].some((endpoint) => typeof endpoint === 'string'
-          && sources.electrical.find((point) => point.id === endpoint)?.mountAnchor?.furnitureId === volume.id);
-        if (attachedEndpoint) continue;
+        if (attachedFurnitureIds.has(volume.id)) continue;
         let insideRun = 0;
         for (let index = 1; index < points.length; index += 1) {
           const a = points[index - 1], b = points[index];

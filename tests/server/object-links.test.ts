@@ -625,10 +625,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-04 零地插收口：洗碗机插座改东墙墙插，经柜侧保护管引电。
-    const anchor = '  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"\n  height: 1.15\n';
+    const anchor = '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"\n  height: 1.16\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -748,10 +748,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-04 厨房改造：微蒸烤插座改 w_ent_west 西脸墙插，height=1.25。
-    const anchor = '  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"\n  height: 1.25\n';
+    const anchor = '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"\n  height: 1.35\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

@@ -79,6 +79,18 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
     assert.equal(placement.z, 0.5);
   });
 
+  it('uses declared length as the mount-host width for continuous cabinet runs', () => {
+    const host = mountHosts.get('kitchen.cabinet_run_north_east');
+    assert.equal(host?.width, 1.68, 'length 型柜体的 mount 宿主宽必须取声明 length');
+    const point = electrical.find((item) => item.id === 'sock_kitchen_dishwasher');
+    assert.ok(point);
+    const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts);
+    assert.equal(diagnostic, undefined);
+    assert.ok(placement && placement.kind === 'mount');
+    assert.equal(placement.furnitureId, 'kitchen.cabinet_run_north_east');
+    assert.equal(placement.face, 'west');
+  });
+
   it('offsets the resolved point by face_offset away from the finished face', () => {
     const walls = new Map<string, PointWall>([['wall', { segments: [{ x1: 0, z1: 0, x2: 10, z2: 0 }], line_datum: 'centerline', thickness: 0.12 }]]);
     const { placement } = resolvePointPlacementInWalls({ id: 'p', wall: 'wall', wall_side: 'south', along: 5, face_offset: 0.04 }, walls);
@@ -383,7 +395,7 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
       checked++;
     }
     // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
-    // 2026-12-04 厨房零地插收口：purifier/island/dishwasher/robot 四点由地面/家具锚改为墙锚，checked 84→88。
+    // 2026-12-05 洗碗机/烤箱/RO 改柜侧 mount，island/robot 保持墙锚；墙锚与挂载合计仍为 88。
     assert.equal(checked, 88);
   });
 });

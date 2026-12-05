@@ -90,7 +90,7 @@
     },
     {
       "code": "bay_sill_crossing_declared",
-      "count": 16,
+      "count": 15,
       "category": "envelope_approximation",
       "disposition": "accept",
       "basis": "R16 声明通道（sill_crossings）；DEC-2026-10-17-R20 走线专项 strong-power-kitchen-east 声明穿 kitchen_north_bay +1。｜DEC-2026-10-26-R02 对账：两专线不再过南窗台、sill_crossings 取消，实算 13→11，本台账据实更新 13→11。｜2026-11-27 量房回填对账：飘窗几何按实测修正，8 处穿越告警合法消失，实算 11→3，本台账据实更新 11→3。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 儿童房书桌移北墙：strong-power-child 新增 bedroom_nw_north_bay 套管穿越声明，实算 9→10，本台账据实更新；穿位待量房/施工复核。"
@@ -175,15 +175,15 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 260,
+    "mep_total_warnings": 259,
     "mep_buckets": {
-      "must_fix_before_briefing": 47,
-      "survey_dependent": 91,
-      "envelope_approximation": 157
+      "must_fix_before_briefing": 48,
+      "survey_dependent": 100,
+      "envelope_approximation": 159
     },
     "electrical_total_warnings": 54,
     "electrical_by_disposition": {
-      "electrical_pending_dependency": 55
+      "electrical_pending_dependency": 54
     },
     "disposition_counts": {
       "pending_adjudication": 12,
@@ -192,7 +192,7 @@
   },
   "final_state": {
     "status": "open",
-    "lint": "verify:mep 48 errors / 260 warnings；2026-12-04 厨房零地插收口后，洗碗机旧路由碰撞消失，ceiling_clearance_unverified 31→40、bay_sill_crossing_declared 10→16；电气 0 error / 54 warnings。",
+    "lint": "verify:mep 48 errors / 259 warnings；2026-12-05 厨房固定电器改柜侧直插后，洗碗机旧路由碰撞消失，bay_sill_crossing_declared 16→15；电气 0 error / 54 warnings。",
     "tests": "tests/server/mep-guidance-baseline.test.ts 动态对账本文数与 docs/mep-construction-guidance.md §0/§6、docs/pending-site-data.md 表头口径",
     "disclaimer": "全部 route 仍为 preliminary/proposed/pending，非施工放线依据；DEC-2026-10-06-R1 新增 6 条 design_requirement 给排水需求路线、以及 2026-11-14 全带泵重画后的 condensate 五条支管（泵扬 2.70 + 1% 坡直达客卫固定候选点，R5 残留已关闭）同样不构成放线许可；本台账只记录「哪些 warning 可以带着走、哪些必须交底前清」，不构成任何放线许可"
   }

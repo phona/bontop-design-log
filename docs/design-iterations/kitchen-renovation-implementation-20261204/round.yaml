@@ -5,7 +5,7 @@ index:
   topic: kitchen
   review_state: implementation
   supersedes: none
-  note: "业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。"
+  note: "业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。2026-12-05 安全收口：洗碗机/蒸烤箱/RO 改相邻柜侧固定插座，原装插头直插，严禁排插、延长线或柜内转接。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -24,6 +24,7 @@ brief:
       - 厨房隐藏插座全改为可及墙插；删除 sock_kitchen_counter 与 sock_booster_pump_reserve 实体点。
       - 新增 dedicated_kitchen_oven 与 ordinary_power_island；总回路 20→22。
       - 二次收口：厨房零地插；RO/导台/机器人/洗碗机改可及墙插，北/南/西墙增加备用孔位，柜商预留柜侧保护管与可拆检修口。
+      - 2026-12-05 直插安全收口：东墙 1.15m 台面墙插保留；洗碗机/蒸烤箱/RO 改相邻柜侧 86 阻燃固定插座（h=0.50），原装插头穿 Φ50–60mm 侧孔直插，不经排插、延长线或转接端子；柜侧阻燃线槽用管卡固定。
   priority:
     - 消除柜背/机身内不可插拔插座，保证断电与检修可及。
     - 导台从吧台感变为有收纳、有电器位、可坐两人的厨房导台。
@@ -71,6 +72,14 @@ datum:
     center_z: 0.44
     aabb_z: "[-0.075,0.955]"
     cooktop_world_center: "(10.6255,0.365)"
+  fixed_appliance_power:
+    height_m: 0.50
+    socket_module: "带独立开关的一开五孔 86 阻燃固定盒；插头规格按最终 SKU 核 10A/16A"
+    side_opening: "Φ50–60mm 穿线孔 + 阻燃护套"
+    dishwasher: "mount kitchen.cabinet_run_north_east / west / along 0.28 / face_offset -0.02"
+    oven: "mount kitchen.cabinet_run_east / west / along 0.08 / face_offset 0.005"
+    purifier: "mount kitchen.cabinet_run_north_east / west / along 0.05 / face_offset -0.02"
+    prohibitions: ["排插/PDU 转接", "延长线转接", "插座藏在机器正背后", "玻璃幕墙或南侧矮墙装插座"]
   island:
     countertop_id: ld.island
     cabinet_ids: [ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_cabinet_e]
@@ -111,13 +120,13 @@ objects:
   - id: sock_kitchen_counter_east / sock_kitchen_east_counter
     change: "东墙北/南台面双区墙插，h1.15、各 4 位；删除 sock_kitchen_counter。"
   - id: sock_kitchen_dishwasher / sock_gbath_robot / sock_kitchen_purifier
-    change: "改可及墙插：洗碗机/RO 落东墙，机器人落西墙；不再藏机身中心或柜背。"
+    change: "2026-12-05 再收口：洗碗机/RO 改东北柜西侧固定插座，机器人保留西墙低位墙插；不再藏机身中心或柜背。"
   - id: sock_kitchen_island_floor
-    change: "历史 id 保留，实际改为东墙墙插 along=0.30、h1.15、2 孔，归 ordinary_power_island；不设地插。"
+    change: "历史 id 保留，实际为东墙台面墙插 along=0.30、h1.15、2 孔，归 ordinary_power_island；不设地插。"
   - id: dedicated_kitchen_oven / ordinary_power_island
     change: "新增两条回路；sock_gbath_robot 从 ordinary_power_service 改归 ordinary_power_kitchen；总回路 20→22。"
   - id: "sock_kitchen_purifier / sock_kitchen_island_floor / sock_kitchen_dishwasher / sock_gbath_robot"
-    change: "二次收口为厨房零地插：四点均由 floor_socket 改为 socket；RO/导台/洗碗机落东墙，机器人落西墙；历史 id sock_kitchen_island_floor 保留但实际为墙插。"
+    change: "二次收口为厨房零地插：导台/机器人保持墙插；洗碗机/RO 再改为相邻柜侧固定插座，原装插头直插。"
   - id: "sock_kitchen_counter_east / sock_kitchen_east_counter / sock_kitchen_appliance_cabinet"
     change: "北区/南区台面墙插各 4→5 位，西墙矮柜墙插 1→2 位，增加备用孔位。"
 review:
@@ -128,18 +137,16 @@ review:
   aesthetic_status: pass
   functional_status: pass
   verification:
+    - { command: "npm run typecheck", result: "通过" }
+    - { command: "npm run test:app", result: "986/986 通过" }
+    - { command: "npm run test:server", result: "本轮受影响断言通过；剩余 4 条与干净 HEAD 同名基线失败（弱电 2、对象链接 2）" }
+    - { command: "npm run verify:electrical", result: "0 error / 54 warnings" }
     - { command: "npm run verify:furniture", result: "OK（3 条既有 warning）" }
     - { command: "npm run verify:rules", result: "OK（10 条既有 warning）" }
-    - { command: "npm run test:app", result: "986/986 通过" }
-    - { command: "npm run typecheck", result: "通过" }
-    - { command: "npm run verify:electrical", result: "0 error / 53 warnings" }
-    - { command: "npm run verify:mep-takeoff", result: "全部契约通过；仅主干线径 pending" }
     - { command: "npm run verify:facts", result: "OK（198 条既有 warning）" }
-    - { command: "npm run test:server", result: "本轮受影响断言通过；剩余 4 条与干净 HEAD 同名基线失败（弱电 2、对象链接 2）" }
-    - { command: "npm run verify:mep", result: "47 条存量 error；干净 HEAD 为 48 条，本轮新增 0、消除 1（洗碗机旧路由碰撞）" }
-    - { command: "npm run gate:visual", result: "隔离 worktree 无法独立证明：gate 读取本机运行中的主仓 server；主仓当时 STALE 来自并行新增灯位缺 render override" }
-    - { command: "npm run export:dxf / export:plan", result: "成功；DXF 3119 entities，A-FURN 350；过程物在 tmp/capture/" }
-    - { command: "npm run verify:all", result: "22/23 通过；唯一失败为 verify-mep 47 条存量 error，本轮无新增" }
+    - { command: "npm run verify:mep", result: "48 条存量 error；本轮柜侧直插复核新增 0" }
+    - { command: "npm run export:dxf / export:plan", result: "成功；DXF 与平面图均正常导出" }
+    - { command: "npm run verify:all", result: "22/23 通过；唯一失败为 verify-mep 48 条存量 error，本轮无新增" }
   evidence:
     views: [kitchen_renovation_overview, kitchen_renovation_topdown, kitchen_renovation_close, kitchen_renovation_orbit]
   deleted:
@@ -152,6 +159,7 @@ review:
     - '导台基线已由当前 HEAD 改为早餐吧台三段柜体与连续台面；本轮沿用，不重复提交该形态。'
     - '烤箱仅二期预留、不占回路 → 本轮业主批准一期专用回路，20→22。'
     - '厨房保留四处地插 → 业主二次裁定零地插，改墙插+柜侧保护管，并增加北/南/西墙备用孔位。'
+    - '固定电器墙插藏在柜后或靠延长线取电 → 2026-12-05 改相邻柜侧固定插座直插，消除长距离拉线与二次转接。'
   silent_failure_conditions:
     - 导台若离开当前 HEAD 的三段柜体承托关系 → 台面承托或凳位安全失效，须重跑家具与抗穿模门禁。
     - 东墙 run 拆分后若不同时改 cutout 与 gas_stove offset → 灶/烟机世界位置漂移，接口与烟道错位。
@@ -159,6 +167,7 @@ review:
     - 新回路若未同步 fact.circuit_count 镜像 → 配电箱位数、验收与报价仍按 20 路。
     - package target 若仍指向旧通顶柜 id → 成本与对象反查悬挂或静默丢对象。
     - 墙插+柜侧引电若未做可拆检修口/设备端余量 → 线路虽全绿，实际插拔仍需拆柜。
+    - 柜侧固定插座若未做阻燃线槽/管卡或改用排插延长线 → 大功率持续发热与检修风险重新出现。
 implementation:
-  status: complete
-  commit_or_push: commit_authorized_not_pushed
+  status: in_progress
+  commit_or_push: not_authorized

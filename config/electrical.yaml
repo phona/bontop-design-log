@@ -592,22 +592,24 @@
     rationale: "Hood SKU, final face/access and duct joint remain pending；现坐标为匹配 inferred exhaust duct 的试位"
 - id: sock_kitchen_purifier
   room: kitchen
-  wall: w_ent_west
-  wall_side: west
-  along: 3.45
-  face_offset: -0.06
   type: socket
-  host_intent: "东墙北区 RO 专用可及墙插，经柜侧保护管下引至净水器"
-  height: 1.15
+  mount:
+    furniture_id: kitchen.cabinet_run_north_east
+    face: west
+    along: 0.05
+    face_offset: -0.02
+    surface_gap: 0.003
+  host_intent: "东北柜西侧板北端 RO 专用固定插座（隐藏直插，非排插）"
+  height: 0.50
   count: 1
-  note: "2026-12-04 业主确认厨房零地插：本点由 RO 柜前地插改为 w_ent_west 西脸墙插，along=3.45（z=-1.00）、h=1.15；墙插可徒手插拔，电线沿东墙柜侧保护管下引约 0.75m 到 RO。归 ordinary_power_kitchen，走线 strong-power-kitchen-purifier。RO SKU 与柜内格局仍须复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 业主裁定：RO 改用东北柜西侧板北端固定插座模块，h=0.50、沿脸 along=0.05，柜侧板开安装孔、插座内嵌 20mm；由电工固定布线，柜侧开 Φ50–60mm 穿线孔让原装插头直插，不经过排插、延长线或转接端子。归 ordinary_power_kitchen，走线 strong-power-kitchen-purifier。插座避开水路并留可拆检修口，选带独立开关的一开五孔；RO SKU 与柜内格局仍须复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_selection
     owner: ["业主", "商家", "柜商"]
     trigger: "RO 净水器 SKU 与东北柜深化图冻结"
     reverses_if: "SKU 是否带泵/压力桶或柜侧走线空间变化时，重定墙插高度/沿位与保护管走向"
-    rationale: "墙插位于东墙北区可及面，柜侧下引 RO；不再设置地面或柜背插座"
+    rationale: "固定插座位于相邻柜侧、直接插拔，避免墙插藏在柜后；柜侧仅开穿线孔，不做二次转接"
 - id: sock_kitchen_island_floor
   room: living_dining
   wall: w_ent_west
@@ -664,21 +666,23 @@
 - id: sock_kitchen_oven
   room: kitchen
   type: socket
-  wall: w_ent_west
-  wall_side: west
-  along: 2.825
-  face_offset: 0.04
-  host_intent: "东墙北端 600mm 微蒸烤柜上方可及墙插"
-  height: 1.25
+  mount:
+    furniture_id: kitchen.cabinet_run_east
+    face: west
+    along: 0.08
+    face_offset: 0.005
+    surface_gap: 0.003
+  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"
+  height: 0.50
   count: 1
   status: inferred
-  note: "2026-12-04 微蒸烤专用电位落位：w_ent_west 西脸 along=2.825（z=-0.375）、face_offset=0.04、h=1.25；归 dedicated_kitchen_oven（C16A+漏保 / 2.5mm² / ≈3.2kW），走线 strong-ded-oven。柜外/开放格可徒手插拔，禁止藏在机器背后；设备二期到货后按最终 SKU 复核插拔与散热。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 业主裁定：微蒸烤改用相邻灶台柜西侧板北端固定插座模块，h=0.50、沿脸 along=0.08，面向烤箱柜；由电工固定布线，柜侧开 Φ50–60mm 穿线孔让原装插头直插，不经过排插、延长线或转接端子。归 dedicated_kitchen_oven（C16A+漏保 / 2.5mm² / ≈3.2kW），走线 strong-ded-oven。插座不藏在机背，柜商须留可拆侧板/踢脚线检修口；最终 SKU 的功率、插头规格与线长仍须复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   blocker:
     kind: pending_vendor_drawing
     owner: ["业主", "柜商", "商家"]
     trigger: "二期微蒸烤采购确认 + 600mm 烤箱柜冻结"
     reverses_if: "SKU 额定功率/插头方向或柜体开孔变化时，重定点位、线径与断路器"
-    rationale: "专用回路与墙插按一期预埋落地，设备采购与柜体最终开孔仍待冻结"
+    rationale: "固定插座位于相邻柜侧、直接插拔，避免插座留在烤箱正背后；柜侧仅开穿线孔，不做二次转接"
 - id: switch_kitchen
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2（底盒零线预埋）
   status: inferred
@@ -977,21 +981,23 @@
 - id: sock_kitchen_dishwasher
   status: inferred
   room: kitchen
-  wall: w_ent_west
-  wall_side: west
-  along: 3.10
-  face_offset: 0.04
   type: socket
-  host_intent: "东墙北区洗碗机专用可及墙插，经柜侧保护管引至设备"
-  height: 1.15
+  mount:
+    furniture_id: kitchen.cabinet_run_north_east
+    face: west
+    along: 0.28
+    face_offset: -0.02
+    surface_gap: 0.003
+  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"
+  height: 0.50
   count: 1
-  note: "2026-12-04 业主确认厨房零地插：本点由洗碗机柜前地插改为 w_ent_west 西脸墙插，along=3.10（z=-0.65）、h=1.15；保留 dedicated_kitchen_dishwasher 专用回路，走线 strong-ded-dishwasher。墙插到洗碗机东缘约 1.55m、中心约 1.86m，柜内实际保护管约 2.0–2.4m；柜商须预留可拆检修口与设备端服务余量，禁止用普通插排或把插头封在机背。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 业主裁定：洗碗机改用相邻东北柜西侧板固定插座模块，h=0.50、沿脸 along=0.28，柜侧板开安装孔、插座内嵌 20mm，面向洗碗机舱位；由电工固定布线，柜侧开 Φ50–60mm 穿线孔让原装插头直插，不经过排插、延长线或转接端子。保留 dedicated_kitchen_dishwasher 专用回路，走线 strong-ded-dishwasher。插座不藏在机背，柜商须留可拆侧板/踢脚线检修口；设备原装线长度与插头规格须按最终 SKU 复核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   blocker:
     kind: pending_vendor_drawing
     owner: ["量房", "柜商", "电工"]
     trigger: "洗碗机嵌入位、东北柜排版与柜侧走线路径冻结"
     reverses_if: "若柜侧无法做出可拆检修通道或设备端接口距离超差，则调整洗碗机/RO 柜位或重新裁定本点"
-    rationale: "墙插位于东墙北区可及面，洗碗机保持北墙桥位；2.0–2.4m 柜侧保护管必须可检修、可更换"
+    rationale: "固定插座位于相邻柜侧、直接插拔，避免东墙约 1.86m 长距离拉线；柜侧仅开穿线孔，不做二次转接"
 
 # 主卧电动窗帘
 # DEC-2026-10-06-R2：原位 (4.20,9.50) 偏离 curtain_box_master_south（z[8.70,8.95]）0.55m

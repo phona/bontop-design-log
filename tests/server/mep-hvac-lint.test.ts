@@ -11,6 +11,7 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { parseOverlayFiles } from '../../server/overlay-merge.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import { buildMepFurnitureCollisionVolumes } from '../../server/mep-lint-context.js';
 
 const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as ProjectRenderFacts['electrical'];
 const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as ProjectRenderFacts['plumbing'];
@@ -324,7 +325,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
   penetration_door_clearance: 28,
-  shear_wall_penetration: 6,
+  shear_wall_penetration: 5,
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   shear_wall_parallel_route: 5,
   route_insulation_unverified: 7,
@@ -392,8 +393,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
-  // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→16（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 16,
+  // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
+  bay_sill_crossing_declared: 15,
   reference_constraint_uncertain: 11,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   nonphysical_route: 13,
@@ -1288,6 +1289,19 @@ test('declared pipe stands support an exposed refrigerant run; invalid stations 
   assert.ok(bare.errors.some((i) => i.code === 'unsupported_span'), '删掉支撑声明后必须重新报飞线');
   assert.throws(() => resolveMepRoutes(sample({ ...route, supports: [{ ...stands[0], at_m: 0.99 }] }), sources), /超出 segment 0 长度/);
   assert.throws(() => sample({ ...route, supports: [{ ...stands[0], vibration_isolated: false }] }), /必须声明 vibration_isolated 与 protective_sleeve/);
+});
+
+test('cabinet clamp stations support fixed-socket drops; removing them fails closed', () => {
+  const route = config.routes.find((item) => item.id === 'strong-ded-dishwasher');
+  assert.ok(route);
+  const context = { ...realContext(), furnitureVolumes: buildMepFurnitureCollisionVolumes() };
+  const supported = lintMepCoordination(config, sources, context);
+  assert.equal([...supported.errors, ...supported.warnings].some((issue) => issue.routeId === route.id && issue.code === 'unsupported_span'), false,
+    '柜侧阻燃线槽管卡应把竖降段打断为有依托区间');
+  const bareConfig = { ...config, routes: config.routes.map((item) => item.id === route.id ? { ...item, supports: [] } : item) };
+  const bare = lintMepCoordination(bareConfig, sources, context);
+  assert.ok([...bare.errors, ...bare.warnings].some((issue) => issue.routeId === route.id && issue.code === 'unsupported_span'),
+    '删掉柜侧管卡声明后必须重新报飞线');
 });
 
 test('hugging a suppressed curtain wall is not support, and confirmed routes escalate to error', () => {
