@@ -1008,7 +1008,9 @@ test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-1
   assert.ok(leaf, '平开门应渲染名为 d_mbath 的门扇');
   assert.equal(result.index.singlePocketDoorGroups.size, 0, '口袋门元素退场后无口袋门分组');
   result.exportRoot.updateMatrixWorld(true);
-  const leafBox = new THREE.Box3().setFromObject(leaf);
+  // 只钉原门扇本体；新增压线/执手是 panel 子 mesh，另由 door-detail-geometry 覆盖。
+  (leaf.geometry as THREE.BoxGeometry).computeBoundingBox();
+  const leafBox = (leaf.geometry as THREE.BoxGeometry).boundingBox!.clone().applyMatrix4(leaf.matrixWorld);
   // 洞口解算：墙 v_mb_sw(x0.1804,z2.6025)→v_mbath_se(x2.7755,z2.6025)，offset 1.375 → 洞心 x=1.5554；
   // 合页在东（hinge:end）→ 铰点 x≈1.95，门扇长 0.79m 向主卫内（北，z 减小侧）展开。
   assert.ok(Math.abs(leafBox.max.x - 1.9704) < 1e-3, `铰点应在东端 x≈1.9704，实际 ${leafBox.max.x}`);
