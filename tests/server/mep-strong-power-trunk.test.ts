@@ -659,13 +659,15 @@ test('C3：算量自洽——takeoff 各输出由同一份解算结果独立重�
   for (const route of all.coordination.routes) {
     const c = counted(route);
     if (!c) continue;
+    // 2026-12-06 浴霸线控面板追改：信号管不进强电/终端下引材料量，但仍进画线并集诊断。
+    const controllerSignal = route.layer === 'strong_power' && [route.from, route.to].some((e) => typeof e === 'string' && elecById.get(e)?.type === 'ac_controller');
     if (route.layer === 'strong_power') {
-      strongSum += c.drawn + c.drop + c.fromStub;
+      if (!controllerSignal) strongSum += c.drawn + c.drop + c.fromStub;
       strongPaths.push(c.points.map((p) => ({ x: p.x, z: p.z })));
     }
-    dropSum += c.drop + c.fromStub;
+    if (!controllerSignal) dropSum += c.drop + c.fromStub;
     drawnPaths.push(c.points.map((p) => ({ x: p.x, z: p.z })));
-    if (typeof route.to === 'string' && elecById.get(route.to)?.room === 'living_dining') livingSum += c.drawn;
+    if (!controllerSignal && typeof route.to === 'string' && elecById.get(route.to)?.room === 'living_dining') livingSum += c.drawn;
   }
   const close = (a: number, b: number, what: string): void => {
     assert.ok(Math.abs(a - b) <= 1e-6, `${what}：takeoff ${a} vs 独立重算 ${b}`);

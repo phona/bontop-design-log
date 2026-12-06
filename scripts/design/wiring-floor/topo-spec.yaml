@@ -38,8 +38,8 @@ header_replacements:
     - { pattern: '4\) 22 路 \+ 2P', replacement: '4) {circuit_count} 路 + 2P', expect_matches: 1 }
     - { pattern: '\*\*22 路 vs', replacement: '**{circuit_count} 路 vs', expect_matches: 1 }
     - { pattern: 'config/electrical\.yaml 共 (\d+) 个点位', replacement: 'config/electrical.yaml 共 {point_count} 个点位', expect_matches: 1 }
-    # 登记句写成「基线数→落盘数」；负向后行断言让重复落盘时命中 0 次、按期望 1 次报错，而不是叠一句。
-    - { pattern: '(?<!，)(\d+)→(\d+)；登记日 2026-10-04 首登', replacement: '\1→\2；2026-12-05 走地整改新增 sock_waterbar_s1，\2→{point_count}；登记日 2026-10-04 首登', expect_matches: 1 }
+    # 保留基线沿革终点 120→118，依次追加走地 118→120 与浴霸追改 120→当前数；不得改写旧终点。
+    - { pattern: '(120→118；)(登记日 2026-10-04 首登)', replacement: '\1 2026-12-05 走地整改新增 sock_waterbar_s1，118→120；2026-12-06 浴霸线控面板追改：删无线面板、增两个机器自带线控面板，120→{point_count}；\2', expect_matches: 1 }
     - { pattern: '强电箱规格未确认（2026-12-04 厨房改造后为 22 路）', replacement: '强电箱规格未确认（2026-12-05 走地整改后为 {circuit_count} 路）', expect_matches: 1 }
     - { pattern: '\*\*22 路仍确定装不下', replacement: '**{circuit_count} 路仍确定装不下', expect_matches: 1 }
     - { pattern: '2026-12-04 厨房新增两路后总数 22）', replacement: '2026-12-04 厨房新增两路后总数 22；2026-12-05 新增 S1 专线后总数 {circuit_count}）', expect_matches: 1 }
@@ -47,5 +47,5 @@ header_replacements:
     - { pattern: '回路总数 20→22 与导台墙插回路同步', replacement: '回路总数 20→22 与导台墙插回路同步；2026-12-05 新增 S1 专线后 22→{circuit_count}', expect_matches: 1 }
   config/mep-hvac-coordination.yaml:
     - { pattern: '本表 routes 共 (\d+) 条', replacement: '本表 routes 共 {route_count} 条', expect_matches: 1 }
-    # 头注沿革句以「154→155。"」收尾（2026-12-05 厨房排烟建模）；在其后追加本次条数，重复落盘时命中 0 次即报错。
-    - { pattern: '(\d+→155。)(?! 2026-12-05 走地整改)(")', replacement: '\1 2026-12-05 走地整改：低位强/弱电改走垫层并补走顶支线，路线 155→{route_count}。\2', expect_matches: 1 }
+    # 保留基线沿革终点 154→155，依次追加走地 155→177 与浴霸追改 177→当前数；不得改写旧终点或错标批次。
+    - { pattern: '(\d+→155。)(?! 2026-12-05 走地整改)(")', replacement: '\1 2026-12-05 走地整改：低位强/弱电改走垫层并补走顶支线，路线 155→177。 2026-12-06 浴霸线控面板追改：增两条 strong-signal-batheheater-* 信号管，路线 177→{route_count}。\2', expect_matches: 1 }

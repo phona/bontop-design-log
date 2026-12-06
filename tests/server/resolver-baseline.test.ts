@@ -627,7 +627,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：88 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 27 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：89 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 27 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -665,7 +665,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-05 走地整改（12-06 落地）：儿童房书桌插座与网口由绝对地插改西墙墙插 +2、新增 sock_waterbar_s1 墙插 +1，沿墙点位 84→87。
     // 2026-12-06 主卫环境灯开关挪位：新增主卫浴霸无线面板 switch_mbath_batheheater（w_mbath_south 南脸墙挂）+1，沿墙点位 87→88；
     // switch_mbath_ambient 本身只是换墙侧与沿位（北脸 along 2.24 → 南脸 along 0.82），数量不变。
-    assert.equal(wallPoints, 88, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
+    // 2026-12-06 浴霸线控面板追改：删无线面板、增 heater_panel_mbath / heater_panel_gbath 两个墙挂点，88→89（净 +1）。
+    assert.equal(wallPoints, 89, '沿墙点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {

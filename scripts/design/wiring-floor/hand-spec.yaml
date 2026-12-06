@@ -680,3 +680,47 @@ upsert:
   to: switch_master_door
   label: 主卧三控联络管（走地）：北床头→门口
   reason: 2026-12-05 H2：旧 strong-light-bedrooms-master-door 在 w_mb_east 剪力墙体内水平敷设 0.86m，属禁止横槽，撤回。联络管改走垫层 y=0.02，与 strong-floor-master-master-bed-r-head 并排（x=3.93 对 x=3.95），到门口开关轴线后竖升 1.28m；浅槽先扫筋，比旧位置上引到吊顶空腔（1.45–1.80m×2）短。control_master_bed_door 三控拓扑与 travellers 不变，两根联络管在开关底盒之间整根不断，垫层内不设接线盒。
+- id: strong-signal-batheheater-mbath
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: conduit
+  diameter: 0.02
+  from_height: 2.6
+  to_height: 1.3
+  from: sock_mbath_batheheater
+  via:
+  - kind: axis_run
+    axis: x
+    to: to
+  - kind: axis_run
+    axis: z
+    to: to
+  - kind: vertical_to
+    height: to
+  to: heater_panel_mbath
+  label: 主卫浴霸线控面板信号线管（奥普 S2-Air 随机有线面板，2 芯信号线不接零火；按线控器信号管计，同空调线控器口径）
+  reason: 2026-12-06 业主：删无线米家面板与执行模块，保留机器自带的有线线控面板（不能抛弃物理按键）。S2-Air 本身已接入米家（2.4G Wi-Fi），面板只接 2 根信号线。面板位置是业主同日看图后改定的主卫南墙门洞东侧墙墩（x=2.2004、h=1.30，原话见点位 note）。自浴霸电源点吊顶空腔 y=2.60 起步，沿 z=2.30 东行 0.90m 到 x=2.2004，南行进 w_mbath_south 墙身后下引 1.30m 到面板；下引点在门洞（x 1.16 至 1.95）以东 0.25m，全段在铝扣板空腔与新建隔墙墙内，不穿墙、不穿门头、不穿梁。同日首版（北行、东行到东墙西脸下引，4.02m）随面板改位作废。归类：一端是线控器（ac_controller）的强电层路线按「线控器信号管」计（同空调线控器口径），管与信号线暂不进水电材料量——信号线由谁供（随机带线或水电备 2 芯）、管归设备安装还是水电未声明，见算量 deferred。面板尺寸待商家给（见点位 blocker），届时只动末端。
+- id: strong-signal-batheheater-gbath
+  layer: strong_power
+  status: inferred
+  source_status: proposed
+  construction_status: pending
+  method: conduit
+  diameter: 0.02
+  from_height: 2.6
+  to_height: 1.3
+  from: sock_gbath_batheheater
+  via:
+  - kind: axis_run
+    axis: x
+    to: to
+  - kind: axis_run
+    axis: z
+    to: to
+  - kind: vertical_to
+    height: to
+  to: heater_panel_gbath
+  label: 客卫浴霸线控面板信号线管（奥普 S2-Air 随机有线面板，2 芯信号线不接零火；按线控器信号管计，同空调线控器口径）
+  reason: 同主卫。自浴霸电源点吊顶空腔 y=2.60 起步西行到 w_gbath_west 东脸，南行 0.13m 后下引 1.30m 到面板；与 strong-ded-bathheaters-gbath 末段（y=2.50，z=3.40 西行、x=6.30 南行）不重叠。全段在铝扣板空腔与墙内，不穿墙、不穿门头、不穿梁。归类同主卫：按线控器信号管计，管与信号线暂不进水电材料量，见算量 deferred。

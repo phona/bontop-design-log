@@ -322,6 +322,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-master-bay-switch-link', 'strong-light-mbath-switch',
   'strong-power-mbath-toilet-branch', 'weak-floor-child', 'weak-floor-gateway',
   'weak-floor-living', 'weak-floor-master-spare', 'weak-floor-parent', 'weak-floor-study',
+  // 2026-12-06 浴霸线控面板追改：177→179，两条信号管从浴霸电源点下引至机器自带线控面板。
+  'strong-signal-batheheater-mbath', 'strong-signal-batheheater-gbath',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
@@ -385,7 +387,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 52, // 2026-12-06 走地整改落地：低位强弱电改走垫层、走顶下引段减少，58→52（前次 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58）
+  ceiling_clearance_unverified: 54, // 2026-12-06 浴霸线控面板追改：两条信号管下引至机器自带线控面板，52→54；2026-12-06 走地整改落地：低位强弱电改走垫层、走顶下引段减少，58→52（前次 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58）
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)

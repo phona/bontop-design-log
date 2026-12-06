@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：177 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 177); // 2026-12-05 走地整改（12-06 在新基线落地）：155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
+test('端点全部可解析：179 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 179); // 2026-12-05 走地整改（12-06 在新基线落地）：155→177；2026-12-06 浴霸线控面板追改：177→179 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -92,6 +92,10 @@ function independentLayerLength(layer: string, coord: typeof coordination = coor
   let total = 0;
   for (const route of coord.routes) {
     if (route.layer !== layer) continue;
+    // 2026-12-06：一端为 ac_controller 的强电层路线按线控器信号管计，不进 strongPowerM。
+    if (layer === 'strong_power' && [route.from, route.to].some(
+      (endpoint) => typeof endpoint === 'string' && electrical.find((point) => point.id === endpoint)?.type === 'ac_controller',
+    )) continue;
     const resolved = reso.routes.find((item) => item.route.id === route.id);
     if (!resolved || resolved.unresolved.length > 0 || !resolved.metadata.physicalRoute) continue;
     const points: Array<[number, number, number]> = [];
@@ -193,6 +197,10 @@ test('起点竖直 stub 计入层长：折线起点高于起点位安装高度�
     const resolved = resolution.routes.find((item) => item.route.id === route.id);
     if (!resolved || resolved.unresolved.length > 0 || !resolved.metadata.physicalRoute) continue;
     if (typeof route.from !== 'string') continue;
+    // 与生产层长同口径：线控器信号管不进强电材料层长，其起点 stub 也不参与本断言。
+    if ([route.from, route.to].some(
+      (endpoint) => typeof endpoint === 'string' && electrical.find((point) => point.id === endpoint)?.type === 'ac_controller',
+    )) continue;
     const height = pointHeights.get(route.from);
     if (height === undefined) continue;
     const firstY = resolved.points[0]?.y ?? (route as { from_height?: number }).from_height ?? resolved.from?.y;
@@ -313,16 +321,12 @@ test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   }
 });
 
-test('覆盖度契约：routed + unrouted + wireless 与点位数对齐（非水电设施已排除）', () => {
+test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施已排除）', () => {
   const nonMep = new Set((rules.non_mep_items ?? []).map((item) => item.id));
   const deferred = (point: Record<string, unknown>) => point.position_status === 'pending' && point.status === 'pending';
   const electricalCount = electrical.filter((point) => !nonMep.has(String(point.id)) && !deferred(point)).length;
   const plumbingCount = plumbing.filter((point) => !nonMep.has(String(point.id))).length;
-  // 2026-12-06 起三个分区：无线控制面板（wireless: true）底盒不穿线，单列 wirelessPoints，不进已路由/未路由两本账。
-  assert.equal(takeoff.coverage.routedPointIds.length + takeoff.coverage.unroutedPointIds.length + takeoff.coverage.wirelessPoints.length, electricalCount + plumbingCount);
-  assert.deepEqual(takeoff.coverage.wirelessPoints.map((point) => point.id), ['switch_mbath_batheheater']); // 2026-12-06 主卫浴霸无线米家面板
-  assert.deepEqual(takeoff.coverage.wirelessWired, [], '无线面板不得是任何已画路线的端点');
-  assert.ok(!takeoff.coverage.routedPointIds.includes('switch_mbath_batheheater') && !takeoff.coverage.unroutedPointIds.includes('switch_mbath_batheheater'), '无线面板既不算已路由、也不算缺走线');
+  assert.equal(takeoff.coverage.routedPointIds.length + takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount);
   // 只有 status 与 position_status 均 pending 的点位不进入可报价基线（当前仅儿童房空调插座）。
   // 2026-10-07 声明式补客客厅 ordinary_power_living 十条路由后，已画线点位 57 → 67；R15 删除 NP-4b 后 98→97；
   // DEC-2026-10-08-W01 给排水 15 条路线端点由内联坐标改绑点位 id + 新增 2 条路线，97→103。
@@ -331,7 +335,7 @@ test('覆盖度契约：routed + unrouted + wireless 与点位数对齐（非水
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 143); // 2026-12-05 飘窗补光 114→126；厨房照明并线 126→121；2026-12-05 走地整改（12-06 在新基线落地）：补 12 个原无走线点位 + 3 个开关 + 厨房 5 盏灯的支线并新增 S1 点位，121→143（未路由只剩 6 个 ac_panel_*、3 个 duct、drain_garden、faucet_garden 与待业主裁定的 sock_living_robot / sock_master_projector）
+  assert.equal(takeoff.coverage.routedPointIds.length, 145); // 2026-12-05 飘窗补光 114→126；厨房照明并线 126→121；2026-12-05 走地整改（12-06 在新基线落地）：补 12 个原无走线点位 + 3 个开关 + 厨房 5 盏灯的支线并新增 S1 点位，121→143；2026-12-06 浴霸线控面板追改：两条信号管把 heater_panel_mbath / heater_panel_gbath 纳入已路由，143→145
   assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53
   assert.equal(takeoff.coverage.byType.faucet?.routed, 8); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
@@ -348,7 +352,7 @@ test('覆盖度契约：routed + unrouted + wireless 与点位数对齐（非水
   assert.equal(takeoff.coverage.byType.pump_reserve, undefined, 'pump_reserve 是预留包络，不进覆盖度/算量');
   assert.ok(!takeoff.coverage.routedPointIds.includes('pump_booster_reserve'));
   assert.ok(!takeoff.coverage.unroutedPointIds.includes('pump_booster_reserve'));
-  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - takeoff.coverage.routedPointIds.length - takeoff.coverage.wirelessPoints.length); // 2026-12-06 起再扣无线面板
+  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - takeoff.coverage.routedPointIds.length);
   // 未路由点位逐条显形，不进采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
 });
@@ -549,6 +553,60 @@ routes:
     `开下引时计价应为 5.25，实际 ${on.conduit.strongPowerTotalM}`);
   assert.ok(Math.abs((on.wire.totalWireM - off.wire.totalWireM) - 2.25 * 3 * 1.05) < 1e-6,
     `导线增量应为 7.0875，实际 ${on.wire.totalWireM - off.wire.totalWireM}`);
+});
+
+test('线控器信号管从回路电源点接出：计 controlConduitM，不进强电层长/回路导线', () => {
+  // 最小夹具：回路电源点 (0,0,2.5) → 线控面板 (1,0,0.5)，折线标高 2.5。
+  // 平面 1m + 终端下引 2m = 3m；面板高度取 0.5 是为了得到精确算术值。
+  const synthElectrical = [
+    { id: 'heater_power', type: 'socket', room: 'master_bath', absolute: true, x: 0, z: 0, height: 2.5 },
+    { id: 'heater_panel', type: 'ac_controller', room: 'master_bath', absolute: true, x: 1, z: 0, height: 0.5 },
+  ] as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'];
+  const route = {
+    id: 'heater-signal', layer: 'strong_power', from: 'heater_power', to: 'heater_panel',
+    route_kind: 'physical', from_height: 2.5, to_height: 2.5,
+  } as unknown as Parameters<typeof computeMepTakeoff>[0]['routes'][number];
+  const synthResolution = {
+    total: 1,
+    resolved: 1,
+    unresolved: 0,
+    diagnostics: [],
+    routes: [{
+      route,
+      from: { x: 0, z: 0, y: 2.5 },
+      to: { x: 1, z: 0, y: 2.5 },
+      points: [{ x: 0, y: 2.5, z: 0 }, { x: 1, y: 2.5, z: 0 }],
+      viaPoints: [],
+      unresolved: [],
+      diagnostics: [],
+      metadata: { physicalRoute: true, routeKind: 'physical' },
+    }],
+  } as unknown as Parameters<typeof computeMepTakeoff>[0]['resolution'];
+  const synthCircuits = [{
+    id: 'TEST-C1', purpose: 'dedicated_load', wire_size: '2.5mm²(φ20)',
+    breaker: 'C20', member_point_ids: ['heater_power'],
+  }] as TakeoffCircuit[];
+  const result = computeMepTakeoff({
+    electrical: synthElectrical,
+    plumbing: [],
+    circuits: synthCircuits,
+    controls: [],
+    routes: [route],
+    resolution: synthResolution,
+    rules: { ...cloneRules(), covered_layers: ['strong_power'] },
+  });
+  assert.equal(result.controlConduitM, 3);
+  assert.equal(result.conduit.strongPowerM, 0);
+  assert.equal(result.conduit.strongPowerTotalM, 0);
+  assert.equal(result.wire.totalWireM, 0);
+  assert.deepEqual(result.wire.bySize, []);
+  assert.equal(result.byCircuit.find((item) => item.circuitId === 'TEST-C1')?.conduitM, 0);
+  assert.equal(result.byCircuit.find((item) => item.circuitId === 'TEST-C1')?.wireM, 0);
+  assert.deepEqual(result.coverage.routedPointIds, ['heater_panel', 'heater_power']);
+  assert.deepEqual(result.deferred, [{
+    id: 'ac_controller_signal',
+    reason: '线控器信号管（空调/浴霸） 3.0m：归属设备商还是水电未声明，材料不进水电量',
+  }]);
 });
 
 test('双控行程取开关间最小子树，不取点位类型分摊（2026-11-16 量价算法审计）', () => {

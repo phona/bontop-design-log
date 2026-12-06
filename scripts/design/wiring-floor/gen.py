@@ -198,10 +198,10 @@ def wall_point(wid, side, along, face_offset):
     return round(px_, 4), round(pz_, 4)
 for o in PSPEC['overrides']:
     p = P[o['id']]
-    st = dict(o['set'])
+    st = dict(o.get('set') or {})   # 2026-12-06：set 可省（只追加注记 / 只改 blocker 的条目，位置不变）
     if 'wall_side' in st: st['wallSide'] = st.pop('wall_side')
     p.update(st)
-    if p.get('kind') == 'wall' or 'along' in o['set']:
+    if p.get('kind') == 'wall' or 'along' in st:
         p['px'], p['pz'] = wall_point(p['wall'], p['wallSide'], p['along'], p.get('face_offset', 0.04))
     p['height'] = float(p['height'])
 for n in PSPEC['new_points']:

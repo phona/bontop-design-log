@@ -61,8 +61,8 @@ function plumbingProbe(id: string, type: string, along = 1.30, height = 1.15) {
   };
 }
 
-test('现状 120 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
-  assert.equal(electrical.length, 120); // 2026-12-06 主卫开关挪位：新增主卫浴霸无线面板 switch_mbath_batheheater，119→120；同日并入 feat/reanchor-geometry：集成侧含飘窗补光，点位 106→118；同日走地整改落地：新增 sock_waterbar_s1，118→119
+test('现状 121 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
+  assert.equal(electrical.length, 121); // 2026-12-06 浴霸线控面板追改：删无线面板、增两个机器自带线控面板，120→121（净 +1）；2026-12-06 主卫开关挪位：新增主卫浴霸无线面板 switch_mbath_batheheater，119→120；同日并入 feat/reanchor-geometry：集成侧含飘窗补光，点位 106→118；同日走地整改落地：新增 sock_waterbar_s1，118→119
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);

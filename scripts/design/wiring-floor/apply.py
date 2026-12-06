@@ -180,7 +180,7 @@ def apply_points():
         if pid not in blocks: raise SystemExit(f'点位 {pid} 不在 electrical.yaml（基线已变，拒绝继续）')
         s, e = blocks[pid]; blk = L[s:e]
         cur = before[pid]
-        st = o['set']
+        st = o.get('set') or {}   # 2026-12-06：set 可省——只追加注记（why）或只改 blocker（blocker_set）的条目
         kind_change = ('kind' in st) or ('wall' in st and cur.get('absolute'))
         if kind_change:
             new = ['- id: ' + pid]
@@ -222,10 +222,8 @@ def apply_points():
         b = ['', f'- id: {pid}', f'  status: {sp["status"]}', f'  room: {sp["room"]}', f'  wall: {sp["wall"]}', f'  wall_side: {sp["wall_side"]}',
              f'  along: {sp["along"]}', f'  face_offset: {sp["face_offset"]}', f'  type: {sp["type"]}', f'  height: {sp["height"]}', f'  count: {sp["count"]}',
              f'  note: "{sp["note"]}"']
-        # extra（标量/列表字段，如 wireless）与 blocker（嵌套块）：2026-12-06 主卫浴霸无线面板起支持。
+        # blocker（嵌套块）：2026-12-06 起。（同日曾加过 extra 自由字段，唯一使用者「无线面板」点位已删，能力一并撤回。）
         assert '"' not in sp['note'], f'{pid}: note 含双引号，落盘会破引号'
-        for k, v in sp.get('extra', {}).items():
-            b.append(f'  {k}: {yaml_scalar(v)}')
         if 'blocker' in sp:
             b.append('  blocker:')
             for k, v in sp['blocker'].items():
@@ -237,7 +235,7 @@ def apply_points():
     after = {p['id']: p for p in yaml.safe_load(text)}
     for o in ps.get('overrides', []):
         if o['id'] not in before: continue
-        for k, v in o['set'].items():
+        for k, v in (o.get('set') or {}).items():
             kk = k
             if kk == 'kind': continue
             if kk == 'wall_side': kk = 'wallSide'
@@ -245,8 +243,6 @@ def apply_points():
             assert str(got) == str(v), f'{o["id"]}.{k}: 落盘值 {got!r} ≠ {v!r}'
     for np_ in ps.get('new_points', []):
         assert np_['id'] in after, f'新点位 {np_["id"]} 未落'
-        for k, v in np_['spec'].get('extra', {}).items():
-            assert after[np_['id']].get(k) == v, f'新点位 {np_["id"]}.{k} 未落'
         if 'blocker' in np_['spec']:
             got = after[np_['id']].get('blocker') or {}
             for k, v in np_['spec']['blocker'].items():

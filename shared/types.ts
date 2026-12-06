@@ -1531,13 +1531,6 @@ export interface ElectricalPoint {
    * 依据：config/house.yaml 智能家居条目承诺"智能开关零线"，schema 侧长期无字段可机器核验。
    */
   neutral?: boolean;
-  /**
-   * 无线控制面板（2026-12-06 起，首个实例是主卫浴霸米家无线开关）：底盒不穿线、不进强电回路，
-   * 通断由受控设备端的执行模块完成。声明后的三处口径——电气 lint 不再要求零线声明；算量不把它
-   * 计入「未路由点位」（那是缺走线的告警清单）也不计底盒，单列 coverage.wirelessPoints；
-   * 它不应当是任何路线的端点（算量遇到即报诊断，不静默并进已路由）。
-   */
-  wireless?: boolean;
   appearance?: ElectricalFixtureAppearance;
   note?: string;
 }
