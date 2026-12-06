@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 86
+  dir_count: 89
   stray_file_count: 1
-  external_refs_total: 118
+  external_refs_total: 123
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 8
+    external_refs: 11
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -540,15 +540,33 @@ entries:
     supersedes: none
     external_refs: 0
     note: 业主 2026-12-05 要在生活阳台东南角加个小洗手盆。可行性研究给出两个贴法（A 贴南墙 w_balc_south 北脸朝北 / B 贴东隔断 w_vrv_east 西脸朝西），业主裁定走 A、不设镜子。已落模型：柜体 balcony.basin 复用 vanity 配方 0.45×0.35×0.80（台面 0.84、盆沿 0.92，低于客卫北窗窗台 1.36 不挡窗），东端顶东隔断；龙头 1.05 与墙排 0.50 两点挂 w_balc_south；给水 water-balcony-basin 与洗衣机给水共段引入、冷水单管；墙排 drain-balcony-basin-to-riser 正交穿客卫北墙接 DN110 立管 0.502m（两步关系步，立管实测回写后自动跟随）。穿墙声明 159→161、路线 145→147。SKU 未选（COST-150-14 金额待询价）；墙体材质、立管实位、门合页侧三项待现场核实。
-  - dir: bay-window-lighting-20261205
-    topic: lighting
-    review_state: blocked
+  - dir: kitchen-no-main-light-20261205
+    topic: kitchen
+    review_state: implementation
     supersedes: none
     external_refs: 1
-    note: 厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。
+    note: 2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 3 盏可调角防眩射灯 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 106、MEP 路线 145；水电改造 ¥20,671→¥20,604，已知合计 ¥171,309→¥171,242。
+  - dir: bay-window-lighting-20261205
+    topic: lighting
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 2026-12-06 业主裁定：厨房部分让位给迭代 kitchen-no-main-light-20261205（上飘窗底 3 盏可调角射灯 + 吊顶 3 盏筒灯、西墙双开）；本条里厨房 4 主灯 + 2 洗切补光是已取代的原方案，主卧、主卫部分不变。厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。
   - dir: render-presentation-upgrade-20261205
     topic: render
     review_state: implemented_runtime_review_pending
     supersedes: none
     external_refs: 2
     note: 业主 2026-12-05 对照 SketchUp 出图裁定现渲染「精度与质感差好多」，批准表现层升级，并废止 style-guide「不追求照片级渲染」对渲染层的约束（对设计决策流程的约束不变）。四路由 step-5-preview 落地、独立验收人同机位复拍复量：光照 / 遮蔽 / 轮廓线（A）、正交俯视 1.30 m 剖切（B）、主角家具几何细节（C2）、程序化表面细节（C1），全部合入集成分支 feat/render-presentation（未推送、未开 PR）。不改任何模型配置。已知缺口：画面上不足 1 像素的薄棱（薄板顶边、门框立边、柜门缝）轮廓线仍是虚线；真机帧率未测；俯视默认态隐藏高位暖通表现实体是验收人代定、业主未裁定。2026-12-06 业主反馈「效果好很多，就是好卡，视角的转动没有那么丝滑了」，选择转动时保留描边、临时关接触遮蔽，停下恢复完整画质；交互态每帧 render 12→7，运动前后静止帧像素一致。
+  - dir: kitchen-exhaust-duct-20261205
+    topic: kitchen
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 2026-12-05 厨房烟管建模：新增烟道井 kitchen.flue_shaft、砌砖包管 kitchen.flue_box 与装饰罩 kitchen.hood_chimney_cover 实体，烟机改为 CXW-120-MJ08 侧吸基准包络，东墙灶台柜 1.03→0.935m（台面外沿停在 z=0.880）；新增 kitchen_exhaust 排油烟专业与 duct-hood-to-flue 路线，DXF 后缀 EX；点位落入井体/包管/罩体由 point_in_duct_exclusion_zone 报 error。业主定稿包砖 580×455mm、门洞净宽 2.785m 不变；烟道外框为抖家图纸读数 409×370mm、未实测，接口高 2.62m、φ190 开孔、罩尺寸与路线均为设计值/推断。
+  - dir: wiring-floor-20261205
+    topic: mep
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。

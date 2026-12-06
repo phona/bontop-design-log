@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, LightingRenderConfig, PlumbingPoint, ProjectRenderFactsProjection, RenderLightingFixture, ResolvedOpening, ResolvedRoom, SceneElement, SillPaintBand, SillTileBand, WallPaintBand, WallSegment, WallTileBand, RoomObject, WallSide } from '../types.js';
-import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS } from '../types.js';
+import { CONDENSATE_CHAIN_FURNITURE_TYPES } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
 import { doorInwardNormal } from '../door-swing.js';
@@ -10,16 +10,10 @@ import { type HvacBuilderSources } from './HvacBuilder.js';
 import { buildHvacGeometry, type HvacEntityIndex } from './HvacGeometryBuilder.js';
 import { buildCeilingZone, type CeilingZoneSpec } from './CeilingZoneBuilder.js';
 import {
-  buildBathSideCabinetRun,
-  buildCabinetBase,
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
-  buildFixture,
-  buildKitchenCabinetRun,
-  buildKitchenCountertopBridge,
-  buildVanity,
-  buildWardrobe180,
+  buildFurnishingModel,
 } from './FixtureFactory.js';
 import { computeWallFaceSpans, createLineMesh, createPolygonGeometry, setSceneObjectMetadata, splitSegmentByOpenings, wallFaceSlots } from '../three-scene-geometry.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, wallFaceOffset } from '../wall-segments.js';
@@ -1343,12 +1337,15 @@ function addSillTileBand(
   // DEC-2026-10-09-P14：沿折线把 [from,to] 裁成一段段直线。
   // 旧算法直接用「起终点弦」当整块面——直墙上成立，**弧墙（圆角）上不成立**：
   // 真实案例 mbath_north_waterproof_ledge 挂在 w_bath_north（r=1.0 圆角弧 + 直线），
-  // 弦中点被算成 (1.30,1.60)，离真实墙面 0.50m，整块砖面悬在空中。逐段出网后每块都贴在墙上。
+  // 弦中点被算到 (1.30,1.60)，离真实墙面 0.50m，整块砖面悬在空中。逐段出网后每块都贴在墙上。
   const clipped = clipAlongSpan(polyline, from, to);
   if (!clipped.length) {
     report.unsupported.push(`${id}: sill_region resolved to a zero-length span`);
     return;
   }
+  const geometry = bay.wallRefs?.length
+    ? buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path)
+    : undefined;
   const writeMeta = (mesh: THREE.Mesh, kind: 'sill-front' | 'sill-top' | 'sill-underside', bottom: number, part = 0, parts = 1) => {
     // DEC-2026-10-09-P14：弧墙上沿折线逐段出网，objectId 必须唯一（parts>1 时加 :sN 后缀），
     // 否则多块共用一个 id，导出与检视都去重不出。
@@ -1379,15 +1376,35 @@ function addSillTileBand(
     root.add(mesh);
   };
   if (band.face === 'front') {
-    // 竖面：在玻璃/墙线处的竖直面，band = target.sill → target.sill+target.height。
-    // 逐段出网（DEC-2026-10-09-P14）：弧墙上单块平面只能贴弦，会离墙 0.5m。
-    clipped.forEach(({ a, b }, index) => {
+    // 竖面必须落在 bay footprint 的室内前缘（frontPath），不能落在玻璃/墙线上。
+    // 旧实现把 front 画在墙线上，既会把「室内矮墙正面」误判成盖住窗洞，也会让 3D 与
+    // computePaintSillScope 的前缘几何分叉。along 仍按宿主墙的累计长度声明，按比例映射到前缘。
+    if (!geometry) {
+      report.unsupported.push(`${id}: sill_region face=front 需要 target 带 resolved wallRefs`);
+      return;
+    }
+    const frontPolyline: WallSegment[] = geometry.frontPath.slice(0, -1).map((point, index) => ({
+      x1: point.x, z1: point.z, x2: geometry.frontPath[index + 1].x, z2: geometry.frontPath[index + 1].z,
+    }));
+    const frontTotal = polylineLength(frontPolyline);
+    if (!(frontTotal > 0)) {
+      report.unsupported.push(`${id}: sill_region frontPath resolved to zero-length run`);
+      return;
+    }
+    const frontFrom = from / total * frontTotal;
+    const frontTo = to / total * frontTotal;
+    const frontClipped = clipAlongSpan(frontPolyline, frontFrom, frontTo);
+    if (!frontClipped.length) {
+      report.unsupported.push(`${id}: sill_region frontPath resolved to a zero-length span`);
+      return;
+    }
+    frontClipped.forEach(({ a, b }, index) => {
       const segSpan = Math.hypot(b.x - a.x, b.z - a.z);
       if (segSpan <= 1e-9) return;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, bay.height), material);
       mesh.position.set((a.x + b.x) / 2, bay.sill + bay.height / 2, (a.z + b.z) / 2);
       mesh.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
-      writeMeta(mesh, 'sill-front', bay.sill, index, clipped.length);
+      writeMeta(mesh, 'sill-front', bay.sill, index, frontClipped.length);
     });
     return;
   }
@@ -1850,76 +1867,13 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
   }
 }
 
-function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?: CondensateChainGeometry): THREE.Group | null {
-  // 主卫冷凝链三件（issue #98 PR-10）：零件位置由锚点派生的链几何算出，禁走静态配方。
-  // 几何缺失时返回 null（上游 resolveFurniturePlacement 已记诊断并跳过该件）。
+function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?: CondensateChainGeometry, hosts?: ReadonlyMap<string, PlacementItem>): THREE.Group | null {
+  // 主卫冷凝链三件走锚定链几何；其余全部委托 FixtureFactory 单一建模入口。
+  // 竖向缩放、支撑脸锚定、duct_cover 的 host_top 派生在此只有一份实现，3D 与 verify 不再分叉。
   if (item.type === 'condensate_pipe_ac_outlet') return condensateChain ? buildCondensateAcOutlet(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_wardrobe_entry') return condensateChain ? buildCondensateWardrobeEntry(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_service_chase') return condensateChain ? buildCondensateServiceChase(condensateChain) : null;
-  if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
-    return buildCabinetBase({
-      width: item.width,
-      depth: item.depth,
-      cabinetHeight: item.cabinetHeight,
-      back_access: item.back_access,
-      back_open_depth: item.back_open_depth,
-      back_shelves: item.back_shelves,
-      drawer_rows: item.drawer_rows,
-      front_style: item.front_style,
-    });
-  }
-  if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
-    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
-  }
-  if (item.type === 'kitchen_countertop_bridge' && item.length !== undefined && item.depth !== undefined && item.countertopThickness !== undefined) {
-    return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness });
-  }
-  if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
-    return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
-  }
-  if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
-  // 客卫台盆柜（DEC-2026-11-05-R5）：柜体分割由 house.yaml vanity_layout 声明驱动，
-  // 不再有写死尺寸的 recipe（issue #98 PR-3）。布局非法时 resolveFurniturePlacement 已记
-  // 诊断并跳过该件，这里返回 null 只是兜底，不会再建第二个"默认柜"。
-  if (item.type === 'vanity') {
-    const layout = resolveVanityLayout(item.vanity_layout);
-    if (!layout.ok) return null;
-    return buildVanity(layout.layout);
-  }
-  const model = buildFixture(item.type);
-  if (model && item.width !== undefined && item.depth !== undefined) {
-    // 行内尺寸优先于目录尺寸：verify-furniture 已按行内宽/深算 AABB，渲染必须同口径，
-    // 否则模型与 3D 所见脱节（如书房南延腿：模型 2.21m，渲染仍按目录 1.70m，两端各留 0.255m 缝）。
-    // 缩放在局部空间做：调用方随后按局部轴施加 rotation（rotation=90 时局部 x 即世界 z），
-    // 故缩放后的长边仍沿柜体走向。注意：配方为固定零件的非柜类 fixture 被行内尺寸缩放时会等比拉伸，
-    // 目前全仓行内宽/深用例仅书房南延腿、行内高度用例仅书房通顶高腿（均为柜体配方，拉伸即加宽/加高柜体，符合实物）。
-    const dims = FURNITURE_DIMS[item.type];
-    if (dims && dims.width > 0 && dims.depth > 0) {
-      model.scale.set(item.width / dims.width, 1, item.depth / dims.depth);
-    } else {
-      // 无目录条目的参数化柜（issue #116 通顶柜，全仓唯一）：分母改取 THREE.Box3 实测的
-      // 模型包络宽深（与下方 cabinetHeight 的实测总高同口径），不另建目录条目造第二份
-      // 尺寸源；否则改 house.yaml 宽深后定位/DXF 用新尺寸、3D 仍保持配方尺寸且无诊断。
-      const box = new THREE.Box3().setFromObject(model);
-      const builtWidth = box.max.x - box.min.x;
-      const builtDepth = box.max.z - box.min.z;
-      if (builtWidth > 0 && builtDepth > 0) {
-        model.scale.set(item.width / builtWidth, 1, item.depth / builtDepth);
-      }
-    }
-  }
-  if (model && item.cabinetHeight !== undefined && item.cabinetHeight > 0) {
-    // 行内高度优先：柜体配方实建高（如书房柜 2.40m 柜体顶）按 cabinetHeight 等比拉高。
-    // Y 缩放与 X/Z 缩放无关（局部 Y 即世界 Y），分母用 THREE.Box3 实测的模型 bbox 高，
-    // 不依赖目录高度（FURNITURE_DIMS 无 height 字段）。内件（挂杆/层板）随之等比拉高，
-    // 但柜门关闭后不可见，只以外包络为准；非柜类配方被拉高时同样等比拉伸（同上警告）。
-    const box = new THREE.Box3().setFromObject(model);
-    const builtHeight = box.max.y - box.min.y;
-    if (builtHeight > 0) {
-      model.scale.y = item.cabinetHeight / builtHeight;
-    }
-  }
-  return model;
+  return buildFurnishingModel(item, hosts);
 }
 
 function addCeilingZones(root: THREE.Group, zones: CeilingZoneSpec[], rooms: ResolvedRoom[], report: SceneBuildReport): void {
@@ -2119,7 +2073,7 @@ function addFurniture(
         continue;
       }
       if (!placement) continue;
-      const model = buildFurniture(item, anchors.condensateChain);
+      const model = buildFurniture(item, anchors.condensateChain, hosts);
       if (!model) {
         report.skippedFurniture.push(`${roomId}:${item.type}`);
         continue;
@@ -2130,10 +2084,12 @@ function addFurniture(
         report.placementDiagnostics.push(`${roomId}:${item.type}: floor 支撑平台 "${item.support?.kind === 'floor' ? item.support.platform : ''}" 不在平台索引中`);
         continue;
       }
-      model.position.set(placement.x, supportElevation, placement.z);
+      model.position.set(placement.x, supportElevation + model.position.y, placement.z);
       model.rotation.y = THREE.MathUtils.degToRad(item.rotation ?? 0);
       setSceneObjectMetadata(model, 'furniture', objectId);
       model.userData.furnishingType = item.type;
+      if (item.collisionRole !== undefined) model.userData.collisionRole = item.collisionRole;
+      if (item.ceilingContact !== undefined) model.userData.ceilingContact = item.ceilingContact;
       // 稳定 id（如 gbath.vanity）不再编码房间/类型，消费方按 userData 取，不解析 objectId。
       model.userData.roomId = roomId;
       if (item.sourceIndex !== undefined) model.userData.sourceIndex = item.sourceIndex;
@@ -2259,6 +2215,7 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
     const wallFacesDecl = {
       ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
       ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
     };
     const segments = wall.segments?.length
       ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2, ...wallFacesDecl }))

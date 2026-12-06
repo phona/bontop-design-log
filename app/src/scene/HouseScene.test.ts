@@ -2382,7 +2382,7 @@ describe('HouseScene', () => {
           ],
           terminals: ['supply_living', 'supply_bedroom_1', 'supply_bedroom_2', 'supply_bedroom_3', 'supply_study'].map((id, index) => ({ id, status: 'confirmed', system: 'supply_air', position: { x: index + 1, y: 2.8, z: 2 } })),
           routes: [{ id: 'trunk', status: 'confirmed', system: 'refrigerant', from: 'outdoor', to: 'indoor_living' }],
-          reference_constraints: [{ id: 'reference', status: 'inferred', source: 'survey/neighbor_ys01_original_structure_2025-06.png', uncertainty_m: 0.15, not_for_construction: true, range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }, reference_beam_bottom_y: 2.65, risk: 'test', reason: 'test', survey_confirmation: 'test' }],
+          reference_constraints: [{ id: 'reference', status: 'inferred', source: 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf', uncertainty_m: 0.15, not_for_construction: true, range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }, reference_beam_bottom_y: 2.65, risk: 'test', reason: 'test', survey_confirmation: 'test' }],
         },
       },
     };

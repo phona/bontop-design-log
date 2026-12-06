@@ -172,6 +172,7 @@ const apiDeps = {
     const layout = layoutLoader.getConfig();
     const resolvedLayout = layout ? resolveLayout(layout as unknown as VertexLayoutYaml) : undefined;
     return {
+      furnishings: catalog.getFurnishings(),
       ...(resolvedLayout ? {
         layout: resolvedLayout,
         baySills: buildMepBaySillCollisionVolumes(resolvedLayout, overlay),

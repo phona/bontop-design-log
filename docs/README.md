@@ -57,7 +57,7 @@
 | 目录 | 内容 | 性质 |
 |---|---|---|
 | `decisions/` | 已退场（原 20 文件：18 个主题文件 + 1 个归档分册 + README，292 条 DEC；2026-11-09 S3 整份删除） | **不再存在**。追溯：编号见 `config/decision-knowledge.yaml` 的 `retired` 段；原文 `git show 8abfbe3b:docs/decisions/<file>.md`（墓碑见本文件「退场墓碑」节） |
-| `design-iterations/` | 66 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
+| `design-iterations/` | 69 个现役目录 + `archive/` 20 个 + `INDEX.yaml` | 迭代证据。机读索引见 `INDEX.yaml` |
 | `standards/` | 1 个 md | 起夜路径照明标准 |
 | `hvac/` | 6 个 md | 暖通专题。2026-10-20 从根目录迁出，消除「一眼过去全是 hvac」的平铺噪声 |
 
@@ -95,7 +95,7 @@
 
 | 文档 | 现行路径 | 角色 | 状态 |
 |---|---|---|---|
-| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与邻户梁参考出处，保留正文 |
+| `hvac_options_analysis.md` | `docs/hvac/hvac_options_analysis.md` | 701 空调架构级比选（A1–F2 十一方案矩阵） | 现役；§八是渲染审视态契约与梁参考出处，保留正文 |
 | `hvac-vendor-confirmation-sheet.md` | `docs/hvac/hvac-vendor-confirmation-sheet.md` | 厂家上门一页纸：A 已定事实 / B 待答问题 / C 不接受答案 / D 必带纸面 | 现役操作工具；`config/facts.yaml` 登记为汇总视图，不是第二份数字真相 |
 
 ### C. 带日期的分析快照（5 个）——日期是快照标记，不是临时标记

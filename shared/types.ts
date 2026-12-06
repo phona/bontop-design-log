@@ -1186,7 +1186,7 @@ export interface WallDef {
   openings?: OpeningDef[];
   /** 结构类型：shear=剪力墙(禁开横槽/慎穿孔), fill=填充墙, curtain=幕墙(禁挂载), new_partition=新建隔墙 */
   structure?: 'shear' | 'fill' | 'curtain' | 'new_partition';
-  /** 结构类型来源：confirmed=交房实测/图纸确认, inferred=邻户同户型图推断 */
+  /** 结构类型来源：confirmed=交房实测/图纸确认, inferred=按图纸或结构推断、未经现场确认 */
   structure_status?: 'confirmed' | 'inferred';
   /**
    * 待拆除（2026-11-27 业主裁定，PKG-020）：拆除前保留在模型内，拆除执行后按实测删除。
@@ -1243,13 +1243,13 @@ export interface PlatformDef {
 
 /**
  * 结构梁（issue #98 第六阶段 S2-A：把 `原量房台账（已于 S2-B 退场）` 的「梁体推断」表
- * 与「邻户实测参考」里的梁体读数上到几何对象本体）。
+ * 里的板跨推断，以及图纸读出的梁位，上到几何对象本体）。
  *
  * 全部条目都是**量房待填目标**：`structure_status: inferred` + `not_for_construction: true`，
- * 不得作为开孔/穿梁/压标高的施工依据。邻户实测读数的权威副本住
- * `config/hvac.yaml` 的 `reference_constraints`（外部原件
- * `survey/neighbor_ys01_original_structure_2025-06.png` 只在那处登记一次），
- * 这里的 `inferred.neighbor_ref` 是**指针**，不复制数字——避免第二份真相。
+ * 不得作为开孔/穿梁/压标高的施工依据。图纸梁位读数的权威副本住
+ * `config/hvac.yaml` 的 `reference_constraints`（来源图纸只在那处登记一次），
+ * 这里的 `inferred.constraint_ref` 是**指针**，不复制数字——避免第二份真相。
+ * 2026-12-06 邻户图退役：原按邻户同户型图登记的三条指针梁删除，指针字段由 neighbor_ref 改名。
  */
 export interface BeamDef {
   id: string;
@@ -1261,12 +1261,12 @@ export interface BeamDef {
   structure_status: 'inferred';
   /** true = 不得作为施工依据（推断值，量房后才可进交底）。 */
   not_for_construction: true;
-  /** 推断依据：height/width 为区间时给 [min, max]；basis 说清凭什么推；neighbor_ref 指 hvac 约束 id。 */
+  /** 推断依据：height/width 为区间时给 [min, max]；basis 说清凭什么推；constraint_ref 指 hvac 约束 id。 */
   inferred: {
     height?: [number, number];
     width?: [number, number] | number;
     basis: string;
-    neighbor_ref?: string;
+    constraint_ref?: string;
   };
   note?: string;
 }
@@ -1389,7 +1389,7 @@ export type ElectricalPointStatus = 'measured' | 'likely' | 'inferred' | 'pendin
  *
  *   measured   现场实测几何（电气/给排水既有精度词）
  *   likely     未核实估计（电气/给排水既有精度词，词汇表映射为 inferred）
- *   inferred   图纸/邻户图/设计推断，未经自家量房核实
+ *   inferred   图纸读数/设计推断，未经现场复核
  *   pending    明确待量房/待选型/待深化图/待裁定——**必须同时声明 `blocker`**
  *   confirmed  有成交/裁定依据的确认（HVAC anchor 既有词，S2-A 起三类构件同词同义）
  *   undeclared 显形申报「本构件状态未申报」——**必须同时声明 `blocker`**（卡在什么上）
@@ -1487,7 +1487,7 @@ export interface ElectricalPoint {
     min_service_clearance_m: number;
   };
   /** 锚点引用定位来源（S4：F 组转家具挂载 / 暖通 ref 通道）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
-  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
+  anchor?: { source: string; id: string; offset?: { x: number; z: number }; height_from?: 'host_top' };
   /** 显式绝对坐标意图（C/D/E/F 组：顶面灯位/建筑服务基准/地面排水/器具邻接点）。 */
   absolute?: boolean;
   /** 宿主意图标注（只作文档与校验输入，不参与解算）。 */
@@ -1627,9 +1627,9 @@ export interface PlumbingPoint {
   /** 离开完成面的附加量（米，带符号；默认 0 = 完成面）。 */
   face_offset?: number;
   /** 家具挂载定位来源（S4 启用）。 */
-  mount?: { furniture_id: string; face: WallSide; surface_gap?: number };
+  mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along?: number; face_offset?: number };
   /** 锚点引用定位来源（S4 启用）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
-  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
+  anchor?: { source: string; id: string; offset?: { x: number; z: number }; height_from?: 'host_top' };
   /** 显式绝对坐标意图（C/D/E/F 组）。 */
   absolute?: boolean;
   /** 宿主意图标注（只作文本与校验输入，不参与解算）。 */
@@ -1799,8 +1799,10 @@ export interface HvacTerminal {
 export interface HvacReferenceConstraint {
   id: string;
   status: Exclude<HvacStatus, 'confirmed'>;
-  source: 'survey/neighbor_ys01_original_structure_2025-06.png';
-  uncertainty_m: 0.15;
+  /** 证据来源（仓内路径）。2026-12-06 邻户图退役后为自家原始结构图；现场复核后可换成实测记录。 */
+  source: string;
+  /** 读数不确定度（米）：按来源如实填，不钉死。 */
+  uncertainty_m: number;
   not_for_construction: true;
   range: { x1: number; x2: number; z1: number; z2: number };
   reference_bottom_drop_m?: number;
@@ -2236,17 +2238,27 @@ export interface FurnitureMount {
  */
 export interface FurnitureAnchor {
   /**
-   * 锚点来源：
-   * - `hvac`：config/hvac.yaml `diagram.anchors` 的 id（如 `indoor_master`，ref ceiling `ac_master`）；
-   * - `chain`：shared/condensate-chain.ts 解出的链上点（`unit` / `box_turn` / `wardrobe_east_band`）；
-   * - `furniture`：另一件家具的中心（issue #98 二阶段 S1：家具相对摆位，如沙发锚定电视）；
-   *   `offset` 为世界轴偏移（x 东正、z 南正），只允许家具来源携带。
+   * 锚点来源：hvac / chain 为既有外部锚点；furniture 为家具中心 + 世界轴 offset；
+   * furniture_wall 为家具沿墙脸派生（保持宿主沿墙坐标，背脸贴宿主墙完成面）；
+   * wall_corner 为两道实体墙完成面的交点（角部实体，如公共烟道井）。
    */
-  source: 'hvac' | 'chain' | 'furniture';
-  /** 锚点 id（hvac 锚点 id、链上点名，或宿主家具的稳定 id）。 */
+  source: 'hvac' | 'chain' | 'furniture' | 'furniture_wall' | 'wall_corner' | 'masonry_wrap';
+  /** 宿主家具 id，或 wall_corner 的第一道墙 id。 */
   id: string;
-  /** 世界轴偏移（仅 `furniture` 来源）：相对宿主家具中心的 (x, z) 位移，单位 m。 */
+  /** furniture 来源的世界轴偏移；furniture_wall 来源的沿宿主长轴偏移。 */
   offset?: { x: number; z: number };
+  /** furniture_wall：贴背宿主墙 id 与房间侧。 */
+  wall?: string;
+  wall_side?: WallSide;
+  /** wall_corner：第二道墙 id 与房间侧；两墙须正交，交点按各自完成面解算。 */
+  second_wall?: string;
+  second_wall_side?: WallSide;
+  /** masonry_wrap：西面取该墙已解洞口的东边缘；井体宿主由 id 指定。 */
+  opening_wall?: string;
+  opening_id?: string;
+  /** masonry_wrap：立砖与抹灰贴砖面层厚度（m），由施工裁定声明。 */
+  masonry_thickness?: number;
+  finish_thickness?: number;
 }
 
 /**
@@ -2271,7 +2283,7 @@ export interface FurnitureAnchor {
 export type FurnishingSupport =
   | { kind: 'floor'; platform?: string }
   | { kind: 'wall'; bottom: number }
-  | { kind: 'furniture'; host: string | string[]; surface: number }
+  | { kind: 'furniture'; host: string | string[]; surface?: number; surface_from?: 'host_top' }
   | { kind: 'inset'; host: string | string[]; surface: number }
   | { kind: 'ceiling'; face: number; drop?: number };
 
@@ -2369,6 +2381,17 @@ export interface FurnishingItem {
   room_dz?: number;
   /** 竖向支撑声明（2026-11-16 DDD 模型约束）：placed 条目必填，见 FurnishingSupport；count-only 条目不需要。 */
   support?: FurnishingSupport;
+  /** 工程对象状态；新增烟道/烟机实体必须显式申报，pending 由 blocker 门禁接管。 */
+  status?: ComponentStatus | 'design';
+  /** 土建管井/新砌体：跳过家具—墙/吊顶规则，仍参与家具—家具与门洞规则。 */
+  collisionRole?: 'structural' | 'internal';
+  /** 顶脸与吊顶完成面共面：只对该对象跳过吊顶装饰缝的接触误报，不放宽其它家具。 */
+  ceilingContact?: 'finish';
+  construction_status?: 'confirmed' | 'inferred' | 'pending';
+  not_for_construction?: boolean;
+  uncertainty_m?: number;
+  blocker?: ComponentBlocker;
+  note?: string;
   /** type:'vanity' 的柜体分割参数；缺失或非法即定位诊断失败（不静默按默认值建模）。 */
   vanity_layout?: VanityLayoutDecl;
 }
@@ -2387,6 +2410,9 @@ export interface FurnishingsYaml {
 
 export interface PlacedFurnishing {
   type: string;
+  status?: ComponentStatus | 'design';
+  collisionRole?: 'structural' | 'internal';
+  ceilingContact?: 'finish';
   x: number;
   z: number;
   rotation: number;
@@ -2559,7 +2585,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mijia_instant_dispenser_s1_preview: { width: 0.106, depth: 0.312 }, // User-supplied S1 countertop dispenser dimensions; height 0.28m
   mijia_ro_purifier_1400g_under_sink_preview: { width: 0.163, depth: 0.445 }, // User-supplied purifier body footprint; height 0.379m
   gas_stove: { width: 0.75, depth: 0.6 },
-  range_hood: { width: 0.9, depth: 0.5 },
+  // 烟道井/装饰罩/烟机尺寸只认 house.yaml 行内声明：换 SKU 时改一处，解算与渲染跟随。
   sink: { width: 0.8, depth: 0.6 },
   // vanity 尺寸已随 issue #98 PR-3 迁到 config/house.yaml `gbath.vanity` 的 vanity_layout 声明
   // （FURNITURE_DIMS 与条目声明不得重复存同一数字）；目录不再存 vanity 宽深。

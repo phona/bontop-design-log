@@ -1410,8 +1410,23 @@ export function pipeBoxTileLaborNote(
   };
 }
 
+/**
+ * 面板点位口径（COST-125-01）：按 config/electrical.yaml 的 type 实数派生，不再手写计数。
+ * 灯控 = switch / switch_2way / dimmer 点位数（双开面板按 1 个点位计）；底盒、线管在水电项目另计。
+ */
+export function panelPointBreakdown(): { lightControl: number; socket: number; floorSocket: number; network: number; total: number } {
+  const points = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ type?: string }>;
+  const count = (...types: string[]): number => points.filter((point) => types.includes(point.type ?? '')).length;
+  const lightControl = count('switch', 'switch_2way', 'dimmer');
+  const socket = count('socket');
+  const floorSocket = count('floor_socket');
+  const network = count('network');
+  return { lightControl, socket, floorSocket, network, total: lightControl + socket + floorSocket + network };
+}
+
 export function buildCostSummary(control: AnyRecord): CostSummaryData {
   const catalog = ProjectCatalog.load('.');
+  const panels = panelPointBreakdown();
   const rulesConfig = RuleEngine.load('config/design-rules.yaml').getConfig();
   const calculator = new BudgetCalculator(catalog, rulesConfig);
   const scheme = JSON.parse(readFileSync('data/current-scheme.json', 'utf8')) as CurrentScheme;
@@ -1581,7 +1596,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     const pipeBoxLaborCny = pipeBoxPrices.laborCny;
     const pipeBoxMaterialCny = pipeBoxPrices.materialCny;
     // 2026-12-03 本轮飘窗改动全撤：恢复两条低反坎，全量 40.63894㎡ ×70 ≈ 2,845。
-    const wallTilePart = 2899; // 2026-12-04 主卫南墙回退：全量 40.63894→40.998936㎡ ×70 ≈ 2,869.93 → 2,870。历史：2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519；2026-11-26 量房回填后 2,672：墙砖量 38.6276→38.1724 ㎡；2026-11-27 业主实测回填后 2,670：墙砖量 38.1724→38.1363 ㎡，窗台面 15.9774→15.9413 ㎡；2026-11-27 干湿分离放弃后 2,698：台盆贴砖带移墙（客卫旧带 −0.170 + 新带 +0.228、主卫新带 +0.347），墙段 19.5510→19.9552 ㎡，全量 38.1363→38.5405 ㎡；2026-11-27 客卫门洞移至开发商口后 2,693：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715 ㎡；2026-11-27 阳台门取消后 2,678：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除（墙砖 −0.216㎡），全量 38.4715→38.2555 ㎡；2026-11-30 阶段 2 几何重标后 2,713：墙砖/窗台面随宿主墙与构件按参照墙中线重标（墙段 19.6702→20.9348㎡、窗台面 15.9413→15.1770㎡、包管盒面 2.644㎡ 不变），全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91；2026-12-02 主卫南墙北移 600mm 后 2,700：窗台面 15.1770→14.9970㎡，全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31；2026-12-03 w_vrv_east 新增厨房侧贴砖带后 2,820：全量 38.5758→40.2821㎡；2026-12-03 主卫换位后 2,833：全量 40.2821→40.46884㎡；2026-12-03 几何对账后 2,825：弧段按共享 footprint 实算，全量 40.46884→40.36258㎡；2026-12-03 客卫台盆移东墙后 2,826：全量 40.36258→40.36768㎡；2026-12-03 客卫淋浴缩小后 2,837：全量 40.36768→40.53268㎡；2026-12-03 飘窗回退后 2,845：全量 40.53268→40.63894㎡）
+    const wallTilePart = 3358; // 2026-12-06 矮墙更正：全量 41.418186→47.968579㎡ ×70 ≈ 3,357.80 → 3,358。2026-12-04 主卫南墙回退：全量 40.63894→40.998936㎡ ×70 ≈ 2,869.93 → 2,870。历史：2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519；2026-11-26 量房回填后 2,672：墙砖量 38.6276→38.1724 ㎡；2026-11-27 业主实测回填后 2,670：墙砖量 38.1724→38.1363 ㎡，窗台面 15.9774→15.9413 ㎡；2026-11-27 干湿分离放弃后 2,698：台盆贴砖带移墙（客卫旧带 −0.170 + 新带 +0.228、主卫新带 +0.347），墙段 19.5510→19.9552 ㎡，全量 38.1363→38.5405 ㎡；2026-11-27 客卫门洞移至开发商口后 2,693：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715 ㎡；2026-11-27 阳台门取消后 2,678：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除（墙砖 −0.216㎡），全量 38.4715→38.2555 ㎡；2026-11-30 阶段 2 几何重标后 2,713：墙砖/窗台面随宿主墙与构件按参照墙中线重标（墙段 19.6702→20.9348㎡、窗台面 15.9413→15.1770㎡、包管盒面 2.644㎡ 不变），全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91；2026-12-02 主卫南墙北移 600mm 后 2,700：窗台面 15.1770→14.9970㎡，全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31；2026-12-03 w_vrv_east 新增厨房侧贴砖带后 2,820：全量 38.5758→40.2821㎡；2026-12-03 主卫换位后 2,833：全量 40.2821→40.46884㎡；2026-12-03 几何对账后 2,825：弧段按共享 footprint 实算，全量 40.46884→40.36258㎡；2026-12-03 客卫台盆移东墙后 2,826：全量 40.36258→40.36768㎡；2026-12-03 客卫淋浴缩小后 2,837：全量 40.36768→40.53268㎡；2026-12-03 飘窗回退后 2,845：全量 40.53268→40.63894㎡）
     if (Math.abs(tileSqm * 70 - wallTilePart) > 1) {
       throw new Error(`cost summary: 墙砖主材对不上（${qty(tileSqm, 4)} ㎡ × 70 = ${qty(tileSqm * 70, 2)}，映射登记 ${wallTilePart}）`);
     }
@@ -1769,7 +1784,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-125-01', 'COST-125-02', 'QR-2026-10-03-22'],
-      derivation: '量已算出：面板点位 14 只灯控 + 54 只普通插座 + 3 只地插 + 7 个网口面板，合计 78 个面板点（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
+      derivation: `量已算出：面板点位 ${panels.lightControl} 只灯控 + ${panels.socket} 只普通插座 + ${panels.floorSocket} 只地插 + ${panels.network} 个网口面板，合计 ${panels.total} 个面板点（COST-125-01，quantity_pending；按 config/electrical.yaml 的 type 实数派生），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用`,
     },
     {
       id: 'unpriced-finishing',

@@ -678,7 +678,8 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     assert.match(r.diagnostics[0], /引用未知轴线/, `${id} 诊断须点名轴线`);
   }
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 91, '其余路由不得被牵连（158 − 67 条具名轴线路由）');
+  // 2026-12-05 走地整改（12-06 落地）：18 条走顶轴路由由不带具名轴的 strong-floor-*/weak-floor-* 接替、新增 2 条走廊轴支线，具名轴路由 65→49；总路线 155→177。
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 128, '其余路由不得被牵连（177 − 49 条具名轴线路由）');
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
@@ -736,7 +737,7 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     hvacTerminals: [],
     outdoor: [],
   } as any;
-  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
+  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
   const masterRoute = all.coordination.routes.find((r) => r.id === 'refrigerant-master')!;
   const dxfCoord = {
     version: 'test', status: 'test', layers: dxfLayers, junctions: [],

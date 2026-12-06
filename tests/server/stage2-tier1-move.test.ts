@@ -184,7 +184,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
   ];
   for (const a of anchorItems) {
     const item = findItem(furnishings, a.room, a.id);
-    assert.equal(item.anchor?.source, 'furniture', `${a.id} 须为家具锚点`);
+    assert.equal(item.anchor?.source, a.id === 'kitchen.range_hood' ? 'furniture_wall' : 'furniture', `${a.id} 须为家具派生锚点`);
     assert.equal(item.anchor?.id, a.host, `${a.id} 宿主`);
     assert.equal(item.x, undefined, `${a.id} 不得再带绝对 x`);
     assert.equal(item.z, undefined, `${a.id} 不得再带绝对 z`);

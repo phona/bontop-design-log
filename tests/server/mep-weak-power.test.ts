@@ -39,7 +39,7 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
 
 // ─── A. 合成机制 ─────────────────────────────────────────────────────────────
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 
 /** 合成弱电箱 + 网口端点（绝对点位，真实路由用字符串端点引用它们）。 */
@@ -307,83 +307,134 @@ const realSources = endpointSourcesFromFacts(
   realMountHosts,
 );
 
-const WEAK_IDS = ['weak-main-living', 'weak-master', 'weak-parent', 'weak-study', 'weak-gateway', 'weak-ap', 'weak-ap-master'];
+const FLOOR_WEAK_IDS = [
+  'weak-floor-gateway',
+  'weak-floor-living',
+  'weak-floor-parent',
+  'weak-floor-master-spare',
+  'weak-floor-child',
+  'weak-floor-study',
+] as const;
+const FLOOR_WEAK_TARGETS: Record<string, string> = {
+  'weak-floor-gateway': 'net_gateway',
+  'weak-floor-living': 'net_living',
+  'weak-floor-parent': 'net_parent',
+  'weak-floor-child': 'net_child',
+  'weak-floor-study': 'net_study',
+};
 
+/** 仍走顶的 2 条弱电路由（AP 与主卧 AP，高位点不在整改范围）。 */
+const CEILING_WEAK_IDS = ['weak-ap', 'weak-ap-master'] as const;
+/** 全部弱电路由（2 条走顶 + 6 条走地）。 */
+const WEAK_IDS = [...CEILING_WEAK_IDS, ...FLOOR_WEAK_IDS] as const;
 /**
- * C1 基线：merge-base（origin/master 211831e8）绝对 via 的解算点列，减去每条首个
- * 重复点（from 点与首个 via 点平面重合、标高相同，零长段；按 PR #231 C1 口径去重，
- * 其余逐点等价，容差 1e-9）。三维/平面长度为同基线实算值。
- * 例外（gap-2 正交拆分，本批）：weak-main-living / weak-master / weak-parent 的末段
- * 斜线被拆为正交腿——main-living 末段 +x-run 至 7.2（z=7.6）再 +z-run 至 7.7，
- * master 末段 +x-run 至 4.2 再 +z-run 至 6.5（本句已被 2026-11-28 A3 例外取代，见下），
- * parent 末段 +x-run 至 7.2；
- * 新增点均为斜线拆分角点（落在原斜线两端构成的正交包络上），其余点与基线一致，
- * 长度按新折线实算（平面/三维长度见 EXPECTED_LENGTHS）。
- * 例外（2026-11-17 Retrace）：weak-master 删 x→4.05 往返点（[4.05, 2.6, 4.55]），
- * 点列与长度同步减 0.10m（10.42/12.72→10.32/12.62）。
- * 例外（2026-11-28 业主裁定 A3）：weak-master 不再穿书房——删 w_mb_east 穿墙声明与
- * 东折段（2.4 降层 + 东行至 4.2 + 南行至 6.5 + 下引），沿主卧东墙内侧南行至 z=5.9
- * （床头柜北缘以北 0.17m）竖直下引至落点 (4.1, 5.9, 0.3)；点列 11→8，长度
- * 10.63/12.93→9.93/12.23（平面/三维各 −0.70m）。
- * 例外（2026-11-26/27 量房回填 PR #270）：弱电箱位随 w_ent_west 西移，出箱面 x 10.8→11.11；
- * 客厅/书房北墙 z 5.55→5.455、东墙 x 13.40→13.37，net_living/net_parent/net_study 沿位跟随；
- * weak-ap-master 穿点与 via 标高 2.51→2.65。点列与长度均为同基线实算值。
- * [x, y, z]。
+ * 逐点生产快照（1e-9 容差）。
+ * weak-ap / weak-ap-master：沿用基线钉值，2026-12-06 走地整改未动这两条。
+ * weak-floor-*：2026-12-06 走地整改落地快照，接替 weak-main-living / weak-master / weak-parent / weak-study /
+ * weak-gateway 5 条走顶路线；原 5 条的逐点钉值随路线删除退场（git 历史与设计档 b2756d1d）。
+ * 点列是变更探测器：点位、墙位、过桥或生成器一改即红，须重跑 scripts/design/wiring-floor 后重钉。
  */
-// 2026-11-30 阶段 2 几何重标（B6）：弱电箱 panel_weak_entry_left 随 w_ent_west 重挂
-// （中线 x 11.11→10.9855、南端 z 3.00→2.45，along 0.02），出箱面 (11.11,2.98)→(10.9255,2.43)；
-// 各沿墙末端（w_be_west 13.37→13.4704、客厅北墙 5.455→5.51 等）随之改值。下列点列与
-// 长度均为同基线（重标后现配置）实算值。
-// 2026-11-30 阶段 3.9：7 条弱电出线统一补玄关墙角绕行两步
-// (10.9255,2.43)→(10.9255,2.45)→(11.6054,2.45)→原走廊轴；weak-parent 另随
-// w_st_east 东移把贴墙竖井 x=7.000→7.113。以下点列/长度均为新几何实算值。
-// 2026-12-02 抖家红框北移：弱电箱沿位 0.02→0.44，首点 (10.9255,2.43)→(10.9255,2.01)，
-// 其余点不动；首段 0.02→0.44m，长度各 +0.42m。
 const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
-  'weak-main-living': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 7.6], [7.3155, 2.6, 7.6], [7.3155, 2.6, 7.66], [7.3155, 0.3, 7.66],
-  ],
-  'weak-master': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.2, 2.6, 4.38], [4.6, 2.6, 4.38], [4.6, 2.6, 4.55], [4.1, 2.6, 4.55], [4.1, 2.6, 5.9], [4.1, 0.3, 5.9],
-  ],
-  'weak-parent': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [5.5, 2.6, 4.38], [5.5, 2.6, 5.7], [7.113, 2.6, 5.7], [7.113, 2.6, 7.56], [7.2105, 2.6, 7.56], [7.2105, 0.3, 7.56],
-  ],
-  'weak-study': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [12.65, 2.6, 4.55], [12.65, 2.6, 5.51], [13.34, 2.6, 5.51], [13.34, 2.6, 5.61], [13.34, 2.45, 5.61], [13.34, 2.45, 7.8], [13.5104, 2.45, 7.8], [13.5104, 2.45, 7.347], [13.5104, 0.3, 7.347],
-  ],
-  'weak-gateway': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [7.3, 2.6, 4.38], [7.3, 2.6, 5.66], [7.3155, 2.6, 5.66], [7.3155, 0.3, 5.66],
-  ],
   'weak-ap': [
     [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.6, 4.75],
   ],
+
   'weak-ap-master': [
     [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.15, 2.65, 4.48], [4.15, 2.65, 5.08], [4.15, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
   ],
+
+  'weak-floor-gateway': [
+     [10.9255, 0.5, 2.01], [10.9255, 0.5, 2.31], [10.866, 0.5, 2.31], [10.866, 0.065, 2.31], [10.7, 0.065, 2.31],
+    [10.7, 0.02, 2.31], [8, 0.02, 2.31], [8, 0.02, 3.634], [8, 0.065, 3.634], [8, 0.065, 3.9], [8, 0.02, 3.9],
+    [8, 0.02, 4.15], [8, 0.065, 4.15], [8, 0.065, 4.35], [8, 0.02, 4.35], [8, 0.02, 4.55], [8, 0.065, 4.55],
+    [8, 0.065, 4.75], [8, 0.02, 4.75], [8, 0.02, 4.8], [8, 0.065, 4.8], [8, 0.065, 5], [8, 0.02, 5], [8, 0.02, 5.4],
+    [7.7, 0.02, 5.4], [7.7, 0.065, 5.4], [7.5, 0.065, 5.4], [7.5, 0.02, 5.4], [7.45, 0.02, 5.4], [7.45, 0.02, 5.6],
+    [7.45, 0.065, 5.6], [7.45, 0.065, 5.66], [7.45, 0.02, 5.66], [7.316, 0.02, 5.66], [7.316, 0.3, 5.66],
+[7.3155, 0.3, 5.66],
+  ],
+  'weak-floor-living': [
+     [7.9, 0.02, 5.4], [7.9, 0.02, 7.66], [7.55, 0.02, 7.66], [7.55, 0.065, 7.66], [7.35, 0.065, 7.66],
+[7.35, 0.02, 7.66], [7.316, 0.02, 7.66], [7.316, 0.3, 7.66], [7.3155, 0.3, 7.66],
+  ],
+  'weak-floor-parent': [
+     [8, 0.02, 5.35], [7.7, 0.02, 5.35], [7.7, 0.065, 5.35], [7.5, 0.065, 5.35], [7.5, 0.02, 5.35], [6.95, 0.02, 5.35],
+    [6.95, 0.065, 5.35], [6.75, 0.065, 5.35], [6.75, 0.02, 5.35], [6.6, 0.02, 5.35], [6.6, 0.02, 5.65],
+    [6.45, 0.02, 5.65], [6.45, 0.065, 5.65], [6.25, 0.065, 5.65], [6.25, 0.02, 5.65], [6.05, 0.02, 5.65],
+    [6.05, 0.02, 7.25], [6.25, 0.02, 7.25], [6.25, 0.065, 7.25], [6.45, 0.065, 7.25], [6.45, 0.02, 7.25],
+    [6.75, 0.02, 7.25], [6.75, 0.065, 7.25], [6.95, 0.065, 7.25], [6.95, 0.02, 7.25], [7.1, 0.02, 7.25],
+    [7.1, 0.02, 7.46], [7.1, 0.065, 7.46], [7.1, 0.065, 7.646], [7.1, 0.02, 7.646], [7.21, 0.02, 7.646],
+[7.21, 0.3, 7.646], [7.2105, 0.3, 7.646],
+  ],
+  'weak-floor-master-spare': [
+     [6.6, 0.02, 5.35], [6.45, 0.02, 5.35], [6.45, 0.065, 5.35], [6.25, 0.065, 5.35], [6.25, 0.02, 5.35],
+    [4.6, 0.02, 5.35], [4.6, 0.02, 5], [4.6, 0.065, 5], [4.6, 0.065, 4.8], [4.6, 0.02, 4.8], [4.6, 0.02, 4.6],
+    [3.65, 0.02, 4.6], [3.65, 0.02, 5.9], [3.85, 0.02, 5.9], [3.85, 0.065, 5.9], [4.05, 0.065, 5.9], [4.05, 0.02, 5.9],
+[4.1, 0.02, 5.9], [4.1, 0.3, 5.9], [4.1, 0.3, 5.9],
+  ],
+  'weak-floor-child': [
+     [5.2, 0.02, 5.35], [5.2, 0.02, 5], [5.2, 0.065, 5], [5.2, 0.065, 4.8], [5.2, 0.02, 4.8], [5.2, 0.02, 4.75],
+    [5.2, 0.065, 4.75], [5.2, 0.065, 4.55], [5.2, 0.02, 4.55], [5.2, 0.02, 1.3], [5, 0.02, 1.3], [5, 0.065, 1.3],
+    [4.8, 0.065, 1.3], [4.8, 0.02, 1.3], [3.4, 0.02, 1.3], [3.4, 0.02, 1.1], [3.4, 0.065, 1.1], [3.4, 0.065, 0.9],
+    [3.4, 0.02, 0.9], [3.4, 0.02, 0.3], [3.2, 0.02, 0.3], [3.2, 0.065, 0.3], [3, 0.065, 0.3], [3, 0.02, 0.3],
+[2.941, 0.02, 0.3], [2.941, 1.1, 0.3], [2.9405, 1.1, 0.3],
+  ],
+  'weak-floor-study': [
+     [8, 0.02, 5.2], [10.766, 0.02, 5.2], [10.766, 0.065, 5.2], [10.966, 0.065, 5.2], [10.966, 0.02, 5.2],
+    [11.05, 0.02, 5.2], [11.05, 0.065, 5.2], [11.25, 0.065, 5.2], [11.25, 0.02, 5.2], [13.3, 0.02, 5.2],
+    [13.3, 0.02, 5.1], [13.55, 0.02, 5.1], [13.55, 0.065, 5.1], [13.75, 0.065, 5.1], [13.75, 0.02, 5.1],
+    [13.95, 0.02, 5.1], [13.95, 0.02, 7.1], [13.75, 0.02, 7.1], [13.75, 0.065, 7.1], [13.65, 0.065, 7.1],
+[13.65, 0.065, 7.433], [13.65, 0.02, 7.433], [13.51, 0.02, 7.433], [13.51, 0.3, 7.433], [13.5104, 0.3, 7.433],
+  ],
 };
-/** [平面长度, 三维长度]，merge-base 基线实算值（1e-9 容差）。2026-11-26/27 量房回填后同基线实算值。 */
-// 2026-11-30 阶段 3.9：随上方点列实算（玄关墙角绕行 + weak-parent 贴墙跟随）。
-// 2026-12-02 抖家红框北移：弱电箱沿位 0.02→0.44（解算 z=2.01），7 条路由首段由 0.02m 延长为 0.44m，平面/三维长度各 +0.42m。
+/** [平面长度, 三维长度]，与点列同批实算（1e-9 容差）。 */
 const EXPECTED_LENGTHS: Record<string, [number, number]> = {
-  'weak-main-living': [10.6508, 12.9508],
-  'weak-master': [12.0753, 14.3753],
-  'weak-parent': [14.0458, 16.3458],
-  'weak-study': [8.8279, 11.1279],
-  'weak-gateway': [8.6508, 10.9508],
   'weak-ap': [6.4253, 6.4253],
   'weak-ap-master': [13.6153, 13.8353],
+  'weak-floor-gateway': [7.26, 8.56],
+  'weak-floor-living': [2.8445, 3.2145],
+  'weak-floor-parent': [5.4065, 6.2265],
+  'weak-floor-master-spare': [5.45, 6],
+  'weak-floor-child': [7.3095, 8.8395],
+  'weak-floor-study': [8.8234, 9.4634],
 };
 
-function weakPoints(report: ReturnType<typeof resolveMepRoutes>): Record<string, string> {
+function sourcesWithElectrical(electricalPoints: ProjectRenderFacts['electrical']): MepEndpointSources {
+  return endpointSourcesFromFacts(
+    { electrical: electricalPoints, plumbing, ceiling, hvac },
+    pointWallIndexFromElements(realLayout.walls),
+    realMountHosts,
+  );
+}
+
+function floorWeakPoints(report: ReturnType<typeof resolveMepRoutes>): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const id of WEAK_IDS) out[id] = JSON.stringify(report.routes.find((item) => item.route.id === id)!.points);
+  for (const id of FLOOR_WEAK_IDS) {
+    const entry = report.routes.find((item) => item.route.id === id);
+    assert.ok(entry, `缺失弱电走地路线 ${id}`);
+    out[id] = JSON.stringify(entry.points);
+  }
   return out;
 }
 
-test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独立钉值，无绝对 via 残留', () => {
-  // 轴声明本身钉死（#231 残留教训：C1 旧基线取自迁移后配置，轴改值会双侧同移而测不出；
-  // 此处独立断言裁定轴值，不依赖点列比较）。
+function takeoffFor(coordination: MepCoordination, sources: MepEndpointSources) {
+  const rules = parseYaml(readFileSync('config/mep-takeoff.yaml', 'utf8')) as MepTakeoffRules;
+  const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
+    circuits: TakeoffCircuit[];
+    controls?: Array<{ switch_point_ids?: string[]; target_point_ids?: string[] }>;
+  };
+  return computeMepTakeoff({
+    electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
+    plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],
+    circuits: topology.circuits,
+    controls: topology.controls ?? [],
+    routes: coordination.routes,
+    resolution: resolveMepRoutes(coordination, sources),
+    rules,
+  });
+}
+
+test('C1 等价：8 条弱电路由逐点等于钉值（2 条走顶沿用基线、6 条走地为落地快照），轴声明独立钉值，无绝对 via 残留', () => {
+  // 轴声明本身钉死（#231 残留教训：轴改值会双侧同移而测不出；此处独立断言裁定轴值，不依赖点列比较）。
   assert.deepEqual(project.axes, [
     { id: 'corridor_axis', axis: 'z', value: 4.6, reason: '走廊/客厅边吊主干轴线 z=4.6（本文件头注；ceiling_living x[7.2,13.4]×z[4.3,5.55] 边吊内轴线，98 个既有弯点落在上面，43 条路由共用）' },
     { id: 'weak_axis_438', axis: 'z', value: 4.38, y: 2.6 },
@@ -394,251 +445,129 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 158, '路由总数随飘窗补光路由更新'); // 2026-12-05 新增 11 条照明路由，147→158
-  assert.equal(report.resolved, 158);
+  assert.equal(report.total, 177, '路由总数随走地整改更新'); // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
+  assert.equal(report.resolved, 177); // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
   assert.deepEqual(report.diagnostics, []);
-  for (const id of WEAK_IDS) {
+  let bridgeSteps = 0;
+  for (const id of FLOOR_WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;
     assert.deepEqual(entry.unresolved, [], `${id}: 须全解`);
     assert.deepEqual(entry.diagnostics, [], `${id}: 须无诊断`);
+    assert.equal(entry.route.layer, 'weak_power');
+    assert.equal(entry.route.method, 'floor_branch_candidate');
+    assert.equal(entry.route.construction_status, 'pending');
+    assert.equal(entry.route.status, 'inferred');
+    assert.equal(entry.route.source_status, 'proposed');
+    assert.ok(entry.points.some((point) => Math.abs((point.y ?? 0) - 0.02) <= 1e-9), `${id}: 须进入 y=0.02 垫层`);
+    for (let index = 1; index < entry.points.length; index += 1) {
+      const a = entry.points[index - 1];
+      const b = entry.points[index];
+      const moving = [Math.abs(b.x - a.x), Math.abs((b.y ?? 0) - (a.y ?? 0)), Math.abs(b.z - a.z)]
+        .filter((delta) => delta > 1e-9).length;
+      assert.ok(moving <= 1, `${id}: 第 ${index} 段须为正交轴步`);
+    }
+    bridgeSteps += entry.route.via.filter((step: any) => step.kind === 'level' && step.y > 0.035 && step.y < 0.35).length;
+    if (id !== 'weak-floor-master-spare') {
+      assert.equal(entry.route.to, FLOOR_WEAK_TARGETS[id], `${id}: 目标点位须稳定`);
+    }
+  }
+  assert.ok(bridgeSteps > 0, '弱电走地须保留强弱电交叉过桥升降步');
+  const routedTargets = new Set(project.routes.filter((route) => route.layer === 'weak_power').map((route) => route.to));
+  for (const id of Object.values(FLOOR_WEAK_TARGETS)) assert.ok(routedTargets.has(id), `${id} 必须有弱电路由端点`);
+  // 逐点钉值与长度：2 条走顶沿用基线，6 条走地为落地快照。
+  for (const id of WEAK_IDS) {
+    const entry = report.routes.find((item) => item.route.id === id)!;
     assertPointsClose(entry.points, EXPECTED_POINTS[id], id);
     const [plan, len3] = EXPECTED_LENGTHS[id];
     assert.ok(Math.abs(planLength(entry.points) - plan) < 1e-9, `${id}: 平面长度 ${planLength(entry.points)} !== ${plan}`);
     assert.ok(Math.abs(length3d(entry.points) - len3) < 1e-9, `${id}: 三维长度 ${length3d(entry.points)} !== ${len3}`);
-    // 迁移完成：7 条路由的 via 全为关系步，零绝对坐标残留；from 仍为弱电箱 id。
-    assert.equal(entry.route.from, 'panel_weak_entry_left', `${id}: from 仍为弱电箱`);
     assert.equal(entry.route.construction_status, 'pending', `${id}: construction_status 保持 pending`);
     assert.ok(entry.route.via.length > 0, `${id}: via 非空`);
     assert.ok(entry.route.via.every((step) => !isMepViaCoordinate(step)), `${id}: via 须全为关系步`);
   }
+  // from 仍为弱电箱的 3 条：两条走顶 + 弱电走地主出线；其余走地支线自上游垫层汇流点起算。
+  for (const id of [...CEILING_WEAK_IDS, 'weak-floor-gateway']) {
+    assert.equal(report.routes.find((item) => item.route.id === id)!.route.from, 'panel_weak_entry_left', `${id}: from 仍为弱电箱`);
+  }
 });
 
-test('C2 传动：weak_axis_438 4.38→4.40，五条跟随、两条不动；复原则逐字节恢复', () => {
-  const baseline = weakPoints(resolveMepRoutes(project, realSources));
-  const moved = structuredClone(project);
-  moved.axes.find((axis) => axis.id === 'weak_axis_438')!.value = 4.40;
-  const movedReport = resolveMepRoutes(moved, realSources);
-  assert.equal(movedReport.unresolved, 0);
-  const movedPoints = weakPoints(movedReport);
-  for (const id of ['weak-main-living', 'weak-master', 'weak-parent', 'weak-gateway', 'weak-ap']) {
-    const base = JSON.parse(baseline[id]) as Array<{ x: number; y?: number; z: number }>;
-    const expected = base.map((p) => (p.z === 4.38 ? { ...p, z: 4.40 } : p));
-    assert.deepEqual(JSON.parse(movedPoints[id]), expected, `${id}: z=4.38 的点须移至 4.40，其余点不动`);
-  }
-  for (const id of ['weak-study', 'weak-ap-master']) {
-    assert.equal(movedPoints[id], baseline[id], `${id}: 走 4.55 轴，须纹丝不动`);
-  }
-  const restored = weakPoints(resolveMepRoutes(project, realSources));
-  assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
-});
-
-test('C2 传动：net_parent 南移 0.20m，weak-parent 末段跟随、weak-main-living（字面 7.6）不动；复原则逐字节恢复', () => {
-  const baseline = weakPoints(resolveMepRoutes(project, realSources));
+test('C2 传动：net_parent 沿墙移动 0.20m，weak-floor-parent 末点跟随，其余走地路线不动', () => {
+  const baseline = floorWeakPoints(resolveMepRoutes(project, realSources));
   const movedElectrical = (electrical as unknown as Array<Record<string, unknown>>).map((point) => {
     if (point.id !== 'net_parent') return point;
-    const copy = { ...point };
-    // 定位来源必须唯一：wall 系字段删除后改绝对点位（结构化改字段，不做 YAML 文本匹配）。
-    delete copy.wall;
-    delete copy.wall_side;
-    delete copy.along;
-    delete copy.face_offset;
-    return { ...copy, absolute: true, x: 7.2, z: 7.8 };
+    assert.equal(typeof point.along, 'number');
+    return { ...point, along: Number(point.along) + 0.20 };
   });
-  const movedSources = endpointSourcesFromFacts(
-    { electrical: movedElectrical as unknown as ProjectRenderFacts['electrical'], plumbing, ceiling, hvac },
-    pointWallIndexFromElements(realLayout.walls),
-    realMountHosts,
-  );
-  const moved = weakPoints(resolveMepRoutes(project, movedSources));
-  const parent = JSON.parse(moved['weak-parent']) as Array<{ x: number; y?: number; z: number }>;
-  const parentBase = JSON.parse(baseline['weak-parent']) as Array<{ x: number; y?: number; z: number }>;
-  // 末段现为三点（gap-2 拆分后新增 x-run 一步）：z-run to:'to'（7,7.6）→ x-run
-  // to:'to'（7.2,7.6）→ 终端（7.2,0.3,7.6），三点均跟随 net_parent；其余五点不动。
-  assert.deepEqual(parent.slice(0, -3), parentBase.slice(0, -3), 'weak-parent: 非末段点须不动');
-  assert.equal(parent[parent.length - 3].z, 7.8, 'weak-parent: 末段 axis_run z to:\'to\' 须跟随至 7.8');
-  assert.equal(parent[parent.length - 2].z, 7.8, 'weak-parent: 末段 axis_run x to:\'to\' 须跟随至 7.8');
-  assert.equal(parent[parent.length - 1].z, 7.8, 'weak-parent: 终端须跟随至 7.8');
-  // 字面 7.6 的 weak-main-living 与其余 5 条须纹丝不动。
-  for (const id of WEAK_IDS.filter((item) => item !== 'weak-parent')) {
-    assert.equal(moved[id], baseline[id], `${id} must not move`);
+  const movedSources = sourcesWithElectrical(movedElectrical as unknown as ProjectRenderFacts['electrical']);
+  const movedReport = resolveMepRoutes(project, movedSources);
+  assert.equal(movedReport.unresolved, 0);
+  const base = JSON.parse(baseline['weak-floor-parent']) as Array<{ x: number; y?: number; z: number }>;
+  const moved = JSON.parse(floorWeakPoints(movedReport)['weak-floor-parent']) as Array<{ x: number; y?: number; z: number }>;
+  assert.deepEqual(moved.slice(0, -1), base.slice(0, -1), '非末段点不得移动');
+  assert.ok(Math.abs((moved.at(-1)!.z - base.at(-1)!.z) - 0.20) <= 1e-9, '末点须沿墙跟随 0.20m');
+  for (const id of FLOOR_WEAK_IDS.filter((item) => item !== 'weak-floor-parent')) {
+    assert.equal(floorWeakPoints(movedReport)[id], baseline[id], `${id} 不得移动`);
   }
-  const restored = weakPoints(resolveMepRoutes(project, realSources));
-  assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
+  assert.deepEqual(floorWeakPoints(resolveMepRoutes(project, realSources)), baseline, '恢复原声明后须逐字节还原');
 });
 
-test('C3 消费者对账：lint 仅含已知码（规则断言，不钉总数）与逐路由计数同基线、DXF 无错且含 7 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
-  // lint：raw 口径 60 errors / 164 warnings（本批实算；gap-2 正交拆分后三条弱电的
-  // route_not_orthogonal 消失，overlap 计数随折线变化；childbed 竖直优先修法另增
-  // 1 处冷媒/childbed 重叠 error 与 1 处 envelope warning；2026-11-16 Codex blocking
-  // 修复：study-curtain 南行段升至 2.70m，与 weak-main-living / weak-parent 的 2.55m
-  // 共线重叠消失 2 处，errors 64→62；同批 2 处 ceiling_clearance_unverified 警告
-  // 随 110mm hit 清零，warnings 171→169；2026-11-16 Codex blocking 修复（第二轮）：
-  // childbed 升位移至南行段 (5.60,4.00)，与冷媒主管/支管的 2 处重叠 error 与
-  // 冷凝水主管/支管的 2 处 envelope warning 同批消失，errors 62→60、warnings 169→167；
-  // 2026-11-16 Codex blocking 修复（第四轮）：7 条路由往返折返同批消除，
-  // route_overlap envelope 47→45、route_clearance_unverified 38→37，warnings 167→164；
-  // 2026-11-17 量价算法审计 D4：立管补 0.82m 后显形 9 处重叠——热水需求路由与
-  // 干管末段重叠 4 处（envelope route_overlap 警告）+ 回水三通/客卫汇流 5 处转
-  // shared_trunk 声明警告，warnings 164→173；errors 不变（声明挡住 5 处 must_fix）。
-  // 2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，3 处假共干管声明
-  // 撤销 + 2 处需求路线/冷立管重叠消失，warnings 173→168；errors 不变。
-  // 2026-11-23 通长假梁：送回风支管收进梁内，warnings 168→165（supply-air-master 的
-  // supply_return_overlap + route_clearance_unverified 与 return-air-master 的
-  // route_clearance_unverified 同批消失）；当时 errors 仍是 60（route_overlap −1 与
-  // strong-ac-master 末段斜升 +1 相抵）。
-  // 2026-11-23 改道后 raw 口径 58/164：strong-ac-master 斜升已拆成正交腿（error −1），
-  // 另有 1 条非弱电 route_overlap error 与 1 条非弱电 warning 消失。弱电逐路由计数不变。
-  // 2026-11-26/27 量房回填 PR #270：errors 58→56、warnings 164→169。
-  // errors −2：主卧灯位改道（light_master_dome 移位）消掉 weak-master 与
-  // strong-light-bedrooms-master-bed-l / -bed-north 的 2 处 route_overlap。
-  // warnings +5：ceiling_clearance −1（return-air-master / return-air-parent 完成面下调）、
-  // route_clearance +2、route_overlap +4（weak-ap-master 2.51→2.65 升位新增 3 处
-  // route_overlap 警告，见 weak-ap-master 点列注；其余 +1 为 condensate-child 改道）。
-  // weak-master errors route_overlap 8→6（上文 2 处消失）；其余弱电逐路由计数不变。
-  // 不抬 mep-hvac-lint 的分码上限。verify:mep CLI 口径由 mep-guidance-baseline 另行钉死。
-  // 2026-11-28（首轮盲审 M-1 修复）：以下两处总数钉死改为规则断言（用户明示“测试应
-  // 断言规则而不是数据”）。实测：errors 在 #271 时已是 57（C3 的 56 在 #271 即已过期，
-  // warnings 当时仍为 169）；#271→0ee1d354 间 warnings 169→180（B3 两排末端北移约 5cm，
-  // route_overlap +19、route_clearance −10 等），errors 保持 57（A5 洗碗机插座东移 20cm
-  // 使 strong-ded-dishwasher route_overlap error 1→2，同期他处变化相抵）；B-1 地插改动
-  // （删 3 条地插路由、加 1 条中心地插路由）后总数不变，仍为 57/180（本轮工作树实测）。
-  // 总数回归覆盖仍在 verify:mep CLI 口径（mep-guidance-baseline.test.ts:171 钉死
-  // must_fix 65 与 §6 表构成）；weak-master 的 ceiling_clearance 警告随 A3（弱电备用线
-  // 改走主卧入户门，删 2.40m 下降段）清零，见下文逐路由计数。
-  const lintResult = lintMepCoordination(project, realSources);
-  // 2026-11-30 阶段 3.9：drain-mbath-vanity-to-riser 斜段涉及坡度/立管标高设计裁定，显形登记。
-  const KNOWN_ERROR_CODES = new Set(['route_overlap', 'mep_endpoint_service_conflict', 'floor_band_method_mismatch', 'route_not_orthogonal']);
+test('C3 消费者对账：lint 仅含已知码且弱电逐路由计数同钉值、DXF 无错且含 8 条弱电 id、算量 unresolved 仍只有 trunk_strong_main', () => {
+  const report = resolveMepRoutes(project, realSources);
+  const lint = lintMepCoordination(project, realSources);
+  assert.deepEqual(lint.errors.filter((issue) => FLOOR_WEAK_IDS.includes(issue.routeId as typeof FLOOR_WEAK_IDS[number])), [],
+    '弱电走地路线不得有 must_fix error');
+  // 规则断言（基线口径）：lint 码须在已知集合内，弱电路由自身不得有 endpoint_unresolved。
+  // 2026-12-06 走地整改落地后本夹具新出现的码补进集合：suppressed_wall_crossing（drain-garden-requirement，
+  // 电梯井禁行改线后改贴栏杆墙）与 wall_embedded_run / route_through_elevator_shaft（两条新门禁，实算 0）。
+  const KNOWN_ERROR_CODES = new Set(['route_overlap', 'mep_endpoint_service_conflict', 'floor_band_method_mismatch', 'route_not_orthogonal',
+    'suppressed_wall_crossing', 'wall_embedded_run', 'route_through_elevator_shaft']);
   const KNOWN_WARNING_CODES = new Set(['ceiling_clearance_unverified', 'inline_endpoint_without_point_anchor', 'nonphysical_route', 'route_clearance_unverified', 'route_insulation_unverified', 'route_not_orthogonal', 'route_overlap', 'route_overlap_declared_trunk', 'supply_return_overlap']);
-  for (const issue of lintResult.errors) {
+  for (const issue of lint.errors) {
     assert.ok(KNOWN_ERROR_CODES.has(issue.code), `lint error 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
   }
-  for (const issue of lintResult.warnings) {
+  for (const issue of lint.warnings) {
     assert.ok(KNOWN_WARNING_CODES.has(issue.code), `lint warning 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
   }
-  assert.ok(![...lintResult.errors, ...lintResult.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
+  assert.ok(![...lint.errors, ...lint.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
+  // 弱电路由逐路由计数（变更探测器）：6 条走地路线 0 error / 0 warning；weak-ap 的 2 处 route_overlap 为基线既有。
   const perRoute = (issues: Array<{ code: string; routeId?: string }>): Record<string, Record<string, number>> => {
     const out: Record<string, Record<string, number>> = {};
     for (const issue of issues) {
-      if (!issue.routeId || !WEAK_IDS.includes(issue.routeId)) continue;
-      out[issue.routeId] ??= {};
-      out[issue.routeId][issue.code] = (out[issue.routeId][issue.code] ?? 0) + 1;
+      if (!issue.routeId || !(WEAK_IDS as readonly string[]).includes(issue.routeId)) continue;
+      const bucket = (out[issue.routeId] ??= {});
+      bucket[issue.code] = (bucket[issue.code] ?? 0) + 1;
     }
     return out;
   };
-  assert.deepEqual(perRoute(lintResult.errors), {
-    'weak-main-living': { route_overlap: 3 },
-    'weak-master': { route_overlap: 6 }, // 2026-11-27 回填：主卧灯位改道，2 处与 bed-l / bed-north 的重叠消失
-    'weak-parent': { route_overlap: 6 },
-    'weak-study': { route_overlap: 3 }, // 2026-12-04 主卧/主卫墙位恢复后弱电书房路由重叠基线随之回落
-    'weak-gateway': { route_overlap: 3 },
-    'weak-ap': { route_overlap: 2 },
-  }, 'errors 逐路由计数须同基线');
-  assert.deepEqual(perRoute(lintResult.warnings), {
-    'weak-master': { route_overlap: 1 },
-    'weak-gateway': { route_overlap: 1 }, // 2026-11-30 阶段 3.9：玄关绕行入吊顶，原 ceiling_clearance 1 条消失
-    'weak-main-living': { route_overlap: 1 },
-    'weak-parent': { route_overlap: 1 },
-    'weak-ap': { route_overlap: 2 },
-  }, 'warnings 逐路由计数须同基线');
-  // 7 条弱电路由自身无 endpoint_unresolved（迁移不得引入新失败）。
-  for (const id of WEAK_IDS) {
-    assert.ok(!lintResult.errors.some((issue) => issue.routeId === id && issue.code === 'endpoint_unresolved'), `${id}: 不得有 endpoint_unresolved`);
-  }
-  // DXF：无错，且 7 条弱电路由全部导出（weak-ap 用否定前瞻与 weak-ap-master 区分）。
+  assert.deepEqual(perRoute(lint.errors), { 'weak-ap': { route_overlap: 2 } }, 'errors 逐路由计数须同钉值');
+  assert.deepEqual(perRoute(lint.warnings), { 'weak-ap': { route_overlap: 2 } }, 'warnings 逐路由计数须同钉值');
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };
   const dxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: project, sources: realSources }, labels: 'ascii' });
   assert.deepEqual(dxf.errors, []);
+  // 8 条弱电路由全部导出；按 token 边界匹配，weak-ap 不会被 weak-ap-master 冒名。
   for (const id of WEAK_IDS) {
-    assert.ok(new RegExp(`${id}(?!-master)`).test(dxf.dxf), `DXF 须导出 ${id}`);
+    const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.ok(new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(dxf.dxf), `DXF 须导出 ${id}`);
   }
-  // 算量：unresolved 仍只有 trunk_strong_main（主干未归属回路，pending）。
-  // water-master-bath 的 pipe_route_segments 已随 gap-2 末段拆分同步延至下标 4，不再 unresolved。
-  const rules = parseYaml(readFileSync('config/mep-takeoff.yaml', 'utf8')) as MepTakeoffRules;
-  const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
-    circuits: TakeoffCircuit[];
-    controls?: Array<{ switch_point_ids?: string[]; target_point_ids?: string[] }>;
-  };
-  const takeoff = computeMepTakeoff({
-    electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
-    plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],
-    circuits: topology.circuits,
-    controls: topology.controls ?? [],
-    routes: project.routes,
-    resolution: resolveMepRoutes(project, realSources),
-    rules,
-  });
+  const takeoff = takeoffFor(project, realSources);
   assert.deepEqual(takeoff.unresolved.map((item) => item.id), ['trunk_strong_main']);
+  for (const id of WEAK_IDS) assert.ok(report.routes.some((route) => route.route.id === id && route.unresolved.length === 0));
 });
 
-test('C4：删 weak_axis_438 → 五条 unresolved、lint endpoint_unresolved、DXF 拒导且不导出、算量 unresolved 进 5 条且并管量下降', () => {
+test('C4 反例：弱电走地端点断引用须 unresolved、lint 显形、DXF 拒导、算量显形', () => {
   const corrupted = structuredClone(project);
-  corrupted.axes = corrupted.axes.filter((axis) => axis.id !== 'weak_axis_438');
-  const five = ['weak-main-living', 'weak-master', 'weak-parent', 'weak-gateway', 'weak-ap'];
-  const corruptedResolution = resolveMepRoutes(corrupted, realSources);
-  for (const id of five) {
-    const entry = corruptedResolution.routes.find((item) => item.route.id === id)!;
-    assert.deepEqual(entry.unresolved, ['via']);
-    assert.deepEqual(entry.points, []);
-    assert.match(entry.diagnostics.join('；'), /引用未知轴线 "weak_axis_438"/);
-  }
-  for (const id of ['weak-study', 'weak-ap-master']) {
-    const entry = corruptedResolution.routes.find((item) => item.route.id === id)!;
-    assert.deepEqual(entry.unresolved, [], `${id}: 走 4.55 轴，须不受影响`);
-  }
-
-  const lintResult = lintMepCoordination(corrupted, realSources);
-  for (const id of five) {
-    const errors = lintResult.errors.filter((issue) => issue.routeId === id);
-    assert.ok(errors.some((issue) => issue.code === 'endpoint_unresolved' && issue.message.includes('引用未知轴线 "weak_axis_438"')),
-      `expected an endpoint_unresolved error for ${id}, got ${JSON.stringify(errors.map((issue) => issue.code))}`);
-  }
-
-  const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };
-  const healthyDxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: project, sources: realSources }, labels: 'ascii' });
-  assert.deepEqual(healthyDxf.errors, []);
-  const corruptedDxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: corrupted, sources: realSources }, labels: 'ascii' });
-  for (const id of five) {
-    assert.ok(corruptedDxf.errors.some((error) => error.includes(id)), `corrupted DXF must name ${id}`);
-    assert.equal(new RegExp(`${id}(?!-master)`).test(corruptedDxf.dxf), false, `corrupted DXF must not export ${id}`);
-  }
-
-  const rules = parseYaml(readFileSync('config/mep-takeoff.yaml', 'utf8')) as MepTakeoffRules;
-  const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
-    circuits: TakeoffCircuit[];
-    controls?: Array<{ switch_point_ids?: string[]; target_point_ids?: string[] }>;
-  };
-  const takeoffInput = (coordination: MepCoordination) => ({
-    electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
-    plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],
-    circuits: topology.circuits,
-    controls: topology.controls ?? [],
-    routes: coordination.routes,
-    resolution: resolveMepRoutes(coordination, realSources),
-    rules,
-  });
-  const healthy = computeMepTakeoff(takeoffInput(project));
-  const broken = computeMepTakeoff(takeoffInput(corrupted));
-  // 健康态 unresolved 仍只有 trunk_strong_main。
-  assert.deepEqual(healthy.unresolved.map((item) => item.id), ['trunk_strong_main']);
-  for (const id of five) {
-    assert.ok(broken.unresolved.some((item) => item.id === id), `takeoff unresolved 须含 ${id}`);
-    assert.ok(broken.blockers.some((item) => item.id === id && item.kind === 'error'), `takeoff blockers 须含 ${id}`);
-  }
-  assert.ok(broken.conduit.drawnRouteUnionM < healthy.conduit.drawnRouteUnionM, '损坏后并管量须下降，不得出成功产物');
-});
-
-test('C4：weak_axis_455 层高 2.6→2.55 → 两条错层入轴失败、其余全解', () => {
-  const corrupted = structuredClone(project);
-  corrupted.axes.find((axis) => axis.id === 'weak_axis_455')!.y = 2.55;
+  const route = corrupted.routes.find((item) => item.id === 'weak-floor-living')!;
+  (route as unknown as { to: string }).to = 'net_missing';
   const report = resolveMepRoutes(corrupted, realSources);
-  for (const id of ['weak-study', 'weak-ap-master']) {
-    const entry = report.routes.find((item) => item.route.id === id)!;
-    assert.deepEqual(entry.unresolved, ['via']);
-    assert.deepEqual(entry.points, []);
-    assert.match(entry.diagnostics.join('；'), /标高 2\.6 与轴线 "weak_axis_455" 层高 2\.55 不一致/);
-  }
-  const othersBroken = report.routes.filter((item) => !['weak-study', 'weak-ap-master'].includes(item.route.id) && item.unresolved.length > 0);
-  assert.deepEqual(othersBroken, [], '其余 135 条须全解');
-  const green = resolveMepRoutes(project, realSources);
-  assert.equal(green.unresolved, 0);
+  const entry = report.routes.find((item) => item.route.id === 'weak-floor-living')!;
+  assert.ok(entry.unresolved.length > 0, '断引用路线不得静默解出');
+  assert.deepEqual(entry.points, []);
+  const lint = lintMepCoordination(corrupted, realSources);
+  assert.ok(lint.errors.some((issue) => issue.routeId === 'weak-floor-living' && issue.code === 'endpoint_unresolved'));
+  const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };
+  const dxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: corrupted, sources: realSources }, labels: 'ascii' });
+  assert.ok(dxf.errors.some((error) => error.includes('weak-floor-living')));
+  assert.ok(!dxf.dxf.includes('weak-floor-living'));
+  const takeoff = takeoffFor(corrupted, realSources);
+  assert.ok(takeoff.unresolved.some((item) => item.id === 'weak-floor-living'));
 });

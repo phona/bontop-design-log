@@ -547,10 +547,10 @@ export function checkDeclarationAttached(input: FinishScopeInput): FinishIssue[]
  * wall_region/paint_region 改逐段出网后 objectId 带 `:sN`、块数会变，本条一块一块判，
  * 不受影响（`:sN` 后缀天然被容忍——判据里根本不解析 id，只看 userData 与中心）。
  *
- * 1. `wall_region` / `paint_region` / `sill_region` 的 `sill-front`：
- *    中心到 `wallGeometry[wallId].polyline` 任一段的最近距离 ≤ 容差。
- * 2. `sill_region` 的 `sill-top` / `sill-underside`、以及 `paint_sill_region`：
+ * 1. `wall_region` / `paint_region`：中心到 `wallGeometry[wallId].polyline` 任一段的最近距离 ≤ 容差。
+ * 2. `sill_region` 的 `sill-front` / `sill-top` / `sill-underside`、以及 `paint_sill_region`：
  *    中心到该 bay footprint 的**边界**距离 ≤ 容差，**或**中心在 footprint 内部。
+ *    `sill-front` 必须落在室内前缘（frontPath）上，不能再按墙线锚定。
  * 3. 拿不到 wallId / elementId / 对应几何：报 `finish.mesh_unattached_unknown_anchor`，
  *    不静默跳过（fail-closed）。
  *
@@ -573,8 +573,8 @@ export function checkDeclarationAttached(input: FinishScopeInput): FinishIssue[]
  * 容差分两类，**都从同一解析器取数，不各写魔法数**：
  * - 涂漆网格（paint_region）：`wallFaceOffset(墙, 房间) + MESH_ATTACH_MARGIN`——
  *   偏移量是多少就放宽多少，与弧墙悬空实测值 0.50m 仍差 4 倍以上；
- * - 其余墙类锚（贴砖 / sill-front，就在中心线上）与 bay 类锚（top/underside 在
- *   footprint 内）：`MESH_ATTACH_TOLERANCE = 0.12`——覆盖 sill-top 的 depth/2（0.55m
+ * - 其余墙类锚（贴砖，就在中心线上）与 bay 类锚（front/top/underside 在
+ *   footprint 边界或内部）：`MESH_ATTACH_TOLERANCE = 0.12`——覆盖 sill-top 的 depth/2（0.55m
  *   走「在 footprint 内」支）与历史一次性探针的同款余量。
  * 这是「已有的一次性探针用的那个 tolerance」，不是本条新造的数字。
  */
@@ -656,9 +656,8 @@ export function checkMeshAttachedToGeometry(input: FinishScopeInput): FinishIssu
     const { objectId, centre, ...anchor } = mesh;
     const kind = anchor.kind ?? anchor.face ?? '';
     const isWallAnchored = anchor.type === 'wall_region'
-      || anchor.type === 'paint_region'
-      || (anchor.type === 'sill_region' && kind === 'sill-front');
-    const isBayAnchored = (anchor.type === 'sill_region' && (kind === 'sill-top' || kind === 'sill-underside'))
+      || anchor.type === 'paint_region';
+    const isBayAnchored = (anchor.type === 'sill_region' && (kind === 'sill-front' || kind === 'sill-top' || kind === 'sill-underside'))
       || anchor.type === 'paint_sill_region';
     // 容差按锚类取：涂漆面吃掉完成面外偏移（wallFaceOffset 解析器输出），其余走历史余量。
     let tol = MESH_ATTACH_TOLERANCE;

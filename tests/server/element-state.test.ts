@@ -49,7 +49,7 @@ const LEDGER = [
   '|---|---|---|---|---|---|---|',
   '| 1 | 梁体位置/宽度/高度 | model-geometry.yaml `beams:` | `{id, x1,z1}` | 推断 | inferred | 吊顶 |',
   '| 3 | 室内净高 | model-geometry.yaml height | 2.8 | 2.8m | inferred | 吊顶 |',
-  '| 3a | A2 HVAC 邻户梁参考约束 | config/hvac.yaml `reference_constraints` | 各范围 | LD100 | inferred | HVAC |',
+  '| 3a | A2 HVAC 图纸梁参考约束 | config/hvac.yaml `reference_constraints` | 各范围 | LW/LH | pending | HVAC |',
   '| 25 | 主卧东墙窗洞是否存在 | model-geometry.yaml `w_mb_win` | boolean | 待核 | pending | 电气 |',
   '| 33 | 洗烘/冰箱 SKU 尺寸与开门侧 | config/electrical.yaml `sock_balcony_washer`/`sock_balcony_dryer` | `{W,D,H}` | 待核 | pending | 电气 |',
   '| 39 | 中央空调成交配置与待验证项 | config/hvac.yaml | - | 已成交 | pending | HVAC |',
@@ -445,16 +445,18 @@ describe('hvac ceiling anchors → authoritative status', () => {
 });
 
 describe('structural beams declared on the geometry object (S2-A)', () => {
-  // beam 对象是 2026-11-08 S2-A 从 原量房台账（已于 S2-B 退场） 的「梁体推断」表与「邻户实测参考」
-  // 节上到 config/layout/model-geometry.yaml 的。它当前没有运行期几何消费方（梁是量房待填项），
+  // beam 对象是 2026-11-08 S2-A 从 原量房台账（已于 S2-B 退场） 的「梁体推断」表上到
+  // config/layout/model-geometry.yaml 的。它当前没有运行期几何消费方（梁是量房待填项），
   // 读者是这份测试——所以不变量必须在这里钉住，否则「上对象」会退化成一份没人校验的登记。
+  // 2026-12-06 邻户图退役：图纸梁位改读自家原始结构图，指针字段 neighbor_ref 改名 constraint_ref。
+  const OWN_DRAWING = 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf';
   const mg = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as { beams?: BeamDef[] };
   const beams = mg.beams ?? [];
 
   it('declares the four slab-span inferred beams from the pending-site-data table', () => {
     assert.ok(beams.length >= 4, `梁体推断表 4 行必须全部上对象，实际 ${beams.length}`);
-    const slabSpan = beams.filter((beam) => !beam.inferred.neighbor_ref);
-    assert.equal(slabSpan.length, 4, '4 条板跨结构推断（不带 neighbor_ref 指针）');
+    const slabSpan = beams.filter((beam) => !beam.inferred.constraint_ref);
+    assert.equal(slabSpan.length, 4, '4 条板跨结构推断（不带 constraint_ref 指针）');
     for (const beam of slabSpan) {
       assert.ok(beam.inferred.height && beam.inferred.height.length === 2, `${beam.id} 的推断梁高必须是区间 [min,max]`);
       assert.ok(beam.inferred.height[0] < beam.inferred.height[1], `${beam.id} 的梁高区间必须递增`);
@@ -470,21 +472,35 @@ describe('structural beams declared on the geometry object (S2-A)', () => {
     }
   });
 
-  it('points at the hvac reference_constraints instead of copying neighbour-survey numbers', () => {
-    // 单一真相：外部原件 survey/neighbor_ys01_original_structure_2025-06.png 只在
-    // config/hvac.yaml 的 reference_constraints 登记一次；beam 侧只存指针，不复制数字。
+  it('points at the hvac reference_constraints instead of copying drawing numbers', () => {
+    // 单一真相：来源图纸只在 config/hvac.yaml 的 reference_constraints 登记一次；beam 侧只存指针，不复制数字。
     const hvac = parseProjectHvacFacts(readFileSync('config/hvac.yaml', 'utf8'));
     const constraintIds = new Set(hvac.plans.flatMap((plan) => plan.diagram.reference_constraints.map((constraint) => constraint.id)));
-    const withRef = beams.filter((beam) => beam.inferred.neighbor_ref);
-    assert.ok(withRef.length >= 3, '邻户实测的梁体读数必须以指针形式上对象');
+    const withRef = beams.filter((beam) => beam.inferred.constraint_ref);
+    assert.equal(withRef.length, 5, '自家图上标了 LW/LH 的 5 条梁以指针形式上对象');
     for (const beam of withRef) {
-      const refs = (beam.inferred.neighbor_ref ?? '').split(':').pop()!.split(',').map((ref) => ref.trim()).filter(Boolean);
-      assert.ok(refs.length > 0, `${beam.id} 的 neighbor_ref 不能为空`);
+      const refs = (beam.inferred.constraint_ref ?? '').split(':').pop()!.split(',').map((ref) => ref.trim()).filter(Boolean);
+      assert.equal(refs.length, 1, `${beam.id} 恰指一条 hvac 约束`);
       for (const ref of refs) {
-        assert.ok(constraintIds.has(ref), `${beam.id} 的 neighbor_ref ${ref} 必须存在于 config/hvac.yaml reference_constraints`);
+        assert.ok(constraintIds.has(ref), `${beam.id} 的 constraint_ref ${ref} 必须存在于 config/hvac.yaml reference_constraints`);
       }
       assert.ok(!beam.inferred.height && !beam.inferred.width, `${beam.id} 是指针式登记，不得复制 hvac 约束的数字（第二份真相）`);
     }
+  });
+
+  it('sources every hvac reference constraint from the owner drawing only, each with a positive uncertainty', () => {
+    // 2026-12-06 邻户图退役：参考约束只剩自家原始结构图一个来源；不确定度不再钉死 ±150mm，但必须为正。
+    const hvac = parseProjectHvacFacts(readFileSync('config/hvac.yaml', 'utf8'));
+    const constraints = hvac.plans.flatMap((plan) => plan.diagram.reference_constraints);
+    assert.ok(constraints.length >= 1, 'reference_constraints 不能为空');
+    for (const constraint of constraints) {
+      assert.equal(constraint.source, OWN_DRAWING, `${constraint.id} 的来源必须是自家原始结构图`);
+      assert.ok(constraint.uncertainty_m > 0, `${constraint.id} 的不确定度必须为正`);
+      assert.equal(constraint.not_for_construction, true, `${constraint.id} 现场复核前不得作为施工依据`);
+      assert.equal(constraint.status, 'pending', `${constraint.id} 现场复核前保持 pending`);
+    }
+    const pointed = new Set(beams.map((beam) => beam.inferred.constraint_ref?.split(':').pop()?.trim()).filter(Boolean));
+    for (const constraint of constraints) assert.ok(pointed.has(constraint.id), `${constraint.id} 必须有一条指针梁`);
   });
 });
 
@@ -502,8 +518,15 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
 
   it('covers every blocker-carrying object', () => {
     // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
-    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker：67→70
-    assert.equal(withBlocker.length, 70, `带 blocker 的构件数：${withBlocker.length}`);
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    assert.equal(withBlocker.length, 67, `带 blocker 的构件数：${withBlocker.length}`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

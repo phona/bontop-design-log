@@ -18,8 +18,8 @@
  *   ③ 再反向扫 `config/**\/*.yaml`：出现 pending 语义的段必须在表里登记
  *      （消费者或带理由的显式豁免）。新增载体不能靠「没人记得加」静默漏掉。
  *
- * 数据纪律：本模块只读权威 config，不抄任何数值到第二处。梁体条目的邻户读数是指针
- * （`inferred.neighbor_ref` → `config/hvac.yaml` 的 reference_constraints），本模块
+ * 数据纪律：本模块只读权威 config，不抄任何数值到第二处。梁体条目的图纸读数是指针
+ * （`inferred.constraint_ref` → `config/hvac.yaml` 的 reference_constraints），本模块
  * 原样透传指针；HVAC 参考约束的数值只在它自己的段里出现一次。
  */
 
@@ -156,7 +156,7 @@ interface BeamRowSource {
   line: { x1: number; x2: number; z1: number; z2: number };
   structure_status: string;
   not_for_construction: boolean;
-  inferred: { height?: unknown; width?: unknown; basis: string; neighbor_ref?: string };
+  inferred: { height?: unknown; width?: unknown; basis: string; constraint_ref?: string };
   note?: string;
 }
 
@@ -190,7 +190,7 @@ function readBeams(): BeamRowSource[] {
         ...(inferred.height !== undefined ? { height: inferred.height } : {}),
         ...(inferred.width !== undefined ? { width: inferred.width } : {}),
         basis: requireString(inferred.basis, `${file} ${id}.inferred.basis`),
-        ...(typeof inferred.neighbor_ref === 'string' ? { neighbor_ref: inferred.neighbor_ref } : {}),
+        ...(typeof inferred.constraint_ref === 'string' ? { constraint_ref: inferred.constraint_ref } : {}),
       },
       ...(typeof record.note === 'string' ? { note: record.note } : {}),
     };
@@ -214,10 +214,10 @@ function collectBeamRows(): PendingCarrierItem[] {
     const height = formatSpan(beam.inferred.height);
     const width = formatSpan(beam.inferred.width);
     const inferredText = [
-      height ? `梁高 ${height}m（推断）` : '梁高未给区间（见邻户读数指针）',
-      width ? `梁宽 ${width}m（推断）` : '梁宽未给区间（见邻户读数指针）',
+      height ? `梁高 ${height}m（推断）` : '梁高见图纸读数指针',
+      width ? `梁宽 ${width}m（推断）` : '梁宽见图纸读数指针',
     ].join('、');
-    const pointer = beam.inferred.neighbor_ref ? `；邻户读数指针：${beam.inferred.neighbor_ref}` : '';
+    const pointer = beam.inferred.constraint_ref ? `；图纸读数指针：${beam.inferred.constraint_ref}` : '';
     const note = beam.note ? `；${beam.note}` : '';
     return {
       id: `layout:beam:${beam.id}`,
@@ -308,7 +308,7 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
         : undefined,
       constraint.uncertainty_m !== undefined ? `±${constraint.uncertainty_m.toFixed(2)}m` : undefined,
     ].filter((value): value is string => Boolean(value));
-    const evidence = constraint.source ? `来源 ${constraint.source}（邻户参考，非实测）` : '邻户参考，非实测';
+    const evidence = constraint.source ? `来源 ${constraint.source}（图纸读数，未经现场复核）` : '图纸读数，未经现场复核';
     const reason = trimSentence(constraint.reason);
     const survey = trimSentence(constraint.survey_confirmation);
     const risk = trimSentence(constraint.risk);
@@ -322,7 +322,7 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
         owner: ['量房'],
         trigger: `交房量房：复核 ${constraint.id} 的梁位、梁宽、梁底标高`,
         reverses_if:
-          `实测与邻户参考值不符 → 回改 ${file} 的 ${constraint.id} 及引用它的 MEP 路线/注记；` +
+          `实测与图纸读数不符 → 回改 ${file} 的 ${constraint.id} 及引用它的 MEP 路线/注记；` +
           '若现场无梁则删除该约束，不保留参考值',
         rationale:
           `status=${constraint.status}、not_for_construction=${constraint.not_for_construction === true}：` +
@@ -330,7 +330,7 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
           `${survey ? `；量房动作：${survey}` : ''}` +
           `${risk ? `；风险：${risk}` : ''}`,
       },
-      measure: '梁位/范围、梁宽、梁底标高（邻户参考约束复核）',
+      measure: '梁位/范围、梁宽、梁底标高（图纸读数复核）',
       currentValue: `${values.join('、')}；status=${constraint.status}、not_for_construction=${constraint.not_for_construction === true}`,
     };
   });
@@ -633,7 +633,7 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     id: 'hvac:reference-constraints',
     file: 'config/hvac.yaml',
     section: 'plans.diagram.reference_constraints',
-    description: '梁体读数的 hvac 权威副本（邻户参考 + survey_confirmation）：测试/施工前必须现场复核',
+    description: '梁体读数的 hvac 权威副本（图纸读数 + survey_confirmation）：测试/施工前必须现场复核',
     pendingIds: () => readHvacReferenceConstraints().map((c) => `hvac:ref:${c.id}`).sort(),
     rows: collectHvacReferenceRows,
   },
@@ -644,6 +644,14 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     description: '开发商预留空调孔（2026-11-28 B4 入账，7 处照片证据）：精确位置与对应管路待经销商/厂家现场定位确认',
     pendingIds: () => readHvacDeveloperHoles().map((hole) => `hvac:hole:${hole.id}`).sort(),
     rows: collectHvacDeveloperHoleRows,
+  },
+  {
+    id: 'furniture:kitchen',
+    file: 'config/house.yaml',
+    section: 'furnishings.kitchen',
+    description: '带 blocker 的厨房烟道井、砌砖包管、烟机与装饰罩：不是 SceneElement，行由本表并入量房/厂家清单',
+    pendingIds: () => readFurniturePendingItems('kitchen').map((item) => `furniture:${item.id}`).sort(),
+    rows: () => collectFurniturePendingRows('kitchen'),
   },
   {
     id: 'furniture:master_bedroom',

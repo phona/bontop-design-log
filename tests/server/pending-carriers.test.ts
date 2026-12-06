@@ -24,7 +24,7 @@ describe('待决视图载体覆盖', () => {
     const beams = rows.filter((row) => row.id.startsWith('layout:beam:'));
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'layout:beams');
     assert.ok(carrier, '载体表必须登记 layout:beams');
-    assert.equal(beams.length, 7); // 4 条结构梁推断 + 3 条指针式登记
+    assert.equal(beams.length, 9); // 4 条结构梁推断 + 5 条指针式登记（2026-12-06 邻户图退役：3 条邻户指针梁换成自家图 5 条）
     assert.equal(beams.length, carrier.pendingIds().length);
     for (const row of beams) {
       assert.equal(row.kind, 'beam');
@@ -69,7 +69,7 @@ describe('待决视图载体覆盖', () => {
   it('hvac reference_constraints 逐条进入量房清单（梁底读数的权威副本）', () => {
     const rows = collectRows();
     const refs = rows.filter((row) => row.id.startsWith('hvac:ref:'));
-    assert.equal(refs.length, 9); // 2026-12-03 删 ref_south_window_band_ld100（11→10）；2026-12-04 删 ref_kitchen_dashed_beam_candidate（10→9），均为图上未见自家对应梁实体、量房未复核的邻户图候选
+    assert.equal(refs.length, 5); // 2026-12-03 删 ref_south_window_band_ld100（11→10）；2026-12-04 删 ref_kitchen_dashed_beam_candidate（10→9）；2026-12-06 邻户图退役，9 条邻户图约束换成自家图 5 条
     for (const row of refs) {
       assert.deepEqual(row.blocker.owner, ['量房']);
       assert.match(row.blocker.trigger, /交房量房/);
@@ -136,7 +136,7 @@ describe('待决视图载体覆盖', () => {
     const issues = checkCarrierCoverage(withoutBeams);
     const beamIssue = issues.find((issue) => issue.carrier === 'layout:beams');
     assert.ok(beamIssue, '梁体整类被拿掉时自检必须报错');
-    assert.equal(beamIssue.missing.length, 7);
+    assert.equal(beamIssue.missing.length, 9);
     assert.ok(beamIssue.missing.every((id) => id.startsWith('layout:beam:')));
   });
 

@@ -14,7 +14,7 @@ import type { FurnishingsYaml } from '../../shared/types.js';
 const read = (relative: string) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
 
 describe('上飘窗底面灯具宿主', () => {
-  it('9 盏 bay 灯均声明真实 bay_sill、落在 footprint 内且高度等于底面', () => {
+  it('7 盏 bay 灯均声明真实 bay_sill、落在 footprint 内且高度等于底面', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(geometry);
@@ -29,7 +29,7 @@ describe('上飘窗底面灯具宿主', () => {
       }),
     );
     const mounted = electrical.filter((point) => point.bay_mount !== undefined);
-    assert.equal(mounted.length, 9);
+    assert.equal(mounted.length, 7);
     for (const point of mounted) {
       const bayId = point.bay_mount!.bay_id;
       const bay = bays.get(bayId);
@@ -39,11 +39,9 @@ describe('上飘窗底面灯具宿主', () => {
       assert.ok(point.height !== undefined && Math.abs(point.height - bay.sill) < 1e-9, `${point.id} 高度必须等于 ${bayId} 底面 ${bay.sill}`);
     }
   });
-  it('13 盏新灯均声明驱动器位置、检修路径和净距，bay 灯可从底面更换', () => {
+  it('7 盏 bay 灯均声明驱动器位置、检修路径和净距，可从底面更换', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const ids = [
-      'light_kitchen_main_1', 'light_kitchen_main_2', 'light_kitchen_main_3', 'light_kitchen_main_4',
-      'light_kitchen_bay_1', 'light_kitchen_bay_2',
       'light_master_bay_west_north', 'light_master_bay_west_south', 'light_master_bay_south_west',
       'light_master_bay_south_east', 'light_mbath_bay_north', 'light_mbath_bay_west', 'light_mbath_bay_corner',
     ];

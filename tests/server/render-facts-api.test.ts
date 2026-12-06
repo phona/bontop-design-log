@@ -146,15 +146,17 @@ describe('render facts API', () => {
   });
 
   it('returns electrical topology with lint independently of MEP route data', async () => {
-    const app = createApp(() => facts);
+    const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const context: MepLintLayoutContext = { layout, ceiling: facts.ceiling, suppressedWallIds: suppressedWallIds(layout.walls) };
+    const app = createApp(() => facts, undefined, () => context);
     const response = await request(app).get('/api/electrical-topology').expect(200);
-    assert.equal(response.body.circuits.length, 22); // 2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22
+    assert.equal(response.body.circuits.length, 23); // 2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22；2026-12-05 走地整改落地：新增 S1 专线，22→23
     assert.equal(response.body.controls.length, 12); // 2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12
     assert.equal(response.body.panels[0].id, 'panel_strong');
     assert.equal(response.body.panels[0].source_point_id, 'panel_strong_entry_left');
-    assert.equal(response.body.lint.counts.errors, 226); // 2026-12-05 飘窗补光新增灯具/路由后 fixture 实测
-    assert.equal(response.body.lint.counts.warnings, 27); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测
-    assert.equal(response.body.lint.counts.coveredPoints, 87); // 2026-12-05 飘窗补光新增 12 盏灯具入回路后 fixture 实测
+    assert.equal(response.body.lint.counts.errors, 225); // 2026-12-05 飘窗补光后 226；厨房照明并线后 224；2026-12-05 走地整改（12-06 落地）后 fixture 实测 225
+    assert.equal(response.body.lint.counts.warnings, 28); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测 27；2026-12-05 走地整改（12-06 落地）后 fixture 实测 28（S1 专线参数待核 +1）
+    assert.equal(response.body.lint.counts.coveredPoints, 87); // 2026-12-05 飘窗补光后 87；厨房照明并线删 sock_kitchen_east_counter 后 86；2026-12-05 走地整改（12-06 落地）：新增 sock_waterbar_s1 进 S1 专线，86→87
     assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 8); // 2026-12-04 新增 ordinary_power_island
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'control_target_missing'), false);
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'electrical_parameters_pending'), false);

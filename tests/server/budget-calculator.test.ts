@@ -531,8 +531,8 @@ describe('BudgetCalculator', () => {
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (64.63710825459151 - 4.45825))) <= 2,
-      `carpentry 板面人工应为 ~2407（40 元/㎡ × 60.1789㎡），实际 ${carpentry.actual}` // 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371
+      Math.abs(carpentry.actual - Math.round(40 * (60.69360825459152 - 4.45825))) <= 2,
+      `carpentry 板面人工应为 ~2249（40 元/㎡ × 56.2354㎡），实际 ${carpentry.actual}` // 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371；厨房无主灯收回飘窗带 3.9435㎡ 后 64.6371→60.6936
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');
@@ -893,34 +893,34 @@ describe('BudgetCalculator', () => {
 
     const cabinetItem = snapshot.lineItems.find((li) => li.topic === 'cabinet');
     assert.ok(cabinetItem, 'cabinet 行必须存在');
-    // 2026-12-04 厨房重排：北墙 2.96m + 东墙灶台 1.03m + 烤箱 0.60m + 西墙矮柜 0.56m。
-    // 投影面积 = (1.28×0.86 + 1.68×0.86 + 1.03×0.86 + 0.60×0.86 + 0.56×0.83) = 4.4122㎡。
-    assert.ok(Math.abs(cabinetItem.quantity - 4.4122) < 1e-9,
-      `柜体量必须是投影面积 4.4122㎡，实际 ${cabinetItem.quantity}`);
+    // 2026-12-04 厨房重排：北墙 2.96m + 东墙灶台 1.03m + 烤箱 0.60m + 西墙矮柜 0.56m；
+    // 2026-12-05 烟道包砖后东墙灶台柜 1.03→0.935m（北端不动、与烤箱柜相接；台面外沿离包管 10mm），投影面积 4.4122→4.3305㎡。
+    assert.ok(Math.abs(cabinetItem.quantity - 4.3305) < 1e-9,
+      `柜体量必须是投影面积 4.3305㎡，实际 ${cabinetItem.quantity}`);
     assert.equal(cabinetItem.unitPrice, 800);
-    assert.ok(Math.abs(cabinetItem.cost - 3706.248) < 1e-6,
-      `柜体候选价按 4.4122㎡ × 800 元/㎡并计损耗后为 3,706.248，实际 ${cabinetItem.cost}`);
+    assert.ok(Math.abs(cabinetItem.cost - 3637.62) < 1e-6,
+      `柜体候选价按 4.3305㎡ × 800 元/㎡并计损耗后为 3,637.62，实际 ${cabinetItem.cost}`);
 
     const countertopItem = snapshot.lineItems.find((li) => li.topic === 'countertop');
     assert.ok(countertopItem, 'countertop 行必须存在');
-    // 延米 = 厨房柜体段 5.15 + 北墙连续台面桥 0.60 = 5.75m；导台台面属家具包，不计入本行。
-    assert.ok(Math.abs(countertopItem.quantity - 5.75) < 1e-9,
-      `台面量必须是 5.75 延米（5.15 柜体段 + 0.60 台面桥），实际 ${countertopItem.quantity}`);
+    // 延米 = 厨房柜体段 5.055 + 北墙连续台面桥 0.60 = 5.655m；导台台面属家具包，不计入本行。
+    assert.ok(Math.abs(countertopItem.quantity - 5.655) < 1e-9,
+      `台面量必须是 5.655 延米（5.055 柜体段 + 0.60 台面桥），实际 ${countertopItem.quantity}`);
     assert.equal(countertopItem.unitPrice, 400);
-    assert.ok(Math.abs(countertopItem.cost - 2346.0) < 1e-6,
-      `台面候选价按 5.75 延米 × 400 元/延米并计损耗后为 2,346.00，实际 ${countertopItem.cost}`);
+    assert.ok(Math.abs(countertopItem.cost - 2307.24) < 1e-6,
+      `台面候选价按 5.655 延米 × 400 元/延米并计损耗后为 2,307.24，实际 ${countertopItem.cost}`);
 
     const kitchenCabinet = snapshot.categories.find((c) => c.key === 'kitchen_cabinet');
     assert.ok(kitchenCabinet);
-    // 2026-12-04：柜体 3,706.248 + 台面 2,346.00 = 6,052.248；不是已批准金额。
-    assert.ok(Math.abs(kitchenCabinet.autoActual - 6052.248) < 1e-6,
-      `kitchen_cabinet.autoActual 应反映本轮柜体与台面量及其损耗候选价 6,052.248，实际 ${kitchenCabinet.autoActual}`);
+    // 2026-12-05 包砖后（2026-12-06 灶台柜更正为 0.935m）：柜体 3,637.62 + 台面 2,307.24 = 5,944.86；不是已批准金额。
+    assert.ok(Math.abs(kitchenCabinet.autoActual - 5944.86) < 1e-6,
+      `kitchen_cabinet.autoActual 应反映本轮柜体与台面量及其损耗候选价 5,944.86，实际 ${kitchenCabinet.autoActual}`);
     // 阶段 5 口径变更：该科目没有 labor 行，材料款全是候选价 →
-    // actual = 0（已取证一分钱没有），autoActual 仍是材料全额 6,052.248，
+    // actual = 0（已取证一分钱没有），autoActual 仍是材料全额 5,944.86，
     // candidateActual 单独显形。旧断言「actual === autoActual」已不成立。
     assert.equal(kitchenCabinet.actual, 0, '阶段 5 后该科目 actual = 0（无 labor、材料全未取证）');
-    assert.ok(Math.abs(kitchenCabinet.candidateActual! - 6052.248) < 1e-6,
-      `kitchen_cabinet.candidateActual 应为 6,052.248，实际 ${kitchenCabinet.candidateActual}`);
+    assert.ok(Math.abs(kitchenCabinet.candidateActual! - 5944.86) < 1e-6,
+      `kitchen_cabinet.candidateActual 应为 5,944.86，实际 ${kitchenCabinet.candidateActual}`);
     assert.equal(kitchenCabinet.status, 'unpriced', '全未取证科目应标 unpriced 而非 ok');
   });
 

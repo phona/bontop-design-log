@@ -1,7 +1,7 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 19 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
+# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
 # + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 47 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号。
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -135,8 +135,11 @@ elements:
 
   # 飘窗
   # sill 口径 2026-08-21 修正：旧全屋 2.55 系客厅值误推广（2.55+0.45=3.0 穿楼板，无效）。
-  # 邻户原始结构图读法（业主样板间视频佐证）：卧室系 sill≈2.07/窗带高0.76，厨房≈2.12/0.71，
-  # 客厅系上光带 sill≈2.57/0.26；2070+760=2830 与结构板标高自洽。量房终核（pending #20）。
+  # 上飘窗盒：sill = 盒底标高，height = 板底到盒底的下吊高度，depth = 向室内挑进深度。
+  # 来源（2026-12-06 邻户图退役后）：有业主实测的房间取 survey/701_survey_corrected.yaml
+  # bay_windows 的 floor_to_bay_mm（主卧 2149 / 书房 2163 / 儿童房 2156 / 客房 2150 / 厨房 2201）；
+  # 主卫两处仍是旧参考图读数 2.07/0.76，未实测，现场复核后回填。
+  # 玻璃根部矮墙是另一组构件（*_waterproof_ledge），不得用本组 sill/height 代替。
   - id: master_bedroom_west_bay
     type: bay_sill
     wall: w_west_upper
@@ -229,6 +232,8 @@ elements:
     depth: 1.1
     sill: 2.07
     height: 0.76
+    # 2.07/0.76 与 depth 1.1 是旧参考图读数（2026-08-21），非实测，该图 2026-12-06 已退役；
+    # 自家图主卫矮墙标注高 470，与本值矛盾，顶板底、台面高、进深现场量后回填。
     reason: "主卫西墙南段飘窗（2026-10-09 由 bedroom_nw_west_bay 改名，DEC-2026-10-09-P10：原名「西北次卧西墙」与几何不符——outline x[0,1.1]×z[2.10,2.86] 整块在 master_bath 矩形内，bedroom_nw 西界是 x=2.6。只改 id 不动几何/面积/room）"
     finish:
       paint:
@@ -281,7 +286,7 @@ elements:
     finish:
       paint:
         # 主卫上飘窗涂装意图：只声明模型可证的外露底面、前缘与未被实体墙遮挡的起始端面。
-        # 2.07/0.76m 沿用现有 bay_sill 待复尺；顶面铝扣板以 ceilingFinishY 几何平面裁垂面。
+        # 2.07/0.76m 是旧参考图读数（非实测，该图 2026-12-06 已退役），沿用待现场复尺；顶面铝扣板以 ceilingFinishY 几何平面裁垂面。
         # 根部玻璃、窗框、玻璃根部防水反坎均不刷；直接淋水范围与基层现场确认。
         # 2026-10-09 业主裁定：主卫上飘窗刷**防霉漆**（非普通乳胶漆）——漆种/遍数/基层防霉处理
         # 自成一格，finish 由 wet_area 改名 anti_mold 以对齐材料体系；费率待现场核验与分项报价。
@@ -312,7 +317,7 @@ elements:
     depth: 1.1
     sill: 2.201
     height: 0.70
-    reason: "厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严；洗切补光优先探测后 75mm 圆孔内嵌，探测失败改超薄线性透镜灯。"
+    reason: "厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。"
     finish:
       tile:
         # ── 厨房上飘窗贴砖（2026-10-09 业主终裁：先刷漆 → 改贴砖，DEC-2026-10-09-P09）──
@@ -367,188 +372,213 @@ elements:
           room: living_dining
           reason: 客厅落地幕墙防水台水平台面，L 型贴砖的出檐收口面（D4 终裁）
 
-  # ── 主卫湿区防水台（2026-10-07 C17：业主断言幕墙玻璃均为落地窗、根部都有防水台；
-  #    主卫为淋浴湿区，按 D4=L 同款建模+贴砖，存在性/尺寸量房 #54 终核）。
-  #    西墙北段 w_west_ap（z[1.10,2.10]，端点 v_bath_nw 带圆角）合并器不产弧段线，
-  #    该 1.00m 防水台不入声明、留现场收口（量房 #54）。──
+  # ── 主卫玻璃根部低矮墙（2026-12-06 按自家原始结构图更正）──
+  # 自家图标注「主卫矮墙 W:100 H:470」；主卫为淋浴湿区，front+top 贴砖范围沿用 C17/D4。
+  # 西墙北段 w_west_ap（z[1.10,2.10]，端点 v_bath_nw 带圆角）合并器不产弧段线，
+  # 该 1.00m 段仍不入声明、留现场收口。──
   - id: mbath_west_lower_waterproof_ledge
     type: bay_sill
     wall: w_west_ap   # 2026-11-30 阶段 2 重标：主卫西墙淋浴段根部防水台，随主卫西玻璃改挂 w_west_ap（参照 g_west_mbath）
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150"
+    height: 0.47
+    reason: "主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
-        # ── 主卫湿区防水台贴砖（C17）：两座 bay_sill 的 front+top 共 4 段，3.36m × 0.30 = 1.008㎡ 正砖 ──
+        # ── 主卫湿区矮墙贴砖（C17）：两座 bay_sill 的 front+top 共 4 段，按各自墙段实长 ×（H470 + W100）计算 ──
         - id: silltile_mbath_west_lower_front
           face: front
           zone: visible
           room: master_bath
-          reason: 主卫西墙淋浴段防水台竖面贴砖
+          reason: 主卫西墙淋浴段矮墙竖直前脸贴砖；自家图 W:100 H:470
         - id: silltile_mbath_west_lower_top
           face: top
           zone: visible
           room: master_bath
-          reason: 主卫西墙淋浴段防水台台面贴砖
+          reason: 主卫西墙淋浴段矮墙水平台面贴砖；自家图 W:100 H:470
   - id: mbath_north_waterproof_ledge
     type: bay_sill
     wall: w_bath_north
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款"
+    height: 0.47
+    reason: "主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
         - id: silltile_mbath_north_front
           face: front
           zone: visible
           room: master_bath
-          reason: 主卫北墙防水台竖面贴砖（西段在淋浴湿区内）
+          reason: 主卫北墙矮墙竖直前脸贴砖；自家图 W:100 H:470
         - id: silltile_mbath_north_top
           face: top
           zone: visible
           room: master_bath
-          reason: 主卫北墙防水台台面贴砖
+          reason: 主卫北墙矮墙水平台面贴砖；自家图 W:100 H:470
 
-  # ── 卧室/书房落地窗根部低反坎（DEC-2026-10-16-TILE-01）──
-  # 用户裁定统一按150高×150出檐先建模；量房后按实际完成尺寸更新。
+  # ── 卧室/书房/厨房玻璃根部低矮墙（2026-12-06 按自家原始结构图更正）──
+  # 自家图逐处标注「卧室矮墙 W:100 H:370」「厨房矮墙 W:100 H:370」；主卫为 W:100 H:470。
+  # 这里建模的是玻璃线内侧 100 厚、370/470 高的矮墙，不是上飘窗盒。
+  # DEC-2026-10-16-TILE-01 的 front+top 贴砖范围保留，旧 150×150 估算作废。
   - id: master_bedroom_west_lower_waterproof_ledge
     type: bay_sill
     wall: w_west_lower
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
+    height: 0.37
     # 2026-12-04 业主反馈补齐：w_west_lower 是主卧西墙三段里唯一缺低反坎的一段
     # （mid/upper 已有），与 2026-12-03 补的 master_bedroom_west_lower_bay 上飘窗台面配套。
     # 北贴主卫南墙、南接 master_bedroom_west_mid_waterproof_ledge，同一墙线 x=0.1804 连续。
-    reason: "主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐）"
+    reason: "主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_lower_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙北段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙北段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_lower_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙北段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙北段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_west_mid_waterproof_ledge
     type: bay_sill
     wall: w_west_mid
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧西墙中段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_mid_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙中段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙中段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_mid_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙中段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙中段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_west_upper_waterproof_ledge
     type: bay_sill
     wall: w_west_upper
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_upper_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙上段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙上段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_upper_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙上段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙上段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_south_waterproof_ledge
     type: bay_sill
     wall: w_mb_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_south_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_south_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧南墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: study_south_waterproof_ledge
     type: bay_sill
     wall: w_st_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "书房南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_study_south_front
           face: front
           zone: visible
           room: study
-          reason: "书房南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 书房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_study_south_top
           face: top
           zone: visible
           room: study
-          reason: "书房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 书房南墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: bedroom_nw_north_waterproof_ledge
     type: bay_sill
     wall: w_nw_north
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "西北次卧北墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_bedroom_nw_north_front
           face: front
           zone: visible
           room: bedroom_nw
-          reason: "西北次卧北墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 西北次卧北墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_bedroom_nw_north_top
           face: top
           zone: visible
           room: bedroom_nw
-          reason: "西北次卧北墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 西北次卧北墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: bedroom_se_south_waterproof_ledge
     type: bay_sill
     wall: w_be_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.115
-    reason: "2026-11-26 量房：南边是 CW2050 窗，窗台 LD 115，反坎收到 115mm，不再按 150mm 通高幕墙根。front+top 贴砖不盖窗洞（DEC-2026-10-16-TILE-01 的 150 估算作废）"
+    height: 0.37
+    reason: "东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
         - id: silltile_bedroom_se_south_front
           face: front
           zone: visible
           room: bedroom_se
-          reason: "东南客房南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 东南客房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370，窗洞 LD115 不变
         - id: silltile_bedroom_se_south_top
           face: top
           zone: visible
           room: bedroom_se
-          reason: "东南客房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 东南客房南墙矮墙水平台面贴砖；自家图 W:100 H:370，窗洞 LD115 不变
+
+
+  # ── 厨房北窗玻璃根部低矮墙（2026-12-06 按自家原始结构图补齐）──
+  # 自家图标注「厨房矮墙 W:100 H:370」；旧模型只有上飘窗盒，缺玻璃根部这段矮墙。
+  - id: kitchen_north_waterproof_ledge
+    type: bay_sill
+    wall: w_kit_north
+    depth: 0.10
+    sill: 0.00
+    height: 0.37
+    reason: "厨房北窗玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 补齐）"
+    finish:
+      tile:
+        - id: silltile_kitchen_north_ledge_front
+          face: front
+          zone: visible
+          room: kitchen
+          reason: "厨房北窗矮墙竖直前脸贴砖；自家图 W:100 H:370"
+        - id: silltile_kitchen_north_ledge_top
+          face: top
+          zone: visible
+          room: kitchen
+          reason: "厨房北窗矮墙水平台面贴砖；自家图 W:100 H:370"
 
 
   # 2026-12-04：mbath_single_pocket_door（主卫单扇吊轨口袋门）按业主裁定退场——改普通平开门，
