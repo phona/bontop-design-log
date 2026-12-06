@@ -561,7 +561,8 @@ export function masonrySillBand(bay: MasonryBaySillInput, face: MasonrySillFace)
  * fail-closed 的几类错误（都是抛错，不是 warning）：
  *   - wall_region 引用不存在的墙 / 被 suppress 的墙（玻璃幕墙不可贴砖）
  *   - along 越出墙长（含 sill_region 越出构件 run）
- *   - 同 (墙, 房间) 的竖向贴砖面二维重叠（along 与竖向同时重叠 = 双计）
+ *   - 同 (墙, 房间, 面所在平面) 的竖向贴砖面二维重叠（along 与竖向同时重叠 = 双计）；
+ *   墙线贴砖与 bay 室内前缘是不同平面，投影相交不算双计
  *   - 同一墙同一房间同一标高的水平贴砖面沿墙重叠
  *   - 贴砖带顶标高超净高（`clearHeight` 必填，不设默认值）
  *   - 瓷砖声明盖住门/窗洞（DEC-2026-10-09-P11 的 F07a：瓷砖不扣洞，盖住就是实打实多算）
@@ -776,12 +777,12 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   }
 
   // ── 4. 不重叠校验 ────────────────────────────────────────────────────────
-  // 竖向贴砖面（wall_region + sill front）：同 (墙, 房间) 二维不重叠。
-  // 竖直接贴不算双计（R11：东墙 0.90m 杂砖带与 0.90→1.40m 灶台挡水条同墙堆叠合法）。
+  // 竖向贴砖面不重叠：wall_region 在墙线平面，sill front 在 bay 室内前缘平面。
+  // 两者投影可以相交（例如窗洞下方的矮墙正面与墙上砖带），但不是同一张面，不能按双计拦截。
   const verticalByKey = new Map<string, MasonryRegionResult[]>();
   for (const region of result.regions) {
     if (region.orientation !== 'vertical') continue;
-    const key = `${region.wall}|${region.room}`;
+    const key = `${region.kind}|${region.wall}|${region.room}`;
     (verticalByKey.get(key) ?? verticalByKey.set(key, []).get(key)!).push(region);
   }
   for (const [key, group] of verticalByKey) {
@@ -818,9 +819,8 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   }
 
   // ── 5. 洞口校验：瓷砖**不扣洞**（DEC-2026-10-09-P11），盖住即抛错 ───────────
-  // 口径与 `shared/finish/rules.ts` 的 F07a `finish.tile_over_opening` 一致：只查**竖向**面层
-  // （wall_region + sill 的 front 竖面）——`wall_region` 是单张 PlaneGeometry、不拆洞，
-  // 盖住洞口就是实打实多算。水平台面（top / underside）不在 F07a 现行范围内。
+  // 只查墙线平面的 wall_region。sill front 是 bay footprint 的室内前缘，位于墙线内侧
+  // depth 处，即使与窗洞在沿墙×竖向投影上相交，也没有盖住洞口本身。
   const openingsByWall = new Map<string, WallOpeningSpan[]>();
   // 量价算法审计 M-2：openingsAlongWall 会静默跳过投影落到墙段外的洞口
   // （中心不在任一段内 → 整个跳过）；那样的洞口既逃过 F07a 瓷砖盖洞校验，
@@ -851,7 +851,7 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     });
   }
   for (const region of result.regions) {
-    if (region.orientation !== 'vertical') continue;
+    if (region.kind !== 'wall' || region.orientation !== 'vertical') continue;
     for (const opening of openingsByWall.get(region.wall) ?? []) {
       const from = Math.max(opening.from, region.from);
       const to = Math.min(opening.to, region.to);

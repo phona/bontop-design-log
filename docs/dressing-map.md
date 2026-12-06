@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-05，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-06，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 95 件（与 `fact.furnishings_count` 对账）。
 
@@ -202,15 +202,16 @@
 | bedroom_nw_north_bay | 飘窗 | 深 1.16m / 台高 2.156m | 西北次卧北墙飘窗（北墙 z≈0；旧「z=1.10 凹进段」作废，2026-11-26 量房北墙拉直）。2026-11-27 业主实测：地面到下飘窗 2152/2159/2158，均值 2156，下飘窗高 750，深约 1160；顶 2156+750=2906，对层高 2.905 差 1mm，闭合。量房 DWG 2165/750 作废。 |
 | kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严；洗切补光优先探测后 75mm 圆孔内嵌，探测失败改超薄线性透镜灯。 |
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
-| mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150 |
-| mbath_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款 |
-| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐） |
-| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙中段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| study_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 书房南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 西北次卧北墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 2026-11-26 量房：南边是 CW2050 窗，窗台 LD 115，反坎收到 115mm，不再按 150mm 通高幕墙根。front+top 贴砖不盖窗洞（DEC-2026-10-16-TILE-01 的 150 估算作废） |
+| mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
+| mbath_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
+| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| study_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正） |
+| kitchen_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 厨房北窗玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 补齐） |
 
 ## 5. 太阳定位参数
 
