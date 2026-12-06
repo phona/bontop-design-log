@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 88
+  dir_count: 89
   stray_file_count: 1
-  external_refs_total: 121
+  external_refs_total: 123
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 10
+    external_refs: 11
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -564,3 +564,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 2026-12-05 厨房烟管建模：新增烟道井 kitchen.flue_shaft、砌砖包管 kitchen.flue_box 与装饰罩 kitchen.hood_chimney_cover 实体，烟机改为 CXW-120-MJ08 侧吸基准包络，东墙灶台柜 1.03→0.935m（台面外沿停在 z=0.880）；新增 kitchen_exhaust 排油烟专业与 duct-hood-to-flue 路线，DXF 后缀 EX；点位落入井体/包管/罩体由 point_in_duct_exclusion_zone 报 error。业主定稿包砖 580×455mm、门洞净宽 2.785m 不变；烟道外框为抖家图纸读数 409×370mm、未实测，接口高 2.62m、φ190 开孔、罩尺寸与路线均为设计值/推断。
+  - dir: wiring-floor-20261205
+    topic: mep
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。

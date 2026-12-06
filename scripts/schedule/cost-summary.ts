@@ -1410,8 +1410,23 @@ export function pipeBoxTileLaborNote(
   };
 }
 
+/**
+ * 面板点位口径（COST-125-01）：按 config/electrical.yaml 的 type 实数派生，不再手写计数。
+ * 灯控 = switch / switch_2way / dimmer 点位数（双开面板按 1 个点位计）；底盒、线管在水电项目另计。
+ */
+export function panelPointBreakdown(): { lightControl: number; socket: number; floorSocket: number; network: number; total: number } {
+  const points = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ type?: string }>;
+  const count = (...types: string[]): number => points.filter((point) => types.includes(point.type ?? '')).length;
+  const lightControl = count('switch', 'switch_2way', 'dimmer');
+  const socket = count('socket');
+  const floorSocket = count('floor_socket');
+  const network = count('network');
+  return { lightControl, socket, floorSocket, network, total: lightControl + socket + floorSocket + network };
+}
+
 export function buildCostSummary(control: AnyRecord): CostSummaryData {
   const catalog = ProjectCatalog.load('.');
+  const panels = panelPointBreakdown();
   const rulesConfig = RuleEngine.load('config/design-rules.yaml').getConfig();
   const calculator = new BudgetCalculator(catalog, rulesConfig);
   const scheme = JSON.parse(readFileSync('data/current-scheme.json', 'utf8')) as CurrentScheme;
@@ -1769,7 +1784,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-125-01', 'COST-125-02', 'QR-2026-10-03-22'],
-      derivation: '量已算出：面板点位 14 只灯控 + 54 只普通插座 + 3 只地插 + 7 个网口面板，合计 78 个面板点（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
+      derivation: `量已算出：面板点位 ${panels.lightControl} 只灯控 + ${panels.socket} 只普通插座 + ${panels.floorSocket} 只地插 + ${panels.network} 个网口面板，合计 ${panels.total} 个面板点（COST-125-01，quantity_pending；按 config/electrical.yaml 的 type 实数派生），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用`,
     },
     {
       id: 'unpriced-finishing',

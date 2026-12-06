@@ -88,8 +88,20 @@
   face_offset: 0.04
   type: socket
   height: 1.1
-  count: 3
-  note: "水吧取电区（2026-10-17 水吧V2 台面双电器补电位，DEC-2026-10-17-R20；x=7.20 系东脸 0.10m 惯用偏移）：S1 即热饮水机 (7.47,3.64)+EM450 咖啡机 (7.37,4.00) 台面常插 + 1 预留；h1.10 在 0.85 台面上方 0.25m、两电器中间背后（z=3.82），徒手前拉可插拔；2026-12-02 由 z=2.9575 北移至此（原位离两电器 0.68m/1.04m，线横跨台面）；与 ac_panel_dining 同墙（ac_panel 沿位 1.555 / z=2.9125，注记旧写 z=4.10 系重标前墙沿位口径，已作废）；归 ordinary_power_living"
+  count: 2
+  note: "水吧取电区（2026-10-17 水吧V2 台面双电器补电位，DEC-2026-10-17-R20；x=7.20 系东脸 0.10m 惯用偏移）：S1 即热饮水机 (7.47,3.64)+EM450 咖啡机 (7.37,4.00) 台面常插 + 1 预留；h1.10 在 0.85 台面上方 0.25m、两电器中间背后（z=3.82），徒手前拉可插拔；2026-12-02 由 z=2.9575 北移至此（原位离两电器 0.68m/1.04m，线横跨台面）；与 ac_panel_dining 同墙（ac_panel 沿位 1.555 / z=2.9125，注记旧写 z=4.10 系重标前墙沿位口径，已作废）；归 ordinary_power_living；拆成两只：EM450 咖啡机 + 1 预留留本点；S1 即热饮水机（零售页 2100W）分出到 sock_waterbar_s1 单独回路（GB 55038-2025 7.4.4）"
+
+- id: sock_waterbar_s1
+  status: inferred
+  room: living_dining
+  wall: w_gbath_east
+  wall_side: east
+  along: 2.3765
+  face_offset: 0.04
+  type: socket
+  height: 1.1
+  count: 1
+  note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734，靠饮水机 S1 z=3.64 一侧）；零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living"
 
 - id: sock_living_curtain
   room: living_dining
@@ -221,9 +233,9 @@
   along: 3.6
   face_offset: -0.06
   type: socket
-  height: 0.7
+  height: 0.9
   count: 2
-  note: "主卧东南通用备用插座（原梳妆台专用，DEC-2026-09-02-001 解除；服务吸尘器/除湿机/临时落地灯/fallback 吹风机；坐标/高度不变，保留 wall_side west，可见可拔插不被床/帘/家具封死）"
+  note: "主卧东南通用备用插座（原梳妆台专用，DEC-2026-09-02-001 解除；服务吸尘器/除湿机/临时落地灯/fallback 吹风机；坐标/高度不变，保留 wall_side west，可见可拔插不被床/帘/家具封死）；同上，0.70 低于台面"
 
 - id: switch_master_bed_l
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 与 DEC-2026-10-12-R1（壁灯删除后由床头灯承担）
@@ -278,10 +290,10 @@
   along: 3.282   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：南床头柜轴 = mb.bed_180 z 7.40 加 offset +1.155 = 8.555（床未动、轴未动）；沿位 3.057→3.282 保持世界 z 8.512 不变，与 switch_master_bed_l 仍围绕柜轴 8.555 居中
   face_offset: -0.06
   type: socket
-  height: 0.75
+  height: 0.9
   count: 2
   appearance: { style: warm_white_matte_modular, module: five_hole_replaceable_usb_c, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_south_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "方案A 南侧床头插座：z=8.512、h=0.75；与 switch_master_bed_l（z=8.598）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "方案A 南侧床头插座：z=8.512、h=0.75；与 switch_master_bed_l（z=8.598）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
   status: pending
 
   blocker:
@@ -340,12 +352,12 @@
   room: study
   wall: w_mb_east
   wall_side: east
-  along: 3.35
+  along: 3.17
   face_offset: -0.06
   type: socket
   height: 0.7
   count: 1
-  note: "西南次卧床右侧（DEC-017 随床头改西墙）；状态依据：DEC-017 床头插座归入 topology 回路 ordinary_power_parent_child→inferred；随床头西墙为设计值未实测；DEC-2026-10-17-R20 语义改『书桌下设备位（主机/盘位）』——原床头右位锚点已随功能互换消失；sock_parent_bed_l 已删除（删除审计见 DEC-2026-10-17-R20）"
+  note: "西南次卧床右侧（DEC-017 随床头改西墙）；状态依据：DEC-017 床头插座归入 topology 回路 ordinary_power_parent_child→inferred；随床头西墙为设计值未实测；DEC-2026-10-17-R20 语义改『书桌下设备位（主机/盘位）』——原床头右位锚点已随功能互换消失；sock_parent_bed_l 已删除（删除审计见 DEC-2026-10-17-R20）；z=8.58 刚进书房南飘窗投影 0.07m（台面 750 > 插座 0.70）；北移到 z=8.40 台面外"
   status: inferred
 
 - id: switch_parent_door
@@ -390,11 +402,11 @@
   room: study
   wall: w_st_east
   wall_side: west
-  along: 2.05
+  along: 2.136
   face_offset: -0.06
   type: network
   height: 0.3
-  note: "西南次卧网口；状态依据：书房电脑位网口，随 sock_parent_desk 同位→inferred；弱电点位，位置随书桌为设计值未实测；2026-10-26 DEC-2026-10-26-R02：随 sock_parent_desk 同位移至东墙 (7.20,7.60)"
+  note: "西南次卧网口；状态依据：书房电脑位网口，随 sock_parent_desk 同位→inferred；弱电点位，位置随书桌为设计值未实测；2026-10-26 DEC-2026-10-26-R02：随 sock_parent_desk 同位移至东墙 (7.20,7.60)；与 sock_parent_desk 同位时强弱电竖升管重合；东移一模块位 0.086m，保持同墙同高但管中心错开"
   status: inferred
 
 # 客房（原东南次卧，2026-10-05 功能互换：原书房）
@@ -414,11 +426,11 @@
   room: bedroom_se
   wall: w_be_west
   wall_side: east
-  along: 3.08
+  along: 3.166
   face_offset: -0.06
   type: network
   height: 0.3
-  note: "客房网口（原随书桌定西墙，同插座；2026-10-05 功能互换后保留为客房网口，客人可上网）；状态依据：客房网口随 sock_study_desk 同位（2026-10-05 功能互换后保留为客房网口）→inferred；弱电点位，位置随原书桌西墙为设计值未实测"
+  note: "客房网口（原随书桌定西墙，同插座；2026-10-05 功能互换后保留为客房网口，客人可上网）；状态依据：客房网口随 sock_study_desk 同位（2026-10-05 功能互换后保留为客房网口）→inferred；弱电点位，位置随原书桌西墙为设计值未实测；与 sock_study_desk 同位时强弱电竖升管重合；南移一模块位 0.086m，并避开 sock_study_curtain 既有走顶竖升管"
   status: inferred
 
 - id: sock_study_extra
@@ -466,12 +478,12 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 1.47
+  along: 0.95
   face_offset: -0.06
   type: socket
   height: 1.2
   count: 1
-  note: "儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床北端外侧；原东墙位作废。"
+  note: "儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床北端外侧；原东墙位作废。；先北移 0.15m 后复跑仍撞热水管： heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段覆盖 z=1.15–2.60，不是仅 z=0.18 转角；继续北移至 z=0.68，使竖升与末段都在该竖直段以北，避开 route_overlap"
 
 - id: switch_child_bed
   # 2026-12-03 随床头双控迁至西墙，与 sock_child_bed 成组。
@@ -488,25 +500,25 @@
 
 - id: sock_child_desk
   room: bedroom_nw
-  type: floor_socket
-  absolute: true
-  host_intent: "儿童房北墙书桌位地插（北墙为窗带，不能挂墙；供线走吊顶+贴墙下引至地插）"
-  x: 2.95
-  z: 0.00
-  height: 0.02
+  wall: w_mbath_east
+  wall_side: east
+  along: 0.37
+  face_offset: 0.04
+  type: socket
+  height: 1.1
   count: 2
-  note: "儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托；北墙 w_nw_north 为 suppressed 窗带，保持地插。供线自走廊吊顶穿 w_nw_south 进儿童房南墙边吊，沿西墙内脸上行至北墙边吊，再下引至地插（路由 strong-power-child）；旧 (2.90,3.00) 桌位作废。状态依据：ordinary_power_parent_child→inferred。"
+  note: "儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托；北墙 w_nw_north 为 suppressed 窗带，保持地插。供线自走廊吊顶穿 w_nw_south 进儿童房南墙边吊，沿西墙内脸上行至北墙边吊，再下引至地插（路由 strong-power-child）；旧 (2.90,3.00) 桌位作废。状态依据：ordinary_power_parent_child→inferred。；地插 (2.95,0.00) 在儿童房北飘窗台面投影内（进深 1.16、台面 750），会被台面盖住；改西墙墙插 h=1.10（解算 z=0.10），走地线进飘窗投影仅末段"
   status: inferred
 
 - id: net_child
   room: bedroom_nw
+  wall: w_mbath_east
+  wall_side: east
+  along: 0.57
+  face_offset: 0.04
   type: network
-  absolute: true
-  host_intent: "儿童房北墙书桌网口（与 sock_child_desk 同位）"
-  x: 2.95
-  z: 0.00
-  height: 0.02
-  note: "儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00)；弱电不计入强电回路，位置随书桌为设计值未实测。"
+  height: 1.1
+  note: "儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00)；弱电不计入强电回路，位置随书桌为设计值未实测。；同上，网口与书桌插座并排改墙插 h=1.10（解算 z=0.30）；飘窗空腔可穿管待现场核，不成立则两点南移到飘窗以南墙面"
   status: inferred
 
 - id: switch_child
@@ -727,12 +739,12 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 0.72
+  along: 1.02
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C2 消主卫水电同位：旧沿位 0.72 解算 (2.7105,0.45,h0.30)，与 water-master-bath 竖管 (2.7105,z0.45,y0.22–0.80) 空间重合；仅挪电气点位，北移 0.30m 至 (2.7105,0.75,h0.30)，满足 GB 50327-2001 16.3.7 电管与水管平行净距，仍在马桶侧后方；对照 routes.json 的 _plumbing 点，距 toilet_mbath/drain_mbath_toilet 0.30m、距 faucet_mbath_vanity/drain_mbath_vanity 0.70m，均 ≥0.15m；owner=水电交底复核，SKU 坑距变化时重核"
   status: pending
   blocker:
     kind: pending_selection
@@ -761,11 +773,11 @@
   wall: w_mbath_south
   wall_side: north
   along: 2.24
-  face_offset: -0.06
+  face_offset: -0.03
   type: switch
   height: 1.3
   neutral: true
-  note: "主卫干区独立环境灯开关；控制 light_mbath_bay_north / light_mbath_bay_west / light_mbath_bay_corner（含西北转角晾晒区），与浴霸三合一照明分离。位于 d_mbath 门洞东侧、镜柜以南的完整实体墙墩；86mm 面板东缘避镜柜、西缘避门洞，零线预留；湿区等级与智能控制协议待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "主卫干区独立环境灯开关；控制 light_mbath_bay_north / light_mbath_bay_west / light_mbath_bay_corner（含西北转角晾晒区），与浴霸三合一照明分离。位于 d_mbath 门洞东侧、镜柜以南的完整实体墙墩；86mm 面板东缘避镜柜、西缘避门洞，零线预留；湿区等级与智能控制协议待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；2026-12-06 落地新基线：w_mbath_south 墙厚 105mm，face_offset -0.06（按不小于 120mm 墙的口径写）使解算点落到墙线以南 7.5mm（主卧半侧），走线到点必被判穿墙、竖升段落进主卧衣柜 mb.wardrobe_mbath_east 包络；改 -0.03 后解算点在墙线以北 22.5mm（主卫半侧墙身内、距北完成面 27.5mm，留出衣柜包络与管半径的间隙）。面板圈心与 3D/DXF 落位按墙与墙侧派生，不随 face_offset 变"
   blocker:
     kind: site_measurement
     owner: ["业主", "电工", "商家"]
@@ -1115,12 +1127,12 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 1.4725   # 2026-12-03 马桶北移居中：z=2.83，与 gbath.toilet / toilet_gbath 同轴
+  along: 1.6725   # 2026-12-03 马桶北移居中：z=2.83，与 gbath.toilet / toilet_gbath 同轴
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-03 马桶北移居中后，智能盖预留插座随至东墙沿位 1.4725（z=2.83），与给水 toilet_gbath 同轴；带防溅盒。旧 z=3.05/沿位1.6925作废。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 马桶北移居中后，智能盖预留插座随至东墙沿位 1.4725（z=2.83），与给水 toilet_gbath 同轴；带防溅盒。旧 z=3.05/沿位1.6925作废。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C3 消除 mep_endpoint_service_conflict：原沿位 1.4725（z=2.83）与给水 toilet_gbath 完全同位；北移 0.20m 至 z=3.03，满足与角阀横向错开 ≥0.15m 的既定口径，strong-power-gbath 既有路线随端点自动跟随；旧 note 中同轴表述由本句作废"
 
   status: pending
   blocker:
@@ -1674,9 +1686,9 @@
   along: 1.05
   face_offset: -0.06
   type: socket
-  height: 0.7
+  height: 0.9
   count: 1
-  note: "客房床头插座·北侧（2026-10-05 R15 新增；h=0.7 床头高度，挂在 w_east_upper 卧室侧。）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 1.17→1.05，z 7.30→7.42），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "客房床头插座·北侧（2026-10-05 R15 新增；h=0.7 床头高度，挂在 w_east_upper 卧室侧。）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 1.17→1.05，z 7.30→7.42），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在客房南飘窗投影内（z≥7.52，窗台派生 735）；抬到台面上方"
   status: pending
   blocker:
     kind: site_measurement
@@ -1691,9 +1703,9 @@
   along: 0.45
   face_offset: -0.06
   type: socket
-  height: 0.7
+  height: 0.9
   count: 1
-  note: "客房床头插座·南侧（2026-10-05 R15 新增；h=0.7；w_east_upper 剪力墙 inferred，开孔条件 site_pending）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 0.57→0.45，z 7.90→8.02），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "客房床头插座·南侧（2026-10-05 R15 新增；h=0.7；w_east_upper 剪力墙 inferred，开孔条件 site_pending）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 0.57→0.45，z 7.90→8.02），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；同上"
   status: pending
   blocker:
     kind: site_measurement

@@ -171,13 +171,18 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   // 2026-12-04 厨房墙插化后实算：47 = route_overlap 43 + suppressed_wall_crossing 2
   // + unsupported_span 1 + mep_endpoint_service_conflict 1。2026-12-03 的 48 为旧快照，
   // 后续并发布局/路由改动已使 must_fix 回到 48；本轮主卫换位与口袋门未新增 error。
+  // 2026-12-06 走地整改落地（设计档 b2756d1d 重放到 6a69e1ef）：48→20 = route_overlap 19
+  // + suppressed_wall_crossing 1（route_overlap 44→19、suppressed_wall_crossing 2→1、
+  // unsupported_span 1→0、mep_endpoint_service_conflict 1→0）。30 条走地路线 0 error；
+  // 余下 20 条全在基线既有路线（见 round.yaml wiring-floor-20261205 OI-WF-01）。
+  // 设计档曾把本行放宽为 ≤48，落地按「实算钉、不放宽」的口径改回等号。
   // §6 表与治理台账须同步改，否则本测试在表行对账处红。
-  assert.equal(mep.counts.errors, 48, `verify:mep must_fix errors 应为 48，实际 ${mep.counts.errors}`);
+  assert.equal(mep.counts.errors, 20, `verify:mep must_fix errors 应为 20，实际 ${mep.counts.errors}`);
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 
   // ② 文档不写死总数，只写「与实算一致」的语义；一旦有人把总数抄回来，这里立刻炸
-  assert.match(section6, /verify:mep`\s*=\s*\*\*0 error \/ 与实算一致/);
+  assert.match(section6, /verify:mep`\s*=\s*\*\*与实算一致的 error \/ warning 数/);
   assert.match(section6, /verify:electrical`\s*=\s*\*\*0 error \/ 与实算一致/);
   assert.equal(/0 error \/ \d+ warning/.test(section6), false, '§6 不许写死 warning 总数，只许写「与实算一致」');
 
@@ -298,13 +303,21 @@ test('治理台账 review-manifest.json：15 条逐项等于实算，且覆盖�
   for (const code of Object.keys(electrical.counts.byCode)) {
     assert.ok(byCode.has(code), `台账漏登实算电气 code ${code}（count=${electrical.counts.byCode[code]}）`);
   }
-  // 反向：台账不许登记本次没出现的 code
+  // 反向：台账不许登记本次没出现的 code；count=0 的 must_fix 哨兵允许保留。
   for (const entry of dispositions) {
+    if (entry.count === 0) {
+      assert.equal(entry.category, 'must_fix_before_briefing', `零值哨兵 ${entry.code} 必须属 must_fix 桶`);
+      continue;
+    }
     assert.ok(entry.code in mepPerCode || entry.code in electrical.counts.byCode, `台账登记了本次未出现的 code ${entry.code}`);
   }
 
   // ② 逐条：count / category / disposition 合法
   for (const entry of dispositions) {
+    if (entry.count === 0) {
+      assert.equal(entry.category, 'must_fix_before_briefing', `零值哨兵 ${entry.code} 必须属 must_fix 桶`);
+      continue;
+    }
     assert.ok(allowed.includes(entry.disposition), `台账 ${entry.code} 的 disposition ${entry.disposition} 不合法`);
     const expected = entry.code in mepPerCode ? mepPerCode[entry.code] : electrical.counts.byCode[entry.code];
     assert.equal(entry.count, expected, `台账 ${entry.code} 登记 ${entry.count} ≠ 实算 ${expected}`);

@@ -61,8 +61,8 @@ function plumbingProbe(id: string, type: string, along = 1.30, height = 1.15) {
   };
 }
 
-test('现状 118 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
-  assert.equal(electrical.length, 118); // 2026-12-06 并入 feat/reanchor-geometry：集成侧含飘窗补光，点位 106→118
+test('现状 119 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
+  assert.equal(electrical.length, 119); // 2026-12-06 并入 feat/reanchor-geometry：集成侧含飘窗补光，点位 106→118；同日走地整改落地：新增 sock_waterbar_s1，118→119
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);

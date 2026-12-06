@@ -607,14 +607,17 @@ facts:
   # 2026-12-05 迭代 balcony-basin：声明 159→161（water-balcony-basin@w_kit_west 与 water-balcony 同孔 +0，drain-balcony-basin-to-riser@w_balc_south 新孔），孔位 70→71。
   # 2026-12-05 飘窗补光：声明 161→173、孔位 71→72；新增厨房/主卧/主卫照明路由穿墙声明。
   # 2026-12-05 厨房照明并线：删 strong-power-kitchen-east 与另一套厨房 2 条灯线、新增 strong-light-kitchen-soffit，声明 173→171、孔位仍 72。
+  # 2026-12-05 走地整改（2026-12-06 在新基线落地）：低位强弱电 28 条走顶路线的声明随路线删除，走垫层/走顶支线 49 条带来新声明，
+  # 声明 171→160、孔位 72→89（垫层内门洞地面过线与隔墙脚穿孔彼此不重合；走顶专线旧孔多共孔，删掉不减孔位）。
+  # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **171 条声明、落在 72 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **160 条声明、落在 89 个不同孔位**"
     unit: 条
     as_of: 2026-12-05
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*171 条声明、落在 72 个不同孔位\*\*'
+        extract: '合计 \*\*160 条声明、落在 89 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1772,7 +1775,13 @@ contracts:
     # DEC 体系已退役、无新 DEC 编号，授权为业主 2026-12-05 无主灯裁定本身。
     # owner=机电设计；trigger=交房复尺（上飘窗进深实测后前缘移动则重算）/水电交底；
     # reverses_if=飘窗进深、吊顶分区或厨房路线变化时重算路由与登记。
-    registered_conflicts: 49
+    # 2026-12-05 走地整改（2026-12-06 在新基线落地）：49→52（净 +3，双引擎一致：verify:facts 实算 52、
+    # verify:mep survey_dependent 桶 ceiling_clearance_unverified ×52）。低位强弱电改走垫层后，旧走顶路线及其低于完成面的
+    # 下引段随路线删除；新增走顶支线（3 个开关、厨房 5 盏灯、12 个原无走线点位的支线）在吊顶 footprint 内下引到开关/灯具，
+    # 属既有①类「设备端低位接入」；新增走地路线按 floor_branch_candidate 口径退出吊顶完成面比较。
+    # 无路线为消音而改标高；授权为业主 2026-12-05 走地整改放行本身。owner=机电设计；trigger=水电交底；
+    # reverses_if=点位、开关面板或吊顶分区变化时重算。
+    registered_conflicts: 52
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。
@@ -1811,7 +1820,7 @@ contracts:
       exempt_layers: [water_supply, drainage]
       exemption_basis: 'DEC-2026-10-06-R5（原文：git show 8abfbe3b:docs/decisions/13-mep-integration.md#L29「#41 裁定：MEP 分层标高升入降板空腔，保走廊净高 2.50m」配套口径修正）'
       exemption_count_in_current_engine: 20
-      engine_note: '比较范围同为吊顶承载层 6 类；只有 floor_branch / floor_branch_candidate 且 route points 至少有一点落入 y≤0.35m 垫层带的路线退出吊顶面比较。缺少垫层点的误标路线由 verify:mep floor_branch_missing_floor_band 报出，空间起降依托仍由 3D unsupported_span 检查。两引擎共享 ceiling footprint 与 segment 相交算法，R22-v0.5 历史快照双引擎实算49（42 条路线/15 个分区）；R25 按管径及声明保温外包络复核后当前 verify:facts = registered_conflicts = verify:mep ceiling_clearance_unverified = 62（50 条路线/15 个分区）：R22-v0.5-3 纯重力迭代把 condensate-living / condensate-dining 走廊段抬至吊顶腔内（y2.48–2.52，重力口假设 2.52 待厂家 #39），两线 × 走廊/客厅带的 3 处低于完成面 hit 合法消失 −3（52→49）；客卫镜柜背后段仍在（B2a 视觉遮蔽口径，镜柜通高待业主裁定）。上一态 52：R21 厨房尾段竖井落地 −2（54→52）。上一态 54（44 条路线/15 个分区，ceiling_entry_foyer 为新增涉及分区）：DEC-2026-10-17-R20 一减一增——删 strong-ded-fridge/strong-power-parent-child-parentbed-l 两条旧位路线 −1（51→50），同批走线专项 4 条新路线（strong-ded-fridge-living/strong-power-waterbar/strong-power-kitchen-east/strong-power-weakbox）终点即设备点位本身、落吊顶分区边缘，属已登记①类「竖直下引至设备点位的末点」同类残留 +4（50→54）。修正记录见 DEC-2026-10-17-R4：移除有地面点路线的低于吊顶平面误报，并补上此前 facts 点检查漏掉的 strong-power-master × curtain_box_master_south 段内穿越。历史 24 处基线见 DEC-2026-10-06-R5。R04（2026-10-23 DEC-2026-10-23-R04）：ceiling_guest_bath 东界随客卫东墙线 7.10→7.20，其 SE 角点 (7.20,4.30) 与走廊枢纽 bend_corridor 坐标重合，39 条以该枢纽为端点的吊顶承载层路线在起点单点触碰角部（标高 2.55 < B 区完成面 2.65），双引擎实算 62→101（78 条路线/15 个分区）；逐条 diff 核实无一例实体穿越新增东界带，属角点单点触碰登记，量房实测枢纽/角点任一偏移即消解。R01（2026-10-25 DEC-2026-10-25-R01 复核）：strong-light-entry-night-guest-door 自直连段改为中竖墙/东南房西墙墙面带走线（12.77/12.71 面带、0.30m 高），但其墙面带段仍在 ceiling_study_ac / ceiling_living footprint 内且低于完成面（方法仍为 conduit、未走 floor_branch 口径），故该 hit 未消失；双引擎实算仍为 101（与 master 一致），登记数不改。本轮新增的量房桶 +1 来自 w_cent_north 穿孔声明（shear_wall_penetration 10→11），见 guidance §6。R02（2026-10-26 DEC-2026-10-26-R02）：书桌东移，strong-power-study 与 weak-parent 改道东墙、不再南下，两专线各减 1 处低于完成面 hit，双引擎实算 101→99，登记数同步 101→99。'
+      engine_note: '比较范围同为吊顶承载层 6 类；只有 floor_branch / floor_branch_candidate 且 route points 至少有一点落入 y≤0.35m 垫层带的路线退出吊顶面比较。缺少垫层点的误标路线由 verify:mep floor_branch_missing_floor_band 报出，空间起降依托仍由 3D unsupported_span 检查。两引擎共享 ceiling footprint 与 segment 相交算法，R22-v0.5 历史快照双引擎实算49（42 条路线/15 个分区）；R25 按管径及声明保温外包络复核后当前 verify:facts = registered_conflicts = verify:mep ceiling_clearance_unverified = 62（50 条路线/15 个分区）：R22-v0.5-3 纯重力迭代把 condensate-living / condensate-dining 走廊段抬至吊顶腔内（y2.48–2.52，重力口假设 2.52 待厂家 #39），两线 × 走廊/客厅带的 3 处低于完成面 hit 合法消失 −3（52→49）；客卫镜柜背后段仍在（B2a 视觉遮蔽口径，镜柜通高待业主裁定）。上一态 52：R21 厨房尾段竖井落地 −2（54→52）。上一态 54（44 条路线/15 个分区，ceiling_entry_foyer 为新增涉及分区）：DEC-2026-10-17-R20 一减一增——删 strong-ded-fridge/strong-power-parent-child-parentbed-l 两条旧位路线 −1（51→50），同批走线专项 4 条新路线（strong-ded-fridge-living/strong-power-waterbar/strong-power-kitchen-east/strong-power-weakbox）终点即设备点位本身、落吊顶分区边缘，属已登记①类「竖直下引至设备点位的末点」同类残留 +4（50→54）。修正记录见 DEC-2026-10-17-R4：移除有地面点路线的低于吊顶平面误报，并补上此前 facts 点检查漏掉的 strong-power-master × curtain_box_master_south 段内穿越。历史 24 处基线见 DEC-2026-10-06-R5。R04（2026-10-23 DEC-2026-10-23-R04）：ceiling_guest_bath 东界随客卫东墙线 7.10→7.20，其 SE 角点 (7.20,4.30) 与走廊枢纽 bend_corridor 坐标重合，39 条以该枢纽为端点的吊顶承载层路线在起点单点触碰角部（标高 2.55 < B 区完成面 2.65），双引擎实算 62→101（78 条路线/15 个分区）；逐条 diff 核实无一例实体穿越新增东界带，属角点单点触碰登记，量房实测枢纽/角点任一偏移即消解。R01（2026-10-25 DEC-2026-10-25-R01 复核）：strong-light-entry-night-guest-door 自直连段改为中竖墙/东南房西墙墙面带走线（12.77/12.71 面带、0.30m 高），但其墙面带段仍在 ceiling_study_ac / ceiling_living footprint 内且低于完成面（方法仍为 conduit、未走 floor_branch 口径），故该 hit 未消失；双引擎实算仍为 101（与 master 一致），登记数不改。本轮新增的量房桶 +1 来自 w_cent_north 穿孔声明（shear_wall_penetration 10→11），见 guidance §6。R02（2026-10-26 DEC-2026-10-26-R02）：书桌东移，strong-power-study 与 weak-parent 改道东墙、不再南下，两专线各减 1 处低于完成面 hit，双引擎实算 101→99，登记数同步 101→99。2026-12-05 走地整改后当前双引擎实算 45（42 条路线/17 个分区），registered_conflicts 同步 50→45。'
     # ⑦ 修正通道（repair_channel）：本契约抓的既有冲突只能由**设计侧裁定**消解
     # （分层标高升入降板空腔 2.50–3.00m or 调整降板厚度/范围），而此前引擎只告诉人
     # 「不许静默消音」，没告诉人「正当修正长什么样」——于是任何一次几何改动都像消音。

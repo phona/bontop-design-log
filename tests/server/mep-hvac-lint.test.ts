@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
 import { endpointSourcesFromFacts, MepCoordinationSchema, parseMepCoordination, resolveMepRoutes } from '../../shared/mep-hvac-coordination-schema.js';
 import { lintMepCoordination, type MepLintLayoutContext } from '../../shared/mep-hvac-lint.js';
-import type { FurnishingsYaml, ProjectRenderFacts, ResolvedLayout, VertexLayoutYaml } from '../../shared/types.js';
+import type { ElectricalPoint, FurnishingsYaml, PlumbingPoint, ProjectRenderFacts, ResolvedLayout, VertexLayoutYaml } from '../../shared/types.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { parseOverlayFiles } from '../../server/overlay-merge.js';
 import { buildMepBaySillCollisionVolumes } from '../../server/mep-lint-context.js';
@@ -74,6 +74,8 @@ const KNOWN_MUST_FIX_CODES: ReadonlySet<string> = new Set([
   'suppressed_wall_crossing',
   'unsupported_span',
   'mep_endpoint_service_conflict',
+  'route_through_elevator_shaft',
+  'wall_embedded_run',
   'door_opening_collision',
   'route_endpoint_unusable',
   'floor_band_method_mismatch',
@@ -150,6 +152,10 @@ const MUST_FIX_ROUTE_CEILINGS: Readonly<Record<string, number>> = {
   // refrigerant-trunk）+ 本轮新显形登记 8（路由 reason 已逐条写 owner/trigger/reverses_if）。
   unsupported_span: 11,
   mep_endpoint_service_conflict: 2,
+  // C 阶段改线后必须保持 0；重新出现即回归。
+  route_through_elevator_shaft: 0,
+  // H2 后两条剪力墙横槽路线已改走地，规则上限收紧为 0。
+  wall_embedded_run: 0,
   door_opening_collision: 1,
   route_endpoint_unusable: 0,
   floor_band_method_mismatch: 1,
@@ -239,7 +245,7 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（158 条，2026-12-05 飘窗补光；新增路线须显式登记，删除不使测试变红）。
+// 路线 id 登记集（2026-12-06 走地整改在新基线落地后登记全部 177 条里的现存 id；新增路线须显式登记，删除不使测试变红）。
 // 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 // 2026-12-05：新增 water-balcony-basin / drain-balcony-basin-to-riser（阳台东南角小洗手盆的
@@ -279,8 +285,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'refrigerant-dining', 'condensate-dining', 'condensate-living-dining-trunk', 'supply-air-dining',
   'return-air-dining', 'supply-air-living-bottom', 'supply-air-dining-bottom', 'strong-power-parent-child-study-curtain',
   'strong-power-parent-child-childbed', 'strong-power-parent-child-guest-bed-r', 'strong-power-parent-child-guest-bed-l', 'strong-power-parent-child-guest-west',
-  'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north', 'strong-light-bedrooms-master-bed-l',
-  'strong-light-bedrooms-master-door', 'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
+  'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
+  'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
   'strong-light-entry-switch-garden', 'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
@@ -292,6 +298,47 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-master-bay-north', 'strong-light-master-bay-south', 'strong-light-master-bay-corner',
   'strong-light-master-bay-south-east',
   'strong-light-mbath-north', 'strong-light-mbath-west', 'strong-light-mbath-corner',
+  // H2：旧两条主卧走顶联络管改走地，引用同步到新 id。
+  'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
+  // 2026-12-05 走地整改：低位强弱电走垫层 + 12 点位走顶支线（2026-12-06 在新基线落地：
+  // sock_kitchen_east_counter 已随厨房照明并线删除，对应走地路线不再生成）。
+  // 2026-12-06 落地补线：3 个无走线开关与厨房 5 盏只画了首盏的灯（并行会话遗留）。
+  'strong-ded-balcony-dryer-branch',
+  'strong-floor-dishwasher-kitchen-dishwasher', 'strong-floor-kitchen-gbath-robot',
+  'strong-floor-kitchen-kitchen-purifier',
+  'strong-floor-living-gateway', 'strong-floor-living-living-center', 'strong-floor-living-living-tv',
+  'strong-floor-living-living-water', 'strong-floor-living-night-living-mid', 'strong-floor-living-waterbar',
+  'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r', 'strong-floor-master-master-bed-r-head',
+  'strong-floor-oven-kitchen-oven', 'strong-floor-rooms-child-bed', 'strong-floor-rooms-child-desk',
+  'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r', 'strong-floor-rooms-parent-bed-r',
+  'strong-floor-rooms-study-desk', 'strong-floor-rooms-study-extra', 'strong-floor-study-parent-desk',
+  'strong-floor-waterbar-s1-waterbar-s1', 'strong-light-dining-switch', 'strong-light-kitchen-switch',
+  'strong-light-living-east-down-1-branch', 'strong-light-living-switch-corridor',
+  'strong-light-living-switch-entrance', 'strong-light-living-west-down-1-branch',
+  'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch',
+  'strong-power-gbath-vanity-branch', 'strong-power-master-curtain-branch',
+  'strong-light-kitchen-ceiling-2-branch', 'strong-light-kitchen-ceiling-3-branch',
+  'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
+  'strong-light-master-bay-switch-link', 'strong-light-mbath-switch',
+  'strong-power-mbath-toilet-branch', 'weak-floor-child', 'weak-floor-gateway',
+  'weak-floor-living', 'weak-floor-master-spare', 'weak-floor-parent', 'weak-floor-study',
+]);
+// 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
+const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
+  'strong-floor-kitchen-gbath-robot',
+  'strong-floor-kitchen-kitchen-purifier', 'strong-floor-dishwasher-kitchen-dishwasher',
+  'strong-floor-oven-kitchen-oven', 'strong-floor-living-night-living-mid',
+  'strong-floor-living-waterbar', 'strong-floor-living-gateway', 'strong-floor-living-living-tv',
+  'strong-floor-living-living-center', 'strong-floor-living-living-water',
+  'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
+  'strong-floor-master-master-bed-r', 'strong-floor-study-parent-desk',
+  'strong-floor-rooms-study-extra', 'strong-floor-rooms-study-desk',
+  'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r',
+  'strong-floor-rooms-parent-bed-r', 'strong-floor-rooms-child-bed',
+  'strong-floor-rooms-child-desk', 'strong-floor-waterbar-s1-waterbar-s1',
+  'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
+  'weak-floor-gateway', 'weak-floor-living', 'weak-floor-parent',
+  'weak-floor-master-spare', 'weak-floor-child', 'weak-floor-study',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
 const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -338,7 +385,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 58, // 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58
+  ceiling_clearance_unverified: 52, // 2026-12-06 走地整改落地：低位强弱电改走垫层、走顶下引段减少，58→52（前次 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58）
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -346,10 +393,10 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 35,
-  shear_wall_penetration: 5,
+  penetration_door_clearance: 31, // 2026-12-06 走地整改落地：35→31
+  shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
-  shear_wall_parallel_route: 5,
+  shear_wall_parallel_route: 4,
   route_insulation_unverified: 7,
   inline_endpoint_without_point_anchor: 5,
 };
@@ -404,10 +451,10 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 81,
+  route_overlap: 70, // 2026-12-06 走地整改落地：81→70
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
-  route_clearance_unverified: 25,
+  route_clearance_unverified: 21,
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
@@ -416,7 +463,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 37,
+  bay_sill_crossing_declared: 30, // 2026-12-06 走地整改落地：37→30（厨房上飘窗两盏射灯支线新增 2 条已声明穿越；其余随低位点走垫层减少）
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
@@ -498,6 +545,7 @@ test('real MEP configuration lints without false errors and reports warnings str
   const result = lintMepCoordination(config, sources);
   // 规则断言：路线 id 必须是已登记集合的子集（新路线即 fail；删路线不 fail）；lint 不得丢路线。
   assertKnownRouteIds(config.routes, 'real MEP config');
+  for (const id of REQUIRED_FLOOR_ROUTE_IDS) assert.ok(config.routes.some((route) => route.id === id), `缺失既定走地路线 ${id}`);
   assert.equal(result.counts.routes, config.routes.length, 'lint 不得丢路线');
   assert.equal(result.counts.resolvedRoutes, result.counts.routes, '所有路线都必须解析出端点，悬空路线即 fail');
   const buckets = bucketsOf(result);
@@ -953,6 +1001,135 @@ test('penetration closer than 0.15m to a door opening in the same wall is flagge
   assert.equal(brokenOpening.errors.some((i) => i.routeId === 'door-cross' && (i.code === 'penetration_door_clearance' || i.code === 'door_opening_collision')), false);
 });
 
+test('floor-branch door crossings are legal only inside the opening with 0.15m jamb clearance', () => {
+  const context = doorWallContext([{ id: 'd_test', type: 'door', anchor: 'v_a', offset: 1.0, width: 0.9, height: 2.1 }]);
+  const route = (z: number, method = 'floor_branch', height = 0.02, declaredZ = z) => sample({
+    id: 'floor-door-cross', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method,
+    diameter: 0.02, from_height: height, to_height: height,
+    from: { x: 0, z, y: height }, to: { x: 2, z, y: height },
+    penetration: [{ wall: 'w_test', at: { x: 1, z: declaredZ }, height }],
+  });
+  const findings = (result: ReturnType<typeof lintMepCoordination>) => [...result.errors, ...result.warnings]
+    .filter((item) => item.routeId === 'floor-door-cross' && item.code === 'penetration_door_clearance');
+
+  assert.equal(findings(lintMepCoordination(route(0), sources, context)).length, 0, '门洞中心走地不报');
+  assert.equal(findings(lintMepCoordination(route(0.30, 'floor_branch_candidate'), sources, context)).length, 0, '距门框恰好 0.15m 合法');
+  const nearJamb = findings(lintMepCoordination(route(0.31), sources, context));
+  assert.equal(nearJamb.length, 1, '门洞内距门框 0.14m 仍报');
+  assert.equal(nearJamb[0].category, 'must_fix_before_briefing');
+  assert.equal(findings(lintMepCoordination(route(0.50), sources, context)).length, 1, '门洞外贴墙穿孔照旧');
+  assert.equal(findings(lintMepCoordination(route(0.50, 'floor_branch', 0.02, 0.30), sources, context)).length, 1, '手写 at 躲在安全门洞位不能放行真实门垛穿孔');
+  assert.equal(findings(lintMepCoordination(route(0, 'conduit', 2.5), sources, context)).length, 1, '吊顶路线过门洞仍报');
+  assert.equal(findings(lintMepCoordination(route(0, 'floor_branch', 0.36), sources, context)).length, 1, '超过垫层带高度不豁免');
+});
+
+test('only an endpoint-adjacent wall-face riser is exempt from furniture collision', () => {
+  const wall = { id: 'w_wall_socket', x1: 1, z1: -1, x2: 1, z2: 1, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const };
+  const wallPoint: ElectricalPoint = { id: 'wall-socket', room: 'test', type: 'socket', wall: wall.id, wallSide: 'east', along: 1, height: 0.5 };
+  const wallSources = { ...sources, electrical: [wallPoint], pointWalls: pointWallIndexFromElements([wall]) };
+  // 柜体在墙的房间侧，仅面板安装缝附近 5mm 与完成面重叠；不跨墙。
+  const furnitureVolumes = [{ id: 'wall-cabinet', type: 'cabinet', bounds: { minX: 1.05, maxX: 1.66, minY: 0, maxY: 1.5, minZ: -0.2, maxZ: 0.2 } }];
+  const straddlingVolumes = [{ id: 'straddling-cabinet', type: 'cabinet', bounds: { minX: 0.5, maxX: 1.2, minY: 0, maxY: 1.5, minZ: -0.2, maxZ: 0.2 } }];
+  const route = (id: string, from: { x: number; z: number; y: number }, to: string | { x: number; z: number; y: number }) => sample({
+    id, layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: from.y, to_height: 0.5, from, to,
+  });
+  const collision = (id: string, result: ReturnType<typeof lintMepCoordination>) => [...result.errors, ...result.warnings]
+    .find((item) => item.routeId === id && item.code === 'route_furniture_collision');
+
+  const vertical = lintMepCoordination(route('wall-riser', { x: 1.06, z: 0, y: 0.02 }, 'wall-socket'), wallSources, { furnitureVolumes });
+  assert.equal(collision('wall-riser', vertical), undefined, '墙完成面附近的端点竖升不报穿柜');
+  const verticalFrom = lintMepCoordination(sample({
+    id: 'wall-riser-from', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 0.5, to_height: 0.02, from: 'wall-socket', to: { x: 1.06, z: 0, y: 0.02 },
+  }), wallSources, { furnitureVolumes });
+  assert.equal(collision('wall-riser-from', verticalFrom), undefined, 'from 侧墙完成面附近的端点竖升同样不报');
+  const straddling = lintMepCoordination(route('wall-riser-straddling', { x: 1.06, z: 0, y: 0.02 }, 'wall-socket'), wallSources, { furnitureVolumes: straddlingVolumes });
+  assert.ok(collision('wall-riser-straddling', straddling), '柜体跨墙时竖升仍报穿柜');
+  const horizontal = lintMepCoordination(route('wall-horizontal', { x: 1.5, z: 0, y: 0.5 }, 'wall-socket'), wallSources, { furnitureVolumes });
+  assert.ok(collision('wall-horizontal', horizontal), '水平段进柜仍报');
+  const diagonal = lintMepCoordination(route('wall-diagonal', { x: 1.5, z: -0.3, y: 0.5 }, 'wall-socket'), wallSources, { furnitureVolumes });
+  assert.ok(collision('wall-diagonal', diagonal), '斜段进柜仍报');
+
+  const midRoute = lintMepCoordination(sample({
+    id: 'wall-riser-mid', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 2, to_height: 0.5, from: 'wall-socket',
+    via: [{ x: 1.5, z: 0, y: 2 }, { x: 1.5, z: 0, y: 1.6 }, { x: 1.06, z: 0, y: 1.6 }, { x: 1.06, z: 0, y: 0.5 }],
+    to: { x: 0.5, z: 0, y: 0.5 },
+  }), wallSources, { furnitureVolumes });
+  assert.ok(collision('wall-riser-mid', midRoute), '非端点相邻的同平面竖升不享有豁免');
+
+  const absolutePoint: ElectricalPoint = { id: 'absolute-socket', room: 'test', type: 'socket', absolute: true, x: 1.06, z: 0, height: 0.5 };
+  const absoluteSources = { ...wallSources, electrical: [absolutePoint] };
+  const absolute = lintMepCoordination(route('absolute-riser', { x: 1.06, z: 0, y: 0.02 }, 'absolute-socket'), absoluteSources, { furnitureVolumes });
+  assert.ok(collision('absolute-riser', absolute), '同平面绝对点位竖升不享有挂墙豁免');
+
+  const plumbingPoint: PlumbingPoint = { id: 'wall-faucet', room: 'test', type: 'faucet', wall: wall.id, wallSide: 'east', along: 1, height: 0.5 };
+  const plumbingSources = { ...wallSources, electrical: [], plumbing: [plumbingPoint] };
+  const plumbingRiser = lintMepCoordination(sample({
+    id: 'plumbing-wall-riser', layer: 'water_supply', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 0.02, to_height: 0.5, from: { x: 1.06, z: 0, y: 0.02 }, to: 'wall-faucet',
+  }), plumbingSources, { furnitureVolumes });
+  assert.equal(collision('plumbing-wall-riser', plumbingRiser), undefined, '给排水挂墙端点同平面竖升同样不报穿柜');
+});
+
+test('routes entering the elevator shaft error at any height while boundary contact stays clear', () => {
+  const context: MepLintLayoutContext = {
+    layout: {
+      rooms: [{ id: 'elevator_shaft', name: '电梯井', x: 1, z: 0.5, width: 2, depth: 1, height: 2.8, type: 'service', boundary_count: 4 }],
+      walls: [], vertices: [], openEdges: [],
+    },
+  };
+  const route = (id: string, z: number) => sample({
+    id, layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 3, to_height: 3,
+    from: { x: -1, z, y: 3 }, to: { x: 3, z, y: 3 },
+  });
+  const through = lintMepCoordination(route('shaft-through', 0.5), sources, context);
+  const found = through.errors.find((item) => item.code === 'route_through_elevator_shaft' && item.routeId === 'shaft-through');
+  assert.ok(found, '高于房间声明高度的穿井段仍须报 error');
+  assert.equal(found.category, 'must_fix_before_briefing');
+  assert.match(found.message, /segment #1/);
+  const edge = lintMepCoordination(route('shaft-edge', 0), sources, context);
+  assert.equal([...edge.errors, ...edge.warnings].some((item) => item.code === 'route_through_elevator_shaft'), false, '贴井道边不报');
+});
+
+test('wall_embedded_run flags only sub-ceiling horizontal runs inside shear walls', () => {
+  const context = (structure = 'shear', extra: Record<string, unknown> = {}): MepLintLayoutContext => ({
+    layout: {
+      rooms: [], openEdges: [], vertices: [],
+      walls: [{ id: 'w_embed', x1: 1, z1: -1, x2: 1, z2: 1, thickness: 0.2, height: 2.8, structure, ...extra }],
+    } as unknown as ResolvedLayout,
+  });
+  const horizontal = (id: string, y = 0.75) => sample({
+    id, layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.016, from_height: y, to_height: y, from: { x: 1, z: -0.9, y }, to: { x: 1, z: 0.9, y },
+  });
+  const findings = (route: ReturnType<typeof sample>, ctx = context()) => {
+    const result = lintMepCoordination(route, sources, ctx);
+    return [...result.errors, ...result.warnings]
+      .filter((item) => item.code === 'wall_embedded_run' && item.routeId === route.routes[0].id);
+  };
+  const embedded = findings(horizontal('embedded'))[0];
+  assert.ok(embedded, '剪力墙体内、吊顶完成面以下的水平段必须报');
+  assert.equal(embedded.category, 'must_fix_before_briefing');
+  assert.match(embedded.message, /1\.80m.*w_embed.*segment #1/);
+  assert.equal(findings(horizontal('fill', 0.75), context('fill')).length, 0, '填充墙内不报');
+  assert.equal(findings(horizontal('at-finish', 2.5)).length, 0, '等于吊顶完成面不报');
+  assert.equal(findings(horizontal('in-screed', 0.02)).length, 0, '垫层带内不报');
+  assert.equal(findings(horizontal('demolish', 0.75), context('shear', { demolish: true })).length, 0, '待拆墙不报');
+  const vertical = sample({
+    id: 'vertical', layer: 'weak_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 0.75, to_height: 2.2, from: { x: 1, z: 0, y: 0.75 }, to: { x: 1, z: 0, y: 2.2 },
+  });
+  assert.equal(findings(vertical).length, 0, '竖升不报');
+  const crossing = sample({
+    id: 'orthogonal', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 0.75, to_height: 0.75, from: { x: 0, z: 0, y: 0.75 }, to: { x: 2, z: 0, y: 0.75 },
+  });
+  assert.equal(findings(crossing).length, 0, '正交穿墙的墙内长度不足 0.30m，不报');
+});
+
 // ── (d) 与剪力墙长距离并行 ──
 
 test('long parallel runs beside a shear wall are flagged, short ones are not', () => {
@@ -996,6 +1173,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   const result = lintMepCoordination(config, sources, realContext());
   // 规则断言：路线 id 必须是已登记集合的子集（新路线即 fail；删路线不 fail）；lint 不得丢路线。
   assertKnownRouteIds(config.routes, 'realContext harness');
+  for (const id of REQUIRED_FLOOR_ROUTE_IDS) assert.ok(config.routes.some((route) => route.id === id), `缺失既定走地路线 ${id}`);
   assert.equal(result.counts.routes, config.routes.length, 'lint 不得丢路线');
   assert.equal(result.counts.resolvedRoutes, result.counts.routes, '所有路线都必须解析出端点，悬空路线即 fail');
   // 规则断言取代钉死总数 110：本 harness 的 errors 必须全部来自已知待决代码集合；新代码即 fail。
@@ -1135,13 +1313,13 @@ const GUEST_BATH: [number, number, number, number] = [5.6, 2.2, 7.1, 4.3];
 
 test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity on both A and B bands', () => {
   // A 区（完成面 2.50）：四层承载管在吊顶 footprint 内 ≥2.55 且 ≤2.75
-  for (const id of ['strong-main', 'strong-light-child', 'weak-main-living', 'weak-ap', 'refrigerant-master', 'refrigerant-child', 'strong-ac-parent']) {
+  for (const id of ['strong-main', 'strong-light-child', 'weak-ap', 'refrigerant-master', 'refrigerant-child', 'strong-ac-parent']) {
     const pts = viaYsInCeilings(id);
     assert.ok(pts.length > 0, `${id} 应有 via 点落在吊顶 footprint 内`);
     for (const p of pts) assert.ok(p.y >= 2.55 && p.y <= 2.75, `${id} 在 ${p.zone} 内应为 2.55–2.75（A 区），实际 ${p.y}`);
   }
   // 走廊服务带参考梁底 2.65 → 带内 ≤2.60；主干必经 bend_corridor (7.2,4.3) 与 z=4.6 轴线
-  for (const id of ['strong-main', 'strong-ac-living', 'weak-master', 'refrigerant-master']) {
+  for (const id of ['strong-main', 'strong-ac-living', 'refrigerant-master']) {
     const spine = viaPointsOf(id).filter((v) => v.x >= 6.9 && v.x <= 7.5 && v.z >= 3.6 && v.z <= 8).map((v) => v.y as number);
     assert.ok(spine.length > 0, `${id} 应有点落在走廊服务带梁带内`);
     for (const y of spine) assert.ok(y <= 2.60, `${id} 在走廊服务带梁带内应 ≤2.60（参考梁底 2.65 − 0.05）`);
@@ -1342,14 +1520,18 @@ test('declared pipe stands support an exposed refrigerant run; invalid stations 
 });
 
 test('cabinet clamp stations support fixed-socket drops; removing them fails closed', () => {
-  const route = config.routes.find((item) => item.id === 'strong-ded-dishwasher');
-  assert.ok(route);
-  const context = { ...realContext(), furnitureVolumes: buildMepFurnitureCollisionVolumes() };
-  const supported = lintMepCoordination(config, sources, context);
+  const route = {
+    id: 'cabinet-drop', layer: 'strong_power', status: 'inferred', source_status: 'proposed',
+    method: 'conduit', diameter: 0.02, from_height: 2.55, to_height: 2.55,
+    from: { x: 8, z: 7, y: 2.55 }, to: { x: 11, z: 7, y: 2.55 },
+    supports: [0.15, 0.45, 0.75, 1.05, 1.35, 1.65, 1.95, 2.25, 2.55, 2.85].map((at_m) => ({
+      segment: 0, at_m, kind: 'cabinet_clamp', vibration_isolated: true, protective_sleeve: true, note: '合成柜侧管卡',
+    })),
+  };
+  const supported = lintMepCoordination(sample(route), sources, supportContext([FAR_WALL]));
   assert.equal([...supported.errors, ...supported.warnings].some((issue) => issue.routeId === route.id && issue.code === 'unsupported_span'), false,
     '柜侧阻燃线槽管卡应把竖降段打断为有依托区间');
-  const bareConfig = { ...config, routes: config.routes.map((item) => item.id === route.id ? { ...item, supports: [] } : item) };
-  const bare = lintMepCoordination(bareConfig, sources, context);
+  const bare = lintMepCoordination(sample({ ...route, supports: [] }), sources, supportContext([FAR_WALL]));
   assert.ok([...bare.errors, ...bare.warnings].some((issue) => issue.routeId === route.id && issue.code === 'unsupported_span'),
     '删掉柜侧管卡声明后必须重新报飞线');
 });

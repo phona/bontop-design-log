@@ -1,6 +1,6 @@
 import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { tangentArc } from './arc.js';
-import { resolvePointPlacementInWalls, pointPlacementIndex } from './point-placement.js';
+import { resolvePointPlacementInWalls, pointPlacementIndex, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacementWall } from './point-placement.js';
 import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 import {
   isMepPhysicalRoute,
@@ -51,6 +51,22 @@ export interface MepFurnitureCollisionVolume {
   bounds: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
 }
 
+/** 挂墙端点竖升只可豁免墙完成面/薄板安装缝附近的体积；深穿柜或柜体跨墙不豁免。 */
+function wallRiserAtVolumeFace(placement: PointPlacementWall, volume: MepFurnitureCollisionVolume): boolean {
+  const tolerance = POINT_WALL_GAP + POINT_FIXTURE_HALF_THICKNESS;
+  if (Math.abs(placement.offsetFromCenterline - placement.wallFaceDistance) > tolerance + 1e-9) return false;
+  const { datum, normal } = placement;
+  const projections = [
+    { x: volume.bounds.minX, z: volume.bounds.minZ },
+    { x: volume.bounds.minX, z: volume.bounds.maxZ },
+    { x: volume.bounds.maxX, z: volume.bounds.minZ },
+    { x: volume.bounds.maxX, z: volume.bounds.maxZ },
+  ].map((point) => (point.x - datum.x) * normal.x + (point.z - datum.z) * normal.z);
+  const nearFace = Math.min(...projections);
+  return nearFace >= placement.wallFaceDistance - tolerance - 1e-9
+    && placement.offsetFromCenterline <= nearFace + tolerance + 1e-9;
+}
+
 export interface MepLintLayoutContext {
   layout?: ResolvedLayout;
   ceiling?: CeilingZone[];
@@ -92,6 +108,9 @@ const ISSUE_CATEGORY: Record<string, MepLintCategory> = {
   gravity_slope_below_design_target: 'must_fix_before_briefing',
   route_not_orthogonal: 'must_fix_before_briefing',
   penetration_door_clearance: 'must_fix_before_briefing',
+  route_through_elevator_shaft: 'must_fix_before_briefing',
+  // H：剪力墙体内、吊顶完成面以下的水平段 = 横槽；垫层带与吊顶空腔画法不在此规则内。
+  wall_embedded_run: 'must_fix_before_briefing',
   // DEC-2026-10-17-R14：剪力墙并行与同族 shear_wall_penetration 同桶——message 本身就是
   // 「交底前复核套管/开槽策略」，墙面结构多为 inferred，量房实测后复判；诊断用例
   // （mep-hvac-lint.test.ts「long parallel runs beside a shear wall」）早已断言 warning 语义。
@@ -175,12 +194,21 @@ function endpointBindPool(route: MepRoute, sources: MepEndpointSources): Array<{
   });
 }
 
+/** 点位解算结果（单一解算入口，见 endpointBindPool 注释）。 */
+function pointPlacement(point: ElectricalPoint | PlumbingPoint, sources: MepEndpointSources) {
+  const siblings = pointPlacementIndex([...sources.electrical, ...sources.plumbing]);
+  return resolvePointPlacementInWalls(point, sources.pointWalls, sources.mountHosts, siblings).placement;
+}
 /** 点位平面坐标（单一解算入口，见 endpointBindPool 注释）。 */
 function pointPlan(point: ElectricalPoint | PlumbingPoint, sources: MepEndpointSources): { x: number; z: number } | undefined {
-  const siblings = pointPlacementIndex([...sources.electrical, ...sources.plumbing]);
-  const { placement } = resolvePointPlacementInWalls(point, sources.pointWalls, sources.mountHosts, siblings);
+  const placement = pointPlacement(point, sources);
   if (placement) return { x: placement.x, z: placement.z };
   return typeof point.x === 'number' && typeof point.z === 'number' ? { x: point.x, z: point.z } : undefined;
+}
+/** 只认真正沿墙解算的点位；绝对/挂载点位不得获得竖升穿柜豁免。 */
+function wallPointPlacement(point: ElectricalPoint | PlumbingPoint, sources: MepEndpointSources): PointPlacementWall | undefined {
+  const placement = pointPlacement(point, sources);
+  return placement?.kind === 'wall' ? placement : undefined;
 }
 function categoryOf(code: string): MepLintCategory { return ISSUE_CATEGORY[code] ?? DEFAULT_CATEGORY; }
 function emptyCategoryBuckets(): MepLintCategorySummary {
@@ -402,6 +430,15 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
     if (!arc || distance(entry, exit) > 1e-9) outline.push(exit);
   }
   return outline.length >= 3 ? outline : undefined;
+}
+
+/** Resolved room outline: non-rectangular rooms carry points; rectangular rooms carry their bounds. */
+function roomFootprint(room: ResolvedLayout['rooms'][number]): FootprintPoint[] | undefined {
+  if (room.points && room.points.length >= 3) return room.points.map(({ x, z }) => ({ x, z }));
+  if (!(room.width > 0) || !(room.depth > 0)) return undefined;
+  const x1 = room.x - room.width / 2, x2 = room.x + room.width / 2;
+  const z1 = room.z - room.depth / 2, z2 = room.z + room.depth / 2;
+  return [{ x: x1, z: z1 }, { x: x2, z: z1 }, { x: x2, z: z2 }, { x: x1, z: z2 }];
 }
 
 function pointOnSegment(point: FootprintPoint, a: FootprintPoint, b: FootprintPoint): boolean {
@@ -1262,6 +1299,21 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       for (const chord of wallSegments(wall)) supportWallChords.push({ x1: chord.x1, z1: chord.z1, x2: chord.x2, z2: chord.z2, axis, height: wall.height, openings });
     }
   }
+  // 电梯井是全高禁入区：只看路线平面投影是否进入房间严格内部，贴边不算穿越，高度不豁免。
+  const elevatorShaftFootprints = (context.layout?.rooms ?? [])
+    .filter((room) => room.id === 'elevator_shaft')
+    .map(roomFootprint)
+    .filter((outline): outline is FootprintPoint[] => outline !== undefined);
+  // H：只判强/弱电。水、暖本轮不纳入；走顶段在吊顶完成面以上贴墙线绘制是画法，不报。
+  const embeddedRunLayers = new Set(['strong_power', 'weak_power']);
+  const embeddedRoomHeights = new Map((context.layout?.rooms ?? []).map((room) => [room.id, room.height]));
+  const embeddedCeilingSurfaces = ceiling
+    .filter((zone) => isSolidCeilingZone(zone))
+    .map((zone) => ceilingSurfaceY(zone, embeddedRoomHeights.get(zone.room) ?? 2.8))
+    .filter((surface): surface is number => surface !== undefined);
+  const embeddedRunCeilingY = embeddedCeilingSurfaces.length > 0 ? Math.min(...embeddedCeilingSurfaces) : 2.5;
+  const embeddedRunWalls = (context.layout?.walls ?? []).filter((wall) =>
+    wall.structure === 'shear' && !wall.demolish && !suppressed.has(wall.id));
 
   for (const item of resolved.routes) {
     const { route, from, to } = item;
@@ -1280,6 +1332,51 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     const points = item.points;
     const supportStations = points.length > 0 ? mepRouteSupportPoints(route, points) : [];
     const isRequirementLike = route.source_status === 'design_requirement' || route.route_kind === 'requirement' || route.route_kind === 'candidate';
+    const isFloorBranch = route.method === 'floor_branch' || route.method === 'floor_branch_candidate';
+    if (points.length >= 2) {
+      for (const outline of elevatorShaftFootprints) {
+        const segment = points.findIndex((point, index) => index > 0 && segmentInteriorIntervals(points[index - 1], point, outline).length > 0);
+        if (segment < 0) continue;
+        add(result, issue('error', 'route_through_elevator_shaft', `Route ${route.id} enters elevator_shaft on segment #${segment}; elevator shafts are forbidden to all MEP routes at any height`, route.id));
+        break;
+      }
+      // H：剪力墙体内、吊顶完成面以下的水平累积段 = 横槽。沿墙采样步长 ≤0.02m；
+      // 正交穿墙夹角 90°，不进 ≤30° 判定；竖段、垫层带、完成面以上均不报。
+      if (embeddedRunLayers.has(route.layer)) {
+        for (let index = 1; index < points.length; index += 1) {
+          const a = points[index - 1], b = points[index];
+          const dx = b.x - a.x, dz = b.z - a.z;
+          const length = Math.hypot(dx, dz);
+          const aY = a.y, bY = b.y;
+          if (aY === undefined || bY === undefined || Math.abs(bY - aY) >= 1e-6 || length === 0) continue;
+          const y = aY;
+          if (!(y > SUPPORT_FLOOR_BAND_MAX && y < embeddedRunCeilingY)) continue;
+          for (const wall of embeddedRunWalls) {
+            if (wall.thickness === undefined) continue;
+            for (const chord of wallSegments(wall)) {
+              const wx = chord.x2 - chord.x1, wz = chord.z2 - chord.z1;
+              const wallLength = Math.hypot(wx, wz);
+              if (wallLength === 0) continue;
+              const cosine = Math.abs((dx * wx + dz * wz) / (length * wallLength));
+              if (cosine < Math.cos(Math.PI / 6)) continue;
+              const steps = Math.max(1, Math.ceil(length / 0.02));
+              let embedded = 0;
+              for (let step = 0; step < steps; step += 1) {
+                const t = (step + 0.5) / steps;
+                const x = a.x + dx * t, z = a.z + dz * t;
+                const along = (x - chord.x1) * wx + (z - chord.z1) * wz;
+                if (along < -1e-6 || along > wallLength * wallLength + 1e-6) continue;
+                const perpendicular = Math.abs(wx * (z - chord.z1) - wz * (x - chord.x1)) / wallLength;
+                if (perpendicular <= wall.thickness / 2 + 1e-6) embedded += length / steps;
+              }
+              if (embedded > 0.30 + 1e-9) {
+                add(result, issue('error', 'wall_embedded_run', `Route ${route.id} runs ${embedded.toFixed(2)}m horizontally inside shear wall ${wall.id} on segment #${index} at y=${y.toFixed(2)}m; embedded horizontal runs below the ceiling finish are forbidden`, route.id));
+              }
+            }
+          }
+        }
+      }
+    }
     // 柜侧固定插座的宿主柜体是合法依托：管线进入宿主柜内接到固定插座不算穿柜，
     // 竖降也不应按“开放空间飞线”报错；其它家具/电器仍逐段检查。
     const attachedFurnitureIds = new Set<string>();
@@ -1328,7 +1425,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         }
       }
     }
-    if (context.layout && route.method !== 'floor_branch' && route.method !== 'floor_branch_candidate'
+    if (context.layout && !isFloorBranch
       && route.layer !== 'water_supply' && route.layer !== 'drainage' && points.length >= 2) {
       const fallbackY = config.layers[route.layer]?.height ?? 0;
       for (const wall of context.layout.walls) for (const span of doorSpans(wall, context.layout.vertices)) {
@@ -1565,16 +1662,30 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       const penetrations = penetrationsOf(route);
       // (c) 穿点与同墙门洞净距：门垛 <0.15m 的穿孔现场做不出套管/盒，交底前必须清。
       // S3 起 at 可省略（唯一 strict/vertex 交点可派生，shared/mep-hvac-lint.ts 派生器）：
-      // 声明 at 优先，缺省用派生点——两者恒等（测试钉 ≤1e-9），净距告警集合不变。
+      // 声明 at 优先用于既有声明诊断；A1 豁免必须用真实派生交点，不能信任手写 at。
       const wallsById = new Map(context.layout.walls.map((wall) => [wall.id, wall]));
       for (const declared of penetrations) {
         if (!declared.wall) continue;
         const wall = wallsById.get(declared.wall);
         if (!wall) continue;
-        const at = declared.at ?? penetrationDerivedAtOf(points, wall);
+        const derivedAt = penetrationDerivedAtOf(points, wall);
+        const at = declared.at ?? derivedAt;
         if (!at) continue;
         const spans = doorSpans(wall, context.layout.vertices);
         if (!spans.length) continue; // 没有可解析门洞数据 → 静默跳过，不报错也不误报
+        // A1：垫层走线从门洞下过墙时，只要真实交点距两侧门框均 ≥0.15m，就不是墙垛穿孔。
+        // 豁免只认唯一 strict/vertex 交点，不能用手写 at 冒充；多交点/无唯一交点时 fail-closed。
+        const clearFloorDoorCrossing = isFloorBranch
+          && declared.height !== undefined
+          && declared.height <= SUPPORT_FLOOR_BAND_MAX
+          && derivedAt !== undefined
+          && spans.some((span) => {
+            const position = alongValue(derivedAt, span.axis);
+            return position >= span.from - 1e-9 && position <= span.to + 1e-9
+              && position - span.from >= DOOR_CLEARANCE_MIN - 1e-9
+              && span.to - position >= DOOR_CLEARANCE_MIN - 1e-9;
+          });
+        if (clearFloorDoorCrossing) continue;
         const nearest = spans.map((span) => ({ span, clearance: doorClearance(at, span) })).sort((a, b) => a.clearance - b.clearance)[0];
         if (nearest.clearance >= DOOR_CLEARANCE_MIN) continue;
         const span = nearest.span;
@@ -1681,7 +1792,6 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         }
       }
     }
-    const isFloorBranch = route.method === 'floor_branch' || route.method === 'floor_branch_candidate';
     if (CEILING_CARRIED_LAYERS.has(route.layer) && !isFloorBranch) {
       const layerHeight = layer?.height ?? 0;
       const floorRun = points.slice(1).findIndex((point, index) => {
@@ -1711,6 +1821,16 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
     if (context.furnitureVolumes?.length && points.length >= 2) {
       const radius = routeEnvelopeRadius(route);
       const collisions = new Map<string, number>();
+      // A2：挂墙点位的解算平面点本就在墙带/柜体包络内；只有端点相邻、位于墙完成面附近，
+      // 且柜体不跨墙/不把点位深埋在内的同平面竖升段享此豁免。电气与给排水端点同口径。
+      const endpointPoints = [...sources.electrical, ...sources.plumbing];
+      const wallEndpoints = (['from', 'to'] as const).flatMap((side) => {
+        const endpoint = route[side];
+        if (typeof endpoint !== 'string') return [];
+        const point = endpointPoints.find((candidate) => candidate.id === endpoint);
+        const placement = point ? wallPointPlacement(point, sources) : undefined;
+        return point && placement ? [{ side, point, placement }] : [];
+      });
       for (const volume of context.furnitureVolumes) {
         if (attachedFurnitureIds.has(volume.id)) continue;
         let insideRun = 0;
@@ -1722,6 +1842,16 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
           const lowServiceRun = (isFloorBranch || route.layer === 'water_supply' || route.layer === 'drainage')
             && aY <= SUPPORT_FLOOR_BAND_MAX && bY <= SUPPORT_FLOOR_BAND_MAX;
           if (lowServiceRun) continue;
+          const adjacentWallRiser = pointEqual(a, b) && Math.abs(aY - bY) > 1e-9
+            && wallEndpoints.some(({ side, point, placement }) => {
+              const atEndpoint = side === 'from'
+                ? index === 1 && pointEqual(a, placement)
+                : index === points.length - 1 && pointEqual(b, placement);
+              return atEndpoint
+                && (!volume.room || volume.room === point.room)
+                && wallRiserAtVolumeFace(placement, volume);
+            });
+          if (adjacentWallRiser) continue;
           // 2026-10-26 DEC-2026-10-26-R02：沿柜体面敷设的管段不计入“在柜内”长度——面贴合 ≠ 穿入（与
           // verify-furniture 面接不计重叠同口径）。线型模型中墙为线、柜贴线建模，墙内管（如 w_mb_east
           // 墙内联络管沿墙线 x=4.20 走）中心线恒等于柜面时，管在墙内、柜在室内，墙体隔开两者，并非
