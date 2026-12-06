@@ -198,6 +198,12 @@ export interface MepTakeoff {
     unroutedPoints: Array<{ id: string; room: string; type: string; circuit?: string }>;
     /** 已画线路由里端点不是电气点位的（主干/内联坐标），单独显形，不摊到任何房间。 */
     unassignedRouteM: number;
+    /**
+     * 无线控制面板（点位 `wireless: true`，2026-12-06 起）：底盒不穿线，既不算已路由也不算缺走线，
+     * 单列显形；不进底盒与管线量。它若是某条路线的端点，wirelessWired 变体显形（声明与走线矛盾）。
+     */
+    wirelessPoints: Array<{ id: string; room: string; type: string }>;
+    wirelessWired: string[];
   };
   /** 按回路统计导线：哪条回路吃了多少管、多少线。 */
   byCircuit: Array<{ circuitId: string; purpose: string; wireSize: string; conduitM: number; cores: number; wireM: number }>;
@@ -1066,6 +1072,9 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   const strongPaths: Array<Array<{ x: number; z: number }>> = [];
   const byRoom: Record<string, { points: number; routed: number; unrouted: number; drawnRouteM: number }> = {};
   const unroutedPoints: Array<{ id: string; room: string; type: string; circuit?: string }> = [];
+  // 无线控制面板（`wireless: true`）：不穿线是声明不是缺口，单列显形（2026-12-06 主卫浴霸米家无线面板起）。
+  const wirelessPoints: Array<{ id: string; room: string; type: string }> = [];
+  const wirelessWired: string[] = [];
   const roomOf = (id: string): string | undefined => elecById.get(id)?.room;
   const bumpRoom = (room: string, field: 'points' | 'routed' | 'unrouted' | 'drawnRouteM', value = 1): void => {
     byRoom[room] ??= { points: 0, routed: 0, unrouted: 0, drawnRouteM: 0 };
@@ -1323,6 +1332,14 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
     if (nonMepPointIds.has(point.id)) return; // 燃气表/烟道/增压泵预留：已在 excluded 显形，不进水电量
     if (kind === 'plumbing' && NON_MEP_PLUMBING_TYPES.has(point.type)) return;
     if (kind === 'electrical' && isDeferredElectricalPoint(point as ElectricalPoint)) return;
+    if (kind === 'electrical' && (point as ElectricalPoint).wireless) {
+      // 无线面板不进已路由/未路由两本账：进「未路由」会被当成缺走线永远告警，进「已路由」又会凭空
+      // 多出一个底盒。它若是某条已画路线的端点，说明声明与走线互相矛盾，单独点名。
+      const room = (typeof point.room === 'string' ? point.room : undefined) ?? 'unknown';
+      wirelessPoints.push({ id: point.id, room, type: point.type });
+      if (drawnPointIds.has(point.id)) wirelessWired.push(point.id);
+      return;
+    }
     const type = point.type;
     allowanceByType[type] ??= { total: 0, routed: 0, unrouted: 0 };
     allowanceByType[type].total += 1;
@@ -1567,7 +1584,8 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   for (const bucket of drainage.values()) bucket.meters *= pipeLoss;
 
   // ---------- 5. 设备量 ----------
-  const boxes = electrical.filter((point) => BOX_TYPES.has(point.type) && !isDeferredElectricalPoint(point)).length;
+  // 无线控制面板底盒不穿线，不计底盒（2026-12-06）。
+  const boxes = electrical.filter((point) => BOX_TYPES.has(point.type) && !isDeferredElectricalPoint(point) && !point.wireless).length;
   // 漏保判定只认 breaker 声明。**缺 breaker 即抛错**（2026-10-14 阶段 4）：
   // 旧代码 `/漏保/.test(circuit.breaker ?? '')` 把「没声明保护电器」当成「没有漏保」，
   // 于是漏电断路器数量静默少算、GB 55038 7.4.3-1 的合规结论建立在漏数上。
@@ -1649,6 +1667,8 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
       byRoom,
       unassignedRouteM,
       unroutedPoints,
+      wirelessPoints,
+      wirelessWired,
     },
     byCircuit: circuits.map((circuit) => {
       const bucket = [...buckets.values()].find((item) => item.circuits.includes(circuit.id));

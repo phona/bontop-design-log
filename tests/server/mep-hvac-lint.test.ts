@@ -463,7 +463,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 30, // 2026-12-06 走地整改落地：37→30（厨房上飘窗两盏射灯支线新增 2 条已声明穿越；其余随低位点走垫层减少）
+  bay_sill_crossing_declared: 32, // 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引，新增 2 处已声明穿越，30→32；2026-12-06 走地整改落地：37→30（厨房上飘窗两盏射灯支线新增 2 条已声明穿越；其余随低位点走垫层减少）
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。

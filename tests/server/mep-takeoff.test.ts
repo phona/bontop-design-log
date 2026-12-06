@@ -313,12 +313,16 @@ test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   }
 });
 
-test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施已排除）', () => {
+test('覆盖度契约：routed + unrouted + wireless 与点位数对齐（非水电设施已排除）', () => {
   const nonMep = new Set((rules.non_mep_items ?? []).map((item) => item.id));
   const deferred = (point: Record<string, unknown>) => point.position_status === 'pending' && point.status === 'pending';
   const electricalCount = electrical.filter((point) => !nonMep.has(String(point.id)) && !deferred(point)).length;
   const plumbingCount = plumbing.filter((point) => !nonMep.has(String(point.id))).length;
-  assert.equal(takeoff.coverage.routedPointIds.length + takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount);
+  // 2026-12-06 起三个分区：无线控制面板（wireless: true）底盒不穿线，单列 wirelessPoints，不进已路由/未路由两本账。
+  assert.equal(takeoff.coverage.routedPointIds.length + takeoff.coverage.unroutedPointIds.length + takeoff.coverage.wirelessPoints.length, electricalCount + plumbingCount);
+  assert.deepEqual(takeoff.coverage.wirelessPoints.map((point) => point.id), ['switch_mbath_batheheater']); // 2026-12-06 主卫浴霸无线米家面板
+  assert.deepEqual(takeoff.coverage.wirelessWired, [], '无线面板不得是任何已画路线的端点');
+  assert.ok(!takeoff.coverage.routedPointIds.includes('switch_mbath_batheheater') && !takeoff.coverage.unroutedPointIds.includes('switch_mbath_batheheater'), '无线面板既不算已路由、也不算缺走线');
   // 只有 status 与 position_status 均 pending 的点位不进入可报价基线（当前仅儿童房空调插座）。
   // 2026-10-07 声明式补客客厅 ordinary_power_living 十条路由后，已画线点位 57 → 67；R15 删除 NP-4b 后 98→97；
   // DEC-2026-10-08-W01 给排水 15 条路线端点由内联坐标改绑点位 id + 新增 2 条路线，97→103。
@@ -344,7 +348,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   assert.equal(takeoff.coverage.byType.pump_reserve, undefined, 'pump_reserve 是预留包络，不进覆盖度/算量');
   assert.ok(!takeoff.coverage.routedPointIds.includes('pump_booster_reserve'));
   assert.ok(!takeoff.coverage.unroutedPointIds.includes('pump_booster_reserve'));
-  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - takeoff.coverage.routedPointIds.length);
+  assert.equal(takeoff.coverage.unroutedPointIds.length, electricalCount + plumbingCount - takeoff.coverage.routedPointIds.length - takeoff.coverage.wirelessPoints.length); // 2026-12-06 起再扣无线面板
   // 未路由点位逐条显形，不进采购量
   assert.equal(takeoff.coverage.unroutedPoints.length, takeoff.coverage.unroutedPointIds.length);
 });
