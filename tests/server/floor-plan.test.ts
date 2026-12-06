@@ -72,6 +72,23 @@ test('单扇口袋门画门扇与 U 形套板，不画铰链开启弧', () => {
   assert.equal(linesOf(result.primitives, 'sliding').length, 3);
 });
 
+test('多联动推拉门画当前态扇页、干区框带与东叠栈体', () => {
+  const { walls, rooms } = boxHouse();
+  const door: SceneElement = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'room_test',
+    line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
+    start_wall: { wall: 'w_west', wall_side: 'east' },
+    end_wall: { wall: 'w_east', wall_side: 'west' },
+    panels: 3, height: 2.1, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  };
+  const result = buildFloorPlan({ walls, rooms, sceneElements: [door] });
+  assert.deepEqual(result.errors, []);
+  assert.equal(linesOf(result.primitives, 'sliding').length, 11);
+  assert.ok(result.primitives.some((primitive) => primitive.kind === 'text' && primitive.layer === 'sliding' && primitive.text.includes('三联动 开 东叠')));
+  const stackLines = linesOf(result.primitives, 'sliding').filter((line) => Math.abs(Math.min(line.x1, line.x2) - 2726.667) < 1e-6 && Math.abs(Math.max(line.x1, line.x2) - 4060) < 1e-6);
+  assert.equal(stackLines.length, 5, '三扇东叠线 + 栈体上下边');
+});
+
 test('洞口处墙线断开：门洞范围内没有任何墙线段', () => {
   const { walls, rooms } = boxHouse();
   const result = buildFloorPlan({ walls, sceneElements: [], rooms });

@@ -33,7 +33,7 @@ import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, res
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { BudgetCalculator, loadMasonryTakeoff } from '../../../server/budget-calculator.js';
-import { activeMasonryCard, loadMasonryQuotes, pipeBoxCosts } from '../../../server/masonry-quotes.js';
+import { activeMasonryCard, loadMasonryQuotes, nicheCosts, pipeBoxCosts } from '../../../server/masonry-quotes.js';
 import { loadModelPackageLinks } from '../../../server/model-package-links.js';
 import { ALL_MODEL_TARGET } from '../../../shared/package-objects.js';
 import { loadOverlayDoc } from '../../../server/overlay-merge.js';
@@ -221,6 +221,10 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     },
     activeMasonryCard(loadMasonryQuotes()),
   );
+  const nichePrices = nicheCosts(
+    { singleCount: takeoff.nicheSingleCount, doubleCount: takeoff.nicheDoubleCount },
+    activeMasonryCard(loadMasonryQuotes()),
+  );
 
   // ② 真实预算快照的逐 topic 计价量。方案取当前选型（floor/wall/paint/hvac/cabinet/countertop），
   //    与 tests/server/budget-calculator.test.ts 的基线方案一致——换选型只换单价，不换量。
@@ -305,6 +309,8 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
       pipeBoxMortarCum: takeoff.pipeBoxMortarCum,
       pipeBoxLaborCny: pipeBoxPrices.laborCny,
       pipeBoxMaterialCny: pipeBoxPrices.materialCny,
+      nicheCount: takeoff.nicheCount,
+      nicheLaborCny: nichePrices.laborCny,
       wallRegionCount: takeoff.regions.filter((region) => region.kind === 'wall').length,
       sillRegionCount: takeoff.regions.filter((region) => region.kind === 'sill').length,
       dryFloorSqm: takeoff.dryFloorSqm,

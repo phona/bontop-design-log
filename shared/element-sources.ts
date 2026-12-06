@@ -7,6 +7,7 @@ import {
   parseElectricalPoints,
   parsePlumbingPoints,
   parseProjectHvacFacts,
+  multiPanelSlidingDoorBlockerRequired,
   pipeBoxBlockerRequired,
 } from './project-render-facts-schema.js';
 import { SOURCES, sourceFile } from './envelope-sources.js';
@@ -228,26 +229,27 @@ export function collectElements(): ElementInput[] {
   for (const entry of overlayDoc.elements) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
     const record = entry as Record<string, unknown>;
-    if (record.type !== 'pipe_box') continue;
+    if (record.type !== 'pipe_box' && record.type !== 'multi_panel_sliding_door_run') continue;
     const id = record.id;
-    if (typeof id !== 'string' || !id) throw new Error(`${openingsFile} 的 pipe_box 缺 id`);
+    if (typeof id !== 'string' || !id) throw new Error(`${openingsFile} 的 ${String(record.type)} 缺 id`);
     const status = typeof record.status === 'string' ? record.status : undefined;
     if (
       status !== undefined &&
       !['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared'].includes(status)
     ) {
-      throw new Error(`${openingsFile} 的 pipe_box ${id} status 非法：${status}`);
+      throw new Error(`${openingsFile} 的 ${String(record.type)} ${id} status 非法：${status}`);
     }
     const blocker = record.blocker === undefined ? undefined : ComponentBlockerSchema.parse(record.blocker);
-    if (pipeBoxBlockerRequired(status) && blocker === undefined) {
+    const blockerRequired = record.type === 'pipe_box' ? pipeBoxBlockerRequired(status) : multiPanelSlidingDoorBlockerRequired(status);
+    if (blockerRequired && blocker === undefined) {
       throw new Error(
-        `${openingsFile} 的 pipe_box ${id}（status=${status ?? '缺省'}）未声明 blocker：未确认的盒必须说清卡在谁/何时解锁/何时反转，见 server/overlay-merge.ts 的 PipeBoxSchema`,
+        `${openingsFile} 的 ${String(record.type)} ${id}（status=${status ?? '缺省'}）未声明 blocker：未确认构件必须说清卡在谁/何时解锁/何时反转，见 server/overlay-merge.ts 的对应 Schema`,
       );
     }
     elements.push({
-      id: `pipe_box:${id}`,
-      kind: 'pipe_box',
-      label: `包管盒 ${id}`,
+      id: record.type === 'pipe_box' ? `pipe_box:${id}` : id,
+      kind: record.type === 'pipe_box' ? 'pipe_box' : 'opening',
+      label: record.type === 'pipe_box' ? `包管盒 ${id}` : `多联动推拉门 ${id}`,
       ...(typeof record.room === 'string' && record.room ? { room: record.room } : {}),
       ...(status ? { configStatus: status } : {}),
       ...(blocker ? { blocker } : {}),

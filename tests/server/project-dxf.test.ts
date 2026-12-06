@@ -1072,6 +1072,26 @@ test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在
   assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('1 confirmed')));
 });
 
+test('project-dxf: 多联动推拉门画当前态扇页、框带与东叠栈体', () => {
+  const input = baseInput();
+  input.house.sceneElements = [
+    { type: 'wall', id: 'w_west', x1: 0, z1: 0, x2: 0, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    { type: 'wall', id: 'w_east', x1: 4.12, z1: 0, x2: 4.12, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    {
+      type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'room_test',
+      line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
+      start_wall: { wall: 'w_west', wall_side: 'east' },
+      end_wall: { wall: 'w_east', wall_side: 'west' },
+      panels: 3, height: 2.1, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    },
+  ];
+  const result = buildProjectDxf(input);
+  const entities = parseEntities(result.dxf);
+  assert.deepEqual(result.errors, []);
+  assert.equal(linesOn(entities, DXF_LAYERS.DOOR[0]).length, 11);
+  assert.ok(entities.some((entity) => entity.type === 'TEXT' && entity['8'] === DXF_LAYERS.DOOR[0] && (entity['1'] ?? '').includes('三联动 开 东叠')));
+});
+
 test('project-dxf: 单扇口袋门画门扇+U形套板，不画铰链弧', () => {
   const input = baseInput();
   input.house.sceneElements = [{

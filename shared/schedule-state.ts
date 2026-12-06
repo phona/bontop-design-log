@@ -646,6 +646,12 @@ export function loadScheduleState(root: string, options: { modelPackageLinks: Lo
       if (component.planned_cny != null && (typeof component.planned_cny !== 'number' || component.planned_cny < 0)) {
         errors.push(`${component.id}: planned_cny must be null or a non-negative number`);
       }
+      // known_cny 与 planned_cny 分账：前者是成本总表已知金额构成，null 表示不计入；
+      // 缺字段不在这里替所有组件编默认值，由真正消费它的 cost-summary 按包 fail-closed。
+      if (component.known_cny !== undefined && component.known_cny !== null
+        && (typeof component.known_cny !== 'number' || component.known_cny < 0)) {
+        errors.push(`${component.id}: known_cny must be null or a non-negative number`);
+      }
       // 成本项对象归属（issue #98 PR-8）：可选 `targets: [对象稳定 id]`。只收非空字符串
       // 数组、全屋唯一且指向 placed 对象——count-only 条目无 runtime 对象可归属；
       // 没有 DEC/台账映射的归属未定对象就不写 targets，不许用占位对象假装归属。

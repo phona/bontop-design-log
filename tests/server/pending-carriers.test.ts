@@ -49,7 +49,7 @@ describe('待决视图载体覆盖', () => {
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'envelope:pipe_box');
     assert.ok(carrier, '载体表必须登记 envelope:pipe_box');
     assert.equal(boxes.length, 3);
-    assert.equal(boxes.length, carrier.pendingIds().length);
+    assert.equal(boxes.length, carrier.pendingIds().filter((id) => id.startsWith('pipe_box:')).length);
     assert.deepEqual(
       boxes.map((row) => row.id).sort(),
       ['pipe_box:pipe_box_gbath_riser', 'pipe_box:pipe_box_kitchen_riser', 'pipe_box:pipe_box_mbath_riser'],
@@ -59,7 +59,7 @@ describe('待决视图载体覆盖', () => {
       assert.equal(row.status, 'inferred');
       assert.equal(row.blocker.kind, 'site_measurement');
       assert.deepEqual(row.blocker.owner, ['业主']);
-      assert.match(row.blocker.trigger, /2026-11-27 量房/);
+      assert.match(row.blocker.trigger, row.id === 'pipe_box:pipe_box_gbath_riser' ? /2026-12-07/ : /2026-11-27 量房/);
       assert.ok(row.measure, `${row.id} 缺「量什么/当前值」`);
       assert.match(row.measure, /立管/);
       assert.match(row.measure, /当前推断/);

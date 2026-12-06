@@ -67,7 +67,7 @@ test('finish-scope：height 字段是顶面标高不是高度（回归测试）'
   const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east');
   const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_vanity_above');
   assert.ok(lower, '客卫东墙马桶区漆带必须存在');
-  assert.deepEqual(lower.along, [0.8425, 1.9525]);
+  assert.deepEqual(lower.along, [1.1425, 1.9525]);
   assert.equal(lower.bottom, 0.30);
   assert.equal(lower.top, 2.80);
   assert.ok(upper, '客卫东墙台盆区防溅带以上漆带必须存在');

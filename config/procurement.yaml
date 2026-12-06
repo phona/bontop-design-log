@@ -331,7 +331,7 @@ materials:
     current_stage: selection
     waste_rate: 1
     unit: 套
-    notes: ["P0补录，到店确认型号价格"]
+    notes: ["P0补录，到店确认型号价格", "仅主卫固定玻璃屏；客卫三联动门1樘另待报价，不适用本条候选价"]
   - id: floor_pbr_tile_612
     name: "600x1200木纹砖·步步高错缝（历史基线，2026-10-12 起不再是选型基准）"
     room: null

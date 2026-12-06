@@ -462,7 +462,7 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
 // 命中检查随之从「墙 / bay_sill」扩到**全部非家具 objectId**：判据是 id 不含 '.'——
 // 墙/围护/吊顶/派生踢脚 id 都不含点号，家具稳定 id 一律 `房间.类型`（furnishings 的
 // 裸值约定由上面 PR-4 的用例守，点位带前缀也另有用例）。这样 S6 新写进 links 的
-// 6 floor zone、24 skirt_*、kitchen_dining_sliding_door、3 shower_screen、9 curtain
+// 6 floor zone、24 skirt_*、kitchen_dining_sliding_door、1 shower_screen + 1 三联动门、9 curtain
 // 全部进命中门禁——其中 curtain mesh 的 objectId 是 `id:layer:variant`、shower_screen
 // 是 `id:N`，靠的正是 sourceWallIdOf 的一级桥接，门禁照过即证明高亮/反查真的通。
 describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S4 宿主对象选择器 → S6 全量 ids）', () => {
@@ -520,7 +520,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       assert.ok(checked.some((entry) => entry.startsWith(id)), `${id} 应带非家具对象 id 并接受命中检查`);
     }
     // S6 新写进 links 的 id 家族逐个点名：都真的过了命中检查（不是只写在 YAML 里）
-    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath']) {
+    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath', 'multi_panel_sliding_door_gbath']) {
       assert.ok(checkedIds.has(id), `${id} 应进入命中检查集合（S6 的 ids 直选）`);
     }
   });

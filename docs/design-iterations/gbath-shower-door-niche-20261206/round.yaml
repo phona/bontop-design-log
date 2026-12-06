@@ -1,0 +1,359 @@
+schema: design-iteration-round/v1
+iteration_id: gbath-shower-door-niche-20261206
+index:
+  order: 83
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: "客卫固定玻璃屏改为整宽三联动吊轨推拉门；东墙按 2026-12-07 业主居中版定稿：包管→壁龛→花洒杆区→门框带，壁龛紧接包管南面、南边 z2.0000，开关与升降杆中心均为冷热水口中点 z2.0750。新增门类型与共享几何、pipe_box.niche 子声明、花洒三数 interface、F5 砖带—包管跨对象检查；东墙砖漆、马桶/毛巾架、依附点位、takeoff 与预算同批收口。客卫门待报价，洁具已知金额 14,026→13,126，planned_cny 1,800 与 estimated_need_cny 14,026 不变。四项门禁已通过且无基线外新失败；浏览器 before/after 四机位与对比图已完成，gate:visual=CLEAR；门开/关/再开碰撞数55/54/55已验证；review_state 仍保持 implementation，尚未提交。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: gbath-shower-door-niche-20261206
+  subject: 客卫三联动淋浴门、东墙壁龛与居中花洒接口落地
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-gbath-shower-door-niche-20261206
+    authority: "2026-12-06 业主口头裁定 D1–D4；2026-12-07 业主看过「包管→杆区→壁龛→门框」草图后作最终布局裁定（SPEC_CENTERED），要求花洒居中并确认壁龛在花洒左侧、与包管连成一根的走法。"
+    frozen_at: '2026-12-07'
+    normalized_decisions:
+      - "D1：客卫由整面固定玻璃、无门、西端 0.70m 开敞入口，改为精度三联动吊轨推拉门；三扇玻璃门推开后在东端叠收。品牌由业主选定、销售对接，本轮不做选型研究或比价。"
+      - "D2：壁龛只做在客卫东墙，随排水立管包管一起做，凸出式且前脸与包管齐平；最终位置在花洒开关上方偏北（左侧），紧接包管南面。北墙方案已被业主否决，不再重提。"
+      - "D3：花洒用可调高度升降杆款，杆与开关分体，不带顶喷；选品未定，按接口、包络和关系式预留，不依赖具体型号，不查电商。"
+      - "D4：如无必要勿增实体——能挂在现有对象上的不新开对象，能复用现有元素类型的不新造类型；但该进模型的约束必须进模型，不能只写注释。"
+      - "SPEC_CENTERED：壁龛北边=包管南面，南边=冷热水口中点−0.075=z2.0000；净宽=(midpointAlong−0.075)−(alongStart+L)，当前代入 0.515−L，硬条件 L≤0.25。"
+      - "SPEC_CENTERED：开关与升降杆中心均为冷热水口中点 z2.0750/along0.7175；杆体最大宽 0.06，北端距壁龛南边至少 0.02，当前 0.045。"
+      - "SPEC_CENTERED：门框带仍为 z2.35→2.43、干区侧、东叠；门框侧别只影响门，不再改变壁龛南边。"
+      - "SPEC_CENTERED：马桶脚印南移 0.02 到 z[2.65,3.05]、中心 z2.85；毛巾架中心仍 z2.95/along1.5925。业主明确接受现有卫生间尺度与净空，不再反复调整马桶/浴室柜。"
+      - "预算：客卫三联动门 1 樘待报价，不编金额；只移除客卫旧固定玻璃 900 元目标，主卫 900 元保留；planned_cny 与 estimated_need_cny 不自行调整。"
+  priority:
+    - "先保证居中版关系只有一个来源：包管 width、冷热水口中点、墙脸沿位；旧 F1/F2/偏包管杆区不得复活。"
+    - "跨对象关系进既有 spatial verifier；单对象约束进 schema/resolver；定位失败一律 fail-closed。"
+    - "门、壁龛、杆区、砖漆带、马桶与依附点位同批对齐，避免文档、模型和预算各说一套。"
+  allowed_scope:
+    changes:
+      - "新增 multi_panel_sliding_door_run 类型、共享几何与 3D/DXF/平面图/碰撞/穿透/bounds 消费端。"
+      - "pipe_box 可选墙锚与 niche 子声明；PlumbingPoint.interface 三数花洒包络。"
+      - "客卫实例、东墙砖漆带、马桶/毛巾架、依附点位、takeoff、预算数量与状态钉值。"
+      - "本轮唯一 round.yaml、docs/README.md 计数与 schedule/procurement.md 既有采购组交底。"
+    forbidden:
+      - "不恢复页面直写模型配置，不新增写路由或 UI。"
+      - "不改主卫固定玻璃，不改厨房门，不改业主批准额/询价目标来平账。"
+      - "不把壁龛做成整高实心柱，不允许 L>0.25 时自行缩小壁龛。"
+      - "不手改 INDEX.yaml、schedule/*.md、docs/CURRENT-VALUES.md、data/project-render-facts.json、docs/dressing-map.md 等生成物。"
+  open_questions:
+    - "客卫立管实测长度 L：当前 0.20m 推定；L>0.25m 时停止壁龛施工并回报重算。"
+    - "三联动门销售深化：门高 2.10m 为推定，轨道明装/藏吊顶、扇宽叠收、底部挡水/导轨与结构固定节点待书面确认。"
+    - "花洒 SKU 包络：开关宽/顶高、杆宽/固定点、手持南伸与安装图待冻结；任一不满足即停工复核杆区/壁龛/门框净空。"
+    - "客卫三联动门销售报价未取得，金额缺口未知；业主批准额不自行调整。"
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、+y 上；单位米；北朝上。"
+  authority_files:
+    - "config/model/envelope/openings.yaml:615-638（客卫三联动门）"
+    - "config/model/envelope/openings.yaml:689-720（包管与 niche）"
+    - "config/plumbing.yaml:154-187（花洒两口与 interface）"
+    - "config/layout/model-geometry.yaml:893-934（东墙砖漆带）"
+    - "config/house.yaml:667-684（客卫家具、马桶与毛巾架）"
+    - "shared/spatial-validation.ts:638-745（F5 与花洒跨对象检查）"
+  east_wall:
+    id: w_gbath_east
+    thickness_m: 0.215
+    line_datum: centerline
+    from_z_m: 1.3575
+    to_z_m: 4.0975
+    along_definition: "along = z − 1.3575，自北向南"
+    north_finish_z_m: 1.485
+    north_finish_along_m: 0.1275
+  final_partition:
+    - id: pipe_box_gbath_riser
+      z_m: [1.485, "1.485+L"]
+      along_m: [0.1275, "0.1275+L"]
+      size: "L=width，当前 0.20 推定、待实测；depth=0.20 推定；整高 0→2.50；正面不打孔挂件"
+      hard_limit: "L≤0.25；L>0.25 停止壁龛施工并回报重算"
+    - id: pipe_box_gbath_riser:niche
+      z_m: ["1.485+L", 2.0]
+      along_m: ["0.1275+L", 0.6425]
+      width: "(midpointAlong−0.075)−(alongStart+L)；当前 0.515−L；L=0.20→0.315，L=0.25→0.265"
+      bottom_m: 1.4
+      top_m: 1.75
+      height_m: 0.35
+      layers: 1
+      depth: "取宿主包管 depth；前脸与包管齐平"
+      construction_clarification: "包管整高到 2.50；壁龛只在 1.40–1.75 标高局部凸出，龛体上下方仍是平墙，下方安装花洒开关；视觉连成一根，但不是整高实心柱。"
+    - id: shower_interface
+      cold_hot_midpoint_z_m: 2.075
+      cold_hot_midpoint_along_m: 0.7175
+      valve_envelope_z_m: [1.88, 2.27]
+      valve_max_width_m: 0.39
+      valve_top_max_m: 1.12
+      rail_envelope_z_m: [2.045, 2.105]
+      rail_max_width_m: 0.06
+      rail_fixed_points_y_m: [1.25, 2.2]
+      handheld_south_max_z_m: 2.18
+      top_spray: false
+    - id: multi_panel_sliding_door_gbath
+      door_line_z_m: 2.35
+      door_line_along_m: 0.9925
+      structural_clear_width_m: 1.4776
+      finished_clear_width_m_estimate: 1.45
+      frame_band_z_m: [2.35, 2.43]
+      frame_band_depth_m: 0.08
+      stack_side: east
+      frame_side: south
+      panels: 3
+      height_m: 2.1
+      height_status: inferred
+      open_state_stack_south_edge_z_m_approx: 2.378
+      open_state_clear_width_m_estimate: 0.9667
+    - id: walltile_gbath_east_shower
+      along_m: [0.3275, 1.1425]
+      z_m: [1.685, 2.5]
+      height_m: 2.5
+      f5: "北端 = pipe_box_gbath_riser.along_start + width"
+    - id: walltile_gbath_east_rest
+      along_m: [1.1425, 2.6425]
+      z_m: [2.5, 4.0]
+      height_m: 0.3
+    - id: paint_guest_bath_w_gbath_east
+      along_m: [1.1425, 1.9525]
+      z_m: [2.5, 3.31]
+      bottom_m: 0.3
+      top_m: 2.8
+      effective_height_m: 2.5
+  relations:
+    F1: "旧式作废：壁龛南边不再=门线−0.04，也不随门框居中/湿区侧退让。"
+    F2: "新式：壁龛北边=包管南面=alongStart+L；壁龛南边=冷热水口中点−0.075=midpointAlong−0.075；净宽=两者沿位差。0.515 只是当前布局代入值，不是生产常量。"
+    F3: "壁龛底=max(1.36, 开关顶面+0.28)；现按 1.40（开关顶面按 1.12）。"
+    F4: "开关本体以冷热水口中点为中心，最大宽 0.39，南端距门线至少 0.08；杆体以同一点为中心，最大宽 0.06，北端距壁龛南边至少 0.02（当前 0.045）。"
+    F5: "东墙整高砖带北端=包管 along_start+width；这是跨对象机器检查，实测 L 变化后若只改包管而未同步砖带，直接 error。"
+  masonry_handoff:
+    datum: "从客卫北墙贴砖面沿东墙往南量，单位 mm；北墙贴砖面为 0"
+    sequence:
+      - "包管 0→L（估 200，按立管实测，且 L≤250）"
+      - "壁龛紧接包管至 515；净宽=515−L，净高 350，底离成品地面 1400，前脸与包管齐平"
+      - "花洒杆中心 590（z2.075）"
+      - "门线 865（z2.35）"
+      - "东墙整高砖带到 1015（z2.50）"
+    stop_condition: "L>250 或杆位放不下时先停工回报，不许自行缩小壁龛"
+  toilet_and_towel:
+    toilet:
+      center_z_m: 2.85
+      aabb_z_m: [2.65, 3.05]
+      vanity_north_edge_z_m: 3.31
+      clearance_to_vanity_m: 0.26
+      open_stack_to_toilet_north_m_approx: 0.272
+    towel_set:
+      id: gbath.towel_set
+      wall: w_gbath_west
+      wall_side: east
+      rotation: 90
+      along_m: 1.5925
+      center_z_m: 2.95
+      footprint_m: [0.45, 0.06]
+      aabb: "x[5.8554,5.9154]、z[2.725,3.175]"
+      wall_clearance_m: 0.04
+      door_open_tip_clearance_m: 0.065
+      toilet_west_edge_clearance_m: 0.7596
+  before_after:
+    areas:
+      wall_tile_sqm: { before: 23.17795, after: 24.25045, delta: 1.0725 }
+      guest_wall_tile_sqm: { before: 5.5407, after: 6.6132, delta: 1.0725 }
+      sill_tile_sqm: { before: 22.146628931155433, after: 22.146628931155433, delta: 0 }
+      pipe_box_tile_sqm: { before: 2.644, after: 2.644, delta: 0 }
+      total_tile_sqm: { before: 47.96857893115543, after: 49.04107893115543, delta: 1.0725 }
+      ordinary_paint_sqm: { before: 302.243, after: 301.493, delta: -0.75 }
+      guest_ordinary_paint_sqm: { before: 8.323, after: 7.573, delta: -0.75 }
+      niche_count: { before: 0, after: 1, delta: 1 }
+    amounts_cny:
+      sanitary_known: { before: 14026, after: 13126, delta: -900, note: "客卫旧固定玻璃目标退出；客卫三联动门待报价，缺口未知" }
+      cost_100_05_planned: { before: 1800, after: 1800, delta: 0, note: "历史批准额不动" }
+      pkg_100_estimated_need: { before: 14026, after: 14026, delta: 0, note: "历史询价目标不动" }
+      wall_tile_material_estimate: { before: 3357.80052518088, after: 3432.87552518088, delta: 75.075, note: "按候选 70 元/㎡派生，不是成交价" }
+      wall_tile_labor_estimate: { before: 1158.8975, after: 1212.5225, delta: 53.625, note: "按 50 元/㎡派生，不是成交价" }
+      painting_labor_estimate: { before: 7556.075, after: 7537.325, delta: -18.75 }
+      painting_material_estimate: { before: 1606.9252833333333, after: 1602.9377833333333, delta: -3.9875 }
+      painting_actual: { before: 7556, after: 7537, delta: -19 }
+      masonry_actual: { before: 9371, after: 9425, delta: 54 }
+      masonry_candidate_actual: { before: 19139.121746405516, after: 19214.196746405516, delta: 75.075 }
+      known_subtotal: { before: 172572, after: 171647, delta: -925 }
+      niche_labor_card: { before: 0, after: 250, delta: 250, note: "单层费率锚点，未计入 need，非书面成交价" }
+      presetted_glass_slot: { before: "未计数量", after: "未计数量", delta: 0, note: "客卫不再发生，本轮不减金额" }
+    mep_lengths_m:
+      strong_power: { before: 457.92501081447386, after: 457.9050108144739, delta: -0.02 }
+      water_supply: { before: 78.261444, after: 78.218244, delta: -0.0432 }
+    counts:
+      overlay_objects: { before: 49, after: 49 }
+      shower_screen_instances: { before: 2, after: 1 }
+      multi_panel_sliding_door_instances: { before: 0, after: 1 }
+      pipe_box_instances: { before: 3, after: 3 }
+      collect_elements: { before: 194, after: 195 }
+      collect_elements_with_blocker: { before: 71, after: 73 }
+      blocker_gate_checked: { before: 33, after: 34 }
+      blocker_test_count: { before: 68, after: 69 }
+      pending_view_rows: { before: 127, after: 128 }
+      active_iteration_dirs: { before: 69, after: 70 }
+      index_order: { before: 82, after: 83 }
+fact_table:
+  confirmed:
+    - "本片实跑 focused tests：pipe-box-niche-geometry、spatial-validation、masonry-takeoff、cost-summary 四文件合计 97/97 pass、0 fail；F5 正反例与 L=0.20/0.25/0.26 壁龛用例均通过。"
+    - "当前配置可解：客卫门 id=multi_panel_sliding_door_gbath，3 扇、东叠、干区框带 0.08；主卫 shower_screen_mbath 保留，raw overlay 仍 49 个对象（config/model/envelope/openings.yaml:610-638）。"
+    - "壁龛为 pipe_box_gbath_riser.niche 子声明，layers=1、bottom=1.40、height=0.35；北边 host=包管自身 south，南边 host=shower_gbath cold_hot_midpoint offset=-0.075（config/model/envelope/openings.yaml:689-712）。"
+    - "takeoff 实算：wallTile 24.25045㎡、guest wallTile 6.6132㎡、totalTile 49.04107893115543㎡、nicheCount=1/nicheSingleCount=1/nicheDoubleCount=0；普通漆 301.493㎡、客卫 7.573㎡（片段3 after 快照与本次 masonry-takeoff 测试）。"
+    - "预算实算：洁具已知金额 13,126 元（由 COST-100-01..05 的 known_cny 4826/3500/1300/2600/900 汇总，COST-100-06=null），客卫三联动门 amountCny=null；painting actual 7,537、masonry actual 9,425、knownSubtotal 171,647；planned_cny 1,800 与 estimated_need_cny 14,026 未动（schedule/phase-1/control.yaml:1539-1560；本次 cost-summary 测试）。"
+    - "F5 生产检查已接入 shared/spatial-validation.ts:697-712；缺 tileBands 上下文、缺整高带、带歧义、北端不等于 along_start+width 均显形 error。"
+    - "壁龛只派生个数与单层卡价，不派生瓷砖面积；niche_finish_uncovered 显形待报价，内衬/防水/美缝展开面积不并入墙砖或包管盒面（shared/masonry-takeoff.ts:1139-1183）。"
+  inferred:
+    - "包管 L=0.20m、depth=0.20m 为推定；立管位置来自照片估位 ±0.1m，必须贴砖/包管前实测。L>0.25m 时壁龛停止施工。"
+    - "门高 2.10m、贴砖后净宽约 1.45m、三扇等宽开态净空约 0.9667m 为推定；实际扇宽、叠收厚度、导轨占位与底部做法以销售深化为准。"
+    - "开关/杆体/手持头包络是任何 SKU 都要满足的上限，不是已选产品实测尺寸；花洒 SKU 尚未冻结。"
+    - "门开态栈体南缘约 z2.378、到马桶北缘约 0.272m 来自当前声明几何；门厂节点变化后必须重算。"
+    - "0.515−L 是当前北墙位置与冷热水口中点代入后的期望式，不是生产代码常量；实测或接口变化后按关系式重算。"
+  user_decision:
+    - "D1：客卫改精度三联动吊轨推拉门，东端叠收；品牌已选、销售对接，不做选型研究或比价。"
+    - "D2：壁龛只在客卫东墙、随包管做凸出式；业主否决北墙方案。"
+    - "D3：花洒用分体升降杆、手持可调高度、不带顶喷；按接口预留，不查电商。"
+    - "D4：如无必要勿增实体；能挂现有对象就挂，能复用类型就复用，但模型约束不能只写注释。"
+    - "2026-12-07 SPEC_CENTERED：花洒居中；壁龛紧接包管南面、南边 z2.0000；杆中心正对开关中心 z2.0750；接受现有卫生间尺度与净空；马桶南移 2cm。"
+    - "F2 勘误（历史）：原 +0.16+0.10 为笔误，先改为 +0.18；2026-12-07 居中版又推翻该旧杆区关系，最终 F2 以包管南面为北边、冷热水口中点−0.075 为南边。"
+objects:
+  - id: multi_panel_sliding_door_gbath
+    change: "替换 shower_screen_gbath：整宽三联动吊轨推拉门，3 扇、清玻璃、东叠、框带 0.08 落干区侧；门线由东墙墙脸 along0.9925 派生，再与东西墙完成面求交。轨道固定结构板或梁，贴砖后复尺，两侧墙垂直平行 ±2mm；门高 2.10 与底部做法待销售。"
+  - id: shared/render/MultiPanelSlidingDoorGeometry.ts
+    change: "新增唯一门几何解算，3D、碰撞、穿透、DXF、平面图与 bounds 共用；闭态整线屏障，开态仅东端叠收栈体+东端立柱，轨道不碰撞；缺锚点/越界/框带过窄 fail-closed。"
+  - id: pipe_box_gbath_riser
+    change: "补 wall/wall_side/along_start 与 niche 子声明；南端只由 along_start+width 派生。note/blocker 明确 L≤0.25、正面不打孔挂件、壁龛仅 1.40–1.75 局部凸出、上下方平墙且下方装开关。"
+  - id: pipe_box_gbath_riser:niche
+    change: "不新增顶层 SceneElement/状态行；深度取包管 depth，前脸齐平与状态随包管。北边贴包管南面，南边=冷热水口中点−0.075；单层，底 1.40、顶 1.75。正常 3D/DXF/平面图/bounds 不出壁龛，仅拆改检视层随包管出幽灵体。"
+  - id: shared/render/PipeBoxNicheGeometry.ts
+    change: "新增壁龛唯一解算；L>0.25、关系漂移、墙/墙侧不一致、标高越界全部抛错，不钳位、不缩小。showerInterfaceEnvelope 从冷热水口中点派生开关/杆中心与包络。"
+  - id: shower_gbath
+    change: "增加 interface 三数 valve_max_width=0.39、valve_top_max=1.12、rail_max_width=0.06 与 pending_selection blocker；两口位置不变，SKU 不满足任一接口条件时停工复核。"
+  - id: shower_gbath_cold_inlet
+    change: "保持 along_host=shower_gbath+0.15、离地 1.00、面对墙面左热右冷；不加 blocker 或施工闸门，两个水口按定稿基准施工。"
+  - id: w_gbath_east
+    change: "整高砖带 along[0.3275,1.1425]、height2.50；干区砖带 along[1.1425,2.6425]、height0.30；漆带 along[1.1425,1.9525]、bottom0.30/height2.80。z2.20→2.50 由 0.30 砖带+漆改整高贴砖；壁龛局部凸出体面积不重复计入。"
+  - id: shared/spatial-validation.ts
+    change: "既有 validateShowerNicheRelations 只查跨对象关系：杆区—壁龛净空、F3、F4 开关南端—门线净距、F5 砖带北端—包管南面；不重复 resolver 已保证的沿位恒等式。"
+  - id: gbath.toilet
+    change: "中心 z2.83→2.85，AABB z[2.65,3.05]；toilet_gbath along1.4925、sock_gbath_toilet along1.6925、strong-power-gbath 回穿 z3.05、water-guest-bath via z2.85 同步 +0.02。strong-power-gbath reason 删除错误的(7.20,2.85)手写坐标，改引用墙锚沿位1.6925并以点位解算为准。"
+  - id: gbath.towel_set
+    change: "从湿区 z2.20 移到干区西墙东脸 along1.5925/z2.95；2026-12-07 复核纠偏：配方改为沿墙0.45×凸出0.06并以原点居中，rotation=90，真实AABB x[5.8554,5.9154]、z[2.725,3.175]；背面净距0.04m、门尖净距0.065m、马桶西缘净距0.7596m。"
+  - id: shared/masonry-takeoff.ts
+    change: "从 pipe_box.niche 派生 nicheCount/nicheSingleCount/nicheDoubleCount；本件 1 个单层。extras_uncovered 删除壁龛无源项，新增 niche_finish_uncovered；壁龛内衬展开面积待报价，不估算、不与墙砖重复。"
+  - id: config/masonry-labor.yaml
+    change: "壁龛只结构化单层 250 元/个；双层价未结构化，layers=2 时报价 fail-closed。250 是费率卡锚点，不是书面成交价。"
+  - id: schedule/phase-1/control.yaml
+    change: "COST-100-05 改主卫固定玻璃 1 处约900+客卫三联动门1樘待报价；planned_cny1800 与 PKG-100 estimated_need14026 不动。2026-12-07 复核：COST-100-01..05 新增结构化 known_cny（4826/3500/1300/2600/900），COST-100-06 known_cny=null 表示业主自购不计入；已知合计由控制源逐项派生。COST-060-05 登记 niche_count1/niche_labor_cny250；砖漆数量按 takeoff 实算；audit_log 登记 D1–D4/SPEC_CENTERED 与推翻清单。"
+  - id: scripts/schedule/cost-summary.ts
+    change: "删除手写 known amount 13126，改为汇总 PKG-100 组件的 known_cny；缺字段/非法值 fail-closed。COST-100-05 同时计入洁具定价行与客卫门未定价行，按主卫已知900/客卫缺口未知显式双归属；unpriced-shower-door-gbath 的 amountCny 仍为 null。"
+  - id: schedule/procurement.md
+    change: "只在既有两卫洁具与五金、淋浴隔断、花洒与瓦工交底处更新；保留马桶/花洒/镜柜候选、链接、观察日和淘汰理由；新增居中版接口、门待报价与壁龛局部凸出交底。"
+  - id: docs/design-iterations/gbath-shower-door-niche-20261206/round.yaml
+    change: "本轮唯一结构化档案；记录 D1–D4、SPEC_CENTERED、F1–F5、定稿数字、before→after、删除/推翻清单与最终验证结果。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pass
+  functional_status: "pass_model_only：门开/关碰撞55/54/55，现场安装待复核"
+  verification:
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche npx tsx --test tests/server/pipe-box-niche-geometry.test.ts tests/server/spatial-validation.test.ts tests/server/masonry-takeoff.test.ts tests/server/cost-summary.test.ts"
+      result: "97 tests / 97 pass / 0 fail（本片实跑）"
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche/app npx vitest run src/render/FixtureFactory.test.ts"
+      result: "34/34 pass（2026-12-07 独立复核：毛巾架真实Box3与声明0.45×0.06m一致）"
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche npx tsx --test tests/server/gbath-vanity-layout.test.ts tests/server/gbath-wall-datum.test.ts tests/server/shared/scene-builder.test.ts tests/server/resolver-baseline.test.ts"
+      result: "74/74 pass；随后单跑 gbath-vanity-layout.test.ts 9/9 pass（真实mesh包络与净距断言）"
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche npx tsx --test tests/server/cost-summary.test.ts"
+      result: "39/39 pass（known_cny 派生、缺字段/非法值 fail-closed、COST-100-05 双归属）"
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche npx tsx --test tests/server/mep-hvac-lint.test.ts tests/server/penetration-derivation.test.ts"
+      result: "50/50 pass（客卫插座/给水/穿墙关系）"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run verify:furniture"
+      result: "OK，3 warnings（既有南帘/矮柜提示；无 error）"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run ci:typecheck"
+      result: "实际失败0、基线0、无基线外新失败（2026-12-07 独立复核实跑）"
+    - command: "env -C /home/tao/projects/bontop-wt/gbath-shower-door-niche npx tsx --test tests/server/schedule-state.test.ts tests/server/control-contract-validation.test.ts"
+      result: "15/16 pass；唯一失败为 control-contract 的 schedule:render 新鲜度门禁（config/house.yaml、config/mep-hvac-coordination.yaml、schedule/phase-1/control.yaml 已变），按任务书留工作流统一生成后复跑"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run ci:typecheck"
+      result: "实际失败 0 条，基线 0 条；无基线外新失败，对照通过（本片实跑）"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run ci:test-server"
+      result: "无基线外新失败（工作流最终实跑）"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run ci:test-app"
+      result: "1171/1171 pass，无基线外新失败（工作流最终实跑）"
+    - command: "npm --prefix /home/tao/projects/bontop-wt/gbath-shower-door-niche run ci:verify-all"
+      result: "无基线外新失败（工作流最终实跑）"
+    - command: "浏览器取证：客卫门开/关、清玻璃、东端叠收、东墙壁龛/杆区/门框带立面"
+      result: "已完成；before/after 四机位与对比图已完成，gate:visual=CLEAR；关闭态截图未落盘，但门开/关/再开碰撞数55/54/55已验证"
+    - command: "双评审（配置/几何/渲染与美学）"
+      result: "独立复核与验收人看图完成"
+    - command: "docs:generate-index 与其余生成器全套"
+      result: "已由工作流统一刷新；重跑生成器后无新增diff"
+  deleted:
+    - "删除客卫实例 shower_screen_gbath（原 z2.35、x6.5154→7.2930、高1.95 固定玻璃）；主卫 shower_screen_mbath 与 shower_screen 类型保留。"
+    - "删除客卫「固定玻璃屏+西端0.70m开敞入口+无门」的现行表述；2026-12-03 旧轮次正文不改，只在本轮登记推翻。"
+    - "删除 dedup_rule「不做昂贵推拉淋浴房」；改为业主已裁定做三联动门。"
+    - "删除 COST-100-05 客卫固定玻璃 900 元目标；改为三联动门1樘待报价，主卫 900 元不变。"
+    - "删除毛巾架湿区位 z2.20；改干区西墙 z2.95/along1.5925。"
+    - "删除毛巾架目录 0.04×0.28m 与由它派生的假 AABB x[5.9754,6.0154]/z[2.81,3.09]、假净距0.6596/0.15m；真实配方原为0.075×0.45m且偏心，现纠偏为0.45×0.06m、原点居中、rotation=90。"
+    - "删除 cost-summary 中手写的洁具已知金额13126；改由 control 的 COST-100-01..05 known_cny 逐项汇总，COST-100-06=null 不计入。"
+    - "删除 strong-power-gbath reason 中错误的 sock_gbath_toilet(7.20,2.85) 手写坐标；改引用 w_gbath_east 西脸 along=1.6925，并以点位解算为准。"
+    - "删除东墙 z2.20→2.50 段「0.30高砖带+上部乳胶漆」；改整高贴砖到 z2.50，砖漆算量同步。"
+    - "删除 extras_uncovered 中「壁龛无声明源」；改为 niche 子声明派生个数，另留 niche_finish_uncovered 显形待报价。"
+    - "删除 HouseScene 客卫审计图「玻璃隔断/西侧开敞入口/无门」标注；改读共享门几何、东叠栈体与净空。"
+    - "作废旧 F1「壁龛南边=门线−0.04并随门框退让」、旧 F2「包管南面+0.18」、旧「杆区宽0.16/杆中心偏包管0.08」。"
+    - "采购文档删除现行硬约束中的「固定淋浴玻璃屏2处1,800元、客卫无门」及由旧14,026派生的「含浴霸全口径15,526」当前总额表述；改为当前已知13,126+客卫门待报价。2026-10-03历史询价行原文保留并标注已被本轮推翻，避免历史证据被静默抹掉。"
+  overturned:
+    - "DEC-2026-09-07-054「客卫整面固定玻璃、无门」→ 三联动推拉门。为何可推翻：业主 2026-12-06/07 明确改变门型，旧 DEC 仅作 git 历史追溯，不再新建 DEC。"
+    - "2026-12-03 轮次 docs/design-iterations/gbath-vanity-east-wall-20261203/round.yaml 冻结的「固定玻璃屏东端接东墙完成面、西端保留0.70m开敞入口、无门」→ 整宽三联动门。旧轮次文件不改正文。"
+    - "2026-10-07 预算规则「不做昂贵推拉淋浴房」→ 业主改为做三联动门；价格待销售报价，不能因旧规则继续排除。"
+    - "COST-100-05「8mm固定玻璃约900/台×2」中的客卫1台 → 三联动门1樘待报价；主卫1台不变。"
+    - "泥瓦费率「隔断预埋玻璃卡槽」在客卫不再发生；现行 takeoff/control 未计该数量，因此本轮不减200元。"
+    - "客卫西墙毛巾架 gbath.towel_set 湿区 z2.20 → 干区 z2.95，避开入户门开启范围与马桶位。"
+    - "2026-12-07 独立复核推翻毛巾架旧包络：声明/verifier 的0.04×0.28m 与真实 mesh 不一致；按真实杆长0.45m、含毛巾凸出0.06m纠偏，并重算背后/门尖/马桶净距。"
+    - "2026-12-07 独立复核推翻洁具金额第二真相：13126 不再由脚本手写，改由 control known_cny 汇总；COST-100-05 的主卫900与客卫未定价缺口显式双归属。"
+    - "客卫东墙整高砖带范围变化，z2.20→2.50 由0.30砖带+漆改整高贴砖；算量、预算、镜像字段同步。"
+    - "pipe_box_gbath_riser 说明补壁龛；壁龛作为子声明，不新增顶层对象。"
+    - "shower_screen 元素类型保留给主卫，只替换客卫实例，不删类型。"
+    - "2026-12-07 SPEC_CENTERED 推翻旧东墙分区、旧F1/F2、旧偏包管杆区与旧马桶净空表述；最终以包管→壁龛→居中杆区→门框带为准。"
+  silent_failure_conditions:
+    - "旧 F1/F2/偏包管杆区表述复活，导致壁龛南边再次随门框移动或杆中心不居中。"
+    - "L>0.25 仍施工，或实测 L 变化后只改包管 width、未同步砖带起点；F5 必须 error，不能靠人工记尺寸。"
+    - "杆中心不居中、杆宽>0.06、固定点不在1.25–2.20或手持最南端>2.18，仍强行安装。"
+    - "F5 调用缺 tileBands 上下文却静默跳过；现行实现会报 shower_tile_band_context_missing。"
+    - "门厂节点/门高/叠收厚度变化未复核，或轨道误挂铝扣板而非结构板/梁。"
+    - "开态沿整条门线放碰撞，封死 x5.83–6.76 主通道；正确做法只保留东端叠收栈体与东端立柱。"
+    - "清玻璃 provider 误用厨房长虹玻璃，导致客卫门材质跑偏。"
+    - "生成器未跑导致 control/schedule/current-values/index 漂移；本片禁止手改生成物。"
+    - "门待报价被0、旧900或主卫固定玻璃1500候选价冒充。"
+    - "毛巾架配方/目录/真实mesh再次漂移，使wall_clearance与门尖/马桶净距失真；SceneBuilder Box3 回归断言必须继续有效。"
+    - "PKG-100 组件缺 known_cny 或被 planned_cny 取代，导致洁具已知金额静默少算/漂移；cost-summary 必须 fail-closed。"
+    - "壁龛被做成整高实心柱，封住下方花洒开关；正确做法是仅1.40–1.75局部凸出、上下方平墙。"
+open_items:
+  - id: OI-GBATH-01
+    subject: 客卫立管实测长度 L 与包管位
+    owner: 业主+瓦工
+    trigger: 贴砖/包管前现场实测
+    reversal: L>0.25m 或立管位偏差>0.1m 时停止壁龛施工，回报重算包管、壁龛、砖带与预算。
+  - id: OI-GBATH-02
+    subject: 三联动门销售深化与报价
+    owner: 业主+商家+设计
+    trigger: 贴砖后复尺、销售提供深化图与书面报价
+    reversal: 门高/叠收厚度/轨道固定/底部做法变化时重算门线、开态净空与马桶北缘净距；报价回来后再判预算缺口。
+  - id: OI-GBATH-03
+    subject: 花洒 SKU 包络与安装图
+    owner: 业主+商家+设计
+    trigger: 花洒选型冻结
+    reversal: 开关宽>0.39、顶高>1.12、杆宽>0.06、杆中心不居中、固定点不在1.25–2.20、手持南伸>2.18或要求顶喷时，停工复核杆区/壁龛/门框净空。
+  - id: OI-GBATH-04
+    subject: 壁龛内衬/防水/美缝展开面积与瓦工书面报价
+    owner: 瓦工+业主
+    trigger: 净深/板厚与做法冻结后
+    reversal: 若展开面积或工序与现卡价口径不同，按书面分项报价重算，不估算、不与墙砖或包管盒面重复。
+implementation:
+  status: implemented_uncommitted
+  branch: feat/gbath-shower-door-niche
+  base: f5e4a04b
+  commit_or_push: not_committed
+  landing: "四片实施已完成模型、实例、算量、预算与本轮文档；生成器和四项门禁已通过，浏览器取证与独立复核完成；尚未提交、未推送"
+  generated_files_pending: []

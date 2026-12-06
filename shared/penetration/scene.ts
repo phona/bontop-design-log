@@ -8,6 +8,7 @@ import { parseCeilingZones, parseElectricalPoints, parseLightingRenderConfig, pa
 import { endpointSourcesFromFacts, parseMepCoordination } from '../../shared/mep-hvac-coordination-schema.js';
 import { deriveMepPenetrationAt } from '../../shared/condensate-chain.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { multiPanelSlidingDoorGeometry } from '../../shared/render/MultiPanelSlidingDoorGeometry.js';
 import { buildRenderLightingFixtures } from '../../shared/lighting-fixtures.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { glassJoinSpecs, joinDeclarationsOf, suppressedWallIds } from '../suppression.js';
@@ -108,6 +109,21 @@ export function pathSegmentsFromOverlay(elements: SceneElement[], layout: Return
   const result: GlassPathSegment[] = [];
   const wallMap = new Map(layout.walls.map((wall) => [wall.id, wall]));
   for (const element of elements) {
+    if (element.type === 'multi_panel_sliding_door_run') {
+      const geometry = multiPanelSlidingDoorGeometry(element, wallMap.values());
+      result.push({
+        id: `${element.id}:root:0:${element.line_anchor.wall}:0`,
+        wallId: element.line_anchor.wall,
+        elementId: element.id,
+        partId: 'root',
+        refIndex: 0,
+        x1: geometry.start.x,
+        z1: geometry.start.z,
+        x2: geometry.end.x,
+        z2: geometry.end.z,
+      });
+      continue;
+    }
     if (element.type !== 'curtain_run' && element.type !== 'railing_run') continue;
     const value = element as SceneElement & { wall?: string; walls?: string[]; parts?: Array<{ id: string; wall?: string; walls?: string[]; wallRefs?: string[] }> };
     const parts = value.parts ?? [];
@@ -184,7 +200,8 @@ function runtimeGlassBoxes(result: ReturnType<typeof buildScene>, structuralPath
   const entries: BoxEntry[] = [];
   result.exportRoot.traverse((object) => {
     const type = String(object.userData.type ?? '');
-    if (!(object as THREE.Mesh).isMesh || (type !== 'curtain_run' && type !== 'railing_run')) return;
+    const isMultiPanelGlass = type === 'multi_panel_sliding_door_run' && object.userData.glass === true;
+    if (!(object as THREE.Mesh).isMesh || (type !== 'curtain_run' && type !== 'railing_run' && !isMultiPanelGlass)) return;
     const box = objectBox(object);
     if (!box) return;
     const rawObjectId = String(object.userData.objectId ?? object.name);

@@ -1,7 +1,7 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙。
+# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 1
+# + pocket_door_run 1 + single_pocket_door_run 0 + multi_panel_sliding_door_run 1 + pipe_box 3 + wall_fill 1
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -612,14 +612,30 @@ elements:
     points: [{ x: 1.20, z: 1.10 }, { x: 1.20, z: 2.26 }]
     height: 2.0
 
-  # 客卫马桶/淋浴横向玻璃隔断（2026-12-03 业主反馈后缩小湿区）：位于 z=2.35，分隔南侧马桶/台盆区与北侧淋浴区。
-  # DEC-2026-09-07-054：整面固定玻璃、无门；西端保留 0.70m 开敞入口，东端接东墙西完成面。
-  # 当前西内脸 x=5.8154，西端 x=6.5154；东内脸 x=7.2930。湿区净深约 0.865m、名义面积约 1.28㎡。
-  - id: shower_screen_gbath
-    type: shower_screen
-    points: [{ x: 7.2930, z: 2.35 }, { x: 6.5154, z: 2.35 }]
-    height: 1.95
-    sill: 0
+  # 客卫三联动吊轨推拉门（2026-12-07 业主最终裁定）：整宽无固定屏，东端叠收，门框带落干区侧。
+  # 旧 2026-12-03「固定玻璃屏 + 西端 0.70m 开敞入口 + 无门」与旧 DEC-2026-09-07-054 均作废。
+  # 门线由东墙墙脸沿位派生，再与东西两侧墙完成面求交；清玻璃、轨道上结构板或梁为类型语义。
+  - id: multi_panel_sliding_door_gbath
+    type: multi_panel_sliding_door_run
+    room: guest_bath
+    line_anchor: { wall: w_gbath_east, wall_side: west, along: 0.9925 }
+    start_wall: { wall: w_gbath_west, wall_side: east }
+    end_wall: { wall: w_gbath_east, wall_side: west }
+    panels: 3
+    height: 2.10
+    open: true
+    stack_side: east
+    frame_side: south
+    frame_depth: 0.08
+    leaf_thickness: 0.008
+    status: pending
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家, 设计]
+      trigger: "销售确认轨道明装/藏吊顶、门高、扇宽叠收、底部挡水/导轨和结构固定节点；贴砖后复尺"
+      reverses_if: "门高/叠收厚度改变、两侧墙平行度超±2mm或结构固定不成立时，重算门线、开态净空与马桶北缘净距；门框侧别不再改变壁龛南边"
+      rationale: "品牌已定但节点与尺寸未冻结；铝扣板2.50不承重，轨道必须上结构板或梁；当前2.10为推定"
+    note: "精度三联动吊轨推拉门，东端叠收，门框带0.08落干区侧；清玻璃。轨道固定结构板/梁，贴砖后复尺，两侧墙垂直平行±2mm。门开态叠收门扇南缘约2.378，到马桶北缘2.65约0.272。门高2.10和底部做法待销售。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   # vanity_screen_glass（2026-08-25 条带洗漱区长虹玻璃屏风）已于 2026-12-02 删除：半墙已撤、玻璃悬空无支撑，抖家新布局亦无此件。
 
@@ -681,14 +697,27 @@ elements:
     bottom: 0
     top: 2.50
     pipeDiameterMm: 110
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: { host: pipe_box_gbath_riser, edge: south, offset: 0 }
+        south: { host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075 }
+      bottom: 1.40
+      height: 0.35
+      layers: 1
+      note: "单层凸出壁龛紧接包管南面；南边=开关中心-0.075=z2.0000，净宽=(midpointAlong-0.075)-(alongStart+L)，当前代入0.515-L，L≤0.25。包管整高到顶；壁龛只在1.40–1.75标高局部凸出，前脸与包管齐平，龛体上下方仍是平墙，下方安装花洒开关；视觉连成一根但不是整高实心柱。深度取包管depth。底板外坡≥2%并做滴水线，顶板向外斜不留存水平面；内外柔性防水连成一体，四角堵漏王，海棠角+防霉美缝；底板支撑只允许在1.20m以上，避开z2.00/2.15处埋到1.00m的冷热水管。"
     status: inferred
     blocker:
       kind: site_measurement
       owner: ["业主"]
-      trigger: "2026-11-27 量房"
-      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面"
-      rationale: "模型立管位为照片推断（±0.1m），未经实测"
-    note: "墙角盒（两面 0.20m × 2.50m）。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。"
+      trigger: "2026-12-07 起贴砖/包管前实测客卫东北角立管外径与包管长度 L，并复核花洒开关/杆体包络"
+      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面；L>0.25 时停止壁龛施工并回报重算，不许自行缩小；杆位或开关包络放不下时停工复核杆区/壁龛/门框净空"
+      rationale: "模型立管位为照片推断（±0.1m），未经实测；L=0.20是推定，壁龛宽度与东墙整高砖带北端都由它派生"
+    note: "墙角盒（两面 0.20m × 2.50m），整高到2.50；壁龛紧接包管南面，净宽=(midpointAlong−0.075)−(alongStart+L)（当前0.515−L）、L≤0.25，正面不打孔不挂件。壁龛只在1.40–1.75局部凸出，上下方平墙、下方装开关，前脸与包管齐平。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   - id: pipe_box_kitchen_riser
     type: pipe_box
     room: kitchen

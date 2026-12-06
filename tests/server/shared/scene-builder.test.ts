@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
 import { buildFixture, buildFurnishingModel, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
-import { buildScene } from '../../../shared/render/SceneBuilder.js';
+import { buildScene, refreshMultiPanelSlidingDoorGroup } from '../../../shared/render/SceneBuilder.js';
 import { buildCliHouseScene } from '../../../scripts/render/cli-house-scene.js';
 import { FURNITURE_DIMS, getPartitionWardrobeDoorAabbs } from '../../../shared/types.js';
 import type { FurnishingItem, FurnishingsYaml, HvacDiagram, LightingRenderConfig, RenderLightingFixture, SceneElement, VertexLayoutYaml } from '../../../shared/types.js';
@@ -14,6 +14,7 @@ import { readFileSync as readTextFile } from 'node:fs';
 import { load } from 'js-yaml';
 import { resolveLayout } from '../../../server/layout-resolver.js';
 import { parseOverlay, parseOverlayFiles, mergeSceneElements } from '../../../server/overlay-merge.js';
+import { collectPenetrationObjects } from '../../../shared/penetration/scene.js';
 
 test('FixtureFactory exposes R5 wardrobe, bedside cabinets, and connection storage parts with material roles', () => {
   for (const type of ['master_partition_wardrobe_1600', 'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south', 'master_dressing_connection_storage']) {
@@ -881,7 +882,7 @@ test('shared SceneBuilder places towel_set with stable metadata and local bounds
     rooms: [],
     walls: [],
     elements: [],
-    furnishings: { master_bath: [{ type: 'towel_set', x: 0.24, z: 2.23, rotation: 0, support: { kind: 'wall', bottom: 0.825 } }] },
+    furnishings: { master_bath: [{ type: 'towel_set', x: 0.24, z: 2.23, rotation: 90, support: { kind: 'wall', bottom: 0.825 } }] },
   });
   const towelSet = result.exportRoot.getObjectByName('furniture:master_bath:towel_set:0');
   assert.ok(towelSet);
@@ -894,8 +895,8 @@ test('shared SceneBuilder places towel_set with stable metadata and local bounds
   ]);
   towelSet.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(towelSet);
-  assert.ok(Math.abs(box.min.x - 0.18) < 1e-6);
-  assert.ok(Math.abs(box.max.x - 0.255) < 1e-6);
+  assert.ok(Math.abs(box.min.x - 0.21) < 1e-6);
+  assert.ok(Math.abs(box.max.x - 0.27) < 1e-6);
   assert.ok(Math.abs(box.min.z - 2.005) < 1e-6);
   assert.ok(Math.abs(box.max.z - 2.455) < 1e-6);
 });
@@ -1448,4 +1449,34 @@ test('shared render builders do not depend on browser globals', () => {
     const source = readFileSync(`shared/render/${file}`, 'utf8');
     assert.doesNotMatch(source, /\b(?:window|document|HTMLCanvasElement|fetch)\b\s*(?:[.\[]|\()/);
   }
+});
+
+test('multi-panel sliding door builds clear-glass panels from shared wall-face geometry and refreshes open/closed', () => {
+  const walls = [
+    { id: 'w_gbath_west', x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_gbath_east', x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, thickness: 0.215, line_datum: 'centerline' as const },
+  ];
+  const door: SceneElement = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'guest_bath',
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
+    end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
+    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  };
+  const glass = new THREE.MeshStandardMaterial({ color: 0xdff4ff });
+  const result = buildScene({ rooms: [], walls, elements: [door], options: { materialProvider: { multiPanelSlidingDoorGlass: () => glass } } });
+  assert.equal(result.index.multiPanelSlidingDoorGroups.size, 1);
+  assert.equal(result.index.multiPanelSlidingDoorGeometries.size, 1);
+  assert.equal(result.index.glassMeshes.length, 3);
+  assert.ok(result.index.glassMeshes.every((mesh) => mesh.userData.type === 'multi_panel_sliding_door_run' && mesh.userData.glass === true && mesh.material === glass));
+  assert.equal(collectPenetrationObjects(result, []).glass.filter((entry) => entry.type === 'multi_panel_sliding_door_run').length, 3);
+  const group = result.index.multiPanelSlidingDoorGroups.get(door.id)!;
+  assert.equal(group.userData.noBatch, true);
+  const openPaneXs = result.index.glassMeshes.map((mesh) => mesh.parent!.position.x);
+  assert.ok(openPaneXs.every((x) => Math.abs(x - 7.046733333333333) < 1e-9));
+
+  refreshMultiPanelSlidingDoorGroup(result.exportRoot, group, { ...door, open: false }, walls, { multiPanelSlidingDoorGlass: () => glass });
+  const closedPanes: THREE.Mesh[] = [];
+  group.traverse((object) => { if (object instanceof THREE.Mesh && object.userData.glass === true) closedPanes.push(object); });
+  assert.deepEqual(closedPanes.map((mesh) => Number(mesh.parent!.position.x.toFixed(6))), [6.061667, 6.5542, 7.046733]);
 });

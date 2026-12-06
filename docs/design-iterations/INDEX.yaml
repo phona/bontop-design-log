@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 89
+  dir_count: 90
   stray_file_count: 1
-  external_refs_total: 123
+  external_refs_total: 125
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -448,7 +448,7 @@ entries:
     topic: general
     review_state: implementation
     supersedes: none
-    external_refs: 2
+    external_refs: 3
     note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。
   - dir: electrical-door-sweep-review-20261203
     topic: electrical
@@ -570,3 +570,9 @@ entries:
     supersedes: none
     external_refs: 1
     note: 业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。2026-12-06 业主三点回复后追改（开关挪位 + 浴霸无线面板）：落地时补的 7 条走线获同意；主卫环境灯开关由主卫侧门洞东墙墩挪到主卧面门洞西侧，开关段改经上飘窗台体内下引 3.345m（未按口头「走地」：回线只能从台体里下来，走地反多约 8.1m）；新增主卫浴霸无线米家面板 switch_mbath_batheheater（底盒不穿线）。现 177 路线 / 120 点位 / 23 回路 / 12 控制组，verify:mep 20 error / 264 warning，电气 0 error / 58 warning。
+  - dir: gbath-shower-door-niche-20261206
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 客卫固定玻璃屏改为整宽三联动吊轨推拉门；东墙按 2026-12-07 业主居中版定稿：包管→壁龛→花洒杆区→门框带，壁龛紧接包管南面、南边 z2.0000，开关与升降杆中心均为冷热水口中点 z2.0750。新增门类型与共享几何、pipe_box.niche 子声明、花洒三数 interface、F5 砖带—包管跨对象检查；东墙砖漆、马桶/毛巾架、依附点位、takeoff 与预算同批收口。客卫门待报价，洁具已知金额 14,026→13,126，planned_cny 1,800 与 estimated_need_cny 14,026 不变。四项门禁已通过且无基线外新失败；浏览器 before/after 四机位与对比图已完成，gate:visual=CLEAR；门开/关/再开碰撞数55/54/55已验证；review_state 仍保持 implementation，尚未提交。

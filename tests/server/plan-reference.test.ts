@@ -569,11 +569,12 @@ ${rows}`;
   it('finding 9：envelope 只有 sliding_door_run / pocket_door_run 算开敞边，curtain / shower_screen 不算', () => {
     // 2026-12-02 设计变更：厨房推拉门改为四联动长虹玻璃口袋门，新增 pocket_door_run
     // 门型；口袋门开态洞口全开，与 sliding_door_run 同属开敞边。curtain / shower_screen
-    // 仍不算。2026-12-04 主卫 mbath_single_pocket_door 退场改平开门后，真实 envelope
-    // 带 points 的 element 由 7 个减为 3 个（两道淋浴屏 + 厨房口袋门），其中 1 个开敞类型。
+    // 仍不算。2026-12-04 主卫 mbath_single_pocket_door 退场改平开门后，带 points 的 element
+    // 剩 2 个（主卫淋浴屏 + 厨房口袋门），其中 1 个开敞类型。2026-12-07 客卫固定屏改墙锚
+    // 三联动门，新门不写 points，也不属于房间开敞边；ENVELOPE_OPEN_TYPES 口径不变。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 3);
+    assert.equal(all.length, 2);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

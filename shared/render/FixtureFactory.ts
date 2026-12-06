@@ -403,10 +403,12 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 毛巾架局部 x 为沿墙长轴 0.45m，局部 z 为凸出厚度 0.06m；rotation=90 后贴南北向墙。
+    // 杆与毛巾都以局部原点为中心，Box3 包络须与 FURNITURE_DIMS 的 0.45×0.06 完全一致。
     type: 'towel_set',
     parts: [
-      { shape: 'box', size: [0.03, 0.03, 0.45], position: [0, 1.25, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'towel-bar', materialRole: 'hardware' },
-      { shape: 'box', size: [0.06, 0.45, 0.28], position: [-0.03, 1.05, 0], color: '#e8e1d6', roughness: 0.9, part: 'towel', materialRole: 'fabric' },
+      { shape: 'box', size: [0.45, 0.03, 0.03], position: [0, 1.25, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'towel-bar', materialRole: 'hardware' },
+      { shape: 'box', size: [0.28, 0.45, 0.06], position: [0, 1.05, 0], color: '#e8e1d6', roughness: 0.9, part: 'towel', materialRole: 'fabric' },
     ],
   },
   {

@@ -104,18 +104,20 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'mirror placement must resolve to finite coordinates');
   });
 
-  it('towel_set back face lands on the west wall finish face 5.8554 (was heated_towel_rack on the open-vanity wall)', () => {
-    // 2026-11-27 业主裁定撤电热毛巾架：改普通毛巾架落淋浴区西墙（w_gbath_west 东脸，沿位 1.25）。
-    // 2026-11-30 阶段 2 重标：w_gbath_west 中线 x 5.69→5.7504、厚 0.12→0.13、北端 z 1.36→1.3575。
-    // 手算：中心 x = 5.7504 + 0.065(半墙厚) + 0.04(clearance) + 0.28/2 = 5.9954；
-    // 背面 = 5.9954 − 0.14 = 5.8554；2026-12-03 沿位 0.8425 → z = 1.3575 + 0.8425 = 2.20，宽 0.04 → z[2.18,2.22]。
+  it('towel_set back face lands 0.04m off the west wall finish face 5.8154', () => {
+    // 2026-11-27 业主裁定撤电热毛巾架：改普通毛巾架；2026-12-07 落干区西墙东脸。
+    // 配方纠偏为沿墙长0.45、凸出深0.06并以原点居中，rotation=90 后长边沿世界z。
+    // 手算：中心 x = 5.7504 + 0.065 + 0.04 + 0.06/2 = 5.8854；背面 = 5.8554；
+    // along 1.5925 自墙段北端 z=1.3575 → 中心 z=2.95，AABB z[2.725,3.175]。
     const towel = guestBathItem('gbath.towel_set');
     assert.equal(towel.wall, 'w_gbath_west');
     assert.equal(towel.wall_side, 'east');
-    closeTo(towel.along as number, 0.8425);
+    assert.equal(towel.rotation, 90);
+    closeTo(towel.along as number, 1.5925);
     const placement = resolve(towel);
-    // 2026-11-30：删真实派生坐标/包络钉，保留有限坐标规则。
-    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'towel placement must resolve to finite coordinates');
+    closeTo(placement.x, 5.8854);
+    closeTo(placement.z, 2.95);
+    closeTo(placement.x - 0.03 - 5.8154, 0.04);
   });
 
   it('master mb_vanity_base_cabinet placement follows the re-anchored w_mbath_east (stage 2)', () => {

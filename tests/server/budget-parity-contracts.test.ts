@@ -246,7 +246,7 @@ test('真实仓：预算口径与层高禁用契约已登记', () => {
   }
 });
 
-test('真实仓：墙砖面积三处一致（47.96858㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-06：矮墙更正，墙砖 +6.5504㎡
+test('真实仓：墙砖面积三处一致（49.04108㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-07 客卫居中版砖带 +1.0725㎡
   // 直接跑入口脚本：契约 + 机器源 + 登记侧三方一起验，任何一侧坏都红。
   const run = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/verify/facts/verify-facts.ts'], { encoding: 'utf8' });
   if ((run.error as NodeJS.ErrnoException | undefined)?.code === 'EPERM') {
@@ -254,7 +254,7 @@ test('真实仓：墙砖面积三处一致（47.96858㎡），橱柜/地面两�
     return;
   }
   assert.equal(run.status, 0, `verify-facts 必须退出 0。stderr: ${run.stderr}\nstdout: ${run.stdout}`);
-  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 47\.96857893115543/); // 2026-12-06：矮墙更正 + 厨房低矮墙
+  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 49\.04107893115543/); // 2026-12-07：客卫整高砖带北端随包管南面派生
   assert.match(run.stdout, /c\.masonry_pipe_box_board_parity：2 处一致 = 2\.644/); // 2026-11-17 包管入账；Codex blocking②：板材对账腿
   assert.match(run.stdout, /c\.masonry_pipe_box_mortar_parity：2 处一致 = 0\.20158/); // 同上：砂浆对账腿（盒截面改、盒面不动时仍能抓漂移）
   assert.match(run.stdout, /c\.masonry_pipe_box_labor_parity：2 处一致 = 600 元/); // 2026-11-17 第二轮：卡价实算（3 条单管 × 200）== COST-060-05 登记

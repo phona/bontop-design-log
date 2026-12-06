@@ -1146,12 +1146,12 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 1.6725   # 2026-12-03 马桶北移居中：z=2.83，与 gbath.toilet / toilet_gbath 同轴
+  along: 1.6925   # 2026-12-07 马桶南移0.02：z=3.05，与 toilet_gbath（z=2.85）错开0.20m
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-03 马桶北移居中后，智能盖预留插座随至东墙沿位 1.4725（z=2.83），与给水 toilet_gbath 同轴；带防溅盒。旧 z=3.05/沿位1.6925作废。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C3 消除 mep_endpoint_service_conflict：原沿位 1.4725（z=2.83）与给水 toilet_gbath 完全同位；北移 0.20m 至 z=3.03，满足与角阀横向错开 ≥0.15m 的既定口径，strong-power-gbath 既有路线随端点自动跟随；旧 note 中同轴表述由本句作废"
+  note: "2026-12-07 业主最终裁定马桶南移0.02后，智能盖预留插座随至东墙沿位 1.6925（z=3.05），与给水 toilet_gbath（沿位1.4925/z=2.85）错开0.20m；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保）；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C3 消除 mep_endpoint_service_conflict 的错位口径保持：给水与插座不得同位，现行横向错开0.20m"
 
   status: pending
   blocker:

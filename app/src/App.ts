@@ -2696,6 +2696,10 @@ export class App {
         this.togglePocketDoor(target.objectId.slice(prefix.length));
         return;
       }
+      if (target.type === 'multi_panel_sliding_door_run') {
+        this.toggleMultiPanelSlidingDoor(target.objectId);
+        return;
+      }
       // DEC-2026-10-27-R03：点检修口 → 面板开合 + 自动开 HVAC 协调层（吊顶半透明、机身包络可见）
       // + 高亮服务的内机；信息面板照常显示（服务哪台、尺寸、状态、只许放大不许缩小见 reason）。
       if (target.type === 'hvac_terminal' && target.objectId.startsWith('hvac:') && target.objectId.includes(':terminal:access_')) {
@@ -3675,6 +3679,15 @@ export class App {
     el.open = !(el.open ?? true);
     if (el.type === 'single_pocket_door_run') this.houseScene.refreshSinglePocketDoor(el);
     else this.houseScene.refreshPocketDoor(el);
+    this.collision.setWalls(this.extractWalls(els));
+  }
+
+  private toggleMultiPanelSlidingDoor(id: string): void {
+    const els = this.projectData?.house?.sceneElements as any[] | undefined;
+    const el = els?.find((e) => e.type === 'multi_panel_sliding_door_run' && e.id === id);
+    if (!el) return;
+    el.open = !(el.open ?? true);
+    this.houseScene.refreshMultiPanelSlidingDoor(el);
     this.collision.setWalls(this.extractWalls(els));
   }
 

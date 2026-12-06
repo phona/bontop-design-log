@@ -1913,6 +1913,26 @@ contracts:
       - { label: '卡价实算（生效卡 extras「卫生间贴砖灌砂浆包管」× takeoff 条数）', value: 'dataset:budget.masonry.pipeBoxLaborCny' }
       - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.pipe_box_labor_cny' }
 
+  # ①d-2 壁龛个数：pipe_box.niche 声明派生 == control.yaml COST-060-05 登记。
+  #     个数与元单位不同，不能与下一条人工价合成一条 quantity_parity。
+  - id: c.masonry_niche_count_parity
+    kind: quantity_parity
+    unit: 个
+    tolerance: 0
+    compare:
+      - { label: '声明实算（shared/masonry-takeoff.ts pipe_box.niche 个数）', value: 'dataset:budget.masonry.nicheCount' }
+      - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_count' }
+
+  # ①d-3 壁龛人工价：生效卡单层价 × takeoff 单层个数 == control.yaml COST-060-05 登记。
+  #     双层声明由 nicheCosts fail-closed；本条不预埋 double_price。
+  - id: c.masonry_niche_labor_parity
+    kind: quantity_parity
+    unit: 元
+    tolerance: 1
+    compare:
+      - { label: '卡价实算（生效卡 extras「壁龛」单层价 × takeoff 单层个数）', value: 'dataset:budget.masonry.nicheLaborCny' }
+      - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_labor_cny' }
+
   # ①e 包管板材与砂浆主材价：生效卡 domain 登记价 × takeoff 量 == control.yaml COST-060-09 登记。
   #    能抓到：domain.pipe_box_material_reference 改价、或盒截面改了量变了，但登记没跟。
   - id: c.masonry_pipe_box_material_parity

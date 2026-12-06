@@ -5,6 +5,17 @@
  * synthetic topology/collision cases can be tested without a renderer.
  */
 
+import type { SceneElement, WallTileBand } from './types.js';
+import type { PointWall } from './point-placement.js';
+import { multiPanelSlidingDoorGeometry } from './render/MultiPanelSlidingDoorGeometry.js';
+import {
+  pipeBoxNicheGeometry,
+  showerInterfaceEnvelope,
+  type ShowerNichePlumbingPoint,
+} from './render/PipeBoxNicheGeometry.js';
+
+const EPS = 1e-6;
+
 export type SpatialLevel = 'error' | 'warning' | 'info';
 
 export interface SpatialIssue {
@@ -619,6 +630,116 @@ export function validateRelationshipSpecs(
       } else if (known.size > 0) {
         issues.push({ level: 'error', code: 'relationship_object_unknown', entity: `${relationship.id}:${objectId}`, source, message: `relationship ${relationship.id} references an unknown runtime instance`, evidence: { relationship: relationship.id, object: objectId } });
       }
+    }
+  }
+  return issues;
+}
+
+export interface ShowerNicheValidationInput {
+  elements: readonly SceneElement[];
+  plumbing: readonly ShowerNichePlumbingPoint[];
+  walls: ReadonlyMap<string, PointWall>;
+  /** 墙上的贴砖带声明（带宿主 wall id）；F5 用它核对整高砖带北端与包管南面。 */
+  tileBands?: readonly (WallTileBand & { wall: string })[];
+  source?: string;
+}
+
+function doorAlongOnNicheWall(
+  door: ReturnType<typeof multiPanelSlidingDoorGeometry>,
+  niche: ReturnType<typeof pipeBoxNicheGeometry>,
+): number {
+  const candidates = [door.start, door.end].map((point) => {
+    const dx = point.x - niche.wallOrigin.x;
+    const dz = point.z - niche.wallOrigin.z;
+    return {
+      along: dx * niche.tangent.x + dz * niche.tangent.z,
+      perpendicular: Math.abs(dx * -niche.tangent.z + dz * niche.tangent.x),
+    };
+  }).sort((a, b) => a.perpendicular - b.perpendicular);
+  if (candidates[0].perpendicular > 0.001) {
+    throw new Error(`门线端点不在壁龛宿主墙面上（最近垂直偏差 ${(candidates[0].perpendicular * 1000).toFixed(1)}mm）`);
+  }
+  return candidates[0].along;
+}
+
+/**
+ * 跨对象花洒/壁龛/门关系：杆区净空、F3 开关顶面与壁龛底、F4 开关南端与门线净距、F5 砖带北端与包管南面。
+ * 沿墙关系由 schema + resolver 解算，这里不重复判同一件事；数字全部来自对象声明，不硬编码 z=2.000/2.075。
+ */
+export function validateShowerNicheRelations(input: ShowerNicheValidationInput): SpatialIssue[] {
+  const issues: SpatialIssue[] = [];
+  const source = input.source ?? 'config/model/envelope/openings.yaml + config/plumbing.yaml';
+  const boxes = input.elements.filter((element): element is Extract<SceneElement, { type: 'pipe_box' }> => element.type === 'pipe_box' && element.niche !== undefined);
+  if (boxes.length === 0) return issues;
+  const rooms = new Set(boxes.map((box) => box.room));
+  const doors = new Map<string, ReturnType<typeof multiPanelSlidingDoorGeometry>>();
+  for (const element of input.elements) {
+    if (element.type !== 'multi_panel_sliding_door_run' || !rooms.has(element.room)) continue;
+    if (doors.has(element.room)) {
+      issues.push({ level: 'error', code: 'shower_door_line_ambiguous', entity: element.id, source, message: `房间 ${element.room} 有多樘三联动门，无法确定花洒 F4 门线`, evidence: { room: element.room } });
+      continue;
+    }
+    try {
+      doors.set(element.room, multiPanelSlidingDoorGeometry(element, input.walls));
+    } catch (error) {
+      issues.push({ level: 'error', code: 'shower_door_geometry_invalid', entity: element.id, source, message: error instanceof Error ? error.message : String(error), evidence: { room: element.room } });
+    }
+  }
+
+  for (const box of boxes) {
+    let niche: ReturnType<typeof pipeBoxNicheGeometry>;
+    try {
+      niche = pipeBoxNicheGeometry(box, input.plumbing, input.walls);
+    } catch (error) {
+      issues.push({ level: 'error', code: 'shower_niche_geometry_invalid', entity: box.id, source, message: error instanceof Error ? error.message : String(error), evidence: { box_id: box.id, width: box.width } });
+      continue;
+    }
+    const expectedTileNorth = box.along_start! + box.width;
+    if (input.tileBands === undefined) {
+      issues.push({ level: 'error', code: 'shower_tile_band_context_missing', entity: box.id, source, message: '缺墙 finish.tile_bands 上下文，无法执行 F5 整高砖带北端=包管南面检查', evidence: { room: box.room, wall: niche.wallId } });
+    } else {
+      const fullHeightBands = input.tileBands.filter((band) => band.wall === niche.wallId && band.room === box.room && Math.abs(band.height - box.top) <= EPS);
+      if (fullHeightBands.length === 0) {
+        issues.push({ level: 'error', code: 'shower_tile_band_missing', entity: box.id, source, message: `房间 ${box.room} 的 ${niche.wallId} 缺整高贴砖带，无法执行 F5`, evidence: { wall: niche.wallId, top: box.top } });
+      } else if (fullHeightBands.length > 1) {
+        issues.push({ level: 'error', code: 'shower_tile_band_ambiguous', entity: box.id, source, message: `房间 ${box.room} 的 ${niche.wallId} 有多条整高贴砖带，无法确定 F5 检查对象`, evidence: { band_ids: fullHeightBands.map((band) => band.id) } });
+      } else {
+        const band = fullHeightBands[0];
+        const tileNorth = Math.min(...band.along);
+        if (Math.abs(tileNorth - expectedTileNorth) > EPS) {
+          issues.push({ level: 'error', code: 'shower_tile_band_pipe_box_misaligned', entity: band.id, source, message: `F5 整高砖带北端 ${tileNorth.toFixed(4)}m ≠ 包管 along_start+width ${expectedTileNorth.toFixed(4)}m（L=${box.width.toFixed(3)}m）`, evidence: { band_id: band.id, box_id: box.id, tile_north_along: tileNorth, expected_north_along: expectedTileNorth, box_width: box.width } });
+        }
+      }
+    }
+    const host = input.plumbing.find((point) => point.id === box.niche!.along.south.host);
+    if (!host?.interface) {
+      issues.push({ level: 'error', code: 'shower_interface_missing', entity: host?.id ?? box.niche!.along.south.host, source, message: '花洒点位缺少 interface（valve_max_width/valve_top_max/rail_max_width），无法校验杆区/壁龛/门框净空', evidence: { box_id: box.id, host_id: box.niche!.along.south.host } });
+      continue;
+    }
+    const envelope = showerInterfaceEnvelope(niche.midpointAlong, host.interface);
+    const railGap = envelope.railNorthAlong - niche.alongSouth;
+    if (railGap < 0.02 - EPS) {
+      issues.push({ level: 'error', code: 'shower_rail_niche_clearance', entity: host.id, source, message: `升降杆北端距壁龛南边 ${(railGap * 1000).toFixed(1)}mm < 20mm`, evidence: { rail_north_along: envelope.railNorthAlong, niche_south_along: niche.alongSouth, gap_m: railGap, required_m: 0.02 } });
+    }
+    const valveTop = host.interface.valve_top_max;
+    if (valveTop + 0.28 > niche.bottom + EPS) {
+      issues.push({ level: 'error', code: 'shower_valve_niche_vertical_clearance', entity: host.id, source, message: `开关顶面 ${valveTop.toFixed(3)}m + 0.28m = ${(valveTop + 0.28).toFixed(3)}m，侵入壁龛底 ${niche.bottom.toFixed(3)}m`, evidence: { valve_top_max: valveTop, required_offset_m: 0.28, niche_bottom: niche.bottom } });
+    }
+    const door = doors.get(box.room);
+    if (!door) {
+      issues.push({ level: 'error', code: 'shower_door_line_missing', entity: box.id, source, message: `房间 ${box.room} 缺三联动门线，无法校验花洒开关南端到门线的 80mm 净距`, evidence: { room: box.room } });
+      continue;
+    }
+    let doorAlong: number;
+    try {
+      doorAlong = doorAlongOnNicheWall(door, niche);
+    } catch (error) {
+      issues.push({ level: 'error', code: 'shower_door_wall_intersection_missing', entity: box.id, source, message: error instanceof Error ? error.message : String(error), evidence: { room: box.room, wall: niche.wallId } });
+      continue;
+    }
+    const valveDoorGap = doorAlong - envelope.valveSouthAlong;
+    if (valveDoorGap < 0.08 - EPS) {
+      issues.push({ level: 'error', code: 'shower_valve_door_clearance', entity: host.id, source, message: `开关南端距门线 ${(valveDoorGap * 1000).toFixed(1)}mm < 80mm`, evidence: { valve_south_along: envelope.valveSouthAlong, door_along: doorAlong, gap_m: valveDoorGap, required_m: 0.08 } });
     }
   }
   return issues;

@@ -6,6 +6,7 @@ import { load } from 'js-yaml';
 import { parseOverlay, mergeSceneElements, resolveWallRef } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import type { WallSegment, VertexLayoutYaml } from '../../shared/types.js';
+import { parsePlumbingPoints, PlumbingPointProjectionSchema } from '../../shared/project-render-facts-schema.js';
 
 const WALLS: WallSegment[] = [
   { id: 'w_west', x1: -5.88, z1: -3.0, x2: -5.88, z2: 5.0 },
@@ -506,5 +507,144 @@ elements:
 `;
     assert.throws(() => parseOverlay(base), /blocker/);
     assert.throws(() => parseOverlay(`${base}    status: confirmed\n`.replace('casing_depth: 0.10', 'casing_depth: 0.03')), /casing_depth/);
+  });
+});
+
+describe('parseOverlay multi_panel_sliding_door_run', () => {
+  const base = `
+version: 1
+elements:
+  - id: multi_panel_sliding_door_gbath
+    type: multi_panel_sliding_door_run
+    room: guest_bath
+    line_anchor: {wall: w_gbath_east, wall_side: west, along: 0.9925}
+    start_wall: {wall: w_gbath_west, wall_side: east}
+    end_wall: {wall: w_gbath_east, wall_side: west}
+    panels: 3
+    height: 2.10
+    open: true
+    stack_side: east
+    frame_side: south
+    frame_depth: 0.08
+    leaf_thickness: 0.008
+    status: pending
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家, 设计]
+      trigger: 销售深化与贴砖后复尺
+      reverses_if: 框位或叠收厚度改变时重算
+      rationale: 节点与尺寸未冻结
+`;
+
+  it('accepts wall-face anchors and preserves the strict door contract', () => {
+    const cfg = parseOverlay(base);
+    const el = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'multi_panel_sliding_door_run' }>;
+    assert.equal(el.type, 'multi_panel_sliding_door_run');
+    assert.equal(el.panels, 3);
+    assert.equal(el.open, true);
+    assert.equal(el.stack_side, 'east');
+    assert.equal(el.frame_side, 'south');
+    assert.equal(el.line_anchor.along, 0.9925);
+  });
+
+  it('rejects absolute coordinates and single-value glass/track fields', () => {
+    assert.throws(() => parseOverlay(`${base}    points: [{x: 5.8154, z: 2.35}, {x: 7.293, z: 2.35}]\n`), /Unrecognized|strict/i);
+    assert.throws(() => parseOverlay(`${base}    glass: clear\n`), /Unrecognized|strict/i);
+    assert.throws(() => parseOverlay(`${base}    track_mount: ceiling\n`), /Unrecognized|strict/i);
+  });
+
+  it('requires blocker, both end-wall anchors and at least two panels', () => {
+    assert.throws(() => parseOverlay(base.replace(/    status: pending[\s\S]*?      rationale: 节点与尺寸未冻结\n/, '')), /blocker/);
+    assert.throws(() => parseOverlay(base.replace('    end_wall: {wall: w_gbath_east, wall_side: west}\n', '')), /end_wall/);
+    assert.throws(() => parseOverlay(base.replace('    panels: 3\n', '    panels: 1\n')), /panels/);
+  });
+});
+
+describe('parseOverlay pipe_box wall anchor + niche', () => {
+  const base = `
+version: 1
+elements:
+  - id: pipe_box_gbath_riser
+    type: pipe_box
+    room: guest_bath
+    riser: drain_riser_guest_bath
+    pipes: 1
+    width: 0.20
+    depth: 0.20
+    faces: 3
+    bottom: 0
+    top: 2.50
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: {host: pipe_box_gbath_riser, edge: south, offset: 0}
+        south: {host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075}
+      bottom: 1.40
+      height: 0.35
+      layers: 1
+    status: confirmed
+`;
+
+  it('accepts the centred niche contract and layers=2 without creating a top-level element', () => {
+    const cfg = parseOverlay(base.replace('      layers: 1', '      layers: 2'));
+    assert.equal(cfg.elements.length, 1);
+    const box = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'pipe_box' }>;
+    assert.equal(box.type, 'pipe_box');
+    assert.equal(box.along_start, 0.1275);
+    assert.equal(box.niche?.layers, 2);
+    assert.equal(box.niche?.along.south.offset, -0.075);
+    assert.equal('id' in box.niche!, false);
+  });
+
+  it('rejects partial anchors, L>0.25 and niche/host relation drift', () => {
+    assert.throws(() => parseOverlay(base.replace('    along_start: 0.1275\n', '')), /同时声明或同时省略/);
+    assert.throws(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.26')), /L≤0.25/);
+    assert.throws(() => parseOverlay(base.replace('host: pipe_box_gbath_riser', 'host: another_box')), /北边宿主/);
+    assert.throws(() => parseOverlay(base.replace('offset: -0.075', 'offset: -0.05')), /expected -0\.075/);
+    assert.throws(() => parseOverlay(base.replace('      wall: w_gbath_east\n      wall_side: west\n      along:', '      wall: w_gbath_west\n      wall_side: west\n      along:')), /墙与墙侧必须与宿主包管一致/);
+    assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 2.30')), /标高范围/);
+    assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 1.35')), /F3 固定下限/);
+  });
+
+  it('rejects independent niche identity, depth, face, status and absolute geometry', () => {
+    for (const field of [
+      '      id: niche_gbath\n',
+      '      depth: 0.20\n',
+      '      depth_from: pipe_box\n',
+      '      face_alignment: flush\n',
+      '      status: inferred\n',
+      '      x: 7.19\n',
+      '      z: 1.84\n',
+      '      points: [{x: 7.19, z: 1.84}]\n',
+    ]) {
+      assert.throws(() => parseOverlay(base.replace('    niche:\n', `    niche:\n${field}`)), /Unrecognized|strict/i, field);
+    }
+  });
+});
+
+describe('plumbing shower interface schema', () => {
+  const base = `
+- id: shower_gbath
+  room: guest_bath
+  type: shower
+  wall: w_gbath_east
+  wall_side: west
+  along: 0.6425
+  interface: {valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06}
+`;
+
+  it('parses and projects only the three machine envelope numbers', () => {
+    const points = parsePlumbingPoints(base);
+    assert.deepEqual(points[0].interface, { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06 });
+    assert.deepEqual(PlumbingPointProjectionSchema.parse(points[0]).interface, points[0].interface);
+  });
+
+  it('rejects extra centre/rail-zone fields and non-positive numbers', () => {
+    assert.throws(() => parsePlumbingPoints(base.replace('rail_max_width: 0.06', 'rail_max_width: 0.06, rail_center_offset_from_box_south: 0.08')), /Unrecognized|strict/i);
+    assert.throws(() => parsePlumbingPoints(base.replace('rail_max_width: 0.06', 'rail_max_width: 0')), /expected number to be >0/);
   });
 });

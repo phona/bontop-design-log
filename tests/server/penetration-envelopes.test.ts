@@ -11,6 +11,7 @@ import {
   doorSwingGeometry,
   doorSwingObbs,
   slidingOpenObbs,
+  multiPanelSlidingDoorOpenObbs,
   singlePocketDoorObbs,
   type EnvelopeInput,
   type EnvelopeTarget,
@@ -114,6 +115,44 @@ describe('sliding door open state', () => {
     assert.ok(hit, 'sliding open produces a hit');
     assert.ok(hit.overlaps.some((o) => o.entity === 't-stack' && o.depth_m > 0));
     assert.ok(!hit.overlaps.some((o) => o.entity === 't-passage'), 'the clear passage is not a hit');
+  });
+});
+
+describe('multi-panel sliding door open state', () => {
+  const walls: ResolvedWall[] = [
+    { id: 'w_gbath_west', x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975, height: 2.907, thickness: 0.12, line_datum: 'centerline' },
+    { id: 'w_gbath_east', x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, height: 2.907, thickness: 0.215, line_datum: 'centerline' },
+  ];
+  const door: SceneElement = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'guest_bath',
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
+    end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
+    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  };
+
+  it('uses the shared east-stack geometry for all three open leaves', () => {
+    const boxes = multiPanelSlidingDoorOpenObbs(door as Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>, walls);
+    assert.equal(boxes.length, 3);
+    for (const obb of boxes) assert.ok(Math.abs(obb.center.x - 7.046733333333333) < 1e-9);
+    assert.deepEqual(boxes.map((obb) => Number(obb.center.z.toFixed(3))), [2.354, 2.364, 2.374]);
+  });
+
+  it('hits the east stack but leaves the west passage clear', () => {
+    const input: EnvelopeInput = {
+      walls, rooms: [], elements: [door], furniture: [],
+      targets: [
+        target('t-stack', box(6.85, 7.2, 0, 2.1, 2.34, 2.39)),
+        target('t-passage', box(5.9, 6.7, 0, 2.1, 2.34, 2.39)),
+      ],
+      config: { sliding_open: { enabled: true } },
+      source: 'test',
+    };
+    const report = computeEnvelopeShadow(input);
+    const hit = report.hits.find((item) => item.envelope_id === 'envelope:multi_panel_sliding:multi_panel_sliding_door_gbath');
+    assert.ok(hit);
+    assert.ok(hit.overlaps.some((overlap) => overlap.entity === 't-stack'));
+    assert.ok(!hit.overlaps.some((overlap) => overlap.entity === 't-passage'));
   });
 });
 

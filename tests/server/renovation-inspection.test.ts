@@ -7,7 +7,9 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { mergeSceneElements, parseOverlayFiles } from '../../server/overlay-merge.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { buildRenovationInspectionOverlays, deriveRenovationInspectionSpecs } from '../../shared/render/renovation-inspection.js';
+import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
 import type { PlumbingPoint, SceneElement } from '../../shared/types.js';
+import type { PointWall } from '../../shared/point-placement.js';
 
 const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
 const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
@@ -24,12 +26,7 @@ function overlays(root: THREE.Object3D): THREE.Mesh[] {
   return meshes;
 }
 
-/** 三处立管锚点（config/plumbing.yaml 的 drain_riser，absolute）。 */
-const RISERS: PlumbingPoint[] = [
-  { id: 'drain_riser_master_bath', room: 'master_bath', type: 'drain_riser', absolute: true, x: 0.30, z: 1.30 },
-  { id: 'drain_riser_guest_bath', room: 'guest_bath', type: 'drain_riser', absolute: true, x: 7.38, z: 1.48 },
-  { id: 'drain_riser_kitchen', room: 'kitchen', type: 'drain_riser', absolute: true, x: 10.50, z: 0.30 },
-];
+const PLUMBING = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 
 test('现有声明派生拆改规格，demolish 优先于 new_partition', () => {
   const specs = deriveRenovationInspectionSpecs(elements);
@@ -116,14 +113,15 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   assert.deepEqual([...newIds].sort(), ['w_mbath_south', 'w_st_north', 'w_strip_east']);
 });
 
-test('传立管锚点时三处包管幽灵体落位，unsupported 回到空', () => {
-  const scene = build(RISERS);
+test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', () => {
+  const scene = build(PLUMBING);
   const viewMeshes = overlays(scene.viewOnlyRoot);
   const pipeBoxes = viewMeshes.filter((mesh) => mesh.userData.targetType === 'pipe_box');
   assert.equal(pipeBoxes.length, 3);
+  // 客卫包管自 2026-12-07 起有墙锚，幽灵体由墙脸+along派生；另两盒仍用立管锚点。
   const expected: Record<string, { x: number; z: number; bottom: number; top: number }> = {
     pipe_box_mbath_riser: { x: 0.30, z: 1.30, bottom: 0, top: 2.50 },
-    pipe_box_gbath_riser: { x: 7.38, z: 1.48, bottom: 0, top: 2.50 },
+    pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.20 / 2, bottom: 0, top: 2.50 },
     pipe_box_kitchen_riser: { x: 10.50, z: 0.30, bottom: 0.89, top: 2.50 },
   };
   for (const mesh of pipeBoxes) {
@@ -143,7 +141,7 @@ test('传立管锚点时三处包管幽灵体落位，unsupported 回到空', ()
   }
   assert.deepEqual(scene.report.unsupported, []);
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  assert.equal(modifyMeshes.length, 24);
+  assert.equal(modifyMeshes.length, 25, '2026-12-07 客卫壁龛幽灵体随包管新增1件');
 });
 
 test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {
@@ -178,4 +176,54 @@ test('拆除墙幽灵体按结构墙厚与标高构建，不依赖正常墙体 m
     assert.ok(geometry.parameters.height > 2.8);
     assert.ok(geometry.parameters.depth > 0);
   }
+});
+
+test('墙锚包管与壁龛只在拆改层出幽灵体，缺冷热水口中点宿主 fail-closed', () => {
+  const box: SceneElement = {
+    id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
+    pipes: 1, width: 0.20, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
+    niche: {
+      wall: 'w_gbath_east', wall_side: 'west',
+      along: {
+        north: { host: 'pipe_box_gbath_riser', edge: 'south', offset: 0 },
+        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.075 },
+      },
+      bottom: 1.40, height: 0.35, layers: 1,
+    },
+    status: 'inferred',
+  };
+  const pointWalls = new Map<string, PointWall>([['w_gbath_east', {
+    id: 'w_gbath_east', thickness: 0.215, line_datum: 'centerline',
+    segments: [{ x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975 }],
+  }]]);
+  const plumbing: PlumbingPoint[] = [
+    { id: 'shower_gbath', room: 'guest_bath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west', along: 0.6425 },
+    { id: 'shower_gbath_cold_inlet', room: 'guest_bath', type: 'shower_inlet', along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', water_temp: 'cold' },
+  ];
+  const root = new THREE.Group();
+  const result = buildRenovationInspectionOverlays({
+    root, sourceRoot: new THREE.Group(), elements: [box], pointWalls, plumbing,
+    risers: new Map([['drain_riser_guest_bath', { x: 7.38, z: 1.48 }]]),
+  });
+  assert.deepEqual(result.missing, []);
+  assert.deepEqual(result.counts, { demolish: 0, modify: 2, new: 0 });
+  const niche = root.getObjectByName('pipe_box_gbath_riser:niche') as THREE.Mesh;
+  assert.ok(niche);
+  assert.equal(niche.userData.targetType, 'pipe_box_niche');
+  assert.equal(niche.userData.renovationStatus, 'inferred');
+  assert.equal(niche.visible, false);
+  assert.ok(Math.abs(niche.position.x - 7.193) < 1e-9);
+  assert.ok(Math.abs(niche.position.z - 1.8425) < 1e-9);
+  assert.ok(Math.abs((niche.geometry as THREE.BoxGeometry).parameters.width - 0.315) < 1e-9);
+  assert.equal((niche.geometry as THREE.BoxGeometry).parameters.height, 0.35);
+  assert.equal((niche.geometry as THREE.BoxGeometry).parameters.depth, 0.20);
+
+  const missingRoot = new THREE.Group();
+  const missing = buildRenovationInspectionOverlays({
+    root: missingRoot, sourceRoot: new THREE.Group(), elements: [box], pointWalls,
+    plumbing: [plumbing[0]], risers: new Map([['drain_riser_guest_bath', { x: 7.38, z: 1.48 }]]),
+  });
+  assert.ok(missing.missing.some((message) => message.startsWith('pipe_box_gbath_riser:niche:')));
+  assert.equal(missingRoot.children.length, 1, '包管幽灵体仍保留，壁龛不编坐标');
 });

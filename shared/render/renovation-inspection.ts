@@ -4,6 +4,8 @@ import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '..
 import { wallSourceSegments } from '../wall-segments.js';
 import { sourceWallIdOf } from '../package-scope.js';
 import { createLineMesh, setSceneObjectMetadata } from '../three-scene-geometry.js';
+import type { PointWall } from '../point-placement.js';
+import { pipeBoxNicheGeometry, pipeBoxWallGeometry, type ShowerNichePlumbingPoint } from './PipeBoxNicheGeometry.js';
 
 /** 拆改检视层的动作语义：拆除、改造/找平、新砌。 */
 export type RenovationAction = 'demolish' | 'modify' | 'new';
@@ -15,7 +17,7 @@ export type RenovationAction = 'demolish' | 'modify' | 'new';
 export interface RenovationInspectionSpec {
   id: string;
   action: RenovationAction;
-  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing';
+  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'pipe_box_niche' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing';
   targetId: string;
   roomId?: string;
   status?: string;
@@ -223,6 +225,10 @@ export function buildRenovationInspectionOverlays(options: {
   wallHeights?: ReadonlyMap<string | undefined, number>;
   /** 排水立管锚点（id → 平面坐标）：包管幽灵体的唯一位置来源；缺失时进 missing，不编坐标。 */
   risers?: ReadonlyMap<string, { x: number; z: number }>;
+  /** 墙锚包管/壁龛的完成面解算上下文；由 shared/placement-indexes.ts 单一产地构造。 */
+  pointWalls?: ReadonlyMap<string, PointWall>;
+  /** 花洒冷热水口与 interface；壁龛南边只认冷热水口中点。 */
+  plumbing?: readonly ShowerNichePlumbingPoint[];
   /** 房间（中心点用于判定墙面朝向；顶板克隆不依赖本项）。 */
   rooms?: readonly ResolvedRoom[];
 }): RenovationInspectionBuildResult {
@@ -246,18 +252,63 @@ export function buildRenovationInspectionOverlays(options: {
       continue;
     }
 
-    // 包管盒：0.20×0.20 幽灵体，中心落在立管锚点上，底→顶按声明高度。
+    // 包管盒：无墙锚时保持立管锚点幽灵体；有墙锚（含 niche）时改由墙脸 + along_start
+    // 派生，南端 = along_start + width。壁龛只在本检视层随包管出现，正常视图/出图不消费。
     if (target.type === 'pipe_box') {
       const riser = options.risers?.get(target.riser);
       if (!riser) {
         missing.push(`${spec.id}: no riser anchor ${target.riser} for pipe_box ${target.id} (pass plumbing drain_riser points)`);
         continue;
       }
+      const wallAnchored = target.niche !== undefined
+        || target.wall !== undefined || target.wall_side !== undefined || target.along_start !== undefined;
+      let center = riser;
+      let rotationY = 0;
+      if (wallAnchored) {
+        if (!options.pointWalls) {
+          missing.push(`${spec.id}: pipe_box ${target.id} 声明墙锚/niche，但缺少 pointWalls 解算上下文`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxWallGeometry(target, options.pointWalls);
+          if (!geometry) throw new Error(`包管 ${target.id}: niche 要求完整墙锚`);
+          center = geometry.center;
+          rotationY = geometry.rotationY;
+        } catch (error) {
+          missing.push(`${spec.id}: ${error instanceof Error ? error.message : String(error)}`);
+          continue;
+        }
+      }
       const height = target.top - target.bottom;
       const mesh = makeGhostMesh(new THREE.BoxGeometry(target.width, height, target.depth), spec);
-      mesh.position.set(riser.x, target.bottom + height / 2, riser.z);
+      mesh.position.set(center.x, target.bottom + height / 2, center.z);
+      mesh.rotation.y = rotationY;
       options.root.add(mesh);
       counts.modify++;
+
+      if (target.niche) {
+        const nicheSpec: RenovationInspectionSpec = {
+          ...spec,
+          id: `${target.id}:niche`,
+          targetType: 'pipe_box_niche',
+          targetId: `${target.id}:niche`,
+        };
+        if (!options.pointWalls || !options.plumbing) {
+          missing.push(`${nicheSpec.id}: 缺少 pointWalls 或花洒冷热水口，无法解算壁龛南边`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxNicheGeometry(target, options.plumbing, options.pointWalls);
+          const nicheMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.height, geometry.depth), nicheSpec);
+          nicheMesh.position.set(geometry.center.x, geometry.bottom + geometry.height / 2, geometry.center.z);
+          nicheMesh.rotation.y = geometry.rotationY;
+          nicheMesh.userData.hostObjectId = target.id;
+          options.root.add(nicheMesh);
+          counts.modify++;
+        } catch (error) {
+          missing.push(`${nicheSpec.id}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       continue;
     }
 

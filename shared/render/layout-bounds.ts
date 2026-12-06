@@ -1,5 +1,6 @@
 import type { SceneElement } from '../types.js';
 import { singlePocketDoorGeometry } from './SinglePocketDoorGeometry.js';
+import { multiPanelSlidingDoorGeometry } from './MultiPanelSlidingDoorGeometry.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 
 export interface LayoutBounds {
@@ -120,6 +121,15 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
       case 'pocket_door_run':
         includePoints(element.points);
         break;
+      case 'multi_panel_sliding_door_run': {
+        const geometry = multiPanelSlidingDoorGeometry(element, (input.elements ?? []).filter((candidate): candidate is Extract<SceneElement, { type: 'wall' }> => candidate.type === 'wall'));
+        for (const point of [
+          geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end,
+          geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end,
+          { x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ },
+        ]) include(point.x, point.z);
+        break;
+      }
       case 'single_pocket_door_run': {
         const geometry = singlePocketDoorGeometry(element);
         if (!geometry) break;

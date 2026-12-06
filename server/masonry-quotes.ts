@@ -323,6 +323,27 @@ export function pipeBoxCosts(
   return { laborCny, boardCny, mortarCny, materialCny: boardCny + mortarCny };
 }
 
+export interface NicheTakeoffQuantities {
+  singleCount: number;
+  doubleCount: number;
+}
+
+/** 壁龛只结构化单层价；出现双层声明必须 fail-closed，禁止从 note 猜价。 */
+export function nicheCosts(
+  takeoff: NicheTakeoffQuantities,
+  card: MasonryQuote,
+): { laborCny: number; singleCnyPerNiche: number } {
+  if (takeoff.doubleCount > 0) {
+    throw new Error(`masonry-quotes: 卡 ${card.id} 的壁龛双层价未结构化，声明 layers=2 时 fail-closed`);
+  }
+  const extra = masonryCardDomain(card).extras.find((row) => row.label === '壁龛');
+  if (!extra) throw new Error(`masonry-quotes: 卡 ${card.id} 的 domain.extras 缺「壁龛」行，壁龛人工无法定价`);
+  if (extra.unit !== '元/个') {
+    throw new Error(`masonry-quotes: 卡 ${card.id} 的「壁龛」行单位是「${extra.unit}」，不是「元/个」——壁龛人工按个计价，单位不匹配不得换算`);
+  }
+  return { laborCny: takeoff.singleCount * extra.price, singleCnyPerNiche: extra.price };
+}
+
 // ─── 按选型规格解析单价 ───────────────────────────────────────────────────────
 
 /** 规格串 → 候选尺寸对（mm）。「木纹砖200x1200或150x900」解析成两个候选。 */

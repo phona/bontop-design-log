@@ -218,13 +218,26 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const healthyMirror = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.mirror_cabinet');
     const healthyTowel = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.towel_set');
     assert.ok(healthyVanity && healthyMirror && healthyTowel, 'vanity、mirror 与 towel set 都必须进场景');
+    assert.deepEqual(declaredFurnitureDims(byId(items, 'gbath.towel_set')), { width: 0.45, depth: 0.06 });
     closeTo(healthyVanity!.position.x, 7.143);
     closeTo(healthyVanity!.position.z, 3.655);
     closeTo(healthyMirror!.position.x, 7.223);
     closeTo(healthyMirror!.position.z, 3.655);
-    // 2026-12-03 淋浴区缩小后毛巾架随湿区北移：西墙沿位 0.8425，x = 5.7504 + 0.065 + 0.04 + 0.28/2 = 5.9954；z = 1.3575 + 0.8425 = 2.20。
-    closeTo(healthyTowel!.position.x, 5.9954);
-    closeTo(healthyTowel!.position.z, 2.20);
+    // 2026-12-07 毛巾架落干区西墙：沿位 1.5925，rotation=90；配方宽0.45沿墙、深0.06凸出。
+    // x = 5.7504 + 0.065 + 0.04 + 0.06/2 = 5.8854；z = 1.3575 + 1.5925 = 2.95。
+    closeTo(healthyTowel!.position.x, 5.8854);
+    closeTo(healthyTowel!.position.z, 2.95);
+    closeTo(healthyTowel!.rotation.y, Math.PI / 2);
+    healthyTowel!.updateMatrixWorld(true);
+    const towelBox = new THREE.Box3().setFromObject(healthyTowel!);
+    // 真实 mesh 包络与声明尺寸一致：x[5.8554,5.9154]、z[2.725,3.175]。
+    closeTo(towelBox.min.x, 5.8554, 1e-6);
+    closeTo(towelBox.max.x, 5.9154, 1e-6);
+    closeTo(towelBox.min.z, 2.725, 1e-6);
+    closeTo(towelBox.max.z, 3.175, 1e-6);
+    closeTo(towelBox.min.x - 5.8154, 0.04, 1e-6); // 背面净距 = wall_clearance
+    closeTo(3.24 - towelBox.max.z, 0.065, 1e-6); // 门扇全开尖端→架南缘
+    closeTo(6.675 - towelBox.max.x, 0.7596, 1e-6); // 架东缘→马桶西缘
     // 机器人泊位已移出客卫，不在客卫场景里。
     assert.ok(!healthy.index.furnitureMeshes.some((group) => group.userData.objectId === 'gbath.robot_dock'));
 

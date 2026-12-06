@@ -285,10 +285,10 @@ envelopes:
     enabled: true
     wedges: 3
     note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_study 未声明 swing，不猜；d_elev 已于 2026-11-30 随宿主墙 w_ent_south_e 删除；d_kit_balc 已于 2026-12-02 恢复在非拆除宿主墙 w_kit_balc_door 上，北端合页、外开朝西南）"
-  # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run 建模，面板/套板位置复刻 SceneBuilder。
+  # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run / multi_panel_sliding_door_run 建模，面板/套板位置复用各自共享几何。
   sliding_open:
     enabled: true
-    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支），本 sliding_open 条目现仅覆盖厨房口袋门。"
+    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支）；multi_panel_sliding_door_run 开态只占叠收端栈体，不沿整条门线占位。"
 
   # 家具活动包络：**只登记有依据的类型**。方向/行程/扇宽随申报；未申报 → envelope_undeclared。
   furniture:

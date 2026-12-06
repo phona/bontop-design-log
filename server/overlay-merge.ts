@@ -13,7 +13,8 @@ import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { isWallSuppressed } from '../shared/suppression.js';
 import { deriveSkirtingRegions } from '../shared/skirting-derivation.js';
-import { ComponentBlockerSchema, pipeBoxBlockerRequired } from '../shared/project-render-facts-schema.js';
+import { ComponentBlockerSchema, multiPanelSlidingDoorBlockerRequired, pipeBoxBlockerRequired } from '../shared/project-render-facts-schema.js';
+import { NICHE_BOTTOM_MIN, NICHE_BOX_MAX_WIDTH } from '../shared/render/PipeBoxNicheGeometry.js';
 import type { BaySillSegment, BaySillWallReference, SceneElement, WallSegment, CurtainPoint, WallPaintBand, WallTileBand } from '../shared/types.js';
 
 const PointSchema = z.object({ x: z.number(), z: z.number() }).strict();
@@ -243,6 +244,42 @@ const SinglePocketDoorRunSchema = z
     message: 'single_pocket_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
   });
 
+// 多联动吊轨推拉门（2026-12-06）：清玻璃、轨道固定结构板或梁是类型语义，不接受 glass/track_mount。
+// 位置只认墙脸锚点；panels/open/stack_side/frame_side/frame_depth/leaf_thickness 全部必填。
+const MultiPanelSlidingDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('multi_panel_sliding_door_run'),
+    room: z.string().min(1),
+    line_anchor: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+      along: z.number().finite().nonnegative(),
+    }).strict(),
+    start_wall: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+    }).strict(),
+    end_wall: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+    }).strict(),
+    panels: z.number().int().min(2),
+    height: z.number().finite().positive(),
+    open: z.boolean(),
+    stack_side: z.enum(['north', 'south', 'east', 'west']),
+    frame_side: z.enum(['north', 'south', 'east', 'west']),
+    frame_depth: z.number().finite().positive(),
+    leaf_thickness: z.number().finite().positive(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((door) => multiPanelSlidingDoorBlockerRequired(door.status) === false || door.blocker !== undefined, {
+    message: 'multi_panel_sliding_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
+  });
+
 const FrostedPrivacySchema = z
   .object({
     id: z.string().min(1),
@@ -345,6 +382,33 @@ const CurtainSchema = z
     message: 'Must specify points, wall, or walls',
   });
 
+// 包管盒壁龛（2026-12-07 居中版）：不是平级 SceneElement，位置/深度/状态全随宿主包管。
+// 北边只认包管南面，南边只认花洒冷热水口中点 -0.075；禁写独立 id/x/z/depth/status。
+const PipeBoxNicheSchema = z
+  .object({
+    wall: z.string().min(1),
+    wall_side: z.enum(['north', 'south', 'east', 'west']),
+    along: z
+      .object({
+        north: z.object({
+          host: z.string().min(1),
+          edge: z.literal('south'),
+          offset: z.literal(0),
+        }).strict(),
+        south: z.object({
+          host: z.string().min(1),
+          edge: z.literal('cold_hot_midpoint'),
+          offset: z.literal(-0.075),
+        }).strict(),
+      })
+      .strict(),
+    bottom: z.number().finite().nonnegative(),
+    height: z.number().finite().positive(),
+    layers: z.union([z.literal(1), z.literal(2)]),
+    note: z.string().min(1).optional(),
+  })
+  .strict();
+
 // 包管（pipe_box）：排水立管的贴砖包管盒。masonry-takeoff 的声明源——
 // 盒面贴砖面积进 totalTileSqm（COST-060-08）、条数/板材/砂浆量由
 // shared/masonry-takeoff.ts 自本声明派生；人工单价（单管 ¥200/条、双管 ¥300/条）
@@ -373,6 +437,12 @@ const PipeBoxSchema = z
     top: z.number().positive(),
     /** 立管外径（毫米，DN110 = 110）：砂浆填充量 =（盒截面 − 管截面合计）× 高。 */
     pipeDiameterMm: z.number().positive().default(110),
+    /** 可选墙锚：三者要么全给要么全不给；南端沿位 = along_start + width。 */
+    wall: z.string().min(1).optional(),
+    wall_side: z.enum(['north', 'south', 'east', 'west']).optional(),
+    along_start: z.number().finite().nonnegative().optional(),
+    /** 壁龛子声明：深度取本盒 depth，前脸齐平与状态随本盒。 */
+    niche: PipeBoxNicheSchema.optional(),
     /**
      * 贴砖分区（与 wall/sill_region 的 zone 同口径，缺省 'visible'）：
      * 盒面面积进 byZone 的分区键（Codex review 5938395280 minor）。
@@ -401,6 +471,30 @@ const PipeBoxSchema = z
   .strict()
   .refine((box) => box.top > box.bottom, {
     message: 'pipe_box top 必须高于 bottom',
+  })
+  .refine((box) => {
+    const anchor = [box.wall, box.wall_side, box.along_start];
+    return anchor.every((value) => value !== undefined) || anchor.every((value) => value === undefined);
+  }, {
+    message: 'pipe_box wall/wall_side/along_start 必须同时声明或同时省略',
+  })
+  .refine((box) => !box.niche || (box.wall !== undefined && box.wall_side !== undefined && box.along_start !== undefined), {
+    message: 'pipe_box niche 要求宿主包管声明 wall/wall_side/along_start',
+  })
+  .refine((box) => !box.niche || (box.niche.wall === box.wall && box.niche.wall_side === box.wall_side), {
+    message: 'pipe_box niche 的墙与墙侧必须与宿主包管一致',
+  })
+  .refine((box) => !box.niche || box.niche.along.north.host === box.id, {
+    message: 'pipe_box niche 北边宿主必须是包管自身，且 edge=south/offset=0',
+  })
+  .refine((box) => !box.niche || box.niche.bottom >= NICHE_BOTTOM_MIN, {
+    message: `pipe_box niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`,
+  })
+  .refine((box) => !box.niche || box.width <= NICHE_BOX_MAX_WIDTH, {
+    message: `pipe_box niche 硬条件 L≤${NICHE_BOX_MAX_WIDTH.toFixed(2)}：实测包管宽度超限时停止壁龛施工并回报重算`,
+  })
+  .refine((box) => !box.niche || (box.niche.bottom >= box.bottom && box.niche.bottom + box.niche.height <= box.top), {
+    message: 'pipe_box niche 底/顶必须落在宿主包管盒的标高范围内',
   })
   .refine((box) => !pipeBoxBlockerRequired(box.status) || box.blocker !== undefined, {
     message:
@@ -528,6 +622,7 @@ const OverlaySchema = z
           SlidingDoorRunSchema,
           PocketDoorRunSchema,
           SinglePocketDoorRunSchema,
+          MultiPanelSlidingDoorRunSchema,
           FrostedPrivacySchema,
           FloorRegionSchema,
           BaySillSchema,

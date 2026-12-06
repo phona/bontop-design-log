@@ -97,17 +97,17 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
       assert.equal(box.configStatus, 'inferred');
       assert.ok(box.blocker, `${id} 必须带对象本体声明的 blocker`);
       assert.deepEqual(box.blocker!.owner, ['业主']);
-      assert.match(box.blocker!.trigger, /2026-11-27 量房/);
+      assert.match(box.blocker!.trigger, id === 'pipe_box:pipe_box_gbath_riser' ? /2026-12-07/ : /2026-11-27 量房/);
     }
   });
 
-  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（33）', () => {
+  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（34）', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 33, `受门禁管辖的 pending/undeclared 构件数仍为 33：${gate.checked}`); // 2026-12-06 主卫浴霸无线米家面板新增（pending_selection）32→33；2026-12-04 厨房预留点位状态收口后 39→31
+    assert.equal(gate.checked, 34, `受门禁管辖的 pending/undeclared 构件数：${gate.checked}`); // 2026-12-07 客卫三联动门 pending 新增，33→34
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -227,8 +227,9 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 条 blocker；
     // 厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118；2026-12-06 烟道建模并入（烟道井/包管/烟机/装饰罩进厨房家具载体、
     // 烟机顶出风口 duct_kitchen_hood_outlet 带 blocker）118→123；三区 blocker 并入后 123→126
-    // 2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater（带 blocker）126→127。
-    assert.equal(total, 127, `待决条目总数：${total}`);
+    // 2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater（带 blocker）126→127；
+    // 2026-12-07 客卫三联动门与花洒接口 blocker 新增，127→128（壁龛不另出行）。
+    assert.equal(total, 128, `待决条目总数：${total}`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }
@@ -290,5 +291,31 @@ describe('pipe_box 省略 pipes 即单管，不炸待决视图（Codex review 59
       () => parsePipeBoxPendingItem({ ...RECORD, pipes: 3 }, 'config/model/envelope/openings.yaml'),
       /只能是 1（单管）或 2（双管）/,
     );
+  });
+});
+
+describe('pipe_box niche 不产生第二条状态/待决载体', () => {
+  it('niche 只是包管子声明：overlay 仍 1 个元素，载体行仍只有包管 id', () => {
+    const cfg = parseOverlay(pipeBoxYaml(`    status: inferred
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: {host: box_test, edge: south, offset: 0}
+        south: {host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075}
+      bottom: 1.40
+      height: 0.35
+      layers: 1
+${REAL_BLOCKER}
+`));
+    assert.equal(cfg.elements.length, 1);
+    assert.equal(cfg.elements[0].type, 'pipe_box');
+    const source = parsePipeBoxPendingItem(cfg.elements[0] as Record<string, unknown>, 'fixture');
+    const row = buildPipeBoxPendingRow(source);
+    assert.equal(row.id, 'pipe_box:box_test');
+    assert.equal(row.id.includes(':niche'), false);
   });
 });

@@ -33,6 +33,7 @@
 
 import type { RoomLayout, SceneElement, WallSide } from '../types.js';
 import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
+import { multiPanelSlidingDoorGeometry } from '../render/MultiPanelSlidingDoorGeometry.js';
 import { centerlineSamples } from '../arc-polyline.js';
 import { wallSolidPieces } from '../wall-segments.js';
 import { doorLeaf, openingEnds } from '../door-swing.js';
@@ -488,6 +489,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
   const errors: string[] = [];
   const roomById = new Map(input.rooms.map((room) => [room.id, room]));
   const singlePocketIds = new Set(input.sceneElements.filter((el) => el.type === 'single_pocket_door_run').map((el) => el.opening_id));
+  const multiPanelSlidingDoorGeometryById = new Map<string, ReturnType<typeof multiPanelSlidingDoorGeometry>>();
 
   // --- suppressed 墙 → 围护符号（按 replacement 去重，只画一次）---
   const envelopeById = new Map<string, Extract<SceneElement, { type: 'curtain_run' | 'railing_run' }>>();
@@ -548,6 +550,39 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
 
   // --- 推拉门 / 单扇口袋门（overlay 元素，不在墙的 openings 里）---
   for (const el of input.sceneElements) {
+    if (el.type === 'multi_panel_sliding_door_run') {
+      try {
+        const geometry = multiPanelSlidingDoorGeometry(el, input.walls.flatMap((wall) => wall.id ? [{ ...wall, id: wall.id }] : []));
+        multiPanelSlidingDoorGeometryById.set(el.id, geometry);
+        const line = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+          const [x1, y1] = toDxf(a.x, a.z);
+          const [x2, y2] = toDxf(b.x, b.z);
+          out.push({ kind: 'line', layer: 'sliding', x1: n(x1), y1: n(y1), x2: n(x2), y2: n(y2) });
+        };
+        for (const panel of geometry.panels) {
+          line(
+            { x: geometry.start.x + geometry.ux * panel.from + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.from + geometry.normal.z * panel.normalOffset },
+            { x: geometry.start.x + geometry.ux * panel.to + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.to + geometry.normal.z * panel.normalOffset },
+          );
+        }
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end);
+        line(geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end);
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.dryEdge.start);
+        line(geometry.frameBand.wetEdge.end, geometry.frameBand.dryEdge.end);
+        if (el.open) {
+          line({ x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.minZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.minX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.minZ });
+        }
+        const [labelX, labelY] = toDxf(geometry.track.center.x, geometry.track.center.z);
+        const stackLabel = { east: '东叠', west: '西叠', north: '北叠', south: '南叠' }[el.stack_side];
+        out.push({ kind: 'text', layer: 'sliding', text: `三联动 ${el.open ? '开' : '关'} ${stackLabel}`, x: n(labelX), y: n(labelY + TEXT_LEGEND), size: TEXT_LEGEND, anchor: 'middle' });
+      } catch (error) {
+        errors.push(`多联动推拉门 ${el.id}: ${(error as Error).message}`);
+      }
+      continue;
+    }
     if (el.type === 'single_pocket_door_run') {
       const geometry = singlePocketDoorGeometry(el);
       if (!geometry) {
@@ -642,6 +677,17 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
     }
   }
   for (const el of input.sceneElements) {
+    if (el.type === 'multi_panel_sliding_door_run') {
+      const geometry = multiPanelSlidingDoorGeometryById.get(el.id);
+      if (!geometry) continue;
+      for (const point of [geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end, geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end]) {
+        const [x, y] = toDxf(point.x, point.z); xs.push(x); ys.push(y);
+      }
+      for (const point of [{ x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ }]) {
+        const [x, y] = toDxf(point.x, point.z); xs.push(x); ys.push(y);
+      }
+      continue;
+    }
     if (el.type === 'curtain_run' || el.type === 'railing_run' || el.type === 'sliding_door_run' || el.type === 'wall_run') {
       // 围护 / 半墙折线：只用声明端点，不用采样点。
       for (const pt of el.points) { const [x, y] = toDxf(pt.x, pt.z); xs.push(x); ys.push(y); }

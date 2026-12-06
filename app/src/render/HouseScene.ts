@@ -58,12 +58,12 @@ import type { MepCoordination } from '@shared/mep-hvac-coordination-schema';
 import { checkHvacExport } from './hvac-export-check.js';
 import { BrowserSceneDecorations } from './BrowserSceneDecorations.js';
 import { BrowserSceneMaterials } from './BrowserSceneMaterials.js';
-import { buildScene, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
+import { buildScene, refreshMultiPanelSlidingDoorGroup, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
 import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeometryBuilder';
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
 import { pointPlacementIndex, resolvePointPlacementInWalls, type PointMountHost, type PointWall } from '@shared/point-placement';
-import { faceDistance, wallSegmentAxis } from '@shared/wall-faces';
+import { multiPanelSlidingDoorGeometry } from '@shared/render/MultiPanelSlidingDoorGeometry';
 import { buildPlacementIndexes } from '@shared/placement-indexes';
 import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@shared/render/layout-bounds';
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
@@ -102,6 +102,7 @@ const ARCHITECTURAL_CUT_TYPES = new Set([
   'sliding_door_run',
   'pocket_door_run',
   'single_pocket_door_run',
+  'multi_panel_sliding_door_run',
   'frosted_privacy',
   'shower_screen',
 ]);
@@ -665,15 +666,6 @@ export class HouseScene implements SceneApi {
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, width, height);
     rect(bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ, '#eef2f6', '#17212b', 12);
     const aabb = (object: THREE.Object3D | undefined) => { if (!object) return undefined; const box = new THREE.Box3().setFromObject(object); return { minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z }; };
-    const element = (id: string) => this.auditSceneElements.find((candidate) => candidate.id === id);
-    const points = (id: string) => {
-      const candidate = element(id) as (SceneElement & { points?: Array<{ x: number; z: number }> }) | undefined;
-      return candidate?.points;
-    };
-    const segmentBox = (segment: Array<{ x: number; z: number }> | undefined) => {
-      if (!segment || segment.length < 2) return undefined;
-      return { minX: Math.min(...segment.map((p) => p.x)), maxX: Math.max(...segment.map((p) => p.x)), minZ: Math.min(...segment.map((p) => p.z)), maxZ: Math.max(...segment.map((p) => p.z)) };
-    };
     // vanity 自 issue #98 PR-3 起挂墙定位（无绝对 x/z）：审计框直接取 runtime mesh AABB，
     // 不再按手写半宽拼框（旧 ±0.20/±0.40 是柜深 0.40 时代的口径，已随声明源删除）。
     const vanityBox = aabb(this.findAuditObject('gbath.vanity'));
@@ -683,19 +675,18 @@ export class HouseScene implements SceneApi {
     const facingName: Record<WallSide, string> = { north: '北', south: '南', east: '东', west: '西' };
     const configuredToilet = this.auditFurnishings.guest_bath?.find((item) => item.type === 'toilet' && item.x !== undefined && item.z !== undefined);
     const toiletBox = configuredToilet ? { minX: configuredToilet.x! - 0.225, maxX: configuredToilet.x! + 0.325, minZ: configuredToilet.z! - 0.20, maxZ: configuredToilet.z! + 0.20 } : aabb(this.findAuditObject('gbath.toilet'));
-    const screenBox = segmentBox(points('shower_screen_gbath'));
-    const westWall = this.auditSceneElements.find((candidate) => candidate.type === 'wall' && candidate.id === 'w_gbath_west');
-    if (!westWall || westWall.type !== 'wall') throw new Error('captureRoomAudit: 缺 w_gbath_west，无法解算西侧开敞入口净宽');
-    const westFaceX = Math.max(westWall.x1, westWall.x2) + faceDistance(westWall, 'east', wallSegmentAxis(westWall));
+    const showerDoor = this.auditSceneElements.find((candidate) => candidate.id === 'multi_panel_sliding_door_gbath');
+    if (!showerDoor || showerDoor.type !== 'multi_panel_sliding_door_run') throw new Error('captureRoomAudit: 缺 multi_panel_sliding_door_gbath，无法解算三联动门');
+    const showerDoorGeometry = multiPanelSlidingDoorGeometry(
+      showerDoor,
+      this.auditSceneElements.filter((candidate): candidate is Extract<SceneElement, { type: 'wall' }> => candidate.type === 'wall'),
+    );
     const shower = this.auditPlumbing.find((candidate) => candidate.room === 'guest_bath' && candidate.type === 'shower');
-    // 2026-11-09 修 Codex minor：shower_gbath 的 x/z 声明已在第四阶段 S3 删光（改 wall/along 定位），
-    // 原分支因此必然回落到硬编码 (7.10, 2.45)——而单一解算器的现位是 (7.20, 2.45)，差 100mm，
-    // 且后续调 along 审计图也不跟随。改走 resolvePointPlacementInWalls，与 3D/标注/DXF/MEP 同口径。
-    // 沿墙派生（along_host）审计点须传同批点位索引（PR #260 第六轮，Codex review 5940396191
-    // major 同类）：缺 siblings 时解算器即诊断失败，本处会静默回落硬编码坐标。
+    // 花洒点位只走单一墙锚解算；失败即审计失败，不回落旧硬编码坐标。
     const showerPlacement = shower ? resolvePointPlacementInWalls(shower, this.pointWallIndex, this.mountHostIndex, pointPlacementIndex(this.auditPlumbing)).placement : undefined;
-    const showerPoint = showerPlacement ? { x: showerPlacement.x, z: showerPlacement.z } : { x: 7.10, z: 2.45 };
-    const dividerZ = screenBox ? (screenBox.minZ + screenBox.maxZ) / 2 : 2.80;
+    if (!showerPlacement) throw new Error('captureRoomAudit: shower_gbath 墙锚解算失败');
+    const showerPoint = { x: showerPlacement.x, z: showerPlacement.z };
+    const dividerZ = (showerDoorGeometry.start.z + showerDoorGeometry.end.z) / 2;
     rect(bounds.minX, bounds.maxX, dividerZ, bounds.maxZ, 'rgba(245, 158, 11, 0.18)', '#d97706', 4);
     rect(bounds.minX, bounds.maxX, bounds.minZ, dividerZ, 'rgba(14, 165, 233, 0.18)', '#0284c7', 4);
     for (const candidate of this.auditSceneElements) {
@@ -740,8 +731,26 @@ export class HouseScene implements SceneApi {
       line(x - 0.08, z, x - 0.42, z, '#000000', 12); line(x - 0.18, z - 0.12, x - 0.42, z, '#000000', 10); line(x - 0.18, z + 0.12, x - 0.42, z, '#000000', 10);
       label('花洒朝西', clamp(x - 0.55, bounds.minX + 0.7, bounds.maxX - 0.7), z + 0.32);
     };
-    if (screenBox) { line(screenBox.minX, dividerZ, screenBox.maxX, dividerZ, '#075bd5', 24); label(`玻璃隔断 z=${dividerZ.toFixed(2)}`, (screenBox.minX + screenBox.maxX) / 2, dividerZ - 0.32); }
-    if (screenBox) { const gapWidth = screenBox.minX - westFaceX; const g0 = point(westFaceX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label(`西侧开敞入口 ${gapWidth.toFixed(2)}m←无门`, (westFaceX + screenBox.minX) / 2, dividerZ + 0.58); }
+    for (const panel of showerDoorGeometry.panels) {
+      line(
+        showerDoorGeometry.start.x + showerDoorGeometry.ux * panel.from,
+        showerDoorGeometry.start.z + showerDoorGeometry.uz * panel.from,
+        showerDoorGeometry.start.x + showerDoorGeometry.ux * panel.to,
+        showerDoorGeometry.start.z + showerDoorGeometry.uz * panel.to,
+        '#075bd5', 18,
+      );
+    }
+    const frameBox = showerDoorGeometry.frameBand.aabb;
+    rect(frameBox.minX, frameBox.maxX, frameBox.minZ, frameBox.maxZ, 'rgba(14,165,233,0.08)', '#075bd5', 5);
+    const stackBox = showerDoorGeometry.stack;
+    rect(stackBox.minX, stackBox.maxX, stackBox.minZ, stackBox.maxZ, 'rgba(245,158,11,0.28)', '#d97706', 6);
+    const postAlong = stackBox.to >= showerDoorGeometry.length - 1e-6 ? showerDoorGeometry.length : 0;
+    const postBase = { x: showerDoorGeometry.start.x + showerDoorGeometry.ux * postAlong, z: showerDoorGeometry.start.z + showerDoorGeometry.uz * postAlong };
+    line(postBase.x, postBase.z, postBase.x + showerDoorGeometry.normal.x * showerDoorGeometry.track.depth, postBase.z + showerDoorGeometry.normal.z * showerDoorGeometry.track.depth, '#7c2d12', 14);
+    const openClearance = showerDoorGeometry.length - showerDoorGeometry.panelWidth;
+    label(`三联动门 ${showerDoor.open ? '开' : '关'}态 · 东叠`, (showerDoorGeometry.start.x + showerDoorGeometry.end.x) / 2, dividerZ - 0.32);
+    label(`开态净空≈${openClearance.toFixed(3)}m`, (stackBox.minX + showerDoorGeometry.start.x) / 2, dividerZ + 0.30);
+    label('东端叠收栈体', (stackBox.minX + stackBox.maxX) / 2, stackBox.maxZ + 0.18, '#9a3412', 'bold 20px sans-serif');
     drawVanity(vanityBox); drawToilet(toiletBox); drawShower({ minX: showerPoint.x, maxX: showerPoint.x, minZ: showerPoint.z, maxZ: showerPoint.z });
     label(`马桶 AABB x[${toiletBox?.minX.toFixed(3) ?? 'n/a'},${toiletBox?.maxX.toFixed(3) ?? 'n/a'}] z[${toiletBox?.minZ.toFixed(3) ?? 'n/a'},${toiletBox?.maxZ.toFixed(3) ?? 'n/a'}]`, bounds.minX + 0.05, bounds.minZ + 0.28, '#991b1b', 'bold 20px sans-serif');
     line(bounds.minX, bounds.maxZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label(`南墙 z=${bounds.maxZ.toFixed(2)}`, bounds.minX + 0.08, bounds.maxZ - 0.16, '#17212b', 'bold 20px sans-serif');
@@ -1086,6 +1095,7 @@ export class HouseScene implements SceneApi {
     this.doorMeshes = [];
     this.slidingDoorGroups.clear();
     this.singlePocketDoorGroups.clear();
+    this.multiPanelSlidingDoorGroups.clear();
     this.wallSegmentIndex.clear();
     this.pointWallIndex.clear();
     this.roomMeta.clear();
@@ -1123,6 +1133,7 @@ export class HouseScene implements SceneApi {
       curtainRun: () => this.materials.makeLowEGlassMaterial(),
       frostedPrivacy: () => this.materials.makeFrostedPrivacyMaterial(),
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
+      multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
       windowGlass: () => this.materials.makeWindowGlassMaterial(),
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     };
@@ -1194,6 +1205,7 @@ export class HouseScene implements SceneApi {
     this.slidingDoorGroups = index.slidingDoorGroups;
     this.pocketDoorGroups = index.pocketDoorGroups;
     this.singlePocketDoorGroups = index.singlePocketDoorGroups;
+    this.multiPanelSlidingDoorGroups = index.multiPanelSlidingDoorGroups;
     this.wallSegmentIndex = index.wallSegments;
     this.pointWallIndex = index.pointWalls;
     this.mountHostIndex = index.mountHosts;
@@ -1361,6 +1373,7 @@ export class HouseScene implements SceneApi {
     glass_infill: 10,
     frosted_privacy: 12,
     shower_screen: 13,
+    multi_panel_sliding_door_run: 14,
     hinged_glass_door: 13,
     sliding_door: 14,
   };
@@ -2546,6 +2559,7 @@ export class HouseScene implements SceneApi {
   private slidingDoorGroups = new Map<string, THREE.Group>();
   private pocketDoorGroups = new Map<string, THREE.Group>();
   private singlePocketDoorGroups = new Map<string, THREE.Group>();
+  private multiPanelSlidingDoorGroups = new Map<string, THREE.Group>();
 
   refreshSlidingDoor(el: Extract<SceneElement, { type: 'sliding_door_run' }>): void {
     const group = this.slidingDoorGroups.get(el.id);
@@ -2583,6 +2597,24 @@ export class HouseScene implements SceneApi {
     if (leafMaterial) provider.singlePocketDoorLeaf = () => leafMaterial!;
     if (casingMaterial) provider.singlePocketDoorCasing = () => casingMaterial!;
     refreshSinglePocketDoorGroup(this.exportRoot, group, el, provider);
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshMultiPanelSlidingDoor(el: Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>): void {
+    const group = this.multiPanelSlidingDoorGroups.get(el.id);
+    if (!group) return;
+    refreshMultiPanelSlidingDoorGroup(this.exportRoot, group, el, this.pointWallIndex, {
+      multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
+    });
+    // 旧玻璃 mesh 已随 group 重建；AO/高保真掩膜每帧读 glassMeshes，必须同步替换引用。
+    this.glassMeshes = this.glassMeshes.filter((mesh) => !(mesh.userData.objectId === el.id && mesh.userData.type === 'multi_panel_sliding_door_run'));
+    group.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh && object.userData.type === 'multi_panel_sliding_door_run' && object.userData.glass === true) {
+        this.glassMeshes.push(object as THREE.Mesh);
+      }
+    });
+    this.applyTransparentRenderOrder();
     this.requestShadowUpdate();
     this.requestRender();
   }
@@ -3681,6 +3713,7 @@ export class HouseScene implements SceneApi {
       hvac_outdoor: '空调外机',
       platform: '平台',
       shower_screen: '淋浴玻璃隔断',
+      multi_panel_sliding_door_run: '三联动淋浴推拉门',
       hvac_condensate_candidate: 'HVAC · 冷凝水候选接入点 · 待确认',
     };
     if (type === 'hvac_condensate_candidate') return `${typeLabel[type]} + ${objectId.slice(objectId.lastIndexOf(':') + 1)}`;
