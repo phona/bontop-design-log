@@ -3692,8 +3692,9 @@ export class App {
 
     this.houseScene.updateCameras();
 
+    let externalCameraMotion = false;
     if (this.houseScene.mode === 'first-person' && !this.houseScene.cameraAnimator.isAnimating()) {
-      this.fpController.update(dt);
+      externalCameraMotion = this.fpController.update(dt);
 
       if (this.furniturePlaceMode) {
         const { x: centerX, y: centerY } = this.getCanvasCenter();
@@ -3725,6 +3726,7 @@ export class App {
 
     this.annotationRenderer?.updateLabels();
     this.analysisTools.updatePulse();
+    this.houseScene.setExternalCameraMotion(externalCameraMotion);
     this.houseScene.renderFrame();
 
     if (this.sunlightSystem?.isPlaying()) {

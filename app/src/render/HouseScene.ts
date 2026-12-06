@@ -283,6 +283,9 @@ export class HouseScene implements SceneApi {
   private postPipeline: RenderPostPipeline | null = null;
   private renderQuality: 'enhanced' | 'plain' = 'enhanced';
   private ambientOcclusionEnabled = true;
+  private orbitInteracting = false;
+  private externalCameraMotion = false;
+  private cameraMotionActive = false;
   private topDownLayoutBounds: LayoutBounds = DEFAULT_LAYOUT_BOUNDS;
   // 俯视剖切是表现层状态：只快照建筑外壳材质与高层表现件显隐，绝不遍历检视层规则。
   private readonly planCutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), PLAN_CUT_HEIGHT_Y);
@@ -410,9 +413,16 @@ export class HouseScene implements SceneApi {
 
     this.controls.addEventListener('start', () => {
       this.cameraAnimator.interrupt();
+      this.orbitInteracting = true;
+      this.syncCameraMotionState(false);
       this.requestRender();
     });
     this.controls.addEventListener('change', () => this.requestRender());
+    // end 不代表相机已停：阻尼还会继续运动，交给 updateCameras 的 update 返回值判定。
+    this.controls.addEventListener('end', () => {
+      this.orbitInteracting = false;
+      this.requestRender();
+    });
     // 兜底：交互结束补一次阴影更新，覆盖未显式登记的场景改动
     this.controls.addEventListener('end', () => this.requestShadowUpdate());
 
@@ -4000,10 +4010,29 @@ export class HouseScene implements SceneApi {
     const now = performance.now();
     const deltaTime = now - this.lastRenderTime;
     this.lastRenderTime = now;
+    let controlsChanged = false;
     if ((this._mode === 'orbit' || this.topDownView.isOrthographicActive()) && !this.cameraAnimator.isAnimating()) {
-      this.controls.update();
+      controlsChanged = this.controls.update();
     }
     this.cameraAnimator.update(deltaTime);
+    this.syncCameraMotionState(controlsChanged);
+  }
+
+  /** 第一人称移动/转向由 App 每帧上报；与轨道阻尼、相机动画汇成同一个运动态。 */
+  setExternalCameraMotion(active: boolean): void {
+    if (this.externalCameraMotion === active) return;
+    this.externalCameraMotion = active;
+    this.syncCameraMotionState(false);
+  }
+
+  private syncCameraMotionState(controlsChanged: boolean): void {
+    const active = this.orbitInteracting
+      || controlsChanged
+      || this.cameraAnimator.isAnimating()
+      || this.externalCameraMotion;
+    if (active === this.cameraMotionActive) return;
+    this.cameraMotionActive = active;
+    this.applyAmbientOcclusion();
   }
 
   getRenderQuality(): 'enhanced' | 'plain' {
@@ -4028,7 +4057,7 @@ export class HouseScene implements SceneApi {
    * 不带裁剪平面，剖切处只会出脏边；合流约定俯视只留轮廓线。
    */
   private applyAmbientOcclusion(): void {
-    this.postPipeline?.setAoEnabled(this.ambientOcclusionEnabled && !this.isTopDown());
+    this.postPipeline?.setAoEnabled(this.ambientOcclusionEnabled && !this.isTopDown() && !this.cameraMotionActive);
   }
 
   private ensurePostPipeline(): RenderPostPipeline {
