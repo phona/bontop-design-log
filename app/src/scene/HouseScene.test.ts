@@ -201,11 +201,14 @@ vi.mock('three/examples/jsm/controls/OrbitControls.js', () => {
       maxPolarAngle = 0;
       minDistance = 1;
       maxDistance = 60;
+      updateResult = false;
+      private listeners: Record<string, Array<() => void>> = {};
       constructor(camera: any) { this.object = camera; }
-      update() {}
+      update() { return this.updateResult; }
       dispose() {}
-      addEventListener() {}
-      removeEventListener() {}
+      addEventListener(type: string, cb: () => void) { (this.listeners[type] ??= []).push(cb); }
+      removeEventListener(type: string, cb: () => void) { this.listeners[type] = (this.listeners[type] ?? []).filter((fn) => fn !== cb); }
+      dispatch(type: string) { for (const cb of this.listeners[type] ?? []) cb(); }
     },
   };
 });
@@ -982,6 +985,75 @@ describe('HouseScene', () => {
     scene.render();
     expect(scene.getRenderQuality()).toBe('plain');
     expect(scene.renderer.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('interaction: 轨道开始关遮蔽，阻尼期间持续关，停下那一帧恢复', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ render: ReturnType<typeof vi.fn>; setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    const controls = (scene as any).controls as { updateResult: boolean; dispatch: (type: string) => void };
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+
+    controls.dispatch('start');
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    expect(scene.getRenderQuality()).toBe('enhanced');
+
+    controls.updateResult = true;
+    controls.dispatch('end');
+    scene.updateCameras();
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+
+    controls.updateResult = false;
+    scene.updateCameras();
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+    scene.renderFrame();
+    expect(pipeline.render).toHaveBeenCalledTimes(2);
+  });
+
+  it('interaction: 相机动画完成帧恢复遮蔽，用户主动关闭时不被打开', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+
+    scene.cameraAnimator.animateTo(new THREE.Vector3(10, 2, 8), new THREE.Vector3(8, 1, 4), 100);
+    scene.updateCameras();
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.cameraAnimator.update(1000);
+    scene.updateCameras();
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
+
+    scene.setAmbientOcclusionEnabled(false);
+    scene.setExternalCameraMotion(true);
+    scene.setExternalCameraMotion(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+  });
+
+  it('interaction: 第一人称运动上报与轨道/动画共用同一个遮蔽门', () => {
+    (RenderPostPipeline as unknown as { instances: unknown[] }).instances.length = 0;
+    const canvas = {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }),
+    } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    scene.render();
+    const pipeline = (RenderPostPipeline as unknown as { instances: Array<{ setAoEnabled: ReturnType<typeof vi.fn> }> }).instances[0];
+    scene.setExternalCameraMotion(true);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(false);
+    scene.setExternalCameraMotion(false);
+    expect(pipeline.setAoEnabled).toHaveBeenLastCalledWith(true);
   });
 
   it('render quality: 粗指针设备默认直渲', () => {

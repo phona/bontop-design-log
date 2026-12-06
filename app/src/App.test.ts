@@ -409,6 +409,17 @@ describe('App', () => {
     expect(app['houseScene'].getRenderQuality()).toBe(beforeCommand === 'enhanced' ? 'plain' : 'enhanced');
   });
 
+  it('first-person render loop reports camera motion to the scene quality gate', async () => {
+    const app = createApp();
+    await app.start();
+    app['houseScene'].setMode('first-person');
+    const motionSpy = vi.spyOn(app['houseScene'], 'setExternalCameraMotion');
+    vi.spyOn(app['houseScene'], 'renderFrame').mockImplementation(() => {});
+    vi.spyOn(app['fpController'], 'update').mockReturnValue(true);
+    app['renderLoop'](16);
+    expect(motionSpy).toHaveBeenCalledWith(true);
+  });
+
   it('should call schemePanel.init with topics on start', async () => {
     const app = createApp();
     await app.start();

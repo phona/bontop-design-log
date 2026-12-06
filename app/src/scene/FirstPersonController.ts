@@ -275,8 +275,8 @@ export class FirstPersonController {
     this.accumY = 0;
   }
 
-  update(dt: number) {
-    if (!this.enabled) return;
+  update(dt: number): boolean {
+    if (!this.enabled) return false;
 
     if (!Number.isFinite(this.yaw)) this.yaw = 0;
     if (!Number.isFinite(this.pitch)) this.pitch = 0;
@@ -308,7 +308,7 @@ export class FirstPersonController {
     if (this.keys.left || this.stick.x <= -dz) this.direction.x -= 1;
     if (this.keys.right || this.stick.x >= dz) this.direction.x += 1;
 
-    if (this.direction.lengthSq() === 0) return;
+    if (this.direction.lengthSq() === 0) return rawX !== 0 || rawY !== 0;
 
     this.direction.normalize();
 
@@ -330,6 +330,7 @@ export class FirstPersonController {
 
     const corrected = this.collision.tryMove(from, desired);
     camera.position.set(corrected.x, corrected.y, corrected.z);
+    return true;
   }
 
   dispose() {

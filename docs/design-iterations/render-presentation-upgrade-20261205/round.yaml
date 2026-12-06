@@ -9,7 +9,7 @@ index:
   topic: render
   review_state: implemented_runtime_review_pending
   supersedes: none
-  note: "业主 2026-12-05 对照 SketchUp 出图裁定现渲染「精度与质感差好多」，批准表现层升级，并废止 style-guide「不追求照片级渲染」对渲染层的约束（对设计决策流程的约束不变）。四路由 step-5-preview 落地、独立验收人同机位复拍复量：光照 / 遮蔽 / 轮廓线（A）、正交俯视 1.30 m 剖切（B）、主角家具几何细节（C2）、程序化表面细节（C1），全部合入集成分支 feat/render-presentation（未推送、未开 PR）。不改任何模型配置。已知缺口：画面上不足 1 像素的薄棱（薄板顶边、门框立边、柜门缝）轮廓线仍是虚线；真机帧率未测；俯视默认态隐藏高位暖通表现实体是验收人代定、业主未裁定。"
+  note: "业主 2026-12-05 对照 SketchUp 出图裁定现渲染「精度与质感差好多」，批准表现层升级，并废止 style-guide「不追求照片级渲染」对渲染层的约束（对设计决策流程的约束不变）。四路由 step-5-preview 落地、独立验收人同机位复拍复量：光照 / 遮蔽 / 轮廓线（A）、正交俯视 1.30 m 剖切（B）、主角家具几何细节（C2）、程序化表面细节（C1），全部合入集成分支 feat/render-presentation（未推送、未开 PR）。不改任何模型配置。已知缺口：画面上不足 1 像素的薄棱（薄板顶边、门框立边、柜门缝）轮廓线仍是虚线；真机帧率未测；俯视默认态隐藏高位暖通表现实体是验收人代定、业主未裁定。2026-12-06 业主反馈「效果好很多，就是好卡，视角的转动没有那么丝滑了」，选择转动时保留描边、临时关接触遮蔽，停下恢复完整画质；交互态每帧 render 12→7，运动前后静止帧像素一致。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -19,7 +19,7 @@ brief:
   frozen: true
   freeze_record:
     alignment_id: chat-render-presentation-upgrade-20261205
-    authority: "2026-12-05 业主会话：给出 SketchUp 参考图后问「为什么我们的模型精度还有质感比skechup差好多」，对「并行开发多久」的回答回「可以。然后你排任务，给step-5-preview去落地，你验收」；中途看过俯视前后对比图后回「这个可以。这样的话就能明确看到整个线条走向，更容易看出问题。你继续吧」"
+    authority: "2026-12-05 业主会话：给出 SketchUp 参考图后问「为什么我们的模型精度还有质感比skechup差好多」，对「并行开发多久」的回答回「可以。然后你排任务，给step-5-preview去落地，你验收」；中途看过俯视前后对比图后回「这个可以。这样的话就能明确看到整个线条走向，更容易看出问题。你继续吧」；2026-12-06 反馈「效果好很多，就是好卡，视角的转动没有那么丝滑了」，并在交互画质选项中选择「保留描边，关遮蔽」。"
     frozen_at: "2026-12-05"
     normalized_decisions:
       - 只动体验层 / 渲染层代码；模型配置（config / data / survey）、服务端路由、页面只读铁律不变。
@@ -32,6 +32,7 @@ brief:
       - 家具：倒角默认化、主角家具软包与锥度腿重塑、门套执手与柜门阴影缝；声明尺寸零漂移、现有颜色不变。
       - 表面细节：只用程序化贴图，不引外部图片；不改基色，只加法线 / 粗糙度；按零件的 materialRole 装饰，不按颜色猜材质；合批件不动。
       - 实现由 step-5-preview 四路并行完成，验收人独立复拍复量；数值指标过不等于验收过，以看图为准。
+      - 交互降载：轨道拖动 / 阻尼、相机动画、第一人称移动与转向期间临时关闭接触遮蔽，保留描边；停下后恢复用户设置与俯视规则，不改渲染质量开关。
   priority:
     - 先解决「面与面没有明暗差、没有接触阴影、没有棱线」三项观感差距，再谈表面贴图。
     - 验收用同机位、可复现的量化判据加人工看图；每条打回都有数。
@@ -52,6 +53,7 @@ brief:
     - 薄棱虚线（画面上不足 1 像素的特征）未解决，下一步二选一待业主立项：边缘检测的 G-buffer 单独 2× 超采样，或几何线 pass。
     - 俯视默认态隐藏高位暖通表现实体是验收人代定，业主未裁定。
     - 导出取证路径（captureFloorPlan / captureRoomAudit）仍走直渲，导出图不带遮蔽与轮廓线。
+    - 交互态降载的真机体感待业主确认；SwiftShader 30 样本帧时受机器负载主导（运动末段出现 350–380ms 长帧、恢复帧 403ms），不能作为 p95 改善 30% 的证据，本轮只宣称 render 次数 12→7 与静止帧不变。
 datum:
   coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
   acceptance_poses:
@@ -108,6 +110,7 @@ fact_table:
     - "任务 C1 两次打回都有数：首版圆桌面密集斑点（桌面是 LatheGeometry，只标定了 CylinderGeometry）；第二版白柜面在 2–3 米处读成灰泥（eye_dining 吧台白柜面高频能量 0.27 → 8.38，31×）且周期噪声不无缝（noise 里多乘了 2π，整图格子数 301.59 而模数 48；验收人复算 wall 工艺左右边 0.395 / 0.471）。修后同块高频比 2.82×，并有无缝用例。"
     - "集成分支终态（3cc84e76）复拍复量：俯视 5 项 0 不过（视差 4.68e-07 / 5.96e-07，墙填充 +17.11%，吊灯白 0%，风管黑 0%）；光照 / 轮廓线 35 项里 33 过——plan_house 细节能量 1.54×（阈值 1.6 是按俯视开遮蔽定的，集成态俯视按约定关遮蔽，合入 C1 之前的 1.53× 同值）、门缝窗口 std 18.4（该窗口在集成态里是 C2 之后展示柜的抽屉阴影缝，不是原门缝；缝线是虚线，属同一已知缺口）。"
     - "集成分支门禁（代码终态 3cc84e76，加本轮文档后 verify-all 复跑）：ci:typecheck 实际失败 0 / 基线 0；ci:test-app 98 文件 1164 条全过；ci:test-server 实际失败 5 条 / 基线 0，判定行是红——这 5 条是 mep-weak-power（709、712）与 object-links（18、21、721），在分支起点 0f9d8b46（feat/reanchor-geometry）上就失败，与渲染无关，未往基线里加行；ci:verify-all 22/23，唯一失败 verify-mep 在 ci 基线内；verify:doc-index 0 error。"
+    - "交互降载（feat/render-interaction-perf）：HouseScene 汇总轨道 start、controls.update() 阻尼返回值、CameraAnimator.isAnimating() 与 App 上报的第一人称运动态；有效遮蔽 = 用户开关 且 非俯视 且 非相机运动。400×250 运行时探针实测静止 12 次 render/帧、运动 7 次/帧，运动中 AO=false、停下 AO=true；同一会话运动前后静止 PNG 逐像素一致（max diff 0）。SwiftShader 帧时噪声大，未宣称真机 p95 改善。"
   inferred:
     - "遮蔽糊黑的成因是验收人读码推断：GTAO 半径 1.3 米（不是接触尺度）、AO 合成强度 1.5 的线性外推在 ao<0.33 时被钳成 0、降噪 depthPhi=2 过松。"
     - "薄棱虚线的成因是验收人推断：薄板顶面 / 浅角度阴角在画面上不足 1 像素（例：20 mm 板顶在 3.3 米处按 7° 俯角约 0.7 像素），两条边挤在同一像素，4× MSAA 解析后的法线 / 深度是混合值，逐像素在阈值上下抖动。"
@@ -118,6 +121,7 @@ fact_table:
     - "「为什么我们的模型精度还有质感比skechup差好多？」"
     - "「可以。然后你排任务，给step-5-preview去落地，你验收」"
     - "「这个可以。这样的话就能明确看到整个线条走向，更容易看出问题。你继续吧」（对俯视前后对比图）"
+    - "「效果好很多，就是好卡，视角的转动没有那么丝滑了」；交互画质选择「保留描边，关遮蔽」。"
 objects:
   - id: app/src/render/post/RenderPostPipeline.ts
     change: "新增：按需出帧的后期管线 Render → G-buffer（4× MSAA）→ 双尺度 GTAO（接触 0.28 米 / 宽 2.5 米）→ AO 合成 → FXAA → 轮廓线（边缘强度 pass + 3×3 合成 pass）→ Output；setAoEnabled / setCamera / setSize。"
@@ -130,7 +134,11 @@ objects:
   - id: HouseScene.renderFrame
     change: "唯一出帧入口；增强走后期管线、否则直渲，两条路径都用 activeCamera；后期管线每帧 setCamera(activeCamera)。"
   - id: HouseScene.setRenderQuality / getRenderQuality / setAmbientOcclusionEnabled / applyAmbientOcclusion
-    change: "渲染质量开关（桌面默认 enhanced、粗指针默认 plain）；遮蔽实际生效态 = 用户开关 且 非俯视。"
+    change: "渲染质量开关（桌面默认 enhanced、粗指针默认 plain）；遮蔽实际生效态 = 用户开关 且 非俯视 且 非相机运动。"
+  - id: HouseScene.updateCameras / syncCameraMotionState / setExternalCameraMotion
+    change: "新增运动态汇总：轨道 start、controls.update() 阻尼返回值、相机动画、第一人称上报；运动中只关 AO，描边继续；停止那一帧恢复。"
+  - id: FirstPersonController.update
+    change: "返回布尔值：有视角增量或移动时 true，空闲 false；App 每帧上报给 HouseScene 的交互遮蔽门。"
   - id: HouseScene.activeCamera / frameTopDown
     change: "新增：当前出帧相机 getter；同步、幂等的俯视取景接口。"
   - id: HouseScene.applyPlanCut / restorePlanCut / syncPlanCutHvacVisibility
@@ -173,6 +181,8 @@ review:
     - { command: "measure.py --goals A --fix", result: "A 分支 96e9927a：35 过 / 0 不过；集成分支 3cc84e76：33 过 / 2 不过（两条已归因，见 fact_table）" }
     - { command: "measure.py --goals B", result: "集成分支 3cc84e76：5 过 / 0 不过" }
     - { command: "measure_c1.py", result: "C1 分支 a9664980：17 过 / 0 不过" }
+    - { command: "npm run ci:typecheck / ci:test-app / ci:test-server / ci:verify-all", result: "交互降载分支：typecheck 0/0；test-app 98 文件 1171 条全过；test-server 仍 5 条继承红；verify-all 22/23（verify-mep 在基线）", where: "feat/render-interaction-perf 工作树" }
+    - { command: "运行时 render 计数 + 运动前后像素对比", result: "静止 12 render/帧、运动 7 render/帧；运动中 AO=false、停下 AO=true；同一会话运动前后静止 PNG max diff=0", where: "400×250，SwiftShader；帧时噪声大，不作真机结论" }
   evidence:
     views: [eye_dining, eye_living, eye_kitchen, plan_house, plan_living, close_dining, close_sofa, close_kitchen, close_door]
     paths:
@@ -197,6 +207,8 @@ review:
   silent_failure_conditions:
     - "后期管线的相机若不跟随 activeCamera → 俯视时直渲与合成各看一台相机；由 setCamera 与用例钉住。"
     - "遮蔽的实际生效态若直接等于用户开关 → 进俯视后遮蔽在剖切处出脏边；由 applyAmbientOcclusion 与用例钉住。"
+    - "交互降载若在 controls.end 立即恢复 → 阻尼尾段仍跑完整 AO；改用 controls.update() 返回值判定停止，用例钉住开始关、阻尼持续关、停下恢复。"
+    - "第一人称若不上报运动态 → WASD/转向仍跑完整 AO；FirstPersonController.update 返回布尔值、App 每帧上报，用例钉住空闲/移动/转向。"
     - "家具 recipe 若只改形状不跑 golden 回归 → 声明尺寸漂移而 verify 全绿；由 fixture-geometry-golden 用例钉住。"
     - "俯视暖通隐藏若按整批隐藏而不是按 unit → 平台上的外机会跟着消失；用例断言低位 unit 保持可见。"
     - "真机驱动若不支持 DepthFormat 的 MSAA 深度解析 → 表现为轮廓线整体消失；单测只钉格式，代替不了真机冒烟。"
@@ -216,5 +228,6 @@ implementation:
     task_b: "feat/render-ortho-plan @ fb34c20b"
     task_c2: "feat/render-fixture-fidelity @ a56835d8"
     task_c1: "feat/render-surface-detail @ a9664980"
+    interaction_perf: "feat/render-interaction-perf（基于 fef067d1；运动态临时关 AO，保留描边）"
   integration_commits: "fe3b1cf9（合 C2）、f3ec9249（合 A 第 1 轮）、24abfa4c（合 B + 相机接线）、6d5fa512（俯视态挂起遮蔽）、17b146a5（合 B 终版）、e2b8a4b6（合 A 中间态）、f09896c1（合 A 第 2 轮）、7626a76c（合 C1 第 1 次修复）、3cc84e76（合 C1 终版）"
   not_pushed: "四条任务分支与集成分支都只在本地；未开 PR、未碰 master。"
