@@ -517,7 +517,16 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 64, `带 blocker 的构件数：${withBlocker.length}`); // 2026-12-05 飘窗补光 51→67；厨房照明并线后 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    assert.equal(withBlocker.length, 67, `带 blocker 的构件数：${withBlocker.length}`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

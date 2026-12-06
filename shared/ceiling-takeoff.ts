@@ -33,6 +33,13 @@ export type CeilingTradeClass = (typeof CEILING_TRADE_CLASSES)[number];
 export const isCeilingTradeClass = (value: unknown): value is CeilingTradeClass =>
   typeof value === 'string' && (CEILING_TRADE_CLASSES as readonly string[]).includes(value);
 
+/**
+ * 铝扣板饰面的光泽档（`buckle_panel.gloss`）：哑光 / 缎光 / 亮光。
+ * 是采购口径（业主 2026-12-05 裁定厨卫三区统一哑光白），渲染只按档取 PBR 参数，不反推。
+ */
+export const CEILING_PANEL_GLOSSES = ['matte', 'satin', 'gloss'] as const;
+export type CeilingPanelGloss = (typeof CEILING_PANEL_GLOSSES)[number];
+
 /** 渲染侧认可的实心吊顶类型；与 CeilingZoneBuilder 的 SOLID_TYPES 同源（此处不 import three）。 */
 const SOLID_CEILING_TYPES = new Set(['drop', 'integrated', 'aluminum_buckle']);
 

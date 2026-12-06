@@ -12,7 +12,7 @@ export class AnalysisTools {
   private highlightedFurniture: Set<THREE.Group> = new Set();
   private pulsePhase = 0;
 
-  constructor(scene: THREE.Scene, camera: THREE.Camera, container: HTMLElement) {
+  constructor(scene: THREE.Scene, camera: THREE.Camera | (() => THREE.Camera), container: HTMLElement) {
     this.scene = scene;
     this.measurement = new MeasurementTool(scene, camera);
     this.panel = new MeasurementPanel(container);

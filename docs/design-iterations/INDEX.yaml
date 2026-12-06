@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 87
+  dir_count: 88
   stray_file_count: 1
-  external_refs_total: 119
+  external_refs_total: 121
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -552,6 +552,12 @@ entries:
     supersedes: none
     external_refs: 1
     note: 2026-12-06 业主裁定：厨房部分让位给迭代 kitchen-no-main-light-20261205（上飘窗底 3 盏可调角射灯 + 吊顶 3 盏筒灯、西墙双开）；本条里厨房 4 主灯 + 2 洗切补光是已取代的原方案，主卧、主卫部分不变。厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。
+  - dir: render-presentation-upgrade-20261205
+    topic: render
+    review_state: implemented_runtime_review_pending
+    supersedes: none
+    external_refs: 2
+    note: 业主 2026-12-05 对照 SketchUp 出图裁定现渲染「精度与质感差好多」，批准表现层升级，并废止 style-guide「不追求照片级渲染」对渲染层的约束（对设计决策流程的约束不变）。四路由 step-5-preview 落地、独立验收人同机位复拍复量：光照 / 遮蔽 / 轮廓线（A）、正交俯视 1.30 m 剖切（B）、主角家具几何细节（C2）、程序化表面细节（C1），全部合入集成分支 feat/render-presentation（未推送、未开 PR）。不改任何模型配置。已知缺口：画面上不足 1 像素的薄棱（薄板顶边、门框立边、柜门缝）轮廓线仍是虚线；真机帧率未测；俯视默认态隐藏高位暖通表现实体是验收人代定、业主未裁定。
   - dir: kitchen-exhaust-duct-20261205
     topic: kitchen
     review_state: implementation

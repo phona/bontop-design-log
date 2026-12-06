@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
-import type { CeilingTradeClass } from '../ceiling-takeoff.js';
+import type { CeilingPanelGloss, CeilingTradeClass } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
@@ -9,11 +9,17 @@ export type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
 /** Edges of a ceiling zone footprint keyed against the `area` rectangle sides. */
 export type CoveEdge = 'north' | 'east' | 'south' | 'west';
 
-/** 铝扣板分格缝声明：`module` 为单块边长（米），`seam_width` 缝宽，`seam_color` 缝色。 */
+/**
+ * 铝扣板分格与饰面声明：`module` 为单块边长（米），`seam_width` 缝宽，`seam_color` 缝色；
+ * `color`/`gloss` 为板面色与光泽档（业主 2026-12-05 裁定厨卫三区统一哑光白）。
+ * 缺省时板面回退到 COLOR_BUCKLE 占位值——那是渲染默认，不是决定。
+ */
 export interface BucklePanelSpec {
   module: number;
   seam_width?: number;
   seam_color?: string;
+  color?: string;
+  gloss?: CeilingPanelGloss;
 }
 
 export interface CeilingZoneSpec {
@@ -80,6 +86,16 @@ const SEAM_GAP = 0.0015;
 const COLOR_DROP = '#f5f5f5';
 const COLOR_BUCKLE = '#eceff1';
 const COLOR_SEAM = '#6b7a82';
+/**
+ * 板面光泽档 → PBR 参数。铝扣板表面是滚涂/覆膜层，哑光板以漫反射为主、几乎不显金属感；
+ * 哑光对应 roughness 0.85 / metalness 0.08。未声明 gloss 的分区保持原占位值 0.6 / 0.3。
+ */
+const PANEL_GLOSS_PBR: Record<CeilingPanelGloss, { roughness: number; metalness: number }> = {
+  matte: { roughness: 0.85, metalness: 0.08 },
+  satin: { roughness: 0.6, metalness: 0.15 },
+  gloss: { roughness: 0.3, metalness: 0.25 },
+};
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
 const SOLID_TYPES = new Set(['drop', 'integrated', 'aluminum_buckle']);
 const CORNERS: readonly CeilingCorner[] = ['nw', 'ne', 'se', 'sw'];
@@ -646,10 +662,15 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     : null;
   if (filletRadius > 0 && !outline) return null;
 
+  // 板面饰面只读配置：声明了合法 color/gloss 就用，否则回退占位值（不推断、不混搭）。
+  const declaredColor = isBuckle && zone.buckle_panel?.color !== undefined && HEX_COLOR_RE.test(zone.buckle_panel.color)
+    ? zone.buckle_panel.color
+    : undefined;
+  const glossPbr = isBuckle && zone.buckle_panel?.gloss !== undefined ? PANEL_GLOSS_PBR[zone.buckle_panel.gloss] : undefined;
   const slabMat = new THREE.MeshStandardMaterial({
-    color: isBuckle ? COLOR_BUCKLE : COLOR_DROP,
-    roughness: isBuckle ? 0.6 : 0.9,
-    metalness: isBuckle ? 0.3 : 0.02,
+    color: declaredColor ?? (isBuckle ? COLOR_BUCKLE : COLOR_DROP),
+    roughness: glossPbr?.roughness ?? (isBuckle ? 0.6 : 0.9),
+    metalness: glossPbr?.metalness ?? (isBuckle ? 0.3 : 0.02),
     side: THREE.DoubleSide,
   });
   let slabGeo: THREE.BufferGeometry;

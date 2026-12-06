@@ -10,6 +10,11 @@ const dropZone = {
   area: [4.20, 4.30, 7.20, 5.55] as [number, number, number, number],
 };
 
+/** 取板面材质色的 6 位小写 hex（three 各版 getHexString 是否带 # 不一，这里归一）。 */
+const slabMat = (g: THREE.Group): THREE.MeshStandardMaterial =>
+  (g.children.find((c) => c.userData.part === 'slab') as THREE.Mesh).material as THREE.MeshStandardMaterial;
+const hexOf = (mat: THREE.MeshStandardMaterial): string => mat.color.getHexString().replace('#', '').toLowerCase();
+
 describe('buildCeilingZone', () => {
   it('drop: top slab at ceilingHeight - thickness + 0.002, centered, with 4 skirts', () => {
     const g = buildCeilingZone(dropZone)!;
@@ -30,6 +35,38 @@ describe('buildCeilingZone', () => {
     const slab = g.children.find((c) => c.userData.part === 'slab') as THREE.Mesh;
     expect((slab.material as THREE.MeshStandardMaterial).metalness).toBeCloseTo(0.3);
     expect(slab.position.y).toBeCloseTo(2.652, 5);
+  });
+
+  it('aluminum_buckle: declared finish drives slab color and gloss (哑光白, 2026-12-05)', () => {
+    const g = buildCeilingZone({
+      ...dropZone,
+      id: 'ceiling_kitchen',
+      type: 'aluminum_buckle',
+      thickness: 0.15,
+      buckle_panel: { module: 0.30, color: '#f2f2ef', gloss: 'matte' },
+    })!;
+    const slab = g.children.find((c) => c.userData.part === 'slab') as THREE.Mesh;
+    const mat = slab.material as THREE.MeshStandardMaterial;
+    expect(hexOf(mat)).toBe('f2f2ef');
+    expect(mat.roughness).toBeCloseTo(0.85);
+    expect(mat.metalness).toBeCloseTo(0.08);
+  });
+
+  it('aluminum_buckle: placeholder finish is the fallback, and the finish never leaks onto gypsum', () => {
+    // 未声明饰面：保持原占位值（渲染默认，不是决定）。
+    const undeclared = slabMat(buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15, buckle_panel: { module: 0.3 } })!);
+    expect(hexOf(undeclared)).toBe('eceff1');
+    expect(undeclared.roughness).toBeCloseTo(0.6);
+
+    // 非法 color 不进 THREE.Color（会警告并落成白板），回退占位色；合法 gloss 照常生效。
+    const badColor = slabMat(buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15, buckle_panel: { module: 0.3, color: 'not-a-color', gloss: 'matte' } })!);
+    expect(hexOf(badColor)).toBe('eceff1');
+    expect(badColor.roughness).toBeCloseTo(0.85);
+
+    // buckle_panel 挂在石膏板分区上不生效：石膏板保持自己的占位色与粗糙度。
+    const onDrop = slabMat(buildCeilingZone({ ...dropZone, buckle_panel: { module: 0.3, color: '#f2f2ef', gloss: 'matte' } })!);
+    expect(hexOf(onDrop)).toBe('f5f5f5');
+    expect(onDrop.roughness).toBeCloseTo(0.9);
   });
 
   it('rounded drop: uses the declared corner radius and omits square skirts', () => {

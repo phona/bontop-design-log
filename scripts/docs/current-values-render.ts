@@ -109,6 +109,21 @@ interface Section {
 
 const plan = (c: Ctx): any => c.hvac.plans.find((p: any) => p.id === 'A2');
 
+/**
+ * 吊顶分区完成面 = 分区所在房间的板底（house.yaml rooms[].height）− 降板厚度，
+ * 与 SceneBuilder 的 `buildCeilingZone(zone, room.height)` 同一式子。
+ * 不用 project.floor_height（全屋 2.80 口径）：厨房板底 2.91、客餐厅 2.82，拿 2.80 去减会少 0.02～0.11m
+ * （2026-12-05 前本表印 2.48 / 2.39，实际均为 2.50）。分区或房间缺失时抛错，不回落到 2.80 编数。
+ */
+function ceilingFinishOf(c: Ctx, zoneId: string): string {
+  const zone = (c.ceiling as any[]).find((x) => x.id === zoneId);
+  const room = (c.house.rooms as any[]).find((r) => r.id === zone?.room);
+  if (!zone || !room || typeof room.height !== 'number' || typeof zone.thickness !== 'number') {
+    throw new Error(`ceilingFinishOf：找不到分区 ${zoneId} 或其房间板底 height，无法折算完成面`);
+  }
+  return `${fmt2(room.height - zone.thickness)} m`;
+}
+
 const SECTIONS: Section[] = [
   {
     title: '预算与阶段',
@@ -341,21 +356,32 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'A 区吊顶完成面',
-        value: (c) => {
-          const z = (c.ceiling as any[]).find((x) => x.id === 'ceiling_living');
-          return `${fmt2(c.house.project.floor_height - z.thickness)} m`;
-        },
+        value: (c) => ceilingFinishOf(c, 'ceiling_living'),
         source: 'config/mep-hvac-coordination.yaml:7',
-        note: '0.30m 降板（2.80−0.30）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）',
+        note: '0.32m 降板（板底 2.82−0.32）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.48，改按分区所在房间的板底（house.yaml rooms[].height，与 SceneBuilder 同源）',
       },
       {
         label: 'B 区铝扣板完成面',
-        value: (c) => {
-          const z = (c.ceiling as any[]).find((x) => x.id === 'ceiling_kitchen');
-          return `${fmt2(c.house.project.floor_height - z.thickness)} m`;
-        },
+        value: (c) => ceilingFinishOf(c, 'ceiling_kitchen'),
         source: 'config/mep-hvac-coordination.yaml:12',
-        note: '0.30m 降板（2.80−0.30）；厨房/主卫/客卫三区，空腔 300mm（2026-11-12 由 0.15m 板厚/空腔 150mm 下调）',
+        note: '降板厚度随房间板底（厨房 2.91−0.41、主卫 2.882−0.382、客卫 2.907−0.407，完成面均 2.50）；厨房/主卫/客卫三区，空腔 = 板底 − 2.50（410 / 382 / 407mm；2026-11-12 由 0.15m 板厚下调）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.39',
+      },
+      {
+        label: '厨卫铝扣板饰面',
+        // 读对象本体（buckle_panel.color / gloss），三区不一致直接抛错——与 verify:rules 的
+        // ceiling_buckle_finish_consistent 同一判据，这里不另立口径、不手抄「哑光白」三个字。
+        value: (c) => {
+          const panels = (c.ceiling as any[]).filter((x) => x.type === 'aluminum_buckle' && x.buckle_panel?.gloss !== undefined);
+          const keys = new Set(panels.map((x) => `${x.buckle_panel.gloss} ${String(x.buckle_panel.color).toLowerCase()}`));
+          if (panels.length === 0 || keys.size !== 1) {
+            throw new Error(`铝扣板饰面须全部分区一致，实得 ${panels.length === 0 ? '（无分区声明）' : [...keys].join(' / ')}`);
+          }
+          const { color, gloss } = panels[0].buckle_panel;
+          const glossLabel: Record<string, string> = { matte: '哑光', satin: '缎光', gloss: '亮光' };
+          return `${glossLabel[gloss]} ${color}（${panels.map((p) => p.id.replace(/^ceiling_/, '')).join('/')} 统一）`;
+        },
+        source: 'config/model/envelope/ceiling.yaml（ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 的 buckle_panel）',
+        note: '2026-12-05 业主裁定三区统一哑光白；color 是渲染取证值、不是色号——真实色号、表面工艺与厚度待门店样板（决策门 D15 仍 open）',
       },
       {
         label: '客餐厅面积',
