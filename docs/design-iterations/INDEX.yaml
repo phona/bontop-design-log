@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 89
+  dir_count: 90
   stray_file_count: 1
   external_refs_total: 123
   field_provenance:
@@ -570,3 +570,9 @@ entries:
     supersedes: none
     external_refs: 1
     note: 业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。
+  - dir: entry-cabinet-fluted-screen-20261206
+    topic: furniture
+    review_state: implementation
+    supersedes: none
+    external_refs: 0
+    note: 玄关双面矮柜定稿：柜深 0.35→0.45m 全部给东侧，西缘锁死；柜顶以上改为通顶竖纹超白长虹玻璃屏风，屏风顶由 ceiling_entry_foyer 完成面底解算为 2.50m。插座随东脸东移 0.10m 并上移至 0.95m，强电计价管长 +0.8396008889m，水电报价卡实算 ¥21,500→¥21,512。

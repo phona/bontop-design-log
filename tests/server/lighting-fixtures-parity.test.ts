@@ -301,7 +301,7 @@ describe('lighting fixture derivation fail-closed', () => {
     // 2026-11-09 疗法①：抛点从调用方（lighting-fixtures 的「解析失败」包装）下沉到解算器
     // 本身（shared/point-placement.ts 缺 mountHosts 即抛）——consumer 侧的降级路径
     // （回落 x/z / 回落原点 / 跳过模型）从此吃不到这个失败。
-    const mountPoint = point({ id: 'night_mount', type: 'night_light', mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.45, surface_gap: 0.003 } }) as ElectricalPoint;
+    const mountPoint = point({ id: 'night_mount', type: 'night_light', mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.36, surface_gap: 0.003 } }) as ElectricalPoint;
     assert.throws(
       () => buildRenderLightingFixtures([mountPoint], [override('night_mount')]),
       /mount 定位要求调用方提供家具宿主索引/,
@@ -309,14 +309,14 @@ describe('lighting fixture derivation fail-closed', () => {
   });
 
   it('resolves a mount fixture from its host face (host moved → light follows)', () => {
-    // 宿主脸解析：entry_half_height_cabinet (11.3104,3.67,rot90,depth 0.35) 东脸，
-    // along 1.45 自脸南端（z=2.65）向北 → z=4.10；face_offset 0.005 → x=11.4904。
-    // 2026-11-30 阶段 2 几何重标：入户柜绝对位 (11.24,4.35)→(11.3104,3.67)，挂载点随之西移/南移。
+    // 宿主脸解析：entry_half_height_cabinet (11.3604,3.38,rot90,depth 0.45) 东脸，
+    // along 1.36 自脸南端（z=2.65）向北 → z=4.01；face_offset 0.005 → x=11.5904。
+    // 2026-12-06 矮柜加深 0.10m 全部给东侧，插座随东脸东移 0.10m 并上移到 0.95m 横带。
     // 合成点同时带 mount（解算输入）与 mountAnchor（parseElectricalPoints 的投影产出）——
     // 生产路径里两者由解析投影同源给出。
-    const mountPoint = point({ id: 'night_mount', type: 'night_light', x: 11.4904, z: 4.1, mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.45, face_offset: 0.005, surface_gap: 0.003 }, mountAnchor: { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 } }) as ElectricalPoint;
+    const mountPoint = point({ id: 'night_mount', type: 'night_light', x: 11.5904, z: 4.01, mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.36, face_offset: 0.005, surface_gap: 0.003 }, mountAnchor: { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 } }) as ElectricalPoint;
     const derived = buildRenderLightingFixtures([mountPoint], [override('night_mount')], houseMountHosts());
-    assert.deepEqual(derived[0].position, { x: 11.4904, y: 2.8, z: 4.1 });
+    assert.deepEqual(derived[0].position, { x: 11.5904, y: 2.8, z: 4.01 });
     assert.deepEqual(derived[0].mountAnchor, { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 });
   });
 

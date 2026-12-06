@@ -2349,6 +2349,8 @@ export interface FurnishingItem {
   width?: number;
   depth?: number;
   cabinetHeight?: number;
+  /** 屏风顶标高来源：由指定吊顶分区的房间板高减分区厚度解出，禁止写死顶标高。 */
+  screen_top?: { ceiling_zone: string };
   /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
   height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
@@ -2423,6 +2425,7 @@ export interface PlacedFurnishing {
   length?: number;
   depth?: number;
   cabinetHeight?: number;
+  screen_top?: { ceiling_zone: string };
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
   /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
@@ -2559,7 +2562,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   coffee_table: { width: 0.7, depth: 0.7 },
   shoe_cabinet: { width: 1.5, depth: 0.35 },
   garden_entry_station: { width: 1.1, depth: 0.38 }, // 可移动鞋柜+自立洞洞板，不挂墙
-  entry_half_height_cabinet: { width: 2.0, depth: 0.35 }, // 门内右手定制半高柜，沿 z=3.10-5.10 向客厅延伸
+  entry_half_height_cabinet: { width: 1.46, depth: 0.45 }, // 门内右手双面矮柜+通顶长虹玻璃屏风；声明 footprint x[11.1354,11.5854] z[2.65,4.11]
   wall_cabinet_tall: { width: 1.35, depth: 0.35 }, // 西墙实体墙段 z=5.55-6.90
   tv_display_cabinet: { width: 1.35, depth: 0.35 }, // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架
   tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）

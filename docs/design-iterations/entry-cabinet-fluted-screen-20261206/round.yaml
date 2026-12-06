@@ -1,0 +1,179 @@
+schema: design-iteration-round/v1
+iteration_id: entry-cabinet-fluted-screen-20261206
+index:
+  order: 83
+  topic: furniture
+  review_state: implementation
+  supersedes: none
+  note: "玄关双面矮柜定稿：柜深 0.35→0.45m 全部给东侧，西缘锁死；柜顶以上改为通顶竖纹超白长虹玻璃屏风，屏风顶由 ceiling_entry_foyer 完成面底解算为 2.50m。插座随东脸东移 0.10m 并上移至 0.95m，强电计价管长 +0.8396008889m，水电报价卡实算 ¥21,500→¥21,512。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: entry-cabinet-fluted-screen-20261206
+  subject: 玄关双面矮柜、通顶长虹玻璃屏风与插座/路由联动
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-entry-cabinet-fluted-screen-20261206
+    authority: "2026-12-06 业主设计定稿；任务书给定对象、几何、配色、屏风顶来源、插座与路由联动口径。"
+    frozen_at: "2026-12-06"
+    normalized_decisions:
+      - 对象 id/type 保持 ld.entry_half_height_cabinet / entry_half_height_cabinet；x=11.3604、z=3.38、rotation=90、width=1.46、depth=0.45、cabinetHeight=1.05。
+      - 西缘 11.1354 锁死，加深 0.10m 全部给东侧；声明 footprint x[11.1354,11.5854] z[2.65,4.11]，runtime x[11.1254,11.5954] z[2.635,4.125] y[0,2.50]。
+      - 矮柜暖白双面柜体，南北胡桃木落地侧板；东脸三门、西脸三抽，西侧抽屉底 0.88m 高于餐椅背 0.85m。
+      - 柜底东西各一条 3500K 插电灯带，取自 night_living_mid，不新增电气点位或路由。
+      - 屏风沿柜体东西向中线布置，通顶长虹玻璃半透光；屏风顶只由 screen_top.ceiling_zone=ceiling_entry_foyer 解算。
+      - night_living_mid 改 height=0.95、mount.along=1.36；路由 to_height=0.95、末段 x=11.59，其余不动。
+  priority:
+    - 保持西缘不西移，同时把 0.10m 加深全部给东侧。
+    - 用通顶长虹玻璃替代原柜顶开放视线，不修改吊顶几何。
+    - 插座、灯带取电与算量/生成物/测试钉值同批对齐。
+  allowed_scope:
+    changes:
+      - shared/render/FixtureFactory.ts、shared/render/SceneBuilder.ts、shared/ceiling-takeoff.ts、shared/render/CeilingZoneBuilder.ts、shared/types.ts。
+      - app/src/render/HouseScene.ts、app/src/render/surface/furniture-surfaces.ts 与相关 app 测试。
+      - config/house.yaml、config/electrical.yaml、config/mep-hvac-coordination.yaml、config/materials.yaml。
+      - schedule/phase-1/control.yaml 的 MEP 派生量、schedule 生成物、data/project-render-facts.json、docs/dressing-map.md。
+      - tests/server/lighting-fixtures-parity.test.ts、shared/pending-carriers.ts 的豁免说明、本轮 round.yaml 与索引/当前值生成物。
+    forbidden:
+      - 不改吊顶几何、其他家具或其他对象来凑净距。
+      - 不改 planned_cny、estimated_need_cny、报价卡单价或材料价格字段。
+      - 不新增 verify 脚本、不改 ci/baseline、不 commit/push、不重启取证服务。
+  open_questions:
+    - 柜商深化图、现场复尺与灯带取电方式仍需复核。
+    - 玄关柜 blocker 是否单独进入待决视图属业主机制决定，本轮按 living_dining 家具段既有豁免保持 126 行。
+    - 工作流内 gate:visual 判 STALE 系调用口径错误（把前端端口 5201 当接口地址，取回的是页面 HTML）；验收人改用接口地址重跑为 CLEAR，见 review.verification。
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、+y 上，北朝上；单位米。"
+  furniture:
+    id: ld.entry_half_height_cabinet
+    type: entry_half_height_cabinet
+    center: { x: 11.3604, z: 3.38 }
+    rotation_deg: 90
+    width_m: 1.46
+    depth_m: 0.45
+    cabinet_height_m: 1.05
+    declared_footprint: { x: [11.1354, 11.5854], z: [2.65, 4.11] }
+    runtime_bounds: { x: [11.1254, 11.5954], z: [2.635, 4.125], y: [0, 2.50] }
+  screen:
+    ceiling_zone: ceiling_entry_foyer
+    room: entry_garden
+    room_height_m: 2.90
+    zone_thickness_m: 0.40
+    finish_bottom_m: 2.50
+    zone_area: [10.9855, 2.155, 12.8855, 4.267]
+    runtime_north_margin_m: 0.142
+  socket:
+    id: night_living_mid
+    host_face: east
+    along_m: 1.36
+    face_offset_m: 0.005
+    surface_gap_m: 0.003
+    height_m: 0.95
+    resolved: { x: 11.5904, z: 4.01, y: 0.95 }
+  route:
+    id: strong-floor-living-night-living-mid
+    to_height_m: 0.95
+    last_axis_run_x_m: 11.59
+fact_table:
+  confirmed:
+    - "声明脚印与 runtime 包围盒均由 selfcheck.ts 经 resolveFurniturePlacement、buildFurnishingModel 与 Box3 实测：x[11.1354,11.5854]/[11.1254,11.5954]，z[2.65,4.11]/[2.635,4.125]，y[0,2.50]。"
+    - "屏风顶经 resolveFurnishingScreenTop 与 shared/ceiling-takeoff.ts 的 ceilingZoneBottomY 解为 2.50m；声明脚印整只在 ceiling_entry_foyer 内，runtime 北缘距分区南缘 0.142m。"
+    - "东侧通道由 w_cent_south 西完成面 12.7655 减 runtime 东缘 11.5954，得 1.1701m。"
+    - "d_ent 真实解算范围 x[11.6104,12.7604]；runtime 东缘余量 0.015m，门扇 inward 朝北，runtime minZ 减墙南完成面 2.275 得 0.36m。"
+    - "HVAC 送/回风口平面范围与屏风平面外扩 0.05m 后交集为空。"
+    - "night_living_mid 解析为 (11.5904,4.01,0.95)，落在东脸横带 y[0.88,1.01]；路由终点同高。"
+    - "takeoff:mep：强电计价管长 458.0000108144738→458.83961170335834m（+0.83960088888454m）；导线 1467.9948490655927→1470.6395918655787m；双控附加、底盒 79、已路由点位 143 不变。"
+    - "生效报价卡实算 21500.21→21511.795851477193 元，schedule 取整 ¥21,500→¥21,512；已知合计 ¥172,597→¥172,609。金额字段未改。"
+    - "element-state 带 blocker 构件数 67、待决视图 126 均不变；living_dining 家具段按既有豁免不进这两套采集。"
+  inferred:
+    - 屏风玻璃、柜体与灯带为设计预演，最终孔位、固定方式、线路与柜商深化仍待现场复核。
+    - 长虹玻璃竖纹按 1.40m 玻璃宽度以 12mm 目标间距取整重复；实际 SKU 纹型与透光率待选样。
+  user_decision:
+    - "矮柜西缘锁死，加深全部给东侧。"
+    - "柜顶以上改通顶长虹玻璃屏风，半透光、不再通透。"
+    - "插座随东脸移动并上移到横带，路由同步。"
+objects:
+  - id: ld.entry_half_height_cabinet
+    change: "静态 2.0m 开放柜配方退场，改参数化双面矮柜+通顶屏风；x/depth/cabinetHeight/height_confidence=inferred/screen_top/note/blocker 同步。"
+  - id: shared/render/FixtureFactory.ts
+    change: "新增 EntryHalfHeightCabinetSpec、resolveFurnishingScreenTop、buildEntryHalfHeightCabinet；shared 玻璃为透明 MeshPhysicalMaterial，灯带自发光并标 noBatch。独立复核修正：三抽移到 local -z 西脸，东脸横带为暖白 cabinet_body；侧板/立柱 part 按 rotation=90 后的世界南北命名。"
+  - id: config/electrical.yaml
+    change: "night_living_mid 章节注释由“柜面挂载起夜灯”改为“柜面挂载普通插座”，避免与 type: socket 及现行 note 矛盾。"
+  - id: app/src/render/analysis/AnalysisTools.ts
+    change: "验收修正：checkFurnitureCollisions 只还原本工具染红的材质（按材质记下染红前的 emissive 与强度），不再对房间内家具一律清零 emissive——否则玄关柜底灯带在浏览器里不亮而 Node 配方测试仍绿；新增 AnalysisTools.test.ts 两条回归测试，旧实现下两条都红。"
+  - id: config/house.yaml
+    change: "验收修正：对象 note 补回自旧备注保留的摆位沿革（保持绝对坐标的理由、柜长 1.46 的由来、待拆隔墙拆除后只改 width 恢复 2.0m）与交底要求（屏风顶框与吊顶内基层固定抗倾覆、顶轨或立柱可拆换玻、灯带驱动藏北端侧板）；blocker 的 trigger/reverses_if/rationale 同步点名固定与换玻。"
+  - id: shared/render/SceneBuilder.ts
+    change: "新增 furnitureGlass Provider 与吊顶上下文；建柜后替换长虹玻璃，建模失败进 placementDiagnostics。"
+  - id: shared/ceiling-takeoff.ts
+    change: "抽出 ceilingZoneBottomY，算量、渲染与屏风顶共用同一完成面底标高实现。"
+  - id: app/src/render/HouseScene.ts
+    change: "家具屏风玻璃走 BrowserSceneMaterials.makeFlutedGlassMaterial 注册路径，场景重建同样生效。"
+  - id: night_living_mid
+    change: "along 1.45→1.36、height 0.30→0.95；解析 x 11.4904→11.5904、z 4.10→4.01。"
+  - id: strong-floor-living-night-living-mid
+    change: "to_height 0.30→0.95，末段 axis_run x 11.49→11.59；路线 id 与其余步型不变。"
+  - id: schedule/phase-1/control.yaml
+    change: "COST-040-04 strong_power_conduit_m 改 458.83961170335834，并追加本轮派生沿革；金额不变。"
+  - id: shared/pending-carriers.ts
+    change: "只在 furnishings.living_dining 豁免 reason 句尾登记玄关柜也由对象 blocker 承载，不改采集结构。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pending_owner_review
+  functional_status: pass
+  verification:
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run typecheck", result: pass }
+    - { command: "env -C /home/tao/projects/bontop-wt/entry-cabinet-screen/app npx vitest run src/render/FixtureFactory.test.ts", result: "35/35 通过；新增三抽位于 local -z、东脸横带非抽屉、侧板/立柱世界南北命名断言" }
+    - { command: "env -C /home/tao/projects/bontop-wt/entry-cabinet-screen npx tsx tmp/capture/entry-cabinet-screen/selfcheck.ts", result: "exit 0；脚印/runtime/通道/屏风顶/门洞/HVAC/插座/路由断言全过" }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run takeoff:mep", result: "exit 0；强电计价管长 458.83961170335834m，报价卡总额 21511.795851477193 元" }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run generate:project-render-facts", result: "exit 0；31 lighting fixtures" }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run schedule:render", result: "exit 0；3 phases / 25 phase-1 packages / 110 cost components" }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run export:dressing-map", result: "exit 0；31 lights / 38 topics" }
+    - { command: "env VISUAL_GATE_API=http://[::1]:4131 npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run gate:visual", result: "exit 0；ceiling/electrical/plumbing/materials 四域 CLEAR。工作流内首跑把前端端口 5201 当接口地址、取回页面 HTML 而判 STALE，该次结论作废" }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/entry-cabinet-screen run ci:typecheck / ci:test-app / ci:test-server / ci:verify-all（验收人在工作流结束后独立重跑）", result: "四项全过；typecheck 0/0、test-app 0/0、test-server 0/0、verify-all 22/23（verify-mep 在基线）" }
+    - { command: "agent-browser 页面读回：houseScene.scene 内 objectId=ld.entry_half_height_cabinet 的世界包围盒、ceiling:ceiling_entry_foyer 分区实体、electrical-topology 边上的 night_living_mid 位置", result: "柜 x[11.1254,11.5954] y[0,2.50] z[2.635,4.125]，声明 1.46×0.45×1.05；吊顶分区 x[10.9855,12.8855] z[2.155,4.267] 底 2.50；插座 (11.5904,4.01,0.95)；玻璃 roughnessMap 有、transmission 0" }
+    - { command: "验收修正后重读灯带材质（同一读回脚本）", result: "led-strip 材质 emissive #ffd7a0、强度 2（修正前浏览器里是 #000000@0）；柜体包络与屏风顶 2.50 不变" }
+    - { command: "tmp/capture/entry-cabinet-screen-20261206/harness/shoot_preset_zsh.sh：日态、夜态、夜态+贴地光晕三组同机位样板（光晕只加在页面内存）", result: "夜态与夜态+光晕四机位像素差均值 0.056–0.089/255，肉眼几乎不可辨；灯带本身在夜态平视柜底缝隙时是可见的暖色细线" }
+  deleted:
+    - 删除 entry_half_height_cabinet 的旧静态开放柜配方与 2.0×0.35 目录口径。
+    - 删除旧 runtime x[11.115,11.508] z[2.635,4.125] y[0,1.50] 与「柜顶保留视线」设计理由。
+    - 删除 night_living_mid 的 along=1.45/height=0.30 与路由 to_height=0.30/末段 x=11.49 旧值。
+    - 删除 schedule 旧快照中的强电 458m、导线 1468m、水电 ¥21,500、已知合计 ¥172,597。
+    - 首版重写对象 note 时连带删掉了旧备注的摆位沿革（保持绝对坐标的理由、柜长 1.46 的由来、待拆隔墙拆除后恢复 2.0m 的做法）；验收时已补回 note，内容未丢失。
+    - 实现者曾把 scripts/schedule/control.ts 的清单换行由行尾两空格改成反斜杠（范围外改动，只为消 git diff --check 提示）；验收时回退，生成物恢复原写法。
+  overturned:
+    - 推翻「半高柜顶以上保持视线通透」的旧方案，改为通顶长虹玻璃半透光屏风。
+    - 推翻插座挂在柜东脸低处 0.30m 的旧位置，改挂 0.95m 横带并随东脸东移 0.10m。
+    - 推翻旧 MEP 数量/金额快照；只刷新派生量与生成物，不推翻任何批准额或单价。
+  silent_failure_conditions:
+    - "玄关柜的 blocker 不进待决视图、也不计入带 blocker 构件数（living_dining 家具段豁免是既有口径），所以它只能靠人读对象本体发现；要不要让玄关柜单独进待决视图是业主的机制决定，本轮不做。"
+    - 新调用方若直接 buildFixture('entry_half_height_cabinet') 或漏传吊顶上下文，会得到 null/诊断而非模型；必须走 buildFurnishingModel/SceneBuilder 入口。
+    - 新浏览器重建路径若漏接 furnitureGlass Provider，屏风会退回 shared 透明玻璃而失去长虹竖纹。
+    - ceiling_entry_foyer 的房间板高或厚度变化时屏风顶会随解算变化，但 note/round 的 2.50m 文字不会自动更新。
+    - 生成顺序若在文档改动后被打断，schedule/current-values 指纹会过期；必须最后重跑 docs:generate-current-values。
+    - "app/src/render/analysis/AnalysisTools.checkFurnitureCollisions 曾对房间内家具一律清零 emissive：家具自带发光件（柜底灯带）在浏览器里不亮，而 Node 侧配方测试仍绿、门禁不报。验收时改为只还原本工具染红的材质，并由 AnalysisTools.test.ts 两条回归测试守住。"
+    - "柜底灯带只有自发光条、没有真实光源：站立视角被门板下沿遮住，日态与夜态的图上都看不出洗地效果（夜态平视柜底缝隙时可见一条暖色细线）。加贴地光晕的 A/B 样板肉眼几乎不可辨，加不加待业主定（OI-ECS-03）。"
+open_items:
+  - id: OI-ECS-01
+    subject: 柜商深化、现场复尺与灯带取电方式
+    owner: 柜商 + 业主 + 电工
+    trigger: 柜体深化图与水电交底
+    reversal: 若屏风顶分区、柜足迹、抽屉行程或取电方式不满足，重定柜深、屏风顶或抽屉方向。
+  - id: OI-ECS-02
+    subject: 玄关柜是否单独进入待决视图
+    owner: 业主
+    trigger: 业主决定调整 pending 载体机制时
+    reversal: 若要求单件显形，再改载体结构并重钉 126 行与相关计数；本轮不做。
+  - id: OI-ECS-03
+    subject: 柜底灯带在渲染预览里是否可见（是否加贴地光晕）
+    owner: 业主
+    trigger: "业主看改后同机位图后裁定。验收人已出日态/夜态 A/B 样板（tmp/capture/entry-cabinet-screen-20261206/view/ab/ab_night_*.jpg；样板只改页面内存、未落配置）：与现状像素差均值约 0.07/255，肉眼几乎不可辨，验收建议不加。业主 2026-12-07 裁定提交时未提加光晕，现状保留；要加再按 reversal 处理。"
+    reversal: 若要可见，在柜体配方里给东西两侧各加一片贴地暖色光晕并重拍取证图；若维持现状，灯带只在低位平视时可见（夜态下柜底缝隙里是一条暖色细线）。
+implementation:
+  status: complete
+  branch: "feat/entry-cabinet-screen（源提交）；2026-12-07 按业主「提交、合入」裁定合入 feat/reanchor-geometry（业主口头说的是 feat/refactor-geometry，远端与本地都没有这个分支名，按本轮方案既定目标分支处理）"
+  commit_or_push: "pushed_to_feature_branch_and_merged_into_feat_reanchor-geometry（未新开 PR，随既有 272 号 PR）"

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
-import type { CeilingPanelGloss, CeilingTradeClass } from '../ceiling-takeoff.js';
+import { ceilingZoneBottomY, type CeilingPanelGloss, type CeilingTradeClass } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
@@ -103,8 +103,7 @@ const COVE_EDGES: readonly CoveEdge[] = ['north', 'east', 'south', 'west'];
 
 /** Nominal finish plane elevation; the render builder adds a 2mm anti-z-fighting offset. */
 export function ceilingFinishY(zone: Pick<CeilingZoneSpec, 'thickness'>, ceilingHeight = 2.8): number {
-  if (zone.thickness === undefined || zone.thickness <= 0) throw new Error('ceiling zone thickness must be positive');
-  return ceilingHeight - zone.thickness;
+  return ceilingZoneBottomY(zone, ceilingHeight);
 }
 
 function roundedRectangleShape(width: number, depth: number, radii: Record<CeilingCorner, number>): THREE.Shape {
