@@ -3,7 +3,7 @@ import { load as loadYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
-import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors, type WallLike } from '../../../shared/furniture-placement.js';
 import { furnishingBuiltBounds } from '../../../shared/render/FixtureFactory.js';
 import { checkSupport, floorSupportElevation } from '../../../shared/furniture-support.js';
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
@@ -12,7 +12,6 @@ import { parseProjectHvacFacts } from '../../../shared/project-render-facts-sche
 import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
-import type { LineDatum } from '../../../shared/wall-faces.js';
 
 const EPS = 0.01;
 
@@ -99,14 +98,18 @@ function itemAabb(item: PlacedItem, x: number, z: number, rotation: number): Aab
   };
 }
 
-function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>) {
-  const bounds = furnishingBuiltBounds(item);
+function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>, hosts: ReadonlyMap<string, PlacedItem>) {
+  const bounds = furnishingBuiltBounds(item, hosts);
   const elevation = floorSupportElevation(item.support, platforms);
   if (bounds === null || elevation === null) return bounds;
   return { bottom: bounds.bottom + elevation, top: bounds.top + elevation };
 }
 
 const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['masonry_wrap', 'flue_shaft'], // 业主裁定包管包含井体，contained 构造关系
+  ['range_hood', 'duct_cover'], // 装饰罩居中坐在烟机顶面（1.923），平面投影包含属设计构造
+  ['duct_cover', 'kitchen_cabinet_run'], // 罩底 1.923 高于地柜/台面，平面投影重叠不构成层叠碰撞
+  ['duct_cover', 'gas_stove'], // 罩底 1.923 高于灶具，平面投影重叠属烟机正上方
   ['range_hood', 'gas_stove'],
   ['tv_65', 'tv_stand'],
   ['tv_65', 'tv_wall_low'],
@@ -200,7 +203,7 @@ function main(): void {
   // 轴线对齐/方向一致）由解析层（server/layout-resolver.ts resolveWall）强制，本表同路
   // 透传声明，消费方（resolveFurniturePlacement → faceDistance）按墙解算。与
   // SceneBuilder/InfrastructureBuilder 同口径由每道墙的声明保证。
-  const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: LineDatum }>>(
+  const wallSegments = new Map<string, WallLike[]>(
     walls
       .filter((wall) => wall.id !== undefined)
       .map((wall) => [wall.id as string, wall.segments?.length
@@ -208,11 +211,13 @@ function main(): void {
           x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2,
           ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
           ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
         }))
         : [{
           x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2,
           ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
           ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
         }]]),
   );
   const anchoredWallIds = new Set<string>();
@@ -287,7 +292,7 @@ function main(): void {
     const room = rooms.get(roomId);
     if (!room) {
       for (const item of items) {
-        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
+        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms, hosts), hosts, errors, platforms);
       }
       warnings.push(`room "${roomId}" not found in model-geometry, skipped (${items.length} furnishing entries)`);
       continue;
@@ -349,7 +354,7 @@ function main(): void {
       }
 
       // 支撑检查（2026-11-16 DDD 模型约束）：建模竖向包络须符合支撑声明（见 checkSupport）。
-      checkSupport(label, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
+      checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
       if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||

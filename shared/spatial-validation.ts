@@ -559,6 +559,8 @@ export interface RuntimeSpatialObject {
   partId?: string;
   /** Internal railing bars/handrail are construction pieces, not separate panes. */
   collisionRole?: 'structural' | 'internal';
+  /** 顶脸与吊顶完成面共面；仅该对象跳过吊顶接触误报。 */
+  ceilingContact?: 'finish';
   pathSegments?: GlassPathSegment[];
   segment?: PlanSegment;
   thickness?: number;

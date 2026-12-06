@@ -117,6 +117,22 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+  # ── 2026-12-05 厨房排烟：仅家具对家具的构造关系使用豁免；墙/吊顶由 collisionRole=structural 处理 ──
+  - id: kitchen_flue_box_contains_shaft
+    rule: pen.furniture.furniture
+    pair: [kitchen.flue_box, kitchen.flue_shaft]
+    kind: contained
+    reason: "业主裁定砌砖包管完成面包含井体本体，井体是包管内的土建芯体；包含关系不是两件家具互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_hood_cover_stacked
+    rule: pen.furniture.furniture
+    pair: [kitchen.range_hood, kitchen.hood_chimney_cover]
+    kind: stacked
+    reason: "装饰罩由烟机顶面承托，底 1.923 与烟机顶同高，是设计构造而非两件家具互撞"
+    owner: 设计
+    expires: 2027-06-30
   # ── 阳台洗烘叠放 ──
   - id: laundry_stack
     rule: pen.furniture.furniture

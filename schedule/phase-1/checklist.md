@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"78189e7881430edd09e807c5d97dad7b91f26a556edc6448669da6cde3d7a4d0","config/decision-gates.yaml":"ba20160f204d883ff2479989a0236227a7ec7aeb72b90c99d5ed12dab4a0e701","config/electrical-topology.yaml":"99a88ae078ff5c2af0a43d8707f7d9c354920b879bc652257c66ce2dbeb66a42","config/electrical.yaml":"5aa263aeea251f6acd958adc2e436d689de5a985806bb7f0f5b9b00858e26a51","config/house.yaml":"743f73a306526a688bb8a5916a5f215c46b05cb45f432cab72435c09d1f6933a","config/hvac.yaml":"35c0aeafe884a122e9747c9ce577fc203e76312d46a6c282b3ab96952ba2d4d5","config/layout/model-geometry.yaml":"79ad87e4ea99a0f4d707308e45d664cec747f6c914e6dceb17fe82afd9471e9f","config/mep-hvac-coordination.yaml":"12b4d1fc6eabb149e9025053b253ce5b330a1bfafbdca2b3854c14d1fda22ca7","config/model-package-links.yaml":"68242b6eb80d2c5075dbe1533929cf59784e6199611d69378305b90307997b7a","config/model/envelope/ceiling.yaml":"b72bad8e0b8a79e3f70dc62f012c2eb3da2614588e1b1c9b326026867207b120","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"3d5f6015b1285302b98218c518b4e6e820d837e84873b34b7fabb520d2a0de39","config/model/envelope/openings.yaml":"57e2c4a51e5f49bfab045a6205611b8b7765e595634e96519372339f91a9c067","config/plumbing.yaml":"0e46b21203008f770028b279ccb2250a96b834b453b05f30624b8f66d20b70f9","schedule/phase-1/control.yaml":"8e430efe5e6ac0c9b1bbf430b325babb1e444a4e1d4c803fd9981deb7fa03bda","schedule/phase-scope.yaml":"51314bb36ca6b35b8b152e0e1f6823fe29fb58d54913118510419186e8411b2b","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"78189e7881430edd09e807c5d97dad7b91f26a556edc6448669da6cde3d7a4d0","config/decision-gates.yaml":"ba20160f204d883ff2479989a0236227a7ec7aeb72b90c99d5ed12dab4a0e701","config/electrical-topology.yaml":"99a88ae078ff5c2af0a43d8707f7d9c354920b879bc652257c66ce2dbeb66a42","config/electrical.yaml":"5aa263aeea251f6acd958adc2e436d689de5a985806bb7f0f5b9b00858e26a51","config/house.yaml":"392580db30c218d213040f3ba176610d54dc4207ac804e2954d05db348efd2db","config/hvac.yaml":"35c0aeafe884a122e9747c9ce577fc203e76312d46a6c282b3ab96952ba2d4d5","config/layout/model-geometry.yaml":"79ad87e4ea99a0f4d707308e45d664cec747f6c914e6dceb17fe82afd9471e9f","config/mep-hvac-coordination.yaml":"c06a2b727fbfb158ef3d7a443a1f85e8b7f9f64e10901dc566f49c1228748267","config/model-package-links.yaml":"ce0e526e67d6aa84bbdc669175079b0752d29d53d1b897111bfee3f6c0435216","config/model/envelope/ceiling.yaml":"b72bad8e0b8a79e3f70dc62f012c2eb3da2614588e1b1c9b326026867207b120","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"3d5f6015b1285302b98218c518b4e6e820d837e84873b34b7fabb520d2a0de39","config/model/envelope/openings.yaml":"57e2c4a51e5f49bfab045a6205611b8b7765e595634e96519372339f91a9c067","config/plumbing.yaml":"7b8bb8a0878c73e6be2301a7dbac8a84550f3d55a5c7ec3807b11fe1de36c6f4","schedule/phase-1/control.yaml":"bb8c2f61f2febc680f1694992c14d097005df0911ed886d48f136cc8eafad223","schedule/phase-scope.yaml":"51314bb36ca6b35b8b152e0e1f6823fe29fb58d54913118510419186e8411b2b","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工、预算与验收统一审计清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:e918e1cdfb713273340be452bda35b21e511ad79f166f07a847f178e651824bc`（17 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:ef94c54683ac9336ee3b4fc3753475cf63759fa868376f2c5dde6a030d4839cb`（17 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 
@@ -146,7 +146,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -199,7 +199,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -238,7 +238,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -269,7 +269,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=living_west_step_fill | mapped |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=living_west_step_fill | mapped |
 
-当前项目数据指纹：`sha256:24d05b790e959a230ea85ea1cf101f1eed22adb8cdc77730f94740b7221732a3`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:4e7a0d87043b12cf6fae4ee0250d09e7516830cde76fb6f6ce85c11efa452e41`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -314,7 +314,7 @@
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_ac,sock_dining_ac,sock_master_ac,sock_parent_ac,sock_child_ac,sock_study_ac,sock_vrf_outdoor_a2,ac_panel_living,ac_panel_dining,ac_panel_master,ac_panel_parent,ac_panel_child,ac_panel_study | partial |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:ffd06d1582b72294ace8cf1d0cce151a1e945829686a3f12ee5074baa06b79ea`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ee98d2198322301691cb8ac0358151bde19a406bc0cfc3a718b9287c837c3649`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -373,7 +373,7 @@
 | [config/mep-hvac-coordination.yaml](../../config/mep-hvac-coordination.yaml) | layers=strong_power,weak_power,water_supply,drainage | partial |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:1aa17ec47b8f908d704d8eed495d90242c302b32702ffb91527cfde0ffd216d1`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:b733b389277f387905ae76b82907ee3442126d95d2be023e83780e183946ea1e`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -449,7 +449,7 @@
 | 数据文件 | 本工作包引用范围 | 映射状态 |
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | ids=master_bath,guest_bath,kitchen,balcony | partial |
-| [config/plumbing.yaml](../../config/plumbing.yaml) | ids=shower_mbath,toilet_mbath,drain_mbath_toilet,drain_mbath_shower,drain_mbath_floor,faucet_gbath_vanity,drain_gbath_vanity,shower_gbath,toilet_gbath,drain_gbath_shower,drain_gbath_floor,faucet_kitchen_sink,faucet_kitchen_purifier,faucet_kitchen_dishwasher,drain_kitchen_sink,faucet_balcony_washer,drain_balcony_floor,drain_kitchen_dishwasher,drain_balcony_washer,faucet_balcony_basin,drain_balcony_basin,drain_riser_master_bath,drain_riser_guest_bath,drain_riser_kitchen,gas_meter_kitchen,duct_kitchen_exhaust,duct_mbath_exhaust,duct_gbath_exhaust,water_entry,drain_riser_balcony,water_heater | partial |
+| [config/plumbing.yaml](../../config/plumbing.yaml) | ids=shower_mbath,toilet_mbath,drain_mbath_toilet,drain_mbath_shower,drain_mbath_floor,faucet_gbath_vanity,drain_gbath_vanity,shower_gbath,toilet_gbath,drain_gbath_shower,drain_gbath_floor,faucet_kitchen_sink,faucet_kitchen_purifier,faucet_kitchen_dishwasher,drain_kitchen_sink,faucet_balcony_washer,drain_balcony_floor,drain_kitchen_dishwasher,drain_balcony_washer,faucet_balcony_basin,drain_balcony_basin,drain_riser_master_bath,drain_riser_guest_bath,drain_riser_kitchen,gas_meter_kitchen,duct_kitchen_exhaust,duct_kitchen_hood_outlet,duct_mbath_exhaust,duct_gbath_exhaust,water_entry,drain_riser_balcony,water_heater | partial |
 | [config/model/envelope/openings.yaml](../../config/model/envelope/openings.yaml) | ids=entry_garden_floor,entry_foyer_floor,corridor_floor,main_corridor_floor,guest_bath_open_vanity_floor,north_platform_floor | partial |
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=entry_garden_floor,entry_foyer_floor,corridor_floor,main_corridor_floor,guest_bath_open_vanity_floor,north_platform_floor | partial |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=entry_garden_floor,entry_foyer_floor,corridor_floor,main_corridor_floor,guest_bath_open_vanity_floor,north_platform_floor | partial |
@@ -459,7 +459,7 @@
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=kitchen_north_bay,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge | partial |
 | [config/house.yaml](../../config/house.yaml) | ids=gbath.vanity,mb.washbasin_cabinet | partial |
 
-当前项目数据指纹：`sha256:807a01e529919a0ba7c438a9ec3061d7f4118a54892256c7f22be61693a658b4`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:c4d9d77b9f4b3ebdeedf5e647e7911027b0e822f0c512a67eedc58f8d3be5a7c`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -517,7 +517,7 @@
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=bedroom_nw_north_waterproof_ledge,bedroom_se_south_waterproof_ledge,kitchen_north_bay,living_south_waterproof_ledge,master_bedroom_south_waterproof_ledge,master_bedroom_west_upper_waterproof_ledge,master_bedroom_west_mid_waterproof_ledge,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge,study_south_waterproof_ledge | mapped |
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | ids=d_gbath,d_mbath | mapped |
 
-当前项目数据指纹：`sha256:f67715f83abfcbb0c328dee423ce2636baba5d653ba22b79c83297d19faad118`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:1f7f0bcb6a495db41a03a78fe525c7851a1845b7f261c9c7c8e3b900e7e23c0d`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -575,7 +575,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge | mapped |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge | mapped |
 
-当前项目数据指纹：`sha256:651c87928c71019783771fa711f071d416ad665c9cdba9e91d7232c3abfdf23a`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:f1f47d87ea8294215f87a2e483b067bdc9664bc3160bb0f83464aff4dd450c5a`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -618,7 +618,7 @@
 |---|---|---|
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | all=true | mapped |
 
-当前项目数据指纹：`sha256:81e1c716198b2772fba2f82c37d7eb8f8fc8f39bdff29544d159bf5fb9c40442`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:035839b675acc72a303c6980553a65127b5103e5434ecf327e08111ac7cae802`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -665,7 +665,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=bedroom_nw_north_bay,bedroom_se_south_bay,master_bath_west_bay,master_bath_west_lower_bay,master_bedroom_south_bay,master_bedroom_west_bay,master_bedroom_west_mid_bay,study_south_bay | mapped |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=bedroom_nw_north_bay,bedroom_se_south_bay,master_bath_west_bay,master_bath_west_lower_bay,master_bedroom_south_bay,master_bedroom_west_bay,master_bedroom_west_mid_bay,study_south_bay | mapped |
 
-当前项目数据指纹：`sha256:d9fc723c449a6d3df0e5125afa35f9b2b592ad57b546c5215d53aea5c63b9dfc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:c223ce9629e23dc7197afd3d972839e0b70c8eb7ee00da45fbd88110b7919f98`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -713,7 +713,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=guest_bath_open_vanity_floor | partial |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=guest_bath_open_vanity_floor | partial |
 
-当前项目数据指纹：`sha256:a2861aca1ba594a41f6498f43270f7a580763a2cf581505a3e26a82cea9973c7`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:3f08b2c533b5205859c71e99963cdc7f782c1be8ca440e8265881c96c0da568f`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -762,7 +762,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=shower_screen_mbath,shower_screen_gbath | partial |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=shower_screen_mbath,shower_screen_gbath | partial |
 
-当前项目数据指纹：`sha256:f2e50c3db05746c88bb55e5a089268bad9d88a1d415fe456f42a49c6ad58916f`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:0ecbede3dd3fdff9b364be41f032533796e8700b8118e4f1fb0b23eb53b1b83c`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -805,17 +805,18 @@
 | 数据文件 | 本工作包引用范围 | 映射状态 |
 |---|---|---|
 | [config/house.yaml](../../config/house.yaml) | ids=kitchen.cabinet_run_north_west,kitchen.countertop_bridge,kitchen.cabinet_run_north_east,kitchen.cabinet_run_oven,kitchen.cabinet_run_east,kitchen.west_low_cabinet,kitchen.sink | mapped |
-| [config/house.yaml](../../config/house.yaml) | ids=kitchen.gas_stove,kitchen.range_hood,kitchen.dishwasher | mapped |
+| [config/house.yaml](../../config/house.yaml) | ids=kitchen.gas_stove,kitchen.range_hood,kitchen.flue_box,kitchen.flue_shaft,kitchen.hood_chimney_cover,kitchen.dishwasher | mapped |
+| [config/mep-hvac-coordination.yaml](../../config/mep-hvac-coordination.yaml) | ids=duct-hood-to-flue | mapped |
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_kitchen_oven | mapped |
 
-当前项目数据指纹：`sha256:d96bace41ca75a82eef2621cd356c923950dd5fabc40aae4648e63cfa4765e8c`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:126ca297ba8d07c5b0a7026beb2cd37e5cbb7d131fbfaafc552dbdf3ea34c126`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
 
 | 勾选 | 优先级 | 费用ID | 独立费用项 | 包含内容 | 数量或计价依据 | 当前金额 | 状态 |
 |---|---|---|---|---|---|---:|---|
-| [ ] | — | COST-110-01 | 落地橱柜 | 写明柜体门板层板抽屉和基础五金，不能只报一个模糊的每米价格 | 2026-12-04 厨房重排后按 house.yaml 实体段量取：北墙2.96m + 东墙灶台1.03m + 东墙烤箱0.60m + 西墙矮柜0.56m = 5.15m；实际模块拆分/量房待深化。 | 待报价/待算量 | quantity_pending |
+| [ ] | — | COST-110-01 | 落地橱柜 | 写明柜体门板层板抽屉和基础五金，不能只报一个模糊的每米价格 | 2026-12-04 厨房重排后按 house.yaml 实体段量取：北墙2.96m + 东墙灶台0.935m + 东墙烤箱0.60m + 西墙矮柜0.56m = 5.055m（2026-12-06 烟道包管避让，灶台柜 1.03→0.935m：北端仍与烤箱柜相接于 z=-0.075，台面外沿停在 z=0.880、离包管北面 10mm）；实际模块拆分/量房待深化。 | 待报价/待算量 | quantity_pending |
 | [ ] | — | COST-110-02 | 墙上吊柜 | 写明长度高度深度柜体门板层板和安装方式 | 待深化图统计 | 待报价/待算量 | quantity_pending |
 | [ ] | — | COST-110-03 | 厨房操作台面 | 写明材质厚度挡水边开孔接缝运输和安装 | 2026-12-04 厨房重排后台面长度 parity；书面橱柜报价和最终深化图待提供 | 待报价/待算量 | quantity_pending |
 | [ ] | — | COST-110-04 | 抽屉拉篮铰链轨道和其他五金 | 逐件写明品牌型号数量，不接受统一写成五金升级 | 待业主确认配置 | 待报价/待算量 | selection_pending |
@@ -850,7 +851,7 @@
 |---|---|---|
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=light_balcony_dome,light_dining_pendant,light_living_dome,light_living_west_down_1,light_living_west_down_2,light_living_east_down_1,light_living_east_down_2,light_master_dome,light_master_bay_west_north,light_master_bay_west_south,light_master_bay_south_west,light_master_bay_south_east,light_parent_dome,light_child_dome,light_study_dome,light_corridor_1,light_entry_foyer,light_kitchen_soffit_1,light_kitchen_soffit_2,light_kitchen_soffit_3,light_kitchen_ceiling_1,light_kitchen_ceiling_2,light_kitchen_ceiling_3,light_mbath_bay_north,light_mbath_bay_west,light_mbath_bay_corner,night_guest_bed_side,night_guest_head,night_guest_door,night_living_north,night_corridor | mapped |
 
-当前项目数据指纹：`sha256:3320d5380fae63ea634facc03e1af0e6f9250ef729724b6a6f226f299fd985f9`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:1fe2891774396bd18abf75f73029b96ec6b3102b410fc9ffefa47cf3c817cd5b`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -889,7 +890,7 @@
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_tv,sock_living_tv_high,net_living,sock_living_center,night_living_mid,sock_living_water,sock_fridge_living,sock_waterbar,sock_living_curtain,sock_living_ac,sock_dining_ac,switch_living_entrance,switch_living_corridor,sock_master_bed_l,switch_master_bed_north,sock_master_bed_r,switch_master_bed_l,switch_master_door,switch_master_bay,sock_master_bed_r_head,sock_master_ac,net_master_ap,sock_parent_bed_r,switch_parent_door,sock_parent_desk,net_parent,sock_study_desk,net_study,sock_study_extra,switch_study,sock_child_bed,switch_child_bed,sock_child_desk,net_child,switch_child,sock_child_ac,sock_kitchen_counter_east,sock_kitchen_hood,sock_kitchen_purifier,sock_kitchen_gas,sock_kitchen_oven,switch_kitchen,sock_mbath_vanity,switch_mbath_ambient,sock_mbath_toilet,sock_mbath_batheheater,sock_gbath_vanity,sock_gbath_vanity_2,sock_gbath_batheheater,sock_balcony_washer,sock_balcony_dryer,sock_balcony_waterheater,sock_vrf_outdoor_a2,sock_weakbox,sock_garden,switch_garden,switch_corridor,switch_dining,sock_kitchen_dishwasher,sock_kitchen_island_floor,sock_master_curtain,sock_parent_curtain,sock_study_curtain,sock_study_ac,sock_parent_ac,sock_gbath_toilet,sock_balcony_drying,sock_living_drying,sock_gateway,net_gateway,net_ap_corridor,sock_living_tv_led,sock_master_projector,sock_gbath_robot,sock_guest_bed_l,sock_guest_bed_r,switch_guest_bed | mapped |
 | [config/electrical-topology.yaml](../../config/electrical-topology.yaml) | all=true | mapped |
 
-当前项目数据指纹：`sha256:a72cc6691520f966411d52c629fb1643ec3e9ee7197cfb3fb3bc18e491451792`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:c2c3e70cc931da57729e2bea83656408147858bc5465c8a58da094c100d9c453`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -936,7 +937,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=bedroom_nw_north_waterproof_ledge,bedroom_se_south_waterproof_ledge,kitchen_north_bay,living_south_waterproof_ledge,master_bedroom_south_waterproof_ledge,master_bedroom_west_upper_waterproof_ledge,master_bedroom_west_mid_waterproof_ledge,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge,study_south_waterproof_ledge | mapped |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=bedroom_nw_north_waterproof_ledge,bedroom_se_south_waterproof_ledge,kitchen_north_bay,living_south_waterproof_ledge,master_bedroom_south_waterproof_ledge,master_bedroom_west_upper_waterproof_ledge,master_bedroom_west_mid_waterproof_ledge,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge,study_south_waterproof_ledge | mapped |
 
-当前项目数据指纹：`sha256:c4c6c2bbd8aba1dbd293bff694ff4e1286361c7dc9bce9a2e0d99717d62d7952`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:8eec6f83dd91b3dc1eb2dfe5710ff4aca027d9df3c4eafef0d3970a2ff07fd50`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -983,7 +984,7 @@
 | [config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) | ids=bedroom_nw_north_bay,bedroom_nw_north_waterproof_ledge,bedroom_se_south_bay,bedroom_se_south_waterproof_ledge,kitchen_north_bay,living_south_waterproof_ledge,master_bath_west_bay,master_bath_west_lower_bay,master_bedroom_south_bay,master_bedroom_south_waterproof_ledge,master_bedroom_west_upper_waterproof_ledge,master_bedroom_west_bay,master_bedroom_west_mid_bay,master_bedroom_west_mid_waterproof_ledge,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge,study_south_bay,study_south_waterproof_ledge | partial |
 | [config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) | ids=bedroom_nw_north_bay,bedroom_nw_north_waterproof_ledge,bedroom_se_south_bay,bedroom_se_south_waterproof_ledge,kitchen_north_bay,living_south_waterproof_ledge,master_bath_west_bay,master_bath_west_lower_bay,master_bedroom_south_bay,master_bedroom_south_waterproof_ledge,master_bedroom_west_upper_waterproof_ledge,master_bedroom_west_bay,master_bedroom_west_mid_bay,master_bedroom_west_mid_waterproof_ledge,mbath_north_waterproof_ledge,mbath_west_lower_waterproof_ledge,study_south_bay,study_south_waterproof_ledge | partial |
 
-当前项目数据指纹：`sha256:276288712ec2cf960b24f3d3e32afc4569d0a93df2db6c3fd4f4480cdd3f8ed8`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:88373a84fdee64615d65d427bfb0928d030c00389d93ba05a60803a7e78d1a72`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -1024,7 +1025,7 @@
 | [config/mep-hvac-coordination.yaml](../../config/mep-hvac-coordination.yaml) | layers=refrigerant,condensate,supply_air,return_air | partial |
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_ac,sock_dining_ac,sock_master_ac,sock_parent_ac,sock_child_ac,sock_study_ac,sock_vrf_outdoor_a2,ac_panel_living,ac_panel_dining,ac_panel_master,ac_panel_parent,ac_panel_child,ac_panel_study | partial |
 
-当前项目数据指纹：`sha256:ffd06d1582b72294ace8cf1d0cce151a1e945829686a3f12ee5074baa06b79ea`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ee98d2198322301691cb8ac0358151bde19a406bc0cfc3a718b9287c837c3649`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1066,7 +1067,7 @@
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1099,7 +1100,7 @@
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | trade=curtain_box | partial |
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_curtain,sock_master_curtain,sock_parent_curtain,sock_study_curtain | partial |
 
-当前项目数据指纹：`sha256:04c5da1e53c9ee8ac44ba9f982ce4ca421c0d9df60bc7cbb7fed7bf03f1b50ff`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:f057184d661d17cf9b37557ec09c6e830776def8368435c275528369ae7d396d`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -1136,7 +1137,7 @@
 |---|---|---|
 | [config/house.yaml](../../config/house.yaml) | all=true | partial |
 
-当前项目数据指纹：`sha256:c11f65e39474516dbc8f2c1fa2cef43e48e8c0f76ed36e8945db3dd9ade81c55`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:418b546f9494fe4ba78c2bf1e46b543138ee0e08662fe8f8a2525484c9bbb9dc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -1191,7 +1192,7 @@
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_fridge_living,sock_kitchen_hood,sock_kitchen_gas,sock_kitchen_oven,sock_kitchen_dishwasher,sock_balcony_washer,sock_balcony_dryer,sock_balcony_waterheater,sock_gbath_robot | partial |
 | [config/plumbing.yaml](../../config/plumbing.yaml) | ids=faucet_balcony_washer,drain_balcony_washer,faucet_gbath_vanity,drain_gbath_vanity,faucet_kitchen_dishwasher,drain_kitchen_dishwasher | partial |
 
-当前项目数据指纹：`sha256:2e4a82b670ab5c73db16a55b912b59ac1c661e5f393284f16dbf3cb1a47c76d7`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:7d7e95dc5c32cfa295f2183c33e50d21589b7aba4d20a0f6596b84e57c4b944b`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -1242,7 +1243,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1271,7 +1272,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:edd57130851bfdcbac36e25b1ae292846db2615ac39a81fff794d07392e2db24`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:e7bf321320a79bc7afe06a6cfe1acef73aef74d511411b42580d20d4d1db8bdc`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |

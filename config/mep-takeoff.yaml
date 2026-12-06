@@ -36,6 +36,7 @@ excluded_layers:
   - { layer: condensate, reason: '冷凝水管与保温由中央空调合同承担（COST-030-02）' }
   - { layer: supply_air, reason: '风管与风口由中央空调合同承担（COST-030-02/-03）' }
   - { layer: return_air, reason: '风管与风口由中央空调合同承担（COST-030-02/-03）' }
+  - { layer: kitchen_exhaust, reason: '烟机随机附件 φ180 伸缩烟管，≤1.5m 内不增项；属烟机安装边界' }
 
 #
 # **计价口径（2026-10-07 修正，DEC-2026-10-07-M02）**：

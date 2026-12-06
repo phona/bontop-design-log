@@ -42,8 +42,8 @@
  *           A-GLAZING / A-DOOR / A-ROOM / A-FURN / A-WFIN-TILE / A-WFIN-PAINT / A-SKIRT / F-FLOOR / C-CEIL
  *     点位：E-POWER / E-SWITCH / E-LIGHT / P-POINTS / M-HVAC
  *     正式管线：M-ROUTE-E 强电 / -W 弱电 / -S 给水 / -D 排水（虚线）/ -C 冷凝水（虚线）/ -R 冷媒 /
- *           -SA 送风 / -RA 回风
- *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA
+ *           -SA 送风 / -RA 回风 / -EX 排油烟
+ *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA / -EX
  *     设备点：M-ROUTE（正式 anchor/terminal/junction）/ M-CAND（候选设备点）——只放设备点，不放路线本体
  *     说明：D-NOTES（交付限制）/ D-LEGEND（图名 + 图例，左上角 D-NOTES 之上、紧贴；
  *           2026-11-30 验收裁定：任务书「D-NOTES 下面」与图面几何冲突，改回之上）
@@ -67,7 +67,7 @@ import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHo
 import { openingEnds } from '../door-swing.js';
 import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings, wallSolidPiecesBySource, wallSourceSegments } from '../wall-segments.js';
-import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
+import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, resolvePointHeight, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-indexes.js';
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
@@ -120,6 +120,7 @@ export const ROUTE_DISCIPLINES = {
   refrigerant: { suffix: 'R', color: 30, linetype: 'CONTINUOUS', name: '冷媒' },
   supply_air: { suffix: 'SA', color: 2, linetype: 'CONTINUOUS', name: '送风' },
   return_air: { suffix: 'RA', color: 42, linetype: 'CONTINUOUS', name: '回风' },
+  kitchen_exhaust: { suffix: 'EX', color: 6, linetype: 'CONTINUOUS', name: '排油烟' },
 } as const satisfies Record<string, { suffix: string; color: number; linetype: 'CONTINUOUS' | 'DASHED'; name: string }>;
 
 export type RouteDiscipline = keyof typeof ROUTE_DISCIPLINES;
@@ -417,15 +418,16 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
       const position = resolvedPointPosition(point, pointWalls, pointMountHosts, errors, pointSiblings);
       if (!position) continue;
       const [x, y] = toDxf(position.x, position.z);
+      const resolvedHeight = resolvePointHeight(point, pointMountHosts);
       writer.addCircle(DXF_LAYERS.P_POINTS[0], x, y, POINT_RADIUS_MM);
-      const heightText = point.height !== undefined ? ` H${point.height}` : '';
+      const heightText = resolvedHeight !== undefined ? ` H${resolvedHeight}` : '';
       const sideText = point.wallSide ? ` ${point.wallSide}` : '';
       const plumbingText = label(notForConstruction
         ? `${point.id} ${point.type}${heightText}${sideText} ${restrict.abstract}`
         : `${point.id} ${point.type}${heightText}${sideText}`, point.id);
       textLayout.placeLabel(writer, DXF_LAYERS.P_POINTS[0], plumbingText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
       if (notForConstruction) {
-        warnings.push(`plumbing ${point.id}: 抽象服务点/待核（H${point.height ?? '?'} 非施工标高，禁止直接开槽，待 SKU 冻结与量房）`);
+        warnings.push(`plumbing ${point.id}: 抽象服务点/待核（H${resolvedHeight ?? '?'} 非施工标高，禁止直接开槽，待 SKU 冻结与量房）`);
       }
     }
   }
@@ -880,8 +882,13 @@ function emitFurniture(
         corners.push(toDxf(wx, wz));
       }
       writer.addPolyline(DXF_LAYERS.FURN[0], corners, true);
+      if (item.type === 'flue_shaft' || item.type === 'duct_cover' || item.type === 'masonry_wrap') {
+        const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
+        writer.addRectSolid(DXF_LAYERS.FURN[0], Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
+      }
       const [cx, cy] = toDxf(placement.x, placement.z);
-      writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(item.type, item.type));
+      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 580×455' : item.type === 'flue_shaft' ? '烟道井·图纸读数 ±0.03m' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
+      writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(furnitureLabel, furnitureLabel));
     }
   }
 }

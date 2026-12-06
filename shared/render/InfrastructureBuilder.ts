@@ -10,6 +10,7 @@ import {
   type PointPlacementInput,
   type PointWall,
   resolvePointPlacementInWalls,
+  resolvePointHeight,
 } from '../point-placement.js';
 import { wallFaces } from '../wall-faces.js';
 
@@ -287,7 +288,7 @@ function buildPlumbing(point: PlumbingPoint, pointWalls: ReadonlyMap<string, Poi
   // Blender's shower anchor height is the finished-floor-to-head height. The
   // shared recipe is authored from y=0 to y=1.2, so scale that local recipe to
   // the declared top rather than placing its local origin at the top anchor.
-  const placementHeight = point.height ?? (point.type === 'drain' ? 0 : 0.5);
+    const placementHeight = resolvePointHeight(point, mountHosts) ?? (point.type === 'drain' ? 0 : 0.5);
   let diagnostic: string | undefined;
   if (point.type === 'shower') {
     const localBounds = new THREE.Box3().setFromObject(model);

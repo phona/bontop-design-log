@@ -22,10 +22,11 @@ import {
   type HvacTerminalLintIssue,
 } from '../../shared/hvac-terminal-lint.js';
 import { parseMepCoordination, resolveMepRoutes, endpointSourcesFromFacts } from '../../shared/mep-hvac-coordination-schema.js';
-import { pointMountHostIndex, pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { load as parseYaml } from 'js-yaml';
-import type { VertexLayoutYaml } from '../../shared/types.js';
+import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 import type { CeilingZone, HvacDiagram, HvacTerminal, ProjectHvacFacts } from '../../shared/types.js';
 
 /**
@@ -378,10 +379,15 @@ const mepConfig = parseMepCoordination(readFileSync('config/mep-hvac-coordinatio
 const plumbing = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
 const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: Record<string, Array<Record<string, unknown>>> };
+const mepIndexes = buildPlacementIndexes({
+  geometry: { walls: realLayout.walls },
+  furnishings: (house.furnishings ?? {}) as unknown as FurnishingsYaml,
+  anchors: { rooms: new Map(realLayout.rooms.map((room) => [room.id, room])) },
+});
 const mepSources = endpointSourcesFromFacts(
   { electrical, plumbing, ceiling, hvac: hvacFacts },
-  pointWallIndexFromElements(realLayout.walls),
-  pointMountHostIndex(Object.values(house.furnishings ?? {}).flat() as never),
+  mepIndexes.pointWalls,
+  mepIndexes.mountHosts,
 );
 const mepResolved = resolveMepRoutes(mepConfig, mepSources).routes;
 

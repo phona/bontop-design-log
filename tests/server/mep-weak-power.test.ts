@@ -39,7 +39,7 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
 
 // ─── A. 合成机制 ─────────────────────────────────────────────────────────────
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 
 /** 合成弱电箱 + 网口端点（绝对点位，真实路由用字符串端点引用它们）。 */
@@ -394,8 +394,8 @@ test('C1 等价：7 条弱电路由逐点等于 merge-base 基线，轴声明独
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 154, '路由总数随厨房照明并线更新'); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154
-  assert.equal(report.resolved, 154);
+  assert.equal(report.total, 155, '路由总数随厨房照明并线更新'); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
+  assert.equal(report.resolved, 155); // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
   assert.deepEqual(report.diagnostics, []);
   for (const id of WEAK_IDS) {
     const entry = report.routes.find((item) => item.route.id === id)!;

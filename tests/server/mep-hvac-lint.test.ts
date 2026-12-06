@@ -34,7 +34,7 @@ const sources = endpointSourcesFromFacts(
   pointWallIndexFromElements(realLayout.walls),
   realMountHosts,
 );
-const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((id) => [id, { label: id, color: '#fff', height: 2 }])) as ProjectRenderFacts extends never ? never : typeof config.layers;
+const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((id) => [id, { label: id, color: '#fff', height: 2 }])) as ProjectRenderFacts extends never ? never : typeof config.layers;
 
 // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：读墙条目自身的 suppressed 属性，
 // 唯一权威实现 shared/suppression.ts（原 parseOverlayFiles().suppress 顶层清单已删）。
@@ -108,6 +108,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 // 不进 must_fix errors——只读 errors 的旧写法会漏掉它们，见 F1。穿入深度只记 note、
 // 不参与断言；两条均为 2026-11-14 实测现值。）
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
+  { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.hood_chimney_cover', note: '2026-12-05 罩内竖升 0.67m；furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
   { routeId: 'condensate-living-dining-trunk', furnitureId: 'gbath.vanity', note: '穿入约 0.89m；需求路线，包络桶' },
@@ -248,6 +249,7 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
 // （吊顶 3 盏环境层仍走 strong-light-kitchen，改到 light_kitchen_ceiling_1）；strong-power-kitchen-east
 // 随 sock_kitchen_east_counter 点位删除（东墙烟道让位），登记集内一并移除；145 条不变。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
+  'duct-hood-to-flue', // 2026-12-05 厨房排烟：罩内竖升后南接公共烟道井
   'strong-main', 'strong-ac-living', 'strong-ac-dining', 'strong-ac-master',
   'strong-ac-parent', 'strong-ac-child', 'strong-ac-study', 'strong-ac-outdoor',
   'strong-light-dining', 'strong-light-living', 'strong-light-corridor', 'strong-light-entry-base',
@@ -336,7 +338,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 57,
+  ceiling_clearance_unverified: 58, // 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -701,6 +703,28 @@ test('envelope furniture collision swap fails even when the count stays the same
   );
   // 旧实例消失：空集通过（问题已清是好事）。
   assert.doesNotThrow(() => assertKnownCollisionInstances([], [{ routeId: 'req-a', furnitureId: 'fix-a' }], 'cleared fixture'));
+});
+
+test('furniture_crossings 声明让设备/井体内穿行成为显式包络依托；未声明仍报飞线', () => {
+  const furnitureVolumes = [{ id: 'kitchen.hood_chimney_cover', type: 'duct_cover', bounds: { minX: 10.58, maxX: 10.87, minY: 1.923, maxY: 2.5, minZ: 0.205, maxZ: 0.525 } }];
+  const context = {
+    layout: { rooms: [], vertices: [], openEdges: [], walls: [] } as unknown as ResolvedLayout,
+    furnitureVolumes,
+  };
+  const route = {
+    id: 'duct-test', layer: 'kitchen_exhaust', status: 'inferred', source_status: 'proposed',
+    diameter: 0.18, from_height: 1.923, to_height: 2.62,
+    from: { x: 10.7255, z: 0.365, y: 1.923 }, to: { x: 10.7255, z: 0.365, y: 2.62 },
+  };
+  const undeclared = lintMepCoordination(sample(route), sources, context);
+  assert.ok(undeclared.errors.some((issue) => issue.code === 'unsupported_span'), '未声明包络依托时竖升段必须报飞线 error');
+  assert.ok(undeclared.errors.some((issue) => issue.code === 'route_furniture_collision'), '未声明时实体包络穿行仍须报 error');
+  const declared = lintMepCoordination(sample({ ...route, furniture_crossings: ['kitchen.hood_chimney_cover'] }), sources, context);
+  assert.equal(declared.errors.some((issue) => issue.code === 'unsupported_span'), false, '显式声明后设备包络内段算依托');
+  const collision = declared.warnings.find((issue) => issue.code === 'route_furniture_collision');
+  assert.ok(collision);
+  assert.equal(collision.category, 'envelope_approximation');
+  assert.match(collision.message, /explicitly declared furniture_crossings/);
 });
 
 // ── 结构墙 / 梁碰撞规则（2026-09-01）──
@@ -1201,7 +1225,7 @@ test('DEC-2026-10-06-R5: floor-level plumbing layers are exempt from the ceiling
   const lifted = lintMepCoordination(asCarried, sources, realContext());
   assert.ok(lifted.warnings.some((issue) => issue.code === 'ceiling_clearance_unverified' && issue.routeId === 'water-kitchen-requirement'));
   // 六个承载层都参与；water_supply / drainage 都不参与
-  for (const layer of ['strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air']) {
+  for (const layer of ['strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust']) {
     const probe = structuredClone(config);
     const route = probe.routes.find((r) => r.id === 'water-kitchen-requirement')!;
     (route as { layer: string }).layer = layer;

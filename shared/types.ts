@@ -1487,7 +1487,7 @@ export interface ElectricalPoint {
     min_service_clearance_m: number;
   };
   /** 锚点引用定位来源（S4：F 组转家具挂载 / 暖通 ref 通道）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
-  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
+  anchor?: { source: string; id: string; offset?: { x: number; z: number }; height_from?: 'host_top' };
   /** 显式绝对坐标意图（C/D/E/F 组：顶面灯位/建筑服务基准/地面排水/器具邻接点）。 */
   absolute?: boolean;
   /** 宿主意图标注（只作文档与校验输入，不参与解算）。 */
@@ -1627,9 +1627,9 @@ export interface PlumbingPoint {
   /** 离开完成面的附加量（米，带符号；默认 0 = 完成面）。 */
   face_offset?: number;
   /** 家具挂载定位来源（S4 启用）。 */
-  mount?: { furniture_id: string; face: WallSide; surface_gap?: number };
+  mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along?: number; face_offset?: number };
   /** 锚点引用定位来源（S4 启用）。offset 为世界轴偏移（米），相对宿主中心（issue #98 二阶段 S1）。 */
-  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
+  anchor?: { source: string; id: string; offset?: { x: number; z: number }; height_from?: 'host_top' };
   /** 显式绝对坐标意图（C/D/E/F 组）。 */
   absolute?: boolean;
   /** 宿主意图标注（只作文本与校验输入，不参与解算）。 */
@@ -2232,17 +2232,27 @@ export interface FurnitureMount {
  */
 export interface FurnitureAnchor {
   /**
-   * 锚点来源：
-   * - `hvac`：config/hvac.yaml `diagram.anchors` 的 id（如 `indoor_master`，ref ceiling `ac_master`）；
-   * - `chain`：shared/condensate-chain.ts 解出的链上点（`unit` / `box_turn` / `wardrobe_east_band`）；
-   * - `furniture`：另一件家具的中心（issue #98 二阶段 S1：家具相对摆位，如沙发锚定电视）；
-   *   `offset` 为世界轴偏移（x 东正、z 南正），只允许家具来源携带。
+   * 锚点来源：hvac / chain 为既有外部锚点；furniture 为家具中心 + 世界轴 offset；
+   * furniture_wall 为家具沿墙脸派生（保持宿主沿墙坐标，背脸贴宿主墙完成面）；
+   * wall_corner 为两道实体墙完成面的交点（角部实体，如公共烟道井）。
    */
-  source: 'hvac' | 'chain' | 'furniture';
-  /** 锚点 id（hvac 锚点 id、链上点名，或宿主家具的稳定 id）。 */
+  source: 'hvac' | 'chain' | 'furniture' | 'furniture_wall' | 'wall_corner' | 'masonry_wrap';
+  /** 宿主家具 id，或 wall_corner 的第一道墙 id。 */
   id: string;
-  /** 世界轴偏移（仅 `furniture` 来源）：相对宿主家具中心的 (x, z) 位移，单位 m。 */
+  /** furniture 来源的世界轴偏移；furniture_wall 来源的沿宿主长轴偏移。 */
   offset?: { x: number; z: number };
+  /** furniture_wall：贴背宿主墙 id 与房间侧。 */
+  wall?: string;
+  wall_side?: WallSide;
+  /** wall_corner：第二道墙 id 与房间侧；两墙须正交，交点按各自完成面解算。 */
+  second_wall?: string;
+  second_wall_side?: WallSide;
+  /** masonry_wrap：西面取该墙已解洞口的东边缘；井体宿主由 id 指定。 */
+  opening_wall?: string;
+  opening_id?: string;
+  /** masonry_wrap：立砖与抹灰贴砖面层厚度（m），由施工裁定声明。 */
+  masonry_thickness?: number;
+  finish_thickness?: number;
 }
 
 /**
@@ -2267,7 +2277,7 @@ export interface FurnitureAnchor {
 export type FurnishingSupport =
   | { kind: 'floor'; platform?: string }
   | { kind: 'wall'; bottom: number }
-  | { kind: 'furniture'; host: string | string[]; surface: number }
+  | { kind: 'furniture'; host: string | string[]; surface?: number; surface_from?: 'host_top' }
   | { kind: 'inset'; host: string | string[]; surface: number }
   | { kind: 'ceiling'; face: number; drop?: number };
 
@@ -2365,6 +2375,17 @@ export interface FurnishingItem {
   room_dz?: number;
   /** 竖向支撑声明（2026-11-16 DDD 模型约束）：placed 条目必填，见 FurnishingSupport；count-only 条目不需要。 */
   support?: FurnishingSupport;
+  /** 工程对象状态；新增烟道/烟机实体必须显式申报，pending 由 blocker 门禁接管。 */
+  status?: ComponentStatus | 'design';
+  /** 土建管井/新砌体：跳过家具—墙/吊顶规则，仍参与家具—家具与门洞规则。 */
+  collisionRole?: 'structural' | 'internal';
+  /** 顶脸与吊顶完成面共面：只对该对象跳过吊顶装饰缝的接触误报，不放宽其它家具。 */
+  ceilingContact?: 'finish';
+  construction_status?: 'confirmed' | 'inferred' | 'pending';
+  not_for_construction?: boolean;
+  uncertainty_m?: number;
+  blocker?: ComponentBlocker;
+  note?: string;
   /** type:'vanity' 的柜体分割参数；缺失或非法即定位诊断失败（不静默按默认值建模）。 */
   vanity_layout?: VanityLayoutDecl;
 }
@@ -2383,6 +2404,9 @@ export interface FurnishingsYaml {
 
 export interface PlacedFurnishing {
   type: string;
+  status?: ComponentStatus | 'design';
+  collisionRole?: 'structural' | 'internal';
+  ceilingContact?: 'finish';
   x: number;
   z: number;
   rotation: number;
@@ -2555,7 +2579,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mijia_instant_dispenser_s1_preview: { width: 0.106, depth: 0.312 }, // User-supplied S1 countertop dispenser dimensions; height 0.28m
   mijia_ro_purifier_1400g_under_sink_preview: { width: 0.163, depth: 0.445 }, // User-supplied purifier body footprint; height 0.379m
   gas_stove: { width: 0.75, depth: 0.6 },
-  range_hood: { width: 0.9, depth: 0.5 },
+  // 烟道井/装饰罩/烟机尺寸只认 house.yaml 行内声明：换 SKU 时改一处，解算与渲染跟随。
   sink: { width: 0.8, depth: 0.6 },
   // vanity 尺寸已随 issue #98 PR-3 迁到 config/house.yaml `gbath.vanity` 的 vanity_layout 声明
   // （FURNITURE_DIMS 与条目声明不得重复存同一数字）；目录不再存 vanity 宽深。

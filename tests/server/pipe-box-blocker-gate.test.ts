@@ -222,7 +222,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 118, `待决条目总数仍为 109：${rows.length}`); // 2026-12-05 飘窗补光 109→125；厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118
+    assert.equal(rows.length, 123, `待决条目总数：${rows.length}`); // 2026-12-05 飘窗补光 109→125；厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118；2026-12-06 烟道建模并入：烟道井/包管/烟机/装饰罩 4 件进入厨房家具载体、烟机顶出风口 duct_kitchen_hood_outlet 带 blocker，118→123
   });
 });
 

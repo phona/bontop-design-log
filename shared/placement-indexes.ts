@@ -136,6 +136,7 @@ export function wallSegmentsFromElements(
     const wallFaces = {
       ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
       ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
     };
     const wallSegments = wall.segments?.length
       ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2, ...wallFaces }))

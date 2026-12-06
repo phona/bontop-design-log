@@ -264,8 +264,8 @@ test('真实仓：墙砖面积三处一致（41.41819㎡），橱柜/地面两�
   assert.ok(Math.abs(Number(floorQuantity[1]) - 138.46071930260624) < 1e-9, `地面总量对账值应为 138.46071930260624㎡，实际 ${floorQuantity[1]}㎡`); // 2026-12-02 主卫南墙北移 600mm 后实算；浮点末位允许 1e-9 容差
   const cabinetLength = run.stdout.match(/c\.cabinet_length_parity：3 处一致 = ([0-9.]+) m/);
   assert.ok(cabinetLength, 'c.cabinet_length_parity 必须输出三处对账值');
-  assert.ok(Math.abs(Number(cabinetLength[1]) - 5.75) < 1e-9, `橱柜长度对账值应为 5.75m，实际 ${cabinetLength[1]}m`);
-  assert.match(run.stdout, /c\.cabinet_area_parity：3 处一致 = 4\.4122/);
+  assert.ok(Math.abs(Number(cabinetLength[1]) - 5.655) < 1e-9, `橱柜长度对账值应为 5.655m，实际 ${cabinetLength[1]}m`);
+  assert.match(run.stdout, /c\.cabinet_area_parity：3 处一致 = 4\.3305/);
 });
 
 test('真实仓负例：control.yaml 登记值改坏，verify-facts 必须报 parity_mismatch', () => {

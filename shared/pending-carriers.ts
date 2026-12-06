@@ -646,6 +646,14 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     rows: collectHvacDeveloperHoleRows,
   },
   {
+    id: 'furniture:kitchen',
+    file: 'config/house.yaml',
+    section: 'furnishings.kitchen',
+    description: '带 blocker 的厨房烟道井、砌砖包管、烟机与装饰罩：不是 SceneElement，行由本表并入量房/厂家清单',
+    pendingIds: () => readFurniturePendingItems('kitchen').map((item) => `furniture:${item.id}`).sort(),
+    rows: () => collectFurniturePendingRows('kitchen'),
+  },
+  {
     id: 'furniture:master_bedroom',
     file: 'config/house.yaml',
     section: 'furnishings.master_bedroom',

@@ -87,8 +87,8 @@ links:
       - {source: model_geometry, select: {ids: [master_bath, guest_bath, kitchen, balcony]}}
       # 同上：原 plumbing.room_ids 解析成这 29 个给排水点位 id（master_bath 7 +
       # guest_bath 8 + kitchen 10 + balcony 4），逐点登记；新增点位不再自动进 scope。
-      # 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆的龙头/墙排 2 点按稳定 id 纳入（墙排穿客卫北墙湿区，防水收口归本包），29→31。
-      - {source: plumbing, select: {ids: [shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_kitchen_sink, faucet_kitchen_purifier, faucet_kitchen_dishwasher, drain_kitchen_sink, faucet_balcony_washer, drain_balcony_floor, drain_kitchen_dishwasher, drain_balcony_washer, faucet_balcony_basin, drain_balcony_basin, drain_riser_master_bath, drain_riser_guest_bath, drain_riser_kitchen, gas_meter_kitchen, duct_kitchen_exhaust, duct_mbath_exhaust, duct_gbath_exhaust, water_entry, drain_riser_balcony, water_heater]}}
+      # 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆的龙头/墙排 2 点按稳定 id 纳入（墙排穿客卫北墙湿区，防水收口归本包），29→31。2026-12-05 烟道建模：duct_kitchen_hood_outlet（烟机顶出风口）按稳定 id 纳入 plumbing scope，31→32。
+      - {source: plumbing, select: {ids: [shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_kitchen_sink, faucet_kitchen_purifier, faucet_kitchen_dishwasher, drain_kitchen_sink, faucet_balcony_washer, drain_balcony_floor, drain_kitchen_dishwasher, drain_balcony_washer, faucet_balcony_basin, drain_balcony_basin, drain_riser_master_bath, drain_riser_guest_bath, drain_riser_kitchen, gas_meter_kitchen, duct_kitchen_exhaust, duct_kitchen_hood_outlet, duct_mbath_exhaust, duct_gbath_exhaust, water_entry, drain_riser_balcony, water_heater]}}
       # 面层配方下沉（2026-11-07 issue #98 第三阶段 S4）：wall_region 不再是 overlay 平级元素，
       # 工作包范围改按宿主对象稳定 id 表达（设计文档 §5.7「选择器 → ids」）。下面两组 id =
       # 「厨/卫/阳台四间房里带贴砖带的墙」+「同范围的防水台构件」，逐条对应原 wall_region 的
@@ -212,7 +212,8 @@ links:
       # 家电。它们施工归属在 PKG-160，本包是这两条 SCH 的挂载包；不纳入则移动 gas_stove
       # 不会让本包摘要变化、旧的接口冻结与安装空间通过记录继续有效。
       # 与 sock_kitchen_oven 同一处理（被验对象按 id 直选纳入挂载包 scope）。
-      - {source: furnishings, select: {ids: [kitchen.gas_stove, kitchen.range_hood, kitchen.dishwasher]}}
+      - {source: furnishings, select: {ids: [kitchen.gas_stove, kitchen.range_hood, kitchen.flue_box, kitchen.flue_shaft, kitchen.hood_chimney_cover, kitchen.dishwasher]}}
+      - {source: mep_routes, select: {ids: [duct-hood-to-flue]}}
       - {source: electrical, select: {ids: [sock_kitchen_oven]}}
   - id: MODEL-PKG-120
     phase_id: phase_1_basic_occupancy

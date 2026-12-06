@@ -146,7 +146,9 @@ describe('render facts API', () => {
   });
 
   it('returns electrical topology with lint independently of MEP route data', async () => {
-    const app = createApp(() => facts);
+    const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const context: MepLintLayoutContext = { layout, ceiling: facts.ceiling, suppressedWallIds: suppressedWallIds(layout.walls) };
+    const app = createApp(() => facts, undefined, () => context);
     const response = await request(app).get('/api/electrical-topology').expect(200);
     assert.equal(response.body.circuits.length, 22); // 2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22
     assert.equal(response.body.controls.length, 12); // 2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12

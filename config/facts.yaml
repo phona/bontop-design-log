@@ -1772,7 +1772,10 @@ contracts:
     # DEC 体系已退役、无新 DEC 编号，授权为业主 2026-12-05 无主灯裁定本身。
     # owner=机电设计；trigger=交房复尺（上飘窗进深实测后前缘移动则重算）/水电交底；
     # reverses_if=飘窗进深、吊顶分区或厨房路线变化时重算路由与登记。
-    registered_conflicts: 48
+    registered_conflicts: 49
+    # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
+    # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
+    # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。
     # 2026-11-28 家具/走线委托实施：44→45（净 +1，涉及路线 37→38、分区 16 不变；双引擎一致）：夜灯插座 strong-light-entry-night-mid 由垫层 floor_branch_candidate 改走吊顶 conduit——末段由客厅北缘边吊 ceiling_living（完成面 2.52）2.55m 竖直下引至插座 0.30m，新增 1 处低于完成面 hit，属已登记①类「竖直下引至设备点位的末点」同类残留；该路由旧垫层段按 floor_branch 口径退出吊顶面比较、新吊顶段进入涉及集合，故涉及路线 37→38；儿童房书桌插座 strong-power-child 同批改走吊顶，其下引点 (2.90,3.00) 不在任何吊顶分区 footprint 内、不计入。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次家具/走线委托实施本身（用户 2026-11-28 委托助手按最佳实践定）。
     # 2026-11-28 9 条拍板实施：47→44（净 −3，涉及路线 39→37、分区 15→16；双引擎一致）：A2 冰箱专线改地面开槽 −2——旧吊顶路由的客卫带 1960mm 与餐厅西服务带 2010mm 两处 hit 随旧路由消失，新地面垫层路由按 floor_branch 口径退出吊顶面比较；A3 主卧弱电备用线改走入户门 −1——2.40m 降层步删除，走廊带 110mm hit 消失；B2 走廊吊顶拆分只改分区名——strong-light-bedrooms-parent-door 与 strong-light-entry-switch-corridor 各 1 处 hit 由 ceiling_main_corridor 转入新拆出的 ceiling_main_corridor_east，净 0；同批 shear_wall_penetration 16→15（A2 删 3 处客卫穿墙声明，其一为剪力墙穿点）。无标高改动；DEC 体系已退役，无新 DEC 编号，授权为本次 9 条拍板实施本身（用户 2026-11-28 裁定）。
     # 2026-11-27 客卫门洞移至开发商口：47→47（净 0，涉及路线 39 不变、分区 15 不变；双引擎一致）：走廊开关 switch_corridor 由 w_gbath_east_open_vanity（沿位 0.435 越界）改挂南缘入口墙 w_gbath_south_entry（x=6.89，门东 jamb 外 0.21m），其竖直下引段由 (7.30,4.10) 移至 (6.89,4.08)——旧点在 ceiling_guest_bath 内（旧南缘 4.155 错伸入走廊带），新点在 ceiling_main_corridor 内；同批 ceiling_guest_bath 南缘随房间南缘 4.155→4.04 收回，(6.89,4.08) 不再触客卫吊顶——一处 hit 由客卫带转入走廊带，净 0，仍属已登记①类「竖直下引至设备点位的末点」同类残留。无标高改动；授权为本次客卫门洞移位本身（用户 2026-11-27 裁定）。

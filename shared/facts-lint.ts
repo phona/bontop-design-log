@@ -1722,7 +1722,7 @@ function collectExemptions(registry: FactsRegistry): Exemption[] {
 // 高位误标仍计入本契约，verify:mep 另报 floor_branch_missing_floor_band，其开放空间起降依托由
 // unsupported_span 检查。两引擎共用吊顶 footprint 与线段相交算法，避免点/段口径漂移。
 const CEILING_CARRIED_LAYERS_FACTS = new Set([
-  'strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air',
+  'strong_power', 'weak_power', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust',
 ]);
 
 interface CeilingClearanceZone { id: string; footprint: FootprintPoint[]; surface: number }

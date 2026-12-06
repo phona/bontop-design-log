@@ -396,6 +396,6 @@ describe('point placement consumers share one resolution (3D / DXF / MEP)', () =
     }
     // 78 沿墙 + 2 沿墙派生（两卫淋浴冷水进口，along_host）+ 2 挂载（night_living_mid / night_corridor 都是 MEP 路线端点）
     // 2026-12-05 洗碗机/烤箱/RO 改柜侧 mount，island/robot 保持墙锚；合并 balcony-basin 龙头/墙排两点后，墙锚与挂载合计 88→90；飘窗补光新增 3 个墙控开关，90→93；厨房照明并线删 switch_kitchen_bay 与 sock_kitchen_east_counter，93→91。
-    assert.equal(checked, 91);
+    assert.equal(checked, 92); // 2026-12-05 烟道建模：新增烟机顶出风口 duct_kitchen_hood_outlet（挂载点位），91→92
   });
 });

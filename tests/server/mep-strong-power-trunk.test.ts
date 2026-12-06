@@ -714,7 +714,7 @@ test('C3：算量自洽——takeoff 各输出由同一份解算结果独立重�
 
 /** 合成反例用的最小 coordination（与 mep-slope-run.test.ts 同口径）。 */
 const axisLayers = Object.fromEntries(
-  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air']
+  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust']
     .map((id) => [id, { label: id, color: '#fff', height: 2.5 }]),
 ) as MepCoordination['layers'];
 const emptySources: MepEndpointSources = { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] };

@@ -155,12 +155,12 @@ describe('ProjectCatalog', () => {
     assert.ok(at('kitchen_cabinet_run', 8.0605, -0.865), 'cabinet_run_north_west 应解在 (8.0605, −0.865)');
     assert.ok(at('kitchen_cabinet_run', 10.1205, -0.865), 'cabinet_run_north_east 应解在 (10.1205, −0.865)');
     assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
-    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.44), 'cabinet_run_east 应解在 (10.6055, 0.44)');
+    assert.ok(at('kitchen_cabinet_run', 10.6055, 0.3925), 'cabinet_run_east 应解在 (10.6055, 0.3925)'); // 2026-12-06 烟道包管避让后柜长 0.935m、along 2.0575（中心 0.3925；北端仍 -0.075 与烤箱柜相接）
     assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');
     assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.865), 'countertop_bridge 应解在 (8.9805, −0.865)');
     assert.ok(at('dishwasher', 8.9805, -0.885), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.885)');
     assert.ok(at('gas_stove', 10.6255, 0.365), 'gas_stove（anchor ← east run）应解在 (10.6255, 0.365)');
-    assert.ok(at('range_hood', 10.6255, 0.365), 'range_hood（anchor ← stove）应解在 (10.6255, 0.365)');
+    assert.ok(at('range_hood', 10.689, 0.365), 'range_hood（随灶台沿位、背脸贴东墙）应解在 (10.689, 0.365)');
     assert.ok(at('sink', 7.80, -0.885), 'sink（anchor ← NW run）应解在 (7.80, −0.885)');
     assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.1905, -0.865), 'ro_purifier（anchor ← NE run）应解在 (10.1905, −0.865)');
 

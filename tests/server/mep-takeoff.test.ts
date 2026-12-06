@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：154 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 154); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154
+test('端点全部可解析：155 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 155); // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -504,6 +504,7 @@ layers:
   condensate: { label: 冷凝水, color: '#000000', height: 2.4 }
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
+  kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
 routes:
   - id: test-drop-route
     layer: strong_power
@@ -1430,6 +1431,7 @@ layers:
   condensate: { label: 冷凝水, color: '#000000', height: 2.4 }
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
+  kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
 routes:
   - id: test-mixed-a
     layer: strong_power
