@@ -1337,12 +1337,15 @@ function addSillTileBand(
   // DEC-2026-10-09-P14：沿折线把 [from,to] 裁成一段段直线。
   // 旧算法直接用「起终点弦」当整块面——直墙上成立，**弧墙（圆角）上不成立**：
   // 真实案例 mbath_north_waterproof_ledge 挂在 w_bath_north（r=1.0 圆角弧 + 直线），
-  // 弦中点被算成 (1.30,1.60)，离真实墙面 0.50m，整块砖面悬在空中。逐段出网后每块都贴在墙上。
+  // 弦中点被算到 (1.30,1.60)，离真实墙面 0.50m，整块砖面悬在空中。逐段出网后每块都贴在墙上。
   const clipped = clipAlongSpan(polyline, from, to);
   if (!clipped.length) {
     report.unsupported.push(`${id}: sill_region resolved to a zero-length span`);
     return;
   }
+  const geometry = bay.wallRefs?.length
+    ? buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path)
+    : undefined;
   const writeMeta = (mesh: THREE.Mesh, kind: 'sill-front' | 'sill-top' | 'sill-underside', bottom: number, part = 0, parts = 1) => {
     // DEC-2026-10-09-P14：弧墙上沿折线逐段出网，objectId 必须唯一（parts>1 时加 :sN 后缀），
     // 否则多块共用一个 id，导出与检视都去重不出。
@@ -1373,15 +1376,35 @@ function addSillTileBand(
     root.add(mesh);
   };
   if (band.face === 'front') {
-    // 竖面：在玻璃/墙线处的竖直面，band = target.sill → target.sill+target.height。
-    // 逐段出网（DEC-2026-10-09-P14）：弧墙上单块平面只能贴弦，会离墙 0.5m。
-    clipped.forEach(({ a, b }, index) => {
+    // 竖面必须落在 bay footprint 的室内前缘（frontPath），不能落在玻璃/墙线上。
+    // 旧实现把 front 画在墙线上，既会把「室内矮墙正面」误判成盖住窗洞，也会让 3D 与
+    // computePaintSillScope 的前缘几何分叉。along 仍按宿主墙的累计长度声明，按比例映射到前缘。
+    if (!geometry) {
+      report.unsupported.push(`${id}: sill_region face=front 需要 target 带 resolved wallRefs`);
+      return;
+    }
+    const frontPolyline: WallSegment[] = geometry.frontPath.slice(0, -1).map((point, index) => ({
+      x1: point.x, z1: point.z, x2: geometry.frontPath[index + 1].x, z2: geometry.frontPath[index + 1].z,
+    }));
+    const frontTotal = polylineLength(frontPolyline);
+    if (!(frontTotal > 0)) {
+      report.unsupported.push(`${id}: sill_region frontPath resolved to zero-length run`);
+      return;
+    }
+    const frontFrom = from / total * frontTotal;
+    const frontTo = to / total * frontTotal;
+    const frontClipped = clipAlongSpan(frontPolyline, frontFrom, frontTo);
+    if (!frontClipped.length) {
+      report.unsupported.push(`${id}: sill_region frontPath resolved to a zero-length span`);
+      return;
+    }
+    frontClipped.forEach(({ a, b }, index) => {
       const segSpan = Math.hypot(b.x - a.x, b.z - a.z);
       if (segSpan <= 1e-9) return;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(segSpan, bay.height), material);
       mesh.position.set((a.x + b.x) / 2, bay.sill + bay.height / 2, (a.z + b.z) / 2);
       mesh.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
-      writeMeta(mesh, 'sill-front', bay.sill, index, clipped.length);
+      writeMeta(mesh, 'sill-front', bay.sill, index, frontClipped.length);
     });
     return;
   }

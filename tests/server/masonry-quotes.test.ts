@@ -64,7 +64,7 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   // 2026-12-04 撤销主卫南墙北移：干区 128.344→126.787、湿区 10.080→11.673、贴砖 40.533→40.999㎡。
   assert.ok(Math.abs(quantities.floor - 126.78741318931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
   assert.ok(Math.abs(quantities.wet_floor - 11.673306113287836) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
-  assert.ok(Math.abs(quantities.wall_tile - 41.41818638926525) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  assert.ok(Math.abs(quantities.wall_tile - 47.96857893115543) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
@@ -156,11 +156,11 @@ test('computeLabor 按三行计价：干区 55、墙砖 50、湿区待报价', (
   const snapshot = new BudgetCalculator(catalog, realRules).calculate(scheme);
   const masonry = snapshot.categories.find((c) => c.key === 'masonry');
   assert.ok(masonry);
-  // round(55 × 126.78741318931839) + round(50 × 40.998936389265246) = 6973 + 2050 = 9023。
+  // round(55 × 126.78741318931839) + round(50 × 47.96857893115543) = 6973 + 2398 = 9371。
   // 其中客卫东墙洗漱带0.40473125㎡按木纹砖干区人工计价；湿区费率仍待报价。
   // 阶段 5 口径变更：actual = 已取证材料款 + 人工（不含 candidateActual）。
   // 本 fixture 材料款全未取证 → actual 就是纯人工。
-  assert.equal(masonry.actual, 6973 + 2071, '瓦工人工按费率卡解析价逐行计价（2026-12-04 新增主卧西下飘窗低反坎，墙砖 40.999→41.418㎡，人工 9023→9044）');
+  assert.equal(masonry.actual, 6973 + 2398, '瓦工人工按费率卡解析价逐行计价（2026-12-06 矮墙更正，墙砖 41.418→47.969㎡，人工 9044→9371）');
   assert.deepEqual(masonry.pendingLabor, [
     { area: 'wet_floor_tile', quantity: takeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
   ], '湿区必须显形为待报价，而不是按 45 元/㎡ 悄悄计入');

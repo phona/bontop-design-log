@@ -509,14 +509,15 @@ items:
     carrier: config/house.yaml `west_platform`
     legacy_ref: 'pending-site-data #14'
   - id: OI-20
-    subject: 全屋飘窗实际 sill 高度待量
+    subject: 全屋飘窗上飘窗底标高/下吊高度与玻璃根部矮墙尺寸待核
     owner: 量房方
     trigger: 交房量房（窗帘/台面下单前）
     current_state: >-
-      overlay→envelope 的 bay_sill 已登记 sill 几何，但「实际 sill 高度」是范围估算值
-      （原账记「范围已裁；150×150 估算，尺寸待量房终核"），精度未标。影响窗帘盒/台面定制。
-    needs: '`{逐窗 sill 顶/底标高实测, 窗台进深}`'
-    reversal: 实测与登记偏差 >0.02m → 窗帘盒深度与台面高度全链回改。
+      上飘窗盒底标高与下吊高度已按业主 2026-11-27 激光实测落盘；玻璃根部矮墙按自家原始结构图
+      更正为卧室/书房/厨房 100×370mm、主卫 100×470mm，客厅暂留 150×150mm 估算。矮墙尺寸仍为
+      第三方图纸读数，未经现场复核；影响窗帘盒/台面定制与贴砖算量。
+    needs: '`{逐窗上飘窗底标高实测, 玻璃根部矮墙顶标高与进深实测}`'
+    reversal: 实测与登记偏差 >0.02m → 上飘窗盒、矮墙、窗帘盒与台面高度全链回改。
     carrier: config/model/envelope/openings.yaml（bay_sill 段；原记的 floor-zones/finish-surfaces 有误——bay_sill 实际在 openings.yaml）
     legacy_ref: 'pending-site-data #20'
   # ── 2026-11-10 补录（Codex 在总 PR #122 第 7 轮指出：原手账 #57 删除后未实际承接）──

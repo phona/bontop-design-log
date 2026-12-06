@@ -205,15 +205,16 @@
 | bedroom_nw_north_bay | 飘窗 | 深 1.16m / 台高 2.156m | 西北次卧北墙飘窗（北墙 z≈0；旧「z=1.10 凹进段」作废，2026-11-26 量房北墙拉直）。2026-11-27 业主实测：地面到下飘窗 2152/2159/2158，均值 2156，下飘窗高 750，深约 1160；顶 2156+750=2906，对层高 2.905 差 1mm，闭合。量房 DWG 2165/750 作废。 |
 | kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。 |
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
-| mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150 |
-| mbath_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款 |
-| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐） |
-| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙中段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| study_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 书房南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 西北次卧北墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01） |
-| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 2026-11-26 量房：南边是 CW2050 窗，窗台 LD 115，反坎收到 115mm，不再按 150mm 通高幕墙根。front+top 贴砖不盖窗洞（DEC-2026-10-16-TILE-01 的 150 估算作废） |
+| mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
+| mbath_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
+| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| study_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
+| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正） |
+| kitchen_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 厨房北窗玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 补齐） |
 
 ## 5. 太阳定位参数
 
