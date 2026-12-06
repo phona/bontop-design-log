@@ -1135,6 +1135,7 @@ export class HouseScene implements SceneApi {
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
       windowGlass: () => this.materials.makeWindowGlassMaterial(),
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+      furnitureGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     };
     // 暖通实体装配源（issue #98 S1，E7）：原 `projectData.renderFactsSources ?? buildHvacBuilderSources({projection})`
     // 回退产出 **projection-only 源**——projection 没有 electrical，6 个 power anchor 解析失败被

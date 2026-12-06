@@ -51,6 +51,18 @@ const CORNER_AREA_K = 1 - Math.PI / 4;
 
 const EPS = 1e-9;
 
+/**
+ * 吊顶分区完成面底标高的唯一计算：房间板高 − 分区厚度。
+ * 算量、渲染与家具屏风顶解算共用；缺厚度/非法房高即抛，不发明默认值。
+ */
+export function ceilingZoneBottomY(zone: Pick<CeilingZone, 'thickness'>, roomHeight: number): number {
+  if (!Number.isFinite(roomHeight)) throw new Error(`吊顶房间板高必须是有限数（收到 ${String(roomHeight)}）`);
+  if (zone.thickness === undefined || !Number.isFinite(zone.thickness) || zone.thickness <= 0) {
+    throw new Error(`吊顶分区 thickness 必须是有限正数（收到 ${String(zone.thickness)}）`);
+  }
+  return roomHeight - zone.thickness;
+}
+
 /** 带 eps 的向上取整：1.5/0.3 在浮点下是 5.000000000000001，裸 Math.ceil 会多算一块板。 */
 const ceilEps = (value: number): number => Math.ceil(value - EPS);
 
@@ -319,7 +331,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       trade,
       tradeDeclared: declared,
       thickness: zone.thickness,
-      bottomY: (roomHeights.get(zone.room) ?? 2.8) - zone.thickness,
+      bottomY: ceilingZoneBottomY(zone, roomHeights.get(zone.room) ?? 2.8),
       grossAreaM2: width * depth,
       netAreaM2,
       expandedAreaM2: netAreaM2 + treatment.perimeterM * zone.thickness,

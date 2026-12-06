@@ -4,6 +4,8 @@ import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
 import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geometry.js';
 import { resolveSupportSurface } from '../furniture-support.js';
+import { ceilingZoneBottomY } from '../ceiling-takeoff.js';
+import { pointMountHostBounds } from '../point-placement.js';
 
 interface FixturePart extends FixtureGeometryPart {
   position?: [number, number, number];
@@ -18,6 +20,13 @@ interface FixturePart extends FixtureGeometryPart {
   inspectionOpacity?: number;
   inspectionVisibleOnly?: boolean;
   wireframe?: boolean;
+  emissive?: string;
+  emissiveIntensity?: number;
+  transparent?: boolean;
+  opacity?: number;
+  noBatch?: boolean;
+  /** 家具玻璃面板的净宽；浏览器据此按米设置长虹竖纹间距。 */
+  paneWidth?: number;
 }
 
 interface FixtureRecipe {
@@ -67,6 +76,36 @@ export interface BathSideCabinetRunSpec {
   length: number;
   depth: number;
   cabinetHeight?: number;
+}
+
+export interface EntryHalfHeightCabinetSpec {
+  /** 柜长（局部 x，rotation=90 后沿世界 z）。 */
+  width: number;
+  /** 柜深（局部 z，rotation=90 后沿世界 x）。 */
+  depth: number;
+  /** 矮柜含台面的总高（y=0→cabinetHeight）。 */
+  cabinetHeight: number;
+  /** 屏风顶，只来自 screen_top 指定的吊顶分区完成面底标高。 */
+  screenTop: number;
+}
+
+/** 家具屏风顶解算所需的只读上下文；生产/校验入口必须提供，缺失即失败。 */
+export interface FurnishingCeilingContext {
+  ceilingZones: readonly {
+    id: string;
+    room: string;
+    type: string;
+    thickness?: number;
+    area?: [number, number, number, number];
+  }[];
+  rooms: readonly { id: string; height: number }[];
+}
+
+export interface ResolvedFurnishingScreenTop {
+  topY: number;
+  zoneId: string;
+  /** 声明脚印（不含台面外挑）的世界轴对齐包络。 */
+  footprint: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
 const FIXTURE_RECIPES: FixtureRecipe[] = [
@@ -969,26 +1008,6 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.05, 1.85, 0.05], position: [0.5, 0.925, -0.155], color: '#292725', metalness: 0.55, roughness: 0.45, part: 'frame-right', materialRole: 'end_panel' },
     ],
   },
-  {
-    // 门内右手的定制半高柜：向客厅延伸，玄关侧封闭、餐厅侧开放，柜顶以上保持视线通透。
-    type: 'entry_half_height_cabinet',
-    parts: [
-      { shape: 'box', size: [1.84, 0.08, 0.28], position: [0, 0.04, 0], color: '#503e2e', part: 'plinth', materialRole: 'plinth' },
-      { shape: 'box', size: [2.0, 0.88, 0.35], position: [0, 0.44, 0], color: '#f2ede2', part: 'lower-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.86, 0.72, 0.018], position: [-0.46, 0.46, 0.181], color: '#e5dfd4', part: 'lower-door-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.86, 0.72, 0.018], position: [0.46, 0.46, 0.181], color: '#e5dfd4', part: 'lower-door-right', materialRole: 'door_front' },
-      { shape: 'box', size: [0.012, 0.74, 0.012], position: [0, 0.46, 0.192], color: '#b9afa2', part: 'lower-door-seam', materialRole: 'door_seam' },
-      { shape: 'box', size: [2.04, 0.04, 0.39], position: [0, 0.90, 0], color: '#503e2e', part: 'countertop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.08, 0.56, 0.35], position: [-0.96, 1.18, 0], color: '#f2ede2', part: 'open-end-left', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.08, 0.56, 0.35], position: [0.96, 1.18, 0], color: '#f2ede2', part: 'open-end-right', materialRole: 'end_panel' },
-      { shape: 'box', size: [1.76, 0.08, 0.35], position: [0, 1.46, 0], color: '#f2ede2', part: 'open-top-rail', materialRole: 'end_panel' },
-      { shape: 'box', size: [1.76, 0.50, 0.025], position: [0, 1.18, 0.162], color: '#503e2e', part: 'open-back', materialRole: 'back_panel' },
-      { shape: 'box', size: [1.76, 0.04, 0.31], position: [0, 1.00, 0.0], color: '#503e2e', part: 'open-shelf', materialRole: 'shelf' },
-      { shape: 'box', size: [1.76, 0.50, 0.02], position: [0, 1.18, 0.186], color: '#f2ede2', part: 'open-front-lip', materialRole: 'door_front' },
-      { shape: 'box', size: [0.08, 0.018, 0.012], position: [-0.46, 0.70, 0.18], color: '#9a7958', metalness: 0.6, roughness: 0.35, part: 'handle-left', materialRole: 'hardware' },
-      { shape: 'box', size: [0.08, 0.018, 0.012], position: [0.46, 0.70, 0.18], color: '#9a7958', metalness: 0.6, roughness: 0.35, part: 'handle-right', materialRole: 'hardware' },
-    ],
-  },
   // ── Electrical ─
   {
     // Formal wall socket placeholder: a readable faceplate, recessed box, and
@@ -1345,17 +1364,32 @@ function addPart(
     || materialRole === 'drawer_front'
     || materialRole === 'door_seam'
     || materialRole === 'hardware';
-  const mat = new THREE.MeshStandardMaterial({
-    color: part.color,
-    metalness: part.metalness ?? 0.1,
-    roughness: part.roughness ?? 0.6,
-    wireframe: part.wireframe === true,
-    // Cabinet fronts sit against the carcass front plane. Bias only the
-    // decorative overlay surfaces toward the camera to prevent z-fighting.
-    polygonOffset: isOverlaySurface,
-    polygonOffsetFactor: isOverlaySurface ? -1 : 0,
-    polygonOffsetUnits: isOverlaySurface ? -1 : 0,
-  });
+  const isGlass = materialRole === 'fluted_glass';
+  const mat = isGlass
+    ? new THREE.MeshPhysicalMaterial({
+      color: part.color,
+      transparent: true,
+      opacity: part.opacity ?? 0.3,
+      roughness: 0.08,
+      metalness: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      transmission: 0,
+    })
+    : new THREE.MeshStandardMaterial({
+      color: part.color,
+      metalness: part.metalness ?? 0.1,
+      roughness: part.roughness ?? 0.6,
+      wireframe: part.wireframe === true,
+      transparent: part.transparent === true,
+      opacity: part.opacity ?? 1,
+      ...(part.emissive !== undefined ? { emissive: part.emissive, emissiveIntensity: part.emissiveIntensity ?? 1 } : {}),
+      // Cabinet fronts sit against the carcass front plane. Bias only the
+      // decorative overlay surfaces toward the camera to prevent z-fighting.
+      polygonOffset: isOverlaySurface,
+      polygonOffsetFactor: isOverlaySurface ? -1 : 0,
+      polygonOffsetUnits: isOverlaySurface ? -1 : 0,
+    });
   const mesh = new THREE.Mesh(geo, mat);
   if (part.position) mesh.position.set(...part.position);
   if (part.rotation) {
@@ -1372,6 +1406,8 @@ function addPart(
     : baseName;
   mesh.userData.part = partId;
   mesh.userData.materialRole = materialRole;
+  if (part.paneWidth !== undefined) mesh.userData.glassPaneWidth = part.paneWidth;
+  if (part.noBatch === true) mesh.userData.noBatch = true;
   if (part.inspectionLayer) mesh.userData.inspectionLayer = part.inspectionLayer;
   if (part.inspectionOpacity !== undefined) mesh.userData.inspectionOpacity = part.inspectionOpacity;
   if (part.inspectionVisibleOnly !== undefined) {
@@ -1650,6 +1686,144 @@ function buildPartitionWardrobeFixture(): THREE.Group {
   return group;
 }
 
+/**
+ * 解家具屏风顶：只认 item.screen_top 引用的吊顶分区，完成面底 = 房间板高 − 分区厚度。
+ * 声明脚印必须整只落在分区平面内；缺上下文/断引用/越界一律抛诊断，不回落、不钳位。
+ */
+export function resolveFurnishingScreenTop(
+  item: FurnishingItem,
+  context: FurnishingCeilingContext | undefined,
+): ResolvedFurnishingScreenTop {
+  const label = item.id ?? item.type;
+  if (item.screen_top === undefined) throw new Error(`家具 ${label} 缺少 screen_top 声明`);
+  if (context === undefined) throw new Error(`家具 ${label} 声明 screen_top.ceiling_zone=${item.screen_top.ceiling_zone}，但调用方未提供吊顶/房间上下文`);
+  const zone = context.ceilingZones.find((candidate) => candidate.id === item.screen_top!.ceiling_zone);
+  if (zone === undefined) throw new Error(`家具 ${label} 的 screen_top.ceiling_zone="${item.screen_top.ceiling_zone}" 找不到吊顶分区`);
+  const room = context.rooms.find((candidate) => candidate.id === zone.room);
+  if (room === undefined) throw new Error(`家具 ${label} 的屏风顶分区 "${zone.id}" 所属房间 "${zone.room}" 不在房间上下文`);
+  if (!['drop', 'integrated', 'aluminum_buckle'].includes(zone.type)) {
+    throw new Error(`家具 ${label} 的屏风顶分区 "${zone.id}" 不是实心吊顶（type=${zone.type}）`);
+  }
+  if (zone.area === undefined) throw new Error(`家具 ${label} 的屏风顶分区 "${zone.id}" 缺 area，无法校验声明脚印`);
+  const [x1, z1, x2, z2] = zone.area;
+  if (![x1, z1, x2, z2].every(Number.isFinite) || x2 <= x1 || z2 <= z1) {
+    throw new Error(`家具 ${label} 的屏风顶分区 "${zone.id}" area 非法：[${zone.area.join(',')}]`);
+  }
+  const footprint = pointMountHostBounds({
+    id: label,
+    x: item.x,
+    z: item.z,
+    rotation: item.rotation,
+    width: item.width,
+    depth: item.depth,
+  });
+  if (footprint === null) {
+    throw new Error(`家具 ${label} 的屏风顶校验要求已放置 x/z、width/depth 与 90° 整数倍 rotation`);
+  }
+  const eps = 1e-9;
+  if (footprint.minX < x1 - eps || footprint.maxX > x2 + eps || footprint.minZ < z1 - eps || footprint.maxZ > z2 + eps) {
+    throw new Error(`家具 ${label} 声明脚印 x[${footprint.minX},${footprint.maxX}] z[${footprint.minZ},${footprint.maxZ}] 越出屏风顶分区 "${zone.id}" x[${x1},${x2}] z[${z1},${z2}]`);
+  }
+  return { topY: ceilingZoneBottomY(zone, room.height), zoneId: zone.id, footprint };
+}
+
+/**
+ * 入户双面矮柜 + 通顶长虹玻璃屏风。局部 x=柜长、z=柜深、+z=东脸（鞋柜门），
+ * −z=西脸（抽屉）；所有主尺寸来自 spec，屏风顶来自吊顶分区解算，不写死 2.50。
+ */
+export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): THREE.Group {
+  const { width, depth, cabinetHeight, screenTop } = spec;
+  if (![width, depth, cabinetHeight, screenTop].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`entry_half_height_cabinet width/depth/cabinetHeight/screenTop 必须为有限正数（收到 ${width}/${depth}/${cabinetHeight}/${screenTop}）`);
+  }
+  const countertopThickness = 0.04;
+  const bodyBottom = 0.15;
+  const bodyTop = cabinetHeight - countertopThickness;
+  const bandHeight = 0.13;
+  const doorTop = bodyTop - bandHeight;
+  const doorHeight = doorTop - bodyBottom;
+  const glassBottom = cabinetHeight + 0.03;
+  const glassTop = screenTop - 0.03;
+  const glassHeight = glassTop - glassBottom;
+  if (bodyTop <= bodyBottom || doorHeight <= 0 || glassHeight <= 0) {
+    throw new RangeError(`entry_half_height_cabinet 竖向尺寸不成立：bodyTop=${bodyTop}, doorHeight=${doorHeight}, glassHeight=${glassHeight}`);
+  }
+
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'entry_half_height_cabinet';
+  let i = 0;
+  const walnut = '#503e2e';
+  const warmWhite = '#f2ede2';
+  const doorWhite = '#e5dfd4';
+  const seam = '#3a3028';
+
+  // 南北两端胡桃木落地侧板：厚 20mm、通深、外皮与柜端齐平。
+  // rotation=90 时 local -x→world +z（南）、local +x→world -z（北）。
+  addBox(group, 'entry_half_height_cabinet', i++, [0.02, bodyTop, depth], [-width / 2 + 0.01, bodyTop / 2, 0], walnut, { roughness: 0.55, part: 'walnut-side-south', materialRole: 'walnut_panel' });
+  addBox(group, 'entry_half_height_cabinet', i++, [0.02, bodyTop, depth], [width / 2 - 0.01, bodyTop / 2, 0], walnut, { roughness: 0.55, part: 'walnut-side-north', materialRole: 'walnut_panel' });
+  // 暖白柜体从 150mm 悬空底起步，留给扫地机与常穿鞋。
+  addBox(group, 'entry_half_height_cabinet', i++, [width - 0.04, bodyTop - bodyBottom, depth - 0.036], [0, (bodyBottom + bodyTop) / 2, 0], warmWhite, { part: 'carcass', materialRole: 'cabinet_body' });
+
+  const innerWidth = width - 0.04;
+  const doorGap = 0.004;
+  const doorWidth = (innerWidth - 2 * doorGap) / 3;
+  const frontThickness = 0.018;
+  const frontZ = depth / 2 - frontThickness / 2;
+  const backZ = -frontZ;
+  const doorY = (bodyBottom + doorTop) / 2;
+  const bandY = (doorTop + bodyTop) / 2;
+  for (let door = 0; door < 3; door++) {
+    const x = -innerWidth / 2 + doorWidth / 2 + door * (doorWidth + doorGap);
+    addBox(group, 'entry_half_height_cabinet', i++, [doorWidth, doorHeight, frontThickness], [x, doorY, frontZ], doorWhite, { part: `lower-door-${door + 1}`, materialRole: 'door_front' });
+    addBox(group, 'entry_half_height_cabinet', i++, [doorWidth, bandHeight, frontThickness], [x, bandY, backZ], doorWhite, { part: `drawer-front-${door + 1}`, materialRole: 'drawer_front' });
+  }
+  // 东脸横带是暖白实板，不是抽屉面；三抽只生成本地 -z 西脸。
+  addBox(group, 'entry_half_height_cabinet', i++, [innerWidth, bandHeight, frontThickness], [0, bandY, frontZ], warmWhite, { part: 'east-top-band', materialRole: 'cabinet_body' });
+  for (let seamIndex = 0; seamIndex < 2; seamIndex++) {
+    const x = -innerWidth / 2 + doorWidth + doorGap / 2 + seamIndex * (doorWidth + doorGap);
+    addBox(group, 'entry_half_height_cabinet', i++, [doorGap, doorHeight, 0.004], [x, doorY, depth / 2 - 0.002], seam, { part: `lower-door-seam-${seamIndex + 1}`, materialRole: 'door_seam' });
+    addBox(group, 'entry_half_height_cabinet', i++, [doorGap, bandHeight, 0.004], [x, bandY, -depth / 2 + 0.002], seam, { part: `drawer-seam-${seamIndex + 1}`, materialRole: 'door_seam' });
+  }
+  // 西脸下段为整块暖白封板，上段三抽；无拉手。
+  addBox(group, 'entry_half_height_cabinet', i++, [innerWidth, doorHeight, frontThickness], [0, doorY, backZ], warmWhite, { part: 'west-fixed-panel', materialRole: 'back_panel' });
+
+  // 胡桃木台面：长 1.49m（柜长 + 2×15mm）、深 0.47m（柜深 + 2×10mm）。
+  addBox(group, 'entry_half_height_cabinet', i++, [width + 0.03, countertopThickness, depth + 0.02], [0, bodyTop + countertopThickness / 2, 0], walnut, { roughness: 0.5, part: 'countertop', materialRole: 'countertop' });
+
+  // 柜底 3500K 插电灯带：东西各一条，沿柜脸内缩 40mm；自发光且不参与合批。
+  const ledY = 0.148;
+  for (const [face, sign] of [['east', 1], ['west', -1]] as const) {
+    const led = addBox(group, 'entry_half_height_cabinet', i++, [1.30, 0.008, 0.012], [0, ledY, sign * (depth / 2 - 0.04)], '#ffd7a0', {
+      part: `led-strip-${face}`,
+      materialRole: 'led_strip',
+      emissive: '#ffd7a0',
+      emissiveIntensity: 2,
+      noBatch: true,
+    });
+    led.userData.colorTemperatureK = 3500;
+  }
+
+  // 屏风：柜体东西向中线（local z=0）；立柱顶抵顶轨下沿，绝不越出顶轨。
+  const frameDepth = 0.028;
+  const postWidth = 0.03;
+  addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, cabinetHeight + 0.015, 0], walnut, { roughness: 0.55, part: 'screen-bottom-rail', materialRole: 'screen_frame' });
+  addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, screenTop - 0.015, 0], walnut, { roughness: 0.55, part: 'screen-top-rail', materialRole: 'screen_frame' });
+  for (const [post, sign] of [['south', -1], ['north', 1]] as const) {
+    addBox(group, 'entry_half_height_cabinet', i++, [postWidth, glassHeight, frameDepth], [sign * (width / 2 - postWidth / 2), (glassBottom + glassTop) / 2, 0], walnut, { roughness: 0.55, part: `screen-post-${post}`, materialRole: 'screen_frame' });
+  }
+  addPart(group, 'entry_half_height_cabinet', i++, {
+    shape: 'box',
+    size: [width - 2 * postWidth, glassHeight, 0.008],
+    position: [0, (glassBottom + glassTop) / 2, 0],
+    color: '#dff4ff',
+    materialRole: 'fluted_glass',
+    part: 'screen-fluted-glass',
+    paneWidth: width - 2 * postWidth,
+    opacity: 0.3,
+  });
+  return group;
+}
+
 export function buildFixture(type: string): THREE.Group | null {
   // 冷凝链三件的零件位置由锚点派生的链几何决定（见文件末 buildCondensate*），
   // 静态配方路径对它们返回 null——误走通用路径会建出一个空/错位件，立刻显形。
@@ -1682,7 +1856,21 @@ export function buildFixture(type: string): THREE.Group | null {
 export function buildFurnishingModel(
   item: FurnishingItem,
   hosts: ReadonlyMap<string, Pick<FurnishingItem, 'support' | 'cabinetHeight'>> = new Map(),
+  ceilingContext?: FurnishingCeilingContext,
 ): THREE.Group | null {
+  if (item.type === 'entry_half_height_cabinet') {
+    if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined) {
+      throw new Error('entry_half_height_cabinet 必须声明 width/depth/cabinetHeight');
+    }
+    if (item.screen_top === undefined) throw new Error('entry_half_height_cabinet 必须声明 screen_top.ceiling_zone');
+    const screen = resolveFurnishingScreenTop(item, ceilingContext);
+    return buildEntryHalfHeightCabinet({
+      width: item.width,
+      depth: item.depth,
+      cabinetHeight: item.cabinetHeight,
+      screenTop: screen.topY,
+    });
+  }
   if (item.type === 'duct_cover') {
     if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined
       || item.support?.kind !== 'furniture') {
@@ -1768,8 +1956,9 @@ export function buildFurnishingModel(
 export function furnishingBuiltBounds(
   item: FurnishingItem,
   hosts: ReadonlyMap<string, Pick<FurnishingItem, 'support' | 'cabinetHeight'>> = new Map(),
+  ceilingContext?: FurnishingCeilingContext,
 ): { bottom: number; top: number } | null {
-  const model = buildFurnishingModel(item, hosts);
+  const model = buildFurnishingModel(item, hosts, ceilingContext);
   if (!model) return null;
   const box = new THREE.Box3().setFromObject(model);
   return { bottom: box.min.y, top: box.max.y };

@@ -4,7 +4,7 @@ import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
 import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors, type WallLike } from '../../../shared/furniture-placement.js';
-import { furnishingBuiltBounds } from '../../../shared/render/FixtureFactory.js';
+import { furnishingBuiltBounds, type FurnishingCeilingContext } from '../../../shared/render/FixtureFactory.js';
 import { checkSupport, floorSupportElevation } from '../../../shared/furniture-support.js';
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from '../../../shared/mep-hvac-coordination-schema.js';
@@ -98,8 +98,8 @@ function itemAabb(item: PlacedItem, x: number, z: number, rotation: number): Aab
   };
 }
 
-function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>, hosts: ReadonlyMap<string, PlacedItem>) {
-  const bounds = furnishingBuiltBounds(item, hosts);
+function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>, hosts: ReadonlyMap<string, PlacedItem>, ceilingContext: FurnishingCeilingContext) {
+  const bounds = furnishingBuiltBounds(item, hosts, ceilingContext);
   const elevation = floorSupportElevation(item.support, platforms);
   if (bounds === null || elevation === null) return bounds;
   return { bottom: bounds.bottom + elevation, top: bounds.top + elevation };
@@ -185,6 +185,10 @@ function main(): void {
   const rooms = new Map(catalog.getRooms().map((r) => [r.id, r]));
   const platforms = new Map(catalog.getPlatforms().map((platform) => [platform.id, { height: platform.height }]));
   const walls = catalog.getWalls();
+  const ceilingContext: FurnishingCeilingContext = {
+    ceilingZones: loadCeilingConfig(),
+    rooms: [...rooms.values()],
+  };
 
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -292,7 +296,7 @@ function main(): void {
     const room = rooms.get(roomId);
     if (!room) {
       for (const item of items) {
-        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms, hosts), hosts, errors, platforms);
+        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
       }
       warnings.push(`room "${roomId}" not found in model-geometry, skipped (${items.length} furnishing entries)`);
       continue;
@@ -354,7 +358,7 @@ function main(): void {
       }
 
       // 支撑检查（2026-11-16 DDD 模型约束）：建模竖向包络须符合支撑声明（见 checkSupport）。
-      checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts), hosts, errors, platforms);
+      checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
       if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||

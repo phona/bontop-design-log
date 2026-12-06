@@ -5,6 +5,8 @@ import * as appFixtures from './FixtureFactory.js';
 import * as appUv from './uv-utils.js';
 import * as sharedCeiling from '@shared/render/CeilingZoneBuilder';
 import * as sharedFixtures from '@shared/render/FixtureFactory';
+import { buildScene } from '@shared/render/SceneBuilder';
+import type { FurnishingItem } from '@shared/types';
 import * as sharedUv from '@shared/render/uv-utils';
 import {
   buildBathSideCabinetRun,
@@ -12,6 +14,7 @@ import {
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
+  buildEntryHalfHeightCabinet,
   buildFixture,
   buildKitchenCabinetRun,
   buildVanity,
@@ -138,21 +141,82 @@ describe('training fixtures', () => {
 });
 
 describe('entry storage fixtures', () => {
-  it('builds the entry half-height cabinet as a 2m-long visual screen', () => {
-    const cabinet = buildFixture('entry_half_height_cabinet')!;
-    const size = fixtureSize('entry_half_height_cabinet');
-    expect(size.x).toBeCloseTo(2.04, 2);
-    expect(size.y).toBeCloseTo(1.50, 2);
-    expect(size.z).toBeCloseTo(0.39, 2);
+  it('builds the parameterized entry cabinet with a 2.50m fluted-glass screen', () => {
+    const cabinet = buildEntryHalfHeightCabinet({ width: 1.46, depth: 0.45, cabinetHeight: 1.05, screenTop: 2.50 });
+    cabinet.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(cabinet).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(1.49, 6);
+    expect(size.y).toBeCloseTo(2.50, 6);
+    expect(size.z).toBeCloseTo(0.47, 6);
     expect(cabinet.children.filter((child) => child.userData.materialRole === 'door_front')).toHaveLength(3);
-    expect(cabinet.children.some((child) => child.userData.part === 'lower-door-seam')).toBe(true);
-    expect(cabinet.children.some((child) => child.userData.materialRole === 'back_panel')).toBe(true);
-    expect(cabinet.children.some((child) => child.userData.materialRole === 'shelf')).toBe(true);
-    expect(cabinet.children.some((child) => child.userData.materialRole === 'plinth')).toBe(true);
-    expect(cabinet.children.some((child) => child.userData.materialRole === 'countertop')).toBe(true);
+    const drawers = cabinet.children.filter((child) => child.userData.materialRole === 'drawer_front');
+    expect(drawers).toHaveLength(3);
+    expect(drawers.every((child) => child.position.z < 0)).toBe(true);
+    for (const drawer of drawers) expect(drawer.position.z).toBeCloseTo(-0.216, 6);
+    const eastBand = cabinet.children.find((child) => child.userData.part === 'east-top-band')!;
+    expect(eastBand.userData.materialRole).toBe('cabinet_body');
+    expect(eastBand.position.z).toBeCloseTo(0.216, 6);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'door_seam')).toHaveLength(4);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'walnut_panel')).toHaveLength(2);
+    expect(cabinet.children.find((child) => child.userData.part === 'walnut-side-south')!.position.x).toBeLessThan(0);
+    expect(cabinet.children.find((child) => child.userData.part === 'walnut-side-north')!.position.x).toBeGreaterThan(0);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'screen_frame')).toHaveLength(4);
+    expect(cabinet.children.find((child) => child.userData.part === 'screen-post-south')!.position.x).toBeLessThan(0);
+    expect(cabinet.children.find((child) => child.userData.part === 'screen-post-north')!.position.x).toBeGreaterThan(0);
+    expect(cabinet.children.some((child) => child.userData.part === 'west-fixed-panel' && child.userData.materialRole === 'back_panel')).toBe(true);
+    expect(cabinet.children.some((child) => child.userData.part === 'countertop')).toBe(true);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'hardware')).toHaveLength(0);
+
+    const glass = cabinet.children.find((child) => child.userData.materialRole === 'fluted_glass') as THREE.Mesh;
+    expect(glass.userData.glassPaneWidth).toBeCloseTo(1.40, 6);
+    expect(glass.material).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect((glass.material as THREE.MeshPhysicalMaterial).transmission).toBe(0);
+    expect((glass.material as THREE.MeshPhysicalMaterial).opacity).toBeCloseTo(0.3, 6);
+
+    const leds = cabinet.children.filter((child) => child.userData.materialRole === 'led_strip') as THREE.Mesh[];
+    expect(leds).toHaveLength(2);
+    expect(leds.map((mesh) => mesh.userData.part)).toEqual(['led-strip-east', 'led-strip-west']);
+    expect(leds.every((mesh) => mesh.userData.noBatch === true && mesh.userData.colorTemperatureK === 3500)).toBe(true);
+    expect(leds.every((mesh) => (mesh.material as THREE.MeshStandardMaterial).emissive.getHexString() === 'ffd7a0')).toBe(true);
   });
 
-  it('builds the movable garden station with a freestanding pegboard', () => {
+  it('routes furniture glass through the registered material provider on every scene build', () => {
+    const item: FurnishingItem = {
+      type: 'entry_half_height_cabinet',
+      id: 'ld.entry_half_height_cabinet',
+      support: { kind: 'floor' },
+      x: 11.3604,
+      z: 3.38,
+      rotation: 90,
+      width: 1.46,
+      depth: 0.45,
+      cabinetHeight: 1.05,
+      screen_top: { ceiling_zone: 'ceiling_entry_foyer' },
+    };
+    const glassMaterial = new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.3 });
+    const result = buildScene({
+      rooms: [{ id: 'entry_garden', name: '入户花园', x: 11.9, z: 3.2, width: 2.0, depth: 2.0, height: 2.9, type: 'public', boundary_count: 4 }],
+      walls: [],
+      elements: [],
+      ceilingZones: [{ id: 'ceiling_entry_foyer', room: 'entry_garden', type: 'drop', thickness: 0.40, area: [10.9855, 2.155, 12.8855, 4.267] }],
+      furnishings: { living_dining: [item] },
+      options: {
+        materialProvider: {
+          furnitureGlass: ({ paneWidth }) => {
+            expect(paneWidth).toBeCloseTo(1.40, 6);
+            return glassMaterial;
+          },
+        },
+      },
+    });
+    expect(result.report.placementDiagnostics).toEqual([]);
+    const furniture = result.index.furnitureMeshes.find((group) => group.userData.objectId === item.id);
+    expect(furniture).toBeDefined();
+    const glass = furniture!.children.find((child) => child.userData.materialRole === 'fluted_glass') as THREE.Mesh;
+    expect(glass.material).toBe(glassMaterial);
+  });
+
+  it('keeps the garden station with a freestanding pegboard', () => {
     const station = buildFixture('garden_entry_station')!;
     const size = fixtureSize('garden_entry_station');
     expect(size.x).toBeCloseTo(1.16, 2);

@@ -698,7 +698,8 @@ export const PENDING_SECTION_EXEMPTIONS: readonly PendingSectionExemption[] = [
     section: 'furnishings.living_dining',
     reason:
       '早餐吧台柜体、台面与吧凳的 pending 属柜商深化/选型候选，不是现场量房任务；' +
-      'blocker 已逐条住在对象本体，现场复尺通过 survey/701_plan_reference.yaml 与柜商深化图核验',
+      'blocker 已逐条住在对象本体，现场复尺通过 survey/701_plan_reference.yaml 与柜商深化图核验；' +
+      '2026-12-06 起 ld.entry_half_height_cabinet（屏风顶待吊顶完成面实测、柜体待柜商深化）也由这条豁免承载、blocker 住在对象本体',
   },
   {
     file: 'config/house.yaml',

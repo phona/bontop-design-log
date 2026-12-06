@@ -28,6 +28,12 @@ const CABINET_TYPES = new Set([
   'wardrobe_180', 'waterbar_low_cabinet_800_preview',
 ]);
 
+const ENTRY_CABINET_SURFACES: Record<string, FurnitureSurfaceRule> = {
+  walnut_panel: { process: 'wood', normalScale: 0.18 },
+  screen_frame: { process: 'wood', normalScale: 0.18 },
+  countertop: { process: 'wood', normalScale: 0.18 },
+};
+
 const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> = {
   sofa_3seat: {
     upholstery: { process: 'fabric', normalScale: 0.38 },
@@ -70,6 +76,9 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
 /** 只按 recipe 类型 + 零件 materialRole 查表；未知组合保持原材质。 */
 export function furnitureSurfaceRule(furnitureType: string | undefined, materialRole: unknown): FurnitureSurfaceRule | null {
   if (!furnitureType || typeof materialRole !== 'string') return null;
+  if (furnitureType === 'entry_half_height_cabinet') {
+    return ENTRY_CABINET_SURFACES[materialRole] ?? CABINET_ROLES[materialRole] ?? null;
+  }
   if (CABINET_TYPES.has(furnitureType)) return CABINET_ROLES[materialRole] ?? null;
   return FURNITURE_SURFACES[furnitureType]?.[materialRole] ?? null;
 }

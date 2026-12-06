@@ -14,6 +14,7 @@ import {
   buildCondensateServiceChase,
   buildCondensateWardrobeEntry,
   buildFurnishingModel,
+  type FurnishingCeilingContext,
 } from './FixtureFactory.js';
 import { computeWallFaceSpans, createLineMesh, createPolygonGeometry, setSceneObjectMetadata, splitSegmentByOpenings, wallFaceSlots } from '../three-scene-geometry.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, wallFaceOffset } from '../wall-segments.js';
@@ -95,6 +96,8 @@ export interface SceneMaterialProvider {
   slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>) => THREE.Material;
   slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>) => THREE.Material;
   slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>; paneWidth: number }) => THREE.Material;
+  /** 家具内置长虹玻璃：shared 先建透明实体，浏览器在此换成已注册材质。 */
+  furnitureGlass?: (context: { paneWidth: number }) => THREE.Material;
   singlePocketDoorLeaf?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
   singlePocketDoorCasing?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
 }
@@ -1867,13 +1870,31 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
   }
 }
 
-function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?: CondensateChainGeometry, hosts?: ReadonlyMap<string, PlacementItem>): THREE.Group | null {
+interface FurnitureBuildContext {
+  ceiling?: FurnishingCeilingContext;
+  materialProvider?: SceneMaterialProvider;
+}
+
+function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?: CondensateChainGeometry, hosts?: ReadonlyMap<string, PlacementItem>, context?: FurnitureBuildContext): THREE.Group | null {
   // 主卫冷凝链三件走锚定链几何；其余全部委托 FixtureFactory 单一建模入口。
   // 竖向缩放、支撑脸锚定、duct_cover 的 host_top 派生在此只有一份实现，3D 与 verify 不再分叉。
   if (item.type === 'condensate_pipe_ac_outlet') return condensateChain ? buildCondensateAcOutlet(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_wardrobe_entry') return condensateChain ? buildCondensateWardrobeEntry(condensateChain) : null;
   if (item.type === 'mb_vanity_pvc_service_chase') return condensateChain ? buildCondensateServiceChase(condensateChain) : null;
-  return buildFurnishingModel(item, hosts);
+  const model = buildFurnishingModel(item, hosts, context?.ceiling);
+  if (model && context?.materialProvider?.furnitureGlass) {
+    model.traverse((object) => {
+      if (!(object as THREE.Mesh).isMesh || object.userData.materialRole !== 'fluted_glass') return;
+      const paneWidth = object.userData.glassPaneWidth;
+      if (typeof paneWidth !== 'number' || !Number.isFinite(paneWidth) || paneWidth <= 0) {
+        throw new Error(`家具 ${item.id ?? item.type} 长虹玻璃缺 glassPaneWidth，无法按玻璃宽度设置竖纹`);
+      }
+      const previous = (object as THREE.Mesh).material;
+      (object as THREE.Mesh).material = context.materialProvider!.furnitureGlass!({ paneWidth });
+      if (previous instanceof THREE.Material) previous.dispose();
+    });
+  }
+  return model;
 }
 
 function addCeilingZones(root: THREE.Group, zones: CeilingZoneSpec[], rooms: ResolvedRoom[], report: SceneBuildReport): void {
@@ -1949,6 +1970,7 @@ const FIXTURE_MATERIAL_ROLES = new Set([
   'tv_frame', 'tv_screen', 'fixture_diffuser', 'fixture_track', 'fixture_metal', 'cooktop_burner', 'cooktop_surface',
   'cove_light', 'ceramic', 'mirror', 'fabric', 'weight_plate', 'upholstery',
   'floor_protection', 'cabinet_foot', 'cabinet_support', 'safety_bar', 'railing', 'hvac_coordination_cover', 'hvac_cover',
+  'walnut_panel', 'screen_frame', 'fluted_glass', 'led_strip',
 ]);
 
 function stableFurnitureNameHash(value: string): string {
@@ -2047,6 +2069,7 @@ function addFurniture(
   preResolvedAnchors?: PlacementAnchors,
   preResolvedHosts?: ReadonlyMap<string, PlacementItem>,
   platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
+  furnitureContext?: FurnitureBuildContext,
 ): void {
   // mount 宿主索引（稳定 id → 条目）：挂载家具的世界坐标由宿主摆位 + 宿主布局推出。
   // （二阶段 S1 修复轮 / Codex blocking）buildScene 传入全量宿主表时直接复用：逐件解算
@@ -2073,7 +2096,13 @@ function addFurniture(
         continue;
       }
       if (!placement) continue;
-      const model = buildFurniture(item, anchors.condensateChain, hosts);
+      let model: THREE.Group | null;
+      try {
+        model = buildFurniture(item, anchors.condensateChain, hosts, furnitureContext);
+      } catch (error) {
+        report.placementDiagnostics.push(`${roomId}:${item.type}: ${(error as Error).message}`);
+        continue;
+      }
       if (!model) {
         report.skippedFurniture.push(`${roomId}:${item.type}`);
         continue;
@@ -2291,7 +2320,10 @@ export function buildScene(input: SceneBuilderInput): SceneBuildResult {
       .filter((platform): platform is ScenePlatform => platform !== undefined)
       .map((platform) => [platform.id, { height: platform.height }]),
   );
-  addFurniture(exportRoot, furnishings, report, index.wallSegments, input.options, sceneAnchors, hostIndex, platformHeights);
+  addFurniture(exportRoot, furnishings, report, index.wallSegments, input.options, sceneAnchors, hostIndex, platformHeights, {
+    ceiling: { ceilingZones: input.ceilingZones ?? [], rooms: input.rooms },
+    materialProvider: input.options?.materialProvider,
+  });
   // （二阶段 S1 修复轮）批量诊断补入报告：逐件循环只走渲染表（阶段过滤），阶段外宿主
   // 的解算失败只在批量解算里出现——不补入即静默丢件。已渲染件的失败逐件循环已报，
   // 按 id 去重，不重复入列。

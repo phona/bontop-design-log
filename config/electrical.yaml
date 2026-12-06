@@ -1812,24 +1812,24 @@
   note: "起夜 NP-4a 客厅北段灯（R15）：w_liv_east 客厅侧，补客房门与走廊之间的北线引导；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-4a 客厅北段灯为设计声明→inferred；挂 w_liv_east 客厅侧，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.37），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.45m（原 5.55 角南退 0.45m 口径不变）。"
   status: inferred
 
-# 柜面挂载起夜灯（A 组，issue #98 S2 升级为真挂载）：定位来源 = mount（宿主脸 + along + face_offset
+# 柜面挂载普通插座（A 组，issue #98 S2 升级为真挂载）：定位来源 = mount（宿主脸 + along + face_offset
 # + surface_gap），平面位置由宿主家具几何解出（shared/point-placement.ts resolveMountedPoint），
-# 宿主移动灯自动跟随——原 mount_anchor（身份注记 + 手写 x/z 人工同步）已废。along 起算 = 宿主
+# 宿主移动插座自动跟随——原 mount_anchor（身份注记 + 手写 x/z 人工同步）已废。along 起算 = 宿主
 # 脸轴负端（东西脸自 minZ 向北、南北脸自 minX 向东）；face_offset = 离脸平面的附加量。
 - id: night_living_mid
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-10-17-R20（起夜链中位补点，真挂载 entry_half_height_cabinet）
+  # S1-B 状态申报（issue #98）：历史依据 DEC-2026-10-17-R20 起夜链中位补点；2026-11-28 改普通插座，2026-12-06 随柜上移。
   status: inferred
   room: living_dining
   type: socket
   mount:
     furniture_id: "ld.entry_half_height_cabinet"
     face: east
-    along: 1.45
+    along: 1.36
     face_offset: 0.005
     surface_gap: 0.003
-  height: 0.30
+  height: 0.95
   count: 1
-  note: "2026-11-28 用户裁定（夜灯改插座）：本点由起夜灯改为普通插座，不再硬接夜灯——不绑死功能性，插什么夜灯（或别的电器）由用户日后定，坏了拔下来换、不动线，增加可维护性。位置不变，仍吸附 entry_half_height_cabinet 东脸北端（面朝东侧主通道），供线改走吊顶（ordinary_power_living 回路，路由 strong-light-entry-night-mid 改走廊枢纽供线）；起夜链因此回到 R20 前的约 6m 断链状态（night_living_north→night_corridor 之间无中位灯），为该裁定的接受代价。原起夜链中位补点（DEC-2026-10-17-R20）：night_living_north (13.40,5.10)→night_corridor (7.45,5.55) 之间约 6m 无低位引导，起夜主路径（客房门→走廊口）断链；仿 night_corridor (NP-5) 口径。2026-10-25 DEC-2026-10-25-R01：随半高柜西移至东脸 11.415+0.005=11.42，z 不变。2026-11-07 issue #98 S2：mount_anchor 升级为真挂载定位声明 mount——along=1.45 自东脸轴南端（z=3.35）向北累计、face_offset=0.005 系 R01 手工同步遗留（S2 显式化登记，柜体深化时可归零），surface_gap 0.003 为灯体偏移沿用、插座沿用为安装缝；宿主移动插座自动跟随；x/z 迁移期断言字段已于 2026-11-07 S3 删除，平面位置只有解算器一个来源。"
+  note: "2026-12-06 随矮柜加深上移：本点仍为普通插座，不硬绑夜灯，插什么由业主日后定，坏了拔下来换、不动线；供线保持 ordinary_power_living 回路与 strong-floor-living-night-living-mid 路由。挂载宿主仍为 ld.entry_half_height_cabinet 东脸，face_offset 0.005、surface_gap 0.003 不变；along 1.45→1.36、height 0.30→0.95，使解析位置落在东脸横带 y[0.88,1.01] 内。柜深 0.35→0.45 后东脸整体东移 0.10m，插座随宿主东移 0.10m（不是柜中心位移 0.05m）；现行解析目标 x≈11.5904、z≈4.01、高 0.95。旧 along=1.45/height=0.30 与旧 x≈11.4904 口径作废；平面位置仍只有 mount 解算器一个来源。"
 
 # 起夜路径 NP-5（主走廊）
 - id: night_corridor
