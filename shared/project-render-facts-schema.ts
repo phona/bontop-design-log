@@ -238,6 +238,8 @@ export const ElectricalPointSchema = z.object({
   position_status: z.enum(['measured', 'likely', 'inferred', 'pending']).optional(),
   blocker: ComponentBlockerSchema.optional(),
   serviceability_status: z.enum(['usable', 'blocked', 'superseded']).optional(), neutral: z.boolean().optional(),
+  // 无线控制面板（2026-12-06）：底盒不穿线；口径见 ElectricalPoint.wireless 注。
+  wireless: z.boolean().optional(),
 }).strict().superRefine(refinePointPlacement);
 export const PlumbingPointSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(['faucet', 'toilet', 'shower', 'shower_inlet', 'drain', 'washer', 'faucet_outdoor', 'leb', 'drain_riser', 'gas_meter', 'duct', 'water_supply', 'water_heater', 'pump_reserve']),

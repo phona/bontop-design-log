@@ -1413,10 +1413,11 @@ export function pipeBoxTileLaborNote(
 /**
  * 面板点位口径（COST-125-01）：按 config/electrical.yaml 的 type 实数派生，不再手写计数。
  * 灯控 = switch / switch_2way / dimmer 点位数（双开面板按 1 个点位计）；底盒、线管在水电项目另计。
+ * 无线控制面板（wireless: true，2026-12-06 主卫浴霸米家无线面板起）是智能设备、不属本项的 86 面板，不计。
  */
 export function panelPointBreakdown(): { lightControl: number; socket: number; floorSocket: number; network: number; total: number } {
-  const points = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ type?: string }>;
-  const count = (...types: string[]): number => points.filter((point) => types.includes(point.type ?? '')).length;
+  const points = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ type?: string; wireless?: boolean }>;
+  const count = (...types: string[]): number => points.filter((point) => types.includes(point.type ?? '') && point.wireless !== true).length;
   const lightControl = count('switch', 'switch_2way', 'dimmer');
   const socket = count('socket');
   const floorSocket = count('floor_socket');

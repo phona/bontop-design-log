@@ -119,6 +119,11 @@ if (asJson) {
   console.log(`\n  **未路由点位 ${takeoff.coverage.unroutedPoints.length} 个——不进入任何采购量**：`);
   for (const p of takeoff.coverage.unroutedPoints.slice(0, 30)) console.log(`    - ${p.id}（${p.room}/${p.type}${p.circuit ? '/' + p.circuit : ''}）`);
   if (takeoff.coverage.unroutedPoints.length > 30) console.log(`    …其余 ${takeoff.coverage.unroutedPoints.length - 30} 个见 --json`);
+  // 2026-12-06：无线控制面板（wireless: true）不穿线，单列显形，不与「未路由」混在一起。
+  if (takeoff.coverage.wirelessPoints.length > 0) {
+    console.log(`\n  无线面板 ${takeoff.coverage.wirelessPoints.length} 个——底盒不穿线，不进底盒与管线量：`);
+    for (const p of takeoff.coverage.wirelessPoints) console.log(`    - ${p.id}（${p.room}/${p.type}）`);
+  }
 
   console.log('\n—— 显形项 ——');
   console.log(`  只声明要求未画线的路由 ${takeoff.requirementRoutes.length} 条：${takeoff.requirementRoutes.map((item) => item.id).join(', ') || '无'}`);

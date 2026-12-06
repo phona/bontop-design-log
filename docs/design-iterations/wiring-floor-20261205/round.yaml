@@ -5,7 +5,7 @@ index:
   topic: mep
   review_state: implementation
   supersedes: none
-  note: "业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。"
+  note: "业主同意「能走地面就走地面」整改：强/弱电低位点改垫层，高位点与空调仍走顶；同步门洞地面过线、强弱电过桥、走顶支线、S1 专线与两路照明漏保。设计验证档 b2756d1d（分支 feat/wiring-floor-design，基 0f9d8b46，163 路线 / 106 点位 / 23 回路 / 9 控制组）只做设计与验收、未落地；2026-12-06 在 feat/reanchor-geometry 新基线 6a69e1ef 上重跑复现链后落地：177 路线 / 119 点位 / 23 回路 / 12 控制组，verify:mep 基线 48 error / 284 warning → 20 / 262，走地路线 0 error / 0 warning。金额字段未动。2026-12-06 业主三点回复后追改（开关挪位 + 浴霸无线面板）：落地时补的 7 条走线获同意；主卫环境灯开关由主卫侧门洞东墙墩挪到主卧面门洞西侧，开关段改经上飘窗台体内下引 3.345m（未按口头「走地」：回线只能从台体里下来，走地反多约 8.1m）；新增主卫浴霸无线米家面板 switch_mbath_batheheater（底盒不穿线）。现 177 路线 / 120 点位 / 23 回路 / 12 控制组，verify:mep 20 error / 264 warning，电气 0 error / 58 warning。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -15,7 +15,7 @@ brief:
   frozen: true
   freeze_record:
     alignment_id: chat-wiring-floor-20261205
-    authority: "2026-12-05 业主转述电工意见「走吊顶很贵、没必要，能走地面就走地面」并同意整改方案；要求先设计方案、并行会话提交后再开工。2026-12-06 业主确认可以开工并要求拉取最新代码，设计在 feat/reanchor-geometry 新基线上落地。"
+    authority: "2026-12-05 业主转述电工意见「走吊顶很贵、没必要，能走地面就走地面」并同意整改方案；要求先设计方案、并行会话提交后再开工。2026-12-06 业主确认可以开工并要求拉取最新代码，设计在 feat/reanchor-geometry 新基线上落地。同日业主三点回复：① 落地新补的 7 条走线同意（「本来就需要新的灯控」）；② 主卫环境灯开关位置委托决定；③ 优先走地面、不涉及走梁体。对我的主卫开关方案回复「可以，就是主卫西侧的墙体去搞，走地。浴霸要墙面，会接米家智能」。"
     frozen_at: '2026-12-05'
     normalized_decisions:
       - 插座 h<1.5m、地插、低位网口走垫层 y=0.02m；灯、开关、空调内机、浴霸、窗帘、晾衣架、AP 与 h≥1.5m 点位仍走顶。
@@ -23,6 +23,9 @@ brief:
       - 门洞下地面过线离两侧门框各 ≥0.15m；强弱电同层交叉/共线段弱电抬到 y=0.065m 过桥。
       - S1 即热饮水机单独成路；两条含 ≤2.5m 灯具的照明回路加漏保；玄关灯只归花园开关一组。
       - 金额不动，只同步派生量、计数、文档、测试钉与轮次档案。
+      - 2026-12-06 追加（业主）：落地时补的 7 条开关/灯位支线同意保留。
+      - 2026-12-06 追加（业主委托、AI 决定）：主卫环境灯开关挪到主卧一侧 d_mbath 门洞西侧（把手侧），高度 1.3；浴霸墙面控制为米家无线面板，与环境灯开关并排（模块中心距 0.10m）。
+      - 2026-12-06 偏离业主口头「走地」并报备：该面板的回线只能从上飘窗台体里下来，供电顺同一根管；走地要多绕约 8.1m。业主可否决。
   priority:
     - 在新基线上复现设计，保持 fail-closed：走地路线 0 error，定位失败不降级交付。
     - 新基线新增的点位不得留「有点位、无走线」的缺口。
@@ -40,7 +43,8 @@ brief:
   open_questions:
     - 垫层厚度、物业是否允许地面开槽、厨房水管/排水立管让距、飘窗空腔可否穿管。
     - sock_master_projector 地插去留、sock_living_robot 已退役点位删除、电箱面板朝向/底高实测。
-    - 落地时替业主补的 7 条开关/灯位支线与主卫环境灯开关 face_offset 修正，待业主可否（见 open_items OI-WF-08）。
+    - （已结 2026-12-06）落地时替业主补的 7 条开关/灯位支线：业主同意；主卫开关段随开关挪位重画（见 open_items OI-WF-08）。
+    - 主卫浴霸无线米家面板的型号、网关与执行模块未调研（OI-WF-09）；上飘窗台体可否走管（OI-WF-10）；客卫浴霸是否同样加墙面面板未定（OI-WF-11）。
 datum:
   coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
   floor_band_y: 0.02
@@ -60,16 +64,16 @@ datum:
     - env -C WT /home/tao/projects/bontop-design-log/.venv/bin/python -I scripts/design/wiring-floor/draw-spec.py
 fact_table:
   confirmed:
-    - "干净配置复现链产物（基线 6a69e1ef）：177 条路线全解、119 个电气点位、23 条回路、12 个控制组。"
+    - "干净配置复现链产物（基线 6a69e1ef）：177 条路线全解、120 个电气点位（2026-12-06 追改 +1：主卫浴霸无线面板）、23 条回路、12 个控制组。"
     - "走地路线：strong-floor-* 24 条（含 2 条手写主卧床头/门口灯联络管）+ weak-floor-* 6 条，共 30 条；相对基线删 26 条、新增 48 条（走地 30 + 设计既有走顶支线/开关段 11 + 落地新基线补的开关/灯位支线 7），原位改写 3 条（strong-power-garden / strong-light-entry-switch-garden / strong-power-gbath）。"
     - "新基线上 3 个开关（switch_kitchen / switch_master_bay / switch_mbath_ambient）与 6 盏厨房灯中的 5 盏原无走线，已补齐；未路由点位 34→13（余 6 个 ac_panel_*、3 个风道点、drain_garden、faucet_garden、sock_living_robot、sock_master_projector，均为基线既有）。"
-    - "面板口径（config/electrical.yaml 逐点实数）：16 只灯控 + 55 普通插座 + 2 地插 + 7 网口，合计 80 个面板点。"
-    - "verify:mep：20 errors / 262 warnings；must_fix 20（route_overlap 19 + suppressed_wall_crossing 1）、survey 105、envelope 157。基线为 48 / 284（48 / 106 / 178）；按 (code, routeId, message) 逐条比对，基线外新增 error 0。20 条 error 全部在非走地路线；30 条走地路线 0 error / 0 warning。"
-    - "verify:electrical：0 error / 57 warnings（基线 56；+1 为 S1 专线 dedicated_waterbar_s1 的 dedicated_parameters_pending）。"
-    - "takeoff:mep（基线 → 落地）：强电计价管长 416.23022256922627 → 458.0000108144738 m；弱电 86.7112 → 62.66449999999999 m；导线 1331.662256093063 → 1467.9948490655927 m；双控附加 20.537055000000006 → 25.294815000000003 m；Cat6 91.04676 → 65.79772499999999 m；底盒 78 → 79；断路器 22 → 23（漏保 18 → 21、微断 4 → 2）；穿墙孔 150 → 139；已路由点位 121 → 143。"
-    - "解算长度：30 条走地路线合计 174.22 m；落地新补的 7 条开关/灯位支线合计 11.12 m（厨房开关段 2.82、吊顶筒灯 2/3 支线各 1.00、上飘窗射灯 2/3 支线各 1.40、主卧飘窗开关联络 0.09、主卫开关段 3.42）。照明回路 lighting_bedrooms_bath 计价管长 83.79→96.23 m（+12.45），S1 专线 dedicated_waterbar_s1 7.81 m。"
-    - "走地在材料上不省钱：强电计价管长 +41.77 m，弱电 −24.05 m，takeoff 估算额 21174.20 → 21500.21 元（量×单价的派生值，不是批准额）。"
-    - "穿墙声明 160 条、落在 89 个不同孔位（基线 171 / 72）；无 at 可派生 114 条、保留手写 at 46 条、不可派生 0 条。"
+    - "面板口径（config/electrical.yaml 逐点实数）：16 只灯控 + 55 普通插座 + 2 地插 + 7 网口，合计 80 个面板点（不含 2026-12-06 新增的无线面板 switch_mbath_batheheater：智能设备，不属 86 面板）。"
+    - "verify:mep：20 errors / 264 warnings（2026-12-06 追改前 262）；must_fix 20（route_overlap 19 + suppressed_wall_crossing 1）、survey 105、envelope 159（追改前 157；+2 为主卫开关段的已声明台体穿越）。基线为 48 / 284（48 / 106 / 178）；按 (code, routeId, message) 逐条比对，基线外新增 error 0。20 条 error 全部在非走地路线；30 条走地路线 0 error / 0 warning。"
+    - "verify:electrical：0 error / 58 warnings（基线 56；+1 为 S1 专线 dedicated_waterbar_s1 的 dedicated_parameters_pending，+1 为主卫浴霸无线面板 switch_mbath_batheheater 的 point_uncovered——无线面板不进强电回路，属口径内；2026-12-06 追改前 57）。"
+    - "takeoff:mep（基线 → 落地）：强电计价管长 416.23022256922627 → 457.92501081447386 m（2026-12-06 追改前 458.0000108144738）；弱电 86.7112 → 62.66449999999999 m；导线 1331.662256093063 → 1467.7585990655928 m（追改前 1467.9948490655927）；双控附加 20.537055000000006 → 25.294815000000003 m；Cat6 91.04676 → 65.79772499999999 m；底盒 78 → 79；断路器 22 → 23（漏保 18 → 21、微断 4 → 2）；穿墙孔 150 → 138（追改前 139）；已路由点位 121 → 143（另有无线面板 1 个单列，不进路由、不计底盒）。"
+    - "解算长度：30 条走地路线合计 174.22 m；落地新补的 7 条开关/灯位支线合计 11.045 m（2026-12-06 追改前 11.12；厨房开关段 2.82、吊顶筒灯 2/3 支线各 1.00、上飘窗射灯 2/3 支线各 1.40、主卧飘窗开关联络 0.09、主卫开关段 3.42→3.345：分支点 2.4204→1.0004，南行 1.945m + 下引 1.40m）。照明回路 lighting_bedrooms_bath 计价管长 83.79→96.23→96.16 m，S1 专线 dedicated_waterbar_s1 7.81 m。"
+    - "走地在材料上不省钱：强电计价管长 +41.77 m，弱电 −24.05 m，takeoff 估算额 21174.20 → 21500.21 → 21474.51 元（量×单价的派生值，不是批准额；2026-12-06 追改前 21500.21）。"
+    - "穿墙声明 159 条、落在 88 个不同孔位（基线 171 / 72；2026-12-06 追改前 160 / 89）；无 at 可派生 114 条、保留手写 at 45 条（追改前 46）、不可派生 0 条。"
     - "check-spec：禁行格 10、斜段 0、强弱电平行 <0.30 共 8 段、过桥 26 处（与设计档相同）。"
   inferred:
     - check-spec 的 10 个禁行格与 8 段平行 <0.30 报告属于生成器量化/边界余量候选，尚未逐点现场复核；不得当作放线依据。
@@ -79,17 +83,19 @@ fact_table:
     - 「走吊顶很贵、没必要，能走地面就走地面」
     - 「先设计方案，它们（并行会话）提交完我们再开工」
     - 「可以了，拉一下代码」（2026-12-06，同意在新基线落地）
+    - 「1. 同意，要加的，本来就需要新的灯控…2. 主卫的话，你帮我决策一下吧…3. 可以。不过优先走地面，应该不涉及走梁体」（2026-12-06，对落地报告的三点回复）
+    - 「可以，就是主卫西侧的墙体去搞，走地。浴霸要墙面，会接米家智能」（2026-12-06，对主卫开关方案点头）
 objects:
   - id: scripts/design/wiring-floor
-    change: "D0 工具入库；规格头注替换改为与基线无关的占位符；新增 export-penetration-pins.ts（从 config 导出穿墙派生/手写钉值表）；hand-spec 增 7 条开关/灯位支线并重写厨房开关段；point-spec 增 switch_mbath_ambient face_offset -0.06→-0.03。"
+    change: "D0 工具入库；规格头注替换改为与基线无关的占位符；新增 export-penetration-pins.ts（从 config 导出穿墙派生/手写钉值表）；hand-spec 增 7 条开关/灯位支线并重写厨房开关段；point-spec 增 switch_mbath_ambient face_offset -0.06→-0.03。2026-12-06 追改：apply.py 新增 overrides.blocker_set 与 new_points.spec.extra / blocker 三个能力；point-spec 把 switch_mbath_ambient 的 face_offset 覆盖换成挪位并新增 switch_mbath_batheheater；hand-spec 重写 strong-light-mbath-switch。复现链基线仍是 6a69e1ef。"
   - id: config/electrical.yaml
-    change: "118 → 119 点位：新增 sock_waterbar_s1；switch_mbath_ambient face_offset -0.06→-0.03（105mm 墙上原值把解算点落到主卧半侧墙身、落进通顶衣柜包络）。"
+    change: "118 → 119 点位：新增 sock_waterbar_s1；switch_mbath_ambient face_offset -0.06→-0.03（105mm 墙上原值把解算点落到主卧半侧墙身、落进通顶衣柜包络）。2026-12-06 追改：119 → 120 点位——switch_mbath_ambient 挪到主卧面门洞西侧（room master_bedroom / wall_side south / along 0.82 / 高 1.3，face_offset 回 0，-0.03 口径作废），新增 switch_mbath_batheheater（wireless: true，pending_selection）。"
   - id: config/electrical-topology.yaml
     change: "22 → 23 路（新增 S1 专线 dedicated_waterbar_s1）；两条含 ≤2.5m 灯具的照明回路加漏保；头注按实数改写。控制组 12 个不变。"
   - id: config/mep-hvac-coordination.yaml
-    change: "155 → 177 条路线；低位强弱电走垫层、走顶支线、电梯井/剪力墙横槽命中清零；新基线补 7 条开关/灯位支线。"
+    change: "155 → 177 条路线；低位强弱电走垫层、走顶支线、电梯井/剪力墙横槽命中清零；新基线补 7 条开关/灯位支线。2026-12-06 追改：strong-light-mbath-switch 重画——分支点 2.4204→1.0004，经主卧上飘窗台体内下引 3.345m，删 w_mbath_south 穿墙声明 1 条；路线数 177 不变。"
   - id: config/facts.yaml
-    change: "路线/点位/穿墙声明（160 条 / 89 孔位）/吊顶冲突（52）计数与 parity 契约同步。"
+    change: "路线/点位/穿墙声明（160 条 / 89 孔位）/吊顶冲突（52）计数与 parity 契约同步。2026-12-06 追改：穿墙声明 159 条 / 88 孔位。"
   - id: config/mep-quotes.yaml
     change: "只改计数文字（2 路 C16 照明 / 21 漏保 / 23 回路 / 32 模数）；单价与金额未动。"
   - id: config/acceptance.yaml
@@ -99,11 +105,15 @@ objects:
   - id: docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
     change: "逐条 count 改到实算并留带日期的沿革注记；登记 wall_embedded_run 零值哨兵（must_fix / reject）。"
   - id: tests/server
-    change: "保持基线「精确钉值 + 沿革注释」的形式，把钉值重钉到落地实算：规模数（177 路线 / 143 已路由点位 / 79 底盒 / 23 断路器 / 139 穿墙孔）、风管逐条 findings 表（合计 24→10）、must_fix error 等号钉（48→20）、轴路由清单（65→49）、中心地插走地支线的 3 点拓扑与 3.4855m、竖井裁定坐标与 11 条引用清单、8 条弱电路由逐点与长度、弱电逐路由 lint 计数；穿墙派生/手写钉值表由 export-penetration-pins.ts 重新导出（DERIVED_114 / KEPT_46）。基线自带的 object-links 三处过期锚文本（602c82a8 加了 door_leaf_width / door_leaf_height 未同步锚）一并修正。未逐条复原的基线用例两条：weak-power 的弱电轴专项反例（5 条随轴传动、错层入轴）——axes 表缺失由 trunk C4b 覆盖（清单含 weak-ap / weak-ap-master），错层入轴由合成用例 A2 覆盖；strong-power-living-center 的竖井三步钉值随路线删除退场，由 stage3 的走地支线钉值接替。"
+    change: "保持基线「精确钉值 + 沿革注释」的形式，把钉值重钉到落地实算：规模数（177 路线 / 143 已路由点位 / 79 底盒 / 23 断路器 / 139 穿墙孔）、风管逐条 findings 表（合计 24→10）、must_fix error 等号钉（48→20）、轴路由清单（65→49）、中心地插走地支线的 3 点拓扑与 3.4855m、竖井裁定坐标与 11 条引用清单、8 条弱电路由逐点与长度、弱电逐路由 lint 计数；穿墙派生/手写钉值表由 export-penetration-pins.ts 重新导出（DERIVED_114 / KEPT_46）。基线自带的 object-links 三处过期锚文本（602c82a8 加了 door_leaf_width / door_leaf_height 未同步锚）一并修正。未逐条复原的基线用例两条：weak-power 的弱电轴专项反例（5 条随轴传动、错层入轴）——axes 表缺失由 trunk C4b 覆盖（清单含 weak-ap / weak-ap-master），错层入轴由合成用例 A2 覆盖；strong-power-living-center 的竖井三步钉值随路线删除退场，由 stage3 的走地支线钉值接替。2026-12-06 追改重钉：120 点位、88 / 96 沿墙点位、159 条 / 88 孔位 / 138 孔、台体穿越 32、33 / 68 / 127 三个 blocker 门禁计数；KEPT_46 改名 KEPT_45；bay-light-mount 的主卫开关断言改为门西侧新位置并新增并排无线面板断言；electrical-lint 增无线开关零线口径的双向断言；mep-takeoff 覆盖度改三路分区。"
   - id: schedule/phase-1/control.yaml
-    change: "同步 MEP 派生量（强电 458.0000108144738 m、弱电 62.6645 m、底盒 79、已路由点位 143、23 路 / 32 模数）与 PKG-040（344 个对象 id）/ PKG-125（114 个）目标集合；金额未动。"
+    change: "同步 MEP 派生量（强电 458.0000108144738 m、弱电 62.6645 m、底盒 79、已路由点位 143、23 路 / 32 模数）与 PKG-040（344 个对象 id）/ PKG-125（114 个）目标集合；金额未动。2026-12-06 追改：强电 457.92501081447386 m、PKG-040 目标 345 个对象 id（+switch_mbath_batheheater）。"
   - id: scripts/schedule/cost-summary.ts
-    change: "新增 panelPointBreakdown()，面板点构成文字由 config/electrical.yaml 实数派生（原手写 14/54/3 与配置不符）。"
+    change: "新增 panelPointBreakdown()，面板点构成文字由 config/electrical.yaml 实数派生（原手写 14/54/3 与配置不符）。2026-12-06 追改：无线面板不计入 86 面板构成。"
+  - id: shared/types.ts
+    change: "2026-12-06 新增 ElectricalPoint.wireless（无线控制面板）：底盒不穿线、不进强电回路，通断由受控设备端的执行模块完成。schema（shared/project-render-facts-schema.ts）、电气 lint（零线口径豁免）、算量（单列 coverage.wirelessPoints / wirelessWired、不计底盒）同批落地。"
+  - id: scripts/verify/mep/verify-mep-takeoff.ts
+    change: "2026-12-06 覆盖度契约改三路分区（routed / unrouted / wireless），新增 C11：无线面板只以 wireless 身份出现、与走线互斥。"
 review:
   config_status: pass
   geometry_status: pass
@@ -113,19 +123,19 @@ review:
   functional_status: pass
   verification:
     - { command: "npm --prefix WT run typecheck", result: pass }
-    - { command: "npm --prefix WT run verify:electrical", result: "0 error / 57 warning" }
+    - { command: "npm --prefix WT run verify:electrical", result: "0 error / 58 warning（2026-12-06 追改后；追改前 57，+1 为主卫浴霸无线面板 point_uncovered）" }
     - { command: "npm --prefix WT run verify:facts", result: "OK（206 warning）" }
     - { command: "npm --prefix WT run takeoff:mep", result: pass }
     - { command: "npm --prefix WT run ci:verify-all", result: "rc=0；22/23 passed，verify-mep 为基线内失败" }
-    - { command: "npm --prefix WT run ci:test-server", result: "实际失败 0 条，基线 0 条；2167 tests 全过" }
+    - { command: "npm --prefix WT run ci:test-server", result: "实际失败 0 条，基线 0 条；2168 tests 全过（2026-12-06 追改后；追改前 2167）" }
     - { command: "npm --prefix WT run ci:test-app", result: "实际失败 0 条，基线 0 条；98 个文件 / 1169 tests 全过" }
     - { command: "npm --prefix WT run ci:typecheck", result: "实际失败 0 条，基线 0 条" }
-    - { command: "verify:mep --json 对基线 6a69e1ef 逐条比对（按 code + routeId + message）", result: "error 48→20、warning 284→262；基线外新增 error 0；走地路线 0 error / 0 warning" }
-    - { command: "复现性：三份 config 备份 → 干净 config 重跑 scripts/design/wiring-floor 复现链", result: "三份 config 的 sha256 前后一致，lint / takeoff / electrical JSON 逐字节一致" }
+    - { command: "verify:mep --json 对基线 6a69e1ef 逐条比对（按 code + routeId + message）", result: "error 48→20、warning 284→262（2026-12-06 追改后 264：主卫开关段新增 2 处已声明台体穿越）；基线外新增 error 0；走地路线 0 error / 0 warning" }
+    - { command: "复现性：三份 config 备份 → 干净 config 重跑 scripts/design/wiring-floor 复现链", result: "三份 config 的 sha256 前后一致，lint / takeoff / electrical JSON 逐字节一致；2026-12-06 追改后复现链从 6a69e1ef 重跑两遍，同样逐字节一致" }
     - { command: "apply.py --check（非干净基线）", result: "rc=1，待删路线缺失即拒绝继续" }
     - { command: "gen.py（net_child along=999 负例）", result: "rc=1，net_child 不可达即拒绝生成 spec.json" }
-    - { command: "看图：draw-spec.py + rsvg-convert 重出俯视图", result: "177 条路线全部落在楼体内，走地路线贴地走各房间，新增厨房灯位支线与主卫开关段在位" }
-    - { command: "金额字段核对", result: "金额/单价类数值字段相对基线 6a69e1ef 零改动：schedule/phase-1/control.yaml 143 个、config/mep-quotes.yaml 165 个、phase-2/control.yaml 32 个、phase-3/control.yaml 2 个；control.yaml 只动 6 个 quantity_declared（强电管长、弱电管长、双控附加、底盒、已路由点位、断路器）" }
+    - { command: "看图：draw-spec.py + rsvg-convert 重出俯视图", result: "177 条路线全部落在楼体内，走地路线贴地走各房间，新增厨房灯位支线与主卫开关段在位；2026-12-06 追改后重出俯视图：主卫环境灯开关落在隔墙主卧面门洞西侧，开关段沿 x=1.0004 南行后下引，不再穿隔墙" }
+    - { command: "金额字段核对", result: "金额/单价类数值字段相对基线 6a69e1ef 零改动：schedule/phase-1/control.yaml 143 个、config/mep-quotes.yaml 165 个、phase-2/control.yaml 32 个、phase-3/control.yaml 2 个；control.yaml 只动 6 个 quantity_declared（强电管长、弱电管长、双控附加、底盒、已路由点位、断路器）；2026-12-06 追改后对 b028fe62 复核：143 / 165 / 32 / 2 逐一相同，只再动 1 个 quantity_declared（强电管长）" }
   deleted:
     - 删除施工指引「电与空调走顶」的一刀切表述，替换为低位强弱电走垫层、高位点与空调仍走顶。
     - 删除施工指引 §0/§6 的基线现行计数 155 路线、118 点位、22 路、48/106/178 分桶、电气 56 warning，替换为 177/119/23 与 20/105/157/57。
@@ -164,6 +174,8 @@ review:
     - 删除 mep-weak-power 基线 5 条走顶路线的逐点钉值与长度（weak-main-living / weak-master / weak-parent / weak-study / weak-gateway）及两条弱电轴专项反例，替换为 6 条走地路线的落地快照；weak-ap / weak-ap-master 与轴声明钉值原样保留。
     - 删除 stage3 的 strong-power-living-center 竖井三步钉值（5 点折线、恰一段竖降、一段南行），替换为走地支线 3 点折线与 3.4855m；竖井裁定坐标与 mbath 步型两条基线钉值恢复。
     - 相对设计档的删除：设计档把 object-links ×3 记为已知基线红并留 OI-WF-08 待裁；落地时查明是基线自身的过期锚文本，已直接修正，该开放项随之关闭。设计档里 strong-power-kitchen-east → strong-floor-kitchen-kitchen-east-counter 一条在新基线上不存在（sock_kitchen_east_counter 已随 kitchen-no-main-light 轮删除），不再出现。
+    - 2026-12-06 追改删除：switch_mbath_ambient 的主卫侧门洞东墙墩位置（along 2.24、北脸）与 face_offset -0.03 口径；strong-light-mbath-switch 的旧走法（分支点 2.4204、经主卧北条带平顶空腔越衣柜顶、穿 w_mbath_south 2.7m）及其 1 条手写 at 穿墙声明；该孔 w_mbath_south@2.420,2.603 无他路共用，随之消失。
+    - 2026-12-06 追改删除的测试旧值：bay-light-mount「开关西缘避门洞、东缘避镜柜」两条断言；119 点位、87 / 95 沿墙点位、160 条 / 89 孔位 / 139 孔、KEPT_46、envelope 157 与台体穿越 30、电气 57 与未覆盖 30、32 / 67 / 126 三个 blocker 门禁计数。行内沿革注释保留并追加。
   overturned:
     - 推翻「强弱电与空调一律走顶」的旧总则。
     - 推翻弱电低位点继续使用 low_voltage_conduit 的旧方法。
@@ -171,6 +183,9 @@ review:
     - 推翻设计档的测试口径：设计档把若干精确钉值放宽成规则断言（风管逐条 findings 表、双控行程、2.5mm² 回路数、must_fix 上限、轴路由清单、中心地插结构、弱电逐点）；落地全部改回精确钉值并写明沿革。
     - 推翻 kitchen-no-main-light 轮「另 2 盏吊顶筒灯灯间串接、不另画线；其余 2 盏在空腔内串接、不另画线；开关段不单独画线」的建模口径，范围仅限厨房 2 条筒灯支线、2 条射灯支线与厨房开关段。为何可推翻：那是画法上的省略，不是「不存在」；不画线则这 5 段不计价、不参与净空与碰撞校核，而业主本轮关心的正是走顶的钱。主卧飘窗调光开关到灯的控制线照原轮口径仍不画，只补两块并排面板间的 16mm 联络管。全部可在 OI-WF-08 否决。
     - 推翻 switch_mbath_ambient 的 face_offset -0.06：该值按 ≥120mm 墙的口径写，在 105mm 的 w_mbath_south 上把解算点落到主卧半侧墙身。
+    - 2026-12-06 推翻 bay-window-lighting 轮给 switch_mbath_ambient 定的「门洞东侧墙墩」位置。为何可推翻：门东合页内开约 105°，开门后原位被门扇挡住，且在镜柜台面端头上方；主卫西外墙是玻璃幕墙、门洞东侧主卧面被通顶衣柜顶死。业主 2026-12-06 委托决定并点头。
+    - 2026-12-06 推翻上一版方案的「走地供电」与落地时的 face_offset -0.03：复尺后该面板的回线只能从上飘窗台体里下来（右侧约 0.02m 外是门洞），供电顺同一根管下来共 3.345m；走地要多绕主卧衣柜约 8.1m，且台体这一段免不了。与业主口头「走地」不一致，已报备，可否决。
+    - 2026-12-06 推翻「浴霸有线米家开关可并排放在此处」：上方是台体、右侧是门洞，线出不到主卫吊顶；并排的只能是无线米家面板（执行模块在浴霸吊顶接线盒）。业主原话「浴霸要墙面，会接米家智能」未指明有线/无线，选有线的反转条件挂在点位 blocker 上。
   silent_failure_conditions:
     - 若不从干净 config 重跑复现链，routes.json / spec.json 的旧副本可能把已删除路线重新带回。
     - 头注替换规格未执行时，机器条目数与文档头注会静默漂移。
@@ -181,6 +196,10 @@ review:
     - 三方合并测试文件会把两张钉值表搅成「看似合理」的数字（penetration-derivation.test.ts 实测）；钉值表必须从纯基线版重建后整表替换。
     - 生成器组必须是门禁前的最后一步：改完 control.yaml 的注释，或复现链重写了 config/mep-hvac-coordination.yaml（哪怕只改 reason 文字），之后不重跑 schedule:render / docs:generate-current-values，verify-schedule / verify-current-values 就因输入指纹过期判红，acceptance-routes 与 control-contract-validation 两个测试文件连带判红（本次实测两轮）。
     - 拿全量 lint JSON 给测试夹具重钉数值会钉错：mep-air-ducts 的夹具不带家具与墙索引，同一条路线的 findings 比 verify:mep 少（return-air-master 1 对 2）。重钉必须用该测试自己的夹具与调用现算。
+    - 2026-12-06 追加：无线面板漏写 wireless: true 时，会同时进「未路由点位」告警与底盒量；若给无线面板画了线，verify:mep-takeoff 的 C11 显形（wirelessWired），lint 不报。
+    - 2026-12-06 追加：主卧上飘窗台体若经量房确认不可走管，strong-light-mbath-switch 与三盏主卫飘窗灯的走线同时失效；lint 对已声明的 sill_crossings 只给 warning，不会升级。
+    - 2026-12-06 追加：复现链基线仍是 6a69e1ef，不是落地提交 b028fe62——apply.py 的头注替换规格与「待删路线必须在场」都按 6a69e1ef 的文本写，在 b028fe62 上重跑会直接拒绝。
+    - 2026-12-06 追加：§6 表格单元里的注记不能写成「code 旧数→新数」——测试按「code 数字」逐个回抽，注记里的旧数会盖掉正式计数（实测 bay_sill_crossing_declared 被读回 30）。沿革只写「旧数→新数」，不重复 code 名。
 open_items:
   - id: OI-WF-01
     subject: 剩余 20 条 must-fix（route_overlap 19 + suppressed_wall_crossing 1，全部在非走地路线）
@@ -218,13 +237,28 @@ open_items:
     trigger: 点位冻结前
     reversal: 业主裁定后同步点位、回路、路线、算量与文档。
   - id: OI-WF-08
-    subject: 落地时替业主补的走线，待业主可否：厨房开关段 strong-light-kitchen-switch（自吊顶筒灯 1 在 2.55m 引下到 switch_kitchen）、吊顶筒灯 2/3 支线、上飘窗射灯 2/3 支线（2.45m 过 kitchen_north_bay 台体）、主卧飘窗开关联络 strong-light-master-bay-switch-link（两块 86 面板并排的 16mm 联络管）、主卫环境灯开关段 strong-light-mbath-switch（2.7m 过 w_mbath_south 后下引）
-    owner: 业主 + 水电师傅
-    trigger: 水电交底前
-    reversal: 业主否决任一条时改回该开关/灯位的原供电来源；主卫开关段穿墙点须现场核梁底与门头，核不过则改走门洞上沿或调整开关位置。
+    subject: （2026-12-06 业主同意，已结）落地时替业主补的走线：厨房开关段 strong-light-kitchen-switch、吊顶筒灯 2/3 支线、上飘窗射灯 2/3 支线、主卧飘窗开关联络 strong-light-master-bay-switch-link、主卫环境灯开关段 strong-light-mbath-switch。业主原话「同意，要加的，本来就需要新的灯控」；主卫开关段同日随开关挪位重画，不再穿墙。
+    owner: 业主
+    trigger: 已结（2026-12-06）
+    reversal: 业主若改口否决某一条，改 scripts/design/wiring-floor/hand-spec.yaml 后重跑复现链。
+  - id: OI-WF-09
+    subject: 主卫浴霸无线米家面板 switch_mbath_batheheater 的选型未调研：无线开关、网关与装在浴霸吊顶接线盒的执行模块（风暖 2750W，单台峰值约 2.82kW）的型号、额定与防护等级均未核验
+    owner: 业主 + 商家
+    trigger: 浴霸与米家开关下单前
+    reversal: 选定有线零火版或找不到额定匹配的执行模块时，面板改放主卫内东墙浴室柜北端旁（可竖直下引到吊顶空腔），本点作废并重画走线。
+  - id: OI-WF-10
+    subject: 主卧上飘窗台体可否走管：strong-light-mbath-switch 与三盏主卫飘窗灯走线（strong-light-mbath-north / -west / -corner）依赖同一「内嵌台体即依托」假设
+    owner: 量房 + 水电师傅
+    trigger: 水电交底前现场确认台体是实体还是空腔
+    reversal: 台体不可走管时，开关改米家无线开关（执行模块放主卧北条带吊顶检修口），飘窗灯走线随 bay-window-lighting 轮另行处置。
+  - id: OI-WF-11
+    subject: 客卫浴霸（sock_gbath_batheheater）同样没有墙面控制点位，业主「浴霸要墙面，会接米家智能」是否也适用未确认
+    owner: 业主
+    trigger: 水电点位冻结前
+    reversal: 业主确认后按同一口径加无线面板点（位置另行出方案），或不加。
 implementation:
   status: landed_on_feature_branch
   branch: feat/reanchor-geometry（设计档在 feat/wiring-floor-design @ b2756d1d）
   base: 6a69e1ef
   commit_or_push: pushed_to_feature_branch_no_pr
-  landing: "落地 = 在 feat/reanchor-geometry 上重跑复现链并补齐新基线新增点位的走线；PR #272 头随分支更新。未开新 PR、未动 master、未动主工作树。"
+  landing: "落地 = 在 feat/reanchor-geometry 上重跑复现链并补齐新基线新增点位的走线；PR #272 头随分支更新。未开新 PR、未动 master、未动主工作树。2026-12-06 追改（开关挪位 + 浴霸无线面板）变基到 1707dbff 之上（并行会话同日推上去的厨房四联动门规格定稿与玻璃根部矮墙更正，两次提交均未动 MEP），仍只推 feat/reanchor-geometry。变基时 8 个生成物冲突（CURRENT-VALUES 与 schedule 文档），取上游版清掉冲突标记后按合并后的输入重跑生成器；合并后复现链输出与三份 MEP config 逐字节一致，lint / takeoff / electrical JSON 与变基前相同；派生文档相对上游只多本追改的增量（水电改造估算额 21,500 → 21,475 元）。"

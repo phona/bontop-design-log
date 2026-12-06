@@ -53,9 +53,12 @@ overrides:
     set: {along: 1.6725}
     why: "C3 消除 mep_endpoint_service_conflict：原沿位 1.4725（z=2.83）与给水 toilet_gbath 完全同位；北移 0.20m 至 z=3.03，满足与角阀横向错开 ≥0.15m 的既定口径，strong-power-gbath 既有路线随端点自动跟随；旧 note 中同轴表述由本句作废"
   - id: switch_mbath_ambient
-    old: {face_offset: -0.06}
-    set: {face_offset: -0.03}
-    why: "2026-12-06 落地新基线：w_mbath_south 墙厚 105mm，face_offset -0.06（按不小于 120mm 墙的口径写）使解算点落到墙线以南 7.5mm（主卧半侧），走线到点必被判穿墙、竖升段落进主卧衣柜 mb.wardrobe_mbath_east 包络；改 -0.03 后解算点在墙线以北 22.5mm（主卫半侧墙身内、距北完成面 27.5mm，留出衣柜包络与管半径的间隙）。面板圈心与 3D/DXF 落位按墙与墙侧派生，不随 face_offset 变"
+    old: {room: master_bath, wall_side: north, along: 2.24, face_offset: -0.06}
+    set: {room: master_bedroom, wall_side: south, along: 0.82, face_offset: 0}
+    # blocker_set：改点位自己 blocker 的子字段（2026-12-06 新增能力；值整体替换）。
+    blocker_set:
+      reverses_if: '门套线宽过上飘窗台体前缘与门洞之间约 20mm 的墙皮、压到面板，或 master_bedroom_west_lower_bay / master_bedroom_west_mid_bay 台体经量房确认不可走管（此时三盏主卫飘窗灯走线同样不成立）时：开关改米家无线开关（底盒不穿线，执行模块放主卧北条带吊顶检修口），或重选实体墙位并更新路由'
+    why: "2026-12-06 业主裁定（走地整改落地后）：开关由主卫侧 d_mbath 门洞东墙墩（along 2.24、北脸）挪到主卧一侧、同一道 w_mbath_south 的门洞西侧（把手侧）南脸，along 0.82（解算 x=1.0004；86 面板东缘距洞口西沿 1.1604 约 0.117m），高度仍 1.3，face_offset 回 0（南脸完成面）。前句「位于 d_mbath 门洞东侧、镜柜以南的完整实体墙墩；86mm 面板东缘避镜柜、西缘避门洞」自本句起作废。理由：原位在门扇（东合页内开约 105°）背后、镜柜台面端头上方，开门后够不到；主卫西外墙是玻璃幕墙，门洞东侧主卧面被通顶衣柜 mb.wardrobe_mbath_east 顶死，门洞西侧主卧面是唯一顺手且开门后仍可及的实体墙面（下方是主卧地面、上方 2.149 起是上飘窗台体）。落地当日先改的 face_offset -0.06 改 -0.03（防解算点落进衣柜包络）随挪位一并作废。走线见 strong-light-mbath-switch：自台体内竖直下引，不穿墙、不穿门头、不穿梁"
   - id: sock_waterbar
     old: {count: 3}
     set: {count: 2}
@@ -74,3 +77,25 @@ new_points:
       height: 1.1
       count: 1
       note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734，靠饮水机 S1 z=3.64 一侧）；零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living"
+  # 2026-12-06 业主：「浴霸要墙面，会接米家智能」。extra / blocker 为 apply.py 新增能力（见该脚本）。
+  - id: switch_mbath_batheheater
+    anchor_after: switch_mbath_ambient
+    spec:
+      status: pending
+      room: master_bedroom
+      wall: w_mbath_south
+      wall_side: south
+      along: 0.72
+      face_offset: 0
+      type: switch
+      height: 1.3
+      count: 1
+      note: '主卫浴霸墙面控制面板（2026-12-06 业主：浴霸要墙面、会接米家智能）：与 switch_mbath_ambient 并排（西邻，模块中心距 0.10m），放在主卧一侧 d_mbath 门洞西侧；拟用米家无线开关（电池，贴墙或空 86 底盒固定，底盒不穿线），通断由浴霸专线吊顶接线盒处的米家执行模块完成，sock_mbath_batheheater 与 strong-ded-bathheaters-mbath 走线不变；不进强电回路、不需要零线。放在门外而不是主卫内：进门前提浴霸、门开着也够得到；有线零火版放不了——本位上方 2.149 起是上飘窗台体、右侧约 0.02m 外是门洞，线出不到主卫吊顶。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。'
+      extra:
+        wireless: true
+      blocker:
+        kind: pending_selection
+        owner: ['业主', '商家']
+        trigger: '浴霸与米家开关下单前'
+        reverses_if: '选定的是有线零火版米家开关，或 2750W 风暖找不到额定匹配的米家执行模块：面板改放主卫内东墙浴室柜北端旁（可竖直下引到吊顶空腔），本点作废并重画走线'
+        rationale: '位置随业主 2026-12-06 裁定；无线开关、网关与执行模块的型号、额定（config/electrical-topology.yaml 记风暖 2750W、单台峰值约 2.82kW）与防护等级均未调研，核验前不进采购量'

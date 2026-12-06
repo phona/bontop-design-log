@@ -609,15 +609,17 @@ facts:
   # 2026-12-05 厨房照明并线：删 strong-power-kitchen-east 与另一套厨房 2 条灯线、新增 strong-light-kitchen-soffit，声明 173→171、孔位仍 72。
   # 2026-12-05 走地整改（2026-12-06 在新基线落地）：低位强弱电 28 条走顶路线的声明随路线删除，走垫层/走顶支线 49 条带来新声明，
   # 声明 171→160、孔位 72→89（垫层内门洞地面过线与隔墙脚穿孔彼此不重合；走顶专线旧孔多共孔，删掉不减孔位）。
+  # 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引、不再穿 w_mbath_south，
+  # 声明 160→159、孔位 89→88；114 条无 at 可派生 + 45 条保留手写 at。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **160 条声明、落在 89 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 88 个不同孔位**"
     unit: 条
-    as_of: 2026-12-05
+    as_of: 2026-12-06
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*160 条声明、落在 89 个不同孔位\*\*'
+        extract: '合计 \*\*159 条声明、落在 88 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

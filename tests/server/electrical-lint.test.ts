@@ -212,7 +212,16 @@ test('switch points must declare an explicit neutral policy (config/house.yaml �
   assert.ok(switchPoints.length > 0, '至少有一个开关点位（2026-11-30：删真实 14 个计数快照，保留规则）');
   // DEC-2026-10-06-R2：已全部补 neutral: true → 违规方向清空
   assert.equal(lint(topology, points).warnings.filter((issue) => issue.code === 'switch_neutral_policy_undeclared').length, 0);
-  assert.deepEqual(switchPoints.filter((point) => point.neutral !== true).map((point) => point.id), []);
+  // 2026-12-06：无线开关（wireless: true，首个实例为主卫浴霸米家无线面板）底盒不穿线，零线口径不适用；
+  // 有线开关仍必须 neutral: true。
+  const wirelessSwitches = switchPoints.filter((point) => point.wireless === true);
+  assert.deepEqual(wirelessSwitches.map((point) => point.id), ['switch_mbath_batheheater']);
+  assert.deepEqual(switchPoints.filter((point) => point.wireless !== true && point.neutral !== true).map((point) => point.id), []);
+  // 违反方向（剥掉一个有线开关的零线声明 → lint 点名它；同一开关改声明无线 → 不再要求零线），证明判据就是 wireless 字段。
+  const stripped = points.map((point) => (point.id === 'switch_mbath_ambient' ? { ...point, neutral: undefined, note: '' } : point));
+  assert.deepEqual(idsOf(lint(topology, stripped), 'switch_neutral_policy_undeclared'), ['switch_mbath_ambient']);
+  const asWireless = stripped.map((point) => (point.id === 'switch_mbath_ambient' ? { ...point, wireless: true } : point));
+  assert.deepEqual(idsOf(lint(topology, asWireless), 'switch_neutral_policy_undeclared'), []);
   // note 统一口径同时落地（备用可读口径，与 neutral 字段无冲突）
   // note 统一口径同时落地（备用可读口径，与 neutral 字段无冲突）；2026-11-30：改为「无缺失」规则，不钉 14
   assert.deepEqual(switchPoints.filter((point) => !/零线/.test(point.note ?? '')).map((point) => point.id), []);

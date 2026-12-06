@@ -56,7 +56,9 @@ describe('上飘窗底面灯具宿主', () => {
       }
     }
   });
-  it('主卫开关 86mm 面板完整避开门洞与镜柜', () => {
+  it('主卫环境灯开关在主卧面门洞西侧：整板避开洞口与 80mm 门套线，贴 w_mbath_south 南脸', () => {
+    // 2026-12-06 业主裁定：开关由主卫侧门洞东墙墩挪到主卧一侧（原位开门后被门扇挡、在镜柜台面端头上方）。
+    // 原「西缘避门洞、东缘避镜柜」两条断言随挪位作废。
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(geometry);
@@ -66,16 +68,38 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(point);
     const resolved = resolvePointPlacementInWalls(point, indexes.pointWalls!, indexes.mountHosts, pointPlacementIndex(electrical));
     assert.ok(resolved.placement && resolved.placement.kind === 'wall', '主卫开关必须沿墙解算');
-    const panel = { minX: resolved.placement.x - 0.043, maxX: resolved.placement.x + 0.043 };
+    assert.equal(point.room, 'master_bedroom', '开关在主卧一侧');
+    assert.equal(point.wallSide, 'south', '开关贴 w_mbath_south 南脸');
     const opening = layout.walls.find((wall) => wall.id === 'w_mbath_south')?.openings?.find((item) => item.id === 'd_mbath');
     assert.ok(opening, 'd_mbath 洞口必须存在');
-    const doorEdge = opening.x + opening.width / 2;
-    const mirrorHost = indexes.mountHosts.get('mbath.mirror_cabinet');
-    assert.ok(mirrorHost, '镜柜宿主必须存在');
-    const mirror = pointMountHostBounds(mirrorHost);
-    assert.ok(mirror, '镜柜 AABB 必须可解');
-    assert.ok(panel.minX > doorEdge + 0.01, `开关面板西缘侵入门洞：${panel.minX} <= ${doorEdge}`);
-    assert.ok(panel.maxX < mirror.minX - 0.01, `开关面板东缘侵入镜柜：${panel.maxX} >= ${mirror.minX}`);
+    const doorWest = opening.x - opening.width / 2;
+    const casing = 0.08; // 常规门套线宽上限；更宽的门套压到面板时按点位 blocker.reverses_if 处置
+    const panel = { minX: resolved.placement.x - 0.043, maxX: resolved.placement.x + 0.043 };
+    assert.ok(panel.maxX < doorWest - casing, `开关面板东缘进入门套线范围：${panel.maxX} >= ${doorWest - casing}`);
+    assert.ok(point.height! - 0.043 > 0 && point.height! + 0.043 < 2.149, '面板须整板落在地面与主卧西飘窗上飘窗台体底面（2.149）之间');
+  });
+  it('主卫浴霸无线面板与环境灯开关并排：同墙同面同高、中心距 0.10m，且只有浴霸面板声明无线', () => {
+    // 2026-12-06 业主：浴霸要墙面、会接米家智能。有线零火版在这个位置出不了线（上方是上飘窗台体、
+    // 右侧约 0.02m 外是门洞），并排的是无线米家面板：底盒不穿线，通断由浴霸吊顶接线盒处的执行模块完成。
+    const electrical = parseElectricalPoints(read('config/electrical.yaml'));
+    const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
+    const layout = resolveLayout(geometry);
+    const house = yaml.load(read('config/house.yaml')) as { furnishings?: FurnishingsYaml };
+    const indexes = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: house.furnishings ?? {} });
+    const ambient = electrical.find((item) => item.id === 'switch_mbath_ambient');
+    const heater = electrical.find((item) => item.id === 'switch_mbath_batheheater');
+    assert.ok(ambient && heater);
+    const siblings = pointPlacementIndex(electrical);
+    const a = resolvePointPlacementInWalls(ambient, indexes.pointWalls!, indexes.mountHosts, siblings).placement;
+    const h = resolvePointPlacementInWalls(heater, indexes.pointWalls!, indexes.mountHosts, siblings).placement;
+    assert.ok(a && h && a.kind === 'wall' && h.kind === 'wall', '两块面板都必须沿墙解算');
+    assert.equal(heater.wall, ambient.wall, '同一道墙');
+    assert.equal(heater.wallSide, ambient.wallSide, '同一面');
+    assert.equal(heater.height, ambient.height, '同一安装高度');
+    assert.ok(Math.abs(a.x - h.x - 0.10) < 1e-9, `模块中心距应为 0.10m：${a.x} 对 ${h.x}`);
+    assert.ok(Math.abs(a.z - h.z) < 1e-9, '两块面板应贴同一完成面');
+    assert.equal(heater.wireless, true, '浴霸面板声明无线');
+    assert.notEqual(ambient.wireless, true, '环境灯开关是有线开关');
   });
   it('主卫三灯硬限制 24°，北灯保守光束包络不覆盖马桶', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));

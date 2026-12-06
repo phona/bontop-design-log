@@ -32,6 +32,14 @@ def q(s):
     return "'" + str(s).replace("'", "''") + "'"
 
 
+def yaml_scalar(v):
+    """点位字段的值 → YAML 片段：字符串单引号、列表逐项单引号、布尔小写、其余 str。"""
+    if isinstance(v, str): return q(v)
+    if isinstance(v, list): return '[' + ', '.join(q(x) for x in v) + ']'
+    if isinstance(v, bool): return 'true' if v else 'false'
+    return str(v)
+
+
 def flow(obj):
     """路线对象 → 单行 flow YAML（键序保持；不折行）。"""
     class D(yaml.SafeDumper):
@@ -196,6 +204,12 @@ def apply_points():
             b = list(blk)
             for k, v in st.items():
                 assert set_field(b, k, v), f'{pid}: 字段 {k} 不存在'
+            # blocker_set（2026-12-06）：改点位自己 blocker 的子字段，值整体替换；行找不到或不唯一即拒绝。
+            for k, v in o.get('blocker_set', {}).items():
+                pat = re.compile(r'^    ' + re.escape(k) + r':.*$')
+                hit = [i for i, l in enumerate(b) if pat.match(l)]
+                assert len(hit) == 1, f'{pid}: blocker.{k} 行找不到或不唯一'
+                b[hit[0]] = f'    {k}: {yaml_scalar(v)}'
             append_note(b, o['why'])
             edits.append((s, e, b)); n_set += 1
     # 新点位：插在 anchor 点位块之后
@@ -208,6 +222,14 @@ def apply_points():
         b = ['', f'- id: {pid}', f'  status: {sp["status"]}', f'  room: {sp["room"]}', f'  wall: {sp["wall"]}', f'  wall_side: {sp["wall_side"]}',
              f'  along: {sp["along"]}', f'  face_offset: {sp["face_offset"]}', f'  type: {sp["type"]}', f'  height: {sp["height"]}', f'  count: {sp["count"]}',
              f'  note: "{sp["note"]}"']
+        # extra（标量/列表字段，如 wireless）与 blocker（嵌套块）：2026-12-06 主卫浴霸无线面板起支持。
+        assert '"' not in sp['note'], f'{pid}: note 含双引号，落盘会破引号'
+        for k, v in sp.get('extra', {}).items():
+            b.append(f'  {k}: {yaml_scalar(v)}')
+        if 'blocker' in sp:
+            b.append('  blocker:')
+            for k, v in sp['blocker'].items():
+                b.append(f'    {k}: {yaml_scalar(v)}')
         edits.append((e, e, b)); n_new += 1
     for s, e, b in sorted(edits, key=lambda t: -t[0]):
         L[s:e] = b
@@ -223,6 +245,16 @@ def apply_points():
             assert str(got) == str(v), f'{o["id"]}.{k}: 落盘值 {got!r} ≠ {v!r}'
     for np_ in ps.get('new_points', []):
         assert np_['id'] in after, f'新点位 {np_["id"]} 未落'
+        for k, v in np_['spec'].get('extra', {}).items():
+            assert after[np_['id']].get(k) == v, f'新点位 {np_["id"]}.{k} 未落'
+        if 'blocker' in np_['spec']:
+            got = after[np_['id']].get('blocker') or {}
+            for k, v in np_['spec']['blocker'].items():
+                assert got.get(k) == v, f'新点位 {np_["id"]}.blocker.{k} 未落'
+    for o in ps.get('overrides', []):
+        for k, v in o.get('blocker_set', {}).items():
+            if o['id'] not in before: continue
+            assert (after[o['id']].get('blocker') or {}).get(k) == v, f'{o["id"]}.blocker.{k} 未落'
     print(f'  点位：改值 {n_set} / 改定位方式 {n_kind} / 新增 {n_new} → 共 {len(after)} 个点位')
     if not CHECK:
         open(POINT_F, 'w').write(text)

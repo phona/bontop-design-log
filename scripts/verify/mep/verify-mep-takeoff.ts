@@ -20,6 +20,8 @@ import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
  * 契约清单：
  *   C1 路由端点全解析：出现悬空 = 有人加了指向不存在点位的路由
  *   C2/C3 覆盖集合必须完整分区；有效点位由当前输入实时派生，pending 预留显式延期
+ *   C11 无线控制面板（点位 wireless: true，2026-12-06）：底盒不穿线，单列 coverage.wirelessPoints；
+ *       与走线互斥——它是某条路线端点、或声明与清单不一致时失败
  *   C4 requirement / deferred / pending blocker 全部显形，属于报价阻塞，不伪装成错误
  *   C5 只有明确标记 kind=pending 的待裁定项可以保留；新增数据错误必须失败
  *   C6 配电箱模数 = ceil((回路数 + 2P 进线 + SPD) × (1 + spare_ratio))
@@ -105,8 +107,13 @@ const activePlumbingIds = new Set(
 const activePointCount = activeElectricalIds.size + activePlumbingIds.size;
 const routed = new Set(takeoff.coverage.routedPointIds);
 const unrouted = new Set(takeoff.coverage.unroutedPointIds);
-const duplicateCoverage = [...routed].filter((id) => unrouted.has(id));
-const missingCoverage = [...activeElectricalIds, ...activePlumbingIds].filter((id) => !routed.has(id) && !unrouted.has(id));
+// 2026-12-06 起第三个分区：无线控制面板（点位 wireless: true）底盒不穿线，既不是已路由、也不是缺走线。
+const wireless = new Set(takeoff.coverage.wirelessPoints.map((item) => item.id));
+const duplicateCoverage = [...routed].filter((id) => unrouted.has(id) || wireless.has(id)).concat([...unrouted].filter((id) => wireless.has(id)));
+const missingCoverage = [...activeElectricalIds, ...activePlumbingIds].filter((id) => !routed.has(id) && !unrouted.has(id) && !wireless.has(id));
+// C11：无线面板只以 wireless 身份出现——config 里的声明与算量清单一致，且没有任何路线画到它。
+const declaredWireless = new Set(electrical.filter((point) => point.wireless === true).map((point) => String(point.id)));
+const wirelessMismatch = [...declaredWireless].filter((id) => !wireless.has(id)).concat([...wireless].filter((id) => !declaredWireless.has(id)));
 const requirementCoverageLeak = takeoff.requirementRoutes.filter((item) => routed.has(item.id) || unrouted.has(item.id));
 // DEC-2026-10-17-R13：schema 允许 route_kind: requirement|candidate 两种非物理语义
 // （isMepPhysicalRoute 对两者都返回 false），覆盖度排除对两者一致；C4 只要求
@@ -146,8 +153,9 @@ const contracts: Contract[] = [
   // made a legitimate pending decision look like a broken validator and
   // silently turned every later point addition into a stale assertion.
   { id: 'C1', label: '路由端点全部解析', expected: coordination.routes.length, actual: resolution.resolved, decRef: '新增/修改路由必须保持端点可解析' },
-  { id: 'C2', label: '覆盖度分区总数与有效点位对齐', expected: activePointCount, actual: routed.size + unrouted.size, decRef: '每个有效点位必须落入 routed 或 unrouted' },
+  { id: 'C2', label: '覆盖度分区总数与有效点位对齐', expected: activePointCount, actual: routed.size + unrouted.size + wireless.size, decRef: '每个有效点位必须落入 routed / unrouted / wireless 三者之一' },
   { id: 'C3', label: '覆盖度无重复/无遗漏', expected: 0, actual: duplicateCoverage.length + missingCoverage.length, decRef: '修改点位/路线后同步覆盖分区' },
+  { id: 'C11', label: '无线面板只以 wireless 身份出现（不穿线、不进已路由/未路由）', expected: 0, actual: wirelessMismatch.length + (takeoff.coverage.wirelessWired?.length ?? 0), decRef: '点位 wireless: true 与走线互斥：要给它走线就删掉 wireless 声明，要无线就删掉指向它的路线' },
   { id: 'C4', label: 'requirement 路由不进入覆盖度', expected: 0, actual: requirementCoverageLeak.length + malformedRequirementRoutes.length, decRef: '非物理路由必须显式 routeKind=requirement|candidate 且不计 physical route（DEC-2026-10-17-R13）' },
   {
     id: 'C6',

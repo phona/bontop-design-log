@@ -1,18 +1,20 @@
 /**
  * penetration at 单一源收敛的回归与可见性（issue #98 第五阶段 S3）。
  *
- * - 钉值断言：114 条无手写 at 声明逐一钉当前批准派生坐标，46 条手写 at 声明逐一钉身份；
+ * - 钉值断言：114 条无手写 at 声明逐一钉当前批准派生坐标，45 条手写 at 声明逐一钉身份；
  *   两张表都是全量（声明数 = 表长），表值由 scripts/design/wiring-floor/export-penetration-pins.ts
  *   从当前 config 实算导出（2026-12-06 走地整改在新基线落地时重建），未手写任何坐标。
  *   墙位、路线或声明整体漂移时测试必须失败，不允许只证明“当前几何自洽”。
  *   沿革（摘要）：2026-11-26/27 量房回填 PR #270 46→69；2026-11-27 自家设计走一轮 69→67；
  *   2026-11-28 9 条拍板实施 67→64；2026-11-30 阶段 3.9 全量重建为 DERIVED_100（100 条）；
  *   2026-12-02 外机迁移与复核修复 +3；2026-12-05 balcony-basin +2；2026-12-05 飘窗补光 / 厨房照明并线；
- *   2026-12-05 走地整改落地 100→114（无 at）、48→46（手写）、声明总数 171→160、孔位 72→89。
+ *   2026-12-05 走地整改落地 100→114（无 at）、48→46（手写）、声明总数 171→160、孔位 72→89；
+ *   2026-12-06 主卫环境灯开关挪位 46→45（手写：strong-light-mbath-switch@w_mbath_south 随路线改经主卧上飘窗
+ *   台体内下引、不再穿墙而删）、声明总数 160→159、孔位 89→88；无 at 仍 114。
  * - 可见性断言：保留手写声明（共线 C / 严格 strict / 意图点 E）在 lint 里不再「静默不可见」——
  *   内存突变演练证明删除/漂移会被抓。
  * - fail-closed：孔数计数与冷凝链锚点派生对「不可派生且无手写 at」必须报错，不发明数值。
- * - 计数回归：takeoff 孔数 139（mep-quotes 元/孔增项的量）；lint penetration_* 计数见
+ * - 计数回归：takeoff 孔数 138（mep-quotes 元/孔增项的量；2026-12-06 主卫开关挪位 139→138）；lint penetration_* 计数见
  *   「真实配置 lint」测试（2026-12-05 走地整改落地：door_clearance 35→31、shear 5→6；
  *   orphaned 0、missing 0）。
  */
@@ -105,13 +107,13 @@ function lintContext(): MepLintLayoutContext {
 // 沿线 10 条东西向路由新穿墙，共 22 条）+ strong-power-child@w_strip_east、
 // strong-power-waterbar@w_gbath_east_open_vanity、supply-air-child@w_nw_south/@w_strip_east、
 // water-balcony@w_vrv_east、water-v1-recirc-loop@w_balc_west/@w_mbath_east/@w_vrv_east、
-// weak-master@w_mb_east、strong-light-child@w_nw_south（后者原在 KEPT_46，本轮 at 删除后可派生）。
-// strong-power-living@w_be_west/@w_liv_east_s 两条新声明带手写 at，见 KEPT_46，不进本表。
+// weak-master@w_mb_east、strong-light-child@w_nw_south（后者原在 KEPT_45，本轮 at 删除后可派生）。
+// strong-power-living@w_be_west/@w_liv_east_s 两条新声明带手写 at，见 KEPT_45，不进本表。
 // 删 9 条：strong-ded-bathheaters-mbath@w_mbath_south、water-master-bath@w_mbath_south、
 // drain-mbath-vanity-to-riser@w_mbath_south、water-hot-water-mbath-requirement@w_mbath_south
 // （主卫水路重画不再穿该墙）、water-balcony@w_balc_east（改穿 w_vrv_east）、
 // refrigerant-trunk@w_vrv_east（改穿 w_balc_south + w_gbath_south）、
-// condensate-study@w_be_west（→ KEPT_46，两交点）、refrigerant-child@w_nw_south、
+// condensate-study@w_be_west（→ KEPT_45，两交点）、refrigerant-child@w_nw_south、
 // condensate-child@w_gbath_west_open_vanity（后两条为孤儿声明，不可派生，未进本表）。
 // 2026-11-27 自家设计走一轮：69→67。删 2 条：supply-air-child@w_nw_south、
 //   supply-air-child@w_strip_east（儿童房送风支管改道：内机与送风口北移至 z=3.5，风管全程在
@@ -268,11 +270,10 @@ const DERIVED_114: Array<[string, string, number, number]> = [
 // 2026-12-02 热水器迁移：52→50——删除 water-water-heater-inlet-requirement@w_vrv_east 与
 // water-v1-recirc-loop@w_vrv_east，新增 water-balcony@w_kit_west；另补两条热水干管的 w_kit_south 穿点基线。
 // 手写 at (0.4,2.0025)（南墙北移 600mm 后新增：回水管自淋浴 shower_mbath 南行穿新南墙）。
-const KEPT_46: Array<[string, string]> = [
+const KEPT_45: Array<[string, string]> = [
   ["strong-ac-study","w_be_west"],
   ["strong-ac-outdoor","w_balc_south"],
   ["strong-ac-outdoor","w_gbath_south_entry"],
-  ["strong-light-mbath-switch","w_mbath_south"],
   ["strong-power-gbath-vanity-branch","w_gbath_east"],
   ["strong-ded-balcony-dryer-branch","w_balc_west"],
   ["strong-light-dining","w_gbath_east"],
@@ -335,7 +336,7 @@ test('114 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   // condensate-child 声明不变（穿点由 (5.6,3.87) 改 (5.6,4.20)）。
   // 2026-11-16 关系化批：声明总数 61→62——strong-light-child 新增 w_strip_east
   // 声明 1 条（gap-2 斜线拆正交：旧对角 (4.35,4.6)→(4.1,4.0) 不穿该墙，新正交腿
-  // (4.35,4.6)→(4.1,4.6) 在 (4.2,4.6) 严格穿墙，带手写 at，见 KEPT_46；PIN_46 派生表不变）。
+  // (4.35,4.6)→(4.1,4.6) 在 (4.2,4.6) 严格穿墙，带手写 at，见 KEPT_45；PIN_46 派生表不变）。
   // 2026-11-26/27 量房回填 PR #270：声明总数 62→87（+34/−9）。新增 34 条：
   //   客卫南墙/阳台南墙/客卫东墙穿墙声明（w_gbath_south/w_balc_south/w_gbath_east 沿线
   //   10 条东西向路由新穿墙，共 22 条：strong-ac-outdoor、strong-ded-dishwasher、
@@ -371,7 +372,7 @@ test('114 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   //   无 at 声明内（fridge@w_gbath_south_entry，17 条新墙声明→16 条）；64 = 99 − 16 条
   //   保留手写 at − 19 条后加无 at 声明。
   // 2026-11-30 阶段 3.9：99→144（+56 条重标新穿墙声明 −11 条孤儿/删除墙声明）；
-  // 其中 98 条无 at 可派生、50 条保留手写 at，见 DERIVED_114 / KEPT_46。
+  // 其中 98 条无 at 可派生、50 条保留手写 at，见 DERIVED_114 / KEPT_45。
   // 2026-12-02 外机迁移：146→147（+1 无 at：refrigerant-trunk@w_kit_west，
   // 路线自新外机东侧接管点在室外升至 2.70m 后正交穿墙，穿点 (7.4005,−0.75)；
   // 98 条无 at / 50 条保留手写。旧 w_kit_balc_door 穿点声明已由本次迁移替换。
@@ -382,7 +383,8 @@ test('114 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   // 2026-12-05 走地整改（2026-12-06 在新基线落地）：171→160——低位强弱电 28 条走顶路线及其穿墙声明随路线删除，
   // 新增走垫层/走顶支线 49 条带来一批新声明（门洞地面过线按套管预埋声明）；表由 scripts/design/wiring-floor/
   // export-penetration-pins.ts 从当前 config 实算导出（无 at 可派生 114 / 保留手写 46 / 不可派生 0），未手写坐标。
-  assert.equal(declarationsOf(config).length, 160, '穿墙声明总数应为 160（2026-12-05 走地整改落地：171→160）');
+  // 2026-12-06 主卫环境灯开关挪位：160→159——strong-light-mbath-switch 改经主卧上飘窗台体内下引，不再穿 w_mbath_south，其手写 at 声明删除。
+  assert.equal(declarationsOf(config).length, 159, '穿墙声明总数应为 159（2026-12-06 主卫开关挪位：160→159；前次 2026-12-05 走地整改落地 171→160）');
   assert.equal(declarationsOf(config).filter((d) => d.entry.at === undefined).length, DERIVED_114.length, '无 at 声明必须全部在钉值表内（表 = 全量，不是子集）');
   for (const [routeId, wallId, x, z] of DERIVED_114) {
     const route = config.routes.find((item) => item.id === routeId);
@@ -398,11 +400,12 @@ test('114 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   }
 });
 
-test('46 条保留手写：at 原样在场，height/note 未动', () => {
+test('45 条保留手写：at 原样在场，height/note 未动', () => {
   const flat = declarationsOf(config);
   // 2026-12-05 走地整改落地：48→46（随旧路线删除的手写 at 多于新增）；表 = 全量。
-  assert.equal(flat.filter((d) => d.entry.at !== undefined).length, KEPT_46.length, '手写 at 声明必须全部在钉值表内');
-  for (const [routeId, wallId] of KEPT_46) {
+  // 2026-12-06 主卫环境灯开关挪位：46→45（strong-light-mbath-switch@w_mbath_south 不再穿墙，声明删除）；表 = 全量。
+  assert.equal(flat.filter((d) => d.entry.at !== undefined).length, KEPT_45.length, '手写 at 声明必须全部在钉值表内');
+  for (const [routeId, wallId] of KEPT_45) {
     const found = flat.find((d) => d.route.id === routeId && d.wall === wallId);
     assert.ok(found, `${routeId}@${wallId} 声明在场`);
     assert.ok(found.entry.at !== undefined, `${routeId}@${wallId} 的 at 保留手写`);
@@ -412,7 +415,7 @@ test('46 条保留手写：at 原样在场，height/note 未动', () => {
   // 2026-11-30 阶段 3.9：能唯一派生的保留 at 已随墙线对齐到派生值（≤1e-9）；
   // E 类意图点/端点压墙点无唯一交点，at 必须保留，并由真实配置 lint 的
   // orphaned/mismatch 双零契约接住。
-  for (const [routeId, wallId] of KEPT_46) {
+  for (const [routeId, wallId] of KEPT_45) {
     const route = config.routes.find((item) => item.id === routeId)!;
     const wall = wallsById.get(wallId)!;
     const derived = deriveMepPenetrationPoint(routePoints(route), wall);
@@ -424,7 +427,7 @@ test('46 条保留手写：at 原样在场，height/note 未动', () => {
   }
 });
 
-test('takeoff 孔数 = 139（派生口径），与旧数组长度口径一致', () => {
+test('takeoff 孔数 = 138（派生口径），与旧数组长度口径一致', () => {
   const rules = load<MepTakeoffRules>('config/mep-takeoff.yaml');
   const topology = load<{ circuits: never[]; controls?: never[] }>(rules.sources.circuits);
   const takeoffInput = {
@@ -465,8 +468,9 @@ test('takeoff 孔数 = 139（派生口径），与旧数组长度口径一致', 
   // 2026-11-30 阶段 3.9：79→120（+41，重标新增/改挂声明进入 covered 层 physical 算量）。
   // 2026-12-05 走地整改落地：150→139——走顶专线改走垫层后，原经 w_st_north / w_be_west / w_strip_east 的穿孔随路线删除，
   // 垫层内门洞地面过线按门洞下预埋套管声明、计入孔数（COST-040-16 口径）。
-  assert.equal(withWalls.devices.penetrations, 139, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）'); // 2026-12-05 走地整改落地 150→139（前次：飘窗补光 140→152；厨房照明并线 152→150）
-  assert.equal(legacy.devices.penetrations, 139, '旧口径（未传墙几何的手搭输入路径）同值');
+  // 2026-12-06 主卫环境灯开关挪位：139→138——strong-light-mbath-switch 不再穿 w_mbath_south，孔 w_mbath_south@2.420,2.603 无他路共用、随之消失。
+  assert.equal(withWalls.devices.penetrations, 138, '派生口径孔数（喂 mep-quotes extra_penetration 元/孔）'); // 2026-12-06 主卫开关挪位 139→138；2026-12-05 走地整改落地 150→139（前次：飘窗补光 140→152；厨房照明并线 152→150）
+  assert.equal(legacy.devices.penetrations, 138, '旧口径（未传墙几何的手搭输入路径）同值');
   const deriveErrors = withWalls.unresolved.filter((item) => item.reason.includes('穿墙声明'));
   assert.deepEqual(deriveErrors, [], '派生口径下不允许出现不可定位的穿墙声明');
 });
@@ -689,14 +693,14 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：160 条声明 / 89 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：159 条声明 / 88 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
   // **覆盖边界（评审员变异实测，勿过度声称）**：本测试只钉「孔位计数 + 声明条目数」两个数。
   // ① 孔位**坐标移动**（路线改道但孔数不变）它抓不到——由同文件 DERIVED_114 逐点钉值测试负责；
   // ② 文档里另一处历史旧值句它抓不到（只查规范句，verify:facts 的 mirror 同口径）；
-  // ③ 有手写 at 的声明改指向不存在的墙它抓不到（孔 key 照算），由 KEPT_46 + takeoff + lint 抓。
+  // ③ 有手写 at 的声明改指向不存在的墙它抓不到（孔 key 照算），由 KEPT_45 + takeoff + lint 抓。
   // 三条边界都有既有守卫兜底，但不要以为这一条是全能的。
   const declarations = declarationsOf(config);
   const holes = new Set<string>();
@@ -734,7 +738,7 @@ test('穿墙计数契约：160 条声明 / 89 个孔位（手写 at 或派生点
   //   w_mbath_south@0.575/@2.430,2.860（声明删除）、w_vrv_east@7.200,0.550
   //   （声明删除）；+1 来自 w_strip_east@4.600 分裂：派生点随墙移至 (4.16,4.6)，
   //   而 strong-light-child/weak-master 的手写 at (4.2,4.6) 未随墙重打、仍占一孔
-  //   （属配置侧 at 滞后，见 KEPT_46 头注）。其余键均为量房墙位移动的同孔改号（净 0）。
+  //   （属配置侧 at 滞后，见 KEPT_45 头注）。其余键均为量房墙位移动的同孔改号（净 0）。
   // 注意：本断言的文档清点句部分依赖 docs/mep-construction-guidance.md 同步更新
   // （本轮同批更新为 103 条 / 55 个孔位；若文档句滞后，本测试的文档句断言会红）。
   // 2026-11-27 自家设计走一轮：声明 87→103（+18/−2，见 DERIVED_114 测试头注），
@@ -764,13 +768,15 @@ test('穿墙计数契约：160 条声明 / 89 个孔位（手写 at 或派生点
   // 同孔（+0），drain-balcony-basin-to-riser@w_balc_south@7.068,1.357 新孔（+1）。
   // 2026-12-05 走地整改落地：声明 171→160、孔位 72→89——走垫层路线在门洞下与隔墙脚新增一批彼此不重合的穿孔，
   // 走顶专线的旧孔多与其他路线共孔，删掉不减孔位。
-  assert.equal(declarations.length, 160, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
+  // 2026-12-06 主卫环境灯开关挪位：声明 160→159、孔位 89→88——strong-light-mbath-switch 不再穿 w_mbath_south，
+  // 其孔 w_mbath_south@2.420,2.603 无他路共用。
+  assert.equal(declarations.length, 159, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
   // 2026-12-03 走线重标校对：上述 w_be_west 穿点由 5.455 移 5.51 后不再与既有孔重合，孔位 72→73。
   // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标后，condensate-master 的新穿点
   // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），
   // 而 12-03 因 w_be_west@5.51 独立成孔的那处随 strong-power-parent-child-guest-west
   // 手写 at 回退与他路同孔，孔位 73→72（声明仍 147）。
-  assert.equal(holes.size, 89, '孔位数变了：同步施工指导文档清点句与 facts 契约');
+  assert.equal(holes.size, 88, '孔位数变了：同步施工指导文档清点句与 facts 契约'); // 2026-12-06 主卫开关挪位 89→88
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

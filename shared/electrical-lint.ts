@@ -325,7 +325,8 @@ export function lintElectricalTopology(
     if (BATH_ROOMS.has(point.room) && SOCKET_TYPES.has(point.type) && !SPLASH_BOX_DECLARATION.test(point.note ?? '')) {
       issue('warning', 'bath_socket_splash_box_undeclared', `Bathroom socket point ${point.id} (room ${point.room}, h=${point.height ?? 'n/a'}) declares no 防溅/防水盒 measure in its note (GB 55038-2025 7.4.5)`, point.id);
     }
-    if (SWITCH_TYPES.has(point.type) && point.neutral === undefined && !NEUTRAL_DECLARATION.test(point.note ?? '')) {
+    // 无线开关（wireless: true）底盒不穿线，零线口径不适用；2026-12-06 主卫浴霸米家无线面板起。
+    if (SWITCH_TYPES.has(point.type) && !point.wireless && point.neutral === undefined && !NEUTRAL_DECLARATION.test(point.note ?? '')) {
       issue('warning', 'switch_neutral_policy_undeclared', `Switch point ${point.id} (${point.type}) declares no neutral policy (no explicit neutral field, note without 零线/中性线/neutral) while config/house.yaml smart_home promises 智能开关零线`, point.id);
     }
   }
