@@ -394,7 +394,7 @@ hard_finish_quote_rounds:
       owner_current_cny: null
       price_type: candidate
       status: pending_quote
-      dedup_rule: 暖白/浅木；必须问清门套、锁具、安装、运输是否全包；厨房三联动推拉门（COST-090-03）不在本项内，仍受 BLK-GAS-DOOR 阻塞
+      dedup_rule: 暖白/浅木；必须问清门套、锁具、安装、运输是否全包；厨房四扇联动推拉门（COST-090-03）不在本项内，仍受 BLK-GAS-DOOR 阻塞
       locked_cny: null
       contract_ref: null
       evidence_path: null
@@ -1500,7 +1500,7 @@ work_packages:
       components:
         - {id: COST-090-01, name: 卧室和书房室内门, description: 门扇门套门锁合页门吸运输安装和密封收边均需写明, quantity_basis: 4樘, planned_cny: null, status: quote_pending}
         - {id: COST-090-02, name: 卫生间门, description: "主卫单扇实心吊轨口袋门（轨道/主卧侧浅套板/门锁/门套/安装/密封收边全包口径待书面报价），客卫防潮玻璃平开门；共2樘，主卫洞口0.79×2.45m，客卫按实测", quantity_basis: 2樘, planned_cny: null, status: quote_pending}
-        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。业主2026-12-03选择口袋门外侧完全开放，不设固定遮挡板；业主最终确认门洞两侧不加门套或封边。口袋门顶轨、洞口上框和过梁藏入吊顶，正常视角不单独渲染；生活阳台门上框与过梁同步隐藏，两侧门框保留。洞口实测2794×2555mm（2026-11-27业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积7.14㎡；E号门窗¥568/㎡单价未核实出处，须书面报价后重核，价格待复核；旧锚¥5,214.24（按旧洞口3.6×2.55m=9.18㎡算）已作废，不得再用", quantity_basis: 1组, planned_cny: null, status: gas_requirement_pending}
+        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。业主2026-12-03选择口袋门外侧完全开放，不设固定遮挡板；业主最终确认门洞两侧不加门套或封边。口袋门顶轨、洞口上框和过梁藏入吊顶，正常视角不单独渲染；生活阳台门上框与过梁同步隐藏，两侧门框保留。洞口实测2794×2555mm（2026-11-27业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积7.14㎡；E号门窗线上单价旧口径已于2026-12-06收口：原¥568/㎡与按它算出的锚作废（两轮电商核实9页均无此价，该经济款页面无联动选项且规格表写地轨）；线上同门型（四联动吊轨、单层透明、非目标配置）展示价只记参考带，不是报价也不是锚，未含超白长虹8mm、哑光黑、暗拉手与洞口2555高的定制加价，数字与证据见schedule/procurement.md采购组06；锚价待建材市场书面报价；旧锚¥5,214.24（按旧洞口3.6×2.55m=9.18㎡算）同样作废，不得再用。规格定稿：四扇联动吊轨、轨道盒高度不超过50mm、门扇带以墙中线定位且带宽不超过235mm、钢构件受力基层、超白长虹单层8mm钢化带3C且瓦楞面朝餐厅、嵌入式暗拉手；14项问店清单见schedule/procurement.md采购组06", quantity_basis: 1组, planned_cny: null, status: gas_requirement_pending}
         - {id: COST-090-04, name: 门洞修正和额外基层, description: 只有复尺发现确需处理时才发生，须先报价确认, quantity_basis: 待复尺, planned_cny: null, status: site_measurement_pending}
     duration_workdays: {min: 3, max: 5}
     dependencies: [PKG-060, PKG-080]
@@ -2647,6 +2647,41 @@ audit_log:
         - schedule/phase-scope.yaml
         - schedule/phase-1/control.yaml
         - docs/design-iterations/kitchen-renovation-implementation-20261204/round.yaml
+    - id: DEC-LOG-20261206-KITCHEN-DOOR-SPEC
+      recorded_at: '2026-12-06'
+      owner: 业主
+      authority: "2026-12-06 业主：门跑建材市场，线上只收口口径；其余按室内设计行业做法先定"
+      scope: "定采购组 06 的厨房四联动门规格与问店清单，收口供应商与价格文字；不动洞口、墙、门扇对象、家具、点位、包 targets 与预算金额"
+      status: frozen
+      implementation_status: implemented_uncommitted
+      decisions:
+        - id: four-panel-spec-frozen
+          statement: "四扇联动吊轨推拉门规格按行业做法定稿：轨道盒高度不超过 50mm，宽、高、长与相对墙中线的定位在吊顶施工前书面到手；门扇带以墙中线定位、带宽不超过 235mm；钢构件受力基层；超白长虹单层 8mm 钢化带 3C 且瓦楞面朝餐厅；嵌入式暗拉手；双向阻尼标配；上防摆轮与防跳轨必备。"
+        - id: online-price-anchor-retired
+          statement: "原厨房门锚（线上 ¥568/㎡ 及按它算出的算术锚）作废（2026-12-06 两轮电商核实 9 页均无此价，经济款页面无联动选项且规格表写地轨）；线上同门型展示价只记参考带，不选线上首选、不填新锚，数字与证据见 schedule/procurement.md 采购组06；锚价待建材市场书面报价。"
+        - id: model-stack-position-deferred
+          statement: "pocket_door_run 开态叠收栈仍按现行公式渲染（整体西移 5cm 画进西侧门框）；暂不改模型，等门店深化图给出轨道盒尺寸与叠收总宽后一次改准。"
+      supersedes:
+        - "schedule/procurement.md 采购组 06 的「由西墙电器柜柜背遮挡」与「预埋方钢或木工板」口径（电器柜已于 2026-12-04 改矮柜，外侧开放为 2026-12-03 终裁）。"
+        - "config/house.yaml design_rationale 与 PKG-090 dedup_rule 的「三联动」旧称。"
+        - "config/materials.yaml sliding_door_glass_01 的「由 E号门窗供货、安装全包」注（页面未写安装，供应商未锁定）。"
+      accepted_risks:
+        - id: model-stack-tuck
+          statement: "模型图上叠收栈比实物少凸约 7–15cm（估算），表现为与冰箱正面齐平；无门禁或通行结论依赖该 5cm。"
+          owner: 业主
+          trigger: 门店深化图给出轨道盒尺寸与叠收总宽
+          reverses_if: "深化图到手后由 AI 会话把叠收栈改为贴门框起算并写入实际叠收总宽；在此之前不得据模型图定冰箱对齐。"
+        - id: package-090-shortfall
+          statement: "厨房门锚未填，包缺口按线上参考带明显大于原记，且未含卫生间门与定制加价；算术见 schedule/procurement.md 采购组06，待门店报价后重算。"
+          owner: 业主
+          trigger: 建材市场书面报价回来
+          reverses_if: "书面价进仓后重填锚价、重算包缺口，由业主裁定 funding。"
+      synced_files:
+        - schedule/procurement.md
+        - schedule/phase-1/control.yaml
+        - config/house.yaml
+        - config/materials.yaml
+      monetary_values_changed: false
   record_schema:
     required: [id, package_id, check_id, status, checked_at, checked_by, evidence, check_spec_sha256, project_data_sha256]
     status_values: [pending, passed, failed, not_applicable]
