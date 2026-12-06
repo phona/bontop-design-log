@@ -26,6 +26,7 @@ brief:
       - 2026-12-06 追加（业主）：落地时补的 7 条开关/灯位支线同意保留。
       - 2026-12-06 追加（业主委托、AI 决定）：主卫环境灯开关挪到主卧一侧 d_mbath 门洞西侧（把手侧），高度 1.3；浴霸墙面控制为米家无线面板，与环境灯开关并排（模块中心距 0.10m）。
       - 2026-12-06 偏离业主口头「走地」并报备：该面板的回线只能从上飘窗台体里下来，供电顺同一根管；走地要多绕约 8.1m。业主可否决。
+      - 2026-12-06 追加（业主）：客卫浴霸不加墙面面板；设计原则——遵守奥卡姆剃刀法则，如无必要勿增实体。
   priority:
     - 在新基线上复现设计，保持 fail-closed：走地路线 0 error，定位失败不降级交付。
     - 新基线新增的点位不得留「有点位、无走线」的缺口。
@@ -44,7 +45,8 @@ brief:
     - 垫层厚度、物业是否允许地面开槽、厨房水管/排水立管让距、飘窗空腔可否穿管。
     - sock_master_projector 地插去留、sock_living_robot 已退役点位删除、电箱面板朝向/底高实测。
     - （已结 2026-12-06）落地时替业主补的 7 条开关/灯位支线：业主同意；主卫开关段随开关挪位重画（见 open_items OI-WF-08）。
-    - 主卫浴霸无线米家面板的型号、网关与执行模块未调研（OI-WF-09）；上飘窗台体可否走管（OI-WF-10）；客卫浴霸是否同样加墙面面板未定（OI-WF-11）。
+    - 主卫浴霸无线米家面板的型号、网关与执行模块未调研（OI-WF-09）；上飘窗台体可否走管（OI-WF-10）；客卫浴霸不加墙面面板（业主 2026-12-06 裁定，OI-WF-11 已结）。
+    - 主卫浴霸无线面板与米家智能开关走蓝牙 Mesh，依赖家里有蓝牙 Mesh 网关（多模网关或带该功能的小爱音箱/中控屏）；业主问明这个前提后，对「开关段未走地、浴霸无线面板」两处报备的答复待回（OI-WF-09）。
 datum:
   coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
   floor_band_y: 0.02
@@ -85,6 +87,7 @@ fact_table:
     - 「可以了，拉一下代码」（2026-12-06，同意在新基线落地）
     - 「1. 同意，要加的，本来就需要新的灯控…2. 主卫的话，你帮我决策一下吧…3. 可以。不过优先走地面，应该不涉及走梁体」（2026-12-06，对落地报告的三点回复）
     - 「可以，就是主卫西侧的墙体去搞，走地。浴霸要墙面，会接米家智能」（2026-12-06，对主卫开关方案点头）
+    - 「1. 做智能家居是要一个智能网关的吗？ 2. 不用，遵守奥卡姆剃刀法则，如无必要勿增实体 3. 可以」（2026-12-06，对追改汇报的回复：客卫浴霸不加；两处报备先问网关前提，未明确表态）
 objects:
   - id: scripts/design/wiring-floor
     change: "D0 工具入库；规格头注替换改为与基线无关的占位符；新增 export-penetration-pins.ts（从 config 导出穿墙派生/手写钉值表）；hand-spec 增 7 条开关/灯位支线并重写厨房开关段；point-spec 增 switch_mbath_ambient face_offset -0.06→-0.03。2026-12-06 追改：apply.py 新增 overrides.blocker_set 与 new_points.spec.extra / blocker 三个能力；point-spec 把 switch_mbath_ambient 的 face_offset 覆盖换成挪位并新增 switch_mbath_batheheater；hand-spec 重写 strong-light-mbath-switch。复现链基线仍是 6a69e1ef。"
@@ -242,7 +245,7 @@ open_items:
     trigger: 已结（2026-12-06）
     reversal: 业主若改口否决某一条，改 scripts/design/wiring-floor/hand-spec.yaml 后重跑复现链。
   - id: OI-WF-09
-    subject: 主卫浴霸无线米家面板 switch_mbath_batheheater 的选型未调研：无线开关、网关与装在浴霸吊顶接线盒的执行模块（风暖 2750W，单台峰值约 2.82kW）的型号、额定与防护等级均未核验
+    subject: 主卫浴霸无线米家面板 switch_mbath_batheheater 的选型未调研：无线开关、网关与装在浴霸吊顶接线盒的执行模块（风暖 2750W，单台峰值约 2.82kW）的型号、额定与防护等级均未核验；无线面板与米家智能开关走蓝牙 Mesh，家里要有蓝牙 Mesh 网关（多模网关，或带该功能的小爱音箱/中控屏——不是所有音箱型号都有；Wi-Fi 类设备不需要），仓内已留网关位；业主问明该前提后对两处报备的答复待回
     owner: 业主 + 商家
     trigger: 浴霸与米家开关下单前
     reversal: 选定有线零火版或找不到额定匹配的执行模块时，面板改放主卫内东墙浴室柜北端旁（可竖直下引到吊顶空腔），本点作废并重画走线。
@@ -252,10 +255,10 @@ open_items:
     trigger: 水电交底前现场确认台体是实体还是空腔
     reversal: 台体不可走管时，开关改米家无线开关（执行模块放主卧北条带吊顶检修口），飘窗灯走线随 bay-window-lighting 轮另行处置。
   - id: OI-WF-11
-    subject: 客卫浴霸（sock_gbath_batheheater）同样没有墙面控制点位，业主「浴霸要墙面，会接米家智能」是否也适用未确认
+    subject: （2026-12-06 业主裁定不加，已结）客卫浴霸（sock_gbath_batheheater）不设墙面控制点位——「不用，遵守奥卡姆剃刀法则，如无必要勿增实体」
     owner: 业主
-    trigger: 水电点位冻结前
-    reversal: 业主确认后按同一口径加无线面板点（位置另行出方案），或不加。
+    trigger: 已结（2026-12-06）
+    reversal: 业主改口要加时再出位置方案，按同一口径加无线面板点。
 implementation:
   status: landed_on_feature_branch
   branch: feat/reanchor-geometry（设计档在 feat/wiring-floor-design @ b2756d1d）
