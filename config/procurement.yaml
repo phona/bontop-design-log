@@ -99,13 +99,13 @@ materials:
     notes: ["橱柜复尺前给开孔尺寸"]
 
   - id: sanitary_toilet_01
-    name: "虹吸式马桶"
+    name: "惠达马桶 1021"
     room: null
     category: sanitary
-    current_stage: selection
+    current_stage: purchased
     waste_rate: 1
     unit: count
-    notes: ["2个卫生间，主卫预留智能盖插座"]
+    notes: ["2026-12-06 销售单尚达建材 No.0005819 实付：惠达 1021 ¥1,999/台×2=¥3,998", "取代九牧智能 ZS690P ¥2,413.15/台×2=¥4,826 主选（含自动翻盖刚需及三问，随主选作废）；坑距/送装/质保待补", "2个卫生间，主卫预留智能盖插座"]
 
   - id: sanitary_shower_01
     name: "淋浴花洒套装"
@@ -325,13 +325,13 @@ materials:
     unit: 台
     notes: ["P0补录，到店确认型号价格"]
   - id: shower_enclosure_01
-    name: "淋浴房玻璃隔断"
+    name: "淋浴隔断（精度 SY20）"
     room: bathroom
     category: 卫浴设备
-    current_stage: selection
+    current_stage: purchased
     waste_rate: 1
     unit: 套
-    notes: ["P0补录，到店确认型号价格"]
+    notes: ["2026-12-06 销售单尚达建材 No.0005819 实付：精度 SY20，拉丝不锈钢，8mm，1套，2.8㎡×¥1,180/㎡=¥3,304；口头 ¥3,300 一版以单据为准作废", "取代固定淋浴玻璃屏 2 处 ¥1,800 估价；两卫合计口径，归 PKG-100 / COST-100-05，家电池不计"]
   - id: floor_pbr_tile_612
     name: "600x1200木纹砖·步步高错缝（历史基线，2026-10-12 起不再是选型基准）"
     room: null
@@ -341,13 +341,21 @@ materials:
     unit: 片
     notes: ["DEC-041 上轮全屋地面基线（入户花园开发商已铺不计）；2026-10-12 业主改定 KT 200×1200 为当前选型基准，本条降为：(a) DEC-040 历史与渲染追溯；(b) 预算超支时回退大砖的备选。data/current-scheme.json 的 floor.default 已切走。价格三数互不相容（price_per_unit=75 vs price_source「65/片≈102元/㎡」），从未取得马可波罗/快环门店报价单，禁止用作对比分母，详见 config/materials.yaml 该条目 price_status"]
   - id: floor_tile_kt_200x1200_01
-    name: "KT 200x1200木纹长条砖（当前选型基准 2026-10-12）"
+    name: "KT 200x1200木纹长条砖（历史选型基准，2026-12-06 被 KT 1000×600 实付取代）"
     room: null
     category: 地砖
     current_stage: selection
     waste_rate: 1.08
     unit: 片
-    notes: ["2026-10-12 业主定为当前选型基准（可推翻的工作基准，不是终选；出现更优方案须按 AGENTS.md 决策铁律第 2 条显式废止并登记新基准——落点四选一：对象 intent / 报价卡或 control.yaml 合同块 / 门禁断言 / schedule/phase-*/control.yaml 的 audit_log，须带 owner 与触发条件），推翻 DEC-2026-08-21-040；data/current-scheme.json 的 floor.default 已切到本条。业主上传2026-10-06手写报价：516片×29元=14,964元。SKU/花色/箱规与全安装费用待核；carton_size unknown 前不能按 516 片下单；报价单分房墙砖量与模型不符（主卫超约25%、客卫超约14%、厨房少约5.52㎡），选 KT 须重算墙砖量。同口径落地价与美缝缝长模型见 config/tile-comparison.yaml"]
+    notes: ["2026-12-06 业主报实付 KT 1000×600 约 ¥19,000，本条自此不再是选型基准，仅留历史注记（手写报价 516片×29元=14,964元，非成交价）；新条目 floor_tile_kt_1000x600_01。2026-10-12 业主定为当前选型基准（可推翻的工作基准，不是终选；出现更优方案须按 AGENTS.md 决策铁律第 2 条显式废止并登记新基准——落点四选一：对象 intent / 报价卡或 control.yaml 合同块 / 门禁断言 / schedule/phase-*/control.yaml 的 audit_log，须带 owner 与触发条件），推翻 DEC-2026-08-21-040；data/current-scheme.json 的 floor.default 已切到本条。业主上传2026-10-06手写报价：516片×29元=14,964元。SKU/花色/箱规与全安装费用待核；carton_size unknown 前不能按 516 片下单；报价单分房墙砖量与模型不符（主卫超约25%、客卫超约14%、厨房少约5.52㎡），选 KT 须重算墙砖量。同口径落地价与美缝缝长模型见 config/tile-comparison.yaml"]
+  - id: floor_tile_kt_1000x600_01
+    name: "KT 1000x600大砖（2026-12-06 实付）"
+    room: null
+    category: 地砖
+    current_stage: purchased
+    waste_rate: 1.08
+    unit: 片
+    notes: ["2026-12-06 业主报实付：KT 1000×600 大砖约 ¥19,000 全包口径；单价/片数待补，¥19,000 为整批价，不按片推导", "取代 KT 200×1200 选型基准（手写报价 516片×29元=14,964元，非成交价）；旧条目留历史注记"]
   - id: floor_tile_jyt_900x150_01
     name: "金意陶约900x150木纹长条砖（比较候选）"
     room: null
