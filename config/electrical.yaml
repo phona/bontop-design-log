@@ -1597,16 +1597,16 @@
   height: 2.070
   temp: 4000
   beam_angle_deg: 24
-  recessed: true
+  recessed: false
   driver_service: { location: fixture_base, access: "飘窗底面可拆灯具底座", replaceable_from_below: true, min_service_clearance_m: 0.30 }
-  note: "主卫干区环境灯 1/3：北 bay 西/中段，4000K、Ra≥95、5–7W、光束角硬限制 24°；西移避让东侧马桶与镜柜，独立于浴霸回路。开孔、湿区等级与驱动检修 site_pending。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "主卫干区环境灯 1/3：北 bay 西/中段，4000K、Ra≥95、5–7W、光束角硬限制 24°；西移避让东侧马桶与镜柜，独立于浴霸回路。开孔、湿区等级与驱动检修 site_pending；2026-12-07 业主裁定（筒灯在上飘窗处一律明装，暗装有风险）：由嵌入式改明装，不再在飘窗底板开孔，前述「开孔」前提与「开孔不可行」反转条件作废，改为现场核底板平整度与明装固定点；灯位、h=2.07、回路不变。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: site_measurement
     owner: ["业主", "电工", "商家"]
-    trigger: "主卫 bay 复尺、湿区分区与吊顶净距复核"
-    reverses_if: "点位落入湿区、开孔不可行或镜面眩光时，改干区明装或移位"
-    rationale: "独立干区环境灯已定，最终开孔与防护等级待现场/SKU核验"
+    trigger: "主卫 bay 复尺、湿区分区与吊顶净距复核，水电交底前现场核底板平整度与明装固定点"
+    reverses_if: "点位落入湿区、底板不平或固定点冲突时，用明装支架微调灯位或移位；镜面眩光时换深防眩款"
+    rationale: "独立干区环境灯已定且 2026-12-07 业主裁定明装，不再开孔；防护等级、底板平整度与固定点待现场/SKU核验"
 - id: light_mbath_bay_west
   room: master_bath
   type: downlight
@@ -1637,16 +1637,16 @@
   height: 2.070
   temp: 4000
   beam_angle_deg: 24
-  recessed: true
+  recessed: false
   driver_service: { location: fixture_base, access: "飘窗底面可拆灯具底座", replaceable_from_below: true, min_service_clearance_m: 0.30 }
-  note: "主卫西北飘窗转角晾晒区补光 3/3：4000K、Ra≥95、5–7W、24° 光束，服务业主计划的角落晾晒区；与另外两盏干区灯同组独立控制，避开玻璃反光与湿区。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "主卫西北飘窗转角晾晒区补光 3/3：4000K、Ra≥95、5–7W、24° 光束，服务业主计划的角落晾晒区；与另外两盏干区灯同组独立控制，避开玻璃反光与湿区；2026-12-07 业主裁定（筒灯在上飘窗处一律明装，暗装有风险）：由嵌入式改明装，不再在飘窗底板开孔，前述「开孔」前提与「开孔不可行」反转条件作废，改为现场核底板平整度与明装固定点；灯位、h=2.07、回路不变。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: site_measurement
     owner: ["业主", "电工", "商家"]
     trigger: "主卫西北转角复尺与晾晒架方案冻结"
-    reverses_if: "晾晒架、窗扇或开孔条件冲突时，调整灯位或改超薄明装"
-    rationale: "转角晾晒区补光已获业主确认，灯位需随晾晒架与复尺终核"
+    reverses_if: "晾晒架、窗扇或明装固定点冲突时，调整灯位或换超薄明装款"
+    rationale: "转角晾晒区补光已获业主确认且 2026-12-07 业主裁定明装，灯位需随晾晒架与复尺终核"
 - id: sock_master_projector
   room: master_bedroom
   type: floor_socket
