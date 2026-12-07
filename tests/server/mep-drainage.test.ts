@@ -395,7 +395,7 @@ test('C2：客卫立管双轴移动（x +0.10 / z −0.10），两条立管支�
     }
     const vanity = JSON.parse(moved['drain-gbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.27698) <= 1e-9
+    assert.ok(Math.abs(vanityTerminal.x - (7.38 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - 0.27713) <= 1e-9 // 2026-12-07 墙排随浴室柜轴线南移 0.015，起点标高随之 0.27698→0.27713
       && Math.abs(vanityTerminal.z - (1.48 + dz)) <= 1e-9,
       `drain-gbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
     for (const id of DRAIN_IDS.filter((item) => !followers.includes(item) && item !== 'drain-gbath-vanity-to-riser')) {

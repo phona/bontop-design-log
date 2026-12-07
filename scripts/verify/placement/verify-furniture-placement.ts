@@ -23,7 +23,7 @@ interface Aabb {
 }
 
 type WallSide = 'north' | 'south' | 'east' | 'west';
-type PlacedItem = { type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
+type PlacedItem = { id?: string; type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
 
 // 支撑检查见 shared/furniture-support.ts（纯函数，测试在
 // tests/server/furniture-support.test.ts）；本文件只负责把建模包络传进去。
@@ -139,6 +139,22 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
 
 function isStackedPair(a: string, b: string): boolean {
   return STACKED_PAIRS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+}
+
+/** 只豁免客卫这一对稳定对象，且镜柜底必须高于马桶顶；主卫同 type 组合不继承豁免。 */
+function isGuestBathToiletMirrorStackedPair(
+  a: PlacedItem,
+  b: PlacedItem,
+  platforms: ReadonlyMap<string, { height?: number }>,
+  hosts: ReadonlyMap<string, PlacedItem>,
+): boolean {
+  if (a.roomId !== 'guest_bath' || b.roomId !== 'guest_bath') return false;
+  const toilet = a.id === 'gbath.toilet' ? a : b.id === 'gbath.toilet' ? b : undefined;
+  const mirror = a.id === 'gbath.mirror_cabinet' ? a : b.id === 'gbath.mirror_cabinet' ? b : undefined;
+  if (!toilet || !mirror) return false;
+  const toiletBounds = worldBuiltBounds(toilet, platforms, hosts);
+  const mirrorBounds = worldBuiltBounds(mirror, platforms, hosts);
+  return toiletBounds !== null && mirrorBounds !== null && mirrorBounds.bottom >= toiletBounds.top + EPS;
 }
 
 function isMasterBedroomEastWallStackedPair(a: PlacedItem, b: PlacedItem): boolean {
@@ -374,7 +390,9 @@ function main(): void {
       for (const other of placedBoxes) {
         const currentItem = { ...item, roomId };
         const otherItem = { ...other.item, roomId };
-        if (intersects(box, other.box) && !isStackedPair(item.type, other.item.type) && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        const stacked = isStackedPair(item.type, other.item.type)
+          || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts);
+        if (intersects(box, other.box) && !stacked && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }

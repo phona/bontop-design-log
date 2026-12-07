@@ -1083,27 +1083,49 @@ export interface PipeBoxWallAnchor {
 }
 
 /**
- * 包管盒壁龛子声明（2026-12-07 居中版）：北边贴包管南面，南边取花洒冷热水口中点
- * 再偏移 -0.075m。深度、前脸齐平与工程状态都随宿主包管盒，不设第二份 id/depth/status。
+ * 壁龛沿墙一条边的参照：宿主包管自身的南面（host = 包管 id）、花洒冷热水口中点
+ * （host = 热水/混水口点位 id）或三联动门线与壁龛宿主墙的交点（host = 门元素 id）。
+ * 沿位 = 参照沿位 + offset；同类参照南北两边只能出现一次。
+ */
+export interface PipeBoxNicheEdgeRef {
+  host: string;
+  edge: 'south' | 'cold_hot_midpoint' | 'rail_center' | 'door_line';
+  offset: number;
+}
+
+/**
+ * 包管盒壁龛子声明（2026-12-07）：南北两边各挂一个参照（见 PipeBoxNicheEdgeRef），
+ * 净宽由两条边的沿位差派生。深度、前脸齐平与工程状态都随宿主包管盒，
+ * 不设第二份 id/depth/status。
  */
 export interface PipeBoxNicheDeclaration {
   wall: string;
   wall_side: WallSide;
   along: {
-    north: { host: string; edge: 'south'; offset: number };
-    south: { host: string; edge: 'cold_hot_midpoint'; offset: number };
+    north: PipeBoxNicheEdgeRef;
+    south: PipeBoxNicheEdgeRef;
   };
   bottom: number;
   height: number;
   layers: 1 | 2;
+  /** 两层时的隔板厚（米）；两层净高各 = (height − shelf_thickness) / 2。单层不得声明。 */
+  shelf_thickness?: number;
   note?: string;
 }
 
-/** 花洒接口真正需要机器断言的三个包络数；杆/开关中心均由冷热水口中点派生。 */
+/**
+ * 花洒接口需要机器断言的包络：开关宽/顶面、杆宽、手持花洒停侧与自杆中心伸出的最大包络。
+ * 杆/开关中心均由冷热水口中点派生。
+ */
 export interface ShowerInterface {
   valve_max_width: number;
   valve_top_max: number;
   rail_max_width: number;
+  /** 手持花洒停靠侧（罗盘方向）：包络自杆中心向这一侧伸出 handset_reach_max。 */
+  handset_side: WallSide;
+  handset_reach_max: number;
+  /** 升降杆中心相对冷热水口中点的沿位偏移（米，带号：正值=沿位增大方向）。开关以水口居中，杆可以不居中。 */
+  rail_offset: number;
 }
 
 export type SceneElement =

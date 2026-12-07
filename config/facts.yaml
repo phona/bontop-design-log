@@ -611,15 +611,17 @@ facts:
   # 声明 171→160、孔位 72→89（垫层内门洞地面过线与隔墙脚穿孔彼此不重合；走顶专线旧孔多共孔，删掉不减孔位）。
   # 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引、不再穿 w_mbath_south，
   # 声明 160→159、孔位 89→88；114 条无 at 可派生 + 45 条保留手写 at。
+  # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的
+  # w_gbath_east@7.401,2.150 同孔，声明仍 159、孔位 88→89；B 版中间态 z1.965 不作为最终沿革基线。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 88 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 89 个不同孔位**"
     unit: 条
-    as_of: 2026-12-06
+    as_of: 2026-12-07
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*159 条声明、落在 88 个不同孔位\*\*'
+        extract: '合计 \*\*159 条声明、落在 89 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1923,14 +1925,14 @@ contracts:
       - { label: '声明实算（shared/masonry-takeoff.ts pipe_box.niche 个数）', value: 'dataset:budget.masonry.nicheCount' }
       - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_count' }
 
-  # ①d-3 壁龛人工价：生效卡单层价 × takeoff 单层个数 == control.yaml COST-060-05 登记。
-  #     双层声明由 nicheCosts fail-closed；本条不预埋 double_price。
+  # ①d-3 壁龛人工价：生效卡单层价 × 单层个数 + 双层价 × 双层个数 == control.yaml COST-060-05 登记。
+  #     2026-12-07 起双层价从卡备注结构化读取（费率卡照片：单层 250 / 双层 400 元/个）。
   - id: c.masonry_niche_labor_parity
     kind: quantity_parity
     unit: 元
     tolerance: 1
     compare:
-      - { label: '卡价实算（生效卡 extras「壁龛」单层价 × takeoff 单层个数）', value: 'dataset:budget.masonry.nicheLaborCny' }
+      - { label: '卡价实算（生效卡 extras「壁龛」单层/双层价 × takeoff 单层/双层个数）', value: 'dataset:budget.masonry.nicheLaborCny' }
       - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_labor_cny' }
 
   # ①e 包管板材与砂浆主材价：生效卡 domain 登记价 × takeoff 量 == control.yaml COST-060-09 登记。

@@ -5,7 +5,7 @@ import { wallSourceSegments } from '../wall-segments.js';
 import { sourceWallIdOf } from '../package-scope.js';
 import { createLineMesh, setSceneObjectMetadata } from '../three-scene-geometry.js';
 import type { PointWall } from '../point-placement.js';
-import { pipeBoxNicheGeometry, pipeBoxWallGeometry, type ShowerNichePlumbingPoint } from './PipeBoxNicheGeometry.js';
+import { pipeBoxNicheGeometry, pipeBoxWallGeometry, type MultiPanelSlidingDoorRunElement, type ShowerNichePlumbingPoint } from './PipeBoxNicheGeometry.js';
 
 /** 拆改检视层的动作语义：拆除、改造/找平、新砌。 */
 export type RenovationAction = 'demolish' | 'modify' | 'new';
@@ -294,17 +294,32 @@ export function buildRenovationInspectionOverlays(options: {
           targetId: `${target.id}:niche`,
         };
         if (!options.pointWalls || !options.plumbing) {
-          missing.push(`${nicheSpec.id}: 缺少 pointWalls 或花洒冷热水口，无法解算壁龛南边`);
+          missing.push(`${nicheSpec.id}: 缺少 pointWalls 或花洒冷热水口，无法解算壁龛沿墙边`);
           continue;
         }
         try {
-          const geometry = pipeBoxNicheGeometry(target, options.plumbing, options.pointWalls);
+          const geometry = pipeBoxNicheGeometry(
+            target,
+            options.plumbing,
+            options.pointWalls,
+            options.elements.filter((candidate): candidate is MultiPanelSlidingDoorRunElement => candidate.type === 'multi_panel_sliding_door_run'),
+          );
           const nicheMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.height, geometry.depth), nicheSpec);
           nicheMesh.position.set(geometry.center.x, geometry.bottom + geometry.height / 2, geometry.center.z);
           nicheMesh.rotation.y = geometry.rotationY;
           nicheMesh.userData.hostObjectId = target.id;
           options.root.add(nicheMesh);
           counts.modify++;
+          // 两层壁龛加一块隔板幽灵板，让「两层」在检视层里读得出来；隔板厚是声明值，不 infer。
+          if (geometry.shelfThickness !== null) {
+            const shelfY = geometry.bottom + geometry.layerHeights[0] + geometry.shelfThickness / 2;
+            const shelfMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.shelfThickness, geometry.depth), nicheSpec);
+            shelfMesh.name = `${nicheSpec.id}:shelf`;
+            shelfMesh.position.set(geometry.center.x, shelfY, geometry.center.z);
+            shelfMesh.rotation.y = geometry.rotationY;
+            shelfMesh.userData.hostObjectId = target.id;
+            options.root.add(shelfMesh);
+          }
         } catch (error) {
           missing.push(`${nicheSpec.id}: ${error instanceof Error ? error.message : String(error)}`);
         }

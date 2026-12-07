@@ -14,7 +14,7 @@ import * as path from 'node:path';
 import { isWallSuppressed } from '../shared/suppression.js';
 import { deriveSkirtingRegions } from '../shared/skirting-derivation.js';
 import { ComponentBlockerSchema, multiPanelSlidingDoorBlockerRequired, pipeBoxBlockerRequired } from '../shared/project-render-facts-schema.js';
-import { NICHE_BOTTOM_MIN, NICHE_BOX_MAX_WIDTH } from '../shared/render/PipeBoxNicheGeometry.js';
+import { NICHE_BOTTOM_MIN } from '../shared/render/PipeBoxNicheGeometry.js';
 import type { BaySillSegment, BaySillWallReference, SceneElement, WallSegment, CurtainPoint, WallPaintBand, WallTileBand } from '../shared/types.js';
 
 const PointSchema = z.object({ x: z.number(), z: z.number() }).strict();
@@ -382,32 +382,41 @@ const CurtainSchema = z
     message: 'Must specify points, wall, or walls',
   });
 
-// 包管盒壁龛（2026-12-07 居中版）：不是平级 SceneElement，位置/深度/状态全随宿主包管。
-// 北边只认包管南面，南边只认花洒冷热水口中点 -0.075；禁写独立 id/x/z/depth/status。
+// 包管盒壁龛（2026-12-07）：不是平级 SceneElement，位置/深度/状态全随宿主包管。
+// 南北两边各挂一个参照（包管南面 / 花洒冷热水口中点 / 三联动门线），净宽由沿位差派生；
+// 宿主是否存在、杆区/开关/门框净空由 resolver + spatial verifier 执法。
+// 禁写独立 id/x/z/depth/status。
+const PipeBoxNicheEdgeRefSchema = z
+  .object({
+    host: z.string().min(1),
+    edge: z.enum(['south', 'cold_hot_midpoint', 'rail_center', 'door_line']),
+    offset: z.number().finite(),
+  })
+  .strict();
+
 const PipeBoxNicheSchema = z
   .object({
     wall: z.string().min(1),
     wall_side: z.enum(['north', 'south', 'east', 'west']),
     along: z
       .object({
-        north: z.object({
-          host: z.string().min(1),
-          edge: z.literal('south'),
-          offset: z.literal(0),
-        }).strict(),
-        south: z.object({
-          host: z.string().min(1),
-          edge: z.literal('cold_hot_midpoint'),
-          offset: z.literal(-0.075),
-        }).strict(),
+        north: PipeBoxNicheEdgeRefSchema,
+        south: PipeBoxNicheEdgeRefSchema,
       })
       .strict(),
     bottom: z.number().finite().nonnegative(),
     height: z.number().finite().positive(),
     layers: z.union([z.literal(1), z.literal(2)]),
+    shelf_thickness: z.number().finite().positive().optional(),
     note: z.string().min(1).optional(),
   })
-  .strict();
+  .strict()
+  .refine((niche) => (niche.layers === 2) === (niche.shelf_thickness !== undefined), {
+    message: 'pipe_box niche layers=2 必须声明 shelf_thickness（隔板厚），单层不得声明',
+  })
+  .refine((niche) => niche.shelf_thickness === undefined || niche.height - niche.shelf_thickness > 0, {
+    message: 'pipe_box niche height 必须大于 shelf_thickness',
+  });
 
 // 包管（pipe_box）：排水立管的贴砖包管盒。masonry-takeoff 的声明源——
 // 盒面贴砖面积进 totalTileSqm（COST-060-08）、条数/板材/砂浆量由
@@ -484,14 +493,11 @@ const PipeBoxSchema = z
   .refine((box) => !box.niche || (box.niche.wall === box.wall && box.niche.wall_side === box.wall_side), {
     message: 'pipe_box niche 的墙与墙侧必须与宿主包管一致',
   })
-  .refine((box) => !box.niche || box.niche.along.north.host === box.id, {
-    message: 'pipe_box niche 北边宿主必须是包管自身，且 edge=south/offset=0',
+  .refine((box) => !box.niche || [box.niche.along.north, box.niche.along.south].every((edge) => edge.edge !== 'south' || edge.host === box.id), {
+    message: 'pipe_box niche edge=south 的宿主必须是包管自身',
   })
   .refine((box) => !box.niche || box.niche.bottom >= NICHE_BOTTOM_MIN, {
     message: `pipe_box niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`,
-  })
-  .refine((box) => !box.niche || box.width <= NICHE_BOX_MAX_WIDTH, {
-    message: `pipe_box niche 硬条件 L≤${NICHE_BOX_MAX_WIDTH.toFixed(2)}：实测包管宽度超限时停止壁龛施工并回报重算`,
   })
   .refine((box) => !box.niche || (box.niche.bottom >= box.bottom && box.niche.bottom + box.niche.height <= box.top), {
     message: 'pipe_box niche 底/顶必须落在宿主包管盒的标高范围内',

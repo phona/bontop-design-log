@@ -22,11 +22,14 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be #rrggbb');
 const nonEmpty = z.string().trim().min(1);
 const WallSideSchema = z.enum(['north', 'south', 'east', 'west']);
 
-/** 花洒接口只收三个机器断言数；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
+/** 花洒接口只收机器断言数：开关宽/顶面、杆宽、手持停侧与伸出包络；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
 export const ShowerInterfaceSchema = z.object({
   valve_max_width: finiteNumber.positive(),
   valve_top_max: finiteNumber.positive(),
   rail_max_width: finiteNumber.positive(),
+  handset_side: WallSideSchema,
+  handset_reach_max: finiteNumber.positive(),
+  rail_offset: z.number().finite(),
 }).strict();
 
 /**

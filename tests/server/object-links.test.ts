@@ -765,7 +765,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验柜体的 vanity_layout：挂该验收的 PKG-050 必须 stale', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const text = readFileSync(housePath, 'utf8');
-    const anchor = 'vanity_layout: { width: 0.69, depth: 0.30,';
+    const anchor = 'vanity_layout: { width: 0.80, depth: 0.30,'; // 2026-12-07 客卫浴室柜加宽 0.69→0.80
     assert.equal(text.split(anchor).length - 1, 1, 'gbath.vanity vanity_layout 锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(housePath, text.replace(anchor, 'vanity_layout: { width: 0.69, depth: 0.31,'));
@@ -800,10 +800,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改洗漱带分界边：挂该复核的 PKG-090 必须 stale', () => {
     const floorZonesPath = join(sandbox, 'config/model/envelope/floor-zones.yaml');
     const text = readFileSync(floorZonesPath, 'utf8');
-    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 6.8930, z: 3.3000 }'; // 2026-12-03 洗漱带随台盆移东墙南段
+    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 6.8930, z: 3.2300 }'; // 2026-12-07 补充口径：洗漱带北界随柜北缘南移到 z3.23
     assert.equal(text.split(anchor).length - 1, 1, 'guest_bath_open_vanity_floor 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.3000', 'z: 3.3500')));
+    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.2300', 'z: 3.2800')));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

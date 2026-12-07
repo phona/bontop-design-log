@@ -2,7 +2,7 @@
 // 覆盖：vanity 挂墙定位 + vanity_layout 声明驱动、断引用/负净宽诊断（页面 + DXF + verify:furniture 三处消费）、
 // FixtureFactory.buildVanity 参数化几何、机器人泊位落厨房北墙地柜缺口。
 // 2026-12-03：南墙东段净跨仅 0.6126m，0.69m 柜侵入东墙约 92mm；台盆/镜柜改挂 w_gbath_east 西脸，
-// along=2.2975、rotation=270，中心 (7.143,3.655)。旧南墙 along=1.29、rotation=180 作废。
+// along=2.2825、rotation=270，中心 (7.143,3.64)。旧南墙 along=1.29、rotation=180 作废。
 // 期望值全部手算写死（算式见各断言旁注释），条目声明从 config/house.yaml 实读。
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
@@ -20,6 +20,8 @@ import {
 import { buildFixture, buildVanity } from '../../shared/render/FixtureFactory.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { buildProjectDxf, DXF_LAYERS } from '../../shared/dxf/project-dxf.js';
+import { resolveLayout } from '../../server/layout-resolver.js';
+import { doorLeaf } from '../../shared/door-swing.js';
 import type { FurnishingItem, FurnishingsYaml, SceneElement, VanityLayoutDecl } from '../../shared/types.js';
 
 // WallLike 带 thickness/line_datum（2026-11-29 阶段 1）：挂墙解算与场景墙盒都按墙声明
@@ -79,21 +81,21 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     // 2026-12-03：南墙东段净跨不足，台盆改挂东墙西脸南段。
     assert.equal(vanity.wall, 'w_gbath_east');
     assert.equal(vanity.wall_side, 'west');
-    closeTo(vanity.along as number, 2.2975);
+    closeTo(vanity.along as number, 2.2825);
     assert.equal(vanity.rotation, 270);
     // 同一数字只留一处：目录 FURNITURE_DIMS 已不存 vanity，外框从声明取。
-    assert.deepEqual(declaredFurnitureDims(vanity), { width: 0.69, depth: 0.30 });
-    assert.deepEqual(furnitureFootprint(vanity), { width: 0.69, depth: 0.30 });
+    assert.deepEqual(declaredFurnitureDims(vanity), { width: 0.80, depth: 0.30 });
+    assert.deepEqual(furnitureFootprint(vanity), { width: 0.80, depth: 0.30 });
     const layout = resolveVanityLayout(vanity.vanity_layout);
     assert.equal(layout.ok, true);
     if (!layout.ok) return;
-    closeTo(layout.layout.drawer_width, 0.19); // 抽屉区宽 = 0.69 − 0.50（剩余尺寸算出，不声明）
-    // 摆位手算：z = 墙段北端 1.3575 + 沿位 2.2975 = 3.655；
+    closeTo(layout.layout.drawer_width, 0.30); // 抽屉区宽 = 0.80 − 0.50（剩余尺寸算出，不声明）
+    // 摆位手算：z = 墙段北端 1.3575 + 沿位 2.2825 = 3.64；
     // x = 东墙西完成面 7.2930（中线 7.4005 − 半墙厚 0.1075）− 柜深 0.30/2 = 7.143。
     const hosts = furnitureHostIndex(guestBathItems());
     const placement = mustResolve(vanity, hosts, GUEST_SEGMENTS);
     closeTo(placement.x, 7.143);
-    closeTo(placement.z, 3.655);
+    closeTo(placement.z, 3.64);
   });
 
   it('移墙后柜体跟随（墙线平移）', () => {
@@ -110,15 +112,15 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
   it('改仓宽后抽屉宽跟随（剩余尺寸重算）', () => {
     const items = guestBathItems();
     const vanity = byId(items, 'gbath.vanity');
-    // 仓区加宽 0.06m（0.50→0.56）：抽屉区 0.69−0.56 = 0.13。
+    // 仓区加宽 0.06m（0.50→0.56）：抽屉区 0.80−0.56 = 0.24。
     const wider = JSON.parse(JSON.stringify(vanity)) as FurnishingItem;
     (wider.vanity_layout as VanityLayoutDecl).robot_bay_width = 0.56;
     const widerLayout = resolveVanityLayout(wider.vanity_layout);
     assert.equal(widerLayout.ok, true);
     if (!widerLayout.ok) return;
-    closeTo(widerLayout.layout.drawer_width, 0.13);
+    closeTo(widerLayout.layout.drawer_width, 0.24);
 
-    // 仓区收窄 0.04m（0.50→0.46，声明净宽同步降到 0.42 以过门禁）：抽屉区 0.69−0.46 = 0.23。
+    // 仓区收窄 0.04m（0.50→0.46，声明净宽同步降到 0.42 以过门禁）：抽屉区 0.80−0.46 = 0.34。
     // （净宽不变时仓区最窄就只能到 0.50——内腔 0.46 是下限。）
     const narrower = JSON.parse(JSON.stringify(vanity)) as FurnishingItem;
     (narrower.vanity_layout as VanityLayoutDecl).robot_bay_width = 0.46;
@@ -126,7 +128,7 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const narrowerLayout = resolveVanityLayout(narrower.vanity_layout);
     assert.equal(narrowerLayout.ok, true);
     if (!narrowerLayout.ok) return;
-    closeTo(narrowerLayout.layout.drawer_width, 0.23);
+    closeTo(narrowerLayout.layout.drawer_width, 0.34);
   });
 
   it('断引用 / 负净宽 / 缺声明 → 返回诊断而不是静默跳过', () => {
@@ -158,7 +160,7 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     // ④ 修复后恢复：换回合法声明即解出原位。
     const fixed = mustResolve(vanity, hosts, GUEST_SEGMENTS);
     closeTo(fixed.x, 7.143);
-    closeTo(fixed.z, 3.655);
+    closeTo(fixed.z, 3.64);
   });
 
   it('机器人泊位落厨房北墙地柜缺口内，不再挂台盆柜', () => {
@@ -217,12 +219,19 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const healthyVanity = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.vanity');
     const healthyMirror = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.mirror_cabinet');
     const healthyTowel = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.towel_set');
-    assert.ok(healthyVanity && healthyMirror && healthyTowel, 'vanity、mirror 与 towel set 都必须进场景');
+    const healthyToilet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'gbath.toilet');
+    assert.ok(healthyVanity && healthyMirror && healthyTowel && healthyToilet, 'vanity、mirror、towel 与 toilet 都必须进场景');
     assert.deepEqual(declaredFurnitureDims(byId(items, 'gbath.towel_set')), { width: 0.45, depth: 0.06 });
     closeTo(healthyVanity!.position.x, 7.143);
-    closeTo(healthyVanity!.position.z, 3.655);
+    closeTo(healthyVanity!.position.z, 3.64);
     closeTo(healthyMirror!.position.x, 7.223);
-    closeTo(healthyMirror!.position.z, 3.655);
+    closeTo(healthyMirror!.position.z, 3.345); // 镜柜 2026-12-07 北扩到马桶上方
+    assert.equal(byId(items, 'gbath.mirror_cabinet').width, 1.39, '镜柜关键宽度必须钉住，不能回退到默认 0.66');
+    healthyMirror!.updateMatrixWorld(true);
+    const mirrorBox = new THREE.Box3().setFromObject(healthyMirror!);
+    closeTo(mirrorBox.min.z, healthyMirror!.position.z - 1.39 / 2, 1e-6);
+    closeTo(mirrorBox.max.z, healthyMirror!.position.z + 1.39 / 2, 1e-6);
+    closeTo(mirrorBox.max.z - mirrorBox.min.z, 1.39, 1e-6);
     // 2026-12-07 毛巾架落干区西墙：沿位 1.5925，rotation=90；配方宽0.45沿墙、深0.06凸出。
     // x = 5.7504 + 0.065 + 0.04 + 0.06/2 = 5.8854；z = 1.3575 + 1.5925 = 2.95。
     closeTo(healthyTowel!.position.x, 5.8854);
@@ -236,8 +245,23 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     closeTo(towelBox.min.z, 2.725, 1e-6);
     closeTo(towelBox.max.z, 3.175, 1e-6);
     closeTo(towelBox.min.x - 5.8154, 0.04, 1e-6); // 背面净距 = wall_clearance
-    closeTo(3.24 - towelBox.max.z, 0.065, 1e-6); // 门扇全开尖端→架南缘
-    closeTo(6.675 - towelBox.max.x, 0.7596, 1e-6); // 架东缘→马桶西缘
+    // 门尖按成品门宽 door_leaf_width=0.8 解算，不能拿洞口宽 0.865 冒充门扇。
+    const layout = resolveLayout(loadYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
+    const doorWall = layout.walls.find((wall) => wall.id === 'w_gbath_south_entry');
+    assert.ok(doorWall);
+    const doorOpening = doorWall.openings?.find((opening) => opening.id === 'd_gbath');
+    assert.ok(doorOpening);
+    const leaf = doorLeaf(doorWall, doorOpening, layout.rooms);
+    assert.ok(leaf);
+    const leafWidth = doorOpening.door_leaf_width ?? doorOpening.width;
+    closeTo(leafWidth, 0.8, 1e-6);
+    const doorTipZ = leaf.hinge.z + leaf.dir.z * leafWidth;
+    closeTo(doorTipZ, 3.2975, 1e-6);
+    closeTo(doorTipZ - towelBox.max.z, 0.1225, 1e-6); // 成品门扇全开尖端→架南缘
+    healthyToilet!.updateMatrixWorld(true);
+    const toiletBox = new THREE.Box3().setFromObject(healthyToilet!);
+    closeTo(toiletBox.min.x, 6.675, 1e-6);
+    closeTo(toiletBox.min.x - towelBox.max.x, 0.7596, 1e-6); // 真实马桶 mesh 西缘→毛巾架东缘
     // 机器人泊位已移出客卫，不在客卫场景里。
     assert.ok(!healthy.index.furnitureMeshes.some((group) => group.userData.objectId === 'gbath.robot_dock'));
 
@@ -265,9 +289,9 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     assert.deepEqual(healthy.errors, []);
     const furnLines = healthy.dxf.split('\n');
     assert.ok(furnLines.some((line) => line.trim() === DXF_LAYERS.FURN[0]), 'A-FURN 图层必须有家具几何');
-    // 家具中心文字坐标（DXF y = −z×1000，fmt 4 位小数）：柜体 (7143.0000, −3655.0000)。
+    // 家具中心文字坐标（DXF y = −z×1000，fmt 4 位小数）：柜体 (7143.0000, −3640.0000)。
     // 组码序列：10=x、20=y（DXF y = −z×1000），fmt 4 位小数。
-    assert.ok(healthy.dxf.includes('10\n7143.0000\n20\n-3655.0000'), '柜体中心文字坐标');
+    assert.ok(healthy.dxf.includes('10\n7143.0000\n20\n-3640.0000'), '柜体中心文字坐标');
     // 机器人泊位已移出客卫，不在客卫 DXF 里（2026-12-03 冻结后宿主是 w_kit_north，中心 (8.42,−0.7815)）。
     assert.ok(!healthy.dxf.includes('10\n7680.5000\n20\n685.0000'), '基站中心不得出现在客卫 DXF');
 
@@ -315,8 +339,8 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     group.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(group);
     // Box3 由矩阵实测得出，容差取 1e-6（消浮点/矩阵合成噪声）。
-    closeTo(box.max.x, 0.345, 1e-6);
-    closeTo(box.min.x, -0.345, 1e-6);
+    closeTo(box.max.x, 0.40, 1e-6);
+    closeTo(box.min.x, -0.40, 1e-6);
     closeTo(box.min.z, -0.19, 1e-6);
     closeTo(box.max.z, 0.17, 1e-6);
     closeTo(box.max.y, 0.87, 1e-6);
@@ -324,19 +348,19 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const countertop = partBox('countertop');
     closeTo(countertop.max.z, 0.15, 1e-6);
     closeTo(countertop.min.z, -0.15, 1e-6);
-    closeTo(countertop.max.x - countertop.min.x, 0.69, 1e-6);
+    closeTo(countertop.max.x - countertop.min.x, 0.80, 1e-6);
     // 仓门按仓净宽 0.46 生成，落在仓区内腔 [xMin+0.02, xMin+0.48]。
     const door = partBox('vanity-robot-bay-door');
     closeTo(door.max.x - door.min.x, 0.46, 1e-6);
-    closeTo(door.min.x, -0.325, 1e-6);
-    closeTo(door.max.x, 0.135, 1e-6);
+    closeTo(door.min.x, -0.38, 1e-6);
+    closeTo(door.max.x, 0.08, 1e-6);
     closeTo(door.min.y, 0.15, 1e-6); // 底缝 0.15m 供机器人进出
     closeTo(door.max.y, 0.75, 1e-6); // 通高到盆底
-    // 抽屉 carcass 收在南端板内侧：宽 0.19−0.02 = 0.17，x[0.155,0.325]。
+    // 抽屉 carcass 收在南端板内侧：2026-12-07 柜宽 0.80 后宽 0.30−0.02 = 0.28，x[0.10,0.38]。
     const carcass = partBox('vanity-drawer-carcass');
-    closeTo(carcass.max.x - carcass.min.x, 0.17, 1e-6);
-    closeTo(carcass.min.x, 0.155, 1e-6);
-    closeTo(carcass.max.x, 0.325, 1e-6);
+    closeTo(carcass.max.x - carcass.min.x, 0.28, 1e-6);
+    closeTo(carcass.min.x, 0.10, 1e-6);
+    closeTo(carcass.max.x, 0.38, 1e-6);
     closeTo(carcass.min.y, 0.03, 1e-6); // 通顶双抽落地槛
 
     // 改仓宽即改几何：仓区 0.56 → 仓门/内腔 0.52、抽屉 carcass 0.13 且整体南移。
@@ -347,8 +371,8 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     const widerDoor = new THREE.Box3().setFromObject(wider.children.find((child) => child.userData.part === 'vanity-robot-bay-door')!);
     closeTo(widerDoor.max.x - widerDoor.min.x, 0.52, 1e-6);
     const widerCarcass = new THREE.Box3().setFromObject(wider.children.find((child) => child.userData.part === 'vanity-drawer-carcass')!);
-    closeTo(widerCarcass.max.x - widerCarcass.min.x, 0.11, 1e-6); // 0.13 − 0.02
-    closeTo(widerCarcass.min.x, 0.215, 1e-6);
-    closeTo(widerCarcass.max.x, 0.325, 1e-6); // 南端仍贴南端板内侧
+    closeTo(widerCarcass.max.x - widerCarcass.min.x, 0.22, 1e-6); // 0.24 − 0.02
+    closeTo(widerCarcass.min.x, 0.16, 1e-6);
+    closeTo(widerCarcass.max.x, 0.38, 1e-6); // 南端仍贴南端板内侧
   });
 });

@@ -87,7 +87,7 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     assert.equal(vanity.z, undefined, 'vanity must not declare absolute z (issue #98 PR-3)');
     assert.equal(vanity.wall, 'w_gbath_east');
     assert.equal(vanity.wall_side, 'west');
-    closeTo(vanity.along as number, 2.2975);
+    closeTo(vanity.along as number, 2.2825); // 2026-12-07 加宽到 0.80：中心 z3.64
     const placement = resolve(vanity);
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'vanity placement must resolve to finite coordinates');
   });
@@ -99,7 +99,7 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     const mirror = guestBathItem('gbath.mirror_cabinet');
     assert.equal(mirror.wall, 'w_gbath_east');
     assert.equal(mirror.wall_side, 'west');
-    closeTo(mirror.along as number, 2.2975);
+    closeTo(mirror.along as number, 1.9875); // 2026-12-07 镜柜加宽到 1.39 通铺到马桶上方：中心 z3.345
     const placement = resolve(mirror);
     assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'mirror placement must resolve to finite coordinates');
   });

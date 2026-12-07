@@ -809,7 +809,7 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 2.0625   # 2026-12-03 随台盆移东墙：轴线 2.2975 减 0.235，双联西位（z=3.42）
+  along: 2.0625   # 2026-12-03 随台盆移东墙：轴线 2.2975 减 0.235，双联西位（z=3.42）；2026-12-07 浴室柜加宽 0.80 后仍在柜上方，未随柜轴线挪 15（挪了会让 strong-power-gbath-vanity-2-branch 出现重叠段）
   type: socket
   height: 1.0
   count: 1
@@ -826,7 +826,7 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 2.5325   # 2026-12-03 随台盆移东墙：轴线 2.2975 加 0.235，双联东位（z=3.89）
+  along: 2.5325   # 2026-12-03 随台盆移东墙：轴线 2.2975 加 0.235，双联东位（z=3.89）；2026-12-07 浴室柜加宽 0.80 后仍在柜上方，未随柜轴线挪 15（同上）
   type: socket
   height: 1.0
   count: 1

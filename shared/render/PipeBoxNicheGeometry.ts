@@ -1,4 +1,4 @@
-import type { SceneElement, ShowerInterface, WallSide } from '../types.js';
+import type { PipeBoxNicheEdgeRef, SceneElement, ShowerInterface, WallSide } from '../types.js';
 import {
   pointPlacementIndex,
   resolvePointPlacementInWalls,
@@ -6,6 +6,7 @@ import {
   type PointPlacementWall,
   type PointWall,
 } from '../point-placement.js';
+import { multiPanelSlidingDoorGeometry } from './MultiPanelSlidingDoorGeometry.js';
 
 export type PipeBoxElement = Extract<SceneElement, { type: 'pipe_box' }>;
 export type ShowerNichePlumbingPoint = PointPlacementInput & {
@@ -59,7 +60,14 @@ export interface PipeBoxNicheGeometry {
   top: number;
   height: number;
   layers: 1 | 2;
-  midpointAlong: number;
+  /** 两层时的隔板厚；单层为 null。 */
+  shelfThickness: number | null;
+  /** 各层净高（自下而上）：两层各 (height − shelf_thickness) / 2。 */
+  layerHeights: number[];
+  /** 花洒冷热水口中点沿位（声明了 cold_hot_midpoint 参照边时），否则 null。 */
+  midpointAlong: number | null;
+  /** 三联动门线与本墙完成面交点的沿位（声明了 door_line 参照边时），否则 null。 */
+  doorLineAlong: number | null;
   center: PlanPoint;
   frontCenter: PlanPoint;
   wallOrigin: PlanPoint;
@@ -68,6 +76,8 @@ export interface PipeBoxNicheGeometry {
   rotationY: number;
   aabb: PlanAabb;
 }
+
+export type MultiPanelSlidingDoorRunElement = Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>;
 
 export interface ShowerInterfaceEnvelope {
   centerAlong: number;
@@ -80,7 +90,6 @@ export interface ShowerInterfaceEnvelope {
 }
 
 const EPS = 1e-6;
-export const NICHE_BOX_MAX_WIDTH = 0.25;
 export const NICHE_BOTTOM_MIN = 1.36;
 
 function isWallArray(walls: ReadonlyMap<string, PointWall> | readonly PointWall[]): walls is readonly PointWall[] {
@@ -230,13 +239,43 @@ export function pipeBoxWallGeometry(
 }
 
 /**
- * 包管壁龛唯一几何解算：北边贴包管南面，南边取冷热水口中点加声明偏移，净宽由两者沿位差派生。
- * L>0.25、关系漂移、墙/墙侧不一致或标高越界全部抛错；不钳位、不缩小壁龛。
+ * 三联动门线与一面墙完成面的交点沿位：取门线两端点里距该墙线更近的那个。
+ * 门线不落到这条墙上（垂直偏差 > 1mm）即抛错，不投影、不钳位。
+ * resolver 与 spatial verifier 共用这一处实现。
+ */
+export class NicheDoorLineOffWallError extends Error {}
+
+export function doorLineAlongOnWall(
+  door: ReturnType<typeof multiPanelSlidingDoorGeometry>,
+  origin: PlanPoint,
+  tangent: PlanPoint,
+  label: string,
+): number {
+  const candidates = [door.start, door.end].map((point) => {
+    const dx = point.x - origin.x;
+    const dz = point.z - origin.z;
+    return {
+      along: dx * tangent.x + dz * tangent.z,
+      perpendicular: Math.abs(dx * -tangent.z + dz * tangent.x),
+    };
+  }).sort((a, b) => a.perpendicular - b.perpendicular);
+  if (candidates[0].perpendicular > 0.001) {
+    throw new NicheDoorLineOffWallError(`${label}: 门线端点不在壁龛宿主墙面上（最近垂直偏差 ${(candidates[0].perpendicular * 1000).toFixed(1)}mm）`);
+  }
+  return candidates[0].along;
+}
+
+/**
+ * 包管壁龛唯一几何解算：南北两边各按声明的参照解沿位（包管南面 / 花洒冷热水口中点 /
+ * 三联动门线），净宽由两者沿位差派生。
+ * L>0.25、宿主缺失、关系漂移、墙/墙侧不一致或标高越界全部抛错；不钳位、不缩小壁龛。
+ * 声明了 door_line 参照边时必须把门元素随 `doors` 传入，否则抛错。
  */
 export function pipeBoxNicheGeometry(
   box: PipeBoxElement,
   plumbing: readonly ShowerNichePlumbingPoint[],
   walls: ReadonlyMap<string, PointWall> | readonly PointWall[],
+  doors: readonly MultiPanelSlidingDoorRunElement[] = [],
 ): PipeBoxNicheGeometry {
   if (!box.niche) throw new Error(`包管 ${box.id}: 未声明 niche，无法解算壁龛`);
   const boxGeometry = pipeBoxWallGeometry(box, walls);
@@ -245,35 +284,60 @@ export function pipeBoxNicheGeometry(
   if (niche.wall !== box.wall || niche.wall_side !== box.wall_side) {
     throw new Error(`包管 ${box.id}: niche 墙/墙侧必须与宿主包管一致`);
   }
-  if (niche.along.north.host !== box.id || niche.along.north.edge !== 'south') {
-    throw new Error(`包管 ${box.id}: niche 北边必须贴包管自身南面（host=自身/edge=south）`);
-  }
-  if (niche.along.south.edge !== 'cold_hot_midpoint') {
-    throw new Error(`包管 ${box.id}: niche 南边必须取冷热水口中点加声明偏移`);
-  }
-  if (box.width > NICHE_BOX_MAX_WIDTH + EPS) {
-    throw new Error(`包管 ${box.id}: L=${box.width.toFixed(3)}m > 0.25m，停止壁龛施工并回报重算`);
-  }
   if (niche.layers !== 1 && niche.layers !== 2) throw new Error(`包管 ${box.id}: niche layers 只能为 1 或 2`);
-  if (niche.bottom < NICHE_BOTTOM_MIN - EPS) throw new Error(`包管 ${box.id}: niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`);
-  const midpoint = resolveShowerColdHotMidpoint(niche.along.south.host, plumbing, walls);
-  if (midpoint.wallId !== niche.wall || midpoint.wallSide !== niche.wall_side) {
-    throw new Error(`包管 ${box.id}: 冷热水口中点与 niche 不在同一墙面`);
+  if ((niche.layers === 2) !== (niche.shelf_thickness !== undefined)) {
+    throw new Error(`包管 ${box.id}: niche layers=2 必须声明 shelf_thickness，单层不得声明`);
   }
-  const alongNorth = boxGeometry.alongEnd + niche.along.north.offset;
-  const alongSouth = midpoint.along + niche.along.south.offset;
+  const shelfThickness = niche.shelf_thickness ?? 0;
+  if (niche.height <= shelfThickness + EPS) throw new Error(`包管 ${box.id}: niche height 必须大于 shelf_thickness`);
+  if (niche.bottom < NICHE_BOTTOM_MIN - EPS) throw new Error(`包管 ${box.id}: niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`);
+  const wallIndex = wallMap(walls);
+  const wall = wallIndex.get(niche.wall);
+  if (!wall) throw new Error(`包管 ${box.id}: niche 宿主墙 "${niche.wall}" 不存在`);
+  const originPoint = resolveWallPoint(wallIndex, niche.wall, niche.wall_side, 0, `包管 ${box.id}:niche 墙段起点`);
+  const origin = { x: originPoint.x, z: originPoint.z };
+  const tangent = tangentAt(wall, 0, `包管 ${box.id}:niche`);
+  // 闭包里赋值，TS 的控制流收窄不跟进，所以用对象持有状态而不是 let 变量。
+  const state: { midpoint: ShowerColdHotMidpoint | null; doorLineAlong: number | null } = { midpoint: null, doorLineAlong: null };
+  const resolveEdge = (side: 'north' | 'south', ref: PipeBoxNicheEdgeRef): number => {
+    const label = `包管 ${box.id}:niche ${side} 边`;
+    if (ref.edge === 'south') {
+      if (ref.host !== box.id) throw new Error(`${label}: edge=south 的宿主必须是包管自身`);
+      return boxGeometry.alongEnd + ref.offset;
+    }
+    if (ref.edge === 'cold_hot_midpoint' || ref.edge === 'rail_center') {
+      const resolved = resolveShowerColdHotMidpoint(ref.host, plumbing, walls);
+      if (resolved.wallId !== niche.wall || resolved.wallSide !== niche.wall_side) {
+        throw new Error(`${label}: 冷热水口中点与 niche 不在同一墙面`);
+      }
+      if (state.midpoint && Math.abs(state.midpoint.along - resolved.along) > EPS) {
+        throw new Error(`${label}: 两条边取到了不同的冷热水口中点（${state.midpoint.along.toFixed(4)} / ${resolved.along.toFixed(4)}）`);
+      }
+      state.midpoint = resolved;
+      if (ref.edge === 'cold_hot_midpoint') return resolved.along + ref.offset;
+      // 杆中心 = 水口中点 + 接口声明的 rail_offset；偏移量由接口校验负责，这里只读。
+      return resolved.along + showerRailOffset(ref.host, plumbing) + ref.offset;
+    }
+    const door = doors.find((candidate) => candidate.id === ref.host);
+    if (!door) throw new Error(`${label}: 宿主三联动门 "${ref.host}" 不存在或未随解算上下文传入`);
+    if (door.room !== box.room) {
+      throw new Error(`${label}: 宿主门 "${ref.host}" 在房间 ${door.room}，不在包管所在房间 ${box.room}`);
+    }
+    const along = doorLineAlongOnWall(multiPanelSlidingDoorGeometry(door, walls), origin, tangent, label);
+    state.doorLineAlong = along;
+    return along + ref.offset;
+  };
+  const alongNorth = resolveEdge('north', niche.along.north);
+  const alongSouth = resolveEdge('south', niche.along.south);
   const width = alongSouth - alongNorth;
   if (width <= EPS) throw new Error(`包管 ${box.id}: niche 净宽必须 > 0`);
   const top = niche.bottom + niche.height;
   if (niche.bottom < box.bottom - EPS || top > box.top + EPS) {
     throw new Error(`包管 ${box.id}: niche 底/顶必须落在包管盒 ${box.bottom.toFixed(3)}–${box.top.toFixed(3)}m 内`);
   }
-  const wallIndex = wallMap(walls);
-  const wall = wallIndex.get(niche.wall)!;
+  const layerHeight = (niche.height - shelfThickness) / niche.layers;
   const centerAlong = (alongNorth + alongSouth) / 2;
   const front = resolveWallPoint(wallIndex, niche.wall, niche.wall_side, centerAlong, `包管 ${box.id}:niche 墙脸中心`);
-  const origin = resolveWallPoint(wallIndex, niche.wall, niche.wall_side, 0, `包管 ${box.id}:niche 墙段起点`);
-  const tangent = tangentAt(wall, centerAlong, `包管 ${box.id}:niche`);
   const depth = box.depth;
   const center = { x: front.x + front.normal.x * depth / 2, z: front.z + front.normal.z * depth / 2 };
   return {
@@ -289,10 +353,13 @@ export function pipeBoxNicheGeometry(
     top,
     height: niche.height,
     layers: niche.layers,
-    midpointAlong: midpoint.along,
+    shelfThickness: niche.layers === 2 ? shelfThickness : null,
+    layerHeights: Array.from({ length: niche.layers }, () => layerHeight),
+    midpointAlong: state.midpoint?.along ?? null,
+    doorLineAlong: state.doorLineAlong,
     center,
     frontCenter: { x: front.x, z: front.z },
-    wallOrigin: { x: origin.x, z: origin.z },
+    wallOrigin: origin,
     tangent,
     normal: front.normal,
     rotationY: rotationForTangent(tangent),
@@ -300,18 +367,28 @@ export function pipeBoxNicheGeometry(
   };
 }
 
-/** 开关与升降杆共用冷热水口中点；这里只展开三个机器包络数。 */
+function showerRailOffset(hostId: string, plumbing: readonly { id: string; interface?: ShowerInterface }[]): number {
+  const host = plumbing.find((point) => point.id === hostId);
+  const offset = host?.interface?.rail_offset;
+  if (offset === undefined || !Number.isFinite(offset)) throw new Error(`花洒 ${hostId}: 缺 interface.rail_offset，无法解算升降杆中心`);
+  return offset;
+}
+
+/** 开关以冷热水口中点居中；升降杆中心 = 中点 + rail_offset。这里展开沿墙包络数（手持停侧要结合墙向，见 spatial verifier）。 */
 export function showerInterfaceEnvelope(midpointAlong: number, value: ShowerInterface): ShowerInterfaceEnvelope {
-  for (const [name, number] of Object.entries(value)) {
+  for (const name of ['valve_max_width', 'valve_top_max', 'rail_max_width'] as const) {
+    const number = value[name];
     if (!Number.isFinite(number) || number <= 0) throw new Error(`花洒接口 ${name} 必须是 > 0 的有限数`);
   }
+  if (!Number.isFinite(value.rail_offset)) throw new Error('花洒接口 rail_offset 必须是有限数');
+  const railCenter = midpointAlong + value.rail_offset;
   return {
     centerAlong: midpointAlong,
     valveCenterAlong: midpointAlong,
     valveNorthAlong: midpointAlong - value.valve_max_width / 2,
     valveSouthAlong: midpointAlong + value.valve_max_width / 2,
-    railCenterAlong: midpointAlong,
-    railNorthAlong: midpointAlong - value.rail_max_width / 2,
-    railSouthAlong: midpointAlong + value.rail_max_width / 2,
+    railCenterAlong: railCenter,
+    railNorthAlong: railCenter - value.rail_max_width / 2,
+    railSouthAlong: railCenter + value.rail_max_width / 2,
   };
 }

@@ -382,7 +382,7 @@ export interface MasonryTakeoffResult {
   pipeBoxMortarCum: number;
   /** 壁龛总个数（只数 pipe_box.niche 声明，不派生面积）。 */
   nicheCount: number;
-  /** 单层 / 双层壁龛个数；双层价未结构化，报价时 fail-closed。 */
+  /** 单层 / 双层壁龛个数；人工各按生效卡「壁龛」行的单层/双层价。 */
   nicheSingleCount: number;
   nicheDoubleCount: number;
   byRoom: Record<string, MasonryRoomTakeoff>;

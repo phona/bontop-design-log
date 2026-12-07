@@ -693,7 +693,7 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：159 条声明 / 88 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：159 条声明 / 89 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
@@ -776,7 +776,10 @@ test('穿墙计数契约：159 条声明 / 88 个孔位（手写 at 或派生点
   // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），
   // 而 12-03 因 w_be_west@5.51 独立成孔的那处随 strong-power-parent-child-guest-west
   // 手写 at 回退与他路同孔，孔位 73→72（声明仍 147）。
-  assert.equal(holes.size, 88, '孔位数变了：同步施工指导文档清点句与 facts 契约'); // 2026-12-06 主卫开关挪位 89→88
+  // 2026-12-07 客卫花洒定稿：water-v1-entry-to-gbath-cold 手写 at 随冷水口 z2.15→2.16，
+  // 不再与 strong-ded-washer-dryer 的派生孔 w_gbath_east@7.401,2.150 同孔，孔位 88→89（声明仍 159）。
+  // B 版中间态 z1.965 已作废，不作为最终沿革基线。
+  assert.equal(holes.size, 89, '孔位数变了：同步施工指导文档清点句与 facts 契约'); // 2026-12-06 主卫开关挪位 89→88；2026-12-07 客卫冷水孔 z2.15→2.16 后 88→89
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

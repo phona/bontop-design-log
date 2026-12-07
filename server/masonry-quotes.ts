@@ -328,20 +328,43 @@ export interface NicheTakeoffQuantities {
   doubleCount: number;
 }
 
-/** 壁龛只结构化单层价；出现双层声明必须 fail-closed，禁止从 note 猜价。 */
-export function nicheCosts(
-  takeoff: NicheTakeoffQuantities,
-  card: MasonryQuote,
-): { laborCny: number; singleCnyPerNiche: number } {
-  if (takeoff.doubleCount > 0) {
-    throw new Error(`masonry-quotes: 卡 ${card.id} 的壁龛双层价未结构化，声明 layers=2 时 fail-closed`);
-  }
+export interface NicheLaborPrices {
+  singleCnyPerNiche: number;
+  doubleCnyPerNiche: number;
+}
+
+/**
+ * 壁龛人工读生效卡 extras「壁龛」：费率卡照片这一行的单价栏是双层价（400 元/个），
+ * 备注写「单层250元/个，双层400元/个」。卡行 price 必须等于备注里的双层价，
+ * 两个价都从备注解析；缺项或单位不是「元/个」即抛错，不许悄悄按别的口径算。
+ */
+export function nicheLaborPrices(card: MasonryQuote): NicheLaborPrices {
   const extra = masonryCardDomain(card).extras.find((row) => row.label === '壁龛');
   if (!extra) throw new Error(`masonry-quotes: 卡 ${card.id} 的 domain.extras 缺「壁龛」行，壁龛人工无法定价`);
   if (extra.unit !== '元/个') {
     throw new Error(`masonry-quotes: 卡 ${card.id} 的「壁龛」行单位是「${extra.unit}」，不是「元/个」——壁龛人工按个计价，单位不匹配不得换算`);
   }
-  return { laborCny: takeoff.singleCount * extra.price, singleCnyPerNiche: extra.price };
+  const single = extra.note?.match(/单层\s*(\d+(?:\.\d+)?)\s*元\/个/);
+  const double = extra.note?.match(/双层\s*(\d+(?:\.\d+)?)\s*元\/个/);
+  if (!single || !double) {
+    throw new Error(`masonry-quotes: 卡 ${card.id} 的「壁龛」note 里解析不到单层/双层单价（须写「单层 N 元/个，双层 N 元/个」）`);
+  }
+  const singleCnyPerNiche = Number(single[1]);
+  const doubleCnyPerNiche = Number(double[1]);
+  if (extra.price !== doubleCnyPerNiche) {
+    throw new Error(`masonry-quotes: 卡 ${card.id} 的「壁龛」行 price ${extra.price} ≠ 备注双层价 ${doubleCnyPerNiche}（费率卡照片单价栏是双层价）`);
+  }
+  return { singleCnyPerNiche, doubleCnyPerNiche };
+}
+
+/** 壁龛量（shared/masonry-takeoff.ts 的派生个数）→ 价：单层、双层各按卡价。 */
+export function nicheCosts(
+  takeoff: NicheTakeoffQuantities,
+  card: MasonryQuote,
+): { laborCny: number; singleCnyPerNiche: number; doubleCnyPerNiche: number } {
+  const prices = nicheLaborPrices(card);
+  const laborCny = takeoff.singleCount * prices.singleCnyPerNiche + takeoff.doubleCount * prices.doubleCnyPerNiche;
+  return { laborCny, singleCnyPerNiche: prices.singleCnyPerNiche, doubleCnyPerNiche: prices.doubleCnyPerNiche };
 }
 
 // ─── 按选型规格解析单价 ───────────────────────────────────────────────────────

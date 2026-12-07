@@ -102,7 +102,7 @@ quotes:
         - { label: 海棠角, price: 20, unit: 元/m }
         - { label: 插座底盒圆弧开孔, price: 20, unit: 元/个, note: 如不需要需提前告知；否则默认包含 }
         - { label: 卫生间贴砖灌砂浆包管, price: 200, unit: 元/条, note: 单管200元/条，双管300元/条 }
-        - { label: 壁龛, price: 250, unit: 元/个, note: 单层250元/个；双层价未结构化，声明 layers=2 时 fail-closed }
+        - { label: 壁龛, price: 400, unit: 元/个, note: 单层250元/个，双层400元/个 }
         - { label: 便盆安装, price: 150, unit: 元/个 }
         - { label: 瓷砖背面刷双组分背胶, price: 5, unit: 元/㎡, note: 单组分背胶不另收费；地砖刷双组分背胶为10元/㎡ }
         - { label: 墙面拉毛（滚涂双组分背胶）, price: 150, unit: 元/间, note: 厨房、卫生间、阳台如用单组分背胶墙面收100元/间 }

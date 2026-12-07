@@ -119,9 +119,9 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
   const pipeBoxes = viewMeshes.filter((mesh) => mesh.userData.targetType === 'pipe_box');
   assert.equal(pipeBoxes.length, 3);
   // 客卫包管自 2026-12-07 起有墙锚，幽灵体由墙脸+along派生；另两盒仍用立管锚点。
-  const expected: Record<string, { x: number; z: number; bottom: number; top: number }> = {
+  const expected: Record<string, { x: number; z: number; bottom: number; top: number; width?: number }> = {
     pipe_box_mbath_riser: { x: 0.30, z: 1.30, bottom: 0, top: 2.50 },
-    pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.20 / 2, bottom: 0, top: 2.50 },
+    pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.41 / 2, bottom: 0, top: 2.50, width: 0.41 }, // 2026-12-07 两根立管，包管 0.41
     pipe_box_kitchen_riser: { x: 10.50, z: 0.30, bottom: 0.89, top: 2.50 },
   };
   for (const mesh of pipeBoxes) {
@@ -135,13 +135,13 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
     assert.equal(mesh.position.z, want.z);
     assert.equal(mesh.position.y, want.bottom + (want.top - want.bottom) / 2);
     const geometry = mesh.geometry as THREE.BoxGeometry;
-    assert.equal(geometry.parameters.width, 0.2);
+    assert.equal(geometry.parameters.width, want.width ?? 0.2);
     assert.equal(geometry.parameters.depth, 0.2);
     assert.equal(geometry.parameters.height, want.top - want.bottom);
   }
   assert.deepEqual(scene.report.unsupported, []);
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  assert.equal(modifyMeshes.length, 25, '2026-12-07 客卫壁龛幽灵体随包管新增1件');
+  assert.equal(modifyMeshes.length, 26, '2026-12-07 客卫壁龛幽灵体随包管新增1件；同日改两层后隔板幽灵板再 +1');
 });
 
 test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {
@@ -218,6 +218,25 @@ test('墙锚包管与壁龛只在拆改层出幽灵体，缺冷热水口中点�
   assert.ok(Math.abs((niche.geometry as THREE.BoxGeometry).parameters.width - 0.315) < 1e-9);
   assert.equal((niche.geometry as THREE.BoxGeometry).parameters.height, 0.35);
   assert.equal((niche.geometry as THREE.BoxGeometry).parameters.depth, 0.20);
+  assert.equal(root.getObjectByName('pipe_box_gbath_riser:niche:shelf'), undefined, '单层不出隔板');
+
+  // 两层：隔板幽灵板夹在两层净高之间，厚取声明值
+  const twoLayerBox: SceneElement = {
+    ...box,
+    niche: { ...box.niche!, height: 0.60, layers: 2, shelf_thickness: 0.04 },
+  };
+  const twoLayerRoot = new THREE.Group();
+  const twoLayer = buildRenovationInspectionOverlays({
+    root: twoLayerRoot, sourceRoot: new THREE.Group(), elements: [twoLayerBox], pointWalls, plumbing,
+    risers: new Map([['drain_riser_guest_bath', { x: 7.38, z: 1.48 }]]),
+  });
+  assert.deepEqual(twoLayer.missing, []);
+  assert.deepEqual(twoLayer.counts, { demolish: 0, modify: 2, new: 0 }, '层计数按件不按 mesh：隔板不另计');
+  const shelf = twoLayerRoot.getObjectByName('pipe_box_gbath_riser:niche:shelf') as THREE.Mesh;
+  assert.ok(shelf instanceof THREE.Mesh);
+  assert.ok(Math.abs(shelf.position.y - (1.40 + 0.28 + 0.02)) < 1e-9, '隔板中心 = 底 + 下层净高 + 半板厚');
+  assert.equal((shelf.geometry as THREE.BoxGeometry).parameters.height, 0.04);
+  assert.equal(((twoLayerRoot.getObjectByName('pipe_box_gbath_riser:niche') as THREE.Mesh).geometry as THREE.BoxGeometry).parameters.height, 0.60);
 
   const missingRoot = new THREE.Group();
   const missing = buildRenovationInspectionOverlays({

@@ -589,22 +589,41 @@ elements:
     status: confirmed
 `;
 
-  it('accepts the centred niche contract and layers=2 without creating a top-level element', () => {
-    const cfg = parseOverlay(base.replace('      layers: 1', '      layers: 2'));
+  it('accepts the niche contract and layers=2 + shelf_thickness without creating a top-level element', () => {
+    const cfg = parseOverlay(base.replace('      layers: 1', '      layers: 2\n      shelf_thickness: 0.04'));
     assert.equal(cfg.elements.length, 1);
     const box = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'pipe_box' }>;
     assert.equal(box.type, 'pipe_box');
     assert.equal(box.along_start, 0.1275);
     assert.equal(box.niche?.layers, 2);
+    assert.equal(box.niche?.shelf_thickness, 0.04);
     assert.equal(box.niche?.along.south.offset, -0.075);
     assert.equal('id' in box.niche!, false);
   });
 
-  it('rejects partial anchors, L>0.25 and niche/host relation drift', () => {
+  it('2026-12-07 贴门边两层壁龛：南北边各挂一个参照，offset 自由、层数与隔板必须配套', () => {
+    const doorSide = base
+      .replace('north: {host: pipe_box_gbath_riser, edge: south, offset: 0}', 'north: {host: shower_gbath, edge: cold_hot_midpoint, offset: 0.07}')
+      .replace('south: {host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075}', 'south: {host: multi_panel_sliding_door_gbath, edge: door_line, offset: -0.078}')
+      .replace('      layers: 1', '      layers: 2\n      shelf_thickness: 0.04');
+    const cfg = parseOverlay(doorSide);
+    const box = cfg.elements[0] as Extract<typeof cfg.elements[number], { type: 'pipe_box' }>;
+    assert.deepEqual(box.niche?.along, {
+      north: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: 0.07 },
+      south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.078 },
+    });
+    assert.equal(box.niche?.shelf_thickness, 0.04);
+    // 两层缺隔板 / 单层带隔板 → 都拒绝
+    assert.throws(() => parseOverlay(base.replace('      layers: 1', '      layers: 2')), /layers=2 必须声明 shelf_thickness/);
+    assert.throws(() => parseOverlay(base.replace('      layers: 1', '      layers: 1\n      shelf_thickness: 0.04')), /layers=2 必须声明 shelf_thickness/);
+    // 未知参照边
+    assert.throws(() => parseOverlay(base.replace('edge: cold_hot_midpoint', 'edge: valve_center')), /Invalid option/);
+  });
+
+  it('rejects partial anchors and niche/host relation drift（L 上限已随两根立管实测撤销）', () => {
     assert.throws(() => parseOverlay(base.replace('    along_start: 0.1275\n', '')), /同时声明或同时省略/);
-    assert.throws(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.26')), /L≤0.25/);
-    assert.throws(() => parseOverlay(base.replace('host: pipe_box_gbath_riser', 'host: another_box')), /北边宿主/);
-    assert.throws(() => parseOverlay(base.replace('offset: -0.075', 'offset: -0.05')), /expected -0\.075/);
+    assert.doesNotThrow(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.41')));
+    assert.throws(() => parseOverlay(base.replace('host: pipe_box_gbath_riser', 'host: another_box')), /edge=south 的宿主必须是包管自身/);
     assert.throws(() => parseOverlay(base.replace('      wall: w_gbath_east\n      wall_side: west\n      along:', '      wall: w_gbath_west\n      wall_side: west\n      along:')), /墙与墙侧必须与宿主包管一致/);
     assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 2.30')), /标高范围/);
     assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 1.35')), /F3 固定下限/);
@@ -634,13 +653,20 @@ describe('plumbing shower interface schema', () => {
   wall: w_gbath_east
   wall_side: west
   along: 0.6425
-  interface: {valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06}
+  interface: {valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: north, handset_reach_max: 0.105, rail_offset: 0}
 `;
+  const expected = { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0 };
 
-  it('parses and projects only the three machine envelope numbers', () => {
+  it('parses and projects only the machine envelope numbers (开关/杆/手持)', () => {
     const points = parsePlumbingPoints(base);
-    assert.deepEqual(points[0].interface, { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06 });
+    assert.deepEqual(points[0].interface, expected);
     assert.deepEqual(PlumbingPointProjectionSchema.parse(points[0]).interface, points[0].interface);
+  });
+
+  it('手持停侧与伸出包络必填：缺一个即拒绝', () => {
+    assert.throws(() => parsePlumbingPoints(base.replace(', handset_side: north, handset_reach_max: 0.105', '')), /Invalid input/);
+    assert.throws(() => parsePlumbingPoints(base.replace('handset_side: north', 'handset_side: northeast')), /Invalid option/);
+    assert.throws(() => parsePlumbingPoints(base.replace('handset_reach_max: 0.105', 'handset_reach_max: 0')), /expected number to be >0/);
   });
 
   it('rejects extra centre/rail-zone fields and non-positive numbers', () => {
