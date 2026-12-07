@@ -155,12 +155,12 @@ elements:
     assert.equal(res.body.materialPerSqm.max, 119);
     // C12 起按施工方分形态口径（边吊 160/米 + 平顶 155/㎡）算额度 → 122.82 元/㎡（2026-11-23 通长假梁后越过参考上限 119；2026-11-27 量房回填后 121.01→124.05；2026-11-28 业主裁定 B2 后 124.05→124.55，参考上限 119→120；2026-11-30 阶段 2 几何重标 后 124.55→124.22；2026-12-03 取消北带 SE 镜像凹弧后 124.22→124.24；2026-12-04 门厅补断口西扩 124.24→122.82）
     // DEC-2026-10-25-R01 重算后石膏板基数 24.267㎡、边吊 21.375m；2026-11-23 通长假梁后基数 25.036㎡、边吊 24.30m；2026-11-27 量房回填后基数 24.7437㎡、边吊 24.03m；2026-11-28 业主裁定 B2 后基数 24.3203㎡、边吊 24.03m；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，基数 24.3203→25.5866㎡、边吊 24.03→24.945m。
-    // 2026-12-05 西侧边吊按可见净宽加宽后，额度 121.12→118.79，回到参考区间 [97,119]；2026-12-06 东边带加宽到可见 250mm（面积 +0.4312㎡、边吊延长米不变）后 118.79→117.42。
+    // 2026-12-05 西侧边吊按可见净宽加宽后，额度 121.12→118.79，回到参考区间 [97,119]；2026-12-06 东边带加宽到可见 250mm（面积 +0.4312㎡、边吊延长米不变）后 118.79→117.42；2026-12-07 玄关平顶拉平到墙外皮（+0.2534㎡）后 117.27。
     assert.equal(res.body.contractor.basis, 'forms');
-    assert.equal(res.body.contractor.allowancePerSqm, 117.42);
+    assert.equal(res.body.contractor.allowancePerSqm, 117.27);
     assert.equal(res.body.contractor.formBreakdown.length, 2);
     assert.equal(res.body.verdict, 'within_range');
-    assert.equal(res.body.slackVsMaxYuanPerSqm, -1.58);
+    assert.equal(res.body.slackVsMaxYuanPerSqm, -1.73);
     assert.deepEqual(res.body.ownerOnlyPerSqm, { min: 70, max: 115 });
     assert.ok(res.body.verdict === 'within_range', '单位面积额度回到参考区间 [97,119]');
     assert.ok(res.body.warnings.some((note: string) => note.includes('两个口径') || note.includes('业主转述')));
@@ -184,7 +184,7 @@ elements:
     assert.equal(frame.basis, 'per_metre_derived');
     assert.equal(frame.derivedComponents.length, 3);
     const edge = frame.derivedComponents.find((c: { component: string }) => c.component === '边龙骨');
-    assert.deepEqual(edge.metresPerSqm, [2.88, 2.88]); // 2026-12-05 西侧边吊加宽后周长/板面比 2.95→2.91；2026-12-06 东边带加宽（周长 +0.22m、板面 +0.4312㎡）后 2.91→2.88
+    assert.deepEqual(edge.metresPerSqm, [2.87, 2.87]); // 2026-12-05 西侧边吊加宽后周长/板面比 2.95→2.91；2026-12-06 东边带加宽（周长 +0.22m、板面 +0.4312㎡）后 2.91→2.88；2026-12-07 玄关平顶拉平到墙外皮（板面 +0.2534㎡、周长不变）后 2.88→2.87；2026-12-07 玄关平顶拉平到墙外皮（板面 +0.2534㎡、周长不变）后 2.88→2.87
     assert.equal(edge.usageStatus, 'model_derived_upper_bound');
     assert.equal(frame.perSqm.min, 35);
     assert.equal(frame.perSqm.max, 44);
@@ -198,13 +198,13 @@ elements:
     // 量：边吊长边 24.945m（按米计价，2026-11-23 通长假梁 21.375→24.30；2026-11-27 量房回填 24.30→24.03；2026-11-30 阶段 2 几何重标 24.03→24.945）、满吊平顶 7.198724950000003㎡（按㎡计价，R01 重算；2026-11-27 量房回填 6.311→7.01525；2026-11-28 业主裁定 B2 主走廊去重叠 0.4234㎡，7.01525→6.59185；2026-11-30 阶段 2 几何重标 6.59185→7.19872），
     // 覆盖不变量用**面积**验：边吊面积 + 平顶面积 = 石膏板净面积（两种单位不许相加）
     assert.ok(Math.abs(res.body.quantities.gypsum_edge_drop_linear - 32.435) < 1e-9);
-    assert.ok(Math.abs(res.body.quantities.gypsum_flat_sqm - 12.27084875) < 1e-9); // 2026-12-04 门厅补断口西扩：7.19872→8.50795375
+    assert.ok(Math.abs(res.body.quantities.gypsum_flat_sqm - 12.52428875) < 1e-9); // 2026-12-04 门厅补断口西扩：7.19872→8.50795375；// 2026-12-07 业主裁定玄关平顶拉平到厨房东墙外皮：门厅平顶 +0.25344㎡（12.27084875→12.52428875）
     assert.ok(Math.abs(res.body.takeoff.edgeDropNetAreaM2 + res.body.takeoff.flatNetAreaM2 - res.body.takeoff.gypsumNetAreaM2) < 1e-9);
     assert.deepEqual(res.body.takeoff.unclassifiedPricingFormIds, []);
     const card = res.body.comparison.find((entry: { id: string }) => entry.id === 'owner_turnkey_20261008')!;
-    // 24.945×160 + 7.198724950000003×155 + 16.008×105（2026-12-07 主卧灯盒：窗帘盒 17.833→16.008）
-    assert.ok(Math.abs(card.total - (32.435 * 160 + 12.27084875 * 155 + 16.008 * 105)) < 1e-6);
-    assert.ok(Math.abs(card.total - 8772.42155625) < 1e-6); // 2026-12-07 主卧灯盒：窗帘盒 −1.825m×105，8964.05→8772.42
+    // 24.945×160 + 7.198724950000003×155 + 16.008×105（窗帘盒 17.85→17.73→16.008，2026-11-27 量房回填、2026-11-30 阶段 2 几何重标；2026-11-28 业主裁定 B2 平顶 −0.4234㎡；2026-11-30 阶段 2 几何重标 边吊 +0.915m、平顶 +0.60687495㎡）
+    assert.ok(Math.abs(card.total - (32.435 * 160 + 12.52428875 * 155 + 16.008 * 105)) < 1e-6);
+    assert.ok(Math.abs(card.total - 8811.70475625) < 1e-6); // 2026-12-04 门厅补断口平顶 +1.30919㎡（+202.93）：6979.47→7182.40；2026-12-07 玄关拉平到墙外皮 +0.25344㎡（+39.28）：8964.05→9003.33 （2026-12-07 全屋筒灯评审：主卧南窗帘盒改贴原顶灯盒，窗帘盒 17.833→16.008m、总净 −0.4562㎡；同日玄关拉平 +0.25344㎡ 叠加后）
     assert.deepEqual(card.pendingRows, []);
     // 混合口径的板面行（含厨卫铝扣板）这家不报：超出范围，不算待报价
     assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'aluminum_buckle_sqm']);
