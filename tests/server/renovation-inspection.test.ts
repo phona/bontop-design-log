@@ -55,6 +55,15 @@ test('现有声明派生拆改规格，demolish 优先于 new_partition', () => 
   }
   assert.ok(specs.some((spec) => spec.targetId === 'demo_door_bese' && spec.action === 'demolish' && spec.targetType === 'demo_door'));
   assert.ok(specs.some((spec) => spec.targetId === 'demo_railing_glass_walls' && spec.action === 'demolish' && spec.targetType === 'demo_railing'));
+  // 门洞回填（2026-12-06 业主看图裁定）：成品门小于毛坯洞口的 5 扇门各派生 1 条 door_infill 规格，
+  // 按「改造」计；无成品门字段的门（d_mbath / d_ent / d_kit_balc）没有回填，不派生。
+  const infillDoors = specs.filter((spec) => spec.targetType === 'door_infill');
+  assert.deepEqual(infillDoors.map((spec) => spec.targetId).sort(), ['d_bese', 'd_bnw', 'd_gbath', 'd_mb', 'd_study']);
+  for (const spec of infillDoors) assert.equal(spec.action, 'modify', spec.targetId);
+  // 房间归属跟门走（opening.room），不取宿主墙的第一个房间：宿主墙多是过道 / 房间的界墙，
+  // 按墙取会把 d_bese / d_study 的回填记到客厅 / 过道（2026-12-06 评审发现）。
+  assert.deepEqual(infillDoors.map((spec) => [spec.targetId, spec.roomId]).sort(),
+    [['d_bese', 'bedroom_se'], ['d_bnw', 'bedroom_nw'], ['d_gbath', 'guest_bath'], ['d_mb', 'master_bedroom'], ['d_study', 'study']]);
 });
 
 test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙体', () => {
@@ -96,14 +105,47 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   for (const id of ['w_part_a', 'w_part_b', 'w_st_partition']) assert.equal(normalWallIds.has(id), false, `${id} 正常视图仍应跳过`);
 
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  // 1 找平 + 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 = 21。
-  assert.equal(modifyMeshes.length, 21);
+  // 1 找平 + 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 + 10 门洞回填（5 扇成品门 × 门头 + 侧边）= 31。
+  assert.equal(modifyMeshes.length, 31);
   assert.deepEqual(
     [...new Set(modifyMeshes.map((mesh) => mesh.userData.sourceObjectId))].sort(),
-    ['living_west_step_fill', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
+    ['d_bese', 'd_bnw', 'd_gbath', 'd_mb', 'd_study', 'living_west_step_fill', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
   );
   for (const mesh of modifyMeshes) {
     assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
+  }
+  // 门洞回填：正常场景没有回填 mesh；拆改层按声明自建 10 个幽灵体（5 门 × 门头 + 锁侧）。
+  const doorInfill = modifyMeshes.filter((mesh) => mesh.userData.targetType === 'door_infill');
+  assert.equal(doorInfill.length, 10);
+  let normalInfillCount = 0;
+  scene.exportRoot.traverse((object) => { if (object.userData?.type === 'door_infill') normalInfillCount++; });
+  assert.equal(normalInfillCount, 0, '正常场景不得保留 door_infill 源网格');
+  const expectedInfill: Record<string, { header: number[]; side: number[] }> = {
+    d_mb: { header: [0.9, 0.05, 0.21, 4.2654, 2.075, 4.6925], side: [0.05, 2.05, 0.21, 4.2654, 1.025, 5.1175] },
+    d_bnw: { header: [0.98, 0.395, 0.205, 5.1955, 2.2475, 4.0525], side: [0.13, 2.05, 0.205, 4.7705, 1.025, 4.0525] },
+    d_bese: { header: [0.885, 0.415, 0.2, 13.4704, 2.2575, 4.8725], side: [0.035, 2.05, 0.2, 13.4704, 1.025, 5.2975] },
+    d_study: { header: [0.9, 0.395, 0.12, 6.6104, 2.2475, 5.51], side: [0.05, 2.05, 0.12, 7.0354, 1.025, 5.51] },
+    d_gbath: { header: [0.865, 0.395, 0.115, 6.2479, 2.2475, 4.0975], side: [0.015, 2.05, 0.115, 6.6729, 1.025, 4.0975] },
+  };
+  const near = (actual: number, expected: number, label: string) => assert.ok(Math.abs(actual - expected) < 1e-6, `${label} 应为 ${expected}，实际 ${actual}`);
+  for (const [id, parts] of Object.entries(expectedInfill)) {
+    for (const part of ['header', 'side'] as const) {
+      const mesh = doorInfill.find((candidate) => candidate.userData.sourceObjectId === id && candidate.userData.infillPart === part);
+      assert.ok(mesh, `${id} 缺少 ${part} 幽灵体`);
+      const geometry = mesh.geometry as THREE.BoxGeometry;
+      const want = parts[part];
+      near(geometry.parameters.width, want[0], `${id} ${part} 宽`);
+      near(geometry.parameters.height, want[1], `${id} ${part} 高`);
+      near(geometry.parameters.depth, want[2], `${id} ${part} 墙厚`);
+      near(mesh.position.x, want[3], `${id} ${part} x`);
+      near(mesh.position.y, want[4], `${id} ${part} y`);
+      near(mesh.position.z, want[5], `${id} ${part} z`);
+      assert.equal(mesh.userData.renovationAction, 'modify');
+      assert.equal(mesh.userData.inspectionLayer, 'demolition-renovation');
+      assert.equal(mesh.userData.inspectionVisibleOnly, true);
+      assert.equal(mesh.visible, false);
+      assert.ok(['bedroom_se', 'bedroom_nw', 'guest_bath', 'master_bedroom', 'study'].includes(String(mesh.userData.roomId)), `${id} 回填的房间标注`);
+    }
   }
   // 顶板克隆用双面材质，从下往上也可见。
   for (const id of ['strip_putty_living_ceiling', 'strip_putty_balc_ceiling']) {
@@ -143,7 +185,7 @@ test('传立管锚点时三处包管幽灵体落位，unsupported 回到空', ()
   }
   assert.deepEqual(scene.report.unsupported, []);
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  assert.equal(modifyMeshes.length, 24);
+  assert.equal(modifyMeshes.length, 34);
 });
 
 test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {
@@ -164,9 +206,32 @@ test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh
     result.missing.map((message) => message.split(':')[0]).sort(),
     ['pipe_box_gbath_riser', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser'],
   );
-  // 计数按件不按 mesh：拆除 3 件（3 墙；两处栏杆 2026-12-05 用户定不拆，不计）；
-  // 改造 7 处（6 剥离项 + 1 找平，不按板数计）；新砌沿用既有按源 mesh 计（每墙 2 个 mesh → 6）。
-  assert.deepEqual(result.counts, { demolish: 3, modify: 7, new: 6 });
+  // 计数按件不按 mesh：拆除 3 件；改造 12 处（6 剥离 + 1 找平 + 5 扇门洞回填）；
+  // 新砌 3 面墙各计 1（不按双面粉刷面板数计）。合计 18。
+  assert.deepEqual(result.counts, { demolish: 3, modify: 12, new: 3 });
+  assert.equal(result.counts.demolish + result.counts.modify + result.counts.new, 18);
+});
+
+test('门洞回填规格按声明派生：拆除墙上的成品门、无成品门字段的门都不派生', () => {
+  // 宿主墙是过道 / 书房的界墙（rooms[0] 是过道）；门朝书房开 → 回填归书房，不归墙的第一个房间。
+  const infillDoor = { id: 'd_infill', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: 'study' };
+  const plainDoor = { id: 'd_plain', type: 'door', x: 2.6, z: 0, width: 0.9, height: 2.445, room: 'study' };
+  const probeWall = (overrides: Record<string, unknown>): SceneElement => ({
+    type: 'wall', id: 'w_probe', x1: 0, z1: 0, x2: 4, z2: 0, thickness: 0.12, line_datum: 'centerline',
+    rooms: ['corridor', 'study'], openings: [infillDoor, plainDoor], ...overrides,
+  } as any);
+  const infillSpecs = (specs: ReturnType<typeof deriveRenovationInspectionSpecs>) => specs.filter((spec) => spec.targetType === 'door_infill');
+
+  const rendered = deriveRenovationInspectionSpecs([probeWall({})]);
+  assert.deepEqual(infillSpecs(rendered).map((spec) => [spec.id, spec.action, spec.targetId, spec.roomId]),
+    [['d_infill:infill:modify', 'modify', 'd_infill', 'study']]);
+  // 没有声明 room 的洞口才退回宿主墙的第一个房间。
+  const noRoom = deriveRenovationInspectionSpecs([probeWall({ openings: [{ ...infillDoor, room: undefined }, plainDoor] })]);
+  assert.equal(infillSpecs(noRoom)[0].roomId, 'corridor');
+  // 拆除墙整条不出网，也不为它的门洞另造回填活计：只留墙本身的拆除规格。
+  const demolished = deriveRenovationInspectionSpecs([probeWall({ demolish: true })]);
+  assert.equal(infillSpecs(demolished).length, 0);
+  assert.deepEqual(demolished.map((spec) => spec.action), ['demolish']);
 });
 
 test('拆除墙幽灵体按结构墙厚与标高构建，不依赖正常墙体 mesh', () => {
@@ -178,4 +243,23 @@ test('拆除墙幽灵体按结构墙厚与标高构建，不依赖正常墙体 m
     assert.ok(geometry.parameters.height > 2.8);
     assert.ok(geometry.parameters.depth > 0);
   }
+});
+
+test('门洞回填幽灵体不依赖正常场景源网格：空 sourceRoot 也能按声明建成', () => {
+  const wall: SceneElement = {
+    type: 'wall', id: 'w_probe', x1: 0, z1: 0, x2: 3, z2: 0, thickness: 0.12, line_datum: 'centerline',
+    openings: [{ id: 'd_probe', type: 'door', x: 1.5, z: 0, width: 0.98, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: 'study' }],
+  };
+  const root = new THREE.Group();
+  const result = buildRenovationInspectionOverlays({
+    root,
+    sourceRoot: new THREE.Group(),
+    elements: [wall],
+    rooms: [],
+  });
+  assert.deepEqual(result.missing, []);
+  assert.deepEqual(result.counts, { demolish: 0, modify: 1, new: 0 });
+  const meshes = overlays(root);
+  assert.equal(meshes.length, 2);
+  assert.deepEqual(meshes.map((mesh) => mesh.userData.infillPart).sort(), ['header', 'side']);
 });

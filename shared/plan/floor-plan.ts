@@ -119,6 +119,9 @@ export interface PlanOpeningInput {
   hinge?: 'start' | 'end';
   /** 洞口归属房间（layout-resolver 透传 openings[].room）——门扇「内」侧的唯一来源，与 3D 同口径。 */
   room?: string;
+  /** 成品门扇宽 / 高（缺省 = 毛坯洞口）：门扇线与开启弧按成品门宽画，与 3D 门板同一组数（shared/door-swing.ts）。 */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface FloorPlanInput {
@@ -327,8 +330,8 @@ function emitOpeningSymbol(
     return;
   }
 
-  // 门：铰链点与门扇方向走 shared/door-swing.ts 的 doorLeaf——与 3D 渲染（SceneBuilder 门板）同一个
-  // 函数、同一公式：inward 朝 opening.room 房心一侧，hinge: start|end = 墙 from / to 端。不再在本地猜。
+  // 门：铰链点、门扇方向、关闭方向与门扇宽（成品门宽）走 shared/door-swing.ts 的 doorLeaf——与 3D 渲染
+  //（SceneBuilder 门板 / 门框）同一组数：inward 朝 opening.room 房心一侧，hinge: start|end = 墙 from / to 端。不再在本地猜。
   if (opening.hinge === undefined) warnings.push(`洞口 ${opening.id}: 未声明 hinge，门扇按墙 from 端起画`);
   const leaf = doorLeaf(wall, opening, [...roomById.values()]);
   if (!leaf) {
@@ -339,8 +342,9 @@ function emitOpeningSymbol(
   // 图纸方向：local (x,z) → 图纸 (x,−z)。
   const tip: [number, number] = [hx + leaf.dir.x * leaf.width * 1000, hy - leaf.dir.z * leaf.width * 1000];
   out.push({ kind: 'line', layer: 'door', x1: n(hx), y1: n(hy), x2: n(tip[0]), y2: n(tip[1]) });
-  // 开启弧线：从门扇尖端扫到锁端（洞口另一端），取不超过 180° 的那段。
-  const latch: [number, number] = leaf.hingeAtEnd ? [ax, ay] : [bx, by];
+  // 开启弧线：从门扇尖端扫到锁边（门扇关闭时的另一端，即门框锁侧框处；有侧边回填时在毛坯洞口边之内），
+  // 取不超过 180° 的那段。
+  const latch: [number, number] = [hx + leaf.closedDir.x * leaf.width * 1000, hy - leaf.closedDir.z * leaf.width * 1000];
   const leafAngle = Math.atan2(tip[1] - hy, tip[0] - hx);
   const latchAngle = Math.atan2(latch[1] - hy, latch[0] - hx);
   const start = (leafAngle * 180) / Math.PI;

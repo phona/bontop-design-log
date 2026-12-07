@@ -1018,6 +1018,30 @@ test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-1
   assert.ok(leafBox.max.z <= 2.6025 + 1e-6, `铰点应落在墙线 z=2.6025，实际 max.z=${leafBox.max.z}`);
 });
 
+test('shared SceneBuilder 用完成态切口补实成品门周围，不再描毛坯洞口', () => {
+  const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
+  const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
+  const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {} });
+  result.exportRoot.updateMatrixWorld(true);
+
+  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.8355..5.6855、顶 2.05。
+  // 原锁侧回填中心 (4.7705, 1.0) 与门头回填中心 (5.1955, 2.2) 都必须落在连续墙实体里。
+  const sidePoint = new THREE.Vector3(4.7705, 1.0, 4.0525);
+  const headerPoint = new THREE.Vector3(5.1955, 2.2, 4.0525);
+  const wallSolids = [...result.index.wallMeshes, ...(result.index.lintels.get('w_nw_south') ?? [])];
+  const sideWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(sidePoint));
+  const headerWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(headerPoint));
+  assert.ok(sideWall, 'd_bnw 锁侧原回填位置必须有墙实体');
+  assert.ok(headerWall, 'd_bnw 门头原回填位置必须有墙实体');
+  const sideBox = new THREE.Box3().setFromObject(sideWall);
+  assert.ok(Math.abs(sideBox.max.x - 4.8355) < 1e-6, `锁侧墙应补到成品门框切口 x=4.8355，实际 ${sideBox.max.x}`);
+  assert.ok(Math.abs(sideBox.min.y) < 1e-6 && Math.abs(sideBox.max.y - 2.905) < 1e-6);
+
+  let infillCount = 0;
+  result.exportRoot.traverse((object) => { if (object.userData?.type === 'door_infill') infillCount++; });
+  assert.equal(infillCount, 0, '正常场景不得再生成 door_infill');
+});
+
 test('shared SceneBuilder exports the R8 north wardrobe 950 with real hinged doors and declared dimensions', () => {
   const fixture = buildFixture('master_north_wall_wardrobe_950');
   assert.ok(fixture, 'missing master_north_wall_wardrobe_950 recipe');

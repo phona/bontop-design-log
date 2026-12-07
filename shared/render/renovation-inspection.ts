@@ -3,6 +3,7 @@ import type { ResolvedRoom, SceneElement, WallSide } from '../types.js';
 import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '../wall-faces.js';
 import { wallSourceSegments } from '../wall-segments.js';
 import { sourceWallIdOf } from '../package-scope.js';
+import { doorLeafSize, finishedDoorCut, openingAlongWall } from '../door-swing.js';
 import { createLineMesh, setSceneObjectMetadata } from '../three-scene-geometry.js';
 
 /** 拆改检视层的动作语义：拆除、改造/找平、新砌。 */
@@ -15,7 +16,11 @@ export type RenovationAction = 'demolish' | 'modify' | 'new';
 export interface RenovationInspectionSpec {
   id: string;
   action: RenovationAction;
-  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing';
+  /**
+   * door_infill 不是独立元素：声明住在宿主墙洞口的 door_leaf_*（成品门扇小于毛坯洞口），
+   * targetId 是洞口 id。拆改层按声明与 finishedDoorCut 自建幽灵体，不克隆正常场景网格。
+   */
+  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing' | 'door_infill';
   targetId: string;
   roomId?: string;
   status?: string;
@@ -82,6 +87,24 @@ export function deriveRenovationInspectionSpecs(elements: readonly SceneElement[
           ...(wallRoomId(element) ? { roomId: wallRoomId(element) } : {}),
           ...(element.structure_status ? { status: element.structure_status } : {}),
         });
+      }
+      if (!element.demolish) {
+        // 成品门小于毛坯洞口 → 3D 墙体按 finishedDoorCut 补实，拆改层按「改造」显形。
+        // 幽灵体由声明自建，不再依赖正常场景里的 door_infill mesh（2026-12-06 业主裁定）。
+        for (const opening of element.openings ?? []) {
+          const leaf = doorLeafSize(opening);
+          if (opening.type !== 'door' || !(leaf.infillHeader || leaf.infillSide)) continue;
+          // 房间归属跟门走（opening.room 是门扇朝向的房间）；没有 room 的洞口才退回宿主墙的第一个房间。
+          // 宿主墙常是两间房的界墙（过道 / 房间），按墙取会把回填记到隔壁。
+          const roomId = opening.room ?? wallRoomId(element);
+          specs.push({
+            id: `${opening.id}:infill:modify`,
+            action: 'modify',
+            targetType: 'door_infill',
+            targetId: opening.id,
+            ...(roomId ? { roomId } : {}),
+          });
+        }
       }
     } else if (element.type === 'wall_fill') {
       specs.push({
@@ -232,8 +255,12 @@ export function buildRenovationInspectionOverlays(options: {
   const notes: string[] = [];
 
   for (const spec of specs) {
-    const target = options.elements.find((element) => element.id === spec.targetId
-      && element.type === spec.targetType);
+    // door_infill 的声明住在宿主墙洞口上：按洞口 id 找宿主墙，找不到同样进 missing。
+    const target = spec.targetType === 'door_infill'
+      ? options.elements.find((element): element is Extract<SceneElement, { type: 'wall' }> => element.type === 'wall'
+        && (element.openings ?? []).some((opening) => opening.id === spec.targetId))
+      : options.elements.find((element) => element.id === spec.targetId
+        && element.type === spec.targetType);
     if (!target) {
       missing.push(`${spec.id}: target ${spec.targetType} ${spec.targetId} not found`);
       continue;
@@ -243,6 +270,67 @@ export function buildRenovationInspectionOverlays(options: {
     // 不进 missing——missing 是 fail-closed 通道，设计如此的无几何项进那里会永久报红。
     if (target.type === 'demo_door' || target.type === 'demo_railing') {
       notes.push(`${spec.id}: ${target.type} ${target.id} has no modeled geometry (original leaf / railing not in the model); scope is recorded in the declaration only`);
+      continue;
+    }
+
+    // 门洞回填：按声明自建「毛坯洞口 − 成品门框外沿切口」的幽灵体。
+    // 门头一块 + 锁侧一块，厚度取宿主墙；位置只认 wall-faces 的墙盒中心解算。
+    if (spec.targetType === 'door_infill') {
+      if (target.type !== 'wall') {
+        missing.push(`${spec.id}: host wall for opening ${spec.targetId} not found`);
+        continue;
+      }
+      const opening = (target.openings ?? []).find((candidate) => candidate.id === spec.targetId);
+      if (!opening) {
+        missing.push(`${spec.id}: opening ${spec.targetId} not found on host wall`);
+        continue;
+      }
+      const segments = wallSourceSegments(target);
+      const source = segments.find((candidate) => {
+        const dx = candidate.x2 - candidate.x1;
+        const dz = candidate.z2 - candidate.z1;
+        const len = Math.hypot(dx, dz) || 1;
+        return Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) < 0.01 * len;
+      }) ?? segments[0];
+      const cut = finishedDoorCut(source, opening);
+      const along = openingAlongWall(source, opening);
+      if (!cut || !along) {
+        missing.push(`${spec.id}: cannot resolve finished door cut on wall ${target.id}`);
+        continue;
+      }
+      const roughFrom = along.t - opening.width / 2;
+      const roughTo = along.t + opening.width / 2;
+      const bottom = opening.sill ?? 0;
+      const roughTop = bottom + opening.height;
+      const faces = wallFaces(target);
+      const shift = centerOffsetVector(target);
+      const wallRotation = Math.atan2(along.uz, along.ux);
+      let built = 0;
+      const addGhostBox = (from: number, to: number, low: number, high: number, part: 'header' | 'side') => {
+        const width = to - from;
+        const height = high - low;
+        if (width <= 1e-9 || height <= 1e-9) return;
+        const centerT = (from + to) / 2;
+        const mesh = makeGhostMesh(new THREE.BoxGeometry(width, height, faces.thickness), spec);
+        mesh.position.set(
+          source.x1 + along.ux * centerT + shift.x,
+          (low + high) / 2,
+          source.z1 + along.uz * centerT + shift.z,
+        );
+        mesh.rotation.y = wallRotation;
+        mesh.userData.infillPart = part;
+        options.root.add(mesh);
+        built++;
+      };
+      addGhostBox(roughFrom, roughTo, cut.top, roughTop, 'header');
+      if (cut.from - roughFrom > 1e-9) addGhostBox(roughFrom, cut.from, bottom, cut.top, 'side');
+      else if (roughTo - cut.to > 1e-9) addGhostBox(cut.to, roughTo, bottom, cut.top, 'side');
+      if (built === 0) {
+        missing.push(`${spec.id}: finished door cut leaves no infill region for ${spec.targetId}`);
+        continue;
+      }
+      // 一扇门的门头 + 锁侧回填是同一处改造，不按分块数计。
+      counts.modify++;
       continue;
     }
 
@@ -378,8 +466,9 @@ export function buildRenovationInspectionOverlays(options: {
     for (const source of sources) {
       options.root.add(makeInspectionMesh(source, spec));
     }
-    // 栏杆一处算 1 段（不按扶手段/竖杆数计，否则计数会被几十根竖杆撑爆）。
-    if (target.type === 'railing_run') {
+    // 栏杆、新砌墙都按一处活计 / 一面墙计 1，不按面板数计；门洞回填已在上方按门计 1。
+    // 找平与表面剥离仍沿用既有按源 mesh 计的口径。
+    if (target.type === 'railing_run' || target.type === 'wall') {
       counts[spec.action]++;
     } else {
       counts[spec.action] += sources.length;

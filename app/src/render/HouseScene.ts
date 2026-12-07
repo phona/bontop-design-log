@@ -95,7 +95,6 @@ const ARCHITECTURAL_CUT_TYPES = new Set([
   'wall_corner_fill',
   'lintel',
   'door',
-  'door_infill',
   'window',
   'bay_sill',
   'curtain_run',
@@ -241,7 +240,8 @@ export class HouseScene implements SceneApi {
   private elementStateOriginalMaterials = new Map<THREE.Mesh, { material: THREE.Material; renderOrder: number; visible: boolean }>();
   private elementStateMarkerGroup: THREE.Group | null = null;
   private elementStateMarkerGeometry: THREE.SphereGeometry | null = null;
-  // 拆改检视层：只读投影 existing demolish/new_partition/wall_fill，平级独立且重建后可重放。
+  // 拆改检视层：只读投影现有模型声明派生的规格（拆除墙 / 新砌墙 / 找平 / 包管 / 表面剥离 / 门洞回填），
+  // 派生只在 shared/render/renovation-inspection.ts；平级独立且重建后可重放。
   private demolitionRenovationActive = false;
   private curtainRegistry = new Map<string, CurtainRegistryEntry>();
   private curtainPresentationState: CurtainPresentationState = { default: 'open', roomOverrides: {}, updatedAt: '' };

@@ -134,4 +134,54 @@ describe('CollisionDetector', () => {
       expect(rightMinX - leftMaxX).toBeGreaterThanOrEqual(0.7 - 0.001);
     });
   });
+
+  // 成品门小于毛坯洞口（2026-12-06 门框改动评审发现）：侧边回填是墙、锁侧框内移到门扇远边，
+  // 碰撞缺口收到门扇范围，不再按毛坯洞宽放行（否则会走进回填与门框里）。
+  describe('finished-leaf door gap (door_leaf_width)', () => {
+    const wallWith = (opening: Record<string, unknown>): WallSegment[] => [
+      { id: 'north', x1: 0, z1: 0, x2: 3, z2: 0, thickness: 0.12, line_datum: 'centerline', openings: [
+        { id: 'd_leaf', type: 'door', x: 1.5, z: 0, width: 0.98, height: 2.445, swing: 'inward', hinge: 'start', ...opening },
+      ] },
+    ];
+    const solidAt = (walls: WallSegment[], x: number) => new CollisionDetector(walls).getWalls().some(a => x > a.minX && x < a.maxX);
+
+    it('narrows the walk-through gap to the leaf span: the side infill is solid', () => {
+      // 毛坯洞口 1.01..1.99、成品门 800：合页在 from 端 → 门扇 1.01..1.81，侧边回填 1.81..1.99 是墙。
+      const walls = wallWith({ door_leaf_width: 0.8, door_leaf_height: 2.0 });
+      expect(new CollisionDetector(walls).getWalls().length).toBe(2);
+      expect(solidAt(walls, 1.9)).toBe(true);
+      expect(solidAt(walls, 1.5)).toBe(false);
+      expect(solidAt(walls, 0.5)).toBe(true);
+    });
+
+    it('keeps the rough-opening gap when the leaf fills the rough opening', () => {
+      const walls = wallWith({});
+      expect(solidAt(walls, 1.9)).toBe(false);
+      expect(solidAt(walls, 1.5)).toBe(false);
+    });
+
+    it('follows the hinge side: with the hinge at the to end the solid infill sits on the from-end side', () => {
+      const walls = wallWith({ door_leaf_width: 0.8, door_leaf_height: 2.0, hinge: 'end' });
+      // 毛坯洞口 1.01..1.99；合页在 to 端 → 门扇 1.19..1.99，侧边回填 1.01..1.19 是墙。
+      expect(solidAt(walls, 1.1)).toBe(true);
+      expect(solidAt(walls, 1.9)).toBe(false);
+      expect(solidAt(walls, 1.5)).toBe(false);
+    });
+
+    it('uses the same leaf span on a diagonal wall', () => {
+      // 斜墙 (0,0)→(3,4)，长 5；洞口中心在沿墙 2.5 处 = (1.5, 2.0)，毛坯宽 0.98、成品门 0.8、合页在 from 端。
+      const walls: WallSegment[] = [
+        { id: 'diag', x1: 0, z1: 0, x2: 3, z2: 4, thickness: 0.12, line_datum: 'centerline', openings: [
+          { id: 'd_diag', type: 'door', x: 1.5, z: 2, width: 0.98, height: 2.445, swing: 'inward', hinge: 'start', door_leaf_width: 0.8, door_leaf_height: 2.0 },
+        ] },
+      ];
+      const aabbs = new CollisionDetector(walls).getWalls();
+      // 非轴对齐墙按「更接近水平还是竖直」落成盒：这里 |ux| = 0.6 < |uz| = 0.8 → 竖直盒，z 取该段的 z 范围。
+      // 门扇沿墙范围 2.01..2.81 → 远段从沿墙 2.81 起（到墙端再延半个墙厚 0.06 → z = 5.06 × 0.8 = 4.048），
+      // 近端 z = 2.81 × 0.8 = 2.248；若退回毛坯洞宽则是 2.99 × 0.8 = 2.392。
+      const far = aabbs.filter((a) => Math.abs(a.maxZ - 4.048) < 1e-6);
+      expect(far.length).toBe(1);
+      expect(far[0].minZ).toBeCloseTo(2.248, 6);
+    });
+  });
 });

@@ -3,7 +3,7 @@ import type { ResolvedWall, ResolvedRoom, ResolvedOpening, SceneElement } from '
 import type { Aabb3 } from '../spatial-validation.js';
 import type { BoxEntry } from './scene.js';
 import { obbFromObject, satOverlap, type Obb } from './obb.js';
-import { doorInwardNormal } from '../door-swing.js';
+import { doorInwardNormal, doorLeafSize, doorLeafSpan } from '../door-swing.js';
 import { singlePocketDoorGeometry, type SinglePocketDoorElement } from '../render/SinglePocketDoorGeometry.js';
 import type { EnvelopeConfig, EnvelopeKind, FurnitureEnvelopeSpec, WorldFace } from './types.js';
 
@@ -167,17 +167,17 @@ function wardrobeFrontFace(entry: BoxEntry, spec: FurnitureEnvelopeSpec): WorldF
 export interface DoorSwingGeometry {
   openingId: string;
   hinge: { x: number; z: number };
-  /** 关闭态门叶径向（从合页指向另一梃）。 */
+  /** 关闭态门叶径向（从合页指向锁边）。 */
   closedDir: { x: number; z: number };
   /** 开启 90° 态门叶径向（开门向）。 */
   openDir: { x: number; z: number };
-  /** 门叶长度 = 净洞宽（SceneBuilder 用 opening.width 作叶长）。 */
+  /** 门叶长度 = 成品门宽（缺省 = 毛坯洞宽），与 3D 门板同一组数（shared/door-swing.ts）。 */
   leafLength: number;
   sill: number;
   height: number;
 }
 
-/** 从已声明的 opening + 墙向推导门扇铰点、关闭/开启径向与叶长。与 SceneBuilder 逐字一致。 */
+/** 从已声明的 opening + 墙向推导门扇铰点、关闭/开启径向与叶长。铰点 / 关闭径向 / 叶长与 SceneBuilder 同取 doorLeafSpan。 */
 export function doorSwingGeometry(wall: ResolvedWall, opening: ResolvedOpening, rooms: ResolvedRoom[]): DoorSwingGeometry | null {
   if (opening.type !== 'door') return null;
   const dx = wall.x2 - wall.x1;
@@ -186,27 +186,27 @@ export function doorSwingGeometry(wall: ResolvedWall, opening: ResolvedOpening, 
   if (len < 0.001) return null;
   const ux = dx / len;
   const uz = dz / len;
-  const t = (opening.x - wall.x1) * ux + (opening.z - wall.z1) * uz;
-  const half = opening.width / 2;
   const inward = opening.swing === 'inward';
   const outward = opening.swing === 'outward';
   if (!inward && !outward) return null; // 未申报 swing：不猜开门向
-  const hingeAtEnd = opening.hinge === 'end';
   if (opening.hinge !== 'start' && opening.hinge !== 'end') return null; // 未申报 hinge：不猜铰侧
-  const hingeOffset = inward || outward ? (hingeAtEnd ? half : -half) : -half;
-  const hinge = { x: wall.x1 + ux * (t + hingeOffset), z: wall.z1 + uz * (t + hingeOffset) };
+  // 铰点、关闭径向与叶长取 shared/door-swing.ts 的 doorLeafSpan——与 3D 门板 / 门框同一组数，不再本地复刻公式。
+  const span = doorLeafSpan(wall, opening);
+  if (!span) return null;
+  const hinge = { x: wall.x1 + ux * span.hingeT, z: wall.z1 + uz * span.hingeT };
   const inwardNormal = doorInwardNormal(wall, opening, rooms);
   const panelDir = inward ? inwardNormal : { x: -uz, z: ux };
-  const closedDir = hingeAtEnd ? { x: -ux, z: -uz } : { x: ux, z: uz };
+  const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
+  const leaf = doorLeafSize(opening);
   return {
     openingId: opening.id,
     hinge,
     closedDir,
     openDir: panelDir,
-    // 门扇扫掠按成品门尺寸（2026-12-04）；缺省回退原始洞口。合页仍贴原始洞边（上面的 half）。
-    leafLength: opening.door_leaf_width ?? opening.width,
+    // 门扇扫掠按成品门尺寸（2026-12-04）；缺省回退毛坯洞口。
+    leafLength: span.leafWidth,
     sill: opening.sill ?? 0,
-    height: opening.door_leaf_height ?? opening.height,
+    height: leaf.height,
   };
 }
 

@@ -140,10 +140,10 @@ test('buildScene renders derived skirting as visible opaque strips, door-split',
     assert.equal(m.userData.height, skirt[0].height, `${m.userData.objectId} 高度必须等于声明锚点值，不得用代码默认值`);
     assert.ok(Number(m.userData.lengthM) > 0, `${m.userData.objectId} lengthM 必须为正`);
   }
-  // 门洞实扣：西北次卧南墙 w_nw_south 的漆面段长 2.9744m，门 d_bnw 宽 0.98m，净长应为 1.9944m。
-  // （阶段 2 重标：漆面段 [0,2.79]→[0,2.9744]，门 0.98 不变，2026-11-26 实测 MW 980）
+  // 门洞实扣：西北次卧南墙 w_nw_south 的漆面段长 2.9744m；d_bnw 成品门框切口宽 0.85m
+  // （毛坯 0.98 − 锁侧回填 0.13），净长应为 2.1244m。3D 完成态切口与算量毛坯口径暂不一致。
   const nw = meshes.filter((m: any) => m.userData.regionId === 'skirt_bedroom_nw_w_nw_south');
   const nwLength = nw.reduce((s: number, m: any) => s + Number(m.userData.lengthM), 0);
   assert.ok(nw.length >= 2, '门洞必须把该段拆成至少两块');
-  assert.ok(Math.abs(nwLength - 1.9944) < 0.02, `门洞实扣后净长应为 1.9944m，实测 ${nwLength.toFixed(3)}m`);
+  assert.ok(Math.abs(nwLength - 2.1244) < 0.02, `完成态门洞实扣后净长应为 2.1244m，实测 ${nwLength.toFixed(3)}m`);
 });

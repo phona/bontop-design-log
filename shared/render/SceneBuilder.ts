@@ -3,7 +3,7 @@ import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, Light
 import { CONDENSATE_CHAIN_FURNITURE_TYPES } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
-import { doorInwardNormal } from '../door-swing.js';
+import { DOOR_FRAME_THICK, doorInwardNormal, doorLeafSize, doorLeafSpan, finishedDoorCut, openingAlongWall } from '../door-swing.js';
 import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
@@ -210,6 +210,40 @@ type SlidingDoorElement = Extract<SceneElement, { type: 'sliding_door_run' }>;
 type PocketDoorElement = Extract<SceneElement, { type: 'pocket_door_run' }>;
 type SinglePocketDoorElement = Extract<SceneElement, { type: 'single_pocket_door_run' }>;
 type BaySillElement = Extract<SceneElement, { type: 'bay_sill' }>;
+
+/** 洞口所在的源墙段；与门扇 / 门框出网同一选段规则。 */
+function openingSourceSegment(wall: WallSegment, opening: ResolvedOpening): { x1: number; z1: number; x2: number; z2: number } {
+  const segments = wall.segments?.length ? wall.segments : [wall];
+  return segments.find((candidate) => {
+    const dx = candidate.x2 - candidate.x1;
+    const dz = candidate.z2 - candidate.z1;
+    const len = Math.hypot(dx, dz) || 1;
+    return Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) < 0.01 * len;
+  }) ?? segments[0];
+}
+
+/**
+ * 仅 3D 出网使用的洞口列表：带成品门字段的普通门换成 finishedDoorCut 的等价矩形。
+ * 毛坯声明与 resolveLayout 结果不改；平面图 / DXF / 算量 / 点位解算继续消费原洞口。
+ */
+function finishedDoorRenderOpenings(wall: WallSegment): ResolvedOpening[] {
+  return (wall.openings ?? []).map((opening) => {
+    if (opening.type !== 'door'
+      || (opening.door_leaf_width === undefined && opening.door_leaf_height === undefined)) return opening;
+    const source = openingSourceSegment(wall, opening);
+    const cut = finishedDoorCut(source, opening);
+    const along = openingAlongWall(source, opening);
+    if (!cut || !along) return opening;
+    const centerT = (cut.from + cut.to) / 2;
+    return {
+      ...opening,
+      x: source.x1 + along.ux * centerT,
+      z: source.z1 + along.uz * centerT,
+      width: cut.to - cut.from,
+      height: cut.top - (opening.sill ?? 0),
+    };
+  });
+}
 
 /**
  * 平面 Shape(x,z) → 世界 (x,z) 的唯一映射：绕 X 轴 −90° 立起来，再用 y 轴负向缩放把
@@ -483,6 +517,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
   const material = materials.wall({ element: wall, shaft });
   const wallType = shaft ? 'structure' : 'interior';
   const exportName = wall.rooms?.length ? `${wall.id}:room=${wall.rooms.join('|')}` : undefined;
+  const renderOpenings = finishedDoorRenderOpenings(wall);
   const wallSegments: THREE.Mesh[] = [];
   const lintels: THREE.Mesh[] = [];
   let segmentIndex = 0;
@@ -533,7 +568,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     }
   };
   for (const source of sourceSegments) {
-    const segments = wall.openings?.length ? splitSegmentByOpenings(source, wall.openings) : [source];
+    const segments = renderOpenings.length ? splitSegmentByOpenings(source, renderOpenings) : [source];
     for (const segment of segments) {
       const faceSpans = computeWallFaceSpans(segment, rooms, faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02);
       const baseId = sourceSegments.length === 1 && segments.length === 1 && faceSpans.length === 1 ? wall.id : `${wall.id}:${segmentIndex}`;
@@ -553,16 +588,18 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     addWallTileBand(root, band, wall, rooms, report);
   }
   for (const band of wall.finish?.paint_bands ?? []) {
-    addWallPaintBand(root, band, wall, rooms, report, paintWindows);
+    addWallPaintBand(root, band, wall, rooms, report, paintWindows, renderOpenings);
   }
   for (const opening of wall.openings ?? []) {
-    const source = sourceSegments.find((candidate) => {
-      const dx = candidate.x2 - candidate.x1; const dz = candidate.z2 - candidate.z1; const len = Math.hypot(dx, dz) || 1;
-      return Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) < 0.01 * len;
-    }) ?? sourceSegments[0];
+    const source = openingSourceSegment(wall, opening);
     const dx = source.x2 - source.x1; const dz = source.z2 - source.z1; const len = Math.hypot(dx, dz); if (len < 0.001) continue;
     const ux = dx / len; const uz = dz / len; const t = (opening.x - source.x1) * ux + (opening.z - source.z1) * uz;
     const half = opening.width / 2; const elevator = opening.id === 'd_elev';
+    const wallOpening = renderOpenings.find((candidate) => candidate.id === opening.id) ?? opening;
+    const wallHalf = wallOpening.width / 2;
+    const wallT = openingAlongWall(source, wallOpening)?.t ?? t;
+    const hasFinishedLeaf = opening.type === 'door'
+      && (opening.door_leaf_width !== undefined || opening.door_leaf_height !== undefined);
     const doorMat = materials.door({ opening, elevator }); const frameMat = materials.doorFrame({ opening, elevator });
     const sill = opening.sill ?? 0; const wallRotation = Math.atan2(uz, ux);
     const make = (mesh: THREE.Mesh, id: string) => { setSceneObjectMetadata(mesh, 'door', id); mesh.userData.wallType = wallType; mesh.castShadow = true; root.add(mesh); index.doorMeshes.push(mesh); };
@@ -587,17 +624,21 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameWidth * 2, frameWidth, frameDepth), frameMat);
       topFrame.position.set(center.x, sill + opening.height + frameWidth / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
     } else if (opening.type === 'door') {
-      // 成品门扇尺寸（缺省 = 原始洞口）。原始 width/height 是 CAD 量房毛坯洞口、不可改；
-      // 成品门小于洞口时，门扇用 leaf 尺寸，多出的门头/侧边用回填 mesh 填实（2026-12-04）。
-      const leafW = opening.door_leaf_width ?? opening.width;
-      const leafH = opening.door_leaf_height ?? opening.height;
+      // 成品门扇尺寸（缺省 = 原始洞口）走 shared/door-swing.ts 的 doorLeafSize（单一实现）。
+      // 原始 width/height 是 CAD 量房毛坯洞口、不可改；成品门较小处由 3D 墙体按 finishedDoorCut 补实，
+      // 拆改层另建回填幽灵体，正常场景不再生成独立回填 mesh（2026-12-06 业主看图裁定）。
+      const leafSize = doorLeafSize(opening);
+      const leafW = leafSize.width; const leafH = leafSize.height;
       const panel = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.04), doorMat);
       const inwardNormal = doorInwardNormal(source, opening, rooms);
-      const wallNormal = { x: -uz, z: ux }; const inward = opening.swing === 'inward'; const hingeAtEnd = opening.hinge === 'end';
-      // 合页仍贴原始洞口边（half 用原始洞宽），门扇从合页沿法线伸出成品门宽。
-      const hingeOffset = inward || opening.swing === 'outward' ? (hingeAtEnd ? half : -half) : -half;
-      const hinge = { x: source.x1 + ux * (t + hingeOffset), z: source.z1 + uz * (t + hingeOffset) };
-      const panelDir = inward ? inwardNormal : opening.swing === 'outward' ? wallNormal : { x: -uz, z: ux };
+      const wallNormal = { x: -uz, z: ux }; const inward = opening.swing === 'inward';
+      // 门扇沿墙范围（合页边 hingeT / 锁边 latchT / 门扇宽）走 shared/door-swing.ts 的 doorLeafSpan（单一实现）：
+      // 合页贴毛坯洞口边，门扇自合页伸向洞内另一边。门板、门框、碰撞缺口、平面图门扇共用这一组数；
+      // 3D 墙体切口另取 finishedDoorCut，拆改层按同一切口自建回填幽灵体。
+      // 墙长已在上方判过 ≥ 0.001，不会返回 null。
+      const span = doorLeafSpan(source, opening)!;
+      const hinge = { x: source.x1 + ux * span.hingeT, z: source.z1 + uz * span.hingeT };
+      const panelDir = inward ? inwardNormal : wallNormal;
       panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
       // 门扇细节只作为 panel 的子 mesh 叠加：原门扇几何、命名与 userData 保持不变。
@@ -624,42 +665,27 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         lever.position.set(leafW / 2 - 0.12, 0, face * 0.035);
         addPanelDetail(lever, 'handle-lever');
       }
-      const frameThick = 0.05; const frameDepth = 0.15;
-      // 回填：门头（全洞宽 × 门头高差）+ 侧边（宽差 × 成品门高，落在非合页侧）。
-      // 画在洞口平面内（沿墙方向 × 高度），用墙材质；独立 type 便于拾取与门扇区分。
-      // 深度 = 宿主墙厚（不是门框深 0.15）：薄墙 115/120mm 用 0.15 会从墙面凸出 15–17.5mm
-      // 很难看；回填是墙的一部分，厚度就该与墙齐平（2026-12-04 看图修正）。
-      if (leafH < opening.height - 1e-4 || leafW < opening.width - 1e-4) {
-        const addInfill = (len: number, h: number, alongT: number, y: number, suffix: string) => {
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(len, h, faces.thickness), material);
-          mesh.position.set(source.x1 + ux * alongT + boxShift.x, y, source.z1 + uz * alongT + boxShift.z);
-          mesh.rotation.y = wallRotation;
-          setSceneObjectMetadata(mesh, 'door_infill', `${opening.id}:${suffix}`);
-          mesh.userData.infill = true; mesh.userData.wallType = wallType;
-          root.add(mesh);
-        };
-        if (leafH < opening.height - 1e-4) {
-          addInfill(opening.width, opening.height - leafH, t, sill + (leafH + opening.height) / 2, 'header_infill');
-        }
-        if (leafW < opening.width - 1e-4) {
-          const sideW = opening.width - leafW;
-          const sideT = t + (hingeAtEnd ? -leafW / 2 : leafW / 2);
-          addInfill(sideW, leafH, sideT, sill + leafH / 2, 'side_infill');
-        }
-      }
-      // 侧框高度 = 门洞高 + 一次框厚（顶部与上框齐平、底部齐地），与电梯门(:584) 同口径。
-      // 旧值 frameThick*2 让侧框顶比上框顶高 0.05m，门洞顶两侧冒出小方块（2026-12-04 看图）。
-      const frameHeight = opening.height + frameThick;
-      const casingWidth = 0.018;
-      const casingDepth = 0.012;
+      const frameThick = DOOR_FRAME_THICK;
+      const hasFinishedFrame = hasFinishedLeaf;
+      const frameDepth = hasFinishedFrame ? faces.thickness - 0.002 : 0.15;
+      // 侧框高度：未声明成品门的门 = 成品门高 + 一次框厚（顶部与上框齐平、底部齐地），与电梯门同口径；
+      // 成品门的侧框只到门扇顶，上框（门扇宽 + 两道框厚）坐在两侧框之上，三框只对接、不体积重叠。
+      // 门框箍的是成品门洞，不是毛坯洞口；毛坯与成品门框之间的墙由 3D 切口直接补实，
+      // 不再生成独立 door_infill mesh（2026-12-06 业主看图裁定）。
+      const frameHeight = hasFinishedFrame ? leafH : leafH + frameThick;
+      const casingWidth = hasFinishedFrame ? 0.06 : 0.018;
+      const casingDepth = hasFinishedFrame ? 0.02 : 0.012;
       const frameRotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), wallRotation);
       const inverseFrameRotation = frameRotation.clone().invert();
       const localWallNormal = new THREE.Vector3(-uz, 0, ux).applyQuaternion(inverseFrameRotation);
-      const localWallShift = new THREE.Vector3(boxShift.x, 0, boxShift.z).applyQuaternion(inverseFrameRotation);
+      const localWallShift = new THREE.Vector3(hasFinishedFrame ? 0 : boxShift.x, 0, hasFinishedFrame ? 0 : boxShift.z).applyQuaternion(inverseFrameRotation);
       const wallCenterAlongNormal = localWallShift.dot(localWallNormal);
       const addCasing = (parent: THREE.Mesh, detail: string, size: [number, number, number], position: [number, number, number]) => {
         for (const face of [-1, 1] as const) {
-          const surface = wallCenterAlongNormal + face * faces.thickness / 2;
+          // 成品门框退墙面 1mm；套线内面贴在完成面上，厚 20mm 向外。未声明成品门的门保留旧尺寸。
+          const surface = hasFinishedFrame
+            ? face * faces.thickness / 2
+            : wallCenterAlongNormal + face * faces.thickness / 2;
           const casing = new THREE.Mesh(new THREE.BoxGeometry(...size), frameMat);
           casing.position.set(position[0], position[1], surface + face * casingDepth / 2);
           casing.userData.doorDetail = detail;
@@ -667,25 +693,41 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           parent.add(casing);
         }
       };
+      const { hingeT, latchT } = span;
+      const frameEdges = [Math.min(hingeT, latchT), Math.max(hingeT, latchT)] as const;
+      const frameCenterT = (hingeT + latchT) / 2;
+      // 成品门侧框中心落在门扇合页边 / 锁边上；上框宽 = 门扇宽 + 两道框厚，跨满 finishedDoorCut
+      // 切口（切口被毛坯洞口裁齐时，上框在合页侧多出 50mm）。未声明成品门的门保留旧框位与旧跨度。
+      const frameSpan = Math.abs(latchT - hingeT) + frameThick * 2;
+      const frameOffset = hasFinishedFrame ? boxShift : { x: 0, z: 0 };
+      // 成品门竖套线从地面到「上框外沿 − 半套线宽」（= 上套线底边），位置按侧框中心换算；
+      // 未声明成品门的门沿用侧框高度。
+      const verticalCasingHeight = hasFinishedFrame ? leafH + frameThick - casingWidth / 2 : frameHeight;
+      const verticalCasingY = hasFinishedFrame ? (frameThick - casingWidth / 2) / 2 : 0;
       for (const side of [-1, 1] as const) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
-        const frameT = t + side * half;
-        frame.position.set(source.x1 + ux * frameT, sill + frameHeight / 2, source.z1 + uz * frameT);
+        const frameT = frameEdges[side < 0 ? 0 : 1];
+        frame.position.set(source.x1 + ux * frameT + frameOffset.x, sill + frameHeight / 2, source.z1 + uz * frameT + frameOffset.z);
         frame.rotation.y = wallRotation;
         // 顶框/过梁隐藏后，侧框是这面墙的唯一可见实体；objectId 保留墙前缀，包范围与反查仍可桥接源墙。
         const frameId = opening.conceal_header
           ? `${wall.id}:${opening.id}:frame:${side < 0 ? 'left' : 'right'}`
           : `${opening.id}:frame:${side < 0 ? 'left' : 'right'}`;
         make(frame, frameId);
-        addCasing(frame, 'casing-vertical', [casingWidth, frameHeight, casingDepth], [side * (frameThick / 2 + casingWidth / 2), 0, 0]);
+        // 成品门：竖套线中心线落在侧框外沿，向门扇侧覆盖 5mm、向墙面侧覆盖 30mm；
+        // 上端止于上套线底边，互不体积重叠。未声明成品门的门保留旧套线位置。
+        const casingX = hasFinishedFrame ? side * frameThick / 2 : side * (frameThick / 2 + casingWidth / 2);
+        addCasing(frame, 'casing-vertical', [casingWidth, verticalCasingHeight, casingDepth], [casingX, verticalCasingY, 0]);
       }
       if (!opening.conceal_header) {
-        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(opening.width + frameThick * 2, frameThick, frameDepth), frameMat);
-        // 上框横档必须落在门洞顶部（sill + opening.height + frameThick/2），与电梯门(:590)、
-        // 口袋门(:644) 同口径。曾误写 sill + frameThick*1.5 = 0.075m，把上框掉到地面，
-        // 横跨门洞与两侧侧梃在地面交叉凸出（书房门框等所有普通门，2026-12-04 业主看图指出）。
-        topFrame.position.set(center.x, sill + opening.height + frameThick / 2, center.z); topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
-        addCasing(topFrame, 'casing-top', [opening.width + frameThick * 2 + casingWidth * 2, casingWidth, casingDepth], [0, frameThick / 2 + casingWidth / 2, 0]);
+        const topFrame = new THREE.Mesh(new THREE.BoxGeometry(frameSpan, frameThick, frameDepth), frameMat);
+        // 上框横档落在成品门顶（sill + leafH + frameThick/2），与电梯门/口袋门同口径。
+        topFrame.position.set(source.x1 + ux * frameCenterT + frameOffset.x, sill + leafH + frameThick / 2, source.z1 + uz * frameCenterT + frameOffset.z);
+        topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
+        // 成品门上套线中心线落在上框外沿，长度 = 门扇宽 + 框厚 + 套线宽，正好盖到两侧竖套线外沿。
+        const topCasingWidth = hasFinishedFrame ? leafW + frameThick + casingWidth : frameSpan + casingWidth * 2;
+        const topCasingY = hasFinishedFrame ? frameThick / 2 : frameThick / 2 + casingWidth / 2;
+        addCasing(topFrame, 'casing-top', [topCasingWidth, casingWidth, casingDepth], [0, topCasingY, 0]);
       }
     } else if (opening.type === 'pocket_door') {
       // 口袋门只画固定门框；门扇与套板由 single_pocket_door_run / pocket_door_run 负责。
@@ -755,8 +797,8 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     // 窗台以下实体必须单独补回：splitSegmentByOpenings 只负责 2D 沿墙缺口，
     // 不能把 sill>0 的窗下墙整段删掉。该 panel 与墙盒共用厚度、线别、共墙双面材质和索引。
     if (sill > 0.001) {
-      const spandrelA = { x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) };
-      const spandrelB = { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) };
+      const spandrelA = { x: source.x1 + ux * (wallT - wallHalf), z: source.z1 + uz * (wallT - wallHalf) };
+      const spandrelB = { x: source.x1 + ux * (wallT + wallHalf), z: source.z1 + uz * (wallT + wallHalf) };
       const spandrelSpans = computeWallFaceSpans(
         { x1: spandrelA.x, z1: spandrelA.z, x2: spandrelB.x, z2: spandrelB.z },
         rooms,
@@ -766,18 +808,32 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     }
     // sliding_door 不再补实心板：洞口只留玻璃扇渲染，实心板（doorMat）已按业主裁定删除。
     // 多扇口袋门的门头/过梁藏入吊顶；声明 conceal_header 的洞口同样不单独渲染，避免正常视角露出深色上框。
-    const top = sill + opening.height;
+    const top = sill + wallOpening.height;
     const concealHeader =
       opening.conceal_header === true
       || (opening.type === 'pocket_door' && opening.pocket_frame !== 'single');
     if (!concealHeader && top < height - 0.001) {
-      const lintel = createLineMesh({ x: source.x1 + ux * (t - half), z: source.z1 + uz * (t - half) }, { x: source.x1 + ux * (t + half), z: source.z1 + uz * (t + half) }, height - top, faces.thickness, materials.lintel({ wall, opening }));
-      if (lintel) {
-        lintel.position.y = top + (height - top) / 2;
-        // 过梁随墙盒平移（face:* 线别；centerline 时为 0）。
-        lintel.position.x += boxShift.x;
-        lintel.position.z += boxShift.z;
-        setSceneObjectMetadata(lintel, 'lintel', `${wall.id}:${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
+      const headA = { x: source.x1 + ux * (wallT - wallHalf), z: source.z1 + uz * (wallT - wallHalf) };
+      const headB = { x: source.x1 + ux * (wallT + wallHalf), z: source.z1 + uz * (wallT + wallHalf) };
+      if (hasFinishedLeaf) {
+        // 成品门的门头是墙的一部分（原回填区连同毛坯洞口以上的墙）：按墙面板出网、进 wallMeshes。
+        // 墙面换漆 / 换材质只遍历 wallMeshes 且按 roomId / faceRooms 匹配，走 lintel 会让这一段
+        // 在彩色墙预演里仍是素墙色（2026-12-07 独立评审发现）。objectId 沿用 :lintel 后缀。
+        const headSpans = computeWallFaceSpans(
+          { x1: headA.x, z1: headA.z, x2: headB.x, z2: headB.z },
+          rooms,
+          faces.thickness / 2 + Math.abs(faces.centerOffset) + 0.02,
+        );
+        addWallPanel(headA, headB, height - top, `${wall.id}:${opening.id}:lintel`, headSpans, top);
+      } else {
+        const lintel = createLineMesh(headA, headB, height - top, faces.thickness, materials.lintel({ wall, opening }));
+        if (lintel) {
+          lintel.position.y = top + (height - top) / 2;
+          // 过梁随墙盒平移（face:* 线别；centerline 时为 0）。
+          lintel.position.x += boxShift.x;
+          lintel.position.z += boxShift.z;
+          setSceneObjectMetadata(lintel, 'lintel', `${wall.id}:${opening.id}:lintel`); root.add(lintel); lintels.push(lintel);
+        }
       }
     }
   }
@@ -1111,6 +1167,7 @@ function addWallPaintBand(
   rooms: ResolvedRoom[],
   report: SceneBuildReport,
   paintWindows: PaintWindowInput[],
+  renderOpenings: ResolvedOpening[],
 ): void {
   const id = band.id;
   const polyline: WallSegment[] = wall.segments?.length
@@ -1167,7 +1224,8 @@ function addWallPaintBand(
   });
 
   // 门窗洞按实扣除（DEC-2026-10-08-C06）：一段声明拆成多块实刷矩形
-  // （门洞 → 左条 + 右条 + 门楣条；窗洞同理）。面积自动变净，3D 与成本从此同源。
+  // （门洞 → 左条 + 右条 + 门楣条；窗洞同理）。3D 普通成品门传 finishedDoorCut 派生洞口，
+  // 使原回填位置保持连续漆面；成本 / 算量仍传毛坯洞口，本轮暂不统一，范围待业主定。
   // openings 必填：与 server/paint-cost-comparison.ts 的 toPaintWalls 同为
   // 「model-geometry 不写 openings 键 = 无洞」这一声明约定的落地处（两处适配器，
   // 不含第三处）。少了它，3D 里不扣洞而预算里扣，两侧面积分叉。
@@ -1179,7 +1237,7 @@ function addWallPaintBand(
     z2: wall.z2,
     ...(wall.segments ? { segments: wall.segments } : {}),
     ...(wall.height !== undefined ? { height: wall.height } : {}),
-    openings: wall.openings ?? [],
+    openings: renderOpenings,
   };
   const scope = computePaintScope([wallInput], [{ id, wall: wall.id ?? id, room: band.room, along: [from, to], bottom, height }], paintWindows);
   const rects = scope.regions[0]?.rects ?? [];
@@ -1743,8 +1801,9 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       let pieceIndex = 0;
       for (let clippedIndex = 0; clippedIndex < clipped.length; clippedIndex++) {
         const { a, b } = clipped[clippedIndex];
-        const subsegments = (wall as { openings?: ResolvedOpening[] }).openings?.length
-          ? splitSegmentByOpenings({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }, (wall as { openings: ResolvedOpening[] }).openings)
+        const renderOpenings = finishedDoorRenderOpenings(wall);
+        const subsegments = renderOpenings.length
+          ? splitSegmentByOpenings({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }, renderOpenings)
           : [{ x1: a.x, z1: a.z, x2: b.x, z2: b.z }];
         for (const sub of subsegments) {
           const segSpan = Math.hypot(sub.x2 - sub.x1, sub.z2 - sub.z1);

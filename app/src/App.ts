@@ -123,7 +123,8 @@ export class App {
   private ceilingZoneState: CeilingZoneButtonState = 'loading';
   private ceilingZoneVisible = false;
   private ceilingZonePanel: CeilingZonePanel | null = null;
-  // 拆改检视层：只读投影 demolish/new_partition/wall_fill，与其它检视层平级。
+  // 拆改检视层：只读投影现有模型声明派生的规格（拆除墙 / 新砌墙 / 找平 / 包管 / 表面剥离 / 门洞回填），
+  // 派生只在 shared/render/renovation-inspection.ts 的 deriveRenovationInspectionSpecs；与其它检视层平级。
   private demolitionRenovationButton: DemolitionRenovationButton | null = null;
   private demolitionRenovationState: DemolitionRenovationButtonState = 'loading';
   private demolitionRenovationVisible = false;

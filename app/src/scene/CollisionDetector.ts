@@ -1,5 +1,6 @@
 import type { WallSegment, ResolvedOpening, Vec3 } from '@shared/types';
 import { centerOffsetVector, wallFaces } from '@shared/wall-faces';
+import { doorLeafSpan } from '@shared/door-swing';
 
 export interface AABB {
   minX: number;
@@ -38,6 +39,10 @@ export class CollisionDetector {
       const gaps = doors
         .map(o => {
           const t = (o.x - w.x1) * ux + (o.z - w.z1) * uz;
+          // 成品门小于毛坯洞口（有侧边回填）时缺口收到门扇范围：侧边回填是墙、锁侧框内移到门扇远边，
+          // 再按毛坯洞宽放行就会走进回填与门框里。范围与 3D 门板 / 门框同取 doorLeafSpan（2026-12-06）。
+          const leaf = o.type === 'door' ? doorLeafSpan(w, o) : null;
+          if (leaf) return { min: Math.min(leaf.hingeT, leaf.latchT), max: Math.max(leaf.hingeT, leaf.latchT) };
           return { min: t - o.width / 2, max: t + o.width / 2 };
         })
         .sort((a, b) => a.min - b.min);
