@@ -44,7 +44,7 @@ test('ceiling.yaml: corridor/foyer gap entries exist with matching floor_region 
     ceiling_main_corridor_east: { area: [5.7504, 4.0975, 7.4005, 5.51], thickness: 0.398 },
     // 2026-08-26：父母房走廊吊顶收窄为衣柜深度边吊（z 5.55–6.45），z[6.45,7.8] 走廊地面由 study 房间基础顶面覆盖
     ceiling_corridor: { area: [4.2654, 5.51, 7.263, 6.41], thickness: 0.409 },
-    ceiling_entry_foyer: { area: [10.9855, 2.155, 12.8855, 4.267], thickness: 0.40 }, // R01 重算；2026-12-04 最终裁定：撤销口字东边带，恢复平顶西扩到柱线 x=10.9855，与餐厅北带连成连续 2.50 平顶
+    ceiling_entry_foyer: { area: [10.8655, 2.155, 12.8855, 4.267], thickness: 0.40 }, // R01 重算；2026-12-04 最终裁定：撤销口字东边带，恢复平顶西扩到柱线 x=10.9855，与餐厅北带连成连续 2.50 平顶；2026-12-07 业主裁定拉平到厨房东墙外皮 x=10.8655（标高不动）
   };
   for (const [id, want] of Object.entries(expected)) {
     const e = byId.get(id);
