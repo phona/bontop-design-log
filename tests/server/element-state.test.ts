@@ -527,7 +527,9 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
     // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
     // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的线控面板，68→69。
-    assert.equal(withBlocker.length, 69, `带 blocker 的构件数：${withBlocker.length}`);
+    // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，69→68。
+    // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，68→76；同日验收：四盏挪位的客厅筒灯（west_1/2、east_1/2）补对象级 blocker，76→80。
+    assert.equal(withBlocker.length, 80, `带 blocker 的构件数：${withBlocker.length}`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

@@ -257,14 +257,15 @@ test('real configuration paint quantities use finished door cuts', () => {
   // 净面积 305.825→309.224、门洞占位 20.973→17.573；顶面/窗台/毛面积不变。
   assert.equal(netWallByRoom, 152.683);
   assert.equal(scope.netWallAreaSqm, 152.683);
-  assert.equal(scope.ordinaryAreaSqm, 305.642);
-  assert.equal(scope.grossAreaSqm, 326.794);
-  assert.equal(scope.netAreaSqm, 309.224);
+  // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
+  assert.equal(scope.ordinaryAreaSqm, 305.261);
+  assert.equal(scope.grossAreaSqm, 326.413);
+  assert.equal(scope.netAreaSqm, 308.843);
   assert.equal(scope.grossWallAreaSqm, 170.253);
   assert.equal(scope.doorGapAreaSqm, 17.573);
   assert.equal(scope.windowGapAreaSqm, 0);
   assert.equal(scope.ceilingAreaSqm, 116.479);
-  assert.equal(scope.ordinarySillAreaSqm, 36.48);
+  assert.equal(scope.ordinarySillAreaSqm, 36.099);
   assert.equal(scope.antiMoldSqm, 3.582);
 });
 

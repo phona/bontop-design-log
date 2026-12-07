@@ -180,7 +180,7 @@ upsert:
   diameter: 0.02
   from_height: 2.5
   to_height: 1.3
-  from: light_kitchen_ceiling_1
+  from: light_kitchen_panel_1
   via:
   - kind: level
     y: 2.55
@@ -193,9 +193,9 @@ upsert:
   - kind: vertical_to
     height: to
   to: switch_kitchen
-  label: 厨房灯光双联开关供电（lighting_bedrooms_bath；自吊顶筒灯1分支）
-  reason: 2026-12-06 落地新基线重写（原腿起点 light_kitchen_panel 已随 kitchen-no-main-light 轮删除，旧位 w_ent_west 西脸作废）：switch_kitchen 现在 w_vrv_east 东脸 along=0.53（z=1.205，解算 (7.448,1.205)），双联分控上飘窗任务层与吊顶环境层，同回路 lighting_bedrooms_bath。自同回路 light_kitchen_ceiling_1 在厨房吊顶空腔升至 2.55m，先南行到开关轴线（z=1.205 取自 along 0.53，点位再挪须同步），再西行到 w_vrv_east 东脸上方下引；不在墙顶沿墙身横走，高位开关仍走顶。2026-12-05 C2 原腿作废。原轮口径为「开关段不单独画线」；本轮推翻（仅限该段）：不画线则开关供电不计价、不参与净空校核。业主可否决（round.yaml OI-WF-08）。
-- id: strong-light-kitchen-ceiling-2-branch
+  label: 厨房灯光双联开关供电（lighting_bedrooms_bath；自扣板灯1分支）
+  reason: 2026-12-06 落地新基线重写（原腿起点 light_kitchen_panel 已随 kitchen-no-main-light 轮删除，旧位 w_ent_west 西脸作废）：switch_kitchen 现在 w_vrv_east 东脸 along=0.53（z=1.205，解算 (7.448,1.205)），双联分控上飘窗任务层与吊顶环境层，同回路 lighting_bedrooms_bath。自同回路 light_kitchen_ceiling_1 在厨房吊顶空腔升至 2.55m，先南行到开关轴线（z=1.205 取自 along 0.53，点位再挪须同步），再西行到 w_vrv_east 东脸上方下引；不在墙顶沿墙身横走，高位开关仍走顶。2026-12-05 C2 原腿作废。原轮口径为「开关段不单独画线」；本轮推翻（仅限该段）：不画线则开关供电不计价、不参与净空校核。业主可否决（round.yaml OI-WF-08）；2026-12-06 至 12-07 业主裁定：环境层改为两块扣板灯，开关供电自 light_kitchen_panel_1 分支；switch_kitchen 仍在 w_vrv_east 东脸 along=0.53（z=1.205）、h=1.30，双联分控任务层与环境层，同回路 lighting_bedrooms_bath；先在吊顶空腔升至 2.55m，南行到开关轴线再西行下引，不在墙顶沿墙身横走。
+- id: strong-light-kitchen-panel-2-branch
   layer: strong_power
   status: inferred
   source_status: proposed
@@ -206,7 +206,7 @@ upsert:
   diameter: 0.02
   from_height: 2.5
   to_height: 2.5
-  from: light_kitchen_ceiling_1
+  from: light_kitchen_panel_1
   via:
   - kind: level
     y: 2.55
@@ -215,32 +215,9 @@ upsert:
     to: to
   - kind: vertical_to
     height: to
-  to: light_kitchen_ceiling_2
-  label: 厨房吊顶筒灯2支线（lighting_bedrooms_bath）
-  reason: 2026-12-06 落地新基线：补 light_kitchen_ceiling_2 无走线缺口（kitchen-no-main-light 轮新增的 3 盏只画了第 1 盏）。自同串上游 light_kitchen_ceiling_1 在吊顶空腔升至 2.55m 东行后下引；比 strong-light-kitchen 的 2.70m 低一档，不与其 (8.293→8.60) 横段重合。高位灯具仍走顶。原轮口径为「其余 2 盏灯间串接、不另画线」；本轮推翻（仅限该段）：不画线则不计价、不参与净空与碰撞校核，而这一段导线管在空腔里实际存在。业主可否决（round.yaml OI-WF-08）。
-- id: strong-light-kitchen-ceiling-3-branch
-  layer: strong_power
-  status: inferred
-  source_status: proposed
-  construction_status: pending
-  shared_trunk_with:
-  - strong-light-kitchen
-  method: conduit
-  diameter: 0.02
-  from_height: 2.5
-  to_height: 2.5
-  from: light_kitchen_ceiling_2
-  via:
-  - kind: level
-    y: 2.55
-  - kind: axis_run
-    axis: x
-    to: to
-  - kind: vertical_to
-    height: to
-  to: light_kitchen_ceiling_3
-  label: 厨房吊顶筒灯3支线（lighting_bedrooms_bath）
-  reason: 2026-12-06 落地新基线：补 light_kitchen_ceiling_3 无走线缺口。自上游 light_kitchen_ceiling_2 在吊顶空腔 2.55m 东行后下引，同串顺接；高位灯具仍走顶。原轮口径为「其余 2 盏灯间串接、不另画线」；本轮推翻（仅限该段）：不画线则不计价、不参与净空与碰撞校核，而这一段导线管在空腔里实际存在。业主可否决（round.yaml OI-WF-08）。
+  to: light_kitchen_panel_2
+  label: 厨房扣板灯2支线（lighting_bedrooms_bath）
+  reason: 2026-12-06 至 12-07 业主裁定：两块扣板灯在 2.55m 空腔内串接，间距 1.20m；原第三盏筒灯支线删除。
 - id: strong-light-kitchen-soffit-2-branch
   layer: strong_power
   status: inferred
@@ -509,19 +486,19 @@ upsert:
   method: conduit
   diameter: 0.02
   from_height: 0.9
-  to_height: 2.65
+  to_height: 2.0
   from: sock_master_bed_r_head
   via:
   - kind: level
     y: 2.7
   - kind: axis_run
     axis: z
-    to: 9.485
+    to: 8.84
   - kind: vertical_to
     height: to
   to: sock_master_curtain
   label: 主卧电动窗帘预留电源支线（ordinary_power_master）
-  reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区。
+  reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区；2026-12-06 至 12-07 全屋筒灯评审（业主裁定南帘改挂飘窗里）：轨道线 z=8.84，电源随轨道南移并降至 h=2.00，上述上飘窗混凝土内的盒内位置作废；走法不变（仍升到 2.70m、南行到 z=8.84 后下引到 2.00m）——w_mb_east 是剪力墙，吊顶完成面以下禁止横向暗敷（lint wall_embedded_run，验收时试过只升到 2.00m 横走即报 error），只能从上台体空腔内进线，sill_crossings 声明保留；仍不横穿寝区。
 - id: strong-light-living-west-down-1-branch
   layer: strong_power
   status: inferred
@@ -533,18 +510,18 @@ upsert:
   diameter: 0.02
   from_height: 2.5
   to_height: 2.5
-  from: light_living_west_down_2
+  from: light_living_west_down_1
   via:
   - kind: level
     y: 2.7
   - kind: axis_run
     axis: z
-    to: 6.45
+    to: 8.47
   - kind: vertical_to
     height: to
-  to: light_living_west_down_1
-  label: 客厅西侧边吊筒灯1支线（lighting_living_base）
-  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.50（2026-12-07 整圈降到2.50，此前2.65）；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶。
+  to: light_living_west_down_3
+  label: 客厅西侧边吊筒灯3支线（lighting_living_base）
+  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶；2026-12-07 客厅边带整圈降到2.50：两端筒灯安装高2.65→2.50，带内水平段仍2.70m（在320mm腔内）；2026-12-06 至 12-07 全屋筒灯评审（业主裁定西带由 2 盏改 3 盏）：本支线改为自 _1 在 2.70m 层南行串接 _3，原「自 _2 北行串接 _1」作废；_2 由干线终点下引供电，不新增开关。
 - id: strong-light-living-east-down-1-branch
   layer: strong_power
   status: inferred
@@ -556,18 +533,18 @@ upsert:
   diameter: 0.02
   from_height: 2.5
   to_height: 2.5
-  from: light_living_east_down_2
+  from: light_living_east_down_1
   via:
   - kind: level
-    y: 2.7
+    y: 2.67
   - kind: axis_run
     axis: z
-    to: 6.45
+    to: 8.47
   - kind: vertical_to
     height: to
-  to: light_living_east_down_1
-  label: 客厅东侧边吊筒灯1支线（lighting_living_base）
-  reason: 2026-12-05 C2：补 light_living_east_down_1 无走线缺口。自同串上游 light_living_east_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.50（2026-12-07 整圈降到2.50，此前2.65）；与 strong-light-living-east-downlights 共干管，高位灯具仍走顶。
+  to: light_living_east_down_3
+  label: 客厅东侧边吊筒灯3支线（lighting_living_base）
+  reason: 2026-12-05 C2：补 light_living_east_down_1 无走线缺口。自同串上游 light_living_east_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-east-downlights 共干管，高位灯具仍走顶；2026-12-07 客厅边带整圈降到2.50：两端筒灯安装高2.65→2.50，带内水平段仍2.70m（在320mm腔内）；2026-12-06 至 12-07 全屋筒灯评审（业主裁定东带由 2 盏改 3 盏）：本支线改为自 _1 在既有 2.67m 层南行串接 _3，原「自 _2 北行串接 _1」作废；_2 由干线终点下引供电，避开水冷凝线与窗帘电源贴墙段。
 - id: strong-power-gbath
   layer: strong_power
   status: inferred

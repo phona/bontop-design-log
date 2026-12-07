@@ -250,14 +250,14 @@ function assertKnownMustFixCodes(issues: ReadonlyArray<{ code: string }>, where:
  * 总数下降不再使测试变红（#227 Codex minor 的根因正在于此）。
  * 已知待决集合只许显式增删、不得静默扩表；某项消失（家具移走、路由改道）不使测试变红。
  */
-// 路线 id 登记集（2026-12-06 走地整改在新基线落地后登记全部 177 条里的现存 id；新增路线须显式登记，删除不使测试变红）。
+// 路线 id 登记集（2026-12-07 算量对账后登记全部 178 条里的现存 id；新增路线须显式登记，删除不使测试变红）。
 // 2026-12-04：新增 strong-ded-oven / strong-power-kitchen-island / strong-power-kitchen-purifier /
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145；并行撤除 strong-power-living-robot 后 144。
 // 2026-12-05：新增 water-balcony-basin / drain-balcony-basin-to-riser（阳台东南角小洗手盆的
 // 给水支路与墙排接客卫立管），合并后 147。
 // strong-power-kitchen-hood / strong-power-kitchen-gas，140→145。
 // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：新增任务层灯线 strong-light-kitchen-soffit
-// （吊顶 3 盏环境层仍走 strong-light-kitchen，改到 light_kitchen_ceiling_1）；strong-power-kitchen-east
+// （吊顶环境层走 strong-light-kitchen，2026-12-07 起改到 light_kitchen_panel_1）；strong-power-kitchen-east
 // 随 sock_kitchen_east_counter 点位删除（东墙烟道让位），登记集内一并移除；145 条不变。
 const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'duct-hood-to-flue', // 2026-12-05 厨房排烟：罩内竖升后南接公共烟道井
@@ -298,11 +298,10 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
-  // 2026-12-05 飘窗补光：主卧 4 条、主卫 3 条。厨房另 4 条（strong-light-kitchen-south / -south-west /
-  // -bay-1 / -bay-2）随 2026-12-05 厨房照明并线让位删除，任务层专线 strong-light-kitchen-soffit 已在上方。
-  'strong-light-master-bay-north', 'strong-light-master-bay-south', 'strong-light-master-bay-corner',
-  'strong-light-master-bay-south-east',
-  'strong-light-mbath-north', 'strong-light-mbath-west', 'strong-light-mbath-corner',
+  // 2026-12-07 算量对账：主卧 2 条灯带、主卫 2 条、餐边柜 3 条端点路线；路线总数 179→178。
+  'strong-light-master-bay-north', 'strong-light-master-bay-south',
+  'strong-light-mbath-north', 'strong-light-mbath-corner',
+  'strong-light-dining-west-1-branch', 'strong-light-dining-west-2-branch', 'strong-light-dining-west-3-branch',
   // H2：旧两条主卧走顶联络管改走地，引用同步到新 id。
   'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
   // 2026-12-05 走地整改：低位强弱电走垫层 + 12 点位走顶支线（2026-12-06 在新基线落地：
@@ -322,7 +321,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-living-switch-entrance', 'strong-light-living-west-down-1-branch',
   'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch',
   'strong-power-gbath-vanity-branch', 'strong-power-master-curtain-branch',
-  'strong-light-kitchen-ceiling-2-branch', 'strong-light-kitchen-ceiling-3-branch',
+  'strong-light-kitchen-panel-2-branch',
   'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
   'strong-light-master-bay-switch-link', 'strong-light-mbath-switch',
   'strong-power-mbath-toilet-branch', 'weak-floor-child', 'weak-floor-gateway',
@@ -392,7 +391,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 54, // 2026-12-06 浴霸线控面板追改：两条信号管下引至机器自带线控面板，52→54；2026-12-06 走地整改落地：低位强弱电改走垫层、走顶下引段减少，58→52（前次 2026-12-05 烟道建模：duct-hood-to-flue 烟机顶低位接入，57→58）
+  ceiling_clearance_unverified: 55, // 2026-12-07 独立复核修复：厨房承载段恢复 2.70m，56→55
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -400,7 +399,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 29, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）
+  penetration_door_clearance: 25, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）；同日全屋筒灯评审叠加后重算 29→25（主卧/主卫旧飘窗灯路线退出）
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   shear_wall_parallel_route: 4,
@@ -470,7 +469,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 32, // 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引，新增 2 处已声明穿越，30→32；2026-12-06 走地整改落地：37→30（厨房上飘窗两盏射灯支线新增 2 条已声明穿越；其余随低位点走垫层减少）
+  bay_sill_crossing_declared: 17, // 2026-12-07 全屋筒灯评审：主卧灯盒与主卫两灯路线重画，32→17
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
@@ -672,7 +671,8 @@ test('verify:mep JSON has stable result and exit contract', () => {
   assert.equal(result.counts.warnings, result.warnings.length, 'verify:mep JSON 汇总 warnings 须等于 warnings 数组长度（汇总错算即 fail）');
   // 2026-12-07 成品门框口径基线：20→21，只新增 strong-floor-rooms-child-bed 的 must_fix 净距项。
   assert.equal(result.counts.errors, 21, 'verify:mep errors 应为 21（旧 20 + 成品门框净距显形 1）');
-  assert.equal(result.counts.warnings, 263, 'verify:mep warnings 应为 263（旧 265 − 两条距成品框 ≥0.15m 的旧警告）');
+  // 同日全屋筒灯评审叠加后重算：263→244——bay_sill_crossing_declared −15、penetration_door_clearance −5、ceiling_clearance_unverified −6 +7，净 −19；errors 21 与门洞口径基线同一集合。
+  assert.equal(result.counts.warnings, 244, 'verify:mep warnings 应为 244（门洞口径基线 263 − 全屋筒灯评审 19）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 19 });
@@ -1408,9 +1408,24 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
     assert.ok(spine.length > 0, `${id} 应有点落在走廊服务带梁带内`);
     for (const y of spine) assert.ok(y <= 2.60, `${id} 在走廊服务带梁带内应 ≤2.60（参考梁底 2.65 − 0.05）`);
   }
-  // B 区（厨房铝扣板，完成面 2.65）：进入该区的管路段 ≥2.70 且 ≤2.76
+  // B 区（厨房铝扣板，完成面 2.50）：承载段仍须 ≥2.70；仅 strong-light-kitchen 的终端下引段允许到 2.50。
   for (const id of ['strong-light-kitchen', 'refrigerant-trunk']) {
-    const inKitchen = viaPointsOf(id).filter((v) => v.x >= KITCHEN[0] && v.x <= KITCHEN[2] && v.z >= KITCHEN[1] && v.z <= KITCHEN[3] && (v.y as number) >= 2.0).map((v) => v.y as number); // 同 viaYsInCeilings：只查承载段，排除下引分发低位点
+    if (id === 'strong-light-kitchen') {
+      mepResolutionCache ??= resolveMepRoutes(config, sources);
+      const points = mepResolutionCache.routes.find((route) => route.route.id === id)!.points;
+      let dropTop = -1;
+      for (let index = 1; index < points.length; index++) {
+        const a = points[index - 1]; const b = points[index];
+        if (Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.z - b.z) < 1e-9 && Math.abs((a.y ?? 0) - (b.y ?? 0)) > 1e-9) dropTop = index - 1;
+      }
+      assert.ok(dropTop >= 0, 'strong-light-kitchen 须有终端竖直下引段');
+      assert.ok(Math.abs((points[dropTop].y ?? 0) - 2.70) < 1e-9, 'strong-light-kitchen 下引前承载标高须为 2.70');
+      assert.ok(Math.abs((points[dropTop + 1].y ?? 0) - 2.50) < 1e-9, 'strong-light-kitchen 仅终端下引可到 2.50');
+      const carrier = points.slice(0, dropTop + 1).filter((v) => v.x >= KITCHEN[0] && v.x <= KITCHEN[2] && v.z >= KITCHEN[1] && v.z <= KITCHEN[3] && (v.y as number) >= 2.0);
+      for (const y of carrier.map((v) => v.y as number)) assert.ok(y >= 2.70 && y <= 2.76, `strong-light-kitchen 厨房承载段应在 2.70–2.76，实际 ${y}`);
+      continue;
+    }
+    const inKitchen = viaPointsOf(id).filter((v) => v.x >= KITCHEN[0] && v.x <= KITCHEN[2] && v.z >= KITCHEN[1] && v.z <= KITCHEN[3] && (v.y as number) >= 2.0).map((v) => v.y as number);
     assert.ok(inKitchen.length > 0, `${id} 应有段落进入厨房铝扣板 footprint`);
     for (const y of inKitchen) assert.ok(y >= 2.70 && y <= 2.76, `${id} 厨房段应在 2.70–2.76（B 区），实际 ${y}`);
   }

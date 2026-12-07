@@ -77,7 +77,7 @@ const REFRIGERANT_AXIS_IDS = [
   'refrigerant-child',
 ] as const;
 /** 本批迁移新增的 29 条轴路由（强电：专用 4 + 照明 10 + 普通 15；均引用 axes 表——
- *  C4b 实算：axes 表缺失时与原 20 条同断，合计 49 条）。
+ *  C4b 实算：axes 表缺失时与原 20 条同断，当时合计 49 条）。
  *  2026-11-28 业主裁定 A2：strong-ded-fridge-living 冰箱专线改地面开槽，via 全为字面
  *  axis_run 步、不查 axes 表，退出本表（强电 37→36）；该路由的轴表依赖随旧吊顶路由作废。
  *  2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 夜灯改插座后改走吊顶
@@ -99,9 +99,6 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-light-entry-base',
   'strong-light-master',
   'strong-light-master-bay-north',
-  'strong-light-master-bay-south',
-  'strong-light-master-bay-corner',
-  'strong-light-master-bay-south-east',
   'strong-light-parent',
   'strong-light-child',
   'strong-light-study',
@@ -109,8 +106,6 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-ded-washer-dryer',
   'strong-ded-bathheaters-mbath',
   'strong-light-mbath-north',
-  'strong-light-mbath-west',
-  'strong-light-mbath-corner',
   'strong-ded-bathheaters-gbath',
   'strong-power-living',
   'strong-power-kitchen',
@@ -125,10 +120,10 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-power-parent-child-study-curtain',
   'strong-light-balcony',
 ] as const;
-/** 全部 49 条轴路由（强电 42 + 弱电 2 + 冷媒 5；基线 65 = 强电 53 + 弱电 7 + 冷媒 5，2026-12-06 走地整改落地后 65→49；issue #243 统一协议后 axes 表缺失即全断）。 */
+/** 全部 44 条轴路由（强电 37 + 弱电 2 + 冷媒 5；基线 65 = 强电 53 + 弱电 7 + 冷媒 5，2026-12-06 走地整改落地后 65→49，2026-12-07 全屋筒灯评审后 49→44；issue #243 统一协议后 axes 表缺失即全断）。 */
 const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...REFRIGERANT_AXIS_IDS] as const;
-/** 进算量的轴路由（强电 42 + 弱电 2 = 44；基线 60 = 强电 53 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
- *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 44 条）。 */
+/** 进算量的轴路由（强电 37 + 弱电 2 = 39；基线 60 = 强电 53 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
+ *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 39 条）。 */
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
@@ -778,7 +773,7 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 49 条轴路由 unresolved、其余路线照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 44 条轴路由 unresolved、其余路线照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
@@ -789,39 +784,39 @@ test('C4b：真实配置反例——axes 表缺失时 49 条轴路由 unresolved
   const takeoffAxisIds = all.coordination.routes
     .filter((route) => axisRouteIds.includes(route.id) && (route.layer === 'strong_power' || route.layer === 'weak_power'))
     .map((route) => route.id);
-  // 清单钉值（变更探测器）：2026-12-06 走地整改落地实算 49 条 = 强电 42 + 弱电 2 + 冷媒 5，基线 65 = 强电 53 + 弱电 7 + 冷媒 5
-  // （走地整改：强电 −11、弱电 −5）。按配置现取的清单须与钉值清单逐条一致。
-  assert.equal(ALL_AXIS_IDS.length, 49, '轴路由清单须为 49 条');
-  assert.equal(TAKEOFF_AXIS_IDS.length, 44, '进算量的轴路由清单须为 44 条');
+  // 清单钉值（变更探测器）：2026-12-07 全屋筒灯评审实算 44 条 = 强电 37 + 弱电 2 + 冷媒 5；2026-12-06 走地整改后为 49 条。
+  // （本轮主卧/主卫旧筒灯路线退出，强电 −5）。按配置现取的清单须与钉值清单逐条一致。
+  assert.equal(ALL_AXIS_IDS.length, 44, '轴路由清单须为 44 条');
+  assert.equal(TAKEOFF_AXIS_IDS.length, 39, '进算量的轴路由清单须为 39 条');
   assert.deepEqual([...axisRouteIds].sort(), [...ALL_AXIS_IDS].sort(), '配置里引用 axes 表的路线须与 ALL_AXIS_IDS 一致');
   assert.deepEqual([...takeoffAxisIds].sort(), [...TAKEOFF_AXIS_IDS].sort(), '进算量的轴路由须与 TAKEOFF_AXIS_IDS 一致');
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 49 条轴路由 unresolved（强电 42 + 弱电 2 + 冷媒 5）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 44 条轴路由 unresolved（强电 37 + 弱电 2 + 冷媒 5）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 49, '其余路由须照常解出');
+  assert.equal(after.report.resolved, before.report.total - 44, '其余路由须照常解出');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 49, 'lint 须报 49 条 endpoint_unresolved');
+  assert.equal(endpointErrors.length, 44, 'lint 须报 44 条 endpoint_unresolved');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 44 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 39 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
   const dxfInput = (coord: MepCoordination) => ({
     house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [] },
     mep: { coordination: coord, sources: before.sources },
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 49, 'DXF 须报 49 条路由错误');
+  assert.equal(brokenDxf.errors.length, 44, 'DXF 须报 44 条路由错误');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);

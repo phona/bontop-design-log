@@ -171,13 +171,13 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.458) < 0.01); // 2026-11-27 量房回填：客厅盒 1.10→1.0925、主卧南盒 1.05→1.04、主卧西盒 0.825→0.8125、书房南盒（parent）0.75→0.7475、东南客房盒 0.7375→0.74；2026-11-30 阶段 2 重标：4.4325→4.458
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.833) < 1e-9); // 2026-11-27 量房回填：客厅盒 4.40→4.37、主卧南盒 4.20→4.16、主卧西盒 3.30→3.25、书房南盒（parent）3.00→2.99、东南客房盒 2.95→2.96，净 −0.12；2026-11-30 阶段 2 重标：17.73→17.833
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.002) < 0.01); // 2026-12-07 主卧南盒改 L 形灯盒南臂、西臂南收：4.4582→4.002
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 16.008) < 1e-9); // 2026-12-07 同一设计变更：17.833→16.008
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 1);
   assert.ok(Math.abs(byClass.drying_rack.netAreaM2 - 1.0079679632679484) < 1e-9); // 2026-12-04 厚度校正到 2.65m 完成面并加 SW/NE R100
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 61.12480825459152) < 0.01) // 2026-12-06 东边带加宽：60.6936→61.1248
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 121.63415938530945) < 0.05); // 2026-12-07 客厅整圈 2.50：116.8724→121.6342
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.66855825459152) < 0.01) // 2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 主卧灯盒：61.1248→60.6686
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 120.63040938530946) < 0.05); // 2026-12-07 客厅整圈 2.50：116.8724→121.6342；同日主卧灯盒：121.6342→120.6304
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {

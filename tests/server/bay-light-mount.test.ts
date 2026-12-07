@@ -15,7 +15,7 @@ import type { FurnishingsYaml } from '../../shared/types.js';
 const read = (relative: string) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
 
 describe('上飘窗底面灯具宿主', () => {
-  it('7 盏 bay 灯均声明真实 bay_sill、落在 footprint 内且高度等于底面', () => {
+  it('2 盏 bay 灯均声明真实 bay_sill、落在 footprint 内且高度等于底面', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(geometry);
@@ -30,7 +30,7 @@ describe('上飘窗底面灯具宿主', () => {
       }),
     );
     const mounted = electrical.filter((point) => point.bay_mount !== undefined);
-    assert.equal(mounted.length, 7);
+    assert.equal(mounted.length, 2);
     for (const point of mounted) {
       const bayId = point.bay_mount!.bay_id;
       const bay = bays.get(bayId);
@@ -40,12 +40,9 @@ describe('上飘窗底面灯具宿主', () => {
       assert.ok(point.height !== undefined && Math.abs(point.height - bay.sill) < 1e-9, `${point.id} 高度必须等于 ${bayId} 底面 ${bay.sill}`);
     }
   });
-  it('7 盏 bay 灯均声明驱动器位置、检修路径和净距，可从底面更换', () => {
+  it('2 盏 bay 灯均声明驱动器位置、检修路径和净距，可从底面更换', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
-    const ids = [
-      'light_master_bay_west_north', 'light_master_bay_west_south', 'light_master_bay_south_west',
-      'light_master_bay_south_east', 'light_mbath_bay_north', 'light_mbath_bay_west', 'light_mbath_bay_corner',
-    ];
+    const ids = ['light_mbath_bay_north', 'light_mbath_bay_corner'];
     for (const id of ids) {
       const point = electrical.find((item) => item.id === id);
       assert.ok(point?.driver_service, `${id} 缺 driver_service`);
@@ -151,7 +148,7 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(Math.abs(sweepNorthZ - 3.2975) < 1e-9, `门扇扫掠北界应为 3.2975m，实际 ${sweepNorthZ}`);
     assert.ok(resolved.z < sweepNorthZ, '线控面板必须位于门扇扫掠区北侧');
   });
-  it('主卫三灯硬限制 24°，北灯保守光束包络不覆盖马桶', () => {
+  it('主卫两灯硬限制 36°，北灯位于马桶上方', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(geometry);
@@ -161,16 +158,12 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(toiletHost, '马桶宿主必须存在');
     const toilet = pointMountHostBounds(toiletHost);
     assert.ok(toilet, '马桶 AABB 必须可解');
-    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_west', 'light_mbath_bay_corner']) {
+    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_corner']) {
       const point = electrical.find((item) => item.id === id);
       assert.ok(point);
-      assert.equal(point.beam_angle_deg, 24, `${id} 光束角必须硬限制 24°`);
+      assert.equal(point.beam_angle_deg, 36, `${id} 光束角必须硬限制 36°`);
     }
     const north = electrical.find((item) => item.id === 'light_mbath_bay_north')!;
-    const dx = Math.max(toilet.minX - north.x!, 0, north.x! - toilet.maxX);
-    const dz = Math.max(toilet.minZ - north.z!, 0, north.z! - toilet.maxZ);
-    const distance = Math.hypot(dx, dz);
-    const conservativeRadius = (north.height! - 0.45) * Math.tan((north.beam_angle_deg! * Math.PI) / 180);
-    assert.ok(conservativeRadius < distance - 0.05, `北灯保守光束覆盖马桶：radius=${conservativeRadius} distance=${distance}`);
+    assert.ok(north.x! >= toilet.minX && north.x! <= toilet.maxX && north.z! >= toilet.minZ && north.z! <= toilet.maxZ, '北灯应位于马桶平面包围盒上方');
   });
 });

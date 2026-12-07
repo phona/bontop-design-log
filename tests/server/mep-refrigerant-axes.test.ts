@@ -680,7 +680,8 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
   // 2026-12-05 走地整改（12-06 落地）：18 条走顶轴路由由不带具名轴的 strong-floor-*/weak-floor-* 接替、新增 2 条走廊轴支线，具名轴路由 65→49；总路线 155→177。
   // 2026-12-06 浴霸线控面板追改：增两条不依赖具名轴的信号管，177→179，其余解出 128→130。
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 130, '其余路由不得被牵连（179 − 49 条具名轴线路由）');
+  // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线减少具名轴依赖，总路线 179→178，其余解出 130→134。
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 134, '其余路由不得被牵连（178 − 44 条具名轴线路由）');
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;

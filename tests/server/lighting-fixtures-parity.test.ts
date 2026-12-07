@@ -28,6 +28,7 @@ import { buildProjectRenderFactsFromFiles } from '../../scripts/project/project-
 import { buildRuntimeScene, loadSceneInputs } from '../../shared/penetration/scene.js';
 import { pointWallIndexFromElements, pointPlacementIndex, resolvePointPlacementInWalls } from '../../shared/point-placement.js';
 import { getNightLightMountNormal } from '../../shared/render/NightLightGeometry.js';
+import { buildLightingFixtures } from '../../shared/render/LightingFixtureBuilder.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { load as parseYaml } from 'js-yaml';
@@ -258,6 +259,31 @@ describe('lighting fixture derivation fail-closed', () => {
     );
     assert.equal(derived.length, 1);
     assert.deepEqual(derived[0].position, { x: 11.5, y: 0.4, z: 7.7 });
+  });
+
+  it('projects led_strip length/axis and ceiling_light panel dimensions into shared geometry', () => {
+    const points = [
+      point({ id: 'strip_x', type: 'led_strip', length: 2.53, axis: 'x' }),
+      point({ id: 'strip_default', type: 'led_strip' }),
+      point({ id: 'panel', type: 'ceiling_light', width: 0.60, depth: 0.30 }),
+    ];
+    const derived = buildRenderLightingFixtures(points, points.map((item) => override(item.id)));
+    assert.equal(derived[0].length, 2.53);
+    assert.equal(derived[0].axis, 'x');
+    assert.equal(derived[1].length, undefined);
+    assert.equal(derived[1].axis, undefined);
+    assert.equal(derived[2].width, 0.60);
+    assert.equal(derived[2].depth, 0.30);
+    const built = buildLightingFixtures(derived);
+    built.group.updateMatrixWorld(true);
+    const stripBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:strip_x')!);
+    assert.ok(Math.abs(stripBox.max.x - stripBox.min.x - 2.53) < 1e-6, `strip x size=${stripBox.max.x - stripBox.min.x}`);
+    assert.ok(Math.abs(stripBox.max.z - stripBox.min.z - 0.02) < 1e-6);
+    const defaultBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:strip_default')!);
+    assert.ok(Math.abs(defaultBox.max.z - defaultBox.min.z - 2.4) < 1e-6);
+    const panelBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:panel')!);
+    assert.ok(Math.abs(panelBox.max.x - panelBox.min.x - 0.60) < 1e-6);
+    assert.ok(Math.abs(panelBox.max.z - panelBox.min.z - 0.30) < 1e-6);
   });
 
   it('throws when a lighting fixture has no render override', () => {

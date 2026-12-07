@@ -1122,7 +1122,7 @@ export type SceneElement =
   // mount_side 声明门扇/套板所处的墙脸，leaf_thickness 与 casing_depth 为设计推定值，厂家节点冻结后复核。
   | { type: 'single_pocket_door_run'; id: string; opening_id: string; points: OverlayPoint[]; height: number; open?: boolean; pocket_side: 'start' | 'end'; mount_side: 'north' | 'south' | 'east' | 'west'; leaf_thickness: number; casing_depth: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   | { type: 'shower_screen'; id: string; points: OverlayPoint[]; height: number; sill?: number }
-  | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number }
+  | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number; note?: string }
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染
   // （SceneBuilder 显式跳过：立管位是 inferred ±0.3m，量房前渲成实体会把未核实
   // 几何当成事实）；碰撞不需要（贴墙角盒，不占通道）。
@@ -1503,6 +1503,10 @@ export interface ElectricalPoint {
   temp?: number;
   /** 灯具光束角（全角，度）；与 temp 同为光学意图，供避障/眩光复核。 */
   beam_angle_deg?: number;
+  /** 灯带长度（米）；仅 led_strip，缺省保持既有 2.4m。 */
+  length?: number;
+  /** 灯带走向；仅 led_strip，缺省保持既有沿 z。 */
+  axis?: 'x' | 'z';
   count?: number;
   heads?: number;
   recessed?: boolean;
@@ -2129,6 +2133,13 @@ export interface RenderLightingFixture {
   // 渲染链没有任何消费者；回路归属改由 shared/point-circuits.ts 按 topology 单一派生，
   // 在真正消费它的地方（DXF 标注 / dressing-map / mep-takeoff 覆盖报告）显形。
   heads?: number;
+  /** led_strip 长度（米），缺省 2.4m。 */
+  length?: number;
+  /** led_strip 走向，缺省 z。 */
+  axis?: 'x' | 'z';
+  /** ceiling_light 显式外形尺寸（米），仅 width/depth 同时声明时覆盖默认半球外形。 */
+  width?: number;
+  depth?: number;
   recessed?: boolean;
   /** Wall centerline host for wall-mounted fixtures. */
   wallId?: string;

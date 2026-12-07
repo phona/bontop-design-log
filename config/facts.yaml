@@ -563,6 +563,7 @@ facts:
     as_of: DEC-2026-10-19-R25
     # 2026-12-03 MEP 实施：新增 strong-power-kitchen-appliance-cabinet rough-in，139→140；
     # 2026-12-06 浴霸线控面板追改：增两条 strong-signal-batheheater-*，177→179。
+    # 2026-12-07 算量对账：餐边柜三盏拆为三条端点路线，176→178。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -613,15 +614,16 @@ facts:
   # 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引、不再穿 w_mbath_south，
   # 声明 160→159、孔位 89→88；114 条无 at 可派生 + 45 条保留手写 at。
   # 2026-12-06 客厅边吊尺寸审计：西筒灯穿点 x 7.55045→7.60045 与 strong-floor-living-gateway 的垫层预埋同「墙+x+z」键，孔位 88→87；键不含高度，实际钻孔数未变。
+  # 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 87 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **152 条声明、落在 88 个不同孔位**"
     unit: 条
-    as_of: 2026-12-06
+    as_of: 2026-12-07
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*159 条声明、落在 87 个不同孔位\*\*'
+        extract: '合计 \*\*152 条声明、落在 88 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1788,7 +1790,8 @@ contracts:
     # reverses_if=点位、开关面板或吊顶分区变化时重算。
     # 2026-12-06 浴霸线控面板追改：两条信号管下引至机器自带线控面板，52→54（双引擎一致）。
     # 2026-12-07 客厅吊顶整圈降到2.50：东西边带与南侧晾衣架/窗帘盒厚度0.17→0.32，四盏筒灯2.65→2.50、两个腔内插座2.5→2.60、两条筒灯支线端点2.65→2.50；双引擎实算54→54，涉及51条路线/18个吊顶分区，registered_conflicts保持54。
-    registered_conflicts: 54
+    # 2026-12-07 全屋筒灯评审落地：删主卧/主卫旧筒灯路线、厨房吊顶筒灯支线与旧窗帘盒内电源支线，灯位下引登记 −6；新增走廊第 2 盏、餐边柜 3 盏、厨房扣板灯 2 处、客厅两条筒灯支线端点 4 处下引登记 +7（客厅干线终点停在带内标高，到灯的下引由算量终端下引桩承担，与 12-07 整圈 2.50 的口径一致，不登记）；双引擎实算54→55，涉及51条路线/18个吊顶分区。
+    registered_conflicts: 55
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。
@@ -1827,7 +1830,7 @@ contracts:
       exempt_layers: [water_supply, drainage]
       exemption_basis: 'DEC-2026-10-06-R5（原文：git show 8abfbe3b:docs/decisions/13-mep-integration.md#L29「#41 裁定：MEP 分层标高升入降板空腔，保走廊净高 2.50m」配套口径修正）'
       exemption_count_in_current_engine: 20
-      engine_note: '比较范围同为吊顶承载层 6 类；只有 floor_branch / floor_branch_candidate 且 route points 至少有一点落入 y≤0.35m 垫层带的路线退出吊顶面比较。缺少垫层点的误标路线由 verify:mep floor_branch_missing_floor_band 报出，空间起降依托仍由 3D unsupported_span 检查。两引擎共享 ceiling footprint 与 segment 相交算法，R22-v0.5 历史快照双引擎实算49（42 条路线/15 个分区）；R25 按管径及声明保温外包络复核后当前 verify:facts = registered_conflicts = verify:mep ceiling_clearance_unverified = 62（50 条路线/15 个分区）：R22-v0.5-3 纯重力迭代把 condensate-living / condensate-dining 走廊段抬至吊顶腔内（y2.48–2.52，重力口假设 2.52 待厂家 #39），两线 × 走廊/客厅带的 3 处低于完成面 hit 合法消失 −3（52→49）；客卫镜柜背后段仍在（B2a 视觉遮蔽口径，镜柜通高待业主裁定）。上一态 52：R21 厨房尾段竖井落地 −2（54→52）。上一态 54（44 条路线/15 个分区，ceiling_entry_foyer 为新增涉及分区）：DEC-2026-10-17-R20 一减一增——删 strong-ded-fridge/strong-power-parent-child-parentbed-l 两条旧位路线 −1（51→50），同批走线专项 4 条新路线（strong-ded-fridge-living/strong-power-waterbar/strong-power-kitchen-east/strong-power-weakbox）终点即设备点位本身、落吊顶分区边缘，属已登记①类「竖直下引至设备点位的末点」同类残留 +4（50→54）。修正记录见 DEC-2026-10-17-R4：移除有地面点路线的低于吊顶平面误报，并补上此前 facts 点检查漏掉的 strong-power-master × curtain_box_master_south 段内穿越。历史 24 处基线见 DEC-2026-10-06-R5。R04（2026-10-23 DEC-2026-10-23-R04）：ceiling_guest_bath 东界随客卫东墙线 7.10→7.20，其 SE 角点 (7.20,4.30) 与走廊枢纽 bend_corridor 坐标重合，39 条以该枢纽为端点的吊顶承载层路线在起点单点触碰角部（标高 2.55 < B 区完成面 2.65），双引擎实算 62→101（78 条路线/15 个分区）；逐条 diff 核实无一例实体穿越新增东界带，属角点单点触碰登记，量房实测枢纽/角点任一偏移即消解。R01（2026-10-25 DEC-2026-10-25-R01 复核）：strong-light-entry-night-guest-door 自直连段改为中竖墙/东南房西墙墙面带走线（12.77/12.71 面带、0.30m 高），但其墙面带段仍在 ceiling_study_ac / ceiling_living footprint 内且低于完成面（方法仍为 conduit、未走 floor_branch 口径），故该 hit 未消失；双引擎实算仍为 101（与 master 一致），登记数不改。本轮新增的量房桶 +1 来自 w_cent_north 穿孔声明（shear_wall_penetration 10→11），见 guidance §6。R02（2026-10-26 DEC-2026-10-26-R02）：书桌东移，strong-power-study 与 weak-parent 改道东墙、不再南下，两专线各减 1 处低于完成面 hit，双引擎实算 101→99，登记数同步 101→99。2026-12-05 走地整改后当前双引擎实算 45（42 条路线/17 个分区），registered_conflicts 同步 50→45。'
+      engine_note: '比较范围同为吊顶承载层 6 类；只有 floor_branch / floor_branch_candidate 且 route points 至少有一点落入 y≤0.35m 垫层带的路线退出吊顶面比较。缺少垫层点的误标路线由 verify:mep floor_branch_missing_floor_band 报出，空间起降依托仍由 3D unsupported_span 检查。两引擎共享 ceiling footprint 与 segment 相交算法，R22-v0.5 历史快照双引擎实算49（42 条路线/15 个分区）；R25 按管径及声明保温外包络复核后当前 verify:facts = registered_conflicts = verify:mep ceiling_clearance_unverified = 55（51 条路线/18 个分区，2026-12-07 独立复核修复后）：R22-v0.5-3 纯重力迭代把 condensate-living / condensate-dining 走廊段抬至吊顶腔内（y2.48–2.52，重力口假设 2.52 待厂家 #39），两线 × 走廊/客厅带的 3 处低于完成面 hit 合法消失 −3（52→49）；客卫镜柜背后段仍在（B2a 视觉遮蔽口径，镜柜通高待业主裁定）。上一态 52：R21 厨房尾段竖井落地 −2（54→52）。上一态 54（44 条路线/15 个分区，ceiling_entry_foyer 为新增涉及分区）：DEC-2026-10-17-R20 一减一增——删 strong-ded-fridge/strong-power-parent-child-parentbed-l 两条旧位路线 −1（51→50），同批走线专项 4 条新路线（strong-ded-fridge-living/strong-power-waterbar/strong-power-kitchen-east/strong-power-weakbox）终点即设备点位本身、落吊顶分区边缘，属已登记①类「竖直下引至设备点位的末点」同类残留 +4（50→54）。修正记录见 DEC-2026-10-17-R4：移除有地面点路线的低于吊顶平面误报，并补上此前 facts 点检查漏掉的 strong-power-master × curtain_box_master_south 段内穿越。历史 24 处基线见 DEC-2026-10-06-R5。R04（2026-10-23 DEC-2026-10-23-R04）：ceiling_guest_bath 东界随客卫东墙线 7.10→7.20，其 SE 角点 (7.20,4.30) 与走廊枢纽 bend_corridor 坐标重合，39 条以该枢纽为端点的吊顶承载层路线在起点单点触碰角部（标高 2.55 < B 区完成面 2.65），双引擎实算 62→101（78 条路线/15 个分区）；逐条 diff 核实无一例实体穿越新增东界带，属角点单点触碰登记，量房实测枢纽/角点任一偏移即消解。R01（2026-10-25 DEC-2026-10-25-R01 复核）：strong-light-entry-night-guest-door 自直连段改为中竖墙/东南房西墙墙面带走线（12.77/12.71 面带、0.30m 高），但其墙面带段仍在 ceiling_study_ac / ceiling_living footprint 内且低于完成面（方法仍为 conduit、未走 floor_branch 口径），故该 hit 未消失；双引擎实算仍为 101（与 master 一致），登记数不改。本轮新增的量房桶 +1 来自 w_cent_north 穿孔声明（shear_wall_penetration 10→11），见 guidance §6。R02（2026-10-26 DEC-2026-10-26-R02）：书桌东移，strong-power-study 与 weak-parent 改道东墙、不再南下，两专线各减 1 处低于完成面 hit，双引擎实算 101→99，登记数同步 101→99。2026-12-07 独立复核修复后当前双引擎实算 55（51 条路线/18 个分区），registered_conflicts 同步 56→55。'
     # ⑦ 修正通道（repair_channel）：本契约抓的既有冲突只能由**设计侧裁定**消解
     # （分层标高升入降板空腔 2.50–3.00m or 调整降板厚度/范围），而此前引擎只告诉人
     # 「不许静默消音」，没告诉人「正当修正长什么样」——于是任何一次几何改动都像消音。

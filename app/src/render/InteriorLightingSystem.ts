@@ -7,6 +7,7 @@ import { buildSculpturalDomeVisual, getSculpturalDomeConfig } from '@shared/rend
 import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig, getMultiGlobeGlobeCenters } from '@shared/render/MultiGlobeChandelierGeometry';
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from '@shared/render/SemiFlushDomeGeometry';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from '@shared/render/CloudOrbCeilingLightGeometry';
+import { buildLedStripVisual, buildPanelLightVisual } from '@shared/render/LightingFixtureBuilder';
 
 /**
  * 室内灯光系统（spec: 2026-08-12-interior-lighting-design.md）
@@ -220,7 +221,8 @@ export class InteriorLightingSystem {
         point.position.set(x, y, z);
         light = point;
         lights = [point];
-        visual = this.makeStripFixture(fixture, color);
+        // 与 LightingFixtureBuilder 同一实现：长度 / 走向取 fixture.length / fixture.axis。
+        visual = buildLedStripVisual(fixture, color);
         break;
       }
       case 'dome':
@@ -369,6 +371,11 @@ export class InteriorLightingSystem {
     const semiFlushConfig = getSemiFlushDomeConfig(this.lighting, fixture.id);
     if (semiFlushConfig) return buildSemiFlushDomeVisual(fixture, semiFlushConfig, color);
 
+    // 显式外形的平板灯（300×600 扣板灯）：与 LightingFixtureBuilder 同一实现，不回落半球。
+    if (fixture.type === 'ceiling_light' && fixture.width !== undefined && fixture.depth !== undefined) {
+      return buildPanelLightVisual(fixture, color);
+    }
+
     const group = new THREE.Group();
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(0.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -402,14 +409,6 @@ export class InteriorLightingSystem {
     lens.rotation.x = Math.PI / 2;
     lens.position.set(x, y + (fixture.recessed ? -0.006 : -CEILING_VISUAL_CLEARANCE - 0.083), z);
     group.add(body, ring, lens);
-    return group;
-  }
-
-  private makeStripFixture(fixture: RenderLightingFixture, color: THREE.Color): THREE.Group {
-    const group = new THREE.Group();
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), this.emissiveMat(color));
-    strip.position.copy(fixture.position);
-    group.add(strip);
     return group;
   }
 

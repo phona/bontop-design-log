@@ -186,6 +186,11 @@ export function buildRenderLightingFixtures(
       temperatureK: fixture.temp ?? 3000,
       enabled: true,
       ...(fixture.heads !== undefined ? { heads: fixture.heads } : {}),
+      ...(fixture.type === 'led_strip' && fixture.length !== undefined ? { length: fixture.length } : {}),
+      ...(fixture.type === 'led_strip' && fixture.axis !== undefined ? { axis: fixture.axis } : {}),
+      ...(fixture.type === 'ceiling_light' && fixture.width !== undefined && fixture.depth !== undefined
+        ? { width: fixture.width, depth: fixture.depth }
+        : {}),
       ...(fixture.recessed !== undefined ? { recessed: fixture.recessed } : {}),
       ...(fixture.wall !== undefined ? { wallId: fixture.wall } : {}),
       ...(effectiveWallSide !== undefined ? { wallSide: effectiveWallSide } : {}),

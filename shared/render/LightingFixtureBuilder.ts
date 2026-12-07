@@ -137,11 +137,49 @@ function addWallLamp(group: THREE.Group, fixture: RenderLightingFixture, glow: T
   return group.children.length;
 }
 
+/**
+ * 灯带可见外形（单一实现）：页面 InteriorLightingSystem 与本构造器共用，
+ * 长度 / 走向取 fixture.length / fixture.axis（缺省 2.4m 沿 z）。
+ * 2026-12-07 全屋筒灯评审验收发现：页面原先另画一条固定 2.4m 沿 z 的灯带，
+ * 主卧南臂灯带（沿 x、2.53m）在页面上画成南北向穿过房间。
+ */
+export function buildLedStripVisual(fixture: RenderLightingFixture, glow: THREE.Color): THREE.Group {
+  const group = new THREE.Group();
+  addLedStrip(group, fixture, glow);
+  return group;
+}
+
+/**
+ * 300×600 扣板灯等显式外形（单一实现）：width / depth 同时声明时为平板灯体 + 发光面，
+ * 页面与吊顶 / 防穿模侧同一构造器。
+ */
+export function buildPanelLightVisual(fixture: RenderLightingFixture, glow: THREE.Color): THREE.Group {
+  const group = new THREE.Group();
+  addPanelLight(group, fixture, glow);
+  return group;
+}
+
 function addLedStrip(group: THREE.Group, fixture: RenderLightingFixture, glow: THREE.Color): number {
-  const strip = part(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), emissive(glow)), fixture, 'strip', 'cove_light');
+  const length = fixture.length ?? 2.4;
+  const geometry = fixture.axis === 'x'
+    ? new THREE.BoxGeometry(length, 0.02, 0.02)
+    : new THREE.BoxGeometry(0.02, 0.02, length);
+  const strip = part(new THREE.Mesh(geometry, emissive(glow)), fixture, 'strip', 'cove_light');
   strip.position.copy(fixture.position);
   group.add(strip);
   return 1;
+}
+
+function addPanelLight(group: THREE.Group, fixture: RenderLightingFixture, glow: THREE.Color): number {
+  const { x, y, z } = fixture.position;
+  const width = fixture.width ?? 0.6;
+  const depth = fixture.depth ?? 0.3;
+  const body = part(new THREE.Mesh(new THREE.BoxGeometry(width, 0.05, depth), material(0xe4e1da, 0.5)), fixture, 'panel', 'fixture_metal');
+  body.position.set(x, y - 0.025, z);
+  const diffuser = part(new THREE.Mesh(new THREE.BoxGeometry(width - 0.02, 0.006, depth - 0.02), emissive(glow)), fixture, 'diffuser', 'fixture_diffuser');
+  diffuser.position.set(x, y - 0.052, z);
+  group.add(body, diffuser);
+  return 2;
 }
 
 // 2026-10-05 起夜路径低位灯（DEC-2026-10-05-R15）：必须挂墙或吸附柜体面；
@@ -181,8 +219,9 @@ function buildFixture(fixture: RenderLightingFixture, lighting?: LightingRenderC
     case 'wall_lamp': return { group, parts: addWallLamp(group, fixture, glow, lighting) };
     case 'led_strip': return { group, parts: addLedStrip(group, fixture, glow) };
     case 'night_light': return { group, parts: addNightLight(group, fixture, glow) };
-    case 'dome':
     case 'ceiling_light':
+      if (fixture.width !== undefined && fixture.depth !== undefined) return { group, parts: addPanelLight(group, fixture, glow) };
+      return { group, parts: addDome(group, fixture, glow, lighting) };
     default: return { group, parts: addDome(group, fixture, glow, lighting) };
   }
 }

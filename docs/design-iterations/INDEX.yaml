@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 90
+  dir_count: 91
   stray_file_count: 1
-  external_refs_total: 124
+  external_refs_total: 126
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -544,13 +544,13 @@ entries:
     topic: kitchen
     review_state: implementation
     supersedes: none
-    external_refs: 1
+    external_refs: 2
     note: 2026-12-05 厨房无主灯落盘：删除平板主灯，改为上飘窗底板 3 盏可调角防眩射灯 + 吊顶 3 盏嵌入式筒灯，控制拆为任务层与环境层两组，双开开关从东墙迁到西墙矮柜上方、口袋门左侧；ceiling_kitchen 北界收回至飘窗前缘 z=-0.215，消除 3.9435㎡ 铝扣板重复算量，电气点位 106、MEP 路线 145；水电改造 ¥20,671→¥20,604，已知合计 ¥171,309→¥171,242。
   - dir: bay-window-lighting-20261205
     topic: lighting
     review_state: implementation
     supersedes: none
-    external_refs: 1
+    external_refs: 2
     note: 2026-12-06 业主裁定：厨房部分让位给迭代 kitchen-no-main-light-20261205（上飘窗底 3 盏可调角射灯 + 吊顶 3 盏筒灯、西墙双开）；本条里厨房 4 主灯 + 2 洗切补光是已取代的原方案，主卧、主卫部分不变。厨房、主卧、主卫上飘窗补光：厨房 4 盏主筒灯替换原平板灯并新增 2 盏洗切补光；主卧 L 形飘窗 4 盏独立智能调光氛围灯（南 bay 东段增加避床可调射灯）；主卫保留浴霸并新增 3 盏灯（2 盏干区环境灯 + 西北飘窗转角晾晒区 1 盏）。所有开孔、空腔、龙骨、湿区与驱动检修条件保留 site_pending。
   - dir: render-presentation-upgrade-20261205
     topic: render
@@ -576,3 +576,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: 玄关双面矮柜定稿：柜深 0.35→0.45m 全部给东侧，西缘锁死；柜顶以上改为通顶竖纹超白长虹玻璃屏风，屏风顶由 ceiling_entry_foyer 完成面底解算为 2.50m。插座随东脸东移 0.10m 并上移至 0.95m，强电计价管长 +0.84m（增量；绝对值随并行合入的改动而变）。
+  - dir: lighting-review-20261207
+    topic: lighting
+    review_state: implementation
+    supersedes: bay-window-lighting-20261205
+    external_refs: 0
+    note: 2026-12-06 至 12-07 业主逐项裁定全屋筒灯评审：客厅东西各 3 盏、走廊 2 盏、餐边柜上方 3 盏；主卧改 L 形灯盒两条灯带并南帘挂进飘窗；主卫北飘窗留 2 盏；厨房改两块扣板灯与三盏明装可调角射灯。已提交到分支 feat/lighting-review-20261207（底 0435d7d4，叠加同日门洞完成状态口径与主卫飘窗灯明装裁定后重算）；客厅 6 盏灯高随同日另一轮「客厅边吊整圈降到 2.50」取 2.50。

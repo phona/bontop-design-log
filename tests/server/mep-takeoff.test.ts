@@ -69,8 +69,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：179 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 179); // 2026-12-05 走地整改（12-06 在新基线落地）：155→177；2026-12-06 浴霸线控面板追改：177→179 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155
+test('端点全部可解析：178 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 178); // 2026-12-07 全屋筒灯评审：主卧/主卫/厨房支线合并、餐边柜三盏端点路线，179→178
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -335,7 +335,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 145); // 2026-12-05 飘窗补光 114→126；厨房照明并线 126→121；2026-12-05 走地整改（12-06 在新基线落地）：补 12 个原无走线点位 + 3 个开关 + 厨房 5 盏灯的支线并新增 S1 点位，121→143；2026-12-06 浴霸线控面板追改：两条信号管把 heater_panel_mbath / heater_panel_gbath 纳入已路由，143→145
+  assert.equal(takeoff.coverage.routedPointIds.length, 147); // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147
   assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53
   assert.equal(takeoff.coverage.byType.faucet?.routed, 8); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105

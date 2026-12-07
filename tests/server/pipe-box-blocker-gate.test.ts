@@ -228,7 +228,9 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118；2026-12-06 烟道建模并入（烟道井/包管/烟机/装饰罩进厨房家具载体、
     // 烟机顶出风口 duct_kitchen_hood_outlet 带 blocker）118→123；三区 blocker 并入后 123→126
     // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的机器自带线控面板，127→128。
-    assert.equal(total, 128, `待决条目总数：${total}`);
+    // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，128→127。
+    // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，127→135；同日验收：四盏挪位的客厅筒灯补对象级 blocker，135→139。
+    assert.equal(total, 139, `待决条目总数：${total}`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

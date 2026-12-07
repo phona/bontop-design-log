@@ -591,7 +591,7 @@ elements:
   - { id: curtain_living_south, type: curtain, wall: w_liv_south, room: living_dining, kind: sheer_blackout, height: 2.8 }
   # 主卧（西墙飘窗段 + 南墙；w_west_mid 条带段 2026-09-02 拆分为盆区百叶格 + 布帘段，见下两行）
   - { id: curtain_master_west, type: curtain, walls: [w_west_upper], room: master_bedroom, kind: sheer_blackout, height: 2.8 }
-  - { id: curtain_master_south, type: curtain, wall: w_mb_south, room: master_bedroom, kind: sheer_blackout, height: 2.8 }
+  - { id: curtain_master_south, type: curtain, points: [{ x: 0.68, z: 8.84 }, { x: 4.1104, z: 8.84 }], offset: 0, room: master_bedroom, kind: sheer_blackout, height: 2.12, note: "纱遮一体单轨、明装、挂在飘窗里低柜前面（2026-12-07 业主裁定）：轨道 z=8.84 是南床头柜（z≤8.73）与低柜（z≥8.951）之间可用带的中线；东端 4.1104 = 东墙完成面 4.1604 留 5cm；西端 0.68 = 轨道连同收拢帘厚（±0.06）仍落在南上飘窗轮廓内、离飘窗前缘斜角至少 6cm（z=8.84 处前缘斜线在 x≈0.53）。墙线含圆弧转角，整体室内偏移不能得到这条直轨，故改为显式两点直线、offset=0。" }
   # 2026-12-03 业主裁定：删除洗漱区全套窗帘元素（curtain_master_strip_fabric 布帘、
   # curtain_mb_washbasin_blinds 百叶、frosted_mb_washbasin_privacy 磨砂隐私层）——
   # 三条都写死 x=0，11-30 西墙重标到 x=0.1804 后渲染到玻璃外，从室外看是悬空碎片。

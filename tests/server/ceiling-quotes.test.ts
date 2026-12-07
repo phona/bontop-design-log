@@ -56,7 +56,7 @@ test('量与价分离：报价只改单价，工程量始终来自 takeoff', () 
   const quantities = ceilingQuoteQuantities(takeoff);
   // 板面 = 总净面积 − 窗帘盒；窗帘盒 = 延长米。与 budget-calculator 的 computeLabor 同源
   assert.ok(Math.abs(quantities.ceiling_zones - (takeoff.totalNetAreaM2 - takeoff.curtainBoxM2)) < 1e-9);
-  assert.ok(Math.abs(quantities.curtain_box_linear - 17.833) < 1e-9); // 2026-11-30 阶段 2 重标：窗帘盒 17.73→17.833
+  assert.ok(Math.abs(quantities.curtain_box_linear - 16.008) < 1e-9); // 2026-11-30 阶段 2 重标：窗帘盒 17.833→16.008（2026-12-07 主卧灯盒）
   // C12：边吊按米、满吊按㎡，两者相加必须等于石膏板净面积（否则就是重复计费或漏计）
   assert.ok(Math.abs(quantities.gypsum_edge_drop_linear - 32.435) < 1e-9, `边吊长度实测 ${quantities.gypsum_edge_drop_linear}`); // R04：餐厅北带长边 3.10→3.00；2026-11-23 通长假梁：门头盒长边 1.275→梁 4.20；2026-11-27 量房回填：客厅北缘 6.20→6.22、餐厅北带 3.00→3.01、梁 4.20→4.16、儿童房空调带 3.00→2.79、走廊 3.00→2.99、书房空调带 2.40→2.43、书房角 0.60→0.53；2026-11-30 阶段 2 重标：24.03→24.945
   assert.ok(Math.abs(quantities.gypsum_flat_sqm - 12.27084875) < 1e-9, `平顶面积实测 ${quantities.gypsum_flat_sqm}`); // R01 重算：门厅满吊区 1.0584→2.561，平顶 4.8084→6.311；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173，平顶 6.311→7.01525；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡（5.09795→4.67455），平顶 7.01525→6.59185；2026-11-30 阶段 2 重标：6.59185→7.19872；2026-12-04 门厅补断口西扩：7.19872→8.50795375
@@ -76,14 +76,14 @@ test('并排对比：总额、差额、可比性标记', () => {
   const a = comparison.find((entry) => entry.id === 'a')!;
   const b = comparison.find((entry) => entry.id === 'b')!;
   const c = comparison.find((entry) => entry.id === 'c')!;
-  // a：45×板面 + 30×17.833（R01 重算后量；2026-11-30 阶段 2 重标后窗帘盒 17.73→17.833）。平顶、铝扣板与边吊行是
+  // a：45×板面 + 30×16.008（R01 重算后量；2026-11-30 阶段 2 重标后窗帘盒 17.833→16.008（2026-12-07 主卧灯盒））。平顶、铝扣板与边吊行是
   // out_of_scope——它们的面积/带面已含在板面里，再报就是重复计（审计 D5；
   // 边吊带初版漏列，a 卡曾同时报混合行与边吊行、总额里 170×21.375 被算了
   // 两遍，Codex blocking① 补上后此处不再含边吊项）。21.375 是当时的边吊长边，
   // 2026-11-23 通长假梁后为 24.30m，2026-11-27 量房回填后为 24.03m，2026-11-30 阶段 2 重标后为 24.945m。
   assert.ok(Math.abs(a.total! - (
     45 * (takeoff.totalNetAreaM2 - takeoff.curtainBoxM2)
-    + 30 * 17.833
+    + 30 * 16.008
   )) < 1e-6);
   assert.equal(a.active, true);
   // 2026-11-16 审计 D5：a 卡把平顶/铝扣板/边吊行标为 out_of_scope（它们的
@@ -210,7 +210,7 @@ test('基线卡 = 现状口径：carpentry 金额与未引入报价时完全一�
   // 板面 40 元/㎡（来自生效报价卡 baseline_self_computed）+ 窗帘盒待报价
   assert.ok(Math.abs(carpentry.actual - Math.round(40 * (takeoff.totalNetAreaM2 - takeoff.curtainBoxM2))) <= 2, `实际 ${carpentry.actual}`);
   assert.deepEqual(carpentry.pendingLabor, [
-    { area: 'curtain_box_linear', quantity: 17.833, unit: '元/m', reason: 'rate 待报价' },
+    { area: 'curtain_box_linear', quantity: 16.008000000000003, unit: '元/m', reason: 'rate 待报价' },
   ]);
   // 快照带报价对比，且 active 卡是金额来源
   assert.ok(snapshot.ceilingQuotes);
@@ -267,9 +267,9 @@ test('分形态计价：边吊按米、平顶按㎡，两者相加 = 石膏板�
   assert.equal(flat.per_unit, 155);
   assert.ok(Math.abs(edge.quantity - 32.435) < 1e-9, '边吊长度取 8 个边吊分区的长边之和（2026-11-30 阶段 2 重标：24.03→24.945）');
   assert.ok(Math.abs(flat.quantity - 12.27084875) < 1e-9, '平顶面积取主走廊（西/东两区）+ 入户门厅三个满吊分区（R01 重算：门厅区 1.0584→2.561；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173；2026-11-28 业主裁定 B2：主走廊去重叠 0.4234㎡，5.09795→4.67455；2026-11-30 阶段 2 重标：6.59185→7.19872；2026-12-04 门厅补断口西扩：7.19872→8.50795375）');
-  // 边吊 24.945m×160 + 平顶 8.50795375㎡×155 + 窗帘盒 17.833m×105
-  assert.ok(Math.abs(card.total! - (32.435 * 160 + 12.27084875 * 155 + 17.833 * 105)) < 1e-6);
-  assert.ok(Math.abs(card.total! - 8964.04655625) < 1e-6); // R01 重算；2026-11-23 通长假梁 +468.00；2026-11-27 量房回填：边吊 −0.27m（−43.20）、平顶 +0.70425㎡（+109.16）、窗帘盒 −0.12m（−12.60），净 +53.36；2026-11-28 业主裁定 B2：平顶 −0.4234㎡（−65.63），净 −65.63；2026-11-30 阶段 2 重标：+251.29；2026-12-04 门厅补断口：平顶 +1.3092288㎡（+202.93），净 6979.47→7182.40
+  // 边吊 24.945m×160 + 平顶 8.50795375㎡×155 + 窗帘盒 16.008m×105
+  assert.ok(Math.abs(card.total! - (32.435 * 160 + 12.27084875 * 155 + 16.008 * 105)) < 1e-6);
+  assert.ok(Math.abs(card.total! - 8772.42155625) < 1e-6); // 2026-12-07 主卧灯盒：窗帘盒 −1.825m×105，8964.05→8772.42
 });
 
 test('out_of_scope 与待报价是两回事：不报的项目进总额、待报价的项目卡住总额', () => {
@@ -329,7 +329,7 @@ test('厨卫铝扣板独立计价（C13）：150 元/㎡ 估价卡 ¥2,716.17，
   assert.deepEqual(baseline.pendingRows, ['curtain_box_linear']);
   // 石膏板卡不报铝扣板 → 超出范围，总额 6,728.18675→6,979.46746725（2026-11-23 通长假梁 +468.00；2026-11-27 量房回填 +53.36；2026-11-28 业主裁定 B2 平顶 −0.4234㎡ −65.63；2026-11-30 阶段 2 重标 +251.29）
   const gypsum = comparison.find((entry) => entry.id === 'owner_turnkey_20261008')!;
-  assert.ok(Math.abs(gypsum.total! - 8964.04655625) < 1e-6); // 2026-12-04 门厅补断口平顶 +1.3092288㎡（+202.93），旧 6979.46736725
+  assert.ok(Math.abs(gypsum.total! - 8772.42155625) < 1e-6); // 2026-12-07 主卧灯盒：窗帘盒 −1.825m×105，8964.05→8772.42
   assert.ok(gypsum.outOfScopeRows.includes('aluminum_buckle_sqm'));
 });
 

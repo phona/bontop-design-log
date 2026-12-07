@@ -268,6 +268,38 @@ describe('InteriorLightingSystem', () => {
   });
 
   // 无 multi-globe 配置的 dome 保持原单灯近似，不因 R9 改动回归。
+  // 2026-12-07 全屋筒灯评审验收：页面原先自己画一条固定 2.4m 沿 z 的灯带、扣板灯回落半球，
+  // 主卧南臂灯带（沿 x、2.53m）与厨房 300×600 扣板灯在页面上画错；现与 LightingFixtureBuilder 同一实现。
+  it('draws an led_strip along its declared axis and length (shared builder)', () => {
+    const fixture: RenderLightingFixture = { id: 'cove-south', room: 'master_bedroom', type: 'led_strip', position: { x: 2.8454, y: 2.784, z: 8.21 }, temperatureK: 3000, enabled: true, length: 2.53, axis: 'x' };
+    const scene = new THREE.Scene();
+    new InteriorLightingSystem(scene, [fixture]);
+    const meshes: THREE.Mesh[] = [];
+    scene.traverse((object) => { if (object instanceof THREE.Mesh && object.geometry instanceof THREE.BoxGeometry) meshes.push(object); });
+    expect(meshes).toHaveLength(1);
+    const { width, height, depth } = (meshes[0].geometry as THREE.BoxGeometry).parameters;
+    expect(width).toBeCloseTo(2.53);
+    expect(height).toBeCloseTo(0.02);
+    expect(depth).toBeCloseTo(0.02);
+    expect(meshes[0].position.z).toBeCloseTo(8.21);
+  });
+
+  it('draws a ceiling_light with declared width/depth as a panel, not a hemisphere', () => {
+    const fixture: RenderLightingFixture = { id: 'panel-1', room: 'kitchen', type: 'ceiling_light', position: { x: 8.6005, y: 2.5, z: 0.535 }, temperatureK: 4000, enabled: true, width: 0.6, depth: 0.3 };
+    const scene = new THREE.Scene();
+    new InteriorLightingSystem(scene, [fixture]);
+    const boxes: THREE.Mesh[] = [];
+    let spheres = 0;
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object.geometry instanceof THREE.SphereGeometry) spheres += 1;
+      if (object.geometry instanceof THREE.BoxGeometry) boxes.push(object);
+    });
+    expect(spheres).toBe(0);
+    const body = boxes.map((box) => (box.geometry as THREE.BoxGeometry).parameters as { width: number; depth: number }).find((size) => size.width === 0.6 && size.depth === 0.3);
+    expect(body).toBeDefined();
+  });
+
   it('keeps the single anchor PointLight for plain dome fixtures', () => {
     const fixture: RenderLightingFixture = { id: 'plain-dome', room: 'room', type: 'dome', position: { x: 2.6, y: 2.55, z: 7.6 }, temperatureK: 3000, enabled: true };
     const scene = new THREE.Scene();

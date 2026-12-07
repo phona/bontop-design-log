@@ -202,9 +202,9 @@ elements:
     assert.ok(Math.abs(res.body.takeoff.edgeDropNetAreaM2 + res.body.takeoff.flatNetAreaM2 - res.body.takeoff.gypsumNetAreaM2) < 1e-9);
     assert.deepEqual(res.body.takeoff.unclassifiedPricingFormIds, []);
     const card = res.body.comparison.find((entry: { id: string }) => entry.id === 'owner_turnkey_20261008')!;
-    // 24.945×160 + 7.198724950000003×155 + 17.833×105（窗帘盒 17.85→17.73→17.833，2026-11-27 量房回填、2026-11-30 阶段 2 几何重标；2026-11-28 业主裁定 B2 平顶 −0.4234㎡；2026-11-30 阶段 2 几何重标 边吊 +0.915m、平顶 +0.60687495㎡）
-    assert.ok(Math.abs(card.total - (32.435 * 160 + 12.27084875 * 155 + 17.833 * 105)) < 1e-6);
-    assert.ok(Math.abs(card.total - 8964.04655625) < 1e-6); // 2026-12-04 门厅补断口平顶 +1.30919㎡（+202.93）：6979.47→7182.40
+    // 24.945×160 + 7.198724950000003×155 + 16.008×105（2026-12-07 主卧灯盒：窗帘盒 17.833→16.008）
+    assert.ok(Math.abs(card.total - (32.435 * 160 + 12.27084875 * 155 + 16.008 * 105)) < 1e-6);
+    assert.ok(Math.abs(card.total - 8772.42155625) < 1e-6); // 2026-12-07 主卧灯盒：窗帘盒 −1.825m×105，8964.05→8772.42
     assert.deepEqual(card.pendingRows, []);
     // 混合口径的板面行（含厨卫铝扣板）这家不报：超出范围，不算待报价
     assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'aluminum_buckle_sqm']);

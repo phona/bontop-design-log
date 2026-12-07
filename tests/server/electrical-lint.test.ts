@@ -153,7 +153,7 @@ test('a control whose target is on no circuit is surfaced (S3 cross-check)', () 
   const stripped = {
     ...topology,
     circuits: topology.circuits.map((circuit) => (
-      circuit.id === 'lighting_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => id !== 'light_dining_pendant') } : circuit
+      circuit.id === 'lighting_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => !['light_dining_pendant', 'light_dining_west_down_1', 'light_dining_west_down_2', 'light_dining_west_down_3'].includes(id)) } : circuit
     )),
   };
   const result = lint(stripped, points);

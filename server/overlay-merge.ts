@@ -339,6 +339,7 @@ const CurtainSchema = z
     height: z.number().positive().default(2.8),
     // 室内侧偏移（米）：默认 0.12 布帘位；百叶贴框安装时显式给小值（SceneBuilder.addCurtain 消费）
     offset: z.number().min(0).max(0.5).optional(),
+    note: z.string().min(1).optional(),
   })
   .strict()
   .refine(d => d.points || d.wall || (d.walls && d.walls.length > 0), {
