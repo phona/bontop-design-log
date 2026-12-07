@@ -280,6 +280,18 @@ describe('furniture vs door openings', () => {
     assert.equal((issues[0].evidence as { opening?: string }).opening, 'd_test');
   });
 
+  it('uses the finished frame cut for clear width and allows furniture in side infill', () => {
+    const walls = [{
+      ...wall('w_test', 0, 0, 3, 0),
+      openings: [{ id: 'd_finished', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start' }],
+    }];
+    // 毛坯 x[1.05,1.95]；成品门框外沿 x[1.05,1.90]。
+    const inInfill = entry('furniture:room:desk:0', 'desk', 0, 0.75, 1.92, 2.02, -0.3, 0.3);
+    assert.deepEqual(validateFurnitureOpenings({ walls: walls as never, furniture: [inInfill], source: 'test' }), []);
+    const inCut = entry('furniture:room:desk:1', 'desk', 0, 0.75, 1.85, 1.92, -0.3, 0.3);
+    assert.ok(validateFurnitureOpenings({ walls: walls as never, furniture: [inCut], source: 'test' }).some((item) => item.code === 'pen.furniture.opening_blocked'));
+  });
+
   it('ignores furniture entirely outside the wall thickness even inside the expanded jamb rectangle', () => {
     const walls = [{
       ...wall('w_test', 0, 0, 3, 0),

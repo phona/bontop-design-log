@@ -216,6 +216,58 @@ test('splitRectByGaps keeps the lintel above a door and both side strips', () =>
   assert.ok(Math.abs(gapped.gaps[0].areaSqm - 0.9 * 2.1) < 1e-6, '门洞占位 0.9×2.1');
 });
 
+test('finished doors deduct the finished cut and count side/header infill as painted wall', () => {
+  // 2026-12-07 门洞完成状态跟进：毛坯洞 0.9×2.1，成品门 0.8×2.0；
+  // 完成切口 = 合页侧毛坯边 → 门扇另一端外扩 50mm 框厚，顶 = 2.0 + 0.05。
+  const opening = {
+    id: 'd', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.1, room: 'room',
+    swing: 'inward' as const, hinge: 'start' as const, door_leaf_width: 0.8, door_leaf_height: 2.0,
+  };
+  const wall: PaintWallInput = { id: 'w', x1: 0, z1: 0, x2: 3, z2: 0, height: 2.8, openings: [opening] };
+  const scope = computePaintScope(
+    [wall],
+    [{ id: 'r', wall: 'w', room: 'room', along: [0, 3], bottom: 0, height: 2.8 }],
+    [],
+  );
+  const region = scope.regions[0];
+  assert.deepEqual(region.rects, [
+    { from: 0, to: 1.05, bottom: 0, top: 2.05 },
+    { from: 1.9, to: 3, bottom: 0, top: 2.05 },
+    { from: 0, to: 3, bottom: 2.05, top: 2.8 },
+  ], '侧边回填进入左右实刷矩形，门头回填进入洞口上方通长带');
+  assert.equal(region.gaps.length, 1);
+  assert.equal(region.gaps[0].id, 'd');
+  assert.equal(region.gaps[0].top, 2.05);
+  assert.equal(Math.round((region.gaps[0].to - region.gaps[0].from) * 1000) / 1000, 0.85);
+  assert.equal(region.gaps[0].areaSqm, 1.743, '完成切口 0.85×2.05，而不是毛坯洞 0.9×2.1');
+  assert.equal(region.grossAreaSqm, 8.4);
+  assert.equal(region.netAreaSqm, 6.658);
+  assert.equal(scope.netWallAreaSqm, 6.658);
+  assert.equal(scope.doorGapAreaSqm, 1.743);
+  assert.equal(opening.width, 0.9, '原始毛坯声明不被完成状态换算改写');
+  assert.equal(opening.height, 2.1, '原始毛坯声明不被完成状态换算改写');
+});
+
+test('real configuration paint quantities use finished door cuts', () => {
+  const layout = resolveLayout(MG);
+  const catalog = ProjectCatalog.load('.');
+  const scope = computePaintScopeForLayout(layout, catalog, loadPaintScopeInputs());
+  const netWallByRoom = Math.round((Object.values(scope.wallAreaByRoom).reduce((sum, value) => sum + value, 0) + Number.EPSILON) * 1000) / 1000;
+  // 2026-12-07 旧→新：净墙 149.284→152.683、普通漆 302.243→305.642、
+  // 净面积 305.825→309.224、门洞占位 20.973→17.573；顶面/窗台/毛面积不变。
+  assert.equal(netWallByRoom, 152.683);
+  assert.equal(scope.netWallAreaSqm, 152.683);
+  assert.equal(scope.ordinaryAreaSqm, 305.642);
+  assert.equal(scope.grossAreaSqm, 326.794);
+  assert.equal(scope.netAreaSqm, 309.224);
+  assert.equal(scope.grossWallAreaSqm, 170.253);
+  assert.equal(scope.doorGapAreaSqm, 17.573);
+  assert.equal(scope.windowGapAreaSqm, 0);
+  assert.equal(scope.ceilingAreaSqm, 116.479);
+  assert.equal(scope.ordinarySillAreaSqm, 36.48);
+  assert.equal(scope.antiMoldSqm, 3.582);
+});
+
 test('window declarations only deduct when along is resolvable, and warn when not', () => {
   // openings 必填（2026-10-14 阶段 4）：本场景没有门洞，所以显式给空数组。
   // 旧代码允许整个字段缺席，那等于把「忘了传洞口」和「墙上真的没有洞」混为一谈。

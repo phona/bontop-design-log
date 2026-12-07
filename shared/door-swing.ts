@@ -9,6 +9,11 @@
  * 口径：「内」= `opening.room` 所属房间的中心相对**墙段中点**所在的那一侧（按墙 from→to 方向的
  * 左侧法向判别）；inward 门扇朝内、outward 朝外；铰链在 `hinge: start|end`（墙 from / to 端）。
  * 无 room 或房间中心恰在墙线上时，保持历史缺省：内侧取墙左侧法向的负向。
+ *
+ * 门洞有两条口径：洞口声明的 width / height（与 x/z 中心）永远是毛坯量房事实；完成状态洞口
+ * 是成品门框外沿在毛坯洞口内的切口，由 finishedDoorCut 唯一换算。openingsAlongWall /
+ * splitSegmentByOpenings / openingEnds / wallSolidPieces 的默认行为保持毛坯；完成状态消费方
+ * 必须先用 finishedDoorOpenings(wall) 换洞口列表，或用 finishedStateWall(wall) 换整面墙。
  */
 
 import type { ResolvedOpening, ResolvedRoom } from './types.js';
@@ -150,6 +155,84 @@ export function finishedDoorCut(
     to: Math.min(roughTo, Math.max(span.hingeT, span.latchT) + DOOR_FRAME_THICK),
     top: Math.min(roughTop, bottom + doorLeafSize(opening).height + DOOR_FRAME_THICK),
   };
+}
+
+/** finishedDoorOpenings / finishedStateWall 的最小洞口契约；具体调用方的字段原样保留。 */
+interface FinishedDoorOpening extends DoorOpeningRef {
+  type: string;
+  x: number;
+  z: number;
+  height: number;
+  sill?: number;
+}
+
+/**
+ * 洞口所属的源墙段；与门扇 / 门框出网同一选段规则。
+ *
+ * fail-closed（2026-12-07 独立评审）：洞口中心离每一段的线都超过 0.01m，或沿段方向超出段端 0.01m，就抛错。
+ * 此前兜底取第一段（`?? segments[0]`），偏离的洞口会被悄悄投影到别的段上——3D、水电校验、点位、家具、
+ * 涂料与施工图拿到的都是一个看着有效的错切口，没有任何诊断。没有 segments 的单段墙仍取墙自身
+ * （零长度墙要求洞口就落在墙点上，不再对任意洞口放行）。
+ */
+export function openingSourceSegment(
+  wall: DoorWallSource & { segments?: readonly DoorWallSource[] },
+  opening: { x: number; z: number; id?: unknown },
+): DoorWallSource {
+  const segments = wall.segments?.length ? wall.segments : [wall];
+  const found = segments.find((candidate) => {
+    const dx = candidate.x2 - candidate.x1;
+    const dz = candidate.z2 - candidate.z1;
+    const length = Math.hypot(dx, dz);
+    if (length === 0) return Math.hypot(opening.x - candidate.x1, opening.z - candidate.z1) < 0.01;
+    const offset = Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) / length;
+    const along = ((opening.x - candidate.x1) * dx + (opening.z - candidate.z1) * dz) / length;
+    return offset < 0.01 && along >= -0.01 && along <= length + 0.01;
+  });
+  if (found) return found;
+  const openingLabel = opening.id === undefined ? '(无 id)' : String(opening.id);
+  const wallLabel = 'id' in wall ? String(wall.id) : '(无 id)';
+  throw new Error(
+    `door-swing: 洞口 ${openingLabel} 不在墙 ${wallLabel} 的任何一段上（离段线超过 0.01m 或超出段端），拒绝把它投影到别的墙段`,
+  );
+}
+
+/**
+ * 完成状态洞口列表：带成品门字段的普通 door 换成 finishedDoorCut 的等价矩形（x/z 中心、width、
+ * height 改写，其余字段原样）；其余洞口原样返回。泛型保留调用方的洞口类型，ResolvedOpening、
+ * PlanOpeningInput 与涂装墙输入都可直接使用。默认洞口列表仍是毛坯，不在此函数外改声明。
+ */
+export function finishedDoorOpenings<TOpening extends FinishedDoorOpening>(
+  wall: DoorWallSource & { segments?: readonly DoorWallSource[]; openings?: readonly TOpening[] },
+): TOpening[] {
+  return (wall.openings ?? []).map((opening) => {
+    if (opening.type !== 'door'
+      || (opening.door_leaf_width === undefined && opening.door_leaf_height === undefined)) return opening;
+    const source = openingSourceSegment(wall, opening);
+    const cut = finishedDoorCut(source, opening);
+    const along = openingAlongWall(source, opening);
+    if (!cut || !along) return opening;
+    const centerT = (cut.from + cut.to) / 2;
+    return {
+      ...opening,
+      x: source.x1 + along.ux * centerT,
+      z: source.z1 + along.uz * centerT,
+      width: cut.to - cut.from,
+      height: cut.top - (opening.sill ?? 0),
+    };
+  });
+}
+
+/**
+ * 把整面墙的洞口列表换成完成状态，供 openingsAlongWall / wallSolidPieces 等「传整面墙」的入口使用。
+ * 只浅拷贝墙并替换 openings；原墙与其余字段不变，返回值保留调用方的墙和洞口类型。
+ */
+export function finishedStateWall<
+  TWall extends DoorWallSource,
+  TOpening extends FinishedDoorOpening = FinishedDoorOpening,
+>(
+  wall: TWall & { openings?: readonly TOpening[] },
+): Omit<TWall, 'openings'> & { openings: TOpening[] } {
+  return { ...wall, openings: finishedDoorOpenings(wall) };
 }
 
 /**

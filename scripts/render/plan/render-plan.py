@@ -6,6 +6,9 @@
 房间名/面积与家具中文名读 DXF TEXT（位置即模型解算的中心点）；实测尺寸读
 survey/701_survey_corrected.yaml 的结构化字段（缺失时回落模型值）；墙结构与
 拆除一律按 DXF 图层区分（A-WALL-SHEAR / A-WALL / A-WALL-DEMO），不在此硬编码墙 id。
+成品门引线标注（2026-12-07）：A-DOOR 的门扇线 + 开启弧、A-WALL-INFILL 的回填虚线矩形、
+引线（该层上显式 CONTINUOUS 的线，画实线）与两行标注文字（成品门一行黑、回填一行橙，
+字高按 DXF 字高折算）都照画；避让位置由 DXF 出图侧解算，这里不重排。
 
 编码注意：2026-11-30 起导出为 DXF 2007（AC1021），规范上即 UTF-8，字节与声明一致，
 ezdxf.readfile 不传 encoding 中文即正确（load_dxf 仍显式传 'utf-8'，对 AC1021 无害）。
@@ -17,6 +20,7 @@ ezdxf.readfile 不传 encoding 中文即正确（load_dxf 仍显式传 'utf-8'�
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -39,6 +43,7 @@ DRAW_LAYERS = (
     "A-WALL-SHEAR",
     "A-WALL",
     "A-WALL-DEMO",
+    "A-WALL-INFILL",
     "A-OPENING",
     "A-GLAZING",
     "A-DOOR",
@@ -152,7 +157,8 @@ def load_dxf(path: Path):
     """读 DXF，坐标换算为米（DXF 为 1:1 毫米，y 即北向）。"""
     doc = ezdxf.readfile(str(path), encoding="utf-8")
     msp = doc.modelspace()
-    layers: dict[str, dict[str, list]] = defaultdict(lambda: {"lines": [], "texts": [], "solids": []})
+    layers: dict[str, dict[str, list]] = defaultdict(
+        lambda: {"lines": [], "texts": [], "solids": [], "arcs": [], "leaders": [], "door_texts": []})
     for e in msp:
         layer = e.dxf.layer
         if layer not in DRAW_LAYERS:
@@ -160,15 +166,32 @@ def load_dxf(path: Path):
         t = e.dxftype()
         if t == "LINE":
             s, en = e.dxf.start, e.dxf.end
-            layers[layer]["lines"].append((s.x / 1000, s.y / 1000, en.x / 1000, en.y / 1000))
+            segment = (s.x / 1000, s.y / 1000, en.x / 1000, en.y / 1000)
+            # A-WALL-INFILL 上显式 CONTINUOUS 的只有成品门引线（回填矩形走图层虚线）：单独收，画成实线。
+            if layer == "A-WALL-INFILL" and e.dxf.linetype == "CONTINUOUS":
+                layers[layer]["leaders"].append(segment)
+            else:
+                layers[layer]["lines"].append(segment)
         elif t == "SOLID":
             # 2026-11-30 起剪力墙带实体填充带（DXF 导出按墙厚逐格铺的实心三角对）：
             # 收成多边形顶点（米），渲染时填黑——墙厚按真实 thickness，不再按 200mm 示意。
             pts = [(e.dxf.vtx0.x, e.dxf.vtx0.y), (e.dxf.vtx1.x, e.dxf.vtx1.y), (e.dxf.vtx3.x, e.dxf.vtx3.y), (e.dxf.vtx2.x, e.dxf.vtx2.y)]
             layers[layer]["solids"].append([(x / 1000, y / 1000) for x, y in pts])
+        elif t == "ARC":
+            # 成品门开启弧：保留圆心/半径与起止角，绘图时按 6° 一段展成折线。
+            layers[layer]["arcs"].append((e.dxf.center.x / 1000, e.dxf.center.y / 1000,
+                                          e.dxf.radius / 1000, e.dxf.start_angle, e.dxf.end_angle))
         elif t == "TEXT":
             layers[layer]["texts"].append((e.dxf.insert.x / 1000, e.dxf.insert.y / 1000, e.dxf.text))
+            # 成品门引线标注的两行（成品门一行在 A-DOOR、回填一行在 A-WALL-INFILL）带字高单独收：
+            # 其余 A-DOOR 文字是内部编号（如 kitchen_dining_sliding_door x4），示意图不画。
+            if layer in ("A-DOOR", "A-WALL-INFILL") and is_door_label(e.dxf.text):
+                layers[layer]["door_texts"].append((e.dxf.insert.x / 1000, e.dxf.insert.y / 1000, e.dxf.text, e.dxf.height))
     return layers
+
+
+def is_door_label(text: str) -> bool:
+    return "成品门" in text or text.startswith("门头回填") or "FINISHED DOOR" in text or text.startswith("HEADER INFILL")
 
 
 def load_yaml(path: Path):
@@ -256,9 +279,12 @@ def main() -> int:
     xs: list[float] = []
     ys: list[float] = []
     for layer in DRAW_LAYERS:
-        for x1, y1, x2, y2 in layers[layer]["lines"]:
+        for x1, y1, x2, y2 in layers[layer]["lines"] + layers[layer]["leaders"]:
             xs += [x1, x2]
             ys += [y1, y2]
+        for cx, cy, radius, _start, _end in layers[layer]["arcs"]:
+            xs += [cx - radius, cx + radius]
+            ys += [cy - radius, cy + radius]
     if not xs:
         print("DXF 所画图层无实体", file=sys.stderr)
         return 1
@@ -332,6 +358,9 @@ def main() -> int:
     for x1, y1, x2, y2 in layers["A-WALL-DEMO"]["lines"]:
         ax.plot([x1, x2], [y1, y2], color="black", lw=THIN_LW_PT, zorder=4,
                 linestyle=(0, (4, 2)), solid_capstyle="butt")
+    for x1, y1, x2, y2 in layers["A-WALL-INFILL"]["lines"]:
+        ax.plot([x1, x2], [y1, y2], color="#e67e22", lw=THIN_LW_PT, zorder=4,
+                linestyle=(0, (4, 2)), solid_capstyle="butt")
     for tx, ty, text in layers["A-WALL-DEMO"]["texts"]:
         if text.endswith(" 拆"):
             ax.text(tx, ty, "拆", ha="center", va="center", fontproperties=_font(CJK_BOLD_CANDIDATES, 8), zorder=6,
@@ -341,6 +370,29 @@ def main() -> int:
     for layer in ("A-OPENING", "A-GLAZING", "A-DOOR"):
         for x1, y1, x2, y2 in layers[layer]["lines"]:
             ax.plot([x1, x2], [y1, y2], color="black", lw=THIN_LW_PT, zorder=4, solid_capstyle="butt")
+    # DXF ARC 不直接落 LINE；按 6° 一段展成折线，成品门开启弧才会出现在示意图上。
+    for layer in DRAW_LAYERS:
+        for cx, cy, radius, start, end in layers[layer]["arcs"]:
+            span = end - start
+            if span < 0:
+                span += 360
+            if span == 0:
+                span = 360
+            segments = max(1, math.ceil(span / 6))
+            angles = [math.radians(start + span * i / segments) for i in range(segments + 1)]
+            ax.plot([cx + radius * math.cos(angle) for angle in angles],
+                    [cy + radius * math.sin(angle) for angle in angles],
+            color="#e67e22" if layer == "A-WALL-INFILL" else "black",
+            lw=THIN_LW_PT, zorder=4, solid_capstyle="butt")
+
+    # ---- 成品门引线标注：引线实线（DXF 里就是 CONTINUOUS）+ 两行文字，字高按 DXF 字高折算 1:50 ----
+    # 只画引线不画字时，示意图上每扇门旁多出一小段没有说明对象的橙色短线（2026-12-07 二次看图）。
+    for x1, y1, x2, y2 in layers["A-WALL-INFILL"]["leaders"]:
+        ax.plot([x1, x2], [y1, y2], color="#e67e22", lw=THIN_LW_PT, zorder=5, solid_capstyle="butt")
+    for layer, color in (("A-DOOR", "black"), ("A-WALL-INFILL", "#e67e22")):
+        for tx, ty, text, height_mm in layers[layer]["door_texts"]:
+            ax.text(tx, ty, text, ha="center", va="baseline", color=color, zorder=7,
+                    fontproperties=_font(CJK_FONT_CANDIDATES, height_mm / scale / 25.4 * 72))
 
     # ---- 外侧尺寸线（模型值，毫米）：尺寸线 + 伸出线（自图边伸到尺寸线外） ----
     dim_y = min_y - dim_offset
@@ -397,7 +449,9 @@ def main() -> int:
              fontproperties=_font(CJK_BOLD_CANDIDATES, 14))
     fig.text(cx, 0.92 / fig_h_in, "P-01  ·  2026-11-28  ·  比例 1:50  ·  北朝上",
              ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 9))
-    fig.text(cx, 0.68 / fig_h_in, "图例：剪力墙 粗实心  |  隔墙 / 未标注 细线  |  拆除墙体 虚线  |  房间名 + 面积",
+    # 2026-12-07：成品门（A-DOOR 的门扇线 + 开启弧）与门洞回填（A-WALL-INFILL 橙色虚线）进图，图例同步——
+    # 否则读者不知道橙色虚线是什么（看图验收发现）。图上不画这两层的文字，1:50 下会糊成一团。
+    fig.text(cx, 0.68 / fig_h_in, "图例：剪力墙 粗实心  |  隔墙 / 未标注 细线  |  拆除墙体 虚线  |  成品门 门扇 + 开启弧  |  门洞回填 橙色虚线  |  房间名 + 面积",
              ha="center", va="center", fontproperties=_font(CJK_FONT_CANDIDATES, 8))
     notes = []
     if demo_ids:

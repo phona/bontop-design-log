@@ -12,6 +12,7 @@ import { parseProjectHvacFacts } from '../../../shared/project-render-facts-sche
 import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
+import { doorLeafSpan, openingSourceSegment } from '../../../shared/door-swing.js';
 
 const EPS = 0.01;
 
@@ -309,32 +310,52 @@ function main(): void {
       maxZ: room.z + room.depth / 2,
     };
 
+    // 门扇扫掠按成品门扇：合页与扇宽取 doorLeafSpan 单一实现；未声明 hinge 时用同一扇宽的保守方块。
     const doorSwings: DoorSwing[] = walls
       .flatMap((w) => (w.openings ?? []).filter((o) => o.type === 'door' && o.room === roomId))
-      .map((o) => {
+      .flatMap((o): DoorSwing[] => {
         // Use the opening's resolved wall orientation. The room bbox is not
         // sufficient when a room includes an open extension beyond a door.
         const wall = walls.find((candidate) => (candidate.openings ?? []).includes(o));
-        const horizontal = wall ? Math.abs(wall.x2 - wall.x1) >= Math.abs(wall.z2 - wall.z1) : true;
-        const wallCenterX = wall ? (wall.x1 + wall.x2) / 2 : o.x!;
-        const wallCenterZ = wall ? (wall.z1 + wall.z2) / 2 : o.z!;
-        const aabb: Aabb = horizontal
-          ? (() => { const inward = room.z > wallCenterZ ? 1 : -1; return { minX: o.x! - o.width / 2, maxX: o.x! + o.width / 2, minZ: inward > 0 ? o.z! : o.z! - o.width, maxZ: inward > 0 ? o.z! + o.width : o.z! }; })()
-          : (() => { const inward = room.x > wallCenterX ? 1 : -1; return { minX: inward > 0 ? o.x! : o.x! - o.width, maxX: inward > 0 ? o.x! + o.width : o.x!, minZ: o.z! - o.width / 2, maxZ: o.z! + o.width / 2 }; })();
-        // hinge 未声明时退回保守正方形。
-        if (!wall || o.hinge === undefined) return { kind: 'aabb', box: aabb } as DoorSwing;
-        if (horizontal) {
-          const inward = room.z > wallCenterZ ? 1 : -1;
-          const westFirst = wall.x2 > wall.x1; // 墙段西→东时 start=西端
-          const hingeAtWest = (o.hinge === 'start') === westFirst;
-          const hingeX = hingeAtWest ? o.x! - o.width / 2 : o.x! + o.width / 2;
-          return { kind: 'arc', hingeX, hingeZ: o.z!, radius: o.width, xDir: hingeAtWest ? 1 : -1, zDir: inward } as DoorSwing;
+        if (!wall) {
+          errors.push(`${roomId}/${o.id}: host wall is unresolved; furniture swing check cannot run`);
+          return [];
         }
-        const inward = room.x > wallCenterX ? 1 : -1;
-        const northFirst = wall.z2 > wall.z1; // 墙段北→南时 start=北端
-        const hingeAtNorth = (o.hinge === 'start') === northFirst;
-        const hingeZ = hingeAtNorth ? o.z! - o.width / 2 : o.z! + o.width / 2;
-        return { kind: 'arc', hingeX: o.x!, hingeZ, radius: o.width, xDir: inward, zDir: hingeAtNorth ? 1 : -1 } as DoorSwing;
+        const source = openingSourceSegment(wall, o);
+        const span = doorLeafSpan(source, o);
+        if (!span) {
+          errors.push(`${roomId}/${o.id}: door leaf span is unresolvable; furniture swing check cannot run`);
+          return [];
+        }
+        const sourceDx = source.x2 - source.x1;
+        const sourceDz = source.z2 - source.z1;
+        const sourceLength = Math.hypot(sourceDx, sourceDz);
+        const ux = sourceDx / sourceLength;
+        const uz = sourceDz / sourceLength;
+        const centerT = (span.hingeT + span.latchT) / 2;
+        const centerX = source.x1 + ux * centerT;
+        const centerZ = source.z1 + uz * centerT;
+        const hingeX = source.x1 + ux * span.hingeT;
+        const hingeZ = source.z1 + uz * span.hingeT;
+        const horizontal = Math.abs(sourceDx) >= Math.abs(sourceDz);
+        const wallCenterX = (wall.x1 + wall.x2) / 2;
+        const wallCenterZ = (wall.z1 + wall.z2) / 2;
+        const inward: 1 | -1 = horizontal
+          ? (room.z > wallCenterZ ? 1 : -1)
+          : (room.x > wallCenterX ? 1 : -1);
+        const aabb: Aabb = horizontal
+          ? { minX: centerX - span.leafWidth / 2, maxX: centerX + span.leafWidth / 2, minZ: inward > 0 ? centerZ : centerZ - span.leafWidth, maxZ: inward > 0 ? centerZ + span.leafWidth : centerZ }
+          : { minX: inward > 0 ? centerX : centerX - span.leafWidth, maxX: inward > 0 ? centerX + span.leafWidth : centerX, minZ: centerZ - span.leafWidth / 2, maxZ: centerZ + span.leafWidth / 2 };
+        // hinge 未声明时退回保守正方形。
+        if (o.hinge === undefined) return [{ kind: 'aabb', box: aabb }];
+        if (horizontal) {
+          const towardLatch = span.latchT > span.hingeT;
+          const xDir: 1 | -1 = towardLatch ? (ux > 0 ? 1 : -1) : (ux > 0 ? -1 : 1);
+          return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir, zDir: inward }];
+        }
+        const towardLatch = span.latchT > span.hingeT;
+        const zDir: 1 | -1 = towardLatch ? (uz > 0 ? 1 : -1) : (uz > 0 ? -1 : 1);
+        return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir: inward, zDir }];
       });
 
     const placedBoxes: Array<{ label: string; item: PlacedItem; box: Aabb }> = [];

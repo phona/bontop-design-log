@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as THREE from 'three';
 import type { resolveLayout } from '../../../server/layout-resolver.js';
 import type { parseCeilingZones } from '../../../shared/project-render-facts-schema.js';
@@ -50,6 +51,7 @@ import { parseMepCoordination } from '../../../shared/mep-hvac-coordination-sche
 import { furnitureObjectId } from '../../../shared/furniture-object-id.js';
 import { buildBaySillGeometry } from '../../../shared/render/BaySillGeometry.js';
 import { pointInFootprint } from '../../../shared/mep-hvac-lint.js';
+import { finishedDoorOpenings } from '../../../shared/door-swing.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
@@ -107,7 +109,7 @@ function bayMountHosts(elements: SceneElement[], rooms: ResolvedRoom[]): Map<str
   return hosts;
 }
 
-function validateLighting(
+export function validateLighting(
   electrical: ElectricalPoint[],
   walls: ResolvedWall[],
   suppressed: Set<string>,
@@ -166,7 +168,8 @@ function validateLighting(
       const dx = wall.x2 - wall.x1; const dz = wall.z2 - wall.z1; const lenSq = dx * dx + dz * dz;
       const px = point.x; const pz = point.z;
       const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - wall.x1) * dx + (pz - wall.z1) * dz) / lenSq)) : 0;
-      for (const opening of wall.openings ?? []) {
+      // 墙灯不得落在完成状态洞口内；成品门按门框外沿切口，窗/垭口等保持原声明。
+      for (const opening of finishedDoorOpenings(wall)) {
         const ot = lenSq > 0 ? ((opening.x - wall.x1) * dx + (opening.z - wall.z1) * dz) / lenSq : -Infinity;
         const along = Math.sqrt(lenSq) * ot;
         if (Math.abs(along - Math.sqrt(lenSq) * t) <= opening.width / 2 + 0.05 && (point.height ?? point.mount_height ?? 1.35) < (opening.sill ?? 0) + opening.height) {
@@ -458,4 +461,5 @@ function main(): void {
   if (report.errors.length > 0) process.exitCode = 1;
 }
 
-main();
+const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isMain) main();

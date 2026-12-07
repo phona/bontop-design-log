@@ -647,7 +647,9 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   // 2026-12-05 走地整改落地：35→31——消 6（strong-power-master / weak-master 经 w_strip_east、strong-power-living-gateway /
   // strong-power-living-west-wall 经 w_st_north、guest-bed-r / guest-north 经 w_be_west，随旧走顶路线删除），
   // 增 2（入户花园开关与插座两条走顶支线在 d_bese 门洞跨度内 z=4.45 正交穿 w_be_west，标高 2.55 高于门头，过门头穿梁、量房复判）。
-  assert.equal(count('penetration_door_clearance'), 31);
+  // 2026-12-07 成品门框口径：31→30——strong-floor-rooms-child-bed@d_bnw 从 A1 豁免转为 must_fix 1 条；
+  // strong-power-living、condensate-living 两条旧 survey warning 距成品框 0.18m / 约 0.1546m，移出 0.15m 圈。
+  assert.equal(count('penetration_door_clearance'), 30);
   assert.equal(count('penetration_wall_unknown'), 0);
   assert.equal(count('penetration_declaration_orphaned'), 0);
   assert.equal(count('penetration_declaration_incomplete'), 0);

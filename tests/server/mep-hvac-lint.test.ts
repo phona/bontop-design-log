@@ -77,6 +77,8 @@ const KNOWN_MUST_FIX_CODES: ReadonlySet<string> = new Set([
   'route_through_elevator_shaft',
   'wall_embedded_run',
   'door_opening_collision',
+  // 2026-12-07 成品门框口径显形：strong-floor-rooms-child-bed 的垫层过线距 d_bnw 成品框仅 0.0645m。
+  'penetration_door_clearance',
   'route_endpoint_unusable',
   'floor_band_method_mismatch',
   'route_furniture_collision',
@@ -157,6 +159,8 @@ const MUST_FIX_ROUTE_CEILINGS: Readonly<Record<string, number>> = {
   // H2 后两条剪力墙横槽路线已改走地，规则上限收紧为 0。
   wall_embedded_run: 0,
   door_opening_collision: 1,
+  // 2026-12-07 完成状态门洞净距：仅 strong-floor-rooms-child-bed@d_bnw 一条；旧毛坯口径误判合格。
+  penetration_door_clearance: 1,
   route_endpoint_unusable: 0,
   floor_band_method_mismatch: 1,
 };
@@ -182,6 +186,7 @@ const NO_LAYOUT_MUST_FIX_CEILINGS: Readonly<Record<string, number>> = {
   suppressed_wall_crossing: 0,
   unsupported_span: 0,
   door_opening_collision: 0,
+  penetration_door_clearance: 0,
   route_furniture_collision: 0,
   endpoint_inaccessible: 0,
   // 2026-11-16 强电关系化：无 layout 口径下旧 strong-power-living-robot 的斜段拆分后新增（该路由已于 2026-12-04 退役）
@@ -395,7 +400,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 31, // 2026-12-06 走地整改落地：35→31
+  penetration_door_clearance: 29, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   shear_wall_parallel_route: 4,
@@ -665,6 +670,19 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 但汇总与数组不一致即 fail。
   assert.equal(result.counts.errors, result.errors.length, 'verify:mep JSON 汇总 errors 须等于 errors 数组长度（汇总错算即 fail）');
   assert.equal(result.counts.warnings, result.warnings.length, 'verify:mep JSON 汇总 warnings 须等于 warnings 数组长度（汇总错算即 fail）');
+  // 2026-12-07 成品门框口径基线：20→21，只新增 strong-floor-rooms-child-bed 的 must_fix 净距项。
+  assert.equal(result.counts.errors, 21, 'verify:mep errors 应为 21（旧 20 + 成品门框净距显形 1）');
+  assert.equal(result.counts.warnings, 263, 'verify:mep warnings 应为 263（旧 265 − 两条距成品框 ≥0.15m 的旧警告）');
+  const errorCodeCounts: Record<string, number> = {};
+  for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
+  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 19 });
+  const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
+    .find((issue) => issue.code === 'penetration_door_clearance');
+  assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');
+  // 穿点落在成品门洞范围内：消息必须把「在门洞内」与「离最近门框外沿 0.0645m」分开写，
+  // 与施工指引、任务书的处置目标（东移到 x≥4.99）同一个数（2026-12-07 独立评审：此前报 0.00m）。
+  assert.match(finishedFrameError?.message ?? '', /is inside door opening d_bnw \(x 4\.84–5\.69\), 0\.0645m from the nearest jamb; keep at least 0\.15m from the door jamb/);
+  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.05m/);
   assertKnownRouteIds(config.routes, 'verify:mep');
   assert.equal(result.counts.routes, config.routes.length, 'verify:mep 路线数须与配置一致');
   // 规则断言取代钉死总数 124：error 代码必须是已知待决集合的子集；家具相关实例逐条落在清单里。
@@ -1025,6 +1043,61 @@ test('floor-branch door crossings are legal only inside the opening with 0.15m j
   assert.equal(findings(lintMepCoordination(route(0, 'floor_branch', 0.36), sources, context)).length, 1, '超过垫层带高度不豁免');
 });
 
+test('resolved finished doors use the frame cut for clearance and opening-height classification', () => {
+  const context = doorWallContext([{
+    id: 'd_finished', type: 'door', x: 1, z: 0, width: 0.9, height: 2.1,
+    door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start',
+  }]);
+  // 毛坯 z[-0.45,0.45]；成品门框外沿 z[-0.45,0.40]，顶 2.05m。
+  const besideCut = lintMepCoordination(doorCrossingRoute({ x: 1, z: 0.42 }), sources, context);
+  const clearance = besideCut.warnings.find((item) => item.code === 'penetration_door_clearance');
+  assert.ok(clearance);
+  assert.match(clearance.message, /is 0\.02m from door opening d_finished \(z -0\.45–0\.40\)/);
+  // 旧毛坯门顶 2.10m 会把 2.07m 当 must_fix 门洞高度带；成品门顶 2.05m 应归 survey 过门头。
+  const aboveFinishedTop = lintMepCoordination(doorCrossingRoute({ x: 1, z: 0 }, 2.07), sources, context);
+  const overHeader = aboveFinishedTop.warnings.find((item) => item.code === 'penetration_door_clearance');
+  assert.ok(overHeader);
+  assert.equal(overHeader.category, 'survey_dependent');
+  assert.match(overHeader.message, /above the door head 2\.05m \(过门头穿梁，需核梁底与套管/);
+  assert.equal(aboveFinishedTop.errors.some((item) => item.code === 'penetration_door_clearance'), false);
+});
+
+test('finished door cut separates leaf collision from infill wall penetration without weakening wall-crossing checks', () => {
+  const context = doorWallContext([{
+    id: 'd_finished', type: 'door', x: 1, z: 0, width: 0.9, height: 2.1,
+    door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start',
+  }]);
+  const crossing = (id: string, z: number, y: number) => sample({
+    id, layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: y, to_height: y, from: { x: 0, z, y }, to: { x: 2, z, y },
+  });
+  const leaf = lintMepCoordination(crossing('through-finished-leaf', 0, 1.0), sources, context);
+  assert.ok(leaf.errors.some((item) => item.routeId === 'through-finished-leaf' && item.code === 'door_opening_collision'));
+  const sideInfill = lintMepCoordination(crossing('through-side-infill', 0.42, 1.0), sources, context);
+  assert.equal(sideInfill.errors.some((item) => item.routeId === 'through-side-infill' && item.code === 'door_opening_collision'), false);
+  assert.ok(sideInfill.errors.some((item) => item.routeId === 'through-side-infill' && item.code === 'penetration_missing'));
+  // 2.075m 位于成品门顶 2.05m 与毛坯洞顶 2.10m 之间的门头回填区：仍按实体墙穿核，不得静默放过。
+  const headerInfill = lintMepCoordination(crossing('through-header-infill', 0, 2.075), sources, context);
+  assert.equal(headerInfill.errors.some((item) => item.routeId === 'through-header-infill' && item.code === 'door_opening_collision'), false);
+  assert.ok(headerInfill.errors.some((item) => item.routeId === 'through-header-infill' && item.code === 'penetration_missing'));
+});
+
+test('wall support uses the finished cut so side infill counts as wall', () => {
+  const opening = {
+    id: 'd_wide', type: 'door', x: 1, z: 0, width: 1.4, height: 2.1,
+    door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start',
+  };
+  const route = sample({
+    id: 'infill-support', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
+    diameter: 0.02, from_height: 1.0, to_height: 1.0, from: { x: 1.1, z: 0.2, y: 1.0 }, to: { x: 1.1, z: 0.55, y: 1.0 },
+  });
+  const finished = lintMepCoordination(route, sources, supportContext([{ openings: [opening] }]));
+  assert.equal([...finished.errors, ...finished.warnings].some((item) => item.routeId === 'infill-support' && item.code === 'unsupported_span'), false);
+  const { door_leaf_width: _width, door_leaf_height: _height, ...roughOpening } = opening;
+  const rough = lintMepCoordination(route, sources, supportContext([{ openings: [roughOpening] }]));
+  assert.ok(rough.errors.some((item) => item.routeId === 'infill-support' && item.code === 'unsupported_span'));
+});
+
 test('only an endpoint-adjacent wall-face riser is exempt from furniture collision', () => {
   const wall = { id: 'w_wall_socket', x1: 1, z1: -1, x2: 1, z2: 1, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const };
   const wallPoint: ElectricalPoint = { id: 'wall-socket', room: 'test', type: 'socket', wall: wall.id, wallSide: 'east', along: 1, height: 0.5 };
@@ -1196,17 +1269,26 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
     // 时不再要求改测试。只断言身份（墙 / 门洞）+ 净距仍在报警侧 + 解析出的净距与解析出
     // 的几何一致（点到门洞区间的距离，计两位小数舍入容差 0.02m）。报警阈值仍为
     // DOOR_CLEARANCE_MIN = 0.15m（shared/mep-hvac-lint.ts），舍入容差沿用四审口径。
-    const stripMatch = /on (\S+) at \((\d+\.\d+),(\d+\.\d+)\) is (\d+\.\d+)m from door opening (\S+) \((\w+) (\d+\.\d+)–(\d+\.\d+)\)/.exec(strip[0].message);
+    // 2026-12-07 起穿点落在门洞范围里时消息写「is inside door opening <洞口>, <n>m from the nearest jamb」
+    // （区间净距 0 与离最近门框外沿的距离分开写，独立评审）；两种写法都解析、各核各的几何。
+    const stripMatch = /on (\S+) at \((\d+\.\d+),(\d+\.\d+)\) (?:is (\d+\.\d+)m from door opening|is inside door opening) (\S+) \((\w+) (\d+\.\d+)–(\d+\.\d+)\)(?:, (\d+\.\d+)m from the nearest jamb)?/.exec(strip[0].message);
     assert.ok(stripMatch, `门洞穿点消息格式已变、解析不出墙/穿点/净距/门洞：${strip[0].message}`);
-    const [, stripWall, pointX, pointZ, clearance, doorId, axis, doorFrom, doorTo] = stripMatch;
+    const [, stripWall, pointX, pointZ, outsideClearance, doorId, axis, doorFrom, doorTo, insideJamb] = stripMatch;
     assert.equal(stripWall, 'w_strip_east', '门洞穿点须在 w_strip_east 墙上');
     assert.equal(doorId, 'd_mb', '门洞穿点须对应门洞 d_mb');
     const pointCoord = axis === 'x' ? Number(pointX) : Number(pointZ);
-    const geometricClearance = pointCoord < Number(doorFrom)
-      ? Number(doorFrom) - pointCoord
-      : pointCoord > Number(doorTo) ? pointCoord - Number(doorTo) : 0;
-    assert.ok(Math.abs(Number(clearance) - geometricClearance) <= 0.02, `门洞穿点净距 ${clearance}m 与解析出的几何（穿点 ${axis}=${pointCoord}，门洞 ${doorFrom}–${doorTo}）不一致：消息口径已变`);
-    assert.ok(Number(clearance) <= 0.15, `strong-ac-master 门洞穿点净距 ${clearance}m 已 > 报警阈值 0.15m（计舍入容差）：该警告应已消失或消息口径已变`);
+    const from = Number(doorFrom), to = Number(doorTo);
+    const geometricClearance = pointCoord < from ? from - pointCoord : pointCoord > to ? pointCoord - to : 0;
+    if (insideJamb !== undefined) {
+      assert.equal(outsideClearance, undefined, '洞内穿点不得再报「is 0.00m from door opening」');
+      assert.equal(geometricClearance, 0, `消息说穿点在门洞内，但穿点 ${axis}=${pointCoord} 不在 ${doorFrom}–${doorTo} 里`);
+      const geometricJamb = Math.min(pointCoord - from, to - pointCoord);
+      assert.ok(Math.abs(Number(insideJamb) - geometricJamb) <= 0.01, `离最近门框外沿 ${insideJamb}m 与解析出的几何 ${geometricJamb} 不一致：消息口径已变`);
+    } else {
+      assert.ok(outsideClearance !== undefined, `洞外穿点解析不出净距：${strip[0].message}`);
+      assert.ok(Math.abs(Number(outsideClearance) - geometricClearance) <= 0.02, `门洞穿点净距 ${outsideClearance}m 与解析出的几何（穿点 ${axis}=${pointCoord}，门洞 ${doorFrom}–${doorTo}）不一致：消息口径已变`);
+      assert.ok(Number(outsideClearance) <= 0.15, `strong-ac-master 门洞穿点净距 ${outsideClearance}m 已 > 报警阈值 0.15m（计舍入容差）：该警告应已消失或消息口径已变`);
+    }
     assert.match(strip[0].message, /过门头穿梁，需核梁底与套管/);
     assert.equal(strip[0].category, 'survey_dependent');
   }

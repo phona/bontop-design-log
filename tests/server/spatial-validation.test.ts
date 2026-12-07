@@ -5,6 +5,8 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildFixture } from '../../shared/render/FixtureFactory.js';
+import { validateLighting } from '../../scripts/verify/spatial/verify-spatial.js';
+import type { ElectricalPoint, ResolvedRoom, ResolvedWall } from '../../shared/types.js';
 import {
   aabbOverlapDepth,
   aabbIntersects,
@@ -164,6 +166,19 @@ describe('spatial validation primitives', () => {
     assert.ok(onGlass.some((issue) => issue.code === 'lighting_mount_glass_forbidden'));
     const dangling = validateWallLampMount({ id: 'lamp', x: 0.2, z: 1, wall: wall('solid', 0, 0, 0, 3), wallId: 'solid', wallSide: 'west' });
     assert.ok(dangling.some((issue) => issue.code === 'lighting_mount_off_wall'));
+  });
+
+  it('checks wall lamps against the finished door frame cut rather than the rough opening', () => {
+    const finishedWall: ResolvedWall = {
+      id: 'w_test', x1: 1, z1: -1, x2: 1, z2: 1, height: 2.8, thickness: 0.12, line_datum: 'centerline',
+      openings: [{ id: 'd_finished', type: 'door', x: 1, z: 0, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start' }],
+    };
+    const room: ResolvedRoom = { id: 'r', name: 'r', x: 0, z: 0, width: 2, depth: 2, height: 2.8, type: 'private', boundary_count: 4 };
+    const lamp = (id: string, z: number): ElectricalPoint => ({ id, room: 'r', type: 'wall_lamp', wall: 'w_test', wallSide: 'west', x: 1, z, height: 1.35 });
+    const inside = validateLighting([lamp('inside', 0)], [finishedWall], new Set(), [], [room], [], []);
+    assert.ok(inside.some((issue) => issue.code === 'lighting_mount_in_opening' && issue.entity === 'inside'));
+    const infill = validateLighting([lamp('infill', 0.47)], [finishedWall], new Set(), [], [room], [], []);
+    assert.equal(infill.some((issue) => issue.code === 'lighting_mount_in_opening'), false);
   });
 
   it('validates injectable runtime cardinality and relationship declarations', () => {

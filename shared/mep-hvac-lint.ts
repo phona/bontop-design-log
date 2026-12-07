@@ -1,5 +1,15 @@
+/**
+ * 门洞相关检查（净距、门扇碰撞、沿墙支撑）按完成状态洞口判断：已解析且声明 door_leaf_* 的
+ * 普通门取 finishedDoorCut 的成品门框外沿切口；未声明成品门字段的门、推拉/口袋门与原始
+ * anchor/offset 结构保持原口径。物理意义：低于成品门顶、在成品切口内横穿会撞门扇/门框；
+ * 侧边回填与门头回填在完成状态就是墙，按普通非剪力墙埋管对待。
+ *
+ * 墙线穿越判定（resolveMepWallCrossingForm / penetration_missing / shear_wall_penetration）
+ * 不改：它认的是实体墙线，路线穿过回填区仍然算穿墙，仍须声明 penetration。
+ */
 import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { tangentArc } from './arc.js';
+import { finishedDoorCut, openingSourceSegment } from './door-swing.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacementWall } from './point-placement.js';
 import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 import {
@@ -1078,7 +1088,9 @@ function pointSegmentDistance(point: Point, chord: { x1: number; z1: number; x2:
   const t = Math.max(0, Math.min(1, ((point.x - chord.x1) * dx + (point.z - chord.z1) * dz) / lengthSquared));
   return Math.hypot(point.x - (chord.x1 + t * dx), point.z - (chord.z1 + t * dz));
 }
-/** (c) 同墙门洞区间：已解算的 opening 直接带 x/z 中心；未解算时按 anchor/offset/width 自行换算。 */
+/** (c) 同墙门洞区间：已解算的 opening 直接带 x/z 中心；未解算时按 anchor/offset/width 自行换算。
+ * 已解析的成品门按 finishedDoorCut 换成完成状态区间；墙线穿越判定不在这里取洞口，仍按实体墙线。
+ */
 interface DoorSpan { id: string; axis: 'x' | 'z'; from: number; to: number; top?: number }
 function doorSpans(wall: ResolvedWall, vertices?: Vertex[]): DoorSpan[] {
   const raw = (wall as { openings?: unknown }).openings;
@@ -1088,7 +1100,7 @@ function doorSpans(wall: ResolvedWall, vertices?: Vertex[]): DoorSpan[] {
   const spans: DoorSpan[] = [];
   for (const entry of raw) {
     if (typeof entry !== 'object' || entry === null) continue;
-    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; anchor?: unknown; offset?: unknown; door_clearance?: unknown };
+    const e = entry as { id?: unknown; type?: unknown; width?: unknown; height?: unknown; x?: unknown; z?: unknown; sill?: unknown; anchor?: unknown; offset?: unknown; door_clearance?: unknown; door_leaf_width?: unknown; door_leaf_height?: unknown; swing?: unknown; hinge?: unknown };
     if (typeof e.type === 'string' && e.type !== 'door') {
       const pocketAsDoor = (e.type === 'pocket_door' || e.type === 'sliding_door') && e.door_clearance === true;
       if (!pocketAsDoor) continue;
@@ -1096,7 +1108,42 @@ function doorSpans(wall: ResolvedWall, vertices?: Vertex[]): DoorSpan[] {
     if (typeof e.width !== 'number' || !(e.width > 0)) continue; // 洞宽不可解析 → 静默跳过
     const center = openingCenter(e, wall, axis, vmap);
     if (center === undefined) continue; // 锚点/offset 不可解 → 静默跳过（不报错、不误报）
-    spans.push({ id: typeof e.id === 'string' ? e.id : `${wall.id}:opening`, axis, from: center - e.width / 2, to: center + e.width / 2, ...(typeof e.height === 'number' ? { top: e.height } : {}) });
+    let from = center - e.width / 2;
+    let to = center + e.width / 2;
+    let top = typeof e.height === 'number' ? e.height : undefined;
+    const hasLeafWidth = typeof e.door_leaf_width === 'number';
+    const hasLeafHeight = typeof e.door_leaf_height === 'number';
+    const leafFieldsResolvable = (e.door_leaf_width === undefined || hasLeafWidth)
+      && (e.door_leaf_height === undefined || hasLeafHeight);
+    if (e.type === 'door' && typeof e.x === 'number' && typeof e.z === 'number'
+      && typeof e.height === 'number' && (hasLeafWidth || hasLeafHeight) && leafFieldsResolvable) {
+      const source = openingSourceSegment(wall, { x: e.x, z: e.z });
+      const cut = finishedDoorCut(source, {
+        id: typeof e.id === 'string' ? e.id : `${wall.id}:opening`,
+        x: e.x,
+        z: e.z,
+        width: e.width,
+        height: e.height,
+        ...(typeof e.sill === 'number' ? { sill: e.sill } : {}),
+        ...(hasLeafWidth ? { door_leaf_width: e.door_leaf_width as number } : {}),
+        ...(hasLeafHeight ? { door_leaf_height: e.door_leaf_height as number } : {}),
+        ...(e.swing === 'inward' || e.swing === 'outward' ? { swing: e.swing } : {}),
+        ...(e.hinge === 'start' || e.hinge === 'end' ? { hinge: e.hinge } : {}),
+      });
+      if (cut) {
+        const dx = source.x2 - source.x1;
+        const dz = source.z2 - source.z1;
+        const length = Math.hypot(dx, dz);
+        const ux = dx / length;
+        const uz = dz / length;
+        const cutFrom = axis === 'x' ? source.x1 + ux * cut.from : source.z1 + uz * cut.from;
+        const cutTo = axis === 'x' ? source.x1 + ux * cut.to : source.z1 + uz * cut.to;
+        from = Math.min(cutFrom, cutTo);
+        to = Math.max(cutFrom, cutTo);
+        top = cut.top;
+      }
+    }
+    spans.push({ id: typeof e.id === 'string' ? e.id : `${wall.id}:opening`, axis, from, to, ...(top !== undefined ? { top } : {}) });
   }
   return spans;
 }
@@ -1689,6 +1736,15 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
         const nearest = spans.map((span) => ({ span, clearance: doorClearance(at, span) })).sort((a, b) => a.clearance - b.clearance)[0];
         if (nearest.clearance >= DOOR_CLEARANCE_MIN) continue;
         const span = nearest.span;
+        // 穿点落在门洞范围里时 doorClearance 给 0，但 A1 豁免与处置目标（要挪多远）都是按「离最近门框外沿多远」量的：
+        // 消息把两件事分开写，免得校验报 0.00m、指引写 0.0645m 被读成两个口径（2026-12-07 独立评审）。
+        const position = alongValue(at, span.axis);
+        const insideOpening = position > span.from && position < span.to;
+        const jambDistance = Math.min(position - span.from, span.to - position);
+        const spanText = `${span.id} (${span.axis} ${span.from.toFixed(2)}–${span.to.toFixed(2)})`;
+        const clearanceText = insideOpening
+          ? `is inside door opening ${spanText}, ${jambDistance.toFixed(4)}m from the nearest jamb`
+          : `is ${nearest.clearance.toFixed(2)}m from door opening ${spanText}`;
         // (c) 过门头穿点分类（DEC-2026-10-06-R1）：declared height > 门头高度（span.top）= 合法过门头穿梁，
         // 真风险在过梁/梁底而非门垛 → 归 survey_dependent（量房核梁底与套管后消）；declared height 落在门洞
         // 高度带内（≤span.top）且净距 <0.15m = 会打到门垛/门套 → 留 must_fix_before_briefing；取不到门头高度时保守按 must_fix。
@@ -1699,7 +1755,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
           : (span.top !== undefined && declared.height !== undefined
               ? `; declared height ${declared.height!.toFixed(2)}m is inside the door opening height ${span.top!.toFixed(2)}m`
               : '');
-        add(result, { ...issue('warning', 'penetration_door_clearance', `Route ${route.id} declared penetration on ${wall.id} at (${at.x.toFixed(2)},${at.z.toFixed(2)}) is ${nearest.clearance.toFixed(2)}m from door opening ${span.id} (${span.axis} ${span.from.toFixed(2)}–${span.to.toFixed(2)}); keep at least ${DOOR_CLEARANCE_MIN.toFixed(2)}m from the door jamb${vertical}`, route.id), category: clearanceCategory });
+        add(result, { ...issue('warning', 'penetration_door_clearance', `Route ${route.id} declared penetration on ${wall.id} at (${at.x.toFixed(2)},${at.z.toFixed(2)}) ${clearanceText}; keep at least ${DOOR_CLEARANCE_MIN.toFixed(2)}m from the door jamb${vertical}`, route.id), category: clearanceCategory });
       }
       // (d) 与剪力墙并行：贴墙长距离并行会限制开槽/植筋并易打穿保护层，需在交底前复核。
       if (points.length >= 2) {

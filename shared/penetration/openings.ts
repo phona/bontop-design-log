@@ -1,5 +1,6 @@
 import type { ResolvedWall } from '../../shared/types.js';
 import type { Aabb3, SpatialIssue } from '../spatial-validation.js';
+import { finishedDoorOpenings } from '../door-swing.js';
 import { wallFaces } from '../wall-faces.js';
 import type { BoxEntry } from './scene.js';
 
@@ -11,6 +12,7 @@ import type { BoxEntry } from './scene.js';
  * （`server/layout-resolver.ts` 的 resolveOpening），本模块不重新推导 offset。
  *
  * 只查门类开口（door / cased_opening / sliding_door）；窗洞不挡通行，不在本规则内。
+ * 已声明成品门的普通 door 按完成状态切口取清宽矩形；其余门类保持毛坯洞口口径。
  */
 
 const DOOR_OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'pocket_door']);
@@ -83,7 +85,7 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
   const issues: SpatialIssue[] = [];
   const rects: OpeningRect[] = [];
   for (const wall of input.walls) {
-    for (const opening of wall.openings ?? []) {
+    for (const opening of finishedDoorOpenings(wall)) {
       if (!DOOR_OPENING_TYPES.has(opening.type)) continue;
       rects.push(openingRect(wall, opening));
     }

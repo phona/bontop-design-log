@@ -45,7 +45,7 @@ export interface ResolvedOpening {
    * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
    * 本字段是装进去的成品门扇；3D 墙按 finishedDoorCut 补实差值，拆改层派生回填幽灵体。
    * 缺省时门扇=洞口、回填为 0，保证未声明的门行为不变。仅普通 door 消费；
-   * MEP / 贴砖 / 平面图仍按原始洞口口径（2026-12-06 起 3D 与这些消费方暂不一致，范围待业主定）。
+   * 完成状态消费方跟成品切口；贴砖盖洞校验与量房对账仍按毛坯。
    */
   door_leaf_width?: number;
   door_leaf_height?: number;
@@ -296,7 +296,7 @@ export interface OpeningDef {
    * 成品门扇净尺寸（米，2026-12-04）：width/height 是 CAD 量房毛坯洞口（权威、不可改），
    * 本字段是装进去的成品门扇；3D 墙按 finishedDoorCut 补实差值，拆改层派生回填幽灵体。
    * 缺省时门扇=洞口、回填为 0，保证未声明的门行为不变。仅普通 door 消费；
-   * MEP / 贴砖 / 平面图仍按原始洞口口径（2026-12-06 起 3D 与这些消费方暂不一致，范围待业主定）。
+   * 完成状态消费方跟成品切口；贴砖盖洞校验与量房对账仍按毛坯。
    */
   door_leaf_width?: number;
   door_leaf_height?: number;

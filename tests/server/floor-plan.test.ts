@@ -158,6 +158,10 @@ test('SVG 含房间名文字、指北针、图例；文字保持为 <text>', () 
   const result = buildFloorPlan({ walls, sceneElements: [], rooms });
   const svg = toSvg(result, { title: '平面布置图' });
   assert.ok(svg.startsWith('<?xml') && svg.includes('<svg'), '是 SVG');
+  assert.ok(svg.includes('<svg xmlns="http://www.w3.org/2000/svg" width="8340" height="11786" viewBox="-1810 -2704 8340 11786">'),
+    '根固有尺寸按 user unit 输出：默认 PNG 为 1 px/mm，不按 96dpi 放大到超过 32767px');
+  assert.ok(svg.includes('<style>@media print { :root { width: 8340mm; height: 11786mm; } }</style>'),
+    '打印媒体恢复 mm 物理尺寸，保留 1:1 打印口径');
   assert.ok(svg.includes('测试间'), '含房间名');
   assert.ok(svg.includes('12.0㎡'), '含面积（一位小数）');
   assert.ok(svg.includes('北'), '含指北针「北」');

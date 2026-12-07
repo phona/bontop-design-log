@@ -3,7 +3,7 @@ import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, Light
 import { CONDENSATE_CHAIN_FURNITURE_TYPES } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
-import { DOOR_FRAME_THICK, doorInwardNormal, doorLeafSize, doorLeafSpan, finishedDoorCut, openingAlongWall } from '../door-swing.js';
+import { DOOR_FRAME_THICK, doorInwardNormal, doorLeafSize, doorLeafSpan, finishedDoorOpenings, openingAlongWall, openingSourceSegment } from '../door-swing.js';
 import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
@@ -210,40 +210,6 @@ type SlidingDoorElement = Extract<SceneElement, { type: 'sliding_door_run' }>;
 type PocketDoorElement = Extract<SceneElement, { type: 'pocket_door_run' }>;
 type SinglePocketDoorElement = Extract<SceneElement, { type: 'single_pocket_door_run' }>;
 type BaySillElement = Extract<SceneElement, { type: 'bay_sill' }>;
-
-/** 洞口所在的源墙段；与门扇 / 门框出网同一选段规则。 */
-function openingSourceSegment(wall: WallSegment, opening: ResolvedOpening): { x1: number; z1: number; x2: number; z2: number } {
-  const segments = wall.segments?.length ? wall.segments : [wall];
-  return segments.find((candidate) => {
-    const dx = candidate.x2 - candidate.x1;
-    const dz = candidate.z2 - candidate.z1;
-    const len = Math.hypot(dx, dz) || 1;
-    return Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) < 0.01 * len;
-  }) ?? segments[0];
-}
-
-/**
- * 仅 3D 出网使用的洞口列表：带成品门字段的普通门换成 finishedDoorCut 的等价矩形。
- * 毛坯声明与 resolveLayout 结果不改；平面图 / DXF / 算量 / 点位解算继续消费原洞口。
- */
-function finishedDoorRenderOpenings(wall: WallSegment): ResolvedOpening[] {
-  return (wall.openings ?? []).map((opening) => {
-    if (opening.type !== 'door'
-      || (opening.door_leaf_width === undefined && opening.door_leaf_height === undefined)) return opening;
-    const source = openingSourceSegment(wall, opening);
-    const cut = finishedDoorCut(source, opening);
-    const along = openingAlongWall(source, opening);
-    if (!cut || !along) return opening;
-    const centerT = (cut.from + cut.to) / 2;
-    return {
-      ...opening,
-      x: source.x1 + along.ux * centerT,
-      z: source.z1 + along.uz * centerT,
-      width: cut.to - cut.from,
-      height: cut.top - (opening.sill ?? 0),
-    };
-  });
-}
 
 /**
  * 平面 Shape(x,z) → 世界 (x,z) 的唯一映射：绕 X 轴 −90° 立起来，再用 y 轴负向缩放把
@@ -517,7 +483,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
   const material = materials.wall({ element: wall, shaft });
   const wallType = shaft ? 'structure' : 'interior';
   const exportName = wall.rooms?.length ? `${wall.id}:room=${wall.rooms.join('|')}` : undefined;
-  const renderOpenings = finishedDoorRenderOpenings(wall);
+  const renderOpenings = finishedDoorOpenings(wall);
   const wallSegments: THREE.Mesh[] = [];
   const lintels: THREE.Mesh[] = [];
   let segmentIndex = 0;
@@ -1801,7 +1767,7 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
       let pieceIndex = 0;
       for (let clippedIndex = 0; clippedIndex < clipped.length; clippedIndex++) {
         const { a, b } = clipped[clippedIndex];
-        const renderOpenings = finishedDoorRenderOpenings(wall);
+        const renderOpenings = finishedDoorOpenings(wall);
         const subsegments = renderOpenings.length
           ? splitSegmentByOpenings({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }, renderOpenings)
           : [{ x1: a.x, z1: a.z, x2: b.x, z2: b.z }];
