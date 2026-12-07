@@ -8,7 +8,7 @@ meta:
   established: '2026-10-20'
   dir_count: 90
   stray_file_count: 1
-  external_refs_total: 123
+  external_refs_total: 124
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -496,8 +496,8 @@ entries:
     topic: ceiling
     review_state: blocked
     supersedes: none
-    external_refs: 0
-    note: 业主 2026-12-04 裁定客厅做浅口字边吊呼应餐厅；不做悬浮顶、不做灯带、不做 cove 垂面弧；后续追加东西侧4盏筒灯，并重新布点走廊/玄关筒灯。西墙通顶柜改连续成品矮柜以释放 2.65m 边吊。本轮只改客厅口字顶、西墙柜与必要 MEP 协调，不改餐厅/玄关既有吊顶。
+    external_refs: 1
+    note: 业主 2026-12-04 裁定客厅做浅口字边吊呼应餐厅；不做悬浮顶、不做灯带、不做 cove 垂面弧；后续追加东西侧4盏筒灯，并重新布点走廊/玄关筒灯。西墙通顶柜改连续成品矮柜以释放 2.65m 边吊。本轮只改客厅口字顶、西墙柜与必要 MEP 协调，不改餐厅/玄关既有吊顶。2026-12-06 尺寸审计追加：东边带加宽到可见 250mm（与西侧齐），supply_living 东端收到 13.09，主灯与四盏筒灯按口字居中。2026-12-07 业主裁定整圈降到 2.50（原话「太丑了，边吊尺寸怎么不是下吊到2.5m处呢？」，预演 A/B 后答「可以」）。
   - dir: mbath-vanity-extend-south-20261204
     topic: general
     review_state: delivery_ready

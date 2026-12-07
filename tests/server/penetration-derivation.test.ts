@@ -163,7 +163,7 @@ const DERIVED_114: Array<[string, string, number, number]> = [
   ["strong-power-balcony-drying-branch","w_gbath_east",7.4005,2.25],
   ["strong-power-balcony-drying-branch","w_balc_south",5.91,1.3575],
   ["strong-light-living","w_part_a",9.423,4.6],
-  ["strong-light-living-west-downlights","w_st_partition",7.55045,5.51],
+  ["strong-light-living-west-downlights","w_st_partition",7.60045,5.51], // 2026-12-06 西筒灯按找平后墙脸居中：x 7.55045→7.60045
   ["strong-light-living-east-downlights","w_part_a",9.423,4.6],
   ["strong-light-entry-base","w_part_a",9.423,4.6],
   ["strong-light-entry-base","w_part_b",11.9355,4.215],
@@ -693,7 +693,7 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：159 条声明 / 88 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：159 条声明 / 87 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
@@ -770,13 +770,17 @@ test('穿墙计数契约：159 条声明 / 88 个孔位（手写 at 或派生点
   // 走顶专线的旧孔多与其他路线共孔，删掉不减孔位。
   // 2026-12-06 主卫环境灯开关挪位：声明 160→159、孔位 89→88——strong-light-mbath-switch 不再穿 w_mbath_south，
   // 其孔 w_mbath_south@2.420,2.603 无他路共用。
+  // 2026-12-06 客厅边吊尺寸审计：西侧筒灯路由 strong-light-living-west-downlights 穿 w_st_partition 的点
+  // x 7.55045→7.60045 后，与 strong-floor-living-gateway（height 0.02，门洞下垫层预埋、不钻墙）
+  // 在「墙+x+z」键上重合，孔位 88→87；键不含高度，2.70m 钻孔与 0.02m 垫层预埋实际仍是两处，
+  // 实际钻孔数未变，本轮不改键定义。
   assert.equal(declarations.length, 159, '穿墙声明条目数变了：同步施工指导文档清点句与 facts 契约');
   // 2026-12-03 走线重标校对：上述 w_be_west 穿点由 5.455 移 5.51 后不再与既有孔重合，孔位 72→73。
   // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标后，condensate-master 的新穿点
   // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），
   // 而 12-03 因 w_be_west@5.51 独立成孔的那处随 strong-power-parent-child-guest-west
   // 手写 at 回退与他路同孔，孔位 73→72（声明仍 147）。
-  assert.equal(holes.size, 88, '孔位数变了：同步施工指导文档清点句与 facts 契约'); // 2026-12-06 主卫开关挪位 89→88
+  assert.equal(holes.size, 87, '孔位数变了：同步施工指导文档清点句与 facts 契约'); // 2026-12-06 主卫开关挪位 89→88；同日客厅边吊尺寸审计 88→87（西筒灯穿点与垫层预埋同键，见上）
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

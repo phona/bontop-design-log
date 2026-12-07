@@ -30,22 +30,22 @@
   applies_to: [web, blender]
 - id: light_living_west_down_1
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
+  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
   reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_west_down_2
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
+  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
   reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_east_down_1
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
   reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_east_down_2
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
   reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_master_dome

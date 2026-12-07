@@ -531,8 +531,8 @@ upsert:
   - strong-light-living-west-downlights
   method: conduit
   diameter: 0.02
-  from_height: 2.65
-  to_height: 2.65
+  from_height: 2.5
+  to_height: 2.5
   from: light_living_west_down_2
   via:
   - kind: level
@@ -544,7 +544,7 @@ upsert:
     height: to
   to: light_living_west_down_1
   label: 客厅西侧边吊筒灯1支线（lighting_living_base）
-  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶。
+  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.50（2026-12-07 整圈降到2.50，此前2.65）；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶。
 - id: strong-light-living-east-down-1-branch
   layer: strong_power
   status: inferred
@@ -554,8 +554,8 @@ upsert:
   - strong-light-living-east-downlights
   method: conduit
   diameter: 0.02
-  from_height: 2.65
-  to_height: 2.65
+  from_height: 2.5
+  to_height: 2.5
   from: light_living_east_down_2
   via:
   - kind: level
@@ -567,7 +567,7 @@ upsert:
     height: to
   to: light_living_east_down_1
   label: 客厅东侧边吊筒灯1支线（lighting_living_base）
-  reason: 2026-12-05 C2：补 light_living_east_down_1 无走线缺口。自同串上游 light_living_east_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-east-downlights 共干管，高位灯具仍走顶。
+  reason: 2026-12-05 C2：补 light_living_east_down_1 无走线缺口。自同串上游 light_living_east_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.50（2026-12-07 整圈降到2.50，此前2.65）；与 strong-light-living-east-downlights 共干管，高位灯具仍走顶。
 - id: strong-power-gbath
   layer: strong_power
   status: inferred

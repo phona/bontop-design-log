@@ -98,8 +98,8 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: 'R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动；2026-11-30 阶段 2 重标：客厅西墙随 ceiling_living 带西界 7.15→7.4005，空白西端随之 7.15→7.4005（hvac.yaml supply_living reason 已登记）',
   },
   {
-    mount_face: 'south', z: 5.52, x1: 13.20, x2: 13.4704,
-    basis: 'R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）',
+    mount_face: 'south', z: 5.52, x1: 13.09, x2: 13.4704,
+    basis: 'R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09',
   },
 ];
 

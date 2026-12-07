@@ -612,15 +612,16 @@ facts:
   # 声明 171→160、孔位 72→89（垫层内门洞地面过线与隔墙脚穿孔彼此不重合；走顶专线旧孔多共孔，删掉不减孔位）。
   # 2026-12-06 主卫环境灯开关挪位：strong-light-mbath-switch 改经主卧上飘窗台体内下引、不再穿 w_mbath_south，
   # 声明 160→159、孔位 89→88；114 条无 at 可派生 + 45 条保留手写 at。
+  # 2026-12-06 客厅边吊尺寸审计：西筒灯穿点 x 7.55045→7.60045 与 strong-floor-living-gateway 的垫层预埋同「墙+x+z」键，孔位 88→87；键不含高度，实际钻孔数未变。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 88 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **159 条声明、落在 87 个不同孔位**"
     unit: 条
     as_of: 2026-12-06
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*159 条声明、落在 88 个不同孔位\*\*'
+        extract: '合计 \*\*159 条声明、落在 87 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1786,6 +1787,7 @@ contracts:
     # 无路线为消音而改标高；授权为业主 2026-12-05 走地整改放行本身。owner=机电设计；trigger=水电交底；
     # reverses_if=点位、开关面板或吊顶分区变化时重算。
     # 2026-12-06 浴霸线控面板追改：两条信号管下引至机器自带线控面板，52→54（双引擎一致）。
+    # 2026-12-07 客厅吊顶整圈降到2.50：东西边带与南侧晾衣架/窗帘盒厚度0.17→0.32，四盏筒灯2.65→2.50、两个腔内插座2.5→2.60、两条筒灯支线端点2.65→2.50；双引擎实算54→54，涉及51条路线/18个吊顶分区，registered_conflicts保持54。
     registered_conflicts: 54
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；

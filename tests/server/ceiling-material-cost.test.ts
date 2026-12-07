@@ -110,7 +110,7 @@ test('材料合计区间与金额区间 = 各项相加 × takeoff 面积', () =>
   assert.equal(result.materialTotal.min, sumMin);
 });
 
-test('材料额度按施工方分形态口径算：118.79 元/㎡，判定 within_range（2026-12-05 西侧边吊按可见净宽修正）', () => {
+test('材料额度按施工方分形态口径算：117.42 元/㎡，判定 within_range（2026-12-05 西侧边吊按可见净宽修正；2026-12-06 东边带加宽到可见 250mm）', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   assert.equal(result.contractor.basis, 'forms');
   // 边吊 24.945m×160 + 平顶 7.198724950000003㎡×155 = 5,107.00；纯人工 24.945×60 + 7.198724950000003×60 = 1,928.62（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
@@ -124,9 +124,9 @@ test('材料额度按施工方分形态口径算：118.79 元/㎡，判定 withi
   assert.equal(breakdown[1].quantity, 12.27); // 7.198724950000003→8.50795375 按 round2 显示（2026-12-04 门厅平顶西扩 +1.30919㎡）
   assert.equal(breakdown[1].turnkeyYuan, 1901.98); // 8.50795375×155（2026-12-04 门厅补断口后；旧 7.198724950000003×155=1115.8）
   // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 197.46 − 74.64 = 122.82 元/㎡；面积基数与边吊长度随几何口径变，单价不变
-  assert.equal(result.contractor.allowancePerSqm, 118.79);
-  assert.equal(result.verdict, 'within_range'); // 2026-12-05 西侧边吊加宽后：额度 118.79，参考区间 [97,119]
-  assert.equal(result.slackVsMaxYuanPerSqm, -0.21); // 118.79 − 119
+  assert.equal(result.contractor.allowancePerSqm, 117.42); // 2026-12-05 西侧加宽后 118.79；2026-12-06 东边带加宽（面积 +0.4312㎡、边吊延长米不变）后 117.42
+  assert.equal(result.verdict, 'within_range'); // 2026-12-06 东边带加宽后：额度 117.42，参考区间 [97,119]
+  assert.equal(result.slackVsMaxYuanPerSqm, -1.58); // 117.42 − 119
 });
 
 test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额度只有 95', () => {

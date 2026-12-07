@@ -155,12 +155,12 @@ elements:
     assert.equal(res.body.materialPerSqm.max, 119);
     // C12 起按施工方分形态口径（边吊 160/米 + 平顶 155/㎡）算额度 → 122.82 元/㎡（2026-11-23 通长假梁后越过参考上限 119；2026-11-27 量房回填后 121.01→124.05；2026-11-28 业主裁定 B2 后 124.05→124.55，参考上限 119→120；2026-11-30 阶段 2 几何重标 后 124.55→124.22；2026-12-03 取消北带 SE 镜像凹弧后 124.22→124.24；2026-12-04 门厅补断口西扩 124.24→122.82）
     // DEC-2026-10-25-R01 重算后石膏板基数 24.267㎡、边吊 21.375m；2026-11-23 通长假梁后基数 25.036㎡、边吊 24.30m；2026-11-27 量房回填后基数 24.7437㎡、边吊 24.03m；2026-11-28 业主裁定 B2 后基数 24.3203㎡、边吊 24.03m；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，基数 24.3203→25.5866㎡、边吊 24.03→24.945m。
-    // 2026-12-05 西侧边吊按可见净宽加宽后，额度 121.12→118.79，回到参考区间 [97,119]。
+    // 2026-12-05 西侧边吊按可见净宽加宽后，额度 121.12→118.79，回到参考区间 [97,119]；2026-12-06 东边带加宽到可见 250mm（面积 +0.4312㎡、边吊延长米不变）后 118.79→117.42。
     assert.equal(res.body.contractor.basis, 'forms');
-    assert.equal(res.body.contractor.allowancePerSqm, 118.79);
+    assert.equal(res.body.contractor.allowancePerSqm, 117.42);
     assert.equal(res.body.contractor.formBreakdown.length, 2);
     assert.equal(res.body.verdict, 'within_range');
-    assert.equal(res.body.slackVsMaxYuanPerSqm, -0.21);
+    assert.equal(res.body.slackVsMaxYuanPerSqm, -1.58);
     assert.deepEqual(res.body.ownerOnlyPerSqm, { min: 70, max: 115 });
     assert.ok(res.body.verdict === 'within_range', '单位面积额度回到参考区间 [97,119]');
     assert.ok(res.body.warnings.some((note: string) => note.includes('两个口径') || note.includes('业主转述')));
@@ -184,7 +184,7 @@ elements:
     assert.equal(frame.basis, 'per_metre_derived');
     assert.equal(frame.derivedComponents.length, 3);
     const edge = frame.derivedComponents.find((c: { component: string }) => c.component === '边龙骨');
-    assert.deepEqual(edge.metresPerSqm, [2.91, 2.91]); // 2026-12-05 西侧边吊加宽后周长/板面比 2.95→2.91
+    assert.deepEqual(edge.metresPerSqm, [2.88, 2.88]); // 2026-12-05 西侧边吊加宽后周长/板面比 2.95→2.91；2026-12-06 东边带加宽（周长 +0.22m、板面 +0.4312㎡）后 2.91→2.88
     assert.equal(edge.usageStatus, 'model_derived_upper_bound');
     assert.equal(frame.perSqm.min, 35);
     assert.equal(frame.perSqm.max, 44);
