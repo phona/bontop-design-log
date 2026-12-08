@@ -138,12 +138,13 @@ describe('待决视图载体覆盖', () => {
     assert.equal(door.kind, 'opening');
     assert.equal(door.room, 'guest_bath');
     assert.ok(door.blocker.owner.includes('业主'));
-    assert.match(door.blocker.trigger, /2\/3\/5 公分/);
-    assert.match(door.blocker.trigger, /一起决定壁龛\/花洒是否改从湿区地面起量/);
-    assert.match(door.blocker.reverses_if, /台阶高度\/斜面宽度改定/);
+    assert.match(door.blocker.trigger, /台阶高度不再定别的，现场对齐即可/);
+    assert.doesNotMatch(door.blocker.trigger, /2\/3\/5 公分/); // 台阶高度已裁定，不再挂「看图后定」
+    assert.match(door.blocker.reverses_if, /现场改定台阶高度或斜面宽度/);
     assert.match(door.blocker.reverses_if, /shared\/masonry-takeoff\.ts/);
     assert.match(door.blocker.rationale, /找坡坡度未定/);
-    assert.match(door.blocker.rationale, /实际离湿区地面高度=声明值-台阶高度/);
+    assert.match(door.blocker.rationale, /台阶高度0\.03为业主2026-12-08裁定/);
+    assert.match(door.blocker.rationale, /离湿区地面实际比声明值低0\.03/);
     assert.match(door.blocker.rationale, /台阶砖、砂浆\/结合层、找坡与收口工程量尚未算入/);
     assert.equal(rows.some((row) => row.id === 'wet_floor_step:multi_panel_sliding_door_gbath'), false);
   });

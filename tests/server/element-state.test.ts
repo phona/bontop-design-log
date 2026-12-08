@@ -590,8 +590,10 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
     const door = elements.find((element) => element.id === 'multi_panel_sliding_door_gbath');
     assert.ok(door?.blocker);
     assert.ok(door.blocker.owner.includes('业主'));
-    assert.match(door.blocker.trigger, /2\/3\/5 公分台阶对比图/);
-    assert.match(door.blocker.rationale, /台阶0\.03与斜面0\.01均为占位/);
+    // 2026-12-08 业主裁定台阶高度 3 公分；只有斜面宽度、找坡坡度、门底做法还留给现场。
+    assert.match(door.blocker.trigger, /台阶与门底做法由瓦工和上门的门厂现场对齐/);
+    assert.match(door.blocker.rationale, /台阶高度0\.03为业主2026-12-08裁定/);
+    assert.match(door.blocker.rationale, /斜面0\.01仍是占位/);
   });
 
   it('reads every element status from the status field, never from position_status', () => {
