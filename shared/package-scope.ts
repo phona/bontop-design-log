@@ -182,6 +182,29 @@ export function sourceWallIdOf(objectId: string): string {
 }
 
 /**
+ * 场景 objectId → 包管源 id。正常实体状态查法是 `pipe_box:<id>`，工作包范围仍用裸 id；
+ * 壁龛/零件与拆改幽灵体可能带 `:niche`/`:modify` 后缀，统一在这里桥接，查法不得分叉。
+ */
+export function sourcePipeBoxIdOf(objectId: string): string {
+  const prefixed = objectId.startsWith('pipe_box:');
+  const withoutPrefix = prefixed ? objectId.slice('pipe_box:'.length) : objectId;
+  const nicheSuffix = withoutPrefix.indexOf(':niche');
+  if (nicheSuffix !== -1) return withoutPrefix.slice(0, nicheSuffix);
+  const modifySuffix = withoutPrefix.indexOf(':modify');
+  if (modifySuffix !== -1) return withoutPrefix.slice(0, modifySuffix);
+  const partSuffix = prefixed ? withoutPrefix.indexOf(':') : -1;
+  return partSuffix === -1 ? withoutPrefix : withoutPrefix.slice(0, partSuffix);
+}
+
+/**
+ * 状态层 objectId → 状态表 id。包管本体和壁龛部件都命中宿主 `pipe_box:<id>`；
+ * 工作包范围查询仍用 sourcePipeBoxIdOf 的裸 id，两种查法共用这一显式桥接。
+ */
+export function pipeBoxStateIdOf(objectId: string): string {
+  return `pipe_box:${sourcePipeBoxIdOf(objectId)}`;
+}
+
+/**
  * 点位来源的 `select {all: true}` → 项目数据里该分类的全部点位（2026-11-04 issue #65）。
  *
  * 键 = links 的 `source`，值 = `ProjectScopeInput.house` 下承载该分类全量清单的字段。

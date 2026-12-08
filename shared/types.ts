@@ -1077,6 +1077,99 @@ export interface CurtainRunPart {
   wallRefs: string[];
 }
 
+/** 包管盒的可选墙锚：北端沿位由声明给出，南端 = along_start + width。 */
+export interface PipeBoxWallAnchor {
+  wall: string;
+  wall_side: WallSide;
+  along_start: number;
+}
+
+/**
+ * 壁龛沿墙一条边的参照：宿主包管自身的南面（host = 包管 id）、花洒冷热水口中点
+ * （host = 热水/混水口点位 id）或三联动门线与壁龛宿主墙的交点（host = 门元素 id）。
+ * 沿位 = 参照沿位 + offset；同类参照南北两边只能出现一次。
+ */
+export interface PipeBoxNicheEdgeRef {
+  host: string;
+  edge: 'south' | 'cold_hot_midpoint' | 'rail_center' | 'door_line';
+  offset: number;
+}
+
+/**
+ * 包管盒壁龛子声明（2026-12-07）：南北两边各挂一个参照（见 PipeBoxNicheEdgeRef），
+ * 净宽由两条边的沿位差派生。深度、前脸齐平与工程状态都随宿主包管盒，
+ * 不设第二份 id/depth/status。
+ */
+export interface PipeBoxNicheDeclaration {
+  wall: string;
+  wall_side: WallSide;
+  along: {
+    north: PipeBoxNicheEdgeRef;
+    south: PipeBoxNicheEdgeRef;
+  };
+  bottom: number;
+  height: number;
+  layers: 1 | 2;
+  /** 两层时的隔板厚（米）；两层净高各 = (height − shelf_thickness) / 2。单层不得声明。 */
+  shelf_thickness?: number;
+  note?: string;
+}
+
+/**
+ * 花洒正常视图的预览尺寸（2026-12-08）：全部逐项声明，渲染层不从薄件惯例或杆宽反推。
+ * 数值是选型前的假设，最终由 shower 点位的 blocker 跟踪实物尺寸复核。
+ */
+export interface ShowerPreviewGeometryDeclaration {
+  /** 明装开关体进深（米，墙面完成面 → 房间侧外表面）。 */
+  valve_body_depth: number;
+  /** 明装开关体高度（米）。 */
+  valve_body_height: number;
+  /** 升降杆直径（米）。 */
+  rail_diameter: number;
+  /** 手持花洒预览长度（米，竖向）。 */
+  handset_length: number;
+  /** 手持停靠中心离所在地面的高度（米）。 */
+  handset_rest_height: number;
+  /** 杆顶出水弯头伸出墙面的距离（米）。 */
+  spout_reach: number;
+  /** 开关体底标高（米，仍从现行模型干区地面起量）。 */
+  valve_bottom: number;
+  /** 升降杆底标高（米，仍从现行模型干区地面起量）。 */
+  rail_bottom: number;
+  /** 升降杆顶标高（米，仍从现行模型干区地面起量）。 */
+  rail_top: number;
+}
+
+/**
+ * 花洒接口需要机器断言的包络：开关宽/顶面、杆宽、手持花洒停侧与自杆中心伸出的最大包络。
+ * 杆/开关中心均由冷热水口中点派生。preview_geometry 存在时走专用预览件，缺任一尺寸即拒绝。
+ */
+export interface ShowerInterface {
+  valve_max_width: number;
+  valve_top_max: number;
+  rail_max_width: number;
+  /** 手持花洒停靠侧（罗盘方向）：包络自杆中心向这一侧伸出 handset_reach_max。 */
+  handset_side: WallSide;
+  handset_reach_max: number;
+  /** 升降杆中心相对冷热水口中点的沿位偏移（米，带号：正值=沿位增大方向）。开关以水口居中，杆可以不居中。 */
+  rail_offset: number;
+  /** 专用正常视图预览尺寸；未声明时保留既有通用花洒配方。 */
+  preview_geometry?: ShowerPreviewGeometryDeclaration;
+}
+
+export interface WetFloorStepDeclaration {
+  /** 湿区完成面相对干区地面的抬高量（米）。 */
+  height: number;
+  /** 干区侧棱部斜面的平面宽度（米）。 */
+  bevel_width: number;
+  /** 湿区北墙 id；由解算器验证它确为门所属房间边界。 */
+  north_wall: string;
+  /** 北墙朝向湿区的一侧。 */
+  north_wall_side: WallSide;
+  /** 顶面跟随湿区完成面的给排水点位 id。 */
+  plumbing_point_ids: string[];
+}
+
 export type SceneElement =
   // 面层配方自 2026-11-07 issue #98 第三阶段 S4 起不再是平级元素：wall_region /
   // paint_region 下沉为 wall.finish（tile_bands / paint_bands），sill_region /
@@ -1121,12 +1214,16 @@ export type SceneElement =
   // 单扇实心吊轨口袋门（2026-12-03）：门扇固定一枚，开态向 pocket_side 叠收；
   // mount_side 声明门扇/套板所处的墙脸，leaf_thickness 与 casing_depth 为设计推定值，厂家节点冻结后复核。
   | { type: 'single_pocket_door_run'; id: string; opening_id: string; points: OverlayPoint[]; height: number; open?: boolean; pocket_side: 'start' | 'end'; mount_side: 'north' | 'south' | 'east' | 'west'; leaf_thickness: number; casing_depth: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 多联动吊轨推拉门（2026-12-06）：清玻璃、轨道上结构板或梁为类型语义，不设 glass/track_mount。
+  // 门线由 line_anchor 墙脸派生，两端只认 start_wall/end_wall 墙脸；frame_side 为干区框带侧，
+  // stack_side 为开态叠收端。overlay schema 17 → 18 类。
+  | { type: 'multi_panel_sliding_door_run'; id: string; room: string; line_anchor: { wall: string; wall_side: WallSide; along: number }; start_wall: { wall: string; wall_side: WallSide }; end_wall: { wall: string; wall_side: WallSide }; panels: number; height: number; leaf_bottom_gap: number; open: boolean; stack_side: WallSide; frame_side: WallSide; frame_depth: number; leaf_thickness: number; wet_floor_step?: WetFloorStepDeclaration; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   | { type: 'shower_screen'; id: string; points: OverlayPoint[]; height: number; sill?: number }
   | { type: 'curtain'; id: string; points: CurtainPoint[]; height: number; room?: string; kind?: 'sheer_blackout' | 'blinds'; offset?: number; note?: string }
-  // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff，不渲染
-  // （SceneBuilder 显式跳过：立管位是 inferred ±0.3m，量房前渲成实体会把未核实
-  // 几何当成事实）；碰撞不需要（贴墙角盒，不占通道）。
-  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff。
+  // 2026-12-08 起完整墙锚盒（客卫）在正常视图出实体；无墙锚盒仍只出检视幽灵体。
+  // 碰撞不需要（贴墙角盒，不占通道）。
+  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; wall?: string; wall_side?: WallSide; along_start?: number; niche?: PipeBoxNicheDeclaration; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   // 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
   // 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量；墙面按命名墙 +
   // 房间侧出幽灵板（top 缺省取各墙自身高度），顶面克隆房间顶板。overlay schema 14 → 17 类。
@@ -1668,6 +1765,8 @@ export interface PlumbingPoint {
   water_dn?: 20 | 25 | 32;
   /** 排水管公称口径（PVC-U，mm）。分级见 docs/mep-construction-guidance.md §3.4（de110/de75/de50）。 */
   drain_dn?: 50 | 75 | 110;
+  /** 花洒接口包络；仅花洒点位声明，杆/开关中心由冷热水口中点派生。 */
+  interface?: ShowerInterface;
 }
 
 export const VALID_CEILING_TYPES = [
@@ -2561,7 +2660,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_bedside_cabinet_north: { width: 0.24, depth: 0.30 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   study_seasonal_wardrobe_wall: { width: 1.70, depth: 0.55 }, // 2026-09-03 书房东墙季节后台柜：1.70m 沿墙×0.55m 深×2.40m 高（非通顶）；rotation=270 后长边沿世界 z、柜门朝西；2026-11-16 核实：1.70 是配方基数，不改——三件行内宽 1.80/0.322/1.86 各自优先（vanity_layout > inline > DIMS），改目录会动渲染门面余量（furniture-inline-dimensions.test.ts 钉住 stub 北端 6.128），不拆 type
-  towel_set: { width: 0.04, depth: 0.28 }, // Blender add_bath_fixtures 比例的声明式毛巾杆+毛巾，按东墙贴靠投影登记
+  towel_set: { width: 0.45, depth: 0.06 }, // 2026-12-07 实测包络纠偏：杆长0.45沿墙、含毛巾凸出0.06；配方以原点居中，rotation=90后贴南北向墙
   sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
   dining_table: { width: 1.4, depth: 0.8 },
   dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅

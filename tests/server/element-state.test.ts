@@ -359,12 +359,12 @@ describe('element census snapshot', () => {
 
 
   it('requires a complete blocker on every pending or undeclared element (S2-A 门禁)', () => {
-    // 这条断言是「未决项上对象」的机器约束：当前 32 个对象一个都不许漏。
+    // 这条断言是「未决项上对象」的机器约束：当前 33 个对象一个都不许漏（32 + 2026-12-07 客卫三联动门 pending）。
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数（pending 29 + undeclared 3）：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
+    assert.equal(gate.checked, 33, `受门禁管辖的 pending/undeclared 构件数（pending 30 + undeclared 3）：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -529,7 +529,8 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的线控面板，68→69。
     // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，69→68。
     // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，68→76；同日验收：四盏挪位的客厅筒灯（west_1/2、east_1/2）补对象级 blocker，76→80。
-    assert.equal(withBlocker.length, 80, `带 blocker 的构件数：${withBlocker.length}`);
+    // 2026-12-07 客卫花洒 shower_gbath 接口 SKU 未定带 blocker；2026-12-09 合入客卫分支后实算 80→81。
+    assert.equal(withBlocker.length, 81, `带 blocker 的构件数：${withBlocker.length}`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {
@@ -586,6 +587,16 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
   const plumbingPoints = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
   const elements = collectElements();
   const configStatusById = new Map(elements.map((element) => [element.id, element.configStatus]));
+
+  it('surfaces the nested wet-floor-step adjudication through the door top-level blocker', () => {
+    const door = elements.find((element) => element.id === 'multi_panel_sliding_door_gbath');
+    assert.ok(door?.blocker);
+    assert.ok(door.blocker.owner.includes('业主'));
+    // 2026-12-08 业主裁定台阶高度 3 公分；只有斜面宽度、找坡坡度、门底做法还留给现场。
+    assert.match(door.blocker.trigger, /台阶与门底做法由瓦工和上门的门厂现场对齐/);
+    assert.match(door.blocker.rationale, /台阶高度0\.03为业主2026-12-08裁定/);
+    assert.match(door.blocker.rationale, /斜面0\.01仍是占位/);
+  });
 
   it('reads every element status from the status field, never from position_status', () => {
     // 通用锚：有 status 声明的对象，采集器给出的 configStatus 必须**等于 status 原值**。

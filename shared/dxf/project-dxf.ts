@@ -69,6 +69,7 @@ import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHo
 import { doorLeaf, doorLeafSize, finishedDoorOpenings, openingEnds, openingSourceSegment } from '../door-swing.js';
 import { layoutDoorAnnotations, type DoorAnnotationSpec } from '../door-annotations.js';
 import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
+import { multiPanelSlidingDoorGeometry, type MultiPanelSlidingDoorWall } from '../render/MultiPanelSlidingDoorGeometry.js';
 import { clipAlongSpan, pointAlongPolyline, polylineLength, splitSegmentByOpenings, wallSolidPiecesBySource, wallSourceSegments } from '../wall-segments.js';
 import { POINT_FIXTURE_HALF_THICKNESS, POINT_WALL_GAP, resolvePointPlacementInWalls, resolvePointHeight, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall, type PointWallElementInput } from '../point-placement.js';
 import { centerOffsetVector, wallFaces, wallSegmentAxis } from '../wall-faces.js';
@@ -453,7 +454,7 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     warnings.push('sceneElements: 无输入，墙体/门窗/饰面/地面分区图层为空（几何未导出）');
     notes.push('GEOMETRY NOT EXPORTED: walls/openings/finishes unavailable at export time');
   } else {
-    emitGlazingAndDoors(writer, house.sceneElements, warnings);
+    emitGlazingAndDoors(writer, house.sceneElements, warnings, errors, house.anchorWalls ?? [...wallsById.values()]);
     const roomCenters = new Map((house.rooms ?? []).map((room) => [room.id, { x: room.x, z: room.z }]));
     emitFloorAndWallFinishes(writer, house.sceneElements, wallsById, roomCenters, warnings, label);
   }
@@ -909,7 +910,8 @@ function emitArcAwarePolyline(writer: DxfWriter, layer: string, points: Readonly
   }
 }
 
-function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnings: string[]): void {
+function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnings: string[], errors: string[], walls: Iterable<MultiPanelSlidingDoorWall>): void {
+  const wallList = [...walls];
   for (const element of elements) {
     if (element.type === 'curtain_run' || element.type === 'railing_run' || element.type === 'shower_screen' || element.type === 'frosted_privacy') {
       const closed = element.type === 'curtain_run' ? (element.closed ?? false) : false;
@@ -921,6 +923,36 @@ function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnin
       writer.addPolyline(DXF_LAYERS.DOOR[0], pts, true);
       writer.addText(DXF_LAYERS.DOOR[0], pts[0][0], pts[0][1] + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
         `${element.id}${element.panels ? ` x${element.panels}` : ''}`);
+    } else if (element.type === 'multi_panel_sliding_door_run') {
+      try {
+        const geometry = multiPanelSlidingDoorGeometry(element, wallList);
+        const line = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+          const [x1, y1] = toDxf(a.x, a.z);
+          const [x2, y2] = toDxf(b.x, b.z);
+          writer.addLine(DXF_LAYERS.DOOR[0], x1, y1, x2, y2);
+        };
+        for (const panel of geometry.panels) {
+          line(
+            { x: geometry.start.x + geometry.ux * panel.from + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.from + geometry.normal.z * panel.normalOffset },
+            { x: geometry.start.x + geometry.ux * panel.to + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.to + geometry.normal.z * panel.normalOffset },
+          );
+        }
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end);
+        line(geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end);
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.dryEdge.start);
+        line(geometry.frameBand.wetEdge.end, geometry.frameBand.dryEdge.end);
+        if (element.open) {
+          line({ x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.minZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.minX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.minZ });
+        }
+        const [labelX, labelY] = toDxf(geometry.track.center.x, geometry.track.center.z);
+        const stackLabel = { east: '东叠', west: '西叠', north: '北叠', south: '南叠' }[element.stack_side];
+        writer.addText(DXF_LAYERS.DOOR[0], labelX, labelY + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, `${element.id} 三联动 ${element.open ? '开' : '关'} ${stackLabel}`);
+      } catch (error) {
+        errors.push(`多联动推拉门 ${element.id}: ${(error as Error).message}`);
+      }
     } else if (element.type === 'single_pocket_door_run') {
       const geometry = singlePocketDoorGeometry(element);
       if (!geometry) continue;

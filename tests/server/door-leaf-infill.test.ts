@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
 import test from 'node:test';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import * as THREE from 'three';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { mergeSceneElements, parseOverlayFiles } from '../../server/overlay-merge.js';
@@ -131,7 +132,10 @@ test('5 扇成品门配置一致：door_leaf_* 落齐、原始洞口未被改、
 
   const layout = resolveLayout(mg);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
-  const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {} } as any);
+  const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
+  // 2026-12-09 合入客卫分支：场景里有客卫三联动门（带台阶）与壁龛，缺 plumbing / pointWalls 会 fail-closed。
+  pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
+  plumbing: parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any, } as any);
   let infillCount = 0;
   scene.exportRoot.traverse((object) => { if (object.userData?.type === 'door_infill') infillCount++; });
   assert.equal(infillCount, 0);

@@ -95,6 +95,7 @@ export function buildCliHouseScene(
   });
   const result = buildScene({
     ...input,
+    pointWalls: cliSceneIndexes.pointWalls,
     ...(projection ? { lightingFixtures: projection.lightingFixtures } : {}),
     options: {
       hvac: { projection, diagram: hvacDiagram, sources: hvacSources },

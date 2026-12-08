@@ -189,10 +189,9 @@ links:
       # 同上：原 plumbing.room_ids 解析成这 17 条点位 id（master_bedroom 2 +
       # master_bath 7 + guest_bath 8）；2026-12-05 阳台洗手盆龙头/墙排 2 点纳入，17→19。
       - {source: plumbing, select: {ids: [faucet_mbath_vanity, drain_mbath_vanity, shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_balcony_basin, drain_balcony_basin, drain_riser_master_bath, drain_riser_guest_bath, duct_mbath_exhaust, duct_gbath_exhaust]}}
-      # S6：types:[shower_screen] → ids（2 件玻璃隔断对象，等价；按 AGENTS.md 新类型评估
-      # 不需碰撞。mesh objectId 是 `id:N` 分段形式，与改 ids 前 type 选择器产出的裸 id 同形，
-      # 高亮命中面不改。2026-12-02 vanity_screen_glass 删除，减为 2 件。）
-      - {source: overlay, select: {ids: [shower_screen_mbath, shower_screen_gbath]}}
+      # S6：types:[shower_screen] → ids；2026-12-07 客卫固定屏退场、改三联动门，主卫固定屏保留。
+      # 两件对象都按稳定 id 直选；新门 mesh objectId 保持裸 id，点击/高亮/反查同源。
+      - {source: overlay, select: {ids: [shower_screen_mbath, multi_panel_sliding_door_gbath]}}
   - id: MODEL-PKG-110
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-110}

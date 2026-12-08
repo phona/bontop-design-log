@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { load as parseYaml } from 'js-yaml';
 import * as THREE from 'three';
 import { resolveLayout } from '../../server/layout-resolver.js';
@@ -120,7 +121,10 @@ test('带 sill 的成品门：门框底齐 sill，上框 = sill + 门扇高 + �
 test('真实配置 5 扇成品门：框深随宿主墙、套线 60×20mm，侧框内侧面不撞墙切口面', () => {
   const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
-  const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {} } as any);
+  const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
+  // 2026-12-09 合入客卫分支：场景里有客卫三联动门（带台阶）与壁龛，缺 plumbing / pointWalls 会 fail-closed。
+  pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
+  plumbing: parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any, } as any);
   const byId = byObjectId(scene.exportRoot);
   const thickness: Record<string, number> = { d_mb: 0.21, d_bnw: 0.205, d_bese: 0.2, d_study: 0.12, d_gbath: 0.115 };
   for (const id of Object.keys(thickness)) {

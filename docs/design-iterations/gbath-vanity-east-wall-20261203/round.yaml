@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。
+  note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。本轮 0.69m 柜、0.66m 镜柜与沿位 2.2975 等已作废（2026-12-07 定稿见 round.yaml）。
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -18,12 +18,12 @@ brief:
     authority: 2026-12-03 业主会话选定“台盆移东墙（推荐）”
     frozen_at: '2026-12-03'
     normalized_decisions:
-      - 台盆柜与镜柜挂客卫东墙西脸南段，保留 0.69×0.30m 柜体与 0.66m 镜柜。
+      - 台盆柜与镜柜挂客卫东墙西脸南段，保留 0.69×0.30m 柜体与 0.66m 镜柜（已作废，2026-12-07 定稿见 round.yaml）。
       - 保留客卫南墙 0.865m 内开门和东北角立管；马桶北移居中，花洒/地漏/排气扇随缩小后的湿区北移。
       - 固定玻璃屏东端接东墙完成面，西端恢复 0.70m 开敞入口，仍无玻璃门。
       - 木纹砖洗漱带随台盆移到东墙南段，其余客卫继续小花砖。
   priority:
-    - 消除 0.69m 台盆柜侵入东墙约 92mm 的现状冲突。
+    - 消除 0.69m 台盆柜侵入东墙约 92mm 的现状冲突（已作废，2026-12-07 定稿见 round.yaml）。
     - 保持门扫掠、马桶、玻璃屏与台盆使用区净距。
     - 台盆、镜柜、给排水、电气、饰面、审计图和采购/验收口径同源更新。
   allowed_scope:
@@ -42,6 +42,7 @@ brief:
     - 台盆/龙头/镜柜 SKU、立管实测位置与东墙竖井给排水/强电分层。
     - 客卫 0.865m 门洞与候选 800mm 门扇的最终匹配。
 datum:
+  # 本段为 2026-12-03 历史快照；0.69m 柜、0.66m 镜柜、沿位 2.2975 与旧净距均已作废（2026-12-07 定稿见 round.yaml）。
   coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
   guest_bath:
     room_clear_envelope: x[5.8154, 7.2930], z[1.4850, 4.0400]
@@ -60,12 +61,12 @@ fact_table:
   confirmed:
     - 客卫墙中线矩形 x[5.7504,7.4005]、z[1.3575,4.0975]，净空约 1.4776×2.5550m，来源 config/layout/model-geometry.yaml:192-200。
     - 南门 d_gbath 宽 0.865m、高 2.445m、西铰链内开，来源 config/layout/model-geometry.yaml:967-974。
-    - 旧南墙台盆位中心 (7.0404,3.89)，0.69m 柜东缘 7.3854，侵入东墙西完成面 7.2930 约 92mm。
+    - 旧南墙台盆位中心 (7.0404,3.89)，0.69m 柜东缘 7.3854，侵入东墙西完成面 7.2930 约 92mm（已作废，2026-12-07 定稿见 round.yaml）。
     - 马桶真实模型 AABB x[6.675,7.225]、z[2.63,3.03]，中心 (6.90,2.83)，在玻璃屏与台盆柜之间居中，来源 config/house.yaml。
     - 立管照片推断位 (7.38,1.48)、±0.1m，来源 config/plumbing.yaml:413-425。
   inferred:
     - 台盆移东墙后，含前伸把手的柜前缘约 x=6.973，距门扫掠东界 6.6804 约 0.293m。
-    - 柜北缘 z=3.31 与马桶南缘 z=3.03 净距约 0.28m；马桶北缘 z=2.63 距玻璃屏 z=2.35 亦约 0.28m。
+    - 柜北缘 z=3.31 与马桶南缘 z=3.03 净距约 0.28m；马桶北缘 z=2.63 距玻璃屏 z=2.35 亦约 0.28m（已作废，2026-12-07 定稿见 round.yaml）。
     - 玻璃屏西端取 x=6.5154，可从西内脸 5.8154 恢复 0.70m 开敞入口。
   user_decision:
     - 选择“台盆移东墙（推荐）”，不缩窄南墙柜、不改门位。
@@ -75,9 +76,9 @@ fact_table:
     - 立管实测位置、墙排与强电竖井分层、门洞与门扇匹配。
 objects:
   - id: gbath.vanity
-    change: 南墙 along=1.29/rotation=180 → 东墙 along=2.2975/rotation=270；中心 (7.143,3.655)。
+    change: 南墙 along=1.29/rotation=180 → 东墙 along=2.2975/rotation=270；中心 (7.143,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
   - id: gbath.mirror_cabinet
-    change: 随台盆移东墙同轴，中心 (7.223,3.655)。
+    change: 随台盆移东墙同轴，中心 (7.223,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
   - id: gbath.toilet
     change: 中心 z=3.05→2.83，在玻璃屏与台盆柜之间居中，南北净距各约 0.28m。
   - id: toilet_gbath
@@ -85,9 +86,9 @@ objects:
   - id: sock_gbath_toilet
     change: 沿位 1.6925→1.4725，随马桶中心移至 z=2.83。
   - id: faucet_gbath_vanity
-    change: 改挂 w_gbath_east 西脸 along=2.2975，完成面基点 (7.293,3.655)。
+    change: 改挂 w_gbath_east 西脸 along=2.2975，完成面基点 (7.293,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
   - id: drain_gbath_vanity
-    change: 改挂 w_gbath_east 西脸 along=2.2975，墙排中心 (7.353,3.655)。
+    change: 改挂 w_gbath_east 西脸 along=2.2975，墙排中心 (7.353,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
   - id: sock_gbath_vanity
     change: 改挂东墙 along=2.0625。
   - id: sock_gbath_vanity_2
@@ -107,7 +108,7 @@ objects:
   - id: guest_bath_open_vanity_floor
     change: 南墙整宽 0.66004㎡ 带 → 东墙南段 0.40473125㎡ 洗漱带。
   - id: drain-gbath-vanity-to-riser
-    change: 改 27mm 东行 + 2.175m 北行 + 端点跟随步，1% 坡自动派生。
+    change: 改 27mm 东行 + 2.175m 北行 + 端点跟随步，1% 坡自动派生（已作废，2026-12-07 定稿见 round.yaml）。
 review:
   config_status: pass
   geometry_status: pass

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { ProjectCatalog } from '../../server/project-catalog.js';
@@ -238,7 +239,8 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 108);
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 55);
-  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 37, '既有推拉/口袋门 2 + 五扇成品门各 7');
+  // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
+  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 49, '既有推拉/口袋门 2 + 五扇成品门各 7 + 客卫三联动门 12');
   assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 50, '五扇门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字');
   assert.equal(result.stats[DXF_LAYERS.SKIRT[0]], 59, '踢脚线实体数不变，但成品门缺口按完成切口位移');
 

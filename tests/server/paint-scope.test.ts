@@ -13,6 +13,8 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { suppressedWallIds } from '../../shared/suppression.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { BudgetCalculator } from '../../server/budget-calculator.js';
 
 // 涂漆检视态 + 成本核算子系统（墙顶面涂装 PKG-080）。DEC-2026-10-08-C05 建立、C06 洞口扣除。
@@ -68,6 +70,8 @@ function sceneWithPaintRegions() {
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
+    pointWalls: buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: {} }).pointWalls,
   } as any);
 }
 
@@ -255,13 +259,15 @@ test('real configuration paint quantities use finished door cuts', () => {
   const netWallByRoom = Math.round((Object.values(scope.wallAreaByRoom).reduce((sum, value) => sum + value, 0) + Number.EPSILON) * 1000) / 1000;
   // 2026-12-07 旧→新：净墙 149.284→152.683、普通漆 302.243→305.642、
   // 净面积 305.825→309.224、门洞占位 20.973→17.573；顶面/窗台/毛面积不变。
-  assert.equal(netWallByRoom, 152.683);
-  assert.equal(scope.netWallAreaSqm, 152.683);
+  // 2026-12-09 合入客卫淋浴区定稿分支：客卫浴室柜加宽、镜柜通铺与东墙饰面带重排，净墙 152.683→151.758、
+  // 普通漆 305.261→304.336、毛面积 →325.488、净面积 →307.918；顶面/窗台/门洞占位不变。
+  assert.equal(netWallByRoom, 151.758);
+  assert.equal(scope.netWallAreaSqm, 151.758);
   // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
-  assert.equal(scope.ordinaryAreaSqm, 305.261);
-  assert.equal(scope.grossAreaSqm, 326.413);
-  assert.equal(scope.netAreaSqm, 308.843);
-  assert.equal(scope.grossWallAreaSqm, 170.253);
+  assert.equal(scope.ordinaryAreaSqm, 304.336);
+  assert.equal(scope.grossAreaSqm, 325.488);
+  assert.equal(scope.netAreaSqm, 307.918);
+  assert.equal(scope.grossWallAreaSqm, 169.328);
   assert.equal(scope.doorGapAreaSqm, 17.573);
   assert.equal(scope.windowGapAreaSqm, 0);
   assert.equal(scope.ceilingAreaSqm, 116.479);

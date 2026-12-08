@@ -1,7 +1,7 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙。
+# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 1
+# + pocket_door_run 1 + single_pocket_door_run 0 + multi_panel_sliding_door_run 1 + pipe_box 3 + wall_fill 1
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -612,14 +612,37 @@ elements:
     points: [{ x: 1.20, z: 1.10 }, { x: 1.20, z: 2.26 }]
     height: 2.0
 
-  # 客卫马桶/淋浴横向玻璃隔断（2026-12-03 业主反馈后缩小湿区）：位于 z=2.35，分隔南侧马桶/台盆区与北侧淋浴区。
-  # DEC-2026-09-07-054：整面固定玻璃、无门；西端保留 0.70m 开敞入口，东端接东墙西完成面。
-  # 当前西内脸 x=5.8154，西端 x=6.5154；东内脸 x=7.2930。湿区净深约 0.865m、名义面积约 1.28㎡。
-  - id: shower_screen_gbath
-    type: shower_screen
-    points: [{ x: 7.2930, z: 2.35 }, { x: 6.5154, z: 2.35 }]
-    height: 1.95
-    sill: 0
+  # 客卫三联动吊轨推拉门（2026-12-07 业主最终裁定）：整宽无固定屏，东端叠收，门框带落干区侧。
+  # 旧 2026-12-03「固定玻璃屏 + 西端 0.70m 开敞入口 + 无门」与旧 DEC-2026-09-07-054 均作废。
+  # 门线由东墙墙脸沿位派生，再与东西两侧墙完成面求交；清玻璃、轨道上结构板或梁为类型语义。
+  - id: multi_panel_sliding_door_gbath
+    type: multi_panel_sliding_door_run
+    room: guest_bath
+    line_anchor: { wall: w_gbath_east, wall_side: west, along: 0.9925 }
+    start_wall: { wall: w_gbath_west, wall_side: east }
+    end_wall: { wall: w_gbath_east, wall_side: west }
+    panels: 3
+    height: 2.10
+    leaf_bottom_gap: 0.005
+    open: true
+    stack_side: east
+    frame_side: south
+    frame_depth: 0.08
+    leaf_thickness: 0.008
+    wet_floor_step:
+      height: 0.03
+      bevel_width: 0.01
+      north_wall: w_balc_south
+      north_wall_side: south
+      plumbing_point_ids: [drain_gbath_shower]
+    status: pending
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家, 设计]
+      trigger: "销售确认轨道明装/藏吊顶、门高、扇宽叠收、底部挡水/导轨和结构固定节点；贴砖后复尺，台阶与门底做法由瓦工和上门的门厂现场对齐（业主 2026-12-08 裁定：台阶高度不再定别的，现场对齐即可）；设计协调瓦工补算台阶砖、砂浆/结合层、找坡与收口工程量后再核预算"
+      reverses_if: "门高/叠收厚度改变、两侧墙平行度超±2mm或结构固定不成立时，重算门线、开态净空与马桶北缘净距；壁龛南边=门线-0.078，门线一动壁龛跟着变宽变窄，须重跑空间校验；门框立柱若改到淋浴间侧（占东墙 0.08），壁龛还要再让 0.08，停工回报；现场改定台阶高度或斜面宽度、或业主改口壁龛/花洒起算面时，重算门扇、OBB、地漏与 MEP 标高；台阶砖/砂浆/找坡工程量补算后，同步 shared/masonry-takeoff.ts、control.yaml 的 quantity_declared 与预算，未同步前不得把现有地面量和金额视为已闭合"
+      rationale: "品牌已定但节点与尺寸未冻结；铝扣板2.50不承重，轨道必须上结构板或梁；当前2.10为推定。台阶高度0.03为业主2026-12-08裁定（原话「就3公分吧，这个没什么要求，到时候贴砖再跟瓦工对齐就好了，厂家也会上门的」）；斜面0.01仍是占位，顶面按平画，找坡坡度未定，贴砖时与瓦工对齐；斜面落干区侧门框带范围内，不另加石材挡水条。壁龛、花洒开关、升降杆声明高度仍从干区地面起量，离湿区地面实际比声明值低0.03（壁龛底1.37、开关0.92–1.09、杆1.22–2.17），业主对此无要求、不改。shared/masonry-takeoff.ts 与 control.yaml 的 dry/wet/total_floor_sqm 仍只是未含台阶的地面量，台阶砖、砂浆/结合层、找坡与收口工程量尚未算入，当前金额不得视为施工量已闭合"
+    note: "精度三联动吊轨推拉门，东端叠收，门框带0.08落干区侧；清玻璃。轨道固定结构板/梁，贴砖后复尺，两侧墙垂直平行±2mm。门开态叠收门扇南缘约2.378，到马桶北缘2.65约0.272。门高2.10和底部做法待销售。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   # vanity_screen_glass（2026-08-25 条带洗漱区长虹玻璃屏风）已于 2026-12-02 删除：半墙已撤、玻璃悬空无支撑，抖家新布局亦无此件。
 
@@ -642,15 +665,15 @@ elements:
     conceal_track: true  # 顶轨藏入厨房吊顶，正常视角不另露黑色轨道
 
   # === 包管（pipe_box，2026-11-17，status: inferred：未量房推断） ===
-  # 排水立管 4 根里 3 根要包：主卫 / 客卫 / 厨房。量房触发（2026-11-27）：
+  # 排水立管按 3 个包管盒处理：主卫单管、客卫双管、厨房单管。量房触发（2026-11-27）：
   # 主卫立管模型位在西北圆角切除区外（距弧心约 1.06m > r=1.00），须确认是否在房内；
   # 厨房立管须确认吊柜是否遮住（遮住则本盒取消）；阳台立管不包（室外无釉面阳台、
   # 位置只是排水路线端点）；冷凝水立管藏在主卫浴室柜内（mb.vanity_pvc_box），不包。
-  # 盒截面 0.20×0.20m（DN110 管外径 0.11m，单侧灌浆厚约 45mm）；盒面贴砖与厨卫
-  # 墙砖同款；板材 9mm 纤维水泥压力板（infer，待核实）、灌砂浆（infer，待核实）。
-  # 人工单管 ¥200/条（config/masonry-labor.yaml extras），3 条 = ¥600，待书面报价、
-  # 未计入 PKG-060 need（见 COST-060-05）；板材与砂浆主材约 ¥153，待供应商确认、
-  # 未计入 need（见 COST-060-09）。
+  # 主卫/厨房盒截面 0.20×0.20m（DN110 管外径 0.11m，单侧灌浆厚约 45mm）；
+  # 客卫盒截面 0.41×0.20m（两根立管外缘 0.38 + 0.03，贴完砖按 0.44）。
+  # 盒面贴砖与厨卫墙砖同款；板材 9mm 纤维水泥压力板（infer，待核实）、灌砂浆（infer，待核实）。
+  # 人工：2 条单管 × ¥200 + 1 条双管 × ¥300 = ¥700，待书面报价、未计入 PKG-060 need
+  # （见 COST-060-05）；板材与砂浆主材约 ¥196，待供应商确认、未计入 need（见 COST-060-09）。
   - id: pipe_box_mbath_riser
     type: pipe_box
     room: master_bath
@@ -674,21 +697,35 @@ elements:
     type: pipe_box
     room: guest_bath
     riser: drain_riser_guest_bath
-    pipes: 1
-    width: 0.20
+    pipes: 2
+    width: 0.41
     depth: 0.20
     faces: 2
     bottom: 0
     top: 2.50
     pipeDiameterMm: 110
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: { host: shower_gbath, edge: rail_center, offset: 0.07 }
+        south: { host: multi_panel_sliding_door_gbath, edge: door_line, offset: -0.078 }
+      bottom: 1.40
+      height: 0.60
+      layers: 2
+      shelf_thickness: 0.04
+      note: "两层凸出壁龛，架在花洒开关靠门那一头的上方（业主 2026-12-07 裁定「开关跟壁龛做错位排序，不要并排」，推翻同日「壁龛贴门边、盖在开关右头上方」和「花洒装包管正面」两版（已作废，2026-12-07 定稿见 round.yaml））：北边=升降杆中心+0.07（杆宽 0.06 的一半 + 0.04），南边=门线-0.078（门销售预留图：壁龛开口到门框立柱墙角留 75–80），当前 z2.080–2.272、净宽 0.192。离地 1.40–2.00，两层各净高 0.28 + 隔板 0.04；壁龛整段在开关（z1.895–2.275，顶 ≤1.12）上方，开关顶到壁龛底留 0.28 给手。业主 2026-12-07 认可 192 宽两层：「壁龛不指望放很多东西，还有镜柜」。包管整高到顶；壁龛只在 1.40–2.00 标高局部凸出，前脸与包管齐平，龛体上下方仍是平墙。深度取包管 depth。底板外坡≥2% 并做滴水线，顶板向外斜不留存水平面；内外柔性防水连成一体，四角堵漏王，海棠角+防霉美缝；底板支撑只允许在 1.20m 以上。"
     status: inferred
     blocker:
       kind: site_measurement
       owner: ["业主"]
-      trigger: "2026-11-27 量房"
-      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面"
-      rationale: "模型立管位为照片推断（±0.1m），未经实测"
-    note: "墙角盒（两面 0.20m × 2.50m）。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。"
+      trigger: "2026-12-07 起贴砖/包管前实测客卫东北角两根立管外缘宽度（业主已量 ≥380），并让瓦工确认包管做法与抹灰贴砖厚度（拆改师傅口径 5–7 公分）"
+      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面；包管贴完砖超过 440 宽时停工复核开关—包管、壁龛—门框与砖带，不自行按同数缩小壁龛；手持花洒选型伸出超过 0.105 或不能停北侧时停工重新选型/布局，不把杆再北移（会压缩仅 10mm 的手持—包管间隙）；门线移动或门框立柱改在淋浴间侧时，停工复核壁龛/门框净空"
+      rationale: "模型按毛坯面排：包管 0.41 = 两根立管外缘 0.38（业主实测）+ 0.03；贴完砖按 0.44。立管位为照片推断（±0.1m）未经实测；平墙抹灰贴砖按每面 0.03 是常规做法估值（师傅说 5–7 公分应指包管），未经瓦工确认；壁龛净宽由杆中心与门线派生，双层瓦工价只有费率卡照片（400元/个），无书面报价"
+    note: "墙角盒（两面 0.41m × 2.50m，包两根立管），整高到2.50；壁龛两层架在花洒开关靠门一头上方：北边=升降杆中心+0.07、南边=门线-0.078，净宽当前 0.192，正面不打孔不挂件。壁龛只在1.40–2.00局部凸出，上下方平墙，前脸与包管齐平。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   - id: pipe_box_kitchen_riser
     type: pipe_box
     room: kitchen

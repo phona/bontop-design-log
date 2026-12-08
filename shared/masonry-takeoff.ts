@@ -199,6 +199,8 @@ export interface MasonryPipeBoxInput {
    * 总量与 byRoom 时分区合计少 2.644㎡；声明了 zone 的盒按声明分区。
    */
   zone?: string;
+  /** 可选壁龛子声明：本模块只派生个数，不派生内衬/防水/美缝展开面积。 */
+  niche?: { layers: 1 | 2 };
 }
 
 /** 一条包管盒派生后的量。 */
@@ -378,6 +380,11 @@ export interface MasonryTakeoffResult {
   pipeBoxBoardSqm: number;
   /** 包管灌砂浆体积（m³）。 */
   pipeBoxMortarCum: number;
+  /** 壁龛总个数（只数 pipe_box.niche 声明，不派生面积）。 */
+  nicheCount: number;
+  /** 单层 / 双层壁龛个数；人工各按生效卡「壁龛」行的单层/双层价。 */
+  nicheSingleCount: number;
+  nicheDoubleCount: number;
   byRoom: Record<string, MasonryRoomTakeoff>;
   byZone: Record<string, number>;
   /** 独立推导的「可贴实体墙长」逐房（米）：房间 boundary 被未 suppress 实体墙覆盖的长度。 */
@@ -605,6 +612,9 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     pipeBoxTileSqm: 0,
     pipeBoxBoardSqm: 0,
     pipeBoxMortarCum: 0,
+    nicheCount: 0,
+    nicheSingleCount: 0,
+    nicheDoubleCount: 0,
     byRoom: {},
     byZone: {},
     tileableWallLengthM: {},
@@ -1122,6 +1132,14 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
       throw new Error(`pipe_box ${box.id}: 管截面合计 ${pipeAreaSqm.toFixed(4)}㎡ 不小于盒截面 ${boxSectionSqm.toFixed(4)}㎡，灌浆量算不出——盒截面或管径声明有误`);
     }
     const mortarCum = (boxSectionSqm - pipeAreaSqm) * heightM;
+    if (box.niche !== undefined) {
+      if (box.niche.layers !== 1 && box.niche.layers !== 2) {
+        throw new Error(`pipe_box ${box.id}: niche layers 只能为 1 或 2`);
+      }
+      result.nicheCount += 1;
+      if (box.niche.layers === 1) result.nicheSingleCount += 1;
+      else result.nicheDoubleCount += 1;
+    }
     // 分区键与 wall/sill_region 同口径（zone 缺省 'visible'）：盒面面积必须
     // 同时进 byZone，否则分区合计少盒面 2.644㎡（Codex review 5938395280 minor）。
     const zone = box.zone ?? 'visible';
@@ -1152,14 +1170,20 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   result.sillTileSqm = result.regions.filter((region) => region.kind === 'sill').reduce((sum, region) => sum + region.areaSqm, 0);
   result.totalTileSqm = result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm;
 
-  // 反边 / 开孔 / 壁龛等 extras 在 overlay 里**没有声明源**，无法派生延长米或个数——
-  // 必须显形（control.yaml COST-060-05 锚点：反边 60 元/米、底盒开孔 20 元/个、壁龛 250/400 元/个）。
-  // 包管自 2026-11-17 起有 pipe_box 声明源（本模块派生），不再列入本条。
+  // 反边 / 开孔等 extras 在 overlay 里**没有声明源**，无法派生延长米或个数——
+  // 必须显形（control.yaml COST-060-05 锚点：反边 60 元/米、底盒开孔 20 元/个）。
+  // 包管自 2026-11-17 起有 pipe_box 声明源；壁龛自 2026-12-07 起只派生个数，均不再列入本条。
   result.unpriced.push({
     id: 'extras_uncovered',
     quantity: null,
     unit: '—',
-    reason: '反边/海棠角/底盒开孔/壁龛在 overlay 无声明源，本模块不派生其延长米与个数（COST-060-05 锚点待报价轮）',
+    reason: '反边/海棠角/底盒开孔在 overlay 无声明源，本模块不派生其延长米与个数（COST-060-05 锚点待报价轮）',
+  });
+  result.unpriced.push({
+    id: 'niche_finish_uncovered',
+    quantity: null,
+    unit: '—',
+    reason: '壁龛内衬/防水/美缝展开面积的净深与板厚未定，不并入墙砖或包管盒面，须瓦工展开报价',
   });
 
   result.regions.sort((a, b) => a.id.localeCompare(b.id));

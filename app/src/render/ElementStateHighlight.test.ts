@@ -32,6 +32,8 @@ interface FakeElement {
   kind: string;
   status: ElementStateLike['status'];
   batched: boolean;
+  /** 覆盖状态 id 的运行时 objectId（壁龛/零件按宿主状态 id 命中）。 */
+  objectId?: string;
   /** 合批点位的世界坐标（电气/给排水点有 x/z/height）。 */
   position?: [number, number, number];
   blocker?: { kind: string; owner: string[]; trigger: string; reverses_if: string; rationale: string };
@@ -84,7 +86,7 @@ function makeScene(elements: FakeElement[]) {
         new THREE.BoxGeometry(),
         new THREE.MeshStandardMaterial({ color: 0xf5f5f5 }),
       );
-      mesh.userData = { type: 'ceiling_zone_solid', objectId: element.id, roomId: 'r' };
+      mesh.userData = { type: 'ceiling_zone_solid', objectId: element.objectId ?? element.id, roomId: 'r' };
       exportRoot.add(mesh);
     }
   }
@@ -454,5 +456,29 @@ describe('B1 修复·指针路径优先认领构件状态标记', () => {
     expect(target.objectId).toBe('hvac:A2:terminal:supply_dining');
     // 真标记仍在 intersects 里时才被认领（这里故意不放真标记）
     expect(marker.userData.elementStateId).toBe('electrical:sock_child_ac');
+  });
+
+  it('壁龛与包管零件按宿主 pipe_box 状态 id 上色，裸 id 工作包桥接不丢', () => {
+    const hostId = 'pipe_box:pipe_box_gbath_riser';
+    const scene = makeScene([
+      { id: hostId, kind: 'pipe_box', status: 'pending', batched: false },
+      { id: hostId, kind: 'pipe_box', status: 'pending', batched: false, objectId: `${hostId}:niche:shelf` },
+      { id: hostId, kind: 'pipe_box', status: 'pending', batched: false, objectId: `${hostId}:niche:niche-bottom` },
+    ]);
+    scene.setElementStateHighlightVisible(true);
+    const colored = scene.exportRoot.children.filter((mesh: THREE.Object3D) => {
+      const material = (mesh as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      return material?.color?.getHex() === ELEMENT_STATUS_COLOR.pending;
+    });
+    expect(colored).toHaveLength(3);
+    expect(scene.elementStateStates).toHaveLength(3);
+  });
+
+  it('湿区台阶沿用门裸 objectId，门状态上色直接命中', () => {
+    const doorId = 'multi_panel_sliding_door_gbath';
+    const scene = makeScene([{ id: doorId, kind: 'opening', status: 'pending', batched: false }]);
+    scene.setElementStateHighlightVisible(true);
+    const step = meshOf(scene, doorId);
+    expect(colorHex(step)).toBe(`#${ELEMENT_STATUS_COLOR.pending.toString(16).padStart(6, '0')}`);
   });
 });

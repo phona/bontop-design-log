@@ -5,6 +5,8 @@ import { wallSourceSegments } from '../wall-segments.js';
 import { sourceWallIdOf } from '../package-scope.js';
 import { doorLeafSize, finishedDoorCut, openingAlongWall } from '../door-swing.js';
 import { createLineMesh, setSceneObjectMetadata } from '../three-scene-geometry.js';
+import type { PointWall } from '../point-placement.js';
+import { pipeBoxNicheGeometry, pipeBoxWallGeometry, type MultiPanelSlidingDoorRunElement, type ShowerNichePlumbingPoint } from './PipeBoxNicheGeometry.js';
 
 /** 拆改检视层的动作语义：拆除、改造/找平、新砌。 */
 export type RenovationAction = 'demolish' | 'modify' | 'new';
@@ -20,7 +22,7 @@ export interface RenovationInspectionSpec {
    * door_infill 不是独立元素：声明住在宿主墙洞口的 door_leaf_*（成品门扇小于毛坯洞口），
    * targetId 是洞口 id。拆改层按声明与 finishedDoorCut 自建幽灵体，不克隆正常场景网格。
    */
-  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing' | 'door_infill';
+  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'pipe_box_niche' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing' | 'door_infill';
   targetId: string;
   roomId?: string;
   status?: string;
@@ -116,7 +118,7 @@ export function deriveRenovationInspectionSpecs(elements: readonly SceneElement[
         ...(element.status ? { status: element.status } : {}),
       });
     } else if (element.type === 'pipe_box') {
-      // 包管盒不渲染（立管位是推断）：层里现建幽灵体，位置取立管锚点（见 build）。
+      // 正常视图已有墙锚实体；本层仍出橙色幽灵体供拆改检视，无墙锚盒只在本层出现。
       specs.push({
         id: `${element.id}:modify`,
         action: 'modify',
@@ -246,6 +248,10 @@ export function buildRenovationInspectionOverlays(options: {
   wallHeights?: ReadonlyMap<string | undefined, number>;
   /** 排水立管锚点（id → 平面坐标）：包管幽灵体的唯一位置来源；缺失时进 missing，不编坐标。 */
   risers?: ReadonlyMap<string, { x: number; z: number }>;
+  /** 墙锚包管/壁龛的完成面解算上下文；由 shared/placement-indexes.ts 单一产地构造。 */
+  pointWalls?: ReadonlyMap<string, PointWall>;
+  /** 花洒冷热水口与 interface；壁龛南边只认冷热水口中点。 */
+  plumbing?: readonly ShowerNichePlumbingPoint[];
   /** 房间（中心点用于判定墙面朝向；顶板克隆不依赖本项）。 */
   rooms?: readonly ResolvedRoom[];
 }): RenovationInspectionBuildResult {
@@ -341,11 +347,70 @@ export function buildRenovationInspectionOverlays(options: {
         missing.push(`${spec.id}: no riser anchor ${target.riser} for pipe_box ${target.id} (pass plumbing drain_riser points)`);
         continue;
       }
+      const wallAnchored = target.niche !== undefined
+        || target.wall !== undefined || target.wall_side !== undefined || target.along_start !== undefined;
+      let center = riser;
+      let rotationY = 0;
+      if (wallAnchored) {
+        if (!options.pointWalls) {
+          missing.push(`${spec.id}: pipe_box ${target.id} 声明墙锚/niche，但缺少 pointWalls 解算上下文`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxWallGeometry(target, options.pointWalls);
+          if (!geometry) throw new Error(`包管 ${target.id}: niche 要求完整墙锚`);
+          center = geometry.center;
+          rotationY = geometry.rotationY;
+        } catch (error) {
+          missing.push(`${spec.id}: ${error instanceof Error ? error.message : String(error)}`);
+          continue;
+        }
+      }
       const height = target.top - target.bottom;
       const mesh = makeGhostMesh(new THREE.BoxGeometry(target.width, height, target.depth), spec);
-      mesh.position.set(riser.x, target.bottom + height / 2, riser.z);
+      mesh.position.set(center.x, target.bottom + height / 2, center.z);
+      mesh.rotation.y = rotationY;
       options.root.add(mesh);
       counts.modify++;
+
+      if (target.niche) {
+        const nicheSpec: RenovationInspectionSpec = {
+          ...spec,
+          id: `${target.id}:niche`,
+          targetType: 'pipe_box_niche',
+          targetId: `${target.id}:niche`,
+        };
+        if (!options.pointWalls || !options.plumbing) {
+          missing.push(`${nicheSpec.id}: 缺少 pointWalls 或花洒冷热水口，无法解算壁龛沿墙边`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxNicheGeometry(
+            target,
+            options.plumbing,
+            options.pointWalls,
+            options.elements.filter((candidate): candidate is MultiPanelSlidingDoorRunElement => candidate.type === 'multi_panel_sliding_door_run'),
+          );
+          const nicheMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.height, geometry.depth), nicheSpec);
+          nicheMesh.position.set(geometry.center.x, geometry.bottom + geometry.height / 2, geometry.center.z);
+          nicheMesh.rotation.y = geometry.rotationY;
+          nicheMesh.userData.hostObjectId = target.id;
+          options.root.add(nicheMesh);
+          counts.modify++;
+          // 两层壁龛加一块隔板幽灵板，让「两层」在检视层里读得出来；隔板厚是声明值，不 infer。
+          if (geometry.shelfThickness !== null) {
+            const shelfY = geometry.bottom + geometry.layerHeights[0] + geometry.shelfThickness / 2;
+            const shelfMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.shelfThickness, geometry.depth), nicheSpec);
+            shelfMesh.name = `${nicheSpec.id}:shelf`;
+            shelfMesh.position.set(geometry.center.x, shelfY, geometry.center.z);
+            shelfMesh.rotation.y = geometry.rotationY;
+            shelfMesh.userData.hostObjectId = target.id;
+            options.root.add(shelfMesh);
+          }
+        } catch (error) {
+          missing.push(`${nicheSpec.id}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       continue;
     }
 

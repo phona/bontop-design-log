@@ -22,6 +22,32 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be #rrggbb');
 const nonEmpty = z.string().trim().min(1);
 const WallSideSchema = z.enum(['north', 'south', 'east', 'west']);
 
+/** 花洒专用预览尺寸：逐项必填，strict 拒绝缺项与额外推导字段。 */
+export const ShowerPreviewGeometrySchema = z.object({
+  valve_body_depth: finiteNumber.positive(),
+  valve_body_height: finiteNumber.positive(),
+  rail_diameter: finiteNumber.positive(),
+  handset_length: finiteNumber.positive(),
+  handset_rest_height: finiteNumber.nonnegative(),
+  spout_reach: finiteNumber.positive(),
+  valve_bottom: finiteNumber.nonnegative(),
+  rail_bottom: finiteNumber.nonnegative(),
+  rail_top: finiteNumber.positive(),
+}).strict().refine((value) => value.rail_top > value.rail_bottom, {
+  message: 'shower preview rail_top must be greater than rail_bottom',
+});
+
+/** 花洒接口只收机器断言数：开关宽/顶面、杆宽、手持停侧与伸出包络；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
+export const ShowerInterfaceSchema = z.object({
+  valve_max_width: finiteNumber.positive(),
+  valve_top_max: finiteNumber.positive(),
+  rail_max_width: finiteNumber.positive(),
+  handset_side: WallSideSchema,
+  handset_reach_max: finiteNumber.positive(),
+  rail_offset: z.number().finite(),
+  preview_geometry: ShowerPreviewGeometrySchema.optional(),
+}).strict();
+
 /**
  * 构件工程状态词（issue #98 S2-A「状态上对象」）：三类构件**只有一个**状态字段 `status`。
  * 词汇与 `config/state-model.yaml` 的 `status_vocabulary` 逐键对齐——在既有
@@ -66,6 +92,14 @@ export const ComponentBlockerSchema = z.object({
  * 两处不得各写一份（各写一份必漂移）。
  */
 export function pipeBoxBlockerRequired(status: string | undefined): boolean {
+  return status !== 'measured' && status !== 'confirmed';
+}
+
+/**
+ * 多联动推拉门的 blocker 必填判据：与 pipe_box 同一保守口径——只有实测/已确认可豁免。
+ * overlay schema 与 element-sources 原始 YAML 采集共用，避免两处判据漂移。
+ */
+export function multiPanelSlidingDoorBlockerRequired(status: string | undefined): boolean {
   return status !== 'measured' && status !== 'confirmed';
 }
 const Vec3Schema = z.object({ x: finiteNumber, y: finiteNumber, z: finiteNumber }).strict();
@@ -264,6 +298,7 @@ export const PlumbingPointSchema = z.object({
   water_temp: z.enum(['hot', 'cold', 'mixed']).optional(),
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
+  interface: ShowerInterfaceSchema.optional(),
 }).strict().superRefine(refinePointPlacement);
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
@@ -611,10 +646,11 @@ export const PlumbingPointProjectionSchema = z.object({
   not_for_construction: z.boolean().optional(),
   diameter: finiteNumber.positive().optional(),
   // 算量分桶字段。声明位置必须与 parsePlumbingPoints 的产出键序一致（PlumbingPointSchema 里
-  // 这三个字段声明在 diameter 之后，故 zod parse 的产出也排在 diameter 之后、wallSide 之前）。
+  // 这三个字段声明在 diameter 之后；花洒 interface 紧随其后，均排在 wallSide 之前）。
   water_temp: z.enum(['hot', 'cold', 'mixed']).optional(),
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
+  interface: ShowerInterfaceSchema.optional(),
   wallSide: WallSideSchema.optional(),
 }).strict();
 export const CeilingZonesSchema = z.array(CeilingZoneSchema);

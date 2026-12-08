@@ -900,32 +900,32 @@ walls:
       tile_bands:
         - id: walltile_gbath_east_shower
           room: guest_bath
-          along: [0.4925, 0.8425]   # 花洒区 z[1.85,2.20]；2026-12-03 湿区缩小后随花洒北移
+          along: [0.5375, 1.1425]   # 北端 = pipe_box_gbath_riser.along_start + width = 0.1275 + 0.41；F5 跨对象检查，实测 L 变化必须同步
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "客卫东墙北段，花洒贴此墙挂载，淋浴区砖到顶（业主 2026-10-07 终裁；2026-11-12 吊顶下调至 2.50，砖到顶随之 2.50）"
+          reason: "客卫东墙北段，花洒贴此墙挂载，淋浴区砖到顶（业主 2026-10-07 终裁；2026-11-12 吊顶下调至 2.50，砖到顶随之 2.50）。2026-12-07 定稿：整高砖带北端随包管南面派生，z2.20→2.50 一段由0.30砖带+漆改整高贴砖；同日定稿包管两根立管加宽到 0.41，北端 z1.895，开关（z1.895–2.275）与两层壁龛（z2.080–2.272）都落在本带内；壁龛局部凸出体面积不重复计入本带"
         - id: walltile_gbath_east_rest
           room: guest_bath
-          along: [0.8425, 2.6425]   # 马桶区与东墙台盆区（z 2.20..4.00）：北端 1.3575 + 沿位
+          along: [1.1425, 2.6425]   # z2.50..4.00：整高砖带以南恢复0.30m砖带
           bottom: 0
           height: 0.3
           zone: visible
-          reason: "客卫东墙南段（马桶/台盆区），0.30m 砖带 + 上部乳胶漆；台盆防溅带另见 walltile_gbath_east_vanity_splash"
+          reason: "客卫东墙南段（马桶/台盆区），0.30m 砖带 + 上部乳胶漆；台盆防溅带另见 walltile_gbath_east_vanity_splash。2026-12-07 定稿：北端由 z2.20 南移至 z2.50，与整高淋浴砖带衔接"
         - id: walltile_gbath_east_vanity_splash
           room: guest_bath
-          along: [1.9525, 2.6425]   # 台盆柜沿墙 z[3.31,4.00]，两端各延 15mm
+          along: [1.8825, 2.6825]   # = 定稿浴室柜沿墙 z[3.24,4.04] 减东墙北端 z1.3575；2026-12-07 柜加宽 0.69→0.80，旧 [1.9525,2.6425]（z[3.31,4.00]）作废
           bottom: 0.77
           height: 1.10
           zone: visible
-          reason: "客卫东墙台盆后防溅带（2026-12-03 随台盆移墙）：0.77m 台面至 1.10m 镜柜下沿，材质与台面同材或 300×600 正砖；旧南墙 walltile_gbath_south_vanity_splash 作废"
+          reason: "客卫东墙台盆后防溅带（2026-12-03 随台盆移墙）：0.77m 台面至 1.10m 镜柜下沿，材质与台面同材或 300×600 正砖；旧南墙 walltile_gbath_south_vanity_splash 作废。2026-12-07 定稿柜沿墙 z[3.24,4.04]，本带 along 同步为 [1.8825,2.6825]；浴室柜进深仍是占位值 0.30、镜柜底 1.10 沿用，两者定了按实测复核本带高度与相邻漆带分界。"
       paint_bands:
         - id: paint_guest_bath_w_gbath_east
           room: guest_bath
-          along: [0.8425, 1.9525]   # 同 walltile_gbath_east_rest 北段（z 2.20..3.31）
+          along: [1.1425, 1.8825]   # z2.50（整高淋浴砖带南端）..3.24（定稿浴室柜北缘 = 防溅带北端）；2026-12-07 柜加宽后分界由 z3.31 改 z3.24
           bottom: 0.3
           height: 2.8
-          reason: "客卫东墙马桶区上部涂装；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
+          reason: "客卫东墙马桶区上部涂装；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）。2026-12-07 定稿：漆带北端随整高砖带南移至 z2.50，旧 z2.20→2.50 上部漆口径作废"
         - id: paint_guest_bath_w_gbath_east_vanity_above
           room: guest_bath
           along: [1.9525, 2.6425]   # 同 walltile_gbath_east_vanity_splash

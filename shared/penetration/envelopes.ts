@@ -5,6 +5,7 @@ import type { BoxEntry } from './scene.js';
 import { obbFromObject, satOverlap, type Obb } from './obb.js';
 import { doorInwardNormal, doorLeafSize, doorLeafSpan } from '../door-swing.js';
 import { singlePocketDoorGeometry, type SinglePocketDoorElement } from '../render/SinglePocketDoorGeometry.js';
+import { resolveMultiPanelSlidingDoorAssembly, type MultiPanelSlidingDoorElement, type MultiPanelSlidingDoorWall } from '../render/MultiPanelSlidingDoorGeometry.js';
 import type { EnvelopeConfig, EnvelopeKind, FurnitureEnvelopeSpec, WorldFace } from './types.js';
 
 /**
@@ -98,6 +99,8 @@ export interface EnvelopeInput {
   /** 静体目标：家具 + 玻璃/窗帘/栏杆 + 吊顶。 */
   targets: EnvelopeTarget[];
   config: EnvelopeConfig;
+  /** 干区地面唯一来源的显式入参；门竖向与台阶不得在包络层猜标高。 */
+  dryFloorY: number;
   mepTypes?: string[];
   source?: string;
 }
@@ -335,6 +338,25 @@ export function pocketOpenObbs(element: PocketDoorLike): Obb[] {
   return boxes;
 }
 
+/** 多联动推拉门：开态扇页与 SceneBuilder 共用共享几何，栈体不沿整条门线占位。 */
+export function multiPanelSlidingDoorOpenObbs(
+  element: MultiPanelSlidingDoorElement,
+  walls: ReadonlyMap<string, MultiPanelSlidingDoorWall> | Iterable<MultiPanelSlidingDoorWall>,
+  rooms: readonly ResolvedRoom[],
+  dryFloorY: number,
+): Obb[] {
+  if (element.open !== true) return [];
+  const assembly = resolveMultiPanelSlidingDoorAssembly(element, walls, rooms, dryFloorY);
+  const geometry = assembly.plan;
+  const axisU = new THREE.Vector3(geometry.ux, 0, geometry.uz);
+  const axisN = new THREE.Vector3(geometry.normal.x, 0, geometry.normal.z);
+  return geometry.panels.map((panel) => ({
+    center: new THREE.Vector3(panel.center.x, (assembly.vertical.leafBottom + assembly.vertical.leafTop) / 2, panel.center.z),
+    axes: [axisU.clone(), BASIS[1].clone(), axisN.clone()],
+    half: [geometry.panelWidth / 2, element.height / 2, element.leaf_thickness / 2],
+  }));
+}
+
 /** 单扇实心口袋门：门扇 + 固定 U 形套板，均用同一几何解算生成 shadow 包络。 */
 export function singlePocketDoorObbs(element: SinglePocketDoorElement): Obb[] {
   const geometry = singlePocketDoorGeometry(element);
@@ -544,6 +566,17 @@ export function computeEnvelopeShadow(input: EnvelopeInput): EnvelopeReport {
         enabled_by: element.id,
         declared_basis: `config/model/envelope/openings.yaml ${element.id}（single_pocket_door_run open=${element.open ?? true} pocket_side=${element.pocket_side} mount_side=${element.mount_side}）；门扇与 U 形套板复用 SinglePocketDoorGeometry`,
         boxes: singlePocketDoorObbs(element),
+      });
+    }
+    for (const element of input.elements) {
+      if (element.type !== 'multi_panel_sliding_door_run' || element.open !== true) continue;
+      pending.push({
+        envelope_id: `envelope:multi_panel_sliding:${element.id}`,
+        owner: `multi_panel_sliding_door:${element.id}`,
+        kind: 'sliding_open',
+        enabled_by: element.id,
+        declared_basis: `config/model/envelope/openings.yaml ${element.id}（multi_panel_sliding_door_run open:true stack_side=${element.stack_side}）；开态扇页复用 MultiPanelSlidingDoorGeometry`,
+        boxes: multiPanelSlidingDoorOpenObbs(element, input.walls, input.rooms, input.dryFloorY),
       });
     }
   }

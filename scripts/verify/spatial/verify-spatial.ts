@@ -14,6 +14,7 @@ import {
   validateOverlayJunctionSpecs,
   validateRelationshipSpecs,
   validateRuntimeAuthority,
+  validateShowerNicheRelations,
   validateWallLampMount,
   validateWallTopology,
   type Aabb3,
@@ -428,6 +429,14 @@ function main(): void {
   issues.push(...validateGlassSegments(structuralPaths));
   issues.push(...validateOverlayJunctionSpecs(config.allowed_overlay_wall_junctions ?? [], structuralPaths, resolvedWallSegments(layout)));
   issues.push(...validateGlassAgainstWalls(structuralPaths, resolvedWallSegments(layout), suppressIds, 'config/layout/model-geometry.yaml + config/model/envelope/{openings,floor-zones,finish-defaults}.yaml', config.allowed_overlay_wall_junctions));
+  // 花洒/壁龛/门线是跨对象关系：schema + resolver 守沿墙恒等式，这里只守净空、F3/F4 与 F5。
+  const { pointWalls } = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} });
+  issues.push(...validateShowerNicheRelations({
+    elements,
+    plumbing: inputs.plumbing,
+    walls: pointWalls,
+    tileBands: layout.walls.flatMap((wall) => (wall.finish?.tile_bands ?? []).map((band) => ({ ...band, wall: wall.id }))),
+  }));
 
   let scene: ReturnType<typeof buildRuntimeScene>;
   try {

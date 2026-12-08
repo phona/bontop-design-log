@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { buildFixture } from '../../shared/render/FixtureFactory.js';
 import { validateLighting } from '../../scripts/verify/spatial/verify-spatial.js';
 import type { ElectricalPoint, ResolvedRoom, ResolvedWall } from '../../shared/types.js';
+import type { PointWall } from '../../shared/point-placement.js';
+import type { ShowerNichePlumbingPoint } from '../../shared/render/PipeBoxNicheGeometry.js';
+import type { SceneElement } from '../../shared/types.js';
 import {
   aabbOverlapDepth,
   aabbIntersects,
@@ -20,6 +23,7 @@ import {
   deriveRuntimeGlassJoins,
   validateRelationshipSpecs,
   validateRuntimeAuthority,
+  validateShowerNicheRelations,
   validateWallLampMount,
   validateWallTopology,
   type Aabb3,
@@ -214,6 +218,58 @@ describe('spatial validation primitives', () => {
       ['gbath.vanity', 'gbath.robot_dock', 'furniture:guest_bath:toilet:1'],
       'config/anti-penetration.yaml',
     ), []);
+  });
+});
+
+describe('shower niche cross-object validation', () => {
+  const walls = new Map<string, PointWall>([
+    ['w_gbath_east', { id: 'w_gbath_east', thickness: 0.215, line_datum: 'centerline', segments: [{ x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975 }] }],
+    ['w_gbath_west', { id: 'w_gbath_west', thickness: 0.12, line_datum: 'centerline', segments: [{ x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975 }] }],
+  ]);
+  const box: SceneElement = {
+    id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
+    pipes: 1, width: 0.20, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
+    niche: {
+      wall: 'w_gbath_east', wall_side: 'west',
+      along: {
+        north: { host: 'pipe_box_gbath_riser', edge: 'south', offset: 0 },
+        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.075 },
+      },
+      bottom: 1.40, height: 0.35, layers: 1,
+    },
+  };
+  const door: SceneElement = {
+    id: 'multi_panel_sliding_door_gbath', type: 'multi_panel_sliding_door_run', room: 'guest_bath',
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    start_wall: { wall: 'w_gbath_west', wall_side: 'east' }, end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  };
+  const plumbing: ShowerNichePlumbingPoint[] = [
+    { id: 'shower_gbath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west', along: 0.6425, interface: { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: 'south', handset_reach_max: 0.105, rail_offset: 0 } },
+    { id: 'shower_gbath_cold_inlet', type: 'shower_inlet', along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', water_temp: 'cold' },
+  ];
+  const tileBands = [{
+    id: 'walltile_gbath_east_shower', wall: 'w_gbath_east', room: 'guest_bath',
+    along: [0.3275, 1.1425] as [number, number], height: 2.5,
+  }];
+
+  it('accepts the declared centred layout and fails closed when F4 context is missing', () => {
+    assert.deepEqual(validateShowerNicheRelations({ elements: [box, door], plumbing, walls, tileBands }), []);
+    assert.ok(validateShowerNicheRelations({ elements: [box], plumbing, walls, tileBands }).some((issue) => issue.code === 'shower_door_line_missing'));
+    assert.ok(validateShowerNicheRelations({ elements: [box, door], plumbing: [{ ...plumbing[0], interface: undefined }, plumbing[1]], walls, tileBands }).some((issue) => issue.code === 'shower_interface_missing'));
+  });
+
+  it('F5：砖带北端必须等于包管 along_start+width，L 变化不同步即报错', () => {
+    assert.deepEqual(validateShowerNicheRelations({ elements: [box, door], plumbing, walls, tileBands }), []);
+    const widerBox = { ...box, width: 0.25 } as SceneElement;
+    const stale = validateShowerNicheRelations({ elements: [widerBox, door], plumbing, walls, tileBands });
+    assert.ok(stale.some((issue) => issue.code === 'shower_tile_band_pipe_box_misaligned'));
+    const aligned = validateShowerNicheRelations({
+      elements: [widerBox, door], plumbing, walls,
+      tileBands: [{ ...tileBands[0], along: [0.3775, 1.1425] }],
+    });
+    assert.deepEqual(aligned, []);
   });
 });
 

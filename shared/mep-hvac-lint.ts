@@ -1460,7 +1460,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       }
       if (electrical && (route.layer === 'strong_power' || route.layer === 'weak_power')) {
         for (const plumbing of sources.plumbing) {
-          const plumbingHeight = plumbing.height;
+          const plumbingHeight = sources.plumbingHeights?.get(plumbing.id) ?? plumbing.height;
           const electricalHeight = declaredHeight ?? pointHeight;
           if (plumbingHeight === undefined || electricalHeight === undefined || !electricalPlan) continue;
           const plumbingPlan = pointPlan(plumbing, sources);
@@ -1930,7 +1930,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
             if (!point || (volume.room && point.room !== volume.room)) return false;
             const plan = pointPlan(point, sources);
             if (!plan) return false;
-            const y = (endpointIndex === 0 ? route.from_height : route.to_height) ?? point.height ?? layer?.height ?? 0;
+            const y = (endpointIndex === 0 ? route.from_height : route.to_height) ?? sources.plumbingHeights?.get(point.id) ?? point.height ?? layer?.height ?? 0;
             return pointBoxDistance({ x: plan.x, z: plan.z, y }, volume.bounds) <= 0.45;
           }).length;
           insideRun = Math.max(0, insideRun - 0.45 * terminalInside);

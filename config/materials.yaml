@@ -1694,7 +1694,7 @@ materials:
     pros: ["干湿分离", "钢化玻璃安全"]
     cons: ["需按卫生间尺寸定制"]
     price_source: "快环建材市场卫浴区报价"
-    notes: "两卫淋浴区固定玻璃屏；记账归属 PKG-100 / COST-100-05（见 schedule/phase-1/control.yaml，DEC-2026-10-07-R02），家电池不计，避免重复"
+    notes: "仅主卫固定玻璃屏；记账归属 PKG-100 / COST-100-05（见 schedule/phase-1/control.yaml，DEC-2026-10-07-R02），家电池不计，避免重复。客卫已改三联动门1樘，不适用本条1500元候选价，价格待销售报价"
 
   - id: "sliding_door_glass_01"
     category: "推拉门玻璃"

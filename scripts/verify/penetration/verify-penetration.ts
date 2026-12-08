@@ -6,6 +6,7 @@ import {
 } from '../../../shared/spatial-validation.js';
 import { runPenetrationChecks, loadAntiPenetrationConfig } from '../../../shared/penetration/registry.js';
 import { computeObbShadow } from '../../../shared/penetration/shadow.js';
+import { FLOOR_Y } from '../../../shared/render/SceneBuilder.js';
 import {
   buildRuntimeScene,
   collectPenetrationObjects,
@@ -86,6 +87,7 @@ function main(): void {
                 ...collected.ceilings.map((ceiling) => ({ entity: ceiling.id, type: ceiling.type, box: ceiling.box })),
               ],
               config: loadAntiPenetrationConfig().envelopes ?? {},
+              dryFloorY: FLOOR_Y,
               mepTypes: inputs.config.mep_coordination_types,
               source: 'config/anti-penetration.yaml + config/layout/ + shared/penetration/envelopes.ts',
             },

@@ -1,5 +1,6 @@
 import type { SceneElement } from '../types.js';
 import { singlePocketDoorGeometry } from './SinglePocketDoorGeometry.js';
+import { multiPanelSlidingDoorGeometry } from './MultiPanelSlidingDoorGeometry.js';
 import { centerOffsetVector, wallFaces } from '../wall-faces.js';
 
 export interface LayoutBounds {
@@ -86,7 +87,7 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
         // 踢脚线常显条带（S5 起也下沉）：几何落在所引用墙的 along 区间内，bounds 同理由该墙线段承担。
         break;
       case 'pipe_box':
-        // 包管盒不渲染、无线段/点位：盒贴所包立管的墙角，bounds 由宿主墙承担。
+        // 包管盒不参与布局 bounds、无线段/点位：盒贴所包立管的墙角，bounds 由宿主墙承担。
         break;
       case 'surface_strip': {
         // 表面剥离：墙面按命名宿主墙外扩，顶面在房间轮廓内，bounds 由宿主承担。
@@ -120,6 +121,15 @@ export function computeLayoutBounds(input: LayoutBoundsInput): LayoutBounds {
       case 'pocket_door_run':
         includePoints(element.points);
         break;
+      case 'multi_panel_sliding_door_run': {
+        const geometry = multiPanelSlidingDoorGeometry(element, (input.elements ?? []).filter((candidate): candidate is Extract<SceneElement, { type: 'wall' }> => candidate.type === 'wall'));
+        for (const point of [
+          geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end,
+          geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end,
+          { x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ },
+        ]) include(point.x, point.z);
+        break;
+      }
       case 'single_pocket_door_run': {
         const geometry = singlePocketDoorGeometry(element);
         if (!geometry) break;

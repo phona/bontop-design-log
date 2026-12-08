@@ -49,7 +49,7 @@ describe('待决视图载体覆盖', () => {
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'envelope:pipe_box');
     assert.ok(carrier, '载体表必须登记 envelope:pipe_box');
     assert.equal(boxes.length, 3);
-    assert.equal(boxes.length, carrier.pendingIds().length);
+    assert.equal(boxes.length, carrier.pendingIds().filter((id) => id.startsWith('pipe_box:')).length);
     assert.deepEqual(
       boxes.map((row) => row.id).sort(),
       ['pipe_box:pipe_box_gbath_riser', 'pipe_box:pipe_box_kitchen_riser', 'pipe_box:pipe_box_mbath_riser'],
@@ -59,7 +59,7 @@ describe('待决视图载体覆盖', () => {
       assert.equal(row.status, 'inferred');
       assert.equal(row.blocker.kind, 'site_measurement');
       assert.deepEqual(row.blocker.owner, ['业主']);
-      assert.match(row.blocker.trigger, /2026-11-27 量房/);
+      assert.match(row.blocker.trigger, row.id === 'pipe_box:pipe_box_gbath_riser' ? /2026-12-07/ : /2026-11-27 量房/);
       assert.ok(row.measure, `${row.id} 缺「量什么/当前值」`);
       assert.match(row.measure, /立管/);
       assert.match(row.measure, /当前推断/);
@@ -128,6 +128,25 @@ describe('待决视图载体覆盖', () => {
     for (const id of ['plumbing:drain_riser_master_bath', 'plumbing:toilet_mbath', 'plumbing:water_entry']) {
       assert.ok(ids.has(id), `${id} 应进入量房清单`);
     }
+  });
+
+  it('客卫小台阶与门合并为一行，高度/斜面待决只由门顶层 blocker 承载', () => {
+    const rows = collectRows();
+    const doorRows = rows.filter((row) => row.id === 'multi_panel_sliding_door_gbath');
+    assert.equal(doorRows.length, 1);
+    const door = doorRows[0];
+    assert.equal(door.kind, 'opening');
+    assert.equal(door.room, 'guest_bath');
+    assert.ok(door.blocker.owner.includes('业主'));
+    assert.match(door.blocker.trigger, /台阶高度不再定别的，现场对齐即可/);
+    assert.doesNotMatch(door.blocker.trigger, /2\/3\/5 公分/); // 台阶高度已裁定，不再挂「看图后定」
+    assert.match(door.blocker.reverses_if, /现场改定台阶高度或斜面宽度/);
+    assert.match(door.blocker.reverses_if, /shared\/masonry-takeoff\.ts/);
+    assert.match(door.blocker.rationale, /找坡坡度未定/);
+    assert.match(door.blocker.rationale, /台阶高度0\.03为业主2026-12-08裁定/);
+    assert.match(door.blocker.rationale, /离湿区地面实际比声明值低0\.03/);
+    assert.match(door.blocker.rationale, /台阶砖、砂浆\/结合层、找坡与收口工程量尚未算入/);
+    assert.equal(rows.some((row) => row.id === 'wet_floor_step:multi_panel_sliding_door_gbath'), false);
   });
 
   it('反向锚：梁体整类缺席必须被自检报出来（原实现发现不了）', () => {

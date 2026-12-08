@@ -496,6 +496,8 @@ export interface MepEndpointSources {
    * 回落声明坐标（断言模式下相等）；有家具上下文的调用方必须传。
    */
   mountHosts?: ReadonlyMap<string, PointMountHost>;
+  /** 湿区给排水世界标高（台阶顶面 + 声明 height）；生产 MEP 路径必须与 3D 同源。 */
+  plumbingHeights?: ReadonlyMap<string, number>;
 }
 
 export interface MepRouteSemanticMetadata {
@@ -1252,8 +1254,10 @@ function resolvedPointEndpoint(
   y: number | undefined,
   mountHosts: ReadonlyMap<string, PointMountHost> | undefined,
   siblings?: ReadonlyMap<string, PointPlacementInput>,
+  plumbingHeights?: ReadonlyMap<string, number>,
 ): { x: number; z: number; y?: number } | undefined {
-  const resolvedY = point.anchor?.height_from === 'host_top' ? resolvePointHeight(point, mountHosts) : y;
+  const resolvedY = plumbingHeights?.get(point.id)
+    ?? (point.anchor?.height_from === 'host_top' ? resolvePointHeight(point, mountHosts) : y);
   const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
   if (!placement) {
     if (diagnostic === undefined) return undefined;
@@ -1276,7 +1280,7 @@ export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?
   const electrical = sources.electrical.find((item) => item.id === endpoint);
   if (electrical) return resolvedPointEndpoint(electrical, sources.pointWalls, electrical.height ?? electrical.mount_height, sources.mountHosts, siblings);
   const plumbing = sources.plumbing.find((item) => item.id === endpoint);
-  if (plumbing) return resolvedPointEndpoint(plumbing, sources.pointWalls, plumbing.height, sources.mountHosts, siblings);
+  if (plumbing) return resolvedPointEndpoint(plumbing, sources.pointWalls, plumbing.height, sources.mountHosts, siblings, sources.plumbingHeights);
   const anchor = sources.hvacAnchors.find((item) => item.id === endpoint);
   if (anchor) {
     // junction↔anchor 门禁补 y（issue #98 S1）：原先这里只回 {x,z}，使
@@ -1316,7 +1320,7 @@ export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?
 export function endpointSourcesFromFacts(facts: {
   electrical: ElectricalPoint[]; plumbing: PlumbingPoint[]; ceiling: CeilingZone[];
   hvac: { plans: Array<{ outdoor: VrfOutdoorUnit; diagram: { anchors: HvacAnchor[]; terminals: HvacTerminal[] } }> };
-}, pointWalls?: ReadonlyMap<string, PointWall>, mountHosts?: ReadonlyMap<string, PointMountHost>): MepEndpointSources {
+}, pointWalls?: ReadonlyMap<string, PointWall>, mountHosts?: ReadonlyMap<string, PointMountHost>, plumbingHeights?: ReadonlyMap<string, number>): MepEndpointSources {
   const plan = facts.hvac.plans[0];
   return {
     electrical: facts.electrical,
@@ -1327,5 +1331,6 @@ export function endpointSourcesFromFacts(facts: {
     outdoor: plan ? [plan.outdoor] : [],
     ...(pointWalls ? { pointWalls } : {}),
     ...(mountHosts ? { mountHosts } : {}),
+    ...(plumbingHeights ? { plumbingHeights } : {}),
   };
 }

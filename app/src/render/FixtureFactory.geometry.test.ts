@@ -99,6 +99,10 @@ describe('fixture geometry golden bounds', () => {
     expect(Object.keys(golden.recipes).sort()).toEqual([...getRecipeTypes()].sort());
   });
 
+  // 2026-12-07：towel_set 的 golden 按纠偏后真实 Box3 重钉为
+  // min[-0.225,0.825,-0.03]、max[0.225,1.275,0.03]、size[0.45,0.45,0.06]；
+  // 依据是 shared/render/FixtureFactory.ts 的配方改为沿墙0.45×凸出0.06且原点居中，
+  // 同时 shared/types.ts 的 FURNITURE_DIMS 同步为0.45×0.06。其余配方仍保持原 golden。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
     expectSameBounds(actualBounds(buildFixture(type)), expected);
   });

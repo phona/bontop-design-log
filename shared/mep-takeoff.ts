@@ -112,6 +112,8 @@ export interface MepTakeoffInput {
    * verify:mep-takeoff / cost-summary）必须传；缺省只留给手搭输入的单元测试（旧口径：数组长度）。
    */
   penetrationWalls?: readonly PenetrationWallShape[];
+  /** 湿区给排水世界标高；生产调用方必须从同一 PlumbingHeightResolution 传入。 */
+  plumbingHeights?: ReadonlyMap<string, number>;
 }
 
 export interface WireBucket {
@@ -961,9 +963,12 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   const elecById = new Map(electrical.map((point) => [point.id, point]));
   const plumbById = new Map(plumbing.map((point) => [point.id, point]));
   const circuitById = new Map(circuits.map((circuit) => [circuit.id, circuit]));
-  // 点位安装高度（竖向下引段用）：只收显式声明了 height 的点
+  // 点位安装高度（竖向下引段用）：湿区成员取台阶完成面派生值，其余保持声明 height。
   const pointHeights = new Map<string, { height?: number }>();
-  for (const point of [...electrical, ...plumbing]) if (point.height !== undefined) pointHeights.set(point.id, { height: point.height });
+  for (const point of [...electrical, ...plumbing]) {
+    const height = input.plumbingHeights?.get(point.id) ?? point.height;
+    if (height !== undefined) pointHeights.set(point.id, { height });
+  }
 
   // 终端下引是否计长（DEC-2026-10-23-R01）：只在此读一次 rules.include_terminal_drop。
   // 下引长度唯一入口 countedDropM 与回路计价基数的 span 门都用它；各处不许再写

@@ -616,14 +616,15 @@ facts:
   # 2026-12-06 客厅边吊尺寸审计：西筒灯穿点 x 7.55045→7.60045 与 strong-floor-living-gateway 的垫层预埋同「墙+x+z」键，孔位 88→87；键不含高度，实际钻孔数未变。
   # 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
+  # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的 w_gbath_east@7.401,2.150 同孔，孔位 +1（B 版中间态 z1.965 不作为最终沿革基线）；2026-12-09 合入客卫分支后实算 152 条声明、89 个孔位。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **152 条声明、落在 88 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **152 条声明、落在 89 个不同孔位**"
     unit: 条
     as_of: 2026-12-07
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*152 条声明、落在 88 个不同孔位\*\*'
+        extract: '合计 \*\*152 条声明、落在 89 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1920,6 +1921,26 @@ contracts:
     compare:
       - { label: '卡价实算（生效卡 extras「卫生间贴砖灌砂浆包管」× takeoff 条数）', value: 'dataset:budget.masonry.pipeBoxLaborCny' }
       - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.pipe_box_labor_cny' }
+
+  # ①d-2 壁龛个数：pipe_box.niche 声明派生 == control.yaml COST-060-05 登记。
+  #     个数与元单位不同，不能与下一条人工价合成一条 quantity_parity。
+  - id: c.masonry_niche_count_parity
+    kind: quantity_parity
+    unit: 个
+    tolerance: 0
+    compare:
+      - { label: '声明实算（shared/masonry-takeoff.ts pipe_box.niche 个数）', value: 'dataset:budget.masonry.nicheCount' }
+      - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_count' }
+
+  # ①d-3 壁龛人工价：生效卡单层价 × 单层个数 + 双层价 × 双层个数 == control.yaml COST-060-05 登记。
+  #     2026-12-07 起双层价从卡备注结构化读取（费率卡照片：单层 250 / 双层 400 元/个）。
+  - id: c.masonry_niche_labor_parity
+    kind: quantity_parity
+    unit: 元
+    tolerance: 1
+    compare:
+      - { label: '卡价实算（生效卡 extras「壁龛」单层/双层价 × takeoff 单层/双层个数）', value: 'dataset:budget.masonry.nicheLaborCny' }
+      - { label: 'control.yaml COST-060-05 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-060-05.quantity_declared.niche_labor_cny' }
 
   # ①e 包管板材与砂浆主材价：生效卡 domain 登记价 × takeoff 量 == control.yaml COST-060-09 登记。
   #    能抓到：domain.pipe_box_material_reference 改价、或盒截面改了量变了，但登记没跟。

@@ -1,5 +1,6 @@
 import type { WallSegment } from '@shared/types';
 import { singlePocketDoorGeometry } from '@shared/render/SinglePocketDoorGeometry';
+import { multiPanelSlidingDoorCollisionSegments, multiPanelSlidingDoorGeometry } from '@shared/render/MultiPanelSlidingDoorGeometry';
 
 interface SceneElementLike {
   type: string;
@@ -19,6 +20,14 @@ interface SceneElementLike {
   mount_side?: 'north' | 'south' | 'east' | 'west';
   leaf_thickness?: number;
   casing_depth?: number;
+  height?: number;
+  panels?: number;
+  line_anchor?: { wall: string; wall_side: 'north' | 'south' | 'east' | 'west'; along: number };
+  start_wall?: { wall: string; wall_side: 'north' | 'south' | 'east' | 'west' };
+  end_wall?: { wall: string; wall_side: 'north' | 'south' | 'east' | 'west' };
+  stack_side?: 'north' | 'south' | 'east' | 'west';
+  frame_side?: 'north' | 'south' | 'east' | 'west';
+  frame_depth?: number;
   swing?: 'north' | 'south';
   hinge?: 'start' | 'end';
   /** 待拆除墙与 SceneBuilder 同口径：不渲染，也不进入第一人称碰撞体。 */
@@ -97,6 +106,22 @@ export function extractCollisionWalls(sceneElements: SceneElementLike[] | undefi
           x2: b.x,
           z2: b.z,
           thickness: CURTAIN_COLLISION_BOX_THICKNESS,
+          line_datum: 'centerline',
+        });
+      }
+    } else if (el.type === 'multi_panel_sliding_door_run') {
+      const geometry = multiPanelSlidingDoorGeometry(
+        el as unknown as import('@shared/types').SceneElement & { type: 'multi_panel_sliding_door_run' },
+        sceneElements.filter((candidate) => candidate.type === 'wall'),
+      );
+      for (const segment of multiPanelSlidingDoorCollisionSegments(geometry, el.open ?? true, el.leaf_thickness!)) {
+        walls.push({
+          id: `${el.id}:col:${segment.role}`,
+          x1: segment.x1,
+          z1: segment.z1,
+          x2: segment.x2,
+          z2: segment.z2,
+          thickness: segment.thickness,
           line_datum: 'centerline',
         });
       }

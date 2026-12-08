@@ -173,6 +173,8 @@
 - 新增任何 `SceneElement` 类型时，必须评估是否需要碰撞：
   - 需要碰撞：`wall`, `curtain_run`
   - 不需要碰撞：`floor_region`, `bay_sill`, `railing_run`, `shower_screen`
+  - `pipe_box`（2026-12-08 客卫正常视图实体化）：贴墙角盒不占通道，仍不进 first-person 碰撞；无墙锚盒继续只出检视幽灵体。专用花洒是墙挂预览件，不新增 2D 碰撞代理。
+  - `multi_panel_sliding_door_run.wet_floor_step`（2026-12-08 客卫门口小台阶）：是可走地面，不加 2D 碰撞代理；门组继续 `noBatch`，门碰撞只消费既有平面解算。
   - （`glass_infill` 已随 issue #98 第三阶段 S1 删除：0 元素死类型，schema 与消费分支同步退场）
   - 家具条目可声明 `collisionRole: structural`（土建管井/新砌体）：穿透层跳过家具—墙与家具—吊顶，但家具—家具、玻璃和门洞规则仍生效；该字段由 SceneBuilder → penetration 采集层透传，禁止用 mepTypes 或墙/吊顶 waiver 替代。`ceilingContact: finish` 只对声明对象跳过吊顶完成面/装饰缝接触误报，普通家具与吊顶装饰条仍照常检查。
 - 碰撞数据提取逻辑在 `app/src/scene/collision-utils.ts`（`extractCollisionWalls`）。
@@ -220,6 +222,7 @@ npm run verify:all
 
 - 玻璃材质默认禁用 `transmission`（会触发 three.js 全场景二次渲染，draw call 翻倍），走 `transparent + opacity` 快路径；高保真仅在导出/取证时经工具栏「玻璃质感」开关临时开启。新增玻璃类材质必须走 `BrowserSceneMaterials.registerGlass` 注册，禁止直接写死 `transmission > 0`。
 - 静态 unit 经 `SceneBatcher` 跨 unit 合批为 `BatchedMesh`：电气点位（`electrical:*`）、装饰层 plumbing marker、HVAC 实体（`HVAC_CONFIRMED_ENTITIES`）、铰链门。**家具不合批**（碰撞分析需逐 unit 改 emissive）；滑动门、窗帘、灯具等有动态行为的不合批。新增需要动态改材质/显隐/开合的零件不得加入合批 scope，或在 mesh 上标 `userData.noBatch`。
+- 专用花洒（`interface.preview_geometry`）是静态墙挂件，随 plumbing scope 合批；包管/壁龛正常实体保持静态逐组渲染，门组（含 `wet_floor_step` 台阶子网格）继续 `noBatch`。2026-12-08 客卫实现未改 `SceneBatcher`。
 - 合批后拾取走 `batchId → batchUserData` 桥接（`targetFromIntersects`）；unit 级显隐用 `batcher.setUnitVisible` 桥接；统一换色用 `batcher.updateScopeMaterials` 桥接（见 `setDoorMaterial`）；`hvac-export-check` 已识别批次元数据，统计实体时不要绕过它直接遍历场景。
 - 修改 `SceneBatcher`、`SceneMeshMerger` 或玻璃材质链路后，必须跑：
   ```bash

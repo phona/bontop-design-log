@@ -4,6 +4,7 @@
 // reason/owner/expires、机电类型未申报参与策略，都必须 fail-closed。
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { load as parseYaml } from 'js-yaml';
 import { readFileSync } from 'node:fs';
 import {
@@ -22,6 +23,8 @@ import { validateFurnitureOpenings } from '../../shared/penetration/openings.js'
 import { relationshipExemptsPair, validateRuntimePenetration } from '../../shared/penetration/rules.js';
 import { requiredClearance } from '../../shared/spatial-validation.js';
 import { loadSceneInputs, buildRuntimeScene, collectPenetrationObjects } from '../../shared/penetration/scene.js';
+import { multiPanelSlidingDoorOpenObbs } from '../../shared/penetration/envelopes.js';
+import { FLOOR_Y } from '../../shared/render/SceneBuilder.js';
 import type { SpatialIssue } from '../../shared/spatial-validation.js';
 
 const issue = (code: string, entity: string, level: SpatialIssue['level'] = 'error'): SpatialIssue => ({
@@ -339,5 +342,23 @@ describe('penetration collection invariants', () => {
   it('keeps the penetration code registry free of duplicates', () => {
     assert.equal(new Set(PENETRATION_RULE_CODES).size, PENETRATION_RULE_CODES.length);
     assert.equal(new Set(PENETRATION_LAYER_CODES).size, PENETRATION_LAYER_CODES.length);
+  });
+
+  it('keeps the guest-bath door OBB vertical range identical to the rendered leaf', () => {
+    const inputs = loadSceneInputs();
+    const scene = buildRuntimeScene(inputs);
+    scene.scene.updateMatrixWorld(true);
+    const id = 'multi_panel_sliding_door_gbath';
+    const element = inputs.elements.find((item) => item.id === id);
+    assert.ok(element?.type === 'multi_panel_sliding_door_run');
+    const group = scene.index.multiPanelSlidingDoorGroups.get(id)!;
+    const bottomMesh = group.getObjectByName(`multi_panel_sliding_door:${id}:bar:0:-1`) as THREE.Mesh;
+    const topMesh = group.getObjectByName(`multi_panel_sliding_door:${id}:bar:0:1`) as THREE.Mesh;
+    const bounds = new THREE.Box3().setFromObject(bottomMesh);
+    const topBounds = new THREE.Box3().setFromObject(topMesh);
+    const obb = multiPanelSlidingDoorOpenObbs(element, inputs.layout.walls, inputs.layout.rooms, FLOOR_Y)[0];
+    assert.ok(Math.abs(obb.center.y - obb.half[1] - bounds.min.y) < 1e-9);
+    assert.ok(Math.abs(obb.center.y + obb.half[1] - topBounds.max.y) < 1e-9);
+    assert.ok(bounds.min.y > FLOOR_Y, '台阶抬高后的门扇不得仍落在旧干区底面');
   });
 });

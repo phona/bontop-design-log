@@ -477,19 +477,25 @@ describe('bathroom fixtures', () => {
     expect(door!.position.y).toBeCloseTo(1.55, 5);
   });
 
-  it('builds towel_set with stable local parts, roles, and Blender-aligned bounds', () => {
+  it('builds towel_set with stable local parts, roles, and declared bounds', () => {
     const towelSet = buildFixture('towel_set');
     expect(towelSet).not.toBeNull();
     towelSet!.updateMatrixWorld(true);
-    const size = new THREE.Box3().setFromObject(towelSet!).getSize(new THREE.Vector3());
-    expect(size.x).toBeCloseTo(0.075, 5);
+    const box = new THREE.Box3().setFromObject(towelSet!);
+    const size = box.getSize(new THREE.Vector3());
+    // 2026-12-07 包络纠偏：杆长0.45沿局部x，含毛巾凸出0.06沿局部z，且以原点居中。
+    expect(size.x).toBeCloseTo(0.45, 5);
     expect(size.y).toBeCloseTo(0.45, 5);
-    expect(size.z).toBeCloseTo(0.45, 5);
+    expect(size.z).toBeCloseTo(0.06, 5);
+    expect(box.min.x).toBeCloseTo(-0.225, 5);
+    expect(box.max.x).toBeCloseTo(0.225, 5);
+    expect(box.min.z).toBeCloseTo(-0.03, 5);
+    expect(box.max.z).toBeCloseTo(0.03, 5);
     expect(towelSet!.children.map((child) => ({ part: child.userData.part, materialRole: child.userData.materialRole }))).toEqual([
       { part: 'towel-bar', materialRole: 'hardware' },
       { part: 'towel', materialRole: 'fabric' },
     ]);
-    expect(towelSet!.children.every((child) => child.position.x <= 0.01 && child.position.x >= -0.04)).toBe(true);
+    expect(towelSet!.children.every((child) => child.position.x === 0)).toBe(true);
   });
 
   it('builds the guest-bath heated towel rack as a ladder hugging its wall (DEC-2026-10-17-R14)', () => {

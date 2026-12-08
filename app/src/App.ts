@@ -50,7 +50,7 @@ import {
   invalidateExitPop,
   type ApprovalRoute, type ApprovalSubPage,
 } from './state/approval-route.js';
-import { buildObjectPackageIndex, resolvePackageScope, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
+import { buildObjectPackageIndex, resolvePackageScope, sourcePipeBoxIdOf, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
 import { TRADE_LABEL } from './render/analysis/ceiling-zone-colors.js';
 import { FurniturePanel } from './ui/FurniturePanel.js';
 import { PlacementPanel } from './ui/PlacementPanel.js';
@@ -1480,7 +1480,8 @@ export class App {
     // 而墙 mesh 的 objectId 带拆段/拆面后缀（`墙id:N`/`墙id:N.M`，见 sourceWallIdOf）。
     // 面层配方下沉后工作包按宿主对象 id 选墙，不桥接则点那 15 面墙反查不到归属包。
     const packageIds = this.objectPackageIndex.get(objectId)
-      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId));
+      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId))
+      ?? this.objectPackageIndex.get(sourcePipeBoxIdOf(objectId));
     if (!packageIds?.length) return;
     // 选中与 hash：单包落在该包（详情/分享链接需要一个确定目标）；**多包不预设
     // 首个包**（#67：旧实现反查到多包时选中条/详情目标恒取 packageIds[0]，业主
@@ -2697,6 +2698,10 @@ export class App {
         this.togglePocketDoor(target.objectId.slice(prefix.length));
         return;
       }
+      if (target.type === 'multi_panel_sliding_door_run') {
+        this.toggleMultiPanelSlidingDoor(target.objectId);
+        return;
+      }
       // DEC-2026-10-27-R03：点检修口 → 面板开合 + 自动开 HVAC 协调层（吊顶半透明、机身包络可见）
       // + 高亮服务的内机；信息面板照常显示（服务哪台、尺寸、状态、只许放大不许缩小见 reason）。
       if (target.type === 'hvac_terminal' && target.objectId.startsWith('hvac:') && target.objectId.includes(':terminal:access_')) {
@@ -3520,6 +3525,8 @@ export class App {
               // mount 挂载点位的家具宿主索引（issue #98 S2）：起夜灯是 MEP 端点，
               // 浏览器渲染与服务端/DXF 同一宿主脸解算。
               mountHosts: this.houseScene.getMountHosts(),
+              // 湿区成员点位标高与 3D/服务端同源，避免浏览器 MEP 回退到相对声明高度。
+              plumbingHeights: this.houseScene.getPlumbingHeights().heights,
             };
             this.mepLintResult = mepPayload.lint ?? null;
             this.houseScene.loadMepCoordination(mep, mepSources, mepPayload.lint);
@@ -3676,6 +3683,15 @@ export class App {
     el.open = !(el.open ?? true);
     if (el.type === 'single_pocket_door_run') this.houseScene.refreshSinglePocketDoor(el);
     else this.houseScene.refreshPocketDoor(el);
+    this.collision.setWalls(this.extractWalls(els));
+  }
+
+  private toggleMultiPanelSlidingDoor(id: string): void {
+    const els = this.projectData?.house?.sceneElements as any[] | undefined;
+    const el = els?.find((e) => e.type === 'multi_panel_sliding_door_run' && e.id === id);
+    if (!el) return;
+    el.open = !(el.open ?? true);
+    this.houseScene.refreshMultiPanelSlidingDoor(el);
     this.collision.setWalls(this.extractWalls(els));
   }
 

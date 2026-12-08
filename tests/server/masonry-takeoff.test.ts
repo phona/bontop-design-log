@@ -162,6 +162,7 @@ function buildInput(): MasonryTakeoffInput {
         bottom: element.bottom,
         top: element.top,
         pipeDiameterMm: element.pipeDiameterMm ?? 110,
+        ...(element.niche !== undefined ? { niche: { layers: element.niche.layers } } : {}),
       })),
     // 厨卫铝扣板完成面。必填、不设默认值（阶段 4 要清掉的正是 `?? 2.65` 这类兜底）。
     clearHeight: 2.65,
@@ -191,13 +192,13 @@ test('overlay 的 42 段贴砖声明全部通过 L2 几何交叉层', () => {
 
 // ── ② 数量独立复算 ───────────────────────────────────────────────────────────
 
-test('wall_region 18 段实算 23.17795㎡，逐房拆分', () => { // 2026-12-04：撤销主卫南墙北移，东墙砖带南延 0.6m，主卫墙砖 +0.18㎡
+test('wall_region 18 段实算 23.76175㎡，逐房拆分', () => { // 2026-12-07 补充口径：防溅带 0.69→0.80m，墙砖 +0.0363㎡
   const result = computeMasonryTakeoff(buildInput());
-  close(result.wallTileSqm, 23.17795);
+  close(result.wallTileSqm, 23.76175);
   close(result.byRoom.kitchen.wallTileSqm, 12.9125);
   close(result.byRoom.balcony.wallTileSqm, 0.84);
   close(result.byRoom.master_bath.wallTileSqm, 3.88475);
-  close(result.byRoom.guest_bath.wallTileSqm, 5.5407); // 2026-12-03：东墙墙裙 1.25→1.80m，5.3757→5.5407
+  close(result.byRoom.guest_bath.wallTileSqm, 6.1245); // 6.0882 + 0.11×0.33
   close(result.byRoom.living_dining.wallTileSqm, 0, '客厅只有 sill_region（防水台），没有 wall_region');
 });
 
@@ -222,13 +223,13 @@ test('sill_region 24 段实算 22.1466㎡（含卧室/书房/厨房矮墙 front+
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 47.96858㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 49.07738㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 47.96857893115543, undefined, 1e-4);
+  close(result.totalTileSqm, 49.07737893115543, undefined, 1e-4); // 补充防溅带 +0.0363㎡
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
-  close(result.pipeBoxTileSqm, 2.644);
+  close(result.pipeBoxTileSqm, 3.169);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');
-  close(result.byRoom.guest_bath.pipeBoxTileSqm, 1.0, '客卫盒两面 0.20m × 2.50m');
+  close(result.byRoom.guest_bath.pipeBoxTileSqm, 1.525, '客卫盒两面（沿墙 0.41 + 侧 0.20）m × 2.50m');
   close(result.byRoom.kitchen.pipeBoxTileSqm, 0.644, '厨房盒两面 0.20m × 1.61m（只包台面以上）');
   assert.deepEqual(Object.keys(result.byZone), ['visible'], 'C18 废止杂砖后全部 zone=visible');
   // 分区汇总必须等于全量（Codex review 5938395280 minor）：包管盒面只进了
@@ -241,16 +242,33 @@ test('全部贴砖 47.96858㎡ = wall_region + sill_region + pipe_box', () => {
   close(result.byZone.visible, result.totalTileSqm, '全部 zone=visible 时 visible 分区即全量');
 });
 
+test('L=0.50 合成用例：墙砖少 0.225㎡ 与包管盒面多 0.225㎡ 相抵，壁龛只数个数不改面积', () => {
+  const base = computeMasonryTakeoff(buildInput());
+  const input = buildInput();
+  input.wallRegions = input.wallRegions.map((region) => region.id === 'walltile_gbath_east_shower'
+    ? { ...region, along: [0.6275, 1.1425] }
+    : region);
+  input.pipeBoxes = input.pipeBoxes!.map((box) => box.id === 'pipe_box_gbath_riser' ? { ...box, width: 0.50 } : box);
+  const wider = computeMasonryTakeoff(input);
+  close(wider.wallTileSqm - base.wallTileSqm, -0.225, 'L=0.50 相对 L=0.41 墙砖少 0.09×2.5=0.225㎡');
+  close(wider.pipeBoxTileSqm - base.pipeBoxTileSqm, 0.225, '包管沿墙面多 0.09×2.5=0.225㎡');
+  close(wider.totalTileSqm - base.totalTileSqm, 0, '墙砖少的与包管盒面多的相抵；壁龛仍不派生面积');
+  assert.equal(wider.nicheCount, 1);
+});
+
 // ── ②a 包管盒：pipe_box 声明派生 ────────────────────────────────────────────
 
 test('pipe_box 3 条：逐条盒面/板材/砂浆 + 条数', () => {
   const result = computeMasonryTakeoff(buildInput());
   assert.equal(result.pipeBoxCount, 3, '主卫/客卫/厨房各 1 条');
-  assert.equal(result.pipeBoxSingleCount, 3, '均为单管');
-  assert.equal(result.pipeBoxDoubleCount, 0);
-  close(result.pipeBoxTileSqm, 2.644);
-  close(result.pipeBoxBoardSqm, 2.644, '板材同面同板');
-  close(result.pipeBoxMortarCum, 0.201583069, undefined, 1e-6);
+  assert.equal(result.pipeBoxSingleCount, 2, '主卫/厨房单管');
+  assert.equal(result.pipeBoxDoubleCount, 1, '客卫两根立管（业主 2026-12-07 实测）');
+  assert.equal(result.nicheCount, 1, '客卫包管声明1个壁龛');
+  assert.equal(result.nicheSingleCount, 0);
+  assert.equal(result.nicheDoubleCount, 1, '2026-12-07 业主裁定改两层');
+  close(result.pipeBoxTileSqm, 3.169);
+  close(result.pipeBoxBoardSqm, 3.169, '板材同面同板');
+  close(result.pipeBoxMortarCum, 0.282824775, undefined, 1e-6);
   const byId = new Map(result.pipeBoxes.map((box) => [box.id, box]));
   const mbath = byId.get('pipe_box_mbath_riser')!;
   close(mbath.heightM, 2.5);
@@ -326,7 +344,7 @@ test('pipe_box 顶标高受净高约束：盒顶超净高即抛错，与 wall_re
   // 与 wall_region「top > clearHeight + EPS 才抛」同口径。
   const atCap: MasonryTakeoffInput = { ...base, clearHeight: 2.50 };
   assert.doesNotThrow(() => computeMasonryTakeoff(atCap));
-  close(computeMasonryTakeoff(atCap).pipeBoxTileSqm, 2.644);
+  close(computeMasonryTakeoff(atCap).pipeBoxTileSqm, 3.169);
 });
 
 test('pipe_box 声明与给排水立管对得上：3 条已包、阳台立管与冷凝水立管未包', () => {
@@ -364,21 +382,24 @@ test('干区地面 121.8875㎡ / 湿区 12.0780㎡ / 合计 133.9656㎡', () => 
   close(result.byRoom.bedroom_se.dryFloorSqm, 13.318066900000005); // 阶段 2：东南房南墙随客房北墙新中线 4.207 重画，13.1276→13.3181
   close(result.byRoom.kitchen.dryFloorSqm, 9.9035625, '厨房归干区主地面（KT 200×1200 木纹砖）；阶段 2：厨房北带算厨房、北墙柜线北移 1.165m，9.2055→9.9036');
   close(result.byRoom.master_bath.wetFloorSqm, 7.556763363287831);
-  close(result.byRoom.guest_bath.wetFloorSqm, 4.116542750000004, '客卫小花砖余区；2026-12-03 洗漱带缩至 0.40473125㎡ 后，湿区 3.861234→4.116543');
-  close(result.byRoom.guest_bath.dryFloorSqm, 0.40473125, '东墙洗漱带跟随客餐厅木纹砖');
+  close(result.byRoom.guest_bath.wetFloorSqm, 4.081017750000004, '客卫小花砖余区；洗漱带 0.44025625㎡ 后湿区 4.116543→4.081018');
+  close(result.byRoom.guest_bath.dryFloorSqm, 0.44025625, '东墙洗漱带跟随客餐厅木纹砖');
 });
 
 test('房间内floor_region按follow转移干湿材质量且不改变全屋地面总量', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.floorRegionInternalSqm, 0.40473125);
+  const internal = result.floorMaterialRegions.find((region) => region.id === 'guest_bath_open_vanity_floor');
+  assert.ok(internal);
+  close(internal.areaSqm, 0.44025625);
+  close(result.floorRegionInternalSqm, internal.areaSqm);
   assert.deepEqual(result.floorMaterialRegions, [{
     id: 'guest_bath_open_vanity_floor',
     roomId: 'guest_bath',
     follow: 'living_dining',
-    areaSqm: 0.40473124999999754,
+    areaSqm: internal.areaSqm,
   }]);
-  close(result.dryFloorSqm, 126.78741318931839, '干区总量包含客卫东墙木纹洗漱带');
-  close(result.wetFloorSqm, 11.673306113287836, '湿区总量扣除客卫木纹洗漱带');
+  close(result.dryFloorSqm, 126.82293818931839, '干区总量包含客卫东墙木纹洗漱带');
+  close(result.wetFloorSqm, 11.637781113287833, '湿区总量扣除客卫木纹洗漱带');
   close(result.dryFloorSqm + result.wetFloorSqm, 138.4607193026062, '内部材质区转桶不改变包含走廊extra的全屋面积');
   close(result.totalRoomFloorSqm, 133.96556555260622, '房间footprint总量随各房间重画');
 });
@@ -401,7 +422,7 @@ test('floor_region：走廊 4.495㎡ 计入，落在已计费房内的 9.568㎡ 
   close(result.floorRegionExtraSqm, 4.495153750000002, 'main_corridor_floor（DEC-2026-10-09-P16）；阶段 2：x[4.2654,5.7504]×z[4.0525,5.51] + x[4.2654,7.4005]×z[4.0975,5.51]');
   close(result.floorRegionSkippedInsideRoomSqm, 9.568075200000003, 'corridor_floor 7.01155（整块在 study 内）+ entry_foyer_floor 1.9173（整块在 living_dining 内）');
   close(result.floorRegionExcludedSqm, 16.60015, 'entry_garden_floor 12.5425 + north_platform_floor 2.7331（矩形实算，不再按圆角 1.3854 计）');
-  close(result.dryFloorSqm, 121.88752818931839 + 4.495153750000002 + 0.40473125, '干区含主走廊extra和客卫东墙内部木纹带');
+  close(result.dryFloorSqm, 121.88752818931839 + 4.495153750000002 + 0.44025625, '干区含主走廊extra和客卫东墙内部木纹带');
   assert.deepEqual(result.skippedInsideRoomFloorRegionIds, ['entry_foyer_floor', 'corridor_floor']);
   assert.deepEqual(result.excludedFloorRegionIds, ['entry_garden_floor', 'north_platform_floor']);
 });
@@ -458,7 +479,7 @@ test('L2 独立推导：可贴墙长 vs 声明 union（厨房 9.11 / 主卫 5.46
     const tileable = result.tileableWallLengthM[room] ?? 0;
     assert.ok(declared <= tileable + 1e-9, `${room} 声明 union ${declared} 超可贴墙长 ${tileable}`);
   }
-  close(result.declaredUnionLengthM.guest_bath, 5.5, '2026-12-03 客卫淋浴缩小：东墙墙裙扩至 1.80m，声明 union 4.95→5.50m');
+  close(result.declaredUnionLengthM.guest_bath, 5.495, '2026-12-07 补充防溅带沿位南端 2.6425→2.6825，客卫 union 5.455→5.495m');
   close(result.declaredUnionLengthM.balcony, 2.8, '阳台只贴洗衣机墙 + 南墙（R04 后南墙 1.60），缺口 2.03m = 北墙未贴 0.21 + 西墙未贴 0.31 + 东墙 w_vrv_east 1.51 无声明');
   close(result.declaredUnionLengthM.kitchen, 5.165, '2026-12-03 冻结：w_vrv_east 新增厨房侧贴砖带 0.6825m，union 4.4825→5.165');
   close(result.declaredUnionLengthM.master_bath, 4.4975, '2026-12-03 台盆南移：东墙声明扩至 along[0,2.2725]，union 3.385→3.8975；2026-12-04 撤销主卫南墙北移，东墙砖带南延 0.6m，union 3.8975→4.4975；缺口为南墙门洞与未贴段');
@@ -471,8 +492,11 @@ test('生活阳台地面 2.7331㎡ 既不在干区也不在湿区 → 显形，�
   assert.ok(Math.abs(result.floorRegionExtraSqm - 4.495153750000002) < 1e-9, '主走廊地面仅由 main_corridor_floor(_east) 显式计量（2026-11-30 阶段 2 重标：走廊地面区随新墙线重画，4.67455→4.49515）');
   const balcony = result.unpriced.find((item) => item.id === 'balcony')!;
   close(balcony.quantity!, 2.564); // 2026-11-30 阶段 2 重标：阳台 1.5999×1.6025（2026-11-27 量房：阳台 1.81×1.51）
-  // 反边/开孔/壁龛在 overlay 无声明源，必须显形（COST-060-05 锚点待报价轮）
-  assert.ok(result.unpriced.some((item) => item.id === 'extras_uncovered'), 'extras 无声明源必须显形');
+  // 反边/开孔无声明源必须显形；壁龛已有个数源，只剩内衬/防水/美缝展开面积未定。
+  const extras = result.unpriced.find((item) => item.id === 'extras_uncovered');
+  assert.ok(extras, 'extras 无声明源必须显形');
+  assert.ok(!extras.reason.includes('壁龛'), '壁龛不再被误报为无声明源');
+  assert.ok(result.unpriced.some((item) => item.id === 'niche_finish_uncovered' && item.quantity === null), '壁龛饰面展开面积必须显形待报价');
   // 生活阳台虽不进门地面干/湿两档，墙砖声明照算（D3=B 湿区 0.30m 口径）
   close(result.byRoom.balcony.wallTileSqm, 0.84); // R04：南墙砖段 +0.03㎡
 });

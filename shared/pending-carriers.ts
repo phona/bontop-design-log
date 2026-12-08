@@ -602,6 +602,20 @@ function collectPipeBoxPendingRows(): PendingCarrierItem[] {
   return readPipeBoxPendingItems().map((box) => buildPipeBoxPendingRow(box));
 }
 
+/** 多联动门由 collectElements 出行；这里只做源侧覆盖对账，不生成重复行。 */
+function readMultiPanelSlidingDoorPendingIds(): string[] {
+  const file = 'config/model/envelope/openings.yaml';
+  const doc = asRecord(readYamlDocument(file), file);
+  const elements = doc.elements;
+  if (!Array.isArray(elements)) throw new Error(`${file} 缺 elements 段：多联动门载体无法按条目读`);
+  return elements.flatMap((entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [];
+    const record = entry as Record<string, unknown>;
+    if (record.type !== 'multi_panel_sliding_door_run' || !hasPendingSemantics(record)) return [];
+    return [requireString(record.id, `${file} 的 pending 多联动门`)];
+  }).sort();
+}
+
 // ── 载体登记表 ──────────────────────────────────────────────────────────────
 
 /**
@@ -673,8 +687,8 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     id: 'envelope:pipe_box',
     file: 'config/model/envelope/openings.yaml',
     section: 'elements',
-    description: '排水立管包管盒（2026-11-17 入账）：不是 SceneElement，行由本表并入量房清单',
-    pendingIds: () => readPipeBoxPendingItems().map((box) => `pipe_box:${box.id}`).sort(),
+    description: 'openings.yaml 的 pending 构件载体：排水立管包管盒由本表并入量房清单；multi_panel_sliding_door_run 已由 collectElements 以 opening 采集，本载体只对源侧覆盖，不重复出行',
+    pendingIds: () => [...readPipeBoxPendingItems().map((box) => `pipe_box:${box.id}`), ...readMultiPanelSlidingDoorPendingIds()].sort(),
     rows: collectPipeBoxPendingRows,
   },
 ];

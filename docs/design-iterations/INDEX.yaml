@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 91
+  dir_count: 92
   stray_file_count: 1
-  external_refs_total: 126
+  external_refs_total: 127
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -449,7 +449,7 @@ entries:
     review_state: implementation
     supersedes: none
     external_refs: 2
-    note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。
+    note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。本轮 0.69m 柜、0.66m 镜柜与沿位 2.2975 等已作废（2026-12-07 定稿见 round.yaml）。
   - dir: electrical-door-sweep-review-20261203
     topic: electrical
     review_state: implementation
@@ -503,7 +503,7 @@ entries:
     review_state: delivery_ready
     supersedes: none
     external_refs: 0
-    note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+    note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方，已作废，2026-12-07 定稿见 round.yaml）。
   - dir: demolition-renovation-layer-20261205
     topic: inspection_layer
     review_state: delivery_ready
@@ -576,6 +576,12 @@ entries:
     supersedes: none
     external_refs: 0
     note: 玄关双面矮柜定稿：柜深 0.35→0.45m 全部给东侧，西缘锁死；柜顶以上改为通顶竖纹超白长虹玻璃屏风，屏风顶由 ceiling_entry_foyer 完成面底解算为 2.50m。插座随东脸东移 0.10m 并上移至 0.95m，强电计价管长 +0.84m（增量；绝对值随并行合入的改动而变）。
+  - dir: gbath-shower-door-niche-20261206
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 客卫固定玻璃屏改为整宽三联动吊轨推拉门。东墙按业主 2026-12-07 最终裁定定稿：包管宽 0.41（两根立管，贴完砖按 0.44）→ 花洒开关（热水口 z2.010、冷水口 z2.160、开关中心 z2.085、销售实测宽 0.38）→ 两层壁龛（北边=升降杆中心+0.07，南边=门线−0.078，z2.080–2.272、净宽 0.192）→ 门框预留 0.078 → 门线 z2.35。升降杆中心 z2.010，偏包管侧 75；手持停北侧，伸出上限 0.105。浴室柜加宽到 0.80，镜柜加宽到 1.39 并通铺到马桶上方，马桶中心保持 z2.85。居中版 C（提交 e3faf075）与同日早些 B 两层均被推翻；花洒装包管正面、壁龛与开关并排、包管 0.25 硬限以及旧净距下限也已退场。墙砖 24.25045→23.76175㎡，包管盒面 2.644→3.169㎡，全量贴砖 49.07737893115543㎡；普通漆 301.318㎡，干区地面 126.82293818931839㎡、湿区 11.637781113287833㎡；双层壁龛卡价 400 元/个，非书面成交价。review_state 保持 implementation，尚未提交。
   - dir: lighting-review-20261207
     topic: lighting
     review_state: implementation

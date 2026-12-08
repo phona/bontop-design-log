@@ -55,19 +55,18 @@ test('finish-scope：C18 后的 stale 挡水条已删除，厨房东墙只剩整
 test('finish-scope：height 字段是顶面标高不是高度（回归测试）', () => {
   // walltile_gbath_east_vanity_splash: bottom 0.77 / height 1.10，reason 写「0.77 台面 → 1.10 镜柜下沿」
   // 若按 bottom+height 算成 [0.77,1.87]，竖向重叠会从 0.33 变 1.10——曾在这里算错。
-  // 2026-12-03 台盆移东墙南段：防溅带随墙迁到 w_gbath_east 沿 [1.9525,2.6425]；
-  // 东墙马桶区漆带 bottom 0.30，台盆区防溅带以上漆带 bottom 1.10，两段互斥；2026-12-03 淋浴缩小后马桶区漆带北界随之一并北移。
+  // 2026-12-07 补充口径：柜加宽 0.80 后防溅带沿位 [1.8825,2.6825]，马桶区漆带北界收到 1.8825。
   const input = buildInput();
   const splash = input.walls.find((w) => w.id === 'walltile_gbath_east_vanity_splash');
   assert.ok(splash, '台盆防溅带声明必须存在');
   assert.equal(splash.wall, 'w_gbath_east');
-  assert.deepEqual(splash.along, [1.9525, 2.6425]);
+  assert.deepEqual(splash.along, [1.8825, 2.6825]);
   assert.equal(splash.bottom, 0.77);
   assert.equal(splash.top, 1.1, 'height 是顶面标高：top 必须等于 1.10，不是 0.77+1.10=1.87');
   const lower = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east');
   const upper = input.walls.find((w) => w.id === 'paint_guest_bath_w_gbath_east_vanity_above');
   assert.ok(lower, '客卫东墙马桶区漆带必须存在');
-  assert.deepEqual(lower.along, [0.8425, 1.9525]);
+  assert.deepEqual(lower.along, [1.1425, 1.8825]);
   assert.equal(lower.bottom, 0.30);
   assert.equal(lower.top, 2.80);
   assert.ok(upper, '客卫东墙台盆区防溅带以上漆带必须存在');

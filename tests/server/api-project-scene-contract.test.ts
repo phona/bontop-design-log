@@ -76,6 +76,7 @@ function buildFromApiResponse(body: ProjectApiResponse, anchorWalls?: WallSegmen
     furnishings: house.furnishings,
     furnishingsAll: house.furnishingsAll,
     electrical: house.electrical,
+    plumbing: house.plumbing,
   });
   const placementIndexes = buildPlacementIndexes({
     geometry: { walls: input.walls },
@@ -92,6 +93,7 @@ function buildFromApiResponse(body: ProjectApiResponse, anchorWalls?: WallSegmen
     : undefined;
   const result = buildScene({
     ...input,
+    pointWalls: placementIndexes.pointWalls,
     options: {
       // 与 HouseScene.buildFromCatalog 同口径（2026-11-10 起）：buildScene 只拿 diagram
       // 派生冷凝链锚点，HVAC **实体**由页面在自己唯一的 HVAC 构建路径（rebuildHvacProjection）

@@ -5,6 +5,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
@@ -176,6 +177,7 @@ test('every wall_region / paint_region mesh in the production scene hugs a real 
     walls,
     rooms: layout.rooms,
     elements: merged,
+    pointWalls: buildPlacementIndexes({ geometry: { walls }, furnishings: {} }).pointWalls,
     furnishings: {},
     plumbing: PLUMBING,
   } as any);

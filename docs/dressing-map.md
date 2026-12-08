@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-07，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-08，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 98 件（与 `fact.furnishings_count` 对账）。
 
@@ -127,14 +127,14 @@
 | master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.45) / 270° |
 | master_bath | mb_washbasin_cabinet | 1 | 1.5×0.5 | (2.410, 1.800) / 270°（解算） |
 | master_bath | mirror_cabinet_gbath | 1 | 1.5×0.16 | (2.571, 1.800) / 270°（解算） |
-| master_bath | towel_set | 1 | 0.04×0.28 | (0.420, 2.180) / 0°（解算） |
+| master_bath | towel_set | 1 | 0.45×0.06 | (0.309, 2.180) / 90°（解算） |
 | master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 2.4375) |
 | master_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
-| guest_bath | vanity | 1 | 0.69×0.3 | (7.143, 3.655) / 270°（解算） |
-| guest_bath | toilet | 1 | 0.4×0.6 | (6.9, 2.83) / 270° |
+| guest_bath | vanity | 1 | 0.8×0.3 | (7.143, 3.640) / 270°（解算） |
+| guest_bath | toilet | 1 | 0.4×0.6 | (6.9, 2.85) / 270° |
 | guest_bath | exhaust_fan | 1 | 0.3×0.3 | (6.35, 2) |
-| guest_bath | mirror_cabinet_gbath | 1 | 0.66×0.14 | (7.223, 3.655) / 270°（解算） |
-| guest_bath | towel_set | 1 | 0.04×0.28 | (5.995, 2.200) / 0°（解算） |
+| guest_bath | mirror_cabinet_gbath | 1 | 1.39×0.14 | (7.223, 3.345) / 270°（解算） |
+| guest_bath | towel_set | 1 | 0.45×0.06 | (5.885, 2.950) / 90°（解算） |
 | guest_bath | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | balcony | washer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |

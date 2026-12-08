@@ -2268,6 +2268,97 @@ describe('HouseScene', () => {
     expect(mbathSouth.position.z).toBeCloseTo(3.26 + wallOffset);
   });
 
+  it('keeps exactly one dedicated guest-bath shower across initial build and infrastructure refresh', async () => {
+    const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    const walls = [
+      { id: 'w_gbath_east', x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, height: 2.8, thickness: 0.215, line_datum: 'centerline' as const },
+      { id: 'w_gbath_west', x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975, height: 2.8, thickness: 0.12, line_datum: 'centerline' as const },
+      { id: 'w_balc_south', x1: 5.8005, z1: 1.3575, x2: 7.4005, z2: 1.3575, height: 2.8, thickness: 0.255, line_datum: 'centerline' as const },
+    ];
+    const plumbing = [
+      {
+        id: 'shower_gbath', room: 'guest_bath', type: 'shower' as const, wall: 'w_gbath_east', wallSide: 'west' as const,
+        along: 0.6525, face_offset: -0.06, height: 1.0, water_temp: 'mixed' as const,
+        interface: {
+          valve_max_width: 0.38, valve_top_max: 1.12, rail_max_width: 0.06,
+          handset_side: 'north' as const, handset_reach_max: 0.105, rail_offset: -0.075,
+          preview_geometry: {
+            valve_body_depth: 0.06, valve_body_height: 0.17, rail_diameter: 0.025,
+            handset_length: 0.25, handset_rest_height: 1.45, spout_reach: 0.25,
+            valve_bottom: 0.95, rail_bottom: 1.25, rail_top: 2.20,
+          },
+        },
+      },
+      {
+        id: 'shower_gbath_cold_inlet', room: 'guest_bath', type: 'shower_inlet' as const,
+        along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west' as const, face_offset: -0.06,
+        height: 1.0, water_temp: 'cold' as const,
+      },
+      { id: 'drain_gbath_shower', room: 'guest_bath', type: 'drain' as const, absolute: true, x: 6.30, z: 2.00, height: 0.02, drain_dn: 50 as const },
+    ];
+    await scene.buildFromCatalog({
+      house: {
+        rooms: [{ id: 'guest_bath', name: '客卫', x: 6.57795, z: 2.7275, width: 1.6451, depth: 2.74, height: 2.8, type: 'private' }],
+        sceneElements: [
+          ...walls.map((wall) => ({ type: 'wall' as const, id: wall.id, x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, thickness: wall.thickness, line_datum: wall.line_datum })),
+          {
+            id: 'multi_panel_sliding_door_gbath', type: 'multi_panel_sliding_door_run' as const, room: 'guest_bath',
+            line_anchor: { wall: 'w_gbath_east', wall_side: 'west' as const, along: 0.9925 },
+            start_wall: { wall: 'w_gbath_west', wall_side: 'east' as const },
+            end_wall: { wall: 'w_gbath_east', wall_side: 'west' as const },
+            panels: 3, height: 2.10, open: true, stack_side: 'east' as const, frame_side: 'south' as const,
+            frame_depth: 0.08, leaf_thickness: 0.008, leaf_bottom_gap: 0.005,
+            wet_floor_step: {
+              height: 0.03, bevel_width: 0.01, north_wall: 'w_balc_south', north_wall_side: 'south' as const,
+              plumbing_point_ids: ['drain_gbath_shower'],
+            },
+          },
+          {
+            id: 'pipe_box_gbath_riser', type: 'pipe_box' as const, room: 'guest_bath', riser: 'drain_riser_guest_bath',
+            pipes: 2 as const, width: 0.41, depth: 0.20, faces: 2 as const, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+            wall: 'w_gbath_east', wall_side: 'west' as const, along_start: 0.1275,
+            niche: {
+              wall: 'w_gbath_east', wall_side: 'west' as const,
+              along: {
+                north: { host: 'shower_gbath', edge: 'rail_center' as const, offset: 0.07 },
+                south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line' as const, offset: -0.078 },
+              },
+              bottom: 1.40, height: 0.60, layers: 2 as const, shelf_thickness: 0.04,
+            },
+          },
+        ],
+        furnishings: {},
+        electrical: [{ id: 'sock_gbath_test', room: 'guest_bath', type: 'socket', absolute: true, x: 6.0, z: 3.0, height: 1.0 }],
+        plumbing,
+      },
+      topics: [],
+    });
+    const countObject = (objectId: string) => {
+      let count = 0;
+      scene.getScene().traverse((object: any) => { if (object.userData?.objectId === objectId) count++; });
+      return count;
+    };
+    const countShowers = () => countObject('plumbing:shower_gbath');
+    expect(countShowers()).toBe(1);
+    expect(countObject('electrical:sock_gbath_test')).toBe(1);
+    expect(scene.getPlumbingHeights().heights.get('drain_gbath_shower')).toBeCloseTo(0.055);
+    const drainTop = () => {
+      const drain = scene.getScene().getObjectByName('plumbing:drain_gbath_shower');
+      expect(drain).toBeDefined();
+      return new THREE.Box3().setFromObject(drain!).max.y;
+    };
+    expect(drainTop()).toBeCloseTo(0.055);
+    scene.placeInfrastructureFixtures([], plumbing);
+    expect(countShowers()).toBe(1);
+    expect(countObject('electrical:sock_gbath_test')).toBe(1);
+    expect(countObject('plumbing:drain_gbath_shower')).toBe(1);
+    expect(drainTop()).toBeCloseTo(scene.getPlumbingHeights().heights.get('drain_gbath_shower')!);
+    (scene as any).plumbingHeights = null;
+    expect(() => scene.placeInfrastructureFixtures([], plumbing)).toThrow(/PlumbingHeightResolution/);
+    expect(() => scene.placeInfrastructureFixtures([], [])).not.toThrow();
+  });
+
   it('hovers infrastructure roots and resolves child mesh hits with readable names', async () => {
     const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
     const scene = new HouseScene(canvas);
@@ -2315,11 +2406,12 @@ describe('HouseScene', () => {
     }
   });
 
-  it('keeps authored coordinates for absolute points and fails closed on an unknown wall', () => {
+  it('keeps authored coordinates for absolute points and fails closed on an unknown wall', async () => {
     // issue #98 S1：墙引用解不出来不再静默按声明坐标落位（sock_weakbox 242mm 的机制根源）——
     // 绝对点位照旧取声明坐标，未知宿主墙的点位不出场景、诊断显形。
     const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
     const scene = new HouseScene(canvas);
+    await scene.buildFromCatalog({ house: { rooms: [] }, topics: [] });
     scene.placeInfrastructureFixtures(
       [
         { id: 'socket-1', room: 'room', type: 'socket', x: 1, z: 2, height: 0.4, absolute: true },
@@ -2335,9 +2427,10 @@ describe('HouseScene', () => {
     expect(scene.getPlacementDiagnostics().some((diagnostic: string) => diagnostic.includes('socket-2'))).toBe(true);
   });
 
-  it('renders strong and weak electrical panels with authored dimensions and metadata', () => {
+  it('renders strong and weak electrical panels with authored dimensions and metadata', async () => {
     const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
     const scene = new HouseScene(canvas);
+    await scene.buildFromCatalog({ house: { rooms: [] }, topics: [] });
 
     scene.placeInfrastructureFixtures([
       { id: 'panel-strong', room: 'living_dining', type: 'strong_panel', x: 13.4, z: 3.6, mount_height: 1.65, body_height: 0.39, width: 0.39, depth: 0.21, status: 'measured', position_status: 'inferred', absolute: true },
@@ -2690,6 +2783,22 @@ describe('HouseScene highlightObjects 竞态防护', () => {
       scene.highlightObjects(['wall_x']);
       vi.runAllTimers();
       expect(mesh.material.emissive.r).toBe(0.1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('门裸 id 高亮覆盖湿区台阶 mesh，结束后恢复原色', async () => {
+    vi.useFakeTimers();
+    try {
+      const scene = makeScene();
+      const step = meshWithId('multi_panel_sliding_door_gbath');
+      step.userData.type = 'wet_floor_step';
+      scene.getScene().add(step);
+      scene.highlightObjects(['multi_panel_sliding_door_gbath']);
+      expect(step.material.emissive.r).toBe(HL_ORANGE.r);
+      vi.runAllTimers();
+      expect(step.material.emissive.r).toBe(0.1);
     } finally {
       vi.useRealTimers();
     }
