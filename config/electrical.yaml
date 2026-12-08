@@ -1002,7 +1002,7 @@
   room: entry_garden
   wall: w_ent_east
   wall_side: west
-  along: 1.815   # 2026-12-09 业主裁定：原 along 2.965 的插座被换鞋站（garden.entry_station，AABB x[15.1355,15.5155] z[0.8,1.9]）挡住，同一面墙 w_ent_east 西脸沿位改 1.815（解算平面 (15.5555,0.50)，在换鞋站南侧、进门口端，z=0.50 脱离其 z[0.8,1.9] 遮挡），高度同步降到 0.40；解算证据 design-fix-plan-20261208/pos2/final-points.json B 点；平面位置只有 wall+wall_side+along 解算器一个来源
+  along: 1.815   # 2026-12-09 业主裁定：原 along 2.965 的插座被换鞋站（garden.entry_station，AABB x[15.1355,15.5155] z[0.8,1.9]）挡住，同一面墙 w_ent_east 西脸沿位改 1.815（解算平面 (15.5555,0.50)，在换鞋站北侧、进门口端，z=0.50 脱离其 z[0.8,1.9] 遮挡），高度同步降到 0.40；解算证据 design-fix-plan-20261208/pos2/final-points.json B 点；平面位置只有 wall+wall_side+along 解算器一个来源
   face_offset: -0.06
   type: socket
   height: 0.40
