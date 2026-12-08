@@ -381,7 +381,7 @@ test('C2：客卫立管双轴移动（x +0.10 / z −0.10），两条立管支�
   const baseline = routePoints(resolveMepRoutes(project, realSources));
   const followers = ['drain-gbath-shower-to-riser', 'drain-gbath-floor-to-riser'];
   const expected: Record<string, { x: [number, number, number]; z: [number, number, number] }> = {
-    'drain-gbath-shower-to-riser': { x: [7.48, 0.0085, 1.48], z: [7.38, 0.0085, 1.38] },
+    'drain-gbath-shower-to-riser': { x: [7.48, 0.01998, 1.48], z: [7.38, 0.01998, 1.38] },
     'drain-gbath-floor-to-riser': { x: [7.48, 0.007, 1.48], z: [7.38, 0.007, 1.38] },
   };
   for (const [label, dx, dz] of [['x', 0.10, 0], ['z', 0, -0.10]] as const) {
@@ -413,7 +413,7 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
   // 本测试只钉落点语义。
   const baseline = routePoints(resolveMepRoutes(project, realSources));
   // 客卫支管终端 z→3.25：末步 z→'to' 零行程仍输出重合落点，点数 5（from + 3 步 + to），
-  // 终端标高 0.028 − 0.01×(0.15+1.25) = 0.014。
+  // 终端标高 0.0255 − 0.01×(0.663+1.294) = 0.00552（起点随新地漏 (7.113,1.665) 东行至 x=6.45 的 0.663m）。
   const movedGuest = routePoints(resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_gbath_floor', 0, 0.20)));
   const guest = JSON.parse(movedGuest['drain-guest-bath']) as Array<{ x: number; y?: number; z: number }>;
   assert.equal(guest.length, 5, 'zero-run to step must still emit its landing point (point count invariant)');
@@ -423,9 +423,9 @@ test('C2：零行程落点——客卫支管终端移到折回点 z=3.25、主�
     'zero-run landing point must coincide with the previous point (zero-length leg)',
   );
   const guestTerminal = guest[guest.length - 1];
-  assert.ok(Math.abs(guestTerminal.x - 6.45) <= 1e-9 && Math.abs(guestTerminal.y! - 0.014) <= 1e-9
+  assert.ok(Math.abs(guestTerminal.x - 6.45) <= 1e-9 && Math.abs(guestTerminal.y! - 0.00552) <= 1e-9
     && Math.abs(guestTerminal.z - 3.25) <= 1e-9,
-    `drain-guest-bath terminal ${JSON.stringify(guestTerminal)} !== (6.45,0.014,3.25)`);
+    `drain-guest-bath terminal ${JSON.stringify(guestTerminal)} !== (6.45,0.00552,3.25)`);
   // 主卫马桶立管 z→0.45（= from.z，2026-12-04 mbath-toilet-south-shift 马桶南移后）：末步 z→'to' 零行程
   // 仍输出重合落点，点数 4（from + 2 步 + to）；终端标高 0.04825 − 0.01×1.975 = 0.0285。
   // 旧立管 z→0.15、终端标高 0.0315 口径随马桶 z 0.15→0.45 作废。

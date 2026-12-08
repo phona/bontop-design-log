@@ -25,6 +25,7 @@ interface FixturePart extends FixtureGeometryPart {
   transparent?: boolean;
   opacity?: number;
   noBatch?: boolean;
+  noMerge?: boolean;
   /** 家具玻璃面板的净宽；浏览器据此按米设置长虹竖纹间距。 */
   paneWidth?: number;
 }
@@ -1147,6 +1148,18 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-09 客卫淋浴区方形嵌砖隐形地漏（PlumbingPoint.finish: invisible_tile）：
+    // 100×100 外框、4.5mm 下沉暗缝、89mm 嵌砖盖板，顶面 y=0 由 InfrastructureBuilder
+    // 按湿区完成面标高对齐；几何全部向 y<0 长出，不凸出地面。砖面颜色由场景地材 topic
+    // 另行覆盖（materialRole: invisible_drain_tile），金属与暗缝一律哑光深灰、无高光。
+    type: 'invisible_tile_drain',
+    parts: [
+      { shape: 'box', size: [0.100, 0.0018, 0.100], position: [0, -0.0009, 0], color: '#4a4f54', metalness: 0.25, roughness: 0.88, part: 'invisible-drain-outer-frame', materialRole: 'hardware', noBatch: true, noMerge: true },
+      { shape: 'box', size: [0.091, 0.012, 0.091], position: [0, -0.0075, 0], color: '#232629', metalness: 0.10, roughness: 0.95, part: 'invisible-drain-recess', materialRole: 'hardware', noBatch: true, noMerge: true },
+      { shape: 'rounded_box', size: [0.089, 0.0018, 0.089], cornerRadius: 0.0008, position: [0, -0.0009, 0], color: '#d9d2c5', metalness: 0, roughness: 0.62, part: 'invisible-drain-tile-cover', materialRole: 'invisible_drain_tile', noBatch: true, noMerge: true },
+    ],
+  },
+  {
     type: 'drain',
     parts: [
       // Low-profile round floor drain: rim, recessed grate, and four radial bars.
@@ -1410,6 +1423,7 @@ function addPart(
   mesh.userData.materialRole = materialRole;
   if (part.paneWidth !== undefined) mesh.userData.glassPaneWidth = part.paneWidth;
   if (part.noBatch === true) mesh.userData.noBatch = true;
+  if (part.noMerge === true) mesh.userData.noMerge = true;
   if (part.inspectionLayer) mesh.userData.inspectionLayer = part.inspectionLayer;
   if (part.inspectionOpacity !== undefined) mesh.userData.inspectionOpacity = part.inspectionOpacity;
   if (part.inspectionVisibleOnly !== undefined) {

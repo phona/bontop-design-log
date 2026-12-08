@@ -534,6 +534,25 @@ describe('plumbing fixtures', () => {
     expect(cylinders.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('builds the invisible tile drain flush with a recessed dark groove and a tiled cover', () => {
+    const drain = buildFixture('invisible_tile_drain');
+    expect(drain).not.toBeNull();
+    drain!.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(drain!);
+    expect(box.max.y).toBeCloseTo(0, 6);
+    expect(box.min.y).toBeLessThan(-0.012);
+    expect(box.max.x - box.min.x).toBeCloseTo(0.100, 6);
+    expect(box.max.z - box.min.z).toBeCloseTo(0.100, 6);
+    const parts = drain!.children.filter((part) => part instanceof THREE.Mesh);
+    const cover = parts.find((part) => part.userData?.materialRole === 'invisible_drain_tile');
+    expect(cover).toBeDefined();
+    expect((cover as THREE.Mesh).userData.noBatch).toBe(true);
+    expect((cover as THREE.Mesh).userData.noMerge).toBe(true);
+    const coverBox = new THREE.Box3().setFromObject(cover!);
+    expect(coverBox.max.x - coverBox.min.x).toBeCloseTo(0.089, 6);
+    expect(parts.every((part) => (part.material as THREE.MeshStandardMaterial).metalness! <= 0.25)).toBe(true);
+  });
+
   it('builds the faucet as a compact wall escutcheon with a horizontal spout', () => {
     const faucet = buildFixture('faucet');
     expect(faucet).not.toBeNull();

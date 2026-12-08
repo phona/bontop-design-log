@@ -299,6 +299,8 @@ export const PlumbingPointSchema = z.object({
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
   interface: ShowerInterfaceSchema.optional(),
+  // 地面排水口饰面（invisible_tile = 方形嵌砖隐形地漏），渲染配方按此声明选择。
+  finish: z.enum(['invisible_tile']).optional(),
 }).strict().superRefine(refinePointPlacement);
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
@@ -651,6 +653,7 @@ export const PlumbingPointProjectionSchema = z.object({
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
   interface: ShowerInterfaceSchema.optional(),
+  finish: z.enum(['invisible_tile']).optional(),
   wallSide: WallSideSchema.optional(),
 }).strict();
 export const CeilingZonesSchema = z.array(CeilingZoneSchema);

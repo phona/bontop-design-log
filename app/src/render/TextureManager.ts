@@ -14,6 +14,8 @@ export class TextureManager {
   private floorMeshes: THREE.Mesh[] = [];
   private wallMeshes: THREE.Mesh[] = [];
   private ceilingMeshes: THREE.Mesh[] = [];
+  // 跟随某房间地面材质的非地板零件（如嵌砖隐形地漏盖板）；按 roomId 精确匹配。
+  private floorFollowerMeshes: Array<{ mesh: THREE.Mesh; roomId: string }> = [];
 
   constructor(materialsData?: MaterialYamlEntry[], private readonly refreshSurface?: (mesh: THREE.Mesh) => void) {
     if (materialsData) this.materialsData = materialsData;
@@ -23,6 +25,11 @@ export class TextureManager {
     this.floorMeshes = floorMeshes;
     this.wallMeshes = wallMeshes;
     this.ceilingMeshes = ceilingMeshes;
+  }
+
+  /** 非地板 mesh 跟随房间地材（materialRole 已由 builder 标成 invisible_drain_tile）。 */
+  setFloorFollowers(entries: Array<{ mesh: THREE.Mesh; roomId: string }>): void {
+    this.floorFollowerMeshes = entries.filter((entry) => !!entry.mesh && !!entry.roomId);
   }
 
   loadMaterials(materials: MaterialYamlEntry[]): void {
@@ -81,6 +88,9 @@ export class TextureManager {
         if (mesh.userData.roomId === roomId) {
           this.copyToMesh(mesh, mat);
         }
+      }
+      for (const entry of this.floorFollowerMeshes) {
+        if (entry.roomId === roomId) this.copyToMesh(entry.mesh, mat);
       }
     }
     if (meshType === 'ceiling' || meshType === 'all') {

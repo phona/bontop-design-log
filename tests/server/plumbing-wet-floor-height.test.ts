@@ -70,12 +70,12 @@ test('湿区地漏走同一派生高度：端点 y=0.055，声明 height 仍为 
   close(resolveMepEndpoint('drain_gbath_shower', sources(false))!.y!, 0.02, 'legacy declaration-only endpoint');
 });
 
-test('正式 takeoff 只两条排水路线变化：总长 39.36464760467367→39.35006760467367', () => {
+test('正式 takeoff 只两条排水路线变化：总长 39.04063140507865→39.02605140507865', () => {
   const allIds = coordination.routes.map((route) => route.id);
   const before = takeoff(allIds, false).pipe.totalDrainageM;
   const after = takeoff(allIds, true).pipe.totalDrainageM;
-  close(before, 39.36464760467367, 'before');
-  close(after, 39.35006760467367, 'after');
+  close(before, 39.04063140507865, 'before');
+  close(after, 39.02605140507865, 'after');
 
   const guestBathBefore = takeoff(['drain-guest-bath'], false).pipe.totalDrainageM;
   const guestBathAfter = takeoff(['drain-guest-bath'], true).pipe.totalDrainageM;

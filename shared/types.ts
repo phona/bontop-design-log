@@ -1767,6 +1767,8 @@ export interface PlumbingPoint {
   drain_dn?: 50 | 75 | 110;
   /** 花洒接口包络；仅花洒点位声明，杆/开关中心由冷热水口中点派生。 */
   interface?: ShowerInterface;
+  /** 地面排水口饰面；invisible_tile = 100×100 方形嵌砖隐形地漏（仅地面 drain 可用）。 */
+  finish?: 'invisible_tile';
 }
 
 export const VALID_CEILING_TYPES = [

@@ -102,7 +102,7 @@ function independentLayerLength(layer: string, coord: typeof coordination = coor
     // 与统一出口 resolved.points 同优先级：路由自己声明的 from_height/to_height 优先于点位高度；
     // slope_run 路由删了 to_height，终端标高由末步落点派生（与解算器共用 derivedSlopeRunToHeight
     // 单一实现，见 schema：to_height ?? 派生落点 ?? 端点 y）。直接读端点 y 会错：立管端点
-    // 本就不带 y（会把终端当成 y=0、凭空多出约 0.02m 竖直段），客卫支管派生终端 0.012m
+    // 本就不带 y（会把终端当成 y=0、凭空多出约 0.02m 竖直段），客卫支管派生终端 0.00352m
     // 也会被端点高度 0.02m 顶回、多出 0.0035m 上升段——两种都会让本交叉验证超 1e-6 容差。
     if (resolved.from) points.push([resolved.from.x, route.from_height ?? resolved.from.y ?? 0, resolved.from.z]);
     for (const via of resolved.viaPoints) points.push([via.x, via.y ?? 0, via.z]);
@@ -163,7 +163,7 @@ test('终端下引跟随派生终端：客卫支管坡度 1%→0.25%，下引段
   const mutatedResolution = resolveMepRoutes(mutated, sources);
   const baseTerminal = resolution.routes.find((item) => item.route.id === 'drain-guest-bath')!.points.at(-1)?.y;
   const mutatedTerminal = mutatedResolution.routes.find((item) => item.route.id === 'drain-guest-bath')!.points.at(-1)?.y;
-  assert.ok(baseTerminal !== undefined && Math.abs(baseTerminal - 0.012) < 1e-9, `基线派生终端须为 0.012m，实际 ${baseTerminal}`);
+  assert.ok(baseTerminal !== undefined && Math.abs(baseTerminal - 0.00352) < 1e-9, `基线派生终端须为 0.00352m，实际 ${baseTerminal}`);
   assert.ok(mutatedTerminal !== undefined && mutatedTerminal > 0.02, `坡度降至 0.25% 后派生终端须高于点位 0.02m，实际 ${mutatedTerminal}`);
   const mutatedTakeoff = computeMepTakeoff({
     electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],

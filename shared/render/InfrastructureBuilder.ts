@@ -299,7 +299,12 @@ function buildPlumbing(point: PlumbingPoint, plumbing: readonly PlumbingPoint[],
       return { model: null, diagnostic: `点位 ${point.id}: ${error instanceof Error ? error.message : String(error)}` };
     }
   } else {
-    const generic = buildFixture(fixtureType);
+    // 方形嵌砖隐形地漏（2026-12-09）：声明式 finish 选择专用配方；仍是同一个湿区完成面
+    // 高度解算入口，只有配方本体不同（顶面齐平、暗缝下沉、无亮面格栅）。
+    const effectiveType = point.type === 'drain' && point.finish === 'invisible_tile'
+      ? 'invisible_tile_drain'
+      : fixtureType;
+    const generic = buildFixture(effectiveType);
     if (!generic) return { model: null };
     model = generic;
     // Blender's shower anchor height is the finished-floor-to-head height. The

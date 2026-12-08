@@ -2685,12 +2685,23 @@ export class HouseScene implements SceneApi {
     for (const diagnostic of this.placementDiagnostics.points) {
       console.error('[scene] point placement:', diagnostic);
     }
+    const floorFollowers: Array<{ mesh: THREE.Mesh; roomId: string }> = [];
     for (const model of result.objects) {
       this.decorations.addMarker(model);
       if (MERGE_STATIC_UNITS && isMergeableUnit(model)) mergeUnitMaterials(model);
       if (model.userData?.inspectionLayer === 'pump-reserve') this.ensurePumpReserveLabel(model);
+      const roomId = model.userData?.roomId as string | undefined;
+      if (roomId) {
+        model.traverse((child) => {
+          const mesh = child as THREE.Mesh;
+          if (mesh.isMesh && mesh.userData?.materialRole === 'invisible_drain_tile') {
+            floorFollowers.push({ mesh, roomId });
+          }
+        });
+      }
     }
     this.batcher.batchScope('plumbing', result.objects, this.decorations.root);
+    this.textureManager.setFloorFollowers(floorFollowers);
     // 点位重载时若 MEP 检视层仍开着，预留包络跟随当前层状态，不因重建回到正常 3D。
     this.setPumpReserveInspectionVisible(this.mepRenderer.group.visible || this.mepOverviewState !== undefined);
     // 状态叠加层若正开着：给排水点位刚落位，重放一次把 plumbing 标记层补齐
