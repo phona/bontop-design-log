@@ -5,10 +5,12 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildBaySillGeometry } from '../../shared/render/BaySillGeometry.js';
 import { computePaintSillScope, type PaintSillFaceInput } from '../../shared/paint-sill-scope.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 
 /**
@@ -45,8 +47,10 @@ function sceneWithPaintSill() {
     // 面层配方下沉（S4）：paint_region/paint_sill_region/wall_region 不再是平级元素，
     // 而是墙/构件特征——整份 merged 一次喂入（mesh 的 userData.type 仍是各自语义标签）。
     elements: merged,
+    pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
     ceilingZones,
     furnishings: {},
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
   } as any);
 }
 

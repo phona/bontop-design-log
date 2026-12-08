@@ -11,6 +11,7 @@ import {
   type PipeBoxElement,
 } from '../../shared/render/PipeBoxNicheGeometry.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { computeLayoutBounds } from '../../shared/render/layout-bounds.js';
 import { buildFloorPlan } from '../../shared/plan/floor-plan.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
@@ -86,7 +87,7 @@ function makeDoor(frameSide: WallSide = 'south'): Extract<SceneElement, { type: 
     start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
     end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
     panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: frameSide,
-    frame_depth: 0.08, leaf_thickness: 0.008,
+    frame_depth: 0.08, leaf_thickness: 0.008, leaf_bottom_gap: 0.005,
   };
 }
 
@@ -121,9 +122,11 @@ test('冷热水口中点移动后净宽按南北沿位关系变化，不绑定 0
 });
 
 test('L 不设上限（2026-12-07 业主实测两根立管后撤销 0.25 硬限）；不钳位、不缩小壁龛', () => {
-  for (const width of [0.41, 0.60]) {
+  for (const width of [0.41, 0.50]) {
     close(pipeBoxNicheGeometry(makeDoorSideBox(width), makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]).width, 0.192, `L=${width}`);
   }
+  // 2026-12-08 主会话裁定：壁龛沿墙范围与包管重叠即 fail-closed，不再用遮挡补救。
+  assert.throws(() => pipeBoxNicheGeometry(makeDoorSideBox(0.60), makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]), /niche 沿墙范围 .* 与包管范围 .* 重叠/);
 });
 
 test('深度取包管 depth、前脸齐平；墙锚包管与壁龛共用完成面', () => {
@@ -132,6 +135,10 @@ test('深度取包管 depth、前脸齐平；墙锚包管与壁龛共用完成�
   const niche = pipeBoxNicheGeometry(box, makePlumbing(), POINT_WALLS);
   close(boxGeometry.frontCenter.x, 7.293, 'box front x');
   close(niche.frontCenter.x, 7.293, 'niche front x');
+  close(niche.backCenter.x, 7.293, 'niche back x');
+  close(niche.openingCenter.x, 7.093, 'niche opening x');
+  close(niche.openingAabb.minX, 7.093, 'niche opening aabb minX');
+  close(niche.openingAabb.maxX, 7.093, 'niche opening aabb maxX');
   close(niche.depth, box.depth, 'niche depth');
   close(niche.center.x, 7.193, 'niche centre x');
   close(niche.center.z, 1.8425, 'niche centre z');
@@ -264,17 +271,19 @@ test('居中版仍成立：壁龛在杆北侧，开关整段在壁龛下方须�
   assert.ok(validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ handset_side: 'east' }) }).some((issue) => issue.code === 'shower_handset_side_not_along_wall'));
 });
 
-test('正常 SceneBuilder 与 bounds 不出壁龛；拆改检视层出包管+壁龛幽灵体', () => {
+test('正常 SceneBuilder 出墙锚包管/壁龛；bounds、plan 与 DXF 仍不消费，拆改层继续出幽灵体', () => {
   const box = makeBox();
   const door = makeDoor();
+  const pointWalls = buildPlacementIndexes({ geometry: { walls: WALLS }, furnishings: {} }).pointWalls;
   const scene = buildScene({
-    rooms: [ROOM], walls: WALLS, elements: [...WALL_ELEMENTS, box, door], furnishings: {}, plumbing: makePlumbing(), tileBands: TILE_BANDS,
+    rooms: [ROOM], walls: WALLS, pointWalls, elements: [...WALL_ELEMENTS, box, door], furnishings: {}, plumbing: makePlumbing(), tileBands: TILE_BANDS,
   } as any);
   const exportIds: string[] = [];
   scene.exportRoot.traverse((object) => {
     if (object.userData?.objectId) exportIds.push(String(object.userData.objectId));
   });
-  assert.equal(exportIds.some((id) => id.endsWith(':niche')), false);
+  assert.ok(exportIds.includes('pipe_box:pipe_box_gbath_riser'));
+  assert.ok(exportIds.includes('pipe_box:pipe_box_gbath_riser:niche'));
   const niche = scene.viewOnlyRoot.getObjectByName('pipe_box_gbath_riser:niche');
   assert.ok(niche instanceof THREE.Mesh);
   assert.equal(niche.userData.targetType, 'pipe_box_niche');
@@ -282,6 +291,13 @@ test('正常 SceneBuilder 与 bounds 不出壁龛；拆改检视层出包管+壁
   close(niche.position.x, 7.193, 'ghost x');
   close(niche.position.z, 1.8425, 'ghost z');
   assert.deepEqual(scene.report.unsupported, []);
+
+  assert.throws(() => buildScene({
+    rooms: [ROOM], walls: WALLS, elements: [...WALL_ELEMENTS, box, door], furnishings: {},
+  } as any), /pipe_box_gbath_riser 需要 plumbing 上下文/);
+  assert.throws(() => buildScene({
+    rooms: [ROOM], walls: WALLS, elements: [...WALL_ELEMENTS, box, door], furnishings: {}, plumbing: makePlumbing(),
+  } as any), /pipe_box_gbath_riser 需要 pointWalls 上下文/);
 
   const boundsInput = { rooms: [{ x: ROOM.x, z: ROOM.z, width: ROOM.width, depth: ROOM.depth }] };
   assert.deepEqual(

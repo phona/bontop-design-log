@@ -130,6 +130,24 @@ describe('待决视图载体覆盖', () => {
     }
   });
 
+  it('客卫小台阶与门合并为一行，高度/斜面待决只由门顶层 blocker 承载', () => {
+    const rows = collectRows();
+    const doorRows = rows.filter((row) => row.id === 'multi_panel_sliding_door_gbath');
+    assert.equal(doorRows.length, 1);
+    const door = doorRows[0];
+    assert.equal(door.kind, 'opening');
+    assert.equal(door.room, 'guest_bath');
+    assert.ok(door.blocker.owner.includes('业主'));
+    assert.match(door.blocker.trigger, /2\/3\/5 公分/);
+    assert.match(door.blocker.trigger, /一起决定壁龛\/花洒是否改从湿区地面起量/);
+    assert.match(door.blocker.reverses_if, /台阶高度\/斜面宽度改定/);
+    assert.match(door.blocker.reverses_if, /shared\/masonry-takeoff\.ts/);
+    assert.match(door.blocker.rationale, /找坡坡度未定/);
+    assert.match(door.blocker.rationale, /实际离湿区地面高度=声明值-台阶高度/);
+    assert.match(door.blocker.rationale, /台阶砖、砂浆\/结合层、找坡与收口工程量尚未算入/);
+    assert.equal(rows.some((row) => row.id === 'wet_floor_step:multi_panel_sliding_door_gbath'), false);
+  });
+
   it('反向锚：梁体整类缺席必须被自检报出来（原实现发现不了）', () => {
     const rows = collectRows();
     const withoutBeams = new Set(rows.filter((row) => !row.id.startsWith('layout:beam:')).map((row) => row.id));

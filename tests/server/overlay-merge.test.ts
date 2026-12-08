@@ -522,6 +522,7 @@ elements:
     end_wall: {wall: w_gbath_east, wall_side: west}
     panels: 3
     height: 2.10
+    leaf_bottom_gap: 0.005
     open: true
     stack_side: east
     frame_side: south
@@ -557,6 +558,38 @@ elements:
     assert.throws(() => parseOverlay(base.replace(/    status: pending[\s\S]*?      rationale: 节点与尺寸未冻结\n/, '')), /blocker/);
     assert.throws(() => parseOverlay(base.replace('    end_wall: {wall: w_gbath_east, wall_side: west}\n', '')), /end_wall/);
     assert.throws(() => parseOverlay(base.replace('    panels: 3\n', '    panels: 1\n')), /panels/);
+  });
+
+  const step = `    wet_floor_step:
+      height: 0.03
+      bevel_width: 0.01
+      north_wall: w_balc_south
+      north_wall_side: south
+      plumbing_point_ids: [drain_gbath_shower]
+`;
+
+  it('requires leaf_bottom_gap and every wet-floor-step field', () => {
+    assert.throws(() => parseOverlay(base.replace('    leaf_bottom_gap: 0.005\n', '')), /leaf_bottom_gap/);
+    const withStep = parseOverlay(base + step);
+    const parsed = withStep.elements[0] as Extract<typeof withStep.elements[number], { type: 'multi_panel_sliding_door_run' }>;
+    assert.equal(parsed.wet_floor_step?.height, 0.03);
+    assert.equal(parsed.wet_floor_step?.bevel_width, 0.01);
+    for (const line of [
+      '      height: 0.03\n',
+      '      bevel_width: 0.01\n',
+      '      north_wall: w_balc_south\n',
+      '      north_wall_side: south\n',
+      '      plumbing_point_ids: [drain_gbath_shower]\n',
+    ]) {
+      assert.throws(() => parseOverlay(base + step.replace(line, '')), /wet_floor_step|height|bevel_width|north_wall|plumbing_point_ids/);
+    }
+    assert.throws(() => parseOverlay(base + step + '      blocker: {kind: pending_adjudication, owner: [业主], trigger: t, reverses_if: r, rationale: x}\n'), /Unrecognized|blocker/);
+    assert.throws(() => parseOverlay(base + step + '      bevel_blocker: {kind: pending_adjudication, owner: [业主], trigger: t, reverses_if: r, rationale: x}\n'), /Unrecognized|bevel_blocker/);
+  });
+
+  it('rejects a step bevel wider than the door frame band', () => {
+    assert.throws(() => parseOverlay(base + step.replace('      bevel_width: 0.01', '      bevel_width: 0.081')), /bevel_width/);
+    assert.throws(() => parseOverlay(base + step.replace('      height: 0.03', '      height: 0')), /height/);
   });
 });
 

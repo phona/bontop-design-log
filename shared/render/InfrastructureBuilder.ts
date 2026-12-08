@@ -10,9 +10,10 @@ import {
   type PointPlacementInput,
   type PointWall,
   resolvePointPlacementInWalls,
-  resolvePointHeight,
 } from '../point-placement.js';
 import { wallFaces } from '../wall-faces.js';
+import { buildShowerPreview } from './ShowerPreviewGeometry.js';
+import { resolvePlumbingPointHeight, type PlumbingHeightResolution } from '../plumbing-height.js';
 
 export interface InfrastructureInput {
   electrical: ElectricalPoint[];
@@ -21,6 +22,8 @@ export interface InfrastructureInput {
   pointWalls?: ReadonlyMap<string, PointWall>;
   /** 家具宿主索引（issue #98 二阶段 S1）：mount / anchor 点位无它即抛错（调用方接线缺陷）；与 buildScene 首帧、DXF、MEP 共用同一解算结果。 */
   mountHosts?: ReadonlyMap<string, PointMountHost>;
+  /** 湿区完成面标高；生产首建/刷新必须传，成员地漏顶面按此值对齐。 */
+  plumbingHeights?: PlumbingHeightResolution;
 }
 
 const FIXTURE_TYPES: Record<string, string> = {
@@ -279,34 +282,51 @@ function buildElectrical(point: ElectricalPoint, pointWalls: ReadonlyMap<string,
   return { model };
 }
 
-function buildPlumbing(point: PlumbingPoint, pointWalls: ReadonlyMap<string, PointWall> | undefined, mountHosts?: ReadonlyMap<string, PointMountHost>, siblings?: ReadonlyMap<string, PointPlacementInput>): { model: THREE.Group | null; diagnostic?: string } {
+function buildPlumbing(point: PlumbingPoint, plumbing: readonly PlumbingPoint[], pointWalls: ReadonlyMap<string, PointWall> | undefined, mountHosts?: ReadonlyMap<string, PointMountHost>, siblings?: ReadonlyMap<string, PointPlacementInput>, plumbingHeights?: PlumbingHeightResolution): { model: THREE.Group | null; diagnostic?: string } {
   const fixtureType = FIXTURE_TYPES[point.type];
   if (!fixtureType) return { model: null };
-  const model = buildFixture(fixtureType);
-  if (!model) return { model: null };
-
-  // Blender's shower anchor height is the finished-floor-to-head height. The
-  // shared recipe is authored from y=0 to y=1.2, so scale that local recipe to
-  // the declared top rather than placing its local origin at the top anchor.
-    const placementHeight = resolvePointHeight(point, mountHosts) ?? (point.type === 'drain' ? 0 : 0.5);
+  const placementHeight = resolvePlumbingPointHeight(point, plumbingHeights, mountHosts) ?? (point.type === 'drain' ? 0 : 0.5);
+  const drainTopAligned = point.type === 'drain' && plumbingHeights?.heights.has(point.id) === true;
+  let model: THREE.Group;
   let diagnostic: string | undefined;
-  if (point.type === 'shower') {
-    const localBounds = new THREE.Box3().setFromObject(model);
-    const localHeight = Math.max(localBounds.max.y - localBounds.min.y, 1e-9);
-    const scaleY = Math.max(0, placementHeight) / localHeight;
-    model.scale.y = scaleY;
-    // Align the recipe's actual lowest point to finished floor, preserving the
-    // declared point height as the actual top of the generated fixture.
-    diagnostic = placeModel(model, point, -localBounds.min.y * scaleY, pointWalls, 0, false, mountHosts, siblings);
+  if (point.type === 'shower' && point.interface?.preview_geometry) {
+    // 专用花洒在唯一构建分发点替换通用配方；其它电气/给排水与其它花洒不受影响。
+    // 平面只认冷热水口中点解算，组原点贴宿主墙完成面，不走 thin-plate 0.075m 惯例。
+    if (!pointWalls) return { model: null, diagnostic: `点位 ${point.id}: 专用花洒缺 pointWalls 解算上下文` };
+    try {
+      model = buildShowerPreview(point, plumbing, pointWalls).group;
+    } catch (error) {
+      return { model: null, diagnostic: `点位 ${point.id}: ${error instanceof Error ? error.message : String(error)}` };
+    }
   } else {
-    diagnostic = placeModel(model, point, placementHeight, pointWalls, 0, false, mountHosts, siblings);
+    const generic = buildFixture(fixtureType);
+    if (!generic) return { model: null };
+    model = generic;
+    // Blender's shower anchor height is the finished-floor-to-head height. The
+    // shared recipe is authored from y=0 to y=1.2, so scale that local recipe to
+    // the declared top rather than placing its local origin at the top anchor.
+    if (point.type === 'shower') {
+      const localBounds = new THREE.Box3().setFromObject(model);
+      const localHeight = Math.max(localBounds.max.y - localBounds.min.y, 1e-9);
+      const scaleY = Math.max(0, placementHeight) / localHeight;
+      model.scale.y = scaleY;
+      // Align the recipe's actual lowest point to finished floor, preserving the
+      // declared point height as the actual top of the generated fixture.
+      diagnostic = placeModel(model, point, -localBounds.min.y * scaleY, pointWalls, 0, false, mountHosts, siblings);
+    } else {
+      // 声明 height 是安装/接口标高；只有湿区成员地漏把它解释为完成面顶标高，
+      // 用配方实际局部最高点反推 group 原点，渲染层不补台阶数。
+      const localTop = drainTopAligned ? new THREE.Box3().setFromObject(model).max.y : 0;
+      diagnostic = placeModel(model, point, placementHeight - localTop, pointWalls, 0, false, mountHosts, siblings);
+    }
   }
   if (diagnostic !== undefined) return { model: null, diagnostic };
   const pumpReserve = point.type === 'pump_reserve';
   const waterEntry = point.type === 'water_supply';
+  const dedicatedShower = point.type === 'shower' && point.interface?.preview_geometry !== undefined;
   model.userData = metadata(point, 'plumbing', {
     placementHeight,
-    heightMeaning: point.type === 'shower' ? 'finished_floor_to_shower_head' : pumpReserve ? 'reserve_envelope_center_elevation' : 'fixture_origin_elevation',
+    heightMeaning: dedicatedShower ? 'preview_geometry_declared_from_finished_floor' : point.type === 'shower' ? 'finished_floor_to_shower_head' : drainTopAligned ? 'wet_floor_top_elevation' : pumpReserve ? 'reserve_envelope_center_elevation' : 'fixture_origin_elevation',
     ...(pumpReserve ? {
       label: '增压泵预留位',
       reserve_only: true,
@@ -353,7 +373,7 @@ export function buildInfrastructure(input: InfrastructureInput): InfrastructureB
     if (built.model) electrical.push(built.model);
   }
   for (const point of input.plumbing) {
-    const built = buildPlumbing(point, input.pointWalls, input.mountHosts, siblings);
+    const built = buildPlumbing(point, input.plumbing, input.pointWalls, input.mountHosts, siblings, input.plumbingHeights);
     if (built.diagnostic !== undefined) placementDiagnostics.push(built.diagnostic);
     if (built.model) plumbing.push(built.model);
   }

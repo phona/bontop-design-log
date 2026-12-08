@@ -372,6 +372,7 @@ export function buildRuntimeScene(inputs: SceneInputs): ReturnType<typeof buildS
     furnishings: inputs.house.furnishings,
     electrical: inputs.electrical,
     plumbing: inputs.plumbing,
+    pointWalls: placementIndexes.pointWalls,
     // 灯具派生只走共享实现 shared/lighting-fixtures.ts（权威投影调用同一个函数）：
     // offset 平移、anchorY_offset 锚点、宿主墙透传、fail-closed 全部只有一份口径，
     // linter 校验的灯因此与 app 渲染的灯是同一个点位。

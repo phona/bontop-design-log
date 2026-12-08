@@ -1082,7 +1082,7 @@ test('project-dxf: 多联动推拉门画当前态扇页、框带与东叠栈体'
       line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
       start_wall: { wall: 'w_west', wall_side: 'east' },
       end_wall: { wall: 'w_east', wall_side: 'west' },
-      panels: 3, height: 2.1, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+      panels: 3, height: 2.1, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
     },
   ];
   const result = buildProjectDxf(input);

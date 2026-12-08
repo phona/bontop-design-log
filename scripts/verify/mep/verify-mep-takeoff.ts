@@ -9,6 +9,7 @@ import {
 import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit } from '../../../shared/mep-takeoff.js';
 import { sourceFile } from '../../../shared/envelope-sources.js';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 
 /**
@@ -69,13 +70,15 @@ function resolveFactExpression(raw: string | undefined): number | string | undef
 
   // 点位宿主墙索引（issue #98 S1）+ mount 家具宿主索引（issue #98 S2）：与 verify:mep /
   // takeoff:mep / DXF 同一解算，量只有一份（家具由共享解算一次解出，不再直读手写 x/z）。
-const takeoffGateIndexes = buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: ProjectCatalog.load('.').getFurnishings(), anchors: { rooms: new Map(ProjectCatalog.load('.').getRooms().map((room) => [room.id, room])) } });
+const takeoffGateCatalog = ProjectCatalog.load('.');
+const takeoffGatePlumbingHeights = resolveCatalogPlumbingHeights(takeoffGateCatalog, plumbing as unknown as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
+const takeoffGateIndexes = buildPlacementIndexes({ geometry: { walls: takeoffGateCatalog.getWalls() }, furnishings: takeoffGateCatalog.getFurnishings(), anchors: { rooms: new Map(takeoffGateCatalog.getRooms().map((room) => [room.id, room])) } });
 const sources = endpointSourcesFromFacts({
   electrical: electrical as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['electrical'],
   plumbing: plumbing as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['plumbing'],
   ceiling: ceiling as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['ceiling'],
   hvac: hvac as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['hvac'],
-}, takeoffGateIndexes.pointWalls, takeoffGateIndexes.mountHosts);
+}, takeoffGateIndexes.pointWalls, takeoffGateIndexes.mountHosts, takeoffGatePlumbingHeights.heights);
 // Keep the takeoff gate on the same cross-file contract as verify:mep.  The
 // resolver can report a count, but it cannot detect duplicate source IDs or a
 // plumbing route with contradictory evidence/status declarations.
@@ -90,7 +93,8 @@ const takeoff = computeMepTakeoff({
   resolution,
   rules,
   // 穿墙孔数按派生交点计（issue #98 第五阶段 S3），墙几何与端点解算同一份 catalog。
-  penetrationWalls: ProjectCatalog.load('.').getWalls(),
+  penetrationWalls: takeoffGateCatalog.getWalls(),
+  plumbingHeights: takeoffGatePlumbingHeights.heights,
 });
 
 const activeElectricalIds = new Set(

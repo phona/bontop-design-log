@@ -586,6 +586,14 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
   const elements = collectElements();
   const configStatusById = new Map(elements.map((element) => [element.id, element.configStatus]));
 
+  it('surfaces the nested wet-floor-step adjudication through the door top-level blocker', () => {
+    const door = elements.find((element) => element.id === 'multi_panel_sliding_door_gbath');
+    assert.ok(door?.blocker);
+    assert.ok(door.blocker.owner.includes('业主'));
+    assert.match(door.blocker.trigger, /2\/3\/5 公分台阶对比图/);
+    assert.match(door.blocker.rationale, /台阶0\.03与斜面0\.01均为占位/);
+  });
+
   it('reads every element status from the status field, never from position_status', () => {
     // 通用锚：有 status 声明的对象，采集器给出的 configStatus 必须**等于 status 原值**。
     // 采集器一旦改回 position_status 优先，两个面板点就会从这里分歧。

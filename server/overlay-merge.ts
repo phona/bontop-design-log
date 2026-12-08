@@ -245,7 +245,21 @@ const SinglePocketDoorRunSchema = z
   });
 
 // 多联动吊轨推拉门（2026-12-06）：清玻璃、轨道固定结构板或梁是类型语义，不接受 glass/track_mount。
-// 位置只认墙脸锚点；panels/open/stack_side/frame_side/frame_depth/leaf_thickness 全部必填。
+// 位置只认墙脸锚点；panels/open/stack_side/frame_side/frame_depth/leaf_thickness/leaf_bottom_gap 全部必填。
+// 台阶未决只由门顶层 blocker 承载，嵌套 blocker/bevel_blocker 均拒收，避免同一构件出两行。
+const WetFloorStepSchema = z
+  .object({
+    height: z.number().finite().positive(),
+    bevel_width: z.number().finite().positive(),
+    north_wall: z.string().min(1),
+    north_wall_side: z.enum(['north', 'south', 'east', 'west']),
+    plumbing_point_ids: z.array(z.string().min(1)).min(1),
+  })
+  .strict()
+  .refine((step) => new Set(step.plumbing_point_ids).size === step.plumbing_point_ids.length, {
+    message: 'wet_floor_step.plumbing_point_ids 不得重复',
+  });
+
 const MultiPanelSlidingDoorRunSchema = z
   .object({
     id: z.string().min(1),
@@ -266,16 +280,21 @@ const MultiPanelSlidingDoorRunSchema = z
     }).strict(),
     panels: z.number().int().min(2),
     height: z.number().finite().positive(),
+    leaf_bottom_gap: z.number().finite().nonnegative(),
     open: z.boolean(),
     stack_side: z.enum(['north', 'south', 'east', 'west']),
     frame_side: z.enum(['north', 'south', 'east', 'west']),
     frame_depth: z.number().finite().positive(),
     leaf_thickness: z.number().finite().positive(),
+    wet_floor_step: WetFloorStepSchema.optional(),
     status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
     blocker: ComponentBlockerSchema.optional(),
     note: z.string().min(1).optional(),
   })
   .strict()
+  .refine((door) => door.wet_floor_step === undefined || door.wet_floor_step.bevel_width <= door.frame_depth + 1e-9, {
+    message: 'multi_panel_sliding_door_run wet_floor_step.bevel_width 不得超过 frame_depth',
+  })
   .refine((door) => multiPanelSlidingDoorBlockerRequired(door.status) === false || door.blocker !== undefined, {
     message: 'multi_panel_sliding_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
   });
@@ -422,8 +441,7 @@ const PipeBoxNicheSchema = z
 // 盒面贴砖面积进 totalTileSqm（COST-060-08）、条数/板材/砂浆量由
 // shared/masonry-takeoff.ts 自本声明派生；人工单价（单管 ¥200/条、双管 ¥300/条）
 // 住 config/masonry-labor.yaml extras，见 COST-060-05。
-// 盒不渲染（SceneBuilder 显式跳过）：立管位是 infer（±0.3m），量房前渲成实体
-// 会把未核实几何当成事实；量房后若立管位确认，可再议是否出网。
+// 完整墙锚盒（当前客卫）在正常视图出实体；无墙锚盒仍只出拆改幽灵体，避免把推断立管位当事实。
 // 碰撞：不需要（贴墙角盒，不占通道；见 AGENTS.md「碰撞/相机修改铁律」）。
 const PipeBoxSchema = z
   .object({

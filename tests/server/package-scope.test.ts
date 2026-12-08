@@ -6,12 +6,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
-import { buildObjectPackageIndex, isPointSourceAllSelector, resolvePackageScope, sourceWallIdOf, type ProjectScopeInput } from '../../shared/package-scope.js';
+import { buildObjectPackageIndex, isPointSourceAllSelector, resolvePackageScope, sourcePipeBoxIdOf, sourceWallIdOf, type ProjectScopeInput } from '../../shared/package-scope.js';
 import { loadModelPackageLinks } from '../../server/model-package-links.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { mergeSceneElements, parseOverlayFiles } from '../../server/overlay-merge.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
+import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 
 const project: ProjectScopeInput = {
   house: {
@@ -470,23 +472,29 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
     const mg = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(mg);
     const elements = mergeSceneElements(layout.walls as never, parseOverlayFiles());
+    const placementIndexes = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} });
     const scene = buildScene({
       walls: layout.walls,
       rooms: layout.rooms,
       elements,
       ceilingZones: loadCeilingConfig(),
       furnishings: {},
+      plumbing: parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8')),
+      pointWalls: placementIndexes.pointWalls,
     } as never) as unknown as {exportRoot: {traverse: (fn: (o: never) => void) => void}};
     const objectIds = new Set<string>();
+    const wetFloorStepObjectIds = new Set<string>();
     scene.exportRoot.traverse((object: never) => {
-      const userData = (object as {userData?: {objectId?: string}}).userData;
+      const userData = (object as {userData?: {objectId?: string; type?: string}}).userData;
       if (userData?.objectId) objectIds.add(userData.objectId);
+      if (userData?.type === 'wet_floor_step' && userData.objectId) wetFloorStepObjectIds.add(userData.objectId);
     });
     // 源墙 id 集合：桥接的兜底域（`墙id:N`/`墙id:N.M` → 墙id）
     const sourceWallIds = new Set([...objectIds].map(sourceWallIdOf));
+    const sourcePipeBoxIds = new Set([...objectIds].map(sourcePipeBoxIdOf));
     // 待拆墙按设计不出现在拆除后的 3D 场景里，但仍属于 PKG-020 的合法范围。
     const demolishWallIds = new Set(elements.filter((element) => element.type === 'wall' && element.demolish).map((element) => element.id));
-    return {objectIds, sourceWallIds, demolishWallIds};
+    return {objectIds, sourceWallIds, sourcePipeBoxIds, wetFloorStepObjectIds, demolishWallIds};
   }
 
   it('每条 link 的非家具 objectId 全部可在场景里命中（直接或经源墙 id 桥接）', () => {
@@ -499,7 +507,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
         sceneElements: mergeSceneElements(layout.walls as never, parseOverlayFiles()).map((element) => ({id: element.id, type: element.type})),
       },
     };
-    const {objectIds, sourceWallIds, demolishWallIds} = productionScene();
+    const {objectIds, sourceWallIds, sourcePipeBoxIds, demolishWallIds} = productionScene();
     assert.ok(objectIds.has('w_vrv_east'), 'w_vrv_east 冻结为现存实体墙，必须由正常墙对象命中');
     const checked: string[] = [];
     const checkedIds = new Set<string>();
@@ -509,8 +517,8 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       // 非家具对象 id（不含点号）：墙 / 围护构件 / floor zone / 派生踢脚 / 帘布 / 隔断。
       const hostIds = scopeIds.filter((id) => !id.includes('.'));
       for (const id of hostIds) {
-        const hit = objectIds.has(id) || sourceWallIds.has(id) || demolishWallIds.has(id);
-        assert.ok(hit, `${link.id} 的对象 id ${id} 在 buildScene 产出里命中不了（objectId 直接命中与 sourceWallIdOf 桥接都失败）——选择器又会静默 no-op`);
+        const hit = objectIds.has(id) || sourceWallIds.has(id) || sourcePipeBoxIds.has(id) || demolishWallIds.has(id);
+        assert.ok(hit, `${link.id} 的对象 id ${id} 在 buildScene 产出里命中不了（objectId 直接命中与 sourceWallIdOf/sourcePipeBoxIdOf 桥接都失败）——选择器又会静默 no-op`);
         checkedIds.add(id);
       }
       if (hostIds.length) checked.push(`${link.id}:${hostIds.length}`);
@@ -523,6 +531,21 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
     for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath', 'multi_panel_sliding_door_gbath']) {
       assert.ok(checkedIds.has(id), `${id} 应进入命中检查集合（S6 的 ids 直选）`);
     }
+  });
+
+  it('包管状态 id 与工作包裸 id 两种查法都能命中同一正常实体', () => {
+    const {objectIds, sourcePipeBoxIds} = productionScene();
+    assert.ok(objectIds.has('pipe_box:pipe_box_gbath_riser'));
+    assert.ok(objectIds.has('pipe_box:pipe_box_gbath_riser:niche'));
+    assert.ok(sourcePipeBoxIds.has('pipe_box_gbath_riser'));
+    assert.equal(sourcePipeBoxIdOf('pipe_box:pipe_box_gbath_riser:niche'), 'pipe_box_gbath_riser');
+  });
+
+  it('客卫台阶沿用门裸 objectId，工作包正查与反查无需后缀桥接', () => {
+    const {objectIds, wetFloorStepObjectIds} = productionScene();
+    assert.deepEqual([...wetFloorStepObjectIds], ['multi_panel_sliding_door_gbath']);
+    assert.ok(objectIds.has('multi_panel_sliding_door_gbath'));
+    assert.equal([...objectIds].some((id) => id.endsWith(':wet_floor_step')), false);
   });
 
   it('桥接方向正确：只有墙 mesh 的后缀 id 才桥回墙 id，构件 id 不被桥接篡改', () => {

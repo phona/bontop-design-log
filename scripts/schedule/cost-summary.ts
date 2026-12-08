@@ -127,6 +127,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { RuleEngine } from '../../server/rule-engine.js';
 import {
@@ -959,6 +960,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
   };
   // 宿主索引单一产地（issue #98 二阶段 S1）：见下 endpointSourcesFromFacts 的 costIndexes。
   const costCatalog = ProjectCatalog.load('.');
+  const costPlumbingHeights = resolveCatalogPlumbingHeights(costCatalog, plumbing as unknown as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
   const costIndexes = buildPlacementIndexes({ geometry: { walls: costCatalog.getWalls() }, furnishings: costCatalog.getFurnishings(), anchors: { rooms: new Map(costCatalog.getRooms().map((room) => [room.id, room])) } });
   const sources = endpointSourcesFromFacts({
     electrical,
@@ -969,7 +971,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
     // （scripts/project/mep-takeoff.ts 同式）完全同一条装配路径——mount 挂载点位（两条起夜灯
     // 路线端点）由宿主脸解出，漏传会让 resolveMepRoutes 少解析 2 条路线、计价管长/导线量
     // 静默缩水（2026-11-07 独立评审 blocking：¥16,035→¥15,986 即此错）。
-  }, costIndexes.pointWalls, costIndexes.mountHosts);
+  }, costIndexes.pointWalls, costIndexes.mountHosts, costPlumbingHeights.heights);
   const takeoff = computeMepTakeoff({
     electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
     plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],
@@ -979,7 +981,8 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
     resolution: resolveMepRoutes(coordination, sources),
     rules,
     // 穿墙孔数按派生交点计（issue #98 第五阶段 S3）：与 takeoff:mep 同一条装配路径。
-    penetrationWalls: ProjectCatalog.load('.').getWalls(),
+    penetrationWalls: costCatalog.getWalls(),
+    plumbingHeights: costPlumbingHeights.heights,
   });
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { project?: { usable_area?: number } };
   const areaSqm = house.project?.usable_area;

@@ -26,6 +26,7 @@ export interface ShowerColdHotMidpoint {
   wallId: string;
   wallSide: WallSide;
   normal: PlanPoint;
+  tangent: PlanPoint;
   hotAlong: number;
   coldAlong: number;
 }
@@ -69,12 +70,18 @@ export interface PipeBoxNicheGeometry {
   /** 三联动门线与本墙完成面交点的沿位（声明了 door_line 参照边时），否则 null。 */
   doorLineAlong: number | null;
   center: PlanPoint;
+  /** 贴墙完成面（壁龛背板面）。 */
   frontCenter: PlanPoint;
+  /** 背板面；与 frontCenter 同点，显式区分“贴墙脸”和“朝房间开口”。 */
+  backCenter: PlanPoint;
+  /** 朝房间的外缘开口中心；渲染腔体不得在 this 处画封口面。 */
+  openingCenter: PlanPoint;
   wallOrigin: PlanPoint;
   tangent: PlanPoint;
   normal: PlanPoint;
   rotationY: number;
   aabb: PlanAabb;
+  openingAabb: PlanAabb;
 }
 
 export type MultiPanelSlidingDoorRunElement = Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>;
@@ -194,6 +201,7 @@ export function resolveShowerColdHotMidpoint(
     wallId: midpoint.wallId,
     wallSide: midpoint.wallSide,
     normal: midpoint.normal,
+    tangent: tangentAt(wallIndex.get(hot.placement.wallId)!, along, `花洒 ${hostId} 冷热水口中点切线`),
     hotAlong: hot.placement.along,
     coldAlong: cold.placement.along,
   };
@@ -331,6 +339,11 @@ export function pipeBoxNicheGeometry(
   const alongSouth = resolveEdge('south', niche.along.south);
   const width = alongSouth - alongNorth;
   if (width <= EPS) throw new Error(`包管 ${box.id}: niche 净宽必须 > 0`);
+  // 壁龛是沿墙凸出的独立腔体，不是包管盒上的开洞：沿墙范围与包管重叠即拒绝，
+  // 接触（端点相等）合法。渲染层不得用遮挡补救这一关系错误。
+  if (alongNorth < boxGeometry.alongEnd - EPS && alongSouth > boxGeometry.alongStart + EPS) {
+    throw new Error(`包管 ${box.id}: niche 沿墙范围 [${alongNorth.toFixed(4)}, ${alongSouth.toFixed(4)}] 与包管范围 [${boxGeometry.alongStart.toFixed(4)}, ${boxGeometry.alongEnd.toFixed(4)}] 重叠`);
+  }
   const top = niche.bottom + niche.height;
   if (niche.bottom < box.bottom - EPS || top > box.top + EPS) {
     throw new Error(`包管 ${box.id}: niche 底/顶必须落在包管盒 ${box.bottom.toFixed(3)}–${box.top.toFixed(3)}m 内`);
@@ -340,6 +353,8 @@ export function pipeBoxNicheGeometry(
   const front = resolveWallPoint(wallIndex, niche.wall, niche.wall_side, centerAlong, `包管 ${box.id}:niche 墙脸中心`);
   const depth = box.depth;
   const center = { x: front.x + front.normal.x * depth / 2, z: front.z + front.normal.z * depth / 2 };
+  const backCenter = { x: front.x, z: front.z };
+  const openingCenter = { x: front.x + front.normal.x * depth, z: front.z + front.normal.z * depth };
   return {
     id: `${box.id}:niche`,
     hostId: box.id,
@@ -358,12 +373,15 @@ export function pipeBoxNicheGeometry(
     midpointAlong: state.midpoint?.along ?? null,
     doorLineAlong: state.doorLineAlong,
     center,
-    frontCenter: { x: front.x, z: front.z },
+    frontCenter: backCenter,
+    backCenter,
+    openingCenter,
     wallOrigin: origin,
     tangent,
     normal: front.normal,
     rotationY: rotationForTangent(tangent),
     aabb: rectAabb(center, tangent, front.normal, width, depth),
+    openingAabb: rectAabb(openingCenter, tangent, front.normal, width, 0),
   };
 }
 

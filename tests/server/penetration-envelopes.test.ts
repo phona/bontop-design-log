@@ -27,6 +27,10 @@ const box = (minX: number, maxX: number, minY: number, maxY: number, minZ: numbe
 const wallPlusX: ResolvedWall = { id: 'w', x1: 0, z1: 0, x2: 5, z2: 0, height: 2.8 };
 const room = (id: string, x: number, z: number): ResolvedRoom => ({ id, name: id, x, z, width: 1, depth: 1, height: 2.8, type: 'public' } as ResolvedRoom);
 const northRoom: ResolvedRoom = room('r', 2.5, -3);
+const guestBathRoom: ResolvedRoom = {
+  id: 'guest_bath', name: '客卫', x: 6.57795, z: 2.7275, width: 1.6451, depth: 2.74,
+  height: 2.8, type: 'private', boundary_count: 4,
+};
 const opening = (over: Partial<ResolvedOpening>): ResolvedOpening => ({ id: 'd', type: 'door', x: 2.5, z: 0, width: 1, height: 2.1, ...over });
 
 const target = (entity: string, b: Aabb3, type = 'cabinet'): EnvelopeTarget => ({ entity, type, box: b });
@@ -108,7 +112,7 @@ describe('sliding door open state', () => {
       furniture: [],
       targets: [target('t-stack', box(3.5, 4.2, 0, 2.6, -0.1, 0.1)), target('t-passage', box(0.2, 0.8, 0, 2.6, -0.1, 0.1))],
       config: { sliding_open: { enabled: true } },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const hit = report.hits.find((h) => h.envelope_kind === 'sliding_open');
@@ -128,11 +132,11 @@ describe('multi-panel sliding door open state', () => {
     line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
     start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
     end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
-    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
   };
 
   it('uses the shared east-stack geometry for all three open leaves', () => {
-    const boxes = multiPanelSlidingDoorOpenObbs(door as Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>, walls);
+    const boxes = multiPanelSlidingDoorOpenObbs(door as Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>, walls, [guestBathRoom], 0);
     assert.equal(boxes.length, 3);
     for (const obb of boxes) assert.ok(Math.abs(obb.center.x - 7.046733333333333) < 1e-9);
     assert.deepEqual(boxes.map((obb) => Number(obb.center.z.toFixed(3))), [2.354, 2.364, 2.374]);
@@ -140,13 +144,13 @@ describe('multi-panel sliding door open state', () => {
 
   it('hits the east stack but leaves the west passage clear', () => {
     const input: EnvelopeInput = {
-      walls, rooms: [], elements: [door], furniture: [],
+      walls, rooms: [guestBathRoom], elements: [door], furniture: [],
       targets: [
         target('t-stack', box(6.85, 7.2, 0, 2.1, 2.34, 2.39)),
         target('t-passage', box(5.9, 6.7, 0, 2.1, 2.34, 2.39)),
       ],
       config: { sliding_open: { enabled: true } },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const hit = report.hits.find((item) => item.envelope_id === 'envelope:multi_panel_sliding:multi_panel_sliding_door_gbath');
@@ -165,7 +169,7 @@ describe('furniture envelopes: appliance_door depth + drawer + chair + wardrobe'
       // 目标与包络（x[9.5,10]）在 x[9.5,9.8] 相交 → 深 0.3；家电自体作为 target 也会被「排除 Owner」滤掉。
       targets: [target('furniture:kitchen:fridge:5', fridge.box, 'fridge'), target('t-dock', box(9.5, 9.8, 0, 2, 0, 1))],
       config: { furniture: [{ id: 'env.fridge.door', type: 'fridge', kind: 'appliance_door', open_face: 'west', swing_m: 0.5, declared_basis: 'test' }] },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const hit = report.hits.find((h) => h.envelope_kind === 'appliance_door')!;
@@ -185,7 +189,7 @@ describe('furniture envelopes: appliance_door depth + drawer + chair + wardrobe'
       furniture: [dresser],
       targets: [target('t-far', box(0, 1.4, 0, 0.85, 7, 8))], // 3m+ away
       config: { furniture: [{ id: 'env.drawer', type: 'master_hot_season_low_dresser', kind: 'drawer', open_face: 'north', extend_m: 0.35, declared_basis: 'test' }] },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     assert.equal(report.hits.length, 0, 'a drawer with nothing in front does not hit');
@@ -203,7 +207,7 @@ describe('furniture envelopes: appliance_door depth + drawer + chair + wardrobe'
       // 目标放在拉出落位（-z 0.45，即 z≈2.33..2.77）会撞、放南侧原位不外扩不撞。
       targets: [target('t-north', box(7.33, 7.77, 0, 0.85, 2.0, 2.4)), target('t-south', box(7.33, 7.77, 0, 0.85, 3.3, 3.6))],
       config: { furniture: [{ id: 'env.chair', type: 'chair', kind: 'chair_pullout', pullout_axis: 'backrest', pullout_m: 0.45, declared_basis: 'test' }] },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const hit = report.hits.find((h) => h.envelope_kind === 'chair_pullout');
@@ -223,7 +227,7 @@ describe('furniture envelopes: appliance_door depth + drawer + chair + wardrobe'
       furniture: [wardrobe],
       targets: [target('t-south', box(2.0, 2.9, 0, 2.8, 4.9, 5.2)), target('t-north', box(2.0, 2.9, 0, 2.8, 4.0, 4.28))],
       config: { furniture: [{ id: 'env.wardrobe', type: 'master_north_wall_wardrobe_950', kind: 'wardrobe_door', door_face_axis: 'local+z', leaf_width_m: 0.29, leaf_count: 3, declared_basis: 'test' }] },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const hit = report.hits.find((h) => h.envelope_kind === 'wardrobe_door');
@@ -245,7 +249,7 @@ describe('envelope_undeclared (未申报 → 显形，不猜)', () => {
       targets: [],
       config: { furniture: [{ id: 'env.fridge', type: 'fridge', kind: 'appliance_door', open_face: 'west', swing_m: 0.5, declared_basis: 'test' }] },
       mepTypes: ['mb_vanity_pvc_service_chase'],
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     const types = report.undeclared.map((u) => u.type).sort();
@@ -262,7 +266,7 @@ describe('envelope_undeclared (未申报 → 显形，不猜)', () => {
       furniture: [entry('furniture:a:fridge:0', 'fridge', box(0, 0.7, 0, 1.8, 0, 0.7))],
       targets: [],
       config: { furniture: [{ id: 'env.fridge', type: 'fridge', kind: 'appliance_door', open_face: 'west', swing_m: 0.5, declared_basis: 'test' }] },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const report = computeEnvelopeShadow(input);
     assert.equal(report.undeclared.length, 0);
@@ -278,7 +282,7 @@ describe('envelope shadow is observe-only (never error/warning)', () => {
       furniture: [],
       targets: [target('t', box(1.0, 1.6, 0, 2.1, -1.0, -0.2))],
       config: { door_swing: { enabled: false } },
-      source: 'test',
+      source: 'test', dryFloorY: 0,
     };
     const enabled = computeEnvelopeShadow({ ...input, config: { door_swing: { enabled: true } } });
     for (const hit of enabled.hits) assert.equal(hit.level, 'info');

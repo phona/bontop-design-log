@@ -5,6 +5,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
@@ -65,8 +66,10 @@ function sceneWithWallTile() {
   // 走 mergeSceneElements（与 App 同路径）：bay_sill 的 wall 引用在此解析成 points/wallRefs，
   // sill_region 靠它找到防水台构件几何；直接喂原始 YAML 的 bay_sill 没有 points 会炸。
   const merged = mergeSceneElements(resolvedWalls(), parseOverlayFiles());
+  const walls = resolvedWalls();
   return buildScene({
-    walls: resolvedWalls(),
+    walls,
+    pointWalls: buildPlacementIndexes({ geometry: { walls }, furnishings: {} }).pointWalls,
     rooms: resolveLayout(MG).rooms,
     elements: merged,
     furnishings: {},

@@ -228,7 +228,7 @@ describe('shower niche cross-object validation', () => {
     id: 'multi_panel_sliding_door_gbath', type: 'multi_panel_sliding_door_run', room: 'guest_bath',
     line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
     start_wall: { wall: 'w_gbath_west', wall_side: 'east' }, end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
-    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
   };
   const plumbing: ShowerNichePlumbingPoint[] = [
     { id: 'shower_gbath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west', along: 0.6425, interface: { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: 'south', handset_reach_max: 0.105, rail_offset: 0 } },

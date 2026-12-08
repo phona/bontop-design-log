@@ -17,6 +17,7 @@ import { lintMepCoordination, type MepLintLayoutContext } from '../shared/mep-hv
 import { deriveMepPenetrationAt } from '../shared/condensate-chain.js';
 import { parseProjectHvacFacts } from '../shared/project-render-facts-schema.js';
 import { mergeSceneElements } from './overlay-merge.js';
+import { resolveCatalogPlumbingHeights } from './plumbing-height-context.js';
 import type { OverlayConfig } from './overlay-merge.js';
 import type { CurrentScheme, CurtainState, ProjectRenderFacts, ProjectRenderFactsProjection } from '../shared/types.js';
 import type { EnvironmentConfig } from '../shared/environment-schema.js';
@@ -319,7 +320,8 @@ export function createApiRouter(deps: ApiDeps): Router {
         furnishings: deps.catalog.getFurnishings(),
         anchors: { rooms: new Map(deps.catalog.getRooms().map((room) => [room.id, room])) },
       });
-      const sources = endpointSourcesFromFacts(facts, placementIndexes.pointWalls, placementIndexes.mountHosts);
+      const plumbingHeights = resolveCatalogPlumbingHeights(deps.catalog, facts.plumbing, deps.getOverlay?.());
+      const sources = endpointSourcesFromFacts(facts, placementIndexes.pointWalls, placementIndexes.mountHosts, plumbingHeights.heights);
       validateMepCoordination(config, sources);
       res.json({ ...config, lint: lintMepCoordination(config, sources, deps.getMepLintContext?.()) });
     } catch (err) {

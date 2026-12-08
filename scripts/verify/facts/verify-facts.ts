@@ -31,6 +31,7 @@ import * as yaml from 'js-yaml';
 import { lintFacts, type FactsRegistry, type FactsWorkspace } from '../../../shared/facts-lint.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, resolveMepRoutes, validateMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { BudgetCalculator, loadMasonryTakeoff } from '../../../server/budget-calculator.js';
 import { activeMasonryCard, loadMasonryQuotes, nicheCosts, pipeBoxCosts } from '../../../server/masonry-quotes.js';
@@ -133,13 +134,14 @@ const mepEndpoints: Record<string, { x: number; z: number; y?: number }> = {};
 // （二阶段 S1）点位宿主墙索引（S1）与 mount 家具宿主索引（S2）一律取 buildPlacementIndexes
 // 产物，与 verify:mep 同一解算；家具解算诊断由 verify:furniture 门禁负责，本文件不重复计入。
 const factsCatalog = ProjectCatalog.load('.');
+const factsPlumbingHeights = resolveCatalogPlumbingHeights(factsCatalog, mepDocs[1]?.doc as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
 const factsPlacementIndexes = buildPlacementIndexes({ geometry: { walls: factsCatalog.getWalls() }, furnishings: factsCatalog.getFurnishings(), anchors: { rooms: new Map(factsCatalog.getRooms().map((room) => [room.id, room])) } });
 const mepSources = mepDocs.length ? endpointSourcesFromFacts({
   electrical: mepDocs[0].doc,
   plumbing: mepDocs[1].doc,
   ceiling: mepDocs[2].doc,
   hvac: mepDocs[3].doc,
-}, factsPlacementIndexes.pointWalls, factsPlacementIndexes.mountHosts) : undefined;
+}, factsPlacementIndexes.pointWalls, factsPlacementIndexes.mountHosts, factsPlumbingHeights.heights) : undefined;
 if (mepSources) {
   const mepConfig = loadDoc('config/mep-hvac-coordination.yaml') as { routes?: unknown[] } | null;
   const wanted = new Set<string>();
@@ -292,6 +294,7 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     resolution: mepResolution,
     rules: mepRules,
     penetrationWalls: catalog.getWalls(),
+    plumbingHeights: factsPlumbingHeights.heights,
   });
 
   return {

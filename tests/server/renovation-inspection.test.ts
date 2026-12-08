@@ -6,6 +6,7 @@ import { load as parseYaml } from 'js-yaml';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { mergeSceneElements, parseOverlayFiles } from '../../server/overlay-merge.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { buildRenovationInspectionOverlays, deriveRenovationInspectionSpecs } from '../../shared/render/renovation-inspection.js';
 import { parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
 import type { PlumbingPoint, SceneElement } from '../../shared/types.js';
@@ -14,8 +15,9 @@ import type { PointWall } from '../../shared/point-placement.js';
 const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
 const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
 
-function build(plumbing?: PlumbingPoint[]) {
-  return buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {}, ...(plumbing ? { plumbing } : {}) } as any);
+function build(plumbing: PlumbingPoint[] = PLUMBING) {
+  const pointWalls = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls;
+  return buildScene({ rooms: layout.rooms, walls: layout.walls, pointWalls, elements, furnishings: {}, plumbing } as any);
 }
 
 function overlays(root: THREE.Object3D): THREE.Mesh[] {
@@ -60,12 +62,8 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   const exportMeshes = overlays(scene.exportRoot);
   assert.ok(viewMeshes.length >= 4, `当前至少有 3 段拆除墙 + 1 处找平层，实际 ${viewMeshes.length}`);
   assert.equal(exportMeshes.length, 0);
-  // 不传 plumbing 时三处包管无立管锚点可落，进 missing（fail-closed），不是静默缺失；
-  // 无几何的两项（原始门体 / 未建模栏杆）只记 notes，不进 report.unsupported。
-  assert.deepEqual(
-    scene.report.unsupported.map((message) => message.split(':')[0]).sort(),
-    ['pipe_box_gbath_riser', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser'],
-  );
+  // 生产上下文齐全：三处包管幽灵体都落位，未决项不混进 unsupported。
+  assert.deepEqual(scene.report.unsupported, []);
 
   const actions = new Set(viewMeshes.map((mesh) => mesh.userData.renovationAction));
   assert.deepEqual([...actions].sort(), ['demolish', 'modify', 'new']);
@@ -93,11 +91,11 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   for (const id of ['w_part_a', 'w_part_b', 'w_st_partition']) assert.equal(normalWallIds.has(id), false, `${id} 正常视图仍应跳过`);
 
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  // 1 找平 + 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 = 21。
-  assert.equal(modifyMeshes.length, 21);
+  // 1 找平 + 18 墙面板 + 2 顶板 + 3 包管 + 客卫壁龛/隔板 = 26。
+  assert.equal(modifyMeshes.length, 26);
   assert.deepEqual(
     [...new Set(modifyMeshes.map((mesh) => mesh.userData.sourceObjectId))].sort(),
-    ['living_west_step_fill', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
+    ['living_west_step_fill', 'pipe_box_gbath_riser', 'pipe_box_gbath_riser:niche', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
   );
   for (const mesh of modifyMeshes) {
     assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
@@ -178,7 +176,7 @@ test('拆除墙幽灵体按结构墙厚与标高构建，不依赖正常墙体 m
   }
 });
 
-test('墙锚包管与壁龛只在拆改层出幽灵体，缺冷热水口中点宿主 fail-closed', () => {
+test('墙锚包管与壁龛在拆改层出幽灵体，缺冷热水口中点宿主 fail-closed', () => {
   const box: SceneElement = {
     id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
     pipes: 1, width: 0.20, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,

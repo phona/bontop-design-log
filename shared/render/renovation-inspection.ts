@@ -95,7 +95,7 @@ export function deriveRenovationInspectionSpecs(elements: readonly SceneElement[
         ...(element.status ? { status: element.status } : {}),
       });
     } else if (element.type === 'pipe_box') {
-      // 包管盒不渲染（立管位是推断）：层里现建幽灵体，位置取立管锚点（见 build）。
+      // 正常视图已有墙锚实体；本层仍出橙色幽灵体供拆改检视，无墙锚盒只在本层出现。
       specs.push({
         id: `${element.id}:modify`,
         action: 'modify',
@@ -253,7 +253,7 @@ export function buildRenovationInspectionOverlays(options: {
     }
 
     // 包管盒：无墙锚时保持立管锚点幽灵体；有墙锚（含 niche）时改由墙脸 + along_start
-    // 派生，南端 = along_start + width。壁龛只在本检视层随包管出现，正常视图/出图不消费。
+    // 派生，南端 = along_start + width。壁龛在正常视图与拆改检视层双现，共用同一解算函数。
     if (target.type === 'pipe_box') {
       const riser = options.risers?.get(target.riser);
       if (!riser) {

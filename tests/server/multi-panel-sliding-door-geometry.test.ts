@@ -24,6 +24,7 @@ const door = (overrides: Partial<MultiPanelSlidingDoorElement> = {}): MultiPanel
   end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
   panels: 3,
   height: 2.10,
+  leaf_bottom_gap: 0.005,
   open: true,
   stack_side: 'east',
   frame_side: 'south',

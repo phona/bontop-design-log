@@ -13,6 +13,8 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { suppressedWallIds } from '../../shared/suppression.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { BudgetCalculator } from '../../server/budget-calculator.js';
 
 // 涂漆检视态 + 成本核算子系统（墙顶面涂装 PKG-080）。DEC-2026-10-08-C05 建立、C06 洞口扣除。
@@ -68,6 +70,8 @@ function sceneWithPaintRegions() {
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
+    pointWalls: buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: {} }).pointWalls,
   } as any);
 }
 

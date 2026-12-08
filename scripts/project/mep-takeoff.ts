@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../server/plumbing-height-context.js';
 import {
   endpointSourcesFromFacts,
   parseMepCoordination,
@@ -43,6 +44,7 @@ const control = parseYaml(readFileSync('schedule/phase-1/control.yaml', 'utf8'))
 const pkg040 = control.work_packages.find((pkg) => pkg.id === 'PKG-040');
 const catalog = ProjectCatalog.load('.');
 const rooms = catalog.getRooms();
+const plumbingHeights = resolveCatalogPlumbingHeights(catalog, plumbing);
 
 /**
  * 清包人工的计价面积（㎡）：读 `config/house.yaml` 的 `project.usable_area`。
@@ -68,7 +70,7 @@ const sources = endpointSourcesFromFacts({
   plumbing,
   ceiling: ceiling as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['ceiling'],
   hvac: hvac as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['hvac'],
-}, takeoffIndexes.pointWalls, takeoffIndexes.mountHosts);
+}, takeoffIndexes.pointWalls, takeoffIndexes.mountHosts, plumbingHeights.heights);
 validateMepCoordination(coordination, sources);
 const resolution = resolveMepRoutes(coordination, sources);
 
@@ -82,6 +84,7 @@ const takeoff = computeMepTakeoff({
   rules,
   // 穿墙孔数按派生交点计（issue #98 第五阶段 S3），墙几何与端点解算同一份 catalog。
   penetrationWalls: catalog.getWalls(),
+  plumbingHeights: plumbingHeights.heights,
 });
 
 const comparisons = compareMepQuotes(quotes, takeoff, AREA_SQM, mepQuoteFallback(labor));

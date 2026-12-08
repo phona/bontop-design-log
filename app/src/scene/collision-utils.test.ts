@@ -144,7 +144,7 @@ describe('extractCollisionWalls multi_panel_sliding_door_run', () => {
     line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
     start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
     end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
-    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
   } as any;
 
   it('closed state is one full-line barrier', () => {

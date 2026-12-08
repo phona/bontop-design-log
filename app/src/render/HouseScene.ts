@@ -58,13 +58,14 @@ import type { MepCoordination } from '@shared/mep-hvac-coordination-schema';
 import { checkHvacExport } from './hvac-export-check.js';
 import { BrowserSceneDecorations } from './BrowserSceneDecorations.js';
 import { BrowserSceneMaterials } from './BrowserSceneMaterials.js';
-import { buildScene, refreshMultiPanelSlidingDoorGroup, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
+import { buildScene, FLOOR_Y, refreshMultiPanelSlidingDoorGroup, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
 import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeometryBuilder';
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
 import { pointPlacementIndex, resolvePointPlacementInWalls, type PointMountHost, type PointWall } from '@shared/point-placement';
 import { multiPanelSlidingDoorGeometry } from '@shared/render/MultiPanelSlidingDoorGeometry';
 import { buildPlacementIndexes } from '@shared/placement-indexes';
+import type { PlumbingHeightResolution } from '@shared/plumbing-height';
 import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@shared/render/layout-bounds';
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
 import type { CeilingZone } from '@shared/types';
@@ -81,7 +82,7 @@ import type { ProjectApiHouse, ProjectApiResponse } from '@shared/api-project';
 // 墙 mesh objectId → 源墙 id 的唯一实现（shared/package-scope.ts）：审计面判 suppress、
 // 以及 applyEmissiveHighlight 的二级命中都靠它把 `墙id:N`/`墙id:N.M` 桥回稳定墙 id——
 // links 的墙 select.ids 是稳定 id，不桥接就会「选了墙却高亮不到」。
-import { sourceWallIdOf } from '@shared/package-scope';
+import { pipeBoxStateIdOf, sourcePipeBoxIdOf, sourceWallIdOf } from '@shared/package-scope';
 
 export const GLASS_THICKNESS = 0.024;
 /** 俯视剖切面：高于 0.90–0.95m 台面与 0.75m 餐桌，低于 2.0–2.1m 门洞顶及约 1.5m 吊柜底。 */
@@ -323,6 +324,8 @@ export class HouseScene implements SceneApi {
   private pointWallIndex = new Map<string, PointWall>();
   /** mount 挂载点位的家具宿主索引（issue #98 S2）：标注层与浏览器 MEP 端点解算用。 */
   private mountHostIndex: ReadonlyMap<string, PointMountHost> = new Map();
+  /** 首建解算出的湿区给排水标高；刷新必须整体复用，缺失即拒绝重建。 */
+  private plumbingHeights: PlumbingHeightResolution | null = null;
   private readyState: 'loading' | 'ready' | 'failed' = 'loading';
   private readyPromise: Promise<void>;
   private resolveReady!: () => void;
@@ -1098,6 +1101,7 @@ export class HouseScene implements SceneApi {
     this.multiPanelSlidingDoorGroups.clear();
     this.wallSegmentIndex.clear();
     this.pointWallIndex.clear();
+    this.plumbingHeights = null;
     this.roomMeta.clear();
     this.auditFurnishings = projectData.house.furnishings ?? {};
     this.auditSceneElements = projectData.house.sceneElements ?? [];
@@ -1127,6 +1131,8 @@ export class HouseScene implements SceneApi {
       // 直传字段（不再用条件展开）：字段声明在 scene-input.ts，excess property check 才能生效。
       furnishingsAll: projectData.house.furnishingsAll,
       electrical: projectData.house.electrical,
+      // 包管/壁龛与专用花洒首建就要解算，不能等刷新才补 plumbing。
+      plumbing: projectData.house.plumbing,
     });
     const materialProvider: SceneMaterialProvider = {
       curtain: ({ element, layer }) => layer === 'sheer' ? this.materials.makeSheerMaterial() : layer === 'blackout' ? this.materials.makeBlackoutMaterial() : this.materials.makeBlindMaterial(element.height),
@@ -1174,6 +1180,8 @@ export class HouseScene implements SceneApi {
       : undefined;
     const result = buildScene({
       ...input,
+      // 与 HVAC/标注/刷新同一 placement-indexes 产地；缺它时包管/壁龛拒绝渲染。
+      pointWalls: placementIndexes.pointWalls,
       options: {
         materialProvider,
         curtainRooms: input.rooms,
@@ -1209,6 +1217,7 @@ export class HouseScene implements SceneApi {
     this.wallSegmentIndex = index.wallSegments;
     this.pointWallIndex = index.pointWalls;
     this.mountHostIndex = index.mountHosts;
+    this.plumbingHeights = index.plumbingHeights;
     // HVAC 的三份状态（实体索引 / 当前投影 / 导出期望集）不在这里赋值：本次 buildScene
     // 不建 HVAC 实体，它们由本方法末尾的 rebuildHvacProjection（唯一 HVAC 构建产地）设置。
     for (const [id, curtain] of index.curtains) this.registerSharedCurtain(curtain);
@@ -2604,7 +2613,7 @@ export class HouseScene implements SceneApi {
   refreshMultiPanelSlidingDoor(el: Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>): void {
     const group = this.multiPanelSlidingDoorGroups.get(el.id);
     if (!group) return;
-    refreshMultiPanelSlidingDoorGroup(this.exportRoot, group, el, this.pointWallIndex, {
+    refreshMultiPanelSlidingDoorGroup(this.exportRoot, group, el, this.pointWallIndex, Object.values(this.rooms), FLOOR_Y, {
       multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
     });
     // 旧玻璃 mesh 已随 group 重建；AO/高保真掩膜每帧读 glassMeshes，必须同步替换引用。
@@ -2629,9 +2638,22 @@ export class HouseScene implements SceneApi {
     return this.mountHostIndex;
   }
 
+  /** 湿区给排水世界标高：浏览器 MEP 端点与首建/刷新共用同一解算结果。 */
+  getPlumbingHeights(): PlumbingHeightResolution {
+    if (!this.plumbingHeights) throw new Error('HouseScene 尚未解出 PlumbingHeightResolution');
+    return this.plumbingHeights;
+  }
+
   placeInfrastructureFixtures(electrical: ElectricalPoint[], plumbing: PlumbingPoint[]): void {
+    // 空点位刷新不消费任何标高；非空刷新必须带首建同一上下文，不能回退声明高度。
+    if (plumbing.length > 0 && !this.plumbingHeights) {
+      throw new Error('给排水刷新缺首建 PlumbingHeightResolution 上下文，拒绝回退到声明高度');
+    }
     this.auditPlumbing = plumbing;
+    // 首建已由 buildScene 出给排水；刷新必须整体替换，不能把旧 plumbing unit 留在 exportRoot。
+    // 电气仍走首建 batchScope('electrical') 原路径，这里不清、不重建。
     this.batcher.clearScope('plumbing');
+    this.clearRoot(this.exportRoot, (object) => object.userData?.type === 'plumbing');
     this.decorations.clearMarkers();
     const result = buildInfrastructure({
       electrical,
@@ -2640,6 +2662,8 @@ export class HouseScene implements SceneApi {
       pointWalls: this.pointWallIndex,
       // 家具宿主索引（issue #98 二阶段 S1）：mount / anchor 点位无它即抛错。
       mountHosts: this.mountHostIndex,
+      // 湿区完成面标高必须来自首建同一解算；渲染层不补台阶高度。
+      plumbingHeights: this.plumbingHeights ?? undefined,
     });
     this.electricalMeshes = result.electrical;
     this.infrastructureMeshes = result.objects;
@@ -2962,7 +2986,8 @@ export class HouseScene implements SceneApi {
       // 墙静默不高亮（业主点包没反应，与 2026-11-02 那次 ids no-op 同一失效类）。
       // sourceWallIdOf 把拆段/拆面后缀桥回源墙 id再比一次。
       const wallId = objectId ? sourceWallIdOf(objectId) : undefined;
-      if (!((objectId && targetIds.has(objectId)) || (wallId && targetIds.has(wallId)) || (roomId && targetIds.has(roomId)))) return;
+      const pipeBoxId = objectId ? sourcePipeBoxIdOf(objectId) : undefined;
+      if (!((objectId && targetIds.has(objectId)) || (wallId && targetIds.has(wallId)) || (pipeBoxId && targetIds.has(pipeBoxId)) || (roomId && targetIds.has(roomId)))) return;
       // 数组材质（墙按 group 分材质）必须逐元素处理：旧守卫只挡 !mat，mat.emissive
       // 对数组是 undefined，.set 直接抛 TypeError——被 App 的「高亮失败不打断审批流」
       // 静默吞掉，traverse 在第一个数组材质墙处中断：后续范围全部不高亮、末尾的
@@ -3474,7 +3499,8 @@ export class HouseScene implements SceneApi {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         const objectId = String(mesh.userData?.objectId ?? '');
-        const state = direct.get(objectId);
+        const state = direct.get(objectId)
+          ?? (objectId.startsWith('pipe_box:') ? direct.get(pipeBoxStateIdOf(objectId)) : undefined);
         if (!state) return;
         if (Array.isArray(mesh.material)) return; // 多材质 mesh 不逐件上色（罕见；避免 array.clone 崩）
         if (!this.elementStateOriginalMaterials.has(mesh)) {

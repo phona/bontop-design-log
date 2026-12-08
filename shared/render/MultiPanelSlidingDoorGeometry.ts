@@ -1,6 +1,7 @@
 import type { SceneElement, WallSide } from '../types.js';
 import { faceDistance, wallSegmentAxis, type LineDatum } from '../wall-faces.js';
 import { resolvePointPlacement } from '../point-placement.js';
+import { overlapArea } from '../polygon-area.js';
 
 export type MultiPanelSlidingDoorElement = Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>;
 
@@ -13,11 +14,21 @@ export interface MultiPanelSlidingDoorWall {
   thickness?: number;
   line_datum?: LineDatum;
   suppressed?: unknown;
+  rooms?: readonly string[];
   segments?: ReadonlyArray<{ x1: number; z1: number; x2: number; z2: number }>;
 }
 
 export interface PlanPoint { x: number; z: number }
 export interface PlanAabb { minX: number; maxX: number; minZ: number; maxZ: number }
+
+export interface MultiPanelSlidingDoorRoom {
+  id: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  points?: ReadonlyArray<{ x: number; z: number }>;
+}
 
 export interface MultiPanelSlidingDoorPanel {
   index: number;
@@ -57,6 +68,38 @@ export interface MultiPanelSlidingDoorCollisionSegment {
   x2: number;
   z2: number;
   thickness: number;
+}
+
+export interface WetFloorStepGeometry {
+  /** 完整湿区矩形（不含干区侧斜面）。 */
+  wetRect: PlanAabb;
+  northEdge: { start: PlanPoint; end: PlanPoint };
+  /** 沿门线法向的实体截面；顶面平，干区侧仅声明宽度的小斜面。 */
+  section: {
+    northBottom: PlanPoint;
+    northTop: PlanPoint;
+    doorTop: PlanPoint;
+    dryBottom: PlanPoint;
+  };
+  bottomY: number;
+  topY: number;
+  height: number;
+  bevelWidth: number;
+}
+
+export interface MultiPanelSlidingDoorVerticalGeometry {
+  leafBottom: number;
+  leafTop: number;
+  trackCenter: number;
+  postBottom: number;
+  postTop: number;
+}
+
+export interface MultiPanelSlidingDoorAssembly {
+  /** 固定顺序：门二维几何 → 台阶 → 门竖向几何。 */
+  plan: MultiPanelSlidingDoorGeometry;
+  step?: WetFloorStepGeometry;
+  vertical: MultiPanelSlidingDoorVerticalGeometry;
 }
 
 const SIDE_VECTORS: Record<WallSide, PlanPoint> = {
@@ -287,6 +330,171 @@ export function multiPanelSlidingDoorGeometry(
       center: { x: (trackStart.x + trackEnd.x) / 2, z: (trackStart.z + trackEnd.z) / 2 },
       length,
       depth: element.frame_depth,
+    },
+  };
+}
+
+function roomPolygon(room: MultiPanelSlidingDoorRoom): PlanPoint[] {
+  if (room.points && room.points.length >= 3) return room.points.map(({ x, z }) => ({ x, z }));
+  const halfW = room.width / 2;
+  const halfD = room.depth / 2;
+  return [
+    { x: room.x - halfW, z: room.z - halfD },
+    { x: room.x + halfW, z: room.z - halfD },
+    { x: room.x + halfW, z: room.z + halfD },
+    { x: room.x - halfW, z: room.z + halfD },
+  ];
+}
+
+function pointOnSegment(point: PlanPoint, a: PlanPoint, b: PlanPoint, tolerance = EPS): boolean {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const lengthSq = dx * dx + dz * dz;
+  if (lengthSq <= EPS * EPS) return Math.hypot(point.x - a.x, point.z - a.z) <= tolerance;
+  const t = ((point.x - a.x) * dx + (point.z - a.z) * dz) / lengthSq;
+  if (t < -tolerance || t > 1 + tolerance) return false;
+  return Math.hypot(point.x - (a.x + t * dx), point.z - (a.z + t * dz)) <= tolerance;
+}
+
+function pointOnPolygonBoundary(point: PlanPoint, polygon: PlanPoint[]): boolean {
+  return polygon.some((a, index) => pointOnSegment(point, a, polygon[(index + 1) % polygon.length]));
+}
+
+function pointInRoom(point: PlanPoint, polygon: PlanPoint[]): boolean {
+  if (pointOnPolygonBoundary(point, polygon)) return true;
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    if ((a.z > point.z) !== (b.z > point.z)
+      && point.x < (b.x - a.x) * (point.z - a.z) / (b.z - a.z) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+function finiteElevation(value: number, label: string): number {
+  if (!Number.isFinite(value)) throw new Error(`多联动推拉门：${label} 必须是有限数`);
+  return value;
+}
+
+/**
+ * 多联动推拉门组件解算：plan → step → vertical，任何一步失败即拒绝。
+ * dryFloorY 由调用方显式传入（生产路径唯一来源 SceneBuilder.FLOOR_Y），这里不猜地面标高。
+ */
+export function resolveMultiPanelSlidingDoorAssembly(
+  element: MultiPanelSlidingDoorElement,
+  walls: ReadonlyMap<string, MultiPanelSlidingDoorWall> | Iterable<MultiPanelSlidingDoorWall>,
+  rooms: readonly MultiPanelSlidingDoorRoom[],
+  dryFloorY: number,
+): MultiPanelSlidingDoorAssembly {
+  finiteElevation(dryFloorY, 'dryFloorY');
+  if (!Array.isArray(rooms)) throw new Error('多联动推拉门：缺 rooms 上下文，无法校验湿区边界');
+  if (!Number.isFinite(element.leaf_bottom_gap) || element.leaf_bottom_gap < 0) {
+    throw new Error(`多联动推拉门 ${element.id}: leaf_bottom_gap 必须是 ≥ 0 的有限数`);
+  }
+  const plan = multiPanelSlidingDoorGeometry(element, walls);
+  const room = rooms.find((candidate) => candidate.id === element.room);
+  if (!room) throw new Error(`多联动推拉门 ${element.id}: 房间 "${element.room}" 不存在，无法校验湿区边界`);
+  const wetNormal = { x: -plan.normal.x, z: -plan.normal.z };
+  let step: WetFloorStepGeometry | undefined;
+  if (element.wet_floor_step) {
+    const declaration = element.wet_floor_step;
+    const height = finiteElevation(declaration.height, 'wet_floor_step.height');
+    const bevelWidth = finiteElevation(declaration.bevel_width, 'wet_floor_step.bevel_width');
+    if (height <= 0) throw new Error(`多联动推拉门 ${element.id}: wet_floor_step.height 必须 > 0`);
+    if (bevelWidth <= 0) throw new Error(`多联动推拉门 ${element.id}: wet_floor_step.bevel_width 必须 > 0`);
+    if (bevelWidth > element.frame_depth + EPS) {
+      throw new Error(`多联动推拉门 ${element.id}: wet_floor_step.bevel_width ${bevelWidth} 超过 frame_depth=${element.frame_depth}`);
+    }
+    const wallList = wallArray(walls);
+    const northWall = wallList.find((wall) => wall.id === declaration.north_wall);
+    if (!northWall) throw new Error(`多联动推拉门 ${element.id}: wet_floor_step.north_wall "${declaration.north_wall}" 不存在`);
+    if (northWall.suppressed !== undefined && northWall.suppressed !== null && northWall.suppressed !== false) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区北墙 "${northWall.id}" 已被 suppress`);
+    }
+    if (northWall.rooms && !northWall.rooms.includes(element.room)) {
+      throw new Error(`多联动推拉门 ${element.id}: 北墙 "${northWall.id}" 不属于房间 "${element.room}"`);
+    }
+    const polygon = roomPolygon(room);
+    const boundarySegment = segmentsOf(northWall).find((segment) => {
+      const midpoint = { x: (segment.x1 + segment.x2) / 2, z: (segment.z1 + segment.z2) / 2 };
+      return pointOnPolygonBoundary(midpoint, polygon);
+    });
+    if (!boundarySegment) {
+      throw new Error(`多联动推拉门 ${element.id}: 北墙 "${northWall.id}" 不是房间 "${element.room}" 的边界`);
+    }
+    const axis = wallSegmentAxis(boundarySegment);
+    if (axis === null || Math.abs(plan.uz) > EPS) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区北墙必须与门线平行且轴对齐`);
+    }
+    const wallNormal = SIDE_VECTORS[declaration.north_wall_side];
+    if (wallNormal.x * wetNormal.x + wallNormal.z * wetNormal.z > -1 + EPS) {
+      throw new Error(`多联动推拉门 ${element.id}: wet_floor_step.north_wall_side=${declaration.north_wall_side} 不朝湿区`);
+    }
+    const distance = faceDistance(northWall, declaration.north_wall_side, axis);
+    const q = {
+      x: boundarySegment.x1 + wallNormal.x * distance,
+      z: boundarySegment.z1 + wallNormal.z * distance,
+    };
+    const alongX = Math.min(boundarySegment.x1, boundarySegment.x2) - EPS;
+    const maxX = Math.max(boundarySegment.x1, boundarySegment.x2) + EPS;
+    if (plan.start.x < alongX || plan.end.x > maxX) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区宽度超出北墙 "${northWall.id}" 的完成面范围`);
+    }
+    const northEdge = {
+      start: { x: plan.start.x, z: q.z },
+      end: { x: plan.end.x, z: q.z },
+    };
+    const wetRect: PlanAabb = {
+      minX: Math.min(northEdge.start.x, northEdge.end.x, plan.start.x, plan.end.x),
+      maxX: Math.max(northEdge.start.x, northEdge.end.x, plan.start.x, plan.end.x),
+      minZ: Math.min(northEdge.start.z, northEdge.end.z, plan.start.z, plan.end.z),
+      maxZ: Math.max(northEdge.start.z, northEdge.end.z, plan.start.z, plan.end.z),
+    };
+    const wetCorners = [
+      northEdge.start, northEdge.end,
+      { x: plan.start.x, z: plan.start.z },
+      { x: plan.end.x, z: plan.end.z },
+    ];
+    if (wetCorners.some((point) => !pointInRoom(point, polygon))) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区矩形越出房间 "${element.room}" 边界`);
+    }
+    const wetArea = (wetRect.maxX - wetRect.minX) * (wetRect.maxZ - wetRect.minZ);
+    const overlap = overlapArea([northEdge.start, northEdge.end, { x: plan.end.x, z: plan.end.z }, { x: plan.start.x, z: plan.start.z }], polygon);
+    if (!overlap.exact || Math.abs(overlap.area - wetArea) > 1e-8) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区矩形未完整落在房间 "${element.room}" 边界内`);
+    }
+    if ((q.z - plan.start.z) * wetNormal.z <= EPS) {
+      throw new Error(`多联动推拉门 ${element.id}: 湿区北墙不在门线的湿区侧`);
+    }
+    const bottomY = dryFloorY;
+    const topY = dryFloorY + height;
+    step = {
+      wetRect,
+      northEdge,
+      section: {
+        northBottom: { x: northEdge.start.x, z: northEdge.start.z },
+        northTop: { x: northEdge.start.x, z: northEdge.start.z },
+        doorTop: { x: plan.start.x, z: plan.start.z },
+        dryBottom: { x: plan.start.x + plan.normal.x * bevelWidth, z: plan.start.z + plan.normal.z * bevelWidth },
+      },
+      bottomY,
+      topY,
+      height,
+      bevelWidth,
+    };
+  }
+  const leafBottom = dryFloorY + (step?.height ?? 0) + element.leaf_bottom_gap;
+  const leafTop = leafBottom + element.height;
+  return {
+    plan,
+    ...(step ? { step } : {}),
+    vertical: {
+      leafBottom,
+      leafTop,
+      trackCenter: leafTop + 0.03,
+      postBottom: dryFloorY,
+      postTop: leafTop,
     },
   };
 }
