@@ -63,6 +63,8 @@ test('HVAC semantic validation rejects duplicate ids and condensate candidates o
 
   const invalidSink = structuredClone(hvac);
   // 须挑无 topology_role 的候选路由做夹具：第一条 condensate 路由是 branch，校验会按 role 分流报 junction anchor 文案（行为正确、更精确）
-  invalidSink.plans[0].diagram.routes.find((route) => route.id === 'condensate_master_candidate_route')!.to = 'indoor_living';
+  // 2026-12-09 冷凝水候选重整：旧 condensate_master_candidate_route 已删，改用现存的
+  // condensate_dining_candidate_route（同为无 topology_role 的候选示意路线）。
+  invalidSink.plans[0].diagram.routes.find((route) => route.id === 'condensate_dining_candidate_route')!.to = 'indoor_living';
   assert.throws(() => validateProjectHvacFacts(invalidSink, { electrical, ceiling }), /must end at a pending condensate drain candidate/);
 });

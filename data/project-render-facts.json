@@ -489,21 +489,6 @@
       "wallFaceDistance": 0.12
     },
     {
-      "id": "night_guest_door",
-      "room": "living_dining",
-      "type": "night_light",
-      "position": {
-        "x": 13.4304,
-        "y": 0.3,
-        "z": 6.347
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "wallId": "w_be_west",
-      "wallSide": "west",
-      "wallFaceDistance": 0.1
-    },
-    {
       "id": "night_living_north",
       "room": "living_dining",
       "type": "night_light",
@@ -517,24 +502,6 @@
       "wallId": "w_cent_south",
       "wallSide": "west",
       "wallFaceDistance": 0.12
-    },
-    {
-      "id": "night_corridor",
-      "room": "living_dining",
-      "type": "night_light",
-      "position": {
-        "x": 7.6155,
-        "y": 0.3,
-        "z": 5.55
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "mountAnchor": {
-        "kind": "furniture_face",
-        "furnitureId": "ld.wall_cabinet_tall",
-        "face": "north",
-        "surfaceGap": 0.003
-      }
     }
   ],
   "plumbing": [
@@ -820,7 +787,7 @@
         }
       },
       "host_intent": "kitchen.sink 水槽（北墙西北地柜开孔内）",
-      "note": "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接推断立管 drain_riser_kitchen (10.5,0.3)，给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。",
+      "note": "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接 2026-12-09 图纸回填立管 drain_riser_kitchen (7.421,-1.062)（旧推断 (10.5,0.3) 作废），给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。",
       "height": 0.8,
       "status": "inferred",
       "construction_status": "pending",
@@ -928,7 +895,7 @@
           "z": 0
         }
       },
-      "note": "2026-12-03 冻结：水槽下水改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 作废。`drain-kitchen-sink-to-riser` 以本点为起点，东行至 x=10.50 后南行接推断立管 drain_riser_kitchen (10.50,0.30)；按 1% 坡重算起点标高 0.05885m。接立管位置以 pending #7/#16 实测为准，量房日升级 measured 后回写。",
+      "note": "2026-12-03 冻结：水槽下水改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 作废。`drain-kitchen-sink-to-riser` 以本点为起点，2026-12-09 随立管图纸回填 (7.421,-1.062) 重画：北行至 z=-1.062、西行至立管，全程 0.556m；按 1% 坡重算起点标高 0.02556m（旧东行 x=10.50/起点 0.05885m 作废）。接立管位置与管种以现场复尺为准，复尺差超过 0.05m 按立管对象 blocker 重画。",
       "height": 0.02,
       "status": "inferred",
       "construction_status": "pending",
@@ -1004,7 +971,7 @@
           "z": 0
         }
       },
-      "note": "2026-12-03 冻结：洗碗机下水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.00,0.30) 作废。`drain-kitchen-dishwasher-to-riser` 东行至 x=10.50 后接入水槽共段与推断立管 (10.50,0.30)；按 1% 坡重算起点标高 0.047045m。洗碗机 SKU（排水泵/高度影响接管方式）与 pending #7/#16 立管实测仍待终核。",
+      "note": "2026-12-03 冻结：洗碗机下水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.00,0.30) 作废。`drain-kitchen-dishwasher-to-riser` 2026-12-09 随立管图纸回填 (7.421,-1.062) 重画：西行至水槽轴线 x=7.80 后共段北行/西行至立管，全程 1.7365m；按 1% 坡重算起点标高 0.03737m（旧东行 x=10.50/起点 0.047045m 作废）。洗碗机 SKU（排水泵/高度影响接管方式）与 pending #7/#16 立管实测仍待终核。",
       "height": 0.02,
       "status": "inferred",
       "construction_status": "pending",
@@ -1084,11 +1051,21 @@
       "id": "drain_riser_master_bath",
       "room": "master_bath",
       "type": "drain_riser",
-      "x": 0.3,
-      "z": 1.3,
+      "x": 2.765,
+      "z": 0.303,
       "absolute": true,
-      "note": "主卫排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #19（已退场，未决项现由对象 blocker 承载）（#6 卫生间排水立管同源）登记的主卫推断值 (0.3,1.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-mbath-vanity-to-riser / drain-mbath-toilet-to-riser 两条 v1 MEP route。⚠️ 推断位落在主卫西北圆弧幕墙的切角外侧（距弧心 (1.00,2.10) 1.06m > r=1.00），量房重点核立管是否在房间内侧；点位不声明 wall（不在任何墙线上，AGENTS.md 挂墙点位 wall_side 规则不适用）；DEC-2026-10-06-R1 管径分级：本主卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径 de110/de75/de50 分级留待 #41 轮批量裁定）。2026-11-27 业主照片核实：主卫排污立管在阳台（照片 39，两根白色 PVC 立管）。坐标仍为推断值（±0.3m），未实测。2026-11-27 自家设计走一轮：四条排水路由（台盆/马桶/淋浴/干区地漏）均按本推断坐标 (0.3,1.3)±0.3m 画线、标 infer；台盆路由 via 已改 slope_run 关系步，实测移位后自动跟随；实测后升级 measured 并回写。",
+      "note": "主卫排水立管锚点：2026-12-09 业主裁定按开发商抖家图纸回填，取代旧推断值 (0.30,1.30)（旧值放错头、落在主卫西北圆弧幕墙切角外侧）。图纸换算圆 m1 PDF(775.026,554.249) → 模型 (2.765,0.303)，位于主卫北窗带东头、贴主卫东墙的圆弧角内侧；换算口径：尺寸链比例 s=0.042252669 pt/mm、门锚只判方向、X 由三处墙中线锚反推、Z 平移由客卫照片 z=1.48 定（compute.json new_calibration），来源图纸而非实测，status 保持 inferred。以本点为终点的四条排水路线（drain-mbath-vanity/toilet/shower/floor-to-riser）2026-12-09 全部重画。南北方向有约 0.146m 的基准分歧（客卫照片锚 tz=14545.25 与审计 9 墙脸拟合 tz=14691.68 相差 -146.43mm），现场复尺前不作放线值；复尺后实测与图纸值差超过 0.05m 时按 blocker 重画相关路线。竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m（de110 分级留待批量裁定）；点位不声明 wall（不在墙线上）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "status": "inferred",
+      "blocker": {
+        "kind": "site_measurement",
+        "owner": [
+          "业主",
+          "电工"
+        ],
+        "trigger": "现场复尺主卫排水立管中心（图纸换算值 (2.765,0.303) 待实测确认）",
+        "reverses_if": "实测与图纸值差超过 0.05m 时，按实测中心重画 drain-mbath-vanity/toilet/shower/floor-to-riser 四条路线与本点坐标",
+        "rationale": "坐标来自开发商图纸换算（compute.json，信息来源为图纸非实测），且南北向存在约 0.146m 的基准分歧，现场复尺前不能作为放线依据；旧值 (0.30,1.30) 是放错头的推断值，已作废"
+      },
       "construction_status": "pending",
       "uncertainty_m": 0.3,
       "not_for_construction": true,
@@ -1114,11 +1091,21 @@
       "id": "drain_riser_kitchen",
       "room": "kitchen",
       "type": "drain_riser",
-      "x": 10.5,
-      "z": 0.3,
+      "x": 7.421,
+      "z": -1.062,
       "absolute": true,
-      "note": "厨房排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #7（已退场，未决项现由对象 blocker 承载） 与 #16（两条同值登记）推断的厨房排水立管 (10.5,0.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser / drain-robot-dock-to-riser；水槽/洗碗机/机器人给排水点已改家具锚，不再维护 x 坐标第二来源。点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本厨房排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。",
+      "note": "厨房排水立管锚点：2026-12-09 业主裁定按开发商抖家图纸回填，取代旧推断值 (10.50,0.30)。图纸换算圆 k2 PDF(578.283,611.911) → 模型 (7.421,-1.062)，位于厨房西北角、燃气管旁、紧邻北面设备平台；换算口径同主卫立管（compute.json new_calibration），来源图纸而非实测，status 保持 inferred。以本点为终点或经过的厨房排水路线（drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser / drain-robot-dock-to-riser / drain-kitchen-requirement）2026-12-09 跟着改。南北方向有约 0.146m 的基准分歧（客卫照片锚与审计墙脸拟合两基准），现场复尺前不作放线值；复尺后实测与图纸值差超过 0.05m 时按 blocker 重画相关路线。竖向立管无单一标高，管径 0.075m（de110 分级留待批量裁定）；点位不声明 wall（不在墙线上）。图纸上该圈紧邻「燃气管」标注，管种现场待确认为排污立管而非燃气管件（已由业主裁定按排污立管回填，复尺时并核管种）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "status": "inferred",
+      "blocker": {
+        "kind": "site_measurement",
+        "owner": [
+          "业主",
+          "电工"
+        ],
+        "trigger": "现场复尺厨房排水立管中心（图纸换算值 (7.421,-1.062) 待实测确认），并确认该圈为排污立管而非燃气管件",
+        "reverses_if": "实测与图纸值差超过 0.05m 时，按实测中心重画 drain-kitchen-sink/dishwasher/robot-dock-to-riser 与 drain-kitchen-requirement；若确认该圈为燃气管件则整案反转",
+        "rationale": "坐标来自开发商图纸换算（compute.json），非实测，且南北向有约 0.146m 基准分歧；旧值 (10.50,0.30) 是 pending #7/#16 推断值，已作废；图纸圈紧邻燃气管标注，管种需现场坐实"
+      },
       "construction_status": "pending",
       "uncertainty_m": 0.3,
       "not_for_construction": true,
@@ -1437,7 +1424,16 @@
       "height": 2.82,
       "model": "MJV-71T2/P-SS 7.1kW（业主确认：客厅双出风带泵室内机型号；机位坐标为当前设计预演值）",
       "power_point": "sock_living_ac",
-      "note": "客厅空调内机（北缘边吊内，侧送朝南；覆盖客餐厅+开放厨房负荷）"
+      "note": "客厅空调内机（北缘边吊内，侧送朝南；覆盖客餐厅+开放厨房负荷）本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家"
+        ],
+        "trigger": "空调厂家安装图（存水弯与防倒灌做法、出墙段保温、北平台冷凝水排水口位置）到手",
+        "reverses_if": "安装图要求的存水弯/防倒灌或出墙段保温做法与冷凝水改排北平台路线不符，或平台排水口改生活阳台地漏时，按厂家图重画本内机冷凝水支管",
+        "rationale": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（不再去卫生间），支管随各自冷媒管走吊顶；存水弯/防倒灌做法、φ25 小管出墙段保温与平台排水口位置均为厂家安装图未决项，预演不作放线值"
+      }
     },
     {
       "id": "ac_dining",
@@ -1448,7 +1444,16 @@
       "height": 2.82,
       "model": "MJV-42T2/P-SS 4.2kW（业主确认：餐厅双出风带泵室内机型号；实机尺寸待核；机位坐标为当前设计预演值）",
       "power_point": "sock_dining_ac",
-      "note": "餐厅空调内机，合同型号记录为 MJV-42T2/P-SS；位于既有 ceiling_living 北缘边吊西端，与 ac_living 同边吊、中心距 2.3m，整机旋转180°后侧送朝北服务餐区（R18）。所提供 MN-42T2/P-SS 规格截图中的 700mm 仅作同名系列参考，不作为合同 MJV-42T2/P-SS 的实机尺寸；该 MJV/P-SS 型号的机身尺寸、边吊内净空与风口适配待厂家安装图核实。当前坐标为设计预演值，尚未施工冻结。"
+      "note": "餐厅空调内机，合同型号记录为 MJV-42T2/P-SS；位于既有 ceiling_living 北缘边吊西端，与 ac_living 同边吊、中心距 2.3m，整机旋转180°后侧送朝北服务餐区（R18）。所提供 MN-42T2/P-SS 规格截图中的 700mm 仅作同名系列参考，不作为合同 MJV-42T2/P-SS 的实机尺寸；该 MJV/P-SS 型号的机身尺寸、边吊内净空与风口适配待厂家安装图核实。当前坐标为设计预演值，尚未施工冻结。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家"
+        ],
+        "trigger": "空调厂家安装图（存水弯与防倒灌做法、出墙段保温、北平台冷凝水排水口位置）到手",
+        "reverses_if": "安装图要求的存水弯/防倒灌或出墙段保温做法与冷凝水改排北平台路线不符，或平台排水口改生活阳台地漏时，按厂家图重画本内机冷凝水支管",
+        "rationale": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（不再去卫生间），支管随各自冷媒管走吊顶；存水弯/防倒灌做法、φ25 小管出墙段保温与平台排水口位置均为厂家安装图未决项，预演不作放线值"
+      }
     },
     {
       "id": "ac_master",
@@ -1467,7 +1472,7 @@
         ],
         "trigger": "MJV-56T2/P-SS 厂家安装图 #39 到手",
         "reverses_if": "实机外廓、出风口高度或带泵与否与梁内净空、风口或冷凝路由不符时，机位、风口与排水重算",
-        "rationale": "本轮设计值 1200×450×200（infer）取自未入库经销商 P-S5 行，归档参数表 MJV-56T2 行是 900×450×200，两数矛盾、900 未升格为设计值；厂家图 #39 到手后复核外廓，错了重算机位、风口与排水；出风口实际高度与该行是否带冷凝提升泵待确认"
+        "rationale": "本轮设计值 1200×450×200（infer）取自未入库经销商 P-S5 行，归档参数表 MJV-56T2 行是 900×450×200，两数矛盾、900 未升格为设计值；厂家图 #39 到手后复核外廓，错了重算机位、风口与排水；出风口实际高度与该行是否带冷凝提升泵待确认；2026-12-09 冷凝水改排北平台：存水弯/防倒灌做法、出墙段保温与平台排水口位置由厂家安装图确认，未决前不作放线值。"
       }
     },
     {
@@ -1479,7 +1484,16 @@
       "height": 2.85,
       "model": "MJV-28T2/P-SS 2.8kW（业主确认：客房双出风带泵室内机型号；机位坐标为当前设计预演值）",
       "power_point": "sock_study_ac",
-      "note": "客房空调内机（2026-10-05 功能互换：原书房，id/机位不变）。2026-12-03 业主裁定边吊贴北墙：ceiling_study_ac 与 ceiling_study_ac_corner 整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]、角块 z[5.55,5.85]→[4.207,4.507]），机身随带心由 (15.1,5.85) 北移至 (15.1,4.507)，送/回/检修口同 Δ 随动；x=15.1 不动。新带贴客房北墙中线 z=4.207，机身中心距北墙 0.30m；送风 (15.1,4.817) 朝南，离床北缘 z=6.97 达 2.153m（原 6.16→床仅 0.81m），直吹风险下降；回风/检修 (15.7/15.05,4.507) 与机身同轴。"
+      "note": "客房空调内机（2026-10-05 功能互换：原书房，id/机位不变）。2026-12-03 业主裁定边吊贴北墙：ceiling_study_ac 与 ceiling_study_ac_corner 整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]、角块 z[5.55,5.85]→[4.207,4.507]），机身随带心由 (15.1,5.85) 北移至 (15.1,4.507)，送/回/检修口同 Δ 随动；x=15.1 不动。新带贴客房北墙中线 z=4.207，机身中心距北墙 0.30m；送风 (15.1,4.817) 朝南，离床北缘 z=6.97 达 2.153m（原 6.16→床仅 0.81m），直吹风险下降；回风/检修 (15.7/15.05,4.507) 与机身同轴。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家"
+        ],
+        "trigger": "空调厂家安装图（存水弯与防倒灌做法、出墙段保温、北平台冷凝水排水口位置）到手",
+        "reverses_if": "安装图要求的存水弯/防倒灌或出墙段保温做法与冷凝水改排北平台路线不符，或平台排水口改生活阳台地漏时，按厂家图重画本内机冷凝水支管",
+        "rationale": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（不再去卫生间），支管随各自冷媒管走吊顶；存水弯/防倒灌做法、φ25 小管出墙段保温与平台排水口位置均为厂家安装图未决项，预演不作放线值"
+      }
     },
     {
       "id": "ac_parent",
@@ -1490,7 +1504,16 @@
       "height": 2.85,
       "model": "MJV-28T2/P-SS 2.8kW（业主确认：书房双出风带泵室内机型号；机位坐标为当前设计预演值）",
       "power_point": "sock_parent_ac",
-      "note": "书房空调内机（2026-10-05 功能互换：原父母房，id/机位不变）"
+      "note": "书房空调内机（2026-10-05 功能互换：原父母房，id/机位不变）本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家"
+        ],
+        "trigger": "空调厂家安装图（存水弯与防倒灌做法、出墙段保温、北平台冷凝水排水口位置）到手",
+        "reverses_if": "安装图要求的存水弯/防倒灌或出墙段保温做法与冷凝水改排北平台路线不符，或平台排水口改生活阳台地漏时，按厂家图重画本内机冷凝水支管",
+        "rationale": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（不再去卫生间），支管随各自冷媒管走吊顶；存水弯/防倒灌做法、φ25 小管出墙段保温与平台排水口位置均为厂家安装图未决项，预演不作放线值"
+      }
     },
     {
       "id": "ac_child",
@@ -1501,26 +1524,16 @@
       "height": 2.85,
       "model": "MJV-28T2/P-SS 2.8kW（业主确认：儿童房双出风带泵室内机型号；机位坐标为当前设计预演值）",
       "power_point": "sock_child_ac",
-      "note": "儿童房空调内机。2026-11-27 量房回填：南墙边吊由 [2.60,3.70,5.60,4.30] 北移至 [2.90,3.25,5.69,3.75]，机位随带心北移 0.5m 至 z=3.5（原 z=4.0 在南墙 z=3.75 以南、带外）；回风/检修口同移，电源插座 sock_child_ac（5.60,4.0）不动（挂客卫西隔墙，待 #39 厂家图定接线盒方位）。2026-11-30 阶段 2 几何重标回填（B4）：儿童房南墙边吊 ceiling_child_ac 南缘随 w_nw_south 由 z=3.75 南移至 4.0525（带深 0.5m 不变），机位随带心由 z=3.5 南移至 3.8025（旧值落在新带北缘 3.5525 之外）；x=4.4 不变。hvac.yaml 中以绝对坐标声明的风口/回风/检修口若写死 z，需按同一带心同步（B2）。"
-    },
-    {
-      "id": "drying_rack_living",
-      "room": "living_dining",
-      "type": "drop",
-      "thickness": 0.32,
-      "area": [
-        7.3129,
-        9.08,
-        9,
-        9.68
-      ],
-      "corner_radii": {
-        "ne": 0.1,
-        "sw": 0.1
-      },
-      "trade": "drying_rack",
-      "note": "客厅南侧隐藏式晾衣架吊顶（预埋加固板+电源 sock_living_drying）；溯源：DEC-2026-10-08-C01（drying_rack 隐藏晾衣架吊顶的 trade 工艺分类与计量，净 1.080㎡）。2026-11-30 阶段 2 几何重标回填（B4）：南缘随客厅南玻璃 w_liv_south 中线由 z=9.80 改 9.68，带深 0.60m 不变、北缘随之 9.20→9.08；西缘随书房东墙厚段 w_st_east_thick（参照 X=6952.5）由 7.15 改 7.3129。净 1.11→1.0123㎡；电源 sock_living_drying（8.10,9.50）仍在区内。2026-12-04 浅口字顶：厚度0.15→0.17，使完成面真正为2.65m（旧2.82−0.15=2.67m与note不符）；SW/NE外露角R100，SW接西边南段、NE顺南侧350mm台阶。2026-12-07 业主裁定整圈降到2.50：厚度0.17→0.32，完成面2.50m，与东西边带同高（此前2.65）。",
-      "status": "inferred"
+      "note": "儿童房空调内机。2026-11-27 量房回填：南墙边吊由 [2.60,3.70,5.60,4.30] 北移至 [2.90,3.25,5.69,3.75]，机位随带心北移 0.5m 至 z=3.5（原 z=4.0 在南墙 z=3.75 以南、带外）；回风/检修口同移，电源插座 sock_child_ac（5.60,4.0）不动（挂客卫西隔墙，待 #39 厂家图定接线盒方位）。2026-11-30 阶段 2 几何重标回填（B4）：儿童房南墙边吊 ceiling_child_ac 南缘随 w_nw_south 由 z=3.75 南移至 4.0525（带深 0.5m 不变），机位随带心由 z=3.5 南移至 3.8025（旧值落在新带北缘 3.5525 之外）；x=4.4 不变。hvac.yaml 中以绝对坐标声明的风口/回风/检修口若写死 z，需按同一带心同步（B2）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "blocker": {
+        "kind": "pending_vendor_drawing",
+        "owner": [
+          "厂家"
+        ],
+        "trigger": "空调厂家安装图（存水弯与防倒灌做法、出墙段保温、北平台冷凝水排水口位置）到手",
+        "reverses_if": "安装图要求的存水弯/防倒灌或出墙段保温做法与冷凝水改排北平台路线不符，或平台排水口改生活阳台地漏时，按厂家图重画本内机冷凝水支管",
+        "rationale": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（不再去卫生间），支管随各自冷媒管走吊顶；存水弯/防倒灌做法、φ25 小管出墙段保温与平台排水口位置均为厂家安装图未决项，预演不作放线值"
+      }
     },
     {
       "id": "curtain_box_living",
@@ -1528,7 +1541,7 @@
       "type": "drop",
       "thickness": 0.32,
       "area": [
-        9,
+        7.3129,
         9.43,
         13.4704,
         9.68
@@ -1543,7 +1556,7 @@
         "nw": "ne"
       },
       "trade": "curtain_box",
-      "note": "客厅南墙窗帘盒（深 0.25m 容双轨，电动电源已预留；与晾衣架吊顶同底标高（2026-12-07 起为 2.50m，此前 2.65m），兼遮南窗带浅梁）；溯源：DEC-2026-10-08-C01（吊顶算量子系统独立，5 个 curtain_box_* 的 trade 工艺分类与计量范围由此裁定，净 4.463㎡）。2026-11-30 阶段 2 几何重标回填（B4）：南缘贴客厅南玻璃 w_liv_south 中线由 z=9.80 改 9.68（盒占 z[9.43,9.68]，深 0.25m 不变），东缘随客房西墙 w_be_west 由 13.37 改 13.4704；西缘 9.00 与晾衣架吊顶东缘共边不变。净 1.0925→1.1176㎡。2026-12-04 浅口字顶：厚度0.15→0.17，使完成面真正为2.65m；SE外露角R100，NW用镜像R100凹弧顺南侧350mm台阶并与东边带相接。2026-12-07 业主裁定整圈降到2.50：厚度0.17→0.32，完成面2.50m，与东西边带、晾衣架吊顶同高（此前2.65）。",
+      "note": "客厅南墙通长窗帘盒（深 0.25m 容双轨，电动电源已预留；完成面 2.50m，兼遮南窗带浅梁）；溯源：DEC-2026-10-08-C01（吊顶算量子系统独立，5 个 curtain_box_* 的 trade 工艺分类与计量范围由此裁定）。2026-11-30 阶段 2 几何重标回填（B4）：南缘贴客厅南玻璃 w_liv_south 中线由 z=9.80 改 9.68（盒占 z[9.43,9.68]，深 0.25m 不变），东缘随客房西墙 w_be_west 由 13.37 改 13.4704。2026-12-04 浅口字顶：厚度0.15→0.17，使完成面真正为2.65m；SE外露角R100，NW用镜像R100凹弧顺南侧350mm台阶并与东边带相接。2026-12-07 业主裁定整圈降到2.50：厚度0.17→0.32，完成面2.50m。2026-12-09 业主裁定删客厅隐藏式电动晾衣架（drying_rack_living 吊顶体删除），本盒西缘由 9.00 向西扩到原晾衣架吊顶西缘 7.3129，与东侧原窗帘盒连成南墙通长整条，同高 2.50、无台阶；净面积随西扩按 takeoff:ceiling 实算（不在本 note 手写推算值）。corner_radii / concave_fillets 保持东侧原口径，西扩段为纯矩形顺接。",
       "status": "inferred"
     },
     {
@@ -1974,17 +1987,6 @@
           }
         },
         {
-          "id": "condensate_living_dining_merge",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 6.8,
-            "y": 2.435,
-            "z": 3.7
-          },
-          "reason": "R25 显式Y型汇流节点位于 (6.80,3.70,2.435)：客厅/餐厅φ25支管独立到节点，之后一根DN32主管接固定候选点。6cm局部接头包络为初步假设；节点落在既有vanity投影内，柜内竖管须确认现有服务空间与检修可达性，不改镜柜/柜体。；2026-11-14 全带泵重画（issue #98 MEP batch 1）：MEP 侧 R25 汇流节点已删除——五条支管改直达客卫固定候选点 (6.70,3.70)，不再经本节点合流；本锚点仅留作 R25 示意层墓碑（坐标不动），DN32 主管 from 已改内联坐标、几何不动仍作废，待五管汇流接法与下引点重裁后另案处理。"
-        },
-        {
           "id": "condensate_living_outlet_candidate",
           "status": "pending",
           "system": "condensate",
@@ -2180,6 +2182,21 @@
         }
       ],
       "terminals": [
+        {
+          "id": "condensate_platform_discharge",
+          "status": "pending",
+          "system": "condensate",
+          "position": {
+            "x": 6.95,
+            "y": 0.1,
+            "z": -1.05
+          },
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台（外机 outdoor_a2 附近），不再去任何卫生间；本点取平台五边形内靠外机的预演位，平台实际排水口位置待空调厂家上门确认，备选出口为生活阳台地漏；复尺前不作为放线值。",
+          "kind": "condensate_drain_candidate",
+          "confirmed": false,
+          "render_interior": false,
+          "render_coordination": true
+        },
         {
           "id": "supply_living",
           "status": "inferred",
@@ -2427,81 +2444,6 @@
           "finish": "matte_black",
           "render_style": "linear_slot",
           "grille_height": 0.25
-        },
-        {
-          "id": "condensate_living_candidate",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 6.7,
-            "y": 0.1,
-            "z": 3.7
-          },
-          "reason": "2026-10-05 业主裁定改线：客厅/餐厅冷凝水候选竖管由客餐厅平顶区 (10.00,6.20) 移至客卫开放洗漱区吊顶范围内 (6.70,3.70)——原位置竖直下引段位于无吊顶区。仍为候选接入点，量房确认立管/地漏/存水弯接入方式前不是施工点，不得假定接入现有地漏。",
-          "kind": "condensate_drain_candidate",
-          "confirmed": false,
-          "render_interior": false,
-          "render_coordination": true
-        },
-        {
-          "id": "condensate_master_candidate",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 2,
-            "y": 0.1,
-            "z": 2.5
-          },
-          "reason": "仅为冷凝水候选接入点，待量房确认。原先写的「路线经空调盒/衣柜顶部隐藏后沿 w_mbath_east 西侧墙行进入主卫」指 condensate_master_candidate_route 的已失效留档折线，该折线不参与现行路由。本点不是地漏、立管或施工点，不得假定接入现有地漏。替代路由待 #39 与量房后定，本条不新编路径坐标。",
-          "kind": "condensate_drain_candidate",
-          "confirmed": false,
-          "render_interior": false,
-          "render_coordination": true
-        },
-        {
-          "id": "condensate_study_candidate",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 13.4,
-            "y": 0.1,
-            "z": 7.5
-          },
-          "reason": "仅为冷凝水候选接入点，待量房确认；不是地漏、立管或施工点，不得假定接入现有地漏。",
-          "kind": "condensate_drain_candidate",
-          "confirmed": false,
-          "render_interior": false,
-          "render_coordination": true
-        },
-        {
-          "id": "condensate_parent_candidate",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 4.95,
-            "y": 0.1,
-            "z": 7.5
-          },
-          "reason": "仅为冷凝水候选接入点，待量房确认；不是地漏、立管或施工点，不得假定接入现有地漏。；2026-10-26 DEC-2026-10-26-R02：原 (4.2,7.5) 落入衣柜南延段足迹，随 condensate-parent 改道东移至 (4.95,7.5)。",
-          "kind": "condensate_drain_candidate",
-          "confirmed": false,
-          "render_interior": false,
-          "render_coordination": true
-        },
-        {
-          "id": "condensate_child_candidate",
-          "status": "pending",
-          "system": "condensate",
-          "position": {
-            "x": 5.6,
-            "y": 0.1,
-            "z": 3.6
-          },
-          "reason": "仅为冷凝水候选接入点，待量房确认；不是地漏、立管或施工点，不得假定接入现有地漏。",
-          "kind": "condensate_drain_candidate",
-          "confirmed": false,
-          "render_interior": false,
-          "render_coordination": true
         },
         {
           "id": "supply_master",
@@ -2793,18 +2735,16 @@
           "status": "pending",
           "system": "condensate",
           "from": "condensate_dining_outlet_candidate",
-          "to": "condensate_living_dining_merge",
-          "topology_role": "branch",
-          "reason": "对应 MEP condensate-dining 独立φ25支管，R25 路径为出口候选 (7.60,4.34,2.52)→(6.60,4.34)→(6.60,3.90)→(6.80,3.70,2.435)；各段坡度约4.93%，末段45°进入vanity内显式汇流点。厂家出口/保温、柜内接头与清扫可达性待核；不改吊顶及家具。；2026-11-14 全带泵重画：MEP 侧本支管已改直达客卫固定候选点 (6.70,3.70)，不再经汇流节点（示意层未重画，见 MEP 配置）。"
+          "to": "condensate_platform_discharge",
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台，不再去客卫；示意层终点改 condensate_platform_discharge，MEP 侧支管随各自冷媒管走吊顶；平台排水口位置待空调厂家上门确认，备选生活阳台地漏。"
         },
         {
           "id": "condensate_living_candidate_route",
           "status": "pending",
           "system": "condensate",
           "from": "condensate_living_outlet_candidate",
-          "to": "condensate_living_dining_merge",
-          "topology_role": "branch",
-          "reason": "对应 MEP condensate-living 独立φ25支管，R25 路径为出口候选 (10.70,4.95,2.52)→(11.20,4.95)→(11.20,4.50)→(6.50,4.50)→(6.50,3.70)→vanity 内汇流点 (6.80,3.70,2.435)；逐段坡度约1%–3%。避让最新送回风支路与强电主干；出口/保温是假设，柜内竖管须现场核现有服务空间，不变更家具。；2026-11-14 全带泵重画：MEP 侧本支管已改直达客卫固定候选点 (6.70,3.70)，不再经汇流节点（示意层未重画，见 MEP 配置）。"
+          "to": "condensate_platform_discharge",
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台，不再去客卫；示意层终点改 condensate_platform_discharge，MEP 侧支管随各自冷媒管走吊顶；平台排水口位置待空调厂家上门确认，备选生活阳台地漏。"
         },
         {
           "id": "condensate_living_equipment_outlet",
@@ -2825,45 +2765,28 @@
           "reason": "R25 明确餐厅机位到冷凝水出口候选锚点的设备内短接关系；出口位置与机内走管待 MJV-42T2/P-SS 厂家图确认。"
         },
         {
-          "id": "condensate_living_dining_shared_trunk",
-          "status": "pending",
-          "system": "condensate",
-          "from": "condensate_living_dining_merge",
-          "to": "condensate_living_candidate",
-          "topology_role": "shared_trunk",
-          "reason": "R25 唯一DN32共用主管：自vanity投影内节点 (6.80,3.70,2.435) 垂直下引至y=0.101，再以0.10m水平段按1%坡度连接固定候选点 (6.70,3.70,0.10)。接点不动；管径、6mm保温、防倒灌、清扫口及柜内检修空间待厂家/量房确认。；2026-11-14 全带泵重画：MEP 侧主管 from 已改内联坐标、几何不动仍作废，待下引点重裁（示意层未重画，见 MEP 配置）。"
-        },
-        {
-          "id": "condensate_master_candidate_route",
-          "status": "pending",
-          "system": "condensate",
-          "from": "indoor_master",
-          "to": "condensate_master_candidate",
-          "reason": "已失效留档、不参与现行路由（status 保持 pending：schema 只有 confirmed|inferred|pending，升 inferred 会把作废折线说成现行）。2026-12-06 邻户图退役：原引用的参考梁约束 ref_master_bath_local_beam_head 已删；自家图上该处是 ref_beam_master_bedroom_west（x 1.12–2.60、z 3.86–4.27），本留档折线在 x=2.50 处穿过其投影，因不参与现行路由不再挂约束。出口坐标已改到新机位 (3.45,5.30)，本条折线仍是 2026-11-14 全带泵重画前、经已删延伸空调盒（原门头盒）的旧路由：沿 (4.10,4.62)→(2.925,4.62) 西行，该段在新梁北缘 z=5.05 以北，现作废，不得进入算量。留档折线其余点：柜内转至管心 x=2.50（w_mbath_east 西完成面 x≈2.54 外留约40mm，不穿墙），沿墙侧下行至 (2.50,3.10)，临近 w_mbath_south 向西短折至 x=2.30，并在 (2.30,2.86) 穿越该墙（避开 d_mbath 洞口 x[1.15,1.95] 与东端 T 墙角 x=2.60），进入原 ceiling_master_bath 后折至候选点上方 (2.00,2.50)，最后竖直下引到 (2.00,0.10,2.50)。替代路由待 #39 与量房后定；本条不提供新路径坐标。MEP 侧 condensate-master 是另行已改到梁上、仍为 pending 的候选，不是本条。"
-        },
-        {
           "id": "condensate_study_candidate_route",
           "status": "pending",
           "system": "condensate",
           "from": "indoor_study",
-          "to": "condensate_study_candidate",
-          "reason": "冷凝水坡度、存水弯和立管接点待现场确认；不得默认穿梁、开孔或接入现有地漏。"
+          "to": "condensate_platform_discharge",
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台，不再去客卫；示意层终点改 condensate_platform_discharge，MEP 侧支管随各自冷媒管走吊顶；平台排水口位置待空调厂家上门确认，备选生活阳台地漏。"
         },
         {
           "id": "condensate_parent_candidate_route",
           "status": "pending",
           "system": "condensate",
           "from": "indoor_parent",
-          "to": "condensate_parent_candidate",
-          "reason": "冷凝水坡度、存水弯和立管接点待现场确认；不得默认穿梁、开孔或接入现有地漏。"
+          "to": "condensate_platform_discharge",
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台，不再去客卫；示意层终点改 condensate_platform_discharge，MEP 侧支管随各自冷媒管走吊顶；平台排水口位置待空调厂家上门确认，备选生活阳台地漏。"
         },
         {
           "id": "condensate_child_candidate_route",
           "status": "pending",
           "system": "condensate",
           "from": "indoor_child",
-          "to": "condensate_child_candidate",
-          "reason": "冷凝水坡度、存水弯和立管接点待现场确认；绕梁优先，不得默认穿梁、开孔或接入现有地漏。"
+          "to": "condensate_platform_discharge",
+          "reason": "2026-12-09 业主裁定六台内机冷凝水全部改排北面设备平台，不再去客卫；示意层终点改 condensate_platform_discharge，MEP 侧支管随各自冷媒管走吊顶；平台排水口位置待空调厂家上门确认，备选生活阳台地漏。"
         },
         {
           "id": "supply_living_route",

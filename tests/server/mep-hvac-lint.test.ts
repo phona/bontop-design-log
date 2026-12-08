@@ -328,6 +328,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'weak-floor-living', 'weak-floor-master-spare', 'weak-floor-parent', 'weak-floor-study',
   // 2026-12-06 浴霸线控面板追改：177→179，两条信号管从浴霸电源点下引至机器自带线控面板。
   'strong-signal-batheheater-mbath', 'strong-signal-batheheater-gbath',
+  // 2026-12-09 走廊/玄关感应夜灯插座供电：新增两条强电支线（同期删两条晾衣架/夜灯线路，净数不变）。
+  'strong-power-corridor-sensor-night', 'strong-power-foyer-sensor-night',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
@@ -391,7 +393,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 55, // 2026-12-07 独立复核修复：厨房承载段恢复 2.70m，56→55
+  ceiling_clearance_unverified: 53, // 2026-12-09 冷凝水改排北平台/外机供电走地后实算 55→53（与 verify:facts registered_conflicts 同值）
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -399,12 +401,13 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 25, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）；同日全屋筒灯评审叠加后重算 29→25（主卧/主卫旧飘窗灯路线退出）
+  penetration_door_clearance: 21, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）；同日全屋筒灯评审叠加后重算 29→25；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 25→21
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
-  shear_wall_parallel_route: 4,
-  route_insulation_unverified: 7,
-  inline_endpoint_without_point_anchor: 5,
+  // 2026-12-09 立管按图纸回填：主卫排水折线贴剪力墙段新增 1 处，实算 4→5。
+  shear_wall_parallel_route: 5,
+  route_insulation_unverified: 6, // 2026-12-09 客卫冷凝水候选点删除后实算 7→6
+  inline_endpoint_without_point_anchor: 4, // 2026-12-09 作废冷凝水候选点删除后实算 5→4
 };
 // envelope 分桶分码上限（现值即上限；verify:mep 全上下文配额。realContext 与无 layout
 // 用例各有单独立上限，见 REAL_CONTEXT_ENVELOPE_CEILINGS / NO_LAYOUT_ENVELOPE_CEILINGS）。
@@ -457,28 +460,28 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 70, // 2026-12-06 走地整改落地：81→70
+  route_overlap: 95, // 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
-  route_clearance_unverified: 21,
+  route_clearance_unverified: 20, // 2026-12-09 冷凝水改排北平台后实算 21→20
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
-  route_overlap_declared_trunk: 14,
+  route_overlap_declared_trunk: 11, // 2026-12-09 作废 DN32 主管删除后实算 14→11
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 17, // 2026-12-07 全屋筒灯评审：主卧灯盒与主卫两灯路线重画，32→17
+  bay_sill_crossing_declared: 22, // 2026-12-07 全屋筒灯评审 32→17；2026-12-09 冷凝水改排北平台穿厨房北飘窗带后实算 17→22
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
-  nonphysical_route: 13,
+  nonphysical_route: 12, // 2026-12-09 作废冷凝水候选路线删除后实算 13→12
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
   supply_return_overlap: 1,
-  unsupported_span: 1,
+  unsupported_span: 6, // 2026-12-09 六条冷凝水支管改排北平台后实算 1→6（沿冷媒主管轴的新悬空段）
 };
 // 无 layout 用例的 survey / envelope 单独立上限（与 must_fix 同一 Codex 三审 major）：
 // 门洞 / 剪力墙 / 依托 / 参照约束类警告需要 layout 或上下文才运行，本口径下必须为 0，
@@ -511,7 +514,9 @@ const REAL_CONTEXT_ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
 // 2026-11-16 强电关系化 6→9（gap-2 斜段拆分新增 3 条：strong-light-master、
 // strong-light-bedrooms-master-bed-north、strong-light-bedrooms-child-door）。
 // 2026-12-01 最终：2 条 must_fix + 1 条 envelope = 3 条；refrigerant-trunk 已由显式支架消音。
-const UNSUPPORTED_SPAN_CEILING = 3;
+// 2026-12-09 六台内机冷凝水改排北平台：六条支管沿冷媒主管轴的新悬空段各 1 条，
+// 实算 3→7（must_fix 1 条 duct-hood-to-flue 0.50m + envelope 6 条 2.17–2.24m）。
+const UNSUPPORTED_SPAN_CEILING = 7;
 // 最长无依托段上限（只许缩短；增长须显式登记并写清原因）。
 // 2026-11-14 全带泵重画 3.82m→2.04m（客厅 3.82m 斜段消除）。
 // 2026-11-28 家具/走线委托实施：2.04→2.05——儿童房书桌插座 strong-power-child 改走吊顶后
@@ -524,7 +529,8 @@ const UNSUPPORTED_SPAN_CEILING = 3;
 // 2026-12-05 厨房无主灯：2.37→2.04。(f) 飞线依托新认「路线已声明 sill_crossings 的台体内」为依托后，
 // strong-power-parent 末段 z 8.51–8.81 落在它自己声明的 study_south_bay 套管穿越段内，最长段 2.37→1.97m；
 // 现最长为 condensate-living-dining-trunk 的 2.04m 竖直段（envelope 桶，未变）。只许缩短，收紧以锁住。
-const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.04;
+// 2026-12-09 最长无依托段：condensate-dining 2.24m（改排北平台后新悬空段），旧 2.04m 作废。
+const LONGEST_UNSUPPORTED_SPAN_CEILING_M = 2.24;
 function assertKnownRouteIds(routes: ReadonlyArray<{ id: string }>, where: string): void {
   for (const route of routes) {
     assert.ok(KNOWN_ROUTE_IDS.has(route.id), `${where} 出现未登记的新路线 ${route.id}：须显式登记并写清原因`);
@@ -669,13 +675,14 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 但汇总与数组不一致即 fail。
   assert.equal(result.counts.errors, result.errors.length, 'verify:mep JSON 汇总 errors 须等于 errors 数组长度（汇总错算即 fail）');
   assert.equal(result.counts.warnings, result.warnings.length, 'verify:mep JSON 汇总 warnings 须等于 warnings 数组长度（汇总错算即 fail）');
-  // 2026-12-07 成品门框口径基线：20→21，只新增 strong-floor-rooms-child-bed 的 must_fix 净距项。
-  assert.equal(result.counts.errors, 21, 'verify:mep errors 应为 21（旧 20 + 成品门框净距显形 1）');
-  // 同日全屋筒灯评审叠加后重算：263→244——bay_sill_crossing_declared −15、penetration_door_clearance −5、ceiling_clearance_unverified −6 +7，净 −19；errors 21 与门洞口径基线同一集合。
-  assert.equal(result.counts.warnings, 244, 'verify:mep warnings 应为 244（门洞口径基线 263 − 全屋筒灯评审 19）');
+  // 2026-12-07 成品门框口径基线：20→21；2026-12-09 六台内机冷凝水改排北平台、外机供电走地
+  // 清掉 1 条吊顶 route_overlap，实算 21→20。门框净距项仍保留。
+  assert.equal(result.counts.errors, 20, 'verify:mep errors 应为 20（2026-12-09 冷凝水改排北平台后 21−1）');
+  // 2026-12-09 重算：244→269——六台内机冷凝水改排北平台 + 立管按图纸回填后 envelope 桶显著增加。
+  assert.equal(result.counts.warnings, 269, 'verify:mep warnings 应为 269（2026-12-09 冷凝水改排北平台/立管回填后实算）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
-  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 19 });
+  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });
   const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
     .find((issue) => issue.code === 'penetration_door_clearance');
   assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');
@@ -1342,7 +1349,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
   // 但 weak-ap reason 明说客厅中部保持原顶 2.80m 无吊顶——两处自相矛盾被机器显形）
   // F01 改线批：33 条命中清至 8 条显式保留（每条 reason 带 DEC-2026-10-07-F01 归因）
   const flying = [...result.errors, ...result.warnings].filter((i) => i.code === 'unsupported_span');
-  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已知待决上限 3（must_fix ≤2 + envelope ≤1）：增长须显式登记并写清原因');
+  assert.ok(flying.length <= UNSUPPORTED_SPAN_CEILING, '无依托段总数不得超过已登记上限 7（2026-12-09 冷凝水改排北平台后实算，must_fix 1 + envelope 6）：增长须显式登记并写清原因');
   // Codex 二审 minor：flying.reduce 无初始值，空数组抛错；且下文曾强制 condensate-living 在飞线集里，
   // 该飞线清掉时测试反会红。空集即全部飞线已清，是好事：最长段只在非空时查，成员身份不再强制。
   if (flying.length > 0) {
@@ -1356,7 +1363,7 @@ test('DEC-2026-10-06-R1 geometry fixes clear slope/orthogonal and reclassify ove
       return n;
     };
     const worstSpan = Math.max(...flying.map(spanOf));
-    assert.ok(worstSpan <= LONGEST_UNSUPPORTED_SPAN_CEILING_M, `最长无依托段不得超过已知待决上限 2.37m，实际 ${worstSpan}m：增长须显式登记并写清原因`);
+    assert.ok(worstSpan <= LONGEST_UNSUPPORTED_SPAN_CEILING_M, `最长无依托段不得超过已登记上限 2.24m（2026-12-09 冷凝水改排北平台后实算），实际 ${worstSpan}m：增长须显式登记并写清原因`);
   }
   assert.equal(flying.some((i) => i.routeId === 'strong-power-living-center'), false, '中心地插路线：箱体侧垂直段贴墙、水平段在垫层，不应报无依托（2026-11-28 地插方案落地，接替已删的两臂地插）');
   // 改线自证：strong-power-living 干线已改走 w_be_west 东脸 + 窗帘盒带（原 4.16m 横穿客厅中部已清）

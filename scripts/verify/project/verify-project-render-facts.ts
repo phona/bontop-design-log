@@ -62,17 +62,17 @@ const emptyDiagnostics: string[] = [];
 const emptyEntities = buildHvacEntityDescriptors(plan.id, plan.diagram, emptySources, emptyDiagnostics);
 const expectedIds = expectedHvacExportIds(plan.id, plan.diagram);
 
-if (fullEntities.length !== 47) {
-  throw new Error(`hvac entity contract: full sources must yield 47 entities, got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
+if (fullEntities.length !== 46) {
+  throw new Error(`hvac entity contract: full sources must yield 46 entities (2026-12-09 condensate merge anchor retired), got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
 }
 if (fullDiagnostics.length > 0) {
   throw new Error(`hvac entity contract: full sources must resolve every anchor（placementDiagnostics 为空），实际 ${fullDiagnostics.length} 条：${fullDiagnostics.join('; ')}`);
 }
-if (noWallEntities.length !== 46) {
-  throw new Error(`hvac entity contract: sources without pointWalls must yield 46 entities (sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
+if (noWallEntities.length !== 45) {
+  throw new Error(`hvac entity contract: sources without pointWalls must yield 45 entities (2026-12-09 condensate merge anchor retired; sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
 }
-if (emptyEntities.length !== 34) {
-  throw new Error(`hvac entity contract: empty sources must yield 34 entities (13 个 ref anchor 落空)，got ${emptyEntities.length}`);
+if (emptyEntities.length !== 33) {
+  throw new Error(`hvac entity contract: empty sources must yield 33 entities (2026-12-09 condensate merge anchor retired; 13 个 ref anchor 落空)，got ${emptyEntities.length}`);
 }
 // 期望集与「按 diagram 声明独立推导的 id 集合」一致（铁律④：不许拿 expectedHvacExportIds 与
 // buildHvacEntityDescriptors 同参互比——两者一个过解算器一个不过，且期望集曾把解算结果当期望，

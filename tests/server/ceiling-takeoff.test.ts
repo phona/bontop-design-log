@@ -57,8 +57,8 @@ test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () 
   assert.throws(() => parseCeilingZones(JSON.stringify([{ ...base, trade: 'gypsum_bord' }])), /trade/);
 });
 
-test('只量实心分区：24 个计量、6 台 ac_indoor 排除', () => {
-  assert.equal(takeoff.zones.length, 24); // 2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24
+test('只量实心分区：23 个计量、6 台 ac_indoor 排除', () => {
+  assert.equal(takeoff.zones.length, 23); // 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
   assert.deepEqual(takeoff.excludedIds.sort(), ['ac_child', 'ac_dining', 'ac_living', 'ac_master', 'ac_parent', 'ac_study']);
   // 场景里建不出几何的分区，算量里也不能有（图数同源）
   assert.deepEqual(takeoff.invalidZoneIds, []);
@@ -171,13 +171,12 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.002) < 0.01); // 2026-12-07 主卧南盒改 L 形灯盒南臂、西臂南收：4.4582→4.002
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 16.008) < 1e-9); // 2026-12-07 同一设计变更：17.833→16.008
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.423775000000001) < 0.01); // 2026-12-09 客厅南墙窗帘盒西扩至原晾衣架西缘 7.3129：4.002→4.4238（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.695100000000004) < 1e-9); // 2026-12-09 同一设计变更：16.008→17.6951（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
-  assert.equal(byClass.drying_rack.zones, 1);
-  assert.ok(Math.abs(byClass.drying_rack.netAreaM2 - 1.0079679632679484) < 1e-9); // 2026-12-04 厚度校正到 2.65m 完成面并加 SW/NE R100
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.92199825459152) < 0.01) // 2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 主卧灯盒：61.1248→60.6686；同日玄关平顶拉平到墙外皮 +0.25344㎡：60.6686→60.9220
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 120.97984938530946) < 0.05); // 2026-12-07 客厅整圈 2.50：116.8724→121.6342；同日主卧灯盒：121.6342→120.6304；玄关平顶拉平：120.6304→120.9798
+  assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.33580529132356) < 0.01) // 2026-12-09 删晾衣架吊顶并西扩窗帘盒：60.9220→60.3358（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 120.03712545712666) < 0.05); // 2026-12-09 同上：120.9798→120.0371（机器实算）
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
@@ -190,8 +189,8 @@ test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () 
     assert.equal(zone.type, 'drop');
     assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.32 : 0.15)) < 1e-9); // 2026-12-07 客厅整圈 2.50：客厅盒 0.17→0.32，卧室四个 0.15 不变
   }
-  assert.ok(Math.abs(byId.get('drying_rack_living')!.tradeDeclared ? 1 : 0 - 1) === 1);
-  assert.equal(byId.get('drying_rack_living')!.trade, 'drying_rack');
+  // 2026-12-09 起 drying_rack_living 已删，drying_rack 计价类无对象；直接改 id 取值为断言会炸，故按缺席断言
+  assert.equal(byId.get('drying_rack_living'), undefined);
 });
 
 test('铝扣板板块数：eps-ceil，浮点不会多算一块板', () => {

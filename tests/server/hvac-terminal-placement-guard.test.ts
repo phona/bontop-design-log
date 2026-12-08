@@ -347,7 +347,10 @@ test('钉：route 总数 33 不变——底装第二出口补 route 已撤下（
   // route」——放宽该断言需业主评审（CI 基线纪律同源），且 §6.3-10（hvac diagram 与 MEP 的
   // 定位）本就未裁，未裁前往示意图加路线 = 把未裁口径写进数据。本测试把撤下后的状态钉住：
   // 谁要补这两条 route，必须显式改本断言并带上业主对 §6.3-10 的裁定。
-  assert.equal(diagram.routes.length, 33, 'S2 撤下底送 route 后总数应维持 33');
+  // 2026-12-09 冷凝水候选重整：删客卫五个候选点/Y 型锚点/作废示意主管，新增
+  // condensate_platform_discharge 终点；按 config/hvac.yaml 本夹具实算 routes=31
+  // （旧钉值 33）。底送 route 撤下的登记语义不变。
+  assert.equal(diagram.routes.length, 31, 'S2 撤下底送 route + 2026-12-09 冷凝水候选重整后 routes=31');
   const targets = new Set(diagram.routes.filter((route) => route.system === 'supply_air' || route.system === 'return_air').map((route) => route.to));
   for (const id of ['supply_living_bottom', 'supply_dining_bottom']) {
     assert.ok(!targets.has(id), `${id} 不在任何 diagram route 上（撤下登记；MEP 侧 supply-air-*-bottom 不受影响）`);

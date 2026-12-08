@@ -166,21 +166,16 @@
   basis: "床头小夜灯贴安装完成面（0.35m）低位安装，触摸+感应双模"
   reason: "起夜路径 NP-2：床头正上方低位，不干扰同房者（候选未冻结，剪力墙挂装条件 site_pending）。"
   applies_to: [web, blender]
-- id: night_guest_door
-  anchorY_offset: 0
-  basis: "门外灯贴安装完成面（0.30m），出门第一步即亮"
-  reason: "起夜路径 NP-3：挂在 d_bese 门洞北侧客厅侧墙面。"
-  applies_to: [web, blender]
+# 2026-12-09 业主裁定：night_guest_door 改普通五孔插座 sock_guest_door，不再按低位灯体渲染，
+# 本 override 删除（插座按默认几何渲染）。
 - id: night_living_north
   anchorY_offset: 0
   basis: "客厅北段灯贴安装完成面（0.30m）"
   reason: "起夜路径 NP-4a：w_liv_east 客厅侧，补客房门与走廊之间北线引导。"
   applies_to: [web, blender]
-- id: night_corridor
-  anchorY_offset: 0
-  basis: "吸附到成品高柜北端板（ld.wall_cabinet_tall，type=tv_display_cabinet），低位灯体与柜面完成面保留 3mm 渲染缝；安装高度 0.30m"
-  reason: "起夜路径 NP-5：锚定 ld.wall_cabinet_tall 的 north 面，点位 (7.45,5.55)，灯体朝走廊；不在通行线上立落地柱。2026-12-04 西墙通顶柜改成品矮柜后，柜端板固定与暗藏供电待柜体/水电深化。"
-  applies_to: [web, blender]
+# 2026-12-09 业主裁定：night_corridor（挂餐边高柜起夜灯）作废，改客卫门旁带感应夜灯插座
+# sock_corridor_sensor_night，不再按低位灯体渲染，本 override 删除。
+
 - id: light_balcony_dome
   anchorY_offset: 0
   basis: "DEC-2026-10-17-R20：渲染锚点即安装完成面——balcony 无任何吊顶分区声明（ceiling.yaml/overlay 已复核），按原顶 2.80m 落点；感应吸顶灯体下垂由共享几何表达，沿用 R12 口径不用 anchorY_offset 下移"
