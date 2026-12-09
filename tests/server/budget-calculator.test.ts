@@ -531,8 +531,8 @@ describe('BudgetCalculator', () => {
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (60.92199825459152 - 4.002))) <= 2,
-      `carpentry 板面人工应为 ~2277（40 元/㎡ × 56.9200㎡），实际 ${carpentry.actual}` // 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371；厨房无主灯收回飘窗带 3.9435㎡ 后 64.6371→60.6936；2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 玄关平顶拉平到墙外皮：61.1248→61.3782；同日主卧灯盒：窗帘盒 4.4582→4.002、总净 −0.4562㎡，板面差不变，60.6686→60.9220
+      Math.abs(carpentry.actual - Math.round(40 * (60.33580529132356 - 4.423775000000001))) <= 2,
+      `carpentry 板面人工应为 ~2236（40 元/㎡ × (60.3358−4.4238)㎡），实际 ${carpentry.actual}` // 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371；厨房无主灯收回飘窗带 3.9435㎡ 后 64.6371→60.6936；2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 玄关平顶拉平到墙外皮：61.1248→61.3782；同日主卧灯盒：窗帘盒 4.4582→4.002、总净 −0.4562㎡，板面差不变，60.6686→60.9220；2026-12-09 删晾衣架吊顶并西扩窗帘盒：总净 60.9220→60.3358、窗帘盒 4.002→4.4238，板面 56.9200→55.9120㎡（机器实算）
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');
@@ -551,12 +551,12 @@ describe('BudgetCalculator', () => {
       },
     };
     const carpentry = calc.calculate(scheme).categories.find((c) => c.key === 'carpentry')!;
-    // 窗帘盒 5 区 16.008 延长米：数量必须显形，rate 未定所以不进 actual
-    // （2026-12-07 主卧南盒改 L 形灯盒南臂、西臂南收：17.833→16.008m，净面积 4.4582→4.002㎡）
+    // 窗帘盒 5 区 17.6951 延长米：数量必须显形，rate 未定所以不进 actual
+    // （2026-12-09 客厅南盒西扩到原晾衣架西缘 7.3129：16.008→17.6951m，净面积 4.002→4.4238㎡，机器实算）
     assert.deepEqual(carpentry.pendingLabor, [
-      { area: 'curtain_box_linear', quantity: 16.008000000000003, unit: '元/m', reason: 'rate 待报价' },
+      { area: 'curtain_box_linear', quantity: 17.695100000000004, unit: '元/m', reason: 'rate 待报价' },
     ]);
-    // 板面行不含窗帘盒面积（4.002㎡ × 40 = ¥160.08 已从 actual 里拆出）
+    // 板面行不含窗帘盒面积（4.4238㎡ × 40 = ¥176.95 已从 actual 里拆出）
     const raw = JSON.parse(readFileSync('config/budget/base.json', 'utf8')) as { categories: Record<string, { labor: Array<{ area: string }> }> };
     assert.deepEqual(raw.categories.carpentry.labor.map((line) => line.area), ['ceiling_zones', 'curtain_box_linear']);
   });

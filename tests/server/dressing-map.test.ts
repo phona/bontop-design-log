@@ -190,7 +190,7 @@ test('灯光摆放单：沿墙/挂载起夜灯输出解算坐标，不再是 (�
   // 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座，不再是灯具点位，
   // 移出本表（原三件→两件）。
   const formatCoord = (value: number): string => String(Number(value.toFixed(3)));
-  for (const id of ['night_guest_head', 'night_corridor']) {
+  for (const id of ['night_guest_head', 'night_living_north']) { // 2026-12-09 night_corridor 作废改普通插座，移出灯具摆放单；沿墙起夜灯以 night_living_north 代
     const point = lights.find((candidate) => candidate.id === id);
     assert.ok(point, `${id} must be declared in config/electrical.yaml`);
     const { placement } = resolvePointPlacementInWalls(point, context.pointWalls, context.mountHosts, context.pointSiblings);

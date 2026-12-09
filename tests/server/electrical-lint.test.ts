@@ -118,10 +118,13 @@ const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   light_living_east_down_2: 'lighting_living_base',
   light_corridor_1: 'lighting_entry_base',
   light_entry_foyer: 'lighting_entry_base',
-  night_guest_door: 'lighting_entry_base',
+  // 2026-12-09 night_guest_door 改 sock_guest_door（普通插座），从 lighting_entry_base 移入 ordinary_power_living
+  sock_guest_door: 'ordinary_power_living',
+  sock_corridor_sensor_night: 'ordinary_power_living',
+  sock_foyer_sensor_night: 'ordinary_power_living',
   night_living_north: 'lighting_entry_base',
   night_living_mid: 'ordinary_power_living', // 2026-11-28 用户裁定夜灯改插座：由 lighting_entry_base 移入 ordinary_power_living
-  night_corridor: 'lighting_entry_base',
+  // 2026-12-09 night_corridor（挂餐边高柜起夜灯）作废，改 sock_corridor_sensor_night（见上）
   sock_guest_bed_l: 'ordinary_power_parent_child',
   sock_guest_bed_r: 'ordinary_power_parent_child',
   night_guest_bed_side: 'lighting_bedrooms_bath',

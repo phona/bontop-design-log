@@ -212,7 +212,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   }
 
   const topology = load<{ circuits: Array<{ id: string; member_point_ids: string[] }> }>('config/electrical-topology.yaml');
-  assert.equal(topology.circuits.length, 23);
+  assert.equal(topology.circuits.length, 22, '2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22');
   const members = (id: string) => topology.circuits.find((circuit) => circuit.id === id)?.member_point_ids ?? [];
   assert.ok(members('ordinary_power_kitchen').includes('sock_kitchen_appliance_cabinet'));
   assert.ok(members('ordinary_power_kitchen').includes('sock_gbath_robot'));

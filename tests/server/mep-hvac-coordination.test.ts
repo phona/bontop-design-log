@@ -50,7 +50,7 @@ function sourceIds(): MepEndpointSources {
     // issue #98 S2 改绑：return-air-living 等 5 条送/回风路线的 to 由 inline 坐标改为 terminal id，
     // 夹具须提供 supply_dining / return_dining / supply_living_bottom / supply_dining_bottom 的存在性
     // （否则 validateMepCoordination 以 "references unknown endpoint" 挡住——那是夹具缺口，不是配置错）。
-    hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_living_candidate', 'condensate_master_candidate', 'condensate_study_candidate', 'condensate_parent_candidate', 'condensate_child_candidate', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
+    hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_platform_discharge', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
     outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: 'test' }],
   };
 }
@@ -165,9 +165,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 180); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.total, 177); // 合并：远端删花园两路线 177→175、DN32 作废主管删除 178→177；本分支 B1 加 flue/gas 两条候选线 175→177
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=total/unresolved=0 才算健康）
-  assert.equal(report.resolved, 180); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 与 total 同步 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.resolved, 177); // 与 total 同步
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];
@@ -178,7 +178,7 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   }
   assert.equal(new Set(config.routes.filter((route) => route.layer === 'supply_air').map((route) => route.to)).size, 8); // DEC-2026-10-03-R6：+supply-air-dining；DEC-2026-10-05-R18：两台双出风内机第二出口下出风，+supply-air-living-bottom/+supply-air-dining-bottom，6→8
   assert.equal(new Set(config.routes.filter((route) => route.layer === 'return_air').map((route) => route.to)).size, 6); // DEC-2026-10-03-R6：+return-air-dining
-  assert.equal(config.routes.filter((route) => route.layer === 'condensate').length, 7); // DEC-2026-10-03-R6：+condensate-dining = 6；DEC-2026-10-19-R25：+condensate-living-dining-trunk（DN32 共用主管）= 7
+  assert.equal(config.routes.filter((route) => route.layer === 'condensate').length, 6); // 2026-12-09 冷凝水改排北平台、删 DN32 作废主管 condensate-living-dining-trunk 后 7→6（六条支管终点统一 condensate_platform_discharge）
   validateMepCoordination(config, factSources);
 });
 

@@ -161,13 +161,13 @@ pipe_route_segments:
   drain-balcony-basin-to-riser:     [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-12-05 迭代 balcony-basin：墙排点南行穿 w_balc_south 中线→东行接客卫立管，折线4点（0–3）；整段 DN50 接 de110 立管
   drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 5, drain_dn: 50}]  # 2026-12-03 台盆南移后改四段正交折线（0–5）；整段 DN50 接 de110 立管
   drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-03 台盆移东墙：27mm东行→北行→端点跟随，折线5点（0–4）；整段 DN50
-  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：台盆/洗碗机随厨房北带北移约 1.165m，折线由 2 点（0–1）变 3 点（0–2）；整段 DN50 覆盖到下标 2
-  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：同上，折线 3 点（0–2）；整段 DN50 覆盖到下标 2
+  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-12-09 立管按图纸回填 (7.421,-1.062) 重画：起/折/落点 4 点（0–3）；整段 DN50（旧 0–2 随旧立管作废）
+  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-09 同上重画：5 点（0–4）；整段 DN50
   # 2026-12-01 Grok blocking 修复：机器人泊位上下水随厨房北带重标。
   # 进水支路折线 4 点（0–3）、冷水 DN20；排水折线 6 点（0–5）、整段 DN50
   # （含水槽三通与 x=10.5 南向共段）。
   water-robot-dock-supply:          [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 20}]
-  drain-robot-dock-to-riser:        [{from_index: 0, to_index: 5, drain_dn: 50}]
+  drain-robot-dock-to-riser:        [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-09 立管图纸回填后重画 5 点（0–4）
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
   water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）

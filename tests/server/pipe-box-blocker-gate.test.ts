@@ -96,18 +96,23 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
       assert.equal(box.kind, 'pipe_box');
       assert.equal(box.configStatus, 'inferred');
       assert.ok(box.blocker, `${id} 必须带对象本体声明的 blocker`);
-      assert.deepEqual(box.blocker!.owner, ['业主']);
-      assert.match(box.blocker!.trigger, id === 'pipe_box:pipe_box_gbath_riser' ? /2026-12-07/ : /2026-11-27 量房/);
+      // 2026-12-09 主卫/厨房立管按图纸回填后，两盒 blocker 增挂电工（现场复尺立管中心）；
+      // 客卫盒仍只有业主。按盒逐一钉实值，不放松为「含业主」之类的规则断言。
+      const expectedOwners = id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      assert.deepEqual(box.blocker!.owner, expectedOwners);
+      assert.match(box.blocker!.trigger, id === 'pipe_box:pipe_box_gbath_riser'
+        ? /2026-12-07/
+        : /现场复尺.*立管中心/);
     }
   });
 
-  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（33）', () => {
+  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（32）', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 33, `受门禁管辖的 pending/undeclared 构件数仍为 33：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板新增（pending_selection）32→33；2026-12-04 厨房预留点位状态收口后 39→31
+    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数应为 32：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -214,7 +219,9 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     assert.equal(new Set(boxes.map((row) => row.id)).size, 3, 'pipe_box 行 id 不得重复');
     for (const row of boxes) {
       assert.ok(row.measure, `${row.id} 必须带载体的 measure（量什么 + 当前推断），不是采集侧的空行`);
-      assert.deepEqual(row.blocker.owner, ['业主'], `${row.id} 的 blocker 必须是对象声明的业主，不是合成的量房`);
+      // 2026-12-09 主卫/厨房立管按图纸回填后两盒 owner 增挂电工，客卫仍业主；均为对象声明，非合成量房。
+      const declaredOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      assert.deepEqual(row.blocker.owner, declaredOwners, `${row.id} 的 blocker 必须是对象声明的属主，不是合成的量房`);
     }
   });
 
@@ -230,8 +237,9 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的机器自带线控面板，127→128。
     // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，128→127。
     // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，127→135；同日验收：四盏挪位的客厅筒灯补对象级 blocker，135→139。
-    // 2026-12-07 客卫三联动门与花洒接口 blocker 新增 2 条（壁龛不另出行）；2026-12-09 合入客卫分支后实算 139→140（门的台阶未决并入同一行）。
-    assert.equal(total, 147, `待决条目总数：${total}`); // 2026-12-05 热水器拆改孔 5 条 + 接口 2 条并入（140→147）
+    // B1：热水器拆改孔 5 条 + flue/gas 接口 2 条（140→147）；远端：立管回填/六台内机 pending/水槽 blocker 等（140→145）。
+    // 两者叠加，合并后按 docs:generate-pending-view 实算 152。
+    assert.equal(total, 152, `待决条目总数：${total}`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

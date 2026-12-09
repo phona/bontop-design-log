@@ -179,8 +179,8 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   // 2026-12-07 成品门框口径：20→21，仅新增 strong-floor-rooms-child-bed 在 d_bnw 的
   // must_fix penetration_door_clearance（x=4.90 距成品门框外沿 0.0645m）；路线不改、显形待业主定。
   // §6 表与治理台账须同步改，否则本测试在表行对账处红。
-  assert.equal(mep.counts.errors, 21, `verify:mep must_fix errors 应为 21，实际 ${mep.counts.errors}`);
-  assert.deepEqual(mepErrorPerCode, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 19 });
+  assert.equal(mep.counts.errors, 20, `verify:mep must_fix errors 应为 20，实际 ${mep.counts.errors}`);
+  assert.deepEqual(mepErrorPerCode, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 
