@@ -472,7 +472,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 22, // 2026-12-07 全屋筒灯评审 32→17；2026-12-09 冷凝水改排北平台穿厨房北飘窗带后实算 17→22
+  bay_sill_crossing_declared: 23, // 2026-12-09 客房床北移 1.05m：床头开关供电路补 bedroom_se_south_bay 套管穿越声明 +1（22→23）；此前 2026-12-07 全屋筒灯评审 32→17、2026-12-09 冷凝水改排北平台穿厨房北飘窗带 17→22
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
@@ -679,7 +679,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 清掉 1 条吊顶 route_overlap，实算 21→20。门框净距项仍保留。
   assert.equal(result.counts.errors, 20, 'verify:mep errors 应为 20（2026-12-09 冷凝水改排北平台后 21−1）');
   // 2026-12-09 重算：244→269——六台内机冷凝水改排北平台 + 立管按图纸回填后 envelope 桶显著增加。
-  assert.equal(result.counts.warnings, 261, 'verify:mep warnings 应为 261（2026-12-09 业主裁定删入户花园两条供电路线，269→261；此前冷凝水改排北平台/立管回填后为 269）');
+  assert.equal(result.counts.warnings, 262, 'verify:mep warnings 应为 262（2026-12-09 客房床北移 1.05m：strong-light-bedrooms-study-guest-bed 按 R17 补 sill_crossings 声明，多 1 条 bay_sill_crossing_declared，261→262；此前删入户花园两条供电路线 269→261）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });
