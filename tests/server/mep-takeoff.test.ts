@@ -70,7 +70,7 @@ test('线径解析只认显式字符串，猜不了', () => {
 });
 
 test('端点全部可解析：177 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 177); // 2026-12-07 全屋筒灯评审：主卧/主卫/厨房支线合并、餐边柜三盏端点路线，179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
+  assert.equal(resolution.total, 175); // 2026-12-09 业主裁定删入户花园两条供电路线 177→175；2026-12-07 全屋筒灯评审：主卧/主卫/厨房支线合并、餐边柜三盏端点路线，179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -310,7 +310,7 @@ test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   // DEC-2026-10-17-R20：strong-ded-fridge 路由删除、专用冰箱回路由 sock_kitchen_fridge 改绑
   // sock_fridge_living 且暂未画路由 → dedicated_kitchen_fridge 整路退出桶，2.5mm² 13→12。
   assert.equal(bySize.get('1.5')!.circuits.length, 4); // DEC-2026-10-13-R5 删 lighting_tv_ambient（1.5mm² 照明回路）后 5→4
-  assert.equal(bySize.get('2.5')!.circuits.length, 17); // 2026-12-04 厨房改造后实测 15（新增微蒸烤与导台地插回路）；2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线 dedicated_waterbar_s1 +1，阳台烘干机专线补 strong-ded-balcony-dryer-branch 后线径由「未解析」归入 2.5 +1，15→17
+  assert.equal(bySize.get('2.5')!.circuits.length, 16); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden（2.5mm² 插座回路）一条，17→16 // 2026-12-04 厨房改造后实测 15（新增微蒸烤与导台地插回路）；2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线 dedicated_waterbar_s1 +1，阳台烘干机专线补 strong-ded-balcony-dryer-branch 后线径由「未解析」归入 2.5 +1，15→17
   assert.equal(bySize.get('10')!.circuits.length, 1); // 2026-12-02 外机专用回路升级为 10mm²
   assert.equal(bySize.get('4.0')!.circuits.length, 1);
   // 未路由点位必须显形，且不得进任何采购量
@@ -335,8 +335,8 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 146); // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146
-  assert.equal(takeoff.coverage.byType.socket?.routed, 54); // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
+  assert.equal(takeoff.coverage.routedPointIds.length, 144); // 2026-12-09 业主裁定删入户花园两点位及其供电线路，146→144 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146
+  assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
   assert.equal(takeoff.coverage.byType.faucet?.routed, 8); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
@@ -393,11 +393,11 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 80); // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致
-  // 32 = ceil((23 回路 + 2P 进线 + 1 SPD) × 1.2)
-  assert.equal(takeoff.devices.panelModules, Math.ceil((23 + 2 + 1) * 1.2));
-  assert.equal(takeoff.devices.breakers.total, 23); // 2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线，22→23
-  assert.equal(takeoff.devices.breakers.withRcd, 21); // 2026-12-05 走地整改（12-06 在新基线落地）：两条含 ≤2.5m 灯具的照明回路加漏保、新增 S1 专线带漏保，18→21
+  assert.equal(takeoff.devices.boxes, 78); // 2026-12-09 业主裁定删入户花园 sock_garden / switch_garden 两底盒，80→78 // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致
+  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
+  assert.equal(takeoff.devices.panelModules, Math.ceil((22 + 2 + 1) * 1.2));
+  assert.equal(takeoff.devices.breakers.total, 22); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22 // 2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线，22→23
+  assert.equal(takeoff.devices.breakers.withRcd, 20); // 2026-12-09 业主裁定删入户花园 C16A+漏保 回路一只，21→20 // 2026-12-05 走地整改（12-06 在新基线落地）：两条含 ≤2.5m 灯具的照明回路加漏保、新增 S1 专线带漏保，18→21
   assert.equal(takeoff.devices.breakers.mcbOnly, 2); // DEC-2026-10-13-R5 删 lighting_tv_ambient 照明回路（C16 无漏保）后 5→4；2026-12-05 走地整改（12-06 在新基线落地）：两条照明回路加漏保后 4→2
   assert.ok(takeoff.devices.penetrations > 0);
 });

@@ -998,30 +998,13 @@
     trigger: "光猫/交换机最终位置定案（弱电箱 vs 客厅高柜，#72）"
     reverses_if: "定案放弱电箱则本点为必需、sock_gateway 降级为通用服务位语义；横向偏移随弱电箱量房实测同步"
     rationale: "两侧电位均已预留（柜内 sock_gateway + 本点），分工仍待定"
-- id: sock_garden
-  room: entry_garden
-  wall: w_ent_east
-  wall_side: west
-  along: 1.815   # 2026-12-09 业主裁定：原 along 2.965 的插座被换鞋站（garden.entry_station，AABB x[15.1355,15.5155] z[0.8,1.9]）挡住，同一面墙 w_ent_east 西脸沿位改 1.815（解算平面 (15.5555,0.50)，在换鞋站北侧、进门口端，z=0.50 脱离其 z[0.8,1.9] 遮挡），高度同步降到 0.40；解算证据 design-fix-plan-20261208/pos2/final-points.json B 点；平面位置只有 wall+wall_side+along 解算器一个来源
-  face_offset: -0.06
-  type: socket
-  height: 0.40
-  count: 1
-  note: "入户花园插座（标准五孔非 USB 款，1 位；远离水龙头）。2026-12-09 业主裁定：原位 along 2.965 / h=1.30 被换鞋站挡住，改 along 1.815 / h=0.40（解算 (15.5555,0.50)），note 同步；仍与 switch_garden 同墙 w_ent_east 西脸，但不再相距 1.70m（开关沿位 1.265 不变）。状态依据：入户花园插座归入 topology 回路 ordinary_power_garden→inferred；远离水龙头为设计值未实测；⚠️ 入户花园为开发商完成区，墙面开孔/暗管需物业确认（同 faucet_garden 口径），若禁止则本点改明装或删除"
-  status: inferred
-
-- id: switch_garden
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2；开发商完成区开孔需物业确认（同 #48 口径），若禁止改明装或删除
-  status: inferred
-  room: entry_garden
-  wall: w_ent_east
-  wall_side: west
-  along: 1.265   # 2026-11-30 阶段 2 几何重标（B1，随复核意见 #1 的几何修正再校准）：w_ent_east 改回 x=15.5555 直线墙后墙长 3.47m，旧沿位 4.20 越出墙段被 fail-closed 拦下；沿位按「保持原设计世界 z −0.05」重算，与 sock_garden 同墙带相距 1.70m（原 strong-light-entry-switch-garden 路线记的同墙带口径），服务 light_entry_foyer（玄关筒灯）
-  face_offset: -0.06
-  type: switch
-  height: 1.3
-  neutral: true
-  note: "入户花园灯光开关；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；⚠️ 入户花园为开发商完成区，墙面开孔/暗管需物业确认（同 faucet_garden 口径），若禁止则本点改明装或删除"
+# 2026-12-09 业主裁定删除（入户花园用电点位全删）：
+# sock_garden（入户花园插座，标准五孔非 USB 1 位；原 w_ent_east 西脸 along 1.815 / h=0.40；同日刚由 along 2.965 / h=1.30 挪位，本裁定覆盖该次挪位）已删除；
+# switch_garden（入户花园灯光开关，原 w_ent_east 西脸 along 1.265 / h=1.30，控 light_entry_foyer）已删除。
+# 供电路线 strong-power-garden、strong-light-entry-switch-garden 同步删除（config/mep-hvac-coordination.yaml）；
+# 回路 ordinary_power_garden 与开关控制组 control_garden_light 同步删除（config/electrical-topology.yaml）；
+# config/model-package-links.yaml 的 electrical ids 选择项同步移除。给排水 faucet_garden / drain-garden-requirement 非用电点位，保留。
+# 受控灯 light_entry_foyer 是玄关门厅筒灯（room=living_dining，非 entry_garden），不在本裁定删除范围：开关删后该灯失去本地开关，是否另配开关交主验收人裁定（见 notDone）。
 
 # 走廊
 - id: switch_corridor

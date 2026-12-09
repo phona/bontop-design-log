@@ -150,14 +150,14 @@ describe('render facts API', () => {
     const context: MepLintLayoutContext = { layout, ceiling: facts.ceiling, suppressedWallIds: suppressedWallIds(layout.walls) };
     const app = createApp(() => facts, undefined, () => context);
     const response = await request(app).get('/api/electrical-topology').expect(200);
-    assert.equal(response.body.circuits.length, 23); // 2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22；2026-12-05 走地整改落地：新增 S1 专线，22→23
-    assert.equal(response.body.controls.length, 12); // 2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12
+    assert.equal(response.body.circuits.length, 22); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22；2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22；2026-12-05 走地整改落地：新增 S1 专线，22→23
+    assert.equal(response.body.controls.length, 11); // 2026-12-09 业主裁定删入户花园 control_garden_light 控制组，12→11；2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12
     assert.equal(response.body.panels[0].id, 'panel_strong');
     assert.equal(response.body.panels[0].source_point_id, 'panel_strong_entry_left');
-    assert.equal(response.body.lint.counts.errors, 229); // 2026-12-09 点位改动后 fixture 实测 231→229 // 2026-12-07 全屋筒灯评审后 fixture 实测 225→231
+    assert.equal(response.body.lint.counts.errors, 225); // 2026-12-09 业主裁定入户花园用电点位全删（fixture 实测 229→225）；此前点位改动 fixture 实测 231→229 // 2026-12-07 全屋筒灯评审后 fixture 实测 225→231
     assert.equal(response.body.lint.counts.warnings, 28); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测 27；2026-12-05 走地整改（12-06 落地）后 fixture 实测 28（S1 专线参数待核 +1）
-    assert.equal(response.body.lint.counts.coveredPoints, 88); // 2026-12-09 删 3 增 2，覆盖点 89→88 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，87→89
-    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 8); // 2026-12-04 新增 ordinary_power_island
+    assert.equal(response.body.lint.counts.coveredPoints, 87); // 2026-12-09 业主裁定删入户花园 sock_garden 成员点，覆盖点 88→87；此前删 3 增 2，覆盖点 89→88 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，87→89
+    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 7); // 2026-12-09 业主裁定删 ordinary_power_garden，8→7；2026-12-04 新增 ordinary_power_island
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'control_target_missing'), false);
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'electrical_parameters_pending'), false);
   });

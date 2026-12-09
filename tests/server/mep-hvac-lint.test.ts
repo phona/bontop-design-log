@@ -271,7 +271,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-living-west-downlights', 'strong-light-living-east-downlights',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
-  'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-ded-oven', 'strong-power-kitchen-island', 'strong-power-kitchen-purifier', 'strong-power-kitchen-hood', 'strong-power-kitchen-gas', 'strong-power-gbath', 'strong-power-mbath-service', 'strong-power-garden',
+  'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-ded-oven', 'strong-power-kitchen-island', 'strong-power-kitchen-purifier', 'strong-power-kitchen-hood', 'strong-power-kitchen-gas', 'strong-power-gbath', 'strong-power-mbath-service', 
   'weak-main-living', 'weak-master', 'weak-parent', 'weak-study',
   'weak-gateway', 'weak-ap', 'water-master-bath', 'drain-master-bath',
   'water-guest-bath', 'drain-guest-bath', 'water-balcony', 'drain-balcony',
@@ -293,7 +293,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
-  'strong-light-entry-switch-garden', 'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
+  'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
   'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
@@ -679,7 +679,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 清掉 1 条吊顶 route_overlap，实算 21→20。门框净距项仍保留。
   assert.equal(result.counts.errors, 20, 'verify:mep errors 应为 20（2026-12-09 冷凝水改排北平台后 21−1）');
   // 2026-12-09 重算：244→269——六台内机冷凝水改排北平台 + 立管按图纸回填后 envelope 桶显著增加。
-  assert.equal(result.counts.warnings, 269, 'verify:mep warnings 应为 269（2026-12-09 冷凝水改排北平台/立管回填后实算）');
+  assert.equal(result.counts.warnings, 261, 'verify:mep warnings 应为 261（2026-12-09 业主裁定删入户花园两条供电路线，269→261；此前冷凝水改排北平台/立管回填后为 269）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });

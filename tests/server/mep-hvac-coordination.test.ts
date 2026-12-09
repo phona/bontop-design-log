@@ -147,9 +147,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 177); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
+  assert.equal(report.total, 175); // 2026-12-09 业主裁定删入户花园两条供电路线，177→175；2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=total/unresolved=0 才算健康）
-  assert.equal(report.resolved, 177); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 与 total 同步 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
+  assert.equal(report.resolved, 175); // 2026-12-09 删两条入户花园路线，177→175；2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 与 total 同步 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178；2026-12-09 冷凝水 DN32 作废主管删除，178→177
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];

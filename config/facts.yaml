@@ -616,15 +616,15 @@ facts:
   # 2026-12-06 客厅边吊尺寸审计：西筒灯穿点 x 7.55045→7.60045 与 strong-floor-living-gateway 的垫层预埋同「墙+x+z」键，孔位 88→87；键不含高度，实际钻孔数未变。
   # 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88。
   # 机器计数见 tests/server/penetration-derivation.test.ts「穿墙计数契约」。
-  # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的 w_gbath_east@7.401,2.150 同孔，孔位 +1（B 版中间态 z1.965 不作为最终沿革基线）；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 154 条声明、79 个孔位。
+  # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的 w_gbath_east@7.401,2.150 同孔，孔位 +1（B 版中间态 z1.965 不作为最终沿革基线）；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 154 条声明、79 个孔位；同日业主裁定入户花园用电点位全删，删两条供电路线共 6 条穿墙声明、孔位 −1，实算 148 条声明、76 个孔位。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **154 条声明、落在 79 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **148 条声明、落在 76 个不同孔位**"
     unit: 条
     as_of: 2026-12-09
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*154 条声明、落在 79 个不同孔位\*\*'
+        extract: '合计 \*\*148 条声明、落在 76 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
