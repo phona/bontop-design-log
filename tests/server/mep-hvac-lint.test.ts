@@ -670,12 +670,17 @@ test('verify:mep JSON has stable result and exit contract', () => {
   assert.equal(result.counts.errors, result.errors.length, 'verify:mep JSON 汇总 errors 须等于 errors 数组长度（汇总错算即 fail）');
   assert.equal(result.counts.warnings, result.warnings.length, 'verify:mep JSON 汇总 warnings 须等于 warnings 数组长度（汇总错算即 fail）');
   // 2026-12-07 成品门框口径基线：20→21，只新增 strong-floor-rooms-child-bed 的 must_fix 净距项。
-  assert.equal(result.counts.errors, 21, 'verify:mep errors 应为 21（旧 20 + 成品门框净距显形 1）');
-  // 同日全屋筒灯评审叠加后重算：263→244——bay_sill_crossing_declared −15、penetration_door_clearance −5、ceiling_clearance_unverified −6 +7，净 −19；errors 21 与门洞口径基线同一集合。
-  assert.equal(result.counts.warnings, 244, 'verify:mep warnings 应为 244（门洞口径基线 263 − 全屋筒灯评审 19）');
+  // 2026-12-09 主卧吸顶灯移位 (1.70,6.00)→(2.90,6.85)：strong-light-master 梁内西行终点 x=1.7→2.9、
+  // strong-light-bedrooms-master-bed-north 起点随之 x=2.9；后者原在 (1.70,5.08) 与 strong-light-master 的
+  // route_overlap（must_fix）随起点移动消失，净 21→20；新灯位末段仍命中 (f) 接线段豁免、无新 unsupported_span。
+  // envelope_approximation 桶同步 143→141（route_overlap 68→67、unsupported_span 1→1，全屋筒灯评审叠加后实算）。
+  assert.equal(result.counts.errors, 20, 'verify:mep errors 应为 20（21 − 主卧北线起点移动消失的 route_overlap 1）');
+  // 同日全屋筒灯评审叠加后重算：263→244——bay_sill_crossing_declared −15、penetration_door_clearance −5、ceiling_clearance_unverified −6 +7，净 −19；
+  // 2026-12-09 主卧灯位/两只开关支路重算后再 −2（244→242）。
+  assert.equal(result.counts.warnings, 242, 'verify:mep warnings 应为 242（门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
-  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 19 });
+  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });
   const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
     .find((issue) => issue.code === 'penetration_door_clearance');
   assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');

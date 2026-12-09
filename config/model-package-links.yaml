@@ -320,12 +320,12 @@ links:
     budget_ref: {source: phase_1_budget, id: PKG-145}
     mapping_status: partial
     scope:
-      # S6：types:[curtain] → ids（合并文档里 curtain 元素恰好这 9 个，等价）。
+      # S6：types:[curtain] → ids（合并文档里 curtain 元素恰好这 9 个，等价）；2026-12-09 主卧两轨并一条整轨，ids 中去掉已退场的 curtain_master_south，现存 6 条帘。
       # 帘布 mesh 的场景 objectId 是 `curtain_*:<layer>:<variant>`（SceneBuilder.addCurtain），
       # 裸 id 不直接命中，但消费两侧都走 sourceWallIdOf 二级桥接（HouseScene
       # .applyEmissiveHighlight 与 App.revealPackageForObject），高亮与反查都通——
       # tests/server/package-scope.test.ts 的 buildScene 命中门禁已把这 9 个 id 纳入检查。
-      - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_master_south, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
+      - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
       # trade 选择器保留（迁移设计 §5.7）：curtain_box 是**计价工艺类别**不是对象身份，
       # 用 id 清单（当前 5 个 curtain_box_*）表达会把以后新增的窗帘盒静默漏在范围外；
       # 已收窄在 ceiling source 上，不跨源。
@@ -403,8 +403,8 @@ links:
     budget_ref: {source: phase_2_scope, id: P2-070}
     mapping_status: partial
     scope:
-      # S6：types:[curtain] → ids（9 个 curtain 对象，与 PKG-145 同源同口径）。
-      - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_master_south, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
+      # S6：types:[curtain] → ids（9 个 curtain 对象，与 PKG-145 同源同口径）；2026-12-09 主卧两轨并一条整轨，去掉 curtain_master_south，现存 6 个。
+      - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
       - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain]}}
   - id: MODEL-P2-080
     phase_id: phase_2_function_upgrade

@@ -589,22 +589,24 @@ elements:
   # === 窗帘（2026-08-02）：引用墙 id 保持 vertices 联动；kind 显式指定（湿区百叶，其余纱帘+遮光） ===
   # 客餐厅（南向落地玻璃幕）
   - { id: curtain_living_south, type: curtain, wall: w_liv_south, room: living_dining, kind: sheer_blackout, height: 2.8 }
-  # 主卧（西墙飘窗段 + 南墙；w_west_mid 条带段 2026-09-02 拆分为盆区百叶格 + 布帘段，见下两行）
-  - { id: curtain_master_west, type: curtain, walls: [w_west_upper], room: master_bedroom, kind: sheer_blackout, height: 2.8 }
-  - { id: curtain_master_south, type: curtain, points: [{ x: 0.68, z: 8.84 }, { x: 4.1104, z: 8.84 }], offset: 0, room: master_bedroom, kind: sheer_blackout, height: 2.12, note: "纱遮一体单轨、明装、挂在飘窗里低柜前面（2026-12-07 业主裁定）：轨道 z=8.84 是南床头柜（z≤8.73）与低柜（z≥8.951）之间可用带的中线；东端 4.1104 = 东墙完成面 4.1604 留 5cm；西端 0.68 = 轨道连同收拢帘厚（±0.06）仍落在南上飘窗轮廓内、离飘窗前缘斜角至少 6cm（z=8.84 处前缘斜线在 x≈0.53）。墙线含圆弧转角，整体室内偏移不能得到这条直轨，故改为显式两点直线、offset=0。" }
+  # 主卧（一条整轨取代原西墙墙引用帘 + 南墙两点直轨；2026-12-09 业主裁定）
+  - { id: curtain_master_west, type: curtain, points: [{ x: 1.0000, z: 5.2300 }, { x: 1.0000, z: 8.8400, radius: 0.30, cx: 1.3000, cz: 8.5400 }, { x: 4.1104, z: 8.8400 }], offset: 0, room: master_bedroom, kind: sheer_blackout, height: 2.12, note: "原 curtain_master_west 按墙引用 w_west_upper（一条西墙帘，无 note）；原 curtain_master_south 为显式两点直轨 (0.68,8.84)→(4.1104,8.84)、offset 0、高 2.12，note 原文「纱遮一体单轨、明装、挂在飘窗里低柜前面（2026-12-07 业主裁定）：轨道 z=8.84 是南床头柜（z≤8.73）与低柜（z≥8.951）之间可用带的中线；东端 4.1104 = 东墙完成面 4.1604 留 5cm；西端 0.68 = 轨道连同收拢帘厚（±0.06）仍落在南上飘窗轮廓内、离飘窗前缘斜角至少 6cm（z=8.84 处前缘斜线在 x≈0.53）。墙线含圆弧转角，整体室内偏移不能得到这条直轨，故改为显式两点直线、offset=0。」（原文保留；其中西端 0.68 随本裁定作废）。2026-12-09 业主裁定原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」：落方案甲——一条整轨、明装、贴上飘窗顶板底（顶板底 2.149，轨顶 2.12），在上飘窗投影内，不另做窗帘盒，矮柜不挪。原按墙引用 w_west_upper 的帘在 2026-11-30 墙厚进模型后沿墙解算退进墙体（渲染到 x=0.3004，落在玻璃墙身体里），且玻璃与上飘窗之间没有空隙做窗帘盒，故两条并为本条：西段自梳妆台前 x=1.00 起，经 SW 圆弧 R0.30、弧心 (1.30,8.54) 接南段 z=8.84 至东端 x=4.1104；高度 2.12 不变，offset 0 保证 overlay-merge 的 resolveWallRef 与 SceneBuilder 默认 0.12 都不再二次平移。" }
   # 2026-12-03 业主裁定：删除洗漱区全套窗帘元素（curtain_master_strip_fabric 布帘、
   # curtain_mb_washbasin_blinds 百叶、frosted_mb_washbasin_privacy 磨砂隐私层）——
   # 三条都写死 x=0，11-30 西墙重标到 x=0.1804 后渲染到玻璃外，从室外看是悬空碎片。
   # 主卧西墙布帘由 curtain_master_west（w_west_upper 墙引用）保留，洗漱区不再单独挂帘。
+  # 2026-12-09 追加：上句「w_west_upper 墙引用」的挂法已由上条整轨取代（由来见该条 note），洗漱区不单独挂帘的裁定不变。
   # DEC-2026-09-02-051 及其补 1/2/3（条带洗漱区帘/百叶/磨砂层）作废。
-  # 书房（南墙）
-  - { id: curtain_parent_south, type: curtain, wall: w_st_south, room: study, kind: sheer_blackout, height: 2.8 }
-  # 客房（东南次卧南墙）
-  - { id: curtain_study_south, type: curtain, wall: w_be_south, room: bedroom_se, kind: sheer_blackout, height: 2.8 }
-  # 西北次卧只保留北墙凹进段
-  - { id: curtain_nw_north, type: curtain, wall: w_nw_north, room: bedroom_nw, kind: sheer_blackout, height: 2.8 }
+  # 书房（南墙；2026-12-09 改显式 points + offset 0，原 wall: w_st_south 引用退场）
+  - { id: curtain_parent_south, type: curtain, points: [{ x: 4.2654, z: 9.30 }, { x: 7.1505, z: 9.30 }], offset: 0, room: study, kind: sheer_blackout, height: 2.8, note: "原按 w_st_south 墙引用 + 默认 0.12 室内偏移（写在模型上的帘线随墙引用走）。2026-12-09 业主看过平面图未异议，落显式线：z=9.30 = 玻璃室内面 9.42 退 0.12，x[4.2654,7.1505]；offset 显式 0、删 wall 引用——否则 overlay-merge 的 resolveWallRef 会覆盖 points，SceneBuilder 会再按默认 0.12 平移一次，渲出线落不到这里。高度 2.8 不变。" }
+  # 客房（东南次卧南墙；2026-12-09 改显式 points + offset 0，原 wall: w_be_south 引用退场）
+  - { id: curtain_study_south, type: curtain, points: [{ x: 13.9239, z: 8.556 }, { x: 15.9739, z: 8.556 }], offset: 0, room: bedroom_se, kind: sheer_blackout, height: 2.8, note: "原按 w_be_south 墙引用 + 默认 0.12 室内偏移。2026-12-09 业主看过平面图未异议，落窗洞内单轨：datum = 墙中线 8.676，轨道 z=8.556 = 中线退 0.12（帘布北缘距玻璃 8.47 仅 0.026m，不压床）；端点 x=13.9239 / 15.9739 与 win_be_south 洞口端点重合（收进 0m，非 0.025m）。offset 显式 0、删 wall 引用，避免二次平移/覆盖。高度 2.8 不变。" }
+  # 西北次卧只保留北墙凹进段（2026-12-09 改显式 points + offset 0，原 wall: w_nw_north 引用退场）
+  - { id: curtain_nw_north, type: curtain, points: [{ x: 2.7755, z: 1.05 }, { x: 5.8005, z: 1.05 }], offset: 0, room: bedroom_nw, kind: sheer_blackout, height: 2.8, note: "原按 w_nw_north 墙引用 + 默认 0.12 室内偏移。2026-12-09 业主看过平面图未异议，落挂进飘窗口径：datum = 飘窗前缘 1.00，轨道 z=1.05 = 前缘外 0.05（让开北窗带书桌/书架），x[2.7755,5.8005]；offset 显式 0、删 wall 引用，避免二次平移/覆盖。高度 2.8 不变。" }
   # 湿区（主卫西北角）→ 防水百叶；厨房北墙不设窗帘（2026-08-13 业主决定）
-  - { id: curtain_mbath_corner, type: curtain, walls: [w_west_lower, w_west_ap, w_bath_north], room: master_bath, kind: blinds, height: 2.8 }
+  # 2026-12-09 改显式 points + offset 0，原 walls: [w_west_lower, w_west_ap, w_bath_north] 引用退场；
+  # 西北角圆弧 radius 点落在虚拟交点 (0.6905,0.3)，offset 0 保证弧心不被二次平移。
+  - { id: curtain_mbath_corner, type: curtain, points: [{ x: 0.4205, z: 2.55 }, { x: 0.4205, z: 0.03, radius: 0.27, cx: 0.6905, cz: 0.3 }, { x: 2.62, z: 0.03 }], offset: 0, room: master_bath, kind: blinds, height: 2.8, note: "原按 w_west_lower / w_west_ap / w_bath_north 三墙引用 + 默认偏移。2026-12-09 业主看过平面图未异议，防水百叶落显式西北角圆弧：R0.27、弧心 (0.6905,0.3)（虚拟交点），两端 (0.4205,2.55) / (2.62,0.03)，距玻璃/弧 0.18m；offset 显式 0、删 walls 引用，避免 resolveWallRef 覆盖 points 与默认 0.12 二次平移。高度 2.8 不变。" }
 
   # 主卫淋浴干湿分离玻璃隔断（x=1.2；南端收至 z=2.26，距 2026-12-04 回退后的南墙中线 2.6025 留 0.3425m 入口；旧 1.66 随 12-02 北移作废）
   - id: shower_screen_mbath

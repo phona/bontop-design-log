@@ -324,7 +324,7 @@ controls:
     status: proposed
     switch_point_ids: [switch_master_bay]
     target_point_ids: [light_master_cove_west, light_master_cove_south]
-    note: "主卧 L 形上飘窗氛围灯独立智能调光；与 light_master_dome 三控分离，调光协议/驱动兼容性待选；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧改 L 形灯盒两条灯带）：受控对象改为 light_master_cove_west / light_master_cove_south，由门口 switch_master_bay 控制；kind 由 dimmer 改 switch 是本轮默认口径（业主未提调光），要调光时换可调光驱动与开关、线路不变。"
+    note: "主卧 L 形上飘窗氛围灯独立智能调光；与 light_master_dome 三控分离，调光协议/驱动兼容性待选；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧改 L 形灯盒两条灯带）：受控对象改为 light_master_cove_west / light_master_cove_south，由门口 switch_master_bay 控制；kind 由 dimmer 改 switch 是本轮默认口径（业主未提调光），要调光时换可调光驱动与开关、线路不变。2026-12-08 追加：业主原话「灯带应该不需要调光，中性光应该就够了」——上句「业主未提调光」自此作废（原文保留），改 switch 已是业主明示；不设调光，两条灯带色温 3000K→4000K，受控对象与绑定不变。"
   - id: control_mbath_ambient
     kind: switch
     status: proposed

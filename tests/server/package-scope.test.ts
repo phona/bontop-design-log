@@ -528,7 +528,7 @@ describe('生产 links 的 objectIds 必须能在 buildScene 产出里命中（S
       assert.ok(checked.some((entry) => entry.startsWith(id)), `${id} 应带非家具对象 id 并接受命中检查`);
     }
     // S6 新写进 links 的 id 家族逐个点名：都真的过了命中检查（不是只写在 YAML 里）
-    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'kitchen_dining_sliding_door', 'shower_screen_mbath', 'multi_panel_sliding_door_gbath']) {
+    for (const id of ['w_vrv_east', 'north_platform_floor', 'skirt_master_bedroom_w_mb_east', 'curtain_master_west', 'curtain_mbath_corner', 'kitchen_dining_sliding_door', 'shower_screen_mbath', 'multi_panel_sliding_door_gbath']) {
       assert.ok(checkedIds.has(id), `${id} 应进入命中检查集合（S6 的 ids 直选）`);
     }
   });

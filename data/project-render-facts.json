@@ -220,7 +220,7 @@
         "y": 2.784,
         "z": 6.99
       },
-      "temperatureK": 3000,
+      "temperatureK": 4000,
       "enabled": true,
       "length": 2.78,
       "axis": "z"
@@ -234,7 +234,7 @@
         "y": 2.784,
         "z": 8.21
       },
-      "temperatureK": 3000,
+      "temperatureK": 4000,
       "enabled": true,
       "length": 2.53,
       "axis": "x"
@@ -244,9 +244,9 @@
       "room": "master_bedroom",
       "type": "dome",
       "position": {
-        "x": 1.7,
+        "x": 2.9,
         "y": 2.9,
-        "z": 6
+        "z": 6.85
       },
       "temperatureK": 3000,
       "enabled": true
@@ -1870,7 +1870,7 @@
         8.43
       ],
       "trade": "curtain_box",
-      "note": "主卧西飘窗窗帘盒（贴飘窗内缘 x=1.10，覆盖西飘窗 z[5.55,8.80] 段）；2026-08-26 边吊迁东墙后不再由主卧空调吊顶兼任，独立补建（原门头盒已于 2026-11-23 改通长假梁 ceiling_master_beam）。2026-11-30 阶段 2 几何重标回填（B4）：西幕墙 w_west_upper 中线（参照 X=−180）由 x=0 改 0.1804，飘窗进深 0.96m 不变 → 飘窗内缘由 0.96 改 1.1404，窗帘盒贴内缘的偏移 +0.14m 不变，故 x[1.10,1.35]→[1.2804,1.5304]；z[5.55,8.80] 与 bay_sill master_bedroom_west_bay 的直墙段声明一致，不动。净 0.8125→0.8125㎡（面积不变，只随西幕墙东移 0.1804m）；主卧 L 形灯盒西臂（2026-12-06 至 12-07 业主裁定全屋筒灯评审）：由窗帘盒改为灯盒，南端收至主卧西上飘窗前缘 z=8.43；x[1.2804,1.5304] 不变，厚 0.15m、盒底 2.754m；西臂灯带贴靠房间侧立板内侧 0.03m，朝西向上飘窗立面打光。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "note": "原文（保留）：主卧西飘窗窗帘盒（贴飘窗内缘 x=1.10，覆盖西飘窗 z[5.55,8.80] 段）；2026-08-26 边吊迁东墙后不再由主卧空调吊顶兼任，独立补建（原门头盒已于 2026-11-23 改通长假梁 ceiling_master_beam）。2026-11-30 阶段 2 几何重标回填（B4）：西幕墙 w_west_upper 中线（参照 X=−180）由 x=0 改 0.1804，飘窗进深 0.96m 不变 → 飘窗内缘由 0.96 改 1.1404，窗帘盒贴内缘的偏移 +0.14m 不变，故 x[1.10,1.35]→[1.2804,1.5304]；z[5.55,8.80] 与 bay_sill master_bedroom_west_bay 的直墙段声明一致，不动。净 0.8125→0.8125㎡（面积不变，只随西幕墙东移 0.1804m）；主卧 L 形灯盒西臂（2026-12-06 至 12-07 业主裁定全屋筒灯评审）：由窗帘盒改为灯盒，南端收至主卧西上飘窗前缘 z=8.43；x[1.2804,1.5304] 不变，厚 0.15m、盒底 2.754m；西臂灯带贴靠房间侧立板内侧 0.03m，朝西向上飘窗立面打光。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-09 追加（业主裁定原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」）：本条几何 x[1.2804,1.5304] z[5.55,8.43] 不是窗帘盒，是顶板外房间一侧的灯带槽（L 形灯盒西臂），只放灯带、不挂帘；原文句「主卧西飘窗窗帘盒」及沿革中以「窗帘盒」指本体的措辞均为历史名称、本轮更正但不删原文；主卧帘改贴上飘窗顶板底的明装整轨（见 openings.yaml curtain_master_west），不另做窗帘盒。几何、算量、blocker 均不变。",
       "status": "inferred",
       "blocker": {
         "kind": "site_measurement",
@@ -3224,13 +3224,6 @@
           "expectedVisibleNodes": []
         },
         {
-          "id": "curtain_master_south",
-          "roomId": "master_bedroom",
-          "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
-        },
-        {
           "id": "curtain_master_west",
           "roomId": "master_bedroom",
           "kind": "sheer_blackout",
@@ -3266,7 +3259,7 @@
           "expectedVisibleNodes": []
         }
       ],
-      "snapshotSha256": "1732fae38ce3b70ec3691a7827e1ec138221f16b6adbe9fbe4ac3a66fa911d56"
+      "snapshotSha256": "d23f743498dd948cb00d8fcbf4222a7a0ccbd1b1c2ff0c01ceb0c5917de7d68c"
     }
   }
 }

@@ -572,9 +572,12 @@ ${rows}`;
     // 仍不算。2026-12-04 主卫 mbath_single_pocket_door 退场改平开门后，真实 envelope
     // 带 points 的 element 由 7 个减为 3 个（两道淋浴屏 + 厨房口袋门），其中 1 个开敞类型。
     // 2026-12-07 客卫固定屏改墙锚三联动门（新门不写 points），3→2；同日南帘改显式两点轨道后增加 1 个 curtain element，2→3。
+    // 2026-12-09 主卧两轨并一条整轨、书房/客房/西北次卧/主卫百叶均改显式 points + offset 0（删墙引用），
+    // 带 points 的 curtain element 由 1（南帘）增至 5，全 envelope 带 points 元素 3→7（2 淋浴屏 + 厨房口袋门 + 5 帘）；
+    // curtain 仍不算开敞边，开敞类型数不变。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 3);
+    assert.equal(all.length, 7);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

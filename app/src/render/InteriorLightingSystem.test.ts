@@ -121,7 +121,8 @@ describe('InteriorLightingSystem', () => {
 
   it('uses final projection anchors for THREE light positions', () => {
     const { scene } = makeSystem();
-    const strip = lights(scene).find((light) => Math.abs(light.position.x - 7.35) < 0.01)!;
+    // 灯带是沿长度的线光源：中心灯仍在声明锚点，另有对称短射程点光拼成线（2026-12-07 业主「不用射灯」）。
+    const strip = lights(scene).find((light) => light instanceof THREE.PointLight && Math.abs(light.position.x - 7.35) < 1e-9 && Math.abs(light.position.z - 7) < 1e-9)!;
     const dome = lights(scene).find((light) => Math.abs(light.position.x - 2.6) < 0.01 && light instanceof THREE.PointLight)!;
     expect(strip.position.toArray()).toEqual([7.35, 2, 7]);
     expect(dome.position.y).toBe(2.55);
@@ -282,6 +283,39 @@ describe('InteriorLightingSystem', () => {
     expect(height).toBeCloseTo(0.02);
     expect(depth).toBeCloseTo(0.02);
     expect(meshes[0].position.z).toBeCloseTo(8.21);
+  });
+
+  // 2026-12-07 业主原话「窗帘盒用的灯带，不用射灯」：单个 PointLight 夜景读成射灯热点，
+  // 改为沿 length/axis 的等距多点线光源；不进合批 scope、不开 transmission、无逐帧开销。
+  it('renders an led_strip as a line of short-range lights along its axis, not one centre spotlight', () => {
+    const fixture: RenderLightingFixture = {
+      id: 'cove-south', room: 'master_bedroom', type: 'led_strip',
+      position: { x: 2.8454, y: 2.784, z: 8.21 }, temperatureK: 4000, enabled: true, length: 2.53, axis: 'x',
+    };
+    const scene = new THREE.Scene();
+    const sys = new InteriorLightingSystem(scene, [fixture]);
+    const points = lights(scene).filter((light) => light instanceof THREE.PointLight) as THREE.PointLight[];
+    expect(points.length).toBeGreaterThan(1);
+    // 中心灯落在声明锚点，其余沿轴等距对称分布且不越出灯带长度。
+    expect(points.some((p) => Math.abs(p.position.x - 2.8454) < 1e-9 && Math.abs(p.position.z - 8.21) < 1e-9)).toBe(true);
+    expect(points.every((p) => Math.abs(p.position.y - 2.784) < 1e-9 && Math.abs(p.position.z - 8.21) < 1e-9)).toBe(true);
+    expect(Math.max(...points.map((p) => p.position.x)) - 2.8454).toBeLessThanOrEqual(2.53 / 2 + 1e-9);
+    expect(2.8454 - Math.min(...points.map((p) => p.position.x))).toBeLessThanOrEqual(2.53 / 2 + 1e-9);
+    // 固定总能量、短射程：夜景是柔和线光而不是 4.5m 的单点射灯。
+    expect(points.reduce((sum, p) => sum + p.intensity, 0)).toBeCloseTo(5 * 0.6);
+    expect(points.every((p) => p.distance <= 3 + 1e-9)).toBe(true);
+    expect(points.every((p) => !p.castShadow)).toBe(true);
+    expect(sys.shadowLightCount).toBe(0);
+    // 可见灯带仍是细长盒，不是球体，也没有玻璃 transmission 二次渲染。
+    const boxes: THREE.Mesh[] = [];
+    scene.traverse((o) => { if (o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry) boxes.push(o); });
+    expect(boxes).toHaveLength(1);
+    expect((boxes[0].geometry as THREE.BoxGeometry).parameters.width).toBeCloseTo(2.53);
+    for (const box of boxes) {
+      const mat = box.material as THREE.MeshStandardMaterial;
+      // 灯带是标准材质（非 MeshPhysicalMaterial），不带 transmission 二次渲染路径。
+      expect(mat instanceof THREE.MeshPhysicalMaterial).toBe(false);
+    }
   });
 
   it('draws a ceiling_light with declared width/depth as a panel, not a hemisphere', () => {

@@ -32,16 +32,22 @@ datum:
     - { ids: "light_mbath_bay_north / light_mbath_bay_corner", x: "2.32 / 0.67", z: 0.28, y: 2.07, temp_k: 4000, beam_angle_deg: 36, circuit: lighting_bedrooms_bath, note: "都在北飘窗底板中线；按 2026-12-07 业主裁定「筒灯在上飘窗处一律明装」明装、不开孔（该裁定上游按三盏旧布局落盘，这里按本轮两盏布局承接）" }
     - { ids: "light_kitchen_panel_1 / _2", x: "8.6005 / 9.8005", z: 0.535, y: 2.50, size_m: "0.60×0.30", temp_k: 4000, circuit: lighting_bedrooms_bath, note: "各占 2×1 个 300 模块" }
     - { ids: "light_kitchen_soffit_1..3", x: "7.80 / 8.74 / 9.68", z: -0.85, y: 2.201, temp_k: 4000, recessed: false, aim: "垂直 0° / 东倾 8° / 东倾 18°", circuit: lighting_bedrooms_bath, note: "明装可调角，不切飘窗底板" }
+    # 2026-12-09 追加登记（同一轮，不新开轮次；业主裁定/看图后落盘，原文上述条目保留不改）：
+    - { ids: "curtain_master_west（原 curtain_master_west 墙引用帘 + curtain_master_south 两点直轨合并）", points: "(1.0000,5.2300) → (1.0000,8.8400,r0.30,c(1.3000,8.5400)) → (4.1104,8.8400)", offset: 0, height: 2.12, note: "业主原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」；方案甲一条整轨、明装、贴上飘窗顶板底（顶板底 2.149、轨顶 2.12）、在上飘窗投影内、不另做窗帘盒、矮柜不挪；保留 curtain_master_west id，删 curtain_master_south。" }
+    - { ids: "curtain_parent_south / curtain_study_south / curtain_nw_north / curtain_mbath_corner", points: "(4.2654,9.30)-(7.1505,9.30) / (13.9239,8.556)-(15.9739,8.556) / (2.7755,1.05)-(5.8005,1.05) / 西北角圆弧 R0.27 c(0.6905,0.3)", offset: 0, note: "业主 12-09 看图未异议；四间改显式 points + offset 0、删 wall/walls，避免 overlay-merge resolveWallRef 覆盖与 SceneBuilder 默认 0.12 二次平移；高度不变。客厅 curtain_living_south 不动。" }
+    - { ids: "light_master_cove_west / light_master_cove_south", temp_k: 4000, note: "业主 12-08 原话「灯带应该不需要调光，中性光应该就够了」：3000K→4000K，开关沿用 switch_master_bay、不加调光；页面 led_strip 改沿长度方向线状发光（InteriorLightingSystem），非单点射灯。" }
+    - { ids: "light_master_dome", x: 2.90, z: 6.85, height: 2.90, note: "业主 12-07 四个候选中选此位（「感觉丙更好」）；口径：求房间中心把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），不取墙中线矩形 bbox 中心 (2.2229,6.10625)；strong-light-master 与 strong-light-bedrooms-master-bed-north 随之重算。" }
   counts:
     electrical_points: 123
     lamps: "downlight 17、ceiling_light 3、led_strip 2、dome 6、night_light 5"
     mep_routes: 178
-    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143"
+    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143；2026-12-09 主卧灯位重算后实算 20 errors / 242 warnings，三桶 20 / 101 / 141（两条供电线起点 x 随灯 1.70→2.90，原 route_overlap 消失，无新 unsupported_span）"
 review:
   deleted:
     - "删除 4 盏主卧飘窗底筒灯（light_master_bay_west_north / west_south / south_west / south_east），改两条 L 形灯盒灯带。"
     - "删除主卫 light_mbath_bay_west 1 盏；删除厨房吊顶 light_kitchen_ceiling_1 / 2 / 3 三盏嵌入式筒灯，改两块扣板灯。"
     - "删除旧南窗帘盒 curtain_box_master_south 的窗帘盒语义与旧室内偏移挂帘方式，原区改为贴原顶灯盒南臂；南帘改显式直轨。"
+    - "2026-12-09 追加：删除 curtain_master_south 这条两点直轨 id（并入保留的 curtain_master_west 整轨）；删除 curtain_master_west 的 w_west_upper 墙引用（11-30 墙厚进模型后按墙引用退进玻璃墙身体）、书房/客房/西北次卧/主卫百叶四条的 wall/walls 引用（改显式 points）。不删任何灯、点位、吊顶或门禁。"
     - "删除路线 strong-light-kitchen-ceiling-2-branch / -3-branch、strong-light-master-bay-corner / -south-east、strong-light-mbath-west，以及对应渲染覆盖；不改动其它房间、开关位置或家具。"
     - "备注沿革：落地初稿曾整段改写约 40 条点位 / 回路 / 路线备注，删掉的历史子句（入户筒灯为何不挂客厅开关组、餐厅灯两次移位、主卫三盏灯的由来、厨房开关线为何单独画线、主卧窗帘电源三次挪位等）已在验收时全部恢复为「原文 + 追加」，相对上一基线无历史丢失。"
   overturned:
@@ -52,13 +58,14 @@ review:
     - "主卫剩余两盏飘窗底灯随上游 0435d7d4 的业主裁定改明装（recessed: false）；上游按旧三盏布局落的 light_mbath_bay_west 在本轮已删，其明装改动随灯退出，灯位与盏数仍按本轮（两盏、36°）。"
     - "主卧飘窗氛围灯由智能调光改门口普通开关（本轮默认口径，不是业主原话，见 brief.defaults_not_owner_words）；厨房射灯由嵌底板改明装可调角。"
     - "南帘由「引用墙 + 室内偏移」改为显式轨道线，原因是墙线含 R0.535 圆弧转角、整体平移出不了飘窗；CurtainSchema 的 offset 上限保持 0.5 不动。"
+    - "2026-12-09 追加推翻：主卧两轨（西墙墙引用帘 + 南墙两点直轨）推翻为一条贴上飘窗顶板底的明装整轨（业主「玻璃跟上飘窗之间没有空隙去做窗帘盒」），矮柜不挪；主卧灯带色温推翻 3000K→4000K（业主「中性光应该就够了」）；页面 led_strip 由单点射灯观感改线状发光（业主「窗帘盒用的灯带，不用射灯」）；主卧吸顶灯由居中矩形 (1.70,6.00) 改 L 形上飘窗形心口径 (2.90,6.85)（业主「感觉丙更好」）。"
   silent_failure:
     - "灯带 length/axis 缺省仍为旧 2.4m 沿 z，新增点位必须显式声明并由 selfcheck 断言。"
     - "扣板灯 width/depth 缺省回落默认半球外形；当前两块均已声明 0.60×0.30。"
     - "路线只把经点当 via 而不设端点时，takeoff 会把该灯列为未路由；餐边柜三盏已拆三条端点路线，后续改线须保持端点覆盖。走廊第 1 盏靠同轴的开关线 / 起夜灯线起段与第 2 盏相连，改这两条线时别把起端挪走。"
     - "路线标高与灯位若后续改动而不同步重算，净距与 MEP lint 会显形；现场复尺仍须复核。"
     - "灯高随吊顶走：客厅边吊再改标高时，6 盏筒灯 height、渲染覆盖 basis 与两条支线端点标高须同步（本轮挪底时上游把边吊整圈降到 2.50，灯高 2.65→2.50 即一例）。"
-    - "备注里出现「窗帘」二字的点位会被电气 lint 当作窗帘电源点、检查离幕墙 ≤2.00m；给无关点位写备注别用这个词。"
+    - "备注里出现「窗帘」二字的点位会被电气 lint 当作窗帘电源点、检查离幕墙 ≤2.00m；给无关点位写备注别用这个词。2026-12-09 实犯：light_master_dome 原 note 含「窗帘盒」，移位后触发 curtain_power_near_curtain_wall warning 1 条（实为误报）；按 note 原文+追加铁律不删旧文，故在 mep-lint-governance review-manifest 登记为 pending_adjudication，待 lint 改走 type/专用标记识别后自动清零。"
     - "剪力墙（如 w_mb_east）完成面以下不能横向暗敷（lint wall_embedded_run）：飘窗里的电源只能升到完成面以上、经台体空腔竖向进线，不能贴墙横走抄近路。"
     - "挂底叠加时数字必须重算：本轮先在旧门洞口径上算出 20 / 103 / 143，叠到成品门框口径（上游 21 / 105 / 158）之后实算 21 / 101 / 143；两边都写进台账，只抄一侧就是错数。"
     - "takeoff 强电管长是同回路并集加终端下引桩口径：干线终点不显式下引时自动补桩，显式画出来管长不变，只多出「低于完成面」登记。"
