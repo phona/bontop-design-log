@@ -9,6 +9,7 @@
  */
 import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { tangentArc } from './arc.js';
+import { ceilingZoneBottomY } from './ceiling-takeoff.js';
 import { finishedDoorCut, openingSourceSegment } from './door-swing.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacementWall } from './point-placement.js';
 import { lintPointDuctExclusions } from './point-duct-exclusion.js';
@@ -343,7 +344,9 @@ function isFixtureConnectionSegment(route: MepRoute, points: Point[], index: num
  */
 export function ceilingSurfaceY(zone: CeilingZone, roomHeight = 2.8): number | undefined {
   if (SOLID_CEILING_TYPES.has(zone.type) && zone.thickness !== undefined && zone.thickness > 0) {
-    return roomHeight - zone.thickness;
+    // 2026-12-10：薄窗帘盒声明 bottom 后，完成面不再是 roomHeight − thickness；与算量/渲染
+    // 同走 ceilingZoneBottomY 单一实现，未声明时行为完全不变。
+    return ceilingZoneBottomY(zone, roomHeight);
   }
   return zone.height;
 }

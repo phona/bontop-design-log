@@ -275,13 +275,13 @@
   height: 1.3
   neutral: true
   appearance: { style: warm_white_matte_modular, module: two_way_rocker, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_door_light_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "主卧 L 形上飘窗氛围灯独立智能调光开关；控制 light_master_bay_west_north / light_master_bay_west_south / light_master_bay_south_west / light_master_bay_south_east，与吸顶灯三控分离。零线预留，调光协议与驱动兼容性待选型；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧删 4 盏飘窗底筒灯、改 L 形灯盒两条灯带）：本开关改作 light_master_cove_west / light_master_cove_south 的开关，前句「独立智能调光」作废，kind 由 dimmer 改 switch——这是本轮默认口径（业主要的是「灯盒灯带的氛围光」，未提调光），不是业主明示不要调光；零线预留保留，日后要调光换可调光驱动与开关即可、线路不变；驱动与灯带接口待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 追加：业主原话「灯带应该不需要调光，中性光应该就够了」——上句「不是业主明示不要调光」自此作废（原文保留），改为业主明示不要调光；保持 kind=switch、不加调光，色温两条灯带 3000K→4000K；驱动选型 blocker 不变（只为订货，不为调光）。"
+  note: "主卧 L 形上飘窗氛围灯独立智能调光开关；控制 light_master_bay_west_north / light_master_bay_west_south / light_master_bay_south_west / light_master_bay_south_east，与吸顶灯三控分离。零线预留，调光协议与驱动兼容性待选型；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧删 4 盏飘窗底筒灯、改 L 形灯盒两条灯带）：本开关改作 light_master_cove_west / light_master_cove_south 的开关，前句「独立智能调光」作废，kind 由 dimmer 改 switch——这是本轮默认口径（业主要的是「灯盒灯带的氛围光」，未提调光），不是业主明示不要调光；零线预留保留，日后要调光换可调光驱动与开关即可、线路不变；驱动与灯带接口待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 追加：业主原话「灯带应该不需要调光，中性光应该就够了」——上句「不是业主明示不要调光」自此作废（原文保留），改为业主明示不要调光；保持 kind=switch、不加调光，色温两条灯带 3000K→4000K；驱动选型 blocker 不变（只为订货，不为调光）。2026-12-10 追加（业主对「盒子先落薄的、不装灯带、以后想加再加」答「这个我觉得可以」，并指出「上飘窗是不透光的」）：两条 L 形灯带点位 light_master_cove_west / light_master_cove_south 随灯盒退场，control_master_bay_ambient 与两条供电 MEP 路线一并退役（见 topology/mep 段墓碑）。本开关保留为**预留面板**：门口双联左键、h1.3、零线预留、与吸顶灯三控分离均不变，但当前不绑定任何受控灯（不再是任何 control 组的 switch_point_ids），不新增预留点位或新机制；日后要加氛围灯时由业主/电工/商家在水电交底或现场复尺后决定，届时新建 control 组、从照明回路 lighting_bedrooms_bath（C16A+漏保、1.5mm²）新引电源与灯带，不在现配置里留无宿主末端。"
   blocker:
     kind: pending_selection
-    owner: ["业主", "商家"]
-    trigger: "灯带驱动与开关 SKU 清单冻结"
-    reverses_if: "最终驱动或控制方式变化时，重核底盒、零火线与绑定"
-    rationale: "灯带开关控制已定，驱动品牌/接口/SKU 尚未锁定"
+    owner: ["业主", "电工", "商家"]
+    trigger: "现场复尺/水电交底，或业主日后明确想要上飘窗氛围光时"
+    reverses_if: "业主决定加装氛围灯：新建 control 组与受控灯点位，从照明回路 lighting_bedrooms_bath 引电，重核底盒/零火线/线径与薄盒内净空；若始终不装则本开关保持预留空面板"
+    rationale: "薄窗帘盒不装灯带已定；本开关仅作预留面板，日后加灯的供电路径、驱动与 SKU 均未冻结，不为不存在的灯预建点位"
 
 - id: sock_master_bed_r_head
   room: master_bedroom
@@ -1403,43 +1403,6 @@
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
     rationale: "灯位已定；东带内有书房冷凝水管贴墙沿带走，开孔与吊顶空腔条件未实测"
-- id: light_master_cove_west
-  room: master_bedroom
-  type: led_strip
-  absolute: true
-  x: 1.50
-  z: 6.99
-  height: 2.784
-  temp: 4000
-  length: 2.78
-  axis: z
-  note: "主卧 L 形灯盒西臂灯带（2026-12-06 至 12-07 业主裁定全屋筒灯评审）：中心 (1.50,6.99)，长 2.78m 沿 z，覆盖 z[5.60,8.38]；贴 curtain_box_master_west 靠房间侧立板 x=1.5304 的内侧 0.03m，朝西向上飘窗立面打光。高 2.784m（盒底 2.754 + 0.03）、3000K；驱动可检修，现场复核安装间隙。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 业主原话「灯带应该不需要调光，中性光应该就够了」：色温由 3000K 改 4000K（上句 3000K 为改前原文、保留；按「原文 + 追加」不删旧文）；开关沿用门口 switch_master_bay，不加调光，驱动/线路不变。"
-  status: inferred
-  blocker:
-    kind: site_measurement
-    owner: ["业主", "电工", "商家"]
-    trigger: "主卧灯盒复尺与水电交底"
-    reverses_if: "灯槽净宽不足或试照出现眩光时，改扩散罩或调整灯带离板距离"
-    rationale: "灯盒位置与洗墙方向已定，灯槽截面、驱动位置与可检修间隙未实测"
-
-- id: light_master_cove_south
-  room: master_bedroom
-  type: led_strip
-  absolute: true
-  x: 2.8454
-  z: 8.21
-  height: 2.784
-  temp: 4000
-  length: 2.53
-  axis: x
-  note: "主卧 L 形灯盒南臂灯带（2026-12-06 至 12-07 业主裁定全屋筒灯评审）：中心 (2.8454,8.21)，长 2.53m 沿 x，覆盖 x[1.5804,4.1104]；贴 curtain_box_master_south 靠房间侧立板 z=8.18 的南侧 0.03m，朝南向上飘窗立面打光。高 2.784m（盒底 2.754 + 0.03）、3000K；驱动可检修，现场复核安装间隙。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 业主原话「灯带应该不需要调光，中性光应该就够了」：色温由 3000K 改 4000K（上句 3000K 为改前原文、保留；按「原文 + 追加」不删旧文）；开关沿用门口 switch_master_bay，不加调光，驱动/线路不变。"
-  status: inferred
-  blocker:
-    kind: site_measurement
-    owner: ["业主", "电工", "商家"]
-    trigger: "主卧灯盒复尺与水电交底"
-    reverses_if: "灯槽净宽不足或试照出现眩光时，改扩散罩或调整灯带离板距离"
-    rationale: "灯盒位置与洗墙方向已定，灯槽截面、驱动位置与可检修间隙未实测"
 - id: light_master_dome
   room: master_bedroom
   type: dome

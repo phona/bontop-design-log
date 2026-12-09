@@ -1792,6 +1792,14 @@ export interface CeilingZone {
   room: string;
   type: (typeof VALID_CEILING_TYPES)[number];
   thickness?: number;
+  /**
+   * 显式完成面盒底标高（米，2026-12-10 主卧薄窗帘盒）：贴顶板底的薄盒用——不声明时
+   * 完成面仍为 `roomHeight − thickness`（原行为完全不变）；声明时渲染（板面/侧壁/skirt）
+   * 与算量同走此值，fail-closed 校验 `bottom + thickness == host_top`（见 ceilingZoneBottomY）。
+   */
+  bottom?: number;
+  /** 宿主顶板底标高（米）：声明 bottom 时必填，用于 fail-closed 校验盒顶贴顶，不参与几何。 */
+  host_top?: number;
   area?: [number, number, number, number];
   corner_radius?: number;
   /** 逐角圆角（米），键为平面角 nw/ne/se/sw；声明的角覆盖 corner_radius。 */

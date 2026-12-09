@@ -304,6 +304,10 @@ export const PlumbingPointSchema = z.object({
 }).strict().superRefine(refinePointPlacement);
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
+  // 显式完成面盒底标高（主卧薄窗帘盒，2026-12-10）；不声明时行为不变。
+  bottom: finiteNumber.optional(),
+  // 宿主顶板底标高：声明 bottom 时必填，ceilingZoneBottomY 据此 fail-closed 校验盒顶贴顶。
+  host_top: finiteNumber.optional(),
   area: z.tuple([finiteNumber, finiteNumber, finiteNumber, finiteNumber]).optional(), corner_radius: finiteNumber.nonnegative().optional(),
   // Zod 4 records with enum keys are exhaustive and no longer expose `.partial()`.
   // Use a partial strict object to keep corner keys optional while rejecting typos.

@@ -554,7 +554,7 @@ describe('BudgetCalculator', () => {
     // 窗帘盒 5 区 17.6951 延长米：数量必须显形，rate 未定所以不进 actual
     // （2026-12-09 客厅南盒西扩到原晾衣架西缘 7.3129：16.008→17.6951m，净面积 4.002→4.4238㎡，机器实算）
     assert.deepEqual(carpentry.pendingLabor, [
-      { area: 'curtain_box_linear', quantity: 17.695100000000004, unit: '元/m', reason: 'rate 待报价' },
+      { area: 'curtain_box_linear', quantity: 18.305500000000002, unit: '元/m', reason: 'rate 待报价' },
     ]);
     // 板面行不含窗帘盒面积（4.4238㎡ × 40 = ¥176.95 已从 actual 里拆出）
     const raw = JSON.parse(readFileSync('config/budget/base.json', 'utf8')) as { categories: Record<string, { labor: Array<{ area: string }> }> };

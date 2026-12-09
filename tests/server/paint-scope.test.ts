@@ -260,18 +260,18 @@ test('real configuration paint quantities use finished door cuts', () => {
   // 2026-12-07 旧→新：净墙 149.284→152.683、普通漆 302.243→305.642、
   // 净面积 305.825→309.224、门洞占位 20.973→17.573；顶面/窗台/毛面积不变。
   // 2026-12-09 合入客卫淋浴区定稿分支：客卫浴室柜加宽、镜柜通铺与东墙饰面带重排，净墙 152.683→151.758、
-  // 普通漆 305.261→304.336、毛面积 →325.488、净面积 →307.918；顶面/窗台/门洞占位不变。
+  // 普通漆 305.261→304.754、毛面积 →325.488→325.906、净面积 →307.918→308.336（2026-12-10 主卧 L 形灯盒退场后窗台扣减重算，普通漆窗台 36.099→36.517）；顶面/窗台/门洞占位不变。
   assert.equal(netWallByRoom, 151.758);
   assert.equal(scope.netWallAreaSqm, 151.758);
   // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
-  assert.equal(scope.ordinaryAreaSqm, 304.336);
-  assert.equal(scope.grossAreaSqm, 325.488);
-  assert.equal(scope.netAreaSqm, 307.918);
+  assert.equal(scope.ordinaryAreaSqm, 304.754);
+  assert.equal(scope.grossAreaSqm, 325.906);
+  assert.equal(scope.netAreaSqm, 308.336);
   assert.equal(scope.grossWallAreaSqm, 169.328);
   assert.equal(scope.doorGapAreaSqm, 17.573);
   assert.equal(scope.windowGapAreaSqm, 0);
   assert.equal(scope.ceilingAreaSqm, 116.479);
-  assert.equal(scope.ordinarySillAreaSqm, 36.099);
+  assert.equal(scope.ordinarySillAreaSqm, 36.517);
   assert.equal(scope.antiMoldSqm, 3.582);
 });
 

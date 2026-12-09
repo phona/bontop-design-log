@@ -27,6 +27,10 @@ export interface CeilingZoneSpec {
   room: string;
   type: string;
   thickness?: number;
+  /** 显式完成面盒底标高（米）；不声明时完成面 = ceilingHeight − thickness。与算量同走 ceilingZoneBottomY。 */
+  bottom?: number;
+  /** 宿主顶板底标高（米）：声明 bottom 时必填，fail-closed 校验盒顶贴顶。 */
+  host_top?: number;
   area?: [number, number, number, number];
   /** Optional plan rounding radius applied to all four corners, in metres. */
   corner_radius?: number;
@@ -644,7 +648,11 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   if (w <= 0 || d <= 0) return null;
   const cx = (x1 + x2) / 2;
   const cz = (z1 + z2) / 2;
-  const topY = ceilingFinishY(zone, ceilingHeight) + SLAB_EPS;
+  const finishY = ceilingFinishY(zone, ceilingHeight);
+  // 盒顶 = 完成面盒底 + 厚度；未声明 bottom 时等于 ceilingHeight，行为与改前完全一致。
+  // 声明 bottom 时顶面落在宿主顶板底（如薄窗帘盒 2.049+0.10=2.149），板面/侧壁/skirt 同顶。
+  const boxTopY = finishY + zone.thickness;
+  const topY = finishY + SLAB_EPS;
   const isBuckle = zone.type === 'aluminum_buckle';
   const radii = resolveCornerRadii(zone, w, d);
   if (!radii) return null;
@@ -680,7 +688,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     perimeterGeo.translate(0, 0, -zone.thickness);
     perimeter = new THREE.Mesh(perimeterGeo, slabMat);
     perimeter.rotation.x = -Math.PI / 2;
-    perimeter.position.set(cx, ceilingHeight + SLAB_EPS, cz);
+    perimeter.position.set(cx, boxTopY + SLAB_EPS, cz);
     perimeter.userData = {
       part: 'rounded-perimeter',
       ceilingPersistent: true,
@@ -696,7 +704,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     roundedSolidGeo.translate(0, 0, -zone.thickness);
     perimeter = new THREE.Mesh(roundedSolidGeo, slabMat);
     perimeter.rotation.x = -Math.PI / 2;
-    perimeter.position.set(cx, ceilingHeight + SLAB_EPS, cz);
+    perimeter.position.set(cx, boxTopY + SLAB_EPS, cz);
     perimeter.userData = {
       part: 'rounded-perimeter',
       ceilingPersistent: true,
@@ -728,7 +736,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     metalness: 0.02,
   });
   const skirtH = zone.thickness;
-  const skirtY = ceilingHeight - skirtH / 2;
+  const skirtY = boxTopY - skirtH / 2;
   const mkSkirt = (len: number, px: number, pz: number, rotY: number) => {
     const geo = new THREE.BoxGeometry(len, skirtH, SKIRT_THICKNESS);
     scaleBoxUvToMeters(geo, len, skirtH);

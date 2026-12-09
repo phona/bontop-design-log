@@ -99,7 +99,7 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-light-corridor',
   'strong-light-entry-base',
   'strong-light-master',
-  'strong-light-master-bay-north',
+  // 2026-12-10 strong-light-master-bay-north 随灯带点位退场。
   'strong-light-parent',
   'strong-light-child',
   'strong-light-study',
@@ -120,7 +120,7 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-power-parent-child-study-curtain',
   'strong-light-balcony',
 ] as const;
-/** 全部 43 条轴路由（强电 36 + 弱电 2 + 冷媒 5；基线 65 = 强电 53 + 弱电 7 + 冷媒 5，2026-12-06 走地整改落地后 65→49，2026-12-07 全屋筒灯评审后 49→44，2026-12-09 删入户花园 strong-power-garden 后 44→43；issue #243 统一协议后 axes 表缺失即全断）。 */
+/** 全部 40 条轴路由（强电 34 + 弱电 2 + 冷媒 4；2026-12-10 灯带路线退场 43→40。旧口径：基线 65 = 强电 53 + 弱电 7 + 冷媒 5，2026-12-06 走地整改落地后 65→49，2026-12-07 全屋筒灯评审后 49→44，2026-12-09 删入户花园 strong-power-garden 后 44→43；issue #243 统一协议后 axes 表缺失即全断）。 */
 const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...REFRIGERANT_AXIS_IDS] as const;
 /** 进算量的轴路由（强电 36 + 弱电 2 = 38；基线 60 = 强电 53 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
  *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 39 条）。 */
@@ -775,7 +775,7 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 43 条轴路由 unresolved、其余路线照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 40 条轴路由 unresolved、其余路线照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
@@ -788,37 +788,37 @@ test('C4b：真实配置反例——axes 表缺失时 43 条轴路由 unresolved
     .map((route) => route.id);
   // 清单钉值（变更探测器）：2026-12-07 全屋筒灯评审实算 44 条 = 强电 37 + 弱电 2 + 冷媒 5；2026-12-06 走地整改后为 49 条。
   // （本轮主卧/主卫旧筒灯路线退出，强电 −5）。按配置现取的清单须与钉值清单逐条一致。
-  assert.equal(ALL_AXIS_IDS.length, 41, '轴路由清单须为 41 条（2026-12-09 走地第二批 strong-main/strong-power-living 退出）');
-  assert.equal(TAKEOFF_AXIS_IDS.length, 36, '进算量的轴路由清单须为 36 条（2026-12-09 走地第二批 −2）');
+  assert.equal(ALL_AXIS_IDS.length, 40, '轴路由清单须为 40 条（2026-12-10 strong-light-master-bay-north 随灯带退场；此前 41 条为走地第二批后）');
+  assert.equal(TAKEOFF_AXIS_IDS.length, 35, '进算量的轴路由清单须为 35 条（2026-12-10 strong-light-master-bay-north 随灯带退场 36→35）');
   assert.deepEqual([...axisRouteIds].sort(), [...ALL_AXIS_IDS].sort(), '配置里引用 axes 表的路线须与 ALL_AXIS_IDS 一致');
   assert.deepEqual([...takeoffAxisIds].sort(), [...TAKEOFF_AXIS_IDS].sort(), '进算量的轴路由须与 TAKEOFF_AXIS_IDS 一致');
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 43 条轴路由 unresolved（强电 36 + 弱电 2 + 冷媒 5）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 40 条轴路由 unresolved（强电 34 + 弱电 2 + 冷媒 4；2026-12-10 两条灯带供电路线退场后重算）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 41, '其余路由须照常解出（轴路由 43→41，strong-main/strong-power-living 退出）');
+  assert.equal(after.report.resolved, before.report.total - 40, '其余路由须照常解出（轴路由 41→40，strong-light-master-bay-north 随灯带退场）');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 41, 'lint 须报 41 条 endpoint_unresolved（2026-12-09 走地第二批 −2）');
+  assert.equal(endpointErrors.length, 40, 'lint 须报 40 条 endpoint_unresolved（2026-12-10 灯带路线退场 41→40）');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 38 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 35 条进算量轴路由（冷媒 4 条 excluded，不进算量；2026-12-10 灯带路线退场后重算）');
   const dxfInput = (coord: MepCoordination) => ({
     house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [] },
     mep: { coordination: coord, sources: before.sources },
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 41, 'DXF 须报 41 条路由错误（2026-12-09 走地第二批 −2）');
+  assert.equal(brokenDxf.errors.length, 40, 'DXF 须报 40 条路由错误（2026-12-10 灯带路线退场 41→40）');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);

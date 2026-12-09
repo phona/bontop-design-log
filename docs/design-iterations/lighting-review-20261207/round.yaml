@@ -38,11 +38,12 @@ datum:
     - { ids: "light_master_cove_west / light_master_cove_south", temp_k: 4000, note: "业主 12-08 原话「灯带应该不需要调光，中性光应该就够了」：3000K→4000K，开关沿用 switch_master_bay、不加调光；页面 led_strip 改沿长度方向线状发光（InteriorLightingSystem），非单点射灯。" }
     - { ids: "__merge_landing_20261210", note: "2026-12-10 合并 origin/feat/reanchor-geometry 93b608ad（远端已含 0d21ae0f 客房床北移 1.05m、入户花园删点、六项裁定、强弱电走地第二批、三块面板并走廊口）到本分支，保留两侧改动：本分支主卧整轨窗帘/灯带中性光/吸顶灯 (2.90,6.85) 保留；远端客房床 AABB z[5.92,7.42]、东墙床头 4 点位保留。curtain_study_south 显式轨道 z=8.556 不动，用摆位索引重算帘到床南缘净距 0.086m→1.136m（旧床 z=7.72、新床 z=6.67），check-curtains-config 重跑 0 ERROR。合并树按解算器现算重钉：verify:mep 18 errors / 254 warnings（三桶 18/92/162）、风管 findings 合计 12、强电管长 416.1925931176227m；control.yaml COST-040-04、§6 表、治理台账、mep-guidance-baseline / mep-hvac-lint / mep-air-ducts 钉值同步；生成物四个（schedule:render / CURRENT-VALUES / project-render-facts / dressing-map）重跑。零新增基线外失败。" }
     - { ids: "light_master_dome", x: 2.90, z: 6.85, height: 2.90, note: "业主 12-07 四个候选中选此位（「感觉丙更好」）；（2026-12-09 更正：本句作废）口径：求房间中心把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），不取墙中线矩形 bbox 中心 (2.2229,6.10625)；2026-12-09 更正追加：(2.90,6.85) 是业主凭观感在四候选中选定、位于活动区中部附近，非任何形心公式解算结果；活动区（西飘窗前缘以东、南飘窗前缘以北、墙室内面以内）矩形 x[1.1404,4.1604] z[4.155,8.43] 的中心由解算器得 (2.6504,6.2925)，日后要改解算值按此重定；strong-light-master 与 strong-light-bedrooms-master-bed-north 随之重算。" }
+    - { ids: "__thin_curtain_box_20261210", note: "2026-12-10 落业主裁定：三条原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」「窗帘盒放错地方了吧，应该在窗边呀」「窗帘盒里走的不就窗帘跟灯带吗」；对「盒子先落薄的、不装灯带、以后想加再加」答「这个我觉得可以」，并指出「上飘窗是不透光的」。按丁方案落一个薄窗帘盒挂上飘窗顶板底（2.149）靠窗侧：两条 CeilingZone（curtain_box_master_bay_west area[0.92,5.23,1.08,8.54] / _south area[1.30,8.76,4.1104,8.92]，厚 0.10、bottom=2.049、host_top=2.149），轨道 openings.yaml curtain_master_west（z=8.556 显式线）不动；盒外缘西 x=1.08≤前缘 1.1404、南 z=8.76≥前缘 8.43，帘布±0.06 不压家具（check-box.ts 重跑 0 ERROR）。CeilingZone 新增可选 bottom/host_top（完成面盒底 + 宿主顶板底），算量/渲染/MEP 净空三处同走 ceilingZoneBottomY，fail-closed 校验 bottom+thickness==host_top；不声明时行为不变。弧段（SW R0.30 四分之一环）按两口径如实登记：落盘口径（两直段）net 0.9793㎡ / exp 2.2673㎡；物理口径含弧 net 1.0547㎡ / exp 2.4690㎡（弧段 net 0.0754 / exp 0.2016），当前 CeilingZone 矩形 schema 不能表达四分之一环带，未把算不了的写成算了。" }
   counts:
-    electrical_points: 123
-    lamps: "downlight 17、ceiling_light 3、led_strip 2、dome 6、night_light 5"
-    mep_routes: 178
-    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143；2026-12-09 主卧灯位重算后实算 20 errors / 242 warnings，三桶 20 / 101 / 141（两条供电线起点 x 随灯 1.70→2.90，原 route_overlap 消失，无新 unsupported_span）；2026-12-10 合并 origin/feat/reanchor-geometry 93b608ad 后按合并树实算 18 errors / 254 warnings，三桶 18 / 92 / 162（两侧独立减量同在：本分支灯位 −1、远端走地第二批 −1）"
+    electrical_points: 118 # 2026-12-10 两条灯带点位退场，120→118（此前 123 含主卧灯位/夜灯等历史口径）
+    lamps: "downlight 17、ceiling_light 3、led_strip 0、dome 6、night_light 5（2026-12-10 两条 L 形灯带点位退场，led_strip 2→0）"
+    mep_routes: 175 # 2026-12-10 两条灯带供电 MEP 路线退场，177→175
+    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143；2026-12-09 主卧灯位重算后实算 20 errors / 242 warnings，三桶 20 / 101 / 141（两条供电线起点 x 随灯 1.70→2.90，原 route_overlap 消失，无新 unsupported_span）；2026-12-10 合并 origin/feat/reanchor-geometry 93b608ad 后按合并树实算 18 errors / 254 warnings，三桶 18 / 92 / 162（两侧独立减量同在：本分支灯位 −1、远端走地第二批 −1）；2026-12-10 薄窗帘盒不装灯带、两条灯带供电 MEP 路线退场后实算 18 errors / 253 warnings，三桶 18 / 91 / 162（survey 桶该码 19→18）"
 review:
   deleted:
     - "删除 4 盏主卧飘窗底筒灯（light_master_bay_west_north / west_south / south_west / south_east），改两条 L 形灯盒灯带。"
@@ -51,7 +52,9 @@ review:
     - "2026-12-09 追加：删除 curtain_master_south 这条两点直轨 id（并入保留的 curtain_master_west 整轨）；删除 curtain_master_west 的 w_west_upper 墙引用（11-30 墙厚进模型后按墙引用退进玻璃墙身体）、书房/客房/西北次卧/主卫百叶四条的 wall/walls 引用（改显式 points）。不删任何灯、点位、吊顶或门禁。"
     - "删除路线 strong-light-kitchen-ceiling-2-branch / -3-branch、strong-light-master-bay-corner / -south-east、strong-light-mbath-west，以及对应渲染覆盖；不改动其它房间、开关位置或家具。"
     - "备注沿革：落地初稿曾整段改写约 40 条点位 / 回路 / 路线备注，删掉的历史子句（入户筒灯为何不挂客厅开关组、餐厅灯两次移位、主卫三盏灯的由来、厨房开关线为何单独画线、主卧窗帘电源三次挪位等）已在验收时全部恢复为「原文 + 追加」，相对上一基线无历史丢失。"
+    - "2026-12-10 薄窗帘盒不装灯带：删除两条 led_strip 点位 light_master_cove_west / light_master_cove_south 及两条供电 MEP 路线 strong-light-master-bay-north / -south；删除 L 形灯盒 ceiling zone curtain_box_master_west / curtain_box_master_south（原文按「原文+追加」保留在新薄盒 zone 的 note）；删除控制组 control_master_bay_ambient（controls 段留墓碑注释），删除两条 render override（留墓碑注释）。页面 led_strip 渲染能力保留（InteriorLightingSystem），不删代码。"
   overturned:
+    - "2026-12-10 推翻 2026-12-06/07『L 形灯盒两条灯带』方案：上飘窗不透光、玻璃与上飘窗间无空隙做窗帘盒，业主改判『盒子先落薄的、不装灯带、以后想加再加』（答『这个我觉得可以』）。原贴原顶 L 形灯盒（盒底 2.754、灯高 2.784）作废，改为贴顶板底薄窗帘盒（盒底 2.049、厚 0.10、无灯槽）；推翻『主卧氛围灯由门口普通开关控制且已落灯带』的现行口径——开关 switch_master_bay 保留为预留空面板，不再绑定受控灯。"
     - "推翻 kitchen-no-main-light-20261205 的厨房环境层：吊顶 3 盏筒灯（x=8.293/9.193/10.093，z=0.535）改 2 块 300×600 固定 4000K、Ra≥90 扣板灯；任务层由嵌底板改明装可调角，旧位 x=8.293/9.193/10.093（三列等距 0.90m、与吊顶筒灯逐列对齐）改 7.80/8.74/9.68（窗带上等距 0.94m、两头各留 0.30m）。"
     - "推翻 bay-window-lighting-20261205 的主卧与主卫：主卧四盏 24° 飘窗底筒灯改两条 3000K 灯带；主卫三盏 24°（旧位 (1.10,0.10) / (0.45,0.30) / 西灯）改两盏 36°（(2.32,0.28) / (0.67,0.28)）。"
     - "推翻 2026-12-04 起客厅每侧 2 盏（z=6.45/8.15）与走廊 1 盏：客厅东西各改 3 盏（z=6.47/7.47/8.47），走廊改 2 盏；新增餐边柜 3 盏。"
@@ -70,6 +73,7 @@ review:
     - "剪力墙（如 w_mb_east）完成面以下不能横向暗敷（lint wall_embedded_run）：飘窗里的电源只能升到完成面以上、经台体空腔竖向进线，不能贴墙横走抄近路。"
     - "挂底叠加时数字必须重算：本轮先在旧门洞口径上算出 20 / 103 / 143，叠到成品门框口径（上游 21 / 105 / 158）之后实算 21 / 101 / 143；两边都写进台账，只抄一侧就是错数。"
     - "takeoff 强电管长是同回路并集加终端下引桩口径：干线终点不显式下引时自动补桩，显式画出来管长不变，只多出「低于完成面」登记。"
+    - "2026-12-10 新增 CeilingZone.bottom 若只改 bottom 忘了 host_top 或盒顶不贴顶板底，fail-closed 报错，不会静默出图；但弧段（SW R0.30 四分之一环）盒体当前矩形 zone schema 无法表达，只按两口径登记算量、没有渲染载体——若日后按物理口径施工，弧段实际做法（现场弯轨/定制弧盒）必须另行裁定，不能把登记的物理算量当成已建模。薄盒 bottom=2.049 仅由配置声明，现场顶板底 2.149 与龙骨净空未复尺，装修前必须量房确认；开关保留为预留空面板，日后加灯带若直接从照明回路引电而不新建 control 组，会出现无墙控的常亮灯带。"
   open_questions:
     - "主卧西南角是 R0.535 的圆弧玻璃（弧长约 0.84m），飘窗里的直轨盖不到这一段，纱遮一体帘在这角上会漏光；是否为转角另加弧形小轨或固定纱，待业主裁定，本轮不做。"
     - "主卧灯带是否要调光或智能驱动：默认不要（普通开关）；吊顶封板前可定，换驱动不改线。"

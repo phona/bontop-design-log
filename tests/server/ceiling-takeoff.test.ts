@@ -5,6 +5,7 @@ import { load as parseYaml } from 'js-yaml';
 import { buildMixedRectangleOutline } from '../../shared/render/CeilingZoneBuilder.js';
 import {
   CEILING_TRADE_CLASSES,
+  ceilingZoneBottomY,
   computeCeilingTakeoff,
   isCeilingTradeClass,
 } from '../../shared/ceiling-takeoff.js';
@@ -171,23 +172,23 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.423775000000001) < 0.01); // 2026-12-09 客厅南墙窗帘盒西扩至原晾衣架西缘 7.3129：4.002→4.4238（机器实算）
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.695100000000004) < 1e-9); // 2026-12-09 同一设计变更：16.008→17.6951（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.025539) < 0.01); // 2026-12-10 主卧 L 形灯盒两区退场、改两条薄窗帘盒（丁方案）：4.4238→4.0255（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 18.3055) < 1e-9); // 2026-12-10 薄盒两直段长边 3.31+4.8104 替旧 L 形：17.6951→18.3055（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.33580529132356) < 0.01) // 2026-12-09 删晾衣架吊顶并西扩窗帘盒：60.9220→60.3358（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 120.03712545712666) < 0.05); // 2026-12-09 同上：120.9798→120.0371（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 59.93756929132356) < 0.01) // 2026-12-10 薄窗帘盒替 L 形灯盒：60.3358→59.9376（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 119.12396945712666) < 0.05); // 2026-12-10 薄盒替 L 形：120.0371→119.1240（机器实算）
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
-  const ids = ['curtain_box_living', 'curtain_box_master_west', 'curtain_box_master_south', 'curtain_box_parent_south', 'curtain_box_study_south'];
+  const ids = ['curtain_box_living', 'curtain_box_master_bay_west', 'curtain_box_master_bay_south', 'curtain_box_parent_south', 'curtain_box_study_south'];
   for (const id of ids) {
     const zone = byId.get(id);
     assert.ok(zone, `${id} 必须进算量`);
     assert.equal(zone.trade, 'curtain_box');
     assert.equal(zone.tradeDeclared, true, `${id} 的 trade 必须显式声明，不能靠 id 猜`);
     assert.equal(zone.type, 'drop');
-    assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.32 : 0.15)) < 1e-9); // 2026-12-07 客厅整圈 2.50：客厅盒 0.17→0.32，卧室四个 0.15 不变
+    assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.32 : id.startsWith('curtain_box_master_bay') ? 0.10 : 0.15)) < 1e-9); // 2026-12-10 主卧薄盒厚 0.10；客厅 0.32、其他卧室 0.15 不变
   }
   // 2026-12-09 起 drying_rack_living 已删，drying_rack 计价类无对象；直接改 id 取值为断言会炸，故按缺席断言
   assert.equal(byId.get('drying_rack_living'), undefined);
@@ -211,6 +212,40 @@ test('完成面标高与房间对照：原顶房间显形，不静默跳过', ()
   assert.ok(takeoff.roomIdsWithoutCeiling.includes('elevator_shaft'));
   assert.ok(takeoff.roomIdsWithoutCeiling.includes('master_bedroom') === false, '主卧有通长假梁吊顶');
   assert.deepEqual(takeoff.unknownRoomZoneIds, []);
+});
+
+// 2026-12-10 主卧薄窗帘盒：CeilingZone 可选 bottom（完成面盒底）+ host_top（宿主顶板底）。
+test('bottom 生效：薄窗帘盒两直段按声明盒底算完成面与展开面积（丁方案实算）', () => {
+  const west = byId.get('curtain_box_master_bay_west')!;
+  const south = byId.get('curtain_box_master_bay_south')!;
+  assert.ok(west && south, '两条薄盒直段分区必须存在（旧 L 形灯盒已退场）');
+  // 完成面盒底取 bottom=2.049，而不是房间板高 2.904−0.10=2.804。
+  assert.ok(Math.abs(west.bottomY - 2.049) < 1e-9, `west bottomY=${west.bottomY}`);
+  assert.ok(Math.abs(south.bottomY - 2.049) < 1e-9, `south bottomY=${south.bottomY}`);
+  // 丁方案两直段落盘口径：net 0.9793㎡ / exp 2.2673㎡（check-box.log TAKEOFF-LANDING）。
+  const net = west.netAreaM2 + south.netAreaM2;
+  const exp = west.expandedAreaM2 + south.expandedAreaM2;
+  assert.ok(Math.abs(net - 0.9793) < 1e-4, `net=${net}`);
+  assert.ok(Math.abs(exp - 2.2673) < 1e-4, `expanded=${exp}`);
+});
+
+test('bottom 不声明时完全不变：完成面仍为房间板高 − 厚度', () => {
+  // 不声明 bottom 的存量分区走原公式；回归防线防新字段改变老对象行为。
+  assert.ok(Math.abs(ceilingZoneBottomY({ thickness: 0.32 }, 2.82) - (2.82 - 0.32)) < 1e-9);
+  assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - (2.8 - 0.3)) < 1e-9);
+});
+
+test('bottom fail-closed：盒顶必须贴 host_top，且缺 host_top/非法值即抛', () => {
+  // 自洽：bottom + thickness == host_top（2.049 + 0.10 == 2.149）。
+  assert.ok(Math.abs(ceilingZoneBottomY({ thickness: 0.1, bottom: 2.049, host_top: 2.149 }, 2.904) - 2.049) < 1e-9);
+  assert.throws(
+    () => ceilingZoneBottomY({ thickness: 0.1, bottom: 2.049, host_top: 2.159 }, 2.904),
+    /bottom\+thickness 必须等于 host_top/,
+  );
+  assert.throws(
+    () => ceilingZoneBottomY({ thickness: 0.1, bottom: 2.049 }, 2.904),
+    /未声明有限数 host_top/,
+  );
 });
 
 test('按房间汇总与逐分区求和自洽', () => {

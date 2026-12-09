@@ -980,6 +980,26 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.equal((slab as THREE.Mesh).position.y, 3.2 - 0.2 + 0.002);
 });
 
+// 2026-12-10 薄窗帘盒：声明 bottom 的 CeilingZone 板面/侧壁/skirt 同走完成面盒底，
+// 不声明时行为与改前完全一致（上方 tall-drop 回归即隐含验证）。
+test('shared SceneBuilder renders a thin ceiling zone at its declared bottom (bottom=2.049)', () => {
+  const result = buildScene({
+    rooms: [{ id: 'tall', name: 'Tall', x: 0, z: 0, width: 8, depth: 4, height: 2.904, type: 'private', boundary_count: 4 }],
+    walls: [],
+    elements: [],
+    ceilingZones: [{ id: 'bay-thin', room: 'tall', type: 'drop', thickness: 0.1, bottom: 2.049, host_top: 2.149, area: [0, 0, 2, 2] }],
+  });
+  const slab = result.exportRoot.getObjectByName('ceiling:bay-thin:slab:0') as THREE.Mesh | undefined;
+  assert.ok(slab, '薄盒板面必须生成');
+  // 板面 = 完成面盒底 + SLAB_EPS(0.002)，不是房间板高 2.904−0.10+0.002。
+  assert.ok(Math.abs(slab!.position.y - (2.049 + 0.002)) < 1e-9, `slab y=${slab!.position.y}`);
+  // skirt 中心 = 盒顶(2.149) − 厚度/2 = 2.099，完整覆盖 2.049..2.149。
+  const skirts: THREE.Object3D[] = [];
+  result.exportRoot.traverse((object) => { if ((object as THREE.Mesh).userData?.part === 'skirt') skirts.push(object); });
+  assert.ok(skirts.length >= 4, '薄盒四条裙边必须生成');
+  for (const skirt of skirts) assert.ok(Math.abs(skirt.position.y - 2.099) < 1e-9, `skirt y=${skirt.position.y}`);
+});
+
 test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-12-04 pocket door retired)', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');

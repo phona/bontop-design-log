@@ -299,7 +299,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
   // 2026-12-07 算量对账：主卧 2 条灯带、主卫 2 条、餐边柜 3 条端点路线；路线总数 179→178。
-  'strong-light-master-bay-north', 'strong-light-master-bay-south',
+  // 2026-12-10 两条灯带供电路线随灯带点位退场（原 strong-light-master-bay-north/-south 已删）。
   'strong-light-mbath-north', 'strong-light-mbath-corner',
   'strong-light-dining-west-1-branch', 'strong-light-dining-west-2-branch', 'strong-light-dining-west-3-branch',
   // H2：旧两条主卧走顶联络管改走地，引用同步到新 id。
@@ -682,7 +682,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 门框净距项 strong-floor-rooms-child-bed@d_bnw（0.0645m）保留；两侧独立减量同在合并树，21→18。
   assert.equal(result.counts.errors, 18, 'verify:mep errors 应为 18（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1）');
   // 2026-12-10 合并树重算：门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2 + 远端走地/删点/热水器等净增量后实算 254。
-  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（合并树实算，逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 253, 'verify:mep warnings 应为 253（2026-12-10 两条灯带供电 MEP 路线退场，254→253；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });

@@ -136,16 +136,10 @@
   basis: "扣板灯嵌入 ceiling_kitchen 铝扣板，安装完成面 = 吊顶完成面 2.50；外形取点位 width=0.60、depth=0.30"
   reason: "2026-12-06 至 12-07 业主裁定：300×600 扣板灯占 2×1 个 300 模块、不切板。"
   applies_to: [web, blender]
-- id: light_master_cove_west
-  anchorY_offset: 0
-  basis: "西臂灯带贴在 curtain_box_master_west 靠房间侧立板内侧，安装完成面 y=2.784m（盒底 2.754+0.03）"
-  reason: "2026-12-06 至 12-07 业主裁定 L 形灯盒替代四盏飘窗底筒灯；长度/轴向由点位 length/axis 派生。"
-  applies_to: [web, blender]
-- id: light_master_cove_south
-  anchorY_offset: 0
-  basis: "南臂灯带贴在 curtain_box_master_south 靠房间侧立板南侧，安装完成面 y=2.784m（盒底 2.754+0.03）"
-  reason: "2026-12-06 至 12-07 业主裁定 L 形灯盒替代四盏飘窗底筒灯；长度/轴向由点位 length/axis 派生。"
-  applies_to: [web, blender]
+# 2026-12-10 退场墓碑：原 light_master_cove_west / light_master_cove_south 两条渲染覆盖
+# （西臂/南臂灯带贴 L 形灯盒，盒底 2.754、安装面 2.784）随业主「薄窗帘盒不装灯带」裁定退场，
+# 两条 led_strip 点位与 L 形灯盒 ceiling zone 一并删除（见 round.yaml 与 electrical.yaml）；
+# 页面 led_strip 渲染能力保留（InteriorLightingSystem），日后加灯带再按新盒底重声明覆盖。
 - id: light_mbath_bay_north
   anchorY_offset: 0
   basis: "环境灯安装完成面即 master_bath_west_bay 底面 y=2.070m"
