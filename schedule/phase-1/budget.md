@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"001a75d9ea62c18c0cf82c75b620860eba26f5bba68873e38115308bb31baef1"} -->
+<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"967e62c3ac549798650c7dd84f05cb309bdffee49202a3b6669d067912ce8b40"} -->
 # 一期预算控制表
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:42aec7fb84ecac9a40bb9abe03d7ecb7fcec9333dabf2db763bcb9ad14d80603`（1 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:d4db6e85ba0261c896b6f763ad151d78cd085b723dd030c1c70a1269a8582d5d`（1 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 
@@ -198,7 +198,7 @@
 | — | COST-020-02 | 新建墙体和门洞处理 | 包含砌墙材料人工、需要的门洞顶部加固构件及客厅西墙100mm厚度台阶填平 | 按长度面积和门洞数量报价；西墙台阶填平按现场实测面积单列 | 待报价/待算量 | quote_pending |
 | — | COST-020-03 | 室内装袋搬运和建渣外运 | 从室内装袋搬至物业指定点并按规定清运 | 按车次或合同包干报价 | 待报价/待算量 | quote_pending |
 | — | COST-020-04 | 物业垃圾清运费核重 | 如果物业3000元收费中已含垃圾费，本项不得重复支付 | 以物业票据和施工合同核对 | 待报价/待算量 | duplication_check_required |
-| — | COST-020-05 | 热水器穿墙开孔、套管封堵与洞口修补 | 厨房西墙 w_kit_west 上 5 个物理孔：φ75 排烟孔、热水共段套管孔、阳台供水套管孔、回水套管孔、燃气套管孔；含机械开孔、套管、防火/防水/燃气密封、洞口修补及垃圾清运。燃气管改造本身仍由燃气公司按 COST-040-09 结算。 | 5 孔，数量由 config/mep-hvac-coordination.yaml alteration_penetrations 派生（takeoff.devices.alterationPenetrations）；现场有可用预留孔时逐孔核减 | 待报价/待算量 | quote_pending |
+| — | COST-020-05 | 热水器穿墙开孔、套管封堵与洞口修补 | 厨房西墙 w_kit_west 上 5 个物理孔：φ75 排烟孔、热水共段套管孔、阳台供水套管孔、回水套管孔、燃气套管孔；含机械开孔、套管、防火/防水/燃气密封、两侧洞口修补与垃圾清运。燃气管改造本身仍由燃气公司按 COST-040-09 结算。 | 5 孔，数量由 config/mep-hvac-coordination.yaml alteration_penetrations 派生（takeoff.devices.alterationPenetrations）；现场有可用预留孔时逐孔核减 | 待报价/待算量 | quote_pending |
 
 ### PKG-030｜中央空调第一次安装
 

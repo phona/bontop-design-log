@@ -995,7 +995,7 @@ review:
     water_heater_alteration_visualization_20261205:
       recorded_at: '2026-12-05'
       change: "业主批准补热水器拆改可视化：维持厨房西墙现位，新增燃气/排烟两条候选线与 5 个实体拆改孔登记；随后按业主反馈修正机身为 340mm 宽 × 540mm 高 × 175mm 厚，并同步烟管/燃气/插座锚点。"
-      geometry_delta: "MEP 图层 8→10、路线 147→149；新增 alteration_penetrations 5 孔（排烟 φ75、水管 3、燃气 φ32 候选）；机身由横置 540×340 改为竖置 340×540，顶高 1.41→1.61m，插座移至机身南侧 along=0.78；3D/DXF 增加孔环/套管标记，正常墙 mesh 与碰撞不变。"
+      geometry_delta: "MEP 图层 8→10、本任务路线 +2；新增 alteration_penetrations 5 孔（排烟 φ75、水管 3、燃气 φ32 候选）；机身由横置 540×340 改为竖置 340×540，顶高 1.41→1.61m，插座移至机身南侧 along=0.78；3D/DXF 增加孔环/套管标记，正常墙 mesh 与碰撞不变。"
       acceptance_view: "厨房中部朝西墙看，打开给水/燃气/热水器排烟层；核对 5 个孔与热水器、插座、燃气接口的位置关系。"
       gate_visual: CLEAR
       browser_evidence_status: captured_not_site_accepted
