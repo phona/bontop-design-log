@@ -295,6 +295,7 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     rules: mepRules,
     penetrationWalls: catalog.getWalls(),
     plumbingHeights: factsPlumbingHeights.heights,
+    alterationPenetrations: mepCoordination.alteration_penetrations.length,
   });
 
   return {

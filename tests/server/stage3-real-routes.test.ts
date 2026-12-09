@@ -518,7 +518,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
   } as any;
-  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
+  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
   const dxfCoord = {
     version: 'test', status: 'test', layers: dxfLayers, junctions: [],
     routes: [{

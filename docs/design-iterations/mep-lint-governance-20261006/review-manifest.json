@@ -104,10 +104,10 @@
     },
     {
       "code": "nonphysical_route",
-      "count": 13,
+      "count": 15,
       "category": "envelope_approximation",
       "disposition": "accept",
-      "basis": "非物理需求路线：drain-kitchen-requirement / water-garden-requirement / drain-garden-requirement + DEC-2026-10-06-R1 新增 6 条给排水缺项 requirement（water-water-heater-inlet / water-hot-water-mbath / water-hot-water-gbath / water-water-heater-recirc / water-entry-valve / drain-mbath-secondary），source_status 为 design_requirement，仅表达需求、不假定实际立管/路由（各自 reason 已写明），lint 对 design_requirement 起终点不重合只出 warning、不当 physical route 判｜DEC-2026-10-22-R01 对账：实算 8，据实更新 7→8。｜2026-11-14 全带泵重画对账：五条冷凝水支管改 pump_condensate_candidate 口径，实算 8→11，据实更新。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。",
+      "basis": "非物理需求路线：drain-kitchen-requirement / water-garden-requirement / drain-garden-requirement + DEC-2026-10-06-R1 新增 6 条给排水缺项 requirement（water-water-heater-inlet / water-hot-water-mbath / water-hot-water-gbath / water-water-heater-recirc / water-entry-valve / drain-mbath-secondary），source_status 为 design_requirement，仅表达需求、不假定实际立管/路由（各自 reason 已写明），lint 对 design_requirement 起终点不重合只出 warning、不当 physical route 判｜DEC-2026-10-22-R01 对账：实算 8，据实更新 7→8。｜2026-11-14 全带泵重画对账：五条冷凝水支管改 pump_condensate_candidate 口径，实算 8→11，据实更新。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-05 热水器排烟/燃气候选线：flue-kl7pro 与 gas-kl7pro-supply 为 candidate 协调示意，各新增 1 条 nonphysical_route，实算 13→15；不得当施工放线依据。",
       "owner": "设计侧（mep 协同）",
       "clearing_condition": "量房确认给水入户点（#8）/热水器位（#26）/进水总阀位（#49）/沉箱最低点（#50）/阳台立管（#51）后，design_requirement 路线或升级为 plan_supported 实体路线、或随点位删除一并移除；未裁定前保留为需求表达"
     },
@@ -194,11 +194,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 244,
+    "mep_total_warnings": 246,
     "mep_buckets": {
       "must_fix_before_briefing": 21,
       "survey_dependent": 101,
-      "envelope_approximation": 143
+      "envelope_approximation": 145
     },
     "electrical_total_warnings": 59,
     "electrical_by_disposition": {

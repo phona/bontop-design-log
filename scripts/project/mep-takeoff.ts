@@ -85,6 +85,7 @@ const takeoff = computeMepTakeoff({
   // 穿墙孔数按派生交点计（issue #98 第五阶段 S3），墙几何与端点解算同一份 catalog。
   penetrationWalls: catalog.getWalls(),
   plumbingHeights: plumbingHeights.heights,
+  alterationPenetrations: coordination.alteration_penetrations.length,
 });
 
 const comparisons = compareMepQuotes(quotes, takeoff, AREA_SQM, mepQuoteFallback(labor));
@@ -112,7 +113,7 @@ if (asJson) {
   for (const bucket of takeoff.pipe.drainage) console.log(`  排水 ${bucket.key.padEnd(12)} ${n(bucket.meters)}m`);
 
   console.log('\n—— 设备 ——');
-  console.log(`  底盒 ${takeoff.devices.boxes} 个 · 配电箱 ${takeoff.devices.panelModules} 模数 · 断路器 ${takeoff.devices.breakers.total}（漏保 ${takeoff.devices.breakers.withRcd} / 微断 ${takeoff.devices.breakers.mcbOnly}）· 穿墙孔 ${takeoff.devices.penetrations} 个`);
+  console.log(`  底盒 ${takeoff.devices.boxes} 个 · 配电箱 ${takeoff.devices.panelModules} 模数 · 断路器 ${takeoff.devices.breakers.total}（漏保 ${takeoff.devices.breakers.withRcd} / 微断 ${takeoff.devices.breakers.mcbOnly}）· 穿墙声明 ${takeoff.devices.penetrations} 个 · 实体拆改孔 ${takeoff.devices.alterationPenetrations} 个`);
   for (const [key, item] of Object.entries(takeoff.devices.declared)) console.log(`  ${key}: ${item.count}（${item.basis}）`);
 
   console.log('\n—— 覆盖度（点位有没有被 physical route 画到）——');

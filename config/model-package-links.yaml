@@ -58,6 +58,7 @@ links:
     scope:
       - {source: model_geometry, select: {collections: [walls, openings]}}
       - {source: overlay, select: {ids: [living_west_step_fill]}}
+      - {source: mep_routes, select: {ids: [pen_kitchen_water_heater_flue, pen_kitchen_water_heater_hot, pen_kitchen_water_heater_balcony, pen_kitchen_water_heater_recirc, pen_kitchen_water_heater_gas]}}
   - id: MODEL-PKG-030
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-030}

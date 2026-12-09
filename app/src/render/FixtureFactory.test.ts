@@ -370,15 +370,15 @@ describe('kitchen cabinet runs', () => {
     expect((wire.material as THREE.MeshStandardMaterial).wireframe).toBe(true);
   });
 
-  it('builds the frozen water heater at bottom 1.07m and top 1.41m', () => {
+  it('builds the corrected water heater at bottom 1.07m and top 1.61m', () => {
     const heater = buildFixture('water_heater')!;
     heater.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(heater);
-    expect(box.min.x).toBeCloseTo(-0.27, 6);
+    expect(box.min.x).toBeCloseTo(-0.17, 6);
     expect(box.min.y).toBeCloseTo(1.07, 6);
     expect(box.min.z).toBeCloseTo(-0.0875, 6);
-    expect(box.max.x).toBeCloseTo(0.27, 6);
-    expect(box.max.y).toBeCloseTo(1.41, 6);
+    expect(box.max.x).toBeCloseTo(0.17, 6);
+    expect(box.max.y).toBeCloseTo(1.61, 6);
     expect(box.max.z).toBeCloseTo(0.0875, 6);
   });
 

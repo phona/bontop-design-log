@@ -93,6 +93,7 @@ const takeoff = computeMepTakeoff({
   // 穿墙孔数按派生交点计（issue #98 第五阶段 S3），墙几何与端点解算同一份 catalog。
   penetrationWalls: takeoffGateCatalog.getWalls(),
   plumbingHeights: takeoffGatePlumbingHeights.heights,
+  alterationPenetrations: coordination.alteration_penetrations.length,
 });
 
 const activeElectricalIds = new Set(

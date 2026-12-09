@@ -1,6 +1,7 @@
 # 本轮的全部结构化记录（brief/datum/fact_table/objects/review/index 一件套）。
-# 原记录阶段仅冻结设计口径；2026-12-02 后续任务书授权实施热水器迁墙与北平台浅柜，相关配置/代码/测试改动均未提交或推送。
-# 2026-12-03 当前状态：厨房布局与 MEP 已实施（未提交）；热水器冻结/实施墙为 w_kit_west 东脸；北平台浅柜已撤销。西墙电器柜为 2.0m 柜体 + 0.495m 固定顶封、总高 2.495m（按 2.50m 吊顶留 5mm 竣工缝）；口袋门外侧完全开放，不设门套、封边或遮挡板。
+# 原记录阶段仅冻结设计口径；2026-12-02 后续任务书授权实施热水器迁墙与北平台浅柜，相关配置/代码/测试改动已纳入目标分支。
+# 2026-12-03 当前状态：厨房布局与 MEP 已实施；热水器冻结/实施墙为 w_kit_west 东脸；北平台浅柜已撤销。西墙电器柜为 2.0m 柜体 + 0.495m 固定顶封、总高 2.495m（按 2.50m 吊顶留 5mm 竣工缝）；口袋门外侧完全开放，不设门套、封边或遮挡板。
+# 2026-12-05：业主放弃迁阳台，维持热水器现位；新增燃气/排烟候选线与 5 孔拆改登记，并将机身修正为 340mm 宽 × 540mm 高，详见 review.water_heater_alteration_visualization_20261205。
 # 旧“柜背遮挡口袋门”西墙态、独立挡板、薄隔板、单对象与两对象合并布局均已 superseded；现行开放态无门套已取证，不代表现场验收，delivery_ready=false；既有 verify:mep 基线与 site_pending 项未关闭。
 schema: design-iteration-round/v1
 iteration_id: doujia-alignment-20261202
@@ -991,6 +992,41 @@ review:
   state: implementation
   delivery_ready: false
   validation:
+    water_heater_alteration_visualization_20261205:
+      recorded_at: '2026-12-05'
+      change: "业主批准补热水器拆改可视化：维持厨房西墙现位，新增燃气/排烟两条候选线与 5 个实体拆改孔登记；随后按业主反馈修正机身为 340mm 宽 × 540mm 高 × 175mm 厚，并同步烟管/燃气/插座锚点。"
+      geometry_delta: "MEP 图层 8→10、路线 147→149；新增 alteration_penetrations 5 孔（排烟 φ75、水管 3、燃气 φ32 候选）；机身由横置 540×340 改为竖置 340×540，顶高 1.41→1.61m，插座移至机身南侧 along=0.78；3D/DXF 增加孔环/套管标记，正常墙 mesh 与碰撞不变。"
+      acceptance_view: "厨房中部朝西墙看，打开给水/燃气/热水器排烟层；核对 5 个孔与热水器、插座、燃气接口的位置关系。"
+      gate_visual: CLEAR
+      browser_evidence_status: captured_not_site_accepted
+      browser_evidence: [tmp/capture/heater-alteration-20261205/visual/heater-close-final.png, tmp/capture/heater-proportion-20261205/heater-corrected-clean.png]
+      validation_status: PASS_WITH_KNOWN_BASELINE
+      targeted_test:
+        command: npx tsx --test tests/server/cost-summary.test.ts tests/server/element-state.test.ts tests/server/mep-guidance-baseline.test.ts tests/server/pending-carriers.test.ts tests/server/pipe-box-blocker-gate.test.ts
+        result: PASS
+        output: 119 tests / 119 pass / 0 fail；覆盖 5 孔待决载体、缺 blocker 反向锚、成本未定价行与 MEP 文档/台账基线。
+      full_validation:
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 均无错误。
+        - command: npm run test:app
+          result: PASS
+          output: 89 files / 994 tests 全部通过。
+        - command: npm run test:server
+          result: FAIL_WITH_BASELINE
+          output: 2123 pass / 4 fail；4 条均为基线 0f9d8b46 可复现的存量失败（mep-weak-power C1/C3、object-links 两条门洞锚点），本分支无新增失败。
+        - command: npm run verify:all
+          result: FAIL_WITH_BASELINE
+          output: 22/23 passed；唯一失败为存量 verify-mep（48 errors），其余 facts/takeoff/schedule/render-facts/current-values/model-links/iteration 检查通过。
+        - command: npm run export:dxf
+          result: PASS
+          output: 3329 entities；5 个 pen_kitchen_water_heater_* 孔位圆/孔径/标高齐全，flue/gas 候选线隔离在 M-CAND-F/M-CAND-G。
+        - command: npm run export:plan:dims
+          result: FAIL_WITH_BASELINE
+          output: 既有 w_kit_balc_door 零长度且无 segments，定位失败即非零退出；本分支未改 model-geometry.yaml。
+      deleted: "未删除既有具体候选或证据；仅作废横置机身 540×340、旧插座 along=0.35 与“排烟不建模”的旧范围。"
+      overturned: "推翻“燃气除外、热水器排烟不建模”的旧范围；仅推翻可视化范围，不推翻燃气公司施工/厂家安装边界，也不把候选坐标升级为施工依据。"
+      silent_failure_conditions: "实物为 B 版、挂架高度/结构墙许可变化或燃气公司方案不同时，当前孔位与候选路线会失效；已由 5 孔与 2 接口的 blocker + 待决载体显形，开工前须逐项复核。"
     entry_garden_west_railing:
       recorded_at: '2026-12-03'
       change: "入户花园西侧补 1.0m 高栏杆，北西两段合并为连续 L 形"

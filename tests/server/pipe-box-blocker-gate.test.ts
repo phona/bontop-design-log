@@ -231,7 +231,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，128→127。
     // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，127→135；同日验收：四盏挪位的客厅筒灯补对象级 blocker，135→139。
     // 2026-12-07 客卫三联动门与花洒接口 blocker 新增 2 条（壁龛不另出行）；2026-12-09 合入客卫分支后实算 139→140（门的台阶未决并入同一行）。
-    assert.equal(total, 140, `待决条目总数：${total}`);
+    assert.equal(total, 147, `待决条目总数：${total}`); // 2026-12-05 热水器拆改孔 5 条 + 接口 2 条并入（140→147）
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

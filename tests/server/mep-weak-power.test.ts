@@ -39,7 +39,7 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
 
 // ─── A. 合成机制 ─────────────────────────────────────────────────────────────
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 
 /** 合成弱电箱 + 网口端点（绝对点位，真实路由用字符串端点引用它们）。 */
@@ -445,8 +445,8 @@ test('C1 等价：8 条弱电路由逐点等于钉值（2 条走顶沿用基线�
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 178, '路由总数随全屋筒灯评审更新'); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
-  assert.equal(report.resolved, 178); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.total, 180, '路由总数随全屋筒灯评审与热水器候选线更新'); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.resolved, 180); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
   assert.deepEqual(report.diagnostics, []);
   let bridgeSteps = 0;
   for (const id of FLOOR_WEAK_IDS) {

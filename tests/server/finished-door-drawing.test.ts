@@ -319,7 +319,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
   const legend = textsOn(entities, DXF_LAYERS.D_LEGEND[0]);
   assert.equal(legend.filter((text) => text.includes('门洞回填（虚线）')).length, 1);
   assert.ok(legend.some((text) => text.includes('门洞回填（虚线）') && text.includes('色号30') && text.includes('虚线')));
-  assert.equal(result.stats[DXF_LAYERS.D_LEGEND[0]], 51, '旧 49 + 回填图例样线/文字 2');
+  assert.equal(result.stats[DXF_LAYERS.D_LEGEND[0]], 59, '旧 49 + 回填图例样线/文字 2 + 热水器 gas/flue 两专业各 2 行（样线+文字）4');
 });
 
 test('成品门 DXF：未声明成品门字段不扩层；踢脚按成品切口断开且回填段连续；ascii 保留英文退路', () => {

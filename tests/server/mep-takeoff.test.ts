@@ -59,6 +59,7 @@ const takeoff = computeMepTakeoff({
   routes: coordination.routes,
   resolution,
   rules,
+  alterationPenetrations: coordination.alteration_penetrations.length,
 });
 
 test('线径解析只认显式字符串，猜不了', () => {
@@ -69,8 +70,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：178 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 178); // 2026-12-07 全屋筒灯评审：主卧/主卫/厨房支线合并、餐边柜三盏端点路线，179→178
+test('端点全部可解析：180 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 180); // 2026-12-07 全屋筒灯评审：主卧/主卫/厨房支线合并、餐边柜三盏端点路线，179→178
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -385,8 +386,8 @@ test('requirement/candidate 路由只显形不计量：5 条待决（入户花�
 
 test('空调层与非水电设施被排除并带 reason', () => {
   const excluded = takeoff.excluded.map((item) => item.layer ?? item.id);
-  for (const layer of ['refrigerant', 'condensate', 'supply_air', 'return_air']) assert.ok(excluded.includes(layer));
-  for (const id of ['gas_meter_kitchen', 'duct_kitchen_exhaust', 'pump_booster_reserve']) {
+  for (const layer of ['refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue']) assert.ok(excluded.includes(layer));
+  for (const id of ['gas_meter_kitchen', 'gas_connection_water_heater', 'flue_outlet_water_heater', 'duct_kitchen_exhaust', 'pump_booster_reserve']) {
     assert.ok(excluded.includes(id));
     assert.ok((takeoff.excluded.find((item) => item.id === id)?.reason ?? '').length > 0);
   }
@@ -400,6 +401,7 @@ test('设备量：底盒/模数/断路器/穿墙孔', () => {
   assert.equal(takeoff.devices.breakers.withRcd, 21); // 2026-12-05 走地整改（12-06 在新基线落地）：两条含 ≤2.5m 灯具的照明回路加漏保、新增 S1 专线带漏保，18→21
   assert.equal(takeoff.devices.breakers.mcbOnly, 2); // DEC-2026-10-13-R5 删 lighting_tv_ambient 照明回路（C16 无漏保）后 5→4；2026-12-05 走地整改（12-06 在新基线落地）：两条照明回路加漏保后 4→2
   assert.ok(takeoff.devices.penetrations > 0);
+  assert.equal(takeoff.devices.alterationPenetrations, 5);
 });
 
 test('给排水分桶只认显式声明，缺声明进 unresolved', () => {
@@ -513,6 +515,8 @@ layers:
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
   kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
+  gas: { label: 燃气, color: '#000000', height: 1.1 }
+  flue: { label: 热水器排烟, color: '#000000', height: 1.68 }
 routes:
   - id: test-drop-route
     layer: strong_power
@@ -1496,6 +1500,8 @@ layers:
   supply_air: { label: 送风, color: '#000000', height: 2.4 }
   return_air: { label: 回风, color: '#000000', height: 2.4 }
   kitchen_exhaust: { label: 排油烟, color: '#000000', height: 2.4 }
+  gas: { label: 燃气, color: '#000000', height: 1.1 }
+  flue: { label: 热水器排烟, color: '#000000', height: 1.68 }
 routes:
   - id: test-mixed-a
     layer: strong_power

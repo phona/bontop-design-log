@@ -114,6 +114,8 @@ export interface MepTakeoffInput {
   penetrationWalls?: readonly PenetrationWallShape[];
   /** 湿区给排水世界标高；生产调用方必须从同一 PlumbingHeightResolution 传入。 */
   plumbingHeights?: ReadonlyMap<string, number>;
+  /** 显式实体拆改孔数；由 MEP coordination 的 alteration_penetrations 长度传入。 */
+  alterationPenetrations?: number;
 }
 
 export interface WireBucket {
@@ -188,6 +190,8 @@ export interface MepTakeoff {
     panelModules: number;
     breakers: { total: number; withRcd: number; mcbOnly: number };
     penetrations: number;
+    /** 显式登记的实体拆改孔数（按孔位 ID 唯一计，不与路线声明数混用）。 */
+    alterationPenetrations: number;
     declared: Record<string, { count: number; basis: string }>;
   };
   coverage: {
@@ -1650,6 +1654,7 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
       panelModules,
       breakers: { total: circuits.length, withRcd, mcbOnly: circuits.length - withRcd },
       penetrations,
+      alterationPenetrations: input.alterationPenetrations ?? 0,
       declared: rules.declared_devices ?? {},
     },
     coverage: {

@@ -114,7 +114,7 @@ test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人�
   assert.ok(heater?.width && heater.depth, '迁移后的热水器必须可定位且有尺寸');
   assert.ok(Math.hypot(heater.x - 7.588, heater.z + 0.965) < 1e-12, '热水器应挂厨房西墙 w_kit_west 东脸 along=0.35，不再占阳台门侧');
   assert.equal(heater.rotation, 90);
-  assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(heater, 1.07, 1.41)) === null), '热水器不得进入阳台门扫掠区');
+  assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(heater, 1.07, 1.61)) === null), '热水器不得进入阳台门扫掠区');
 });
 
 test('阳台供水穿现存 w_kit_west，不穿待拆墙或阳台门洞', () => {

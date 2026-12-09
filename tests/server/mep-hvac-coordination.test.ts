@@ -86,6 +86,8 @@ test('legacy routes receive preliminary and pending defaults', () => {
       supply_air: { label: '送风', color: '#fc0', height: 2.6 },
       return_air: { label: '回风', color: '#a60', height: 2.7 },
       kitchen_exhaust: { label: '排油烟', color: '#e11d48', height: 2.62 },
+      gas: { label: '燃气', color: '#a60', height: 1.1 },
+      flue: { label: '热水器排烟', color: '#a60', height: 1.68 },
     },
     routes: [{ id: 'legacy', layer: 'strong_power', status: 'inferred', from: { x: 0, z: 0 }, to: { x: 1, z: 1 } }],
   });
@@ -112,9 +114,25 @@ test('MEP semantic validation rejects dangling, duplicate, invalid dimensions, a
   assert.throws(() => validateMepCoordination(confirmedPlumbing, sourceIds()), /must remain construction_status: pending/);
 });
 
+test('热水器拆改孔登记：5 孔唯一、pending 必带 blocker、引用路线/孔径受校验', () => {
+  assert.equal(config.alteration_penetrations.length, 5);
+  assert.equal(new Set(config.alteration_penetrations.map((hole) => hole.id)).size, 5);
+  const first = config.alteration_penetrations[0];
+  assert.throws(() => MepCoordinationSchema.parse({
+    ...config,
+    alteration_penetrations: [{ ...first, blocker: undefined }],
+  }), /blocker/);
+  const unknownRoute = structuredClone(config);
+  unknownRoute.alteration_penetrations[0].route_id = 'missing_route';
+  assert.throws(() => validateMepCoordination(unknownRoute, sourceIds()), /unknown route/);
+  const tooSmall = structuredClone(config);
+  tooSmall.alteration_penetrations[0].hole_diameter = 0.01;
+  assert.throws(() => validateMepCoordination(tooSmall, sourceIds()), /孔径小于管线直径/);
+});
+
 test('MEP route resolution reports direct coordinates, HVAC refs, and unresolved endpoints', () => {
   const testConfig = MepCoordinationSchema.parse({
-    version: '1', status: 'preliminary', layers: Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((layer) => [layer, { label: layer, color: '#fff', height: 2 }])), routes: [
+    version: '1', status: 'preliminary', layers: Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#fff', height: 2 }])), routes: [
       { id: 'direct', layer: 'refrigerant', status: 'inferred', from: { x: 1, z: 2 }, to: 'anchor_ref' },
       { id: 'bad', layer: 'refrigerant', status: 'inferred', from: 'anchor_missing_position', to: 'missing' },
     ],
@@ -147,9 +165,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 178); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.total, 180); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 飘窗补光 147→158；厨房照明并线 158→154 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=total/unresolved=0 才算健康）
-  assert.equal(report.resolved, 178); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 与 total 同步 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
+  assert.equal(report.resolved, 180); // 2026-12-06 浴霸线控面板追改：增两条线控器信号管，177→179 // 2026-12-05 走地整改（12-06 在新基线落地）：低位强弱电改走垫层并补走顶支线，155→177 // 2026-12-05 与 total 同步 // 2026-12-05 烟道建模：新增 duct-hood-to-flue，154→155 // 2026-12-07 全屋筒灯评审：179→178
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];
@@ -215,7 +233,7 @@ test('junction↔anchor 门禁补 y：anchor 的 y 漂移与 x/z 一样必抛（
   // validateMepCoordination 的跨文件比较 y 差恒为 0——anchor y+0.5 不抛、x+0.5 才抛。
   // 2026-11-14 全带泵重画：真实汇流节点 condensate_living_dining_merge 已删除，门禁改由
   // 合成 junction 覆盖（机制测试，不依赖真实配置仍有 junction）。
-  const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((layer) => [layer, { label: layer, color: '#fff', height: 2 }]));
+  const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#fff', height: 2 }]));
   const junction = {
     id: 'synthetic_merge', layer: 'condensate', kind: 'merge',
     position: { x: 1, z: 1, y: 1.99 }, inlet_routes: ['syn-branch-a', 'syn-branch-b'],
