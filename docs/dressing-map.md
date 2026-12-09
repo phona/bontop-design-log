@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-08，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-09，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 98 件（与 `fact.furnishings_count` 对账）。
 
@@ -193,7 +193,6 @@
 | id | 类型 | 参数 | 备注 |
 |---|---|---|---|
 | west_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
-| kitchen_north_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
 | north_recess_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
 | living_south_curtain | 玻璃幕墙 | 高 2.8m | Low-E 微反玻璃 |
 | master_bedroom_west_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙飘窗（直墙段）。2026-12-03：front_path 把 SW 圆角处前缘南端收到直角交点 M(1.1404,8.43)，消除 0.22m 翻折缺口；墙线/玻璃 R535 外圆角不动 |
@@ -205,7 +204,7 @@
 | master_bedroom_west_mid_bay | 飘窗 | 深 0.96m / 台高 2.149m | 主卧西墙中段飘窗（2026-10-09 由 corridor_west_bay 改名，DEC-2026-10-09-P10：原名「走廊西墙」与几何不符——outline x[0,1.1]×z[2.86,5.55] 整块在 master_bedroom 矩形内，且模型里根本没有 corridor 这个 room，走廊本体在 x[4.2,7.2]×z[4.3,6.45]，离这扇窗 4 米。只改 id 不动几何/面积/room） |
 | master_bath_west_bay | 飘窗 | 深 1.1m / 台高 2.07m | 主卫西北角飘窗 |
 | bedroom_nw_north_bay | 飘窗 | 深 1.16m / 台高 2.156m | 西北次卧北墙飘窗（北墙 z≈0；旧「z=1.10 凹进段」作废，2026-11-26 量房北墙拉直）。2026-11-27 业主实测：地面到下飘窗 2152/2159/2158，均值 2156，下飘窗高 750，深约 1160；顶 2156+750=2906，对层高 2.905 差 1mm，闭合。量房 DWG 2165/750 作废。 |
-| kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。 |
+| kitchen_north_bay | 飘窗 | 深 1.1m / 台高 2.201m | 厨房北墙 CW2575 高窗（窗台 2201、窗高约 700），不是通高幕墙。2026-12-06 提取纠错：旧模型把整面 3.585m 北墙 suppress 成 2.8m 幕墙，现恢复实体墙并保留东侧 1010mm 墙墩；本构件沿墙仅取 2.575m 窗带。墙中线 z=−1.315、室内侧 footprint 至 z≈−0.215；2026-11-27 业主实测地面到下飘窗 2205/2201/2199，均值 2201，顶 2901 对层高 2.910 差 9mm。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。 |
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
 | mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
 | mbath_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
