@@ -260,8 +260,8 @@ controls:
     kind: switch_2way
     status: proposed
     switch_point_ids: [switch_living_entrance, switch_living_corridor]
-    target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
-    note: "客厅入户侧/走廊侧双控：受控为客厅基础照明（DEC-2026-10-13-R1 由明装轨道灯 living_track_main 改为吸顶灯 light_living_dome，点位 id 随类型一并更换）+ 东西侧浅口字边吊4盏筒灯（2026-12-04 业主追加）+ 入户门厅筒灯（2026-09-07-056 方案绑定，待交底确认）；2026-12-05 走地整改：light_entry_foyer 移出本组——它同时挂在 control_garden_light，一组灯挂两组互不联动的开关无法独立工作；入户筒灯改由花园开关单控，本组只控客厅吸顶灯 + 四盏筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：东西侧浅口字边吊由 4 盏改每侧 3 盏（z=6.47/7.47/8.47），本组受控为客厅吸顶灯 + 六盏筒灯；入户门厅筒灯仍由 control_garden_light 单控，不挂本组。；2026-12-09 业主裁定入户花园用电点位全删：control_garden_light 与其开关 switch_garden 已删除（见 controls 段墓碑），light_entry_foyer 本体保留、现无任何墙控开关，是否改挂其它开关交主验收人裁定，本组维持不挂。"
+    target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_entry_foyer]
+    note: "客厅入户侧/走廊侧双控：受控为客厅基础照明（DEC-2026-10-13-R1 由明装轨道灯 living_track_main 改为吸顶灯 light_living_dome，点位 id 随类型一并更换）+ 东西侧浅口字边吊4盏筒灯（2026-12-04 业主追加）+ 入户门厅筒灯（2026-09-07-056 方案绑定，待交底确认）；2026-12-05 走地整改：light_entry_foyer 移出本组——它同时挂在 control_garden_light，一组灯挂两组互不联动的开关无法独立工作；入户筒灯改由花园开关单控，本组只控客厅吸顶灯 + 四盏筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：东西侧浅口字边吊由 4 盏改每侧 3 盏（z=6.47/7.47/8.47），本组受控为客厅吸顶灯 + 六盏筒灯；入户门厅筒灯仍由 control_garden_light 单控，不挂本组。；2026-12-09 业主裁定入户花园用电点位全删：control_garden_light 与其开关 switch_garden 已删除（见 controls 段墓碑），light_entry_foyer 本体保留、一度无任何墙控开关，是否另配开关曾交主验收人裁定；同日业主裁定「加」——玄关筒灯并入进门处客厅开关本组：light_entry_foyer 加入本组 target_point_ids，由 switch_living_entrance / switch_living_corridor 双控，此前「本组维持不挂」的待定口径作废；该灯仍在 lighting_entry_base 供电回路内，本组不新增开关点位。"
   - id: control_master_bed_door
     kind: switch_multiway
     status: confirmed
@@ -328,7 +328,9 @@ controls:
   # 2026-12-09 业主裁定删除：原控制组 control_garden_light（switch kind / proposed，开关 switch_garden，
   # 受控 light_entry_foyer）随入户花园用电点位全删一并删除。light_entry_foyer 是玄关门厅筒灯
   # （room=living_dining，非 entry_garden），本体仍在 lighting_entry_base 回路内、不随删；
-  # 开关删后该灯失去本地墙控，是否另配开关交主验收人裁定（见 notDone）。
+  # 开关删后该灯一度失去本地墙控，曾交主验收人裁定是否另配开关；2026-12-09 业主同日裁定
+  # 「加」——玄关筒灯并入进门处客厅开关组 control_living_entrance_corridor（见 controls 段），
+  # 由 switch_living_entrance / switch_living_corridor 双控，此前「另配开关待裁定」作废。
 
 pending_parameters:
   - "2026-10-03（DEC-2026-10-03-R1）：19 路为合并后目标；GB 55038 7.4.3-1 要求所有电源插座回路 ≤30mA RCD，本表已全部补 +漏保。若中央空调厂商正式配电图要求硬接线不设漏保，则按厂家图重新定义 sock_*_ac 的 type 与回路口径"

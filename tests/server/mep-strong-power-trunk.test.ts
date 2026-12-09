@@ -50,9 +50,8 @@ const SLICE_IDS = [
   'strong-power-weakbox',
 ] as const;
 type SliceId = (typeof SLICE_IDS)[number];
-/** 引用走廊轴的 8 条路由（center / weakbox 走竖井拓扑，不引用 axes 表）。 */
+/** 引用走廊轴的 7 条路由（center / weakbox 走竖井拓扑，不引用 axes 表；strong-main 2026-12-09 改走地用字面值、退出本表）。 */
 const AXIS_IDS = [
-  'strong-main',
   'strong-ac-living',
   'strong-ac-dining',
   'strong-ac-master',
@@ -109,7 +108,7 @@ const NEW_STRONG_AXIS_IDS = [
   'strong-ded-bathheaters-mbath',
   'strong-light-mbath-north',
   'strong-ded-bathheaters-gbath',
-  'strong-power-living',
+  // 2026-12-09 strong-power-living 改走地（literal x/z 步、不引用 axes 表），退出本表。
   'strong-power-kitchen',
   'strong-power-kitchen-appliance-cabinet', // 2026-12-03 电器柜 rough-in（pending 端点仍走轴线关系步）
   'strong-power-kitchen-hood', // 2026-12-04 烟机墙插专线
@@ -128,7 +127,7 @@ const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
-  'strong-main': ['axis_run', 'axis_run', 'axis_jog', 'axis_run'],
+  'strong-main': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
   'strong-ac-living': ['axis_jog', 'axis_run'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
@@ -789,8 +788,8 @@ test('C4b：真实配置反例——axes 表缺失时 43 条轴路由 unresolved
     .map((route) => route.id);
   // 清单钉值（变更探测器）：2026-12-07 全屋筒灯评审实算 44 条 = 强电 37 + 弱电 2 + 冷媒 5；2026-12-06 走地整改后为 49 条。
   // （本轮主卧/主卫旧筒灯路线退出，强电 −5）。按配置现取的清单须与钉值清单逐条一致。
-  assert.equal(ALL_AXIS_IDS.length, 43, '轴路由清单须为 43 条');
-  assert.equal(TAKEOFF_AXIS_IDS.length, 38, '进算量的轴路由清单须为 38 条');
+  assert.equal(ALL_AXIS_IDS.length, 41, '轴路由清单须为 41 条（2026-12-09 走地第二批 strong-main/strong-power-living 退出）');
+  assert.equal(TAKEOFF_AXIS_IDS.length, 36, '进算量的轴路由清单须为 36 条（2026-12-09 走地第二批 −2）');
   assert.deepEqual([...axisRouteIds].sort(), [...ALL_AXIS_IDS].sort(), '配置里引用 axes 表的路线须与 ALL_AXIS_IDS 一致');
   assert.deepEqual([...takeoffAxisIds].sort(), [...TAKEOFF_AXIS_IDS].sort(), '进算量的轴路由须与 TAKEOFF_AXIS_IDS 一致');
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
@@ -804,10 +803,10 @@ test('C4b：真实配置反例——axes 表缺失时 43 条轴路由 unresolved
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 43, '其余路由须照常解出');
+  assert.equal(after.report.resolved, before.report.total - 41, '其余路由须照常解出（轴路由 43→41，strong-main/strong-power-living 退出）');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 43, 'lint 须报 43 条 endpoint_unresolved');
+  assert.equal(endpointErrors.length, 41, 'lint 须报 41 条 endpoint_unresolved（2026-12-09 走地第二批 −2）');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
@@ -819,7 +818,7 @@ test('C4b：真实配置反例——axes 表缺失时 43 条轴路由 unresolved
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 43, 'DXF 须报 43 条路由错误');
+  assert.equal(brokenDxf.errors.length, 41, 'DXF 须报 41 条路由错误（2026-12-09 走地第二批 −2）');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);

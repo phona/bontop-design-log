@@ -394,7 +394,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 53, // 2026-12-09 冷凝水改排北平台/外机供电走地后实算 55→53（与 verify:facts registered_conflicts 同值）
+  ceiling_clearance_unverified: 54, // 2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54（与 verify:facts registered_conflicts 同值）
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -677,13 +677,14 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 但汇总与数组不一致即 fail。
   assert.equal(result.counts.errors, result.errors.length, 'verify:mep JSON 汇总 errors 须等于 errors 数组长度（汇总错算即 fail）');
   assert.equal(result.counts.warnings, result.warnings.length, 'verify:mep JSON 汇总 warnings 须等于 warnings 数组长度（汇总错算即 fail）');
-  // 合并基线：远端 2026-12-09 冷凝水改排北平台后 errors 21→20（门框净距项保留）。
-  assert.equal(result.counts.errors, 20, 'verify:mep errors 应为 20（远端冷凝水改排后 21−1；B1 候选线只增 warning 不增 error）');
-  // warnings：远端六项裁定重算 262；本分支 B1 flue/gas 两条候选线 nonphysical_route +2，合并后实算值待运行校正。
-  assert.equal(result.counts.warnings, 264, 'verify:mep warnings 合并实算 264（远端 262 + B1 flue/gas 两条候选线 +2）');
+  // 2026-12-07 成品门框口径基线：20→21；2026-12-09 六台内机冷凝水改排北平台、外机供电走地
+  // 清掉 1 条吊顶 route_overlap，实算 21→20。门框净距项仍保留。
+  assert.equal(result.counts.errors, 19, 'verify:mep errors 应为 19（2026-12-09 走地第二批清掉 washer/refrigerant-trunk 共段 1 条，20→19）');
+  // 2026-12-09 重算：244→269——六台内机冷凝水改排北平台 + 立管按图纸回填后 envelope 桶显著增加。
+  assert.equal(result.counts.warnings, 256, 'verify:mep warnings 应为 256（2026-12-10 合并热水器 flue/gas 候选线 nonphysical_route +2；2026-12-09 走地第二批实算 262→254：两名走地干线退出吊顶比较，washer 缩短段新增 1 处 ceiling，bay_sill −1、route_clearance −4 等，逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
-  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 18 });
+  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 17 });
   const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
     .find((issue) => issue.code === 'penetration_door_clearance');
   assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');
