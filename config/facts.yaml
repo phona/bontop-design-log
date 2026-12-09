@@ -1794,7 +1794,7 @@ contracts:
     # 2026-12-07 全屋筒灯评审落地：删主卧/主卫旧筒灯路线、厨房吊顶筒灯支线与旧窗帘盒内电源支线，灯位下引登记 −6；新增走廊第 2 盏、餐边柜 3 盏、厨房扣板灯 2 处、客厅两条筒灯支线端点 4 处下引登记 +7（客厅干线终点停在带内标高，到灯的下引由算量终端下引桩承担，与 12-07 整圈 2.50 的口径一致，不登记）；双引擎实算54→55，涉及51条路线/18个吊顶分区。
     # 2026-12-09 强弱电走地第二批：strong-ded-washer-dryer 留顶缩短冷媒共段，下引后沿客卫东墙贴墙走 1.65m，
     # 落在 ceiling_dining_west_band / ceiling_guest_bath footprint 内且低于完成面 2.50，新增 1 处已登记①类残留，
-    # 双引擎实算 53→54（verify:mep ceiling_clearance_unverified 55→55？实算 54 已由 verify:facts 两引擎一致确认）。
+    # 双引擎实算 53→54（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=54）。
     # 授权=业主 2026-12-09 走地裁定；owner=机电设计；trigger=水电交底前核套管；reverses_if=改走墙外明管或分区重画。
     registered_conflicts: 54
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，

@@ -349,7 +349,7 @@ test('111 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   // 新增走垫层/走顶支线 49 条带来一批新声明（门洞地面过线按套管预埋声明）；表由 scripts/design/wiring-floor/
   // export-penetration-pins.ts 从当前 config 实算导出（无 at 可派生 114 / 保留手写 46 / 不可派生 0），未手写坐标。
   // 2026-12-06 主卫环境灯开关挪位：160→159——strong-light-mbath-switch 改经主卧上飘窗台体内下引，不再穿 w_mbath_south，其手写 at 声明删除。
-  assert.equal(declarationsOf(config).length, 146, '穿墙声明总数应为 146（2026-12-09 走地第二批：strong-ded-washer-dryer 删 5 处 old 穿墙 + strong-power-living 增 3 处、strong-main 删 2 处 = 148−2=146；2026-12-09 业主裁定 业主裁定入户花园用电点位全删：删两条供电路线共 6 条穿墙声明，154→148；此前立管回填/冷凝水改排 152→154）');
+  assert.equal(declarationsOf(config).length, 146, '穿墙声明总数应为 146（2026-12-09 走地第二批净减 2：仅 strong-main 改走地删 2 条待拆薄隔墙声明；strong-power-living 改走地 3→3 仅换墙、strong-ded-washer-dryer 缩短共段 5→5 一条未删，实测 HEAD^→HEAD；此前 2026-12-09 入户花园用电点位全删 154→148；立管回填/冷凝水改排 152→154）');
   assert.equal(declarationsOf(config).filter((d) => d.entry.at === undefined).length, DERIVED_111.length, '无 at 声明必须全部在钉值表内（表 = 全量，不是子集）');
   for (const [routeId, wallId, x, z] of DERIVED_111) {
     const route = config.routes.find((item) => item.id === routeId);
