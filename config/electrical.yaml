@@ -151,12 +151,12 @@
   room: living_dining
   wall: w_cent_south
   wall_side: west
-  along: 0.33   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_ent_south_w_east 随入户门墙北移 845mm 消失（参照 w_ent_door_wall 整段是 MW1150 门洞），改挂门厅东界墙 w_cent_south 西脸（客餐厅侧）；沿位 0.33 自墙北端（z 2.155，入户门线）起算，保持「进门右手侧、距门洞 0.33m」原意图；与 ac_panel_living 仍隔 0.12m 组双联
+  along: 0.98   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_ent_south_w_east 随入户门墙北移 845mm 消失（参照 w_ent_door_wall 整段是 MW1150 门洞），改挂门厅东界墙 w_cent_south 西脸（客餐厅侧）；沿位 0.33 自墙北端（z 2.155，入户门线）起算，保持「进门右手侧、距门洞 0.33m」原意图；与 ac_panel_living 仍隔 0.12m 组双联。2026-12-09 业主裁定：三块面板横排并到走廊口，沿位 0.33→0.98（ac_panel_living 1.22 / switch_living_corridor 1.10 不动），三块中心距 0.12m；宿主 w_cent_south 为 shear（structure_status inferred），开槽埋盒须现场与电工确认（见本条 note）
   face_offset: -0.06
   type: switch_2way
   height: 1.3
   neutral: true
-  note: "客厅灯光双控（入户侧；DEC-2026-09-08-R1 由 x=11.60 移至门洞东墙垛中心 13.10：原位被 entry_half_height_cabinet（x[11.31,11.70]×h1.50）完全遮挡且在 d_ent 门扇（铰链西侧 x=11.80、内开）全开扫掠背面；东墙垛 x[12.80,13.40] 距铰链 1.30m 不受扫掠，距 opening 边缘 0.30m；量房复核门洞实际位置）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随墙线 z2.90→3.00，x 不变，挂 w_ent_south_w_east 南脸，门洞东缘现为 12.75、距开关中心 0.35m，墙垛段 x[12.77,13.40]；2026-10-26 DEC-2026-10-26-R03 订正：R01 后 d_ent 铰链为西侧 x=11.545（本备注前文 11.80 为 R01 前旧值），门扇全开扫掠线 x=11.545，距开关 13.10 计 1.555m，不受扫掠（前文 1.30m 系按旧铰链 11.80 计）。"
+  note: "客厅灯光双控（入户侧；DEC-2026-09-08-R1 由 x=11.60 移至门洞东墙垛中心 13.10：原位被 entry_half_height_cabinet（x[11.31,11.70]×h1.50）完全遮挡且在 d_ent 门扇（铰链西侧 x=11.80、内开）全开扫掠背面；东墙垛 x[12.80,13.40] 距铰链 1.30m 不受扫掠，距 opening 边缘 0.30m；量房复核门洞实际位置）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随墙线 z2.90→3.00，x 不变，挂 w_ent_south_w_east 南脸，门洞东缘现为 12.75、距开关中心 0.35m，墙垛段 x[12.77,13.40]；2026-10-26 DEC-2026-10-26-R03 订正：R01 后 d_ent 铰链为西侧 x=11.545（本备注前文 11.80 为 R01 前旧值），门扇全开扫掠线 x=11.545，距开关 13.10 计 1.555m，不受扫掠（前文 1.30m 系按旧铰链 11.80 计）。2026-12-09 业主裁定：三块面板横排并到走廊口（switch_living_entrance 0.33→0.98 / ac_panel_living 0.45→1.22 / switch_living_corridor 1.10 不动，中心距 0.12m），高度 1.30m 不动；旧位「进门右手侧、距门洞 0.33m」意图作废，改取走廊口横排。宿主墙 w_cent_south 结构判读 shear（structure_status inferred），开槽埋盒须现场与电工确认能否开槽/避筋并定套管做法（site_pending，量房/电工交底解锁；若判实为不可开槽剪力墙则改明敷或移盒，条款反转）。"
 
 - id: ac_panel_living
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 六房线控底盒预留（规格终核挂 #58）
@@ -164,11 +164,11 @@
   room: living_dining
   wall: w_cent_south
   wall_side: west
-  along: 0.45   # 2026-11-30 阶段 2 几何重标（B1）：随 switch_living_entrance 同改挂 w_cent_south 西脸；沿位 0.45 与开关 0.33 保持 0.12m 板距，双联关系不变
+  along: 1.22   # 2026-11-30 阶段 2 几何重标（B1）：随 switch_living_entrance 同改挂 w_cent_south 西脸；沿位 0.45 与开关 0.33 保持 0.12m 板距，双联关系不变。2026-12-09 业主裁定：三块面板横排并到走廊口，沿位 0.45→1.22（switch_living_entrance 0.98 / switch_living_corridor 1.10 不动），三块中心距 0.12m；宿主 w_cent_south 为 shear（structure_status inferred），开槽埋盒须现场与电工确认（见本条 note）
   face_offset: -0.06
   type: ac_controller
   height: 1.3
-  note: "客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管；与 switch_living_entrance 组双联，板距 0.034m；品牌中立，定标后按厂商线控规格终核，site_pending）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随开关同墙同移至（13.22,3.00）。"
+  note: "客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管；与 switch_living_entrance 组双联，板距 0.034m；品牌中立，定标后按厂商线控规格终核，site_pending）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随开关同墙同移至（13.22,3.00）。2026-12-09 业主裁定：三块面板横排并到走廊口（switch_living_entrance 0.33→0.98 / ac_panel_living 0.45→1.22 / switch_living_corridor 1.10 不动，中心距 0.12m），高度 1.30m 不动；旧沿位 0.45 与「板距 0.034m」口径作废，改按新沿位居中排列。宿主墙 w_cent_south 结构判读 shear（structure_status inferred），开槽埋盒须现场与电工确认能否开槽/避筋并定套管做法（site_pending，量房/电工交底解锁；若判实为不可开槽剪力墙则改明敷或移盒，条款反转）。"
 
 - id: ac_panel_dining
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-04-R2（第 6 台内机配套补齐）
@@ -188,12 +188,12 @@
   room: living_dining
   wall: w_cent_south
   wall_side: west
-  along: 1.10
+  along: 1.10   # 2026-12-09 业主裁定：三块面板横排并到走廊口，本点沿位 1.10 保持不动（switch_living_entrance 0.33→0.98 / ac_panel_living 0.45→1.22），三块中心距 0.12m；宿主 w_cent_south 为 shear（structure_status inferred），开槽埋盒须现场与电工确认（见本条 note）
   face_offset: -0.06
   type: switch_2way
   height: 1.3
   neutral: true
-  note: "客厅灯光双控（走廊侧；DEC-2026-09-08-R1 由 z=5.55 墙段端点南退 0.20m 消除贴角，并补声明 wall_side west）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.62），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.20m 不变。"
+  note: "客厅灯光双控（走廊侧；DEC-2026-09-08-R1 由 z=5.55 墙段端点南退 0.20m 消除贴角，并补声明 wall_side west）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.62），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.20m 不变。2026-12-09 业主裁定：三块面板横排并到走廊口，本点沿位 1.10 不动，另两块改 0.98 / 1.22，三块中心距 0.12m，高度 1.30m 不动；旧「距北厚墙角南退 0.20m」口径作废，改取走廊口横排。宿主墙 w_cent_south 结构判读 shear（structure_status inferred），开槽埋盒须现场与电工确认能否开槽/避筋并定套管做法（site_pending，量房/电工交底解锁；若判实为不可开槽剪力墙则改明敷或移盒，条款反转）。"
 
 # 主卧
 - id: sock_master_bed_l
