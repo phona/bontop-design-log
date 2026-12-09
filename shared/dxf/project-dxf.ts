@@ -58,6 +58,8 @@
  *   整条路线都竖直时照旧画半径 100 圆。
  * - 墙按自己的 thickness / line_datum（wallFaces 单一解算）画双面线，洞口断开复用
  *   splitSegmentByOpenings，封头横跨墙厚；wall_run / 剪力墙 / 待拆墙同口径；suppressed 墙不画。
+ * - 幕墙（curtain_run）按宿主墙声明 thickness 画 A-GLAZING 双面线 + 端封头（2026-12-06 B4）；
+ *   连续 run 的 parts 逐段带厚度，只在整体两端封头；无宿主墙的抽象夹具沿用 120mm 符号带。
  * - 重力管流向箭头：只对排水/冷凝水里 method 以 gravity_ 开头的路线画，方向 = 解算器点序
  *   from → to；泵排 / 未明示的不画——不猜。
  */
@@ -914,12 +916,65 @@ function emitArcAwarePolyline(writer: DxfWriter, layer: string, points: Readonly
   }
 }
 
+/**
+ * 幕墙带按宿主墙声明厚度画双面线 + 两端封头（B4）：curtain_run 的 thickness 由
+ * mergeSceneElements 从宿主墙透传；连续 run 的 parts 逐段带厚度。无宿主墙的抽象夹具
+ * 沿用 120mm 符号厚度。弧线经 centerlineSamples 与 3D/DXF 同口径展开。
+ */
+function emitGlazingBand(writer: DxfWriter, layer: string, points: ReadonlyArray<{ x: number; z: number; radius?: number }>, closed: boolean, thicknessMm: number, capStart: boolean, capEnd: boolean): void {
+  if (points.length < 2 || !(thicknessMm > 0)) return;
+  const samples = centerlineSamples(points as never, closed);
+  const pts = samples.map((sample) => toDxf(sample.x, sample.z));
+  if (pts.length < 2) return;
+  const half = thicknessMm / 2;
+  const normals: Array<[number, number]> = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const length = Math.hypot(bx - ax, by - ay);
+    if (length < 1e-9) continue;
+    const nx = -(by - ay) / length;
+    const ny = (bx - ax) / length;
+    normals.push([nx, ny]);
+    writer.addLine(layer, ax + nx * half, ay + ny * half, bx + nx * half, by + ny * half);
+    writer.addLine(layer, ax - nx * half, ay - ny * half, bx - nx * half, by - ny * half);
+  }
+  if (normals.length > 0 && capStart) {
+    const [ax, ay] = pts[0];
+    const [nx, ny] = normals[0];
+    writer.addLine(layer, ax + nx * half, ay + ny * half, ax - nx * half, ay - ny * half);
+  }
+  if (normals.length > 0 && capEnd) {
+    const [bx, by] = pts[pts.length - 1];
+    const [nx, ny] = normals[normals.length - 1];
+    writer.addLine(layer, bx + nx * half, by + ny * half, bx - nx * half, by - ny * half);
+  }
+  for (const point of points) {
+    if ((point.radius ?? 0) > 0) {
+      const [x, y] = toDxf(point.x, point.z);
+      writer.addText(layer, x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, `R${Math.round(point.radius! * 1000)}`);
+    }
+  }
+}
+
 function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnings: string[], errors: string[], walls: Iterable<MultiPanelSlidingDoorWall>): void {
   const wallList = [...walls];
   for (const element of elements) {
-    if (element.type === 'curtain_run' || element.type === 'railing_run' || element.type === 'shower_screen' || element.type === 'frosted_privacy') {
-      const closed = element.type === 'curtain_run' ? (element.closed ?? false) : false;
-      emitArcAwarePolyline(writer, DXF_LAYERS.GLAZING[0], element.points, closed);
+    if (element.type === 'curtain_run') {
+      const closed = element.closed ?? false;
+      const fallbackThicknessMm = 120; // 无宿主墙的抽象夹具：沿用平面图 120mm 符号厚度
+      if (element.parts?.length) {
+        for (let index = 0; index < element.parts.length; index++) {
+          const part = element.parts[index];
+          emitGlazingBand(writer, DXF_LAYERS.GLAZING[0], part.points, false, (part.thickness ?? element.thickness ?? fallbackThicknessMm / 1000) * 1000, index === 0, index === element.parts.length - 1);
+        }
+      } else {
+        emitGlazingBand(writer, DXF_LAYERS.GLAZING[0], element.points, closed, (element.thickness ?? fallbackThicknessMm / 1000) * 1000, !closed, !closed);
+      }
+      const [x, y] = toDxf(element.points[0].x, element.points[0].z);
+      writer.addText(DXF_LAYERS.GLAZING[0], x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, element.id);
+    } else if (element.type === 'railing_run' || element.type === 'shower_screen' || element.type === 'frosted_privacy') {
+      emitArcAwarePolyline(writer, DXF_LAYERS.GLAZING[0], element.points, false);
       const [x, y] = toDxf(element.points[0].x, element.points[0].z);
       writer.addText(DXF_LAYERS.GLAZING[0], x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, element.id);
     } else if (element.type === 'sliding_door_run' || element.type === 'pocket_door_run') {

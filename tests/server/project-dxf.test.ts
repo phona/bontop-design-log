@@ -290,6 +290,45 @@ test('project-dxf: 圆角折线经 centerlineSamples 展开（弧不成直线折
   assert.ok(!lines.some(([x1, y1, x2, y2]) => (x1 === 0 && y1 === -5000 && x2 === 2000 && y2 === -3000)));
 });
 
+test('project-dxf: 幕墙按宿主声明厚度画双面线与端封头', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_test', thickness: 0.24,
+        points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], height: 2.8, closed: false,
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -1120 && y2 === -1120), '北侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -880 && y2 === -880), '南侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+});
+
+test('project-dxf: 连续幕墙 parts 只在整体两端封头，不在分段处画横线', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_parts', thickness: 0.24, height: 2.8,
+        points: [{ x: 0, z: 1 }, { x: 4, z: 1 }],
+        parts: [
+          { id: 'a', points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], wallRefs: ['w_a'], thickness: 0.24 },
+          { id: 'b', points: [{ x: 2, z: 1 }, { x: 4, z: 1 }], wallRefs: ['w_b'], thickness: 0.24 },
+        ],
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(!lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000), '分段处不应有封头横线');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0), '整体起点应有封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 4000 && x2 === 4000), '整体终点应有封头');
+});
+
 test('project-dxf: 非矩形房间优先 points 轮廓，不用外接矩形（codex 二审 blocking）', () => {
   const input = baseInput();
   input.house.rooms = [{

@@ -1075,6 +1075,8 @@ export interface CurtainRunPart {
   id: string;
   points: CurtainPoint[];
   wallRefs: string[];
+  /** 宿主墙声明的幕墙带厚度（米）；由 mergeSceneElements 从 model-geometry 透传，不在 overlay 重复声明。 */
+  thickness?: number;
 }
 
 /** 包管盒的可选墙锚：北端沿位由声明给出，南端 = along_start + width。 */
@@ -1179,7 +1181,7 @@ export type SceneElement =
   // 的 userData.inspectionLayer 与开关原样保留。
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
   | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
-  | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
+  | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[]; thickness?: number; wallRefs?: string[] }
   | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
   // 墙面找平/填平层（2026-12-05）：独立于结构墙厚的完成面补层。只渲染面层，不改墙中线/房间边界；
   // 碰撞不需要（与 wall_corner_fill 同属饰面），但必须声明宿主墙、房间侧和沿墙区间，禁止写绝对 x/z。

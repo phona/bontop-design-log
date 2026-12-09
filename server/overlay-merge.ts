@@ -877,7 +877,18 @@ export function mergeSceneElements(
   // Resolve wall refs in elements (only for types that use wall as id reference)
   const resolvedWalls = walls
     .filter((w): w is WallSegment & { id: string; bayRooms?: string[] } => w.id !== undefined)
-    .map(w => ({ id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, segments: w.segments, fromX: w.fromX, fromZ: w.fromZ, fromRadius: w.fromRadius, arcCenterX: w.arcCenterX, arcCenterZ: w.arcCenterZ, rooms: w.rooms, bayRooms: w.bayRooms }));
+    .map(w => ({ id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, thickness: w.thickness, segments: w.segments, fromX: w.fromX, fromZ: w.fromZ, fromRadius: w.fromRadius, arcCenterX: w.arcCenterX, arcCenterZ: w.arcCenterZ, rooms: w.rooms, bayRooms: w.bayRooms }));
+
+  const hostThickness = (ids: string[]): number | undefined => {
+    const values = ids.map((id) => resolvedWalls.find((wall) => wall.id === id)?.thickness);
+    if (values.some((value) => typeof value !== 'number' || !Number.isFinite(value) || value <= 0)) return undefined;
+    const declared = values as number[];
+    const first = declared[0];
+    if (declared.some((value) => Math.abs(value - first) > 1e-9)) {
+      throw new Error(`curtain_run 宿主墙厚度不一致：${ids.join('|')} → ${declared.join('|')}；请拆成 parts 逐段声明`);
+    }
+    return first;
+  };
 
   for (const el of elements) {
     if (el.type === 'curtain_run' || el.type === 'bay_sill' || el.type === 'frosted_privacy' || el.type === 'railing_run' || el.type === 'curtain') {
@@ -887,15 +898,27 @@ export function mergeSceneElements(
         const ids = wallRef as string | string[];
         elAny.points = resolveWallRef(ids, resolvedWalls);
         if (el.type === 'bay_sill') elAny.wallRefs = resolveBaySillWallRefs(ids, resolvedWalls);
+        if (el.type === 'curtain_run') {
+          const wallIds = Array.isArray(ids) ? ids : [ids];
+          elAny.wallRefs = wallIds;
+          // 有 parts 的连续幕墙按段带厚度；无 parts 且宿主同厚时才给整体厚度。
+          if (!elAny.parts) {
+            const thickness = hostThickness(wallIds);
+            if (thickness !== undefined) elAny.thickness = thickness;
+          }
+        }
       }
       if (el.type === 'curtain_run' && elAny.parts) {
         elAny.parts = (elAny.parts as Array<{ id: string; wall?: string; walls?: string[] }>).map((part) => {
           const partRef = part.wall ?? part.walls;
           const partIds = partRef as string | string[];
+          const wallIds = Array.isArray(partIds) ? partIds : [partIds];
+          const thickness = hostThickness(wallIds);
           return {
             id: part.id,
             points: resolveWallRef(partIds, resolvedWalls),
-            wallRefs: Array.isArray(partIds) ? partIds : [partIds],
+            wallRefs: wallIds,
+            ...(thickness !== undefined ? { thickness } : {}),
           };
         });
       }
@@ -906,7 +929,7 @@ export function mergeSceneElements(
 }
 
 type WallRefSegment = { x1: number; z1: number; x2: number; z2: number; kind?: 'line' | 'arc'; arcOwner?: string; radius?: number; cx?: number; cz?: number; arcStart?: { x: number; z: number }; arcEnd?: { x: number; z: number } };
-type WallRefInput = { id: string; x1: number; z1: number; x2: number; z2: number; segments?: WallRefSegment[]; fromX?: number; fromZ?: number; fromRadius?: number; arcCenterX?: number; arcCenterZ?: number; rooms?: string[]; bayRooms?: string[] };
+type WallRefInput = { id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: WallRefSegment[]; fromX?: number; fromZ?: number; fromRadius?: number; arcCenterX?: number; arcCenterZ?: number; rooms?: string[]; bayRooms?: string[] };
 
 function ownedSegments(wall: WallRefInput): WallRefSegment[] {
   const source = wall.segments !== undefined ? wall.segments : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, kind: 'line' as const }];

@@ -28,6 +28,23 @@ test('shared polygon and line helpers use the house coordinate convention', () =
   assert.ok(Math.abs(line.rotation.y - Math.atan2(4, 3)) < 1e-12);
 });
 
+test('shared line helper rotates short wall stubs instead of leaving an axis-aligned box', () => {
+  const line = createLineMesh(
+    { x: 2.7755, z: -0.27 },
+    { x: 2.7755, z: -0.1602 },
+    2.904,
+    0.25,
+    new THREE.MeshBasicMaterial(),
+  );
+  assert.ok(line);
+  assert.ok(Math.abs(line.rotation.y - Math.PI / 2) < 1e-12);
+  line.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(line);
+  const size = bounds.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.x - 0.25) < 1e-7);
+  assert.ok(Math.abs(size.z - 0.1098) < 1e-7);
+});
+
 test('shared opening splitter handles overlaps and ignores invalid openings', () => {
   const result = splitSegmentByOpenings(
     { x1: 0, z1: 0, x2: 10, z2: 0 },

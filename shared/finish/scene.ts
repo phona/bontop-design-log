@@ -107,7 +107,7 @@ export function collectFinishSceneMeshes(layout: { walls: unknown[]; rooms: unkn
   for (const element of elements as any[]) {
     if (element?.type !== 'bay_sill' || !element.wallRefs?.length) continue;
     try {
-      bayOutlines.set(element.id, buildBaySillGeometry(element.wallRefs, layout.rooms as any, element.depth, element.front_path).outline);
+      bayOutlines.set(element.id, buildBaySillGeometry(element.wallRefs, layout.rooms as any, element.depth, element.front_path, element.along).outline);
     } catch {
       // 留给 F09 报 unknown_anchor
     }
