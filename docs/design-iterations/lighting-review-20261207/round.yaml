@@ -36,7 +36,7 @@ datum:
     - { ids: "curtain_master_west（原 curtain_master_west 墙引用帘 + curtain_master_south 两点直轨合并）", points: "(1.0000,5.2300) → (1.0000,8.8400,r0.30,c(1.3000,8.5400)) → (4.1104,8.8400)", offset: 0, height: 2.12, note: "业主原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」；方案甲一条整轨、明装、贴上飘窗顶板底（顶板底 2.149、轨顶 2.12）、在上飘窗投影内、不另做窗帘盒、矮柜不挪；保留 curtain_master_west id，删 curtain_master_south。" }
     - { ids: "curtain_parent_south / curtain_study_south / curtain_nw_north / curtain_mbath_corner", points: "(4.2654,9.30)-(7.1505,9.30) / (13.9239,8.556)-(15.9739,8.556) / (2.7755,1.05)-(5.8005,1.05) / 西北角圆弧 R0.27 c(0.6905,0.3)", offset: 0, note: "业主 12-09 看图未异议；四间改显式 points + offset 0、删 wall/walls，避免 overlay-merge resolveWallRef 覆盖与 SceneBuilder 默认 0.12 二次平移；高度不变。客厅 curtain_living_south 不动。" }
     - { ids: "light_master_cove_west / light_master_cove_south", temp_k: 4000, note: "业主 12-08 原话「灯带应该不需要调光，中性光应该就够了」：3000K→4000K，开关沿用 switch_master_bay、不加调光；页面 led_strip 改沿长度方向线状发光（InteriorLightingSystem），非单点射灯。" }
-    - { ids: "light_master_dome", x: 2.90, z: 6.85, height: 2.90, note: "业主 12-07 四个候选中选此位（「感觉丙更好」）；口径：求房间中心把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），不取墙中线矩形 bbox 中心 (2.2229,6.10625)；strong-light-master 与 strong-light-bedrooms-master-bed-north 随之重算。" }
+    - { ids: "light_master_dome", x: 2.90, z: 6.85, height: 2.90, note: "业主 12-07 四个候选中选此位（「感觉丙更好」）；（2026-12-09 更正：本句作废）口径：求房间中心把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），不取墙中线矩形 bbox 中心 (2.2229,6.10625)；2026-12-09 更正追加：(2.90,6.85) 是业主凭观感在四候选中选定、位于活动区中部附近，非任何形心公式解算结果；活动区（西飘窗前缘以东、南飘窗前缘以北、墙室内面以内）矩形 x[1.1404,4.1604] z[4.155,8.43] 的中心由解算器得 (2.6504,6.2925)，日后要改解算值按此重定；strong-light-master 与 strong-light-bedrooms-master-bed-north 随之重算。" }
   counts:
     electrical_points: 123
     lamps: "downlight 17、ceiling_light 3、led_strip 2、dome 6、night_light 5"
@@ -58,7 +58,7 @@ review:
     - "主卫剩余两盏飘窗底灯随上游 0435d7d4 的业主裁定改明装（recessed: false）；上游按旧三盏布局落的 light_mbath_bay_west 在本轮已删，其明装改动随灯退出，灯位与盏数仍按本轮（两盏、36°）。"
     - "主卧飘窗氛围灯由智能调光改门口普通开关（本轮默认口径，不是业主原话，见 brief.defaults_not_owner_words）；厨房射灯由嵌底板改明装可调角。"
     - "南帘由「引用墙 + 室内偏移」改为显式轨道线，原因是墙线含 R0.535 圆弧转角、整体平移出不了飘窗；CurtainSchema 的 offset 上限保持 0.5 不动。"
-    - "2026-12-09 追加推翻：主卧两轨（西墙墙引用帘 + 南墙两点直轨）推翻为一条贴上飘窗顶板底的明装整轨（业主「玻璃跟上飘窗之间没有空隙去做窗帘盒」），矮柜不挪；主卧灯带色温推翻 3000K→4000K（业主「中性光应该就够了」）；页面 led_strip 由单点射灯观感改线状发光（业主「窗帘盒用的灯带，不用射灯」）；主卧吸顶灯由居中矩形 (1.70,6.00) 改 L 形上飘窗形心口径 (2.90,6.85)（业主「感觉丙更好」）。"
+    - "2026-12-09 追加推翻：主卧两轨（西墙墙引用帘 + 南墙两点直轨）推翻为一条贴上飘窗顶板底的明装整轨（业主「玻璃跟上飘窗之间没有空隙去做窗帘盒」），矮柜不挪；主卧灯带色温推翻 3000K→4000K（业主「中性光应该就够了」）；页面 led_strip 由单点射灯观感改线状发光（业主「窗帘盒用的灯带，不用射灯」）；主卧吸顶灯由居中矩形 (1.70,6.00) 改业主凭观感选定的 (2.90,6.85)（业主「感觉丙更好」）；（2026-12-09 更正：原「L 形上飘窗形心口径」句作废，形心推不出该位；活动区矩形中心实算 (2.6504,6.2925)）。"
   silent_failure:
     - "灯带 length/axis 缺省仍为旧 2.4m 沿 z，新增点位必须显式声明并由 selfcheck 断言。"
     - "扣板灯 width/depth 缺省回落默认半球外形；当前两块均已声明 0.60×0.30。"
