@@ -1004,7 +1004,7 @@
 # 供电路线 strong-power-garden、strong-light-entry-switch-garden 同步删除（config/mep-hvac-coordination.yaml）；
 # 回路 ordinary_power_garden 与开关控制组 control_garden_light 同步删除（config/electrical-topology.yaml）；
 # config/model-package-links.yaml 的 electrical ids 选择项同步移除。给排水 faucet_garden / drain-garden-requirement 非用电点位，保留。
-# 受控灯 light_entry_foyer 是玄关门厅筒灯（room=living_dining，非 entry_garden），不在本裁定删除范围：开关删后该灯失去本地开关，是否另配开关交主验收人裁定（见 notDone）。
+# 受控灯 light_entry_foyer 是玄关门厅筒灯（room=living_dining，非 entry_garden），不在本裁定删除范围：开关删后该灯一度失去本地开关，曾交主验收人裁定是否另配开关；2026-12-09 业主同日裁定「加」——并入进门处客厅开关组 control_living_entrance_corridor，由 switch_living_entrance / switch_living_corridor 双控，本条待定口径作废（见 config/electrical-topology.yaml 本组 note 与墓碑）。
 
 # 走廊
 - id: switch_corridor
@@ -1569,7 +1569,7 @@
   height: 2.50
   temp: 3000
   recessed: true
-  note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。2026-12-04 业主裁定重新布点：移至 ceiling_entry_foyer 几何中心 (11.9355,3.211)，嵌入2.50m吊底，避让半高柜并保持 lighting_entry_base 回路。"
+  note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。2026-12-04 业主裁定重新布点：移至 ceiling_entry_foyer 几何中心 (11.9355,3.211)，嵌入2.50m吊底，避让半高柜并保持 lighting_entry_base 回路；2026-12-09 业主裁定入户花园用电点位全删（原开关 switch_garden 随之删除），同日业主裁定「加」：本灯并入进门处客厅开关组 control_living_entrance_corridor，由 switch_living_entrance / switch_living_corridor 双控；此前「现无任何墙控开关、是否另配开关待裁定」的说法作废，本灯仍只在 lighting_entry_base 一个供电回路内。"
   status: inferred
 # 2026-12-05 退役：厨房平板灯 light_kitchen_panel（(9.0,0.035) dome、h 2.50、4000K）删除——业主 2026-12-05 裁定厨房做无主灯，
 # 由下方 6 盏嵌入式灯具（3 盏可调角射灯 + 3 盏筒灯）取代（迭代 kitchen-no-main-light）。平板灯在 2.50 吊顶上，直射不到北墙台面：光线被上飘窗
