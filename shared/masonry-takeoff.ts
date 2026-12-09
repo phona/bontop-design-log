@@ -82,6 +82,8 @@ export interface MasonryBaySillInput {
   depth: number;
   /** 台面标高（face=front 的带底）。缺省 0。 */
   sill?: number;
+  /** 构件沿宿主墙的有效区间（米）；finish.tile 未单独写 along 时继承它。 */
+  along?: [number, number];
   /** 该构件所在墙的折线（弧墙）；缺省则回落到墙表的 segments / 单段弦线。 */
   segments?: MasonrySegment[];
 }
@@ -115,6 +117,8 @@ export interface MasonrySillRegionInput {
   face: MasonrySillFace;
   /** 沿构件所在墙的区间（米）；缺省 = 整条 run。 */
   along?: [number, number];
+  /** 明示本面属于该窗洞的窗台/窗带；F07a 只豁免这个同墙洞口，避免把瓷砖盖洞误报为多算。 */
+  opening_id?: string;
   zone?: string;
 }
 
@@ -271,6 +275,8 @@ export interface MasonryRegionResult {
   band: number;
   /** sill_region 的面；wall_region 为 undefined。 */
   face?: MasonrySillFace;
+  /** 明示所属窗洞；仅用于 F07a 精确豁免，不让普通墙砖盖洞。 */
+  opening_id?: string;
   /** 竖向面还是水平面——二维不重叠校验按朝向分组（见 computeMasonryTakeoff）。 */
   orientation: 'vertical' | 'horizontal';
   /** 水平面标高（top 面 = sill+height；underside = sill）。 */
@@ -695,15 +701,16 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     const runLength = segments.reduce((sum, segment) => sum + Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1), 0);
     if (!(runLength > 0)) throw new Error(`sill_region ${region.id}: bay_sill ${region.element} resolved to zero-length run`);
     const chord = Math.hypot(wall.x2 - wall.x1, wall.z2 - wall.z1);
-    if (region.along === undefined && Math.abs(runLength - chord) > 0.01) {
+    const effectiveAlong = region.along ?? bay.along;
+    if (effectiveAlong === undefined && Math.abs(runLength - chord) > 0.01) {
       // 弧墙：3D 端 SceneBuilder 缺 along 时默认取折线全长，而审计口径
       // （tmp/verify-wall-tile.ts / wall-tile-inspection.test.ts）取弦长。两种口径必然分叉，必须显形。
       result.warnings.push(
         `${region.id} 未声明 along，且 bay_sill ${region.element} 所在墙 ${bay.wall} 是弧墙（折线 ${runLength.toFixed(4)}m ≠ 弦长 ${chord.toFixed(4)}m）：本模块按折线全长算（与 3D 同源），弦长口径会少 ${((runLength - chord) * masonrySillBand(bay, region.face)).toFixed(4)}㎡；修法是给该声明补显式 along`,
       );
     }
-    const from = region.along ? Math.min(region.along[0], region.along[1]) : 0;
-    const to = region.along ? Math.max(region.along[0], region.along[1]) : runLength;
+    const from = effectiveAlong ? Math.min(effectiveAlong[0], effectiveAlong[1]) : 0;
+    const to = effectiveAlong ? Math.max(effectiveAlong[0], effectiveAlong[1]) : runLength;
     if (from < -EPS || to > runLength + EPS || to - from <= EPS) {
       throw new Error(`sill_region ${region.id}: along [${from}, ${to}] is outside target run (length ${runLength})`);
     }
@@ -747,6 +754,7 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
       top,
       band,
       face: region.face,
+      ...(region.opening_id ? { opening_id: region.opening_id } : {}),
       orientation: region.face === 'front' ? 'vertical' : 'horizontal',
       ...(region.face === 'front' ? {} : { planeY: bottom }),
       wallLength: runLength,
@@ -861,8 +869,14 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     });
   }
   for (const region of result.regions) {
+    if (region.opening_id && !declaredOpenings.some((opening) => opening.id === region.opening_id && opening.wall === region.wall)) {
+      throw new Error(`${region.id} opening_id=${region.opening_id} 未命中同墙真实洞口（${region.wall}）——窗台面豁免必须精确声明`);
+    }
+  }
+  for (const region of result.regions) {
     if (region.kind !== 'wall' || region.orientation !== 'vertical') continue;
     for (const opening of openingsByWall.get(region.wall) ?? []) {
+      if (region.opening_id === opening.id) continue; // 明示的窗台/窗带面：与自身窗洞重叠合法
       const from = Math.max(opening.from, region.from);
       const to = Math.min(opening.to, region.to);
       const bottom = Math.max(opening.bottom, region.bottom);

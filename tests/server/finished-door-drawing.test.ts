@@ -235,10 +235,10 @@ function assertAnnotationGroupsDoNotOverlap(groups: AnnotationGroup[]): void {
 test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门与回填逐门钉值', () => {
   const { result, entities } = realDxf();
   assert.deepEqual(result.errors, []);
-  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 110);
+  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 114); // 2026-12-06 厨房北墙由幕墙恢复实体墙，4 条双面线
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 108);
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
-  assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 55);
+  assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
   assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 49, '既有推拉/口袋门 2 + 五扇成品门各 7 + 客卫三联动门 12');
   assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 50, '五扇门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字');
@@ -381,14 +381,14 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 31, '旧 16 + 五扇门框外沿 10 + 五扇成品门文字 5');
 
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
-    { axis: 'x', at: 2045, total: 16510, labels: [629, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 2272, 863, 700, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'x', at: -10340, total: 16510, labels: [629, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 2272, 863, 700, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'y', at: -539.5, total: 11185, labels: [665, 860, 2705, 1080, 1775, 500, 708, 772, 820, 670, 630] },
-    { axis: 'y', at: 17170.5, total: 11185, labels: [665, 860, 2705, 1080, 1775, 500, 708, 772, 820, 670, 630] },
-    { axis: 'x', at: 2645, total: 16510, labels: [16510] },
+    { axis: 'x', at: 2105, total: 16510, labels: [629, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 2272, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'x', at: -10340, total: 16510, labels: [629, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 2272, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'y', at: -539.5, total: 11245, labels: [665, 860, 2705, 1080, 1775, 500, 708, 772, 820, 670, 690] },
+    { axis: 'y', at: 17170.5, total: 11245, labels: [665, 860, 2705, 1080, 1775, 500, 708, 772, 820, 670, 690] },
+    { axis: 'x', at: 2705, total: 16510, labels: [16510] },
     { axis: 'x', at: -10940, total: 16510, labels: [16510] },
-    { axis: 'y', at: -1139.5, total: 11185, labels: [11185] },
-    { axis: 'y', at: 17770.5, total: 11185, labels: [11185] },
+    { axis: 'y', at: -1139.5, total: 11245, labels: [11245] },
+    { axis: 'y', at: 17770.5, total: 11245, labels: [11245] },
   ]);
 
   const rects = result.primitives.filter((primitive): primitive is PlanRect => primitive.kind === 'rect' && primitive.layer === 'wall-infill');

@@ -1,9 +1,9 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 21 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 1
+# bay_sill 21 + curtain_run 3 + curtain 7 + railing_run 2 + shower_screen 1
 # + pocket_door_run 1 + single_pocket_door_run 0 + multi_panel_sliding_door_run 1 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变。
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 48 个对象（2026-12-06 厨房北墙纠错为 CW2575 高窗、删除通高 curtain_run；2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
-# config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
+# config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（13 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
 # join（玻璃接缝语义）同轮从 config/spatial-validation.yaml 的 overlay_replacements 镜像表
 # 上移为本对象声明（根级或 part 级）——它描述同一对象相邻玻璃路径的交接，本是对象属性。
@@ -88,7 +88,7 @@ elements:
   # Z 310..880）+ g_north_platform（设备平台北窗，Z=−260 X 6005..7040），两带在西北圆角（顶点
   # v_5435_m260，r=0.57，参照 glass span 端点即切点）处经弧段连成 continuous 一整根，不拆段。
   # 旧「弦墙 w_plat_arc」随 radius 角点表达退场；2026-11-28/29 的「北平台外凸 z=−1.505」读法也退场
-  # ——厨房北窗改在厨房北墙线 Z=−190 上（见 kitchen_north_curtain）。
+  # ——厨房北窗改在厨房北墙线 Z=−190 上（w_kit_north 的 win_kitchen_north 高窗 + kitchen_north_bay）。
   - id: vrv_nw_railing
     type: railing_run
     walls: [w_vrv_nw_gap, w_plat_north_outer_west]
@@ -102,16 +102,8 @@ elements:
     height: 1.0
     join: continuous
 
-  # 厨房北墙玻璃幕墙：CW 2575（参照 g_north_kitchen，玻璃中线 Z=−190、厚 380、内脸 Z=0，
-  # X 7040..10625）。2026-11-30 阶段 2 重标：幕墙挂回 w_kit_north（厨房北墙线 Z=−190）；
-  # 旧「外凸线 z=−1.505 + w_kit_north_outer」读法退场——参照把厨房北带算厨房、北窗在厨房北墙线上。
-  # 旧 (7.50,−0.15)→(11.11,−0.15)，新 (7.4005,−1.315)→(10.9855,−1.315)
-  - id: kitchen_north_curtain
-    type: curtain_run
-    closed: false
-    wall: w_kit_north
-    height: 2.8
-    join: butt
+  # 厨房北墙是高窗而不是通高幕墙：CW2575、窗台 2.201m、窗高约 0.70m。
+  # 墙洞与东侧 1010mm 墙墩由 w_kit_north 声明；kitchen_north_bay 只表达窗带本体与面层。
 
   # 西北连续玻璃幕墙：主卫圆角弧（w_bath_north 弧段）+ 西北次卧北墙凹进段。
   # 2026-09-17：西北角即圆角（w_west_top 已删），弧起点 (0,2.10) 即外轮廓最西北点，
@@ -314,15 +306,16 @@ elements:
   - id: kitchen_north_bay
     type: bay_sill
     wall: w_kit_north
+    along: [0, 2.575]   # 只覆盖 CW2575 窗洞；东侧 1010mm 墙墩不属于飘窗
     depth: 1.1
     sill: 2.201
     height: 0.70
-    reason: "厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。"
+    reason: "厨房北墙 CW2575 高窗（窗台 2201、窗高约 700），不是通高幕墙。2026-12-06 提取纠错：旧模型把整面 3.585m 北墙 suppress 成 2.8m 幕墙，现恢复实体墙并保留东侧 1010mm 墙墩；本构件沿墙仅取 2.575m 窗带。墙中线 z=−1.315、室内侧 footprint 至 z≈−0.215；2026-11-27 业主实测地面到下飘窗 2205/2201/2199，均值 2201，顶 2901 对层高 2.910 差 9mm。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。"
     finish:
       tile:
         # ── 厨房上飘窗贴砖（2026-10-09 业主终裁：先刷漆 → 改贴砖，DEC-2026-10-09-P09）──
         # 依据与「按现实使用的合理度为准」：厨房三面可贴墙已贴砖（walltile_kitchen_*）、
-        # 北墙 w_kit_north 是 suppress_kitchen_north 玻璃幕墙（不可贴）、全厨房无 paint_region，
+        # 北墙 w_kit_north 是 CW2575 高窗（不可贴），窗下与东侧为实体墙但本构件无 wall tile_bands；
         # 这处上飘窗是全厨房唯一需要定面层的面。给一间接了墙砖工艺的房间单独开一套刷漆
         # 工序（找平+阳角条+厨卫漆）不经济；贴砖只是瓦工顺手带一段，且与墙砖连续、收口最简、
         # 耐油污。竖面与底面都贴——底面朝下、标高 2.12m 抬头可见，只贴竖面会留一片没人管的面。
@@ -331,14 +324,16 @@ elements:
         # 不是规范强制，已如实登记。
         - id: silltile_kitchen_north_bay_front
           face: front
+          opening_id: win_kitchen_north
           zone: visible
           room: kitchen
-          reason: "厨房上飘窗竖面贴砖（业主 2026-10-09 终裁，DEC-2026-10-09-P09）；与厨房墙砖连续、海棠角收口；北墙玻璃幕墙不可贴，故这是厨房唯一可定面层的飘窗面"
+          reason: "厨房上飘窗竖面贴砖（业主 2026-10-09 终裁，DEC-2026-10-09-P09）；与厨房墙砖连续、海棠角收口；北墙为 CW2575 高窗，窗带本身不可贴，故这是厨房唯一可定面层的飘窗面"
         - id: silltile_kitchen_north_bay_underside
           face: underside
+          opening_id: win_kitchen_north
           zone: visible
           room: kitchen
-          reason: "厨房上飘窗底面贴砖（业主 2026-10-09：「底面肯定要的，以现实使用的合理度为准」）；标高 2.12m 朝下、抬头可见，只贴竖面会留 3.96㎡ 没人管的面"
+          reason: "厨房上飘窗底面贴砖（业主 2026-10-09：「底面肯定要的，以现实使用的合理度为准」）；标高 2.12m 朝下、抬头可见，只贴竖面会留约 2.8325㎡ 没人管的面"
 
   # 客厅南墙落地幕墙根部防水台（R11/D4=L 型终裁的构件；本模型此前按"玻璃齐地"建，缺此构件）。
   # 尺寸为业界常规口径的估算（业主 2026-10-07 指示"开发商已做、按标准估"）：搜索口径——

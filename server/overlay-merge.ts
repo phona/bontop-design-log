@@ -134,6 +134,7 @@ const SillTileBandSchema = z
     id: z.string().min(1),
     face: z.enum(['front', 'top', 'underside']),
     along: z.tuple([z.number().nonnegative(), z.number().positive()]).optional(),
+    opening_id: z.string().min(1).optional(),
     zone: z.enum(['visible', 'covered']).default('visible'),
     color: z.string().optional(),
     room: z.string().optional(),

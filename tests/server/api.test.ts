@@ -313,12 +313,17 @@ elements:
     const sceneWalls = (projectRes.body.house.sceneElements as Array<{ id?: string; type?: string }>)
       .filter((e) => e.type === 'wall');
     assert.ok(walls.length > sceneWalls.length);
-    for (const id of ['w_kit_north', 'w_west_lower', 'w_west_upper', 'w_nw_north']) {
+    for (const id of ['w_west_lower', 'w_west_upper', 'w_nw_north']) {
       const wall = walls.find((w) => w.id === id);
       assert.ok(wall, `missing anchor wall ${id}`);
       assert.equal(wall.line_datum, 'centerline');
       assert.ok(!sceneWalls.some((w) => w.id === id), `${id} must stay out of sceneElements`);
     }
+    const kitchenNorth = sceneWalls.find((wall) => wall.id === 'w_kit_north') as
+      | { id: string; openings?: Array<{ id: string; width: number; sill?: number }> }
+      | undefined;
+    assert.ok(kitchenNorth, '厨房北墙是实体墙，必须在 sceneElements 中');
+    assert.ok(kitchenNorth.openings?.some((opening) => opening.id === 'win_kitchen_north' && opening.width === 2.575 && opening.sill === 2.201), '厨房北墙必须带 CW2575 高窗洞口');
   });
 
   it('GET /api/walls rejects an empty layout query', async () => {

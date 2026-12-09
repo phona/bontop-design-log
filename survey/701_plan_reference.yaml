@@ -403,6 +403,13 @@ openings:
     height: 1155
     kind: window
     note: CW550，sill 1360，X 5970..6520
+  win_kitchen_north:
+    wall: g_north_kitchen
+    centre: 8327.5
+    width: 2575
+    height: 700
+    kind: window
+    note: 厨房北墙 CW2575 高窗，X 7040..9615，窗台 2201、顶 2901；东侧 X 9615..10625 为 1010mm 实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。
   kitchen_dining_sliding_door:
     wall: w_kit_south
     centre: 8532.5
