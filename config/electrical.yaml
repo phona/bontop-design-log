@@ -1767,7 +1767,7 @@
 # 2026-10-05 起夜路径照明 + 客房床头组（DEC-2026-10-05-R15，全部 candidate_not_frozen）
 # 依据：docs/design-iterations/parent-room-study-swap-20261005/electrical-recommendation-20261005.md
 #   · 起夜低位灯当前保留 NP-1/NP-2/NP-3/NP-4a/NP-5，共 5 个；客卫 NP-6/7/8 按 DEC-2026-10-07-R12 删除，NP-4b 按 DEC-2026-10-07-R15 删除；客卫如需感应由可插拔夜灯解决；
-#   · 客房床头组：插座 ×2（h=0.7）+ 床头双控，并入 ordinary_power_parent_child；
+#   · 客房床头组：插座 ×2（h=0.75，2026-12-09 随床北移重排）+ 床头双控（h=0.75），并入 ordinary_power_parent_child；
 #   · 北墙 w_be_north 与东墙 w_east_upper 均为 shear（inferred）——开孔/挂装条件 site_pending，
 #     坐标在量房探测前只是候选。
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1777,12 +1777,12 @@
   room: bedroom_se
   wall: w_east_upper
   wall_side: west
-  along: 1.05
+  along: 2.956
   face_offset: -0.06
   type: socket
-  height: 0.9
+  height: 0.75
   count: 1
-  note: "客房床头插座·北侧（2026-10-05 R15 新增；h=0.7 床头高度，挂在 w_east_upper 卧室侧。）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 1.17→1.05，z 7.30→7.42），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在客房南飘窗投影内（z≥7.52，窗台派生 735）；抬到台面上方"
+  note: "客房床头插座·北侧（2026-10-05 R15 新增；挂在 w_east_upper 卧室侧）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）。**2026-12-09 业主裁定随床北移 1.05m 重排**：床 AABB z[5.92,7.42]，本点改到床北侧板缘外 0.20m 的 z=5.720（along 1.05→2.956），与南侧 sock_guest_bed_r 分列床头两侧，不再两个都挤在南侧；高度 0.9→0.75 与床头柜台面/床垫面（约 0.50）适配，躺着抬手可及。**推翻的旧口径**：2026-11-27「随床南移 0.12m、along 1.17→1.05、z 7.30→7.42、与床中心距 0.30m」及「落在南飘窗投影内 z≥7.52、抬到台面上方」全部作废——新位 z=5.720 不在飘窗 footprint z[7.516,8.676] 内。历史：2026-11-30 阶段 2 几何重标时本组 4 个点位的 along 未随 w_east_upper 起点重标同步（起点由旧南玻璃线改为 z=8.676），解算 z=7.626 而非 note 所称 7.42，即「床头板后」漂移；本轮一次修正。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: site_measurement
@@ -1794,12 +1794,12 @@
   room: bedroom_se
   wall: w_east_upper
   wall_side: west
-  along: 0.45
+  along: 0.973
   face_offset: -0.06
   type: socket
-  height: 0.9
+  height: 0.75
   count: 1
-  note: "客房床头插座·南侧（2026-10-05 R15 新增；h=0.7；w_east_upper 剪力墙 inferred，开孔条件 site_pending）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）；；2026-11-27 业主授权按最佳实践调床：床南移 0.12m（贴南墙），本插座随床南移 0.12m（along 0.57→0.45，z 7.90→8.02），与床中心距保持 0.30m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；同上"
+  note: "客房床头插座·南侧（2026-10-05 R15 新增；w_east_upper 剪力墙 inferred，开孔条件 site_pending）；回路归属 ordinary_power_parent_child（2026-10-05 R15 床头组）（topology 回路）。**2026-12-09 业主裁定随床北移 1.05m 重排**：床 AABB z[5.92,7.42]，本点改到床南侧板缘外 0.283m 的 z=7.703（along 0.45→0.973），与 switch_guest_bed（z=7.617）组 86mm 中心距双联（面板并集宽约 172mm），一块面板上灯控+五孔；高度 0.9→0.75 躺着抬手可及。旧位 z=8.226 已快贴南墙盒 z[8.426,8.676]，作废。**推翻的旧口径**：2026-11-27「随床南移 0.12m、along 0.57→0.45、z 7.90→8.02、与床中心距 0.30m」作废；2026-11-30 重标遗留的 along 漂移（解算 z=8.226 而非 note 所称 8.02）本轮一次修正。本点 z=7.703 > 板前缘 7.516，头顶是 2.15m 上飘窗盒但墙面仍是实体，插拔不受影响。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: site_measurement
@@ -1813,12 +1813,12 @@
   room: bedroom_se
   wall: w_east_upper
   wall_side: west
-  along: 1.33
+  along: 1.059
   face_offset: -0.06
   type: switch_2way
-  height: 1.3
+  height: 0.75
   neutral: true
-  note: "客房床头双控（DEC-2026-10-05-R15 新增）：与门边 switch_study 组双控控制客房吸顶灯 light_study_dome；control_study_light 由单控扩为双控。剪力墙 inferred，底盒预埋条件 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。2026-10-28 DEC-2026-10-28-R04 业主看图修正：原 (16.40,7.60) 位于 bed_150 床头板正后方——床头板 AABB x[16.25,16.35] z[6.85,8.35]、板顶 0.80m、床东缘距墙仅 0.05m，1.30m 开关隔板不可达、观感呈「压在床头正中」；南移至床南缘外 0.20m 的 (16.40,8.55)（床南缘 8.35、南玻璃 9.88，仍在 w_east_upper 实体段内），与二期床头柜同侧、床上即达；night_guest_head 同点同步南移以保持共用竖直下引（MEP strong-light-bedrooms-study-guest-night 不变式）"
+  note: "客房床头双控（DEC-2026-10-05-R15 新增）：与门边 switch_study 组双控控制客房吸顶灯 light_study_dome；control_study_light 由单控扩为双控。剪力墙 inferred，底盒预埋条件 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。**2026-12-09 业主裁定随床北移 1.05m 重排**：床 AABB z[5.92,7.42]，本点改到床南侧板缘外 0.197m 的 z=7.617（along 1.33→1.059），高度 1.3→0.75——门边 switch_study 保持 1.30m 站着按，床头本点 0.75m 躺着抬手即及，两处各司其职；与 sock_guest_bed_r（z=7.703）组 86mm 双联。**推翻的旧口径**：2026-10-28 R04「南移至 (16.40,8.55)、床南缘 8.35、南玻璃 9.88」及 2026-11-30 未同步重标造成的解算 z=7.346（正压在新床板后）全部作废；11-30 起点的真实值是 z=8.676，本轮按新床板缘重算。night_guest_head 同点同步改 along/高度，保持共用竖直下引（MEP strong-light-bedrooms-study-guest-night 不变式）；4 个点位按墙 along 声明，床再挪时须同量挪 along，不自动跟随。"
 
 # 起夜路径 NP-1/NP-2（客房内）
 - id: night_guest_bed_side
@@ -1835,11 +1835,11 @@
   room: bedroom_se
   wall: w_east_upper
   wall_side: west
-  along: 1.33
+  along: 1.059
   face_offset: -0.06
   type: night_light
   height: 0.35
-  note: "起夜 NP-2 床头小夜灯（R15）：床头正上方低位，触摸+感应双模；w_east_upper 剪力墙 inferred，挂装条件 site_pending；回路归属 lighting_bedrooms_bath（proposed），起夜 NP-2 床头小夜灯（topology 回路）；；2026-10-28 DEC-2026-10-28-R04：随 switch_guest_bed 一并南移至 (16.40,8.55)——原 (16.40,7.60) 同被 bed_150 床头板遮挡（板顶 0.80m 高于本灯 0.35m，触摸位不可达、光线被挡回墙面），新位在床南缘外 0.20m、 bedside 即触即亮，且与 switch_guest_bed 保持同点竖直流叠（MEP strong-light-bedrooms-study-guest-night 共享下引段不变）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "起夜 NP-2 床头小夜灯（R15）：床头正上方低位，触摸+感应双模；w_east_upper 剪力墙 inferred，挂装条件 site_pending；回路归属 lighting_bedrooms_bath（proposed），起夜 NP-2 床头小夜灯（topology 回路）。**2026-12-09 业主裁定随床北移 1.05m 重排**：随 switch_guest_bed 同点改至 z=7.617（along 1.33→1.059），仍在床南缘 7.42 外 0.197m、bedside 即触即亮；与开关保持同点竖直流叠（MEP strong-light-bedrooms-study-guest-night 共享下引段不变），两盒竖向净距 0.75−0.35=0.40m。**推翻的旧口径**：2026-10-28 R04「南移至 (16.40,8.55)」及 11-30 重标遗留的解算 z=7.346（压在新床板后）作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
 
 # 起夜路径 NP-3/NP-4（客房门外 + 客厅过渡段）
