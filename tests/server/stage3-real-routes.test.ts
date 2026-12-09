@@ -52,6 +52,11 @@ const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.01, y: 0.02 };
  * 走地支线接替、不再引用竖井。清单是变更探测器：新增或删减走竖井的路线须同步本表。
  */
 const SHAFT_USERS = [
+  // 2026-12-09 走地第二批：strong-main / strong-power-living 改走地后从 shaft_entry 落地，加入本表。
+  'strong-main',
+  'strong-power-living',
+  // 2026-12-09 外机供电改走地垫层：电箱出线经 from_face_jog/from_drop 走竖井到垫层，加入竖井用户。
+  'strong-ac-outdoor',
   'strong-ded-fridge-living',
   'strong-floor-dishwasher-kitchen-dishwasher',
   'strong-floor-kitchen-gbath-robot',
@@ -518,7 +523,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
   } as any;
-  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
+  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
   const dxfCoord = {
     version: 'test', status: 'test', layers: dxfLayers, junctions: [],
     routes: [{

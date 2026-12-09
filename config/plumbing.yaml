@@ -256,7 +256,7 @@
   anchor: { source: furniture, id: kitchen.sink, offset: { x: 0, z: 0 } }
   host_intent: "kitchen.sink 水槽（北墙西北地柜开孔内）"
   height: 0.8
-  note: "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接推断立管 drain_riser_kitchen (10.5,0.3)，给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。"
+  note: "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接 2026-12-09 图纸回填立管 drain_riser_kitchen (7.421,-1.062)（旧推断 (10.5,0.3) 作废），给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。"
 
 - id: faucet_kitchen_purifier
   room: kitchen
@@ -320,7 +320,7 @@
   drain_dn: 50
   anchor: { source: furniture, id: kitchen.sink, offset: { x: 0, z: 0 } }
   height: 0.02
-  note: "2026-12-03 冻结：水槽下水改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 作废。`drain-kitchen-sink-to-riser` 以本点为起点，东行至 x=10.50 后南行接推断立管 drain_riser_kitchen (10.50,0.30)；按 1% 坡重算起点标高 0.05885m。接立管位置以 pending #7/#16 实测为准，量房日升级 measured 后回写。"
+  note: "2026-12-03 冻结：水槽下水改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 作废。`drain-kitchen-sink-to-riser` 以本点为起点，2026-12-09 随立管图纸回填 (7.421,-1.062) 重画：北行至 z=-1.062、西行至立管，全程 0.556m；按 1% 坡重算起点标高 0.02556m（旧东行 x=10.50/起点 0.05885m 作废）。接立管位置与管种以现场复尺为准，复尺差超过 0.05m 按立管对象 blocker 重画。"
 
 - id: faucet_balcony_washer
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-08-W02（上游改绑 water_heater 锚点）；量房后以热水器实测位为准
@@ -389,7 +389,7 @@
   drain_dn: 50
   anchor: { source: furniture, id: kitchen.dishwasher, offset: { x: 0, z: 0 } }
   height: 0.02
-  note: "2026-12-03 冻结：洗碗机下水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.00,0.30) 作废。`drain-kitchen-dishwasher-to-riser` 东行至 x=10.50 后接入水槽共段与推断立管 (10.50,0.30)；按 1% 坡重算起点标高 0.047045m。洗碗机 SKU（排水泵/高度影响接管方式）与 pending #7/#16 立管实测仍待终核。"
+  note: "2026-12-03 冻结：洗碗机下水改锚 kitchen.dishwasher，随机身家具锚定位，不再维护 absolute/x/z；当前解算 (8.9805,-0.885)，旧绝对位 (8.9805,-0.885) 与更早的 (9.00,0.30) 作废。`drain-kitchen-dishwasher-to-riser` 2026-12-09 随立管图纸回填 (7.421,-1.062) 重画：西行至水槽轴线 x=7.80 后共段北行/西行至立管，全程 1.7365m；按 1% 坡重算起点标高 0.03737m（旧东行 x=10.50/起点 0.047045m 作废）。洗碗机 SKU（排水泵/高度影响接管方式）与 pending #7/#16 立管实测仍待终核。"
 
 - id: drain_balcony_washer
   room: balcony
@@ -464,14 +464,20 @@
   type: drain_riser
   drain_dn: 110
   absolute: true
-  x: 0.30
-  z: 1.30
+  x: 2.765
+  z: 0.303
   diameter: 0.075
   status: inferred
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "主卫排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #19（已退场，未决项现由对象 blocker 承载）（#6 卫生间排水立管同源）登记的主卫推断值 (0.3,1.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-mbath-vanity-to-riser / drain-mbath-toilet-to-riser 两条 v1 MEP route。⚠️ 推断位落在主卫西北圆弧幕墙的切角外侧（距弧心 (1.00,2.10) 1.06m > r=1.00），量房重点核立管是否在房间内侧；点位不声明 wall（不在任何墙线上，AGENTS.md 挂墙点位 wall_side 规则不适用）；DEC-2026-10-06-R1 管径分级：本主卫排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径 de110/de75/de50 分级留待 #41 轮批量裁定）。2026-11-27 业主照片核实：主卫排污立管在阳台（照片 39，两根白色 PVC 立管）。坐标仍为推断值（±0.3m），未实测。2026-11-27 自家设计走一轮：四条排水路由（台盆/马桶/淋浴/干区地漏）均按本推断坐标 (0.3,1.3)±0.3m 画线、标 infer；台盆路由 via 已改 slope_run 关系步，实测移位后自动跟随；实测后升级 measured 并回写。"
+  note: "主卫排水立管锚点：2026-12-09 业主裁定按开发商抖家图纸回填，取代旧推断值 (0.30,1.30)（旧值放错头、落在主卫西北圆弧幕墙切角外侧）。图纸换算圆 m1 PDF(775.026,554.249) → 模型 (2.765,0.303)，位于主卫北窗带东头、贴主卫东墙的圆弧角内侧；换算口径：尺寸链比例 s=0.042252669 pt/mm、门锚只判方向、X 由三处墙中线锚反推、Z 平移由客卫照片 z=1.48 定（compute.json new_calibration），来源图纸而非实测，status 保持 inferred。以本点为终点的四条排水路线（drain-mbath-vanity/toilet/shower/floor-to-riser）2026-12-09 全部重画。南北方向有约 0.146m 的基准分歧（客卫照片锚 tz=14545.25 与审计 9 墙脸拟合 tz=14691.68 相差 -146.43mm），现场复尺前不作放线值；复尺后实测与图纸值差超过 0.05m 时按 blocker 重画相关路线。竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m（de110 分级留待批量裁定）；点位不声明 wall（不在墙线上）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "现场复尺主卫排水立管中心（图纸换算值 (2.765,0.303) 待实测确认）"
+    reverses_if: "实测与图纸值差超过 0.05m 时，按实测中心重画 drain-mbath-vanity/toilet/shower/floor-to-riser 四条路线与本点坐标"
+    rationale: "坐标来自开发商图纸换算（compute.json，信息来源为图纸非实测），且南北向存在约 0.146m 的基准分歧，现场复尺前不能作为放线依据；旧值 (0.30,1.30) 是放错头的推断值，已作废"
 
 - id: drain_riser_guest_bath
   room: guest_bath
@@ -492,14 +498,20 @@
   type: drain_riser
   drain_dn: 110
   absolute: true
-  x: 10.50
-  z: 0.30
+  x: 7.421
+  z: -1.062
   diameter: 0.075
   status: inferred
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "厨房排水立管锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #7（已退场，未决项现由对象 blocker 承载） 与 #16（两条同值登记）推断的厨房排水立管 (10.5,0.3)，属图纸/规范推断，不确定度 ±0.3m；竖向立管无单一标高，管径按既有 drainage 路线口径 0.075m。不作为施工依据，量房日实测后升级 status: measured 并回写本点 + drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser / drain-robot-dock-to-riser；水槽/洗碗机/机器人给排水点已改家具锚，不再维护 x 坐标第二来源。点位不声明 wall（不在任何墙线上）；DEC-2026-10-06-R1 管径分级：本厨房排污立管口径 de110（diameter 0.075 为既有登记值不改，全宅管径分级留待 #41 轮）。"
+  note: "厨房排水立管锚点：2026-12-09 业主裁定按开发商抖家图纸回填，取代旧推断值 (10.50,0.30)。图纸换算圆 k2 PDF(578.283,611.911) → 模型 (7.421,-1.062)，位于厨房西北角、燃气管旁、紧邻北面设备平台；换算口径同主卫立管（compute.json new_calibration），来源图纸而非实测，status 保持 inferred。以本点为终点或经过的厨房排水路线（drain-kitchen-sink-to-riser / drain-kitchen-dishwasher-to-riser / drain-robot-dock-to-riser / drain-kitchen-requirement）2026-12-09 跟着改。南北方向有约 0.146m 的基准分歧（客卫照片锚与审计墙脸拟合两基准），现场复尺前不作放线值；复尺后实测与图纸值差超过 0.05m 时按 blocker 重画相关路线。竖向立管无单一标高，管径 0.075m（de110 分级留待批量裁定）；点位不声明 wall（不在墙线上）。图纸上该圈紧邻「燃气管」标注，管种现场待确认为排污立管而非燃气管件（已由业主裁定按排污立管回填，复尺时并核管种）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工"]
+    trigger: "现场复尺厨房排水立管中心（图纸换算值 (7.421,-1.062) 待实测确认），并确认该圈为排污立管而非燃气管件"
+    reverses_if: "实测与图纸值差超过 0.05m 时，按实测中心重画 drain-kitchen-sink/dishwasher/robot-dock-to-riser 与 drain-kitchen-requirement；若确认该圈为燃气管件则整案反转"
+    rationale: "坐标来自开发商图纸换算（compute.json），非实测，且南北向有约 0.146m 基准分歧；旧值 (10.50,0.30) 是 pending #7/#16 推断值，已作废；图纸圈紧邻燃气管标注，管种需现场坐实"
 
 - id: gas_meter_kitchen
   room: kitchen
@@ -513,7 +525,7 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.2
-  note: "厨房燃气表锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #18（已退场，未决项现由对象 blocker 承载）（#9 同源）登记的推断值 (8.0,0.2) h=1.5，属图纸/规范推断，不确定度 ±0.2m；表体口径按电点 sock_kitchen_gas 的报警器同侧协调。**本轮不画 MEP route**：本项目机电走线不含燃气（docs/mep-construction-guidance.md 标题口径「燃气除外」），燃气路由待燃气公司方案（pending #26/#32，气源/表位/切断阀未定）。不作为施工依据，量房日实测后升级 status: measured 并回写本点与热水器/灶具定位"
+  note: "厨房燃气表锚点（2026-10-05 v1 落地）：坐标取自 原量房台账 #18（已退场，未决项现由对象 blocker 承载）（#9 同源）登记的推断值 (8.0,0.2) h=1.5，属图纸/规范推断，不确定度 ±0.2m；表体口径按电点 sock_kitchen_gas 的报警器同侧协调。**本轮不画 MEP route（全屋燃气管）**：2026-12-05 仅新增热水器穿墙接入短段 gas-kl7pro-supply（候选），燃气管路由仍待燃气公司方案（pending #26/#32，气源/表位/切断阀未定）。不作为施工依据，量房日实测后升级 status: measured 并回写本点与热水器/灶具定位"
 
 - id: duct_kitchen_hood_outlet
   room: kitchen
@@ -644,7 +656,7 @@
   room: kitchen
   type: water_heater
   anchor: { source: furniture, id: kitchen.water_heater }
-  height: 1.24
+  height: 1.34
   water_temp: mixed
   water_dn: 20
   diameter: 0.025
@@ -652,10 +664,47 @@
   construction_status: pending
   not_for_construction: true
   uncertainty_m: 0.3
-  note: "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：2026-12-03 冻结平面绑定 house.yaml furnishings 的 kitchen.water_heater（w_kit_west 东脸，along=0.35，中心 (7.588,-0.965)），不再维护 absolute/x/z，家具移位时管道端点自动跟随。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达；本点位 height 1.24 为挂装中心参考（机身底 1.07m、顶 1.41m，中心 1.24m），不参与竖向下引计算。插座 sock_balcony_waterheater 同墙 along=0.35、h=1.55，位于机身上方。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、燃气/排烟/物业条件。旧 w_kit_south 锚位 (10.6355,1.2575)、旧绝对坐标 (7.60,1.00)/(7.30,1.00) 与旧插座 h=1.8/2.05 口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "燃气热水器管道锚点（DEC-2026-10-08-W02 落库）：2026-12-03 冻结平面绑定 house.yaml furnishings 的 kitchen.water_heater（w_kit_west 东脸，along=0.35，中心 (7.588,-0.965)），不再维护 absolute/x/z，家具移位时管道端点自动跟随。本类型不渲染 3D 几何（house.yaml furnishings 已画本体），只做管道锚点——冷进水/热出水/回水三路的实际接口高度由各路线的 from_height/to_height 表达；本点位 height 1.34 为挂装中心参考（机身底 1.07m、顶 1.61m，中心 1.34m），不参与竖向下引计算。插座 sock_balcony_waterheater 同墙 along=0.78、h=1.55，位于机身南侧，水平净距约 0.26m。**量房日待核**：机身实测尺寸与挂装高度（pending #26/#32）、燃气/排烟/物业条件。旧 w_kit_south 锚位 (10.6355,1.2575)、旧绝对坐标 (7.60,1.00)/(7.30,1.00) 与旧插座 h=1.8/2.05 口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   blocker:
     kind: pending_selection
     owner: ["业主", "商家", "燃气公司", "物业", "量房"]
     trigger: "热水器 SKU 冻结并完成量房、燃气/排烟/物业条件核实"
     reverses_if: "SKU 尺寸/接口或现场燃气、排烟、墙体条件与当前锚位及标高不兼容时，重选 SKU 或迁移锚位并回改给排水/电气路线；全部条件核实兼容后解锁 pending"
     rationale: "当前仅为家具锚定的 inferred 管道锚点；机身尺寸、挂装高度、燃气供气、排烟路径与物业许可均未终核，未核验前不得作为施工依据"
+
+# === 2026-12-05 热水器排烟/燃气接口锚点（候选协调，不作施工定线）===
+- id: flue_outlet_water_heater
+  room: kitchen
+  type: flue_outlet
+  anchor: { source: furniture, id: kitchen.water_heater, offset: { x: 0, z: 0.0 } }
+  height: 1.61
+  diameter: 0.06
+  status: inferred
+  construction_status: pending
+  not_for_construction: true
+  uncertainty_m: 0.05
+  note: "KL7PRO 排烟出口锚点：厂家说明书记排烟管 φ60；A/B 版排烟轴心到机器左侧 M=171/154mm，按修正后 340mm 宽机身定位，A 版轴心接近机身中心（偏移取 0），B 版约南偏 16mm。标高 1.61m 为当前机身顶，仅用于候选烟管起点；孔心与室外延伸由 flue-kl7pro 路线和 alteration_penetrations 登记。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_vendor_drawing
+    owner: ["厂家", "物业", "燃气公司"]
+    trigger: "实物版本/挂架尺寸确认，且物业/燃气公司批准 w_kit_west 结构墙开孔"
+    reverses_if: "实物为 B 版、挂装高度变化或结构墙不允许 φ75 开孔时，重算出口偏移、孔位与烟管走向"
+    rationale: "排烟出口偏移和结构开孔许可未终核，当前只用于 3D 拆改预演"
+
+- id: gas_connection_water_heater
+  room: kitchen
+  type: gas_connection
+  anchor: { source: furniture, id: kitchen.water_heater, offset: { x: 0, z: -0.02 } }
+  height: 1.10
+  diameter: 0.02
+  status: inferred
+  construction_status: pending
+  not_for_construction: true
+  uncertainty_m: 0.10
+  note: "KL7PRO 燃气接口锚点：按厂家底视图 A 版 E+F=192mm 从机器左侧定位，修正后 340mm 宽机身对应机身中心以北约 20mm；h1.10m 与 DN20 仅作候选协调，燃气管径/标高/穿墙孔由燃气公司书面方案确定。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: pending_adjudication
+    owner: ["燃气公司", "厂家", "物业"]
+    trigger: "燃气公司出具供气管径、接口标高、穿墙套管与通气方案"
+    reverses_if: "燃气公司采用不同管径、接口高度或不允许该位置穿孔时，重选接口并回改 gas-kl7pro-supply 与燃气孔登记"
+    rationale: "燃气路由与结构开孔属燃气公司审批范围，当前不得作为施工依据"

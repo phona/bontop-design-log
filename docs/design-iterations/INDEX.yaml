@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 92
+  dir_count: 93
   stray_file_count: 1
-  external_refs_total: 127
+  external_refs_total: 129
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -83,7 +83,7 @@ entries:
     topic: mep
     review_state: none
     supersedes: none
-    external_refs: 11
+    external_refs: 12
     note: 唯一有活测试读者的目录（tests/server/mep-guidance-baseline.test.ts:25），随 DEC 滚动归档
   - dir: mep-power-water-freeze-20261003
     topic: mep
@@ -588,3 +588,9 @@ entries:
     supersedes: bay-window-lighting-20261205
     external_refs: 0
     note: 2026-12-06 至 12-07 业主逐项裁定全屋筒灯评审：客厅东西各 3 盏、走廊 2 盏、餐边柜上方 3 盏；主卧改 L 形灯盒两条灯带并南帘挂进飘窗；主卫北飘窗留 2 盏；厨房改两块扣板灯与三盏明装可调角射灯。已提交到分支 feat/lighting-review-20261207（底 0435d7d4，叠加同日门洞完成状态口径与主卫飘窗灯明装裁定后重算）；客厅 6 盏灯高随同日另一轮「客厅边吊整圈降到 2.50」取 2.50。
+  - dir: mep-owner-rulings-20261209
+    topic: mep
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-09 六项裁定落地：①强弱电优先走地面（本轮只清掉外机供电 strong-ac-outdoor 一条走顶硬错误，其余走地试验引入新 route_overlap / 禁行区，未改）；②六台内机冷凝水统一改排北设备平台，DN32 作废主管删除，MEP 路线 178→177；③删两个电动晾衣架改移动折叠架（count-only）；④客厅南墙通长窗帘盒；⑤走廊/玄关插座四项落地；⑥主卫/厨房立管按开发商图纸回填、厨房台面通高 0.89 维持。另收口全量测试钉值：43 条红逐条按本夹具实算/生成器输出重钉，test:server 2274/2274 全过，与 ci/baseline 持平（0 基线外新失败）；verify:all 唯一失败 verify-mep 为既有基线。

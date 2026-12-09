@@ -70,12 +70,14 @@ test('湿区地漏走同一派生高度：端点 y=0.055，声明 height 仍为 
   close(resolveMepEndpoint('drain_gbath_shower', sources(false))!.y!, 0.02, 'legacy declaration-only endpoint');
 });
 
-test('正式 takeoff 只两条排水路线变化：总长 39.04063140507865→39.02605140507865', () => {
+test('正式 takeoff 只两条排水路线变化：总长 28.810185151067564→28.795605151067573', () => {
+  // 2026-12-09 主卫/厨房立管按图纸回填、排水路线重画后按本夹具实算重钉（旧 39.0406→39.0261）；
+  // after 值与 schedule/phase-1/control.yaml 的 quantity_declared 28.7956 一致。
   const allIds = coordination.routes.map((route) => route.id);
   const before = takeoff(allIds, false).pipe.totalDrainageM;
   const after = takeoff(allIds, true).pipe.totalDrainageM;
-  close(before, 39.04063140507865, 'before');
-  close(after, 39.02605140507865, 'after');
+  close(before, 28.810185151067564, 'before');
+  close(after, 28.795605151067573, 'after');
 
   const guestBathBefore = takeoff(['drain-guest-bath'], false).pipe.totalDrainageM;
   const guestBathAfter = takeoff(['drain-guest-bath'], true).pipe.totalDrainageM;

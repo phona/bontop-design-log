@@ -65,7 +65,7 @@ function linkOf(packageId: string): AnyRecord {
 describe('issue #191 工作包 targets（验收标准一）', () => {
 
 
-  it('scope 选择器不再有 room_ids/types（唯一例外 MODEL-P2-110 有登记理由）', () => {
+  it('scope 选择器不再有 room_ids/types（例外 MODEL-P2-110 / MODEL-P2-090 均登记理由）', () => {
     const legacy: string[] = [];
     for (const link of links.links) {
       for (const ref of link.scope ?? []) {
@@ -74,11 +74,13 @@ describe('issue #191 工作包 targets（验收标准一）', () => {
         }
       }
     }
-    assert.deepEqual(legacy, ['MODEL-P2-110:furnishings.room_ids', 'MODEL-P2-110:furnishings.types']);
+    assert.deepEqual(legacy, ['MODEL-P2-090:furnishings.types', 'MODEL-P2-110:furnishings.room_ids', 'MODEL-P2-110:furnishings.types']); // 2026-12-09 移动折叠晾衣架为 count-only 计价条目，MODEL-P2-090 改 types 选择并在 facts.yaml 登记例外
     const exception = (parseYaml(readFileSync('config/facts.yaml', 'utf8')) as AnyRecord).contracts
       .find((contract: AnyRecord) => contract.id === 'c.model_package_link_ids_only');
-    const allow = (exception.allow_legacy_selectors ?? []).find((entry: AnyRecord) => entry.link_id === 'MODEL-P2-110');
-    assert.ok(allow?.reason?.trim(), 'MODEL-P2-110 的例外必须在 facts.yaml 登记理由');
+    for (const linkId of ['MODEL-P2-110', 'MODEL-P2-090']) {
+      const allow = (exception.allow_legacy_selectors ?? []).find((entry: AnyRecord) => entry.link_id === linkId);
+      assert.ok(allow?.reason?.trim(), `${linkId} 的例外必须在 facts.yaml 登记理由`);
+    }
   });
 });
 
@@ -898,13 +900,15 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     // 再处置），故变异手法不变，只反转断言方向。
     const hvacPath = join(sandbox, 'config/hvac.yaml');
     const lines = readFileSync(hvacPath, 'utf8').split('\n');
-    const idAt = lines.findIndex((line) => /^\s*- id: condensate_master_candidate\s*$/.test(line));
-    assert.ok(idAt >= 0, 'config/hvac.yaml 必须有 condensate_master_candidate terminal');
+    // 2026-12-09 冷凝水候选重整：condensate_master_candidate 已删，改用现存的
+    // condensate_platform_discharge（冷凝水排放候选 terminal）做变异夹具。
+    const idAt = lines.findIndex((line) => /^\s*- id: condensate_platform_discharge\s*$/.test(line));
+    assert.ok(idAt >= 0, 'config/hvac.yaml 必须有 condensate_platform_discharge terminal');
     // 该 block 内第一条 position 行（到下一个 `- id:` 之前）。
     const blockEnd = lines.findIndex((line, i) => i > idAt && /^\s*- id:/.test(line));
     const stop = blockEnd > 0 ? blockEnd : lines.length;
     const posAt = lines.findIndex((line, i) => i > idAt && i < stop && /^\s*position: \{/.test(line));
-    assert.ok(posAt > idAt, 'condensate_master_candidate block 内必须有 position 行');
+    assert.ok(posAt > idAt, 'condensate_platform_discharge block 内必须有 position 行');
     const before = lines[posAt];
     const moved = before.replace(/x:\s*[\d.]+/, 'x: 9.87');
     assert.ok(moved !== before, `必须能改动候选点的 x：${before}`);

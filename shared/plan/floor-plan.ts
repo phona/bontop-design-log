@@ -16,8 +16,9 @@
  *   face:* 下模型线就在那一面上，墙盒整体落到线内侧。两面完成面 = 模型线沿该轴 ± faceDistance
  *   （朝 east/south 面取 +，朝 west/north 面取 −）；墙带画在两面之间。缺声明不兜底，
  *   wallFaces / faceDistance 直接抛错（与 3D、DXF 同一 fail-closed）。旧全局常量 WALL_THICKNESS 已废。
- * - suppressed 墙不画成实墙：按 suppressed.replacement 对应的围护元素画——curtain_run 玻璃符号
- *   （两细线 + 中线），railing_run 栏杆线。replacement 找不到即 errors（fail-closed）。
+ * - suppressed 墙不画成实墙：按 suppressed.replacement 对应的围护元素画——curtain_run 玻璃带
+ *   （按宿主墙声明 thickness 画双面线 + 中线；parts 逐段带厚度），railing_run 栏杆线。
+ *   replacement 找不到即 errors（fail-closed）。
  * - 洞口：门画门扇 + 开启弧线（开向 / 铰链走 shared/door-swing.ts 的 doorLeaf，与 3D 渲染同一函数），
  *   窗画三线符号，推拉门画推拉符号；洞口处墙体线断开。
  *   cased_opening（垭口）只断墙、不画符号。拆除墙的洞口随墙作废。
@@ -183,12 +184,11 @@ export const DIM_LABEL_GAP = 60;
 /** 图框留白（含尺寸链、图名、图例、指北针的空间）。 */
 const SHEET_MARGIN = 1800;
 /**
- * 围护 / 推拉门**符号**的线宽（图纸 mm）：玻璃符号两条细线的半距、推拉门两扇错开的半距。
- * 这是图面画法，不是几何量——curtain_run / railing_run / sliding_door_run 是围护元素，不是墙，
- * 阶段 1 的墙厚声明（thickness / line_datum）不覆盖它们，所以**不走 wallFaces**；数值沿用
- * 旧全局墙厚半值 60（2026-11-29 变基时逐值保留，图面不变）。墙（wall / wall_run）的厚度一律按墙解算。
+ * 围护符号的默认半距（图纸 mm）：无宿主墙的抽象 curtain_run 夹具沿用 120mm 玻璃带，
+ * 推拉门两扇错开也沿用 60mm。真实 config 的幕墙带厚度由 mergeSceneElements 从宿主墙
+ * thickness 透传，emitEnvelope 按声明值画；该常量不用于现有项目幕墙。
  */
-const SYMBOL_HALF_MM = 60;
+const FALLBACK_GLASS_SYMBOL_HALF_MM = 60;
 
 const n = (v: number): number => Math.round(v * 1000) / 1000;
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 0.5;
@@ -247,19 +247,21 @@ function offsetPolyline(out: PlanPrimitive[], layer: PlanLayer, pts: Array<[numb
   }
 }
 
-/** 围护符号：玻璃（两细线 + 中线）/ 栏杆（单线 + 短竖线）。 */
+/** 围护符号：玻璃（按宿主声明厚度画双线 + 中线）/ 栏杆（单线 + 短竖线）。 */
 function emitEnvelope(out: PlanPrimitive[], element: Extract<SceneElement, { type: 'curtain_run' | 'railing_run' }>): void {
   const closed = element.type === 'curtain_run' ? (element.closed ?? false) : false;
-  const chains: Array<Array<[number, number]>> = [];
+  const fallbackThickness = FALLBACK_GLASS_SYMBOL_HALF_MM * 2 / 1000;
+  const chains: Array<{ pts: Array<[number, number]>; half: number }> = [];
   if (element.type === 'curtain_run' && element.parts?.length) {
-    for (const part of element.parts) chains.push(paperPoints(part.points, false));
+    for (const part of element.parts) {
+      chains.push({ pts: paperPoints(part.points, false), half: (part.thickness ?? element.thickness ?? fallbackThickness) * 500 });
+    }
   } else {
-    chains.push(paperPoints(element.points, closed));
+    chains.push({ pts: paperPoints(element.points, closed), half: (element.type === 'curtain_run' ? (element.thickness ?? fallbackThickness) : fallbackThickness) * 500 });
   }
-  for (const pts of chains) {
+  for (const { pts, half } of chains) {
     if (pts.length < 2) continue;
     if (element.type === 'curtain_run') {
-      const half = SYMBOL_HALF_MM;
       offsetPolyline(out, 'glass', pts, half);
       offsetPolyline(out, 'glass', pts, -half);
       // 中线：折线各段依次相连。
@@ -750,7 +752,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
       continue;
     }
     if (el.type !== 'sliding_door_run') continue;
-    const runHalf = SYMBOL_HALF_MM;
+    const runHalf = FALLBACK_GLASS_SYMBOL_HALF_MM;
     const pts = paperPoints(el.points, false);
     if (pts.length < 2) {
       errors.push(`推拉门 ${el.id}: points 不足两点`);

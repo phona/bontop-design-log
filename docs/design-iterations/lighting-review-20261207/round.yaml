@@ -36,12 +36,13 @@ datum:
     - { ids: "curtain_master_west（原 curtain_master_west 墙引用帘 + curtain_master_south 两点直轨合并）", points: "(1.0000,5.2300) → (1.0000,8.8400,r0.30,c(1.3000,8.5400)) → (4.1104,8.8400)", offset: 0, height: 2.12, note: "业主原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」；方案甲一条整轨、明装、贴上飘窗顶板底（顶板底 2.149、轨顶 2.12）、在上飘窗投影内、不另做窗帘盒、矮柜不挪；保留 curtain_master_west id，删 curtain_master_south。" }
     - { ids: "curtain_parent_south / curtain_study_south / curtain_nw_north / curtain_mbath_corner", points: "(4.2654,9.30)-(7.1505,9.30) / (13.9239,8.556)-(15.9739,8.556) / (2.7755,1.05)-(5.8005,1.05) / 西北角圆弧 R0.27 c(0.6905,0.3)", offset: 0, note: "业主 12-09 看图未异议；四间改显式 points + offset 0、删 wall/walls，避免 overlay-merge resolveWallRef 覆盖与 SceneBuilder 默认 0.12 二次平移；高度不变。客厅 curtain_living_south 不动。" }
     - { ids: "light_master_cove_west / light_master_cove_south", temp_k: 4000, note: "业主 12-08 原话「灯带应该不需要调光，中性光应该就够了」：3000K→4000K，开关沿用 switch_master_bay、不加调光；页面 led_strip 改沿长度方向线状发光（InteriorLightingSystem），非单点射灯。" }
+    - { ids: "__merge_landing_20261210", note: "2026-12-10 合并 origin/feat/reanchor-geometry 93b608ad（远端已含 0d21ae0f 客房床北移 1.05m、入户花园删点、六项裁定、强弱电走地第二批、三块面板并走廊口）到本分支，保留两侧改动：本分支主卧整轨窗帘/灯带中性光/吸顶灯 (2.90,6.85) 保留；远端客房床 AABB z[5.92,7.42]、东墙床头 4 点位保留。curtain_study_south 显式轨道 z=8.556 不动，用摆位索引重算帘到床南缘净距 0.086m→1.136m（旧床 z=7.72、新床 z=6.67），check-curtains-config 重跑 0 ERROR。合并树按解算器现算重钉：verify:mep 18 errors / 254 warnings（三桶 18/92/162）、风管 findings 合计 12、强电管长 416.1925931176227m；control.yaml COST-040-04、§6 表、治理台账、mep-guidance-baseline / mep-hvac-lint / mep-air-ducts 钉值同步；生成物四个（schedule:render / CURRENT-VALUES / project-render-facts / dressing-map）重跑。零新增基线外失败。" }
     - { ids: "light_master_dome", x: 2.90, z: 6.85, height: 2.90, note: "业主 12-07 四个候选中选此位（「感觉丙更好」）；（2026-12-09 更正：本句作废）口径：求房间中心把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），不取墙中线矩形 bbox 中心 (2.2229,6.10625)；2026-12-09 更正追加：(2.90,6.85) 是业主凭观感在四候选中选定、位于活动区中部附近，非任何形心公式解算结果；活动区（西飘窗前缘以东、南飘窗前缘以北、墙室内面以内）矩形 x[1.1404,4.1604] z[4.155,8.43] 的中心由解算器得 (2.6504,6.2925)，日后要改解算值按此重定；strong-light-master 与 strong-light-bedrooms-master-bed-north 随之重算。" }
   counts:
     electrical_points: 123
     lamps: "downlight 17、ceiling_light 3、led_strip 2、dome 6、night_light 5"
     mep_routes: 178
-    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143；2026-12-09 主卧灯位重算后实算 20 errors / 242 warnings，三桶 20 / 101 / 141（两条供电线起点 x 随灯 1.70→2.90，原 route_overlap 消失，无新 unsupported_span）"
+    verify_mep: "21 errors（与底 452bbb81 门洞口径基线同一集合）/ 244 warnings，三桶 21 / 101 / 143；2026-12-09 主卧灯位重算后实算 20 errors / 242 warnings，三桶 20 / 101 / 141（两条供电线起点 x 随灯 1.70→2.90，原 route_overlap 消失，无新 unsupported_span）；2026-12-10 合并 origin/feat/reanchor-geometry 93b608ad 后按合并树实算 18 errors / 254 warnings，三桶 18 / 92 / 162（两侧独立减量同在：本分支灯位 −1、远端走地第二批 −1）"
 review:
   deleted:
     - "删除 4 盏主卧飘窗底筒灯（light_master_bay_west_north / west_south / south_west / south_east），改两条 L 形灯盒灯带。"

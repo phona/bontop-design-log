@@ -1075,6 +1075,8 @@ export interface CurtainRunPart {
   id: string;
   points: CurtainPoint[];
   wallRefs: string[];
+  /** 宿主墙声明的幕墙带厚度（米）；由 mergeSceneElements 从 model-geometry 透传，不在 overlay 重复声明。 */
+  thickness?: number;
 }
 
 /** 包管盒的可选墙锚：北端沿位由声明给出，南端 = along_start + width。 */
@@ -1179,7 +1181,7 @@ export type SceneElement =
   // 的 userData.inspectionLayer 与开关原样保留。
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
   | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
-  | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[] }
+  | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[]; thickness?: number; wallRefs?: string[] }
   | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
   // 墙面找平/填平层（2026-12-05）：独立于结构墙厚的完成面补层。只渲染面层，不改墙中线/房间边界；
   // 碰撞不需要（与 wall_corner_fill 同属饰面），但必须声明宿主墙、房间侧和沿墙区间，禁止写绝对 x/z。
@@ -1705,7 +1707,8 @@ export interface ElectricalLintResult {
 // **已登记的推断锚点**：坐标必须能在 原量房台账（已于 S2-B 退场） 找到出处，一个数都不新造。
 // pump_reserve 是 reserve-only 的柜内预留包络，不是给水管线端点：不得带 water_temp/water_dn/
 // diameter，不进 MEP 路由、算量、topology 或验收必装项；仅由预留/MEP 检视层显示线框。
-export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'duct' | 'water_supply' | 'water_heater' | 'pump_reserve';
+// 2026-12-05 新增 `gas_connection` / `flue_outlet`：热水器燃气/排烟接口的家具锚点，只作候选协调，不进入水电算量。
+export type PlumbingPointType = 'faucet' | 'toilet' | 'shower' | 'shower_inlet' | 'drain' | 'washer' | 'faucet_outdoor' | 'leb' | 'drain_riser' | 'gas_meter' | 'gas_connection' | 'duct' | 'flue_outlet' | 'water_supply' | 'water_heater' | 'pump_reserve';
 
 /**
  * 给排水点位精度等级。取值口径与 原量房台账（已于 S2-B 退场） 的三级精度一致
@@ -2711,7 +2714,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   washer: { width: 0.6, depth: 0.6 }, // 2026-08-23 阳台洗烘叠放（贴 w_balc_west，与 dryer 同 footprint）
   dryer: { width: 0.6, depth: 0.6 }, // 叠放洗衣机上方，与 washer 同位（STACKED_PAIRS 豁免重叠）
   dishwasher: { width: 0.6, depth: 0.6 }, // 2026-08-23 厨下（北墙地柜留位 x∈[8.5,9.1]，水槽柜西侧紧邻）
-  water_heater: { width: 0.54, depth: 0.175 }, // 2026-12-03 冻结：0.54×0.34×0.175m，底 1.07m、顶 1.41m（FixtureFactory recipe）
+  water_heater: { width: 0.34, depth: 0.175 }, // 2026-12-05 修正：KL7PRO 340mm 宽 × 540mm 高 × 175mm 厚，底 1.07m、顶 1.61m
   pocket_door_appliance_cabinet: { width: 0.60, depth: 0.35 }, // 西墙普通电器柜，600×350mm；2.0m 柜体 + 0.495m 固定顶封，总高 2.495m（按2.50m吊顶留5mm竣工缝，inferred/site_pending）
 };
 

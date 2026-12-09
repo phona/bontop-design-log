@@ -104,6 +104,35 @@ elements:
     if (element.type === 'curtain_run') assert.deepEqual(element.parts?.map((part) => part.id), ['west', 'east']);
   });
 
+  it('derives curtain_run thickness from host walls and keeps per-part thickness', () => {
+    const walls: WallSegment[] = [
+      { id: 'w_a', x1: 0, z1: 0, x2: 2, z2: 0, thickness: 0.24, line_datum: 'centerline' },
+      { id: 'w_b', x1: 2, z1: 0, x2: 4, z2: 0, thickness: 0.38, line_datum: 'centerline' },
+    ];
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: single
+    type: curtain_run
+    wall: w_a
+  - id: segmented
+    type: curtain_run
+    walls: [w_a, w_b]
+    parts:
+      - { id: a, wall: w_a }
+      - { id: b, wall: w_b }
+`);
+    const elements = mergeSceneElements(walls, cfg);
+    const single = elements.find((element) => element.id === 'single');
+    assert.ok(single?.type === 'curtain_run');
+    assert.equal(single.thickness, 0.24);
+    assert.deepEqual(single.wallRefs, ['w_a']);
+    const segmented = elements.find((element) => element.id === 'segmented');
+    assert.ok(segmented?.type === 'curtain_run');
+    assert.equal(segmented.thickness, undefined, '不同厚度连续 run 不塌成一个整体厚度');
+    assert.deepEqual(segmented.parts?.map((part) => part.thickness), [0.24, 0.38]);
+  });
+
   it('accepts closed: true on curtain_run', () => {
     const cfg = parseOverlay(`
 version: 1
@@ -369,6 +398,30 @@ elements:
       && (element.id === 'w_ent_north_railing' || element.id === 'w_ent_west_railing')));
   });
 
+
+  it('real curtain runs carry their host-wall band thickness into plan/DXF consumers', () => {
+    const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const elements = mergeSceneElements(layout.walls as WallSegment[], parseOverlayFiles());
+    const byId = new Map(elements.map((element) => [element.id, element]));
+    const west = byId.get('west_curtain');
+    assert.ok(west?.type === 'curtain_run');
+    assert.deepEqual(west.parts?.map((part) => part.thickness), [0.238, 0.360, 0.360, 0.360, 0.380, 0.380]);
+    for (const [id, thickness] of [['north_recess_curtain', 0.240], ['living_south_curtain', 0.240]] as const) {
+      const element = byId.get(id);
+      assert.ok(element?.type === 'curtain_run', `${id} 必须解析为 curtain_run`);
+      assert.equal(element.thickness, thickness, `${id} 必须带宿主墙厚度`);
+    }
+    assert.equal(byId.has('kitchen_north_curtain'), false, '厨房北墙不是通高幕墙');
+    const kitchenWall = byId.get('w_kit_north');
+    assert.ok(kitchenWall?.type === 'wall');
+    const kitchenWindow = kitchenWall.openings?.find((opening) => opening.id === 'win_kitchen_north');
+    assert.ok(kitchenWindow, '厨房北墙必须保留 CW2575 高窗洞口');
+    assert.equal(kitchenWindow.width, 2.575);
+    assert.equal(kitchenWindow.sill, 2.201);
+    const kitchenBay = byId.get('kitchen_north_bay');
+    assert.ok(kitchenBay?.type === 'bay_sill');
+    assert.deepEqual(kitchenBay.along, [0, 2.575], '飘窗只覆盖窗洞，不覆盖东侧墙墩');
+  });
 
   it('accepts floor_region and bay_sill in overlay', () => {
     const cfg = parseOverlay(`

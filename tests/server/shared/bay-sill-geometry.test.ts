@@ -18,6 +18,14 @@ test('bay sill expands a south wall inward (into the room) by the full depth', (
   assert.ok(Math.abs(box.minZ - 8.7) < 1e-6 && Math.abs(box.maxZ - 9.8) < 1e-6, JSON.stringify(box));
 });
 
+test('bay sill along clips a high window to its clear width, leaving the wall pier outside', () => {
+  const refs = [{ wallId: 'north', rooms: ['r'], segments: [{ wallId: 'north', rooms: ['r'], x1: 0, z1: 0, x2: 3.585, z2: 0 }] }];
+  const geometry = buildBaySillGeometry(refs, [room('r', 1.7925, 2, 3.585, 4)], 1.1, undefined, [0, 2.575]);
+  const box = baySillBbox(geometry);
+  assert.ok(Math.abs(box.minX - 0) < 1e-6 && Math.abs(box.maxX - 2.575) < 1e-6, JSON.stringify(box));
+  assert.ok(Math.abs(box.minZ - 0) < 1e-6 && Math.abs(box.maxZ - 1.1) < 1e-6, JSON.stringify(box));
+});
+
 test('bay sill expands north/east/west walls inward by the full depth', () => {
   const cases = [
     { id: 'north', segment: { x1: 0, z1: 0, x2: 4, z2: 0 }, r: room('r', 2, 2, 4, 4), expected: { minX: 0, maxX: 4, minZ: 0, maxZ: 1.1 } },
@@ -103,7 +111,7 @@ test('master bedroom west bays form one continuous front edge across lower/mid/u
   for (const id of ids) {
     const element = merged.find((e) => e.type === 'bay_sill' && e.id === id);
     assert.ok(element, `${id} 必须存在`);
-    const geometry = buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path);
+    const geometry = buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path, element.along);
     if (previousEnd) {
       const gap = Math.hypot(geometry.frontPath[0].x - previousEnd.x, geometry.frontPath[0].z - previousEnd.z);
       assert.ok(gap < 1e-6, `${id} 前缘起点必须接上上一段终点，实际差 ${gap}`);

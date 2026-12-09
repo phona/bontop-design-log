@@ -101,6 +101,7 @@ vertices:
   - { id: v_sw, x: 0.1804, z: 9.61, radius: 0.535 }  # 参照 X=-180 Z=10735；主卧西玻璃 g_west 南端 ∩ 南玻璃弦交点（参照多边形用弦收口，不建圆角弧；旧 v_sw (0,9.80) r=0.45 作废）
   - { id: v_330_855, x: 0.6905, z: -0.27 }  # 参照 X=330 Z=855
   - { id: v_350_10735, x: 0.7105, z: 9.61 }  # 参照 X=350 Z=10735
+  - { id: v_2415_735, x: 2.7755, z: -0.39 }  # 参照 X=2415 Z=735；主卫东墙北端返回至北玻璃外皮
   - { id: v_bath_ne, x: 2.7755, z: -0.27 }  # 参照 X=2415 Z=855
   - { id: v_mbath_north_e, x: 2.7755, z: -0.16 }  # 参照 X=2415 Z=965
   - { id: v_mbath_se, x: 2.7755, z: 2.6025 }  # 参照 Z=3727.5；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.0025 作废）
@@ -125,6 +126,7 @@ vertices:
   - { id: v_step_t, x: 7.3129, z: 8.215 }  # 参照 X=6952.5 Z=9340
   - { id: v_6952.5_10735, x: 7.3129, z: 9.61 }  # 参照 X=6952.5 Z=10735
   - { id: v_6952.5_10805, x: 7.3129, z: 9.68 }  # 参照 X=6952.5 Z=10805
+  - { id: v_6952.5_10925, x: 7.3129, z: 9.80 }  # 参照 X=6952.5 Z=10925；厚墙端部返回至南玻璃外皮
   - { id: v_7040_m260, x: 7.4005, z: -1.385 }  # 参照 X=7040 Z=-260
   - { id: v_kit_w, x: 7.4005, z: -1.315 }  # 参照 X=7040 Z=-190
   - { id: v_vrv_se, x: 7.4005, z: -0.245 }  # 参照 X=7040 Z=880
@@ -426,9 +428,10 @@ walls:
     from: v_kit_w
     to: v_ent_nw
     height: 2.91
-    suppressed:
-      reason: "厨房北窗带 g_north_kitchen（参照 glass Z=-190，厚 380，CW2575，内脸 Z=0），由 kitchen_north_curtain 接管"
-      replacement: kitchen_north_curtain
+    openings:
+      # 2026-12-06 提取纠错：厨房北墙不是通高幕墙，而是 CW2575 高窗；窗台 2201、窗高约 700。
+      # 窗从西端 X=7040 起，东侧保留 X=9615..10625 共 1010mm 实体墙墩。
+      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.2875, width: 2.575, height: 0.70, sill: 2.201, room: kitchen }
   - id: w_plat_north_outer_west
     thickness: 0.240   # 参照 g_north_platform 厚 240mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 g_north_platform Z=-260
@@ -638,9 +641,18 @@ walls:
           reason: "客餐厅墙面涂装（w_st_east，书房侧另有一段见下）"
         - id: paint_study_w_st_east_thick
           room: study
-          along: [0, 1.395]   # 整段（厚段，新 id）（旧墙 w_st_east along [0,4.25]）
+          along: [0, 1.395]   # 整段（厚段，新 id；旧 w_st_east 南延部分）（旧墙 w_st_east along [0,4.25]）
           height: 2.8
           reason: "书房墙面涂装（w_st_east，客餐厅侧另有一段见上）"
+  # 2026-12-06 量房提取纠错：原参照把厚墙 span 截在玻璃中线 Z=10735；
+  # 量房 PDF/DWG 实际西脸到 Z=10925（南玻璃外皮）、东脸到 Z=10685（内脸）。
+  # 保留原墙到 10735 以维持房间边界与涂装沿位，另建 190mm 返回墙补齐玻璃端部。
+  - id: w_st_east_thick_return
+    thickness: 0.325
+    line_datum: centerline
+    from: v_6952.5_10735
+    to: v_6952.5_10925
+    height: 2.909   # 与宿主厚墙同高，避免玻璃交接处出现 89mm 台阶
   - id: w_st_north
     thickness: 0.120   # 参照 w_st_north 厚 120mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_st_north Z=6635
@@ -669,6 +681,17 @@ walls:
     from: v_be_s_w
     to: v_13110_10805
     height: 2.82
+  # 2026-12-06 量房提取纠错：原参照把主卫东墙北端截在北玻璃中线 Z=855；
+  # 量房 PDF 实际墙端返回至北玻璃外皮 Z=735，少记 120mm。
+  # 保留原墙从 855 起以维持房间边界与饰面沿位，另建返回墙补齐玻璃端部。
+  - id: w_mbath_east_return
+    thickness: 0.250
+    line_datum: centerline
+    from: v_2415_735
+    to: v_bath_ne
+    height: 2.905
+    structure: shear
+    structure_status: inferred
   - id: w_mbath_east
     thickness: 0.250   # 参照 w_mbath_east 厚 250mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_mbath_east X=2415

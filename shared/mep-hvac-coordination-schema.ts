@@ -4,10 +4,12 @@ import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPo
 import { resolvePointPlacementInWalls, resolvePointHeight, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
 import { outdoorConnectionPlan } from './hvac-outdoor.js';
+import { BLOCKER_KINDS, BLOCKER_OWNERS } from './element-blockers.js';
+import type { BlockerKind, BlockerOwner } from './types.js';
 
 export const MepLayerSchema = z.enum([
   'strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant',
-  'condensate', 'supply_air', 'return_air', 'kitchen_exhaust',
+  'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue',
 ]);
 export type MepLayer = z.infer<typeof MepLayerSchema>;
 export const MepStatusSchema = z.enum(['confirmed', 'inferred', 'pending']);
@@ -399,6 +401,42 @@ export const MepRouteSupportSchema = z.object({
 }).strict();
 export type MepRouteSupport = z.infer<typeof MepRouteSupportSchema>;
 
+/** MEP 孔位登记沿用全仓 blocker 枚举，但不在浏览器 schema 引入 project-render-facts 的 Node 依赖。 */
+const MepAlterationBlockerSchema = z.object({
+  kind: z.custom<BlockerKind>((value) => typeof value === 'string' && BLOCKER_KINDS.includes(value as BlockerKind)),
+  owner: z.array(z.custom<BlockerOwner>((value) => typeof value === 'string' && BLOCKER_OWNERS.includes(value as BlockerOwner))).min(1),
+  trigger: z.string().trim().min(1),
+  reverses_if: z.string().trim().min(1),
+  rationale: z.string().trim().min(1),
+}).strict();
+
+/**
+ * 实体穿墙孔/拆改孔的唯一登记。平面位置由 route_id 的路线与 wall 的唯一交点派生，
+ * 不在这里重复写 x/z；hole_diameter 是墙体开孔直径，不是管线外径。
+ */
+export const MepAlterationPenetrationSchema = z.object({
+  id: z.string().min(1),
+  route_id: z.string().min(1),
+  wall: z.string().min(1),
+  height: z.number().finite(),
+  hole_diameter: DimensionSchema,
+  service: z.enum(['flue', 'gas', 'water_hot', 'water_mixed', 'water_return']),
+  label: z.string().min(1),
+  status: MepStatusSchema,
+  source_status: MepSourceStatusSchema.default('proposed'),
+  construction_status: MepStatusSchema.default('pending'),
+  serves_routes: z.array(z.string().min(1)).default([]),
+  seal: z.string().min(1),
+  repair: z.string().min(1),
+  blocker: MepAlterationBlockerSchema.optional(),
+  note: z.string().min(1),
+}).strict().superRefine((hole, ctx) => {
+  if (hole.status === 'pending' && !hole.blocker) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `MEP alteration penetration ${hole.id} status=pending 必须声明 blocker`, path: ['blocker'] });
+  }
+});
+export type MepAlterationPenetration = z.infer<typeof MepAlterationPenetrationSchema>;
+
 export const MepRouteSchema = z.object({
   id: z.string().min(1), layer: MepLayerSchema, status: MepStatusSchema,
   source_status: MepSourceStatusSchema.default('preliminary'),
@@ -467,6 +505,7 @@ export const MepCoordinationSchema = z.object({
   // so a missing layer fails at load time instead of crashing the renderer later.
   layers: z.record(MepLayerSchema, z.object({ label: z.string(), color: z.string(), height: z.number().finite() }).strict()),
   routes: z.array(MepRouteSchema),
+  alteration_penetrations: z.array(MepAlterationPenetrationSchema).default([]),
   junctions: z.array(MepJunctionSchema).default([]),
   shafts: z.array(MepShaftSchema).default([]),
   axes: z.array(MepAxisSchema).default([]),
@@ -1191,6 +1230,25 @@ export function validateMepCoordination(config: MepCoordination, sources: MepEnd
   }
 
   const routesById = new Map(config.routes.map((route) => [route.id, route]));
+  const alterationIds = new Set<string>();
+  for (const hole of config.alteration_penetrations ?? []) {
+    if (alterationIds.has(hole.id)) throw new Error(`Duplicate MEP alteration penetration id: ${hole.id}`);
+    if (routeIds.has(hole.id) || ids.has(hole.id)) throw new Error(`MEP alteration penetration id collides with route or endpoint: ${hole.id}`);
+    alterationIds.add(hole.id);
+    const route = routesById.get(hole.route_id);
+    if (!route) throw new Error(`MEP alteration penetration ${hole.id} references unknown route: ${hole.route_id}`);
+    for (const served of hole.serves_routes) {
+      if (!routeIds.has(served)) throw new Error(`MEP alteration penetration ${hole.id} references unknown served route: ${served}`);
+    }
+    const declarations = Array.isArray(route.penetration) ? route.penetration : [];
+    if (!declarations.some((entry) => typeof entry === 'object' && entry !== null && (entry as { wall?: unknown }).wall === hole.wall)) {
+      throw new Error(`MEP alteration penetration ${hole.id} canonical route ${route.id} 未声明穿墙 ${hole.wall}`);
+    }
+    if (route.diameter !== undefined && hole.hole_diameter < route.diameter) {
+      throw new Error(`MEP alteration penetration ${hole.id} 孔径小于管线直径`);
+    }
+  }
+
   for (const junction of config.junctions) {
     if (routeIds.has(junction.id)) throw new Error(`MEP junction id collides with route id: ${junction.id}`);
     const sourceKind = sourceKinds.get(junction.id);

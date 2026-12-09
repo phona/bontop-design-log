@@ -1460,7 +1460,7 @@ function addSillTileBand(
   }
   // bay_sill 的 wallRefs 段自带坐标（服务端 mergeSceneElements 已解析，含被 suppress 的玻璃幕墙），
   // 优先直用；仅裸 walls/wall 引用（未走 merge 的路径）才回退到墙表查找。
-  const polyline: WallSegment[] = bay.wallRefs?.length
+  const sourcePolyline: WallSegment[] = bay.wallRefs?.length
     ? bay.wallRefs.flatMap((ref) => ref.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })))
     : targetWallIds.flatMap((wallId) => {
         const wall = walls.find((candidate) => candidate.id === wallId);
@@ -1472,6 +1472,14 @@ function addSillTileBand(
           ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
           : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
       });
+  const sourceLength = polylineLength(sourcePolyline);
+  if (bay.along && (Math.min(...bay.along) < -1e-9 || Math.max(...bay.along) > sourceLength + 1e-9)) {
+    report.unsupported.push(`${id}: bay_sill ${bay.id} along [${bay.along}] outside host wall length ${sourceLength.toFixed(3)}`);
+    return;
+  }
+  const polyline: WallSegment[] = bay.along
+    ? clipAlongSpan(sourcePolyline, bay.along[0], bay.along[1]).map(({ a, b }) => ({ x1: a.x, z1: a.z, x2: b.x, z2: b.z }))
+    : sourcePolyline;
   // along 插值与总长：与 wall_region / paint_region 分支及 DXF 导出共用
   // shared/wall-segments.ts 的单一实现（原 inline 第五份 pointAt 副本，
   // 2026-11-07 issue #98 第三阶段 S2 删除）。
@@ -1520,7 +1528,7 @@ function addSillTileBand(
     return;
   }
   const geometry = bay.wallRefs?.length
-    ? buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path)
+    ? buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path, bay.along)
     : undefined;
   const writeMeta = (mesh: THREE.Mesh, kind: 'sill-front' | 'sill-top' | 'sill-underside', bottom: number, part = 0, parts = 1) => {
     // DEC-2026-10-09-P14：弧墙上沿折线逐段出网，objectId 必须唯一（parts>1 时加 :sN 后缀），
@@ -1595,7 +1603,7 @@ function addSillTileBand(
       report.unsupported.push(`${id}: sill_region face=underside 需要 target 带 resolved wallRefs`);
       return;
     }
-    const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
+    const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path, bay.along);
     const shape = new THREE.Shape();
     shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);
     for (const point of geometry.outline.slice(1)) shape.lineTo(point.x, point.z);
@@ -1650,7 +1658,7 @@ function addSillPaintBand(
     report.unsupported.push(`${id}: paint_sill_region requires bay_sill ${bay.id} with resolved wallRefs and room ${band.room}`);
     return;
   }
-  const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path);
+  const geometry = buildBaySillGeometry(bay.wallRefs, rooms, bay.depth, bay.front_path, bay.along);
   // element 由宿主构件给出（S4 前是声明的 element: 引用，现在声明就住在构件里）——
   // dedupeAdjacentBayCaps 靠它把「自己」从相邻构件表里排除。
   const scope = computePaintSillScope({ ...band, element: bay.id }, geometry, bay, room, ceilingZones, walls);
@@ -1738,7 +1746,7 @@ function addOverlayElement(root: THREE.Group, element: Exclude<SceneElement, { t
     case 'bay_sill': {
       if (element.points.length < 2) return;
       const geometry = element.wallRefs
-        ? buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path)
+        ? buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path, element.along)
         : { outline: element.points, segments: [] };
       const shape = new THREE.Shape();
       shape.moveTo(geometry.outline[0].x, geometry.outline[0].z);

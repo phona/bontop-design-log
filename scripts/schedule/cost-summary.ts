@@ -983,6 +983,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
     // 穿墙孔数按派生交点计（issue #98 第五阶段 S3）：与 takeoff:mep 同一条装配路径。
     penetrationWalls: costCatalog.getWalls(),
     plumbingHeights: costPlumbingHeights.heights,
+    alterationPenetrations: coordination.alteration_penetrations.length,
   });
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { project?: { usable_area?: number } };
   const areaSqm = house.project?.usable_area;
@@ -1815,6 +1816,15 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       grade: '未定价',
       coversItems: ['COST-090-01', 'COST-090-02', 'COST-090-03', 'COST-090-04', 'QR-2026-10-03-11', 'QR-2026-10-03-12'],
       derivation: '量已声明：室内门 4 樘 + 卫生间门 2 樘 + 厨房联动玻璃推拉门 1 组（COST-090-01/02/03，quote_pending），门洞修正待复尺；门扇价格待询价（计算器 door_count 未接通家具清单、当前为 0，不构成价格）',
+    },
+    {
+      id: 'unpriced-waterheater-penetrations',
+      name: '热水器穿墙开孔、套管与修补',
+      packageIds: ['PKG-020'],
+      amountCny: null,
+      grade: '未定价',
+      coversItems: ['COST-020-05'],
+      derivation: '量已声明：厨房西墙 5 个物理孔（排烟/热水/阳台供水/回水/燃气），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
     },
     {
       id: 'unpriced-switch-panels',

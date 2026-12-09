@@ -44,9 +44,10 @@
  *           A-WFIN-TILE / A-WFIN-PAINT / A-SKIRT / F-FLOOR / C-CEIL
  *     点位：E-POWER / E-SWITCH / E-LIGHT / P-POINTS / M-HVAC
  *     正式管线：M-ROUTE-E 强电 / -W 弱电 / -S 给水 / -D 排水（虚线）/ -C 冷凝水（虚线）/ -R 冷媒 /
- *           -SA 送风 / -RA 回风 / -EX 排油烟
- *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA / -EX
+ *           -SA 送风 / -RA 回风 / -EX 排油烟 / -G 燃气 / -F 热水器排烟
+ *     候选管线：M-CAND-E / -W / -S / -D（虚线）/ -C（虚线）/ -R / -SA / -RA / -EX / -G / -F
  *     设备点：M-ROUTE（正式 anchor/terminal/junction）/ M-CAND（候选设备点）——只放设备点，不放路线本体
+ *     拆改孔：alteration_penetrations 按 canonical route 的专业图层画圆 + 孔径/标高，候选孔随 M-CAND 隔离
  *     说明：D-NOTES（交付限制）/ D-LEGEND（图名 + 图例，左上角 D-NOTES 之上、紧贴；
  *           2026-11-30 验收裁定：任务书「D-NOTES 下面」与图面几何冲突，改回之上）
  *   专业不在表里 → errors 点名路线 id，不归默认层（routeLayerName 抛错）。
@@ -57,6 +58,8 @@
  *   整条路线都竖直时照旧画半径 100 圆。
  * - 墙按自己的 thickness / line_datum（wallFaces 单一解算）画双面线，洞口断开复用
  *   splitSegmentByOpenings，封头横跨墙厚；wall_run / 剪力墙 / 待拆墙同口径；suppressed 墙不画。
+ * - 幕墙（curtain_run）按宿主墙声明 thickness 画 A-GLAZING 双面线 + 端封头（2026-12-06 B4）；
+ *   连续 run 的 parts 逐段带厚度，只在整体两端封头；无宿主墙的抽象夹具沿用 120mm 符号带。
  * - 重力管流向箭头：只对排水/冷凝水里 method 以 gravity_ 开头的路线画，方向 = 解算器点序
  *   from → to；泵排 / 未明示的不画——不猜。
  */
@@ -76,6 +79,7 @@ import { centerOffsetVector, wallFaces, wallSegmentAxis } from '../wall-faces.js
 import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-indexes.js';
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
 import { DxfWriter } from './dxf-writer.js';
+import { deriveMepPenetrationPoint } from '../mep-hvac-lint.js';
 
 /** local 米（Y-up，+z 南）→ 图纸毫米（北朝上）。全仓唯一换算点。 */
 export function toDxf(localX: number, localZ: number): [number, number] {
@@ -127,6 +131,8 @@ export const ROUTE_DISCIPLINES = {
   supply_air: { suffix: 'SA', color: 2, linetype: 'CONTINUOUS', name: '送风' },
   return_air: { suffix: 'RA', color: 42, linetype: 'CONTINUOUS', name: '回风' },
   kitchen_exhaust: { suffix: 'EX', color: 6, linetype: 'CONTINUOUS', name: '排油烟' },
+  gas: { suffix: 'G', color: 2, linetype: 'DASHED', name: '燃气' },
+  flue: { suffix: 'F', color: 30, linetype: 'DASHED', name: '热水器排烟' },
 } as const satisfies Record<string, { suffix: string; color: number; linetype: 'CONTINUOUS' | 'DASHED'; name: string }>;
 
 export type RouteDiscipline = keyof typeof ROUTE_DISCIPLINES;
@@ -910,12 +916,65 @@ function emitArcAwarePolyline(writer: DxfWriter, layer: string, points: Readonly
   }
 }
 
+/**
+ * 幕墙带按宿主墙声明厚度画双面线 + 两端封头（B4）：curtain_run 的 thickness 由
+ * mergeSceneElements 从宿主墙透传；连续 run 的 parts 逐段带厚度。无宿主墙的抽象夹具
+ * 沿用 120mm 符号厚度。弧线经 centerlineSamples 与 3D/DXF 同口径展开。
+ */
+function emitGlazingBand(writer: DxfWriter, layer: string, points: ReadonlyArray<{ x: number; z: number; radius?: number }>, closed: boolean, thicknessMm: number, capStart: boolean, capEnd: boolean): void {
+  if (points.length < 2 || !(thicknessMm > 0)) return;
+  const samples = centerlineSamples(points as never, closed);
+  const pts = samples.map((sample) => toDxf(sample.x, sample.z));
+  if (pts.length < 2) return;
+  const half = thicknessMm / 2;
+  const normals: Array<[number, number]> = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const length = Math.hypot(bx - ax, by - ay);
+    if (length < 1e-9) continue;
+    const nx = -(by - ay) / length;
+    const ny = (bx - ax) / length;
+    normals.push([nx, ny]);
+    writer.addLine(layer, ax + nx * half, ay + ny * half, bx + nx * half, by + ny * half);
+    writer.addLine(layer, ax - nx * half, ay - ny * half, bx - nx * half, by - ny * half);
+  }
+  if (normals.length > 0 && capStart) {
+    const [ax, ay] = pts[0];
+    const [nx, ny] = normals[0];
+    writer.addLine(layer, ax + nx * half, ay + ny * half, ax - nx * half, ay - ny * half);
+  }
+  if (normals.length > 0 && capEnd) {
+    const [bx, by] = pts[pts.length - 1];
+    const [nx, ny] = normals[normals.length - 1];
+    writer.addLine(layer, bx + nx * half, by + ny * half, bx - nx * half, by - ny * half);
+  }
+  for (const point of points) {
+    if ((point.radius ?? 0) > 0) {
+      const [x, y] = toDxf(point.x, point.z);
+      writer.addText(layer, x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, `R${Math.round(point.radius! * 1000)}`);
+    }
+  }
+}
+
 function emitGlazingAndDoors(writer: DxfWriter, elements: SceneElement[], warnings: string[], errors: string[], walls: Iterable<MultiPanelSlidingDoorWall>): void {
   const wallList = [...walls];
   for (const element of elements) {
-    if (element.type === 'curtain_run' || element.type === 'railing_run' || element.type === 'shower_screen' || element.type === 'frosted_privacy') {
-      const closed = element.type === 'curtain_run' ? (element.closed ?? false) : false;
-      emitArcAwarePolyline(writer, DXF_LAYERS.GLAZING[0], element.points, closed);
+    if (element.type === 'curtain_run') {
+      const closed = element.closed ?? false;
+      const fallbackThicknessMm = 120; // 无宿主墙的抽象夹具：沿用平面图 120mm 符号厚度
+      if (element.parts?.length) {
+        for (let index = 0; index < element.parts.length; index++) {
+          const part = element.parts[index];
+          emitGlazingBand(writer, DXF_LAYERS.GLAZING[0], part.points, false, (part.thickness ?? element.thickness ?? fallbackThicknessMm / 1000) * 1000, index === 0, index === element.parts.length - 1);
+        }
+      } else {
+        emitGlazingBand(writer, DXF_LAYERS.GLAZING[0], element.points, closed, (element.thickness ?? fallbackThicknessMm / 1000) * 1000, !closed, !closed);
+      }
+      const [x, y] = toDxf(element.points[0].x, element.points[0].z);
+      writer.addText(DXF_LAYERS.GLAZING[0], x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, element.id);
+    } else if (element.type === 'railing_run' || element.type === 'shower_screen' || element.type === 'frosted_privacy') {
+      emitArcAwarePolyline(writer, DXF_LAYERS.GLAZING[0], element.points, false);
       const [x, y] = toDxf(element.points[0].x, element.points[0].z);
       writer.addText(DXF_LAYERS.GLAZING[0], x, y + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM, element.id);
     } else if (element.type === 'sliding_door_run' || element.type === 'pocket_door_run') {
@@ -1465,6 +1524,39 @@ function emitSupportStations(
   });
 }
 
+/** 把显式登记的实体拆改孔画到其 canonical route 的同一专业图层。 */
+function emitAlterationPenetrationsForRoute(options: {
+  writer: DxfWriter;
+  textLayout: TextLayout;
+  layer: string;
+  coordination: MepCoordination;
+  sources: MepEndpointSources;
+  routeId: string;
+  points: Array<{ x: number; y?: number; z: number }>;
+  errors: string[];
+}): void {
+  const { writer, textLayout, layer, coordination, sources, routeId, points, errors } = options;
+  for (const hole of coordination.alteration_penetrations ?? []) {
+    if (hole.route_id !== routeId) continue;
+    const wall = sources.pointWalls?.get(hole.wall);
+    if (!wall || wall.segments.length === 0) {
+      errors.push(`mep alteration ${hole.id}: wall ${hole.wall} 无几何，未导出孔位——修复声明后重导`);
+      continue;
+    }
+    const first = wall.segments[0];
+    const derived = deriveMepPenetrationPoint(points, { x1: first.x1, z1: first.z1, x2: first.x2, z2: first.z2, segments: [...wall.segments] });
+    if (!('point' in derived)) {
+      errors.push(`mep alteration ${hole.id}: 无法派生唯一穿墙点，未导出孔位——修复声明后重导`);
+      continue;
+    }
+    const [x, y] = toDxf(derived.point.x, derived.point.z);
+    const radius = hole.hole_diameter * 1000 / 2;
+    writer.addCircle(layer, x, y, radius);
+    const text = `${hole.id} φ${Math.round(hole.hole_diameter * 1000)} H${hole.height.toFixed(2)}`;
+    textLayout.placeLabel(writer, layer, text, x + radius, y + radius, SUPPORT_TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
+  }
+}
+
 function emitMep(
   writer: DxfWriter,
   coordination: MepCoordination,
@@ -1522,6 +1614,7 @@ function emitMep(
     const routeText = `${resolved.route.id} ${specText}${elevText}`;
     emitRouteGeometry(writer, textLayout, layerName, points, routeText, gravityArrow(resolved));
     emitSupportStations(writer, textLayout, layerName, resolved.route, points);
+    emitAlterationPenetrationsForRoute({ writer, textLayout, layer: layerName, coordination, sources, routeId: resolved.route.id, points, errors });
   }
   // junction 随关联路线隔离（codex 二审 major）：汇流节点的 inlet/outlet 路线任一是候选，
   // 节点就跟去 M-CAND——否则关掉候选层会留下看似可放线的孤立正式节点。

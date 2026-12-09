@@ -1436,6 +1436,33 @@ test('kitchen countertop cutouts preserve the outer slab and rotate with the fur
   assert.ok(rotatedPieces.every((mesh) => mesh.userData.surface === 'countertop' && mesh.userData.materialRole === 'countertop' && typeof mesh.userData.part === 'string'));
 });
 
+test('kitchen north high window and bay tile meshes stop at CW2575, leaving the east wall pier', () => {
+  const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+  const elements = mergeSceneElements(layout.walls, parseOverlayFiles());
+  const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
+    pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as any, });
+  result.scene.updateMatrixWorld(true);
+  const matches: THREE.Object3D[] = [];
+  result.scene.traverse((object) => {
+    const id = object.userData?.objectId;
+    if (id === 'win_kitchen_north' || id === 'kitchen_north_bay' || id === 'silltile_kitchen_north_bay_front' || id === 'silltile_kitchen_north_bay_underside') matches.push(object);
+  });
+  const glass = matches.find((object) => object.userData.windowPart === 'glass');
+  assert.ok(glass, 'CW2575 高窗玻璃必须在场');
+  const glassBox = new THREE.Box3().setFromObject(glass);
+  assert.ok(Math.abs(glassBox.min.x - 7.4405) < 1e-6 && Math.abs(glassBox.max.x - 9.9355) < 1e-6);
+  assert.ok(Math.abs(glassBox.min.y - 2.241) < 1e-6 && Math.abs(glassBox.max.y - 2.861) < 1e-6);
+  for (const id of ['kitchen_north_bay', 'silltile_kitchen_north_bay_front', 'silltile_kitchen_north_bay_underside']) {
+    const object = matches.find((candidate) => candidate.userData.objectId === id);
+    assert.ok(object, `${id} 必须在场`);
+    const box = new THREE.Box3().setFromObject(object);
+    assert.ok(Math.abs(box.min.x - 7.4005) < 1e-6 && Math.abs(box.max.x - 9.9755) < 1e-6, `${id} 不得覆盖东侧墙墩`);
+  }
+  const front = matches.find((object) => object.userData.objectId === 'silltile_kitchen_north_bay_front');
+  assert.deepEqual(front?.userData.along, [0, 2.575]);
+});
+
 test('kitchen countertop bridge is countertop-only and closes the dishwasher gap', () => {
   const result = buildScene({
     rooms: [],

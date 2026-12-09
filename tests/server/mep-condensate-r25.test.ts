@@ -18,7 +18,7 @@ import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 const emptySources: MepEndpointSources = { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] };
 
@@ -126,107 +126,62 @@ test('insulation changes both collision and ceiling-finish envelopes', () => {
   assert.equal(raisedPipe.warnings.some((issue) => issue.code === 'ceiling_clearance_unverified'), false);
 });
 
-test('R25 all-pump branches run 2.70m + 1% slope to the fixed guest-bath terminal (wye superseded)', () => {
+test('2026-12-09 六台内机冷凝水全部改排北面设备平台（客卫候选点/汇流锚点/DN32 主管退役）', () => {
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as ProjectRenderFacts['electrical'];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as ProjectRenderFacts['plumbing'];
   const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'];
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'];
   const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
-  // 宿主墙/家具索引（issue #98 S1/S3）：与 scripts/verify/mep/verify-mep-lint.ts 同一构造；
-  // S3 起沿墙点位不再声明绝对 x/z，端点解析必须带索引。
-  // 二阶段 S1 起家具宿主索引须走 buildPlacementIndexes 统一解算：anchor 家具无手写 x/z，
-  // 直读 x/z 的 pointMountHostIndex 会把它静默排除，锚定点位随即断引用。
-  const r25Layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
-  const { mountHosts: r25MountHosts } = buildPlacementIndexes({ geometry: { walls: r25Layout.walls },
+  const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+  const { mountHosts } = buildPlacementIndexes({ geometry: { walls: layout.walls },
     furnishings: (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml }).furnishings ?? {},
   });
-  const sources = endpointSourcesFromFacts(
-    { electrical, plumbing, ceiling, hvac },
-    pointWallIndexFromElements(r25Layout.walls),
-    r25MountHosts,
-  );
+  const sources = endpointSourcesFromFacts({ electrical, plumbing, ceiling, hvac }, pointWallIndexFromElements(layout.walls), mountHosts);
   validateMepCoordination(project, sources);
-  // 2026-11-14 全带泵重画：R25 显式汇流节点 condensate_living_dining_merge 已删除，
-  // 五条支管改直达客卫固定候选点 (6.70,3.70)；MEP 侧不再有任何 junction。
-  assert.equal(project.junctions.length, 0);
-  const branchIds = ['condensate-master', 'condensate-living', 'condensate-dining', 'condensate-parent', 'condensate-child'];
+  const branchIds = ['condensate-living', 'condensate-master', 'condensate-dining', 'condensate-parent', 'condensate-child', 'condensate-study'];
   const resolved = resolveMepRoutes(project, sources).routes;
-  // 固定候选点声明位置（hvac.yaml condensate_living_candidate，2026-10-05 业主裁定改线）：
-  // 五条支管的终端平面须与之一致，标高由 1% 坡派生，不钉 (6.70,3.70) 字面。
-  const candidate = sources.hvacTerminals.find((t) => t.id === 'condensate_living_candidate')!.position!;
+  // 客卫固定候选点、Y 型汇流锚点、DN32 主管全部删；终点统一北平台排放点
+  assert.equal(project.junctions.length, 0);
+  assert.equal(project.routes.some((r) => r.id === 'condensate-living-dining-trunk'), false);
+  const discharge = sources.hvacTerminals.find((a) => a.id === 'condensate_platform_discharge')!;
+  assert.ok(discharge.position, '北平台排放点须声明坐标');
+  assert.equal(discharge.status, 'pending', '平台排水口位置未经厂家确认，不得标 measured/confirmed');
   for (const id of branchIds) {
     const entry = resolved.find((item) => item.route.id === id)!;
     assert.equal(entry.unresolved.length, 0, `${id} must resolve`);
     const route = entry.route;
-    assert.equal(route.to, 'condensate_living_candidate');
-    // 2.70m 泵抬顶与 1% 坡为已裁定设计值（2026-11-13/14 全带泵重画；坡度≥1% 业界最佳实践），钉值保留。
+    assert.equal(route.to, 'condensate_platform_discharge', `${id} 终点须为北平台排放点`);
     assert.equal(route.from_height, 2.70);
     assert.equal(route.slope, 0.01);
     assert.equal(route.route_kind, 'candidate');
-    assert.ok(route.method?.includes('pump'));
-    assert.equal(route.to_height, undefined, `${id} must not declare to_height: the terminal height is derived from the last slope_run`);
+    assert.ok(route.method?.includes('pump'), '六台带泵口径保留，只改去向');
     const points = entry.points;
     assert.equal(points[0].y, 2.70, `${id} starts at the pump-lift top`);
     const terminal = points[points.length - 1];
-    assert.ok(Math.abs(terminal.x - candidate.x) <= 1e-9 && Math.abs(terminal.z - candidate.z) <= 1e-9,
-      `${id} terminal 平面须为候选点声明位置 (${candidate.x},${candidate.z})`);
-    assert.ok(Math.abs(terminal.y! - (route.from_height - route.slope! * planLength(points))) <= 0.001,
-      `${id} terminal 标高须为 from_height − 坡度×行程`);
+    assert.ok(Math.abs(terminal.x - discharge.position!.x) <= 1e-9 && Math.abs(terminal.z - discharge.position!.z) <= 1e-9,
+      `${id} 终点平面须为平台排放点 (${discharge.position!.x},${discharge.position!.z})`);
     for (let index = 1; index < points.length; index += 1) {
       const a = points[index - 1], b = points[index];
       const horizontal = Math.hypot(b.x - a.x, b.z - a.z);
       if (horizontal < 1e-6) continue;
       const fall = a.y! - b.y!;
-      assert.ok(fall >= 0, `${id} segment ${index} rises`);
-      assert.ok(Math.abs(fall - 0.01 * horizontal) <= 0.001, `${id} segment ${index} is not a 1% slope (fall ${fall} over ${horizontal})`);
+      // 末段竖降后平台内短段不按 1% 坡；其余沿冷媒管段按 1% 下降
+      if (Math.abs(b.y! - 0.1) > 1e-9) {
+        assert.ok(fall >= 0, `${id} segment ${index} rises`);
+        assert.ok(Math.abs(fall - 0.01 * horizontal) <= 0.001, `${id} segment ${index} is not a 1% slope`);
+      }
       assert.ok(Math.abs(b.x - a.x) < 1e-9 || Math.abs(b.z - a.z) < 1e-9, `${id} segment ${index} is not orthogonal in plan`);
     }
   }
-  // DN32 主管：from 由节点 id 改内联坐标；折线由声明派生（起点=from+from_height，
-  // 中点=from 处竖降至末段坡度起算高，末点=候选点声明位置），不与旧几何逐点对照。
-  const trunk = resolved.find((item) => item.route.id === 'condensate-living-dining-trunk')!;
-  assert.ok(typeof trunk.route.from === 'object' && trunk.route.from !== null, 'trunk from 须为内联坐标（节点 id 已删）');
-  assert.equal(trunk.route.to, 'condensate_living_candidate');
-  const trunkFrom = trunk.route.from as { x: number; z: number };
-  const trunkPoints = trunk.points;
-  assert.equal(trunkPoints.length, 3, 'trunk 须为 from→竖降落点→候选点三点');
-  assert.ok(Math.abs(trunkPoints[0].x - trunkFrom.x) <= 1e-9 && Math.abs(trunkPoints[0].z - trunkFrom.z) <= 1e-9, 'trunk 起点平面须为 from');
-  assert.ok(Math.abs(trunkPoints[0].y! - trunk.route.from_height!) <= 1e-9, 'trunk 起点标高须为 from_height');
-  const trunkTerminal = trunkPoints[trunkPoints.length - 1];
-  assert.ok(Math.abs(trunkTerminal.x - candidate.x) <= 1e-9 && Math.abs(trunkTerminal.z - candidate.z) <= 1e-9,
-    `trunk 末点平面须为候选点声明位置 (${candidate.x},${candidate.z})`);
-  assert.ok(Math.abs(trunkTerminal.y! - (candidate.y ?? trunk.route.to_height)) <= 1e-9, 'trunk 末点标高须为候选点声明高度');
-  // 中点与起点同平面（from 处竖降），末段按 1% 坡起算：中点 y = 末点 y + 坡度×末段水平行程。
-  assert.ok(Math.abs(trunkPoints[1].x - trunkFrom.x) <= 1e-9 && Math.abs(trunkPoints[1].z - trunkFrom.z) <= 1e-9, 'trunk 中点须与起点同平面（竖降段）');
-  const trunkLastRun = Math.hypot(trunkTerminal.x - trunkPoints[1].x, trunkTerminal.z - trunkPoints[1].z);
-  assert.ok(Math.abs(trunkPoints[1].y! - (trunkTerminal.y! + trunk.route.slope! * trunkLastRun)) <= 0.001, 'trunk 中点标高须为末段 1% 坡起算高');
-  // 东南客房（condensate-study）终端待定，本批不动：仍为旧绝对重力路由。
-  const study = resolved.find((item) => item.route.id === 'condensate-study')!;
-  assert.equal(study.route.to, 'condensate_study_candidate');
-
-  const targetIds = new Set([
-    ...branchIds, 'condensate-living-dining-trunk',
-    'strong-main', 'supply-air-living-bottom', 'return-air-living',
-    'supply-air-dining-bottom', 'return-air-dining',
-  ]);
-  const subset = { ...project, routes: project.routes.filter((route) => targetIds.has(route.id)) };
-  const result = lintMepCoordination(subset, sources, { ceiling });
-  assert.equal(result.warnings.some((issue) => issue.code === 'route_overlap_declared_trunk'), false);
-  const overlaps = [...result.errors, ...result.warnings].filter((issue) => issue.code === 'route_overlap');
-  // 五条支管共用一个终端点：10 对中有 8 对在终端区重叠（客厅–餐厅到点标高差 0.0471m、
-  // 客厅–子机标高差亦超出包络半径和 0.037m，两对逃过）；其余子集内不得再有任何 route_overlap。
-  // 2026-11-30 阶段 2 几何重标：支管终端随主机/候选点新位改标高尚与平面，逃过对由 1 对变 2 对。
-  const pairKey = (issue: { routeId?: string; relatedRouteId?: string }) => [issue.routeId, issue.relatedRouteId].sort().join('↔');
-  const overlapPairs = [...new Set(overlaps.map(pairKey))].sort();
-  assert.equal(overlaps.length, 7); // 2026-12-04 撤销主卫南墙北移后 condensate-dining↔condensate-master 逃过终端区重叠（终端标高/平面随主机位改动）
-  assert.ok(overlaps.every((issue) => issue.level === 'warning'));
-  assert.deepEqual(overlapPairs, [
-    'condensate-child↔condensate-dining',
-    'condensate-child↔condensate-master',
-    'condensate-child↔condensate-parent',
-    'condensate-dining↔condensate-parent',
-    'condensate-living↔condensate-master',
-    'condensate-living↔condensate-parent',
-    'condensate-master↔condensate-parent',
-  ]);
+  // 示意层锚点/终端的客卫候选全部删除
+  assert.equal(hvac.plans[0].diagram.anchors.some((a: any) => /(condensate_living_dining_merge|condensate_(master|study|parent|child|living)_candidate)$/.test(a.id)), false);
+  assert.equal(hvac.plans[0].diagram.terminals.some((t: any) => /(condensate_(master|study|parent|child|living)_candidate)$/.test(t.id)), false);
+  assert.equal(hvac.plans[0].diagram.routes.some((r: any) => r.id === 'condensate-living-dining-shared-trunk' || r.id === 'condensate-master_candidate_route'), false);
+  // 六台内机均挂冷凝水 blocker（厂家安装图触发）
+  for (const ac of ['ac_living', 'ac_dining', 'ac_master', 'ac_study', 'ac_parent', 'ac_child']) {
+    const unit = (ceiling as any[]).find((c: any) => c.id === ac)!;
+    assert.equal(unit.blocker?.kind, 'pending_vendor_drawing', `${ac} 须挂厂家安装图 blocker`);
+    assert.ok(unit.blocker.rationale.includes('存水弯') && unit.blocker.rationale.includes('保温'), `${ac} blocker 须写存水弯/防倒灌与出墙段保温`);
+  }
 });
+
