@@ -453,15 +453,20 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-10 半去客厅化：3.2m 蓝灰直排改 2.65m 米白布面细扶手低靠背直排（靠垫顶 0.75m，70–75cm 目标上限），贵妃取消；
-    // 底座 2.57×0.95m、三张 0.80m 坐垫、扶手 ±1.275m、腿 ±1.10m；结构不变（13 件、三坐垫、三靠垫、四腿）。
+    // 底座 2.57×0.95m、三张 0.83m 坐垫（缝 0.02m）、扶手瘦到 0.12m、米白加暖；2026-12-10 客厅再设计：
+    // 加陶土色毯（南端）+ 姜黄抱枕 + 米白抱枕（北端），按软装方案配色，不新增家具 id。结构 16 件。
     type: 'sofa_3seat',
     parts: [
-      { shape: 'rounded_box', size: [2.57, 0.20, 0.95], cornerRadius: 0.035, position: [0, 0.20, 0], color: '#e9e2d5', part: 'base-frame', materialRole: 'upholstery' },
-      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.80, 0.22, 0.77] as [number, number, number], cornerRadius: 0.055, position: [x, 0.40, 0.05] as [number, number, number], color: '#e9e2d5', part: `seat-cushion-${index + 1}`, materialRole: 'upholstery' })),
-      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.80, 0.44, 0.18] as [number, number, number], cornerRadius: 0.045, position: [x, 0.53, -0.385] as [number, number, number], color: '#ded4c3', part: `back-cushion-${index + 1}`, materialRole: 'upholstery' })),
-      { shape: 'rounded_box', size: [0.15, 0.50, 0.95], cornerRadius: 0.06, position: [-1.275, 0.42, 0], color: '#ded4c3', part: 'arm-left', materialRole: 'upholstery' },
-      { shape: 'rounded_box', size: [0.15, 0.50, 0.95], cornerRadius: 0.06, position: [1.275, 0.42, 0], color: '#ded4c3', part: 'arm-right', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [2.57, 0.20, 0.95], cornerRadius: 0.035, position: [0, 0.20, 0], color: '#ece1cd', part: 'base-frame', materialRole: 'upholstery' },
+      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.83, 0.22, 0.77] as [number, number, number], cornerRadius: 0.055, position: [x, 0.40, 0.05] as [number, number, number], color: '#ece1cd', part: `seat-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.83, 0.44, 0.18] as [number, number, number], cornerRadius: 0.045, position: [x, 0.53, -0.385] as [number, number, number], color: '#e2d7c4', part: `back-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      { shape: 'rounded_box', size: [0.12, 0.46, 0.95], cornerRadius: 0.06, position: [-1.27, 0.40, 0], color: '#e2d7c4', part: 'arm-left', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.12, 0.46, 0.95], cornerRadius: 0.06, position: [1.27, 0.40, 0], color: '#e2d7c4', part: 'arm-right', materialRole: 'upholstery' },
       ...[-1.10, 1.10].flatMap((x) => [-0.33, 0.33].map((z, index) => ({ shape: 'frustum' as const, size: [0.013, 0.12, 0.020] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#444444', metalness: 0.8, roughness: 0.4, part: `leg-${x < 0 ? 'left' : 'right'}-${index + 1}`, materialRole: 'hardware' }))),
+      // 陶土色毯：南端（局部 +x）坐垫上，平铺不垂地；姜黄抱枕在外、米白抱枕在内，倚北端靠垫。
+      { shape: 'rounded_box', size: [0.80, 0.03, 0.68], cornerRadius: 0.015, position: [0.85, 0.525, 0.03], color: '#b06a4a', part: 'throw-terracotta', materialRole: 'fabric' },
+      { shape: 'rounded_box', size: [0.42, 0.15, 0.40], cornerRadius: 0.05, position: [-0.85, 0.58, -0.26], rotation: [-0.28, 0, 0.06], color: '#c98f3d', part: 'cushion-ochre', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.42, 0.15, 0.40], cornerRadius: 0.05, position: [-0.32, 0.58, -0.26], rotation: [-0.28, 0, -0.04], color: '#f0e8d8', part: 'cushion-cream', materialRole: 'upholstery' },
     ],
   },
   {
@@ -890,10 +895,50 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-10 半去客厅化：只留一只 Ø0.50m 可移小圆边几，中间地面空、铺地毯；
     // 与旧 Ø0.70 圆几同配方结构（圆角台面 + 锥形底座），按 0.50m 缩比。
     // 2026-12-10 软装换款：台面改深胡桃木面（与沙发后低斗柜同色系）。
+    // 2026-12-10 客厅再设计：实心黑锥底座（像个黑鼓）改三条细腿 + 中心细柱 + Ø0.30m 薄圆底盘。
+    // 2026-12-10 更丰富更高级：细腿/细柱/底盘改黄铜（与主灯薄环同色 #8a6f3e），胡桃木台面不动——
+    // 米白布 + 深胡桃哑光里加一处亮面金属，材质一碰就有贵感；只加这一处，不另加皮面/针织毯。
     type: 'side_table',
     parts: [
       { shape: 'lathe', size: [0.50, 0.04, 0.50], profile: [[0, 0], [0.2475, 0], [0.25, 0.0025], [0.25, 0.0375], [0.2475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#5a4632', part: 'tabletop', materialRole: 'countertop' },
-      { shape: 'frustum', size: [0.18, 0.38, 0.20], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.03, 0.38, 0.03], position: [0, 0.21, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.015, 0.36, 0.015], position: [0, 0.19, 0.12], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'leg-front', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.015, 0.36, 0.015], position: [-0.104, 0.19, -0.06], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'leg-back-left', materialRole: 'fixture_metal' },
+      { shape: 'frustum', size: [0.015, 0.36, 0.015], position: [0.104, 0.19, -0.06], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'leg-back-right', materialRole: 'fixture_metal' },
+      { shape: 'cylinder', size: [0.15, 0.015, 0.15], position: [0, 0.008, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'foot-disc', materialRole: 'fixture_metal' },
+    ],
+  },
+  {
+    // 2026-12-10 更丰富更高级：低处暖光层——北侧低斗柜顶放一盏小台灯（黄铜底座 + 细柱 + 米白布罩 Ø0.18m，
+    // 总高 0.35m，灯罩自发光暖色 #ffbf80 即 3000K，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）。
+    // 晚上主灯/筒灯/台灯三处亮度不一样，房间才立体。电源走沙发后可移插线板（sock_living_water + 3m 线），不新增电气点。
+    // 配方从 y=0 起笔，offsetY 0.43 抬到柜顶（宿主 ld.low_chest_north 顶面 0.43m），不声明 cabinetHeight。
+    type: 'table_lamp_small',
+    offsetY: 0.43,
+    parts: [
+      { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
+      { shape: 'cylinder', size: [0.012, 0.26, 0.012], position: [0, 0.15, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
+      { shape: 'cylinder', size: [0.18, 0.16, 0.18], position: [0, 0.27, 0], color: '#f5e8cd', roughness: 0.9, emissive: '#ffbf80', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
+    ],
+  },
+  {
+    // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，倚在北侧低斗柜顶（不挂墙、不打孔）。
+    // 胡桃木薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕。北侧柜离东墙 1.24m，画靠不上墙，
+    // 故 8° 后仰；倾角按 cos 0.99027 / sin 0.13917 烘进每件位置与旋转（绕局部 x 轴 -0.1396rad，
+    // 顶部向局部 -z 即东墙方向倒）。关键几何：绕框底后缘着地（框底后缘贴柜顶、前缘微抬，符合实物倚放；
+    // 框中心 y 取 0.3477，使最低点高于柜顶 0.06mm、不触发穿透 1e-5 容差），背后三角木楔现场另配、不进模型几何。
+    // 配方从 y=0 起笔，offsetY 0.43 抬到柜顶，不声明 cabinetHeight。
+    type: 'wall_art_leaning',
+    offsetY: 0.43,
+    parts: [
+      { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#4a382a', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
+      { shape: 'box', size: [0.02, 0.30, 0.006], position: [-0.10, 0.3204, -0.0268], rotation: [-0.1396, 0, 0], color: '#46653f', roughness: 0.9, part: 'stem', materialRole: 'artwork' },
+      { shape: 'box', size: [0.10, 0.16, 0.006], position: [-0.13, 0.4789, -0.0491], rotation: [-0.1396, 0, 0], color: '#c98f3d', roughness: 0.9, part: 'leaf-orange', materialRole: 'artwork' },
+      { shape: 'box', size: [0.09, 0.13, 0.006], position: [0.07, 0.4195, -0.0407], rotation: [-0.1396, 0, 0], color: '#58784d', roughness: 0.9, part: 'leaf-green', materialRole: 'artwork' },
+      { shape: 'box', size: [0.08, 0.11, 0.006], position: [0.09, 0.2412, -0.0157], rotation: [-0.1396, 0, 0], color: '#8a5a3b', roughness: 0.9, part: 'leaf-brown', materialRole: 'artwork' },
+      { shape: 'box', size: [0.13, 0.08, 0.006], position: [-0.02, 0.1125, 0.0025], rotation: [-0.1396, 0, 0], color: '#b8794e', roughness: 0.9, part: 'pot', materialRole: 'artwork' },
+      { shape: 'box', size: [0.07, 0.07, 0.006], position: [0.12, 0.5581, -0.0602], rotation: [-0.1396, 0, 0], color: '#d7a461', roughness: 0.9, part: 'sun', materialRole: 'artwork' },
     ],
   },
   {
@@ -972,29 +1017,35 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，低绒 15mm；沙发前正中，沙发前沿压后缘约 10cm；
     // 脚凳与边几站在毯上，扫地机器人上毯待实测确认。地毯不进碰撞代理（平面重叠见 verify-furniture 的 rug 层叠豁免）。
     // 局部长边沿 x；rotation=270 后长边沿世界 z、与沙发同向。
+    // 2026-12-10 客厅再设计：底色加深、加 0.08m 宽深色编织边，免得在浅色木纹砖上糊成一块浅渍。
     type: 'rug_living',
     parts: [
-      { shape: 'box', size: [2.2, 0.015, 1.5], position: [0, 0.0075, 0], color: '#e6ddcb', roughness: 0.95, part: 'rug', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.2, 0.015, 1.5], position: [0, 0.0075, 0], color: '#e2d5b8', roughness: 0.95, part: 'rug', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.2, 0.004, 0.08], position: [0, 0.016, 0.71], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-north', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.2, 0.004, 0.08], position: [0, 0.016, -0.71], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-south', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.08, 0.004, 1.34], position: [1.06, 0.016, 0], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-east', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.08, 0.004, 1.34], position: [-1.06, 0.016, 0], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-west', materialRole: 'upholstery' },
     ],
   },
   {
     // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架，与南段低柜形成高低层次。
     // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东客厅。
+    // 2026-12-10 客厅再设计：上开架（两层板 + 中隔 + 浅棕）是客厅最丑的一件，改成两扇深胡桃平门
+    // （与沙发后低斗柜同色 #5a4632 门 / #4a382a 柜身、无拉手、无开放格）；占位 1.35×0.35×1.10m、
+    // id、锚链、MEP 穿线口径全不动，Dec-4 高低层次的体量保留。
     type: 'tv_display_cabinet',
     parts: [
       { shape: 'box', size: [1.31, 0.08, 0.31], position: [0, 0.04, 0], color: '#4f3a2a', part: 'plinth', materialRole: 'plinth' },
-      { shape: 'box', size: [1.35, 0.55, 0.35], position: [0, 0.355, 0], color: '#6f4e37', roughness: 0.55, part: 'lower-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.22, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-upper', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.22, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-upper-right', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.48, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-lower', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.48, -0.166], color: '#7d5a41', roughness: 0.5, part: 'drawer-front-lower-right', materialRole: 'drawer_front' },
-      { shape: 'box', size: [1.27, 0.47, 0.02], position: [0, 0.865, 0.155], color: '#5d4432', roughness: 0.6, part: 'display-back', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.04, 0.47, 0.35], position: [-0.655, 0.865, 0], color: '#6f4e37', roughness: 0.55, part: 'display-side-left', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.04, 0.47, 0.35], position: [0.655, 0.865, 0], color: '#6f4e37', roughness: 0.55, part: 'display-side-right', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.35, 0.04, 0.35], position: [0, 1.08, 0], color: '#7d5a41', roughness: 0.5, part: 'top-panel', materialRole: 'countertop' },
-      { shape: 'box', size: [1.27, 0.025, 0.30], position: [0, 0.66, -0.01], color: '#8b684b', roughness: 0.55, part: 'display-shelf-lower', materialRole: 'shelf' },
-      { shape: 'box', size: [1.27, 0.025, 0.30], position: [0, 0.88, -0.01], color: '#8b684b', roughness: 0.55, part: 'display-shelf-upper', materialRole: 'shelf' },
-      { shape: 'box', size: [0.025, 0.42, 0.30], position: [0, 0.88, -0.01], color: '#6f4e37', roughness: 0.55, part: 'display-divider', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.35, 0.55, 0.35], position: [0, 0.355, 0], color: '#4a382a', roughness: 0.55, part: 'lower-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.22, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-upper', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.22, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-upper-right', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.48, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-lower', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.48, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-lower-right', materialRole: 'drawer_front' },
+      { shape: 'box', size: [1.35, 0.47, 0.35], position: [0, 0.865, 0], color: '#4a382a', roughness: 0.55, part: 'upper-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.64, 0.44, 0.018], position: [-0.34, 0.865, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.64, 0.44, 0.018], position: [0.34, 0.865, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.44, 0.012], position: [0, 0.865, -0.178], color: '#382b22', part: 'upper-door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [1.35, 0.04, 0.35], position: [0, 1.08, 0], color: '#654b37', roughness: 0.5, part: 'top-panel', materialRole: 'countertop' },
     ],
   },
   {
@@ -1029,8 +1080,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       // 胡桃置物板：厚 40mm、深 340mm，刚好搭在前后斜撑之间，板上放绿植。
       { shape: 'box', size: [1.10, 0.04, 0.34], position: [0, 0.40, 0], color: '#6b4a33', roughness: 0.5, part: 'shelf', materialRole: 'countertop' },
       { shape: 'cylinder', size: [0.09, 0.11, 0.09], position: [-0.32, 0.475, 0], color: '#b8794e', roughness: 0.8, part: 'shelf-plant-pot', materialRole: 'planter' },
-      { shape: 'box', size: [0.24, 0.16, 0.10], position: [-0.32, 0.60, 0], color: '#4c6b45', roughness: 0.9, part: 'shelf-plant-low', materialRole: 'plant' },
-      { shape: 'box', size: [0.18, 0.14, 0.10], position: [-0.28, 0.70, 0], color: '#58784d', roughness: 0.9, part: 'shelf-plant-high', materialRole: 'plant' },
+      // 2026-12-10 客厅再设计：板上小绿植原来 2 块平绿盒子，改 3 团倾斜小叶团。
+      { shape: 'rounded_box', size: [0.20, 0.12, 0.12], cornerRadius: 0.04, position: [-0.34, 0.58, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'shelf-plant-low', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.18, 0.12, 0.12], cornerRadius: 0.04, position: [-0.28, 0.68, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'shelf-plant-mid', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.14, 0.10, 0.10], cornerRadius: 0.04, position: [-0.24, 0.76, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'shelf-plant-high', materialRole: 'plant' },
       // 落地脚：沿进深 600mm、100×60mm，斜撑底端正好落在脚顶。
       { shape: 'box', size: [0.10, 0.06, 0.60], position: [-0.52, 0.12, 0], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'foot-left', materialRole: 'fixture_metal' },
       { shape: 'box', size: [0.10, 0.06, 0.60], position: [0.52, 0.12, 0], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'foot-right', materialRole: 'fixture_metal' },
@@ -1045,13 +1098,22 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 电视柜南侧的琴叶榕：落地软装，柔化柜体与玻璃幕墙之间的转角。
+    // 2026-12-10 客厅再设计：原来 3 块平绿盒子钉在细杆上、像路牌，改 6 团倾斜圆角叶团 + 一根侧枝，围着杆顶错开。
+    // 2026-12-10 更丰富更高级：大绿植换藤编筐（Ø0.35×0.30m、#c9a86a + 土面），株高约 1.55m（业主 1.4–1.6m 要求），
+    // 仍在客厅西南角（南窗与西墙交角），不挡电视与窗。叶团 y 按 (旧-0.36)×0.825+0.30 缩比，冠幅与南幕墙净距不动
+    // （叶冠南缘约 9.57m、净距约 0.094m，要求 0.068m——上一轮修对的玻璃净距不能在本轮丢掉）。
     type: 'plant_fiddle',
     parts: [
-      { shape: 'cylinder', size: [0.20, 0.36, 0.20], position: [0, 0.18, 0], color: '#b8794e', roughness: 0.75 },
-      { shape: 'cylinder', size: [0.035, 1.10, 0.035], position: [0, 0.91, 0], color: '#79543a', roughness: 0.85 },
-      { shape: 'box', size: [0.52, 0.18, 0.10], position: [-0.16, 1.25, 0], color: '#4c6b45', roughness: 0.9 },
-      { shape: 'box', size: [0.58, 0.18, 0.10], position: [0.17, 1.47, 0], color: '#58784d', roughness: 0.9 },
-      { shape: 'box', size: [0.48, 0.18, 0.10], position: [-0.10, 1.68, 0], color: '#46653f', roughness: 0.9 },
+      { shape: 'cylinder', size: [0.35, 0.30, 0.35], position: [0, 0.15, 0], color: '#c9a86a', roughness: 0.9 },
+      { shape: 'cylinder', size: [0.30, 0.02, 0.30], position: [0, 0.29, 0], color: '#4a3524', roughness: 0.95 },
+      { shape: 'cylinder', size: [0.035, 1.00, 0.035], position: [0, 0.80, 0], color: '#79543a', roughness: 0.85 },
+      { shape: 'cylinder', size: [0.02, 0.40, 0.02], position: [0.10, 1.00, 0], rotation: [0, 0, 0.5], color: '#79543a', roughness: 0.85 },
+      { shape: 'rounded_box', size: [0.34, 0.16, 0.24], cornerRadius: 0.06, position: [-0.18, 1.06, 0.06], rotation: [0.15, 0, 0.28], color: '#4c6b45', roughness: 0.9 },
+      { shape: 'rounded_box', size: [0.36, 0.16, 0.22], cornerRadius: 0.06, position: [0.20, 1.17, -0.04], rotation: [-0.12, 0, -0.25], color: '#58784d', roughness: 0.9 },
+      { shape: 'rounded_box', size: [0.30, 0.16, 0.24], cornerRadius: 0.06, position: [-0.12, 1.28, -0.08], rotation: [0.2, 0, 0.18], color: '#46653f', roughness: 0.9 },
+      { shape: 'rounded_box', size: [0.32, 0.15, 0.22], cornerRadius: 0.06, position: [0.14, 1.37, 0.06], rotation: [-0.18, 0, -0.3], color: '#4c6b45', roughness: 0.9 },
+      { shape: 'rounded_box', size: [0.28, 0.15, 0.20], cornerRadius: 0.06, position: [-0.05, 1.49, 0], rotation: [0.1, 0, 0.12], color: '#58784d', roughness: 0.9 },
+      { shape: 'rounded_box', size: [0.26, 0.14, 0.20], cornerRadius: 0.06, position: [0.22, 1.26, 0.10], rotation: [0.25, 0, -0.15], color: '#46653f', roughness: 0.9 },
     ],
   },
   {
@@ -1098,6 +1160,46 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       ...pegboardHoles(-0.138),
       { shape: 'box', size: [0.05, 1.85, 0.05], position: [-0.5, 0.925, -0.155], color: '#292725', metalness: 0.55, roughness: 0.45, part: 'frame-left', materialRole: 'end_panel' },
       { shape: 'box', size: [0.05, 1.85, 0.05], position: [0.5, 0.925, -0.155], color: '#292725', metalness: 0.55, roughness: 0.45, part: 'frame-right', materialRole: 'end_panel' },
+    ],
+  },
+  {
+    // 2026-12-10 玄关洞洞板（大木木视频那套，程序化建模）：整面墙洞洞板装饰墙，挂包、挂钥匙、放绿植和小东西，
+    // 鞋子收纳另做封闭鞋柜，不靠它放鞋。落点：门厅东墙 w_cent_south 西脸北段（进门左手第一面墙），
+    // 避开关组（z 3.135–3.375）与强弱电箱（岛台墙，不在本墙）。局部 -z 为正面；rotation=90 后正面朝西进门厅，
+    // 局部 +x 朝北。尺寸均为设计值（视频没给尺寸/价格/品牌），待现场复尺 + 柜商深化后改。
+    // 组成：后层米白大板 0.60×2.36m（y 0.06–2.42，顶半圆拱 R0.30）+ 孔阵 4 列 × 15 行、间距 0.17m、Ø28mm、共 60 孔（真实可数）；
+    // 前层深胡桃波浪板 0.34m 宽 × 2.10m 高（上 0.34 / 中 0.26 / 下 0.34 三段拼出中间窄上下宽），叠在后板北侧；
+    // 细黑框推拉全身镜 0.24×1.50m 嵌在后板中央偏南、压在波浪板南缘之上（与视频一致：镜在中央、与波浪板交叠）；
+    // 两块胡桃小层板 + 编织挂篮 + 4 只彩色圆球挂钩 + 下层板上一盆小绿植。
+    // 2026-12-10 截图验收修正：初版孔列（间距 0.12m）与波浪板/镜子前后层完全重合，60 孔一孔不可见，
+    // 板面只读出深色条 + 镜子、不像洞洞板；现孔列间距改 0.17m、波浪板与镜子向中央靠拢交叠，
+    // 南北两列（30 孔）露在前层之外，洞洞板才读得出来。板宽 0.60m 是门洞清宽卡死的上限，前层再窄镜子没法用。
+    // 板宽由 0.80m 缩到 0.60m 的原因：入户门 d_ent（1.15m 宽）洞口清宽矩形（墙厚外扩后）南缘到 z=2.395，
+    // 0.80m 板北缘 z=2.215 会伸进洞口清宽 0.18m、挡住东门框一侧进门（pen.furniture.opening_blocked fail-closed）；
+    // 板南缘又须留出第一块开关面板（z 3.135），北段只剩 z 2.395–3.015 共 0.62m，故板取 z 2.415–3.015。
+    // 备选：若用户宁可要 0.80m 宽整版，可改放东墙南段（z 3.495–4.267，0.77m 宽），但那段已不在进门第一视线内。
+    type: 'entry_pegboard_wall',
+    parts: [
+      { shape: 'box', size: [0.60, 1.96, 0.025], position: [0, 1.04, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'pegboard-back', materialRole: 'back_panel' },
+      { shape: 'cylinder', size: [0.30, 0.025, 0.30], rotation: [Math.PI / 2, 0, 0], position: [0, 2.02, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'pegboard-arch', materialRole: 'back_panel' },
+      ...Array.from({ length: 15 }, (_, row) => Array.from({ length: 4 }, (_, col) => ({ shape: 'box' as const, size: [0.028, 0.028, 0.008] as [number, number, number], position: [-0.255 + col * 0.17, 0.20 + row * 0.12, 0.021] as [number, number, number], color: '#4a463f', roughness: 0.9, part: `peg-hole-r${row + 1}-c${col + 1}`, materialRole: 'pegboard_hole' }))).flat(),
+      { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 1.90, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-top', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.26, 0.70, 0.02], position: [0.06, 1.20, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-mid', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 0.50, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-bottom', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.24, 1.50, 0.012], position: [-0.08, 1.20, -0.012], color: '#aeb9c2', metalness: 0.9, roughness: 0.08, part: 'mirror-glass', materialRole: 'mirror' },
+      { shape: 'box', size: [0.02, 1.54, 0.02], position: [-0.20, 1.20, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-left', materialRole: 'frame' },
+      { shape: 'box', size: [0.02, 1.54, 0.02], position: [0.05, 1.20, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-right', materialRole: 'frame' },
+      { shape: 'box', size: [0.28, 0.02, 0.02], position: [-0.08, 0.44, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-bottom', materialRole: 'frame' },
+      { shape: 'box', size: [0.28, 0.02, 0.02], position: [-0.08, 1.96, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-top', materialRole: 'frame' },
+      { shape: 'box', size: [0.20, 0.02, 0.12], position: [0.13, 1.05, -0.03], color: '#6b4a33', roughness: 0.5, part: 'shelf-lower', materialRole: 'shelf' },
+      { shape: 'box', size: [0.20, 0.02, 0.12], position: [0.13, 1.45, -0.03], color: '#6b4a33', roughness: 0.5, part: 'shelf-upper', materialRole: 'shelf' },
+      { shape: 'box', size: [0.14, 0.14, 0.06], position: [0.13, 0.70, -0.05], color: '#c9a86a', roughness: 0.9, part: 'hanging-basket', materialRole: 'planter' },
+      { shape: 'rounded_box', size: [0.045, 0.045, 0.045], cornerRadius: 0.02, position: [0.03, 1.85, -0.05], color: '#d96f32', roughness: 0.6, part: 'ball-hook-orange', materialRole: 'hardware' },
+      { shape: 'rounded_box', size: [0.045, 0.045, 0.045], cornerRadius: 0.02, position: [0.18, 1.85, -0.05], color: '#c23b2e', roughness: 0.6, part: 'ball-hook-red', materialRole: 'hardware' },
+      { shape: 'rounded_box', size: [0.045, 0.045, 0.045], cornerRadius: 0.02, position: [0.03, 1.72, -0.05], color: '#e3b505', roughness: 0.6, part: 'ball-hook-yellow', materialRole: 'hardware' },
+      { shape: 'rounded_box', size: [0.045, 0.045, 0.045], cornerRadius: 0.02, position: [0.18, 1.72, -0.05], color: '#8a8d90', roughness: 0.6, part: 'ball-hook-grey', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.05, 0.08, 0.05], position: [0.07, 1.10, -0.03], color: '#b8794e', roughness: 0.8, part: 'shelf-plant-pot', materialRole: 'planter' },
+      { shape: 'rounded_box', size: [0.12, 0.10, 0.10], cornerRadius: 0.04, position: [0.07, 1.18, -0.03], rotation: [0, 0, 0.2], color: '#4c6b45', roughness: 0.9, part: 'shelf-plant', materialRole: 'plant' },
     ],
   },
   // ── Electrical ─

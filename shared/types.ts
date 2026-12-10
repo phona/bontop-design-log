@@ -2742,6 +2742,9 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）；2026-12-10 半去客厅化后现役 ld.tv_wall_low 已拆为两只 low_chest_closed_105，配方保留供历史引用
   low_chest_closed_105: { width: 1.05, depth: 0.4 }, // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m），深胡桃平门、按压无拉手、无开放格；两只并排拼成 2.10m 放在沙发背后东侧
   rug_living: { width: 2.2, depth: 1.5 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认
+  entry_pegboard_wall: { width: 0.6, depth: 0.14 }, // 2026-12-10 玄关洞洞板：后层米白大板 0.60m 宽 × 2.36m 高（顶半圆拱）+ 前层深胡桃波浪板 + 细黑框推拉全身镜 0.24×1.50m；进深 0.14m（板背到层板前缘）；板宽由 0.80m 缩到 0.60m：入户门 d_ent 洞口清宽南缘到 z=2.395，0.80m 板会挡东门框一侧进门（见 house.yaml 备注）；尺寸为设计值，待现场复尺 + 柜商深化后改
+  table_lamp_small: { width: 0.18, depth: 0.18 }, // 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯，黄铜底座 + 细柱 + 米白布罩 Ø0.18m、总高 0.35m，灯罩自发光 3000K；电源走沙发后可移插线板，不新增电气点；型号/价格待选
+  wall_art_leaning: { width: 0.5, depth: 0.13 }, // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶、不挂墙；进深 0.13m 含倾角与背后木楔；具体画稿待选
   desk: { width: 1.2, depth: 0.6 }, // 2026-11-16 核实：0.6 是 study.desk 的目录值（该件无行内尺寸，走目录）；bnw.desk 窄桌行内 depth 0.45 优先，目录不改——同 type 两件不同深，拆 type 成本高于收益，行内值优先（vanity_layout > inline > DIMS）
   bookshelf: { width: 0.8, depth: 0.3 },
   squat_rack: { width: 1.515, depth: 0.95 },

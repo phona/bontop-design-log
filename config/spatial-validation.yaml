@@ -76,6 +76,7 @@ furniture_profiles:
   cabinet_base: { profile: built_in_casework }
   bath_side_cabinet: { profile: built_in_casework }
   entry_half_height_cabinet: { profile: built_in_casework }
+  entry_pegboard_wall: { profile: built_in_casework } # 2026-12-10 玄关洞洞板：固定挂装墙面装饰板（米白大板 + 深胡桃波浪板 + 推拉全身镜），挂 w_cent_south 西脸，不承重
   heated_towel_rack: { profile: built_in_casework }
   kitchen_cabinet_run: { profile: built_in_casework }
   kitchen_countertop_bridge: { profile: built_in_casework }
@@ -137,6 +138,8 @@ furniture_profiles:
   tv_display_cabinet: { profile: freestanding }
   tv_wall_low: { profile: freestanding } # 2026-12-10 软装换款：现役件已拆为两只 low_chest_closed_105，类型注册保留供历史/测试引用
   low_chest_closed_105: { profile: freestanding } # 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40×0.43m，两只并排拼合放沙发背后
+  table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
+  wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
   rug_living: { profile: freestanding } # 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m、低绒 15mm，平铺地面；与沙发/脚凳/边几的平面重叠见 verify-furniture 层叠豁免与 anti-penetration waivers
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }

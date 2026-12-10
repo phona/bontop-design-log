@@ -37,13 +37,13 @@ export function buildSlimRingCeilingLightVisual(
   const { x, y, z } = fixture.position;
   const group = new THREE.Group();
   const brassMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb08d57,
+    color: 0x8a6f3e,
     emissiveIntensity: 0,
     roughness: 0.3,
     metalness: 0.9,
   });
   const diffuserMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xf8f2e6),
+    color: new THREE.Color(0xf5e8cd),
     emissive: glow,
     emissiveIntensity: 1.35,
     roughness: 0.44,

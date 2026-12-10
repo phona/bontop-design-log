@@ -578,7 +578,9 @@ furnishings:
     # 西墙电视背景柜墙只依附已存在的实体墙（书房东墙薄段 w_st_east z 5.51..8.215；南段为厚段 w_st_east_thick），不侵入餐厅/门厅过道。
     - { type: tv_display_cabinet, id: ld.wall_cabinet_tall, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.2095, z: -1.775 } }, rotation: 270, width: 1.35, depth: 0.35 } # 2026-12-04 业主参考图裁定：北段改约1.10m电视墙高柜（下抽屉+上开架），南段保留约0.5m电视柜，形成高低层次；新增 tv_display_cabinet 配方，稳定ID/锚点/旋转/1.35×0.35m footprint不变，2026-12-09 night_corridor（原挂本柜北脸的起夜灯）已删，改客卫门旁带感应夜灯插座，本柜不再承载任何点位挂载。旧 type=wall_cabinet_tall 退场，不再作为2.45–2.60m管线 Chase。2026-12-10 半去客厅化：电视 x 7.5855→7.75，offset x −0.045→−0.2095，柜中心 x 7.5405 不变、仍贴西墙。
     - { type: low_chest_closed_105, id: ld.low_chest_north, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.7945, z: -0.525 } }, rotation: 90 } # 2026-12-10 软装换款：旧 ld.tv_wall_low（2.1×0.40×0.505m）拆为两只成品低斗柜并排拼合；本只北侧 1.05×0.40×0.43m（腿 0.12m + 柜身 0.31m），深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；rotation 90 柜门朝西、对沙发；中心 (11.96,7.045)，离沙发背 0.12m、离东墙 1.24m；柜下净空 0.12m 机器人可过（95mm 机身）。品牌/型号/价格待选款后定。
-    - { type: low_chest_closed_105, id: ld.low_chest_south, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.7945, z: 0.525 } }, rotation: 90 } # 2026-12-10 软装换款：同上，南侧一只 1.05×0.40×0.43m；中心 (11.96,8.095)；两只拼合总长 2.10m、z[6.52,8.62]，离南玻璃 1.06m。50×70cm 中古几何植物画倚放北柜顶、大绿植移西南角，均不进模型几何，作采购清单。
+    - { type: low_chest_closed_105, id: ld.low_chest_south, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.7945, z: 0.525 } }, rotation: 90 } # 2026-12-10 软装换款：同上，南侧一只 1.05×0.40×0.43m；中心 (11.96,8.095)；两只拼合总长 2.10m、z[6.52,8.62]，离南玻璃 1.06m。2026-12-10 更丰富更高级：50×70cm 中古几何植物画已进模型（ld.art_midcentury，倚北柜顶 8°）；大绿植在西南角（ld.plant_fiddle，藤编筐、株高约 1.55m）。
+    - { type: table_lamp_small, id: ld.table_lamp_north, support: { kind: furniture, host: ld.low_chest_north, surface: 0.43 }, anchor: { source: furniture, id: ld.low_chest_north, offset: { x: 0, z: 0.305 } }, rotation: 0 } # 2026-12-10 更丰富更高级：低处暖光层——北侧低斗柜南端放一盏小台灯（黄铜底座 + 细柱 + 米白布罩 Ø0.18m、总高 0.35m，灯罩自发光 3000K #ffbf80，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）；中心 (11.96,7.35)，柜顶 y 0.43（配方 offsetY 0.43，不声明 cabinetHeight）；电源走沙发后可移插线板（sock_living_water + 3m 线），不新增电气点；台灯到墙插直线约 1.55m，走插线板不断言直连；型号/价格待选。
+    - { type: wall_art_leaning, id: ld.art_midcentury, support: { kind: furniture, host: ld.low_chest_north, surface: 0.43 }, anchor: { source: furniture, id: ld.low_chest_north, offset: { x: 0, z: -0.25 } }, rotation: 270 } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，胡桃木薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕；倚北侧低斗柜北端、8° 后仰（绕框底后缘着地，不挂墙、不打孔）；中心 (11.96,6.795)，柜顶 y 0.43（配方 offsetY 0.43，不声明 cabinetHeight）；北柜离东墙 1.24m，画靠不上墙，背后三角木楔现场另配、不进模型几何；具体画稿待选。
     - { type: rug_living, id: ld.rug_living, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -1.1205, z: 0 } }, rotation: 270 } # 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m、低绒 15mm；沙发前正中，中心 (10.045,7.57)，沙发前沿压毯后缘约 10cm（毯东缘 x 10.795、沙发西脸 x 10.695）；脚凳与边几各半压毯边（2.2m 毯盖不满两者全幅，全盖需 2.5m 毯，见 CHANGE-PLAN）；扫地机器人上毯待实测确认。
     - { type: tv_65_mobile_stand, id: ld.tv_65, support: { kind: floor }, x: 7.75, z: 8.00, rotation: 270 } # 2026-12-10 半去客厅化：65 寸不再挂墙，改不锈钢 A 形带轮移动电视架（新类型 tv_65_mobile_stand），固定停西墙、不天天推；support 改 floor（屏底 0.78m、屏中心 y 1.20m）；x 7.5855→7.75（脚架后脚离西墙完成面 7.3755 约 0.05m），视距 3.58→3.42m。#98 Tier 3 保持绝对——锚链根仍为 ld.tv_65，跟随件现为 ld.wall_cabinet_tall、ld.plant_fiddle、ld.sofa_3seat（低斗柜 ld.low_chest_south/north 与地毯 ld.rug_living 改锚沙发，随沙发走；旧 ld.tv_wall_low 2026-12-10 软装换款已删）。z 8.00 不动：西墙北段高柜 z[5.55,6.90] 仍在客厅北缘边吊南缘（5.51）以南、薄隔墙 w_st_partition（z=5.51）以外，北移会撞边吊与隔墙（penetration 门禁）。旧挂墙口径（机背离完成面 0.085m、support wall/bottom 1.10）见 git 历史。
     - { type: plant_fiddle, id: ld.plant_fiddle, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 0.3455, z: 1.18 } }, rotation: 270 } # 琴叶榕：电视柜东移后最小联动东移 30mm，保持南侧玻璃净距与落地摆放；2026-12-10 半去客厅化：电视 x 7.5855→7.75，offset x 0.51→0.3455，植物中心 (8.0955,9.18) 不变
@@ -605,6 +607,21 @@ furnishings:
         trigger: "柜商深化图（屏风顶框与门厅吊顶内基层的固定节点、顶轨或立柱可拆换玻的构造）、现场复尺（门厅吊顶完成面是否为 2.50、待拆隔墙 w_part_b 是否拆除）与插座/灯带接线复核"
         reverses_if: "若复尺推翻屏风顶分区或柜足迹、柜商做不出顶框固定或可拆换玻、待拆隔墙未拆而需恢复柜长，或东椅坐人时抽屉行程/灯带取电不满足，重定柜深、屏风顶、固定方式或抽屉方向"
         rationale: "屏风高出柜面 1.45m，抗倾覆不能只靠矮柜与两端侧板自重，须顶部固定；屏风顶、灯带取电与西侧抽屉开启空间需柜商、水电与现场共同复核"
+    - type: entry_pegboard_wall
+      id: ld.entry_pegboard
+      support: { kind: wall, wall: w_cent_south, wall_side: west, bottom: 0.06 }
+      x: 12.7155
+      z: 2.715
+      rotation: 90
+      width: 0.6
+      depth: 0.14
+      note: "2026-12-10 玄关洞洞板（大木木视频那套，程序化建模看效果）：整面墙洞洞板装饰墙，挂包、挂钥匙、放绿植和小东西，鞋子收纳另做封闭鞋柜，不靠它放鞋。落点：门厅东墙 w_cent_south 西脸北段（进门左手第一面墙，与视频左墙一致）；板 z 2.415-3.015（沿 0.26-0.86），北缘距入户门 d_ent 洞口清宽南缘（z 2.395）留 0.02m、南缘距最近开关面板 switch_living_entrance（z 3.135）留 0.12m，三块面板（z 3.135-3.375）全在板外；强弱电箱在岛台墙 w_ent_west，不在本墙；入户门 d_ent 铰链在西侧、门扇扫掠不过东墙；w_cent_south 为剪力墙（inferred），表面挂装不凿槽。板宽由 0.80m 缩到 0.60m：d_ent 为 1.15m 宽入户门，洞口清宽矩形（墙厚外扩后）南缘到 z=2.395，0.80m 板北缘 z=2.215 会伸进洞口清宽 0.18m、挡住东门框一侧进门（pen.furniture.opening_blocked fail-closed），南移又会被开关组顶住，北段只剩 0.62m。备选：若用户宁可要 0.80m 宽整版，可改放东墙南段（z 3.495-4.267，0.77m 宽），但那段已不在进门第一视线内。组成：后层米白大板 0.60m 宽 x 2.36m 高（y 0.06-2.42，顶半圆拱 R0.30、顶留 0.08m 到 2.50m 吊顶），孔阵 4 列 x 15 行、间距 0.12m、孔径 28mm、共 60 孔（真实可数，非纹理）；前层深胡桃波浪板 0.34m 宽 x 2.10m 高（上 0.34 / 中 0.26 / 下 0.34 三段拼出中间窄上下宽），叠在后板北侧；细黑框推拉全身镜 0.24m 宽 x 1.50m 高（y 0.45-1.95）嵌在后板南侧，默认推拉镜（按视频评论口径可定制开门）；两块胡桃小层板 0.20x0.12m（y 1.05 / 1.45）+ 编织挂篮 1 只 + 彩色圆球挂钩 4 只 + 下层板上一盆小绿植。板前伸 0.09m（层板前缘 x 12.6255），通道净宽仍约 1.03m。全部尺寸为设计值（视频没给尺寸、价格、品牌），待现场复尺 + 柜商深化后改。北缘距洞口清宽仅 0.02m，墙线量房口径为正负 0.15m，现场复尺若推翻门洞位置须重定板宽/板位。"
+      blocker:
+        kind: pending_vendor_drawing
+        owner: ["柜商", "业主"]
+        trigger: "柜商深化图（板厚/拱顶弧度/波浪板拼接、推拉镜轨道与承重、剪力墙表面挂装固定方式）与现场复尺（w_cent_south 西完成面、开关面板位置、吊顶完成面 2.50m）"
+        reverses_if: "若复尺推翻板宽/板高/镜子位置、剪力墙不许打孔挂装或推拉镜做不出，重定尺寸、固定方式或镜子形式"
+        rationale: "洞洞板挂在剪力墙（inferred）西脸上，只作装饰墙不承重，固定方式与推拉镜轨道须柜商与现场共同复核；板南缘须留出三块开关面板"
     # 2026-10-16 概念布局更新：餐桌改南北向、日常四座中心 (9.80,3.45)；来客六人时桌椅组仅作临时预演整体南移0.32m并加两端椅，不写入日常家具数量。
     # 冰箱改到客餐厅西侧候选位，正面朝东；机身后到客卫东墙运行时约43mm。厂家净空、后罩/散热、电源与检修条件仍 site_pending。
     # 2026-10-16 水吧V2模型预演：用800×420×850mm独立低柜候选替换落地茶吧机+390mm边柜候选；S1与同一台EM450均上台面，磨豆机未定SKU不建模。此为摆位预演，不含墙控/电源/门扇/检修通过结论。

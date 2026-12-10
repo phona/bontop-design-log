@@ -9,7 +9,7 @@
         "finish": "brass_opal",
         "outerDiameter": 0.95,
         "ringRadius": 0.44,
-        "ringTubeRadius": 0.025,
+        "ringTubeRadius": 0.03,
         "diffuserDiameter": 0.82,
         "diffuserThickness": 0.02,
         "totalThickness": 0.06,

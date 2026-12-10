@@ -330,6 +330,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 批 A：55 → 54——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）；总 placed 74→73，未绑定仍 73−54=19 件。
     // 2026-12-10 半去客厅化：54 → 55——原圆几 ld.coffee_table 删除，改边几 ld.side_table（MODEL-P2-060 scope 同步）+ 脚凳 ld.footstool（同包进反查）；总 placed 73→74，未绑定仍 74−55=19 件。
     // 2026-12-10 软装换款：55 → 58——ld.tv_wall_low 拆为两只低斗柜（MODEL-P2-010 scope 同步）+ 地毯 ld.rug_living（MODEL-P2-060 scope 同步）为 +2 件；另 ld.sofa_3seat 因地毯叠放豁免（anti_penetration_pair 通道）新进入绑定（+1）；总 placed 74→76，未绑定 76−58=18 件。
+    // 2026-12-10 玄关洞洞板：58 不变——新件 ld.entry_pegboard 暂无包链接/成本项，不进归属；总 placed 76→77，未绑定 77−58=19 件。
+    // 2026-12-10 更丰富更高级：58 不变——新件 ld.table_lamp_north、ld.art_midcentury 只进 PKG-150 targets（同洞洞板口径，暂无包链接/成本项，不进归属）；总 placed 77→79，未绑定 79−58=21 件。
     assert.match(inventory, /被机器绑定引用的对象：\*\*58\*\* 件/);
   });
 });

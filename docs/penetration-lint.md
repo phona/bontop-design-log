@@ -58,6 +58,8 @@
 
 2026-10-09：0 error / 8 warning，全部是 `furniture_glass_clearance_insufficient`（阳台洗烘vs北凹口幕墙、厨房柜体vs VRV 栏杆/入花园栏杆、厨房桥台面vs北窗帘、主卫台盆柜vs西幕墙两段、书房桌vs西幕墙）。这些是既有净距不足，属显形债务，不是本轮回归。
 
+2026-12-10：0 error / 0 warning。最后一处告警（`ld.plant_fiddle↔living_south_curtain`，1508ed74 时仍在）随客厅绿植重塑修对几何而消失：旧叶冠南缘 9.64m、距南幕墙仅 0.028m（要求 0.068m，1508ed74 实测证据 gap_m 0.028、required 0.068），新叶冠南缘约 9.57m、净距约 0.094m。其余 7 处在 2026-10-09 至 1508ed74 之间已清掉（1508ed74 实测只剩植物这一处）。玻璃净距检测器的正样本哨兵改走合成用例（`tests/server/penetration.test.ts`「reports furniture entering a curtain path and warns when clearance is short」与 `tests/server/penetration-boundary.test.ts` 的合成近玻璃样例），不再依赖真实 house 剩下一处缺陷。
+
 测试：`tests/server/penetration.test.ts`（pair 规则、净距、洞口、真实 house、此前零覆盖的四个 code）、`tests/server/penetration-registry.test.ts`（登记表/severity 下限/豁免/机电策略/兄弟 mesh 不变式）、`tests/server/penetration-obb.test.ts`（OBB 推导、SAT 深度与 MTV、旋转假阳标准构型、shadow 审计）、`tests/server/penetration-boundary.test.ts`（越界一票否定）。
 
 ## 已知限制

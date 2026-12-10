@@ -20,7 +20,7 @@ fixtures:
     # 全部尺寸为预演值，待具体款式/SKU 定。旧异形灯参数见 git 历史。
     outerDiameter: 0.95
     ringRadius: 0.44
-    ringTubeRadius: 0.025
+    ringTubeRadius: 0.03
     diffuserDiameter: 0.82
     diffuserThickness: 0.02
     totalThickness: 0.06
