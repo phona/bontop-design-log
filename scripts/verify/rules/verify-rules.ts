@@ -2,7 +2,7 @@ import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { VALID_CEILING_TYPES } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, type FurnishingsYaml } from '../../../shared/types.js';
 import { suppressedWallIdSet } from '../../../shared/suppression.js';
-import { CEILING_TRADE_CLASSES } from '../../../shared/ceiling-takeoff.js';
+import { CEILING_PANEL_GLOSSES, CEILING_TRADE_CLASSES } from '../../../shared/ceiling-takeoff.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import * as fs from 'fs';
@@ -67,7 +67,7 @@ function main(): void {
 
   const electrical = yaml.load(fs.readFileSync('config/electrical.yaml', 'utf-8')) as Positioned[];
   const plumbing = yaml.load(fs.readFileSync('config/plumbing.yaml', 'utf-8')) as Positioned[];
-  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
+  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string; color?: string; gloss?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
   const houseYaml = yaml.load(fs.readFileSync('config/house.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }>; gift_areas: Array<{ id: string; name: string }> };
   const modelGeom = yaml.load(fs.readFileSync('config/layout/model-geometry.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }> };
 
@@ -263,6 +263,12 @@ function main(): void {
       if (panel.seam_color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(panel.seam_color)) {
         report('error', `[ceiling_buckle_panel] ceiling/${c.id}: seam_color must be #rrggbb`);
       }
+      if (panel.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(panel.color)) {
+        report('error', `[ceiling_buckle_panel] ceiling/${c.id}: color must be #rrggbb`);
+      }
+      if (panel.gloss !== undefined && !(CEILING_PANEL_GLOSSES as readonly string[]).includes(panel.gloss)) {
+        report('error', `[ceiling_buckle_panel] ceiling/${c.id}: gloss "${panel.gloss}" is not one of ${CEILING_PANEL_GLOSSES.join(' / ')}`);
+      }
       if ((c.corner_radius ?? 0) > 0 || Object.values(c.corner_radii ?? {}).some((value) => value > 0)) {
         report('error', `[ceiling_buckle_panel] ceiling/${c.id}: seams need a square footprint (corner_radius/corner_radii must stay unset)`);
       }
@@ -294,6 +300,28 @@ function main(): void {
           report('error', `[ceiling_cove_fillets] ceiling/${c.id}: ${edge} cove radius ${value} exceeds fascia height ${c.thickness}`);
         }
       }
+    }
+  }
+
+  // === 铝扣板饰面跨分区一致（业主 2026-12-05 裁定：厨卫三区统一哑光白）===
+  // 属于组合的不变量，只能 verifier 执法：单看一个分区看不出「厨房哑光、卫生间亮光」。
+  // 只在至少两个分区声明了饰面时生效；格式错误与「未声明」已在上面逐区报过，这里只比一致性。
+  const panelFinishes = ceiling
+    .filter((c) => c.type === 'aluminum_buckle' && c.buckle_panel?.color !== undefined && c.buckle_panel?.gloss !== undefined)
+    .map((c) => ({ id: c.id, key: `${c.buckle_panel?.gloss} ${String(c.buckle_panel?.color).toLowerCase()}` }));
+  const distinctFinishes = new Set(panelFinishes.map((f) => f.key));
+  if (distinctFinishes.size > 1) {
+    report('error', `[ceiling_buckle_finish_consistent] 铝扣板饰面须全部分区一致（业主 2026-12-05 裁定三区统一哑光白）：${panelFinishes.map((f) => `ceiling/${f.id}=${f.key}`).join('、')}`);
+  }
+  for (const c of ceiling) {
+    if (c.type !== 'aluminum_buckle' || !c.buckle_panel) continue;
+    const declaredColor = c.buckle_panel.color !== undefined;
+    const declaredGloss = c.buckle_panel.gloss !== undefined;
+    if (!declaredColor && !declaredGloss) {
+      // 不设这条，删掉某区的 color/gloss 就会静默回到「未声明 → 渲染占位色」，一致断言也不再比较它。
+      report('error', `[ceiling_buckle_panel] ceiling/${c.id}: 铝扣板分区必须声明饰面 color 与 gloss（业主 2026-12-05 裁定后饰面是必填规格；删掉即静默回到渲染占位色）`);
+    } else if (declaredColor !== declaredGloss) {
+      report('error', `[ceiling_buckle_panel] ceiling/${c.id}: color 与 gloss 必须同时声明（饰面 = 色 + 光泽，缺一是半句规格）`);
     }
   }
 

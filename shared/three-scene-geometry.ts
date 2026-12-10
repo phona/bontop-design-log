@@ -164,7 +164,9 @@ export function createLineMesh(
   if (options.uvUnits === 'meters') scaleBoxUvToMeters(geometry, boxLength, height, thickness);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set((a.x + b.x) / 2, height / 2, (a.z + b.z) / 2);
-  if (length > thickness) mesh.rotation.y = Math.atan2(b.z - a.z, b.x - a.x);
+  // 短墙段也必须沿自身方向放置。旧逻辑只在 length > thickness 时旋转，
+  // 导致长度不大于墙厚的南北向墙垛保持东西向盒体，在玻璃交接处横出一块。
+  mesh.rotation.y = Math.atan2(b.z - a.z, b.x - a.x);
   return mesh;
 }
 

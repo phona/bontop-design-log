@@ -20,6 +20,7 @@ import {
   type PointWall,
 } from '../../../shared/point-placement.js';
 import { openingsAlongWall, pointAlongPolyline, polylineLength, type WallOpeningSpan } from '../../../shared/wall-segments.js';
+import { finishedDoorOpenings } from '../../../shared/door-swing.js';
 
 export type Point = { x: number; z: number };
 
@@ -45,6 +46,11 @@ export type PlacementOpening = {
   width: number;
   height?: number;
   sill?: number;
+  room?: string;
+  swing?: 'inward' | 'outward';
+  hinge?: 'start' | 'end';
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 };
 
 export type PlacementItem = {
@@ -120,9 +126,14 @@ function wallSideAxis(dx: number, dz: number): 'horizontal' | 'vertical' | undef
   return undefined;
 }
 
-/** 该墙的洞口沿墙区间（复用 S2 唯一入口 openingsAlongWall；只取全高洞口，窗不挡面盘）。 */
+/** 该墙的洞口沿墙区间（复用 S2 唯一入口 openingsAlongWall；只取全高洞口，窗不挡面盘）。
+ * 成品门先换完成状态切口；缺 height 的旧夹具沿用本函数既有的 2.0m 全高洞口口径。
+ */
 function openingSpans(wall: PlacementWall): WallOpeningSpan[] {
-  const openings = (wall.openings ?? [])
+  const openings = finishedDoorOpenings({
+    ...wall,
+    openings: (wall.openings ?? []).map((opening) => ({ ...opening, height: opening.height ?? 2.0 })),
+  })
     .filter((opening) => OPENING_TYPES.has(opening.type))
     .map((opening) => ({
       id: opening.id,
@@ -131,7 +142,7 @@ function openingSpans(wall: PlacementWall): WallOpeningSpan[] {
       z: opening.z,
       width: opening.width,
       // 全高洞口自完成面起算（与 openingSill 的门洞默认值同口径），高度只影响 span 的 top 字段
-      height: opening.height ?? 2.0,
+      height: opening.height,
       sill: opening.sill ?? 0,
     }));
   return openingsAlongWall({

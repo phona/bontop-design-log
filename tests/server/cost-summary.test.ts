@@ -81,19 +81,21 @@ describe('成本总表 cost-summary', () => {
     }
   });
 
-  it('未定价恰为五项、金额全为 null 且不计入合计', () => {
+  it('未定价恰为六项、金额全为 null 且不计入合计', () => {
     assert.deepEqual(
       data.unpriced.map((row) => row.packageIds[0]).sort(),
-      ['PKG-005', 'PKG-050', 'PKG-090', 'PKG-125', 'PKG-135'],
+      ['PKG-005', 'PKG-020', 'PKG-050', 'PKG-090', 'PKG-100', 'PKG-125', 'PKG-135'],
     );
     for (const row of data.unpriced) assert.equal(row.amountCny, null, `${row.id} 未定价行金额必须为 null`);
     const pricedPackages = new Set(data.rows.flatMap((row) => row.packageIds));
     for (const row of data.unpriced) {
-      // 防水（PKG-050）是唯一例外：人工已定价、材料未定价，同一包两边各出现一次且必须成对
-      if (row.packageIds[0] === 'PKG-050') continue;
+      // 防水（PKG-050）人工已定价/材料未定价；洁具（PKG-100）已知金额与客卫门待报价同包，均允许两边出现。
+      // 拆改（PKG-020）原有项目已定价、热水器 5 孔新增项未定价，同一包两边各出现一次且必须成对。
+      if (row.packageIds[0] === 'PKG-050' || row.packageIds[0] === 'PKG-100' || row.packageIds[0] === 'PKG-020') continue;
       assert.ok(!pricedPackages.has(row.packageIds[0]), `${row.packageIds[0]} 同时出现在定价行与未定价清单`);
     }
     assert.ok(pricedPackages.has('PKG-050'), '防水人工应在定价行内');
+    assert.ok(pricedPackages.has('PKG-020'), '拆改包原有定价项应在定价行内');
   });
 
   it('防垫数回归：篡改全部 planned_cny 后，每行金额逐分不变', () => {
@@ -117,13 +119,33 @@ describe('成本总表 cost-summary', () => {
     assert.equal(rowById(data, 'cost-hvac')?.amountCny, pkgOf(control, 'PKG-030').budget.contracted_cny);
     assert.equal(rowById(data, 'cost-masonry')?.amountCny, pkgOf(control, 'PKG-060').budget.estimated_need_cny);
     assert.equal(rowById(data, 'cost-ceiling')?.amountCny, pkgOf(control, 'PKG-070').budget.estimated_need_cny);
-    assert.equal(rowById(data, 'cost-sanitary')?.amountCny, pkgOf(control, 'PKG-100').budget.estimated_need_cny);
+    const sanitaryComponents = pkgOf(control, 'PKG-100').budget.components as AnyRecord[];
+    const sanitaryKnown = sanitaryComponents.reduce((sum, component) => sum + (component.known_cny ?? 0), 0);
+    assert.equal(rowById(data, 'cost-sanitary')?.amountCny, sanitaryKnown, '洁具已知金额必须由 control 的 known_cny 逐项派生');
+    assert.equal(sanitaryComponents.find((component) => component.id === 'COST-100-05')?.known_cny, 900, '主卫固定玻璃900元须有结构化归属');
+    assert.ok(rowById(data, 'cost-sanitary')?.coversItems?.includes('COST-100-05'), '已知主卫玻璃金额归洁具定价行');
+    assert.ok(data.unpriced.find((row) => row.id === 'unpriced-shower-door-gbath')?.coversItems?.includes('COST-100-05'), '客卫未定价门缺口仍归未定价行');
+    assert.equal(pkgOf(control, 'PKG-100').budget.estimated_need_cny, 14026, '历史询价目标不自行调整');
+    assert.equal(rowById(data, 'unpriced-shower-door-gbath')?.amountCny, undefined, '未定价门只在 unpriced 清单，不进定价行');
+    assert.equal(data.unpriced.find((row) => row.id === 'unpriced-shower-door-gbath')?.amountCny, null);
     assert.equal(rowById(data, 'cost-cabinet')?.amountCny, pkgOf(control, 'PKG-110').budget.estimated_need_cny);
     const groutQr = (control.hard_finish_quote_rounds.records as AnyRecord[])
       .find((record) => record.id === 'QR-2026-10-03-07') as AnyRecord;
     assert.equal(rowById(data, 'cost-grout')?.amountCny, groutQr.owner_target_cny);
     const { comparison } = computeActiveMepQuote();
     assert.equal(rowById(data, 'cost-mep')?.amountCny, Math.round(comparison.total as number));
+  });
+
+  it('洁具已知金额 fail-closed：缺 known_cny 或非法值必须抛错，不能静默少算', () => {
+    const missing = structuredClone(control) as AnyRecord;
+    delete (pkgOf(missing, 'PKG-100').budget.components as AnyRecord[])
+      .find((component) => component.id === 'COST-100-05')!.known_cny;
+    assert.throws(() => buildCostSummary(missing), /COST-100-05 缺 known_cny/);
+
+    const invalid = structuredClone(control) as AnyRecord;
+    (pkgOf(invalid, 'PKG-100').budget.components as AnyRecord[])
+      .find((component) => component.id === 'COST-100-04')!.known_cny = 1.5;
+    assert.throws(() => buildCostSummary(invalid), /COST-100-04 known_cny 必须为 null 或非负整数/);
   });
 
   it('范围纪律：烟灶（油烟机）属家电包，不入定价行、只进范围外登记', () => {
@@ -988,25 +1010,26 @@ describe('成本总表 cost-summary', () => {
   it('双归属校验：未声明的重复登记抛错并点名，声明双归属正常通过且计数正确', () => {
     const claimsOf = (entries: Array<[string, AttributionKind[]]>) =>
       new Map<string, Set<AttributionKind>>(entries.map(([id, kinds]) => [id, new Set(kinds)]));
-    const unresolved = new Set(['COST-030-02', 'COST-030-07', 'COST-040-15', 'COST-099-01']);
+    const unresolved = new Set(['COST-030-02', 'COST-030-07', 'COST-040-15', 'COST-100-05', 'COST-099-01']);
     // 未声明的多重归属：抛错并点名 id，不许静默取首个分类
     assert.throws(
       () => assertAttributionClaims(claimsOf([['COST-099-01', ['counted', 'pending']]]), DUAL_ATTRIBUTIONS, unresolved),
       /COST-099-01.*多重归属/,
     );
-    // 已声明的三条双归属：正常通过并如实返回
+    // 已声明的四条双归属：正常通过并如实返回
     assert.deepEqual(
       assertAttributionClaims(
         claimsOf([
           ['COST-030-02', ['counted', 'pending']],
           ['COST-030-07', ['counted', 'pending']],
           ['COST-040-15', ['counted', 'pending']],
+          ['COST-100-05', ['counted', 'pending']],
           ['COST-099-01', ['pending']],
         ]),
         DUAL_ATTRIBUTIONS,
         unresolved,
       ),
-      ['COST-030-02', 'COST-030-07', 'COST-040-15'],
+      ['COST-030-02', 'COST-030-07', 'COST-040-15', 'COST-100-05'],
     );
     // 声明腐烂：声明在册但条目已不是多重归属，必须抛错
     assert.throws(

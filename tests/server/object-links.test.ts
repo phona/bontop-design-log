@@ -65,7 +65,7 @@ function linkOf(packageId: string): AnyRecord {
 describe('issue #191 工作包 targets（验收标准一）', () => {
 
 
-  it('scope 选择器不再有 room_ids/types（唯一例外 MODEL-P2-110 有登记理由）', () => {
+  it('scope 选择器不再有 room_ids/types（例外 MODEL-P2-110 / MODEL-P2-090 均登记理由）', () => {
     const legacy: string[] = [];
     for (const link of links.links) {
       for (const ref of link.scope ?? []) {
@@ -74,11 +74,13 @@ describe('issue #191 工作包 targets（验收标准一）', () => {
         }
       }
     }
-    assert.deepEqual(legacy, ['MODEL-P2-110:furnishings.room_ids', 'MODEL-P2-110:furnishings.types']);
+    assert.deepEqual(legacy, ['MODEL-P2-090:furnishings.types', 'MODEL-P2-110:furnishings.room_ids', 'MODEL-P2-110:furnishings.types']); // 2026-12-09 移动折叠晾衣架为 count-only 计价条目，MODEL-P2-090 改 types 选择并在 facts.yaml 登记例外
     const exception = (parseYaml(readFileSync('config/facts.yaml', 'utf8')) as AnyRecord).contracts
       .find((contract: AnyRecord) => contract.id === 'c.model_package_link_ids_only');
-    const allow = (exception.allow_legacy_selectors ?? []).find((entry: AnyRecord) => entry.link_id === 'MODEL-P2-110');
-    assert.ok(allow?.reason?.trim(), 'MODEL-P2-110 的例外必须在 facts.yaml 登记理由');
+    for (const linkId of ['MODEL-P2-110', 'MODEL-P2-090']) {
+      const allow = (exception.allow_legacy_selectors ?? []).find((entry: AnyRecord) => entry.link_id === linkId);
+      assert.ok(allow?.reason?.trim(), `${linkId} 的例外必须在 facts.yaml 登记理由`);
+    }
   });
 });
 
@@ -765,7 +767,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验柜体的 vanity_layout：挂该验收的 PKG-050 必须 stale', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const text = readFileSync(housePath, 'utf8');
-    const anchor = 'vanity_layout: { width: 0.69, depth: 0.30,';
+    const anchor = 'vanity_layout: { width: 0.80, depth: 0.30,'; // 2026-12-07 客卫浴室柜加宽 0.69→0.80
     assert.equal(text.split(anchor).length - 1, 1, 'gbath.vanity vanity_layout 锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(housePath, text.replace(anchor, 'vanity_layout: { width: 0.69, depth: 0.31,'));
@@ -783,7 +785,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改客卫门洞宽：挂该验收的 PKG-060 必须 stale', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, room: guest_bath, swing: inward, hinge: start }'; // 2026-11-30 阶段 2 重标：客卫西墙随客卫西缘 5.69→5.7504 东移，offset 0.5575→0.4975
+    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: guest_bath, swing: inward, hinge: start }'; // 2026-12-05 室内门 800×2000 轮（602c82a8）给门洞声明加了 door_leaf_width/height，锚点随之补齐 // 2026-11-30 阶段 2 重标：客卫西墙随客卫西缘 5.69→5.7504 东移，offset 0.5575→0.4975
     assert.equal(text.split(anchor).length - 1, 1, 'd_gbath 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(geometryPath, text.replace(anchor, anchor.replace('width: 0.865', 'width: 0.965')));
@@ -800,10 +802,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改洗漱带分界边：挂该复核的 PKG-090 必须 stale', () => {
     const floorZonesPath = join(sandbox, 'config/model/envelope/floor-zones.yaml');
     const text = readFileSync(floorZonesPath, 'utf8');
-    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 6.8930, z: 3.3000 }'; // 2026-12-03 洗漱带随台盆移东墙南段
+    const anchor = '  - id: guest_bath_open_vanity_floor\n    type: floor_region\n    points:\n      - { x: 6.8930, z: 3.2300 }'; // 2026-12-07 补充口径：洗漱带北界随柜北缘南移到 z3.23
     assert.equal(text.split(anchor).length - 1, 1, 'guest_bath_open_vanity_floor 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.3000', 'z: 3.3500')));
+    writeFileSync(floorZonesPath, text.replace(anchor, anchor.replace('z: 3.2300', 'z: 3.2800')));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -839,8 +841,8 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('门洞换宿主墙：只选 openings 的 PKG-090 必须 stale（摘要键含父墙）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, room: master_bedroom, swing: inward, hinge: start }';  // 2026-11-30 阶段 2 重标：d_mb 锚点由 v_mb_ne 改为 v_strip_ne、offset 0.45→0.64；锚点只取到 } 为止，不含行尾注记与换行
-    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, room: study }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行
+    const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, room: master_bedroom, swing: inward, hinge: start }';  // 2026-11-30 阶段 2 重标：d_mb 锚点由 v_mb_ne 改为 v_strip_ne、offset 0.45→0.64；锚点只取到 } 为止，不含行尾注记与换行
+    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: study }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行
     assert.equal(text.split(opening).length - 1, 1, 'd_mb 声明锚点必须恰出现一次');
     assert.equal(text.split(study).length - 1, 1, 'd_study 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
@@ -898,13 +900,15 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     // 再处置），故变异手法不变，只反转断言方向。
     const hvacPath = join(sandbox, 'config/hvac.yaml');
     const lines = readFileSync(hvacPath, 'utf8').split('\n');
-    const idAt = lines.findIndex((line) => /^\s*- id: condensate_master_candidate\s*$/.test(line));
-    assert.ok(idAt >= 0, 'config/hvac.yaml 必须有 condensate_master_candidate terminal');
+    // 2026-12-09 冷凝水候选重整：condensate_master_candidate 已删，改用现存的
+    // condensate_platform_discharge（冷凝水排放候选 terminal）做变异夹具。
+    const idAt = lines.findIndex((line) => /^\s*- id: condensate_platform_discharge\s*$/.test(line));
+    assert.ok(idAt >= 0, 'config/hvac.yaml 必须有 condensate_platform_discharge terminal');
     // 该 block 内第一条 position 行（到下一个 `- id:` 之前）。
     const blockEnd = lines.findIndex((line, i) => i > idAt && /^\s*- id:/.test(line));
     const stop = blockEnd > 0 ? blockEnd : lines.length;
     const posAt = lines.findIndex((line, i) => i > idAt && i < stop && /^\s*position: \{/.test(line));
-    assert.ok(posAt > idAt, 'condensate_master_candidate block 内必须有 position 行');
+    assert.ok(posAt > idAt, 'condensate_platform_discharge block 内必须有 position 行');
     const before = lines[posAt];
     const moved = before.replace(/x:\s*[\d.]+/, 'x: 9.87');
     assert.ok(moved !== before, `必须能改动候选点的 x：${before}`);

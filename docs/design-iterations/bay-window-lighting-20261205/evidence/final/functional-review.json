@@ -1,0 +1,26 @@
+{
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "non_blocking_notes": [
+    "switch_mbath_ambient 解算面板 x=2.3774–2.4634；门洞东缘 x=1.9504，镜柜 minX=2.4905，两侧净距分别约 427mm 和 27mm，86mm 面板完整避开。",
+    "主卫三灯 beam_angle_deg 均硬限制为 24°；北灯保守光束半径约 0.721m，到马桶 AABB 的最近水平距离约 0.888m，保留约 167mm 余量。",
+    "bay 宿主、driver_service、开关避障和光束包络 4 项测试全部通过；typecheck、verify:electrical、verify:consistency 均无 error。",
+    "主卧第4盏已补入回路与控制目标，L形东段覆盖缺口闭合；主卫照明路由已脱离浴霸专用回路。"
+  ],
+  "evidence_refs": [
+    "config/electrical.yaml",
+    "config/electrical-topology.yaml",
+    "config/mep-hvac-coordination.yaml",
+    "tests/server/bay-light-mount.test.ts",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/kitchen-runtime.json",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bedroom-runtime.json",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bath-runtime.json"
+  ],
+  "requested_changes": [],
+  "assumptions": [
+    "主卫三灯按 beam_angle_deg=24 作为硬限制。",
+    "镜柜与马桶 AABB 按当前 house.yaml、FURNITURE_DIMS 和共享解算器计算；现场复尺或 SKU 变化后需重跑测试。",
+    "实际开孔、空腔、窗扇、湿区等级、IP 防护、驱动尺寸与智能 SKU 兼容性仍为 site_pending，未升格为 confirmed。",
+    "driver_service 的 0.30m 净距按设计声明评估，实际驱动尺寸和拆装空间仍须按最终 SKU 与现场复核。"
+  ]
+}

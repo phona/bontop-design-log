@@ -72,6 +72,23 @@ test('单扇口袋门画门扇与 U 形套板，不画铰链开启弧', () => {
   assert.equal(linesOf(result.primitives, 'sliding').length, 3);
 });
 
+test('多联动推拉门画当前态扇页、干区框带与东叠栈体', () => {
+  const { walls, rooms } = boxHouse();
+  const door: SceneElement = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'room_test',
+    line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
+    start_wall: { wall: 'w_west', wall_side: 'east' },
+    end_wall: { wall: 'w_east', wall_side: 'west' },
+    panels: 3, height: 2.1, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  };
+  const result = buildFloorPlan({ walls, rooms, sceneElements: [door] });
+  assert.deepEqual(result.errors, []);
+  assert.equal(linesOf(result.primitives, 'sliding').length, 11);
+  assert.ok(result.primitives.some((primitive) => primitive.kind === 'text' && primitive.layer === 'sliding' && primitive.text.includes('三联动 开 东叠')));
+  const stackLines = linesOf(result.primitives, 'sliding').filter((line) => Math.abs(Math.min(line.x1, line.x2) - 2726.667) < 1e-6 && Math.abs(Math.max(line.x1, line.x2) - 4060) < 1e-6);
+  assert.equal(stackLines.length, 5, '三扇东叠线 + 栈体上下边');
+});
+
 test('洞口处墙线断开：门洞范围内没有任何墙线段', () => {
   const { walls, rooms } = boxHouse();
   const result = buildFloorPlan({ walls, sceneElements: [], rooms });
@@ -158,6 +175,10 @@ test('SVG 含房间名文字、指北针、图例；文字保持为 <text>', () 
   const result = buildFloorPlan({ walls, sceneElements: [], rooms });
   const svg = toSvg(result, { title: '平面布置图' });
   assert.ok(svg.startsWith('<?xml') && svg.includes('<svg'), '是 SVG');
+  assert.ok(svg.includes('<svg xmlns="http://www.w3.org/2000/svg" width="8340" height="11786" viewBox="-1810 -2704 8340 11786">'),
+    '根固有尺寸按 user unit 输出：默认 PNG 为 1 px/mm，不按 96dpi 放大到超过 32767px');
+  assert.ok(svg.includes('<style>@media print { :root { width: 8340mm; height: 11786mm; } }</style>'),
+    '打印媒体恢复 mm 物理尺寸，保留 1:1 打印口径');
   assert.ok(svg.includes('测试间'), '含房间名');
   assert.ok(svg.includes('12.0㎡'), '含面积（一位小数）');
   assert.ok(svg.includes('北'), '含指北针「北」');

@@ -33,6 +33,13 @@ export type CeilingTradeClass = (typeof CEILING_TRADE_CLASSES)[number];
 export const isCeilingTradeClass = (value: unknown): value is CeilingTradeClass =>
   typeof value === 'string' && (CEILING_TRADE_CLASSES as readonly string[]).includes(value);
 
+/**
+ * 铝扣板饰面的光泽档（`buckle_panel.gloss`）：哑光 / 缎光 / 亮光。
+ * 是采购口径（业主 2026-12-05 裁定厨卫三区统一哑光白），渲染只按档取 PBR 参数，不反推。
+ */
+export const CEILING_PANEL_GLOSSES = ['matte', 'satin', 'gloss'] as const;
+export type CeilingPanelGloss = (typeof CEILING_PANEL_GLOSSES)[number];
+
 /** 渲染侧认可的实心吊顶类型；与 CeilingZoneBuilder 的 SOLID_TYPES 同源（此处不 import three）。 */
 const SOLID_CEILING_TYPES = new Set(['drop', 'integrated', 'aluminum_buckle']);
 
@@ -43,6 +50,41 @@ type Corner = (typeof CORNERS)[number];
 const CORNER_AREA_K = 1 - Math.PI / 4;
 
 const EPS = 1e-9;
+
+/**
+ * 吊顶分区完成面底标高的唯一计算：默认 = 房间板高 − 分区厚度；声明 `bottom` 时取该完成面盒底。
+ * 算量、渲染与家具屏风顶解算共用；缺厚度/非法房高即抛，不发明默认值。
+ *
+ * 薄盒不变量（fail-closed，2026-12-10 主卧薄窗帘盒）：声明 `bottom` 时必须同时声明 `host_top`
+ * （宿主顶板底），且 `bottom + thickness == host_top`（容差 1e-6，浮点比较）。盒顶必须贴宿主顶板底，
+ * 不贴即报错——防止只改 bottom 忘了厚度、或盒顶悬空/穿顶却无人发现。未声明 `bottom` 的分区跳过
+ * 本检查，行为与改前完全一致。
+ */
+export function ceilingZoneBottomY(
+  zone: Pick<CeilingZone, 'thickness'> & Partial<Pick<CeilingZone, 'bottom' | 'host_top'>>,
+  roomHeight: number,
+): number {
+  if (!Number.isFinite(roomHeight)) throw new Error(`吊顶房间板高必须是有限数（收到 ${String(roomHeight)}）`);
+  if (zone.thickness === undefined || !Number.isFinite(zone.thickness) || zone.thickness <= 0) {
+    throw new Error(`吊顶分区 thickness 必须是有限正数（收到 ${String(zone.thickness)}）`);
+  }
+  if (zone.bottom !== undefined) {
+    if (!Number.isFinite(zone.bottom)) throw new Error(`吊顶分区 bottom 必须是有限数（收到 ${String(zone.bottom)}）`);
+    if (zone.host_top === undefined || !Number.isFinite(zone.host_top)) {
+      throw new Error(`吊顶分区声明了 bottom=${zone.bottom} 却未声明有限数 host_top（盒顶贴顶不可校验，拒绝出图）`);
+    }
+    if (Math.abs(zone.bottom + zone.thickness - zone.host_top) > 1e-6) {
+      throw new Error(
+        `吊顶分区 bottom+thickness 必须等于 host_top：${zone.bottom}+${zone.thickness}=${zone.bottom + zone.thickness} ≠ ${zone.host_top}`,
+      );
+    }
+    if (zone.bottom >= zone.host_top) {
+      throw new Error(`吊顶分区 bottom 必须低于 host_top：${zone.bottom} >= ${zone.host_top}`);
+    }
+    return zone.bottom;
+  }
+  return roomHeight - zone.thickness;
+}
 
 /** 带 eps 的向上取整：1.5/0.3 在浮点下是 5.000000000000001，裸 Math.ceil 会多算一块板。 */
 const ceilEps = (value: number): number => Math.ceil(value - EPS);
@@ -312,7 +354,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       trade,
       tradeDeclared: declared,
       thickness: zone.thickness,
-      bottomY: (roomHeights.get(zone.room) ?? 2.8) - zone.thickness,
+      bottomY: ceilingZoneBottomY(zone, roomHeights.get(zone.room) ?? 2.8),
       grossAreaM2: width * depth,
       netAreaM2,
       expandedAreaM2: netAreaM2 + treatment.perimeterM * zone.thickness,
@@ -382,17 +424,24 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     result.roomIdsWithoutCeiling = rooms.map((r) => r.id).filter((id) => !roomsWithCeiling.has(id)).sort();
   }
 
-  // 平面重叠（同一层高平面上重复计费的风险）；贴边相接不告警
+  // 平面重叠（同一层高平面上重复计费的风险）；贴边相接不告警。
+  // 2026-12-10：两个分区若竖向体量完全不相交（如贴顶板底的薄窗帘盒 y[2.049,2.149]
+  // 与同位置的通长假梁 y[2.50,2.904]），不构成同一平面重复计费，排除。否则新增 bottom
+  // 字段的薄盒必然与上方梁在平面上"重叠"而被误报，掩盖真正的同层重叠。
   for (let i = 0; i < solid.length; i += 1) {
     for (let j = i + 1; j < solid.length; j += 1) {
       const a = solid[i];
       const b = solid[j];
       const overlapX = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       const overlapZ = Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1);
-      if (overlapX > EPS && overlapZ > EPS) {
-        result.overlaps.push(`${a.zone.id} ↔ ${b.zone.id} (${overlapX.toFixed(3)}×${overlapZ.toFixed(3)}m)`);
-        result.overlapAreaM2 += overlapX * overlapZ;
-      }
+      if (overlapX <= EPS || overlapZ <= EPS) continue;
+      const aBottom = a.measured.bottomY;
+      const bBottom = b.measured.bottomY;
+      const aTop = aBottom + (a.zone.thickness ?? 0);
+      const bTop = bBottom + (b.zone.thickness ?? 0);
+      if (aBottom >= bTop - EPS || bBottom >= aTop - EPS) continue; // 竖向不相交，非同层重复计费
+      result.overlaps.push(`${a.zone.id} ↔ ${b.zone.id} (${overlapX.toFixed(3)}×${overlapZ.toFixed(3)}m)`);
+      result.overlapAreaM2 += overlapX * overlapZ;
     }
   }
 

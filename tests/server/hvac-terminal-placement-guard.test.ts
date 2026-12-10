@@ -22,10 +22,11 @@ import {
   type HvacTerminalLintIssue,
 } from '../../shared/hvac-terminal-lint.js';
 import { parseMepCoordination, resolveMepRoutes, endpointSourcesFromFacts } from '../../shared/mep-hvac-coordination-schema.js';
-import { pointMountHostIndex, pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { load as parseYaml } from 'js-yaml';
-import type { VertexLayoutYaml } from '../../shared/types.js';
+import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 import type { CeilingZone, HvacDiagram, HvacTerminal, ProjectHvacFacts } from '../../shared/types.js';
 
 /**
@@ -135,10 +136,10 @@ test('绿：validateProjectHvacFacts（加载期门禁）对现配置不抛—�
 test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.4005,13.4704]，R18 两条有意空白显式登记', () => {
   const issues = lintHvacLdDecoBandFill({ terminals: diagram.terminals, ceiling });
   assert.deepEqual(issues, [], `铺满 lint 必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
-  // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.2,13.4704]、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
+  // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
   assert.deepEqual(LD_DECO_INTENTIONAL_BLANKS.map((blank) => `${blank.mount_face}@${blank.z}:${blank.x1}-${blank.x2}`), [
     'north@4.3:7.4005-7.7',
-    'south@5.52:13.2-13.4704',
+    'south@5.52:13.09-13.4704',
   ]);
   // 铺满证据（A survey2 §C tiles band exactly 同口径）：两行底面行的装饰+功能段并集端点。（2026-11-27 量房回填：带 [7.20,13.40]→[7.15,13.37]；2026-11-30 阶段 2 重标：ceiling_living 带 →[7.4005,13.4704]。）
   const rowSegments = (z: number): Array<[number, number]> => diagram.terminals
@@ -265,7 +266,7 @@ test('红：带边界与登记空白脱钩（band x1 漂移）→ 铺满判定�
 
 // ─────────────────────────── 快照钉住（裁定二/三/四 + 机械项） ───────────────────────────
 
-test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐标；例外 branch_dining y、2026-11-23 通长假梁 supply_master、2026-11-27 量房回填 supply_living/access_child/LD-deco-side-north、2026-11-30 几何重标 access_dining z、2026-12-03 主卧带对齐走廊南缘 +0.055m / 客房贴北墙 −1.343m、2026-12-04 主卧梁贴墙北移 + 送风对准床尾）', () => {
+test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐标；例外 branch_dining y、2026-11-23 通长假梁 supply_master、2026-11-27 量房回填 supply_living/access_child/LD-deco-side-north、2026-11-30 几何重标 access_dining z、2026-12-03 主卧带对齐走廊南缘 +0.055m / 客房贴北墙 −1.343m、2026-12-04 主卧梁贴墙北移 + 送风对准床尾、2026-12-06 业主裁定 supply_living 东端收到 13.09）', () => {
   // 接触对象逐点位快照：offset 只加关系声明，position 一字不动（裁定一）。
   const pins: Array<[string, [number, number, number]]> = [
     ['access_dining', [8.00, 2.49, 4.69]], // 2026-11-30 阶段 2 几何重标（B2）：z 4.70→4.69（与新回风行 z=4.705 差 0.005m 会落进 LD-deco 行分组容差，为让本口独占一行），offset 同步改 (0,−0.06)；x=8.00、y=2.49 不动
@@ -273,7 +274,7 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
     ['access_child', [4.25, 2.49, 3.8025]], // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
     ['return_parent', [6.5, 2.49, 6.15]],
     ['supply_master', [2.2654, 2.62, 5.495]], // 2026-11-27 为 5.44；2026-12-03 +0.055→5.495（南缘5.51−0.015）；2026-12-04 贴墙边吊北移→4.5375、送风对准床尾 x=2.2654；同日再裁定梁加宽到与走廊同深 1.4575m（南缘回 5.51），风口贴新南立面重置 4.5375→5.495（−0.015）；x=2.2654、y=2.62 不动
-    ['supply_living', [11.45, 2.65, 5.52]], // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；x=11.45、y=2.65 不动
+    ['supply_living', [11.395, 2.65, 5.52]], // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
     ['LD-deco-side-north', [11.5852, 2.65, 4.30]], // 2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535；2026-11-30 阶段 2 几何重标（B2）：带东界 13.37→13.4704、西端 9.70 不动，段长 3.67→3.7704m、中心 x=11.5852；y=2.65、z=4.30 不动
   ];
   for (const [id, expected] of pins) {
@@ -346,7 +347,10 @@ test('钉：route 总数 33 不变——底装第二出口补 route 已撤下（
   // route」——放宽该断言需业主评审（CI 基线纪律同源），且 §6.3-10（hvac diagram 与 MEP 的
   // 定位）本就未裁，未裁前往示意图加路线 = 把未裁口径写进数据。本测试把撤下后的状态钉住：
   // 谁要补这两条 route，必须显式改本断言并带上业主对 §6.3-10 的裁定。
-  assert.equal(diagram.routes.length, 33, 'S2 撤下底送 route 后总数应维持 33');
+  // 2026-12-09 冷凝水候选重整：删客卫五个候选点/Y 型锚点/作废示意主管，新增
+  // condensate_platform_discharge 终点；按 config/hvac.yaml 本夹具实算 routes=31
+  // （旧钉值 33）。底送 route 撤下的登记语义不变。
+  assert.equal(diagram.routes.length, 31, 'S2 撤下底送 route + 2026-12-09 冷凝水候选重整后 routes=31');
   const targets = new Set(diagram.routes.filter((route) => route.system === 'supply_air' || route.system === 'return_air').map((route) => route.to));
   for (const id of ['supply_living_bottom', 'supply_dining_bottom']) {
     assert.ok(!targets.has(id), `${id} 不在任何 diagram route 上（撤下登记；MEP 侧 supply-air-*-bottom 不受影响）`);
@@ -378,10 +382,15 @@ const mepConfig = parseMepCoordination(readFileSync('config/mep-hvac-coordinatio
 const plumbing = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
 const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: Record<string, Array<Record<string, unknown>>> };
+const mepIndexes = buildPlacementIndexes({
+  geometry: { walls: realLayout.walls },
+  furnishings: (house.furnishings ?? {}) as unknown as FurnishingsYaml,
+  anchors: { rooms: new Map(realLayout.rooms.map((room) => [room.id, room])) },
+});
 const mepSources = endpointSourcesFromFacts(
   { electrical, plumbing, ceiling, hvac: hvacFacts },
-  pointWallIndexFromElements(realLayout.walls),
-  pointMountHostIndex(Object.values(house.furnishings ?? {}).flat() as never),
+  mepIndexes.pointWalls,
+  mepIndexes.mountHosts,
 );
 const mepResolved = resolveMepRoutes(mepConfig, mepSources).routes;
 

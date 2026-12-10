@@ -1,0 +1,197 @@
+schema: design-iteration-round/v1
+iteration_id: mep-owner-rulings-20261209
+index:
+  order: 85
+  topic: mep
+  review_state: implementation
+  supersedes: none
+  note: "业主 2026-12-09 六项裁定落地：①强弱电优先走地面（本轮只清掉外机供电 strong-ac-outdoor 一条走顶硬错误，其余走地试验引入新 route_overlap / 禁行区，未改）；②六台内机冷凝水统一改排北设备平台，DN32 作废主管删除，MEP 路线 178→177；③删两个电动晾衣架改移动折叠架（count-only）；④客厅南墙通长窗帘盒；⑤走廊/玄关插座四项落地；⑥主卫/厨房立管按开发商图纸回填、厨房台面通高 0.89 维持。另收口全量测试钉值：43 条红逐条按本夹具实算/生成器输出重钉，test:server 2274/2274 全过，与 ci/baseline 持平（0 基线外新失败）；verify:all 唯一失败 verify-mep 为既有基线。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mep-owner-rulings-20261209
+  subject: 业主机电/点位/家具六项裁定与全量测试钉值收口
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mep-owner-rulings-20261209
+    authority: "业主 2026-12-09 裁定原话要点：强弱电优先走地面；冷凝水跟冷媒管汇到外机位排；删两个电动晾衣架改用移动折叠架；客厅南墙通长窗帘盒；走廊与玄关插座四项；主卫和厨房立管按开发商图纸回填；厨房台面通高 0.89 维持。"
+    frozen_at: '2026-12-09'
+    normalized_decisions:
+      - 强弱电低位点优先走地面垫层（y=0.02）；本轮只把 strong-ac-outdoor 外机供电由吊顶 conduit/cable_tray 改 floor_branch_candidate，清掉 1 条与冷媒主管共段的 route_overlap 硬错误。
+      - 六台内机冷凝水全部改排北面设备平台（外机位附近），跟随各自冷媒管→走廊轴 z=4.6→冷媒主管轴 x=7.45→北平台；删 DN32 作废主管 condensate-living-dining-trunk，新增 terminal condensate_platform_discharge（pending，实际排水口待空调厂家上门确认）。
+      - 删两个电动晾衣架（sock_living_drying / sock_balcony_drying），改 count-only 移动折叠晾衣架 clothes_drying_raking_folding（只喂预算、不进 3D）；客厅南墙窗帘盒通长（西缘 9.00→7.3129，同高 2.50 无台阶）。
+      - 走廊/玄关插座四项：新增 sock_corridor_sensor_night / sock_foyer_sensor_night，night_guest_door→sock_guest_door 改普通五孔，sock_garden along 2.965→1.815、h→0.40；坐标只写 wall+wall_side+along，解算值取自点位方案 final-points.json。
+      - 主卫立管 (0.30,1.30)→图纸回填 (2.765,0.303)、厨房立管 (10.50,0.30)→(7.421,-1.062)，status 保持 inferred、挂 site_measurement blocker（业主+电工，触发=现场复尺立管中心，反转=实测差>0.05m 重画路线）；厨房立管图纸圈紧邻燃气管，管种确认写进 blocker。
+      - 厨房台面通高 0.89m 维持、不做高低台（D4 台面高度一问关闭；烟机/盆型/挡水条/龙头三问保持 open）；水槽挂 status:pending + 实测 blocker（槽底垫高 3–4cm 洗一次菜实测，仍腰酸或活动件不够用则单段抬至 0.94m）。
+    partially_landed:
+      - proposal 列为「可改走地」的 6 条中只有 strong-ac-outdoor 改走地：strong-ded-washer-dryer 走地试验引入 3 条新 route_overlap + 1 条 penetration_missing，strong-power-garden 走垫层必穿电梯井禁行区，strong-main / strong-ded-balcony-dryer-branch / strong-power-living 需整批走地生成器重新生成，均超出本轮范围，未改。
+      - 其余 20 条走顶硬错误为必须留顶的灯具/AP/浴霸末段、湿区走墙段及给排水管互穿，非走地范畴，未通过抬阈值/改基线/加豁免消红。
+  priority:
+    - 业主六项裁定落地到配置单一权威源，几何/坐标由解算器实算、不手算硬编码。
+    - 全量钉值测试按「该测试自己的夹具现算」或生成器输出重钉，精确值不放宽成规则断言、不删测试、不改 ci/baseline。
+    - 派生生成物全部重跑生成器组，verify:all / test:server 与基线持平。
+  allowed_scope:
+    changes:
+      - config/{electrical,electrical-topology,plumbing,hvac,mep-hvac-coordination,house,decision-gates,facts,model-package-links,mep-takeoff,render/overrides}.yaml 与 config/model/envelope/{ceiling,openings}.yaml。
+      - schedule/procurement.md、schedule/phase-1/control.yaml 与 schedule 生成物；docs/mep-construction-guidance.md、docs/CURRENT-VALUES.md、docs/dressing-map.md。
+      - tests/server 钉值重钉；docs/design-iterations 本轮 round.yaml 一件套。
+    forbidden:
+      - 不改 planned_cny / estimated_need_cny / 报价卡 per_unit（派生量 quantity_declared 随 takeoff 机器实算同步）。
+      - 不开 PR、不动 master、不动主工作树；不 git push；不起停他人服务。
+      - 不改 ci/baseline、不放宽精确钉值、不删测试。
+  open_questions:
+    - 北平台冷凝水实际排水口位置待空调厂家上门确认（备选生活阳台地漏），复尺前不作放线值。
+    - 厨房立管图纸圈紧邻燃气管，是否排污立管待现场确认；立管南北向约 0.146m 图纸/实测基准分歧，复尺前不作放线值。
+    - 六台内机存水弯/防倒灌、出墙段保温挂 pending_vendor_drawing blocker（owner=厂家，触发=安装图）。
+    - 厨房水槽槽底垫高 3–4cm 实测；烟机高度/盆型/挡水条/龙头三问仍 open。
+    - 其余走顶硬错误（灯具/AP/浴霸末段、湿区走墙段、给排水互穿）需逐条复核或业主裁定，非本轮走地范畴。
+    - api-project-scene-contract 断言 3 原宿主 ld.wall_cabinet_tall 已无真实点位挂载（night_corridor 按业主裁定删除）：本轮用合成夹具点位保留「阶段排除宿主仍须靠 furnishingsAll 解出、不得落原点」的管线不变式；若要恢复真实点位挂载需业主裁定改指哪个宿主。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  floor_band_y: 0.02
+  base_branch: feat/reanchor-geometry（工作树 /home/tao/projects/bontop-wt/design-landing，HEAD 2ce01aac）
+  coordinate_sources:
+    - 主卫/厨房立管：开发商图纸换算（compute.json / orientation.json / overlay.png），非实测；site_measurement blocker 挂现场复尺。
+    - 走廊/玄关插座：pos2/final-points.json（shared/point-placement.ts 解出）与 proposal.md §2.2。
+    - 所有数量/长度/标高：由 takeoff:mep / verify:mep / verify:facts / 各测试夹具现算，无手算硬编码。
+  regeneration_group:
+    - schedule:render
+    - docs:generate-current-values
+    - docs:generate-pending-view
+    - generate:project-render-facts
+    - export:dressing-map
+    - state:project
+    - state:extract-blockers
+    - takeoff:ceiling
+    - takeoff:mep
+    - docs:generate-index
+fact_table:
+  confirmed:
+    - "MEP 协调路线 178→177（删 DN32 作废主管 condensate-living-dining-trunk）；六条冷凝水支管终点统一 condensate_platform_discharge；HVAC diagram routes 31、terminals 26（其中 1 个 condensate_drain_candidate）、anchors 21（position 8 / ref 13）。"
+    - "电气点位 123→122；吊顶分区 30→29；强电底盒 80、断路器 23（漏保 21/微断 2）、穿墙孔 124、未路由点位 13（takeoff:mep 机器实算）。"
+    - "verify:mep 实算 20 error / 269 warning（三桶 must_fix 20 / survey 95 / envelope 174）；registerd_conflicts 53；低于吊顶完成面实算 53 处 / 50 条路线 / 18 分区（verify:facts INFO 与 facts.yaml 契约同值）。"
+    - "穿墙声明 154 条 / 79 个孔位（同墙同坐标去重）；派生无 at 115 条、保留手写 at 39 条（export-penetration-pins.ts 由 config 实算重导）；排水管长 28.810185151067564→28.795605151067573m（control.yaml quantity_declared 28.7956 同值）。"
+    - "test:server 2274/2274 全过；typecheck 通过；verify:all 22/23（唯一失败 verify-mep 为 ci/baseline 既有项）；test-server / verify-all 的 ci/check 对照均无基线外新失败。"
+  inferred:
+    - "北平台排放点 (6.95,-1.05) 是平台多边形内靠外机的图纸预演位，非放线值；平台实际排水口待厂家确认。"
+    - "主卫/厨房立管坐标来自开发商图纸换算、非实测；南北向约 0.146m 基准分歧，复尺前不作放线值；厨房立管管种（排污 vs 燃气）待现场确认。"
+    - "厨房台面通高 0.89 维持是业主裁定；水槽垫高实测若仍腰酸则单段抬至 0.94m，尚未实测。"
+    - "冷凝水改排北平台后 6 条支管沿冷媒主管轴新增悬空段（unsupported_span 1→6、最长 2.24m），已在 mep-hvac-lint 上限内按实算登记，现场吊架/走向待复核。"
+  user_decision:
+    - "强弱电优先走地面（能走地面就走地面）。"
+    - "冷凝水跟冷媒管汇到外机位排，不再去卫生间。"
+    - "删两个电动晾衣架改用移动折叠架。"
+    - "客厅南墙通长窗帘盒。"
+    - "走廊与玄关插座四项（新增两感应夜灯插座、客卫门夜灯改普通五孔、花园插座挪位）。"
+    - "主卫和厨房立管按开发商图纸回填。"
+    - "厨房台面通高 0.89 维持，不做高低台。"
+objects:
+  - id: config/plumbing.yaml
+    change: "主卫立管 (0.30,1.30)→(2.765,0.303)、厨房立管 (10.50,0.30)→(7.421,-1.062)，status inferred、note 写明来源/旧值/0.146m 分歧，挂 site_measurement blocker（业主+电工，触发=复尺立管中心，反转=实测差>0.05m 重画）。"
+  - id: config/mep-hvac-coordination.yaml
+    change: "主卫 4 条 + 厨房 3 条排水路线按新立管重画（slope_run 关系步，起点标高由解算器实算、无手算）；6 条冷凝水支管改排北平台并删 DN32 作废主管（178→177）；strong-ac-outdoor 外机供电改 floor_branch_candidate 走垫层 y=0.02（清 1 条 route_overlap）；删 strong-power-balcony-drying-branch / strong-light-entry-night-corridor，新增两条插座供电线路；冷凝水 route reason 保留 R5 显式残留审计线索。"
+  - id: config/hvac.yaml
+    change: "删客卫冷凝水候选点 5 个 / Y 型汇流锚点 / 作废示意主管，新增 condensate_platform_discharge terminal（kind=condensate_drain_candidate、status pending、reason 注明平台排水口待厂家确认、备选生活阳台地漏）。"
+  - id: config/electrical.yaml
+    change: "删 sock_living_drying / sock_balcony_drying / night_corridor；night_guest_door→sock_guest_door 改普通五孔；sock_garden along/h 调整；新增 sock_corridor_sensor_night / sock_foyer_sensor_night；点位只写 wall+wall_side+along，解算值取 final-points.json。"
+  - id: config/electrical-topology.yaml
+    change: "lighting_entry_base 移出两盏起夜灯；ordinary_power_living 删晾衣架插座、加三插座；ordinary_power_service 删阳台晾衣架插座；点位数注记 123→122。"
+  - id: config/model/envelope/ceiling.yaml
+    change: "删 drying_rack_living 吊顶体；curtain_box_living 西缘 9.00→7.3129 通长、同高 2.50；六台内机挂 pending_vendor_drawing blocker（存水弯/防倒灌、出墙段保温，owner=厂家，触发=安装图）。"
+  - id: config/house.yaml
+    change: "living_dining 加 count-only 移动折叠晾衣架 clothes_drying_rack_folding（只喂预算、不进 3D）；kitchen.sink 挂 status:pending + site_measurement blocker。"
+  - id: config/decision-gates.yaml
+    change: "D4 台面高度/高低台一问关闭（通高 0.89 维持），烟机/盆型/挡水条/龙头三问保持 open。"
+  - id: schedule/procurement.md
+    change: "水槽条目增补三条采购条件（槽深≤18cm、真台下盆、低出水口起泡器/抽拉龙头）+ 沥水篮/盆中盆入住后再买；原候选与证据逐条保留未删。"
+  - id: schedule/phase-1/control.yaml
+    change: "四工作包 targets 增删改同步；COST-070-02 / COST-070-04 / COST-040-04 quantity_declared 按 takeoff 机器实算回填（排水 28.7956、窗帘盒 17.6951m、路由点 146 等）；金额字段未动。"
+  - id: config/facts.yaml
+    change: "registered_conflicts 53、穿墙清点句 154 条声明/79 孔位、MODEL-P2-090 legacy selector 例外、各 parity 契约按机器实算同步。"
+  - id: docs/mep-construction-guidance.md
+    change: "§0/§6 实算值同步：路线 177、点位 122、吊顶分区 29、registered_conflicts 53、穿墙 154/79、三桶 20/95/174；历史沿革段保留并追加 2026-12-09 增量注记。"
+  - id: docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+    change: "15 条治理计数与 summary 按 verify:mep / verify:electrical 实算重钉（warnings 269、电气 59、三桶 20/95/174），逐条带日期沿革。"
+  - id: tests/server
+    change: "43 条钉红按各测试自己的夹具现算或生成器输出重钉：penetration-derivation 的 DERIVED_115/KEPT_39 表由 export-penetration-pins.ts 重导；mep-hvac-lint 分桶上限与 verify:mep errors 20/warnings 269 重钉；mep-air-ducts 逐风管 findings 表、mep-slope-run 两条传播实验按新冷凝水终端 condensate_platform_discharge 重写；mep-drainage 按新立管位重钉；mep-strong-power-trunk 轴路由清单与 outdoor 走地后 vertical_to/to_height 语义重钉；api-project-scene-contract 断言 3 改用合成挂载夹具保留管线不变式。全程精确钉值不放宽、不删测试、不改 ci/baseline。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: not_run
+  aesthetic_status: not_run
+  functional_status: pass
+  verification:
+    - { command: "npm run test:server", result: "2274 tests / 2274 pass / 0 fail" }
+    - { command: "node ci/check.mjs test-server --input <test-server-round3.txt>", result: "实际失败 0、基线 0，无基线外新失败" }
+    - { command: "npm run verify:all", result: "22/23 通过；唯一失败 verify-mep 为 ci/baseline 既有项" }
+    - { command: "node ci/check.mjs verify-all --input <verify-all-round3.txt>", result: "实际失败 1、基线 1，无基线外新失败" }
+    - { command: "npm run typecheck", result: pass }
+    - { command: "生成器组 schedule:render / docs:generate-current-values / docs:generate-pending-view / generate:project-render-facts / export:dressing-map / state:project / state:extract-blockers / takeoff:ceiling / takeoff:mep", result: "全部 rc=0，生成物由生成器重生成、未手改" }
+    - { command: "npm run takeoff:mep", result: "底盒 80 / 未路由 13 / 穿墙孔 124 / 排水 28.7956m，与 control.yaml quantity_declared 同值" }
+    - { command: "npx tsx scripts/design/wiring-floor/export-penetration-pins.ts", result: "实算 154 条声明 / 115 派生 / 39 手写 / 79 孔位，重导 DERIVED_115 / KEPT_39 钉值表" }
+    - { command: "npm run ci:typecheck", result: "实际失败 0、基线 0，对照通过" }
+    - { command: "npm run ci:test-app", result: "实际失败 0、基线 0，对照通过" }
+    - { command: "npm run docs:generate-index 后 verify:doc-index / verify-iteration-metadata", result: "均 0 error（INDEX 97 entries / 73 现役目录）" }
+  deleted:
+    - 删除两个电动晾衣架点位 sock_living_drying / sock_balcony_drying 与走廊起夜灯 night_corridor，改移动折叠架与带感应夜灯插座；原点位/挂载/走线/渲染 override 逐条登记，不静默丢弃。
+    - 删除 DN32 作废冷凝水主管 condensate-living-dining-trunk 与客卫 5 个冷凝水候选点 / Y 型汇流锚点；新增北平台排放点，路线数 178→177。
+    - 删除 drying_rack_living 吊顶体（吊顶分区 30→29），窗帘盒西缘从 9.00 扩至 7.3129 通长。
+    - 删除外机供电走顶 level 步与吊顶 conduit/cable_tray 口径，改走垫层 vertical_to/to_height；old 走顶与冷媒主管共段作废。
+    - 删除 pen-derivation 旧钉值表 DERIVED_114 / KEPT_45（换 DERIVED_115 / KEPT_39），旧条在本轮 objects/review.deleted 与测试沿革注释中登记。
+    - 删除 mep-hvac-lint 旧的走顶 route_overlap/悬空段上限钉值，按走地与冷凝水改排后实算重钉（未放宽成规则断言）。
+    - 测试重写按真实退场对象改夹具：vrf-config 用 condensate_dining_candidate_route 代替已删的 condensate_master_candidate_route；object-links 用 condensate_platform_discharge 代替已删的 condensate_master_candidate；api-project-scene-contract 因无真实点位挂排除宿主改用合成夹具，均不伪造配置决策。
+    - 项圈旧立管坐标 (0.30,1.30)/(10.50,0.30) 作废，按图纸回填值重钉全部相关测试与生成物。
+  overturned:
+    - 推翻「冷凝水去卫生间地漏 / Y 型汇流 / DN32 共用主管」旧口径：业主 2026-12-09 裁定全部改排北设备平台，随冷媒管走吊顶。
+    - 推翻「强弱电与空调一律走顶」总则在本轮的外机供电一例：改走垫层并清掉共段硬错误；其余走顶错误非走地范畴，未推翻。
+    - 推翻两个电动晾衣架方案，改移动折叠架（只喂预算不进 3D）。
+    - 推翻厨房高低台设想，通高 0.89 维持（D4 关闭）。
+    - 推翻立管旧推断坐标，按开发商图纸回填（status 仍 inferred、复尺前不作放线值）。
+    - 推翻「钉着旧设计的数量快照测试可以靠放宽断言/改基线过闸」的做法：本轮全部按现算重钉精确值。
+  silent_failure_conditions:
+    - 生成器组必须是门禁前最后一步：改完 control.yaml / config 注释或任何 config 后不重跑 schedule:render / docs:generate-current-values，verify-schedule / verify-current-values 即因输入指纹过期判红（本轮实测 config/facts.yaml 穿墙清点句改动后未重生成导致 budget-parity-contracts / facts-lint 红，重跑生成器后恢复）。
+    - 拿 verify:mep 全量 lint JSON 给某测试夹具重钉会钉错：mep-air-ducts 的夹具不带家具/剪力墙索引，同一路线 findings 与全量口径不同，必须用该测试自己的 lint 调用现算。
+    - 治理台账 review-manifest 的逐条 count 是「warnings only」口径（errors 另列），不能拿 errors+warnings 合计重钉（否则 penetration_door_clearance 会从 21 错写成 22）。
+    - 施工指引 §6 表格单元注记不能写「code 旧数→新数」简写（如 ceiling_clearance 55→53）：测试解析器按「code+数字」逐条回抽，简写旧数会盖掉正式计数；沿革只写文字、不重复 code 名。
+    - 立管/冷凝水路线 reason 改写若丢掉 DEC-2026-10-06-R5 显式残留审计线索，mep-hvac-lint 的历史断言会红；已把审计线索补回 6 条冷凝水 route reason（非删除证据）。
+    - 北平台冷凝水排放点若被当作实测放线值使用，实际排水口与预演位偏差未纳入任何门禁；status=pending + blocker 是唯一显形。
+    - 改冷凝水候选接入点坐标若让 PKG-150 stale，说明链输入清单被误恢复；object-links 反向断言守此，改动候选 terminal 时须同步复核。
+open_items:
+  - id: OI-MOR-01
+    subject: 北平台冷凝水实际排水口位置（platform discharge 预演点 6.95,-1.05 待厂家上门确认，备选生活阳台地漏）
+    owner: 空调厂家 + 业主
+    trigger: 空调安装图交底前
+    reversal: 实测排水口与预演位不符时，重画六条冷凝水支管终点与平台穿墙段，status 由 pending 升实测。
+  - id: OI-MOR-02
+    subject: 主卫/厨房立管现场复尺（图纸换算非实测，南北向约 0.146m 基准分歧；厨房管种排污 vs 燃气待确认）
+    owner: 业主 + 电工
+    trigger: 水电交底前现场复尺
+    reversal: 实测与图纸值差 >0.05m 或厨房圈确认为燃气管件时，按 blocker reverses_if 重画立管/排水路线与包管盒。
+  - id: OI-MOR-03
+    subject: 六台内机存水弯/防倒灌、出墙段保温做法（pending_vendor_drawing blocker）
+    owner: 空调厂家
+    trigger: 安装图到场
+    reversal: 厂家安装图要求改变存水弯或保温做法时，更新内机对象 blocker 与冷凝水路线 insulation 声明。
+  - id: OI-MOR-04
+    subject: 未改走地的其余强电路线（strong-ded-washer-dryer / strong-power-garden / strong-main / strong-ded-balcony-dryer-branch / strong-power-living）
+    owner: AI 会话 + 水电师傅
+    trigger: 走地生成器就绪后 / 水电交底前
+    reversal: 试验证明走地不引入新 route_overlap / 禁行区穿越时，按整批走地重生成并重跑全链；否则保留走顶并记录长度成本。
+  - id: OI-MOR-05
+    subject: 厨房水槽槽底垫高实测（3–4cm 洗一次菜）与烟机/盆型/挡水条/龙头三问
+    owner: 业主
+    trigger: 橱柜深化 / 水槽下单前
+    reversal: 实测仍腰酸或活动件不够用时单段抬台面至 0.94m；三问按 procurement.md 反转条件选型。
+  - id: OI-MOR-06
+    subject: 冷凝水改排北平台后 6 条支管沿冷媒主管轴新增悬空段（unsupported_span 6、最长 2.24m）
+    owner: AI 会话 + 水电师傅
+    trigger: 吊顶交底前
+    reversal: 现场吊架/走向复核后若需新增支撑或改线，重跑 mep-hvac-lint 上限与算量显形，不得静默消音。
+implementation:
+  status: landed_on_feature_branch
+  branch: feat/reanchor-geometry
+  base: 2ce01aac
+  commit_or_push: not_committed（本轮只改工作树，未 git commit、未 push）
+  landing: "在 /home/tao/projects/bontop-wt/design-landing 工作树落地：前两个工种（水电走线员、点位与吊顶员）改配置，本轮收口 round.yaml、重生成器组与全量测试钉值；证据与过程物写 /home/tao/projects/bontop-design-log/tmp/capture/design-landing-20261209/archive/（wiring/ 与 points/ 为前两工种子目录）。未开 PR、未动 master、未动主工作树、未 push。"

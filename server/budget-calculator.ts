@@ -294,6 +294,7 @@ export function loadMasonryTakeoff(
       top: Number(element.top),
       pipeDiameterMm: Number(element.pipeDiameterMm ?? 110),
       ...(element.zone !== undefined ? { zone: String(element.zone) } : {}),
+      ...(element.niche !== undefined ? { niche: { layers: Number(element.niche.layers) as 1 | 2 } } : {}),
     }));
 
   return computeMasonryTakeoff({

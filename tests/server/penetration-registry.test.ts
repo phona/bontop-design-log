@@ -4,6 +4,7 @@
 // reason/owner/expires、机电类型未申报参与策略，都必须 fail-closed。
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { load as parseYaml } from 'js-yaml';
 import { readFileSync } from 'node:fs';
 import {
@@ -22,6 +23,8 @@ import { validateFurnitureOpenings } from '../../shared/penetration/openings.js'
 import { relationshipExemptsPair, validateRuntimePenetration } from '../../shared/penetration/rules.js';
 import { requiredClearance } from '../../shared/spatial-validation.js';
 import { loadSceneInputs, buildRuntimeScene, collectPenetrationObjects } from '../../shared/penetration/scene.js';
+import { multiPanelSlidingDoorOpenObbs } from '../../shared/penetration/envelopes.js';
+import { FLOOR_Y } from '../../shared/render/SceneBuilder.js';
 import type { SpatialIssue } from '../../shared/spatial-validation.js';
 
 const issue = (code: string, entity: string, level: SpatialIssue['level'] = 'error'): SpatialIssue => ({
@@ -123,7 +126,7 @@ describe('penetration waivers', () => {
 });
 
 describe('relationship waiver migration (2026-10-09)', () => {
-  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条。
+  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条；2026-12-06 烟道包砖：新增包管包含井体 contained 与装饰罩坐烟机顶 stacked，现锁17条。
   // 少一条 = 合法叠放被误报成穿模；多一条 = 悄悄放行一次真互撞；保留本历史说明供差异追溯。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
@@ -141,9 +144,11 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_cooktop_cutout', type: 'attached', pair: ['kitchen.cabinet_run_east', 'kitchen.gas_stove'] },
     { id: 'kitchen_ro_purifier_inside_sink_base', type: 'contained', pair: ['kitchen.cabinet_run_north_east', 'kitchen.ro_purifier'] },
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
+    { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
+    { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
   ];
 
-  it('keeps the 15 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 17 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');
@@ -278,6 +283,18 @@ describe('furniture vs door openings', () => {
     assert.equal((issues[0].evidence as { opening?: string }).opening, 'd_test');
   });
 
+  it('uses the finished frame cut for clear width and allows furniture in side infill', () => {
+    const walls = [{
+      ...wall('w_test', 0, 0, 3, 0),
+      openings: [{ id: 'd_finished', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward', hinge: 'start' }],
+    }];
+    // 毛坯 x[1.05,1.95]；成品门框外沿 x[1.05,1.90]。
+    const inInfill = entry('furniture:room:desk:0', 'desk', 0, 0.75, 1.92, 2.02, -0.3, 0.3);
+    assert.deepEqual(validateFurnitureOpenings({ walls: walls as never, furniture: [inInfill], source: 'test' }), []);
+    const inCut = entry('furniture:room:desk:1', 'desk', 0, 0.75, 1.85, 1.92, -0.3, 0.3);
+    assert.ok(validateFurnitureOpenings({ walls: walls as never, furniture: [inCut], source: 'test' }).some((item) => item.code === 'pen.furniture.opening_blocked'));
+  });
+
   it('ignores furniture entirely outside the wall thickness even inside the expanded jamb rectangle', () => {
     const walls = [{
       ...wall('w_test', 0, 0, 3, 0),
@@ -325,5 +342,23 @@ describe('penetration collection invariants', () => {
   it('keeps the penetration code registry free of duplicates', () => {
     assert.equal(new Set(PENETRATION_RULE_CODES).size, PENETRATION_RULE_CODES.length);
     assert.equal(new Set(PENETRATION_LAYER_CODES).size, PENETRATION_LAYER_CODES.length);
+  });
+
+  it('keeps the guest-bath door OBB vertical range identical to the rendered leaf', () => {
+    const inputs = loadSceneInputs();
+    const scene = buildRuntimeScene(inputs);
+    scene.scene.updateMatrixWorld(true);
+    const id = 'multi_panel_sliding_door_gbath';
+    const element = inputs.elements.find((item) => item.id === id);
+    assert.ok(element?.type === 'multi_panel_sliding_door_run');
+    const group = scene.index.multiPanelSlidingDoorGroups.get(id)!;
+    const bottomMesh = group.getObjectByName(`multi_panel_sliding_door:${id}:bar:0:-1`) as THREE.Mesh;
+    const topMesh = group.getObjectByName(`multi_panel_sliding_door:${id}:bar:0:1`) as THREE.Mesh;
+    const bounds = new THREE.Box3().setFromObject(bottomMesh);
+    const topBounds = new THREE.Box3().setFromObject(topMesh);
+    const obb = multiPanelSlidingDoorOpenObbs(element, inputs.layout.walls, inputs.layout.rooms, FLOOR_Y)[0];
+    assert.ok(Math.abs(obb.center.y - obb.half[1] - bounds.min.y) < 1e-9);
+    assert.ok(Math.abs(obb.center.y + obb.half[1] - topBounds.max.y) < 1e-9);
+    assert.ok(bounds.min.y > FLOOR_Y, '台阶抬高后的门扇不得仍落在旧干区底面');
   });
 });

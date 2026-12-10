@@ -1,0 +1,51 @@
+# 回路 / 控制改动（与 point-spec.yaml、spec.json 同批落盘；apply.py topology 读取）
+# 口径： breaker / capacity 是字符串；list 值整体替换；note_append 追加到既有 note 末尾。
+circuits:
+  - id: dedicated_waterbar_s1
+    anchor_after: ordinary_power_living
+    block:
+      panel_id: panel_strong
+      purpose: dedicated_load
+      status: proposed
+      member_point_ids: [sock_waterbar_s1]
+      dedicated_load: true
+      capacity: "≈2.1kW"
+      wire_size: "2.5mm²(φ16)"
+      breaker: "C16A+漏保"
+      note: "水吧 S1 即热饮水机单独回路（2026-12-05 走地整改新增）：零售页 2100W，属 GB 55038-2025 7.4.4 的 2kW 以上设备，不得再挂 ordinary_power_living；点位 sock_waterbar_s1 与 sock_waterbar 同板分组（五孔里单独一路的一位）。功率/插头（10A 还是 16A）待 SKU 铭牌核，核后改 capacity 与 breaker；电箱位数随 22→23 路复核（见 pending_parameters）。"
+  - id: ordinary_power_living
+    set:
+      capacity: "≈2.0kW（S1 即热饮水机拆出后：水吧 EM450 咖啡机 + 预留、电视/音响/机顶盒、中心地插、网关）"
+    note_append: "2026-12-05 走地整改：S1 即热饮水机（零售页 2100W）按 GB 55038-2025 7.4.4 拆出为 dedicated_waterbar_s1，本回路容量由 ≈2.6kW 下调；走地后本回路低位点改 strong-floor-living-* 走线"
+  - id: lighting_bedrooms_bath
+    set:
+      breaker: "C16A+漏保"
+    note_append: "2026-12-05 走地整改：本路含厨房平板灯（完成面 2.50m），灯具高度 ≤2.5m 按 GB 55024-2022 4.5.4 应设剩余电流动作保护，breaker 由 C16A 改 C16A+漏保（位数按 1P+N 漏保占位复核）"
+  - id: lighting_entry_base
+    set:
+      breaker: "C16A+漏保"
+    note_append: "2026-12-05 走地整改：走廊/玄关筒灯完成面 2.50m，灯具高度 ≤2.5m 按 GB 55024-2022 4.5.4 应设剩余电流动作保护，breaker 由 C16A 改 C16A+漏保"
+controls:
+  - id: control_living_entrance_corridor
+    set:
+      target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
+    note_append: "2026-12-07 全屋筒灯评审：本组控制客厅吸顶灯与东西边吊各 3 盏筒灯；light_entry_foyer 仍由 control_garden_light 单控，不挂本组。"
+
+# 头注由 apply.py 按落盘后的机器条目数渲染；历史沿革句不改，只替换当前口径。
+header_replacements:
+  config/electrical-topology.yaml:
+    - { pattern: '（当前 circuits.length=22）。', replacement: '（当前 circuits.length={circuit_count}；2026-12-05 走地整改新增 dedicated_waterbar_s1，22→{circuit_count}）。', expect_matches: 1 }
+    - { pattern: '4\) 22 路 \+ 2P', replacement: '4) {circuit_count} 路 + 2P', expect_matches: 1 }
+    - { pattern: '\*\*22 路 vs', replacement: '**{circuit_count} 路 vs', expect_matches: 1 }
+    - { pattern: 'config/electrical\.yaml 共 (\d+) 个点位', replacement: 'config/electrical.yaml 共 {point_count} 个点位', expect_matches: 1 }
+    # 保留基线沿革终点 120→118，依次追加走地 118→120 与浴霸追改 120→当前数；不得改写旧终点。
+    - { pattern: '(120→118；)(登记日 2026-10-04 首登)', replacement: '\1 2026-12-05 走地整改新增 sock_waterbar_s1，118→120；2026-12-06 浴霸线控面板追改：删无线面板、增两个机器自带线控面板，120→{point_count}；\2', expect_matches: 1 }
+    - { pattern: '强电箱规格未确认（2026-12-04 厨房改造后为 22 路）', replacement: '强电箱规格未确认（2026-12-05 走地整改后为 {circuit_count} 路）', expect_matches: 1 }
+    - { pattern: '\*\*22 路仍确定装不下', replacement: '**{circuit_count} 路仍确定装不下', expect_matches: 1 }
+    - { pattern: '2026-12-04 厨房新增两路后总数 22）', replacement: '2026-12-04 厨房新增两路后总数 22；2026-12-05 新增 S1 专线后总数 {circuit_count}）', expect_matches: 1 }
+    - { pattern: '箱体位数按 22 路重算', replacement: '箱体位数按 {circuit_count} 路重算', expect_matches: 1 }
+    - { pattern: '回路总数 20→22 与导台墙插回路同步', replacement: '回路总数 20→22 与导台墙插回路同步；2026-12-05 新增 S1 专线后 22→{circuit_count}', expect_matches: 1 }
+  config/mep-hvac-coordination.yaml:
+    - { pattern: '本表 routes 共 (\d+) 条', replacement: '本表 routes 共 {route_count} 条', expect_matches: 1 }
+    # 保留基线沿革终点 154→155，依次追加走地 155→177 与浴霸追改 177→当前数；不得改写旧终点或错标批次。
+    - { pattern: '(\d+→155。)(?! 2026-12-05 走地整改)(")', replacement: '\1 2026-12-05 走地整改：低位强/弱电改走垫层并补走顶支线，路线 155→177。 2026-12-06 浴霸线控面板追改：增两条 strong-signal-batheheater-* 信号管，路线 177→{route_count}。\2', expect_matches: 1 }

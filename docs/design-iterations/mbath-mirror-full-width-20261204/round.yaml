@@ -33,7 +33,7 @@ brief:
   forbidden:
     changes:
       - 不动浴室柜/马桶/龙头/墙排/盆/淋浴屏/门；不改墙/门洞/量房参照。
-      - 不改客卫 gbath.mirror_cabinet（行内覆盖只作用于主卫件，共享配方不动）。
+      - 不改客卫 gbath.mirror_cabinet（行内覆盖只作用于主卫件，共享配方不动，已作废，2026-12-07 定稿见 round.yaml）。
       - 不碰工作区并行在途的厨房/吊顶/照明改动（git status 里的其它 M 文件）。
       - 不提交、不推送、不碰 master（实现后单独提交/推送到 feat/reanchor-geometry）。
   open_questions:
@@ -49,7 +49,7 @@ datum:
     depth_m: 0.16
     bottom_y: 1.10
     aabb_z: "[1.05,2.55]"  # 覆盖整条浴室柜 z[1.05,2.55]、南端抵南墙北完成面
-    note: 行内 width/depth 覆盖只作用于主卫件；客卫共享配方 mirror_cabinet_gbath 0.66/0.14 不动。
+    note: 行内 width/depth 覆盖只作用于主卫件；客卫共享配方 mirror_cabinet_gbath 0.66/0.14 不动（已作废，2026-12-07 定稿见 round.yaml）。
   socket:
     id: sock_mbath_vanity
     along_before: 2.32  # z=2.05，落进整片镜柜投影、强电穿柜
@@ -61,7 +61,7 @@ fact_table:
   confirmed:
     - gate:visual CLEAR（改动前；改动后见交付汇报）。
     - verify:furniture OK（整片镜柜摆位不越界/不撞门/不重叠）。
-    - 镜柜仅主卫一件带行内 width/depth；客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不变。
+    - 镜柜仅主卫一件带行内 width/depth；客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不变（已作废，2026-12-07 定稿见 round.yaml）。
   inferred:
     - 整片镜柜 1.5m/深 0.16m 为设计预演，SKU 冻结后复核。
   user_decision:
@@ -94,7 +94,7 @@ review:
   overturned:
     - 上轮「镜柜宽 1.0m（z[0.95,1.95]）跟盆同轴」——业主「镜子做一片过去、更通透」，本轮改 1.5m 整片覆盖整条柜体上方，不再跟盆居中（盆仍偏北 0.35m）。
   silent_failure_conditions:
-    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽；靠「仅主卫件带行内 width/depth」守住。
+    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽；靠「仅主卫件带行内 width/depth」守住（已作废，2026-12-07 定稿见 round.yaml）。
     - 插座若漏移仍落 z=2.05 → 强电末段穿整片镜柜（mep-hvac-lint 家具碰撞）；已移到 z=1.00 镜柜北缘外。
     - 镜柜 z[1.05,2.55] 南端若算错越过南墙完成面 2.55 → verify:furniture 越界拦截；本轮 OK。
     - 整片镜柜遮挡门视线属视觉取舍（未被机器检测）：门内开合页东，全开门叶 x≈1.95 会挡进门看向镜柜的视线；业主已知悉，门向另轮再定。

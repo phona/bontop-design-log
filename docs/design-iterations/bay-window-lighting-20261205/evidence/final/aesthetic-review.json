@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "non_blocking_notes": [
+    "厨房六灯同屏成立：2×2 主灯形成均匀基础照明，bay 两盏补光在北台面形成更集中的任务光层，主灯与补光之间有适度重叠，上下层级清楚，未打乱整体构图。",
+    "主卧四灯沿 L 形飘窗连续展开，西段双灯与南段双灯节奏相近；第4盏的光斑集中在南墙/窗帘侧，当前视角未见直接打亮床面，四灯作为一组成立。",
+    "主卫三灯在画面中呈浅三角弧列，光斑向西北转角叠合，干区氛围完整；角落两灯叠区略亮，若最终光束角偏大，可在现场试照时微调角度或亮度。",
+    "主卧 3000K 的暖光倾向与厨卫 4000K 的中性光倾向在画面中可辨，蓝色玻璃与暖光形成清楚但不割裂的冷暖对比；三处灯具本体均为小面积高亮，未见明显过曝或刺眼镜头眩光。",
+    "当前阴影柔和，厨房台面、主卧低柜与主卫转角均有可读的光斑层次；主卫整体明度较平均，但作为干区环境光仍保持了一致的组群关系。"
+  ],
+  "evidence_refs": [
+    "docs/design-iterations/bay-window-lighting-20261205/round.yaml",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/kitchen-bay-lighting.png",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/kitchen-runtime.json",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bedroom-bay-lighting.png",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bedroom-runtime.json",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bath-bay-lighting.png",
+    "docs/design-iterations/bay-window-lighting-20261205/evidence/final/master-bath-runtime.json"
+  ],
+  "requested_changes": [],
+  "assumptions": [
+    "本 PASS 仅针对当前 Web 预演中 interiorLighting.on=true、sunlight=false 的美学表现，不代表实测照度、最终 SKU 光学表现或现场眩光控制已经确认。",
+    "round.yaml 中的开孔、空腔、龙骨/管线净距、湿区等级、驱动检修与智能 SKU 兼容性仍为 inferred/site_pending，未升格为 confirmed。",
+    "主卧第4盏按业主批准的避床可调射灯意图评估；最终初始角度、遮光件与避床效果仍需现场试照锁定。",
+    "本美学 PASS 不替代 config、geometry、functional 或 construction 验收。"
+  ]
+}

@@ -82,6 +82,8 @@ export interface MasonryBaySillInput {
   depth: number;
   /** 台面标高（face=front 的带底）。缺省 0。 */
   sill?: number;
+  /** 构件沿宿主墙的有效区间（米）；finish.tile 未单独写 along 时继承它。 */
+  along?: [number, number];
   /** 该构件所在墙的折线（弧墙）；缺省则回落到墙表的 segments / 单段弦线。 */
   segments?: MasonrySegment[];
 }
@@ -115,6 +117,8 @@ export interface MasonrySillRegionInput {
   face: MasonrySillFace;
   /** 沿构件所在墙的区间（米）；缺省 = 整条 run。 */
   along?: [number, number];
+  /** 明示本面属于该窗洞的窗台/窗带；F07a 只豁免这个同墙洞口，避免把瓷砖盖洞误报为多算。 */
+  opening_id?: string;
   zone?: string;
 }
 
@@ -199,6 +203,8 @@ export interface MasonryPipeBoxInput {
    * 总量与 byRoom 时分区合计少 2.644㎡；声明了 zone 的盒按声明分区。
    */
   zone?: string;
+  /** 可选壁龛子声明：本模块只派生个数，不派生内衬/防水/美缝展开面积。 */
+  niche?: { layers: 1 | 2 };
 }
 
 /** 一条包管盒派生后的量。 */
@@ -269,6 +275,8 @@ export interface MasonryRegionResult {
   band: number;
   /** sill_region 的面；wall_region 为 undefined。 */
   face?: MasonrySillFace;
+  /** 明示所属窗洞；仅用于 F07a 精确豁免，不让普通墙砖盖洞。 */
+  opening_id?: string;
   /** 竖向面还是水平面——二维不重叠校验按朝向分组（见 computeMasonryTakeoff）。 */
   orientation: 'vertical' | 'horizontal';
   /** 水平面标高（top 面 = sill+height；underside = sill）。 */
@@ -378,6 +386,11 @@ export interface MasonryTakeoffResult {
   pipeBoxBoardSqm: number;
   /** 包管灌砂浆体积（m³）。 */
   pipeBoxMortarCum: number;
+  /** 壁龛总个数（只数 pipe_box.niche 声明，不派生面积）。 */
+  nicheCount: number;
+  /** 单层 / 双层壁龛个数；人工各按生效卡「壁龛」行的单层/双层价。 */
+  nicheSingleCount: number;
+  nicheDoubleCount: number;
   byRoom: Record<string, MasonryRoomTakeoff>;
   byZone: Record<string, number>;
   /** 独立推导的「可贴实体墙长」逐房（米）：房间 boundary 被未 suppress 实体墙覆盖的长度。 */
@@ -561,7 +574,8 @@ export function masonrySillBand(bay: MasonryBaySillInput, face: MasonrySillFace)
  * fail-closed 的几类错误（都是抛错，不是 warning）：
  *   - wall_region 引用不存在的墙 / 被 suppress 的墙（玻璃幕墙不可贴砖）
  *   - along 越出墙长（含 sill_region 越出构件 run）
- *   - 同 (墙, 房间) 的竖向贴砖面二维重叠（along 与竖向同时重叠 = 双计）
+ *   - 同 (墙, 房间, 面所在平面) 的竖向贴砖面二维重叠（along 与竖向同时重叠 = 双计）；
+ *   墙线贴砖与 bay 室内前缘是不同平面，投影相交不算双计
  *   - 同一墙同一房间同一标高的水平贴砖面沿墙重叠
  *   - 贴砖带顶标高超净高（`clearHeight` 必填，不设默认值）
  *   - 瓷砖声明盖住门/窗洞（DEC-2026-10-09-P11 的 F07a：瓷砖不扣洞，盖住就是实打实多算）
@@ -604,6 +618,9 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     pipeBoxTileSqm: 0,
     pipeBoxBoardSqm: 0,
     pipeBoxMortarCum: 0,
+    nicheCount: 0,
+    nicheSingleCount: 0,
+    nicheDoubleCount: 0,
     byRoom: {},
     byZone: {},
     tileableWallLengthM: {},
@@ -684,15 +701,16 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     const runLength = segments.reduce((sum, segment) => sum + Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1), 0);
     if (!(runLength > 0)) throw new Error(`sill_region ${region.id}: bay_sill ${region.element} resolved to zero-length run`);
     const chord = Math.hypot(wall.x2 - wall.x1, wall.z2 - wall.z1);
-    if (region.along === undefined && Math.abs(runLength - chord) > 0.01) {
+    const effectiveAlong = region.along ?? bay.along;
+    if (effectiveAlong === undefined && Math.abs(runLength - chord) > 0.01) {
       // 弧墙：3D 端 SceneBuilder 缺 along 时默认取折线全长，而审计口径
       // （tmp/verify-wall-tile.ts / wall-tile-inspection.test.ts）取弦长。两种口径必然分叉，必须显形。
       result.warnings.push(
         `${region.id} 未声明 along，且 bay_sill ${region.element} 所在墙 ${bay.wall} 是弧墙（折线 ${runLength.toFixed(4)}m ≠ 弦长 ${chord.toFixed(4)}m）：本模块按折线全长算（与 3D 同源），弦长口径会少 ${((runLength - chord) * masonrySillBand(bay, region.face)).toFixed(4)}㎡；修法是给该声明补显式 along`,
       );
     }
-    const from = region.along ? Math.min(region.along[0], region.along[1]) : 0;
-    const to = region.along ? Math.max(region.along[0], region.along[1]) : runLength;
+    const from = effectiveAlong ? Math.min(effectiveAlong[0], effectiveAlong[1]) : 0;
+    const to = effectiveAlong ? Math.max(effectiveAlong[0], effectiveAlong[1]) : runLength;
     if (from < -EPS || to > runLength + EPS || to - from <= EPS) {
       throw new Error(`sill_region ${region.id}: along [${from}, ${to}] is outside target run (length ${runLength})`);
     }
@@ -736,6 +754,7 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
       top,
       band,
       face: region.face,
+      ...(region.opening_id ? { opening_id: region.opening_id } : {}),
       orientation: region.face === 'front' ? 'vertical' : 'horizontal',
       ...(region.face === 'front' ? {} : { planeY: bottom }),
       wallLength: runLength,
@@ -776,12 +795,12 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   }
 
   // ── 4. 不重叠校验 ────────────────────────────────────────────────────────
-  // 竖向贴砖面（wall_region + sill front）：同 (墙, 房间) 二维不重叠。
-  // 竖直接贴不算双计（R11：东墙 0.90m 杂砖带与 0.90→1.40m 灶台挡水条同墙堆叠合法）。
+  // 竖向贴砖面不重叠：wall_region 在墙线平面，sill front 在 bay 室内前缘平面。
+  // 两者投影可以相交（例如窗洞下方的矮墙正面与墙上砖带），但不是同一张面，不能按双计拦截。
   const verticalByKey = new Map<string, MasonryRegionResult[]>();
   for (const region of result.regions) {
     if (region.orientation !== 'vertical') continue;
-    const key = `${region.wall}|${region.room}`;
+    const key = `${region.kind}|${region.wall}|${region.room}`;
     (verticalByKey.get(key) ?? verticalByKey.set(key, []).get(key)!).push(region);
   }
   for (const [key, group] of verticalByKey) {
@@ -818,9 +837,8 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   }
 
   // ── 5. 洞口校验：瓷砖**不扣洞**（DEC-2026-10-09-P11），盖住即抛错 ───────────
-  // 口径与 `shared/finish/rules.ts` 的 F07a `finish.tile_over_opening` 一致：只查**竖向**面层
-  // （wall_region + sill 的 front 竖面）——`wall_region` 是单张 PlaneGeometry、不拆洞，
-  // 盖住洞口就是实打实多算。水平台面（top / underside）不在 F07a 现行范围内。
+  // 只查墙线平面的 wall_region。sill front 是 bay footprint 的室内前缘，位于墙线内侧
+  // depth 处，即使与窗洞在沿墙×竖向投影上相交，也没有盖住洞口本身。
   const openingsByWall = new Map<string, WallOpeningSpan[]>();
   // 量价算法审计 M-2：openingsAlongWall 会静默跳过投影落到墙段外的洞口
   // （中心不在任一段内 → 整个跳过）；那样的洞口既逃过 F07a 瓷砖盖洞校验，
@@ -851,8 +869,14 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     });
   }
   for (const region of result.regions) {
-    if (region.orientation !== 'vertical') continue;
+    if (region.opening_id && !declaredOpenings.some((opening) => opening.id === region.opening_id && opening.wall === region.wall)) {
+      throw new Error(`${region.id} opening_id=${region.opening_id} 未命中同墙真实洞口（${region.wall}）——窗台面豁免必须精确声明`);
+    }
+  }
+  for (const region of result.regions) {
+    if (region.kind !== 'wall' || region.orientation !== 'vertical') continue;
     for (const opening of openingsByWall.get(region.wall) ?? []) {
+      if (region.opening_id === opening.id) continue; // 明示的窗台/窗带面：与自身窗洞重叠合法
       const from = Math.max(opening.from, region.from);
       const to = Math.min(opening.to, region.to);
       const bottom = Math.max(opening.bottom, region.bottom);
@@ -1122,6 +1146,14 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
       throw new Error(`pipe_box ${box.id}: 管截面合计 ${pipeAreaSqm.toFixed(4)}㎡ 不小于盒截面 ${boxSectionSqm.toFixed(4)}㎡，灌浆量算不出——盒截面或管径声明有误`);
     }
     const mortarCum = (boxSectionSqm - pipeAreaSqm) * heightM;
+    if (box.niche !== undefined) {
+      if (box.niche.layers !== 1 && box.niche.layers !== 2) {
+        throw new Error(`pipe_box ${box.id}: niche layers 只能为 1 或 2`);
+      }
+      result.nicheCount += 1;
+      if (box.niche.layers === 1) result.nicheSingleCount += 1;
+      else result.nicheDoubleCount += 1;
+    }
     // 分区键与 wall/sill_region 同口径（zone 缺省 'visible'）：盒面面积必须
     // 同时进 byZone，否则分区合计少盒面 2.644㎡（Codex review 5938395280 minor）。
     const zone = box.zone ?? 'visible';
@@ -1152,14 +1184,20 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
   result.sillTileSqm = result.regions.filter((region) => region.kind === 'sill').reduce((sum, region) => sum + region.areaSqm, 0);
   result.totalTileSqm = result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm;
 
-  // 反边 / 开孔 / 壁龛等 extras 在 overlay 里**没有声明源**，无法派生延长米或个数——
-  // 必须显形（control.yaml COST-060-05 锚点：反边 60 元/米、底盒开孔 20 元/个、壁龛 250/400 元/个）。
-  // 包管自 2026-11-17 起有 pipe_box 声明源（本模块派生），不再列入本条。
+  // 反边 / 开孔等 extras 在 overlay 里**没有声明源**，无法派生延长米或个数——
+  // 必须显形（control.yaml COST-060-05 锚点：反边 60 元/米、底盒开孔 20 元/个）。
+  // 包管自 2026-11-17 起有 pipe_box 声明源；壁龛自 2026-12-07 起只派生个数，均不再列入本条。
   result.unpriced.push({
     id: 'extras_uncovered',
     quantity: null,
     unit: '—',
-    reason: '反边/海棠角/底盒开孔/壁龛在 overlay 无声明源，本模块不派生其延长米与个数（COST-060-05 锚点待报价轮）',
+    reason: '反边/海棠角/底盒开孔在 overlay 无声明源，本模块不派生其延长米与个数（COST-060-05 锚点待报价轮）',
+  });
+  result.unpriced.push({
+    id: 'niche_finish_uncovered',
+    quantity: null,
+    unit: '—',
+    reason: '壁龛内衬/防水/美缝展开面积的净深与板厚未定，不并入墙砖或包管盒面，须瓦工展开报价',
   });
 
   result.regions.sort((a, b) => a.id.localeCompare(b.id));

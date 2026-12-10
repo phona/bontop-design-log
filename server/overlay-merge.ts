@@ -13,7 +13,8 @@ import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { isWallSuppressed } from '../shared/suppression.js';
 import { deriveSkirtingRegions } from '../shared/skirting-derivation.js';
-import { ComponentBlockerSchema, pipeBoxBlockerRequired } from '../shared/project-render-facts-schema.js';
+import { ComponentBlockerSchema, multiPanelSlidingDoorBlockerRequired, pipeBoxBlockerRequired } from '../shared/project-render-facts-schema.js';
+import { NICHE_BOTTOM_MIN } from '../shared/render/PipeBoxNicheGeometry.js';
 import type { BaySillSegment, BaySillWallReference, SceneElement, WallSegment, CurtainPoint, WallPaintBand, WallTileBand } from '../shared/types.js';
 
 const PointSchema = z.object({ x: z.number(), z: z.number() }).strict();
@@ -133,6 +134,7 @@ const SillTileBandSchema = z
     id: z.string().min(1),
     face: z.enum(['front', 'top', 'underside']),
     along: z.tuple([z.number().nonnegative(), z.number().positive()]).optional(),
+    opening_id: z.string().min(1).optional(),
     zone: z.enum(['visible', 'covered']).default('visible'),
     color: z.string().optional(),
     room: z.string().optional(),
@@ -243,6 +245,61 @@ const SinglePocketDoorRunSchema = z
     message: 'single_pocket_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
   });
 
+// 多联动吊轨推拉门（2026-12-06）：清玻璃、轨道固定结构板或梁是类型语义，不接受 glass/track_mount。
+// 位置只认墙脸锚点；panels/open/stack_side/frame_side/frame_depth/leaf_thickness/leaf_bottom_gap 全部必填。
+// 台阶未决只由门顶层 blocker 承载，嵌套 blocker/bevel_blocker 均拒收，避免同一构件出两行。
+const WetFloorStepSchema = z
+  .object({
+    height: z.number().finite().positive(),
+    bevel_width: z.number().finite().positive(),
+    north_wall: z.string().min(1),
+    north_wall_side: z.enum(['north', 'south', 'east', 'west']),
+    plumbing_point_ids: z.array(z.string().min(1)).min(1),
+  })
+  .strict()
+  .refine((step) => new Set(step.plumbing_point_ids).size === step.plumbing_point_ids.length, {
+    message: 'wet_floor_step.plumbing_point_ids 不得重复',
+  });
+
+const MultiPanelSlidingDoorRunSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.literal('multi_panel_sliding_door_run'),
+    room: z.string().min(1),
+    line_anchor: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+      along: z.number().finite().nonnegative(),
+    }).strict(),
+    start_wall: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+    }).strict(),
+    end_wall: z.object({
+      wall: z.string().min(1),
+      wall_side: z.enum(['north', 'south', 'east', 'west']),
+    }).strict(),
+    panels: z.number().int().min(2),
+    height: z.number().finite().positive(),
+    leaf_bottom_gap: z.number().finite().nonnegative(),
+    open: z.boolean(),
+    stack_side: z.enum(['north', 'south', 'east', 'west']),
+    frame_side: z.enum(['north', 'south', 'east', 'west']),
+    frame_depth: z.number().finite().positive(),
+    leaf_thickness: z.number().finite().positive(),
+    wet_floor_step: WetFloorStepSchema.optional(),
+    status: z.enum(['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared']).optional(),
+    blocker: ComponentBlockerSchema.optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((door) => door.wet_floor_step === undefined || door.wet_floor_step.bevel_width <= door.frame_depth + 1e-9, {
+    message: 'multi_panel_sliding_door_run wet_floor_step.bevel_width 不得超过 frame_depth',
+  })
+  .refine((door) => multiPanelSlidingDoorBlockerRequired(door.status) === false || door.blocker !== undefined, {
+    message: 'multi_panel_sliding_door_run status 为 likely/inferred/pending/undeclared 或缺省时必须声明 blocker',
+  });
+
 const FrostedPrivacySchema = z
   .object({
     id: z.string().min(1),
@@ -339,18 +396,54 @@ const CurtainSchema = z
     height: z.number().positive().default(2.8),
     // 室内侧偏移（米）：默认 0.12 布帘位；百叶贴框安装时显式给小值（SceneBuilder.addCurtain 消费）
     offset: z.number().min(0).max(0.5).optional(),
+    note: z.string().min(1).optional(),
   })
   .strict()
   .refine(d => d.points || d.wall || (d.walls && d.walls.length > 0), {
     message: 'Must specify points, wall, or walls',
   });
 
+// 包管盒壁龛（2026-12-07）：不是平级 SceneElement，位置/深度/状态全随宿主包管。
+// 南北两边各挂一个参照（包管南面 / 花洒冷热水口中点 / 三联动门线），净宽由沿位差派生；
+// 宿主是否存在、杆区/开关/门框净空由 resolver + spatial verifier 执法。
+// 禁写独立 id/x/z/depth/status。
+const PipeBoxNicheEdgeRefSchema = z
+  .object({
+    host: z.string().min(1),
+    edge: z.enum(['south', 'cold_hot_midpoint', 'rail_center', 'door_line']),
+    offset: z.number().finite(),
+  })
+  .strict();
+
+const PipeBoxNicheSchema = z
+  .object({
+    wall: z.string().min(1),
+    wall_side: z.enum(['north', 'south', 'east', 'west']),
+    along: z
+      .object({
+        north: PipeBoxNicheEdgeRefSchema,
+        south: PipeBoxNicheEdgeRefSchema,
+      })
+      .strict(),
+    bottom: z.number().finite().nonnegative(),
+    height: z.number().finite().positive(),
+    layers: z.union([z.literal(1), z.literal(2)]),
+    shelf_thickness: z.number().finite().positive().optional(),
+    note: z.string().min(1).optional(),
+  })
+  .strict()
+  .refine((niche) => (niche.layers === 2) === (niche.shelf_thickness !== undefined), {
+    message: 'pipe_box niche layers=2 必须声明 shelf_thickness（隔板厚），单层不得声明',
+  })
+  .refine((niche) => niche.shelf_thickness === undefined || niche.height - niche.shelf_thickness > 0, {
+    message: 'pipe_box niche height 必须大于 shelf_thickness',
+  });
+
 // 包管（pipe_box）：排水立管的贴砖包管盒。masonry-takeoff 的声明源——
 // 盒面贴砖面积进 totalTileSqm（COST-060-08）、条数/板材/砂浆量由
 // shared/masonry-takeoff.ts 自本声明派生；人工单价（单管 ¥200/条、双管 ¥300/条）
 // 住 config/masonry-labor.yaml extras，见 COST-060-05。
-// 盒不渲染（SceneBuilder 显式跳过）：立管位是 infer（±0.3m），量房前渲成实体
-// 会把未核实几何当成事实；量房后若立管位确认，可再议是否出网。
+// 完整墙锚盒（当前客卫）在正常视图出实体；无墙锚盒仍只出拆改幽灵体，避免把推断立管位当事实。
 // 碰撞：不需要（贴墙角盒，不占通道；见 AGENTS.md「碰撞/相机修改铁律」）。
 const PipeBoxSchema = z
   .object({
@@ -373,6 +466,12 @@ const PipeBoxSchema = z
     top: z.number().positive(),
     /** 立管外径（毫米，DN110 = 110）：砂浆填充量 =（盒截面 − 管截面合计）× 高。 */
     pipeDiameterMm: z.number().positive().default(110),
+    /** 可选墙锚：三者要么全给要么全不给；南端沿位 = along_start + width。 */
+    wall: z.string().min(1).optional(),
+    wall_side: z.enum(['north', 'south', 'east', 'west']).optional(),
+    along_start: z.number().finite().nonnegative().optional(),
+    /** 壁龛子声明：深度取本盒 depth，前脸齐平与状态随本盒。 */
+    niche: PipeBoxNicheSchema.optional(),
     /**
      * 贴砖分区（与 wall/sill_region 的 zone 同口径，缺省 'visible'）：
      * 盒面面积进 byZone 的分区键（Codex review 5938395280 minor）。
@@ -401,6 +500,27 @@ const PipeBoxSchema = z
   .strict()
   .refine((box) => box.top > box.bottom, {
     message: 'pipe_box top 必须高于 bottom',
+  })
+  .refine((box) => {
+    const anchor = [box.wall, box.wall_side, box.along_start];
+    return anchor.every((value) => value !== undefined) || anchor.every((value) => value === undefined);
+  }, {
+    message: 'pipe_box wall/wall_side/along_start 必须同时声明或同时省略',
+  })
+  .refine((box) => !box.niche || (box.wall !== undefined && box.wall_side !== undefined && box.along_start !== undefined), {
+    message: 'pipe_box niche 要求宿主包管声明 wall/wall_side/along_start',
+  })
+  .refine((box) => !box.niche || (box.niche.wall === box.wall && box.niche.wall_side === box.wall_side), {
+    message: 'pipe_box niche 的墙与墙侧必须与宿主包管一致',
+  })
+  .refine((box) => !box.niche || [box.niche.along.north, box.niche.along.south].every((edge) => edge.edge !== 'south' || edge.host === box.id), {
+    message: 'pipe_box niche edge=south 的宿主必须是包管自身',
+  })
+  .refine((box) => !box.niche || box.niche.bottom >= NICHE_BOTTOM_MIN, {
+    message: `pipe_box niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`,
+  })
+  .refine((box) => !box.niche || (box.niche.bottom >= box.bottom && box.niche.bottom + box.niche.height <= box.top), {
+    message: 'pipe_box niche 底/顶必须落在宿主包管盒的标高范围内',
   })
   .refine((box) => !pipeBoxBlockerRequired(box.status) || box.blocker !== undefined, {
     message:
@@ -528,6 +648,7 @@ const OverlaySchema = z
           SlidingDoorRunSchema,
           PocketDoorRunSchema,
           SinglePocketDoorRunSchema,
+          MultiPanelSlidingDoorRunSchema,
           FrostedPrivacySchema,
           FloorRegionSchema,
           BaySillSchema,
@@ -756,7 +877,18 @@ export function mergeSceneElements(
   // Resolve wall refs in elements (only for types that use wall as id reference)
   const resolvedWalls = walls
     .filter((w): w is WallSegment & { id: string; bayRooms?: string[] } => w.id !== undefined)
-    .map(w => ({ id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, segments: w.segments, fromX: w.fromX, fromZ: w.fromZ, fromRadius: w.fromRadius, arcCenterX: w.arcCenterX, arcCenterZ: w.arcCenterZ, rooms: w.rooms, bayRooms: w.bayRooms }));
+    .map(w => ({ id: w.id, x1: w.x1, z1: w.z1, x2: w.x2, z2: w.z2, thickness: w.thickness, segments: w.segments, fromX: w.fromX, fromZ: w.fromZ, fromRadius: w.fromRadius, arcCenterX: w.arcCenterX, arcCenterZ: w.arcCenterZ, rooms: w.rooms, bayRooms: w.bayRooms }));
+
+  const hostThickness = (ids: string[]): number | undefined => {
+    const values = ids.map((id) => resolvedWalls.find((wall) => wall.id === id)?.thickness);
+    if (values.some((value) => typeof value !== 'number' || !Number.isFinite(value) || value <= 0)) return undefined;
+    const declared = values as number[];
+    const first = declared[0];
+    if (declared.some((value) => Math.abs(value - first) > 1e-9)) {
+      throw new Error(`curtain_run 宿主墙厚度不一致：${ids.join('|')} → ${declared.join('|')}；请拆成 parts 逐段声明`);
+    }
+    return first;
+  };
 
   for (const el of elements) {
     if (el.type === 'curtain_run' || el.type === 'bay_sill' || el.type === 'frosted_privacy' || el.type === 'railing_run' || el.type === 'curtain') {
@@ -766,15 +898,27 @@ export function mergeSceneElements(
         const ids = wallRef as string | string[];
         elAny.points = resolveWallRef(ids, resolvedWalls);
         if (el.type === 'bay_sill') elAny.wallRefs = resolveBaySillWallRefs(ids, resolvedWalls);
+        if (el.type === 'curtain_run') {
+          const wallIds = Array.isArray(ids) ? ids : [ids];
+          elAny.wallRefs = wallIds;
+          // 有 parts 的连续幕墙按段带厚度；无 parts 且宿主同厚时才给整体厚度。
+          if (!elAny.parts) {
+            const thickness = hostThickness(wallIds);
+            if (thickness !== undefined) elAny.thickness = thickness;
+          }
+        }
       }
       if (el.type === 'curtain_run' && elAny.parts) {
         elAny.parts = (elAny.parts as Array<{ id: string; wall?: string; walls?: string[] }>).map((part) => {
           const partRef = part.wall ?? part.walls;
           const partIds = partRef as string | string[];
+          const wallIds = Array.isArray(partIds) ? partIds : [partIds];
+          const thickness = hostThickness(wallIds);
           return {
             id: part.id,
             points: resolveWallRef(partIds, resolvedWalls),
-            wallRefs: Array.isArray(partIds) ? partIds : [partIds],
+            wallRefs: wallIds,
+            ...(thickness !== undefined ? { thickness } : {}),
           };
         });
       }
@@ -785,7 +929,7 @@ export function mergeSceneElements(
 }
 
 type WallRefSegment = { x1: number; z1: number; x2: number; z2: number; kind?: 'line' | 'arc'; arcOwner?: string; radius?: number; cx?: number; cz?: number; arcStart?: { x: number; z: number }; arcEnd?: { x: number; z: number } };
-type WallRefInput = { id: string; x1: number; z1: number; x2: number; z2: number; segments?: WallRefSegment[]; fromX?: number; fromZ?: number; fromRadius?: number; arcCenterX?: number; arcCenterZ?: number; rooms?: string[]; bayRooms?: string[] };
+type WallRefInput = { id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: WallRefSegment[]; fromX?: number; fromZ?: number; fromRadius?: number; arcCenterX?: number; arcCenterZ?: number; rooms?: string[]; bayRooms?: string[] };
 
 function ownedSegments(wall: WallRefInput): WallRefSegment[] {
   const source = wall.segments !== undefined ? wall.segments : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, kind: 'line' as const }];

@@ -1,13 +1,15 @@
 import { load as parseYaml } from 'js-yaml';
 import { z } from 'zod';
 import type { CeilingZone, ElectricalPoint, HvacAnchor, HvacTerminal, PlumbingPoint, VrfOutdoorUnit } from './types.js';
-import { resolvePointPlacementInWalls, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
+import { resolvePointPlacementInWalls, resolvePointHeight, pointPlacementIndex, type PointMountHost, type PointPlacementInput, type PointWall } from './point-placement.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
 import { outdoorConnectionPlan } from './hvac-outdoor.js';
+import { BLOCKER_KINDS, BLOCKER_OWNERS } from './element-blockers.js';
+import type { BlockerKind, BlockerOwner } from './types.js';
 
 export const MepLayerSchema = z.enum([
   'strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant',
-  'condensate', 'supply_air', 'return_air',
+  'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue',
 ]);
 export type MepLayer = z.infer<typeof MepLayerSchema>;
 export const MepStatusSchema = z.enum(['confirmed', 'inferred', 'pending']);
@@ -399,6 +401,42 @@ export const MepRouteSupportSchema = z.object({
 }).strict();
 export type MepRouteSupport = z.infer<typeof MepRouteSupportSchema>;
 
+/** MEP 孔位登记沿用全仓 blocker 枚举，但不在浏览器 schema 引入 project-render-facts 的 Node 依赖。 */
+const MepAlterationBlockerSchema = z.object({
+  kind: z.custom<BlockerKind>((value) => typeof value === 'string' && BLOCKER_KINDS.includes(value as BlockerKind)),
+  owner: z.array(z.custom<BlockerOwner>((value) => typeof value === 'string' && BLOCKER_OWNERS.includes(value as BlockerOwner))).min(1),
+  trigger: z.string().trim().min(1),
+  reverses_if: z.string().trim().min(1),
+  rationale: z.string().trim().min(1),
+}).strict();
+
+/**
+ * 实体穿墙孔/拆改孔的唯一登记。平面位置由 route_id 的路线与 wall 的唯一交点派生，
+ * 不在这里重复写 x/z；hole_diameter 是墙体开孔直径，不是管线外径。
+ */
+export const MepAlterationPenetrationSchema = z.object({
+  id: z.string().min(1),
+  route_id: z.string().min(1),
+  wall: z.string().min(1),
+  height: z.number().finite(),
+  hole_diameter: DimensionSchema,
+  service: z.enum(['flue', 'gas', 'water_hot', 'water_mixed', 'water_return']),
+  label: z.string().min(1),
+  status: MepStatusSchema,
+  source_status: MepSourceStatusSchema.default('proposed'),
+  construction_status: MepStatusSchema.default('pending'),
+  serves_routes: z.array(z.string().min(1)).default([]),
+  seal: z.string().min(1),
+  repair: z.string().min(1),
+  blocker: MepAlterationBlockerSchema.optional(),
+  note: z.string().min(1),
+}).strict().superRefine((hole, ctx) => {
+  if (hole.status === 'pending' && !hole.blocker) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `MEP alteration penetration ${hole.id} status=pending 必须声明 blocker`, path: ['blocker'] });
+  }
+});
+export type MepAlterationPenetration = z.infer<typeof MepAlterationPenetrationSchema>;
+
 export const MepRouteSchema = z.object({
   id: z.string().min(1), layer: MepLayerSchema, status: MepStatusSchema,
   source_status: MepSourceStatusSchema.default('preliminary'),
@@ -411,6 +449,14 @@ export const MepRouteSchema = z.object({
   // DEC-2026-10-17-R17 台体穿越声明：端点/目标位于 bay_sill 覆盖区内时，管线以套管形式
   // 穿越建模实心台体（模型无台体开洞概念）。列出穿越的 bay_sill id，lint 跳过该对碰撞。
   sill_crossings: z.array(z.string().min(1)).optional(),
+  /** 路线在设计包络内穿行的家具实体（如烟管在装饰罩/烟道井内）；lint 显式降为 warning 并保留可复核声明，不关闭碰撞规则。 */
+  furniture_crossings: z.array(z.string().min(1)).optional(),
+  /** 未决对象声明；pending 路线由 element-state/档案侧核四字段完整性。 */
+  blocker: z.object({
+    kind: z.enum(['site_measurement', 'pending_selection', 'pending_vendor_drawing', 'pending_adjudication', 'unclosed_conflict']),
+    owner: z.array(z.enum(['业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司', '经销商'])).min(1),
+    trigger: z.string().min(1), reverses_if: z.string().min(1), rationale: z.string().min(1),
+  }).strict().optional(),
   // 显式支撑站：把开放平台/墙面的管卡、支架纳入模型，lint 按真实站位打断无依托连续段。
   supports: z.array(MepRouteSupportSchema).optional(),
   flow_direction: z.string().min(1).optional(), slope: z.number().finite().optional(), penetration: z.unknown().optional(),
@@ -459,6 +505,7 @@ export const MepCoordinationSchema = z.object({
   // so a missing layer fails at load time instead of crashing the renderer later.
   layers: z.record(MepLayerSchema, z.object({ label: z.string(), color: z.string(), height: z.number().finite() }).strict()),
   routes: z.array(MepRouteSchema),
+  alteration_penetrations: z.array(MepAlterationPenetrationSchema).default([]),
   junctions: z.array(MepJunctionSchema).default([]),
   shafts: z.array(MepShaftSchema).default([]),
   axes: z.array(MepAxisSchema).default([]),
@@ -488,6 +535,8 @@ export interface MepEndpointSources {
    * 回落声明坐标（断言模式下相等）；有家具上下文的调用方必须传。
    */
   mountHosts?: ReadonlyMap<string, PointMountHost>;
+  /** 湿区给排水世界标高（台阶顶面 + 声明 height）；生产 MEP 路径必须与 3D 同源。 */
+  plumbingHeights?: ReadonlyMap<string, number>;
 }
 
 export interface MepRouteSemanticMetadata {
@@ -1181,6 +1230,25 @@ export function validateMepCoordination(config: MepCoordination, sources: MepEnd
   }
 
   const routesById = new Map(config.routes.map((route) => [route.id, route]));
+  const alterationIds = new Set<string>();
+  for (const hole of config.alteration_penetrations ?? []) {
+    if (alterationIds.has(hole.id)) throw new Error(`Duplicate MEP alteration penetration id: ${hole.id}`);
+    if (routeIds.has(hole.id) || ids.has(hole.id)) throw new Error(`MEP alteration penetration id collides with route or endpoint: ${hole.id}`);
+    alterationIds.add(hole.id);
+    const route = routesById.get(hole.route_id);
+    if (!route) throw new Error(`MEP alteration penetration ${hole.id} references unknown route: ${hole.route_id}`);
+    for (const served of hole.serves_routes) {
+      if (!routeIds.has(served)) throw new Error(`MEP alteration penetration ${hole.id} references unknown served route: ${served}`);
+    }
+    const declarations = Array.isArray(route.penetration) ? route.penetration : [];
+    if (!declarations.some((entry) => typeof entry === 'object' && entry !== null && (entry as { wall?: unknown }).wall === hole.wall)) {
+      throw new Error(`MEP alteration penetration ${hole.id} canonical route ${route.id} 未声明穿墙 ${hole.wall}`);
+    }
+    if (route.diameter !== undefined && hole.hole_diameter < route.diameter) {
+      throw new Error(`MEP alteration penetration ${hole.id} 孔径小于管线直径`);
+    }
+  }
+
   for (const junction of config.junctions) {
     if (routeIds.has(junction.id)) throw new Error(`MEP junction id collides with route id: ${junction.id}`);
     const sourceKind = sourceKinds.get(junction.id);
@@ -1244,18 +1312,21 @@ function resolvedPointEndpoint(
   y: number | undefined,
   mountHosts: ReadonlyMap<string, PointMountHost> | undefined,
   siblings?: ReadonlyMap<string, PointPlacementInput>,
+  plumbingHeights?: ReadonlyMap<string, number>,
 ): { x: number; z: number; y?: number } | undefined {
+  const resolvedY = plumbingHeights?.get(point.id)
+    ?? (point.anchor?.height_from === 'host_top' ? resolvePointHeight(point, mountHosts) : y);
   const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts, siblings);
   if (!placement) {
     if (diagnostic === undefined) return undefined;
     // 无墙/家具上下文时（pointWalls 与 mountHosts 均缺失）退回声明坐标：断言模式下相等，
     // 且少数 takeoff 脚本不装布局；有上下文却解失败则是真错误，交回 undefined 让上层显形。
     if (pointWalls === undefined && typeof point.x === 'number' && typeof point.z === 'number') {
-      return { x: point.x, z: point.z, y };
+      return { x: point.x, z: point.z, y: resolvedY };
     }
     return undefined;
   }
-  return { x: placement.x, z: placement.z, y };
+  return { x: placement.x, z: placement.z, y: resolvedY };
 }
 
 export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?: number }, sources: MepEndpointSources, junctions: MepJunction[] = []): { x: number; z: number; y?: number } | undefined {
@@ -1267,7 +1338,7 @@ export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?
   const electrical = sources.electrical.find((item) => item.id === endpoint);
   if (electrical) return resolvedPointEndpoint(electrical, sources.pointWalls, electrical.height ?? electrical.mount_height, sources.mountHosts, siblings);
   const plumbing = sources.plumbing.find((item) => item.id === endpoint);
-  if (plumbing) return resolvedPointEndpoint(plumbing, sources.pointWalls, plumbing.height, sources.mountHosts, siblings);
+  if (plumbing) return resolvedPointEndpoint(plumbing, sources.pointWalls, plumbing.height, sources.mountHosts, siblings, sources.plumbingHeights);
   const anchor = sources.hvacAnchors.find((item) => item.id === endpoint);
   if (anchor) {
     // junction↔anchor 门禁补 y（issue #98 S1）：原先这里只回 {x,z}，使
@@ -1307,7 +1378,7 @@ export function resolveMepEndpoint(endpoint: string | { x: number; z: number; y?
 export function endpointSourcesFromFacts(facts: {
   electrical: ElectricalPoint[]; plumbing: PlumbingPoint[]; ceiling: CeilingZone[];
   hvac: { plans: Array<{ outdoor: VrfOutdoorUnit; diagram: { anchors: HvacAnchor[]; terminals: HvacTerminal[] } }> };
-}, pointWalls?: ReadonlyMap<string, PointWall>, mountHosts?: ReadonlyMap<string, PointMountHost>): MepEndpointSources {
+}, pointWalls?: ReadonlyMap<string, PointWall>, mountHosts?: ReadonlyMap<string, PointMountHost>, plumbingHeights?: ReadonlyMap<string, number>): MepEndpointSources {
   const plan = facts.hvac.plans[0];
   return {
     electrical: facts.electrical,
@@ -1318,5 +1389,6 @@ export function endpointSourcesFromFacts(facts: {
     outdoor: plan ? [plan.outdoor] : [],
     ...(pointWalls ? { pointWalls } : {}),
     ...(mountHosts ? { mountHosts } : {}),
+    ...(plumbingHeights ? { plumbingHeights } : {}),
   };
 }

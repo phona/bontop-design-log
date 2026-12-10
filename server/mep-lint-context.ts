@@ -24,7 +24,7 @@ export function buildMepBaySillCollisionVolumes(
 }
 
 let cachedFurnitureVolumes: MepFurnitureCollisionVolume[] | undefined;
-const MEP_ROUTE_OBSTACLE_APPLIANCES = new Set(['fridge', 'washer', 'dryer', 'dishwasher', 'water_heater']);
+const MEP_ROUTE_OBSTACLE_APPLIANCES = new Set(['fridge', 'washer', 'dryer', 'dishwasher', 'water_heater', 'range_hood', 'flue_shaft', 'masonry_wrap', 'duct_cover']);
 
 /** Use the same runtime meshes as penetration validation; do not rederive furniture dimensions here. */
 export function buildMepFurnitureCollisionVolumes(): MepFurnitureCollisionVolume[] {

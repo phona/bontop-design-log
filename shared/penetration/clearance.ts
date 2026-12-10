@@ -92,6 +92,8 @@ export interface FurnitureClearanceInput {
  */
 export function validateFurnitureClearance(input: FurnitureClearanceInput): SpatialIssue[] {
   const { entry, type, override, profile, wallEntries, wallMap, source } = input;
+  // 土建管井/新砌体的贴墙/穿吊顶是构造；宿主墙净距规则不适用于结构声明件。
+  if (entry.collisionRole === 'structural') return [];
   const issues: SpatialIssue[] = [];
   if (override.wall && override.wall_side) {
     const wall = wallMap.get(override.wall);

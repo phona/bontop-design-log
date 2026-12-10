@@ -118,10 +118,13 @@ const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   light_living_east_down_2: 'lighting_living_base',
   light_corridor_1: 'lighting_entry_base',
   light_entry_foyer: 'lighting_entry_base',
-  night_guest_door: 'lighting_entry_base',
+  // 2026-12-09 night_guest_door 改 sock_guest_door（普通插座），从 lighting_entry_base 移入 ordinary_power_living
+  sock_guest_door: 'ordinary_power_living',
+  sock_corridor_sensor_night: 'ordinary_power_living',
+  sock_foyer_sensor_night: 'ordinary_power_living',
   night_living_north: 'lighting_entry_base',
   night_living_mid: 'ordinary_power_living', // 2026-11-28 用户裁定夜灯改插座：由 lighting_entry_base 移入 ordinary_power_living
-  night_corridor: 'lighting_entry_base',
+  // 2026-12-09 night_corridor（挂餐边高柜起夜灯）作废，改 sock_corridor_sensor_night（见上）
   sock_guest_bed_l: 'ordinary_power_parent_child',
   sock_guest_bed_r: 'ordinary_power_parent_child',
   night_guest_bed_side: 'lighting_bedrooms_bath',
@@ -153,7 +156,7 @@ test('a control whose target is on no circuit is surfaced (S3 cross-check)', () 
   const stripped = {
     ...topology,
     circuits: topology.circuits.map((circuit) => (
-      circuit.id === 'lighting_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => id !== 'light_dining_pendant') } : circuit
+      circuit.id === 'lighting_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => !['light_dining_pendant', 'light_dining_west_down_1', 'light_dining_west_down_2', 'light_dining_west_down_3'].includes(id)) } : circuit
     )),
   };
   const result = lint(stripped, points);
@@ -213,6 +216,9 @@ test('switch points must declare an explicit neutral policy (config/house.yaml �
   // DEC-2026-10-06-R2：已全部补 neutral: true → 违规方向清空
   assert.equal(lint(topology, points).warnings.filter((issue) => issue.code === 'switch_neutral_policy_undeclared').length, 0);
   assert.deepEqual(switchPoints.filter((point) => point.neutral !== true).map((point) => point.id), []);
+  // 违反方向（剥掉一个有线开关的零线声明 → lint 点名它），证明判据仍落在 neutral 字段。
+  const stripped = points.map((point) => (point.id === 'switch_mbath_ambient' ? { ...point, neutral: undefined, note: '' } : point));
+  assert.deepEqual(idsOf(lint(topology, stripped), 'switch_neutral_policy_undeclared'), ['switch_mbath_ambient']);
   // note 统一口径同时落地（备用可读口径，与 neutral 字段无冲突）
   // note 统一口径同时落地（备用可读口径，与 neutral 字段无冲突）；2026-11-30：改为「无缺失」规则，不钉 14
   assert.deepEqual(switchPoints.filter((point) => !/零线/.test(point.note ?? '')).map((point) => point.id), []);
@@ -222,7 +228,7 @@ test('switch points must declare an explicit neutral policy (config/house.yaml �
   assert.throws(() => ElectricalPointSchema.parse({ id: 'switch_probe', room: 'kitchen', type: 'switch', absolute: true, x: 1, z: 2, neutral_required: true }));
 
   // 违反方向 1：剥掉 neutral 字段且 note 不写零线 → 该点告警复现（判据在字段/note，不在点位 id）
-  const strippedSwitchNote = (note: string) => note.replace(/DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）/, '');
+  const strippedSwitchNote = (note: string) => note.replace(/零线/g, '');
   const withoutNeutral = points.map((point) => (point.id === 'switch_kitchen' ? { ...point, neutral: undefined, note: strippedSwitchNote(point.note ?? '') } : point));
   assert.deepEqual(idsOf(lint(topology, withoutNeutral), 'switch_neutral_policy_undeclared'), ['switch_kitchen']);
 

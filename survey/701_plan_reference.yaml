@@ -204,9 +204,9 @@ walls:
     thickness: 325
     span:
     - 9340
-    - 10735
+    - 10925
     kind: solid
-    note: 书房东墙厚段，脸 6790/7115；客厅侧比薄段凸出 100（业主 2026-11-30 实测确认）
+    note: 书房东墙厚段，脸 6790/7115；客厅侧比薄段凸出 100（业主 2026-11-30 实测确认）。2026-12-06 提取纠错：量房 PDF/DWG 墙西脸实际到 Z=10925（南玻璃外皮）、东脸到 Z=10685（内脸），旧 span 截于玻璃中线 10735，少记 190mm 墙端返回。
   w_st_north:
     axis: ew
     centre: 6635
@@ -230,10 +230,10 @@ walls:
     centre: 2415
     thickness: 250
     span:
-    - 855
+    - 735
     - 5177.5
     kind: solid
-    note: 主卫|儿童房墙，脸 2290/2540
+    note: 主卫|儿童房墙，脸 2290/2540。2026-12-06 提取纠错：量房 PDF 墙北端实际返回至北玻璃外皮 Z=735，旧 span 截于玻璃中线 Z=855，少记 120mm 墙端返回。
   w_mbath_south:
     axis: ew
     centre: 3727.5
@@ -403,6 +403,13 @@ openings:
     height: 1155
     kind: window
     note: CW550，sill 1360，X 5970..6520
+  win_kitchen_north:
+    wall: g_north_kitchen
+    centre: 8327.5
+    width: 2575
+    height: 700
+    kind: window
+    note: 厨房北墙 CW2575 高窗，X 7040..9615，窗台 2201、顶 2901；东侧 X 9615..10625 为 1010mm 实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。
   kitchen_dining_sliding_door:
     wall: w_kit_south
     centre: 8532.5

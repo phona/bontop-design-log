@@ -364,9 +364,21 @@ export function buildObjectLedgerReport(ctx: CostByObjectContext): ObjectLedgerR
     danglingRefs.push({ref, channel, where, candidateCount: 0});
   };
 
-  // ① anti-penetration waivers pair（结构化）
+  // ① anti-penetration waivers pair（结构化）。家具↔家具豁免的两端都是家具对象；
+  // 家具↔墙/吊顶豁免只有家具端进对象账本，墙/吊顶 runtime id 不是悬挂家具引用。
+  // 仍 fail-closed：家具规则找不到唯一家具端时，原 pair 全部进 danglingRefs 显形。
   for (const waiver of antiPenetration.waivers ?? []) {
-    for (const pairRef of waiver.pair ?? []) recordRef('anti_penetration_pair', `anti-penetration.yaml#${waiver.id}`, pairRef);
+    const pair = waiver.pair ?? [];
+    if (waiver.rule === 'pen.furniture.furniture') {
+      for (const pairRef of pair) recordRef('anti_penetration_pair', `anti-penetration.yaml#${waiver.id}`, pairRef);
+      continue;
+    }
+    const furnitureRefs = pair.filter((pairRef: string) => placedById.has(pairRef));
+    if (furnitureRefs.length === 1) {
+      recordRef('anti_penetration_pair', `anti-penetration.yaml#${waiver.id}`, furnitureRefs[0]);
+    } else {
+      for (const pairRef of pair) recordRef('anti_penetration_pair', `anti-penetration.yaml#${waiver.id}`, pairRef);
+    }
   }
   // ② electrical mount.furniture_id（结构化；issue #98 S2 起挂载声明由 mount_anchor 改 mount，
   // 定位来源升级后宿主绑定字段名同步——通道名 electrical_mount_anchor 保持稳定）

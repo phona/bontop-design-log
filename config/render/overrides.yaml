@@ -30,23 +30,33 @@
   applies_to: [web, blender]
 - id: light_living_west_down_1
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
-  reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
+  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-04 业主追加东西侧筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧改 3 盏）重排 z=6.47/7.47/8.47。按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_west_down_2
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
-  reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
+  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-04 业主追加东西侧筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧改 3 盏）重排 z=6.47/7.47/8.47。按嵌入式筒灯表现，不额外下沉。"
+  applies_to: [web, blender]
+- id: light_living_west_down_3
+  anchorY_offset: 0
+  basis: "筒灯嵌入客厅西侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）新增；2026-12-07 整圈降到2.50。按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_east_down_1
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
-  reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-04 业主追加东西侧筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧改 3 盏）重排 z=6.47/7.47/8.47。按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_living_east_down_2
   anchorY_offset: 0
-  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.65m，饰圈与完成面齐平"
-  reason: "2026-12-04 业主追加东西侧筒灯；按嵌入式筒灯表现，不额外下沉。"
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-04 业主追加东西侧筒灯；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧改 3 盏）重排 z=6.47/7.47/8.47。按嵌入式筒灯表现，不额外下沉。"
+  applies_to: [web, blender]
+- id: light_living_east_down_3
+  anchorY_offset: 0
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）新增；2026-12-07 整圈降到2.50。按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_master_dome
   anchorY_offset: 0
@@ -68,6 +78,26 @@
   basis: "DEC-2026-10-17-R12：渲染锚点即安装完成面（客房灯位 (14.9,7.125) 不在任何吊顶分区 footprint 内，属原顶平顶区（2026-11-27 业主实测回填：东南客房板底 2.80→2.885m，安装完成面同步改为 2.885m），原 basis 所指「避免穿出吊顶完成面」的风险对象不存在）；灯体下垂由共享几何表达"
   reason: "原 -0.5（已审计 Blender 基线：书房吸顶灯为避免嵌入顶面压到 2.30m）废弃：该处无吊顶分区可穿出，且 Blender 基线失去权威来源。"
   applies_to: [web, blender]
+- id: light_dining_west_down_1
+  anchorY_offset: 0
+  basis: "筒灯嵌入 ceiling_dining_west_band 吊底 y=2.50m，饰圈与完成面齐平"
+  reason: "2026-12-06 至 12-07 业主裁定全屋筒灯评审新增。"
+  applies_to: [web, blender]
+- id: light_dining_west_down_2
+  anchorY_offset: 0
+  basis: "筒灯嵌入 ceiling_dining_west_band 吊底 y=2.50m，饰圈与完成面齐平"
+  reason: "2026-12-06 至 12-07 业主裁定全屋筒灯评审新增。"
+  applies_to: [web, blender]
+- id: light_dining_west_down_3
+  anchorY_offset: 0
+  basis: "筒灯嵌入 ceiling_dining_west_band 吊底 y=2.50m，饰圈与完成面齐平"
+  reason: "2026-12-06 至 12-07 业主裁定全屋筒灯评审新增。"
+  applies_to: [web, blender]
+- id: light_corridor_2
+  anchorY_offset: 0
+  basis: "筒灯嵌入 ceiling_main_corridor 吊底，渲染锚点与安装完成面 y=2.50m 齐平"
+  reason: "2026-12-06 至 12-07 业主裁定走廊由 1 盏改 2 盏，新增点位与既有灯同吊底。"
+  applies_to: [web, blender]
 - id: light_corridor_1
   anchorY_offset: 0
   basis: "筒灯嵌入 ceiling_main_corridor 吊底，渲染锚点与安装完成面 y=2.50m 齐平"
@@ -78,10 +108,47 @@
   basis: "室内门厅筒灯饰圈贴既有门厅吊顶完成面，与其电气安装高度 2.5m 同高，无额外下沉"
   reason: "2026-08-26 灯光整改：light_entry_foyer 按既有玄关吊顶内嵌安装表现，饰圈贴完成面；沿用 anchorY=2.5，不改吊顶。2026-12-04 业主裁定重新布点至 ceiling_entry_foyer 几何中心 (11.9355,3.211)。"
   applies_to: [web, blender]
-- id: light_kitchen_panel
+# 2026-12-05 退役：light_kitchen_panel 的 override 随点位删除（厨房无主灯，迭代 kitchen-no-main-light）。
+# 替代的 5 盏厨房灯具 override 见下：2 块扣板灯嵌吊顶、3 盏射灯明装底板；
+# anchorY = electrical.height（吊顶 2.50 / 上飘窗底面 2.201），offset 0。
+- id: light_kitchen_soffit_1
   anchorY_offset: 0
-  basis: "DEC-2026-10-17-R12：厨房平板灯安装完成面即 ceiling_kitchen 铝扣板吊顶完成面 2.50m（electrical.height 已同步改为 2.50；2026-11-12 完成面由 2.65 下调至 2.50），渲染锚点不再下移"
-  reason: "原 -0.25（已审计 Blender 基线：最终渲染高度 2.55m）废弃；原锚点 2.55m 悬在 2.65m 宿主面下方 0.10m，被 lighting_ceiling_mount_detached 抓出。2026-11-12 随完成面下调 0.15m，锚点与宿主面关系不变。"
+  basis: "厨房任务层明装射灯 1/3：贴 kitchen_north_bay 底板安装，发光面在底面 2.201 之下，不再嵌入底板"
+  reason: "2026-12-06 至 12-07 业主裁定：改为明装可调角，x=7.80、垂直 0°照水槽；不再开嵌灯孔。"
+  applies_to: [web, blender]
+- id: light_kitchen_soffit_2
+  anchorY_offset: 0
+  basis: "厨房任务层明装射灯 2/3：贴上飘窗底板安装，发光面在底面 2.201 之下"
+  reason: "2026-12-06 至 12-07 业主裁定：x=8.74、向东倾 8°照中段，明装可调角。"
+  applies_to: [web, blender]
+- id: light_kitchen_soffit_3
+  anchorY_offset: 0
+  basis: "厨房任务层明装射灯 3/3：贴上飘窗底板安装，发光面在底面 2.201 之下"
+  reason: "2026-12-06 至 12-07 业主裁定：x=9.68、向东倾 18°照拐角，明装可调角。"
+  applies_to: [web, blender]
+- id: light_kitchen_panel_1
+  anchorY_offset: 0
+  basis: "扣板灯嵌入 ceiling_kitchen 铝扣板，安装完成面 = 吊顶完成面 2.50；外形取点位 width=0.60、depth=0.30"
+  reason: "2026-12-06 至 12-07 业主裁定：300×600 扣板灯占 2×1 个 300 模块、不切板。"
+  applies_to: [web, blender]
+- id: light_kitchen_panel_2
+  anchorY_offset: 0
+  basis: "扣板灯嵌入 ceiling_kitchen 铝扣板，安装完成面 = 吊顶完成面 2.50；外形取点位 width=0.60、depth=0.30"
+  reason: "2026-12-06 至 12-07 业主裁定：300×600 扣板灯占 2×1 个 300 模块、不切板。"
+  applies_to: [web, blender]
+# 2026-12-10 退场墓碑：原 light_master_cove_west / light_master_cove_south 两条渲染覆盖
+# （西臂/南臂灯带贴 L 形灯盒，盒底 2.754、安装面 2.784）随业主「薄窗帘盒不装灯带」裁定退场，
+# 两条 led_strip 点位与 L 形灯盒 ceiling zone 一并删除（见 round.yaml 与 electrical.yaml）；
+# 页面 led_strip 渲染能力保留（InteriorLightingSystem），日后加灯带再按新盒底重声明覆盖。
+- id: light_mbath_bay_north
+  anchorY_offset: 0
+  basis: "环境灯安装完成面即 master_bath_west_bay 底面 y=2.070m"
+  reason: "2026-12-05 主卫独立干区环境灯，电气锚点与飘窗底面齐平。"
+  applies_to: [web, blender]
+- id: light_mbath_bay_corner
+  anchorY_offset: 0
+  basis: "转角晾晒区灯安装完成面即主卫西北飘窗转角底面 y=2.070m"
+  reason: "2026-12-05 业主追加西北转角晾晒区补光，电气锚点与飘窗底面齐平。"
   applies_to: [web, blender]
 - id: night_guest_bed_side
   anchorY_offset: 0
@@ -93,21 +160,16 @@
   basis: "床头小夜灯贴安装完成面（0.35m）低位安装，触摸+感应双模"
   reason: "起夜路径 NP-2：床头正上方低位，不干扰同房者（候选未冻结，剪力墙挂装条件 site_pending）。"
   applies_to: [web, blender]
-- id: night_guest_door
-  anchorY_offset: 0
-  basis: "门外灯贴安装完成面（0.30m），出门第一步即亮"
-  reason: "起夜路径 NP-3：挂在 d_bese 门洞北侧客厅侧墙面。"
-  applies_to: [web, blender]
+# 2026-12-09 业主裁定：night_guest_door 改普通五孔插座 sock_guest_door，不再按低位灯体渲染，
+# 本 override 删除（插座按默认几何渲染）。
 - id: night_living_north
   anchorY_offset: 0
   basis: "客厅北段灯贴安装完成面（0.30m）"
   reason: "起夜路径 NP-4a：w_liv_east 客厅侧，补客房门与走廊之间北线引导。"
   applies_to: [web, blender]
-- id: night_corridor
-  anchorY_offset: 0
-  basis: "吸附到成品高柜北端板（ld.wall_cabinet_tall，type=tv_display_cabinet），低位灯体与柜面完成面保留 3mm 渲染缝；安装高度 0.30m"
-  reason: "起夜路径 NP-5：锚定 ld.wall_cabinet_tall 的 north 面，点位 (7.45,5.55)，灯体朝走廊；不在通行线上立落地柱。2026-12-04 西墙通顶柜改成品矮柜后，柜端板固定与暗藏供电待柜体/水电深化。"
-  applies_to: [web, blender]
+# 2026-12-09 业主裁定：night_corridor（挂餐边高柜起夜灯）作废，改客卫门旁带感应夜灯插座
+# sock_corridor_sensor_night，不再按低位灯体渲染，本 override 删除。
+
 - id: light_balcony_dome
   anchorY_offset: 0
   basis: "DEC-2026-10-17-R20：渲染锚点即安装完成面——balcony 无任何吊顶分区声明（ceiling.yaml/overlay 已复核），按原顶 2.80m 落点；感应吸顶灯体下垂由共享几何表达，沿用 R12 口径不用 anchorY_offset 下移"

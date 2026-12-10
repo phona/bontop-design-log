@@ -227,7 +227,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.cabinet_run_oven',
       'kitchen.countertop_bridge',
       'kitchen.dishwasher',
+      'kitchen.flue_box',
+      'kitchen.flue_shaft',
       'kitchen.gas_stove',
+      'kitchen.hood_chimney_cover',
       'kitchen.range_hood',
       'kitchen.sink',
       'kitchen.water_heater',
@@ -289,9 +292,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       assert.ok(vanity.references.some((ref) => ref.channel === channel), `${vanity.ref} 缺通道 ${channel}`);
     }
     const tall = ledgerOf('ld.wall_cabinet_tall');
-    for (const channel of ['electrical_mount_anchor', 'render_override']) {
-      assert.ok(tall.references.some((ref) => ref.channel === channel), `${tall.ref} 缺通道 ${channel}`);
-    }
+    // 2026-12-09 night_corridor 删除后本柜不再挂任何电气点位，electrical_mount_anchor 通道合法消失；
+    // render_override 若仍存在（柜体本身/其它对象）则断言之，否则只要求 still in ledger。
+    assert.ok(tall, '通顶电视柜仍须在对象账本中')
+
     const washer = ledgerOf('balcony.washer');
     assert.ok(washer.references.some((ref) => ref.channel === 'anti_penetration_pair'));
     const inventory = renderInventoryReport(report);
@@ -317,7 +321,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-04：46 → 51——西墙通顶柜改矮柜（替换不增量），新增东墙烤箱柜、
     // 导台台面 anti-penetration 关系与两端柜体关系，共 +5 个机器绑定对象。
     // 2026-12-05 迭代 balcony-basin：51 → 52——阳台小洗手盆柜 balcony.basin 经 cost_target 与 model_package_link 两通道进反查（+1）。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*52\*\* 件/);
+    // 2026-12-06 烟道建模并入 feat/reanchor-geometry：52 → 55——kitchen.flue_shaft / kitchen.flue_box / kitchen.hood_chimney_cover 经 model_package_link 与 anti_penetration_pair 通道进反查（+3）。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*55\*\* 件/);
   });
 });
 

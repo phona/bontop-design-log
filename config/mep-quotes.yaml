@@ -97,11 +97,11 @@ quotes:
       breaker_mcb:
         per_unit: 17.82
         unit: 元/个
-        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 5 个照明回路用 C16 微断
+        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 2 路照明用 C16 微断
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 18 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -109,7 +109,7 @@ quotes:
       panel:
         per_unit: 12
         unit: 元/模
-        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜22 回路 + 2P 进线 + 浪涌需双排 → 30 模数；单排约 16 位可用装不下（pending-site-data 第30项）
+        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜23 回路 + 2P 进线 + 浪涌需双排 → 32 模数；单排约 16 位可用装不下（pending-site-data 第30项）
       cat6:
         per_unit: 2.78
         unit: 元/m
@@ -237,11 +237,11 @@ quotes:
       breaker_mcb:
         per_unit: 17.82
         unit: 元/个
-        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 5 个照明回路用 C16 微断
+        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 2 路照明用 C16 微断
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 18 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -249,7 +249,7 @@ quotes:
       panel:
         per_unit: 12
         unit: 元/模
-        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜22 回路 + 2P 进线 + 浪涌需双排 → 30 模数；单排约 16 位可用装不下（pending-site-data 第30项）
+        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜23 回路 + 2P 进线 + 浪涌需双排 → 32 模数；单排约 16 位可用装不下（pending-site-data 第30项）
       cat6:
         per_unit: 2.78
         unit: 元/m
@@ -377,11 +377,11 @@ quotes:
       breaker_mcb:
         per_unit: 17.82
         unit: 元/个
-        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 5 个照明回路用 C16 微断
+        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 2 路照明用 C16 微断
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 18 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -389,7 +389,7 @@ quotes:
       panel:
         per_unit: 12
         unit: 元/模
-        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜22 回路 + 2P 进线 + 浪涌需双排 → 30 模数；单排约 16 位可用装不下（pending-site-data 第30项）
+        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜23 回路 + 2P 进线 + 浪涌需双排 → 32 模数；单排约 16 位可用装不下（pending-site-data 第30项）
       cat6:
         per_unit: 2.78
         unit: 元/m
@@ -517,11 +517,11 @@ quotes:
       breaker_mcb:
         per_unit: 17.82
         unit: 元/个
-        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 5 个照明回路用 C16 微断
+        scope_note: NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 2 路照明用 C16 微断
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 18 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -529,7 +529,7 @@ quotes:
       panel:
         per_unit: 12
         unit: 元/模
-        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜22 回路 + 2P 进线 + 浪涌需双排 → 30 模数；单排约 16 位可用装不下（pending-site-data 第30项）
+        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜23 回路 + 2P 进线 + 浪涌需双排 → 32 模数；单排约 16 位可用装不下（pending-site-data 第30项）
       cat6:
         per_unit: 2.78
         unit: 元/m
@@ -657,11 +657,11 @@ quotes:
       breaker_mcb:
         per_unit: 28.24
         unit: 元/个
-        scope_note: 【施耐德】NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 5 个照明回路用 C16 微断
+        scope_note: 【施耐德】NXB-63｜1P C16｜页面 ¥17.82/1个｜public_reference｜https://www.eppe.cn/｜本项目 2 路照明用 C16 微断
       breaker_rcd:
         per_unit: 182.57
         unit: 元/个
-        scope_note: 【施耐德】NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 18 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: 【施耐德】NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -669,7 +669,7 @@ quotes:
       panel:
         per_unit: 12
         unit: 元/模
-        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜22 回路 + 2P 进线 + 浪涌需双排 → 30 模数；单排约 16 位可用装不下（pending-site-data 第30项）
+        scope_note: 双排暗装｜配电箱箱体（按模数计价）｜页面 ¥12/1模｜derived_estimate｜23 回路 + 2P 进线 + 浪涌需双排 → 32 模数；单排约 16 位可用装不下（pending-site-data 第30项）
       cat6:
         per_unit: 2.78
         unit: 元/m

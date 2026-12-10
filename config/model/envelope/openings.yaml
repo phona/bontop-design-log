@@ -1,9 +1,9 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
-# bay_sill 19 + curtain_run 4 + curtain 7 + railing_run 2 + shower_screen 2
-# + pocket_door_run 1 + single_pocket_door_run 0 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 47 个对象（2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项），id 零重编号。
+# bay_sill 21 + curtain_run 3 + curtain 7 + railing_run 2 + shower_screen 1
+# + pocket_door_run 1 + single_pocket_door_run 0 + multi_panel_sliding_door_run 1 + pipe_box 3 + wall_fill 1
+# + surface_strip 6 + demo_door 1 + demo_railing 1 = 48 个对象（2026-12-06 厨房北墙纠错为 CW2575 高窗、删除通高 curtain_run；2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
-# config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（14 面墙，
+# config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（13 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
 # join（玻璃接缝语义）同轮从 config/spatial-validation.yaml 的 overlay_replacements 镜像表
 # 上移为本对象声明（根级或 part 级）——它描述同一对象相邻玻璃路径的交接，本是对象属性。
@@ -88,7 +88,7 @@ elements:
   # Z 310..880）+ g_north_platform（设备平台北窗，Z=−260 X 6005..7040），两带在西北圆角（顶点
   # v_5435_m260，r=0.57，参照 glass span 端点即切点）处经弧段连成 continuous 一整根，不拆段。
   # 旧「弦墙 w_plat_arc」随 radius 角点表达退场；2026-11-28/29 的「北平台外凸 z=−1.505」读法也退场
-  # ——厨房北窗改在厨房北墙线 Z=−190 上（见 kitchen_north_curtain）。
+  # ——厨房北窗改在厨房北墙线 Z=−190 上（w_kit_north 的 win_kitchen_north 高窗 + kitchen_north_bay）。
   - id: vrv_nw_railing
     type: railing_run
     walls: [w_vrv_nw_gap, w_plat_north_outer_west]
@@ -102,16 +102,8 @@ elements:
     height: 1.0
     join: continuous
 
-  # 厨房北墙玻璃幕墙：CW 2575（参照 g_north_kitchen，玻璃中线 Z=−190、厚 380、内脸 Z=0，
-  # X 7040..10625）。2026-11-30 阶段 2 重标：幕墙挂回 w_kit_north（厨房北墙线 Z=−190）；
-  # 旧「外凸线 z=−1.505 + w_kit_north_outer」读法退场——参照把厨房北带算厨房、北窗在厨房北墙线上。
-  # 旧 (7.50,−0.15)→(11.11,−0.15)，新 (7.4005,−1.315)→(10.9855,−1.315)
-  - id: kitchen_north_curtain
-    type: curtain_run
-    closed: false
-    wall: w_kit_north
-    height: 2.8
-    join: butt
+  # 厨房北墙是高窗而不是通高幕墙：CW2575、窗台 2.201m、窗高约 0.70m。
+  # 墙洞与东侧 1010mm 墙墩由 w_kit_north 声明；kitchen_north_bay 只表达窗带本体与面层。
 
   # 西北连续玻璃幕墙：主卫圆角弧（w_bath_north 弧段）+ 西北次卧北墙凹进段。
   # 2026-09-17：西北角即圆角（w_west_top 已删），弧起点 (0,2.10) 即外轮廓最西北点，
@@ -135,8 +127,11 @@ elements:
 
   # 飘窗
   # sill 口径 2026-08-21 修正：旧全屋 2.55 系客厅值误推广（2.55+0.45=3.0 穿楼板，无效）。
-  # 邻户原始结构图读法（业主样板间视频佐证）：卧室系 sill≈2.07/窗带高0.76，厨房≈2.12/0.71，
-  # 客厅系上光带 sill≈2.57/0.26；2070+760=2830 与结构板标高自洽。量房终核（pending #20）。
+  # 上飘窗盒：sill = 盒底标高，height = 板底到盒底的下吊高度，depth = 向室内挑进深度。
+  # 来源（2026-12-06 邻户图退役后）：有业主实测的房间取 survey/701_survey_corrected.yaml
+  # bay_windows 的 floor_to_bay_mm（主卧 2149 / 书房 2163 / 儿童房 2156 / 客房 2150 / 厨房 2201）；
+  # 主卫两处仍是旧参考图读数 2.07/0.76，未实测，现场复核后回填。
+  # 玻璃根部矮墙是另一组构件（*_waterproof_ledge），不得用本组 sill/height 代替。
   - id: master_bedroom_west_bay
     type: bay_sill
     wall: w_west_upper
@@ -229,6 +224,8 @@ elements:
     depth: 1.1
     sill: 2.07
     height: 0.76
+    # 2.07/0.76 与 depth 1.1 是旧参考图读数（2026-08-21），非实测，该图 2026-12-06 已退役；
+    # 自家图主卫矮墙标注高 470，与本值矛盾，顶板底、台面高、进深现场量后回填。
     reason: "主卫西墙南段飘窗（2026-10-09 由 bedroom_nw_west_bay 改名，DEC-2026-10-09-P10：原名「西北次卧西墙」与几何不符——outline x[0,1.1]×z[2.10,2.86] 整块在 master_bath 矩形内，bedroom_nw 西界是 x=2.6。只改 id 不动几何/面积/room）"
     finish:
       paint:
@@ -281,7 +278,7 @@ elements:
     finish:
       paint:
         # 主卫上飘窗涂装意图：只声明模型可证的外露底面、前缘与未被实体墙遮挡的起始端面。
-        # 2.07/0.76m 沿用现有 bay_sill 待复尺；顶面铝扣板以 ceilingFinishY 几何平面裁垂面。
+        # 2.07/0.76m 是旧参考图读数（非实测，该图 2026-12-06 已退役），沿用待现场复尺；顶面铝扣板以 ceilingFinishY 几何平面裁垂面。
         # 根部玻璃、窗框、玻璃根部防水反坎均不刷；直接淋水范围与基层现场确认。
         # 2026-10-09 业主裁定：主卫上飘窗刷**防霉漆**（非普通乳胶漆）——漆种/遍数/基层防霉处理
         # 自成一格，finish 由 wet_area 改名 anti_mold 以对齐材料体系；费率待现场核验与分项报价。
@@ -309,15 +306,16 @@ elements:
   - id: kitchen_north_bay
     type: bay_sill
     wall: w_kit_north
+    along: [0, 2.575]   # 只覆盖 CW2575 窗洞；东侧 1010mm 墙墩不属于飘窗
     depth: 1.1
     sill: 2.201
     height: 0.70
-    reason: "厨房北墙飘窗（北缘 z=−0.15；旧「z=0」作废，2026-11-26 量房北墙 z=−0.145）。2026-11-27 业主实测：地面到下飘窗 2205/2201/2199，均值 2201，下飘窗高约 700（非 750）；顶 2201+700=2901，对层高 2.910 差 9mm，闭合。量房 DWG 2165/750 作废。"
+    reason: "厨房北墙 CW2575 高窗（窗台 2201、窗高约 700），不是通高幕墙。2026-12-06 提取纠错：旧模型把整面 3.585m 北墙 suppress 成 2.8m 幕墙，现恢复实体墙并保留东侧 1010mm 墙墩；本构件沿墙仅取 2.575m 窗带。墙中线 z=−1.315、室内侧 footprint 至 z≈−0.215；2026-11-27 业主实测地面到下飘窗 2205/2201/2199，均值 2201，顶 2901 对层高 2.910 差 9mm。量房 DWG 2165/750 作废。2026-12-05 业主现场约束：空心水泥结构体，物业/开发商不允许拆除；严禁底板开长深槽；窗框 2–3cm 缝隙为发泡胶安装施工缝，不可抠挖或藏灯，施工前须割平多余发泡胶并彻底封严。2026-12-05 迭代 kitchen-no-main-light 业主现场确认：底板以上有空腔、可以开孔——厨房任务层 3 盏可调角度防眩嵌入式射灯 light_kitchen_soffit_1..3 开孔嵌在底板（h=2.201），灯体坐在空腔内、线走空腔。底板厚度、钢筋位置、空腔进线路径均未实测（开孔四项前提登记在 light_kitchen_soffit_1 的 blocker）；探测失败（压筋且无法微调、板厚不足）时改贴底板的超薄线性透镜灯，不开长深槽。本模型仍把窗带画成 2.201–2.901 的实体包络，只用于 3D 表现与 MEP 飘窗碰撞体，不代表内部是实心。进深 1.1 为全屋统一假设值（commit bf07253a），厨房未实测；前缘 z=−0.215 是 ceiling_kitchen 新北界的依据，实测后同步。"
     finish:
       tile:
         # ── 厨房上飘窗贴砖（2026-10-09 业主终裁：先刷漆 → 改贴砖，DEC-2026-10-09-P09）──
         # 依据与「按现实使用的合理度为准」：厨房三面可贴墙已贴砖（walltile_kitchen_*）、
-        # 北墙 w_kit_north 是 suppress_kitchen_north 玻璃幕墙（不可贴）、全厨房无 paint_region，
+        # 北墙 w_kit_north 是 CW2575 高窗（不可贴），窗下与东侧为实体墙但本构件无 wall tile_bands；
         # 这处上飘窗是全厨房唯一需要定面层的面。给一间接了墙砖工艺的房间单独开一套刷漆
         # 工序（找平+阳角条+厨卫漆）不经济；贴砖只是瓦工顺手带一段，且与墙砖连续、收口最简、
         # 耐油污。竖面与底面都贴——底面朝下、标高 2.12m 抬头可见，只贴竖面会留一片没人管的面。
@@ -326,14 +324,16 @@ elements:
         # 不是规范强制，已如实登记。
         - id: silltile_kitchen_north_bay_front
           face: front
+          opening_id: win_kitchen_north
           zone: visible
           room: kitchen
-          reason: "厨房上飘窗竖面贴砖（业主 2026-10-09 终裁，DEC-2026-10-09-P09）；与厨房墙砖连续、海棠角收口；北墙玻璃幕墙不可贴，故这是厨房唯一可定面层的飘窗面"
+          reason: "厨房上飘窗竖面贴砖（业主 2026-10-09 终裁，DEC-2026-10-09-P09）；与厨房墙砖连续、海棠角收口；北墙为 CW2575 高窗，窗带本身不可贴，故这是厨房唯一可定面层的飘窗面"
         - id: silltile_kitchen_north_bay_underside
           face: underside
+          opening_id: win_kitchen_north
           zone: visible
           room: kitchen
-          reason: "厨房上飘窗底面贴砖（业主 2026-10-09：「底面肯定要的，以现实使用的合理度为准」）；标高 2.12m 朝下、抬头可见，只贴竖面会留 3.96㎡ 没人管的面"
+          reason: "厨房上飘窗底面贴砖（业主 2026-10-09：「底面肯定要的，以现实使用的合理度为准」）；标高 2.12m 朝下、抬头可见，只贴竖面会留约 2.8325㎡ 没人管的面"
 
   # 客厅南墙落地幕墙根部防水台（R11/D4=L 型终裁的构件；本模型此前按"玻璃齐地"建，缺此构件）。
   # 尺寸为业界常规口径的估算（业主 2026-10-07 指示"开发商已做、按标准估"）：搜索口径——
@@ -367,188 +367,213 @@ elements:
           room: living_dining
           reason: 客厅落地幕墙防水台水平台面，L 型贴砖的出檐收口面（D4 终裁）
 
-  # ── 主卫湿区防水台（2026-10-07 C17：业主断言幕墙玻璃均为落地窗、根部都有防水台；
-  #    主卫为淋浴湿区，按 D4=L 同款建模+贴砖，存在性/尺寸量房 #54 终核）。
-  #    西墙北段 w_west_ap（z[1.10,2.10]，端点 v_bath_nw 带圆角）合并器不产弧段线，
-  #    该 1.00m 防水台不入声明、留现场收口（量房 #54）。──
+  # ── 主卫玻璃根部低矮墙（2026-12-06 按自家原始结构图更正）──
+  # 自家图标注「主卫矮墙 W:100 H:470」；主卫为淋浴湿区，front+top 贴砖范围沿用 C17/D4。
+  # 西墙北段 w_west_ap（z[1.10,2.10]，端点 v_bath_nw 带圆角）合并器不产弧段线，
+  # 该 1.00m 段仍不入声明、留现场收口。──
   - id: mbath_west_lower_waterproof_ledge
     type: bay_sill
     wall: w_west_ap   # 2026-11-30 阶段 2 重标：主卫西墙淋浴段根部防水台，随主卫西玻璃改挂 w_west_ap（参照 g_west_mbath）
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卫西墙淋浴段（z[2.10,2.86] 直段）根部防水台，D4=L 同款 150×150"
+    height: 0.47
+    reason: "主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
-        # ── 主卫湿区防水台贴砖（C17）：两座 bay_sill 的 front+top 共 4 段，3.36m × 0.30 = 1.008㎡ 正砖 ──
+        # ── 主卫湿区矮墙贴砖（C17）：两座 bay_sill 的 front+top 共 4 段，按各自墙段实长 ×（H470 + W100）计算 ──
         - id: silltile_mbath_west_lower_front
           face: front
           zone: visible
           room: master_bath
-          reason: 主卫西墙淋浴段防水台竖面贴砖
+          reason: 主卫西墙淋浴段矮墙竖直前脸贴砖；自家图 W:100 H:470
         - id: silltile_mbath_west_lower_top
           face: top
           zone: visible
           room: master_bath
-          reason: 主卫西墙淋浴段防水台台面贴砖
+          reason: 主卫西墙淋浴段矮墙水平台面贴砖；自家图 W:100 H:470
   - id: mbath_north_waterproof_ledge
     type: bay_sill
     wall: w_bath_north
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卫北墙（x[0,2.60]，西段在淋浴湿区内）根部防水台，D4=L 同款"
+    height: 0.47
+    reason: "主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
         - id: silltile_mbath_north_front
           face: front
           zone: visible
           room: master_bath
-          reason: 主卫北墙防水台竖面贴砖（西段在淋浴湿区内）
+          reason: 主卫北墙矮墙竖直前脸贴砖；自家图 W:100 H:470
         - id: silltile_mbath_north_top
           face: top
           zone: visible
           room: master_bath
-          reason: 主卫北墙防水台台面贴砖
+          reason: 主卫北墙矮墙水平台面贴砖；自家图 W:100 H:470
 
-  # ── 卧室/书房落地窗根部低反坎（DEC-2026-10-16-TILE-01）──
-  # 用户裁定统一按150高×150出檐先建模；量房后按实际完成尺寸更新。
+  # ── 卧室/书房/厨房玻璃根部低矮墙（2026-12-06 按自家原始结构图更正）──
+  # 自家图逐处标注「卧室矮墙 W:100 H:370」「厨房矮墙 W:100 H:370」；主卫为 W:100 H:470。
+  # 这里建模的是玻璃线内侧 100 厚、370/470 高的矮墙，不是上飘窗盒。
+  # DEC-2026-10-16-TILE-01 的 front+top 贴砖范围保留，旧 150×150 估算作废。
   - id: master_bedroom_west_lower_waterproof_ledge
     type: bay_sill
     wall: w_west_lower
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
+    height: 0.37
     # 2026-12-04 业主反馈补齐：w_west_lower 是主卧西墙三段里唯一缺低反坎的一段
     # （mid/upper 已有），与 2026-12-03 补的 master_bedroom_west_lower_bay 上飘窗台面配套。
     # 北贴主卫南墙、南接 master_bedroom_west_mid_waterproof_ledge，同一墙线 x=0.1804 连续。
-    reason: "主卧西墙北段（洗漱盆区）落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01；2026-12-04 补齐）"
+    reason: "主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_lower_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙北段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙北段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_lower_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙北段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙北段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_west_mid_waterproof_ledge
     type: bay_sill
     wall: w_west_mid
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧西墙中段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_mid_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙中段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙中段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_mid_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙中段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙中段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_west_upper_waterproof_ledge
     type: bay_sill
     wall: w_west_upper
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧西墙上段落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_west_upper_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙上段低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙上段矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_west_upper_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧西墙上段低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧西墙上段矮墙水平台面贴砖；自家图 W:100 H:370
   - id: master_bedroom_south_waterproof_ledge
     type: bay_sill
     wall: w_mb_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "主卧南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_master_bedroom_south_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_master_bedroom_south_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: "主卧南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 主卧南墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: study_south_waterproof_ledge
     type: bay_sill
     wall: w_st_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "书房南墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_study_south_front
           face: front
           zone: visible
           room: study
-          reason: "书房南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 书房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_study_south_top
           face: top
           zone: visible
           room: study
-          reason: "书房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 书房南墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: bedroom_nw_north_waterproof_ledge
     type: bay_sill
     wall: w_nw_north
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.15
-    reason: "西北次卧北墙落地幕墙根部低反坎；150×150mm估算，front+top贴砖，量房后复核（DEC-2026-10-16-TILE-01）"
+    height: 0.37
+    reason: "西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
     finish:
       tile:
         - id: silltile_bedroom_nw_north_front
           face: front
           zone: visible
           room: bedroom_nw
-          reason: "西北次卧北墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 西北次卧北墙矮墙竖直前脸贴砖；自家图 W:100 H:370
         - id: silltile_bedroom_nw_north_top
           face: top
           zone: visible
           room: bedroom_nw
-          reason: "西北次卧北墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 西北次卧北墙矮墙水平台面贴砖；自家图 W:100 H:370
   - id: bedroom_se_south_waterproof_ledge
     type: bay_sill
     wall: w_be_south
-    depth: 0.15
+    depth: 0.10
     sill: 0.00
-    height: 0.115
-    reason: "2026-11-26 量房：南边是 CW2050 窗，窗台 LD 115，反坎收到 115mm，不再按 150mm 通高幕墙根。front+top 贴砖不盖窗洞（DEC-2026-10-16-TILE-01 的 150 估算作废）"
+    height: 0.37
+    reason: "东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正）"
     finish:
       tile:
         - id: silltile_bedroom_se_south_front
           face: front
           zone: visible
           room: bedroom_se
-          reason: "东南客房南墙低反坎竖直前脸，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 东南客房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370，窗洞 LD115 不变
         - id: silltile_bedroom_se_south_top
           face: top
           zone: visible
           room: bedroom_se
-          reason: "东南客房南墙低反坎水平台面，DEC-2026-10-16-TILE-01；150×150mm估算待量房"
+          reason: 东南客房南墙矮墙水平台面贴砖；自家图 W:100 H:370，窗洞 LD115 不变
+
+
+  # ── 厨房北窗玻璃根部低矮墙（2026-12-06 按自家原始结构图补齐）──
+  # 自家图标注「厨房矮墙 W:100 H:370」；旧模型只有上飘窗盒，缺玻璃根部这段矮墙。
+  - id: kitchen_north_waterproof_ledge
+    type: bay_sill
+    wall: w_kit_north
+    depth: 0.10
+    sill: 0.00
+    height: 0.37
+    reason: "厨房北窗玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 补齐）"
+    finish:
+      tile:
+        - id: silltile_kitchen_north_ledge_front
+          face: front
+          zone: visible
+          room: kitchen
+          reason: "厨房北窗矮墙竖直前脸贴砖；自家图 W:100 H:370"
+        - id: silltile_kitchen_north_ledge_top
+          face: top
+          zone: visible
+          room: kitchen
+          reason: "厨房北窗矮墙水平台面贴砖；自家图 W:100 H:370"
 
 
   # 2026-12-04：mbath_single_pocket_door（主卫单扇吊轨口袋门）按业主裁定退场——改普通平开门，
@@ -559,22 +584,24 @@ elements:
   # === 窗帘（2026-08-02）：引用墙 id 保持 vertices 联动；kind 显式指定（湿区百叶，其余纱帘+遮光） ===
   # 客餐厅（南向落地玻璃幕）
   - { id: curtain_living_south, type: curtain, wall: w_liv_south, room: living_dining, kind: sheer_blackout, height: 2.8 }
-  # 主卧（西墙飘窗段 + 南墙；w_west_mid 条带段 2026-09-02 拆分为盆区百叶格 + 布帘段，见下两行）
-  - { id: curtain_master_west, type: curtain, walls: [w_west_upper], room: master_bedroom, kind: sheer_blackout, height: 2.8 }
-  - { id: curtain_master_south, type: curtain, wall: w_mb_south, room: master_bedroom, kind: sheer_blackout, height: 2.8 }
+  # 主卧（一条整轨取代原西墙墙引用帘 + 南墙两点直轨；2026-12-09 业主裁定）
+  - { id: curtain_master_west, type: curtain, points: [{ x: 1.0000, z: 5.2300 }, { x: 1.0000, z: 8.8400, radius: 0.30, cx: 1.3000, cz: 8.5400 }, { x: 4.1104, z: 8.8400 }], offset: 0, room: master_bedroom, kind: sheer_blackout, height: 2.12, note: "原 curtain_master_west 按墙引用 w_west_upper（一条西墙帘，无 note）；原 curtain_master_south 为显式两点直轨 (0.68,8.84)→(4.1104,8.84)、offset 0、高 2.12，note 原文「纱遮一体单轨、明装、挂在飘窗里低柜前面（2026-12-07 业主裁定）：轨道 z=8.84 是南床头柜（z≤8.73）与低柜（z≥8.951）之间可用带的中线；东端 4.1104 = 东墙完成面 4.1604 留 5cm；西端 0.68 = 轨道连同收拢帘厚（±0.06）仍落在南上飘窗轮廓内、离飘窗前缘斜角至少 6cm（z=8.84 处前缘斜线在 x≈0.53）。墙线含圆弧转角，整体室内偏移不能得到这条直轨，故改为显式两点直线、offset=0。」（原文保留；其中西端 0.68 随本裁定作废）。2026-12-09 业主裁定原话「窗帘盒是得坐在上飘窗下面的，玻璃跟上飘窗之间是没有空隙去做窗帘盒的」：落方案甲——一条整轨、明装、贴上飘窗顶板底（顶板底 2.149，轨顶 2.12），在上飘窗投影内，不另做窗帘盒，矮柜不挪。原按墙引用 w_west_upper 的帘在 2026-11-30 墙厚进模型后沿墙解算退进墙体（渲染到 x=0.3004，落在玻璃墙身体里），且玻璃与上飘窗之间没有空隙做窗帘盒，故两条并为本条：西段自梳妆台前 x=1.00 起，经 SW 圆弧 R0.30、弧心 (1.30,8.54) 接南段 z=8.84 至东端 x=4.1104；高度 2.12 不变，offset 0 保证 overlay-merge 的 resolveWallRef 与 SceneBuilder 默认 0.12 都不再二次平移。" }
   # 2026-12-03 业主裁定：删除洗漱区全套窗帘元素（curtain_master_strip_fabric 布帘、
   # curtain_mb_washbasin_blinds 百叶、frosted_mb_washbasin_privacy 磨砂隐私层）——
   # 三条都写死 x=0，11-30 西墙重标到 x=0.1804 后渲染到玻璃外，从室外看是悬空碎片。
   # 主卧西墙布帘由 curtain_master_west（w_west_upper 墙引用）保留，洗漱区不再单独挂帘。
+  # 2026-12-09 追加：上句「w_west_upper 墙引用」的挂法已由上条整轨取代（由来见该条 note），洗漱区不单独挂帘的裁定不变。
   # DEC-2026-09-02-051 及其补 1/2/3（条带洗漱区帘/百叶/磨砂层）作废。
-  # 书房（南墙）
-  - { id: curtain_parent_south, type: curtain, wall: w_st_south, room: study, kind: sheer_blackout, height: 2.8 }
-  # 客房（东南次卧南墙）
-  - { id: curtain_study_south, type: curtain, wall: w_be_south, room: bedroom_se, kind: sheer_blackout, height: 2.8 }
-  # 西北次卧只保留北墙凹进段
-  - { id: curtain_nw_north, type: curtain, wall: w_nw_north, room: bedroom_nw, kind: sheer_blackout, height: 2.8 }
+  # 书房（南墙；2026-12-09 改显式 points + offset 0，原 wall: w_st_south 引用退场）
+  - { id: curtain_parent_south, type: curtain, points: [{ x: 4.2654, z: 9.30 }, { x: 7.1505, z: 9.30 }], offset: 0, room: study, kind: sheer_blackout, height: 2.8, note: "原按 w_st_south 墙引用 + 默认 0.12 室内偏移（写在模型上的帘线随墙引用走）。2026-12-09 业主看过平面图未异议，落显式线：z=9.30 = 玻璃室内面 9.42 退 0.12，x[4.2654,7.1505]；offset 显式 0、删 wall 引用——否则 overlay-merge 的 resolveWallRef 会覆盖 points，SceneBuilder 会再按默认 0.12 平移一次，渲出线落不到这里。高度 2.8 不变。" }
+  # 客房（东南次卧南墙；2026-12-09 改显式 points + offset 0，原 wall: w_be_south 引用退场）
+  - { id: curtain_study_south, type: curtain, points: [{ x: 13.9239, z: 8.556 }, { x: 15.9739, z: 8.556 }], offset: 0, room: bedroom_se, kind: sheer_blackout, height: 2.8, note: "原按 w_be_south 墙引用 + 默认 0.12 室内偏移。2026-12-09 业主看过平面图未异议，落窗洞内单轨：datum = 墙中线 8.676，轨道 z=8.556 = 中线退 0.12（帘布北缘距玻璃 8.47 仅 0.026m，不压床）；端点 x=13.9239 / 15.9739 与 win_be_south 洞口端点重合（收进 0m，非 0.025m）。offset 显式 0、删 wall 引用，避免二次平移/覆盖。高度 2.8 不变。2026-12-10 追加（合并 feat/reanchor-geometry 后重算）：上游把客房床整体北移 1.05m（z 7.72→6.67，AABB z[5.92,7.42]），本显式轨道线 z=8.556 位置不变；用 buildPlacementIndexes 摆位索引解出床 AABB 南缘 7.42，帘轨线到床南缘净距 8.556−7.42=1.136m（旧床 z=7.72 时净距 0.086m，过程物见 tmp/capture/curtain-landing-20261209/check-curtains-config-w.log）；check-curtains-config 对合并树重跑 0 ERROR，帘轨不压床。" }
+  # 西北次卧只保留北墙凹进段（2026-12-09 改显式 points + offset 0，原 wall: w_nw_north 引用退场）
+  - { id: curtain_nw_north, type: curtain, points: [{ x: 2.7755, z: 1.05 }, { x: 5.8005, z: 1.05 }], offset: 0, room: bedroom_nw, kind: sheer_blackout, height: 2.8, note: "原按 w_nw_north 墙引用 + 默认 0.12 室内偏移。2026-12-09 业主看过平面图未异议，落挂进飘窗口径：datum = 飘窗前缘 1.00，轨道 z=1.05 = 前缘外 0.05（让开北窗带书桌/书架），x[2.7755,5.8005]；offset 显式 0、删 wall 引用，避免二次平移/覆盖。高度 2.8 不变。" }
   # 湿区（主卫西北角）→ 防水百叶；厨房北墙不设窗帘（2026-08-13 业主决定）
-  - { id: curtain_mbath_corner, type: curtain, walls: [w_west_lower, w_west_ap, w_bath_north], room: master_bath, kind: blinds, height: 2.8 }
+  # 2026-12-09 改显式 points + offset 0，原 walls: [w_west_lower, w_west_ap, w_bath_north] 引用退场；
+  # 西北角圆弧 radius 点落在虚拟交点 (0.6905,0.3)，offset 0 保证弧心不被二次平移。
+  - { id: curtain_mbath_corner, type: curtain, points: [{ x: 0.4205, z: 2.55 }, { x: 0.4205, z: 0.03, radius: 0.27, cx: 0.6905, cz: 0.3 }, { x: 2.62, z: 0.03 }], offset: 0, room: master_bath, kind: blinds, height: 2.8, note: "原按 w_west_lower / w_west_ap / w_bath_north 三墙引用 + 默认偏移。2026-12-09 业主看过平面图未异议，防水百叶落显式西北角圆弧：R0.27、弧心 (0.6905,0.3)（虚拟交点），两端 (0.4205,2.55) / (2.62,0.03)，距玻璃/弧 0.18m；offset 显式 0、删 walls 引用，避免 resolveWallRef 覆盖 points 与默认 0.12 二次平移。高度 2.8 不变。" }
 
   # 主卫淋浴干湿分离玻璃隔断（x=1.2；南端收至 z=2.26，距 2026-12-04 回退后的南墙中线 2.6025 留 0.3425m 入口；旧 1.66 随 12-02 北移作废）
   - id: shower_screen_mbath
@@ -582,14 +609,37 @@ elements:
     points: [{ x: 1.20, z: 1.10 }, { x: 1.20, z: 2.26 }]
     height: 2.0
 
-  # 客卫马桶/淋浴横向玻璃隔断（2026-12-03 业主反馈后缩小湿区）：位于 z=2.35，分隔南侧马桶/台盆区与北侧淋浴区。
-  # DEC-2026-09-07-054：整面固定玻璃、无门；西端保留 0.70m 开敞入口，东端接东墙西完成面。
-  # 当前西内脸 x=5.8154，西端 x=6.5154；东内脸 x=7.2930。湿区净深约 0.865m、名义面积约 1.28㎡。
-  - id: shower_screen_gbath
-    type: shower_screen
-    points: [{ x: 7.2930, z: 2.35 }, { x: 6.5154, z: 2.35 }]
-    height: 1.95
-    sill: 0
+  # 客卫三联动吊轨推拉门（2026-12-07 业主最终裁定）：整宽无固定屏，东端叠收，门框带落干区侧。
+  # 旧 2026-12-03「固定玻璃屏 + 西端 0.70m 开敞入口 + 无门」与旧 DEC-2026-09-07-054 均作废。
+  # 门线由东墙墙脸沿位派生，再与东西两侧墙完成面求交；清玻璃、轨道上结构板或梁为类型语义。
+  - id: multi_panel_sliding_door_gbath
+    type: multi_panel_sliding_door_run
+    room: guest_bath
+    line_anchor: { wall: w_gbath_east, wall_side: west, along: 0.9925 }
+    start_wall: { wall: w_gbath_west, wall_side: east }
+    end_wall: { wall: w_gbath_east, wall_side: west }
+    panels: 3
+    height: 2.10
+    leaf_bottom_gap: 0.005
+    open: true
+    stack_side: east
+    frame_side: south
+    frame_depth: 0.08
+    leaf_thickness: 0.008
+    wet_floor_step:
+      height: 0.03
+      bevel_width: 0.01
+      north_wall: w_balc_south
+      north_wall_side: south
+      plumbing_point_ids: [drain_gbath_shower]
+    status: pending
+    blocker:
+      kind: pending_vendor_drawing
+      owner: [业主, 商家, 设计]
+      trigger: "销售确认轨道明装/藏吊顶、门高、扇宽叠收、底部挡水/导轨和结构固定节点；贴砖后复尺，台阶与门底做法由瓦工和上门的门厂现场对齐（业主 2026-12-08 裁定：台阶高度不再定别的，现场对齐即可）；设计协调瓦工补算台阶砖、砂浆/结合层、找坡与收口工程量后再核预算"
+      reverses_if: "门高/叠收厚度改变、两侧墙平行度超±2mm或结构固定不成立时，重算门线、开态净空与马桶北缘净距；壁龛南边=门线-0.078，门线一动壁龛跟着变宽变窄，须重跑空间校验；门框立柱若改到淋浴间侧（占东墙 0.08），壁龛还要再让 0.08，停工回报；现场改定台阶高度或斜面宽度、或业主改口壁龛/花洒起算面时，重算门扇、OBB、地漏与 MEP 标高；台阶砖/砂浆/找坡工程量补算后，同步 shared/masonry-takeoff.ts、control.yaml 的 quantity_declared 与预算，未同步前不得把现有地面量和金额视为已闭合"
+      rationale: "品牌已定但节点与尺寸未冻结；铝扣板2.50不承重，轨道必须上结构板或梁；当前2.10为推定。台阶高度0.03为业主2026-12-08裁定（原话「就3公分吧，这个没什么要求，到时候贴砖再跟瓦工对齐就好了，厂家也会上门的」）；斜面0.01仍是占位，顶面按平画，找坡坡度未定，贴砖时与瓦工对齐；斜面落干区侧门框带范围内，不另加石材挡水条。壁龛、花洒开关、升降杆声明高度仍从干区地面起量，离湿区地面实际比声明值低0.03（壁龛底1.37、开关0.92–1.09、杆1.22–2.17），业主对此无要求、不改。shared/masonry-takeoff.ts 与 control.yaml 的 dry/wet/total_floor_sqm 仍只是未含台阶的地面量，台阶砖、砂浆/结合层、找坡与收口工程量尚未算入，当前金额不得视为施工量已闭合"
+    note: "精度三联动吊轨推拉门，东端叠收，门框带0.08落干区侧；清玻璃。轨道固定结构板/梁，贴砖后复尺，两侧墙垂直平行±2mm。门开态叠收门扇南缘约2.378，到马桶北缘2.65约0.272。门高2.10和底部做法待销售。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   # vanity_screen_glass（2026-08-25 条带洗漱区长虹玻璃屏风）已于 2026-12-02 删除：半墙已撤、玻璃悬空无支撑，抖家新布局亦无此件。
 
@@ -612,15 +662,15 @@ elements:
     conceal_track: true  # 顶轨藏入厨房吊顶，正常视角不另露黑色轨道
 
   # === 包管（pipe_box，2026-11-17，status: inferred：未量房推断） ===
-  # 排水立管 4 根里 3 根要包：主卫 / 客卫 / 厨房。量房触发（2026-11-27）：
+  # 排水立管按 3 个包管盒处理：主卫单管、客卫双管、厨房单管。量房触发（2026-11-27）：
   # 主卫立管模型位在西北圆角切除区外（距弧心约 1.06m > r=1.00），须确认是否在房内；
   # 厨房立管须确认吊柜是否遮住（遮住则本盒取消）；阳台立管不包（室外无釉面阳台、
   # 位置只是排水路线端点）；冷凝水立管藏在主卫浴室柜内（mb.vanity_pvc_box），不包。
-  # 盒截面 0.20×0.20m（DN110 管外径 0.11m，单侧灌浆厚约 45mm）；盒面贴砖与厨卫
-  # 墙砖同款；板材 9mm 纤维水泥压力板（infer，待核实）、灌砂浆（infer，待核实）。
-  # 人工单管 ¥200/条（config/masonry-labor.yaml extras），3 条 = ¥600，待书面报价、
-  # 未计入 PKG-060 need（见 COST-060-05）；板材与砂浆主材约 ¥153，待供应商确认、
-  # 未计入 need（见 COST-060-09）。
+  # 主卫/厨房盒截面 0.20×0.20m（DN110 管外径 0.11m，单侧灌浆厚约 45mm）；
+  # 客卫盒截面 0.41×0.20m（两根立管外缘 0.38 + 0.03，贴完砖按 0.44）。
+  # 盒面贴砖与厨卫墙砖同款；板材 9mm 纤维水泥压力板（infer，待核实）、灌砂浆（infer，待核实）。
+  # 人工：2 条单管 × ¥200 + 1 条双管 × ¥300 = ¥700，待书面报价、未计入 PKG-060 need
+  # （见 COST-060-05）；板材与砂浆主材约 ¥196，待供应商确认、未计入 need（见 COST-060-09）。
   - id: pipe_box_mbath_riser
     type: pipe_box
     room: master_bath
@@ -635,30 +685,44 @@ elements:
     status: inferred
     blocker:
       kind: site_measurement
-      owner: [业主]
-      trigger: 2026-11-27 量房
-      reverses_if: 实测立管不在主卫房内，或不在西北角，则本盒取消
-      rationale: 模型立管位为推断（±0.3m），在西北圆角切除区外，是否在房内未核实
-    note: "墙角盒（两面 0.20m × 2.50m）。量房触发：模型立管位在西北圆角切除区外，须确认立管是否在主卫房内；在房内则本盒成立，不在则取消。"
+      owner: ["业主", "电工"]
+      trigger: "现场复尺主卫排水立管中心（2026-12-09 按图纸改 (2.765,0.303)，北窗带东头圆弧角内侧）"
+      reverses_if: "实测立管不在主卫房内或不在北窗带东头圆弧角内侧，则本盒改位或取消；实测与图纸值差超过 0.05m 时随立管重定位"
+      rationale: "盒几何按 riser 引用自动跟随立管；立管位来自开发商图纸换算非实测，且南北向有约 0.146m 基准分歧，复尺前不作放线值"
+    note: "墙角盒（两面 0.20m × 2.50m），随 drain_riser_master_bath 引用定位。2026-12-09 立管由旧推断 (0.30,1.30) 改图纸回填 (2.765,0.303)，盒随立管移到主卫北窗带东头圆弧角内侧；旧「西北圆角切除区外」判词作废。复尺触发见 blocker。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   - id: pipe_box_gbath_riser
     type: pipe_box
     room: guest_bath
     riser: drain_riser_guest_bath
-    pipes: 1
-    width: 0.20
+    pipes: 2
+    width: 0.41
     depth: 0.20
     faces: 2
     bottom: 0
     top: 2.50
     pipeDiameterMm: 110
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: { host: shower_gbath, edge: rail_center, offset: 0.07 }
+        south: { host: multi_panel_sliding_door_gbath, edge: door_line, offset: -0.078 }
+      bottom: 1.40
+      height: 0.60
+      layers: 2
+      shelf_thickness: 0.04
+      note: "两层凸出壁龛，架在花洒开关靠门那一头的上方（业主 2026-12-07 裁定「开关跟壁龛做错位排序，不要并排」，推翻同日「壁龛贴门边、盖在开关右头上方」和「花洒装包管正面」两版（已作废，2026-12-07 定稿见 round.yaml））：北边=升降杆中心+0.07（杆宽 0.06 的一半 + 0.04），南边=门线-0.078（门销售预留图：壁龛开口到门框立柱墙角留 75–80），当前 z2.080–2.272、净宽 0.192。离地 1.40–2.00，两层各净高 0.28 + 隔板 0.04；壁龛整段在开关（z1.895–2.275，顶 ≤1.12）上方，开关顶到壁龛底留 0.28 给手。业主 2026-12-07 认可 192 宽两层：「壁龛不指望放很多东西，还有镜柜」。包管整高到顶；壁龛只在 1.40–2.00 标高局部凸出，前脸与包管齐平，龛体上下方仍是平墙。深度取包管 depth。底板外坡≥2% 并做滴水线，顶板向外斜不留存水平面；内外柔性防水连成一体，四角堵漏王，海棠角+防霉美缝；底板支撑只允许在 1.20m 以上。"
     status: inferred
     blocker:
       kind: site_measurement
       owner: ["业主"]
-      trigger: "2026-11-27 量房"
-      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面"
-      rationale: "模型立管位为照片推断（±0.1m），未经实测"
-    note: "墙角盒（两面 0.20m × 2.50m）。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。"
+      trigger: "2026-12-07 起贴砖/包管前实测客卫东北角两根立管外缘宽度（业主已量 ≥380），并让瓦工确认包管做法与抹灰贴砖厚度（拆改师傅口径 5–7 公分）"
+      reverses_if: "实测立管不在客卫东北角，或距墙与模型差 0.1m 以上，则改盒位与盒面；包管贴完砖超过 440 宽时停工复核开关—包管、壁龛—门框与砖带，不自行按同数缩小壁龛；手持花洒选型伸出超过 0.105 或不能停北侧时停工重新选型/布局，不把杆再北移（会压缩仅 10mm 的手持—包管间隙）；门线移动或门框立柱改在淋浴间侧时，停工复核壁龛/门框净空"
+      rationale: "模型按毛坯面排：包管 0.41 = 两根立管外缘 0.38（业主实测）+ 0.03；贴完砖按 0.44。立管位为照片推断（±0.1m）未经实测；平墙抹灰贴砖按每面 0.03 是常规做法估值（师傅说 5–7 公分应指包管），未经瓦工确认；壁龛净宽由杆中心与门线派生，双层瓦工价只有费率卡照片（400元/个），无书面报价"
+    note: "墙角盒（两面 0.41m × 2.50m，包两根立管），整高到2.50；壁龛两层架在花洒开关靠门一头上方：北边=升降杆中心+0.07、南边=门线-0.078，净宽当前 0.192，正面不打孔不挂件。壁龛只在1.40–2.00局部凸出，上下方平墙，前脸与包管齐平。量房触发：复核立管位（东北角，贴东墙/北窗）与墙面实测距。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   - id: pipe_box_kitchen_riser
     type: pipe_box
     room: kitchen
@@ -673,11 +737,11 @@ elements:
     status: inferred
     blocker:
       kind: site_measurement
-      owner: [业主]
-      trigger: 2026-11-27 量房
-      reverses_if: 吊柜遮住露出段，则本盒取消；实测立管不在厨房东北角，则改盒位
-      rationale: 模型立管位为排水路由端点推断（±0.3m），吊柜遮挡与否未经实测
-    note: "墙角盒（两面 0.20m × 1.61m），只包台面以上露出段（台面完成面 0.89 → 吊顶完成面 2.50）；台面以下藏在地柜后不包。量房触发：确认吊柜是否遮住露出段——遮住则本盒取消。"
+      owner: ["业主", "电工"]
+      trigger: "现场复尺厨房排水立管中心（2026-12-09 按图纸改 (7.421,-1.062)，厨房西北角燃气管旁）并确认该圈为排污立管"
+      reverses_if: "吊柜遮住露出段则本盒取消；实测立管与图纸值差超过 0.05m 则随立管改盒位；若确认该圈为燃气管件则整案反转"
+      rationale: "盒几何按 riser 引用自动跟随立管；立管位来自开发商图纸换算非实测（南北向约 0.146m 基准分歧），吊柜遮挡与否也未经实测"
+    note: "墙角盒（两面 0.20m × 1.61m），只包台面以上露出段（台面完成面 0.89 → 吊顶完成面 2.50）；台面以下藏在地柜后不包。随 drain_riser_kitchen 引用定位：2026-12-09 立管由旧推断 (10.50,0.30) 改图纸回填 (7.421,-1.062)，盒随立管移到厨房西北角；旧「厨房东北角」判词作废。复尺触发见 blocker。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   # === 表面剥离与待拆件（2026-12-05，业主定范围，拆改师傅口径） ===
   # 只进拆改检视层（橙色 modify / 红色 demolish），不渲染、不进碰撞/DXF/算量；成本
   # 另按拆改打包价算，本文件不含金额。

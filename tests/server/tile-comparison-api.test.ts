@@ -88,9 +88,9 @@ describe('GET /api/tiles/comparison', () => {
     assert.deepEqual(body.wetBaseline.items.map((item: { materialId: string }) => item.materialId), [
       'floor_tile_antislip_400', 'floor_tile_antislip_400', 'floor_tile_deco_small',
     ]);
-    // 2026-12-03：客卫东墙洗漱带 0.405㎡，其余 4.117㎡ 为小花砖。
-    assert.equal(body.wetBaseline.materialCostYuan, 1746);
-    assert.equal(body.currentInternalFloorRegions.netAreaSqm, 0.405);
+    // 2026-12-07 补充口径：客卫东墙洗漱带 0.440㎡，其余 4.081㎡ 为小花砖。
+    assert.equal(body.wetBaseline.materialCostYuan, 1738);
+    assert.equal(body.currentInternalFloorRegions.netAreaSqm, 0.440);
     assert.equal(body.currentInternalFloorRegions.materialCostYuan, 75);
     assert.equal(body.storeQuotes[0].summary.reportedFullMaterialTotalYuan, 21108);
     assert.equal(body.storeQuotes[0].additionalLines.length, 7);
@@ -111,7 +111,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.storeQuotes[1].additionalLines[3].roomId, null);
     assert.deepEqual(
       body.scenarioTotals.map((item: { totalProvisionalFloorMaterialsYuan: number }) => item.totalProvisionalFloorMaterialsYuan),
-      [18322, 19834.6], // 2026-12-03：客卫小花砖 4.117㎡、东墙木纹洗漱带 0.405㎡
+      [18314, 19826.6], // 2026-12-07 补充口径：客卫小花砖 4.081㎡、东墙木纹洗漱带 0.440㎡
     );
     assert.equal(body.scenarioTotals[1].fullStoreSchemeComparable, false);
     assert.match(body.scenarioTotals[1].scopeStatus, /not_full_store_scheme_total/);
@@ -119,7 +119,7 @@ describe('GET /api/tiles/comparison', () => {
       body.ktBathFloorModel.rooms.map((room: { roomId: string; modeledPieces: number; quotedPieces: number; quoteVsModelPieceDelta: number; scopeComparable: boolean }) => [
         room.roomId, room.modeledPieces, room.quotedPieces, room.quoteVsModelPieceDelta, room.scopeComparable,
       ]),
-      // 2026-12-03：客卫 4.117㎡（13 片）、主卫 5.964㎡（18 片），报价 10/20 不变。
+      // 2026-12-07 补充口径：客卫 4.081㎡（13 片）、主卫 7.557㎡（23 片），报价 10/20 不变。
       [['guest_bath', 13, 10, -3, false], ['master_bath', 23, 20, -3, true]],
     );
     assert.equal(body.ktBathFloorModel.modeledMaterialCostYuan, 1008);
@@ -130,15 +130,15 @@ describe('GET /api/tiles/comparison', () => {
     assert.deepEqual(body.ktNewSchemeFloorMaterials.currentBaselineFloorRegionIdsIncluded, ['guest_bath_open_vanity_floor']);
     assert.equal(body.ktNewSchemeFloorMaterials.supersededBathroomBaselineIncluded, false);
     assert.equal(body.ktNewSchemeFloorMaterials.includesWallTileQuotes, false);
-    assert.equal(body.wetBaseline.materialCostYuan, 1746);
+    assert.equal(body.wetBaseline.materialCostYuan, 1738);
     assert.equal(body.feeStatus.installation.status, 'unknown');
     assert.equal(body.masonryRateCard.floor_rates_yuan_per_sqm.find((rate: { specification: string }) => rate.specification.includes('木纹砖'))?.price, 75);
     assert.equal(body.masonryRateCard.extras.length, 13);
     // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383㎡ × ¥75 = 9,478.73（旧 9,182.63）。
     assert.equal(body.masonryLaborEstimate.mainDryFloor.laborSubtotalYuan, 9478.73);
     assert.equal(body.masonryLaborEstimate.ktBathroomFloors.flatOnlyInterpretationYuan, 600);
-    assert.equal(body.masonryLaborEstimate.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1125.33);
-    assert.equal(body.masonryLaborEstimate.currentInternalFloorRegions.subtotalYuan, 30.38);
+    assert.equal(body.masonryLaborEstimate.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1123.71);
+    assert.equal(body.masonryLaborEstimate.currentInternalFloorRegions.subtotalYuan, 33.0);
     assert.equal(body.masonryLaborEstimate.ktBathroomFloors.selectedInterpretation, null);
     assert.equal(body.masonryLaborEstimate.includedInOwnerLaborBudgetPool, false);
     assert.deepEqual(

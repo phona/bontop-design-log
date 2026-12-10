@@ -61,7 +61,7 @@ test('垂直折返同样检出（strong-light-entry-night-corridor 形态）', (
  * 全仓折返不变式（量价算法审计跟进）：全部已解算路由逐条过检测器，
  * 任何一条折返（出后沿同一线折回）都须失败——折返段在 routeLength 里
  * 被双计。2026-11-17 审计检出 4 处（strong-light-dining 0.30m、
- * strong-power-garden 0.30m、weak-master 0.05m、
+ * strong-power-garden 0.30m（该路由 2026-12-09 已删）、weak-master 0.05m、
  * strong-light-entry-night-corridor 0.15m），几何修后须归零。
  */
 test('全仓折返不变式：全部已解算路由无折返', () => {

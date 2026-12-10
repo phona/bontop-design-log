@@ -36,6 +36,9 @@ excluded_layers:
   - { layer: condensate, reason: '冷凝水管与保温由中央空调合同承担（COST-030-02）' }
   - { layer: supply_air, reason: '风管与风口由中央空调合同承担（COST-030-02/-03）' }
   - { layer: return_air, reason: '风管与风口由中央空调合同承担（COST-030-02/-03）' }
+  - { layer: kitchen_exhaust, reason: '烟机随机附件 φ180 伸缩烟管，≤1.5m 内不增项；属烟机安装边界' }
+  - { layer: gas, reason: '燃气管与燃气穿墙接入由燃气公司施工（COST-040-09）；3D 仅显示候选接入短段' }
+  - { layer: flue, reason: '热水器排烟管与外墙终止件由热水器厂家安装；开孔/封堵/修补单列 COST-020-05，不进入水电管材算量' }
 
 #
 # **计价口径（2026-10-07 修正，DEC-2026-10-07-M02）**：
@@ -134,6 +137,8 @@ declared_devices:
 # 不属于水电包的设施：显式排除并记 reason，防止施工方把活儿算进来或我们漏算
 non_mep_items:
   - { id: gas_meter_kitchen, reason: '燃气表与燃气管道由燃气公司施工（COST-040-09 单独结算）' }
+  - { id: gas_connection_water_heater, reason: '热水器燃气接口只作候选协调，路由归燃气公司，不进入水电算量' }
+  - { id: flue_outlet_water_heater, reason: '热水器排烟出口只作候选协调，排烟管归厂家安装，不进入水电算量' }
   - { id: duct_kitchen_exhaust, reason: '开发商既有烟道；公共烟道止回阀属橱柜/烟机安装边界' }
   - { id: pump_booster_reserve, reason: '全屋增压泵仅预留（pump_reserve 柜内线框包络），未激活前不进算量/覆盖度；触发条件=实测入户动压低于 0.15MPa 或双卫同时开水流明显变小，触发时移除本排除并补管路与独立回路（泵功率待 SKU 定）' }
 
@@ -156,13 +161,13 @@ pipe_route_segments:
   drain-balcony-basin-to-riser:     [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-12-05 迭代 balcony-basin：墙排点南行穿 w_balc_south 中线→东行接客卫立管，折线4点（0–3）；整段 DN50 接 de110 立管
   drain-mbath-vanity-to-riser:      [{from_index: 0, to_index: 5, drain_dn: 50}]  # 2026-12-03 台盆南移后改四段正交折线（0–5）；整段 DN50 接 de110 立管
   drain-gbath-vanity-to-riser:      [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-03 台盆移东墙：27mm东行→北行→端点跟随，折线5点（0–4）；整段 DN50
-  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：台盆/洗碗机随厨房北带北移约 1.165m，折线由 2 点（0–1）变 3 点（0–2）；整段 DN50 覆盖到下标 2
-  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-11-30 阶段 3.9 几何重标：同上，折线 3 点（0–2）；整段 DN50 覆盖到下标 2
+  drain-kitchen-sink-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]  # 2026-12-09 立管按图纸回填 (7.421,-1.062) 重画：起/折/落点 4 点（0–3）；整段 DN50（旧 0–2 随旧立管作废）
+  drain-kitchen-dishwasher-to-riser: [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-09 同上重画：5 点（0–4）；整段 DN50
   # 2026-12-01 Grok blocking 修复：机器人泊位上下水随厨房北带重标。
   # 进水支路折线 4 点（0–3）、冷水 DN20；排水折线 6 点（0–5）、整段 DN50
   # （含水槽三通与 x=10.5 南向共段）。
   water-robot-dock-supply:          [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 20}]
-  drain-robot-dock-to-riser:        [{from_index: 0, to_index: 5, drain_dn: 50}]
+  drain-robot-dock-to-riser:        [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-09 立管图纸回填后重画 5 点（0–4）
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
   water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）

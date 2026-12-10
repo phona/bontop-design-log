@@ -206,7 +206,7 @@ describe('verify:plan-reference — 第一层：参照文件自检', () => {
 
 
 
-  it('洞口的 wall 存在、centre 与宽度两端都落在 span 内（参照文件 10 个洞口全过）', () => {
+  it('洞口的 wall 存在、centre 与宽度两端都落在 span 内（参照文件 11 个洞口全过）', () => {
     const openingIssues = report.layer1.issues.filter((i) => i.code.startsWith('opening_'));
     assert.deepEqual(openingIssues, []);
   });
@@ -469,6 +469,65 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(nullReport.layer2.issues.some((i) => i.code === 'unmapped' && i.subject === 'w_ent_west'));
   });
 
+  it('图一提取纠错：主卫东墙参照到北玻璃外皮，模型以原墙段 + 120mm 返回墙补齐', () => {
+    const reference = parseYaml(referenceText) as { walls: Record<string, { span: [number, number] }> };
+    assert.deepEqual(reference.walls.w_mbath_east.span, [735, 5177.5]);
+    const vertices = new Map(layoutYaml.vertices.map((v) => [v.id, v]));
+    const wall = layoutYaml.walls.find((w) => w.id === 'w_mbath_east_return');
+    assert.ok(wall, '模型必须建出 120mm 墙端返回段');
+    assert.equal(wall.from, 'v_2415_735');
+    assert.equal(wall.to, 'v_bath_ne');
+    assert.equal(wall.thickness, 0.25);
+    assert.equal(wall.height, 2.905);
+    const from = vertices.get(wall.from)!;
+    const to = vertices.get(wall.to)!;
+    assert.ok(Math.abs(from.z + 0.39) < 1e-9);
+    assert.ok(Math.abs(to.z + 0.27) < 1e-9);
+    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
+    const row = report.layer2.rows.find((r) => r.kind === 'wall' && r.refId === 'w_mbath_east' && r.metric === 'span_start');
+    assert.ok(row && row.status === 'ok' && Number(row.model) === 735, JSON.stringify(row));
+  });
+
+  it('图二提取纠错：厚墙参照到南玻璃外皮，模型以原墙段 + 190mm 返回墙补齐', () => {
+    const reference = parseYaml(referenceText) as { walls: Record<string, { span: [number, number] }> };
+    assert.deepEqual(reference.walls.w_st_east_thick.span, [9340, 10925]);
+    const vertices = new Map(layoutYaml.vertices.map((v) => [v.id, v]));
+    const wall = layoutYaml.walls.find((w) => w.id === 'w_st_east_thick_return');
+    assert.ok(wall, '模型必须建出 190mm 墙端返回段');
+    assert.equal(wall.from, 'v_6952.5_10735');
+    assert.equal(wall.to, 'v_6952.5_10925');
+    assert.equal(wall.thickness, 0.325);
+    assert.equal(wall.height, 2.909);
+    const from = vertices.get(wall.from)!;
+    const to = vertices.get(wall.to)!;
+    assert.ok(Math.abs(from.z - 9.61) < 1e-9);
+    assert.ok(Math.abs(to.z - 9.80) < 1e-9);
+    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
+    const row = report.layer2.rows.find((r) => r.kind === 'wall' && r.refId === 'w_st_east_thick' && r.metric === 'span_end');
+    assert.ok(row && row.status === 'ok' && Number(row.model) === 10925, JSON.stringify(row));
+  });
+
+  it('厨房北墙是 CW2575 高窗，不是通高幕墙；东侧墙墩保留', () => {
+    const reference = parseYaml(referenceText) as { openings: Record<string, { centre: number; width: number }> };
+    assert.deepEqual(reference.openings.win_kitchen_north, {
+      wall: 'g_north_kitchen', centre: 8327.5, width: 2575, height: 700, kind: 'window',
+      note: '厨房北墙 CW2575 高窗，X 7040..9615，窗台 2201、顶 2901；东侧 X 9615..10625 为 1010mm 实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。',
+    });
+    const wall = layoutYaml.walls.find((candidate) => candidate.id === 'w_kit_north');
+    assert.ok(wall);
+    assert.equal(wall.suppressed, undefined, '厨房北墙必须保留实体墙');
+    const opening = wall.openings?.find((candidate) => candidate.id === 'win_kitchen_north');
+    assert.ok(opening);
+    assert.equal(opening.width, 2.575);
+    assert.equal(opening.height, 0.70);
+    assert.equal(opening.sill, 2.201);
+    const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
+    for (const metric of ['centre', 'width'] as const) {
+      const row = report.layer2.rows.find((candidate) => candidate.kind === 'opening' && candidate.refId === 'win_kitchen_north' && candidate.metric === metric);
+      assert.ok(row && row.status === 'ok', JSON.stringify(row));
+    }
+  });
+
   it('真实模型对真实参照：0 error，2026-12-04 南墙回退后无设计偏差', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
     assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
@@ -571,9 +630,13 @@ ${rows}`;
     // 门型；口袋门开态洞口全开，与 sliding_door_run 同属开敞边。curtain / shower_screen
     // 仍不算。2026-12-04 主卫 mbath_single_pocket_door 退场改平开门后，真实 envelope
     // 带 points 的 element 由 7 个减为 3 个（两道淋浴屏 + 厨房口袋门），其中 1 个开敞类型。
+    // 2026-12-07 客卫固定屏改墙锚三联动门（新门不写 points），3→2；同日南帘改显式两点轨道后增加 1 个 curtain element，2→3。
+    // 2026-12-09 主卧两轨并一条整轨、书房/客房/西北次卧/主卫百叶均改显式 points + offset 0（删墙引用），
+    // 带 points 的 curtain element 由 1（南帘）增至 5，全 envelope 带 points 元素 3→7（2 淋浴屏 + 厨房口袋门 + 5 帘）；
+    // curtain 仍不算开敞边，开敞类型数不变。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 3);
+    assert.equal(all.length, 7);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

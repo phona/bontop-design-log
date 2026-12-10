@@ -42,14 +42,16 @@ test('热水器冻结在厨房西墙东脸，机身尺寸与插座净高一致',
   assert.equal(heater.wall_side, 'east');
   assert.equal(heater.along, 0.35);
   assert.equal(heater.rotation, 90);
-  assert.equal(heater.width, 0.54);
+  assert.equal(heater.width, 0.34);
   assert.equal(heater.depth, 0.175);
+  assert.equal(heater.cabinetHeight, 0.54);
   assert.ok(Math.abs(resolved.placement.x - 7.588) < 1e-9, '机身中心 = 墙中线 7.4005 + 半墙厚 0.10 + 半件厚 0.0875');
   assert.ok(Math.abs(resolved.placement.z + 0.965) < 1e-9, '沿墙 0.35 = z -1.315 + 0.35');
 
-  // 插座随热水器同墙 along=0.35，h=1.55；86mm 板底须高于 1.41m 机顶。
+  // 插座移到机身南侧 along=0.78（z=-0.535），与 340mm 宽机身边缘保持约 260mm 水平净距。
   const socket = pointPlan('sock_balcony_waterheater');
-  assert.ok(socket.y! - 0.043 >= 1.07 + 0.34 + 0.005, '86mm插座板底须与1.41m热水器顶保持至少5mm');
+  assert.ok(Math.abs(socket.z + 0.535) < 1e-9, '插座应在机身南侧');
+  assert.ok(socket.z - (resolved.placement.z + heater.width / 2) >= 0.15, '插座与机身水平净距须 ≥15cm');
 });
 
 test('热水器与机器人强电都有真实路由端点绑定', () => {
@@ -62,18 +64,15 @@ test('热水器与机器人强电都有真实路由端点绑定', () => {
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
 
-  for (const [routeId, pointId] of [
-    ['strong-power-kitchen-waterheater', 'sock_balcony_waterheater'],
-    ['strong-power-service-robot', 'sock_gbath_robot'],
-  ]) {
-    const route = resolved.routes.find((candidate) => candidate.route.id === routeId);
-    assert.ok(route, `${routeId} must exist`);
-    assert.deepEqual(route.unresolved, [], `${routeId} must not have unresolved endpoints`);
-    assert.ok(route.to, `${routeId} must resolve a to endpoint`);
+  for (const pointId of ['sock_balcony_waterheater', 'sock_gbath_robot']) {
+    const route = resolved.routes.find((candidate) => candidate.route.layer === 'strong_power' && candidate.route.to === pointId);
+    assert.ok(route, `${pointId} must have a strong-power route`);
+    assert.deepEqual(route.unresolved, [], `${pointId} route must not have unresolved endpoints`);
+    assert.ok(route.to, `${pointId} route must resolve a to endpoint`);
     const point = pointPlan(pointId);
-    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${routeId} to.x`);
-    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${routeId} to.z`);
-    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${routeId} to.y`);
+    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${pointId} to.x`);
+    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${pointId} to.z`);
+    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${pointId} to.y`);
   }
 });
 
@@ -177,7 +176,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   const heaterSocket = rawElectrical.find((candidate) => candidate.id === 'sock_balcony_waterheater')!;
   assert.equal(heaterSocket.wall, 'w_kit_west');
   assert.equal(heaterSocket.wall_side, 'east');
-  assert.equal(heaterSocket.along, 0.35);
+  assert.equal(heaterSocket.along, 0.78);
   assert.equal(heaterSocket.height, 1.55);
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;
@@ -193,7 +192,8 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 2],
     ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
-    ['sock_kitchen_east_counter', 'socket', 10.9255, 1.15, 1.15, 5],
+    // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
+    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 2 位 + 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
     ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
@@ -212,7 +212,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   }
 
   const topology = load<{ circuits: Array<{ id: string; member_point_ids: string[] }> }>('config/electrical-topology.yaml');
-  assert.equal(topology.circuits.length, 22);
+  assert.equal(topology.circuits.length, 22, '2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22');
   const members = (id: string) => topology.circuits.find((circuit) => circuit.id === id)?.member_point_ids ?? [];
   assert.ok(members('ordinary_power_kitchen').includes('sock_kitchen_appliance_cabinet'));
   assert.ok(members('ordinary_power_kitchen').includes('sock_gbath_robot'));
@@ -228,15 +228,18 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     hvac: load('config/hvac.yaml'),
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
+  // 2026-12-05 走地整改（2026-12-06 在新基线落地）：烤箱 / 洗碗机 / 机器人 / 净水器四个低位点改走垫层，
+  // 原走顶专线由 strong-floor-* 接替；sock_kitchen_east_counter 已随厨房照明并线删除，不再有对应走地路线。
+  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']);
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
-    ['strong-power-kitchen-east', 'sock_kitchen_east_counter'],
+    // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。
     ['strong-power-kitchen-appliance-cabinet', 'sock_kitchen_appliance_cabinet'],
-    ['strong-ded-oven', 'sock_kitchen_oven'],
+    ['strong-floor-oven-kitchen-oven', 'sock_kitchen_oven'],
     ['strong-power-kitchen-island', 'sock_kitchen_island_floor'],
-    ['strong-ded-dishwasher', 'sock_kitchen_dishwasher'],
-    ['strong-power-service-robot', 'sock_gbath_robot'],
-    ['strong-power-kitchen-purifier', 'sock_kitchen_purifier'],
+    ['strong-floor-dishwasher-kitchen-dishwasher', 'sock_kitchen_dishwasher'],
+    ['strong-floor-kitchen-gbath-robot', 'sock_gbath_robot'],
+    ['strong-floor-kitchen-kitchen-purifier', 'sock_kitchen_purifier'],
     ['strong-power-kitchen-hood', 'sock_kitchen_hood'],
     ['strong-power-kitchen-gas', 'sock_kitchen_gas'],
   ] as const;
@@ -246,19 +249,13 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     assert.deepEqual(route.unresolved, [], `${routeId} must resolve`);
     assert.ok(route.to, `${routeId} must resolve a to endpoint`);
     const point = pointPlan(pointId);
-    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${routeId} to.x`);
-    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${routeId} to.z`);
-    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${routeId} to.y`);
+    assert.ok(Math.abs(route.to.x - point.x) < 1e-9, `${pointId} to.x`);
+    assert.ok(Math.abs(route.to.z - point.z) < 1e-9, `${pointId} to.z`);
+    assert.ok(Math.abs(route.to.y! - point.y!) < 1e-9, `${pointId} to.y`);
+    assert.equal(route.route.method, floorPoints.has(pointId) ? 'floor_branch_candidate' : 'conduit');
   }
-  for (const routeId of ['strong-power-kitchen-island', 'strong-ded-dishwasher', 'strong-power-service-robot', 'strong-power-kitchen-purifier']) {
-    const route = coordination.routes.find((candidate) => candidate.id === routeId)!;
-    assert.equal(route.method, 'conduit');
-  }
-  for (const routeId of ['strong-ded-dishwasher', 'strong-power-service-robot', 'strong-power-kitchen-purifier']) {
-    const route = coordination.routes.find((candidate) => candidate.id === routeId)!;
-    assert.equal(route.from, 'bend_corridor');
+  for (const pointId of ['sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']) {
+    const route = coordination.routes.find((candidate) => candidate.to === pointId)!;
     assert.ok(route.sill_crossings?.includes('kitchen_north_bay'));
   }
-  const islandRoute = coordination.routes.find((candidate) => candidate.id === 'strong-power-kitchen-island')!;
-  assert.equal(islandRoute.from, 'panel_strong_entry_left');
 });

@@ -79,7 +79,7 @@ export interface PointPlacementInput {
    * 灯体半厚 + surface_gap 由渲染管线（NightLightGeometry）在其上追加）。 */
   mount?: { furniture_id: string; face: WallSide; surface_gap?: number; along?: number; face_offset?: number };
   /** 锚点引用定位来源（S4：F 组转家具挂载 / 暖通 ref 通道；二阶段 S1：`furniture` 来源 = 宿主家具中心 + 世界轴 offset）。 */
-  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
+  anchor?: { source: string; id: string; offset?: { x: number; z: number }; height_from?: 'host_top' };
   /**
    * 沿墙位置由同墙宿主点位派生：along = 宿主 along + offset（混水阀双进水口等
    * 成对点位；宿主移动本点自动跟随）。与 wall/along/mount/anchor/absolute 互斥，
@@ -99,6 +99,9 @@ export interface PointMountHost {
   rotation?: number;
   width?: number;
   depth?: number;
+  /** 已解家具竖向包络；anchor.height_from=host_top 取 top。 */
+  bottom?: number;
+  top?: number;
 }
 
 /** mount 宿主 AABB 包络（与 verify-spatial validateFurnitureFaceMounts 原同式）。 */
@@ -168,9 +171,25 @@ export function pointMountHostIndexFromResolved(
       ...(host.rotation !== undefined ? { rotation: host.rotation } : {}),
       ...(host.width !== undefined ? { width: host.width } : {}),
       ...(host.depth !== undefined ? { depth: host.depth } : {}),
+      ...(host.bottom !== undefined ? { bottom: host.bottom } : {}),
+      ...(host.top !== undefined ? { top: host.top } : {}),
     });
   }
   return index;
+}
+
+/** 点位标高：普通点位读声明 height；anchor.height_from=host_top 取已解宿主顶面，缺失即抛。 */
+export function resolvePointHeight(
+  point: { id?: string; height?: number; mount_height?: number; anchor?: PointPlacementInput['anchor'] },
+  mountHosts: ReadonlyMap<string, PointMountHost> | undefined,
+): number | undefined {
+  if (point.anchor?.height_from !== 'host_top') return point.height ?? point.mount_height;
+  if (mountHosts === undefined) throw new Error(`点位 ${point.id ?? '(无 id)'}: height_from=host_top 要求家具宿主索引`);
+  const host = mountHosts.get(point.anchor.id);
+  if (!host || typeof host.top !== 'number' || !Number.isFinite(host.top)) {
+    throw new Error(`点位 ${point.id ?? '(无 id)'}: height_from=host_top 宿主 "${point.anchor.id}" 顶面未解出`);
+  }
+  return host.top;
 }
 
 export interface PointPlacementWall {
@@ -514,6 +533,8 @@ export interface PointWallElementInput extends WallFaceInput {
   z2?: number;
   segments?: readonly PointWallSegment[];
   line_datum?: LineDatum;
+  /** 已解洞口（masonry_wrap 关系派生读东边缘；不影响点位墙定位）。 */
+  openings?: readonly import('./wall-segments.js').WallOpeningInput[];
 }
 
 /**

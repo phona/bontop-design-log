@@ -3,6 +3,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { load as parseYaml } from 'js-yaml';
+import { ProjectCatalog } from '../../server/project-catalog.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { mergeSceneElements, parseOverlay, parseOverlayFiles } from '../../server/overlay-merge.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
@@ -42,6 +45,8 @@ test('wall_fill renders the 100mm living-side finish layer without moving the st
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
+    pointWalls: buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: {} }).pointWalls,
   } as any);
 
   const meshes: THREE.Mesh[] = [];

@@ -10,6 +10,8 @@ import { resolveLayout } from '../../../server/layout-resolver.js';
 import { tangentArc } from '../../../shared/arc.js';
 import { roundedPolygonArea } from '../../../shared/polygon-area.js';
 import { suppressedWallIdSet } from '../../../shared/suppression.js';
+import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
+import { lintPointDuctExclusions } from '../../../shared/point-duct-exclusion.js';
 import {
   checkWallPointPlacements,
   formatPlacementIssue,
@@ -214,6 +216,19 @@ for (const issue of placementIssues) {
 }
 const placementCounts = placementIssueCounts(placementIssues);
 console.log(`点位专项检查: ${placementCounts.errors} error(s), ${placementCounts.warnings} warning(s)`);
+
+// 给排水点位避让烟道井 / 装饰罩。与 verify:electrical 共用 shared/point-duct-exclusion.ts
+// 的同一判定；这里只查 plumbing，电气点位由 verify:electrical 查，避免同一规则重复输出。
+const ductIndexes = buildPlacementIndexes({
+  geometry: { walls: resolved.walls },
+  furnishings: house.furnishings ?? {},
+  anchors: { rooms: new Map([...modelRooms].map(([id, room]) => [id, { id, x: room.cx, z: room.cz, width: room.w, depth: room.d }])) },
+});
+const ductReport = lintPointDuctExclusions(plumb, house.furnishings ?? {}, ductIndexes);
+for (const hit of ductReport.issues) {
+  fail(`[${hit.code}] ${hit.message}`);
+}
+console.log(`点位避让检查: ${ductReport.issues.length} error(s), duct 类型豁免 ${ductReport.ductInterfaceExemptions.length} 条`);
 
 console.log(fails
   ? `verify-data-consistency: ${fails} fail(s), ${warns} warning(s)`

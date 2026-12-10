@@ -27,7 +27,7 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
  * 与 from_face_jog 同口径：步内 y 与竖井引用双重 fail-closed（schema + 求解器入口）。
  */
 
-const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'] as const;
+const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'] as const;
 const layers = Object.fromEntries(layerNames.map((id) => [id, { label: id, color: '#fff', height: 2.5 }])) as MepCoordination['layers'];
 const emptySources: MepEndpointSources = { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] };
 
@@ -291,25 +291,32 @@ function branchPoints(report: ReturnType<typeof resolveMepRoutes>): Record<strin
   return out;
 }
 
-test('传播实验：共享终端声明东移 0.30m，五条支管末段跟随、其余点不动；复原则逐字节恢复', () => {
+test('传播实验：共享终端声明东移 0.30m，六条支管末段跟随、其余点不动；复原则逐字节恢复', () => {
+  // 2026-12-09 六台内机冷凝水改排北平台：共享终端由已删的 condensate_living_candidate
+  // 改为 condensate_platform_discharge (6.95,-1.05)。终端前多一段「北平台 x 轴 + 竖降」：
+  // 末三点（平台折点、竖降底、终端）跟随终端 x 东移，其中末两点 x/z 与终端声明逐位相等；
+  // 平台折点 y 随坡度按新行程派生。起点与其余点逐点不动。
   const baseline = branchPoints(resolveMepRoutes(project, realSources));
   const movedSources: MepEndpointSources = {
     ...realSources,
-    hvacTerminals: realSources.hvacTerminals.map((terminal) => terminal.id === 'condensate_living_candidate' && terminal.position
+    hvacTerminals: realSources.hvacTerminals.map((terminal) => terminal.id === 'condensate_platform_discharge' && terminal.position
       ? { ...terminal, position: { ...terminal.position, x: terminal.position.x + 0.30 } }
       : terminal),
   };
   const moved = branchPoints(resolveMepRoutes(project, movedSources));
-  // 共享终端声明位置从 realSources 读：末两点（末步落点 + 派生终端点）跟随终端东移；其余点逐点相同。
-  const candidate = realSources.hvacTerminals.find((t) => t.id === 'condensate_living_candidate')!;
+  const candidate = realSources.hvacTerminals.find((t) => t.id === 'condensate_platform_discharge')!;
   for (const id of BRANCH_IDS) {
     const points = JSON.parse(moved[id]) as Array<{ x: number; y?: number; z: number }>;
     const base = JSON.parse(baseline[id]) as Array<{ x: number; y?: number; z: number }>;
-    assert.deepEqual(points.slice(0, -2), base.slice(0, -2), `${id}: non-terminal points must not move`);
-    for (const point of points.slice(-2)) {
-      assert.ok(Math.abs(point.x - (candidate.position.x + 0.30)) <= 1e-9, `${id}: terminal x ${point.x} 须为终端声明 x + 0.30（本测试注入量）`);
-      assert.ok(Math.abs(point.z - candidate.position.z) <= 1e-9, `${id}: terminal z ${point.z} 须为终端声明 z`);
+    assert.deepEqual(points.slice(0, -3), base.slice(0, -3), `${id}: non-terminal points must not move`);
+    // 平台折点与竖降底（末三点前两点）仅 x 跟随终端东移，z 不动（竖降发生在 z=-0.8275）。
+    for (const index of [-3, -2]) {
+      assert.ok(Math.abs(points[points.length + index].x - (candidate.position.x + 0.30)) <= 1e-9, `${id}: point[${index}] x must follow terminal`);
+      assert.ok(Math.abs(points[points.length + index].z - base[base.length + index].z) <= 1e-9, `${id}: point[${index}] z must not move`);
     }
+    // 仅末点（终端声明点）x/z 逐位等于终端声明位置；其 y=to_height=0.1 由竖降给出，不参与坡度链。
+    assert.ok(Math.abs(points[points.length - 1].x - (candidate.position.x + 0.30)) <= 1e-9, `${id}: terminal x must follow declaration + 0.30`);
+    assert.ok(Math.abs(points[points.length - 1].z - candidate.position.z) <= 1e-9, `${id}: terminal z must equal declaration`);
   }
   const restored = branchPoints(resolveMepRoutes(project, realSources));
   assert.deepEqual(restored, baseline, 'revert must restore byte-identical points');
@@ -331,17 +338,22 @@ test('传播实验：主卧内机东移 0.20m，主卧支管起点跟随、到�
   // 起点 = 移动后的主卧内机吊顶机位 x（基线值 + 本测试注入的 0.20）。
   const movedZone = (movedCeiling as Array<{ id: string; x: number }>).find((zone) => zone.id === 'ac_master')!;
   assert.ok(Math.abs(master.points[0].x - movedZone.x) <= 1e-9, `master start x ${master.points[0].x} 须为移动后内机机位 x ${movedZone.x}`);
-  // 终端 = 共享终端声明位置（不动）；到点标高 = from_height − 坡度×行程
-  // （行程 0.50 + 2.68 + 0.90 + 0.12 = 4.20m，from_height 2.70 − 0.01×4.20 = 2.658m）。
-  const candidate = realSources.hvacTerminals.find((t) => t.id === 'condensate_living_candidate')!;
+  // 2026-12-09 新设计：共享终端为 condensate_platform_discharge (6.95,-1.05)，末点即终端声明位（不动）。
+  // 内机东移 0.20m 使首段 x 行程从 1.895m 增至 2.095m，全链 y 由 from_height − 坡度×累计行程派生；
+  // 不钉历史 4.20m/2.658m 旧行程：坡度链止于平台折点（倒数第三点），其 y 由
+  // from_height − 坡度×累计平面行程派生；随后竖降至 to_height=0.1，末点 y 即 0.1。
+  const candidate = realSources.hvacTerminals.find((t) => t.id === 'condensate_platform_discharge')!;
   const terminal = master.points[master.points.length - 1];
   assert.ok(Math.abs(terminal.x - candidate.position.x) <= 1e-9 && Math.abs(terminal.z - candidate.position.z) <= 1e-9,
     `master terminal 须为共享终端声明位置 (${candidate.position.x},${candidate.position.z})`);
   const route = project.routes.find((item) => item.id === 'condensate-master')!;
-  const run = master.points.reduce((sum, point, index) => index === 0
-    ? 0 : sum + Math.hypot(point.x - master.points[index - 1].x, point.z - master.points[index - 1].z), 0);
-  assert.ok(Math.abs(terminal.y! - (route.from_height! - route.slope! * run)) <= 1e-9,
-    `master terminal y ${terminal.y} 须为 from_height − 坡度×行程`);
+  const run = master.points.slice(0, -2).reduce((sum, point, index, slice) => index === 0
+    ? 0 : sum + Math.hypot(point.x - slice[index - 1].x, point.z - slice[index - 1].z), 0);
+  const jog = master.points[master.points.length - 3];
+  assert.ok(Math.abs(jog.y! - (route.from_height! - route.slope! * run)) <= 1e-9,
+    `master 平台折点 y ${jog.y} 须为 from_height − 坡度×行程`);
+  assert.ok(Math.abs(terminal.y! - route.to_height!) <= 1e-9,
+    `master terminal y ${terminal.y} 须为竖降终点 to_height ${route.to_height}`);
   for (const id of BRANCH_IDS.filter((item) => item !== 'condensate-master')) {
     assert.equal(JSON.stringify(moved.routes.find((item) => item.route.id === id)!.points), baseline[id], `${id} must not move`);
   }
@@ -402,6 +414,6 @@ test('C4：算量不是冷凝水坡度失效的门禁——冷凝水层按 COST-
   assert.deepEqual(broken.unresolved, healthy.unresolved);
   assert.deepEqual(broken.blockers, healthy.blockers);
   assert.deepEqual(broken.excluded, healthy.excluded);
-  assert.equal(broken.excluded.find((item) => item.layer === 'condensate')?.routes, 7);
+  assert.equal(broken.excluded.find((item) => item.layer === 'condensate')?.routes, 6); // 2026-12-09 删 DN32 作废主管后 7→6
   assert.equal(broken.conduit.drawnRouteUnionM, healthy.conduit.drawnRouteUnionM);
 });

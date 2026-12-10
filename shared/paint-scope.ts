@@ -8,7 +8,8 @@
  *
  * 两个铁律：
  *   ① 面积只来自 overlay.yaml 的 paint_region 声明，不在这里推导墙面范围；
- *   ② 门窗洞口一律按实扣除，且扣除量必须由声明/openings 实算，禁止手写常量。
+ *   ② 门窗洞口一律按完成状态实扣：带成品门字段的普通门按 finishedDoorCut 的切口扣除，
+ *      侧边与门头回填计入墙面；其余洞口保持声明口径。扣除量必须由声明/openings 实算，禁止手写常量。
  *      窗洞当前为 0——全部 8 樘窗都在 suppress 的玻璃幕墙/飘窗让路墙上（非涂装面），
  *      但机制必须留着：将来只要有窗声明落在实体墙上，就必须扣。
  *
@@ -18,6 +19,7 @@
  * 瓦工算量 / 面层核查 / DXF 切分共用它。
  */
 
+import { finishedStateWall } from './door-swing.js';
 import { openingsAlongWall } from './wall-segments.js';
 
 /** 墙面几何最小契约：model-geometry 墙 / catalog 墙 / buildScene 输入墙都满足。 */
@@ -59,6 +61,11 @@ export interface PaintWallInput {
     height: number;
     sill?: number;
     room?: string;
+    /** 成品门声明；普通 door 按完成状态切口扣洞，回填区计入墙面。 */
+    door_leaf_width?: number;
+    door_leaf_height?: number;
+    swing?: 'inward' | 'outward';
+    hinge?: 'start' | 'end';
   }>;
 }
 
@@ -270,9 +277,10 @@ export function computePaintScope(
     const rect: PaintRect = { from, to, bottom, top };
     const gaps: PaintGap[] = [];
 
-    // 门洞：model-geometry 的 openings，按几何投影裁剪进本段声明
-    // （投影唯一入口：shared/wall-segments.ts 的 openingsAlongWall，洞底标高 fail-closed）
-    for (const gap of openingsAlongWall(wall)) {
+    // 门洞：先把普通成品门换成完成状态切口，再按几何投影裁剪进本段声明。
+    // 投影唯一入口：shared/wall-segments.ts 的 openingsAlongWall，洞底标高 fail-closed；
+    // finishedStateWall 只替换洞口列表，侧边/门头回填因此保留为可涂刷墙面。
+    for (const gap of openingsAlongWall(finishedStateWall(wall))) {
       const clippedFrom = Math.max(gap.from, from);
       const clippedTo = Math.min(gap.to, to);
       const clippedBottom = Math.max(gap.bottom, bottom);

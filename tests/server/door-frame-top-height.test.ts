@@ -7,7 +7,8 @@ import type { SceneElement } from '../../shared/types.js';
 /**
  * 普通门上框高度回归（2026-12-04）：书房门框在地面交叉凸出。
  * 根因：普通 door 分支的 topFrame 误用 sill + frameThick*1.5 = 0.075m（地面），
- * 应为 sill + opening.height + frameThick/2（门洞顶部），与电梯门/口袋门同口径。
+ * 应为 sill + 门扇高 + frameThick/2，与电梯门/口袋门同口径；本夹具没有成品门字段，门扇高 = 洞高
+ * opening.height，即门洞顶部。2026-12-06 起门框箍成品门洞，带成品门字段的钉值见 door-frame-around-leaf.test.ts。
  */
 
 test('普通门上框落在门洞顶部而非地面', () => {
@@ -68,4 +69,31 @@ test('带 sill 的门上框 = sill + 门高 + 半框厚', () => {
   result.exportRoot.traverse((obj: any) => { if (obj.userData?.objectId === 'd_sill:frame:top') tops.push(obj as THREE.Mesh); });
   assert.equal(tops.length, 1);
   assert.ok(Math.abs(tops[0].position.y - (sill + height + frameThick / 2)) < 1e-6);
+});
+
+test('没有成品门字段的普通门保留旧框深 150mm 与 18×12mm 套线', () => {
+  const wall: SceneElement = {
+    type: 'wall', id: 'w_plain', x1: 0, z1: 0, x2: 3, z2: 0,
+    thickness: 0.12, line_datum: 'centerline',
+    openings: [{ id: 'd_plain', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.445, room: 'study' }],
+  };
+  const result = buildScene({
+    rooms: [],
+    walls: [{ id: 'w_plain', x1: 0, z1: 0, x2: 3, z2: 0, height: 2.9, thickness: 0.12, line_datum: 'centerline' }],
+    elements: [wall],
+    furnishings: {},
+  } as any);
+  const top = result.exportRoot.getObjectByName('d_plain:frame:top') as THREE.Mesh;
+  assert.equal((top.geometry as THREE.BoxGeometry).parameters.depth, 0.15);
+  const casings: THREE.Mesh[] = [];
+  result.exportRoot.traverse((object) => {
+    if (object.userData?.doorDetail?.startsWith('casing-')) casings.push(object as THREE.Mesh);
+  });
+  assert.equal(casings.length, 6);
+  for (const casing of casings) {
+    const geometry = casing.geometry as THREE.BoxGeometry;
+    assert.equal(geometry.parameters.depth, 0.012);
+    if (casing.userData.doorDetail === 'casing-vertical') assert.equal(geometry.parameters.width, 0.018);
+    else assert.equal(geometry.parameters.height, 0.018);
+  }
 });

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
 import { buildFixture, buildFurnishingModel, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
-import { buildScene } from '../../../shared/render/SceneBuilder.js';
+import { buildScene, FLOOR_Y, refreshMultiPanelSlidingDoorGroup } from '../../../shared/render/SceneBuilder.js';
 import { buildCliHouseScene } from '../../../scripts/render/cli-house-scene.js';
 import { FURNITURE_DIMS, getPartitionWardrobeDoorAabbs } from '../../../shared/types.js';
 import type { FurnishingItem, FurnishingsYaml, HvacDiagram, LightingRenderConfig, RenderLightingFixture, SceneElement, VertexLayoutYaml } from '../../../shared/types.js';
@@ -14,6 +14,7 @@ import { readFileSync as readTextFile } from 'node:fs';
 import { load } from 'js-yaml';
 import { resolveLayout } from '../../../server/layout-resolver.js';
 import { parseOverlay, parseOverlayFiles, mergeSceneElements } from '../../../server/overlay-merge.js';
+import { collectPenetrationObjects } from '../../../shared/penetration/scene.js';
 
 test('FixtureFactory exposes R5 wardrobe, bedside cabinets, and connection storage parts with material roles', () => {
   for (const type of ['master_partition_wardrobe_1600', 'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south', 'master_dressing_connection_storage']) {
@@ -881,7 +882,7 @@ test('shared SceneBuilder places towel_set with stable metadata and local bounds
     rooms: [],
     walls: [],
     elements: [],
-    furnishings: { master_bath: [{ type: 'towel_set', x: 0.24, z: 2.23, rotation: 0, support: { kind: 'wall', bottom: 0.825 } }] },
+    furnishings: { master_bath: [{ type: 'towel_set', x: 0.24, z: 2.23, rotation: 90, support: { kind: 'wall', bottom: 0.825 } }] },
   });
   const towelSet = result.exportRoot.getObjectByName('furniture:master_bath:towel_set:0');
   assert.ok(towelSet);
@@ -894,8 +895,8 @@ test('shared SceneBuilder places towel_set with stable metadata and local bounds
   ]);
   towelSet.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(towelSet);
-  assert.ok(Math.abs(box.min.x - 0.18) < 1e-6);
-  assert.ok(Math.abs(box.max.x - 0.255) < 1e-6);
+  assert.ok(Math.abs(box.min.x - 0.21) < 1e-6);
+  assert.ok(Math.abs(box.max.x - 0.27) < 1e-6);
   assert.ok(Math.abs(box.min.z - 2.005) < 1e-6);
   assert.ok(Math.abs(box.max.z - 2.455) < 1e-6);
 });
@@ -979,6 +980,26 @@ test('shared SceneBuilder preserves legacy opening geometry and wall export meta
   assert.equal((slab as THREE.Mesh).position.y, 3.2 - 0.2 + 0.002);
 });
 
+// 2026-12-10 薄窗帘盒：声明 bottom 的 CeilingZone 板面/侧壁/skirt 同走完成面盒底，
+// 不声明时行为与改前完全一致（上方 tall-drop 回归即隐含验证）。
+test('shared SceneBuilder renders a thin ceiling zone at its declared bottom (bottom=2.049)', () => {
+  const result = buildScene({
+    rooms: [{ id: 'tall', name: 'Tall', x: 0, z: 0, width: 8, depth: 4, height: 2.904, type: 'private', boundary_count: 4 }],
+    walls: [],
+    elements: [],
+    ceilingZones: [{ id: 'bay-thin', room: 'tall', type: 'drop', thickness: 0.1, bottom: 2.049, host_top: 2.149, area: [0, 0, 2, 2] }],
+  });
+  const slab = result.exportRoot.getObjectByName('ceiling:bay-thin:slab:0') as THREE.Mesh | undefined;
+  assert.ok(slab, '薄盒板面必须生成');
+  // 板面 = 完成面盒底 + SLAB_EPS(0.002)，不是房间板高 2.904−0.10+0.002。
+  assert.ok(Math.abs(slab!.position.y - (2.049 + 0.002)) < 1e-9, `slab y=${slab!.position.y}`);
+  // skirt 中心 = 盒顶(2.149) − 厚度/2 = 2.099，完整覆盖 2.049..2.149。
+  const skirts: THREE.Object3D[] = [];
+  result.exportRoot.traverse((object) => { if ((object as THREE.Mesh).userData?.part === 'skirt') skirts.push(object); });
+  assert.ok(skirts.length >= 4, '薄盒四条裙边必须生成');
+  for (const skirt of skirts) assert.ok(Math.abs(skirt.position.y - 2.099) < 1e-9, `skirt y=${skirt.position.y}`);
+});
+
 test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-12-04 pocket door retired)', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');
@@ -1008,12 +1029,41 @@ test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-1
   assert.ok(leaf, '平开门应渲染名为 d_mbath 的门扇');
   assert.equal(result.index.singlePocketDoorGroups.size, 0, '口袋门元素退场后无口袋门分组');
   result.exportRoot.updateMatrixWorld(true);
-  const leafBox = new THREE.Box3().setFromObject(leaf);
+  // 只钉原门扇本体；新增压线/执手是 panel 子 mesh，另由 door-detail-geometry 覆盖。
+  (leaf.geometry as THREE.BoxGeometry).computeBoundingBox();
+  const leafBox = (leaf.geometry as THREE.BoxGeometry).boundingBox!.clone().applyMatrix4(leaf.matrixWorld);
   // 洞口解算：墙 v_mb_sw(x0.1804,z2.6025)→v_mbath_se(x2.7755,z2.6025)，offset 1.375 → 洞心 x=1.5554；
   // 合页在东（hinge:end）→ 铰点 x≈1.95，门扇长 0.79m 向主卫内（北，z 减小侧）展开。
   assert.ok(Math.abs(leafBox.max.x - 1.9704) < 1e-3, `铰点应在东端 x≈1.9704，实际 ${leafBox.max.x}`);
   assert.ok(leafBox.min.z <= 2.6025 - 0.7, `门扇应向主卫内展开、尖端 z≈1.8125，实际 min.z=${leafBox.min.z}`);
   assert.ok(leafBox.max.z <= 2.6025 + 1e-6, `铰点应落在墙线 z=2.6025，实际 max.z=${leafBox.max.z}`);
+});
+
+test('shared SceneBuilder 用完成态切口补实成品门周围，不再描毛坯洞口', () => {
+  const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
+  const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
+  const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
+  // 2026-12-09 合入客卫分支：场景里有客卫三联动门（带台阶）与壁龛，缺 plumbing / pointWalls 会 fail-closed。
+  pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
+  plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as any, });
+  result.exportRoot.updateMatrixWorld(true);
+
+  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.8355..5.6855、顶 2.05。
+  // 原锁侧回填中心 (4.7705, 1.0) 与门头回填中心 (5.1955, 2.2) 都必须落在连续墙实体里。
+  const sidePoint = new THREE.Vector3(4.7705, 1.0, 4.0525);
+  const headerPoint = new THREE.Vector3(5.1955, 2.2, 4.0525);
+  const wallSolids = [...result.index.wallMeshes, ...(result.index.lintels.get('w_nw_south') ?? [])];
+  const sideWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(sidePoint));
+  const headerWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(headerPoint));
+  assert.ok(sideWall, 'd_bnw 锁侧原回填位置必须有墙实体');
+  assert.ok(headerWall, 'd_bnw 门头原回填位置必须有墙实体');
+  const sideBox = new THREE.Box3().setFromObject(sideWall);
+  assert.ok(Math.abs(sideBox.max.x - 4.8355) < 1e-6, `锁侧墙应补到成品门框切口 x=4.8355，实际 ${sideBox.max.x}`);
+  assert.ok(Math.abs(sideBox.min.y) < 1e-6 && Math.abs(sideBox.max.y - 2.905) < 1e-6);
+
+  let infillCount = 0;
+  result.exportRoot.traverse((object) => { if (object.userData?.type === 'door_infill') infillCount++; });
+  assert.equal(infillCount, 0, '正常场景不得再生成 door_infill');
 });
 
 test('shared SceneBuilder exports the R8 north wardrobe 950 with real hinged doors and declared dimensions', () => {
@@ -1406,6 +1456,33 @@ test('kitchen countertop cutouts preserve the outer slab and rotate with the fur
   assert.ok(rotatedPieces.every((mesh) => mesh.userData.surface === 'countertop' && mesh.userData.materialRole === 'countertop' && typeof mesh.userData.part === 'string'));
 });
 
+test('kitchen north high window and bay tile meshes stop at CW2575, leaving the east wall pier', () => {
+  const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+  const elements = mergeSceneElements(layout.walls, parseOverlayFiles());
+  const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
+    pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as any, });
+  result.scene.updateMatrixWorld(true);
+  const matches: THREE.Object3D[] = [];
+  result.scene.traverse((object) => {
+    const id = object.userData?.objectId;
+    if (id === 'win_kitchen_north' || id === 'kitchen_north_bay' || id === 'silltile_kitchen_north_bay_front' || id === 'silltile_kitchen_north_bay_underside') matches.push(object);
+  });
+  const glass = matches.find((object) => object.userData.windowPart === 'glass');
+  assert.ok(glass, 'CW2575 高窗玻璃必须在场');
+  const glassBox = new THREE.Box3().setFromObject(glass);
+  assert.ok(Math.abs(glassBox.min.x - 7.4405) < 1e-6 && Math.abs(glassBox.max.x - 9.9355) < 1e-6);
+  assert.ok(Math.abs(glassBox.min.y - 2.241) < 1e-6 && Math.abs(glassBox.max.y - 2.861) < 1e-6);
+  for (const id of ['kitchen_north_bay', 'silltile_kitchen_north_bay_front', 'silltile_kitchen_north_bay_underside']) {
+    const object = matches.find((candidate) => candidate.userData.objectId === id);
+    assert.ok(object, `${id} 必须在场`);
+    const box = new THREE.Box3().setFromObject(object);
+    assert.ok(Math.abs(box.min.x - 7.4005) < 1e-6 && Math.abs(box.max.x - 9.9755) < 1e-6, `${id} 不得覆盖东侧墙墩`);
+  }
+  const front = matches.find((object) => object.userData.objectId === 'silltile_kitchen_north_bay_front');
+  assert.deepEqual(front?.userData.along, [0, 2.575]);
+});
+
 test('kitchen countertop bridge is countertop-only and closes the dishwasher gap', () => {
   const result = buildScene({
     rooms: [],
@@ -1446,4 +1523,60 @@ test('shared render builders do not depend on browser globals', () => {
     const source = readFileSync(`shared/render/${file}`, 'utf8');
     assert.doesNotMatch(source, /\b(?:window|document|HTMLCanvasElement|fetch)\b\s*(?:[.\[]|\()/);
   }
+});
+
+test('multi-panel sliding door builds clear-glass panels from shared wall-face geometry and refreshes open/closed', () => {
+  const walls = [
+    { id: 'w_gbath_west', x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975, thickness: 0.12, line_datum: 'centerline' as const },
+    { id: 'w_gbath_east', x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, thickness: 0.215, line_datum: 'centerline' as const },
+    { id: 'w_balc_south', x1: 5.8005, z1: 1.3575, x2: 7.4005, z2: 1.3575, thickness: 0.255, line_datum: 'centerline' as const },
+  ];
+  const door: SceneElement = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'guest_bath',
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
+    end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    wet_floor_step: {
+      height: 0.03, bevel_width: 0.01, north_wall: 'w_balc_south', north_wall_side: 'south',
+      plumbing_point_ids: ['drain_gbath_shower'],
+    },
+  };
+  const rooms = [{
+    id: 'guest_bath', name: '客卫', x: 6.57795, z: 2.7275, width: 1.6451, depth: 2.74,
+    height: 2.8, type: 'private' as const, boundary_count: 4,
+  }];
+  const glass = new THREE.MeshStandardMaterial({ color: 0xdff4ff });
+  const result = buildScene({
+    rooms, walls, elements: [door],
+    plumbing: [{ id: 'drain_gbath_shower', room: 'guest_bath', type: 'drain', absolute: true, x: 6.30, z: 2.00, height: 0.02, drain_dn: 50 }],
+    options: { materialProvider: { multiPanelSlidingDoorGlass: () => glass } },
+  });
+  assert.equal(result.index.multiPanelSlidingDoorGroups.size, 1);
+  assert.equal(result.index.multiPanelSlidingDoorGeometries.size, 1);
+  assert.equal(result.index.glassMeshes.length, 3);
+  assert.ok(result.index.glassMeshes.every((mesh) => mesh.userData.type === 'multi_panel_sliding_door_run' && mesh.userData.glass === true && mesh.material === glass));
+  assert.equal(collectPenetrationObjects(result, []).glass.filter((entry) => entry.type === 'multi_panel_sliding_door_run').length, 3);
+  const group = result.index.multiPanelSlidingDoorGroups.get(door.id)!;
+  assert.equal(group.userData.noBatch, true);
+  const openPaneXs = result.index.glassMeshes.map((mesh) => mesh.parent!.position.x);
+  assert.ok(openPaneXs.every((x) => Math.abs(x - 7.046733333333333) < 1e-9));
+
+  refreshMultiPanelSlidingDoorGroup(result.exportRoot, group, { ...door, open: false }, walls, rooms, FLOOR_Y, { multiPanelSlidingDoorGlass: () => glass });
+  const closedPanes: THREE.Mesh[] = [];
+  group.traverse((object) => { if (object instanceof THREE.Mesh && object.userData.glass === true) closedPanes.push(object); });
+  assert.deepEqual(closedPanes.map((mesh) => Number(mesh.parent!.position.x.toFixed(6))), [6.061667, 6.5542, 7.046733]);
+
+  // 刷新必须保留台阶上下文，不能回退到无台阶的旧门高；台阶仍归宿主裸 id。
+  result.exportRoot.updateMatrixWorld(true);
+  const refreshedStep = group.getObjectByName(`multi_panel_sliding_door:${door.id}:wet-floor-step`) as THREE.Mesh;
+  assert.ok(refreshedStep);
+  assert.equal(refreshedStep.userData.objectId, door.id);
+  const refreshedStepBounds = new THREE.Box3().setFromObject(refreshedStep);
+  assert.ok(Math.abs(refreshedStepBounds.min.y - FLOOR_Y) < 1e-6);
+  assert.ok(Math.abs(refreshedStepBounds.max.y - 0.035) < 1e-6);
+  const closedBottom = group.getObjectByName(`multi_panel_sliding_door:${door.id}:bar:0:-1`) as THREE.Mesh;
+  const closedBottomBounds = new THREE.Box3().setFromObject(closedBottom);
+  assert.ok(Math.abs(closedBottomBounds.min.y - 0.040) < 1e-6);
+  assert.equal(group.userData.multiPanelSlidingDoorVertical.leafTop, 2.140);
 });

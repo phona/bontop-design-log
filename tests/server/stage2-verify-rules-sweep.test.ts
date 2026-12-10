@@ -224,3 +224,76 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
     }
   });
 });
+
+/**
+ * 铝扣板饰面（buckle_panel.color / gloss）：业主 2026-12-05 裁定厨卫三区统一哑光白。
+ * 格式是单个分区自己能守住的事（逐区报）；「三区一致」是分区之间的关系，单看一个分区
+ * 看不出来——只能 verifier 执法，这里端到端驱动真实脚本。
+ */
+describe('铝扣板饰面：格式校验与跨分区一致', () => {
+  it('对照：真实配置三区同款哑光白，不报 ceiling_buckle_finish_consistent', () => {
+    const sandbox = makeSandbox();
+    try {
+      const { status, output } = runVerifyRules(sandbox);
+      assert.equal(status, 0, '真实配置 verify-rules 应通过');
+      assert.doesNotMatch(output, /ceiling_buckle_finish_consistent/,
+        '三区同款时不得误报不一致');
+      assert.doesNotMatch(output, /\[ceiling_buckle_panel\]/,
+        '真实配置的饰面声明格式应全部合法');
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it('反例：一个分区改成亮光 → ceiling_buckle_finish_consistent 报 error 并点名每个分区', () => {
+    const sandbox = makeSandbox();
+    try {
+      const { path, items, item } = listItemById(sandbox, 'config/model/envelope/ceiling.yaml', 'ceiling_guest_bath');
+      item.buckle_panel = { module: 0.3, color: '#ffffff', gloss: 'gloss' };
+      saveYamlFile(path, items);
+      const { status, output } = runVerifyRules(sandbox);
+      assert.notEqual(status, 0, '饰面不一致时 verify-rules 必须非零退出');
+      assert.match(output, /\[ceiling_buckle_finish_consistent\][^\n]*ceiling\/ceiling_guest_bath=gloss #ffffff/,
+        '不一致时必须点名被改的分区');
+      assert.match(output, /\[ceiling_buckle_finish_consistent\][^\n]*ceiling\/ceiling_kitchen=matte #f2f2ef/,
+        '不一致时必须同时点名作为基准的分区，读者才知道改回去是什么');
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it('反例：gloss 不在枚举 / color 不是 #rrggbb / 只声明一半 → 逐区报格式 error', () => {
+    const sandbox = makeSandbox();
+    try {
+      const { path, items } = listItemById(sandbox, 'config/model/envelope/ceiling.yaml', 'ceiling_guest_bath');
+      items.find((i) => i?.id === 'ceiling_guest_bath')!.buckle_panel = { module: 0.3, color: '#f2f2ef', gloss: 'shiny' };
+      items.find((i) => i?.id === 'ceiling_kitchen')!.buckle_panel = { module: 0.3, color: 'white', gloss: 'matte' };
+      items.find((i) => i?.id === 'ceiling_master_bath')!.buckle_panel = { module: 0.3, color: '#f2f2ef' };
+      saveYamlFile(path, items);
+      const { status, output } = runVerifyRules(sandbox);
+      assert.notEqual(status, 0, '饰面格式错误时 verify-rules 必须非零退出');
+      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_guest_bath: gloss "shiny" is not one of matte \/ satin \/ gloss/);
+      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_kitchen: color must be #rrggbb/);
+      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_master_bath: color 与 gloss 必须同时声明/);
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+  });
+
+  it('反例：整个删掉一个分区的 color/gloss → 报「必须声明饰面」，不静默回到渲染占位色', () => {
+    const sandbox = makeSandbox();
+    try {
+      const { path, items, item } = listItemById(sandbox, 'config/model/envelope/ceiling.yaml', 'ceiling_guest_bath');
+      item.buckle_panel = { module: 0.3 };
+      saveYamlFile(path, items);
+      const { status, output } = runVerifyRules(sandbox);
+      assert.notEqual(status, 0, '铝扣板分区缺饰面声明时 verify-rules 必须非零退出');
+      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_guest_bath: 铝扣板分区必须声明饰面 color 与 gloss/,
+        '缺声明必须点名——否则渲染静默回退占位色、一致断言也不再比较它');
+      assert.doesNotMatch(output, /ceiling_buckle_finish_consistent/,
+        '剩下两区可比且一致时不得误报不一致：缺口由「必须声明」那条点名');
+    } finally {
+      rmSync(sandbox, { recursive: true, force: true });
+    }
+  });
+});

@@ -64,6 +64,25 @@ describe('CameraAnimator', () => {
     expect(animator.isAnimating()).toBe(false);
   });
 
+  it('interrupt notifies completion listeners separately from finished transitions', () => {
+    const controls = makeControlsMock();
+    camera.fov = 55;
+    const animator = new CameraAnimator(camera, controls);
+    const completed = vi.fn();
+    const interrupted = vi.fn();
+    animator.setOnComplete(completed);
+    animator.addOnComplete(completed);
+    animator.addOnInterrupt(interrupted);
+
+    animator.transitionToTopDown(new THREE.Vector3(0, 28, 0), new THREE.Vector3(0, 0, 0), { endFov: 35 });
+    animator.update(100);
+    animator.interrupt();
+
+    expect(interrupted).toHaveBeenCalledWith('top-down');
+    expect(completed).toHaveBeenCalledTimes(1);
+    expect(camera.fov).toBe(55);
+  });
+
   it('calls onComplete when transition finishes', () => {
     const controls = makeControlsMock();
     const animator = new CameraAnimator(camera, controls);

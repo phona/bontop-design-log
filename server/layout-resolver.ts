@@ -12,6 +12,7 @@ import type {
 import { tangentArc } from '../shared/arc.js';
 import { roundedPolygonArea } from '../shared/polygon-area.js';
 import { assertFaceDatumOnAxis, wallFaces } from '../shared/wall-faces.js';
+import { assertDoorLeafSize } from '../shared/door-swing.js';
 
 interface VMap {
   id: string;
@@ -383,6 +384,9 @@ function resolveOpening(
   if (op.offset - op.width / 2 < -0.01 || op.offset + op.width / 2 > wallLen + 0.01) {
     throw new Error(`Opening ${op.id} exceeds wall ${op.wall} (offset=${op.offset}, width=${op.width}, wallLen=${wallLen.toFixed(2)})`);
   }
+  // 成品门字段 fail-closed（shared/door-swing.ts）：装不进毛坯洞口的门、NaN / 0 / 负数、写在非 door 类型上的
+  // door_leaf_* 在解析层拒绝，不留给渲染层画出一块负宽的回填。
+  assertDoorLeafSize(op);
 
   return {
     id: op.id,

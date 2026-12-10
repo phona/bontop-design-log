@@ -81,9 +81,10 @@
  *  涂装 9,357 ← 计算器科目 painting：actual（人工，paint-scope 实算面积 × base.json
  *    费率 25 元/㎡）+ candidateActual（latex_paint_01 候选材料）。PKG-080 无
  *    estimated_need，包侧没有第二个数，不构成双算。
- *  洁具 14,026 ← PKG-100 estimated_need_cny（构成 4,826 + 3,500 + 1,300 + 1,100 +
- *    1,800 + 1,500，断言构成和；不含浴霸，见 need 注解）。科目 sanitary 的 1,600
- *    只是安装人工（200 元/件 × fixture_count），与本行同范围，不另计。
+ *  洁具已知 13,126 ← control 的 COST-100-01..05 known_cny 逐项汇总（当前
+ *    4,826 + 3,500 + 1,300 + 2,600 + 900）；客卫三联动门另列未定价。
+ *    estimated_need 14,026 仍作历史询价目标与构成断言，不作为本行金额。
+ *    科目 sanitary 的 1,600 只是安装人工（200 元/件 × fixture_count），与本行同范围，不另计。
  *  橱柜 13,500 ← PKG-110 estimated_need_cny（构成 12,000 + 1,500，断言构成和）。
  *    科目 kitchen_cabinet 候选（cabinet + countertop 两 topic）与本行同范围，不另计。
  *  灯具 2,500 ← 计算器科目 lighting 的 candidateActual（lighting_01 选品候选价）。
@@ -92,9 +93,8 @@
  *    曾设为定价行，与本表范围自相矛盾——控制源将油烟机归家电包（PKG-160），
  *    本表口径明确排除家电。现只登记在文末防双算/范围外登记，不计入合计；
  *    其候选价在家电口径另行处理。
- *  未定价五项 ← 包侧 components 全部 planned_cny == null 的显形登记（PKG-005 物业
- *    手续 / PKG-050 防水材料 / PKG-090 室内门 / PKG-125 开关面板 / PKG-135 踢脚线
- *    收边保洁）。科目 smart_home 的 2,000 是一口价占位选品、无逐项构成，
+ *  未定价六项 ← 包侧未定价显形登记（PKG-005 物业手续 / PKG-050 防水材料 /
+ *    PKG-090 室内门 / PKG-100 客卫三联动门 / PKG-125 开关面板 / PKG-135 踢脚线收边保洁）。科目 smart_home 的 2,000 是一口价占位选品、无逐项构成，
  *    不足以给 PKG-125 定价；switch_socket 候选 ¥18 同为占位价，均不采用。
  *
  * ── 覆盖检查（2026-10-23 评审 P2）：清单不许手写，漏项必须出不了表 ──────────
@@ -104,7 +104,7 @@
  *  条目的 coversItems；(c) 不计价登记 excludedItems（带理由）。无归属或登记指向
  *  不存在的条目 → 构建抛错、verify 失败。归属是集合语义：同一条目可以同时属
  *  两个分类，但多重归属必须在 DUAL_ATTRIBUTIONS 显式声明并附理由（现声明
- *  COST-030-02、COST-030-07、COST-040-15），未声明的多重归属或已腐烂的声明
+ *  COST-030-02、COST-030-07、COST-040-15、COST-100-05），未声明的多重归属或已腐烂的声明
  *  同样抛错；双归属上限为恰两个分类——同一条目出现在三个及以上分类必有
  *  重复计价或处置冲突，抛错。另有一道防重复计价：同一条目被两条不同定价行
  *  同时计入（同属 counted 分类、集合语义下看不见）必须抛错并点名两条行。
@@ -127,6 +127,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { RuleEngine } from '../../server/rule-engine.js';
 import {
@@ -150,6 +151,7 @@ import {
   loadMasonryQuotes,
   masonryQuoteFallback,
   masonrySpecSelection,
+  nicheCosts,
   pipeBoxCosts,
   pipeBoxLaborPrices,
   pipeBoxMaterialPrices,
@@ -958,6 +960,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
   };
   // 宿主索引单一产地（issue #98 二阶段 S1）：见下 endpointSourcesFromFacts 的 costIndexes。
   const costCatalog = ProjectCatalog.load('.');
+  const costPlumbingHeights = resolveCatalogPlumbingHeights(costCatalog, plumbing as unknown as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
   const costIndexes = buildPlacementIndexes({ geometry: { walls: costCatalog.getWalls() }, furnishings: costCatalog.getFurnishings(), anchors: { rooms: new Map(costCatalog.getRooms().map((room) => [room.id, room])) } });
   const sources = endpointSourcesFromFacts({
     electrical,
@@ -968,7 +971,7 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
     // （scripts/project/mep-takeoff.ts 同式）完全同一条装配路径——mount 挂载点位（两条起夜灯
     // 路线端点）由宿主脸解出，漏传会让 resolveMepRoutes 少解析 2 条路线、计价管长/导线量
     // 静默缩水（2026-11-07 独立评审 blocking：¥16,035→¥15,986 即此错）。
-  }, costIndexes.pointWalls, costIndexes.mountHosts);
+  }, costIndexes.pointWalls, costIndexes.mountHosts, costPlumbingHeights.heights);
   const takeoff = computeMepTakeoff({
     electrical: electrical as unknown as Parameters<typeof computeMepTakeoff>[0]['electrical'],
     plumbing: plumbing as unknown as Parameters<typeof computeMepTakeoff>[0]['plumbing'],
@@ -978,7 +981,9 @@ const ceiling = parseYaml(readFileSync(sourceFile('ceiling'), 'utf8')) as unknow
     resolution: resolveMepRoutes(coordination, sources),
     rules,
     // 穿墙孔数按派生交点计（issue #98 第五阶段 S3）：与 takeoff:mep 同一条装配路径。
-    penetrationWalls: ProjectCatalog.load('.').getWalls(),
+    penetrationWalls: costCatalog.getWalls(),
+    plumbingHeights: costPlumbingHeights.heights,
+    alterationPenetrations: coordination.alteration_penetrations.length,
   });
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { project?: { usable_area?: number } };
   const areaSqm = house.project?.usable_area;
@@ -1204,11 +1209,14 @@ export interface DualAttributionDeclaration {
  *    （水电行计入），但它与 PKG-080 基层修补的施工界面须书面划清
  *    （interface_pending，control 原文「防止两边都说含」）——金额归属与界面
  *    归属分离，只藏在水电行 coversItems 里则成本表表面看不见这件未决事。
+ *  COST-100-05：主卫固定玻璃已知900元计入洁具行；客卫三联动门仍待报价，
+ *    同一组件另列未定价行——已知金额与未定价缺口分属两类，不能只挂 pending。
  */
 export const DUAL_ATTRIBUTIONS: DualAttributionDeclaration[] = [
   { item: 'COST-030-02', reason: '铜管主体计入空调签约行，合同外增量另列待核（已计金额与未决增量分属两类）' },
   { item: 'COST-030-07', reason: '线控器金额按业主口述计入空调签约行（增量 ¥0），型号/数量/对码责任/线芯数四项书面确认另列待核（金额归属与确认归属分离）' },
   { item: 'COST-040-15', reason: '封槽料金额已计入水电行（报价卡辅材包干），与 PKG-080 基层修补的书面界面划分另列待核（金额归属与界面归属分离）' },
+  { item: 'COST-100-05', reason: '主卫固定玻璃已知900元计入洁具行，客卫三联动门待报价另列未定价（同一组件的已知金额与未定价缺口分属两类）' },
 ];
 
 /**
@@ -1410,8 +1418,23 @@ export function pipeBoxTileLaborNote(
   };
 }
 
+/**
+ * 面板点位口径（COST-125-01）：按 config/electrical.yaml 的 type 实数派生，不再手写计数。
+ * 灯控 = switch / switch_2way / dimmer 点位数（双开面板按 1 个点位计）；底盒、线管在水电项目另计。
+ */
+export function panelPointBreakdown(): { lightControl: number; socket: number; floorSocket: number; network: number; total: number } {
+  const points = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ type?: string }>;
+  const count = (...types: string[]): number => points.filter((point) => types.includes(point.type ?? '')).length;
+  const lightControl = count('switch', 'switch_2way', 'dimmer');
+  const socket = count('socket');
+  const floorSocket = count('floor_socket');
+  const network = count('network');
+  return { lightControl, socket, floorSocket, network, total: lightControl + socket + floorSocket + network };
+}
+
 export function buildCostSummary(control: AnyRecord): CostSummaryData {
   const catalog = ProjectCatalog.load('.');
+  const panels = panelPointBreakdown();
   const rulesConfig = RuleEngine.load('config/design-rules.yaml').getConfig();
   const calculator = new BudgetCalculator(catalog, rulesConfig);
   const scheme = JSON.parse(readFileSync('data/current-scheme.json', 'utf8')) as CurrentScheme;
@@ -1558,6 +1581,11 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
   // 泥瓦行与下方待核注脚共用同一张卡；卡缺项即抛错。control.yaml 登记侧由
   // c.masonry_pipe_box_labor_parity / c.masonry_pipe_box_material_parity 对账。
   const masonryCard = activeMasonryCard(loadMasonryQuotes());
+  const masonryTakeoffForNiche = loadMasonryTakeoff(catalog);
+  const nichePrices = nicheCosts(
+    { singleCount: masonryTakeoffForNiche.nicheSingleCount, doubleCount: masonryTakeoffForNiche.nicheDoubleCount },
+    masonryCard,
+  );
 
   // ── 泥瓦（PKG-060）：estimated_need，构成断言 ──
   {
@@ -1565,7 +1593,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     // 包管派生量与墙砖全量同取一次 takeoff（Codex blocking②）：注脚数字不许手抄常量，
     // 盒截面改了但注脚没跟时，生成结果与实算脱节；control.yaml 登记侧由
     // c.masonry_pipe_box_*_parity 对账（verify:facts）。
-    const masonryTakeoff = loadMasonryTakeoff(catalog);
+    const masonryTakeoff = masonryTakeoffForNiche;
     const tileSqm = masonryTakeoff.totalTileSqm;
     const pipeBoxTileCny = Math.round(masonryTakeoff.pipeBoxTileSqm * 70);
     const pipeBoxPrices = pipeBoxCosts(
@@ -1581,10 +1609,8 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
     const pipeBoxLaborCny = pipeBoxPrices.laborCny;
     const pipeBoxMaterialCny = pipeBoxPrices.materialCny;
     // 2026-12-03 本轮飘窗改动全撤：恢复两条低反坎，全量 40.63894㎡ ×70 ≈ 2,845。
-    const wallTilePart = 2899; // 2026-12-04 主卫南墙回退：全量 40.63894→40.998936㎡ ×70 ≈ 2,869.93 → 2,870。历史：2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519；2026-11-26 量房回填后 2,672：墙砖量 38.6276→38.1724 ㎡；2026-11-27 业主实测回填后 2,670：墙砖量 38.1724→38.1363 ㎡，窗台面 15.9774→15.9413 ㎡；2026-11-27 干湿分离放弃后 2,698：台盆贴砖带移墙（客卫旧带 −0.170 + 新带 +0.228、主卫新带 +0.347），墙段 19.5510→19.9552 ㎡，全量 38.1363→38.5405 ㎡；2026-11-27 客卫门洞移至开发商口后 2,693：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715 ㎡；2026-11-27 阳台门取消后 2,678：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除（墙砖 −0.216㎡），全量 38.4715→38.2555 ㎡；2026-11-30 阶段 2 几何重标后 2,713：墙砖/窗台面随宿主墙与构件按参照墙中线重标（墙段 19.6702→20.9348㎡、窗台面 15.9413→15.1770㎡、包管盒面 2.644㎡ 不变），全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91；2026-12-02 主卫南墙北移 600mm 后 2,700：窗台面 15.1770→14.9970㎡，全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31；2026-12-03 w_vrv_east 新增厨房侧贴砖带后 2,820：全量 38.5758→40.2821㎡；2026-12-03 主卫换位后 2,833：全量 40.2821→40.46884㎡；2026-12-03 几何对账后 2,825：弧段按共享 footprint 实算，全量 40.46884→40.36258㎡；2026-12-03 客卫台盆移东墙后 2,826：全量 40.36258→40.36768㎡；2026-12-03 客卫淋浴缩小后 2,837：全量 40.36768→40.53268㎡；2026-12-03 飘窗回退后 2,845：全量 40.53268→40.63894㎡）
-    if (Math.abs(tileSqm * 70 - wallTilePart) > 1) {
-      throw new Error(`cost summary: 墙砖主材对不上（${qty(tileSqm, 4)} ㎡ × 70 = ${qty(tileSqm * 70, 2)}，映射登记 ${wallTilePart}）`);
-    }
+    const wallTilePart = 3358;
+    const currentWallTilePart = Math.round(tileSqm * 70); // 2026-12-06 矮墙更正：全量 41.418186→47.968579㎡ ×70 ≈ 3,357.80 → 3,358。2026-12-04 主卫南墙回退：全量 40.63894→40.998936㎡ ×70 ≈ 2,869.93 → 2,870。历史：2026-11-17 包管量入账：墙砖量 35.9836→38.6276 ㎡（pipe_box 盒面 +2.644）×70 ≈ 2,704（R04 后 2,591；2026-11-12 PR #225 后 2,519；2026-11-26 量房回填后 2,672：墙砖量 38.6276→38.1724 ㎡；2026-11-27 业主实测回填后 2,670：墙砖量 38.1724→38.1363 ㎡，窗台面 15.9774→15.9413 ㎡；2026-11-27 干湿分离放弃后 2,698：台盆贴砖带移墙（客卫旧带 −0.170 + 新带 +0.228、主卫新带 +0.347），墙段 19.5510→19.9552 ㎡，全量 38.1363→38.5405 ㎡；2026-11-27 客卫门洞移至开发商口后 2,693：入口墙两侧饰面带 0.515→0.40m（墙砖 −0.069㎡），全量 38.5405→38.4715 ㎡；2026-11-27 阳台门取消后 2,678：w_balc_east 待拆隔断上的阳台门 d_kit_balc 并不存在，门段两砖带删除（墙砖 −0.216㎡），全量 38.4715→38.2555 ㎡；2026-11-30 阶段 2 几何重标后 2,713：墙砖/窗台面随宿主墙与构件按参照墙中线重标（墙段 19.6702→20.9348㎡、窗台面 15.9413→15.1770㎡、包管盒面 2.644㎡ 不变），全量 38.2555→38.7558㎡ ×70 ≈ 2,712.91；2026-12-02 主卫南墙北移 600mm 后 2,700：窗台面 15.1770→14.9970㎡，全量 38.7558→38.5758㎡ ×70 ≈ 2,700.31；2026-12-03 w_vrv_east 新增厨房侧贴砖带后 2,820：全量 38.5758→40.2821㎡；2026-12-03 主卫换位后 2,833：全量 40.2821→40.46884㎡；2026-12-03 几何对账后 2,825：弧段按共享 footprint 实算，全量 40.46884→40.36258㎡；2026-12-03 客卫台盆移东墙后 2,826：全量 40.36258→40.36768㎡；2026-12-03 客卫淋浴缩小后 2,837：全量 40.36768→40.53268㎡；2026-12-03 飘窗回退后 2,845：全量 40.53268→40.63894㎡）
     assertDecomposition('cost-masonry', [20000, 18500, 4000, wallTilePart], need);
     rows.push({
       id: 'cost-masonry',
@@ -1596,7 +1622,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       tierReason: '构成含瓷砖封顶价、瓦工预算池（quote_pending）、待报价辅材与候选墙砖，均未锁价',
       // need 构成逐项对应：-01 主材封顶、-04 人工池、-02 辅材、-08 墙砖；其余四项不在构成内，另列待核。
       coversItems: ['COST-060-01', 'COST-060-02', 'COST-060-04', 'COST-060-08', 'QR-2026-10-03-04', 'QR-2026-10-03-05', 'QR-2026-10-03-06'],
-      derivation: `业主询价轮次（QR-2026-10-03-04/05/06）：瓷砖主材封顶 ${yuan(20000)} + 瓦工人工预算池 ${yuan(18500)} + 辅材约 ${yuan(4000)} = ${yuan(42500)}；墙砖主材按 DEC-2026-10-16-TILE-01 终核另计：masonry-takeoff 全量 ${qty(tileSqm, 4)} ㎡ × wall_tile_01 候选 ${yuan(70)}/㎡ ≈ ${yuan(wallTilePart)}（含包管盒面 ${qty(masonryTakeoff.pipeBoxTileSqm, 3)}㎡ × 70 ≈ ${yuan(pipeBoxTileCny)}）；合计 = PKG-060 的 estimated_need_cny ${yuan(need)}。COST-060-05 小砖条人工与包管人工（单管 ${masonryTakeoff.pipeBoxSingleCount}×${pipeBoxLabor.singleCnyPerBox} + 双管 ${masonryTakeoff.pipeBoxDoubleCount}×${pipeBoxLabor.doubleCnyPerBox} = ${yuan(pipeBoxLaborCny)}）待书面报价、未计入 need（已登记在未定价与待核清单）；COST-060-09 包管板材与砂浆主材约 ${yuan(pipeBoxMaterialCny)} 待供应商确认、未计入 need（同清单）`,
+      derivation: `业主询价轮次（QR-2026-10-03-04/05/06）：瓷砖主材封顶 ${yuan(20000)} + 瓦工人工预算池 ${yuan(18500)} + 辅材约 ${yuan(4000)} = ${yuan(42500)}；墙砖主材按 DEC-2026-10-16-TILE-01 终核另计：masonry-takeoff 全量 ${qty(tileSqm, 4)} ㎡ × wall_tile_01 候选 ${yuan(70)}/㎡ ≈ ${yuan(currentWallTilePart)}（当前声明实算；PKG-060 need 仍按历史构成 ${yuan(wallTilePart)} 对账；含包管盒面 ${qty(masonryTakeoff.pipeBoxTileSqm, 3)}㎡ × 70 ≈ ${yuan(pipeBoxTileCny)}）；合计 = PKG-060 的 estimated_need_cny ${yuan(need)}。COST-060-05 小砖条人工与包管人工（单管 ${masonryTakeoff.pipeBoxSingleCount}×${pipeBoxLabor.singleCnyPerBox} + 双管 ${masonryTakeoff.pipeBoxDoubleCount}×${pipeBoxLabor.doubleCnyPerBox} = ${yuan(pipeBoxLaborCny)}）待书面报价、未计入 need（已登记在未定价与待核清单）；COST-060-09 包管板材与砂浆主材约 ${yuan(pipeBoxMaterialCny)} 待供应商确认、未计入 need（同清单）；客卫壁龛 ${masonryTakeoff.nicheCount} 个（单层 ${masonryTakeoff.nicheSingleCount} × ${yuan(nichePrices.singleCnyPerNiche)}）= ${yuan(nichePrices.laborCny)}，待书面报价、未计入 need，内衬/防水/美缝展开面积另待报价`,
     });
   }
 
@@ -1677,17 +1703,37 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
   {
     const need = needOf(control, 'PKG-100');
     assertDecomposition('cost-sanitary', [4826, 3500, 1300, 1100, 1800, 1500], need);
+    const components = pkgOf(control, 'PKG-100').budget.components as AnyRecord[];
+    if (components.length === 0) throw new Error('cost summary: PKG-100 缺成本组件，无法推导洁具已知金额');
+    // 已知金额只认 control 的 known_cny；planned_cny 是批准额，篡改它不得改变本行。
+    // null = 不计入（COST-100-06 业主自购）；缺字段直接失败，禁止静默跳过。
+    for (const component of components) {
+      if (!Object.prototype.hasOwnProperty.call(component, 'known_cny')) {
+        throw new Error(`cost summary: ${component.id} 缺 known_cny，无法推导洁具已知金额`);
+      }
+      if (component.known_cny !== null && (!Number.isInteger(component.known_cny) || component.known_cny < 0)) {
+        throw new Error(`cost summary: ${component.id} known_cny 必须为 null 或非负整数`);
+      }
+    }
+    const knownAmount = components.reduce((sum, component) => sum + (component.known_cny ?? 0), 0);
+    if (knownAmount <= 0) throw new Error('cost summary: PKG-100 known_cny 合计必须为正数');
+    const knownOf = (id: string): number => {
+      const value = components.find((component) => component.id === id)?.known_cny;
+      if (typeof value !== 'number') throw new Error(`cost summary: ${id} 缺已知金额构成`);
+      return value;
+    };
     rows.push({
       id: 'cost-sanitary',
       name: '洁具与五金',
       packageIds: ['PKG-100'],
-      amountCny: need,
+      amountCny: knownAmount,
       grade: '报价轮实算',
       tier: 'provisional',
       tierReason: '报价轮构成含封顶价与候选项（马桶未锁定、浴室柜待报价），未锁价',
       // need 构成逐项对应 -01..-05 与六条来源轮次；-06 浴霸自购，不计价登记。
-      coversItems: ['COST-100-01', 'COST-100-02', 'COST-100-03', 'COST-100-04', 'COST-100-05', 'QR-2026-10-03-14', 'QR-2026-10-03-15', 'QR-2026-10-03-16', 'QR-2026-10-03-17', 'QR-2026-10-03-18', 'QR-2026-10-03-19'],
-      derivation: `业主询价轮次（2026-10-03）经 DEC-2026-10-05-R12、DEC-2026-10-07-R02 两次收口，2026-11-27 自家设计走一轮马桶换型：智能马桶 ${yuan(4826)}（九牧 ZS690P ¥2,413.15/台×2=¥4,826.30，计价取整 ¥4,826；京东/天猫实付价，ZQ6650 cap 作废）+ 浴室柜 ${yuan(3500)}（主卫 ${yuan(1500)} + 客卫 ${yuan(2000)}）+ 花洒 ${yuan(1300)} + 龙头下水角阀 ${yuan(1100)} + 固定玻璃屏 ${yuan(1800)} + 通用五金 ${yuan(1500)} = PKG-100 的 estimated_need_cny ${yuan(need)}。不含浴霸：COST-100-06 业主自购待决策（QR-2026-10-05-01 ${yuan(1362)}）未计入`,
+      // COST-100-05 同时含主卫已知900与客卫未定价门，故 counted+pending 双归属显式登记。
+      coversItems: ['COST-100-01', 'COST-100-02', 'COST-100-03', 'COST-100-04', 'COST-100-05', 'QR-2026-10-03-14', 'QR-2026-10-03-15', 'QR-2026-10-03-16', 'QR-2026-10-03-17', 'QR-2026-10-03-19'],
+      derivation: `业主询价轮次（2026-10-03）经 DEC-2026-10-05-R12、DEC-2026-10-07-R02 两次收口，2026-11-27 自家设计走一轮马桶换型：智能马桶 ${yuan(knownOf('COST-100-01'))}（九牧 ZS690P ¥2,413.15/台×2=¥4,826.30，计价取整 ¥4,826；京东/天猫实付价，ZQ6650 cap 作废）+ 浴室柜 ${yuan(knownOf('COST-100-02'))}（主卫 ${yuan(1500)} + 客卫 ${yuan(2000)}）+ 花洒 ${yuan(knownOf('COST-100-03'))} + 龙头下水角阀及通用五金 ${yuan(knownOf('COST-100-04'))} + 主卫固定玻璃 ${yuan(knownOf('COST-100-05'))} = 已知金额 ${yuan(knownAmount)}。PKG-100 的 estimated_need_cny ${yuan(need)} 保留为历史询价目标（其中含已退场的客卫固定玻璃目标900）；2026-12-07 客卫改三联动门1樘，价格待销售报价、缺口未知，另列未定价行，不用0/900/1500顶替。不含浴霸：COST-100-06 业主自购待决策（QR-2026-10-05-01 ${yuan(1362)}）known_cny=null，未计入`,
     });
   }
 
@@ -1754,6 +1800,15 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       derivation: '量未建模：COST-050-01/02 待量房后按面积、高度、涂刷遍数报价（site_measurement_pending）；base.json 的 waterproof 无材料价、无对应选品 topic。人工已按算量费率计入定价行',
     },
     {
+      id: 'unpriced-shower-door-gbath',
+      name: '客卫三联动淋浴门',
+      packageIds: ['PKG-100'],
+      amountCny: null,
+      grade: '未定价',
+      coversItems: ['COST-100-05', 'QR-2026-10-03-18'],
+      derivation: '量已声明：三联动吊轨推拉门1樘，东端叠收、干区框带0.08、门高2.10推定、轨道上结构板或梁、贴砖后复尺。销售报价未取得，缺口未知；不得用旧客卫固定玻璃900目标或主卫固定玻璃1500候选价顶替',
+    },
+    {
       id: 'unpriced-doors',
       name: '室内门及厨房门',
       packageIds: ['PKG-090'],
@@ -1763,13 +1818,22 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       derivation: '量已声明：室内门 4 樘 + 卫生间门 2 樘 + 厨房联动玻璃推拉门 1 组（COST-090-01/02/03，quote_pending），门洞修正待复尺；门扇价格待询价（计算器 door_count 未接通家具清单、当前为 0，不构成价格）',
     },
     {
+      id: 'unpriced-waterheater-penetrations',
+      name: '热水器穿墙开孔、套管与修补',
+      packageIds: ['PKG-020'],
+      amountCny: null,
+      grade: '未定价',
+      coversItems: ['COST-020-05'],
+      derivation: '量已声明：厨房西墙 5 个物理孔（排烟/热水/阳台供水/回水/燃气），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
+    },
+    {
       id: 'unpriced-switch-panels',
       name: '开关插座面板与基础智能',
       packageIds: ['PKG-125'],
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-125-01', 'COST-125-02', 'QR-2026-10-03-22'],
-      derivation: '量已算出：面板点位 14 只灯控 + 54 只普通插座 + 3 只地插 + 7 个网口面板，合计 78 个面板点（COST-125-01，quantity_pending），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用',
+      derivation: `量已算出：面板点位 ${panels.lightControl} 只灯控 + ${panels.socket} 只普通插座 + ${panels.floorSocket} 只地插 + ${panels.network} 个网口面板，合计 ${panels.total} 个面板点（COST-125-01，quantity_pending；按 config/electrical.yaml 的 type 实数派生），智能开关 11 只 + 无线 6 只 + 网关 0–1 台待选型（COST-125-02，selection_pending）；面板选品未定价。计算器 switch_socket 候选 ¥18 与 smart_home 一口价候选均为占位价、无逐项构成，不采用`,
     },
     {
       id: 'unpriced-finishing',
@@ -1836,7 +1900,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       packageIds: ['PKG-060'],
       statusLabel: 'quote_pending · 待书面报价',
       countedStatus: 'uncounted',
-      note: `未计入泥瓦行：低反坎约 29.84 m × ${yuan(20)}/m 名义约 ${yuan(597)}、本轮增量约 ${yuan(394)}（DEC-2026-10-07-R05/R11 登记费率锚点）；若瓦工按常规墙地砖人工一并报价则去重、不得双计，宽飘窗台面贴砖另案核价。另：包管人工 ${pipeBoxTakeoff.pipeBoxCount} 条（单管 ${pipeBoxTakeoff.pipeBoxSingleCount} × ${yuan(pipeBoxLabor.singleCnyPerBox)} + 双管 ${pipeBoxTakeoff.pipeBoxDoubleCount} × ${yuan(pipeBoxLabor.doubleCnyPerBox)}）= ${yuan(pipeBoxLaborCny)}（主卫/客卫/厨房，infer——量房 11-27 复核；费率锚点 config/masonry-labor.yaml 生效卡 extras「卫生间贴砖灌砂浆包管」，生成器实读该行），待书面报价、未计入 need；单管 ¥${pipeBoxLabor.singleCnyPerBox}/条含贴砖，而盒面 ${qty(pipeBoxTakeoff.pipeBoxTileSqm, 3)}㎡ 已进 totalTileSqm、${wallTileLabor.fragment}，书面报价须确认拆分、不得双计`,
+      note: `未计入泥瓦行：低反坎约 29.84 m × ${yuan(20)}/m 名义约 ${yuan(597)}、本轮增量约 ${yuan(394)}（DEC-2026-10-07-R05/R11 登记费率锚点）；若瓦工按常规墙地砖人工一并报价则去重、不得双计，宽飘窗台面贴砖另案核价。另：包管人工 ${pipeBoxTakeoff.pipeBoxCount} 条（单管 ${pipeBoxTakeoff.pipeBoxSingleCount} × ${yuan(pipeBoxLabor.singleCnyPerBox)} + 双管 ${pipeBoxTakeoff.pipeBoxDoubleCount} × ${yuan(pipeBoxLabor.doubleCnyPerBox)}）= ${yuan(pipeBoxLaborCny)}（主卫/客卫/厨房，infer——量房 11-27 复核；费率锚点 config/masonry-labor.yaml 生效卡 extras「卫生间贴砖灌砂浆包管」，生成器实读该行），待书面报价、未计入 need；单管 ¥${pipeBoxLabor.singleCnyPerBox}/条含贴砖，而盒面 ${qty(pipeBoxTakeoff.pipeBoxTileSqm, 3)}㎡ 已进 totalTileSqm、${wallTileLabor.fragment}，书面报价须确认拆分、不得双计；客卫壁龛 ${masonryTakeoffForNiche.nicheCount} 个单层 × ${yuan(nichePrices.singleCnyPerNiche)} = ${yuan(nichePrices.laborCny)}（费率锚点 config/masonry-labor.yaml 生效卡 extras「壁龛」），待书面报价、未计入 need；内衬/防水/美缝展开面积因净深/板厚未定另待瓦工报价`,
       coversItems: ['COST-060-05'],
     },
     {

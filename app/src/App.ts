@@ -50,7 +50,7 @@ import {
   invalidateExitPop,
   type ApprovalRoute, type ApprovalSubPage,
 } from './state/approval-route.js';
-import { buildObjectPackageIndex, resolvePackageScope, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
+import { buildObjectPackageIndex, resolvePackageScope, sourcePipeBoxIdOf, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
 import { TRADE_LABEL } from './render/analysis/ceiling-zone-colors.js';
 import { FurniturePanel } from './ui/FurniturePanel.js';
 import { PlacementPanel } from './ui/PlacementPanel.js';
@@ -123,7 +123,8 @@ export class App {
   private ceilingZoneState: CeilingZoneButtonState = 'loading';
   private ceilingZoneVisible = false;
   private ceilingZonePanel: CeilingZonePanel | null = null;
-  // 拆改检视层：只读投影 demolish/new_partition/wall_fill，与其它检视层平级。
+  // 拆改检视层：只读投影现有模型声明派生的规格（拆除墙 / 新砌墙 / 找平 / 包管 / 表面剥离 / 门洞回填），
+  // 派生只在 shared/render/renovation-inspection.ts 的 deriveRenovationInspectionSpecs；与其它检视层平级。
   private demolitionRenovationButton: DemolitionRenovationButton | null = null;
   private demolitionRenovationState: DemolitionRenovationButtonState = 'loading';
   private demolitionRenovationVisible = false;
@@ -312,7 +313,7 @@ export class App {
     this.hoverTooltip = new HoverTooltip();
     this.analysisTools = new AnalysisTools(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       document.getElementById('app')!,
     );
     this.overviewMenu = new OverviewMenu({
@@ -421,7 +422,7 @@ export class App {
     this.reportPlacementDiagnostics();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -468,6 +469,7 @@ export class App {
     this.setupLightingPreviewPanel();
     this.setupHumidity();
     this.setupGlassFidelity();
+    this.setupRenderQuality();
     this.setupCommandRegistry();
     this.restorePersistedViewState();
     this.updateModeIndicator();
@@ -575,6 +577,26 @@ export class App {
     this.houseScene.setGlassHighFidelity(enabled);
     this.glassFidelityButton?.sync();
     this.requestRender();
+  }
+
+  private setupRenderQuality(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    if (!el) throw new Error('App: #render-quality-btn element not found in DOM');
+    el.addEventListener('click', () => {
+      this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced');
+    });
+    this.syncRenderQualityButton();
+  }
+
+  private setRenderQuality(quality: 'enhanced' | 'plain'): void {
+    this.houseScene.setRenderQuality(quality);
+    this.syncRenderQualityButton();
+    this.requestRender();
+  }
+
+  private syncRenderQualityButton(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    el?.classList.toggle('active', this.houseScene.getRenderQuality() === 'enhanced');
   }
 
   private setupSunlight(): void {
@@ -1458,7 +1480,8 @@ export class App {
     // 而墙 mesh 的 objectId 带拆段/拆面后缀（`墙id:N`/`墙id:N.M`，见 sourceWallIdOf）。
     // 面层配方下沉后工作包按宿主对象 id 选墙，不桥接则点那 15 面墙反查不到归属包。
     const packageIds = this.objectPackageIndex.get(objectId)
-      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId));
+      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId))
+      ?? this.objectPackageIndex.get(sourcePipeBoxIdOf(objectId));
     if (!packageIds?.length) return;
     // 选中与 hash：单包落在该包（详情/分享链接需要一个确定目标）；**多包不预设
     // 首个包**（#67：旧实现反查到多包时选中条/详情目标恒取 packageIds[0]，业主
@@ -1750,6 +1773,14 @@ export class App {
         category: '设置',
         run: () => this.setGlassHighFidelity(!this.houseScene.getGlassHighFidelity()),
         getActive: () => this.houseScene.getGlassHighFidelity(),
+      },
+      {
+        id: 'settings.render_quality',
+        label: '遮蔽与轮廓线',
+        engineeringNote: 'GTAO 接触遮蔽 + 深度/法线轮廓线；桌面默认开启，触屏默认关闭',
+        category: '设置',
+        run: () => this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced'),
+        getActive: () => this.houseScene.getRenderQuality() === 'enhanced',
       },
 
       // 工程（第一人称编辑态；桌面专属约束在 Step 4 由 available 收紧）
@@ -2667,6 +2698,10 @@ export class App {
         this.togglePocketDoor(target.objectId.slice(prefix.length));
         return;
       }
+      if (target.type === 'multi_panel_sliding_door_run') {
+        this.toggleMultiPanelSlidingDoor(target.objectId);
+        return;
+      }
       // DEC-2026-10-27-R03：点检修口 → 面板开合 + 自动开 HVAC 协调层（吊顶半透明、机身包络可见）
       // + 高亮服务的内机；信息面板照常显示（服务哪台、尺寸、状态、只许放大不许缩小见 reason）。
       if (target.type === 'hvac_terminal' && target.objectId.startsWith('hvac:') && target.objectId.includes(':terminal:access_')) {
@@ -3234,7 +3269,7 @@ export class App {
     this.annotationRenderer?.clear();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -3290,7 +3325,7 @@ export class App {
       this.annotationRenderer?.clear();
       this.annotationRenderer = new AnnotationRenderer(
         this.houseScene.scene,
-        this.houseScene.camera,
+        () => this.houseScene.activeCamera,
         this.houseScene.getViewOnlyRoot(),
       );
       await this.refreshInfrastructure();
@@ -3337,7 +3372,7 @@ export class App {
         this.annotationRenderer?.clear();
         this.annotationRenderer = new AnnotationRenderer(
           this.houseScene.scene,
-          this.houseScene.camera,
+          () => this.houseScene.activeCamera,
           this.houseScene.getViewOnlyRoot(),
         );
         await this.refreshInfrastructure();
@@ -3490,6 +3525,8 @@ export class App {
               // mount 挂载点位的家具宿主索引（issue #98 S2）：起夜灯是 MEP 端点，
               // 浏览器渲染与服务端/DXF 同一宿主脸解算。
               mountHosts: this.houseScene.getMountHosts(),
+              // 湿区成员点位标高与 3D/服务端同源，避免浏览器 MEP 回退到相对声明高度。
+              plumbingHeights: this.houseScene.getPlumbingHeights().heights,
             };
             this.mepLintResult = mepPayload.lint ?? null;
             this.houseScene.loadMepCoordination(mep, mepSources, mepPayload.lint);
@@ -3649,6 +3686,15 @@ export class App {
     this.collision.setWalls(this.extractWalls(els));
   }
 
+  private toggleMultiPanelSlidingDoor(id: string): void {
+    const els = this.projectData?.house?.sceneElements as any[] | undefined;
+    const el = els?.find((e) => e.type === 'multi_panel_sliding_door_run' && e.id === id);
+    if (!el) return;
+    el.open = !(el.open ?? true);
+    this.houseScene.refreshMultiPanelSlidingDoor(el);
+    this.collision.setWalls(this.extractWalls(els));
+  }
+
   private requestRender(): void {
     if (this.disposed || this.renderQueued) return;
     this.renderQueued = true;
@@ -3663,8 +3709,9 @@ export class App {
 
     this.houseScene.updateCameras();
 
+    let externalCameraMotion = false;
     if (this.houseScene.mode === 'first-person' && !this.houseScene.cameraAnimator.isAnimating()) {
-      this.fpController.update(dt);
+      externalCameraMotion = this.fpController.update(dt);
 
       if (this.furniturePlaceMode) {
         const { x: centerX, y: centerY } = this.getCanvasCenter();
@@ -3696,6 +3743,7 @@ export class App {
 
     this.annotationRenderer?.updateLabels();
     this.analysisTools.updatePulse();
+    this.houseScene.setExternalCameraMotion(externalCameraMotion);
     this.houseScene.renderFrame();
 
     if (this.sunlightSystem?.isPlaying()) {

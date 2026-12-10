@@ -243,7 +243,7 @@ export class HvacDiagramRenderer {
     mesh.name = `hvac:${planId}:reference:${constraint.id}`;
     mesh.userData = {
       type: 'hvac_reference_constraint', objectId: mesh.name,
-      name: constraint.id, reason: constraint.reason, source: constraint.source, uncertainty: '±150mm',
+      name: constraint.id, reason: constraint.reason, source: constraint.source, uncertainty: `±${Math.round(constraint.uncertainty_m * 1000)}mm`,
       not_for_construction: constraint.not_for_construction, status: constraint.status,
       risk: constraint.risk, surveyConfirmation: constraint.survey_confirmation,
       range: constraint.range, reference_beam_bottom_y: constraint.reference_beam_bottom_y,

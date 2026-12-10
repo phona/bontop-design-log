@@ -117,6 +117,22 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+  # ── 2026-12-05 厨房排烟：仅家具对家具的构造关系使用豁免；墙/吊顶由 collisionRole=structural 处理 ──
+  - id: kitchen_flue_box_contains_shaft
+    rule: pen.furniture.furniture
+    pair: [kitchen.flue_box, kitchen.flue_shaft]
+    kind: contained
+    reason: "业主裁定砌砖包管完成面包含井体本体，井体是包管内的土建芯体；包含关系不是两件家具互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_hood_cover_stacked
+    rule: pen.furniture.furniture
+    pair: [kitchen.range_hood, kitchen.hood_chimney_cover]
+    kind: stacked
+    reason: "装饰罩由烟机顶面承托，底 1.923 与烟机顶同高，是设计构造而非两件家具互撞"
+    owner: 设计
+    expires: 2027-06-30
   # ── 阳台洗烘叠放 ──
   - id: laundry_stack
     rule: pen.furniture.furniture
@@ -269,10 +285,10 @@ envelopes:
     enabled: true
     wedges: 3
     note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_study 未声明 swing，不猜；d_elev 已于 2026-11-30 随宿主墙 w_ent_south_e 删除；d_kit_balc 已于 2026-12-02 恢复在非拆除宿主墙 w_kit_balc_door 上，北端合页、外开朝西南）"
-  # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run 建模，面板/套板位置复刻 SceneBuilder。
+  # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run / multi_panel_sliding_door_run 建模，面板/套板位置复用各自共享几何。
   sliding_open:
     enabled: true
-    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支），本 sliding_open 条目现仅覆盖厨房口袋门。"
+    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支）；multi_panel_sliding_door_run 开态只占叠收端栈体，不沿整条门线占位。"
 
   # 家具活动包络：**只登记有依据的类型**。方向/行程/扇宽随申报；未申报 → envelope_undeclared。
   furniture:

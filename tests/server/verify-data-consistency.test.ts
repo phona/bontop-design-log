@@ -23,6 +23,24 @@ describe('wall point placement consistency', () => {
     assert.equal(issues.some(issue => issue.level === 'error' && issue.opening === 'd_test'), true);
   });
 
+  it('uses the finished frame cut for point-in-opening and edge distance', () => {
+    const finishedWall = {
+      ...wall,
+      openings: [{
+        id: 'd_finished', type: 'door', x: 5, z: 0, width: 0.9, height: 2.1,
+        door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward' as const, hinge: 'start' as const,
+      }],
+    };
+    // 毛坯沿墙 [4.55,5.45]；成品门框外沿 [4.55,5.40]。
+    const infill = checkWallPointPlacements([finishedWall], [{ id: 'infill', wall: 'w_test', wall_side: 'north', along: 5.42 }], new Set());
+    assert.equal(infill.some((issue) => issue.level === 'error' && issue.opening === 'd_finished'), false);
+    const edge = infill.find((issue) => issue.level === 'warning' && issue.opening === 'd_finished');
+    assert.ok(edge);
+    assert.equal(edge.distance, 0.020000000000000462);
+    const inside = checkWallPointPlacements([finishedWall], [{ id: 'inside', wall: 'w_test', wall_side: 'north', along: 5.3 }], new Set());
+    assert.equal(inside.some((issue) => issue.level === 'error' && issue.opening === 'd_finished'), true);
+  });
+
   it('accepts a point outside the opening', () => {
     const issues = checkWallPointPlacements([wall], [{ id: 'outside', wall: 'w_test', wall_side: 'north', along: 3.5 }], new Set());
     assert.equal(issues.length, 0);

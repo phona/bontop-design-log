@@ -1,0 +1,128 @@
+# 点位改动规格（整改方案批次 2；apply.py 按 id 套用，gen.py 同步使用其位置）
+# 每条：id + 改动字段 + why。删除线下的旧值写在 old 里，便于 diff 出删了什么。
+version: 1
+overrides:
+  - id: sock_master_bed_r_head
+    old: {height: 0.75}
+    set: {height: 0.90}
+    why: "落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
+  - id: sock_master_bed_r
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "同上，0.70 低于台面"
+  - id: sock_guest_bed_l
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "落在客房南飘窗投影内（z≥7.52，窗台派生 735）；抬到台面上方"
+  - id: sock_guest_bed_r
+    old: {height: 0.70}
+    set: {height: 0.90}
+    why: "同上"
+  - id: sock_parent_bed_r
+    old: {along: 3.35}
+    set: {along: 3.17}
+    why: "z=8.58 刚进书房南飘窗投影 0.07m（台面 750 > 插座 0.70）；北移到 z=8.40 台面外"
+  - id: sock_child_desk
+    old: {kind: absolute, x: 2.95, z: 0.00, height: 0.02, type: floor_socket}
+    set: {kind: wall, wall: w_mbath_east, wall_side: east, along: 0.37, face_offset: 0.04, height: 1.10, type: socket}
+    host_intent: "儿童房书桌位墙插（西墙 w_mbath_east 东脸，书桌在北飘窗台面上、桌面 750）"
+    why: "地插 (2.95,0.00) 在儿童房北飘窗台面投影内（进深 1.16、台面 750），会被台面盖住；改西墙墙插 h=1.10（解算 z=0.10），走地线进飘窗投影仅末段"
+  - id: net_child
+    old: {kind: absolute, x: 2.95, z: 0.00, height: 0.02}
+    set: {kind: wall, wall: w_mbath_east, wall_side: east, along: 0.57, face_offset: 0.04, height: 1.10, type: network}
+    host_intent: "儿童房书桌网口（西墙东脸，与 sock_child_desk 同高并排，解算 z=0.30）"
+    why: "同上，网口与书桌插座并排改墙插 h=1.10（解算 z=0.30）；飘窗空腔可穿管待现场核，不成立则两点南移到飘窗以南墙面"
+  - id: sock_child_bed
+    old: {along: 1.47}
+    set: {along: 0.95}
+    why: "先北移 0.15m 后复跑仍撞热水管： heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段覆盖 z=1.15–2.60，不是仅 z=0.18 转角；继续北移至 z=0.68，使竖升与末段都在该竖直段以北，避开 route_overlap"
+  - id: net_parent
+    old: {along: 2.05}
+    set: {along: 2.136}
+    why: "与 sock_parent_desk 同位时强弱电竖升管重合；东移一模块位 0.086m，保持同墙同高但管中心错开"
+  - id: net_study
+    old: {along: 3.08}
+    set: {along: 3.166}
+    why: "与 sock_study_desk 同位时强弱电竖升管重合；南移一模块位 0.086m，并避开 sock_study_curtain 既有走顶竖升管"
+  - id: sock_mbath_toilet
+    old: {along: 0.72}
+    set: {along: 1.02}
+    why: "C2 消主卫水电同位：旧沿位 0.72 解算 (2.7105,0.45,h0.30)，与 water-master-bath 竖管 (2.7105,z0.45,y0.22–0.80) 空间重合；仅挪电气点位，北移 0.30m 至 (2.7105,0.75,h0.30)，满足 GB 50327-2001 16.3.7 电管与水管平行净距，仍在马桶侧后方；对照 routes.json 的 _plumbing 点，距 toilet_mbath/drain_mbath_toilet 0.30m、距 faucet_mbath_vanity/drain_mbath_vanity 0.70m，均 ≥0.15m；owner=水电交底复核，SKU 坑距变化时重核"
+  - id: sock_gbath_toilet
+    old: {along: 1.4725}
+    set: {along: 1.6725}
+    why: "C3 消除 mep_endpoint_service_conflict：原沿位 1.4725（z=2.83）与给水 toilet_gbath 完全同位；北移 0.20m 至 z=3.03，满足与角阀横向错开 ≥0.15m 的既定口径，strong-power-gbath 既有路线随端点自动跟随；旧 note 中同轴表述由本句作废"
+  - id: switch_mbath_ambient
+    old: {room: master_bath, wall_side: north, along: 2.24, face_offset: -0.06}
+    set: {room: master_bedroom, wall_side: south, along: 0.82, face_offset: 0}
+    # blocker_set：改点位自己 blocker 的子字段（2026-12-06 新增能力；值整体替换）。
+    blocker_set:
+      reverses_if: '门套线宽过上飘窗台体前缘与门洞之间约 20mm 的墙皮、压到面板，或 master_bedroom_west_lower_bay / master_bedroom_west_mid_bay 台体经量房确认不可走管（此时三盏主卫飘窗灯走线同样不成立）时：开关改米家无线开关（底盒不穿线，执行模块放主卧北条带吊顶检修口），或重选实体墙位并更新路由'
+    why: "2026-12-06 业主裁定（走地整改落地后）：开关由主卫侧 d_mbath 门洞东墙墩（along 2.24、北脸）挪到主卧一侧、同一道 w_mbath_south 的门洞西侧（把手侧）南脸，along 0.82（解算 x=1.0004；86 面板东缘距洞口西沿 1.1604 约 0.117m），高度仍 1.3，face_offset 回 0（南脸完成面）。前句「位于 d_mbath 门洞东侧、镜柜以南的完整实体墙墩；86mm 面板东缘避镜柜、西缘避门洞」自本句起作废。理由：原位在门扇（东合页内开约 105°）背后、镜柜台面端头上方，开门后够不到；主卫西外墙是玻璃幕墙，门洞东侧主卧面被通顶衣柜 mb.wardrobe_mbath_east 顶死，门洞西侧主卧面是唯一顺手且开门后仍可及的实体墙面（下方是主卧地面、上方 2.149 起是上飘窗台体）。落地当日先改的 face_offset -0.06 改 -0.03（防解算点落进衣柜包络）随挪位一并作废。走线见 strong-light-mbath-switch：自台体内竖直下引，不穿墙、不穿门头、不穿梁"
+  - id: sock_waterbar
+    old: {count: 3}
+    set: {count: 2}
+    why: "拆成两只：EM450 咖啡机 + 1 预留留本点；S1 即热饮水机（零售页 2100W）分出到 sock_waterbar_s1 单独回路（GB 55038-2025 7.4.4）"
+  # 2026-12-06：set 可省——只追加注记（why）或只改 blocker（blocker_set）。浴霸电源两点：机器本身已接入米家，线控面板点位落到下面的 heater_panel_*。
+  - id: sock_mbath_batheheater
+    why: "2026-12-06 业主裁定（删除无线米家面板与执行模块，保留机器自带的线控面板）：奥普 S2-Air 本身已接入米家（随机说明书：可通过米家 APP 控制、小爱同学语音控制，仅支持 2.4G 频段路由器），远程与语音由机器自带，不需要米家开关与执行模块；物理按键保留为随机的有线线控面板（只接 2 根信号线、不接零火，重新配网时要靠它进匹配模式），点位见 heater_panel_mbath，信号线管见 strong-signal-batheheater-mbath。前句「线控面板与主卫照明开关同墙并排预埋，面板点位随设备定案补登」自本句起作废——环境灯开关已挪到主卧一侧；面板现改放主卫南墙门洞东侧墙墩（w_mbath_south 北脸、along 2.02、解算 x=2.2004），同日首版东墙马桶插座与浴室柜之间位置亦作废，详见 heater_panel_mbath"
+  - id: sock_gbath_batheheater
+    blocker_set:
+      trigger: '扣板排布终核（300×600 模块开孔）；线控面板点位已落 heater_panel_gbath，随面板实物尺寸复核'
+      rationale: '型号已冻结（2026-12-03 业主），300×600 模块开孔随扣板排布终核；线控面板点位 2026-12-06 已落 heater_panel_gbath（西墙干燥区），尺寸复核见该点 blocker'
+    why: "2026-12-06：线控面板点位已落 heater_panel_gbath（奥普 S2-Air 随机有线面板，同主卫；机器本身已接入米家，不需要米家开关与执行模块），信号线管见 strong-signal-batheheater-gbath；前句「线控面板点位待扣板深化终核」只剩扣板开孔排布一项"
+new_points:
+  - id: sock_waterbar_s1
+    anchor_after: sock_waterbar
+    spec:
+      status: inferred
+      room: living_dining
+      wall: w_gbath_east
+      wall_side: east
+      along: 2.3765
+      face_offset: 0.04
+      type: socket
+      height: 1.1
+      count: 1
+      note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734，靠饮水机 S1 z=3.64 一侧）；零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living"
+  # 2026-12-06 业主：「可以删掉（无线米家面板与执行模块），但是得留控制面板，不能抛弃物理按键」。
+  # 奥普 S2-Air 随机线控面板是有线的（买家反馈：只有 2 根信号线、不接零火；比 86 盒略大），按设备线控器建模，
+  # 复用 ac_controller 类型（与 ac_panel_* 同口径：设备自带、不计 86 底盒与面板采购），不新造点位类型。
+  - id: heater_panel_mbath
+    anchor_after: sock_mbath_batheheater
+    spec:
+      status: inferred
+      room: master_bath
+      wall: w_mbath_south
+      wall_side: north
+      along: 2.02
+      face_offset: 0
+      type: ac_controller
+      height: 1.3
+      count: 1
+      note: '主卫浴霸线控面板（奥普 S2-Air 随机附带的有线触控面板；2026-12-06 业主：无线米家面板与执行模块可以删掉，但得留控制面板、不能抛弃物理按键）：机器本身已接入米家（2.4G Wi-Fi，米家 App 与小爱语音，不要蓝牙网关），面板只接 2 根信号线、不接零火，重新配网时要靠它进匹配模式，所以必须留在可及的墙面上。按设备线控器建模，复用 ac_controller 类型（与 ac_panel_* 同口径：设备自带、不计 86 底盒与面板采购）。位置（2026-12-06 业主看图后改位，原话「浴霸线控器不能放到进门右侧吗？就是洗手台那边靠门的墙体，你放马桶旁边好丑」）：主卫南墙 w_mbath_south 北脸（门所在墙）门洞 d_mbath 东侧墙墩，解算 x=2.2004、h=1.3——门洞东沿以东 0.25m，浴室柜台面（高 0.81）西南角上方 0.44m，镜柜南端板以西 0.29m；按门套线宽上限 0.08m 计，门套边到镜柜端板约 0.46m。已知取舍：门为东合页内开，门扇打开后正挡住这一段墙，面板要关上门才够得着（主卫环境灯开关即因这一点挪到门外；本面板是业主看过位置图后选的）。同日首版放东墙马桶插座与镜柜之间（z=0.93），业主嫌丑、作废。面板比 86 盒大，墙上开孔按实物放大。信号线管见 strong-signal-batheheater-mbath。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。'
+      blocker:
+        kind: pending_selection
+        owner: ['业主', '商家']
+        trigger: '浴霸下单前向商家索取线控面板外形与底盒尺寸'
+        reverses_if: '门套线实际宽度或镜柜端板位置变化，使门套边到镜柜端板之间净宽不足面板宽度加两侧各 0.05m：改放东墙镜柜上方（h 约 2.2），信号线管末端随之改画'
+        rationale: '面板外形与底盒尺寸未查到（买家反馈仅称比 86 盒略大、墙孔要开大）；本位门套边到镜柜端板约 0.46m，宽度有余，但这是 105mm 新建隔墙，开孔要按实物放大并避开龙骨，尺寸到手前交底定不了'
+  - id: heater_panel_gbath
+    anchor_after: sock_gbath_batheheater
+    spec:
+      status: inferred
+      room: guest_bath
+      wall: w_gbath_west
+      wall_side: east
+      along: 1.7225
+      face_offset: 0
+      type: ac_controller
+      height: 1.3
+      count: 1
+      note: '客卫浴霸线控面板（奥普 S2-Air 随机附带的有线触控面板，同主卫 heater_panel_mbath；2026-12-06 业主：不能抛弃物理按键）：机器本身已接入米家，面板只接 2 根信号线、不接零火，重新配网时要靠它进匹配模式。按设备线控器建模，复用 ac_controller 类型。位置：客卫西墙 w_gbath_west 东脸干燥区，紧邻门扇扫掠区北侧（门为西合页内开，开启后贴西墙 z 约 3.24 至 4.04），解算 z=3.08、h=1.3，与东墙马桶相对；北距毛巾架（z=2.20）0.88m。不选南墙门东墙墩：东墙南段的台盆柜（x 6.99 至 7.29）顶到南墙，墙墩只剩约 0.31m 且紧贴门框。面板比 86 盒大，底盒开孔按实物放大。信号线管见 strong-signal-batheheater-gbath。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。'
+      blocker:
+        kind: pending_selection
+        owner: ['业主', '商家']
+        trigger: '浴霸下单前向商家索取线控面板外形与底盒尺寸'
+        reverses_if: '面板含底座宽度放不进门扇扫掠区与毛巾架之间（z 约 2.27 至 3.24，净宽约 0.97m），或淋浴隔断改造（三联动门）与毛巾架挪位后西墙干燥区被占：改放东墙台盆柜镜柜北侧与马桶之间并改画信号线管'
+        rationale: '面板外形尺寸未查到（买家反馈仅称比 86 盒略大、墙孔要开大）；客卫淋浴隔断改三联动门、毛巾架挪干区的方案尚未落盘，西墙干燥区可用范围以落盘后为准'

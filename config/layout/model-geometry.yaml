@@ -101,6 +101,7 @@ vertices:
   - { id: v_sw, x: 0.1804, z: 9.61, radius: 0.535 }  # 参照 X=-180 Z=10735；主卧西玻璃 g_west 南端 ∩ 南玻璃弦交点（参照多边形用弦收口，不建圆角弧；旧 v_sw (0,9.80) r=0.45 作废）
   - { id: v_330_855, x: 0.6905, z: -0.27 }  # 参照 X=330 Z=855
   - { id: v_350_10735, x: 0.7105, z: 9.61 }  # 参照 X=350 Z=10735
+  - { id: v_2415_735, x: 2.7755, z: -0.39 }  # 参照 X=2415 Z=735；主卫东墙北端返回至北玻璃外皮
   - { id: v_bath_ne, x: 2.7755, z: -0.27 }  # 参照 X=2415 Z=855
   - { id: v_mbath_north_e, x: 2.7755, z: -0.16 }  # 参照 X=2415 Z=965
   - { id: v_mbath_se, x: 2.7755, z: 2.6025 }  # 参照 Z=3727.5；2026-12-04 回退 12-02 移墙恢复量房原值（原 2.0025 作废）
@@ -125,6 +126,7 @@ vertices:
   - { id: v_step_t, x: 7.3129, z: 8.215 }  # 参照 X=6952.5 Z=9340
   - { id: v_6952.5_10735, x: 7.3129, z: 9.61 }  # 参照 X=6952.5 Z=10735
   - { id: v_6952.5_10805, x: 7.3129, z: 9.68 }  # 参照 X=6952.5 Z=10805
+  - { id: v_6952.5_10925, x: 7.3129, z: 9.80 }  # 参照 X=6952.5 Z=10925；厚墙端部返回至南玻璃外皮
   - { id: v_7040_m260, x: 7.4005, z: -1.385 }  # 参照 X=7040 Z=-260
   - { id: v_kit_w, x: 7.4005, z: -1.315 }  # 参照 X=7040 Z=-190
   - { id: v_vrv_se, x: 7.4005, z: -0.245 }  # 参照 X=7040 Z=880
@@ -426,9 +428,10 @@ walls:
     from: v_kit_w
     to: v_ent_nw
     height: 2.91
-    suppressed:
-      reason: "厨房北窗带 g_north_kitchen（参照 glass Z=-190，厚 380，CW2575，内脸 Z=0），由 kitchen_north_curtain 接管"
-      replacement: kitchen_north_curtain
+    openings:
+      # 2026-12-06 提取纠错：厨房北墙不是通高幕墙，而是 CW2575 高窗；窗台 2201、窗高约 700。
+      # 窗从西端 X=7040 起，东侧保留 X=9615..10625 共 1010mm 实体墙墩。
+      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.2875, width: 2.575, height: 0.70, sill: 2.201, room: kitchen }
   - id: w_plat_north_outer_west
     thickness: 0.240   # 参照 g_north_platform 厚 240mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 g_north_platform Z=-260
@@ -527,7 +530,7 @@ walls:
     to: v_be_s_w
     height: 2.885
     openings:
-      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_se, swing: inward, hinge: start }  # 参照 d_bese：MW885，Z 5555..6440；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.885×2.465 是量房事实不动；门头回填 465mm、侧边回填 85mm
+      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_se, swing: inward, hinge: start }  # 参照 d_bese：MW885，Z 5555..6440；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.885×2.465 是量房事实不动；门头回填 415mm、侧边回填 35mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 465/85）
     finish:
       paint_bands:
         - id: paint_bedroom_se_w_be_west
@@ -592,7 +595,7 @@ walls:
     structure: new_partition
     structure_status: confirmed   # 参照 w_mb_door_jamb kind=new（业主裁定新砌）：主卧入口门垛墙（新砌，洞口净宽 1075，待业主定是否装门）
     openings:
-      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, room: master_bedroom, swing: inward, hinge: start }  # 参照 d_mb：主卧入口洞口 Z 5280..6355 居中，待业主定；参照注：主卧入口洞口 Z 5280..6355 居中，待业主定是否装门；洞口净宽 1075，门 900；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.1 是量房事实不动；门头回填 100mm、侧边回填 100mm
+      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.1, door_leaf_width: 0.8, door_leaf_height: 2.0, room: master_bedroom, swing: inward, hinge: start }  # 参照 d_mb：主卧入口洞口 Z 5280..6355 居中，待业主定；参照注：主卧入口洞口 Z 5280..6355 居中，待业主定是否装门；洞口净宽 1075，门 900；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.1 是量房事实不动；门头回填 50mm、侧边回填 50mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 100/100）
     finish:
       paint_bands:
         - id: paint_main_corridor_w_strip_east
@@ -638,9 +641,18 @@ walls:
           reason: "客餐厅墙面涂装（w_st_east，书房侧另有一段见下）"
         - id: paint_study_w_st_east_thick
           room: study
-          along: [0, 1.395]   # 整段（厚段，新 id）（旧墙 w_st_east along [0,4.25]）
+          along: [0, 1.395]   # 整段（厚段，新 id；旧 w_st_east 南延部分）（旧墙 w_st_east along [0,4.25]）
           height: 2.8
           reason: "书房墙面涂装（w_st_east，客餐厅侧另有一段见上）"
+  # 2026-12-06 量房提取纠错：原参照把厚墙 span 截在玻璃中线 Z=10735；
+  # 量房 PDF/DWG 实际西脸到 Z=10925（南玻璃外皮）、东脸到 Z=10685（内脸）。
+  # 保留原墙到 10735 以维持房间边界与涂装沿位，另建 190mm 返回墙补齐玻璃端部。
+  - id: w_st_east_thick_return
+    thickness: 0.325
+    line_datum: centerline
+    from: v_6952.5_10735
+    to: v_6952.5_10925
+    height: 2.909   # 与宿主厚墙同高，避免玻璃交接处出现 89mm 台阶
   - id: w_st_north
     thickness: 0.120   # 参照 w_st_north 厚 120mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_st_north Z=6635
@@ -650,7 +662,7 @@ walls:
     structure: new_partition
     structure_status: confirmed   # 参照 w_st_north kind=new（业主裁定新砌）：书房北墙（新砌，开发商未砌），砌在原隔墙 C 的中线上；南脸 6695，对书房左链 6690 差 5
     openings:
-      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: study }  # 参照 d_study：新砌墙上的书房门，东端 X 5800..6700；参照注：新砌墙上的书房门，东端 X 5800..6700；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.445 是量房事实不动；门头回填 445mm、侧边回填 100mm；swing/hinge 仍待复尺确认（不猜）
+      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: study }  # 参照 d_study：新砌墙上的书房门，东端 X 5800..6700；参照注：新砌墙上的书房门，东端 X 5800..6700；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.9×2.445 是量房事实不动；门头回填 395mm、侧边回填 50mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 445/100）；swing/hinge 仍待复尺确认（不猜）
     finish:
       paint_bands:
         - id: paint_main_corridor_w_st_north
@@ -669,6 +681,17 @@ walls:
     from: v_be_s_w
     to: v_13110_10805
     height: 2.82
+  # 2026-12-06 量房提取纠错：原参照把主卫东墙北端截在北玻璃中线 Z=855；
+  # 量房 PDF 实际墙端返回至北玻璃外皮 Z=735，少记 120mm。
+  # 保留原墙从 855 起以维持房间边界与饰面沿位，另建返回墙补齐玻璃端部。
+  - id: w_mbath_east_return
+    thickness: 0.250
+    line_datum: centerline
+    from: v_2415_735
+    to: v_bath_ne
+    height: 2.905
+    structure: shear
+    structure_status: inferred
   - id: w_mbath_east
     thickness: 0.250   # 参照 w_mbath_east 厚 250mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_mbath_east X=2415
@@ -768,7 +791,7 @@ walls:
     to: v_nw_bedroom_s
     height: 2.905
     openings:
-      - { id: d_bnw, type: door, anchor: v_bath_s, offset: 2.42, width: 0.98, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_nw, swing: inward, hinge: end }  # 参照 d_bnw：MW980，X 4345..5325；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.98×2.445 是量房事实不动；门头回填 445mm、侧边回填 180mm
+      - { id: d_bnw, type: door, anchor: v_bath_s, offset: 2.42, width: 0.98, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: bedroom_nw, swing: inward, hinge: end }  # 参照 d_bnw：MW980，X 4345..5325；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.98×2.445 是量房事实不动；门头回填 395mm、侧边回填 130mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 445/180）
     finish:
       paint_bands:
         - id: paint_bedroom_nw_w_nw_south
@@ -900,32 +923,32 @@ walls:
       tile_bands:
         - id: walltile_gbath_east_shower
           room: guest_bath
-          along: [0.4925, 0.8425]   # 花洒区 z[1.85,2.20]；2026-12-03 湿区缩小后随花洒北移
+          along: [0.5375, 1.1425]   # 北端 = pipe_box_gbath_riser.along_start + width = 0.1275 + 0.41；F5 跨对象检查，实测 L 变化必须同步
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "客卫东墙北段，花洒贴此墙挂载，淋浴区砖到顶（业主 2026-10-07 终裁；2026-11-12 吊顶下调至 2.50，砖到顶随之 2.50）"
+          reason: "客卫东墙北段，花洒贴此墙挂载，淋浴区砖到顶（业主 2026-10-07 终裁；2026-11-12 吊顶下调至 2.50，砖到顶随之 2.50）。2026-12-07 定稿：整高砖带北端随包管南面派生，z2.20→2.50 一段由0.30砖带+漆改整高贴砖；同日定稿包管两根立管加宽到 0.41，北端 z1.895，开关（z1.895–2.275）与两层壁龛（z2.080–2.272）都落在本带内；壁龛局部凸出体面积不重复计入本带"
         - id: walltile_gbath_east_rest
           room: guest_bath
-          along: [0.8425, 2.6425]   # 马桶区与东墙台盆区（z 2.20..4.00）：北端 1.3575 + 沿位
+          along: [1.1425, 2.6425]   # z2.50..4.00：整高砖带以南恢复0.30m砖带
           bottom: 0
           height: 0.3
           zone: visible
-          reason: "客卫东墙南段（马桶/台盆区），0.30m 砖带 + 上部乳胶漆；台盆防溅带另见 walltile_gbath_east_vanity_splash"
+          reason: "客卫东墙南段（马桶/台盆区），0.30m 砖带 + 上部乳胶漆；台盆防溅带另见 walltile_gbath_east_vanity_splash。2026-12-07 定稿：北端由 z2.20 南移至 z2.50，与整高淋浴砖带衔接"
         - id: walltile_gbath_east_vanity_splash
           room: guest_bath
-          along: [1.9525, 2.6425]   # 台盆柜沿墙 z[3.31,4.00]，两端各延 15mm
+          along: [1.8825, 2.6825]   # = 定稿浴室柜沿墙 z[3.24,4.04] 减东墙北端 z1.3575；2026-12-07 柜加宽 0.69→0.80，旧 [1.9525,2.6425]（z[3.31,4.00]）作废
           bottom: 0.77
           height: 1.10
           zone: visible
-          reason: "客卫东墙台盆后防溅带（2026-12-03 随台盆移墙）：0.77m 台面至 1.10m 镜柜下沿，材质与台面同材或 300×600 正砖；旧南墙 walltile_gbath_south_vanity_splash 作废"
+          reason: "客卫东墙台盆后防溅带（2026-12-03 随台盆移墙）：0.77m 台面至 1.10m 镜柜下沿，材质与台面同材或 300×600 正砖；旧南墙 walltile_gbath_south_vanity_splash 作废。2026-12-07 定稿柜沿墙 z[3.24,4.04]，本带 along 同步为 [1.8825,2.6825]；浴室柜进深仍是占位值 0.30、镜柜底 1.10 沿用，两者定了按实测复核本带高度与相邻漆带分界。"
       paint_bands:
         - id: paint_guest_bath_w_gbath_east
           room: guest_bath
-          along: [0.8425, 1.9525]   # 同 walltile_gbath_east_rest 北段（z 2.20..3.31）
+          along: [1.1425, 1.8825]   # z2.50（整高淋浴砖带南端）..3.24（定稿浴室柜北缘 = 防溅带北端）；2026-12-07 柜加宽后分界由 z3.31 改 z3.24
           bottom: 0.3
           height: 2.8
-          reason: "客卫东墙马桶区上部涂装；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）"
+          reason: "客卫东墙马桶区上部涂装；0.30m 以下为 walltile_gbath_east_rest 防水砖带，砖漆互斥不重叠（DEC-2026-10-09-P07）。2026-12-07 定稿：漆带北端随整高砖带南移至 z2.50，旧 z2.20→2.50 上部漆口径作废"
         - id: paint_guest_bath_w_gbath_east_vanity_above
           room: guest_bath
           along: [1.9525, 2.6425]   # 同 walltile_gbath_east_vanity_splash
@@ -971,7 +994,7 @@ walls:
     to: v_kit_s
     height: 2.907
     openings:
-      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: guest_bath, swing: inward, hinge: start }  # 参照 d_gbath：MW865，X 5455..6320；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.865×2.445 是量房事实不动；门头回填 445mm、侧边回填 65mm；门型（钛镁合金玻璃门）与门套边界待门厂书面确认
+      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.0, room: guest_bath, swing: inward, hinge: start }  # 参照 d_gbath：MW865，X 5455..6320；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.865×2.445 是量房事实不动；门头回填 395mm、侧边回填 15mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 445/65）；门型（钛镁合金玻璃门）与门套边界待门厂书面确认
 
   - id: w_kit_west
     thickness: 0.200   # 参照 w_kit_west 厚 200mm（2026-11-30 阶段 2 重标）
@@ -1069,10 +1092,13 @@ walls:
 # 不得作为开孔/穿梁/压标高的施工依据（verify:mep 的 beam_collision 仍以 config/hvac.yaml 的
 # reference_constraints 为权威输入，本表不参与几何判定）。
 #
-# 单一真相纪律：邻户实测读法的权威副本住 config/hvac.yaml 的 reference_constraints
-# （外部原件 survey/neighbor_ys01_original_structure_2025-06.png 只在那处登记一次），
-# 这里的 `inferred.neighbor_ref` 是**指针**（hvac 约束 id），不复制数字——避免第二份真相。
-# 本表只承载「梁体推断」表的板跨结构推断（pending-site-data #1）。
+# 单一真相纪律：图纸梁位读数的权威副本住 config/hvac.yaml 的 reference_constraints
+# （来源图纸只在那处登记一次），这里的 `inferred.constraint_ref` 是**指针**（hvac 约束 id），
+# 不复制数字——避免第二份真相。2026-12-06 邻户图退役：原按邻户同户型图登记的三条指针梁
+# （幕墙带浅梁、厨房局部梁头、主卫局部梁头）删除，改指自家原始结构图上标了 LW/LH 的梁；
+# 指针字段由 neighbor_ref 改名 constraint_ref。
+# 前 4 条承载「梁体推断」表的板跨结构推断（pending-site-data #1）——不是图纸读数，自家图上
+# 未见对应梁线，留待现场复核。
 beams:
   - id: beam_z555_x0_72
     orientation: east_west
@@ -1118,34 +1144,54 @@ beams:
       basis: "结构分界线（pending-site-data #1 梁体推断表第 4 行）"
     note: "南北向；与东南房错台线 9.88 相邻，量房复核"
 
-  # 幕墙带浅梁：邻户图「宽扁梁读法作废——梁仅为 LD:100–180 组 = 浅梁（底沉 100–180，
-  # 梁底≈2.65–2.73）」。数字不在此复制，指针指 hvac.yaml 的 reference_constraints。
-  - id: beam_curtain_wall_shallow_band
+  # 以下 5 条是自家原始结构图（抖家 2026-11-30 出图第 1 页）上标了 LW/LH 的梁，范围、梁底、
+  # 不确定度与复核动作一律见 hvac reference_constraints，这里只给定位线与指针。
+  - id: beam_kitchen_north
     orientation: east_west
-    line: { x1: 0.00, x2: 16.40, z1: 0.00, z2: 9.95 }
+    line: { x1: 5.86, x2: 9.95, z1: -0.18, z2: -0.18 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图宽扁梁读法作废：幕墙带梁仅为 LD:100–180 组浅梁（底沉 100–180mm，梁底≈2.65–2.73）；具体范围/梁底以指针所指 hvac 约束为准"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_north_ld180"
-    note: "指针式登记（不复制数字）：北厨房窗带的浅梁范围、梁底与±150mm 不确定度见 hvac reference_constraints；南侧窗带约束 ref_south_window_band_ld100 于 2026-12-03 业主裁定删除（邻户图推断、量房未复核）"
+      basis: "自家图阳台段标 LW:200 LH:300，南边缘虚线在厨房内延至 x≈9.95；厨房段梁底取业主 2026-11-27 实测 2.60"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_kitchen_north"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z −0.28..−0.08、梁底与复核条件见 hvac reference_constraints"
 
-  - id: beam_kitchen_local_head
-    orientation: north_south
-    line: { x1: 9.00, x2: 9.40, z1: 1.50, z2: 2.10 }
+  - id: beam_kitchen_south
+    orientation: east_west
+    line: { x1: 7.46, x2: 10.21, z1: 1.475, z2: 1.475 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图 LH:270/LW:210 局部投影解读为小梁头，不是窗洞；并存的虚线梁候选 ref_kitchen_dashed_beam_candidate 于 2026-12-04 业主裁定删除，本条收口为厨房唯一梁头待核项"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_kitchen_local_beam_head"
-    note: "指针式登记：范围、梁底（2.56）与量房裁定条件见 hvac reference_constraints；z2 由 2.66 收回 2.10 是本条自身原登记范围（z1.5–2.1），不再覆盖已删候选的虚线梁对 z2.48–2.66"
+      basis: "自家图厨房南墙线上标 LW:210 LH:180"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_kitchen_south"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 1.37..1.58、梁底与复核条件见 hvac reference_constraints"
 
-  - id: beam_master_bath_local_head
-    orientation: north_south
-    line: { x1: 1.20, x2: 1.90, z1: 3.10, z2: 4.52 }
+  - id: beam_master_bedroom_west
+    orientation: east_west
+    line: { x1: 1.12, x2: 2.60, z1: 4.065, z2: 4.065 }
     structure_status: inferred
     not_for_construction: true
     inferred:
-      basis: "邻户图 LH:250/LH:420/LW:400 局部投影解读为小梁头，不是窗洞；三个候选（LH:250/LH:420/原登记）量房各量一遍再定归属"
-      neighbor_ref: "config/hvac.yaml reference_constraints: ref_master_bath_local_beam_head, ref_master_bath_lh250_candidate, ref_master_bath_lh420_candidate"
-    note: "指针式登记：候选范围、梁底（2.41/2.58）与量房裁定条件见 hvac reference_constraints"
+      basis: "自家图标 LW:410 LH:400，在主卧北带、儿童房南墙线以西"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_master_bedroom_west"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 3.86..4.27、梁底与复核条件见 hvac reference_constraints"
+
+  - id: beam_child_south
+    orientation: east_west
+    line: { x1: 2.60, x2: 5.63, z1: 3.96, z2: 3.96 }
+    structure_status: inferred
+    not_for_construction: true
+    inferred:
+      basis: "同一条梁的窄段：自家图北边缘虚线延至 x≈5.63，标 LW:200 LH:400，贴儿童房南墙 w_nw_south 北侧"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_child_south"
+    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 3.86..4.06、梁底与复核条件见 hvac reference_constraints"
+
+  - id: beam_corridor_east
+    orientation: north_south
+    line: { x1: 7.35, x2: 7.35, z1: 4.27, z2: 5.47 }
+    structure_status: inferred
+    not_for_construction: true
+    inferred:
+      basis: "自家图标 LW:220 LH:270，位于客卫门墙与书房北墙之间的走廊东口"
+      constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_corridor_east"
+    note: "指针式登记（不复制数字）：南北向，定位线取梁投影中线；投影范围 x 7.24..7.46、梁底与复核条件见 hvac reference_constraints"

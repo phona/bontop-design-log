@@ -13,6 +13,8 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import { suppressedWallIds } from '../../shared/suppression.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { BudgetCalculator } from '../../server/budget-calculator.js';
 
 // 涂漆检视态 + 成本核算子系统（墙顶面涂装 PKG-080）。DEC-2026-10-08-C05 建立、C06 洞口扣除。
@@ -68,6 +70,8 @@ function sceneWithPaintRegions() {
     rooms: layout.rooms,
     elements: merged,
     furnishings: {},
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
+    pointWalls: buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: {} }).pointWalls,
   } as any);
 }
 
@@ -214,6 +218,61 @@ test('splitRectByGaps keeps the lintel above a door and both side strips', () =>
   assert.ok(Math.abs(gapped.netAreaSqm - (1.05 * 2.1 + 1.05 * 2.1 + 3 * 0.7)) < 1e-6);
   assert.ok(Math.abs(gapped.grossAreaSqm - 3 * 2.8) < 1e-6);
   assert.ok(Math.abs(gapped.gaps[0].areaSqm - 0.9 * 2.1) < 1e-6, '门洞占位 0.9×2.1');
+});
+
+test('finished doors deduct the finished cut and count side/header infill as painted wall', () => {
+  // 2026-12-07 门洞完成状态跟进：毛坯洞 0.9×2.1，成品门 0.8×2.0；
+  // 完成切口 = 合页侧毛坯边 → 门扇另一端外扩 50mm 框厚，顶 = 2.0 + 0.05。
+  const opening = {
+    id: 'd', type: 'door', x: 1.5, z: 0, width: 0.9, height: 2.1, room: 'room',
+    swing: 'inward' as const, hinge: 'start' as const, door_leaf_width: 0.8, door_leaf_height: 2.0,
+  };
+  const wall: PaintWallInput = { id: 'w', x1: 0, z1: 0, x2: 3, z2: 0, height: 2.8, openings: [opening] };
+  const scope = computePaintScope(
+    [wall],
+    [{ id: 'r', wall: 'w', room: 'room', along: [0, 3], bottom: 0, height: 2.8 }],
+    [],
+  );
+  const region = scope.regions[0];
+  assert.deepEqual(region.rects, [
+    { from: 0, to: 1.05, bottom: 0, top: 2.05 },
+    { from: 1.9, to: 3, bottom: 0, top: 2.05 },
+    { from: 0, to: 3, bottom: 2.05, top: 2.8 },
+  ], '侧边回填进入左右实刷矩形，门头回填进入洞口上方通长带');
+  assert.equal(region.gaps.length, 1);
+  assert.equal(region.gaps[0].id, 'd');
+  assert.equal(region.gaps[0].top, 2.05);
+  assert.equal(Math.round((region.gaps[0].to - region.gaps[0].from) * 1000) / 1000, 0.85);
+  assert.equal(region.gaps[0].areaSqm, 1.743, '完成切口 0.85×2.05，而不是毛坯洞 0.9×2.1');
+  assert.equal(region.grossAreaSqm, 8.4);
+  assert.equal(region.netAreaSqm, 6.658);
+  assert.equal(scope.netWallAreaSqm, 6.658);
+  assert.equal(scope.doorGapAreaSqm, 1.743);
+  assert.equal(opening.width, 0.9, '原始毛坯声明不被完成状态换算改写');
+  assert.equal(opening.height, 2.1, '原始毛坯声明不被完成状态换算改写');
+});
+
+test('real configuration paint quantities use finished door cuts', () => {
+  const layout = resolveLayout(MG);
+  const catalog = ProjectCatalog.load('.');
+  const scope = computePaintScopeForLayout(layout, catalog, loadPaintScopeInputs());
+  const netWallByRoom = Math.round((Object.values(scope.wallAreaByRoom).reduce((sum, value) => sum + value, 0) + Number.EPSILON) * 1000) / 1000;
+  // 2026-12-07 旧→新：净墙 149.284→152.683、普通漆 302.243→305.642、
+  // 净面积 305.825→309.224、门洞占位 20.973→17.573；顶面/窗台/毛面积不变。
+  // 2026-12-09 合入客卫淋浴区定稿分支：客卫浴室柜加宽、镜柜通铺与东墙饰面带重排，净墙 152.683→151.758、
+  // 普通漆 305.261→304.754、毛面积 →325.488→325.906、净面积 →307.918→308.336（2026-12-10 主卧 L 形灯盒退场后窗台扣减重算，普通漆窗台 36.099→36.517）；顶面/窗台/门洞占位不变。
+  assert.equal(netWallByRoom, 151.758);
+  assert.equal(scope.netWallAreaSqm, 151.758);
+  // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
+  assert.equal(scope.ordinaryAreaSqm, 304.754);
+  assert.equal(scope.grossAreaSqm, 325.906);
+  assert.equal(scope.netAreaSqm, 308.336);
+  assert.equal(scope.grossWallAreaSqm, 169.328);
+  assert.equal(scope.doorGapAreaSqm, 17.573);
+  assert.equal(scope.windowGapAreaSqm, 0);
+  assert.equal(scope.ceilingAreaSqm, 116.479);
+  assert.equal(scope.ordinarySillAreaSqm, 36.517);
+  assert.equal(scope.antiMoldSqm, 3.582);
 });
 
 test('window declarations only deduct when along is resolvable, and warn when not', () => {

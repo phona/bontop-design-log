@@ -290,6 +290,45 @@ test('project-dxf: 圆角折线经 centerlineSamples 展开（弧不成直线折
   assert.ok(!lines.some(([x1, y1, x2, y2]) => (x1 === 0 && y1 === -5000 && x2 === 2000 && y2 === -3000)));
 });
 
+test('project-dxf: 幕墙按宿主声明厚度画双面线与端封头', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_test', thickness: 0.24,
+        points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], height: 2.8, closed: false,
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -1120 && y2 === -1120), '北侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -880 && y2 === -880), '南侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+});
+
+test('project-dxf: 连续幕墙 parts 只在整体两端封头，不在分段处画横线', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_parts', thickness: 0.24, height: 2.8,
+        points: [{ x: 0, z: 1 }, { x: 4, z: 1 }],
+        parts: [
+          { id: 'a', points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], wallRefs: ['w_a'], thickness: 0.24 },
+          { id: 'b', points: [{ x: 2, z: 1 }, { x: 4, z: 1 }], wallRefs: ['w_b'], thickness: 0.24 },
+        ],
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(!lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000), '分段处不应有封头横线');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0), '整体起点应有封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 4000 && x2 === 4000), '整体终点应有封头');
+});
+
 test('project-dxf: 非矩形房间优先 points 轮廓，不用外接矩形（codex 二审 blocking）', () => {
   const input = baseInput();
   input.house.rooms = [{
@@ -1070,6 +1109,26 @@ test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在
   assert.equal(linesOn(entities, DXF_LAYERS.OPENING[0]).length, 4);
   // confirmed 剪力墙：图例不写 all inferred
   assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('1 confirmed')));
+});
+
+test('project-dxf: 多联动推拉门画当前态扇页、框带与东叠栈体', () => {
+  const input = baseInput();
+  input.house.sceneElements = [
+    { type: 'wall', id: 'w_west', x1: 0, z1: 0, x2: 0, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    { type: 'wall', id: 'w_east', x1: 4.12, z1: 0, x2: 4.12, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    {
+      type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'room_test',
+      line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
+      start_wall: { wall: 'w_west', wall_side: 'east' },
+      end_wall: { wall: 'w_east', wall_side: 'west' },
+      panels: 3, height: 2.1, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    },
+  ];
+  const result = buildProjectDxf(input);
+  const entities = parseEntities(result.dxf);
+  assert.deepEqual(result.errors, []);
+  assert.equal(linesOn(entities, DXF_LAYERS.DOOR[0]).length, 11);
+  assert.ok(entities.some((entity) => entity.type === 'TEXT' && entity['8'] === DXF_LAYERS.DOOR[0] && (entity['1'] ?? '').includes('三联动 开 东叠')));
 });
 
 test('project-dxf: 单扇口袋门画门扇+U形套板，不画铰链弧', () => {

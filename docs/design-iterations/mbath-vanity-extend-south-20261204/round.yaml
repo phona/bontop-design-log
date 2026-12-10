@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: delivery_ready
   supersedes: none
-  note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方）。
+  note: 业主 2026-12-04 要调整主卫——删掉南墙半高柜（mbath.toilet_half_height_cabinet），把浴室柜与镜柜拉平到南墙一侧并把柜做长。经四轮 AskUserQuestion 收敛：沿东墙南移顶南墙（非转 90° 贴南墙，南墙被门洞切成 0.98m 湿区+0.825m 东段放不下 1.05m 柜）；柜长 1.05→1.50m（业界常用长单盆柜档，双盆因站立空间仅 0.96m 不取）；盆偏北 0.35m（z≈1.45）避主卫门 d_mbath 内开合页东扫掠，保留 12-04 门裁定。龙头/墙排/插座沿位随盆，MEP 三条路线关系型跟随，镜柜行内加宽到 1.0m/深 0.16m（不动客卫共享配方，已作废，2026-12-07 定稿见 round.yaml）。
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -22,7 +22,7 @@ brief:
       - 浴室柜 mb.washbasin_cabinet 沿 w_mbath_east 加长 1.05→1.50m，along 1.395→2.07（中心 z=1.125→1.80），AABB z[1.05,2.55] 南端顶南墙北完成面 2.55（中线 2.6025−半墙厚 0.0525）；尺寸走 FURNITURE_DIMS + 配方（盆不变形，不靠行内 scale）。
       - 单盆装配点偏北 0.35m：配方盆/龙头局部 x=-0.35（rotation 270 下局部 −x=世界北），盆心 z=1.45、站位 z[1.25,1.65] 避开 d_mbath 内开合页东扫掠 z[1.81,2.60]；柜 x≥2.16 在扫掠 x 上限 1.95 以东。
       - 保留 12-04 门裁定：d_mbath swing=inward + hinge=end（向主卫内开、合页东），不改门洞位置尺寸；盆改偏北而非动门。
-      - 镜柜 mbath.mirror_cabinet 随盆 along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16 经 SceneBuilder 等比缩放本件（客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不动）；底 1.10m 保持。
+      - 镜柜 mbath.mirror_cabinet 随盆 along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16 经 SceneBuilder 等比缩放本件（客卫 gbath.mirror_cabinet 无行内尺寸、共享配方不动，已作废，2026-12-07 定稿见 round.yaml）；底 1.10m 保持。
       - 点位随盆：faucet_mbath_vanity / drain_mbath_vanity along 1.395→1.72（z=1.45）；sock_mbath_vanity along 1.82→2.32（z=2.05，镜柜南缘 z=1.95 以南 0.10m；原取 2.145/z=1.875 落在加宽镜柜投影内致强电末段穿柜，修正退到镜柜外）。
       - MEP 三条关系型路线跟随端点：drain-mbath-vanity-to-riser via 保持（起点 z 1.125→1.45，南行段 0.495→0.17m，全程 3.1255→2.8005m）；strong-power-mbath-service / water-master-bath 末段 to:'to' 自动跟随，reason 更新。
   priority:
@@ -81,7 +81,7 @@ fact_table:
     - gate:visual CLEAR（改动前）；家具摆位 verify:furniture OK（3 warning 均为既有、与本轮无关）。
     - 主卫南墙 2026-12-04 已恢复量房原值 z=2.6025；d_mbath 内开合页东，洞口 x[1.1604,1.9504]。
     - 浴室柜 mb_washbasin_cabinet 全仓唯一实例（客卫用 vanity 类型），改配方不影响客卫柜。
-    - mirror_cabinet_gbath 配方被主卫/客卫共用：行内 width/depth 覆盖只作用于主卫件（客卫无行内尺寸）。
+    - mirror_cabinet_gbath 配方被主卫/客卫共用：行内 width/depth 覆盖只作用于主卫件（客卫无行内尺寸，已作废，2026-12-07 定稿见 round.yaml）。
   inferred:
     - 盆偏北 0.35m、镜柜宽 1.0m/深 0.16m 为业界口径下的设计预演，SKU 冻结后复核。
     - 柜 1.50m/镜柜 1.0m 为设计值，现场复尺（东墙净长/平整度/门扇实际扫掠）后复核。
@@ -95,7 +95,7 @@ objects:
   - id: mb.washbasin_cabinet
     change: 长度 1.05→1.50m（FURNITURE_DIMS + 配方，两段柜体 0.525→0.75、台面 1.05→1.50），along 1.395→2.07（中心 z=1.80，AABB z[1.05,2.55] 顶南墙）；盆/龙头装配点局部 x=-0.35（偏北 0.35m、盆心 z=1.45）。旧沿位 1.395/长 1.05 作废。
   - id: mbath.mirror_cabinet
-    change: along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16（SceneBuilder 等比缩放本件，客卫共享配方不动）；底 1.10m 保持。旧沿位 1.395 作废。
+    change: along 1.395→1.72（中心 z=1.45，镜沿墙 z[0.95,1.95]）；行内 width 0.66→1.0 / depth 0.14→0.16（SceneBuilder 等比缩放本件，客卫共享配方不动，已作废，2026-12-07 定稿见 round.yaml）；底 1.10m 保持。旧沿位 1.395 作废。
   - id: faucet_mbath_vanity / drain_mbath_vanity
     change: along 1.395→1.72（z=1.125→1.45），墙排/龙头设计值（阀体 1.00/出水嘴 1.05/墙排中心 0.45m）不变。
   - id: sock_mbath_vanity
@@ -132,7 +132,7 @@ review:
     - 「盆严格居中」中间方案——业主看图发现门挡洗手台后，本轮改为盆偏北 0.35m 避门，不动 12-04 门裁定。
   silent_failure_conditions:
     - 盆偏北若退回居中（z≈1.80）→ 站位 z[1.60,2.00] 撞 d_mbath 内开扫掠 z[1.81,2.60]；靠配方装配点局部 x=-0.35 与 verify:furniture 门扇检查守住（柜体本身 x≥2.16 不撞门，机器查的是使用空间，靠设计口径守）。
-    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽改深；靠「仅主卫件带行内 width/depth」守住，客卫无行内尺寸。
+    - 镜柜加宽若走共享配方而非行内覆盖 → 客卫 gbath.mirror_cabinet 被静默改宽改深；靠「仅主卫件带行内 width/depth」守住，客卫无行内尺寸（已作废，2026-12-07 定稿见 round.yaml）。
     - 柜 1.50m 若靠行内 scale 放大（而非 FURNITURE_DIMS+配方）→ 盆/龙头被等比拉伸变形；靠配方实建 + scale=1 守住。
     - 抬镜柜底到 1.16m 若直接改共享配方 → 客卫镜柜底同抬、净空变化；本轮不动 shared 配方 y，净空 290mm 登记待专门切片。
     - 柜 AABB 若超出房间边界/撞门扫掠 → verify:furniture 拦截；本轮 OK。

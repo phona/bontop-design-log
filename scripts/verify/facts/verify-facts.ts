@@ -31,9 +31,10 @@ import * as yaml from 'js-yaml';
 import { lintFacts, type FactsRegistry, type FactsWorkspace } from '../../../shared/facts-lint.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, resolveMepRoutes, validateMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { BudgetCalculator, loadMasonryTakeoff } from '../../../server/budget-calculator.js';
-import { activeMasonryCard, loadMasonryQuotes, pipeBoxCosts } from '../../../server/masonry-quotes.js';
+import { activeMasonryCard, loadMasonryQuotes, nicheCosts, pipeBoxCosts } from '../../../server/masonry-quotes.js';
 import { loadModelPackageLinks } from '../../../server/model-package-links.js';
 import { ALL_MODEL_TARGET } from '../../../shared/package-objects.js';
 import { loadOverlayDoc } from '../../../server/overlay-merge.js';
@@ -133,13 +134,14 @@ const mepEndpoints: Record<string, { x: number; z: number; y?: number }> = {};
 // （二阶段 S1）点位宿主墙索引（S1）与 mount 家具宿主索引（S2）一律取 buildPlacementIndexes
 // 产物，与 verify:mep 同一解算；家具解算诊断由 verify:furniture 门禁负责，本文件不重复计入。
 const factsCatalog = ProjectCatalog.load('.');
+const factsPlumbingHeights = resolveCatalogPlumbingHeights(factsCatalog, mepDocs[1]?.doc as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
 const factsPlacementIndexes = buildPlacementIndexes({ geometry: { walls: factsCatalog.getWalls() }, furnishings: factsCatalog.getFurnishings(), anchors: { rooms: new Map(factsCatalog.getRooms().map((room) => [room.id, room])) } });
 const mepSources = mepDocs.length ? endpointSourcesFromFacts({
   electrical: mepDocs[0].doc,
   plumbing: mepDocs[1].doc,
   ceiling: mepDocs[2].doc,
   hvac: mepDocs[3].doc,
-}, factsPlacementIndexes.pointWalls, factsPlacementIndexes.mountHosts) : undefined;
+}, factsPlacementIndexes.pointWalls, factsPlacementIndexes.mountHosts, factsPlumbingHeights.heights) : undefined;
 if (mepSources) {
   const mepConfig = loadDoc('config/mep-hvac-coordination.yaml') as { routes?: unknown[] } | null;
   const wanted = new Set<string>();
@@ -221,6 +223,10 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     },
     activeMasonryCard(loadMasonryQuotes()),
   );
+  const nichePrices = nicheCosts(
+    { singleCount: takeoff.nicheSingleCount, doubleCount: takeoff.nicheDoubleCount },
+    activeMasonryCard(loadMasonryQuotes()),
+  );
 
   // ② 真实预算快照的逐 topic 计价量。方案取当前选型（floor/wall/paint/hvac/cabinet/countertop），
   //    与 tests/server/budget-calculator.test.ts 的基线方案一致——换选型只换单价，不换量。
@@ -288,6 +294,8 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
     resolution: mepResolution,
     rules: mepRules,
     penetrationWalls: catalog.getWalls(),
+    plumbingHeights: factsPlumbingHeights.heights,
+    alterationPenetrations: mepCoordination.alteration_penetrations.length,
   });
 
   return {
@@ -305,6 +313,8 @@ function computeBudgetParityDatasets(): Record<string, unknown> {
       pipeBoxMortarCum: takeoff.pipeBoxMortarCum,
       pipeBoxLaborCny: pipeBoxPrices.laborCny,
       pipeBoxMaterialCny: pipeBoxPrices.materialCny,
+      nicheCount: takeoff.nicheCount,
+      nicheLaborCny: nichePrices.laborCny,
       wallRegionCount: takeoff.regions.filter((region) => region.kind === 'wall').length,
       sillRegionCount: takeoff.regions.filter((region) => region.kind === 'sill').length,
       dryFloorSqm: takeoff.dryFloorSqm,

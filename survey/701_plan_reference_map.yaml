@@ -27,10 +27,10 @@ walls:
   w_mb_east: [w_mb_east]              # ns，主卧|书房墙（X 3905 整段）；w_strip_east 是门垛，见 w_mb_door_jamb
   w_mb_door_jamb: [w_strip_east]     # ns，主卧门垛 X 3905 Z 5177.5..6355；2026-11-30 补登（旧映射缺这条，模型墙一直在）
   w_st_east: [w_st_east]              # ns，书房东墙薄段 Z 6635..9340
-  w_st_east_thick: [w_st_east_thick]  # ns，书房东墙厚段 Z 9340..10735；2026-11-30 重标把旧一整段拆成薄/厚两道，各映射各的（旧同映 w_st_east 作废）
+  w_st_east_thick: [w_st_east_thick, w_st_east_thick_return]  # ns，书房东墙厚段 Z 9340..10925；2026-12-06 修正提取截段：原墙到玻璃中线 10735，另补 190mm 返回墙到外皮 10925
   w_st_north: [w_st_north]            # ew，书房北墙（自砌）Z 6635；2026-11-30 补登——重标后模型已有该实体墙
   w_bay_se_west: [w_liv_east_s]      # ns，客房南侧的西隔墙 X 13110 Z 9801..10805；模型 w_liv_east_s 同线，重叠 1004mm
-  w_mbath_east: [w_mbath_east]       # ns，主卫|儿童房墙；w_mbath_ne_return 随主卫重划删除
+  w_mbath_east: [w_mbath_east_return, w_mbath_east]       # ns，主卫|儿童房墙 Z 735..5177.5；2026-12-06 修正提取截段：原墙从玻璃中线 855 起，另补 120mm 返回墙到外皮 735（旧 110mm 错台 w_mbath_ne_return 仍已删除）
   w_mbath_south: [w_mbath_south]      # ew，主卫南墙
   w_nw_south: [w_nw_south]            # ew，儿童房南墙
   w_gbath_west: [w_gbath_west]       # ns，儿童房|客卫墙；两个 open_vanity 段随客卫合并成一间删除
@@ -61,6 +61,7 @@ openings:
   d_bnw: [d_bnw]
   d_gbath: [d_gbath]
   win_gbath_north: [win_gbath_north]
+  win_kitchen_north: [win_kitchen_north]   # 厨房北墙 CW2575 高窗；宿主 g_north_kitchen ↔ w_kit_north，东侧 1010mm 墙墩保留
   kitchen_dining_sliding_door: [kitchen_dining_sliding_door]   # 模型是 envelope/openings.yaml 的 sliding_door_run（不在 layout walls 里；verifier 另读 envelope）；2026-11-30 重标后其所在墙 w_kit_south 已是实体墙，宿主校验随之闭合
   d_ent: [d_ent]                       # 2026-11-30 重标后所在墙 w_ent_door_wall → w_ent_south_w 已映射，宿主校验闭合
   d_bese: [d_bese]

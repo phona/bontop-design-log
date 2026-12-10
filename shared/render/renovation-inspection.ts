@@ -3,7 +3,10 @@ import type { ResolvedRoom, SceneElement, WallSide } from '../types.js';
 import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis } from '../wall-faces.js';
 import { wallSourceSegments } from '../wall-segments.js';
 import { sourceWallIdOf } from '../package-scope.js';
+import { doorLeafSize, finishedDoorCut, openingAlongWall } from '../door-swing.js';
 import { createLineMesh, setSceneObjectMetadata } from '../three-scene-geometry.js';
+import type { PointWall } from '../point-placement.js';
+import { pipeBoxNicheGeometry, pipeBoxWallGeometry, type MultiPanelSlidingDoorRunElement, type ShowerNichePlumbingPoint } from './PipeBoxNicheGeometry.js';
 
 /** 拆改检视层的动作语义：拆除、改造/找平、新砌。 */
 export type RenovationAction = 'demolish' | 'modify' | 'new';
@@ -15,7 +18,11 @@ export type RenovationAction = 'demolish' | 'modify' | 'new';
 export interface RenovationInspectionSpec {
   id: string;
   action: RenovationAction;
-  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing';
+  /**
+   * door_infill 不是独立元素：声明住在宿主墙洞口的 door_leaf_*（成品门扇小于毛坯洞口），
+   * targetId 是洞口 id。拆改层按声明与 finishedDoorCut 自建幽灵体，不克隆正常场景网格。
+   */
+  targetType: 'wall' | 'wall_fill' | 'pipe_box' | 'pipe_box_niche' | 'surface_strip' | 'railing_run' | 'demo_door' | 'demo_railing' | 'door_infill';
   targetId: string;
   roomId?: string;
   status?: string;
@@ -83,6 +90,24 @@ export function deriveRenovationInspectionSpecs(elements: readonly SceneElement[
           ...(element.structure_status ? { status: element.structure_status } : {}),
         });
       }
+      if (!element.demolish) {
+        // 成品门小于毛坯洞口 → 3D 墙体按 finishedDoorCut 补实，拆改层按「改造」显形。
+        // 幽灵体由声明自建，不再依赖正常场景里的 door_infill mesh（2026-12-06 业主裁定）。
+        for (const opening of element.openings ?? []) {
+          const leaf = doorLeafSize(opening);
+          if (opening.type !== 'door' || !(leaf.infillHeader || leaf.infillSide)) continue;
+          // 房间归属跟门走（opening.room 是门扇朝向的房间）；没有 room 的洞口才退回宿主墙的第一个房间。
+          // 宿主墙常是两间房的界墙（过道 / 房间），按墙取会把回填记到隔壁。
+          const roomId = opening.room ?? wallRoomId(element);
+          specs.push({
+            id: `${opening.id}:infill:modify`,
+            action: 'modify',
+            targetType: 'door_infill',
+            targetId: opening.id,
+            ...(roomId ? { roomId } : {}),
+          });
+        }
+      }
     } else if (element.type === 'wall_fill') {
       specs.push({
         id: `${element.id}:modify`,
@@ -93,7 +118,7 @@ export function deriveRenovationInspectionSpecs(elements: readonly SceneElement[
         ...(element.status ? { status: element.status } : {}),
       });
     } else if (element.type === 'pipe_box') {
-      // 包管盒不渲染（立管位是推断）：层里现建幽灵体，位置取立管锚点（见 build）。
+      // 正常视图已有墙锚实体；本层仍出橙色幽灵体供拆改检视，无墙锚盒只在本层出现。
       specs.push({
         id: `${element.id}:modify`,
         action: 'modify',
@@ -223,6 +248,10 @@ export function buildRenovationInspectionOverlays(options: {
   wallHeights?: ReadonlyMap<string | undefined, number>;
   /** 排水立管锚点（id → 平面坐标）：包管幽灵体的唯一位置来源；缺失时进 missing，不编坐标。 */
   risers?: ReadonlyMap<string, { x: number; z: number }>;
+  /** 墙锚包管/壁龛的完成面解算上下文；由 shared/placement-indexes.ts 单一产地构造。 */
+  pointWalls?: ReadonlyMap<string, PointWall>;
+  /** 花洒冷热水口与 interface；壁龛南边只认冷热水口中点。 */
+  plumbing?: readonly ShowerNichePlumbingPoint[];
   /** 房间（中心点用于判定墙面朝向；顶板克隆不依赖本项）。 */
   rooms?: readonly ResolvedRoom[];
 }): RenovationInspectionBuildResult {
@@ -232,8 +261,12 @@ export function buildRenovationInspectionOverlays(options: {
   const notes: string[] = [];
 
   for (const spec of specs) {
-    const target = options.elements.find((element) => element.id === spec.targetId
-      && element.type === spec.targetType);
+    // door_infill 的声明住在宿主墙洞口上：按洞口 id 找宿主墙，找不到同样进 missing。
+    const target = spec.targetType === 'door_infill'
+      ? options.elements.find((element): element is Extract<SceneElement, { type: 'wall' }> => element.type === 'wall'
+        && (element.openings ?? []).some((opening) => opening.id === spec.targetId))
+      : options.elements.find((element) => element.id === spec.targetId
+        && element.type === spec.targetType);
     if (!target) {
       missing.push(`${spec.id}: target ${spec.targetType} ${spec.targetId} not found`);
       continue;
@@ -246,6 +279,67 @@ export function buildRenovationInspectionOverlays(options: {
       continue;
     }
 
+    // 门洞回填：按声明自建「毛坯洞口 − 成品门框外沿切口」的幽灵体。
+    // 门头一块 + 锁侧一块，厚度取宿主墙；位置只认 wall-faces 的墙盒中心解算。
+    if (spec.targetType === 'door_infill') {
+      if (target.type !== 'wall') {
+        missing.push(`${spec.id}: host wall for opening ${spec.targetId} not found`);
+        continue;
+      }
+      const opening = (target.openings ?? []).find((candidate) => candidate.id === spec.targetId);
+      if (!opening) {
+        missing.push(`${spec.id}: opening ${spec.targetId} not found on host wall`);
+        continue;
+      }
+      const segments = wallSourceSegments(target);
+      const source = segments.find((candidate) => {
+        const dx = candidate.x2 - candidate.x1;
+        const dz = candidate.z2 - candidate.z1;
+        const len = Math.hypot(dx, dz) || 1;
+        return Math.abs((opening.x - candidate.x1) * dz - (opening.z - candidate.z1) * dx) < 0.01 * len;
+      }) ?? segments[0];
+      const cut = finishedDoorCut(source, opening);
+      const along = openingAlongWall(source, opening);
+      if (!cut || !along) {
+        missing.push(`${spec.id}: cannot resolve finished door cut on wall ${target.id}`);
+        continue;
+      }
+      const roughFrom = along.t - opening.width / 2;
+      const roughTo = along.t + opening.width / 2;
+      const bottom = opening.sill ?? 0;
+      const roughTop = bottom + opening.height;
+      const faces = wallFaces(target);
+      const shift = centerOffsetVector(target);
+      const wallRotation = Math.atan2(along.uz, along.ux);
+      let built = 0;
+      const addGhostBox = (from: number, to: number, low: number, high: number, part: 'header' | 'side') => {
+        const width = to - from;
+        const height = high - low;
+        if (width <= 1e-9 || height <= 1e-9) return;
+        const centerT = (from + to) / 2;
+        const mesh = makeGhostMesh(new THREE.BoxGeometry(width, height, faces.thickness), spec);
+        mesh.position.set(
+          source.x1 + along.ux * centerT + shift.x,
+          (low + high) / 2,
+          source.z1 + along.uz * centerT + shift.z,
+        );
+        mesh.rotation.y = wallRotation;
+        mesh.userData.infillPart = part;
+        options.root.add(mesh);
+        built++;
+      };
+      addGhostBox(roughFrom, roughTo, cut.top, roughTop, 'header');
+      if (cut.from - roughFrom > 1e-9) addGhostBox(roughFrom, cut.from, bottom, cut.top, 'side');
+      else if (roughTo - cut.to > 1e-9) addGhostBox(cut.to, roughTo, bottom, cut.top, 'side');
+      if (built === 0) {
+        missing.push(`${spec.id}: finished door cut leaves no infill region for ${spec.targetId}`);
+        continue;
+      }
+      // 一扇门的门头 + 锁侧回填是同一处改造，不按分块数计。
+      counts.modify++;
+      continue;
+    }
+
     // 包管盒：0.20×0.20 幽灵体，中心落在立管锚点上，底→顶按声明高度。
     if (target.type === 'pipe_box') {
       const riser = options.risers?.get(target.riser);
@@ -253,11 +347,70 @@ export function buildRenovationInspectionOverlays(options: {
         missing.push(`${spec.id}: no riser anchor ${target.riser} for pipe_box ${target.id} (pass plumbing drain_riser points)`);
         continue;
       }
+      const wallAnchored = target.niche !== undefined
+        || target.wall !== undefined || target.wall_side !== undefined || target.along_start !== undefined;
+      let center = riser;
+      let rotationY = 0;
+      if (wallAnchored) {
+        if (!options.pointWalls) {
+          missing.push(`${spec.id}: pipe_box ${target.id} 声明墙锚/niche，但缺少 pointWalls 解算上下文`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxWallGeometry(target, options.pointWalls);
+          if (!geometry) throw new Error(`包管 ${target.id}: niche 要求完整墙锚`);
+          center = geometry.center;
+          rotationY = geometry.rotationY;
+        } catch (error) {
+          missing.push(`${spec.id}: ${error instanceof Error ? error.message : String(error)}`);
+          continue;
+        }
+      }
       const height = target.top - target.bottom;
       const mesh = makeGhostMesh(new THREE.BoxGeometry(target.width, height, target.depth), spec);
-      mesh.position.set(riser.x, target.bottom + height / 2, riser.z);
+      mesh.position.set(center.x, target.bottom + height / 2, center.z);
+      mesh.rotation.y = rotationY;
       options.root.add(mesh);
       counts.modify++;
+
+      if (target.niche) {
+        const nicheSpec: RenovationInspectionSpec = {
+          ...spec,
+          id: `${target.id}:niche`,
+          targetType: 'pipe_box_niche',
+          targetId: `${target.id}:niche`,
+        };
+        if (!options.pointWalls || !options.plumbing) {
+          missing.push(`${nicheSpec.id}: 缺少 pointWalls 或花洒冷热水口，无法解算壁龛沿墙边`);
+          continue;
+        }
+        try {
+          const geometry = pipeBoxNicheGeometry(
+            target,
+            options.plumbing,
+            options.pointWalls,
+            options.elements.filter((candidate): candidate is MultiPanelSlidingDoorRunElement => candidate.type === 'multi_panel_sliding_door_run'),
+          );
+          const nicheMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.height, geometry.depth), nicheSpec);
+          nicheMesh.position.set(geometry.center.x, geometry.bottom + geometry.height / 2, geometry.center.z);
+          nicheMesh.rotation.y = geometry.rotationY;
+          nicheMesh.userData.hostObjectId = target.id;
+          options.root.add(nicheMesh);
+          counts.modify++;
+          // 两层壁龛加一块隔板幽灵板，让「两层」在检视层里读得出来；隔板厚是声明值，不 infer。
+          if (geometry.shelfThickness !== null) {
+            const shelfY = geometry.bottom + geometry.layerHeights[0] + geometry.shelfThickness / 2;
+            const shelfMesh = makeGhostMesh(new THREE.BoxGeometry(geometry.width, geometry.shelfThickness, geometry.depth), nicheSpec);
+            shelfMesh.name = `${nicheSpec.id}:shelf`;
+            shelfMesh.position.set(geometry.center.x, shelfY, geometry.center.z);
+            shelfMesh.rotation.y = geometry.rotationY;
+            shelfMesh.userData.hostObjectId = target.id;
+            options.root.add(shelfMesh);
+          }
+        } catch (error) {
+          missing.push(`${nicheSpec.id}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       continue;
     }
 
@@ -378,8 +531,9 @@ export function buildRenovationInspectionOverlays(options: {
     for (const source of sources) {
       options.root.add(makeInspectionMesh(source, spec));
     }
-    // 栏杆一处算 1 段（不按扶手段/竖杆数计，否则计数会被几十根竖杆撑爆）。
-    if (target.type === 'railing_run') {
+    // 栏杆、新砌墙都按一处活计 / 一面墙计 1，不按面板数计；门洞回填已在上方按门计 1。
+    // 找平与表面剥离仍沿用既有按源 mesh 计的口径。
+    if (target.type === 'railing_run' || target.type === 'wall') {
       counts[spec.action]++;
     } else {
       counts[spec.action] += sources.length;

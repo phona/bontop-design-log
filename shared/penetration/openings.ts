@@ -1,5 +1,6 @@
 import type { ResolvedWall } from '../../shared/types.js';
 import type { Aabb3, SpatialIssue } from '../spatial-validation.js';
+import { finishedDoorOpenings } from '../door-swing.js';
 import { wallFaces } from '../wall-faces.js';
 import type { BoxEntry } from './scene.js';
 
@@ -11,6 +12,7 @@ import type { BoxEntry } from './scene.js';
  * （`server/layout-resolver.ts` 的 resolveOpening），本模块不重新推导 offset。
  *
  * 只查门类开口（door / cased_opening / sliding_door）；窗洞不挡通行，不在本规则内。
+ * 已声明成品门的普通 door 按完成状态切口取清宽矩形；其余门类保持毛坯洞口口径。
  */
 
 const DOOR_OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'pocket_door']);
@@ -83,7 +85,7 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
   const issues: SpatialIssue[] = [];
   const rects: OpeningRect[] = [];
   for (const wall of input.walls) {
-    for (const opening of wall.openings ?? []) {
+    for (const opening of finishedDoorOpenings(wall)) {
       if (!DOOR_OPENING_TYPES.has(opening.type)) continue;
       rects.push(openingRect(wall, opening));
     }
@@ -97,7 +99,10 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
       // expanded rect 沿墙厚向外扩一个厚度，用于包容门套塞口；若家具已完全在墙盒外，
       // 它并不占用洞口清宽，不能仅因落入 expanded rect 就判挡门（2026-12-03 电器柜误报）。
       const furnitureN = projectBox(box, rect.normal);
-      if (furnitureN.max <= rect.wallMinN + EPS || furnitureN.min >= rect.wallMaxN - EPS) continue;
+      // 结构声明件（管井/新砌体）贴墙完成面时仍须守住洞口清宽：不能只因盒体在墙盒外
+      // 就忽略其向洞口内的水平侵入。普通家具保持既有「墙盒外不挡门」口径。
+      if (entry.collisionRole !== 'structural'
+        && (furnitureN.max <= rect.wallMinN + EPS || furnitureN.min >= rect.wallMaxN - EPS)) continue;
       const overlapX = Math.min(box.maxX, rect.maxX) - Math.max(box.minX, rect.minX);
       const overlapZ = Math.min(box.maxZ, rect.maxZ) - Math.max(box.minZ, rect.minZ);
       if (overlapX <= EPS || overlapZ <= EPS) continue;

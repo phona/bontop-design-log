@@ -16,11 +16,14 @@
  *   face:* 下模型线就在那一面上，墙盒整体落到线内侧。两面完成面 = 模型线沿该轴 ± faceDistance
  *   （朝 east/south 面取 +，朝 west/north 面取 −）；墙带画在两面之间。缺声明不兜底，
  *   wallFaces / faceDistance 直接抛错（与 3D、DXF 同一 fail-closed）。旧全局常量 WALL_THICKNESS 已废。
- * - suppressed 墙不画成实墙：按 suppressed.replacement 对应的围护元素画——curtain_run 玻璃符号
- *   （两细线 + 中线），railing_run 栏杆线。replacement 找不到即 errors（fail-closed）。
+ * - suppressed 墙不画成实墙：按 suppressed.replacement 对应的围护元素画——curtain_run 玻璃带
+ *   （按宿主墙声明 thickness 画双面线 + 中线；parts 逐段带厚度），railing_run 栏杆线。
+ *   replacement 找不到即 errors（fail-closed）。
  * - 洞口：门画门扇 + 开启弧线（开向 / 铰链走 shared/door-swing.ts 的 doorLeaf，与 3D 渲染同一函数），
  *   窗画三线符号，推拉门画推拉符号；洞口处墙体线断开。
  *   cased_opening（垭口）只断墙、不画符号。拆除墙的洞口随墙作废。
+ *   成品门另在 door 层画门框外沿，在 wall-infill 层画毛坯洞口 − 成品切口的侧边/门头回填；
+ *   墙带缺口与尺寸链仍按毛坯洞口，不回写完成切口。
  * - 房间：名 + 净面积（layout-resolver 的 room.area，一位小数，不自己算），标在房间中心。
  * - 尺寸：外围两道总尺寸链（上下、左右各一）；分段按墙 / 洞口的位置；线放图外 600 / 1200。
  *   每个房间内部标净宽、净深（墙完成面之间，mm；离墙 ≥ 150）。分段之和 == 总长是结构不变量。
@@ -33,21 +36,24 @@
 
 import type { RoomLayout, SceneElement, WallSide } from '../types.js';
 import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
+import { multiPanelSlidingDoorGeometry } from '../render/MultiPanelSlidingDoorGeometry.js';
 import { centerlineSamples } from '../arc-polyline.js';
-import { wallSolidPieces } from '../wall-segments.js';
-import { doorLeaf, openingEnds } from '../door-swing.js';
+import { wallSolidPieces, wallSourceSegments } from '../wall-segments.js';
+import { doorLeaf, doorLeafSize, finishedDoorOpenings, openingEnds, openingSourceSegment } from '../door-swing.js';
+import { layoutDoorAnnotations, type DoorAnnotationSpec } from '../door-annotations.js';
 import { toDxf } from '../dxf/project-dxf.js';
 import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis, type LineDatum, type WallFaceInput } from '../wall-faces.js';
 
 // --- 中间结构（图元）---
 
 export type PlanLayer =
-  | 'wall' | 'wall-new' | 'wall-demolish'
+  | 'wall' | 'wall-new' | 'wall-demolish' | 'wall-infill'
   | 'glass' | 'railing'
   | 'door' | 'window' | 'sliding'
   | 'room' | 'dim' | 'text' | 'symbol';
 
-export interface PlanLine { kind: 'line'; layer: PlanLayer; x1: number; y1: number; x2: number; y2: number }
+/** 图纸线（图纸 mm，y 向上）。solid = 按实线出图、覆盖图层虚线：成品门引线用（DXF 里同一条线是显式 CONTINUOUS）。 */
+export interface PlanLine { kind: 'line'; layer: PlanLayer; x1: number; y1: number; x2: number; y2: number; solid?: boolean }
 /** 圆弧（图纸 mm，y 向上）。startDeg/endDeg 为图纸平面角（自 +x 起逆时针，度）。 */
 export interface PlanArc { kind: 'arc'; layer: PlanLayer; cx: number; cy: number; r: number; startDeg: number; endDeg: number }
 /** 轴对齐矩形（图纸 mm，y 向上；x/y 为左下角）。 */
@@ -115,10 +121,15 @@ export interface PlanOpeningInput {
   type: string;
   x: number; z: number;
   width: number; height: number;
+  /** 洞底标高（米）；门头回填按 (sill + height) 与完成切口顶标高求差。 */
+  sill?: number;
   swing?: 'inward' | 'outward';
   hinge?: 'start' | 'end';
   /** 洞口归属房间（layout-resolver 透传 openings[].room）——门扇「内」侧的唯一来源，与 3D 同口径。 */
   room?: string;
+  /** 成品门扇宽 / 高（缺省 = 毛坯洞口）：门扇线与开启弧按成品门宽画，与 3D 门板同一组数（shared/door-swing.ts）。 */
+  door_leaf_width?: number;
+  door_leaf_height?: number;
 }
 
 export interface FloorPlanInput {
@@ -150,6 +161,8 @@ const TEXT_ROOM = 150;
 const TEXT_DIM = 88;
 const TEXT_TITLE = 420;
 const TEXT_LEGEND = 120;
+/** 成品门回填标注字高（mm）。 */
+const TEXT_INFILL = 80;
 /** 外围尺寸链两道：图外 600 与 1200。 */
 const DIM_OFFSET_OUTER = 600;
 const DIM_OFFSET_TOTAL = 1200;
@@ -171,12 +184,11 @@ export const DIM_LABEL_GAP = 60;
 /** 图框留白（含尺寸链、图名、图例、指北针的空间）。 */
 const SHEET_MARGIN = 1800;
 /**
- * 围护 / 推拉门**符号**的线宽（图纸 mm）：玻璃符号两条细线的半距、推拉门两扇错开的半距。
- * 这是图面画法，不是几何量——curtain_run / railing_run / sliding_door_run 是围护元素，不是墙，
- * 阶段 1 的墙厚声明（thickness / line_datum）不覆盖它们，所以**不走 wallFaces**；数值沿用
- * 旧全局墙厚半值 60（2026-11-29 变基时逐值保留，图面不变）。墙（wall / wall_run）的厚度一律按墙解算。
+ * 围护符号的默认半距（图纸 mm）：无宿主墙的抽象 curtain_run 夹具沿用 120mm 玻璃带，
+ * 推拉门两扇错开也沿用 60mm。真实 config 的幕墙带厚度由 mergeSceneElements 从宿主墙
+ * thickness 透传，emitEnvelope 按声明值画；该常量不用于现有项目幕墙。
  */
-const SYMBOL_HALF_MM = 60;
+const FALLBACK_GLASS_SYMBOL_HALF_MM = 60;
 
 const n = (v: number): number => Math.round(v * 1000) / 1000;
 const same = (a: number, b: number): boolean => Math.abs(a - b) < 0.5;
@@ -235,19 +247,21 @@ function offsetPolyline(out: PlanPrimitive[], layer: PlanLayer, pts: Array<[numb
   }
 }
 
-/** 围护符号：玻璃（两细线 + 中线）/ 栏杆（单线 + 短竖线）。 */
+/** 围护符号：玻璃（按宿主声明厚度画双线 + 中线）/ 栏杆（单线 + 短竖线）。 */
 function emitEnvelope(out: PlanPrimitive[], element: Extract<SceneElement, { type: 'curtain_run' | 'railing_run' }>): void {
   const closed = element.type === 'curtain_run' ? (element.closed ?? false) : false;
-  const chains: Array<Array<[number, number]>> = [];
+  const fallbackThickness = FALLBACK_GLASS_SYMBOL_HALF_MM * 2 / 1000;
+  const chains: Array<{ pts: Array<[number, number]>; half: number }> = [];
   if (element.type === 'curtain_run' && element.parts?.length) {
-    for (const part of element.parts) chains.push(paperPoints(part.points, false));
+    for (const part of element.parts) {
+      chains.push({ pts: paperPoints(part.points, false), half: (part.thickness ?? element.thickness ?? fallbackThickness) * 500 });
+    }
   } else {
-    chains.push(paperPoints(element.points, closed));
+    chains.push({ pts: paperPoints(element.points, closed), half: (element.type === 'curtain_run' ? (element.thickness ?? fallbackThickness) : fallbackThickness) * 500 });
   }
-  for (const pts of chains) {
+  for (const { pts, half } of chains) {
     if (pts.length < 2) continue;
     if (element.type === 'curtain_run') {
-      const half = SYMBOL_HALF_MM;
       offsetPolyline(out, 'glass', pts, half);
       offsetPolyline(out, 'glass', pts, -half);
       // 中线：折线各段依次相连。
@@ -290,6 +304,7 @@ function emitOpeningSymbol(
   roomById: ReadonlyMap<string, RoomLayout>,
   singlePocketIds: ReadonlySet<string>,
   warnings: string[],
+  annotations: DoorAnnotationSpec[],
   errors: string[],
 ): void {
   if (opening.type === 'pocket_door' && singlePocketIds.has(opening.id)) return; // 单扇口袋门由 overlay 几何统一绘制
@@ -327,8 +342,8 @@ function emitOpeningSymbol(
     return;
   }
 
-  // 门：铰链点与门扇方向走 shared/door-swing.ts 的 doorLeaf——与 3D 渲染（SceneBuilder 门板）同一个
-  // 函数、同一公式：inward 朝 opening.room 房心一侧，hinge: start|end = 墙 from / to 端。不再在本地猜。
+  // 门：铰链点、门扇方向、关闭方向与门扇宽（成品门宽）走 shared/door-swing.ts 的 doorLeaf——与 3D 渲染
+  //（SceneBuilder 门板 / 门框）同一组数：inward 朝 opening.room 房心一侧，hinge: start|end = 墙 from / to 端。不再在本地猜。
   if (opening.hinge === undefined) warnings.push(`洞口 ${opening.id}: 未声明 hinge，门扇按墙 from 端起画`);
   const leaf = doorLeaf(wall, opening, [...roomById.values()]);
   if (!leaf) {
@@ -339,8 +354,9 @@ function emitOpeningSymbol(
   // 图纸方向：local (x,z) → 图纸 (x,−z)。
   const tip: [number, number] = [hx + leaf.dir.x * leaf.width * 1000, hy - leaf.dir.z * leaf.width * 1000];
   out.push({ kind: 'line', layer: 'door', x1: n(hx), y1: n(hy), x2: n(tip[0]), y2: n(tip[1]) });
-  // 开启弧线：从门扇尖端扫到锁端（洞口另一端），取不超过 180° 的那段。
-  const latch: [number, number] = leaf.hingeAtEnd ? [ax, ay] : [bx, by];
+  // 开启弧线：从门扇尖端扫到锁边（门扇关闭时的另一端，即门框锁侧框处；有侧边回填时在毛坯洞口边之内），
+  // 取不超过 180° 的那段。
+  const latch: [number, number] = [hx + leaf.closedDir.x * leaf.width * 1000, hy - leaf.closedDir.z * leaf.width * 1000];
   const leafAngle = Math.atan2(tip[1] - hy, tip[0] - hx);
   const latchAngle = Math.atan2(latch[1] - hy, latch[0] - hx);
   const start = (leafAngle * 180) / Math.PI;
@@ -348,6 +364,118 @@ function emitOpeningSymbol(
   while (delta > 180) delta -= 360;
   while (delta < -180) delta += 360;
   out.push({ kind: 'arc', layer: 'door', cx: n(hx), cy: n(hy), r: n(leaf.width * 1000), startDeg: n(start), endDeg: n(start + delta) });
+  if (opening.door_leaf_width !== undefined || opening.door_leaf_height !== undefined) {
+    emitFinishedDoorFrameAndInfill(out, wall, opening, leaf, annotations, errors);
+  }
+}
+
+/** 轴对齐墙回填用 PlanRect；斜墙回填用四条 LINE，保持矩形语义而不 invent 外接矩形。 */
+function emitPlanRectFromLocal(out: PlanPrimitive[], corners: Array<{ x: number; z: number }>): void {
+  const paper = corners.map((point) => toDxf(point.x, point.z));
+  const axisAligned = paper.every(([x1, y1], i) => {
+    const [x2, y2] = paper[(i + 1) % paper.length]!;
+    return Math.abs(x2 - x1) < 1e-6 || Math.abs(y2 - y1) < 1e-6;
+  });
+  if (axisAligned) {
+    const xs = paper.map(([x]) => x);
+    const ys = paper.map(([, y]) => y);
+    out.push({
+      kind: 'rect', layer: 'wall-infill',
+      x: n(Math.min(...xs)), y: n(Math.min(...ys)),
+      w: n(Math.max(...xs) - Math.min(...xs)), h: n(Math.max(...ys) - Math.min(...ys)),
+    });
+    return;
+  }
+  for (let i = 0; i < paper.length; i += 1) {
+    const [x1, y1] = paper[i]!;
+    const [x2, y2] = paper[(i + 1) % paper.length]!;
+    out.push({ kind: 'line', layer: 'wall-infill', x1: n(x1), y1: n(y1), x2: n(x2), y2: n(y2) });
+  }
+}
+
+/**
+ * 成品门框外沿与门洞回填（完成状态标注层）。墙体缺口与尺寸链仍按毛坯洞口；这里只新增
+ * door 层两条框外沿短线与 wall-infill 层回填矩形/文字。切口只认 finishedDoorOpenings。
+ */
+function emitFinishedDoorFrameAndInfill(
+  out: PlanPrimitive[],
+  wall: PlanWallInput,
+  opening: PlanOpeningInput,
+  leaf: NonNullable<ReturnType<typeof doorLeaf>>,
+  annotations: DoorAnnotationSpec[],
+  errors: string[],
+): void {
+  const source = openingSourceSegment(wall, opening);
+  const finished = finishedDoorOpenings(wall).find((candidate) => candidate.id === opening.id);
+  const roughEnds = openingEnds(source, opening);
+  const finishedEnds = finished ? openingEnds(source, finished) : null;
+  if (!finished || !roughEnds || !finishedEnds) {
+    errors.push(`洞口 ${opening.id}: 成品门框外沿 / 回填无法解算（宿主墙 ${wall.id ?? '(无 id)'} 零长度或源段缺失）`);
+    return;
+  }
+  const half = wallFaces(wall).thickness / 2;
+  const shift = centerOffsetVector(wall);
+  const normal = { x: -finishedEnds.uz, z: finishedEnds.ux };
+  const pointAt = (point: { x: number; z: number }, side: 1 | -1): { x: number; z: number } => ({
+    x: point.x + shift.x + normal.x * half * side,
+    z: point.z + shift.z + normal.z * half * side,
+  });
+
+  // 门框外沿：成品切口两端各一条跨墙厚短线（door 层）。
+  for (const end of [finishedEnds.a, finishedEnds.b]) {
+    const a = pointAt(end, 1);
+    const b = pointAt(end, -1);
+    const [ax, ay] = toDxf(a.x, a.z);
+    const [bx, by] = toDxf(b.x, b.z);
+    out.push({ kind: 'line', layer: 'door', x1: n(ax), y1: n(ay), x2: n(bx), y2: n(by) });
+  }
+
+  // 侧边回填：毛坯边到成品切口边之间每一段有宽度的区间。
+  const sideWidths: number[] = [];
+  for (const [a, b] of [[roughEnds.a, finishedEnds.a], [finishedEnds.b, roughEnds.b]] as const) {
+    const width = Math.hypot(b.x - a.x, b.z - a.z);
+    if (width <= 1e-6) continue;
+    sideWidths.push(width);
+    emitPlanRectFromLocal(out, [pointAt(a, 1), pointAt(b, 1), pointAt(b, -1), pointAt(a, -1)]);
+  }
+
+  // 门头回填：平面投影 = 成品切口范围 × 墙厚；顶标高相等时不画。
+  const roughTop = (opening.sill ?? 0) + opening.height;
+  const finishedTop = (finished.sill ?? 0) + finished.height;
+  const headerHeight = roughTop - finishedTop;
+  if (headerHeight > 1e-6) {
+    emitPlanRectFromLocal(out, [pointAt(finishedEnds.a, 1), pointAt(finishedEnds.b, 1), pointAt(finishedEnds.b, -1), pointAt(finishedEnds.a, -1)]);
+  }
+
+  const axis = wallSegmentAxis(source);
+  if (axis === null) {
+    errors.push(`洞口 ${opening.id}: 宿主墙 ${wall.id ?? '(无 id)'} 为斜墙，成品门标注的横/竖对齐规则无法解算`);
+    return;
+  }
+  const outsideLocal = { x: -leaf.dir.x, z: -leaf.dir.z };
+  const outsideSide = outsideLocal.x * normal.x + outsideLocal.z * normal.z >= 0 ? 1 : -1;
+  const midLocal = { x: (finishedEnds.a.x + finishedEnds.b.x) / 2, z: (finishedEnds.a.z + finishedEnds.b.z) / 2 };
+  const faceLocal = {
+    x: midLocal.x + shift.x + normal.x * half * outsideSide,
+    z: midLocal.z + shift.z + normal.z * half * outsideSide,
+  };
+  const mid = toDxf(midLocal.x, midLocal.z);
+  const face = toDxf(faceLocal.x, faceLocal.z);
+  const size = doorLeafSize(opening);
+  const line1 = `${opening.id} 成品门 ${Math.round(size.width * 1000)}×${Math.round(size.height * 1000)}`;
+  const infillParts: string[] = [];
+  if (headerHeight > 1e-6) infillParts.push(`门头回填 H${Math.round(headerHeight * 1000)}`);
+  if (sideWidths.length > 0) infillParts.push(`侧边回填 ${sideWidths.map((width) => `W${Math.round(width * 1000)}`).join(' / ')}`);
+  annotations.push({
+    id: opening.id,
+    line1,
+    line2: infillParts.length > 0 ? infillParts.join('｜') : undefined,
+    axis,
+    mid: { x: mid[0], y: mid[1] },
+    face: { x: face[0], y: face[1] },
+    outside: { x: outsideLocal.x, y: -outsideLocal.z },
+    fontHeight: TEXT_INFILL,
+  });
 }
 
 /**
@@ -488,6 +616,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
   const errors: string[] = [];
   const roomById = new Map(input.rooms.map((room) => [room.id, room]));
   const singlePocketIds = new Set(input.sceneElements.filter((el) => el.type === 'single_pocket_door_run').map((el) => el.opening_id));
+  const multiPanelSlidingDoorGeometryById = new Map<string, ReturnType<typeof multiPanelSlidingDoorGeometry>>();
 
   // --- suppressed 墙 → 围护符号（按 replacement 去重，只画一次）---
   const envelopeById = new Map<string, Extract<SceneElement, { type: 'curtain_run' | 'railing_run' }>>();
@@ -510,6 +639,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
   }
 
   // --- 实体墙（双线 + 填充；suppressed 不画实墙）---
+  const doorAnnotations: DoorAnnotationSpec[] = [];
   for (const wall of input.walls) {
     if (wall.suppressed) continue;
     const id = wall.id ?? '(无 id)';
@@ -520,16 +650,36 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
       emitWallBand(out, layer, wall, piece);
       drew = true;
     }
-    if (!drew) errors.push(`墙 ${id}: 无可画的墙段（零长度且无 segments）`);
+    if (!drew) {
+      const hasWallLength = wallSourceSegments(wall).some((segment) => Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1) >= 1e-6);
+      if (!hasWallLength) {
+        errors.push(`墙 ${id}: 无可画的墙段（零长度且无 segments）`);
+      } else {
+        const openingIds = (wall.openings ?? []).map((opening) => opening.id).join(', ') || '(无)';
+        warnings.push(`墙 ${id}: 实体墙段被洞口 ${openingIds} 完全占用，无实体墙段可画；洞口符号照画`);
+      }
+    }
     if (!wall.demolish) {
       for (const opening of wall.openings ?? []) {
         if (!openingEnds(wall, opening)) {
           errors.push(`洞口 ${opening.id}: 墙 ${id} 零长度，洞口端点无法解算`);
           continue;
         }
-        emitOpeningSymbol(out, wall, opening, roomById, singlePocketIds, warnings, errors);
+        emitOpeningSymbol(out, wall, opening, roomById, singlePocketIds, warnings, doorAnnotations, errors);
       }
     }
+  }
+  const annotationLayout = layoutDoorAnnotations(doorAnnotations);
+  errors.push(...annotationLayout.errors);
+  // boxes[0] 是靠墙的一行，不一定是「成品门」那一行（墙北侧的标注朝上堆叠）：文字按 texts 同序取。
+  for (const { spec, boxes, texts, leader } of annotationLayout.placements) {
+    const first = boxes[0]!;
+    out.push({ kind: 'text', layer: texts[0] === spec.line1 ? 'door' : 'wall-infill', text: texts[0]!, x: n((first.minX + first.maxX) / 2), y: n(first.minY), size: spec.fontHeight, anchor: 'middle' });
+    if (boxes.length > 1) {
+      const second = boxes[1]!;
+      out.push({ kind: 'text', layer: texts[1] === spec.line1 ? 'door' : 'wall-infill', text: texts[1]!, x: n((second.minX + second.maxX) / 2), y: n(second.minY), size: spec.fontHeight, anchor: 'middle' });
+    }
+    out.push({ kind: 'line', layer: 'wall-infill', solid: true, x1: n(leader[0]), y1: n(leader[1]), x2: n(leader[2]), y2: n(leader[3]) });
   }
 
   // --- wall_run（实体折线墙，如 vanity_screen_halfwall 半墙）：DXF 画进 A-WALL（project-dxf emitWalls），
@@ -548,6 +698,39 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
 
   // --- 推拉门 / 单扇口袋门（overlay 元素，不在墙的 openings 里）---
   for (const el of input.sceneElements) {
+    if (el.type === 'multi_panel_sliding_door_run') {
+      try {
+        const geometry = multiPanelSlidingDoorGeometry(el, input.walls.flatMap((wall) => wall.id ? [{ ...wall, id: wall.id }] : []));
+        multiPanelSlidingDoorGeometryById.set(el.id, geometry);
+        const line = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+          const [x1, y1] = toDxf(a.x, a.z);
+          const [x2, y2] = toDxf(b.x, b.z);
+          out.push({ kind: 'line', layer: 'sliding', x1: n(x1), y1: n(y1), x2: n(x2), y2: n(y2) });
+        };
+        for (const panel of geometry.panels) {
+          line(
+            { x: geometry.start.x + geometry.ux * panel.from + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.from + geometry.normal.z * panel.normalOffset },
+            { x: geometry.start.x + geometry.ux * panel.to + geometry.normal.x * panel.normalOffset, z: geometry.start.z + geometry.uz * panel.to + geometry.normal.z * panel.normalOffset },
+          );
+        }
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end);
+        line(geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end);
+        line(geometry.frameBand.wetEdge.start, geometry.frameBand.dryEdge.start);
+        line(geometry.frameBand.wetEdge.end, geometry.frameBand.dryEdge.end);
+        if (el.open) {
+          line({ x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.minZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.maxX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.maxZ });
+          line({ x: geometry.stack.minX, z: geometry.stack.maxZ }, { x: geometry.stack.minX, z: geometry.stack.minZ });
+        }
+        const [labelX, labelY] = toDxf(geometry.track.center.x, geometry.track.center.z);
+        const stackLabel = { east: '东叠', west: '西叠', north: '北叠', south: '南叠' }[el.stack_side];
+        out.push({ kind: 'text', layer: 'sliding', text: `三联动 ${el.open ? '开' : '关'} ${stackLabel}`, x: n(labelX), y: n(labelY + TEXT_LEGEND), size: TEXT_LEGEND, anchor: 'middle' });
+      } catch (error) {
+        errors.push(`多联动推拉门 ${el.id}: ${(error as Error).message}`);
+      }
+      continue;
+    }
     if (el.type === 'single_pocket_door_run') {
       const geometry = singlePocketDoorGeometry(el);
       if (!geometry) {
@@ -569,7 +752,7 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
       continue;
     }
     if (el.type !== 'sliding_door_run') continue;
-    const runHalf = SYMBOL_HALF_MM;
+    const runHalf = FALLBACK_GLASS_SYMBOL_HALF_MM;
     const pts = paperPoints(el.points, false);
     if (pts.length < 2) {
       errors.push(`推拉门 ${el.id}: points 不足两点`);
@@ -642,6 +825,17 @@ export function buildFloorPlan(input: FloorPlanInput): FloorPlanResult {
     }
   }
   for (const el of input.sceneElements) {
+    if (el.type === 'multi_panel_sliding_door_run') {
+      const geometry = multiPanelSlidingDoorGeometryById.get(el.id);
+      if (!geometry) continue;
+      for (const point of [geometry.frameBand.wetEdge.start, geometry.frameBand.wetEdge.end, geometry.frameBand.dryEdge.start, geometry.frameBand.dryEdge.end]) {
+        const [x, y] = toDxf(point.x, point.z); xs.push(x); ys.push(y);
+      }
+      for (const point of [{ x: geometry.stack.minX, z: geometry.stack.minZ }, { x: geometry.stack.maxX, z: geometry.stack.maxZ }]) {
+        const [x, y] = toDxf(point.x, point.z); xs.push(x); ys.push(y);
+      }
+      continue;
+    }
     if (el.type === 'curtain_run' || el.type === 'railing_run' || el.type === 'sliding_door_run' || el.type === 'wall_run') {
       // 围护 / 半墙折线：只用声明端点，不用采样点。
       for (const pt of el.points) { const [x, y] = toDxf(pt.x, pt.z); xs.push(x); ys.push(y); }
@@ -788,6 +982,10 @@ function sheetElements(bounds: { minX: number; minY: number; maxX: number; maxY:
     out.push({ kind: 'line', layer: 'wall-demolish', x1: n(lx), y1: n(ly + 60), x2: n(lx + 500), y2: n(ly + 60) });
     out.push({ kind: 'line', layer: 'wall-demolish', x1: n(lx), y1: n(ly - 60), x2: n(lx + 500), y2: n(ly - 60) });
   });
+  item('门洞回填（虚线）', () => {
+    out.push({ kind: 'line', layer: 'wall-infill', x1: n(lx), y1: n(ly + 60), x2: n(lx + 500), y2: n(ly + 60) });
+    out.push({ kind: 'line', layer: 'wall-infill', x1: n(lx), y1: n(ly - 60), x2: n(lx + 500), y2: n(ly - 60) });
+  });
   item('玻璃', () => {
     out.push({ kind: 'line', layer: 'glass', x1: n(lx), y1: n(ly + 60), x2: n(lx + 500), y2: n(ly + 60) });
     out.push({ kind: 'line', layer: 'glass', x1: n(lx), y1: n(ly), x2: n(lx + 500), y2: n(ly) });
@@ -809,6 +1007,7 @@ const LAYER_STYLE: Record<PlanLayer, { stroke: string; width: number; dash?: str
   'wall': { stroke: '#222', width: 25, fill: '#d9d9d9' },
   'wall-new': { stroke: '#222', width: 25, fill: '#eef3fa' },
   'wall-demolish': { stroke: '#555', width: 25, dash: '120,80', fill: 'none' },
+  'wall-infill': { stroke: '#e67e22', width: 18, dash: '120,80' },
   'glass': { stroke: '#1f6fb8', width: 18 },
   'railing': { stroke: '#444', width: 18 },
   'door': { stroke: '#222', width: 20 },
@@ -826,8 +1025,10 @@ function esc(v: string): string {
 
 /**
  * SVG 写入（中间结构 → 字符串）。文字保持为文字（<text>），中文直接可读。
- * viewBox 单位 = mm（按图纸单位打印即 1:1；页面尺寸按内容自适应）。图元坐标是图纸坐标（y 向上为北）；SVG y 向下，
- * 这里只做一次 `svg_y = -paper_y` 翻面（group transform），不做任何坐标换算。
+ * viewBox 单位 = mm；根 width / height 默认用无单位 user unit（1 user unit = 1 CSS px = 1 mm），
+ * 使 rsvg-convert 默认输出 1 px/mm，避免按 96dpi 把约 20m 的图放大到超过 32767px；
+ * @media print 再恢复 mm 物理尺寸，保留「1:1（按图纸单位打印）」。
+ * 图元坐标是图纸坐标（y 向上为北）；SVG y 向下，这里只做一次 `svg_y = -paper_y` 翻面（group transform），不做任何坐标换算。
  */
 export function toSvg(result: FloorPlanResult, options: { title?: string } = {}): string {
   const title = options.title ?? '平面布置图';
@@ -851,12 +1052,13 @@ export function toSvg(result: FloorPlanResult, options: { title?: string } = {})
   const height = n(maxY - minY);
   const parts: string[] = [];
   parts.push(`<?xml version="1.0" encoding="UTF-8"?>`);
-  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="${n(minX)} ${n(-maxY)} ${width} ${height}">`);
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${n(minX)} ${n(-maxY)} ${width} ${height}">`);
+  parts.push(`<style>@media print { :root { width: ${width}mm; height: ${height}mm; } }</style>`);
   parts.push(`<title>${esc(title)}</title>`);
   parts.push(`<rect x="${n(minX)}" y="${n(-maxY)}" width="${width}" height="${height}" fill="#ffffff" stroke="none"/>`);
   parts.push(`<g id="plan" transform="scale(1,-1)" font-family="Noto Sans CJK SC, Source Han Sans SC, WenQuanYi Micro Hei, PingFang SC, Microsoft YaHei, sans-serif">`);
   // 按图层顺序输出：填充先、线后、文字最后（文字不压线）。
-  const order: PlanLayer[] = ['wall', 'wall-new', 'wall-demolish', 'glass', 'railing', 'window', 'sliding', 'door', 'dim', 'symbol', 'room', 'text'];
+  const order: PlanLayer[] = ['wall', 'wall-new', 'wall-demolish', 'wall-infill', 'glass', 'railing', 'window', 'sliding', 'door', 'dim', 'symbol', 'room', 'text'];
   const byLayer = (layer: PlanLayer): PlanPrimitive[] => primitives.filter((p) => p.layer === layer);
   for (const layer of order) {
     const style = LAYER_STYLE[layer];
@@ -867,9 +1069,19 @@ export function toSvg(result: FloorPlanResult, options: { title?: string } = {})
         parts.push(`  <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${style.fill}" stroke="none"/>`);
       }
     }
+    // 无填充、带虚线的图层（wall-infill 回填矩形）：rect 画成虚线轮廓。此前 rect 只在有 fill 时出图，
+    // 回填矩形整层被静默丢掉、图上只剩橙色文字（2026-12-07 看图验收发现；测试只数了图元不看 SVG）。
+    if (style.dash) {
+      for (const p of byLayer(layer)) {
+        if (p.kind === 'rect') {
+          parts.push(`  <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="none" stroke="${style.stroke}" stroke-width="${style.width}"${dash}/>`);
+        }
+      }
+    }
     for (const p of byLayer(layer)) {
       if (p.kind === 'line') {
-        parts.push(`  <line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${style.stroke}" stroke-width="${style.width}"${dash} fill="none" stroke-linecap="butt"/>`);
+        // 引线按实线：图层虚线会把 120..300mm 的引线断成一两段，看着像文字前多出的一道短横、连不到门洞（2026-12-07 二次看图）。
+        parts.push(`  <line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${style.stroke}" stroke-width="${style.width}"${p.solid ? '' : dash} fill="none" stroke-linecap="butt"/>`);
       } else if (p.kind === 'arc') {
         // 图纸坐标 y 向上，角度逆时针；SVG y 向下后顺逆互换——弧在 scale(1,-1) 组内按图纸角直接画，
         // 端点按图纸角算，sweep 取 delta 的符号（组内 y 翻转已由 transform 吸收）。

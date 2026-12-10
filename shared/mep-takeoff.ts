@@ -112,6 +112,10 @@ export interface MepTakeoffInput {
    * verify:mep-takeoff / cost-summary）必须传；缺省只留给手搭输入的单元测试（旧口径：数组长度）。
    */
   penetrationWalls?: readonly PenetrationWallShape[];
+  /** 湿区给排水世界标高；生产调用方必须从同一 PlumbingHeightResolution 传入。 */
+  plumbingHeights?: ReadonlyMap<string, number>;
+  /** 显式实体拆改孔数；由 MEP coordination 的 alteration_penetrations 长度传入。 */
+  alterationPenetrations?: number;
 }
 
 export interface WireBucket {
@@ -164,7 +168,7 @@ export interface MepTakeoff {
   };
   /** 主干（端点不归属任何回路的 physical route 段）长度；线径未裁定前单独显形。 */
   trunkConduitM: number;
-  /** 不归属任何回路的控制/信号管长（开关控制线走 controls 绑定后仍剩的，如空调线控器）。 */
+  /** 不归属任何回路的控制/信号管长（开关控制线走 controls 绑定后仍剩的，如空调/浴霸线控器）。 */
   controlConduitM: number;
   wire: { bySize: WireBucket[]; totalWireM: number; dualControlExtraM: number; lossApplied: number };
   cable: { cat6M: number; extraCoresApplied: Record<string, number> };
@@ -186,6 +190,8 @@ export interface MepTakeoff {
     panelModules: number;
     breakers: { total: number; withRcd: number; mcbOnly: number };
     penetrations: number;
+    /** 显式登记的实体拆改孔数（按孔位 ID 唯一计，不与路线声明数混用）。 */
+    alterationPenetrations: number;
     declared: Record<string, { count: number; basis: string }>;
   };
   coverage: {
@@ -961,9 +967,12 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   const elecById = new Map(electrical.map((point) => [point.id, point]));
   const plumbById = new Map(plumbing.map((point) => [point.id, point]));
   const circuitById = new Map(circuits.map((circuit) => [circuit.id, circuit]));
-  // 点位安装高度（竖向下引段用）：只收显式声明了 height 的点
+  // 点位安装高度（竖向下引段用）：湿区成员取台阶完成面派生值，其余保持声明 height。
   const pointHeights = new Map<string, { height?: number }>();
-  for (const point of [...electrical, ...plumbing]) if (point.height !== undefined) pointHeights.set(point.id, { height: point.height });
+  for (const point of [...electrical, ...plumbing]) {
+    const height = input.plumbingHeights?.get(point.id) ?? point.height;
+    if (height !== undefined) pointHeights.set(point.id, { height });
+  }
 
   // 终端下引是否计长（DEC-2026-10-23-R01）：只在此读一次 rules.include_terminal_drop。
   // 下引长度唯一入口 countedDropM 与回路计价基数的 span 门都用它；各处不许再写
@@ -1094,8 +1103,8 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
   const requirementRoutes: MepTakeoff['requirementRoutes'] = [];
   const drawnPointIds = new Set<string>();
 
-  /** 把一段 physical route 的长度记到某个回路上；weak 层记 Cat6。 */
-  const attribute = (route: MepRoute, length: number, endpoints: Array<string | { x: number; z: number }>): void => {
+  /** 把一段 physical route 的长度记到某个回路上；weak 层记 Cat6。返回 true 表示线控器信号管，不进强电材料层长。 */
+  const attribute = (route: MepRoute, length: number, endpoints: Array<string | { x: number; z: number }>): boolean => {
     const ids = endpoints.filter((value): value is string => typeof value === 'string');
     if (route.layer === 'weak_power') {
       cat6M += length;
@@ -1104,20 +1113,23 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
         const point = elecById.get(id);
         if (validFinite(extra) && extra > 0 && point?.type === 'network') cat6Extra[id] = (cat6Extra[id] ?? 0) + length * extra;
       }
-      return;
+      return false;
     }
-    if (route.layer !== 'strong_power') return;
+    if (route.layer !== 'strong_power') return false;
+    // 2026-12-06 浴霸线控面板（复用 ac_controller）的信号管从设备电源点出发，另一端是回路上的点；
+    // 原先没有这类路线（6 个空调线控器未画线），对既有量无影响。只要一端是线控器就先按信号管计，
+    // 不能再让回路端点把它算进强电管长/导线。
+    if (ids.some((id) => elecById.get(id)?.type === 'ac_controller')) {
+      controlConduitM += length;
+      return true;
+    }
     const circuitId = ids.map((id) => pointCircuit.get(id)).find((value): value is string => Boolean(value));
     if (circuitId) {
       circuitConduit.set(circuitId, (circuitConduit.get(circuitId) ?? 0) + length);
-      return;
-    }
-    const hasSignalOnly = ids.every((id) => elecById.get(id)?.type === 'ac_controller');
-    if (hasSignalOnly && ids.length > 0) {
-      controlConduitM += length;
-      return;
+      return false;
     }
     trunkConduitM += length;
+    return false;
   };
 
   for (const route of routes) {
@@ -1143,7 +1155,6 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
     }
     penetrations += countRoutePenetrations(route, resolved.points, penetrationWallById, unresolved);
     const drawnLength = routeLength(route, resolved.points);
-    drawnMWithoutDrop += drawnLength;
     const points3d = resolved.points;
     // 与切分点收集共用 isTravelerRoute：到这里的路由本已通过主循环的层/解析/
     // physical/待激活四道 continue，故此判断恒真——写出来是为让两处过滤永远
@@ -1305,11 +1316,14 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
     if (endRoom) bumpRoom(endRoom, 'drawnRouteM', routeLength(route, resolved.points));
     else unassignedRouteM += routeLength(route, resolved.points);
     const length = drawnLength + countedDropM('to', route, resolved) + countedDropM('from', route, resolved);
-    layerLength[layer] = (layerLength[layer] ?? 0) + length;
+    const isControllerSignal = attribute(route, length, [route.from, route.to]);
+    if (!isControllerSignal) {
+      drawnMWithoutDrop += drawnLength;
+      layerLength[layer] = (layerLength[layer] ?? 0) + length;
+    }
     for (const endpoint of [route.from, route.to]) {
       if (typeof endpoint === 'string') drawnPointIds.add(endpoint);
     }
-    attribute(route, length, [route.from, route.to]);
   }
 
   // ---------- 2. 覆盖度：哪些点位没有 physical route ----------
@@ -1442,7 +1456,7 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
     });
   }
   if (controlConduitM > EPS) {
-    deferred.push({ id: 'ac_controller_signal', reason: `空调线控器信号管 ${controlConduitM.toFixed(1)}m：归属空调商还是水电未声明，材料不进水电量` });
+    deferred.push({ id: 'ac_controller_signal', reason: `线控器信号管（空调/浴霸） ${controlConduitM.toFixed(1)}m：归属设备商还是水电未声明，材料不进水电量` });
   }
 
   // ---------- 4. 管材：给水按冷热×口径，排水按口径 ----------
@@ -1640,6 +1654,7 @@ export function computeMepTakeoff(input: MepTakeoffInput): MepTakeoff {
       panelModules,
       breakers: { total: circuits.length, withRcd, mcbOnly: circuits.length - withRcd },
       penetrations,
+      alterationPenetrations: input.alterationPenetrations ?? 0,
       declared: rules.declared_devices ?? {},
     },
     coverage: {

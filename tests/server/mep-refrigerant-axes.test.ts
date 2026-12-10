@@ -425,7 +425,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
   // 轴线/标高层只声明一次，六路由共同引用；竖井表仍只有一口 shaft_entry（本批不增竖井）。
   assert.equal(all.coordination.shafts.length, 1, 'shafts 表须仍只有一口竖井声明');
   assert.deepEqual(all.coordination.axes.map((a) => a.id), ['corridor_axis', 'weak_axis_438', 'weak_axis_455', 'axis_trunk_x745', 'axis_living_south_z555', 'axis_be_west_x1340'], 'axes 表须恰为六条轴线（强电 corridor_axis + 弱电两条 + 冷媒三条）');
-  assert.deepEqual(all.coordination.levels.map((l) => l.id), ['level_kitchen_b_270'], 'levels 表须恰为本批一个标高层');
+  assert.deepEqual(all.coordination.levels.map((l) => l.id), ['level_kitchen_b_270', 'level_water_heater_flue_168'], 'levels 表须恰为冷媒与热水器排烟两个标高层');
   // 轴线/标高层值不钉：值由路由不变式（引用轴的路由须落在声明轴值上）与 C2 传动
   // 覆盖；改轴/改层须改声明不改测试。只验结构（id/方向）与归属记录。
   const axisById = new Map(all.coordination.axes.map((a) => [a.id, a]));
@@ -678,7 +678,11 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     assert.match(r.diagnostics[0], /引用未知轴线/, `${id} 诊断须点名轴线`);
   }
   assert.deepEqual(routeOf(noAxes, 'refrigerant-dining').unresolved, [], 'dining 只用方向型 axis_run，不查 axes 表，须仍解出');
-  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 89, '其余路由不得被牵连（合并后 147 − 58 条具名轴线路由）');
+  // 2026-12-05 走地整改（12-06 落地）：18 条走顶轴路由由不带具名轴的 strong-floor-*/weak-floor-* 接替、新增 2 条走廊轴支线，具名轴路由 65→49；总路线 155→177。
+  // 2026-12-06 浴霸线控面板追改：增两条不依赖具名轴的信号管，177→179，其余解出 128→130。
+  // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线减少具名轴依赖，总路线 179→178，其余解出 130→134。
+  // 2026-12-09 删 DN32 作废主管后 178→177：该路线不依赖具名轴、原在「其余解出」侧，故 134→133。
+  assert.equal(noAxes.routes.filter((r) => r.unresolved.length === 0).length, 135, '其余路由不得被牵连（2026-12-10 合并热水器 flue/gas 候选线不依赖具名轴 +2，134→135；175 − 40 条具名轴线路由；2026-12-09 走地第二批 strong-main/strong-power-living 退出具名轴依赖，132→134）');
 
   // (2) 只删走廊轴：四条支路 + trunk（末步沿走廊轴）失败；dining 不引用走廊轴，仍解出。
   const noCorridorCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
@@ -736,7 +740,7 @@ test('C4：反例——轴线/标高层缺失一律 fail-closed，不出局部�
     hvacTerminals: [],
     outdoor: [],
   } as any;
-  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
+  const dxfLayers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'].map((id) => [id, { label: id, color: '#fff', height: 2.55 }]));
   const masterRoute = all.coordination.routes.find((r) => r.id === 'refrigerant-master')!;
   const dxfCoord = {
     version: 'test', status: 'test', layers: dxfLayers, junctions: [],

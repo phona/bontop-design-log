@@ -383,6 +383,33 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.ok(!brokenResult.index.furnitureMeshes.some((group) => group.userData.objectId === 'mbath.mirror_cabinet'), '坏件不得静默进场景');
   });
 
+  it('verify:furniture：门扇扫掠按成品扇宽，侧边回填不在扫掠内', () => {
+    const workspace = mkdtempSync(join(tmpdir(), 'mb-door-swing-verify-'));
+    try {
+      cpSync(`${ROOT}/config`, join(workspace, 'config'), { recursive: true });
+      const source = readFileSync(`${ROOT}/config/house.yaml`, 'utf8');
+      const anchor = '  master_bedroom:\n';
+      const probes = [
+        '    - { type: desk, id: mb.door_leaf_probe, support: { kind: floor }, x: 3.55, z: 4.30, rotation: 0, width: 0.05, depth: 0.05 }',
+        '    - { type: desk, id: mb.door_infill_probe, support: { kind: floor }, x: 4.23, z: 5.10, rotation: 0, width: 0.05, depth: 0.05 }',
+      ].join('\n');
+      const mutated = source.replace(anchor, `${anchor}${probes}\n`);
+      assert.notEqual(mutated, source, '探针必须已插入主卧家具段');
+      writeFileSync(join(workspace, 'config', 'house.yaml'), mutated, 'utf8');
+
+      const result = spawnSync(
+        process.execPath,
+        [`${ROOT}/node_modules/tsx/dist/cli.mjs`, `${ROOT}/scripts/verify/placement/verify-furniture-placement.ts`],
+        { cwd: workspace, encoding: 'utf8' },
+      );
+      const output = `${result.stdout}\n${result.stderr}`;
+      assert.match(output, /master_bedroom\/desk\[0\]: intersects door swing arc/);
+      assert.doesNotMatch(output, /master_bedroom\/desk\[1\]: intersects door swing/);
+    } finally {
+      rmSync(workspace, { recursive: true, force: true });
+    }
+  });
+
   it('verify:furniture：越界 along 令校验退出非零并点名 wall span', () => {
     // 校验器读 cwd 下的 config/，故复制 config 到临时 workspace 再改 house.yaml，
     // 脚本本体（及其对 shared/ 的相对 import）仍用仓库内那一份。

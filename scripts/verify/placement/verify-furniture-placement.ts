@@ -3,8 +3,8 @@ import { load as loadYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
-import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
-import { furnishingBuiltBounds } from '../../../shared/render/FixtureFactory.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors, type WallLike } from '../../../shared/furniture-placement.js';
+import { furnishingBuiltBounds, type FurnishingCeilingContext } from '../../../shared/render/FixtureFactory.js';
 import { checkSupport, floorSupportElevation } from '../../../shared/furniture-support.js';
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from '../../../shared/mep-hvac-coordination-schema.js';
@@ -12,7 +12,7 @@ import { parseProjectHvacFacts } from '../../../shared/project-render-facts-sche
 import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
-import type { LineDatum } from '../../../shared/wall-faces.js';
+import { doorLeafSpan, openingSourceSegment } from '../../../shared/door-swing.js';
 
 const EPS = 0.01;
 
@@ -24,7 +24,7 @@ interface Aabb {
 }
 
 type WallSide = 'north' | 'south' | 'east' | 'west';
-type PlacedItem = { type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
+type PlacedItem = { id?: string; type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
 
 // 支撑检查见 shared/furniture-support.ts（纯函数，测试在
 // tests/server/furniture-support.test.ts）；本文件只负责把建模包络传进去。
@@ -99,14 +99,18 @@ function itemAabb(item: PlacedItem, x: number, z: number, rotation: number): Aab
   };
 }
 
-function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>) {
-  const bounds = furnishingBuiltBounds(item);
+function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>, hosts: ReadonlyMap<string, PlacedItem>, ceilingContext: FurnishingCeilingContext) {
+  const bounds = furnishingBuiltBounds(item, hosts, ceilingContext);
   const elevation = floorSupportElevation(item.support, platforms);
   if (bounds === null || elevation === null) return bounds;
   return { bottom: bounds.bottom + elevation, top: bounds.top + elevation };
 }
 
 const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['masonry_wrap', 'flue_shaft'], // 业主裁定包管包含井体，contained 构造关系
+  ['range_hood', 'duct_cover'], // 装饰罩居中坐在烟机顶面（1.923），平面投影包含属设计构造
+  ['duct_cover', 'kitchen_cabinet_run'], // 罩底 1.923 高于地柜/台面，平面投影重叠不构成层叠碰撞
+  ['duct_cover', 'gas_stove'], // 罩底 1.923 高于灶具，平面投影重叠属烟机正上方
   ['range_hood', 'gas_stove'],
   ['tv_65', 'tv_stand'],
   ['tv_65', 'tv_wall_low'],
@@ -136,6 +140,23 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
 
 function isStackedPair(a: string, b: string): boolean {
   return STACKED_PAIRS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+}
+
+/** 只豁免客卫这一对稳定对象，且镜柜底必须高于马桶顶；主卫同 type 组合不继承豁免。 */
+function isGuestBathToiletMirrorStackedPair(
+  a: PlacedItem,
+  b: PlacedItem,
+  platforms: ReadonlyMap<string, { height?: number }>,
+  hosts: ReadonlyMap<string, PlacedItem>,
+  ceilingContext: FurnishingCeilingContext,
+): boolean {
+  if (a.roomId !== 'guest_bath' || b.roomId !== 'guest_bath') return false;
+  const toilet = a.id === 'gbath.toilet' ? a : b.id === 'gbath.toilet' ? b : undefined;
+  const mirror = a.id === 'gbath.mirror_cabinet' ? a : b.id === 'gbath.mirror_cabinet' ? b : undefined;
+  if (!toilet || !mirror) return false;
+  const toiletBounds = worldBuiltBounds(toilet, platforms, hosts, ceilingContext);
+  const mirrorBounds = worldBuiltBounds(mirror, platforms, hosts, ceilingContext);
+  return toiletBounds !== null && mirrorBounds !== null && mirrorBounds.bottom >= toiletBounds.top + EPS;
 }
 
 function isMasterBedroomEastWallStackedPair(a: PlacedItem, b: PlacedItem): boolean {
@@ -182,6 +203,10 @@ function main(): void {
   const rooms = new Map(catalog.getRooms().map((r) => [r.id, r]));
   const platforms = new Map(catalog.getPlatforms().map((platform) => [platform.id, { height: platform.height }]));
   const walls = catalog.getWalls();
+  const ceilingContext: FurnishingCeilingContext = {
+    ceilingZones: loadCeilingConfig(),
+    rooms: [...rooms.values()],
+  };
 
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -200,7 +225,7 @@ function main(): void {
   // 轴线对齐/方向一致）由解析层（server/layout-resolver.ts resolveWall）强制，本表同路
   // 透传声明，消费方（resolveFurniturePlacement → faceDistance）按墙解算。与
   // SceneBuilder/InfrastructureBuilder 同口径由每道墙的声明保证。
-  const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number; thickness?: number; line_datum?: LineDatum }>>(
+  const wallSegments = new Map<string, WallLike[]>(
     walls
       .filter((wall) => wall.id !== undefined)
       .map((wall) => [wall.id as string, wall.segments?.length
@@ -208,11 +233,13 @@ function main(): void {
           x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2,
           ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
           ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
         }))
         : [{
           x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2,
           ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
           ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
         }]]),
   );
   const anchoredWallIds = new Set<string>();
@@ -287,7 +314,7 @@ function main(): void {
     const room = rooms.get(roomId);
     if (!room) {
       for (const item of items) {
-        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
+        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
       }
       warnings.push(`room "${roomId}" not found in model-geometry, skipped (${items.length} furnishing entries)`);
       continue;
@@ -300,32 +327,52 @@ function main(): void {
       maxZ: room.z + room.depth / 2,
     };
 
+    // 门扇扫掠按成品门扇：合页与扇宽取 doorLeafSpan 单一实现；未声明 hinge 时用同一扇宽的保守方块。
     const doorSwings: DoorSwing[] = walls
       .flatMap((w) => (w.openings ?? []).filter((o) => o.type === 'door' && o.room === roomId))
-      .map((o) => {
+      .flatMap((o): DoorSwing[] => {
         // Use the opening's resolved wall orientation. The room bbox is not
         // sufficient when a room includes an open extension beyond a door.
         const wall = walls.find((candidate) => (candidate.openings ?? []).includes(o));
-        const horizontal = wall ? Math.abs(wall.x2 - wall.x1) >= Math.abs(wall.z2 - wall.z1) : true;
-        const wallCenterX = wall ? (wall.x1 + wall.x2) / 2 : o.x!;
-        const wallCenterZ = wall ? (wall.z1 + wall.z2) / 2 : o.z!;
-        const aabb: Aabb = horizontal
-          ? (() => { const inward = room.z > wallCenterZ ? 1 : -1; return { minX: o.x! - o.width / 2, maxX: o.x! + o.width / 2, minZ: inward > 0 ? o.z! : o.z! - o.width, maxZ: inward > 0 ? o.z! + o.width : o.z! }; })()
-          : (() => { const inward = room.x > wallCenterX ? 1 : -1; return { minX: inward > 0 ? o.x! : o.x! - o.width, maxX: inward > 0 ? o.x! + o.width : o.x!, minZ: o.z! - o.width / 2, maxZ: o.z! + o.width / 2 }; })();
-        // hinge 未声明时退回保守正方形。
-        if (!wall || o.hinge === undefined) return { kind: 'aabb', box: aabb } as DoorSwing;
-        if (horizontal) {
-          const inward = room.z > wallCenterZ ? 1 : -1;
-          const westFirst = wall.x2 > wall.x1; // 墙段西→东时 start=西端
-          const hingeAtWest = (o.hinge === 'start') === westFirst;
-          const hingeX = hingeAtWest ? o.x! - o.width / 2 : o.x! + o.width / 2;
-          return { kind: 'arc', hingeX, hingeZ: o.z!, radius: o.width, xDir: hingeAtWest ? 1 : -1, zDir: inward } as DoorSwing;
+        if (!wall) {
+          errors.push(`${roomId}/${o.id}: host wall is unresolved; furniture swing check cannot run`);
+          return [];
         }
-        const inward = room.x > wallCenterX ? 1 : -1;
-        const northFirst = wall.z2 > wall.z1; // 墙段北→南时 start=北端
-        const hingeAtNorth = (o.hinge === 'start') === northFirst;
-        const hingeZ = hingeAtNorth ? o.z! - o.width / 2 : o.z! + o.width / 2;
-        return { kind: 'arc', hingeX: o.x!, hingeZ, radius: o.width, xDir: inward, zDir: hingeAtNorth ? 1 : -1 } as DoorSwing;
+        const source = openingSourceSegment(wall, o);
+        const span = doorLeafSpan(source, o);
+        if (!span) {
+          errors.push(`${roomId}/${o.id}: door leaf span is unresolvable; furniture swing check cannot run`);
+          return [];
+        }
+        const sourceDx = source.x2 - source.x1;
+        const sourceDz = source.z2 - source.z1;
+        const sourceLength = Math.hypot(sourceDx, sourceDz);
+        const ux = sourceDx / sourceLength;
+        const uz = sourceDz / sourceLength;
+        const centerT = (span.hingeT + span.latchT) / 2;
+        const centerX = source.x1 + ux * centerT;
+        const centerZ = source.z1 + uz * centerT;
+        const hingeX = source.x1 + ux * span.hingeT;
+        const hingeZ = source.z1 + uz * span.hingeT;
+        const horizontal = Math.abs(sourceDx) >= Math.abs(sourceDz);
+        const wallCenterX = (wall.x1 + wall.x2) / 2;
+        const wallCenterZ = (wall.z1 + wall.z2) / 2;
+        const inward: 1 | -1 = horizontal
+          ? (room.z > wallCenterZ ? 1 : -1)
+          : (room.x > wallCenterX ? 1 : -1);
+        const aabb: Aabb = horizontal
+          ? { minX: centerX - span.leafWidth / 2, maxX: centerX + span.leafWidth / 2, minZ: inward > 0 ? centerZ : centerZ - span.leafWidth, maxZ: inward > 0 ? centerZ + span.leafWidth : centerZ }
+          : { minX: inward > 0 ? centerX : centerX - span.leafWidth, maxX: inward > 0 ? centerX + span.leafWidth : centerX, minZ: centerZ - span.leafWidth / 2, maxZ: centerZ + span.leafWidth / 2 };
+        // hinge 未声明时退回保守正方形。
+        if (o.hinge === undefined) return [{ kind: 'aabb', box: aabb }];
+        if (horizontal) {
+          const towardLatch = span.latchT > span.hingeT;
+          const xDir: 1 | -1 = towardLatch ? (ux > 0 ? 1 : -1) : (ux > 0 ? -1 : 1);
+          return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir, zDir: inward }];
+        }
+        const towardLatch = span.latchT > span.hingeT;
+        const zDir: 1 | -1 = towardLatch ? (uz > 0 ? 1 : -1) : (uz > 0 ? -1 : 1);
+        return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir: inward, zDir }];
       });
 
     const placedBoxes: Array<{ label: string; item: PlacedItem; box: Aabb }> = [];
@@ -349,7 +396,7 @@ function main(): void {
       }
 
       // 支撑检查（2026-11-16 DDD 模型约束）：建模竖向包络须符合支撑声明（见 checkSupport）。
-      checkSupport(label, item.support, worldBuiltBounds(item, platforms), hosts, errors, platforms);
+      checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
       if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||
@@ -369,7 +416,9 @@ function main(): void {
       for (const other of placedBoxes) {
         const currentItem = { ...item, roomId };
         const otherItem = { ...other.item, roomId };
-        if (intersects(box, other.box) && !isStackedPair(item.type, other.item.type) && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        const stacked = isStackedPair(item.type, other.item.type)
+          || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext);
+        if (intersects(box, other.box) && !stacked && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }

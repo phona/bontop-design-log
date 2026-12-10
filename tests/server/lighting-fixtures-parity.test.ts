@@ -28,6 +28,7 @@ import { buildProjectRenderFactsFromFiles } from '../../scripts/project/project-
 import { buildRuntimeScene, loadSceneInputs } from '../../shared/penetration/scene.js';
 import { pointWallIndexFromElements, pointPlacementIndex, resolvePointPlacementInWalls } from '../../shared/point-placement.js';
 import { getNightLightMountNormal } from '../../shared/render/NightLightGeometry.js';
+import { buildLightingFixtures } from '../../shared/render/LightingFixtureBuilder.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { load as parseYaml } from 'js-yaml';
@@ -260,6 +261,31 @@ describe('lighting fixture derivation fail-closed', () => {
     assert.deepEqual(derived[0].position, { x: 11.5, y: 0.4, z: 7.7 });
   });
 
+  it('projects led_strip length/axis and ceiling_light panel dimensions into shared geometry', () => {
+    const points = [
+      point({ id: 'strip_x', type: 'led_strip', length: 2.53, axis: 'x' }),
+      point({ id: 'strip_default', type: 'led_strip' }),
+      point({ id: 'panel', type: 'ceiling_light', width: 0.60, depth: 0.30 }),
+    ];
+    const derived = buildRenderLightingFixtures(points, points.map((item) => override(item.id)));
+    assert.equal(derived[0].length, 2.53);
+    assert.equal(derived[0].axis, 'x');
+    assert.equal(derived[1].length, undefined);
+    assert.equal(derived[1].axis, undefined);
+    assert.equal(derived[2].width, 0.60);
+    assert.equal(derived[2].depth, 0.30);
+    const built = buildLightingFixtures(derived);
+    built.group.updateMatrixWorld(true);
+    const stripBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:strip_x')!);
+    assert.ok(Math.abs(stripBox.max.x - stripBox.min.x - 2.53) < 1e-6, `strip x size=${stripBox.max.x - stripBox.min.x}`);
+    assert.ok(Math.abs(stripBox.max.z - stripBox.min.z - 0.02) < 1e-6);
+    const defaultBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:strip_default')!);
+    assert.ok(Math.abs(defaultBox.max.z - defaultBox.min.z - 2.4) < 1e-6);
+    const panelBox = new THREE.Box3().setFromObject(built.fixtures.get('electrical:panel')!);
+    assert.ok(Math.abs(panelBox.max.x - panelBox.min.x - 0.60) < 1e-6);
+    assert.ok(Math.abs(panelBox.max.z - panelBox.min.z - 0.30) < 1e-6);
+  });
+
   it('throws when a lighting fixture has no render override', () => {
     assert.throws(
       () => buildRenderLightingFixtures([point({ id: 'orphan', type: 'ceiling_light' })], []),
@@ -301,7 +327,7 @@ describe('lighting fixture derivation fail-closed', () => {
     // 2026-11-09 疗法①：抛点从调用方（lighting-fixtures 的「解析失败」包装）下沉到解算器
     // 本身（shared/point-placement.ts 缺 mountHosts 即抛）——consumer 侧的降级路径
     // （回落 x/z / 回落原点 / 跳过模型）从此吃不到这个失败。
-    const mountPoint = point({ id: 'night_mount', type: 'night_light', mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.45, surface_gap: 0.003 } }) as ElectricalPoint;
+    const mountPoint = point({ id: 'night_mount', type: 'night_light', mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.36, surface_gap: 0.003 } }) as ElectricalPoint;
     assert.throws(
       () => buildRenderLightingFixtures([mountPoint], [override('night_mount')]),
       /mount 定位要求调用方提供家具宿主索引/,
@@ -309,14 +335,14 @@ describe('lighting fixture derivation fail-closed', () => {
   });
 
   it('resolves a mount fixture from its host face (host moved → light follows)', () => {
-    // 宿主脸解析：entry_half_height_cabinet (11.3104,3.67,rot90,depth 0.35) 东脸，
-    // along 1.45 自脸南端（z=2.65）向北 → z=4.10；face_offset 0.005 → x=11.4904。
-    // 2026-11-30 阶段 2 几何重标：入户柜绝对位 (11.24,4.35)→(11.3104,3.67)，挂载点随之西移/南移。
+    // 宿主脸解析：entry_half_height_cabinet (11.3604,3.38,rot90,depth 0.45) 东脸，
+    // along 1.36 自脸南端（z=2.65）向北 → z=4.01；face_offset 0.005 → x=11.5904。
+    // 2026-12-06 矮柜加深 0.10m 全部给东侧，插座随东脸东移 0.10m 并上移到 0.95m 横带。
     // 合成点同时带 mount（解算输入）与 mountAnchor（parseElectricalPoints 的投影产出）——
     // 生产路径里两者由解析投影同源给出。
-    const mountPoint = point({ id: 'night_mount', type: 'night_light', x: 11.4904, z: 4.1, mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.45, face_offset: 0.005, surface_gap: 0.003 }, mountAnchor: { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 } }) as ElectricalPoint;
+    const mountPoint = point({ id: 'night_mount', type: 'night_light', x: 11.5904, z: 4.01, mount: { furniture_id: 'ld.entry_half_height_cabinet', face: 'east', along: 1.36, face_offset: 0.005, surface_gap: 0.003 }, mountAnchor: { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 } }) as ElectricalPoint;
     const derived = buildRenderLightingFixtures([mountPoint], [override('night_mount')], houseMountHosts());
-    assert.deepEqual(derived[0].position, { x: 11.4904, y: 2.8, z: 4.1 });
+    assert.deepEqual(derived[0].position, { x: 11.5904, y: 2.8, z: 4.01 });
     assert.deepEqual(derived[0].mountAnchor, { kind: 'furniture_face', furnitureId: 'ld.entry_half_height_cabinet', face: 'east', surfaceGap: 0.003 });
   });
 

@@ -1,4 +1,5 @@
 import type { BaySillSegment, BaySillWallReference, ResolvedRoom } from '../types.js';
+import { clipAlongSpan, polylineLength } from '../wall-segments.js';
 
 export interface BaySillPoint { x: number; z: number }
 export interface BaySillGeometry {
@@ -145,8 +146,39 @@ function orderedSegments(refs: BaySillWallReference[]): BaySillSegment[] {
   return ordered;
 }
 
-export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: ResolvedRoom[], depth: number, explicitFrontPath?: readonly BaySillPoint[]): BaySillGeometry {
+function clipRefsAlong(refs: BaySillWallReference[], along?: [number, number]): BaySillWallReference[] {
+  if (!along) return refs;
+  if (refs.length !== 1) throw new Error('bay_sill along 目前只支持单一宿主墙');
+  const ref = refs[0];
+  if (ref.segments.some((segment) => segment.kind === 'arc')) {
+    throw new Error(`bay_sill along 暂不支持弧段墙 ${ref.wallId}`);
+  }
+  const total = polylineLength(ref.segments);
+  const from = Math.min(along[0], along[1]);
+  const to = Math.max(along[0], along[1]);
+  if (from < 0 || to > total + 1e-9) {
+    throw new Error(`bay_sill along [${from},${to}] 超出宿主墙 ${ref.wallId} 长度 ${total}`);
+  }
+  const pieces = clipAlongSpan(ref.segments, from, to);
+  if (pieces.length === 0) throw new Error(`bay_sill along [${from},${to}] 在宿主墙 ${ref.wallId} 上没有几何`);
+  return [{
+    wallId: ref.wallId,
+    rooms: ref.rooms,
+    segments: pieces.map((piece): BaySillSegment => ({
+      wallId: ref.wallId,
+      rooms: ref.rooms,
+      kind: 'line',
+      x1: piece.a.x,
+      z1: piece.a.z,
+      x2: piece.b.x,
+      z2: piece.b.z,
+    })),
+  }];
+}
+
+export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: ResolvedRoom[], depth: number, explicitFrontPath?: readonly BaySillPoint[], along?: [number, number]): BaySillGeometry {
   if (!(depth > 0) || !Number.isFinite(depth)) throw new Error('bay_sill depth must be positive and finite');
+  const sourceRefs = clipRefsAlong(refs, along);
   // 显式室内前缘（front_path，按对象 opt-in）。仅用于主卧 SW 圆角：西/南飘窗的
   // 前缘在此收成干净直角，替代 depth>radius 时穿心翻折的径向弧。墙侧边仍由 wallRefs
   // 解算（外轮廓 R535 圆角一字不动）。未声明的对象走原路径，主卫因此零影响。
@@ -155,7 +187,7 @@ export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: Resolv
     for (const point of explicitFrontPath) {
       if (!Number.isFinite(point.x) || !Number.isFinite(point.z)) throw new Error('bay_sill front_path contains non-finite point');
     }
-    const source = orderedSegments(refs);
+    const source = orderedSegments(sourceRefs);
     const frontPath = explicitFrontPath.map((point) => ({ ...point }));
     const wallPath = source.map((segment) => ({ x: segment.x1, z: segment.z1 }));
     const last = source.at(-1)!;
@@ -167,9 +199,9 @@ export function buildBaySillGeometry(refs: BaySillWallReference[], rooms: Resolv
     if (outline.length < 4 || Math.abs(outline.reduce((sum, p, i) => { const q = outline[(i + 1) % outline.length]; return sum + p.x * q.z - q.x * p.z; }, 0)) < 1e-9) throw new Error('bay_sill front_path produced a degenerate footprint');
     return { outline, segments: source, frontPath, wallPath };
   }
-  const source = orderedSegments(refs);
+  const source = orderedSegments(sourceRefs);
   // 上飘窗收敛到户型内部：窗台/窗带位于幕墙内侧，从墙线向所属房间一侧延伸 depth，
-  // 绝不凸出建筑外轮廓（依据 survey/neighbor_ys01 原始结构图与 DEC-035；
+  // 绝不凸出建筑外轮廓（依据自家原始结构图 survey/doujia-701-20261130/ 的飘窗边线与 DEC-035；
   // "x<1.1 为飘窗不可站"等室内设计决策也以室内条带语义为准）。
   const prepared: Segment[] = source.map((segment) => {
     const inwardSide = sideForSegment(segment, rooms);

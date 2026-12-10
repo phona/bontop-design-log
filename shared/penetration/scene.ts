@@ -8,6 +8,7 @@ import { parseCeilingZones, parseElectricalPoints, parseLightingRenderConfig, pa
 import { endpointSourcesFromFacts, parseMepCoordination } from '../../shared/mep-hvac-coordination-schema.js';
 import { deriveMepPenetrationAt } from '../../shared/condensate-chain.js';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { multiPanelSlidingDoorGeometry } from '../../shared/render/MultiPanelSlidingDoorGeometry.js';
 import { buildRenderLightingFixtures } from '../../shared/lighting-fixtures.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { glassJoinSpecs, joinDeclarationsOf, suppressedWallIds } from '../suppression.js';
@@ -68,6 +69,7 @@ export interface BoxEntry {
   pathSegments?: GlassPathSegment[];
   partId?: string;
   collisionRole?: 'structural' | 'internal';
+  ceilingContact?: 'finish';
   hostWallId?: string;
   object?: THREE.Object3D;
 }
@@ -107,6 +109,21 @@ export function pathSegmentsFromOverlay(elements: SceneElement[], layout: Return
   const result: GlassPathSegment[] = [];
   const wallMap = new Map(layout.walls.map((wall) => [wall.id, wall]));
   for (const element of elements) {
+    if (element.type === 'multi_panel_sliding_door_run') {
+      const geometry = multiPanelSlidingDoorGeometry(element, wallMap.values());
+      result.push({
+        id: `${element.id}:root:0:${element.line_anchor.wall}:0`,
+        wallId: element.line_anchor.wall,
+        elementId: element.id,
+        partId: 'root',
+        refIndex: 0,
+        x1: geometry.start.x,
+        z1: geometry.start.z,
+        x2: geometry.end.x,
+        z2: geometry.end.z,
+      });
+      continue;
+    }
     if (element.type !== 'curtain_run' && element.type !== 'railing_run') continue;
     const value = element as SceneElement & { wall?: string; walls?: string[]; parts?: Array<{ id: string; wall?: string; walls?: string[]; wallRefs?: string[] }> };
     const parts = value.parts ?? [];
@@ -183,7 +200,8 @@ function runtimeGlassBoxes(result: ReturnType<typeof buildScene>, structuralPath
   const entries: BoxEntry[] = [];
   result.exportRoot.traverse((object) => {
     const type = String(object.userData.type ?? '');
-    if (!(object as THREE.Mesh).isMesh || (type !== 'curtain_run' && type !== 'railing_run')) return;
+    const isMultiPanelGlass = type === 'multi_panel_sliding_door_run' && object.userData.glass === true;
+    if (!(object as THREE.Mesh).isMesh || (type !== 'curtain_run' && type !== 'railing_run' && !isMultiPanelGlass)) return;
     const box = objectBox(object);
     if (!box) return;
     const rawObjectId = String(object.userData.objectId ?? object.name);
@@ -228,7 +246,7 @@ function ceilingBoxes(result: ReturnType<typeof buildScene>): BoxEntry[] {
   result.exportRoot.traverse((object) => {
     if (object.userData.type !== 'ceiling_zone_solid') return;
     const box = objectBox(object);
-    if (box) boxes.push({ entity: String(object.userData.objectId ?? object.name), type: 'ceiling', room: object.userData.roomId as string | undefined, box, object });
+    if (box) boxes.push({ entity: String(object.userData.objectId ?? object.name), type: 'ceiling', room: object.userData.roomId as string | undefined, ...(typeof object.userData.part === 'string' ? { partId: object.userData.part } : {}), box, object });
   });
   return boxes;
 }
@@ -241,7 +259,10 @@ function furnitureEntries(result: ReturnType<typeof buildScene>): BoxEntry[] {
     const parts = entity.split(':');
     const room = object.userData.roomId as string | undefined ?? (parts[0] === 'furniture' ? parts[1] : undefined);
     const type = String(object.userData.furnishingType ?? (parts[0] === 'furniture' ? parts[2] : ''));
-    return [{ entity, type, room, box, hostWallId: object.userData.wallId as string | undefined, object }];
+    const collisionRole = object.userData.collisionRole === 'structural' || object.userData.collisionRole === 'internal'
+      ? object.userData.collisionRole : undefined;
+    const ceilingContact = object.userData.ceilingContact === 'finish' ? 'finish' as const : undefined;
+    return [{ entity, type, room, box, ...(collisionRole ? { collisionRole } : {}), ...(ceilingContact ? { ceilingContact } : {}), hostWallId: object.userData.wallId as string | undefined, object }];
   });
 }
 
@@ -351,6 +372,7 @@ export function buildRuntimeScene(inputs: SceneInputs): ReturnType<typeof buildS
     furnishings: inputs.house.furnishings,
     electrical: inputs.electrical,
     plumbing: inputs.plumbing,
+    pointWalls: placementIndexes.pointWalls,
     // 灯具派生只走共享实现 shared/lighting-fixtures.ts（权威投影调用同一个函数）：
     // offset 平移、anchorY_offset 锚点、宿主墙透传、fail-closed 全部只有一份口径，
     // linter 校验的灯因此与 app 渲染的灯是同一个点位。
@@ -397,6 +419,8 @@ export function collectPenetrationObjects(result: ReturnType<typeof buildScene>,
       id: entry.entity,
       type: entry.type,
       ...(entry.room ? { room: entry.room } : {}),
+      ...(entry.collisionRole ? { collisionRole: entry.collisionRole } : {}),
+      ...(entry.ceilingContact ? { ceilingContact: entry.ceilingContact } : {}),
       box: entry.box,
       ...(entry.hostWallId ? { hostWallId: entry.hostWallId } : {}),
     })),
@@ -418,7 +442,7 @@ export function collectPenetrationObjects(result: ReturnType<typeof buildScene>,
       ...(entry.collisionRole ? { collisionRole: entry.collisionRole } : {}),
       ...(entry.pathSegments ? { pathSegments: entry.pathSegments } : {}),
     })),
-    ceilings: ceilingEntries.map((entry): RuntimeSpatialObject => ({ id: entry.entity, type: entry.type, box: entry.box })),
+    ceilings: ceilingEntries.map((entry): RuntimeSpatialObject => ({ id: entry.entity, type: entry.type, box: entry.box, ...(entry.partId ? { partId: entry.partId } : {}) })),
     wallEntries,
     glassEntries,
     furnitureEntries: furniture,

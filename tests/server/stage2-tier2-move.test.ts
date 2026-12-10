@@ -139,7 +139,7 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.coffee_table', 'ld.floor_lamp']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
-  assertMovedBy(before.points, after.points, 'night_corridor', MOVE, 0);
+  // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
   for (const id of ['sock_living_center']) {
     assertMovedBy(before.points, after.points, id, MOVE, 0);
   }
