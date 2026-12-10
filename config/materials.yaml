@@ -1,7 +1,7 @@
 notes:
   - "外立面玻璃幕墙已由开发商安装完成，装修阶段无需采购封窗，只需核对门窗口位置及幕墙保护"
   - "本清单以套内 94.76㎡、层高 2.8m 为基数估算"
-  - "本清单共 76 条材料项（2026-11-28 地插方案落地：新增罗格朗 IP55 地插 floor_socket_legrand_ip55_01，75→76；2026-11-13 issue #116 新增通顶定制柜 wardrobe_mb_full_height_custom_01，替代已删 950 衣柜；2026-10-05 复核：删除 home_fitness_light_set_01 轻训练套，iteration parent-room-study-swap-20261005；与 fact.materials_count / c.materials_count_matches_note 对账：增删条目必须同步此数）"
+  - "本清单共 77 条材料项（2026-12-06 实付登记：新增 KT 1000×600 大砖 floor_tile_kt_1000x600_01，76→77；2026-11-28 地插方案落地：新增罗格朗 IP55 地插 floor_socket_legrand_ip55_01，75→76；2026-11-13 issue #116 新增通顶定制柜 wardrobe_mb_full_height_custom_01，替代已删 950 衣柜；2026-10-05 复核：删除 home_fitness_light_set_01 轻训练套，iteration parent-room-study-swap-20261005；与 fact.materials_count / c.materials_count_matches_note 对账：增删条目必须同步此数）"
 
 # 临时 3D 预演素材，不属于采购候选，不进入 materials 数量或预算。
 # 用户提供的厂家拼版截图标注「一砖五十四面」，当前截图可辨识 11×4=44 面；剩余 10 面未提供。
@@ -353,24 +353,24 @@ materials:
     topic_id: "sanitary"
     alternative_group: "toilet"
     category: "卫浴洁具"
-    name: "虹吸式马桶"
-    brand: "九牧 / 箭牌"
-    model: "普通虹吸马桶（主卫可预留智能盖插座）"
-    spec: "305/400 坑距"
+    name: "惠达马桶 1021"
+    brand: "惠达"
+    model: "1021"
+    spec: "坑距待补"
     unit: "个"
-    price_per_unit: 950
+    price_per_unit: 1999
     coverage_per_unit: 1
     loss_rate: 1
     calc_mode: "count"
-    supplier: "九牧 / 箭牌门店"
+    supplier: "尚达建材（专柜恒洁店）"
     online_link: ""
     sample_acquired: false
     sample_date: null
-    status: "candidate"
-    pros: ["虹吸冲力强", "品牌可靠"]
-    cons: ["普通款无智能功能"]
-    price_source: "九牧 / 箭牌门店报价"
-    notes: "2 个卫生间；主卫约 1000 元，次卫约 900 元，取均价"
+    status: "contracted"
+    pros: ["惠达 1021 实付价已核（销售单 No.0005819）"]
+    cons: ["坑距/送装/质保待补", "是否带自动翻盖待补"]
+    price_source: "2026-12-06 销售单尚达建材 No.0005819 实付价（¥1,999/台×2=¥3,998）"
+    notes: "2026-12-06 实付：惠达 1021 ×2；取代九牧 ZS690P ¥2,413.15/台×2 主选（含自动翻盖刚需及三问，随主选作废）；坑距/送装/质保待补。2 个卫生间；主卫预留智能盖插座。"
 
   - id: "sanitary_shower_01"
     topic_id: "sanitary"
@@ -772,7 +772,7 @@ materials:
     topic_id: "floor"
     alternative_group: "floor_tile"
     category: "地砖"
-    name: "KT 200×1200木纹长条砖（当前选型基准 2026-10-12）"
+    name: "KT 200×1200木纹长条砖（历史选型基准，2026-12-06 被 KT 1000×600 实付取代）"
     brand: "KT"
     model: "200×1200mm 木纹砖（具体系列、型号、色号待门店确认）"
     spec: "200x1200mm"
@@ -788,10 +788,34 @@ materials:
     status: "pending_verification"
     pros: ["200×1200窄长木纹比例，可与约900×150方案直接比较", "业主提供了单片报价", "按当前初步人工费率与两种面积口径核算均为三候选最低（详见 schedule/procurement.md §09；非全安装报价）", "业主 2026-10-06 渲染对比后判定长条花面更丰富、直铺效果优于大砖"]
     cons: ["具体SKU、色号及釉面未确认", "门店片数与项目统一面积/损耗口径待核", "铺贴及辅材费用未确认", "carton_size_status: unknown，箱规未知前不能按 516 片下单", "KT 报价单的分房墙砖量与模型不符（主卫超约25%、客卫超约14%、厨房少约5.52㎡），选 KT 须重算墙砖量"]
-    baseline_note: "2026-10-12 业主定 KT 200×1200 为当前选型基准（原话：先按 KT 200×1200 做分母，后面方案有更好的方案再说）。本条为可推翻的工作基准，不是终选：出现更优方案时按 AGENTS.md 决策铁律第 2 条显式废止并登记新基准（落点四选一：对象 intent / 报价卡或 control.yaml 合同块 / 门禁断言 / schedule/phase-*/control.yaml 的 audit_log，须带 owner 与触发条件；没有 owner 的技术意见等于没写），不静默翻案。推翻对象：DEC-2026-08-21-040（600×1200 全屋定案为默认地面）——推翻理由是该结论只有 65 元/片≈102 元/㎡ 的估算价、无门店报价单支撑，而 KT 有手写报价单原件归档（docs/design-iterations/tile-plank-comparison-20261006/evidence/kt-quote-original.jpg）。DEC-040 的渲染与历史保留追溯，不作为当前基准。同口径落地价比较见 schedule/procurement.md §09；诺贝尔方向降为「预算超支时下探一档」的未研究备选，不作基准。"
+    baseline_note: "2026-10-12 业主定 KT 200×1200 为当前选型基准（原话：先按 KT 200×1200 做分母，后面方案有更好的方案再说）。本条为可推翻的工作基准，不是终选：出现更优方案时按 AGENTS.md 决策铁律第 2 条显式废止并登记新基准（落点四选一：对象 intent / 报价卡或 control.yaml 合同块 / 门禁断言 / schedule/phase-*/control.yaml 的 audit_log，须带 owner 与触发条件；没有 owner 的技术意见等于没写），不静默翻案。推翻对象：DEC-2026-08-21-040（600×1200 全屋定案为默认地面）——推翻理由是该结论只有 65 元/片≈102 元/㎡ 的估算价、无门店报价单支撑，而 KT 有手写报价单原件归档（docs/design-iterations/tile-plank-comparison-20261006/evidence/kt-quote-original.jpg）。DEC-040 的渲染与历史保留追溯，不作为当前基准。同口径落地价比较见 schedule/procurement.md §09；诺贝尔方向降为「预算超支时下探一档」的未研究备选，不作基准。2026-12-06 业主报实付 KT 1000×600 约 ¥19,000，本条自此不再是选型基准，见新条目 floor_tile_kt_1000x600_01。"
     price_source: "业主提供的KT门店报价（2026-10-06，非成交价；516片×29元=14,964元）"
-    notes: "当前仅用于窄长木纹砖方案的视觉与材料预算比较，不代表最终选定。门店报价200×1200、516片、29元/片，材料小计14,964元。渲染沿用项目中性浅暖木纹占位色，只比较砖幅比例与直铺缝线，不代表门店实物颜色、纹理或表面效果。报价数量须按房间净面积与统一损耗率复核。"
+    notes: "当前仅用于窄长木纹砖方案的视觉与材料预算比较，不代表最终选定。门店报价200×1200、516片、29元/片，材料小计14,964元。渲染沿用项目中性浅暖木纹占位色，只比较砖幅比例与直铺缝线，不代表门店实物颜色、纹理或表面效果。报价数量须按房间净面积与统一损耗率复核。2026-12-06 业主报实付 KT 1000×600 约 ¥19,000，本条自此不再是选型基准，仅留历史注记。"
     appearance: { type: "wood_plank", color: "#d8bd93", pattern: "straight", plank_mm: [200, 1200], finish: "soft", seed: 42, grout_mm: 2, grout_color: "#d2b78d", tone_var: 0.3, grain_var: 0.5, seam: 0.35, roughness: 0.4 }
+
+  - id: "floor_tile_kt_1000x600_01"
+    topic_id: "floor"
+    alternative_group: "floor_tile"
+    category: "地砖"
+    name: "KT 1000×600大砖（2026-12-06 实付）"
+    brand: "KT"
+    model: "1000×600mm 大砖（具体系列、型号、色号待补）"
+    spec: "1000x600mm"
+    unit: "片"
+    price_per_unit: 0
+    coverage_per_unit: 0.6
+    loss_rate: 1.08
+    calc_mode: "area"
+    supplier: "KT门店（业主 2026-12-06 报实付）"
+    online_link: ""
+    sample_acquired: false
+    sample_date: null
+    status: "pending_verification"
+    pros: ["1000×600 大砖实付价已报（约 ¥19,000 全包口径）"]
+    cons: ["单价/片数待补", "SKU/色号/釉面待补", "铺贴及辅材费用未确认"]
+    baseline_note: "2026-12-06 业主报实付：KT 1000×600 大砖约 ¥19,000 全包口径，取代 KT 200×1200 选型基准（手写报价 516片×29元=14,964元，非成交价）。本条为实付登记，不是按片计价的选型基准：price_per_unit 显式写 0（未定价声明，budget-calculator 口径），不得用 0 或约 ¥19,000 反推单价/片数。"
+    price_source: "业主 2026-12-06 报实付（约 ¥19,000 全包口径；单价/片数待补）"
+    notes: "2026-12-06 实付登记：KT 1000×600 大砖，约 ¥19,000 全包口径。单价与片数待补前不得按片下单；旧 KT 200×1200 条目留历史注记。"
 
   - id: "floor_tile_jyt_900x150_01"
     topic_id: "floor"
@@ -1677,25 +1701,24 @@ materials:
     topic_id: "shower_enclosure"
     alternative_group: "shower_enclosure"
     category: "卫浴设备"
-    name: "淋浴房玻璃隔断"
-    brand: "本地卫浴 / 莱博顿"
-    model: "304不锈钢边框 + 钢化玻璃"
-    spec: "标准"
+    name: "精度淋浴房 SY20"
+    brand: "精度"
+    model: "SY20（拉丝不锈钢，8mm）"
+    spec: "1套，2.8㎡"
     unit: "套"
-    price_per_unit: 1500
+    price_per_unit: 3304
     coverage_per_unit: 1
     loss_rate: 1
     calc_mode: "fixed"
-    supplier: "快环建材市场卫浴区"
+    supplier: "尚达建材（专柜恒洁店）"
     online_link: ""
     sample_acquired: false
     sample_date: null
-    status: "candidate"
-    pros: ["干湿分离", "钢化玻璃安全"]
-    cons: ["需按卫生间尺寸定制"]
-    price_source: "快环建材市场卫浴区报价"
-    notes: "仅主卫固定玻璃屏；记账归属 PKG-100 / COST-100-05（见 schedule/phase-1/control.yaml，DEC-2026-10-07-R02），家电池不计，避免重复。客卫已改三联动门1樘，不适用本条1500元候选价，价格待销售报价"
-
+    status: "contracted"
+    pros: ["两卫淋浴区固定玻璃隔断，实付价已核（销售单 No.0005819）"]
+    cons: ["单卫分项价待补（只报两卫合计）", "1 套 2.8㎡覆盖哪一卫待补"]
+    price_source: "2026-12-06 销售单尚达建材 No.0005819 实付价（2.8㎡×¥1,180/㎡=¥3,304）"
+    notes: "2026-12-06 实付：精度 SY20，拉丝不锈钢，8mm，1套，2.8㎡；两卫合计口径，口头 ¥3,300 一版以单据为准作废；销售单备注：订做淋浴房，下定。记账归属 PKG-100 / COST-100-05，家电池不计，避免重复。客卫已改三联动吊轨推拉门 1 樘另待报价，不适用本条两卫合计实付口径（2026-12-07 客卫淋浴门定稿）。"
   - id: "sliding_door_glass_01"
     category: "推拉门玻璃"
     name: "长虹玻璃"
