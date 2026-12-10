@@ -5,24 +5,27 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { load } from 'js-yaml';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { parseOverlay, mergeSceneElements } from '../../server/overlay-merge.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import { buildBaySillGeometry } from '../../shared/render/BaySillGeometry.js';
 import { computePaintSillScope, type PaintSillFaceInput } from '../../shared/paint-sill-scope.js';
+import type { PlumbingPoint } from '../../shared/types.js';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 
 /**
  * 上飘窗漆面（paint_sill_region）的**世界坐标**对账（2026-10-09 主卫整改）。
  *
  * 为什么不能只对面积：旧实现把 Shape(x,z) 绕 X 轴 −90° 立起来时漏了 bay_sill 本体那步
- * `scale.y = -1`，于是底面整体镜像到对侧——真实飘窗脚印 z=[1.10,2.20]，高亮底面落在
- * z=[−2.20,−1.10]。**面积一模一样（2.536㎡）、包围盒完全不同**：预算里算了钱，3D 里
+ * `scale.y = -1`，于是底面整体镜像到对侧——真实飘窗脚印 z=[−0.39,0.71]，高亮底面落在
+ * z=[−0.71,0.39]。**面积一模一样（2.522㎡）、包围盒完全不同**：预算里算了钱，3D 里
  * 盖不到目标实体。所以这里逐顶点、逐包围盒、逐三角形对账，面积只是其中一项。
+ * （PR #270：主卫北墙 z=1.10→−0.39、东墙 x=2.6→2.9，脚印随之北移。）
  *
  * 三条不变量：
  *   ① underside 网格的世界坐标顶点集合 == bay_sill outline 在 (x, sill, z) 上的投影；
  *   ② underside 的 x/z 包围盒与 bay_sill 本体的 x/z 包围盒重合，且 y 恒等于 sill（水平面）；
- *   ③ 独立三角网格面积合计 == computePaintSillScope 的汇总口径（3.765㎡，全精度累加后 round3），
+ *   ③ 独立三角网格面积合计 == computePaintSillScope 的汇总口径（4.488㎡，全精度累加后 round3），
  *      且与「outline 鞋带 + 前缘/端面宽×高」的解析复算一致。
  */
 
@@ -44,8 +47,10 @@ function sceneWithPaintSill() {
     // 面层配方下沉（S4）：paint_region/paint_sill_region/wall_region 不再是平级元素，
     // 而是墙/构件特征——整份 merged 一次喂入（mesh 的 userData.type 仍是各自语义标签）。
     elements: merged,
+    pointWalls: buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} }).pointWalls,
     ceilingZones,
     furnishings: {},
+    plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as PlumbingPoint[],
   } as any);
 }
 
@@ -127,9 +132,10 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const actual = new Set(worldVertices(underside).map(key));
   assert.deepEqual([...actual].sort(), [...expected].sort(),
     'underside 的世界坐标顶点必须与 bay_sill 脚印逐点同位（镜像到对侧时这一条立刻红）');
-  // 旧缺陷的定向回归：真实飘窗脚印 z ∈ [1.10, 2.20]，绝不允许出现负 z
+  // 2026-11-30 测试架构迁移：删去真实飘窗脚印 x∈[0.1205,2.7755]、z∈[−0.27,0.83] 的
+  // 硬编码边界断言（几何重标即漂的 D1 钉子）；逐顶点同位与 AABB 重合规则保留，
+  // 真实面积由 c.paint_area_parity 放哨。
   for (const point of geometry.outline) {
-    assert.ok(point.z > 0, `outline 点 z 应为正（室内侧），实际 ${point.z}`);
     assert.ok(actual.has(key({ x: point.x, y: sill, z: point.z })), `outline 点 (${point.x}, ${point.z}) 必须落在底面上`);
   }
 
@@ -142,14 +148,15 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   assert.ok(near(undersideBox.max.z, bayBox.max.z), `底面 max.z ${undersideBox.max.z} != 实体 ${bayBox.max.z}`);
   assert.ok(near(undersideBox.min.y, sill) && near(undersideBox.max.y, sill), `底面必须是 y=${sill} 的水平面，实际 y∈[${undersideBox.min.y}, ${undersideBox.max.y}]`);
   assert.ok(bayBox.min.y <= sill + 1e-9, '底面标高必须落在实体根部');
-  // 具体数字（真实布局）：x∈[0,2.6]、z∈[1.1,2.2]、y=2.07
-  assert.ok(near(undersideBox.min.x, 0) && near(undersideBox.max.x, 2.6), `底面 x 包围盒 ${undersideBox.min.x}..${undersideBox.max.x}`);
-  assert.ok(near(undersideBox.min.z, 1.1) && near(undersideBox.max.z, 2.2), `底面 z 包围盒 ${undersideBox.min.z}..${undersideBox.max.z}`);
+  // 具体数字（真实布局）：x∈[0.1205,2.7755]、z∈[−0.27,0.83]、y=2.07
+  // （2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57/圆心 (0.6905,0.3)、北墙线 z −0.39→−0.27、东墙线 x 2.90→2.7755）
+  assert.ok(near(undersideBox.min.x, 0.1205) && near(undersideBox.max.x, 2.7755), `底面 x 包围盒 ${undersideBox.min.x}..${undersideBox.max.x}`);
+  assert.ok(near(undersideBox.min.z, -0.27) && near(undersideBox.max.z, 0.83), `底面 z 包围盒 ${undersideBox.min.z}..${undersideBox.max.z}`);
   assert.ok(near(undersideBox.min.y, 2.07) && near(undersideBox.max.y, 2.07), `底面 y 包围盒 ${undersideBox.min.y}..${undersideBox.max.y}`);
 
   // ── ③ 独立三角面积对账 ──
   const undersideArea = triangleArea(underside);
-  assert.ok(Math.abs(undersideArea - 2.536295751410121) < 1e-6, `底面三角面积 ${undersideArea}`);
+  assert.ok(Math.abs(undersideArea - 2.328002033) < 1e-6, `底面三角面积 ${undersideArea}`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57 后脚印 2.522→2.328（PR #270：主卫北移后脚印 2.536→2.522）
   assert.ok(Math.abs(undersideArea - scope.surfaces.find((surface) => surface.kind === 'underside')!.areaSqm) < 1e-5,
     '三角面积必须等于声明的全精度面积（不再逐段 round3）');
 
@@ -165,8 +172,8 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const analytic = scope.surfaces.find((surface) => surface.kind === 'underside')!.areaSqm
     + frontWidth * (ceilingFinish - sill) + capWidth * (ceilingFinish - sill);
   assert.ok(Math.abs(meshTotal - analytic) < 1e-6, `三角网格合计 ${meshTotal} 与解析复算 ${analytic} 对不上`);
-  assert.ok(Math.abs(meshTotal - 3.7648127505531916) < 1e-5, `三角网格合计 ${meshTotal}（浏览器独立复算 3.764813㎡）`); // 2026-11-12：主卫完成面 2.65→2.50，前缘/端面外露高 0.58→0.43，网格合计 4.193365→3.764813
-  assert.equal(scope.totalAreaSqm, 3.765, '汇总口径 round3 后必须是 3.765㎡（旧逐段 round3 是 4.198㎡）'); // 2026-11-12 同上
+  assert.ok(Math.abs(meshTotal - 4.055392909495552) < 1e-5, `三角网格合计 ${meshTotal}（浏览器独立复算 4.055393㎡）`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57、北墙线 z −0.39→−0.27 后顶面 2.522→2.328、前缘 3.471→2.917m，网格合计 4.487851→4.055393；PR #270：主卫北移后前缘 1.757→3.471m，网格合计 3.764813→4.487851；2026-11-12：主卫完成面 2.65→2.50，前缘/端面外露高 0.58→0.43，网格合计 4.193365→3.764813
+  assert.equal(scope.totalAreaSqm, 4.055, '汇总口径 round3 后必须是 4.055㎡（旧逐段 round3 是 4.198㎡）'); // 2026-11-30 阶段 2 几何重标：4.488→4.055；PR #270 同上
   assert.ok(Math.abs(scope.totalAreaSqm - meshTotal) < 5e-4, '汇总口径与三角网格复算必须同源');
 
   // 立面必须给真实标高（审计靠 bottom/top 算带高，不能是 0）
@@ -192,8 +199,9 @@ test('underside keeps the wall-paint layer label and a reversible initial snapsh
       found.push(object as THREE.Mesh);
     }
   });
-  // DEC-2026-10-09-P09：厨房上飘窗改贴砖后 paint_sill_region 由 9 段变 8 段
-  assert.equal(found.length, 8, '每个 paint_sill_region 各产一张 underside');
+  // DEC-2026-10-09-P09：厨房上飘窗改贴砖后 paint_sill_region 由 9 段变 8 段；
+  // 2026-12-03 补齐主卧西墙北段上飘窗（master_bedroom_west_lower_bay）后变 9 段。
+  assert.equal(found.length, 9, '每个 paint_sill_region 各产一张 underside');
   const mesh = found.find((candidate) => candidate.userData.elementId === 'master_bath_west_bay')!;
   assert.ok(mesh, '主卫上飘窗的 underside 必须存在');
   assert.equal(mesh.userData.inspectionLayer, 'wall-paint', '新面必须仍是 wall-paint 标签');

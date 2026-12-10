@@ -9,6 +9,7 @@ import {
 import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit } from '../../../shared/mep-takeoff.js';
 import { sourceFile } from '../../../shared/envelope-sources.js';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
+import { resolveCatalogPlumbingHeights } from '../../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 
 /**
@@ -45,6 +46,7 @@ const topology = parseYaml(readFileSync(rules.sources.circuits, 'utf8')) as {
   controls?: Array<{ switch_point_ids?: string[]; target_point_ids?: string[] }>;
 };
 const coordination = parseMepCoordination(readFileSync(rules.sources.routes, 'utf8'));
+const acceptance = parseYaml(readFileSync('config/acceptance.yaml', 'utf8')) as unknown;
 const facts = parseYaml(readFileSync('config/facts.yaml', 'utf8')) as { facts?: Array<{ id: string; value: string }> };
 const factValue = (id: string): string | undefined => facts.facts?.find((fact) => fact.id === id)?.value;
 
@@ -66,13 +68,15 @@ function resolveFactExpression(raw: string | undefined): number | string | undef
 
   // 点位宿主墙索引（issue #98 S1）+ mount 家具宿主索引（issue #98 S2）：与 verify:mep /
   // takeoff:mep / DXF 同一解算，量只有一份（家具由共享解算一次解出，不再直读手写 x/z）。
-const takeoffGateIndexes = buildPlacementIndexes({ geometry: { walls: ProjectCatalog.load('.').getWalls() }, furnishings: ProjectCatalog.load('.').getFurnishings(), anchors: { rooms: new Map(ProjectCatalog.load('.').getRooms().map((room) => [room.id, room])) } });
+const takeoffGateCatalog = ProjectCatalog.load('.');
+const takeoffGatePlumbingHeights = resolveCatalogPlumbingHeights(takeoffGateCatalog, plumbing as unknown as Parameters<typeof resolveCatalogPlumbingHeights>[1]);
+const takeoffGateIndexes = buildPlacementIndexes({ geometry: { walls: takeoffGateCatalog.getWalls() }, furnishings: takeoffGateCatalog.getFurnishings(), anchors: { rooms: new Map(takeoffGateCatalog.getRooms().map((room) => [room.id, room])) } });
 const sources = endpointSourcesFromFacts({
   electrical: electrical as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['electrical'],
   plumbing: plumbing as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['plumbing'],
   ceiling: ceiling as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['ceiling'],
   hvac: hvac as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['hvac'],
-}, takeoffGateIndexes.pointWalls, takeoffGateIndexes.mountHosts);
+}, takeoffGateIndexes.pointWalls, takeoffGateIndexes.mountHosts, takeoffGatePlumbingHeights.heights);
 // Keep the takeoff gate on the same cross-file contract as verify:mep.  The
 // resolver can report a count, but it cannot detect duplicate source IDs or a
 // plumbing route with contradictory evidence/status declarations.
@@ -87,7 +91,9 @@ const takeoff = computeMepTakeoff({
   resolution,
   rules,
   // 穿墙孔数按派生交点计（issue #98 第五阶段 S3），墙几何与端点解算同一份 catalog。
-  penetrationWalls: ProjectCatalog.load('.').getWalls(),
+  penetrationWalls: takeoffGateCatalog.getWalls(),
+  plumbingHeights: takeoffGatePlumbingHeights.heights,
+  alterationPenetrations: coordination.alteration_penetrations.length,
 });
 
 const activeElectricalIds = new Set(
@@ -114,6 +120,32 @@ const malformedRequirementRoutes = takeoff.requirementRoutes.filter((item) => it
 const pendingUnresolved = takeoff.unresolved.filter((item) => item.kind === 'pending');
 const dataErrors = takeoff.unresolved.filter((item) => item.kind !== 'pending');
 
+// 2026-12-02 增压泵预留：类型/声明/算量/路由/topology/验收六条边界一起钉死。
+// 2026-12-04 业主批准删除 sock_booster_pump_reserve 实体点位：C10 改为断言该点位不存在，
+// pump_booster_reserve 仍为 reserve-only，且条件触发 note 保留。
+const pumpReserveId = 'pump_booster_reserve';
+const pumpSocketId = 'sock_booster_pump_reserve';
+const pumpReserve = plumbing.find((point) => point.id === pumpReserveId);
+const pumpSocket = electrical.find((point) => point.id === pumpSocketId);
+const pumpRouteRefs = coordination.routes.filter((route) => route.from === pumpReserveId || route.to === pumpReserveId || route.from === pumpSocketId || route.to === pumpSocketId);
+const pumpTopologyRefs = topology.circuits.filter((circuit) => circuit.member_point_ids?.includes(pumpSocketId)).length
+  + (topology.controls ?? []).filter((control) => control.switch_point_ids?.includes(pumpSocketId) || control.target_point_ids?.includes(pumpSocketId)).length;
+const acceptanceText = JSON.stringify(acceptance);
+const pumpAcceptanceRefs = [pumpReserveId, pumpSocketId].filter((id) => acceptanceText.includes(id)).length;
+const pumpTriggerNote = `${JSON.stringify(pumpReserve?.blocker ?? {})} ${String((rules.non_mep_items ?? []).find((item) => item.id === pumpReserveId)?.reason ?? '')}`;
+const pumpTakeoffLeaks = [
+  pumpReserve?.type === 'pump_reserve' ? 0 : 1,
+  pumpReserve?.absolute === true ? 1 : 0,
+  ['x', 'z', 'water_temp', 'water_dn', 'drain_dn', 'diameter'].filter((field) => pumpReserve?.[field] !== undefined).length,
+  (rules.non_mep_items ?? []).some((item) => item.id === pumpReserveId) ? 0 : 1,
+  takeoff.coverage.byType.pump_reserve !== undefined ? 1 : 0,
+  routed.has(pumpReserveId) || unrouted.has(pumpReserveId) ? 1 : 0,
+  takeoff.excluded.some((item) => item.id === pumpReserveId) ? 0 : 1,
+  pumpSocket !== undefined ? 1 : 0,
+  routed.has(pumpSocketId) || unrouted.has(pumpSocketId) ? 1 : 0,
+  /实测入户动压低于\s*0\.15MPa/.test(pumpTriggerNote) && /双卫同时开水流明显变小/.test(pumpTriggerNote) ? 0 : 1,
+].reduce((sum, value) => sum + value, 0) + pumpRouteRefs.length + pumpTopologyRefs + pumpAcceptanceRefs;
+
 const contracts: Contract[] = [
   // Counts are derived from the loaded sources.  A fixed baseline (87/57/77)
   // made a legitimate pending decision look like a broken validator and
@@ -130,6 +162,7 @@ const contracts: Contract[] = [
     decRef: '公式变化须 DEC',
   },
   { id: 'C7a', label: '回路数 = fact.circuit_count', expected: resolveFactExpression(factValue('fact.circuit_count')) ?? '?', actual: topology.circuits.length, decRef: '增删回路须同步 facts' },
+  { id: 'C10', label: '增压泵预留不进算量/路由/topology/验收必装项', expected: 0, actual: pumpTakeoffLeaks, decRef: '2026-12-04 业主口径：sock_booster_pump_reserve 已删除；pump_booster_reserve 仅保留条件触发 note，激活前必须保持排除' },
 ];
 
 const failures = [

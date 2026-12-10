@@ -1,0 +1,173 @@
+schema: design-iteration-round/v1
+iteration_id: kitchen-renovation-implementation-20261204
+index:
+  order: 75
+  topic: kitchen
+  review_state: implementation
+  supersedes: none
+  note: "业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。2026-12-05 安全收口：洗碗机/蒸烤箱/RO 改相邻柜侧固定插座，原装插头直插，严禁排插、延长线或柜内转接。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: kitchen-renovation-implementation-20261204
+  subject: 厨房矮柜、烤箱柜、双人储物导台与电气可及化重排
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-kitchen-renovation-implementation-20261204
+    authority: "2026-12-04 业主会话批准的实施计划；AskUserQuestion 确认烤箱专用回路一期预埋、导台单独普通回路"
+    frozen_at: "2026-12-04"
+    normalized_decisions:
+      - 西墙 kitchen.pocket_door_appliance_cabinet 活动实例退役，改为 kitchen.west_low_cabinet；总外廓 0.60×0.35×0.86m，不向西侧厨房外凸。
+      - 东墙原 1.63m run 内部拆为北端 0.60m 烤箱柜与南端 1.03m 灶台柜；灶/烟机世界位置不变。
+      - 导台沿用当前 HEAD 的 ld.island_cabinet_w / w_filler / e + ld.island 台面四对象；西侧 1.06m 开放格 + 0.18m 填板 + 东端 0.40m 三抽，两凳在西侧。
+      - 厨房隐藏插座全改为可及墙插；删除 sock_kitchen_counter 与 sock_booster_pump_reserve 实体点。
+      - 新增 dedicated_kitchen_oven 与 ordinary_power_island；总回路 20→22。
+      - 二次收口：厨房零地插；RO/导台/机器人/洗碗机改可及墙插，北/南/西墙增加备用孔位，柜商预留柜侧保护管与可拆检修口。
+      - 2026-12-05 直插安全收口：东墙 1.15m 台面墙插保留；洗碗机/蒸烤箱/RO 改相邻柜侧 86 阻燃固定插座（h=0.50），原装插头穿 Φ50–60mm 侧孔直插，不经排插、延长线或转接端子；柜侧阻燃线槽用管卡固定。
+  priority:
+    - 消除柜背/机身内不可插拔插座，保证断电与检修可及。
+    - 导台从吧台感变为有收纳、有电器位、可坐两人的厨房导台。
+    - 不拆生活阳台、不加深西墙高柜、不改变墙/洞口。
+  allowed_scope:
+    changes:
+      - config/house.yaml 厨房与导台家具、凳位、note/blocker。
+      - shared/types.ts、shared/furniture-placement.ts、shared/render/FixtureFactory.ts、shared/render/SceneBuilder.ts 的参数化柜体与烤箱开口几何。
+      - config/electrical.yaml、config/electrical-topology.yaml、config/mep-hvac-coordination.yaml 及回路/路由/验收镜像。
+      - config/anti-penetration.yaml、config/spatial-validation.yaml、config/model-package-links.yaml、schedule/phase-scope.yaml、schedule/phase-1/control.yaml。
+      - 相关测试、生成物与本轮 round.yaml。
+  forbidden:
+    changes:
+      - 不动 model-geometry、openings、生活阳台与量房参照。
+      - 不提交、不推送、不碰 master。
+      - 不覆盖并行主卫/吊顶/客餐厅控制改动。
+  open_questions:
+    - 微波炉、烤箱/蒸烤 SKU 未冻结；矮柜深度、烤箱开孔、散热与插头方向按最终说明书复核。
+    - 导台 465mm 柜深、225mm 开放格与 200mm 坐人外伸为设计预演，柜商深化与现场复尺后锁定。
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
+  west_low_cabinet:
+    id: kitchen.west_low_cabinet
+    wall: w_vrv_east
+    wall_side: east
+    rotation: 270
+    along: 0.345
+    wall_clearance: 0.02
+    declared_body: "0.56×0.31×0.83m + 0.03m 台面"
+    overall: "0.60×0.35×0.86m"
+    aabb: "x[7.508,7.858] z[0.72,1.32]"
+  east_oven_cabinet:
+    id: kitchen.cabinet_run_oven
+    wall: w_ent_west
+    wall_side: west
+    rotation: 90
+    along: 2.825
+    length_m: 0.60
+    center_z: -0.375
+    aabb_z: "[-0.675,-0.075]"
+  east_cooktop_cabinet:
+    id: kitchen.cabinet_run_east
+    along: 2.01
+    length_m: 1.03
+    center_z: 0.44
+    aabb_z: "[-0.075,0.955]"
+    cooktop_world_center: "(10.6255,0.365)"
+  fixed_appliance_power:
+    height_m: 0.50
+    socket_module: "带独立开关的一开五孔 86 阻燃固定盒；插头规格按最终 SKU 核 10A/16A"
+    side_opening: "Φ50–60mm 穿线孔 + 阻燃护套"
+    dishwasher: "mount kitchen.cabinet_run_north_east / west / along 0.28 / face_offset -0.02"
+    oven: "mount kitchen.cabinet_run_east / west / along 0.08 / face_offset 0.005"
+    purifier: "mount kitchen.cabinet_run_north_east / west / along 0.05 / face_offset -0.02"
+    prohibitions: ["排插/PDU 转接", "延长线转接", "插座藏在机器正背后", "玻璃幕墙或南侧矮墙装插座"]
+  island:
+    countertop_id: ld.island
+    cabinet_ids: [ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_cabinet_e]
+    countertop: "1.64×0.665×0.05m，顶面 0.91m"
+    cabinets: "西侧 1.06m 开放格 + 0.18m 固定填板 + 东端 0.40m 三抽；柜深 0.465m、高 0.86m"
+    seating_overhang_m: 0.20
+    stool_centers: "(9.62,2.46) / (10.04,2.46)"
+    baseline: "形态已由当前 HEAD 的早餐吧台提交落地；本轮不重复提交导台家具，只补东墙墙插供电与路由。"
+fact_table:
+  confirmed:
+    - 北墙为 suppressed 玻璃幕，电气不可挂墙；东墙是厨房主电源墙。
+    - 西墙南段 0.6825m 被 0.60m 通顶柜覆盖，原方案两端仅约 45mm，不能作为可用墙插位。
+    - 导台原 1.64×0.665×0.90m 为整条实心柜体，无收纳；北缘距闭态口袋门仅 25mm。
+    - 现有 2D 家具 verifier 不看高度；两凳留在台面南缘外可避免凳—台面 AABB 误报。
+    - 烤箱与导台独立回路已获业主批准，回路总数由 20 增至 22。
+  inferred:
+    - 西墙矮柜 0.60×0.35×0.86m、烤箱柜 0.60m、导台 465mm 柜深均为设计预演，待 SKU/柜商/现场复尺。
+    - 墙插高度 1.25m、台面墙插 1.15m 为可及性设计值，最终随设备插头方向与柜体深化复核。
+  user_decision:
+    - "不加深西墙高柜，避免比冰箱口袋门封口板更凸出。"
+    - "导台一般坐两人，并承担收纳和小电器。"
+    - "烤箱专用回路现在做；导台小家电单独一路。"
+objects:
+  - id: kitchen.west_low_cabinet
+    change: "替代 kitchen.pocket_door_appliance_cabinet；总外廓 0.60×0.35×0.86m，台面放微波炉，墙插在台面上方。"
+  - id: kitchen.cabinet_run_oven
+    change: "东墙北端新增 0.60m 烤箱/蒸烤柜，真实前口/腔体几何；专用墙插与 dedicated_kitchen_oven 一期预埋。"
+  - id: kitchen.cabinet_run_east
+    change: "长度 1.63→1.03m、along 2.31→2.01；cutout local x -0.175→+0.125，保持灶具世界位置。"
+  - id: kitchen.gas_stove / kitchen.range_hood
+    change: "gas_stove anchor z 0.225→-0.075，保持世界中心 (10.6255,0.365)；烟机随灶具。"
+  - id: ld.island_cabinet_w / ld.island_cabinet_e / ld.island
+    change: "沿用当前 HEAD 的早餐吧台三段柜体 + 连续台面；本轮不重复提交导台形态。"
+  - id: ld.island_stool_w / ld.island_stool_e
+    change: "沿用当前 HEAD 的西侧双凳位 (9.62,2.46)/(10.04,2.46)，不进入台面投影。"
+  - id: sock_kitchen_appliance_cabinet / sock_kitchen_oven
+    change: "柜锚/绝对点位改为东、西实体墙可及墙插；高度 1.25m。"
+  - id: sock_kitchen_counter_east / sock_kitchen_east_counter
+    change: "东墙北/南台面双区墙插，h1.15、各 4 位；删除 sock_kitchen_counter。"
+  - id: sock_kitchen_dishwasher / sock_gbath_robot / sock_kitchen_purifier
+    change: "2026-12-05 再收口：洗碗机/RO 改东北柜西侧固定插座，机器人保留西墙低位墙插；不再藏机身中心或柜背。"
+  - id: sock_kitchen_island_floor
+    change: "历史 id 保留，实际为东墙台面墙插 along=0.30、h1.15、2 孔，归 ordinary_power_island；不设地插。"
+  - id: dedicated_kitchen_oven / ordinary_power_island
+    change: "新增两条回路；sock_gbath_robot 从 ordinary_power_service 改归 ordinary_power_kitchen；总回路 20→22。"
+  - id: "sock_kitchen_purifier / sock_kitchen_island_floor / sock_kitchen_dishwasher / sock_gbath_robot"
+    change: "二次收口为厨房零地插：导台/机器人保持墙插；洗碗机/RO 再改为相邻柜侧固定插座，原装插头直插。"
+  - id: "sock_kitchen_counter_east / sock_kitchen_east_counter / sock_kitchen_appliance_cabinet"
+    change: "北区/南区台面墙插各 4→5 位，西墙矮柜墙插 1→2 位，增加备用孔位。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    - { command: "npm run typecheck", result: "通过" }
+    - { command: "npm run test:app", result: "986/986 通过" }
+    - { command: "npm run test:server", result: "本轮受影响断言通过；剩余 4 条与干净 HEAD 同名基线失败（弱电 2、对象链接 2）" }
+    - { command: "npm run verify:electrical", result: "0 error / 54 warnings" }
+    - { command: "npm run verify:furniture", result: "OK（3 条既有 warning）" }
+    - { command: "npm run verify:rules", result: "OK（10 条既有 warning）" }
+    - { command: "npm run verify:facts", result: "OK（198 条既有 warning）" }
+    - { command: "npm run verify:mep", result: "48 条存量 error；本轮柜侧直插复核新增 0" }
+    - { command: "npm run export:dxf / export:plan", result: "成功；DXF 与平面图均正常导出" }
+    - { command: "npm run verify:all", result: "22/23 通过；唯一失败为 verify-mep 48 条存量 error，本轮无新增" }
+  evidence:
+    views: [kitchen_renovation_overview, kitchen_renovation_topdown, kitchen_renovation_close, kitchen_renovation_orbit]
+  deleted:
+    - kitchen.pocket_door_appliance_cabinet 活动实例与其 2.495m 通顶形态。
+    - sock_kitchen_counter 与 sock_booster_pump_reserve 实体电气点位。
+    - 西墙高柜滑门活动包络与旧 COST-150-13 通顶柜描述。
+    - 厨房四处 floor_socket 及其垫层/口袋门洞口地面走线。
+  overturned:
+    - '2026-12-03 西墙 2.0m 柜体 + 0.495m 顶封、插座藏柜背 → 本轮改 0.86m 矮柜，插座上墙；业主明确不接受加深凸出。'
+    - '导台基线已由当前 HEAD 改为早餐吧台三段柜体与连续台面；本轮沿用，不重复提交该形态。'
+    - '烤箱仅二期预留、不占回路 → 本轮业主批准一期专用回路，20→22。'
+    - '厨房保留四处地插 → 业主二次裁定零地插，改墙插+柜侧保护管，并增加北/南/西墙备用孔位。'
+    - '固定电器墙插藏在柜后或靠延长线取电 → 2026-12-05 改相邻柜侧固定插座直插，消除长距离拉线与二次转接。'
+  silent_failure_conditions:
+    - 导台若离开当前 HEAD 的三段柜体承托关系 → 台面承托或凳位安全失效，须重跑家具与抗穿模门禁。
+    - 东墙 run 拆分后若不同时改 cutout 与 gas_stove offset → 灶/烟机世界位置漂移，接口与烟道错位。
+    - 墙插/地插若仍锚柜背或机身中心 → 设备装上后插头不可及，verify 全绿也无法发现使用失效。
+    - 新回路若未同步 fact.circuit_count 镜像 → 配电箱位数、验收与报价仍按 20 路。
+    - package target 若仍指向旧通顶柜 id → 成本与对象反查悬挂或静默丢对象。
+    - 墙插+柜侧引电若未做可拆检修口/设备端余量 → 线路虽全绿，实际插拔仍需拆柜。
+    - 柜侧固定插座若未做阻燃线槽/管卡或改用排插延长线 → 大功率持续发热与检修风险重新出现。
+implementation:
+  status: in_progress
+  commit_or_push: not_authorized

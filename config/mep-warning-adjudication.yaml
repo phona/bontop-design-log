@@ -77,7 +77,7 @@ adjudications:
   - code: reference_constraint_uncertain
     verdict: accepted
     dec_ref: DEC-2026-10-06-R5
-    scope: "邻户结构图解读出的参考梁/梁带（LD/LH 标注）不构成硬碰撞，仅比例映射参考"
+    scope: "自家原始结构图（抖家 2026-11-30）读出的参考梁未经业主现场复核，不构成硬碰撞，仅协调参考"
     owner: "量房 + 施工方"
     trigger: "量房日实测自家梁位后升级 confirmed 或删除"
   - code: route_not_orthogonal

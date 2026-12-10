@@ -46,8 +46,10 @@ import { scalePlaneUvToMeters } from './uv-utils.js';
 import { TopicRegistry } from '../topics/TopicRegistry.js';
 import type { HoverTarget } from '../ui/HoverTooltip.js';
 import { TextureManager } from './TextureManager.js';
+import { SurfaceDetailDecorator } from './surface/SurfaceDetailDecorator.js';
 import type { MaterialAppearance } from './TextureFactory.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
+import { RenderPostPipeline } from './post/RenderPostPipeline.js';
 import { parseSceneInput } from '@shared/render/scene-input';
 import { HvacDiagramRenderer } from './HvacDiagramRenderer.js';
 import { MepCoordinationRenderer } from './MepCoordinationRenderer.js';
@@ -56,12 +58,14 @@ import type { MepCoordination } from '@shared/mep-hvac-coordination-schema';
 import { checkHvacExport } from './hvac-export-check.js';
 import { BrowserSceneDecorations } from './BrowserSceneDecorations.js';
 import { BrowserSceneMaterials } from './BrowserSceneMaterials.js';
-import { buildScene, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
+import { buildScene, FLOOR_Y, refreshMultiPanelSlidingDoorGroup, refreshPocketDoorGroup, refreshSinglePocketDoorGroup, refreshSlidingDoorGroup, type CurtainBuildEntry, type SceneMaterialProvider } from '@shared/render/SceneBuilder';
 import { buildHvacGeometry, type HvacEntityIndex } from '@shared/render/HvacGeometryBuilder';
 import { buildHvacBuilderSources, expectedHvacExportIds, type HvacBuilderSources } from '@shared/render/HvacBuilder';
 import { buildInfrastructure } from '@shared/render/InfrastructureBuilder';
 import { pointPlacementIndex, resolvePointPlacementInWalls, type PointMountHost, type PointWall } from '@shared/point-placement';
+import { multiPanelSlidingDoorGeometry } from '@shared/render/MultiPanelSlidingDoorGeometry';
 import { buildPlacementIndexes } from '@shared/placement-indexes';
+import type { PlumbingHeightResolution } from '@shared/plumbing-height';
 import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@shared/render/layout-bounds';
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
 import type { CeilingZone } from '@shared/types';
@@ -75,13 +79,34 @@ import {
 } from './analysis/element-state-colors.js';
 import type { WallSegment, ResolvedRoom, ResolvedOpening } from '@shared/types';
 import type { ProjectApiHouse, ProjectApiResponse } from '@shared/api-project';
-import { WALL_THICKNESS } from '@shared/furniture-placement';
 // 墙 mesh objectId → 源墙 id 的唯一实现（shared/package-scope.ts）：审计面判 suppress、
 // 以及 applyEmissiveHighlight 的二级命中都靠它把 `墙id:N`/`墙id:N.M` 桥回稳定墙 id——
 // links 的墙 select.ids 是稳定 id，不桥接就会「选了墙却高亮不到」。
-import { sourceWallIdOf } from '@shared/package-scope';
+import { pipeBoxStateIdOf, sourcePipeBoxIdOf, sourceWallIdOf } from '@shared/package-scope';
 
 export const GLASS_THICKNESS = 0.024;
+/** 俯视剖切面：高于 0.90–0.95m 台面与 0.75m 餐桌，低于 2.0–2.1m 门洞顶及约 1.5m 吊柜底。 */
+export const PLAN_CUT_HEIGHT_Y = 1.3;
+const PLAN_CUT_NORMAL_COLOR = 0x8d949b;
+const PLAN_CUT_SHEAR_COLOR = 0x4a5057;
+const PLAN_CUT_LAYER = 1;
+const ARCHITECTURAL_CUT_TYPES = new Set([
+  'wall',
+  'wall_run',
+  'wall_corner_fill',
+  'lintel',
+  'door',
+  'window',
+  'bay_sill',
+  'curtain_run',
+  'sliding_door_run',
+  'pocket_door_run',
+  'single_pocket_door_run',
+  'multi_panel_sliding_door_run',
+  'frosted_privacy',
+  'shower_screen',
+]);
+const CEILING_FIXTURE_TYPES = new Set(['ceiling_light', 'dome', 'pendant', 'track_light', 'downlight', 'led_strip']);
 const DEFAULT_FLOOR = '#e8e0d5';
 
 /**
@@ -182,6 +207,7 @@ type ProjectData = {
 export class HouseScene implements SceneApi {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
+  private readonly topDownCamera: THREE.OrthographicCamera;
   renderer: THREE.WebGLRenderer;
   controls: OrbitControls;
   rooms: Record<string, RoomObject> = {};
@@ -216,6 +242,9 @@ export class HouseScene implements SceneApi {
   private elementStateOriginalMaterials = new Map<THREE.Mesh, { material: THREE.Material; renderOrder: number; visible: boolean }>();
   private elementStateMarkerGroup: THREE.Group | null = null;
   private elementStateMarkerGeometry: THREE.SphereGeometry | null = null;
+  // 拆改检视层：只读投影现有模型声明派生的规格（拆除墙 / 新砌墙 / 找平 / 包管 / 表面剥离 / 门洞回填），
+  // 派生只在 shared/render/renovation-inspection.ts；平级独立且重建后可重放。
+  private demolitionRenovationActive = false;
   private curtainRegistry = new Map<string, CurtainRegistryEntry>();
   private curtainPresentationState: CurtainPresentationState = { default: 'open', roomOverrides: {}, updatedAt: '' };
   private glassMeshes: THREE.Mesh[] = [];
@@ -250,9 +279,28 @@ export class HouseScene implements SceneApi {
    * 首建那条「outdoor_a2 断引用」即使外机恢复显示也不会消失。
    */
   private placementDiagnostics: ScenePlacementDiagnostics = { scene: [], hvac: [], points: [] };
-  private textureManager = new TextureManager();
+  private readonly surfaceDetails = new SurfaceDetailDecorator();
+  private textureManager = new TextureManager(undefined, (mesh) => this.surfaceDetails.refreshMesh(mesh));
   private envManager: EnvironmentManager;
+  private postPipeline: RenderPostPipeline | null = null;
+  private renderQuality: 'enhanced' | 'plain' = 'enhanced';
+  private ambientOcclusionEnabled = true;
+  private orbitInteracting = false;
+  private externalCameraMotion = false;
+  private cameraMotionActive = false;
   private topDownLayoutBounds: LayoutBounds = DEFAULT_LAYOUT_BOUNDS;
+  // 俯视剖切是表现层状态：只快照建筑外壳材质与高层表现件显隐，绝不遍历检视层规则。
+  private readonly planCutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), PLAN_CUT_HEIGHT_Y);
+  private readonly planCutRoot = new THREE.Group();
+  private planCutActive = false;
+  private planCutMeshes: THREE.Mesh[] = [];
+  private planCutMeshMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+  private planCutMaterialSnapshots = new Map<THREE.Material, { clippingPlanes: THREE.Plane[] | null; clipShadows: boolean }>();
+  private planCutHiddenObjects = new Map<THREE.Object3D, boolean>();
+  private planCutHvacUnits = new Map<THREE.Object3D, { bounds: THREE.Box3; visible: boolean }>();
+  private planCutHvacHidden = new Set<THREE.Object3D>();
+  private planCutCameraLayers = new Map<THREE.Camera, number>();
+  private planCutFillMaterials: Array<THREE.MeshBasicMaterial | THREE.LineBasicMaterial> = [];
   private readonly ORBIT_POSITION = new THREE.Vector3(7.4, 14, 19.2);
   private readonly ORBIT_TARGET = new THREE.Vector3(7.4, 0, 3.65);
   private hvacRenderer: HvacDiagramRenderer;
@@ -279,6 +327,8 @@ export class HouseScene implements SceneApi {
   private pointWallIndex = new Map<string, PointWall>();
   /** mount 挂载点位的家具宿主索引（issue #98 S2）：标注层与浏览器 MEP 端点解算用。 */
   private mountHostIndex: ReadonlyMap<string, PointMountHost> = new Map();
+  /** 首建解算出的湿区给排水标高；刷新必须整体复用，缺失即拒绝重建。 */
+  private plumbingHeights: PlumbingHeightResolution | null = null;
   private readyState: 'loading' | 'ready' | 'failed' = 'loading';
   private readyPromise: Promise<void>;
   private resolveReady!: () => void;
@@ -290,6 +340,9 @@ export class HouseScene implements SceneApi {
       this.rejectReady = reject;
     });
     this.canvas = canvas;
+    this.renderQuality = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+      ? 'plain'
+      : 'enhanced';
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1a1a20');
 
@@ -300,6 +353,8 @@ export class HouseScene implements SceneApi {
       200
     );
     this.camera.position.copy(this.ORBIT_POSITION);
+    this.topDownCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    this.topDownCamera.up.set(0, 0, -1);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     // Keep the browser preview on an explicit, stable display pipeline. Scene and
@@ -309,7 +364,7 @@ export class HouseScene implements SceneApi {
     // material comparisons more neutral than a cinematic curve.
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
-    this.renderer.toneMappingExposure = 1;
+    this.renderer.toneMappingExposure = 1.32;
     this.renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -324,14 +379,22 @@ export class HouseScene implements SceneApi {
     this.controls.maxDistance = 60;
 
     this.cameraAnimator = new CameraAnimator(this.camera, this.controls);
-    this.topDownView = new TopDownView(this.cameraAnimator, this.camera, {
-      bounds: this.topDownLayoutBounds,
-      orbitPosition: this.ORBIT_POSITION,
-      orbitTarget: this.ORBIT_TARGET,
-      topDownHeight: 28,
-      durationMs: 400,
-    });
+    this.topDownView = new TopDownView(
+      this.cameraAnimator,
+      this.camera,
+      this.topDownCamera,
+      this.controls,
+      {
+        bounds: this.topDownLayoutBounds,
+        orbitPosition: this.ORBIT_POSITION,
+        orbitTarget: this.ORBIT_TARGET,
+        topDownHeight: 28,
+        durationMs: 400,
+      },
+    );
     this.topDownView.setOnChange((enabled) => this.onTopDownChange(enabled));
+    this.cameraAnimator.addOnComplete((mode) => this.setMode(mode));
+    this.cameraAnimator.addOnInterrupt((mode) => this.setMode(mode));
     this.topicRegistry = new TopicRegistry(this);
 
     this.exportRoot.name = 'HOUSE_EXPORT';
@@ -340,6 +403,9 @@ export class HouseScene implements SceneApi {
     this.viewOnlyRoot = this.decorations.root;
     this.builderViewRoot.name = 'HOUSE_VIEW_ONLY_DYNAMIC';
     this.viewOnlyRoot.add(this.builderViewRoot);
+    this.planCutRoot.name = 'PLAN_CUT_OVERLAY';
+    this.planCutRoot.visible = false;
+    this.viewOnlyRoot.add(this.planCutRoot);
     this.envManager = new EnvironmentManager(this.scene, this.renderer);
     this.hvacRenderer = new HvacDiagramRenderer(this.scene);
     this.mepRenderer = new MepCoordinationRenderer(this.scene);
@@ -351,9 +417,16 @@ export class HouseScene implements SceneApi {
 
     this.controls.addEventListener('start', () => {
       this.cameraAnimator.interrupt();
+      this.orbitInteracting = true;
+      this.syncCameraMotionState(false);
       this.requestRender();
     });
     this.controls.addEventListener('change', () => this.requestRender());
+    // end 不代表相机已停：阻尼还会继续运动，交给 updateCameras 的 update 返回值判定。
+    this.controls.addEventListener('end', () => {
+      this.orbitInteracting = false;
+      this.requestRender();
+    });
     // 兜底：交互结束补一次阴影更新，覆盖未显式登记的场景改动
     this.controls.addEventListener('end', () => this.requestShadowUpdate());
 
@@ -383,6 +456,11 @@ export class HouseScene implements SceneApi {
 
   getCamera(): THREE.PerspectiveCamera {
     return this.camera;
+  }
+
+  /** 当前唯一出帧相机；轨道/第一人为透视，俯视完成后为正交。 */
+  get activeCamera(): THREE.Camera {
+    return this.topDownView?.activeCamera ?? this.camera;
   }
 
   getViewOnlyRoot(): THREE.Group {
@@ -439,6 +517,12 @@ export class HouseScene implements SceneApi {
     this.topDownView?.toggle();
   }
 
+  /** 验收/合流接口：同步把俯视相机完整取景到给定 model-geometry 矩形。 */
+  frameTopDown(minX: number, maxX: number, minZ: number, maxZ: number): void {
+    this.topDownView.frameTopDown(minX, maxX, minZ, maxZ);
+    this.requestRender();
+  }
+
   isReady(): boolean {
     return this.readyState === 'ready';
   }
@@ -449,6 +533,9 @@ export class HouseScene implements SceneApi {
 
   async captureFloorPlan(options: CaptureOptions = {}): Promise<string> {
     await this.whenReady();
+    // 取证入口保持原语义：即使当前处于俯视态，也按未剖切场景渲染，结束后恢复俯视剖切。
+    const resumePlanCut = this.planCutActive;
+    if (resumePlanCut) this.restorePlanCut();
     let renderTarget: THREE.WebGLRenderTarget | null = null;
     const prevTopicVisible = this.topicGroup.visible;
     const prevExportVisible = this.exportRoot.visible;
@@ -462,6 +549,14 @@ export class HouseScene implements SceneApi {
     this.topicGroup.visible = false;
     this.exportRoot.visible = true;
     this.viewOnlyRoot.visible = options.includeViewOnly === true;
+    // 平台地面是建筑实体几何，俯瞰要画出来；其余 view-only 覆盖层（MEP/电气拓扑
+    // 等）仍隐藏。viewOnlyRoot 隐藏时子节点不渲染，所以抓图期间把平台 mesh 临时
+    // 挂到 exportRoot 下（平台本来就是 viewOnlyRoot 的直属子节点，抓完原样挂回）。
+    const platformMeshes: THREE.Object3D[] = [];
+    this.viewOnlyRoot.traverse((object) => {
+      if (object.userData.type === 'platform') platformMeshes.push(object);
+    });
+    for (const mesh of platformMeshes) this.exportRoot.add(mesh);
     this.decorations.setGridOpacity(0);
     if (!options.includeFurniture) {
       for (const mesh of this.furnitureMeshes) {
@@ -519,6 +614,7 @@ export class HouseScene implements SceneApi {
       this.topicGroup.visible = prevTopicVisible;
       this.exportRoot.visible = prevExportVisible;
       this.viewOnlyRoot.visible = prevViewOnlyVisible;
+      for (const mesh of platformMeshes) this.viewOnlyRoot.add(mesh);
       this.decorations.setGridOpacity(prevGridOpacity);
       for (let i = 0; i < this.furnitureMeshes.length; i++) {
         this.furnitureMeshes[i].visible = prevFurnitureVisible[i];
@@ -534,6 +630,7 @@ export class HouseScene implements SceneApi {
       if (renderTarget) {
         renderTarget.dispose();
       }
+      if (resumePlanCut) this.applyPlanCut();
     }
   }
 
@@ -582,34 +679,29 @@ export class HouseScene implements SceneApi {
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, width, height);
     rect(bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ, '#eef2f6', '#17212b', 12);
     const aabb = (object: THREE.Object3D | undefined) => { if (!object) return undefined; const box = new THREE.Box3().setFromObject(object); return { minX: box.min.x, maxX: box.max.x, minZ: box.min.z, maxZ: box.max.z }; };
-    const element = (id: string) => this.auditSceneElements.find((candidate) => candidate.id === id);
-    const points = (id: string) => {
-      const candidate = element(id) as (SceneElement & { points?: Array<{ x: number; z: number }> }) | undefined;
-      return candidate?.points;
-    };
-    const segmentBox = (segment: Array<{ x: number; z: number }> | undefined) => {
-      if (!segment || segment.length < 2) return undefined;
-      return { minX: Math.min(...segment.map((p) => p.x)), maxX: Math.max(...segment.map((p) => p.x)), minZ: Math.min(...segment.map((p) => p.z)), maxZ: Math.max(...segment.map((p) => p.z)) };
-    };
     // vanity 自 issue #98 PR-3 起挂墙定位（无绝对 x/z）：审计框直接取 runtime mesh AABB，
     // 不再按手写半宽拼框（旧 ±0.20/±0.40 是柜深 0.40 时代的口径，已随声明源删除）。
     const vanityBox = aabb(this.findAuditObject('gbath.vanity'));
+    const vanityConfig = this.auditFurnishings.guest_bath?.find((item) => item.id === 'gbath.vanity');
+    const vanityFacing = vanityConfig?.wall_side ?? 'west';
+    const facingArrow: Record<WallSide, string> = { north: '↑', south: '↓', east: '→', west: '←' };
+    const facingName: Record<WallSide, string> = { north: '北', south: '南', east: '东', west: '西' };
     const configuredToilet = this.auditFurnishings.guest_bath?.find((item) => item.type === 'toilet' && item.x !== undefined && item.z !== undefined);
     const toiletBox = configuredToilet ? { minX: configuredToilet.x! - 0.225, maxX: configuredToilet.x! + 0.325, minZ: configuredToilet.z! - 0.20, maxZ: configuredToilet.z! + 0.20 } : aabb(this.findAuditObject('gbath.toilet'));
-    const screenBox = segmentBox(points('shower_screen_gbath'));
+    const showerDoor = this.auditSceneElements.find((candidate) => candidate.id === 'multi_panel_sliding_door_gbath');
+    if (!showerDoor || showerDoor.type !== 'multi_panel_sliding_door_run') throw new Error('captureRoomAudit: 缺 multi_panel_sliding_door_gbath，无法解算三联动门');
+    const showerDoorGeometry = multiPanelSlidingDoorGeometry(
+      showerDoor,
+      this.auditSceneElements.filter((candidate): candidate is Extract<SceneElement, { type: 'wall' }> => candidate.type === 'wall'),
+    );
     const shower = this.auditPlumbing.find((candidate) => candidate.room === 'guest_bath' && candidate.type === 'shower');
-    // 2026-11-09 修 Codex minor：shower_gbath 的 x/z 声明已在第四阶段 S3 删光（改 wall/along 定位），
-    // 原分支因此必然回落到硬编码 (7.10, 2.45)——而单一解算器的现位是 (7.20, 2.45)，差 100mm，
-    // 且后续调 along 审计图也不跟随。改走 resolvePointPlacementInWalls，与 3D/标注/DXF/MEP 同口径。
-    // 沿墙派生（along_host）审计点须传同批点位索引（PR #260 第六轮，Codex review 5940396191
-    // major 同类）：缺 siblings 时解算器即诊断失败，本处会静默回落硬编码坐标。
+    // 花洒点位只走单一墙锚解算；失败即审计失败，不回落旧硬编码坐标。
     const showerPlacement = shower ? resolvePointPlacementInWalls(shower, this.pointWallIndex, this.mountHostIndex, pointPlacementIndex(this.auditPlumbing)).placement : undefined;
-    const showerPoint = showerPlacement ? { x: showerPlacement.x, z: showerPlacement.z } : { x: 7.10, z: 2.45 };
-    const dividerZ = screenBox ? (screenBox.minZ + screenBox.maxZ) / 2 : 2.80;
-    const vanitySouth = vanityBox?.minZ ?? dividerZ;
+    if (!showerPlacement) throw new Error('captureRoomAudit: shower_gbath 墙锚解算失败');
+    const showerPoint = { x: showerPlacement.x, z: showerPlacement.z };
+    const dividerZ = (showerDoorGeometry.start.z + showerDoorGeometry.end.z) / 2;
     rect(bounds.minX, bounds.maxX, dividerZ, bounds.maxZ, 'rgba(245, 158, 11, 0.18)', '#d97706', 4);
     rect(bounds.minX, bounds.maxX, bounds.minZ, dividerZ, 'rgba(14, 165, 233, 0.18)', '#0284c7', 4);
-    rect(bounds.minX, bounds.maxX, vanitySouth, bounds.maxZ, 'rgba(168, 85, 247, 0.16)', '#7e22ce', 3);
     for (const candidate of this.auditSceneElements) {
       if (candidate.type === 'wall') {
         const x1 = candidate.x1; const z1 = candidate.z1; const x2 = candidate.x2; const z2 = candidate.z2;
@@ -629,11 +721,15 @@ export class HouseScene implements SceneApi {
     const drawVanity = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const inset = Math.min(w, d) * 0.16;
       rect(box.minX, box.maxX, box.minZ, box.maxZ, 'rgba(124, 58, 237, 0.28)', '#4c1d95', 8);
-      line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      if (vanityFacing === 'west') line(box.maxX, box.minZ, box.maxX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'east') line(box.minX, box.minZ, box.minX, box.maxZ, '#2e1065', 14);
+      else if (vanityFacing === 'north') line(box.minX, box.minZ, box.maxX, box.minZ, '#2e1065', 14);
+      else line(box.minX, box.maxZ, box.maxX, box.maxZ, '#2e1065', 14);
       rect(box.minX + inset, box.maxX - inset, box.minZ + inset, box.maxZ - inset, 'rgba(255,255,255,0.82)', '#6d28d9', 5);
       const basin = point((box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2); ctx.fillStyle = '#bfdbfe'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(basin.x, basin.y, Math.max(18, Math.abs(sx) * w * 0.19), Math.max(12, Math.abs(sz) * d * 0.22), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       const markerZ = clamp(box.minZ + d * 0.5, bounds.minZ + 0.45, bounds.maxZ - 0.45);
-      arrowWest((box.minX + box.maxX) / 2, markerZ); label('台盆正面←西', (box.minX + box.maxX) / 2, markerZ - 0.32);
+      if (vanityFacing === 'west') arrowWest((box.minX + box.maxX) / 2, markerZ);
+      label(`台盆正面${facingArrow[vanityFacing]}${facingName[vanityFacing]}`, (box.minX + box.maxX) / 2, markerZ - 0.32);
     };
     const drawToilet = (box: ReturnType<typeof aabb>) => {
       if (!box) return; const w = box.maxX - box.minX; const d = box.maxZ - box.minZ; const tankW = Math.max(w * 0.28, 0.12); const tankX = box.maxX - tankW;
@@ -648,12 +744,30 @@ export class HouseScene implements SceneApi {
       line(x - 0.08, z, x - 0.42, z, '#000000', 12); line(x - 0.18, z - 0.12, x - 0.42, z, '#000000', 10); line(x - 0.18, z + 0.12, x - 0.42, z, '#000000', 10);
       label('花洒朝西', clamp(x - 0.55, bounds.minX + 0.7, bounds.maxX - 0.7), z + 0.32);
     };
-    if (screenBox) { line(screenBox.minX, dividerZ, screenBox.maxX, dividerZ, '#075bd5', 24); label(`玻璃隔断 z=${dividerZ.toFixed(2)}`, (screenBox.minX + screenBox.maxX) / 2, dividerZ - 0.32); }
-    if (screenBox) { const gapWestX = 5.60; const g0 = point(gapWestX, dividerZ); const g1 = point(screenBox.minX, dividerZ); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 8; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke(); ctx.setLineDash([]); label('西侧开敞入口←无门', (gapWestX + screenBox.minX) / 2, dividerZ + 0.58); }
+    for (const panel of showerDoorGeometry.panels) {
+      line(
+        showerDoorGeometry.start.x + showerDoorGeometry.ux * panel.from,
+        showerDoorGeometry.start.z + showerDoorGeometry.uz * panel.from,
+        showerDoorGeometry.start.x + showerDoorGeometry.ux * panel.to,
+        showerDoorGeometry.start.z + showerDoorGeometry.uz * panel.to,
+        '#075bd5', 18,
+      );
+    }
+    const frameBox = showerDoorGeometry.frameBand.aabb;
+    rect(frameBox.minX, frameBox.maxX, frameBox.minZ, frameBox.maxZ, 'rgba(14,165,233,0.08)', '#075bd5', 5);
+    const stackBox = showerDoorGeometry.stack;
+    rect(stackBox.minX, stackBox.maxX, stackBox.minZ, stackBox.maxZ, 'rgba(245,158,11,0.28)', '#d97706', 6);
+    const postAlong = stackBox.to >= showerDoorGeometry.length - 1e-6 ? showerDoorGeometry.length : 0;
+    const postBase = { x: showerDoorGeometry.start.x + showerDoorGeometry.ux * postAlong, z: showerDoorGeometry.start.z + showerDoorGeometry.uz * postAlong };
+    line(postBase.x, postBase.z, postBase.x + showerDoorGeometry.normal.x * showerDoorGeometry.track.depth, postBase.z + showerDoorGeometry.normal.z * showerDoorGeometry.track.depth, '#7c2d12', 14);
+    const openClearance = showerDoorGeometry.length - showerDoorGeometry.panelWidth;
+    label(`三联动门 ${showerDoor.open ? '开' : '关'}态 · 东叠`, (showerDoorGeometry.start.x + showerDoorGeometry.end.x) / 2, dividerZ - 0.32);
+    label(`开态净空≈${openClearance.toFixed(3)}m`, (stackBox.minX + showerDoorGeometry.start.x) / 2, dividerZ + 0.30);
+    label('东端叠收栈体', (stackBox.minX + stackBox.maxX) / 2, stackBox.maxZ + 0.18, '#9a3412', 'bold 20px sans-serif');
     drawVanity(vanityBox); drawToilet(toiletBox); drawShower({ minX: showerPoint.x, maxX: showerPoint.x, minZ: showerPoint.z, maxZ: showerPoint.z });
     label(`马桶 AABB x[${toiletBox?.minX.toFixed(3) ?? 'n/a'},${toiletBox?.maxX.toFixed(3) ?? 'n/a'}] z[${toiletBox?.minZ.toFixed(3) ?? 'n/a'},${toiletBox?.maxZ.toFixed(3) ?? 'n/a'}]`, bounds.minX + 0.05, bounds.minZ + 0.28, '#991b1b', 'bold 20px sans-serif');
     line(bounds.minX, bounds.maxZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label(`南墙 z=${bounds.maxZ.toFixed(2)}`, bounds.minX + 0.08, bounds.maxZ - 0.16, '#17212b', 'bold 20px sans-serif');
-    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12); label('南侧开放边', bounds.minX + 0.08, bounds.maxZ + 0.28, '#475569', 'bold 20px sans-serif');
+    line(bounds.minX, bounds.minZ, bounds.minX, bounds.maxZ, '#17212b', 12); line(bounds.maxX, bounds.minZ, bounds.maxX, bounds.maxZ, '#17212b', 12);
     label('北 ↑', bounds.minX + 0.12, bounds.minZ + 0.34, '#111827'); label('东 →', bounds.maxX - 0.58, (bounds.minZ + bounds.maxZ) / 2, '#111827');
     ctx.font = 'bold 26px sans-serif'; ctx.fillStyle = '#111827'; ctx.fillText(`客卫专用平面审查 · bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}]`, 30, 42);
     return canvas.toDataURL('image/png');
@@ -687,7 +801,7 @@ export class HouseScene implements SceneApi {
       ctx.font = 'bold 22px sans-serif';
       ctx.fillText(view === 'high-perspective' ? '客卫高位透视审查' : '客卫正俯瞰审查 · 北↑ 东→', 32, 48);
       ctx.font = '16px sans-serif';
-      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · toilet/vanity 朝西`, 32, 74);
+      ctx.fillText(`bounds x[${bounds.minX.toFixed(2)}, ${bounds.maxX.toFixed(2)}] z[${bounds.minZ.toFixed(2)}, ${bounds.maxZ.toFixed(2)}] · 洁具朝向见平面标注`, 32, 74);
       ctx.restore();
     }
     return canvas.toDataURL('image/png');
@@ -696,12 +810,266 @@ export class HouseScene implements SceneApi {
   private onTopDownChange(enabled: boolean): void {
     this.topicGroup.visible = !enabled;
     this.decorations.setGridOpacity(enabled ? 0.15 : 1.0);
-    if (enabled) {
-      this.controls.maxPolarAngle = 0.1;
-    } else {
-      this.controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    }
+    this.controls.enabled = enabled ? !this.cameraAnimator.isAnimating() : this._mode === 'orbit';
+    this.controls.enableRotate = !enabled;
+    this.controls.maxPolarAngle = enabled ? 0.1 : Math.PI / 2 - 0.05;
+    if (enabled) this.applyPlanCut();
+    else this.restorePlanCut();
+    this.applyAmbientOcclusion();
     this.requestRender();
+  }
+
+  /** 只在俯视态启用；检视层/诊断层按 type 与 inspectionLayer 明确排除。 */
+  private applyPlanCut(): void {
+    if (!this.isTopDown() || this.planCutActive) return;
+    this.planCutActive = true;
+    this.renderer.localClippingEnabled = true;
+    if (this.planCutRoot.parent !== this.viewOnlyRoot) this.viewOnlyRoot.add(this.planCutRoot);
+    this.clearPlanCutOverlay();
+    this.planCutRoot.visible = true;
+
+    const shearWallIds = new Set<string>();
+    for (const element of this.auditSceneElements) {
+      if ((element.type === 'wall' || element.type === 'wall_run')
+        && (element as { structure?: string }).structure === 'shear') {
+        shearWallIds.add(element.id);
+      }
+    }
+
+    const cutMeshes = new Set<THREE.Mesh>();
+    const hiddenRoots = new Set<THREE.Object3D>();
+    this.exportRoot.traverse((object) => {
+      if (this.isPlanCutProtected(object)) return;
+      const type = String(object.userData?.type ?? '');
+      if (ARCHITECTURAL_CUT_TYPES.has(type)) {
+        if ((object as THREE.Mesh).isMesh) cutMeshes.add(object as THREE.Mesh);
+        else object.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh && !this.isPlanCutProtected(child)) cutMeshes.add(child as THREE.Mesh);
+        });
+      }
+    });
+    // InteriorLightingSystem 直接挂 scene；灯具表现mesh与点位/检视层按元数据区分。
+    this.scene.traverse((object) => {
+      if (this.isPlanCutProtected(object)) return;
+      const type = String(object.userData?.type ?? '');
+      const fixtureType = String(object.userData?.fixtureType ?? '');
+      const furnishingType = String(object.userData?.furnishingType ?? '');
+      if (type === 'ceiling_zone_solid'
+        || furnishingType === 'ceiling_light'
+        || (type === 'lighting_fixture' && CEILING_FIXTURE_TYPES.has(fixtureType))) {
+        hiddenRoots.add(object);
+        return;
+      }
+      // 其余表现件仅当整个包围盒都在剖切面之上时隐藏；高柜不在此列。
+      if ((type === 'curtain' || type === 'lighting_fixture') && !hiddenRoots.has(object)) {
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (!bounds.isEmpty() && bounds.min.y >= PLAN_CUT_HEIGHT_Y) hiddenRoots.add(object);
+      }
+    });
+
+    this.planCutMeshes = [...cutMeshes];
+    for (const mesh of this.planCutMeshes) {
+      this.syncPlanCutMeshMaterial(mesh);
+      this.addPlanCutCap(mesh, shearWallIds);
+    }
+    for (const object of hiddenRoots) {
+      if (!this.planCutHiddenObjects.has(object)) this.planCutHiddenObjects.set(object, object.visible);
+      object.visible = false;
+    }
+
+    this.addPlanCutLines();
+    this.planCutRoot.traverse((object) => object.layers.set(PLAN_CUT_LAYER));
+    for (const camera of [this.camera, this.topDownCamera]) {
+      if (!this.planCutCameraLayers.has(camera)) this.planCutCameraLayers.set(camera, camera.layers.mask);
+      camera.layers.enable(PLAN_CUT_LAYER);
+    }
+    this.syncPlanCutHvacVisibility();
+  }
+
+  private isPlanCutProtected(object: THREE.Object3D): boolean {
+    return typeof object.userData?.inspectionLayer === 'string'
+      || object.userData?.inspectionVisibleOnly === true
+      || object.userData?.type === 'plan_cut_fill';
+  }
+
+  /** 高亮/材质预览可能替换墙材质；每帧只对新材质补裁剪，不改检视层材质。 */
+  private syncPlanCutMaterials(): void {
+    if (!this.planCutActive) return;
+    for (const mesh of this.planCutMeshes) this.syncPlanCutMeshMaterial(mesh);
+    // 灯光系统会在日间/夜间同步时重写 visual.visible；俯视态每帧重新守住隐藏快照。
+    for (const object of this.planCutHiddenObjects.keys()) object.visible = false;
+    this.syncPlanCutHvacVisibility();
+  }
+
+  /**
+   * 俯视默认态隐藏剖切面以上的暖通表现实体；显式空调设备/机电总览打开时恢复。
+   * 合批 unit 走 SceneBatcher 桥接，未合批 LineSegments 随 unit.visible 一起隐藏。
+   */
+  private syncPlanCutHvacVisibility(forceRestore = false): void {
+    if (!this.planCutHvacUnits?.size) return;
+    const hideForPlan = !forceRestore
+      && this.planCutActive
+      && this.hvacRenderer?.isCoordinationVisible() !== true
+      && !this.mepOverviewState;
+    for (const [unit, snapshot] of this.planCutHvacUnits) {
+      const shouldHide = hideForPlan && snapshot.bounds.min.y >= PLAN_CUT_HEIGHT_Y;
+      if (shouldHide) {
+        if (this.planCutHvacHidden.has(unit)) continue;
+        this.batcher.setUnitVisible(unit, false);
+        unit.visible = false;
+        this.planCutHvacHidden.add(unit);
+        continue;
+      }
+      if (!this.planCutHvacHidden.delete(unit)) continue;
+      const objectId = String(unit.userData?.objectId ?? '');
+      const visible = this.accessPanelOpen.has(objectId) ? false : snapshot.visible;
+      this.batcher.setUnitVisible(unit, visible);
+      unit.visible = visible;
+    }
+  }
+
+  private syncPlanCutMeshMaterial(mesh: THREE.Mesh): void {
+    const current = mesh.material;
+    if (this.planCutMeshMaterials.get(mesh) === current) return;
+    const materials = Array.isArray(current) ? current : [current];
+    for (const material of materials) {
+      if (this.planCutMaterialSnapshots.has(material)) continue;
+      this.planCutMaterialSnapshots.set(material, {
+        clippingPlanes: material.clippingPlanes,
+        clipShadows: material.clipShadows,
+      });
+      material.clippingPlanes = [this.planCutPlane];
+      material.clipShadows = true;
+      material.needsUpdate = true;
+    }
+    this.planCutMeshMaterials.set(mesh, current);
+  }
+
+  private addPlanCutCap(mesh: THREE.Mesh, shearWallIds: ReadonlySet<string>): void {
+    const parameters = (mesh.geometry as THREE.BufferGeometry & {
+      parameters?: { width?: number; depth?: number };
+    }).parameters;
+    if (!parameters?.width || !parameters?.depth) return;
+    mesh.updateWorldMatrix(true, false);
+    const bounds = new THREE.Box3().setFromObject(mesh);
+    if (bounds.isEmpty() || bounds.min.y >= PLAN_CUT_HEIGHT_Y || bounds.max.y <= PLAN_CUT_HEIGHT_Y) return;
+
+    const position = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    mesh.matrixWorld.decompose(position, quaternion, scale);
+    const sourceId = sourceWallIdOf(String(mesh.userData?.objectId ?? ''));
+    const shear = shearWallIds.has(sourceId) || mesh.userData?.wallType === 'structure';
+    let material = this.planCutFillMaterials[shear ? 1 : 0];
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({
+        color: shear ? PLAN_CUT_SHEAR_COLOR : PLAN_CUT_NORMAL_COLOR,
+        side: THREE.FrontSide,
+        toneMapped: false,
+      });
+      this.planCutFillMaterials[shear ? 1 : 0] = material;
+    }
+    const geometry = new THREE.PlaneGeometry(
+      parameters.width * Math.abs(scale.x),
+      parameters.depth * Math.abs(scale.z),
+    );
+    geometry.rotateX(-Math.PI / 2);
+    geometry.applyQuaternion(quaternion);
+    const cap = new THREE.Mesh(geometry, material);
+    cap.position.set(position.x, PLAN_CUT_HEIGHT_Y + 0.002, position.z);
+    cap.userData = {
+      type: 'plan_cut_fill',
+      fillKind: shear ? 'shear' : 'wall',
+      sourceObjectId: mesh.userData?.objectId,
+    };
+    cap.renderOrder = 5;
+    cap.raycast = () => undefined;
+    this.planCutRoot.add(cap);
+  }
+
+  /** 窗/幕墙在正俯视下只留声明几何的细线，不保留整高玻璃面。 */
+  private addPlanCutLines(): void {
+    const material = new THREE.LineBasicMaterial({
+      color: 0x6f7780,
+      transparent: true,
+      opacity: 0.75,
+      toneMapped: false,
+    });
+    this.planCutFillMaterials.push(material);
+    const addLine = (a: { x: number; z: number }, b: { x: number; z: number }) => {
+      const geometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(a.x, PLAN_CUT_HEIGHT_Y + 0.004, a.z),
+        new THREE.Vector3(b.x, PLAN_CUT_HEIGHT_Y + 0.004, b.z),
+      ]);
+      const line = new THREE.Line(geometry, material);
+      line.raycast = () => undefined;
+      this.planCutRoot.add(line);
+    };
+
+    for (const element of this.auditSceneElements) {
+      if (element.type === 'curtain_run') {
+        const paths = element.parts?.length ? element.parts.map((part) => part.points) : [element.points];
+        for (const points of paths) {
+          for (let index = 1; index < points.length; index++) addLine(points[index - 1], points[index]);
+        }
+      }
+      if (element.type !== 'wall') continue;
+      const segments = element.segments?.length ? element.segments : [element];
+      for (const opening of element.openings ?? []) {
+        if (opening.type !== 'window') continue;
+        const segment = segments.find((candidate) => {
+          const dx = candidate.x2 - candidate.x1;
+          const dz = candidate.z2 - candidate.z1;
+          const lengthSq = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((opening.x - candidate.x1) * dx + (opening.z - candidate.z1) * dz) / lengthSq));
+          return Math.hypot(opening.x - (candidate.x1 + t * dx), opening.z - (candidate.z1 + t * dz)) < 0.05;
+        }) ?? segments[0];
+        const length = Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1) || 1;
+        const ux = (segment.x2 - segment.x1) / length;
+        const uz = (segment.z2 - segment.z1) / length;
+        const half = opening.width / 2;
+        addLine(
+          { x: opening.x - ux * half, z: opening.z - uz * half },
+          { x: opening.x + ux * half, z: opening.z + uz * half },
+        );
+      }
+    }
+  }
+
+  private restorePlanCut(): void {
+    if (!this.planCutActive) return;
+    this.syncPlanCutHvacVisibility(true);
+    for (const [object, visible] of this.planCutHiddenObjects) object.visible = visible;
+    for (const [material, snapshot] of this.planCutMaterialSnapshots) {
+      material.clippingPlanes = snapshot.clippingPlanes;
+      material.clipShadows = snapshot.clipShadows;
+      material.needsUpdate = true;
+    }
+    for (const [camera, mask] of this.planCutCameraLayers) camera.layers.mask = mask;
+    this.planCutRoot.visible = false;
+    this.planCutHiddenObjects.clear();
+    this.planCutHvacHidden.clear();
+    this.planCutMaterialSnapshots.clear();
+    this.planCutMeshMaterials.clear();
+    this.planCutCameraLayers.clear();
+    this.planCutMeshes = [];
+    this.planCutActive = false;
+  }
+
+  private clearPlanCutOverlay(): void {
+    const materials = new Set<THREE.Material>();
+    for (const child of [...this.planCutRoot.children]) {
+      this.planCutRoot.remove(child);
+      child.traverse((object) => {
+        const renderable = object as THREE.Mesh;
+        renderable.geometry?.dispose();
+        const material = renderable.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(material)) for (const item of material) materials.add(item);
+        else if (material) materials.add(material);
+      });
+    }
+    for (const material of materials) material.dispose();
+    this.planCutFillMaterials = [];
   }
 
   async buildFromCatalog(projectData: ProjectData, anchorWalls?: WallSegment[]): Promise<void> {
@@ -714,6 +1082,9 @@ export class HouseScene implements SceneApi {
       this.rejectReady = reject;
     });
     try {
+    this.restorePlanCut();
+    this.planCutHvacUnits.clear();
+    this.clearPlanCutOverlay();
     this.clearRoot(this.exportRoot);
     this.clearRoot(this.builderViewRoot);
     this.clearRoot(this.viewOnlyRoot, (object) => object.userData.type === 'platform');
@@ -736,8 +1107,11 @@ export class HouseScene implements SceneApi {
     this.infrastructureMeshes = [];
     this.doorMeshes = [];
     this.slidingDoorGroups.clear();
+    this.singlePocketDoorGroups.clear();
+    this.multiPanelSlidingDoorGroups.clear();
     this.wallSegmentIndex.clear();
     this.pointWallIndex.clear();
+    this.plumbingHeights = null;
     this.roomMeta.clear();
     this.auditFurnishings = projectData.house.furnishings ?? {};
     this.auditSceneElements = projectData.house.sceneElements ?? [];
@@ -751,6 +1125,7 @@ export class HouseScene implements SceneApi {
       // 与下方 furnishings/electrical 的 `?? {}` / `?? []` 同一口径。
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
       // 定位基准墙全量（#98 Tier 1）：/api/project-snapshot 顶层 walls 下发的表，由 App 经
       // buildFromCatalog 第二参数传入——不挂在 projectData 上（api-project-scene-
@@ -766,13 +1141,18 @@ export class HouseScene implements SceneApi {
       // 直传字段（不再用条件展开）：字段声明在 scene-input.ts，excess property check 才能生效。
       furnishingsAll: projectData.house.furnishingsAll,
       electrical: projectData.house.electrical,
+      // 包管/壁龛与专用花洒首建就要解算，不能等刷新才补 plumbing。
+      plumbing: projectData.house.plumbing,
     });
     const materialProvider: SceneMaterialProvider = {
       curtain: ({ element, layer }) => layer === 'sheer' ? this.materials.makeSheerMaterial() : layer === 'blackout' ? this.materials.makeBlackoutMaterial() : this.materials.makeBlindMaterial(element.height),
       curtainRun: () => this.materials.makeLowEGlassMaterial(),
       frostedPrivacy: () => this.materials.makeFrostedPrivacyMaterial(),
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
+      multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
+      windowGlass: () => this.materials.makeWindowGlassMaterial(),
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+      furnitureGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     };
     // 暖通实体装配源（issue #98 S1，E7）：原 `projectData.renderFactsSources ?? buildHvacBuilderSources({projection})`
     // 回退产出 **projection-only 源**——projection 没有 electrical，6 个 power anchor 解析失败被
@@ -811,6 +1191,8 @@ export class HouseScene implements SceneApi {
       : undefined;
     const result = buildScene({
       ...input,
+      // 与 HVAC/标注/刷新同一 placement-indexes 产地；缺它时包管/壁龛拒绝渲染。
+      pointWalls: placementIndexes.pointWalls,
       options: {
         materialProvider,
         curtainRooms: input.rooms,
@@ -840,9 +1222,13 @@ export class HouseScene implements SceneApi {
     this.glassMeshes = index.glassMeshes;
     this.doorMeshes = index.doorMeshes;
     this.slidingDoorGroups = index.slidingDoorGroups;
+    this.pocketDoorGroups = index.pocketDoorGroups;
+    this.singlePocketDoorGroups = index.singlePocketDoorGroups;
+    this.multiPanelSlidingDoorGroups = index.multiPanelSlidingDoorGroups;
     this.wallSegmentIndex = index.wallSegments;
     this.pointWallIndex = index.pointWalls;
     this.mountHostIndex = index.mountHosts;
+    this.plumbingHeights = index.plumbingHeights;
     // HVAC 的三份状态（实体索引 / 当前投影 / 导出期望集）不在这里赋值：本次 buildScene
     // 不建 HVAC 实体，它们由本方法末尾的 rebuildHvacProjection（唯一 HVAC 构建产地）设置。
     for (const [id, curtain] of index.curtains) this.registerSharedCurtain(curtain);
@@ -854,8 +1240,10 @@ export class HouseScene implements SceneApi {
     this.topDownLayoutBounds = computeLayoutBounds({
       rooms: projectData.house.rooms ?? [],
       platform: projectData.house.platform,
+      platforms: projectData.house.platforms,
       elements: projectData.house.sceneElements,
-      wallThickness: WALL_THICKNESS,
+      // 墙厚逐墙按声明解算（2026-11-29 阶段 1，shared/wall-faces.ts）：
+      // 不再传全局 WALL_THICKNESS（该常量已删，computeLayoutBounds 也无兜底默认）。
       glassThickness: GLASS_THICKNESS,
       defaultBounds: DEFAULT_LAYOUT_BOUNDS,
     });
@@ -871,12 +1259,16 @@ export class HouseScene implements SceneApi {
     // hover 用的分区算量缓存随重建失效
     this.ceilingZoneInfoCache = null;
     this.setCeilingVisible(this._mode === 'first-person');
+    if (this.planCutRoot.parent !== this.viewOnlyRoot) this.viewOnlyRoot.add(this.planCutRoot);
+    if (this.isTopDown()) this.applyPlanCut();
     // 状态叠加层若正开着：旧快照指向已被移出场景的 mesh，先还原（清快照+移标记），
     // 稍后 electrical/plumbing 合批完再重放（见文件末尾 remergeStaticUnits 之后）。
     if (this.elementStateHighlightActive) this.restoreElementStateMaterials();
     const materials = HouseScene.extractMaterials(projectData.topics);
     this.textureManager.loadMaterials(materials);
     this.textureManager.preload();
+    // 体验层表面细节只装饰当前场景；电气/HVAC/门合批 scope 由 decorator 显式排除。
+    this.surfaceDetails.decorateScene(this.exportRoot);
     this.remergeStaticUnits();
     // 跨 unit 静态合批：电气点位（76 unit ~290 mesh）按材质外观合成少量 BatchedMesh。
     // 家具不合批——碰撞分析需要逐 unit 改 emissive。
@@ -902,6 +1294,8 @@ export class HouseScene implements SceneApi {
     // 状态叠加层重放：此时 electrical 已合批、unit 组带坐标在场；给排水点位由
     // placeInfrastructureFixtures 稍后落位，那里会再重放一次把 plumbing 标记补齐。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
+    // 拆改层在重建后重放；新 mesh 已带 inspectionInitial，不依赖旧场景快照。
+    if (this.demolitionRenovationActive) this.setDemolitionRenovationVisible(true);
     this.readyState = 'ready';
     this.resolveReady();
     } catch (error) {
@@ -977,7 +1371,17 @@ export class HouseScene implements SceneApi {
   private batchHvacEntities(): void {
     const hvacGroup = this.exportRoot.children.find((child) => child.name === 'HVAC_CONFIRMED_ENTITIES');
     if (!hvacGroup) return;
-    this.batcher.batchScope('hvac', [...hvacGroup.children], hvacGroup);
+    const units = [...hvacGroup.children];
+    this.planCutHvacHidden.clear();
+    this.planCutHvacUnits.clear();
+    for (const unit of units) {
+      if (typeof (unit as { updateWorldMatrix?: unknown }).updateWorldMatrix !== 'function') continue;
+      unit.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(unit);
+      if (!bounds.isEmpty()) this.planCutHvacUnits.set(unit, { bounds, visible: unit.visible });
+    }
+    this.batcher.batchScope('hvac', units, hvacGroup);
+    this.syncPlanCutHvacVisibility();
   }
 
   // 玻璃快路径（transparent+opacity）下 alpha 混合对绘制顺序敏感：three.js 默认按物体中心
@@ -989,6 +1393,7 @@ export class HouseScene implements SceneApi {
     glass_infill: 10,
     frosted_privacy: 12,
     shower_screen: 13,
+    multi_panel_sliding_door_run: 14,
     hinged_glass_door: 13,
     sliding_door: 14,
   };
@@ -1041,6 +1446,8 @@ export class HouseScene implements SceneApi {
     this.hvacRenderer.clear();
     this.batcher.clearScope('hvac');
     this.clearRoot(this.exportRoot, (object) => object.name === 'HVAC_CONFIRMED_ENTITIES');
+    this.planCutHvacUnits.clear();
+    this.planCutHvacHidden.clear();
     this.hvacEntityIndex = { equipment: new Map(), terminals: new Map(), all: new Map() };
     this.hvacProjection = undefined;
     this.hvacExpectedExportIds = [];
@@ -1065,6 +1472,7 @@ export class HouseScene implements SceneApi {
       this.hvacCeilingState = undefined;
       if (ceilings.length > 0) this.setCeilingVisible(state.visible, state.opacity);
     }
+    this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
 
@@ -1391,6 +1799,67 @@ export class HouseScene implements SceneApi {
       mesh.visible = visible ? true : Boolean(initial.visible ?? false);
     });
     this.requestRender();
+  }
+
+  /** 拆改检视层：红=拆除、橙=改造/找平、蓝=新砌；只碰自己的 inspectionLayer。 */
+  setDemolitionRenovationVisible(visible: boolean): void {
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const mesh = object as THREE.Mesh;
+      const initial = (mesh.userData?.inspectionInitial ?? {}) as Record<string, unknown>;
+      const materials = Array.isArray(mesh.material)
+        ? (mesh.material as THREE.Material[])
+        : mesh.material
+          ? [(mesh.material as THREE.Material)]
+          : [];
+      for (const material of materials) {
+        if (visible) {
+          material.transparent = true;
+          material.opacity = Number(mesh.userData?.inspectionOpacity ?? 0.38);
+          material.depthTest = false;
+          material.depthWrite = false;
+        } else {
+          material.transparent = initial.transparent !== false;
+          material.opacity = Number(initial.opacity ?? 0.38);
+          material.depthTest = initial.depthTest !== false;
+          material.depthWrite = initial.depthWrite !== false;
+        }
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = visible ? 110 : Number(initial.renderOrder ?? 0);
+      mesh.visible = visible ? true : Boolean(initial.visible ?? false);
+    });
+    this.demolitionRenovationActive = visible;
+    this.requestRender();
+  }
+
+  /** 按源对象去重计数，避免一段墙拆成多 mesh 后把数量报大。 */
+  getDemolitionRenovationStatus(): {
+    active: boolean;
+    total: number;
+    demolish: number;
+    modify: number;
+    new: number;
+  } {
+    const ids: Record<'demolish' | 'modify' | 'new', Set<string>> = {
+      demolish: new Set(),
+      modify: new Set(),
+      new: new Set(),
+    };
+    this.builderViewRoot.traverse((object) => {
+      if (object.userData?.inspectionLayer !== 'demolition-renovation') return;
+      const action = object.userData?.renovationAction as 'demolish' | 'modify' | 'new' | undefined;
+      if (!action) return;
+      const sourceId = String(object.userData?.sourceObjectId ?? object.userData?.objectId ?? '');
+      if (sourceId) ids[action].add(sourceId);
+    });
+    return {
+      active: this.demolitionRenovationActive,
+      total: ids.demolish.size + ids.modify.size + ids.new.size,
+      demolish: ids.demolish.size,
+      modify: ids.modify.size,
+      new: ids.new.size,
+    };
   }
 
   /**
@@ -1889,7 +2358,80 @@ export class HouseScene implements SceneApi {
 
   setMepCoordinationVisible(visible: boolean): void {
     this.mepRenderer.setVisible(visible);
+    this.setPumpReserveInspectionVisible(visible || this.mepOverviewState !== undefined);
+    this.setWaterEntryInspectionVisible(visible || this.mepOverviewState !== undefined);
     this.requestRender();
+  }
+
+  /** 为 reserve-only 线框包络补可见名称，避免与通用选择/调试包围盒混淆。 */
+  private ensurePumpReserveLabel(root: THREE.Group): void {
+    if (root.getObjectByName('pump-reserve-label')) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = 'rgba(20,24,28,0.88)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#8a9298';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    ctx.fillStyle = '#f3f4f6';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('增压泵预留位', 20, 52);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('reserve-only · 不装泵', 20, 96);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texture, transparent: true, depthTest: false, depthWrite: false,
+    }));
+    label.name = 'pump-reserve-label';
+    label.position.set(0, 0.28, 0);
+    label.scale.set(1.2, 0.3, 1);
+    label.renderOrder = 130;
+    label.raycast = () => undefined;
+    label.userData = { inspectionLayer: 'pump-reserve', reserveLabel: true };
+    root.add(label);
+    // 预留位在柜内，普通深度测试会被柜门/侧板完全遮住；检视层用透视线框 + 名称浮签
+    // 让业主能定位“预留在这里”，正常 3D 仍随 root 一起隐藏。
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material) return;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        material.depthTest = false;
+        material.transparent = true;
+        material.opacity = 0.9;
+        material.needsUpdate = true;
+      }
+      mesh.renderOrder = 120;
+    });
+  }
+
+  /** 增压泵预留包络只在 MEP/预留检视层显示；正常 3D 必须保持隐藏。 */
+  private setPumpReserveInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'pump-reserve') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'pump-reserve') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
+  }
+
+  /** 入户阀件锚点只在 MEP 检视层显示；正常 3D 不画成实体设备箱。 */
+  private setWaterEntryInspectionVisible(visible: boolean): void {
+    for (const root of this.infrastructureMeshes) {
+      if (root.userData?.inspectionLayer !== 'water-entry') continue;
+      root.traverse((object) => {
+        if (object !== root && object.userData?.inspectionLayer !== 'water-entry') return;
+        object.visible = visible;
+      });
+      this.batcher?.setUnitVisible(root, visible);
+    }
   }
 
   setMepLayerVisible(layer: import('@shared/mep-hvac-coordination-schema').MepRoute['layer'], visible: boolean): void {
@@ -1918,7 +2460,11 @@ export class HouseScene implements SceneApi {
       this.setCeilingVisible(true, 0.22);
       this.ceilingRaycast = this.ceilingMeshes.map((mesh) => mesh.raycast);
       this.ceilingMeshes.forEach((mesh) => { mesh.raycast = () => undefined; });
-      this.infrastructureMeshes.forEach((mesh) => { mesh.visible = true; this.batcher?.setUnitVisible(mesh, true); });
+      this.infrastructureMeshes.forEach((mesh) => {
+        if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
+        mesh.visible = true;
+        this.batcher?.setUnitVisible(mesh, true);
+      });
       this.setHvacCoordinationVisible(hvacVisible);
       // Overview must not flatten confirmed/inferred/pending base opacity differences.
       this.mepRenderer.setOpacityMultiplier(1);
@@ -1936,13 +2482,18 @@ export class HouseScene implements SceneApi {
           if (raycast) mesh.raycast = raycast;
         });
         this.ceilingRaycast = [];
-        this.infrastructureMeshes.forEach((mesh) => { mesh.visible = state.infrastructure; this.batcher?.setUnitVisible(mesh, state.infrastructure); });
+        this.infrastructureMeshes.forEach((mesh) => {
+          if (mesh.userData?.inspectionLayer === 'pump-reserve' || mesh.userData?.inspectionLayer === 'water-entry') return;
+          mesh.visible = state.infrastructure;
+          this.batcher?.setUnitVisible(mesh, state.infrastructure);
+        });
         this.setHvacCoordinationVisible(state.hvac);
         this.mepRenderer.setOpacityMultiplier(state.mepOpacityMultiplier);
         this.setMepCoordinationVisible(state.mep);
         this.setElectricalTopologyVisible(state.electricalTopology);
       }
     }
+    this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
 
@@ -2026,6 +2577,9 @@ export class HouseScene implements SceneApi {
   }
 
   private slidingDoorGroups = new Map<string, THREE.Group>();
+  private pocketDoorGroups = new Map<string, THREE.Group>();
+  private singlePocketDoorGroups = new Map<string, THREE.Group>();
+  private multiPanelSlidingDoorGroups = new Map<string, THREE.Group>();
 
   refreshSlidingDoor(el: Extract<SceneElement, { type: 'sliding_door_run' }>): void {
     const group = this.slidingDoorGroups.get(el.id);
@@ -2034,6 +2588,53 @@ export class HouseScene implements SceneApi {
       slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
     });
     this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshPocketDoor(el: Extract<SceneElement, { type: 'pocket_door_run' }>): void {
+    const group = this.pocketDoorGroups.get(el.id);
+    if (!group) return;
+    refreshPocketDoorGroup(this.exportRoot, group, el, {
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+    });
+    this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshSinglePocketDoor(el: Extract<SceneElement, { type: 'single_pocket_door_run' }>): void {
+    const group = this.singlePocketDoorGroups.get(el.id);
+    if (!group) return;
+    let leafMaterial: THREE.Material | undefined;
+    let casingMaterial: THREE.Material | undefined;
+    group.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object.userData.singlePocketDoorLeaf) leafMaterial = object.material;
+      else if (object.userData.type === 'single_pocket_door_casing') casingMaterial = object.material;
+    });
+    const provider: SceneMaterialProvider = {};
+    if (leafMaterial) provider.singlePocketDoorLeaf = () => leafMaterial!;
+    if (casingMaterial) provider.singlePocketDoorCasing = () => casingMaterial!;
+    refreshSinglePocketDoorGroup(this.exportRoot, group, el, provider);
+    this.requestShadowUpdate();
+    this.requestRender();
+  }
+
+  refreshMultiPanelSlidingDoor(el: Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>): void {
+    const group = this.multiPanelSlidingDoorGroups.get(el.id);
+    if (!group) return;
+    refreshMultiPanelSlidingDoorGroup(this.exportRoot, group, el, this.pointWallIndex, Object.values(this.rooms), FLOOR_Y, {
+      multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
+    });
+    // 旧玻璃 mesh 已随 group 重建；AO/高保真掩膜每帧读 glassMeshes，必须同步替换引用。
+    this.glassMeshes = this.glassMeshes.filter((mesh) => !(mesh.userData.objectId === el.id && mesh.userData.type === 'multi_panel_sliding_door_run'));
+    group.traverse((object) => {
+      if ((object as THREE.Mesh).isMesh && object.userData.type === 'multi_panel_sliding_door_run' && object.userData.glass === true) {
+        this.glassMeshes.push(object as THREE.Mesh);
+      }
+    });
+    this.applyTransparentRenderOrder();
     this.requestShadowUpdate();
     this.requestRender();
   }
@@ -2048,9 +2649,22 @@ export class HouseScene implements SceneApi {
     return this.mountHostIndex;
   }
 
+  /** 湿区给排水世界标高：浏览器 MEP 端点与首建/刷新共用同一解算结果。 */
+  getPlumbingHeights(): PlumbingHeightResolution {
+    if (!this.plumbingHeights) throw new Error('HouseScene 尚未解出 PlumbingHeightResolution');
+    return this.plumbingHeights;
+  }
+
   placeInfrastructureFixtures(electrical: ElectricalPoint[], plumbing: PlumbingPoint[]): void {
+    // 空点位刷新不消费任何标高；非空刷新必须带首建同一上下文，不能回退声明高度。
+    if (plumbing.length > 0 && !this.plumbingHeights) {
+      throw new Error('给排水刷新缺首建 PlumbingHeightResolution 上下文，拒绝回退到声明高度');
+    }
     this.auditPlumbing = plumbing;
+    // 首建已由 buildScene 出给排水；刷新必须整体替换，不能把旧 plumbing unit 留在 exportRoot。
+    // 电气仍走首建 batchScope('electrical') 原路径，这里不清、不重建。
     this.batcher.clearScope('plumbing');
+    this.clearRoot(this.exportRoot, (object) => object.userData?.type === 'plumbing');
     this.decorations.clearMarkers();
     const result = buildInfrastructure({
       electrical,
@@ -2059,6 +2673,8 @@ export class HouseScene implements SceneApi {
       pointWalls: this.pointWallIndex,
       // 家具宿主索引（issue #98 二阶段 S1）：mount / anchor 点位无它即抛错。
       mountHosts: this.mountHostIndex,
+      // 湿区完成面标高必须来自首建同一解算；渲染层不补台阶高度。
+      plumbingHeights: this.plumbingHeights ?? undefined,
     });
     this.electricalMeshes = result.electrical;
     this.infrastructureMeshes = result.objects;
@@ -2069,11 +2685,25 @@ export class HouseScene implements SceneApi {
     for (const diagnostic of this.placementDiagnostics.points) {
       console.error('[scene] point placement:', diagnostic);
     }
+    const floorFollowers: Array<{ mesh: THREE.Mesh; roomId: string }> = [];
     for (const model of result.objects) {
       this.decorations.addMarker(model);
       if (MERGE_STATIC_UNITS && isMergeableUnit(model)) mergeUnitMaterials(model);
+      if (model.userData?.inspectionLayer === 'pump-reserve') this.ensurePumpReserveLabel(model);
+      const roomId = model.userData?.roomId as string | undefined;
+      if (roomId) {
+        model.traverse((child) => {
+          const mesh = child as THREE.Mesh;
+          if (mesh.isMesh && mesh.userData?.materialRole === 'invisible_drain_tile') {
+            floorFollowers.push({ mesh, roomId });
+          }
+        });
+      }
     }
     this.batcher.batchScope('plumbing', result.objects, this.decorations.root);
+    this.textureManager.setFloorFollowers(floorFollowers);
+    // 点位重载时若 MEP 检视层仍开着，预留包络跟随当前层状态，不因重建回到正常 3D。
+    this.setPumpReserveInspectionVisible(this.mepRenderer.group.visible || this.mepOverviewState !== undefined);
     // 状态叠加层若正开着：给排水点位刚落位，重放一次把 plumbing 标记层补齐
     // （非合批 mesh 已在快照里，重复进入只是重新上色，不重复快照）。
     if (this.elementStateHighlightActive) this.applyElementStateColors();
@@ -2280,6 +2910,14 @@ export class HouseScene implements SceneApi {
     this.batcher?.updateScopeMaterials('doors', (material) => {
       (material as THREE.MeshStandardMaterial).color?.set(appearance.color);
     });
+    // 单扇口袋门是动态门，不进入 doors 合批；换色时单独遍历其门扇。
+    for (const group of this.singlePocketDoorGroups.values()) {
+      group.traverse((object) => {
+        if (object.userData?.singlePocketDoorLeaf && object instanceof THREE.Mesh) {
+          (object.material as THREE.MeshStandardMaterial).color?.set(appearance.color);
+        }
+      });
+    }
   }
 
   getAllRoomIds(): string[] {
@@ -2370,7 +3008,8 @@ export class HouseScene implements SceneApi {
       // 墙静默不高亮（业主点包没反应，与 2026-11-02 那次 ids no-op 同一失效类）。
       // sourceWallIdOf 把拆段/拆面后缀桥回源墙 id再比一次。
       const wallId = objectId ? sourceWallIdOf(objectId) : undefined;
-      if (!((objectId && targetIds.has(objectId)) || (wallId && targetIds.has(wallId)) || (roomId && targetIds.has(roomId)))) return;
+      const pipeBoxId = objectId ? sourcePipeBoxIdOf(objectId) : undefined;
+      if (!((objectId && targetIds.has(objectId)) || (wallId && targetIds.has(wallId)) || (pipeBoxId && targetIds.has(pipeBoxId)) || (roomId && targetIds.has(roomId)))) return;
       // 数组材质（墙按 group 分材质）必须逐元素处理：旧守卫只挡 !mat，mat.emissive
       // 对数组是 undefined，.set 直接抛 TypeError——被 App 的「高亮失败不打断审批流」
       // 静默吞掉，traverse 在第一个数组材质墙处中断：后续范围全部不高亮、末尾的
@@ -2451,41 +3090,86 @@ export class HouseScene implements SceneApi {
     this.highlightStack.acquireMaterial(mat, color, durationMs);
   }
 
+  /** 目标对象的世界坐标：普通场景对象、HVAC 实体索引、合批实例、topic 对象四路同源。 */
+  private resolveObjectWorldPosition(targetId: string): THREE.Vector3 | null {
+    let position: THREE.Vector3 | null = null;
+    this.scene.traverse((obj) => {
+      if (position || obj.userData?.objectId !== targetId) return;
+      position = obj.getWorldPosition(new THREE.Vector3());
+    });
+    if (position) return position;
+
+    // 合批器会把源 mesh 从父节点摘下；HVAC 索引仍持有该 mesh 及其最后更新的 matrixWorld。
+    // 用它还原实体中心，避免 setCameraTarget 把“已合批”误判成“对象不存在”。
+    const indexed = this.hvacEntityIndex.all.get(targetId) as THREE.Mesh | undefined;
+    if (indexed?.geometry) {
+      if (!indexed.geometry.boundingBox) indexed.geometry.computeBoundingBox();
+      if (indexed.geometry.boundingBox) {
+        return indexed.geometry.boundingBox.clone().applyMatrix4(indexed.matrixWorld).getCenter(new THREE.Vector3());
+      }
+    }
+
+    // 其它合批对象（电气/给排水等）没有 HVAC 索引：从 batchUserData 找实例矩阵。
+    // 同一 unit 可能拆成多个零件，取全部命中实例的世界位置均值，避免相机对准某个边角。
+    const batchPositions: THREE.Vector3[] = [];
+    this.scene.traverse((obj) => {
+      const batch = obj as THREE.BatchedMesh;
+      if (!batch.isBatchedMesh || typeof batch.getMatrixAt !== 'function') return;
+      const userDataById = batch.userData?.batchUserData as Map<number, Record<string, unknown>> | undefined;
+      if (!(userDataById instanceof Map)) return;
+      for (const [instanceId, userData] of userDataById) {
+        if (userData.objectId !== targetId) continue;
+        if (typeof batch.getVisibleAt === 'function' && !batch.getVisibleAt(instanceId)) continue;
+        const matrix = new THREE.Matrix4();
+        batch.getMatrixAt(instanceId, matrix).premultiply(batch.matrixWorld);
+        batchPositions.push(new THREE.Vector3().setFromMatrixPosition(matrix));
+      }
+    });
+    if (batchPositions.length > 0) {
+      const center = new THREE.Vector3();
+      for (const point of batchPositions) center.add(point);
+      return center.multiplyScalar(1 / batchPositions.length);
+    }
+
+    this.topicGroup.traverse((obj) => {
+      if (!position && obj.userData?.objectId === targetId) {
+        position = obj.getWorldPosition(new THREE.Vector3());
+      }
+    });
+    return position;
+  }
+
   setCameraTarget(targetId: string) {
     const r = this.rooms[targetId];
+    if (this.isTopDown()) {
+      if (r) {
+        this.frameTopDown(r.x - r.width / 2, r.x + r.width / 2, r.z - r.depth / 2, r.z + r.depth / 2);
+        return;
+      }
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        this.frameTopDown(target.x - 2.5, target.x + 2.5, target.z - 2.5, target.z + 2.5);
+        return;
+      }
+    }
     if (r) {
       const target = new THREE.Vector3(r.x, 0, r.z);
       const camPos = new THREE.Vector3(r.x + 6, 8, r.z + 8);
       this.cameraAnimator.animateTo(camPos, target, 500);
     } else {
-      let found = false;
-      this.scene.traverse((obj) => {
-        if (!found && obj.userData?.objectId === targetId) {
-          const pos = new THREE.Vector3();
-          (obj as THREE.Object3D).getWorldPosition(pos);
-          const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-          this.cameraAnimator.animateTo(camPos, pos, 500);
-          found = true;
-        }
-      });
-      if (!found) {
-        this.topicGroup.traverse((obj) => {
-          if (!found && obj.userData?.objectId === targetId) {
-            const pos = new THREE.Vector3();
-            obj.getWorldPosition(pos);
-            const camPos = new THREE.Vector3(pos.x + 4, pos.y + 4, pos.z + 4);
-            this.cameraAnimator.animateTo(camPos, pos, 500);
-            found = true;
-          }
-        });
+      const target = this.resolveObjectWorldPosition(targetId);
+      if (target) {
+        const camPos = new THREE.Vector3(target.x + 4, target.y + 4, target.z + 4);
+        this.cameraAnimator.animateTo(camPos, target, 500);
       }
     }
     this.requestRender();
   }
 
   getCameraState(): CameraState {
+    const camera = this.activeCamera;
     return {
-      position: { x: this.camera.position.x, y: this.camera.position.y, z: this.camera.position.z },
+      position: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
       target: { x: this.controls.target.x, y: this.controls.target.y, z: this.controls.target.z },
     };
   }
@@ -2496,7 +3180,11 @@ export class HouseScene implements SceneApi {
 
   setMode(mode: 'orbit' | 'first-person' | 'top-down') {
     this._mode = mode;
-    this.controls.enabled = mode === 'orbit';
+    if (mode === 'top-down' && !this.isTopDown()) this.topDownView.enable();
+    if (mode !== 'top-down' && this.isTopDown()) this.topDownView.disable();
+    this.controls.enabled = mode === 'top-down'
+      ? this.topDownView.isOrthographicActive()
+      : mode === 'orbit' && !this.isTopDown();
     // 天花板：第一人称显示（沉浸），轨道/俯视隐藏（保持 dollhouse 俯视通透）
     this.setCeilingVisible(mode === 'first-person');
     if (mode === 'first-person' && this.mepOverviewState) {
@@ -2833,7 +3521,8 @@ export class HouseScene implements SceneApi {
         const mesh = object as THREE.Mesh;
         if (!mesh.isMesh) return;
         const objectId = String(mesh.userData?.objectId ?? '');
-        const state = direct.get(objectId);
+        const state = direct.get(objectId)
+          ?? (objectId.startsWith('pipe_box:') ? direct.get(pipeBoxStateIdOf(objectId)) : undefined);
         if (!state) return;
         if (Array.isArray(mesh.material)) return; // 多材质 mesh 不逐件上色（罕见；避免 array.clone 崩）
         if (!this.elementStateOriginalMaterials.has(mesh)) {
@@ -3063,12 +3752,16 @@ export class HouseScene implements SceneApi {
       wall: '墙面',
       ceiling: '顶面',
       ceiling_zone_solid: '吊顶',
+      demolition_region: '拆改 · 拆除',
+      renovation_region: '拆改 · 改造/找平',
+      new_partition_region: '拆改 · 新砌',
       door: '门',
       window: '窗',
       hvac_indoor: '空调内机',
       hvac_outdoor: '空调外机',
       platform: '平台',
       shower_screen: '淋浴玻璃隔断',
+      multi_panel_sliding_door_run: '三联动淋浴推拉门',
       hvac_condensate_candidate: 'HVAC · 冷凝水候选接入点 · 待确认',
     };
     if (type === 'hvac_condensate_candidate') return `${typeLabel[type]} + ${objectId.slice(objectId.lastIndexOf(':') + 1)}`;
@@ -3079,8 +3772,11 @@ export class HouseScene implements SceneApi {
       east: '东',
     };
 
-    if (type === 'platform' && this.platform) {
-      return this.platform.name;
+    // 平台点选名字按 roomId 找（北平台等其余构件与西设备平台各有名字；
+    // 只读 this.platform 会把北平台也叫成西设备平台）。
+    if (type === 'platform') {
+      if (roomId && room?.name) return room.name;
+      if (this.platform) return this.platform.name;
     }
 
     const fixtureLabel: Record<string, string> = {
@@ -3098,6 +3794,8 @@ export class HouseScene implements SceneApi {
       toilet: '马桶',
       shower: '淋浴',
       drain: '地漏',
+      water_supply: '入户阀件锚点',
+      pump_reserve: '增压泵预留位',
       washer: '洗衣机给排水',
       ceiling_light: '吸顶灯',
       pendant: '吊灯',
@@ -3296,7 +3994,7 @@ export class HouseScene implements SceneApi {
 
   raycastFromScreenCenter(options?: { hoverableOnly?: boolean }): HoverTarget | null {
     const { hoverableOnly = false } = options ?? {};
-    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.camera);
+    this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.activeCamera);
     return this.targetFromIntersects(this.raycaster.intersectObjects(this.scene.children, true), hoverableOnly);
   }
 
@@ -3327,12 +4025,14 @@ export class HouseScene implements SceneApi {
     const height = Math.max(1, rect.height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.topDownView.setAspect(this.camera.aspect);
     this.renderer.setSize(width, height, false);
+    this.postPipeline?.setSize(width, height, this.renderer.getPixelRatio());
     this.requestRender();
   }
 
   raycastRoomAtPointer(): string | null {
-    this.raycaster.setFromCamera(this.lastPointer, this.camera);
+    this.raycaster.setFromCamera(this.lastPointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     const hits = intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3347,7 +4047,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    this.raycaster.setFromCamera(pointer, this.camera);
+    this.raycaster.setFromCamera(pointer, this.activeCamera);
     const intersects = this.raycaster.intersectObjects(this.scene.children, true);
     return pickRoomIdFromHits(intersects.map((hit) => ({
       roomId: hit.object.userData?.roomId as string | undefined,
@@ -3364,7 +4064,7 @@ export class HouseScene implements SceneApi {
     const rect = this.canvas.getBoundingClientRect();
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera(this.pointer, this.camera);
+    this.raycaster.setFromCamera(this.pointer, this.activeCamera);
     const target = this.targetFromIntersects(
       this.raycaster.intersectObjects(this.scene.children, true),
       false,
@@ -3377,18 +4077,85 @@ export class HouseScene implements SceneApi {
   private lastRenderTime = performance.now();
 
   updateCameras(): void {
+    this.syncPlanCutMaterials();
     const now = performance.now();
     const deltaTime = now - this.lastRenderTime;
     this.lastRenderTime = now;
-    if (this._mode === 'orbit' && !this.cameraAnimator.isAnimating()) {
-      this.controls.update();
+    let controlsChanged = false;
+    if ((this._mode === 'orbit' || this.topDownView.isOrthographicActive()) && !this.cameraAnimator.isAnimating()) {
+      controlsChanged = this.controls.update();
     }
     this.cameraAnimator.update(deltaTime);
+    this.syncCameraMotionState(controlsChanged);
+  }
+
+  /** 第一人称移动/转向由 App 每帧上报；与轨道阻尼、相机动画汇成同一个运动态。 */
+  setExternalCameraMotion(active: boolean): void {
+    if (this.externalCameraMotion === active) return;
+    this.externalCameraMotion = active;
+    this.syncCameraMotionState(false);
+  }
+
+  private syncCameraMotionState(controlsChanged: boolean): void {
+    const active = this.orbitInteracting
+      || controlsChanged
+      || this.cameraAnimator.isAnimating()
+      || this.externalCameraMotion;
+    if (active === this.cameraMotionActive) return;
+    this.cameraMotionActive = active;
+    this.applyAmbientOcclusion();
+  }
+
+  getRenderQuality(): 'enhanced' | 'plain' {
+    return this.renderQuality;
+  }
+
+  setRenderQuality(quality: 'enhanced' | 'plain'): void {
+    if (this.renderQuality === quality) return;
+    this.renderQuality = quality;
+    this.requestRender();
+  }
+
+  setAmbientOcclusionEnabled(enabled: boolean): void {
+    if (this.ambientOcclusionEnabled === enabled) return;
+    this.ambientOcclusionEnabled = enabled;
+    this.applyAmbientOcclusion();
+    this.requestRender();
+  }
+
+  /**
+   * 遮蔽的实际生效态 = 用户开关 且 非俯视。俯视是正交 + 1.30 m 剖切：遮蔽用的 G-buffer 是覆盖材质渲染、
+   * 不带裁剪平面，剖切处只会出脏边；合流约定俯视只留轮廓线。
+   */
+  private applyAmbientOcclusion(): void {
+    this.postPipeline?.setAoEnabled(this.ambientOcclusionEnabled && !this.isTopDown() && !this.cameraMotionActive);
+  }
+
+  private ensurePostPipeline(): RenderPostPipeline {
+    if (!this.postPipeline) {
+      this.postPipeline = new RenderPostPipeline({
+        scene: this.scene,
+        camera: this.camera,
+        renderer: this.renderer,
+        includedRoots: [this.exportRoot],
+        includedObjectTypes: ['platform'],
+        glassMeshes: () => this.glassMeshes,
+      });
+      this.applyAmbientOcclusion();
+    }
+    return this.postPipeline;
   }
 
   renderFrame(): void {
     this.updateCompassLabels();
-    this.renderer.render(this.scene, this.camera);
+    // 两条渲染路径都走活动相机：俯视模式是正交相机（任务 B），直渲与后期管线不得各看一台相机。
+    if (this.renderQuality === 'enhanced') {
+      const pipeline = this.ensurePostPipeline();
+      pipeline.setCamera(this.activeCamera);
+      pipeline.render();
+    } else {
+      this.renderer.render(this.scene, this.activeCamera);
+    }
   }
 
   render(): void {
@@ -3421,7 +4188,7 @@ export class HouseScene implements SceneApi {
       const el = this.compassEls[key];
       if (!el) continue;
       const anchor = this.COMPASS_ANCHORS[key];
-      const projected = anchor.clone().project(this.camera);
+      const projected = anchor.clone().project(this.activeCamera);
       if (projected.z > 1) {
         el.style.opacity = '0';
         continue;
@@ -3441,7 +4208,7 @@ export class HouseScene implements SceneApi {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
-    raycaster.setFromCamera(mouse, this.camera);
+    raycaster.setFromCamera(mouse, this.activeCamera);
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const intersection = new THREE.Vector3();
     const hit = raycaster.ray.intersectPlane(floorPlane, intersection);
@@ -3468,14 +4235,19 @@ export class HouseScene implements SceneApi {
   dispose(): void {
     window.removeEventListener('resize', this.boundOnWindowResize);
     this.canvasResizeObserver.disconnect();
+    this.restorePlanCut();
+    this.clearPlanCutOverlay();
     // 高亮层栈：清掉所有未触发定时器——整体销毁中，恢复动作反而可能写进已 dispose 的批次纹理
     this.highlightStack.dispose();
     this.hvacRenderer.dispose();
     this.mepRenderer.dispose();
     this.electricalTopologyRenderer.dispose();
     this.decorations.dispose();
+    this.surfaceDetails.dispose();
     this.materials.dispose();
     this.batcher.disposeAll();
+    this.envManager.dispose();
+    this.postPipeline?.dispose();
     this.renderer.dispose();
   }
 }

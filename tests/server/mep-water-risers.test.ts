@@ -5,7 +5,12 @@
  * 入户→客卫冷水）此前在 y=0.18 平面走完，淋浴花洒在高 1.00m，
  * 中间缺 0.82m 纯竖直立管一段（4 × 0.82 = 3.28m），是真实要买的管。
  * 本测试钉住：每条干管解算折线末段须为同 (x,z) 的纯竖直段，
- * y 由 0.18 升至 1.00（立管 0.82m）。
+ * y 由各自干管标高升至 1.00。
+ *
+ * 2026-12-02 热水器迁至厨房南墙后，冷水干管标高 0.18→0.22m，与热水
+ * 干管分层 40mm；因此热水立管仍为 0.82m（0.18→1.00），冷水立管为
+ * 0.78m（0.22→1.00）。本测试按路线显式钉住两类期望，不再把四条线
+ * 错当成同一标高。
  *
  * 冷热立管分离（2026-11-17 D4 跟进，Codex blocking）：冷热不再共用
  * 同一根立管——冷口为混水阀冷水进水口，与热水立管间距 150mm
@@ -34,10 +39,10 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 const RISER_ROUTES = [
-  'water-v1-heater-to-mbath-hot',
-  'water-v1-entry-to-mbath-cold',
-  'water-v1-heater-to-gbath-hot',
-  'water-v1-entry-to-gbath-cold',
+  { id: 'water-v1-heater-to-mbath-hot', fromY: 0.18, rise: 0.82 },
+  { id: 'water-v1-entry-to-mbath-cold', fromY: 0.22, rise: 0.78 },
+  { id: 'water-v1-heater-to-gbath-hot', fromY: 0.18, rise: 0.82 },
+  { id: 'water-v1-entry-to-gbath-cold', fromY: 0.22, rise: 0.78 },
 ] as const;
 
 const TOL = 1e-6;
@@ -57,21 +62,30 @@ function loadResolution() {
   return resolveMepRoutes(coordination, sources);
 }
 
-for (const routeId of RISER_ROUTES) {
-  test(`D4 立管：${routeId} 末段为 0.82m 纯竖直段（y 0.18 → 1.00）`, () => {
+function finalRiser(points: Array<{ x: number; y?: number; z: number }>): { from: typeof points[number]; to: typeof points[number] } {
+  for (let index = points.length - 2; index >= 0; index -= 1) {
+    const from = points[index];
+    const to = points[index + 1];
+    if (Math.abs(from.x - to.x) <= TOL && Math.abs(from.z - to.z) <= TOL && Math.abs((to.y ?? 0) - (from.y ?? 0)) > TOL) {
+      return { from, to };
+    }
+  }
+  throw new Error('末段未找到纯竖直立管');
+}
+
+for (const { id: routeId, fromY, rise } of RISER_ROUTES) {
+  test(`D4 立管：${routeId} 末段为 ${rise.toFixed(2)}m 纯竖直段（y ${fromY.toFixed(2)} → 1.00）`, () => {
     const resolution = loadResolution();
     const item = resolution.routes.find((r) => r.route.id === routeId);
     assert.ok(item, `路由 ${routeId} 应可解算`);
     assert.equal(item.unresolved.length, 0, `路由 ${routeId} 应无悬空端点`);
     const points = item.points ?? [];
     assert.ok(points.length >= 2, `路由 ${routeId} 应有折线`);
-    const last = points[points.length - 1];
-    const prev = points[points.length - 2];
-    assert.ok(Math.abs(last.x - prev.x) <= TOL && Math.abs(last.z - prev.z) <= TOL, `${routeId} 末段须为同 (x,z) 的纯竖直段`);
+    const { from: prev, to: last } = finalRiser(points);
     assert.ok(prev.y !== undefined && last.y !== undefined, `${routeId} 立管两端须有标高 y`);
-    assert.ok(Math.abs(prev.y - 0.18) <= TOL, `${routeId} 立管起点须在 y=0.18，实际 ${prev.y}`);
+    assert.ok(Math.abs(prev.y - fromY) <= TOL, `${routeId} 立管起点须在 y=${fromY.toFixed(2)}，实际 ${prev.y}`);
     assert.ok(Math.abs(last.y - 1.0) <= TOL, `${routeId} 立管终点须在花洒高 y=1.00，实际 ${last.y}`);
-    assert.ok(Math.abs(last.y - prev.y - 0.82) <= TOL, `${routeId} 立管长须为 0.82m`);
+    assert.ok(Math.abs(last.y - prev.y - rise) <= TOL, `${routeId} 立管长须为 ${rise.toFixed(2)}m`);
   });
 }
 
@@ -79,8 +93,7 @@ function riserFoot(routeId: string): { x: number; z: number } {
   const resolution = loadResolution();
   const item = resolution.routes.find((r) => r.route.id === routeId);
   assert.ok(item, `路由 ${routeId} 应可解算`);
-  const points = item.points ?? [];
-  const prev = points[points.length - 2];
+  const prev = finalRiser(item.points ?? []).from;
   assert.ok(prev.x !== undefined && prev.z !== undefined, `${routeId} 立管起点须有平面坐标`);
   return { x: prev.x, z: prev.z };
 }

@@ -109,6 +109,21 @@ interface Section {
 
 const plan = (c: Ctx): any => c.hvac.plans.find((p: any) => p.id === 'A2');
 
+/**
+ * 吊顶分区完成面 = 分区所在房间的板底（house.yaml rooms[].height）− 降板厚度，
+ * 与 SceneBuilder 的 `buildCeilingZone(zone, room.height)` 同一式子。
+ * 不用 project.floor_height（全屋 2.80 口径）：厨房板底 2.91、客餐厅 2.82，拿 2.80 去减会少 0.02～0.11m
+ * （2026-12-05 前本表印 2.48 / 2.39，实际均为 2.50）。分区或房间缺失时抛错，不回落到 2.80 编数。
+ */
+function ceilingFinishOf(c: Ctx, zoneId: string): string {
+  const zone = (c.ceiling as any[]).find((x) => x.id === zoneId);
+  const room = (c.house.rooms as any[]).find((r) => r.id === zone?.room);
+  if (!zone || !room || typeof room.height !== 'number' || typeof zone.thickness !== 'number') {
+    throw new Error(`ceilingFinishOf：找不到分区 ${zoneId} 或其房间板底 height，无法折算完成面`);
+  }
+  return `${fmt2(room.height - zone.thickness)} m`;
+}
+
 const SECTIONS: Section[] = [
   {
     title: '预算与阶段',
@@ -253,27 +268,28 @@ const SECTIONS: Section[] = [
         note: '2026-10-05 业主确认；机位/风口/吊顶净空仍待量房与厂家深化',
       },
       {
-        label: '西设备平台',
+        label: '北平台（外机位）',
         value: (c) => {
           const verts = new Map((c.geometry.vertices as any[]).map((v) => [v.id, v]));
-          const pts = (c.geometry.platform.boundary as string[]).map((id) => verts.get(id));
+          const platform = (c.geometry.platforms as any[] | undefined)?.find((item) => item.id === 'north_platform');
+          const pts = (platform?.boundary as string[]).map((id) => verts.get(id));
           const xs = pts.map((p: any) => p.x);
           const zs = pts.map((p: any) => p.z);
           const sx = Math.max(...xs) - Math.min(...xs);
           const sz = Math.max(...zs) - Math.min(...zs);
           return `${fmt(sx)}×${fmt2(sz)} m（bbox ${(sx * sz).toFixed(2)} ㎡）`;
         },
-        source: 'config/hvac.yaml:33',
-        note: '含 r=1.0 西北圆角后「可用约 1.39 ㎡」是**估算**，权威 bbox 见 fact.west_platform_area ※',
+        source: 'config/layout/model-geometry.yaml:platforms.north_platform',
+        note: '外机 provisional (6.60,−0.8275)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核',
       },
       {
         label: '外机外廓',
         value: (c) => {
           const o = plan(c).outdoor;
-          return `${fmt2(o.width)}×${fmt2(o.depth)}×${fmt2(o.height)} m`;
+          return `${o.width.toFixed(3)}×${o.depth.toFixed(3)}×${o.height.toFixed(3)} m；底面 y=${o.bottom_y.toFixed(2)}m`;
         },
-        source: 'config/hvac.yaml:29-31',
-        note: '**estimated**；200W 级实测尺寸与平台散热核算 site_pending（pending-site-data.md #39）',
+        source: 'config/hvac.yaml:outdoor',
+        note: 'north_platform provisional；宽/高按 200 机型手册，depth 0.400m 为 inferred，完整合同机型手册与现场落位仍待核',
       },
     ],
   },
@@ -284,7 +300,7 @@ const SECTIONS: Section[] = [
         label: '回路总数',
         value: (c) => `${(c.topology.circuits as any[]).length} 路`,
         source: 'config/electrical-topology.yaml:5',
-        note: 'circuits.length=20；DEC-2026-10-13-R5 删电视墙灯带整条照明回路后回到 20；fact.circuit_count 对账 ※',
+        note: (c) => `circuits.length=${(c.topology.circuits as any[]).length}；2026-12-05 走地整改新增 dedicated_waterbar_s1 后为 23 路；fact.circuit_count 对账 ※`,
       },
       {
         label: '空调内机回路',
@@ -307,8 +323,8 @@ const SECTIONS: Section[] = [
           if (ids.length === 0) throw new Error('topology 未找到 hvac 外机回路：拒绝输出 0 路');
           return `${ids.length} 路 ${ids.join(' + ')}`;
         },
-        source: 'config/electrical-topology.yaml:94',
-        note: 'GB 55038 7.4.4 单独成路；C32A+漏保 / 4.0mm²(φ20) proposed，输入估 ≈6kW',
+        source: 'config/electrical-topology.yaml:hvac_power_outdoor_a2',
+        note: 'GB 55038 7.4.4 单独成路；220V 单相 / C40A+漏保 / 3×10mm²；通讯 2 芯屏蔽×2.75mm²',
       },
       {
         label: '电气点位数',
@@ -335,26 +351,37 @@ const SECTIONS: Section[] = [
       {
         label: '结构层高/室内净高',
         value: (c) => `${fmt2(c.house.project.floor_height)} m`,
-        source: 'config/house.yaml:7；docs/mep-construction-guidance.md:76',
-        note: '邻户结构板 +2830 佐证；fact.floor_height_net 由 house.yaml 派生 ※',
+        source: 'config/house.yaml:7；survey/701_survey_corrected.yaml room_heights_mm',
+        note: '业主 2026-11-27 激光实测客厅 2820 / 餐厅 2826（卧室区 2885–2910）佐证；fact.floor_height_net 由 house.yaml 派生 ※',
       },
       {
         label: 'A 区吊顶完成面',
-        value: (c) => {
-          const z = (c.ceiling as any[]).find((x) => x.id === 'ceiling_living');
-          return `${fmt2(c.house.project.floor_height - z.thickness)} m`;
-        },
+        value: (c) => ceilingFinishOf(c, 'ceiling_living'),
         source: 'config/mep-hvac-coordination.yaml:7',
-        note: '0.30m 降板（2.80−0.30）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）',
+        note: '0.32m 降板（板底 2.82−0.32）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.48，改按分区所在房间的板底（house.yaml rooms[].height，与 SceneBuilder 同源）',
       },
       {
         label: 'B 区铝扣板完成面',
-        value: (c) => {
-          const z = (c.ceiling as any[]).find((x) => x.id === 'ceiling_kitchen');
-          return `${fmt2(c.house.project.floor_height - z.thickness)} m`;
-        },
+        value: (c) => ceilingFinishOf(c, 'ceiling_kitchen'),
         source: 'config/mep-hvac-coordination.yaml:12',
-        note: '0.30m 降板（2.80−0.30）；厨房/主卫/客卫三区，空腔 300mm（2026-11-12 由 0.15m 板厚/空腔 150mm 下调）',
+        note: '降板厚度随房间板底（厨房 2.91−0.41、主卫 2.882−0.382、客卫 2.907−0.407，完成面均 2.50）；厨房/主卫/客卫三区，空腔 = 板底 − 2.50（410 / 382 / 407mm；2026-11-12 由 0.15m 板厚下调）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.39',
+      },
+      {
+        label: '厨卫铝扣板饰面',
+        // 读对象本体（buckle_panel.color / gloss），三区不一致直接抛错——与 verify:rules 的
+        // ceiling_buckle_finish_consistent 同一判据，这里不另立口径、不手抄「哑光白」三个字。
+        value: (c) => {
+          const panels = (c.ceiling as any[]).filter((x) => x.type === 'aluminum_buckle' && x.buckle_panel?.gloss !== undefined);
+          const keys = new Set(panels.map((x) => `${x.buckle_panel.gloss} ${String(x.buckle_panel.color).toLowerCase()}`));
+          if (panels.length === 0 || keys.size !== 1) {
+            throw new Error(`铝扣板饰面须全部分区一致，实得 ${panels.length === 0 ? '（无分区声明）' : [...keys].join(' / ')}`);
+          }
+          const { color, gloss } = panels[0].buckle_panel;
+          const glossLabel: Record<string, string> = { matte: '哑光', satin: '缎光', gloss: '亮光' };
+          return `${glossLabel[gloss]} ${color}（${panels.map((p) => p.id.replace(/^ceiling_/, '')).join('/')} 统一）`;
+        },
+        source: 'config/model/envelope/ceiling.yaml（ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 的 buckle_panel）',
+        note: '2026-12-05 业主裁定三区统一哑光白；color 是渲染取证值、不是色号——真实色号、表面工艺与厚度待门店样板（决策门 D15 仍 open）',
       },
       {
         label: '客餐厅面积',
@@ -428,7 +455,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: '#39 暖通待验证项',
-        value: () => 'pending（外机实测尺寸/平台散热/厂家配电图/风口加长计价/冷负荷计算书）',
+        value: () => 'pending（北平台 provisional 落位/合同机型完整手册/厂家配电图/风口加长计价/冷负荷计算书）',
         source: 'config/hvac.yaml commercial 块 + plans 的 blocker',
         note: '已成交 36000，但上述项闭环前不冻结施工',
       },

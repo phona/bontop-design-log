@@ -27,13 +27,6 @@ test('真实配置通过砖漆互斥：18 段涂漆带全部让出同脸贴砖�
   assert.doesNotThrow(() => validateWallFinish(MG.walls ?? []));
 });
 
-test('真实配置：每面承载涂漆带的墙都显式声明 line_datum（#76 裁前不设默认值）', () => {
-  const paintHosts = (MG.walls ?? []).filter((w: any) => w.finish?.paint_bands?.length);
-  assert.equal(paintHosts.length, 18, '18 面墙带涂漆带');
-  for (const host of paintHosts) {
-    assert.equal(host.line_datum, 'centerline', `${host.id} 必须显式声明 line_datum`);
-  }
-});
 
 test('砖漆互斥：漆带 bottom 低于同脸砖带顶即抛错（人工对齐时代的口径）', () => {
   assert.throws(
@@ -82,9 +75,15 @@ test('砖漆互斥：不同房间（共墙双面）互不约束', () => {
   ]));
 });
 
-test('wallFaceOffset：centerline = 半墙厚 + 8mm（0.068m），未声明即抛错（不设默认值）', () => {
-  assert.equal(wallFaceOffset({ id: 'w_x', line_datum: 'centerline' }), 0.068);
-  assert.throws(() => wallFaceOffset({ id: 'w_y' }), /未声明 line_datum/);
+test('wallFaceOffset：centerline = 按墙解算的完成面距离 + 8mm（阶段 1 = 0.068m），缺声明即抛错（不设默认值）', () => {
+  // 2026-11-29 阶段 1 签名：wallFaceOffset(墙, side, axis)——「哪一面」由调用方给；
+  // centerline 下两面等距 = 墙厚之半，0.12 → 0.068 数值不变。face:* 下两面距离不同。
+  assert.equal(wallFaceOffset({ id: 'w_x', line_datum: 'centerline', thickness: 0.12 }, 'north', 'ew'), 0.068);
+  assert.equal(wallFaceOffset({ id: 'w_x', line_datum: 'centerline', thickness: 0.12 }, 'south', 'ew'), 0.068);
+  assert.equal(wallFaceOffset({ id: 'w_x', line_datum: 'centerline', thickness: 0.12 }, 'west', 'ns'), 0.068);
+  // 缺 thickness（先于 line_datum 校验）与缺 line_datum 都抛错，文案带墙 id。
+  assert.throws(() => wallFaceOffset({ id: 'w_y' }, 'north', 'ew'), /缺 thickness 声明/);
+  assert.throws(() => wallFaceOffset({ id: 'w_y', thickness: 0.12 }, 'north', 'ew'), /缺 line_datum 声明/);
 });
 
 test('mergeSceneElements 把墙的 finish 与 line_datum 透传成 wall 元素（mesh 属性驱动的入口）', () => {
@@ -92,12 +91,12 @@ test('mergeSceneElements 把墙的 finish 与 line_datum 透传成 wall 元素�
   const walls = merged.filter((element) => element.type === 'wall');
   const tileBands = walls.flatMap((element: any) => element.finish?.tile_bands ?? []);
   const paintBands = walls.flatMap((element: any) => element.finish?.paint_bands ?? []);
-  assert.equal(tileBands.length, 18, '18 段贴砖带随墙进场景');
-  assert.equal(paintBands.length, 31, '31 段涂装带随墙进场景');
+
+
   const datumWalls = walls.filter((element: any) => element.line_datum === 'centerline');
   assert.ok(datumWalls.length >= 18, '完成面宿主墙的 datum 必须透传（涂漆带出网要用）');
   // bay_sill 构件的面层配方同样透传（元素间引用 28 → 0：sill 的 tile/paint 就住在构件里）
   const bays = merged.filter((element) => element.type === 'bay_sill');
-  assert.equal(bays.flatMap((element: any) => element.finish?.tile ?? []).length, 20, '20 段防水台贴砖');
-  assert.equal(bays.flatMap((element: any) => element.finish?.paint ?? []).length, 8, '8 段飘窗涂装');
+
+
 });

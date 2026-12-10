@@ -45,6 +45,8 @@ export interface ProjectApiHouse {
   rooms: RoomLayout[];
   /** 入户花园等服务台地；无声明时路由仍发该键，JSON 序列化后为缺省。 */
   platform?: RoomLayout;
+  /** 其余独立室外构件（如北平台）：只供渲染画地面，不进 rooms/面积汇总。 */
+  platforms?: RoomLayout[];
   /** 阶段可见家具（几何渲染用）。**定位宿主不用它**——见 furnishingsAll。 */
   furnishings: FurnishingsYaml;
   /** 未按阶段过滤的全量家具：仅用于 mountHosts 定位宿主（阶段可见性与定位宿主是两个关注点）。 */

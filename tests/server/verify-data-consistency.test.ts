@@ -10,8 +10,10 @@ const wall = {
   x2: 10,
   z2: 0,
   openings: [{ id: 'd_test', type: 'door', x: 5, z: 0, width: 2 }],
-  // 墙线基准（口径 A）：离完成面距离按 line_datum 解算，真实墙条目均声明
+  // 墙线基准与厚度（口径 A + 2026-11-29 阶段 1）：离完成面距离按 line_datum + thickness
+  // 经 shared/wall-faces.ts 按墙解算，真实墙条目均声明
   line_datum: 'centerline' as const,
+  thickness: 0.12,
 };
 
 describe('wall point placement consistency', () => {
@@ -19,6 +21,24 @@ describe('wall point placement consistency', () => {
     // 2026-11-07 issue #98 S1：along 直接对 openingsAlongWall 的 span 判定（门洞 span [4,6]）
     const issues = checkWallPointPlacements([wall], [{ id: 'inside', wall: 'w_test', wall_side: 'north', along: 5 }], new Set());
     assert.equal(issues.some(issue => issue.level === 'error' && issue.opening === 'd_test'), true);
+  });
+
+  it('uses the finished frame cut for point-in-opening and edge distance', () => {
+    const finishedWall = {
+      ...wall,
+      openings: [{
+        id: 'd_finished', type: 'door', x: 5, z: 0, width: 0.9, height: 2.1,
+        door_leaf_width: 0.8, door_leaf_height: 2.0, swing: 'inward' as const, hinge: 'start' as const,
+      }],
+    };
+    // 毛坯沿墙 [4.55,5.45]；成品门框外沿 [4.55,5.40]。
+    const infill = checkWallPointPlacements([finishedWall], [{ id: 'infill', wall: 'w_test', wall_side: 'north', along: 5.42 }], new Set());
+    assert.equal(infill.some((issue) => issue.level === 'error' && issue.opening === 'd_finished'), false);
+    const edge = infill.find((issue) => issue.level === 'warning' && issue.opening === 'd_finished');
+    assert.ok(edge);
+    assert.equal(edge.distance, 0.020000000000000462);
+    const inside = checkWallPointPlacements([finishedWall], [{ id: 'inside', wall: 'w_test', wall_side: 'north', along: 5.3 }], new Set());
+    assert.equal(inside.some((issue) => issue.level === 'error' && issue.opening === 'd_finished'), true);
   });
 
   it('accepts a point outside the opening', () => {

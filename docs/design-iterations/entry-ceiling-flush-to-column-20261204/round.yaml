@@ -1,0 +1,110 @@
+schema: design-iteration-round/v1
+iteration_id: entry-ceiling-flush-to-column-20261204
+index:
+  order: 72
+  topic: ceiling
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-04 看图指出入户玄关与餐厅之间吊顶不连续、称餐厅是「口字形吊顶」，要「拉平到柱子」。同日两轮裁定：先按 AskUserQuestion 选「补断口连成一片 2.50m 平顶」（把玄关平顶西扩到柱线）→ 业主再看图发现整片平顶把口字的立面边抹没了、很丑，当日推翻，改选「玄关改成一条降板边、拉到柱子收口」→ 进一步确认走「补口字东边」。最终方案：撤销玄关平顶西扩（退回 B4 矩形），新增独立边带 ceiling_dining_east_band（有立面的 2.50m 降板带，北端收于入户脚块柱子、南接客厅边吊），与既有西带/北带/客厅北缘边吊合成围餐桌的完整口字，餐桌上方仍保 2.82m 原顶。纯视觉微调（改/加声明），按 visual-change-playbook §5 只记单轮 round.yaml，不开五件套。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: entry-ceiling-flush-to-column-20261204
+  subject: 玄关吊顶补口字东边、拉到入户脚块柱子收口
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-entry-ceiling-flush-to-column-20261204
+    authority: 2026-12-04 业主会话裁定（看图说话：「吊顶拉平到柱子」「餐厅是口字形吊顶」+ 两轮 AskUserQuestion 收敛）
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 【最终】撤销当日早些的「玄关平顶西扩覆盖脚块」方案——整片平顶把口字的立面边抹掉、业主判丑。ceiling_entry_foyer 西缘退回 B4 值 x=11.6054、面积回 2.70361㎡、与 entry_foyer_floor 重新同矩形。
+      - 【最终】新增 ceiling_dining_east_band：0.5m 宽、底 2.50m、厚 0.320 的降板边带，area [10.9855,2.45,11.4855,4.30]；北端收于入户脚块 w_blk_north 中线（柱位），南端接 ceiling_living 北缘 z=4.30，西缘 x=10.9855 与餐厅北带东端共线。与西带/北带/客厅北缘边吊合成口字，餐桌上方保 2.82m 原顶。
+      - 立面与平顶硬正交、不新增 cove（R05 语言）；各对接角正交，不做圆角/凹弧。柱面↔带底阴角做顺直阴角条（或 10mm 阴影缝脱开），同材质同色（纯施工工艺，3D 不表达，仅登记）。
+      - 不覆盖任何电气/给排水点位；点位定位仍走各自解算器。
+  priority:
+    - 兑现业主要的「口字形吊顶」边线闭合，而非把玄关铺成整片平顶。
+    - 守住公共区完成面 2.50m 一贯口径与餐桌上方 2.82m 原顶。
+  allowed_scope:
+    changes:
+      - config/model/envelope/ceiling.yaml 新增 ceiling_dining_east_band + ceiling_entry_foyer area 回退与 note。
+      - 对应测试快照、生成物与索引。
+  forbidden:
+    changes:
+      - 不改完成面标高、不改餐桌上方 2.82m 平顶、不新增 cove、不做圆角/凹弧。
+      - 不动 A2 内机/supply_living 风口/ceiling_living 北缘 z=4.30/任何电气给排水点位/入户花园服务吊顶（OI-95）。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 交房复尺核对东边带北端与入户脚块柱面、南端与客厅边吊的收口是否齐整（设计预演，尚未施工）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  column:
+    id: w_blk_north
+    bbox_measured: "x[10.986,11.605] z[2.33,2.57] 顶 y=2.82（3D 拾取实测；上部藏入吊顶空腔，室内只露 0→2.50m 柱身）"
+    description: 入户脚块（原入户黑块），餐厅口字东北角，业主所称「柱子」。
+  foyer_ceiling:
+    area_final: [11.6054, 2.155, 12.8855, 4.267]
+    net_area_final_m2: 2.70361
+    finish_y: 2.50
+    thickness: 0.40
+    note: 当日早些的平顶西扩（x1→10.9855、净 4.0128㎡）已撤销，退回 B4 矩形。
+  east_band:
+    area: [10.9855, 2.45, 11.4855, 4.30]
+    width_m: 0.5
+    thickness: 0.320
+    bottom_y: 2.50
+    net_area_m2: 0.925
+    pricing_form: edge_drop
+    room: living_dining
+  ring_closure:
+    west: "ceiling_dining_west_band x[7.5005,8.0005] z[1.4475,4.30]"
+    north: "ceiling_dining_north_band x[8.0005,10.9855] z[1.4475,2.0475]"
+    northeast_corner: "w_blk_north 脚块（北带东端 x=10.9855 与东带北端 z=2.45 通过脚块实体衔接成口字东北角）"
+    east: "ceiling_dining_east_band x[10.9855,11.4855] z[2.45,4.30]（本轮新增）"
+    south: "ceiling_living z[4.30,5.51]（客厅北缘边吊，口字南边）"
+    center: "餐桌上方保 2.82m 原顶，不做平吊"
+fact_table:
+  confirmed:
+    - gate:visual CLEAR（改动前/后）：浏览器渲染的是当前 config。
+    - 3D 拾取确认柱子＝w_blk_north，bbox x[10.986,11.605] z[2.33,2.57] 顶 y=2.82。
+    - 新东边带与门厅吊顶（西缘 x=11.6054）、餐厅北带（z≤2.0475）、客厅设备带（z≥4.30）均无几何重叠——takeoff overlaps=[]、overlapAreaM2=0。
+    - 东边带净 0.925㎡（0.5×1.85）；玄关吊顶回 2.70361㎡。
+    - 餐厅严格讲此前无完整口字（西/北/南三边 + 餐桌 2.82 原顶），口字感来自 R150 角部与连续装饰百叶；本轮补东边使之闭合。
+  inferred:
+    - 东边带收口以设计预演表达，尚未施工复尺。
+  user_decision:
+    - 「柱子」＝w_blk_north；最终要的是「口字形吊顶的边线」，非整片平顶（整片平顶被业主判丑，当日推翻）。
+    - 边带走「补口字东边」线：北端收柱、南接客厅边吊，非门厅北边/门厅西边方案。
+    - 维持 12-03 玄关归属 entry_garden 与 2.50m 完成面口径。
+objects:
+  - id: ceiling_dining_east_band（新增）
+    change: 新建口字东边降板带 area [10.9855,2.45,11.4855,4.30]、厚 0.320/底 2.50/edge_drop、净 0.925㎡；北端收于脚块柱位、南端接客厅边吊、西缘与北带东端共线；硬正交无 cove/圆角；overlap=0。
+  - id: ceiling_entry_foyer
+    change: 当日早些的平顶西扩（x1 11.6054→10.9855、净 4.0128㎡）撤销，area 退回 [11.6054,2.155,12.8855,4.267]、净 2.70361㎡、与 entry_foyer_floor 重新同矩形；note 保留完整当日裁定轨迹（先扩张、后推翻、最终东边带方案）。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass_static_views_only
+  verification:
+    - { command: npm run gate:visual, result: "CLEAR（改动前后各一次）" }
+    - { command: npm run takeoff:ceiling, result: "东边带净 0.925㎡、玄关回 2.70361㎡；overlap=0.000㎡（overlaps=[]）" }
+    - { command: npm run typecheck, result: pass }
+    - { command: "npx tsx --test ceiling-config/ceiling-cove（foyer area 断言）", result: pass }
+    - { command: npm run verify:all, result: "总量类快照/parity 受工作区并行在途改动（ceiling_master_beam 被改为 5.95㎡）影响而红，非本轮所致；玄关几何与 gate:visual 自身正常" }
+  evidence:
+    views: [dining_ring_east_band, dining_table_toward_entry_column]
+  deleted: []
+  overturned:
+    - 【当日早些本轮裁定】「玄关平顶西扩至柱线 x=10.9855、净 4.0128㎡、连成一片平顶」——业主看图判丑（整片平顶抹掉口字立面边），当日推翻，退回 B4 矩形。
+    - 收口口径随之调整：平顶扩张版的「吊顶西缘与柱西脸共面同材质整面」不再适用；最终为「东边带北端收于柱位、柱面↔带底阴角顺直收口」。
+  silent_failure_conditions:
+    - 东边带若与门厅吊顶/北带/客厅带发生几何重叠 → takeoff overlaps 显形；本轮 overlap=0。
+    - 若误把餐桌上方也做平吊 → 推翻 2.82 原顶决策且违反风格指南「不做回字吊顶」；本轮餐桌上方仍原顶。
+    - 若误启用 cove_fillets/圆角 → takeoff fail-closed 或违背 R05 硬正交；本轮无 cove、无圆角。
+    - 全仓门禁若 STALE → gate:visual 拦截；改动前后均 CLEAR。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

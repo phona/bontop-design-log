@@ -182,6 +182,29 @@ export function sourceWallIdOf(objectId: string): string {
 }
 
 /**
+ * 场景 objectId → 包管源 id。正常实体状态查法是 `pipe_box:<id>`，工作包范围仍用裸 id；
+ * 壁龛/零件与拆改幽灵体可能带 `:niche`/`:modify` 后缀，统一在这里桥接，查法不得分叉。
+ */
+export function sourcePipeBoxIdOf(objectId: string): string {
+  const prefixed = objectId.startsWith('pipe_box:');
+  const withoutPrefix = prefixed ? objectId.slice('pipe_box:'.length) : objectId;
+  const nicheSuffix = withoutPrefix.indexOf(':niche');
+  if (nicheSuffix !== -1) return withoutPrefix.slice(0, nicheSuffix);
+  const modifySuffix = withoutPrefix.indexOf(':modify');
+  if (modifySuffix !== -1) return withoutPrefix.slice(0, modifySuffix);
+  const partSuffix = prefixed ? withoutPrefix.indexOf(':') : -1;
+  return partSuffix === -1 ? withoutPrefix : withoutPrefix.slice(0, partSuffix);
+}
+
+/**
+ * 状态层 objectId → 状态表 id。包管本体和壁龛部件都命中宿主 `pipe_box:<id>`；
+ * 工作包范围查询仍用 sourcePipeBoxIdOf 的裸 id，两种查法共用这一显式桥接。
+ */
+export function pipeBoxStateIdOf(objectId: string): string {
+  return `pipe_box:${sourcePipeBoxIdOf(objectId)}`;
+}
+
+/**
  * 点位来源的 `select {all: true}` → 项目数据里该分类的全部点位（2026-11-04 issue #65）。
  *
  * 键 = links 的 `source`，值 = `ProjectScopeInput.house` 下承载该分类全量清单的字段。
@@ -326,9 +349,9 @@ export function buildObjectPackageIndex(
     const packageId = link.budget_ref?.id;
     if (!packageId) continue;
     const {roomIds, objectIds, pointIds, projectScope} = resolvePackageScope(link, project);
-    // 全项目范围的包（PKG-000/005/010/142/170 等）不占反查——否则点任何对象
-    // 都跳它，噪声淹没真实归属
-    if (projectScope) continue;
+    // 全项目范围包默认不占反查；但若同一 link 还声明了显式 ids/room_ids，
+    // 这些具体对象仍应可反查（2026-12-03 口袋门组合柜：furnishings all + overlay id）。
+    if (projectScope && roomIds.length === 0 && objectIds.length === 0) continue;
     // 点位也进索引：点电气/给排水对象的拾取链路（batchUserData 桥接）是通的，
     // 能反查归属包；高亮侧同样消费这批 id（第三步已落地，见 pointIds 注释）。
     for (const id of [...roomIds, ...objectIds, ...pointIds]) {

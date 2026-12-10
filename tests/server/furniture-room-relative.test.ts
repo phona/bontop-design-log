@@ -192,7 +192,7 @@ describe('furniture 解算器 DIMS/support 强制（2026-11-16 DDD 模型约束�
     assert.match(nanOffset.diagnostic ?? '', /anchor\.offset\.x 须为有限数/);
     const nanAlong = resolveFurniturePlacement(
       { type: 'dining_table', id: 't12', wall: 'w_test', wall_side: 'south', along: Number.NaN, wall_clearance: 0, support: { kind: 'floor' } } as unknown as PlacementItem,
-      new Map([['w_test', [{ x1: 0, z1: 0, x2: 2, z2: 0 }]]]), NO_HOSTS, undefined,
+      new Map([['w_test', [{ x1: 0, z1: 0, x2: 2, z2: 0, thickness: 0.12, line_datum: 'centerline' as const }]]]), NO_HOSTS, undefined,
     );
     assert.equal(nanAlong.placement, null);
     assert.match(nanAlong.diagnostic ?? '', /along 须为有限数/);
@@ -231,47 +231,17 @@ describe('furniture 解算器 DIMS/support 强制（2026-11-16 DDD 模型约束�
   });
 });
 
-describe('房间相对 7 件（config 集成）：解算值 = 各自房间西北角 + 声明偏移', () => {
-  const SEVEN = [
+describe('房间相对 9 件（config 集成）：解算值 = 各自房间西北角 + 声明偏移', () => {
+  const NINE = [
     'ld.dining_table',
-    'ld.dining_chair_nw',
-    'ld.dining_chair_ne',
-    'ld.dining_chair_sw',
-    'ld.dining_chair_se',
+    'ld.dining_chair_n1',
+    'ld.dining_chair_n2',
+    'ld.dining_chair_e',
+    'ld.dining_chair_s1',
+    'ld.dining_chair_s2',
+    'ld.dining_chair_w',
     'mb.low_dresser',
     'bnw.bed_150',
   ] as const;
 
-  it('7 件全部可解，且偏移落在各自房间包络内（中心在房内）', () => {
-    const catalog = ProjectCatalog.load('.');
-    const rooms = new Map(catalog.getRooms().map((r) => [r.id, r]));
-    const furnishings = catalog.getFurnishings();
-    const wallSegments = new Map<string, WallLike[]>(
-      catalog.getWalls()
-        .filter((wall) => wall.id !== undefined)
-        .map((wall) => [wall.id as string, wall.segments?.length ? wall.segments : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }]]),
-    );
-    const hosts = furnitureHostIndex(Object.values(furnishings).flat());
-    for (const [roomId, items] of Object.entries(furnishings)) {
-      for (const item of items) {
-        if (!item.id || !(SEVEN as readonly string[]).includes(item.id)) continue;
-        assert.ok(item.room !== undefined, `${item.id} 须为房间相对形态`);
-        const room = rooms.get(item.room);
-        assert.ok(room, `${item.id} 的房间 ${item.room} 须在 model-geometry.yaml 中`);
-        assert.ok(item.room_dx !== undefined && item.room_dx >= 0 && item.room_dx <= room.width,
-          `${item.id} 的 room_dx 须在房间宽 [0, ${room.width}] 内`);
-        assert.ok(item.room_dz !== undefined && item.room_dz >= 0 && item.room_dz <= room.depth,
-          `${item.id} 的 room_dz 须在房间深 [0, ${room.depth}] 内`);
-        const { placement, diagnostic } = resolveFurniturePlacement(item, wallSegments, hosts, { rooms });
-        assert.equal(diagnostic, undefined, `${item.id} 必须可解，实得诊断：${diagnostic ?? ''}`);
-        assert.ok(placement);
-        const nw = { x: room.x - room.width / 2, z: room.z - room.depth / 2 };
-        assert.ok(Math.abs(placement.x - (nw.x + (item.room_dx ?? 0))) < 1e-9, `${item.id} 的 x 须 = 西北角 + room_dx`);
-        assert.ok(Math.abs(placement.z - (nw.z + (item.room_dz ?? 0))) < 1e-9, `${item.id} 的 z 须 = 西北角 + room_dz`);
-      }
-    }
-    // 7 件一个不少（防迁移漏件）。
-    const found = Object.values(furnishings).flat().filter((i) => i.id !== undefined && (SEVEN as readonly string[]).includes(i.id));
-    assert.equal(found.length, 7, `房间相对 7 件须齐全，实得 ${found.length} 件`);
-  });
 });

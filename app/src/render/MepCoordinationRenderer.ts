@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { MepCoordination, MepRoute } from '@shared/mep-hvac-coordination-schema';
 import { isMepPhysicalRoute, resolveMepRoutes, type MepEndpointSources } from '@shared/mep-hvac-coordination-schema';
-import { lintLevel, type MepLintResult } from '@shared/mep-hvac-lint';
+import { lintLevel, deriveMepPenetrationPoint, type MepLintResult } from '@shared/mep-hvac-lint';
+import type { PointWall } from '@shared/point-placement';
 
 export interface MepRenderReport {
   total: number;
@@ -20,6 +21,79 @@ function orientSegment(mesh: THREE.Mesh, start: THREE.Vector3, end: THREE.Vector
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
 }
 
+const ALTERATION_COLORS: Record<MepCoordination['alteration_penetrations'][number]['service'], number> = {
+  flue: 0xf97316,
+  gas: 0xeab308,
+  water_hot: 0xef4444,
+  water_mixed: 0x0ea5e9,
+  water_return: 0x22c55e,
+};
+
+function nearestWallSegment(
+  wall: PointWall,
+  point: { x: number; z: number },
+): { x1: number; z1: number; x2: number; z2: number } | undefined {
+  let best: { x1: number; z1: number; x2: number; z2: number } | undefined;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const segment of wall.segments) {
+    const dx = segment.x2 - segment.x1, dz = segment.z2 - segment.z1;
+    const lengthSq = dx * dx + dz * dz;
+    const t = lengthSq > 0 ? Math.max(0, Math.min(1, ((point.x - segment.x1) * dx + (point.z - segment.z1) * dz) / lengthSq)) : 0;
+    const distance = Math.hypot(point.x - (segment.x1 + t * dx), point.z - (segment.z1 + t * dz));
+    if (distance < bestDistance) { bestDistance = distance; best = segment; }
+  }
+  return best;
+}
+
+/** 在路线组内画实体拆改孔：半透明套筒 + 两侧孔环，不切真实墙 mesh。 */
+function buildAlterationPenetrationMarker(options: {
+  hole: MepCoordination['alteration_penetrations'][number];
+  points: Array<{ x: number; y?: number; z: number }>;
+  wall: NonNullable<MepEndpointSources['pointWalls']> extends ReadonlyMap<string, infer T> ? T : never;
+  routeId: string;
+  opacityMultiplier: number;
+}): THREE.Group | undefined {
+  const { hole, points, wall, routeId, opacityMultiplier } = options;
+  if (!wall.thickness || wall.thickness <= 0 || wall.segments.length === 0) return undefined;
+  const first = wall.segments[0];
+  const derived = deriveMepPenetrationPoint(points, { x1: first.x1, z1: first.z1, x2: first.x2, z2: first.z2, segments: [...wall.segments] });
+  if (!('point' in derived)) return undefined;
+  const segment = nearestWallSegment(wall, derived.point);
+  if (!segment) return undefined;
+  const dx = segment.x2 - segment.x1, dz = segment.z2 - segment.z1;
+  const length = Math.hypot(dx, dz) || 1;
+  const normal = new THREE.Vector3(-dz / length, 0, dx / length);
+  const center = new THREE.Vector3(derived.point.x, hole.height, derived.point.z);
+  const sleeveLength = wall.thickness + 0.02;
+  const radius = hole.hole_diameter / 2;
+  const color = ALTERATION_COLORS[hole.service];
+  const opacity = 0.32 * opacityMultiplier;
+  const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false });
+  material.userData.mepBaseOpacity = 0.32;
+  const group = new THREE.Group();
+  group.name = `mep:alteration:${hole.id}`;
+  group.userData = {
+    type: 'mep_alteration_penetration', objectId: group.name, holeId: hole.id, routeId,
+    service: hole.service, holeDiameter: hole.hole_diameter, height: hole.height,
+    label: hole.label, status: hole.status, construction_status: hole.construction_status,
+    seal: hole.seal, repair: hole.repair, note: hole.note,
+  };
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, sleeveLength, 20, 1, true), material.clone());
+  orientSegment(sleeve, center.clone().addScaledVector(normal, -sleeveLength / 2), center.clone().addScaledVector(normal, sleeveLength / 2));
+  sleeve.userData = { ...group.userData, part: 'sleeve' };
+  sleeve.renderOrder = 4;
+  group.add(sleeve);
+  for (const side of [-1, 1]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.004, 8, 28), material.clone());
+    ring.position.copy(center).addScaledVector(normal, side * (wall.thickness / 2 + 0.002));
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+    ring.userData = { ...group.userData, part: 'ring', side };
+    ring.renderOrder = 5;
+    group.add(ring);
+  }
+  return group;
+}
+
 export class MepCoordinationRenderer {
   readonly group = new THREE.Group();
   private readonly routeGroups = new Map<string, THREE.Group>();
@@ -29,6 +103,9 @@ export class MepCoordinationRenderer {
   private opacityMultiplier = 1;
   private readonly baseOpacity = new Map<THREE.Material, number>();
   private readonly endpointIndex = new Map<string, Set<THREE.Object3D>>();
+  // confirmed HVAC 设备在 HvacGeometryBuilder 中固定为青色 0x38bdf8；候选 MEP 路线改用玫红，
+  // 避免同色让“候选管路”被读成“已确认设备”。需求路线仍保留紫色。
+  private readonly candidateRouteColor = 0xf472b6;
   private readonly statusColors: Record<MepRoute['status'], number> = {
     confirmed: 0x22c55e,
     inferred: 0xf59e0b,
@@ -95,7 +172,7 @@ export class MepCoordinationRenderer {
         name: route.label ?? route.id,
         status: route.status, source_status: route.source_status, construction_status: route.construction_status,
         layer: route.layer, method: route.method,
-        diameter: route.diameter, width: route.width, depth: route.depth,
+        diameter: route.diameter, width: route.width, depth: route.depth, spec: route.spec,
         from_height: route.from_height, to_height: route.to_height,
         label: route.label, reason: route.reason, endpointMeta, points: rawPoints,
         physicalRoute: isMepPhysicalRoute(route, rawPoints), routeKind,
@@ -120,7 +197,7 @@ export class MepCoordinationRenderer {
       }
       const opacity = route.status === 'confirmed' ? 0.88 : route.status === 'pending' ? 0.32 : 0.58;
       const isNonPhysical = routeKind !== undefined || endsAtCondensateCandidate;
-      const routeColor = routeKind === 'requirement' ? 0xa78bfa : visualCandidate ? 0x38bdf8 : this.statusColors[route.status];
+      const routeColor = routeKind === 'requirement' ? 0xa78bfa : visualCandidate ? this.candidateRouteColor : this.statusColors[route.status];
       const material = new THREE.MeshBasicMaterial({
         color: routeColor || hexColor(layer.color), transparent: true,
         opacity: opacity * this.opacityMultiplier, depthWrite: !isNonPhysical,
@@ -195,6 +272,16 @@ export class MepCoordinationRenderer {
         group.add(overlay);
       }
       group.add(bends);
+      for (const hole of config.alteration_penetrations ?? []) {
+        if (hole.route_id !== route.id) continue;
+        const wall = sources.pointWalls?.get(hole.wall);
+        if (!wall) {
+          console.warn(`[mep] alteration ${hole.id} skipped: wall ${hole.wall} has no render geometry`);
+          continue;
+        }
+        const marker = buildAlterationPenetrationMarker({ hole, points: resolved.points, wall, routeId: route.id, opacityMultiplier: this.opacityMultiplier });
+        if (marker) group.add(marker);
+      }
       this.group.add(group);
       this.routeGroups.set(route.id, group);
       this.bendGroups.set(route.id, bends);

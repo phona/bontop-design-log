@@ -21,14 +21,14 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   for (const zone of zones) {
     assert.equal(zone.cove_fillets, undefined, `${zone.id} 不应声明 cove（R05 全拆）`);
   }
-  // 平面语言全部保留：北带 SW 阴角 + SE 镜像凹弧；西带 NW 外圆角 + SE 阴角
-  assert.deepEqual(northBand?.concave_fillets, { sw: 0.15, se: 0.15 });
-  assert.deepEqual(northBand?.concave_fillets_open, { se: 'sw' }, 'SE 凹弧填补西南开口（镜像，跨分区）');
-  assert.equal(northBand?.corner_radii, undefined, '北带 SE 不再有阳角圆（R04 阳角圆已被 R05 废止）');
-  assert.deepEqual(northBand?.area, [7.80, 2.40, 10.80, 3.00]); // DEC-2026-10-23-R04：西端随餐厅服务带东移 7.70→7.80
+  // 平面语言：北带 SW 阴角 + SE 正交收头（2026-12-03 业主裁定取消 SE 镜像凹弧，因 0.62m 断口后相切对象已不存在）；西带 NW 外圆角 + SE 阴角
+  assert.deepEqual(northBand?.concave_fillets, { sw: 0.15 }, 'SE 镜像凹弧已取消，只剩 SW 阴角');
+  assert.equal(northBand?.concave_fillets_open, undefined, 'SE 凹弧取消后不再有 concave_fillets_open');
+  assert.equal(northBand?.corner_radii, undefined, '北带 SE 正交收头，不加阳角圆');
+  assert.deepEqual(northBand?.area, [8.0005, 1.4475, 10.9855, 2.0475]); // 阶段 2 重标：厨房北带算厨房、北墙柜线北移 1.165m，北带 z[2.40,3.00]→[1.4475,2.0475]；西界随厨餐洞口东移 8.10→8.0005、东界随门厅西缘东移 11.11→10.9855
   assert.deepEqual(westBand?.corner_radii, { nw: 0.15 });
   assert.deepEqual(westBand?.concave_fillets, { se: 0.15 });
-  assert.deepEqual(foyer?.area, [10.80, 3.00, 12.77, 4.30]); // R01 重算：门厅区随南墙至 3.00 与中竖墙至 12.77
+  assert.deepEqual(foyer?.area, [10.8655, 2.155, 12.8855, 4.267]); // 阶段 2 重标 + 2026-12-04 最终裁定：西缘西扩至柱线 10.9855（撤销口字东边带方案）；2026-12-07 业主裁定拉平到厨房东墙外皮 10.8655，南缘 2.155、东缘 12.8855、北缘 4.267
 });
 
 test('DEC-2026-10-08-R05: 三区渲染均无 cove mesh，立面与平顶硬相交', () => {
@@ -39,35 +39,26 @@ test('DEC-2026-10-08-R05: 三区渲染均无 cove mesh，立面与平顶硬相�
   }
 });
 
-test('DEC-2026-10-08-R05: 门头盒 SE 镜像凹弧——切点 (10.65,3.00)/(10.80,3.15)，与门厅西缘相切、不扎进邻区', () => {
+test('2026-12-03 业主裁定：门头盒 SE 正交收头（取消镜像凹弧，0.62m 断口后无相切对象）', () => {
   const group = buildCeilingZone(northBand!);
   assert.ok(group);
   const box = new Box3().setFromObject(group!);
-  // 镜像凹弧向西南开口加料：南界仍 z=3.00（南缘切点），东缘延至 z=3.15（与门厅西缘的切点）
-  assert.ok(Math.abs(box.max.z - 3.15) < 0.01, `轮廓南界应到 3.15（凹弧加料），实际 ${box.max.z}`);
-  assert.ok(Math.abs(box.max.x - 10.80) < 0.01, `轮廓东界应仍在 10.80（与门厅西缘共线），实际 ${box.max.x}`);
-  assert.ok(Math.abs(box.min.y - 2.50) < 0.01 && Math.abs(box.max.y - 2.80) < 0.01, '底面 2.50 / 原顶 2.80 不变');
-  assert.ok(group!.children.some((child) => child.userData.part === 'rounded-perimeter'), '凹弧分区走挤出周边');
+  // 正交收头在下述 outline 断言里按 SE 角点验证；bbox.max.z 因 SW 阴角自身西缘切点 (8.0005,2.1975) 仍到 2.1975，不能用来判 SE
+  assert.ok(Math.abs(box.max.x - 10.9855) < 0.01, `轮廓东界应仍在 10.9855，实际 ${box.max.x}`);
+  // 垂向：厚 0.32，builder 默认原顶 2.8 → 底 2.482 / 顶 2.802
+  assert.ok(Math.abs(box.min.y - 2.482) < 0.01 && Math.abs(box.max.y - 2.802) < 0.01, `底面 2.482 / 原顶 2.802，实际 ${box.min.y} / ${box.max.y}`);
 
   const radii = { nw: 0, ne: 0, se: 0, sw: 0 };
-  const fillets = { nw: 0, ne: 0, se: 0.15, sw: 0.15 };
-  const outline = buildMixedRectangleOutline(7.70, 2.40, 10.80, 3.00, radii, fillets, { se: 'sw' })!;
-  assert.ok(outline, '镜像凹弧应能建出轮廓');
-  // 两个切点必须精确在轮廓上（相切的条件）
-  assert.ok(hasPoint(outline, 10.65, 3.00), '南缘切点 (10.65,3.00) 应在轮廓上');
-  assert.ok(hasPoint(outline, 10.80, 3.15), '门厅西缘切点 (10.80,3.15) 应在轮廓上');
-  // SW 阴角（默认方向）不受影响
-  assert.ok(hasPoint(outline, 7.85, 3.00), 'SW 阴角南缘切点 (7.85,3.00) 仍在');
-  assert.ok(hasPoint(outline, 7.70, 3.15), 'SW 阴角西缘切点 (7.70,3.15) 仍在');
-  // 不加进邻区：没有任何点东于 x=10.80（门厅）或北于 z=2.85 的东缘段之外
-  assert.ok(outline.every((p) => p.x <= 10.80 + 1e-9), '镜像凹弧不得越过 x=10.80（不扎进门厅体量）');
-  assert.ok(outline.every((p) => p.z <= 3.15 + 1e-9), '轮廓南界不超过切点 z=3.15');
-  // 弧上点都在以 (10.65,3.15) 为圆心、R0.15 的圆上（切点之间的采样）
-  const arcPts = outline.filter((p) => p.x > 10.65 + 1e-6 && p.x < 10.80 - 1e-6 && p.z > 3.00 + 1e-6 && p.z < 3.15 - 1e-6);
-  assert.ok(arcPts.length >= 4, `应有足够弧采样点，实际 ${arcPts.length}`);
-  for (const p of arcPts) {
-    assert.ok(Math.abs(Math.hypot(p.x - 10.65, p.z - 3.15) - 0.15) < 1e-6, '弧采样点应在 R0.15 圆上');
-  }
+  const fillets = { nw: 0, ne: 0, se: 0, sw: 0.15 };
+  const outline = buildMixedRectangleOutline(8.0005, 1.4475, 10.9855, 2.0475, radii, fillets)!;
+  assert.ok(outline, '仅 SW 阴角的轮廓应能建出');
+  // SW 阴角（默认方向）保留
+  assert.ok(hasPoint(outline, 8.1505, 2.0475), 'SW 阴角南缘切点 (8.1505,2.0475) 仍在');
+  assert.ok(hasPoint(outline, 8.0005, 2.1975), 'SW 阴角西缘切点 (8.0005,2.1975) 仍在');
+  // SE 角正交收头：南缘到 (10.9855,2.0475) 直接成角，不再有 x>10.8355 且 z>2.0475 的弧采样
+  assert.ok(hasPoint(outline, 10.9855, 2.0475), 'SE 正交角点 (10.9855,2.0475) 应在轮廓上');
+  const seArcPts = outline.filter((p) => p.x > 10.8355 + 1e-6 && p.z > 2.0475 + 1e-6);
+  assert.equal(seArcPts.length, 0, 'SE 不应再有镜像凹弧弧采样点（已改正交收头）');
 });
 
 test('镜像凹弧声明 fail-closed：非法象限 / 无凹弧的角', () => {
@@ -75,7 +66,7 @@ test('镜像凹弧声明 fail-closed：非法象限 / 无凹弧的角', () => {
   assert.equal(buildCeilingZone(badQuadrant), null, 'se:ne 不是镜像弧心象限（应为 sw），必须 fail closed');
   const noFillet = { ...northBand!, concave_fillets_open: { sw: 'se' } } as never;
   assert.equal(buildCeilingZone(noFillet), null, '对没有凹弧的角声明开口象限，必须 fail closed');
-  const badOutline = buildMixedRectangleOutline(7.70, 2.40, 10.80, 3.00,
+  const badOutline = buildMixedRectangleOutline(7.5005, 1.4475, 10.9855, 2.0475,
     { nw: 0, ne: 0, se: 0, sw: 0 }, { nw: 0, ne: 0, se: 0.15, sw: 0.15 }, { se: 'ne' as never });
   // 直接调用只按象限存在性镜像，不做象限校验（校验在 schema/resolve 层）；此处仅确认不抛错
   assert.ok(badOutline === null || Array.isArray(badOutline), '直接调用不应抛错');

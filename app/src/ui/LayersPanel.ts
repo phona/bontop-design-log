@@ -10,9 +10,10 @@ export type LayerKey =
   | 'electrical_topology'
   | 'wall_tile'
   | 'paint'
-  | 'ceiling_zone';
+  | 'ceiling_zone'
+  | 'demolition_renovation';
 
-/** 抽屉行序，也是轨道模式数字键 1-7 的映射序。 */
+/** 抽屉行序，也是轨道模式数字键 1-8 的映射序。 */
 export const LAYER_KEYS: LayerKey[] = [
   'mep_overview',
   'mep_coordination',
@@ -21,6 +22,7 @@ export const LAYER_KEYS: LayerKey[] = [
   'wall_tile',
   'paint',
   'ceiling_zone',
+  'demolition_renovation',
 ];
 
 export interface LayerDescriptor {

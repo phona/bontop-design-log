@@ -9,7 +9,9 @@ const FIXTURES: RenderLightingFixture[] = [
   { id: 'track', room: 'living_dining', type: 'track_light', position: { x: 10.8, y: 2.8, z: 7.15 }, temperatureK: 3000, enabled: true, heads: 5 },
   { id: 'p3', room: 'master_bedroom', type: 'pendant', position: { x: 2.6, y: 2.8, z: 7.6 }, temperatureK: 3000, enabled: true },
   { id: 'd1', room: 'master_bedroom', type: 'dome', position: { x: 2.6, y: 2.55, z: 7.6 }, temperatureK: 3000, enabled: true },
-  { id: 'w1', room: 'master_bedroom', type: 'wall_lamp', position: { x: 4.2, y: 1.6, z: 7.2 }, temperatureK: 3000, enabled: true, wallId: 'w_mb_east', wallSide: 'west' },
+  // wallFaceDistance（2026-11-29 阶段 1）：挂墙灯具几何按墙解算的完成面距离，由
+  // shared/lighting-fixtures.ts 派生；夹具按 centerline = 墙厚之半 0.06 显式给出。
+  { id: 'w1', room: 'master_bedroom', type: 'wall_lamp', position: { x: 4.2, y: 1.6, z: 7.2 }, temperatureK: 3000, enabled: true, wallId: 'w_mb_east', wallSide: 'west', wallFaceDistance: 0.06 },
   { id: 's1', room: 'living_dining', type: 'downlight', position: { x: 5.7, y: 2.8, z: 4.9 }, temperatureK: 3000, enabled: true },
   { id: 'entry_foyer', room: 'entry_garden', type: 'downlight', position: { x: 11.2, y: 2.5, z: 2.9 }, temperatureK: 3000, enabled: true },
   { id: 't1', room: 'living_dining', type: 'led_strip', position: { x: 7.35, y: 2.0, z: 7.0 }, temperatureK: 3000, enabled: true },
@@ -119,7 +121,8 @@ describe('InteriorLightingSystem', () => {
 
   it('uses final projection anchors for THREE light positions', () => {
     const { scene } = makeSystem();
-    const strip = lights(scene).find((light) => Math.abs(light.position.x - 7.35) < 0.01)!;
+    // 灯带是沿长度的线光源：中心灯仍在声明锚点，另有对称短射程点光拼成线（2026-12-07 业主「不用射灯」）。
+    const strip = lights(scene).find((light) => light instanceof THREE.PointLight && Math.abs(light.position.x - 7.35) < 1e-9 && Math.abs(light.position.z - 7) < 1e-9)!;
     const dome = lights(scene).find((light) => Math.abs(light.position.x - 2.6) < 0.01 && light instanceof THREE.PointLight)!;
     expect(strip.position.toArray()).toEqual([7.35, 2, 7]);
     expect(dome.position.y).toBe(2.55);
@@ -266,6 +269,71 @@ describe('InteriorLightingSystem', () => {
   });
 
   // 无 multi-globe 配置的 dome 保持原单灯近似，不因 R9 改动回归。
+  // 2026-12-07 全屋筒灯评审验收：页面原先自己画一条固定 2.4m 沿 z 的灯带、扣板灯回落半球，
+  // 主卧南臂灯带（沿 x、2.53m）与厨房 300×600 扣板灯在页面上画错；现与 LightingFixtureBuilder 同一实现。
+  it('draws an led_strip along its declared axis and length (shared builder)', () => {
+    const fixture: RenderLightingFixture = { id: 'cove-south', room: 'master_bedroom', type: 'led_strip', position: { x: 2.8454, y: 2.784, z: 8.21 }, temperatureK: 3000, enabled: true, length: 2.53, axis: 'x' };
+    const scene = new THREE.Scene();
+    new InteriorLightingSystem(scene, [fixture]);
+    const meshes: THREE.Mesh[] = [];
+    scene.traverse((object) => { if (object instanceof THREE.Mesh && object.geometry instanceof THREE.BoxGeometry) meshes.push(object); });
+    expect(meshes).toHaveLength(1);
+    const { width, height, depth } = (meshes[0].geometry as THREE.BoxGeometry).parameters;
+    expect(width).toBeCloseTo(2.53);
+    expect(height).toBeCloseTo(0.02);
+    expect(depth).toBeCloseTo(0.02);
+    expect(meshes[0].position.z).toBeCloseTo(8.21);
+  });
+
+  // 2026-12-07 业主原话「窗帘盒用的灯带，不用射灯」：单个 PointLight 夜景读成射灯热点，
+  // 改为沿 length/axis 的等距多点线光源；不进合批 scope、不开 transmission、无逐帧开销。
+  it('renders an led_strip as a line of short-range lights along its axis, not one centre spotlight', () => {
+    const fixture: RenderLightingFixture = {
+      id: 'cove-south', room: 'master_bedroom', type: 'led_strip',
+      position: { x: 2.8454, y: 2.784, z: 8.21 }, temperatureK: 4000, enabled: true, length: 2.53, axis: 'x',
+    };
+    const scene = new THREE.Scene();
+    const sys = new InteriorLightingSystem(scene, [fixture]);
+    const points = lights(scene).filter((light) => light instanceof THREE.PointLight) as THREE.PointLight[];
+    expect(points.length).toBeGreaterThan(1);
+    // 中心灯落在声明锚点，其余沿轴等距对称分布且不越出灯带长度。
+    expect(points.some((p) => Math.abs(p.position.x - 2.8454) < 1e-9 && Math.abs(p.position.z - 8.21) < 1e-9)).toBe(true);
+    expect(points.every((p) => Math.abs(p.position.y - 2.784) < 1e-9 && Math.abs(p.position.z - 8.21) < 1e-9)).toBe(true);
+    expect(Math.max(...points.map((p) => p.position.x)) - 2.8454).toBeLessThanOrEqual(2.53 / 2 + 1e-9);
+    expect(2.8454 - Math.min(...points.map((p) => p.position.x))).toBeLessThanOrEqual(2.53 / 2 + 1e-9);
+    // 固定总能量、短射程：夜景是柔和线光而不是 4.5m 的单点射灯。
+    expect(points.reduce((sum, p) => sum + p.intensity, 0)).toBeCloseTo(5 * 0.6);
+    expect(points.every((p) => p.distance <= 3 + 1e-9)).toBe(true);
+    expect(points.every((p) => !p.castShadow)).toBe(true);
+    expect(sys.shadowLightCount).toBe(0);
+    // 可见灯带仍是细长盒，不是球体，也没有玻璃 transmission 二次渲染。
+    const boxes: THREE.Mesh[] = [];
+    scene.traverse((o) => { if (o instanceof THREE.Mesh && o.geometry instanceof THREE.BoxGeometry) boxes.push(o); });
+    expect(boxes).toHaveLength(1);
+    expect((boxes[0].geometry as THREE.BoxGeometry).parameters.width).toBeCloseTo(2.53);
+    for (const box of boxes) {
+      const mat = box.material as THREE.MeshStandardMaterial;
+      // 灯带是标准材质（非 MeshPhysicalMaterial），不带 transmission 二次渲染路径。
+      expect(mat instanceof THREE.MeshPhysicalMaterial).toBe(false);
+    }
+  });
+
+  it('draws a ceiling_light with declared width/depth as a panel, not a hemisphere', () => {
+    const fixture: RenderLightingFixture = { id: 'panel-1', room: 'kitchen', type: 'ceiling_light', position: { x: 8.6005, y: 2.5, z: 0.535 }, temperatureK: 4000, enabled: true, width: 0.6, depth: 0.3 };
+    const scene = new THREE.Scene();
+    new InteriorLightingSystem(scene, [fixture]);
+    const boxes: THREE.Mesh[] = [];
+    let spheres = 0;
+    scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object.geometry instanceof THREE.SphereGeometry) spheres += 1;
+      if (object.geometry instanceof THREE.BoxGeometry) boxes.push(object);
+    });
+    expect(spheres).toBe(0);
+    const body = boxes.map((box) => (box.geometry as THREE.BoxGeometry).parameters as { width: number; depth: number }).find((size) => size.width === 0.6 && size.depth === 0.3);
+    expect(body).toBeDefined();
+  });
+
   it('keeps the single anchor PointLight for plain dome fixtures', () => {
     const fixture: RenderLightingFixture = { id: 'plain-dome', room: 'room', type: 'dome', position: { x: 2.6, y: 2.55, z: 7.6 }, temperatureK: 3000, enabled: true };
     const scene = new THREE.Scene();

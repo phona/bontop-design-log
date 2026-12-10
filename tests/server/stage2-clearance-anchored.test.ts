@@ -78,13 +78,17 @@ function runVerifyRules(sandbox: string): { status: number; output: string } {
 }
 
 describe('Stage 2：anchor 沙发仍受 clearance 通道校验', () => {
-  it('正例：沙发南移致南侧通道 0.30m（<0.50m）时 clearance 告警', () => {
+  it('正例：沙发南移致南侧通道 0.10m（<0.50m）时 clearance 告警', () => {
     const sandbox = makeSandbox();
     try {
-      // 注入 offset.z=+0.10：沙发解算位 z = 电视 z + 0.10，南侧通道 0.30m，仍在房内。
-      setSofaOffsetZ(sandbox, 0.10);
+      // 注入 offset.z=−0.02：沙发解算位 z = 电视 z − 0.02，南侧通道 0.10m，仍在房内。
+      // 2026-11-28 沙发加宽至 3.2m，南缘比 2.8m 时再南 0.20m，故同探针下通道由 0.30m 变 0.10m；规则本身不变。
+      // 2026-11-30 阶段 2 几何重标：客厅南玻璃中线 z 9.80→9.68（北移 120mm），同一个 0.10m 通道所需的 offset.z
+      // 由 +0.10 改成 −0.02（旧注入值 +0.10 现在会让沙发南缘越过房间南界，gap 变负被
+      // 当 flush 跳过，规则不再告警——所以这里按新房间南界重新取注入值，断言值 0.10m 不变）。
+      setSofaOffsetZ(sandbox, -0.02);
       const { output } = runVerifyRules(sandbox);
-      assert.match(output, /\[clearance\] living_dining\/sofa_3seat: south侧通道 0\.30m \(<0\.5m\)/,
+      assert.match(output, /\[clearance\] living_dining\/sofa_3seat: south侧通道 0\.10m \(<0\.5m\)/,
         'anchor 沙发南移后 clearance 必须按解算位置告警');
     } finally {
       rmSync(sandbox, { recursive: true, force: true });

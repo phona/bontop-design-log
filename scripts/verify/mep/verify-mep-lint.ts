@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import * as yaml from 'js-yaml';
 import { resolveLayout } from '../../../server/layout-resolver.js';
 import { buildMepBaySillCollisionVolumes, buildMepFurnitureCollisionVolumes } from '../../../server/mep-lint-context.js';
-import { parseOverlayFiles } from '../../../server/overlay-merge.js';
+import { parseOverlayFiles, mergeSceneElements } from '../../../server/overlay-merge.js';
+import { resolvePlumbingHeightResolution } from '../../../shared/plumbing-height.js';
+import { FLOOR_Y } from '../../../shared/render/SceneBuilder.js';
 import { suppressedWallIds } from '../../../shared/suppression.js';
 import { endpointSourcesFromFacts, parseMepCoordination, validateMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { lintLevel, lintMepCoordination, MEP_LINT_CATEGORIES, type MepLintResult } from '../../../shared/mep-hvac-lint.js';
@@ -27,10 +29,18 @@ export function runMepLint(): MepLintResult {
   // 点位宿主墙索引（issue #98 S1）+ mount 家具宿主索引（issue #98 S2）：路线端点与 DXF/3D
   // 共用 buildPlacementIndexes 单一产地（家具由共享解算一次解出，不再直读手写 x/z）。
   const lintIndexes = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: house.furnishings ?? {}, anchors: { rooms: new Map(layout.rooms.map((room) => [room.id, room])) } });
+  const plumbingHeights = resolvePlumbingHeightResolution({
+    elements: mergeSceneElements(layout.walls, overlay),
+    walls: layout.walls,
+    rooms: layout.rooms,
+    dryFloorY: FLOOR_Y,
+    plumbing,
+  });
   const sources = endpointSourcesFromFacts(
     { electrical, plumbing, ceiling, hvac },
     lintIndexes.pointWalls,
     lintIndexes.mountHosts,
+    plumbingHeights.heights,
   );
   // Keep the cross-file coordination contract on the same verify:mep gate as
   // geometry lint.  Lint is intentionally permissive for inferred/pending
@@ -43,6 +53,7 @@ export function runMepLint(): MepLintResult {
   return lintMepCoordination(config, sources, {
     layout,
     ceiling,
+    furnishings: house.furnishings ?? {},
     baySills: buildMepBaySillCollisionVolumes(layout, overlay),
     furnitureVolumes: buildMepFurnitureCollisionVolumes(),
     suppressedWallIds: suppressedWallIdList,

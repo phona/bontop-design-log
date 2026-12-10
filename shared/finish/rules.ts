@@ -23,6 +23,8 @@
  */
 
 import { wallFaceOffset } from '../wall-segments.js';
+import { faceDistance, wallSegmentAxis, type LineDatum, type WallAxis, type WallFaceInput } from '../wall-faces.js';
+import type { WallSide } from '../types.js';
 
 export interface FinishWallSpan {
   id: string;
@@ -93,8 +95,10 @@ export interface FinishWallGeometry {
   polyline: Array<{ x1: number; z1: number; x2: number; z2: number }>;
   length: number;
   suppressed?: boolean;
+  /** 墙厚（米，WallDef.thickness 透传）：F09 的涂漆面容差按它解算（shared/wall-faces.ts）。 */
+  thickness?: number;
   /** 墙线基准（WallDef.line_datum 透传）：F09 的涂漆面容差按它解算完成面偏移。 */
-  line_datum?: 'centerline';
+  line_datum?: LineDatum;
 }
 
 export interface FinishCeilingZone {
@@ -543,10 +547,10 @@ export function checkDeclarationAttached(input: FinishScopeInput): FinishIssue[]
  * wall_region/paint_region 改逐段出网后 objectId 带 `:sN`、块数会变，本条一块一块判，
  * 不受影响（`:sN` 后缀天然被容忍——判据里根本不解析 id，只看 userData 与中心）。
  *
- * 1. `wall_region` / `paint_region` / `sill_region` 的 `sill-front`：
- *    中心到 `wallGeometry[wallId].polyline` 任一段的最近距离 ≤ 容差。
- * 2. `sill_region` 的 `sill-top` / `sill-underside`、以及 `paint_sill_region`：
+ * 1. `wall_region` / `paint_region`：中心到 `wallGeometry[wallId].polyline` 任一段的最近距离 ≤ 容差。
+ * 2. `sill_region` 的 `sill-front` / `sill-top` / `sill-underside`、以及 `paint_sill_region`：
  *    中心到该 bay footprint 的**边界**距离 ≤ 容差，**或**中心在 footprint 内部。
+ *    `sill-front` 必须落在室内前缘（frontPath）上，不能再按墙线锚定。
  * 3. 拿不到 wallId / elementId / 对应几何：报 `finish.mesh_unattached_unknown_anchor`，
  *    不静默跳过（fail-closed）。
  *
@@ -569,14 +573,79 @@ export function checkDeclarationAttached(input: FinishScopeInput): FinishIssue[]
  * 容差分两类，**都从同一解析器取数，不各写魔法数**：
  * - 涂漆网格（paint_region）：`wallFaceOffset(墙, 房间) + MESH_ATTACH_MARGIN`——
  *   偏移量是多少就放宽多少，与弧墙悬空实测值 0.50m 仍差 4 倍以上；
- * - 其余墙类锚（贴砖 / sill-front，就在中心线上）与 bay 类锚（top/underside 在
- *   footprint 内）：`MESH_ATTACH_TOLERANCE = 0.12`——覆盖 sill-top 的 depth/2（0.55m
+ * - 其余墙类锚（贴砖，就在中心线上）与 bay 类锚（front/top/underside 在
+ *   footprint 边界或内部）：`MESH_ATTACH_TOLERANCE = 0.12`——覆盖 sill-top 的 depth/2（0.55m
  *   走「在 footprint 内」支）与历史一次性探针的同款余量。
  * 这是「已有的一次性探针用的那个 tolerance」，不是本条新造的数字。
  */
 const MESH_ATTACH_TOLERANCE = 0.12;
 /** 完成面偏移之外的判据余量（米）：偏移是声明量，余量留给浮点与逐段出网的舍入。 */
 const MESH_ATTACH_MARGIN = 0.05;
+
+/**
+ * 涂漆面网格的宿主墙「房间侧」判定（2026-11-29 阶段 1 按墙解算）。
+ *
+ * faceDistance 需要 side + axis：side = 房间侧方向——优先房间矩形中心
+ * （`input.roomRects`，与 SceneBuilder 涂漆出网的「房间中心相对墙面中点」同一构造）；
+ * roomRects 缺席（局部上下文）时退回网格中心相对最近折线段的方位（网格就在它该贴的
+ * 那一侧）。axis = 网格中心最近折线段的轴向。两者都判不出（点恰在墙线上且无房间矩形，
+ * 或宿主墙缺声明）时返回错误文案，由调用方报 unknown_anchor 显形——不许猜。
+ */
+function paintAnchorFace(
+  geometry: FinishWallGeometry & WallFaceInput,
+  centre: { x: number; z: number },
+  roomId: string | undefined,
+  roomRects: FinishScopeInput['roomRects'],
+): { side: WallSide; axis: WallAxis | null } | string {
+  let nearest: { segment: FinishWallGeometry['polyline'][number]; distanceSq: number } | undefined;
+  for (const segment of geometry.polyline) {
+    const distanceSq = segmentPointDistanceSq(segment, centre);
+    if (nearest === undefined || distanceSq < nearest.distanceSq) nearest = { segment, distanceSq };
+  }
+  if (nearest === undefined) return '折线为空 → 完成面距离解不出，判据写不出来，按飘空处理';
+  const segment = nearest.segment;
+  const length = Math.hypot(segment.x2 - segment.x1, segment.z2 - segment.z1);
+  if (length <= EPS) return '折线段零长 → 轴向判不出，判据写不出来，按飘空处理';
+  const left = { x: -(segment.z2 - segment.z1) / length, z: (segment.x2 - segment.x1) / length };
+  const mid = { x: (segment.x1 + segment.x2) / 2, z: (segment.z1 + segment.z2) / 2 };
+  const roomRect = roomId !== undefined ? roomRects?.find((candidate) => candidate.id === roomId) : undefined;
+  const ref = roomRect !== undefined ? { x: roomRect.x, z: roomRect.z } : centre;
+  const sideDot = (ref.x - mid.x) * left.x + (ref.z - mid.z) * left.z;
+  if (Math.abs(sideDot) <= EPS) {
+    return '参考点恰在墙线上 → 房间侧判不出，判据写不出来，按飘空处理';
+  }
+  const normal = sideDot > 0 ? left : { x: -left.x, z: -left.z };
+  const side: WallSide = Math.abs(normal.x) >= Math.abs(normal.z)
+    ? (normal.x > 0 ? 'east' : 'west')
+    : (normal.z > 0 ? 'south' : 'north');
+  let axis: WallAxis | null;
+  try {
+    axis = wallSegmentAxis(segment);
+  } catch (error) {
+    return `轴向解不出：${(error as Error).message}`;
+  }
+  // wallFaces/faceDistance 会校验 line_datum/thickness 声明（缺失/非法即抛错）——转成文案。
+  try {
+    faceDistance(geometry, side, axis);
+  } catch (error) {
+    return `完成面偏移解不出：${(error as Error).message}`;
+  }
+  return { side, axis };
+}
+
+/** 点到线段（墙折线段）的平方距离——最近段选择用，不做投影裁剪（距离语义与 distanceToPolyline 一致）。 */
+function segmentPointDistanceSq(
+  segment: { x1: number; z1: number; x2: number; z2: number },
+  point: { x: number; z: number },
+): number {
+  const dx = segment.x2 - segment.x1;
+  const dz = segment.z2 - segment.z1;
+  const lengthSq = dx * dx + dz * dz;
+  const t = lengthSq <= EPS ? 0 : Math.max(0, Math.min(1, ((point.x - segment.x1) * dx + (point.z - segment.z1) * dz) / lengthSq));
+  const px = segment.x1 + dx * t - point.x;
+  const pz = segment.z1 + dz * t - point.z;
+  return px * px + pz * pz;
+}
 
 export function checkMeshAttachedToGeometry(input: FinishScopeInput): FinishIssue[] {
   const issues: FinishIssue[] = [];
@@ -587,9 +656,8 @@ export function checkMeshAttachedToGeometry(input: FinishScopeInput): FinishIssu
     const { objectId, centre, ...anchor } = mesh;
     const kind = anchor.kind ?? anchor.face ?? '';
     const isWallAnchored = anchor.type === 'wall_region'
-      || anchor.type === 'paint_region'
-      || (anchor.type === 'sill_region' && kind === 'sill-front');
-    const isBayAnchored = (anchor.type === 'sill_region' && (kind === 'sill-top' || kind === 'sill-underside'))
+      || anchor.type === 'paint_region';
+    const isBayAnchored = (anchor.type === 'sill_region' && (kind === 'sill-front' || kind === 'sill-top' || kind === 'sill-underside'))
       || anchor.type === 'paint_sill_region';
     // 容差按锚类取：涂漆面吃掉完成面外偏移（wallFaceOffset 解析器输出），其余走历史余量。
     let tol = MESH_ATTACH_TOLERANCE;
@@ -626,20 +694,23 @@ export function checkMeshAttachedToGeometry(input: FinishScopeInput): FinishIssu
         continue;
       }
       // 涂漆面按完成面外偏移出网：容差 = 解析器输出 + 余量（不再引用私有常量名的散文副本）。
-      // 宿主墙没声明 line_datum 时解不出偏移量——fail-closed 报 unknown_anchor，
+      // 2026-11-29 阶段 1 按墙解算（shared/wall-faces.ts）：faceDistance(墙, 房间侧, 轴向)
+      // + 8mm；centerline 口径两面等距 = 墙厚之半，阶段 1 全墙下容差逐值不变（0.068 + 余量）。
+      // 宿主墙缺声明/声明非法、或 face:* 下判不出房间侧——fail-closed 报 unknown_anchor，
       // 不悄悄回落到历史 0.12（那正是「绕过解析器的消费者静默留旧基准」的失效模式）。
       if (anchor.type === 'paint_region') {
-        if (geometry.line_datum !== 'centerline') {
+        const anchorFace = paintAnchorFace(geometry, centre, anchor.roomId, input.roomRects);
+        if (typeof anchorFace === 'string') {
           issues.push({
             level: 'error',
             code: 'finish.mesh_unattached_unknown_anchor',
             entity: objectId,
-            message: `面层网格 ${objectId}（paint_region）的宿主墙 ${anchor.wallId} 未声明 line_datum → 完成面偏移解不出，判据写不出来，按飘空处理`,
+            message: `面层网格 ${objectId}（paint_region）的宿主墙 ${anchor.wallId} ${anchorFace}`,
             evidence: { mesh: objectId, type: anchor.type, wallId: anchor.wallId, roomId: anchor.roomId ?? null },
           });
           continue;
         }
-        tol = wallFaceOffset(geometry, anchor.roomId) + MESH_ATTACH_MARGIN;
+        tol = wallFaceOffset(geometry, anchorFace.side, anchorFace.axis) + MESH_ATTACH_MARGIN;
       }
       const distance = distanceToPolyline(centre, geometry.polyline);
       if (distance > tol) {

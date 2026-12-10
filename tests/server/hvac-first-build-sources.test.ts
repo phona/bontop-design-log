@@ -9,7 +9,7 @@
  * 之后 refreshInfrastructure 用完整来源重建、外机回到场景，但旧诊断残留 → 导出守卫误拒。
  *
  * 本文件用**真实 config**（不是手捏 fixture）钉首建源：
- *   ① 只给投影 + electrical + 两份索引 → 47 个可渲染实体、0 条诊断（外机在场）；
+ *   ① 只给投影 + electrical + 两份索引 → 46 个可渲染实体、0 条诊断（外机在场）；
  *   ② 投影自带 `hvac.outdoor`（schema 必填），所以「只有投影」的调用方自带外机；
  *   ③ 三路外机来路的优先级：显式 outdoor > hvac facts > 投影。
  */
@@ -53,12 +53,12 @@ function describeEntities() {
   return { sources, entities, diagnostics };
 }
 
-test('首建源（投影 + electrical + 宿主索引）解析出全部 47 个实体，外机在列、零诊断', () => {
+test('首建源（投影 + electrical + 宿主索引）解析出全部 46 个实体，外机在列、零诊断', () => {
   const { sources, entities, diagnostics } = describeEntities();
   assert.equal(projection.hvac.status, 'implemented', '本契约要求 config 的 hvac 方案 A2 处于 implemented');
   assert.ok((sources.outdoor?.length ?? 0) > 0, '首建源没有外机：投影必须自带 hvac.outdoor（否则 outdoor_a2 解不出）');
   assert.deepEqual(diagnostics, [], `首建源不得产生定位诊断，实际：\n${diagnostics.join('\n')}`);
-  assert.equal(entities.length, 47, `首建源应解析出 47 个可渲染实体，实际 ${entities.length}`);
+  assert.equal(entities.length, 46, `首建源应解析出 46 个可渲染实体，实际 ${entities.length}`);
   assert.ok(
     entities.some((entity) => entity.objectId === 'hvac:A2:anchor:outdoor_a2'),
     '首建源缺 confirmed 外机锚点 outdoor_a2（外机不画 + 诊断 + 导出守卫拒绝）',

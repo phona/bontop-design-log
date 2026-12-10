@@ -48,27 +48,22 @@ const SLICE_IDS = [
   'strong-ac-study',
   'strong-ac-outdoor',
   'strong-power-weakbox',
-  'strong-power-living-table',
 ] as const;
 type SliceId = (typeof SLICE_IDS)[number];
-/** 引用走廊轴的 8 条路由（table / weakbox 走竖井拓扑，不引用 axes 表）。 */
+/** 引用走廊轴的 7 条路由（center / weakbox 走竖井拓扑，不引用 axes 表；strong-main 2026-12-09 改走地用字面值、退出本表）。 */
 const AXIS_IDS = [
-  'strong-main',
   'strong-ac-living',
   'strong-ac-dining',
   'strong-ac-master',
   'strong-ac-parent',
   'strong-ac-child',
   'strong-ac-study',
-  'strong-ac-outdoor',
+  // 2026-12-09 外机供电改走地垫层（floor_branch_candidate，axis_run 用字面值、不查 axes 表），退出本表。
 ] as const;
-/** 引用弱电轴的 7 条路由（issue #98 MEP batch 3；与 AXIS_IDS 并列，C4b 合并统计）。 */
+/** 引用弱电轴的 2 条路由（issue #98 MEP batch 3 原为 7 条；与 AXIS_IDS 并列，C4b 合并统计）。
+ *  2026-12-06 走地整改落地：weak-main-living / weak-master / weak-parent / weak-study / weak-gateway 5 条
+ *  改走垫层（weak-floor-living / -master-spare / -parent / -study / -gateway，不引用 axes 表），7→2。 */
 const WEAK_AXIS_IDS = [
-  'weak-main-living',
-  'weak-master',
-  'weak-parent',
-  'weak-study',
-  'weak-gateway',
   'weak-ap',
   'weak-ap-master',
 ] as const;
@@ -80,56 +75,75 @@ const REFRIGERANT_AXIS_IDS = [
   'refrigerant-study',
   'refrigerant-child',
 ] as const;
-/** 本批迁移新增的 29 条轴路由（强电：专用 5 + 照明 9 + 普通 15；均引用 axes 表——
- *  C4b 实算：axes 表缺失时与原 20 条同断，合计 49 条）。 */
+/** 本批迁移新增的 29 条轴路由（强电：专用 4 + 照明 10 + 普通 15；均引用 axes 表——
+ *  C4b 实算：axes 表缺失时与原 20 条同断，当时合计 49 条）。
+ *  2026-11-28 业主裁定 A2：strong-ded-fridge-living 冰箱专线改地面开槽，via 全为字面
+ *  axis_run 步、不查 axes 表，退出本表（强电 37→36）；该路由的轴表依赖随旧吊顶路由作废。
+ *  2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 夜灯改插座后改走吊顶
+ *  conduit，via 用 axis_jog + axis_run（走廊轴 corridor_axis），查 axes 表，加入本表
+ *  （照明 9→10、强电 36→37）。 */
+/**
+ * 引用强电轴的 34 条路由（不含 AXIS_IDS 的 8 条）。2026-12-06 走地整改落地：基线 45 条中走地的旧路线删出本表，
+ * 改走垫层的接替路线（strong-floor-*）不引用 axes 表；新增 2 条走顶支线 strong-light-living-switch-entrance、
+ * strong-power-balcony-drying-branch。删出：strong-ded-dishwasher、strong-ded-oven、strong-light-entry-night-mid、strong-power-kitchen-purifier、strong-power-master、strong-power-parent、strong-power-parent-child-childbed、strong-power-parent-child-guest-bed-r、strong-power-parent-child-guest-north、strong-power-parent-child-guest-west、strong-power-service-robot、strong-power-study、strong-power-waterbar。
+ * 清单是变更探测器：新增或删减走轴线的路线须同步本表与 C4b 的条数钉值。
+ */
 const NEW_STRONG_AXIS_IDS = [
-  'strong-ded-bathheaters-gbath',
-  'strong-ded-bathheaters-mbath',
-  'strong-ded-dishwasher',
-  'strong-ded-fridge-living',
-  'strong-ded-washer-dryer',
-  'strong-light-balcony',
-  'strong-light-child',
+  'strong-light-living-switch-entrance', // 2026-12-06 走地整改落地新增的轴线路由
+  // 2026-12-09 走廊/玄关感应夜灯插座供电，引用走廊轴（替代上条被删的阳台晾衣架支线）。
+  'strong-power-corridor-sensor-night',
+  'strong-power-foyer-sensor-night',
+  'strong-light-living',
+  'strong-light-living-west-downlights',
+  'strong-light-living-east-downlights',
   'strong-light-corridor',
   'strong-light-entry-base',
-  'strong-light-kitchen',
-  'strong-light-living',
   'strong-light-master',
+  // 2026-12-10 strong-light-master-bay-north 随灯带点位退场。
   'strong-light-parent',
+  'strong-light-child',
   'strong-light-study',
-  'strong-power-garden',
-  'strong-power-gbath',
+  'strong-light-kitchen',
+  'strong-ded-washer-dryer',
+  'strong-ded-bathheaters-mbath',
+  'strong-light-mbath-north',
+  'strong-ded-bathheaters-gbath',
+  // 2026-12-09 strong-power-living 改走地（literal x/z 步、不引用 axes 表），退出本表。
   'strong-power-kitchen',
-  'strong-power-kitchen-east',
-  'strong-power-living',
-  'strong-power-master',
+  'strong-power-kitchen-appliance-cabinet', // 2026-12-03 电器柜 rough-in（pending 端点仍走轴线关系步）
+  'strong-power-kitchen-hood', // 2026-12-04 烟机墙插专线
+  'strong-power-kitchen-gas', // 2026-12-04 燃气报警墙插专线
+  'strong-light-kitchen-soffit', // 2026-12-05 厨房无主灯：任务层灯线，替代 strong-power-kitchen-east（后者随 sock_kitchen_east_counter 点位删除），条数不变
+  'strong-power-kitchen-waterheater',
+  'strong-power-gbath',
   'strong-power-mbath-service',
-  'strong-power-parent',
-  'strong-power-parent-child-childbed',
-  'strong-power-parent-child-guest-bed-r',
-  'strong-power-parent-child-guest-north',
-  'strong-power-parent-child-guest-west',
   'strong-power-parent-child-study-curtain',
-  'strong-power-study',
-  'strong-power-waterbar',
+  'strong-light-balcony',
 ] as const;
-/** 全部 49 条轴路由（强电 37 + 弱电 7 + 冷媒 5；issue #243 统一协议后 axes 表缺失即全断）。 */
+/** 全部 40 条轴路由（强电 34 + 弱电 2 + 冷媒 4；2026-12-10 灯带路线退场 43→40。旧口径：基线 65 = 强电 53 + 弱电 7 + 冷媒 5，2026-12-06 走地整改落地后 65→49，2026-12-07 全屋筒灯评审后 49→44，2026-12-09 删入户花园 strong-power-garden 后 44→43；issue #243 统一协议后 axes 表缺失即全断）。 */
 const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...REFRIGERANT_AXIS_IDS] as const;
-/** 进算量的轴路由（强电 37 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
- *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 44 条）。 */
+/** 进算量的轴路由（强电 36 + 弱电 2 = 38；基线 60 = 强电 53 + 弱电 7；冷媒 5 条在 mep-takeoff.yaml 的 excluded_layers 里，
+ *  求解失败不进 takeoff unresolved——C4b 算量断言只钉这 39 条）。 */
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
-  'strong-main': ['axis_jog', 'axis_run'],
+  // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
+  'strong-main': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
   'strong-ac-living': ['axis_jog', 'axis_run'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
-  'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run'],
+  // 2026-12-04 业主裁定主卧假梁北移贴墙、机位/插座同轴西移：推翻 12-03 z≈5.0/5.3 进梁口径，
+  // 改从 d_mb 门头上方穿 w_strip_east 进新梁。步型新增一段 axis_run：走廊轴 z=4.6 西行至
+  // w_strip_east 西完成面 x=4.1604（墙线 4.2654−半墙厚 0.105）→沿西完成面南行至插座 z
+  // （原 4.3425；同日梁加宽到与走廊同深、内机至新带心 4.78125 后随插座声明改为 4.82125）
+  // →西行至 to.x=2.8654（插座新 x）→to 端点纯竖升 0.05m。末段 4 步，步型不变。
+  'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
   'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
-  'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-outdoor': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run'],
+  'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
+  // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
+  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
+  // 2026-12-09 外机供电改走地垫层：电箱落地后 from_face_jog/from_drop 走竖井，沿垫层 x 轴/z 轴到外机侧，末段 vertical_to 升至 to_height。
+  'strong-ac-outdoor': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to'],
   'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],
-  'strong-power-living-table': ['from_face_jog', 'from_drop', 'shaft_run'],
 };
 
 /** strong-ded-bathheaters-mbath 的关系步型序列（本批 51 条迁移为关系步；旧绝对 via
@@ -137,6 +151,11 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
  *  vertical_to 目标）由下方断言逐条核对，不再整段钉死 via 字面量。 */
 // 2026-11-23：走廊轴之后先贴 w_nw_south（z=4.48）再西行到 x=2.43，然后才 vertical_to。
 // 旧序列在 y=2.55 上直飞主卫，门头盒改梁后那一段没有吊顶。
+// 2026-11-26 量房回填：w_nw_south 4.30→3.75，贴墙带 4.48→3.93（墙南侧 0.18m 不变）；
+// w_mbath_east 2.60→2.90，西行落点 2.43→2.73（距墙西侧 0.17m 不变）。
+// 2026-12-02 设计变更：主卧北墙新通顶衣柜（2.90m 高）盖住 w_mbath_south 实墙段，原 x=2.73
+// 穿北墙撞东段衣柜；浴霸路由改贴 w_mbath_east 东脸（墙线 2.7755 + 半厚 0.125 = 2.9005≈2.90）
+// 南行至 z=1.85 再正交穿东墙进主卫吊顶空腔，西行落点 2.73→2.90。
 const MBATH_KINDS = ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'];
 
 function loadAll() {
@@ -394,18 +413,22 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     assert.equal(route.construction_status, 'pending', `${id} 施工状态须留 pending`);
     assert.equal(route.status, 'inferred', `${id} 状态须为 inferred`);
     assert.equal(route.source_status, 'proposed', `${id} 来源状态须为 proposed`);
-    assert.ok((route.reason ?? '').includes('2026-11-15 #98 MEP batch 2'), `${id} reason 须记 batch 2 迁移说明`);
+    // 2026-12-09 outdoor 走地后 reason 已重写为走垫层口径，batch 2 走顶迁移说明随旧做法作废；
+    // 其余 8 条仍须带 batch 2 迁移说明。
+    if (id !== 'strong-ac-outdoor') {
+      assert.ok((route.reason ?? '').includes('2026-11-15 #98 MEP batch 2'), `${id} reason 须记 batch 2 迁移说明`);
+    }
   }
-  // outdoor / weakbox 的 level 方向规则：level 目标值取声明本身，不钉具体数——
-  // outdoor 是升位（level y 高于起算标高）、weakbox 是下引（level y 低于起算标高），
-  // 且解算折线须实际到达该标高（有点的 y 等于声明的 level y）。
+  // 2026-12-09 外机供电改走地：outdoor 末段由 level 升位改为 vertical_to height:'to'（目标取 to_height），
+  // 走垫层 y=0.02 到外机侧后竖升至 to_height=1.60。weakbox 仍有 level 步、方向规则不变。
   const outdoor = all.coordination.routes.find((r) => r.id === 'strong-ac-outdoor')!;
-  const outdoorLevelY = (outdoor.via as any[])[3].y as number;
-  assert.ok(Number.isFinite(outdoorLevelY), 'outdoor level 须声明有限数 y');
-  assert.ok(outdoorLevelY > outdoor.from_height!, 'outdoor level 须为升位（高于起算标高）');
+  const outdoorVertical = (outdoor.via as any[]).find((step) => step.kind === 'vertical_to');
+  assert.ok(outdoorVertical, 'outdoor 须有 vertical_to 步（走地后末段竖升）');
+  assert.equal(outdoorVertical.height, 'to', 'outdoor vertical_to 目标取 to_height');
+  assert.ok(Number.isFinite(outdoor.to_height!), 'outdoor to_height 须声明有限数');
   assert.ok(
-    slicePoints(report, 'strong-ac-outdoor').some((p) => Math.abs((p.y ?? 0) - outdoorLevelY) <= TOL),
-    'outdoor 解算折线须实际到达声明的升位标高',
+    slicePoints(report, 'strong-ac-outdoor').some((p) => Math.abs((p.y ?? 0) - outdoor.to_height!) <= TOL),
+    'outdoor 解算折线须实际到达 to_height',
   );
   const weakbox = all.coordination.routes.find((r) => r.id === 'strong-power-weakbox')!;
   const weakboxLevelY = (weakbox.via as any[])[1].y as number;
@@ -415,11 +438,6 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     slicePoints(report, 'strong-power-weakbox').some((p) => Math.abs((p.y ?? 0) - weakboxLevelY) <= TOL),
     'weakbox 解算折线须实际到达声明的下引标高',
   );
-  // sofa 两路由原样不动。
-  for (const id of ['strong-power-living-sofa-l', 'strong-power-living-sofa-r']) {
-    const route = all.coordination.routes.find((r) => r.id === id)!;
-    assert.deepEqual(route.via.map((s: any) => s.kind), ['from_face_jog', 'from_drop', 'shaft_run'], `${id} 须仍为三步`);
-  }
   // mbath 已随本批 51 条迁移为关系步：步型序列 + 步目标规则，不再整段钉死 via。
   const mbath = all.coordination.routes.find((r) => r.id === 'strong-ded-bathheaters-mbath')!;
   assert.deepEqual(mbath.via.map((s: any) => s.kind), MBATH_KINDS, 'mbath via 步型须为预期序列');
@@ -433,30 +451,34 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     'mbath 前两步须引用走廊轴',
   );
   assert.equal((mbath.via as any[])[2].axis, 'z', 'mbath 第三步须沿 z 离开走廊轴');
-  assert.equal((mbath.via as any[])[2].to, 4.48, 'mbath 第三步须落到 z=4.48（w_nw_south 贴墙带）');
-  assert.equal((mbath.via as any[])[3].to, 2.43, 'mbath 西行须落到 x=2.43（距 w_mbath_east 0.17m，在通顶柜以东）');
+  assert.equal((mbath.via as any[])[2].to, 3.93, 'mbath 第三步须落到 z=3.93（w_nw_south 贴墙带，墙线 3.75 南侧 0.18m）');
+  assert.equal((mbath.via as any[])[3].to, 2.9, 'mbath 西行须落到 x=2.90（贴 w_mbath_east 东脸，墙线 2.7755 + 半厚 0.125；2026-12-02 设计移墙：南墙北移 + 新衣柜盖住北墙实墙段，旧 2.73 西侧走法穿北墙撞衣柜作废）');
   assert.equal((mbath.via as any[])[4].height, 'to', 'mbath vertical_to 须以 to 端点为升位目标');
   const mbathResolved = routeOf(report, 'strong-ded-bathheaters-mbath');
   const corridorValue = all.coordination.axes.find((a) => a.id === 'corridor_axis')!.value;
   const onCorridor = mbathResolved.points.filter((p) => Math.abs(p.z - corridorValue) <= TOL);
   assert.ok(onCorridor.length >= 2, 'mbath 须仍有落在走廊轴上的段');
-  const hugged = mbathResolved.points.filter((p) => Math.abs(p.z - 4.48) <= TOL && Math.abs(p.x - 2.43) <= TOL);
-  assert.ok(hugged.length >= 1, 'mbath 须经过 (2.43, 4.48) 墙角');
-  const northLeg = mbathResolved.points.filter((p) => Math.abs(p.x - 2.43) <= TOL && Math.abs((p.y ?? 0) - (mbath.to_height ?? 0)) <= TOL);
-  assert.ok(northLeg.length >= 2, 'mbath 北行段须在 x=2.43、升到 to_height 之后');
+  const hugged = mbathResolved.points.filter((p) => Math.abs(p.z - 3.93) <= TOL && Math.abs(p.x - 2.9) <= TOL);
+  assert.ok(hugged.length >= 1, 'mbath 须经过 (2.90, 3.93) 墙角');
+  const northLeg = mbathResolved.points.filter((p) => Math.abs(p.x - 2.9) <= TOL && Math.abs((p.y ?? 0) - (mbath.to_height ?? 0)) <= TOL);
+  assert.ok(northLeg.length >= 2, 'mbath 北行段须在 x=2.90、升到 to_height 之后');
   assertRouteInvariants(mbathResolved, all.coordination, 'strong-ded-bathheaters-mbath');
   // 台盆电源不穿通顶柜、不贴 w_mbath_east（那条墙是剪力墙，长距离并行会过 survey 上限）。
   // x=1.92 在柜西缘 1.975 以西、局部梁头东缘 1.90 以东；z=2.96 贴 w_mbath_south。
   const service = all.coordination.routes.find((r) => r.id === 'strong-power-mbath-service')!;
   assert.deepEqual(
     service.via.map((s: any) => s.kind),
-    ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
+    ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
     'mbath-service 不得再插入 level / vertical_to 去钻柜或降到垫层',
-  );
+  ); // 2026-11-27 干湿分离放弃、台盆插座移入主卫内：末段沿东墙北行穿 w_mbath_south 进主卫，
+  // 补一段 axis_run（z to 'to'）后才下引，6→7 步；仍无 level / vertical_to。
+  // 2026-12-02 设计变更：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，原 x=2.6105 穿点撞东段
+  // 衣柜；末段改道——z=2.96 西行至 x=1.55，经主卫门洞 d_mbath 上方过梁带穿南墙进主卫吊顶空腔，
+  // 再东行至插座轴线 x=2.6105 后下引，7→9 步（+2 段 axis_run：x→1.55、z→1.85）；仍无 level / vertical_to。
   assert.deepEqual(
     (service.via as any[]).filter((s) => typeof s.to === 'number').map((s) => s.to),
-    [4.1, 4.48, 1.92, 2.96],
-    'mbath-service 数字转点须为走廊出口、w_nw_south、柜西、台盆南墙',
+    [4.1, 4.48, 1.92, 2.96, 1.55, 1.85],
+    'mbath-service 数字转点须为走廊出口、w_nw_south、柜西、台盆南墙、门洞过梁带 x=1.55、穿墙后东行 z=1.85',
   );
   const serviceResolved = routeOf(report, 'strong-power-mbath-service');
   assert.ok(
@@ -473,7 +495,7 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
   }
 });
 
-test('C2a：走廊轴值 +0.1m——只改一处声明，8 条轴路由跟随，table/weakbox/sofa 不动', () => {
+test('C2a：走廊轴值 +0.1m——只改一处声明，8 条轴路由跟随，center/weakbox 不动', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   const moved = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
@@ -497,7 +519,7 @@ test('C2a：走廊轴值 +0.1m——只改一处声明，8 条轴路由跟随，
     });
   }
   // 不引用轴线的路由逐字节相同。
-  for (const id of ['strong-power-weakbox', 'strong-power-living-table', 'strong-power-living-sofa-l', 'strong-power-living-sofa-r']) {
+  for (const id of ['strong-power-weakbox']) {
     assert.deepEqual(slicePoints(after.report, id), slicePoints(before.report, id), `${id} 不得移动`);
   }
 });
@@ -550,25 +572,28 @@ test('C2c：parent 分支 x +0.1m——只改一处声明，parent 南行腿跟�
   assert.deepEqual(slicePoints(after.report, 'strong-ac-child'), slicePoints(before.report, 'strong-ac-child'), 'child 不得移动');
 });
 
-test('C2d：outdoor 升位 y +0.05m——只改一处声明，升位腿跟随，低位腿不动', () => {
+test('C2d：outdoor 竖升目标 to_height +0.05m——只改一处声明，升位腿跟随，垫层段不动', () => {
+  // 2026-12-09 外机供电改走地：升位目标由 level 步的 y 改为 to_height（末段 vertical_to height:'to'）。
+  // 改动一处 to_height，末点 y 跟随 +0.05，其余点的平面与标高均不动。
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   const moved = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   const idx = moved.routes.findIndex((r) => r.id === 'strong-ac-outdoor');
-  // 升位目标当轮直读，改动量为相对增量：原在升位标高的点须跟随同一增量，其余点不动。
-  const levelBefore = (moved.routes[idx].via as any[])[3].y as number;
-  const levelAfter = levelBefore + 0.05;
-  (moved.routes[idx].via as any[])[3].y = levelAfter;
-  assert.deepEqual(leafDiffPaths(all.coordination, moved), [`routes.${idx}.via.3.y`], '实验只能改动一处声明');
+  const route = moved.routes[idx];
+  const toBefore = route.to_height as number;
+  const toAfter = toBefore + 0.05;
+  route.to_height = toAfter;
+  assert.deepEqual(leafDiffPaths(all.coordination, moved), [`routes.${idx}.to_height`], '实验只能改动一处声明');
   const after = resolveChain(all, all.furnishings, moved);
   const rb = routeOf(before.report, 'strong-ac-outdoor');
   const ra = routeOf(after.report, 'strong-ac-outdoor');
   assert.deepEqual(ra.unresolved, [], 'outdoor 改升位后须仍解出');
-  // 原在升位标高的点 y 须跟随到新标高；其余点平面与标高均不动（末点 y 取 to_height，不跟随）。
+  assert.equal(rb.points.length, ra.points.length, '点数不变');
   rb.points.forEach((p, i) => {
     const q = ra.points[i];
     assert.ok(Math.abs(q.x - p.x) <= TOL && Math.abs(q.z - p.z) <= TOL, `outdoor 第 ${i} 点平面不得移动`);
-    if (Math.abs((p.y ?? 0) - levelBefore) <= TOL) assert.ok(Math.abs((q.y ?? 0) - levelAfter) <= TOL, `outdoor 第 ${i} 点 y 须跟随到 ${levelAfter}`);
+    // 2026-12-09 走地后末两点（竖升顶 + 终端）同在 to_height，均须跟随。
+    if (Math.abs((p.y ?? 0) - toBefore) <= TOL) assert.ok(Math.abs((q.y ?? 0) - toAfter) <= TOL, `outdoor 第 ${i} 点 y 须跟随到 ${toAfter}`);
     else assert.ok(Math.abs((q.y ?? 0) - (p.y ?? 0)) <= TOL, `outdoor 第 ${i} 点 y 不得移动`);
   });
 });
@@ -631,13 +656,15 @@ test('C3：算量自洽——takeoff 各输出由同一份解算结果独立重�
   for (const route of all.coordination.routes) {
     const c = counted(route);
     if (!c) continue;
+    // 2026-12-06 浴霸线控面板追改：信号管不进强电/终端下引材料量，但仍进画线并集诊断。
+    const controllerSignal = route.layer === 'strong_power' && [route.from, route.to].some((e) => typeof e === 'string' && elecById.get(e)?.type === 'ac_controller');
     if (route.layer === 'strong_power') {
-      strongSum += c.drawn + c.drop + c.fromStub;
+      if (!controllerSignal) strongSum += c.drawn + c.drop + c.fromStub;
       strongPaths.push(c.points.map((p) => ({ x: p.x, z: p.z })));
     }
-    dropSum += c.drop + c.fromStub;
+    if (!controllerSignal) dropSum += c.drop + c.fromStub;
     drawnPaths.push(c.points.map((p) => ({ x: p.x, z: p.z })));
-    if (typeof route.to === 'string' && elecById.get(route.to)?.room === 'living_dining') livingSum += c.drawn;
+    if (!controllerSignal && typeof route.to === 'string' && elecById.get(route.to)?.room === 'living_dining') livingSum += c.drawn;
   }
   const close = (a: number, b: number, what: string): void => {
     assert.ok(Math.abs(a - b) <= 1e-6, `${what}：takeoff ${a} vs 独立重算 ${b}`);
@@ -656,7 +683,7 @@ test('C3：算量自洽——takeoff 各输出由同一份解算结果独立重�
 
 /** 合成反例用的最小 coordination（与 mep-slope-run.test.ts 同口径）。 */
 const axisLayers = Object.fromEntries(
-  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air']
+  ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue']
     .map((id) => [id, { label: id, color: '#fff', height: 2.5 }]),
 ) as MepCoordination['layers'];
 const emptySources: MepEndpointSources = { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] };
@@ -748,43 +775,50 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 49 条轴路由 unresolved、其余 88 条照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 40 条轴路由 unresolved、其余路线照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
+  const axisNames = new Set(all.coordination.axes.map((axis) => axis.id));
+  const axisRouteIds = all.coordination.routes
+    .filter((route) => route.via.some((step: any) => typeof step.axis === 'string' && axisNames.has(step.axis)))
+    .map((route) => route.id);
+  const takeoffAxisIds = all.coordination.routes
+    .filter((route) => axisRouteIds.includes(route.id) && (route.layer === 'strong_power' || route.layer === 'weak_power'))
+    .map((route) => route.id);
+  // 清单钉值（变更探测器）：2026-12-07 全屋筒灯评审实算 44 条 = 强电 37 + 弱电 2 + 冷媒 5；2026-12-06 走地整改后为 49 条。
+  // （本轮主卧/主卫旧筒灯路线退出，强电 −5）。按配置现取的清单须与钉值清单逐条一致。
+  assert.equal(ALL_AXIS_IDS.length, 40, '轴路由清单须为 40 条（2026-12-10 strong-light-master-bay-north 随灯带退场；此前 41 条为走地第二批后）');
+  assert.equal(TAKEOFF_AXIS_IDS.length, 35, '进算量的轴路由清单须为 35 条（2026-12-10 strong-light-master-bay-north 随灯带退场 36→35）');
+  assert.deepEqual([...axisRouteIds].sort(), [...ALL_AXIS_IDS].sort(), '配置里引用 axes 表的路线须与 ALL_AXIS_IDS 一致');
+  assert.deepEqual([...takeoffAxisIds].sort(), [...TAKEOFF_AXIS_IDS].sort(), '进算量的轴路由须与 TAKEOFF_AXIS_IDS 一致');
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 49 条轴路由 unresolved（强电 37 + 弱电 7 + 冷媒 5）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 40 条轴路由 unresolved（强电 34 + 弱电 2 + 冷媒 4；2026-12-10 两条灯带供电路线退场后重算）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 49, '其余路由须照常解出');
-  // lint：49 条各报一条 endpoint_unresolved error。
+  assert.equal(after.report.resolved, before.report.total - 40, '其余路由须照常解出（轴路由 41→40，strong-light-master-bay-north 随灯带退场）');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 49, 'lint 须报 49 条 endpoint_unresolved');
+  assert.equal(endpointErrors.length, 40, 'lint 须报 40 条 endpoint_unresolved（2026-12-10 灯带路线退场 41→40）');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
-  // takeoff：broken 的新 unresolved 恰好为 44 条（kind error）。
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 44 条进算量轴路由（冷媒 5 条 excluded，不进算量）');
-  // DXF：errors 点名 broken 路由且不含其几何；健康 DXF 无 errors 且含切片路由。
-  // labels:'ascii'（utf8 模式写 route.label 中文名，id 只作 fallback；ascii 模式显式用 id）。
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 35 条进算量轴路由（冷媒 4 条 excluded，不进算量；2026-12-10 灯带路线退场后重算）');
   const dxfInput = (coord: MepCoordination) => ({
     house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [] },
     mep: { coordination: coord, sources: before.sources },
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 49, 'DXF 须报 49 条路由错误');
-  // 子串匹配会把 healthy 长 id（如 strong-power-living-sofa-l）误判为 broken 的
-  // strong-power-living：须按 token 边界匹配（前后都不是 id 字符）。
+  assert.equal(brokenDxf.errors.length, 40, 'DXF 须报 40 条路由错误（2026-12-10 灯带路线退场 41→40）');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);
@@ -798,18 +832,19 @@ test('C4b：真实配置反例——axes 表缺失时 49 条轴路由 unresolved
   for (const id of SLICE_IDS) assert.ok(healthyDxf.dxf.includes(id), `健康 DXF 须含 ${id}`);
 });
 
-test('C4c：真实配置反例——outdoor level 删 y 时整条 unresolved，schema 即拒绝', () => {
+test('C4c：真实配置反例——outdoor 删 to_height 时整条 unresolved，schema 即拒绝', () => {
+  // 2026-12-09 走地后 outdoor 末段为 vertical_to height:'to'，目标取 to_height；删该声明须 fail-closed。
   const all = loadAll();
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   const idx = broken.routes.findIndex((r) => r.id === 'strong-ac-outdoor');
-  delete ((broken.routes[idx].via as any[])[3] as Record<string, unknown>).y;
-  assert.throws(() => MepCoordinationSchema.parse(JSON.parse(JSON.stringify(broken))), /level 必须声明 y/);
-  // 绕过 schema 直接解算：同样 fail-closed。
+  delete (broken.routes[idx] as Record<string, unknown>).to_height;
+  // 2026-12-09 口径：schema 不强制 to_height（走地竖升目标允许指向其它声明），但 vertical_to
+  // height:'to' 解算时找不到目标即 fail-closed——门禁在解算器，不在 schema。
   const before = resolveChain(all, all.furnishings);
   const after = resolveChain(all, all.furnishings, broken as MepCoordination);
   const r = routeOf(after.report, 'strong-ac-outdoor');
   assert.deepEqual(r.unresolved, ['via']);
   assert.deepEqual(r.points, []);
-  assert.ok(r.diagnostics.some((d) => d.includes('level') && d.includes('y')), '诊断须点名 level 缺 y');
+  assert.ok(r.diagnostics.some((d) => /to_height|height/.test(d)), '诊断须点名竖升目标缺失');
   assert.deepEqual(slicePoints(after.report, 'strong-ac-living'), slicePoints(before.report, 'strong-ac-living'), 'living 不得受影响');
 });

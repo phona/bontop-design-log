@@ -1,0 +1,98 @@
+schema: design-iteration-round/v1
+iteration_id: mb-sw-bay-right-angle-20261203
+index:
+  order: 69
+  topic: general
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主 2026-12-03 重新授权窄修复：主卧西飘窗最南端的 0.22m 翻折缺口，靠西/南两件 bay_sill 的显式 front_path 把室内前缘收成干净直角；外轮廓 R535 圆角、西飘窗柜子正对的直墙段、主卫上飘窗全部不动。原 12-03「飘窗改动全撤」裁定的其余部分（主卫西北拉平、低反坎合并、全局相邻收口）继续有效，不恢复。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: mb-sw-bay-right-angle-20261203
+  subject: 主卧西南上飘窗前缘直角收口
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-mb-sw-bay-right-angle-20261203
+    authority: 2026-12-03 业主会话裁定（看图确认「无拼缝 L 形」为最终效果）
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 主卧西/南飘窗前缘在 SW 圆角处合成一整块 L 形，室内收成干净直角，无对角拼缝。
+      - 外轮廓玻璃 R535 圆角、墙线、飘窗 depth/sill 均不动。
+      - 柜子正对的西飘窗直墙段不动；主卫上飘窗不动。
+      - 用按对象 opt-in 的 front_path 实现，不恢复 12-03 被撤回的全局几何增强/相邻收口/主卫拉平/低反坎合并。
+  priority:
+    - 消除西飘窗最南端约 0.22m 的翻折缺口。
+    - 保持所有其它飘窗（尤其主卫）的几何一字不动。
+  allowed_scope:
+    changes:
+      - 给 bay_sill schema/类型/几何出口增加按对象 opt-in 的 front_path。
+      - 只给 master_bedroom_west_bay / master_bedroom_south_bay 声明 front_path。
+      - 同步 paint 算量镜像字段、补回归测试、更新取证包。
+  forbidden:
+    changes:
+      - 不改主卫任何飘窗声明，不恢复主卫西北拉平。
+      - 不恢复低反坎合并、全局相邻收口、depth>=radius 全局切线交会。
+      - 不改外轮廓 R535 圆角、墙线与飘窗 depth/sill。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - OI-57 弧端交叠面积旧登记 0.002148㎡ 与本次 2mm 网格重算 0.021888㎡ 的口径差异，待交房复尺核对。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  sw_corner:
+    v_sw: { x: 0.1804, z: 9.61, radius: 0.535 }
+    tangent_a: { x: 0.1804, z: 9.075 }
+    west_front_x: 1.1404
+    south_front_z: 8.43
+    right_angle_point: { x: 1.1404, z: 8.43 }
+    south_front_east_end: { x: 4.2654, z: 8.43 }
+fact_table:
+  confirmed:
+    - 现状西飘窗前缘为 x=1.1404 直线，南端 z=9.075；南飘窗前缘在同 z 从 x=1.3604 起，差 0.22m（取证脚本实算）。
+    - 改后两前缘交于 M(1.1404,8.43)，室内成直角；两构件端面 A→M 完全重合，bayCoversCap 去重为内部接缝。
+    - 主卫 master_bath_west_bay 未声明 front_path，frontPath 18 点、坐标和 31.762398，与现状逐点相同。
+    - 普通漆面积因窗台前缘缩短 304.001→301.612㎡，budget 与 paint-scope 两侧一致，control.yaml 镜像已同步。
+  inferred:
+    - OI-57 的交叠面积差异来自 11-30 几何重标后旧登记未回改，或采样口径不同；不影响 0.22m 台阶结论。
+  user_decision:
+    - 选「无拼缝 L 形」：西/南合成一整块，前缘直角对接，没有对角斜缝。
+    - 明确主卫上飘窗是对的，不得改。
+objects:
+  - id: master_bedroom_west_bay
+    change: 加 front_path [(1.1404,5.23),(1.1404,8.43)]，前缘南端从 z=9.075 收到直角交点 M。
+  - id: master_bedroom_south_bay
+    change: 加 front_path [(1.1404,8.43),(4.2654,8.43)]，前缘西端从翻折点 (1.3604,9.075) 改到 M。
+  - id: master_bath_west_bay
+    change: 不声明 front_path，几何零改动。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_with_evidence
+  aesthetic_status: pass
+  functional_status: pass
+  evidence:
+    - path: ../../../tmp/capture/mb-sw-bay-notch-evidence-20261203/before.png
+      state: before
+    - path: ../../../tmp/capture/mb-sw-bay-notch-evidence-20261203/after-no-seam.png
+      state: after
+  verification:
+    - { command: npm run typecheck, result: pass }
+    - { command: npm run gate:visual, result: CLEAR }
+    - { command: npm run test:app, result: "984/984 pass" }
+    - { command: "tsx --test 飘窗几何/涂装定向测试", result: "50/50 pass" }
+    - { command: npm run verify:facts, result: "paint_area_parity 通过；剩 2 条 MEP parity 为并发范围外改动" }
+    - { command: npm run verify:all, result: "22/23；verify-mep 为并发范围外存量 52 errors，飘窗相关 error 0" }
+  deleted:
+    - 删除西飘窗南端 0.22m 径向翻折前缘（被直角前缘取代）。
+    - 删除南飘窗弧端翻折起点 (1.3604,9.075)。
+  overturned:
+    - 12-03「主卧西南问题保留讨论」由业主看图裁定「无拼缝 L 形」取代（仅限主卧 SW 这一处）。
+  silent_failure_conditions:
+    - front_path 若被误加到主卫飘窗，会改变主卫弧端几何——靠「主卫未声明」与定向测试守住。
+    - wallPath 若被原地 reverse，端面会错位、涂装面积失真——已在 buildBaySillGeometry 反转副本并加测试。
+    - 算量镜像字段若不同步，paint_area_parity 会红——已同步 control.yaml。
+implementation:
+  status: complete
+  commit_or_push: not_authorized

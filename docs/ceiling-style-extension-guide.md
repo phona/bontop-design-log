@@ -67,7 +67,8 @@ export interface CeilingZone {
   concave_fillets: { se: 0.15 }     # 阴角逐 R150 圆弧拐肘（加材料）
 - id: ceiling_kitchen
   type: aluminum_buckle
-  buckle_panel: { module: 0.30 }    # 300×300 集成吊顶分格缝；可选 seam_width / seam_color
+  # 300×300 集成吊顶分格缝（可选 seam_width / seam_color）；color 板面色 + gloss 光泽档 = 饰面
+  buckle_panel: { module: 0.30, color: '#f2f2ef', gloss: matte }
 ```
 
 - `corner_radius: 0.10` = **四个角同半径**（旧语义；现行分区均已改用逐角 `corner_radii`，原用它的主卧门头盒 `ceiling_master_ac` 已于 2026-11-23 随通长假梁裁定删除）。
@@ -75,6 +76,7 @@ export interface CeilingZone {
 - **第一轮口径（DEC-2026-10-07-R01，同日被 R04 改判）**：只给「外露阳角」倒圆，对接/同标高连续/贴墙一律直角——因为四角同半径会把对接/连续处切成凹口，平视俯视都读成"内圆弧"。
 - **第二轮口径（DEC-2026-10-07-R04，业主改判）**：餐区要"一圈圆"，统一 R150，且**阴角也要圆**（用 `concave_fillets` 见下）。即：外露阳角逐 R150 + 阴角逐 R150 圆弧拐肘；只有"沿台阶连续 / 贴墙 / 同标高对接"这些 invisible 的角保持直角。走廊↔设备带的 0.35m 错台、门厅 0.1m 折段不在餐区视野内，本轮不动。
 - `buckle_panel` 仅对 `type: aluminum_buckle` + 无圆角矩形 footprint 生效；`module` 取值 0.1–1.2m，缝为板面下 1.5–3.5mm 的暗色细条，沿 `area` 最小角起排块（边块不足一皮 = 现场切割板）。UV 已按米制标定，日后要改贴图不必重建几何。
+- **铝扣板饰面（2026-12-05）**：`buckle_panel.color`（`#rrggbb`）+ `buckle_panel.gloss`（`matte` 哑光 / `satin` 缎光 / `gloss` 亮光）。`gloss` 是采购口径，`color` 是渲染取证值、**不是色号**（真实色号以门店样板为准，记在分区自己的 `blocker`）。渲染按 gloss 取 PBR 参数（哑光 roughness 0.85 / metalness 0.08），代码层未声明时回退占位色 `#eceff1`——那是渲染默认，不是决定。三条门禁（`verify:rules`）：**铝扣板分区必须声明饰面**（删掉某区的 color/gloss 直接 error——否则它会静默回到占位色）；`color` 与 `gloss` 必须同时声明；**全部分区饰面必须一致**（业主 2026-12-05 裁定厨卫三区统一哑光白，`ceiling_buckle_finish_consistent` 执法——「三区一样」是分区之间的关系，单个分区自己守不住）。
 - `concave_fillets: { nw|ne|se|sw: R }` = **阴角圆弧**，和阳角圆角是两种几何：阳角是「在角前 R 停住、以角为圆心切过去」（减材料）；阴角是「沿两条边各越过角 R、绕 `角 + R·(dirIn+dirOut)` 圆弧接回」（**加材料**），把吊带折角改成圆角拐肘。2026-10-07 DEC-2026-10-07-R04（改判 R01）餐厅吊顶环「一圈圆」用它落餐区两个阴角：(7.70,3.00) 与 (7.70,4.30)。
 - 约束：单个圆角/阴角 ≤ `min(宽,深)/2`；**同一条边上两个角的处理量之和 ≤ 该边长度**（否则两处圆弧互相吞掉，`verify:rules` 报 error）；同一个角不能同时声明阳角圆角和阴角圆弧；`buckle_panel` 分格缝仍要求四角全正交。
 - `verify:spatial` 按 mesh AABB 校净空，阴角加材料会让该分区 AABB 超出 `area`（西带 SE 阴角 R150 → x 到 7.85），这是预期行为，不是越界。

@@ -95,7 +95,7 @@ export class AnnotationRenderer {
 
   constructor(
     private scene: THREE.Scene,
-    private camera: THREE.Camera,
+    private camera: THREE.Camera | (() => THREE.Camera),
     private readonly viewOnlyRoot: THREE.Object3D = scene,
   ) {
     Object.values(this.layerGroups).forEach(g => this.group.add(g));
@@ -248,7 +248,7 @@ export class AnnotationRenderer {
 
   updateLabels(): void {
     if (!this.group.visible) return;
-    const camPos = this.camera.position;
+    const camPos = (typeof this.camera === 'function' ? this.camera() : this.camera).position;
     for (const sprite of this.labelSprites) {
       if (!sprite.parent) continue;
       const worldPos = new THREE.Vector3();
@@ -286,8 +286,10 @@ export class AnnotationRenderer {
     const g = this.layerGroups.plumbing;
     points.forEach(p => {
       // 混水阀冷水接口（shower_inlet）：暗藏管口、非可见器具，不画标注图标；
-      // 位置仍由单一解算器解算（planOf 参与 ProblemDetector 的点位池，见下）。
-      if (p.type === 'shower_inlet') return;
+      // 增压泵预留（pump_reserve）与入户阀件锚点（water_supply）：只由 MEP 检视层的
+      // 中性线框表达，不能落成 faucet 图标。位置仍由单一解算器解算（planOf 参与
+      // ProblemDetector 的点位池，见下）。
+      if (p.type === 'shower_inlet' || p.type === 'pump_reserve' || p.type === 'water_supply') return;
       const iconMap: Record<string, () => THREE.Sprite> = {
         faucet: createFaucetIcon,
         shower: createShowerIcon,

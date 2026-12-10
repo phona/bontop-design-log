@@ -14,6 +14,22 @@ describe('BrowserSceneMaterials glass roles', () => {
     expect(material.transparent).toBe(true);
   });
 
+  it('keeps window glass on the registered opacity fast path even with high fidelity enabled', () => {
+    const materials = new BrowserSceneMaterials();
+    const windowGlass = materials.makeWindowGlassMaterial();
+
+    expect(windowGlass).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(windowGlass.transmission).toBe(0);
+    expect(windowGlass.transparent).toBe(true);
+    expect(windowGlass.depthWrite).toBe(false);
+
+    materials.setGlassHighFidelity(true);
+    expect(windowGlass.transmission).toBe(0);
+    const lateWindowGlass = materials.makeWindowGlassMaterial();
+    expect(lateWindowGlass.transmission).toBe(0);
+    materials.dispose();
+  });
+
   it('高保真开关对已创建的玻璃材质原地生效/还原', () => {
     const materials = new BrowserSceneMaterials();
     const lowE = materials.makeLowEGlassMaterial();
@@ -54,15 +70,18 @@ describe('BrowserSceneMaterials glass roles', () => {
     expect(shower.opacity).not.toBe(lowE.opacity);
   });
 
-  it('keeps fluted texture on sliding-door glass only', () => {
+  it('keeps fluted texture scoped to fluted glass roles (口袋门与家具屏风共用)', () => {
     const canvas = { getContext: vi.fn(() => ({ fillStyle: '', fillRect: vi.fn() })) };
     vi.stubGlobal('document', { createElement: vi.fn(() => canvas) });
     const materials = new BrowserSceneMaterials();
     const fluted = materials.makeFlutedGlassMaterial(1.2);
+    const furnitureFluted = materials.makeFlutedGlassMaterial(1.4);
     const lowE = materials.makeLowEGlassMaterial();
 
     expect(fluted.roughnessMap).not.toBeNull();
     expect(fluted.bumpMap).not.toBeNull();
+    expect(furnitureFluted.roughnessMap?.repeat.x).toBe(Math.round(1.4 / 0.012));
+    expect(furnitureFluted.bumpMap?.repeat.x).toBe(Math.round(1.4 / 0.012));
     expect(lowE.roughnessMap).toBeNull();
     expect(lowE.bumpMap).toBeNull();
     materials.dispose();

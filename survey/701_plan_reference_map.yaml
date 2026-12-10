@@ -1,0 +1,95 @@
+# 701 量房参照 ↔ 装修模型 的 id 对应（阶段 1b，2026-11-30；2026-11-30 阶段 2 几何重标后全量重对）。
+# 用途：verify:plan-reference 第二层按本表把参照 id 翻成模型 id 再比数值。算法不猜对应：
+# 本表写 null 的，第二层列进「对不上的 id」并计 error。
+# 判定口径（只按几何，不按名字）：轴向相同、中线位置差 ≤ 400mm、且走向范围有重叠的模型墙段才算对应；
+# 一道参照线对应模型多段时全部列出（按段比）。参照 kind: new 的墙/洞口不登记（模型里还没有，第二层只报一行）。
+# 「模型里没有」= 参照有、模型几何里无对应实体（不是同名就硬凑）。
+# 2026-11-30 阶段 2 重标后的重对结论：**每一道参照墙/玻璃都能在模型里找到中线差 ≤0.1mm、厚度差 0 的对应段**
+# （重标按参照墙中线落位，不是近似）。变化集中在三类：① 旧模型段被删除/改名（客卫合并、黑块合成、
+# 厨房南北墙由洞口改真墙）；② 参照里有、旧模型没有的实体现在建出来了（入户门墙、厨房南北墙、
+# 客卫薄隔墙 A/B、书房北墙、主卧门垛）；③ 书房东墙拆薄/厚段后各映射各的。
+# 2026-12-02 后续更正：w_plat_south 经业主现场确认与原始结构图核对均为无墙，已从参照删除。
+# 2026-12-04：业主撤销 12-02 主卫南墙北移 600mm，模型已恢复量房原值，原 design_deviations
+# 条目 mbath-south-wall-north-600 整组删除（模型与参照重归一致，无需豁免）。
+# design_deviations（当前为空）只豁免「精确命中声明差值」的对应行；差值漂移、未声明差异或声明过期仍计 error。
+# 圆角处的 span 偏差（±540/570mm）是口径差不是几何差：参照 glass span 端点是圆切点，模型墙段画到
+# 角顶点（弦收口，顶点带 radius 声明），第二层按 radius 折回切点后比对，见 shared/plan-reference/plan-check.ts。
+walls:
+  w_ent_west: [w_ent_west]            # ns，厨房东墙（模型中线 = 参照中线，重标后 0 偏差）
+  w_ent_foot: [w_blk_north]          # ew，入户南端脚块；模型 w_blk_* 黑块（5 段合成一道）
+  w_ent_door_wall: [w_ent_south_w]   # ew，入户门墙 Z 3280；2026-11-30 重标后模型这里是实体墙（整段 MW1150 门洞），旧映射 null 作废
+  w_vest_east: [w_cent_south]        # ns，门厅东界墙；w_cent_north 随门厅重划删除，只余 w_cent_south
+  w_be_north_w: [w_be_north_west]    # ew，客房北墙西段踏步 Z 5392 X 12525..13110；2026-11-30 重标后模型 w_be_north_west 正是该段直线墙（旧映射到主段 w_be_north 差 60mm，作废；旧注「斜墙不映」不成立）
+  w_be_north: [w_be_north]            # ew，客房北墙主段
+  w_be_west: [w_be_west]              # ns，客房西墙
+  w_east_upper: [w_east_upper]        # ns，客房东外墙
+  w_be_south: [w_be_south]           # ew，客房南墙
+  w_mb_east: [w_mb_east]              # ns，主卧|书房墙（X 3905 整段）；w_strip_east 是门垛，见 w_mb_door_jamb
+  w_mb_door_jamb: [w_strip_east]     # ns，主卧门垛 X 3905 Z 5177.5..6355；2026-11-30 补登（旧映射缺这条，模型墙一直在）
+  w_st_east: [w_st_east]              # ns，书房东墙薄段 Z 6635..9340
+  w_st_east_thick: [w_st_east_thick, w_st_east_thick_return]  # ns，书房东墙厚段 Z 9340..10925；2026-12-06 修正提取截段：原墙到玻璃中线 10735，另补 190mm 返回墙到外皮 10925
+  w_st_north: [w_st_north]            # ew，书房北墙（自砌）Z 6635；2026-11-30 补登——重标后模型已有该实体墙
+  w_bay_se_west: [w_liv_east_s]      # ns，客房南侧的西隔墙 X 13110 Z 9801..10805；模型 w_liv_east_s 同线，重叠 1004mm
+  w_mbath_east: [w_mbath_east_return, w_mbath_east]       # ns，主卫|儿童房墙 Z 735..5177.5；2026-12-06 修正提取截段：原墙从玻璃中线 855 起，另补 120mm 返回墙到外皮 735（旧 110mm 错台 w_mbath_ne_return 仍已删除）
+  w_mbath_south: [w_mbath_south]      # ew，主卫南墙
+  w_nw_south: [w_nw_south]            # ew，儿童房南墙
+  w_gbath_west: [w_gbath_west]       # ns，儿童房|客卫墙；两个 open_vanity 段随客卫合并成一间删除
+  w_nw_east: [w_balc_west]            # ns，儿童房东墙北段 = 生活阳台西墙
+  w_gbath_north: [w_balc_south]       # ew，客卫北墙
+  w_gbath_east: [w_gbath_east]       # ns，客卫东墙；w_gbath_east_open_vanity / w_vrv_east / w_balc_east 随客卫合并与厨房南墙改真墙退出本线
+  w_kit_west_part: [w_vrv_east]       # ns，生活阳台东隔断现有实体墙（survey 已更正为 solid）；模型 w_vrv_east 应恢复实体，旧 demolish 派生误标作废，仅 675..1357.5 段重叠
+  w_kit_balc_door: [w_kit_balc_door] # ns，现有阳台门洞上门框/过梁段 Z 980..1800；2026-12-02 补登独立非拆除宿主墙
+  w_gbath_door_wall: [w_gbath_south_entry]   # ew，客卫门墙（合并后移到南缘入口）
+  w_kit_west: [w_kit_west]            # ns，厨房西墙北段 Z −190..980；2026-11-30 重标后模型建出该实体墙（旧 null 作废）
+  w_kit_south: [w_kit_south]          # ew，厨房南墙 Z 2572.5；2026-11-30 重标由推拉门开口改真墙，实体已在（旧 null 作废）
+  w_part_a: [w_part_a]                # ns，客餐厅薄隔墙 A；2026-11-30 补登——重标后模型已建出（demolish 属工程状态，几何在场）
+  w_part_b: [w_part_b]                # ew，客餐厅薄隔墙 B Z 5340；2026-11-30 补登（旧注「斜墙无同位直线段」不成立）
+  w_part_c: [w_st_partition]          # ew，客餐厅薄隔墙 C；模型 w_st_partition 与参照 Z 6635 段重叠
+glass:
+  g_west_mbath: [w_west_ap]          # ns，主卫西玻璃；2026-11-30 重标把主卫西墙改到 X −240（旧宿主 w_west_lower 是主卧西玻璃南段，作废）
+  g_west: [w_west_lower, w_west_mid, w_west_upper]  # ns，主卧西玻璃（三段同线 X −180，旧映射缺南段 w_west_lower）
+  g_south_bed: [w_mb_south, w_st_south]   # ew，南玻璃（主卧/书房）
+  g_south_liv: [w_liv_south]         # ew，南玻璃（客餐厅）
+  g_north_mbath: [w_bath_north]      # ew，主卫北窗带
+  g_north_nw: [w_nw_north]           # ew，儿童房北窗带；w_vrv_north 随设备平台重划删除
+  g_north_kitchen: [w_kit_north]     # ew，厨房北窗 CW2575；厨房北带算厨房后宿主墙是 w_kit_north（旧 w_kit_north_outer 随外凸轮廓退场）
+  g_north_platform: [w_plat_north_outer_west]   # ew，设备平台北窗
+  g_west_platform: [w_vrv_nw_gap]    # ns，设备平台西窗 X 5435 Z 310..880；2026-11-30 重标后模型该处有直线段 w_vrv_nw_gap（旧 null 作废；其 span 北端差 570mm 是设备平台西北圆角切点口径，见文件头）
+openings:
+  d_kit_balc: [d_kit_balc]
+  d_mbath: [d_mbath]
+  d_bnw: [d_bnw]
+  d_gbath: [d_gbath]
+  win_gbath_north: [win_gbath_north]
+  win_kitchen_north: [win_kitchen_north]   # 厨房北墙 CW2575 高窗；宿主 g_north_kitchen ↔ w_kit_north，东侧 1010mm 墙墩保留
+  kitchen_dining_sliding_door: [kitchen_dining_sliding_door]   # 模型是 envelope/openings.yaml 的 sliding_door_run（不在 layout walls 里；verifier 另读 envelope）；2026-11-30 重标后其所在墙 w_kit_south 已是实体墙，宿主校验随之闭合
+  d_ent: [d_ent]                       # 2026-11-30 重标后所在墙 w_ent_door_wall → w_ent_south_w 已映射，宿主校验闭合
+  d_bese: [d_bese]
+  win_be_south: [win_be_south]
+rooms:
+  master_bedroom: master_bedroom
+  master_bath: master_bath
+  bedroom_nw: bedroom_nw
+  guest_bath: guest_bath
+  kitchen: kitchen
+  balcony: balcony                   # 参照 2026-11-30 拆出的生活阳台房间；模型 rooms 里同名
+  main_corridor: main_corridor
+  study: study
+  living_dining: living_dining
+  bedroom_se: bedroom_se
+  entry_garden: entry_garden
+  elevator_shaft: elevator_shaft
+  north_platform: north_platform      # 模型里是 platforms（室外构件），不是 rooms；第二层按 id 取轮廓
+# 模型里有直线段、但参照没有对应实体的墙（近似项/开放边，第二层不为它们报警）：
+# 2026-11-30 阶段 2 重标后只剩入户花园/电梯井/门厅这三道参照头注标明「近似项」的围护线——
+# 参照只给了房间外廓（entry_garden / elevator_shaft 是参照头注标明的近似项），没有逐墙登记。
+model_walls_untracked:
+  - w_ent_east            # 入户花园东界（参照近似项：图上只给房间外廓，未逐墙登记）
+  - w_foyer_outer_east    # 门厅东外墙（同上，近似项）
+  - w_ent_north_railing   # 入户花园北栏（参照近似项，且自 x 11150 起）
+  - w_ent_west_railing    # 2026-12-03 入户花园西侧补连续栏杆；参照只给房间外廓，未逐墙登记
+
+# 设计决定与量房事实的显式差异：参照值保持实测原值，模型必须精确命中这里声明的差值。
+# 每个声明带 owner/date/reason/source；任一差异行漂移、未命中或声明过期都 fail-closed。
+# 2026-12-04：原 mbath-south-wall-north-600 条目随南墙回退删除，当前无声明差异。
+design_deviations: []

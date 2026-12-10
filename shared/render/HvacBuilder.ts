@@ -76,14 +76,24 @@ export interface HvacEntityDescriptor {
   status: HvacAnchor['status'];
   system: HvacAnchor['system'];
   source: HvacAnchor | HvacTerminal;
+  /** 外机声明尺寸（米）；仅 outdoor anchor 携带，渲染不得再写死包络。 */
+  dimensions?: { width: number; depth: number; height: number };
+  /** 外机正面朝向；仅 outdoor anchor 携带。 */
+  direction?: string;
+  /** 外机底面标高（米）；仅 outdoor anchor 携带。 */
+  bottom_y?: number;
 }
 
 /**
- * anchor 定位解析。返回 `{ position }` 或 `{ diagnostic }`——**不返回 undefined 让调用方
+ * anchor 定位解析。返回 `{ position, outdoor? }` 或 `{ diagnostic }`——**不返回 undefined 让调用方
  * 猜**（issue #98 S1，E7：原 `if (!position) continue` 让 projection-only 源静默丢掉
  * 6/47 个 power anchor，导出检查还自产期望集报 ready=true，A §2c/§4.1）。
  */
-function resolveAnchor(anchor: HvacAnchor, sources: HvacBuilderSources): { position: Vec3; diagnostic?: undefined } | { position?: undefined; diagnostic: string } {
+type ResolvedAnchor =
+  | { position: Vec3; outdoor?: VrfOutdoorUnit; diagnostic?: undefined }
+  | { position?: undefined; outdoor?: never; diagnostic: string };
+
+function resolveAnchor(anchor: HvacAnchor, sources: HvacBuilderSources): ResolvedAnchor {
   if (anchor.position) return { position: anchor.position };
   if (!anchor.ref) return { diagnostic: `hvac anchor ${anchor.id}: 既无 position 也无 ref，无法定位（禁止静默跳过）` };
   if (anchor.ref.source === 'ceiling') {
@@ -111,7 +121,10 @@ function resolveAnchor(anchor: HvacAnchor, sources: HvacBuilderSources): { posit
   }
   const item = sources.outdoor?.find((unit) => unit.id === anchor.ref!.id);
   if (!item) return { diagnostic: `hvac anchor ${anchor.id}: ref outdoor 宿主 "${anchor.ref.id}" 不在来源里（断引用）` };
-  return { position: { x: item.x, y: item.height / 2, z: item.z } };
+  return {
+    position: { x: item.x, y: (item.bottom_y ?? 0) + item.height / 2, z: item.z },
+    outdoor: item,
+  };
 }
 
 /**
@@ -147,7 +160,23 @@ export function buildHvacEntityDescriptors(planId: string, diagram: HvacDiagram,
       diagnostics?.push(resolved.diagnostic);
       continue;
     }
-    entities.push({ objectId, kind: 'anchor', position: resolved.position, status: anchor.status, system: anchor.system, source: anchor });
+    entities.push({
+      objectId,
+      kind: 'anchor',
+      position: resolved.position,
+      status: anchor.status,
+      system: anchor.system,
+      source: anchor,
+      ...(resolved.outdoor ? {
+        dimensions: {
+          width: resolved.outdoor.width,
+          depth: resolved.outdoor.depth,
+          height: resolved.outdoor.height,
+        },
+        direction: resolved.outdoor.direction,
+        ...(resolved.outdoor.bottom_y !== undefined ? { bottom_y: resolved.outdoor.bottom_y } : {}),
+      } : {}),
+    });
   }
   for (const terminal of diagram.terminals) {
     if (terminal.kind === 'condensate_drain_candidate') continue;

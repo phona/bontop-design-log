@@ -11,6 +11,8 @@ import type {
 } from '../shared/types.js';
 import { tangentArc } from '../shared/arc.js';
 import { roundedPolygonArea } from '../shared/polygon-area.js';
+import { assertFaceDatumOnAxis, wallFaces } from '../shared/wall-faces.js';
+import { assertDoorLeafSize } from '../shared/door-swing.js';
 
 interface VMap {
   id: string;
@@ -68,6 +70,13 @@ function validateLayoutIdentityAndEdges(raw: VertexLayoutYaml, vmap: Map<string,
     if (raw.platform.boundary.length < 3) throw new Error(`Platform ${raw.platform.id} boundary has < 3 vertices`);
     for (let i = 0; i < raw.platform.boundary.length; i += 1) {
       edge(raw.platform.boundary[i], raw.platform.boundary[(i + 1) % raw.platform.boundary.length], `Platform ${raw.platform.id}`);
+    }
+  }
+  for (const extra of raw.platforms ?? []) {
+    register(extra.id, 'platform');
+    if (extra.boundary.length < 3) throw new Error(`Platform ${extra.id} boundary has < 3 vertices`);
+    for (let i = 0; i < extra.boundary.length; i += 1) {
+      edge(extra.boundary[i], extra.boundary[(i + 1) % extra.boundary.length], `Platform ${extra.id}`);
     }
   }
   for (const wall of raw.walls) {
@@ -320,9 +329,26 @@ function resolveWall(
     segments = [{ x1, z1, x2, z2, kind: 'line' }];
   }
 
-  return { id: def.id, x1, z1, x2, z2, height: def.height, segments,
+  // 厚度与线别校验（2026-11-29 阶段 1，解析层 fail-closed）：thickness 除 suppressed 墙外
+  // 必填（缺失/非有限数/≤ 0 抛错，不许代码兜底 0.12）；line_datum 必须在 LineDatum 枚举内，
+  // face:* 只允许用在轴线对齐的墙段上且 datum 方向与墙轴一致。单一实现 shared/wall-faces.ts。
+  // wallFaces 返回的 centerOffset 不在这里折叠进坐标——阶段 1 全 centerline 恒为 0，
+  // 墙盒几何消费方（渲染/碰撞/bounds）按 wallFaces(wall) 自行取用。
+  wallFaces(def);
+  assertFaceDatumOnAxis(def, { x1, z1, x2, z2 });
+  // 逐段复制宿主墙厚度/线别（ResolvedWallSegment 声明，消费方拿段即可解面，不必回查墙对象）。
+  const segmentFaces = {
+    ...(def.thickness !== undefined ? { thickness: def.thickness } : {}),
+    ...(def.line_datum !== undefined ? { line_datum: def.line_datum } : {}),
+  };
+  segments = segments.map((segment) => ({ ...segment, ...segmentFaces }));
+
+  return { id: def.id, x1, z1, x2, z2, height: def.height,
+    ...(def.thickness !== undefined ? { thickness: def.thickness } : {}),
+    segments,
     ...(from.radius ? { fromX: from.x, fromZ: from.z, fromRadius: from.radius, arcCenterX, arcCenterZ } : {}),
     ...(def.structure ? { structure: def.structure, structure_status: def.structure_status } : {}),
+    ...(def.demolish ? { demolish: true } : {}),
     // 面层配方透传（issue #98 第三阶段 S4 下沉）：墙脸贴砖/涂装带随墙对象走
     ...(def.finish ? { finish: def.finish } : {}),
     ...(def.line_datum ? { line_datum: def.line_datum } : {}),
@@ -331,7 +357,7 @@ function resolveWall(
 }
 
 function resolveOpening(
-  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end' },
+  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end'; door_clearance?: boolean; pocket_frame?: 'single' | 'multi'; frame_depth?: number; frame_mount_side?: 'north' | 'south' | 'east' | 'west'; conceal_header?: boolean; door_leaf_width?: number; door_leaf_height?: number },
   wall: ResolvedWall,
   vmap: Map<string, VMap>
 ): NonNullable<ResolvedWall['openings']>[number] {
@@ -358,6 +384,9 @@ function resolveOpening(
   if (op.offset - op.width / 2 < -0.01 || op.offset + op.width / 2 > wallLen + 0.01) {
     throw new Error(`Opening ${op.id} exceeds wall ${op.wall} (offset=${op.offset}, width=${op.width}, wallLen=${wallLen.toFixed(2)})`);
   }
+  // 成品门字段 fail-closed（shared/door-swing.ts）：装不进毛坯洞口的门、NaN / 0 / 负数、写在非 door 类型上的
+  // door_leaf_* 在解析层拒绝，不留给渲染层画出一块负宽的回填。
+  assertDoorLeafSize(op);
 
   return {
     id: op.id,
@@ -370,6 +399,13 @@ function resolveOpening(
     room: op.room,
     swing: op.swing,
     hinge: op.hinge,
+    door_clearance: op.door_clearance,
+    pocket_frame: op.pocket_frame,
+    frame_depth: op.frame_depth,
+    frame_mount_side: op.frame_mount_side,
+    conceal_header: op.conceal_header,
+    door_leaf_width: op.door_leaf_width,
+    door_leaf_height: op.door_leaf_height,
   };
 }
 
@@ -383,6 +419,10 @@ export function resolveLayout(raw: VertexLayoutYaml): ResolvedLayout {
 
   // Resolve platform
   const platform = raw.platform ? resolveRoom(raw.platform, vmap, openEdges) : undefined;
+
+  // Resolve 其余独立室外构件（platforms: 列表，如北平台）——与 platform: 同款
+  // resolveRoom，圆角顶点走 tangentArc；只供渲染画地面，不进 rooms。
+  const platforms = (raw.platforms ?? []).map((p) => resolveRoom(p, vmap, openEdges));
 
   // Resolve walls
   const walls: ResolvedWall[] = raw.walls.map(w => resolveWall(w, vmap, raw.walls));
@@ -433,6 +473,20 @@ export function resolveLayout(raw: VertexLayoutYaml): ResolvedLayout {
       }
     }
   }
+  // 其余独立室外构件同款：边界无墙覆盖的边记 openEdge（不影响渲染，只作核查口径）。
+  for (const extra of raw.platforms ?? []) {
+    const boundary = extra.boundary;
+    for (let bi = 0; bi < boundary.length; bi++) {
+      const fromId = boundary[bi];
+      const toId = boundary[(bi + 1) % boundary.length];
+      const hasWall = raw.walls.some(w =>
+        (w.from === fromId && w.to === toId) || (w.from === toId && w.to === fromId)
+      );
+      if (!hasWall) {
+        openEdges.push({ room: extra.id, from: fromId, to: toId });
+      }
+    }
+  }
 
-  return { rooms, platform, walls, vertices: raw.vertices, openEdges };
+  return { rooms, platform, platforms, walls, vertices: raw.vertices, openEdges };
 }

@@ -40,6 +40,7 @@
     "state:project": "tsx scripts/project/state-projection.ts",
     "state:extract-blockers": "tsx scripts/project/extract-element-blockers.ts",
     "takeoff:mep": "tsx scripts/project/mep-takeoff.ts",
+    "verify:plan-reference": "tsx scripts/verify/plan/verify-plan-reference.ts",
     "verify:all": "tsx scripts/verify/verify-all.ts",
     "ci:typecheck": "node ci/check.mjs typecheck",
     "ci:test-server": "node ci/check.mjs test-server",
@@ -48,6 +49,8 @@
     "ci:baseline-delta": "node ci/check.mjs baseline-delta",
     "export:dressing-map": "tsx scripts/generate-dressing-map.ts",
     "export:dxf": "tsx scripts/render/dxf/export-dxf.ts",
+    "export:plan": "npm run export:dxf && .venv/bin/python scripts/render/plan/render-plan.py",
+    "export:plan:dims": "tsx scripts/render/plan/export-plan.ts",
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
     "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts"
   },

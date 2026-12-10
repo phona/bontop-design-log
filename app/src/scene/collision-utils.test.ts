@@ -13,6 +13,15 @@ describe('extractCollisionWalls', () => {
     expect(walls[0].x2).toBe(5);
   });
 
+  it('skips demolish walls so invisible demolition walls do not block movement', () => {
+    const elements = [
+      { type: 'wall', id: 'w_keep', x1: 0, z1: 0, x2: 5, z2: 0 },
+      { type: 'wall', id: 'w_demo', x1: 0, z1: 1, x2: 5, z2: 1, demolish: true },
+    ];
+    const walls = extractCollisionWalls(elements);
+    expect(walls.map((wall) => wall.id)).toEqual(['w_keep']);
+  });
+
   it('includes curtain_run points as collision segments', () => {
     const elements = [
       { type: 'wall', id: 'w1', x1: 0, z1: 0, x2: 5, z2: 0 },
@@ -98,5 +107,61 @@ describe('extractCollisionWalls sliding_door_run (DEC-022)', () => {
       { type: 'sliding_door_run', id: 'sd2', points: [{ x: 0, z: 0 }, { x: 1, z: 0 }] },
     ] as any);
     expect(open.length).toBe(0);
+  });
+});
+
+describe('extractCollisionWalls single_pocket_door_run', () => {
+  const door = {
+    type: 'single_pocket_door_run', id: 'mbath_single_pocket_door', opening_id: 'd_mbath', open: true,
+    points: [{ x: 1.1604, z: 2.055 }, { x: 1.9504, z: 2.055 }],
+    pocket_side: 'start', mount_side: 'south', leaf_thickness: 0.04, casing_depth: 0.10,
+  } as any;
+
+  it('keeps both the parked leaf and fixed casing collision when open', () => {
+    const walls = extractCollisionWalls([door]);
+    expect(walls.map((wall) => wall.id)).toEqual([
+      'mbath_single_pocket_door:col:leaf',
+      'mbath_single_pocket_door:col:casing-front',
+      'mbath_single_pocket_door:col:casing-side:0',
+      'mbath_single_pocket_door:col:casing-side:1',
+    ]);
+  });
+
+  it('adds the leaf collision when closed', () => {
+    const walls = extractCollisionWalls([{ ...door, open: false }]);
+    expect(walls.map((wall) => wall.id)).toContain('mbath_single_pocket_door:col:leaf');
+    expect(walls).toHaveLength(4);
+  });
+});
+
+describe('extractCollisionWalls multi_panel_sliding_door_run', () => {
+  const walls = [
+    { type: 'wall', id: 'w_gbath_west', x1: 5.7554, z1: 1.3575, x2: 5.7554, z2: 4.0975, thickness: 0.12, line_datum: 'centerline' as const },
+    { type: 'wall', id: 'w_gbath_east', x1: 7.4005, z1: 1.3575, x2: 7.4005, z2: 4.0975, thickness: 0.215, line_datum: 'centerline' as const },
+  ];
+  const door = {
+    type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'guest_bath',
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
+    end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
+    panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+  } as any;
+
+  it('closed state is one full-line barrier', () => {
+    const collisions = extractCollisionWalls([...walls, { ...door, open: false }]).filter((wall) => (wall.id ?? '').startsWith(door.id));
+    expect(collisions.map((wall) => wall.id)).toEqual(['multi_panel_sliding_door_gbath:col:closed_barrier']);
+    expect(collisions[0].x1).toBeCloseTo(5.8154);
+    expect(collisions[0].x2).toBeCloseTo(7.293);
+  });
+
+  it('open state only collides with the east stack and east post', () => {
+    const collisions = extractCollisionWalls([...walls, door]).filter((wall) => (wall.id ?? '').startsWith(door.id));
+    expect(collisions.map((wall) => wall.id)).toEqual([
+      'multi_panel_sliding_door_gbath:col:stack',
+      'multi_panel_sliding_door_gbath:col:stack_post',
+    ]);
+    expect(Math.min(collisions[0].x1, collisions[0].x2)).toBeGreaterThanOrEqual(6.800466 - 1e-6);
+    expect(collisions[1].x1).toBeCloseTo(7.293);
+    expect(collisions[1].z2).toBeCloseTo(2.43);
   });
 });

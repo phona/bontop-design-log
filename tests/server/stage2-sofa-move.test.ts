@@ -86,7 +86,7 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
     assert.equal(item.x, undefined, `${id} 不得再带绝对 x`);
     assert.equal(item.z, undefined, `${id} 不得再带绝对 z`);
   }
-  for (const pt of loadElectricalConfig().filter((p) => p.id === 'sock_living_sofa_l' || p.id === 'sock_living_sofa_r')) {
+  for (const pt of loadElectricalConfig().filter((p) => p.id === 'sock_living_center')) {
     assert.equal((pt as any).anchor?.source, 'furniture');
     assert.equal((pt as any).anchor?.id, 'ld.sofa_3seat');
     assert.equal((pt as any).absolute, undefined, `${pt.id} 不得再带 absolute 标志`);
@@ -116,27 +116,27 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   const fBefore = new Map([...before.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
   const fAfter = new Map([...after.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
 
-  // A2：依赖自动传播——沙发、茶几、落地灯、两地插 z +0.20，x 不动。
+  // A2：依赖自动传播——沙发、茶几、落地灯、中心地插 z +0.20，x 不动。
   for (const id of ['ld.sofa_3seat', 'ld.coffee_table', 'ld.floor_lamp']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
-  for (const id of ['sock_living_sofa_l', 'sock_living_sofa_r']) {
+  for (const id of ['sock_living_center']) {
     const b = pos(before.points, id);
     const a = pos(after.points, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
 
-  // A3：固定对象不误动——电视、电视柜、餐桌、入户柜、植物、强电箱、吸顶灯、餐桌地插。
+  // A3：固定对象不误动——电视、电视柜、餐桌、入户柜、植物、强电箱、吸顶灯。
   for (const id of ['ld.tv_65', 'ld.tv_wall_low', 'ld.wall_cabinet_tall', 'ld.dining_table', 'ld.entry_half_height_cabinet', 'ld.plant_fiddle']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);
   }
-  for (const id of ['panel_strong_entry_left', 'light_living_dome', 'sock_living_table']) {
+  for (const id of ['panel_strong_entry_left', 'light_living_dome']) {
     const b = pos(before.points, id);
     const a = pos(after.points, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);

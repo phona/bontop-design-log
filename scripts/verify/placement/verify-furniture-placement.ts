@@ -3,15 +3,16 @@ import { load as loadYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
-import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
-import { furnishingBuiltBounds } from '../../../shared/render/FixtureFactory.js';
-import { checkSupport } from '../../../shared/furniture-support.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors, type WallLike } from '../../../shared/furniture-placement.js';
+import { furnishingBuiltBounds, type FurnishingCeilingContext } from '../../../shared/render/FixtureFactory.js';
+import { checkSupport, floorSupportElevation } from '../../../shared/furniture-support.js';
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from '../../../shared/mep-hvac-coordination-schema.js';
 import { parseProjectHvacFacts } from '../../../shared/project-render-facts-schema.js';
 import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
+import { doorLeafSpan, openingSourceSegment } from '../../../shared/door-swing.js';
 
 const EPS = 0.01;
 
@@ -23,20 +24,19 @@ interface Aabb {
 }
 
 type WallSide = 'north' | 'south' | 'east' | 'west';
-type PlacedItem = { type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
+type PlacedItem = { id?: string; type: string; length?: number; depth?: number; width?: number; x?: number; z?: number; rotation?: number; roomId?: string; wall?: string; wall_side?: WallSide; along?: number; wall_clearance?: number; vanity_layout?: VanityLayoutDecl; mount?: FurnitureMount; anchor?: FurnitureAnchor; support?: FurnishingSupport; cabinetHeight?: number; countertopThickness?: number; cutouts?: FurnishingCutout[] };
 
 // 支撑检查见 shared/furniture-support.ts（纯函数，测试在
 // tests/server/furniture-support.test.ts）；本文件只负责把建模包络传进去。
 
 // 2026-11-13 issue #116：底柜 + 双悬浮板 + PVC 包管已删，由通顶定制柜 mb_full_height_cabinet
 // 取代（同墙 w_mbath_east 西侧、朝西、rotation 270、沿墙锚点；包络目标 x[1.960,2.525] z[2.920,4.300] 不变）。
+// 2026-12-02：通顶柜删除（业主裁定，主卫只留浴室柜/镜柜/马桶后半高柜，收纳改由主卧北墙衣柜承担），
+// 东墙柜组现为洗手台 mb.washbasin_cabinet 一件；本集改记洗手台，锚点约定（w_mbath_east 西侧、朝西、
+// rotation 270、master_bath）不变。
 const MB_VANITY_TYPES = new Set([
-  'mb_full_height_cabinet',
+  'mb_washbasin_cabinet',
 ]);
-
-const MB_VANITY_CASEWORK_TYPES = [
-  'mb_full_height_cabinet',
-] as const;
 
 function rotatedDims(item: PlacedItem, rotation: number): { width: number; depth: number } | null {
   // 尺寸来源与 3D/DXF 共用 declaredFurnitureDims（vanity 走 house.yaml vanity_layout，
@@ -65,8 +65,10 @@ function resolvePlacement(
     }
     // 策略性锚点约定（非几何复算）：主卫东墙柜必须钉在 w_mbath_east 西侧、朝西、rotation 270。
     // 2026-11-13 issue #116：冷凝水管行（mb_vanity_pvc_box）已删，该分支同步删除。
+    // 2026-11-27 干湿分离放弃：通顶柜移入主卫内，改挂 master_bath 房间键（原 master_bedroom），
+    // 锚点约定不变（仍为 w_mbath_east 西侧、朝西、rotation 270）。
     if (MB_VANITY_TYPES.has(item.type)) {
-      if (item.roomId !== 'master_bedroom' || item.wall !== 'w_mbath_east' || item.wall_side !== 'west' || item.rotation !== 270) {
+      if (item.roomId !== 'master_bath' || item.wall !== 'w_mbath_east' || item.wall_side !== 'west' || item.rotation !== 270) {
         errors.push(`${label}: east-wall cabinet anchor must use w_mbath_east west side at rotation 270`);
         return {};
       }
@@ -97,7 +99,18 @@ function itemAabb(item: PlacedItem, x: number, z: number, rotation: number): Aab
   };
 }
 
+function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { height?: number }>, hosts: ReadonlyMap<string, PlacedItem>, ceilingContext: FurnishingCeilingContext) {
+  const bounds = furnishingBuiltBounds(item, hosts, ceilingContext);
+  const elevation = floorSupportElevation(item.support, platforms);
+  if (bounds === null || elevation === null) return bounds;
+  return { bottom: bounds.bottom + elevation, top: bounds.top + elevation };
+}
+
 const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ['masonry_wrap', 'flue_shaft'], // 业主裁定包管包含井体，contained 构造关系
+  ['range_hood', 'duct_cover'], // 装饰罩居中坐在烟机顶面（1.923），平面投影包含属设计构造
+  ['duct_cover', 'kitchen_cabinet_run'], // 罩底 1.923 高于地柜/台面，平面投影重叠不构成层叠碰撞
+  ['duct_cover', 'gas_stove'], // 罩底 1.923 高于灶具，平面投影重叠属烟机正上方
   ['range_hood', 'gas_stove'],
   ['tv_65', 'tv_stand'],
   ['tv_65', 'tv_wall_low'],
@@ -112,18 +125,38 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['waterbar_low_cabinet_800_preview', 'mijia_instant_dispenser_s1_preview'], // Countertop appliance rests on the dining waterbar top.
   ['waterbar_low_cabinet_800_preview', 'coffee_machine_em450'], // EM450 is moved to the dining waterbar top in this preview.
   ['kitchen_countertop_bridge', 'kitchen_cabinet_run'], // bridge intentionally overlaps both run ends to make one continuous countertop
+  ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
-  ['vanity', 'robot_dock_gbath'], // DEC-2026-09-09-R6 基站泊入悬空台盆柜下（柜体底缘 y=0.30，基站顶 0.280，顶余 0.020；2026-11-02 本 PR 由 J6 改 JX YJCC034），竖向错层，平面投影重叠属预期
-  ['mirror_cabinet_gbath', 'robot_dock_gbath'], // DEC-2026-09-09-R5 镜柜（y[1.10,2.00]）与台下基站（y≤0.280）同墙柱竖向叠放，平面投影重叠属预期
+  ['mb_washbasin_cabinet', 'mirror_cabinet_gbath'], // 2026-12-02 主卫镜柜 mbath.mirror_cabinet 落地：同客卫 vanity 配镜柜口径，镜柜挂东墙位于洗手台正上方（y[1.10,2.00] vs 洗手台龙头顶 1.03），高度不冲突，平面 footprint 投影重叠属预期
+  ['kitchen_cabinet_run', 'robot_dock_gbath'], // 2026-11-27 晚业主裁定柜子可以开口：基站（410×433×280mm）西段伸进北墙地柜 kitchen.cabinet_run_north_west（见该柜 cutouts 缺口标记，现场开孔），平面重叠为预期；原 water_heater 豁免随泊位回 z≈0.35 同步删除（基站南缘 z=0.555，热水器北缘 z=0.82，无重叠）
+  ['kitchen_cabinet_run', 'water_heater'], // 2026-12-02 热水器迁 w_kit_south 北脸：与东墙地柜平面投影相交，但底 1.07m 高于柜体 0.86m/台面 0.89m，垂直净空≥0.18m；仅豁免该高度关系，不豁免其它碰撞
+  ['water_heater', 'sink'], // 2026-12-03 冻结：热水器底 1.07m，水槽顶约 0.92m，垂直净空约 0.15m；平面投影重叠是墙上设备与台下盆的预期关系，不豁免其它碰撞
   // 2026-09-03：旧重型器械（squat_rack/barbell_olympic/weight_plate_set/rubber_training_mat）退出书房，相关重叠豁免同步删除。
 ];
 
 function isStackedPair(a: string, b: string): boolean {
   return STACKED_PAIRS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+}
+
+/** 只豁免客卫这一对稳定对象，且镜柜底必须高于马桶顶；主卫同 type 组合不继承豁免。 */
+function isGuestBathToiletMirrorStackedPair(
+  a: PlacedItem,
+  b: PlacedItem,
+  platforms: ReadonlyMap<string, { height?: number }>,
+  hosts: ReadonlyMap<string, PlacedItem>,
+  ceilingContext: FurnishingCeilingContext,
+): boolean {
+  if (a.roomId !== 'guest_bath' || b.roomId !== 'guest_bath') return false;
+  const toilet = a.id === 'gbath.toilet' ? a : b.id === 'gbath.toilet' ? b : undefined;
+  const mirror = a.id === 'gbath.mirror_cabinet' ? a : b.id === 'gbath.mirror_cabinet' ? b : undefined;
+  if (!toilet || !mirror) return false;
+  const toiletBounds = worldBuiltBounds(toilet, platforms, hosts, ceilingContext);
+  const mirrorBounds = worldBuiltBounds(mirror, platforms, hosts, ceilingContext);
+  return toiletBounds !== null && mirrorBounds !== null && mirrorBounds.bottom >= toiletBounds.top + EPS;
 }
 
 function isMasterBedroomEastWallStackedPair(a: PlacedItem, b: PlacedItem): boolean {
@@ -139,11 +172,41 @@ function intersects(a: Aabb, b: Aabb): boolean {
   return a.minX < b.maxX - EPS && a.maxX > b.minX + EPS && a.minZ < b.maxZ - EPS && a.maxZ > b.minZ + EPS;
 }
 
+// 门扇扫掠：门扇绕铰链旋转 90°，扫过的是四分之一圆盘，不是其外接正方形。
+// 2026-11-27 干湿分离放弃后客卫门 d_gbath 按 DWG 东移至 x[5.815,6.680]，马桶落在扫掠正方形
+// 的远角（距西铰链 0.899m > 扇长 0.865m，实余 34mm），正方形判据误报；改用铰链四分之一圆盘。
+// 门扇 hinge 字段（'start' | 'end'，墙段起/止端）已声明时用圆盘；未声明时退回保守正方形。
+interface DoorSwingArc { kind: 'arc'; hingeX: number; hingeZ: number; radius: number; xDir: 1 | -1; zDir: 1 | -1 }
+interface DoorSwingAabb { kind: 'aabb'; box: Aabb }
+type DoorSwing = DoorSwingArc | DoorSwingAabb;
+
+function arcIntersectsAabb(arc: DoorSwingArc, box: Aabb): boolean {
+  // 把家具 AABB 裁到扇形所在象限（铰链起、向门洞远端、向室内），再取裁后矩形离铰链最近点；
+  // 最近点距铰链 < 扇长 − EPS 即相交。EPS 与 AABB intersects 同口径：≤10mm 的擦边不报
+  // （客卫门 d_gbath 西铰链距马桶 0.899m、距台盆柜 0.867m，扇长 0.865m，实余 34mm/2mm；
+  // 儿童房门 d_bnw 东铰链距衣柜 0.985m，扇长 0.98m，实余 5mm——均为擦边，不报）。
+  const minX = arc.xDir > 0 ? Math.max(box.minX, arc.hingeX) : box.minX;
+  const maxX = arc.xDir > 0 ? box.maxX : Math.min(box.maxX, arc.hingeX);
+  const minZ = arc.zDir > 0 ? Math.max(box.minZ, arc.hingeZ) : box.minZ;
+  const maxZ = arc.zDir > 0 ? box.maxZ : Math.min(box.maxZ, arc.hingeZ);
+  if (minX > maxX || minZ > maxZ) return false;
+  const cx = Math.min(Math.max(arc.hingeX, minX), maxX);
+  const cz = Math.min(Math.max(arc.hingeZ, minZ), maxZ);
+  const dx = cx - arc.hingeX;
+  const dz = cz - arc.hingeZ;
+  return dx * dx + dz * dz < (arc.radius - EPS) * (arc.radius - EPS);
+}
+
 function main(): void {
   const catalog = ProjectCatalog.load('.');
   const furnishings = catalog.getFurnishings();
   const rooms = new Map(catalog.getRooms().map((r) => [r.id, r]));
+  const platforms = new Map(catalog.getPlatforms().map((platform) => [platform.id, { height: platform.height }]));
   const walls = catalog.getWalls();
+  const ceilingContext: FurnishingCeilingContext = {
+    ceilingZones: loadCeilingConfig(),
+    rooms: [...rooms.values()],
+  };
 
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -157,16 +220,27 @@ function main(): void {
   }
 
   // 墙线基准语义门禁（2026-11-06 业主口径 A）：挂墙家具的宿主墙必须在 model-geometry.yaml
-  // 显式声明 line_datum，且当前唯一受支持口径是 centerline（渲染墙盒中心线、完成面=线±半墙厚，
-  // shared/furniture-placement.ts 单一实现）。声明缺失=语义隐式漂移回类型清单时代；声明了
-  // 未实现的其他值=声明与消费方脱节，都拦 error。与 SceneBuilder/InfrastructureBuilder 的
-  // 同口径由 WALL_THICKNESS 单一声明保证。
-  const wallSegments = new Map<string, Array<{ x1: number; z1: number; x2: number; z2: number }>>(
+  // 显式声明 line_datum/thickness（2026-11-29 阶段 1 起厚度同按墙声明，shared/wall-faces.ts
+  // 单一实现）。声明缺失=语义隐式漂移回类型清单时代，拦 error；face:* 取值合法性（枚举/
+  // 轴线对齐/方向一致）由解析层（server/layout-resolver.ts resolveWall）强制，本表同路
+  // 透传声明，消费方（resolveFurniturePlacement → faceDistance）按墙解算。与
+  // SceneBuilder/InfrastructureBuilder 同口径由每道墙的声明保证。
+  const wallSegments = new Map<string, WallLike[]>(
     walls
       .filter((wall) => wall.id !== undefined)
       .map((wall) => [wall.id as string, wall.segments?.length
-        ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
-        : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }]]),
+        ? wall.segments.map((segment) => ({
+          x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2,
+          ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+          ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
+        }))
+        : [{
+          x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2,
+          ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+          ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+          ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
+        }]]),
   );
   const anchoredWallIds = new Set<string>();
   for (const items of Object.values(furnishings)) {
@@ -229,14 +303,19 @@ function main(): void {
     const wall = walls.find((candidate) => candidate.id === wallId);
     if (!wall?.line_datum) {
       errors.push(`wall "${wallId}" hosts wall-anchored furniture but declares no line_datum (基准语义必须显式声明，2026-11-06 口径 A)`);
-    } else if (wall.line_datum !== 'centerline') {
-      errors.push(`wall "${wallId}" declares line_datum "${String(wall.line_datum)}" but no placement consumer supports it (当前仅支持 centerline)`);
     }
+    // 「仅支持 centerline」的旧分支已删（2026-11-29 阶段 1）：挂墙解算
+    // （resolveFurniturePlacement → shared/wall-faces.ts faceDistance）按墙声明支持全部
+    // LineDatum 取值；face:* 的取值合法性与轴线对齐由解析层（resolveWall →
+    // assertFaceDatumOnAxis）fail-closed 强制，此处不再重复一道与枚举相悖的假门禁。
   }
 
   for (const [roomId, items] of Object.entries(furnishings)) {
     const room = rooms.get(roomId);
     if (!room) {
+      for (const item of items) {
+        checkSupport(`${roomId}/${item.type}`, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
+      }
       warnings.push(`room "${roomId}" not found in model-geometry, skipped (${items.length} furnishing entries)`);
       continue;
     }
@@ -248,21 +327,52 @@ function main(): void {
       maxZ: room.z + room.depth / 2,
     };
 
-    const doorSwings: Aabb[] = walls
+    // 门扇扫掠按成品门扇：合页与扇宽取 doorLeafSpan 单一实现；未声明 hinge 时用同一扇宽的保守方块。
+    const doorSwings: DoorSwing[] = walls
       .flatMap((w) => (w.openings ?? []).filter((o) => o.type === 'door' && o.room === roomId))
-      .map((o) => {
+      .flatMap((o): DoorSwing[] => {
         // Use the opening's resolved wall orientation. The room bbox is not
         // sufficient when a room includes an open extension beyond a door.
         const wall = walls.find((candidate) => (candidate.openings ?? []).includes(o));
-        const horizontal = wall ? Math.abs(wall.x2 - wall.x1) >= Math.abs(wall.z2 - wall.z1) : true;
-        const wallCenterX = wall ? (wall.x1 + wall.x2) / 2 : o.x!;
-        const wallCenterZ = wall ? (wall.z1 + wall.z2) / 2 : o.z!;
-        if (horizontal) {
-          const inward = room.z > wallCenterZ ? 1 : -1;
-          return { minX: o.x! - o.width / 2, maxX: o.x! + o.width / 2, minZ: inward > 0 ? o.z! : o.z! - o.width, maxZ: inward > 0 ? o.z! + o.width : o.z! };
+        if (!wall) {
+          errors.push(`${roomId}/${o.id}: host wall is unresolved; furniture swing check cannot run`);
+          return [];
         }
-        const inward = room.x > wallCenterX ? 1 : -1;
-        return { minX: inward > 0 ? o.x! : o.x! - o.width, maxX: inward > 0 ? o.x! + o.width : o.x!, minZ: o.z! - o.width / 2, maxZ: o.z! + o.width / 2 };
+        const source = openingSourceSegment(wall, o);
+        const span = doorLeafSpan(source, o);
+        if (!span) {
+          errors.push(`${roomId}/${o.id}: door leaf span is unresolvable; furniture swing check cannot run`);
+          return [];
+        }
+        const sourceDx = source.x2 - source.x1;
+        const sourceDz = source.z2 - source.z1;
+        const sourceLength = Math.hypot(sourceDx, sourceDz);
+        const ux = sourceDx / sourceLength;
+        const uz = sourceDz / sourceLength;
+        const centerT = (span.hingeT + span.latchT) / 2;
+        const centerX = source.x1 + ux * centerT;
+        const centerZ = source.z1 + uz * centerT;
+        const hingeX = source.x1 + ux * span.hingeT;
+        const hingeZ = source.z1 + uz * span.hingeT;
+        const horizontal = Math.abs(sourceDx) >= Math.abs(sourceDz);
+        const wallCenterX = (wall.x1 + wall.x2) / 2;
+        const wallCenterZ = (wall.z1 + wall.z2) / 2;
+        const inward: 1 | -1 = horizontal
+          ? (room.z > wallCenterZ ? 1 : -1)
+          : (room.x > wallCenterX ? 1 : -1);
+        const aabb: Aabb = horizontal
+          ? { minX: centerX - span.leafWidth / 2, maxX: centerX + span.leafWidth / 2, minZ: inward > 0 ? centerZ : centerZ - span.leafWidth, maxZ: inward > 0 ? centerZ + span.leafWidth : centerZ }
+          : { minX: inward > 0 ? centerX : centerX - span.leafWidth, maxX: inward > 0 ? centerX + span.leafWidth : centerX, minZ: centerZ - span.leafWidth / 2, maxZ: centerZ + span.leafWidth / 2 };
+        // hinge 未声明时退回保守正方形。
+        if (o.hinge === undefined) return [{ kind: 'aabb', box: aabb }];
+        if (horizontal) {
+          const towardLatch = span.latchT > span.hingeT;
+          const xDir: 1 | -1 = towardLatch ? (ux > 0 ? 1 : -1) : (ux > 0 ? -1 : 1);
+          return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir, zDir: inward }];
+        }
+        const towardLatch = span.latchT > span.hingeT;
+        const zDir: 1 | -1 = towardLatch ? (uz > 0 ? 1 : -1) : (uz > 0 ? -1 : 1);
+        return [{ kind: 'arc', hingeX, hingeZ, radius: span.leafWidth, xDir: inward, zDir }];
       });
 
     const placedBoxes: Array<{ label: string; item: PlacedItem; box: Aabb }> = [];
@@ -286,7 +396,7 @@ function main(): void {
       }
 
       // 支撑检查（2026-11-16 DDD 模型约束）：建模竖向包络须符合支撑声明（见 checkSupport）。
-      checkSupport(label, item.support, furnishingBuiltBounds(item), hosts, errors);
+      checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
       if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||
@@ -295,15 +405,20 @@ function main(): void {
       }
 
       for (const swing of doorSwings) {
-        if (intersects(box, swing)) {
-          errors.push(`${label}: intersects door swing zone (${swing.minX.toFixed(2)},${swing.minZ.toFixed(2)})→(${swing.maxX.toFixed(2)},${swing.maxZ.toFixed(2)})`);
+        const hit = swing.kind === 'arc' ? arcIntersectsAabb(swing, box) : intersects(box, swing.box);
+        if (hit) {
+          errors.push(swing.kind === 'arc'
+            ? `${label}: intersects door swing arc (hinge (${swing.hingeX.toFixed(2)},${swing.hingeZ.toFixed(2)}) r=${swing.radius.toFixed(2)})`
+            : `${label}: intersects door swing zone (${swing.box.minX.toFixed(2)},${swing.box.minZ.toFixed(2)})→(${swing.box.maxX.toFixed(2)},${swing.box.maxZ.toFixed(2)})`);
         }
       }
 
       for (const other of placedBoxes) {
         const currentItem = { ...item, roomId };
         const otherItem = { ...other.item, roomId };
-        if (intersects(box, other.box) && !isStackedPair(item.type, other.item.type) && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        const stacked = isStackedPair(item.type, other.item.type)
+          || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext);
+        if (intersects(box, other.box) && !stacked && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }
@@ -316,24 +431,13 @@ function main(): void {
   // ---- 2026-09-03 专项：主卧家具化前台 + 书房季节后台（迭代 master-flexible-frontstage-20260903，候选未冻结判据）----
   const GAP_EPS = 1e-9;
 
-  // 主卫隔墙外柜组包络（2026-11-06 口径 A 校验共享化后按真实摆位钉死）：
-  // 背面 = 东墙线 2.60 − 半墙厚 0.06 − wall_clearance 0.015 = 2.525（完成面 2.54 前退让 15mm），
-  // 西缘 = 2.525 − 0.565 = 1.96；z[2.92,4.30] 不变（主卫南墙卧室侧完成面 / 衣柜侧对齐）。
-  // 旧目标 x[1.975,2.540] 是本地复算忽略 wall_clearance 的幻影包络，随共享化删除。
-  for (const type of MB_VANITY_CASEWORK_TYPES) {
-    const entry = placedIndex.get(`master_bedroom/${type}`);
-    if (!entry) {
-      errors.push(`master_bedroom: missing placed ${type}`);
-      continue;
-    }
-    const { box } = entry;
-    if (box.minX < 1.96 - GAP_EPS || box.maxX > 2.525 + GAP_EPS || box.minZ < 2.92 - GAP_EPS || box.maxZ > 4.30 + GAP_EPS) {
-      errors.push(`${entry.label}: 柜组包络 x[${box.minX.toFixed(3)},${box.maxX.toFixed(3)}] z[${box.minZ.toFixed(3)},${box.maxZ.toFixed(3)}] 越出真实摆位目标 x[1.960,2.525] z[2.920,4.300]`);
-    }
-  }
+  // 主卫东墙内通顶柜包络专项已于 2026-12-02 随通顶柜 mb.full_height_cabinet 删除而退场
+  // （原目标 x[2.0705,2.6355] z[1.70,2.60]、沿位 2.42；推导见已删对象 note）。
+  // 东墙现只剩洗手台 mb.washbasin_cabinet（x[2.161,2.661] z[-0.05,1.00]），其锚点约定由
+  // MB_VANITY_TYPES（上文）继续守，不另设包络专项。
 
   // d_mb runtime 门扇扫掠域：w_strip_east 门洞 z[4.65,5.55]，门扇向西开启。
-  const MB_DOOR_SWEEP: Aabb = { minX: 3.30, maxX: 4.20, minZ: 4.65, maxZ: 5.55 };
+  const MB_DOOR_SWEEP: Aabb = { minX: 3.30, maxX: 4.16, minZ: 4.65, maxZ: 5.55 }; // 2026-11-26 量房：主卧东墙 4.20→4.16，门扇扫掠东缘随墙。
   const MB_SOUTH_CURTAIN_BOX_NORTH_Z = MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.topBox.z[0]; // 仅记录顶部盒体，不作为家具地面硬下限
   const MB_SOUTH_CLOSED_CURTAIN_ENVELOPE: Aabb = {
     minX: 0,
@@ -367,7 +471,7 @@ function main(): void {
       errors.push('master_bedroom: missing placed R7 380×350mm bedside cabinet');
       continue;
     }
-    if (cabinet.box.maxX > 4.20 + GAP_EPS || cabinet.box.minX < 3.82 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.82,4.20]`);
+    if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.82,4.20]→x[3.78,4.16]。2026-11-30 阶段 2 重标：w_mb_east 中线 4.16→4.2654（厚 0.12→0.21、line_datum centerline），床东缘贴新墙线、床头柜随锚到 x[3.8854,4.2654]，目标位同步（见 config/house.yaml mb.bed_180 注释）。
     if (intersects(cabinet.box, MB_DOOR_SWEEP)) errors.push(`${cabinet.label}: intersects d_mb door sweep zone`);
     if (mbBed && intersects(cabinet.box, mbBed.box)) errors.push(`${cabinet.label}: overlaps bed`);
     if (cabinet.item.type === 'master_bedside_cabinet_350_south' && mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
@@ -494,8 +598,23 @@ function main(): void {
     if (guestWardrobe.box.maxX > 16.35 + GAP_EPS) {
       errors.push(`${guestWardrobe.label}: 东缘 x=${guestWardrobe.box.maxX.toFixed(3)} > 16.35（须留完成面余量，不贴死 x=16.40）`);
     }
-    if (guestWardrobe.box.minZ < 5.55 - GAP_EPS || guestWardrobe.box.maxZ > 6.15 + GAP_EPS) {
-      errors.push(`${guestWardrobe.label}: z 包络 [${guestWardrobe.box.minZ.toFixed(3)},${guestWardrobe.box.maxZ.toFixed(3)}] 越出北墙边吊段 z[5.55,6.15]（柜体 2.40m+顶封板 0.10m 抵 2.50m 吊底）`);
+    // 2026-12-03 业主裁定「边吊贴北墙」：ceiling_study_ac / _corner 整体北移至 z[4.207,4.807]
+    // 贴 w_be_north，1.8m 成品衣柜重新位于带下，柜顶 2.50m（柜身 2.40 + 顶封 0.10）
+    // 与吊底 2.50m（客房板底 2.885 − 厚 0.385）抵接——恢复 2026-11-28 A3 之前、与书房
+    // 北墙季节后台柜/西北次卧通顶柜同款的「柜顶抵吊底」酒店式入口关系。故不能再一刀切
+    // 禁止衣柜进入降板区，改为按高度判定：仅当带底 ≥ 柜顶（合法抵接/留缝）时放行，
+    // 否则仍报 error（柜顶穿入降板区）。本校验器为 2D，带底按房间板底−带厚实算，
+    // 柜顶取 item.cabinetHeight 或 wardrobe_180 默认的 2.50（柜身 2.40 + 顶封 0.10）。
+    const GUEST_SLAB_BOTTOM = 2.885; // house.yaml bedrooms.bedroom_se.height（2026-11-27 实测）
+    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? 2.50; // FixtureFactory 默认含 0.10 顶封
+    for (const ceiling of loadCeilingConfig().filter((zone) => zone.room === 'bedroom_se' && zone.type === 'drop' && zone.area)) {
+      const [minX, minZ, maxX, maxZ] = ceiling.area!;
+      if (intersects(guestWardrobe.box, { minX, minZ, maxX, maxZ })) {
+        const soffit = GUEST_SLAB_BOTTOM - (ceiling.thickness ?? 0);
+        if (soffit + GAP_EPS < guestWardrobeTop) {
+          errors.push(`${guestWardrobe.label}: 与客房边吊 ${ceiling.id} 的平面范围相交，且柜顶 ${guestWardrobeTop.toFixed(3)}m 高于吊底 ${soffit.toFixed(3)}m（柜顶穿入降板区）`);
+        }
+      }
     }
     if (guestBed && intersects(guestWardrobe.box, guestBed.box)) {
       errors.push(`${guestWardrobe.label}: overlaps ${guestBed.label}`);

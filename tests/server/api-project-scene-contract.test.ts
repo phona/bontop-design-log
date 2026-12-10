@@ -76,6 +76,7 @@ function buildFromApiResponse(body: ProjectApiResponse, anchorWalls?: WallSegmen
     furnishings: house.furnishings,
     furnishingsAll: house.furnishingsAll,
     electrical: house.electrical,
+    plumbing: house.plumbing,
   });
   const placementIndexes = buildPlacementIndexes({
     geometry: { walls: input.walls },
@@ -92,6 +93,7 @@ function buildFromApiResponse(body: ProjectApiResponse, anchorWalls?: WallSegmen
     : undefined;
   const result = buildScene({
     ...input,
+    pointWalls: placementIndexes.pointWalls,
     options: {
       // 与 HouseScene.buildFromCatalog 同口径（2026-11-10 起）：buildScene 只拿 diagram
       // 派生冷凝链锚点，HVAC **实体**由页面在自己唯一的 HVAC 构建路径（rebuildHvacProjection）
@@ -278,22 +280,32 @@ describe('契约：真实 /api/project-snapshot 响应 → 建场', { timeout: 1
     assert.deepEqual(chainDiagnostics, [], `冷凝链锚点解算失败：\n${chainDiagnostics.join('\n')}`);
   });
 
-  it('断言 2：三件冷凝链遮蔽家具已退役、不再建场，通顶柜在场', () => {
+  it('断言 2：三件冷凝链遮蔽家具已退役、不再建场，主卧北墙两段衣柜在场', () => {
     // 2026-11-13 issue #116：冷凝链退役——三件链件（mb.condensate_pipe /
     // mb.vanity_pvc_wardrobe_entry / mb.vanity_pvc_service_chase）已从 house.yaml 删除，
-    // 建场结果里不得再有它们；通顶柜 mb.full_height_cabinet 须在场。
+    // 建场结果里不得再有它们。
+    // 2026-12-02 设计变更：通顶柜 mb.full_height_cabinet 已删除，由主卧北墙两段
+    // 950 衣柜（mb.wardrobe_north_west / mb.wardrobe_north_east，夹主卫门）取代，两段须在场。
+    // 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸、单段 mb.wardrobe_mbath_east，
+    // 该段须在场，两段不得再建场。
     const objectIds = fullBuild.result.index.furnitureMeshes.map((mesh) => String(mesh.userData.objectId));
     for (const id of CONDENSATE_CHAIN_FURNITURE_IDS) {
       assert.ok(!objectIds.includes(id), `退役链件 ${id} 不得再建场`);
     }
-    assert.ok(objectIds.includes('mb.full_height_cabinet'), '通顶柜 mb.full_height_cabinet 必须在场');
+    assert.ok(objectIds.includes('mb.wardrobe_mbath_east'), '主卫东墙西脸单段衣柜 mb.wardrobe_mbath_east 必须在场');
+    assert.ok(!objectIds.includes('mb.wardrobe_north_west'), '已拆改的北墙西段衣柜 mb.wardrobe_north_west 不得再建场');
+    assert.ok(!objectIds.includes('mb.wardrobe_north_east'), '已拆改的北墙东段衣柜 mb.wardrobe_north_east 不得再建场');
     // #98 Tier 1：玻璃线旁的墙锚家具须在场——厨房北柜锚 w_kit_north（suppressed 玻璃线，
     // 只在快照顶层 walls 全量墙表里）；若建场链路没接 anchorWalls，这里当场红。
     assert.ok(objectIds.includes('kitchen.cabinet_run_north_east'), '厨房北柜 kitchen.cabinet_run_north_east 必须在场（墙锚 w_kit_north 玻璃线）');
     assert.ok(objectIds.includes('mb.dressing_table'), '梳妆台 mb.dressing_table 必须在场（墙锚 w_west_upper 玻璃线）');
   });
 
-  it('断言 3：一期响应里 night_corridor 的标注坐标不是 (0,0)', () => {
+  it('断言 3：一期响应里挂在排除宿主上的点位标注坐标不是 (0,0)', () => {
+    // 2026-12-09 业主裁定删 night_corridor（改带感应夜灯插座 sock_corridor_sensor_night），
+    // 现无任何真实点位挂 ld.wall_cabinet_tall。本断言钉的是「宿主表被阶段过滤时，挂载点位
+    // 的标注不能静默落原点」这一管线不变式——用一条合成的挂载点位注入响应夹具来复现该形态，
+    // 不改任何配置（真实配置里已无此宿主挂载，属业主裁定，不在本测试伪造）。
     assert.equal(phase1.phase, 'phase_1_basic_occupancy');
     const phase1VisibleIds = Object.values(phase1.house.furnishings).flat().map((item) => item.id);
     assert.ok(
@@ -304,10 +316,16 @@ describe('契约：真实 /api/project-snapshot 响应 → 建场', { timeout: 1
     assert.ok(phase1AllIds.includes(PHASE_1_EXCLUDED_HOST_ID), 'house.furnishingsAll 缺一期排除的宿主柜：定位宿主表被阶段过滤');
     assert.ok(phase1Build.result.index.mountHosts.has(PHASE_1_EXCLUDED_HOST_ID), '建场 mountHosts 缺一期排除的宿主柜（furnishingsAll 未穿透到 SceneBuilder）');
 
-    const nightCorridor = phase1.house.electrical.find((point) => point.id === 'night_corridor');
-    assert.ok(nightCorridor, '一期电气清单缺 night_corridor（被交付点位不许因阶段过滤消失）');
-    assert.equal(nightCorridor.x, undefined, 'night_corridor 仍带声明 x/z：本测试要验证的是关系派生，不是回落声明坐标');
-    assert.equal(nightCorridor.z, undefined, 'night_corridor 仍带声明 x/z：本测试要验证的是关系派生，不是回落声明坐标');
+    const nightCorridor = {
+      id: 'fixture_mount_on_excluded_host',
+      room: 'living_dining',
+      type: 'socket',
+      mount: { furniture_id: PHASE_1_EXCLUDED_HOST_ID, face: 'north', along: 0.30 },
+      height: 1.30,
+      count: 1,
+    } as unknown as (typeof phase1.house.electrical)[number];
+    assert.equal((nightCorridor as unknown as { x?: number }).x, undefined, '夹具点位仍带声明 x/z：本测试要验证的是关系派生，不是回落声明坐标');
+    assert.equal((nightCorridor as unknown as { z?: number }).z, undefined, '夹具点位仍带声明 x/z：本测试要验证的是关系派生，不是回落声明坐标');
 
     // 与 AnnotationRenderer.planOf（app/src/render/annotations/AnnotationRenderer.ts:98）同一解算：
     // 索引取 buildScene 产物 index.pointWalls / index.mountHosts——正是 HouseScene 注入标注层的那两份。
@@ -316,8 +334,8 @@ describe('契约：真实 /api/project-snapshot 响应 → 建场', { timeout: 1
       phase1Build.result.index.pointWalls,
       phase1Build.result.index.mountHosts,
     );
-    assert.ok(placement, `night_corridor 标注坐标解不出（${diagnostic ?? '无诊断'}）——宿主表若被阶段过滤，标注只能落到原点`);
-    assert.notDeepEqual([placement.x, placement.z], [0, 0], 'night_corridor 标注坐标落回原点：宿主表被阶段过滤');
+    assert.ok(placement, `夹具点位标注坐标解不出（${diagnostic ?? '无诊断'}）——宿主表若被阶段过滤，标注只能落到原点`);
+    assert.notDeepEqual([placement.x, placement.z], [0, 0], '夹具点位标注坐标落回原点：宿主表被阶段过滤');
     // 宿主脸派生（PR #253 round 3）：期望值在测试内从宿主包络与 mount 声明重算——
     // 北脸 z = 包络 minZ，x = 包络 minX + along；不抄录 (7.45, 5.55)。
     const mount = (nightCorridor as unknown as { mount?: { furniture_id: string; face: string; along: number } }).mount;

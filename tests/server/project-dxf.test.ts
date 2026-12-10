@@ -3,7 +3,8 @@ import test from 'node:test';
 import { buildProjectDxf, DXF_LAYERS, type ProjectDxfInput } from '../../shared/dxf/project-dxf.js';
 import type { SceneElement } from '../../shared/types.js';
 
-const DXF_ENTITY_TYPES = new Set(['LINE', 'CIRCLE', 'ARC', 'TEXT']);
+// 2026-11-30 起导出含 SOLID（剪力墙填充 / 流向箭头）：解析器须识别，否则其组码漏进相邻实体。
+const DXF_ENTITY_TYPES = new Set(['LINE', 'CIRCLE', 'ARC', 'TEXT', 'SOLID']);
 
 function parseEntities(dxf: string): Array<Record<string, string>> {
   const lines = dxf.split('\n').map((line) => line.trim());
@@ -37,11 +38,26 @@ function linesOn(entities: Array<Record<string, string>>, layer: string): Array<
     .map((e) => [Number(e['10']), Number(e['20']), Number(e['11']), Number(e['21'])]);
 }
 
+/** 墙体断言用：按坐标排序后比较（面线 / 封头的写出顺序是实现细节，不是口径）。 */
+function sortedLines(entities: Array<Record<string, string>>, layer: string): Array<Array<number>> {
+  const canonical = (l: number[]): number[] => {
+    const fwd = `${l[0]},${l[1]},${l[2]},${l[3]}`;
+    const rev = `${l[2]},${l[3]},${l[0]},${l[1]}`;
+    return fwd <= rev ? l : [l[2], l[3], l[0], l[1]];
+  };
+  return linesOn(entities, layer).map(canonical).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]);
+}
+
 /** 测试户型：北墙 y=0 处 4m 墙（x 0→4），中点 0.9m 门洞；南面 2m×2m 房间。 */
+// 墙元素夹具带 thickness/line_datum（2026-11-29 阶段 1）：洞口封头线按宿主墙厚度解算
+//（shared/wall-faces.ts），无声明的墙 fail-closed 拒解；0.12 + centerline 下封头仍 ±60mm，
+// DXF 逐字节不变。
 const wall: Extract<SceneElement, { type: 'wall' }> = {
   type: 'wall',
   id: 'w_north',
   x1: 0, z1: 0, x2: 4, z2: 0,
+  thickness: 0.12,
+  line_datum: 'centerline',
   openings: [{ id: 'op_door', type: 'door', x: 2, z: 0, width: 0.9, height: 2.1, swing: 'inward', hinge: 'start' }],
 };
 
@@ -77,18 +93,21 @@ function baseInput(): ProjectDxfInput {
 
 test('project-dxf: 坐标映射唯一口径 local (1,-2)m → DXF (1000,2000)mm', () => {
   const result = buildProjectDxf({
-    house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [{ type: 'wall', id: 'w', x1: 1, z1: -2, x2: 2, z2: -2 }] },
+    house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [{ type: 'wall', id: 'w', x1: 1, z1: -2, x2: 2, z2: -2, thickness: 0.12, line_datum: 'centerline' }] },
   });
-  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.WALL[0]);
-  assert.deepEqual(lines, [[1000, 2000, 2000, 2000]]);
+  const lines = sortedLines(parseEntities(result.dxf), DXF_LAYERS.WALL[0]);
+  // 2026-11-30 墙画双面线：两条面线 y = 2000 ± 60（thickness 0.12），x 仍 1000→2000——toDxf 口径不变；
+  // 两端各一条封头横跨墙厚
+  assert.deepEqual(lines, [[1000, 1940, 1000, 2060], [1000, 1940, 2000, 1940], [1000, 2060, 2000, 2060], [2000, 1940, 2000, 2060]]);
 });
 
 test('project-dxf: 墙被门洞切开为两段，洞口封头在 A-OPENING', () => {
   const result = buildProjectDxf(baseInput());
   const entities = parseEntities(result.dxf);
-  const wallLines = linesOn(entities, DXF_LAYERS.WALL[0]);
-  // 门洞 [1.55, 2.45]，墙切成 [0,1.55] 与 [2.45,4]（local z=0 → y=0）
-  assert.deepEqual(wallLines, [[0, 0, 1550, 0], [2450, 0, 4000, 0]]);
+  const wallLines = sortedLines(entities, DXF_LAYERS.WALL[0]);
+  // 门洞 [1.55, 2.45]，墙切成 [0,1.55] 与 [2.45,4]；2026-11-30 起双面线（y = ±60），每侧两段；
+  // 复核修复：有门洞的墙两端也画封头（墙收口不取决于有没有门），即 x=0/4000 各一条竖线
+  assert.deepEqual(wallLines, [[0, -60, 0, 60], [0, -60, 1550, -60], [0, 60, 1550, 60], [2450, -60, 4000, -60], [2450, 60, 4000, 60], [4000, -60, 4000, 60]]);
   const caps = linesOn(entities, DXF_LAYERS.OPENING[0]);
   // 两个洞口端点、各两条封头线
   assert.equal(caps.length, 4);
@@ -119,12 +138,13 @@ test('project-dxf: 饰面标注用声明的顶标高（height 是顶标高不是
 
 test('project-dxf: wall_run 实体墙进 A-WALL（开放折线 + 高度标注，codex 审 blocking）', () => {
   const input = baseInput();
-  input.house.sceneElements!!.push({ type: 'wall_run', id: 'vanity_halfwall', points: [{ x: 1, z: 2 }, { x: 1, z: 3 }], height: 1.05 });
+  input.house.sceneElements!!.push({ type: 'wall_run', id: 'vanity_halfwall', points: [{ x: 1, z: 2 }, { x: 1, z: 3 }], height: 1.05, thickness: 0.12, line_datum: 'centerline' } as SceneElement);
   const result = buildProjectDxf(input);
   const entities = parseEntities(result.dxf);
-  // 两点 wall_run = 1 条线（不闭合），另含原墙两条切分段
-  const wallLines = linesOn(entities, DXF_LAYERS.WALL[0]);
-  assert.deepEqual(wallLines[2], [1000, -2000, 1000, -3000]);
+  // 两点 wall_run（不闭合）：2026-11-30 起双面线 x = 1000 ± 60 + 两端封头；原墙切分段在其前
+  // 原墙（有门洞）：面线 4 条、无封头；wall_run：面线 2 + 封头 2 —— 按坐标过滤出 wall_run 的 4 条
+  const runLines = sortedLines(entities, DXF_LAYERS.WALL[0]).filter((l) => l[0] >= 900 && l[0] <= 1100 && l[1] <= -1900 && l[3] <= -1900);
+  assert.deepEqual(runLines, [[940, -2000, 940, -3000], [1060, -3000, 940, -3000], [1060, -2000, 940, -2000], [1060, -2000, 1060, -3000]]);
   assert.ok(entities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.WALL[0] && e['1'] === 'vanity_halfwall H1.05'));
 });
 
@@ -187,8 +207,9 @@ test('project-dxf: plumbing / mep 缺失时图层为空 + warning；给足时落
     },
   });
   assert.equal(withAll.stats[DXF_LAYERS.P_POINTS[0]], 2);
-  // 路由折线一段 + 标注文字一条 = 2 个实体
-  assert.equal(withAll.stats[DXF_LAYERS.M_ROUTE[0]], 2);
+  // 路由折线一段 + 标注文字一条 = 2 个实体；2026-11-30 起正式路线按专业进子图层（冷凝水 → M-ROUTE-C）
+  assert.equal(withAll.stats[DXF_LAYERS.M_ROUTE[0]], undefined);
+  assert.equal(withAll.stats['M-ROUTE-C'], 2);
 });
 
 test('project-dxf: 候选/需求示意管路隔离到 M-CAND 并告警，不进 M-ROUTE（codex 审 blocking）', () => {
@@ -207,11 +228,19 @@ test('project-dxf: 候选/需求示意管路隔离到 M-CAND 并告警，不进 
       sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] } as never,
     },
   });
-  assert.equal(result.stats[DXF_LAYERS.M_ROUTE[0]], 2); // 只有 r_phys
-  assert.equal(result.stats[DXF_LAYERS.M_CAND[0]], 2); // r_cand 折线 + 标注
-  assert.ok(result.warnings.some((w) => w.includes('r_cand') && w.includes('M-CAND')));
-  const candTexts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.M_CAND[0]);
-  assert.ok(candTexts.some((e) => (e['1'] ?? '').includes('非放线依据')));
+  // 2026-11-30 起路线按专业进子图层：正式 M-ROUTE-C、候选 M-CAND-C；设备点层 M-ROUTE / M-CAND 不再有路线本体
+  assert.equal(result.stats[DXF_LAYERS.M_ROUTE[0]], undefined);
+  assert.equal(result.stats[DXF_LAYERS.M_CAND[0]], undefined);
+  assert.equal(result.stats['M-ROUTE-C'], 2); // 只有 r_phys
+  assert.equal(result.stats['M-CAND-C'], 2); // r_cand 折线 + 标注
+  assert.ok(result.warnings.some((w) => w.includes('r_cand') && w.includes('M-CAND-C')));
+  // 「候选-非放线依据」不再逐条拖在路线文字后，改由图层名 + 图例（D-LEGEND）表达
+  const candTexts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === 'M-CAND-C');
+  // 夹具无 diameter / 标高 → 文字就是编号本身
+  assert.deepEqual(candTexts.map((e) => e['1']), ['r_cand']);
+  assert.ok(!candTexts.some((e) => (e['1'] ?? '').includes('非放线依据')));
+  const legend = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.D_LEGEND[0]);
+  assert.ok(legend.some((e) => (e['1'] ?? '').includes('候选图层非放线依据')));
 });
 
 test('project-dxf: 内机 anchor 经 ref:ceiling 解析进 M-HVAC；正式 anchor 断引用 fail-closed（issue #195 第 3 条）', () => {
@@ -259,6 +288,45 @@ test('project-dxf: 圆角折线经 centerlineSamples 展开（弧不成直线折
   assert.ok(entities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.GLAZING[0] && e['1'] === 'R300'));
   // 开放折线：起点 (0,-5000) 到终点 (2,-3000)，不存在首尾闭合段
   assert.ok(!lines.some(([x1, y1, x2, y2]) => (x1 === 0 && y1 === -5000 && x2 === 2000 && y2 === -3000)));
+});
+
+test('project-dxf: 幕墙按宿主声明厚度画双面线与端封头', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_test', thickness: 0.24,
+        points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], height: 2.8, closed: false,
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -1120 && y2 === -1120), '北侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 2000 && y1 === -880 && y2 === -880), '南侧玻璃面线应按 240mm 带厚偏移');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000 && Math.abs(y1 + 880) < 1e-6 && Math.abs(y2 + 1120) < 1e-6), '开放端应封头');
+});
+
+test('project-dxf: 连续幕墙 parts 只在整体两端封头，不在分段处画横线', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [], furnishings: {}, electrical: [], ceilingZones: [],
+      sceneElements: [{
+        type: 'curtain_run', id: 'g_parts', thickness: 0.24, height: 2.8,
+        points: [{ x: 0, z: 1 }, { x: 4, z: 1 }],
+        parts: [
+          { id: 'a', points: [{ x: 0, z: 1 }, { x: 2, z: 1 }], wallRefs: ['w_a'], thickness: 0.24 },
+          { id: 'b', points: [{ x: 2, z: 1 }, { x: 4, z: 1 }], wallRefs: ['w_b'], thickness: 0.24 },
+        ],
+      }],
+    },
+  });
+  assert.deepEqual(result.errors, []);
+  const lines = linesOn(parseEntities(result.dxf), DXF_LAYERS.GLAZING[0]);
+  assert.ok(!lines.some(([x1, y1, x2, y2]) => x1 === 2000 && x2 === 2000), '分段处不应有封头横线');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 0 && x2 === 0), '整体起点应有封头');
+  assert.ok(lines.some(([x1, y1, x2, y2]) => x1 === 4000 && x2 === 4000), '整体终点应有封头');
 });
 
 test('project-dxf: 非矩形房间优先 points 轮廓，不用外接矩形（codex 二审 blocking）', () => {
@@ -311,10 +379,12 @@ test('project-dxf: junction 随关联候选路线隔离 M-CAND（codex 二审 ma
     },
   });
   const entities = parseEntities(result.dxf);
-  // junction 圆和「待核验」标注在 M-CAND；M-ROUTE 只有 out_phys 折线+标注
+  // junction 圆和「待核验」标注在 M-CAND（设备点层，2026-11-30 子图层拆分后不变）；
+  // 路线本体：候选 in_a → M-CAND-C，正式 out_phys → M-ROUTE-C；M-ROUTE（设备点层）无圆
   assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.M_CAND[0] && e.type === 'CIRCLE' && e['10'] === '1500.0000'));
   assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.M_CAND[0] && e.type === 'TEXT' && (e['1'] ?? '').includes('merge_1') && (e['1'] ?? '').includes('待核验')));
   assert.ok(!entities.some((e) => e['8'] === DXF_LAYERS.M_ROUTE[0] && e.type === 'CIRCLE'));
+  assert.ok(linesOn(entities, 'M-CAND-C').length === 1 && linesOn(entities, 'M-ROUTE-C').length === 1);
   assert.ok(result.warnings.some((w) => w.includes('merge_1')));
 });
 
@@ -364,7 +434,8 @@ test('project-dxf: ascii 模式保留英文限制短语，关键施工限制不�
   });
   const dxf = ascii.dxf;
   assert.ok(dxf.includes('ABSTRACT-NO CUT UNTIL SKU'), '抽象点限制须以英文交付');
-  assert.ok(dxf.includes('CANDIDATE-NOT FOR CONSTRUCTION'), '候选路线限制须以英文交付');
+  // 2026-11-30：路线文字不再带限制后缀，候选限制由图例一句英文交付
+  assert.ok(dxf.includes('CANDIDATE LAYERS (M-CAND-*) ARE NOT FOR CONSTRUCTION'), '候选路线限制须以英文交付（图例）');
   assert.ok(!dxf.includes('禁止开槽'));
 });
 
@@ -389,7 +460,7 @@ test('project-dxf: 折线墙饰面逐段输出，不连起终点弦（codex 四�
   const input = baseInput();
   // L 形墙：水平段 (0,0)→(2,0) 长 2 + 竖直段 (2,0)→(2,2) 长 2。区间 [1,3] 跨转角：
   // 逐段 = 水平 (1,0)→(2,0) + 竖直 (2,0)→(2,1)；弦线 = (1,0)→(2,1) 斜线（错误）。
-  input.house.sceneElements![0] = { type: 'wall', id: 'w_l', x1: 0, z1: 0, x2: 2, z2: 0, finish: { tile_bands: [{ id: 'tile_n', room: 'living', along: [1, 3], bottom: 0, height: 2.4 }] } };
+  input.house.sceneElements![0] = { type: 'wall', id: 'w_l', x1: 0, z1: 0, x2: 2, z2: 0, thickness: 0.12, line_datum: 'centerline', finish: { tile_bands: [{ id: 'tile_n', room: 'living', along: [1, 3], bottom: 0, height: 2.4 }] } };
   (input.house.sceneElements![0] as Extract<SceneElement, { type: 'wall' }>).segments = [
     { x1: 0, z1: 0, x2: 2, z2: 0 },
     { x1: 2, z1: 0, x2: 2, z2: 2 },
@@ -535,7 +606,7 @@ test('project-dxf: 共墙双面饰面标注带房间归属且分侧错开（code
   const input = baseInput();
   // 同一墙 w_north 两侧声明：living 侧 0~0.30m、kitchen 侧 0~2.65m（同 along）
   input.house.rooms!.push({ id: 'kitchen', name: '厨房', x: 2, z: -2, width: 3, depth: 2, height: 2.8, type: 'service' });
-  input.house.sceneElements![0] = { type: 'wall', id: 'w_north', x1: 0, z1: 0, x2: 4, z2: 0, finish: { tile_bands: [
+  input.house.sceneElements![0] = { type: 'wall', id: 'w_north', x1: 0, z1: 0, x2: 4, z2: 0, thickness: 0.12, line_datum: 'centerline', finish: { tile_bands: [
     { id: 'tile_balc', room: 'living', along: [0, 1.6], bottom: 0, height: 0.30 },
     { id: 'tile_gbath', room: 'kitchen', along: [0, 1.6], bottom: 0, height: 2.65 },
   ] } };
@@ -564,10 +635,10 @@ test('project-dxf: MEP 竖直管段画圆标记 + 标注起终标高（codex 八
     },
   });
   const entities = parseEntities(result.dxf);
-  // 平面零长 → 不出 LINE，出圆标记
-  assert.ok(!entities.some((e) => e.type === 'LINE' && e['8'] === DXF_LAYERS.M_ROUTE[0]));
-  assert.ok(entities.some((e) => e.type === 'CIRCLE' && e['8'] === DXF_LAYERS.M_ROUTE[0]));
-  const texts = entities.filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.M_ROUTE[0]);
+  // 平面零长 → 不出 LINE，出圆标记；2026-11-30 起冷媒正式路线在子图层 M-ROUTE-R
+  assert.ok(!entities.some((e) => e.type === 'LINE' && e['8'] === 'M-ROUTE-R'));
+  assert.ok(entities.some((e) => e.type === 'CIRCLE' && e['8'] === 'M-ROUTE-R'));
+  const texts = entities.filter((e) => e.type === 'TEXT' && e['8'] === 'M-ROUTE-R');
   assert.ok(texts.some((e) => (e['1'] ?? '').includes('drop_bed') && (e['1'] ?? '').includes('H1.30→0.35')));
 });
 
@@ -578,7 +649,7 @@ test('project-dxf: MEP 标高读 from_height/to_height 覆盖值而非端点原�
       coordination: {
         version: '1', status: 'ok', layers: {},
         routes: [{
-          id: 'weak_ap_cov', layer: 'weak_current' as never, status: 'confirmed' as never, route_kind: 'physical',
+          id: 'weak_ap_cov', layer: 'weak_power' as never, status: 'confirmed' as never, route_kind: 'physical', // 夹具原写 weak_current（不在专业表，2026-11-30 起报错）
           from: { x: 1, z: 1, y: 0.50 }, to: { x: 3, z: 1, y: 0.90 }, via: [],
           from_height: 1.30, to_height: 0.35, // 路线声明覆盖端点原始 y
         }],
@@ -587,7 +658,7 @@ test('project-dxf: MEP 标高读 from_height/to_height 覆盖值而非端点原�
       sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] } as never,
     },
   });
-  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.M_ROUTE[0]);
+  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === 'M-ROUTE-W');
   // 读覆盖值 H1.30→0.35；读原始端点 y 会错标 H0.50→0.90
   assert.ok(texts.some((e) => (e['1'] ?? '').includes('H1.30→0.35')), JSON.stringify(texts.map((e) => e['1'])));
   assert.ok(!texts.some((e) => (e['1'] ?? '').includes('H0.50→0.90')));
@@ -639,7 +710,7 @@ test('project-dxf: 等高路线也标注安装标高（codex 十审 major）', (
       sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] } as never,
     },
   });
-  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.M_ROUTE[0]);
+  const texts = parseEntities(result.dxf).filter((e) => e.type === 'TEXT' && e['8'] === 'M-ROUTE-R');
   assert.ok(texts.some((e) => (e['1'] ?? '').includes('strong_main') && (e['1'] ?? '').includes('H2.55')));
 });
 
@@ -860,7 +931,9 @@ test('project-dxf: 吊顶 area 四元组画矩形；无 area 的分区 warning �
 
 /** 1m 墙（带 line_datum），供沿墙点位解算用例共用。 */
 function oneMetreWall(): SceneElement {
-  return { type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline' };
+  // thickness 随声明携带（2026-11-29 阶段 1）：点位圈心 = faceDistance + 墙缝 + 半件厚，
+  // 无声明的宿主墙 fail-closed 拒解；0.12 + centerline 下圈心仍 −75mm，断言数值不变。
+  return { type: 'wall', id: 'w_1m', x1: 0, z1: 0, x2: 1, z2: 0, line_datum: 'centerline', thickness: 0.12 };
 }
 
 test('project-dxf: 电气点位定位解算失败 = 整次导出失败（1m 墙 + along=2 最小复现）', () => {
@@ -939,7 +1012,9 @@ test('project-dxf: 玻璃线旁落地家具——墙只在 anchorWalls 时照常
   // suppressed 墙（玻璃幕）不在 sceneElements 里（实体盒不渲染、由 curtain 替代），
   // 但落地家具以其墙线为墙锚基准：3D/verify 以全量墙解算，DXF 须同源。
   // anchorWalls 缺省时回落 sceneElements 墙——下条测试钉住该回落仍 fail-closed。
-  const glassWall = { id: 'w_glass', x1: 0, z1: 0, x2: 4, z2: 0, line_datum: 'centerline' } as const;
+  // thickness 随声明携带（2026-11-29 阶段 1：现网 suppressed 玻璃线墙也声明 0.12，
+  // 沿玻璃线定位的家具按墙解算完成面距离）。
+  const glassWall = { id: 'w_glass', x1: 0, z1: 0, x2: 4, z2: 0, line_datum: 'centerline', thickness: 0.12 } as const;
   const input: ProjectDxfInput = {
     house: {
       rooms: [],
@@ -975,4 +1050,98 @@ test('project-dxf: anchorWalls 缺省时玻璃线墙锚仍 fail-closed（回落�
   });
   assert.equal(result.errors.length, 1);
   assert.match(result.errors[0], /wall "w_glass" not found/);
+});
+
+// --- 墙体结构分层（2026-11-28 平面示意图：承重与非承重必须区分出图）---
+
+test('project-dxf: 墙按 structure/demolish 分层（shear→A-WALL-SHEAR / 待拆→A-WALL-DEMO / 其余→A-WALL）', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [],
+      furnishings: {},
+      electrical: [],
+      ceilingZones: [],
+      sceneElements: [
+        { type: 'wall', id: 'w_shear', x1: 0, z1: 0, x2: 4, z2: 0, thickness: 0.12, line_datum: 'centerline', structure: 'shear', structure_status: 'inferred' },
+        { type: 'wall', id: 'w_fill', x1: 0, z1: 2, x2: 4, z2: 2, thickness: 0.12, line_datum: 'centerline' },
+        { type: 'wall', id: 'w_demo', x1: 0, z1: 4, x2: 2, z2: 4, thickness: 0.12, line_datum: 'centerline', demolish: true },
+        { type: 'wall', id: 'w_demo_shear', x1: 0, z1: 6, x2: 2, z2: 6, thickness: 0.12, line_datum: 'centerline', structure: 'shear', structure_status: 'inferred', demolish: true },
+      ] as SceneElement[],
+    },
+  });
+  const entities = parseEntities(result.dxf);
+  // 剪力墙进 A-WALL-SHEAR；无 structure 的墙留 A-WALL。2026-11-30 起双面线（±60）+ 两端封头
+  assert.deepEqual(sortedLines(entities, DXF_LAYERS.WALL_SHEAR[0]), [[0, -60, 0, 60], [0, -60, 4000, -60], [0, 60, 4000, 60], [4000, -60, 4000, 60]]);
+  assert.deepEqual(sortedLines(entities, DXF_LAYERS.WALL[0]), [[0, -2060, 4000, -2060], [0, -1940, 0, -2060], [0, -1940, 4000, -1940], [4000, -1940, 4000, -2060]]);
+  // 拆除墙（拆除优先于结构分层）：两条都在 A-WALL-DEMO（虚线层），各带「id 拆」标注
+  // 每道待拆墙 = 面线 2（y = 中心 ± 60）+ 两端封头 2；w_demo 中心 -4000、w_demo_shear 中心 -6000
+  const demoExpected = [-4000, -6000].flatMap((cy) => [
+    [0, cy - 60, 2000, cy - 60], [0, cy + 60, 0, cy - 60], [0, cy + 60, 2000, cy + 60], [2000, cy + 60, 2000, cy - 60],
+  ]);
+  assert.deepEqual(sortedLines(entities, DXF_LAYERS.WALL_DEMO[0]), demoExpected.sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3]));
+  const demoTexts = entities.filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.WALL_DEMO[0]);
+  assert.ok(demoTexts.some((e) => (e['1'] ?? '').includes('w_demo') && (e['1'] ?? '').includes('拆')));
+  assert.ok(demoTexts.some((e) => (e['1'] ?? '').includes('w_demo_shear') && (e['1'] ?? '').includes('拆')));
+  // 剪力墙实体填充带（4000mm / 500 = 8 格 × 2 三角）与图层粗线宽
+  assert.equal(entities.filter((e) => e.type === 'SOLID' && e['8'] === DXF_LAYERS.WALL_SHEAR[0]).length, 16);
+  // 图例进 D-NOTES 随图交付：剪力墙数（均为 inferred）+ 拆除墙 id
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('all inferred')));
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('w_demo') && (e['1'] ?? '').includes('w_demo_shear')));
+});
+
+test('project-dxf: 剪力墙被门洞切开仍在 A-WALL-SHEAR，洞口封头在 A-OPENING', () => {
+  const result = buildProjectDxf({
+    house: {
+      rooms: [],
+      furnishings: {},
+      electrical: [],
+      ceilingZones: [],
+      sceneElements: [
+        { type: 'wall', id: 'w_shear_door', x1: 0, z1: 0, x2: 4, z2: 0, structure: 'shear', structure_status: 'confirmed',
+          thickness: 0.12, line_datum: 'centerline',
+          openings: [{ id: 'op_door', type: 'door', x: 2, z: 0, width: 0.9, height: 2.1 }] },
+      ] as SceneElement[],
+    },
+  });
+  const entities = parseEntities(result.dxf);
+  // 2026-11-30 起双面线（±60），每侧被门洞切成两段；墙两端封头同样画（复核修复）
+  assert.deepEqual(sortedLines(entities, DXF_LAYERS.WALL_SHEAR[0]), [[0, -60, 0, 60], [0, -60, 1550, -60], [0, 60, 1550, 60], [2450, -60, 4000, -60], [2450, 60, 4000, 60], [4000, -60, 4000, 60]]);
+  assert.equal(linesOn(entities, DXF_LAYERS.OPENING[0]).length, 4);
+  // confirmed 剪力墙：图例不写 all inferred
+  assert.ok(entities.some((e) => e['8'] === DXF_LAYERS.D_NOTES[0] && (e['1'] ?? '').includes('A-WALL-SHEAR=1') && (e['1'] ?? '').includes('1 confirmed')));
+});
+
+test('project-dxf: 多联动推拉门画当前态扇页、框带与东叠栈体', () => {
+  const input = baseInput();
+  input.house.sceneElements = [
+    { type: 'wall', id: 'w_west', x1: 0, z1: 0, x2: 0, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    { type: 'wall', id: 'w_east', x1: 4.12, z1: 0, x2: 4.12, z2: 3.12, thickness: 0.12, line_datum: 'centerline' },
+    {
+      type: 'multi_panel_sliding_door_run', id: 'multi_panel_sliding_door_gbath', room: 'room_test',
+      line_anchor: { wall: 'w_east', wall_side: 'west', along: 1.0 },
+      start_wall: { wall: 'w_west', wall_side: 'east' },
+      end_wall: { wall: 'w_east', wall_side: 'west' },
+      panels: 3, height: 2.1, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
+    },
+  ];
+  const result = buildProjectDxf(input);
+  const entities = parseEntities(result.dxf);
+  assert.deepEqual(result.errors, []);
+  assert.equal(linesOn(entities, DXF_LAYERS.DOOR[0]).length, 11);
+  assert.ok(entities.some((entity) => entity.type === 'TEXT' && entity['8'] === DXF_LAYERS.DOOR[0] && (entity['1'] ?? '').includes('三联动 开 东叠')));
+});
+
+test('project-dxf: 单扇口袋门画门扇+U形套板，不画铰链弧', () => {
+  const input = baseInput();
+  input.house.sceneElements = [{
+    type: 'single_pocket_door_run', id: 'd_pocket', opening_id: 'd_pocket',
+    points: [{ x: 1, z: 2 }, { x: 2, z: 2 }],
+    height: 2.2, open: true, pocket_side: 'start', mount_side: 'south',
+    leaf_thickness: 0.04, casing_depth: 0.10,
+  }];
+  const result = buildProjectDxf(input);
+  const entities = parseEntities(result.dxf);
+  assert.equal(linesOn(entities, DXF_LAYERS.DOOR[0]).length, 4);
+  assert.equal(entities.some((e) => e.type === 'ARC' && e['8'] === DXF_LAYERS.DOOR[0]), false);
+  assert.ok(entities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.DOOR[0] && (e['1'] ?? '').includes('单扇口袋门')));
 });

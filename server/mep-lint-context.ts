@@ -15,7 +15,7 @@ export function buildMepBaySillCollisionVolumes(
   for (const element of mergeSceneElements(layout.walls, overlay)) {
     if (element.type !== 'bay_sill') continue;
     const outline = element.wallRefs?.length
-      ? buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth).outline
+      ? buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path).outline
       : element.points;
     if (outline.length < 3) continue;
     volumes.push({ id: element.id, outline, sill: element.sill, height: element.height });
@@ -24,7 +24,7 @@ export function buildMepBaySillCollisionVolumes(
 }
 
 let cachedFurnitureVolumes: MepFurnitureCollisionVolume[] | undefined;
-const MEP_ROUTE_OBSTACLE_APPLIANCES = new Set(['fridge', 'washer', 'dryer', 'dishwasher', 'water_heater']);
+const MEP_ROUTE_OBSTACLE_APPLIANCES = new Set(['fridge', 'washer', 'dryer', 'dishwasher', 'water_heater', 'range_hood', 'flue_shaft', 'masonry_wrap', 'duct_cover']);
 
 /** Use the same runtime meshes as penetration validation; do not rederive furniture dimensions here. */
 export function buildMepFurnitureCollisionVolumes(): MepFurnitureCollisionVolume[] {

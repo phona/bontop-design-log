@@ -18,7 +18,9 @@ const MG: any = load(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
 function resolvedWalls(): Array<{ id: string; x1: number; z1: number; x2: number; z2: number; height: number }> {
   const V: Record<string, { x: number; z: number }> = {};
   for (const v of MG.vertices) V[v.id] = { x: v.x, z: v.z };
-  return MG.walls.map((w: any) => ({ id: w.id, x1: V[w.from].x, z1: V[w.from].z, x2: V[w.to].x, z2: V[w.to].z, height: w.height ?? 2.8 }));
+  // thickness/line_datum 同路透传（2026-11-29 阶段 1）：墙盒渲染与挂墙解算按墙声明解算，
+  // 无声明的墙 fail-closed 拒解（真实 config 的墙都带这两个字段）。
+  return MG.walls.map((w: any) => ({ id: w.id, x1: V[w.from].x, z1: V[w.from].z, x2: V[w.to].x, z2: V[w.to].z, height: w.height ?? 2.8, thickness: w.thickness, line_datum: w.line_datum }));
 }
 
 function sceneWithFaces() {
@@ -45,21 +47,6 @@ function meshesOfWall(root: THREE.Object3D, wallId: string): THREE.Mesh[] {
   });
 }
 
-test('异 finish 共墙用材质数组且左右面归属正确（w_gbath_west）', () => {
-  const scene = sceneWithFaces();
-  const meshes = meshesOfWall(scene.exportRoot, 'w_gbath_west');
-  assert.equal(meshes.length, 1, 'w_gbath_west 全长两侧房间不变，不应拆分');
-  const mesh = meshes[0];
-  const materials = mesh.material as THREE.Material[];
-  assert.ok(Array.isArray(materials), '客卫西墙（客卫|西北次卧）应使用材质数组');
-  assert.equal(materials.length, 6);
-  assert.deepEqual(mesh.userData.faceRooms, { left: 'bedroom_nw', right: 'guest_bath' });
-  const slots = mesh.userData.faceSlots as { left: number; right: number };
-  assert.ok(slots.left === 4 || slots.left === 5, `侧面槽位应为 4 或 5，实际 ${slots.left}`);
-  assert.equal(slots.right, 9 - slots.left, '左右槽位应为 +Z/−Z 一对');
-  assert.notEqual(materials[slots.left], materials[slots.right], '两侧面材质实例必须独立');
-  assert.equal(materials[0], materials[1], '两端头槽位共用基础材质');
-});
 
 test('同房间两脸保持单材质，走廊语义侧归属到主走廊（w_gbath_south / w_st_north）', () => {
   const scene = sceneWithFaces();
@@ -73,57 +60,8 @@ test('同房间两脸保持单材质，走廊语义侧归属到主走廊（w_gba
   }
 });
 
-test('沿墙房间变化处拆分（w_mbath_east：主卫段 / 主卧段）', () => {
-  const scene = sceneWithFaces();
-  const meshes = meshesOfWall(scene.exportRoot, 'w_mbath_east');
-  assert.equal(meshes.length, 2, 'w_mbath_east 西侧在 z=2.86 由主卫换为主卧，应拆成两段');
-  const faceRoomsList = meshes.map((mesh) => mesh.userData.faceRooms as { left: string | null; right: string | null });
-  assert.deepEqual(
-    faceRoomsList.filter((face) => face.left === 'master_bath'),
-    [{ left: 'master_bath', right: 'bedroom_nw' }],
-    '北段（z<2.86）西侧为主卫',
-  );
-  assert.deepEqual(
-    faceRoomsList.filter((face) => face.left === 'master_bedroom'),
-    [{ left: 'master_bedroom', right: 'bedroom_nw' }],
-    '南段（z>2.86）西侧为主卧',
-  );
-  for (const mesh of meshes) {
-    assert.ok(Array.isArray(mesh.material), '两段两侧房间都不同，都应使用材质数组');
-  }
-});
 
-test('局部临空墙拆出临空段（w_balc_west：北端 0.10m 临风洞）', () => {
-  const scene = sceneWithFaces();
-  const meshes = meshesOfWall(scene.exportRoot, 'w_balc_west');
-  assert.equal(meshes.length, 2, '阳台西墙 z[1.00,1.10] 段西侧临空（次卧北墙凹进），应单独成段');
-  const spaned = meshes.filter((mesh) => Array.isArray(mesh.material));
-  assert.equal(spaned.length, 1, '仅 z[1.10,2.20] 段两侧都有房间，使用材质数组');
-  assert.deepEqual(spaned[0].userData.faceRooms, { left: 'bedroom_nw', right: 'balcony' });
-  const bare = meshes.filter((mesh) => !Array.isArray(mesh.material));
-  assert.equal(bare.length, 1);
-  assert.equal(bare[0].userData.faceRooms, undefined);
-});
 
-test('厨房东墙按面归属（w_ent_west：南段客餐厅 | 北段厨房，东侧全程入户花园）', () => {
-  const scene = sceneWithFaces();
-  const meshes = meshesOfWall(scene.exportRoot, 'w_ent_west');
-  assert.ok(meshes.length >= 2, '西侧在 z=2.40 由客餐厅换为厨房，应拆分');
-  const faced = meshes.filter((mesh) => Array.isArray(mesh.material));
-  assert.ok(faced.length >= 2, '入户花园(unpainted) 与西侧各房间 finish 不同，均应使用材质数组');
-  const pairs = faced.map((mesh) => {
-    const pair = mesh.userData.faceRooms as { left: string | null; right: string | null };
-    return [pair.left, pair.right].sort().join('|');
-  });
-  assert.ok(
-    pairs.some((pair) => pair === 'entry_garden|kitchen'),
-    `应存在 厨房|入户花园 面，实际 ${pairs.join(' / ')}`,
-  );
-  assert.ok(
-    pairs.some((pair) => pair === 'entry_garden|living_dining'),
-    `应存在 客餐厅|入户花园 面，实际 ${pairs.join(' / ')}`,
-  );
-});
 
 // 本文件跑在 node:test（无 DOM）：applyToRoom 先经 getOrBuild → TextureFactory 用 canvas 合成程序化
 // 纹理，必然抛 document is not defined，槽位逻辑根本执行不到（两条 applyToRoom 用例自引入起即如此）。

@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { load as parseYaml } from 'js-yaml';
 import { clearanceRoutePoints, lintFacts, type FactsRegistry, type FactsWorkspace } from '../../shared/facts-lint.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, resolveMepRoute } from '../../shared/mep-hvac-coordination-schema.js';
-import { pointMountHostIndex, pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../../shared/types.js';
@@ -561,13 +561,19 @@ const resolvedPointPositions = (): Record<string, { x: number; z: number }> => {
   const load = (rel: string): unknown => parseYaml(readFileSync(rel, 'utf8'));
   const electrical = load('config/electrical.yaml');
   const plumbing = load('config/plumbing.yaml');
+  const layout = resolveLayout(load('config/layout/model-geometry.yaml') as VertexLayoutYaml);
+  const furnishings = (load('config/house.yaml') as { furnishings?: FurnishingsYaml }).furnishings ?? {};
+  const indexes = buildPlacementIndexes({
+    geometry: { walls: layout.walls },
+    furnishings,
+    anchors: { rooms: new Map(layout.rooms.map((room) => [room.id, room])) },
+  });
   const sources = endpointSourcesFromFacts({
     electrical: electrical as never,
     plumbing: plumbing as never,
     ceiling: load('config/model/envelope/ceiling.yaml') as never,
     hvac: load('config/hvac.yaml') as never,
-  }, pointWallIndexFromElements(resolveLayout(load('config/layout/model-geometry.yaml') as VertexLayoutYaml).walls),
-     pointMountHostIndex(Object.values((load('config/house.yaml') as { furnishings?: Record<string, Array<Record<string, unknown>>> }).furnishings ?? {}).flat() as never));
+  }, indexes.pointWalls, indexes.mountHosts);
   const positions: Record<string, { x: number; z: number }> = {};
   for (const points of [electrical, plumbing] as Array<Array<{ id?: string }>>) {
     for (const point of points) {
@@ -1506,8 +1512,7 @@ test('facts 门禁点位与统一出口逐点一致：五条冷凝水支管终�
   const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
   const load = (rel: string): unknown => parseYaml(readFileSync(rel, 'utf8'));
   const layout = resolveLayout(load('config/layout/model-geometry.yaml') as VertexLayoutYaml);
-  const { mountHosts } = buildPlacementIndexes({
-    geometry: { walls: layout.walls },
+  const { mountHosts } = buildPlacementIndexes({ geometry: { walls: layout.walls },
     furnishings: (load('config/house.yaml') as { furnishings?: FurnishingsYaml }).furnishings ?? {},
   });
   const sources = endpointSourcesFromFacts(

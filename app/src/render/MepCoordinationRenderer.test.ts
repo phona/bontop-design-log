@@ -14,6 +14,7 @@ describe('MepCoordinationRenderer', () => {
         water_supply: { label: 'water_supply', color: '#f00', height: 2 }, drainage: { label: 'drainage', color: '#f00', height: 2 },
         refrigerant: { label: 'refrigerant', color: '#f00', height: 2 }, condensate: { label: 'condensate', color: '#f00', height: 2 },
         supply_air: { label: 'supply_air', color: '#f00', height: 2 }, return_air: { label: 'return_air', color: '#f00', height: 2 },
+        gas: { label: 'gas', color: '#f00', height: 1.1 }, flue: { label: 'flue', color: '#f00', height: 1.68 },
       },
       routes: [
         { id: 'via', layer: 'strong_power', status: 'inferred', route_kind: 'physical', diameter: 0.2, from: { x: 0, z: 0 }, via: [{ x: 1, z: 0 }], to: { x: 0, z: 0 } },
@@ -29,7 +30,7 @@ describe('MepCoordinationRenderer', () => {
 
   it('uses resolved electrical endpoint heights when route height overrides are omitted', () => {
     const renderer = new MepCoordinationRenderer(new THREE.Scene());
-    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((layer) => [layer, { label: layer, color: '#f00', height: 2.55 }]));
+    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#f00', height: 2.55 }]));
     renderer.render({ version: '1', status: 'preliminary', layers, routes: [
       { id: 'panel-to-floor', layer: 'strong_power', status: 'inferred', from: 'panel', to: 'floor_socket', via: [] },
     ] } as unknown as MepCoordination, {
@@ -48,7 +49,7 @@ describe('MepCoordinationRenderer', () => {
 
   it('keeps confirmed, inferred, and pending opacity distinct under a neutral multiplier', () => {
     const renderer = new MepCoordinationRenderer(new THREE.Scene());
-    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }]));
+    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }]));
     renderer.render({ version: '1', status: 'preliminary', layers, routes: [
       { id: 'confirmed-opacity', layer: 'strong_power', status: 'confirmed', from: { x: 0, z: 0 }, to: { x: 1, z: 0 }, via: [] },
       { id: 'inferred-opacity', layer: 'strong_power', status: 'inferred', from: { x: 0, z: 1 }, to: { x: 1, z: 1 }, via: [] },
@@ -69,7 +70,7 @@ describe('MepCoordinationRenderer', () => {
 
   it('marks a condensate route ending at an unverified candidate without changing its physical status', () => {
     const renderer = new MepCoordinationRenderer(new THREE.Scene());
-    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }]));
+    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }]));
     renderer.render({ version: '1', status: 'preliminary', layers, routes: [
       { id: 'condensate-master', layer: 'condensate', status: 'pending', method: 'gravity_condensate_candidate', from: { x: 0, z: 0 }, to: 'condensate_master_candidate', via: [] },
     ] } as unknown as MepCoordination, {
@@ -88,11 +89,11 @@ describe('MepCoordinationRenderer', () => {
     const renderer = new MepCoordinationRenderer(new THREE.Scene());
     const config = {
       version: '1', status: 'preliminary',
-      layers: Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }])),
+      layers: Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }])),
       routes: [
         { id: 'confirmed', layer: 'strong_power', status: 'confirmed', from: 'shared', to: { x: 1, z: 0 }, via: [] },
         { id: 'requirement', layer: 'strong_power', status: 'pending', route_kind: 'requirement', from: 'shared', to: { x: 2, z: 0 }, via: [] },
-        { id: 'candidate', layer: 'strong_power', status: 'inferred', route_kind: 'candidate', from: 'shared', to: { x: 3, z: 0 }, via: [] },
+        { id: 'candidate', layer: 'strong_power', status: 'inferred', route_kind: 'candidate', spec: 'φ16×1.0/φ9.52×0.8', from: 'shared', to: { x: 3, z: 0 }, via: [] },
       ],
     } as unknown as MepCoordination;
     renderer.render(config, { electrical: [{ id: 'shared', room: 'living', wall: 'north', type: 'socket', x: 0, z: 0, height: 1 }], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] });
@@ -101,6 +102,11 @@ describe('MepCoordinationRenderer', () => {
     expect(renderer.getRouteObject('candidate')?.userData.visualMode).toBe('candidate');
     expect(renderer.getRouteObject('requirement')?.userData.status).toBe('pending');
     expect(renderer.getRouteObject('candidate')?.userData.status).toBe('inferred');
+    expect(renderer.getRouteObject('candidate')?.userData.spec).toBe('φ16×1.0/φ9.52×0.8');
+    const routeColor = (id: string) => ((renderer.getRouteObject(id)!.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHex();
+    expect(routeColor('candidate')).toBe(0xf472b6);
+    expect(routeColor('candidate')).not.toBe(0x38bdf8); // confirmed HVAC 设备青色
+    expect(routeColor('confirmed')).toBe(0x22c55e);
     const visualObject = (id: string) => renderer.getRouteObject(id)!.getObjectByName('visual-line-overlay') as THREE.Line;
     expect((renderer.getRouteObject('confirmed')!.children[0] as THREE.Mesh).material).toMatchObject({ wireframe: false });
     expect((renderer.getRouteObject('requirement')!.children[0] as THREE.Mesh).material).toMatchObject({ wireframe: true });
@@ -110,6 +116,31 @@ describe('MepCoordinationRenderer', () => {
     expect(visualObject('requirement').raycast).not.toBe(THREE.Line.prototype.raycast);
     expect(renderer.getEndpointRoute('shared')?.userData.routeId).toBe('confirmed');
     renderer.highlightRoute('requirement');
+    renderer.dispose();
+  });
+
+  it('renders explicit alteration penetrations once under their canonical route layer', () => {
+    const renderer = new MepCoordinationRenderer(new THREE.Scene());
+    const layers = Object.fromEntries(['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'gas', 'flue'].map((layer) => [layer, { label: layer, color: '#f00', height: 2 }]));
+    const config = {
+      version: '1', status: 'preliminary', layers,
+      routes: [
+        { id: 'r', layer: 'water_supply', status: 'pending', from: { x: 0, z: 0, y: 0.5 }, to: { x: 2, z: 0, y: 0.5 }, via: [] },
+      ],
+      alteration_penetrations: [
+        { id: 'h1', route_id: 'r', wall: 'w', height: 0.5, hole_diameter: 0.08, service: 'water_hot', label: '热水孔 φ80', status: 'pending', construction_status: 'pending', seal: '防火封堵', repair: '洞口修补', note: 'test' },
+      ],
+    } as unknown as MepCoordination;
+    renderer.render(config, {
+      electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
+      pointWalls: new Map([['w', { id: 'w', thickness: 0.2, line_datum: 'centerline', segments: [{ x1: 1, z1: -1, x2: 1, z2: 1 }] }]]),
+    });
+    const marker = renderer.getRouteObject('r')!.getObjectByName('mep:alteration:h1') as THREE.Group;
+    expect(marker).toBeInstanceOf(THREE.Group);
+    expect(marker.children).toHaveLength(3);
+    expect(marker.userData).toMatchObject({ holeId: 'h1', routeId: 'r', service: 'water_hot', holeDiameter: 0.08, height: 0.5 });
+    renderer.setLayerVisible('water_supply', false);
+    expect(renderer.getRouteObject('r')!.visible).toBe(false);
     renderer.dispose();
   });
 
@@ -123,6 +154,7 @@ describe('MepCoordinationRenderer', () => {
         water_supply: { label: 'water_supply', color: '#f00', height: 2 }, drainage: { label: 'drainage', color: '#f00', height: 2 },
         refrigerant: { label: 'refrigerant', color: '#f00', height: 2 }, condensate: { label: 'condensate', color: '#f00', height: 2 },
         supply_air: { label: 'supply_air', color: '#f00', height: 2 }, return_air: { label: 'return_air', color: '#f00', height: 2 },
+        gas: { label: 'gas', color: '#f00', height: 1.1 }, flue: { label: 'flue', color: '#f00', height: 1.68 },
       },
       routes: [
         { id: 'direct', layer: 'strong_power', status: 'inferred', from: { x: 0, z: 0 }, to: { x: 1, z: 0 }, via: [] },

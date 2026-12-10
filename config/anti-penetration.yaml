@@ -117,12 +117,28 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+  # ── 2026-12-05 厨房排烟：仅家具对家具的构造关系使用豁免；墙/吊顶由 collisionRole=structural 处理 ──
+  - id: kitchen_flue_box_contains_shaft
+    rule: pen.furniture.furniture
+    pair: [kitchen.flue_box, kitchen.flue_shaft]
+    kind: contained
+    reason: "业主裁定砌砖包管完成面包含井体本体，井体是包管内的土建芯体；包含关系不是两件家具互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_hood_cover_stacked
+    rule: pen.furniture.furniture
+    pair: [kitchen.range_hood, kitchen.hood_chimney_cover]
+    kind: stacked
+    reason: "装饰罩由烟机顶面承托，底 1.923 与烟机顶同高，是设计构造而非两件家具互撞"
+    owner: 设计
+    expires: 2027-06-30
   # ── 阳台洗烘叠放 ──
   - id: laundry_stack
     rule: pen.furniture.furniture
     pair: [balcony.washer, balcony.dryer]
     kind: stacked
-    reason: "10kg 滚筒洗衣机与 9kg 热泵烘干机按厂家叠放支架垂直堆叠（支架承重 ≥120kg，见 config/budget-pitfalls.yaml「叠放未确认承重」）；两者共用阳台西墙给水 faucet_balcony_washer / 墙排 drain_balcony_washer 与两条专用回路插座（DEC-2026-10-03-R1 按 GB 55038 7.4.4 拆分），且生活阳台面积极小、东墙又有门洞，无并排条件。SKU 冻结后须复核叠放支架承重、开门侧与检修带（原量房台账 #33（已退场，未决项现由对象 blocker 承载））"
+    reason: "10kg 滚筒洗衣机与 9kg 热泵烘干机按厂家叠放支架垂直堆叠（支架承重 ≥120kg，见 config/budget-pitfalls.yaml「叠放未确认承重」）；两者共用阳台西墙给水 faucet_balcony_washer / 墙排 drain_balcony_washer 与两条专用回路插座（DEC-2026-10-03-R1 按 GB 55038 7.4.4 拆分），且生活阳台面积极小、东墙又有门洞，无并排条件。2026-12-02 阳台门恢复后洗烘南移0.60m：本体与东向0.50m开门包络均不再进入门扇扫掠区，tests/server/balcony-door.test.ts 同时断言两类包络零命中；SKU 冻结后仍须复核实际开门/检修方式与叠放支架承重。"
     owner: 业主
     expires: 2027-06-30
 
@@ -145,9 +161,41 @@ waivers:
 
   - id: kitchen_cabinet_corner_join
     rule: pen.furniture.furniture
-    pair: [kitchen.cabinet_run_north_east, kitchen.cabinet_run_east]
+    pair: [kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven]
     kind: attached
-    reason: "L 形厨房地柜：北墙水槽柜段与东墙灶台柜段在转角相交并共用转角柜体，是同一组地柜的两个分支，不是两个独立柜体压在同一块地上"
+    reason: "L 形厨房地柜：北墙东北柜段与东墙北端烤箱柜段在转角相交并共用转角柜体，是同一组地柜的两个分支，不是两个独立柜体压在同一块地上"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_oven_east_join
+    rule: pen.furniture.furniture
+    pair: [kitchen.cabinet_run_oven, kitchen.cabinet_run_east]
+    kind: attached
+    reason: "东墙原 1.63m 连续柜段内部拆为 0.60m 烤箱柜与 1.03m 灶台柜；两段台面端部共面收口，属同一组地柜，不是独立柜体互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_west_cabinet_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_w, ld.island]
+    kind: stacked
+    reason: "导台西侧开放格柜承托连续台面，柜体深 465mm、台面南侧外伸 200mm 形成坐人位，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_west_filler_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_w_filler, ld.island]
+    kind: stacked
+    reason: "导台西侧封闭填板承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_east_cabinet_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_e, ld.island]
+    kind: stacked
+    reason: "导台东端三抽柜承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
     owner: 业主
     expires: 2027-06-30
 
@@ -163,15 +211,15 @@ waivers:
     rule: pen.furniture.furniture
     pair: [kitchen.cabinet_run_north_east, kitchen.dishwasher]
     kind: attached
-    reason: "同一台洗碗机同时贴邻水槽柜段端部（DEC-2026-08-02-013「水槽柜西侧紧邻」），两侧柜体门板收口共面；与 kitchen_dishwasher_under_counter 是同一处嵌入关系在两个柜体段上的投影，不是两次独立占地"
+    reason: "同一台洗碗机位于西北水槽柜以东，与东北柜段端部共面收口（2026-12-03 冻结：旧「水槽柜西侧紧邻」关系作废），两侧柜体门板收口共面；与 kitchen_dishwasher_under_counter 是同一处嵌入关系在两个柜体段上的投影，不是两次独立占地"
     owner: 业主
     expires: 2027-06-30
 
   - id: kitchen_sink_cutout
     rule: pen.furniture.furniture
-    pair: [kitchen.cabinet_run_north_east, kitchen.sink]
+    pair: [kitchen.cabinet_run_north_west, kitchen.sink]
     kind: attached
-    reason: "水槽嵌入台面开孔：config/house.yaml 在该柜体段显式声明 cutouts {kind: sink, id: kitchen-sink}，开孔位置由既有水槽点位与柜体中心换算为 run-local offset，水槽是台面构件而非独立占地体"
+    reason: "水槽嵌入台面开孔：config/house.yaml 在西北柜显式声明 cutouts {kind: sink, id: kitchen-sink}，offset [-0.2605,-0.02]，与水槽家具锚同源，水槽是台面构件而非独立占地体"
     owner: 业主
     expires: 2027-06-30
 
@@ -191,17 +239,23 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
+  - id: kitchen_robot_dock_cabinet_notch
+    rule: pen.furniture.furniture
+    pair: [kitchen.cabinet_run_north_west, gbath.robot_dock]
+    kind: contained
+    reason: "2026-12-03 冻结布局：扫地机基站（410×433×280mm）收在西北柜东端真实通深开口（cutout offset [+0.3595,+0.0835]、size [0.45,0.45]，柜口 y 0.08–0.83m inferred），门板/底部留口/通风按声明建模，基站是柜体缺口内容物而非独立占地体；旧西端缺口与台面-only 开口口径作废。现场按基站实物复核开口高度与进站通道"
+    owner: 业主
+    expires: 2027-06-30
+
+  # 2026-12-04 西墙南段改矮柜：kitchen.west_low_cabinet 总外廓 0.60×0.35×0.86m，
+  # bbox x[7.508,7.858] z[0.72,1.32]，不再通顶；台面放微波炉，墙插在台面上方。
+  # 旧 pocket_door_appliance_cabinet 活动实例与滑门包络已退役。
+
   # ── 主卫浴室柜组 / 主卧梳妆位 / 通顶衣柜收口 ──
   # 2026-11-13 issue #116：vanity_layers / vanity_layers_upper 两条豁免已删——
   # 底柜 + 双悬浮板由单一通顶柜 mb.full_height_cabinet 取代，无分层共面可豁免。
-
-  - id: robot_dock_in_gbath_vanity_bay
-    rule: pen.furniture.furniture
-    pair: [gbath.vanity, gbath.robot_dock]
-    kind: contained
-    reason: "客卫台盆下开放格（DEC-2026-11-04-R4，2026-11-05 几何落地）：基站 410×433×280mm 泊入格内——格净宽/仓深/顶余等现行数值以对象 gbath.robot_dock 的 mount 声明与 gbath.vanity 的 vanity_layout 为准（DEC-2026-11-04-R4 的「格净宽 0.51 居中 + 两侧各 0.05」几何已被 DEC-2026-11-05-R5 取代，不再复录），零件层面不相交；vanity 包络是含空腔的并集，AABB 重叠属内含关系而非互撞"
-    owner: 业主
-    expires: 2027-06-30
+  # 2026-11-27 干湿分离放弃：robot_dock_in_gbath_vanity_bay 豁免已删——基站由台盆柜机器人仓
+  # 移至厨房北墙西北柜东端真实开口，不再泊入台盆下开放格，无内含关系可豁免（豁免数 11→10）。
 
   - id: dressing_stool_storage
     rule: pen.furniture.furniture
@@ -230,11 +284,11 @@ envelopes:
   door_swing:
     enabled: true
     wedges: 3
-    note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_elev/d_study/d_kit_balc 未声明 swing，不猜）"
-  # 推拉门开启态：只对 overlay 的 sliding_door_run open:true 建模，面板叠收位置复刻 SceneBuilder。
+    note: "门扇 90° 扫掠扇形近似为 3 个有向盒；只对声明了 swing+hinge 的 door 建模（d_study 未声明 swing，不猜；d_elev 已于 2026-11-30 随宿主墙 w_ent_south_e 删除；d_kit_balc 已于 2026-12-02 恢复在非拆除宿主墙 w_kit_balc_door 上，北端合页、外开朝西南）"
+  # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run / multi_panel_sliding_door_run 建模，面板/套板位置复用各自共享几何。
   sliding_open:
     enabled: true
-    note: "kitchen_dining_sliding_door open:true，三活扇叠收东端；开启态包络=叠收面板（复刻 SceneBuilder along 公式）"
+    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支）；multi_panel_sliding_door_run 开态只占叠收端栈体，不沿整条门线占位。"
 
   # 家具活动包络：**只登记有依据的类型**。方向/行程/扇宽随申报；未申报 → envelope_undeclared。
   furniture:
@@ -293,14 +347,21 @@ envelopes:
       declared_basis: "config/house.yaml「收纳态完整收入桌下，使用时向东拉出」——拉出向=东，显式声明"
 
     # ── 衣柜门（wardrobe_door）：铰开按平开门扇扫掠，推拉按贴面薄包络 ──
-    - id: env.mb_full_height_cabinet.door
-      type: mb_full_height_cabinet
+    # 2026-12-02：mb.full_height_cabinet 删除，其 env.mb_full_height_cabinet.door 同批删除；
+    # 沿新北墙的两段通顶衣柜（master_north_wall_wardrobe_950）共用本条：三扇窄平开门朝南，
+    # 叶宽取两段最大值 0.30m（西段 0.29×0.98/0.95=0.299m，东段 0.29×0.825/0.95=0.252m），
+    # 保守外包，不逐段分记（包络按类型申报，两段同型共用一条）。
+    # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
+    # 同型配方缩放，叶宽 0.29×2.049/0.95=0.625m→0.63m），本条改记新柜：三扇平开门朝西。
+    # 2026-12-04：南墙回退，本柜缩短至 1.449m、降高至 2.50m，叶宽随配方缩放 0.29×1.449/0.95=0.442m→0.44m。
+    - id: env.mb_wardrobe_mbath_east.door
+      type: master_north_wall_wardrobe_950
       kind: wardrobe_door
       open_face: west
       door_face_axis: local+z
-      leaf_width_m: 0.46
+      leaf_width_m: 0.44
       leaf_count: 3
-      declared_basis: "config/house.yaml（2026-11-13 issue #116）「三扇平开门 × 约 0.46m 至 2.50m（朝西，3 阻尼铰链/扇），2.10–2.50m 顶柜上下分门」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.46m」的保守盒外包（不知每扇铰侧，只过冲不漏）；2026-11-13 前为 env.wardrobe_950.door（950 衣柜三扇 0.29m 朝南），随衣柜删除改记本条"
+      declared_basis: "config/house.yaml（2026-12-04 回退后）「主卧衣柜主卫东墙西脸，单段 1.449m，沿墙 z[2.603,4.052]，高 2.50m，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.44m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 1.449/0.95=0.442m，取 0.44m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条；2026-12-04 柜长由 2.049 缩至 1.449、高 2.90→2.50，叶宽同批缩放"
     - id: env.wardrobe_180.slide
       type: wardrobe_180
       kind: wardrobe_door

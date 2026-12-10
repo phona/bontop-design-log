@@ -11,6 +11,9 @@ openpyxl>=3.1.0
 # CAD 解析
 ezdxf>=1.1.0
 
+# 平面示意图薄渲染（DXF → SVG/PNG，只读渲染）
+matplotlib>=3.6.0
+
 # 预算与计算
 numpy>=1.24.0
 

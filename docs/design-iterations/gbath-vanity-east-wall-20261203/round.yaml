@@ -1,0 +1,178 @@
+schema: design-iteration-round/v1
+iteration_id: gbath-vanity-east-wall-20261203
+index:
+  order: 68
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: 客卫台盆/镜柜由南墙东段移东墙南段，保留 0.865m 内开门、马桶、花洒与立管；固定玻璃屏接东墙并恢复 0.70m 西侧开敞入口，木纹砖洗漱带随台盆迁移。本轮 0.69m 柜、0.66m 镜柜与沿位 2.2975 等已作废（2026-12-07 定稿见 round.yaml）。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: gbath-vanity-east-wall-20261203
+  subject: 客卫台盆移东墙南段与淋浴入口收口
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-gbath-vanity-east-wall-20261203
+    authority: 2026-12-03 业主会话选定“台盆移东墙（推荐）”
+    frozen_at: '2026-12-03'
+    normalized_decisions:
+      - 台盆柜与镜柜挂客卫东墙西脸南段，保留 0.69×0.30m 柜体与 0.66m 镜柜（已作废，2026-12-07 定稿见 round.yaml）。
+      - 保留客卫南墙 0.865m 内开门和东北角立管；马桶北移居中，花洒/地漏/排气扇随缩小后的湿区北移。
+      - 固定玻璃屏东端接东墙完成面，西端恢复 0.70m 开敞入口，仍无玻璃门。
+      - 木纹砖洗漱带随台盆移到东墙南段，其余客卫继续小花砖。
+  priority:
+    - 消除 0.69m 台盆柜侵入东墙约 92mm 的现状冲突（已作废，2026-12-07 定稿见 round.yaml）。
+    - 保持门扫掠、马桶、玻璃屏与台盆使用区净距。
+    - 台盆、镜柜、给排水、电气、饰面、审计图和采购/验收口径同源更新。
+  allowed_scope:
+    changes:
+      - 修改客卫台盆/镜柜摆位与对应给排水、电气、MEP 路线。
+      - 修改客卫固定玻璃屏、木纹砖洗漱带和东墙饰面分段。
+      - 更新客卫审计图、专项测试、验收/门禁/未决项与采购当前口径。
+      - 生成本轮 round、当前值、render facts、dressing map 和迭代索引。
+  forbidden:
+    changes:
+      - 不修改客卫墙体、门洞和立管位置；马桶与花洒仅按业主后续裁定移位。
+      - 不恢复客卫旧机器人仓或基站柜格溢水报警要求。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - 客卫东墙完成面、南段净跨、墙面平整度与马桶南缘实测。
+    - 台盆/龙头/镜柜 SKU、立管实测位置与东墙竖井给排水/强电分层。
+    - 客卫 0.865m 门洞与候选 800mm 门扇的最终匹配。
+datum:
+  # 本段为 2026-12-03 历史快照；0.69m 柜、0.66m 镜柜、沿位 2.2975 与旧净距均已作废（2026-12-07 定稿见 round.yaml）。
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  guest_bath:
+    room_clear_envelope: x[5.8154, 7.2930], z[1.4850, 4.0400]
+    east_wall: w_gbath_east, west finish x=7.2930, from z=1.3575
+    vanity: { wall: w_gbath_east, wall_side: west, along: 2.2975, rotation: 270, center: { x: 7.143, z: 3.655 }, footprint: { x: [6.993, 7.293], z: [3.31, 4.00] } }
+    mirror: { wall: w_gbath_east, wall_side: west, along: 2.2975, center: { x: 7.223, z: 3.655 }, footprint_z: [3.325, 3.985] }
+    toilet: { x: 6.90, z: 2.83, rotation: 270, footprint: { x: [6.675, 7.225], z: [2.63, 3.03] } }
+    door_opening: { id: d_gbath, x: [5.8154, 6.6804], width: 0.865, height: 2.445, wall_z: 4.0975 }
+    shower_screen: { id: shower_screen_gbath, x: [6.5154, 7.2930], z: 2.35, west_entry_clear: 0.70 }
+    shower: { wall: w_gbath_east, wall_side: west, along: 0.6425, center_z: 2.00 }
+    shower_drain: { x: 6.30, z: 2.00 }
+    exhaust_fan: { x: 6.35, z: 2.00 }
+    towel_set: { wall: w_gbath_west, wall_side: east, along: 0.8425, center_z: 2.20 }
+    floor_band: { id: guest_bath_open_vanity_floor, x: [6.8930, 7.4005], z: [3.30, 4.0975], area_sqm: 0.40473125 }
+fact_table:
+  confirmed:
+    - 客卫墙中线矩形 x[5.7504,7.4005]、z[1.3575,4.0975]，净空约 1.4776×2.5550m，来源 config/layout/model-geometry.yaml:192-200。
+    - 南门 d_gbath 宽 0.865m、高 2.445m、西铰链内开，来源 config/layout/model-geometry.yaml:967-974。
+    - 旧南墙台盆位中心 (7.0404,3.89)，0.69m 柜东缘 7.3854，侵入东墙西完成面 7.2930 约 92mm（已作废，2026-12-07 定稿见 round.yaml）。
+    - 马桶真实模型 AABB x[6.675,7.225]、z[2.63,3.03]，中心 (6.90,2.83)，在玻璃屏与台盆柜之间居中，来源 config/house.yaml。
+    - 立管照片推断位 (7.38,1.48)、±0.1m，来源 config/plumbing.yaml:413-425。
+  inferred:
+    - 台盆移东墙后，含前伸把手的柜前缘约 x=6.973，距门扫掠东界 6.6804 约 0.293m。
+    - 柜北缘 z=3.31 与马桶南缘 z=3.03 净距约 0.28m；马桶北缘 z=2.63 距玻璃屏 z=2.35 亦约 0.28m（已作废，2026-12-07 定稿见 round.yaml）。
+    - 玻璃屏西端取 x=6.5154，可从西内脸 5.8154 恢复 0.70m 开敞入口。
+  user_decision:
+    - 选择“台盆移东墙（推荐）”，不缩窄南墙柜、不改门位。
+    - 马桶往北移至玻璃屏与台盆柜之间居中，中心 z=2.83。
+  site_pending:
+    - 东墙完成面/平整度、马桶南缘、台盆与镜柜 SKU。
+    - 立管实测位置、墙排与强电竖井分层、门洞与门扇匹配。
+objects:
+  - id: gbath.vanity
+    change: 南墙 along=1.29/rotation=180 → 东墙 along=2.2975/rotation=270；中心 (7.143,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
+  - id: gbath.mirror_cabinet
+    change: 随台盆移东墙同轴，中心 (7.223,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
+  - id: gbath.toilet
+    change: 中心 z=3.05→2.83，在玻璃屏与台盆柜之间居中，南北净距各约 0.28m。
+  - id: toilet_gbath
+    change: 沿位 1.6925→1.4725，随马桶中心移至 z=2.83。
+  - id: sock_gbath_toilet
+    change: 沿位 1.6925→1.4725，随马桶中心移至 z=2.83。
+  - id: faucet_gbath_vanity
+    change: 改挂 w_gbath_east 西脸 along=2.2975，完成面基点 (7.293,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
+  - id: drain_gbath_vanity
+    change: 改挂 w_gbath_east 西脸 along=2.2975，墙排中心 (7.353,3.655)（已作废，2026-12-07 定稿见 round.yaml）。
+  - id: sock_gbath_vanity
+    change: 改挂东墙 along=2.0625。
+  - id: sock_gbath_vanity_2
+    change: 改挂东墙 along=2.5325。
+  - id: shower_screen_gbath
+    change: x[6.30,7.10]/z=2.80 → x[6.5154,7.2930]/z=2.35，恢复 0.70m 西端入口并将湿区缩至约 1.28㎡。
+  - id: shower_gbath
+    change: 沿位 1.0925→0.6425，花洒中心 z=2.45→2.00。
+  - id: drain_gbath_shower
+    change: (6.30,2.45)→(6.30,2.00)，与花洒同轴。
+  - id: gbath.exhaust_fan
+    change: (6.35,2.45)→(6.35,2.00)，随缩小后的淋浴区北移。
+  - id: gbath.towel_set
+    change: 西墙沿位 1.25→0.8425，保持位于屏北侧淋浴入口旁。
+  - id: win_gbath_north
+    change: 配置不变；SceneBuilder 补回 sill 以下 0.55×1.36×0.255m 实体墙 panel。
+  - id: guest_bath_open_vanity_floor
+    change: 南墙整宽 0.66004㎡ 带 → 东墙南段 0.40473125㎡ 洗漱带。
+  - id: drain-gbath-vanity-to-riser
+    change: 改 27mm 东行 + 2.175m 北行 + 端点跟随步，1% 坡自动派生（已作废，2026-12-07 定稿见 round.yaml）。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass_evidence
+  aesthetic_status: pending_review
+  functional_status: pending_site_verification
+  verification:
+    - { command: "npm run typecheck", result: pass }
+    - { command: "npm run test:app", result: "981/981 pass" }
+    - { command: "npm run ci:test-app", result: "0 fail / baseline 0，对照通过" }
+    - { command: "npm run ci:typecheck", result: "0 fail / baseline 0，对照通过" }
+    - { command: "gbath-vanity-layout / gbath-wall-datum / window-render / finish-scope / mep-drainage / mep-axis-run / mep-takeoff / object-links / tile-cost-comparison / masonry-takeoff 定向测试", result: pass }
+    - { command: "npm run verify:facts", result: pass }
+    - { command: "npm run verify:furniture", result: "OK，3 条既有 warning" }
+    - { command: "npm run verify:spatial", result: "0 error / 1 条既有 warning" }
+    - { command: "npm run verify:penetration -- --shadow", result: "0 error / 2 条既有玻璃净距 warning" }
+    - { command: "npm run verify:mep-takeoff", result: pass }
+    - { command: "npm run verify:electrical", result: "0 error / 55 warning" }
+    - { command: "npm run verify:finish-scope", result: "0 error / 0 warning" }
+    - { command: "npm run verify:plan-reference", result: "0 error / 9 warning" }
+    - { command: "npm run export:dxf", result: pass }
+    - { command: "npm run export:plan:dims", result: "阻塞于并发 w_kit_balc_door 零长度墙段，非本轮客卫改动" }
+    - { command: "npm run gate:visual", result: CLEAR }
+    - { command: "npm run ci:verify-all", result: "22/23；唯一失败 verify-mep 为基线内，无基线外新失败" }
+    - { command: "npm run test:server", result: "2095/2097 pass；2 条失败均为既有/并发区域，见 known_unrelated_failures" }
+    - { command: "npm run ci:test-server", result: "3 条基线外失败（父套件+子用例），均为既有/并发区域，见 known_unrelated_failures" }
+  runtime_evidence:
+    vanity_center: { x: 7.143, z: 3.655 }
+    mirror_center: { x: 7.223, z: 3.655 }
+    toilet_center: { x: 6.90, z: 2.83 }
+    shower_screen: { x: [6.5154, 7.2930], z: 2.35 }
+    shower_center: { x: 7.353, z: 2.00 }
+    shower_drain: { x: 6.30, z: 2.00 }
+    shower_area_sqm: 1.278
+    window_spandrel: { width: 0.55, height: 1.36, thickness: 0.255, center: { x: 6.6055, y: 0.68, z: 1.3575 } }
+    door_sweep_clearance_m: 0.293
+    toilet_vanity_gap_m: 0.28
+    toilet_screen_gap_m: 0.28
+    floor_band_area_sqm: 0.40473125
+  visual_evidence:
+    - tmp/capture/gbath-vanity-east-wall-20261203/room-audit.png
+    - tmp/capture/gbath-vanity-east-wall-20261203/room-perspective-close.png
+  known_unrelated_failures:
+    - "mep-guidance-baseline：验收断言仍钉 48 errors，当前并发工作树实算 52；本轮未扩基线。"
+    - "penetration CLI / fridge trial：入户门扫区与并发新增 entry_garden_nw_railing 相交，非客卫改动。"
+    - "export:plan:dims：并发 w_kit_balc_door 零长度墙段阻塞导出。"
+  deleted:
+    - 删除客卫南墙台盆/镜柜/龙头/墙排/双联插座与南墙防溅带声明。
+    - 删除客卫旧机器人仓、基站柜格溢水报警和基站前拉检修作为客卫柜验收要求。
+    - 删除玻璃屏东端 193mm 缺口与西端仅 485mm 入口的旧坐标。
+    - 删除客卫淋浴区 z=2.80 大湿区与花洒/地漏/排气扇 z=2.45 旧位。
+    - 删除 SceneBuilder 将 sill>0 窗洞按整高切除、只补过梁不补窗下墙的错误产出。
+  overturned:
+    - 推翻 2026-11-27“台盆贴客卫南墙东段”的摆位；重标后该位使柜体侵入东墙。
+    - 推翻旧“西端 x=6.30 即 0.70m 入口”的读法；新几何下改为 x=6.5154。
+    - 推翻客卫淋浴区 1.943㎡ 的旧尺度；业主复核后缩至约 1.278㎡。
+    - 推翻马桶中心 z=3.05 的偏南摆位；按业主要求北移至 z=2.83，在屏与台盆柜之间居中。
+  silent_failure_conditions:
+    - 台盆/镜柜或水电点位仍挂南墙，3D/DXF/算量继续使用旧坐标。
+    - 玻璃屏只延东墙而不移西端，入口仍小于 0.70m。
+    - 木纹砖带或东墙饰面未随台盆迁移，材料转移量和砖漆互斥关系失真。
+    - MEP 路线未同时跟随立管双轴移动，或给排水/强电竖井未分层。
+    - 窗下墙 panel 未纳入 wallSegments/openingWallSegments，或 sill>0 窗口仍被整高切除。
+implementation:
+  status: implemented_visual_confirmed_not_site_accepted
+  commit_or_push: commit_authorized_push_not_authorized

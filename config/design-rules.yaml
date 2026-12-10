@@ -73,8 +73,13 @@ budget:
     mb_full_height_cabinet: wardrobe
     sofa_3seat: sofa
     shoe_cabinet: shoe_cabinet
-    # 主卧 R8 北墙950定制衣柜已于 2026-11-13 issue #116 删除（改通顶定制柜 mb_full_height_cabinet，见上）；
+    # 主卧 R8 北墙950定制衣柜 2026-11-13 issue #116 曾删除（改通顶定制柜 mb_full_height_cabinet）；
+    # 2026-12-02 业主裁定通顶柜删除、主卧北墙改回两段 950 衣柜（mb.wardrobe_north_west/east），映射恢复。
+    # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
+    # 同型 master_north_wall_wardrobe_950），映射不变，仍按 wardrobe topic 计价。
+    # 2026-12-04：南墙回退，该柜缩短至 1.449m、降高至 2.50m，同型映射/计价口径不变。
     # 650 收窄版、R6 600成品柜与旧 wardrobe_062 仅历史保留
+    master_north_wall_wardrobe_950: wardrobe
     master_north_wall_wardrobe_600: wardrobe
     master_north_wall_wardrobe_650: wardrobe
     # 主卧家具化前台 + 书房季节后台（2026-09 迭代）：新柜体并入 wardrobe topic，支持逐房选材计价
@@ -91,6 +96,7 @@ budget:
     # shared/types.ts 与 shared/render/FixtureFactory.ts 保留，供将来重启轻训练时复用。
     # 2026-09-04 R1：主卧南侧矮柜独立 dresser topic，不并入 wardrobe（主卧 wardrobe roomOverride 已绑定成品窄柜，并入会按柜价重复计价）
     master_hot_season_low_dresser: dresser
+    tv_display_cabinet: cabinet
     master_bedside_cabinet_north: dresser
     master_bedside_tray_south: dresser
     robot_dock_gbath: robot_vacuum

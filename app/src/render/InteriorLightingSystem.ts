@@ -7,6 +7,7 @@ import { buildSculpturalDomeVisual, getSculpturalDomeConfig } from '@shared/rend
 import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig, getMultiGlobeGlobeCenters } from '@shared/render/MultiGlobeChandelierGeometry';
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from '@shared/render/SemiFlushDomeGeometry';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from '@shared/render/CloudOrbCeilingLightGeometry';
+import { buildLedStripVisual, buildPanelLightVisual } from '@shared/render/LightingFixtureBuilder';
 
 /**
  * 室内灯光系统（spec: 2026-08-12-interior-lighting-design.md）
@@ -51,6 +52,14 @@ const FIXTURE_DIFFUSER_COLOR = 0xf7f7f2;
 // 强度和距离仅用于3D夜景预演，不代表实物流明或照度。
 const MULTI_GLOBE_PER_HEAD_ENERGY = 1.2;
 const MULTI_GLOBE_PER_HEAD_DISTANCE = 3.5;
+// 灯带（2026-12-07 业主「窗帘盒用的灯带，不用射灯」）：原先单个 PointLight 落在中点，
+// 夜景预演读成射灯热点。改为沿声明 length / axis 静态布置若干等能、短射程点光拼成线光源；
+// 只在建场时创建一次（applyAppearance/applyVisibility 只改已有灯的颜色/能量，无每帧全场景开销），
+// 不进 SceneBatcher scope，灯带可见体仍是 LightingFixtureBuilder 的细长盒（不开 transmission）。
+const LED_STRIP_TOTAL_ENERGY = 5;
+const LED_STRIP_HEAD_DISTANCE = 3;
+const LED_STRIP_MAX_HEAD_PAIRS = 2;
+const LED_STRIP_HEAD_SPACING = 0.8;
 
 /**
  * Approximate the blackbody/Planckian locus in CIE 1931 xy, then convert the
@@ -216,11 +225,25 @@ export class InteriorLightingSystem {
         break;
       }
       case 'led_strip': {
-        const point = new THREE.PointLight(color, 5, 4.5, 1.2);
-        point.position.set(x, y, z);
-        light = point;
-        lights = [point];
-        visual = this.makeStripFixture(fixture, color);
+        // 与 LightingFixtureBuilder 同一实现：长度 / 走向取 fixture.length / fixture.axis。
+        // 沿长度方向等距布置多盏短射程点光，点距/总能量固定，夜景读成连续线光而非中心射灯。
+        const length = Math.max(0, fixture.length ?? 2.4);
+        const halfSpan = Math.min(length / 2, LED_STRIP_MAX_HEAD_PAIRS * LED_STRIP_HEAD_SPACING);
+        const offsets = [0];
+        for (let pair = 1; pair <= LED_STRIP_MAX_HEAD_PAIRS; pair++) {
+          const offset = pair * LED_STRIP_HEAD_SPACING;
+          if (offset > halfSpan + 1e-9) break;
+          offsets.push(-offset, offset);
+        }
+        const headEnergy = LED_STRIP_TOTAL_ENERGY / offsets.length;
+        const axis = fixture.axis === 'x' ? 'x' : 'z';
+        lights = offsets.map((offset) => {
+          const head = new THREE.PointLight(color, headEnergy, LED_STRIP_HEAD_DISTANCE, 1.2);
+          head.position.set(x + (axis === 'x' ? offset : 0), y, z + (axis === 'z' ? offset : 0));
+          return head;
+        });
+        light = lights[0];
+        visual = buildLedStripVisual(fixture, color);
         break;
       }
       case 'dome':
@@ -369,6 +392,11 @@ export class InteriorLightingSystem {
     const semiFlushConfig = getSemiFlushDomeConfig(this.lighting, fixture.id);
     if (semiFlushConfig) return buildSemiFlushDomeVisual(fixture, semiFlushConfig, color);
 
+    // 显式外形的平板灯（300×600 扣板灯）：与 LightingFixtureBuilder 同一实现，不回落半球。
+    if (fixture.type === 'ceiling_light' && fixture.width !== undefined && fixture.depth !== undefined) {
+      return buildPanelLightVisual(fixture, color);
+    }
+
     const group = new THREE.Group();
     const dome = new THREE.Mesh(
       new THREE.SphereGeometry(0.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -402,14 +430,6 @@ export class InteriorLightingSystem {
     lens.rotation.x = Math.PI / 2;
     lens.position.set(x, y + (fixture.recessed ? -0.006 : -CEILING_VISUAL_CLEARANCE - 0.083), z);
     group.add(body, ring, lens);
-    return group;
-  }
-
-  private makeStripFixture(fixture: RenderLightingFixture, color: THREE.Color): THREE.Group {
-    const group = new THREE.Group();
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 2.4), this.emissiveMat(color));
-    strip.position.copy(fixture.position);
-    group.add(strip);
     return group;
   }
 

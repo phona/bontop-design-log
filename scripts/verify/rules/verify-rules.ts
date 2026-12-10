@@ -2,7 +2,7 @@ import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { VALID_CEILING_TYPES } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, type FurnishingsYaml } from '../../../shared/types.js';
 import { suppressedWallIdSet } from '../../../shared/suppression.js';
-import { CEILING_TRADE_CLASSES } from '../../../shared/ceiling-takeoff.js';
+import { CEILING_PANEL_GLOSSES, CEILING_TRADE_CLASSES } from '../../../shared/ceiling-takeoff.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import * as fs from 'fs';
@@ -39,6 +39,8 @@ interface Positioned {
   z?: number;
   note?: string;
   type?: string;
+  absolute?: boolean;
+  anchor?: { source: string; id: string; offset?: { x: number; z: number } };
 }
 
 /** 吊顶平面角（area [x1,z1,x2,z2] 的四角），逐角圆角 corner_radii 的合法键。 */
@@ -65,7 +67,7 @@ function main(): void {
 
   const electrical = yaml.load(fs.readFileSync('config/electrical.yaml', 'utf-8')) as Positioned[];
   const plumbing = yaml.load(fs.readFileSync('config/plumbing.yaml', 'utf-8')) as Positioned[];
-  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
+  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string; color?: string; gloss?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
   const houseYaml = yaml.load(fs.readFileSync('config/house.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }>; gift_areas: Array<{ id: string; name: string }> };
   const modelGeom = yaml.load(fs.readFileSync('config/layout/model-geometry.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }> };
 
@@ -106,6 +108,33 @@ function main(): void {
       }
       item.x = placement.x;
       item.z = placement.z;
+    }
+  }
+
+  // 2026-12-04 增压泵预留语义：泵位仍锚定厨房东北柜、随柜移动；实体插座已删除。
+  // 最终坐标是柜中心 + offset 的解算结果，禁止回填成第二份绝对坐标。
+  const pumpReserveExpectations = [
+    { source: 'plumbing', item: plumbing.find((item) => item.id === 'pump_booster_reserve'), type: 'pump_reserve', offsetX: 0.4795, x: 10.60, z: -0.865 },
+  ] as const;
+  if (electrical.some((item) => item.id === 'sock_booster_pump_reserve')) {
+    report('error', '[pump_reserve] electrical: sock_booster_pump_reserve 已删除，不得恢复实体插座点位');
+  }
+  for (const expected of pumpReserveExpectations) {
+    const item = expected.item;
+    if (!item) {
+      report('error', `[pump_reserve] ${expected.source}: 缺少 ${expected.source === 'plumbing' ? 'pump_booster_reserve' : 'sock_booster_pump_reserve'}`);
+      continue;
+    }
+    if (item.type !== expected.type) report('error', `[pump_reserve] ${expected.source}/${item.id}: type 必须为 ${expected.type}，实际 ${item.type}`);
+    if (item.absolute === true) report('error', `[pump_reserve] ${expected.source}/${item.id}: 不得声明 absolute（位置只认柜体 anchor）`);
+    if (item.anchor?.source !== 'furniture' || item.anchor.id !== 'kitchen.cabinet_run_north_east') {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: 必须锚定 kitchen.cabinet_run_north_east`);
+    }
+    if (item.anchor?.offset?.x !== expected.offsetX || (item.anchor?.offset?.z ?? 0) !== 0) {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: anchor offset 必须为 x+${expected.offsetX}/z0`);
+    }
+    if (item.x === undefined || item.z === undefined || Math.abs(item.x - expected.x) > 1e-9 || Math.abs(item.z - expected.z) > 1e-9) {
+      report('error', `[pump_reserve] ${expected.source}/${item.id}: 解算坐标应为 (${expected.x},${expected.z})，实际 (${item.x},${item.z})`);
     }
   }
 
@@ -234,6 +263,12 @@ function main(): void {
       if (panel.seam_color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(panel.seam_color)) {
         report('error', `[ceiling_buckle_panel] ceiling/${c.id}: seam_color must be #rrggbb`);
       }
+      if (panel.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(panel.color)) {
+        report('error', `[ceiling_buckle_panel] ceiling/${c.id}: color must be #rrggbb`);
+      }
+      if (panel.gloss !== undefined && !(CEILING_PANEL_GLOSSES as readonly string[]).includes(panel.gloss)) {
+        report('error', `[ceiling_buckle_panel] ceiling/${c.id}: gloss "${panel.gloss}" is not one of ${CEILING_PANEL_GLOSSES.join(' / ')}`);
+      }
       if ((c.corner_radius ?? 0) > 0 || Object.values(c.corner_radii ?? {}).some((value) => value > 0)) {
         report('error', `[ceiling_buckle_panel] ceiling/${c.id}: seams need a square footprint (corner_radius/corner_radii must stay unset)`);
       }
@@ -265,6 +300,28 @@ function main(): void {
           report('error', `[ceiling_cove_fillets] ceiling/${c.id}: ${edge} cove radius ${value} exceeds fascia height ${c.thickness}`);
         }
       }
+    }
+  }
+
+  // === 铝扣板饰面跨分区一致（业主 2026-12-05 裁定：厨卫三区统一哑光白）===
+  // 属于组合的不变量，只能 verifier 执法：单看一个分区看不出「厨房哑光、卫生间亮光」。
+  // 只在至少两个分区声明了饰面时生效；格式错误与「未声明」已在上面逐区报过，这里只比一致性。
+  const panelFinishes = ceiling
+    .filter((c) => c.type === 'aluminum_buckle' && c.buckle_panel?.color !== undefined && c.buckle_panel?.gloss !== undefined)
+    .map((c) => ({ id: c.id, key: `${c.buckle_panel?.gloss} ${String(c.buckle_panel?.color).toLowerCase()}` }));
+  const distinctFinishes = new Set(panelFinishes.map((f) => f.key));
+  if (distinctFinishes.size > 1) {
+    report('error', `[ceiling_buckle_finish_consistent] 铝扣板饰面须全部分区一致（业主 2026-12-05 裁定三区统一哑光白）：${panelFinishes.map((f) => `ceiling/${f.id}=${f.key}`).join('、')}`);
+  }
+  for (const c of ceiling) {
+    if (c.type !== 'aluminum_buckle' || !c.buckle_panel) continue;
+    const declaredColor = c.buckle_panel.color !== undefined;
+    const declaredGloss = c.buckle_panel.gloss !== undefined;
+    if (!declaredColor && !declaredGloss) {
+      // 不设这条，删掉某区的 color/gloss 就会静默回到「未声明 → 渲染占位色」，一致断言也不再比较它。
+      report('error', `[ceiling_buckle_panel] ceiling/${c.id}: 铝扣板分区必须声明饰面 color 与 gloss（业主 2026-12-05 裁定后饰面是必填规格；删掉即静默回到渲染占位色）`);
+    } else if (declaredColor !== declaredGloss) {
+      report('error', `[ceiling_buckle_panel] ceiling/${c.id}: color 与 gloss 必须同时声明（饰面 = 色 + 光泽，缺一是半句规格）`);
     }
   }
 

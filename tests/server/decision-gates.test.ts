@@ -258,10 +258,10 @@ describe('决策门禁：叙事登记表双向对照', () => {
   // 其「缺的证据」一列已逐条迁入 config/decision-gates.yaml 各条的 missing_evidence。
   // 双登记对照退役，readNarrativeDecisionIds 恒返回空集。
   it('readNarrativeDecisionIds 单一登记后恒为空集（不再有第二侧可读）', () => {
+    // 2026-11-30 测试架构迁移：保留「退役后恒空」规则断言；删去真实 gates.decisions.length=20 快照。
     assert.equal(readNarrativeDecisionIds(process.cwd()).size, 0);
-    // 迁入的证明：20 个 D 条个儿都带 missing_evidence。
+    // 迁入的证明：每条都带 missing_evidence。
     const gates = parseDecisionGates(fs.readFileSync('config/decision-gates.yaml', 'utf8'));
-    assert.equal(gates.decisions.length, 20);
     assert.ok(gates.decisions.every((d) => typeof d.missing_evidence === 'string' && d.missing_evidence.length > 0),
       `缺 missing_evidence 的条目：${gates.decisions.filter((d) => !d.missing_evidence).map((d) => d.id).join(',')}`);
   });

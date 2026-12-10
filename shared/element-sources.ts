@@ -7,6 +7,7 @@ import {
   parseElectricalPoints,
   parsePlumbingPoints,
   parseProjectHvacFacts,
+  multiPanelSlidingDoorBlockerRequired,
   pipeBoxBlockerRequired,
 } from './project-render-facts-schema.js';
 import { SOURCES, sourceFile } from './envelope-sources.js';
@@ -58,7 +59,7 @@ export const ELEMENT_SOURCES = {
  *   HVAC `confirmed` → `confirmed`：有成交/裁定依据的确认（如 DEC-2026-10-04-R1 房间映射业主
  *                                 确认）。它对应 ElementState 的 confirmed——「有依据的确认」，
  *                                 而非电气的 measured（实测几何）/likely（未核实估计）。
- *   HVAC `inferred`  → `inferred` ：按邻户图、吊顶走向等示意，未经自家量房核实——与电气 inferred 同义。
+ *   HVAC `inferred`  → `inferred` ：按图纸示意、吊顶走向等推断，未经现场核实——与电气 inferred 同义。
  *   HVAC `pending`   → `pending`  ：明确待量房/厂家深化、未冻结——与电气 pending 同义。
  *
  * 之所以 confirmed 直接对应 confirmed：ElementState 词汇里 confirmed 的语义就是「有依据的裁定」，
@@ -228,26 +229,27 @@ export function collectElements(): ElementInput[] {
   for (const entry of overlayDoc.elements) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
     const record = entry as Record<string, unknown>;
-    if (record.type !== 'pipe_box') continue;
+    if (record.type !== 'pipe_box' && record.type !== 'multi_panel_sliding_door_run') continue;
     const id = record.id;
-    if (typeof id !== 'string' || !id) throw new Error(`${openingsFile} 的 pipe_box 缺 id`);
+    if (typeof id !== 'string' || !id) throw new Error(`${openingsFile} 的 ${String(record.type)} 缺 id`);
     const status = typeof record.status === 'string' ? record.status : undefined;
     if (
       status !== undefined &&
       !['measured', 'likely', 'inferred', 'pending', 'confirmed', 'undeclared'].includes(status)
     ) {
-      throw new Error(`${openingsFile} 的 pipe_box ${id} status 非法：${status}`);
+      throw new Error(`${openingsFile} 的 ${String(record.type)} ${id} status 非法：${status}`);
     }
     const blocker = record.blocker === undefined ? undefined : ComponentBlockerSchema.parse(record.blocker);
-    if (pipeBoxBlockerRequired(status) && blocker === undefined) {
+    const blockerRequired = record.type === 'pipe_box' ? pipeBoxBlockerRequired(status) : multiPanelSlidingDoorBlockerRequired(status);
+    if (blockerRequired && blocker === undefined) {
       throw new Error(
-        `${openingsFile} 的 pipe_box ${id}（status=${status ?? '缺省'}）未声明 blocker：未确认的盒必须说清卡在谁/何时解锁/何时反转，见 server/overlay-merge.ts 的 PipeBoxSchema`,
+        `${openingsFile} 的 ${String(record.type)} ${id}（status=${status ?? '缺省'}）未声明 blocker：未确认构件必须说清卡在谁/何时解锁/何时反转，见 server/overlay-merge.ts 的对应 Schema`,
       );
     }
     elements.push({
-      id: `pipe_box:${id}`,
-      kind: 'pipe_box',
-      label: `包管盒 ${id}`,
+      id: record.type === 'pipe_box' ? `pipe_box:${id}` : id,
+      kind: record.type === 'pipe_box' ? 'pipe_box' : 'opening',
+      label: record.type === 'pipe_box' ? `包管盒 ${id}` : `多联动推拉门 ${id}`,
       ...(typeof record.room === 'string' && record.room ? { room: record.room } : {}),
       ...(status ? { configStatus: status } : {}),
       ...(blocker ? { blocker } : {}),

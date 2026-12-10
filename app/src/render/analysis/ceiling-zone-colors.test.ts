@@ -10,7 +10,7 @@ const GYPSUM = [
 ];
 const BUCKLE = ['ceiling_kitchen', 'ceiling_master_bath', 'ceiling_guest_bath'];
 const CURTAIN = [
-  'curtain_box_living', 'curtain_box_master_west', 'curtain_box_master_south',
+  'curtain_box_living', 'curtain_box_master_bay_west', 'curtain_box_master_bay_south',
   'curtain_box_parent_south', 'curtain_box_study_south',
 ];
 const DRYING = ['drying_rack_living'];

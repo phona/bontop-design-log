@@ -51,7 +51,7 @@ export function createMaterialTexture(appearance: MaterialAppearance): Procedura
   }
   if (selectedMode === 'image') throw new Error('image mode selected but no texture URL is configured');
 
-  // wood_plank 走独立管线（1024 canvas + roughnessMap + worldSize 米制标定）
+  // wood_plank 走独立管线（米制标定 + roughnessMap + worldSize）
   if (appearance.type === 'wood_plank') {
     return drawWoodPlankTextures(appearance);
   }
@@ -221,6 +221,11 @@ function drawManufacturerAtlasTextures(appearance: MaterialAppearance, source: M
   normalTex.wrapS = normalTex.wrapT = THREE.RepeatWrapping;
   const roughTex = new THREE.CanvasTexture(roughCanvas);
   roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+  for (const texture of [mapTex, normalTex, roughTex]) {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  }
   const placements: Array<{ x: number; y: number; angle: number }> = [];
 
   if (pattern === 'herringbone') {
@@ -678,7 +683,9 @@ function drawMattePaint(ctx: CanvasRenderingContext2D, w: number, h: number, bas
 
 // ── wood_plank：物理尺寸条板纹理（直铺/人字拼），PBR 三通道 + 米制 worldSize ──
 
-const PLANK_CANVAS = 1024;
+// 2176px：最窄的 150×900 人字拼周期 5.197m 仍有 418.7px/m（>400）；
+// WebGL2 支持非 2 次幂 mipmap，且连同既有 512px 预演贴图的总量低于 96MB。
+const PLANK_CANVAS = 2176;
 
 function gcdI(a: number, b: number): number {
   return b === 0 ? a : gcdI(b, a % b);
@@ -891,6 +898,11 @@ function drawWoodPlankTextures(appearance: MaterialAppearance): ProceduralTextur
   const roughTex = new THREE.CanvasTexture(roughCanvas);
   roughTex.wrapS = THREE.RepeatWrapping;
   roughTex.wrapT = THREE.RepeatWrapping;
+  for (const texture of [mapTex, normalTex, roughTex]) {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+  }
 
   return { map: mapTex, normalMap: normalTex, roughnessMap: roughTex, worldSize: S };
 }

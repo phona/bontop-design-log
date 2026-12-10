@@ -17,6 +17,7 @@ import {
   masonryQuoteFallback,
   masonryQuoteQuantities,
   masonrySpecSelection,
+  nicheCosts,
   parseMasonryQuotes,
   pipeBoxCosts,
   pipeBoxLaborPrices,
@@ -54,12 +55,18 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   assert.ok(Math.abs(quantities.floor - takeoff.dryFloorSqm) < 1e-12, '干区地面 = dryFloorSqm');
   assert.ok(Math.abs(quantities.wet_floor - takeoff.wetFloorSqm) < 1e-12, '湿区地面 = wetFloorSqm');
   assert.ok(Math.abs(quantities.wall_tile - takeoff.totalTileSqm) < 1e-12, '墙砖+防水台 = totalTileSqm');
-  // DEC-2026-10-18-TILE-02 将客卫门外1.125㎡从湿区转入木纹砖干区；
+  // DEC-2026-10-18-TILE-02 将客卫门外洗漱区从湿区转入木纹砖干区；
   // DEC-2026-10-25-R01 重算后全屋材料桶为干区121.0624 / 湿区6.811，贴砖38.6276㎡（2026-11-12 PR #225：砖带 2.65→2.50，−1.035；2026-11-17 包管盒面 +2.644）。
   // 2026-11-16 量价算法审计 D1：主卧/主卫圆角各 −0.2146㎡，干区 120.8478 / 湿区 6.5964（全精度钉值，圆角闭式解带浮点尾）。
-  assert.ok(Math.abs(quantities.floor - 120.84779816339746) < 1e-6, `干区地面实测 ${quantities.floor}`);
-  assert.ok(Math.abs(quantities.wet_floor - 6.596398163397449) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
-  assert.ok(Math.abs(quantities.wall_tile - 38.627599347086424) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  // 2026-11-27 量房回填：干区 +2.3113（房间干区 +1.7877：客餐厅 +0.39、厨房 +0.57、东南房 −2.05、主卧/书房/西北次卧 +2.89；走廊 extra +0.9246；洗漱区 −0.401）、湿区 +6.3174（主卫 +4.4256、客卫湿区 +1.8918）、贴砖 −0.3721。
+  // 2026-11-30 阶段 2 几何重标：各房间随新墙线多边形重画，干区 123.1591→127.0427、
+  // 湿区 12.9138→11.4180、贴砖 38.2555→38.7558（全精度钉值，圆角闭式解带浮点尾）；2026-12-02 主卫南墙北移 600mm：干区 127.0427→128.5998、湿区 11.4180→9.8250、贴砖 38.7558→38.5758；2026-12-03 w_vrv_east 新增厨房侧贴砖带，贴砖 38.5758→40.2821。
+  // 2026-12-03 客卫淋浴缩小：墙砖 40.36768→40.53268㎡。
+  // 2026-12-04 撤销主卫南墙北移：干区 128.344→126.787、湿区 10.080→11.673、贴砖 40.533→40.999㎡。
+  assert.ok(Math.abs(quantities.floor - 126.82293818931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
+  assert.ok(Math.abs(quantities.wet_floor - 11.637781113287833) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
+  // 2026-12-07 补充口径：防溅带 0.69→0.80m，贴砖 49.04108→49.07738㎡。
+  assert.ok(Math.abs(quantities.wall_tile - 49.07737893115543) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
@@ -96,14 +103,14 @@ test('照片级费率卡：compare 期自动 comparable:false（即使每行都�
   assert.ok(card.rows.every((row) => row.quantity > 0), '待报价的行数量必须显形');
 });
 
-test('规格解析：干区木纹砖 75、墙砖 300×600 取 50、湿区 400×400 无行 → 待报价', () => {
+test('规格解析：干区 600×1200 取 55、墙砖 300×600 取 50、湿区 400×400 无行 → 待报价', () => {
   const file = parseMasonryQuotes(readFileSync('config/masonry-labor.yaml', 'utf8'));
   const fallback = masonryQuoteFallback(baseJson.categories);
   const resolved = resolveActiveMasonryRates(file, fallback, masonrySpecSelection(catalog, scheme, floorRoomSplit));
 
-  // 干区当前选型 floor_tile_kt_200x1200_01 = 200×1200 → 卡上「木纹砖200x1200或150x900」行
-  assert.equal(resolved.floor.per_unit, 75);
-  assert.equal(resolved.floor.matchedSpecification, '木纹砖200x1200或150x900');
+  // 干区当前选型 floor_pbr_tile_612 = 600×1200 → 卡上「600x1200」行（current-scheme 2026-11-23 已改默认）
+  assert.equal(resolved.floor.per_unit, 55);
+  assert.equal(resolved.floor.matchedSpecification, '600x1200');
   assert.equal(resolved.floor.source, 'quote');
   // 墙砖当前选型 wall_tile_01 = 300×600 → 卡上「300x600」行
   assert.equal(resolved.wall_tile.per_unit, 50);
@@ -146,16 +153,17 @@ test('报价文件缺失/非法（null）：全行走 base.json 回落，不伪�
   assert.equal(resolved.floor.matchedSpecification, null);
 });
 
-test('computeLabor 按三行计价：干区 75、墙砖 50、湿区待报价', () => {
+test('computeLabor 按三行计价：干区 55、墙砖 50、湿区待报价', () => {
   const realRules = RuleEngine.load('config/design-rules.yaml').getConfig();
   const snapshot = new BudgetCalculator(catalog, realRules).calculate(scheme);
   const masonry = snapshot.categories.find((c) => c.key === 'masonry');
   assert.ok(masonry);
-  // round(75 × 120.8478) + round(50 × 38.627599347086424) = 9064 + 1931（DEC-2026-10-25-R01 重算后量；2026-11-12 PR #225 砖带下调 −52；2026-11-16 量价算法审计 D1 主卧圆角 −0.2146㎡，干区人工 −16；2026-11-17 包管盒面 +2.644㎡，人工 +132）。
-  // 其中客卫开放洗漱区1.125㎡按木纹砖干区人工计价；湿区费率仍待报价。
+  // 人工期望由同一 takeoff 夹具现算：round(55 × dryFloorSqm) + round(50 × totalTileSqm)。
+  // 2026-12-07 补充口径后为 6975 + 2454 = 9429；湿区费率仍待报价。
   // 阶段 5 口径变更：actual = 已取证材料款 + 人工（不含 candidateActual）。
   // 本 fixture 材料款全未取证 → actual 就是纯人工。
-  assert.equal(masonry.actual, 9064 + 1931, '瓦工人工按费率卡解析价逐行计价（R01 重算）');
+  const expectedLabor = Math.round(55 * takeoff.dryFloorSqm) + Math.round(50 * takeoff.totalTileSqm);
+  assert.equal(masonry.actual, expectedLabor, `瓦工人工按费率卡解析价逐行计价（实测 ${masonry.actual}，期望 ${expectedLabor}）`);
   assert.deepEqual(masonry.pendingLabor, [
     { area: 'wet_floor_tile', quantity: takeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
   ], '湿区必须显形为待报价，而不是按 45 元/㎡ 悄悄计入');
@@ -256,10 +264,23 @@ test('包管价：生效卡实算（单管 200 / 双管 300 / 板材 35 / 砂浆
     },
     card,
   );
-  assert.equal(costs.laborCny, 600, '生产 3 条单管 × 200 = 600');
-  assert.equal(costs.boardCny, 93, '板材 round(2.644 × 35) = 93');
-  assert.equal(costs.mortarCny, 60, '砂浆 round(0.2016 × 300) = 60');
-  assert.equal(costs.materialCny, 153, '板材 + 砂浆 = 153');
+  assert.equal(costs.laborCny, 700, '生产 2 条单管 × 200 + 客卫双管 300 = 700');
+  assert.equal(costs.boardCny, 111, '板材 round(3.169 × 35) = 111');
+  assert.equal(costs.mortarCny, 85, '砂浆 round(0.2828 × 300) = 85');
+  assert.equal(costs.materialCny, 196, '板材 + 砂浆 = 196');
+});
+
+test('壁龛价：单层250、双层400，都读卡备注；卡行 price 必须等于备注双层价', () => {
+  const yaml = readFileSync('config/masonry-labor.yaml', 'utf8');
+  const card = activeMasonryCard(parseMasonryQuotes(yaml));
+  assert.deepEqual(nicheCosts({ singleCount: 1, doubleCount: 0 }, card), { laborCny: 250, singleCnyPerNiche: 250, doubleCnyPerNiche: 400 });
+  assert.deepEqual(nicheCosts({ singleCount: 0, doubleCount: 1 }, card), { laborCny: 400, singleCnyPerNiche: 250, doubleCnyPerNiche: 400 });
+  assert.equal(nicheCosts({ singleCount: 1, doubleCount: 1 }, card).laborCny, 650);
+  // 费率卡照片这一行的单价栏是双层价：卡行 price 与备注不一致、或备注缺一个价 → 抛错，不许猜
+  const row = 'label: 壁龛, price: 400, unit: 元/个, note: 单层250元/个，双层400元/个';
+  assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('price: 400', 'price: 380'))))), /≠ 备注双层价/);
+  assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('，双层400元/个', ''))))), /解析不到单层\/双层单价/);
+  assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('unit: 元/个', 'unit: 元/m'))))), /不是「元\/个」/);
 });
 
 test('包管价：卡价变了，读数必须跟——不得是生成器里的手写常量', () => {

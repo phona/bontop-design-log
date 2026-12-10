@@ -4,6 +4,17 @@ import { computeLightState, sunDirection } from '@shared/solar';
 const SUN_RADIUS = 60;
 const DAY_BACKGROUND = new THREE.Color('#1a1a20');
 const NIGHT_BACKGROUND = new THREE.Color('#0a0a18');
+const STATIC_ENV_ALTITUDE = 50;
+const SOLAR_ENV_STEP_DEG = 10;
+const AMBIENT_GAIN = 0.18;
+const FILL_INTENSITY = 0.8;
+const STATIC_SUN_INTENSITY = 3.4;
+const HEMISPHERE_INTENSITY = 0.45;
+const CEILING_BOUNCE_INTENSITY = 0.65;
+const FLOOR_FILL_INTENSITY = 1.2;
+const ENV_WIDTH = 256;
+const ENV_HEIGHT = 128;
+const ENV_INTENSITY = 1.1;
 
 export interface SolarStateInput {
   altitudeDeg: number;
@@ -16,7 +27,12 @@ export class EnvironmentManager {
   private dirLight!: THREE.DirectionalLight;
   private fillLight!: THREE.DirectionalLight;
   private ambientLight!: THREE.AmbientLight;
+  private hemisphereLight!: THREE.HemisphereLight;
+  private ceilingBounceLight!: THREE.DirectionalLight;
+  private floorFillLight!: THREE.DirectionalLight;
   private envMap: THREE.Texture | null = null;
+  private staticEnvMap: THREE.Texture | null = null;
+  private solarEnvMaps = new Map<number, THREE.Texture>();
   private iblEnabled = true;
   private sunlightEnabled = false;
   private interiorOnlyNightPreview = false;
@@ -32,6 +48,7 @@ export class EnvironmentManager {
   }
 
   setup(): void {
+    this.scene.environmentIntensity = ENV_INTENSITY;
     this.setupSkybox();
     this.setupLights();
     this.setupShadows();
@@ -40,44 +57,84 @@ export class EnvironmentManager {
   }
 
   private setupSkybox(): void {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d')!;
-    const gradient = ctx.createLinearGradient(0, 0, 0, 512);
-    gradient.addColorStop(0, '#4a90d9');
-    gradient.addColorStop(0.5, '#c8d8e8');
-    gradient.addColorStop(1, '#888888');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 1, 512);
+    this.staticEnvMap = this.generateEnvironment(STATIC_ENV_ALTITUDE);
+    this.envMap = this.staticEnvMap;
+    this.scene.environment = this.iblEnabled ? this.envMap : null;
+  }
 
-    const texture = new THREE.CanvasTexture(canvas);
+  /**
+   * 等距柱状天空：上半球明亮、下半球暗，PMREM 后给 PBR 材质提供有方向的间接光。
+   * 日照播放只按 10° 高度角换档，避免每帧重建 PMREM。
+   */
+  private generateEnvironment(altitudeDeg: number): THREE.Texture {
+    const data = new Float32Array(ENV_WIDTH * ENV_HEIGHT * 4);
+    const altitude = Math.max(0, Math.min(90, altitudeDeg));
+    const daylight = 0.45 + 0.55 * Math.sin(altitude * Math.PI / 180);
+    for (let y = 0; y < ENV_HEIGHT; y++) {
+      const theta = ((y + 0.5) / ENV_HEIGHT) * Math.PI;
+      const dirY = Math.cos(theta);
+      for (let x = 0; x < ENV_WIDTH; x++) {
+        const offset = (y * ENV_WIDTH + x) * 4;
+        if (dirY >= 0) {
+          const sky = (0.58 + 0.62 * Math.pow(dirY, 0.55)) * daylight;
+          data[offset] = sky * 0.76;
+          data[offset + 1] = sky * 0.9;
+          data[offset + 2] = sky;
+        } else {
+          const ground = (0.08 + 0.10 * Math.pow(-dirY, 0.4)) * daylight;
+          data[offset] = ground * 0.88;
+          data[offset + 1] = ground * 0.97;
+          data[offset + 2] = ground;
+        }
+        data[offset + 3] = 1;
+      }
+    }
+
+    const texture = new THREE.DataTexture(data, ENV_WIDTH, ENV_HEIGHT, THREE.RGBAFormat, THREE.FloatType);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.colorSpace = THREE.LinearSRGBColorSpace;
     texture.needsUpdate = true;
 
-    const tempScene = new THREE.Scene();
-    tempScene.background = texture;
-
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    const envMap = pmrem.fromScene(tempScene, 0, 0.1, 100).texture;
+    const envMap = pmrem.fromEquirectangular(texture).texture;
     pmrem.dispose();
     texture.dispose();
+    return envMap;
+  }
 
-    this.envMap = envMap;
-    this.scene.environment = this.iblEnabled ? envMap : null;
+  private environmentForSolar(altitudeDeg: number): THREE.Texture {
+    const bucket = Math.round(altitudeDeg / SOLAR_ENV_STEP_DEG) * SOLAR_ENV_STEP_DEG;
+    let envMap = this.solarEnvMaps.get(bucket);
+    if (!envMap) {
+      envMap = this.generateEnvironment(bucket);
+      this.solarEnvMaps.set(bucket, envMap);
+    }
+    return envMap;
   }
 
   private setupLights(): void {
-    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.08);
     this.scene.add(this.ambientLight);
 
-    this.dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    this.dirLight.position.set(12, 20, 8);
+    this.hemisphereLight = new THREE.HemisphereLight(0xbcd8ff, 0xb4bcc4, HEMISPHERE_INTENSITY);
+    this.scene.add(this.hemisphereLight);
+
+    this.dirLight = new THREE.DirectionalLight(0xffffff, STATIC_SUN_INTENSITY);
+    this.dirLight.position.set(12, 20, -8);
     this.dirLight.castShadow = true;
     this.scene.add(this.dirLight);
 
-    this.fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
-    this.fillLight.position.set(-10, 8, -10);
+    this.fillLight = new THREE.DirectionalLight(0xe6eeff, FILL_INTENSITY);
+    this.fillLight.position.set(0, 6, 12);
     this.scene.add(this.fillLight);
+
+    this.ceilingBounceLight = new THREE.DirectionalLight(0xdce6ff, CEILING_BOUNCE_INTENSITY);
+    this.ceilingBounceLight.position.set(0, -10, 0);
+    this.scene.add(this.ceilingBounceLight);
+
+    this.floorFillLight = new THREE.DirectionalLight(0xe6eeff, FLOOR_FILL_INTENSITY);
+    this.floorFillLight.position.set(0, 20, 0);
+    this.scene.add(this.floorFillLight);
   }
 
   private setupShadows(): void {
@@ -134,10 +191,14 @@ export class EnvironmentManager {
     if (light.isNight) {
       this.applyNightOnlyState();
     } else {
-      this.ambientLight.intensity = light.ambientIntensity;
+      this.ambientLight.intensity = light.ambientIntensity * AMBIENT_GAIN;
+      this.hemisphereLight.intensity = HEMISPHERE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.floorFillLight.intensity = FLOOR_FILL_INTENSITY * Math.min(1, light.sunIntensity);
+      this.envMap = this.environmentForSolar(this.lastState.altitudeDeg);
       this.scene.environment = this.iblEnabled ? this.envMap : null;
-      this.fillLight.color.setHex(0xffffff);
-      this.fillLight.intensity = 0.3;
+      this.fillLight.color.setHex(0xe6eeff);
+      this.fillLight.intensity = FILL_INTENSITY;
       this.ambientLight.color.setHex(0xffffff);
     }
     this.scene.background = light.isNight ? NIGHT_BACKGROUND : DAY_BACKGROUND;
@@ -158,6 +219,9 @@ export class EnvironmentManager {
     this.dirLight.visible = false;
     this.dirLight.intensity = 0;
     this.ambientLight.intensity = 0;
+    this.hemisphereLight.intensity = 0;
+    this.ceilingBounceLight.intensity = 0;
+    this.floorFillLight.intensity = 0;
     this.ambientLight.color.setHex(0x9aa6cf);
     this.fillLight.color.setHex(0x7f8ab0);
     this.fillLight.intensity = 0;
@@ -167,13 +231,18 @@ export class EnvironmentManager {
 
   private applyStaticPreset(): void {
     this.dirLight.visible = true;
-    this.dirLight.intensity = 0.9;
+    this.dirLight.intensity = STATIC_SUN_INTENSITY;
     this.dirLight.color.setHex(0xffffff);
-    this.dirLight.position.set(12, 20, 8);
-    this.ambientLight.intensity = 0.55;
+    this.dirLight.position.set(12, 20, -8);
+    this.ambientLight.intensity = 0.08;
+    this.hemisphereLight.intensity = HEMISPHERE_INTENSITY;
+    this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY;
+    this.floorFillLight.intensity = FLOOR_FILL_INTENSITY;
     this.ambientLight.color.setHex(0xffffff);
-    this.fillLight.color.setHex(0xffffff);
-    this.fillLight.intensity = 0.3;
+    this.fillLight.color.setHex(0xe6eeff);
+    this.fillLight.intensity = FILL_INTENSITY;
+    if (!this.staticEnvMap) this.staticEnvMap = this.generateEnvironment(STATIC_ENV_ALTITUDE);
+    this.envMap = this.staticEnvMap;
     this.scene.environment = this.iblEnabled ? this.envMap : null;
     this.scene.background = DAY_BACKGROUND;
   }
@@ -186,5 +255,17 @@ export class EnvironmentManager {
 
   getLightingState(): { altitudeDeg: number; azimuthDeg: number; isNight: boolean; iblEnabled: boolean } {
     return { ...this.lastState, iblEnabled: this.iblEnabled };
+  }
+
+  dispose(): void {
+    this.scene.environment = null;
+    const maps = new Set<THREE.Texture>();
+    if (this.staticEnvMap) maps.add(this.staticEnvMap);
+    if (this.envMap) maps.add(this.envMap);
+    for (const envMap of this.solarEnvMaps.values()) maps.add(envMap);
+    for (const envMap of maps) envMap.dispose();
+    this.solarEnvMaps.clear();
+    this.staticEnvMap = null;
+    this.envMap = null;
   }
 }

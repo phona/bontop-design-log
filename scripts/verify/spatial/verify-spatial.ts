@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import * as THREE from 'three';
 import type { resolveLayout } from '../../../server/layout-resolver.js';
 import type { parseCeilingZones } from '../../../shared/project-render-facts-schema.js';
@@ -13,6 +14,7 @@ import {
   validateOverlayJunctionSpecs,
   validateRelationshipSpecs,
   validateRuntimeAuthority,
+  validateShowerNicheRelations,
   validateWallLampMount,
   validateWallTopology,
   type Aabb3,
@@ -38,7 +40,7 @@ import {
   type SpatialConfig,
 } from '../../../shared/penetration/scene.js';
 import { validateWallSuppressions } from '../../../shared/suppression.js';
-import { buildRenderLightingFixtureHeights, CEILING_MOUNTED_LIGHT_TYPES, ceilingMountGapTolerance, isLightingFixtureType, selectCeilingHost } from '../../../shared/lighting-fixtures.js';
+import { buildRenderLightingFixtureHeights, CEILING_MOUNTED_LIGHT_TYPES, ceilingMountGapTolerance, isLightingFixtureType, selectCeilingHost, type BaySillHostSurface } from '../../../shared/lighting-fixtures.js';
 import { declaredDims, profileFor } from '../../../shared/penetration/clearance.js';
 import { loadAntiPenetrationConfig, relationshipSpecsFromWaivers } from '../../../shared/penetration/registry.js';
 import { furnitureHostIndex, resolveFurniturePlacement, type PlacementAnchors } from '../../../shared/furniture-placement.js';
@@ -48,6 +50,9 @@ import type { PointWallElementInput } from '../../../shared/point-placement.js';
 import { mepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { parseMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { furnitureObjectId } from '../../../shared/furniture-object-id.js';
+import { buildBaySillGeometry } from '../../../shared/render/BaySillGeometry.js';
+import { pointInFootprint } from '../../../shared/mep-hvac-lint.js';
+import { finishedDoorOpenings } from '../../../shared/door-swing.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
@@ -93,7 +98,19 @@ function expectedWallSideForRoom(wall: ResolvedWall, room: ResolvedRoom | undefi
   return room.x < midpoint.x ? 'west' : 'east';
 }
 
-function validateLighting(
+function bayMountHosts(elements: SceneElement[], rooms: ResolvedRoom[]): Map<string, { sill: number; outline: Array<{ x: number; z: number }> }> {
+  const hosts = new Map<string, { sill: number; outline: Array<{ x: number; z: number }> }>();
+  for (const element of elements) {
+    if (element.type !== 'bay_sill' || !element.wallRefs) continue;
+    hosts.set(element.id, {
+      sill: element.sill,
+      outline: buildBaySillGeometry(element.wallRefs, rooms, element.depth, element.front_path).outline,
+    });
+  }
+  return hosts;
+}
+
+export function validateLighting(
   electrical: ElectricalPoint[],
   walls: ResolvedWall[],
   suppressed: Set<string>,
@@ -102,6 +119,8 @@ function validateLighting(
   hostOverrides: SpatialConfig['lighting_host_overrides'] = [],
   renderOverrides: RenderLightingOverride[],
   runtimeFixtures?: Map<string, THREE.Group>,
+  bayHosts: Map<string, { sill: number; outline: Array<{ x: number; z: number }> }> = new Map(),
+  baySills: readonly BaySillHostSurface[] = [],
 ): SpatialIssue[] {
   const issues: SpatialIssue[] = [];
   const source = 'config/electrical.yaml';
@@ -150,7 +169,8 @@ function validateLighting(
       const dx = wall.x2 - wall.x1; const dz = wall.z2 - wall.z1; const lenSq = dx * dx + dz * dz;
       const px = point.x; const pz = point.z;
       const t = lenSq > 0 ? Math.max(0, Math.min(1, ((px - wall.x1) * dx + (pz - wall.z1) * dz) / lenSq)) : 0;
-      for (const opening of wall.openings ?? []) {
+      // 墙灯不得落在完成状态洞口内；成品门按门框外沿切口，窗/垭口等保持原声明。
+      for (const opening of finishedDoorOpenings(wall)) {
         const ot = lenSq > 0 ? ((opening.x - wall.x1) * dx + (opening.z - wall.z1) * dz) / lenSq : -Infinity;
         const along = Math.sqrt(lenSq) * ot;
         if (Math.abs(along - Math.sqrt(lenSq) * t) <= opening.width / 2 + 0.05 && (point.height ?? point.mount_height ?? 1.35) < (opening.sill ?? 0) + opening.height) {
@@ -163,13 +183,29 @@ function validateLighting(
         issues.push({ level: 'error', code: 'lighting_room_unknown', entity: point.id, source, message: `lighting point ${point.id} references unknown room ${point.room}`, evidence: { room: point.room } });
         continue;
       }
+      const bayMount = point.bay_mount ? bayHosts.get(point.bay_mount.bay_id) : undefined;
+      if (point.bay_mount && !bayMount) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_host_unknown', entity: point.id, source, message: `lighting point ${point.id} references unknown bay_sill ${point.bay_mount.bay_id}`, evidence: { bay_id: point.bay_mount.bay_id } });
+        continue;
+      }
+      if (point.bay_mount && (point.x === undefined || point.z === undefined)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_coordinate_missing', entity: point.id, source, message: `bay-mounted lighting point ${point.id} must declare absolute x/z`, evidence: { bay_id: point.bay_mount.bay_id } });
+        continue;
+      }
+      if (point.bay_mount && bayMount && point.x !== undefined && point.z !== undefined && !pointInFootprint({ x: point.x, z: point.z }, bayMount.outline)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_outside', entity: point.id, source, message: `bay-mounted lighting point ${point.id} lies outside ${point.bay_mount.bay_id} footprint`, evidence: { bay_id: point.bay_mount.bay_id, x: point.x, z: point.z } });
+      }
+      if (point.bay_mount && bayMount && (point.height === undefined || Math.abs(point.height - bayMount.sill) > 0.005)) {
+        issues.push({ level: 'error', code: 'lighting_bay_mount_height_mismatch', entity: point.id, source, message: `bay-mounted lighting point ${point.id} height must equal ${point.bay_mount.bay_id} underside ${bayMount.sill.toFixed(3)}m`, evidence: { bay_id: point.bay_mount.bay_id, height: point.height, expected: bayMount.sill } });
+      }
       // 顶装灯的宿主判定用平面坐标（x/z）：灯具平面口径本期不迁 along（issue #98 S1 只迁
       // 电气/给排水点位解算），缺坐标即显形跳过宿主判定，由 runtime/高度检查继续说话。
+      // 上飘窗底板参选宿主（2026-12-05）：飘窗底开孔嵌入的筒灯贴的是结构底面，不是吊顶分区。
       const ceilingHost = point.x !== undefined && point.z !== undefined
-        ? selectCeilingHost({ x: point.x, z: point.z }, ceilingZones, rooms)
+        ? selectCeilingHost({ x: point.x, z: point.z }, ceilingZones, rooms, baySills)
         : undefined;
       const anchorY = heights.get(point.id) ?? point.height ?? room.height;
-      const hostSurfaceY = ceilingHost?.surfaceY ?? room.height;
+      const hostSurfaceY = bayMount?.sill ?? ceilingHost?.surfaceY ?? room.height;
       if (runtime) {
         const runtimeBox = objectBox(runtime);
         if (runtimeBox && (runtimeBox.minY < -0.02 || runtimeBox.maxY > room.height + 0.02)) {
@@ -186,7 +222,7 @@ function validateLighting(
               source,
               message: `ceiling fixture ${point.id} is ${gap.toFixed(3)}m below its host ceiling surface`,
               evidence: {
-                host_zone: ceilingHost?.zone.id,
+                host_zone: point.bay_mount ? `bay:${point.bay_mount.bay_id}` : ceilingHost?.zone.id,
                 host_surface_y: hostSurfaceY,
                 fixture_top_y: runtimeBox.maxY,
                 gap_m: gap,
@@ -198,7 +234,7 @@ function validateLighting(
       }
       if (anchorY > room.height + 0.02 || anchorY < 0) {
         issues.push({ level: 'error', code: 'lighting_ceiling_host_invalid', entity: point.id, source, message: `ceiling fixture ${point.id} anchorY=${anchorY.toFixed(3)} is outside room vertical range`, evidence: { room: room.id, anchor_y: anchorY, ceiling_height: room.height } });
-      } else if (ceilingHost && anchorY > hostSurfaceY + 0.10) {
+      } else if (!point.bay_mount && ceilingHost && anchorY > hostSurfaceY + 0.10) {
         issues.push({ level: 'warning', code: 'lighting_ceiling_host_clearance', entity: point.id, source, message: `ceiling fixture ${point.id} is below the declared ceiling zone bottom by ${(anchorY - hostSurfaceY).toFixed(3)}m`, evidence: { zone: ceilingHost.zone.id, anchor_y: anchorY, zone_bottom: hostSurfaceY } });
       }
     }
@@ -251,27 +287,31 @@ function validateFurnitureFaceMounts(electrical: ElectricalPoint[], furnishings:
   for (const point of electrical) {
     const anchor = point.mountAnchor;
     if (!anchor) continue;
-    if (point.type !== 'night_light') {
-      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light, got ${point.type}`, evidence: { anchor } });
+    // 2026-11-28：furniture-face mount 不再只限 night_light——night_living_mid 由起夜灯改普通插座
+    // （用户裁定），仍吸附半高柜东脸；插座/usb 与夜灯同为可装于家具面的点位类型，挂载解算本身
+    // 与类型无关（resolvePointPlacementInWalls 只读 mount），故放行 socket/usb；floor_socket 为
+    // 地面绝对点位，不走挂载，不在允许集内。
+    if (point.type !== 'night_light' && point.type !== 'socket' && point.type !== 'usb') {
+      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light/socket/usb, got ${point.type}`, evidence: { anchor } });
       continue;
     }
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, undefined, mountHosts);
     if (!placement || placement.kind !== 'mount') {
-      issues.push({ level: 'error', code: 'furniture_face_mount_unresolvable', entity: point.id, source, message: `night light ${point.id} mount resolution failed: ${diagnostic ?? 'resolver returned nothing'}`, evidence: { furniture_id: anchor.furnitureId, face: anchor.face } });
+      issues.push({ level: 'error', code: 'furniture_face_mount_unresolvable', entity: point.id, source, message: `${point.type} ${point.id} mount resolution failed: ${diagnostic ?? 'resolver returned nothing'}`, evidence: { furniture_id: anchor.furnitureId, face: anchor.face } });
       continue;
     }
     if (point.x !== undefined && point.z !== undefined) {
       const drift = Math.hypot(placement.x - point.x, placement.z - point.z);
       if (drift > 0.005) {
-        issues.push({ level: 'error', code: 'furniture_face_mount_outside_face', entity: point.id, source, message: `night light ${point.id} resolved mount position (${placement.x.toFixed(4)}, ${placement.z.toFixed(4)}) diverges from declared x/z (${point.x}, ${point.z}) by ${(drift * 1000).toFixed(1)}mm (>5mm migration assertion)`, evidence: { resolved: { x: placement.x, z: placement.z }, declared: { x: point.x, z: point.z }, furniture_id: anchor.furnitureId, face: anchor.face } });
+        issues.push({ level: 'error', code: 'furniture_face_mount_outside_face', entity: point.id, source, message: `${point.type} ${point.id} resolved mount position (${placement.x.toFixed(4)}, ${placement.z.toFixed(4)}) diverges from declared x/z (${point.x}, ${point.z}) by ${(drift * 1000).toFixed(1)}mm (>5mm migration assertion)`, evidence: { resolved: { x: placement.x, z: placement.z }, declared: { x: point.x, z: point.z }, furniture_id: anchor.furnitureId, face: anchor.face } });
       }
     }
     if (anchor.surfaceGap !== undefined && (anchor.surfaceGap < 0 || anchor.surfaceGap > 0.02)) {
-      issues.push({ level: 'error', code: 'furniture_face_mount_gap_invalid', entity: point.id, source, message: `night light ${point.id} surface_gap must be between 0 and 0.02m`, evidence: { surface_gap: anchor.surfaceGap, furniture_id: anchor.furnitureId } });
+      issues.push({ level: 'error', code: 'furniture_face_mount_gap_invalid', entity: point.id, source, message: `${point.type} ${point.id} surface_gap must be between 0 and 0.02m`, evidence: { surface_gap: anchor.surfaceGap, furniture_id: anchor.furnitureId } });
     }
     const host = placed.get(anchor.furnitureId);
     if (host && host.room !== point.room) {
-      issues.push({ level: 'warning', code: 'furniture_face_mount_room_mismatch', entity: point.id, source, message: `night light ${point.id} is assigned to ${point.room} but its furniture host is in ${host.room}`, evidence: { furniture_id: anchor.furnitureId, point_room: point.room, host_room: host.room } });
+      issues.push({ level: 'warning', code: 'furniture_face_mount_room_mismatch', entity: point.id, source, message: `${point.type} ${point.id} is assigned to ${point.room} but its furniture host is in ${host.room}`, evidence: { furniture_id: anchor.furnitureId, point_room: point.room, host_room: host.room } });
     }
   }
   return issues;
@@ -372,7 +412,14 @@ function main(): void {
   // 就假装没有合法重叠（那会把 13 处叠放/咬合全数误报成穿模）。
   const antiConfig = loadAntiPenetrationConfig();
   const { layout, elements, config, house, suppressIds, structuralPaths, layoutWarnings } = inputs;
+  const bayHosts = bayMountHosts(elements, layout.rooms);
   const issues: SpatialIssue[] = [];
+  // 上飘窗底板宿主面：轮廓与 3D / MEP 飘窗碰撞体同一份解算（buildBaySillGeometry）；
+  // points-only 的飘窗没有 wallRefs，不出轮廓、不参选（与 SceneBuilder 的 unsupported 同口径）。
+  const baySills: BaySillHostSurface[] = elements.flatMap((element) => {
+    if (element.type !== 'bay_sill' || !element.wallRefs?.length) return [];
+    return [{ id: element.id, sill: element.sill, outline: buildBaySillGeometry(element.wallRefs, layout.rooms, element.depth, element.front_path).outline }];
+  });
 
   issues.push(...validateWallTopology(resolvedWallSegments(layout), { junctions: config.junctions, allowedCollinearOverlaps: config.allowed_collinear_overlaps, source: 'config/layout/model-geometry.yaml' }));
   // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原 overlay_replacements 镜像表 +
@@ -382,15 +429,23 @@ function main(): void {
   issues.push(...validateGlassSegments(structuralPaths));
   issues.push(...validateOverlayJunctionSpecs(config.allowed_overlay_wall_junctions ?? [], structuralPaths, resolvedWallSegments(layout)));
   issues.push(...validateGlassAgainstWalls(structuralPaths, resolvedWallSegments(layout), suppressIds, 'config/layout/model-geometry.yaml + config/model/envelope/{openings,floor-zones,finish-defaults}.yaml', config.allowed_overlay_wall_junctions));
+  // 花洒/壁龛/门线是跨对象关系：schema + resolver 守沿墙恒等式，这里只守净空、F3/F4 与 F5。
+  const { pointWalls } = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: {} });
+  issues.push(...validateShowerNicheRelations({
+    elements,
+    plumbing: inputs.plumbing,
+    walls: pointWalls,
+    tileBands: layout.walls.flatMap((wall) => (wall.finish?.tile_bands ?? []).map((band) => ({ ...band, wall: wall.id }))),
+  }));
 
   let scene: ReturnType<typeof buildRuntimeScene>;
   try {
     scene = buildRuntimeScene(inputs);
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, scene.index.lightingFixtures, bayHosts, baySills));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push(...validateScene(inputs, scene, antiConfig));
   } catch (error) {
-    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides));
+    issues.push(...validateLighting(inputs.electrical, layout.walls, new Set(suppressIds), inputs.ceiling, layout.rooms, config.lighting_host_overrides, inputs.renderOverrides, undefined, bayHosts, baySills));
     issues.push(...validateFurnitureFaceMounts(inputs.electrical, house.furnishings ?? {}, layout.walls));
     issues.push({ level: 'error', code: 'scene_build_failed', entity: 'HOUSE_EXPORT', source: 'shared/render/SceneBuilder.ts', message: error instanceof Error ? error.message : String(error), evidence: {} });
   }
@@ -415,4 +470,5 @@ function main(): void {
   if (report.errors.length > 0) process.exitCode = 1;
 }
 
-main();
+const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isMain) main();

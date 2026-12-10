@@ -12,7 +12,7 @@ test('shared infrastructure builder preserves metadata and projects wall-side fi
       { id: 'panel', room: 'room', type: 'strong_panel', x: 2, z: 1, along: 2, wall: 'wall', wallSide: 'west', mount_height: 1.5, body_height: 0.4, width: 0.4, depth: 0.2, status: 'measured', position_status: 'inferred' },
     ],
     plumbing: [{ id: 'drain', room: 'room', type: 'drain', x: 1, z: 1, height: 0.1, absolute: true }],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
 
   assert.equal(result.objects.length, 3);
@@ -44,7 +44,7 @@ test('shared infrastructure builder fails closed on unresolvable wall points', (
       { id: 'beyond', room: 'room', type: 'socket', x: 2, z: 1, along: 9, height: 0.4, wall: 'wall', wallSide: 'west' },
     ],
     plumbing: [],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
   assert.equal(built.electrical.length, 0);
   assert.equal(built.placementDiagnostics.length, 3);
@@ -56,7 +56,7 @@ test('shared infrastructure builder fails closed on unresolvable wall points', (
   const dangling = buildInfrastructure({
     electrical: [{ id: 'dangling-wall', room: 'room', type: 'socket', x: 1, z: 2, along: 1, height: 0.4, wall: 'missing', wallSide: 'west' }],
     plumbing: [],
-    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline' }]]),
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
   });
   assert.equal(dangling.electrical.length, 0);
   assert.match(dangling.placementDiagnostics[0], /dangling-wall.*宿主墙 "missing" 不在墙段索引里/);
@@ -133,4 +133,90 @@ test('shared infrastructure builder fails closed when anchor points have no moun
     }),
     /anchor 定位要求调用方提供家具宿主索引/,
   );
+});
+
+test('water_supply builds a hidden neutral valve-anchor marker instead of a physical meter box', () => {
+  const built = buildInfrastructure({
+    electrical: [],
+    plumbing: [{
+      id: 'water_entry',
+      room: 'kitchen',
+      type: 'water_supply',
+      absolute: true,
+      x: 7.65,
+      z: 0.45,
+      height: 0.18,
+      status: 'inferred',
+      construction_status: 'pending',
+      not_for_construction: true,
+    }],
+  });
+
+  assert.deepEqual(built.placementDiagnostics, []);
+  assert.equal(built.plumbing.length, 1);
+  const marker = built.plumbing[0];
+  assert.deepEqual(marker.position.toArray(), [7.65, 0.18, 0.45]);
+  assert.equal(marker.visible, false);
+  assert.equal(marker.userData.fixtureType, 'water_supply');
+  assert.equal(marker.userData.label, '入户阀件锚点');
+  assert.equal(marker.userData.inspectionLayer, 'water-entry');
+  assert.equal(marker.userData.inspectionVisibleOnly, true);
+  assert.deepEqual(marker.userData.dimensions, { width: 0.40, height: 0.50, depth: 0.18 });
+  assert.equal(marker.children.length, 1, '不得再画水表箱门、表体等确定性设备零件');
+
+  const wire = marker.children[0] as THREE.Mesh;
+  const material = wire.material as THREE.MeshStandardMaterial;
+  assert.equal(wire.userData.part, 'water-entry-valve-anchor');
+  assert.equal(wire.visible, false);
+  assert.equal(wire.userData.inspectionLayer, 'water-entry');
+  assert.equal(wire.userData.inspectionVisibleOnly, true);
+  assert.equal(material.wireframe, true);
+  assert.equal(material.color.getHexString(), '8a9298');
+  const size = new THREE.Box3().setFromObject(wire).getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.x - 0.40) < 1e-7);
+  assert.ok(Math.abs(size.y - 0.50) < 1e-7);
+  assert.ok(Math.abs(size.z - 0.18) < 1e-7);
+});
+
+test('pump_reserve builds a hidden neutral wireframe envelope anchored to its cabinet', () => {
+  const mountHosts = new Map([
+    ['kitchen.cabinet_run_north_west', { id: 'kitchen.cabinet_run_north_west', x: 8.0605, z: -0.865, rotation: 0, width: 1.28, depth: 0.60 }],
+  ]);
+  const built = buildInfrastructure({
+    electrical: [],
+    plumbing: [{
+      id: 'pump_booster_reserve',
+      room: 'kitchen',
+      type: 'pump_reserve',
+      height: 0.18,
+      anchor: { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: 0.2395, z: 0 } },
+    }],
+    mountHosts,
+  });
+
+  assert.deepEqual(built.placementDiagnostics, []);
+  assert.equal(built.plumbing.length, 1);
+  const marker = built.plumbing[0];
+  assert.ok(Math.abs(marker.position.x - 8.30) < 1e-9);
+  assert.ok(Math.abs(marker.position.y - 0.18) < 1e-9);
+  assert.ok(Math.abs(marker.position.z + 0.865) < 1e-9);
+  assert.equal(marker.visible, false);
+  assert.equal(marker.userData.fixtureType, 'pump_reserve');
+  assert.equal(marker.userData.reserve_only, true);
+  assert.equal(marker.userData.inspectionLayer, 'pump-reserve');
+  assert.equal(marker.userData.inspectionVisibleOnly, true);
+  assert.deepEqual(marker.userData.dimensions, { width: 0.30, height: 0.20, depth: 0.25 });
+
+  const wire = marker.children[0] as THREE.Mesh;
+  const material = wire.material as THREE.MeshStandardMaterial;
+  assert.equal(wire.visible, false);
+  assert.equal(wire.userData.inspectionLayer, 'pump-reserve');
+  assert.equal(wire.userData.inspectionVisibleOnly, true);
+  assert.equal(material.wireframe, true);
+  assert.equal(material.color.getHexString(), '8a9298');
+  const box = new THREE.Box3().setFromObject(wire);
+  const size = box.getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.x - 0.30) < 1e-7);
+  assert.ok(Math.abs(size.y - 0.20) < 1e-7);
+  assert.ok(Math.abs(size.z - 0.25) < 1e-7);
 });

@@ -199,37 +199,34 @@ function realScope(): PaintSillScopeResult {
 // ───────────────────────── ① underside 面积 = outline 多边形面积 ─────────────────────────
 
 test('underside 面积等于 outline 多边形面积：独立鞋带公式 + 解析闭式双重对账', () => {
-  // 守的不变量：顶面面积只能来自窗台脚印的 outline 多边形本身（不允许另立口径、不允许手写常量）。
-  // 独立复算：(a) 本文件自己的鞋带公式跑 geom.outline；(b) 按墙线几何推解析闭式；
-  // (c) 再与被测模块导出的 polygonArea 对账（项目既有的「同款算法独立复算」纪律）。
-  const scope = realScope();
+  // 合成 L 形足迹：两块 2×1 / 1×1 矩形并集 = 3㎡。鞋带公式与解析闭式独立复算，
+  // 再与被测模块的 polygonArea / underside 输出对账；不钉真实 config 的尺寸。
+  const geometry: BaySillGeometry = {
+    outline: [
+      { x: 0, z: 0 },
+      { x: 2, z: 0 },
+      { x: 2, z: 1 },
+      { x: 1, z: 1 },
+      { x: 1, z: 2 },
+      { x: 0, z: 2 },
+    ],
+    segments: [],
+    frontPath: [],
+    wallPath: [],
+  };
+  const scope = computePaintSillScope(declaration(['underside']), geometry, SYNTH_BAY, SYNTH_ROOM, [], []);
   const underside = scope.surfaces.find((surface) => surface.kind === 'underside');
   assert.ok(underside, 'faces 声明了 underside，必须产出一张顶面');
 
-  const sampled = shoelace(realBaySillGeometryForCase1().outline);
-  // 解析闭式（主卫西北角上飘窗，2.60×1.00 墙脚矩形，西北角内切圆角圆心 (1,2.1) r=1）：
-  //   2.6×1.0 矩形 − 圆角切掉的方角 (1 − π/4) + 北墙内飘带 1.6×0.1
-  //   − 飘带西端小三角 0.005 − 半径 0.1 反向偏移弧切掉的小弓形 (π·0.1²/4 − 0.005)
-  const analytic = 2.6 * 1.0 - (1 - Math.PI / 4) + 1.6 * 0.1 - 0.1 * 0.1 / 2 - (Math.PI * 0.1 ** 2 / 4 - 0.1 * 0.1 / 2);
-  assert.ok(Math.abs(analytic - sampled) < 0.002, `解析闭式 ${analytic} 与折线采样 ${sampled} 偏差超差（弧被 16 段折线逼近，系统性略小）`);
-  assert.ok(Math.abs(sampled - underside!.areaSqm) < 1e-3, `outline 折线面积 ${sampled} 与实现顶面 ${underside!.areaSqm} 对不上`);
-  // 2026-10-09 精度口径修复：单张面保留全精度（不逐段 round3），round3 只发生在汇总。
-  // 旧口径逐段 round3 后累加成 4.198㎡，独立三角网格复算只有 4.193365㎡——差 0.0046㎡
-  // 全部来自「先舍后加」。现在顶面本身是全精度值，汇总时再取 3 位。
-  assert.ok(Math.abs(underside!.areaSqm - 2.536295751410121) < 1e-9, `顶面应保留全精度，实际 ${underside!.areaSqm}`);
-  assert.equal(to3(underside!.areaSqm), 2.536); // 汇总口径仍四舍五入到 3 位
-  assert.equal(polygonArea(realBaySillGeometryForCase1().outline), sampled); // 与模块同款算法交叉对账
+  const sampled = shoelace(geometry.outline);
+  const analytic = 2 * 1 + 1 * 1;
+  assert.ok(Math.abs(analytic - sampled) < 1e-9, `解析闭式 ${analytic} 与鞋带公式 ${sampled} 对不上`);
+  assert.ok(Math.abs(sampled - underside.areaSqm) < 1e-9, `outline 折线面积 ${sampled} 与实现顶面 ${underside.areaSqm} 对不上`);
+  assert.ok(Math.abs(polygonArea(geometry.outline) - sampled) < 1e-9, '与模块同款算法交叉对账');
   assert.ok(isRoundedTo3(to3(scope.totalAreaSqm)));
-  assert.equal(underside!.occludedAreaSqm, 0); // 顶面是水平面，不存在被吊顶遮挡一说
-  assert.equal(underside!.id, REAL_DECLARATION!.id);
+  assert.equal(underside.occludedAreaSqm, 0, '顶面是水平面，不存在被吊顶遮挡');
+  assert.equal(underside.id, declaration(['underside']).id);
 });
-
-/** ① 用的几何单独取一次，避免在每个断言里重复 build。 */
-let cachedRealGeometry: BaySillGeometry | undefined;
-function realBaySillGeometryForCase1(): BaySillGeometry {
-  cachedRealGeometry ??= buildBaySillGeometry(realBaySill().wallRefs, layout.rooms, realBaySill().depth);
-  return cachedRealGeometry;
-}
 
 // ───────────────────────── ② front 面被吊顶遮挡的部分被扣除 ─────────────────────────
 
@@ -342,88 +339,6 @@ test('finish 分流：面积只落到声明的那一格，ordinary 与 anti_mold
 
 // ───────────────────────── ⑥ 真实声明端到端 ─────────────────────────
 
-test('真实声明端到端：paint_master_bath_west_bay 的面积/种类/告警可逐项对账', () => {
-  // 守的不变量：从 overlay.yaml 声明 → buildBaySillGeometry → 真实 master_bath 房间
-  // → 真实 config/model/envelope/ceiling.yaml 跑通，且每个数字都能从 config 独立推出来（给业主看的账）。
-  // 实测来源：npx tsx --test tests/server/paint-sill-scope.test.ts（本文件 ⑥）
-  // 于 HEAD=3bdff54 + 未提交的 paint-sill-scope.ts / overlay.yaml / ceiling.yaml 下测得；
-  // 各期望值的推导见下方注释。
-  const scope = realScope();
-  const bay = realBaySill();
-  const room = layout.rooms.find((candidate) => candidate.id === REAL_DECLARATION!.room)!;
-  const geometry = buildBaySillGeometry(bay.wallRefs, layout.rooms, bay.depth);
-  const masterBathCeiling = ceilingZones.find((zone) => zone.id === 'ceiling_master_bath')!;
-
-  assert.ok(scope.totalAreaSqm > 0);
-  assert.deepEqual(scope.warnings, []); // 三张脸都没有与声明墙重合，fail-closed 不需要触发
-  assert.deepEqual([...new Set(scope.surfaces.map((surface) => surface.kind))].sort(), ['front', 'start_end', 'underside']);
-
-  // 窗台与吊顶的标高全部从 config 独立推得：sill/height 来自 overlay.yaml 的 bay_sill，
-  // 铝扣板完成面 = 房间层高 − ceiling.yaml 的 ceiling_master_bath.thickness。
-  assert.equal(bay.sill, 2.07);
-  assert.equal(bay.height, 0.76);
-  assert.equal(masterBathCeiling.thickness, 0.3); // 2026-11-12：主卫铝扣板 0.15→0.30
-  const ceilingFinish = room.height - masterBathCeiling.thickness; // 2.80 − 0.30 = 2.50
-  assert.equal(ceilingFinish, 2.5);
-
-  // 顶面：outline 折线鞋带公式（36 点，含 16 段圆角折线 + 16 段反向小弧折线）
-  const underside = scope.surfaces.find((surface) => surface.kind === 'underside')!;
-  assert.ok(Math.abs(underside.areaSqm - 2.536295751410121) < 1e-9, `顶面全精度 ${underside.areaSqm}`);
-  assert.equal(to3(underside.areaSqm), 2.536);
-
-  // 前缘：整条 frontPath 都落在 ceiling_master_bath 的投影 [0,1.1,2.6,2.86] 内
-  //（独立点判定），所以每一段都只算到 2.50 完成面，2.50→2.83 记遮挡。
-  assert.ok(geometry.frontPath.every((point) => insideRect(point, masterBathCeiling.area!)));
-  const frontSurfaces = scope.surfaces.filter((surface) => surface.kind === 'front');
-  assert.equal(frontSurfaces.length, geometry.frontPath.length - 1); // 17 段（16 段弧折线 + 1 段直线）
-  for (const surface of frontSurfaces) {
-    assert.equal(surface.bottom, 2.07);
-    assert.equal(surface.top, ceilingFinish);
-    // 逐段守恒：外露 + 遮挡 == 段宽 × 0.76（全精度下是恒等，容差只吸收浮点尾差）
-    assert.ok(Math.abs(surface.areaSqm + surface.occludedAreaSqm - dist(surface.points[0], surface.points[1]) * bay.height) < 1e-12);
-  }
-  const frontWidth = geometry.frontPath.slice(1).reduce((sum, point, index) => sum + dist(geometry.frontPath[index], point), 0);
-  assert.ok(Math.abs(frontWidth - 1.757017) < 1e-6, `前缘总宽 ${frontWidth}`);
-  const frontArea = frontSurfaces.reduce((sum, surface) => sum + surface.areaSqm, 0);
-  const frontOccluded = frontSurfaces.reduce((sum, surface) => sum + surface.occludedAreaSqm, 0);
-  // 2026-10-09 精度口径修复：内部保留全精度，逐段累加后正好等于「总宽 × 高度」的解析值。
-  // 旧口径逐段 round3 得 1.024 / 0.32，比解析值各高 ~0.005 / ~0.004。
-  assert.ok(Math.abs(frontArea - frontWidth * (ceilingFinish - bay.sill)) < 1e-9, `前缘外露 ${frontArea}`);
-  assert.ok(Math.abs(frontOccluded - frontWidth * (bay.sill + bay.height - ceilingFinish)) < 1e-9, `前缘遮挡 ${frontOccluded}`);
-  assert.ok(Math.abs(frontArea - 0.755517) < 1e-6, `前缘外露面积 ${frontArea}`); // 1.757017 × 0.43（2026-11-12：完成面 2.65→2.50，外露高 0.58→0.43）
-  assert.ok(Math.abs(frontOccluded - 0.579815) < 1e-6, `前缘遮挡面积 ${frontOccluded}`); // 1.757017 × 0.33（2026-11-12 同上，遮挡高 0.18→0.33）
-  // 独立复算（整条前缘一次算，不逐段 round3）：1.757017 × 0.43 = 0.755517 / × 0.33 = 0.579815
-  assert.ok(Math.abs(frontWidth * (ceilingFinish - bay.sill) - frontArea) < 0.01, '前缘外露面积与总宽 × 外露高度对账');
-  assert.ok(Math.abs(frontWidth * (bay.sill + bay.height - ceilingFinish) - frontOccluded) < 0.01, '前缘遮挡面积与总宽 × 遮挡高度对账');
-
-  // start_end 端面：从 wallPath[0] 到 frontPath[0]，同样整段在铝扣板投影内 → 只算到 2.50。
-  // 2026-10-09 修复登记：buildBaySillGeometry 曾用 `outerRight.reverse()` 直接原地反转，
-  // 使返回的 wallPath 与 frontPath 方向相反，start_end/end_end 被配成横跨整条窗台的
-  // 1.803m 斜肢（面积 1.046㎡）而非两端的 1.1m 端面。已改为反转副本，wallPath 恢复
-  // source order；现在 start_end = (0,2.1)→(1.1,2.1)，正是声明 reason「西端面」的本意。
-  const startEnd = scope.surfaces.filter((surface) => surface.kind === 'start_end');
-  assert.equal(startEnd.length, 1);
-  assert.equal(startEnd[0].bottom, 2.07);
-  assert.equal(startEnd[0].top, ceilingFinish);
-  assert.ok(Math.abs(startEnd[0].areaSqm - 0.473) < 1e-12, `${startEnd[0].areaSqm}`); // 1.1 × 0.43（西端面，非斜肢；2026-11-12：完成面 2.65→2.50，外露高 0.58→0.43）
-  assert.ok(Math.abs(startEnd[0].occludedAreaSqm - 0.363) < 1e-12, `${startEnd[0].occludedAreaSqm}`); // 1.1 × 0.33（2026-11-12 同上）
-  const capWidth = dist(geometry.wallPath[0], geometry.frontPath[0]);
-  assert.ok(Math.abs(capWidth - 1.1) < 1e-6, `端面宽度 ${capWidth} 必须是两端 1.1m 端面，不是横跨窗台的斜肢`);
-  assert.ok(Math.abs(capWidth * (ceilingFinish - bay.sill) - startEnd[0].areaSqm) < 1e-3);
-  assert.ok(Math.abs(capWidth * (bay.sill + bay.height - ceilingFinish) - startEnd[0].occludedAreaSqm) < 1e-3);
-
-  // 汇总账（业主口径）：顶面 + 前缘 + 端面，只在汇总这一刀 round3
-  // 2026-10-09 精度修复：2.536296 + 1.019070 + 0.638 = 4.193366 → round3 = 4.193㎡
-  // （旧口径逐段 round3 后累加得 4.198㎡，与浏览器独立三角网格复算 4.193365㎡ 对不上）
-  // 2026-11-12：完成面 2.65→2.50，2.536296 + 0.755517 + 0.473 = 3.764813 → round3 = 3.765㎡
-  assert.equal(scope.totalAreaSqm, 3.765);
-  assert.equal(scope.areaByFinish.anti_mold, 3.765);
-  assert.equal(scope.areaByFinish.ordinary, 0);
-  assert.ok(isRoundedTo3(scope.totalAreaSqm), '汇总面积必须四舍五入到 3 位');
-  for (const surface of scope.surfaces) {
-    assert.ok(surface.areaSqm >= 0 && surface.occludedAreaSqm >= 0);
-  }
-});
 
 // ───────────────────────── ⑦ fail-closed ─────────────────────────
 

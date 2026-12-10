@@ -27,10 +27,13 @@ describe('ceiling surface derivation (A1)', () => {
     for (const zone of solid) assert.ok(typeof zone.thickness === 'number' && zone.thickness > 0, `${zone.id} thickness`);
   });
 
-  it('derived surface equals roomHeight - thickness for every solid zone', () => {
+  it('derived surface equals the single ceilingZoneBottomY source for every solid zone', () => {
     for (const zone of ceiling) {
       if (!isSolidCeilingZone(zone)) continue;
-      const expected = (roomHeights.get(zone.room) ?? 2.8) - (zone.thickness as number);
+      // 2026-12-10：未声明 bottom 时 = roomHeight − thickness（回归）；声明时 = bottom（薄窗帘盒）。
+      const expected = zone.bottom !== undefined
+        ? zone.bottom
+        : (roomHeights.get(zone.room) ?? 2.8) - (zone.thickness as number);
       assert.equal(ceilingSurfaceY(zone, roomHeights.get(zone.room) ?? 2.8), expected, `${zone.id}`);
     }
   });

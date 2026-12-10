@@ -1,0 +1,184 @@
+schema: design-iteration-round/v1
+iteration_id: demolition-renovation-layer-20261205
+index:
+  order: 75
+  topic: inspection_layer
+  review_state: delivery_ready
+  supersedes: none
+  note: 业主要求页面新增拆除/改造检视图层，类似吊顶分区与墙面区域；图层只读，模型配置仍由 AI 会话更新。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: demolition-renovation-layer-20261205
+  subject: 拆除 / 改造检视图层
+  state: delivery_ready
+  frozen: true
+  freeze_record:
+    alignment_id: chat-demolition-renovation-layer-20261205
+    authority: 2026-12-05 业主会话要求「页面做拆除还有改造的一个图层，类似吊顶区域、墙面区域」
+    frozen_at: '2026-12-05'
+    normalized_decisions:
+      - 新增独立只读检视层，红色显示拆除、橙色显示改造/找平、蓝色显示新砌。
+      - 数据从现有模型声明派生：demolish、structure=new_partition、wall_fill；demolish 优先于 new_partition。
+      - 图层只进 viewOnlyRoot，不进入正常实体、碰撞、DXF 或算量。
+      - 页面不提供模型配置写入；后续由 AI 会话按业主指出位置更新配置。
+      - 本轮先覆盖现有整墙拆除、新砌与墙面找平，中间规格预留局部拆改区域扩展。
+  priority:
+    - 业主一眼分清拆除、改造/找平与新砌范围。
+    - 保持页面只读与现有检视层平级隔离。
+  allowed_scope:
+    changes:
+      - shared/render/renovation-inspection.ts 与 SceneBuilder 接入。
+      - HouseScene 独立开关、状态计数、重建重放与点选名称。
+      - 图层抽屉按钮、图例、命令、数字键 8、上次组合与全关。
+      - 单元测试、轮次记录与生成物。
+  forbidden:
+    changes:
+      - 不新增页面模型配置写路由或 UI。
+      - 不把拆改检视层写入 exportRoot、碰撞墙表、DXF 或算量。
+      - 不提交、不推送。
+  open_questions:
+    - 后续若需局部拆除、地面/吊顶改造区域，再新增声明式 action/zone 数据源并转换为同一 RenovationInspectionSpec。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南；单位米。
+  layer_root: viewOnlyRoot / HOUSE_VIEW_ONLY_DYNAMIC
+  action_colors:
+    demolish: '#e45756'
+    modify: '#f2a541'
+    new: '#4c78a8'
+  source_mapping:
+    demolish: wall.demolish=true
+    # 2026-12-06 更新：改造来源已不止 wall_fill——12-05 批追加 pipe_box / surface_strip，
+    # 12-06 追加 door_infill（成品门小于毛坯洞口的门洞回填，声明在宿主墙洞口的 door_leaf_*）；全量以 deriveRenovationInspectionSpecs 为准。
+    modify: "overlay wall_fill；pipe_box；surface_strip；door_infill（宿主墙洞口的 door_leaf_*）"
+    new: wall.structure=new_partition 且 demolish!=true
+  precedence: demolish > new_partition；w_st_partition 只按拆除显示。
+fact_table:
+  confirmed:
+    - 现有 3 段整墙拆除：w_part_a、w_part_b、w_st_partition。
+    - living_west_step_fill 是已落地的墙面找平层。
+    - 正常 3D 视图跳过 demolish 墙，碰撞同样跳过。
+    - 现有 wall-tile / wall-paint / ceiling-zone 检视层使用 inspectionLayer + inspectionInitial 模式。
+    - "2026-12-06 追加：门框只箍成品门洞——合页侧框压毛坯洞口边、锁侧框移到门扇远边、上框落到门扇顶；5 扇成品门（d_mb / d_bnw / d_bese / d_study / d_gbath）的门头与侧边回填落在门框之外、与墙同色，拆改层按「改造」橙色显形，一处门算 1 处（modify 计数 7 → 12）。"
+    - "2026-12-06 二次裁定（看 3D）：普通视图只表达完成状态。5 扇成品门的 3D 墙体、涂料区与踢脚改按 shared/door-swing.ts 的 finishedDoorCut 切口出网，原回填位置成为连续墙；正常场景不再生成 door_infill 网格。黑色门套线为 60×20mm，门框进深 = 宿主墙厚 − 2mm；拆改层按声明自建门头 / 锁侧幽灵体，状态计数为 total 18 / modify 12 / demolish 3 / new 3。"
+    - "2026-12-06 二次裁定门框位置补充（2026-12-07 续修）：成品门侧框中心落在门扇合页边 / 锁边上，框宽 50mm；上框宽 = 门扇宽 + 2×50mm；竖套线中心落在侧框外沿，上套线中心落在上框外沿且长 = 门扇宽 + 110mm。合页侧侧框内侧面与墙切口面相距 25mm，不再共面。"
+    - "2026-12-07 独立评审后补正：成品门的门头按墙面板出网并进 wallMeshes（objectId 沿用 :lintel 后缀），墙面换漆 / 换材质预演才会覆盖原回填区；侧框只到门扇顶，上框（门扇宽 + 2×50mm）坐在两侧框之上，三框只对接、不体积重叠。schedule/procurement.md 门洞回填条目里的 3D 描述同步改成完成状态口径。"
+    - "2026-12-07 跟进落地：完成状态洞口的泛型换算已上提为 shared/door-swing.ts 的 openingSourceSegment / finishedDoorOpenings / finishedStateWall，shared/render/SceneBuilder.ts 复用同一实现；施工图在 shared/dxf/project-dxf.ts、shared/plan/floor-plan.ts 与 scripts/render/plan/render-plan.py 新增成品门 / 回填标注（DXF A-DOOR / A-WALL-INFILL、带尺寸平面图 door / wall-infill），墙线、洞口封头、W 标签与放线尺寸链仍按毛坯，踢脚改按完成切口；校验在 shared/mep-hvac-lint.ts、shared/penetration/openings.ts、scripts/verify/placement/verify-point-placement.ts、scripts/verify/spatial/verify-spatial.ts、scripts/verify/placement/verify-furniture-placement.ts 按完成状态判断家具挡门、门扇、点位与水电门洞区间，墙线穿越仍按毛坯实体墙；涂料在 shared/paint-scope.ts 按完成切口扣洞，schedule/phase-1/control.yaml 的 COST-080-03 同步实测量。"
+  inferred:
+    - "当前整墙/找平范围足以先交付页面图层；局部拆改区域尚未有声明式模型（2026-12-06 起门洞回填部分已由下一条更新）。"
+    - "2026-12-06 更新：门洞回填已是「从对象声明派生」的局部改造规格（door_infill）；地面 / 吊顶等其余局部拆改区域仍无声明式模型。"
+  user_decision:
+    - 页面要一个拆改图层，能看清哪里拆、哪里改。
+    - 图层类似吊顶区域、墙面区域，不要求页面直接编辑配置。
+    - "2026-12-06 追加裁定（看图）：门框是黑色的、只箍成品门扇；门洞回填与墙同色，只在拆改图层显形。"
+    - "2026-12-06 二次裁定（看 3D）：黑色的「门框」指包住成品门洞、贴在墙面上的门套；普通视图不得再描毛坯洞口，贴墙套线加宽到约 6cm。平面图 / DXF / 算量 / 点位校验这一轮仍按毛坯洞口，与 3D 暂不一致，统一范围待业主定。"
+    - "2026-12-07：业主看完终版汇报后原话「按你的建议走，没问题后就提交吧」——批准四项：平面图 / DXF 的墙洞与放线尺寸维持毛坯、成品门洞与回填另加一层标注；按完成状态判断的检查（管线门洞净距、家具挡门、点位）跟成品门洞；涂料算量跟进；门套线 6cm 观感接受。提交以隔离工作树为准、基于最新远端头开分支。"
+  site_pending:
+    - 后续局部拆改位置与范围由业主指出后，由 AI 会话补声明。
+objects:
+  - id: renovation_inspection_builder
+    change: 新增共享构建器，派生 RenovationInspectionSpec 并输出隐藏检视网格。
+  - id: demolition_renovation_layer
+    change: 新增独立检视层开关、状态计数、图例、快捷键与组合持久化。
+  - id: view_only_ownership
+    change: 拆改网格只进 viewOnlyRoot，正常实体与交付链路不消费。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: pass
+  aesthetic_status: pass
+  functional_status: pass
+  verification:
+    # 以下 7 条是 2026-12-05 交付当时的记录；此后测试条数有增加，现状以末尾 2026-12-06 的条目为准。
+    - { command: npm run typecheck, result: pass }
+    - { command: "npx tsx --test tests/server/renovation-inspection.test.ts", result: "3 tests pass" }
+    - { command: "cd app && npx vitest run src/ui/DemolitionRenovationButton.test.ts src/ui/LayersPanel.test.ts src/ui/keybindings.test.ts src/scene/HouseScene.test.ts", result: "115 tests pass" }
+    - { command: npm run test:app, result: "89 files / 993 tests pass" }
+    - { command: npm run test:server, result: "2123 tests：2112 pass / 11 fail；失败为既有并行厨房/MEP/门洞/pipe_box 基线，本轮新增 renovation-inspection 测试通过" }
+    - { command: npm run verify:all, result: "22/23 passed；唯一失败 verify:mep 为既有 48 errors / 259 warnings" }
+    - { command: npm run gate:visual, result: CLEAR }
+    # 2026-12-06 追加：门框只箍成品门扇（见 overturned 与 silent_failure_conditions 的同日条目）；在隔离 worktree（头 15679f40 + 本改动）上跑。
+    - { command: "npx tsx --test tests/server/door-frame-around-leaf.test.ts", result: "2026-12-06：12 tests pass" }
+    - { command: "npx tsx --test tests/server/renovation-inspection.test.ts", result: "2026-12-06：6 tests pass（12-05 交付时为 3 条）" }
+    - { command: "cd app && npx vitest run src/scene/CollisionDetector.test.ts", result: "2026-12-06：17 tests pass" }
+    - { command: npm run ci:typecheck, result: "2026-12-06：实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-server, result: "2026-12-06：实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-app, result: "2026-12-06：实际失败 0 / 基线 0" }
+    - { command: npm run ci:verify-all, result: "2026-12-06：实际失败 1 / 基线 1（verify:mep 既有）" }
+    - { command: npm run gate:visual, result: "2026-12-06：隔离环境与主仓均 CLEAR" }
+    # 2026-12-06 二次裁定：普通 3D 只表达完成态；以下只记录本轮实际跑过的定向测试与类型检查。
+    - { command: "npx tsx --test tests/server/door-leaf-infill.test.ts tests/server/door-frame-around-leaf.test.ts tests/server/door-detail-geometry.test.ts tests/server/door-frame-top-height.test.ts tests/server/renovation-inspection.test.ts", result: "2026-12-06：31 tests pass" }
+    - { command: "npx tsx --test tests/server/shared/scene-builder.test.ts tests/server/skirting.test.ts tests/server/finish-scope.test.ts tests/server/paint-scope.test.ts tests/server/wall-finish-exclusion.test.ts tests/server/penetration-envelopes.test.ts tests/server/balcony-door.test.ts", result: "2026-12-06：121 tests pass" }
+    - { command: "cd app && npx vitest run src/scene/CollisionDetector.test.ts", result: "2026-12-06：17 tests pass" }
+    - { command: npm run typecheck, result: "2026-12-06：pass" }
+    # 2026-12-07 终版（含独立评审后补正），在隔离 worktree bontop-wt/door-finished 上由主会话跑；workflow 脚本里续修后的门禁循环因条件写错未执行，故在此补记。
+    - { command: "npx tsx --test tests/server/door-leaf-infill.test.ts tests/server/door-frame-around-leaf.test.ts tests/server/door-detail-geometry.test.ts tests/server/door-frame-top-height.test.ts tests/server/renovation-inspection.test.ts tests/server/shared/scene-builder.test.ts tests/server/skirting.test.ts tests/server/penetration-envelopes.test.ts tests/server/door-swing.test.ts", result: "2026-12-07 终版：95 tests pass" }
+    - { command: npm run ci:typecheck, result: "2026-12-07 终版：实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-server, result: "2026-12-07 终版：实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-app, result: "2026-12-07 终版：实际失败 0 / 基线 0" }
+    - { command: npm run ci:verify-all, result: "2026-12-07 终版：实际失败 1 / 基线 1（verify:mep 既有）" }
+    - { command: "VISUAL_GATE_API=http://localhost:4127 npm run gate:visual", result: "2026-12-07 终版：CLEAR（对隔离接口）" }
+    # 2026-12-07 提交前：把同一份补丁重放到最新远端头 e0f1f06c（隔离工作树 bontop-wt/door-land），三方合并零冲突、改动量与验证版相同（19 个文件 +891 / −174）。
+    - { command: npm run ci:typecheck, result: "2026-12-07 落地复跑：实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-server, result: "2026-12-07 落地复跑：2189 条全过，实际失败 0 / 基线 0" }
+    - { command: npm run ci:test-app, result: "2026-12-07 落地复跑：1182 条全过，实际失败 0 / 基线 0" }
+    - { command: npm run ci:verify-all, result: "2026-12-07 落地复跑：实际失败 1 / 基线 1（verify:mep 既有）" }
+    - { command: "VISUAL_GATE_API=http://localhost:4127 npm run gate:visual", result: "2026-12-07 落地复跑：CLEAR（对隔离接口）；11 个机位重拍，与终版逐机位对照一致" }
+    # 2026-12-07 跟进落地：以下条目只记录主会话给出的判定行与事实；C、D 已由出图实施者返工、主会话二次看图通过（见下方「主会话二次看图」条）。
+    - { command: "schedule:render", result: "2026-12-07 跟进落地：exit=0；schedule control valid: 3 phases, 25 phase-1 packages, 110 cost components (92 unpriced), 125 auditable checks, ¥210,099 allocated, ¥36,380 known pending gap, 8 open decision gates blocking 15 checks" }
+    - { command: "docs:generate-current-values", result: "2026-12-07 跟进落地：exit=0；docs/CURRENT-VALUES.md regenerated" }
+    - { command: "generate:project-render-facts", result: "2026-12-07 跟进落地：exit=0；project-render-facts.json: 31 lighting fixtures -> data/project-render-facts.json" }
+    - { command: "docs:generate-index", result: "2026-12-07 跟进落地：exit=0；INDEX.yaml regenerated: 94 entries" }
+    - { command: "ci:typecheck", result: "2026-12-07 跟进落地：exit=0；实际失败 0 条，基线 0 条；无基线外新失败，对照通过" }
+    - { command: "ci:test-server", result: "2026-12-07 跟进落地：exit=0；实际失败 0 条，基线 0 条；无基线外新失败，对照通过" }
+    - { command: "ci:test-app", result: "2026-12-07 跟进落地：exit=0；实际失败 0 条，基线 0 条；无基线外新失败，对照通过" }
+    - { command: "ci:verify-all", result: "2026-12-07 跟进落地：exit=0；实际失败 1 条，基线 1 条；无基线外新失败，对照通过" }
+    - { command: "export:dxf / export:plan:dims / render-plan.py / 带尺寸平面图转 PNG / DXF 逐实体对比", result: "2026-12-07 跟进落地：export:dxf exit=0；export:plan:dims exit=0；render-plan.py exit=0；带尺寸平面图转 PNG 概览 exit=0、原尺寸 exit=0；DXF 逐实体对比 exit=0。A-WALL 110 → 110（+0 / −0）；A-WALL-SHEAR 108 → 108（+0 / −0）；A-WALL-DEMO 15 → 15（+0 / −0）；A-OPENING 55 → 55（+0 / −0）；A-DOOR 2 → 37（+35 / −0）；A-WALL-INFILL 0 → 50（+45 / −0）；A-SKIRT 59 → 59（+6 / −6）；A-WFIN-TILE 36 → 36（+0 / −0）；A-WFIN-PAINT 68 → 68（+0 / −0）；D-LEGEND 49 → 51（+27 / −25）。DXF 对比成立：墙线 / 剪力墙 / 待拆墙 / 洞口封头与 W 标签逐实体未动，成品门与回填层已新增。" }
+    - { command: "verify:mep", result: "2026-12-07 跟进落地：水电校验改后 exit=1；errors 21 / warnings 263 / routes 179；给定判定行记 penetration_door_clearance 1 条、door_opening_collision 0 条；改动前 errors 20 / warnings 265 / penetration_door_clearance 31" }
+    - { command: "涂料探针", result: "2026-12-07 跟进落地：exit=0；{ 'paint_net_wall_sqm': 152.683, 'paint_ceiling_area_sqm': 116.479, 'paint_ordinary_sill_sqm': 36.48, 'paint_anti_mold_sqm': 3.582, 'paint_ordinary_area_sqm': 305.642, 'paint_gross_area_sqm': 326.794, 'paint_net_area_sqm': 309.224, 'paint_gross_wall_sqm': 170.253, 'paint_door_gap_sqm': 17.573 }" }
+    - { command: "主会话看图与 ezdxf 实体坐标复核", result: "2026-12-07 跟进落地：主会话逐扇门看了 1:50 示意图与带尺寸平面图的局部裁图，并用 ezdxf 读了改后 DXF 的实体坐标。成立：A-WALL / A-WALL-SHEAR / A-WALL-DEMO / A-OPENING 逐实体未动（110 / 108 / 15 / 55）；A-DOOR 2→37、A-WALL-INFILL 0→50、D-LEGEND 多一行；A-WALL-INFILL 图层 DASHED、色号 30；五扇门的门扇线、门框外沿、侧边回填与门头回填矩形坐标与模型现算一致（如 d_bnw 毛坯 x 4706–5686、成品 4836–5686、侧边回填 W130、门头回填 H395）；带尺寸平面图现已能导出（w_kit_balc_door 误判已修），尺寸链仍标毛坯宽（如 980）。" }
+    - { command: "主会话施工图问题处置", result: "2026-12-07 跟进落地：A【高】DXF 开启弧方向反了、B【高】带尺寸平面图 wall-infill 虚线矩形整层未画、E【低】1:50 示意图图例未提成品门弧与橙色虚线，均由主会话当场修掉并核实：五条弧均为 90°；wall-infill 组现有 10 个虚线 rect；图例补「成品门 门扇 + 开启弧 | 门洞回填 橙色虚线」；出图定向测试 105 条全过，新增两条断言钉住弧扫角 ≤180° 与 SVG 里的虚线 rect 数。C【高】两张图标注互相压字、指错门，D【中】带尺寸平面图缺少「成品门 800×2000」标注，由出图实施者按「每扇门一组两行引线标注」规则返工（避让实现收成 shared/door-annotations.ts 一份，DXF 与带尺寸平面图共用），返工后主会话二次看图通过。" }
+    - { command: "主会话二次看图", result: "2026-12-07 跟进落地：返工后逐门裁图看 DXF、带尺寸平面图与 1:50 示意图：五扇门各一组两行引线标注（成品门一行在上、回填一行在下），互不压字、离自己的门近；脚本核对 10 行标注无一压到家具文字、家具线、墙/门线或开启弧。另发现并由主会话修掉四处：① 书房门标注在墙北侧、朝上堆叠，两行读法与其余四扇相反 → 放置结果带 texts、成品门永远在上；② 南北向墙两行同轴居中、回填行更宽，离墙完成面只剩 7.5mm → 净距按最宽的一行起算；③ 带尺寸平面图引线被图层虚线断成文字前一道短横 → PlanLine 加 solid 按实线出图；④ 1:50 示意图只画引线不画字 → 薄渲染器画成品门标注两行、引线画实线。出图定向测试 117 条全过；DXF 逐实体对比墙线 / 剪力墙 / 待拆墙 / 洞口封头与 W 标签未动。" }
+    - { command: "独立评审处置", result: "2026-12-07 跟进落地：两条 medium 由主会话处置——shared/door-swing.ts 的 openingSourceSegment 找不到洞口所在墙段改为抛错（不再兜底到第一段；共线但超出段端 0.01m 以上、零长度墙偏点同样拒绝；tests/server/door-swing.test.ts 新增用例）；shared/mep-hvac-lint.ts 对落在门洞范围内的穿点改报「is inside door opening …, <离最近门框外沿>m from the nearest jamb」，洞外穿点写法、分类、条数与 0.15m 阈值不变（verify:mep 仍 21 errors / 263 warnings），mep-hvac-lint.test.ts 两种写法都解析并钉 must_fix 那条的 0.0645m。处置复核未提出需处置的新发现；处置后四项门禁重跑全过。" }
+    - { command: "独立评审处置", result: "2026-12-07 跟进落地：low 由主会话处置——AGENTS.md 门洞口径把「第一人称碰撞缺口」归到完成状态，与 collision 取 doorLeafSpan 的实现不符；口径改分成品门扇 / 完成状态 / 毛坯三条，碰撞缺口、门扇包络、门扇线与开启弧、家具挡门的门扇开启范围归成品门扇。" }
+    - { command: "独立评审复核", result: "2026-12-07 跟进落地：medium / verified，shared/door-swing.ts:174-180——洞口偏离所有墙段时 openingSourceSegment 不报错，静默兜底到第一段；新增 MEP、点位、家具、涂料与出图消费方会把错误投影当成有效完成切口。" }
+    - { command: "独立评审复核", result: "2026-12-07 跟进落地：medium / verified，shared/mep-hvac-lint.ts:1170-1174——新增 must_fix 的诊断距离算成 0.00m，而任务书和施工指导写的是距成品门框外沿 0.0645m；同一风险点的数值口径不一致。" }
+    - { command: "独立评审复核", result: "2026-12-07 跟进落地：low / verified，AGENTS.md:152——新增门洞口径把「第一人称碰撞缺口」列为完成状态洞口消费方，与任务书第 2 节及实际代码的成品门扇口径不符；后续维护者可能据此错误地按门框外沿扩碰撞缺口。" }
+  evidence:
+    views: [desktop_overview, desktop_topdown, mobile_drawer]
+    paths:
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-on.png
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-final-topdown.png
+      - tmp/capture/demolition-renovation-layer-20261205/renovation-layer-mobile.png
+  # 2026-12-06：本次没有删除任何既有条目，只追加；下面两栏的 2026-12-06 条目对应门框只箍成品门扇这次改动。
+  deleted: []
+  overturned:
+    - "2026-12-06：门框箍毛坯洞口的旧渲染口径被推翻——旧口径上框顶着毛坯洞口顶（如 2.445m），把门头回填也箍进黑框；现口径门框只箍成品门扇（合页侧框压毛坯洞口边、锁侧框移到门扇远边、上框落到门扇顶），回填落在门框之外、与墙同色。"
+    - "2026-12-06：拆改层「改造」只来自 wall_fill（及 12-05 批的包管、表面剥离）的口径被推翻——门洞回填（door_infill）进入改造来源，modify 计数 7 → 12。"
+    - "2026-12-06 二次裁定：正常 3D 场景用独立 door_infill 网格补「毛坯洞口 − 成品门扇」的旧口径被推翻——独立回填块与墙之间有接缝、厚墙里留下毛坯侧壁，且贴砖 / 彩色墙面回填仍是素墙色；现由 3D 墙体按 finishedDoorCut 直接补实，拆改层另建幽灵体。"
+    - "2026-12-06 二次裁定：门套线固定 18×12mm、门框进深固定 150mm 的旧外观口径被推翻——成品门套线改为 60×20mm，框深随宿主墙厚减 2mm；未声明成品门字段的门保留旧外观。"
+    - "2026-12-06 二次裁定门框位置补充：上一版把侧框摆在门扇外侧、上框只跨门扇宽的做法被推翻——侧框中心移到门扇边上，上框跨到两侧框外沿之外，合页侧框内侧面不再与墙切口面共面。"
+    - "2026-12-07 独立评审后补正：成品门门头走 lintel 类型、不进 wallMeshes 的做法被推翻——墙面换漆 / 换材质只遍历 wallMeshes 且按 roomId / faceRooms 匹配，彩色墙预演里门头仍是素墙色；现门头按墙面板出网。"
+    - "2026-12-07 独立评审后补正：成品门侧框高 = 门扇高 + 框厚、与上框在两个上角各 50×50mm 体积搭接的做法被推翻（该搭接在改造前就存在，测试曾把它钉成预期值）；现侧框只到门扇顶，上框坐在两侧框之上，测试改为断言三框不重叠。"
+    - "2026-12-06 二次裁定里「平面图 / DXF / 算量 / 点位校验这一轮仍按毛坯洞口，与 3D 暂不一致，统一范围待业主定」的临时口径被取代——2026-12-07 业主批准：施工图的墙洞、封头、W 标签与放线尺寸链仍按毛坯，成品门与回填另层标注；家具挡门、点位与水电门洞区间、涂料算量改按完成状态，墙线穿越判定仍按毛坯实体墙；量房对账、拆改层回填与瓷砖盖洞校验仍按毛坯。"
+  silent_failure_conditions:
+    - 若拆改网格误入 exportRoot，会污染 DXF/算量/碰撞，测试必须拦截。
+    - 若 demolish 与 new_partition 同墙双色，w_st_partition 会误报，派生规则必须保持拆除优先。
+    - 若开关跨层调用或写死恢复值，会破坏其它检视层，行为测试必须拦截。
+    - "2026-12-06：若门板、门框、侧边回填、平面图门扇、碰撞缺口、穿墙包络中任何一处不取 shared/door-swing.ts 的 doorLeafSpan 而另写公式，swing 缺省加 hinge: end 时会再次出现锁侧框出洞、回填落错侧——tests/server/door-frame-around-leaf.test.ts 与 app 的 CollisionDetector 测试拦截。"
+    - "2026-12-06：门头高差小于框厚 0.05 时上框上部埋入回填；墙厚大于门框深 0.15 时 50mm 框面被洞口侧壁挡住、只剩 18mm 套线。现配置不触发（最小门头差 0.10），未处理；改 door_leaf_height 或换厚墙时要看图确认。"
+    - "2026-12-06：门洞回填尚未进入共享实体墙几何——shared/wall-segments.ts 仍按毛坯洞宽切墙，尺寸平面图与 DXF 的墙缺口、MEP 门洞净距（shared/mep-hvac-lint.ts）、家具挡门矩形（shared/penetration/openings.ts）都还按毛坯洞宽。独立评审已复现；是否立项、范围多大由业主定。"
+    - "2026-12-06 二次裁定：本轮只改 3D。平面图 / DXF / 算量 / 点位校验仍按毛坯洞口，与 3D 的 finishedDoorCut 暂不一致；若后续把 3D 完成态误当施工交付口径而不同步这些消费方，会出现墙洞净宽、面积与点位的口径偏差。统一范围待业主定，本轮不得静默改过去。"
+    - "2026-12-06 二次裁定：若 3D 墙体 / 涂料 / 踢脚任何一处重新吃回毛坯洞口，或拆改幽灵体改成克隆正常场景网格，细黑线、接缝与「层里看得见但正常视图没有源」的失效会复现；door-leaf-infill、door-frame-around-leaf、renovation-inspection 与 skirting 测试按切口钉值拦截。"
+    - "2026-12-06 二次裁定：若宿主墙厚变化而门框仍写死 150mm，或套线竖上端未按上框外沿 − 30mm 收头，厚墙会重新露出毛坯侧壁、套线角部会共面重叠；五门框深与 60×20mm 套线测试拦截。"
+    - "2026-12-07：成品门门头若改回 lintel 类型、或不带 roomId / faceRooms，彩色墙 / 换漆预演里门头会悄悄回到素墙色，而默认视图看不出来；door-leaf-infill 测试断言门头在 wallMeshes 里且类型为 wall。"
+    - "2026-12-07：模型里成品门的合页边与毛坯洞口边重合，合页侧框有一半埋在墙里才画得出来；毛坯洞宽 0.90 的主卧 / 书房门对 0.90 的门框外沿没有安装余量，东南次卧（0.885）与客卫（0.865）的洞口比门框外沿还窄。渲染不受影响；成品门实际尺寸要等复尺与门厂核定（见 schedule/procurement.md 门洞回填条目）。"
+    - "2026-12-07：完成状态消费方（3D 墙体 / 涂料区 / 踢脚 / 门框、施工图门框外沿与回填标注及踢脚、家具挡门清宽矩形、点位落入洞口 / 距洞口边缘与墙灯、水电 door_opening_collision / penetration_door_clearance / 沿墙支撑判断、涂料扣洞）任何一处改回直读 wall.openings，回填区会被当成洞口，家具挡门、点位、净距与涂料悄悄回到旧口径，而默认视图看不出来；现状已被 2026-12-07 跟进取代，由 tests/server/door-swing.test.ts、door-leaf-infill.test.ts、door-frame-around-leaf.test.ts、door-detail-geometry.test.ts、door-frame-top-height.test.ts、shared/scene-builder.test.ts、skirting.test.ts、renovation-inspection.test.ts、penetration-envelopes.test.ts、finished-door-drawing.test.ts、project-dxf.test.ts、floor-plan.test.ts、penetration-registry.test.ts、penetration-derivation.test.ts、mep-hvac-lint.test.ts、spatial-validation.test.ts、verify-data-consistency.test.ts、mb-along-wall-distance.test.ts、paint-scope.test.ts 与 app/src/scene/CollisionDetector.test.ts 拦截；家具门扇校验另以 npm run verify:furniture 的真实配置回归守门。"
+    - "2026-12-07：成品门扇口径的消费方（门扇本体、门扇包络、第一人称碰撞缺口、平面图 / DXF 的门扇线与开启弧、家具挡门的门扇开启范围，均取 shared/door-swing.ts 的 doorLeafSpan / doorLeafSize、不扩框厚）若被误换成完成切口，碰撞缺口会连门框一起让开、门扇与开启弧多出 5cm；由 tests/server/door-swing.test.ts、door-leaf-infill.test.ts、door-frame-around-leaf.test.ts、penetration-envelopes.test.ts、finished-door-drawing.test.ts 与 app/src/scene/CollisionDetector.test.ts 守门。"
+    - "2026-12-07：openingSourceSegment 找不到洞口所在的墙段时抛错（2026-12-07 独立评审前静默兜底到第一段，偏离的洞口会被悄悄投影到别的段上，3D、水电校验、点位、家具、涂料与施工图拿到的都是看着有效的错切口）；由 tests/server/door-swing.test.ts 的「洞口不在任何一段上」用例守门。"
+    - "2026-12-07：施工图毛坯消费方（墙线、洞口封头、W 标签、放线尺寸链）与量房对账若误用 finishedDoorOpenings / finishedStateWall，毛坯洞口会被缩成成品门框外沿，放线尺寸随之变成成品门洞，可能造成施工错误；现状已被 2026-12-07 跟进取代，由 tests/server/finished-door-drawing.test.ts（A-WALL / A-WALL-SHEAR / A-WALL-DEMO / A-OPENING 逐实体与 d_bnw 980mm 毛坯缺口、尺寸链分段钉值）、project-dxf.test.ts、project-dxf-readability.test.ts、floor-plan.test.ts 与 plan-reference.test.ts 拦截。"
+implementation:
+  status: complete
+  commit_or_push: pushed_to_feature_branch_no_pr
+  note: "2026-12-07 业主授权提交。3D 完成状态改造提交 eeb7fd45 已推到 feat/reanchor-geometry；跟进范围已在同一分支另笔提交（未开 PR、master 未动）。"

@@ -14,8 +14,11 @@
  */
 
 import { Box3 } from 'three';
+import { readFileSync } from 'node:fs';
 import { loadCeilingConfig } from '../../server/config-loader.js';
 import { parseOverlayFiles, mergeSceneElements } from '../../server/overlay-merge.js';
+import { parsePlumbingPoints } from '../project-render-facts-schema.js';
+import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildScene } from '../render/SceneBuilder.js';
 import { buildBaySillGeometry } from '../render/BaySillGeometry.js';
 import type { FinishSceneMesh } from './rules.js';
@@ -49,12 +52,16 @@ export interface FinishSceneMeshes {
 export function collectFinishSceneMeshes(layout: { walls: unknown[]; rooms: unknown[] }): FinishSceneMeshes {
   const overlay = parseOverlayFiles();
   const elements = mergeSceneElements(layout.walls as any, overlay);
+  const plumbing = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
+  const placementIndexes = buildPlacementIndexes({ geometry: { walls: layout.walls as any }, furnishings: {} });
   const scene = buildScene({
     walls: layout.walls,
     rooms: layout.rooms,
     elements: elements as any,
     ceilingZones: loadCeilingConfig(),
     furnishings: {},
+    plumbing,
+    pointWalls: placementIndexes.pointWalls,
   } as any);
   const root: any = (scene as any).exportRoot ?? (scene as any).root ?? scene;
   const meshIds = new Set<string>();
@@ -100,7 +107,7 @@ export function collectFinishSceneMeshes(layout: { walls: unknown[]; rooms: unkn
   for (const element of elements as any[]) {
     if (element?.type !== 'bay_sill' || !element.wallRefs?.length) continue;
     try {
-      bayOutlines.set(element.id, buildBaySillGeometry(element.wallRefs, layout.rooms as any, element.depth).outline);
+      bayOutlines.set(element.id, buildBaySillGeometry(element.wallRefs, layout.rooms as any, element.depth, element.front_path, element.along).outline);
     } catch {
       // 留给 F09 报 unknown_anchor
     }

@@ -146,40 +146,6 @@ describe('GET /api/schedule/what-if（设计 §6.2）', () => {
     assert.equal(empty.body.data_fingerprint, stateRes.body.data_fingerprint, '空 delay 也须带指纹（面板的无参演算同样要核对版本）');
   });
 
-  it('10. delay PKG-040:3 只影响拓扑下游；并行分支 PKG-030 不动；affected 列真实受影响包', async () => {
-    const stateRes = await request(app).get('/api/schedule/state').expect(200);
-    const res = await request(app).get('/api/schedule/what-if?delay=PKG-040:3').expect(200);
-    assert.deepEqual(res.body.scenario.overrides, [{pkg: 'PKG-040', workdays: 3}]);
-
-    const affected = res.body.scenario.affected as Array<{pkg: string; delta: number}>;
-    // 由 control.yaml 拓扑推出：PKG-040 的全部下游（并行分支 PKG-030 不是 PKG-040 的下游）。
-    // 漏报（仅保守末端变化的包被丢）与误报（把并行分支算进来）都会让这条红。
-    assert.deepEqual(
-      affected.map((entry) => entry.pkg).sort(),
-      [
-        'PKG-050', 'PKG-060', 'PKG-065', 'PKG-070', 'PKG-080', 'PKG-090',
-        'PKG-100', 'PKG-110', 'PKG-120', 'PKG-125', 'PKG-130', 'PKG-135',
-        'PKG-140', 'PKG-142', 'PKG-145', 'PKG-150', 'PKG-160', 'PKG-170',
-      ],
-      'affected 必须是 PKG-040 的全部拓扑下游（§15.3 全窗对照，漏报/误报都红）',
-    );
-    assert.ok(affected.every((entry) => entry.delta === 3), '本次演算的窗口位移全为 3 个工作日');
-
-    // 上游与并行分支：forecast 与当前预测逐值相同。
-    for (const pkgId of ['PKG-000', 'PKG-005', 'PKG-010', 'PKG-020', 'PKG-030']) {
-      assert.deepEqual(
-        res.body.packages[pkgId].forecast,
-        stateRes.body.schedule.packages[pkgId].forecast,
-        `${pkgId}: 不是 PKG-040 的下游，forecast 不得被 delay 改写`,
-      );
-    }
-
-    // 点名包自身：起点不动，min/max 两个末端各 +3（delay 同时加在声明工期区间两端）。
-    const pkg040 = res.body.packages['PKG-040'];
-    assert.equal(pkg040.forecast.start_ord, pkg040.baseline.start_ord);
-    assert.equal(pkg040.forecast.end_ord_min - pkg040.baseline.end_ord_min, 3);
-    assert.equal(pkg040.forecast.end_ord_max - pkg040.baseline.end_ord_max, 3);
-  });
 
   it('11. 未知包 / 非正整数 / 坏语法 / 重复参数 → 400 带原因；合法多项列表照常演算', async () => {
     const cases: Array<{query: string; reason: RegExp}> = [

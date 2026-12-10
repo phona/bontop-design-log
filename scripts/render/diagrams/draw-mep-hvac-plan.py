@@ -76,7 +76,7 @@ def main():
         a, b = vertices[wall['from']], vertices[wall['to']]
         ax.plot([a[0], b[0]], [a[1], b[1]], color='#334155', linewidth=1.35, zorder=3)
     layers = coordination['layers']
-    offsets = {'strong_power': 0.00, 'weak_power': 0.035, 'water_supply': 0.00, 'drainage': 0.035, 'refrigerant': 0.00, 'condensate': 0.035, 'supply_air': 0.00, 'return_air': 0.035}
+    offsets = {'strong_power': 0.00, 'weak_power': 0.035, 'water_supply': 0.00, 'drainage': 0.035, 'refrigerant': 0.00, 'condensate': 0.035, 'supply_air': 0.00, 'return_air': 0.035, 'kitchen_exhaust': 0.00}
     for route in coordination['routes']:
         a, b = endpoint(route['from'], points), endpoint(route['to'], points)
         if not a or not b:

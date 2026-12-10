@@ -1,6 +1,21 @@
 import * as THREE from 'three';
 import type { RenderLightingFixture } from '../types.js';
-import { DEFAULT_WALL_HALF_THICKNESS, wallSideNormal } from './WallLampGeometry.js';
+import { wallSideNormal } from './WallLampGeometry.js';
+
+/**
+ * 挂墙夜灯的完成面距离（米）：模型线到 wallSide 面的距离，按宿主墙声明解算
+ * （shared/wall-faces.ts faceDistance，2026-11-29 阶段 1），随
+ * RenderLightingFixture.wallFaceDistance 传入。旧全局 `DEFAULT_WALL_HALF_THICKNESS = 0.06`
+ * 已废（centerline 口径下数值同为墙厚之半）；mount（柜面）分支不带宿主墙、不加此值。
+ */
+function fixtureWallFaceDistance(fixture: RenderLightingFixture): number {
+  if (fixture.wallFaceDistance === undefined) {
+    throw new Error(
+      `Night light ${fixture.id} 缺 wallFaceDistance：挂墙夜灯的完成面距离必须由 shared/lighting-fixtures.ts 按宿主墙声明解出（shared/wall-faces.ts），不许按旧全局半墙厚 0.06 兜底`,
+    );
+  }
+  return fixture.wallFaceDistance;
+}
 
 function tagged<T extends THREE.Object3D>(object: T, fixture: RenderLightingFixture, part: string, role: string): T {
   object.name = `electrical:${fixture.id}:part=${part}:role=${role}`;
@@ -40,7 +55,7 @@ function buildWallMounted(fixture: RenderLightingFixture, glow: THREE.Color): TH
   const normal = getNightLightMountNormal(fixture);
   const bodyDepth = 0.028;
   const surfaceGap = furnitureAnchor?.surfaceGap ?? 0.003;
-  const finishFaceOffset = (furnitureAnchor ? 0 : DEFAULT_WALL_HALF_THICKNESS) + bodyDepth / 2 + surfaceGap;
+  const finishFaceOffset = (furnitureAnchor ? 0 : fixtureWallFaceDistance(fixture)) + bodyDepth / 2 + surfaceGap;
   group.position.set(
     fixture.position.x + normal.x * finishFaceOffset,
     fixture.position.y,

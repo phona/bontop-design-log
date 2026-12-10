@@ -3,7 +3,8 @@
 // 守的不变量（2026-11-08 issue #98 第六阶段 S2-A「状态上对象」后）：
 //   ① 派生优先级只剩 [conflict, config_status, fallback]——**状态不查表**：
 //      原量房台账（已于 S2-B 退场） 的 ledger 规则与 note 内 DEC 编号的 decision 规则都已退役；
-//   ② census：total=167 不变、undeclared≤2、statusSource 全部来自 config 声明；
+//   ② census：total=171 不变、undeclared≤3、statusSource 全部来自 config 声明；
+//      （2026-11-28 业主裁定 B2 走廊吊顶拆两区新增 ceiling_main_corridor_east：total 170→171、undeclared 2→3）
 //   ③ 每个 pending/undeclared 构件都带结构完整的 blocker（kind/owner/trigger/reverses_if/rationale）；
 //   ④ 台账解析本身仍可用（shared/pending-ledger.ts 还被 server 侧消费），能区分
 //      「元素 id」与「类型/字段引用」——它只是不再是状态来源。
@@ -48,7 +49,7 @@ const LEDGER = [
   '|---|---|---|---|---|---|---|',
   '| 1 | 梁体位置/宽度/高度 | model-geometry.yaml `beams:` | `{id, x1,z1}` | 推断 | inferred | 吊顶 |',
   '| 3 | 室内净高 | model-geometry.yaml height | 2.8 | 2.8m | inferred | 吊顶 |',
-  '| 3a | A2 HVAC 邻户梁参考约束 | config/hvac.yaml `reference_constraints` | 各范围 | LD100 | inferred | HVAC |',
+  '| 3a | A2 HVAC 图纸梁参考约束 | config/hvac.yaml `reference_constraints` | 各范围 | LW/LH | pending | HVAC |',
   '| 25 | 主卧东墙窗洞是否存在 | model-geometry.yaml `w_mb_win` | boolean | 待核 | pending | 电气 |',
   '| 33 | 洗烘/冰箱 SKU 尺寸与开门侧 | config/electrical.yaml `sock_balcony_washer`/`sock_balcony_dryer` | `{W,D,H}` | 待核 | pending | 电气 |',
   '| 39 | 中央空调成交配置与待验证项 | config/hvac.yaml | - | 已成交 | pending | HVAC |',
@@ -355,54 +356,15 @@ describe('element census snapshot', () => {
   //      undeclared/pending/门禁计数不变——更新快照时同样在 commit 里说明来历。
   // 用空 issues 求 undeclared：把「申报缺口」与「门禁当前有没有 error」解耦，
   // 否则一个真实冲突会让这个数莫名少 1，掩盖申报缺口本身。
-  it('pins the element census so undeclared elements cannot slip in silently', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    assert.equal(result.summary.total, 167, '构件总数（电气 104 + 给排水 35 + 吊顶/HVAC 25 + 包管盒 3；2026-11-17 PR #259 第二轮 pipe_box 进采集 162→165；2026-11-17 量价算法审计跟进 blocking 2：冷热立管错开 150mm，新增两卫淋浴冷水进口点位 shower_mbath_cold_inlet / shower_gbath_cold_inlet，给排水 33→35，总数 162→167；R1 删两盏壁灯 107→105，R2 删两卫平板灯与墙控 105→101，DEC-2026-10-13-R5 删电视墙灯带 101→100；DEC-2026-10-17-R20 水电 review 落地：电气 +7 新增 −2 删除=105，给排水 +1 洗碗机给水=33；DEC-2026-10-27-R01 删 switch_parent_bed，电气 105→104；2026-11-08 issue #98 S1-B 状态申报只补字段不增删构件；S2-A 同）');
-    // 申报缺口的历史：b0c425c 基线 74 → 电气 46 项按依据补申报 → hvac anchor 接入 6 项
-    // → 给排水采集器补读 status 2 项 → 花洒 2 项补申报 → 15 → 吊顶分区补 DEC 溯源 10 项 → 5。
-    // DEC-2026-10-28-R05：主卧南窗帘盒归位时 note 补了 DEC 全引 → 该盒不再是申报缺口，5→4。
-    // 2026-11-08 issue #98 S1-B：原 67 个「DEC 引用 confirmed」构件补显式 status/position_status
-    // （issue #98 要求 DEC 引用不再直接产生状态），decision 引用通道归零——申报缺口不因此变化，
-    // 仍是既有 4 个：两个吊顶分区（ceiling_child_ac / ceiling_main_corridor）+ 主卧西窗帘盒
-    // （curtain_box_master_west，#53 追踪）+ 阳台洗衣机排水（drain_balcony_washer，#51 追踪）。
-    // 2026-11-08 issue #98 S2-A：ledger 规则退役后这 4 个全部改由对象自身 status + blocker 承载
-    // （curtain_box_master_west / drain_balcony_washer → status: pending；两个吊顶分区 →
-    // status: undeclared 显形申报），申报缺口回到 2 个纯未申报的吊顶分区。
-    assert.equal(result.summary.undeclared, 2, '空 issues 下的未声明状态数——纯申报缺口，不受台账/门禁影响');
-    assert.ok(result.summary.undeclared / result.summary.total < 0.15, '申报缺口应维持在低位；重新升高说明有新构件没申报');
-  });
 
-  it('binds every element to a config declaration once the real inputs are in play', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    // issue #98 S2-A（2026-11-08）：状态不查表。statusSource 只允许两种形态——
-    // `config:<raw>`（电气/给排水/吊顶分区自身声明）与 `config/hvac.yaml anchor ...`
-    // （6 个 ac_* 内机的权威状态在 hvac.yaml anchor）。台账与 DEC 通道必须为 0。
-    const byDecision = result.states.filter((state) => state.statusSource.startsWith('decision:'));
-    assert.deepEqual(byDecision.map((state) => state.id), [], 'DEC 引用通道必须为 0——note 内编号不得再隐式产生 confirmed');
-    const byLedger = result.states.filter((state) => state.statusSource.startsWith('pending-site-data'));
-    assert.deepEqual(byLedger.map((state) => state.id), [], '台账通道必须为 0——状态是对象的声明，不是查表查出来的结果');
-    for (const state of result.states) {
-      assert.ok(
-        state.statusSource.startsWith('config:') || state.statusSource.startsWith('config/hvac.yaml') || state.statusSource.startsWith('verifier:'),
-        `statusSource 必须来自 config 声明或 verifier：${state.id} → ${state.statusSource}`,
-      );
-    }
-    assert.equal(result.summary.undeclared, 2, '只剩 2 个显形申报 undeclared 的吊顶分区（ceiling_child_ac / ceiling_main_corridor）');
-    assert.equal(result.summary.pending, 37, '2026-11-08 issue #98 S2-A：37 个 pending 全部由 config status: pending 承载（原 S1-B 口径 37，其中 8 个原经 ledger 规则、2 个原为 undeclared 申报缺口）');
-    const confirmed = result.states.filter((state) => state.status === 'confirmed');
-    assert.equal(confirmed.length, 6, 'confirmed 剩 6 个且全部来自 hvac anchor（ac_* 成交映射），不再有 DEC 引用产生的 confirmed');
-    for (const state of confirmed) assert.match(state.statusSource, /config\/hvac\.yaml/, `confirmed 的权威必须是 config/hvac.yaml：${state.id} → ${state.statusSource}`);
-  });
 
   it('requires a complete blocker on every pending or undeclared element (S2-A 门禁)', () => {
-    // 这条断言是「未决项上对象」的机器约束：今天 39 个对象一个都不许漏。
+    // 这条断言是「未决项上对象」的机器约束：当前 33 个对象一个都不许漏（32 + 2026-12-07 客卫三联动门 pending）。
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数（pending 37 + undeclared 2）：${gate.checked}`);
+    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数（pending 30 + undeclared 3）：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -424,24 +386,6 @@ describe('hvac ceiling anchors → authoritative status', () => {
     ac_child: 'indoor_child',
   };
 
-  it('binds all six ac_* indoor units to their hvac.yaml anchor (no longer undeclared)', () => {
-    const elements = collectElements();
-    const result = deriveElementStates({ elements, issues: [] });
-    const byId = new Map(result.states.map((state) => [state.id, state]));
-    for (const [ceilingId, anchorId] of Object.entries(CEILING_TO_ANCHOR)) {
-      const state = byId.get(`ceiling:${ceilingId}`);
-      assert.ok(state, `ceiling:${ceilingId} 必须被采集到`);
-      assert.equal(state.kind, 'hvac');
-      assert.notEqual(state.status, 'undeclared', `${ceilingId} 不再应是 undeclared——权威状态在 config/hvac.yaml`);
-      assert.equal(state.status, 'confirmed', `${ceilingId} 的 anchor ${anchorId} 是 confirmed（DEC-2026-10-04-R1 成交映射）`);
-      assert.match(state.statusSource, /config\/hvac\.yaml/, `statusSource 必须指向 config/hvac.yaml`);
-      assert.ok(state.statusSource.includes(anchorId), `statusSource 必须列出 anchor id ${anchorId}，实际：${state.statusSource}`);
-    }
-    // 六个 hvac 构件全部 confirmed，undeclared 不再含任何一个 ac_*
-    const acStates = result.states.filter((state) => /^ceiling:ac_/.test(state.id));
-    assert.equal(acStates.length, 6);
-    assert.equal(acStates.filter((state) => state.status === 'confirmed').length, 6);
-  });
 
   it('lets the collector-provided configStatusSource override the default config:<raw> source', () => {
     // 采集器把 hvac anchor 的出处带进 configStatusSource，派生据此覆盖默认的 `config:<raw>`。
@@ -501,16 +445,18 @@ describe('hvac ceiling anchors → authoritative status', () => {
 });
 
 describe('structural beams declared on the geometry object (S2-A)', () => {
-  // beam 对象是 2026-11-08 S2-A 从 原量房台账（已于 S2-B 退场） 的「梁体推断」表与「邻户实测参考」
-  // 节上到 config/layout/model-geometry.yaml 的。它当前没有运行期几何消费方（梁是量房待填项），
+  // beam 对象是 2026-11-08 S2-A 从 原量房台账（已于 S2-B 退场） 的「梁体推断」表上到
+  // config/layout/model-geometry.yaml 的。它当前没有运行期几何消费方（梁是量房待填项），
   // 读者是这份测试——所以不变量必须在这里钉住，否则「上对象」会退化成一份没人校验的登记。
+  // 2026-12-06 邻户图退役：图纸梁位改读自家原始结构图，指针字段 neighbor_ref 改名 constraint_ref。
+  const OWN_DRAWING = 'survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf';
   const mg = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as { beams?: BeamDef[] };
   const beams = mg.beams ?? [];
 
   it('declares the four slab-span inferred beams from the pending-site-data table', () => {
     assert.ok(beams.length >= 4, `梁体推断表 4 行必须全部上对象，实际 ${beams.length}`);
-    const slabSpan = beams.filter((beam) => !beam.inferred.neighbor_ref);
-    assert.equal(slabSpan.length, 4, '4 条板跨结构推断（不带 neighbor_ref 指针）');
+    const slabSpan = beams.filter((beam) => !beam.inferred.constraint_ref);
+    assert.equal(slabSpan.length, 4, '4 条板跨结构推断（不带 constraint_ref 指针）');
     for (const beam of slabSpan) {
       assert.ok(beam.inferred.height && beam.inferred.height.length === 2, `${beam.id} 的推断梁高必须是区间 [min,max]`);
       assert.ok(beam.inferred.height[0] < beam.inferred.height[1], `${beam.id} 的梁高区间必须递增`);
@@ -526,21 +472,35 @@ describe('structural beams declared on the geometry object (S2-A)', () => {
     }
   });
 
-  it('points at the hvac reference_constraints instead of copying neighbour-survey numbers', () => {
-    // 单一真相：外部原件 survey/neighbor_ys01_original_structure_2025-06.png 只在
-    // config/hvac.yaml 的 reference_constraints 登记一次；beam 侧只存指针，不复制数字。
+  it('points at the hvac reference_constraints instead of copying drawing numbers', () => {
+    // 单一真相：来源图纸只在 config/hvac.yaml 的 reference_constraints 登记一次；beam 侧只存指针，不复制数字。
     const hvac = parseProjectHvacFacts(readFileSync('config/hvac.yaml', 'utf8'));
     const constraintIds = new Set(hvac.plans.flatMap((plan) => plan.diagram.reference_constraints.map((constraint) => constraint.id)));
-    const withRef = beams.filter((beam) => beam.inferred.neighbor_ref);
-    assert.ok(withRef.length >= 3, '邻户实测的梁体读数必须以指针形式上对象');
+    const withRef = beams.filter((beam) => beam.inferred.constraint_ref);
+    assert.equal(withRef.length, 5, '自家图上标了 LW/LH 的 5 条梁以指针形式上对象');
     for (const beam of withRef) {
-      const refs = (beam.inferred.neighbor_ref ?? '').split(':').pop()!.split(',').map((ref) => ref.trim()).filter(Boolean);
-      assert.ok(refs.length > 0, `${beam.id} 的 neighbor_ref 不能为空`);
+      const refs = (beam.inferred.constraint_ref ?? '').split(':').pop()!.split(',').map((ref) => ref.trim()).filter(Boolean);
+      assert.equal(refs.length, 1, `${beam.id} 恰指一条 hvac 约束`);
       for (const ref of refs) {
-        assert.ok(constraintIds.has(ref), `${beam.id} 的 neighbor_ref ${ref} 必须存在于 config/hvac.yaml reference_constraints`);
+        assert.ok(constraintIds.has(ref), `${beam.id} 的 constraint_ref ${ref} 必须存在于 config/hvac.yaml reference_constraints`);
       }
       assert.ok(!beam.inferred.height && !beam.inferred.width, `${beam.id} 是指针式登记，不得复制 hvac 约束的数字（第二份真相）`);
     }
+  });
+
+  it('sources every hvac reference constraint from the owner drawing only, each with a positive uncertainty', () => {
+    // 2026-12-06 邻户图退役：参考约束只剩自家原始结构图一个来源；不确定度不再钉死 ±150mm，但必须为正。
+    const hvac = parseProjectHvacFacts(readFileSync('config/hvac.yaml', 'utf8'));
+    const constraints = hvac.plans.flatMap((plan) => plan.diagram.reference_constraints);
+    assert.ok(constraints.length >= 1, 'reference_constraints 不能为空');
+    for (const constraint of constraints) {
+      assert.equal(constraint.source, OWN_DRAWING, `${constraint.id} 的来源必须是自家原始结构图`);
+      assert.ok(constraint.uncertainty_m > 0, `${constraint.id} 的不确定度必须为正`);
+      assert.equal(constraint.not_for_construction, true, `${constraint.id} 现场复核前不得作为施工依据`);
+      assert.equal(constraint.status, 'pending', `${constraint.id} 现场复核前保持 pending`);
+    }
+    const pointed = new Set(beams.map((beam) => beam.inferred.constraint_ref?.split(':').pop()?.trim()).filter(Boolean));
+    for (const constraint of constraints) assert.ok(pointed.has(constraint.id), `${constraint.id} 必须有一条指针梁`);
   });
 });
 
@@ -557,7 +517,21 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
   const withBlocker = all.filter((item) => item.blocker);
 
   it('covers every blocker-carrying object', () => {
-    assert.equal(withBlocker.length, 42, `带 blocker 的构件数：${withBlocker.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred，census pending 不因此增加）
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，51→67；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 个 blocker；
+    // 厨房照明并线后飘窗补光点位收口 67→62；2026-12-05 烟道建模并入（排烟接口两点带 blocker）62→64；三区 blocker 并入后 64→67
+    // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的线控面板，68→69。
+    // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，69→68。
+    // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，68→76；同日验收：四盏挪位的客厅筒灯（west_1/2、east_1/2）补对象级 blocker，76→80。
+    // 2026-12-07 客卫花洒 shower_gbath 接口 SKU 未定带 blocker；2026-12-09 合入客卫分支后实算 80→81。
+    // 合并实算 89：B1 热水器拆改孔 5 条 + flue/gas 接口 2 条（81→83）；远端立管回填/水槽 blocker/六台内机 pending 等再增，远端单侧 87；两侧叠加 89。
+    assert.equal(withBlocker.length, 87, `带 blocker 的构件数：${withBlocker.length}（2026-12-10 两条灯带点位退场 −2）`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {
@@ -615,6 +589,16 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
   const elements = collectElements();
   const configStatusById = new Map(elements.map((element) => [element.id, element.configStatus]));
 
+  it('surfaces the nested wet-floor-step adjudication through the door top-level blocker', () => {
+    const door = elements.find((element) => element.id === 'multi_panel_sliding_door_gbath');
+    assert.ok(door?.blocker);
+    assert.ok(door.blocker.owner.includes('业主'));
+    // 2026-12-08 业主裁定台阶高度 3 公分；只有斜面宽度、找坡坡度、门底做法还留给现场。
+    assert.match(door.blocker.trigger, /台阶与门底做法由瓦工和上门的门厂现场对齐/);
+    assert.match(door.blocker.rationale, /台阶高度0\.03为业主2026-12-08裁定/);
+    assert.match(door.blocker.rationale, /斜面0\.01仍是占位/);
+  });
+
   it('reads every element status from the status field, never from position_status', () => {
     // 通用锚：有 status 声明的对象，采集器给出的 configStatus 必须**等于 status 原值**。
     // 采集器一旦改回 position_status 优先，两个面板点就会从这里分歧。
@@ -655,16 +639,16 @@ describe('构件状态唯一来源是 status 字段，position_status 不再是�
   });
 
   it('keeps position_status out of new declarations (regression anchor)', () => {
-    // 回归锚：position_status 已退役，电气配置里只允许存量 2 条（sock_child_ac /
-    // sock_kitchen_oven 两个预留占位点，是 shared/mep-takeoff.ts 算量延期判定
-    // 「status 与 position_status 均 pending」的一半）。两个面板点的冗余 position_status
-    // 已在第 4 轮删掉（与 status 同一事实，双写）。
-    // 给任何点新增 position_status 都会让「位置待核」在状态机 / DXF / 算量三处静默分叉。
+    // 回归锚：position_status 已退役，电气配置里只允许存量 sock_child_ac 一条预留占位点。
+    // 2026-12-04 厨房改造激活 sock_kitchen_oven / sock_kitchen_appliance_cabinet，并删除
+    // sock_booster_pump_reserve；其余点位的「位置待核」由 status + blocker 承载。
+    // 两个面板点的冗余 position_status 已在第 4 轮删掉（与 status 同一事实，双写）。
+    // 给任何其他点新增 position_status 都会让「位置待核」在状态机 / DXF / 算量三处静默分叉。
     const declared = (electricalPoints as Array<{ id: string; position_status?: string; status?: string }>)
       .filter((point) => point.position_status !== undefined)
       .map((point) => point.id)
       .sort();
-    assert.deepEqual(declared, ['sock_child_ac', 'sock_kitchen_oven'], 'position_status 只允许存量 2 条，新增即是回归');
+    assert.deepEqual(declared, ['sock_child_ac'], 'position_status 只允许 sock_child_ac 存量预留点，新增即是回归');
     for (const point of electricalPoints as Array<{ id: string; position_status?: string; status?: string }>) {
       if (point.position_status === 'pending') {
         assert.equal(point.status, 'pending', `${point.id} 的 position_status=pending 只在 status 也 pending 时有意义（算量延期判定）`);

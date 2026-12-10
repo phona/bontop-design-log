@@ -1,0 +1,1768 @@
+# 本轮的全部结构化记录（brief/datum/fact_table/objects/review/index 一件套）。
+# 原记录阶段仅冻结设计口径；2026-12-02 后续任务书授权实施热水器迁墙与北平台浅柜，相关配置/代码/测试改动已纳入目标分支。
+# 2026-12-03 当前状态：厨房布局与 MEP 已实施；热水器冻结/实施墙为 w_kit_west 东脸；北平台浅柜已撤销。西墙电器柜为 2.0m 柜体 + 0.495m 固定顶封、总高 2.495m（按 2.50m 吊顶留 5mm 竣工缝）；口袋门外侧完全开放，不设门套、封边或遮挡板。
+# 2026-12-05：业主放弃迁阳台，维持热水器现位；新增燃气/排烟候选线与 5 孔拆改登记，并将机身修正为 340mm 宽 × 540mm 高，详见 review.water_heater_alteration_visualization_20261205。
+# 旧“柜背遮挡口袋门”西墙态、独立挡板、薄隔板、单对象与两对象合并布局均已 superseded；现行开放态无门套已取证，不代表现场验收，delivery_ready=false；既有 verify:mep 基线与 site_pending 项未关闭。
+schema: design-iteration-round/v1
+iteration_id: doujia-alignment-20261202
+index:
+  order: 66
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: 抖家量房北向、阳台门、增压泵预留、客卫窗与外机落位的对齐记录；厨房布局与 MEP 已实施，热水器锚 w_kit_west 东脸；北平台浅柜撤销。西墙电器柜现为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设门套、封边或遮挡板；旧柜背遮挡、独立挡板、薄隔板、单对象与两对象合并布局均为 superseded 历史。现行开放态无门套已取证，不代表现场验收，既有 MEP 基线与现场项未关闭，未交付。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  subject: 抖家图对齐与厨房/客卫/北平台设计口径冻结
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-doujia-alignment-20261202
+    authority: 本轮任务书（业主决定），不是 Agent 推断
+    frozen_at: '2026-12-02'
+    normalized_decisions:
+      - 保留抖家量房图北向，不旋转、不镜像重标几何。
+      - 阳台门 820×2000mm，北端合页，向外开朝西南。
+      - 增压泵与预留插座锚定 kitchen.cabinet_run_north_east 柜内；只预留、不安装，正常 3D 隐藏。
+      - 客卫北窗保持 550×1155mm、sill 1360mm，只补 3D 窗框、玻璃和窗台。
+      - 外机放 north_platform，provisional (6.60,-0.8275)，正面 south，634×400×404mm，底部 y=0.05。
+      - 外机供电 220V 单相，C40A，3×10mm²；通讯 2 芯屏蔽×2.75mm²。
+  priority:
+    - 量房图方向与现有局部坐标一致，避免全屋镜像/旋转。
+    - 保留已确认的窗洞和柜体关系，只补表达，不扩大结构改动。
+    - 外机、供电和通讯采用厂家手册可追溯规格，同时保留现场安装前置条件。
+  allowed_scope:
+    files:
+      - docs/design-iterations/doujia-alignment-20261202/round.yaml
+      - survey/doujia-701-20261130/**
+    changes:
+      - 归档用户提供的抖家 PDF、平台截图、现场照片和空调手册截图。
+      - 用单个 round.yaml 登记来源 SHA256、设计基准、事实、对象与后续验收口径。
+  forbidden:
+    files:
+      - config/**
+      - app/**
+      - server/**
+      - shared/**
+      - scripts/**
+      - docs/design-iterations/INDEX.yaml
+    changes:
+      - 不修改 model-geometry、house、openings、electrical、plumbing、hvac 或任何模型配置。
+      - 不运行文档索引生成器，不改生成物。
+      - 不提交、不推送、不做任何 git 状态变更操作。
+      - 不把 provisional 外机坐标当成放线坐标。
+      - 不安装增压泵、不将预留插座接入当前拓扑。
+  implementation_extension:
+    alignment_id: task-kitchen-appliance-cabinet-recording-20261203
+    authority: 2026-12-03 本阶段任务书（业主决定）
+    frozen_at: '2026-12-03'
+    scope: layout_and_mep_implementation_and_documentation_audit
+    implementation_status: implemented_uncommitted_no_casing_final_visual_confirmed_not_site_accepted
+    model_config_changes: layout_and_mep_implemented; revoked_shallow_cabinet_removed; appliance_cabinet_body_2m_plus_0.495m_top_filler; pocket_door_fully_open_no_concealment_panel; pocket_door_jamb_casings_added
+    generated_files: no_casing_final_views_regenerated
+    commit_or_push: not_authorized
+    supersedes:
+      - target: north_platform.shallow_cabinet
+        previous: 北平台浅柜对象、类型、recipe、专项测试及派生净距风险记录已实施
+        current: 全部撤销；不再按该柜外廓或净距结论采购
+      - target: pocket_screen_kitchen
+        previous: 口袋门曾由 pocket_cabinet_kitchen 口袋柜/门扇叠收仓遮挡，后一度改为18mm薄隔板，再曾删除并由西墙电器柜柜背遮挡，随后新增独立C形固定挡板
+        current: 独立挡板已撤销；业主选择口袋门外侧完全开放，不设遮挡板，门扇叠收区直接外露；门洞两侧不加门套或封边
+      - target: kitchen.pocket_door_appliance_cabinet
+        previous: 北平台浅柜占用 COST-150-13；后续曾为独立电器柜，又在 pocket_cabinet_kitchen 单对象方案中删除；再恢复为西墙2.0m柜背遮挡态
+        current: 独立普通电器柜 furnishing 位于西墙 w_vrv_east 东脸，along=0.345、rotation=90，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]；2.0m柜体+0.495m固定顶封，总高2.495m（按2.50m吊顶留5mm竣工缝）；口袋门外侧完全开放；功能为饭煲/微波炉/收纳，无电视；宽深600×350mm与现场接口仍site_pending
+      - target: kitchen.sink
+        previous: kitchen.cabinet_run_north_east
+        current: kitchen.cabinet_run_north_west 西端
+      - target: gbath.robot_dock
+        previous: 客卫台盆下/走廊旧位及 kitchen.cabinet_run_north_west 西端缺口
+        current: kitchen.cabinet_run_north_west 东端，北移使柜门齐平
+      - target: kitchen.dishwasher
+        previous: 水槽旁柜内候选
+        current: kitchen.countertop_bridge 桥位预留
+      - target: booster-pump-reserve / booster-outlet-reserve
+        previous: kitchen.cabinet_run_north_west 东半
+        current: kitchen.cabinet_run_north_east 柜内预留
+      - target: kitchen.water_heater
+        previous: w_kit_south 北脸东垛
+        current: 厨房西墙 w_kit_west 东脸；KL7PRO；w_vrv_east 仍为实体共墙，不是热水器锚点
+    decisions:
+      - id: kitchen-sink-north-west-west-end
+        statement: 洗手台定位于厨房西北柜西端。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: robot-north-west-east-end
+        statement: 机器人泊位定位于厨房西北柜东端，并北移，使柜门齐平。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: dishwasher-bridge-reserve
+        statement: 洗碗机留在桥位预留，宿主为 kitchen.countertop_bridge。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: booster-pump-north-east-cabinet
+        statement: 增压泵与预留插座定位于厨房东北柜内，只预留、不安装。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: water-heater-kl7pro-west-wall
+        statement: 燃气热水器按 KL7PRO 方向挂厨房西墙 w_kit_west 东脸。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: w-vrv-east-restored-solid
+        statement: w_vrv_east 恢复实体墙，不再按待拆墙处理。
+        status: frozen
+        model_sync: implemented_uncommitted
+      - id: pocket-door-appliance-cabinet
+        statement: 历史西墙柜背遮挡态：pocket_screen_kitchen 薄隔板已删除，独立普通电器柜 kitchen.pocket_door_appliance_cabinet 移至西墙 w_vrv_east 东脸，柜背遮挡口袋门，功能为饭煲/微波炉/收纳，无电视。
+        status: superseded
+        superseded_by: west-wall-cabinet-top-filler-and-pocket-screen-20261203
+        model_sync: superseded
+      - id: pocket-door-appliance-cabinet-location-correction-20261203
+        statement: 历史更正：电器柜曾从口袋门北侧东端迁到西端、口袋柜东侧；该独立柜位置口径先被两对象合并、再被历史单对象制取代，随后薄隔板方案也被最终西墙电器柜方案取代。
+        status: superseded
+        superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+        model_sync: superseded
+        changes: 历史位置由东端改为西端；功能仍为饭煲/微波炉/收纳、无电视，600×350×2000mm仍为inferred/site_pending。
+        why_old_was_wrong: 2026-12-03早前把“北侧”误落实为“东端”，且owner_review PASS只证明当时东端几何与可见证据一致，未证明业主意图；该验收被业主位置更正取代。
+        supersedes: [2026-12-03 早前电器柜口袋门北侧东端口径及当日owner_review对东端位置的接受]
+      - id: pocket-door-appliance-cabinet-merge-correction-20261203
+        statement: '历史方案：电器模块西移49.5mm，与 pocket_cabinet_kitchen 零间隙贴合，但仍是两个稳定对象；该两对象合并、其后的单对象方案及薄隔板布局均由最终西墙电器柜方案取代。'
+        status: superseded
+        superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+        model_sync: superseded
+        changes: 历史两对象态沿位1.0505、wall_clearance=0，中心(8.451,1.17)，bbox x[8.151,8.751] z[0.995,1.345]；插座(8.451,1.32)；COST-150-13 曾 targets=[kitchen.pocket_door_appliance_cabinet]，MODEL-PKG-150/PKG-150 曾按68个对象登记。
+        supersedes:
+          - 2026-12-03早前口袋门北侧东端位置
+          - '2026-12-03西端独立柜沿位1.10、中心(8.5005,1.17)、bbox x[8.2005,8.8005]、49.5mm间隙与插座(8.5005,1.32)口径'
+        why_old_was_wrong: 旧东端位置误解业主意图；旧西端及两对象合并方案仍保留独立 furnishings/placed 身份，曾被误解为应合并为单对象；业主最终更正为薄隔板遮挡口袋门，电器柜保持独立普通 furnishing。
+        historical_browser_evidence: [tmp/capture/kitchen-cabinet-merged-20261203/merged_open.png, tmp/capture/kitchen-cabinet-merged-20261203/merged_closed.png]
+        historical_visual_confirmation: 仅覆盖当时两对象合并态；开视图显示一件连续组合柜，闭合口袋门位于柜前且未见可见碰撞，不代表最终西墙电器柜态或现场验收。
+      - id: pocket-cabinet-single-object-correction-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+        previous: pocket_cabinet_kitchen 与 kitchen.pocket_door_appliance_cabinet 是两个稳定对象，视觉合并但身份、碰撞、成本与包范围分开
+        then_current: 历史单对象方案：pocket_cabinet_kitchen 是唯一口袋柜对象；appliance_module 是 shared/pocket-cabinet.ts 派生的子部件，独立 furnishing、FURNITURE_DIMS 与 placed 身份删除，门扇叠收仓保留
+        historical_geometry: "电器模块中心(8.451,1.17)、bbox x[8.151,8.751] z[0.995,1.345]、color '#c3a986'；sock_kitchen_appliance_cabinet 曾锚 {source: furniture, id: pocket_cabinet_kitchen:appliance_module, offset: {x: 0, z: 0.15}}，解算(8.451,1.32)。"
+        historical_consumers: [SceneBuilder, verify-spatial, ProjectCatalog.getDerivedFurnitureParts, DXF A-FURN]
+        historical_dxf_label: pocket_cabinet_kitchen:appliance_module
+        historical_cost_and_scope: COST-150-13 曾 targets=[pocket_cabinet_kitchen]；PKG-150/MODEL-PKG-150 曾登记66个 furnishings + pocket overlay =67个对象
+        supersedes: [appliance-cabinet-merged-flush-correction-20261203, appliance-cabinet-west-location-correction, 2026-12-03早前东端位置口径]
+        superseded_reason: 业主最终更正口袋门由薄隔板遮挡，不是口袋柜；独立普通电器柜恢复，不再保留 U 形口袋柜、appliance_module、shared/pocket-cabinet.ts 及派生宿主/DXF/catalog/cost overlay 扩展。
+        historical_browser_evidence: [tmp/capture/pocket-cabinet-single-20261203/single_cabinet_open.png, tmp/capture/pocket-cabinet-single-20261203/single_cabinet_closed.png]
+        historical_browser_evidence_status: captured_for_superseded_single_object_not_current_acceptance
+      - id: pocket-screen-and-independent-appliance-cabinet-correction-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+        model_sync: superseded
+        previous: 历史单对象方案把口袋门遮挡与电器位合并为 pocket_cabinet_kitchen，并派生 appliance_module
+        then_current: 历史薄隔板方案：pocket_screen_kitchen 是18mm不透明薄隔板 wall_run，points (7.508,1.1535)->(8.151,1.1535)，height 2.555，color '#c3a986'，AABB x[7.508,8.151] z[1.1445,1.1625]，属 PKG-090/MODEL-PKG-090；独立电器柜中心(8.451,1.17)、bbox x[8.151,8.751] z[0.995,1.345]
+        historical_socket: { id: sock_kitchen_appliance_cabinet, offset: { x: 0, z: 0.15 }, resolved_x: 8.451, resolved_z: 1.32 }
+        historical_cost_and_scope: COST-150-13 曾名口袋门隔板旁电器柜，targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay
+        removed_extensions: [U形 pocket_cabinet_kitchen, appliance_module, shared/pocket-cabinet.ts, 派生宿主, DXF派生标签, ProjectCatalog派生部件, cost overlay扩展]
+        historical_retained_support: wall_run.color当时支持保留，现随薄隔板删除已移除
+        supersedes: [pocket-cabinet-single-object-correction-20261203, appliance-cabinet-merged-flush-correction-20261203, appliance-cabinet-west-location-correction, 2026-12-03早前东端位置口径]
+        superseded_reason: 业主最终更正为删除薄隔板，将独立电器柜移到西墙 w_vrv_east 东脸，以柜背遮挡口袋门。
+        historical_browser_evidence: [tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_open.png, tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_closed.png]
+        historical_browser_evidence_status: captured_for_superseded_thin_screen_layout_not_current_acceptance
+        historical_browser_ready: true
+        historical_gate_visual: CLEAR
+      - id: west-wall-cabinet-pocket-door-concealment-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: west-wall-cabinet-top-filler-and-pocket-screen-20261203
+        model_sync: superseded
+        previous: 历史薄隔板方案以 pocket_screen_kitchen 遮挡口袋门，电器柜位于薄隔板东侧
+        current: 历史西墙柜背遮挡态：pocket_screen_kitchen 全部删除；独立普通电器柜 kitchen.pocket_door_appliance_cabinet 移至西墙 w_vrv_east 东脸，柜背遮挡口袋门，无独立隔板
+        appliance_cabinet:
+          object_id: kitchen.pocket_door_appliance_cabinet
+          furnishing_type: normal_independent_furnishing
+          wall: w_vrv_east
+          wall_side: east
+          along: 0.345
+          rotation_deg: 90
+          center: { x: 7.683, z: 1.02 }
+          bbox: { x: [7.508, 7.858], z: [0.72, 1.32] }
+          height_m: 2.0
+          suggested_dimensions_mm: { width: 600, depth: 350, height: 2000 }
+          dimension_status: { width: inferred, depth: inferred, height: declared, site: site_pending }
+          function: [饭煲, 微波炉, 收纳]
+          excludes: [电视]
+          pocket_door_concealment: 柜背遮挡口袋门，无独立screen
+          socket:
+            id: sock_kitchen_appliance_cabinet
+            anchor: { source: furniture, id: kitchen.pocket_door_appliance_cabinet, offset: { x: -0.15, z: 0 } }
+            resolved_x: 7.533
+            resolved_z: 1.02
+          mep_penetration: { wall: w_kit_south, x: 7.55, location: door_header }
+          mep_route_jog: { x: 7.55, corridor_z: 4.6, reason: avoid_refrigerant_trunk }
+          cost_component: COST-150-13
+          cost_component_name: 口袋门后电器柜
+          cost_targets: [kitchen.pocket_door_appliance_cabinet]
+          model_package: MODEL-PKG-150
+          budget_package: PKG-150
+          package_object_count: 66
+          package_scope_note: PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay。
+        package_scope: PKG-090/MODEL-PKG-090 无 pocket screen；PKG-150/MODEL-PKG-150 仍为66个 furnishings
+        removed: [pocket_screen_kitchen, 薄隔板对象及其PKG-090/MODEL-PKG-090归属]
+        retained_removed_extensions: [U形 pocket_cabinet_kitchen, appliance_module, shared/pocket-cabinet.ts, 派生宿主, DXF/catalog/cost overlay扩展保持移除]
+        supersedes: [pocket-screen-and-independent-appliance-cabinet-correction-20261203, pocket-cabinet-single-object-correction-20261203, appliance-cabinet-merged-flush-correction-20261203, appliance-cabinet-west-location-correction, 2026-12-03早前东端位置口径]
+        why_old_was_wrong: 薄隔板方案被业主最终更正；口袋门不再需要独立screen，改由西墙电器柜柜背遮挡。
+        browser_evidence: [tmp/capture/west-wall-cabinet-20261203/west_cabinet_open.png, tmp/capture/west-wall-cabinet-20261203/west_cabinet_closed.png]
+        browser_evidence_status: captured_static_visual_checked_not_site_accepted
+        browser_ready: true
+        gate_visual: CLEAR
+        evidence: [2026-12-03业主最终更正, config/house.yaml, config/electrical.yaml, config/plumbing.yaml, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      - id: west-wall-cabinet-top-filler-and-pocket-screen-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: pocket-door-fully-open-20261203
+        model_sync: superseded
+        previous: 西墙电器柜柜背遮挡态：柜高2.0m，口袋门叠收区实际为x[7.4805,8.11675] z[1.3675,1.5675] y[0,2.555]，柜背无法覆盖东侧、南侧和顶部
+        current: 电器柜保持2.0m柜体并增加0.495m固定顶封，总高2.495m（按2.50m吊顶留5mm竣工缝）；口袋门改由独立固定挡板 pocket_door_concealment_kitchen 遮挡，不做口袋柜
+        appliance_cabinet:
+          object_id: kitchen.pocket_door_appliance_cabinet
+          wall: w_vrv_east
+          wall_side: east
+          along: 0.345
+          rotation_deg: 90
+          center: { x: 7.683, z: 1.02 }
+          bbox: { x: [7.508, 7.858], z: [0.72, 1.32] }
+          body_height_m: 2.0
+          top_filler_height_m: 0.495
+          total_height_m: 2.495
+          suggested_dimensions_mm: { width: 600, depth: 350, height: 2495 }
+          dimension_status: { width: inferred, depth: inferred, height: inferred, site: site_pending }
+          function: [饭煲, 微波炉, 收纳]
+          excludes: [电视]
+          pocket_door_concealment: pocket_door_concealment_kitchen
+          socket: { id: sock_kitchen_appliance_cabinet, offset: { x: -0.15, z: 0 }, resolved_x: 7.533, resolved_z: 1.02 }
+          mep_penetration: { wall: w_kit_south, x: 7.55, location: door_header }
+          cost_component: COST-150-13
+          cost_component_name: 西墙电器柜（2.0m柜体+0.495m顶封）
+          cost_targets: [kitchen.pocket_door_appliance_cabinet]
+          model_package: MODEL-PKG-150
+          budget_package: PKG-150
+        pocket_door_concealment:
+          object_id: pocket_door_concealment_kitchen
+          element_type: wall_run
+          thickness_mm: 18
+          height_m: 2.5
+          color: '#b79e7c'
+          shape: C形固定薄板（北回板+东回板+南挡板），西侧借墙/柜背
+          actual_stack_bbox: { x: [7.4805, 8.11675], z: [1.3675, 1.5675], y: [0, 2.555] }
+          installation_clearance_mm: { east: 14.25, south: 23.5, north: 39.5 }
+          model_package: MODEL-PKG-090
+          budget_package: PKG-090
+          cost_component: COST-090-03
+        package_scope: PKG-150/MODEL-PKG-150 仍为66个 furnishings；PKG-090/MODEL-PKG-090 增加 pocket_door_concealment_kitchen，共13个对象
+        supersedes: [west-wall-cabinet-pocket-door-concealment-20261203]
+        why_old_was_wrong: 柜背位于门扇叠收区北侧且深度只有350mm，门扇东侧259mm、顶部555mm仍在柜外；柜高2.0m距厨房吊顶2.50m另有500mm空隙。独立挡板与通顶外观分别解决遮挡和成品柜感。
+        browser_evidence: [tmp/capture/pocket-screen-topfiller-20261203/dining_open.png, tmp/capture/pocket-screen-topfiller-20261203/dining_closed.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_open.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_closed.png]
+        browser_evidence_manifest: tmp/capture/pocket-screen-topfiller-20261203/manifest.json
+        gate_visual: CLEAR
+        browser_evidence_status: captured_four_views_not_site_accepted
+        evidence: [2026-12-03业主复核, config/house.yaml, config/model/envelope/openings.yaml, shared/render/FixtureFactory.ts, shared/render/SceneBuilder.ts, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      - id: pocket-door-fully-open-20261203
+        recorded_at: '2026-12-03'
+        status: frozen
+        model_sync: implemented_uncommitted_visual_confirmed_not_site_accepted
+        previous: 独立C形固定挡板遮挡口袋门，电器柜2.0m柜体+0.495m顶封
+        current: 业主选择口袋门外侧完全开放；删除 pocket_door_concealment_kitchen，不设封边或固定挡板，门扇叠收区直接外露；电器柜2.0m柜体+0.495m顶封保持不变
+        appliance_cabinet:
+          object_id: kitchen.pocket_door_appliance_cabinet
+          wall: w_vrv_east
+          wall_side: east
+          along: 0.345
+          rotation_deg: 90
+          center: { x: 7.683, z: 1.02 }
+          bbox: { x: [7.508, 7.858], z: [0.72, 1.32] }
+          body_height_m: 2.0
+          top_filler_height_m: 0.495
+          total_height_m: 2.495
+          pocket_door_concealment: fully_open_no_panel
+          socket: { id: sock_kitchen_appliance_cabinet, offset: { x: -0.15, z: 0 }, resolved_x: 7.533, resolved_z: 1.02 }
+          cost_component: COST-150-13
+          model_package: MODEL-PKG-150
+          budget_package: PKG-150
+        package_scope: PKG-150/MODEL-PKG-150 仍为66个 furnishings；PKG-090/MODEL-PKG-090 回到12个对象，不含固定挡板
+        supersedes: [west-wall-cabinet-top-filler-and-pocket-screen-20261203 的固定挡板部分]
+        why_old_was_wrong: 业主认为外侧封边非必要，正常使用可从洞口拉出门扇；完全开放接受门扇叠收区外露。
+        browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/kitchen_closed.png]
+        browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+        browser_evidence_status: captured_four_views_not_site_accepted
+        evidence: [2026-12-03业主选定外侧完全开放, config/house.yaml, config/model/envelope/openings.yaml, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      - id: pocket-door-jamb-casings-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: pocket-door-wood-casing-visible-20261203
+        model_sync: superseded
+        previous: 口袋门外侧完全开放，被理解为门洞也不需要任何封边
+        current: 业主澄清：外侧开放指不封口袋门扇叠收区，但门洞左右两侧必须保留封边/门套
+        jamb_casing:
+          opening_id: kitchen_dining_sliding_door
+          width_mm: 50
+          depth_mm: 205
+          projection_mm: 0
+          geometry_source: openingEnds + wallFaces
+          exports: [3D, A-DOOR, floor-plan]
+        unchanged:
+          - pocket_side: start
+          - panels: 4
+          - open: true
+          - no pocket_door_concealment_kitchen
+          - cabinet footprint and socket/MEP unchanged
+        package_scope: PKG-090/MODEL-PKG-090 仍为12个对象；封边属于既有门洞对象，不新增包范围
+        supersedes: [pocket-door-fully-open-20261203 的“无任何封边”解释]
+        browser_evidence: [tmp/capture/pocket-door-jamb-casings-20261203/dining_open.png, tmp/capture/pocket-door-jamb-casings-20261203/dining_closed.png, tmp/capture/pocket-door-jamb-casings-20261203/kitchen_open.png, tmp/capture/pocket-door-jamb-casings-20261203/kitchen_closed.png, tmp/capture/pocket-door-jamb-casings-20261203/jamb_closeup.png]
+        browser_evidence_manifest: tmp/capture/pocket-door-jamb-casings-20261203/manifest.json
+        browser_evidence_status: captured_for_superseded_flush_casing_not_current_acceptance
+        evidence: [2026-12-03业主按图确认门洞两侧封边, config/layout/model-geometry.yaml, shared/opening-casing.ts, shared/render/SceneBuilder.ts, shared/dxf/project-dxf.ts, shared/plan/floor-plan.ts]
+      - id: pocket-door-wood-casing-visible-20261203
+        recorded_at: '2026-12-03'
+        status: superseded
+        superseded_by: pocket-door-no-casing-final-20261203
+        model_sync: superseded
+        previous: 50×205mm平齐深灰封边只加深门框，外观不可见
+        current: 业主选定木色可见门套：60mm宽、20mm厚、外挑10mm、内缘距洞口边20mm，墙两侧均设
+        jamb_casing:
+          opening_id: kitchen_dining_sliding_door
+          width_mm: 60
+          depth_mm: 20
+          projection_mm: 10
+          offset_mm: 20
+          faces: [north, south]
+          color: '#b79e7c'
+          roughness: 0.55
+          geometry_source: openingEnds + wallFaces
+          exports: [3D, A-DOOR, floor-plan]
+        unchanged:
+          - pocket_side: start
+          - panels: 4
+          - open: true
+          - no pocket_door_concealment_kitchen
+          - cabinet footprint and socket/MEP unchanged
+        package_scope: PKG-090/MODEL-PKG-090 仍为12个对象；门套属于既有门洞对象，不新增包范围
+        supersedes: [pocket-door-jamb-casings-20261203]
+        browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/kitchen_closed.png]
+        browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+        browser_evidence_status: captured_four_views_not_site_accepted
+        evidence: [2026-12-03业主选定木色可见门套, config/layout/model-geometry.yaml, shared/opening-casing.ts, shared/render/SceneBuilder.ts, shared/dxf/project-dxf.ts, shared/plan/floor-plan.ts]
+      - id: pocket-door-no-casing-final-20261203
+        recorded_at: '2026-12-03'
+        status: frozen
+        model_sync: implemented_uncommitted_visual_confirmed_not_site_accepted
+        previous: 平齐封边与木色可见门套均尝试过，业主认为越加越烂
+        current: 业主最终确认：口袋门外侧完全开放，不加门套、封边或固定挡板；门扇叠收区直接外露
+        unchanged:
+          - pocket_side: start
+          - panels: 4
+          - open: true
+          - no pocket_door_concealment_kitchen
+          - cabinet footprint, top filler, socket and MEP unchanged
+        removed:
+          - jamb_casing declaration
+          - shared/opening-casing.ts
+          - 3D/DXF/floor-plan casing geometry
+          - casing-specific tests
+        package_scope: PKG-090/MODEL-PKG-090 仍为12个对象；PKG-150/MODEL-PKG-150 仍为66个 furnishings
+        supersedes: [pocket-door-wood-casing-visible-20261203, pocket-door-jamb-casings-20261203]
+        browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/kitchen_closed.png]
+        browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+        browser_evidence_status: captured_four_views_not_site_accepted
+        evidence: [2026-12-03业主最终撤销门套, config/layout/model-geometry.yaml, config/model/envelope/openings.yaml, config/anti-penetration.yaml]
+    appliance_cabinet:
+      object_id: kitchen.pocket_door_appliance_cabinet
+      furnishing_type: normal_independent_furnishing
+      wall: w_vrv_east
+      wall_side: east
+      along: 0.345
+      rotation_deg: 90
+      center: { x: 7.683, z: 1.02 }
+      bbox: { x: [7.508, 7.858], z: [0.72, 1.32] }
+      body_height_m: 2.0
+      top_filler_height_m: 0.495
+      height_m: 2.495
+      pocket_door_concealment: fully_open_no_panel
+      socket:
+        id: sock_kitchen_appliance_cabinet
+        anchor: { source: furniture, id: kitchen.pocket_door_appliance_cabinet, offset: { x: -0.15, z: 0 } }
+        resolved_x: 7.533
+        resolved_z: 1.02
+      mep_penetration: { wall: w_kit_south, x: 7.55, location: door_header }
+      mep_route_jog: { x: 7.55, corridor_z: 4.6, reason: avoid_refrigerant_trunk }
+      corrected_at: '2026-12-03'
+      correction_ref: pocket-door-fully-open-20261203
+      function: [饭煲, 微波炉, 收纳]
+      excludes: [电视]
+      suggested_dimensions_mm: { width: 600, depth: 350, height: 2495 }
+      dimension_status: { width: inferred, depth: inferred, height: inferred, site: site_pending }
+      cost_component: COST-150-13
+      cost_component_name: 西墙电器柜（2.0m柜体+0.495m顶封）
+      cost_targets: [kitchen.pocket_door_appliance_cabinet]
+      planned_cny: null
+      model_package: MODEL-PKG-150
+      budget_package: PKG-150
+      package_object_count: 66
+      package_scope_note: PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板。
+      model_sync: implemented_uncommitted_visual_confirmed_not_site_accepted
+      browser_evidence_status: captured_four_views_not_site_accepted
+      note: '建议尺寸不是下单尺寸；须现场复尺并复核西墙安装面、口袋门、冰箱、插座、散热与柜体深化。电器柜外观通顶但内部保持2.0m柜体；业主选择口袋门外侧完全开放，门扇叠收区直接外露。旧挡板与柜背遮挡态截图仅为 superseded 历史。'
+    historical_thin_screen_layout:
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      object_id: pocket_screen_kitchen
+      element_type: wall_run
+      thickness_mm: 18
+      opaque: true
+      points: [[7.508, 1.1535], [8.151, 1.1535]]
+      height_m: 2.555
+      color: '#c3a986'
+      aabb: { x: [7.508, 8.151], z: [1.1445, 1.1625] }
+      historical_model_package: MODEL-PKG-090
+      historical_budget_package: PKG-090
+      historical_browser_evidence: [tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_open.png, tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_closed.png]
+      historical_browser_evidence_status: captured_for_superseded_layout_not_current_acceptance
+      removal_note: 对象已全部删除，不再是当前对象或采购范围。
+    accepted_risks:
+      - id: robot-stove-distance
+        statement: 机器人泊位离灶台约 1.7m，由业主接受。
+        approximate_distance_m: 1.7
+        status: owner_accepted
+        owner: 业主
+        recorded_at: '2026-12-03'
+        excludes: [最终安装许可, 燃气安全验收, 现场复尺结论]
+    survey_correction:
+      id: survey-w-kit-west-part-solid
+      file: survey/701_plan_reference.yaml
+      previous_kind: demolish
+      corrected_kind: solid
+      reason: 原始结构图显示既有墙段；demolish 是设计状态误派生，survey 只记录房屋实测。
+      evidence:
+        - path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          page: 1
+          sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+        - path: survey/701_survey_20261126.pdf
+          page: 1
+          sha256: 9cfdeec063cecb4c80c5242d40cefc448bf2ab33734498ff529985298367ab14
+      original_pdf_preserved: true
+    synchronization:
+      round: recorded
+      survey: corrected_and_evidence_verified
+      schedule_audit_log: recorded
+      procurement_installation_walls: updated
+      revoked_shallow_cabinet_artifacts: removed
+      west_wall_cabinet_and_screen_removal: recorded
+      model_config: layout_and_mep_implemented_uncommitted
+      generated_files: prior_stage_views_regenerated; final_single_object_views_pending_regeneration
+  open_questions:
+    - id: outdoor-final-position
+      status: site_pending
+      owner: 业主 + 空调安装方 + 物业
+      question: north_platform 的 (6.60,-0.8275) 为 provisional；底座完成面、周边梁柱/立管、检修与通风净距、开孔和搬运路径需现场复核。
+      handling: 安装方按厂家安装简图实测并出具落位图；任一净距或结构条件不满足即重新选位，不钳位、不默认可装。
+      reverses_if: 平台净空、结构开孔许可、散热/检修距离或搬运路径不满足。
+    - id: outdoor-power-transition
+      status: site_pending
+      owner: 空调安装方 + 水电施工方
+      question: 现行 sock_vrf_outdoor_a2 已随外机迁至 north_platform 口径，暂挂 w_kit_west 厨房侧东脸（沿位 0.95，z=-0.365，h=1.60，C40A/3×10mm²）；专用插座还是硬接线、平台侧穿墙点与最终回路仍需厂家正式配电图。
+      handling: 厂家出正式配电图后，同步改 electrical、topology、MEP 穿墙与 DXF 点位；不得直接复用旧点位。
+      reverses_if: 厂家最大电流、端子制式或安装方接线方式与 C40A/3×10mm²/专用回路口径不同。
+    - id: exact-outdoor-sku
+      status: site_pending
+      owner: 业主 + 经销商
+      question: 当前合同外机为 MJV-200W-E01-LHIV，手册截图为“家用中央空调 MJV-200...”，需取得完全匹配该合同型号的完整手册/铭牌。
+      handling: 以合同型号对应厂家资料复核尺寸、电流、端子与安装净距；截图规格不能替代完整型号证明。
+      reverses_if: 手册型号后缀或铭牌与合同机不一致。
+    - id: pump-dimensions-and-height
+      status: site_pending
+      owner: 业主 + 水电施工方
+      question: 泵与插座已落入厨房东北柜内：泵中心 (10.60,-0.865)、h=0.18，插座 (10.45,-0.865)、h=0.30；泵 SKU/尺寸、柜内检修方式和激活后的阀件/回路仍待复核。
+      handling: 保持只预留不安装；激活前按泵实物复核柜内空间、电源、阀件和检修口，未触发则维持 reserve-only。
+      reverses_if: 实测水压/流量触发扩容或选泵，或东北柜内空间不足。
+    - id: balcony-door-wall-anchor
+      status: site_pending
+      owner: 设计 + 现场复尺
+      question: 门宽、门高、合页侧和开向已冻结，但任务书未给门洞中心/沿墙坐标与洞口标高。
+      handling: 依据现有墙段和现场完成面确定门洞定位后再改配置；不得从截图像素反推坐标。
+      reverses_if: 现场门洞、梁位或开启扫掠与冻结尺寸/开向冲突。
+  acceptance:
+    scope: 验证记录完整、来源哈希一致、YAML 可解析，以及厨房布局/MEP 实施后的定向门禁；不声称浏览器视觉验收或可交付。
+    done_when:
+      - round.yaml 含 brief/datum/fact_table/objects/review/index 六段且 frozen=true。
+      - survey/doujia-701-20261130/ 下每个登记文件存在且 SHA256 与登记一致。
+      - 任务书决定逐项有对象或事实承接，未知项显式 open/site_pending。
+      - 厨房布局与 MEP 已实施（未提交），文档/记录审计修正完成；不提交或推送。
+    future_implementation_commands:
+      - npm run verify:all
+      - npm run test:server
+      - npm run typecheck
+      - npm run gate:visual
+    note: 定向门禁、完整 app/server 测试、CI 基线判定与浏览器复核均属于更正前东端、合并前西端、两对象合并、pocket_cabinet_kitchen 单对象或薄隔板阶段历史，不覆盖最终西墙电器柜态。最终西墙 w_vrv_east 电器柜态开/闭静态视觉已核对（ready=true、gate CLEAR），不得沿用薄隔板或旧单柜态截图作为现行验收；静态视觉确认不代表现场验收或完整原生UI交互验收。既有 verify:mep 46 errors / 230 warnings 与 site_pending 项未关闭，delivery_ready=false。
+datum:
+  schema: interior-design-datum/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: frozen
+  units: m
+  coordinate_system: Three.js 右手系；Y 向上，+x 东、+z 南，俯视北朝上（-z）。
+  authority_refs:
+    - AGENTS.md:40-52
+    - .agents/skills/interior-design-iteration/adapters/bontop-design-log.yaml:93-105
+  global_datum:
+    orientation: 保留抖家量房北向
+    plan_origin: model-geometry 局部原点
+    plan_direction: 北=-z，南=+z，东=+x，西=-x
+    elevation_direction: +y
+    no_rotation: true
+    no_mirror: true
+  datums:
+    - id: balcony-door
+      anchor_kind: pending_wall_anchor
+      anchor_ref: null
+      plan: { width_mm: 820, height_mm: 2000, hinge: north_end, opening: outward, swing_direction: southwest, center_x: null, center_z: null }
+      elevation: { sill_m: null, head_m: null }
+      section: { wall_thickness_m: null, swing_clearance_m: null }
+      semantics: width×height；坐标与标高未提供，禁止猜测
+    - id: booster-pump-reserve
+      anchor_kind: furniture_anchor
+      anchor_ref: kitchen.cabinet_run_north_east
+      anchor_region: cabinet_interior
+      plan: { x: 10.60, z: -0.865, semantics: furniture_anchor_resolved }
+      elevation: { y: 0.18 }
+      state: reserve_only
+      normal_3d_visible: false
+    - id: booster-outlet-reserve
+      anchor_kind: furniture_anchor
+      anchor_ref: kitchen.cabinet_run_north_east
+      anchor_region: cabinet_interior
+      plan: { x: 10.45, z: -0.865, semantics: furniture_anchor_resolved }
+      elevation: { y: 0.30 }
+      state: reserve_only
+      normal_3d_visible: false
+    - id: guest-bath-north-window
+      anchor_kind: wall_opening
+      anchor_ref: win_gbath_north
+      plan: { width_mm: 550, location: guest_bath_north_wall }
+      elevation: { height_mm: 1155, sill_mm: 1360 }
+      rendering_scope: [frame, glass, sill]
+      change_scope: 3D 表达 only；洞口尺寸和墙位不变
+    - id: outdoor-unit
+      anchor_kind: room_anchor
+      anchor_ref: north_platform
+      plan: { x: 6.60, z: -0.8275, position_status: provisional, semantics: absolute_local_m }
+      elevation: { bottom_y: 0.05, height_mm: 404 }
+      dimensions_mm: { width: 634, depth: 400, height: 404 }
+      front_direction: south
+      note: 宽×深×高；正面朝南（+z）。bottom_y 为局部模型标高，不是现场完成面实测值。
+    - id: outdoor-electrical
+      anchor_kind: service_route
+      anchor_ref: outdoor_unit
+      power: { voltage_v: 220, phase: 1, breaker_a: 40, conductor: '3×10mm²', dedicated_branch: true }
+      communication: { cores: 2, shielded: true, conductor_mm2: 2.75 }
+fact_table:
+  schema: interior-design-fact-table/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: frozen
+  source_policy:
+    user_request: 本轮任务书为最高优先级冻结依据。
+    archive_root: survey/doujia-701-20261130/
+    authority_refs:
+      - config/layout/model-geometry.yaml
+      - config/house.yaml
+      - config/electrical.yaml
+      - config/plumbing.yaml
+      - config/hvac.yaml
+    note: 截图只证明其可见内容；不用于反推未标注坐标。当前施工状态仍为尚未交房（AGENTS.md:5-8）。
+  facts:
+    confirmed:
+      - id: doujia-north
+        statement: 保留抖家量房图的北向，不做旋转或镜像。
+        source_refs: [task:保留量房北向, survey/doujia-701-20261130/doujia-plan-20261130-sheet2.pdf]
+        basis: 用户明确决定；图面含指北针。
+        affected_objects: [survey-datum]
+        status: resolved
+      - id: balcony-door-spec
+        statement: 阳台门 820×2000mm，北端合页，外开朝西南。
+        source_refs: [task:阳台门820×2000mm、北端合页、外开朝西南]
+        affected_objects: [balcony-door]
+        status: resolved
+      - id: booster-pump-spec
+        statement: 泵已落到厨房东北柜内预留，只预留不安装，正常3D隐藏；解算中心 (10.60,-0.865)、h=0.18，泵 SKU/尺寸和安装检修仍待现场复核。
+        source_refs: [task:泵与插座改定位于厨房东北柜内, config/house.yaml:629]
+        affected_objects: [booster-pump-reserve]
+        status: resolved
+      - id: booster-outlet-spec
+        statement: 插座已落到厨房东北柜内预留，只预留不安装、不接入当前 topology；解算 (10.45,-0.865)、h=0.30，激活后的回路与检修仍待现场复核。
+        source_refs: [task:泵与插座改定位于厨房东北柜内, config/electrical.yaml]
+        affected_objects: [booster-outlet-reserve]
+        status: resolved
+      - id: guest-window-current
+        statement: 现行窗洞声明已经是 win_gbath_north：宽 0.55、高 1.155、sill 1.36，属 guest_bath。
+        source_refs: [config/layout/model-geometry.yaml:862]
+        affected_objects: [guest-bath-north-window]
+        status: resolved
+      - id: guest-window-scope
+        statement: 客卫北窗只补 3D 窗框、玻璃和窗台，保持 550×1155、sill1360。
+        source_refs: [task:客卫北窗保持]
+        affected_objects: [guest-bath-north-window]
+        status: resolved
+      - id: pocket-screen-removed
+        statement: pocket_screen_kitchen 薄隔板对象已全部删除；PKG-090/MODEL-PKG-090 不再含 pocket screen，口袋门改由西墙电器柜柜背遮挡。
+        source_refs: [task:2026-12-03业主最终更正, config/model/envelope/openings.yaml, config/model-package-links.yaml]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: resolved
+      - id: appliance-cabinet-location-function
+        statement: kitchen.pocket_door_appliance_cabinet 是西墙 w_vrv_east 东脸、along=0.345、rotation=90的独立普通电器柜，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]、height 2.0；柜背遮挡口袋门，功能为饭煲、微波炉和收纳，不设置电视。
+        source_refs: [task:2026-12-03业主最终更正, config/house.yaml]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: resolved
+      - id: appliance-cabinet-socket-anchor
+        statement: 'sock_kitchen_appliance_cabinet 直接锚定独立 furnishing kitchen.pocket_door_appliance_cabinet，offset {x: -0.15, z: 0}，解算(7.533,1.02)；MEP路线在走廊z4.6处折至x7.55，并穿w_kit_south门头x7.55。'
+        source_refs: [task:2026-12-03插座与MEP穿墙点更正, config/electrical.yaml, config/plumbing.yaml]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: resolved
+      - id: appliance-cabinet-cost-package-scope
+        statement: COST-150-13 名称为口袋门后电器柜，targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 无 pocket screen。
+        source_refs: [schedule/phase-1/control.yaml, config/model-package-links.yaml]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: resolved
+      - id: appliance-cabinet-suggested-dimensions
+        statement: 独立电器柜高度声明2.0m，建议宽深600×350mm；宽深为inferred，须site_pending复尺与柜体深化后锁定。
+        source_refs: [task:2026-12-03业主最终更正, config/house.yaml]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: open
+      - id: pocket-removed-implementation-history
+        statement: U形 pocket_cabinet_kitchen、appliance_module、shared/pocket-cabinet.ts、派生宿主/DXF/catalog/cost overlay扩展保持移除；pocket_screen_kitchen 亦已删除；wall_run.color支持现已移除。
+        source_refs: [task:2026-12-03移除薄隔板并保留历史]
+        affected_objects: [kitchen.pocket_door_appliance_cabinet]
+        status: resolved
+      - id: outdoor-position
+        statement: 外机放 north_platform，provisional (6.60,-0.8275)，正面 south。
+        source_refs: [task:外机放north_platform, config/layout/model-geometry.yaml:274-277]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: outdoor-dimensions
+        statement: 外机 634×400×404mm，底部 y=0.05；手册截图给出宽 634、高 404、双风轮及周边净距。
+        source_refs: [task:外机尺寸, survey/doujia-701-20261130/manual-01-installation-clearances.png, survey/doujia-701-20261130/manual-12-installation-diagram-detail.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: outdoor-electrical-spec
+        statement: 220V 单相、C40A、3×10mm²；通讯 2 芯屏蔽×2.75mm²。
+        source_refs: [task:220V单相C40A/3×10mm²， survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png]
+        basis: 用户决定与手册 200 机型行/单相系统图一致；截图表内电源线最小截面为 10mm²。
+        affected_objects: [outdoor-electrical]
+        status: resolved
+      - id: manual-installation-clearances
+        statement: 安装简图可见上方≥30cm、右侧≥60cm、左侧≥50cm、前方≥200cm，并要求穿墙进入室内前设向下弧形弯曲、最低点在室外。
+        source_refs: [survey/doujia-701-20261130/manual-01-installation-clearances.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: manual-refrigerant-limits
+        statement: 双风轮配管实际长≤100m、最远配管等效长≤70m、第一分歧管最远等效长≤20m、机间高差≤20m；单分歧管等效长按 0.5m。
+        source_refs: [survey/doujia-701-20261130/manual-06-pipe-length-height-difference.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+      - id: manual-pressure-test
+        statement: 气密性试验必须用氮气，4.0MPa、24小时压降；不得使用氧气或可燃/有毒气体；真空干燥不得用冷媒排空气。
+        source_refs: [survey/doujia-701-20261130/manual-08-vacuum-drying.png, survey/doujia-701-20261130/manual-09-pressure-test-cleaning.png]
+        affected_objects: [outdoor-unit]
+        status: resolved
+    inferred:
+    site_pending:
+      - id: platform-installation-survey
+        statement: 平台完成面、底座、开孔、通风、检修、搬运与物业许可未现场核实。
+        source_refs: [AGENTS.md:5-8, survey/doujia-701-20261130/site-north-platform-20261130.png]
+        affected_objects: [outdoor-unit, outdoor-electrical]
+        status: open
+      - id: contract-manual-match
+        statement: 手册截图为 MJV-200...，需与合同 MJV-200W-E01-LHIV 完整对应。
+        source_refs: [config/hvac.yaml:50, survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png]
+        affected_objects: [outdoor-unit, outdoor-electrical]
+        status: open
+      - id: old-outdoor-power-point
+        statement: 现行外机取电点已随外机迁至 north_platform 口径，暂挂 w_kit_west 厨房侧东脸（沿位 0.95，z=-0.365，h=1.60，C40A/3×10mm²）；平台侧专用插座/硬接线与穿墙点仍待厂家正式配电图。
+        source_refs: [config/electrical.yaml:881]
+        affected_objects: [outdoor-electrical]
+        status: open
+  source_register:
+    - id: src-doujia-sheet1
+      path: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+      sha256: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5
+      source: 业主本轮提供的抖家 PDF 附件（原文件名 01-8-701---2026.11.30-1-2-.pdf）
+      kind: external_original
+    - id: src-doujia-sheet2
+      path: survey/doujia-701-20261130/doujia-plan-20261130-sheet2.pdf
+      sha256: 43727c9d53a24a241ececf846c0c2aa4dd2fc38b6ab086d2f701d11bf2772666
+      source: 业主本轮提供的抖家 PDF 附件（原文件名 01-8-.pdf）
+      kind: external_original
+    - id: src-doujia-east-crop
+      path: survey/doujia-701-20261130/doujia-plan-20261130-east-crop.jpg
+      sha256: f41326534bc905aa06549532294a86a604812c9afc1fef90055e783dedf9ebef
+      source: 业主本轮提供的抖家图东端裁剪附件
+      kind: external_original
+    - id: src-platform-pump
+      path: survey/doujia-701-20261130/platform-3d-pump-reserve-before.png
+      sha256: 1578b8ec1ae1f9698e9eece8cbae921a3788c27a8b553157e0881c62a4aac4bc
+      source: 业主本轮提供的 3D 平台截图（泵预留旧状态）
+      kind: screenshot
+    - id: src-platform-refrigerant
+      path: survey/doujia-701-20261130/platform-3d-refrigerant-trunk-before.png
+      sha256: a1dbf799620279b173328bf67cdf43079487cb379ebf0d39036cc3d824b0a232
+      source: 业主本轮提供的 3D 平台截图（冷媒主管旧状态）
+      kind: screenshot
+    - id: src-platform-crop
+      path: survey/doujia-701-20261130/platform-3d-north-platform-crop-before.png
+      sha256: 6769f4b39f29a7c0088f35c9a9231c6d123e22a39efbc8e69369cefd2866f97f
+      source: 业主本轮提供的 3D 平台裁剪截图（北平台旧状态）
+      kind: screenshot
+    - id: src-site-platform
+      path: survey/doujia-701-20261130/site-north-platform-20261130.png
+      sha256: e2525695aeea0acd0230a5bd56f9e0bc28b82bcf877a201e0b07b7eca47452a3
+      source: 业主本轮提供的现场照片（北平台，2026-11-30）
+      kind: site_photo
+    - id: src-manual-01
+      path: survey/doujia-701-20261130/manual-01-installation-clearances.png
+      sha256: 9eb2627edf5323ae77207b1d28edc00aaa3b842af70d0a1fac083b6c3313d93e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-02
+      path: survey/doujia-701-20261130/manual-02-refrigerant-connections.png
+      sha256: bbdb3be9622ae8152f640c7a51f10326f47eb29429ece0d5225a1d03061d6ee5
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-03
+      path: survey/doujia-701-20261130/manual-03-electrical-wiring.png
+      sha256: fcae472adf49ba85c6345264f3057dd0bcab14a5d493b2efff9668aacb7396d1
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-04
+      path: survey/doujia-701-20261130/manual-04-signal-address-indoor-count.png
+      sha256: 4d4b120724fad8487d5d5ffd1162f3358dce5875c856a27c85d44dacb58d4ed7
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-05
+      path: survey/doujia-701-20261130/manual-05-installation-diagram.png
+      sha256: 875ac35c32655c00c5668ee557a822237978ac264860bb9981f567094d1d0c0e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-06
+      path: survey/doujia-701-20261130/manual-06-pipe-length-height-difference.png
+      sha256: 1cfe3ac4966ccc7efca0acdf9ea631dab25cbf77d8bcec1d20fee772d800d396
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-07
+      path: survey/doujia-701-20261130/manual-07-connection-sizes.png
+      sha256: 01df8502e4fc0e0632fda8e6a391450c119b67202cae9dfdd80dc5356b82d902
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-08
+      path: survey/doujia-701-20261130/manual-08-vacuum-drying.png
+      sha256: b22c751d76c497c98b043b1c31d1ef6554500ea6dd791f36aac894ebb32a4de7
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-09
+      path: survey/doujia-701-20261130/manual-09-pressure-test-cleaning.png
+      sha256: 66e37847c0535aa5fe9f3e4e76543e8800406483385f9ce56ffa1fb5a966698c
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-10
+      path: survey/doujia-701-20261130/manual-10-power-breaker-signal-specs.png
+      sha256: aec1c04245e6485af7d19e639f6b4fec83170a56f77edb211d83b152f758f4a2
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-11
+      path: survey/doujia-701-20261130/manual-11-connection-method-two.png
+      sha256: 4c2c2bad03ebd0ba009b9d7688cbf8070374afd656a56a976c5d74a2ae1848fd
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+    - id: src-manual-12
+      path: survey/doujia-701-20261130/manual-12-installation-diagram-detail.png
+      sha256: 7e5f4010120686b73c7f74e94685f2e9fc420fd1692c6008f9aca16ae831e06e
+      source: 业主本轮提供的 MJV-200 安装手册截图
+      kind: manual_screenshot
+objects:
+  schema: interior-design-object-manifest/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  status: implementation
+  objects:
+    - id: demolish-wall-collision-filter
+      type: collision_policy
+      owner: app + design
+      function: 第一人称碰撞与 SceneBuilder 的待拆墙可见性保持同口径，避免“看不见但撞不动”。
+      source_refs: [app/src/scene/collision-utils.ts:19-20, app/src/scene/collision-utils.ts:38-40, app/src/scene/collision-utils.test.ts:16-23, shared/render/SceneBuilder.ts:1785-1789]
+      rule: { element_type: wall, skip_when: { demolish: true }, unchanged_types: [curtain_run, wall_run, sliding_door_run, pocket_door_run] }
+      dependencies: [SceneBuilder 对 demolish 墙不渲染, 场景元素继续携带 demolish 声明]
+      maintenance: { boundary: 无设备维护；后续改墙体显隐/碰撞契约时同步复核, access_clearance: null, replaceable_parts: [], inspection_requirements: [回归 demolish 墙被过滤, 回归实体墙/玻璃/推拉门碰撞不丢失] }
+      blocker: { kind: implementation_guard, owner: [app, design], trigger: 场景元素不再携带 demolish，或渲染显隐规则改变, reverses_if: 业主另行裁定待拆墙在漫游中仍须碰撞，并同步修改可见性与测试, rationale: 当前不渲染的墙若进入碰撞体，会形成隐形墙 }
+      status: implemented_uncommitted_targeted_test_passed
+    - id: survey-datum
+      type: survey_datum
+      owner: design
+      function: 锁定抖家量房北向，防止后续几何旋转或镜像。
+      datum_refs: [global-datum]
+      interfaces: [model-geometry local coordinates]
+      maintenance: { boundary: 无需设备维护, access_clearance: null, replaceable_parts: [], inspection_requirements: [后续几何变更保持北向] }
+      blocker: { kind: alignment, owner: [design], trigger: 后续有人提议旋转/镜像量房图, reverses_if: 业主重新给出方向裁定, rationale: 方向变化会改变全屋坐标语义 }
+      status: frozen
+    - id: balcony-door
+      type: door
+      owner: design + site
+      function: 厨房/家政阳台门。
+      spec: { width_mm: 820, height_mm: 2000, hinge: north_end, opening: outward, swing: southwest }
+      dependencies: [现有阳台门洞墙段, 现场完成面]
+      maintenance: { boundary: 门扇/合页日常清洁与调试, access_clearance: null, replaceable_parts: [门扇, 合页], inspection_requirements: [复核开启扫掠与把手侧] }
+      blocker: { kind: site_measurement, owner: [design, site_measurer], trigger: 门洞定位/标高施工前, reverses_if: 现场门洞或梁位与冻结尺寸开向冲突, rationale: 任务书未给门洞坐标，禁止反推截图 }
+      status: frozen
+    - id: booster-pump-reserve
+      type: plumbing_reserve
+      owner: 水电
+      function: 全屋增压泵预留，不安装、不进入正常 3D。
+      host: kitchen.cabinet_run_north_east
+      host_region: cabinet_interior
+      geometry: { x: 10.60, z: -0.865, y: 0.18 }
+      state: reserve_only
+      normal_3d_visible: false
+      dependencies: [booster-outlet-reserve, 柜内检修空间]
+      maintenance: { boundary: 预留位由柜体/水电共同保护；激活时安装、调试、清障, access_clearance: null, replaceable_parts: [], inspection_requirements: [交付前确认预留位未被柜体封死, 激活前复核泵SKU和阀件] }
+      blocker: { kind: pending_activation, owner: [业主, 水电施工方], trigger: 实测入户动压低于0.15MPa或双卫同时开水流明显变小, reverses_if: 未触发则永久维持预留；触发则按泵SKU重算柜内空间与回路, rationale: 只预留不安装是冻结决定 }
+      status: implemented_uncommitted
+    - id: booster-outlet-reserve
+      type: electrical_reserve
+      owner: 水电
+      function: 增压泵未来专用电源预留，不安装可见面板、不接入当前 topology、不占箱位。
+      host: kitchen.cabinet_run_north_east
+      host_region: cabinet_interior
+      geometry: { x: 10.45, z: -0.865, y: 0.30 }
+      state: reserve_only
+      normal_3d_visible: false
+      dependencies: [booster-pump-reserve]
+      maintenance: { boundary: 预留管线由水电标识和保护，激活前核验绝缘与接地, access_clearance: null, replaceable_parts: [], inspection_requirements: [交付前确认线位和柜内可接近性] }
+      blocker: { kind: pending_activation, owner: [业主, 水电施工方], trigger: 增压泵激活或柜内方案改变, reverses_if: 泵未激活则保持预留、不接入拓扑；激活则按泵功率设独立回路, rationale: 避免把预留误当已安装负载 }
+      status: implemented_uncommitted
+    - id: guest-bath-north-window
+      type: window_render_completion
+      owner: design + rendering
+      function: 补 3D 窗框、玻璃、窗台，不改变洞口。
+      anchor: win_gbath_north
+      spec: { width_mm: 550, height_mm: 1155, sill_mm: 1360 }
+      dependencies: [现有墙洞, 玻璃材质注册]
+      maintenance: { boundary: 窗框/玻璃按窗供应商 normal cleaning；窗台与墙地交界防水, access_clearance: null, replaceable_parts: [玻璃, 五金], inspection_requirements: [复核窗台收口与淋浴侧防水] }
+      blocker: { kind: render_only, owner: [design], trigger: 后续修改洞口尺寸或墙位, reverses_if: 现场复尺与550×1155/sill1360不符, rationale: 本轮冻结的是3D补表达，不是改窗洞 }
+      status: frozen
+    - id: outdoor-unit
+      type: hvac_outdoor_unit
+      owner: 空调安装方 + design
+      function: 北平台中央空调外机。
+      host: north_platform
+      position_status: provisional
+      geometry: { x: 6.60, z: -0.8275, bottom_y: 0.05, width_mm: 634, depth_mm: 400, height_mm: 404, front: south }
+      dependencies: [底座/结构, 通风净距, 搬运路径, 冷媒管路, 电气]
+      maintenance: { boundary: 检修侧/前侧需可达；风扇、换热器、接线盒由安装方定期检查, access_clearance: 按手册及安装方复核, replaceable_parts: [风扇电机, 控制板, 接线座], inspection_requirements: [底座防雨, 穿墙向下弧弯最低点在室外, 接地, 冷媒保压/真空记录] }
+      blocker: { kind: owner_accepted_risk, owner: [业主, 空调安装方, 物业], trigger: 现场复尺/安装图出具/底座施工, reverses_if: 净距、开孔、结构、搬运或散热不满足即重新选位, rationale: 业主既有裁定接受北平台外机净距风险并继续当前方案；浅柜撤销后不再采用其派生净距结论，最终落位仍须按厂家手册与现场条件复核，不等于安装许可或厂家硬性净距豁免 }
+      risk_acceptance: { status: owner_accepted, scope: 北平台外机净距风险（不含已撤销浅柜的派生结论）, recorded_at: '2026-12-02', source: 本轮任务书转述业主既有裁定, excludes: [最终落位批准, 结构开孔许可, 厂家硬性净距豁免] }
+      status: frozen
+    - id: outdoor-electrical
+      type: hvac_power_and_signal
+      owner: 空调安装方 + 水电
+      function: 外机专用供电与通讯。
+      power: { voltage_v: 220, phase: 1, breaker_a: 40, conductor_mm2: 10, cores: 3, dedicated_branch: true }
+      communication: { cores: 2, shielded: true, conductor_mm2: 2.75 }
+      dependencies: [outdoor-unit, 厂家正式配电图, 穿墙点位]
+      maintenance: { boundary: 电源与信号分管、屏蔽层按厂家图接地；检修由专业电工/安装方执行, access_clearance: null, replaceable_parts: [断路器, 漏电保护器, 通讯线], inspection_requirements: [断电可切断, 绝缘/接地, 屏蔽接地, 线号与压接] }
+      blocker: { kind: vendor_verification, owner: [空调安装方, 水电施工方], trigger: 正式配电图或现场最大电流核验, reverses_if: 厂家要求不同线径/断路器/硬接线则按正式图升级并回改模型, rationale: 外机取电点已改 north_platform/w_kit_west 口径；平台侧最终出墙与接线方式仍不能随新外机静默推定 }
+      status: frozen
+    - id: kitchen.water_heater
+      type: water_heater
+      owner: design + 热水器/燃气安装方 + site
+      function: 厨房燃气热水器，冻结目标为西墙 w_kit_west 东脸壁挂，型号方向 KL7PRO。
+      source_refs: [task:热水器KL7PRO西墙, config/house.yaml:646-647, schedule/procurement.md:246-266]
+      host: w_kit_west
+      host_side: east
+      along: 0.35
+      wall_clearance: 0.0
+      rotation_deg: 90
+      dimensions_m: { width: 0.54, depth: 0.175, height: 0.34 }
+      dimension_status: { width: pending_sku_review, depth: pending_sku_review, height: inferred, site: site_pending }
+      elevation: { support_bottom_m: 1.07, top_m: 1.41, status: site_pending }
+      implementation_note: 模型已按 w_kit_west 东脸、along=0.35、底高1.07m实施（未提交）；沿位、标高、燃气/给水/排烟/专电仍须按SKU与现场复核，不是放线许可。
+      dependencies: [w_kit_west 实体墙, 热水器SKU, 燃气/给水/排烟路由, 厂家安装净距]
+      maintenance: { boundary: 燃烧、排烟和密封回路由热水器厂家定期检查；故障停机由厂家/燃气专业人员处理, access_clearance: null, replaceable_parts: [燃烧器, 风机, 控制板, 密封件], inspection_requirements: [SKU尺寸复核, 底部标高复核, 燃气公司验收, 排烟与CO安全, 检修可达] }
+      blocker: { kind: sku_and_site_verification, owner: [design, 热水器供应商, 燃气安装方, site_measurer], trigger: SKU确定或挂装施工前, reverses_if: 实物深/高、底部标高、燃气/排烟条件或w_kit_west有效安装宽度与冻结方向冲突，则改尺寸/锚位并重跑家具与MEP验证, rationale: 西墙w_kit_west东脸与KL7PRO方向已冻结并实施；沿位、标高和现场接口未定，不得把模型协调位当放线依据 }
+      status: implemented_uncommitted_site_pending
+    - id: kitchen.sink
+      type: sink
+      owner: design + 橱柜供应商 + site
+      function: 厨房洗手台，定位于西北柜西端。
+      host: kitchen.cabinet_run_north_west
+      host_region: west_end
+      status: implemented_uncommitted
+      model_sync: implemented_uncommitted
+      dependencies: [西北柜开孔, 给排水, 台面深化]
+      maintenance: { boundary: 水槽/龙头日常清洁，下水器与角阀由水电或橱柜方检修, access_clearance: null, replaceable_parts: [下水器, 角阀, 软管], inspection_requirements: [复尺开孔, 排水坡度, 与洗碗机/机器人接口不冲突] }
+      blocker: { kind: site_measurement, owner: [design, 橱柜供应商, site_measurer], trigger: 台面开孔或水电隐蔽前, reverses_if: 现场柜体/台面尺寸或给排水条件与西北柜西端冲突, rationale: 位置已冻结，开孔与接口仍须按现场和SKU复核 }
+    - id: gbath.robot_dock
+      type: robot_dock
+      owner: 业主 + 云鲸安装方 + 水电
+      function: 机器人泊位，定位于西北柜东端并北移使柜门齐平。
+      host: kitchen.cabinet_run_north_west
+      host_region: east_end
+      status: implemented_uncommitted
+      model_sync: implemented_uncommitted
+      accepted_risk: { id: robot-stove-distance, approximate_distance_m: 1.7, status: owner_accepted, owner: 业主, excludes: [最终安装许可, 燃气安全验收, 现场复尺结论] }
+      dependencies: [柜体通深开口, 自动上下水, 插座, 门前净空]
+      maintenance: { boundary: 换尘袋/清滤网/开关角阀须可接近；自动上下水装置按厂家要求检修, access_clearance: null, replaceable_parts: [角阀, 排水泵, 滤网], inspection_requirements: [官方预约勘测, 柜内散热, 门前≥0.45m, 通水前确认位置] }
+      blocker: { kind: vendor_and_site_verification, owner: [云鲸安装方, 水电施工方, site_measurer], trigger: 柜体开孔或通水前, reverses_if: 柜内空间、散热、上下水或官方勘测不满足, rationale: 位置与柜门齐平关系已冻结；约1.7m灶距由业主接受，但不替代安全验收 }
+    - id: kitchen.dishwasher
+      type: dishwasher
+      owner: design + 橱柜供应商 + 家电安装方
+      function: 洗碗机留在桥位预留。
+      host: kitchen.countertop_bridge
+      status: implemented_uncommitted
+      model_sync: implemented_uncommitted
+      dependencies: [桥位净宽, 进水/排水/专电, 门板与开启包络]
+      maintenance: { boundary: 设备前端滤网与门封由业主/厂家定期清洁，接口阀件可接近, access_clearance: null, replaceable_parts: [进水管, 排水管, 门封], inspection_requirements: [SKU尺寸, 桥位承重, 排水高点, 开门净空] }
+      blocker: { kind: sku_and_site_verification, owner: [家电安装方, 橱柜供应商, site_measurer], trigger: 桥位深化或水电隐蔽前, reverses_if: 最终SKU或桥位净空不满足, rationale: 桥位预留已冻结，具体设备与接口待SKU复尺 }
+    - id: kitchen.pocket_door_appliance_cabinet
+      type: furnishing
+      owner: design + 柜体供应商 + site
+      function: 西墙独立普通电器柜，功能为饭煲、微波炉与收纳，无电视；2.0m柜体+0.495m固定顶封，外观通顶。
+      wall: w_vrv_east
+      wall_side: east
+      along: 0.345
+      rotation_deg: 90
+      center: { x: 7.683, z: 1.02 }
+      bbox: { x: [7.508, 7.858], z: [0.72, 1.32] }
+      body_height_m: 2.0
+      top_filler_height_m: 0.495
+      height_m: 2.495
+      pocket_door_concealment: fully_open_no_panel
+      suggested_dimensions_mm: { width: 600, depth: 350, height: 2495 }
+      dimension_status: { width: inferred, depth: inferred, height: inferred, site: site_pending }
+      socket:
+        id: sock_kitchen_appliance_cabinet
+        anchor: { source: furniture, id: kitchen.pocket_door_appliance_cabinet, offset: { x: -0.15, z: 0 } }
+        resolved_x: 7.533
+        resolved_z: 1.02
+      mep_penetration: { wall: w_kit_south, x: 7.55, location: door_header }
+      mep_route_jog: { x: 7.55, corridor_z: 4.6, reason: avoid_refrigerant_trunk }
+      cost_component: COST-150-13
+      cost_component_name: 西墙电器柜（2.0m柜体+0.495m顶封）
+      cost_targets: [kitchen.pocket_door_appliance_cabinet]
+      planned_cny: null
+      model_package: MODEL-PKG-150
+      budget_package: PKG-150
+      package_object_count: 66
+      package_scope_note: 66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板。
+      status: implemented_uncommitted_visual_confirmed_site_pending
+      model_sync: implemented_uncommitted_visual_confirmed_not_site_accepted
+      browser_evidence_status: captured_four_views_not_site_accepted
+      dependencies: [w_vrv_east 东脸实体安装面, 口袋门/冰箱/插座关系, 现场复尺, 柜体深化]
+      maintenance: { boundary: 饭煲与微波炉日常取放；柜内散热、插座和层板由柜体/家电方复核, access_clearance: null, replaceable_parts: [层板, 插座面板], inspection_requirements: [复尺宽深高, 电器散热, 开门包络, 无电视, 口袋门外侧完全开放] }
+      blocker: { kind: site_measurement, owner: [design, 柜体供应商, site_measurer], trigger: 柜体下单或水电放位前, reverses_if: 现场净空、口袋门、冰箱/插座或散热条件与西墙柜位冲突，则调整独立柜尺寸/位置并重跑家具与MEP验证, rationale: 西墙柜位与2.0m柜体+0.495m顶封已冻结；600×350mm宽深仍为inferred/site_pending建议值，不得直接作为下单尺寸 }
+    - id: pocket_door_concealment_kitchen
+      type: wall_run
+      owner: design + 门供应商 + 柜体供应商 + site
+      function: 口袋门独立固定遮挡板；18mm C形木饰面薄板围住门扇叠收区，不做深口袋柜。
+      height_m: 2.5
+      thickness_mm: 18
+      color: '#b79e7c'
+      shape: 北回板+东回板+南挡板，西侧借墙/柜背
+      actual_stack_bbox: { x: [7.4805, 8.11675], z: [1.3675, 1.5675], y: [0, 2.555] }
+      installation_clearance_mm: { east: 14.25, south: 23.5, north: 39.5 }
+      model_package: MODEL-PKG-090
+      budget_package: PKG-090
+      cost_component: COST-090-03
+      status: superseded
+      superseded_by: pocket-door-fully-open-20261203
+      model_sync: superseded
+      browser_evidence_status: captured_for_superseded_panel_not_current_acceptance
+      dependencies: [门扇实际叠收区, 轨道/门头收口, 西墙电器柜, 现场复尺]
+      maintenance: { boundary: 固定板不承载储物；门扇轨道与把手由门供应商复核, access_clearance: null, replaceable_parts: [固定板, 密封收口], inspection_requirements: [真实门扇不穿板, 开闭间隙, 木饰面与柜体齐平, 门头收口] }
+      blocker: { kind: site_measurement, owner: [design, 门供应商, 柜体供应商, site_measurer], trigger: 门和柜体下单前, reverses_if: 实际门扇厚度、轨道错台或把手变化导致净空不足，则调整挡板位置并重跑开闭包络, rationale: 挡板几何按当前四扇口袋门运行时叠收区留14–24mm间隙，现场门型变化后必须复核 }
+
+review:
+  schema: interior-design-review-manifest/v3
+  project: bontop-design-log
+  iteration_id: doujia-alignment-20261202
+  state: implementation
+  delivery_ready: false
+  validation:
+    water_heater_alteration_visualization_20261205:
+      recorded_at: '2026-12-05'
+      change: "业主批准补热水器拆改可视化：维持厨房西墙现位，新增燃气/排烟两条候选线与 5 个实体拆改孔登记；随后按业主反馈修正机身为 340mm 宽 × 540mm 高 × 175mm 厚，并同步烟管/燃气/插座锚点。"
+      geometry_delta: "MEP 图层 8→10、本任务路线 +2；新增 alteration_penetrations 5 孔（排烟 φ75、水管 3、燃气 φ32 候选）；机身由横置 540×340 改为竖置 340×540，顶高 1.41→1.61m，插座移至机身南侧 along=0.78；3D/DXF 增加孔环/套管标记，正常墙 mesh 与碰撞不变。"
+      acceptance_view: "厨房中部朝西墙看，打开给水/燃气/热水器排烟层；核对 5 个孔与热水器、插座、燃气接口的位置关系。"
+      gate_visual: CLEAR
+      browser_evidence_status: captured_not_site_accepted
+      browser_evidence: [tmp/capture/heater-alteration-20261205/visual/heater-close-final.png, tmp/capture/heater-proportion-20261205/heater-corrected-clean.png]
+      validation_status: PASS_WITH_KNOWN_BASELINE
+      targeted_test:
+        command: npx tsx --test tests/server/cost-summary.test.ts tests/server/element-state.test.ts tests/server/mep-guidance-baseline.test.ts tests/server/pending-carriers.test.ts tests/server/pipe-box-blocker-gate.test.ts
+        result: PASS
+        output: 119 tests / 119 pass / 0 fail；覆盖 5 孔待决载体、缺 blocker 反向锚、成本未定价行与 MEP 文档/台账基线。
+      full_validation:
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 均无错误。
+        - command: npm run test:app
+          result: PASS
+          output: 89 files / 994 tests 全部通过。
+        - command: npm run test:server
+          result: FAIL_WITH_BASELINE
+          output: 2123 pass / 4 fail；4 条均为基线 0f9d8b46 可复现的存量失败（mep-weak-power C1/C3、object-links 两条门洞锚点），本分支无新增失败。
+        - command: npm run verify:all
+          result: FAIL_WITH_BASELINE
+          output: 22/23 passed；唯一失败为存量 verify-mep（48 errors），其余 facts/takeoff/schedule/render-facts/current-values/model-links/iteration 检查通过。
+        - command: npm run export:dxf
+          result: PASS
+          output: 3329 entities；5 个 pen_kitchen_water_heater_* 孔位圆/孔径/标高齐全，flue/gas 候选线隔离在 M-CAND-F/M-CAND-G。
+        - command: npm run export:plan:dims
+          result: FAIL_WITH_BASELINE
+          output: 既有 w_kit_balc_door 零长度且无 segments，定位失败即非零退出；本分支未改 model-geometry.yaml。
+      deleted: "未删除既有具体候选或证据；仅作废横置机身 540×340、旧插座 along=0.35 与“排烟不建模”的旧范围。"
+      overturned: "推翻“燃气除外、热水器排烟不建模”的旧范围；仅推翻可视化范围，不推翻燃气公司施工/厂家安装边界，也不把候选坐标升级为施工依据。"
+      silent_failure_conditions: "实物为 B 版、挂架高度/结构墙许可变化或燃气公司方案不同时，当前孔位与候选路线会失效；已由 5 孔与 2 接口的 blocker + 待决载体显形，开工前须逐项复核。"
+    entry_garden_west_railing:
+      recorded_at: '2026-12-03'
+      change: "入户花园西侧补 1.0m 高栏杆，北西两段合并为连续 L 形"
+      geometry_delta: "新增 3.47m（x=11.5105，z=-1.315..2.155）；北+西总长 7.515m"
+      acceptance_view: "业主截图同一总览视角：西侧栏杆与北侧在西北角连续相接"
+      gate_visual: CLEAR
+      browser_evidence_status: not_captured_browser_control_unavailable
+      targeted_test:
+        command: npx tsx --test tests/server/overlay-merge.test.ts
+        result: PASS
+        output: 30 tests / 30 pass / 0 fail；新增用例先红后绿。
+      full_validation:
+        - command: npm run test:server
+          result: FAIL
+          output: "ci:test-server 实跑 176 条失败、基线 0；失败集中在本轮开始前已存在的 pocket_screen_kitchen / bay_sill projection 等未提交改动，新增 overlay-merge 用例通过。"
+        - command: npm run typecheck
+          result: FAIL
+          output: "12 条既有错误，位于 SceneBuilder.ts、shared/types.ts、pocket-door-appliance-cabinet.test.ts；overlay-merge.test.ts 无类型错误。"
+        - command: npm run verify:all
+          result: FAIL
+          output: "19/23 passed；失败为 verify-mep、verify-facts、verify-schedule、verify-current-values。package targets 排序/登记已通过；schedule 的残留 staleness 来自并行修改的 mep-hvac-coordination，current-values 为既有 fingerprint 漂移；日志无栏杆相关报错。"
+        - command: npx tsx scripts/verify/project/verify-project-render-facts.ts
+          result: PASS
+          output: "ProjectRenderFacts verified；HVAC full/noPointWalls/empty=47/46/34。"
+    current_west_wall_cabinet_scope: 现行西墙电器柜为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝）；口袋门外侧完全开放、不设遮挡板，门洞左右两侧不加门套或封边。旧柜背遮挡、独立挡板、薄隔板、单对象、两对象合并、西端与东端验证均仅作 superseded 历史。
+    current_west_wall_cabinet_validation:
+      recorded_at: '2026-12-03'
+      browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/jamb_closeup.png]
+      browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      browser_evidence_status: captured_four_views_not_site_accepted
+      note: 厨房与餐厅开闭状态均已取证；口袋门外侧完全开放，无门套、封边或遮挡板，门扇正常拉出。
+      commands:
+        - command: npx tsx --test tests/server/layout-resolver.test.ts tests/server/pocket-door-appliance-cabinet.test.ts tests/server/project-dxf-readability.test.ts tests/server/floor-plan.test.ts
+          result: PASS
+          output: 64 tests / 64 pass / 0 fail（resolver、电器柜、DXF与平面图回归）。
+        - command: npm run test:app
+          result: PASS
+          output: 88 files / 981 tests 全部通过。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 检查通过。
+        - command: npm run verify:penetration
+          result: PASS
+          output: 0 error / 2 warning；两条warning为既有玻璃净距，与本轮无关。
+        - command: npm run export:dxf
+          result: PASS
+          output: DXF导出成功，无门套几何。
+        - command: npm run export:plan:dims
+          result: FAIL_UNRELATED_ZERO_LENGTH_WALL
+          output: w_kit_balc_door 零长度且无segments；未改无关墙几何。
+        - command: npm run ci:verify-all
+          result: FAIL_1_BASELINE_OUTSIDE_SCHEDULE
+          output: 实际失败3条/基线1条；基线外2条为verify-facts与verify-schedule墙砖量parity，verify-mep为既有基线。
+    water_entry_render_semantics:
+      recorded_at: '2026-12-03'
+      change: "保留 water_entry 的 stable id/type/坐标与 5 条给水路线；正常 3D 不再画实体水表箱或常驻 faucet 标注，仅在 MEP 检视层显示 0.40×0.50×0.18m 中性线框阀件锚点"
+      geometry_delta: "实体表箱 4 件→中性线框 1 件；正常 3D 可见性 true→false；MEP 检视可见性 false→true"
+      acceptance_view: "原业主截图厨房入口机位；正常 3D 应无灰盒，机电总览仅见线框锚点"
+      gate_visual: CLEAR
+      browser_evidence: [tmp/capture/water-entry-closeup-final3-20261203.png, tmp/capture/water-entry-closeup-mep-20261203.png]
+      browser_evidence_status: captured_same_closeup_normal_and_mep_not_site_accepted
+      targeted_test:
+        command: npx tsx --test tests/server/shared/infrastructure-builder.test.ts
+        result: PASS
+        output: 9 tests / 9 pass / 0 fail；新增 water_supply 隐藏线框用例通过。
+      app_targeted_test:
+        command: cd app && npx vitest run src/render/FixtureFactory.test.ts src/scene/HouseScene.test.ts src/render/AnnotationRenderer.test.ts
+        result: PASS
+        output: 3 files / 132 tests 全部通过。
+      full_validation:
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 检查通过。
+        - command: npm run test:app
+          result: PASS
+          output: 88 files / 984 tests 全部通过。
+        - command: npm run test:server
+          result: FAIL_UNRELATED_4
+          output: "2094 tests / 2090 pass / 4 fail；失败为 masonry-quotes 2 条、mep-guidance-baseline 1 条、penetration 门扇碰撞 1 条，均不涉及 water_supply 渲染或显隐。"
+    historical_open_state_validation:
+      status: superseded
+      superseded_by: pocket-door-jamb-casings-20261203
+      browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/kitchen_closed.png]
+      browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      browser_evidence_status: captured_for_superseded_no_trim_interpretation
+      note: 仅覆盖“完全开放且无门套”的历史解释；现行已撤销门套。
+    historical_panel_validation:
+      status: superseded
+      superseded_by: pocket-door-fully-open-20261203
+      browser_evidence: [tmp/capture/pocket-screen-topfiller-20261203/dining_open.png, tmp/capture/pocket-screen-topfiller-20261203/dining_closed.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_open.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_closed.png]
+      browser_evidence_manifest: tmp/capture/pocket-screen-topfiller-20261203/manifest.json
+      browser_evidence_status: captured_for_superseded_panel_not_current_acceptance
+      note: 仅覆盖已superseded的独立挡板态，不代表现行完全开放态或现场验收。
+    historical_thin_partition_validation:
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      recorded_at: '2026-12-03'
+      historical_browser_evidence: [tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_open.png, tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_closed.png]
+      historical_browser_evidence_status: captured_for_superseded_thin_screen_layout_not_current_acceptance
+      historical_browser_ready: true
+      historical_gate_visual: CLEAR
+      note: 仅覆盖已superseded的薄隔板加东侧电器柜态，不代表最终西墙电器柜态或现场验收。
+    historical_single_object_validation:
+      note: 以下为已superseded单对象阶段结果，不作当前西墙电器柜态证据。
+      commands:
+        - command: npm run test:server
+          result: PASS
+          output: 2080 tests / 2080 pass / 0 fail（历史单对象态实跑）。
+        - command: npm run test:app
+          result: PASS
+          output: 88 files / 979 tests 全部通过（历史单对象态实跑）。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript 检查通过。
+        - command: npm run verify:facts
+          result: PASS
+          output: OK，190 warnings。
+        - command: npm run ci:verify-all
+          result: BASELINE_FAIL
+          output: verify:mep 46 errors / 230 warnings 为既有基线；其余门禁通过，无基线外新失败。
+    prior_two_object_merge_validation:
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      recorded_at: '2026-12-03'
+      historical_browser_evidence: [tmp/capture/kitchen-cabinet-merged-20261203/merged_open.png, tmp/capture/kitchen-cabinet-merged-20261203/merged_closed.png]
+      historical_browser_ready: true
+      historical_gate_visual: CLEAR
+      historical_visual_confirmation: 当时两对象合并态开视图显示一件连续组合柜，闭合口袋门位于柜前且未见可见碰撞；不代表最终西墙电器柜态或现场验收。
+      historical_post_merge_validation:
+        - command: npm run test:server
+          result: PASS
+          output: 2081 tests / 2081 pass / 0 fail。
+        - command: npm run test:app
+          result: PASS
+          output: 979 tests / 979 pass / 0 fail。
+        - command: targeted post-merge tests
+          result: PASS
+          output: 92 tests / 92 pass / 0 fail。
+        - command: npm run typecheck
+          result: PASS
+          output: TypeScript 检查通过。
+        - command: npm run verify:all
+          result: BASELINE_FAIL
+          output: verify:mep 46 errors / 230 warnings 为既有基线；生成视图已刷新，ci:verify-all 22/23 通过且无基线外新失败。
+    prior_record_validation:
+      note: 以下为原“只记录”阶段已执行结果，保留作历史；本实施任务未把它们冒充本次重跑。
+      commands_run:
+        - command: sha256sum survey/doujia-701-20261130/*
+          result: PASS
+          output: 19 files hashed; each digest matches source_register.
+        - command: npm run test:app -- collision-utils.test.ts
+          result: PASS
+          output: 定向回归：1个测试文件、10个测试全部通过（vitest v4.1.10）；不是完整 test:app 套件。
+        - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts --json
+          result: PASS
+          output: errors=0，warnings=0；扫描188个文件（72 YAML、116 JSON），issues为空。
+    prior_implementation_validation:
+      note: 以下为 2026-12-02 实施阶段的历史结果；北平台浅柜相关专项验证已随对象撤销退役，不作本阶段证据。
+      commands_run:
+        - command: npm run verify:furniture
+          result: PASS
+          output: furniture placement OK，4 warnings。
+        - command: npm run verify:rules
+          result: PASS
+          output: verify-rules OK，10 warnings。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript --noEmit 均通过。
+        - command: npm run docs:generate-index
+          result: PASS
+          output: "INDEX.yaml regenerated: 71 entries。"
+        - command: git diff --check
+          result: PASS
+          output: 无输出，退出码0。
+        - command: npm run verify:all
+          result: FAIL
+          output: "18/23 passed；failing: verify-mep、verify-project-render-facts、verify-facts、verify-schedule、verify-current-values。"
+        - command: npm run test:server
+          result: FAIL
+          output: 2063 tests，2050 pass，13 fail；失败集中在 acceptance/schedule 生成物过期、MEP 基线、给水立管、既有沿墙/挂载点位数量与参考解。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript --noEmit 均通过（独立复核修复后重跑）。
+        - command: npm run test:app
+          result: PASS
+          output: 88 files / 976 tests 全部通过。
+        - command: npx tsx --test tests/server/hvac-first-build-sources.test.ts tests/server/hvac-mep-drift-guard.test.ts tests/server/mep-air-ducts.test.ts tests/server/mep-drainage.test.ts tests/server/mep-hvac-coordination.test.ts tests/server/mep-hvac-lint.test.ts tests/server/mep-retrace.test.ts tests/server/mep-strong-power-trunk.test.ts tests/server/mep-takeoff.test.ts tests/server/mep-weak-power.test.ts tests/server/project-catalog.test.ts tests/server/stage2-tier1-move.test.ts
+          result: PASS
+          output: 187 tests / 187 pass / 0 fail。
+        - command: npm run ci:test-server
+          result: PASS
+          output: 2068 tests / 2068 pass / 0 fail；无基线外新失败。
+        - command: npm run ci:verify-all
+          result: PASS
+          output: 22/23 passed；唯一失败 verify-mep 为既有基线内项，无基线外新失败。
+    prior_recording_stage_validation:
+      note: 以下为 2026-12-03 早前“只记录/待模型同步”阶段的执行结果，保留作历史；其中模型待同步与生成物 stale 的失败已被后续实施与本轮文档修正取代，不冒充当前结果。
+      commands_run:
+      - command: npx tsx -e "import { readFileSync } from 'node:fs'; import { load } from 'js-yaml'; const files = ['docs/design-iterations/doujia-alignment-20261202/round.yaml','schedule/phase-1/control.yaml','survey/701_plan_reference.yaml','survey/701_plan_reference_map.yaml','config/house.yaml','config/design-rules.yaml','config/spatial-validation.yaml','config/verify-rules.yaml']; for (const file of files) { load(readFileSync(file, 'utf8')); console.log('OK', file); }"
+        result: PASS
+        output: 8 个 edited/source YAML 全部解析成功。
+      - command: sha256sum survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf survey/701_survey_20261126.pdf
+        result: PASS
+        output: e1636f2dbe0bed475a2b6a10cc5b16eb3e07e7ebf7074ed031b6d55654f609d5 与 9cfdeec063cecb4c80c5242d40cefc448bf2ab33734498ff529985298367ab14，与 survey/round/audit_log 登记一致。
+      - command: git diff --check -- config/house.yaml config/design-rules.yaml config/spatial-validation.yaml config/verify-rules.yaml shared/types.ts shared/render/FixtureFactory.ts tests/server/cost-by-object.test.ts tests/server/package-scope.test.ts docs/design-iterations/doujia-alignment-20261202/round.yaml schedule/phase-1/control.yaml schedule/procurement.md survey/701_plan_reference.yaml survey/701_plan_reference_map.yaml
+        result: PASS
+        output: 无输出，退出码0；全仓 git diff --check 仍被既有生成物 schedule/checklist.md、phase-2/checklist.md、phase-3/checklist.md 的行尾双空格判红。
+      - command: npm run verify:plan-reference
+        result: FAIL
+        output: 第一层0 error/10 warning；第二层5 error/5 warning，均为当前模型与参照的既有差异（主卫南墙/玻璃跨距/净深、w_plat_south 映射 null），w_kit_west_part 的 solid 更正未新增错误。
+      - command: npm run verify:furniture
+        result: FAIL
+        output: 5 error/3 warning；热水器挂高1.03≠1.07、热水器与洗手台重叠、净水器与桥位/洗碗机/机器人重叠。属于当前工作区模型待同步问题，本阶段未修模型。
+      - command: npm run verify:rules
+        result: FAIL
+        output: 4 error/10 warning；泵与插座实际仍解算到西北柜旧坐标(8.30,-0.865)/(8.15,-0.865)，而规则期望东北柜(10.60,-0.865)/(10.45,-0.865)。
+      - command: npm run verify:schedule
+        result: FAIL
+        output: COST-150-13 target kitchen.pocket_door_appliance_cabinet 尚未在 config/house.yaml 声明；符合本阶段“记录冻结、模型待同步”的预期，门禁保持 fail-closed。
+      - command: npx tsx --test tests/server/cost-by-object.test.ts tests/server/package-scope.test.ts tests/server/furniture-support.test.ts
+        result: FAIL
+        output: 57 tests，55 pass，2 fail；两项失败均为 COST-150-13 新 target 尚未模型化导致的控制源/悬挂引用门禁。
+      - command: npm run test:app -- FixtureFactory.test.ts
+        result: FAIL
+        output: 29 tests，27 pass，2 fail；失败为既有机器人门板浮点容差与热水器测试 toBeCloseTo 精度/参数签名问题，均位于本阶段未编辑的 app/src/render/FixtureFactory.test.ts。
+      - command: npm run typecheck
+        result: FAIL
+        output: app/src/render/FixtureFactory.test.ts:228 TS2554（toBeGreaterThanOrEqual 传2个参数）；该文件本阶段未编辑。
+      - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts --json
+        result: FAIL
+        output: 1 error：INDEX.yaml index_stale；按任务要求未编辑生成物。
+      - command: npm run verify:all
+        result: FAIL
+        output: "14/23 passed；failing: verify-furniture、verify-rules、verify-penetration、verify-mep、verify-facts、verify-mep-takeoff、verify-schedule、verify-iteration-metadata、verify-current-values。"
+      - command: npm run ci:verify-all
+        result: FAIL
+        output: 实际失败9条、基线1条；8条基线外新失败：verify-current-values、verify-facts、verify-furniture、verify-iteration-metadata、verify-mep-takeoff、verify-penetration、verify-rules、verify-schedule。
+      - command: npm run ci:test-server
+        result: FAIL
+        output: 2025 tests，1903 pass，99 fail，23 cancelled；CI判定143条基线外新失败（基线0条），包含本阶段预期的 COST-150-13 悬挂引用及当前工作区既有模型/生成物不一致。
+    commands_run:
+      - command: npm run docs:generate-index
+        result: PASS
+        output: INDEX.yaml regenerated，71 entries。
+      - command: npm run docs:generate-current-values
+        result: PASS
+        output: docs/CURRENT-VALUES.md regenerated；外机备注为 (6.60,−0.8275)。
+      - command: npm run export:dressing-map
+        result: PASS_WITH_COUNT_CONFLICT
+        output: 生成器成功写出16 lights/38 topics；当前 config/house.yaml 实算91件，不是任务书要求的90件，未手改为90。
+      - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts --json
+        result: PASS
+        output: errors=0，warnings=0；188 files（72 YAML、116 JSON）。
+      - command: npm run verify:doc-index
+        result: PASS
+        output: "Document index lint: 0 error(s)。"
+      - command: npm run verify:document-references
+        result: PASS
+        output: "Document reference lint: 0 error(s)。"
+      - command: npx tsx scripts/verify/model/verify-model-package-links.ts
+        result: PASS
+        output: 0 error(s), 0 warning(s)；44 links, 86 selectors, 13 authority docs。
+      - command: npx tsx --test tests/server/cost-by-object.test.ts tests/server/package-scope.test.ts tests/server/kitchen-services-alignment.test.ts tests/server/pocket-door-appliance-cabinet.test.ts
+        result: PASS
+        output: 58 tests / 58 pass / 0 fail。
+      - command: npm run verify:current-values
+        result: PASS
+        output: "Current-values lint: 0 error(s)。"
+      - command: npm run verify:mep
+        result: FAIL_EXISTING_BASELINE
+        output: 46 errors / 230 warnings；must_fix 46、survey 74、envelope 156。治理台账按任务要求保留232的结构化计数，差异未在本任务修改。
+      - command: npm run verify:schedule
+        result: FAIL_STALE_GENERATED_VIEWS
+        output: schedule control valid（3 phases/25 packages/109 components/¥210,099 allocated）；7个生成视图因输入变化提示重跑 schedule:render，本任务未改这些生成物。
+      - command: npm run verify:facts
+        result: FAIL_OUT_OF_SCOPE_PARITY
+        output: 3条既有柜体量parity不一致：COST-110-03 length 5.21 vs 5.19、COST-110-01 area 3.9646 vs 3.9474、COST-110-03 run 4.61 vs 4.59；未改数量或金额。
+      - command: npx tsx --test tests/server/mep-guidance-baseline.test.ts
+        result: FAIL_OUT_OF_SCOPE_MEP_DRIFT
+        output: 3 fail：guidance envelope 158 vs 实算156、台账 route_furniture_collision 3 vs 实算1、verify:facts 非0；按任务要求保留台账结构化计数，未改几何测试或MEP配置。
+    observed_worktree_diff:
+      command: git status --short && git diff --stat
+      result: OBSERVED
+      output: 工作区保留既有未提交改动；厨房布局与 MEP 已实施，北平台浅柜、旧 pocket_cabinet_kitchen 单对象与 pocket_screen_kitchen 薄隔板均已撤销，西墙电器柜记录已同步，未提交、未推送。
+      attribution: 模型配置、MEP 路线及消费方由并行任务负责；本会话只编辑 round.yaml 与 schedule/procurement.md。最终西墙电器柜生成视图与新浏览器证据待 coordinator/并行任务处理。
+    checks_not_run:
+      - command: final west-wall cabinet browser/UI review and site acceptance
+        reason: 最终西墙电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收；未宣称完整原生UI交互、厂家安装或现场验收通过。
+    config_status: PASS_FOCUSED_GATES
+    geometry_status: IMPLEMENTED_TOP_FILLER_AND_POCKET_DOOR_NO_CASING_FOUR_VIEWS_CONFIRMED_NOT_SITE_ACCEPTED
+    consistency_status: PASS_FOCUSED_DOC_ROUND_PACKAGE_CHECKS
+    application_status: NO_CASING_FINAL_TARGETED_PASS_APP_AND_FULL_REGRESSION_PENDING
+    generated_files_touched_directly: false
+  acceptance_points:
+    - collision: 保留 app/src/scene/collision-utils.ts 的 demolish 过滤；demolish=true 的 wall 不进入碰撞体，实体墙、curtain_run、wall_run、关闭的推拉/口袋门既有碰撞行为不退化。后续完整验收运行 npm run test:app 和 npm run verify:all。
+    - water_heater_anchor: kitchen.water_heater 已按厨房西墙 w_kit_west 东脸、along=0.35、底高1.07m实施（未提交）；KL7PRO 方向不变，燃气/排烟/给排水/专电与现场标高仍待复核，不把模型协调位当放线依据。
+    - west_wall_appliance_cabinet: "独立普通电器柜 kitchen.pocket_door_appliance_cabinet 锚西墙 w_vrv_east 东脸，along=0.345、rotation=90，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]；2.0m柜体+0.495m固定顶封，总高2.495m（按2.50m吊顶留5mm竣工缝）。业主选择口袋门外侧完全开放、不设遮挡板，门扇叠收区直接外露；门洞两侧不加门套或封边。sock_kitchen_appliance_cabinet 直接锚该 furnishing，offset {x: -0.15, z: 0}，解算(7.533,1.02)；MEP路线在走廊z4.6处折至x7.55，并穿w_kit_south门头x7.55。COST-150-13 名称为西墙电器柜（2.0m柜体+0.495m顶封），targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板。最终无门套且顶轨/上框/过梁隐藏态浏览器开/闭取证已完成（manifest见 tmp/capture/pocket-door-hidden-top-20261203/manifest.json），未宣称现场验收或完整原生UI交互验收。"
+
+    - kitchen_services: 洗手台西北柜西端、机器人西北柜东端并北移齐平、洗碗机桥位、泵与插座东北柜内预留均已在模型/MEP实施；机器人离灶台约1.7m由业主接受。
+    - survey: w_kit_west_part 的派生 demolish 已更正为 solid，原始 PDF 保留且 SHA256 已核验。
+    - recording_scope: 本会话只同步 round/procurement 的最终西墙电器柜记录；模型与消费方由并行任务实施，未提交或推送。
+  substantive_review:
+    deleted: 删除北平台浅柜对象、FURNITURE_DIMS 类型、FixtureFactory recipe、design-rules/spatial-validation 映射、verify-rules 豁免、专项测试及其派生的外机前方净距风险记录；移除U形 pocket_cabinet_kitchen、appliance_module、shared/pocket-cabinet.ts、派生宿主/DXF/catalog/cost overlay扩展；恢复独立 kitchen.pocket_door_appliance_cabinet furnishing/placed 对象并移至西墙；删除 pocket_screen_kitchen 薄隔板；wall_run.color支持已移除；COST-150-13 targets=[kitchen.pocket_door_appliance_cabinet]。
+    overturned: 北平台浅柜方案被撤销；电器柜先改到口袋门北侧东端并明确无电视，后更正为西端，再做两对象视觉合并，随后曾被误解为 pocket_cabinet_kitchen 单对象；业主先以薄隔板遮挡口袋门，最终又删除薄隔板并将独立普通电器柜移到西墙 w_vrv_east 东脸，以柜背遮挡口袋门；旧东端、49.5mm间隙独立柜、两对象合并、单对象和薄隔板态均被 superseded；热水器目标从南墙东垛/临时西墙锚统一冻结并实施为 w_kit_west 东脸；泵与插座从西北柜改东北柜；机器人从西端/客卫旧位改西北柜东端并北移齐平；survey 的 demolish 误派生被 solid 事实推翻。
+    silent_failure_conditions:
+      - 若模型、MEP 与文档任一后续改动不同步，3D、DXF、碰撞与点位解算会按不同安装位输出。
+      - 若把电器模块建议尺寸当成下单尺寸，现场净空、口袋门/冰箱/插座或散热冲突会在安装时才暴露。
+      - 若恢复 pocket_screen_kitchen 薄隔板，或删除/合并独立电器柜身份，会重新偏离业主最终西墙柜背遮挡口袋门口径。
+      - 若 U形 pocket_cabinet_kitchen、appliance_module、shared/pocket-cabinet.ts 或派生宿主/DXF/catalog/cost overlay扩展被恢复，会重新引入已退役的单对象分叉。
+      - 若 sock_kitchen_appliance_cabinet 不直接锚定 kitchen.pocket_door_appliance_cabinet，点位会悬空或落到错误位置。
+      - 若西墙电器柜的 w_vrv_east 东脸、along=0.345、rotation=90、center(7.683,1.02)、bbox或height 2.0被改动，口袋门遮挡、插座与MEP穿墙点会静默偏离冻结口径。
+      - 若 survey 继续把既有墙标成 demolish，量房事实会混入设计拆改状态，后续量房对账失去基线。
+      - 若把机器人离灶台约 1.7m 的 owner-accepted 记录写成厂家安全许可或燃气验收结论，会掩盖现场复尺与安全边界。
+      - 若热水器西墙未确认实体、燃气、排烟和检修条件即下单，模型 w_kit_west 协调位不能作为替代许可。
+      - 若预留泵/插座被渲染或接入 topology，会把未安装设备当成实际负载。
+      - 若场景元素丢失 demolish 字段，待拆墙会重新变成“不渲染但可碰撞”的隐形墙。
+      - 若后续未生成 INDEX 与 schedule 视图，迭代元数据/生成物新鲜度校验会报 stale。
+    current_stage_review_20261203:
+      deleted: 独立固定挡板 pocket_door_concealment_kitchen 及为其新增的 wall_run color/roughness 扩展；未删除历史方案、截图或量房证据。
+      overturned: 独立挡板遮挡方案被业主推翻；业主选择口袋门外侧完全开放，接受门扇叠收区外露。电器柜2.0m柜体+0.495m顶封保持不变。
+      added: 口袋门完全开放的现行口径；PKG-090/MODEL-PKG-090 回到12个对象；专项测试改为断言无挡板、门扇栈体直接外露且不与电器柜相交。
+      silent_failure_conditions:
+        - 若误把旧挡板态截图当现行验收，会掩盖业主已选择完全开放。
+        - 若只改cabinetHeight而不更新recipe，现有门板、拉手和层板会被整体纵向拉伸。
+        - 若删除独立电器柜身份，会破坏家具包与电位锚点。
+        - 若未重新采集厨房/餐厅开闭证据，不能证明开放态开合正常。
+    followup_20261203:
+      fixed:
+        - 撤销北平台浅柜对象、类型、recipe、映射/豁免与专项测试。
+        - 移除U形 pocket_cabinet_kitchen、appliance_module、shared/pocket-cabinet.ts 及派生宿主/DXF/catalog/cost overlay扩展；恢复独立 kitchen.pocket_door_appliance_cabinet furnishing/placed 对象。
+        - 历史薄隔板 pocket_screen_kitchen 已删除；PKG-090/MODEL-PKG-090 无 pocket screen；wall_run.color支持已移除。
+        - COST-150-13 名称为口袋门后电器柜，targets=[kitchen.pocket_door_appliance_cabinet]，金额保持 null；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay。
+        - "独立电器柜移至西墙 w_vrv_east 东脸，along=0.345、rotation=90，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]、height 2.0，柜背遮挡口袋门；sock_kitchen_appliance_cabinet offset {x:-0.15,z:0}解算(7.533,1.02)，MEP路线在走廊z4.6处折至x7.55，并穿w_kit_south门头x7.55。"
+        - 热水器模型锚校正为 w_kit_west 东脸；厨房布局与 MEP 已实施（未提交）。
+        - survey w_kit_west_part 保持 solid，两份原始 PDF 哈希与登记一致。
+        - schedule audit_log 与 procurement 安装位同步记录本阶段决定。
+      retained_blocker: 独立电器柜尺寸、热水器/外机/泵的现场接口与厂家资料仍待复核；完整 verify:mep 仍有46条既有error；旧东端、西端独立柜、两对象合并、单对象和薄隔板态PASS均仅属历史，最终西墙电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收，功能/交互验收与现场验收未完成，delivery_ready=false。
+  pocket_screen_revision_20261203:
+    status: superseded
+    superseded_by: pocket-door-fully-open-20261203
+    owner_request: 口袋门没有柜体包裹会裸露；电器柜未通顶，看起来像成品柜。
+    recommendation_accepted: 独立固定挡板遮挡口袋门；电器柜2.0m柜体+0.495m固定顶封，外观通顶但内部不变。
+    deleted: 旧“柜背遮挡口袋门”现状描述；未删除历史方案、截图或量房证据。
+    overturned: 柜背可作为口袋门遮挡的假设；2.0m柜顶可直接作为最终外观的假设。
+    added:
+      - 电器柜recipe新增top-filler，总高2.495m（按2.50m吊顶留5mm竣工缝）；cabinetHeight=2.495，平面摆位与插座锚点不变。
+      - pocket_door_concealment_kitchen：18mm C形wall_run，points [[7.858,1.329],[8.140,1.329],[8.140,1.600],[7.508,1.600]]，height 2.50，color '#b79e7c'，roughness 0.55。
+      - wall_run schema/type/renderer新增可选color/roughness；既有碰撞与A-WALL DXF链路复用。
+      - PKG-090/MODEL-PKG-090 targets增加pocket_door_concealment_kitchen，COST-090-03覆盖固定挡板；PKG-150/MODEL-PKG-150仍为66个 furnishings。
+    geometry_delta:
+      cabinet_height_mm: [2000, 2495]
+      cabinet_body_height_mm: 2000
+      top_filler_height_mm: 495
+      pocket_stack_bbox_m: { x: [7.4805, 8.11675], z: [1.3675, 1.5675], y: [0, 2.555] }
+      screen_clearance_mm: { east: 14.25, south: 23.5, north: 39.5 }
+    validation:
+      targeted_tests: PASS_109_109
+      typecheck: PASS
+      app_tests: PASS_979_979
+      verify_penetration: PASS_0_ERROR_2_WARNING
+      ci_verify_all: PASS_BASELINE
+      full_server: FAIL_6_UNRELATED_CONCURRENT_OR_EXISTING
+      ci_test_server: FAIL_10_BASELINE_OUTSIDE_UNRELATED
+      browser: PASS_FOUR_VIEWS
+      browser_manifest: tmp/capture/pocket-screen-topfiller-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若挡板只做南侧一片而缺北/东回板，厨房或餐厅视角仍可能看到门扇边缘。
+      - 若挡板高度拉到2.555m，北回板会穿入2.50m厨房吊顶；现行按2.50m到顶，门头以上由既有过梁封闭。
+      - 若现场门型变化后未复核轨道错台，当前14–24mm净距可能失效。
+  pocket_door_open_revision_20261203:
+    status: superseded
+    superseded_by: pocket-door-jamb-casings-20261203
+    owner_request: 外侧封边没有必要，直接留口，需要时从洞口拉出门扇使用。
+    recommendation_accepted: 撤销独立固定挡板，口袋门外侧完全开放；电器柜2.0m柜体+0.495m顶封保持不变。
+    deleted: pocket_door_concealment_kitchen 对象、PKG-090归属、COST-090-03挡板报价口径、wall_run color/roughness扩展及挡板专项断言。
+    overturned: 独立挡板遮挡方案；业主接受门扇叠收区外露。
+    added:
+      - 口袋门保持四扇西侧口袋叠收，外侧不设遮挡板；门洞两侧封边由后续 jamb_casing 补充。
+      - PKG-090/MODEL-PKG-090 回到12个对象；COST-090-03只覆盖门扇、轨道、五金与安装收边。
+      - 电器柜总高2.495m、插座与MEP位置不变。
+    validation:
+      targeted_tests: PASS_108_108
+      typecheck: PASS
+      app_tests: PASS_979_979
+      verify_penetration: PASS_0_ERROR_2_WARNING
+      ci_verify_all: FAIL_3_BASELINE_OUTSIDE_UNRELATED
+      browser: PASS_FOUR_VIEWS
+      browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若误恢复独立挡板，会重新违背业主完全开放的选择。
+      - 若未采集开放态开闭证据，不能确认门扇从洞口正常拉出。
+      - 若电器柜顶封高度被改回2.0m或整体缩放recipe，会重新出现成品柜感或比例变形。
+  pocket_door_jamb_casing_revision_20261203:
+    status: superseded
+    superseded_by: pocket-door-wood-casing-visible-20261203
+    owner_request: 门外侧可以开放，但门洞左右两侧要封边。
+    recommendation_accepted: 在门洞对象上增加50×205mm两侧封边，复用门框材质；不恢复遮挡板，不改电器柜与MEP。
+    deleted: 无；保留外侧开放与无遮挡板口径。
+    overturned: “完全开放=无任何封边”的解释。
+    added:
+      - OpeningDef/ResolvedOpening/PlanOpeningInput 增加 jamb_casing。
+      - shared/opening-casing.ts 复用 openingEnds + wallFaces 统一解算。
+      - SceneBuilder 侧框深度读取声明；DXF A-DOOR 与平面图同步输出封边。
+      - layout-bounds 纳入封边角点。
+    validation:
+      targeted_tests: PASS_68_68
+      typecheck: PASS
+      verify_penetration: PASS_0_ERROR_2_WARNING
+      export_dxf: PASS
+      export_plan_dims: FAIL_UNRELATED_ZERO_LENGTH_WALL
+      browser: PASS_FIVE_VIEWS
+      browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若封边深度小于墙厚，墙脸侧边仍会外露。
+      - 若封边向内缩小洞口，会影响门扇与通行净宽。
+      - 若3D/DXF/平面图各算一套坐标，会出现图纸与模型不一致。
+  pocket_door_wood_casing_revision_20261203:
+    status: superseded
+    superseded_by: pocket-door-no-casing-final-20261203
+    owner_request: 平齐封边看不出门套，要求做可见木色门套。
+    recommendation_accepted: 60mm宽、20mm厚、外挑10mm、内缘外移20mm，墙两侧均设木色门套。
+    deleted: 50×205mm平齐封边的现行口径；历史记录保留。
+    overturned: 只加深门框即可视觉可见的判断。
+    added:
+      - jamb_casing 增加 offset/faces/color/roughness。
+      - openingJambCasings 按墙脸解算双面门套。
+      - SceneBuilder 保留深灰结构门框，另加木色可见门套。
+      - DXF/平面图输出左右双面门套矩形。
+    validation:
+      targeted_tests: PASS_68_68
+      typecheck: PASS
+      verify_penetration: PASS_0_ERROR_2_WARNING
+      browser: PASS_FOUR_VIEWS
+      browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若门套内缘不外移20mm，西侧停靠门扇会遮挡门套。
+      - 若只改颜色不改projection/offset，仍可能看不出可见门套。
+      - 若3D/DXF/平面图不同步，图纸与模型会再次不一致。
+  pocket_door_no_casing_final_20261203:
+    owner_request: 别加门套了，越加越烂。
+    recommendation_accepted: 撤销所有门套/封边，口袋门外侧完全开放；电器柜通顶保留。
+    deleted: jamb_casing、opening-casing helper、3D/DXF/floor-plan门套几何与专项测试。
+    overturned: 平齐封边与木色可见门套方案。
+    added: 最终无门套口径与回归验证。
+    validation:
+      targeted_tests: PASS_64_64
+      typecheck: PASS
+      browser: PASS_FOUR_VIEWS
+      browser_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若再次恢复门套或封边，会违背业主最终裁定。
+      - 若回退门套时误删电器柜顶封、插座或MEP，会破坏已确认的电器柜状态。
+  pocket_door_concealed_header_20261203:
+    extends: pocket-door-no-casing-final-20261203
+    owner_request: 隐藏口袋门顶轨；剩余黑条经射线检测定位为生活阳台门过梁，一并隐藏。
+    recommendation_accepted: 口袋门顶轨、洞口上框和过梁藏入吊顶；d_kit_balc 上框/过梁同步隐藏，两侧门框保留；不恢复门套或遮挡板。
+    deleted: 口袋门 architectural top frame、rail、lintel、leaf top bars 的独立渲染；d_kit_balc top frame 与 lintel 的独立渲染。
+    overturned: “完全开放仍需保留可见黑色顶条”的视觉假设；未推翻无门套、无遮挡板和西墙电器柜通顶裁定。
+    added:
+      - pocket_door_run 增加 conceal_track 声明；OpeningDef/ResolvedOpening 增加 conceal_header 声明并由 resolver 透传。
+      - d_kit_balc 设置 conceal_header: true；SceneBuilder 仅隐藏顶框与过梁，保留左右侧框和门扇。
+      - 专项测试断言口袋门与阳台门顶框/过梁不渲染，且阳台门两侧门框仍在；隐藏顶框后侧框 objectId 保留源墙前缀，避免 PKG-020 选择器与反查静默 no-op。
+    validation:
+      targeted_tests: PASS_67_67
+      typecheck: PASS
+      app_tests: PASS_981_981
+      verify_penetration: PASS_0_ERROR_2_WARNING
+      export_dxf: PASS
+      gate_visual: CLEAR
+      browser: PASS_FOUR_VIEWS
+      browser_manifest: tmp/capture/pocket-door-hidden-top-20261203/manifest.json
+      delivery_ready: false
+    silent_failure_conditions:
+      - 若 conceal_track/conceal_header 未被 schema 或 resolver 透传，3D 会静默恢复黑色顶条。
+      - 若隐藏顶框时误删左右侧框或门扇，开闭与收口会失效。
+      - 若只隐藏阳台门过梁却保留 top frame，仍可能在门头看到深色线条。
+  island_door_gap_20261203:
+    owner_request: "岛台北侧与口袋门关闭后的沟壑收窄，导台贴紧"
+    deleted: 删除 house.yaml 旧注释中“北缘1.66/距墙0.11/以1.6525为下限”的表述；未删除对象或证据。
+    overturned: 1.6525 是 opening_blocked 扩展矩形南缘，不是门面；岛台北缘改按闭态门框最南面1.5675 +25mm=1.5925。
+    added: "ld.island 深0.60→0.665m、room_dz0.51→0.4775，中心(10.043,1.925)，AABB z[1.5925,2.2575]；北缝90→25mm，南缘/圆凳/东缘不变。"
+    probe: { island_door_gap_mm: 25 }
+    validation:
+      commands_run:
+        - command: npm run gate:visual
+          result: PASS
+          output: 改动前与交付前均 CLEAR。
+        - command: npm run verify:furniture
+          result: PASS
+          output: furniture placement OK，3 warnings。
+        - command: npm run ci:verify-all
+          result: PASS_BASELINE
+          output: 22/23 passed；唯一失败 verify-mep 为既有基线（46 errors / 230 warnings），无基线外新失败。
+        - command: npm run ci:test-server
+          result: PASS
+          output: 2081 tests / 2081 pass / 0 fail。
+        - command: npm run typecheck
+          result: PASS
+          output: 服务端与 app TypeScript --noEmit 均通过。
+        - command: npm run export:dressing-map && npm run schedule:render && npm run docs:generate-current-values
+          result: PASS
+          output: 三份派生视图按当前 config 重生成。
+        - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts --json
+          result: PASS
+          output: errors=0，warnings=0；188 files（72 YAML、116 JSON）。
+        - command: git diff --check -- config/house.yaml config/spatial-validation.yaml docs/dressing-map.md docs/design-iterations/doujia-alignment-20261202/round.yaml
+          result: PASS
+          output: 本次非生成文件无空白错误；全仓 diff-check 仍被既有 schedule 生成物 Markdown 双空格行尾判红。
+      browser:
+        result: PASS
+        evidence: [tmp/capture/island-door-gap-20261203/island-door-closed-close.png, tmp/capture/island-door-gap-20261203/island-door-open-close.png]
+        output: 从餐桌朝北看：闭态门框下为25mm影线；开态门扇叠收西侧，不碰岛台。
+    silent_failure_conditions:
+      - 若后续把 room_dz 调回0.51或 depth 改回0.60，北侧沟壑会复现。
+      - 若口袋门框厚、轨道法向错台或把手深化变化，1.5675门面与25mm目标需重算。
+      - 若把1.6525继续当门面，会把岛台错误北移并可能穿入东墙垛。
+  audit_findings_20261203:
+    - id: heater-wall-correction
+      previous: 文档把热水器冻结墙写成 w_vrv_east
+      current: kitchen.water_heater 已按 w_kit_west 东脸、along=0.35、底高1.07m实施；w_vrv_east 是实体共墙，不是热水器锚点
+      evidence: [config/house.yaml:646-647, config/plumbing.yaml:559-571]
+    - id: shallow-cabinet-replacement
+      previous: north_platform.shallow_cabinet 占用 COST-150-13
+      current: 北平台浅柜已撤销；西墙电器柜为2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝），口袋门外侧完全开放，不设固定挡板
+      evidence: [config/model/envelope/openings.yaml, config/house.yaml, config/model-package-links.yaml, schedule/phase-1/control.yaml]
+    - id: balcony-door-restored
+      previous: 采购记录误称 d_kit_balc 不存在并取消 TATA LB010P
+      current: d_kit_balc 恢复为 820×2000mm、北端合页、外开朝西南的采购项；价格与安装按现行尺寸重新询价
+      evidence: [config/layout/model-geometry.yaml:942, config/model/envelope/openings.yaml:44]
+    - id: pocket-door-size-correction
+      previous: 3.6×2.55m / 9.18㎡
+      current: 2.785×2.555m / 7.1157㎡，四扇西侧口袋叠收
+      evidence: [config/model/envelope/openings.yaml:524-538]
+    - id: fridge-location-correction
+      previous: 采购叙事沿用厨房东墙约700mm槽位
+      current: ld.fridge 在 living_dining 客餐厅西侧，锚 w_gbath_east 东脸的概念位；旧700mm槽位仅作历史对照
+      evidence: [config/house.yaml:604-607]
+    - id: outdoor-coordinate-and-socket-correction
+      previous: 外机 z=-0.75；外机插座沿位0.4875/z=-0.8275；C32A+4.0mm²旧提议
+      current: 外机 provisional (6.60,-0.8275)；sock_vrf_outdoor_a2 暂挂 w_kit_west 东脸沿位0.95/z=-0.365/h=1.60；220V单相/C40A/3×10mm²
+      evidence: [config/hvac.yaml:41-53, config/electrical.yaml:888-904, config/electrical-topology.yaml:91-100]
+    - id: count-corrections
+      previous: MODEL-PKG-150 注释64、cost-by-object 说明placed 65、dressing-map 旧HEAD数90；随后两对象合并态曾登记68个对象、单对象态曾登记67个对象
+      current: PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板。dressing-map 件数须按当前 config 重算，不沿用旧91件结论。
+      evidence: [schedule/phase-1/control.yaml, config/model-package-links.yaml, shared/schedule-state.ts, scripts/schedule/cost-by-object.ts]
+    - id: mep-baseline-state
+      current: 完整 verify:mep 仍为46条既有error / 230 warnings；治理台账与 guidance 已同步为230、envelope 156、route_furniture_collision 1；本轮不扩基线、不修既有error
+      evidence: [docs/design-iterations/mep-lint-governance-20261006/review-manifest.json:184-202]
+    - id: appliance-cabinet-west-location-correction
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: pocket-cabinet-single-object-correction-20261203
+      previous: 口袋门北侧东端；当日owner_review接受该位置，相关PASS仅覆盖旧声明几何
+      then_current: 历史西端独立柜位置：口袋门北侧西端、口袋柜东侧，立即东邻pocket_cabinet_kitchen；不是南侧冰箱旁
+      changed: along=1.10、wall_clearance=0；中心(8.5005,1.17)，bbox x[8.2005,8.8005] z[0.995,1.345]，柜背贴墙；西侧距口袋柜东完成面49.5mm，北侧距北台面1.54m（含机器人门包络1.49m）；插座(8.5005,1.32)
+      unchanged: 饭煲/微波炉/收纳功能、无电视、600×350×2000mm inferred/site_pending建议尺寸
+      why_old_was_wrong: 早前把“北侧”误落实为“东端”；旧PASS只验证当时几何与可见证据一致，不能替代业主位置意图。迁移西端后另发现门洞检查将墙厚向外扩一倍，把墙盒外家具误判为挡门，已改为只有家具进入实际墙厚范围才拦截；判据修正后撤销临时20mm墙隙，柜背贴墙
+      supersedes: [2026-12-03早前东端位置口径及owner_review对东端位置的接受]
+      evidence: [业主2026-12-03位置更正, 当时config/house.yaml沿位与墙隙解算, shared/penetration/openings.ts实际墙厚投影判据]
+    - id: appliance-cabinet-merged-flush-correction-20261203
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: pocket-cabinet-single-object-correction-20261203
+      previous: 合并前西端独立柜沿位1.10、中心(8.5005,1.17)、bbox x[8.2005,8.8005]、西侧49.5mm间隙、插座(8.5005,1.32)；更早东端位置亦已superseded
+      then_current: 历史两对象合并态：电器模块西移49.5mm并与 pocket_cabinet_kitchen 零间隙贴合；沿位1.0505、wall_clearance=0，中心(8.451,1.17)，bbox x[8.151,8.751] z[0.995,1.345]；插座(8.451,1.32)，COST-150-13 曾 targets=[kitchen.pocket_door_appliance_cabinet]，包范围曾登记68个对象
+      unchanged: 饭煲/微波炉/收纳功能、无电视、600×350×2000mm inferred/site_pending建议尺寸
+      superseded_reason: 该方案仍是两个稳定对象；其后的单对象制与薄隔板布局也已被业主推翻，最终为西墙电器柜柜背遮挡口袋门。
+      supersedes: [appliance-cabinet-west-location-correction, 2026-12-03早前东端位置口径]
+      historical_evidence: [业主2026-12-03合并裁定, 当时config/house.yaml与electrical声明, tmp/capture/kitchen-cabinet-merged-20261203/merged_open.png, tmp/capture/kitchen-cabinet-merged-20261203/merged_closed.png]
+      historical_visual_confirmation: 仅覆盖当时两对象合并态，不代表最终西墙电器柜态或现场验收。
+    - id: pocket-cabinet-single-object-correction-20261203
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      previous: pocket_cabinet_kitchen 与 kitchen.pocket_door_appliance_cabinet 是两个稳定对象，视觉合并但身份、碰撞、成本与包范围分开
+      then_current: 历史单对象方案：pocket_cabinet_kitchen 是唯一口袋柜对象；appliance_module 是 shared/pocket-cabinet.ts 派生的子部件，独立 furnishing/placed 身份删除，门扇叠收仓保留
+      superseded_reason: 业主最终删除薄隔板，将独立普通电器柜移到西墙并以柜背遮挡口袋门。
+      historical_evidence: [当时config/model/envelope/openings.yaml、config/house.yaml、config/electrical.yaml、shared/pocket-cabinet.ts, tmp/capture/pocket-cabinet-single-20261203/single_cabinet_open.png, tmp/capture/pocket-cabinet-single-20261203/single_cabinet_closed.png]
+    - id: pocket-screen-and-independent-appliance-cabinet-correction-20261203
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      previous: pocket_cabinet_kitchen 单对象方案；U形口袋柜与 appliance_module 派生电器位
+      then_current: 历史薄隔板方案：pocket_screen_kitchen 为18mm不透明薄隔板，独立电器柜中心(8.451,1.17)、bbox x[8.151,8.751] z[0.995,1.345]，插座(8.451,1.32)
+      historical_cost_and_scope: COST-150-13 曾名口袋门隔板旁电器柜；PKG-150/MODEL-PKG-150 为66个 furnishings；薄隔板曾属 PKG-090/MODEL-PKG-090
+      superseded_reason: 业主最终删除薄隔板，将独立电器柜移到西墙 w_vrv_east 东脸，以柜背遮挡口袋门。
+      historical_evidence: [当时config/model/envelope/openings.yaml、config/house.yaml、config/electrical.yaml, tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_open.png, tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_closed.png]
+    - id: west-wall-cabinet-pocket-door-concealment-20261203
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: west-wall-cabinet-top-filler-and-pocket-screen-20261203
+      previous: pocket_screen_kitchen 薄隔板遮挡口袋门，电器柜位于薄隔板东侧
+      current: 历史西墙柜背遮挡态：独立电器柜锚西墙 w_vrv_east 东脸，along=0.345、rotation=90，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]、height 2.0，柜背遮挡口袋门
+      socket: sock_kitchen_appliance_cabinet offset {x:-0.15,z:0}，解算(7.533,1.02)
+      mep_penetration: w_kit_south门头x7.55
+      mep_route_jog: 走廊z4.6处折至x7.55，避开冷媒主管
+      cost_and_scope: COST-150-13 名称口袋门后电器柜，targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 无 pocket screen
+      evidence: [2026-12-03业主最终更正, config/house.yaml, config/electrical.yaml, config/plumbing.yaml, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      browser_evidence: [tmp/capture/west-wall-cabinet-20261203/west_cabinet_open.png, tmp/capture/west-wall-cabinet-20261203/west_cabinet_closed.png]
+      browser_evidence_status: captured_for_superseded_cabinet_back_concealment_not_current_acceptance
+    - id: west-wall-cabinet-top-filler-and-pocket-screen-20261203
+      recorded_at: '2026-12-03'
+      status: superseded
+      superseded_by: pocket-door-fully-open-20261203
+      previous: 西墙电器柜2.0m且柜背遮挡口袋门；实际门扇叠收区超出柜背东侧、南侧和顶部
+      current: 历史独立挡板态：电器柜2.0m柜体+0.495m固定顶封、总高2.495m（按2.50m吊顶留5mm竣工缝）；pocket_door_concealment_kitchen 18mm C形固定挡板遮挡口袋门
+      socket: sock_kitchen_appliance_cabinet offset {x:-0.15,z:0}，解算(7.533,1.02)，保持不变
+      mep_penetration: w_kit_south门头x7.55，保持不变
+      cost_and_scope: COST-150-13 名称西墙电器柜（2.0m柜体+0.495m顶封），targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings；pocket_door_concealment_kitchen 归 PKG-090/MODEL-PKG-090/COST-090-03，PKG-090共13个对象
+      evidence: [2026-12-03业主复核, config/house.yaml, config/model/envelope/openings.yaml, shared/render/FixtureFactory.ts, shared/render/SceneBuilder.ts, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      browser_evidence: [tmp/capture/pocket-screen-topfiller-20261203/dining_open.png, tmp/capture/pocket-screen-topfiller-20261203/dining_closed.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_open.png, tmp/capture/pocket-screen-topfiller-20261203/kitchen_closed.png]
+      browser_evidence_manifest: tmp/capture/pocket-screen-topfiller-20261203/manifest.json
+      browser_evidence_status: captured_for_superseded_panel_not_current_acceptance
+    - id: pocket-door-fully-open-20261203
+      recorded_at: '2026-12-03'
+      status: frozen
+      previous: 独立C形固定挡板遮挡口袋门
+      current: 业主选择外侧完全开放；pocket_door_concealment_kitchen 删除，不设封边或固定挡板；电器柜2.0m柜体+0.495m顶封保持不变
+      cost_and_scope: COST-150-13 名称西墙电器柜（2.0m柜体+0.495m顶封），targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板
+      evidence: [2026-12-03业主选定外侧完全开放, config/house.yaml, config/model/envelope/openings.yaml, schedule/phase-1/control.yaml, config/model-package-links.yaml]
+      browser_evidence: [tmp/capture/pocket-door-open-20261203/dining_open.png, tmp/capture/pocket-door-open-20261203/dining_closed.png, tmp/capture/pocket-door-open-20261203/kitchen_open.png, tmp/capture/pocket-door-open-20261203/kitchen_closed.png]
+      browser_evidence_manifest: tmp/capture/pocket-door-open-20261203/manifest.json
+      browser_evidence_status: captured_four_views_not_site_accepted
+    - id: cost-target-scope-correction-20261203
+      status: superseded
+      superseded_by: west-wall-cabinet-pocket-door-concealment-20261203
+      previous: 文档曾将 COST-150-13 targets 写成 [pocket_cabinet_kitchen, kitchen.pocket_door_appliance_cabinet]
+      then_current: 两对象合并态曾 targets=[kitchen.pocket_door_appliance_cabinet]，口袋柜由 MODEL-PKG-150 overlay scope 与 PKG-150 target mirror 覆盖
+      reason: 两对象及单对象态均已 superseded；最终独立电器柜恢复，targets=[kitchen.pocket_door_appliance_cabinet]，PKG-150不含overlay。
+      evidence: [当时schedule/phase-1/control.yaml与config/model-package-links.yaml]
+    - id: cost-target-independent-cabinet-correction-20261203
+      status: frozen
+      previous: 历史单对象态 COST-150-13 targets=[pocket_cabinet_kitchen]
+      current: COST-150-13 名称西墙电器柜（2.0m柜体+0.495m顶封），targets=[kitchen.pocket_door_appliance_cabinet]；PKG-150/MODEL-PKG-150 为66个 furnishings，不含 pocket overlay；PKG-090/MODEL-PKG-090 为12个对象，不含固定挡板
+      evidence: [schedule/phase-1/control.yaml, config/model-package-links.yaml]
+  audit_fix_20261203:
+    scope_note: 以下fix与verification均为合并前西端、两对象合并、pocket_cabinet_kitchen单对象、薄隔板、西墙柜背遮挡及独立挡板阶段历史；这些阶段均已superseded。现行2.0m柜体+0.495m顶封+口袋门外侧完全开放无门套态的验证见 pocket_door_no_casing_final_20261203，旧截图不代表现行验收或现场验收。
+    fixed:
+      - 机器人柜口踢脚线按开口断开，基站底座与踢脚线不再相交，两侧各20mm。
+      - 东墙柜体缩短20mm，电器柜与东台面实际净空由0mm改为20mm。
+      - water-garden-requirement 改走电器柜西侧，两条柜体碰撞warning清零。
+      - 热水器安装墙、门采购尺寸、冰箱/外机坐标、round/INDEX/current-values 口径已同步。
+      - COST-110 柜体/台面登记量同步为4.59m、3.9474㎡、5.19m；schedule与facts恢复一致。
+      - MEP治理台账/guidance同步为46 errors / 230 warnings、envelope 156、route_furniture_collision 1。
+      - 电器柜曾迁至口袋门北侧西端、口袋柜东侧并贴墙；插座与强电rough-in随家具锚移至(8.5005,1.32)，穿墙点同步至x=8.5005（该独立柜位置后由合并更正取代）。
+      - "历史两对象合并态：电器模块西移49.5mm与 pocket_cabinet_kitchen 零间隙贴合；沿位1.0505、wall_clearance=0，中心(8.451,1.17)，bbox x[8.151,8.751] z[0.995,1.345]，插座(8.451,1.32)；保留门扇叠收仓，口袋柜与电器门板同色 #c3a986。"
+      - 历史单对象态（已superseded）：删除独立 kitchen.pocket_door_appliance_cabinet furnishing、FURNITURE_DIMS 与 placed 对象；电器位改为 pocket_cabinet_kitchen:appliance_module，由 shared/pocket-cabinet.ts 提供派生解算；插座锚派生部件，COST-150-13 targets=[pocket_cabinet_kitchen]，PKG-150 曾为66+1=67对象。
+      - 历史薄隔板态（已superseded）：新增 pocket_screen_kitchen 18mm不透明薄隔板并归 PKG-090/MODEL-PKG-090，独立电器柜位于薄隔板东侧；该对象现已删除。
+      - 最终西墙电器柜态：pocket_screen_kitchen 全部删除，PKG-090/MODEL-PKG-090 无 pocket screen；独立电器柜移至 w_vrv_east 东脸，along=0.345、rotation=90，中心(7.683,1.02)，bbox x[7.508,7.858] z[0.72,1.32]、height 2.0，柜背遮挡口袋门；插座offset {x:-0.15,z:0}解算(7.533,1.02)，MEP路线在走廊z4.6处折至x7.55并穿w_kit_south门头x7.55；COST-150-13 改为口袋门后电器柜，PKG-150仍为66个 furnishings。
+      - 门洞判据修正后撤销临时20mm墙隙，wall_clearance归零，柜背与w_kit_south北完成面共面。
+      - 修正门洞清宽检查：expanded rect仍包容门套，但只有家具投影进入实际墙盒厚度才判挡门；新增墙盒外家具反例，跨墙阻挡仍报错。
+    verification_note: 以下结果均针对合并前西端独立柜阶段，不作为最终西墙电器柜态验收。
+    verification:
+      - command: npx tsx --test tests/server/penetration-registry.test.ts tests/server/pocket-door-appliance-cabinet.test.ts tests/server/kitchen-services-alignment.test.ts tests/server/penetration-derivation.test.ts
+        result: PASS
+        output: 44 tests / 44 pass / 0 fail（2026-12-03西端位置与门洞判据修正后实跑）。
+      - command: npm run verify:penetration -- --json
+        result: PASS
+        output: 0 errors / 2 warnings；两条为既有玻璃净距warning。
+      - command: npm run verify:electrical
+        result: PASS_WITH_WARNINGS
+        output: 0 errors / 55 warnings；电器柜专用电位仍pending、不进回路。
+      - command: npm run test:app
+        result: PASS
+        output: 88 files / 979 tests 全部通过。
+      - command: npm run test:server
+        result: PASS
+        output: 2077 tests / 2077 pass / 0 fail。
+      - command: npx tsx --test <scoped kitchen/balcony/cabinet/MEP/package tests>
+        result: PASS
+        output: 287 tests / 287 pass / 0 fail。
+      - command: npm run verify:facts
+        result: PASS
+        output: OK，190 warnings；柜体量parity已清零。
+      - command: npm run verify:schedule
+        result: PASS
+        output: control valid；生成视图已刷新。
+      - command: npm run ci:verify-all
+        result: PASS_BASELINE
+        output: 实际失败1条（verify-mep 46 errors/230 warnings）、基线1条；无基线外新失败。
+      - command: npm run gate:visual
+        result: PASS
+        output: gate:visual → CLEAR。
+      - command: npm run typecheck
+        result: PASS
+        output: 服务端与 app TypeScript 检查均通过（西端迁移后实跑）。
+      - command: npm run test:server
+        result: PASS
+        output: 2078 tests / 2078 pass / 0 fail（西端迁移与门洞判据修正后实跑）。
+      - command: npm run verify:all
+        result: BASELINE_FAIL
+        output: 0 error 通过至 verify-mep；verify-mep 46 errors / 230 warnings，为登记存量，非本次新增。
+      - command: npm run verify:schedule + verify:current-values + verify:doc-index + verify:document-references
+        result: PASS
+        output: schedule合法；current-values/doc-index/document-references均0 error；生成视图已刷新。
+    retained_blocker: 既有46条verify:mep error未在本轮清理；更正前东端、合并前西端独立柜、两对象合并、单对象和薄隔板态证据均仅属历史；最终西墙电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收，未宣称完整原生UI交互或现场验收。
+    owner_review_20261203: 历史记录（东端位置、合并前49.5mm间隙独立柜及两对象合并态均已superseded）：业主查看当时模型后接受现有口袋门、冰箱、成品餐边柜与电器柜的空间关系；不再推进“解耦冰箱位/强制齐平/改口袋门位置”方案，AI效果图仅作风格参考，不作为配置依据。该PASS仅覆盖当时东端声明几何与可见证据；2026-12-03后续业主先更正电器柜到口袋门北侧西端，再确认两对象零间隙合并，随后曾明确一个柜两个功能区并删除独立电器柜身份，但该单对象制现也被推翻；业主随后以薄隔板遮挡口袋门，最终又删除薄隔板并将独立普通电器柜移到西墙 w_vrv_east 东脸，以柜背遮挡口袋门。旧位置、独立柜外观、两对象合并、单对象与薄隔板态均为 superseded，其他未冲突的空间关系决定保留。最终西墙电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收，未宣称业主复核或现场验收。
+  evidence_review:
+    status: HISTORICAL_EAST_AND_SEPARATE_WEST_AND_TWO_OBJECT_MERGE_AND_SINGLE_OBJECT_AND_THIN_SCREEN_SUPERSEDED_FINAL_WEST_WALL_CABINET_STATIC_VISUAL_CONFIRMED_NOT_SITE_ACCEPTED
+    reason: 7张同版本浏览器近景加2张机器人开门/侧向补拍，以及随后西端独立柜、两对象合并态、单对象态和薄隔板态截图，均只证明各自当时声明几何与可见结果。旧东端、49.5mm间隙独立柜、两对象合并、pocket_cabinet_kitchen 单对象与 pocket_screen_kitchen 薄隔板态均已被最终西墙电器柜方案取代；所有旧截图仅作 superseded 历史。现行西墙 w_vrv_east 电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收、柜体深化或完整原生UI交互验收。
+    evidence:
+      - tmp/capture/kitchen-layout-correction-20261202/browser/manifest.json
+      - tmp/capture/kitchen-layout-correction-20261202/browser/05b-robot-bay-door-open.png
+      - tmp/capture/kitchen-layout-correction-20261202/browser/05c-robot-bay-side.png
+      - tmp/capture/kitchen-cabinet-west-20261203/kitchen_cabinet_west_after.png
+      - tmp/capture/kitchen-cabinet-west-20261203/kitchen_cabinet_west_wall_flush_high.png
+      - tmp/capture/kitchen-cabinet-merged-20261203/merged_open.png
+      - tmp/capture/kitchen-cabinet-merged-20261203/merged_closed.png
+      - tmp/capture/pocket-cabinet-single-20261203/single_cabinet_open.png
+      - tmp/capture/pocket-cabinet-single-20261203/single_cabinet_closed.png
+      - tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_open.png
+      - tmp/capture/pocket-screen-cabinet-20261203/screen_cabinet_closed.png
+      - tmp/capture/west-wall-cabinet-20261203/west_cabinet_open.png
+      - tmp/capture/west-wall-cabinet-20261203/west_cabinet_closed.png
+    residual_notes:
+      - 05b为按更正前东端声明运行时重建的开门几何，05c为隔离几何；完整原生UI开合交互与现场安装仍未验证。
+      - 05c的0.45m为模型空间声明净空，不是现场实测。
+      - 合并前西端近景只证明当时独立柜位置与可见几何，不覆盖最终西墙电器柜态。
+      - merged_open.png / merged_closed.png、single_cabinet_open.png / single_cabinet_closed.png 与 screen_cabinet_open.png / screen_cabinet_closed.png 均为 superseded 历史证据，不得作为最终西墙电器柜态验收。
+      - screen_cabinet_open.png / screen_cabinet_closed.png 曾覆盖历史薄隔板加东侧电器柜态（ready=true、gate CLEAR），现仅为 superseded 证据，不代表最终西墙电器柜态、现场验收或完整原生UI交互验收。
+      - west_cabinet_open.png / west_cabinet_closed.png 为当前西墙电器柜开/闭静态视觉证据（ready=true、gate CLEAR），不代表现场验收、柜体深化或完整原生UI交互验收。
+  retrospective:
+    triggered: false
+    note: 未出现连续同类失败；不调整任何数值。
+  delivery:
+    status: implementation
+    blocking_issues:
+      - 完整 verify:mep 仍有 46 条既有 error（当前 230 warnings）；CI 判定无基线外新失败，本轮不冒充全绿。
+      - 独立电器柜 600×350×2000mm 为 inferred/site_pending 建议值，须现场复尺与柜体深化后锁定；sock_kitchen_appliance_cabinet 直接 furnishing 锚已实施，最终安装高度/回路仍 pending。
+      - 最终西墙电器柜态已有开/闭静态视觉确认（ready=true、gate CLEAR），不代表现场验收；完整原生UI交互、厂家安装和现场验收仍未完成。
+      - 热水器已实施 w_kit_west 东脸，但型号尺寸、沿位、标高、燃气/排烟/给排水/专电仍待SKU与现场复核。
+      - 机器人离灶台约 1.7m 已由业主接受，但官方勘测、柜内散热、上下水和燃气安全验收仍未闭合。
+      - 外机最终落位、正式配电图、合同型号手册匹配及平台侧最终出墙/硬接线仍待核实；净距风险接受不等于安装许可。
+    next_owner: 既有46条verify:mep error作为主线存量单独治理，不在本轮厨房纠偏中扩基线或消音；现场尺寸、燃气/排烟、厂家配电与柜体深化由业主对应供应商复核。厨房/生活阳台模型几何与旧东端、西端独立柜、两对象合并、单对象及薄隔板态浏览器证据均已完成历史复核；最终西墙电器柜态开/闭静态视觉已核对（ready=true、gate CLEAR），之后仍需现场安装与完整原生UI交互验收。

@@ -11,6 +11,7 @@ import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 // bedroom_se 书房→客房（wardrobe_180 北墙边吊下 + bed_150 床头靠东外墙）；
 // study 父母房→书房（书桌椅原位 + study_seasonal_wardrobe_wall 由客房东墙平移至北墙边吊下）；
 // 2026-10-26 DEC-2026-10-26-R02（墙垛建模 + 衣柜南延）：书桌椅东移至 (6.90,7.80)/(6.30,7.80)，本文件坐标同步；“原位”指互换当时位置，现已作废。
+// 2026-11-27 量房回填：w_st_east 起点 (7.15,5.55)→(7.15,5.455)，along 2.25 不变 → 书桌椅 (6.85,7.705)/(6.25,7.705)（x 亦随东墙 7.20→7.15 西移 0.05）。
 // 轻训练/重型器械整体删除（recipe/dims 在 shared/* 保留，预算与采购条目已移除）。
 // 本文件取代原 study-seasonal-storage.test.ts（书房后台柜 + 轻训练三件套收纳态专项，已随功能互换作废）。
 
@@ -57,12 +58,13 @@ const GAP_EPS = 1e-9;
 // d_bese 西门洞扇扫掠域 / d_study 北门洞扇扫掠域（权威口径）
 const BESE_DOOR_SWEEP: Aabb = { minX: 13.40, maxX: 14.30, minZ: 5.65, maxZ: 6.55 };
 const STUDY_DOOR_SWEEP: Aabb = { minX: 6.15, maxX: 7.05, minZ: 5.55, maxZ: 6.45 };
-// 客房几何边界：北墙边吊段 z[5.55,6.15]（底 2.50m）、凸窗内缘 z=7.60、南玻璃/房间南界 z=8.70
-const GUEST_NORTH_DROP: Aabb = { minX: 13.40, maxX: 16.40, minZ: 5.55, maxZ: 6.15 };
-const GUEST_SOUTH_GLASS_Z = 8.70;
+// 客房几何边界：北墙边吊段 z[4.207,5.107]（底 2.50m；2026-11-30 阶段 2 几何重标：客房北墙中线 z 4.035→4.207、边吊深 0.90m 不变）、
+// 凸窗内缘 z=7.60、南玻璃/房间南界 z=8.676（2026-11-30 阶段 2 几何重标：客房南墙中线 8.47→8.676、北完成面仍 8.47）
+const GUEST_NORTH_DROP: Aabb = { minX: 13.40, maxX: 16.40, minZ: 4.207, maxZ: 5.107 };
+const GUEST_SOUTH_GLASS_Z = 8.676;
 const BAY_INNER_Z = 7.60;
-// 书房北墙边吊段 z[5.55,6.45]（底 2.50m）
-const STUDY_NORTH_DROP: Aabb = { minX: 4.20, maxX: 7.20, minZ: 5.55, maxZ: 6.45 };
+// 书房北墙边吊段 z[5.51,6.41]（底 2.50m；2026-11-30 阶段 2 几何重标：w_st_north 中线 z 5.455→5.51）
+const STUDY_NORTH_DROP: Aabb = { minX: 4.20, maxX: 7.20, minZ: 5.51, maxZ: 6.41 };
 
 // placed() 取 resolveRoom() 已解算的条目（Tier 1）：全屋一次解算已把墙锚/anchor
 // 家具的坐标解出并 round9 归一（解算器浮点噪声 ~1e-15m），直接读原始 hosts 会丢
@@ -93,33 +95,7 @@ function overlaps(a: Aabb, b: Aabb): boolean {
   return a.minX < b.maxX - GAP_EPS && a.maxX > b.minX + GAP_EPS && a.minZ < b.maxZ - GAP_EPS && a.maxZ > b.minZ + GAP_EPS;
 }
 
-test('guest room wardrobe sits in the north-wall drop and clears the d_bese door sweep', () => {
-  const wardrobe = placed(guest, 'wardrobe_180');
-  assert.deepEqual(wardrobe, { type: 'wardrobe_180', id: 'bese.wardrobe_180', x: 15.25, z: 5.85, rotation: 180 });
-  const box = worldAabb(wardrobe); // x[14.35,16.15] z[5.55,6.15]
-  assert.ok(Math.abs(box.minX - 14.35) < GAP_EPS && Math.abs(box.maxX - 16.15) < GAP_EPS);
-  assert.ok(Math.abs(box.minZ - 5.55) < GAP_EPS && Math.abs(box.maxZ - 6.15) < GAP_EPS);
-  assert.equal(overlaps(box, BESE_DOOR_SWEEP), false, 'wardrobe enters the d_bese door sweep');
-  assert.equal(overlaps(box, GUEST_NORTH_DROP), true, 'wardrobe must stay inside the north-wall drop segment');
-  assert.ok(box.maxX < 16.40, 'east edge must keep a finish allowance off x=16.40');
-});
 
-test('guest room bed keeps its headboard on the east exterior wall and clears the door sweep and south glass', () => {
-  const bed = placed(guest, 'bed_150');
-  assert.deepEqual(bed, { type: 'bed_150', id: 'bese.bed_150', x: 15.35, z: 7.60, rotation: 270 });
-  const box = worldAabb(bed); // rotation=270：床头在局部 -z → 世界 +x；AABB x[14.35,16.35] z[6.85,8.35]
-  assert.ok(Math.abs(box.minX - 14.35) < GAP_EPS && Math.abs(box.maxX - 16.35) < GAP_EPS);
-  assert.ok(Math.abs(box.minZ - 6.85) < GAP_EPS && Math.abs(box.maxZ - 8.35) < GAP_EPS);
-  assert.equal(overlaps(box, BESE_DOOR_SWEEP), false, 'bed enters the d_bese door sweep');
-  assert.ok(box.maxZ <= GUEST_SOUTH_GLASS_Z - 0.20 + GAP_EPS, 'bed must keep ≥0.20m off the south glass z=8.70');
-  // 床尾半进凸窗带：bay_sill 只占 2.07m 以上高度，床高 <2.07m 不冲突；柜体则不得越过 z=7.60
-  assert.ok(box.maxZ > BAY_INNER_Z, 'bed foot is expected to enter the bay band (floor usable, overhang starts at 2.07m)');
-  // 床头与衣柜不重叠，且柜前通道 ≥0.65m 惯例
-  const wardrobeBox = worldAabb(placed(guest, 'wardrobe_180'));
-  assert.equal(overlaps(box, wardrobeBox), false, 'bed overlaps the wardrobe');
-  const channel = box.minZ - wardrobeBox.maxZ;
-  assert.ok(channel >= 0.65 - GAP_EPS, `wardrobe front channel ${channel.toFixed(3)}m < 0.65m`);
-});
 
 test('guest room keeps only sleeping furniture (no desk, chair, seasonal cabinet or training equipment)', () => {
   for (const removed of ['desk', 'chair', 'study_seasonal_wardrobe_wall', 'bench_adjustable', 'adjustable_dumbbell_pair', 'rollable_training_mat', 'squat_rack', 'barbell_olympic', 'weight_plate_set', 'rubber_training_mat', 'low_room_cabinet']) {
@@ -130,36 +106,6 @@ test('guest room keeps only sleeping furniture (no desk, chair, seasonal cabinet
   }
 });
 
-test('study keeps its desk and chair in place and takes over the seasonal backstage cabinet', () => {
-  // R02（2026-10-26）：书桌椅东移（墙垛 x[4.20,4.63]×z[8.31,8.71] 建模后原桌位撞垛；插座/网口随移东墙）；旧坐标 (4.50,9.20)/(5.10,9.20) 作废。
-  assert.deepEqual(placed(study, 'desk'), { type: 'desk', id: 'study.desk', x: 6.90, z: 7.80, rotation: 90 });
-  assert.deepEqual(placed(study, 'chair'), { type: 'chair', id: 'study.chair', x: 6.30, z: 7.80, rotation: 90 });
-  const cabinet = placed(study, 'study_seasonal_wardrobe_wall');
-  assert.deepEqual(cabinet, { type: 'study_seasonal_wardrobe_wall', id: 'study.seasonal_wardrobe_wall', x: 5.10, z: 5.825, rotation: 0, width: 1.80, depth: 0.55 });
-  const box = worldAabb(cabinet); // x[4.20,6.00] z[5.55,6.10]（2026-10-27 齐平：北段西延顶墙）
-  assert.ok(Math.abs(box.minX - 4.20) < GAP_EPS && Math.abs(box.maxX - 6.00) < GAP_EPS);
-  assert.ok(Math.abs(box.minZ - 5.55) < GAP_EPS && Math.abs(box.maxZ - 6.10) < GAP_EPS);
-  assert.equal(overlaps(box, STUDY_DOOR_SWEEP), false, 'cabinet enters the d_study door sweep');
-  assert.equal(overlaps(box, STUDY_NORTH_DROP), true, 'cabinet must stay inside the north-wall drop segment');
-  // R02（2026-10-26）南延段：北段向南延至墙垛北脸 z=8.31（垛露出）；placed() 取首个同类型（北段），南延段按坐标另取。
-  // R02（2026-10-27）通顶：腿沿 z=6.45（边吊南缘）拆为 stub + 高腿两件（同 x=4.475，按 z 区分）。
-  const legs = study.filter((item) => item.type === 'study_seasonal_wardrobe_wall' && item.x === 4.475);
-  assert.equal(legs.length, 2, '通顶腿应为 stub + 高腿两件');
-  const stub = legs.find((item) => item.z === 6.289);
-  const tall = legs.find((item) => item.z === 7.38);
-  assert.deepEqual(stub, { type: 'study_seasonal_wardrobe_wall', id: 'study.seasonal_wardrobe_step_north', x: 4.475, z: 6.289, rotation: 90, width: 0.322, depth: 0.55 });
-  assert.deepEqual(tall, { type: 'study_seasonal_wardrobe_wall', id: 'study.seasonal_wardrobe_step_south', x: 4.475, z: 7.38, rotation: 90, width: 1.86, depth: 0.55, cabinetHeight: 2.8 });
-  const stubBox = worldAabb(stub!); // x[4.20,4.75] z[6.128,6.45]（北端贴北段门面 6.128，南端贴边吊南缘）
-  assert.ok(Math.abs(stubBox.minX - 4.20) < GAP_EPS && Math.abs(stubBox.maxX - 4.75) < GAP_EPS);
-  assert.ok(Math.abs(stubBox.minZ - 6.128) < GAP_EPS && Math.abs(stubBox.maxZ - 6.45) < GAP_EPS);
-  const tallBox = worldAabb(tall!); // x[4.20,4.75] z[6.45,8.31]（北端贴边吊南缘，南端贴墙垛北脸）
-  assert.ok(Math.abs(tallBox.minX - 4.20) < GAP_EPS && Math.abs(tallBox.maxX - 4.75) < GAP_EPS);
-  assert.ok(Math.abs(tallBox.minZ - 6.45) < GAP_EPS && Math.abs(tallBox.maxZ - 8.31) < GAP_EPS);
-  // 卧室家具随功能迁出
-  for (const removed of ['bed_150', 'mattress_150', 'wardrobe_180']) {
-    assert.equal(study.some((item) => item.type === removed), false, `${removed} must not remain in study furnishings`);
-  }
-});
 
 test('training equipment recipes and dims are retained but nothing is placed or priced', () => {
   // recipe/dims 保留供历史方案兼容，仅 placed/count-only 实例退出

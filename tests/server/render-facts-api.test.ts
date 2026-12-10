@@ -86,7 +86,7 @@ describe('render facts API', () => {
       ceiling: parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'],
       hvac: parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'],
     };
-    const layout = resolveLayout(parseYaml(`version: '2.0'\nvertices:\n  - { id: a, x: 10, z: 0 }\n  - { id: b, x: 10, z: 10 }\nrooms: []\nwalls:\n  - { id: wall_test, from: a, to: b, kind: entity }` ) as VertexLayoutYaml);
+    const layout = resolveLayout(parseYaml(`version: '2.0'\nvertices:\n  - { id: a, x: 10, z: 0 }\n  - { id: b, x: 10, z: 10 }\nrooms: []\nwalls:\n  - { id: wall_test, from: a, to: b, kind: entity, thickness: 0.12, line_datum: centerline }` ) as VertexLayoutYaml);
     // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：suppressedWallIds 由墙条目的
     // suppressed 属性经 shared/suppression.ts 得出（原 overlay.suppress 顶层清单已删）；
     // 本 fixture 无 suppress 墙，故为空数组。
@@ -97,8 +97,7 @@ describe('render facts API', () => {
     const catalog = ProjectCatalog.load('.');
     // 二阶段 S1 起家具宿主索引须走 buildPlacementIndexes 统一解算：anchor 家具无手写 x/z，
     // 直读 x/z 的 pointMountHostIndex 会把它静默排除，锚定点位随即断引用。
-    const { mountHosts: directMountHosts } = buildPlacementIndexes({
-      geometry: { walls: catalog.getWalls() },
+    const { mountHosts: directMountHosts } = buildPlacementIndexes({ geometry: { walls: catalog.getWalls() },
       furnishings: catalog.getFurnishings(),
     });
     const directSources = endpointSourcesFromFacts(
@@ -147,16 +146,18 @@ describe('render facts API', () => {
   });
 
   it('returns electrical topology with lint independently of MEP route data', async () => {
-    const app = createApp(() => facts);
+    const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+    const context: MepLintLayoutContext = { layout, ceiling: facts.ceiling, suppressedWallIds: suppressedWallIds(layout.walls) };
+    const app = createApp(() => facts, undefined, () => context);
     const response = await request(app).get('/api/electrical-topology').expect(200);
-    assert.equal(response.body.circuits.length, 20); // DEC-2026-10-04-R2：+hvac_power_outdoor_a2 外机专用回路；DEC-2026-10-05-R3：浴霸拆每卫一路（20→21）；DEC-2026-10-13-R5：删电视墙灯带整条回路（21→20）
-    assert.equal(response.body.controls.length, 9); // DEC-2026-10-12-R2 删 control_mbath_light / control_gbath_light 后 11→9
+    assert.equal(response.body.circuits.length, 22); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22；2026-12-04 厨房新增微蒸烤专用回路与导台地插回路，20→22；2026-12-05 走地整改落地：新增 S1 专线，22→23
+    assert.equal(response.body.controls.length, 10); // 2026-12-10 主卧灯带退场 control_master_bay_ambient 删除，11→10；此前 2026-12-09 业主裁定删入户花园 control_garden_light 控制组，12→11；2026-12-05 飘窗补光新增 4 个控制组并替换厨房单灯控制，9→12
     assert.equal(response.body.panels[0].id, 'panel_strong');
     assert.equal(response.body.panels[0].source_point_id, 'panel_strong_entry_left');
-    assert.equal(response.body.lint.counts.errors, 182); // DEC-2026-10-27-R01 删 switch_parent_bed，控制不再引用它，fixture 下 unknown_point −1； // fixture 只有 1 点位，errors 主要是 topology 引用不存在点位的 unknown_point；R12 删除客卫 3 灯、R15 删除 NP-4b 后 110→106；R1 删两盏壁灯（-2）+ R2 删两卫平板灯与两个墙控开关（-4）后 106→98；DEC-2026-10-13-R5 删电视墙灯带后 98→97；DEC-2026-10-17-R20 electrical-lint 新增 circuit_member_dangling_or_superseded（shared/electrical-lint.ts (f)）：真实 topology 的回路成员在 1 点位 fixture 下逐成员显形，97→183
-    assert.equal(response.body.lint.counts.warnings, 25); // R12 删除的三灯不影响该 fixture 下的 warning 来源；DEC-2026-10-17-R20 +1：blocked 成员 sock_balcony_washer 的 circuit_member_dangling_or_superseded warning（回路仍服务该电器，留在交底清单）
-    assert.equal(response.body.lint.counts.coveredPoints, 74); // R12 删除客卫 3 灯、R15 删除 NP-4b 后覆盖点数 79→75；R1 删两盏壁灯后 75→73；R2 删两卫平板灯后 73→71；DEC-2026-10-13-R5 删电视墙灯带后 71→70（switch 点不计 covered）；DEC-2026-10-17-R20 −2 删除点 +6 新点入回路（fridge 换绑、sock_waterbar、sock_weakbox、sock_kitchen_east_counter、light_balcony_dome、night_living_mid）70→74
-    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 7); // DEC-2026-10-03-R1：卧室缩为 master/parent_child/study 三路
+    assert.equal(response.body.lint.counts.errors, 219); // 2026-12-10 两条灯带点位退场、control_master_bay_ambient 组删除，fixture 实测 226→219 // 2026-12-09 业主裁定「玄关筒灯并入进门处客厅开关」：light_entry_foyer 加入 control_living_entrance_corridor 的 target_point_ids，本夹具（仅 socket_1，无真实点位）多 1 条 unknown_point，fixture 实测 225→226（GET /api/electrical-topology 现算：byCode.unknown_point 130，其中含该新增目标 1 条） // 2026-12-09 入户花园用电点位全删（fixture 实测 229→225）；此前点位改动 fixture 实测 231→229 // 2026-12-07 全屋筒灯评审后 fixture 实测 225→231
+    assert.equal(response.body.lint.counts.warnings, 28); // 2026-12-04 厨房 pending_parameters 更新后 fixture 实测 27；2026-12-05 走地整改（12-06 落地）后 fixture 实测 28（S1 专线参数待核 +1）
+    assert.equal(response.body.lint.counts.coveredPoints, 85); // 2026-12-10 两条灯带点位退场，fixture 覆盖点 87→85 // 2026-12-09 业主裁定删入户花园 sock_garden 成员点，覆盖点 88→87；此前删 3 增 2，覆盖点 89→88 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，87→89
+    assert.equal(response.body.circuits.filter((circuit: { purpose: string }) => circuit.purpose === 'ordinary_power').length, 7); // 2026-12-09 业主裁定删 ordinary_power_garden，8→7；2026-12-04 新增 ordinary_power_island
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'control_target_missing'), false);
     assert.equal(response.body.lint.warnings.some((item: { code: string }) => item.code === 'electrical_parameters_pending'), false);
   });

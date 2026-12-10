@@ -87,7 +87,7 @@ describe('buildProjectRenderFactsProjection', () => {
         { id: 'wall_1', room: 'living', type: 'wall_lamp', height: 1.35, wall: 'wall-east', wallSide: 'west', along: 0.5 },
       ],
     };
-    const projection = buildProjectRenderFactsProjection(wallFacts, overrides('light_1', 'track_1', 'wall_1'), scheme, overlay, presentation, { fixtures: [] }, undefined, new Map([['wall-east', { segments: [{ x1: 5, z1: 0, x2: 5, z2: 10 }], line_datum: 'centerline' }]]));
+    const projection = buildProjectRenderFactsProjection(wallFacts, overrides('light_1', 'track_1', 'wall_1'), scheme, overlay, presentation, { fixtures: [] }, undefined, new Map([['wall-east', { segments: [{ x1: 5, z1: 0, x2: 5, z2: 10 }], line_datum: 'centerline', thickness: 0.12 }]]));
     const wallLamp = projection.lightingFixtures.find((fixture) => fixture.id === 'wall_1');
     // issue #98 S3：挂墙灯具平面位置走解析器（along 0.5 自墙段起点 z=0 → datum (5,0.5)，
     // 完成面 = 5 − 半墙厚 0.06 = 4.94，再加 overrides.offsetX 0.15 → 5.09），不再读声明 x/z。
@@ -96,6 +96,9 @@ describe('buildProjectRenderFactsProjection', () => {
       // 派生锚点 = electrical.height(1.35) + anchorY_offset(-0.25)
       position: { x: 5.09, y: 1.1, z: 0.5 }, temperatureK: 3000, enabled: true,
       wallId: 'wall-east', wallSide: 'west',
+      // 2026-11-29 阶段 1：挂墙灯具随解算携带按墙解算的完成面距离（shared/wall-faces.ts，
+      // centerline = 墙厚之半 0.06），WallLampGeometry / NightLightGeometry 消费。
+      wallFaceDistance: 0.06,
     });
   });
 
@@ -126,6 +129,7 @@ describe('buildProjectRenderFactsProjection', () => {
       plumbing: [
         { id: 'faucet_mbath_vanity', room: 'master_bath', type: 'faucet', x: 2.6, z: 2.8 },
         { id: 'drain_kitchen_dishwasher', room: 'kitchen', type: 'drain', x: 9, z: 0.3 },
+        { id: 'pump_booster_reserve', room: 'kitchen', type: 'pump_reserve', height: 0.18, anchor: { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: 0.2395, z: 0 } } },
       ],
       ceiling: [
         { id: 'ceiling_kitchen', room: 'kitchen', type: 'aluminum_buckle', thickness: 0.15, area: [7.2, 0, 10.8, 4.3] },
@@ -153,7 +157,7 @@ describe('buildProjectRenderFactsProjection', () => {
     assert.equal('diagram' in archived.hvac, false);
   });
 
-  it('strictly validates neighbor reference constraints and constrained routes', () => {
+  it('strictly validates drawing reference constraints and constrained routes', () => {
     const yaml = `plans:
   - id: A2
     kind: vrf_ducted
@@ -162,26 +166,29 @@ describe('buildProjectRenderFactsProjection', () => {
       anchors: []
       terminals: []
       reference_constraints:
-        - id: neighbor_beam
+        - id: drawing_beam
           status: inferred
-          source: survey/neighbor_ys01_original_structure_2025-06.png
-          uncertainty_m: 0.15
+          source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
+          uncertainty_m: 0.1
           not_for_construction: true
           range: { x1: 1, x2: 2, z1: 3, z2: 3.2 }
           reference_beam_bottom_y: 2.65
           risk: net height
-          reason: neighbor reference
+          reason: drawing reading
           survey_confirmation: measure own beam
       routes: []
 `;
     const parsed = parseProjectHvacFacts(yaml);
     assert.equal(parsed.plans[0].diagram.reference_constraints[0].status, 'inferred');
     assert.throws(() => parseProjectHvacFacts(yaml.replace('status: inferred', 'status: confirmed')), /Invalid option/);
+    // 2026-12-06 邻户图退役：来源不钉死路径，但不确定度必须为正、来源不能为空。
+    assert.throws(() => parseProjectHvacFacts(yaml.replace('uncertainty_m: 0.1', 'uncertainty_m: 0')), /./);
+    assert.throws(() => parseProjectHvacFacts(yaml.replace(/source: \S+\n/, 'source: ""\n')), /./);
     assert.throws(() => parseProjectHvacFacts(yaml.replace('          survey_confirmation: measure own beam\n', '')), /survey_confirmation/);
     const constrained = structuredClone(parsed);
     constrained.plans[0].diagram.anchors.push({ id: 'a', status: 'inferred', system: 'refrigerant', position: { x: 1, y: 2, z: 3 }, reason: 'test' });
     constrained.plans[0].diagram.anchors.push({ id: 'b', status: 'inferred', system: 'refrigerant', position: { x: 2, y: 2, z: 3 }, reason: 'test' });
-    constrained.plans[0].diagram.routes.push({ id: 'route', status: 'confirmed', system: 'refrigerant', from: 'a', to: 'b', constraint_refs: ['neighbor_beam'], reason: 'test' });
+    constrained.plans[0].diagram.routes.push({ id: 'route', status: 'confirmed', system: 'refrigerant', from: 'a', to: 'b', constraint_refs: ['drawing_beam'], reason: 'test' });
     assert.throws(() => validateProjectHvacFacts(constrained, facts), /cannot be confirmed/);
     constrained.plans[0].diagram.routes[0].status = 'inferred';
     constrained.plans[0].diagram.routes[0].constraint_refs = ['missing'];

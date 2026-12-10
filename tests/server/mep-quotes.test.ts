@@ -7,7 +7,9 @@ import {
   type MepTakeoff,
   type MepTakeoffRules,
 } from '../../shared/mep-takeoff.js';
-import { pointMountHostIndex } from '../../shared/point-placement.js';
+import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import { resolveLayout } from '../../server/layout-resolver.js';
+import type { VertexLayoutYaml } from '../../shared/types.js';
 import {
   endpointSourcesFromFacts,
   parseMepCoordination,
@@ -38,6 +40,8 @@ const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8
   controls?: Parameters<typeof computeMepTakeoff>[0]['controls'];
 };
 const houseFurnishings = (parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: Record<string, unknown[]> }).furnishings ?? {};
+const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
+const placementIndexes = buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: houseFurnishings as never });
 const coordination = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
 // mountHosts 由 house.yaml furnishings 建（issue #98 疗法①）：解析器对「缺宿主索引」改为
 // fail-closed 抛错——调用方漏传是接线缺陷，不是配置缺陷。生产 routes.ts:227 两个索引都传，
@@ -49,8 +53,8 @@ const sources = endpointSourcesFromFacts(
     ceiling: ceiling as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['ceiling'],
     hvac: hvac as unknown as Parameters<typeof endpointSourcesFromFacts>[0]['hvac'],
   },
-  undefined,
-  pointMountHostIndex(Object.values(houseFurnishings).flat() as never),
+  placementIndexes.pointWalls,
+  placementIndexes.mountHosts,
 );
 
 const takeoff = computeMepTakeoff({

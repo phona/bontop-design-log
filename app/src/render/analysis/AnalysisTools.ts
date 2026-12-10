@@ -10,9 +10,11 @@ export class AnalysisTools {
   furnitureMeshes: THREE.Group[] = [];
   private rooms: Array<{ x: number; z: number; width: number; depth: number }> = [];
   private highlightedFurniture: Set<THREE.Group> = new Set();
+  /** 本工具染红的材质 → 染红前的 emissive 与强度。还原只认这张表，不碰别人自带的 emissive。 */
+  private highlightedMaterials = new Map<THREE.MeshStandardMaterial, { hex: number; intensity: number }>();
   private pulsePhase = 0;
 
-  constructor(scene: THREE.Scene, camera: THREE.Camera, container: HTMLElement) {
+  constructor(scene: THREE.Scene, camera: THREE.Camera | (() => THREE.Camera), container: HTMLElement) {
     this.scene = scene;
     this.measurement = new MeasurementTool(scene, camera);
     this.panel = new MeasurementPanel(container);
@@ -86,6 +88,13 @@ export class AnalysisTools {
   }
 
   checkFurnitureCollisions(): void {
+    // 先把上一轮染红的材质各自还原成它自己的 emissive。家具自带的发光件（如玄关柜底
+    // 灯带）不是高亮：旧写法对房间内家具一律 setHex(0x000000)，会把这些自发光静默清零。
+    for (const [mat, base] of this.highlightedMaterials) {
+      mat.emissive.setHex(base.hex);
+      mat.emissiveIntensity = base.intensity;
+    }
+    this.highlightedMaterials.clear();
     this.highlightedFurniture.clear();
     for (const group of this.furnitureMeshes) {
       const pos = new THREE.Vector3();
@@ -102,17 +111,11 @@ export class AnalysisTools {
           const mesh = obj as THREE.Mesh;
           if (mesh.isMesh) {
             const mat = mesh.material as THREE.MeshStandardMaterial;
+            if (!this.highlightedMaterials.has(mat)) {
+              this.highlightedMaterials.set(mat, { hex: mat.emissive.getHex(), intensity: mat.emissiveIntensity });
+            }
             mat.emissive.setHex(0xff0000);
             mat.emissiveIntensity = 0.3;
-          }
-        });
-      } else {
-        group.traverse(obj => {
-          const mesh = obj as THREE.Mesh;
-          if (mesh.isMesh) {
-            const mat = mesh.material as THREE.MeshStandardMaterial;
-            mat.emissive.setHex(0x000000);
-            mat.emissiveIntensity = 0;
           }
         });
       }

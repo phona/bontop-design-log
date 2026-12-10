@@ -53,6 +53,12 @@ export function validateSupportDeclaration(label: string, support: unknown, erro
   let valid = true;
   if (kind === 'wall') {
     valid = finiteNumber('bottom') && valid;
+  } else if (kind === 'floor') {
+    if (declaration.platform !== undefined
+      && (typeof declaration.platform !== 'string' || declaration.platform.length === 0)) {
+      errors.push(`${label}: floor 支撑 platform 须为非空平台 id`);
+      valid = false;
+    }
   } else if (kind === 'furniture' || kind === 'inset') {
     const host = declaration.host;
     const hostIds = Array.isArray(host) ? host : [host];
@@ -60,12 +66,88 @@ export function validateSupportDeclaration(label: string, support: unknown, erro
       errors.push(`${label}: ${kind} 支撑缺有效宿主 host（须为非空 id 或非空 id 数组）`);
       valid = false;
     }
-    valid = finiteNumber('surface') && valid;
+    if (kind === 'furniture' && declaration.surface_from === 'host_top') {
+      if (declaration.surface !== undefined) {
+        errors.push(`${label}: furniture 支撑 surface 与 surface_from 不得同时声明`);
+        valid = false;
+      }
+      if (hostIds.length !== 1) {
+        errors.push(`${label}: surface_from=host_top 只允许单一宿主`);
+        valid = false;
+      }
+    } else {
+      valid = finiteNumber('surface') && valid;
+    }
   } else if (kind === 'ceiling') {
     valid = finiteNumber('face') && valid;
     if (declaration.drop !== undefined) valid = finiteNumber('drop') && valid;
   }
   return valid;
+}
+
+export interface FurnishingPlatformHeight {
+  height?: number;
+}
+
+/** floor 支撑的承托面：普通地面为 0；platform 引用必须由调用方提供平台表，缺失即拒绝。 */
+export function floorSupportElevation(
+  support: FurnishingSupport | undefined,
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
+): number | null {
+  if (support?.kind !== 'floor' || support.platform === undefined) return 0;
+  const platform = platforms?.get(support.platform);
+  if (platform === undefined) return null;
+  return platform.height ?? 0.15;
+}
+
+interface SupportHostLike {
+  support?: FurnishingSupport;
+  cabinetHeight?: number;
+}
+
+/** 解析家具承托面；surface_from=host_top 时由宿主支撑底 + 声明高度派生，禁止字面量重复。 */
+export function resolveSupportSurface(
+  support: Extract<FurnishingSupport, { kind: 'furniture' }>,
+  hosts: ReadonlyMap<string, SupportHostLike>,
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
+  visited: ReadonlySet<string> = new Set(),
+): number {
+  if (support.surface_from !== 'host_top') {
+    if (typeof support.surface !== 'number' || !Number.isFinite(support.surface)) {
+      throw new Error('furniture 支撑缺有效 surface');
+    }
+    return support.surface;
+  }
+  const hostIds = Array.isArray(support.host) ? support.host : [support.host];
+  if (hostIds.length !== 1) throw new Error('surface_from=host_top 只允许单一宿主');
+  const hostId = hostIds[0];
+  if (visited.has(hostId)) throw new Error(`surface_from=host_top 循环依赖：${[...visited, hostId].join(' -> ')}`);
+  const host = hosts.get(hostId);
+  if (!host) throw new Error(`surface_from=host_top 宿主 "${hostId}" 不在 furnishings 中`);
+  if (typeof host.cabinetHeight !== 'number' || !Number.isFinite(host.cabinetHeight) || host.cabinetHeight <= 0) {
+    throw new Error(`surface_from=host_top 宿主 "${hostId}" 缺有限正数 cabinetHeight`);
+  }
+  const bottom = resolveSupportBottom(host.support, hosts, platforms, new Set([...visited, hostId]));
+  return bottom + host.cabinetHeight;
+}
+
+/** 支撑底标高；宿主顶面关系递归解析。平台/宿主缺失即抛，不默认。 */
+export function resolveSupportBottom(
+  support: FurnishingSupport | undefined,
+  hosts: ReadonlyMap<string, SupportHostLike>,
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
+  visited: ReadonlySet<string> = new Set(),
+): number {
+  if (!support) throw new Error('缺少 support 支撑声明');
+  if (support.kind === 'floor') {
+    const elevation = floorSupportElevation(support, platforms);
+    if (elevation === null) throw new Error(`floor 平台 "${support.platform}" 不在平台索引中`);
+    return elevation;
+  }
+  if (support.kind === 'wall') return support.bottom;
+  if (support.kind === 'furniture') return resolveSupportSurface(support, hosts, platforms, visited);
+  if (support.kind === 'inset') return support.surface;
+  return support.face - (support.drop ?? 0);
 }
 
 export function checkSupport(
@@ -74,6 +156,7 @@ export function checkSupport(
   bounds: FurnishingBuiltBounds | null,
   hosts: ReadonlyMap<string, unknown>,
   errors: string[],
+  platforms?: ReadonlyMap<string, FurnishingPlatformHeight>,
 ): void {
   if (!support) {
     // 摆位解算器已对缺 support 的 placed 条目出诊断（verify 循环到不了这里）；兜底。
@@ -95,8 +178,11 @@ export function checkSupport(
     return;
   }
   if (support.kind === 'floor') {
-    if (Math.abs(bottom) > SUPPORT_EPS) {
-      errors.push(`${label}: 落地件建模底 ${bottom.toFixed(3)}m ≠ 地面 0（悬空/下沉 ${Math.abs(bottom).toFixed(3)}m）`);
+    const expectedBottom = floorSupportElevation(support, platforms);
+    if (expectedBottom === null) {
+      errors.push(`${label}: floor 支撑平台 "${support.platform}" 不在平台索引中（断引用 / 调用方未提供平台表）`);
+    } else if (Math.abs(bottom - expectedBottom) > SUPPORT_EPS) {
+      errors.push(`${label}: 落地件建模底 ${bottom.toFixed(3)}m ≠ 承托面 ${expectedBottom.toFixed(3)}m（悬空/下沉 ${Math.abs(bottom - expectedBottom).toFixed(3)}m）`);
     }
   } else if (support.kind === 'wall') {
     if (Math.abs(bottom - support.bottom) > SUPPORT_EPS) {
@@ -108,8 +194,9 @@ export function checkSupport(
       if (!hosts.has(hostId)) errors.push(`${label}: 支撑宿主 "${hostId}" 不在 furnishings 中（断引用）`);
     }
     if (support.kind === 'furniture') {
-      if (Math.abs(bottom - support.surface) > SUPPORT_EPS) {
-        errors.push(`${label}: 搁置件建模底 ${bottom.toFixed(3)}m ≠ 承托面 ${support.surface.toFixed(3)}m（宿主 ${hostIds.join('/')}）`);
+      const surface = resolveSupportSurface(support, hosts as ReadonlyMap<string, SupportHostLike>, platforms);
+      if (Math.abs(bottom - surface) > SUPPORT_EPS) {
+        errors.push(`${label}: 搁置件建模底 ${bottom.toFixed(3)}m ≠ 承托面 ${surface.toFixed(3)}m（宿主 ${hostIds.join('/')}）`);
       }
     } else if (bottom > support.surface + SUPPORT_EPS || top < support.surface - SUPPORT_EPS) {
       errors.push(`${label}: 嵌装件建模底 ${bottom.toFixed(3)}m / 顶 ${top.toFixed(3)}m 未跨过台面 ${support.surface.toFixed(3)}m（须底 ≤ 面 ≤ 顶，容差 ${SUPPORT_EPS}m）`);

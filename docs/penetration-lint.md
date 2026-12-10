@@ -46,7 +46,7 @@
 
 适用范围按 2026-10-09 实测收窄，只对照家具↔家具：
 
-- 家具↔墙：SceneBuilder 的家具/墙共用**墙中心线** datum，家具包络按中心线 authoring，与墙 slab 固有 ≤ 半墙厚（实测一律 0.06m）的 representation contact；规则用 `segmentCrossingDepth` / `segmentSolidOverlapDepth` 判「是否真穿越」。OBB 直接和墙 slab 比等于换一套口径重判。要用 OBB 判墙穿透，必须先把墙退化成中心线平面做 OBB-vs-plane 测试。
+- 家具↔墙：SceneBuilder 的家具/墙共用**墙中心线** datum，家具包络按中心线 authoring，与墙 slab 固有 ≤ 按墙 thickness/2（2026-11-29 阶段 1 按墙声明解算，现网一律 0.12 → 0.06m）的 representation contact；规则用 `segmentCrossingDepth` / `segmentSolidOverlapDepth` 判「是否真穿越」。OBB 直接和墙 slab 比等于换一套口径重判。要用 OBB 判墙穿透，必须先把墙退化成中心线平面做 OBB-vs-plane 测试。
 - 家具↔玻璃：规则走 concrete overlay path 的穿越判定，不是 AABB 相交。
 - 家具↔家具：规则判据就是 AABB 重叠深度，这一档才是 OBB 真正的用武之地（旋转家具的 AABB 保守 → 假阳）。
 

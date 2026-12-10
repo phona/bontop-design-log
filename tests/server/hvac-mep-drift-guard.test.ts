@@ -91,7 +91,7 @@ test('S2 改绑后新语义（M4 反转）：terminal 移位 → MEP 端点跟�
   const routeId = 'return-air-living';
   const singleRoute = { ...mepConfig, routes: mepConfig.routes.filter((route) => route.id === routeId) };
   const base = resolveMepRoutes(singleRoute, sourcesOf());
-  // 基线端点 = return_living 终端声明位置（行 z 4.725 为裁定居中行 DEC-2026-10-19-R02，住终端声明里）。
+  // 基线端点 = return_living 终端声明位置（行 z 4.6775 为裁定居中行 DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m，住终端声明里）。
   const baseTerminal = diagram.terminals.find((t) => t.id === 'return_living')!;
   assert.ok(Math.abs(base.routes[0].to!.x - baseTerminal.position.x) < 1e-9 && Math.abs(base.routes[0].to!.z - baseTerminal.position.z) < 1e-9,
     `基线端点须为 return_living 终端声明位置 (${baseTerminal.position.x},${baseTerminal.position.z})`);
@@ -163,7 +163,7 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 15 个 band te
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
   for (const terminal of sideSouth) assert.ok(Math.abs(terminal.position.z - (z2 + 0.010)) < 1e-9, `南侧装 ${terminal.id} z 应 = 带南界+0.010`);
   for (const terminal of sideNorth) assert.ok(Math.abs(terminal.position.z - z1) < 1e-9, `北侧装 ${terminal.id} z 应 = 带北界`);
-  // ② 两排底面行位由带的南北中心派生（A §3.2：均值 4.925 = 带中心）
+  // ② 两排底面行位由带的南北中心派生（A §3.2：均值 4.8775 = 带中心；2026-11-28 业主裁定 B3 两排北移 0.0475m，旧均值 4.925 作废）
   const supplyZ = supplyBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / supplyBottom.length;
   const returnZ = returnBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / returnBottom.length;
   assert.ok(Math.abs((supplyZ + returnZ) / 2 - (z1 + z2) / 2) < 1e-9, '两排底面行位均值必须等于设备带南北中心');
@@ -219,8 +219,11 @@ test('E8 三方配对：ceiling power_point == hvac power anchor ref == electric
 test('E2/E7 回归：真实 config 的全部 MEP 路线端点解析与 hvac anchor 平面位置零变化', () => {
   // 机制层改动的零几何证明：anchor-ref 改走单一解算、anchor 补 y、normalizeCeilingZone 抽共享
   // 之后，137 条路线端点必须仍全部解析成功（resolveMepRoutes 的 from/to 平面值逐条比对快照）。
+  // 2026-11-27 PR #270：机器人泊位上下水 +2 条路线，137→139。
+  // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删 3 条地插路由、加 1 条中心地插路由，139→137。
   const report = resolveMepRoutes(mepConfig, sourcesOf());
-  assert.equal(report.total, 137);
+  assert.equal(report.total, 175); // 合并：远端删花园两路线 175→175、DN32 作废主管删除 178→175；本分支 B1 加 flue/gas 两条候选线 175→175
+  // 沿革：2026-12-06 浴霸线控面板追改 175→179；2026-12-05 走地整改 155→175；飘窗补光 147→158；厨房照明并线 158→154；烟道建模 154→155；2026-12-07 全屋筒灯评审 179→178
   assert.equal(report.unresolved, 0);
   const livingAnchor = diagram.anchors.find((a) => a.id === 'indoor_living')!;
   assert.ok(livingAnchor.ref, 'indoor_living 须以 ref 引用吊顶机位');
@@ -309,7 +312,11 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
     options: { hvac: { projection, sources: { ceiling: [], electrical: [], outdoor: [] } } },
   });
   const hvacDiagnostics = result.report.placementDiagnostics.filter((line) => line.startsWith('hvac: '));
-  assert.equal(result.index.hvac.all.size, 34, '空源下 25 个 terminal + 9 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  // 2026-12-09 冷凝水改排北平台后按本测试夹具实算：terminal 26
+  // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
+  // anchor 21（position 8 / ref 13）。空源下 25 非候选 terminal + 8 带 position
+  // anchor = 33，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
+  assert.equal(result.index.hvac.all.size, 33, '空源下 25 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -324,7 +331,10 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
     ...diagram.anchors.filter((anchor) => anchor.status === 'confirmed' || anchor.position !== undefined).map((anchor) => `hvac:${plan.id}:anchor:${anchor.id}`),
     ...diagram.terminals.filter((terminal) => terminal.kind !== 'condensate_drain_candidate').map((terminal) => `hvac:${plan.id}:terminal:${terminal.id}`),
   ].sort();
-  assert.equal(ids.length, 47, `声明态期望集应为 47 个 id，实际 ${ids.length}`);
+  // 2026-12-09 实算：anchor 21 + 非候选 terminal 25 = 46。旧钉值 47 对应删候选
+  // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
+  // 按 declared 同口径不入集。
+  assert.equal(ids.length, 46, `声明态期望集应为 46 个 id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');

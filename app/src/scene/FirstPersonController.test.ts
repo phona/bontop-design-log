@@ -102,10 +102,10 @@ vi.mock('three/examples/jsm/controls/PointerLockControls.js', () => ({
 }));
 
 const walls: WallSegment[] = [
-  { id: 'north', x1: -5, z1: -5, x2: 5, z2: -5 },
-  { id: 'south', x1: 5, z1: 5, x2: -5, z2: 5 },
-  { id: 'east', x1: 5, z1: -5, x2: 5, z2: 5 },
-  { id: 'west', x1: -5, z1: 5, x2: -5, z2: -5 },
+  { id: 'north', x1: -5, z1: -5, x2: 5, z2: -5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'south', x1: 5, z1: 5, x2: -5, z2: 5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'east', x1: 5, z1: -5, x2: 5, z2: 5 , thickness: 0.12, line_datum: 'centerline' },
+  { id: 'west', x1: -5, z1: 5, x2: -5, z2: -5 , thickness: 0.12, line_datum: 'centerline' },
 ];
 
 describe('FirstPersonController', () => {
@@ -187,6 +187,29 @@ describe('FirstPersonController', () => {
     const fp = new FirstPersonController(camera, canvas, new CollisionDetector(walls));
     expect(fp).toBeDefined();
     expect(fp.isLocked).toBe(false);
+    fp.dispose();
+  });
+
+  it('update 返回运动态：转向/移动为 true，下一帧空闲为 false', async () => {
+    const { FirstPersonController } = await import('./FirstPersonController.js');
+    const { CollisionDetector } = await import('./CollisionDetector.js');
+    const fp = new FirstPersonController(camera, canvas, new CollisionDetector(walls));
+    fp.enable();
+    fp.requestLock();
+    (document as any).pointerLockElement = canvas;
+    simulateLock();
+    fakeTime = 200;
+    simulateMouseMove(0, 0);
+
+    expect(fp.update(0.016)).toBe(false);
+    simulateMouseMove(20, 0);
+    expect(fp.update(0.016)).toBe(true);
+    expect(fp.update(0.016)).toBe(false);
+
+    fp.setStickVector(0, -1);
+    expect(fp.update(0.016)).toBe(true);
+    fp.setStickVector(0, 0);
+    expect(fp.update(0.016)).toBe(false);
     fp.dispose();
   });
 

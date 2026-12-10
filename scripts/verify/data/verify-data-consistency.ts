@@ -10,6 +10,8 @@ import { resolveLayout } from '../../../server/layout-resolver.js';
 import { tangentArc } from '../../../shared/arc.js';
 import { roundedPolygonArea } from '../../../shared/polygon-area.js';
 import { suppressedWallIdSet } from '../../../shared/suppression.js';
+import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
+import { lintPointDuctExclusions } from '../../../shared/point-duct-exclusion.js';
 import {
   checkWallPointPlacements,
   formatPlacementIssue,
@@ -195,8 +197,10 @@ const placementWalls: PlacementWall[] = resolved.walls.map((w) => ({
   z2: w.z2,
   ...(w.segments?.length ? { segments: w.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 })) } : {}),
   openings: w.openings,
-  // 墙线基准（口径 A）：点位离完成面的距离按 line_datum 解算，缺声明的宿主墙在此显形
+  // 墙线基准与厚度（2026-11-29 阶段 1）：点位离完成面的距离按 line_datum + thickness
+  // 经 shared/wall-faces.ts 按墙解算，缺声明的宿主墙在此显形
   ...(w.line_datum ? { line_datum: w.line_datum } : {}),
+  ...(w.thickness !== undefined ? { thickness: w.thickness } : {}),
 }));
 // suppress 改判（2026-11-07 issue #98 第三阶段 S3）：读 model-geometry.yaml 墙条目自身的
 // suppressed 属性（resolveLayout 透传），唯一权威实现 shared/suppression.ts。
@@ -212,6 +216,19 @@ for (const issue of placementIssues) {
 }
 const placementCounts = placementIssueCounts(placementIssues);
 console.log(`点位专项检查: ${placementCounts.errors} error(s), ${placementCounts.warnings} warning(s)`);
+
+// 给排水点位避让烟道井 / 装饰罩。与 verify:electrical 共用 shared/point-duct-exclusion.ts
+// 的同一判定；这里只查 plumbing，电气点位由 verify:electrical 查，避免同一规则重复输出。
+const ductIndexes = buildPlacementIndexes({
+  geometry: { walls: resolved.walls },
+  furnishings: house.furnishings ?? {},
+  anchors: { rooms: new Map([...modelRooms].map(([id, room]) => [id, { id, x: room.cx, z: room.cz, width: room.w, depth: room.d }])) },
+});
+const ductReport = lintPointDuctExclusions(plumb, house.furnishings ?? {}, ductIndexes);
+for (const hit of ductReport.issues) {
+  fail(`[${hit.code}] ${hit.message}`);
+}
+console.log(`点位避让检查: ${ductReport.issues.length} error(s), duct 类型豁免 ${ductReport.ductInterfaceExemptions.length} 条`);
 
 console.log(fails
   ? `verify-data-consistency: ${fails} fail(s), ${warns} warning(s)`

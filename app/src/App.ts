@@ -29,6 +29,7 @@ import { HvacCoordinationButton, type HvacCoordinationButtonState } from './ui/H
 import { WallTileButton, type WallTileButtonState } from './ui/WallTileButton.js';
 import { PaintButton, type PaintButtonState } from './ui/PaintButton.js';
 import { CeilingZoneButton, type CeilingZoneButtonState } from './ui/CeilingZoneButton.js';
+import { DemolitionRenovationButton, type DemolitionRenovationButtonState } from './ui/DemolitionRenovationButton.js';
 import { CeilingZonePanel } from './render/analysis/CeilingZonePanel.js';
 import { ElementStateButton, type ElementStateButtonState } from './ui/ElementStateButton.js';
 import { ElementStatePanel } from './render/analysis/ElementStatePanel.js';
@@ -49,7 +50,7 @@ import {
   invalidateExitPop,
   type ApprovalRoute, type ApprovalSubPage,
 } from './state/approval-route.js';
-import { buildObjectPackageIndex, resolvePackageScope, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
+import { buildObjectPackageIndex, resolvePackageScope, sourcePipeBoxIdOf, sourceWallIdOf, type PackageScopeLink, type ProjectScopeInput } from '@shared/package-scope';
 import { TRADE_LABEL } from './render/analysis/ceiling-zone-colors.js';
 import { FurniturePanel } from './ui/FurniturePanel.js';
 import { PlacementPanel } from './ui/PlacementPanel.js';
@@ -122,6 +123,11 @@ export class App {
   private ceilingZoneState: CeilingZoneButtonState = 'loading';
   private ceilingZoneVisible = false;
   private ceilingZonePanel: CeilingZonePanel | null = null;
+  // 拆改检视层：只读投影现有模型声明派生的规格（拆除墙 / 新砌墙 / 找平 / 包管 / 表面剥离 / 门洞回填），
+  // 派生只在 shared/render/renovation-inspection.ts 的 deriveRenovationInspectionSpecs；与其它检视层平级。
+  private demolitionRenovationButton: DemolitionRenovationButton | null = null;
+  private demolitionRenovationState: DemolitionRenovationButtonState = 'loading';
+  private demolitionRenovationVisible = false;
   // 吊顶报价面板（DEC-2026-10-08-C03）：与分区高亮平级，纯数据面板，不碰 3D
   private ceilingQuoteButton: CeilingQuoteButton | null = null;
   private ceilingQuotePanel: CeilingQuotePanel | null = null;
@@ -307,7 +313,7 @@ export class App {
     this.hoverTooltip = new HoverTooltip();
     this.analysisTools = new AnalysisTools(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       document.getElementById('app')!,
     );
     this.overviewMenu = new OverviewMenu({
@@ -335,6 +341,7 @@ export class App {
     this.setupWallTileButton();
     this.setupPaintButton();
     this.setupCeilingZoneButton();
+    this.setupDemolitionRenovationButton();
     this.setupCeilingQuoteButton();
     this.setupElementStateButton();
     this.setupLayersPanel();
@@ -415,7 +422,7 @@ export class App {
     this.reportPlacementDiagnostics();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -453,18 +460,16 @@ export class App {
       this.setupMaterialPreviewPanel(scheme);
     }
 
-    const presentationState = await this.stateSync.getPresentationState();
-    this.applyCurtainPresentationState(presentationState);
-
-    const decisions = await this.stateSync.fetchDecisions();
-    this.overviewMenu.setDecisionLog(decisions);
-
+    // 呈现状态与决策日志统一走 refreshOverviewData（2026-11-30：删掉此处两个重复端点调用）——
+    // 旧写法在这里单独 await getPresentationState()/fetchDecisions()，与 refreshOverviewData
+    // 内的同两个端点重复，且任一端点失败都会让 start() 拒绝 → 整页白屏（详见该方法头注）。
     await this.refreshOverviewData();
 
     this.setupSunlight();
     this.setupLightingPreviewPanel();
     this.setupHumidity();
     this.setupGlassFidelity();
+    this.setupRenderQuality();
     this.setupCommandRegistry();
     this.restorePersistedViewState();
     this.updateModeIndicator();
@@ -478,6 +483,8 @@ export class App {
     // 吊顶分区高亮同样只依赖场景本身：分区声明随 /api/project 的 house.ceilingZones 一起到。
     this.ceilingZonePanel = new CeilingZonePanel(this.houseScene);
     this.setCeilingZoneState('ready');
+    // 拆改层只依赖场景元素，场景就绪即可用。
+    this.setDemolitionRenovationState('ready');
     // 吊顶报价面板：拉 /api/ceiling/quotes，不进 3D，所以同样只在场景就绪后建
     this.ceilingQuotePanel = new CeilingQuotePanel(() => this.refreshOverviewData());
     // 构件工程状态面板（DEC-2026-10-09-E01）：数据来自 /api/element-state，静默拉取，
@@ -570,6 +577,26 @@ export class App {
     this.houseScene.setGlassHighFidelity(enabled);
     this.glassFidelityButton?.sync();
     this.requestRender();
+  }
+
+  private setupRenderQuality(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    if (!el) throw new Error('App: #render-quality-btn element not found in DOM');
+    el.addEventListener('click', () => {
+      this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced');
+    });
+    this.syncRenderQualityButton();
+  }
+
+  private setRenderQuality(quality: 'enhanced' | 'plain'): void {
+    this.houseScene.setRenderQuality(quality);
+    this.syncRenderQualityButton();
+    this.requestRender();
+  }
+
+  private syncRenderQualityButton(): void {
+    const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
+    el?.classList.toggle('active', this.houseScene.getRenderQuality() === 'enhanced');
   }
 
   private setupSunlight(): void {
@@ -1132,6 +1159,37 @@ export class App {
     this.syncLayersSummary();
   }
 
+  // ─── 拆改检视层（拆除 / 改造找平 / 新砌）───
+  private setupDemolitionRenovationButton(): void {
+    this.demolitionRenovationButton = new DemolitionRenovationButton({
+      onToggle: () => this.setDemolitionRenovationVisible(!this.demolitionRenovationVisible),
+      getState: () => this.demolitionRenovationState,
+      getActive: () => this.demolitionRenovationVisible,
+    });
+  }
+
+  private setDemolitionRenovationVisible(visible: boolean, announce = true): void {
+    this.demolitionRenovationVisible = this.demolitionRenovationState === 'ready' && visible;
+    this.houseScene.setDemolitionRenovationVisible(this.demolitionRenovationVisible);
+    this.demolitionRenovationButton?.sync();
+    this.syncLayersSummary(true);
+    this.requestRender();
+    if (this.demolitionRenovationVisible && announce) {
+      const status = this.houseScene.getDemolitionRenovationStatus();
+      this.showToast(`拆改图层：拆除 ${status.demolish} 段 · 改造/找平 ${status.modify} 处 · 新砌 ${status.new} 段`);
+    }
+  }
+
+  private setDemolitionRenovationState(state: DemolitionRenovationButtonState): void {
+    this.demolitionRenovationState = state;
+    if (state !== 'ready') {
+      this.demolitionRenovationVisible = false;
+      this.houseScene.setDemolitionRenovationVisible(false);
+    }
+    this.demolitionRenovationButton?.sync();
+    this.syncLayersSummary();
+  }
+
   // ─── 构件级工程状态高亮（DEC-2026-10-09-E01）───
   // 与吊顶分区高亮平级：自己的按钮、面板、开关函数；不引用 HVAC/MEP/贴砖/吊顶。
   // 差别只在数据来源（异步 fetch）与合批 split（后者在 HouseScene 内部，App 不感知）。
@@ -1422,7 +1480,8 @@ export class App {
     // 而墙 mesh 的 objectId 带拆段/拆面后缀（`墙id:N`/`墙id:N.M`，见 sourceWallIdOf）。
     // 面层配方下沉后工作包按宿主对象 id 选墙，不桥接则点那 15 面墙反查不到归属包。
     const packageIds = this.objectPackageIndex.get(objectId)
-      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId));
+      ?? this.objectPackageIndex.get(sourceWallIdOf(objectId))
+      ?? this.objectPackageIndex.get(sourcePipeBoxIdOf(objectId));
     if (!packageIds?.length) return;
     // 选中与 hash：单包落在该包（详情/分享链接需要一个确定目标）；**多包不预设
     // 首个包**（#67：旧实现反查到多包时选中条/详情目标恒取 packageIds[0]，业主
@@ -1473,6 +1532,7 @@ export class App {
       { key: 'wall_tile', isReady: () => this.wallTileState === 'ready', isActive: () => this.wallTileVisible },
       { key: 'paint', isReady: () => this.paintState === 'ready', isActive: () => this.paintVisible },
       { key: 'ceiling_zone', isReady: () => this.ceilingZoneState === 'ready', isActive: () => this.ceilingZoneVisible },
+      { key: 'demolition_renovation', isReady: () => this.demolitionRenovationState === 'ready', isActive: () => this.demolitionRenovationVisible },
     ];
   }
 
@@ -1615,6 +1675,7 @@ export class App {
       layerCommand('wall_tile', '贴砖', '贴砖检视态：厨卫已声明贴砖区（可见面蓝 / 遮蔽面橙）', '5'),
       layerCommand('paint', '涂漆', '涂漆检视态：已声明涂漆墙面（按房间外偏移避免共面）', '6'),
       layerCommand('ceiling_zone', '吊顶', '吊顶分区高亮：按 config/model/envelope/ceiling.yaml 逐分区声明上色', '7'),
+      layerCommand('demolition_renovation', '拆改', '拆改检视层：红=拆除、橙=改造/找平、蓝=新砌；只读显示，不作为施工放线依据', '8'),
       {
         id: 'layer.clear_all',
         label: '关闭全部检视层',
@@ -1712,6 +1773,14 @@ export class App {
         category: '设置',
         run: () => this.setGlassHighFidelity(!this.houseScene.getGlassHighFidelity()),
         getActive: () => this.houseScene.getGlassHighFidelity(),
+      },
+      {
+        id: 'settings.render_quality',
+        label: '遮蔽与轮廓线',
+        engineeringNote: 'GTAO 接触遮蔽 + 深度/法线轮廓线；桌面默认开启，触屏默认关闭',
+        category: '设置',
+        run: () => this.setRenderQuality(this.houseScene.getRenderQuality() === 'enhanced' ? 'plain' : 'enhanced'),
+        getActive: () => this.houseScene.getRenderQuality() === 'enhanced',
       },
 
       // 工程（第一人称编辑态；桌面专属约束在 Step 4 由 available 收紧）
@@ -2105,6 +2174,7 @@ export class App {
       this.setWallTileInspectionVisible(false);
       this.setPaintInspectionVisible(false);
       this.setCeilingZoneHighlightVisible(false);
+      this.setDemolitionRenovationVisible(false);
       this.setElementStateHighlightVisible(false);
     } finally {
       this.layerComboSuppressed = false;
@@ -2133,6 +2203,7 @@ export class App {
       case 'wall_tile': this.setWallTileInspectionVisible(!this.wallTileVisible, announce); return;
       case 'paint': this.setPaintInspectionVisible(!this.paintVisible, announce); return;
       case 'ceiling_zone': this.setCeilingZoneHighlightVisible(!this.ceilingZoneVisible, announce); return;
+      case 'demolition_renovation': this.setDemolitionRenovationVisible(!this.demolitionRenovationVisible, announce); return;
     }
   }
 
@@ -2277,6 +2348,7 @@ export class App {
         ['inferred', '┄ 推断 · 虚线/标记'],
         ['pending', '┄ 待确认 · 低透明虚线'],
         ['requirement', '┄ 要求/候选 · 线框虚线'],
+        ['reserve', '□ 增压泵预留位 · reserve-only（不装泵）'],
       ] as const;
       for (const [status, label] of entries) {
         const item = document.createElement('span');
@@ -2432,8 +2504,7 @@ export class App {
           electrical: facts?.electrical as never,
           // factsStale 时 projectHouse.ceilingZones 同样来自 stale facts 缓存（/api/project-snapshot
           // 的 ceilingZones 优先取 render-facts），不可兜底（codex 十六审 blocking）。
-          ceilingZones: factsStale ? undefined : ((facts?.ceiling ?? projectHouse?.ceilingZones) ?? undefined),
-          sceneElements: projectHouse?.sceneElements ?? undefined,
+          ceilingZones: factsStale ? undefined : ((facts?.ceiling ?? projectHouse?.ceilingZones) ?? undefined) ?? undefined,
           // 定位基准墙全量（含 suppressed 玻璃线）：sceneElements 不含 suppressed 墙，
           // 玻璃线旁的落地家具墙锚在 DXF 里须同 3D/verify 一份墙段表解算（#98 Tier 1）。
           anchorWalls,
@@ -2622,6 +2693,15 @@ export class App {
         this.toggleSlidingDoor(target.objectId.slice('sliding_door:'.length));
         return;
       }
+      if (target.type === 'pocket_door') {
+        const prefix = target.objectId.startsWith('single_pocket_door:') ? 'single_pocket_door:' : 'pocket_door:';
+        this.togglePocketDoor(target.objectId.slice(prefix.length));
+        return;
+      }
+      if (target.type === 'multi_panel_sliding_door_run') {
+        this.toggleMultiPanelSlidingDoor(target.objectId);
+        return;
+      }
       // DEC-2026-10-27-R03：点检修口 → 面板开合 + 自动开 HVAC 协调层（吊顶半透明、机身包络可见）
       // + 高亮服务的内机；信息面板照常显示（服务哪台、尺寸、状态、只许放大不许缩小见 reason）。
       if (target.type === 'hvac_terminal' && target.objectId.startsWith('hvac:') && target.objectId.includes(':terminal:access_')) {
@@ -2695,7 +2775,7 @@ export class App {
         return;
       }
 
-      // ── 图层抽屉数字键（轨道模式）：1-7 开关对应检视层，0 全关 ──
+      // ── 图层抽屉数字键（轨道模式）：1-8 开关对应检视层，0 全关 ──
       if (
         this.houseScene.mode === 'orbit'
         && !e.repeat
@@ -3083,22 +3163,43 @@ export class App {
   }
 
   private async refreshOverviewData(): Promise<void> {
+    // 后台面板数据与 3D 建场解耦（2026-11-30 浏览器验收实测的漏洞，测试加固 workflow 报出）：
+    // 旧写法六个端点 Promise.all，任一 500/503 即整体拒绝 → start() 拒绝 → whenReady() 永不
+    // resolve → 整页白屏，而 3D 场景在 buildFromCatalog 早已建好（/api/project 侧本来就有
+    // placementClosureDiagnostics 宽容读取，这一层没有对应物）。现在每个端点单独容错：成功的
+    // 照常上屏，失败的 console.error + toast 显形，不挡就绪承诺。
+    const soft = <T>(p: Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: unknown }> =>
+      p.then((value) => ({ ok: true as const, value })).catch((error) => ({ ok: false as const, error }));
     const [scheme, presentationState, decisions, budget, risks, archives] = await Promise.all([
-      this.stateSync.fetchScheme(),
-      this.stateSync.getPresentationState(),
-      this.stateSync.fetchDecisions(),
-      this.stateSync.fetchBudget(),
-      this.stateSync.fetchRisks(),
-      this.stateSync.fetchArchivedSchemes(),
+      soft(this.stateSync.fetchScheme()),
+      soft(this.stateSync.getPresentationState()),
+      soft(this.stateSync.fetchDecisions()),
+      soft(this.stateSync.fetchBudget()),
+      soft(this.stateSync.fetchRisks()),
+      soft(this.stateSync.fetchArchivedSchemes()),
     ]);
-    this.infoPanel.setScheme(scheme);
-    this.overviewMenu.setScheme(scheme);
-    this.applyCurtainPresentationState(presentationState);
-    this.overviewMenu.setDecisionLog(decisions);
-    this.overviewMenu.setBudget(budget);
-    this.lastBudget = budget;
-    this.overviewMenu.setRisks(risks);
-    this.overviewMenu.setArchivedSchemes(archives);
+    const failed: string[] = [];
+    if (scheme.ok) {
+      this.infoPanel.setScheme(scheme.value);
+      this.overviewMenu.setScheme(scheme.value);
+    } else failed.push(`当前方案（${String(scheme.error)}）`);
+    if (presentationState.ok) {
+      this.applyCurtainPresentationState(presentationState.value);
+    } else failed.push(`呈现状态（${String(presentationState.error)}）`);
+    if (decisions.ok) this.overviewMenu.setDecisionLog(decisions.value);
+    else failed.push(`决策日志（${String(decisions.error)}）`);
+    if (budget.ok) {
+      this.overviewMenu.setBudget(budget.value);
+      this.lastBudget = budget.value;
+    } else failed.push(`预算（${String(budget.error)}）`);
+    if (risks.ok) this.overviewMenu.setRisks(risks.value);
+    else failed.push(`风险（${String(risks.error)}）`);
+    if (archives.ok) this.overviewMenu.setArchivedSchemes(archives.value);
+    else failed.push(`归档方案（${String(archives.error)}）`);
+    if (failed.length > 0) {
+      console.error('[overview] 面板数据拉取失败：', failed);
+      this.showToast(`总览数据拉取失败：${failed.join('、')}（3D 场景不受影响；请刷新，或报 AI 会话修服务端）`);
+    }
   }
 
   private async handleArchive(name: string, reason?: string): Promise<void> {
@@ -3168,7 +3269,7 @@ export class App {
     this.annotationRenderer?.clear();
     this.annotationRenderer = new AnnotationRenderer(
       this.houseScene.scene,
-      this.houseScene.camera,
+      () => this.houseScene.activeCamera,
       this.houseScene.getViewOnlyRoot(),
     );
     // 标注层坐标一律走 shared/point-placement.ts 单一解算（issue #98 S1）；
@@ -3224,7 +3325,7 @@ export class App {
       this.annotationRenderer?.clear();
       this.annotationRenderer = new AnnotationRenderer(
         this.houseScene.scene,
-        this.houseScene.camera,
+        () => this.houseScene.activeCamera,
         this.houseScene.getViewOnlyRoot(),
       );
       await this.refreshInfrastructure();
@@ -3271,7 +3372,7 @@ export class App {
         this.annotationRenderer?.clear();
         this.annotationRenderer = new AnnotationRenderer(
           this.houseScene.scene,
-          this.houseScene.camera,
+          () => this.houseScene.activeCamera,
           this.houseScene.getViewOnlyRoot(),
         );
         await this.refreshInfrastructure();
@@ -3424,6 +3525,8 @@ export class App {
               // mount 挂载点位的家具宿主索引（issue #98 S2）：起夜灯是 MEP 端点，
               // 浏览器渲染与服务端/DXF 同一宿主脸解算。
               mountHosts: this.houseScene.getMountHosts(),
+              // 湿区成员点位标高与 3D/服务端同源，避免浏览器 MEP 回退到相对声明高度。
+              plumbingHeights: this.houseScene.getPlumbingHeights().heights,
             };
             this.mepLintResult = mepPayload.lint ?? null;
             this.houseScene.loadMepCoordination(mep, mepSources, mepPayload.lint);
@@ -3573,6 +3676,25 @@ export class App {
     this.collision.setWalls(this.extractWalls(els));
   }
 
+  private togglePocketDoor(id: string): void {
+    const els = this.projectData?.house?.sceneElements as any[] | undefined;
+    const el = els?.find((e) => (e.type === 'pocket_door_run' || e.type === 'single_pocket_door_run') && e.id === id);
+    if (!el) return;
+    el.open = !(el.open ?? true);
+    if (el.type === 'single_pocket_door_run') this.houseScene.refreshSinglePocketDoor(el);
+    else this.houseScene.refreshPocketDoor(el);
+    this.collision.setWalls(this.extractWalls(els));
+  }
+
+  private toggleMultiPanelSlidingDoor(id: string): void {
+    const els = this.projectData?.house?.sceneElements as any[] | undefined;
+    const el = els?.find((e) => e.type === 'multi_panel_sliding_door_run' && e.id === id);
+    if (!el) return;
+    el.open = !(el.open ?? true);
+    this.houseScene.refreshMultiPanelSlidingDoor(el);
+    this.collision.setWalls(this.extractWalls(els));
+  }
+
   private requestRender(): void {
     if (this.disposed || this.renderQueued) return;
     this.renderQueued = true;
@@ -3587,8 +3709,9 @@ export class App {
 
     this.houseScene.updateCameras();
 
+    let externalCameraMotion = false;
     if (this.houseScene.mode === 'first-person' && !this.houseScene.cameraAnimator.isAnimating()) {
-      this.fpController.update(dt);
+      externalCameraMotion = this.fpController.update(dt);
 
       if (this.furniturePlaceMode) {
         const { x: centerX, y: centerY } = this.getCanvasCenter();
@@ -3620,6 +3743,7 @@ export class App {
 
     this.annotationRenderer?.updateLabels();
     this.analysisTools.updatePulse();
+    this.houseScene.setExternalCameraMotion(externalCameraMotion);
     this.houseScene.renderFrame();
 
     if (this.sunlightSystem?.isPlaying()) {

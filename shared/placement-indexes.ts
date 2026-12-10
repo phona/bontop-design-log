@@ -123,6 +123,9 @@ export function buildPlacementIndexes(input: {
  * （w_mb_south / w_bath_north / w_vrv_north 各 17 段）上，批量解算与逐件解算从此走
  * 同一段；沿墙位置只在首段内有定义，超出首段域的 along 两路同报「outside wall span」，
  * 不再一路放弦上、一路放弧上。现 4 件墙锚家具均在单段墙上，几何零漂移。
+ *
+ * thickness/line_datum（2026-11-29 阶段 1）随宿主墙声明复制到每一段——挂墙解算
+ * （resolveItem → faceDistance）按墙解算完成面距离，需要段上带得有这两个字段。
  */
 export function wallSegmentsFromElements(
   walls: Iterable<PointWallElementInput>,
@@ -130,9 +133,14 @@ export function wallSegmentsFromElements(
   const segments = new Map<string, WallLike[]>();
   for (const wall of walls) {
     if (wall.id === undefined || wall.x1 === undefined || wall.z1 === undefined || wall.x2 === undefined || wall.z2 === undefined) continue;
+    const wallFaces = {
+      ...(wall.thickness !== undefined ? { thickness: wall.thickness } : {}),
+      ...(wall.line_datum !== undefined ? { line_datum: wall.line_datum } : {}),
+      ...(wall.openings !== undefined ? { openings: wall.openings } : {}),
+    };
     const wallSegments = wall.segments?.length
-      ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2 }))
-      : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }];
+      ? wall.segments.map((segment) => ({ x1: segment.x1, z1: segment.z1, x2: segment.x2, z2: segment.z2, ...wallFaces }))
+      : [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, ...wallFaces }];
     const list = segments.get(wall.id) ?? [];
     list.push(...wallSegments);
     segments.set(wall.id, list);

@@ -96,18 +96,23 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
       assert.equal(box.kind, 'pipe_box');
       assert.equal(box.configStatus, 'inferred');
       assert.ok(box.blocker, `${id} 必须带对象本体声明的 blocker`);
-      assert.deepEqual(box.blocker!.owner, ['业主']);
-      assert.match(box.blocker!.trigger, /2026-11-27 量房/);
+      // 2026-12-09 主卫/厨房立管按图纸回填后，两盒 blocker 增挂电工（现场复尺立管中心）；
+      // 客卫盒仍只有业主。按盒逐一钉实值，不放松为「含业主」之类的规则断言。
+      const expectedOwners = id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      assert.deepEqual(box.blocker!.owner, expectedOwners);
+      assert.match(box.blocker!.trigger, id === 'pipe_box:pipe_box_gbath_riser'
+        ? /2026-12-07/
+        : /现场复尺.*立管中心/);
     }
   });
 
-  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（39 不变）', () => {
+  it('生产 3 盒派生为 inferred，不进 pending/undeclared 门禁计数（32）', () => {
     const elements = collectElements();
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 39, `受门禁管辖的 pending/undeclared 构件数仍为 39：${gate.checked}`);
+    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数应为 32：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -214,7 +219,9 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     assert.equal(new Set(boxes.map((row) => row.id)).size, 3, 'pipe_box 行 id 不得重复');
     for (const row of boxes) {
       assert.ok(row.measure, `${row.id} 必须带载体的 measure（量什么 + 当前推断），不是采集侧的空行`);
-      assert.deepEqual(row.blocker.owner, ['业主'], `${row.id} 的 blocker 必须是对象声明的业主，不是合成的量房`);
+      // 2026-12-09 主卫/厨房立管按图纸回填后两盒 owner 增挂电工，客卫仍业主；均为对象声明，非合成量房。
+      const declaredOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      assert.deepEqual(row.blocker.owner, declaredOwners, `${row.id} 的 blocker 必须是对象声明的属主，不是合成的量房`);
     }
   });
 
@@ -222,7 +229,20 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     const rows = collectRows();
     const ids = rows.map((row) => row.id);
     assert.equal(new Set(ids).size, ids.length, '待决视图不得有重复 id');
-    assert.equal(rows.length, 99, `待决条目总数仍为 99：${rows.length}`); // 2026-11-23 通长假梁：ceiling_master_beam（板底实测）+ ac_master（厂家图 #39）新增 blocker；2026-11-24 electrical:sock_master_ac 补 blocker（精确位置待 #39，status 仍为 inferred）后待决视图多这一行
+    const total = rows.length;
+    // 2026-12-05 飘窗补光新增 16 个带 blocker 点位，109→125；
+    // 同日铝扣板饰面定标（哑光白，三区统一）给 ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 各加 1 条 blocker；
+    // 厨房照明并线后 125→120；2026-12-06 邻户图退役后 120→118；2026-12-06 烟道建模并入（烟道井/包管/烟机/装饰罩进厨房家具载体、
+    // 烟机顶出风口 duct_kitchen_hood_outlet 带 blocker）118→123；三区 blocker 并入后 123→126
+    // 2026-12-06 浴霸线控面板追改：删无线面板、增两个带 blocker 的机器自带线控面板，127→128。
+    // 2026-12-07 全屋筒灯评审：删主卧四筒灯/主卫一筒灯 blocker，新增两灯带与两灯盒 blocker，128→127。
+    // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，127→135；同日验收：四盏挪位的客厅筒灯补对象级 blocker，135→139。
+    // B1：热水器拆改孔 5 条 + flue/gas 接口 2 条（140→147）；远端：立管回填/六台内机 pending/水槽 blocker 等（140→145）。
+    // 两者叠加，合并后按 docs:generate-pending-view 实算 152。
+    assert.equal(total, 150, `待决条目总数：${total}（2026-12-10 两条灯带点位退场 −2）`);
+    for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
+      assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
+    }
   });
 });
 
@@ -281,5 +301,31 @@ describe('pipe_box 省略 pipes 即单管，不炸待决视图（Codex review 59
       () => parsePipeBoxPendingItem({ ...RECORD, pipes: 3 }, 'config/model/envelope/openings.yaml'),
       /只能是 1（单管）或 2（双管）/,
     );
+  });
+});
+
+describe('pipe_box niche 不产生第二条状态/待决载体', () => {
+  it('niche 只是包管子声明：overlay 仍 1 个元素，载体行仍只有包管 id', () => {
+    const cfg = parseOverlay(pipeBoxYaml(`    status: inferred
+    wall: w_gbath_east
+    wall_side: west
+    along_start: 0.1275
+    niche:
+      wall: w_gbath_east
+      wall_side: west
+      along:
+        north: {host: box_test, edge: south, offset: 0}
+        south: {host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075}
+      bottom: 1.40
+      height: 0.35
+      layers: 1
+${REAL_BLOCKER}
+`));
+    assert.equal(cfg.elements.length, 1);
+    assert.equal(cfg.elements[0].type, 'pipe_box');
+    const source = parsePipeBoxPendingItem(cfg.elements[0] as Record<string, unknown>, 'fixture');
+    const row = buildPipeBoxPendingRow(source);
+    assert.equal(row.id, 'pipe_box:box_test');
+    assert.equal(row.id.includes(':niche'), false);
   });
 });

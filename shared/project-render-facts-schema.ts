@@ -14,11 +14,39 @@ import {
   type RenderLightingOverride,
   type LightingRenderConfig,
 } from './types.js';
-import { CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
+import { CEILING_PANEL_GLOSSES, CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
 
 const finiteNumber = z.number().refine(Number.isFinite, 'must be finite');
+/** 板面色/缝色只收 #rrggbb（与 verify:rules 的 ceiling_buckle_panel 同一正则）。 */
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'must be #rrggbb');
 const nonEmpty = z.string().trim().min(1);
 const WallSideSchema = z.enum(['north', 'south', 'east', 'west']);
+
+/** 花洒专用预览尺寸：逐项必填，strict 拒绝缺项与额外推导字段。 */
+export const ShowerPreviewGeometrySchema = z.object({
+  valve_body_depth: finiteNumber.positive(),
+  valve_body_height: finiteNumber.positive(),
+  rail_diameter: finiteNumber.positive(),
+  handset_length: finiteNumber.positive(),
+  handset_rest_height: finiteNumber.nonnegative(),
+  spout_reach: finiteNumber.positive(),
+  valve_bottom: finiteNumber.nonnegative(),
+  rail_bottom: finiteNumber.nonnegative(),
+  rail_top: finiteNumber.positive(),
+}).strict().refine((value) => value.rail_top > value.rail_bottom, {
+  message: 'shower preview rail_top must be greater than rail_bottom',
+});
+
+/** 花洒接口只收机器断言数：开关宽/顶面、杆宽、手持停侧与伸出包络；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
+export const ShowerInterfaceSchema = z.object({
+  valve_max_width: finiteNumber.positive(),
+  valve_top_max: finiteNumber.positive(),
+  rail_max_width: finiteNumber.positive(),
+  handset_side: WallSideSchema,
+  handset_reach_max: finiteNumber.positive(),
+  rail_offset: z.number().finite(),
+  preview_geometry: ShowerPreviewGeometrySchema.optional(),
+}).strict();
 
 /**
  * 构件工程状态词（issue #98 S2-A「状态上对象」）：三类构件**只有一个**状态字段 `status`。
@@ -45,7 +73,7 @@ export const BlockerKindSchema = z.enum([
   'unclosed_conflict',
 ]);
 export const BlockerOwnerSchema = z.enum([
-  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司',
+  '业主', '设计', '量房', '厂家', '商家', '电工', '柜商', '运营商', '物业', '燃气公司', '经销商', // 2026-11-28 B4：空调经销商（昊昊）为预留孔现场定位的属主之一
 ]);
 export const ComponentBlockerSchema = z.object({
   kind: BlockerKindSchema,
@@ -64,6 +92,14 @@ export const ComponentBlockerSchema = z.object({
  * 两处不得各写一份（各写一份必漂移）。
  */
 export function pipeBoxBlockerRequired(status: string | undefined): boolean {
+  return status !== 'measured' && status !== 'confirmed';
+}
+
+/**
+ * 多联动推拉门的 blocker 必填判据：与 pipe_box 同一保守口径——只有实测/已确认可豁免。
+ * overlay schema 与 element-sources 原始 YAML 采集共用，避免两处判据漂移。
+ */
+export function multiPanelSlidingDoorBlockerRequired(status: string | undefined): boolean {
   return status !== 'measured' && status !== 'confirmed';
 }
 const Vec3Schema = z.object({ x: finiteNumber, y: finiteNumber, z: finiteNumber }).strict();
@@ -109,7 +145,7 @@ const PointWallAnchorSchema = z.object({
   wall: nonEmpty,
   wall_side: WallSideSchema,
   along: finiteNumber.nonnegative(),
-  /** 离开完成面的附加量（米，带符号；默认 0 = 完成面，口径 A WALL_THICKNESS/2 解算）。 */
+  /** 离开完成面的附加量（米，带符号；默认 0 = 完成面；完成面距离按墙声明经 shared/wall-faces.ts 解算——2026-11-29 阶段 1 起 faceDistance 按墙，不再有全局半墙厚）。 */
   face_offset: finiteNumber.optional(),
 }).strict();
 const PointMountSchema = z.object({
@@ -127,6 +163,8 @@ const PointAnchorSchema = z.object({
   id: nonEmpty,
   /** 世界轴偏移（米）：相对宿主中心（issue #98 二阶段 S1，例：沙发相对电视 +3.58/−0.30）。 */
   offset: z.object({ x: finiteNumber, z: finiteNumber }).strict().optional(),
+  /** 家具锚点标高取宿主顶面（烟机出风口等），与 height 字面量互斥。 */
+  height_from: z.literal('host_top').optional(),
 }).strict();
 
 /**
@@ -140,7 +178,7 @@ const PointAnchorSchema = z.object({
  * x/z=(5.0,4.3) 后 MEP 端点与解算器分叉）都会读到 stale 值，而 schema 与 resolver 都不报。
  * 现 config 0 条违规（B §② 实跑 locatedPointsWithXz=[]）；禁它是为了「禁止回填 x/z」
  * （设计文档 §4.2 电气/给排水点位行）有机器执法，而不是只靠人口头纪律。
- */function refinePointPlacement<T extends { id?: string; type?: string; x?: number; z?: number; wall?: string; wall_side?: unknown; along?: number; face_offset?: number; mount?: unknown; anchor?: { source?: string; id?: string; offset?: unknown } | unknown; absolute?: boolean; along_host?: { id?: string; offset?: unknown } | unknown }>(
+ */function refinePointPlacement<T extends { id?: string; type?: string; x?: number; z?: number; wall?: string; wall_side?: unknown; along?: number; face_offset?: number; mount?: unknown; anchor?: { source?: string; id?: string; offset?: unknown; height_from?: unknown } | unknown; absolute?: boolean; along_host?: { id?: string; offset?: unknown } | unknown; height?: number }>(
   value: T,
   ctx: z.RefinementCtx,
 ): void {
@@ -178,11 +216,25 @@ const PointAnchorSchema = z.object({
   if (sources[0] === 'absolute' && (value.x === undefined || value.z === undefined)) {
     ctx.addIssue({ code: 'custom', message: '绝对定位（absolute）要求 x 与 z 齐备' });
   }
+  if ((value.anchor as { height_from?: unknown } | undefined)?.height_from === 'host_top' && value.height !== undefined) {
+    ctx.addIssue({ code: 'custom', message: 'anchor.height_from=host_top 与 height 字面量不得同时声明（标高由宿主顶面派生）' });
+  }
   // wall / mount / anchor / along_host 来源禁带 x/z（issue #98 S1，E2；anchor 由二阶段 S1 补入；along_host 由 PR #260 第二轮补入）：
   // resolver 忽略它们，直读消费者会读到 stale 值（探针 P1 的失效模式）。x/z 只对
   // absolute 来源是定位字段，对 wall/mount/anchor/along_host 是哑弹。
   if ((sources[0] === 'wall' || sources[0] === 'mount' || sources[0] === 'anchor' || sources[0] === 'along_host') && (value.x !== undefined || value.z !== undefined)) {
     ctx.addIssue({ code: 'custom', message: `${sources[0]} 定位来源禁止同时声明 x/z（解算器只读 wall+along / mount.along / anchor 宿主坐标 / along_host 宿主沿位；声明 x/z 会成为 stale 第二事实源，探针 P1）` });
+  }
+  // 增压泵预留是柜内包络，不是给水管线端点：只允许家具锚定，且不得携带管径/水温/水量字段。
+  // 这些字段一旦混入，既会被误读成 supply 端点，也会让“预留不进算量”失去机器边界。
+  if (value.type === 'pump_reserve') {
+    const anchor = value.anchor as { source?: string } | undefined;
+    if (anchor?.source !== 'furniture') {
+      ctx.addIssue({ code: 'custom', message: 'pump_reserve 预留位必须使用 furniture anchor 定位（随柜体移动），不得改为绝对/沿墙/挂载定位' });
+    }
+    for (const field of ['water_temp', 'water_dn', 'drain_dn', 'diameter']) {
+      if (field in value) ctx.addIssue({ code: 'custom', message: `pump_reserve 预留位不得声明 ${field}（不是管线端点，不进算量）` });
+    }
   }
   // 夜灯 + furniture anchor 不支持（issue #98 二阶段 S1 收口）：anchor: {source: furniture}
   // 只表示相对位置，不提供安装朝向；夜灯渲染（NightLightGeometry）必需 wallSide 或
@@ -197,23 +249,36 @@ export const ElectricalPointSchema = z.object({
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
+  // 上飘窗底面灯具宿主元数据：不替代 absolute 定位，只声明安装面供空间校验核对。
+  bay_mount: z.object({ bay_id: z.string().min(1), face: z.literal('underside') }).strict().optional(),
+  driver_service: z.object({
+    location: z.enum(['ceiling_void', 'fixture_base']),
+    access: z.string().min(1),
+    replaceable_from_below: z.boolean(),
+    min_service_clearance_m: z.number().positive(),
+  }).strict().optional(),
   // 沿墙位置由同墙宿主点位派生（along = 宿主 along + offset；解算见 shared/point-placement.ts）。
   along_host: z.object({ id: z.string().min(1), offset: finiteNumber }).optional(),
   /** 宿主意图标注（F 组器具邻接点）：只作文档与校验输入，不参与解算。 */
   host_intent: nonEmpty.optional(),
   // 2026-11-07 issue #98 S3：点位侧 circuit 字段退役（成员关系只住 electrical-topology.yaml 的
   // member_point_ids，读一律走 shared/point-circuits.ts 单一派生）。
-  temp: finiteNumber.optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),
+  temp: finiteNumber.optional(), beam_angle_deg: z.number().positive().max(180).optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), length: finiteNumber.positive().optional(), axis: z.enum(['x', 'z']).optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),
   // 位置精度（2026-11-08 S2-A 起**不是**构件状态字段，构件状态唯一来源是上面的 `status`）。
   // 只剩一个消费者：shared/mep-takeoff.ts 的算量延期判定（status 与 position_status 均 pending
-  // = 点位尚未具备可报价/施工的稳定归属）。当前仅 sock_child_ac / sock_kitchen_oven 两个预留
-  // 占位点声明它；其余点位的「位置待核」已由 status: pending + blocker.kind: site_measurement 承载。
+  // = 点位尚未具备可报价/施工的稳定归属）。当前仅 sock_child_ac / sock_kitchen_oven /
+  // sock_booster_pump_reserve 三个预留占位点声明它；其余点位的「位置待核」已由
+  // status: pending + blocker.kind: site_measurement 承载。
   position_status: z.enum(['measured', 'likely', 'inferred', 'pending']).optional(),
   blocker: ComponentBlockerSchema.optional(),
   serviceability_status: z.enum(['usable', 'blocked', 'superseded']).optional(), neutral: z.boolean().optional(),
-}).strict().superRefine(refinePointPlacement);
+}).strict().superRefine((point, ctx) => {
+  if ((point.length !== undefined || point.axis !== undefined) && point.type !== 'led_strip') {
+    ctx.addIssue({ code: 'custom', path: ['type'], message: 'length/axis are only valid for led_strip fixtures' });
+  }
+}).superRefine(refinePointPlacement);
 export const PlumbingPointSchema = z.object({
-  id: z.string(), room: z.string(), type: z.enum(['faucet', 'toilet', 'shower', 'shower_inlet', 'drain', 'washer', 'faucet_outdoor', 'leb', 'drain_riser', 'gas_meter', 'duct', 'water_supply', 'water_heater']),
+  id: z.string(), room: z.string(), type: z.enum(['faucet', 'toilet', 'shower', 'shower_inlet', 'drain', 'washer', 'faucet_outdoor', 'leb', 'drain_riser', 'gas_meter', 'gas_connection', 'duct', 'flue_outlet', 'water_supply', 'water_heater', 'pump_reserve']),
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
@@ -233,9 +298,16 @@ export const PlumbingPointSchema = z.object({
   water_temp: z.enum(['hot', 'cold', 'mixed']).optional(),
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
+  interface: ShowerInterfaceSchema.optional(),
+  // 地面排水口饰面（invisible_tile = 方形嵌砖隐形地漏），渲染配方按此声明选择。
+  finish: z.enum(['invisible_tile']).optional(),
 }).strict().superRefine(refinePointPlacement);
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
+  // 显式完成面盒底标高（主卧薄窗帘盒，2026-12-10）；不声明时行为不变。
+  bottom: finiteNumber.optional(),
+  // 宿主顶板底标高：声明 bottom 时必填，ceilingZoneBottomY 据此 fail-closed 校验盒顶贴顶。
+  host_top: finiteNumber.optional(),
   area: z.tuple([finiteNumber, finiteNumber, finiteNumber, finiteNumber]).optional(), corner_radius: finiteNumber.nonnegative().optional(),
   // Zod 4 records with enum keys are exhaustive and no longer expose `.partial()`.
   // Use a partial strict object to keep corner keys optional while rejecting typos.
@@ -268,7 +340,17 @@ export const CeilingZoneSchema = z.object({
     south: finiteNumber.positive().optional(),
     west: finiteNumber.positive().optional(),
   }).strict().optional(),
-  buckle_panel: z.object({ module: finiteNumber, seam_width: finiteNumber.optional(), seam_color: z.string().optional() }).strict().optional(),
+  // 板面色 color / 光泽档 gloss（2026-12-05 厨卫三区统一哑光白）；strict：错字在这里报错，不进渲染。
+  buckle_panel: z
+    .object({
+      module: finiteNumber,
+      seam_width: finiteNumber.optional(),
+      seam_color: hexColor.optional(),
+      color: hexColor.optional(),
+      gloss: z.enum(CEILING_PANEL_GLOSSES).optional(),
+    })
+    .strict()
+    .optional(),
   // 工艺/计价类别（算量与高亮口径）。strict schema：错字直接在这里报错，不进算量。
   trade: z.enum(CEILING_TRADE_CLASSES).optional(),
   pricing_form: z.enum(CEILING_PRICING_FORMS).optional(),
@@ -281,7 +363,11 @@ export const CeilingZoneSchema = z.object({
 }).strict();
 
 export const VrfOutdoorUnitSchema = z.object({
-  id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty, width: finiteNumber, depth: finiteNumber, height: finiteNumber, model: nonEmpty, note: z.string().optional(),
+  id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty,
+  width: finiteNumber, depth: finiteNumber, height: finiteNumber,
+  bottom_y: finiteNumber.optional(),
+  connection: z.object({ side: z.enum(['north', 'south', 'east', 'west']) }).strict().optional(),
+  model: nonEmpty, note: z.string().optional(),
 }).strict();
 const HvacStatusSchema = z.enum(['confirmed', 'inferred', 'pending']);
 const HvacSystemSchema = z.enum(['refrigerant', 'power', 'condensate', 'supply_air', 'return_air', 'access', 'decorative']);
@@ -396,8 +482,10 @@ export const HvacTerminalSchema = z.object({
 export const HvacReferenceConstraintSchema = z.object({
   id: nonEmpty,
   status: z.enum(['inferred', 'pending']),
-  source: z.literal('survey/neighbor_ys01_original_structure_2025-06.png'),
-  uncertainty_m: z.literal(0.15),
+  // 2026-12-06 邻户图退役：来源与不确定度不再钉死单一值（原为邻户图路径 + ±150mm）；
+  // 「同一来源、不确定度为正」由 tests/server/element-state.test.ts 钉住。
+  source: nonEmpty,
+  uncertainty_m: finiteNumber.positive(),
   not_for_construction: z.literal(true),
   range: z.object({ x1: finiteNumber, x2: finiteNumber, z1: finiteNumber, z2: finiteNumber }).strict().superRefine((value, ctx) => {
     if (value.x1 >= value.x2) ctx.addIssue({ code: 'custom', message: 'reference constraint range x1 must be less than x2', path: ['x1'] });
@@ -414,7 +502,24 @@ export const HvacReferenceConstraintSchema = z.object({
   }
 });
 export const HvacRouteSchema = reasonForUnconfirmed(z.object({ id: nonEmpty, status: HvacStatusSchema, system: HvacSystemSchema, from: nonEmpty, to: nonEmpty, via: z.array(nonEmpty).optional(), topology_role: z.enum(['equipment_outlet', 'branch', 'shared_trunk']).optional(), constraint_refs: z.array(nonEmpty).optional(), reason: z.string().optional() }).strict());
-export const HvacDiagramSchema = z.object({ anchors: z.array(HvacAnchorSchema), terminals: z.array(HvacTerminalSchema), routes: z.array(HvacRouteSchema), reference_constraints: z.array(HvacReferenceConstraintSchema) }).strict();
+export const HvacReservedHoleSchema = z.object({
+  id: nonEmpty,
+  status: z.enum(['inferred', 'pending', 'void']),
+  room: nonEmpty.nullable(),
+  host: nonEmpty,
+  position: z.object({ x: finiteNumber, z: finiteNumber, y: finiteNumber }).strict().nullable(),
+  diameter_m: finiteNumber.positive(),
+  source: nonEmpty,
+  uncertainty_m: finiteNumber.positive().nullable(),
+  not_for_construction: z.literal(true),
+  note: nonEmpty,
+  survey_confirmation: nonEmpty,
+  // 2026-11-27 自家设计走一轮：孔与冷媒路由的对应声明（设计值，infer）。值为
+  // config/mep-hvac-coordination.yaml 的 route id；null = 本轮设计无路由用此孔
+  // （H2 距最近路由 1.26m 未分配、H3 作废）。只登记对应关系，不产生穿墙声明。
+  serves_route: nonEmpty.nullable().optional(),
+}).strict();
+export const HvacDiagramSchema = z.object({ anchors: z.array(HvacAnchorSchema), terminals: z.array(HvacTerminalSchema), routes: z.array(HvacRouteSchema), reference_constraints: z.array(HvacReferenceConstraintSchema), developer_reserved_holes: z.array(HvacReservedHoleSchema).optional() }).strict();
 export const HvacLoadDesignRoomSchema = z.object({
   room: nonEmpty, basis: nonEmpty, load_kw: finiteNumber, indoor: nonEmpty, note: z.string().optional(),
 }).strict();
@@ -482,7 +587,7 @@ export const ElectricalTopologyCircuitSchema = z.object({
   capacity: nonEmpty.optional(), wire_size: nonEmpty.optional(), breaker: nonEmpty.optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologyControlSchema = z.object({
-  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway']), status: ElectricalTopologyStatusSchema,
+  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer']), status: ElectricalTopologyStatusSchema,
   switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologySchema = z.object({
@@ -547,10 +652,12 @@ export const PlumbingPointProjectionSchema = z.object({
   not_for_construction: z.boolean().optional(),
   diameter: finiteNumber.positive().optional(),
   // 算量分桶字段。声明位置必须与 parsePlumbingPoints 的产出键序一致（PlumbingPointSchema 里
-  // 这三个字段声明在 diameter 之后，故 zod parse 的产出也排在 diameter 之后、wallSide 之前）。
+  // 这三个字段声明在 diameter 之后；花洒 interface 紧随其后，均排在 wallSide 之前）。
   water_temp: z.enum(['hot', 'cold', 'mixed']).optional(),
   water_dn: z.union([z.literal(20), z.literal(25), z.literal(32)]).optional(),
   drain_dn: z.union([z.literal(50), z.literal(75), z.literal(110)]).optional(),
+  interface: ShowerInterfaceSchema.optional(),
+  finish: z.enum(['invisible_tile']).optional(),
   wallSide: WallSideSchema.optional(),
 }).strict();
 export const CeilingZonesSchema = z.array(CeilingZoneSchema);
@@ -959,7 +1066,7 @@ const HvacProjectionSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('unimplemented'), planId: z.string().nullable() }).strict(),
 ]);
 export const ProjectRenderFactsProjectionSchema = z.object({
-  version: z.literal('2.0'), lighting: LightingRenderConfigSchema.optional(), lightingFixtures: z.array(z.object({ id: z.string(), room: z.string(), type: ElectricalPointSchema.shape.type, position: Vec3Schema, temperatureK: finiteNumber, enabled: z.boolean(), heads: z.number().int().positive().optional(), recessed: z.boolean().optional(), wallId: z.string().optional(), wallSide: WallSideSchema.optional(), mountAnchor: FurnitureFaceMountAnchorProjectionSchema.optional() }).strict()),
+  version: z.literal('2.0'), lighting: LightingRenderConfigSchema.optional(), lightingFixtures: z.array(z.object({ id: z.string(), room: z.string(), type: ElectricalPointSchema.shape.type, position: Vec3Schema, temperatureK: finiteNumber, enabled: z.boolean(), heads: z.number().int().positive().optional(), length: finiteNumber.positive().optional(), axis: z.enum(['x', 'z']).optional(), width: finiteNumber.positive().optional(), depth: finiteNumber.positive().optional(), recessed: z.boolean().optional(), wallId: z.string().optional(), wallSide: WallSideSchema.optional(), mountAnchor: FurnitureFaceMountAnchorProjectionSchema.optional(), wallFaceDistance: finiteNumber.optional() }).strict()),
   plumbing: z.array(PlumbingPointProjectionSchema), ceiling: CeilingZonesSchema, hvac: HvacProjectionSchema,
   materials: z.object({ floor: z.object({ default: z.string().nullable(), roomOverrides: z.record(z.string(), z.string()) }).strict() }).strict(),
   presentation: z.object({ curtains: CurtainRenderProjectionSchema }).strict(),
@@ -979,6 +1086,10 @@ export function validateProjectHvacFacts(hvac: ProjectHvacFacts, facts: Pick<Pro
     for (const constraint of plan.diagram.reference_constraints) {
       if (constraintIds.has(constraint.id) || ids.has(constraint.id)) throw new Error(`Duplicate HVAC diagram id: ${constraint.id}`);
       constraintIds.add(constraint.id);
+    }
+    for (const hole of plan.diagram.developer_reserved_holes ?? []) {
+      if (constraintIds.has(hole.id) || ids.has(hole.id)) throw new Error(`Duplicate HVAC diagram id: ${hole.id}`);
+      constraintIds.add(hole.id);
     }
     const routeIds = new Set<string>();
     for (const route of plan.diagram.routes) {

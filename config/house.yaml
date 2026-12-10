@@ -10,17 +10,50 @@ project:
   unit_position: "西户"
   orientation: "南北通透"
   layout_type: "四房两厅两卫"
-  data_source: "装修图纸.dxf（套内布局） + 合同分户图（结构及赠送面积）"
-  accuracy_warning: "房间尺寸与面积来自 CAD 设计图；承重墙、梁位、管道、门窗口位置以合同图及现场量房为准"
+  data_source: "装修图纸.dxf（套内布局） + 合同分户图（结构及赠送面积） + 2026-11-26 收房三方量房图（ky51） + 2026-11-27 业主激光实测 + 修正版 DWG scj7（权威登记见 survey/701_survey_corrected.yaml）"
+  accuracy_warning: "逐间净高、飘窗下沿、墙厚、厨房净宽与洞口、沉箱深度已由 2026-11-27 业主激光实测；总体尺寸、门窗洞口、梁截面、结构板底、强弱电箱、燃气位置由 2026-11-26 收房三方量房实测；房间逐间净平面尺寸、梁位平面、立管与空调预留孔精确坐标仍为推断，见 survey_coverage"
   # 数据置信度（P2 决策闭环）：精度等级 inferred（推断）/ estimated（估算）/ measured（现场量房）
   # 量房完成后逐项升级为 measured；AI 据此判断输出基于估算还是实测
   data_precision:
-    geometry: inferred        # 房间尺寸/面积：CAD 设计图，未现场量房
-    structure: inferred       # 梁位/承重墙/净高：推断（见 pending-site-data.md）
-    mep: inferred             # 强电箱/排水立管/燃气表/排烟道：推断
+    geometry: inferred        # 房间逐间净平面尺寸/面积：仍是 CAD 设计图——两轮量房均未给逐间净平面尺寸
+    structure: inferred       # 梁位平面/承重墙分类仍推断；已实测的只有梁截面、板底与逐间净高（见 survey_coverage）
+    mep: inferred             # 排水立管/排烟道仍推断；已实测强电箱、弱电箱、燃气位置与二次排水口有无
     materials: candidate      # 材料报价：到店未确认（见 materials.yaml status）
-    survey_completed: false   # 现场量房是否完成
-    source_doc: "原量房台账（已于 S2-B 退场）"  # 14 项量房待填清单
+    survey_completed: true    # 2026-11-26 收房三方量房 + 2026-11-27 业主激光复测已完成（完成 ≠ 全覆盖，覆盖面见下）
+    source_doc: "survey/701_survey_corrected.yaml（2026-11-27 业主激光实测权威登记；修正版 DWG survey/701_survey_20261127_corrected.dwg，md5 2574f022c3a852b7b4ee706133e289e9；2026-11-26 三方量房 ky51 v2 PDF 为前一层，冲突处以本文件为准）"
+  # 2026-11-27 业主激光实测 + 修正版 DWG 覆盖面具表。上面三个 coarse 值维持 inferred，因为
+  # 每一项都是「部分实测」——不能整项翻 measured；逐项升 measured 在对应对象自己的字段上做。
+  # 本段取代 c38c6b5c（archive 分支 chore/survey-ky51-originals-20261126）的登记：那版只基于
+  # 2026-11-26 PDF，写仓内 DWG 是未更新旧版；2026-11-27 修正版 DWG scj7 + 业主实测已 supersede 它，
+  # 旧版 measured/not_measured 凡与本文件冲突处一律以本段与 survey/701_survey_corrected.yaml 为准。
+  survey_coverage:
+    date: "2026-11-27"
+    authority: "survey/701_survey_corrected.yaml"   # 业主激光实测权威登记；DWG/PDF 冲突处以此为准
+    authority_note: "修正版 DWG survey/701_survey_20261127_corrected.dwg（md5 2574f022c3a852b7b4ee706133e289e9，量房方 2026-11-27 返修）：相对原版只改三处——墙体层旋转 180°（修正南北颠倒）、新增主卫双沉箱分隔坎 2 条墙线、对象净 +9；全部尺寸值未变。2026-11-26 三方量房 ky51 v2 PDF 是前一层底图，其「DWG 未更新」「下沉统一 350」「阳台东北角有立管」「空调孔仅 1 处」等口径已被本轮纠正，不得再用"
+    kind: "业主激光实测（2026-11-27）+ 三方量房（2026-11-26）+ 修正版 DWG"   # 非开发商官方资料
+    provenance: "业主现场实测（Space 量房清单 s9-*，照片 1–55）+ 量房方修正 DWG + 收房三方量房图"
+    measured:
+      - "逐间净高 11 处（mm）：客厅 2820、餐厅 2826、厨房 2910、主卧 2904、书房 2909、儿童房 2905、东南客房 2885、走廊 2898、入户花园吊顶 2674、主卫 2882、客卫梁底 2603；地面全屋平、无台阶"
+      - "飘窗地面到下沿 5 处（mm）：厨房 2201、主卧 2149、书房 2163、儿童房 2156、东南客房 2150；窗台高仅主卧 750 实测、厨房 700 约数，其余为派生值（见 survey/701_survey_corrected.yaml）"
+      - "内墙厚 10 项（mm）：205 / 480（含门框）/ 210 / 130 / 220 / 250 / 183 / 120 / 120，厨房与儿童房无此种墙；归属未逐一确认，按 item id 原样记录"
+      - "厨房净宽 3382/3383（mm，面到面）；厨房–餐厅洞口 2794×2555（mm，DWG 2785 错 9mm），面积 7.14㎡"
+      - "沉箱下沉：主卫两沉箱约 370 / 约 330，客卫 410（mm）；两卫均部分回填；DWG 统一写 350 是错的"
+      - "客餐厅两道薄隔墙拆除段：约 3.45m + 约 1.4m + 约 2m，总长约 6.85m，拆除面积约 19.3㎡（约数，不得当结算量用）"
+      - "二次排水：主卫排水口已存在（约 140mm 圆孔，沉箱最低点，待倒水试通）；客卫无排水口，须新建"
+      - "立管位置（照片确认）：客卫在窗边东北角，主卫在阳台（两根白色 PVC 管）；阳台东北角无立管"
+      - "空调预留孔 7 个（照片确认，开发商预留穿梁/穿墙圆孔）；孔位无实测坐标，仅按照片描述登记"
+      - "2026-11-26 三方量房（ky51 v2 PDF，仍有效部分）：总体尺寸横 15970 / 纵 10685 / 底横链 12525 / 右竖链 9570（mm，四条链分段相加均闭合）；门窗洞口 45 条；3 根梁截面；强电箱 419×319、弱电箱 414×215（mm）；燃气位置；圆角三处 R450/530/610"
+    not_measured:
+      - "房间逐间净平面尺寸（两轮量房均无逐间净尺寸标注）"
+      - "梁位平面（只有截面，没有走向与定位）；梁底标高仅厨房 2600、主卧 2500、走廊 2545、客卫 2603 四处"
+      - "排烟道、二次排水最低点精确位置；排污立管只有照片方位、无尺寸定位"
+      - "沉箱最低点位置与回填材料（图上只标下沉深度与「部分已回填」）"
+      - "空调预留孔精确坐标（仅照片描述，穿点以经销商/厂家现场定位为准）"
+      - "书房与儿童房上飘窗下吊高度（750 为派生取整值：2909−2163=746、2905−2156=749，不是实测）；东南客房 735 同为派生值"
+      - "墙厚 10 项的墙体归属（照片未逐一确认，不得猜测对应墙）"
+      - "餐厅/厨房约 3.3m 约数、隔墙拆除面积约 19.3㎡约数：精确值须另测，不得当结算量用"
+      - "防水做法与高度（业主重做，以新做法为准；现场 1285/2060mm 仅作参考）"
+      - "给排水/电气点位图"
 
   floor_analysis:
     floor_level: "中低层"
@@ -63,7 +96,7 @@ project:
     - date: "2026-08-02"
       item: "厨房布局"
       from: "灶台/水槽在西墙"
-      to: "3D试案：冰箱移至长虹门南侧、入户门西侧客餐厅候选位；东墙扩为连续灶台操作段（灶台+烟机），北墙（水槽+切配，上下水走地面），西墙（阳台门+辅助台面）"
+      to: "3D试案：冰箱移至长虹门南侧、入户门西侧客餐厅候选位；东墙扩为连续灶台操作段（灶台+烟机）；北墙西段洗手台+扫地机器人，桥位洗碗机，东北段RO/泵预留/台面插座；西墙热水器+阳台门；西墙电器柜（2.0m柜体+0.495m固定顶封，按2.50m吊顶留5mm竣工缝；口袋门外侧完全开放；饭煲/微波炉/收纳，无电视）"
     - date: "2026-08-21"
       item: "主卫终版/西北次卧B案/sill分房间"
       from: "主卫隔墙 z=4.3 + 方案A+C台盆外移；西北次卧衣柜靠北墙；sill 全屋统一 2.55"
@@ -75,16 +108,16 @@ rooms:
     type: "private"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 4.20
-    length: 6.94
-    height: 2.8
-    area: 26.63
+    width: 4.08
+    length: 7.01
+    height: 2.90
+    area: 26.40
     status: "design"
     orientation: "西南"
     notes: "尺寸镜像 model-geometry（2026-08-25 台盆外移：隔墙北移 z=2.86，套间条带加深，含条带；寝区本体约 17.9㎡，设计图标注 18.16㎡）；飘窗为上飘窗，保留不拆除"
     windows:
-      - width: 2.40
-        height: 1.50
+      - width: 3.90
+        height: 2.42
         position: "南墙"
       - width: 1.80
         height: 1.50
@@ -101,16 +134,16 @@ rooms:
     type: "private"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 3.00
-    length: 3.20
-    height: 2.8
-    area: 9.60
+    width: 3.025
+    length: 4.2125
+    height: 2.905
+    area: 12.6078
     status: "design"
     orientation: "西北"
-    notes: "镜像 model-geometry（南界保持原 z=4.30；客卫内卫南界独立北移至 z=3.55，西侧开放洗漱区边界墙与西北次卧南墙共享同一南端标高；设计图标注 8.39㎡，实际边界与面积待量房确认）"
+    notes: "镜像 model-geometry（2026-11-26 量房：南界 z=3.75，原 z=4.30 作废；客卫内卫南墙 z=3.64；设计图标注 8.39㎡，实际边界与面积待量房确认）"
     windows:
-      - width: 1.50
-        height: 1.40
+      - width: 2.785
+        height: 2.42
         position: "北墙"
     doors:
       - width: 0.90
@@ -124,19 +157,19 @@ rooms:
     type: "private"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 3.00
-    length: 5.06
-    height: 2.8
-    area: 15.18
+    width: 2.9801
+    length: 4.469
+    height: 2.885
+    area: 13.3181
     status: "design"
     orientation: "东南"
-    notes: "东南角客房（2026-10-05 功能互换：原书房改客房，供父母/客人；与主人区隔客餐厅+主走廊，不共墙）。镜像 model-geometry（2026-10-23 DEC-2026-10-23-R04 改判：南玻璃线 z=9.88——YS-01 东链读法，玻璃南 0.28 墙+1.02 飘台板外凸不入室；废止 2026-08-27 凹进 8.70 读法，该读法把飘台进深误作凹进深度；设计图净面积标注 8.35㎡ 系凹进读法下的净口径、随改判失效；自家量房终核玻璃线）。v0 候选未冻结：原『床尾半进凸窗带（z[7.60,8.70]）』以凹进读法为前提、随改判失效，床尾区按普通进深重新预演待业主定（见 DEC-2026-10-23-R04 复核项）；飘窗台 2.07m 系推断值（量房 #20 待核）；衣柜 final 选型与床头柜/床头双侧电位待 Q6 后补，见 docs/design-iterations/parent-room-study-swap-20261005/"
+    notes: "东南角客房（2026-10-05 功能互换：原书房改客房，供父母/客人；与主人区隔客餐厅+主走廊，不共墙）。镜像 model-geometry（2026-11-26 量房推翻 DEC-2026-10-23-R04 的 9.88 玻璃幕墙读法：南墙 z=8.47，2050 窗（非通高幕墙）；2026-08-27 凹进约 8.70 的读法与此同族，R04 把飘台进深当成南幕墙作废；设计图净面积标注 8.35㎡ 系凹进读法下的净口径）。v0 候选未冻结：床尾半进凸窗带（z[7.60,8.47]），床南缘距南墙仅 0.12m（M8，是否北移床待业主定）；飘窗台 2.07m 系推断值（量房 #20 待核）；衣柜 final 选型与床头柜/床头双侧电位待 Q6 后补，见 docs/design-iterations/parent-room-study-swap-20261005/"
     windows:
-      - width: 1.50
-        height: 1.40
+      - width: 2.05
+        height: 2.42
         position: "南墙"
     doors:
-      - width: 0.90
+      - width: 0.885
         position: "连接过道"
     furniture_concept:
       - "床 1.5m × 2.0m"
@@ -148,19 +181,19 @@ rooms:
     type: "private"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 3.00
-    length: 4.25
-    height: 2.8
-    area: 12.75
+    width: 3.0475
+    length: 4.1
+    height: 2.909
+    area: 12.3598
     status: "design"
     orientation: "南"
     notes: "左侧中间房间（2026-10-05 功能互换：原父母房改书房）。镜像 model-geometry（设计图标注面积待量房终核；模型多边形毛口径 12.75㎡；点石设计图该房净标注 8.39㎡ 属净口径、不同量纲；8.35㎡ 系东南客房 bedroom_se 标注，原记录误引于此已删，依据 DEC-2026-08-27-047（原文：git show 8abfbe3b:docs/decisions/02-layout-public.md#L389））。v0 候选未冻结：书桌椅原位；北墙边吊下为 1.70m 季节后台柜（由客房平移）；南墙书架/东墙柜体/起夜无关的其他储物扩容与书房电脑专用回路改道均待 Q3/Q4 后补，见 docs/design-iterations/parent-room-study-swap-20261005/"
     windows:
-      - width: 1.50
-        height: 1.40
+      - width: 2.78
+        height: 2.42
         position: "南墙"
     doors:
-      - width: 0.90
+      - width: 0.855
         position: "连接过道"
     furniture_concept:
       - "书桌 1.2m × 0.6m + 椅"
@@ -172,16 +205,16 @@ rooms:
     type: "public"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 6.20
-    length: 7.40
-    height: 2.8
-    area: 43.1734
+    width: 6.2074
+    length: 8.2325
+    height: 2.82
+    area: 47.2945
     status: "design"
     orientation: "南"
-    notes: "镜像 model-geometry 多边形（入户过渡带由 overlay floor_region 渲染、不计入房间多边形）；DEC-014/021 bbox 口径 45.88㎡；设计图合并标注 35.2㎡ 为旧口径"
+    notes: "镜像 model-geometry 多边形（入户过渡带由 overlay floor_region 渲染、不计入房间多边形）；2026-11-30 阶段 2 重标 bbox 口径 51.1024㎡（DEC-014/021 的 46.028㎡ 为旧口径）；设计图合并标注 35.2㎡ 为旧口径"
     windows:
-      - width: 4.50
-        height: 1.80
+      - width: 5.895
+        height: 2.42
         position: "南墙"
     doors: []
     furniture_concept:
@@ -195,10 +228,10 @@ rooms:
     type: "public"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 3.00
-    length: 1.25
-    height: 2.8
-    area: 3.75
+    width: 3.1351
+    length: 1.4575
+    height: 2.898
+    area: 4.4952
     status: "design"
     orientation: "东西向"
     notes: "开放式 semantic_only 主走廊区域，与model-geometry边界和ceiling_main_corridor投影一致；按实际存在的三段实体墙脸及对应吊顶独立计涂装，东侧开放接客餐厅且南侧部分开放，不新增实体隔墙。"
@@ -211,17 +244,17 @@ rooms:
     type: "service"
     wall_finish: "tile"
     needs_waterproof: true
-    width: 3.60
-    length: 2.40
-    height: 2.8
-    area: 8.64
+    width: 3.585
+    length: 2.7625
+    height: 2.910
+    area: 9.9036
     status: "design"
     orientation: "北"
-    notes: "开放式厨房，DEC-014 南界 z=2.9，DEC-021 缩至 z=2.4（3.6×2.4=8.64㎡，阳台门 swing 为下限）；开发商 6.09㎡ 为净面积标注口径，净尺寸待量房；需配大功率侧吸油烟机 ≥22m³/min"
+    notes: "开放式厨房，DEC-014 南界 z=2.9；2026-11-30 阶段 2 重标（参照 w_kit_south 中线 Z=2572.5）：南界缩至 z=1.4475，厨房北带算厨房（业主裁定）后北界到北玻璃中线 z=−1.315，bbox 3.585×2.7625=9.9036㎡（旧口径 3.61×2.55 / 9.2055㎡ 作废）；开发商 6.09㎡ 为净面积标注口径，净尺寸待量房；需配大功率侧吸油烟机 ≥22m³/min"
     windows:
-      - width: 1.20
-        height: 1.40
-        position: "北墙"
+      - width: 2.575
+        height: 2.425
+        position: "北侧外凸"
     doors: []
     furniture_concept:
       - "L 型地柜约 5.01m 实体柜段候选（北墙 2.96m 水槽切配 + 东墙 2.05m 灶台；台面桥另 0.60m；东墙端距长虹门轴留 0.05m）"
@@ -236,20 +269,20 @@ rooms:
     # 马桶区/干区 0.30m 砖带 + 上部乳胶漆；主卫有玻璃幕墙采光，漆面前提天然成立。
     wall_finish: "paint"
     needs_waterproof: true
-    width: 2.60
-    length: 1.76
-    height: 2.8
-    area: 4.36
+    width: 2.66
+    length: 2.87
+    height: 2.882
+    area: 7.56
     status: "design"
     orientation: "内"
-    notes: "主卧套间直通；2026-08-25 台盆外移，隔墙北移至 z=2.86，待量房确认：主卫 2.60×1.76≈4.58㎡（镜像 model-geometry），内部左右分离（西淋浴湿区x[0,1.2]玻璃隔断/东侧马桶贴东墙），卫门内开平开洞[1.15,1.95]（门扇扫掠 z∈[2.06,2.86] 与马桶 z=1.5 不冲突），不要浴缸；台盆外移至套间条带（z[2.86,5.55] 归主卧）做干湿分离，洗漱+梳妆一体台贴新隔墙南脸"
+    notes: "主卧套间直通；2026-12-04 南墙回退 600mm（撤销 12-02 北移）后 bbox 2.655×2.8725≈7.626㎡。西淋浴湿区 x[0,1.2] 玻璃隔断，东侧沿墙自北向南为马桶、台盆/镜柜、半高柜；不要浴缸。2026-12-03 业主裁定放弃干湿分离并调整卫浴顺序（台盆在东墙南段、马桶北移居中、淋浴屏北端保留）；2026-12-04 业主裁定主卫门由口袋门改普通平开门（向主卫内开、合页在东）。"
     windows:
-      - width: 0.60
+      - width: 2.41
         height: 1.00
         position: "北墙"
     doors:
-      - width: 0.80
-        position: "主卧连接（内开平开洞[1.15,1.95]）"
+      - width: 0.79
+        position: "主卧连接（单扇吊轨口袋门，洞[1.16,1.95]，向西叠收）"
     furniture_concept:
       - "马桶"
       - "淋浴房"
@@ -258,37 +291,37 @@ rooms:
   - name: "客卫"
     id: "guest_bath"
     type: "private"
-    # 2026-10-07 业主终裁：客卫饰面改"带+漆"——湿区（淋浴）砖到顶 2.65、马桶区/开放洗漱区 0.30m 砖带 +
+    # 2026-10-07 业主终裁：客卫饰面改"带+漆"——湿区（淋浴）砖到顶 2.65、马桶区/台盆区 0.30m 砖带 +
     # 上部乳胶漆，台盆后 0.77→1.10 防溅带（见 model-geometry 墙条目 finish.tile_bands / paint_bands）；前置北墙外窗已定，暗卫漆面风险解除。
     wall_finish: "paint"
     needs_waterproof: true
-    width: 1.60
-    length: 2.10
-    height: 2.8
-    area: 3.36
+    width: 1.6501
+    length: 2.74
+    height: 2.907
+    area: 4.5213
     status: "design"
     orientation: "内"
-    notes: "镜像 model-geometry（x=5.60..7.20，z=2.20..4.30，有效深度 2.10m；东墙线 2026-10-23 DEC-2026-10-23-R04 按 YS-01 墙带西脸由 7.10 改 7.20）；南墙 w_gbath_south 位于 z=3.55，南侧 z=3.55..4.30 纳入客卫语义房间但保持走廊开放边，不新增第四面墙。东西两侧实体延伸墙至 z=4.30；南侧开放洗漱台靠东侧延伸墙西脸，背面朝东、正面朝西，中心贴靠东墙完成面。内卫由南至北为马桶区→淋浴区，z≈2.80 整面固定玻璃屏分隔（DEC-2026-09-07-054：无门，西端 x[5.60,6.30] 为 0.70m 开敞入口，降成本并免门铰链/密封条水垢维护，淋浴区不作完全封闭）；马桶实际模型 AABB 置于隔断南侧并由南墙外门洞西移避让。各墙体材质待量房确认。"
+    notes: "镜像 model-geometry（墙中线 x=5.7504..7.4005、z=1.3575..4.0975；扣墙厚后净空约 x=5.8154..7.2930、z=1.4850..4.0400）。客卫为一整间，旧 w_gbath_south / open_gbath_inner 已删。2026-12-03 业主裁定洗手台与镜柜移到东墙南段；当时柜宽 0.69m（已作废，2026-12-07 定稿见 round.yaml），2026-12-07 加宽到 0.80m。保留南墙 0.865m 内开门、马桶与花洒；台盆不再放南墙东段，消除柜体侵入东墙。2026-12-03 业主复核后缩小淋浴区：花洒/地漏北移到 z=2.00（花洒该位置已作废，2026-12-07 定稿见 round.yaml；地漏仍 z=2.00），三联动吊轨推拉门线在 z=2.35，东端叠收、整宽无固定屏；门框带0.08落干区侧。2026-12-07 业主最终裁定：东墙自北向南为包管（两根立管，宽0.41、贴砖按0.44）—花洒开关—壁龛（两层，架在开关靠门一头上方）—三联门—马桶—浴室柜；马桶中心z2.85、南缘3.05；浴室柜宽0.80、沿墙z[3.24,4.04]，镜柜宽1.39、沿墙z[2.65,4.04]。业主接受现有卫生间尺度与净空。各墙体材质待量房确认。"
     doors:
-      - width: 0.70
-        position: "南侧外门：过道连接，内开（d_gbath，随南墙移至 z=3.55；洞口 x[5.60,6.30] 西移避让马桶真实 AABB 与扫掠）"
+      - width: 0.865
+        position: "南侧外门：过道连接，内开（d_gbath，洞口 x[5.8154,6.6804]，中线 z=4.0975；门扇扫掠东界 x=6.6804，距东墙台盆柜前缘约 0.293m）"
     furniture_concept:
-      - "南墙外/走廊侧开放洗漱台（暂不落客卫内，优先东侧实体墙；落地/靠墙方案，给排水与挂载待确认）"
-      - "南段马桶靠东墙，中心约 x=6.75,z=3.05，rotation=270（坐东朝西）；真实模型 AABB x[6.525,7.075]、z[2.85,3.25]，北缘距横向隔断 z=2.80 为0.05m，东缘距东墙0.025m，完全位于隔断南侧"
-      - "北端淋浴区，花洒挂东墙坐东朝西，约 z=2.30~2.75；横向玻璃屏 z≈2.80 整面固定玻璃（DEC-2026-09-07-054 无门），西端为 0.70m 开敞入口"
+      - "洗手台与镜柜挂东墙西脸南段，台盆轴线 z=3.64；浴室柜 0.80×0.30m（进深占位，owner=业主，trigger=柜体出图前），镜柜宽1.39m、深0.14m、底1.10m，镜子高度 owner=业主，trigger=镜柜选型/出图前；机器人泊位已迁厨房西北柜东端，不再占客卫柜"
+      - "南段马桶靠东墙，中心约 x=6.90,z=2.85，rotation=270（坐东朝西）；真实模型 AABB x[6.60,7.20]、z[2.65,3.05]，在三联动门开态栈体南缘约2.378与台盆柜北缘 z=3.24 之间，南北净距约0.272m/0.19m，业主已接受现有尺度"
+      - "北端淋浴区，花洒挂东墙坐东朝西；三联动吊轨推拉门 z=2.35，x=5.8154..7.2930，三扇东叠、整宽无固定屏。东墙自北往南：包管宽0.41（贴砖按0.44）→ 花洒（热水口 z=2.010、冷水口 z=2.160，开关中点 z=2.085，升降杆中心 z=2.010，手持停北侧）→ 两层壁龛 z=2.080..2.272（净宽0.192，底1.40顶2.00，隔板0.04）→ 门框预留0.078 → 门线；地漏 (6.30,2.00) 不随花洒动"
 
   - name: "生活阳台"
     id: "balcony"
     type: "public"
-    wall_finish: "tile"
+    wall_finish: "paint"
     needs_waterproof: true
-    width: 1.60
-    length: 1.20
+    width: 1.6
+    length: 1.6025
     height: 2.8
-    area: 1.92
+    area: 2.564
     status: "design"
     orientation: "北"
-    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内"
+    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内；2026-12-03 冻结共墙 w_vrv_east 阳台侧涂漆，其余湿区墙砖仍按各墙 finish.tile_bands 声明；2026-12-05 东南角加小洗手盆 balcony.basin（0.45×0.35×0.80，贴 w_balc_south 北脸朝北，不设镜子），给水 faucet_balcony_basin、墙排 drain_balcony_basin"
     windows: []
     doors:
       - width: 0.90
@@ -300,15 +333,15 @@ gift_areas:
   - name: "入户花园"
     id: "entry_garden"
     expected_centroid:  # gift 口径为 bbox 中心：x[10.80,15.25]→13.025，z[0,3.00]→1.50（2026-10-25 DEC-2026-10-25-R01 本体标定重算后 bbox 南缘 2.90→3.00）
-      x: 13.025
-      z: 1.50
+      x: 13.533
+      z: 0.42
     type: "public"
     wall_finish: "unpainted"
     needs_waterproof: false
-    width: 6.70
-    length: 1.65
+    width: 4.045
+    length: 3.47
     height: 2.8
-    area: 11.06
+    area: 14.0361
     status: "design"
     orientation: "北"
     notes: "合同图北面开敞外廊，赠送面积，开发商已用玻璃幕墙封闭；内含电梯厅及消防通道，实际可入户使用面积约 11㎡，不得完全封闭。2026-10-08（DEC-2026-10-08-C06）业主裁定：墙面开发商已做好，本期不刷，收房后看情况再定（可能二期），故 wall_finish 由 paint 改为 unpainted，涂装范围（overlay 的 paint_region）随之移除该房全部声明"
@@ -346,23 +379,42 @@ gift_areas:
   - name: "西设备平台"
     id: "west_platform"
     expected_centroid:  # model-geometry 局部坐标系：平台 x∈[5.60,7.20] z∈[0,1.00]（旧值 -5.31,0.76 为废弃坐标系）
-      x: 6.40
-      z: 0.50
+      x: 6.6005
+      z: 0.5562
     type: "service"
     wall_finish: "paint"
     needs_waterproof: false
-    width: 1.60
-    length: 1.00
+    width: 1.81
+    length: 1.51
     height: 2.8
-    area: 1.60
+    area: 2.564
     status: "design"
     orientation: "西"
-    notes: "701 唯一可用设备平台，赠送面积，面积约 1.60㎡（bbox 口径；含 r=1.0 西北圆角后可用约 1.39㎡，依据 model-geometry.yaml platform.boundary + overlay.yaml north_platform_floor）。因面积有限且西户专属，空调方案建议采用中央空调/多联机（一台外机），避免多台分体外机放不下。详见 docs/hvac/hvac_options_analysis.md（本区域未在当前效果图模型中渲染，以合同/物业图为准）"
+    notes: "701 唯一可用设备平台，赠送面积，面积约 2.564㎡（2026-11-30 阶段 2 重标 bbox 1.60×1.6025，与生活阳台同轮廓；2026-11-26 量房的 2.7331㎡、旧 1.60㎡ / r=1.0 圆角可用 1.39㎡ 均作废，依据 model-geometry.yaml platform.boundary）。因面积有限且西户专属，空调方案建议采用中央空调/多联机（一台外机），避免多台分体外机放不下。详见 docs/hvac/hvac_options_analysis.md（本区域未在当前效果图模型中渲染，以合同/物业图为准）。2026-11-28 用户裁定：本条目是外机底座（在生活阳台地面上，外机 (6.40,0.50) 在此轮廓内），名字不动；北边凸出带是另一样东西，叫北平台（见 outdoor_structures.north_platform），两者不得混用。"
+
+outdoor_structures:
+  # 室外构件（只作几何记录）：不进 rooms、不进套内、不进 gift_areas 赠送面积汇总。
+  # 北平台与生活阳台都要装修，都在装修范围内（2026-11-28 用户明示）。
+  - name: "北平台"
+    id: "north_platform"
+    expected_centroid:  # 北平台 polygon（2026-11-30 阶段 2 重标：参照 rooms.north_platform 五边形 X 5435..7040、Z −260..880）约算
+      x: 6.5979
+      z: -0.815
+    type: "service"
+    wall_finish: "unpainted"
+    needs_waterproof: false
+    width: 5.43
+    length: 1.36
+    height: 2.8
+    area: 1.6673
+    status: "design"
+    orientation: "北"
+    notes: "设备平台（2026-11-30 阶段 2 重标：参照 rooms.north_platform 五边形 X 5435..7040、Z −260..880，含设备平台西窗 X=5435 Z 310..880、北窗 Z=−260 X 6005..7040 与西北 r=0.57 圆角；旧「DWG 外凸线 z=−1.505、x 6.125..11.105」读法作废——厨房北窗 CW2575 现在厨房北墙线 Z=−190 上，该外凸带东段已并入厨房）。室外构件，面积约 1.6673㎡（bbox 1.6051×1.14），只作几何记录，不进套内、不进赠送面积汇总。带内含燃气、两根雨水管（x=7.3、7.5）。几何权威：config/layout/model-geometry.yaml platforms.north_platform。与 gift_areas.west_platform（外机底座，在生活阳台地面上）是两样东西，不得混用。"
 
 mechanical_electrical_plumbing:
   hvac:
     system: "现行（DEC-2026-10-04-R1，2026-10-04 成交 ¥36,000，contract_decided）：美的领航者Ⅳ MJV-200W-E01-LHIV 20kW 一拖六；业主确认逐房映射：客厅 71T2、餐厅 42T2、主卧 56T2、书房/儿童房/东南客房各 28T2（2026-10-05 功能互换后房间功能名，机位与型号不变）；6 台均为双出风 /P-SS 带泵内机，合同容量判读 25.3kW，连接率 1.265（约 1.27）；供电 220V。主卧 56T2 机位中心 (3.45,5.30) 为业主选定（2026-11-23 裁定门头盒改通长假梁、机位西移）；外廓按 inferred 候选保留、不升格：1200×450×200mm 仅见一张未入库的经销商参数表 P-S5 行，未见厂家图；归档表写 56T2=900×450×200，1200 是 71T2/80T2 的行，1200 与 900、1010（TS 款）并列待核。已见 /PX-TS 参数表不作为成交 /P-SS 外廓依据，主卧实际机身长度及其他内机外廓仍待厂家正式图纸，餐厅 42T2 外廓尤其待核。以下为 DEC-2026-09-07-055 历史留档（21.4kW/7HP/5 台/一拖五），不再作为现行依据。"
-    outdoor_unit_location: "西设备平台"
+    outdoor_unit_location: "北平台 north_platform（provisional 6.60,-0.8275）"
     indoor_units:
       - room: "客厅"
         type: "双出风带泵内机 /P-SS，71T2（合同容量判读 7.1kW）"
@@ -380,17 +432,17 @@ mechanical_electrical_plumbing:
       - room: "东南客房"
         type: "双出风带泵内机 /P-SS，28T2（合同容量判读 2.8kW）"
     notes:
-      - "因仅有一个 1.60㎡ 设备平台（模型 bbox 口径；含 r=1.0 西北圆角可用约 1.39㎡），分体机外机位不足，多联机为唯一可行架构"
+      - "因仅有一个 2.564㎡ 设备平台（2026-11-30 阶段 2 重标 bbox；2026-11-26 量房的 2.7331㎡、旧 1.60㎡ / r=1.0 圆角可用约 1.39㎡ 均作废），分体机外机位不足，多联机为唯一可行架构"
       - "现行合同配置六台均为 /P-SS 带泵双出风内机；更改内机形式或型号需另行确认，不沿用历史壁挂机备选。"
       - "DEC-2026-09-07-055 深化（原选品为占位，未作真实研究）：内机标称合计 21.4kW，外机 6HP 连接率 138% 超行业上限（120-130%）出局，定为 7HP 级（≈18kW，连接率≈1.19，两人低同开可接受）；品牌未定，短名单与价格见 docs/hvac/hvac-deepening-20260907.md，预算差额约 0~+7k 待业主拍板"
 
   hot_water:
     system: "燃气热水器"
-    location: "厨房西侧靠生活阳台玻璃幕墙的实体墙（暂定位）"
+    location: "厨房西墙 w_kit_west 东脸（冻结方向）"
     notes:
       - "是否做零冷水循环待业主和设计师确认"
       - "燃气管道位置需现场确认"
-      - "热水器挂 w_vrv_east 实体墙厨房侧，避开 w_balc_east 阳台门洞；sock_balcony_waterheater 为协调点位"
+      - "热水器挂 w_kit_west 东脸实体墙（along=0.35），sock_balcony_waterheater 为同墙东侧协调点位；最终挂装高度/燃气/排烟待厂家与燃气公司复核"
       - "生活阳台玻璃幕墙及排烟/燃气路由需物业/燃气公司确认（CO 安全红线），见 pending-site-data.md #26"
 
   electrical:
@@ -401,7 +453,7 @@ mechanical_electrical_plumbing:
       - "厨房预留 6–8 个插座（含洗碗机、净水器、垃圾处理器）"
       - "卫生间预留智能马桶、电热毛巾架电源"
       - "DEC-2026-09-08-R1：VRF 五房内机各预留线控器底盒+信号线管（ac_panel_*，品牌中立）；餐桌吊灯墙控 switch_dining；主卧北床头/儿童房床头灯光双控已补；客卫洗漱台插座双联"
-      - "DEC-2026-09-09-R1：扫地机器人基站——主位客卫洗漱台下（sock_gbath_robot，自动上下水接台盆三通/下水；台盆柜改悬空/无底开放格待家具深化；阳台路线因厨房-阳台门日常关闭被否决并撤销）；客厅电视柜底格保留电位备用（sock_living_robot，手动换水版美观位）"
+      - "2026-12-03 现行主位：扫地机器人基站在厨房北墙西北柜东端（gbath.robot_dock，中心约 8.42,-0.7815，sock_gbath_robot 随家具锚）；客厅电视柜底格旧备用电位 sock_living_robot 已于2026-12-04退役（高柜无≥0.5m开放底格），不再接入一期"
     smart_home:
       level: "B"
       description: "智能开关零线 + 网关位 + 电动窗帘电源 + 人体传感器位"
@@ -430,9 +482,9 @@ mechanical_electrical_plumbing:
         type: "防水卷帘或百叶"
 
 mep_strategy:
-  - "中央空调 / 多联机一拖六，外机放西设备平台（现行为领航者Ⅳ MJV-200W-E01-LHIV 20kW，2026-10-04 成交 36,000，DEC-2026-10-04-R1）"
-  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C32A+漏保 / 4.0mm²(φ20) proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 挂 w_vrv_east 厨房侧 @(7.20,0.50,1.60)，走线 strong-ac-outdoor；平台侧防水与可切断、以及 1.6×1.00m 平台（bbox；含圆角可用约 1.39㎡）的散热核算 site_pending（DEC-2026-10-04-R2）"
-  - "燃气热水器供热水，位置待设计师确定"
+  - "中央空调 / 多联机一拖六，外机放北平台 north_platform（provisional 6.60,-0.8275；现行为领航者Ⅳ MJV-200W-E01-LHIV 20kW，2026-10-04 成交 36,000，DEC-2026-10-04-R1）"
+  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
+  - "燃气热水器供热水，2026-12-03 冻结挂厨房西墙 w_kit_west 东脸、along=0.35，底 1.07m；燃气/排烟待复核"
   - "智能预留 B 级：智能开关零线 + 网关 + 电动窗帘电源（主卧/客厅/客房/书房） + 传感器位"
   - "全屋窗帘：遮光帘 + 纱帘，厨卫用防水卷帘/百叶"
 
@@ -443,24 +495,29 @@ furnishings:
   # 即 runtime objectId，房间内重排不变；count-only 条目不给 id（无 runtime 对象可指）。全屋唯一，
   # 重名由 verify:furniture 的 findDuplicateFurnitureIds 拦截。
   # #98 Tier 3（2026-11-16 扫描核实后落仓；2026-11-16 DDD 模型约束改 7 条为房间相对）：
-  # 10 条绝对坐标 = 1 条 Tier 2（ld.entry_half_height_cabinet，见该行注释）+ 1 条暂定位
-  # （kitchen.water_heater，pending-site-data #26，非设计绝对）+ 8 条 Tier 3
+  # 9 条绝对坐标 = 1 条 Tier 2（ld.entry_half_height_cabinet，见该行注释）+ 8 条 Tier 3
   # （mb.bed_180、bese.bed_150、ld.tv_65 锚链根；mbath.toilet、gbath.toilet 卫浴器具；
   # mbath.exhaust_fan、gbath.exhaust_fan 顶面器具；garden.entry_station 可移动鞋柜）。
-  # 7 条可搬动成品（ld.dining_table、ld.dining_chair_nw/ne/sw/se、mb.low_dresser、
-  # bnw.bed_150）改房间相对摆位（room + room_dx/room_dz，自房间包络西北角计量），
-  # 仍为 Tier 3 默认口径、待业主否决，位置零漂移（解算值与原绝对坐标一致）。
+  # kitchen.water_heater 自 2026-12-02 起为墙锚实例，不再占绝对坐标。
+  # 可搬动成品（ld.island、ld.island_stool_w/e、ld.dining_table、ld.dining_chair_n/e/s/w、
+  # mb.low_dresser、bnw.bed_150）房间相对摆位（room + room_dx/room_dz，自房间包络西北角计量），
+  # 仍为 Tier 3 默认口径、待业主否决。2026-12-02 岛台/圆桌/餐椅按抖家图改位（圆桌南移 1.15m、
+  # 岛台新增），其余位置零漂移（解算值与原绝对坐标一致）。
   # 各行均带「#98 Tier 3」注释，下次扫描可直接核对，不再推断。
   master_bedroom:
-    # 房间寝区 x∈[0,4.20] z∈[5.55,9.80]；南侧上飘窗室内占用带 z=8.70..9.80
-    - { type: bed_180, id: mb.bed_180, support: { kind: floor }, x: 3.20, z: 7.40, rotation: 270 }     # 保留；runtime mesh z[6.47,8.33]；#98 Tier 3 保持绝对——锚链根：mb.bedside_cabinet_north/south 锚它（2 个跟随件）；东缘贴 w_mb_east（连续实体剪力墙，墙线 x=4.20），但床位为寝区布局原点（设计输入），位置由布局定、不由墙推导
+    # 房间（墙中线多边形）x∈[0.1804,4.2654] z∈[2.6025,9.61]（2026-12-04 撤销 12-02 南墙北移 600mm，恢复量房原值；2026-11-30 阶段 2 重标：东界 = 主卧|书房墙中线 4.2654、南界 = 南玻璃中线 9.61，旧 x[0,4.20] z[5.55,9.80] 作废）；南侧上飘窗室内占用带 = 南窗帘盒 z[8.70,8.95] 以南至玻璃 9.61
+    - { type: bed_180, id: mb.bed_180, support: { kind: floor }, x: 3.2654, z: 7.40, rotation: 270 }     # 保留；runtime mesh z[6.47,8.33]；#98 Tier 3 保持绝对——锚链根：mb.bedside_cabinet_north/south 锚它（2 个跟随件）；东缘贴 w_mb_east（连续实体剪力墙；HEAD 墙线 x=4.16，2026-11-30 重标后中线 4.2654，见下），床位为寝区布局原点（设计输入），位置由布局定、不由墙推导。2026-11-30 阶段 2 重标（口径取「墙线」）：w_mb_east 中线 x 4.16→4.2654（厚 0.12→0.21，西/内完成面 4.10→4.1604）；bed.x 3.16→3.2654 = 新墙中线 4.2654 − 床世界 x 向半宽 1.0（bed_180 DIMS depth 2.0，rotation 270 换轴后 x 向跨度 = depth），即床东缘贴新墙线——与 tests/server/master-bedroom-dressing.test.ts:319/:551 的数据驱动派生（bed.x = eastWall.x1 − depth/2）一致，也与 HEAD「床东缘贴旧墙线 4.16」同属墙线口径：HEAD 床东缘沉进旧墙身 60mm，本轮沉进量 60→105mm，rendering 仍呈贴墙；z 7.40 与 rotation 270 未动。床头柜随锚自动到 x[3.8854,4.2654]；scripts/verify/placement/verify-furniture-placement.ts:422 床头柜专项仍写死 maxX ≤ 4.16 / 目标 x[3.78,4.16]（旧墙线），需同步为 4.2654 / [3.8854,4.2654]——该文件不归本组，已在交卷结果登记
+    # 墓碑（2026-12-02 拆改，非单纯删除）：mb.wardrobe_north_west（西段 0.98m，x[0.1804,1.1604]，沿 w_mbath_south 南脸，along 0.49）与
+    # mb.wardrobe_north_east（东段 0.825m，x[1.9504,2.7755]，along 2.1826）同批拆除——业主裁定两段位置排错
+    # （柜子排错地方和方向，应为南北走向、贴主卫东墙），收纳改由 mb.wardrobe_mbath_east（本条，下）承担；
+    # 两段与主卫门 d_mbath 的夹门关系随之作废。北墙两段是拆改（设计变更），故留此墓碑，不静默删除。
+    - { type: master_north_wall_wardrobe_950, id: mb.wardrobe_mbath_east, support: { kind: floor }, wall: w_mbath_east, wall_side: west, rotation: 270, along: 3.5975, wall_clearance: 0.0, width: 1.449, depth: 0.60, cabinetHeight: 2.50, note: "2026-12-04 业主裁定：主卫南墙回退 600mm（恢复量房 z=2.6025），本柜同步缩短并降高——沿墙 z[2.603,4.052]、长 1.449m（北端贴新南墙中线 2.6025+0.5mm、南端贴墙端 4.0525−0.5mm），深 0.60m、高 2.50m（顶抵新补的石膏板平顶 ceiling_master_bedroom_strip 完成面 2.50m，不穿顶——原 2.90m 通顶会穿 2.50m 吊顶）；三扇平开门朝西（配方缩放后叶宽约 0.45m，随柜长缩短）；让出的 600mm 收纳由移动金属挂衣架补（登记于 schedule/procurement.md，不新增 SceneElement 类型）。不压主卫门洞（洞口 x[1.1604,1.9504]，柜 x≥2.05，另一堵墙）；不碰床与床头柜；该段墙西脸无电气/给排水点；剪力墙：落地贴墙放、不穿墙，挂墙固定按剪力墙口径另核。历史：2026-12-02 晚业主裁定本柜替代北墙两段、原长 2.049m/高 2.90m（z[2.003,4.052]），北墙两段按拆改留墓碑（见上）；本轮仅缩短+降高，不恢复北墙两段。" }
     - { type: master_bedside_cabinet_350_north, id: mb.bedside_cabinet_north, support: { kind: floor }, anchor: { source: furniture, id: mb.bed_180, offset: { x: 0.81, z: -1.155 } }, rotation: 0 } # R6 北侧床头柜：380W×350D×500H候选，服务北插座 z=6.95
     - { type: master_bedside_cabinet_350_south, id: mb.bedside_cabinet_south, support: { kind: floor }, anchor: { source: furniture, id: mb.bed_180, offset: { x: 0.81, z: 1.155 } }, rotation: 0 } # R6 南侧床头柜：380W×350D×500H候选，服务南插座/双控；闭帘软包络仅warning/BLOCKED
-    - { type: mb_washbasin_cabinet, id: mb.washbasin_cabinet, support: { kind: floor }, wall: w_mbath_south, wall_side: south, rotation: 0, along: 0.575, wall_clearance: -0.01 } # 2026-09-02 初版（迭代 mb-washbasin-curtain-20260901，假定玻璃通高，待量房终核）：东移 5cm 且收宽 1.10→1.05（世界 x[0.05,1.10]），西让百叶升降缝、东留门套缝，盆/龙头/墙排居中至 x=0.575；2026-09-01 纯洗手柜：取消梳妆膝位，东侧封闭抽屉收纳，贴 w_mbath_south 南脸；待量房确认墙排与抽屉避让
     - { type: faucet }                                           # 随台盆外移（预算 count-only），给水见 plumbing.yaml faucet_mbath_vanity
-    - { type: master_dressing_table, id: mb.dressing_table, support: { kind: floor }, wall: w_west_upper, wall_side: east, rotation: 90, along: 0.50, wall_clearance: 0.14 } # 2026-09-04 R1 候选未冻结：贴窗梳妆位——900W×450D×750H 四腿开放式独立桌贴西侧北段玻璃；AABB x[0.20,0.65] z[5.60,6.50]；rotation=90 局部长边沿世界 z、正面（抽屉/座位侧）朝东，使用者坐东侧面向西玻璃；桌背（西缘 x=0.20）与玻璃幕墙 x=0 留约 0.20m 通风/冷凝缝；西窗帘线 x[1.10,1.35] 在桌东侧，不压帘；北缘避门扇扫掠 z≤5.55
+    - { type: master_dressing_table, id: mb.dressing_table, support: { kind: floor }, wall: w_west_upper, wall_side: east, rotation: 90, along: 0.725, wall_clearance: 0.02 } # 2026-09-04 R1 候选未冻结：贴窗梳妆位——900W×450D×750H 四腿开放式独立桌贴西侧北段玻璃；rotation=90 局部长边沿世界 z、正面（抽屉/座位侧）朝东，使用者坐东侧面向西玻璃；2026-11-30 阶段 2 重标：w_west_upper 起点由 z=5.455 北移至 5.23（墙厚 0.12→0.36、中线 x 0→0.1804），along 保持 0.50 = 距新寝区西北角 0.50m（原设计「北段」关系不变），桌随墙东移：桌背（西缘 x=0.5004）与玻璃完成面 0.3604 仍留 0.14m 通风/冷凝缝；AABB x[0.500,0.950] z[5.28,6.18]（旧 x[0.20,0.65] z[5.51,6.41] 作废）；西窗帘线 x[1.10,1.35] 在桌东侧不压帘；北缘避门扇扫掠（d_mb 已北移至 z[4.24,5.14]，桌北缘 5.28 不再贴扫掠域）
     - { type: dressing_stool, id: mb.dressing_stool, support: { kind: floor }, anchor: { source: furniture, id: mb.dressing_table, offset: { x: -0.005, z: 0 } }, rotation: 90 } # 2026-09-04 R1 候选未冻结：随桌贴窗，收纳态完整收入桌下（AABB x[0.22,0.62] z[5.84,6.26] ⊂ 桌 footprint），使用时向东拉出
-    - { type: master_hot_season_low_dresser, id: mb.low_dresser, support: { kind: floor }, room: master_bedroom, room_dx: 1.05, room_dz: 6.34, rotation: 180 } # 2026-09-08：北移避开西南圆弧玻璃幕；1400W×480D×850H（h<2.07 不挡窗带），抽屉朝北；西端距西帘堆叠侧留余量，南帘堆叠端 site_pending；#98 Tier 3 房间相对——可搬动成品低柜（默认口径，待业主否决）：无跟随件，玻璃幕侧无墙可锚
+    - { type: master_hot_season_low_dresser, id: mb.low_dresser, support: { kind: floor }, room: master_bedroom, room_dx: 1.05, room_dz: 6.6025, rotation: 180 } # 2026-09-08：北移避开西南圆弧玻璃幕；1400W×480D×850H（h<2.07 不挡窗带），抽屉朝北；西端距西帘堆叠侧留余量，南帘堆叠端 site_pending；#98 Tier 3 房间相对——可搬动成品低柜（默认口径，待业主否决）：无跟随件，玻璃幕侧无墙可锚。2026-11-30 阶段 2 重标：房间西北角（墙中线）随西墙 0→0.1804、北墙 2.655→2.6025 移动，room_dx 保持 1.05（柜随房间东移，西缘 x=0.530 离西玻璃完成面 0.3604 留 0.17m）；room_dz 6.55→6.6025 保持世界 z=9.205 不变——设计关系是「贴南窗帘盒底（盒 z[8.70,8.95]）下方 0.015m」，南玻璃中线北移至 9.61 后柜南缘离玻璃 0.165m，仍整件落在南侧窗带内（校验带 z[8.95,9.70]）；AABB x[0.530,1.930] z[8.965,9.445]。2026-12-02 南墙北移 600mm 时 room_dz 6.6025→7.2025；2026-12-04 撤销回退 7.2025→6.6025，保持世界 z=9.205 不变。
     # 2026-11-13 issue #116（业主裁定，supersede DEC-045）：悬浮板位改通顶定制柜。
     # 参数化单点定义——现场调整只改本条参数，不改他处：
     #   width 1.38（沿墙）× depth 0.565 × cabinetHeight 2.80（总高 = 柜身 2.50 + 顶封板 0.30；
@@ -474,153 +531,198 @@ furnishings:
     #   内机出口示意 mb.condensate_pipe 随冷凝链退役已删（链几何是其唯一 mesh 来源，留置会触发
     #   verify:spatial 的 furniture_runtime_missing）；待全带泵改路由另案落仓时再按新路由重建。
     #   待决（现场补）：柜内物品清单 + #105/#116 共用容量表、柜商报价（未定价）、56T2 厂家安装图。
-    - { type: mb_full_height_cabinet, id: mb.full_height_cabinet, support: { kind: floor }, wall: w_mbath_east, wall_side: west, rotation: 270, along: 2.51, width: 1.38, depth: 0.565, cabinetHeight: 2.80, wall_clearance: 0.015, note: "顶封线槽（infer，2026-11-16 用户裁定）：顶封留 25mm 线槽，Ø20 线管于 y=2.7 穿柜，路由不变。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。", blocker: {kind: site_measurement, owner: ["量房"], trigger: "量房数据（过梁高度/顶封实测/墙位）", reverses_if: "量房实测顶封净空不足 25mm 或过梁高度与 y=2.7 线槽冲突时，改走线方式或重定线槽位", rationale: "无量房数据时先选默认方案（infer）：顶封留 25mm 线槽供 Ø20 线管于 y=2.7 穿柜，路由不变；量房后按实测重决。换路方案（x=1.3 南行）作废：x=1.3 在门洞 d_mbath [1.15,1.95] 正上方，需确认过梁高度，不比线槽便宜。"} }
     # mattress/curtain/ceiling count-only entries remain after placed furniture
     - { type: mattress_180 }
     - { type: curtain_set }
     - { type: ceiling_light }
   bedroom_nw:
-    # 房间 x∈[2.60,5.60] z∈[1.10,4.30]，南门 d_bnw @(5.0,4.30) swing x∈[4.55,5.45] z∈[3.40,4.30]
-    - { type: bed_150, id: bnw.bed_150, support: { kind: floor }, room: bedroom_nw, room_dx: 2.00, room_dz: 1.20, rotation: 270 }       # 床头靠东墙，1.5m床改善通道（DEC-2026-08-02-013）；#98 Tier 3 房间相对——可搬动床具（默认口径，待业主否决）：无跟随件，锚墙无收益
-    - { type: wardrobe_180, id: bnw.wardrobe_180, support: { kind: floor }, wall: w_nw_south, wall_side: north, along: 0.90, wall_clearance: -0.06, rotation: 0 }    # B案（2026-08-21 业主拍板）南墙西段通顶柜；x∈[2.6,4.4]避门洞4.55；柜前通道0.65m；推拉门（DEC-2026-08-02-013）；2026-08-26 上方为南墙边吊（底2.50m）：柜体2.40+顶封板0.10抵边吊底；#98 Tier 2 墙锚 w_nw_south：wall_clearance −0.06 = 柜背贴墙线（现模型南缘 z=4.30=墙线），非完成面；量房复核柜背位置时改此一值
-    - { type: desk, id: bnw.desk, support: { kind: floor }, wall: w_mbath_east, wall_side: east, along: 1.00, wall_clearance: 0.015, rotation: 90, width: 1.2, depth: 0.45 }  # B案：窄桌靠西侧采光位；东缘避开 w_mbath_east 实体墙，北移避开书桌椅重叠，西/北墙均玻璃幕不可挂载，电位改地插；#98 Tier 2 墙锚 w_mbath_east（inferred 剪力墙，非玻璃幕；桌西缘离东完成面 0.015m）
-    - { type: chair, id: bnw.chair, support: { kind: floor }, anchor: { source: furniture, id: bnw.desk, offset: { x: 0.45, z: 0.90 } }, rotation: 270 }         # B案书桌椅（桌-床间0.5档，现实可推入桌下）
-    - { type: shelf, id: bnw.shelf, support: { kind: floor }, wall: w_nw_north, wall_side: south, rotation: 0, along: 0.40, wall_clearance: -0.06 }           # DEC-023 西北角置物架（贴北墙+西墙转角，书/杂物开架收纳，上飘窗窗下墙；窗位 inferred，落位待量房复核）
+    # 房间（墙中线多边形）x∈[2.7755,5.8005] z∈[−0.16,4.0525]（2026-11-30 阶段 2 重标：西界 = 主卫东墙中线 2.7755、东界丁字口 = 儿童房东墙北段 5.8005 / 客卫西墙 5.7504、南界 = 儿童房南墙中线 4.0525，旧 x[2.60,5.60] z[1.10,4.30] 作废）；南门 d_bnw @(5.1955,4.0525) 宽 0.98（x 4.706..5.686），铰链在东端、扇向北内开
+    - { type: bed_150, id: bnw.bed_150, support: { kind: floor }, room: bedroom_nw, room_dx: 1.125, room_dz: 2.31, rotation: 90 }       # 2026-12-03 业主澄清：床保持东西向、床头朝西；南→北依次衣柜/床/书桌。中心 (3.9005,2.150)，AABB x[2.9005,4.9005] z[1.40,2.90]；床头贴西墙完成面，床尾距东墙0.785m，柜—床0.51m，床—椅0.45m
+    - { type: wardrobe_180, id: bnw.wardrobe_180, support: { kind: floor }, wall: w_nw_south, wall_side: north, along: 0.90, wall_clearance: -0.06, rotation: 0, width: 1.5 }    # B案（2026-08-21 业主拍板）南墙西段通顶柜；柜前通道0.65m；推拉门（DEC-2026-08-02-013）；2026-08-26 上方为南墙边吊（底2.50m）：柜体2.40+顶封板0.10抵边吊底；#98 Tier 2 墙锚 w_nw_south：wall_clearance −0.06 = 柜背在完成面内侧 60mm（贴墙视觉）；量房复核柜背位置时改此一值。2026-11-30 阶段 2 重标：w_nw_south 起点 x=2.7755、墙长 2.9749、门洞 d_bnw x[4.706,5.686]；along 保持 0.90 = 柜西缘仍贴房间西界。2026-12-03 业主反复比对后定稿：宽度 1.4→1.5m，AABB x[2.7755,4.2755]，东缘距门洞西缘 0.43m；开关/线控器 172mm 双联贴门侧，柜距 158mm / 门距 100mm。
+    - { type: desk, id: bnw.desk, support: { kind: floor }, wall: w_nw_north, wall_side: south, along: 0.775, wall_clearance: 0.015, rotation: 0, width: 1.2, depth: 0.45 }  # 2026-12-03 按业主澄清移北墙窗下西段：中心 (3.550,0.200)，AABB x[2.950,4.150] z[-0.025,0.425]；地插/网口随桌移至 (2.95,0.00)，贴西墙实体墙下引
+    - { type: chair, id: bnw.chair, support: { kind: floor }, anchor: { source: furniture, id: bnw.desk, offset: { x: 0, z: 0.50 } }, rotation: 180 }         # 2026-12-03 椅在书桌南侧、朝北：中心 (3.550,0.700)，AABB x[3.300,3.800] z[0.45,0.95]；桌—椅净距25mm，椅—床净距0.45m
+    - { type: shelf, id: bnw.shelf, support: { kind: floor }, wall: w_nw_north, wall_side: south, rotation: 0, along: 2.20, wall_clearance: -0.06 }           # 2026-12-03 书架移北墙东段，给西段书桌让位：中心 (4.9755,0.100)，AABB x[4.5755,5.3755] z[-0.10,0.30]；与书桌净距0.425m
     - { type: mattress_150 }
     - { type: curtain_set }
     - { type: ceiling_light }
   bedroom_se:
-    # 房间 x∈[13.40,16.40] z∈[5.55,8.70]（2026-08-27 南玻璃栏板凹进至 z=8.70，南侧 z[8.70,9.80] 为室外凹口）；北门 d_bese swing x∈[13.40,14.30] z∈[5.65,6.55]；凸窗内缘 z=7.60；东北角吊 x[15.80,16.40] z[5.55,5.85] 底 2.50m。
+    # 房间（墙中线多边形）x∈[13.4704,16.4505] z∈[4.207,8.676]（2026-11-30 阶段 2 重标：北墙中线 4.035→4.207、南墙中线 8.47→8.676（厚 0.412 → 北完成面仍 8.47）、东外墙中线 16.33→16.4505（西完成面 16.3305）、西墙中线 13.37→13.4704，旧 x[13.40,16.40] z[5.55,8.70] 作废）；北门 d_bese @(13.4704,4.8725) 宽 0.885，铰链在北端、扇向东内开；凸窗内缘 z=7.60；东北角吊 x[15.80,16.40] z[5.55,5.85] 底 2.50m。
     # 2026-10-05 功能互换 v0（候选未冻结，iteration parent-room-study-swap-20261005）：书房→客房。
     # 移除 desk/chair/study_seasonal_wardrobe_wall 与轻训练三件（bench_adjustable/adjustable_dumbbell_pair/rollable_training_mat）；
     # 移入 bed_150 + mattress_150 + wardrobe_180（原父母房随功能迁入）。
-    # 摆位约束：wardrobe_180 北墙边吊下 x[14.20,16.00] z[5.55,6.15]（2.40m 柜体+0.10m 顶封板抵 2.50m 吊底，与原父母房同一安装条件），rotation=180 柜门朝南、避 d_bese 扫掠（扫掠仅 z[5.65,6.55]，不冲突）；
-    # bed_150 床头靠东外墙（rotation=270，床头在局部 -z → 世界 +x），AABB x[14.35,16.35] z[6.85,8.35]：同时远离电梯井（北）与客厅电视墙（西），床尾半进凸窗带 z[7.60,8.70]（bay_sill 仅占 2.07m 以上高度，床高 <2.07m 不冲突）；
-    # 柜前通道 6.15→6.85 = 0.70m ≥ 0.65m 惯例；床南缘距南玻璃 0.35m。
-    # site_pending：凸窗带可站人性/飘窗台高 2.07m（量房 #20）、东墙 shear inferred 防倾倒锚固、床头双侧电位与床头柜/行李架（二期）。
-    - { type: wardrobe_180, id: bese.wardrobe_180, support: { kind: floor }, anchor: { source: furniture, id: bese.bed_150, offset: { x: -0.10, z: -1.75 } }, rotation: 180 } # 1.8m×0.6m×2.40m 推拉门成品衣柜（北墙边吊下；随功能自原父母房迁入；PKG-150 一期家具池）；AABB x[14.35,16.15] z[5.55,6.15]：西缘 14.35 避 d_bese 门扫掠（x≤14.30）、东缘留 0.25m 完成面余量、柜顶 2.50m 抵边吊底；#98 Tier 2 anchor 相对床——北墙线已随 R01 移至 z=4.82，墙锚需 0.67m 假缝隙，不取
-    - { type: bed_150, id: bese.bed_150, support: { kind: floor }, x: 15.35, z: 7.60, rotation: 270 }     # 床头靠东外墙；AABB x[14.35,16.35] z[6.85,8.35]；成品可搬走（DEC-2026-08-02-013 弹性设计转写对象）；#98 Tier 3 保持绝对——锚链根：bese.wardrobe_180 锚它（1 个跟随件），不编造跟随关系
+    # 摆位约束：wardrobe_180 贴北墙，AABB x[14.431,16.231] z[4.320,4.920]（2026-11-28 精度核对 A3 由锚床改锚北墙 w_be_north，柜背贴北墙线；2026-11-30 阶段 2 重标后的现行值）。**2026-12-03 业主裁定边吊贴北墙**：ceiling_study_ac 整体北移 1.343m 至 z[4.207,4.807]，柜顶 2.50m（柜身 2.40+顶封 0.10）重新抵边吊底 2.50m（板底 2.885−厚 0.385），恢复酒店式入口吊顶关系——2026-11-28 A3「柜顶与吊底抵接关系解除」、边吊「留 z[5.55,6.15] 不动」的记录被本裁定推翻（柜位本身未动，变的是吊顶）。rotation=180 柜门朝南、避 d_bese 扫掠（门洞 z[4.430,5.315]，扫掠 z[5.65,6.55]，与新带 z≤4.807 不冲突）；2026-11-27 床南移 0.12m 后衣柜不跟移（柜↔床间距 0.82→2.335m）；
+    # bed_150 床头靠东外墙（rotation=270，床头在局部 -z → 世界 +x），AABB x[14.33,16.33] z[5.92,7.42]（2026-12-09 业主裁定：整体北移 1.05m）：同时远离电梯井（北）与客厅电视墙（西）。**北移量取 1.05m 而非贴极限的 0.954m**：南墙上飘窗盒（业主口语「沉箱」）自墙中线 z=8.676 向室内挑 1.16m、底面 2.15m，前缘 z=7.516；床南缘须 ≤7.516 才能让人躺下时头顶是完整 2.885m 原顶而非 2.15m 板底，0.954m 是极限，1.05m 留 96mm 余量（贴砖与床实际外径都不吃这条天花板余量）。**不再往北**：北墙衣柜南缘 4.920、空调送风口 (15.1,4.817) 朝南，床北缘 5.92 时柜前通道 1.00m、送风口距床 1.10m；移到 1.20m 柜前只剩 0.85m、1.35m 冷风距 0.80m 直吹且柜前 0.70m 见底。窗前服务带 z[7.42,8.47] = 1.05m（贴砖后约 1.02m），头顶是 2.15m 板但只在站立/拉帘时经过、不在床上方。床尾西侧主通道 x[13.570,14.33] = 0.76m（贴砖后约 0.73m）、净高完整 2.885m，门扇扫掠 x≤14.27/z≤5.23 与床 x≥14.33、北缘 5.92 双保险不碰。
+    # 柜前通道 4.920→5.920 = 1.00m；床三边可下（北侧、南侧、床尾西侧）。2026-11-27「床南缘贴死南墙内面」裁定由本轮北移推翻——积灰死角消除的同时不再需要贴窗，旧「床尾半进凸窗带 z[7.60,8.47]」「床南缘距南墙 0.12m」「M8 是否北移床待业主定」全部作废；「凸窗内缘 7.60」是重标前旧值，现行前缘 7.516（见 openings.yaml bedroom_se_south_bay depth 1.16）。
+    # site_pending：东墙 shear inferred 防倾倒锚固、床头柜/行李架（二期）。**反转条件**：若实床买成外径 1.55×2.08（12-09 备忘口径），贴东墙摆时南缘 7.445 仍脱离板前缘 ✓，但西通道被压到 0.68m（贴砖后 0.65m，单人通行下限）；届时把床再北移 0.05m（柜前仍 0.95m）并同量挪东墙 4 个点位的 along，不绑死床的 SKU。
+    - { type: wardrobe_180, id: bese.wardrobe_180, support: { kind: floor }, wall: w_be_north, wall_side: south, along: 2.445, wall_clearance: -0.06, rotation: 180 } # 1.8m×0.6m×2.40m 推拉门成品衣柜（贴北墙；随功能自原父母房迁入；PKG-150 一期家具池）；2026-11-28 精度核对 A3：由锚床改锚北墙 w_be_north，柜背贴北墙线。2026-11-30 阶段 2 重标：客房北墙中线 z=4.035→4.207（南移 172mm）、墙厚 0.12→0.345、东端 x=16.33→16.4505；along 1.86→2.445 保持「西缘距 d_bese 铰链 0.96m」的原设计净空（铰链随西墙东移 0.1004m，扫掠为东+南向四分圆 r=0.885，西缘 14.431 > 14.345 门限）；AABB x[14.431,16.231] z[4.320,4.920]（旧 x[14.33,16.13] z[4.035,4.635] 作废），柜背在完成面内侧 60mm、柜顶 2.50m 抵新北墙边吊 ceiling_study_ac 底 2.50m（2026-12-03 业主裁定边吊贴北墙后确定；verify-furniture-placement 已改按柜顶≤吊底高度判定，不再一刀切禁入降板区）
+    - { type: bed_150, id: bese.bed_150, support: { kind: floor }, x: 15.33, z: 6.67, rotation: 270 }     # 床头靠东外墙；成品可搬走（DEC-2026-08-02-013 弹性设计转写对象）；#98 Tier 3 保持绝对。2026-11-28 精度核对 A3：衣柜改锚北墙，不再锚本床。2026-11-30 阶段 2 重标：东外墙中线 16.33→16.4505（西完成面 16.3305），床东缘 16.33 仍贴完成面、x 不动。**2026-12-09 业主裁定整体北移 1.05m**：z 7.72→6.67（AABB z[6.97,8.47]→[5.92,7.42]），推翻 2026-11-27「床南缘贴死南墙内面」裁定——目的从消积灰死角改为「睡觉时头顶不压 2.15m 上飘窗盒」，床南缘 7.42 距板前缘 7.516 留 96mm；窗前服务带 1.05m、柜前通道 1.00m、床尾西侧主通道 0.76m，取舍与反转条件见上方段注。东墙床头 4 个点位（sock_guest_bed_l/r、switch_guest_bed、night_guest_head）同轮按新床板缘重排，见 config/electrical.yaml；这些点位按墙 along 声明，床再挪时须同量挪 along，不会自动跟随
     - { type: mattress_150 }
     - { type: curtain_set }
     - { type: ceiling_light }
   study:
-    # 房间 x∈[4.20,7.20] z∈[5.55,9.80]，北门 d_study @(6.6,5.55) swing x∈[6.15,7.05] z∈[5.55,6.45]
+    # 房间（墙中线多边形）x∈[4.2654,7.3129] z∈[5.51,9.61]（2026-11-30 阶段 2 重标：西界 = 主卧|书房墙中线 4.2654、北界 = 新砌书房北墙 w_st_north 中线 5.51、东界薄段 7.263 / 厚段 7.3129、南界 = 南玻璃中线 9.61，旧 x[4.20,7.20] z[5.55,9.80] 作废）；北门 d_study 在新砌墙 w_st_north 上 x[6.160,7.060]（中心 6.6104，z=5.51；旧在自砌隔断墙 w_st_partition x 7.630–8.485 已随该墙改判 demolish 作废）
     # 2026-10-05 功能互换 v0（候选未冻结，iteration parent-room-study-swap-20261005）：父母房→书房。
     # 移除 bed_150/mattress_150/wardrobe_180（随功能迁至 bedroom_se 客房）；书桌椅原位不动；
     # study_seasonal_wardrobe_wall 由客房东墙平移至北墙边吊下 x[4.30,6.00] z[5.55,6.10]（沿用原 wardrobe_180 footprint，安装条件平移成立：2.40m 柜体顶封板抵 2.50m 吊底；避 d_study 扫掠 x≥6.15）。
     # rotation=0 时该 type 柜门在局部 +z（朝南入房）；ac_parent 内机 @(6.50,6.00) h2.85 位于吊顶内、高于柜顶 2.50m，非同高冲突；回风栅在衣柜 x≤6.0 以东避让的关系保持。
     # site_pending：南墙书架/东墙柜体（二期，Q3/Q4）、书房电脑专用回路 ordinary_power_study 改道（B5）、西墙北段吊柜可选。
-    - { type: desk, id: study.desk, support: { kind: floor }, wall: w_st_east, wall_side: west, rotation: 90, along: 2.25, wall_clearance: -0.06 }        # DEC-018 西墙南端书桌（原位保留；桌后插座/网口原位有效）；2026-10-26 DEC-2026-10-26-R02：墙垛建模后书桌与墙垛碰撞（重叠 x[4.20,4.63]×z[8.60,8.71]），业主裁定书桌椅东移至东墙中南段（书桌 (6.90,7.80)，避窗帘盒 z≥8.70 与墙垛），插座/网口随桌东移
+    - { type: desk, id: study.desk, support: { kind: floor }, wall: w_st_east, wall_side: west, rotation: 90, along: 1.71, wall_clearance: -0.06 }        # DEC-018 西墙南端书桌（原位保留；桌后插座/网口原位有效）；2026-10-26 DEC-2026-10-26-R02：墙垛建模后书桌与墙垛碰撞，业主裁定书桌椅东移至东墙中南段（避窗帘盒与墙垛），插座/网口随桌东移。2026-11-30 阶段 2 重标：w_st_east 由 z[5.455,9.80] 全长 4.345m 拆为薄段 z[5.51,8.215]（2.705m）+ 厚段 w_st_east_thick z[8.215,9.61]（0.325m，参照实测），along 合法域 [0.6,2.105]；along 2.25→1.71：保持「桌南缘距南侧构造 0.395m」的原设计净空（旧桌南缘 8.305 距窗帘盒 8.70 为 0.395m；新对标厚段起点 8.215，桌南缘 7.82）；桌中心 z=7.22 仍在中南段；AABB x[6.611,7.211] z[6.62,7.82]，椅随桌（中心 x=6.311、z=7.22）
     - { type: chair, id: study.chair, support: { kind: floor }, anchor: { source: furniture, id: study.desk, offset: { x: -0.60, z: 0 } }, rotation: 90 }       # DEC-018 书桌椅（原位保留）；2026-10-26 DEC-2026-10-26-R02：随书桌东移至 (6.30,7.80)，椅在桌西侧、朝东（rotation 90）
-    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_wall, support: { kind: floor }, wall: w_st_north, wall_side: south, rotation: 0, along: 0.90, wall_clearance: -0.06, width: 1.80, depth: 0.55 } # 2026-10-05 由客房东墙平移，2026-10-27 业主裁定做齐平：北段向西延 0.10 顶西墙（1.70→1.80m），与南延腿西脸齐平在 x=4.20 成 L；AABB x[4.20,6.00] z[5.55,6.10]；rotation=0 柜门朝南；北缘贴北墙边吊、东端避 d_study 扫掠 x≥6.15；防倾倒固定待结构确认
-    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_north, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 0.739, wall_clearance: -0.06, width: 0.322, depth: 0.55 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶北段：腿沿 z=6.45（边吊南缘）拆分，北段 z[6.128,6.45] 长 0.322m、中心 6.289；顶 2.40（与北段同 catalog，留 0.10 灰缝到边吊底 2.50，不变）；与南段高腿在 z=6.45 面接、无重叠；AABB x[4.20,4.75] z[6.128,6.45]；rotation=90 柜门朝东；防倾倒固定待结构确认
-    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_south, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 1.83, wall_clearance: -0.06, width: 1.86, depth: 0.55, cabinetHeight: 2.8 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶南段：z[6.45,8.31] 长 1.86m、中心 7.38；cabinetHeight 2.8（配方实建高 2.40 等比拉高 2.8/2.40，顶贴平顶 2.80，无缝无填缝）；南端贴墙垛北脸 8.31；AABB x[4.20,4.75] z[6.45,8.31]；rotation=90 柜门朝东；防倾倒固定待结构确认
+    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_wall, support: { kind: floor }, wall: w_st_north, wall_side: south, rotation: 0, along: 0.90, wall_clearance: -0.06, width: 1.80, depth: 0.55 } # 2026-10-05 由客房东墙平移，2026-10-27 业主裁定做齐平：北段向西延 0.10 顶西墙（1.70→1.80m），与南延腿西脸齐平成 L；rotation=0 柜门朝南；北缘贴北墙边吊；2026-11-28 精度核对 A2：d_study 已移至自砌隔断墙，本柜不再受门扫掠约束；防倾倒固定待结构确认。2026-11-30 阶段 2 重标：w_st_north 起点由 x=4.16 西移至 4.2654、墙长 2.99→2.9976；along 保持 0.90 = 柜西缘仍贴房间西界（旧 AABB x[4.16,5.96] z[5.455,6.005] → 新 x[4.265,6.065] z[5.51,6.06]），柜背在完成面内侧 60mm；柜顶 2.50m 抵边吊底的关系随边吊重画（B4）复核
+    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_north, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 1.019, wall_clearance: -0.105, width: 0.322, depth: 0.55 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶北段：腿沿边吊南缘拆分（旧边吊 ceiling_corridor 南缘 z=6.355；2026-11-30 重标后新边吊南缘 6.41），北段长 0.322m；顶 2.40（与北段同 catalog，留 0.10 灰缝到边吊底 2.50，不变）；与南段高腿在拆分面接、无重叠；rotation=90 柜门朝东；防倾倒固定待结构确认。2026-11-30 阶段 2 重标：w_mb_east 起点由 z=5.455 北移至 5.23（墙厚 0.12→0.21、中线 x 4.16→4.2654）；along 0.739→1.019 = 柜随北墙整条南移 55mm 后仍贴边吊南缘之下（北段 z[6.088,6.41]，与北墙通顶柜南缘 6.06 保持 28mm 原间距）；wall_clearance −0.06→−0.105：墙厚翻倍后仍保持「柜背在完成面内侧 60mm」原口径（旧 0.12 墙 −0.06 时柜背正落墙中线，与北段柜西脸齐平 x=4.2654 成 L）
+    - { type: study_seasonal_wardrobe_wall, id: study.seasonal_wardrobe_step_south, support: { kind: floor }, wall: w_mb_east, wall_side: east, rotation: 90, along: 2.07, wall_clearance: -0.105, width: 1.78, depth: 0.55, cabinetHeight: 2.909 } # 2026-10-27 DEC-2026-10-27-R02 通顶台阶南段：与北段在边吊南缘拆分面接；cabinetHeight 2.909（配方实建高 2.40 等比拉高 2.909/2.40，顶贴平顶 2.909，无缝无填缝；2026-11-27 业主实测回填：书房板底 2.80→2.909m，cabinetHeight 同步改为 2.909m）；rotation=90 柜门朝东；防倾倒固定待结构确认。2026-11-30 阶段 2 重标：w_mb_east 起点北移 0.225m（5.455→5.23）、墙厚 0.12→0.21；along 1.79→2.07 = 整条随北墙南移 55mm、仍与北段在 6.41 面接（AABB z[6.41,8.19]，旧 z[6.355,8.135]）；旧「南端贴墙垛北脸 8.135」的墙垛（w_pier_*，旧参考图推断，该图 2026-12-06 已退役）参照实测没有、已删，南端改以书房东墙厚段起点 8.215 为界留 25mm；wall_clearance −0.06→−0.105 同北段（保持柜背在完成面内侧 60mm、西脸与北段柜齐平 x=4.2654）
     - { type: curtain_set }
     - { type: ceiling_light }
   living_dining:
-    # 房间 x∈[7.20,13.40] z∈[2.40,9.80]，开放连通走廊，无门 swing（DEC-021）
-    # 西墙电视背景柜墙只依附已存在的实体墙 z=5.55-9.00，不侵入餐厅/门厅过道。
-    - { type: wall_cabinet_tall, id: ld.wall_cabinet_tall, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.045, z: -1.775 } }, rotation: 270 } # 通顶柜 z=5.55-6.90，面朝东侧客厅；浅 PET+局部开放格
+    # 房间（墙中线多边形）x∈[7.263,13.4704] z∈[1.4475,9.68]（2026-11-30 阶段 2 重标：含入户门厅内台阶 z[2.155,2.45] 与门厅东界墙 x=12.8855、客房西墙 x=13.4704、书房东墙折线（薄段 7.263 / 厚段 7.3129）、厨房南墙（推拉门）z=1.4475，旧 x[7.20,13.40] z[2.40,9.80] 作废），开放连通走廊，无门 swing（DEC-021）
+    # 西墙电视背景柜墙只依附已存在的实体墙（书房东墙薄段 w_st_east z 5.51..8.215；南段为厚段 w_st_east_thick），不侵入餐厅/门厅过道。
+    - { type: tv_display_cabinet, id: ld.wall_cabinet_tall, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: -0.045, z: -1.775 } }, rotation: 270, width: 1.35, depth: 0.35 } # 2026-12-04 业主参考图裁定：北段改约1.10m电视墙高柜（下抽屉+上开架），南段保留约0.5m电视柜，形成高低层次；新增 tv_display_cabinet 配方，稳定ID/锚点/旋转/1.35×0.35m footprint不变，2026-12-09 night_corridor（原挂本柜北脸的起夜灯）已删，改客卫门旁带感应夜灯插座，本柜不再承载任何点位挂载。旧 type=wall_cabinet_tall 退场，不再作为2.45–2.60m管线 Chase。
     - { type: tv_wall_low, id: ld.tv_wall_low, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 0.06, z: 0 } }, rotation: 270 }         # 2.1m 深胡桃带细腿落地低柜，面朝东侧客厅；沿 w_st_east +x 最小脱离 slab 约5mm，z/电视轴线保持
-    - { type: tv_65, id: ld.tv_65, support: { kind: wall, bottom: 1.10 }, x: 7.42, z: 8.00, rotation: 270 }               # 65寸电视居中挂墙，面朝东侧沙发；#98 Tier 3 保持绝对——锚链根：ld.wall_cabinet_tall、ld.tv_wall_low、ld.plant_fiddle、ld.sofa_3seat 锚它（4 个跟随件），不编造跟随关系
-    - { type: floor_lamp, id: ld.floor_lamp, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: 1.65 } }, rotation: 0 } # 沙发南臂地插位（sock_living_sofa_r@9.35），anchor 相对沙发 (0,+1.65)
+    - { type: tv_65, id: ld.tv_65, support: { kind: wall, bottom: 1.10 }, x: 7.5855, z: 8.00, rotation: 270 }               # 65寸电视挂墙，面朝东侧沙发；#98 Tier 3 保持绝对——锚链根：ld.wall_cabinet_tall、ld.tv_wall_low、ld.plant_fiddle、ld.sofa_3seat 锚它（4 个跟随件），不编造跟随关系。2026-11-30 阶段 2 重标：书房东墙薄段中线 x 7.15→7.263（厚 0.12→0.225，东完成面 7.21→7.3755），电视随墙东移 0.1655m 保持「机背离完成面 0.085m」原挂装距；z 保持 8.00 不动——西墙北段高柜 AABB z[5.55,6.90] 随之不动，恰好落在客厅北缘边吊 ceiling_living 南缘（5.51）以南、且整体在东段走廊边吊/书房北边吊/薄隔墙 w_st_partition（z=5.51）以外，北移会同时撞边吊与隔墙（penetration 门禁）；视距 3.58m 与全部跟随件相对关系不变
+    - { type: floor_lamp, id: ld.floor_lamp, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0, z: -2.00 } }, rotation: 0 } # 2026-11-28 用户裁定：沙发加宽至 3.2m，落地灯改至北臂北侧，anchor 相对沙发 (0,-2.00)，中心 (11.0,5.70)；距沙发北缘 0.25m、距半高柜南缘 0.20m，不挡通道；供电改由中心地插 sock_living_center 的插排取电（2026-11-28 14:47 业主明示：落地灯是可插拔电器，从地插出来的插排取电，不单独留插座；灯本身非固定件，可挪可省；至中心地插 2.00m，插排线长≥2.5m 覆盖）；灯座 0.30×0.30m，半宽 0.15m；北臂地插 sock_living_sofa_l 已随地插方案落地删除
     - { type: plant_fiddle, id: ld.plant_fiddle, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 0.51, z: 1.18 } }, rotation: 270 } # 琴叶榕：电视柜东移后最小联动东移 30mm，保持南侧玻璃净距与落地摆放
-    - { type: sofa_3seat, id: ld.sofa_3seat, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 3.58, z: -0.30 } }, rotation: 270 } # 面朝西看电视；偏移 (+3.58,-0.30) 为已裁定设计值。R6 裁定 2026-11-14（业主按最佳实践默认批准）：−0.30m 为已裁定设计值，非残留。依据：3.58m 看 65 寸电视，偏 0.30m 不到 5°，可忽略；移回同轴会把沙发南侧通道从 0.70m 压到 0.40m，低于 0.50m 通道规则（校验报 warn）。翻盘条件：量房发现房间比模型深，或业主改要正对电视。基准 ld.tv_65 不迁移
+    - { type: sofa_3seat, id: ld.sofa_3seat, support: { kind: floor }, anchor: { source: furniture, id: ld.tv_65, offset: { x: 3.58, z: -0.43 } }, rotation: 270 } # 面朝西看电视；偏移 (+3.58,−0.43)。R6 裁定 2026-11-14（业主按最佳实践默认批准）：−0.30m 为已裁定设计值，非残留。依据：3.58m 看 65 寸电视，偏 0.30m 不到 5°，可忽略；2026-11-28 沙发加宽至 3.2m 后南侧通道为 0.50m（规则下限，用户已接受），移回同轴会压到 0.20m，低于 0.50m 通道规则（校验报 warn）。翻盘条件：量房发现房间比模型深，或业主改要正对电视。基准 ld.tv_65 不迁移。2026-11-30 阶段 2 重标：客厅南玻璃中线 z 9.80→9.68（北移 120mm），而电视 z 因通顶柜避让 ceiling_living 边吊（南缘 5.51）不能北移，故 offset −0.30→−0.43：三人位整体北移 130mm，南侧通道回到 0.51m ≥ 0.50m 规则下限（旧 0.50m 因房间南界北移会压到 0.38m，verify:rules 报 warn）；轴偏由 4.8° 增至 6.9°，视距 3.58m 不变；落地灯/茶几随锚同移
     - { type: coffee_table, id: ld.coffee_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -1.30, z: 0 } }, rotation: 0 }  # 沙发与电视柜之间，anchor 相对沙发 (-1.30,0)
-    # 门内右手定制半高柜：从门内向客厅延伸，柜高 1.5m；玄关侧封闭，餐厅侧开放，柜顶以上可见餐厅。
-    # footprint x=11.065-11.415、z=3.35-5.35；北缘脱黑块南墙面 z=3.25 净空 0.10m；柜东缘 11.415 距新门洞西缘 11.54 留 0.125m，与旧口径一致（门扇内开进北侧入户花园，柜在墙南侧亦不挡扫掠），东侧主通道 1.725m。
-    - { type: entry_half_height_cabinet, id: ld.entry_half_height_cabinet, support: { kind: floor }, x: 11.24, z: 4.35, rotation: 90 }  # 2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随南墙南移 0.10m、西移 0.26m 避新门洞西缘（东缘距门洞 0.125m）；2026-10-26 DEC-2026-10-26-R01（用户批准）：再南移 0.25m 避黑块南墙（原 4.10 北端压入块体 0.15m，与 DEC 名义足迹口径一致）；#98 Tier 2 核实：保持绝对——邻墙均不满足墙锚沿墙域/贴墙缝隙（w_ent_south_w 与 w_blk_south 沿墙域为空、w_ent_west 沿墙为负），无合适家具宿主，不编造跟随关系
+    # 门内右手双面矮柜 + 通顶长虹玻璃屏风：声明 footprint x[11.1354,11.5854] z[2.65,4.11]；
+    # runtime x[11.1254,11.5954] z[2.635,4.125] y[0,2.50]，屏风顶由 ceiling_entry_foyer 完成面底解算。
+    - type: entry_half_height_cabinet
+      id: ld.entry_half_height_cabinet
+      support: { kind: floor }
+      x: 11.3604
+      z: 3.38
+      rotation: 90
+      width: 1.46
+      depth: 0.45
+      cabinetHeight: 1.05
+      height_confidence: inferred
+      screen_top: { ceiling_zone: ceiling_entry_foyer }
+      note: "2026-12-06 设计定稿：西缘 11.1354 锁死不动，柜深 0.35→0.45 的 0.10m 全部给东侧，东缘 11.4854→11.5854，整柜中心 +0.05m。摆位沿革（自旧备注保留）：保持绝对坐标——邻墙均不满足墙锚沿墙域/贴墙缝隙（w_ent_south_w 与 w_blk_south 沿墙域为空、w_ent_west 沿墙为负），无合适家具宿主，不编造跟随关系；柜长 1.46 的由来：2026-11-30 重标后黑块南完成面 2.57 到待拆薄隔墙 w_part_b（中线 z=4.215、南面 4.155）之间只有 1.585m，2.0m 柜必穿越隔墙中线（penetration 门禁 fail-closed），故缩短到 1.46——南缘脱黑块净空 0.08、运行时北缘 4.125 距隔墙南面 0.030；隔墙按业主 2026-11-27 裁定要打掉，拆后如需恢复 2.0m 只改 width 这一个数（屏风长随柜长）。声明 AABB 由旧 x[11.1354,11.4854] z[2.65,4.11] 改为 x[11.1354,11.5854] z[2.65,4.11]，runtime AABB 由旧 x[11.115,11.508] z[2.635,4.125] y[0,1.50] 改为 x[11.1254,11.5954] z[2.635,4.125] y[0,2.50]。声明东缘 11.5854 距门洞西缘 11.6104 余 0.025m，台面挑檐后运行时余 0.015m。矮柜为暖白双面柜，南北两端胡桃木落地侧板，东脸三门、西脸三抽；柜底灯带插电取自本柜插座 night_living_mid，不新增电气点位或路由。屏风顶不写死，由 screen_top 引用 ceiling_entry_foyer，按所属 entry_garden 板高 2.90 减分区厚度 0.40 解为 2.50。西侧抽屉底 0.88 高于餐椅背 0.85，所以有人坐东椅时拉不开。交底要求（设计意图，非现场事实）：屏风高出柜面 1.45m，顶框须与门厅吊顶内基层或楼板固定，抗倾覆不靠矮柜与两端侧板自重；长虹玻璃为单块约 1.40×1.39m，顶轨或立柱须可拆，以便破损后换玻；灯带驱动藏在北端胡桃木侧板内，插头留在 night_living_mid 上，坏了拔下更换、不动线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+      blocker:
+        kind: pending_vendor_drawing
+        owner: ["柜商", "业主", "电工"]
+        trigger: "柜商深化图（屏风顶框与门厅吊顶内基层的固定节点、顶轨或立柱可拆换玻的构造）、现场复尺（门厅吊顶完成面是否为 2.50、待拆隔墙 w_part_b 是否拆除）与插座/灯带接线复核"
+        reverses_if: "若复尺推翻屏风顶分区或柜足迹、柜商做不出顶框固定或可拆换玻、待拆隔墙未拆而需恢复柜长，或东椅坐人时抽屉行程/灯带取电不满足，重定柜深、屏风顶、固定方式或抽屉方向"
+        rationale: "屏风高出柜面 1.45m，抗倾覆不能只靠矮柜与两端侧板自重，须顶部固定；屏风顶、灯带取电与西侧抽屉开启空间需柜商、水电与现场共同复核"
     # 2026-10-16 概念布局更新：餐桌改南北向、日常四座中心 (9.80,3.45)；来客六人时桌椅组仅作临时预演整体南移0.32m并加两端椅，不写入日常家具数量。
     # 冰箱改到客餐厅西侧候选位，正面朝东；机身后到客卫东墙运行时约43mm。厂家净空、后罩/散热、电源与检修条件仍 site_pending。
     # 2026-10-16 水吧V2模型预演：用800×420×850mm独立低柜候选替换落地茶吧机+390mm边柜候选；S1与同一台EM450均上台面，磨豆机未定SKU不建模。此为摆位预演，不含墙控/电源/门扇/检修通过结论。
-    - { type: dining_table, id: ld.dining_table, support: { kind: floor }, room: living_dining, room_dx: 2.60, room_dz: 1.05, rotation: 90 } # #98 Tier 3 房间相对——可搬动成品餐桌（默认口径，待业主否决）：日常可移位，无跟随件，不锚墙/家具
-    - { type: dining_chair, id: ld.dining_chair_nw, support: { kind: floor }, room: living_dining, room_dx: 1.925, room_dz: 0.60, rotation: 90 } # #98 Tier 3 房间相对——可搬动成品餐椅（默认口径，待业主否决）：随餐桌摆放，无跟随件
-    - { type: dining_chair, id: ld.dining_chair_ne, support: { kind: floor }, room: living_dining, room_dx: 3.275, room_dz: 0.60, rotation: 270 } # #98 Tier 3 房间相对——可搬动成品餐椅（默认口径，待业主否决）：随餐桌摆放，无跟随件
-    - { type: dining_chair, id: ld.dining_chair_sw, support: { kind: floor }, room: living_dining, room_dx: 1.925, room_dz: 1.50, rotation: 90 } # #98 Tier 3 房间相对——可搬动成品餐椅（默认口径，待业主否决）：随餐桌摆放，无跟随件
-    - { type: dining_chair, id: ld.dining_chair_se, support: { kind: floor }, room: living_dining, room_dx: 3.275, room_dz: 1.50, rotation: 270 } # #98 Tier 3 房间相对——可搬动成品餐椅（默认口径，待业主否决）：随餐桌摆放，无跟随件
+    # 2026-12-04 早餐吧台功能修订：总深 0.665m = 南侧 0.200m 坐人外伸 + 北侧 0.465m 柜体；
+    # 西侧 1.06m 开放格+0.18m 封闭填板，东端 0.40m 三抽；双凳在西侧，取消柜前脚踏，圆桌六椅不动。
+    - { type: cabinet_base, id: ld.island_cabinet_w, support: { kind: floor }, x: 9.753, z: 1.825, rotation: 180, width: 1.06, depth: 0.465, cabinetHeight: 0.86, height_confidence: inferred, back_access: open, back_open_depth: 0.225, back_shelves: 2, front_style: fixed, note: "导台西侧 1.06m：北侧 0.225m 深开放格+2 层板，完整落在口袋门洞口 x≤10.2855 范围内，供厨房侧取杯盘/调料；南侧固定门板，双凳位于此段前方。", blocker: { kind: pending_vendor_drawing, owner: ["柜商", "业主"], trigger: "柜商深化图与现场复尺", reverses_if: "若 465mm 柜深、225mm 开放格或固定门板与凳椅/门口净空冲突，重定分段和凳位", rationale: "柜体与开放格为设计预演，需确认层板承载、固定门板和厨房侧取物余量" } }
+    - { type: cabinet_base, id: ld.island_cabinet_w_filler, support: { kind: floor }, x: 10.373, z: 1.825, rotation: 180, width: 0.18, depth: 0.465, cabinetHeight: 0.86, height_confidence: inferred, back_access: closed, front_style: fixed, note: "导台西侧开放格与东端三抽之间的 0.18m 封闭填板，南北侧均固定，不承担取物。", blocker: { kind: pending_vendor_drawing, owner: ["柜商", "业主"], trigger: "柜商深化图与现场复尺", reverses_if: "若填板影响台面承托、门口净空或东端抽屉开启，重定宽度", rationale: "填板为设计预演，需确认与开放格/三抽柜的收口和承托关系" } }
+    - { type: cabinet_base, id: ld.island_cabinet_e, support: { kind: floor }, x: 10.663, z: 1.825, rotation: 180, width: 0.40, depth: 0.465, cabinetHeight: 0.86, height_confidence: inferred, back_access: closed, drawer_rows: 3, front_style: drawers, note: "导台东端 0.40m：南侧三抽、北侧封闭；双凳移到西侧后，抽屉前方保留完整开启空间。东墙墙插在柜外可及，电线沿墙侧下引，柜内无需侧板检修口；若柜内线槽需检修，采用顶部可拆板，位置尺寸由柜商深化。不配置锅碗瓢盆收纳。", blocker: { kind: pending_vendor_drawing, owner: ["柜商", "业主"], trigger: "柜商深化图与现场复尺", reverses_if: "若三抽五金、465mm 柜深、抽屉全开行程或顶部检修板与凳椅/走道冲突，重定抽屉层数和柜深", rationale: "三抽柜为设计预演，需确认滑轨行程、承重、南侧开启净空与顶部检修构造" } }
+    - { type: kitchen_countertop_bridge, id: ld.island, support: { kind: furniture, host: [ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_cabinet_e], surface: 0.86 }, x: 10.043, z: 1.925, rotation: 0, length: 1.64, depth: 0.665, countertopThickness: 0.05, note: "2026-12-04 早餐吧台台面：1.64×0.665×0.05m，顶面 0.91m；由三段 0.465m 深柜体承托，南侧形成 0.200m 坐人外伸。北缘 z=1.5925，距闭态口袋门最南门框面 1.5675 为 25mm；南缘 z=2.2575，凳北缘 2.29，外露 32mm。", blocker: { kind: pending_vendor_drawing, owner: ["柜商", "业主"], trigger: "台面厚度与柜体深化冻结", reverses_if: "若 50mm 台面厚度、200mm 外伸或承托跨距不满足厂家/柜商要求，重定厚度与分段", rationale: "台面厚度与外伸为设计预演，需确认板材承载、边型和安装工艺" } }
+    - { type: stool_round, id: ld.island_stool_w, support: { kind: floor }, anchor: { source: furniture, id: ld.island, offset: { x: -0.423, z: 0.535 } }, width: 0.34, depth: 0.34, note: "无背高吧凳，座面 0.66m、带方形脚踏；中心 (9.62,2.46)，位于西侧固定门板前，不挡东端三抽。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "吧凳 SKU 冻结与全尺寸试坐", reverses_if: "若座高、脚踏或座面尺寸与 0.91m 台面/200mm 外伸不匹配，重定凳高和凳位", rationale: "凳为设计预演，需确认坐高、脚踏承载和膝部净空" } }
+    - { type: stool_round, id: ld.island_stool_e, support: { kind: floor }, anchor: { source: furniture, id: ld.island, offset: { x: -0.003, z: 0.535 } }, width: 0.34, depth: 0.34, note: "无背高吧凳，座面 0.66m、带方形脚踏；中心 (10.04,2.46)，位于西侧固定门板前，不挡东端三抽。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "吧凳 SKU 冻结与全尺寸试坐", reverses_if: "若座高、脚踏或座面尺寸与 0.91m 台面/200mm 外伸不匹配，重定凳高和凳位", rationale: "凳为设计预演，需确认坐高、脚踏承载和膝部净空" } }
+    - { type: dining_table_round, id: ld.dining_table, support: { kind: floor }, room: living_dining, room_dx: 2.60, room_dz: 2.39, width: 1.35, depth: 1.35 } # 2026-12-02 圆桌改 Ø1.35m 配 6 椅（抖家图桌约 1.21m 配 6 椅太挤，每人 0.63m；1.35m 每人 0.71m 宽松；日常最多 4 人，聚会坐满 6 人时桌子可往客厅过道挪），中心 (9.86,3.84)，较 1.20m 桌南移 0.08m；岛台南缘 2.26→桌北缘 3.165，留 0.905m 走道（≥0.90m）。6 椅摆位注：60° 等分（对角椅距桌心 0.925m）通不过仓内 AABB 重叠门禁——圆桌按方形包络算，对角椅包络与桌包络重叠（verify-furniture + verify-penetration 各 4 error），实测真几何并不相碰（对角椅最近边离桌缘 0.023m）；改用轴向 2+2+1+1 摆位（南北各两把、东西各一把，椅边离桌缘 0.02–0.13m），门禁全过
+    - { type: dining_chair, id: ld.dining_chair_n1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 1.47, rotation: 0 } # 2026-12-02 圆桌北排西椅，面朝南；距桌心 1.00m（椅边离桌缘 0.13m），距岛台南圆凳约 0.07m
+    - { type: dining_chair, id: ld.dining_chair_n2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 1.47, rotation: 0 } # 2026-12-02 圆桌北排东椅，面朝南；距桌心 1.00m
+    - { type: dining_chair, id: ld.dining_chair_e, support: { kind: floor }, room: living_dining, room_dx: 3.52, room_dz: 2.39, rotation: 270 } # 2026-12-02 圆桌东椅，面朝西；距桌心 0.92m，距玄关半高柜西缘约 0.13m
+    - { type: dining_chair, id: ld.dining_chair_s1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 3.32, rotation: 180 } # 2026-12-02 圆桌南排西椅，面朝北；距桌心 1.00m
+    - { type: dining_chair, id: ld.dining_chair_s2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 3.32, rotation: 180 } # 2026-12-02 圆桌南排东椅，面朝北；距桌心 1.00m
+    - { type: dining_chair, id: ld.dining_chair_w, support: { kind: floor }, room: living_dining, room_dx: 1.68, room_dz: 2.39, rotation: 90 } # 2026-12-02 圆桌西椅，面朝东；距桌心 0.92m
     - { type: curtain_set, count: 2 }
     - { type: ceiling_light, count: 2 }
+    # 2026-12-09 业主裁定：删除客厅隐藏式电动晾衣架（吊顶体 + sock_living_drying）与阳台电动晾衣架（sock_balcony_drying），
+    # 改移动折叠晾衣架。本条为 count-only 条目（无 x/z/room/墙锚/挂载），只喂预算/库存、不进 3D、不占位置；
+    # 预算对应二期控制项 P2-090（¥600–700，移动折叠款口径），具体型号/安装方式由采购与厂家确认。
+    - { type: clothes_drying_rack_folding, count: 1, note: "移动折叠晾衣架，替代原客厅/阳台两台隐藏式电动晾衣架；count-only（无坐标/墙锚/挂载、无稳定 id），不进 3D、不写位置，只喂预算/库存；二期 P2-090（MODEL-P2-090 按 type 关联）。" }
     # 2026-10-16 业主确认的西侧概念位（非施工定位）：中心(7.5025,2.9865)、rotation=270，机门朝东；world footprint x[7.203,7.802] / z[2.567,3.406]。
     # 客卫东墙实体东面 x=7.26（2026-10-23 DEC-2026-10-23-R04：墙线 7.10→7.20，冰箱随墙东移 0.10，后距约43mm 不变）；厂家安装净空/背部防护/检修换机路径未确认。供电见 sock_fridge_living（DEC-2026-10-17-R20 落位，position_status pending 随冰箱厂家净空终核）。
-    - { type: fridge, id: ld.fridge, support: { kind: floor }, wall: w_gbath_east, wall_side: east, along: 0.5865, wall_clearance: 0.0425, rotation: 270 }
+    # 2026-11-30 阶段 2 重标：w_gbath_east 起点由 z=2.40 北移至 1.3575（客卫东墙随客卫合并成一间而向北延伸）、中线 x 7.5→7.4005（厚 0.12→0.215，东完成面 7.5075）；along 0.5865→0.76 = 保持「机北缘距餐厨推拉门清宽矩形（门洞 z=1.4475 ± 墙厚 0.205 → z 至 1.6525）约 48mm」的原净空（旧机北缘 2.567 距旧门洞矩形上缘 2.52 为 47mm；沿位不随新起点平移，否则机北缘 1.5275 会压进洞口矩形 125mm、触发 penetration opening_blocked）；AABB x[7.551,8.151] z[1.701,2.534]
+    - { type: fridge, id: ld.fridge, support: { kind: floor }, wall: w_gbath_east, wall_side: east, along: 0.76, wall_clearance: 0.0425, rotation: 270 }
     # 2026-10-16 水吧V2候选柜：独立低柜800W×420D×850H，中心(7.43,3.87)，rotation=90、正面朝东；AABB x[7.22,7.64]/z[3.47,4.27]。
-    # 以当前850mm名义带复核后收为800mm外宽，给冰箱南缘和墙段端部留几何缓冲；这些不是厂家安装净距。
-    - { type: waterbar_low_cabinet_800_preview, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1725, z: 0.8835 } }, rotation: 90 }
+    # 餐边柜（水吧柜）1.5635m：沿客卫东墙 w_gbath_east 东脸，南缘贴冰箱北缘 z=2.534、
+    # 北缘贴墙端 z=4.0975，中间无缝；咖啡机与饮水机原位不动（仍在插座 sock_waterbar 旁）。
+    - { type: waterbar_low_cabinet_800_preview, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1725, z: 1.1983 } }, rotation: 90, width: 1.5635, depth: 0.42 }
     # 米家即热饮水机S1按业主尺寸312×106×280mm落台，面朝东；顶部y=1.13m。设备脚下台面y=0.85m。
     # 2026-10-17 V6（官方三视图修正，DEC-2026-10-17-R11）：出水腔在106mm窄面，312长轴转为东西向
     # （local +z=东=出水腔，local -z=西=水箱端）；中心西移 x7.50→7.47 使机身x[7.314,7.626]整体落在
     # 台面x[7.22,7.64]内，接水盘前缘与包络东缘平齐不悬挑。z=3.64与rotation=90保持不变。；#98 Tier 2 anchor 相对水吧柜（柜面物；家具 mount 仅支持 robot_bay/vanity 槽位，countertop 槽位无额外语义，沿用 anchor）
-    - { type: mijia_instant_dispenser_s1_preview, id: ld.dispenser_s1, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.04, z: -0.23 } }, rotation: 90 }
+    - { type: mijia_instant_dispenser_s1_preview, id: ld.dispenser_s1, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.04, z: -0.5448 } }, rotation: 90 }
     # 同一台EM450从厨房移至餐厅候选位，按220×285×305mm，面朝东；底面y=0.85m、顶面y=1.155m。未新增第二台。；#98 Tier 2 anchor 相对水吧柜，同上
-    - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: 0.13 } }, rotation: 90 }
+    - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: -0.1848 } }, rotation: 90 }
   kitchen:
-    # 3D 用显式柜体段：北墙玻璃幕只做落地柜+台面；东墙实体墙承载灶台与烟机；冰箱已移至客餐厅候选位。
-    # 北墙 run 拆两段留洗碗机位 x∈[8.50,9.10]（2026-08-23；紧贴水槽柜 x≥9.10 西侧，上下水就近；
-    # sock_kitchen_dishwasher@9.0,0.3 台下，距机位 0.2m）
-    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_north_west, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 0.66, wall_clearance: -0.04, length: 1.28, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03 }
-    # 明确声明的连续台面桥：跨越洗碗机预留 x∈[8.50,9.10]；只是连续台面，不生成柜体。
-    - { type: kitchen_countertop_bridge, id: kitchen.countertop_bridge, support: { kind: furniture, host: [kitchen.cabinet_run_north_west, kitchen.cabinet_run_north_east], surface: 0.86 }, wall: w_kit_north, wall_side: south, rotation: 0, along: 1.60, wall_clearance: -0.04, length: 0.60, depth: 0.60, countertopThickness: 0.03 }
-    # 台面开孔位置由现有 sink@9.50,0.30 与本 run 中心@9.94,0.32 换算为 run-local offset。
-    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_north_east, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 2.74, wall_clearance: -0.04, length: 1.68, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: sink, id: kitchen-sink, offset: [-0.44, -0.02], size: [0.70, 0.40] }] }
-    - { type: dishwasher, id: kitchen.dishwasher, support: { kind: floor }, anchor: { source: furniture, id: kitchen.countertop_bridge, offset: { x: 0, z: -0.02 } }, rotation: 0 }  # 北墙地柜台下（DEC-2026-08-02-013，水槽柜西侧紧邻；⚠️坐标待量房）
-    # 2026-10-14 3D trial, collision-corrected: initial 2.05m run overlapped the open slider stack by 0.09m; final candidate ends nominally at z=2.25 and leaves 60mm to the runtime panel edge (z=2.33).
-    # Cooktop/hood center (10.50,1.50) aligns with the inferred duct z=1.50 (x offset 0.10m).
-    # Cutout local offset inverse-rotated from world cooktop delta (+0.02,+0.175) at rotation=90 => [-0.175,+0.02].
-    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_east, support: { kind: floor }, wall: w_ent_west, wall_side: west, rotation: 90, along: 1.725, wall_clearance: -0.04, length: 1.95, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: cooktop, id: kitchen-cooktop, offset: [-0.175, 0.02], size: [0.45, 0.75] }] }
-    - { type: cabinet_base, count: 5.0 }      # budget/inventory count-only; cabinet module count awaits cabinet shop breakdown. Modeled cabinet run total = north 2.96 + east trial 1.95 = 4.91m; countertop bridge adds 0.60m for 5.51m total worktop.
+    # 3D 用显式柜体段：北墙玻璃幕只做落地柜+台面；东墙实体墙承载烤箱、灶台与烟机；冰箱已移至客餐厅候选位。
+    # 北墙 run 拆两段留洗碗机桥位（2026-12-03 冻结：水槽在西北柜，洗碗机保持桥位、位于水槽以东；
+    # sock_kitchen_dishwasher 为东北柜西侧板固定插座，原装插头穿 Φ50–60mm 侧孔直插；桥位保持不变）
+    # 2026-11-30 阶段 2 重标：w_kit_north 中线 z −0.15→−1.315（北移 1165mm、厚 0.12→0.38）、西端 x 7.5→7.4005；三段 along 不变 = 整条台面随北墙北移并西移 0.0995m，连续台面关系（洗碗机桥跨 x[8.80,9.40]）与各段长度不变；新 AABB：西北段 x[7.401,8.721]、桥 x[8.701,9.301]、东北段 x[9.301,10.981]（东北段东缘贴厨房东墙中线 10.9855，整件在厨房界内）；台面开孔/扫地机缺口随段同移，孔位由 cutouts 局部偏移解算，绝对坐标以解算值为准
+    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_north_west, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 0.66, wall_clearance: -0.04, length: 1.28, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: sink, id: kitchen-sink, offset: [-0.2605, -0.02], size: [0.70, 0.40] }, { kind: robot_dock, id: kitchen-robot-dock-notch, offset: [+0.3595, +0.0835], size: [0.45, 0.45], opening_height_m: 0.75, opening_bottom_m: 0.08, door: { type: hinged, width_m: 0.45, hinge: end_panel, hinge_side: east, bottom_opening_m: [0.40, 0.12], top_m: 0.84, vented: true } }], note: "2026-12-03 业主冻结布局：本柜西段水槽开孔 offset [-0.2605,-0.02]、size [0.70,0.40]，东段机器人基站开孔 offset [+0.3595,+0.0835]、size [0.45,0.45]；两孔间隔 45mm。机器人开孔为柜体地面层真实通深开口，高 0.75m（y 0.08–0.83，inferred：柜体开口外保留 80mm 踢脚，开口内踢脚按基站 footprint 中断；台面底板不动），台面保持 0.86m；门板 0.45m、东端合页、底留口 0.40×0.12m 朝南，门顶 0.84m（inferred：台面下留 20mm 散热缝），门下留口兼通风。基站（410×433×280mm）自南向北进站，门前留 ≥0.45m 空旷区；门板位于基站正面以南，不撞机身。正上方活动层板、不做抽屉，留出换尘袋/清滤网和散热空间。旧 offset [-0.38,+0.20]、西端合页与仅台面开孔的渲染口径作废。" }
+    # 明确声明的连续台面桥：跨越洗碗机预留；只是连续台面，不生成柜体。
+    # 2026-11-30 阶段 2 重标：along 1.60→1.58——北墙整条随墙北移 1.165m、西移 0.0995m 后，东北段 along 2.74→2.72（柜东缘收进厨房东墙中线 10.9855 内），桥随之心居中于两段之间的 0.54m 缺口（中心 8.9805，缺口中心 8.9905），2026-12-03 冻结布局：洗碗机保持桥位不动，水槽已迁西北柜，洗碗机位于水槽以东（旧「水槽柜西侧」关系作废）
+    - { type: kitchen_countertop_bridge, id: kitchen.countertop_bridge, support: { kind: furniture, host: [kitchen.cabinet_run_north_west, kitchen.cabinet_run_north_east], surface: 0.86 }, wall: w_kit_north, wall_side: south, rotation: 0, along: 1.58, wall_clearance: -0.04, length: 0.60, depth: 0.60, countertopThickness: 0.03 }
+    # 2026-12-03 冻结布局：东北柜不再开水槽孔；洗碗机保持桥位，水槽柜在西、洗碗机在东。
+    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_north_east, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 2.72, wall_clearance: -0.04, length: 1.68, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, note: "2026-12-04 厨房零地插：东墙洗碗机墙插经本柜东侧与桥位柜侧保护管引至洗碗机，柜商须预留可拆检修口与设备端服务余量；RO 墙插同区柜侧下引。" }
+    - { type: dishwasher, id: kitchen.dishwasher, support: { kind: floor }, anchor: { source: furniture, id: kitchen.countertop_bridge, offset: { x: 0, z: -0.02 } }, rotation: 0 }  # 2026-12-03 冻结：保持北墙桥位不动，位于西北水槽柜以东；旧「水槽柜西侧紧邻」作废
+    # 2026-12-04 东墙重排：原 1.63m run 内部拆成北端 0.60m 烤箱柜 + 南端 1.03m 灶台柜，总南北跨度不变。
+    # 灶台世界中心保持 (10.6255,0.365)；cutout 与 gas_stove 锚点随新柜中心重算。
+    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_oven, support: { kind: floor }, wall: w_ent_west, wall_side: west, rotation: 90, along: 2.825, wall_clearance: -0.04, length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: oven, id: kitchen-oven, offset: [0, 0], size: [0.56, 0.59], opening_bottom_m: 0.15 }], height_confidence: inferred, note: "2026-12-04 东墙北端烤箱/蒸烤柜：0.60m 宽，贴 w_ent_west 西脸，柜门朝西；开孔与散热按最终 SKU 冻结复核。专用固定插座位于相邻灶台柜西侧板北端，原装插头穿侧孔直插，回路 dedicated_kitchen_oven 一期预埋。" }
+    - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_east, support: { kind: floor }, wall: w_ent_west, wall_side: west, rotation: 90, along: 2.0575, wall_clearance: -0.04, length: 0.935, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: cooktop, id: kitchen-cooktop, offset: [0.0275, 0.02], size: [0.45, 0.75] }] }  # 2026-12-06 烟道包管避让：柜长 1.03→0.935m、along 2.0575——北端仍与烤箱柜相接于 z=-0.075，台面外沿（+20mm）停在 z=0.880、离包管北面 10mm；原 0.955m / along 2.0675 会让北端压进烤箱柜 2cm，并入 feat/reanchor-geometry 时更正  # 2026-12-06 烟道包管避让：柜长 1.03→0.935m、along 2.0575——北端仍与烤箱柜相接于 z=-0.075，台面外沿（+20mm）停在 z=0.880、离包管北面 10mm；原 0.955m / along 2.0675 会让北端压进烤箱柜 2cm，并入 feat/reanchor-geometry 时更正
+    # 2026-12-04 西墙南段改矮柜：总外廓 0.60×0.35×0.86m，不再通顶；台面放微波炉，墙插在台面上方。
+    # kitchen_cabinet_run 台面四边外伸 20mm，故柜身声明 0.56×0.31×0.83 + 0.03 台面。
+    - { type: kitchen_cabinet_run, id: kitchen.west_low_cabinet, support: { kind: floor }, wall: w_vrv_east, wall_side: east, rotation: 270, along: 0.345, wall_clearance: 0.02, length: 0.56, depth: 0.31, cabinetHeight: 0.83, countertopThickness: 0.03, height_confidence: inferred, note: "2026-12-04 业主裁定：西墙通顶电器柜改为矮柜，总外廓 0.60×0.35×0.86m，贴 w_vrv_east 东脸、面朝东，不向西侧厨房外凸。台面放微波炉，墙插位于台面上方可直接插拔。微波炉 SKU 未冻结；若机身深于 350mm 或散热要求更大，须复核柜深/位置并同步电气，不得把插座藏到机背。" }
+    - { type: cabinet_base, count: 3.0 }      # count-only 余量；导台三段 placed cabinet_base 单独 derive，不重复计数
     - { type: cabinet_wall, count: 2.0 }
     - { type: countertop_quartz, count: 5.0 } # DEC-014 同地柜
-    - { type: gas_stove, id: kitchen.gas_stove, support: { kind: inset, host: kitchen.cabinet_run_east, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_east, offset: { x: 0.02, z: 0.225 } }, rotation: 90 }  # 2026-10-14 trial: aligned in z with inferred exhaust anchor; SKU/site pending
-    - { type: range_hood, id: kitchen.range_hood, support: { kind: wall, bottom: 1.35 }, anchor: { source: furniture, id: kitchen.gas_stove, offset: { x: 0, z: 0 } }, rotation: 90 } # 2026-10-14 trial: centered with cooktop; inferred duct unchanged
-    - { type: sink, id: kitchen.sink, support: { kind: inset, host: kitchen.cabinet_run_north_east, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_east, offset: { x: -0.44, z: -0.02 } }, rotation: 0 }         # DEC-2026-08-02-013 北墙水槽
-    # 热水器挂厨房西侧、靠生活阳台玻璃幕墙的 w_vrv_east 实体墙厨房侧，避开阳台门洞和北墙地柜；燃气路由/CO 安全红线待物业/燃气公司确认
-    - { type: water_heater, id: kitchen.water_heater, support: { kind: wall, bottom: 1.07 }, x: 7.30, z: 1.00, rotation: 270 } # #98 Tier 3 外：暂定位 pending-site-data #26（DIMS 同注），非设计绝对；量房/SKU 冻结后终核是否入 Tier 3 或改关系化
-    - { type: ceiling_light }
-    # 2026-10-16 水吧V2净水器机身预演：按业主图示尺寸163W×445D×379Hmm，置于水槽柜组东侧相邻格、避开水槽开孔和东墙柜段，中心(10.05,0.32)，底面y=0.08。
-    # 台面独立净水龙头位置与 RO 给排水仍待 SKU；电源 sock_kitchen_purifier 已随本预演位对齐（DEC-2026-10-17-R20，position_status pending）；机身为图示尺寸代理、SKU及内部格局待核。
-    - { type: mijia_ro_purifier_1400g_under_sink_preview, id: kitchen.ro_purifier, support: { kind: furniture, host: kitchen.cabinet_run_north_east, surface: 0.08 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_east, offset: { x: 0.11, z: 0 } }, rotation: 0 }
+    - { type: gas_stove, id: kitchen.gas_stove, support: { kind: inset, host: kitchen.cabinet_run_east, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_east, offset: { x: 0.02, z: -0.0275 } }, rotation: 90 }  # 2026-12-04 东墙 run 拆分后保持世界中心 (10.6255,0.365)；SKU/site pending
+    - { type: range_hood, id: kitchen.range_hood, support: { kind: wall, bottom: 1.35 }, anchor: { source: furniture_wall, id: kitchen.gas_stove, wall: w_ent_west, wall_side: west, offset: { x: 0, z: 0 } }, rotation: 90, width: 0.896, depth: 0.353, cabinetHeight: 0.573, status: pending, construction_status: pending, not_for_construction: true, blocker: { kind: pending_selection, owner: [业主, 厂家], trigger: "烟机型号冻结并取得出风口平面位置与安装说明书", reverses_if: "换型号只改本件 width/depth/cabinetHeight；底保持 1.35，罩与出风口按 host_top 派生；若出风口不在顶面中心，改点位 offset", rationale: "建模基准 CXW-120-MJ08 为 896×353×573mm；业主尚未定型号，出风口顶面位置未核到" }, note: "2026-12-05 设计值/推断：米家智能平嵌侧吸油烟机 S1（CXW-120-MJ08），底 1.35（灶面约 0.93+0.42，平嵌 S1 建议安装高度未核到、沿用同系列 350–450mm 区间属推断），顶由底 1.35 + cabinetHeight 派生（当前 1.923）；背脸贴东墙完成面、沿墙坐标随灶台。替换旧顶吸 T 形代理。碰撞评估：沿用既有家具口径，不进第一人称碰撞（extractCollisionWalls 只取墙/帘）；但进入 MEP 路线障碍体与穿透家具规则。待机/停机不排风；故障时油污与噪声由厂家/业主处理，拆罩检修，是否拆顶待安装说明书核。" }
+    - { type: flue_shaft, id: kitchen.flue_shaft, support: { kind: floor }, anchor: { source: wall_corner, id: w_ent_west, wall_side: west, second_wall: w_kit_south, second_wall_side: north }, rotation: 0, width: 0.409, depth: 0.37, cabinetHeight: 2.91, collisionRole: structural, status: inferred, construction_status: pending, not_for_construction: true, uncertainty_m: 0.03, blocker: { kind: site_measurement, owner: [量房, 物业, 柜商], trigger: "现场实测公共烟道位置、截面与北面接口中心高", reverses_if: "实测位置/截面/接口高变化时改本件声明；若接口低于 2.60 且物业不允许吊顶以上另开孔，烟管改罩内升到 2.40 后南接，并新增过渡包管板实体与点位排除体；现场实测进气口位置高度、井体外框与图纸读数不符 → 改包管包络并重算", rationale: "烟道外框为抖家图纸读数、未实测；北面接口位置与 φ190 开孔为设计值" }, note: "2026-12-05 图纸读数、未实测（status 仍 inferred，uncertainty_m 0.03）：出处 survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf 第 0 页「原始结构图」厨房东南角烟道图例；量法：图例外框 17.28×15.64 pt，比例按尺寸链 16125 / 15210 / 10695 标定为 23.665 mm/pt，得东西 0.409m、南北 0.370m。贴东墙/南墙完成面，落地实心体 y[0,2.91]，穿厨房吊顶至楼板；包管北面接口中心设计值 x=10.7255/z=0.890/h=2.62、开孔 φ190；烟管穿过包管与井体墙上的洞口进井，并非直接贴井体北面。碰撞评估：collisionRole=structural，家具—墙/吊顶规则跳过；家具—家具与门洞规则仍生效。沿用既有家具口径，不进第一人称碰撞。待机/停机为封闭土建井；故障/堵塞由物业疏通，疏通是否拆顶待井体结构与检修口实测。" }
+    - { type: masonry_wrap, id: kitchen.flue_box, support: { kind: floor }, anchor: { source: masonry_wrap, id: kitchen.flue_shaft, wall: w_ent_west, wall_side: west, second_wall: w_kit_south, second_wall_side: north, opening_wall: w_kit_south, opening_id: kitchen_dining_sliding_door, masonry_thickness: 0.06, finish_thickness: 0.025 }, rotation: 0, width: 0.58, depth: 0.455, cabinetHeight: 2.91, collisionRole: structural, status: design, construction_status: pending, not_for_construction: true, blocker: { kind: site_measurement, owner: [量房, 物业, 柜商], trigger: "实测进气口所在面、中心高度、是否主副烟道，并复核井体外框与南墙/东墙吊顶空腔内梁位", reverses_if: "现场实测进气口位置高度、井体外框与图纸读数不符 → 改包管包络并重算；若采用罩内直连，加宽装饰罩至贴包管须业主裁定", rationale: "业主裁定包砖；井体外框仍为图纸读数。西面 171mm 不砌实心，立砖+轻质填充避免约 600kg 压楼板。已知算量缺口（墙砖带 height=2.5m）：北外露面 0.58×2.5=1.45㎡、西外露面 0.455×2.5=1.1375㎡、被盖住原南墙砖带 0.58×2.5=1.45㎡（净新增 1.1375㎡）；0.171m 只是包管比井体宽出的西侧新增带，不是被盖墙宽；井体外露面历来也未算，本轮不进 masonry takeoff" }, note: "2026-12-05 业主裁定（status: design）：烟道包砖，门洞净宽 2.785 不变，包管西面与 kitchen_dining_sliding_door 东边缘齐平；完成面 0.580×0.455×2.91m。红砖立砌约 60mm 包北/西两面至楼板底，西面 171mm 为立砖+轻质填充，挂网跨缝抹灰再贴砖，每面另加 25mm 面层。碰撞评估：collisionRole=structural，跳过家具—墙/吊顶；家具—家具与门洞规则仍生效，包管包含井体由 contained 豁免。待机/停机为封闭砌体；堵塞由物业疏通，检修方式待实测。" }
+    - { type: duct_cover, id: kitchen.hood_chimney_cover, support: { kind: furniture, host: kitchen.range_hood, surface_from: host_top }, anchor: { source: furniture_wall, id: kitchen.range_hood, wall: w_ent_west, wall_side: west, offset: { x: 0, z: 0 } }, rotation: 90, width: 0.32, depth: 0.28, cabinetHeight: 0.577, ceilingContact: finish, status: pending, construction_status: pending, not_for_construction: true, blocker: { kind: pending_vendor_drawing, owner: [业主, 厂家], trigger: "烟机 SKU 冻结并核装饰罩/加长罩外形尺寸与伸缩行程", reverses_if: "行程不足时加配套加长罩；改尺寸只改本件声明，罩内烟管与吊顶开孔随烟机/接口关系重解", rationale: "装饰罩需联系售后单独购买，外形与行程未核到；当前 0.32×0.28×0.577m 为设计值" }, note: "2026-12-05 设计值/待 SKU 核：居中坐在烟机派生顶面（底 1.35 + 烟机高度，当前 1.923）、背脸贴东墙，顶到吊顶完成面 2.50；宽 0.32、深 0.28。碰撞评估：顶面严格等于吊顶完成面 2.50，不压入吊顶；坐烟机顶由家具对家具豁免，路线障碍检查仍生效；不进第一人称碰撞。待机/停机遮蔽烟管；故障时拆罩检修或按厂家要求拆顶，清洁周期与拆顶必要性待说明书核。" }
+    - { type: sink, id: kitchen.sink, support: { kind: inset, host: kitchen.cabinet_run_north_west, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_west, offset: { x: -0.2605, z: -0.02 } }, rotation: 0, status: pending, construction_status: pending, blocker: { kind: site_measurement, owner: [业主], trigger: "柜体深化图冻结前，在通高 0.89m 台面上做「槽底垫高 3–4cm 洗一次菜」实测：临时垫高水槽底部后按日常方式洗一次菜，记录腰是否仍酸", reverses_if: "实测后仍腰酸，或入住后发现沥水篮/盆中盆等活动件不够用时，单独把水槽柜那一段台面抬到 0.94m（其余台面维持通高 0.89m，几何与相邻柜体收口随之重算）；若实测不腰酸且活动件够用则维持 0.89m", rationale: "业主身高 175cm，在通高 0.89–0.90m 的水槽位洗菜腰酸；2026-12-09 裁定台面维持通高 0.89m、不做高低台（见 decision-gates D4），但腰酸这一具体不适尚未用槽底垫高做对照实测，故水槽对象挂 site_measurement blocker 由业主验真，不预先改全屋几何" }, note: "2026-12-03 冻结：水槽嵌入西北柜，与 cutout 同 offset；2026-12-09 维持通高 0.89m（台面高度/高低台一问已在 D4 关闭），腰酸实测条件挂本件 blocker。" }         # 2026-12-03 冻结：水槽嵌入西北柜，与 cutout 同 offset
+    # 2026-12-05 修正：热水器挂厨房西墙 w_kit_west 东脸；KL7PRO 方向，340mm 宽 × 540mm 高 × 175mm 厚，底 1.07m、顶 1.61m。
+    # 2026-12-09 合并裁定：热水器机身尺寸沿用 B1 已业主认可的 340×540×175（远端该行只沿用未含 B1 的旧基线 540×340，非新裁定），水槽 blocker/台面通高 0.89m 取远端。
+    - { type: water_heater, id: kitchen.water_heater, support: { kind: wall, bottom: 1.07 }, wall: w_kit_west, wall_side: east, along: 0.35, wall_clearance: 0.0, rotation: 90, width: 0.34, depth: 0.175, cabinetHeight: 0.54 } # 旧 540×340 宽高写反已修正；顶 1.07+0.54=1.61m（远端 1.41m 为旧基线值）；旧 w_kit_south 南墙东垛挂位与 0.855m 高代理作废。
+    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 1.0195, wall_clearance: 0.127, note: "2026-12-03 业主冻结布局：基站置于厨房北墙西北柜东端真实通深开口（kitchen.cabinet_run_north_west，cutout offset [+0.3595,+0.0835]、size [0.45,0.45]），面朝南、自南向北进站；along 1.0195、clearance 0.127，解算中心 (8.42,−0.7815)，旧沿位 0.28、中心 (7.6805,−0.685) 与西端缺口作废。柜口高 0.75m、底 0.08m（开口内踢脚中断，基站落地），门顶 0.84m（均 inferred，现场按基站/柜体实物复核）；门前 ≥0.45m 空旷，热水器已迁 w_kit_west 东脸，不挡地面进路。自动上下水已定：进水自水槽下冷水角阀三通、沿北墙踢脚线至基站，基站端独立角阀；排水泵排接水槽三通、共用去立管主管，不得直插洗碗机排水管（两路泵排同时排水会串水反水）；穿西墙接阳台洗衣机供水为备选、不画线。插座 sock_gbath_robot 为西墙 w_kit_west 东脸低位墙插（along=0.90,h=0.35），沿墙/柜侧保护管引至基站，柜商须留可拆检修通道。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；基站 YJCB034S，410×433×280mm / 8.71kg / 进水压力 0.08–0.8MPa）；官方摆放口径前方≥0.45m，柜内安装无手册章节，须官方预约勘测（400-080-0630）终核。自动上下水装置属主机类保修 2 年；已安装通水后不予无理由退货，位置定死前别通水。排水泵排口径依据团体标准与安装师傅自检项，非 JX 手册证实。安装交底：确认基站是否属热源附近、门前通道与柜内散热；位置不动，只确认。门上 0.40×0.12m 底部留口对准基站正面（机器人 95mm 高、364mm 宽），门下留口兼通风；东端合页避开水槽，门板在基站正面以南不撞机身；正上方活动层板、不做抽屉，留换尘袋/清滤网空间。" }
+    - { type: ceiling_light, count: 5 }  # 2026-12-07 业主裁定全屋筒灯评审：厨房 2 块 300×600 扣板灯（light_kitchen_panel_1..2）+ 上飘窗底 3 盏明装可调角射灯（light_kitchen_soffit_1..3）；预算数量由列表 derive
+    # 2026-12-03 冻结：净水器保留世界位 (10.1905,−0.865)，改锚东北柜 offset {x:+0.07,z:0}；东缘 10.272 距泵预留西缘 10.45 约 178mm，避开水槽/机器人/桥/洗碗机。
+    # 台面独立净水龙头随 RO 机身家具锚；sock_kitchen_purifier 为东北柜西侧板固定插座，原装插头直插，不经排插/延长线。RO 给排水路线与 SKU 仍待后续核验。
+    - { type: mijia_ro_purifier_1400g_under_sink_preview, id: kitchen.ro_purifier, support: { kind: furniture, host: kitchen.cabinet_run_north_east, surface: 0.08 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_east, offset: { x: 0.07, z: 0 } }, rotation: 0 }
   master_bath:
-    - { type: toilet, id: mbath.toilet, support: { kind: floor }, x: 2.275, z: 1.50, rotation: 270 }  # 2026-09-08：西移25mm，使马桶东缘与 w_mbath_east 中心线齐平且不跨入实体墙；#98 Tier 3 保持绝对——卫浴器具：位置由给排水点位定（排污口 drain_mbath_toilet 对齐本体 footprint 中心，见 plumbing.yaml），与沉箱立管绑定，不锚墙/家具
+    - { type: toilet, id: mbath.toilet, support: { kind: floor }, x: 2.275, z: 0.45, rotation: 270 }  # 2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45（浴室柜加长顶南墙后马桶-柜净距由 0.70m 回到约 0.40m、中心距约 1.0m）；排污口 drain_mbath_toilet 对齐本体中心，给水/插座随墙锚沿位 0.42→0.72。AABB 约 x[2.05,2.60] z[0.25,0.65]。旧 z=0.15/沿位 0.42 作废。
+    # 2026-12-04 迭代 mbath-vanity-extend-south：删南墙半高柜，浴室柜沿东墙加长到 1.50m、南端顶南墙北完成面；盆偏北避主卫门内开扫掠（业界最佳实践：长单盆柜+连续台面+一组墙排，双盆因站立空间仅 0.96m 不取）。
+    - { type: mb_washbasin_cabinet, id: mb.washbasin_cabinet, support: { kind: floor }, wall: w_mbath_east, wall_side: west, rotation: 270, along: 2.07, wall_clearance: -0.01 } # 柜中心 z=1.80、长 1.50m → AABB x[2.1605,2.6605] z[1.05,2.55]，南端 z=2.55 顶南墙北完成面（中线 2.6025−半墙厚 0.0525）；单盆装配点偏北 0.35m → 盆心 z=1.45、站位 z[1.25,1.65] 避开 d_mbath 内开合页东扫掠 z[1.81,2.60]；柜 x≥2.16 在扫掠 x 上限 1.95 以东。龙头/墙排沿位 1.72，插座沿位随盆重定。尺寸 1.50×0.50 走 FURNITURE_DIMS + 配方（盆不变形，不靠行内 scale）。旧沿位 1.395/长 1.05 作废。
+    - { type: mirror_cabinet_gbath, id: mbath.mirror_cabinet, support: { kind: wall, bottom: 1.10 }, wall: w_mbath_east, wall_side: west, rotation: 270, along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.16 } # 2026-12-04 迭代 mbath-mirror-full-width：业主「镜子做一片过去、更通透」——镜柜沿位 1.72→2.07、宽 1.0→1.5m，镜沿墙 z[1.05,2.55] 覆盖整条加长浴室柜上方、南端抵南墙北完成面，成整片镜面门板（保留镜柜储物）。行内 width 1.5/depth 0.16 经 SceneBuilder 等比缩放本件（客卫 gbath.mirror_cabinet 现行也带行内 width/depth，不再共享默认配方尺寸）；底 1.10m 保持（抬底到 1.16 需新镜柜类型，净空 290mm 待专门切片）；候选尺寸待 SKU 冻结。旧沿位 1.72/宽 1.0/中心 z=1.45 作废。
     - { type: shower_set }
-    - { type: towel_set, id: mbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_west_lower, wall_side: east, rotation: 0, along: 0.13, wall_clearance: 0.04 } # 暂定：来自 vanity/plumbing anchor 的设计位置，待量房确认
-    # vanity/faucet 已外移至套间条带（2026-08-25，见 master_bedroom furnishings）
-    - { type: exhaust_fan, id: mbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 1.00, z: 2.70 }                # DEC-019 湿区中心吊顶，避开内开门扇扫掠区；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主
+    - { type: towel_set, id: mbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_west_ap, wall_side: east, rotation: 90, along: 0.37, wall_clearance: 0.04 } # 暂定：来自 vanity/plumbing anchor 的设计位置，待量房确认；2026-11-27 盲审漂移修复：沿位 0.13→2.17（墙重分后 0.13 落 z=0.19，复位至淋浴旁 z≈2.23）。2026-11-30 阶段 2 重标：主卫西墙由 w_west_lower（z 0.06..2.655，主卧西玻璃南段）改为 w_west_ap（z 2.55..−0.27，中线 x 0→0.1205、厚 0.12→0.238）；宿主墙改挂 w_west_ap，along 2.17→0.37 = 保持「距主卫西南角（南墙北完成面 2.55）0.365m」的原设计距（旧沿位 2.17 距旧墙南端 2.655 为 0.425m，扣除旧墙厚半值即 0.365m），仍在淋浴旁；2026-12-07 配方包络纠偏：rotation=90，AABB x[0.2795,0.3395]、z[1.955,2.405]，背面离完成面0.04m
+    - { type: exhaust_fan, id: mbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 1.00, z: 2.4375 }                # DEC-019 湿区中心吊顶，避开内开门扇扫掠区；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主。2026-11-30 阶段 2 重标：主卫南墙中线 z 2.655→2.6025（北移 52.5mm），风机 AABB 南缘随北移 0.05m（2.64→2.59）保持「距房界 15mm」原净空；x 不变仍在淋浴区（贴砖带 w_mbath_south [0,0.98] = x 0.18..1.16）上方；AABB x[0.85,1.15] z[2.29,2.59]。2026-12-02 设计移墙风机随北移至 z=1.8375（AABB z[1.6875,1.9875]）；2026-12-04 撤销回退，风机随南墙回 z=2.6025 复至 z=2.4375，AABB x[0.85,1.15] z[2.2875,2.5875]，南缘距新南墙中线 2.6025 留 15mm 原净空不变；x 不变
   guest_bath:
-    # 南侧开放洗漱区纳入 guest_bath 语义边界；vanity 以 w_gbath_east_open_vanity 西侧完成面定位
-    # （wall/wall_side/along 机制：along 自墙段北端量到柜中心，柜体在墙段上两端贴死），背面朝东、
-    # 正面朝西，rotation=270，台盆与墙面龙头共用中心线（龙头挂墙不挂柜——宿主判定与口径 A 完成面坐标见 config/plumbing.yaml faucet_gbath_vanity，2026-11-06 issue #98 PR-6；原「台上龙头」表述与 FixtureFactory 墙面龙头建模不符，已更正）。柜体分割数值只在条目 vanity_layout 声明
-    # （3D FixtureFactory.buildVanity、robot_dock 挂位解算、DXF 外框共用同一份；FURNITURE_DIMS 不再存副本）。
-    # DEC-2026-11-05-R5 + 2026-11-06 Codex blocking 修正：柜宽取定案值——可用跨度=南墙南脸至东墙段南端、
-    # 两端贴死 0 容差（原 0.72 柜北端板整个在实体墙内、仓净宽被压到 0.435<官方预留 0.45；量房复核见 pending #76）；
-    # 内部分割=北端机器人仓区（排水穿墙端，仓门/净宽=基站 410+两侧各 25）+ 南端抽屉区（通顶双抽落地，
-    # 毛容约 56L、可用约 40L）。DEC-2026-09-09-R7 柜深 0.40→0.50 全藏基站。
-    # 2026-11-06 口径 A：本墙已在 model-geometry.yaml 声明 line_datum: centerline（墙线=渲染墙盒中心线、
-    # 完成面=线±半墙厚），本柜背沿即该口径的西完成面，结构真值待 pending #76 量房。
-    - { type: vanity, id: gbath.vanity, support: { kind: floor }, wall: w_gbath_east_open_vanity, wall_side: west, rotation: 270, along: 0.405, wall_clearance: 0.0, vanity_layout: { width: 0.69, depth: 0.50, height: 0.75, robot_bay_width: 0.50, robot_bay_clear_width: 0.46, panel_thickness: 0.02 } }
+    # 2026-12-07 定稿：台盆/镜柜挂东墙西脸南段；浴室柜 0.80×0.30m，进深占位待业主定。
+    # 旧南墙位的门东框→东墙完成面净跨仅 0.6126m，0.69m 柜实际侵入东墙约 92mm（已作废，2026-12-07 定稿见 round.yaml）。
+    # 当前挂 w_gbath_east 西脸、rotation=270、along=2.2825：中心 (7.143,3.64)，
+    # 柜体 AABB x[6.993,7.293]/z[3.24,4.04]；含前伸把手后 x≈6.973，距门扫掠东界 6.6804 约 0.293m。
+    # 柜北缘 z=3.24 与马桶南缘 3.05 净距约 0.19m；镜柜宽1.39、along=1.9875、沿墙z[2.65,4.04]，底1.10，高度待业主定。
+    # vanity_layout 的 robot_bay 字段为 schema/几何兼容保留，现按通用储物区描述；机器人已落厨房西北柜东端。
+    - { type: vanity, id: gbath.vanity, support: { kind: floor }, wall: w_gbath_east, wall_side: west, rotation: 270, along: 2.2825, wall_clearance: 0.0, vanity_layout: { width: 0.80, depth: 0.30, height: 0.75, robot_bay_width: 0.50, robot_bay_clear_width: 0.46, panel_thickness: 0.02 }, note: "2026-12-07 业主裁定加宽到 0.80（业主原话：690 太小）；旧宽 0.69（已作废，2026-12-07 定稿见 round.yaml）。中心 z3.64、沿墙 z[3.24,4.04]；进深仍按 0.30 占位（owner=业主，trigger=柜体出图前；进深定了再改）。2026-12-03 业主裁定移东墙南段；旧南墙位因 0.69m 柜侵入东墙作废（已作废，2026-12-07 定稿见 round.yaml）。现场复尺若东墙净跨、平整度或马桶南缘位置变化，按实测重算 along 并复核柜—马桶/门扫掠净距。" }
     - { type: faucet }
-    - { type: toilet, id: gbath.toilet, support: { kind: floor }, x: 6.75, z: 3.05, rotation: 270 }      # 2026-08-29 修正：靠东墙坐东朝西；真实模型 AABB x[6.525,7.075]、z[2.85,3.25]，完全位于玻璃隔断南侧且不越东墙；南门洞西移后避让 d_gbath 内开扫掠；#98 Tier 3 保持绝对——卫浴器具：给水点 toilet_gbath 服务马桶中心 (6.75,3.05)（见 plumbing.yaml）；排污口（坑距）未定（pending-site-data #31），未与立管/排污点绑定；不锚墙/家具
+    - { type: toilet, id: gbath.toilet, support: { kind: floor }, x: 6.90, z: 2.85, rotation: 270 }      # 2026-12-07 业主最终裁定南移0.02并接受现有净空：中心 (6.90,2.85)，AABB x[6.60,7.20]、z[2.65,3.05]；门开态栈体南缘约2.378，柜北缘3.24，净距约0.272m/0.19m。toilet_gbath 沿位1.4925、sock_gbath_toilet 沿位1.6925，给水与插座仍错开0.20m；排污口/坑距仍未定，不锚墙/家具。
     - { type: shower_set }
-    - { type: exhaust_fan, id: gbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 6.35, z: 2.45 }                # 北侧淋浴区吊顶；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主
-    - { type: mirror_cabinet_gbath, id: gbath.mirror_cabinet, support: { kind: wall, bottom: 1.10 }, wall: w_gbath_east_open_vanity, wall_side: west, rotation: 270, along: 0.405, wall_clearance: 0.0 } # 2026-09-09 DEC-2026-09-09-R2 候选未冻结：镜柜（0.70×0.90×0.14，y[1.10,2.00]）替换台盆内置平镜；顶柜/层板暂不做（业主定"先一"）。挂在 placed 末尾，保持 vanity:0/toilet:1/exhaust_fan:2 的 GLB 节点序号不变。2026-11-06 口径 A（墙线=渲染墙盒中心线，model-geometry 本墙 line_datum 声明）通用完成面规则后：背面由墙线 7.20 移到西完成面 7.14，中心 x 7.13→7.07，消除原贴线姿态穿渲染墙盒 0.06；结构真值待 pending #76 量房
-    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, mount: { furniture_id: gbath.vanity, slot: robot_bay }, rotation: 270 } # 2026-11-05 本 PR（DEC-2026-11-05-R5）：泊位随定案布局北移——机器人仓由柜体中位改为贴北端（排水穿墙端）；2026-11-06 issue #98 PR-3 起坐标不再手写，改挂 gbath.vanity 的 robot_bay 槽位（世界坐标由 resolveFurniturePlacement 从柜体摆位与 vanity_layout 推出，3D/DXF/校验同一解算）。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；官方说明书 J65 载 机器人 YJCC034 + 基站 YJCB034S，参数页 410×433×280mm / 8.71kg / 进水压力 0.08-0.8MPa，与仓库口径一致）。**DEC-2026-11-04-R4 的「格净宽 0.51 居中 + 两侧各 0.05 + 两条 0.075 旁柜」几何已被本 DEC 取代**：现行几何（FixtureFactory buildVanity，参数见 gbath.vanity 的 vanity_layout）= 北端机器人仓区 + 南端抽屉区；仓无底板、通高到盆底、仓门遮 y[0.15,0.75] 铰北侧外开、底缝供机器人（高 0.095m）关门进出；头顶余量兼作台盆排水过管走廊（下水器仓内转 90° 向北穿 w_gbath_south 排内卫沉箱，DEC-2026-09-09-R6），**头顶不得加固定层板**。J65 官方手册证伪 DEC-2026-11-04-R3 的推翻理由：超薄版尘袋/清洁液在基站**前面板**后（J65 p7 步骤 7/8），无顶部开盖机构；官方摆放口径=前方≥0.45m 空旷且无悬崖（2026-11-06 纠正：原「后≥0.3m」系误读图中临空边缘安全距离，非背向退墙要求，背沿贴墙不冲突）。仓门开启态与水平拉出整台基站断管仍待预演（设计目标、未经模型验证）；sock_gbath_robot 迁仓侧面（南侧隔板）后坐标待定，旧坐标 (7.05,4.10) 不得用于下单；柜内安装官方无章节，须云鲸官方预约勘测（400-080-0630 / 自主预约安装流程，请勿自行拆箱）
-    # 2026-10-17 C 方案（DEC-2026-10-17-R20）：电热毛巾架落开放洗漱区西墙东脸，与台盆/镜柜同沿墙
-    # 坐标（along 0.405，对齐台盆轴），
-    # 距马桶 AABB 1.1m、距淋浴玻璃屏 1.7m；镜柜在对岸东墙、机器人泊位在台盆下，不同壁不同高无冲突。
-    # SKU 未选型，0.55×0.10×0.75 为图示代理尺寸；sock_gbath_towel 已同步迁位至同一轴线。
-    # 2026-11-06 口径 A（墙线=渲染墙盒中心线，model-geometry 本墙 line_datum 声明）通用完成面规则后：
-    # 背面由墙线 5.60 移到东完成面 5.66，中心 x 5.65→5.71，消除原贴线姿态穿渲染墙盒 0.06。
-    - { type: heated_towel_rack, id: gbath.heated_towel_rack, support: { kind: wall, bottom: 1.05 }, wall: w_gbath_west_open_vanity, wall_side: east, along: 0.405, wall_clearance: 0.0, rotation: 90 }
+    - { type: exhaust_fan, id: gbath.exhaust_fan, support: { kind: ceiling, face: 2.50, drop: 0.075 }, x: 6.35, z: 2.00 }                # 北侧缩小后的淋浴区吊顶；#98 Tier 3 保持绝对——顶面器具：按吊顶中心定位，无墙锚/家具宿主
+    - { type: mirror_cabinet_gbath, id: gbath.mirror_cabinet, support: { kind: wall, bottom: 1.10 }, wall: w_gbath_east, wall_side: west, rotation: 270, along: 1.9875, wall_clearance: 0.0, width: 1.39, depth: 0.14 } # 2026-12-07 业主裁定「马桶上面铺镜子一片过去，提升空间感」：镜柜加宽到 1.39m，沿墙 z[2.65,4.04]，从浴室柜通铺到马桶上方；行内 width/depth 经 SceneBuilder 等比缩放本件（同 mbath.mirror_cabinet 做法）。底 1.10 沿用旧值；镜子离地高度与到不到顶 owner=业主，trigger=镜柜选型/出图前；进深按旧候选 0.14。旧值 along 2.2975（中心 z3.655、宽 0.66、只盖浴室柜）已作废（2026-12-07 定稿见 round.yaml）；镜柜高度按上述 owner/trigger 解锁，顶柜/层板暂不做（业主定“先一”）。旧南墙位 x[6.7104,7.3704] 作废。
+    # 2026-11-27 业主裁定撤电热毛巾架：客卫有窗通风好，电热架多余；改普通毛巾架。
+    # 2026-12-07 最终位：西墙东脸沿位 1.5925（z=2.95）落干区，避开入户门开启范围与马桶位；
+    # 配方实测包络 AABB x[5.8554,5.9154]、z[2.725,3.175]；背面离西墙东完成面5.8154为0.04m，
+    # 成品门扇全开尖端z3.2975到架南缘3.175留0.1225m（按door_leaf_width=0.8解算，不用洞口宽0.865）；
+    # 毛巾架东缘5.9154到马桶西缘6.675净距0.7596m。
+    # 电热架插座 sock_gbath_towel 已删除，dedicated_bath_heater_gbath 回路改终浴霸。
+    - { type: towel_set, id: gbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_gbath_west, wall_side: east, rotation: 90, along: 1.5925, wall_clearance: 0.04 }
   balcony:
     # 洗烘叠放贴西墙（给水 faucet_balcony_washer / 墙排 drain_balcony_washer / 插座 sock_balcony_washer 均在 w_balc_west z=1.5）
-    - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 0.50, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；与插座/给水偏差 0.35m（显形：插座与水源在墙线 z=1.5、机身中心离墙 0.35m，待量房/水电交底裁定，不静默改线）
+    - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.10, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；2026-12-02 南移0.60m避阳台门90°扫掠与东向0.50m开门包络，机身/门包络均零命中；给水/墙排/插座同量南移，待SKU复核
     - { type: dryer, id: balcony.dryer, support: { kind: furniture, host: balcony.washer, surface: 0.88 }, anchor: { source: furniture, id: balcony.washer, offset: { x: 0, z: 0 } }, rotation: 90 }    # 热泵烘干机专用支架叠放洗衣机上（承重 ≥120kg，budget-pitfalls laundry_stack）
+    # 2026-12-05 迭代 balcony-basin（业主裁定）：东南角小洗手盆贴南墙 w_balc_south 北脸、面朝北（方案 A），不设镜子、不加镜前灯。
+    # 柜体复用 vanity 配方（储物门区+抽屉，与客卫浴室柜同款小一号）：0.45×0.35×0.80，东端顶东隔断 w_vrv_east 西完成面 7.293，
+    # 柜体 AABB x[6.843,7.293] z[0.88,1.23]；台面 0.84、盆沿 0.92 均低于客卫北窗窗台 1.36（柜西缘较窗东缘 6.8805 偏西 37.5mm，全在窗台以下，不挡窗）。
+    # 洗衣机前脸 x=6.5055 至柜西缘净距 0.3375；盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠矩形内，站位是否被挡取决于门合页侧（见 model-geometry 该洞口现行声明）。
+    - { type: vanity, id: balcony.basin, support: { kind: floor }, wall: w_balc_south, wall_side: north, rotation: 180, along: 1.2675, wall_clearance: 0.0, vanity_layout: { width: 0.45, depth: 0.35, height: 0.80, robot_bay_width: 0.23, robot_bay_clear_width: 0.17, panel_thickness: 0.02 }, note: "2026-12-05 业主裁定：生活阳台东南角小洗手盆，背靠客卫北墙、面朝北，不设镜子。柜体 0.45×0.35×0.80 为设计预演值（inferred）：复用 vanity 配方，robot_bay_* 字段按通用储物门区描述（同 gbath.vanity 口径，不放机器人）。东端顶东隔断西完成面 7.293；给水 faucet_balcony_basin / 墙排 drain_balcony_basin 同沿位。防溅背板砖带未登记（随 SKU 定尺寸后补，见 blocker）。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "阳台小盆柜、台盆与龙头 SKU 选型（走 shopping-research）", reverses_if: "SKU 外廓宽深高偏离 0.45×0.35×0.80 时按实测重算 along 与净距；洗衣机前 0.3375 净距影响滚筒开门取放则收窄柜宽（窗东实墙段仅 0.4125，配方盆宽 0.42，柜宽下限约 0.44）；现场复尺南墙北脸或东隔断西脸位置变化时同步", rationale: "柜体尺寸是设计预演不是选型结论：配方盆宽固定 0.42，柜宽取 0.45 留 15mm 边；阳台为未封闭阳台，柜体须选防潮材质，SKU 冻结后复核。盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠带内：门若取南合页（主工作树 12-04 未提交改动），门全开时扇面沿 z=0.675 横在盆前约 0.2m、站位被封死，须门开约 50° 以内或进门后关门；北合页（HEAD 冻结值，扇面沿 z=-0.145）无此问题——合页侧待业主裁定，未裁定前本柜按北合页口径出图" } }
+    - { type: faucet } # count-only：随阳台洗手盆（预算口径同客卫），给水见 plumbing.yaml faucet_balcony_basin
     - { type: ceiling_light }
   entry_garden:
     # 成品矮鞋柜+自立洞洞板，靠花园东侧落地摆放，避开西墙开关/水龙头/插座。
     # 非固定柜体，可整体移开，不改变消防通道。
-    - { type: garden_entry_station, id: garden.entry_station, support: { kind: floor }, x: 15.02, z: 1.35, rotation: 270 } # #98 Tier 3 保持绝对——可移动鞋柜+自立洞洞板，不挂墙（DIMS 同注）；无跟随件
+    - { type: garden_entry_station, id: garden.entry_station, support: { kind: floor }, x: 15.3255, z: 1.35, rotation: 270 } # #98 Tier 3 保持绝对——可移动鞋柜+自立洞洞板，不挂墙（DIMS 同注）；无跟随件。2026-11-30 阶段 2 重标：入户花园东墙（w_ent_east）中线 x 15.25→15.5555（东移 305.5mm，厚仍 0.12、西完成面 15.19→15.4955）；本件随墙东移同量保持「东缘贴东墙完成面内侧 20mm」原关系，x 15.02→15.3255；AABB x[15.136,15.516] z[0.80,1.90]，仍避开西墙开关/水龙头/插座（x≈11.5），不改变消防通道
     - { type: shoe_cabinet } # count-only：花园换鞋站+门内定制半高柜的组合预算
-    - { type: ceiling_light }
+    # 2026-12-04 原入户花园误放筒灯退役，不再声明 ceiling_light 数量；玄关照明由 light_entry_foyer 承担。
   south_balcony: []
 
 constraints:
@@ -643,10 +745,10 @@ constraints:
     - "任何外立面改动需物业/设计院审批"
     - "开敞外廊消防通道必须保持畅通"
   notes:
-    - "套内 94.76㎡（合同净口径）+ 赠送约 28.90㎡（模型 bbox 口径：入户花园 13.35㎡、南向大阳台 13.95㎡、西设备平台 1.60㎡）与预测建面 119.38㎡ **不可直接相加**：94.76 + 28.90 = 123.66 ≠ 119.38，三者分属净口径/毛口径/赠送计入规则三套规则，加法口径的对齐需合同分户图裁定，见 原量房台账 #40（已退场，未决项现由对象 blocker 承载）"
-    - "原顶（结构板底）约 2.8m，室内净高 2.8m，吊顶和柜体设计按 2.8m 净高"
+    - "套内 94.76㎡（合同净口径）+ 赠送约 30.55㎡（模型 bbox 口径：入户花园 14.0362㎡、南向大阳台 13.95㎡、西设备平台 2.564㎡）与预测建面 119.38㎡ **不可直接相加**：94.76 + 30.55 = 125.31 ≠ 119.38，三者分属净口径/毛口径/赠送计入规则三套规则，加法口径的对齐需合同分户图裁定，见 原量房台账 #40（已退场，未决项现由对象 blocker 承载）"
+    - "层高分房间实测（2026-11-27 业主实测）：客厅 2.820 / 餐厅 2.826、厨房 2.910、主卧 2.904、书房 2.909、儿童房 2.905、东南客房 2.885、走廊 2.898、主卫 2.882、客卫板底 2.907、入户花园吊顶 2.674；吊顶和柜体设计按各房间实测净高，不再按统一 2.8m"
     - "核心设计点：入户花园作为玄关过渡区，兼顾消防通道"
-    - "HVAC：仅西设备平台可用，面积约 1.60㎡（模型 bbox 口径；含 r=1.0 西北圆角可用约 1.39㎡），分体机外机难以全部安置，建议中央空调/多联机方案"
+    - "HVAC：仅西设备平台可用，面积约 2.564㎡（2026-11-30 阶段 2 重标 bbox；2026-11-26 量房的 2.7331㎡、旧 1.60㎡ / r=1.0 圆角可用约 1.39㎡ 均作废），分体机外机难以全部安置，建议中央空调/多联机方案"
     - "窗帘为刚需：全屋玻璃幕墙（三层 Low-E 中空，隔热已满足），窗帘主功能为遮光+防眩光+隐私；主卧/次卧/客房/书房/客厅均需窗帘，主卧/客厅/客房/书房预留电动窗帘电源"
     - "预算目标：四池口径 192k（硬装 118k + 暖通 29k + 家具软装 35k + 家电 10k），ceiling 190k，务实档（历史口径；2026-09-12 起一期执行以 schedule/phase-1/control.yaml 的 20 万上限为准）"
 
@@ -660,9 +762,9 @@ circulation:
 design_rationale:
   - "四房两厅两卫，目前两人居住；2026-10-05 功能互换后：东南客房供父母/客人（与主人区隔客餐厅+主走廊、不共墙），西侧中间房为书房"
   - "客餐厅合并，南向采光面大，电视墙方案"
-  - "开放式厨房，增强客餐厅通透感，配大功率侧吸油烟机；厨房与客餐厅之间加三联动长虹玻璃吊轨推拉门（平时全开，爆炒关闭）"
+  - "开放式厨房，增强客餐厅通透感，配大功率侧吸油烟机；厨房与客餐厅之间加四扇联动长虹玻璃吊轨推拉门（平时全开，爆炒关闭）"
   - "厨房布局试案：东墙连续操作柜承载灶台+烟机；冰箱 HR-518WUFIPZ 暂候选在长虹门南侧、入户门西侧 (10.94,3.48)；北墙（水槽+切配，面对玻璃窗），西墙（阳台门+辅助台面）；北墙上下水走地面"
-  - "入户花园作为进出门过渡区：东侧放可移动鞋柜+自立洞洞板；门内右手以 1.5m 定制半高柜衔接客厅，玄关侧随手收纳、餐厅侧餐边收纳，柜顶保留视线"
+  - "入户花园作为进出门过渡区：东侧放可移动鞋柜+自立洞洞板；门内右手以 1.46m 双面矮柜衔接客厅，玄关侧三门随手收纳、餐厅侧三抽餐边收纳，柜上通顶长虹玻璃屏风半透光、不再通透"
   - "主卧带独立卫生间，形成主卧套房；飘窗保留"
   - "主卫（2026-09-01 纯洗手柜版，待量房确认）：隔墙 z=2.86 与外置台盆位置不动；套间条带 1.10×0.50m 柜体仅承担洗手与封闭收纳，取消梳妆膝位和椅子，盆心/龙头/墙排及屏风尽量不动；卫内只留马桶+淋浴，不泡浴缸"
   - "主卧南床头新增 0.85×0.40×0.75m 独立干式梳妆台与 0.42×0.40×0.45m 专用凳；床和北侧衣柜不动，桌面支撑镜与插接镜前灯不挂墙，复用南床头插座"
@@ -672,7 +774,7 @@ design_rationale:
   - "主卧取消电视位，改 USB 充电插座；投影预留 A 方案（床尾一个插座，便携投影）"
   - "不装新风系统；防尘靠密封缝隙+净化器+扫地机器人+减少开放搁板"
   - "全屋玻璃幕墙（三层 Low-E 中空），窗帘主功能为遮光+防眩光+隐私，主卧/客厅/客房/书房预留电动窗帘电源"
-  - "仅西设备平台可用，中央空调/多联机为最优方案"
+  - "中央空调外机放北平台 north_platform；西设备平台仅作参照/历史，不作为现行外机位"
   - "预算目标：四池口径 192k（硬装 118k + 暖通 29k + 家具软装 35k + 家电 10k），ceiling 190k（历史口径；2026-09-12 起一期执行以 schedule/phase-1/control.yaml 的 20 万上限为准）"
 
 pending_verification:
@@ -681,10 +783,10 @@ pending_verification:
   - "玻璃幕墙分格及门窗口位置需设计院图纸确认"
   - "开放式厨房排烟效果需设计师复核"
   - "中央空调外机散热及检修空间需现场复核"
-  - "全屋门洞实际位置与开启方向（电气/家具已按 resolver 中心距口径避让，重点 d_ent/d_gbath/d_mbath，量房终核，见 pending-site-data.md #24）"
+  - "全屋门洞实际位置与开启方向（电气/家具已按 resolver 中心距口径避让，重点 d_ent/d_gbath；d_mbath 已改单扇口袋门，需核轨道/门头/套板节点，量房终核）"
   - "主卧东墙窗洞 w_mb_win 是否真实存在（house.yaml/决策日志无记录，疑 CAD 残留；影响床头位，见 pending-site-data.md #25）。2026-10-12 业主删主卧两盏明装床头壁灯改小米床头灯插电后，本项影响范围缩小为床头柜/插座/窗帘盒，不再影响壁灯挂装"
-  - "燃气热水器最终位置与排烟/燃气路由（暂定阳台电位；阳台为封闭玻璃幕，涉 CO 安全与外立面审批，见 pending-site-data.md #26）"
+  - "燃气热水器最终位置与排烟/燃气路由（2026-12-03 冻结挂厨房西墙 w_kit_west 东脸、along=0.35、底1.07m；燃气/排烟/冷凝水/墙体承载力/物业审批仍待复核，见 pending-site-data.md #26）"
   - "中央空调已于 DEC-2026-10-04-R1 成交 36,000，且业主已确认逐房映射及主卧 56T2 机位中心 x=3.70（成交时值）：客厅 71T2、餐厅 42T2、主卧 56T2、书房/儿童房/东南客房各 28T2；合计 25.3kW（2026-10-05 功能互换后房间功能名，机位与型号不变），20kW 外机连接率约 1.27。待厂家正式配置图确认成交 /P-SS 各机外廓、送回风与配电；/PX-TS 参数表只作参考，不能证明 /P-SS 机身尺寸；另待分房间冷负荷计算书、外机尺寸与平台散热核算、风口加长/复合风管报价、现场梁底和冷凝水深化。2026-11-23 业主裁定门头盒改通长假梁、主卧 56T2 机位中心西移至 (3.45,5.30)，现行机位以此为准。DEC-2026-09-07-055 的 10kW 客厅/21.4kW/7HP 方案为历史记录，不是现行方案。"
   - "南向大阳台区域地面是否与室内通铺/计入地面预算（status not_modeled，模型以幕墙+飘窗带处理）"
-  - "飘窗 sill 分房间终核：卧室系≈2.07/厨房≈2.12/客厅系≈2.57（邻户图+样板间参考，overlay 已按此预改）；重点验证儿童房衣柜是否降高"
-  - "交付标准核实（邻户图纸附清单但勾选状态不可辨，不作依据；以购房合同+交房现场为准）：决定水电原线路利用 vs 全改、888 铲除，影响水电/拆改预算口径"
+  - "飘窗上飘窗底标高/下吊高度按 survey/701_survey_corrected.yaml bay_windows；玻璃根部矮墙按自家原始结构图：卧室/书房/厨房 100×370mm、主卫 100×470mm，客厅暂留 150×150mm 估算；待现场复核后回填，重点验证儿童房衣柜是否降高"
+  - "交付标准核实（以购房合同+交房现场为准；旧依据为邻户图纸所附清单，该图 2026-12-06 退役后不再引用）：决定水电原线路利用 vs 全改、888 铲除，影响水电/拆改预算口径"

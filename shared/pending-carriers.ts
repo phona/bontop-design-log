@@ -18,8 +18,8 @@
  *   ③ 再反向扫 `config/**\/*.yaml`：出现 pending 语义的段必须在表里登记
  *      （消费者或带理由的显式豁免）。新增载体不能靠「没人记得加」静默漏掉。
  *
- * 数据纪律：本模块只读权威 config，不抄任何数值到第二处。梁体条目的邻户读数是指针
- * （`inferred.neighbor_ref` → `config/hvac.yaml` 的 reference_constraints），本模块
+ * 数据纪律：本模块只读权威 config，不抄任何数值到第二处。梁体条目的图纸读数是指针
+ * （`inferred.constraint_ref` → `config/hvac.yaml` 的 reference_constraints），本模块
  * 原样透传指针；HVAC 参考约束的数值只在它自己的段里出现一次。
  */
 
@@ -156,7 +156,7 @@ interface BeamRowSource {
   line: { x1: number; x2: number; z1: number; z2: number };
   structure_status: string;
   not_for_construction: boolean;
-  inferred: { height?: unknown; width?: unknown; basis: string; neighbor_ref?: string };
+  inferred: { height?: unknown; width?: unknown; basis: string; constraint_ref?: string };
   note?: string;
 }
 
@@ -190,7 +190,7 @@ function readBeams(): BeamRowSource[] {
         ...(inferred.height !== undefined ? { height: inferred.height } : {}),
         ...(inferred.width !== undefined ? { width: inferred.width } : {}),
         basis: requireString(inferred.basis, `${file} ${id}.inferred.basis`),
-        ...(typeof inferred.neighbor_ref === 'string' ? { neighbor_ref: inferred.neighbor_ref } : {}),
+        ...(typeof inferred.constraint_ref === 'string' ? { constraint_ref: inferred.constraint_ref } : {}),
       },
       ...(typeof record.note === 'string' ? { note: record.note } : {}),
     };
@@ -214,10 +214,10 @@ function collectBeamRows(): PendingCarrierItem[] {
     const height = formatSpan(beam.inferred.height);
     const width = formatSpan(beam.inferred.width);
     const inferredText = [
-      height ? `梁高 ${height}m（推断）` : '梁高未给区间（见邻户读数指针）',
-      width ? `梁宽 ${width}m（推断）` : '梁宽未给区间（见邻户读数指针）',
+      height ? `梁高 ${height}m（推断）` : '梁高见图纸读数指针',
+      width ? `梁宽 ${width}m（推断）` : '梁宽见图纸读数指针',
     ].join('、');
-    const pointer = beam.inferred.neighbor_ref ? `；邻户读数指针：${beam.inferred.neighbor_ref}` : '';
+    const pointer = beam.inferred.constraint_ref ? `；图纸读数指针：${beam.inferred.constraint_ref}` : '';
     const note = beam.note ? `；${beam.note}` : '';
     return {
       id: `layout:beam:${beam.id}`,
@@ -308,7 +308,7 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
         : undefined,
       constraint.uncertainty_m !== undefined ? `±${constraint.uncertainty_m.toFixed(2)}m` : undefined,
     ].filter((value): value is string => Boolean(value));
-    const evidence = constraint.source ? `来源 ${constraint.source}（邻户参考，非实测）` : '邻户参考，非实测';
+    const evidence = constraint.source ? `来源 ${constraint.source}（图纸读数，未经现场复核）` : '图纸读数，未经现场复核';
     const reason = trimSentence(constraint.reason);
     const survey = trimSentence(constraint.survey_confirmation);
     const risk = trimSentence(constraint.risk);
@@ -322,7 +322,7 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
         owner: ['量房'],
         trigger: `交房量房：复核 ${constraint.id} 的梁位、梁宽、梁底标高`,
         reverses_if:
-          `实测与邻户参考值不符 → 回改 ${file} 的 ${constraint.id} 及引用它的 MEP 路线/注记；` +
+          `实测与图纸读数不符 → 回改 ${file} 的 ${constraint.id} 及引用它的 MEP 路线/注记；` +
           '若现场无梁则删除该约束，不保留参考值',
         rationale:
           `status=${constraint.status}、not_for_construction=${constraint.not_for_construction === true}：` +
@@ -330,8 +330,114 @@ function collectHvacReferenceRows(): PendingCarrierItem[] {
           `${survey ? `；量房动作：${survey}` : ''}` +
           `${risk ? `；风险：${risk}` : ''}`,
       },
-      measure: '梁位/范围、梁宽、梁底标高（邻户参考约束复核）',
+      measure: '梁位/范围、梁宽、梁底标高（图纸读数复核）',
       currentValue: `${values.join('、')}；status=${constraint.status}、not_for_construction=${constraint.not_for_construction === true}`,
+    };
+  });
+}
+
+// ── hvac:developer-reserved-holes：开发商预留空调孔（2026-11-28 B4 入账） ──────
+// 7 处预留孔（照片证据，not_for_construction）不是 SceneElement，不进
+// collectElements；反向扫描把 plans.diagram.developer_reserved_holes 报成未登记
+// 载体段，必须在这里登记并生成行。行状态取孔自己的 status；blocker 按各孔
+// survey_confirmation 的属主（经销商/厂家现场定位）结构化，不抄第二份。
+// H3（hole_kitchen_balcony_door_wall）2026-11-28 业主裁定由 void 恢复为 inferred：
+// 孔确实存在且必须保留，就算改门也得打，不然外机管子进不来。
+
+interface HvacDeveloperHoleSource {
+  id: string;
+  status: string;
+  room?: string;
+  host?: string;
+  position?: { x?: number; z?: number; y?: number };
+  diameter_m?: number;
+  source?: string;
+  uncertainty_m?: number;
+  not_for_construction?: boolean;
+  note?: string;
+  survey_confirmation?: string;
+  serves_route?: string | null;
+}
+
+function readHvacDeveloperHoles(): HvacDeveloperHoleSource[] {
+  const file = 'config/hvac.yaml';
+  const doc = asRecord(readYamlDocument(file), file);
+  const plans = doc.plans;
+  if (!Array.isArray(plans)) throw new Error(`${file} 缺 plans 段`);
+  const holes: HvacDeveloperHoleSource[] = [];
+  for (const plan of plans) {
+    if (!plan || typeof plan !== 'object' || Array.isArray(plan)) continue;
+    const diagram = (plan as Record<string, unknown>).diagram;
+    if (!diagram || typeof diagram !== 'object' || Array.isArray(diagram)) continue;
+    const list = (diagram as Record<string, unknown>).developer_reserved_holes;
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const record = entry as Record<string, unknown>;
+      holes.push({
+        id: requireString(record.id, `${file} developer_reserved_holes 条目`),
+        status: requireString(record.status, `${file} ${String(record.id)}.status`),
+        ...(typeof record.room === 'string' ? { room: record.room } : {}),
+        ...(typeof record.host === 'string' ? { host: record.host } : {}),
+        ...(record.position && typeof record.position === 'object' && !Array.isArray(record.position)
+          ? { position: record.position as { x?: number; z?: number; y?: number } }
+          : {}),
+        ...(typeof record.diameter_m === 'number' ? { diameter_m: record.diameter_m } : {}),
+        ...(typeof record.source === 'string' ? { source: record.source } : {}),
+        ...(typeof record.uncertainty_m === 'number' ? { uncertainty_m: record.uncertainty_m } : {}),
+        ...(record.not_for_construction === true ? { not_for_construction: true } : {}),
+        ...(typeof record.note === 'string' ? { note: record.note } : {}),
+        ...(typeof record.survey_confirmation === 'string' ? { survey_confirmation: record.survey_confirmation } : {}),
+        ...(record.serves_route === null || typeof record.serves_route === 'string'
+          ? { serves_route: record.serves_route as string | null }
+          : {}),
+      });
+    }
+  }
+  return holes;
+}
+
+function collectHvacDeveloperHoleRows(): PendingCarrierItem[] {
+  const file = 'config/hvac.yaml';
+  return readHvacDeveloperHoles().map((hole) => {
+    const pos =
+      hole.position !== undefined &&
+      typeof hole.position.x === 'number' &&
+      typeof hole.position.z === 'number' &&
+      typeof hole.position.y === 'number'
+        ? `位置 (${hole.position.x.toFixed(2)}, ${hole.position.z.toFixed(2)}, ${hole.position.y.toFixed(2)})`
+        : '位置未给坐标（照片推断，待现场定位）';
+    const dia =
+      hole.diameter_m !== undefined
+        ? `孔径约 ${hole.diameter_m.toFixed(2)}m（照片估，未实测）`
+        : '孔径未登记';
+    const unc = hole.uncertainty_m !== undefined ? `±${hole.uncertainty_m.toFixed(2)}m` : undefined;
+    const serves = hole.serves_route
+      ? `对应冷媒路由 ${hole.serves_route}（设计声明，infer）`
+      : '对应管路待现场定位确认';
+    const survey = trimSentence(hole.survey_confirmation);
+    const note = trimSentence(hole.note);
+    return {
+      id: `hvac:hole:${hole.id}`,
+      kind: 'hvac_developer_hole',
+      label: `开发商预留空调孔 ${hole.id}`,
+      status: hole.status,
+      ...(hole.room ? { room: hole.room } : {}),
+      ...(hole.note ? { note: hole.note } : {}),
+      blocker: {
+        kind: 'site_measurement',
+        owner: ['经销商', '厂家'],
+        trigger: '经销商/厂家现场定位时确认本孔对应管路与精确位置',
+        reverses_if:
+          `现场定位确认孔位与管路对应关系后回改 ${file} 的 ${hole.id}（位置/serves_route），` +
+          '不得据此开孔或穿梁',
+        rationale:
+          `status=${hole.status}、not_for_construction=${hole.not_for_construction === true}：` +
+          `开发商预留孔（照片证据），精确位置与对应管路未证实，不得作为开孔或穿梁的施工依据。${note ?? '（无 note）'}` +
+          `${survey ? `；量房动作：${survey}` : ''}`,
+      },
+      measure: `本孔对应管路与精确位置（宿主：${hole.host ?? '未登记'}）`,
+      currentValue: `${pos}；${dia}${unc ? `、${unc}` : ''}；${serves}；status=${hole.status}、not_for_construction=${hole.not_for_construction === true}`,
     };
   });
 }
@@ -496,6 +602,99 @@ function collectPipeBoxPendingRows(): PendingCarrierItem[] {
   return readPipeBoxPendingItems().map((box) => buildPipeBoxPendingRow(box));
 }
 
+/** 多联动门由 collectElements 出行；这里只做源侧覆盖对账，不生成重复行。 */
+function readMultiPanelSlidingDoorPendingIds(): string[] {
+  const file = 'config/model/envelope/openings.yaml';
+  const doc = asRecord(readYamlDocument(file), file);
+  const elements = doc.elements;
+  if (!Array.isArray(elements)) throw new Error(`${file} 缺 elements 段：多联动门载体无法按条目读`);
+  return elements.flatMap((entry) => {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return [];
+    const record = entry as Record<string, unknown>;
+    if (record.type !== 'multi_panel_sliding_door_run' || !hasPendingSemantics(record)) return [];
+    return [requireString(record.id, `${file} 的 pending 多联动门`)];
+  }).sort();
+}
+
+// ── mep:alteration-penetrations：实体拆改孔（2026-12-05 入账） ────────────────
+// 拆改孔不是 SceneElement，3D/DXF 只画 inspection-only 标记；但每个孔都带
+// status/blocker，且开孔许可、套管外径与标高必须现场/厂家/燃气/物业复核，
+// 因此必须进待决视图。平面位置仍由 route_id ∩ wall 唯一派生，本模块只读声明，
+// 不在这里另写一份 x/z。
+
+interface AlterationPenetrationPendingSource {
+  id: string;
+  route_id: string;
+  wall: string;
+  height: number;
+  hole_diameter: number;
+  service: string;
+  label: string;
+  status: string;
+  serves_routes: string[];
+  seal: string;
+  repair: string;
+  note?: string;
+  blocker?: ComponentBlocker;
+}
+
+function readAlterationPenetrations(): AlterationPenetrationPendingSource[] {
+  const file = 'config/mep-hvac-coordination.yaml';
+  const doc = asRecord(readYamlDocument(file), file);
+  const holes = doc.alteration_penetrations;
+  if (!Array.isArray(holes)) throw new Error(`${file} 缺 alteration_penetrations 段：拆改孔载体无法按条目读`);
+  const pending: AlterationPenetrationPendingSource[] = [];
+  for (const entry of holes) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const record = entry as Record<string, unknown>;
+    if (!hasPendingSemantics(record)) continue;
+    const servesRoutes = record.serves_routes;
+    if (!Array.isArray(servesRoutes) || servesRoutes.some((id) => typeof id !== 'string')) {
+      throw new Error(`${file} alteration_penetrations 条目的 serves_routes 必须是字符串数组`);
+    }
+    pending.push({
+      id: requireString(record.id, `${file} alteration_penetrations 条目`),
+      route_id: requireString(record.route_id, `${file} ${String(record.id)}.route_id`),
+      wall: requireString(record.wall, `${file} ${String(record.id)}.wall`),
+      height: requireNumber(record.height, `${file} ${String(record.id)}.height`),
+      hole_diameter: requireNumber(record.hole_diameter, `${file} ${String(record.id)}.hole_diameter`),
+      service: requireString(record.service, `${file} ${String(record.id)}.service`),
+      label: requireString(record.label, `${file} ${String(record.id)}.label`),
+      status: requireString(record.status, `${file} ${String(record.id)}.status`),
+      serves_routes: servesRoutes as string[],
+      seal: requireString(record.seal, `${file} ${String(record.id)}.seal`),
+      repair: requireString(record.repair, `${file} ${String(record.id)}.repair`),
+      ...(typeof record.note === 'string' ? { note: record.note } : {}),
+      ...(record.blocker ? { blocker: record.blocker as ComponentBlocker } : {}),
+    });
+  }
+  return pending;
+}
+
+/** 拆改孔必须原样带对象自己的 blocker；缺声明即拒绝生成“已登记属主”的假行。 */
+export function buildAlterationPenetrationPendingRow(hole: AlterationPenetrationPendingSource): PendingCarrierItem {
+  if (!hole.blocker) {
+    throw new Error(`拆改孔 ${hole.id}（status=${hole.status}）未声明 blocker：待决视图不得合成 fallback blocker`);
+  }
+  return {
+    id: `mep:penetration:${hole.id}`,
+    kind: 'alteration_penetration',
+    label: hole.label,
+    status: hole.status,
+    ...(hole.note ? { note: hole.note } : {}),
+    blocker: hole.blocker,
+    measure: hole.blocker.trigger,
+    currentValue:
+      `宿主墙 ${hole.wall}、孔心高 ${hole.height.toFixed(2)}m、开孔 φ${(hole.hole_diameter * 1000).toFixed(0)}mm、` +
+      `服务 ${hole.service}、路线 ${hole.route_id}、服务路线 ${hole.serves_routes.join('/') || '未登记'}；` +
+      `封堵：${hole.seal}；修补：${hole.repair}；status=${hole.status}`,
+  };
+}
+
+function collectAlterationPenetrationRows(): PendingCarrierItem[] {
+  return readAlterationPenetrations().map(buildAlterationPenetrationPendingRow);
+}
+
 // ── 载体登记表 ──────────────────────────────────────────────────────────────
 
 /**
@@ -527,9 +726,25 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     id: 'hvac:reference-constraints',
     file: 'config/hvac.yaml',
     section: 'plans.diagram.reference_constraints',
-    description: '梁体读数的 hvac 权威副本（邻户参考 + survey_confirmation）：测试/施工前必须现场复核',
+    description: '梁体读数的 hvac 权威副本（图纸读数 + survey_confirmation）：测试/施工前必须现场复核',
     pendingIds: () => readHvacReferenceConstraints().map((c) => `hvac:ref:${c.id}`).sort(),
     rows: collectHvacReferenceRows,
+  },
+  {
+    id: 'hvac:developer-reserved-holes',
+    file: 'config/hvac.yaml',
+    section: 'plans.diagram.developer_reserved_holes',
+    description: '开发商预留空调孔（2026-11-28 B4 入账，7 处照片证据）：精确位置与对应管路待经销商/厂家现场定位确认',
+    pendingIds: () => readHvacDeveloperHoles().map((hole) => `hvac:hole:${hole.id}`).sort(),
+    rows: collectHvacDeveloperHoleRows,
+  },
+  {
+    id: 'furniture:kitchen',
+    file: 'config/house.yaml',
+    section: 'furnishings.kitchen',
+    description: '带 blocker 的厨房烟道井、砌砖包管、烟机与装饰罩：不是 SceneElement，行由本表并入量房/厂家清单',
+    pendingIds: () => readFurniturePendingItems('kitchen').map((item) => `furniture:${item.id}`).sort(),
+    rows: () => collectFurniturePendingRows('kitchen'),
   },
   {
     id: 'furniture:master_bedroom',
@@ -540,12 +755,28 @@ export const PENDING_CARRIERS: readonly PendingCarrier[] = [
     rows: () => collectFurniturePendingRows('master_bedroom'),
   },
   {
+    id: 'furniture:master_bath',
+    file: 'config/house.yaml',
+    section: 'furnishings.master_bath',
+    description: '带 blocker 的主卫家具（2026-11-28 B4 入账：通顶柜随干湿分离放弃移入主卫）：不是 SceneElement，行由本表并入量房清单',
+    pendingIds: () => readFurniturePendingItems('master_bath').map((item) => `furniture:${item.id}`).sort(),
+    rows: () => collectFurniturePendingRows('master_bath'),
+  },
+  {
     id: 'envelope:pipe_box',
     file: 'config/model/envelope/openings.yaml',
     section: 'elements',
-    description: '排水立管包管盒（2026-11-17 入账）：不是 SceneElement，行由本表并入量房清单',
-    pendingIds: () => readPipeBoxPendingItems().map((box) => `pipe_box:${box.id}`).sort(),
+    description: 'openings.yaml 的 pending 构件载体：排水立管包管盒由本表并入量房清单；multi_panel_sliding_door_run 已由 collectElements 以 opening 采集，本载体只对源侧覆盖，不重复出行',
+    pendingIds: () => [...readPipeBoxPendingItems().map((box) => `pipe_box:${box.id}`), ...readMultiPanelSlidingDoorPendingIds()].sort(),
     rows: collectPipeBoxPendingRows,
+  },
+  {
+    id: 'mep:alteration-penetrations',
+    file: 'config/mep-hvac-coordination.yaml',
+    section: 'alteration_penetrations',
+    description: '实体拆改孔（2026-12-05 热水器 5 孔入账）：不是 SceneElement，开孔许可/套管/标高须现场与厂家、燃气、物业复核',
+    pendingIds: () => readAlterationPenetrations().map((hole) => `mep:penetration:${hole.id}`).sort(),
+    rows: collectAlterationPenetrationRows,
   },
 ];
 
@@ -563,6 +794,22 @@ export interface PendingSectionExemption {
 }
 
 export const PENDING_SECTION_EXEMPTIONS: readonly PendingSectionExemption[] = [
+  {
+    file: 'config/house.yaml',
+    section: 'furnishings.living_dining',
+    reason:
+      '早餐吧台柜体、台面与吧凳的 pending 属柜商深化/选型候选，不是现场量房任务；' +
+      'blocker 已逐条住在对象本体，现场复尺通过 survey/701_plan_reference.yaml 与柜商深化图核验；' +
+      '2026-12-06 起 ld.entry_half_height_cabinet（屏风顶待吊顶完成面实测、柜体待柜商深化）也由这条豁免承载、blocker 住在对象本体',
+  },
+  {
+    file: 'config/house.yaml',
+    section: 'furnishings.balcony',
+    reason:
+      '阳台小洗手盆柜（2026-12-05 迭代 balcony-basin）的 pending 属业主/商家选型候选，同早餐吧凳口径，不是现场量房任务；' +
+      'blocker 住在对象本体；现场要核的客卫北墙材质与排污立管位由 config/plumbing.yaml 的 drain_balcony_basin blocker' +
+      '（site_measurement）承载，已由 element:plumbing 载体覆盖',
+  },
   {
     file: 'config/electrical-topology.yaml',
     section: 'circuits',

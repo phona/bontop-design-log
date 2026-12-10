@@ -49,6 +49,29 @@ describe('AnnotationRenderer ceiling object ids', () => {
   });
 });
 
+describe('AnnotationRenderer inspection-only plumbing points', () => {
+  it('does not turn water_supply or pump_reserve into permanent faucet annotations', () => {
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(makeCanvasContext());
+    try {
+      const scene = new THREE.Scene();
+      const viewOnlyRoot = new THREE.Group();
+      viewOnlyRoot.name = 'HOUSE_VIEW_ONLY';
+      scene.add(viewOnlyRoot);
+      const renderer = new AnnotationRenderer(scene, new THREE.PerspectiveCamera(), viewOnlyRoot);
+      (renderer as any).renderPlumbing([
+        { id: 'water_entry', room: 'kitchen', type: 'water_supply', absolute: true, x: 7.65, z: 0.45, height: 0.18 },
+        { id: 'pump_booster_reserve', room: 'kitchen', type: 'pump_reserve', height: 0.18 },
+        { id: 'faucet_kitchen_sink', room: 'kitchen', type: 'faucet', absolute: true, x: 7.8, z: -0.885, height: 0.8 },
+      ]);
+
+      const plumbingLayer = (renderer as any).layerGroups.plumbing as THREE.Group;
+      expect(plumbingLayer.children.map((child) => child.userData.pointId)).toEqual(['faucet_kitchen_sink']);
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+});
+
 // ── 点位解算宽容读取（2026-11-10 issue #98「页面可显示问题并继续预览」）──
 // 修前形态：planOf 解算失败且无声明坐标时 throw → load() 抛 → App.refreshInfrastructure 中断
 // → 页面初始化 / 阶段切换整页失败。疗法①（PR #162）删掉 (0,0) 回落是对的（不许给假坐标），
@@ -162,6 +185,8 @@ describe('AnnotationRenderer 宽容读取：解算失败跳过该点并显形', 
       renderer.setPointWalls(new Map([['w_corridor', {
         segments: [{ x1: 7, z1: 5.5, x2: 9, z2: 5.5 }],
         line_datum: 'centerline',
+        // thickness 随声明携带（2026-11-29 阶段 1）：点位解算按宿主墙声明解完成面距离。
+        thickness: 0.12,
       }]]));
 
       await expect(renderer.load()).resolves.toBeUndefined();
