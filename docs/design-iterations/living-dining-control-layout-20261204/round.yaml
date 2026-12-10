@@ -1,0 +1,160 @@
+schema: design-iteration-round/v1
+iteration_id: living-dining-control-layout-20261204
+index:
+  order: 75
+  topic: electrical
+  review_state: implementation
+  supersedes: none
+  note: 客餐厅三点控制重组：入户墙保留客厅灯+空调双联；客厅双控走廊端移到客卫东门垛与走廊灯并排；餐厅灯+空调线控移到水吧咖啡机北侧双联。厨房点位不动，水吧只保留饮水机与咖啡机。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: living-dining-control-layout-20261204
+  subject: 客餐厅灯光与空调线控点位重组
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-living-dining-control-layout-20261204
+    authority: 2026-12-04 业主会话确认“水吧先饮水机跟咖啡机。出方案吧”并随后回复“go”
+    frozen_at: '2026-12-04'
+    normalized_decisions:
+      - 厨房控制点位本轮不动，由业主另行设计。
+      - 水吧只保留 S1 即热饮水机与 EM450 咖啡机，电器维持当前 house.yaml anchor 解算位置。
+      - 入户墙保留 switch_living_entrance + ac_panel_living，中心距 120mm。
+      - switch_living_corridor 移到客卫东门垛 w_gbath_south_entry 南脸，与 switch_corridor 组成 120mm 中心距双联。
+      - switch_dining + ac_panel_dining 移到 w_gbath_east 东脸咖啡机北侧空档，组成 120mm 中心距双联。
+      - 所有控制点安装高 1.30m；物理并排不等于电气并回路，control topology 保持原成员与目标。
+  priority:
+    - 消除餐厅开关贴墙角、空调线控夹设备、客厅双控两端集中在入口的问题。
+    - 形成入户墙、客卫门垛、水吧墙三个清晰控制站。
+    - 保持厨房、水吧电器、插座和灯位不变。
+  allowed_scope:
+    changes:
+      - 修改 switch_living_corridor、switch_dining、ac_panel_dining 的墙位/沿位/说明。
+      - 为 switch_living_corridor 与 switch_corridor 声明同一 appearance.panel_group。
+      - 修正 sock_waterbar 与 strong-power-waterbar 中过期的电器位置/盒位间距说明。
+      - 更新 strong-light-entry-switch-corridor 的坐标与距离自检说明。
+      - 生成 current-values、render facts、排期渲染与迭代索引。
+  forbidden:
+    changes:
+      - 不修改厨房任何电气点位、家电、柜体或空调范围。
+      - 不移动水吧饮水机、咖啡机、冰箱或 sock_waterbar。
+      - 不改变 control_living_entrance_corridor、control_dining、control_corridor_downlight 的成员或目标。
+      - 不提交、不推送、不碰 master。
+  open_questions:
+    - w_gbath_south_entry 与 w_gbath_east 的墙体结构类型未申报，开盒前需现场确认。
+    - 开关/空调线控器 SKU 确定后复核面板外框、底盒深度与 120mm 中心距。
+    - 水吧电器若再次换位，餐厅双联必须同步复核。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  guest_bath_door:
+    id: d_gbath
+    wall: w_gbath_south_entry
+    center: { x: 6.2479, z: 4.0975 }
+    width: 0.865
+    swing: inward
+    hinge: start
+    east_opening_edge_x: 6.6804
+    east_pier_width_m: 0.7201
+  waterbar_appliances:
+    s1_center_z: 2.771
+    em450_center_z: 3.131
+    sock_waterbar_z: 3.82
+fact_table:
+  confirmed:
+    - switch_living_entrance 与 ac_panel_living 保持 w_cent_south 西脸 along=0.33/0.45，中心距 120mm。
+    - switch_living_corridor 从 w_cent_south 西脸 along=1.10 移到 w_gbath_south_entry 南脸 along=1.08，底盒基点 (6.8304,4.195)，3D/DXF 圈心 (6.8304,4.170)。
+    - switch_corridor 保持 w_gbath_south_entry 南脸 along=1.20，底盒基点 (6.9504,4.195)，3D/DXF 圈心 (6.9504,4.170)；与客厅双控端中心距 120mm。
+    - d_gbath 向客卫内开，面板在门外走廊侧，不受门扇扫掠；东门垛可用宽度 720.1mm。
+    - switch_dining 从 along=2.6925（z=4.05，板边距墙端约 4.5mm）移到 along=2.1125（z=3.47）。
+    - ac_panel_dining 从 along=1.555（z=2.9125，夹在 S1 与咖啡机之间）移到 along=2.2325（z=3.59）。
+    - 餐厅双联总宽约 206mm；南缘距咖啡机实际北缘约 186mm，北缘距 sock_waterbar 板南缘约 144mm，且与插座高差 200mm。
+    - 当前 house.yaml anchor 实际解算 S1 中心 z=2.771、EM450 中心 z=3.131；sock_waterbar z=3.82 位于两机南侧，旧 note 的“两电器中间”口径作废。
+    - 仓库当前没有 ac_panel_kitchen；厨房方案为开门借餐厅冷气+循环扇，本轮不新增厨房内机或线控。
+  inferred:
+    - 120mm 中心距按项目现有开关/线控双联惯例；最终以外框实物和底盒实测为准。
+    - 两面宿主墙均未申报 structure，暂按可开盒实体墙设计，现场需确认非剪力墙或禁止开槽区域。
+  user_decision:
+    - 业主提出客厅主控放到客卫门口右侧。
+    - 业主同意“保留入口主控，把走廊侧双控端搬到客卫东门垛”的方案。
+    - 业主要求餐厅、厨房也重新设计，随后明确厨房另行设计，先做客餐厅。
+    - 业主明确水吧先保留饮水机与咖啡机，并要求出方案；回复“go”授权落配置。
+  site_pending:
+    - 客卫东门垛与水吧墙的墙体结构、洞口/门套完成面实测。
+    - 面板与空调线控器 SKU 外框、底盒深度和安装间距。
+    - 水吧电器最终摆位与插拔朝向。
+objects:
+  - id: switch_living_entrance
+    change: 位置不变；note 补记 2026-12-04 客餐厅三点控制，保持与 ac_panel_living 120mm 中心距。
+  - id: ac_panel_living
+    change: 位置不变；修正旧“板距 0.034m”表述为中心距 120mm、板边间隙约 34mm。
+  - id: switch_living_corridor
+    change: w_cent_south 西脸 along=1.10 → w_gbath_south_entry 南脸 along=1.08；room living_dining → main_corridor；新增 panel_group living_corridor_double。
+  - id: switch_corridor
+    change: 位置不变；新增 panel_group living_corridor_double，与 switch_living_corridor 物理成组、回路独立。
+  - id: switch_dining
+    change: w_gbath_east 东脸 along=2.6925 → 2.1125（z=4.05 → 3.47），与 ac_panel_dining 并排。
+  - id: ac_panel_dining
+    change: w_gbath_east 东脸 along=1.555 → 2.2325（z=2.9125 → 3.59），与 switch_dining 并排。
+  - id: sock_waterbar
+    change: 点位不动；note 按当前电器 anchor 实际位置订正，并记录与餐厅双联的 144mm/200mm 净空关系。
+  - id: strong-power-waterbar
+    change: 路由几何不动；reason 删除旧 ac_panel_dining 沿位/0.91m 间距口径，改记新双联位置与净空。
+  - id: strong-light-entry-switch-corridor
+    change: 路由几何不动；reason 坐标更新为 switch_corridor 当前解算值，距离自检更新为 3.205m。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass_for_scope
+  render_status: pass_gate_clear
+  aesthetic_status: pending_owner_review
+  functional_status: pending_site_verification
+  verification:
+    - { command: npm run verify:electrical, result: "0 errors / 55 warnings" }
+    - { command: npm run verify:spatial, result: "本轮落盘后首次 0 errors / 1 unrelated wall_near_miss warning；并行家具改动后复跑 7 errors，均为 kitchen appliance cabinet / island runtime 问题" }
+    - { command: "npx tsx --test tests/server/electrical-lint.test.ts tests/server/electrical-lint-hardening.test.ts tests/server/resolver-baseline.test.ts tests/server/mep-takeoff.test.ts", result: "首次 87/87 pass；并行 MEP/家具改动后复跑 84/87，3 条失败均为并行范围" }
+    - { command: npm run verify:schedule, result: pass }
+    - { command: npm run verify:current-values, result: "0 errors" }
+    - { command: npm run verify:consistency, result: "0 errors / 8 existing warnings" }
+    - { command: npm run verify:project-render-facts, result: pass }
+    - { command: npm run verify:yaml-hash, result: "0 errors in 129 files" }
+    - { command: npm run gate:visual, result: CLEAR }
+    - { command: npm run verify:all, result: "最终复跑 15/23；并行会话删除 sock_kitchen_counter 后，model-package-links/MEP/schedule 引用悬空，current-values 指纹也因并行输入变化失效；本轮客餐厅专项校验均通过" }
+    - { command: npm run typecheck, result: "被并行未跟踪 tests/server/wall-corner-fills.test.ts 的 4 条 height 类型错误阻塞" }
+    - { command: npm run test:server, result: "本轮相关定向测试曾 87/87；全量在并行改动期间 1968 pass / 100 fail / 23 cancelled，不能作为本轮干净判定" }
+    - { command: npm run export:dxf, result: "失败于并行厨房电器柜锚点 sock_kitchen_appliance_cabinet 及其路线，与本轮客餐厅点位无关" }
+  runtime_evidence:
+    switch_living_corridor: { wall: w_gbath_south_entry, wall_side: south, along: 1.08, bottom_box: { x: 6.8304, z: 4.195 }, render_center: { x: 6.8304, z: 4.17 } }
+    switch_corridor: { wall: w_gbath_south_entry, wall_side: south, along: 1.2, bottom_box: { x: 6.9504, z: 4.195 }, render_center: { x: 6.9504, z: 4.17 } }
+    switch_dining: { wall: w_gbath_east, wall_side: east, along: 2.1125, x: 7.548, z: 3.47, height: 1.3 }
+    ac_panel_dining: { wall: w_gbath_east, wall_side: east, along: 2.2325, x: 7.548, z: 3.59, height: 1.3 }
+    panel_group: { id: living_corridor_double, center_spacing: 0.12, union_width: 0.206 }
+  known_unrelated_failures:
+    - verify-facts 的吊顶面积、吊顶分区 targets 与 MEP 层高基数失败来自并行吊顶/路由改动。
+    - verify-mep 的存量错误来自并行 MEP 路由与机电路由改动。
+    - verify-spatial 在并行家具改动后出现 7 条 kitchen appliance cabinet / island runtime 错误，均不在本轮客餐厅控制点范围。
+    - typecheck 的 4 条错误来自并行未跟踪 tests/server/wall-corner-fills.test.ts。
+    - test:server 全量在并行写入期间出现大量失败/取消，不能归因本轮。
+    - export:dxf 失败于 kitchen.pocket_door_appliance_cabinet 宿主索引，与本轮无关。
+    - 最终 verify:all 期间并行会话删除 sock_kitchen_counter，导致 model-package-links、MEP takeoff 与 schedule 引用悬空；current-values 指纹随后失效。上述均非客餐厅控制点改动。
+    - 最终电气定向测试同样被 topology 中残留的 sock_kitchen_counter 引用阻断；在本轮改动后、并行删除前，电气定向测试曾 87/87 通过。
+  deleted:
+    - 删除 switch_living_corridor 在 w_cent_south 西脸 along=1.10 的旧位置。
+    - 删除 switch_dining 在 w_gbath_east 东脸 along=2.6925 的贴墙角位置。
+    - 删除 ac_panel_dining 在 w_gbath_east 东脸 along=1.555 的电器夹缝位置。
+    - 删除 sock_waterbar/strong-power-waterbar 中“插座位于 S1 与咖啡机中间”的过期描述。
+    - 删除 strong-light-entry-switch-corridor 中 switch_corridor (6.89,4.08) 的旧坐标与 3.26m 距离自检。
+  overturned:
+    - 推翻“把入口侧 switch_living_entrance 直接搬到客卫门口”的初始候选；最终保留入口端、移动走廊端。
+    - 推翻“餐厅开关与空调线控上下叠放”的候选；最终并排双联。
+    - 推翻“厨房开关放东南烟管附近空墙”的候选；业主明确厨房另行设计，本轮不动。
+    - 推翻 sock_waterbar 旧 note 中 S1 z=3.64、咖啡机 z=4.00 的位置口径；以 house.yaml 当前 anchor 解算为准。
+  silent_failure_conditions:
+    - 水吧电器锚点再次移动而餐厅双联不复核，面板可能重新落入设备包络。
+    - 客卫门洞铰链/开向变化而面板不复核，门外点可能进入新的门扇扫掠区。
+    - 面板 SKU 外框宽于 86mm 或底盒加深，120mm 中心距与门套净距需重算。
+    - 将物理双联误接成同一回路，会改变客厅双控与走廊灯独立控制语义。
+    - 宿主墙实际为剪力墙或禁止开槽墙而按填充墙开盒，会产生不可逆施工问题。
+implementation:
+  status: implemented_uncommitted_owner_review_pending
+  commit_or_push: not_authorized
