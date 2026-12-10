@@ -312,6 +312,19 @@
       "recessed": true
     },
     {
+      "id": "light_mbath_door_corridor",
+      "room": "master_bedroom",
+      "type": "downlight",
+      "position": {
+        "x": 1.4,
+        "y": 2.5,
+        "z": 3.5
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
       "id": "light_corridor_2",
       "room": "main_corridor",
       "type": "downlight",

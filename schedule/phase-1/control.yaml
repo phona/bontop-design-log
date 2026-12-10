@@ -1663,9 +1663,9 @@ work_packages:
     # 对象 targets（issue #191）：= MODEL-PKG-120 的 scope 解析结果，唯一来源是链接 scope，
     # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
     # 2026-12-05 飘窗补光：light_kitchen_panel 退役，显式加入主卧 4 盏、主卫 3 盏新灯具；厨房 6 盏按业主裁定取迭代 kitchen-no-main-light（上飘窗底 3 盏可调角射灯 + 吊顶 3 盏筒灯），去重后共 31 个对象 id。
-    # 2026-12-07 全屋筒灯评审：客厅/走廊/餐边柜新增 5 盏、主卧四并二、主卫三并二、厨房吊顶三并二，净增 2，去重后共 33 个对象 id。
+    # 2026-12-07 全屋筒灯评审：客厅/走廊/餐边柜新增 5 盏、主卧四并二、主卫三并二、厨房吊顶三并二，净增 2，去重后共 34 个对象 id（2026-12-10 主卫门前过道补筒灯 light_mbath_door_corridor，33→34）。
     # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope 与本 targets。
-    targets: [light_balcony_dome, light_child_dome, light_corridor_1, light_corridor_2, light_dining_pendant, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_panel_1, light_kitchen_panel_2, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_living_dome, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_master_dome, light_mbath_bay_corner, light_mbath_bay_north, light_parent_dome, light_study_dome, night_guest_bed_side, night_guest_head, night_living_north]
+    targets: [light_balcony_dome, light_child_dome, light_corridor_1, light_corridor_2, light_dining_pendant, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_panel_1, light_kitchen_panel_2, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_living_dome, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_master_dome, light_mbath_bay_corner, light_mbath_bay_north, light_mbath_door_corridor, light_parent_dome, light_study_dome, night_guest_bed_side, night_guest_head, night_living_north]
     acceptance_refs: [check_elec_continuity, check_elec_switch]
     checks:
       - id: SCH-120-01

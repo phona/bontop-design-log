@@ -1505,6 +1505,23 @@
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
     rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+- id: light_mbath_door_corridor
+  room: master_bedroom
+  type: downlight
+  absolute: true
+  x: 1.40
+  z: 3.50
+  height: 2.50
+  temp: 3000
+  recessed: true
+  note: "主卫门前过道筒灯（2026-12-10 业主裁定补漏项）：主卧西臂『主卫门→主卧门』过道带（x[0.18,2.78] z[2.60,4.05]）此前零灯具——全屋筒灯评审（12-06/07）走廊两盏只在走廊吊顶区，light_corridor_1 虽贴主卧门口（z4.78 对主卧门中心 z4.69）但照不到门后西臂，夜里从主卧门口走到主卫摸黑。本盏嵌入主卧北条带平顶 ceiling_master_bedroom_strip（完成面 2.50），落过道中心轴 x=1.40（主卫门中心 1.555 与臂中线 1.48 之间）、z=3.50（主卫门内开扫掠区 z[2.60,3.39] 以北）；1 盏为业主裁定口径。归 lighting_bedrooms_bath，由主卫门外开关 switch_mbath_ambient 并控（业主 2026-12-10：开关用主卫外面那个）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工", "商家"]
+    trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
+    reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
 - id: light_corridor_2
   room: main_corridor
   type: downlight

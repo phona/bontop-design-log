@@ -9,7 +9,7 @@
 |---|---:|---|
 | `config/mep-hvac-coordination.yaml` | 共 175 条路由（2026-12-10 主卧薄窗帘盒不装灯带，两条灯带供电 MEP 路线退场，177→175；2026-12-09 业主裁定删入户花园两条供电路线 strong-power-garden / strong-light-entry-switch-garden，177→175；同日删冷凝水 DN32 作废主管 condensate-living-dining-trunk，178→177） | `fact.mep_routes_count` |
 | `config/mep-hvac-coordination.yaml` | 共 11 层（强电/弱电/给水/排水/冷媒/冷凝水/送风/回风/排油烟/燃气/热水器排烟） | `fact.mep_layers_count` |
-| `config/electrical.yaml` | 共 118 个点位（2026-12-10 主卧薄窗帘盒不装灯带，light_master_cove_west / light_master_cove_south 两点位退场，120→118；2026-12-09 业主裁定入户花园用电点位全删：删 sock_garden / switch_garden，122→120；同日另一裁定删 3 电动晾衣架/走廊夜灯点位、新增 2 带感应夜灯插座，客房夜灯改插座改名不增减，123→122） | `fact.electrical_points_count` |
+| `config/electrical.yaml` | 共 119 个点位（2026-12-10 主卫门前过道补筒灯 light_mbath_door_corridor，118→119；同日早前主卧薄窗帘盒不装灯带，light_master_cove_west / light_master_cove_south 两点位退场，120→118；2026-12-09 业主裁定入户花园用电点位全删：删 sock_garden / switch_garden，122→120；同日另一裁定删 3 电动晾衣架/走廊夜灯点位、新增 2 带感应夜灯插座，客房夜灯改插座改名不增减，123→122） | `fact.electrical_points_count` |
 
 > 2026-12-06 浴霸线控面板追改：删无线面板、增两个机器自带线控面板，点位 120→121。
 > 2026-12-07 全屋筒灯评审：新增 10 个点位、删除 8 个点位，121→123。

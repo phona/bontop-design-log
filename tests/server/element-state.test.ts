@@ -531,7 +531,8 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，68→76；同日验收：四盏挪位的客厅筒灯（west_1/2、east_1/2）补对象级 blocker，76→80。
     // 2026-12-07 客卫花洒 shower_gbath 接口 SKU 未定带 blocker；2026-12-09 合入客卫分支后实算 80→81。
     // 合并实算 89：B1 热水器拆改孔 5 条 + flue/gas 接口 2 条（81→83）；远端立管回填/水槽 blocker/六台内机 pending 等再增，远端单侧 87；两侧叠加 89。
-    assert.equal(withBlocker.length, 87, `带 blocker 的构件数：${withBlocker.length}（2026-12-10 两条灯带点位退场 −2）`);
+    // 2026-12-10 主卫门前过道补筒灯 light_mbath_door_corridor（带 blocker），87→88。
+    assert.equal(withBlocker.length, 88, `带 blocker 的构件数：${withBlocker.length}（2026-12-10 主卫门前过道筒灯 +1）`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

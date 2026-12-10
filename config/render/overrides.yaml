@@ -98,6 +98,11 @@
   basis: "筒灯嵌入 ceiling_main_corridor 吊底，渲染锚点与安装完成面 y=2.50m 齐平"
   reason: "2026-12-06 至 12-07 业主裁定走廊由 1 盏改 2 盏，新增点位与既有灯同吊底。"
   applies_to: [web, blender]
+- id: light_mbath_door_corridor
+  anchorY_offset: 0
+  basis: "筒灯嵌入主卧北条带平顶 ceiling_master_bedroom_strip 吊底，渲染锚点与安装完成面 y=2.50m 齐平"
+  reason: "2026-12-10 业主裁定主卫门前过道补筒灯 1 盏（此前该过道带零灯具），嵌入式同 2.50m 完成面。"
+  applies_to: [web, blender]
 - id: light_corridor_1
   anchorY_offset: 0
   basis: "筒灯嵌入 ceiling_main_corridor 吊底，渲染锚点与安装完成面 y=2.50m 齐平"

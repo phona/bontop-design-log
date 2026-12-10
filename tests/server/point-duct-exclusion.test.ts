@@ -62,7 +62,7 @@ function plumbingProbe(id: string, type: string, along = 1.30, height = 1.15) {
 }
 
 test('现状 122 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
-  assert.equal(electrical.length, 118, '2026-12-10 主卧薄窗帘盒两条灯带点位退场，120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123
+  assert.equal(electrical.length, 119, '2026-12-10 主卫门前过道补筒灯 1 盏，118→119；同日早前两条灯带点位退场 120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);
