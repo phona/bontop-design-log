@@ -2,7 +2,7 @@
 
 生成：2026-12-10，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 99 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 98 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -22,7 +22,7 @@
 | bathroom_door | bathroom_door_01 | 卫生间门（主卫口袋 / 客卫平开） | 本地门窗厂 / 佛山型材 / 主卫 0.79×2.45m 单扇实心吊轨口袋门；客卫按实测极窄平开 | 主卫口袋门 + 客卫平开门 | 按实物选材替换 |
 | entry_door | entry_door_01 | 甲级防盗门 | 盼盼 / 王力 / 步阳（门店比价） / 2100x960mm，甲级，C 级锁芯 | 2100x960mm | 按实物选材替换 |
 | curtain | curtain_01 | 雪尼尔遮光帘 + 幻影纱 + 铝百叶 | 本地窗帘市场 / 绍兴工厂直发 / 雪尼尔遮光布 + 幻影纱，2.0 倍褶皱 | 按米 | 底色 #e8e0d0 |
-| sanitary | sanitary_toilet_01 | 虹吸式马桶 | 九牧 / 箭牌 / 普通虹吸马桶（主卫可预留智能盖插座） | 305/400 坑距 | 按实物选材替换 |
+| sanitary | sanitary_toilet_01 | 惠达马桶 1021 | 惠达 / 1021 | 坑距待补 | 按实物选材替换 |
 | lighting | lighting_01 | 全屋吸顶灯套餐 | 欧普 / 雷士 / 佛山照明 / 客厅大灯 + 餐厅灯 + 3 卧室 + 2 卫浴平板灯 + 阳台灯 | 套餐 | 按实物选材替换 |
 | switch_socket | switch_socket_01 | 正泰 T5/NEW7M 无边框大板 | 正泰 / 五孔/单开/空调插座/USB 等，约 50 位 | 86 型 | 按实物选材替换 |
 | hardware | hardware_01 | 门锁/合页/地漏/角阀/晾衣架/毛巾架套装 | 固特 / 卡贝 / 九牧五金 / 磁吸静音锁 + 不锈钢地漏 + 全铜角阀 + 晾衣架 | 全屋 | 按实物选材替换 |
@@ -51,7 +51,7 @@
 | water_purifier | water_purifier_01 | RO 反渗透净水器 | 小米 / 美的 / 400-600G 厨下式 | 标准 | 按实物选材替换 |
 | washer | washer_01 | 10kg 滚筒洗衣机 | 小天鹅 / 海尔 / 10kg 滚筒变频 | 标准 | 按实物选材替换 |
 | dryer | dryer_01 | 9kg 热泵烘干机 | 小天鹅 / 海尔 / 9kg 热泵式 | 标准 | 按实物选材替换 |
-| shower_enclosure | shower_enclosure_01 | 淋浴房玻璃隔断 | 本地卫浴 / 莱博顿 / 304不锈钢边框 + 钢化玻璃 | 标准 | 按实物选材替换 |
+| shower_enclosure | shower_enclosure_01 | 精度淋浴房 SY20 | 精度 / SY20（拉丝不锈钢，8mm） | 1套，2.8㎡ | 按实物选材替换 |
 | robot_vacuum | robot_vacuum_narwal_jx_01 | 云鲸 JX 超薄上下水版 | 云鲸 / JX 超薄上下水版 YJCC034 | 基站410×433×280mm | 按实物选材替换 |
 
 ## 2. 家具体块清单 → 库家具替换参照
@@ -92,7 +92,6 @@
 | living_dining | tv_display_cabinet | 1 | 1.35×0.35 | (7.540, 6.225) / 270°（解算） |
 | living_dining | tv_wall_low | 1 | 2.1×0.4 | (7.645, 8.000) / 270°（解算） |
 | living_dining | tv_65 | 1 | 1.45×0.25 | (7.5855, 8) / 270° |
-| living_dining | floor_lamp | 1 | 0.32×0.32 | (11.165, 5.570) / 0°（解算） |
 | living_dining | plant_fiddle | 1 | 0.5×0.5 | (8.095, 9.180) / 270°（解算） |
 | living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.165, 7.570) / 270°（解算） |
 | living_dining | coffee_table | 1 | 0.7×0.7 | (9.865, 7.570) / 0°（解算） |
@@ -146,7 +145,7 @@
 | entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.3255, 1.35) / 270° |
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |
 
-## 3. 灯光点位（29 个）→ 灯具与光源摆放单
+## 3. 灯光点位（30 个）→ 灯具与光源摆放单
 
 | id | 房间 | 类型 | 位置 (x, z) | 高度 (m) | 色温 (K) | 回路 | 备注 |
 |---|---|---|---|---|---|---|---|
@@ -167,6 +166,7 @@
 | light_dining_west_down_1 | living_dining | 筒灯 | (7.754, 2.729) | 2.5 | 3000 | lighting_dining | 餐边柜上方西服务带筒灯1（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：x=7.754 为墙脸 7.5075 与内缘 8.0005 的可见带正中；三盏以 ld.waterbar_cabinet 的 z[2.534,4.0975]（长 1.5635m）为中心对称，间距 0.587m、两头各留 0.195m。高 2.50m、3000K、嵌入式；接料线避开带内既有路线，冰箱上方不放灯。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_dining_west_down_2 | living_dining | 筒灯 | (7.754, 3.316) | 2.5 | 3000 | lighting_dining | 餐边柜上方西服务带筒灯2（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：z=3.316 为餐边柜中轴，x=7.754 为可见带正中；三盏关于柜体中心对称、间距 0.587m、两头各留 0.195m。高 2.50m、3000K、嵌入式；接料线避开带内既有路线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_dining_west_down_3 | living_dining | 筒灯 | (7.754, 3.903) | 2.5 | 3000 | lighting_dining | 餐边柜上方西服务带筒灯3（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：与另两盏关于餐边柜中心对称，间距 0.587m、南头留 0.195m；x=7.754 为可见带正中。高 2.50m、3000K、嵌入式；接料线避开带内既有路线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_mbath_door_corridor | master_bedroom | 筒灯 | (1.4, 3.5) | 2.5 | 3000 | lighting_bedrooms_bath | 主卫门前过道筒灯（2026-12-10 业主裁定补漏项）：主卧西臂『主卫门→主卧门』过道带（x[0.18,2.78] z[2.60,4.05]）此前零灯具——全屋筒灯评审（12-06/07）走廊两盏只在走廊吊顶区，light_corridor_1 虽贴主卧门口（z4.78 对主卧门中心 z4.69）但照不到门后西臂，夜里从主卧门口走到主卫摸黑。本盏嵌入主卧北条带平顶 ceiling_master_bedroom_strip（完成面 2.50），落过道中心轴 x=1.40（主卫门中心 1.555 与臂中线 1.48 之间）、z=3.50（主卫门内开扫掠区 z[2.60,3.39] 以北）；1 盏为业主裁定口径。归 lighting_bedrooms_bath，由主卫门外开关 switch_mbath_ambient 并控（业主 2026-12-10：开关用主卫外面那个）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_corridor_2 | main_corridor | 筒灯 | (6.575, 4.781) | 2.5 | 3000 | lighting_entry_base | 走廊第 2 盏筒灯（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：与 light_corridor_1 同属 z=4.78125 轴线，位于走廊东段中心；两点间距约 1.568m。高 2.50m、3000K、嵌入式，归 lighting_entry_base，由 control_corridor_downlight 控制，不新增开关。主管线束在 z≈4.60，支线就近分支且不重叠。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_entry_foyer | living_dining | 筒灯 | (11.935, 3.211) | 2.5 | 3000 | lighting_entry_base | 室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。2026-12-04 业主裁定重新布点：移至 ceiling_entry_foyer 几何中心 (11.9355,3.211)，嵌入2.50m吊底，避让半高柜并保持 lighting_entry_base 回路；2026-12-09 业主裁定入户花园用电点位全删（原开关 switch_garden 随之删除），同日业主裁定「加」：本灯并入进门处客厅开关组 control_living_entrance_corridor，由 switch_living_entrance / switch_living_corridor 双控；此前「现无任何墙控开关、是否另配开关待裁定」的说法作废，本灯仍只在 lighting_entry_base 一个供电回路内。 |
 | light_kitchen_soffit_1 | kitchen | 筒灯 | (7.8, -0.85) | 2.201 | 4000 | lighting_bedrooms_bath | 厨房任务层射灯 1/3（上飘窗底板）：三列居中、等距 0.90m、左右各留 0.8925m，与吊顶 light_kitchen_ceiling_1..3 逐列对齐；本盏安装时调角照向洗手台（水槽中心 x=7.80，水平偏 0.493m），不垂直下照。选可调角度防眩嵌入式射灯（调节范围 ≥30°），不再要求宽光束。嵌 kitchen_north_bay 底板，height=2.201 即底面标高（2026-11-27 实测 2201），灯体坐在底板以上空腔内；z=-0.85 近北墙台面中线（台面 z[-1.165,-0.565]）。状态依据：归 topology 回路 lighting_bedrooms_bath，受控于 control_kitchen_task（switch_kitchen 键 1）；位置为设计候选、未实测；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：由嵌入式改明装可调角，不再开孔嵌底板，前述三列对齐（x=8.293）与「灯体坐在底板以上空腔内」作废；x 由 8.293 改 7.80，三盏在窗带 x[7.5005,9.9755] 上等距、间距 0.94m、两头各留 0.30m，h=2.201 不变；本盏垂直 0°照水槽，4000K、由 control_kitchen_task 控制；开孔四项前提随之作废，改为现场核底板平整度、明装固定点与空腔进线路径。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |

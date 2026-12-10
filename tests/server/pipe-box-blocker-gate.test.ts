@@ -239,7 +239,8 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 2026-12-07 独立复核修复：八个新灯具补对象级 blocker，127→135；同日验收：四盏挪位的客厅筒灯补对象级 blocker，135→139。
     // B1：热水器拆改孔 5 条 + flue/gas 接口 2 条（140→147）；远端：立管回填/六台内机 pending/水槽 blocker 等（140→145）。
     // 两者叠加，合并后按 docs:generate-pending-view 实算 152。
-    assert.equal(total, 150, `待决条目总数：${total}（2026-12-10 两条灯带点位退场 −2）`);
+    // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n（带 blocker），151→152。
+    assert.equal(total, 152, `待决条目总数：${total}（2026-12-10 客房北床头灯控 +1）`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

@@ -38,10 +38,10 @@
     },
     {
       "code": "shear_wall_parallel_route",
-      "count": 5,
+      "count": 6,
       "category": "survey_dependent",
       "disposition": "pending_adjudication",
-      "basis": "交底前必须清：7 条路线长距离贴 inferred 剪力墙平行敷设（w_mb_east 0.08–0.10m × 2.05–3.60m；2026-10-12 DEC-2026-10-12-R1 删主卧两盏明装床头壁灯后，原 strong-light-bedrooms-master-wall-l 贴 w_mb_east 平行 1.355m 那条随之删除，14→13、w_mbath_east 0.00–0.10m × 1.20–1.30m）；§3.2 剪力墙浅槽上限为 φ16 单回路、槽深 20–25mm，长距离贴墙段必须明确套管/剔槽/避钢筋策略，否则现场只能乱开槽。｜2026-10-13 DEC-2026-10-13-R3：主卧吸顶灯由 (2.60,7.60) 移至 (1.70,6.00) 后，strong-light-master（原 (4.1,4.6)→(4.1,7.6) 贴 w_mb_east 平行 3.0m）与 strong-light-bedrooms-master-bed-north（原 (4.1,7.6)→(4.1,6.288) 平行 1.31m）改走 ceiling_master_ac 门头盒空腔（x[2.925,4.20]×z[4.55,5.60]、完成面 2.50），盒内西行至西缘 x=2.925 出盒，两条墙行一并消失，13→11。这是减少剪力墙依赖，非降低标准。｜DEC-2026-10-17-R20：R14 起本 code 主桶迁入 survey（must_fix 侧另余 1）；旧 must_fix/reject 裁决随迁移失效，待按剪力墙实测复判。｜DEC-2026-10-26-R02 对账：两专线不再贴 w_mb_east 南下 −2；干线/冷凝水东腿离墙 0.65/0.75、脱离贴墙并行 −2，实算 12→8，本台账据实更新 12→8。｜DEC-2026-10-28-R05：床头开关供电路东行段提为首段设备接线段后贴 w_east_upper 墙段 0.95m→1.43m 超 1.00m 阈值，7→8（贴墙竖槽+扫筋，与主卧南床头联络管同口径）。｜2026-11-14 全带泵重画对账：condensate-master 旧竖直下引段（主卫隔墙段）随旧路由作废，贴墙并行 hit 消失，实算 8→7，本台账据实更新。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-06 走地整改落地对账（设计提交 b2756d1d 重放到 feat/reanchor-geometry 6a69e1ef，scripts/design/wiring-floor 复现链重跑）：strong-power-parent-child-guest-bed-r（w_east_upper 3.63m）与 strong-light-bedrooms-master-bed-l（w_mb_east 2.31m）随改走垫层 −2；整改新增的 strong-light-living-switch-entrance 贴 w_cent_south 平行 1.78m（净距 0.06m，开关段贴墙竖槽、扫筋后定策略）+1，实算 5→4，本台账据实更新。",
+      "basis": "交底前必须清：7 条路线长距离贴 inferred 剪力墙平行敷设（w_mb_east 0.08–0.10m × 2.05–3.60m；2026-10-12 DEC-2026-10-12-R1 删主卧两盏明装床头壁灯后，原 strong-light-bedrooms-master-wall-l 贴 w_mb_east 平行 1.355m 那条随之删除，14→13、w_mbath_east 0.00–0.10m × 1.20–1.30m）；§3.2 剪力墙浅槽上限为 φ16 单回路、槽深 20–25mm，长距离贴墙段必须明确套管/剔槽/避钢筋策略，否则现场只能乱开槽。｜2026-10-13 DEC-2026-10-13-R3：主卧吸顶灯由 (2.60,7.60) 移至 (1.70,6.00) 后，strong-light-master（原 (4.1,4.6)→(4.1,7.6) 贴 w_mb_east 平行 3.0m）与 strong-light-bedrooms-master-bed-north（原 (4.1,7.6)→(4.1,6.288) 平行 1.31m）改走 ceiling_master_ac 门头盒空腔（x[2.925,4.20]×z[4.55,5.60]、完成面 2.50），盒内西行至西缘 x=2.925 出盒，两条墙行一并消失，13→11。这是减少剪力墙依赖，非降低标准。｜DEC-2026-10-17-R20：R14 起本 code 主桶迁入 survey（must_fix 侧另余 1）；旧 must_fix/reject 裁决随迁移失效，待按剪力墙实测复判。｜DEC-2026-10-26-R02 对账：两专线不再贴 w_mb_east 南下 −2；干线/冷凝水东腿离墙 0.65/0.75、脱离贴墙并行 −2，实算 12→8，本台账据实更新 12→8。｜DEC-2026-10-28-R05：床头开关供电路东行段提为首段设备接线段后贴 w_east_upper 墙段 0.95m→1.43m 超 1.00m 阈值，7→8（贴墙竖槽+扫筋，与主卧南床头联络管同口径）。｜2026-11-14 全带泵重画对账：condensate-master 旧竖直下引段（主卫隔墙段）随旧路由作废，贴墙并行 hit 消失，实算 8→7，本台账据实更新。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-06 走地整改落地对账（设计提交 b2756d1d 重放到 feat/reanchor-geometry 6a69e1ef，scripts/design/wiring-floor 复现链重跑）：strong-power-parent-child-guest-bed-r（w_east_upper 3.63m）与 strong-light-bedrooms-master-bed-l（w_mb_east 2.31m）随改走垫层 −2；整改新增的 strong-light-living-switch-entrance 贴 w_cent_south 平行 1.78m（净距 0.06m，开关段贴墙竖槽、扫筋后定策略）+1，实算 5→4，本台账据实更新。｜2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，新增供电路线 strong-light-bedrooms-study-guest-bed-n 贴 w_east_upper 平行 1.319m（净距 0.06m，贴墙竖槽+扫筋口径同南半支 1.425m 段），实算 5→6，本台账据实更新；处置理由未放宽。",
       "owner": "设计侧（mep 协同）+ 量房",
       "clearing_condition": "量房探测仪扫筋后逐段定「贴墙走管 / 剔浅槽 / 移位」策略并写进 route reason；或把路线移出剪力墙净距 ≥0.20m；未定不许进水电交底",
       "superseded_note": "R1 14→13（删 strong-light-bedrooms-master-wall-l）；R2 13→12（删 strong-light-gbath / -mbath-panel / -mbath-switch / -gbath-switch）｜2026-10-12 DEC-2026-10-12-R2 删 4 条卫浴照明路由后 12→13｜2026-10-13 DEC-2026-10-13-R3 主卧吸顶灯移位后两条照明路由改走门头盒空腔，不再贴 w_mb_east 长距离平行，13→11"
@@ -156,10 +156,10 @@
     },
     {
       "code": "point_uncovered",
-      "count": 31,
+      "count": 32,
       "category": "electrical_pending_dependency",
       "disposition": "pending_adjudication",
-      "basis": "30 个点位未被 Phase 1 拓扑覆盖（弱网/AP/花园/客房等），属范围划分问题而非漏画：弱电网点按 DEC-2026-10-03-R1 归弱电箱系统、部分点位依赖 #48 入户花园去留与 SKU 冻结（R2 电气轮后由 29→30）｜DEC-2026-10-17-R20 +1：net_master_ap 弱电点位不进强电回路属口径内 uncovered。｜2026-11-27 增压泵预留对账：sock_booster_pump_reserve 新增预留插座未入任何回路（预留口径，不占箱位），实算 28→29，本台账据实更新。｜2026-12-06 主卫浴霸无线米家面板：switch_mbath_batheheater 为无线控制面板（底盒不穿线、不进强电回路，通断由浴霸专线吊顶接线盒处的米家执行模块完成），属口径内 uncovered，实算 30→31，本台账据实更新；型号/网关/执行模块待选型（对象 blocker）。｜2026-12-06 浴霸线控面板追改：主卫无线面板 switch_mbath_batheheater 与执行模块设想撤回；S2-Air 本身接入米家，改用随机有线线控面板，新增 heater_panel_mbath / heater_panel_gbath 两个 ac_controller，未覆盖点位 31→32，与既有 ac_panel_* 同口径。 ｜2026-12-09 业主裁定删入户花园用电点位：point_uncovered 32→31。",
+      "basis": "30 个点位未被 Phase 1 拓扑覆盖（弱网/AP/花园/客房等），属范围划分问题而非漏画：弱电网点按 DEC-2026-10-03-R1 归弱电箱系统、部分点位依赖 #48 入户花园去留与 SKU 冻结（R2 电气轮后由 29→30）｜DEC-2026-10-17-R20 +1：net_master_ap 弱电点位不进强电回路属口径内 uncovered。｜2026-11-27 增压泵预留对账：sock_booster_pump_reserve 新增预留插座未入任何回路（预留口径，不占箱位），实算 28→29，本台账据实更新。｜2026-12-06 主卫浴霸无线米家面板：switch_mbath_batheheater 为无线控制面板（底盒不穿线、不进强电回路，通断由浴霸专线吊顶接线盒处的米家执行模块完成），属口径内 uncovered，实算 30→31，本台账据实更新；型号/网关/执行模块待选型（对象 blocker）。｜2026-12-06 浴霸线控面板追改：主卫无线面板 switch_mbath_batheheater 与执行模块设想撤回；S2-Air 本身接入米家，改用随机有线线控面板，新增 heater_panel_mbath / heater_panel_gbath 两个 ac_controller，未覆盖点位 31→32，与既有 ac_panel_* 同口径。 ｜2026-12-09 业主裁定删入户花园用电点位：point_uncovered 32→31。｜2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 是开关、不是回路成员（同 switch_guest_bed 口径，回路归属由 control_study_light 反推），实算 31→32，本台账据实更新。",
       "owner": "设计侧（电气）",
       "clearing_condition": "逐点位二选一：纳入某回路，或在 config/electrical-topology.yaml 的 controls/circuits 里显式登记 deferred 理由；与 #48 / #33 / #32 联动",
       "superseded_note": "2026-10-12 DEC-2026-10-12-R2 删 4 条卫浴照明路由后 30→28"
@@ -203,15 +203,15 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 253,
+    "mep_total_warnings": 254,
     "mep_buckets": {
       "must_fix_before_briefing": 18,
-      "survey_dependent": 91,
+      "survey_dependent": 92,
       "envelope_approximation": 162
     },
-    "electrical_total_warnings": 59,
+    "electrical_total_warnings": 60,
     "electrical_by_disposition": {
-      "electrical_pending_dependency": 60
+      "electrical_pending_dependency": 61
     },
     "disposition_counts": {
       "pending_adjudication": 13,

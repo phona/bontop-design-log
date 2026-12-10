@@ -292,7 +292,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-parent-child-childbed', 'strong-power-parent-child-guest-bed-r', 'strong-power-parent-child-guest-bed-l', 'strong-power-parent-child-guest-west',
   'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
-  'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
+  // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n 的供电路线（贴 w_east_upper 剪力墙北上 1.319m + 竖直下引 2.70→0.75）。
+  'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-bed-n', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
   'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
   'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
@@ -406,7 +407,9 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   // 2026-12-09 立管按图纸回填：主卫排水折线贴剪力墙段新增 1 处，实算 4→5。
-  shear_wall_parallel_route: 5,
+  // 2026-12-10 床边对称性核查：客房北床头灯控供电路线 strong-light-bedrooms-study-guest-bed-n 贴 w_east_upper
+  // 平行 1.319m（>1.0m 阈值），实算 5→6；口径与南半支 1.425m 段同源（贴墙竖槽+扫筋+薄底盒），未放宽标准。
+  shear_wall_parallel_route: 6,
   route_insulation_unverified: 6, // 2026-12-09 客卫冷凝水候选点删除后实算 7→6
   inline_endpoint_without_point_anchor: 4, // 2026-12-09 作废冷凝水候选点删除后实算 5→4
 };
@@ -682,7 +685,8 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 门框净距项 strong-floor-rooms-child-bed@d_bnw（0.0645m）保留；两侧独立减量同在合并树，21→18。
   assert.equal(result.counts.errors, 18, 'verify:mep errors 应为 18（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1）');
   // 2026-12-10 合并树重算：门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2 + 远端走地/删点/热水器等净增量后实算 254。
-  assert.equal(result.counts.warnings, 253, 'verify:mep warnings 应为 253（2026-12-10 两条灯带供电 MEP 路线退场，254→253；逐桶见 review-manifest）');
+  // 2026-12-10 床边对称性核查：客房北床头灯控新增路线贴剪力墙 1.32m，shear_wall_parallel_route +1，253→254。
+  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（2026-12-10 客房北床头灯控 +1；此前两条灯带供电 MEP 路线退场 254→253；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });
