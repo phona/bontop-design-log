@@ -24,7 +24,7 @@ const CABINET_TYPES = new Set([
   'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south',
   'master_hot_season_low_dresser', 'master_north_wall_wardrobe_950',
   'mb_washbasin_cabinet', 'mirror_cabinet_gbath', 'shoe_cabinet',
-  'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low',
+  'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low', 'low_chest_closed_105',
   'wardrobe_180', 'waterbar_low_cabinet_800_preview',
 ]);
 
@@ -65,6 +65,7 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
     upholstery: { process: 'fabric', normalScale: 0.32 },
   },
   floor_lamp: { fixture_metal: { process: 'metal', normalScale: 0.16 } },
+  rug_living: { upholstery: { process: 'fabric', normalScale: 0.38 } },
   gas_stove: {
     fixture_metal: { process: 'metal', normalScale: 0.14 },
     hardware: { process: 'metal', normalScale: 0.14 },

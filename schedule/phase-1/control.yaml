@@ -1058,7 +1058,7 @@ work_packages:
       allocation_status: pending_breakdown
       components:
         - {id: COST-020-01, name: 拆除施工人工, description: 只拆除图纸允许拆除的墙体或构件, quantity_basis: 按拆改图工程量报价, planned_cny: null, status: quote_pending}
-        - {id: COST-020-02, name: 新建墙体和门洞处理, description: 包含砌墙材料人工、需要的门洞顶部加固构件及客厅西墙100mm厚度台阶填平, quantity_basis: "按长度面积和门洞数量报价；西墙台阶填平按现场实测面积单列", planned_cny: null, status: quote_pending}
+        - {id: COST-020-02, name: 新建墙体和门洞处理, description: 包含砌墙材料人工、需要的门洞顶部加固构件（2026-12-10 软装/西墙不做回填：客厅西墙100mm厚度台阶填平已取消，不再报价）, quantity_basis: "按长度面积和门洞数量报价", planned_cny: null, status: quote_pending}
         - {id: COST-020-03, name: 室内装袋搬运和建渣外运, description: 从室内装袋搬至物业指定点并按规定清运, quantity_basis: 按车次或合同包干报价, planned_cny: null, status: quote_pending}
         - {id: COST-020-04, name: 物业垃圾清运费核重, description: 如果物业3000元收费中已含垃圾费，本项不得重复支付, quantity_basis: 以物业票据和施工合同核对, planned_cny: null, status: duplication_check_required}
         - {id: COST-020-05, name: 热水器穿墙开孔、套管封堵与洞口修补, description: "厨房西墙 w_kit_west 上 5 个物理孔：φ75 排烟孔、热水共段套管孔、阳台供水套管孔、回水套管孔、燃气套管孔；含机械开孔、套管、防火/防水/燃气密封、两侧洞口修补与垃圾清运。燃气管改造本身仍由燃气公司按 COST-040-09 结算。", quantity_basis: "5 孔，数量由 config/mep-hvac-coordination.yaml alteration_penetrations 派生（takeoff.devices.alterationPenetrations）；现场有可用预留孔时逐孔核减", planned_cny: null, status: quote_pending}
@@ -1071,9 +1071,9 @@ work_packages:
     payment_gate: GATE-020-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-020 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-020 scope = model_geometry(collections=walls/openings) + overlay(living_west_step_fill)，解析并集去重后共 66 个对象 id（2026-12-06 厨房北墙高窗与两条量房返回墙进清单）。
+     # 来源：MODEL-PKG-020 scope = model_geometry(collections=walls/openings)，解析并集去重后共 65 个对象 id（2026-12-06 厨房北墙高窗与两条量房返回墙进清单；2026-12-10 软装/西墙不做回填：overlay(living_west_step_fill) 随找平层删除退出，66→65）。
      # 2026-11-30 阶段 2 几何重标后重新登记：d_elev（参照无此墙此洞，电梯井按近似项保留不挂洞）/open_gbath_inner（客卫合并成一间）/w_balc_east/w_blk_*（入户黑块 5 段合成一道）/w_cent_north/w_ent_south_e/w_ent_south_w_east/w_foyer_east_step/w_gbath_south（旧内卫南墙）/w_gbath_*_open_vanity/w_mbath_ne_return/w_pier_*/w_vrv_north 等 19 个旧 id 随墙体删除/改名退出；kitchen_dining_sliding_door/w_kit_south/w_part_a/w_part_b/w_plat_north_outer_west/w_plat_south/w_st_east_thick/w_st_partition 等 8 个新 id 进清单。2026-12-02 w_plat_south 随业主现场确认设备平台与阳台间无墙而删除；阳台门恢复，d_kit_balc/w_kit_balc_door 进清单。2026-12-03 入户花园西侧补栏杆，w_ent_west_railing 进清单。
-    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, kitchen_dining_sliding_door, living_west_step_fill, pen_kitchen_water_heater_balcony, pen_kitchen_water_heater_flue, pen_kitchen_water_heater_gas, pen_kitchen_water_heater_hot, pen_kitchen_water_heater_recirc, w_balc_south, w_balc_west, w_bath_north, w_be_north, w_be_north_west, w_be_south, w_be_west, w_blk_north, w_cent_south, w_east_upper, w_ent_east, w_ent_north_railing, w_ent_south_w, w_ent_west, w_ent_west_railing, w_foyer_outer_east, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_balc_door, w_kit_north, w_kit_south, w_kit_west, w_liv_east_s, w_liv_south, w_mb_east, w_mb_south, w_mbath_east, w_mbath_east_return, w_mbath_south, w_nw_north, w_nw_south, w_part_a, w_part_b, w_plat_north_outer_west, w_st_east, w_st_east_thick, w_st_east_thick_return, w_st_north, w_st_partition, w_st_south, w_strip_east, w_vrv_east, w_vrv_nw_gap, w_west_ap, w_west_lower, w_west_mid, w_west_upper, win_be_south, win_gbath_north, win_kitchen_north]
+    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, kitchen_dining_sliding_door, pen_kitchen_water_heater_balcony, pen_kitchen_water_heater_flue, pen_kitchen_water_heater_gas, pen_kitchen_water_heater_hot, pen_kitchen_water_heater_recirc, w_balc_south, w_balc_west, w_bath_north, w_be_north, w_be_north_west, w_be_south, w_be_west, w_blk_north, w_cent_south, w_east_upper, w_ent_east, w_ent_north_railing, w_ent_south_w, w_ent_west, w_ent_west_railing, w_foyer_outer_east, w_gbath_east, w_gbath_south_entry, w_gbath_west, w_kit_balc_door, w_kit_north, w_kit_south, w_kit_west, w_liv_east_s, w_liv_south, w_mb_east, w_mb_south, w_mbath_east, w_mbath_east_return, w_mbath_south, w_nw_north, w_nw_south, w_part_a, w_part_b, w_plat_north_outer_west, w_st_east, w_st_east_thick, w_st_east_thick_return, w_st_north, w_st_partition, w_st_south, w_strip_east, w_vrv_east, w_vrv_nw_gap, w_west_ap, w_west_lower, w_west_mid, w_west_upper, win_be_south, win_gbath_north, win_kitchen_north]
     acceptance_refs: [check_demo_wall, check_demo_structure]
     checks:
       - id: SCH-020-01
@@ -1083,13 +1083,8 @@ work_packages:
         method: 对照拆改图检查墙体位置、垂直平整、门洞尺寸、过梁及建渣清运
         pass_condition: 尺寸满足确认图纸且现场无遗留建渣
         evidence_required: [measurement_record, completion_photos]
-      - id: SCH-020-02
-        severity: major
-        checkpoint: completion
-        item: 客厅西墙100mm厚度台阶按设计填平
-        method: 现场复尺后以厚段客厅侧完成面x=7.4754为基准，清理基层并分层填补或抹灰；填平后复核薄/厚两段墙面的平直度、粘结牢固度，确认无空鼓、开裂和可见错台
-        pass_condition: 西侧两段完成面齐平，100mm台阶不再形成可见错台；完成面与吊顶边带、柜体背板交底一致
-        evidence_required: [setting_out_photos, fill_completion_photos, measurement_record]
+      # 2026-12-10 软装/西墙不做回填：SCH-020-02（客厅西墙 100mm 厚度台阶按设计填平）随找平层 living_west_step_fill 一并删除；
+      # 原验收口径：以厚段客厅侧完成面 x=7.4754 为基准分层填补、两段齐平无可见错台。编号留空，不重排（SCH-020-03 仍为 03）。
       - id: SCH-020-03
         severity: critical
         checkpoint: before_covering
@@ -1961,7 +1956,8 @@ work_packages:
      # 2026-12-05 烟道建模：kitchen.flue_box / kitchen.flue_shaft / kitchen.hood_chimney_cover 纳入（placed 对象），furnishings(all=true) 71→74。
      # 2026-12-10 批 A：ld.floor_lamp 删除，furnishings(all=true) 74→73。
      # 2026-12-10 半去客厅化：ld.coffee_table 删除，改 ld.side_table + ld.footstool，furnishings(all=true) 73→74。
-    targets: [balcony.basin, balcony.dryer, balcony.washer, bese.bed_150, bese.wardrobe_180, bnw.bed_150, bnw.chair, bnw.desk, bnw.shelf, bnw.wardrobe_180, garden.entry_station, gbath.exhaust_fan, gbath.mirror_cabinet, gbath.robot_dock, gbath.toilet, gbath.towel_set, gbath.vanity, kitchen.cabinet_run_east, kitchen.cabinet_run_north_east, kitchen.cabinet_run_north_west, kitchen.cabinet_run_oven, kitchen.countertop_bridge, kitchen.dishwasher, kitchen.flue_box, kitchen.flue_shaft, kitchen.gas_stove, kitchen.hood_chimney_cover, kitchen.range_hood, kitchen.ro_purifier, kitchen.sink, kitchen.water_heater, kitchen.west_low_cabinet, ld.coffee_machine, ld.dining_chair_e, ld.dining_chair_n1, ld.dining_chair_n2, ld.dining_chair_s1, ld.dining_chair_s2, ld.dining_chair_w, ld.dining_table, ld.dispenser_s1, ld.entry_half_height_cabinet, ld.footstool, ld.fridge, ld.island, ld.island_cabinet_e, ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_stool_e, ld.island_stool_w, ld.plant_fiddle, ld.side_table, ld.sofa_3seat, ld.tv_65, ld.tv_wall_low, ld.wall_cabinet_tall, ld.waterbar_cabinet, mb.bed_180, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.dressing_stool, mb.dressing_table, mb.low_dresser, mb.wardrobe_mbath_east, mb.washbasin_cabinet, mbath.exhaust_fan, mbath.mirror_cabinet, mbath.toilet, mbath.towel_set, study.chair, study.desk, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south, study.seasonal_wardrobe_wall]
+     # 2026-12-10 软装换款：ld.tv_wall_low 拆为两只低斗柜 ld.low_chest_south/north，新增地毯 ld.rug_living，furnishings(all=true) 74→76。
+    targets: [balcony.basin, balcony.dryer, balcony.washer, bese.bed_150, bese.wardrobe_180, bnw.bed_150, bnw.chair, bnw.desk, bnw.shelf, bnw.wardrobe_180, garden.entry_station, gbath.exhaust_fan, gbath.mirror_cabinet, gbath.robot_dock, gbath.toilet, gbath.towel_set, gbath.vanity, kitchen.cabinet_run_east, kitchen.cabinet_run_north_east, kitchen.cabinet_run_north_west, kitchen.cabinet_run_oven, kitchen.countertop_bridge, kitchen.dishwasher, kitchen.flue_box, kitchen.flue_shaft, kitchen.gas_stove, kitchen.hood_chimney_cover, kitchen.range_hood, kitchen.ro_purifier, kitchen.sink, kitchen.water_heater, kitchen.west_low_cabinet, ld.coffee_machine, ld.dining_chair_e, ld.dining_chair_n1, ld.dining_chair_n2, ld.dining_chair_s1, ld.dining_chair_s2, ld.dining_chair_w, ld.dining_table, ld.dispenser_s1, ld.entry_half_height_cabinet, ld.footstool, ld.fridge, ld.island, ld.island_cabinet_e, ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_stool_e, ld.island_stool_w, ld.low_chest_north, ld.low_chest_south, ld.plant_fiddle, ld.rug_living, ld.side_table, ld.sofa_3seat, ld.tv_65, ld.wall_cabinet_tall, ld.waterbar_cabinet, mb.bed_180, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.dressing_stool, mb.dressing_table, mb.low_dresser, mb.wardrobe_mbath_east, mb.washbasin_cabinet, mbath.exhaust_fan, mbath.mirror_cabinet, mbath.toilet, mbath.towel_set, study.chair, study.desk, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south, study.seasonal_wardrobe_wall]
     acceptance_refs: [check_carp_cabinet]
     checks:
       - id: SCH-150-01

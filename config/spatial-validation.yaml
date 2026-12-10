@@ -135,7 +135,9 @@ furniture_profiles:
   tv_65: { profile: freestanding }
   tv_65_mobile_stand: { profile: freestanding } # 2026-12-10 半去客厅化：不锈钢 A 形带轮移动电视架
   tv_display_cabinet: { profile: freestanding }
-  tv_wall_low: { profile: freestanding }
+  tv_wall_low: { profile: freestanding } # 2026-12-10 软装换款：现役件已拆为两只 low_chest_closed_105，类型注册保留供历史/测试引用
+  low_chest_closed_105: { profile: freestanding } # 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40×0.43m，两只并排拼合放沙发背后
+  rug_living: { profile: freestanding } # 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m、低绒 15mm，平铺地面；与沙发/脚凳/边几的平面重叠见 verify-furniture 层叠豁免与 anti-penetration waivers
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }
   # ── mep_coordination：机电协调构件（管线 / 管井 / 换气通风设备，按协调示意维护）──

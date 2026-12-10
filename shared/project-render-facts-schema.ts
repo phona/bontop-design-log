@@ -1054,8 +1054,39 @@ export const IrregularCeilingLightConfigSchema = z.object({
     ctx.addIssue({ code: 'custom', message: 'canopy + thickest lobe exceed the total fixture drop', path: ['totalThickness'] });
   }
 });
+/** 2026-12-10 软装/灯具：客厅主灯贴顶薄环；黄铜环 + 磨砂蛋白石玻璃盘，贴顶、总厚 ≤0.08m，尺寸全为预演值，待具体款式/SKU 定。 */
+export const SlimRingCeilingLightConfigSchema = z.object({
+  id: nonEmpty,
+  type: z.literal('dome'),
+  style: z.literal('slim_ring_ceiling_light'),
+  finish: z.literal('brass_opal'),
+  outerDiameter: finiteNumber.positive(),
+  ringRadius: finiteNumber.positive(),
+  ringTubeRadius: finiteNumber.positive(),
+  diffuserDiameter: finiteNumber.positive(),
+  diffuserThickness: finiteNumber.positive(),
+  totalThickness: finiteNumber.positive(),
+  canopyDiameter: finiteNumber.positive(),
+  canopyThickness: finiteNumber.positive(),
+}).strict().superRefine((value, ctx) => {
+  if (value.canopyDiameter >= value.outerDiameter) {
+    ctx.addIssue({ code: 'custom', message: 'ceiling canopy must fit inside the fixture envelope', path: ['canopyDiameter'] });
+  }
+  if (value.ringRadius + value.ringTubeRadius > value.outerDiameter / 2 + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'brass ring must stay inside the declared body footprint', path: ['ringRadius'] });
+  }
+  if (value.diffuserDiameter > 2 * (value.ringRadius - value.ringTubeRadius) + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'opal diffuser must fit inside the brass ring inner edge', path: ['diffuserDiameter'] });
+  }
+  if (value.canopyThickness + value.ringTubeRadius > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'canopy + ring tube exceed the total fixture drop', path: ['totalThickness'] });
+  }
+  if (value.diffuserThickness > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'diffuser thicker than the total fixture drop', path: ['totalThickness'] });
+  }
+});
 /** Dome render styles share electrical type 'dome'/'ceiling_light'; the style literal discriminates the geometry. */
-export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema]);
+export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema, SlimRingCeilingLightConfigSchema]);
 export const LightingRenderConfigSchema = z.object({
   fixtures: z.array(z.discriminatedUnion('type', [TrackLightConfigSchema, WallLampConfigSchema, DomeFixtureConfigSchema])),
 }).strict();

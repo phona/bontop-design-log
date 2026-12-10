@@ -126,7 +126,7 @@ describe('penetration waivers', () => {
 });
 
 describe('relationship waiver migration (2026-10-09)', () => {
-  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条；2026-12-06 烟道包砖：新增包管包含井体 contained 与装饰罩坐烟机顶 stacked，现锁17条。
+  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条；2026-12-06 烟道包砖：新增包管包含井体 contained 与装饰罩坐烟机顶 stacked，现锁17条；2026-12-10 软装换款：新增地毯叠放 3 条 stacked（rug_living↔sofa_3seat / footstool / side_table，15mm 毯厚、脚在毯上属合法叠放），现锁20条。
   // 少一条 = 合法叠放被误报成穿模；多一条 = 悄悄放行一次真互撞；保留本历史说明供差异追溯。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
@@ -146,9 +146,12 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
     { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
     { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
+    { id: 'rug_living_sofa_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.sofa_3seat'] },
+    { id: 'rug_living_footstool_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.footstool'] },
+    { id: 'rug_living_side_table_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.side_table'] },
   ];
 
-  it('keeps the 17 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 20 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');

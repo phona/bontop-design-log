@@ -36,7 +36,7 @@ test('现有声明派生拆改规格，demolish 优先于 new_partition', () => 
   assert.ok(partition);
   assert.equal(partition.action, 'demolish');
   assert.equal(specs.some((spec) => spec.targetId === 'w_st_partition' && spec.action === 'new'), false);
-  assert.ok(specs.some((spec) => spec.targetId === 'living_west_step_fill' && spec.action === 'modify'));
+  // 2026-12-10 西墙不做回填：living_west_step_fill 已删，不再派生 modify 规格。
 
   // 2026-12-05 批：三处包管进 modify，六项表面剥离进 modify。
   for (const id of ['pipe_box_mbath_riser', 'pipe_box_gbath_riser', 'pipe_box_kitchen_riser']) {
@@ -100,12 +100,13 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   for (const id of ['w_part_a', 'w_part_b', 'w_st_partition']) assert.equal(normalWallIds.has(id), false, `${id} 正常视图仍应跳过`);
 
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  // 1 找平 + 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 + 10 门洞回填（5 扇成品门 × 门头 + 侧边）
-  // + 3 包管 + 客卫壁龛与隔板 2 = 36（2026-12-09 合入客卫分支后实算：31 + 5）。
-  assert.equal(modifyMeshes.length, 36);
+  // 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 + 10 门洞回填（5 扇成品门 × 门头 + 侧边）
+  // + 3 包管 + 客卫壁龛与隔板 2 = 35（2026-12-09 合入客卫分支后实算：31 + 5；2026-12-10 西墙不做回填：
+  // living_west_step_fill 找平层删除，36→35）。
+  assert.equal(modifyMeshes.length, 35);
   assert.deepEqual(
     [...new Set(modifyMeshes.map((mesh) => mesh.userData.sourceObjectId))].sort(),
-    ['d_bese', 'd_bnw', 'd_gbath', 'd_mb', 'd_study', 'living_west_step_fill', 'pipe_box_gbath_riser', 'pipe_box_gbath_riser:niche', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
+    ['d_bese', 'd_bnw', 'd_gbath', 'd_mb', 'd_study', 'pipe_box_gbath_riser', 'pipe_box_gbath_riser:niche', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
   );
   for (const mesh of modifyMeshes) {
     assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
@@ -183,7 +184,7 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
   }
   assert.deepEqual(scene.report.unsupported, []);
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  assert.equal(modifyMeshes.length, 36, '34 + 3 包管 − 1（客卫包管改走墙锚）+ 客卫壁龛与隔板 = 36；2026-12-09 合入客卫分支后实算');
+  assert.equal(modifyMeshes.length, 35, '34 + 3 包管 − 1（客卫包管改走墙锚）+ 客卫壁龛与隔板 − 1（2026-12-10 西墙台阶填平 living_west_step_fill 删除）= 35；2026-12-09 合入客卫分支后实算');
 });
 
 test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {
@@ -204,10 +205,10 @@ test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh
     result.missing.map((message) => message.split(':')[0]).sort(),
     ['pipe_box_gbath_riser', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser'],
   );
-  // 计数按件不按 mesh：拆除 3 件；改造 12 处（6 剥离 + 1 找平 + 5 扇门洞回填）；
-  // 新砌 3 面墙各计 1（不按双面粉刷面板数计）。合计 18。
-  assert.deepEqual(result.counts, { demolish: 3, modify: 12, new: 3 });
-  assert.equal(result.counts.demolish + result.counts.modify + result.counts.new, 18);
+  // 计数按件不按 mesh：拆除 3 件；改造 11 处（6 剥离 + 5 扇门洞回填；2026-12-10 西墙台阶找平 living_west_step_fill 删除，原 12 处含 1 找平）；
+  // 新砌 3 面墙各计 1（不按双面粉刷面板数计）。合计 17。
+  assert.deepEqual(result.counts, { demolish: 3, modify: 11, new: 3 });
+  assert.equal(result.counts.demolish + result.counts.modify + result.counts.new, 17);
 });
 
 test('门洞回填规格按声明派生：拆除墙上的成品门、无成品门字段的门都不派生', () => {

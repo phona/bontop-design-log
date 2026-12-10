@@ -128,6 +128,9 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
+  ['rug_living', 'sofa_3seat'], // 2026-12-10 软装：地毯 15mm 平铺地面，沙发前沿压毯后缘约 10cm，平面重叠属预期铺法
+  ['rug_living', 'footstool_movable'], // 2026-12-10 软装：脚凳站在地毯上，平面重叠属预期
+  ['rug_living', 'side_table'], // 2026-12-10 软装：小圆边几站在地毯上，平面重叠属预期
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期

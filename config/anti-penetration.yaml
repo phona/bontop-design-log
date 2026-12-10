@@ -265,6 +265,33 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
+  # ── 2026-12-10 软装：客厅地毯与压在毯上的家具 ──
+  # 地毯 15mm 平铺地面，沙发/脚凳/边几的腿脚站在毯面上；runtime 包络竖向重叠恰为毯厚 0.015m，
+  # 是「站在地毯上」的构造关系而非互撞。三条同口径，毯子换厚/撤掉时同批复核。
+  - id: rug_living_sofa_stacked
+    rule: pen.furniture.furniture
+    pair: [ld.rug_living, ld.sofa_3seat]
+    kind: stacked
+    reason: "浅色编织地毯 2.2×1.5m、低绒 15mm 平铺地面；沙发前沿压毯后缘约 10cm，沙发腿站在毯面上，竖向重叠 0.015m 即毯厚，是叠放关系而非互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: rug_living_footstool_stacked
+    rule: pen.furniture.furniture
+    pair: [ld.rug_living, ld.footstool]
+    kind: stacked
+    reason: "脚凳站在地毯上（可移，躺时拉到沙发前），竖向重叠 0.015m 即毯厚，是叠放关系而非互撞"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: rug_living_side_table_stacked
+    rule: pen.furniture.furniture
+    pair: [ld.rug_living, ld.side_table]
+    kind: stacked
+    reason: "小圆边几站在地毯上（可移），竖向重叠 0.015m 即毯厚，是叠放关系而非互撞"
+    owner: 业主
+    expires: 2027-06-30
+
   # 2026-11-13 issue #116：wardrobe_top_pelmet 豁免已删——950 衣柜 + 顶封已删，
   # 顶封现为通顶柜 mb.full_height_cabinet 2.50–2.80m 固定板的一部分，不再是独立对象。
 

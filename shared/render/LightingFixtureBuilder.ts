@@ -8,6 +8,7 @@ import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig } from '
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from './SemiFlushDomeGeometry.js';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from './CloudOrbCeilingLightGeometry.js';
 import { buildIrregularCeilingLightVisual, getIrregularCeilingLightConfig } from './IrregularCeilingLightGeometry.js';
+import { buildSlimRingCeilingLightVisual, getSlimRingCeilingLightConfig } from './SlimRingCeilingLightGeometry.js';
 
 export interface LightingFixtureBuildResult {
   group: THREE.Group;
@@ -100,7 +101,15 @@ function addDome(group: THREE.Group, fixture: RenderLightingFixture, glow: THREE
     group.add(visual);
     return visual.children.length;
   }
-  // 2026-12-10 半去客厅化：客厅主灯异形吸顶灯，三枚错位扁平蛋白石灯瓣。
+  // 2026-12-10 软装/灯具：客厅主灯异形吸顶灯改贴顶薄环（黄铜环 + 磨砂蛋白石玻璃盘），贴顶、总厚 0.06m，不吊线、不是无主灯。
+  const slimRingConfig = getSlimRingCeilingLightConfig(lighting, fixture.id);
+  if (slimRingConfig) {
+    const visual = buildSlimRingCeilingLightVisual(fixture, slimRingConfig, glow);
+    group.userData = { ...group.userData, ...visual.userData };
+    group.add(visual);
+    return visual.children.length;
+  }
+  // 2026-12-10 半去客厅化：客厅主灯异形吸顶灯，三枚错位扁平蛋白石灯瓣。2026-12-10 软装换款后由贴顶薄环接管，配方保留供历史引用。
   const irregularConfig = getIrregularCeilingLightConfig(lighting, fixture.id);
   if (irregularConfig) {
     const visual = buildIrregularCeilingLightVisual(fixture, irregularConfig, glow);

@@ -316,7 +316,7 @@ test('C2：沙发 +0.20m——只改一处声明，家具全跟随、墙插支�
 
   // 家具跟随（2026-12-10 批 A：落地灯与中心地插已删，不再跟随；2026-12-10 半去客厅化：
   // 原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，随沙发走）。
-  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.tv_wall_low']) {
+  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.rug_living']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);

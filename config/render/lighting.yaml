@@ -13,20 +13,19 @@
 fixtures:
   - id: light_living_dome
     type: dome
-    style: irregular_ceiling_light
-    finish: walnut_opal
-    # 2026-12-10 半去客厅化：主灯由 8 头复古半吸顶吊灯（Ø880mm、总高 445mm）改异形吸顶灯；
-    # 同一 id/位置/回路不动，纯渲染改动。外廓 1.10×0.70m、总厚 80mm（贴顶 50–100mm 目标内），
-    # 三枚错位扁平蛋白石灯瓣；全部尺寸为预演值，待具体款式/SKU 定。旧 8 头灯参数见 git 历史。
-    outerWidth: 1.10
-    outerDepth: 0.70
-    totalThickness: 0.08
+    style: slim_ring_ceiling_light
+    finish: brass_opal
+    # 2026-12-10 软装/灯具：主灯由异形吸顶灯（胡桃底盘 + 蛋白石三瓣）改贴顶薄环——黄铜环 + 磨砂蛋白石玻璃；
+    # 同一 id/位置/回路不动，纯渲染改动。外径 0.95m、总厚 0.06m（≤0.08m 目标），贴顶、不吊线、不是无主灯；
+    # 全部尺寸为预演值，待具体款式/SKU 定。旧异形灯参数见 git 历史。
+    outerDiameter: 0.95
+    ringRadius: 0.44
+    ringTubeRadius: 0.025
+    diffuserDiameter: 0.82
+    diffuserThickness: 0.02
+    totalThickness: 0.06
     canopyDiameter: 0.30
     canopyThickness: 0.02
-    lobes:
-      - {id: lobe_main, xOffset: -0.26, zOffset: 0.05, diameter: 0.55, thickness: 0.06}
-      - {id: lobe_side, xOffset: 0.22, zOffset: -0.08, diameter: 0.42, thickness: 0.05}
-      - {id: lobe_small, xOffset: 0.30, zOffset: 0.12, diameter: 0.34, thickness: 0.04}
   # DEC-2026-10-17-R8：按业主提供的“奶油云团吸顶灯”主图替换R12浅穹顶造型；R9 将电气锚点移到业主指定的餐厅平顶范围中心，回路与墙控不变。
   # 主体按业主参数图：深木色底盘Φ500×26mm + 乳白 PE 云罩Φ500×110mm；三球/吊线按主图比例估值，非SKU尺寸。
   - id: light_dining_pendant

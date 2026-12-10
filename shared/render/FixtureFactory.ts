@@ -889,9 +889,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     // 2026-12-10 半去客厅化：只留一只 Ø0.50m 可移小圆边几，中间地面空、铺地毯；
     // 与旧 Ø0.70 圆几同配方结构（圆角台面 + 锥形底座），按 0.50m 缩比。
+    // 2026-12-10 软装换款：台面改深胡桃木面（与沙发后低斗柜同色系）。
     type: 'side_table',
     parts: [
-      { shape: 'lathe', size: [0.50, 0.04, 0.50], profile: [[0, 0], [0.2475, 0], [0.25, 0.0025], [0.25, 0.0375], [0.2475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#3a2f26', part: 'tabletop', materialRole: 'countertop' },
+      { shape: 'lathe', size: [0.50, 0.04, 0.50], profile: [[0, 0], [0.2475, 0], [0.25, 0.0025], [0.25, 0.0375], [0.2475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#5a4632', part: 'tabletop', materialRole: 'countertop' },
       { shape: 'frustum', size: [0.18, 0.38, 0.20], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
     ],
   },
@@ -930,6 +931,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 西墙电视区：挂墙电视 + 带细腿低柜；不做木饰面/背板电视墙。
+    // 2026-12-10 软装换款：现役 ld.tv_wall_low 已拆为两只低斗柜 ld.low_chest_south/north，配方保留供测试/历史引用。
     type: 'tv_wall_low',
     parts: [
       { shape: 'box', size: [2.1, 0.32, 0.40], position: [0, 0.31, 0], color: '#503e2e', part: 'carcass', materialRole: 'cabinet_body' },
@@ -948,6 +950,31 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'cylinder', size: [0.018, 0.15, 0.018], position: [-0.92, 0.075, 0.16], color: '#2f2822', metalness: 0.35, roughness: 0.5, part: 'leg-back-left', materialRole: 'cabinet_foot' },
       { shape: 'cylinder', size: [0.018, 0.15, 0.018], position: [0.92, 0.075, 0.16], color: '#2f2822', metalness: 0.35, roughness: 0.5, part: 'leg-back-right', materialRole: 'cabinet_foot' },
       { shape: 'cylinder', size: [0.018, 0.15, 0.018], position: [0, 0.075, 0.16], color: '#2f2822', metalness: 0.35, roughness: 0.5, part: 'leg-back-center', materialRole: 'cabinet_foot' },
+    ],
+  },
+  {
+    // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m）；
+    // 深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；两只并排拼成 2.10m 放在沙发背后东侧。
+    // 局部 -z 为正面；rotation=90 后长边沿世界 z，柜门朝西、对沙发。品牌/型号/价格待选款后定。
+    type: 'low_chest_closed_105',
+    parts: [
+      { shape: 'box', size: [1.05, 0.31, 0.40], position: [0, 0.275, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.42, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.50, 0.28, 0.018], position: [-0.26, 0.275, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.50, 0.28, 0.018], position: [0.26, 0.275, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.28, 0.012], position: [0, 0.275, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.28, 0.38], position: [-0.519, 0.275, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.28, 0.38], position: [0.519, 0.275, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
+      ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，低绒 15mm；沙发前正中，沙发前沿压后缘约 10cm；
+    // 脚凳与边几站在毯上，扫地机器人上毯待实测确认。地毯不进碰撞代理（平面重叠见 verify-furniture 的 rug 层叠豁免）。
+    // 局部长边沿 x；rotation=270 后长边沿世界 z、与沙发同向。
+    type: 'rug_living',
+    parts: [
+      { shape: 'box', size: [2.2, 0.015, 1.5], position: [0, 0.0075, 0], color: '#e6ddcb', roughness: 0.95, part: 'rug', materialRole: 'upholstery' },
     ],
   },
   {

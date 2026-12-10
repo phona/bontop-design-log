@@ -5,36 +5,16 @@
       {
         "id": "light_living_dome",
         "type": "dome",
-        "style": "irregular_ceiling_light",
-        "finish": "walnut_opal",
-        "outerWidth": 1.1,
-        "outerDepth": 0.7,
-        "totalThickness": 0.08,
+        "style": "slim_ring_ceiling_light",
+        "finish": "brass_opal",
+        "outerDiameter": 0.95,
+        "ringRadius": 0.44,
+        "ringTubeRadius": 0.025,
+        "diffuserDiameter": 0.82,
+        "diffuserThickness": 0.02,
+        "totalThickness": 0.06,
         "canopyDiameter": 0.3,
-        "canopyThickness": 0.02,
-        "lobes": [
-          {
-            "id": "lobe_main",
-            "xOffset": -0.26,
-            "zOffset": 0.05,
-            "diameter": 0.55,
-            "thickness": 0.06
-          },
-          {
-            "id": "lobe_side",
-            "xOffset": 0.22,
-            "zOffset": -0.08,
-            "diameter": 0.42,
-            "thickness": 0.05
-          },
-          {
-            "id": "lobe_small",
-            "xOffset": 0.3,
-            "zOffset": 0.12,
-            "diameter": 0.34,
-            "thickness": 0.04
-          }
-        ]
+        "canopyThickness": 0.02
       },
       {
         "id": "light_dining_pendant",

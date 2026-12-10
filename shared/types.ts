@@ -2233,7 +2233,29 @@ export interface IrregularCeilingLightConfig {
   }>;
 }
 
-export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig;
+export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig | SlimRingCeilingLightConfig;
+
+/** 2026-12-10 软装/灯具：客厅主灯由异形吸顶灯改贴顶薄环；与其它 dome 变体同属 type 'dome'，用 style 字面量区分。 */
+export interface SlimRingCeilingLightConfig {
+  id: string;
+  type: 'dome';
+  style: 'slim_ring_ceiling_light';
+  finish: 'brass_opal';
+  /** Fixture envelope diameter（薄环外径，预演值，待具体款式/SKU 定）。 */
+  outerDiameter: number;
+  /** Brass ring centreline radius（预演值）。 */
+  ringRadius: number;
+  /** Brass ring tube radius（预演值）。 */
+  ringTubeRadius: number;
+  /** Frosted opal diffuser disc diameter（预演值，须落在黄铜环内圈内）。 */
+  diffuserDiameter: number;
+  /** Frosted opal diffuser disc thickness（预演值）。 */
+  diffuserThickness: number;
+  /** Ceiling anchor plane to the lowest visible point（贴顶薄环，总厚 ≤0.08m，预演值）。 */
+  totalThickness: number;
+  canopyDiameter: number;
+  canopyThickness: number;
+}
 export interface LightingRenderConfig {
   fixtures: DetailedLightingFixtureConfig[];
 }
@@ -2717,7 +2739,9 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   entry_half_height_cabinet: { width: 1.46, depth: 0.45 }, // 门内右手双面矮柜+通顶长虹玻璃屏风；声明 footprint x[11.1354,11.5854] z[2.65,4.11]
   wall_cabinet_tall: { width: 1.35, depth: 0.35 }, // 西墙实体墙段 z=5.55-6.90
   tv_display_cabinet: { width: 1.35, depth: 0.35 }, // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架
-  tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）
+  tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）；2026-12-10 半去客厅化后现役 ld.tv_wall_low 已拆为两只 low_chest_closed_105，配方保留供历史引用
+  low_chest_closed_105: { width: 1.05, depth: 0.4 }, // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m），深胡桃平门、按压无拉手、无开放格；两只并排拼成 2.10m 放在沙发背后东侧
+  rug_living: { width: 2.2, depth: 1.5 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认
   desk: { width: 1.2, depth: 0.6 }, // 2026-11-16 核实：0.6 是 study.desk 的目录值（该件无行内尺寸，走目录）；bnw.desk 窄桌行内 depth 0.45 优先，目录不改——同 type 两件不同深，拆 type 成本高于收益，行内值优先（vanity_layout > inline > DIMS）
   bookshelf: { width: 0.8, depth: 0.3 },
   squat_rack: { width: 1.515, depth: 0.95 },

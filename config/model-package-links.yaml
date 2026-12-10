@@ -57,7 +57,7 @@ links:
     mapping_status: mapped
     scope:
       - {source: model_geometry, select: {collections: [walls, openings]}}
-      - {source: overlay, select: {ids: [living_west_step_fill]}}
+      # 2026-12-10 软装/西墙不做回填：living_west_step_fill（客厅西墙 100mm 台阶找平层）已删，overlay 选择器同步去掉；原口径见 openings.yaml 头注与 git 历史。
       - {source: mep_routes, select: {ids: [pen_kitchen_water_heater_flue, pen_kitchen_water_heater_hot, pen_kitchen_water_heater_balcony, pen_kitchen_water_heater_recirc, pen_kitchen_water_heater_gas]}}
   - id: MODEL-PKG-030
     phase_id: phase_1_basic_occupancy
@@ -383,7 +383,8 @@ links:
     mapping_status: mapped
     # 2026-11-10（issue #191）：原 {room_ids: [living_dining], types: [tv_wall_low, tv_65,
     # wall_cabinet_tall]} 按「房间 ∩ 类型」解析出这 3 个对象 id。
-    scope: [{source: furnishings, select: {ids: [ld.wall_cabinet_tall, ld.tv_wall_low, ld.tv_65]}}]
+    # 2026-12-10 软装换款：ld.tv_wall_low 拆为两只成品低斗柜 ld.low_chest_south/north，3→4 个对象 id。
+    scope: [{source: furnishings, select: {ids: [ld.wall_cabinet_tall, ld.low_chest_south, ld.low_chest_north, ld.tv_65]}}]
   - id: MODEL-P2-020
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-020}
@@ -403,7 +404,8 @@ links:
     # plant_fiddle]} 按「房间 ∩ 类型」解析出这 3 个对象 id。
     # 2026-12-10 批 A：ld.floor_lamp 删除（业主裁定落地灯不要了），3→2 个对象 id。
     # 2026-12-10 半去客厅化：ld.coffee_table 删除，改 ld.side_table（Ø0.50 小圆边几）+ ld.footstool（可移小脚凳），2→3 个对象 id。
-    scope: [{source: furnishings, select: {ids: [ld.plant_fiddle, ld.side_table, ld.footstool]}}]
+    # 2026-12-10 软装换款：新增地毯 ld.rug_living（沙发前正中），3→4 个对象 id。
+    scope: [{source: furnishings, select: {ids: [ld.plant_fiddle, ld.side_table, ld.footstool, ld.rug_living]}}]
   - id: MODEL-P2-070
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-070}
