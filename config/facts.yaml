@@ -564,6 +564,8 @@ facts:
     # 2026-12-03 MEP 实施：新增 strong-power-kitchen-appliance-cabinet rough-in，139→140；
     # 2026-12-06 浴霸线控面板追改：增两条 strong-signal-batheheater-*，177→179。
     # 2026-12-07 算量对账：餐边柜三盏拆为三条端点路线，176→178。
+    # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，新增供电路线
+    # strong-light-bedrooms-study-guest-bed-n，175→176。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -1128,6 +1130,7 @@ facts:
   # 「回路够不够」「箱体位数够不够」的结论全部失据，且底盒预埋后不可返工。
   # 2026-12-03 新增 sock_kitchen_appliance_cabinet（微波炉+饭煲 SKU/高度/回路 pending），102→103；
   # 2026-12-06 浴霸线控面板追改：删无线面板、增两个 ac_controller，120→121。
+  # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，119→120。
   # 该点双 pending，未激活前不进 topology、箱体或算量。
   - id: fact.electrical_points_count
     kind: derived
