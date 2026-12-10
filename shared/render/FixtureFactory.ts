@@ -980,22 +980,40 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-10 半去客厅化：65 寸上不锈钢 A 形带轮移动电视架，固定停西墙、不天天推。
-    // 屏 1.45×0.84m（中心 y 1.20、底 0.78m），A 形斜腿 + 胡桃置物板（y 0.42，可放绿植）+ 两条落地脚 + 四只脚轮；
+    // 屏 1.45×0.84m（中心 y 1.20、底 0.78m）；两侧各一副真 A 形架：前后斜撑在进深方向张开、
+    // 顶端在屏后汇合（y 1.05、z 0）、底端落在沿进深的落地脚上（z ±0.28），不是往左右外撇的两条细腿；
+    // 胡桃置物板 1.10×0.34m、厚 40mm（y 0.40，板上放一盆小绿植）+ 屏后挂轨与后横档 + Ø90mm 脚轮四只；
+    // 电源线一根藏在架后（x 0.42、z 0.22）。footprint 1.45×0.65m、屏中心、屏底、视距均不动；
     // 脚架深 0.65m、屏底高度为设计值，待实物电视架实测改。局部 -z 为屏面（rotation=270 后朝东客厅）。
     type: 'tv_65_mobile_stand',
     parts: [
       { shape: 'box', size: [1.45, 0.84, 0.07], position: [0, 1.20, 0], color: '#141414', metalness: 0.15, roughness: 0.25, part: 'frame', materialRole: 'tv_frame' },
       { shape: 'box', size: [1.37, 0.77, 0.012], position: [0, 1.20, -0.041], color: '#202b32', metalness: 0.05, roughness: 0.18, part: 'screen', materialRole: 'tv_screen' },
-      { shape: 'box', size: [0.06, 1.20, 0.05], rotation: [0, 0, 0.16], position: [-0.52, 0.65, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'leg-left', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.06, 1.20, 0.05], rotation: [0, 0, -0.16], position: [0.52, 0.65, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'leg-right', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [1.00, 0.05, 0.04], position: [0, 0.45, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'crossbar', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [1.10, 0.03, 0.30], position: [0, 0.42, 0.10], color: '#654b37', part: 'shelf', materialRole: 'countertop' },
-      { shape: 'box', size: [0.08, 0.05, 0.54], position: [-0.60, 0.075, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'foot-left', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.08, 0.05, 0.54], position: [0.60, 0.075, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'foot-right', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.07, 0.05, 0.07], position: [-0.60, 0.025, -0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-back', materialRole: 'hardware' },
-      { shape: 'box', size: [0.07, 0.05, 0.07], position: [-0.60, 0.025, 0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-front', materialRole: 'hardware' },
-      { shape: 'box', size: [0.07, 0.05, 0.07], position: [0.60, 0.025, -0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-back', materialRole: 'hardware' },
-      { shape: 'box', size: [0.07, 0.05, 0.07], position: [0.60, 0.025, 0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-front', materialRole: 'hardware' },
+      // 屏后挂轨：两副 A 架顶端汇合处，亮不锈钢。
+      { shape: 'box', size: [1.10, 0.09, 0.05], position: [0, 1.02, 0.08], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'mount-rail', materialRole: 'fixture_metal' },
+      // 后横档：屏后、后斜撑之间。
+      { shape: 'box', size: [1.04, 0.05, 0.05], position: [0, 0.86, 0.10], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'crossbar-rear', materialRole: 'fixture_metal' },
+      // 左侧 A 架：前斜撑（顶端 z 0 → 底端 z −0.28）+ 后斜撑（顶端 z 0 → 底端 z +0.28），90×60mm 管。
+      { shape: 'box', size: [0.09, 0.94, 0.06], rotation: [0.30, 0, 0], position: [-0.52, 0.60, -0.14], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'leg-left-front', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.09, 0.94, 0.06], rotation: [-0.30, 0, 0], position: [-0.52, 0.60, 0.14], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'leg-left-back', materialRole: 'fixture_metal' },
+      // 右侧 A 架，同左。
+      { shape: 'box', size: [0.09, 0.94, 0.06], rotation: [0.30, 0, 0], position: [0.52, 0.60, -0.14], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'leg-right-front', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.09, 0.94, 0.06], rotation: [-0.30, 0, 0], position: [0.52, 0.60, 0.14], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'leg-right-back', materialRole: 'fixture_metal' },
+      // 胡桃置物板：厚 40mm、深 340mm，刚好搭在前后斜撑之间，板上放绿植。
+      { shape: 'box', size: [1.10, 0.04, 0.34], position: [0, 0.40, 0], color: '#6b4a33', roughness: 0.5, part: 'shelf', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.09, 0.11, 0.09], position: [-0.32, 0.475, 0], color: '#b8794e', roughness: 0.8, part: 'shelf-plant-pot', materialRole: 'planter' },
+      { shape: 'box', size: [0.24, 0.16, 0.10], position: [-0.32, 0.60, 0], color: '#4c6b45', roughness: 0.9, part: 'shelf-plant-low', materialRole: 'plant' },
+      { shape: 'box', size: [0.18, 0.14, 0.10], position: [-0.28, 0.70, 0], color: '#58784d', roughness: 0.9, part: 'shelf-plant-high', materialRole: 'plant' },
+      // 落地脚：沿进深 600mm、100×60mm，斜撑底端正好落在脚顶。
+      { shape: 'box', size: [0.10, 0.06, 0.60], position: [-0.52, 0.12, 0], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'foot-left', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.10, 0.06, 0.60], position: [0.52, 0.12, 0], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'foot-right', materialRole: 'fixture_metal' },
+      // 脚轮四只：Ø90mm 圆轮，轴沿局部 x，可读出“带轮”。
+      { shape: 'cylinder', size: [0.045, 0.05, 0.045], rotation: [0, 0, Math.PI / 2], position: [-0.52, 0.045, -0.24], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-front', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.045, 0.05, 0.045], rotation: [0, 0, Math.PI / 2], position: [-0.52, 0.045, 0.24], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-back', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.045, 0.05, 0.045], rotation: [0, 0, Math.PI / 2], position: [0.52, 0.045, -0.24], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-front', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.045, 0.05, 0.045], rotation: [0, 0, Math.PI / 2], position: [0.52, 0.045, 0.24], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-back', materialRole: 'hardware' },
+      // 电源线：屏底垂下、藏在架后（置物板后沿之外），停放时不露在屏前。
+      { shape: 'box', size: [0.018, 0.60, 0.018], position: [0.42, 0.48, 0.22], color: '#1a1a1a', roughness: 0.6, part: 'cable', materialRole: 'cable' },
     ],
   },
   {
