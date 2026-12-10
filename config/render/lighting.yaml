@@ -13,52 +13,20 @@
 fixtures:
   - id: light_living_dome
     type: dome
-    style: multi_globe_semi_flush_chandelier
-    finish: antique_wood_copper_opal
-    # DEC-2026-10-17-R1当前视觉候选：厂商图标注外径Ø880mm、总高445mm；总高按顶面锚点至最低点解释。
-    outerWidth: 0.88
-    outerDepth: 0.88
-    totalThickness: 0.445
-    # 图示吸顶盘Φ130×35mm、单杆100mm；中心台阶盘与球形关节未标尺寸，按画面比例作造型预演拟合。
-    canopyDiameter: 0.13
-    canopyThickness: 0.035
-    stemRadius: 0.006
-    stemLength: 0.1
-    jointBallDiameter: 0.05
-    hubUpperDiscDiameter: 0.16
-    hubUpperDiscThickness: 0.04
-    hubUpperDiscCenterOffsetY: -0.215
-    hubDiscGap: 0.1045
-    hubLowerDiscDiameter: 0.13
-    hubLowerDiscThickness: 0.04
-    hubLowerDiscCenterOffsetY: -0.3595
-    hubFinialDiameter: 0.065
-    # 当前8根古铜弧臂从下杯同一台面起弧，统一rise曲线接至同高灯座；45°水平错位是预演假设。
-    armTubeRadius: 0.007
-    armBow: 0.1
-    socketDiameter: 0.04
-    socketHeight: 0.05
-    globeDiameter: 0.15
-    globeHeight: 0.14
-    armTiers:
-      - count: 4
-        angularOffsetDeg: 0
-        globeRadius: 0.365
-        globeCenterOffsetY: -0.375
-        hubAttachment: lower_disc
-        armStartRadius: 0.058
-        armStartOffsetY: -0.3595
-        sweep: rise
-        tiltDeg: 0
-      - count: 4
-        angularOffsetDeg: 45
-        globeRadius: 0.365
-        globeCenterOffsetY: -0.375
-        hubAttachment: lower_disc
-        armStartRadius: 0.058
-        armStartOffsetY: -0.3595
-        sweep: rise
-        tiltDeg: 0
+    style: irregular_ceiling_light
+    finish: walnut_opal
+    # 2026-12-10 半去客厅化：主灯由 8 头复古半吸顶吊灯（Ø880mm、总高 445mm）改异形吸顶灯；
+    # 同一 id/位置/回路不动，纯渲染改动。外廓 1.10×0.70m、总厚 80mm（贴顶 50–100mm 目标内），
+    # 三枚错位扁平蛋白石灯瓣；全部尺寸为预演值，待具体款式/SKU 定。旧 8 头灯参数见 git 历史。
+    outerWidth: 1.10
+    outerDepth: 0.70
+    totalThickness: 0.08
+    canopyDiameter: 0.30
+    canopyThickness: 0.02
+    lobes:
+      - {id: lobe_main, xOffset: -0.26, zOffset: 0.05, diameter: 0.55, thickness: 0.06}
+      - {id: lobe_side, xOffset: 0.22, zOffset: -0.08, diameter: 0.42, thickness: 0.05}
+      - {id: lobe_small, xOffset: 0.30, zOffset: 0.12, diameter: 0.34, thickness: 0.04}
   # DEC-2026-10-17-R8：按业主提供的“奶油云团吸顶灯”主图替换R12浅穹顶造型；R9 将电气锚点移到业主指定的餐厅平顶范围中心，回路与墙控不变。
   # 主体按业主参数图：深木色底盘Φ500×26mm + 乳白 PE 云罩Φ500×110mm；三球/吊线按主图比例估值，非SKU尺寸。
   - id: light_dining_pendant

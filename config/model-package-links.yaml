@@ -402,7 +402,8 @@ links:
     # 2026-11-10（issue #191）：原 {room_ids: [living_dining], types: [coffee_table, floor_lamp,
     # plant_fiddle]} 按「房间 ∩ 类型」解析出这 3 个对象 id。
     # 2026-12-10 批 A：ld.floor_lamp 删除（业主裁定落地灯不要了），3→2 个对象 id。
-    scope: [{source: furnishings, select: {ids: [ld.plant_fiddle, ld.coffee_table]}}]
+    # 2026-12-10 半去客厅化：ld.coffee_table 删除，改 ld.side_table（Ø0.50 小圆边几）+ ld.footstool（可移小脚凳），2→3 个对象 id。
+    scope: [{source: furnishings, select: {ids: [ld.plant_fiddle, ld.side_table, ld.footstool]}}]
   - id: MODEL-P2-070
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-070}

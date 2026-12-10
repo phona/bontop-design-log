@@ -2209,7 +2209,31 @@ export interface CloudOrbCeilingLightConfig {
   }>;
 }
 
-export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig;
+/** 2026-12-10 半去客厅化：客厅主灯改异形吸顶灯；与其它 dome 变体同属 type 'dome'，用 style 字面量区分。 */
+export interface IrregularCeilingLightConfig {
+  id: string;
+  type: 'dome';
+  style: 'irregular_ceiling_light';
+  finish: 'walnut_opal';
+  /** Fixture envelope along x（异形外轮廓长轴，预演值，待具体款式/SKU 定）。 */
+  outerWidth: number;
+  /** Fixture envelope along z（异形外轮廓短轴，预演值）。 */
+  outerDepth: number;
+  /** Ceiling anchor plane to the lowest visible point（贴顶 50–100mm 目标内，预演值）。 */
+  totalThickness: number;
+  canopyDiameter: number;
+  canopyThickness: number;
+  /** Three flattened opal lobes forming the irregular cluster; each entry is [xOffset, zOffset, diameter, thickness] relative to the fixture centre, all preview values. */
+  lobes: Array<{
+    id: string;
+    xOffset: number;
+    zOffset: number;
+    diameter: number;
+    thickness: number;
+  }>;
+}
+
+export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig;
 export interface LightingRenderConfig {
   fixtures: DetailedLightingFixtureConfig[];
 }
@@ -2674,17 +2698,20 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   study_seasonal_wardrobe_wall: { width: 1.70, depth: 0.55 }, // 2026-09-03 书房东墙季节后台柜：1.70m 沿墙×0.55m 深×2.40m 高（非通顶）；rotation=270 后长边沿世界 z、柜门朝西；2026-11-16 核实：1.70 是配方基数，不改——三件行内宽 1.80/0.322/1.86 各自优先（vanity_layout > inline > DIMS），改目录会动渲染门面余量（furniture-inline-dimensions.test.ts 钉住 stub 北端 6.128），不拆 type
   towel_set: { width: 0.45, depth: 0.06 }, // 2026-12-07 实测包络纠偏：杆长0.45沿墙、含毛巾凸出0.06；配方以原点居中，rotation=90后贴南北向墙
-  sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
+  sofa_3seat: { width: 2.65, depth: 0.95 }, // 2026-12-10 半去客厅化：直排 3.2m 改 2.65m 米白布面细扶手低靠背（靠背高 70–75cm），贵妃取消；南侧通道回到 0.785m；旧 3.2m 口径见 git 历史
   dining_table: { width: 1.4, depth: 0.8 },
   dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅
   kitchen_island: { width: 1.64, depth: 0.6 }, // 2026-12-02 抖家图岛台：实测 1.64×0.60m，高 0.90m，配 2 圆凳
   stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m、带方形脚踏
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },
-  tv_65: { width: 1.45, depth: 0.25 },
+  tv_65: { width: 1.45, depth: 0.25 }, // 挂墙版配方保留（scene-builder 测试仍用）；现役 ld.tv_65 已改 tv_65_mobile_stand
+  tv_65_mobile_stand: { width: 1.45, depth: 0.65 }, // 2026-12-10 半去客厅化：不锈钢 A 形带轮移动电视架，屏 1.45×0.84（中心 y 1.20），脚架深 0.65m；尺寸为设计值，待实物电视架实测改
+  side_table: { width: 0.5, depth: 0.5 }, // 2026-12-10 半去客厅化：Ø0.50m 可移小圆边几，取代 Ø0.70 原圆几；中间地面空
+  footstool_movable: { width: 0.5, depth: 0.4 }, // 2026-12-10 半去客厅化：可移小脚凳 0.50×0.40m（常规值，待成品选定后改）
   floor_lamp: { width: 0.32, depth: 0.32 },
   plant_fiddle: { width: 0.5, depth: 0.5 },
-  coffee_table: { width: 0.7, depth: 0.7 },
+  coffee_table: { width: 0.7, depth: 0.7 }, // 旧 Ø0.70 圆几配方保留；现役 ld.coffee_table 已删，改 ld.side_table
   shoe_cabinet: { width: 1.5, depth: 0.35 },
   garden_entry_station: { width: 1.1, depth: 0.38 }, // 可移动鞋柜+自立洞洞板，不挂墙
   entry_half_height_cabinet: { width: 1.46, depth: 0.45 }, // 门内右手双面矮柜+通顶长虹玻璃屏风；声明 footprint x[11.1354,11.5854] z[2.65,4.11]

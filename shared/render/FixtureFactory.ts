@@ -452,14 +452,16 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-10 半去客厅化：3.2m 蓝灰直排改 2.65m 米白布面细扶手低靠背直排（靠垫顶 0.75m，70–75cm 目标上限），贵妃取消；
+    // 底座 2.57×0.95m、三张 0.80m 坐垫、扶手 ±1.275m、腿 ±1.10m；结构不变（13 件、三坐垫、三靠垫、四腿）。
     type: 'sofa_3seat',
     parts: [
-      { shape: 'rounded_box', size: [3.12, 0.20, 0.90], cornerRadius: 0.035, position: [0, 0.20, 0], color: '#6B8E9B', part: 'base-frame', materialRole: 'upholstery' },
-      ...[-1.0, 0, 1.0].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.96, 0.22, 0.72] as [number, number, number], cornerRadius: 0.055, position: [x, 0.40, 0.05] as [number, number, number], color: '#6B8E9B', part: `seat-cushion-${index + 1}`, materialRole: 'upholstery' })),
-      ...[-1.0, 0, 1.0].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.96, 0.44, 0.18] as [number, number, number], cornerRadius: 0.045, position: [x, 0.58, -0.365] as [number, number, number], color: '#5A7D8A', part: `back-cushion-${index + 1}`, materialRole: 'upholstery' })),
-      { shape: 'rounded_box', size: [0.15, 0.50, 0.90], cornerRadius: 0.06, position: [-1.60, 0.42, 0], color: '#5A7D8A', part: 'arm-left', materialRole: 'upholstery' },
-      { shape: 'rounded_box', size: [0.15, 0.50, 0.90], cornerRadius: 0.06, position: [1.60, 0.42, 0], color: '#5A7D8A', part: 'arm-right', materialRole: 'upholstery' },
-      ...[-1.35, 1.35].flatMap((x) => [-0.32, 0.32].map((z, index) => ({ shape: 'frustum' as const, size: [0.013, 0.12, 0.020] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#444444', metalness: 0.8, roughness: 0.4, part: `leg-${x < 0 ? 'left' : 'right'}-${index + 1}`, materialRole: 'hardware' }))),
+      { shape: 'rounded_box', size: [2.57, 0.20, 0.95], cornerRadius: 0.035, position: [0, 0.20, 0], color: '#e9e2d5', part: 'base-frame', materialRole: 'upholstery' },
+      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.80, 0.22, 0.77] as [number, number, number], cornerRadius: 0.055, position: [x, 0.40, 0.05] as [number, number, number], color: '#e9e2d5', part: `seat-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      ...[-0.85, 0, 0.85].map((x, index) => ({ shape: 'rounded_box' as const, size: [0.80, 0.44, 0.18] as [number, number, number], cornerRadius: 0.045, position: [x, 0.53, -0.385] as [number, number, number], color: '#ded4c3', part: `back-cushion-${index + 1}`, materialRole: 'upholstery' })),
+      { shape: 'rounded_box', size: [0.15, 0.50, 0.95], cornerRadius: 0.06, position: [-1.275, 0.42, 0], color: '#ded4c3', part: 'arm-left', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.15, 0.50, 0.95], cornerRadius: 0.06, position: [1.275, 0.42, 0], color: '#ded4c3', part: 'arm-right', materialRole: 'upholstery' },
+      ...[-1.10, 1.10].flatMap((x) => [-0.33, 0.33].map((z, index) => ({ shape: 'frustum' as const, size: [0.013, 0.12, 0.020] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#444444', metalness: 0.8, roughness: 0.4, part: `leg-${x < 0 ? 'left' : 'right'}-${index + 1}`, materialRole: 'hardware' }))),
     ],
   },
   {
@@ -877,10 +879,32 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-11-28 用户委托助手定（圆几）：有小孩、无尖角；厅中悬浮沙发配圆几无固定朝向、
     // 好挪动。圆形台面直径 0.7m（与旧方几 0.7×0.7 同 AABB，空间校验不受影响），
     // 圆柱底座直径 0.5m。目录尺寸仍记 0.7×0.7（直径口径）。
+    // 2026-12-10 半去客厅化：现役 ld.coffee_table 已删（改 ld.side_table），本配方保留供测试/历史引用。
     type: 'coffee_table',
     parts: [
       { shape: 'lathe', size: [0.70, 0.04, 0.70], profile: [[0, 0], [0.3475, 0], [0.35, 0.0025], [0.35, 0.0375], [0.3475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#3a2f26', part: 'tabletop', materialRole: 'countertop' },
       { shape: 'frustum', size: [0.23, 0.38, 0.25], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
+    ],
+  },
+  {
+    // 2026-12-10 半去客厅化：只留一只 Ø0.50m 可移小圆边几，中间地面空、铺地毯；
+    // 与旧 Ø0.70 圆几同配方结构（圆角台面 + 锥形底座），按 0.50m 缩比。
+    type: 'side_table',
+    parts: [
+      { shape: 'lathe', size: [0.50, 0.04, 0.50], profile: [[0, 0], [0.2475, 0], [0.25, 0.0025], [0.25, 0.0375], [0.2475, 0.04], [0, 0.04]], position: [0, 0.4, 0], color: '#3a2f26', part: 'tabletop', materialRole: 'countertop' },
+      { shape: 'frustum', size: [0.18, 0.38, 0.20], position: [0, 0.19, 0], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
+    ],
+  },
+  {
+    // 2026-12-10 半去客厅化：可移小脚凳 0.50×0.40m（常规值，待成品选定后改），躺时拉到沙发前、不躺推走；
+    // 米白布面坐垫 + 四条短腿，与新沙发同色。
+    type: 'footstool_movable',
+    parts: [
+      { shape: 'rounded_box', size: [0.50, 0.16, 0.40], cornerRadius: 0.04, position: [0, 0.26, 0], color: '#e9e2d5', part: 'cushion', materialRole: 'upholstery' },
+      { shape: 'frustum', size: [0.012, 0.18, 0.016], position: [-0.20, 0.09, -0.15], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-left', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.012, 0.18, 0.016], position: [0.20, 0.09, -0.15], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-right', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.012, 0.18, 0.016], position: [-0.20, 0.09, 0.15], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-front-left', materialRole: 'hardware' },
+      { shape: 'frustum', size: [0.012, 0.18, 0.016], position: [0.20, 0.09, 0.15], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-front-right', materialRole: 'hardware' },
     ],
   },
   {
@@ -952,6 +976,26 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       { shape: 'box', size: [1.45, 0.84, 0.07], position: [0, 1.52, 0], color: '#141414', metalness: 0.15, roughness: 0.25, part: 'frame', materialRole: 'tv_frame' },
       { shape: 'box', size: [1.37, 0.77, 0.012], position: [0, 1.52, -0.041], color: '#202b32', metalness: 0.05, roughness: 0.18, part: 'screen', materialRole: 'tv_screen' },
+    ],
+  },
+  {
+    // 2026-12-10 半去客厅化：65 寸上不锈钢 A 形带轮移动电视架，固定停西墙、不天天推。
+    // 屏 1.45×0.84m（中心 y 1.20、底 0.78m），A 形斜腿 + 胡桃置物板（y 0.42，可放绿植）+ 两条落地脚 + 四只脚轮；
+    // 脚架深 0.65m、屏底高度为设计值，待实物电视架实测改。局部 -z 为屏面（rotation=270 后朝东客厅）。
+    type: 'tv_65_mobile_stand',
+    parts: [
+      { shape: 'box', size: [1.45, 0.84, 0.07], position: [0, 1.20, 0], color: '#141414', metalness: 0.15, roughness: 0.25, part: 'frame', materialRole: 'tv_frame' },
+      { shape: 'box', size: [1.37, 0.77, 0.012], position: [0, 1.20, -0.041], color: '#202b32', metalness: 0.05, roughness: 0.18, part: 'screen', materialRole: 'tv_screen' },
+      { shape: 'box', size: [0.06, 1.20, 0.05], rotation: [0, 0, 0.16], position: [-0.52, 0.65, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'leg-left', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.06, 1.20, 0.05], rotation: [0, 0, -0.16], position: [0.52, 0.65, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'leg-right', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [1.00, 0.05, 0.04], position: [0, 0.45, 0.02], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'crossbar', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [1.10, 0.03, 0.30], position: [0, 0.42, 0.10], color: '#654b37', part: 'shelf', materialRole: 'countertop' },
+      { shape: 'box', size: [0.08, 0.05, 0.54], position: [-0.60, 0.075, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'foot-left', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.08, 0.05, 0.54], position: [0.60, 0.075, 0], color: '#c0c0c0', metalness: 0.6, roughness: 0.2, part: 'foot-right', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.07, 0.05, 0.07], position: [-0.60, 0.025, -0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-back', materialRole: 'hardware' },
+      { shape: 'box', size: [0.07, 0.05, 0.07], position: [-0.60, 0.025, 0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-left-front', materialRole: 'hardware' },
+      { shape: 'box', size: [0.07, 0.05, 0.07], position: [0.60, 0.025, -0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-back', materialRole: 'hardware' },
+      { shape: 'box', size: [0.07, 0.05, 0.07], position: [0.60, 0.025, 0.22], color: '#222222', metalness: 0.7, roughness: 0.4, part: 'caster-right-front', materialRole: 'hardware' },
     ],
   },
   {

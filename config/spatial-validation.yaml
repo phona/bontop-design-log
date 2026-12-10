@@ -104,6 +104,7 @@ furniture_profiles:
   dressing_stool: { profile: freestanding }
   dryer: { profile: freestanding }
   floor_lamp: { profile: freestanding }
+  footstool_movable: { profile: freestanding } # 2026-12-10 半去客厅化：可移小脚凳 0.50×0.40m
   fridge: { profile: freestanding }
   garden_entry_station: { profile: freestanding }
   kitchen_island: { profile: freestanding } # 2026-12-03 业主收北缝：1.64×0.665m
@@ -125,12 +126,14 @@ furniture_profiles:
   robot_dock_gbath: { profile: freestanding }
   rollable_training_mat: { profile: freestanding }
   shelf: { profile: freestanding }
+  side_table: { profile: freestanding } # 2026-12-10 半去客厅化：Ø0.50m 可移小圆边几
   sink: { profile: freestanding }
   sofa_3seat: { profile: freestanding }
   stool_round: { profile: freestanding } # 2026-12-02 抖家图岛台圆凳 Ø0.34m
   toilet: { profile: freestanding }
   towel_set: { profile: freestanding }
   tv_65: { profile: freestanding }
+  tv_65_mobile_stand: { profile: freestanding } # 2026-12-10 半去客厅化：不锈钢 A 形带轮移动电视架
   tv_display_cabinet: { profile: freestanding }
   tv_wall_low: { profile: freestanding }
   washer: { profile: freestanding }

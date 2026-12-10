@@ -2,7 +2,8 @@
  * Issue #98 二阶段 Tier 2 永久回归测试：13 件家具关系化后的传动实验。
  *
  * 迁移范围（config/house.yaml）：
- * - 电视轴 3 件 anchor ld.tv_65：ld.wall_cabinet_tall、ld.tv_wall_low、ld.plant_fiddle
+ * - 电视轴 anchor ld.tv_65：ld.wall_cabinet_tall、ld.plant_fiddle（2026-12-10 半去客厅化：
+ *   ld.tv_wall_low 改锚 ld.sofa_3seat，随沙发走，不再直锚电视）
  * - 床头柜 2 件 anchor mb.bed_180：mb.bedside_cabinet_north/south
  * - 西北卧 3 件：bnw.wardrobe_180 墙锚 w_nw_south、bnw.desk 墙锚 w_mbath_east、
  *   bnw.chair anchor bnw.desk
@@ -136,7 +137,8 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   assert.deepEqual(after.pointDiagnostics, [], '移动后点位解算须无诊断');
   const fAfter = furnitureMap(after);
-  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.coffee_table']) {
+  // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，仍随电视东移。
+  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.side_table', 'ld.footstool']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）

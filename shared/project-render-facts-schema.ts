@@ -1015,8 +1015,47 @@ export const CloudOrbCeilingLightConfigSchema = z.object({
     }
   }
 });
+/** 2026-12-10 半去客厅化：客厅主灯异形吸顶灯；三枚错位扁平蛋白石灯瓣，尺寸全为预演值，待具体款式/SKU 定。 */
+export const IrregularCeilingLightConfigSchema = z.object({
+  id: nonEmpty,
+  type: z.literal('dome'),
+  style: z.literal('irregular_ceiling_light'),
+  finish: z.literal('walnut_opal'),
+  outerWidth: finiteNumber.positive(),
+  outerDepth: finiteNumber.positive(),
+  totalThickness: finiteNumber.positive(),
+  canopyDiameter: finiteNumber.positive(),
+  canopyThickness: finiteNumber.positive(),
+  lobes: z.array(z.object({
+    id: nonEmpty,
+    xOffset: finiteNumber,
+    zOffset: finiteNumber,
+    diameter: finiteNumber.positive(),
+    thickness: finiteNumber.positive(),
+  }).strict()).length(3),
+}).strict().superRefine((value, ctx) => {
+  if (value.canopyDiameter >= Math.min(value.outerWidth, value.outerDepth)) {
+    ctx.addIssue({ code: 'custom', message: 'ceiling canopy must fit inside the fixture envelope', path: ['canopyDiameter'] });
+  }
+  const ids = new Set<string>();
+  let maxThickness = 0;
+  for (const [index, lobe] of value.lobes.entries()) {
+    if (ids.has(lobe.id)) ctx.addIssue({ code: 'custom', message: `duplicate lobe id: ${lobe.id}`, path: ['lobes', index, 'id'] });
+    ids.add(lobe.id);
+    if (Math.abs(lobe.xOffset) + lobe.diameter / 2 > value.outerWidth / 2 + 1e-9) {
+      ctx.addIssue({ code: 'custom', message: 'lobe must stay inside the declared body footprint', path: ['lobes', index] });
+    }
+    if (Math.abs(lobe.zOffset) + lobe.diameter / 2 > value.outerDepth / 2 + 1e-9) {
+      ctx.addIssue({ code: 'custom', message: 'lobe must stay inside the declared body footprint', path: ['lobes', index] });
+    }
+    maxThickness = Math.max(maxThickness, lobe.thickness);
+  }
+  if (value.canopyThickness + maxThickness > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'canopy + thickest lobe exceed the total fixture drop', path: ['totalThickness'] });
+  }
+});
 /** Dome render styles share electrical type 'dome'/'ceiling_light'; the style literal discriminates the geometry. */
-export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema]);
+export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema]);
 export const LightingRenderConfigSchema = z.object({
   fixtures: z.array(z.discriminatedUnion('type', [TrackLightConfigSchema, WallLampConfigSchema, DomeFixtureConfigSchema])),
 }).strict();

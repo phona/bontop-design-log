@@ -23,7 +23,10 @@ proximity:
     # 2026-10-04：house.yaml furnishings 实际放置的是 tv_wall_low（2.1m 深胡桃带细腿落地低柜
     # @(7.48,8.00)）+ tv_65（65 寸电视挂墙 @(7.42,8.00)），从未有过 type: tv_stand。
     # 原 tv_stand 使本规则空转（c.rule_targets_exist 报 rule_target_absent），改为真实 type。
-    b: { file: furniture, match: { type: tv_wall_low } }
+    # 2026-12-10 半去客厅化：低柜移位到沙发背后东侧，不再服务电视；电视改不锈钢 A 形带轮移动电视架
+    # （ld.tv_65，屏中心 (7.75,8.00)），b 侧改指电视架类型 tv_65_mobile_stand（全仓仅此一件），
+    # 插座距其中心约 0.53m。注意：verify-rules 的家具条目 id 是 `房间/type` 形，不能用稳定 id ld.tv_65 匹配。
+    b: { file: furniture, match: { type: tv_65_mobile_stand } }
     max_distance: 1.5
     severity: warn
 

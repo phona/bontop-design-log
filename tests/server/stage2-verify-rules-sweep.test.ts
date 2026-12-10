@@ -137,20 +137,19 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
     }
   });
 
-  it('proximity b 侧正例：anchor 电视柜远离插座时邻近告警', () => {
+  it('proximity b 侧正例：移动电视架远离插座时邻近告警', () => {
     const sandbox = makeSandbox();
     try {
-      // 电视柜改 anchor（相对电视 +0.06,+1.60，测试选定值）：解算位距电视插座 >1.5m，仍在房内。
+      // 电视架南移 1.60m（测试选定值，z 8.00→9.60）：解算位距电视插座 >1.5m。
+      // 2026-12-10 半去客厅化：b 侧由西墙低柜改指移动电视架本体 ld.tv_65（绝对坐标，直接改 z）。
       // 距离期望值不钉死具体数值——插座侧位置来自真实配置，断言只验规则按解算位置告警且距离超阈。
       const { path, doc } = loadHouseYaml(sandbox);
-      const tvLow = furnishingById(doc, 'ld.tv_wall_low');
-      delete tvLow.x;
-      delete tvLow.z;
-      tvLow.anchor = { source: 'furniture', id: 'ld.tv_65', offset: { x: 0.06, z: 1.60 } };
+      const tv = furnishingById(doc, 'ld.tv_65');
+      tv.z += 1.60;
       saveYamlFile(path, doc);
       const { output } = runVerifyRules(sandbox);
-      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_wall_low 距离 ([\d.]+)m \(>1\.5m\)/);
-      assert.ok(m, 'anchor 电视柜远离插座后 proximity b 侧必须按解算位置告警');
+      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
+      assert.ok(m, '移动电视架远离插座后 proximity b 侧必须按解算位置告警');
       assert.ok(parseFloat(m[1]) > 1.5, `邻近距离应 >1.5m，实为 ${m[1]}m`);
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
@@ -216,7 +215,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       assert.doesNotMatch(output, /\[bounds\] furniture\/living_dining\/sofa_3seat/,
         '真实配置的沙发不得误报 bounds');
       assert.doesNotMatch(output, /\[proximity\] tv_socket_to_stand/,
-        '真实配置的电视柜不得误报邻近');
+        '真实配置的电视架不得误报邻近');
       assert.doesNotMatch(output, /\[proximity\] ac_socket_to_unit.*缺少平面位置/,
         '真实配置的内机不得误报缺位置');
     } finally {

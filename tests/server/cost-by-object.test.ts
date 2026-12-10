@@ -207,6 +207,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-05 迭代 balcony-basin：45 → 46 件——阳台小洗手盆柜 balcony.basin 经 COST-150-14 targets 与 MODEL-PKG-100/150
     // 包链接进归属（+1）；COST-150-14 planned_cny 为 null（待选型询价），不进合计金额。
     // 2026-12-10 批 A：46 → 45 件——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）。
+    // 2026-12-10 半去客厅化：45 → 46 件——原圆几 ld.coffee_table 删除（−1），新增边几 ld.side_table 与脚凳 ld.footstool（+2，经 MODEL-P2-060 进归属）。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.basin',
@@ -236,9 +237,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.sink',
       'kitchen.water_heater',
       'kitchen.west_low_cabinet',
-      'ld.coffee_table',
+      'ld.footstool',
       'ld.fridge',
       'ld.plant_fiddle',
+      'ld.side_table',
       'ld.tv_65',
       'ld.tv_wall_low',
       'ld.wall_cabinet_tall',
@@ -323,7 +325,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-05 迭代 balcony-basin：51 → 52——阳台小洗手盆柜 balcony.basin 经 cost_target 与 model_package_link 两通道进反查（+1）。
     // 2026-12-06 烟道建模并入 feat/reanchor-geometry：52 → 55——kitchen.flue_shaft / kitchen.flue_box / kitchen.hood_chimney_cover 经 model_package_link 与 anti_penetration_pair 通道进反查（+3）。
     // 2026-12-10 批 A：55 → 54——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）；总 placed 74→73，未绑定仍 73−54=19 件。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*54\*\* 件/);
+    // 2026-12-10 半去客厅化：54 → 55——原圆几 ld.coffee_table 删除，改边几 ld.side_table（MODEL-P2-060 scope 同步）+ 脚凳 ld.footstool（同包进反查）；总 placed 73→74，未绑定仍 74−55=19 件。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*55\*\* 件/);
   });
 });
 

@@ -46,7 +46,8 @@ phases:
         include_types: [ceiling_light]
         # 一期不显示通顶柜是故意的：按 ID 排 ld.wall_cabinet_tall 这一件，
         # 不是排 wall_cabinet_tall 这个 type（将来新柜子不会被顺手排掉）。
-        exclude_ids: [ld.wall_cabinet_tall, ld.tv_wall_low, ld.tv_65, ld.coffee_table, ld.floor_lamp, ld.plant_fiddle]
+        # 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，边几/脚凳同为二期小件，继续排除。
+        exclude_ids: [ld.wall_cabinet_tall, ld.tv_wall_low, ld.tv_65, ld.side_table, ld.footstool, ld.floor_lamp, ld.plant_fiddle]
       bedroom_nw:
         # 一期只留窗帘与灯（均 count-only，无 id 可指名）；床/衣柜/桌椅/置物架留二期。
         include_ids: []

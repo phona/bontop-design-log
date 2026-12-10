@@ -385,16 +385,16 @@ test('removed master-bedroom items stay removed; living room plant survives', ()
   assert.equal(master.some((item) => item.type === 'master_wardrobe_tall_240'), false, 'master_wardrobe_tall_240 must not appear in master_bedroom furnishings');
   assert.equal(master.some((item) => item.type === 'plant_fiddle'), false, '主卧 plant_fiddle 已删除');
   const living = house.furnishings.living_dining;
-  // 绿植锚电视柜：位置 = 电视柜位置 + 声明 offset，宿主须为 ld.tv_65。
+  // 绿植锚移动电视架：位置 = 电视架位置 + 声明 offset，宿主须为 ld.tv_65。
   const plantDecl = living.find((item) => item.type === 'plant_fiddle');
   assert.ok(plantDecl, 'missing plant_fiddle');
   assert.equal(anchorHostId(plantDecl), 'ld.tv_65', 'plant must anchor to ld.tv_65');
-  const plantExpected = anchorExpected('tv_65', plantDecl, living);
+  const plantExpected = anchorExpected('tv_65_mobile_stand', plantDecl, living);
   const plant = placed('plant_fiddle', living);
   assert.equal(plant.type, 'plant_fiddle');
   assert.equal(plant.id, 'ld.plant_fiddle');
   assert.ok(Math.abs(plant.x! - plantExpected.x) < GAP_EPS && Math.abs(plant.z! - plantExpected.z) < GAP_EPS,
-    'plant must sit at tv_65 + declared anchor offset');
+    'plant must sit at tv_65_mobile_stand + declared anchor offset');
   assert.equal(plant.rotation, plantDecl.rotation);
 });
 

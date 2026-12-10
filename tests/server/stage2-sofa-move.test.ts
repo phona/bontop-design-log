@@ -80,7 +80,7 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   assert.equal(sofaDecl.anchor?.id, 'ld.tv_65');
   assert.equal(sofaDecl.x, undefined, '沙发不得再带绝对 x');
   assert.equal(sofaDecl.z, undefined, '沙发不得再带绝对 z');
-  for (const id of ['ld.coffee_table']) {
+  for (const id of ['ld.side_table', 'ld.footstool', 'ld.tv_wall_low']) {
     const item = furnishings.living_dining.find((i) => i.id === id)!;
     assert.equal(item.anchor?.source, 'furniture');
     assert.equal(item.anchor?.id, 'ld.sofa_3seat');
@@ -113,16 +113,18 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   const fBefore = new Map([...before.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
   const fAfter = new Map([...after.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
 
-  // A2：依赖自动传播——沙发、茶几 z +0.20，x 不动。
-  for (const id of ['ld.sofa_3seat', 'ld.coffee_table']) {
+  // A2：依赖自动传播——沙发、边几、脚凳、东侧矮柜 z +0.20，x 不动。
+  // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，随沙发走。
+  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.tv_wall_low']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
 
-  // A3：固定对象不误动——电视、电视柜、餐桌、入户柜、植物、强电箱、吸顶灯。
-  for (const id of ['ld.tv_65', 'ld.tv_wall_low', 'ld.wall_cabinet_tall', 'ld.dining_table', 'ld.entry_half_height_cabinet', 'ld.plant_fiddle']) {
+  // A3：固定对象不误动——电视、高柜、餐桌、入户柜、植物、强电箱、吸顶灯。
+  // 2026-12-10 半去客厅化：ld.tv_wall_low 已改锚沙发，不再固定，改入 A2 跟随名单。
+  for (const id of ['ld.tv_65', 'ld.wall_cabinet_tall', 'ld.dining_table', 'ld.entry_half_height_cabinet', 'ld.plant_fiddle']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);

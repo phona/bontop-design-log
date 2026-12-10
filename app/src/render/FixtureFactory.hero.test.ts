@@ -48,8 +48,9 @@ describe('hero furniture geometry', () => {
     expect(sofa.children.filter((child) => String(child.userData.part).startsWith('back-cushion-'))).toHaveLength(3);
     expect(sofa.children.filter((child) => child.userData.materialRole === 'hardware')).toHaveLength(4);
     expect(sofa.children.every((child) => Boolean((child as THREE.Mesh).geometry?.attributes?.position))).toBe(true);
-    expect(colors(sofa)).toContain('6b8e9b');
-    expect(colors(sofa)).toContain('5a7d8a');
+    // 2026-12-10 半去客厅化：沙发改米白布面（原蓝灰 #6b8e9b/#5a7d8a 见 git 历史）。
+    expect(colors(sofa)).toContain('e9e2d5');
+    expect(colors(sofa)).toContain('ded4c3');
     const frameBox = new THREE.Box3().setFromObject(part(sofa, 'base-frame'));
     expect(frameBox.min.y).toBeGreaterThan(0.09);
   });

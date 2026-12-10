@@ -290,10 +290,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改一件家具的声明：只有 scope 含该对象的包 stale（project_scope 包按定义变化）', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const text = readFileSync(housePath, 'utf8');
-    // 二阶段 Stage 2 起茶几为 anchor 相对定位（相对沙发），改 offset 即改声明。
-    const anchor = `{ type: coffee_table, id: ld.coffee_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -1.30, z: 0 } }, rotation: 0 }`;
+    // 二阶段 Stage 2 起边几为 anchor 相对定位（相对沙发），改 offset 即改声明。
+    // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改 ld.side_table。
+    const anchor = `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -0.85, z: -1.05 } }, rotation: 0 }`;
     assert.equal(text.split(anchor).length - 1, 1, '家具声明锚点必须恰出现一次');
-    writeFileSync(housePath, text.replace(anchor, `{ type: coffee_table, id: ld.coffee_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -1.29, z: 0 } }, rotation: 0 }`));
+    writeFileSync(housePath, text.replace(anchor, `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -0.84, z: -1.05 } }, rotation: 0 }`));
 
     const afterState = loadScheduleState(sandbox, {
       modelPackageLinks: loadModelPackageLinks(join(sandbox, 'config/model-package-links.yaml'), {root: sandbox}),
@@ -484,9 +485,9 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('房间归属进摘要：稳定 id 家具跨房迁移，PKG-150 必须 stale', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const lines = readFileSync(housePath, 'utf8').split('\n');
-    // ld.coffee_table 是 living_dining 组的 placed 家具（稳定 id）。
-    const idAt = lines.findIndex((line) => /^\s*- \{ type: coffee_table, id: ld\.coffee_table/.test(line));
-    assert.ok(idAt >= 0, 'config/house.yaml 必须有 ld.coffee_table');
+    // ld.side_table 是 living_dining 组的 placed 家具（稳定 id）。
+    const idAt = lines.findIndex((line) => /^\s*- \{ type: side_table, id: ld\.side_table/.test(line));
+    assert.ok(idAt >= 0, 'config/house.yaml 必须有 ld.side_table');
     const decl = lines[idAt];
     // 找到 living_dining 组的起止，把该行整条移到 study 组末尾。
     const groupAt = lines.findIndex((line, i) => i < idAt && /^  living_dining:\s*$/.test(line));

@@ -7,6 +7,7 @@ import { buildSculpturalDomeVisual, getSculpturalDomeConfig } from './Sculptural
 import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig } from './MultiGlobeChandelierGeometry.js';
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from './SemiFlushDomeGeometry.js';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from './CloudOrbCeilingLightGeometry.js';
+import { buildIrregularCeilingLightVisual, getIrregularCeilingLightConfig } from './IrregularCeilingLightGeometry.js';
 
 export interface LightingFixtureBuildResult {
   group: THREE.Group;
@@ -95,6 +96,14 @@ function addDome(group: THREE.Group, fixture: RenderLightingFixture, glow: THREE
   const cloudOrbConfig = getCloudOrbCeilingLightConfig(lighting, fixture.id);
   if (cloudOrbConfig) {
     const visual = buildCloudOrbCeilingLightVisual(fixture, cloudOrbConfig, glow);
+    group.userData = { ...group.userData, ...visual.userData };
+    group.add(visual);
+    return visual.children.length;
+  }
+  // 2026-12-10 半去客厅化：客厅主灯异形吸顶灯，三枚错位扁平蛋白石灯瓣。
+  const irregularConfig = getIrregularCeilingLightConfig(lighting, fixture.id);
+  if (irregularConfig) {
+    const visual = buildIrregularCeilingLightVisual(fixture, irregularConfig, glow);
     group.userData = { ...group.userData, ...visual.userData };
     group.add(visual);
     return visual.children.length;
