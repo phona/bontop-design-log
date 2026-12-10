@@ -136,13 +136,12 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   assert.deepEqual(after.pointDiagnostics, [], '移动后点位解算须无诊断');
   const fAfter = furnitureMap(after);
-  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.coffee_table', 'ld.floor_lamp']) {
+  for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.coffee_table']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
-  for (const id of ['sock_living_center']) {
-    assertMovedBy(before.points, after.points, id, MOVE, 0);
-  }
+  // 2026-12-10 批 A：中心地插已删除，不再随电视移动。
+  assert.equal(before.points.has('sock_living_center'), false, '中心地插须已删除');
   for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'ld.tv_65') continue;
     assertFixed(fBefore, fAfter, id);

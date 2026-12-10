@@ -2,7 +2,7 @@
 
 生成：2026-12-10，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 99 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 98 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -92,7 +92,6 @@
 | living_dining | tv_display_cabinet | 1 | 1.35×0.35 | (7.540, 6.225) / 270°（解算） |
 | living_dining | tv_wall_low | 1 | 2.1×0.4 | (7.645, 8.000) / 270°（解算） |
 | living_dining | tv_65 | 1 | 1.45×0.25 | (7.5855, 8) / 270° |
-| living_dining | floor_lamp | 1 | 0.32×0.32 | (11.165, 5.570) / 0°（解算） |
 | living_dining | plant_fiddle | 1 | 0.5×0.5 | (8.095, 9.180) / 270°（解算） |
 | living_dining | sofa_3seat | 1 | 3.2×0.9 | (11.165, 7.570) / 270°（解算） |
 | living_dining | coffee_table | 1 | 0.7×0.7 | (9.865, 7.570) / 0°（解算） |

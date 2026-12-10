@@ -142,7 +142,7 @@ const DERIVED_113: Array<[string, string, number, number]> = [
   ["strong-floor-dishwasher-kitchen-dishwasher","w_kit_south",10.1,1.4475],
   ["strong-floor-oven-kitchen-oven","w_kit_south",10.05,1.4474999999999998],
   ["strong-floor-living-gateway","w_st_partition",7.6,5.51],
-  ["strong-floor-living-living-center","w_part_b",11.15,4.215],
+  ["strong-floor-living-living-water","w_part_b",11.15,4.215],
   ["strong-floor-master-master-bed-l","w_strip_east",4.2654,4.9],
   ["strong-floor-master-master-bed-l","w_part_a",9.423,4.9],
   ["strong-floor-master-master-bed-l","w_part_b",10.8,4.215],
@@ -350,7 +350,7 @@ test('113 条无 at 声明：派生交点逐一等于当前几何实算值（≤
   // 新增走垫层/走顶支线 49 条带来一批新声明（门洞地面过线按套管预埋声明）；表由 scripts/design/wiring-floor/
   // export-penetration-pins.ts 从当前 config 实算导出（无 at 可派生 114 / 保留手写 46 / 不可派生 0），未手写坐标。
   // 2026-12-06 主卫环境灯开关挪位：160→159——strong-light-mbath-switch 改经主卧上飘窗台体内下引，不再穿 w_mbath_south，其手写 at 声明删除。
-  assert.equal(declarationsOf(config).length, 147, '穿墙声明总数应为 147（2026-12-10 两条灯带供电路线退场 −1；此前合并 B1 flue/gas 两候选线 +2；2026-12-09 走地第二批净减 2：仅 strong-main 改走地删 2 条待拆薄隔墙声明；strong-power-living 改走地 3→3 仅换墙、strong-ded-washer-dryer 缩短共段 5→5 一条未删，实测 HEAD^→HEAD；此前 2026-12-09 入户花园用电点位全删 154→148；立管回填/冷凝水改排 152→154）');
+  assert.equal(declarationsOf(config).length, 147, '穿墙声明总数应为 147（2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center 的 w_part_b 声明 −1，东墙墙插支线改回上游节点后同墙同孔补声明 +1，净 0；同日两条灯带供电路线退场 −1；此前合并 B1 flue/gas 两候选线 +2；2026-12-09 走地第二批净减 2：仅 strong-main 改走地删 2 条待拆薄隔墙声明；strong-power-living 改走地 3→3 仅换墙、strong-ded-washer-dryer 缩短共段 5→5 一条未删，实测 HEAD^→HEAD；此前 2026-12-09 入户花园用电点位全删 154→148；立管回填/冷凝水改排 152→154）');
   assert.equal(declarationsOf(config).filter((d) => d.entry.at === undefined).length, DERIVED_113.length, '无 at 声明必须全部在钉值表内（表 = 全量，不是子集）');
   for (const [routeId, wallId, x, z] of DERIVED_113) {
     const route = config.routes.find((item) => item.id === routeId);
@@ -743,7 +743,7 @@ test('穿墙计数契约：147 条声明 / 77 个孔位（手写 at 或派生点
   // x 7.55045→7.60045 后，与 strong-floor-living-gateway（height 0.02，门洞下垫层预埋、不钻墙）
   // 在「墙+x+z」键上重合，孔位 88→87；键不含高度，2.70m 钻孔与 0.02m 垫层预埋实际仍是两处，
   // 实际钻孔数未变，本轮不改键定义。
-  assert.equal(declarations.length, 147, '穿墙声明条目数变了（2026-12-10 两条灯带供电路线退场 −1，合并树实算；此前 B1 flue/gas 候选线 146→148）：同步施工指导文档清点句与 facts 契约');
+  assert.equal(declarations.length, 147, '穿墙声明条目数变了（2026-12-10 批 A：中心地插支线 −1、墙插支线 +1，净 0；两条灯带供电路线退场 −1，合并树实算；此前 B1 flue/gas 候选线 146→148）：同步施工指导文档清点句与 facts 契约');
   // 2026-12-03 走线重标校对：上述 w_be_west 穿点由 5.455 移 5.51 后不再与既有孔重合，孔位 72→73。
   // 2026-12-04 主卧假梁北移贴墙：d_mb 洞口重标后，condensate-master 的新穿点
   // w_strip_east@(4.2654,4.6) 与 strong-ac-master 等既有孔重合（仍是一孔），

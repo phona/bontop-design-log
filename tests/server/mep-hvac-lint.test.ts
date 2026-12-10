@@ -311,7 +311,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-ded-balcony-dryer-branch',
   'strong-floor-dishwasher-kitchen-dishwasher', 'strong-floor-kitchen-gbath-robot',
   'strong-floor-kitchen-kitchen-purifier',
-  'strong-floor-living-gateway', 'strong-floor-living-living-center', 'strong-floor-living-living-tv',
+  'strong-floor-living-gateway', 'strong-floor-living-living-tv',
   'strong-floor-living-living-water', 'strong-floor-living-night-living-mid', 'strong-floor-living-waterbar',
   'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r', 'strong-floor-master-master-bed-r-head',
   'strong-floor-oven-kitchen-oven', 'strong-floor-rooms-child-bed', 'strong-floor-rooms-child-desk',
@@ -339,7 +339,7 @@ const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-kitchen-kitchen-purifier', 'strong-floor-dishwasher-kitchen-dishwasher',
   'strong-floor-oven-kitchen-oven', 'strong-floor-living-night-living-mid',
   'strong-floor-living-waterbar', 'strong-floor-living-gateway', 'strong-floor-living-living-tv',
-  'strong-floor-living-living-center', 'strong-floor-living-living-water',
+  'strong-floor-living-living-water',
   'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
   'strong-floor-master-master-bed-r', 'strong-floor-study-parent-desk',
   'strong-floor-rooms-study-extra', 'strong-floor-rooms-study-desk',
@@ -1707,12 +1707,12 @@ test('fixture tail/head runs (≤2m at soffit band, endpoint on a point) count a
     from: 'bend_corridor', via: [{ x: 6.2, z: 4.0, y: 2.4 }], to: 'net_gateway',
   }), sources, supportContext([FAR_WALL]));
   assert.ok([...offBand.errors, ...offBand.warnings].some((i) => i.code === 'unsupported_span'));
-  // 超长：首段 0.70m 豁免后，末段 3.86m > 2.0m（客厅中部原顶区无依托）→ 照报
-  // （sock_living_center (11.0,7.70) / net_living (7.2,7.7) 均为真实点位；z>5.2 出 ceiling_living 无吊顶；2026-11-28 地插方案落地：from 由 sock_living_sofa_l 改为中心地插，首段 0.95m→0.70m，末段不变）
+  // 超长：首段 0.85m 豁免后，末段 6.27m > 2.0m（客厅中部原顶区无依托）→ 照报
+  // （sock_living_water (13.43,7.847) / net_living (7.2,7.7) 均为真实点位；z>5.2 出 ceiling_living 无吊顶；2026-12-10 批 A：中心地插 sock_living_center 删除，from 改东墙墙插 sock_living_water，首段 0.70m→0.85m，末段 3.86m→6.27m，断言语义不变）
   const tooLong = lintMepCoordination(sample({
     id: 'long-no', layer: 'strong_power', status: 'inferred', source_status: 'proposed', method: 'conduit',
     diameter: 0.02, from_height: 2.7, to_height: 2.7,
-    from: 'sock_living_center', via: [{ x: 11.0, z: 7.0, y: 2.7 }], to: 'net_living',
+    from: 'sock_living_water', via: [{ x: 13.43, z: 7.0, y: 2.7 }], to: 'net_living',
   }), sources, supportContext([FAR_WALL]));
   assert.ok([...tooLong.errors, ...tooLong.warnings].some((i) => i.code === 'unsupported_span'));
   // 端点是内联坐标（非点位）：不构成设备接线语义，不豁免
