@@ -127,7 +127,12 @@ selection_baseline:
   decided_at: "2026-10-12"
   decided_by: "业主"
   decision: "KT 200×1200 定为当前选型基准（原话：先按 KT 200×1200 做分母，后面方案有更好的方案再说）"
-  status: "working_baseline_revisable"
+  status: "superseded_by_actual_paid_20261206"
+  superseded_by:
+    decided_at: "2026-12-06"
+    decided_by: "业主"
+    decision: "瓷砖实际为 KT 1000×600 大砖，约 ¥19,000 全包口径（单价/片数待补）；KT 200×1200 基准作废，旧手写报价 516片×29元=14,964元留历史注记"
+    material_id: "floor_tile_kt_1000x600_01"
   applied_to:
     - "data/current-scheme.json selections.floor.default → floor_tile_kt_200x1200_01（湿区 roomOverrides 不变）"
     - "config/materials.yaml floor_tile_kt_200x1200_01.baseline_note"
@@ -141,6 +146,21 @@ selection_baseline:
     - "瓦工工费书面报价（费率卡为 preliminary），并明确按净面积还是实铺面积计价"
     - "历史候选对比：KT报价¥14,964仍非成交价；原PKG-060缺口¥14,296→约¥9,264口径已被DEC-2026-10-16-TILE-01当前墙砖范围推翻。现行资金口径以schedule/phase-1/control.yaml及其生成budget.md为准；不得沿用旧资金差额"
     - "卫生间地面 300 元/间「面积不计」两读未裁（config/masonry-labor.yaml 的 bathroom_floor_charge_interpretations）"
+    - "2026-12-06 起 KT 200×1200 不再是选型基准：上列订购前待核项随基准一同作废；新待补项为 KT 1000×600 的单价/片数与 SKU/色号"
+
+actual_paid_20261206:
+  decided_at: "2026-12-06"
+  decided_by: "业主"
+  material_id: "floor_tile_kt_1000x600_01"
+  supplier: "KT"
+  dimensions_mm: { length: 1000, width: 600 }
+  total_yuan: 19000
+  total_status: "approximate_owner_reported"
+  quote_scope: "全包口径（用户原话：都是 1000×600 的大砖）"
+  pending:
+    - "单价/片数待补"
+    - "SKU/色号/釉面待补"
+  supersedes: "KT 200×1200 选型基准（手写报价 516片×29元=14,964元，非成交价）"
 
 wet_baseline:
   source: current wet-room and balcony material candidates; guest_bath area is its room footprint minus declared internal floor material regions; not part of either store wood-plank quote
