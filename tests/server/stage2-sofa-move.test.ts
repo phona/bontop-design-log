@@ -73,26 +73,23 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
   assert.deepEqual(before.pointDiagnostics, [], '基线点位解算须无诊断');
 
-  // 结构断言：5 个迁移对象确为 anchor 关系（关系形式本身是迁移的成果）。
+  // 结构断言：迁移对象确为 anchor 关系（关系形式本身是迁移的成果）。
+  // 2026-12-10 批 A：落地灯 ld.floor_lamp 与中心地插 sock_living_center 已删除，不再参与迁移。
   const sofaDecl = furnishings.living_dining.find((i) => i.id === 'ld.sofa_3seat')!;
   assert.equal(sofaDecl.anchor?.source, 'furniture');
   assert.equal(sofaDecl.anchor?.id, 'ld.tv_65');
   assert.equal(sofaDecl.x, undefined, '沙发不得再带绝对 x');
   assert.equal(sofaDecl.z, undefined, '沙发不得再带绝对 z');
-  for (const id of ['ld.coffee_table', 'ld.floor_lamp']) {
+  for (const id of ['ld.coffee_table']) {
     const item = furnishings.living_dining.find((i) => i.id === id)!;
     assert.equal(item.anchor?.source, 'furniture');
     assert.equal(item.anchor?.id, 'ld.sofa_3seat');
     assert.equal(item.x, undefined, `${id} 不得再带绝对 x`);
     assert.equal(item.z, undefined, `${id} 不得再带绝对 z`);
   }
-  for (const pt of loadElectricalConfig().filter((p) => p.id === 'sock_living_center')) {
-    assert.equal((pt as any).anchor?.source, 'furniture');
-    assert.equal((pt as any).anchor?.id, 'ld.sofa_3seat');
-    assert.equal((pt as any).absolute, undefined, `${pt.id} 不得再带 absolute 标志`);
-    assert.equal((pt as any).x, undefined, `${pt.id} 不得再带绝对 x`);
-    assert.equal((pt as any).z, undefined, `${pt.id} 不得再带绝对 z`);
-  }
+  // 2026-12-10 批 A：中心地插与落地灯已删除，须在配置中不存在。
+  assert.equal(loadElectricalConfig().some((p) => p.id === 'sock_living_center'), false, '中心地插须已删除');
+  assert.equal(furnishings.living_dining.some((i) => i.id === 'ld.floor_lamp'), false, '落地灯须已删除');
 
   // A1：只改一处声明——沙发 anchor offset dz +0.20m（起点从当前配置读取，不钉 R6 待裁定值）。
   const moved = JSON.parse(JSON.stringify(furnishings)) as FurnishingsYaml;
@@ -116,16 +113,10 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   const fBefore = new Map([...before.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
   const fAfter = new Map([...after.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
 
-  // A2：依赖自动传播——沙发、茶几、落地灯、中心地插 z +0.20，x 不动。
-  for (const id of ['ld.sofa_3seat', 'ld.coffee_table', 'ld.floor_lamp']) {
+  // A2：依赖自动传播——沙发、茶几 z +0.20，x 不动。
+  for (const id of ['ld.sofa_3seat', 'ld.coffee_table']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
-    assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
-    assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
-  }
-  for (const id of ['sock_living_center']) {
-    const b = pos(before.points, id);
-    const a = pos(after.points, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
