@@ -1,5 +1,8 @@
 /**
- * Issue #98 二阶段 Stage 3 真实配置回归：中心地插 MEP 路由关系化（§10.5 A4/A5；2026-11-28 地插方案落地：客厅只留 1 只地插，两臂与餐桌地插已删）。
+ * Issue #98 二阶段 Stage 3 真实配置回归：客厅走地电源支线关系化（§10.5 A4/A5；
+ * 2026-12-10 批 A：中心地插支线 strong-floor-living-living-center 随地插取消而删除，
+ * ROUTE_C 改指存活的东墙墙插支线 strong-floor-living-living-water；原中心地插
+ * 关系化覆盖由本文件承接，见 C1/C2 新断言）。
  *
  * 真实 YAML + 内存改动；期望值全部从当前配置推导（解算端点、from_height），不写死 R6
  * 偏移与历史绝对坐标；唯一例外是竖井轴坐标：R-S3 裁定值 (11.05, 2.98, 0.02) 作为独立
@@ -31,7 +34,7 @@ import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 const TOL = 0.005;
 const MOVE = 0.20;
-const ROUTE_C = 'strong-floor-living-living-center';
+const ROUTE_C = 'strong-floor-living-living-water';
 /**
  * R-S3 裁定（2026-11-14，Option 0）：共享竖井 shaft_entry 的裁定坐标。
  * 钉的是裁定（设计决策），不是历史坐标——量房后合法改轴须随新裁定同步更新本常量；
@@ -48,8 +51,9 @@ const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.01, y: 0.02 };
 /**
  * 引用共享竖井 shaft_entry 的路线（2026-12-06 走地整改落地实算 11 条：走地支线 8 条 + 原有
  * strong-power-kitchen-island / strong-ded-fridge-living / strong-power-weakbox 3 条）。
- * 原 strong-power-living-center 走竖井三步（from_face_jog / from_drop / shaft_run），已由 ROUTE_C
- * 走地支线接替、不再引用竖井。清单是变更探测器：新增或删减走竖井的路线须同步本表。
+ * 2026-12-10 批 A：原中心地插支线 strong-floor-living-living-center 随地插取消删除，
+ * 不再引用竖井；ROUTE_C 现指东墙墙插支线，同样不走竖井。清单是变更探测器：
+ * 新增或删减走竖井的路线须同步本表。
  */
 const SHAFT_USERS = [
   // 2026-12-09 走地第二批：strong-main / strong-power-living 改走地后从 shaft_entry 落地，加入本表。
@@ -71,8 +75,12 @@ const SHAFT_USERS = [
 ] as const;
 /** 红线路由 strong-ded-bathheaters-mbath 的关系步型序列（2026-11-23 通长假梁改道后 7 步）。 */
 const MBATH_KINDS = ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'];
-/** ROUTE_C 的生产快照长度（2026-12-06 走地整改落地）：|to.z − from.z| + |to.x − from.x| = 3.47 + 0.0155。 */
-const ROUTE_C_PLAN_M = 3.4855;
+/** ROUTE_C 的生产快照长度：平面 |to.z − from.z| + |to.x − from.x| = 3.747 + 2.28 = 6.027；
+ * 三维 6.027 + 0.28（末段上墙至 0.30m）= 6.307。2026-12-10 批 A：中心地插支线删除，
+ * ROUTE_C 改指东墙墙插支线 strong-floor-living-living-water（from 上游汇流点 (11.15,0.02,4.1)，
+ * to 东墙墙插 sock_living_water (13.43,7.847)，h 0.3）。 */
+const ROUTE_C_PLAN_M = 6.027;
+const ROUTE_C_3D_M = 6.307;
 
 function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
@@ -184,7 +192,7 @@ function routeOf(report: ReturnType<typeof resolveMepRoutes>, id: string) {
   return r!;
 }
 
-test('C1：中心地插走地支线——关系步、端点跟随、正交无折返、算量无悬空', () => {
+test('C1：东墙墙插走地支线——关系步、端点跟随、正交无折返、算量无悬空', () => {
   const all = loadAll();
   const { report, takeoff } = resolveChain(all, all.furnishings);
   assert.deepEqual(report.diagnostics, [], '全量路由解算须无诊断');
@@ -192,7 +200,7 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
 
   // 共享基准只声明一次，裁定值独立断言：竖井声明须等于 R-S3 裁定坐标。逐点等价若全从当前声明推导，
   // shaft.x 误改会双侧同移而测不出——本断言是独立的第二道防线。2026-12-06 走地整改落地沿用：
-  // 中心地插不再走竖井，但走地支线里 8 条仍以竖井为垫层汇流出口，竖井轴值仍是它们的共同基准。
+  // 走地支线里 8 条仍以竖井为垫层汇流出口，竖井轴值仍是它们的共同基准。
   assert.equal(all.coordination.shafts.length, 1, 'shafts 表须只有一口竖井声明');
   const shaft = all.coordination.shafts[0];
   assert.equal(shaft.id, 'shaft_entry');
@@ -209,11 +217,12 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
     assert.ok(route.via.filter((s: any) => s.shaft).every((s: any) => s.shaft === 'shaft_entry'), `${id} 各步须引用同一竖井`);
   }
 
-  // 中心地插走地支线（2026-12-06 走地整改落地：原 strong-power-living-center 走竖井三步，现自上游
-  // 垫层汇流点 (11.15, 0.02, 4.10) 南行到地插 z 再东行接入，单步 axis_run 关系步）。
+  // 东墙墙插走地支线（2026-12-05 走地整改：自上游垫层汇流点 (11.15, 0.02, 4.10) 南行
+  // 到墙插 z 再东行接入、末段上墙至 0.30m；2026-12-10 批 A：中心地插取消后，from 由
+  // sock_living_center 改回该上游节点，本支线成为客厅走地电源的存活支线）。
   const route = all.coordination.routes.find((r) => r.id === ROUTE_C)!;
   assert.ok(route, `${ROUTE_C} 必须存在`);
-  assert.deepEqual(route.via.map((s: any) => s.kind), ['axis_run'], `${ROUTE_C} via 须为单步南行`);
+  assert.deepEqual(route.via.map((s: any) => s.kind), ['axis_run', 'axis_run', 'vertical_to'], `${ROUTE_C} via 须为南行 + 东行 + 上墙三步`);
   assert.ok(route.via.every((step: any) => !isMepViaCoordinate(step)), 'via 须全为关系步');
   assert.equal(route.method, 'floor_branch_candidate');
   assert.equal(route.layer, 'strong_power');
@@ -221,9 +230,9 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
   assert.equal(route.status, 'inferred');
   assert.equal(route.source_status, 'proposed');
   assert.equal(route.construction_status, 'pending');
-  assert.equal(route.to, 'sock_living_center');
+  assert.equal(route.to, 'sock_living_water');
   assert.equal(route.from_height, 0.02);
-  assert.equal(route.to_height, 0.02);
+  assert.equal(route.to_height, 0.3);
   assert.deepEqual(
     { x: (route.from as { x: number }).x, z: (route.from as { z: number }).z },
     { x: 11.15, z: 4.1 },
@@ -237,17 +246,22 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
   const to = r.to!;
   const fromHeight = r.route.from_height!;
   const toHeight = r.route.to_height!;
-  // 拓扑不变式：汇流点 → 南行至地插 z → 东行接入，共 3 点；全程 y=0.02 垫层，无升降。
-  assert.equal(r.points.length, 3, `${ROUTE_C} 折线须为 3 点（无 stub）`);
+  // 拓扑不变式：汇流点 → 南行至墙插 z → 东行接入 → 上墙至 0.30m，dedup 后 4 点；
+  // 原始折线 5 点：末点重复（vertical_to 落点与 to 端点同坐标，见 dedup 注释）。
+  assert.equal(r.points.length, 5, `${ROUTE_C} 折线须为 5 点（含末点重复）`);
+  assert.equal(dedup(r.points).length, 4, `${ROUTE_C} dedup 后须为 4 点`);
   assertPointClose(r.points[0], { ...from, y: fromHeight }, `${ROUTE_C} 起点须为 from + from_height`);
   assertPointClose(r.points[r.points.length - 1], { ...to, y: toHeight }, `${ROUTE_C} 终点须为 to + to_height`);
-  assert.equal(dedup(r.points).length, r.points.length, `${ROUTE_C} 不得含连续重复点`);
+  // 末点重复是 vertical_to 落点与 to 端点同坐标所致（解析器行为），非几何错误；
+  // 其余位置不得含连续重复点。
+  assert.deepEqual(r.points.slice(0, -1), dedup(r.points), `${ROUTE_C} 除末点重复外不得含连续重复点`);
   assertOrthogonal(r.points, ROUTE_C);
   assertNoRetrace(r.points, ROUTE_C);
   const yChanging = r.points.slice(1)
-    .map((p, i) => (p.y ?? 0) - (r.points[i].y ?? 0))
-    .filter((dy) => Math.abs(dy) > TOL);
-  assert.equal(yChanging.length, 0, `${ROUTE_C} 须全程同一标高（0 段改 y）`);
+    .map((p, i) => ({ i: i + 1, dy: (p.y ?? 0) - (r.points[i].y ?? 0) }))
+    .filter((s) => Math.abs(s.dy) > TOL);
+  assert.equal(yChanging.length, 1, `${ROUTE_C} 须恰一段改 y（上墙）`);
+  assert.equal(yChanging[0].i, 3, `${ROUTE_C} 上墙段须为第 3 段`);
   assert.ok(Math.abs((r.points[0].y ?? 0) - 0.02) <= TOL, `${ROUTE_C} 须走 y=0.02 垫层`);
   const zChanging = r.points.slice(1)
     .map((p, i) => ({ i: i + 1, dz: p.z - r.points[i].z }))
@@ -260,11 +274,11 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
     .filter((s) => Math.abs(s.dx) > TOL);
   assert.equal(xChanging.length, 1, `${ROUTE_C} 须恰一段改 x（东行接入）`);
   assert.equal(xChanging[0].i, 2, `${ROUTE_C} 接入段须为第 2 段`);
-  // 长度钉当前生产快照（变更探测器）：平面 = 三维（无升降）= 3.4855m。
+  // 长度钉当前生产快照（变更探测器）：平面 6.027m、三维 6.307m（末段上墙 0.28m）。
   assert.ok(Math.abs(planLength(r.points) - ROUTE_C_PLAN_M) <= TOL, `${ROUTE_C} 平面长度须为 ${ROUTE_C_PLAN_M}，实际 ${planLength(r.points)}`);
-  assert.ok(Math.abs(length3d(r.points) - ROUTE_C_PLAN_M) <= TOL, `${ROUTE_C} 三维长度须为 ${ROUTE_C_PLAN_M}，实际 ${length3d(r.points)}`);
+  assert.ok(Math.abs(length3d(r.points) - ROUTE_C_3D_M) <= TOL, `${ROUTE_C} 三维长度须为 ${ROUTE_C_3D_M}，实际 ${length3d(r.points)}`);
 
-  // 算量：中心路由须进量、无 unresolved（材料算量另见 C3 等价测试）。
+  // 算量：墙插支线须进量、无 unresolved（材料算量另见 C3 等价测试）。
   assert.ok(!takeoff.unresolved.some((item) => item.id === ROUTE_C), `算量 unresolved 不得含 ${ROUTE_C}`);
 
   // 红线路由 strong-ded-bathheaters-mbath：穿柜冲突由顶封 25mm 线槽解决，改道裁定作废；
@@ -274,7 +288,7 @@ test('C1：中心地插走地支线——关系步、端点跟随、正交无折
   assert.deepEqual(mbath.via.map((s: any) => s.kind), [...MBATH_KINDS], 'mbath 路由 via 须为通长假梁改道后的关系步');
   assert.ok(!mbath.via.some(isMepViaCoordinate), 'mbath 路由须不再含绝对坐标步');
 });
-test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全跟随，恢复后几何复原', () => {
+test('C2：沙发 +0.20m——只改一处声明，家具全跟随、墙插支线不动，恢复后几何复原', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -300,16 +314,10 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全
   const fBefore = new Map([...before.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
   const fAfter = new Map([...after.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
 
-  // 家具与地插跟随。
-  for (const id of ['ld.sofa_3seat', 'ld.coffee_table', 'ld.floor_lamp']) {
+  // 家具跟随（2026-12-10 批 A：落地灯与中心地插已删，不再跟随）。
+  for (const id of ['ld.sofa_3seat', 'ld.coffee_table']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
-    assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
-    assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
-  }
-  for (const id of ['sock_living_center']) {
-    const b = pos(before.points, id);
-    const a = pos(after.points, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
     assert.ok(Math.abs((a.z - b.z) - MOVE) <= TOL, `${id} z 须南移 0.20m`);
   }
@@ -325,19 +333,16 @@ test('C2：沙发 +0.20m——只改一处声明，家具/地插/中心路由全
     assert.ok(Math.abs(a.x - b.x) <= TOL && Math.abs(a.z - b.z) <= TOL, `${id} 不得移动`);
   }
 
-  // 中心地插走地支线：起点为上游垫层汇流点，不随沙发移动；末端跟随地插，长度增加 0.20m。
+  // 东墙墙插支线：起终点均为固定点（上游汇流点 + 东墙墙插），不随沙发移动。
   for (const id of [ROUTE_C]) {
     const rb = routeOf(before.report, id);
     const ra = routeOf(after.report, id);
     assert.deepEqual(ra.unresolved, [], `${id} 移动后须解出`);
     assert.equal(ra.points.length, rb.points.length, `${id} 移动前后点数须一致`);
-    assert.ok(Math.abs(ra.from!.x - rb.from!.x) <= TOL && Math.abs(ra.from!.z - rb.from!.z) <= TOL, `${id} from 不得移动`);
-    assert.equal(ra.points.length, 3, `${id} 移动后折线仍为 3 点（无 stub）`);
-    assertPointClose(ra.points[0], rb.points[0], `${id} 汇流点不得移动`);
-    assert.ok(Math.abs(ra.points[1].x - rb.points[1].x) <= TOL && Math.abs((ra.points[1].z - rb.points[1].z) - MOVE) <= TOL, `${id} 南行段终点须南移 0.20m`);
-    assert.ok(Math.abs((ra.to!.z - rb.to!.z) - MOVE) <= TOL, `${id} 末端须南移 0.20m`);
-    assert.ok(Math.abs((planLength(ra.points) - planLength(rb.points)) - MOVE) <= TOL, `${id} 平面长度须 +0.20m`);
-    assert.ok(Math.abs((length3d(ra.points) - length3d(rb.points)) - MOVE) <= TOL, `${id} 三维长度须 +0.20m`);
+    assert.equal(ra.points.length, 5, `${id} 移动后折线仍为 5 点（含末点重复）`);
+    assert.deepEqual(ra.points, rb.points, `${id} 沙发移动后折线须完全不变`);
+    assert.ok(Math.abs(planLength(ra.points) - planLength(rb.points)) <= TOL, `${id} 平面长度须不变`);
+    assert.ok(Math.abs(length3d(ra.points) - length3d(rb.points)) <= TOL, `${id} 三维长度须不变`);
     assertOrthogonal(ra.points, `${id} 移动后`);
   }
 
@@ -442,7 +447,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   noShaftCoord.shafts = [];
   const noShaft = resolveMepRoutes(noShaftCoord, base.sources);
   // 受牵连的路由即引用同一竖井的路由，从配置推导、不钉死条数（后续批迁移更多路由
-  // 上同一竖井时本断言仍成立；当前为 living-center + fridge-living + weakbox 共 3 条）。
+  // 上同一竖井时本断言仍成立；2026-12-10 批 A：中心地插支线已删，不在其中）。
   const shaftUsers = all.coordination.routes.filter((r) =>
     r.via.some((s: any) => !isMepViaCoordinate(s) && s.shaft === 'shaft_entry'),
   );
@@ -471,13 +476,13 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
     assert.match(r.diagnostics[0], /差 0\.020m，超过 0\.005m/, `${id} 诊断须写明差值`);
   }
 
-  // (3) 地插端点断引用。
+  // (3) 墙插端点断引用。
   const brokenToCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  brokenToCoord.routes.find((r) => r.id === ROUTE_C)!.to = 'sock_living_center_missing';
+  brokenToCoord.routes.find((r) => r.id === ROUTE_C)!.to = 'sock_living_water_missing';
   const brokenTo = resolveMepRoutes(brokenToCoord, base.sources);
   const brokenRoute = routeOf(brokenTo, ROUTE_C);
   assert.ok(brokenRoute.unresolved.includes('to'), '断引用端点须报 to 未解');
-  assert.ok(brokenRoute.unresolved.includes('via'), '断引用端点须连带 via 未解（shaft_run 无终点）');
+  assert.ok(brokenRoute.unresolved.includes('via'), '断引用端点须连带 via 未解（axis_run x to to 无终点）');
   assert.deepEqual(brokenRoute.points, [], '断引用端点不得出局部几何');
   assert.deepEqual(routeOf(brokenTo, 'strong-power-weakbox').unresolved, [], '另一竖井共用路由不得被牵连');
 
@@ -519,7 +524,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   const dxfSources = {
     electrical: [
       { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.9255, z: 2.01, height: 1.65 },
-      { id: 'sock_living_center', room: 'living_dining', type: 'floor_socket', absolute: true, x: 11.0, z: 7.70, height: 0.02 },
+      { id: 'sock_living_water', room: 'living_dining', type: 'socket', absolute: true, x: 13.43, z: 7.847, height: 0.3 },
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
   } as any;
@@ -529,7 +534,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
     routes: [{
       id: ROUTE_C, layer: 'strong_power', status: 'inferred', source_status: 'proposed', construction_status: 'pending',
       method: 'floor_branch_candidate', diameter: 0.02, from_height: 1.65, to_height: 0.02,
-      from: 'panel_strong_entry_left', to: 'sock_living_center',
+      from: 'panel_strong_entry_left', to: 'sock_living_water',
       via: [
         { kind: 'from_face_jog', shaft: 'shaft_entry' },
         { kind: 'from_drop', shaft: 'shaft_entry' },
