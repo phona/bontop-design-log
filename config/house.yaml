@@ -321,7 +321,7 @@ rooms:
     area: 2.564
     status: "design"
     orientation: "北"
-    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内；2026-12-03 冻结共墙 w_vrv_east 阳台侧涂漆，其余湿区墙砖仍按各墙 finish.tile_bands 声明；2026-12-05 东南角加小洗手盆 balcony.basin（0.45×0.35×0.80，贴 w_balc_south 北脸朝北，不设镜子），给水 faucet_balcony_basin、墙排 drain_balcony_basin"
+    notes: "镜像 model-geometry（设计图标注 2.42㎡），开发商已用玻璃幕墙封闭，计入套内；2026-12-03 冻结共墙 w_vrv_east 阳台侧涂漆，其余湿区墙砖仍按各墙 finish.tile_bands 声明。**2026-12-12 业主裁定：东南角小洗手盆 balcony.basin 退场（推翻 2026-12-05 方案 A）——阳台回归「洗烘+地漏+立管」，不设洗手盆/龙头/墙排；洗衣机给水 faucet_balcony_washer、墙排 drain_balcony_washer、地漏 drain_balcony_floor、阳台立管、water-balcony 共段全部保留**"
     windows: []
     doors:
       - width: 0.90
@@ -661,7 +661,13 @@ furnishings:
     # kitchen_cabinet_run 台面四边外伸 20mm，故柜身声明 0.56×0.31×0.83 + 0.03 台面。
     - { type: kitchen_cabinet_run, id: kitchen.west_low_cabinet, support: { kind: floor }, wall: w_vrv_east, wall_side: east, rotation: 270, along: 0.345, wall_clearance: 0.02, length: 0.56, depth: 0.31, cabinetHeight: 0.83, countertopThickness: 0.03, height_confidence: inferred, note: "2026-12-04 业主裁定：西墙通顶电器柜改为矮柜，总外廓 0.60×0.35×0.86m，贴 w_vrv_east 东脸、面朝东，不向西侧厨房外凸。台面放微波炉，墙插位于台面上方可直接插拔。微波炉 SKU 未冻结；若机身深于 350mm 或散热要求更大，须复核柜深/位置并同步电气，不得把插座藏到机背。" }
     - { type: cabinet_base, count: 3.0 }      # count-only 余量；导台三段 placed cabinet_base 单独 derive，不重复计数
-    - { type: cabinet_wall, count: 2.0 }
+    # 2026-12-12 业主裁定：厨房东墙吊柜（原 cabinet_wall count-only 2 件）落 placed——烟机两侧各一段，
+    # 用 cabinet_base 参数化配方（行内宽深高，避免新增 element type）。底 1.50–1.55、顶到吊顶完成面 2.50，
+    # 奶白（门板 #efece4 同 wall_cabinet_tall 族）。北墙不加吊柜（北飘窗底板挑出 0.91m、三盏任务灯装其上，
+    # 吊柜会把灯包进去），北墙保持空 + 一条 150mm 窄挂杆（木作交底，不进模型，见报告）。
+    # 推翻 2026-12-05「cabinet_wall 2 件仅预算计数、无摆位」的 count-only 口径。
+    - { type: cabinet_base, id: kitchen.cabinet_wall_north_of_hood, support: { kind: wall, bottom: 1.50 }, wall: w_ent_west, wall_side: west, rotation: 270, along: 3.45, wall_clearance: 0.0, width: 0.50, depth: 0.35, cabinetHeight: 1.00, front_style: fixed, height_confidence: inferred, note: "2026-12-12 业主裁定：烟机北侧吊柜，贴厨房东墙 w_ent_west 西脸、rotation 270，解算中心 (10.6905,-1.000)、AABB x[10.4405,10.9405] z[-1.250,-0.750]；底 1.50、顶 2.50（抵吊顶完成面）。位于烟机北侧 oven 柜上方（oven 顶 0.86<1.5，竖向分层不冲突）；因厨房东南角 flue 包管 z[0.975,1.345] 占满 1.5m 标高，烟机南侧无 0.5m 净位，两段吊柜均落北段（一在 oven 北、一在 oven 上），不强行塞南侧造碰撞。柜体/门板奶白，SKU/五金待柜商深化，blocker 见对象；原 cabinet_wall count 2 之一落位，不重复计数。" , blocker: { kind: pending_vendor_drawing, owner: ["柜商","业主"], trigger: "橱柜深化图与烟机 SKU 冻结（吊柜与烟机/装饰罩收口、开孔）", reverses_if: "烟机实测宽/顶高或柜深与吊顶/插座冲突时改宽深高并重算 along", rationale: "吊柜尺寸与收口为设计预演，柜商深化后定" } }
+    - { type: cabinet_base, id: kitchen.cabinet_wall_south_of_hood, support: { kind: wall, bottom: 1.55 }, wall: w_ent_west, wall_side: west, rotation: 270, along: 2.95, wall_clearance: 0.0, width: 0.50, depth: 0.35, cabinetHeight: 0.95, front_style: fixed, height_confidence: inferred, note: "2026-12-12 业主裁定：烟机南侧吊柜，贴厨房东墙 w_ent_west 西脸、rotation 270，解算中心 (10.6905,-0.500)、AABB x[10.4405,10.9405] z[-0.750,-0.250]；底 1.55、顶 2.50。位于 oven 柜正上方（oven 顶 0.86<1.55，竖向分层不冲突）、烟机北侧；与北段同为 cabinet_wall count 2 落位，不重复计数；柜体奶白、待柜商深化。原本想放「烟机南侧」但 flue 包管占满该位，按现场几何改北段，推翻「烟机正南北各一段」的字面排布。" , blocker: { kind: pending_vendor_drawing, owner: ["柜商","业主"], trigger: "橱柜深化图与烟机 SKU 冻结", reverses_if: "与烟机/插座/吊顶冲突时改宽深高并重算 along", rationale: "吊柜尺寸与收口为设计预演" } }
     - { type: countertop_quartz, count: 5.0 } # DEC-014 同地柜
     - { type: gas_stove, id: kitchen.gas_stove, support: { kind: inset, host: kitchen.cabinet_run_east, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_east, offset: { x: 0.02, z: -0.0275 } }, rotation: 90 }  # 2026-12-04 东墙 run 拆分后保持世界中心 (10.6255,0.365)；SKU/site pending
     - { type: range_hood, id: kitchen.range_hood, support: { kind: wall, bottom: 1.35 }, anchor: { source: furniture_wall, id: kitchen.gas_stove, wall: w_ent_west, wall_side: west, offset: { x: 0, z: 0 } }, rotation: 90, width: 0.896, depth: 0.353, cabinetHeight: 0.573, status: pending, construction_status: pending, not_for_construction: true, blocker: { kind: pending_selection, owner: [业主, 厂家], trigger: "烟机型号冻结并取得出风口平面位置与安装说明书", reverses_if: "换型号只改本件 width/depth/cabinetHeight；底保持 1.35，罩与出风口按 host_top 派生；若出风口不在顶面中心，改点位 offset", rationale: "建模基准 CXW-120-MJ08 为 896×353×573mm；业主尚未定型号，出风口顶面位置未核到" }, note: "2026-12-05 设计值/推断：米家智能平嵌侧吸油烟机 S1（CXW-120-MJ08），底 1.35（灶面约 0.93+0.42，平嵌 S1 建议安装高度未核到、沿用同系列 350–450mm 区间属推断），顶由底 1.35 + cabinetHeight 派生（当前 1.923）；背脸贴东墙完成面、沿墙坐标随灶台。替换旧顶吸 T 形代理。碰撞评估：沿用既有家具口径，不进第一人称碰撞（extractCollisionWalls 只取墙/帘）；但进入 MEP 路线障碍体与穿透家具规则。待机/停机不排风；故障时油污与噪声由厂家/业主处理，拆罩检修，是否拆顶待安装说明书核。" }
@@ -709,12 +715,13 @@ furnishings:
     # 洗烘叠放贴西墙（给水 faucet_balcony_washer / 墙排 drain_balcony_washer / 插座 sock_balcony_washer 均在 w_balc_west z=1.5）
     - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.10, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；2026-12-02 南移0.60m避阳台门90°扫掠与东向0.50m开门包络，机身/门包络均零命中；给水/墙排/插座同量南移，待SKU复核
     - { type: dryer, id: balcony.dryer, support: { kind: furniture, host: balcony.washer, surface: 0.88 }, anchor: { source: furniture, id: balcony.washer, offset: { x: 0, z: 0 } }, rotation: 90 }    # 热泵烘干机专用支架叠放洗衣机上（承重 ≥120kg，budget-pitfalls laundry_stack）
-    # 2026-12-05 迭代 balcony-basin（业主裁定）：东南角小洗手盆贴南墙 w_balc_south 北脸、面朝北（方案 A），不设镜子、不加镜前灯。
-    # 柜体复用 vanity 配方（储物门区+抽屉，与客卫浴室柜同款小一号）：0.45×0.35×0.80，东端顶东隔断 w_vrv_east 西完成面 7.293，
-    # 柜体 AABB x[6.843,7.293] z[0.88,1.23]；台面 0.84、盆沿 0.92 均低于客卫北窗窗台 1.36（柜西缘较窗东缘 6.8805 偏西 37.5mm，全在窗台以下，不挡窗）。
-    # 洗衣机前脸 x=6.5055 至柜西缘净距 0.3375；盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠矩形内，站位是否被挡取决于门合页侧（见 model-geometry 该洞口现行声明）。
-    - { type: vanity, id: balcony.basin, support: { kind: floor }, wall: w_balc_south, wall_side: north, rotation: 180, along: 1.2675, wall_clearance: 0.0, vanity_layout: { width: 0.45, depth: 0.35, height: 0.80, robot_bay_width: 0.23, robot_bay_clear_width: 0.17, panel_thickness: 0.02 }, note: "2026-12-05 业主裁定：生活阳台东南角小洗手盆，背靠客卫北墙、面朝北，不设镜子。柜体 0.45×0.35×0.80 为设计预演值（inferred）：复用 vanity 配方，robot_bay_* 字段按通用储物门区描述（同 gbath.vanity 口径，不放机器人）。东端顶东隔断西完成面 7.293；给水 faucet_balcony_basin / 墙排 drain_balcony_basin 同沿位。防溅背板砖带未登记（随 SKU 定尺寸后补，见 blocker）。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "阳台小盆柜、台盆与龙头 SKU 选型（走 shopping-research）", reverses_if: "SKU 外廓宽深高偏离 0.45×0.35×0.80 时按实测重算 along 与净距；洗衣机前 0.3375 净距影响滚筒开门取放则收窄柜宽（窗东实墙段仅 0.4125，配方盆宽 0.42，柜宽下限约 0.44）；现场复尺南墙北脸或东隔断西脸位置变化时同步", rationale: "柜体尺寸是设计预演不是选型结论：配方盆宽固定 0.42，柜宽取 0.45 留 15mm 边；阳台为未封闭阳台，柜体须选防潮材质，SKU 冻结后复核。盆前站位（z<0.88）落在 d_kit_balc 门扇扫掠带内：门若取南合页（主工作树 12-04 未提交改动），门全开时扇面沿 z=0.675 横在盆前约 0.2m、站位被封死，须门开约 50° 以内或进门后关门；北合页（HEAD 冻结值，扇面沿 z=-0.145）无此问题——合页侧待业主裁定，未裁定前本柜按北合页口径出图" } }
-    - { type: faucet } # count-only：随阳台洗手盆（预算口径同客卫），给水见 plumbing.yaml faucet_balcony_basin
+    # 2026-12-12 业主裁定：洗烘塔上方吊柜（placed，用 cabinet_base 参数化配方，避免新增 element type）——贴 w_balc_west 东脸
+    # rotation 90，along 1.25，解算中心 (6.0905,1.090)、AABB x[5.8905,6.2905] z[0.915,1.265]，把两只 h=1.85 插座
+    # （sock_balcony_washer z=0.94 / sock_balcony_dryer z=1.24）收进柜内；两插座加防溅盒（见 electrical.yaml 同名 note）。
+    # 柜底 1.85（刚好在插座高度、叠放高 1.70+0.15 之上）、顶 2.50（抵阳台原顶 2.80 以下的常规吊柜顶，预留 0.30 空腔待
+    # 阳台若做铝扣板时收口）。机器正面不装门（散热/检修口径）。两侧立板（柜体与东隔断/北墙之间收口）是木作交底，不进模型（见 note）。
+    - { type: cabinet_base, id: balcony.washer_dryer_upper, support: { kind: wall, bottom: 1.85 }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.25, wall_clearance: 0.0, width: 0.40, depth: 0.35, cabinetHeight: 0.65, front_style: fixed, height_confidence: inferred, note: "2026-12-12 业主裁定：洗烘塔上方吊柜，贴西墙 w_balc_west 东脸、rotation 90；解算中心 (6.0905,1.090)、AABB x[5.8905,6.2905] z[0.915,1.265]，把 sock_balcony_washer(z0.94)/sock_balcony_dryer(z1.24) 两只 h1.85 插座收进柜内（两插座均加防溅盒）。底 1.85、顶 2.50；机器正面不装门（散热/检修），仅上方开放搁板+两侧立板收口。两侧立板（柜体东缘与阳台东隔断/北墙之间）为木作交底、不进模型——柜商按现场收口，本模型只表达吊柜本体。**推翻** 2026-11-16「插座在叠放机顶以上、无吊柜遮挡」的裸插座口径。柜体 SKU/承重（挂墙固定）待柜商深化。", blocker: { kind: pending_vendor_drawing, owner: ["柜商","业主"], trigger: "阳台吊柜深化图（挂墙承重、两侧立板收口、插座防溅盒与散热缝）", reverses_if: "实测墙为剪力墙不许挂、或吊柜与插座/叠放机净空冲突时改宽深高/底标高", rationale: "吊柜尺寸、挂墙固定与立板收口为设计预演，柜商深化后定" } }
+    # 墓碑（2026-12-12 业主裁定，非单纯删除）：阳台东南角小洗手盆 balcony.basin（2026-12-05 方案 A，复用 vanity 配方 0.45×0.35×0.80、贴 w_balc_south 北脸 along 1.2675、面朝北、柜体 AABB x[6.843,7.293] z[0.88,1.23]）与其 count-only faucet 一并退场——**推翻 2026-12-05 方案 A**：业主裁定阳台回归洗烘+地漏+立管，不设洗手盆。其给水 faucet_balcony_basin / 墙排 drain_balcony_basin 两点位、water-balcony-basin / drain-balcony-basin-to-riser 两路线、热水三通口径、阳台供水套管 served_routes 一并退场（见 plumbing.yaml / mep-hvac-coordination.yaml 同名墓碑）；型号 SKU/防溅砖带 blocker 随对象作废。**保留**：洗衣机给水 faucet_balcony_washer、墙排 drain_balcony_washer、地漏 drain_balcony_floor、阳台立管、water-balcony 共段。原文留档供追溯，不静默删除。
     - { type: ceiling_light }
   entry_garden:
     # 成品矮鞋柜+自立洞洞板，靠花园东侧落地摆放，避开西墙开关/水龙头/插座。

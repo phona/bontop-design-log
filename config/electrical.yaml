@@ -241,7 +241,7 @@
   height: 0.9
   appearance: { style: warm_white_matte_modular, module: two_way_rocker, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_south_double, role: south, center_spacing: 0.086, union_width: 0.172 } }
   neutral: true
-  note: "方案A 南侧床头吸顶灯双控：z=8.598、h=0.9；与 sock_master_bed_r_head（z=8.512）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；DEC-2026-10-12-R1 业主删主卧两盏明装床头壁灯改小米床头灯插电，原「阅读壁灯使用灯具自带按键」随壁灯一并作废，床头阅读/起夜由床头灯承担；施工条件仍 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。**2026-12-10 床边对称性核查**：2026-12-05 走地整改把同组双联里的插座抬到 0.9（躲南飘窗台面 750：z≥8.43 齐平被挡），开关漏抬、与本点同压台面投影；本点 0.75→0.9 与插座齐平，面板组高度一致"
+  note: "方案A 南侧床头吸顶灯双控：z=8.598、h=0.9；与 sock_master_bed_r_head（z=8.512）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；DEC-2026-10-12-R1 业主删主卧两盏明装床头壁灯改小米床头灯插电，原「阅读壁灯使用灯具自带按键」随壁灯一并作废，床头阅读/起夜由床头灯承担；施工条件仍 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。**2026-12-10 床边对称性核查**：2026-12-05 走地整改把同组双联里的插座抬到 0.9（躲南飘窗玻璃根部矮墙 W100×H370 的台面投影：z≥8.43 落在矮墙顶 0.37 上方、原句「台面 750」系旧口径——几何上并无 0.75m 台面，只有 100×370 矮墙，见 openings.yaml master_bedroom_south_waterproof_ledge），开关漏抬、与本点同压台面投影；本点 0.75→0.9 与插座齐平，面板组高度一致"
 
 - id: switch_master_door
   # S1-B 状态申报（issue #98）：依据 2026-09-02 随床北移改挂 w_strip_east 墙垛（resolver 口径）
@@ -285,7 +285,7 @@
   height: 0.9
   count: 2
   appearance: { style: warm_white_matte_modular, module: five_hole_replaceable_usb_c, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_south_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "方案A 南侧床头插座：z=8.512、h=0.75；与 switch_master_bed_l（z=8.598）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
+  note: "方案A 南侧床头插座：z=8.512、h=0.75；与 switch_master_bed_l（z=8.598）组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，围绕床头柜轴线z=8.555居中；五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在主卧南飘窗玻璃根部矮墙投影内（z≥8.43，矮墙 W100×H370、顶 0.37；原句「台面 750」系旧口径——几何上并无 0.75m 台面，只有 100×370 矮墙），h0.75 高于矮墙顶 0.37 已不被挡，抬高主要为面板顺手高度与一致性；原文保留供追溯"
   status: pending
 
   blocker:
@@ -878,7 +878,7 @@
   type: socket
   height: 1.85
   count: 1
-  note: "洗衣机插座（DEC-2026-10-03-R1 背景：生活阳台实测仅 1.60×1.20m，东墙门洞 d_kit_balc 占 z[1.20,2.00]，无侧置检修带；旧 h=1.2 落在洗烘叠放体内（叠放后总高约 1.70m）。2026-11-16 用户裁定（infer）：h=1.85（叠放高约 1.70m + 0.15m），插座在机器顶部以上可及；SKU 冻住后（#33）复核高度。排水可继续藏后。见 pending-site-data #33）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "洗衣机插座（DEC-2026-10-03-R1 背景：生活阳台实测仅 1.60×1.20m，东墙门洞 d_kit_balc 占 z[1.20,2.00]，无侧置检修带；旧 h=1.2 落在洗烘叠放体内（叠放后总高约 1.70m）。2026-11-16 用户裁定（infer）：h=1.85（叠放高约 1.70m + 0.15m），插座在机器顶部以上可及；SKU 冻住后（#33）复核高度。排水可继续藏后。见 pending-site-data #33）。**2026-12-12 业主裁定**：本插座收进洗烘塔上方吊柜 balcony.washer_dryer_upper（柜 z[0.915,1.265]，本点 z0.94/1.24 在内）并加防溅盒；推翻「插座裸露在叠放机顶」旧口径。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
@@ -896,7 +896,7 @@
   type: socket
   height: 1.85
   count: 1
-  note: "烘干机插座（叠放；DEC-2026-10-03-R1：同 washer 口径，旧 h=1.2 在叠放体内；2026-11-16 用户裁定（infer）：h=1.85（叠放高约 1.70m + 0.15m），与 washer 同高；与 washer 拆为两条专用回路——GB 55038 7.4.4 要求 2kW 及以上用电设备回路分别设置。SKU 冻住后（#33）复核高度。见 pending-site-data #33）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "烘干机插座（叠放；DEC-2026-10-03-R1：同 washer 口径，旧 h=1.2 在叠放体内；2026-11-16 用户裁定（infer）：h=1.85（叠放高约 1.70m + 0.15m），与 washer 同高；与 washer 拆为两条专用回路——GB 55038 7.4.4 要求 2kW 及以上用电设备回路分别设置。SKU 冻住后（#33）复核高度。见 pending-site-data #33）。**2026-12-12 业主裁定**：本插座收进洗烘塔上方吊柜 balcony.washer_dryer_upper（柜 z[0.915,1.265]，本点 z0.94/1.24 在内）并加防溅盒；推翻「插座裸露在叠放机顶」旧口径。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:

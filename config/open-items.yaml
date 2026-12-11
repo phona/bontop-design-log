@@ -399,8 +399,13 @@ items:
     current_state: >-
       地面系统为单一 `floor` topic + 分房覆盖（DEC-041，2026-08-21：原 `bedroom_floor` topic 撤销并入，
       DEC-2026-08-01-011 的 topic 读法作废）：`data/current-scheme.json` 的 `selections.floor.default`
-      现为 `floor_tile_kt_200x1200_01`（KT 200×1200，2026-10-12 业主改定基准），卧室系可经
+      现为 `floor_tile_kt_200x1200_01`（KT 200×1200，2026-10-12 业主改定基准）。**2026-12-12 口径更正**：
+      该句旧读「floor.default 现为 KT 200×1200」与 data/current-scheme.json 实值不符——呈现态
+      `floor.default` 一直是 `floor_pbr_tile_612`（见 materials.yaml floor_pbr_tile_612.notes 的
+      2026-12-11 更正），KT 200×1200 只是曾被业主改定的「选型基准」（且 2026-12-06 已被实付
+      KT 1000×600 取代），呈现态基准未随之改指；两者不同口径，不得混为一谈。卧室系可经
       `roomOverrides` 切换到 `floor_tile_01`（浅胡桃木纹砖）或 `bedroom_wood_01`（实木复合）；
+      两卫 `roomOverrides` 2026-12-12 已改指 `bath_tile_cream_600x1200`（通铺奶白 600×1200）；
       到店看样后可调整。原记的 `bedroom_tile_01` 在 config 中不存在，不得引用。
     needs: '`{卧室 floor_tile_01 vs bedroom_wood_01, 各房间 roomOverrides}`'
     reversal: owner=业主；触发=到店看样、地面下单前

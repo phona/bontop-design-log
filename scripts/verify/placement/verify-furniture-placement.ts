@@ -418,7 +418,21 @@ function main(): void {
         const otherItem = { ...other.item, roomId };
         const stacked = isStackedPair(item.type, other.item.type)
           || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext);
-        if (intersects(box, other.box) && !stacked && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        // 2026-12-12 吊柜竖向分层豁免：壁挂吊柜（support.kind=wall，底≥1.5m）与下方地柜/灶台/烟机/
+        // 热水器包管/洗烘叠放机的平面投影重叠是预期（上下叠置、不同标高），不是同一平面相撞。
+        // 建模竖向包络来自 shared/render/FixtureFactory 同口径，严格「一件顶 < 另一件底」才豁免，
+        // 不豁免真正同高重叠。
+        const verticalSeparated = (() => {
+          // 仅壁挂吊柜（type=cabinet_base + support.kind=wall）参与：其余类型（镜柜/马桶等）维持原
+          // STACKED_PAIRS 精确豁免口径，不被通用竖向规则放宽（gbath-mirror-stacked-exemption 负例守住）。
+          const selfWallCab = item.type === 'cabinet_base' && item.support?.kind === 'wall';
+          const otherWallCab = other.item.type === 'cabinet_base' && other.item.support?.kind === 'wall';
+          if (!selfWallCab && !otherWallCab) return false;
+          const upper = selfWallCab ? worldBuiltBounds(item, platforms, hosts, ceilingContext) : worldBuiltBounds(other.item, platforms, hosts, ceilingContext);
+          const lower = selfWallCab ? worldBuiltBounds(other.item, platforms, hosts, ceilingContext) : worldBuiltBounds(item, platforms, hosts, ceilingContext);
+          return upper !== null && lower !== null && upper.bottom !== undefined && lower.top !== undefined && upper.bottom >= lower.top - 1e-6;
+        })();
+        if (intersects(box, other.box) && !stacked && !verticalSeparated && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }

@@ -66,6 +66,8 @@ export interface CabinetBaseSpec {
   width: number;
   depth: number;
   cabinetHeight: number;
+  /** 挂墙件底标高（m）：placed 吊柜用 support.bottom 把整个柜体抬到墙上；落地件不声明(=0)。2026-12-12 加。 */
+  bottomY?: number;
   back_access?: 'closed' | 'open';
   back_open_depth?: number;
   back_shelves?: number;
@@ -1918,6 +1920,8 @@ export function buildFurnishingModel(
       width: item.width,
       depth: item.depth,
       cabinetHeight: item.cabinetHeight,
+      // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+      ...(item.support?.kind === 'wall' && item.support.bottom !== undefined ? { bottomY: item.support.bottom } : {}),
       back_access: item.back_access,
       back_open_depth: item.back_open_depth,
       back_shelves: item.back_shelves,
@@ -2153,6 +2157,8 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
       addBox(group, 'cabinet_base', i++, [Math.min(0.008, bayWidth * 0.04), bodyHeight - topGap - bottomGap, handleDepth], [x, plinthHeight + bottomGap + (bodyHeight - topGap - bottomGap) / 2, handleZ], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
     }
   }
+  // 2026-12-12 挂墙吊柜：把整个柜体抬到 support.bottom 声明的墙上标高（落地件不声明，保持 0）。
+  if (spec.bottomY !== undefined && Number.isFinite(spec.bottomY)) group.position.y = spec.bottomY;
   return group;
 }
 

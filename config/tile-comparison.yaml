@@ -136,6 +136,8 @@ selection_baseline:
   applied_to:
     - "data/current-scheme.json selections.floor.default → floor_tile_kt_200x1200_01（湿区 roomOverrides 不变）"
     - "config/materials.yaml floor_tile_kt_200x1200_01.baseline_note"
+    # 2026-12-12 业主裁定：两卫通铺奶白 600×1200，湿区 roomOverrides 已改
+    - "2026-12-12：data/current-scheme.json floor roomOverrides.master_bath/guest_bath → bath_tile_cream_600x1200（原 floor_tile_antislip_400 / floor_tile_deco_small 不再使用，跳色交软装）；wall roomOverrides.master_bath/guest_bath → wall_tile_kt_600x1200_01（墙地同规格同色）"
   overturns:
     - id: "DEC-2026-08-21-040"
       was: "600×1200 木纹砖步步高错缝为全屋默认地面（推翻 DEC-024 人字拼）"
@@ -166,14 +168,14 @@ wet_baseline:
   source: current wet-room and balcony material candidates; guest_bath area is its room footprint minus declared internal floor material regions; not part of either store wood-plank quote
   items:
     - room_id: master_bath
-      material_id: floor_tile_antislip_400
-      description: 主卫 400×400 防滑砖
+      material_id: bath_tile_cream_600x1200
+      description: 主卫 600×1200 奶白柔光砖（2026-12-12 通铺，原 400×400 防滑砖不再用）
     - room_id: balcony
       material_id: floor_tile_antislip_400
       description: 生活阳台 400×400 防滑砖
     - room_id: guest_bath
-      material_id: floor_tile_deco_small
-      description: 客卫内卫小花砖；开放洗漱区单独按overlay内部地面分区计木纹砖
+      material_id: bath_tile_cream_600x1200
+      description: 客卫 600×1200 奶白柔光砖（2026-12-12 通铺，原小花砖不再用、跳色交软装）；开放洗漱区单独按overlay内部地面分区计木纹砖
 kt_bath_floor_model:
   material_id: floor_tile_kt_600x600_01
   room_ids: [guest_bath, master_bath]

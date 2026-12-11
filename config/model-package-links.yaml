@@ -89,8 +89,8 @@ links:
       - {source: model_geometry, select: {ids: [master_bath, guest_bath, kitchen, balcony]}}
       # 同上：原 plumbing.room_ids 解析成这 29 个给排水点位 id（master_bath 7 +
       # guest_bath 8 + kitchen 10 + balcony 4），逐点登记；新增点位不再自动进 scope。
-      # 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆的龙头/墙排 2 点按稳定 id 纳入（墙排穿客卫北墙湿区，防水收口归本包），29→31。2026-12-05 烟道建模：duct_kitchen_hood_outlet（烟机顶出风口）按稳定 id 纳入 plumbing scope，31→32。
-      - {source: plumbing, select: {ids: [shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_kitchen_sink, faucet_kitchen_purifier, faucet_kitchen_dishwasher, drain_kitchen_sink, faucet_balcony_washer, drain_balcony_floor, drain_kitchen_dishwasher, drain_balcony_washer, faucet_balcony_basin, drain_balcony_basin, drain_riser_master_bath, drain_riser_guest_bath, drain_riser_kitchen, gas_meter_kitchen, duct_kitchen_exhaust, duct_kitchen_hood_outlet, duct_mbath_exhaust, duct_gbath_exhaust, water_entry, drain_riser_balcony, water_heater]}}
+      # 2026-12-12 阳台小盆退场（推翻 12-05 方案 A）：龙头 faucet_balcony_basin / 墙排 drain_balcony_basin 2 点删除，31→29（恢复 12-05 前口径）。2026-12-05 烟道建模：duct_kitchen_hood_outlet（烟机顶出风口）按稳定 id 纳入 plumbing scope，31→32。
+      - {source: plumbing, select: {ids: [shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_kitchen_sink, faucet_kitchen_purifier, faucet_kitchen_dishwasher, drain_kitchen_sink, faucet_balcony_washer, drain_balcony_floor, drain_kitchen_dishwasher, drain_balcony_washer, drain_riser_master_bath, drain_riser_guest_bath, drain_riser_kitchen, gas_meter_kitchen, duct_kitchen_exhaust, duct_kitchen_hood_outlet, duct_mbath_exhaust, duct_gbath_exhaust, water_entry, drain_riser_balcony, water_heater]}}
       # 面层配方下沉（2026-11-07 issue #98 第三阶段 S4）：wall_region 不再是 overlay 平级元素，
       # 工作包范围改按宿主对象稳定 id 表达（设计文档 §5.7「选择器 → ids」）。下面两组 id =
       # 「厨/卫/阳台四间房里带贴砖带的墙」+「同范围的防水台构件」，逐条对应原 wall_region 的
@@ -179,7 +179,7 @@ links:
       # 2026-11-06（issue #98 PR-4）：vanity 改按稳定 id 选（gbath.vanity，house.yaml 已声明）——
       # types 里已无 vanity（当时全仓仅此一条 type: vanity 记录，核实无误删），type 选择器随
       # 「删类型不同步本文件」失效模式（见 MODEL-PKG-120 注释）一并退场。
-      # 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆 balcony.basin 是第二条 vanity（复用配方），
+      # 2026-12-12 阳台小盆退场：balcony.basin 从 vanity scope 移除（2→1，仅 gbath.vanity）。原 2026-12-05 注释：balcony.basin 曾是第二条 vanity（复用配方），
       # 同为洁具柜，按稳定 id 与其龙头/墙排 2 点一并纳入本包；上游 type 选择器不恢复。
       # 2026-11-10（issue #191）：原 {room_ids: [master_bath, guest_bath, master_bedroom],
       # types: [toilet, shower_set, faucet, mb_washbasin_cabinet, mirror_cabinet_gbath,
@@ -187,10 +187,10 @@ links:
       # shower_set / faucet 是 count-only 计价条目（无 runtime 对象），不以 id 表达——
       # 其金额仍由预算 counts 承担，对象 targets 只收有 runtime 身份的条目。
       - {source: furnishings, select: {ids: [mb.washbasin_cabinet, mbath.toilet, mbath.exhaust_fan, gbath.toilet, gbath.exhaust_fan, gbath.mirror_cabinet]}}
-      - {source: furnishings, select: {ids: [gbath.vanity, balcony.basin]}}
+      - {source: furnishings, select: {ids: [gbath.vanity]}}
       # 同上：原 plumbing.room_ids 解析成这 17 条点位 id（master_bedroom 2 +
       # master_bath 7 + guest_bath 8）；2026-12-05 阳台洗手盆龙头/墙排 2 点纳入，17→19。
-      - {source: plumbing, select: {ids: [faucet_mbath_vanity, drain_mbath_vanity, shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, faucet_balcony_basin, drain_balcony_basin, drain_riser_master_bath, drain_riser_guest_bath, duct_mbath_exhaust, duct_gbath_exhaust]}}
+      - {source: plumbing, select: {ids: [faucet_mbath_vanity, drain_mbath_vanity, shower_mbath, toilet_mbath, drain_mbath_toilet, drain_mbath_shower, drain_mbath_floor, faucet_gbath_vanity, drain_gbath_vanity, shower_gbath, toilet_gbath, drain_gbath_shower, drain_gbath_floor, drain_riser_master_bath, drain_riser_guest_bath, duct_mbath_exhaust, duct_gbath_exhaust]}}
       # S6：types:[shower_screen] → ids；2026-12-07 客卫固定屏退场、改三联动门，主卫固定屏保留。
       # 两件对象都按稳定 id 直选；新门 mesh objectId 保持裸 id，点击/高亮/反查同源。
       - {source: overlay, select: {ids: [shower_screen_mbath, multi_panel_sliding_door_gbath]}}
