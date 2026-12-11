@@ -134,7 +134,7 @@ selection_baseline:
     decision: "瓷砖实际为 KT 1000×600 大砖，约 ¥19,000 全包口径（单价/片数待补）；KT 200×1200 基准作废，旧手写报价 516片×29元=14,964元留历史注记"
     material_id: "floor_tile_kt_1000x600_01"
   applied_to:
-    - "data/current-scheme.json selections.floor.default → floor_tile_kt_200x1200_01（湿区 roomOverrides 不变）"
+    - "data/current-scheme.json selections.floor.default → floor_tile_kt_200x1200_01（湿区 roomOverrides 不变）"   # 2026-12-12 更正：本行是 2026-10-06 当时的落地口径，已随上一条 superseded_by 作废——现值见 data/current-scheme.json selections.floor.default = floor_pbr_tile_612（KT 1000×600 的渲染材质），不是 floor_tile_kt_200x1200_01；两卫 roomOverrides 见下方 2026-12-12 记录
     - "config/materials.yaml floor_tile_kt_200x1200_01.baseline_note"
     # 2026-12-12 业主裁定：两卫通铺奶白 600×1200，湿区 roomOverrides 已改
     - "2026-12-12：data/current-scheme.json floor roomOverrides.master_bath/guest_bath → bath_tile_cream_600x1200（原 floor_tile_antislip_400 / floor_tile_deco_small 不再使用，跳色交软装）；wall roomOverrides.master_bath/guest_bath → wall_tile_kt_600x1200_01（墙地同规格同色）"

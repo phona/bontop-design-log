@@ -450,15 +450,21 @@ export interface CurtainSoftEnvelopePreviewDocument {
 /** 声明式主卧 R6 窗帘预演契约，不进入 SceneElement/collision。 */
 export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview = {
   roomId: 'master_bedroom',
-  topBox: { z: [8.7, 8.95], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
+  // 2026-12-12 随 2026-12-11 业主裁定「帘贴玻璃」更新：顶部盒体由旧南帘盒 z[8.7, 8.95] 改为
+  // 上飘窗顶板下的薄盒 curtain_box_master_bay_south（z[9.24, 9.40]，厚 0.10、底 2.049）。
+  // 旧值是 R6（2026-09-05）裁定值，随新轨位作废；本轮只改 z 带，checkedObjects 等历史字段不动。
+  topBox: { z: [9.24, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
     // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
     // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
     // master-bedroom-dressing.test.ts 按房间几何断言 wallZ == 主卧南缘。
+    // 2026-12-12：轨 z=9.32（南玻璃室内面 9.42 退 0.10），帘布厚按渲染口径 0.04；旧
+    // interiorOffset 0.12 / thickness 0.12（z 带 [9.37, 9.49]）随帘贴玻璃作废。渲染器把展开的
+    // 帘布画在轨道靠玻璃一侧（z[9.32, 9.36]），本带取靠房间一侧——它是给「家具别贴帘」报警用的。
     wallZ: 9.61,
-    interiorOffset: 0.12,
-    thickness: 0.12,
-    z: [9.37, 9.49],
+    interiorOffset: 0.29,
+    thickness: 0.04,
+    z: [9.28, 9.32],
     confidence: 'inferred',
     status: 'site_pending',
     conflictLevel: 'warning',
@@ -479,9 +485,9 @@ export function isCurtainSoftEnvelopePreview(value: unknown): value is CurtainSo
     && preview.topBox.confidence === 'confirmed'
     && preview.topBox.status === 'confirmed'
     && Array.isArray(preview.topBox.z)
-    && preview.topBox.z[0] === 8.7
-    && preview.topBox.z[1] === 8.95
-    && preview.closedDrop?.thickness === 0.12
+    && preview.topBox.z[0] === 9.24
+    && preview.topBox.z[1] === 9.4
+    && preview.closedDrop?.thickness === 0.04
     && preview.closedDrop.confidence === 'inferred'
     && preview.closedDrop.status === 'site_pending'
     && preview.closedDrop.conflictLevel === 'warning'
