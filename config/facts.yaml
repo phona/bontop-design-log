@@ -620,12 +620,12 @@ facts:
   # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的 w_gbath_east@7.401,2.150 同孔，孔位 +1（B 版中间态 z1.965 不作为最终沿革基线）；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 154 条声明、79 个孔位；同日业主裁定入户花园用电点位全删，删两条供电路线共 6 条穿墙声明、孔位 −1，实算 148 条声明、76 个孔位；2026-12-09 强弱电走地第二批后实算 146 条声明、76 个孔位；2026-12-10 合并热水器拆改可视化（B1）flue/gas 两条候选线 +2 声明 +1 孔，合并树实算 148 条声明、77 个孔位；2026-12-10 主卧薄窗帘盒不装灯带、两条灯带供电路线退场，实算 147 条声明、孔位仍 77；2026-12-10 批 A：中心地插支线 −1、墙插支线 +1，实算 147 条声明、孔位仍 77。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 77 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 76 个不同孔位**"
     unit: 条
-    as_of: 2026-12-09
+    as_of: 2026-12-11
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*147 条声明、落在 77 个不同孔位\*\*'
+        extract: '合计 \*\*147 条声明、落在 76 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1805,7 +1805,8 @@ contracts:
     # 双引擎实算 53→54（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=54）。
     # 授权=业主 2026-12-09 走地裁定；owner=机电设计；trigger=水电交底前核套管；reverses_if=改走墙外明管或分区重画。
     # 2026-12-11 roam3 评审 P1-4：东柜顶新增筒灯支线 strong-light-living-east-down-4-branch，末端下引至 light_living_east_down_4（2.50m）新增 1 处已登记①类竖直下引至设备点位末点，双引擎实算 54→55（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=55）。
-    registered_conflicts: 55
+    # 2026-12-11 业主裁定删西墙高位无用插座 sock_living_tv_high：strong-power-living-tv-high 路由删除、strong-power-living-tv-led 重画（供电源由高位改低位 sock_living_tv，0.30→2.00m），双引擎实算 55→54（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=54）。
+    registered_conflicts: 54
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。

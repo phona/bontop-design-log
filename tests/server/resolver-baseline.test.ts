@@ -661,7 +661,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-06 主卫环境灯开关挪位：新增主卫浴霸无线面板 switch_mbath_batheheater（w_mbath_south 南脸墙挂）+1，沿墙点位 87→88；
     // switch_mbath_ambient 本身只是换墙侧与沿位（北脸 along 2.24 → 南脸 along 0.82），数量不变。
     // 2026-12-06 浴霸线控面板追改：删无线面板、增 heater_panel_mbath / heater_panel_gbath 两个墙挂点，88→89（净 +1）。
-    assert.equal(wallPoints, 89, '沿墙点位数量变化：2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 88, '沿墙点位数量变化：2026-12-11 业主裁定删西墙高位无用插座 sock_living_tv_high（沿墙点位），89→88；2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {

@@ -408,7 +408,8 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   // 2026-12-09 立管按图纸回填：主卫排水折线贴剪力墙段新增 1 处，实算 4→5。
-  shear_wall_parallel_route: 5,
+  // 2026-12-11 洞洞板南移加宽：strong-light-entry-night-guest-door 竖升段改贴 w_cent_south 墙面（x=12.71→12.77，藏洞洞板背后），沿剪力墙平行敷设新增 1 处，实算 5→6；上限同步抬至实测值（增长须显式登记，见 assertBucketCeilings 注释）。
+  shear_wall_parallel_route: 6,
   route_insulation_unverified: 6, // 2026-12-09 客卫冷凝水候选点删除后实算 7→6
   inline_endpoint_without_point_anchor: 4, // 2026-12-09 作废冷凝水候选点删除后实算 5→4
 };

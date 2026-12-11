@@ -234,7 +234,7 @@ const DERIVED_113: Array<[string, string, number, number]> = [
   ["condensate-dining","w_kit_south",7.45,1.4474999999999998],
   ["condensate-dining","w_kit_west",7.4005,-0.8275],
   ["strong-power-parent-child-study-curtain","w_st_north",5.5,5.51],
-  ["strong-light-entry-night-guest-door","w_part_b",12.71,4.215],
+  ["strong-light-entry-night-guest-door","w_part_b",12.8255,4.215], // 2026-12-11 洞洞板南移加宽：竖升段改贴 w_cent_south 墙面，x 向 jog 删除后北行段随源点走线（墙线 12.8855 + face_offset −0.06 = 12.8255），派生穿点随之东移；该段现位于 240mm 剪力墙体内（西脸 12.7655 以东 0.06m），由 shear_wall_parallel_route +1 登记、扫筋后定策略（见 review-manifest）
   ["strong-power-foyer-sensor-night","w_part_a",9.423,4.6],
   ["strong-power-foyer-sensor-night","w_part_b",11.6054,4.215],
   ["weak-ap-master","w_strip_east",4.2654,4.48],
@@ -754,7 +754,7 @@ test('穿墙计数契约：147 条声明 / 77 个孔位（手写 at 或派生点
   // B 版中间态 z1.965 已作废，不作为最终沿革基线。
   // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88（按墙+x+z 键实算）。
   // 2026-12-09 合入客卫分支后实算：声明 152、孔位 89（上面客卫冷水孔 +1 与筒灯评审 −7 条声明互不影响）。
-  assert.equal(holes.size, 77, '孔位数变了（2026-12-10 合并热水器候选线 76→77，export-penetration-pins 实算）：同步施工指导文档清点句与 facts 契约'); // 远端 76 孔 + B1 flue/gas 候选线 1 孔
+  assert.equal(holes.size, 76, '孔位数变了（2026-12-11 业主裁定删西墙高位无用插座 sock_living_tv_high 及其供电路由 strong-power-living-tv-high，该路由的穿墙声明随之消失，77→76；2026-12-10 合并热水器候选线 76→77，export-penetration-pins 实算）：同步施工指导文档清点句与 facts 契约'); // 远端 76 孔 + B1 flue/gas 候选线 1 孔
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

@@ -954,6 +954,33 @@ function addPocketDoorRun(root: THREE.Group, element: PocketDoorElement, provide
     panel.rotation.y = angle;
     group.add(panel);
   }
+  // 2026-12-11 round 15 item 3（开态“中间有空洞”）：叠收区无任何遮挡，门扇又藏在冰箱后，
+  // 餐厅侧看洞口只剩裸洞。恢复南挡板——2026-12-03 C 形挡板（18mm 木饰面 #b79e7c、高 2.5m）
+  // 的南板；东/北回板不做：东回板会挡住关态 0 号扇东缘（关态东缘 8.1665 > 回板西面 8.131），
+  // 北侧已有西墙电器柜背遮挡。本板为固定件：开/关态都在，门扇在其北侧滑动，不相交；
+  // 顶 2.5m 贴餐厅吊顶带底（2.502）。此举部分推翻 2026-12-03“外侧完全开放”冻结决定，
+  // 见 config/model/envelope/openings.yaml 注释与 CHANGE-PLAN §16.3。
+  // 沿位/法向均由门扇几何派生（改洞口尺寸、扇数后自动跟随），不写死绝对坐标。
+  if (element.pocket_side !== 'end') {
+    const stackAlong = panelWidth / 2 - 0.05;
+    const stackSouthFace = (panels - 1) * 0.05 - 0.05 + depth / 2;
+    const baffleGap = 0.0235;
+    const baffleThick = 0.018;
+    const baffleHeight = 2.5;
+    const baffle = new THREE.Mesh(
+      new THREE.BoxGeometry(outerWidth, baffleHeight, baffleThick),
+      new THREE.MeshStandardMaterial({ color: 0xb79e7c, roughness: 0.6 }),
+    );
+    baffle.userData = { objectId: `pocket_door:${element.id}`, hoverable: true, type: 'pocket_door' };
+    baffle.name = `pocket_door:${element.id}:baffle-south`;
+    baffle.position.set(
+      a.x + (b.x - a.x) * (stackAlong / length) + nx * (stackSouthFace + baffleGap + baffleThick / 2),
+      baffleHeight / 2,
+      a.z + (b.z - a.z) * (stackAlong / length) + nz * (stackSouthFace + baffleGap + baffleThick / 2),
+    );
+    baffle.rotation.y = angle;
+    group.add(baffle);
+  }
   if (!existing) root.add(group);
   return group;
 }
