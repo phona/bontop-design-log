@@ -12,6 +12,8 @@
     "test:server": "tsx --test 'tests/server/**/*.test.ts'",
     "test:app": "cd app && npx vitest run",
     "verify:furniture": "tsx scripts/verify/placement/verify-furniture-placement.ts",
+    "verify:curtain-bay": "tsx scripts/verify/curtain/verify-curtain-bay-clearance.ts",
+    "verify:glass-anchor": "tsx scripts/verify/placement/verify-glass-anchor-and-lighting.ts",
     "verify:rules": "tsx scripts/verify/rules/verify-rules.ts",
     "verify:collision": "tsx scripts/verify/collision/verify-collision-coverage.ts",
     "verify:consistency": "tsx scripts/verify/data/verify-data-consistency.ts",

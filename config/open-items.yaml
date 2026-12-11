@@ -610,6 +610,9 @@ items:
       w_nw_south 或 w_mbath_east），须复核儿童房通道与床 AABB 关系；若业主坚持留在幕墙段，
       则按「不可挂重物」口径改为落地/自立式并在 note 登记。
     carrier: config/house.yaml `bnw.desk` / `bnw.shelf`（bedroom_nw）；config/layout/model-geometry.yaml `w_nw_north`（suppressed → north_recess_curtain）
+    # 机器可读：门禁 scripts/verify/placement/verify-glass-anchor-and-lighting.ts 按 object_ids
+    # 判定「这件家具挂玻璃幕墙」已登记待决（warning）还是新缺陷（error）。
+    object_ids: [bnw.desk, bnw.shelf]
   - id: OI-101
     subject: 儿童房与客房两间次卧的吸顶灯压在床 AABB 内（待业主选位置）
     owner: 业主
@@ -628,6 +631,9 @@ items:
       `strong-light-bedrooms-study` 等相关走线的落点），重跑 verify:electrical 与 verify:mep；
       若改灯型（吸顶→壁灯/筒灯），须另立点位并复核回路成员关系。
     carrier: config/electrical.yaml `light_child_dome` / `light_study_dome`；config/house.yaml `bnw.bed_150` / `bese.bed_150`
+    # 机器可读：门禁 scripts/verify/placement/verify-glass-anchor-and-lighting.ts 按 object_ids
+    # 判定「这盏吸顶灯压在床 AABB 内」已登记待决（warning）还是新缺陷（error）。
+    object_ids: [light_child_dome, light_study_dome]
   - id: OI-102
     subject: 主卫防水百叶（curtain_mbath_corner）与主卫上飘窗盒实体重叠（待业主裁定）
     owner: 业主
@@ -652,3 +658,30 @@ items:
       本项可关闭；若百叶必须保持在盒体带内，则按主卧口径做「盒顶板底之下 + 薄盒 + 降轨」
       并同步 ceiling.yaml / openings.yaml / 电气电源点，返工面含主卫吊顶重叠一起处理。
     carrier: config/model/envelope/openings.yaml `curtain_mbath_corner` / `master_bath_west_lower_bay` / `master_bath_west_bay`；config/model/envelope/ceiling.yaml `ceiling_master_bath`
+    # 机器可读：门禁 scripts/verify/curtain/verify-curtain-bay-clearance.ts 按 object_ids
+    # 判定「这处帘轨与上飘窗盒实体重叠」已登记待决（warning）还是新缺陷（error）。
+    object_ids: [curtain_mbath_corner]
+  # ── 2026-12-11 加门禁时由 verify-glass-anchor-and-lighting 扫出的同族实例 ──
+  # 门禁把「家具锚在玻璃幕墙上」整类扫出来时，业主已裁定的两条（OI-100 儿童房书桌/开架）
+  # 之外还剩这一条：主卫毛巾架挂在主卫西玻璃幕墙上——AGENTS.md「玻璃幕墙不能挂载：电视、
+  # 插座、挂件、柜体」的直接违反，但不在 2026-12-11 业主交办的三条之内，故单列登记，
+  # 由业主定位置或定做法（改夹持式/移到贴砖墙面），不在本轮擅自改模型。
+  - id: OI-103
+    subject: 主卫毛巾架挂在西墙玻璃幕墙上（挂件不可固定在玻璃上）
+    owner: 业主
+    trigger: 业主选定毛巾架位置或做法（主卫施工交底前）
+    current_state: >-
+      **现状（2026-12-11 加门禁时扫出）**：config/house.yaml `mbath.towel_set`（毛巾架）
+      声明 support: { kind: wall, bottom: 0.825 }、wall: w_west_ap、wall_side: east、
+      rotation 90、along 0.37，解算 AABB x[0.2795,0.3395] z[1.955,2.405]——挂在主卫西墙
+      **玻璃幕墙**上（model-geometry.yaml w_west_ap.suppressed → replacement west_curtain，
+      参照 g_west_mbath）。按 AGENTS.md「玻璃幕墙（curtain_run / 被 suppress 的墙）不能挂载：
+      电视、插座、挂件、柜体」，本件属挂件，不能固定在玻璃上。该墙西段另有 0.47 高的玻璃根部
+      矮墙（mbath_west_lower_waterproof_ledge）与贴砖墙面可改挂。
+    needs: '`{毛巾架最终位置或做法（改夹持式/移到贴砖墙面）, 主卫西墙玻璃与矮墙的可用挂高}`'
+    reversal: >-
+      owner=业主；触发=业主选定位置或做法。选定后改 config/house.yaml `mbath.towel_set` 的
+      wall/wall_side/along（或改 support 口径），并重跑 verify:furniture 与
+      verify-glass-anchor-and-lighting；若主卫西玻璃实测有可固定竖梃/框料，可按实测定点并回填。
+    carrier: config/house.yaml `mbath.towel_set`（master_bath 段）；config/layout/model-geometry.yaml `w_west_ap`（suppressed → west_curtain）
+    object_ids: [mbath.towel_set]

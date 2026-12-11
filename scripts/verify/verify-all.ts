@@ -31,6 +31,11 @@ const VERIFIERS: VerifierSpec[] = [
   { name: 'verify-topology', script: 'scripts/verify/layout/verify-topology.ts' },
   { name: 'verify-layout', script: 'scripts/verify/layout/verify-layout.ts' },
   { name: 'verify-furniture', script: 'scripts/verify/placement/verify-furniture-placement.ts' },
+  // 2026-12-11 新增两道门禁：帘轨/窗帘盒与上飘窗盒实体的冲突（error 断言，fail-closed，
+  // 已在 config/open-items.yaml 登记者只报 warning）、家具挂玻璃幕墙 + 吸顶灯压床 AABB
+  // （独立 verifier；已登记者 warning、业主既有裁定放行者 warning 并附依据、其余 error）。
+  { name: 'verify-curtain-bay', script: 'scripts/verify/curtain/verify-curtain-bay-clearance.ts' },
+  { name: 'verify-glass-anchor', script: 'scripts/verify/placement/verify-glass-anchor-and-lighting.ts' },
   { name: 'verify-rules', script: 'scripts/verify/rules/verify-rules.ts' },
   { name: 'verify-collision', script: 'scripts/verify/collision/verify-collision-coverage.ts' },
   { name: 'verify-spatial', script: 'scripts/verify/spatial/verify-spatial.ts' },
