@@ -486,7 +486,7 @@ upsert:
   method: conduit
   diameter: 0.02
   from_height: 0.9
-  to_height: 2.0
+  to_height: 2.1
   from: sock_master_bed_r_head
   via:
   - kind: level
@@ -498,7 +498,7 @@ upsert:
     height: to
   to: sock_master_curtain
   label: 主卧电动窗帘预留电源支线（ordinary_power_master）
-  reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区；2026-12-06 至 12-07 全屋筒灯评审（业主裁定南帘改挂飘窗里）：轨道线 z=8.84，电源随轨道南移并降至 h=2.00，上述上飘窗混凝土内的盒内位置作废；走法不变（仍升到 2.70m、南行到 z=8.84 后下引到 2.00m）——w_mb_east 是剪力墙，吊顶完成面以下禁止横向暗敷（lint wall_embedded_run，验收时试过只升到 2.00m 横走即报 error），只能从上台体空腔内进线，sill_crossings 声明保留；仍不横穿寝区。
+  reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区；2026-12-06 至 12-07 全屋筒灯评审（业主裁定南帘改挂飘窗里）：轨道线 z=8.84，电源随轨道南移并降至 h=2.00，上述上飘窗混凝土内的盒内位置作废；走法不变（仍升到 2.70m、南行到 z=8.84 后下引到 2.00m）——w_mb_east 是剪力墙，吊顶完成面以下禁止横向暗敷（lint wall_embedded_run，验收时试过只升到 2.00m 横走即报 error），只能从上台体空腔内进线，sill_crossings 声明保留；仍不横穿寝区。2026-12-11 业主裁定（电动窗帘先不装，电源只做盒内预留）：终点随 sock_master_curtain 改盒内绝对点位 (4.05, 8.84) h=2.10（curtain_box_master_bay_south 内、靠东端），to_height 2.0→2.1；末段改为 z=8.84 处西行 0.17m 进盒内落到 2.10。本文件是 config/mep-hvac-coordination.yaml 的手写副本（三处副本之一），两处必须同步。
 - id: strong-light-living-west-down-1-branch
   layer: strong_power
   status: inferred
