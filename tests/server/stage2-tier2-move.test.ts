@@ -158,8 +158,9 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
 });
 
 test('Tier 2 传动 G3：床南移 0.20m，北床头柜跟随、南三斗柜墙锚不动', () => {
-  // 2026-12-12：南床头柜改由三斗柜 mb.dressing_cabinet 承担（墙锚 w_mb_east、along 3.39，
-  // 不锚床），床南移时只有北柜跟随，三斗柜保持原解算位置。
+  // 2026-12-12：南床头柜改由三斗柜 mb.dressing_cabinet 承担（墙锚 w_mb_east、along 3.45，
+  // 不锚床），床南移时只有北柜跟随，三斗柜保持原解算位置（床移后若压柜，由 verify-furniture 的
+  // 「床头柜离床 ≥0.035」规则报错——本用例只验证锚定关系）。
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');

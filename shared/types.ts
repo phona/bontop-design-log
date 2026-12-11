@@ -466,11 +466,13 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   },
   openStack: { end: null, thickness: null, confidence: 'site_pending', status: 'site_pending' },
   // 2026-12-12 业主裁定：低斗柜 mb.low_dresser 删除，南床头柜 master_bedside_cabinet_350_south
-  // 改由梳妆台组自带的 0.6m 三斗柜（mb.dressing_cabinet / master_dressing_cabinet_600）替代；
-  // 本软包络的 checkedObjects/retainedObjects 是历史沿革（R6 两件被复核对象的登记），两件均已退场，
-  // 但 closedDrop 的顶部盒体/几何带仍被 verify-furniture-placement 作为 ceiling-only 记录使用，故常量保留，
-  // 仅把对象清单改为空并在此登记墓碑，不静默删常量。
-  checkedObjects: [],
+  // 改由梳妆台组自带的 0.6m 三斗柜（mb.dressing_cabinet / master_dressing_cabinet_600）替代。
+  // checkedObjects 是「闭帘软包络要盯谁」的清单，必须跟着现在占南带的对象走：原两件退场后改盯
+  // 三斗柜 / 梳妆桌 / 凳。首落盘（616699ca）把清单清空，verify-furniture-placement 的闭帘 warning
+  // 从此对谁都不跑——等于静默关掉一道既有检查，验收改正。原两件的登记沿革：R6 起
+  // ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser']。
+  // retainedObjects（R6 复核后保留不动的对象）随两件退场为空。
+  checkedObjects: ['master_dressing_cabinet_600', 'master_dressing_table', 'dressing_stool'],
   retainedObjects: [],
   floorHardExclusion: null,
   status: 'site_pending',

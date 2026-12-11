@@ -475,16 +475,31 @@ function main(): void {
       }
     } else {
       // 2026-12-12 南床头柜 = 梳妆台组三斗柜，沿 w_mb_east 墙锚、rotation 270（背靠东墙、抽屉朝西）：
-      // 解算 AABB x[3.7604,4.1604] z[8.32,8.92]（实测），东缘落完成面 4.1604，不越墙线 4.2654。
+      // 解算 AABB x[3.7604,4.1604] z[8.38,8.98]（实测），东缘落完成面 4.1604，不越墙线 4.2654。
       if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.76 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.76,4.16]`);
-      if (Math.abs(cabinet.box.minZ - 8.32) > 0.01 || Math.abs(cabinet.box.maxZ - 8.92) > 0.01) {
-        errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.32,8.92]`);
+      if (Math.abs(cabinet.box.minZ - 8.38) > 0.01 || Math.abs(cabinet.box.maxZ - 8.98) > 0.01) {
+        errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.38,8.98]`);
       }
-      // 与床的实际相交由上方通用家具—家具重叠检查覆盖（本柜北缘 8.32 距床 runtime 南缘 8.335 仅 15mm，
-      // 但两者 built box 在该 15mm 带内不重叠；业主 2026-12-12 明确此 AABB，不再另加更严的 0.035m 净空断言）。
+      // 「床头柜离床 ≥0.035」南北同一条规则（声明床缘起算，覆盖床装饰边梁每侧 30mm 外伸）。
+      // 首落盘（616699ca）取 z[8.32,8.92] 过不了本条，当时删掉本条、改挂 attached 豁免放行，理由还把
+      // 柜位写成「业主明确给定」——不实（业主只裁定三斗柜当南床头柜、坐东朝西，位置出自任务书）。
+      // 验收改柜位 z[8.38,8.98]（声明离床 0.08、到边梁实体 0.05，与北柜对称），规则恢复、豁免删除：
+      // 位置是可改的，规则不是。
+      if (mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
+        errors.push(`${cabinet.label}: south bedside minZ ${cabinet.box.minZ.toFixed(3)} < bed runtime maxZ + 0.035 (${(mbBed.box.maxZ + 0.035).toFixed(3)})`);
+      }
     }
     if (intersects(cabinet.box, MB_DOOR_SWEEP)) errors.push(`${cabinet.label}: intersects d_mb door sweep zone`);
     if (mbBed && intersects(cabinet.box, mbBed.box)) errors.push(`${cabinet.label}: overlaps bed`);
+  }
+
+  // 闭帘候选软包络（warning 级）随对象走：原盯南 380 床头柜与低斗柜；两件 2026-12-12 退场后改盯
+  // 现在占南带的三件（三斗柜 / 梳妆桌 / 凳）。首落盘把 checkedObjects 清空、这段检查对谁都不跑，
+  // 等于静默关掉一道既有检查——这里把它重新指向新对象（现三件都不与 z[9.37,9.49] 相交，不出 warning）。
+  for (const occupant of [mbDressingCabinet, mbTable, mbStool]) {
+    if (occupant && intersects(occupant.box, MB_SOUTH_CLOSED_CURTAIN_ENVELOPE)) {
+      warnings.push(`${occupant.label}: 与闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] 相交；warning/BLOCKED，待现场核量，不升级为结构 error`);
+    }
   }
 
   // 2026-11-13 issue #116：950 衣柜顶封已删，其存在性校验同步删除（顶封现为通顶柜 2.50–2.80m 固定板的一部分）。

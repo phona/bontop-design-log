@@ -618,7 +618,7 @@ upsert:
     to: 3.93
   - kind: axis_run
     axis: z
-    to: 'to'   # 2026-12-12：随 switch_master_bed_l 南移（沿位 3.368→3.433、z 8.598→8.663）；与 config/mep-hvac-coordination.yaml 同步
+    to: 'to'   # 2026-12-12：随 switch_master_bed_l 南移（沿位 3.368→3.493、z 8.598→8.723；首落盘 3.433，验收柜子南移 0.06m 后跟随）；与 config/mep-hvac-coordination.yaml 同步
   - kind: axis_run
     axis: x
     to: to
