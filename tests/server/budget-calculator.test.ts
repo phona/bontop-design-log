@@ -551,10 +551,11 @@ describe('BudgetCalculator', () => {
       },
     };
     const carpentry = calc.calculate(scheme).categories.find((c) => c.key === 'carpentry')!;
-    // 窗帘盒 5 区 17.213 延长米：数量必须显形，rate 未定所以不进 actual
-    // （2026-12-09 客厅南盒西扩到原晾衣架西缘 7.3129：16.008→17.6951m，净面积 4.002→4.4238㎡；2026-12-10 主卧薄盒替 L 形：17.6951→18.3055m、净面积 4.4238→4.0255㎡；2026-12-11 书房/客房两处深盒改薄盒（底 2.063/2.050、平面缩为 0.16m 宽带）：18.3055→17.213m、4.0255→3.3083㎡，机器实算）
+    // 窗帘盒 5 区 17.9626 延长米：数量必须显形，rate 未定所以不进 actual
+    // （2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、南盒
+    // x[0.8954,4.1104] z[9.24,9.40]），延长米 17.213→17.9626m、净面积 3.3083→3.4282㎡，机器实算）
     assert.deepEqual(carpentry.pendingLabor, [
-      { area: 'curtain_box_linear', quantity: 17.213, unit: '元/m', reason: 'rate 待报价' },
+      { area: 'curtain_box_linear', quantity: 17.962600000000002, unit: '元/m', reason: 'rate 待报价' },
     ]);
     // 板面行不含窗帘盒面积（4.4238㎡ × 40 = ¥176.95 已从 actual 里拆出）
     const raw = JSON.parse(readFileSync('config/budget/base.json', 'utf8')) as { categories: Record<string, { labor: Array<{ area: string }> }> };

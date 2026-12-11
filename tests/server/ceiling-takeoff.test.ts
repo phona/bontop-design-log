@@ -172,12 +172,12 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 3.3082549999999973) < 0.01); // 2026-12-10 主卧 L 形灯盒两区退场、改两条薄窗帘盒（丁方案）：4.4238→4.0255；2026-12-11 书房/客房南飘窗降轨、两处深盒改薄盒（底 2.063/2.050、平面缩为 0.16m 宽带）：4.0255→3.3083（机器实算）
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.213) < 1e-9); // 2026-12-10 薄盒两直段长边 3.31+4.8104 替旧 L 形：17.6951→18.3055；2026-12-11 书房/客房两处深盒改薄盒：18.3055→17.213（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 3.4281909999999973) < 0.01); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.24,9.40]），净面积 3.3083→3.4282（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.962600000000002) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 59.36466029132356) < 0.01) // 2026-12-10 薄窗帘盒替 L 形灯盒：60.3358→59.9376（机器实算）；同日修西边吊与窗帘盒断口：59.9376→60.0819；2026-12-11 书房/客房两处深盒改薄盒：60.0819→59.3647（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 117.86780045712665) < 0.05); // 2026-12-10 薄盒替 L 形：120.0371→119.1240（机器实算）；同日修西边吊与窗帘盒断口：119.1240→119.4923；2026-12-11 书房/客房两处深盒改薄盒：119.4923→117.8678（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 59.48459629132356) < 0.01) // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走，总净 59.3647→59.4846（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 118.13765645712665) < 0.05); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位，总展开 117.8678→118.1377（机器实算）
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
@@ -222,11 +222,12 @@ test('bottom 生效：薄窗帘盒两直段按声明盒底算完成面与展开�
   // 完成面盒底取 bottom=2.049，而不是房间板高 2.904−0.10=2.804。
   assert.ok(Math.abs(west.bottomY - 2.049) < 1e-9, `west bottomY=${west.bottomY}`);
   assert.ok(Math.abs(south.bottomY - 2.049) < 1e-9, `south bottomY=${south.bottomY}`);
-  // 丁方案两直段落盘口径：net 0.9793㎡ / exp 2.2673㎡（check-box.log TAKEOFF-LANDING）。
+  // 2026-12-11 帘改贴玻璃：两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、
+  // 南盒 x[0.8954,4.1104] z[9.24,9.40]），落盘口径 net 1.0992㎡ / exp 2.5372㎡（机器实算）。
   const net = west.netAreaM2 + south.netAreaM2;
   const exp = west.expandedAreaM2 + south.expandedAreaM2;
-  assert.ok(Math.abs(net - 0.9793) < 1e-4, `net=${net}`);
-  assert.ok(Math.abs(exp - 2.2673) < 1e-4, `expanded=${exp}`);
+  assert.ok(Math.abs(net - 1.0992) < 1e-4, `net=${net}`);
+  assert.ok(Math.abs(exp - 2.5372) < 1e-4, `expanded=${exp}`);
 });
 
 test('bottom 不声明时完全不变：完成面仍为房间板高 − 厚度', () => {

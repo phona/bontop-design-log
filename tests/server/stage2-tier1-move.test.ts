@@ -159,7 +159,8 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_west', wall_side: 'east' },
     { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
     { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
-    { room: 'master_bedroom', id: 'mb.dressing_table', wall: 'w_west_upper', wall_side: 'east' },
+    // 2026-12-11 一桌两用：梳妆台由 w_west_upper 东脸改挂 w_mb_east 西脸（rotation 270）。
+    { room: 'master_bedroom', id: 'mb.dressing_table', wall: 'w_mb_east', wall_side: 'west' },
     { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
   ];
   for (const w of wallItems) {

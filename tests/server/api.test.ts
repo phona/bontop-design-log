@@ -203,8 +203,8 @@ elements:
     assert.deepEqual(res.body.takeoff.unclassifiedPricingFormIds, []);
     const card = res.body.comparison.find((entry: { id: string }) => entry.id === 'owner_turnkey_20261008')!;
     // 24.945×160 + 7.198724950000003×155 + 16.008×105（窗帘盒 17.85→17.73→16.008→17.6951（2026-12-09 客厅南盒西扩），2026-11-27 量房回填、2026-11-30 阶段 2 几何重标；2026-11-28 业主裁定 B2 平顶 −0.4234㎡；2026-11-30 阶段 2 几何重标 边吊 +0.915m、平顶 +0.60687495㎡）
-    assert.ok(Math.abs(card.total - (32.785 * 160 + 12.52428875 * 155 + 17.213 * 105)) < 1e-6);
-    assert.ok(Math.abs(card.total - 8994.229756249999) < 1e-6); // 2026-12-10 修西边吊与窗帘盒断口：边吊 +0.35m（+56.00），总额 9052.94→9108.94；2026-12-11 书房/客房南飘窗降轨、两处深盒改薄盒：窗帘盒延长米 18.3055→17.213m（−1.0925×105＝−114.71），总额 9108.94→8994.23
+    assert.ok(Math.abs(card.total - (32.785 * 160 + 12.52428875 * 155 + 17.962600000000002 * 105)) < 1e-6);
+    assert.ok(Math.abs(card.total - 9072.93775625) < 1e-6); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走，窗帘盒延长米 17.213→17.9626m（+0.7496×105＝+78.71），总额 8994.23→9072.94（机器实算）
     assert.deepEqual(card.pendingRows, []);
     // 混合口径的板面行（含厨卫铝扣板）这家不报：超出范围，不算待报价
     assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'aluminum_buckle_sqm']);

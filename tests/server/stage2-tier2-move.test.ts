@@ -142,7 +142,8 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
   // 2026-12-10 批 A：中心地插已删除，不再随电视移动。
   assert.equal(before.points.has('sock_living_center'), false, '中心地插须已删除');
-  for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
+  // 2026-12-11 南床头柜退场，固定清单只留北柜。
+  for (const id of ['mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'ld.tv_65') continue;
     assertFixed(fBefore, fAfter, id);
   }
@@ -156,7 +157,8 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   }
 });
 
-test('Tier 2 传动 G3：床南移 0.20m，两床头柜跟随', () => {
+// 2026-12-11 一桌两用：南床头柜退场，G3 从「两床头柜跟随」改为「北床头柜跟随」。
+test('Tier 2 传动 G3：床南移 0.20m，北床头柜跟随', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -169,9 +171,7 @@ test('Tier 2 传动 G3：床南移 0.20m，两床头柜跟随', () => {
   const after = resolveAll(moved, walls, wallSegments, rooms);
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   const fAfter = furnitureMap(after);
-  for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south']) {
-    assertMovedBy(fBefore, fAfter, id, 0, MOVE);
-  }
+  assertMovedBy(fBefore, fAfter, 'mb.bedside_cabinet_north', 0, MOVE);
   for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'mb.bed_180') continue;
     assertFixed(fBefore, fAfter, id);

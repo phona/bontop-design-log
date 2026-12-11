@@ -445,14 +445,16 @@ function main(): void {
     minZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[0],
     maxZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[1],
   };
-  const MB_WEST_CURTAIN_BOX_MIN_X = 1.10;    // 主卧西窗帘线/盒西缘
-  const MB_WEST_CURTAIN_BOX_MAX_X = 1.35;    // 主卧西窗帘盒内缘
-
+  // 2026-12-11 帘改贴玻璃：南轨 z=9.32、薄盒 z[9.24,9.40]、南玻璃室内面 9.42；矮柜北移 0.22 到
+  // z[8.745,9.225]。旧窗带 z[8.95,9.70]（盒 z[8.70,8.95] 以南、幕墙 z=9.80 以北）钉的是旧轨位，
+  // 随本次改判作废。新窗带北界取南上飘窗前缘 8.43、南界取南玻璃室内面 9.42，柜体仍在飘窗投影内、
+  // 南缘不穿玻璃。
+  const MB_SOUTH_WINDOW_BAND_MIN_Z = 8.43;
+  const MB_SOUTH_WINDOW_BAND_MAX_Z = 9.42;
   const mbBed = placedIndex.get('master_bedroom/bed_180');
   const mbTable = placedIndex.get('master_bedroom/master_dressing_table');
   const mbStool = placedIndex.get('master_bedroom/dressing_stool');
   const mbNorthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_north');
-  const mbSouthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_south');
   const mbConnectionStorage = placedIndex.get('master_bedroom/master_dressing_connection_storage');
   const electricalPoints = loadYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ id: string; x?: number; z?: number }>;
   const floorSocket = electricalPoints.find((point) => point.id === 'sock_master_projector');
@@ -466,22 +468,17 @@ function main(): void {
     warnings.push(`master_bedroom: 南帘顶部盒体 z=${MB_SOUTH_CURTAIN_BOX_NORTH_Z.toFixed(2)} 仅作 ceiling-only 记录；闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] inferred/site_pending，堆叠端 unknown/site_pending，不设地面硬下限`);
   }
 
-  for (const cabinet of [mbNorthCabinet, mbSouthCabinet]) {
-    if (!cabinet) {
-      errors.push('master_bedroom: missing placed R7 380×350mm bedside cabinet');
-      continue;
-    }
-    if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.82,4.20]→x[3.78,4.16]。2026-11-30 阶段 2 重标：w_mb_east 中线 4.16→4.2654（厚 0.12→0.21、line_datum centerline），床东缘贴新墙线、床头柜随锚到 x[3.8854,4.2654]，目标位同步（见 config/house.yaml mb.bed_180 注释）。
+  // 2026-12-11 业主裁定：南床头柜退场（墓碑见 house.yaml），北床头柜保留；
+  // 南侧床头位由梳妆台北端 0.37m 承担（一桌两用），独立柜的「双柜齐全」校验随之作废。
+  if (!mbNorthCabinet) {
+    errors.push('master_bedroom: missing placed R7 380×350mm north bedside cabinet');
+  } else {
+    const cabinet = mbNorthCabinet;
+    if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.78,4.20]→x[3.78,4.16]。2026-11-30 阶段 2 重标：w_mb_east 中线 4.16→4.2654（厚 0.12→0.21、line_datum centerline），床东缘贴新墙线、床头柜随锚到 x[3.8854,4.2654]，目标位同步（见 config/house.yaml mb.bed_180 注释）。
     if (intersects(cabinet.box, MB_DOOR_SWEEP)) errors.push(`${cabinet.label}: intersects d_mb door sweep zone`);
     if (mbBed && intersects(cabinet.box, mbBed.box)) errors.push(`${cabinet.label}: overlaps bed`);
-    if (cabinet.item.type === 'master_bedside_cabinet_350_south' && mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
-      errors.push(`${cabinet.label}: south bedside minZ ${cabinet.box.minZ.toFixed(3)} < bed runtime maxZ + 0.035 (${(mbBed.box.maxZ + 0.035).toFixed(3)})`);
-    }
-    if (cabinet.item.type === 'master_bedside_cabinet_350_north' && mbBed && cabinet.box.maxZ > mbBed.box.minZ - 0.035 + GAP_EPS) {
+    if (mbBed && cabinet.box.maxZ > mbBed.box.minZ - 0.035 + GAP_EPS) {
       errors.push(`${cabinet.label}: north bedside maxZ ${cabinet.box.maxZ.toFixed(3)} > bed runtime minZ - 0.035 (${(mbBed.box.minZ - 0.035).toFixed(3)})`);
-    }
-    if (cabinet.item.type === 'master_bedside_cabinet_350_south' && intersects(cabinet.box, MB_SOUTH_CLOSED_CURTAIN_ENVELOPE)) {
-      warnings.push(`${cabinet.label}: 与闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] 相交；warning/BLOCKED，待现场核量，不升级为结构 error`);
     }
   }
 
@@ -503,43 +500,28 @@ function main(): void {
     }
   }
 
-  // 西侧唯一地插：避开桌腿 0.10m、凳收纳包络、西窗帘盒与床侧主通道
+  // 西侧可变家具通用服务点（sock_master_projector，候选未冻结）：2026-12-11 梳妆台移床南侧后，
+  // 它不再服务梳妆桌，保持西窗边原位 (0.42,5.685) 为通用预留点（电气 note 已同步）。
+  // 旧「必须在梳妆桌 footprint 内或距桌缘 ≤0.5m 且 z<床北缘」是服务桌位时的判据，随桌位作废：
+  // 现桌在 (3.915,8.79)，旧判据会把西窗通用点误报为「床侧主通道禁入」。
+  // 保留的约束：点在西南开放活动区内、不入床/桌/凳实体，不压西窗帘轨（新轨 x=0.4604）。
   if (!floorSocket || floorSocket.x === undefined || floorSocket.z === undefined) {
     errors.push('master_bedroom: missing placed floor socket sock_master_projector');
-  } else if (mbTable) {
+  } else {
     const px = floorSocket.x;
     const pz = floorSocket.z;
-    // 桌腿世界落点：局部四腿相对桌面内缩（长边 0.06m、深边 0.065m，对齐 FixtureFactory master_dressing_table legs），奇数 quarter-turn 换轴
-    const tableDims = FURNITURE_DIMS['master_dressing_table'];
-    if (tableDims) {
-      const legAlong = tableDims.width / 2 - 0.06;
-      const legAcross = tableDims.depth / 2 - 0.065;
-      const quarterTurn = Math.round((mbTable.item.rotation ?? 0) / 90) % 2 !== 0;
-      const legDx = quarterTurn ? legAcross : legAlong;
-      const legDz = quarterTurn ? legAlong : legAcross;
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const dist = Math.hypot(px - (mbTable.item.x! + sx * legDx), pz - (mbTable.item.z! + sz * legDz));
-          if (dist < 0.10 - GAP_EPS) {
-            errors.push(`sock_master_projector: 距梳妆桌腿落点 ${dist.toFixed(3)}m < 0.10m`);
-          }
-        }
+    const point: Aabb = { minX: px, maxX: px, minZ: pz, maxZ: pz };
+    for (const [label, box] of [
+      ['bed_180', mbBed?.box],
+      ['master_dressing_table', mbTable?.box],
+      ['dressing_stool', mbStool?.box],
+    ] as const) {
+      if (box && intersects(point, box)) {
+        errors.push(`sock_master_projector @(${px.toFixed(2)},${pz.toFixed(2)}): 落入 ${label} 实体包络`);
       }
     }
-    if (mbStool && px > mbStool.box.minX + GAP_EPS && px < mbStool.box.maxX - GAP_EPS && pz > mbStool.box.minZ + GAP_EPS && pz < mbStool.box.maxZ - GAP_EPS) {
-      errors.push('sock_master_projector: 位于 dressing_stool 收纳包络内');
-    }
-    // 2026-09-04 R1 桌贴窗后地插可行域移至桌 footprint 内（x[0.20,0.65]），禁入判据收窄为西窗帘线/盒带 x[1.10,1.35] 本身
-    if (px >= MB_WEST_CURTAIN_BOX_MIN_X - GAP_EPS && px <= MB_WEST_CURTAIN_BOX_MAX_X + GAP_EPS) {
-      errors.push(`sock_master_projector: x=${px.toFixed(2)} 落入西窗帘线/盒带 x[1.10,1.35]`);
-    }
-    const insideTable = px >= mbTable.box.minX - GAP_EPS && px <= mbTable.box.maxX + GAP_EPS &&
-      pz >= mbTable.box.minZ - GAP_EPS && pz <= mbTable.box.maxZ + GAP_EPS;
-    const distToTableEdge = Math.max(mbTable.box.minX - px, px - mbTable.box.maxX, mbTable.box.minZ - pz, pz - mbTable.box.maxZ, 0);
-    const bedNorthZ = mbBed ? mbBed.box.minZ : 6.55;
-    if (!insideTable && !(distToTableEdge <= 0.5 + GAP_EPS && pz < bedNorthZ)) {
-      errors.push(`sock_master_projector @(${px.toFixed(2)},${pz.toFixed(2)}): 不在桌 footprint 内，且距桌缘 ${distToTableEdge.toFixed(3)}m>0.5m 或 z≥床北缘 ${bedNorthZ.toFixed(2)}（床侧主通道禁入）`);
-    }
+    // 新帘轨西直段 x=0.4604（贴玻璃），地插 x=0.42 在其西侧 0.04m——地面点位与顶轨不冲突；
+    // 旧 x[1.10,1.35] 盒带判据随 2026-12-11 薄盒改为 x[0.3804,0.5404] 且抬到 2.049m 作废。
   }
 
   // 2026-09-04 R1：主卧南侧窗带轻中古矮柜专项（候选未冻结判据）
@@ -547,9 +529,12 @@ function main(): void {
   if (!mbDresser) {
     errors.push('master_bedroom: missing placed master_hot_season_low_dresser (南侧窗带轻中古矮柜)');
   } else {
-    // 南侧窗带 z⊆[8.95,9.70]（南帘盒 z[8.70,8.95] 以南、幕墙 z=9.80 以北留余量；高度 0.85<2.07 由 recipe 保证）
-    if (mbDresser.box.minZ < 8.95 - GAP_EPS || mbDresser.box.maxZ > 9.70 + GAP_EPS) {
-      errors.push(`${mbDresser.label}: z 包络 [${mbDresser.box.minZ.toFixed(2)},${mbDresser.box.maxZ.toFixed(2)}] 越出南侧窗带 z[8.95,9.70]`);
+    // 南侧窗带 z⊆[8.43,9.42]：北界为南上飘窗前缘 z=8.43（2026-12-11 矮柜北移后 z=8.745 仍在其南），
+    // 南界为南玻璃室内面 z=9.42（新柜南缘 9.225 留 0.195m，解掉旧柜南缘 9.445 穿玻璃 25mm）。
+    // 旧带 z[8.95,9.70]（南帘盒 z[8.70,8.95] 以南、幕墙 z=9.80 以北）钉的是旧轨/盒位，随 2026-12-11
+    // 帘改贴玻璃（薄盒 z[9.24,9.40]）与矮柜北移作废，保留供追溯。
+    if (mbDresser.box.minZ < MB_SOUTH_WINDOW_BAND_MIN_Z - GAP_EPS || mbDresser.box.maxZ > MB_SOUTH_WINDOW_BAND_MAX_Z + GAP_EPS) {
+      errors.push(`${mbDresser.label}: z 包络 [${mbDresser.box.minZ.toFixed(2)},${mbDresser.box.maxZ.toFixed(2)}] 越出南侧窗带 z[${MB_SOUTH_WINDOW_BAND_MIN_Z.toFixed(2)},${MB_SOUTH_WINDOW_BAND_MAX_Z.toFixed(2)}]`);
     }
     if (mbBed && intersects(mbDresser.box, mbBed.box)) {
       errors.push(`${mbDresser.label}: AABB enters bed_180 footprint`);

@@ -317,10 +317,13 @@ test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate t
   // 尺寸双源对账：桌板边 0.01m 在构造细节容差内，凳 recipe 与目录严格一致。
   assertMeshMatchesDims('master_dressing_table', FURNITURE_DIMS.master_dressing_table.width, FURNITURE_DIMS.master_dressing_table.depth, 0.07, 'master_dressing_table');
   assertMeshMatchesDims('dressing_stool', FURNITURE_DIMS.dressing_stool.width, FURNITURE_DIMS.dressing_stool.depth, 1e-6, 'dressing_stool');
-  // rotation=90 后桌 footprint：桌背与西玻璃留 0.20m 通风/冷凝缝（西玻璃线 x=0，墙段起点 x）。
-  const westWall = mbWall('w_west_upper');
+  // 2026-12-11 一桌两用：梳妆台由贴西窗改挂 w_mb_east 西脸、rotation 270，中心 ≈(3.915,8.79)；
+  // 北端 0.37m 替南床头位、南端 0.53m 梳妆。旧「桌背离西玻璃 0.20m」随桌位作废。
+  const eastWall = mbWall('w_mb_east');
   const tableBox = worldAabb(table);
-  assert.ok(Math.abs((tableBox.minX - westWall.x1) - 0.20) < GAP_EPS, `table-to-west-glass gap must be 0.20m`);
+  const wallFaceX = eastWall.x1 - eastWall.thickness! / 2; // 4.2654 − 0.105 = 4.1604（西完成面）
+  assert.ok(Math.abs((wallFaceX - tableBox.maxX) - 0.02) < GAP_EPS, `table-to-east-wall-face clearance must be 0.02m`);
+  assert.ok(tableBox.minZ >= 8.33 && tableBox.maxZ <= 9.26, 'table footprint must sit between bed south edge and curtain north edge');
   // 凳收纳态 AABB 完整含于桌 footprint
   const stoolBox = worldAabb(stool);
   assert.ok(stoolBox.minX >= tableBox.minX - GAP_EPS && stoolBox.maxX <= tableBox.maxX + GAP_EPS);
@@ -367,15 +370,15 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs((bedBox.maxZ - bedBox.minZ) - FURNITURE_DIMS.bed_180.width) < GAP_EPS, 'bed world z extent must be DIMS width');
   assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
   assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
+  // 2026-12-11 一桌两用：南床头柜退场（墓碑见 house.yaml），南床头位由梳妆台北端承担；
+  // 独立南柜「两柜沿床对称」的断言随裁定作废，只保留北柜。
   const north = worldAabb(placed('master_bedside_cabinet_350_north'));
-  const south = worldAabb(placed('master_bedside_cabinet_350_south'));
-  for (const [name, box] of [['north', north], ['south', south]] as const) {
-    assert.ok(Math.abs(box.maxX - bedBox.maxX) < GAP_EPS, `${name} cabinet east edge must align with the bed east edge`);
-    assert.ok(Math.abs((box.maxX - box.minX) - FURNITURE_DIMS.master_bedside_cabinet_350_north.width) < GAP_EPS, `${name} cabinet world x extent must be DIMS width`);
-    assert.ok(Math.abs((box.maxZ - box.minZ) - FURNITURE_DIMS.master_bedside_cabinet_350_north.depth) < GAP_EPS, `${name} cabinet world z extent must be DIMS depth`);
-  }
+  assert.equal(master.some((item) => item.type === 'master_bedside_cabinet_350_south'), false,
+    'south bedside cabinet must stay removed');
+  assert.ok(Math.abs(north.maxX - bedBox.maxX) < GAP_EPS, 'north cabinet east edge must align with the bed east edge');
+  assert.ok(Math.abs((north.maxX - north.minX) - FURNITURE_DIMS.master_bedside_cabinet_350_north.width) < GAP_EPS, 'north cabinet world x extent must be DIMS width');
+  assert.ok(Math.abs((north.maxZ - north.minZ) - FURNITURE_DIMS.master_bedside_cabinet_350_north.depth) < GAP_EPS, 'north cabinet world z extent must be DIMS depth');
   assert.ok(Math.abs((bedBox.minZ - north.maxZ) - 0.08) < GAP_EPS, 'north cabinet must stand 0.08m north of the bed');
-  assert.ok(Math.abs((south.minZ - bedBox.maxZ) - 0.08) < GAP_EPS, 'south cabinet must stand 0.08m south of the bed');
 });
 
 
@@ -417,8 +420,10 @@ test('south-window-band low dresser uses the 2026-09-06 east-shifted transform a
   assertMeshMatchesDims('master_hot_season_low_dresser', FURNITURE_DIMS.master_hot_season_low_dresser.width, FURNITURE_DIMS.master_hot_season_low_dresser.depth, 0.07, 'master_hot_season_low_dresser');
   // rotation=180 为偶数 quarter-turn：正面（局部 +z）转朝北对房间
   const box = worldAabb(dresser);
-  // z ⊆ 南侧窗带 [8.95,9.70]（柜高 0.85 < sill 2.07 由 recipe 保证）
-  assert.ok(box.minZ >= 8.95 - GAP_EPS && box.maxZ <= 9.70 + GAP_EPS);
+  // 2026-12-11 帘改贴玻璃：矮柜北移 0.22 到 AABB z[8.745,9.225]。窗带改取南上飘窗前缘 8.43
+  // 到南玻璃室内面 9.42（旧带 [8.95,9.70] 随旧轨位作废），南缘不再穿玻璃。
+  assert.ok(box.minZ >= 8.43 - GAP_EPS && box.maxZ <= 9.42 + GAP_EPS);
+  assert.ok(Math.abs(box.minZ - 8.745) < RUNTIME_EPS && Math.abs(box.maxZ - 9.225) < RUNTIME_EPS);
   // 与床 AABB 不重叠
   const bedBox = worldAabb(placed('bed_180'));
   assert.ok(box.maxZ <= bedBox.minZ + GAP_EPS || box.minZ >= bedBox.maxZ - GAP_EPS || box.maxX <= bedBox.minX + GAP_EPS || box.minX >= bedBox.maxX - GAP_EPS, 'dresser overlaps bed footprint');

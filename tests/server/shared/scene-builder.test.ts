@@ -128,20 +128,16 @@ test('R6 bedside centers remain fixed while real mesh height is 0.495–0.505m',
   }).mountHosts;
   assert.equal(hosts.get('mb.bed_180')?.z, 7.40);
   assert.equal(hosts.get('mb.bedside_cabinet_north')?.z, 6.245);
-  assert.equal(hosts.get('mb.bedside_cabinet_south')?.z, 8.555);
-  for (const type of ['master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south']) {
-    const fixture = buildFixture(type);
-    assert.ok(fixture);
-    fixture.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(fixture);
-    assert.ok(box.max.y >= 0.495 && box.max.y <= 0.506, `${type} maxY=${box.max.y}`);
-  }
+  // 2026-12-11 一桌两用：南床头柜退场（墓碑见 house.yaml），南床头位由梳妆台北端承担。
+  assert.equal(hosts.has('mb.bedside_cabinet_south'), false);
+  const fixture = buildFixture('master_bedside_cabinet_350_north');
+  assert.ok(fixture);
+  fixture.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(fixture);
+  assert.ok(box.max.y >= 0.495 && box.max.y <= 0.506, `north bedside maxY=${box.max.y}`);
   const bedMinZ = 6.47;
-  const bedMaxZ = 8.33;
   const northMaxZ = 6.245 + 0.35 / 2;
-  const southMinZ = 8.555 - 0.35 / 2;
   assert.ok(northMaxZ < bedMinZ, 'north 350mm cabinet must stay north of the R6 bed');
-  assert.ok(southMinZ > bedMaxZ, 'south 350mm cabinet must stay south of the R6 bed');
 });
 
 test('FixtureFactory keeps R6 bedside and legacy connection-storage runtime AABBs inside declared dimensions', () => {
@@ -175,12 +171,13 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   const tableBox = new THREE.Box3().setFromObject(table);
   const stoolBox = new THREE.Box3().setFromObject(stool);
   const washbasinBox = new THREE.Box3().setFromObject(washbasin);
-  // 2026-09-03 冻结口径 900W×450D×750H：以桌面板件包络为准（桌腿圆柱渲染半径外扩整体 bbox，不作冻结口径）
+  // 2026-12-11 一桌两用：宽度 900→850W（行内 width 0.85 / FURNITURE_DIMS / 配方 / golden 同步）；
+  // 以桌面板件包络为准（桌腿圆柱渲染半径外扩整体 bbox，不作冻结口径）。旧 0.90 冻结值作废。
   let tableTop: THREE.Object3D | undefined;
   table.traverse((object) => { if (object.userData.part === 'rounded-top') tableTop = object; });
   assert.ok(tableTop, 'missing rounded-top part');
   const tableTopBox = new THREE.Box3().setFromObject(tableTop);
-  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 0.90) < 1e-6);
+  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 0.85) < 1e-6);
   assert.ok(Math.abs((tableTopBox.max.z - tableTopBox.min.z) - 0.45) < 1e-6);
   assert.ok(Math.abs(tableTopBox.max.y - 0.75) < 1e-6, 'tabletop stays at the frozen 0.75m height');
   assert.ok(Math.abs(tableBox.max.y - 1.31) < 1e-6, 'tabletop mirror is self-supported above the 0.75m table');
@@ -1186,10 +1183,10 @@ test('R7 master-bath-east-wall wardrobe real-mesh collision check clears declare
   const door = result.exportRoot.getObjectByName('d_mb');
   assert.ok(door, 'missing d_mb open door mesh');
   obstacles.set('d_mb_open_leaf', door);
+  // 2026-12-11 南床头柜退场，R7 障碍清单去掉 master_bedside_cabinet_350_south。
   for (const type of [
     'bed_180',
     'master_bedside_cabinet_350_north',
-    'master_bedside_cabinet_350_south',
     'master_dressing_table',
     'dressing_stool',
   ]) obstacles.set(type, furnitureByType(result, type));
