@@ -28,6 +28,9 @@ export function getSlimRingCeilingLightConfig(
  * 黄铜细环 + 磨砂蛋白石玻璃盘，贴顶、总厚 0.06m（≤0.08m 目标），不吊线、不挪位、不是无主灯；
  * 位置/回路/光通量与异形灯版相同，全部尺寸为预演值，待具体款式/SKU 定。
  * 环中心下沉 = totalThickness − ringTubeRadius；玻璃盘底面与环底面齐平于 totalThickness。
+ * 2026-12-11 第三轮：环在常视角读不出——管径 0.03→0.04m（环带宽 0.08m）、黄铜加深
+ * #8a6f3e→#7a5a24 且 metalness 0.9→0.7（高金属度在场景光下发黑/发平，读不出黄铜），
+ * 盘自发光 1.35→1.1（盘过亮会把环边吞成白盘）。
  */
 export function buildSlimRingCeilingLightVisual(
   fixture: RenderLightingFixture,
@@ -37,15 +40,15 @@ export function buildSlimRingCeilingLightVisual(
   const { x, y, z } = fixture.position;
   const group = new THREE.Group();
   const brassMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8a6f3e,
+    color: 0x7a5a24,
     emissiveIntensity: 0,
-    roughness: 0.3,
-    metalness: 0.9,
+    roughness: 0.35,
+    metalness: 0.7,
   });
   const diffuserMaterial = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0xf5e8cd),
     emissive: glow,
-    emissiveIntensity: 1.35,
+    emissiveIntensity: 1.1,
     roughness: 0.44,
     metalness: 0,
   });

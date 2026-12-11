@@ -293,7 +293,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
-  'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
+  'strong-light-entry-foyer', 'strong-light-entry-sensor', // 2026-12-11 玄关感应开灯：sensor_entry_foyer 供线，light_entry_foyer→sensor，吊顶内 2.55m、不穿墙
+  'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
   'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',

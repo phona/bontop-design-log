@@ -1526,6 +1526,22 @@
   recessed: true
   note: "室内玄关门厅（门厅吊顶跨 entry_garden/living_dining 过渡带），不是入户花园；利用既有门厅吊顶，不新增吊顶/背景墙；位于红框中心附近，避让玄关半高柜与入户门开启区；状态依据：归入 topology 回路 lighting_entry_base（confirmed），门厅筒灯利用既有吊顶为设计声明→inferred；取红框中心避让半高柜与入户门，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随入户门厅吊顶北缘 2.90→3.00、东缘 13.40→12.77，仍在新吊顶内（新吊顶 z[3.00,4.30]，中心 z≈4.05，x 不变）。2026-12-04 业主裁定重新布点：移至 ceiling_entry_foyer 几何中心 (11.9355,3.211)，嵌入2.50m吊底，避让半高柜并保持 lighting_entry_base 回路；2026-12-09 业主裁定入户花园用电点位全删（原开关 switch_garden 随之删除），同日业主裁定「加」：本灯并入进门处客厅开关组 control_living_entrance_corridor，由 switch_living_entrance / switch_living_corridor 双控；此前「现无任何墙控开关、是否另配开关待裁定」的说法作废，本灯仍只在 lighting_entry_base 一个供电回路内。"
   status: inferred
+# 2026-12-11 玄关感应开灯（业主裁定三选一，选感应式）：吸顶式人体感应器（PIR），进门即亮 light_entry_foyer，
+# 开灯先于挂衣服包包；三块墙控开关原位保留作手动备用（control_living_entrance_corridor 双控不变），
+# 洞洞板不动、开关不动、剪力墙 w_cent_south 不重开槽。
+# 落位：ceiling_entry_foyer 吊底（完成面 2.50m），(12.30,2.60)——入户门 d_ent 洞口清宽南缘（z 2.395）以南 0.205m、
+# 门洞 x 范围内，进门第一步即进探测区；距 light_entry_foyer (11.9355,3.211) 0.71m。
+# 吸顶 360° 探测，覆盖门槛 + 洞洞板前 + 开关组（z 3.135–3.375）；延时与照度阈值（人走灯灭、亮处不触发）待感应器 SKU 定，
+# 位置为设计值未实测；感应触发与墙控开关并联，不是两组互不联动的手动开关（见 control_entry_foyer_motion）。
+- id: sensor_entry_foyer
+  room: living_dining
+  type: motion_sensor
+  absolute: true
+  x: 12.30
+  z: 2.60
+  height: 2.50
+  note: "玄关门厅吸顶式人体感应器（PIR，Ø0.09m 白盘 + 感应透镜，贴 ceiling_entry_foyer 吊底 2.50m，本体挂吊底下方 0.025m 内）；2026-12-11 业主裁定进门先开灯：感应触发 light_entry_foyer，进门即亮，开关原位保留作手动备用；洞洞板与开关位置不动。位置为设计值未实测，延时/照度阈值待 SKU 定。"
+  status: inferred
 # 2026-12-05 退役：厨房平板灯 light_kitchen_panel（(9.0,0.035) dome、h 2.50、4000K）删除——业主 2026-12-05 裁定厨房做无主灯，
 # 由下方 6 盏嵌入式灯具（3 盏可调角射灯 + 3 盏筒灯）取代（迭代 kitchen-no-main-light）。平板灯在 2.50 吊顶上，直射不到北墙台面：光线被上飘窗
 # kitchen_north_bay 前立面（底面 2.201、前缘 z=-0.215）整段挡住，台面 z[-1.165,-0.565] 全在阴影里。

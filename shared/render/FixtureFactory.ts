@@ -922,6 +922,16 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-11 玄关感应开灯：吸顶式人体感应器（PIR），Ø0.09m 白盘 + 深灰感应透镜，
+    // 贴 ceiling_entry_foyer 吊底（完成面 2.50m），本体挂在吊底下方 0.025m 内、不进吊顶空腔；
+    // 配方原点在吊底面，件全部在 y≤0 一侧（向下挂）。
+    type: 'motion_sensor',
+    parts: [
+      { shape: 'cylinder', size: [0.045, 0.016, 0.045], position: [0, -0.008, 0], color: '#f5f3ee', roughness: 0.6, part: 'sensor-body', materialRole: 'fixture_body' },
+      { shape: 'cylinder', size: [0.02, 0.01, 0.02], position: [0, -0.02, 0], color: '#3a3f45', roughness: 0.35, part: 'sensor-lens', materialRole: 'sensor_lens' },
+    ],
+  },
+  {
     // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，倚在北侧低斗柜顶（不挂墙、不打孔）。
     // 胡桃木薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕。北侧柜离东墙 1.24m，画靠不上墙，
     // 故 8° 后仰；倾角按 cos 0.99027 / sin 0.13917 烘进每件位置与旋转（绕局部 x 轴 -0.1396rad，
@@ -1000,7 +1010,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m）；
     // 深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；两只并排拼成 2.10m 放在沙发背后东侧。
-    // 局部 -z 为正面；rotation=90 后长边沿世界 z，柜门朝西、对沙发。品牌/型号/价格待选款后定。
+    // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东、对餐厅（2026-12-11 第三轮：
+    // 原 rotation=90 柜门朝西对沙发、缝只有 0.12m 打不开）。品牌/型号/价格待选款后定。
     type: 'low_chest_closed_105',
     parts: [
       { shape: 'box', size: [1.05, 0.31, 0.40], position: [0, 0.275, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },

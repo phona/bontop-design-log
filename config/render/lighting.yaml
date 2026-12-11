@@ -18,9 +18,13 @@ fixtures:
     # 2026-12-10 软装/灯具：主灯由异形吸顶灯（胡桃底盘 + 蛋白石三瓣）改贴顶薄环——黄铜环 + 磨砂蛋白石玻璃；
     # 同一 id/位置/回路不动，纯渲染改动。外径 0.95m、总厚 0.06m（≤0.08m 目标），贴顶、不吊线、不是无主灯；
     # 全部尺寸为预演值，待具体款式/SKU 定。旧异形灯参数见 git 历史。
-    outerDiameter: 0.95
-    ringRadius: 0.44
-    ringTubeRadius: 0.03
+    # 2026-12-11 第三轮：环在常视角读不出（正下方/斜视/躺仰视都只剩淡淡白盘），只改配方值——
+    # 外径 0.95→1.00m、环管 0.030→0.040m（schema 上限：顶盖 0.02 + 管径 ≤ 总厚 0.06）、
+    # 环中心半径 0.44→0.46m（环外缘 0.50 = 外径/2，环带宽 0.08m）、盘 0.82m 不动（≤环内缘 0.84m），
+    # 黄铜加深（见 SlimRingCeilingLightGeometry.ts）；位置/回路/光通量/总厚不动。
+    outerDiameter: 1.00
+    ringRadius: 0.46
+    ringTubeRadius: 0.04
     diffuserDiameter: 0.82
     diffuserThickness: 0.02
     totalThickness: 0.06

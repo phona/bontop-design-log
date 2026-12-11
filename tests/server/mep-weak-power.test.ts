@@ -445,8 +445,8 @@ test('C1 等价：8 条弱电路由逐点等于钉值（2 条走顶沿用基线�
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 174, '合并后 route 总数 174：2026-12-10 批 A 删中心地插支线，175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
-  assert.equal(report.resolved, 174); // 2026-12-10 批 A：删中心地插支线，175→174；与 total 同步
+  assert.equal(report.total, 175, '合并后 route 总数 175：2026-12-11 玄关感应开灯新增 strong-light-entry-sensor，174→175；2026-12-10 批 A 删中心地插支线，175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
+  assert.equal(report.resolved, 175); // 2026-12-11 玄关感应开灯新增 strong-light-entry-sensor，174→175；2026-12-10 批 A：删中心地插支线，175→174；与 total 同步
   assert.deepEqual(report.diagnostics, []);
   let bridgeSteps = 0;
   for (const id of FLOOR_WEAK_IDS) {

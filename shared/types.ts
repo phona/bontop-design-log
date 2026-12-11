@@ -1477,7 +1477,10 @@ export type ElectricalPointType =
   | 'track_light'
   // 2026-10-05 起夜路径低位引导灯/床头小夜灯（DEC-2026-10-05-R15）：安装高度 0.25–0.40m，
   // 由 verify 规则强制区间；不复用 ceiling_light/downlight，避免污染天花净空校验。
-  | 'night_light';
+  | 'night_light'
+  // 2026-12-11 玄关感应开灯：吸顶式人体感应器（PIR），进门即亮玄关筒灯，墙控开关保留作备用；
+  // 触发位置与灯位真实落位，不只写文字。
+  | 'motion_sensor';
 
 export type ElectricalPointStatus = 'measured' | 'likely' | 'inferred' | 'pending';
 
@@ -1643,7 +1646,7 @@ export interface ElectricalPoint {
 export type ElectricalTopologyStatus = 'confirmed' | 'proposed' | 'pending';
 export type ElectricalPanelKind = 'strong' | 'weak';
 export type ElectricalCircuitPurpose = 'lighting' | 'hvac_power' | 'dedicated_load' | 'ordinary_power';
-export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer';
+export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer' | 'motion_sensor';
 
 export interface ElectricalTopologyPanel {
   id: string;
@@ -1673,6 +1676,9 @@ export interface ElectricalTopologyControl {
   status: ElectricalTopologyStatus;
   switch_point_ids: string[];
   target_point_ids: string[];
+  // 2026-12-11 玄关感应开灯：motion_sensor 控制组的触发器 id（感应器点位），与 switch_point_ids 二选一；
+  // 感应触发与墙控开关是并联关系（感应自动亮、开关手动备用），不是两组互不联动的手动开关。
+  sensor_point_ids?: string[];
   note?: string;
 }
 

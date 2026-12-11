@@ -16,7 +16,10 @@ import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 const LIGHT_TYPES = new Set(['ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']);
 const PANEL_TYPES = new Set(['strong_panel', 'weak_panel']);
 const ORDINARY_POWER_TYPES = new Set(['socket', 'usb', 'floor_socket']);
-const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES]);
+const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES, 'motion_sensor']);
+// 2026-12-11 玄关感应开灯：感应器是照明回路的控制件（约 2–3W 负载、取自所控灯具同一回路的常火），
+// 不是灯具本身。lighting_member_not_light 对它豁免——豁免只及控制件，插座/面板等非灯具仍照常报错。
+const CONTROL_DEVICE_TYPES = new Set(['motion_sensor']);
 const PANEL_KINDS = new Set(['strong', 'weak']);
 const TOPOLOGY_STATUSES = new Set(['confirmed', 'proposed', 'pending']);
 
@@ -172,7 +175,7 @@ export function lintElectricalTopology(
       seenMembers.add(id);
       const point = pointMap.get(id);
       if (point && !POWERABLE_TYPES.has(point.type)) issue('error', 'member_not_powerable', `Circuit ${circuit.id} member ${id} (${point.type}) is not a powerable load point`, id);
-      if (circuit.purpose === 'lighting' && point && !LIGHT_TYPES.has(point.type)) issue('error', 'lighting_member_not_light', `Lighting circuit ${circuit.id} includes non-light point ${id}`, id);
+      if (circuit.purpose === 'lighting' && point && !LIGHT_TYPES.has(point.type) && !CONTROL_DEVICE_TYPES.has(point.type)) issue('error', 'lighting_member_not_light', `Lighting circuit ${circuit.id} includes non-light point ${id}`, id);
       if (circuit.purpose === 'ordinary_power' && point && !ORDINARY_POWER_TYPES.has(point.type)) issue('error', 'ordinary_member_not_socket', `Ordinary power circuit ${circuit.id} includes non-socket point ${id} (${point.type})`, id);
       // (f) 2026-10-17 review 盲区加固：删除/停用点位与回路成员联动。悬空引用与 superseded 成员
       //     是 error（回路不能再挂已废弃点位）；blocked 是 warning——blocked 属"位置待改"口径
@@ -360,6 +363,19 @@ export function lintElectricalTopology(
       const point = pointMap.get(id);
       if (!point) issue('error', 'unknown_point', `Control ${control.id} references unknown switch ${id}`, id);
       else if (point.type !== 'switch' && point.type !== 'switch_2way') issue('error', 'invalid_switch_point', `Control ${control.id} references non-switch point ${id}`, id);
+    }
+    // 2026-12-11 玄关感应开灯：motion_sensor 控制组用 sensor_point_ids 触发，开关位须为空；
+    // 感应触发与墙控开关并联（自动亮 + 手动备用），不是两组互不联动的手动开关。
+    for (const id of control.sensor_point_ids ?? []) {
+      const point = pointMap.get(id);
+      if (!point) issue('error', 'unknown_point', `Control ${control.id} references unknown sensor ${id}`, id);
+      else if (point.type !== 'motion_sensor') issue('error', 'invalid_sensor_point', `Control ${control.id} references non-sensor point ${id}`, id);
+    }
+    if (control.kind === 'motion_sensor' && (control.sensor_point_ids ?? []).length !== 1) {
+      issue(control.status === 'confirmed' ? 'error' : 'warning', 'motion_sensor_count', `Motion-sensor control ${control.id} must have exactly one sensor`, control.id);
+    }
+    if (control.kind === 'motion_sensor' && control.switch_point_ids.length !== 0) {
+      issue('error', 'motion_sensor_has_switch', `Motion-sensor control ${control.id} must not carry switch_point_ids (sensor and wall switches are parallel, not one group)`, control.id);
     }
     if (control.target_point_ids.length === 0) issue('warning', 'control_target_missing', `Control ${control.id} has no target light point`, control.id);
     for (const id of control.target_point_ids) {

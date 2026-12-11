@@ -245,7 +245,7 @@ const PointAnchorSchema = z.object({
 }
 
 export const ElectricalPointSchema = z.object({
-  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']),
+  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light', 'motion_sensor']),
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
@@ -587,8 +587,10 @@ export const ElectricalTopologyCircuitSchema = z.object({
   capacity: nonEmpty.optional(), wire_size: nonEmpty.optional(), breaker: nonEmpty.optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologyControlSchema = z.object({
-  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer']), status: ElectricalTopologyStatusSchema,
-  switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty), note: z.string().optional(),
+  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer', 'motion_sensor']), status: ElectricalTopologyStatusSchema,
+  switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty),
+  // 2026-12-11 玄关感应开灯：motion_sensor 控制组的触发器 id，与 switch_point_ids 二选一。
+  sensor_point_ids: z.array(nonEmpty).optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologySchema = z.object({
   version: nonEmpty, panels: z.array(ElectricalTopologyPanelSchema), circuits: z.array(ElectricalTopologyCircuitSchema),
