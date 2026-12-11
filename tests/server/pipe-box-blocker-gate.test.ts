@@ -112,7 +112,7 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数应为 32：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
+    assert.equal(gate.checked, 31, `受门禁管辖的 pending/undeclared 构件数应为 31（sock_master_projector pending 地插 2026-12-11 退役，32→31）：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 
@@ -241,7 +241,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 两者叠加，合并后按 docs:generate-pending-view 实算 152。
     // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n（带 blocker），151→152。
     // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房两处薄窗帘盒补对象级 blocker，152→154
-    assert.equal(total, 154, `待决条目总数：${total}（2026-12-11 书房/客房薄窗帘盒各 +1）`);
+    assert.equal(total, 153, `待决条目总数：${total}（sock_master_projector 退役 −1，154→153）`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

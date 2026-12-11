@@ -64,8 +64,8 @@
 | master_bedroom | master_north_wall_wardrobe_950 | 1 | 1.449×0.6 | (2.351, 3.328) / 270°（解算） |
 | master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 6.245) / 0°（解算） |
 | master_bedroom | master_bedside_cabinet_350_south | 1 | 0.38×0.35 | (4.075, 8.555) / 0°（解算） |
-| master_bedroom | master_dressing_table | 1 | 0.9×0.45 | (0.605, 5.955) / 90°（解算） |
-| master_bedroom | dressing_stool | 1 | 0.42×0.4 | (0.600, 5.955) / 90°（解算） |
+| master_bedroom | master_dressing_table | 1 | 1.2×0.4 | (3.285, 9.170) / 180°（解算） |
+| master_bedroom | dressing_stool | 1 | 0.37×0.37 | (3.585, 9.170) / 90°（解算） |
 | master_bedroom | master_hot_season_low_dresser | 1 | 1.4×0.48 | (1.230, 9.205) / 180°（解算） |
 | master_bedroom | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |

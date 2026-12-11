@@ -364,7 +364,7 @@ describe('element census snapshot', () => {
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 32, `受门禁管辖的 pending/undeclared 构件数（pending 30 + undeclared 3）：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
+    assert.equal(gate.checked, 31, `受门禁管辖的 pending/undeclared 构件数：sock_master_projector（pending 地插）2026-12-11 退役，32→31：${gate.checked}`); // 2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -534,7 +534,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 2026-12-10 主卫门前过道补筒灯 light_mbath_door_corridor（带 blocker），87→88。
     // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n（挂剪力墙开孔条件待量房，带 blocker），88→89。
     // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨，两处薄窗帘盒补对象级 blocker，89→91
-    assert.equal(withBlocker.length, 91, `带 blocker 的构件数：${withBlocker.length}（2026-12-11 书房/客房薄窗帘盒各 +1）`);
+    assert.equal(withBlocker.length, 90, `带 blocker 的构件数：${withBlocker.length}（sock_master_projector 退役 −1，91→90）`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

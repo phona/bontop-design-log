@@ -10,6 +10,7 @@ import { pointWallIndexFromElements, resolvePointPlacementInWalls } from '../../
 import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
+import { declaredFurnitureDims } from '../../shared/furniture-placement.js';
 import { buildLightingFixtures } from '../../shared/render/LightingFixtureBuilder.js';
 import * as THREE from 'three';
 
@@ -157,11 +158,13 @@ function point(id: string): ElectricalPoint {
 
 // 世界 AABB：奇数 quarter-turn 旋转交换 width/depth（与 verify-furniture-placement 同口径）
 function worldAabb(item: Furnishing): { minX: number; maxX: number; minZ: number; maxZ: number } {
-  const dims = FURNITURE_DIMS[item.type];
-  assert.ok(dims, `no FURNITURE_DIMS for ${item.type}`);
+  // 行内 width/depth 优先（房间相对摆位与 fixture 缩放同口径，与 verify-furniture 的
+  // declaredFurnitureDims 同源）；目录仅兜底。2026-12-11 梳妆桌/凳改行内 1.2×0.4 / 0.37×0.37。
+  const dims = declaredFurnitureDims(item as never);
+  assert.ok(dims.width !== undefined && dims.depth !== undefined, `no dims for ${item.type}`);
   const quarterTurn = Math.round((item.rotation ?? 0) / 90) % 2 !== 0;
-  const width = quarterTurn ? dims.depth : dims.width;
-  const depth = quarterTurn ? dims.width : dims.depth;
+  const width = quarterTurn ? dims.depth! : dims.width!;
+  const depth = quarterTurn ? dims.width! : dims.depth!;
   return { minX: item.x! - width / 2, maxX: item.x! + width / 2, minZ: item.z! - depth / 2, maxZ: item.z! + depth / 2 };
 }
 
@@ -290,20 +293,31 @@ function assertMeshMatchesDims(type: string, width: number, depth: number, toler
   assert.ok(Math.abs(size.z - depth) <= tolerance, `${what} mesh z ${size.z} vs 声明深 ${depth}（容差 ${tolerance}）`);
 }
 
-test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate transforms', () => {
-  // 梳妆桌墙锚：位置由墙锚参考实现重算（w_west_upper + along + clearance + 深/2）；
-  // 凳锚桌：位置 = 桌位置 + 声明 offset，宿主须为 mb.dressing_table。
+test('dressing table and stool use the 2026-12-11 south-window-band room-relative transforms', () => {
+  // 2026-12-11 业主认可方案（测试快照更新，非规则）：梳妆桌由墙锚（w_west_upper / along 0.725 /
+  // rotation 90）改房间相对摆位（room + room_dx/room_dz，自房间西北角计量），中心 (3.285,9.17)、
+  // rotation 180、行内 1.2×0.4（原目录 0.90×0.45）；凳仍锚桌，offset (+0.30,0)、行内 0.37×0.37。
+  // 旧墙锚 transform 的钉值（referenceWallFurnitureCenter / 西玻璃 0.20m 缝）随裁定作废，
+  // 保留在 config/house.yaml 的 note 供追溯。
   const tableDecl = master.find((item) => item.type === 'master_dressing_table');
   assert.ok(tableDecl, 'missing master_dressing_table');
-  const tableExpected = referenceWallFurnitureCenter(
-    tableDecl.wall!, tableDecl.wall_side!, tableDecl.along!, tableDecl.wall_clearance!, FURNITURE_DIMS.master_dressing_table.depth,
-  );
+  assert.equal(tableDecl.room, 'master_bedroom', 'dressing table must be room-relative');
+  assert.ok(tableDecl.room_dx !== undefined && tableDecl.room_dz !== undefined, 'room_dx/room_dz required');
+  assert.equal(tableDecl.wall, undefined, 'dressing table must no longer be wall-anchored');
+  const room = MB_LAYOUT.rooms.find((candidate) => candidate.id === 'master_bedroom');
+  assert.ok(room, 'missing master_bedroom room');
+  const tableExpected = {
+    x: room!.x - room!.width / 2 + tableDecl.room_dx!,
+    z: room!.z - room!.depth / 2 + tableDecl.room_dz!,
+  };
   const table = placed('master_dressing_table');
   assert.equal(table.type, 'master_dressing_table');
   assert.equal(table.id, 'mb.dressing_table');
   assert.ok(Math.abs(table.x! - tableExpected.x) < GAP_EPS && Math.abs(table.z! - tableExpected.z) < GAP_EPS,
-    'dressing table must sit at the wall-anchor reference');
-  assert.equal(table.rotation, tableDecl.rotation);
+    'dressing table must sit at the room-relative center (3.285, 9.17)');
+  assert.equal(table.rotation, 180);
+  assert.equal(table.width, 1.2);
+  assert.equal(table.depth, 0.4);
   const stoolDecl = master.find((item) => item.type === 'dressing_stool');
   assert.ok(stoolDecl, 'missing dressing_stool');
   assert.equal(anchorHostId(stoolDecl), 'mb.dressing_table', 'stool must anchor to mb.dressing_table');
@@ -312,19 +326,20 @@ test('dressing table and stool use the 2026-09-04 R1 window-adjacent candidate t
   assert.equal(stool.type, 'dressing_stool');
   assert.equal(stool.id, 'mb.dressing_stool');
   assert.ok(Math.abs(stool.x! - stoolExpected.x) < GAP_EPS && Math.abs(stool.z! - stoolExpected.z) < GAP_EPS,
-    'stool must sit at table + declared anchor offset');
-  assert.equal(stool.rotation, stoolDecl.rotation);
-  // 尺寸双源对账：桌板边 0.01m 在构造细节容差内，凳 recipe 与目录严格一致。
-  assertMeshMatchesDims('master_dressing_table', FURNITURE_DIMS.master_dressing_table.width, FURNITURE_DIMS.master_dressing_table.depth, 0.07, 'master_dressing_table');
-  assertMeshMatchesDims('dressing_stool', FURNITURE_DIMS.dressing_stool.width, FURNITURE_DIMS.dressing_stool.depth, 1e-6, 'dressing_stool');
-  // rotation=90 后桌 footprint：桌背与西玻璃留 0.20m 通风/冷凝缝（西玻璃线 x=0，墙段起点 x）。
-  const westWall = mbWall('w_west_upper');
+    'stool must sit at table + declared anchor offset (open east segment)');
+  assert.equal(stool.width, 0.37);
+  assert.equal(stool.depth, 0.37);
   const tableBox = worldAabb(table);
-  assert.ok(Math.abs((tableBox.minX - westWall.x1) - 0.20) < GAP_EPS, `table-to-west-glass gap must be 0.20m`);
-  // 凳收纳态 AABB 完整含于桌 footprint
+  assert.ok(Math.abs(tableBox.minX - 2.685) < GAP_EPS && Math.abs(tableBox.maxX - 3.885) < GAP_EPS,
+    'table AABB x[2.685,3.885]');
+  assert.ok(Math.abs(tableBox.minZ - 8.97) < GAP_EPS && Math.abs(tableBox.maxZ - 9.37) < GAP_EPS,
+    'table AABB z[8.97,9.37]');
+  // 凳收纳态 AABB 完整含于桌 footprint（开放段，桌心以东 0.30m）
   const stoolBox = worldAabb(stool);
   assert.ok(stoolBox.minX >= tableBox.minX - GAP_EPS && stoolBox.maxX <= tableBox.maxX + GAP_EPS);
   assert.ok(stoolBox.minZ >= tableBox.minZ - GAP_EPS && stoolBox.maxZ <= tableBox.maxZ + GAP_EPS);
+  // 整组东端离东墙完成面 x=4.1604 留 0.275m，不能贴墙（贴墙则开放段被南床头柜占掉）
+  assert.ok(Math.abs(4.1604 - tableBox.maxX - 0.275) < 1e-3, 'table group east gap must be 0.275m');
   assert.equal(master.some((item) => item.type === 'vanity_dresser'), false);
 });
 

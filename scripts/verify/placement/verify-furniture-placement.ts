@@ -445,8 +445,6 @@ function main(): void {
     minZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[0],
     maxZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[1],
   };
-  const MB_WEST_CURTAIN_BOX_MIN_X = 1.10;    // 主卧西窗帘线/盒西缘
-  const MB_WEST_CURTAIN_BOX_MAX_X = 1.35;    // 主卧西窗帘盒内缘
 
   const mbBed = placedIndex.get('master_bedroom/bed_180');
   const mbTable = placedIndex.get('master_bedroom/master_dressing_table');
@@ -455,7 +453,6 @@ function main(): void {
   const mbSouthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_south');
   const mbConnectionStorage = placedIndex.get('master_bedroom/master_dressing_connection_storage');
   const electricalPoints = loadYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ id: string; x?: number; z?: number }>;
-  const floorSocket = electricalPoints.find((point) => point.id === 'sock_master_projector');
 
   // 2026-11-13 issue #116：950 衣柜已删，其与 d_mb 门扇扫掠的冲突校验同步删除。
   // 通顶柜在 z[2.92,4.30]，与 d_mb 门洞（z[4.65,5.55]）无交集；柜门朝西，见 #116 批注。
@@ -503,44 +500,10 @@ function main(): void {
     }
   }
 
-  // 西侧唯一地插：避开桌腿 0.10m、凳收纳包络、西窗帘盒与床侧主通道
-  if (!floorSocket || floorSocket.x === undefined || floorSocket.z === undefined) {
-    errors.push('master_bedroom: missing placed floor socket sock_master_projector');
-  } else if (mbTable) {
-    const px = floorSocket.x;
-    const pz = floorSocket.z;
-    // 桌腿世界落点：局部四腿相对桌面内缩（长边 0.06m、深边 0.065m，对齐 FixtureFactory master_dressing_table legs），奇数 quarter-turn 换轴
-    const tableDims = FURNITURE_DIMS['master_dressing_table'];
-    if (tableDims) {
-      const legAlong = tableDims.width / 2 - 0.06;
-      const legAcross = tableDims.depth / 2 - 0.065;
-      const quarterTurn = Math.round((mbTable.item.rotation ?? 0) / 90) % 2 !== 0;
-      const legDx = quarterTurn ? legAcross : legAlong;
-      const legDz = quarterTurn ? legAlong : legAcross;
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const dist = Math.hypot(px - (mbTable.item.x! + sx * legDx), pz - (mbTable.item.z! + sz * legDz));
-          if (dist < 0.10 - GAP_EPS) {
-            errors.push(`sock_master_projector: 距梳妆桌腿落点 ${dist.toFixed(3)}m < 0.10m`);
-          }
-        }
-      }
-    }
-    if (mbStool && px > mbStool.box.minX + GAP_EPS && px < mbStool.box.maxX - GAP_EPS && pz > mbStool.box.minZ + GAP_EPS && pz < mbStool.box.maxZ - GAP_EPS) {
-      errors.push('sock_master_projector: 位于 dressing_stool 收纳包络内');
-    }
-    // 2026-09-04 R1 桌贴窗后地插可行域移至桌 footprint 内（x[0.20,0.65]），禁入判据收窄为西窗帘线/盒带 x[1.10,1.35] 本身
-    if (px >= MB_WEST_CURTAIN_BOX_MIN_X - GAP_EPS && px <= MB_WEST_CURTAIN_BOX_MAX_X + GAP_EPS) {
-      errors.push(`sock_master_projector: x=${px.toFixed(2)} 落入西窗帘线/盒带 x[1.10,1.35]`);
-    }
-    const insideTable = px >= mbTable.box.minX - GAP_EPS && px <= mbTable.box.maxX + GAP_EPS &&
-      pz >= mbTable.box.minZ - GAP_EPS && pz <= mbTable.box.maxZ + GAP_EPS;
-    const distToTableEdge = Math.max(mbTable.box.minX - px, px - mbTable.box.maxX, mbTable.box.minZ - pz, pz - mbTable.box.maxZ, 0);
-    const bedNorthZ = mbBed ? mbBed.box.minZ : 6.55;
-    if (!insideTable && !(distToTableEdge <= 0.5 + GAP_EPS && pz < bedNorthZ)) {
-      errors.push(`sock_master_projector @(${px.toFixed(2)},${pz.toFixed(2)}): 不在桌 footprint 内，且距桌缘 ${distToTableEdge.toFixed(3)}m>0.5m 或 z≥床北缘 ${bedNorthZ.toFixed(2)}（床侧主通道禁入）`);
-    }
-  }
+  // 墓碑（2026-12-11 业主裁定「全屋不装地插」）：原 sock_master_projector（西侧唯一地插，
+  // 随贴窗梳妆位服务镜灯/桌灯）整条退役；原「地插须落在梳妆桌 footprint 内 / 避桌腿 0.10m /
+  // 避凳收纳 / 避西帘带 / 床侧通道」这条规则是随该点写的，点退役后规则一并退场，不放宽、不跳过。
+  // 梳妆台组改由东墙墙插 sock_master_bed_r 服务（沿位 3.94、z=9.17、h=0.90）。
 
   // 2026-09-04 R1：主卧南侧窗带轻中古矮柜专项（候选未冻结判据）
   const mbDresser = placedIndex.get('master_bedroom/master_hot_season_low_dresser');

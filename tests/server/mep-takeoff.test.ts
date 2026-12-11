@@ -394,7 +394,7 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 78); // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 新增底盒，77→78（合并树实算）；批 A 删中心地插 sock_living_center 的地插底盒 78→77；2026-12-09 业主裁定删入户花园 sock_garden / switch_garden 两底盒，80→78 // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
+  assert.equal(takeoff.devices.boxes, 77); // 2026-12-11 sock_master_projector（地插底盒）退役，机器实算 78→77 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 新增底盒，77→78（合并树实算）；批 A 删中心地插 sock_living_center 的地插底盒 78→77；2026-12-09 业主裁定删入户花园 sock_garden / switch_garden 两底盒，80→78 // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
   // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
   assert.equal(takeoff.devices.panelModules, Math.ceil((22 + 2 + 1) * 1.2));
   assert.equal(takeoff.devices.breakers.total, 22); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22 // 2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线，22→23
