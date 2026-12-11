@@ -138,6 +138,8 @@ furniture_profiles:
   tv_display_cabinet: { profile: freestanding }
   tv_wall_low: { profile: freestanding } # 2026-12-10 软装换款：现役件已拆为两只 low_chest_closed_105，类型注册保留供历史/测试引用
   low_chest_closed_105: { profile: freestanding } # 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40×0.48m，两只并排拼合放沙发背后；2026-12-11 加高 0.43m→0.48m（腿 0.12m 不动、身 0.31m→0.36m）
+  low_chest_closed_105_light: { profile: freestanding } # 2026-12-11 roam3 评审 P0-3：东柜改浅木色，与 low_chest_closed_105 同款型同尺寸、只换木色；北扇为固定假门
+  low_chest_closed_105_niche: { profile: freestanding } # 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
   plant_stand_legged: { profile: freestanding } # 2026-12-11 西墙台阶弱化：带腿小花架 0.45×0.35m + 盆栽绿植，放西墙薄厚段交接 jog（z=8.215）处
   table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
   wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移

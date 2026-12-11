@@ -1804,7 +1804,8 @@ contracts:
     # 落在 ceiling_dining_west_band / ceiling_guest_bath footprint 内且低于完成面 2.50，新增 1 处已登记①类残留，
     # 双引擎实算 53→54（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=54）。
     # 授权=业主 2026-12-09 走地裁定；owner=机电设计；trigger=水电交底前核套管；reverses_if=改走墙外明管或分区重画。
-    registered_conflicts: 54
+    # 2026-12-11 roam3 评审 P1-4：东柜顶新增筒灯支线 strong-light-living-east-down-4-branch，末端下引至 light_living_east_down_4（2.50m）新增 1 处已登记①类竖直下引至设备点位末点，双引擎实算 54→55（verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=55）。
+    registered_conflicts: 55
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。

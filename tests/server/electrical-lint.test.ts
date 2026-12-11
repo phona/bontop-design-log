@@ -286,15 +286,15 @@ test('electrical JSON CLI emits pure JSON', () => {
 // ── #238 Codex major 回归：tv_socket_near_tv_stand 须经共享解算取电视架位置 ──
 // Tier 2 前本检查直读声明 x/z；tv_wall_low 改锚 ld.tv_65 后无声明坐标，检查静默死亡。
 // 修复后电视架位置取 buildPlacementIndexes 宿主解算（与 verify-rules 同源）：
-//   ① 真实配置下检查触发（2026-12-11 电视东移版：电视架停东墙 (12.55,8.00)，专用插座
-//      sock_living_tv 仍在西墙，距离 5.24m，>1.5m——真阳性，不是误报；东墙专用电视插座 +
+//   ① 真实配置下检查触发（2026-12-11 电视东移版：电视架停东墙 (12.75,7.70)，专用插座
+//      sock_living_tv 仍在西墙，距离 5.43m，>1.5m——真阳性，不是误报；东墙专用电视插座 +
 //      网口待定，见 verify-rules.yaml tv_socket_to_stand 注释；旧“不触发（约 0.53m）”已随几何作废）；
 //   ② 电视再东移 3.0m，检查跟踪移动并触发；
 //   ③ 电视西移 5.0m 回到插座 1.5m 内，不触发；
 //   ④ 电视架缺平面位置（删 x/z）报 error，不静默跳过。
 // 2026-12-10 半去客厅化：检查对象由西墙低柜改为移动电视架本体 ld.tv_65（低柜已移位到沙发背后东侧）。
 // 断言只看 code/id，不钉距离数值与被移坐标的历史值；家具变动一律按稳定 id 结构化改字段。
-// 2026-12-11 例外：① 钉距离 5.24m——它是东移后专用插座待定的机器可见提醒，电视/插座再动须同步改。
+// 2026-12-11 例外：① 钉距离 5.43m——它是东移后专用插座待定的机器可见提醒，电视/插座再动须同步改。
 test('tv socket check tracks mobile tv stand via shared placement resolution (#238)', () => {
   const topology = parseElectricalTopology(raw, points);
   const base = (cachedContext ??= layoutContext());
@@ -311,12 +311,12 @@ test('tv socket check tracks mobile tv stand via shared placement resolution (#2
     return copy;
   };
 
-  // ① 真实配置：检查触发且只报 sock_living_tv、距离 5.24m（2026-12-11 电视东移版：
+  // ① 真实配置：检查触发且只报 sock_living_tv、距离 5.43m（2026-12-11 电视东移版：
   // 电视架停东墙、专用插座仍在西墙——真阳性，检查活着的证据；旧“不触发”已随几何作废）。
   const realWarnings = tvWarnings(lintWith(realFurnishings));
   assert.equal(realWarnings.length, 1);
   assert.deepEqual(realWarnings.map((issue) => issue.id), ['sock_living_tv']);
-  assert.match(realWarnings[0].message, /is 5\.24m from tv_65_mobile_stand/);
+  assert.match(realWarnings[0].message, /is 5\.43m from tv_65_mobile_stand/);
   // ② 电视再东移 3.0m：电视架跟随，插座与电视架距离超 1.5m，检查触发且只报 sock_living_tv。
   assert.deepEqual(tvWarnings(lintWith(withTvMoved(3.0))).map((issue) => issue.id), ['sock_living_tv']);
   // ③ 电视西移 5.0m 回到插座 1.5m 内：不触发（阈值内反例，检查不是常亮）。

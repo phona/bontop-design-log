@@ -25,6 +25,7 @@ const CABINET_TYPES = new Set([
   'master_hot_season_low_dresser', 'master_north_wall_wardrobe_950',
   'mb_washbasin_cabinet', 'mirror_cabinet_gbath', 'shoe_cabinet',
   'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low', 'low_chest_closed_105',
+  'low_chest_closed_105_light', 'low_chest_closed_105_niche',
   'wardrobe_180', 'waterbar_low_cabinet_800_preview',
 ]);
 

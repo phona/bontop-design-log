@@ -80,6 +80,12 @@ describe('BrowserSceneMaterials glass roles', () => {
 
     expect(fluted.roughnessMap).not.toBeNull();
     expect(fluted.bumpMap).not.toBeNull();
+    // 2026-12-11 竖纹可读性：另加同相位浅色带 map（只调明暗、不改色相），竖纹在色块渲染里直接可见。
+    expect(fluted.map).not.toBeNull();
+    expect(fluted.map?.repeat.x).toBe(Math.round(1.2 / 0.012));
+    // 2026-12-11 口袋门玻璃半透：缺省 opacity 仍 0.6（家具屏风/玄关长虹镜），口袋门另传 0.35，色相不动。
+    expect(fluted.opacity).toBe(0.6);
+    expect(materials.makeFlutedGlassMaterial(1.2, undefined, 0.35).opacity).toBe(0.35);
     expect(furnitureFluted.roughnessMap?.repeat.x).toBe(Math.round(1.4 / 0.012));
     expect(furnitureFluted.bumpMap?.repeat.x).toBe(Math.round(1.4 / 0.012));
     expect(lowE.roughnessMap).toBeNull();

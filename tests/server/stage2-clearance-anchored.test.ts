@@ -88,7 +88,9 @@ describe('Stage 2：anchor 沙发仍受 clearance 通道校验', () => {
       // 当 flush 跳过，规则不再告警——所以这里按新房间南界重新取注入值，断言值 0.10m 不变）。
       // 2026-12-10 半去客厅化：沙发主体 3.2→2.65m，半宽 1.60→1.325m，同一 0.10m 通道所需的 offset.z
       // 由 −0.02 改成 +0.255（南侧通道 = 9.68 − (8.00 + offset.z + 1.325) = 0.355 − offset.z）。
-      setSofaOffsetZ(sandbox, 0.255);
+      // 2026-12-11 roam3 评审 P0-2：电视 z 8.00→7.70（北移 0.30m），同一 0.10m 通道所需的 offset.z
+      // 由 +0.255 改成 +0.555（南侧通道 = 9.68 − (7.70 + offset.z + 1.325) = 0.655 − offset.z）；断言值 0.10m 不变，规则本身不变。
+      setSofaOffsetZ(sandbox, 0.555);
       const { output } = runVerifyRules(sandbox);
       assert.match(output, /\[clearance\] living_dining\/sofa_3seat: south侧通道 0\.10m \(<0\.5m\)/,
         'anchor 沙发南移后 clearance 必须按解算位置告警');

@@ -1151,8 +1151,8 @@ export class HouseScene implements SceneApi {
       showerScreen: () => this.materials.makeShowerScreenMaterial(),
       multiPanelSlidingDoorGlass: () => this.materials.makeShowerScreenMaterial(),
       windowGlass: () => this.materials.makeWindowGlassMaterial(),
-      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
-      furnitureGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth, undefined, 0.35),
+      furnitureGlass: ({ paneWidth, tint }) => this.materials.makeFlutedGlassMaterial(paneWidth, tint),
     };
     // 暖通实体装配源（issue #98 S1，E7）：原 `projectData.renderFactsSources ?? buildHvacBuilderSources({projection})`
     // 回退产出 **projection-only 源**——projection 没有 electrical，6 个 power anchor 解析失败被
@@ -2585,7 +2585,7 @@ export class HouseScene implements SceneApi {
     const group = this.slidingDoorGroups.get(el.id);
     if (!group) return;
     refreshSlidingDoorGroup(this.exportRoot, group, el, {
-      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth, undefined, 0.35),
     });
     this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
     this.requestShadowUpdate();
@@ -2596,7 +2596,7 @@ export class HouseScene implements SceneApi {
     const group = this.pocketDoorGroups.get(el.id);
     if (!group) return;
     refreshPocketDoorGroup(this.exportRoot, group, el, {
-      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth),
+      slidingDoorGlass: ({ paneWidth }) => this.materials.makeFlutedGlassMaterial(paneWidth, undefined, 0.35),
     });
     this.applyTransparentRenderOrder(); // 重建的扇页 renderOrder 归零，需重挂
     this.requestShadowUpdate();

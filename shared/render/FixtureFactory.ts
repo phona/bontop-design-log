@@ -28,6 +28,8 @@ interface FixturePart extends FixtureGeometryPart {
   noMerge?: boolean;
   /** 家具玻璃面板的净宽；浏览器据此按米设置长虹竖纹间距。 */
   paneWidth?: number;
+  /** 长虹玻璃暖色变体（十六进制色号）：浏览器按此着色，缺省为淡蓝 GLASS_COLOR。 */
+  glassTint?: number;
 }
 
 interface FixtureRecipe {
@@ -464,9 +466,12 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'rounded_box', size: [0.12, 0.46, 0.95], cornerRadius: 0.06, position: [1.27, 0.40, 0], color: '#e2d7c4', part: 'arm-right', materialRole: 'upholstery' },
       ...[-1.10, 1.10].flatMap((x) => [-0.33, 0.33].map((z, index) => ({ shape: 'frustum' as const, size: [0.013, 0.12, 0.020] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#444444', metalness: 0.8, roughness: 0.4, part: `leg-${x < 0 ? 'left' : 'right'}-${index + 1}`, materialRole: 'hardware' }))),
       // 陶土色毯：南端（局部 +x）坐垫上，平铺不垂地；姜黄抱枕在外、米白抱枕在内，倚北端靠垫。
+      // 2026-12-11 roam3 评审软装：抱枕改扁方枕 45×45cm 各一（姜黄一只、米白一只，立着靠两端扶手），
+      // 另留一只圆柱枕（中部横放、靠背垫）；只改外形色块，不做缝线、毯子垂角等写实细节。
       { shape: 'rounded_box', size: [0.80, 0.03, 0.68], cornerRadius: 0.015, position: [0.85, 0.525, 0.03], color: '#b06a4a', part: 'throw-terracotta', materialRole: 'fabric' },
-      { shape: 'rounded_box', size: [0.42, 0.15, 0.40], cornerRadius: 0.05, position: [-0.85, 0.58, -0.26], rotation: [-0.28, 0, 0.06], color: '#c98f3d', part: 'cushion-ochre', materialRole: 'upholstery' },
-      { shape: 'rounded_box', size: [0.42, 0.15, 0.40], cornerRadius: 0.05, position: [-0.32, 0.58, -0.26], rotation: [-0.28, 0, -0.04], color: '#f0e8d8', part: 'cushion-cream', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.45, 0.45, 0.15], cornerRadius: 0.05, position: [-0.95, 0.72, -0.24], rotation: [-0.18, 0, 0.06], color: '#c98f3d', part: 'cushion-ochre', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.45, 0.45, 0.15], cornerRadius: 0.05, position: [0.95, 0.72, -0.24], rotation: [-0.18, 0, -0.06], color: '#f0e8d8', part: 'cushion-cream', materialRole: 'upholstery' },
+      { shape: 'cylinder', size: [0.09, 0.42, 0.09], position: [0, 0.60, -0.28], rotation: [0, 0, Math.PI / 2], color: '#e2d7c4', part: 'cushion-cylinder', materialRole: 'upholstery' },
     ],
   },
   {
@@ -910,15 +915,16 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-10 更丰富更高级：低处暖光层——北侧低斗柜顶放一盏小台灯（黄铜底座 + 细柱 + 米白布罩 Ø0.18m，
-    // 总高 0.35m，灯罩自发光暖色 #ffbf80 即 3000K，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）。
+    // 总高 0.35m，灯罩自发光暖色 #ffe9c4 即 3000K，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）。
     // 晚上主灯/筒灯/台灯三处亮度不一样，房间才立体。电源走沙发后可移插线板（sock_living_water + 3m 线），不新增电气点。
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（宿主 ld.low_chest_north 顶面 0.48m，2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
+    // 2026-12-11 roam3 评审 P1-2：灯罩改米白亚麻 #f5e6c8 一档、自发光色改暖白 #ffe9c4（只改罩色，不动发光强度 2、底座与细柱）。
     type: 'table_lamp_small',
     offsetY: 0.48,
     parts: [
       { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
       { shape: 'cylinder', size: [0.012, 0.26, 0.012], position: [0, 0.15, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
-      { shape: 'cylinder', size: [0.18, 0.16, 0.18], position: [0, 0.27, 0], color: '#f5e8cd', roughness: 0.9, emissive: '#ffbf80', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
+      { shape: 'cylinder', size: [0.18, 0.16, 0.18], position: [0, 0.27, 0], color: '#f5e6c8', roughness: 0.9, emissive: '#ffe9c4', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
     ],
   },
   {
@@ -933,15 +939,17 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，倚在北侧低斗柜顶（不挂墙、不打孔）。
-    // 胡桃木薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕。北侧柜离东墙 1.24m，画靠不上墙，
+    // 米白衬板薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕；背板亦为浅色，
+    // 偶然看到背面也不再是一块深棕板。北侧柜离东墙 1.24m，画靠不上墙，
     // 故 8° 后仰；倾角按 cos 0.99027 / sin 0.13917 烘进每件位置与旋转（绕局部 x 轴 -0.1396rad，
-    // 顶部向局部 -z 即东墙方向倒）。关键几何：绕框底后缘着地（框底后缘贴柜顶、前缘微抬，符合实物倚放；
+    // 顶部向局部 -z 倒；rotation 90 后局部 -z 朝西，画顶向西后仰、画面朝东对餐厅/玄关）。关键几何：绕框底后缘着地（框底后缘贴柜顶、前缘微抬，符合实物倚放；
     // 框中心 y 取 0.3477，使最低点高于柜顶 0.06mm、不触发穿透 1e-5 容差），背后三角木楔现场另配、不进模型几何。
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
+    // 2026-12-11 roam3 评审 P0-1：rotation 270→90（正面改朝东/东南对餐厅与进门的人），背板改浅色；只改朝向与背板色，不动画稿细节。
     type: 'wall_art_leaning',
     offsetY: 0.48,
     parts: [
-      { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#4a382a', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#e8e0cf', roughness: 0.5, part: 'frame', materialRole: 'frame' },
       { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
       { shape: 'box', size: [0.02, 0.30, 0.006], position: [-0.10, 0.3204, -0.0268], rotation: [-0.1396, 0, 0], color: '#46653f', roughness: 0.9, part: 'stem', materialRole: 'artwork' },
       { shape: 'box', size: [0.10, 0.16, 0.006], position: [-0.13, 0.4789, -0.0491], rotation: [-0.1396, 0, 0], color: '#c98f3d', roughness: 0.9, part: 'leaf-orange', materialRole: 'artwork' },
@@ -1047,6 +1055,45 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-11 roam3 评审 P0-3：东柜改浅木色——与 low_chest_closed_105 同款型同尺寸（1.05×0.40×0.48m，
+    // 腿 0.12m + 柜身 0.36m），只换木色：柜身 #d9c5a5 / 门 #e2d2b6 / 台面 #cbb894（白蜡木/白橡一档，
+    // 与 garden_entry_station 浅木同口径），缝 #b29b7b；北扇为固定假门（不开启，南扇可开），
+    // 解决北扇 z 向与电视架重叠、开北扇须先推电视架的问题（电视回推 + 北移后架 z 已脱开柜 z，假门为双保险）。
+    // 柜顶黑白花卉画与龟背叶花瓶随柜走，层叠豁免见 verify-furniture-placement。
+    type: 'low_chest_closed_105_light',
+    parts: [
+      { shape: 'box', size: [1.05, 0.36, 0.40], position: [0, 0.30, 0], color: '#d9c5a5', part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.47, 0], color: '#cbb894', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.50, 0.33, 0.018], position: [-0.26, 0.30, -0.206], color: '#e2d2b6', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.50, 0.33, 0.018], position: [0.26, 0.30, -0.206], color: '#e2d2b6', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.33, 0.012], position: [0, 0.30, -0.218], color: '#b29b7b', part: 'door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.519, 0.30, 0], color: '#e2d2b6', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.519, 0.30, 0], color: '#e2d2b6', part: 'end-panel-right', materialRole: 'end_panel' },
+      ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#503e2e', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格——与 low_chest_closed_105 同款型同尺寸
+    // （1.05×0.40×0.48m），只改正面：下段两扇门收窄到 y 0.13–0.33，上段 y 0.33–0.46 为空口开放格
+    // （深色背板 + 层板底，不放书与小摆件），打破两只并排低斗柜的平板重复；柜顶台灯与画随柜走，
+    // 层叠豁免见 verify-furniture-placement。南侧一只仍用 low_chest_closed_105（封闭门），两只不再同款。
+    type: 'low_chest_closed_105_niche',
+    parts: [
+      { shape: 'box', size: [1.05, 0.21, 0.40], position: [0, 0.225, 0], color: '#4a382a', part: 'lower-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.50, 0.20, 0.018], position: [-0.26, 0.23, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.50, 0.20, 0.018], position: [0.26, 0.23, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.20, 0.012], position: [0, 0.23, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.97, 0.13, 0.02], position: [0, 0.395, 0.15], color: '#503e2e', part: 'open-niche-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.97, 0.025, 0.30], position: [0, 0.3425, -0.03], color: '#6a503b', part: 'open-niche-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [0.02, 0.13, 0.36], position: [-0.515, 0.395, 0], color: '#4a382a', part: 'open-niche-side-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.02, 0.13, 0.36], position: [0.515, 0.395, 0], color: '#4a382a', part: 'open-niche-side-right', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
+      ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
     // 2026-12-11 西墙台阶弱化：带腿小花架 + 一盆绿植，放在西墙薄厚段交接 jog（z=8.215）处，
     // 挡住/弱化 100mm 台阶在视线高度的存在感。架子 0.45×0.35m（局部 x 为沿墙宽，rotation=90 后
     // 长边沿世界 z）：四条深胡桃细腿（0.035×0.50m，腿下净空 0.50m、扫地机器人 95mm 可过）+
@@ -1083,17 +1130,18 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，低绒 15mm；沙发前正中，沙发前沿压后缘约 10cm；
+    // 2026-12-10 软装：客厅编织地毯 2.5×1.8m、低绒 15mm；沙发前正中，沙发前沿压后缘约 10cm；
     // 脚凳与边几站在毯上，扫地机器人上毯待实测确认。地毯不进碰撞代理（平面重叠见 verify-furniture 的 rug 层叠豁免）。
     // 局部长边沿 x；rotation=270 后长边沿世界 z、与沙发同向。
     // 2026-12-10 客厅再设计：底色加深、加 0.08m 宽深色编织边，免得在浅色木纹砖上糊成一块浅渍。
+    // 2026-12-11 roam3 评审 P1-1：2.2×1.5m → 2.5×1.8m，颜色再深一档（黄麻本色加深 + 陶土边框），只改尺寸与色块。
     type: 'rug_living',
     parts: [
-      { shape: 'box', size: [2.2, 0.015, 1.5], position: [0, 0.0075, 0], color: '#e2d5b8', roughness: 0.95, part: 'rug', materialRole: 'upholstery' },
-      { shape: 'box', size: [2.2, 0.004, 0.08], position: [0, 0.016, 0.71], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-north', materialRole: 'upholstery' },
-      { shape: 'box', size: [2.2, 0.004, 0.08], position: [0, 0.016, -0.71], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-south', materialRole: 'upholstery' },
-      { shape: 'box', size: [0.08, 0.004, 1.34], position: [1.06, 0.016, 0], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-east', materialRole: 'upholstery' },
-      { shape: 'box', size: [0.08, 0.004, 1.34], position: [-1.06, 0.016, 0], color: '#d3c4a4', roughness: 0.95, part: 'rug-border-west', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.5, 0.015, 1.8], position: [0, 0.0075, 0], color: '#d8c49a', roughness: 0.95, part: 'rug', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.5, 0.004, 0.08], position: [0, 0.016, 0.86], color: '#b0703f', roughness: 0.95, part: 'rug-border-north', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.5, 0.004, 0.08], position: [0, 0.016, -0.86], color: '#b0703f', roughness: 0.95, part: 'rug-border-south', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.08, 0.004, 1.64], position: [1.21, 0.016, 0], color: '#b0703f', roughness: 0.95, part: 'rug-border-east', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.08, 0.004, 1.64], position: [-1.21, 0.016, 0], color: '#b0703f', roughness: 0.95, part: 'rug-border-west', materialRole: 'upholstery' },
     ],
   },
   {
@@ -1102,6 +1150,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-10 客厅再设计：上开架（两层板 + 中隔 + 浅棕）是客厅最丑的一件，改成两扇深胡桃平门
     // （与沙发后低斗柜同色 #5a4632 门 / #4a382a 柜身、无拉手、无开放格）；占位 1.35×0.35×1.10m、
     // id、锚链、MEP 穿线口径全不动，Dec-4 高低层次的体量保留。
+    // 2026-12-11 roam3 评审 P0-3：中段开一格开放层板（y 0.63–0.93、高 0.30m，空口不放摆件），把整面棕墙断开；
+    // 上段收窄为 0.17m 高一格小柜（两扇短门），下抽屉与外轮廓不动。
     type: 'tv_display_cabinet',
     parts: [
       { shape: 'box', size: [1.31, 0.08, 0.31], position: [0, 0.04, 0], color: '#4f3a2a', part: 'plinth', materialRole: 'plinth' },
@@ -1110,10 +1160,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.22, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-upper-right', materialRole: 'drawer_front' },
       { shape: 'box', size: [0.64, 0.22, 0.018], position: [-0.34, 0.48, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-lower', materialRole: 'drawer_front' },
       { shape: 'box', size: [0.64, 0.22, 0.018], position: [0.34, 0.48, -0.166], color: '#5a4632', roughness: 0.5, part: 'drawer-front-lower-right', materialRole: 'drawer_front' },
-      { shape: 'box', size: [1.35, 0.47, 0.35], position: [0, 0.865, 0], color: '#4a382a', roughness: 0.55, part: 'upper-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.64, 0.44, 0.018], position: [-0.34, 0.865, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.64, 0.44, 0.018], position: [0.34, 0.865, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-right', materialRole: 'door_front' },
-      { shape: 'box', size: [0.012, 0.44, 0.012], position: [0, 0.865, -0.178], color: '#382b22', part: 'upper-door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [1.19, 0.30, 0.025], position: [0, 0.78, 0.15], color: '#503e2e', part: 'open-niche-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [1.19, 0.025, 0.30], position: [0, 0.645, 0], color: '#6a503b', part: 'open-niche-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [0.02, 0.30, 0.35], position: [-0.665, 0.78, 0], color: '#4a382a', roughness: 0.55, part: 'open-niche-side-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.02, 0.30, 0.35], position: [0.665, 0.78, 0], color: '#4a382a', roughness: 0.55, part: 'open-niche-side-right', materialRole: 'end_panel' },
+      { shape: 'box', size: [1.35, 0.17, 0.35], position: [0, 1.015, 0], color: '#4a382a', roughness: 0.55, part: 'upper-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.64, 0.15, 0.018], position: [-0.34, 1.005, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.64, 0.15, 0.018], position: [0.34, 1.005, -0.166], color: '#5a4632', roughness: 0.5, part: 'upper-door-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.15, 0.012], position: [0, 1.005, -0.178], color: '#382b22', part: 'upper-door-seam', materialRole: 'door_seam' },
       { shape: 'box', size: [1.35, 0.04, 0.35], position: [0, 1.08, 0], color: '#654b37', roughness: 0.5, part: 'top-panel', materialRole: 'countertop' },
     ],
   },
@@ -1137,6 +1191,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       { shape: 'box', size: [1.45, 0.84, 0.07], position: [0, 1.20, 0], color: '#141414', metalness: 0.15, roughness: 0.25, part: 'frame', materialRole: 'tv_frame' },
       { shape: 'box', size: [1.37, 0.77, 0.012], position: [0, 1.20, -0.041], color: '#202b32', metalness: 0.05, roughness: 0.18, part: 'screen', materialRole: 'tv_screen' },
+      // 2026-12-11 roam3 评审 P1-3：电视背面贴一块薄木背板（与改浅木后的东柜同色 #d9c5a5），
+      // 只盖背板中部（1.20×0.60m，屏后 z 0.045、挂轨前方，不做满包；不做散热口细节，上下左右各留空）。
+      { shape: 'box', size: [1.20, 0.60, 0.015], position: [0, 1.20, 0.045], color: '#d9c5a5', roughness: 0.6, part: 'back-panel', materialRole: 'back_panel' },
       // 屏后挂轨：两副 A 架顶端汇合处，亮不锈钢。
       { shape: 'box', size: [1.10, 0.09, 0.05], position: [0, 1.02, 0.08], color: '#d8dde0', metalness: 0.9, roughness: 0.25, part: 'mount-rail', materialRole: 'fixture_metal' },
       // 后横档：屏后、后斜撑之间。
@@ -1256,7 +1313,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 1.90, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-top', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.26, 0.70, 0.02], position: [0.06, 1.20, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-mid', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 0.50, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-bottom', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.24, 1.50, 0.012], position: [-0.08, 1.20, -0.012], color: '#aeb9c2', metalness: 0.9, roughness: 0.08, part: 'mirror-glass', materialRole: 'mirror' },
+      // 2026-12-11 用户加改：全身镜改长虹玻璃效果——竖纹半透、米白/暖白（#f2ede2，与入户矮柜暖白同色），
+      // 不再是死黑镜面；只改渲染配方（materialRole fluted_glass + paneWidth 0.24m + tint），不做写实反射/折射；
+      // 细黑框不动，尺寸/位置/朝向不动。浏览器端竖纹由 furnitureGlass 按 paneWidth/12mm 间距生成。
+      { shape: 'box', size: [0.24, 1.50, 0.012], position: [-0.08, 1.20, -0.012], color: '#f2ede2', materialRole: 'fluted_glass', part: 'mirror-glass', paneWidth: 0.24, glassTint: 0xf2ede2, opacity: 0.6 },
       { shape: 'box', size: [0.02, 1.54, 0.02], position: [-0.20, 1.20, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-left', materialRole: 'frame' },
       { shape: 'box', size: [0.02, 1.54, 0.02], position: [0.05, 1.20, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-right', materialRole: 'frame' },
       { shape: 'box', size: [0.28, 0.02, 0.02], position: [-0.08, 0.44, -0.012], color: '#1a1a1a', roughness: 0.4, part: 'mirror-frame-bottom', materialRole: 'frame' },
@@ -1685,6 +1745,7 @@ function addPart(
   mesh.userData.part = partId;
   mesh.userData.materialRole = materialRole;
   if (part.paneWidth !== undefined) mesh.userData.glassPaneWidth = part.paneWidth;
+  if (part.glassTint !== undefined) mesh.userData.glassTint = part.glassTint;
   if (part.noBatch === true) mesh.userData.noBatch = true;
   if (part.noMerge === true) mesh.userData.noMerge = true;
   if (part.inspectionLayer) mesh.userData.inspectionLayer = part.inspectionLayer;

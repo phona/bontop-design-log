@@ -1395,6 +1395,23 @@
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
     rationale: "灯位已定；东带内有书房冷凝水管贴墙沿带走，开孔与吊顶空腔条件未实测"
+- id: light_living_east_down_4
+  room: living_dining
+  type: downlight
+  absolute: true
+  x: 13.245
+  z: 9.00
+  height: 2.5
+  temp: 3000
+  recessed: true
+  note: "客厅东侧浅口字边吊筒灯4（2026-12-11 roam3 评审 P1-4 新增）：与东柜中心 z=9.00 对齐，管东柜柜顶画与花瓶；8.47 那只（_3）保留、管电视架北段。东带 z[5.51,9.43]，本灯离南端 0.43m。x=13.245 保持加宽后可见带中心，高 2.50m、3000K、嵌入式；路线自 _3 南行串接（见 config/mep-hvac-coordination.yaml），避开书房冷凝水与窗帘电源贴墙走线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "电工", "商家"]
+    trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
+    reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
+    rationale: "灯位已定；东带内有书房冷凝水管贴墙沿带走，开孔与吊顶空腔条件未实测"
 - id: light_master_dome
   room: master_bedroom
   type: dome

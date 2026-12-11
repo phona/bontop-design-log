@@ -135,6 +135,10 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['low_chest_closed_105', 'wall_art_leaning'], // 2026-12-10 更丰富更高级：50×70cm 画 8° 后仰倚北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_bw_floral'], // 2026-12-11 东墙柜顶：黑白花卉画 8° 后仰倚东墙、放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'vase_monstera_glass'], // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_niche', 'table_lamp_small'], // 2026-12-11 roam3 评审 P0-3：北柜改带开放格新类型，台灯仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_niche', 'wall_art_leaning'], // 2026-12-11 roam3 评审 P0-3：北柜改带开放格新类型，画仍倚该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_light', 'wall_art_bw_floral'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，黑白花卉画仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_light', 'vase_monstera_glass'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，龟背叶玻璃花瓶仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期

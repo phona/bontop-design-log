@@ -100,8 +100,8 @@ export interface SceneMaterialProvider {
   slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' | 'multi_panel_sliding_door_run' }>) => THREE.Material;
   slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' | 'multi_panel_sliding_door_run' }>) => THREE.Material;
   slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>; paneWidth: number }) => THREE.Material;
-  /** 家具内置长虹玻璃：shared 先建透明实体，浏览器在此换成已注册材质。 */
-  furnitureGlass?: (context: { paneWidth: number }) => THREE.Material;
+  /** 家具内置长虹玻璃：shared 先建透明实体，浏览器在此换成已注册材质。tint 缺省为淡蓝。 */
+  furnitureGlass?: (context: { paneWidth: number; tint?: number }) => THREE.Material;
   multiPanelSlidingDoorGlass?: (element: Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>) => THREE.Material;
   singlePocketDoorLeaf?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
   singlePocketDoorCasing?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
@@ -2081,7 +2081,8 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
         throw new Error(`家具 ${item.id ?? item.type} 长虹玻璃缺 glassPaneWidth，无法按玻璃宽度设置竖纹`);
       }
       const previous = (object as THREE.Mesh).material;
-      (object as THREE.Mesh).material = context.materialProvider!.furnitureGlass!({ paneWidth });
+      const tint = object.userData.glassTint;
+      (object as THREE.Mesh).material = context.materialProvider!.furnitureGlass!({ paneWidth, tint: typeof tint === 'number' ? tint : undefined });
       if (previous instanceof THREE.Material) previous.dispose();
     });
   }

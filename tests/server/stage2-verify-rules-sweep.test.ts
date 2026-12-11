@@ -97,16 +97,19 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
   it('bounds 正例：anchor 沙发移出房间时 bounds 告警', () => {
     const sandbox = makeSandbox();
     try {
-      // 注入 offset.z=+2.00（测试选定值）：沙发解算位 z = 电视 z + 2.00，超出客餐厅南界。
+      // 注入 offset.z=+2.30（测试选定值）：沙发解算位 z = 电视 z + 2.30，超出客餐厅南界。
       // 期望坐标从注入后的声明推导（电视基准位 + 当前 x 偏移 + 注入 z），不钉 R6 待裁定值。
+      // 2026-12-11 roam3 评审：电视北移 0.30m（z 8.00→7.70）后，旧注入 +2.00 只把沙发推到
+      // z=9.70，落在 bounds 容差内（客餐厅 AABB 南缘 9.68 + tolerance 0.05 = 9.73）不再越界；
+      // 注入值 2.00→2.30，沙发仍落在旧绝对位 z=10.00（越界 0.27m），规则本身未动。
       const { path, doc } = loadHouseYaml(sandbox);
       const sofa = furnishingById(doc, 'ld.sofa_3seat');
       const tv = furnishingById(doc, 'ld.tv_65');
       assert.ok(typeof tv.x === 'number' && typeof tv.z === 'number', '电视基准须有绝对坐标');
       assert.ok(typeof sofa.anchor?.offset?.x === 'number', '沙发 anchor 须有 x 偏移');
       const expectedX = tv.x + sofa.anchor.offset.x;
-      const expectedZ = tv.z + 2.00;
-      sofa.anchor.offset.z = 2.00;
+      const expectedZ = tv.z + 2.30;
+      sofa.anchor.offset.z = 2.30;
       saveYamlFile(path, doc);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '沙发越界时 verify-rules 必须非零退出');
@@ -214,12 +217,12 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
         '真实配置不得有家具定位失败');
       assert.doesNotMatch(output, /\[bounds\] furniture\/living_dining\/sofa_3seat/,
         '真实配置的沙发不得误报 bounds');
-      // 2026-12-11 电视东移版：电视架停东墙 (13.00,8.00)，专用插座 sock_living_tv 仍在西墙，
-      // 距离 5.24m——本告警是真阳性（东墙专用电视插座 + 网口待定的提醒），不再断言“不得出现”；
-      // 改钉距离 5.24m，电视/插座再动须同步改（见 verify-rules.yaml tv_socket_to_stand 注释）。
+      // 2026-12-11 电视东移版：电视架停东墙 (12.75,7.70)，专用插座 sock_living_tv 仍在西墙，
+      // 距离 5.43m——本告警是真阳性（东墙专用电视插座 + 网口待定的提醒），不再断言“不得出现”；
+      // 改钉距离 5.43m，电视/插座再动须同步改（见 verify-rules.yaml tv_socket_to_stand 注释）。
       const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
       assert.ok(m, '电视东移后 tv_socket_to_stand 真阳性告警必须出现');
-      assert.equal(m[1], '5.24', `邻近距离应为 5.24m，实为 ${m[1]}m`);
+      assert.equal(m[1], '5.43', `邻近距离应为 5.43m，实为 ${m[1]}m`);
       assert.doesNotMatch(output, /\[proximity\] ac_socket_to_unit.*缺少平面位置/,
         '真实配置的内机不得误报缺位置');
     } finally {

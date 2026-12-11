@@ -41,16 +41,17 @@ describe('hero furniture geometry', () => {
     expect(colors(table)).toEqual(['a0846b', 'a0846b', '444444', '444444']);
   });
 
-  it('splits the sofa into three seats, three backs, rounded arms, frame, and raised legs', () => {
+  it('splits the sofa into three seats, three backs, rounded arms, framed legs, throw, and pillows', () => {
     const sofa = buildFixture('sofa_3seat')!;
-    expect(sofa.children).toHaveLength(13);
+    // 2026-12-11 roam3 评审软装：抱枕改扁方枕 45×45cm 各一 + 留一只圆柱枕，件数 16→17（原 13 为 2026-12-10 软装换款前的值，毯 + 抱枕加入后未同步，本轮一并订正）。
+    expect(sofa.children).toHaveLength(17);
     expect(sofa.children.filter((child) => String(child.userData.part).startsWith('seat-cushion-'))).toHaveLength(3);
     expect(sofa.children.filter((child) => String(child.userData.part).startsWith('back-cushion-'))).toHaveLength(3);
     expect(sofa.children.filter((child) => child.userData.materialRole === 'hardware')).toHaveLength(4);
     expect(sofa.children.every((child) => Boolean((child as THREE.Mesh).geometry?.attributes?.position))).toBe(true);
-    // 2026-12-10 半去客厅化：沙发改米白布面（原蓝灰 #6b8e9b/#5a7d8a 见 git 历史）。
-    expect(colors(sofa)).toContain('e9e2d5');
-    expect(colors(sofa)).toContain('ded4c3');
+    // 2026-12-10 半去客厅化：沙发改米白布面（原蓝灰 #6b8e9b/#5a7d8a 见 git 历史）；米白底 #ece1cd / 靠垫 #e2d7c4。
+    expect(colors(sofa)).toContain('ece1cd');
+    expect(colors(sofa)).toContain('e2d7c4');
     const frameBox = new THREE.Box3().setFromObject(part(sofa, 'base-frame'));
     expect(frameBox.min.y).toBeGreaterThan(0.09);
   });

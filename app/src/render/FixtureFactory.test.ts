@@ -585,7 +585,9 @@ describe('living room TV proposal fixtures', () => {
     expect(size.z).toBeCloseTo(0.35, 2);
     expect(size.y).toBeCloseTo(1.10, 2);
     expect(display!.children.some((part) => part.userData.part === 'drawer-front-upper')).toBe(true);
-    expect(display!.children.some((part) => part.userData.part === 'display-shelf-upper')).toBe(true);
+    // 2026-12-11 roam3 评审 P0-3：上开架早在 2026-12-10 改为平门，旧 'display-shelf-upper' 断言自此过期；
+    // 本轮中段重开一格开放层板，断言改为新件 'open-niche-shelf'（开放格层板）。
+    expect(display!.children.some((part) => part.userData.part === 'open-niche-shelf')).toBe(true);
   });
 
   it('uses five visible legs so the low cabinet is a freestanding piece', () => {
