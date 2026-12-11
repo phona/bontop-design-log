@@ -450,6 +450,37 @@ items:
       verify:all 后关闭。判定前不得封板。不得靠抬高 lint 阈值或改基线关闭。
     carrier: config/mep-hvac-coordination.yaml `strong-light-master / refrigerant-master / strong-light-bedrooms-master-bed-north / weak-ap-master`
 
+  # ── 2026-12-11：主卧空调线控面板挪门边（业主 2026-12-11 裁定）后的面板尺寸未决 ──
+  # 编号沿革：本条在分支 fix/curtain-socket-ac-panel-20261211 上原为 OI-100；与分支
+  # fix/curtain-box-bay-20261211 的 OI-100（儿童房书桌/开架挂玻璃幕墙，带 object_ids）撞号，
+  # 2026-12-11 合并两条分支时改号 OI-104，条目内容一字未改。
+  # 为什么不能挂到某个对象上：ac_panel_master 自己有 status/blocker 字段，但本条的主体是
+  # 「主卧东墙门边一排三块 86 面板的排版组合」——switch_master_door（z=5.43）、
+  # switch_master_bay（z=5.516）、ac_panel_master（z=5.602）三块按 86mm 模数排成一排，
+  # 线控面板若不是 86 模数则三块一起重排，受影响的是三个对象之间的关系，不是单个点位；
+  # 且面板尺寸规格来自厂商（模型之外的外部事实），不是模型自己能解算出来的量。
+  - id: OI-104
+    subject: 主卧门边一排面板中空调线控面板的尺寸规格未定（非 86 模数则整排重排）
+    owner: 业主+厂家
+    trigger: 线控面板尺寸确认（品牌定标/厂家规格到手，水电交底前）
+    current_state: >-
+      2026-12-11 业主裁定把主卧空调线控面板从南床头双联第三模块位（解算 z=8.684、h=0.75）
+      挪到主卧东墙门垛侧（沿位 0.372 → 解算 z=5.602、h=1.3），与 switch_master_door（沿位 0.20 →
+      z=5.43）、switch_master_bay（沿位 0.286 → z=5.516）按 86mm 模数排成一排，中心距 0.086m。
+      该排布的前提是线控面板也是 86 模数；面板实际外形/底盒尺寸未选定（ac_controller 类型按
+      设备自带线控建模，不计 86 底盒与面板采购），若尺寸不同则三块面板的沿位与排布要一起重排，
+      同时影响主卧门垛开槽位置（w_mb_east 为剪力墙，structure=shear/inferred）。
+      另注：主卧东墙 2026-11-30 重标后厚 0.21m，面距中线 0.105m，本排三块的 face_offset -0.06
+      是沿墙组既有惯例（解算落在墙体内 0.045m），底盒开槽深度待现场核。
+    needs: '`{线控面板外形尺寸与底盒尺寸, 是否 86 模数, 厂家型号与面板接线方式}`'
+    reversal: >-
+      厂家规格到手：面板为 86 模数 → 本排沿位与高度不变（z=5.43 / 5.516 / 5.602、h=1.3），
+      在 ac_panel_master 的 note 补「尺寸已确认 86 模数」并关闭本条；
+      非 86 模数或底盒深度超墙厚 → 三块面板沿位/高度重排（门垛开槽与底盒位置一并复核），
+      重排后重跑 verify:all 再关闭。判定前不得按本排位开槽预埋底盒。
+      不得靠抬高 lint 阈值或改基线关闭。
+    carrier: config/electrical.yaml `ac_panel_master` / `switch_master_door` / `switch_master_bay`
+
   - id: OI-R01A
     subject: 厨房东南角黑块南侧白框的量房定性（原手账外部行动项 R01-A）
     owner: 业主
