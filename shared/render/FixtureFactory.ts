@@ -387,20 +387,22 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
 
   {
     // 2026-09-03 改：900W×450D×750H 四腿开放式独立梳妆桌（候选未冻结），迁至主卧西侧北段，不再贴东墙。
-    // 局部 x 为 0.90m 长边，局部 z 为 0.45m 深度，局部 +z 为正面（薄抽屉/座位侧）；
-    // house.yaml rotation=90 后长边沿世界 z、正面朝东（+x），使用者坐东侧面向西玻璃；
-    // 桌面镜/桌灯在局部 -z（世界西）侧，桌下局部后侧为地插服务域（桌腿落点见 legs，避开 ≥0.10m）。
+    // 2026-12-11 业主裁定梳妆台移床南侧一桌两用、宽 0.90→0.85：局部 x 长边 0.85m，按 0.85/0.90
+    // 等比缩 x 向零件（腿 x±0.39→±0.3683、抽屉 0.80→0.7556、镜/灯 x 同步），局部 z 0.45m 进深不变。
+    // 局部 x 为长边，局部 z 为 0.45m 深度，局部 +z 为正面（薄抽屉/座位侧）；
+    // house.yaml rotation 原 90（贴西窗），2026-12-11 改 270 贴东墙，正面朝西（-x），使用者坐西侧面向东墙；
+    // 桌面镜/桌灯在局部 -z 侧，桌下局部后侧为地插服务域（桌腿落点见 legs，避开 ≥0.10m）。
     type: 'master_dressing_table',
     parts: [
-      { shape: 'box', size: [0.90, 0.045, 0.45], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.39, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.39, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.39, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.39, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-front', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.80, 0.10, 0.36], position: [0, 0.65, 0.02], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.85, 0.045, 0.45], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.3683, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.3683, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-rear', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.3683, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.3683, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-front', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.7556, 0.10, 0.36], position: [0, 0.65, 0.02], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
       { shape: 'box', size: [0.54, 0.54, 0.025], position: [0, 1.04, -0.15], color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'tabletop-mirror', materialRole: 'mirror' },
       { shape: 'box', size: [0.38, 0.025, 0.10], position: [0, 0.765, -0.14], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.025, 0.48, 0.025], position: [0.33, 0.99, -0.15], color: '#c9a86a', metalness: 0.55, roughness: 0.3, part: 'plug-in-light', materialRole: 'lighting_fixture' },
+      { shape: 'cylinder', size: [0.025, 0.48, 0.025], position: [0.3117, 0.99, -0.15], color: '#c9a86a', metalness: 0.55, roughness: 0.3, part: 'plug-in-light', materialRole: 'lighting_fixture' },
     ],
   },
   {
