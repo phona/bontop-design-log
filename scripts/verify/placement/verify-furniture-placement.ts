@@ -126,6 +126,10 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
+  // 2026-12-12 业主裁定梳妆台坐东朝西：三斗柜是组自带件，站台面下床头端承托台面，柜 footprint ⊂ 桌 footprint、
+  // 柜顶 0.675 < 台面底 0.705（垂直不互撞）。对应 config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免，
+  // 同一条关系在两处镜像；抽屉拉出使用态另见 env.dressing_cabinet.drawer。
+  ['master_dressing_table', 'master_dressing_cabinet_600'],
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
@@ -475,16 +479,17 @@ function main(): void {
       }
     } else {
       // 2026-12-12 南床头柜 = 梳妆台组三斗柜，沿 w_mb_east 墙锚、rotation 270（背靠东墙、抽屉朝西）：
-      // 解算 AABB x[3.7604,4.1604] z[8.38,8.98]（实测），东缘落完成面 4.1604，不越墙线 4.2654。
+      // 床北移后柜随之北移，沿位 3.45→3.10，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（实测），
+      // 东缘落完成面 4.1604，不越墙线 4.2654。
       if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.76 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.76,4.16]`);
-      if (Math.abs(cabinet.box.minZ - 8.38) > 0.01 || Math.abs(cabinet.box.maxZ - 8.98) > 0.01) {
-        errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.38,8.98]`);
+      if (Math.abs(cabinet.box.minZ - 8.03) > 0.01 || Math.abs(cabinet.box.maxZ - 8.63) > 0.01) {
+        errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.03,8.63]`);
       }
       // 「床头柜离床 ≥0.035」南北同一条规则（声明床缘起算，覆盖床装饰边梁每侧 30mm 外伸）。
       // 首落盘（616699ca）取 z[8.32,8.92] 过不了本条，当时删掉本条、改挂 attached 豁免放行，理由还把
       // 柜位写成「业主明确给定」——不实（业主只裁定三斗柜当南床头柜、坐东朝西，位置出自任务书）。
-      // 验收改柜位 z[8.38,8.98]（声明离床 0.08、到边梁实体 0.05，与北柜对称），规则恢复、豁免删除：
-      // 位置是可改的，规则不是。
+      // 验收先南移 0.06m 到 z[8.38,8.98]、豁免删除、规则恢复；本轮床北移 0.35 后柜北移到
+      // z[8.03,8.63]（声明离床 0.08、到边梁实体 0.05，与北柜对称），规则始终不放宽：位置是可改的，规则不是。
       if (mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
         errors.push(`${cabinet.label}: south bedside minZ ${cabinet.box.minZ.toFixed(3)} < bed runtime maxZ + 0.035 (${(mbBed.box.maxZ + 0.035).toFixed(3)})`);
       }
@@ -507,6 +512,16 @@ function main(): void {
   if (!mbTable) {
     errors.push('master_bedroom: missing placed master_dressing_table');
   } else {
+    // 2026-12-12 业主裁定梳妆台坐东朝西：桌改墙锚 w_mb_east / west / rotation 270 / along 3.40。
+    // 墙锚口径与解算 AABB 一并钉住（房间相对摆位口径已作废，见 house.yaml 本件 note 沿革）。
+    const tableItem = mbTable.item;
+    if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270) {
+      errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270（坐东朝西）`);
+    }
+    if (Math.abs(mbTable.box.minX - 3.7604) > 0.01 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01 ||
+        Math.abs(mbTable.box.minZ - 8.03) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
+      errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.03,9.23]`);
+    }
     if (mbBed && intersects(mbTable.box, mbBed.box)) {
       errors.push(`${mbTable.label}: AABB enters bed_180 footprint`);
     }

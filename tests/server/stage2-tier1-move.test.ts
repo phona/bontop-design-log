@@ -14,7 +14,7 @@
  *  书房北柜：seasonal_wardrobe_wall 沿墙 +0.20 → 两西墙腿不跟随（独立墙锚）；
  *  阳台：balcony.washer 沿墙 +0.20 → balcony.dryer 跟随（叠放）；
  *  主卫洗手柜：mb.washbasin_cabinet 沿墙 +0.20 → mbath.towel_set 不跟随（独立墙锚）；
- *  主卧梳妆（2026-12-11 起房间相对）：mb.dressing_table room_dx +0.20 → mb.dressing_stool 跟随；
+ *  主卧梳妆（2026-12-12 坐东朝西改墙锚）：mb.dressing_table 沿东墙 along +0.20 → mb.dressing_stool 跟随；
  *  西北卧搁板：bnw.shelf 沿墙 +0.20 → 无跟随；
  *  主卫毛巾：mbath.towel_set 沿墙 +0.20 → 无跟随。
  */
@@ -306,10 +306,14 @@ test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m（南移，w_mbath_east �
     { dx: 0, dz: MOVE });
 });
 
-test('Tier 1 主卧梳妆：梳妆台房间相对 room_dx +0.20m，凳跟随（2026-12-11 改房间相对）', () => {
-  moveRoomExperiment('master_bedroom', 'mb.dressing_table', MOVE,
-    [{ id: 'mb.dressing_stool', dx: MOVE, dz: 0 }],
-    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180']);
+test('Tier 1 主卧梳妆：梳妆台沿东墙 along +0.20m（南移），凳随锚跟随（2026-12-12 坐东朝西改墙锚）', () => {
+  // 2026-12-12 业主裁定梳妆台坐东朝西：桌由房间相对摆位改墙锚 w_mb_east 西脸（rotation 270），
+  // 沿墙向为 +z，along +0.20 ⇒ 桌心 z +0.20；凳锚桌、offset (0,0.30) 不变 ⇒ 同量跟随；床不动。
+  // 原「room_dx +0.20」实验随房间相对口径作废（moveRoomExperiment 保留供其它房间相对件使用）。
+  moveExperiment('master_bedroom', 'mb.dressing_table', MOVE,
+    [{ id: 'mb.dressing_stool', dx: 0, dz: MOVE }],
+    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180', 'mb.dressing_cabinet'],
+    { dx: 0, dz: MOVE });
 });
 
 test('Tier 1 西北卧搁板：搁板沿墙 +0.20m，无跟随，床与衣柜不动', () => {

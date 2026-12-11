@@ -122,16 +122,17 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   // （#98 Tier 2）床头柜中心改走共享解算：北柜锚床、南柜（三斗柜）锚 w_mb_east 墙，
   // 均无声明 z，直读 raw YAML 会得 undefined；钉解算中心而非声明形式。
   // 2026-12-12：mb.bedside_cabinet_south（中心 8.555）退场，改由三斗柜 mb.dressing_cabinet
-  // （沿 w_mb_east、along 3.45 ⇒ 中心 z=8.68）当南床头柜；北柜 6.245 不变。
-  // 沿革：首落盘（616699ca）along 3.39 / 中心 8.62，柜北缘与床边梁互压 10mm；验收南移 0.06m。
+  // （沿 w_mb_east、along 3.10 ⇒ 中心 z=8.33）当南床头柜；北柜随床北移到 5.895。
+  // 沿革：首落盘（616699ca）along 3.39 / 中心 8.62，柜北缘与床边梁互压 10mm；验收先南移 0.06m
+  // 到 8.68；同日业主裁定梳妆台坐东朝西、床北移 0.35（床 7.40→7.05），三斗柜随柜轴北移到 8.33。
   const house = load(readTextFile('config/house.yaml', 'utf8')) as { furnishings: FurnishingsYaml };
   const hosts = buildPlacementIndexes({
     geometry: { walls: resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml).walls },
     furnishings: house.furnishings,
   }).mountHosts;
-  assert.equal(hosts.get('mb.bed_180')?.z, 7.40);
-  assert.equal(hosts.get('mb.bedside_cabinet_north')?.z, 6.245);
-  assert.ok(Math.abs((hosts.get('mb.dressing_cabinet')?.z ?? NaN) - 8.68) < 1e-9);
+  assert.equal(hosts.get('mb.bed_180')?.z, 7.05);
+  assert.equal(hosts.get('mb.bedside_cabinet_north')?.z, 5.895);
+  assert.ok(Math.abs((hosts.get('mb.dressing_cabinet')?.z ?? NaN) - 8.33) < 1e-9);
   assert.equal(hosts.get('mb.bedside_cabinet_south'), undefined, 'old south 350mm bedside cabinet retired');
   const northFixture = buildFixture('master_bedside_cabinet_350_north');
   assert.ok(northFixture);
@@ -144,7 +145,8 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   southFixture.updateMatrixWorld(true);
   const southBox = new THREE.Box3().setFromObject(southFixture);
   assert.ok(Math.abs(southBox.max.y - 0.675) < 1e-6, `south three-drawer maxY=${southBox.max.y}`);
-  // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，runtime 南北缘 = 7.40 ∓ 半宽。
+  // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，
+  // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
   // 不读仓库任何数据、恒成立——验收换成真断言）。
   const bedFixture = buildFixture('bed_180');
@@ -152,8 +154,9 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   bedFixture.updateMatrixWorld(true);
   const bedBox = new THREE.Box3().setFromObject(bedFixture);
   const bedRailHalfZ = (bedBox.max.x - bedBox.min.x) / 2;
-  const bedRuntimeMinZ = 7.40 - bedRailHalfZ;
-  const bedRuntimeMaxZ = 7.40 + bedRailHalfZ;
+  const bedCenterZ = hosts.get('mb.bed_180')?.z ?? NaN;
+  const bedRuntimeMinZ = bedCenterZ - bedRailHalfZ;
+  const bedRuntimeMaxZ = bedCenterZ + bedRailHalfZ;
   const southMinZ = (hosts.get('mb.dressing_cabinet')?.z ?? NaN) - (southBox.max.x - southBox.min.x) / 2;
   const northMaxZ = (hosts.get('mb.bedside_cabinet_north')?.z ?? NaN) + (northBox.max.z - northBox.min.z) / 2;
   assert.ok(bedRuntimeMinZ - northMaxZ >= 0.035 - 1e-9,

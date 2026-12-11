@@ -60,12 +60,12 @@
 
 | 房间 | 类型 | 数量 | 宽×深 (m) | 摆位 (x, z) / 朝向 |
 |---|---|---|---|---|
-| master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.4) / 270° |
+| master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.05) / 270° |
 | master_bedroom | master_north_wall_wardrobe_950 | 1 | 1.449×0.6 | (2.351, 3.328) / 270°（解算） |
-| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 6.245) / 0°（解算） |
-| master_bedroom | master_dressing_cabinet_600 | 1 | 0.6×0.4 | (3.960, 8.680) / 270°（解算） |
-| master_bedroom | master_dressing_table | 1 | 1.2×0.4 | (2.660, 9.000) / 180°（解算） |
-| master_bedroom | dressing_stool | 1 | 0.37×0.37 | (2.660, 9.000) / 0°（解算） |
+| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 5.895) / 0°（解算） |
+| master_bedroom | master_dressing_cabinet_600 | 1 | 0.6×0.4 | (3.960, 8.330) / 270°（解算） |
+| master_bedroom | master_dressing_table | 1 | 1.2×0.4 | (3.960, 8.630) / 270°（解算） |
+| master_bedroom | dressing_stool | 1 | 0.37×0.37 | (3.960, 8.930) / 90°（解算） |
 | master_bedroom | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |

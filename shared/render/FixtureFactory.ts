@@ -408,30 +408,30 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
 
   {
-    // 2026-12-12 业主裁定：梳妆台组主桌改成 1200W×400D×750H 四腿独立桌，房间相对摆位在主卧南带、
-    // rotation 180（正面/座位侧朝北、背靠帘线一侧）。局部 x 为 1.20m 长边、局部 z 为 0.40m 深度，
-    // 局部 +z 为正面（座位侧），rotation 180 后局部 +z 转朝北（世界 -z）；
-    // 四条腿独立落地，不再依赖斗柜托台面（旧 0.90×0.45 贴西窗桌模型不复用、不拉伸）；
-    // 台面 LED 圆镜 Ø0.45 在局部 -z 侧（rotation 180 后位于南侧，背靠帘线），镜面用 cylinder 薄片；
-    // 镜后一片略大的自发光圆盘作 LED 灯环（led-halo，正面看是一圈 12mm 亮边），镜座从台面升到镜底
-    // 托住镜片。2026-12-12 验收修正：首版镜底 y=0.83、镜座顶只有 0.7775，镜子悬空 5cm；灯环当时只写在
-    // 注释里没有零件。桌腿圆柱半径 0.055，腿心收到 ±0.545 / ±0.145——首版 ±0.55 / ±0.15 让腿外沿
-    // 超出声明 1.20×0.40 各 5mm，模型包围盒与声明尺寸对不上。
-    // 收纳凳（dressing_stool）独立物件锚桌下，斗柜（master_dressing_cabinet_600）独立物件靠东墙。
+    // 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：主桌 1200W×400D×750H，
+    // 墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、局部 −z 背朝东墙、局部 +x 端朝南）。
+    // 局部 x 为 1.20m 长边、局部 z 为 0.40m 深度；台面保留全长 1.20×0.40（y 0.705–0.750）。
+    // 北端（局部 x=−0.545）两根腿删除——北半由三斗柜（master_dressing_cabinet_600）站在台面下承托；
+    // 只留南端两根腿（局部 x=+0.545，z=±0.145，半径 0.055），薄抽屉屉斗只在南半（局部 x=+0.30）。
+    // 台面 LED 圆镜 Ø0.45 + 灯环 + 镜座整体平移到局部 x=+0.30（圆心对着座位）：rotation 270 后
+    // 局部 −z 转朝东墙，镜面用 cylinder 薄片；灯环紧贴镜片背面，镜座从台面升到镜底托住镜片。
+    // 镜底 y=0.83 嵌入座顶 5mm 不悬空；圆镜与灯环 48 段（默认 12 段实拍是一眼可见的十二边形）。
+    // 模型包围盒仍 min[−0.6,0,−0.2] / max[0.6,1.292,0.2] / size[1.2,1.292,0.4]，与声明尺寸逐毫米相等。
+    // 沿革：12-11 南带朝北、12-12 首落盘南带朝南（rotation 180）均作废，本轮改靠东墙坐东朝西。
+    // 收纳凳（dressing_stool）独立物件锚桌下开放端，斗柜（master_dressing_cabinet_600）独立物件站
+    // 台面下北半承托台面（config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免）。
     type: 'master_dressing_table',
     parts: [
       { shape: 'box', size: [1.20, 0.045, 0.40], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [-0.545, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-west-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-east-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [-0.545, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-west-front', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-east-front', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.10, 0.09, 0.34], position: [0, 0.65, 0.015], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.56, 0.09, 0.34], position: [0.30, 0.65, 0.015], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
       // LED 灯环：Ø0.474、厚 14mm，紧贴镜片背面（镜片 z[-0.141,-0.119]，灯环 z[-0.155,-0.141]），在桌深 ±0.20 之内。
       // 圆镜与灯环用 48 段（默认 12 段在实拍里是一眼可见的十二边形）。
-      { shape: 'cylinder', size: [0.237, 0.014, 0.237], position: [0, 1.055, -0.148], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#fff4e2', emissive: '#ffe6c4', emissiveIntensity: 1.4, roughness: 0.6, part: 'led-halo', materialRole: 'lighting_fixture' },
-      { shape: 'cylinder', size: [0.225, 0.022, 0.225], position: [0, 1.055, -0.13], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'led-round-mirror', materialRole: 'mirror' },
+      { shape: 'cylinder', size: [0.237, 0.014, 0.237], position: [0.30, 1.055, -0.148], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#fff4e2', emissive: '#ffe6c4', emissiveIntensity: 1.4, roughness: 0.6, part: 'led-halo', materialRole: 'lighting_fixture' },
+      { shape: 'cylinder', size: [0.225, 0.022, 0.225], position: [0.30, 1.055, -0.13], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'led-round-mirror', materialRole: 'mirror' },
       // 镜座：台面 0.75 升到 0.835，镜底 0.83 嵌入座顶 5mm，不悬空。
-      { shape: 'box', size: [0.18, 0.085, 0.10], position: [0, 0.7925, -0.13], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.18, 0.085, 0.10], position: [0.30, 0.7925, -0.13], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
     ],
   },
   {

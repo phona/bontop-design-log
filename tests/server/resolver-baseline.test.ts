@@ -620,7 +620,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：91 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 27 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：91 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 28 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -724,7 +724,9 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆 balcony.basin（vanity，vanity_layout 宽深）墙锚 w_balc_south 北脸，挂墙家具 26→27。
     // 2026-12-11：mb.dressing_table 由墙锚改房间相对摆位，墙锚家具 27→26。
     // 2026-12-12：新增三斗柜 mb.dressing_cabinet 当南床头柜（墙锚 w_mb_east 西脸、along 3.45），挂墙家具 26→27。
-    assert.equal(wallFurniture, 27, '挂墙家具数量变化：2026-12-12 新增 mb.dressing_cabinet 墙锚，26→27；新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-12 业主裁定梳妆台坐东朝西：mb.dressing_table 由房间相对摆位改回墙锚 w_mb_east 西脸（along 3.40），
+    // 挂墙家具 27→28；两件均走数据驱动的 referenceWallFurniture 独立复算（非字面量断言）。
+    assert.equal(wallFurniture, 28, '挂墙家具数量变化：2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

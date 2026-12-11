@@ -194,13 +194,13 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 0.972   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：w_mb_east 起点由 z 5.455 北移到 5.23，沿位照抄会让本点北漂 0.225m、脱离北床头柜轴线；北柜轴 = mb.bed_180 z 7.40 加 offset −1.155 = 6.245（床未动、轴未动），故沿位改 0.972 保持世界 z 6.202 不变，与 switch_master_bed_north 仍围绕柜轴 6.245 居中
+  along: 0.622   # 2026-12-12 随床北移：床 z 7.40→7.05、北柜轴 6.245→5.895，本点沿位 0.972→0.622（世界 z 6.202→5.852），h=0.75 不变，围绕新北柜轴 5.895。历史：2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：w_mb_east 起点由 z 5.455 北移到 5.23，沿位照抄会让本点北漂 0.225m、脱离北床头柜轴线；北柜轴 = mb.bed_180 z 7.40 加 offset −1.155 = 6.245（床未动、轴未动），故沿位改 0.972 保持世界 z 6.202 不变，与 switch_master_bed_north 仍围绕柜轴 6.245 居中
   face_offset: -0.06
   type: socket
   height: 0.75
   count: 2
   appearance: { style: warm_white_matte_modular, module: five_hole_replaceable_usb_c, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_north_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "方案A 北侧床头插座：DEC-2026-09-08-R1 z=6.245→6.202，与 switch_master_bed_north（z=6.288）组成暖白哑光一体双联框，围绕 master_bedside_cabinet_350_north 轴线 6.245 居中（镜像南侧方案A）；五孔＋可换USB-C；实际SKU/底盒深度、东墙暗管/可开槽性仍 site_pending"
+  note: "方案A 北侧床头插座：DEC-2026-09-08-R1 z=6.245→6.202，与 switch_master_bed_north（z=6.288）组成暖白哑光一体双联框，围绕 master_bedside_cabinet_350_north 轴线 6.245 居中（镜像南侧方案A）；五孔＋可换USB-C；实际SKU/底盒深度、东墙暗管/可开槽性仍 site_pending。2026-12-12 随床北移：沿位 0.972→0.622、解算 z 6.202→5.852、h=0.75 不变，与 switch_master_bed_north（z=5.938）围绕新北柜轴 z=5.895 居中"
 
 - id: switch_master_bed_north
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1（三控成员，接线序 site_pending）
@@ -208,13 +208,13 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 1.058   # 2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：随 sock_master_bed_l 同批重算；沿位 0.833→1.058 保持世界 z 6.288 不变，双联框两模块仍跨柜轴 6.245 对称、中心距 0.086
+  along: 0.708   # 2026-12-12 随床北移：北柜轴 6.245→5.895，本点沿位 1.058→0.708（世界 z 6.288→5.938），h=0.75 不变，围绕新柜轴。历史：2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）：随 sock_master_bed_l 同批重算；沿位 0.833→1.058 保持世界 z 6.288 不变，双联框两模块仍跨柜轴 6.245 对称、中心距 0.086
   face_offset: -0.06
   type: switch_2way
   height: 0.75
   appearance: { style: warm_white_matte_modular, module: two_way_rocker, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_north_double, role: south, center_spacing: 0.086, union_width: 0.172 } }
   neutral: true
-  note: "DEC-2026-09-08-R1 北侧床头吸顶灯控制：z=6.288、h=0.75，与 sock_master_bed_l（z=6.202）组双联围绕北柜轴 6.245 居中；与 switch_master_bed_l（南床头）/switch_master_door（门口）构成三控（control_master_bed_door，switch_multiway，中途开关按接线序定，site_pending）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）"
+  note: "DEC-2026-09-08-R1 北侧床头吸顶灯控制：z=6.288、h=0.75，与 sock_master_bed_l（z=6.202）组双联围绕北柜轴 6.245 居中；与 switch_master_bed_l（南床头）/switch_master_door（门口）构成三控（control_master_bed_door，switch_multiway，中途开关按接线序定，site_pending）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。2026-12-12 随床北移：沿位 1.058→0.708、解算 z 6.288→5.938、h=0.75 不变，与 sock_master_bed_l（z=5.852）围绕新北柜轴 z=5.895 居中"
 
 - id: sock_master_bed_r
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-02-001（解除梳妆专用改通用备用，坐标不变）
@@ -235,13 +235,13 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 3.493   # 2026-12-12 业主裁定三斗柜当南床头柜（中心 z=8.68），本点随之南移：沿位 3.368→3.493、解算 z 8.598→8.723；h=0.90 不变。首落盘（616699ca）随柜轴 8.62 取 3.433，验收把柜子南移 0.06m 后跟随。历史：2026-11-30 阶段 2 重标沿位 3.143→3.368 保持 z 8.598——随原南床头柜轴 8.555 作废
+  along: 3.143   # 2026-12-12 随梳妆台靠东墙、床北移：三斗柜轴 8.68→8.33，本点沿位 3.493→3.143（解算 z 8.723→8.373）；h=0.90 不变。历史：2026-12-12 首落盘沿位 3.368→3.493（三斗柜中心 z=8.68、南移 0.06m 后跟随）；首落盘 616699ca 随柜轴 8.62 取 3.433；2026-11-30 阶段 2 重标沿位 3.143→3.368 保持 z 8.598——随原南床头柜轴 8.555 作废
   face_offset: -0.06
   type: switch_2way
   height: 0.9
   appearance: { style: warm_white_matte_modular, module: two_way_rocker, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_south_double, role: south, center_spacing: 0.086, union_width: 0.172 } }
   neutral: true
-  note: "方案A 南侧床头吸顶灯双控：历史 z=8.598、h=0.9；与 sock_master_bed_r_head 组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm；DEC-2026-10-12-R1 业主删主卧两盏明装床头壁灯改小米床头灯插电，原「阅读壁灯使用灯具自带按键」随壁灯一并作废，床头阅读/起夜由床头灯承担；施工条件仍 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。**2026-12-10 床边对称性核查**：2026-12-05 走地整改把同组双联里的插座抬到 0.9（躲南飘窗台面 750：z≥8.43 齐平被挡），开关漏抬、与本点同压台面投影；本点 0.75→0.9 与插座齐平，面板组高度一致。**2026-12-12 业主裁定三斗柜当南床头柜**：本点沿位 3.368→3.493、解算 z 8.598→8.723、h=0.90 不变，与 sock_master_bed_r_head（z=8.637）围绕三斗柜轴 z=8.68 居中（业主 2026-12-12 裁定三斗柜当南床头柜；首落盘 616699ca 曾随柜轴 8.62 取 3.433/z 8.663，验收把柜子南移 0.06m 后跟随）；旧「围绕床头柜轴线 z=8.555 居中」随原南床头柜退场作废，保留供追溯。"
+  note: "方案A 南侧床头吸顶灯双控：历史 z=8.598、h=0.9；与 sock_master_bed_r_head 组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm；DEC-2026-10-12-R1 业主删主卧两盏明装床头壁灯改小米床头灯插电，原「阅读壁灯使用灯具自带按键」随壁灯一并作废，床头阅读/起夜由床头灯承担；施工条件仍 site_pending；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。**2026-12-10 床边对称性核查**：2026-12-05 走地整改把同组双联里的插座抬到 0.9（躲南飘窗台面 750：z≥8.43 齐平被挡），开关漏抬、与本点同压台面投影；本点 0.75→0.9 与插座齐平，面板组高度一致。**2026-12-12 业主裁定三斗柜当南床头柜**：本点沿位 3.368→3.493、解算 z 8.598→8.723、h=0.90 不变，与 sock_master_bed_r_head（z=8.637）围绕三斗柜轴 z=8.68 居中（业主 2026-12-12 裁定三斗柜当南床头柜；首落盘 616699ca 曾随柜轴 8.62 取 3.433/z 8.663，验收把柜子南移 0.06m 后跟随）；旧「围绕床头柜轴线 z=8.555 居中」随原南床头柜退场作废，保留供追溯。2026-12-12 随梳妆台靠东墙/床北移：三斗柜轴 8.68→8.33，本点沿位 3.493→3.143、解算 z 8.723→8.373、h=0.90 不变，与 sock_master_bed_r_head（z=8.287）围绕新柜轴 z=8.33 居中。"
 
 - id: switch_master_door
   # S1-B 状态申报（issue #98）：依据 2026-09-02 随床北移改挂 w_strip_east 墙垛（resolver 口径）
@@ -279,13 +279,13 @@
   room: master_bedroom
   wall: w_mb_east
   wall_side: west
-  along: 3.407   # 2026-12-12 业主裁定三斗柜当南床头柜（中心 z=8.68），本点随之南移：沿位 3.282→3.407、解算 z 8.512→8.637；h=0.90 不变。首落盘（616699ca）随柜轴 8.62 取 3.347，验收把柜子南移 0.06m 后跟随。历史：2026-11-30 阶段 2 几何重标（B1，复核意见 #7 修正）沿位 3.057→3.282 保持世界 z 8.512、围绕旧柜轴 8.555 居中——该轴随三斗柜替代作废
+  along: 3.057   # 2026-12-12 随梳妆台靠东墙、床北移：三斗柜轴 8.68→8.33，本点沿位 3.407→3.057（解算 z 8.637→8.287）；h=0.90 不变。历史：2026-12-12 首落盘沿位 3.282→3.407（三斗柜中心 z=8.68）；首落盘 616699ca 随柜轴 8.62 取 3.347；2026-11-30 阶段 2 重标（B1，复核意见 #7 修正）沿位 3.057→3.282 保持世界 z 8.512、围绕旧柜轴 8.555 居中——该轴随三斗柜替代作废
   face_offset: -0.06
   type: socket
   height: 0.9
   count: 2
   appearance: { style: warm_white_matte_modular, module: five_hole_replaceable_usb_c, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_bed_south_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "方案A 南侧床头插座：历史 z=8.512、h=0.75；与 switch_master_bed_l 组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15（现行 h=0.90）。**2026-12-12 业主裁定三斗柜当南床头柜**：本点沿位 3.282→3.407、解算 z 8.512→8.637、h=0.90 不变，与 switch_master_bed_l（z=8.723）围绕三斗柜轴 z=8.68 居中（业主 2026-12-12 裁定三斗柜当南床头柜；首落盘 616699ca 曾随柜轴 8.62 取 3.347/z 8.577，验收把柜子南移 0.06m 后跟随）；旧「围绕床头柜轴线 z=8.555 居中」随原南床头柜退场作废，保留供追溯。"
+  note: "方案A 南侧床头插座：历史 z=8.512、h=0.75；与 switch_master_bed_l 组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，五孔＋可换USB-C；施工条件仍 site_pending；回路归属 ordinary_power_master，方案A 南床头插座（五孔+USB-C）（topology 回路）；；本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15（现行 h=0.90）。**2026-12-12 业主裁定三斗柜当南床头柜**：本点沿位 3.282→3.407、解算 z 8.512→8.637、h=0.90 不变，与 switch_master_bed_l（z=8.723）围绕三斗柜轴 z=8.68 居中（业主 2026-12-12 裁定三斗柜当南床头柜；首落盘 616699ca 曾随柜轴 8.62 取 3.347/z 8.577，验收把柜子南移 0.06m 后跟随）；旧「围绕床头柜轴线 z=8.555 居中」随原南床头柜退场作废，保留供追溯。2026-12-12 随梳妆台靠东墙/床北移：三斗柜轴 8.68→8.33，本点沿位 3.407→3.057、解算 z 8.637→8.287、h=0.90 不变，与 switch_master_bed_l（z=8.373）围绕新柜轴 z=8.33 居中。"
   status: pending
 
   blocker:
