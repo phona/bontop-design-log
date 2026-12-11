@@ -1059,9 +1059,11 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-11 业主裁定：网口面板改与开关/插座同族白色面板（原蓝色 #4488ff 是全屋唯一的蓝面板，
+    // 与暖白面板节奏不一致）；尺寸/位置不变，只换面材色，不改 0.08×0.08 golden AABB。
     type: 'network',
     parts: [
-      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#4488ff', roughness: 0.6 },
+      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#f7f8f8', roughness: 0.38, part: 'network-faceplate', materialRole: 'faceplate' },
     ],
   },
   {
@@ -1343,6 +1345,13 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.012, 2.28, 0.012], position: [0.2825, 1.20, 0.297], color: '#b9b4aa', roughness: 0.6, part: 'door-seam-right', materialRole: 'door_seam' },
       { shape: 'box', size: [1.62, 0.025, 0.47], position: [0, 1.05, 0], color: '#dcd8ce', roughness: 0.55, part: 'interior-shelf', materialRole: 'shelf' },
       { shape: 'cylinder', size: [0.016, 1.60, 0.016], position: [0, 1.85, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' },
+      // 2026-12-11 业主裁定：书墙柜门加竖向长条拉手（渲染不建五金细节，立面节奏靠这四根竖条）——
+      // 三门柜沿两道门缝（x=±0.2825）两侧各一根 0.30m 竖条，哑光深灰；z=0.2935 使外缘 0.3025
+      // 不超过门缝件外缘 0.303，golden AABB 不变。
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-outer', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-outer', materialRole: 'hardware' },
     ],
   },
   {

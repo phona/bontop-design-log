@@ -55,6 +55,16 @@ const ADJUDICATED: Record<string, string> = {
     '业主 2026-12-07 在四个候选图里凭观感选定 (2.90,6.85)（原话「感觉丙更好」），2026-12-09 复核后'
     + '记明「位于下述活动区中部附近，不是任何形心公式的解算结果」（config/electrical.yaml light_master_dome note）：'
     + '位置由业主选定，不按「压床」缺陷处理。',
+  // 2026-12-11 业主裁定：两盏次卧吸顶灯按现行平顶区重算到中心后仍压床，业主接受（跟主卧一致）。
+  // 位置不再是手填而是解算值（见 config/electrical.yaml 各 note）；仍压床是有意接受的现状，不是缺陷。
+  light_child_dome:
+    '业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」：位置按现行平顶区（扣北飘窗投影'
+    + '与南墙边吊）用解算器重算到 (4.288,2.2763)，仍落 bnw.bed_150 AABB 内，按既有裁定放行、'
+    + '不做侧吸/壁灯（config/electrical.yaml light_child_dome note；open-items OI-101 现状已同步）。',
+  light_study_dome:
+    '业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」：位置按现行平顶区（扣北墙边吊'
+    + '与南飘窗投影）用解算器重算到 (14.9605,6.1615)，仍落 bese.bed_150 AABB 内，按既有裁定放行、'
+    + '不做侧吸/壁灯（config/electrical.yaml light_study_dome note；open-items OI-101 现状已同步）。',
 };
 
 interface Finding {

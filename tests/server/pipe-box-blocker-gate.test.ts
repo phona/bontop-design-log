@@ -241,7 +241,8 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 两者叠加，合并后按 docs:generate-pending-view 实算 152。
     // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n（带 blocker），151→152。
     // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房两处薄窗帘盒补对象级 blocker，152→154
-    assert.equal(total, 154, `待决条目总数：${total}（2026-12-11 书房/客房薄窗帘盒各 +1）`);
+    // 2026-12-11 批二：新增儿童房书桌明装射灯 light_child_desk_soffit（带 blocker），154→155
+    assert.equal(total, 155, `待决条目总数：${total}（2026-12-11 书房/客房薄窗帘盒各 +1、书桌射灯 +1）`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

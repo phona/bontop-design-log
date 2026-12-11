@@ -688,7 +688,8 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-10 床边对称性核查：客房北床头灯控新增路线贴剪力墙 1.32m，shear_wall_parallel_route +1，253→254。
   // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨、两处深盒改薄盒，两条窗帘电源末段下引点随点位落到薄盒下方，
   // ceiling_clearance_unverified 54→52（survey 桶 92→90），总 warning 254→252；errors 18 不变（error 集合逐条 diff 一致）。
-  assert.equal(result.counts.warnings, 252, 'verify:mep warnings 应为 252（2026-12-11 书房/客房薄窗帘盒各带走 1 处低于完成面 hit，254→252；逐桶见 review-manifest）');
+  // 2026-12-11 批二：儿童房灯位重算 +1 声名穿越(bay_sill_crossing_declared) +2 近似包络重叠(route_overlap warning)，252→254；errors 18 不变
+  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（2026-12-11 批二儿童房灯位重算，252→254；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });

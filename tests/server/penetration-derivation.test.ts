@@ -163,7 +163,7 @@ const DERIVED_113: Array<[string, string, number, number]> = [
   ["strong-light-entry-base","w_part_b",11.9355,4.215],
   ["strong-light-master","w_strip_east",4.2654,4.6],
   ["strong-light-parent","w_st_north",5.5,5.51],
-  ["strong-light-child","w_nw_south",4.1,4.0525],
+  ["strong-light-child","w_nw_south",4.288,4.0525], // 2026-12-11 批二：light_child_dome 重算到平顶区中心 x=4.288，穿点随之派生
   ["strong-light-study","w_part_a",9.423,4.6],
   ["strong-light-kitchen","w_kit_south",8.6005,1.4475],
   ["strong-ded-washer-dryer","w_gbath_east",7.4005,1.55],
@@ -754,7 +754,8 @@ test('穿墙计数契约：147 条声明 / 77 个孔位（手写 at 或派生点
   // B 版中间态 z1.965 已作废，不作为最终沿革基线。
   // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88（按墙+x+z 键实算）。
   // 2026-12-09 合入客卫分支后实算：声明 152、孔位 89（上面客卫冷水孔 +1 与筒灯评审 −7 条声明互不影响）。
-  assert.equal(holes.size, 77, '孔位数变了（2026-12-10 合并热水器候选线 76→77，export-penetration-pins 实算）：同步施工指导文档清点句与 facts 契约'); // 远端 76 孔 + B1 flue/gas 候选线 1 孔
+  // 2026-12-11 批二：light_child_dome x 4.10→4.288，strong-light-child@w_nw_south 派生穿点从与既有孔共用变为独立孔 w_nw_south@4.288,4.0525，孔位 77→78
+  assert.equal(holes.size, 78, '孔位数变了（2026-12-11 批二儿童房灯位重算 77→78，export-penetration-pins 实算）：同步施工指导文档清点句与 facts 契约'); // 远端 77 孔 + 儿童房灯位新孔 1 孔
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

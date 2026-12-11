@@ -243,7 +243,8 @@ links:
     # downlight 4 + night_light 3）。2026-12-09 业主裁定 night_guest_door / night_corridor 改普通插座，移出灯具 scope；以后新增灯具不再自动进 scope，须显式加 id。
     # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope。
     # 2026-12-07 全屋筒灯评审：灯具清单随点位增删同步。
-    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, light_mbath_door_corridor, night_guest_bed_side, night_guest_head, night_living_north]}}]
+    # 2026-12-11：新增儿童房书桌明装射灯 light_child_desk_soffit（北飘窗底板、h=2.156、3000K），显式加入灯具 scope（新增灯具不自动进 scope）。
+    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, light_mbath_door_corridor, night_guest_bed_side, night_guest_head, night_living_north, light_child_desk_soffit]}}]
   - id: MODEL-PKG-125
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-125}

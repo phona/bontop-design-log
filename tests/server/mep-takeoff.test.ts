@@ -1422,8 +1422,9 @@ test('双控附加控制线按控制声明算行程：生产值 29.064315m（202
   // 最小 Steiner 子树实算 26.156865→25.474365m（取本夹具 takeoff 现算值重钉）。
   // 算量口径是已画强电路由图上的最小 Steiner 子树，不是各路由长度直接求和；
   // 本断言钉当前生产快照，图算法与连通性缺口由相邻用例覆盖。
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 29.064315) < 1e-6,
-    `双控附加应为 29.064315m，实际 ${takeoff.wire.dualControlExtraM}`);
+  // 2026-12-11 批二：switch_child_bed 沿位 1.384→1.036 与 sock_child_bed 组 86mm 双联（原 434mm 错记），双控附加线实算 29.064315→29.01759m
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 29.01759) < 1e-6,
+    `双控附加应为 29.01759m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

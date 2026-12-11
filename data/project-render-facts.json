@@ -240,21 +240,34 @@
       "room": "bedroom_nw",
       "type": "dome",
       "position": {
-        "x": 4.1,
+        "x": 4.288,
         "y": 2.905,
-        "z": 2.7
+        "z": 2.2763
       },
       "temperatureK": 3000,
       "enabled": true
+    },
+    {
+      "id": "light_child_desk_soffit",
+      "room": "bedroom_nw",
+      "type": "downlight",
+      "position": {
+        "x": 3.5505,
+        "y": 2.156,
+        "z": 0.42
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": false
     },
     {
       "id": "light_study_dome",
       "room": "bedroom_se",
       "type": "dome",
       "position": {
-        "x": 14.9,
+        "x": 14.9605,
         "y": 2.885,
-        "z": 7.125
+        "z": 6.1615
       },
       "temperatureK": 3000,
       "enabled": true
@@ -3210,12 +3223,20 @@
       "effectiveByRoom": {
         "bedroom_nw": "open",
         "bedroom_se": "open",
+        "guest_bath": "open",
         "living_dining": "open",
         "master_bath": "open",
         "master_bedroom": "open",
         "study": "open"
       },
       "curtains": [
+        {
+          "id": "curtain_gbath_north",
+          "roomId": "guest_bath",
+          "kind": "blinds",
+          "state": "open",
+          "expectedVisibleNodes": []
+        },
         {
           "id": "curtain_living_south",
           "roomId": "living_dining",
@@ -3259,7 +3280,7 @@
           "expectedVisibleNodes": []
         }
       ],
-      "snapshotSha256": "d23f743498dd948cb00d8fcbf4222a7a0ccbd1b1c2ff0c01ceb0c5917de7d68c"
+      "snapshotSha256": "a3ea057c26a8c3aecb6904f8028b7f66ea3b684a121e897e9b280c0c9d226c89"
     }
   }
 }

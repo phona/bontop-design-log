@@ -62,7 +62,8 @@ function plumbingProbe(id: string, type: string, along = 1.30, height = 1.15) {
 }
 
 test('现状 122 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
-  assert.equal(electrical.length, 119, '2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，117→118；同日主卫门前过道补筒灯 light_mbath_door_corridor，118→119（合并树实算=119）；批 A：删中心地插 sock_living_center，118→117；2026-12-10 主卧薄窗帘盒两条灯带点位退场，120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123  assert.deepEqual(hits(electrical), []);
+  // 2026-12-11 批二：新增儿童房书桌明装射灯 light_child_desk_soffit，119→120
+  assert.equal(electrical.length, 120, '2026-12-11 批二新增书桌射灯 119→120；2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，117→118；同日主卫门前过道补筒灯 light_mbath_door_corridor，118→119（合并树实算=119）；批 A：删中心地插 sock_living_center，118→117；2026-12-10 主卧薄窗帘盒两条灯带点位退场，120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123  assert.deepEqual(hits(electrical), []);
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);

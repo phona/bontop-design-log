@@ -622,12 +622,12 @@ facts:
   # 2026-12-07 客卫花洒定稿：冷水口/东墙穿点 z2.15→2.16，脱离 strong-ded-washer-dryer 的 w_gbath_east@7.401,2.150 同孔，孔位 +1（B 版中间态 z1.965 不作为最终沿革基线）；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 154 条声明、79 个孔位；同日业主裁定入户花园用电点位全删，删两条供电路线共 6 条穿墙声明、孔位 −1，实算 148 条声明、76 个孔位；2026-12-09 强弱电走地第二批后实算 146 条声明、76 个孔位；2026-12-10 合并热水器拆改可视化（B1）flue/gas 两条候选线 +2 声明 +1 孔，合并树实算 148 条声明、77 个孔位；2026-12-10 主卧薄窗帘盒不装灯带、两条灯带供电路线退场，实算 147 条声明、孔位仍 77；2026-12-10 批 A：中心地插支线 −1、墙插支线 +1，实算 147 条声明、孔位仍 77。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 77 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **147 条声明、落在 78 个不同孔位**"
     unit: 条
     as_of: 2026-12-09
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*147 条声明、落在 77 个不同孔位\*\*'
+        extract: '合计 \*\*147 条声明、落在 78 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

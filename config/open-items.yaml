@@ -626,14 +626,19 @@ items:
     owner: 业主
     trigger: 业主选定书桌/开架位置（交房量房复尺前）
     current_state: >-
-      **现状（2026-12-11 全屋排查复核，仍存在）**：config/house.yaml `bedroom_nw` 的
-      `bnw.desk`（书桌，wall: w_nw_north / wall_side: south / along 0.775）与 `bnw.shelf`
-      （开架，wall: w_nw_north / wall_side: south / along 2.20）都挂在儿童房北墙 w_nw_north 上，
+      **现状（2026-12-11 全屋排查复核 → 同日业主裁定后更新）**：config/house.yaml `bedroom_nw`
+      的 `bnw.desk`（书桌，wall: w_nw_north / wall_side: south / along 0.775）与 `bnw.shelf`
+      （开架，wall: w_nw_north / wall_side: south / along 2.20）仍挂在儿童房北墙 w_nw_north 上，
       而该墙是 **suppress 掉的玻璃幕墙**（model-geometry.yaml w_nw_north.suppressed →
-      replacement north_recess_curtain；参照 g_north_nw 内脸 Z=1085）。书桌中心 (3.550,0.200)、
-      AABB x[2.950,4.150] z[-0.025,0.425]；开架中心 (4.9755,0.100)、AABB
-      x[4.5755,5.3755] z[-0.10,0.30]——两件都落在幕墙带内，不是有墙可挂的实体墙。
-      2026-12-03 业主澄清「南→北依次衣柜/床/书桌」时定的就是北墙窗下位。
+      replacement north_recess_curtain；参照 g_north_nw 内脸 Z=1085）。**2026-12-11 业主裁定**：
+      ①帘贴玻璃（curtain_nw_north z 1.05→0.08）后桌/架随帘退让——书桌 wall_clearance
+      0.015→0.19，新中心 (3.5505,0.375)、AABB x[2.9505,4.1505] z[0.150,0.600]（后沿 0.150≥0.15）；
+      开架加 cabinetHeight 1.10（2.0m 高开架改 1.1m 矮书架）、wall_clearance −0.06→0.05
+      （背板不再落进玻璃带），新中心 (4.9755,0.210)、AABB x[4.5755,5.3755] z[0.010,0.410]。
+      ②**两件仍锚在玻璃幕墙上、锚点关系未变**（墙/wall_side/along 一字未改）——位置问题由业主
+      本轮「随帘南移 + 改矮柜」处理，但「玻璃不能挂重物」的锚固方式问题尚未定：书桌/矮架是
+      四腿/落地自立还是另挂实体墙，待业主交底确认；门禁用 object_ids 仍按 warning 登记，
+      不升级 error。原 AABB（桌 z[-0.025,0.425]、架 z[-0.10,0.30]）作废，保留供追溯。
     needs: '`{业主选定的书桌/开架落位, 是否接受改挂实体墙或改为落地自立式}`'
     reversal: >-
       owner=业主；触发=业主选定位置。选定后按新位置改 config/house.yaml 的 wall/wall_side/along
@@ -645,17 +650,21 @@ items:
     # 判定「这件家具挂玻璃幕墙」已登记待决（warning）还是新缺陷（error）。
     object_ids: [bnw.desk, bnw.shelf]
   - id: OI-101
-    subject: 儿童房与客房两间次卧的吸顶灯压在床 AABB 内（待业主选位置）
+    subject: 儿童房与客房两间次卧的吸顶灯压在床 AABB 内（2026-12-11 业主裁定压床接受，位置已重算）
     owner: 业主
-    trigger: 业主选定两间次卧吸顶灯位置（交房量房复尺前）
+    trigger: 业主选定两间次卧吸顶灯位置（2026-12-11 已裁定：压床可接受、位置按平顶区中心重算；如日后改主意再做侧吸/壁灯）
     current_state: >-
-      **现状（2026-12-11 全屋排查复核，仍存在）**：config/electrical.yaml `light_child_dome`
-      绝对位 (4.1,2.7)、`light_study_dome` 绝对位 (14.9,7.125)——按仓内解算器
-      buildPlacementIndexes/resolveFurniturePlacements 的床 AABB，儿童房 bnw.bed_150
+      **现状（2026-12-11 全屋排查复核 → 同日业主裁定后更新）**：**业主 2026-12-11 裁定
+      「两盏次卧吸顶灯压床可接受，跟主卧一致」**——位置按现行平顶区（扣上飘窗投影与边吊）
+      用仓内解算器重算到中心：`light_child_dome` (4.1,2.7)→(4.288,2.2763)（房间 box x[2.7755,
+      5.8005]，扣北飘窗 z≤1.00 与南边吊 z≥3.5525，取平顶带中心）、`light_study_dome`
+      (14.9,7.125)→(14.9605,6.1615)（房间 box x[13.4704,16.4505]，扣北边吊 z≤4.807
+      与南飘窗 z≥7.516，取平顶带中心）。按仓内解算器床 AABB，儿童房 bnw.bed_150
       AABB x[2.9005,4.9005] z[1.40,2.90]、客房 bese.bed_150 AABB x[14.33,16.33] z[5.92,7.42]
-      ——两盏灯的平面点都落在各自床的 AABB 之内（灯在床正上方）。灯高分别为 2.905/2.885
-      （房间板底），不压层高，但站在床上时正对顶灯。
-    needs: '`{业主选定的两盏吸顶灯落位, 是否改吸顶为侧吸/壁灯}`'
+      ——**两盏新中心仍落在各自床 AABB 内**（灯在床正上方），但这是业主明确接受的现状，
+      不做侧吸/壁灯；verify:glass-anchor 已按既有裁定放行（ADJUDICATED 表）。灯高分别
+      2.905/2.885（房间板底）不变，不压层高。原手填位 (4.1,2.7)/(14.9,7.125) 作废，保留供追溯。
+    needs: '`{已裁定：压床接受、位置=平顶区解算中心；仅当业主改主意时才需{是否改吸顶为侧吸/壁灯}}`'
     reversal: >-
       owner=业主；触发=业主选定位置。选定后改 config/electrical.yaml 的 x/z（并同步
       config/electrical-topology.yaml 回路归属与 config/mep-hvac-coordination.yaml

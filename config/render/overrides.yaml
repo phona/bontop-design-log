@@ -116,6 +116,11 @@
 # 2026-12-05 退役：light_kitchen_panel 的 override 随点位删除（厨房无主灯，迭代 kitchen-no-main-light）。
 # 替代的 5 盏厨房灯具 override 见下：2 块扣板灯嵌吊顶、3 盏射灯明装底板；
 # anchorY = electrical.height（吊顶 2.50 / 上飘窗底面 2.201），offset 0。
+- id: light_child_desk_soffit
+  anchorY_offset: 0
+  basis: "儿童房书桌明装射灯：贴 bedroom_nw_north_bay 底板安装（底板/电气 height=2.156），发光面在底板之下，不开原顶"
+  reason: "2026-12-11 业主裁定新增，照厨房 light_kitchen_soffit_* 做法：明装可调角射灯，挂在北飘窗底板、正对书桌（x=3.5505、z=0.42，仓内解算），3000K；offset 0 使渲染挂点与电气完成面同源。"
+  applies_to: [web, blender]
 - id: light_kitchen_soffit_1
   anchorY_offset: 0
   basis: "厨房任务层明装射灯 1/3：贴 kitchen_north_bay 底板安装，发光面在底面 2.201 之下，不再嵌入底板"
