@@ -172,12 +172,12 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 222);
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.025539) < 0.01); // 2026-12-10 主卧 L 形灯盒两区退场、改两条薄窗帘盒（丁方案）：4.4238→4.0255（机器实算）
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 18.3055) < 1e-9); // 2026-12-10 薄盒两直段长边 3.31+4.8104 替旧 L 形：17.6951→18.3055（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 3.3082549999999973) < 0.01); // 2026-12-10 主卧 L 形灯盒两区退场、改两条薄窗帘盒（丁方案）：4.4238→4.0255；2026-12-11 书房/客房南飘窗降轨、两处深盒改薄盒（底 2.063/2.050、平面缩为 0.16m 宽带）：4.0255→3.3083（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.213) < 1e-9); // 2026-12-10 薄盒两直段长边 3.31+4.8104 替旧 L 形：17.6951→18.3055；2026-12-11 书房/客房两处深盒改薄盒：18.3055→17.213（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.081944291323566) < 0.01) // 2026-12-10 薄窗帘盒替 L 形灯盒：60.3358→59.9376（机器实算）；同日修西边吊与窗帘盒断口：59.9376→60.0819（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 119.49234445712665) < 0.05); // 2026-12-10 薄盒替 L 形：120.0371→119.1240（机器实算）；同日修西边吊与窗帘盒断口：119.1240→119.4923（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 59.36466029132356) < 0.01) // 2026-12-10 薄窗帘盒替 L 形灯盒：60.3358→59.9376（机器实算）；同日修西边吊与窗帘盒断口：59.9376→60.0819；2026-12-11 书房/客房两处深盒改薄盒：60.0819→59.3647（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 117.86780045712665) < 0.05); // 2026-12-10 薄盒替 L 形：120.0371→119.1240（机器实算）；同日修西边吊与窗帘盒断口：119.1240→119.4923；2026-12-11 书房/客房两处深盒改薄盒：119.4923→117.8678（机器实算）
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
@@ -188,7 +188,7 @@ test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () 
     assert.equal(zone.trade, 'curtain_box');
     assert.equal(zone.tradeDeclared, true, `${id} 的 trade 必须显式声明，不能靠 id 猜`);
     assert.equal(zone.type, 'drop');
-    assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.32 : id.startsWith('curtain_box_master_bay') ? 0.10 : 0.15)) < 1e-9); // 2026-12-10 主卧薄盒厚 0.10；客厅 0.32、其他卧室 0.15 不变
+    assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.32 : 0.10)) < 1e-9); // 2026-12-10 主卧薄盒厚 0.10（客厅 0.32 不变）；2026-12-11 书房/客房两处深盒（0.15）同改薄盒 0.10
   }
   // 2026-12-09 起 drying_rack_living 已删，drying_rack 计价类无对象；直接改 id 取值为断言会炸，故按缺席断言
   assert.equal(byId.get('drying_rack_living'), undefined);

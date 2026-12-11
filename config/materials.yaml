@@ -133,7 +133,7 @@ materials:
     pros: ["长条比例像木地板", "错缝去方格感", "逐板明暗抖动+砖缝，渲染有真实拼板感", "工费/损耗与直铺同级，远低于人字拼"]
     cons: ["程序化纹理（非真扫描），型号/釉面待门店四问终审"]
     price_source: "暂按 800 木纹砖同档估算（65/片≈102元/㎡），门店报价后终核（DEC-2026-08-21-040）"
-    notes: "渲染改程序化 wood_plank 600×1200 工字错缝（2026-08-22：原 oak_veneer_02 PBR 为无缝平铺木皮，渲染成一片黄、无砖缝，弃用）；DEC-040 推翻 DEC-024 人字拼后定为全屋默认。**2026-10-12 业主改定 KT 200×1200 为当前选型基准**（见 floor_tile_kt_200x1200_01.baseline_note），本条自该日起不再是选型基准，仅保留为：(a) DEC-040 历史与渲染追溯；(b) 预算超支时回退大砖的备选。条目本身与其 appearance 不变，data/current-scheme.json 的 floor.default 已切走。价格三数不一致问题见 price_status。"
+    notes: "渲染改程序化 wood_plank 600×1200 工字错缝（2026-08-22：原 oak_veneer_02 PBR 为无缝平铺木皮，渲染成一片黄、无砖缝，弃用）；DEC-040 推翻 DEC-024 人字拼后定为全屋默认。**2026-10-12 业主改定 KT 200×1200 为当前选型基准**（见 floor_tile_kt_200x1200_01.baseline_note），本条自该日起不再是选型基准，仅保留为：(a) DEC-040 历史与渲染追溯；(b) 预算超支时回退大砖的备选。条目本身与其 appearance 不变；**呈现态口径（2026-12-11 更正）：data/current-scheme.json 的 floor.default 当前仍指向本条 floor_pbr_tile_612**（房间覆盖另设 master_bath/guest_bath/balcony），即「已切走」的旧表述不成立——2026-10-12 起业主只把「选型基准」改成了 KT（200×1200，2026-12-06 再被实付的 KT 1000×600 取代，见 floor_tile_kt_1000x600_01），呈现态未随之改指。价格三数不一致问题见 price_status。"
     appearance: { type: "wood_plank", color: "#d8bd93", pattern: "straight", plank_mm: [600, 1200], finish: "soft", seed: 42, grout_mm: 2, grout_color: "#d2b78d", tone_var: 0.3, grain_var: 0.5, seam: 0.35, roughness: 0.4 }
 
   - id: "wall_tile_01"

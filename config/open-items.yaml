@@ -588,3 +588,67 @@ items:
       暂无载体：openings.yaml 无 mullion 条目、envelope schema 无 mullion 类型，原手账仅记「待量」。
       量房后新建；现有唯一落点提示是 openings.yaml 窗帘段注释「量房定竖梃后在 model-geometry 切分 w_west_mid」
     legacy_ref: 'pending-site-data #11'
+  # ── 2026-12-11 全屋美学评审（客房窗帘装不上）连带排查出的待业主裁定项 ──
+  # 三条都不是「已算错数」，而是**位置本身要人定**：AI 会话无权替业主选家具位置或灯具位置。
+  - id: OI-100
+    subject: 儿童房书桌与开架挂在北墙玻璃幕墙上（不可挂重物，待业主选位置）
+    owner: 业主
+    trigger: 业主选定书桌/开架位置（交房量房复尺前）
+    current_state: >-
+      **现状（2026-12-11 全屋排查复核，仍存在）**：config/house.yaml `bedroom_nw` 的
+      `bnw.desk`（书桌，wall: w_nw_north / wall_side: south / along 0.775）与 `bnw.shelf`
+      （开架，wall: w_nw_north / wall_side: south / along 2.20）都挂在儿童房北墙 w_nw_north 上，
+      而该墙是 **suppress 掉的玻璃幕墙**（model-geometry.yaml w_nw_north.suppressed →
+      replacement north_recess_curtain；参照 g_north_nw 内脸 Z=1085）。书桌中心 (3.550,0.200)、
+      AABB x[2.950,4.150] z[-0.025,0.425]；开架中心 (4.9755,0.100)、AABB
+      x[4.5755,5.3755] z[-0.10,0.30]——两件都落在幕墙带内，不是有墙可挂的实体墙。
+      2026-12-03 业主澄清「南→北依次衣柜/床/书桌」时定的就是北墙窗下位。
+    needs: '`{业主选定的书桌/开架落位, 是否接受改挂实体墙或改为落地自立式}`'
+    reversal: >-
+      owner=业主；触发=业主选定位置。选定后按新位置改 config/house.yaml 的 wall/wall_side/along
+      （或改 type 为落地件），并重跑 verify:furniture 与 verify:penetration；若改挂实体墙（如
+      w_nw_south 或 w_mbath_east），须复核儿童房通道与床 AABB 关系；若业主坚持留在幕墙段，
+      则按「不可挂重物」口径改为落地/自立式并在 note 登记。
+    carrier: config/house.yaml `bnw.desk` / `bnw.shelf`（bedroom_nw）；config/layout/model-geometry.yaml `w_nw_north`（suppressed → north_recess_curtain）
+  - id: OI-101
+    subject: 儿童房与客房两间次卧的吸顶灯压在床 AABB 内（待业主选位置）
+    owner: 业主
+    trigger: 业主选定两间次卧吸顶灯位置（交房量房复尺前）
+    current_state: >-
+      **现状（2026-12-11 全屋排查复核，仍存在）**：config/electrical.yaml `light_child_dome`
+      绝对位 (4.1,2.7)、`light_study_dome` 绝对位 (14.9,7.125)——按仓内解算器
+      buildPlacementIndexes/resolveFurniturePlacements 的床 AABB，儿童房 bnw.bed_150
+      AABB x[2.9005,4.9005] z[1.40,2.90]、客房 bese.bed_150 AABB x[14.33,16.33] z[5.92,7.42]
+      ——两盏灯的平面点都落在各自床的 AABB 之内（灯在床正上方）。灯高分别为 2.905/2.885
+      （房间板底），不压层高，但站在床上时正对顶灯。
+    needs: '`{业主选定的两盏吸顶灯落位, 是否改吸顶为侧吸/壁灯}`'
+    reversal: >-
+      owner=业主；触发=业主选定位置。选定后改 config/electrical.yaml 的 x/z（并同步
+      config/electrical-topology.yaml 回路归属与 config/mep-hvac-coordination.yaml
+      `strong-light-bedrooms-study` 等相关走线的落点），重跑 verify:electrical 与 verify:mep；
+      若改灯型（吸顶→壁灯/筒灯），须另立点位并复核回路成员关系。
+    carrier: config/electrical.yaml `light_child_dome` / `light_study_dome`；config/house.yaml `bnw.bed_150` / `bese.bed_150`
+  - id: OI-102
+    subject: 主卫防水百叶（curtain_mbath_corner）与主卫上飘窗盒实体重叠（待业主裁定）
+    owner: 业主
+    trigger: 业主裁定主卫百叶做法（主卫飘窗进深/顶板底复尺后）
+    current_state: >-
+      **现状（2026-12-11 全屋排查复核，仍存在）**：config/model/envelope/openings.yaml
+      `curtain_mbath_corner`（主卫西北角防水百叶，轨顶 2.8、帘布顶 2.75、弧心 (0.6905,0.3)、
+      两端 (0.4205,2.55)/(2.62,0.03)）与同房间两个上飘窗盒实体重叠：master_bath_west_lower_bay
+      （自墙线 x=0.1205 向室内挑 1.10m、竖向占 2.07~2.83、平面 x[0.1205,1.2205] z[0.30,2.55]）
+      与 master_bath_west_bay（自墙线 z=−0.27 向室内挑 1.10m、竖向占 2.07~2.83、平面
+      x[0.1205,2.7755] z[−0.27,0.83]）——百叶线段 x=0.4205（z 0.03~2.55）与 z=0.03（x 0.4205~2.62）
+      落在两盒平面范围内、竖向交叠 0.68m。此处**未按客房/书房/主卧的「降轨 + 薄盒」做法改**：
+      主卫铝扣板吊顶完成面 2.50m 已在两飘窗盒之上（重叠问题见 ceiling.yaml ceiling_kitchen
+      note 的「另轮处理」），把百叶降到 ≤2.04 会让百叶落到盒体之下、只遮玻璃根部矮墙
+      （0.47 高）一带，飘窗带本身失去遮挡，与卫生间隐私意图相反；且两飘窗盒的 depth 1.1/
+      sill 2.07/height 0.76 是 2026-08-21 旧参考图读数（非实测、该图 2026-12-06 已退役，
+      自家图标主卫矮墙高 470 与之矛盾），盒体尺寸本身待复尺回填。
+    needs: '`{主卫百叶最终做法（降到盒下/随盒改到盒前/取消）, 主卫两处飘窗进深与顶板底实测}`'
+    reversal: >-
+      owner=业主；触发=业主裁定百叶做法且主卫飘窗尺寸复尺。复尺后按实测重画两处 bay_sill，
+      再按业主裁定落百叶轨顶与遮挡范围；若实测证实盒体前缘贴近墙线（百叶线本就在盒体之外），
+      本项可关闭；若百叶必须保持在盒体带内，则按主卧口径做「盒顶板底之下 + 薄盒 + 降轨」
+      并同步 ceiling.yaml / openings.yaml / 电气电源点，返工面含主卫吊顶重叠一起处理。
+    carrier: config/model/envelope/openings.yaml `curtain_mbath_corner` / `master_bath_west_lower_bay` / `master_bath_west_bay`；config/model/envelope/ceiling.yaml `ceiling_master_bath`
