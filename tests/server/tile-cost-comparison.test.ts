@@ -138,22 +138,24 @@ describe('tile cost comparison', () => {
 
   it('models the selected wet-zone baseline from resolved rooms and catalog pricing separately', () => {
     const result = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, projectTakeoff, projectScheme);
+    // 2026-12-12 两卫通铺奶白 600×1200：主卫/客卫地面基线改 bath_tile_cream_600x1200（¥68/片，600×1200 一片 0.72㎡），
+    // 阳台仍 floor_tile_antislip_400；小花砖/防滑砖两卫不再使用（跳色交软装）。
     assert.deepEqual(result.wetBaseline.items.map(item => [item.roomId, item.materialId]), [
-      ['master_bath', 'floor_tile_antislip_400'],
+      ['master_bath', 'bath_tile_cream_600x1200'],
       ['balcony', 'floor_tile_antislip_400'],
-      ['guest_bath', 'floor_tile_deco_small'],
+      ['guest_bath', 'bath_tile_cream_600x1200'],
     ]);
-    // 2026-12-07 补充口径：客卫东墙洗漱带 0.440㎡，其余 4.081㎡ 为小花砖。
     assert.deepEqual(result.wetBaseline.items.map(item => item.netAreaSqm), [7.557, 2.564, 4.081]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [52, 18, 4.49]);
-    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [624, 216, 898]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.modeledQuantity), [12, 18, 6]);
+    assert.deepEqual(result.wetBaseline.items.map(item => item.materialCostYuan), [816, 216, 408]);
     assert.equal(result.wetBaseline.netAreaSqm, 14.202);
-    assert.equal(result.wetBaseline.materialCostYuan, 1738);
+    assert.equal(result.wetBaseline.materialCostYuan, 1440);
     assert.deepEqual(result.currentInternalFloorRegions.items.map(item => [item.regionId, item.materialId, item.netAreaSqm, item.modeledQuantity, item.materialCostYuan]), [
       ['guest_bath_open_vanity_floor', 'floor_pbr_tile_612', 0.440, 1, 75],
     ]);
     assert.equal(result.currentInternalFloorRegions.netAreaSqm, 0.440);
-    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18314, 19826.6]);
+    // 2026-12-12 两卫通铺：湿区基线材料 1738→1440（−298），两场景合计同步。
+    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18016, 19528.6]);
   });
 
   it('totals the KT floor scheme with only the unchanged balcony baseline, not superseded bathroom baseline', () => {
@@ -168,7 +170,7 @@ describe('tile cost comparison', () => {
     assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17800); // 16501+1008+216+75
     // The current bathroom baseline now contains the master bath + 4.081㎡ guest inner bath;
     // the 0.440㎡ east-wall wash band is listed separately and is not hidden in the small-flower area.
-    assert.equal(result.wetBaseline.materialCostYuan, 1738);
+    assert.equal(result.wetBaseline.materialCostYuan, 1440); // 2026-12-12 两卫通铺：1738→1440（主卫 816 + 阳台 216 + 客卫 408）
   });
 
   it('exposes the mason rate card and separate net-area labor scenarios without adding labor to budget pools', () => {

@@ -41,7 +41,7 @@ function placementBox(host: ResolvedFurnitureHost, minY = 0, maxY = 2): Obb {
   };
 }
 
-test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、外开朝西南', () => {
+test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、内开朝厨房(+x)', () => {
   assert.equal(wall.demolish, undefined, '宿主墙不得拆除');
   assert.equal(wall.thickness, 0.215);
   assert.equal(wall.x1, 7.4005);
@@ -53,7 +53,7 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、外�
   assert.equal(opening.width, 0.82);
   assert.equal(opening.height, 2);
   assert.equal(opening.room, 'kitchen');
-  assert.equal(opening.swing, 'outward');
+  assert.equal(opening.swing, 'inward'); // 2026-12-12 业主裁定 d_kit_balc 外开→内开（推翻 12-02 外开口径）
   assert.equal(opening.hinge, 'start');
   assert.ok(opening.height < wall.height, '门顶以上必须留过梁');
   const solidPieces = wallSolidPieces(wall);
@@ -63,7 +63,9 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、外�
   assert.ok(swing);
   assert.ok(Math.hypot(swing.hinge.x - 7.4005, swing.hinge.z + 0.145) < 1e-12);
   assert.deepEqual(swing.closedDir, { x: 0, z: 1 });
-  assert.deepEqual(swing.openDir, { x: -1, z: 0 });
+  // 2026-12-12 内开：门扇向厨房(+x)开启，推翻旧的「外开朝西南」openDir {x:-1,z:0}。
+  assert.equal(swing.openDir.x, 1);
+  assert.ok(Math.abs(swing.openDir.z) < 1e-12);
 });
 
 test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {

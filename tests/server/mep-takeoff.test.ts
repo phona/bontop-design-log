@@ -71,7 +71,7 @@ test('线径解析只认显式字符串，猜不了', () => {
 });
 
 test('端点全部可解析：175 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 175); // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）  assert.equal(resolution.unresolved, 0);
+  assert.equal(resolution.total, 173); // 2026-12-12 阳台盆退场删 water-balcony-basin/drain-balcony-basin-to-riser 两路线，175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）  assert.equal(resolution.unresolved, 0);
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -336,12 +336,12 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 142); // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146  assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
+  assert.equal(takeoff.coverage.routedPointIds.length, 140); // 2026-12-12 阳台盆退场：faucet_balcony_basin / drain_balcony_basin 退出 routed，142→140 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146  assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
   assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
-  assert.equal(takeoff.coverage.byType.faucet?.routed, 8); // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
+  assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-12 阳台盆退场 faucet_balcony_basin 退出 routed，8→7 // 2026-12-03 洗碗机进水改家具锚并补路线，6→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
-  assert.equal(takeoff.coverage.byType.drain?.routed, 13); // 2026-12-05 迭代 balcony-basin drain_balcony_basin 随墙排路线进入 routed，12→13 // 2026-11-27 PR #270：drain_robot_dock 随泵排支路进入 routed，11→12
+  assert.equal(takeoff.coverage.byType.drain?.routed, 12); // 2026-12-12 阳台盆退场 drain_balcony_basin 退出 routed，13→12 // 2026-12-05 迭代 balcony-basin drain_balcony_basin 随墙排路线进入 routed，12→13 // 2026-11-27 PR #270：drain_robot_dock 随泵排支路进入 routed，11→12
   // W03 注意：两卫 4 处地漏**本来就在 routed 里**（drain-master-bath / drain-guest-bath 已把它们连成链），
   // 只是链子在 drain_mbath_floor / drain_gbath_floor 断头、没接立管；W03 补的是"接到立管"而非覆盖率，
   // 故 routed 仍为 104、排水 de50 由 16.09m → 21.39m（+5.30m）才是本轮的真实效果。

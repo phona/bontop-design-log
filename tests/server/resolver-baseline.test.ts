@@ -622,7 +622,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：91 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 27 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：87 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 29 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -664,7 +664,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-11 业主裁定（电动窗帘先不装）：sock_master_curtain 由沿墙点位（wall=w_mb_east / along=3.61）
     // 改为盒内绝对点位（absolute，x=4.05 / z=8.84 / h=2.10，盒 curtain_box_master_bay_south 内靠东端），
     // 沿墙点位 90→89（绝对点位集合相应 +1）。
-    assert.equal(wallPoints, 89, '沿墙点位数量变化：2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    // 2026-12-12 阳台盆退场：faucet_balcony_basin / drain_balcony_basin 两点删除，沿墙点位 89→87。
+    assert.equal(wallPoints, 87, '沿墙点位数量变化：2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -722,7 +723,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // （带 wall: w_mbath_south 锚的落地件），挂墙家具 26→25。
     // 2026-12-04 厨房东墙拆出烤箱柜、西墙电器柜改矮柜，两件均墙锚，挂墙家具 25→26。
     // 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆 balcony.basin（vanity，vanity_layout 宽深）墙锚 w_balc_south 北脸，挂墙家具 26→27。
-    assert.equal(wallFurniture, 27, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-12：阳台盆 balcony.basin 墙锚删除（−1），厨房东墙两段吊柜 +2、阳台洗烘塔上方吊柜 +1（+3），净 +2，27→29。
+    assert.equal(wallFurniture, 29, '挂墙家具数量变化：新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

@@ -191,8 +191,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
 
 
   // 2026-12-11 主卧一桌两用：mb.bedside_cabinet_south 退场（MODEL-PKG-150 scope 与 PKG-150 targets
-  // 同步去掉），有归属 45→44 件、被机器绑定引用 54→53 件；共担金额 ¥6,599 不变。
-  it('无参数汇总：有归属 44 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  // 同步去掉），有归属 45→44→43 件、被机器绑定引用 54→53→52 件（2026-12-12 阳台盆退场再各 −1）；共担金额 ¥6,599 不变。
+  it('无参数汇总：有归属 43 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -211,7 +211,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 批 A：46 → 45 件——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
-      'balcony.basin',
       'balcony.dryer',
       'balcony.washer',
       'bnw.bed_150',
@@ -325,7 +324,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-06 烟道建模并入 feat/reanchor-geometry：52 → 55——kitchen.flue_shaft / kitchen.flue_box / kitchen.hood_chimney_cover 经 model_package_link 与 anti_penetration_pair 通道进反查（+3）。
     // 2026-12-10 批 A：55 → 54——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）；总 placed 74→73，未绑定仍 73−54=19 件。
     // 2026-12-11 主卧一桌两用：mb.bedside_cabinet_south 退场（MODEL-PKG-150 scope 与 PKG-150 targets 同步去掉）；54→53、总 placed 73→72。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*53\*\* 件/);
+    assert.match(inventory, /被机器绑定引用的对象：\*\*52\*\* 件/);
   });
 });
 
