@@ -26,6 +26,11 @@ proximity:
     # 2026-12-10 半去客厅化：低柜移位到沙发背后东侧，不再服务电视；电视改不锈钢 A 形带轮移动电视架
     # （ld.tv_65，屏中心 (7.75,8.00)），b 侧改指电视架类型 tv_65_mobile_stand（全仓仅此一件），
     # 插座距其中心约 0.53m。注意：verify-rules 的家具条目 id 是 `房间/type` 形，不能用稳定 id ld.tv_65 匹配。
+    # 2026-12-11 电视东移版：电视架改停东墙 (13.00,8.00)，专用插座 sock_living_tv 仍在西墙，
+    # 距离 0.53m→5.69m，本规则与 electrical-lint 的 tv_socket_near_tv_stand 同报真阳性告警——
+    # 不是误报，是东墙专用电视插座 + 网口待定的机器可见提醒；东墙现有 sock_living_water（z 7.847，
+    # 距电视架约 0.40m）只作临时取电，不改成本规则的 a 侧。专用插座留备用/删/东墙新走线定案后，
+    # 本注释与 stage2-verify-rules-sweep / electrical-lint #238 两处对照断言随几何同步改。
     b: { file: furniture, match: { type: tv_65_mobile_stand } }
     max_distance: 1.5
     severity: warn

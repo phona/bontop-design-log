@@ -1010,8 +1010,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m）；
     // 深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；两只并排拼成 2.10m 放在沙发背后东侧。
-    // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东、对餐厅（2026-12-11 第三轮：
-    // 原 rotation=90 柜门朝西对沙发、缝只有 0.12m 打不开）。品牌/型号/价格待选款后定。
+    // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东、对餐厅（2026-12-11 第三轮）；
+    // rotation=90 后长边仍沿世界 z、柜门朝西（2026-12-11 电视东移版：柜子跟沙发到背后西侧、门朝西面过道）。品牌/型号/价格待选款后定。
     type: 'low_chest_closed_105',
     parts: [
       { shape: 'box', size: [1.05, 0.31, 0.40], position: [0, 0.275, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
@@ -1073,7 +1073,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 顶端在屏后汇合（y 1.05、z 0）、底端落在沿进深的落地脚上（z ±0.28），不是往左右外撇的两条细腿；
     // 胡桃置物板 1.10×0.34m、厚 40mm（y 0.40，板上放一盆小绿植）+ 屏后挂轨与后横档 + Ø90mm 脚轮四只；
     // 电源线一根藏在架后（x 0.42、z 0.22）。footprint 1.45×0.65m、屏中心、屏底、视距均不动；
-    // 脚架深 0.65m、屏底高度为设计值，待实物电视架实测改。局部 -z 为屏面（rotation=270 后朝东客厅）。
+    // 脚架深 0.65m、屏底高度为设计值，待实物电视架实测改。局部 -z 为屏面（rotation=270 后朝东客厅；
+    // rotation=90 后朝西客厅，2026-12-11 电视东移版停东墙）。
     type: 'tv_65_mobile_stand',
     parts: [
       { shape: 'box', size: [1.45, 0.84, 0.07], position: [0, 1.20, 0], color: '#141414', metalness: 0.15, roughness: 0.25, part: 'frame', materialRole: 'tv_frame' },

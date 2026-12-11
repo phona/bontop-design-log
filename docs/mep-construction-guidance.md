@@ -318,7 +318,7 @@ npm run typecheck
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
 >
 > **DEC-2026-10-17-R20 走线专项增量**：为 R20 批次 7 个新点位落地 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid，128→135），**must_fix 桶 166 逐 code 零增量**；增量全部落在允许的 survey/envelope 桶（survey +5、envelope +3，逐 code 见两行明细内注）——新路线自身不带任何交底前必清项，穿墙/共孔/贴干线均以声明通道表达。
-| 电气 参数/覆盖依赖待定 | 59 | dedicated_parameters_pending 11 + point_uncovered 31 + curtain_power_near_curtain_wall 1 + pending_parameter 16（2026-12-10 合并树实算：远端删入户花园点位后未覆盖点由 32 降至 31，HEAD 主卧吸顶灯移位后 note 原文含「窗帘盒」触发 lint 关键词误报 1 条保留登记待 lint 规则细化；整行 60+58 两侧叙述合并后实算 59） |
+| 电气 参数/覆盖依赖待定 | 60 | dedicated_parameters_pending 11 + point_uncovered 31 + curtain_power_near_curtain_wall 1 + pending_parameter 16 + tv_socket_near_tv_stand 1（2026-12-10 合并树实算：远端删入户花园点位后未覆盖点由 32 降至 31，HEAD 主卧吸顶灯移位后 note 原文含「窗帘盒」触发 lint 关键词误报 1 条保留登记待 lint 规则细化；整行 60+58 两侧叙述合并后实算 59；2026-12-11 电视东移版：电视架改停东墙，专用插座仍在西墙，距离 5.69 米、超 1.50 米阈值，真阳性告警，实算 59→60；东墙专用电视插座与网口待定，临时取电走东墙低位插座） |
 
 **点位避让硬门禁 `point_in_duct_exclusion_zone`（2026-12-05，error，不随点位/对象 status 降级）**：电气与给排水所有可解平面点位统一检查；86×86mm 面板方框与 `flue_shaft` / `masonry_wrap` / `duct_cover` 家具包络相交，且高度 ±43mm 与排除体竖向区间相交即报错。包络复用家具摆位/AABB 解算，点位复用 `shared/point-placement.ts`；解不出平面位置的点位仍由既有 `point_placement_unresolved` / 点位专项负责，本规则不重复报。唯一类型豁免为 `type === 'duct'`：排烟接口按定义位于井体/包管/罩体表面，不适用 86mm 面板规则，但仍完整参与定位解算、MEP 校验与 DXF 标注；现状单独登记 2 条（`duct_kitchen_hood_outlet` / `duct_kitchen_exhaust`），其它类型不豁免。包管包含井体时只报最外层实际相交对象，避免同一空间重复计数。现状配置命中 0；反向探针与回归见 `tests/server/point-duct-exclusion.test.ts`。将来过渡包管板须加入 `DUCT_EXCLUSION_TYPES`，不得新增豁免开关。
 

@@ -292,9 +292,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const text = readFileSync(housePath, 'utf8');
     // 二阶段 Stage 2 起边几为 anchor 相对定位（相对沙发），改 offset 即改声明。
     // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改 ld.side_table。
-    const anchor = `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -0.85, z: -1.05 } }, rotation: 0 }`;
+    // 2026-12-11 电视东移版：沙发掉头朝东，边几跟到沙发北端东侧，offset 横向 −0.85→+0.85。
+    const anchor = `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.85, z: -1.05 } }, rotation: 0 }`;
     assert.equal(text.split(anchor).length - 1, 1, '家具声明锚点必须恰出现一次');
-    writeFileSync(housePath, text.replace(anchor, `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: -0.84, z: -1.05 } }, rotation: 0 }`));
+    writeFileSync(housePath, text.replace(anchor, `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.84, z: -1.05 } }, rotation: 0 }`));
 
     const afterState = loadScheduleState(sandbox, {
       modelPackageLinks: loadModelPackageLinks(join(sandbox, 'config/model-package-links.yaml'), {root: sandbox}),

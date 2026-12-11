@@ -200,6 +200,15 @@
       "basis": "2026-12-09 主卧吸顶灯由 (1.70,6.00) 挪到 (2.90,6.85) 后，light_master_dome 的 note 保留原文含「窗帘盒」字样，电气 lint 的 /窗帘/ 关键词启发式把它当窗帘电源点，量到距最近幕墙 2.72m > 2.00m 报本 warning。实为误报：吸顶灯不是窗帘电源，真正的窗帘电源 sock_master_curtain 在 w_mb_east、距幕墙合规；按「note 原文 + 追加」铁律不删旧文，故不在点位侧规避，登记为待裁决——owner 设计侧+电气，trigger lint 规则把「窗帘盒」误判改由点位 type/专用字段而非 note 关键词识别，reverses_if 规则细化后本条自动清零。",
       "owner": "设计侧（电气）",
       "clearing_condition": "电气 lint 的窗帘电源识别改走点位 type/专用标记，不再靠 note 含「窗帘」；规则细化后重跑 verify:electrical，本 warning 应为 0"
+    },
+    {
+      "code": "tv_socket_near_tv_stand",
+      "count": 1,
+      "category": "electrical_pending_dependency",
+      "disposition": "pending_adjudication",
+      "basis": "2026-12-11 电视东移版：65 寸不锈钢 A 形移动电视架改停东墙南段（中心 13.00,8.00，屏朝西），专用电视插座 sock_living_tv 与高位插座 sock_living_tv_high、网口 net_living 仍在西墙 w_st_east，插座距电视架 5.69m、超 1.50m 阈值，真阳性告警（不是误报）。东墙客厅侧无电视专用插座与网口；东墙现有低位插座只有 sock_living_water（沿 3.58、距电视架约 0.40m，1 位 utility 位）与 sock_guest_door（距电视架北缘 0.93m），电视临时取电可走 sock_living_water（须与除湿机/吸尘器共用 1 位、无网口）。东墙专用电视插座 + 网口新走线、以及西墙两插座留备用还是删，均待用户定；定案后本条随几何同步改（新插座落位后清零、或西墙插座删除后规则 a 侧随之改）。",
+      "owner": "设计侧（电气）+ 业主",
+      "clearing_condition": "用户定东墙专用电视插座 + 网口位置（新走线，200mm 实体隔墙 w_be_west 开槽待电工确认）或定西墙插座留备用/删除；落位后重跑 verify:electrical，本 warning 应为 0（新插座距电视架 ≤1.50m）或随 a 侧改挂消失"
     }
   ],
   "summary": {
@@ -209,12 +218,12 @@
       "survey_dependent": 91,
       "envelope_approximation": 162
     },
-    "electrical_total_warnings": 59,
+    "electrical_total_warnings": 60,
     "electrical_by_disposition": {
       "electrical_pending_dependency": 60
     },
     "disposition_counts": {
-      "pending_adjudication": 13,
+      "pending_adjudication": 14,
       "accept": 7,
       "reject": 1
     }

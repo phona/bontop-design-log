@@ -2,9 +2,11 @@
  * Issue #98 二阶段 Tier 2 永久回归测试：13 件家具关系化后的传动实验。
  *
  * 迁移范围（config/house.yaml）：
- * - 电视轴 anchor ld.tv_65：ld.wall_cabinet_tall、ld.plant_fiddle（2026-12-10 半去客厅化：
+ * - 电视轴 anchor ld.tv_65：ld.plant_fiddle（2026-12-10 半去客厅化：
  *   ld.tv_wall_low 改锚 ld.sofa_3seat，随沙发走，不再直锚电视；2026-12-10 软装换款：
  *   ld.tv_wall_low 拆为两只低斗柜 ld.low_chest_south/north + 地毯 ld.rug_living，均锚沙发）
+ *   2026-12-11 电视东移版：ld.wall_cabinet_tall 与电视脱锚、改绝对坐标留西墙（西面只留柜子、
+ *   不再放电视），电视再移动时它不动；电视轴跟随件现为 ld.plant_fiddle + 沙发链。
  * - 床头柜 2 件 anchor mb.bed_180：mb.bedside_cabinet_north/south
  * - 西北卧 3 件：bnw.wardrobe_180 墙锚 w_nw_south、bnw.desk 墙锚 w_mbath_east、
  *   bnw.chair anchor bnw.desk
@@ -123,7 +125,7 @@ function singleDeclarationMove(
 }
 
 
-test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜灯跟随', () => {
+test('Tier 2 传动 G1：电视东移 0.20m，电视轴 + 沙发链跟随、西墙高柜不动', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -139,12 +141,15 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   assert.deepEqual(after.pointDiagnostics, [], '移动后点位解算须无诊断');
   const fAfter = furnitureMap(after);
   // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，仍随电视东移。
-  for (const id of ['ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.rug_living', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.side_table', 'ld.footstool']) {
+  // 2026-12-11 电视东移版：ld.wall_cabinet_tall 脱锚改绝对坐标留西墙，不再随电视移动，见下不动组。
+  for (const id of ['ld.low_chest_south', 'ld.low_chest_north', 'ld.rug_living', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.side_table', 'ld.footstool']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
   // 2026-12-10 批 A：中心地插已删除，不再随电视移动。
+  // 2026-12-11 电视东移版：ld.wall_cabinet_tall 脱锚留西墙，电视移动时它不得动（否则会撞进东南客卧门前）。
   assert.equal(before.points.has('sock_living_center'), false, '中心地插须已删除');
+  assertFixed(fBefore, fAfter, 'ld.wall_cabinet_tall');
   for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'ld.tv_65') continue;
     assertFixed(fBefore, fAfter, id);

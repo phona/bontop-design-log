@@ -205,7 +205,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
     }
   });
 
-  it('对照：真实配置无 [furniture] 定位失败、无沙发 bounds 告警、无邻近误报', () => {
+  it('对照：真实配置无 [furniture] 定位失败、无沙发 bounds 告警、电视邻近告警为真阳性', () => {
     const sandbox = makeSandbox();
     try {
       const { status, output } = runVerifyRules(sandbox);
@@ -214,8 +214,12 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
         '真实配置不得有家具定位失败');
       assert.doesNotMatch(output, /\[bounds\] furniture\/living_dining\/sofa_3seat/,
         '真实配置的沙发不得误报 bounds');
-      assert.doesNotMatch(output, /\[proximity\] tv_socket_to_stand/,
-        '真实配置的电视架不得误报邻近');
+      // 2026-12-11 电视东移版：电视架停东墙 (13.00,8.00)，专用插座 sock_living_tv 仍在西墙，
+      // 距离 5.69m——本告警是真阳性（东墙专用电视插座 + 网口待定的提醒），不再断言“不得出现”；
+      // 改钉距离 5.69m，电视/插座再动须同步改（见 verify-rules.yaml tv_socket_to_stand 注释）。
+      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
+      assert.ok(m, '电视东移后 tv_socket_to_stand 真阳性告警必须出现');
+      assert.equal(m[1], '5.69', `邻近距离应为 5.69m，实为 ${m[1]}m`);
       assert.doesNotMatch(output, /\[proximity\] ac_socket_to_unit.*缺少平面位置/,
         '真实配置的内机不得误报缺位置');
     } finally {
