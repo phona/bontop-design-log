@@ -1332,6 +1332,34 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'rounded_box', size: [0.12, 0.10, 0.10], cornerRadius: 0.04, position: [0.07, 1.18, -0.03], rotation: [0, 0, 0.2], color: '#4c6b45', roughness: 0.9, part: 'shelf-plant', materialRole: 'plant' },
     ],
   },
+  {
+    // 2026-12-12 业主裁定：洞洞板开槽套灯控，板子是定制件。本配方是主板 entry_pegboard_wall
+    // 的北延段——与主板是同一块定制板，配置上拆成两件只因 buildFurnishingModel 按行内宽 /
+    // 目录宽缩放整件配方：整板 1.37m 一件缩放会把拱、波浪窄板、长虹镜的比例全拉坏，
+    // 拆件后主板 0.90m 配方不动，本段只做后板 + 槽口 + 续孔阵。
+    // 几何（局部 +x 朝北，y 即世界高）：本段 z 2.185–2.655（0.47m），南缘与主板北缘 2.655
+    // 无缝对接；槽口 z 2.197–2.553 × y 1.22–1.38，套三块开关面板（86mm，中心 z 2.255 /
+    // 2.375 / 2.495、h 1.30），z 向留 15mm、y 向留 37mm 安装检修余量；北桥仅 12mm
+    // （板北缘 2.185 到槽北缘 2.197），靠墙背支撑，柜商深化须确认能否不断桥开槽；南桥 102mm。
+    // 顶平 2.02m（主板拱起拱线高度，拱顶 2.32m 只在主板段），本段不另起拱。
+    // 孔阵与主板同一网格（列距 0.255m，列 z 2.2125 / 2.4675；行距 0.12m，行 y 0.20 + 0.12r），
+    // 第 10 行（y 1.28）落在槽口内、故无孔；共 28 孔。槽底衬板 slot-reveal（暖灰 #8a8175，
+    // 0.356×0.16m）贴墙面、藏在开关面板后，只露约 15mm 影缝，读作开槽阴影。
+    // 开关面板西脸约 12.76m，板前脸 12.7405m——开关在槽内比板面深约 20mm，属正常嵌装。
+    // 门禁冲突（见 house.yaml 备注与 CHANGE-PLAN §17）：板北缘 z 2.185 伸进 d_ent 洞口清宽矩形
+    // （南缘 z 2.395）0.21m，pen.furniture.opening_blocked 会报 error；物理上门扇扫掠不撞板
+    // （铰链 x 11.545、叶长 1.15m，叶尖最远 x 12.695；板前脸 12.7405m、孔凸点 12.7325m，
+    // 净空 37.5mm）——AABB 门禁看不到 33mm 凸出与扫掠弧的区别，须业主裁定豁免或改方案。
+    type: 'entry_pegboard_slot_strip',
+    parts: [
+      { shape: 'box', size: [0.356, 0.16, 0.006], position: [0.045, 1.30, 0.05], color: '#8a8175', roughness: 0.9, part: 'slot-reveal', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.47, 0.64, 0.025], position: [0, 1.70, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'slot-strip-top', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.47, 1.16, 0.025], position: [0, 0.64, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'slot-strip-bottom', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.012, 0.16, 0.025], position: [0.229, 1.30, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'slot-strip-bridge-north', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.102, 0.16, 0.025], position: [-0.184, 1.30, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'slot-strip-bridge-south', materialRole: 'back_panel' },
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14].flatMap((row) => [0.2075, -0.0475].map((hx, col) => ({ shape: 'box' as const, size: [0.028, 0.028, 0.008] as [number, number, number], position: [hx, 0.20 + row * 0.12, 0.021] as [number, number, number], color: '#4a463f', roughness: 0.9, part: `slot-hole-r${row + 1}-c${col + 1}`, materialRole: 'pegboard_hole' }))),
+    ],
+  },
   // ── Electrical ─
   {
     // Formal wall socket placeholder: a readable faceplate, recessed box, and

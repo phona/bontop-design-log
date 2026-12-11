@@ -77,6 +77,7 @@ furniture_profiles:
   bath_side_cabinet: { profile: built_in_casework }
   entry_half_height_cabinet: { profile: built_in_casework }
   entry_pegboard_wall: { profile: built_in_casework } # 2026-12-10 玄关洞洞板：固定挂装墙面装饰板（米白大板 + 深胡桃波浪板 + 推拉全身镜），挂 w_cent_south 西脸，不承重
+  entry_pegboard_slot_strip: { profile: built_in_casework } # 2026-12-12 玄关洞洞板开槽段：与主板同一块定制板，固定挂装墙面装饰板，挂 w_cent_south 西脸，不承重
   heated_towel_rack: { profile: built_in_casework }
   kitchen_cabinet_run: { profile: built_in_casework }
   kitchen_countertop_bridge: { profile: built_in_casework }

@@ -334,6 +334,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 更丰富更高级：58 不变——新件 ld.table_lamp_north、ld.art_midcentury 只进 PKG-150 targets（同洞洞板口径，暂无包链接/成本项，不进归属）；总 placed 77→79，未绑定 79−58=21 件。
     // 2026-12-11 西墙台阶弱化 + 低斗柜加高：58 不变——新件 ld.plant_stand_west 只进 PKG-150 targets（同上，暂无包链接/成本项，不进归属）；低斗柜加高不增量；总 placed 79→80，未绑定 80−58=22 件。
     // 2026-12-11 东墙柜子修正版：58 不变——新件 ld.tv_cabinet_east、ld.art_bw_floral、ld.vase_monstera 只进 PKG-150 targets（同上，暂无包链接/成本项，不进归属）；电视架西移不增量；总 placed 80→83，未绑定 83−58=25 件。
+    // 2026-12-12 玄关洞洞板开槽套灯控：58 不变——新件 ld.entry_pegboard_slot_strip 只进 PKG-150 targets（同洞洞板口径，暂无包链接/成本项，不进归属）；总 placed 83→84，未绑定 84−58=26 件。
     assert.match(inventory, /被机器绑定引用的对象：\*\*58\*\* 件/);
   });
 });
