@@ -912,9 +912,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-10 更丰富更高级：低处暖光层——北侧低斗柜顶放一盏小台灯（黄铜底座 + 细柱 + 米白布罩 Ø0.18m，
     // 总高 0.35m，灯罩自发光暖色 #ffbf80 即 3000K，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）。
     // 晚上主灯/筒灯/台灯三处亮度不一样，房间才立体。电源走沙发后可移插线板（sock_living_water + 3m 线），不新增电气点。
-    // 配方从 y=0 起笔，offsetY 0.43 抬到柜顶（宿主 ld.low_chest_north 顶面 0.43m），不声明 cabinetHeight。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（宿主 ld.low_chest_north 顶面 0.48m，2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     type: 'table_lamp_small',
-    offsetY: 0.43,
+    offsetY: 0.48,
     parts: [
       { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
       { shape: 'cylinder', size: [0.012, 0.26, 0.012], position: [0, 0.15, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
@@ -937,9 +937,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 故 8° 后仰；倾角按 cos 0.99027 / sin 0.13917 烘进每件位置与旋转（绕局部 x 轴 -0.1396rad，
     // 顶部向局部 -z 即东墙方向倒）。关键几何：绕框底后缘着地（框底后缘贴柜顶、前缘微抬，符合实物倚放；
     // 框中心 y 取 0.3477，使最低点高于柜顶 0.06mm、不触发穿透 1e-5 容差），背后三角木楔现场另配、不进模型几何。
-    // 配方从 y=0 起笔，offsetY 0.43 抬到柜顶，不声明 cabinetHeight。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     type: 'wall_art_leaning',
-    offsetY: 0.43,
+    offsetY: 0.48,
     parts: [
       { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#4a382a', roughness: 0.5, part: 'frame', materialRole: 'frame' },
       { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
@@ -949,6 +949,26 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.08, 0.11, 0.006], position: [0.09, 0.2412, -0.0157], rotation: [-0.1396, 0, 0], color: '#8a5a3b', roughness: 0.9, part: 'leaf-brown', materialRole: 'artwork' },
       { shape: 'box', size: [0.13, 0.08, 0.006], position: [-0.02, 0.1125, 0.0025], rotation: [-0.1396, 0, 0], color: '#b8794e', roughness: 0.9, part: 'pot', materialRole: 'artwork' },
       { shape: 'box', size: [0.07, 0.07, 0.006], position: [0.12, 0.5581, -0.0602], rotation: [-0.1396, 0, 0], color: '#d7a461', roughness: 0.9, part: 'sun', materialRole: 'artwork' },
+    ],
+  },
+  {
+    // 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉线条，8° 后仰倚东墙、
+    // 不挂墙、不打孔。画稿为设计值，待实物选定。几何：配方原点 = 画框底边中心（贴柜顶的 pivot 线），
+    // 框绕底边 +z 侧棱转 +0.1396rad（顶向东墙倒）；框中心 y 取 0.3477，使最低点高于柜顶 0.06mm、
+    // 不触发穿透 1e-5 容差（与 wall_art_leaning 同口径）；顶边贴墙不穿墙（顶边 local z +0.0900，
+    // 锚点 x 须使顶边距墙面 2.5mm，见 house.yaml ld.art_bw_floral 备注）。
+    // 局部 +z 为墙侧；rotation=90 后局部 +z 朝东墙、画面朝西客厅。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
+    type: 'wall_art_bw_floral',
+    offsetY: 0.48,
+    parts: [
+      { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, 0.0413], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, 0.0299], rotation: [0.1396, 0, 0], color: '#f2ede2', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
+      { shape: 'box', size: [0.02, 0.34, 0.006], position: [-0.08, 0.3007, 0.0160], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.9, part: 'stem', materialRole: 'artwork' },
+      { shape: 'box', size: [0.10, 0.14, 0.006], position: [-0.11, 0.4789, 0.0411], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.9, part: 'bloom-large', materialRole: 'artwork' },
+      { shape: 'box', size: [0.08, 0.12, 0.006], position: [0.08, 0.4195, 0.0327], rotation: [0.1396, 0, 0], color: '#3a3a3a', roughness: 0.9, part: 'bloom-mid', materialRole: 'artwork' },
+      { shape: 'box', size: [0.07, 0.10, 0.006], position: [0.10, 0.2413, 0.0077], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.9, part: 'bloom-small', materialRole: 'artwork' },
+      { shape: 'box', size: [0.06, 0.06, 0.006], position: [-0.02, 0.1225, -0.0091], rotation: [0.1396, 0, 0], color: '#3a3a3a', roughness: 0.9, part: 'bud', materialRole: 'artwork' },
     ],
   },
   {
@@ -1008,20 +1028,58 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.43m（腿 0.12m + 柜身 0.31m）；
-    // 深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；两只并排拼成 2.10m 放在沙发背后东侧。
+    // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.48m（腿 0.12m + 柜身 0.36m）；
+    // 深胡桃平门、按压无拉手、无开放格、细锥腿、平顶面；两只并排拼成 2.10m 放在沙发背后西侧。
+    // 2026-12-11 加高：总高 0.43m→0.48m（腿不动 0.12m、身 0.31m→0.36m），不回原来 0.505m 那个被嫌高的值；
+    // 柜顶台灯与画的 offsetY 随之 0.43→0.48（见 table_lamp_small / wall_art_leaning），柜下净空仍 0.12m、机器人可过。
     // 局部 -z 为正面；rotation=270 后长边沿世界 z，柜门朝东、对餐厅（2026-12-11 第三轮）；
     // rotation=90 后长边仍沿世界 z、柜门朝西（2026-12-11 电视东移版：柜子跟沙发到背后西侧、门朝西面过道）。品牌/型号/价格待选款后定。
     type: 'low_chest_closed_105',
     parts: [
-      { shape: 'box', size: [1.05, 0.31, 0.40], position: [0, 0.275, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.42, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.50, 0.28, 0.018], position: [-0.26, 0.275, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.50, 0.28, 0.018], position: [0.26, 0.275, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
-      { shape: 'box', size: [0.012, 0.28, 0.012], position: [0, 0.275, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.012, 0.28, 0.38], position: [-0.519, 0.275, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.012, 0.28, 0.38], position: [0.519, 0.275, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
+      { shape: 'box', size: [1.05, 0.36, 0.40], position: [0, 0.30, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.50, 0.33, 0.018], position: [-0.26, 0.30, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.50, 0.33, 0.018], position: [0.26, 0.30, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.33, 0.012], position: [0, 0.30, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
       ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 2026-12-11 西墙台阶弱化：带腿小花架 + 一盆绿植，放在西墙薄厚段交接 jog（z=8.215）处，
+    // 挡住/弱化 100mm 台阶在视线高度的存在感。架子 0.45×0.35m（局部 x 为沿墙宽，rotation=90 后
+    // 长边沿世界 z）：四条深胡桃细腿（0.035×0.50m，腿下净空 0.50m、扫地机器人 95mm 可过）+
+    // 顶层板 0.45×0.35m（板面 y 0.50m）；板上陶盆 Ø0.28×0.22m + 三团倾斜小叶团（总高约 1.08m，
+    // 与电视架置物板小绿植同画法）。全部尺寸为设计值，待实物核对；品牌/价格待选。
+    // 不挡高柜门（高柜 z≤6.90，本架 z 7.99–8.44）、不挡西墙两插座（sock_living_tv / high 在 z≈7.70，
+    // 本架北缘 z 7.99，叶冠北缘约 8.09）；西过道最窄处仍 ≥0.50m（见 house.yaml 备注）。
+    type: 'plant_stand_legged',
+    parts: [
+      ...[-0.19, 0.19].flatMap((x) => [-0.14, 0.14].map((z) => ({ shape: 'box' as const, size: [0.035, 0.50, 0.035] as [number, number, number], position: [x, 0.25, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [0.45, 0.025, 0.35], position: [0, 0.5125, 0], color: '#5a4632', roughness: 0.5, part: 'tray', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.28, 0.22, 0.28], position: [0, 0.635, 0], color: '#b8794e', roughness: 0.8, part: 'pot', materialRole: 'planter' },
+      { shape: 'rounded_box', size: [0.22, 0.13, 0.13], cornerRadius: 0.04, position: [0, 0.82, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'plant-low', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.19, 0.12, 0.12], cornerRadius: 0.04, position: [0.05, 0.93, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'plant-mid', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.15, 0.11, 0.11], cornerRadius: 0.04, position: [-0.04, 1.02, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'plant-high', materialRole: 'plant' },
+    ],
+  },
+  {
+    // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶——透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、
+    // 总高约 0.82m（瓶 0.30m + 叶出瓶口约 0.52m）。瓶身是素面透明玻璃、不是长虹玻璃：
+    // 不走 fluted_glass（那路会进长虹竖纹 machinery、缺 paneWidth 即报诊断），走标准材质
+    // transparent + opacity 0.35（transparent + opacity 快路径，不用 transmission，见 AGENTS.md
+    // 渲染性能铁律）；花瓶与叶为设计值，待实物选定。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
+    type: 'vase_monstera_glass',
+    offsetY: 0.48,
+    parts: [
+      { shape: 'cylinder', size: [0.16, 0.30, 0.16], position: [0, 0.15, 0], color: '#dfe8e4', roughness: 0.08, transparent: true, opacity: 0.35, part: 'vase' },
+      { shape: 'cylinder', size: [0.012, 0.30, 0.012], position: [-0.03, 0.42, 0], rotation: [0, 0, 0.12], color: '#3a5a3a', roughness: 0.9, part: 'stem-left', materialRole: 'plant' },
+      { shape: 'cylinder', size: [0.012, 0.28, 0.012], position: [0.04, 0.40, 0.01], rotation: [0, 0, -0.15], color: '#3a5a3a', roughness: 0.9, part: 'stem-right', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.20, 0.18, 0.015], cornerRadius: 0.04, position: [-0.05, 0.60, 0], rotation: [0.12, 0, 0.35], color: '#2f4a2f', roughness: 0.9, part: 'leaf-left', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.20, 0.18, 0.015], cornerRadius: 0.04, position: [0.06, 0.66, 0.02], rotation: [-0.08, 0, -0.30], color: '#3a5a3a', roughness: 0.9, part: 'leaf-right', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.17, 0.15, 0.015], cornerRadius: 0.04, position: [0.01, 0.74, -0.02], rotation: [0.18, 0, 0.08], color: '#2f4a2f', roughness: 0.9, part: 'leaf-top', materialRole: 'plant' },
     ],
   },
   {
