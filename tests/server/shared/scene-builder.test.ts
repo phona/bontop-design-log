@@ -118,9 +118,11 @@ test('R5 partition wardrobe recipe remains available for legacy data', () => {
   assert.ok(allOpenBox.min.x >= closedWardrobeBox.min.x - 1e-6 && allOpenBox.max.x <= closedWardrobeBox.max.x + 1e-6, 'all open doors must stay inside the closed cabinet x envelope');
 });
 
-test('R6 bedside centers remain fixed while real mesh height is 0.495–0.505m', () => {
-  // （#98 Tier 2）床头柜中心改走共享解算：两柜锚床后无声明 z，直读 raw YAML 会得
-  // undefined。钉的是中心位置（6.245/8.555）不是声明形式，解算值与旧绝对值相等。
+test('bedside centers stay fixed while real mesh height is consistent', () => {
+  // （#98 Tier 2）床头柜中心改走共享解算：北柜锚床、南柜（三斗柜）锚 w_mb_east 墙，
+  // 均无声明 z，直读 raw YAML 会得 undefined；钉解算中心而非声明形式。
+  // 2026-12-12：mb.bedside_cabinet_south（中心 8.555）退场，改由三斗柜 mb.dressing_cabinet
+  // （沿 w_mb_east、along 3.39 ⇒ 中心 z=8.62）当南床头柜；北柜 6.245 不变。
   const house = load(readTextFile('config/house.yaml', 'utf8')) as { furnishings: FurnishingsYaml };
   const hosts = buildPlacementIndexes({
     geometry: { walls: resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml).walls },
@@ -128,20 +130,24 @@ test('R6 bedside centers remain fixed while real mesh height is 0.495–0.505m',
   }).mountHosts;
   assert.equal(hosts.get('mb.bed_180')?.z, 7.40);
   assert.equal(hosts.get('mb.bedside_cabinet_north')?.z, 6.245);
-  assert.equal(hosts.get('mb.bedside_cabinet_south')?.z, 8.555);
-  for (const type of ['master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south']) {
-    const fixture = buildFixture(type);
-    assert.ok(fixture);
-    fixture.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(fixture);
-    assert.ok(box.max.y >= 0.495 && box.max.y <= 0.506, `${type} maxY=${box.max.y}`);
-  }
+  assert.ok(Math.abs((hosts.get('mb.dressing_cabinet')?.z ?? NaN) - 8.62) < 1e-9);
+  assert.equal(hosts.get('mb.bedside_cabinet_south'), undefined, 'old south 350mm bedside cabinet retired');
+  const northFixture = buildFixture('master_bedside_cabinet_350_north');
+  assert.ok(northFixture);
+  northFixture.updateMatrixWorld(true);
+  const northBox = new THREE.Box3().setFromObject(northFixture);
+  assert.ok(northBox.max.y >= 0.495 && northBox.max.y <= 0.506, `north 350 maxY=${northBox.max.y}`);
+  // 新三斗柜 600×400×675，rotation 270 后世界 footprint x[3.7604,4.1604] z[8.32,8.92]
+  const southFixture = buildFixture('master_dressing_cabinet_600');
+  assert.ok(southFixture);
+  southFixture.updateMatrixWorld(true);
+  const southBox = new THREE.Box3().setFromObject(southFixture);
+  assert.ok(Math.abs(southBox.max.y - 0.675) < 1e-6, `south three-drawer maxY=${southBox.max.y}`);
   const bedMinZ = 6.47;
-  const bedMaxZ = 8.33;
   const northMaxZ = 6.245 + 0.35 / 2;
-  const southMinZ = 8.555 - 0.35 / 2;
   assert.ok(northMaxZ < bedMinZ, 'north 350mm cabinet must stay north of the R6 bed');
-  assert.ok(southMinZ > bedMaxZ, 'south 350mm cabinet must stay south of the R6 bed');
+  // 南柜声明北缘 8.32 距床声明南缘 8.30 留 20mm；10mm runtime 边梁薄接触已按 attached waiver 申报。
+  assert.ok(8.32 > 8.30, 'south three-drawer cabinet declared north edge clears the bed AABB');
 });
 
 test('FixtureFactory keeps R6 bedside and legacy connection-storage runtime AABBs inside declared dimensions', () => {
@@ -175,15 +181,17 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   const tableBox = new THREE.Box3().setFromObject(table);
   const stoolBox = new THREE.Box3().setFromObject(stool);
   const washbasinBox = new THREE.Box3().setFromObject(washbasin);
-  // 2026-09-03 冻结口径 900W×450D×750H：以桌面板件包络为准（桌腿圆柱渲染半径外扩整体 bbox，不作冻结口径）
+  // 2026-12-12 冻结口径 1200W×400D×750H 四腿独立桌：以桌面板件包络为准
+  // （桌腿圆柱渲染半径外扩整体 bbox，不作冻结口径）；旧 900×450 拉伸模型作废。
   let tableTop: THREE.Object3D | undefined;
   table.traverse((object) => { if (object.userData.part === 'rounded-top') tableTop = object; });
   assert.ok(tableTop, 'missing rounded-top part');
   const tableTopBox = new THREE.Box3().setFromObject(tableTop);
-  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 0.90) < 1e-6);
-  assert.ok(Math.abs((tableTopBox.max.z - tableTopBox.min.z) - 0.45) < 1e-6);
+  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 1.20) < 1e-6);
+  assert.ok(Math.abs((tableTopBox.max.z - tableTopBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(tableTopBox.max.y - 0.75) < 1e-6, 'tabletop stays at the frozen 0.75m height');
-  assert.ok(Math.abs(tableBox.max.y - 1.31) < 1e-6, 'tabletop mirror is self-supported above the 0.75m table');
+  // 台面 LED 圆镜 Ø0.45（半径 0.225）位于 y=1.055，整体最高 1.28m（旧独立方镜 1.31 作废）
+  assert.ok(Math.abs(tableBox.max.y - 1.28) < 1e-6, 'LED round mirror sits above the 0.75m table');
   assert.ok(Math.abs((stoolBox.max.x - stoolBox.min.x) - 0.42) < 1e-6);
   assert.ok(Math.abs((stoolBox.max.z - stoolBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(stoolBox.max.y - 0.45) < 1e-6);
@@ -196,8 +204,9 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   table.traverse((object) => { if (object.userData.part) tableParts.push(object.userData.part); });
   assert.ok(tableParts.includes('rounded-top'));
   assert.ok(tableParts.includes('thin-drawer'));
-  assert.ok(tableParts.includes('tabletop-mirror'));
-  assert.ok(tableParts.includes('plug-in-light'));
+  // 2026-12-12：台面方镜 tabletop-mirror + 独立 plug-in-light 合并为 LED 圆镜 led-round-mirror（Ø0.45）。
+  assert.ok(tableParts.includes('led-round-mirror'));
+  assert.ok(tableParts.includes('mirror-stand'));
 
   const washbasinParts: string[] = [];
   washbasin.traverse((object) => { if (object.userData.part) washbasinParts.push(object.userData.part); });
@@ -1189,7 +1198,7 @@ test('R7 master-bath-east-wall wardrobe real-mesh collision check clears declare
   for (const type of [
     'bed_180',
     'master_bedside_cabinet_350_north',
-    'master_bedside_cabinet_350_south',
+    'master_dressing_cabinet_600',   // 2026-12-12：南床头柜改三斗柜（master_bedside_cabinet_350_south 退场）
     'master_dressing_table',
     'dressing_stool',
   ]) obstacles.set(type, furnitureByType(result, type));

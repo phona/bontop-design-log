@@ -1422,8 +1422,11 @@ test('双控附加控制线按控制声明算行程：生产值 29.064315m（202
   // 最小 Steiner 子树实算 26.156865→25.474365m（取本夹具 takeoff 现算值重钉）。
   // 算量口径是已画强电路由图上的最小 Steiner 子树，不是各路由长度直接求和；
   // 本断言钉当前生产快照，图算法与连通性缺口由相邻用例覆盖。
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 29.064315) < 1e-6,
-    `双控附加应为 29.064315m，实际 ${takeoff.wire.dualControlExtraM}`);
+  // 2026-12-12 业主裁定三斗柜当南床头柜、南床头双联南移：switch_master_bed_l 沿位 3.368→3.433
+  // （z 8.598→8.663），strong-floor-light-master-bed-link 的联络管 z 行走点由写死改 to:'to' 跟随，
+  // 最小 Steiner 子树实算 29.064315→29.132565m（+0.06825m）；机器实算值见 npm run takeoff:mep。
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 29.132565) < 1e-6,
+    `双控附加应为 29.132565m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

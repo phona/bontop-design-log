@@ -265,6 +265,20 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
+  # 2026-12-12 业主裁定三斗柜当南床头柜（坐东朝西、背靠东墙、抽屉朝西），其声明 AABB
+  # x[3.7604,4.1604] z[8.32,8.92] 由业主明确给定；床 mb.bed_180 的声明 AABB z[6.50,8.30]
+  # 与之留 20mm 间隙，但床 runtime 装饰边梁（FixtureFactory walnut-bed-rail，宽 1.86 vs 声明 1.80，
+  # 外伸 30mm/侧，见 tests/server/master-bedroom-dressing.test.ts 的尺寸双源容差说明）实际南缘 z=8.33，
+  # 与柜北缘 8.32 形成 10mm 的 runtime 接触。这是床具装饰边梁与南床头柜的贴靠，不是两件独立家具
+  # 互压；声明几何无重叠（20mm 间隙），仅渲染细节薄接触，故按 attached 申报、带到期复核。
+  - id: mb_bed_south_bedside_contact
+    rule: pen.furniture.furniture
+    pair: [mb.bed_180, mb.dressing_cabinet]
+    kind: attached
+    reason: "业主 2026-12-12 裁定 0.6m 三斗柜当南床头柜并指定 AABB z[8.32,8.92]；床声明 AABB z≤8.30 与之留 20mm 间隙，仅床 runtime 装饰边梁（实测外伸 30mm）与柜北缘形成 10mm 薄接触，属床具与床头柜贴靠而非互撞。到期复核：床/柜 SKU 外廓一旦变更，若接触扩大到实体互压则改柜位或重定床 rail 外伸，不得靠本豁免放行。"
+    owner: 业主
+    expires: 2027-06-30
+
   # 2026-11-13 issue #116：wardrobe_top_pelmet 豁免已删——950 衣柜 + 顶封已删，
   # 顶封现为通顶柜 mb.full_height_cabinet 2.50–2.80m 固定板的一部分，不再是独立对象。
 
@@ -319,12 +333,15 @@ envelopes:
       declared_basis: "config/house.yaml 热泵烘干机叠放洗衣机上、同面朝东；0.5m 圆门净空为厂家常识估计，非施工依据"
 
     # ── 抽屉/拉篮（drawer）：拉出方向由放置/注释声明 ──
-    - id: env.low_dresser.drawer
-      type: master_hot_season_low_dresser
+    # 2026-12-12：mb.low_dresser（原 1400×480 低斗柜）删除，其抽屉包络同步退场。
+    # 替入的是梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet（当南床头柜），坐东朝西、
+    # 抽屉朝西拉开约 0.35m（业主裁定），故 open_face 由 north 改 west。
+    - id: env.dressing_cabinet.drawer
+      type: master_dressing_cabinet_600
       kind: drawer
-      open_face: north
+      open_face: west
       extend_m: 0.35
-      declared_basis: "config/house.yaml「主卧南侧窗带轻中古六抽矮柜…抽屉朝北」；0.35m 拉出行程为成品抽屉常识值（非施工依据）"
+      declared_basis: "config/house.yaml mb.dressing_cabinet「梳妆台组自带的 0.6m 三斗柜当南床头柜…抽屉朝西拉开约 0.35m」（业主 2026-12-12 裁定）；0.35m 拉出行程为成品抽屉常识值（非施工依据）。原 env.low_dresser.drawer（六抽矮柜、抽屉朝北）随 mb.low_dresser 删除退场，不静默删规则。"
 
     # ── 椅子拉出（chair_pullout）：拉出向从 FixtureFactory recipe 的靠背 local -z 按 rotation 推导 ──
     - id: env.dining_chair.pullout

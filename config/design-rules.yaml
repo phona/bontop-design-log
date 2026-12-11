@@ -86,7 +86,8 @@ budget:
     master_freestanding_wardrobe_062: wardrobe
     master_partition_wardrobe_1600: wardrobe
     master_bedside_cabinet_350_north: dresser
-    master_bedside_cabinet_350_south: dresser
+    # 2026-12-12：master_bedside_cabinet_350_south 退场（由三斗柜替代），类型保留供历史数据解析。
+    master_dressing_cabinet_600: dresser   # 2026-12-12 梳妆台组自带三斗柜当南床头柜，按 dresser topic 计价
     master_dressing_connection_storage: dresser
     study_seasonal_wardrobe_wall: wardrobe
     # 2026-10-05：轻训练套整体删除（DEC-2026-10-05-R9，iteration parent-room-study-swap-20261005）。
@@ -94,7 +95,8 @@ budget:
     # squat_rack / barbell_olympic / weight_plate_set / rubber_training_mat）故意不映射预算，
     # home_fitness_light_set 按 count-only 一套一次计价。删除后不复核上述口径；recipe/dims 在
     # shared/types.ts 与 shared/render/FixtureFactory.ts 保留，供将来重启轻训练时复用。
-    # 2026-09-04 R1：主卧南侧矮柜独立 dresser topic，不并入 wardrobe（主卧 wardrobe roomOverride 已绑定成品窄柜，并入会按柜价重复计价）
+    # 2026-09-04 R1：主卧南侧矮柜独立 dresser topic，不并入 wardrobe（主卧 wardrobe roomOverride 已绑定成品窄柜，并入会按柜价重复计价）。
+    # 2026-12-12 业主裁定低斗柜删除，本映射保留供历史数据解析，不再有 placed 实例。
     master_hot_season_low_dresser: dresser
     tv_display_cabinet: cabinet
     master_bedside_cabinet_north: dresser

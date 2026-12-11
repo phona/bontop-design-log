@@ -723,7 +723,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-04 厨房东墙拆出烤箱柜、西墙电器柜改矮柜，两件均墙锚，挂墙家具 25→26。
     // 2026-12-05 迭代 balcony-basin：阳台东南角小洗手盆 balcony.basin（vanity，vanity_layout 宽深）墙锚 w_balc_south 北脸，挂墙家具 26→27。
     // 2026-12-11：mb.dressing_table 由墙锚改房间相对摆位，墙锚家具 27→26。
-    assert.equal(wallFurniture, 26, '挂墙家具数量变化：2026-12-11 mb.dressing_table 墙锚→房间相对，27→26；新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-12：新增三斗柜 mb.dressing_cabinet 当南床头柜（墙锚 w_mb_east 西脸、along 3.39），挂墙家具 26→27。
+    assert.equal(wallFurniture, 27, '挂墙家具数量变化：2026-12-12 新增 mb.dressing_cabinet 墙锚，26→27；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"26cf5ebf0e16b8bb37b8307c64c398e7946a1b48480342ad74eacfcd19d897ba","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"ea4d2ba512da965170ba90303193389aaaebc031163420ea5f17865f432a5fa2","config/electrical.yaml":"5cff5c4e1664b40716d8fd56dd17f3d4f7104e0e552c4880c03701b10359db27","config/house.yaml":"87dbd59456abd5683f3aaef9306ac3f878a2478635cbe1181fe5eadf53534b25","config/hvac.yaml":"93a0d9234481bbe2bcbc95f2e514212d25cb00e3e636f8ced51f7894114b6323","config/layout/model-geometry.yaml":"fef7fb2e887c4aa8a62a0186dde20c2fff5626f11862f165a4adf4a681fcb511","config/mep-hvac-coordination.yaml":"34c19ce2c7e0e0df6e5140e7c09a2ad33a50e8690aad38a5291cf21f9a0d3ad8","config/model-package-links.yaml":"8af11107904b78c66cb062fc414e0344da7e0e41292ed7b9ff657d4dbc839598","config/model/envelope/ceiling.yaml":"877aa01aa3a0fff275a8bc2e5e3b6667821a08e8df9e1ff019b0b51682b65bff","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"2b918b5cbc23efdab45c9e5498f71064a1ac27f70397f3c19716bf450b0f23fd","config/plumbing.yaml":"0ac6363602bac44f44b8a84a4aab9e7dabeedb6692ce5b83304a0dcc5960c2e9","schedule/phase-1/control.yaml":"f3b21d95d00a5b4b9bd60be3a595bea5db90b7080084721ba6fb60c2320255cf","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"51314bb36ca6b35b8b152e0e1f6823fe29fb58d54913118510419186e8411b2b","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"26cf5ebf0e16b8bb37b8307c64c398e7946a1b48480342ad74eacfcd19d897ba","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"ea4d2ba512da965170ba90303193389aaaebc031163420ea5f17865f432a5fa2","config/electrical.yaml":"a0b9722143c58ea80ca950b92c22c357e7507491334e2cf806b7f5e47a01ee49","config/house.yaml":"9baf400042fe7306c61a2e03feb960741256fa6896bd0bbf48cc7776fad80f0d","config/hvac.yaml":"93a0d9234481bbe2bcbc95f2e514212d25cb00e3e636f8ced51f7894114b6323","config/layout/model-geometry.yaml":"fef7fb2e887c4aa8a62a0186dde20c2fff5626f11862f165a4adf4a681fcb511","config/mep-hvac-coordination.yaml":"7db14a00dc7908a1987d3c6e4200653afb5685ccf4a5a1a9614a1074fccea7be","config/model-package-links.yaml":"311ec68b444effc97ce726883a9ea1fb9f65ebdc703d3a94e924926f582d72cb","config/model/envelope/ceiling.yaml":"877aa01aa3a0fff275a8bc2e5e3b6667821a08e8df9e1ff019b0b51682b65bff","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"2b918b5cbc23efdab45c9e5498f71064a1ac27f70397f3c19716bf450b0f23fd","config/plumbing.yaml":"0ac6363602bac44f44b8a84a4aab9e7dabeedb6692ce5b83304a0dcc5960c2e9","schedule/phase-1/control.yaml":"21150095efb172d3f965ee89d0b23a8e57cd6b0819c5df328071f21fb4d49519","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"8fa99b70d128337713fc0f6d4a986ec411e3783b93aae6fd6e17c911f74ebb96","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 项目进度与阶段 Checkpoint
 
 > 自动生成：请勿直接编辑。维护源为各阶段 control.yaml、roadmap.yaml、phase-scope.yaml、model-package-links.yaml、验收标准和已关联项目配置。  
-> 项目数据指纹：`sha256:3e3267bf2535734960020c75dd4f090a90a86863a09e11d4b1ec56627c500044`（19 个输入文件）  
+> 项目数据指纹：`sha256:c042df3c5d8324b7104542af855c3677ebdadb17f71474e2e761d3c8c895ec6f`（19 个输入文件）  
 > 当前未决断构件：31 个（每个都带 blocker，可读视图跑 npm run docs:generate-pending-view）。
 
 ## 怎么用这份清单
@@ -35,21 +35,21 @@
 | [config/acceptance.yaml](../config/acceptance.yaml) | `26cf5ebf0e16b8bb37b8307c64c398e7946a1b48480342ad74eacfcd19d897ba` |
 | [config/decision-gates.yaml](../config/decision-gates.yaml) | `4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb` |
 | [config/electrical-topology.yaml](../config/electrical-topology.yaml) | `ea4d2ba512da965170ba90303193389aaaebc031163420ea5f17865f432a5fa2` |
-| [config/electrical.yaml](../config/electrical.yaml) | `5cff5c4e1664b40716d8fd56dd17f3d4f7104e0e552c4880c03701b10359db27` |
-| [config/house.yaml](../config/house.yaml) | `87dbd59456abd5683f3aaef9306ac3f878a2478635cbe1181fe5eadf53534b25` |
+| [config/electrical.yaml](../config/electrical.yaml) | `a0b9722143c58ea80ca950b92c22c357e7507491334e2cf806b7f5e47a01ee49` |
+| [config/house.yaml](../config/house.yaml) | `9baf400042fe7306c61a2e03feb960741256fa6896bd0bbf48cc7776fad80f0d` |
 | [config/hvac.yaml](../config/hvac.yaml) | `93a0d9234481bbe2bcbc95f2e514212d25cb00e3e636f8ced51f7894114b6323` |
 | [config/layout/model-geometry.yaml](../config/layout/model-geometry.yaml) | `fef7fb2e887c4aa8a62a0186dde20c2fff5626f11862f165a4adf4a681fcb511` |
-| [config/mep-hvac-coordination.yaml](../config/mep-hvac-coordination.yaml) | `34c19ce2c7e0e0df6e5140e7c09a2ad33a50e8690aad38a5291cf21f9a0d3ad8` |
-| [config/model-package-links.yaml](../config/model-package-links.yaml) | `8af11107904b78c66cb062fc414e0344da7e0e41292ed7b9ff657d4dbc839598` |
+| [config/mep-hvac-coordination.yaml](../config/mep-hvac-coordination.yaml) | `7db14a00dc7908a1987d3c6e4200653afb5685ccf4a5a1a9614a1074fccea7be` |
+| [config/model-package-links.yaml](../config/model-package-links.yaml) | `311ec68b444effc97ce726883a9ea1fb9f65ebdc703d3a94e924926f582d72cb` |
 | [config/model/envelope/ceiling.yaml](../config/model/envelope/ceiling.yaml) | `877aa01aa3a0fff275a8bc2e5e3b6667821a08e8df9e1ff019b0b51682b65bff` |
 | [config/model/envelope/finish-defaults.yaml](../config/model/envelope/finish-defaults.yaml) | `cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d` |
 | [config/model/envelope/floor-zones.yaml](../config/model/envelope/floor-zones.yaml) | `4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243` |
 | [config/model/envelope/openings.yaml](../config/model/envelope/openings.yaml) | `2b918b5cbc23efdab45c9e5498f71064a1ac27f70397f3c19716bf450b0f23fd` |
 | [config/plumbing.yaml](../config/plumbing.yaml) | `0ac6363602bac44f44b8a84a4aab9e7dabeedb6692ce5b83304a0dcc5960c2e9` |
-| [schedule/phase-1/control.yaml](../schedule/phase-1/control.yaml) | `f3b21d95d00a5b4b9bd60be3a595bea5db90b7080084721ba6fb60c2320255cf` |
+| [schedule/phase-1/control.yaml](../schedule/phase-1/control.yaml) | `21150095efb172d3f965ee89d0b23a8e57cd6b0819c5df328071f21fb4d49519` |
 | [schedule/phase-2/control.yaml](../schedule/phase-2/control.yaml) | `bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6` |
 | [schedule/phase-3/control.yaml](../schedule/phase-3/control.yaml) | `fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62` |
-| [schedule/phase-scope.yaml](../schedule/phase-scope.yaml) | `51314bb36ca6b35b8b152e0e1f6823fe29fb58d54913118510419186e8411b2b` |
+| [schedule/phase-scope.yaml](../schedule/phase-scope.yaml) | `8fa99b70d128337713fc0f6d4a986ec411e3783b93aae6fd6e17c911f74ebb96` |
 | [schedule/roadmap.yaml](../schedule/roadmap.yaml) | `e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409` |
 
 任何输入源变化都会使此清单的输入指纹变化；验证器会报告旧视图及变化文件。已通过的现场检查还会比较自身记录的项目数据指纹和验收标准指纹，变化后转为 stale 并阻止付款放行。

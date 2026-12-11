@@ -78,8 +78,10 @@ test('R6 curtain soft envelope stays separate from hard floor collision', () => 
   assert.equal(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.openStack.end, null);
   assert.equal(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.openStack.status, 'site_pending');
   assert.equal(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.floorHardExclusion, null);
-  assert.deepEqual(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.checkedObjects, ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser']);
-  assert.ok(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.retainedObjects.includes('master_hot_season_low_dresser'));
+  // 2026-12-12：两件历史复核对象（master_bedside_cabinet_350_south / master_hot_season_low_dresser）均已退场，
+  // checkedObjects/retainedObjects 清空；软包络常量本身（闭帘几何带/顶盒）仍被 verify-furniture 使用，不删。
+  assert.deepEqual(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.checkedObjects, []);
+  assert.deepEqual(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.retainedObjects, []);
 });
 
 function fixtureSize(type: string): THREE.Vector3 {
@@ -293,12 +295,11 @@ function assertMeshMatchesDims(type: string, width: number, depth: number, toler
   assert.ok(Math.abs(size.z - depth) <= tolerance, `${what} mesh z ${size.z} vs 声明深 ${depth}（容差 ${tolerance}）`);
 }
 
-test('dressing table and stool use the 2026-12-11 south-window-band room-relative transforms', () => {
-  // 2026-12-11 业主认可方案（测试快照更新，非规则）：梳妆桌由墙锚（w_west_upper / along 0.725 /
-  // rotation 90）改房间相对摆位（room + room_dx/room_dz，自房间西北角计量），中心 (3.285,9.17)、
-  // rotation 180、行内 1.2×0.4（原目录 0.90×0.45）；凳仍锚桌，offset (+0.30,0)、行内 0.37×0.37。
-  // 旧墙锚 transform 的钉值（referenceWallFurnitureCenter / 西玻璃 0.20m 缝）随裁定作废，
-  // 保留在 config/house.yaml 的 note 供追溯。
+test('dressing table and stool use the 2026-12-12 south-band room-relative transforms', () => {
+  // 2026-12-12 业主裁定（测试快照更新，非规则）：梳妆桌由 12-11 的中心 (3.285,9.17) 改中心 (2.76,9.00)、
+  // rotation 180、行内 1.2×0.4 不变；AABB x[2.16,3.36] z[8.80,9.20]。梳妆台是独立桌（不再由斗柜托台面），
+  // 0.6m 三斗柜拆成独立南床头柜 mb.dressing_cabinet；凳仍锚桌，offset 归零（收纳态在桌下中心 (2.76,9.00)）、
+  // 行内 0.37×0.37。12-11 的 offset (+0.30,0)/中心 (3.585,9.17) 随裁定作废，保留在 note 供追溯。
   const tableDecl = master.find((item) => item.type === 'master_dressing_table');
   assert.ok(tableDecl, 'missing master_dressing_table');
   assert.equal(tableDecl.room, 'master_bedroom', 'dressing table must be room-relative');
@@ -314,7 +315,7 @@ test('dressing table and stool use the 2026-12-11 south-window-band room-relativ
   assert.equal(table.type, 'master_dressing_table');
   assert.equal(table.id, 'mb.dressing_table');
   assert.ok(Math.abs(table.x! - tableExpected.x) < GAP_EPS && Math.abs(table.z! - tableExpected.z) < GAP_EPS,
-    'dressing table must sit at the room-relative center (3.285, 9.17)');
+    'dressing table must sit at the room-relative center (2.76, 9.00)');
   assert.equal(table.rotation, 180);
   assert.equal(table.width, 1.2);
   assert.equal(table.depth, 0.4);
@@ -326,21 +327,23 @@ test('dressing table and stool use the 2026-12-11 south-window-band room-relativ
   assert.equal(stool.type, 'dressing_stool');
   assert.equal(stool.id, 'mb.dressing_stool');
   assert.ok(Math.abs(stool.x! - stoolExpected.x) < GAP_EPS && Math.abs(stool.z! - stoolExpected.z) < GAP_EPS,
-    'stool must sit at table + declared anchor offset (open east segment)');
+    'stool must sit at table + declared anchor offset (now zero: under table center)');
   assert.equal(stool.width, 0.37);
   assert.equal(stool.depth, 0.37);
   const tableBox = worldAabb(table);
-  assert.ok(Math.abs(tableBox.minX - 2.685) < GAP_EPS && Math.abs(tableBox.maxX - 3.885) < GAP_EPS,
-    'table AABB x[2.685,3.885]');
-  assert.ok(Math.abs(tableBox.minZ - 8.97) < GAP_EPS && Math.abs(tableBox.maxZ - 9.37) < GAP_EPS,
-    'table AABB z[8.97,9.37]');
-  // 凳收纳态 AABB 完整含于桌 footprint（开放段，桌心以东 0.30m）
+  assert.ok(Math.abs(tableBox.minX - 2.16) < GAP_EPS && Math.abs(tableBox.maxX - 3.36) < GAP_EPS,
+    'table AABB x[2.16,3.36]');
+  assert.ok(Math.abs(tableBox.minZ - 8.80) < GAP_EPS && Math.abs(tableBox.maxZ - 9.20) < GAP_EPS,
+    'table AABB z[8.80,9.20]');
+  // 凳收纳态 AABB 完整含于桌 footprint（offset 归零，桌下中心）
   const stoolBox = worldAabb(stool);
   assert.ok(stoolBox.minX >= tableBox.minX - GAP_EPS && stoolBox.maxX <= tableBox.maxX + GAP_EPS);
   assert.ok(stoolBox.minZ >= tableBox.minZ - GAP_EPS && stoolBox.maxZ <= tableBox.maxZ + GAP_EPS);
-  // 整组东端离东墙完成面 x=4.1604 留 0.275m，不能贴墙（贴墙则开放段被南床头柜占掉）
-  assert.ok(Math.abs(4.1604 - tableBox.maxX - 0.275) < 1e-3, 'table group east gap must be 0.275m');
-  assert.equal(master.some((item) => item.type === 'vanity_dresser'), false);
+  // 桌东端离东墙完成面 x=4.1604 留 0.80m，给三斗柜抽屉朝西拉开 0.35m 留余量
+  assert.ok(Math.abs(4.1604 - tableBox.maxX - 0.80) < 1e-3, 'table east gap to east wall must be 0.80m');
+  // 三斗柜已是独立南床头柜（不再是桌下的一段），桌 footprint 内不应出现该 type
+  assert.equal(master.some((item) => item.type === 'master_dressing_cabinet_600' &&
+    worldAabb(item).maxX <= tableBox.maxX + GAP_EPS), false);
 });
 
 test('washbasin-only cabinet preserves envelope and plumbing center without a dressing chair', () => {
@@ -383,14 +386,20 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
   assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
   const north = worldAabb(placed('master_bedside_cabinet_350_north'));
-  const south = worldAabb(placed('master_bedside_cabinet_350_south'));
-  for (const [name, box] of [['north', north], ['south', south]] as const) {
-    assert.ok(Math.abs(box.maxX - bedBox.maxX) < GAP_EPS, `${name} cabinet east edge must align with the bed east edge`);
-    assert.ok(Math.abs((box.maxX - box.minX) - FURNITURE_DIMS.master_bedside_cabinet_350_north.width) < GAP_EPS, `${name} cabinet world x extent must be DIMS width`);
-    assert.ok(Math.abs((box.maxZ - box.minZ) - FURNITURE_DIMS.master_bedside_cabinet_350_north.depth) < GAP_EPS, `${name} cabinet world z extent must be DIMS depth`);
-  }
+  assert.ok(Math.abs(north.maxX - bedBox.maxX) < GAP_EPS, 'north cabinet east edge must align with the bed east edge');
+  assert.ok(Math.abs((north.maxX - north.minX) - FURNITURE_DIMS.master_bedside_cabinet_350_north.width) < GAP_EPS, 'north cabinet world x extent must be DIMS width');
+  assert.ok(Math.abs((north.maxZ - north.minZ) - FURNITURE_DIMS.master_bedside_cabinet_350_north.depth) < GAP_EPS, 'north cabinet world z extent must be DIMS depth');
   assert.ok(Math.abs((bedBox.minZ - north.maxZ) - 0.08) < GAP_EPS, 'north cabinet must stand 0.08m north of the bed');
-  assert.ok(Math.abs((south.minZ - bedBox.maxZ) - 0.08) < GAP_EPS, 'south cabinet must stand 0.08m south of the bed');
+  // 2026-12-12：南床头柜改由 0.6m 三斗柜（master_dressing_cabinet_600）承担，坐东朝西锚 w_mb_east：
+  // 解算 AABB x[3.7604,4.1604] z[8.32,8.92]（仓库解算器实算），东缘贴东墙完成面 4.1604。
+  const south = worldAabb(placed('master_dressing_cabinet_600'));
+  assert.ok(Math.abs(south.minX - 3.7604) < 1e-3 && Math.abs(south.maxX - 4.1604) < 1e-3, 'south dressing cabinet AABB x[3.76,4.16]');
+  assert.ok(Math.abs(south.minZ - 8.32) < 1e-3 && Math.abs(south.maxZ - 8.92) < 1e-3, 'south dressing cabinet AABB z[8.32,8.92]');
+  assert.ok(Math.abs((south.maxX - south.minX) - FURNITURE_DIMS.master_dressing_cabinet_600.depth) < GAP_EPS, 'rotation 270 swaps axes: world x extent = DIMS depth');
+  assert.ok(Math.abs((south.maxZ - south.minZ) - FURNITURE_DIMS.master_dressing_cabinet_600.width) < GAP_EPS, 'rotation 270 swaps axes: world z extent = DIMS width');
+  // 旧「南床头柜距床 0.08m」随三斗柜 AABB z[8.32,8.92] 作废：声明床南缘 8.30 与柜北缘 8.32 留 20mm 间隙，
+  // runtime 床装饰边梁外伸 30mm 形成 10mm 薄接触，已按 attached waiver 显式申报（config/anti-penetration.yaml）。
+  assert.ok(Math.abs((south.minZ - bedBox.maxZ) - 0.02) < 1e-3, 'south cabinet declared AABB stands 0.02m south of the bed');
 });
 
 
@@ -414,35 +423,27 @@ test('removed master-bedroom items stay removed; living room plant survives', ()
 });
 
 
-test('south-window-band low dresser uses the 2026-09-06 east-shifted transform and stays clear of constraints', () => {
-  const dresserDecl = master.find((item) => item.type === 'master_hot_season_low_dresser');
-  assert.ok(dresserDecl, 'missing master_hot_season_low_dresser');
-  const dresser = placed('master_hot_season_low_dresser');
-  // 低柜是 Tier 3 可移动件（房间相对摆位，设计输入）：位置不钉字面量，由窗带/不重叠/
-  // 插座间距三条关系守住；此处只守摆位形式（声明 room/room_dx/room_dz、无墙锚/挂载）与朝向。
-  // （2026-11-16 DDD 模型约束 rebase 跟进：#254 的本条断言写的是绝对摆位，
-  //  rebase 后低柜已迁为房间相对——断言形式跟进，关系断言不动。）
-  assert.equal(dresserDecl.room, 'master_bedroom', 'low dresser must stay room-relative (Tier 3 movable)');
-  assert.ok(dresserDecl.room_dx !== undefined && dresserDecl.room_dz !== undefined, 'low dresser must carry room_dx/room_dz');
-  assert.equal(dresserDecl.wall, undefined);
-  assert.equal(dresserDecl.anchor, undefined);
-  assert.equal(dresserDecl.mount, undefined);
-  assert.equal(dresser.rotation, dresserDecl.rotation);
-  // 尺寸双源对账：抽屉面 0.014m 在构造细节容差内。
-  assertMeshMatchesDims('master_hot_season_low_dresser', FURNITURE_DIMS.master_hot_season_low_dresser.width, FURNITURE_DIMS.master_hot_season_low_dresser.depth, 0.07, 'master_hot_season_low_dresser');
-  // rotation=180 为偶数 quarter-turn：正面（局部 +z）转朝北对房间
-  const box = worldAabb(dresser);
-  // z ⊆ 南侧窗带 [8.95,9.70]（柜高 0.85 < sill 2.07 由 recipe 保证）
-  assert.ok(box.minZ >= 8.95 - GAP_EPS && box.maxZ <= 9.70 + GAP_EPS);
-  // 与床 AABB 不重叠
+test('low dresser stays retired; the 0.6m three-drawer cabinet substitutes as south bedside', () => {
+  // 2026-12-12 业主裁定：mb.low_dresser（1400×480×850 低斗柜）删除；原「南侧窗带 z⊆[8.95,9.70]
+  // 包络 + 不压床 + 距 sock_master_bed_r/curtain 0.5m 净距」四条判据随该对象退场（墓碑见 config/house.yaml
+  // 与 scripts/verify/placement/verify-furniture-placement.ts），不再对已删对象校验——不是放宽，是对象没了。
+  assert.equal(master.some((item) => item.type === 'master_hot_season_low_dresser'), false);
+  assert.equal(master.some((item) => item.id === 'mb.low_dresser'), false);
+  // 南床头柜由梳妆台组自带的 0.6m 三斗柜替代：坐东朝西、背靠东墙、抽屉朝西。
+  const cabinetDecl = master.find((item) => item.type === 'master_dressing_cabinet_600');
+  assert.ok(cabinetDecl, 'missing master_dressing_cabinet_600 (south bedside)');
+  assert.equal(cabinetDecl.id, 'mb.dressing_cabinet');
+  assert.equal(cabinetDecl.wall, 'w_mb_east');
+  assert.equal(cabinetDecl.wall_side, 'west');
+  assert.equal(cabinetDecl.rotation, 270);
+  assert.ok(Math.abs(cabinetDecl.along! - 3.39) < GAP_EPS);
+  const cabinet = placed('master_dressing_cabinet_600');
+  // 尺寸双源：fixture 实测 footprint 与目录声明一致（rotation 270 交换轴，mesh 本地方位仍是 0.60×0.40）。
+  assertMeshMatchesDims('master_dressing_cabinet_600', FURNITURE_DIMS.master_dressing_cabinet_600.width, FURNITURE_DIMS.master_dressing_cabinet_600.depth, 1e-6, 'master_dressing_cabinet_600');
+  const box = worldAabb(cabinet);
+  assert.ok(box.minZ >= 8.32 - GAP_EPS && box.maxZ <= 8.92 + GAP_EPS, 'cabinet z[8.32,8.92]');
+  // 与床 AABB 不重叠（声明南缘 8.30 与柜北缘 8.32 留 20mm）
   const bedBox = worldAabb(placed('bed_180'));
-  assert.ok(box.maxZ <= bedBox.minZ + GAP_EPS || box.minZ >= bedBox.maxZ - GAP_EPS || box.maxX <= bedBox.minX + GAP_EPS || box.minX >= bedBox.maxX - GAP_EPS, 'dresser overlaps bed footprint');
-  // 不侵东侧 sock_master_bed_r / sock_master_curtain 点位 0.5m 内（box-to-point 距离）
-  for (const id of ['sock_master_bed_r', 'sock_master_curtain']) {
-    const socket = point(id);
-    const dx = Math.max(box.minX - socket.x!, socket.x! - box.maxX, 0);
-    const dz = Math.max(box.minZ - socket.z!, socket.z! - box.maxZ, 0);
-    const dist = Math.hypot(dx, dz);
-    assert.ok(dist >= 0.5 - GAP_EPS, `dresser-to-${id} distance ${dist.toFixed(3)}m`);
-  }
+  assert.ok(box.minZ >= bedBox.maxZ - GAP_EPS, 'cabinet declared AABB must not overlap bed');
+  // 抽屉朝西拉开 0.35m 的包络已登记于 config/anti-penetration.yaml env.dressing_cabinet.drawer。
 });

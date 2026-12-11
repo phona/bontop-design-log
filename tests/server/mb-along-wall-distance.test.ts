@@ -171,6 +171,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
       'study.seasonal_wardrobe_step_north': 6.249,
       'study.seasonal_wardrobe_step_south': 7.3,
+      'mb.dressing_cabinet': 8.62, // 2026-12-12：三斗柜当南床头柜，墙锚 w_mb_east 西脸、along 3.39 自 z=5.23 ⇒ 锚点 z=8.62
     };
     const anchored = Object.entries(houseFurnishings()).flatMap(([room, items]) =>
       items
@@ -179,7 +180,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(
       anchored.map(({ item }) => item.id).sort(),
       Object.keys(currentAnchorZ).sort(),
-      '这两面墙上的挂墙家具必须恰好是被特例改写的 5 件',
+      '这两面墙上的挂墙家具必须恰好是被特例改写的 6 件（2026-12-12 新增 mb.dressing_cabinet）',
     );
     for (const { room, item } of anchored) {
       const wall = WALLS[item.wall as string];

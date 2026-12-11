@@ -114,8 +114,11 @@ furniture_profiles:
   mijia_ro_purifier_1400g_under_sink_preview: { profile: freestanding }
   gas_stove: { profile: freestanding }
   master_bedside_cabinet_350_north: { profile: freestanding }
-  master_bedside_cabinet_350_south: { profile: freestanding }
+  master_dressing_cabinet_600: { profile: freestanding } # 2026-12-12 三斗柜当南床头柜，落地成品柜按 freestanding
   master_dressing_table: { profile: freestanding }
+  # 2026-12-12 退场两型保留供历史数据解析：master_bedside_cabinet_350_south（被三斗柜替代）、
+  # master_hot_season_low_dresser（低斗柜删除）；不再有 placed 实例。
+  master_bedside_cabinet_350_south: { profile: freestanding }
   master_hot_season_low_dresser: { profile: freestanding }
   plant_fiddle: { profile: freestanding }
   range_hood: { profile: freestanding }

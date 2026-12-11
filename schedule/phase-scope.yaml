@@ -29,8 +29,10 @@ phases:
     budget_exclude_topics: [water_purifier, dryer]
     furnishing_rules:
       master_bedroom:
-        # placed：床/南北床头柜/台盆柜/低柜；count-only：龙头/床垫/窗帘/灯。
-        include_ids: [mb.bed_180, mb.bedside_cabinet_north, mb.bedside_cabinet_south, mb.washbasin_cabinet, mb.low_dresser]
+        # placed：床/北床头柜/南床头柜（0.6m 三斗柜）/台盆柜；count-only：龙头/床垫/窗帘/灯。
+        # 2026-12-12：mb.bedside_cabinet_south（被三斗柜替代）与 mb.low_dresser（删除）退场，
+        # 新增 mb.dressing_cabinet（三斗柜当南床头柜）；梳妆台/凳仍二期（见 exclude_ids）。
+        include_ids: [mb.bed_180, mb.bedside_cabinet_north, mb.dressing_cabinet, mb.washbasin_cabinet]
         include_types: [faucet, mattress_180, curtain_set, ceiling_light]
         # 通顶定制柜与梳妆台凳留二期。
         # 2026-11-13 issue #116：950 衣柜 + 底柜 + 双悬浮板 + 三件 PVC 链件 + 内机出口示意已删，冷凝链已退役。
