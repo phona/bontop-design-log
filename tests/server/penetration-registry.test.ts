@@ -146,9 +146,6 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
     { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
     { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
-    { id: 'rug_living_sofa_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.sofa_3seat'] },
-    { id: 'rug_living_footstool_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.footstool'] },
-    { id: 'rug_living_side_table_stacked', type: 'stacked', pair: ['ld.rug_living', 'ld.side_table'] },
   ];
 
   it('keeps the 20 current migrated relationships as complete waivers carrying the original kind', () => {

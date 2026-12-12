@@ -209,7 +209,7 @@ export function lintElectricalTopology(
     if (point.wall && context.suppressedWallIds?.includes(point.wall)) issue('error', 'suppressed_wall_mount', `Point ${point.id} references suppressed/glass wall ${point.wall}`, point.id);
     if (point.wall && context.layout && !context.layout.walls.some((wall) => wall.id === point.wall)) issue('warning', 'unknown_wall', `Point ${point.id} references unknown wall ${point.wall}`, point.id);
   }
-  const tvSocket = pointMap.get('sock_living_tv');
+  const tvSocket = pointMap.get('sock_living_tv_east');
   // 2026-12-10 半去客厅化：电视插座的服务对象由西墙低柜改为移动电视架本体（ld.tv_65，
   // 绝对坐标 (7.75,8.00)）。低柜已移位到沙发背后东侧，不再是插座的邻近目标。
   // 位置仍经共享解算取（#238 Codex major：不得只按声明 x/z 找，否则关系锚对象会被静默排除）。

@@ -146,7 +146,6 @@ furniture_profiles:
   wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
   wall_art_bw_floral: { profile: freestanding } # 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉，8° 后仰倚东墙、不挂墙不打孔；放电视柜顶，可移
   vase_monstera_glass: { profile: freestanding } # 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；放电视柜顶，可移
-  rug_living: { profile: freestanding } # 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m、低绒 15mm，平铺地面；与沙发/脚凳/边几的平面重叠见 verify-furniture 层叠豁免与 anti-penetration waivers
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }
   # ── mep_coordination：机电协调构件（管线 / 管井 / 换气通风设备，按协调示意维护）──

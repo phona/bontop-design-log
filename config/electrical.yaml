@@ -37,6 +37,28 @@
   note: "客厅东南通用 utility 位（2026-10-17 语义重写，DEC-2026-10-17-R20）：原『饮水机位』服务对象已迁水吧（sock_waterbar），本点改服务回南天除湿机/吸尘器充电——南宁回南天为项目已登记需求（同客卫电热毛巾架动机）；东墙整条 run 仅此一个低位墙插，地插不适合除湿机常插。坐标不变，归 ordinary_power_living；2026-12-10 批 A（业主裁定取消地插与落地灯）：兼作沙发区临时插排取电点，沙发区用电由此经可移 3m 插线板临时取电，不用时收起、地板上不留任何东西"
   status: inferred
 
+- id: sock_living_tv_east
+  status: inferred
+  room: living_dining
+  wall: w_be_west
+  wall_side: west
+  along: 3.40
+  face_offset: -0.06
+  type: socket
+  height: 0.3
+  count: 2
+  note: "东墙电视专用低位五孔预留（2026-12-12 业主裁定：东墙可以留、成本不高）：w_be_west 为 200mm 实体隔墙（非玻璃幕墙、无 suppress），电视 A 形架 (12.75,7.70) 斜摆 6° 后方，z≈7.67、h=0.30，避开东侧矮柜 ld.tv_cabinet_east（z[8.475,9.525]、高 0.48m）；与 sock_living_water（along 3.58）同墙相邻、归 ordinary_power_living，支线自该点串联"
+- id: net_living_east
+  status: inferred
+  room: living_dining
+  wall: w_be_west
+  wall_side: west
+  along: 3.29
+  face_offset: -0.06
+  type: network
+  height: 0.3
+  note: "东墙电视网口预留（2026-12-12 业主裁定与 sock_living_tv_east 同批留）：w_be_west 实体隔墙客厅面，z≈7.56、h=0.30，电视架后方低位，避开东侧矮柜；弱电走地支线 weak-floor-living-east 回弱电箱"
+
 - id: sock_fridge_living
   room: living_dining
   wall: w_gbath_east

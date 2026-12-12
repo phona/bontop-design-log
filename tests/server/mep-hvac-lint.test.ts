@@ -267,7 +267,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-master', 'strong-light-parent', 'strong-light-child', 'strong-light-study',
   'strong-light-kitchen', 'strong-ded-dishwasher', 'strong-ded-washer-dryer', 'strong-ded-bathheaters-mbath',
   'strong-ded-bathheaters-gbath', 'strong-power-living', 'strong-power-living-west-wall', 'strong-power-living-tv-high',
-  'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-curtain',
+  'strong-power-living-tv-led', 'strong-power-living-tv-east', 'weak-living-east', 'strong-power-living-gateway', 'strong-power-living-curtain',
   'strong-light-living-west-downlights', 'strong-light-living-east-downlights',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
@@ -396,7 +396,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 55, // 2026-12-11 roam3 评审 P1-4：东边吊补一只筒灯 light_living_east_down_4 支线末端下引新增 1 处，54→55（与 verify:facts registered_conflicts 同值）；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54（与 verify:facts registered_conflicts 同值）
+  ceiling_clearance_unverified: 56, // 2026-12-11 roam3 评审 P1-4：东边吊补一只筒灯 light_living_east_down_4 支线末端下引新增 1 处，54→55（与 verify:facts registered_conflicts 同值）；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54（与 verify:facts registered_conflicts 同值）
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -686,7 +686,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   assert.equal(result.counts.errors, 18, 'verify:mep errors 应为 18（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1）');
   // 2026-12-10 合并树重算：门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2 + 远端走地/删点/热水器等净增量后实算 254。
   // 2026-12-11 roam3 评审 P1-4：东边吊补一只筒灯 light_living_east_down_4，支线末端下引新增 ceiling_clearance_unverified 1 处，warnings 253→254。
-  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（2026-12-11 东边吊补一只筒灯，253→254；逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 256, 'verify:mep warnings 应为 256（2026-12-11 东边吊补一只筒灯，253→254；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });

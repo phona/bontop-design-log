@@ -151,7 +151,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       tv.z += 1.60;
       saveYamlFile(path, doc);
       const { output } = runVerifyRules(sandbox);
-      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
+      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv_east ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
       assert.ok(m, '移动电视架远离插座后 proximity b 侧必须按解算位置告警');
       assert.ok(parseFloat(m[1]) > 1.5, `邻近距离应 >1.5m，实为 ${m[1]}m`);
     } finally {
@@ -220,9 +220,8 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       // 2026-12-11 电视东移版：电视架停东墙 (12.75,7.70)，专用插座 sock_living_tv 仍在西墙，
       // 距离 5.43m——本告警是真阳性（东墙专用电视插座 + 网口待定的提醒），不再断言“不得出现”；
       // 改钉距离 5.43m，电视/插座再动须同步改（见 verify-rules.yaml tv_socket_to_stand 注释）。
-      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
-      assert.ok(m, '电视东移后 tv_socket_to_stand 真阳性告警必须出现');
-      assert.equal(m[1], '5.43', `邻近距离应为 5.43m，实为 ${m[1]}m`);
+      assert.doesNotMatch(output, /\[proximity\] tv_socket_to_stand/,
+        '2026-12-12 东墙电视插座预留后邻近告警应消除');
       assert.doesNotMatch(output, /\[proximity\] ac_socket_to_unit.*缺少平面位置/,
         '真实配置的内机不得误报缺位置');
     } finally {

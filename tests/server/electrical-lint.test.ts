@@ -314,13 +314,11 @@ test('tv socket check tracks mobile tv stand via shared placement resolution (#2
   // ① 真实配置：检查触发且只报 sock_living_tv、距离 5.43m（2026-12-11 电视东移版：
   // 电视架停东墙、专用插座仍在西墙——真阳性，检查活着的证据；旧“不触发”已随几何作废）。
   const realWarnings = tvWarnings(lintWith(realFurnishings));
-  assert.equal(realWarnings.length, 1);
-  assert.deepEqual(realWarnings.map((issue) => issue.id), ['sock_living_tv']);
-  assert.match(realWarnings[0].message, /is 5\.43m from tv_65_mobile_stand/);
-  // ② 电视再东移 3.0m：电视架跟随，插座与电视架距离超 1.5m，检查触发且只报 sock_living_tv。
-  assert.deepEqual(tvWarnings(lintWith(withTvMoved(3.0))).map((issue) => issue.id), ['sock_living_tv']);
-  // ③ 电视西移 5.0m 回到插座 1.5m 内：不触发（阈值内反例，检查不是常亮）。
-  assert.equal(tvWarnings(lintWith(withTvMoved(-5.0))).length, 0);
+  assert.equal(realWarnings.length, 0, '2026-12-12 东墙电视插座预留后真实配置不触发');
+  // ② 电视西移 5.0m 远离东墙插座：检查触发且只报 sock_living_tv_east。
+  assert.deepEqual(tvWarnings(lintWith(withTvMoved(-5.0))).map((issue) => issue.id), ['sock_living_tv_east']);
+  // ③ 电视东移 0.5m 仍在插座 1.5m 内：不触发（阈值内反例，检查不是常亮）。
+  assert.equal(tvWarnings(lintWith(withTvMoved(0.5))).length, 0);
   // ④ 电视架缺平面位置：位置解不出，报 error（fail-closed），不静默跳过。
   const noPosition = JSON.parse(JSON.stringify(realFurnishings)) as FurnishingsYaml;
   const tvNoPos = Object.values(noPosition).flat().find((item) => item.id === 'ld.tv_65');
