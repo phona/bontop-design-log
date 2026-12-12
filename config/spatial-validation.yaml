@@ -143,9 +143,12 @@ furniture_profiles:
   low_chest_closed_105_niche: { profile: freestanding } # 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
   plant_stand_legged: { profile: freestanding } # 2026-12-11 西墙台阶弱化：带腿小花架 0.45×0.35m + 盆栽绿植，放西墙薄厚段交接 jog（z=8.215）处
   table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
+  table_lamp_dining: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
   wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
+  wall_art_leaning_dining: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
   wall_art_bw_floral: { profile: freestanding } # 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉，8° 后仰倚东墙、不挂墙不打孔；放电视柜顶，可移
   vase_monstera_glass: { profile: freestanding }
+  vase_dining_table: { profile: freestanding }
   wall_art_vertical_east: { profile: freestanding } # 2026-12-12 东墙竖幅画，挂墙色块 # 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；放电视柜顶，可移
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }

@@ -124,6 +124,9 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_cabinet_run', 'mijia_ro_purifier_1400g_under_sink_preview'], // Under-sink purifier body is intentionally contained by the sink-base run.
   ['waterbar_low_cabinet_800_preview', 'mijia_instant_dispenser_s1_preview'], // Countertop appliance rests on the dining waterbar top.
   ['waterbar_low_cabinet_800_preview', 'coffee_machine_em450'], // EM450 is moved to the dining waterbar top in this preview.
+  ['waterbar_low_cabinet_800_preview', 'wall_art_leaning_dining'], // 2026-12-12 餐厅软装：画倚餐边柜顶
+  ['waterbar_low_cabinet_800_preview', 'table_lamp_dining'], // 2026-12-12 餐厅软装：台灯放餐边柜顶
+  ['dining_table_round', 'vase_dining_table'], // 2026-12-12 餐厅软装：转盘花瓶放圆桌中心
   ['kitchen_countertop_bridge', 'kitchen_cabinet_run'], // bridge intentionally overlaps both run ends to make one continuous countertop
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation

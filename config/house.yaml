@@ -681,6 +681,10 @@ furnishings:
     - { type: mijia_instant_dispenser_s1_preview, id: ld.dispenser_s1, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.04, z: -0.5448 } }, rotation: 90 }
     # 同一台EM450从厨房移至餐厅候选位，按220×285×305mm，面朝东；底面y=0.85m、顶面y=1.155m。未新增第二台。；#98 Tier 2 anchor 相对水吧柜，同上
     - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: -0.1848 } }, rotation: 90 }
+    # 2026-12-12 餐厅软装补齐（用户点头，色块程序化）：餐边柜三筒灯三组陈列左画中咖啡右台灯绿植、桌面转盘花瓶、墙面画错落；餐垫/转盘为桌面小件不单独建模，走向记此。吸顶灯上下发光选型 wow 808起，灯型走向见 electrical light_dining_pendant note。
+    - { type: wall_art_leaning_dining, id: ld.art_dining_sideboard, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.08, z: 0.30 } }, rotation: 90 } # 左组：靠放中古画加书，倚客卫东墙
+    - { type: table_lamp_dining, id: ld.table_lamp_dining, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.85 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: 0.08, z: 0.72 } }, rotation: 0 } # 右组：小台灯加绿植，3000K暖光
+    - { type: vase_dining_table, id: ld.vase_dining_table, support: { kind: furniture, host: ld.dining_table, surface: 0.77 }, anchor: { source: furniture, id: ld.dining_table, offset: { x: 0, z: 0 } }, rotation: 0 } # 桌面中心胡桃转盘小花瓶枝条，六张圆形编织餐垫席位感
   kitchen:
     # 3D 用显式柜体段：北墙玻璃幕只做落地柜+台面；东墙实体墙承载烤箱、灶台与烟机；冰箱已移至客餐厅候选位。
     # 北墙 run 拆两段留洗碗机桥位（2026-12-03 冻结：水槽在西北柜，洗碗机保持桥位、位于水槽以东；

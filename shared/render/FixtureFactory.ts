@@ -508,7 +508,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 与 0.91m 台面形成约 0.25m 座面差，短时早餐使用。
     type: 'stool_round',
     parts: [
-      { shape: 'lathe', size: [0.34, 0.05, 0.34], profile: [[0, 0], [0.155, 0], [0.17, 0.008], [0.17, 0.042], [0.155, 0.05], [0, 0.05]], position: [0, 0.635, 0], color: '#8a7a68', part: 'seat', materialRole: 'upholstery' },
+      { shape: 'lathe', size: [0.34, 0.05, 0.34], profile: [[0, 0], [0.155, 0], [0.17, 0.008], [0.17, 0.042], [0.155, 0.05], [0, 0.05]], position: [0, 0.635, 0], color: '#e8e0d4', part: 'seat', materialRole: 'upholstery' },
       { shape: 'frustum', size: [0.015, 0.61, 0.011], position: [0, 0.305, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'stem', materialRole: 'fixture_metal' },
       { shape: 'frustum', size: [0.14, 0.02, 0.15], position: [0, 0.01, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'base', materialRole: 'fixture_metal' },
       { shape: 'tube', size: [0.232, 0.012, 0.232], points: Array.from({ length: 12 }, (_, index) => [Math.cos(index / 12 * Math.PI * 2) * 0.11, 0, Math.sin(index / 12 * Math.PI * 2) * 0.11] as [number, number, number]), radius: 0.006, closed: true, segments: 48, position: [0, 0.22, 0], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'footrest-ring', materialRole: 'hardware' },
@@ -517,8 +517,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     type: 'dining_chair',
     parts: [
-      { shape: 'rounded_box', size: [0.45, 0.08, 0.45], cornerRadius: 0.0336, position: [0, 0.45, 0], color: '#888888', roughness: 0.9, part: 'seat', materialRole: 'upholstery' },
-      { shape: 'rounded_box', size: [0.45, 0.40, 0.06], cornerRadius: 0.025, position: [0, 0.65, -0.19], color: '#666666', roughness: 0.9, part: 'back', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.45, 0.08, 0.45], cornerRadius: 0.0336, position: [0, 0.45, 0], color: '#d8cbb8', roughness: 0.9, part: 'seat', materialRole: 'upholstery' },
+      { shape: 'rounded_box', size: [0.45, 0.40, 0.06], cornerRadius: 0.025, position: [0, 0.65, -0.19], color: '#cbb99f', roughness: 0.9, part: 'back', materialRole: 'upholstery' },
       { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [-0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-left', materialRole: 'hardware' },
       { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [0.19, 0.215, -0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-back-right', materialRole: 'hardware' },
       { shape: 'frustum', size: [0.010, 0.43, 0.015], position: [-0.19, 0.215, 0.19], color: '#444444', metalness: 0.8, roughness: 0.4, part: 'leg-front-left', materialRole: 'hardware' },
@@ -978,6 +978,60 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.08, 0.12, 0.006], position: [0.08, 0.4195, 0.0327], rotation: [0.1396, 0, 0], color: '#3a3a3a', roughness: 0.9, part: 'bloom-mid', materialRole: 'artwork' },
       { shape: 'box', size: [0.07, 0.10, 0.006], position: [0.10, 0.2413, 0.0077], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.9, part: 'bloom-small', materialRole: 'artwork' },
       { shape: 'box', size: [0.06, 0.06, 0.006], position: [-0.02, 0.1225, -0.0091], rotation: [0.1396, 0, 0], color: '#3a3a3a', roughness: 0.9, part: 'bud', materialRole: 'artwork' },
+    ],
+  },
+  {
+    // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，倚在北侧低斗柜顶（不挂墙、不打孔）。
+    // 米白衬板薄框 + 米白底 + 橙/绿/棕几何植物，颜色呼应陶土毯与姜黄抱枕；背板亦为浅色，
+    // 偶然看到背面也不再是一块深棕板。北侧柜离东墙 1.24m，画靠不上墙，
+    // 故 8° 后仰；倾角按 cos 0.99027 / sin 0.13917 烘进每件位置与旋转（绕局部 x 轴 -0.1396rad，
+    // 顶部向局部 -z 倒；rotation 90 后局部 -z 朝西，画顶向西后仰、画面朝东对餐厅/玄关）。关键几何：绕框底后缘着地（框底后缘贴柜顶、前缘微抬，符合实物倚放；
+    // 框中心 y 取 0.3477，使最低点高于柜顶 0.06mm、不触发穿透 1e-5 容差），背后三角木楔现场另配、不进模型几何。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
+    // 2026-12-11 roam3 评审 P0-1：rotation 270→90（正面改朝东/东南对餐厅与进门的人），背板改浅色；只改朝向与背板色，不动画稿细节。
+    type: 'wall_art_leaning_dining',
+    offsetY: 0.85,
+    parts: [
+      { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#e8e0cf', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
+      { shape: 'box', size: [0.02, 0.30, 0.006], position: [-0.10, 0.3204, -0.0268], rotation: [-0.1396, 0, 0], color: '#46653f', roughness: 0.9, part: 'stem', materialRole: 'artwork' },
+      { shape: 'box', size: [0.10, 0.16, 0.006], position: [-0.13, 0.4789, -0.0491], rotation: [-0.1396, 0, 0], color: '#c98f3d', roughness: 0.9, part: 'leaf-orange', materialRole: 'artwork' },
+      { shape: 'box', size: [0.09, 0.13, 0.006], position: [0.07, 0.4195, -0.0407], rotation: [-0.1396, 0, 0], color: '#58784d', roughness: 0.9, part: 'leaf-green', materialRole: 'artwork' },
+      { shape: 'box', size: [0.08, 0.11, 0.006], position: [0.09, 0.2412, -0.0157], rotation: [-0.1396, 0, 0], color: '#8a5a3b', roughness: 0.9, part: 'leaf-brown', materialRole: 'artwork' },
+      { shape: 'box', size: [0.13, 0.08, 0.006], position: [-0.02, 0.1125, 0.0025], rotation: [-0.1396, 0, 0], color: '#b8794e', roughness: 0.9, part: 'pot', materialRole: 'artwork' },
+      { shape: 'box', size: [0.07, 0.07, 0.006], position: [0.12, 0.5581, -0.0602], rotation: [-0.1396, 0, 0], color: '#d7a461', roughness: 0.9, part: 'sun', materialRole: 'artwork' },
+    ],
+  },
+  {
+    // 2026-12-10 更丰富更高级：低处暖光层——北侧低斗柜顶放一盏小台灯（黄铜底座 + 细柱 + 米白布罩 Ø0.18m，
+    // 总高 0.35m，灯罩自发光暖色 #ffe9c4 即 3000K，与主灯薄环 + 筒灯洗墙统一色温、不混 4000K）。
+    // 晚上主灯/筒灯/台灯三处亮度不一样，房间才立体。电源走沙发后可移插线板（sock_living_water + 3m 线），不新增电气点。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（宿主 ld.low_chest_north 顶面 0.48m，2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
+    // 2026-12-11 roam3 评审 P1-2：灯罩改米白亚麻 #f5e6c8 一档、自发光色改暖白 #ffe9c4（只改罩色，不动发光强度 2、底座与细柱）。
+    type: 'table_lamp_dining',
+    offsetY: 0.85,
+    parts: [
+      { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
+      { shape: 'cylinder', size: [0.014, 0.34, 0.014], position: [0, 0.19, 0], color: '#5a4632', roughness: 0.5, part: 'stem', materialRole: 'cabinet_foot' },
+      { shape: 'cylinder', size: [0.11, 0.18, 0.11], position: [0, 0.36, 0], color: '#f5e6c8', roughness: 0.9, emissive: '#ffe9c4', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
+    ],
+  },
+  {
+    // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶——透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、
+    // 总高约 0.82m（瓶 0.30m + 叶出瓶口约 0.52m）。瓶身是素面透明玻璃、不是长虹玻璃：
+    // 不走 fluted_glass（那路会进长虹竖纹 machinery、缺 paneWidth 即报诊断），走标准材质
+    // transparent + opacity 0.35（transparent + opacity 快路径，不用 transmission，见 AGENTS.md
+    // 渲染性能铁律）；花瓶与叶为设计值，待实物选定。
+    // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
+    type: 'vase_dining_table',
+    offsetY: 0.77,
+    parts: [
+      { shape: 'cylinder', size: [0.16, 0.30, 0.16], position: [0, 0.15, 0], color: '#dfe8e4', roughness: 0.08, transparent: true, opacity: 0.35, part: 'vase' },
+      { shape: 'cylinder', size: [0.012, 0.30, 0.012], position: [-0.03, 0.42, 0], rotation: [0, 0, 0.12], color: '#3a5a3a', roughness: 0.9, part: 'stem-left', materialRole: 'plant' },
+      { shape: 'cylinder', size: [0.012, 0.28, 0.012], position: [0.04, 0.40, 0.01], rotation: [0, 0, -0.15], color: '#3a5a3a', roughness: 0.9, part: 'stem-right', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.20, 0.18, 0.015], cornerRadius: 0.04, position: [-0.05, 0.60, 0], rotation: [0.12, 0, 0.35], color: '#2f4a2f', roughness: 0.9, part: 'leaf-left', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.20, 0.18, 0.015], cornerRadius: 0.04, position: [0.06, 0.66, 0.02], rotation: [-0.08, 0, -0.30], color: '#3a5a3a', roughness: 0.9, part: 'leaf-right', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.17, 0.15, 0.015], cornerRadius: 0.04, position: [0.01, 0.74, -0.02], rotation: [0.18, 0, 0.08], color: '#2f4a2f', roughness: 0.9, part: 'leaf-top', materialRole: 'plant' },
     ],
   },
   {

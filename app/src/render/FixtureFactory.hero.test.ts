@@ -26,7 +26,7 @@ describe('hero furniture geometry', () => {
         (part(chair, id).geometry as THREE.CylinderGeometry).parameters.radiusTop,
       );
     }
-    expect(colors(chair)).toEqual(['888888', '666666', '444444', '444444', '444444', '444444']);
+    expect(colors(chair)).toEqual(['d8cbb8', 'cbb99f', '444444', '444444', '444444', '444444']);
   });
 
   it('gives the round dining table a thin lathe top, transition edge, and tapered pedestal', () => {
@@ -80,6 +80,6 @@ describe('hero furniture geometry', () => {
     expect(part(stool, 'seat').geometry).toBeInstanceOf(THREE.LatheGeometry);
     expect(part(stool, 'footrest-ring').geometry).toBeInstanceOf(THREE.TubeGeometry);
     expect((part(stool, 'footrest-ring').geometry as THREE.TubeGeometry).parameters.closed).toBe(true);
-    expect(colors(stool)).toEqual(['8a7a68', '444444', '444444', '444444']);
+    expect(colors(stool)).toEqual(['e8e0d4', '444444', '444444', '444444']);
   });
 });
