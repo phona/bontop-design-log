@@ -61,8 +61,8 @@ describe('hero furniture geometry', () => {
     expect(lamp.children).toHaveLength(3);
     expect(part(lamp, 'shade').geometry).toBeInstanceOf(THREE.LatheGeometry);
     expect(part(lamp, 'stem').geometry).toBeInstanceOf(THREE.TubeGeometry);
-    expect((part(lamp, 'stem').geometry as THREE.TubeGeometry).parameters.radius).toBe(0.0125);
-    expect(colors(lamp)).toEqual(['4b4035', '6f6255', 'e8dfcf']);
+    expect((part(lamp, 'stem').geometry as THREE.TubeGeometry).parameters.radius).toBe(0.015);
+    expect(colors(lamp)).toEqual(['4a382a', '5a4632', 'f5e6c8']); // 2026-12-12 东墙170cm布罩胡桃木色
   });
 
   it('rounds the coffee table edge and tapers its base', () => {

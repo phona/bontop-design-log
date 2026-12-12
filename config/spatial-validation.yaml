@@ -145,7 +145,8 @@ furniture_profiles:
   table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
   wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
   wall_art_bw_floral: { profile: freestanding } # 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉，8° 后仰倚东墙、不挂墙不打孔；放电视柜顶，可移
-  vase_monstera_glass: { profile: freestanding } # 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；放电视柜顶，可移
+  vase_monstera_glass: { profile: freestanding }
+  wall_art_vertical_east: { profile: freestanding } # 2026-12-12 东墙竖幅画，挂墙色块 # 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；放电视柜顶，可移
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }
   # ── mep_coordination：机电协调构件（管线 / 管井 / 换气通风设备，按协调示意维护）──

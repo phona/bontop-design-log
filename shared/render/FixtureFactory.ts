@@ -136,9 +136,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // footprint instead of accepting a silently skipped type.
     type: 'floor_lamp',
     parts: [
-      { shape: 'frustum', size: [0.14, 0.025, 0.15], position: [0, 0.0125, 0], color: '#4b4035', metalness: 0.45, roughness: 0.5, part: 'base', materialRole: 'fixture_metal' },
-      { shape: 'tube', size: [0.025, 1.355, 0.025], points: [[0, 0.025, 0], [0, 1.38, 0]], radius: 0.0125, position: [0, 0, 0], color: '#6f6255', metalness: 0.65, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
-      { shape: 'lathe', size: [0.26, 0.24, 0.26], profile: [[0, 0], [0.13, 0], [0.10, 0.24], [0, 0.24]], position: [0, 1.48, 0], color: '#e8dfcf', roughness: 0.8, part: 'shade', materialRole: 'fixture_diffuser' },
+      // 2026-12-12 东墙落地灯：170cm 布罩胡桃木色，E27 可换泡，灯泡 2700-3000K Ra>=95
+      { shape: 'cylinder', size: [0.14, 0.025, 0.14], position: [0, 0.0125, 0], color: '#4a382a', roughness: 0.5, part: 'base', materialRole: 'cabinet_foot' },
+      { shape: 'tube', size: [0.03, 1.42, 0.03], points: [[0, 0.025, 0], [0, 1.45, 0]], radius: 0.015, position: [0, 0, 0], color: '#5a4632', roughness: 0.5, part: 'stem', materialRole: 'cabinet_foot' },
+      { shape: 'lathe', size: [0.34, 0.26, 0.34], profile: [[0, 0], [0.17, 0], [0.15, 0.26], [0, 0.26]], position: [0, 1.57, 0], color: '#f5e6c8', roughness: 0.9, emissive: '#ffe9c4', emissiveIntensity: 1.6, noBatch: true, part: 'shade', materialRole: 'lampshade' },
     ],
   },
   {
@@ -923,8 +924,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     offsetY: 0.48,
     parts: [
       { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
-      { shape: 'cylinder', size: [0.012, 0.26, 0.012], position: [0, 0.15, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'stem', materialRole: 'fixture_metal' },
-      { shape: 'cylinder', size: [0.18, 0.16, 0.18], position: [0, 0.27, 0], color: '#f5e6c8', roughness: 0.9, emissive: '#ffe9c4', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
+      { shape: 'cylinder', size: [0.014, 0.34, 0.014], position: [0, 0.19, 0], color: '#5a4632', roughness: 0.5, part: 'stem', materialRole: 'cabinet_foot' },
+      { shape: 'cylinder', size: [0.11, 0.18, 0.11], position: [0, 0.36, 0], color: '#f5e6c8', roughness: 0.9, emissive: '#ffe9c4', emissiveIntensity: 2, noBatch: true, part: 'shade', materialRole: 'lampshade' },
     ],
   },
   {
@@ -1044,14 +1045,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // rotation=90 后长边仍沿世界 z、柜门朝西（2026-12-11 电视东移版：柜子跟沙发到背后西侧、门朝西面过道）。品牌/型号/价格待选款后定。
     type: 'low_chest_closed_105',
     parts: [
-      { shape: 'box', size: [1.05, 0.36, 0.40], position: [0, 0.30, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.50, 0.33, 0.018], position: [-0.26, 0.30, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.50, 0.33, 0.018], position: [0.26, 0.30, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [1.20, 0.36, 0.40], position: [0, 0.30, 0], color: '#4a382a', part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.20, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.575, 0.33, 0.018], position: [-0.30, 0.30, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.575, 0.33, 0.018], position: [0.30, 0.30, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
       { shape: 'box', size: [0.012, 0.33, 0.012], position: [0, 0.30, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
-      ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.594, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.594, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
+      ...[-0.52, 0.52].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
     ],
   },
   {
@@ -1079,18 +1080,18 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 层叠豁免见 verify-furniture-placement。南侧一只仍用 low_chest_closed_105（封闭门），两只不再同款。
     type: 'low_chest_closed_105_niche',
     parts: [
-      { shape: 'box', size: [1.05, 0.21, 0.40], position: [0, 0.225, 0], color: '#4a382a', part: 'lower-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.05, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.50, 0.20, 0.018], position: [-0.26, 0.23, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.50, 0.20, 0.018], position: [0.26, 0.23, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [1.20, 0.21, 0.40], position: [0, 0.225, 0], color: '#4a382a', part: 'lower-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.20, 0.02, 0.42], position: [0, 0.47, 0], color: '#654b37', part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.575, 0.20, 0.018], position: [-0.30, 0.23, -0.206], color: '#5a4632', part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.575, 0.20, 0.018], position: [0.30, 0.23, -0.206], color: '#5a4632', part: 'door-front-right', materialRole: 'door_front' },
       { shape: 'box', size: [0.012, 0.20, 0.012], position: [0, 0.23, -0.218], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.97, 0.13, 0.02], position: [0, 0.395, 0.15], color: '#503e2e', part: 'open-niche-back', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.97, 0.025, 0.30], position: [0, 0.3425, -0.03], color: '#6a503b', part: 'open-niche-shelf', materialRole: 'shelf' },
-      { shape: 'box', size: [0.02, 0.13, 0.36], position: [-0.515, 0.395, 0], color: '#4a382a', part: 'open-niche-side-left', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.02, 0.13, 0.36], position: [0.515, 0.395, 0], color: '#4a382a', part: 'open-niche-side-right', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
-      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.519, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
-      ...[-0.45, 0.45].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [1.12, 0.13, 0.02], position: [0, 0.395, 0.15], color: '#503e2e', part: 'open-niche-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [1.12, 0.025, 0.30], position: [0, 0.3425, -0.03], color: '#6a503b', part: 'open-niche-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [0.02, 0.13, 0.36], position: [-0.59, 0.395, 0], color: '#4a382a', part: 'open-niche-side-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.02, 0.13, 0.36], position: [0.59, 0.395, 0], color: '#4a382a', part: 'open-niche-side-right', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [-0.594, 0.30, 0], color: '#5a4632', part: 'end-panel-left', materialRole: 'end_panel' },
+      { shape: 'box', size: [0.012, 0.33, 0.38], position: [0.594, 0.30, 0], color: '#5a4632', part: 'end-panel-right', materialRole: 'end_panel' },
+      ...[-0.52, 0.52].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
     ],
   },
   {
@@ -1105,10 +1106,21 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       ...[-0.19, 0.19].flatMap((x) => [-0.14, 0.14].map((z) => ({ shape: 'box' as const, size: [0.035, 0.50, 0.035] as [number, number, number], position: [x, 0.25, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
       { shape: 'box', size: [0.45, 0.025, 0.35], position: [0, 0.5125, 0], color: '#5a4632', roughness: 0.5, part: 'tray', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.28, 0.22, 0.28], position: [0, 0.635, 0], color: '#b8794e', roughness: 0.8, part: 'pot', materialRole: 'planter' },
-      { shape: 'rounded_box', size: [0.22, 0.13, 0.13], cornerRadius: 0.04, position: [0, 0.82, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'plant-low', materialRole: 'plant' },
-      { shape: 'rounded_box', size: [0.19, 0.12, 0.12], cornerRadius: 0.04, position: [0.05, 0.93, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'plant-mid', materialRole: 'plant' },
-      { shape: 'rounded_box', size: [0.15, 0.11, 0.11], cornerRadius: 0.04, position: [-0.04, 1.02, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'plant-high', materialRole: 'plant' },
+      { shape: 'cylinder', size: [0.28, 0.22, 0.28], position: [0, 0.635, 0], color: '#c9a86a', roughness: 0.8, part: 'pot', materialRole: 'planter' },
+      { shape: 'rounded_box', size: [0.30, 0.22, 0.20], cornerRadius: 0.04, position: [0, 0.95, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'plant-low', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.28, 0.22, 0.18], cornerRadius: 0.04, position: [0.06, 1.18, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'plant-mid', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.24, 0.20, 0.16], cornerRadius: 0.04, position: [-0.05, 1.40, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'plant-high', materialRole: 'plant' },
+    ],
+  },
+  {
+    // 2026-12-12 东墙竖幅中古画 50x90cm，挂东墙北段与落地灯一字排开，色块口径
+    type: 'wall_art_vertical_east',
+    offsetY: 0.85,
+    parts: [
+      { shape: 'box', size: [0.50, 0.90, 0.03], position: [0, 0.45, 0], color: '#4a382a', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.44, 0.84, 0.01], position: [0, 0.45, -0.02], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
+      { shape: 'box', size: [0.16, 0.30, 0.01], position: [-0.08, 0.55, -0.028], color: '#58784d', roughness: 0.9, part: 'leaf-green', materialRole: 'artwork' },
+      { shape: 'box', size: [0.12, 0.18, 0.01], position: [0.10, 0.30, -0.028], color: '#c98f3d', roughness: 0.9, part: 'leaf-orange', materialRole: 'artwork' },
     ],
   },
   {
