@@ -301,12 +301,14 @@ function assertMeshMatchesDims(type: string, width: number, depth: number, toler
   assert.ok(Math.abs(size.z - depth) <= tolerance, `${what} mesh z ${size.z} vs 声明深 ${depth}（容差 ${tolerance}）`);
 }
 
-test('dressing table and stool use the 2026-12-12 east-wall facing-west transforms', () => {
-  // 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念，坐标由任务书给定；测试快照更新，非规则）：
-  // 梳妆桌由 12-11 南带朝北（中心 (3.285,9.17)）、12-12 首落盘南带朝南（房间相对中心 (2.66,9.00)、
-  // rotation 180）改为墙锚 w_mb_east / west / rotation 270 / along 3.40，解算中心 (3.9604,8.63)、
-  // AABB x[3.7604,4.1604] z[8.03,9.23]。三斗柜站在台面下北半承托台面（独立对象 mb.dressing_cabinet），
-  // 凳仍锚桌、offset (0,0.30)（开放端中心 z=8.93）、rotation 90（靠背朝西、人就座朝东），
+test('dressing table and stool use the 2026-12-13 east-wall facing-west transforms', () => {
+  // 2026-12-13 业主定稿（方向/概念，坐标由任务书给定；测试快照更新，非规则）：
+  // 梳妆台由 12-12 的 1.2m 四腿桌（墙锚 w_mb_east / west / rotation 270 / along 3.40、中心 8.63、
+  // AABB z[8.03,9.23]、靠墙背板托台面）改为 750 长台面：along 3.625、中心 (3.9604,8.855)、
+  // AABB x[3.7604,4.1604] z[8.48,9.23]，北挑 150 盖床头柜南端、Ø70 圆柱承托、去背板。
+  // 床头柜（独立对象 mb.dressing_cabinet）z[8.03,8.63]：北端 8.03–8.48 露在台面外、南端 8.48–8.63 被台面盖住
+  // （不再是桌 footprint 子集——这是 12-13 定稿的台面外挑构造，见 dressing_cabinet_top_overhang stacked 豁免）。
+  // 凳仍锚桌、offset (0,0.075)（开放端/镜组中心 z=8.93）、rotation 90（靠背朝西、人就座朝东），
   // 解算 AABB x[3.7754,4.1454] z[8.745,9.115] ⊂ 桌 footprint。旧南带两种口径作废，见 house.yaml 沿革。
   const tableDecl = master.find((item) => item.type === 'master_dressing_table');
   assert.ok(tableDecl, 'missing master_dressing_table');
@@ -325,9 +327,9 @@ test('dressing table and stool use the 2026-12-12 east-wall facing-west transfor
   assert.ok(Math.abs(table.x! - tableExpected.x) < GAP_EPS && Math.abs(table.z! - tableExpected.z) < GAP_EPS,
     'dressing table must sit at the wall-anchor reference center');
   assert.equal(table.rotation, 270);
-  assert.equal(table.width, 1.2);
+  assert.equal(table.width, 0.75);
   assert.equal(table.depth, 0.4);
-  // 尺寸双源：桌模型 1.20×0.40、桌腿收回声明包络内，模型 footprint 与声明逐毫米相等。
+  // 尺寸双源：桌子模型 0.75×0.40（750 长台面 + Ø70 圆柱 + 南两腿），模型 footprint 与声明逐毫米相等。
   assertMeshMatchesDims('master_dressing_table', FURNITURE_DIMS.master_dressing_table.width, FURNITURE_DIMS.master_dressing_table.depth, 1e-6, 'master_dressing_table');
   const stoolDecl = master.find((item) => item.type === 'dressing_stool');
   assert.ok(stoolDecl, 'missing dressing_stool');
@@ -344,18 +346,23 @@ test('dressing table and stool use the 2026-12-12 east-wall facing-west transfor
   const tableBox = worldAabb(table);
   assert.ok(Math.abs(tableBox.minX - 3.7604) < GAP_EPS && Math.abs(tableBox.maxX - 4.1604) < GAP_EPS,
     'table AABB x[3.7604,4.1604]');
-  assert.ok(Math.abs(tableBox.minZ - 8.03) < GAP_EPS && Math.abs(tableBox.maxZ - 9.23) < GAP_EPS,
-    'table AABB z[8.03,9.23]');
+  assert.ok(Math.abs(tableBox.minZ - 8.48) < GAP_EPS && Math.abs(tableBox.maxZ - 9.23) < GAP_EPS,
+    'table AABB z[8.48,9.23]');
   // 凳收纳态 AABB 完整含于桌 footprint
   const stoolBox = worldAabb(stool);
   assert.ok(stoolBox.minX >= tableBox.minX - GAP_EPS && stoolBox.maxX <= tableBox.maxX + GAP_EPS);
   assert.ok(stoolBox.minZ >= tableBox.minZ - GAP_EPS && stoolBox.maxZ <= tableBox.maxZ + GAP_EPS);
-  // 三斗柜站在台面下床头端：平面 footprint 是桌 footprint 的子集、柜顶低于台面底（见 blocker/waiver）。
+  // 床头柜与台面：柜 z[8.03,8.63] 北端露在台面外（8.03–8.48）、南端 8.48–8.63 被台面北挑盖住；
+  // x 向整片对齐（共用东墙完成面）。12-12 的「柜 footprint ⊂ 桌 footprint」旧断言随台面外挑作废，
+  // 改成钉住新的外挑构造（非放宽：关系由子集改为部分重叠，是任务书定稿的几何事实）。
   const cabinet = placed('master_dressing_cabinet_600');
   const cabinetBox = worldAabb(cabinet);
-  assert.ok(cabinetBox.minX >= tableBox.minX - GAP_EPS && cabinetBox.maxX <= tableBox.maxX + GAP_EPS &&
-    cabinetBox.minZ >= tableBox.minZ - GAP_EPS && cabinetBox.maxZ <= tableBox.maxZ + GAP_EPS,
-    'dressing cabinet footprint must be contained in the table footprint');
+  assert.ok(Math.abs(cabinetBox.minX - tableBox.minX) < GAP_EPS && Math.abs(cabinetBox.maxX - tableBox.maxX) < GAP_EPS,
+    'cabinet and table share the same x footprint on the east wall');
+  assert.ok(Math.abs(cabinetBox.minZ - 8.03) < GAP_EPS && Math.abs(cabinetBox.maxZ - 8.63) < GAP_EPS,
+    'cabinet AABB z[8.03,8.63]');
+  assert.ok(Math.abs(tableBox.minZ - 8.48) < GAP_EPS && tableBox.minZ < cabinetBox.maxZ - GAP_EPS,
+    'table north overhang covers the cabinet south end z[8.48,8.63]');
 });
 
 test('washbasin-only cabinet preserves envelope and plumbing center without a dressing chair', () => {
@@ -469,9 +476,10 @@ test('low dresser stays retired; the 0.6m three-drawer cabinet substitutes as so
   const waivers = (load(readFileSync('config/anti-penetration.yaml', 'utf8')) as { waivers?: Array<{ id: string; pair?: string[] }> }).waivers ?? [];
   assert.equal(waivers.some((w) => w.pair?.includes('mb.dressing_cabinet') && w.pair?.includes('mb.bed_180')), false,
     'bed/dressing-cabinet contact must be solved by position, never by a waiver');
-  // 帘线前提：现帘线 z=8.84 从整组 z[8.03,9.23] 中间穿过，与梳妆桌/凳同挂「帘线南移」blocker（owner=业主）。
+  // 墓碑（2026-12-13 撤销旧 blocker，非放宽）：原挂本柜的「帘线南移」unclosed_conflict blocker 整条撤掉——
+  // 柜 z[8.03,8.63] 全在现帘线 z=8.84 北侧、不再穿柜，触发条件已消失；桌/凳 blocker 保留（帘线由业主另行处理）。
+  // 这里钉住 blocker 不存在（读仓库声明，非字面量恒真），防止旧 blocker 被误恢复。
   const blocker = (cabinetDecl as { blocker?: { kind?: string; owner?: unknown } }).blocker;
-  assert.equal(blocker?.kind, 'unclosed_conflict');
-  assert.deepEqual(blocker?.owner, ['业主']);
+  assert.equal(blocker, undefined, 'cabinet no longer carries the retired curtain-line blocker');
   // 抽屉朝西拉开 0.35m 的包络已登记于 config/anti-penetration.yaml env.dressing_cabinet.drawer。
 });

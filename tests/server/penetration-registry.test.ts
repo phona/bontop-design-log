@@ -132,15 +132,17 @@ describe('relationship waiver migration (2026-10-09)', () => {
   // 边梁 runtime 互压 10mm，理由还把柜位写成「业主指定」，不实；同日验收把柜子南移 0.06m（到边梁实体净空
   // 0.05）后删除，仍锁 17 条。这条「多一条 = 悄悄放行一次真互撞」正是它的写照，故留档。
   // 2026-12-12 晚（梳妆台坐东朝西）：新增 dressing_cabinet_under_table（contained，柜站梳妆台台面下
-  // 床头端承托台面；柜 footprint ⊂ 桌 footprint）。2026-12-13 业主裁定改定制矮柜：柜体顶 0.500、
-  // 靠墙背板顶 0.705 与台面底相接承托台面（旧 0.675 承托口径作废），现锁 18 条——这是合法承托，
-  // 不是放行真互撞；kind/pair/owner/expires 不变，只改 reason 文案，未新增豁免。
+  // 床头端承托台面；柜 footprint ⊂ 桌 footprint），锁 18 条。2026-12-13 业主定稿：台面改 750 长、北挑 150
+  // 盖柜体南端、柜顶 0.500 露出、背板删除，柜 footprint 不再是桌 footprint 子集，「内含」语义失效——
+  // 删除该 contained 条目、原位替换为 dressing_cabinet_top_overhang（stacked，同 pair，柜+台面一体构造，
+  // Ø70 圆柱承托），仍锁 18 条。这是同一组关系的一对一替换（写法同 kitchen countertop_run 台面外伸），
+  // 不是新增放行：条数不变、pair 不变、owner/expires 不变，只换 id/kind/reason 以匹配新构造。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
-    { id: 'dressing_cabinet_under_table', type: 'contained', pair: ['mb.dressing_table', 'mb.dressing_cabinet'] },
+    { id: 'dressing_cabinet_top_overhang', type: 'stacked', pair: ['mb.dressing_table', 'mb.dressing_cabinet'] },
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_oven'] },
     { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
     { id: 'island_west_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island'] },

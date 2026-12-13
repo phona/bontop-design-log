@@ -126,9 +126,11 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
-  // 2026-12-12 业主裁定梳妆台坐东朝西：三斗柜是组自带件，站台面下床头端承托台面，柜 footprint ⊂ 桌 footprint、
-  // 柜顶 0.675 < 台面底 0.705（垂直不互撞）。对应 config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免，
-  // 同一条关系在两处镜像；抽屉拉出使用态另见 env.dressing_cabinet.drawer。
+  // 2026-12-13 业主定稿（方向/概念；坐标由任务书给定）：台面 750 长北挑 150 盖柜体南端（z 8.48–8.63），
+  // 柜顶 0.500 露出、不托台面，Ø70 圆柱（世界 z 8.665）承托台面底 0.705——柜+台面一体构造，
+  // 对应 config/anti-penetration.yaml 的 dressing_cabinet_top_overhang（stacked）豁免；两处镜像同一关系。
+  // 沿革：12-12 的 dressing_cabinet_under_table（contained，柜 footprint ⊂ 桌 footprint）随北挑作废、
+  // 一对一替换为 stacked（条数不变），不是放宽；抽屉拉出使用态另见 env.dressing_cabinet.drawer。
   ['master_dressing_table', 'master_dressing_cabinet_600'],
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
@@ -492,9 +494,10 @@ function main(): void {
         errors.push(`${cabinet.label}: north bedside maxZ ${cabinet.box.maxZ.toFixed(3)} > bed runtime minZ - 0.035 (${(mbBed.box.minZ - 0.035).toFixed(3)})`);
       }
     } else {
-      // 2026-12-12 南床头柜 = 梳妆台组三斗柜，沿 w_mb_east 墙锚、rotation 270（背靠东墙、抽屉朝西）：
-      // 床北移后柜随之北移，沿位 3.45→3.10，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（实测），
-      // 东缘落完成面 4.1604，不越墙线 4.2654。
+      // 南床头柜 = 梳妆台组三斗柜，沿 w_mb_east 墙锚、rotation 270（背靠东墙、抽屉朝西）：
+      // 床北移后柜随之北移，沿位 3.45→3.10，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（实测，12-13 去背板后不变），
+      // 东缘落完成面 4.1604，不越墙线 4.2654。柜顶 0.500 露出、不托台面，台面北挑 150 盖柜南端，
+      // 见 anti-penetration.yaml 的 dressing_cabinet_top_overhang（stacked）豁免（12-12 contained 已替换）。
       if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.76 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.76,4.16]`);
       if (Math.abs(cabinet.box.minZ - 8.03) > 0.01 || Math.abs(cabinet.box.maxZ - 8.63) > 0.01) {
         errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.03,8.63]`);
@@ -526,15 +529,18 @@ function main(): void {
   if (!mbTable) {
     errors.push('master_bedroom: missing placed master_dressing_table');
   } else {
-    // 2026-12-12 业主裁定梳妆台坐东朝西：桌改墙锚 w_mb_east / west / rotation 270 / along 3.40。
-    // 墙锚口径与解算 AABB 一并钉住（房间相对摆位口径已作废，见 house.yaml 本件 note 沿革）。
+    // 2026-12-13 业主定稿（方向/概念；坐标由任务书给定）：台面 750 长，墙锚 w_mb_east / west /
+    // rotation 270 / along 3.625、行内 width 0.75；解算中心 (3.9604,8.855)、AABB z[8.48,9.23]。
+    // 墙锚口径与解算 AABB 一并钉住（12-12 的 1.2m 桌 along 3.40 口径作废，见 house.yaml 本件 note 沿革）。
     const tableItem = mbTable.item;
-    if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270) {
-      errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270（坐东朝西）`);
+    if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270
+        || Math.abs((tableItem.along ?? NaN) - 3.625) > 1e-9
+        || Math.abs((tableItem.width ?? NaN) - 0.75) > 1e-9) {
+      errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270 / along 3.625 / width 0.75（坐东朝西，750 长台面）`);
     }
     if (Math.abs(mbTable.box.minX - 3.7604) > 0.01 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01 ||
-        Math.abs(mbTable.box.minZ - 8.03) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
-      errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.03,9.23]`);
+        Math.abs(mbTable.box.minZ - 8.48) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
+      errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.48,9.23]`);
     }
     if (mbBed && intersects(mbTable.box, mbBed.box)) {
       errors.push(`${mbTable.label}: AABB enters bed_180 footprint`);
@@ -553,7 +559,9 @@ function main(): void {
   // 随贴窗梳妆位服务镜灯/桌灯）整条退役；原「地插须落在梳妆桌 footprint 内 / 避桌腿 0.10m /
   // 避凳收纳 / 避西帘带 / 床侧通道」这条规则是随该点写的，点退役后规则一并退场，不放宽、不跳过。
   // 梳妆位供电沿革：先由东墙墙插 sock_master_bed_r（沿位 3.94、z=9.17、h=0.90）服务；
-  // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r（C 方案），梳妆位由南床头双联服务。
+  // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r（C 方案），梳妆位由南床头双联服务；同日台面改 750
+  // 长北挑 150（台面北沿 8.48）、南双联 h 0.90→0.75（面板下沿 0.707 离柜顶 207/离台面北沿 64），
+  // 不再压台面。闭帘 warning 三对象（柜/桌/凳）清单不变，见上。
 
   // 墓碑（2026-12-12 业主裁定）：原「主卧南侧窗带轻中古矮柜专项」（master_hot_season_low_dresser，
   // mb.low_dresser，1400×480×850，AABB x[0.530,1.930] z[8.965,9.445]，含 z⊆[8.95,9.70] 窗带包络、

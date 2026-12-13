@@ -841,12 +841,12 @@
 
 | 位置 | 任务 | 照度 | 取电插座（均已存在，无需新预埋） |
 |---|---|---|---|
-| 主卧床头 | 阅读 | 300 lx | `sock_master_bed_l` (4.20,6.202,h=0.75) / `sock_master_bed_r_head` (4.20,z 8.287/8.373,h=0.90) |
+| 主卧床头 | 阅读 | 300 lx | `sock_master_bed_l` (4.20,6.202,h=0.75) / `sock_master_bed_r_head` (4.20,z 8.287/8.373,h=0.75；2026-12-13 台面北挑 150 后南双联由 0.90 降为 0.75，与北双联一致) |
 | 书房床区（原父母房床头位随功能互换降级） | 阅读 | 300 lx | `sock_parent_bed_r`（书桌下设备位；`sock_parent_bed_l` 已删除，DEC-2026-10-17-R20） |
 | 父母房书桌 | 书写 | 300 lx | `sock_parent_desk` / `sock_study_desk` |
 | 儿童房书桌 | 书写 | 300 lx | `sock_child_desk` |
 | 客房床头 | 阅读 | 300 lx | `sock_guest_bed_l` / `sock_guest_bed_r` |
-| 主卧梳妆位 | 化妆 | 300 lx | `sock_master_bed_r_head`（z 8.287/8.373、h 0.90；2026-12-13 业主裁定取消专用插座 sock_master_bed_r，dressing-map 已记：镜前灯为家具插接式部件，复用南床头双联） |
+| 主卧梳妆位 | 化妆 | 300 lx | `sock_master_bed_r_head`（z 8.287/8.373、h 0.75；2026-12-13 业主裁定取消专用插座 sock_master_bed_r，台面北挑 150 后双联由 0.90 降为 0.75，dressing-map 已记：镜前灯为家具插接式部件，复用南床头双联） |
 | 厨房操作台 | 备餐 | 300 lx（目标口径同本表） | `light_kitchen_soffit_1..3`——2026-12-07 上飘窗底 3 盏明装可调角射灯，硬接线灯位、`control_kitchen_task` 控制，分别垂直 0° / 东倾 8° / 东倾 18°照向水槽/中段/拐角；柜下灯仍未预留，原「柜下灯未预留，见 pending-site-data #63」口径保留 |
 
 **厨房柜下灯条件性预留（本轮不做点位，只登记条件）**：厨房操作台 300 lx 由吊顶平板灯承担时入射角与距离都不够；本轮改由上飘窗底 3 盏可调角射灯调角承担任务照明，但柜下灯位仍完全取决于橱柜深化后的台面/吊柜布置——**在橱柜方案冻结前加点位就是编坐标**。故不在 `config/electrical.yaml` 加点，只在 pending-site-data #63 登记条件与 owner。若日后要做，取电优先考虑 `sock_kitchen_counter` / `sock_kitchen_counter_east`（既有台面插座）而非新开墙内灯位。

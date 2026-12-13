@@ -524,40 +524,42 @@ furnishings:
     # 实算，非手算）；抽屉朝西拉开约 0.35m。
     # 与床的净空和北床头柜对称：声明床南缘 7.95 → 柜北缘 8.03 留 0.08；床模型装饰边梁比声明宽 60mm
     # （每侧外伸 30mm，runtime 南缘 7.98）→ 到边梁实体净空 0.05，满足 verify-furniture「床头柜离床 ≥0.035」。
-    # 2026-12-13 业主裁定改定制矮柜：柜体 600×400×500（三抽屉）+ 靠墙支撑背板 600×20×205
-    # （背板顶 0.705 顶住台面底、托住桌子北端），柜体顶 0.500 与台面底 0.705 留 0.205 净空，
-    # 不再以 0.675 承托台面；桌北端两腿不装（柜体占满桌下北半，腿心 ±0.145 落在柜身里装不进去）。
-    # 柜站在梳妆台 footprint 的北半之内，平面 footprint 是桌 footprint 子集，属「台面下承托」，
-    # 另见 config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免。
+    # 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：柜体 600×400×500（三层抽屉），柜顶露出、
+    # 不再托台面——上一版靠墙背板 dressing-cabinet-back-riser（0.5–0.705，顶住台面底）整件删除，
+    # 改由梳妆台面 Ø70 圆柱（世界 z=8.665）落地承托台面。柜体 0–0.480 + 顶板 0.480–0.500；
+    # 柜顶 500 露出 450（z 8.03–8.48），南端 150（z 8.48–8.63）被台面北挑盖住。
+    # 墓碑（2026-12-13 删除，非放宽）：上一版「靠墙背板托台面 + 台面底 0.705 与柜顶 0.500 留 0.205 净空」
+    # 的做法随台面改 750 长北挑 150 + Ø70 圆柱承托作废；背板零件从 FixtureFactory 与 golden 同步退场。
+    # 柜仍背靠 w_mb_east、抽屉朝西，解算 AABB x[3.7604,4.1604] z[8.03,8.63]，与床 0.08/0.05 净空不变。
     # 沿革：首落盘（工作流 dwfrun-6b1dc9a8，提交 616699ca）取 along 3.39 / z[8.32,8.92]，柜北缘与床边梁
     # runtime 互压 10mm，当时靠一条 attached 豁免放行；该豁免的理由把位置写成「业主指定」，不实（位置出自
     # 任务书），且挪位即可解决——验收先南移 0.06m 到 along 3.45、豁免删除、净空规则恢复；本轮床北移 0.35m
     # 后柜再北移到 along 3.10，保持与床 0.08/0.05 净空不变。
-    - { type: master_dressing_cabinet_600, id: mb.dressing_cabinet, support: { kind: floor }, wall: w_mb_east, wall_side: west, rotation: 270, along: 3.10, wall_clearance: 0, note: "定制矮柜（2026-12-13 业主裁定按床头柜规格定制，方向/概念）：柜体 600×400×500（三抽屉）+ 靠墙支撑背板 600×20×205（背板顶 0.705 顶住台面底、托住桌子北端）；柜体顶 0.500 低于台面底 0.705 留 0.205 净空，不再以 0.675 承托台面；桌北端两腿不装（柜体占满桌下北半，腿心 ±0.145 落在柜身里装不进去）。坐东朝西：背靠 w_mb_east 东墙、抽屉朝西，rotation 270、along 3.10（中心 z=8.33）、wall_clearance 0，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（坐标由本任务书给定）；与床净空：声明 0.08、到床装饰边梁实体 0.05（与北床头柜对称）；抽屉朝西拉开约 0.35m（见 config/anti-penetration.yaml env.dressing_cabinet.drawer）；南床头双联 sock_master_bed_r_head / switch_master_bed_l 围绕本柜轴 z=8.33 居中、h=0.90 不变。柜站在梳妆台 footprint 北半，平面 footprint 是桌 footprint 子集，属台面下承托（豁免 dressing_cabinet_under_table）。沿革：套装自带 675 高成品斗柜不用；首落盘 along 3.39（z[8.32,8.92]）压床边梁、验收南移 0.06m 到 3.45、本轮床北移 0.35m 后北移到 3.10。本柜以帘线南移为前提，blocker 见下。", blocker: { kind: unclosed_conflict, owner: [业主], trigger: "帘线南移落盘（现帘线 z=8.84 从整组 z[8.03,9.23] 中间穿过；业主另改至靠玻璃侧示例 z≈9.32、帘布北沿 9.27，整组在其北侧不碰）", reverses_if: "若帘线未南移（仍在 z=8.84），整组 z[8.03,9.23] 放不下、须重排并重跑 verify:furniture", rationale: "现帘线 z=8.84 从梳妆台组中间穿过；业主裁定帘线改到靠玻璃侧（示例 z≈9.32、帘布北沿 9.27）后整组在其北侧、不碰；帘线由业主另行处理、不归本件改。" } }
+    # 墓碑（2026-12-13 撤销旧 blocker）：原挂本柜的「帘线南移」unclosed_conflict blocker 整条撤掉——
+    # 现柜 z[8.03,8.63] 全在现帘线 z=8.84 北侧、不再穿柜，触发条件已不存在；帘线由业主另行处理、
+    # 不归本件改。原先把它挂本柜是上一版整组 z[8.03,9.23] 跨过帘线时的临时申报，前提已消失。
+    - { type: master_dressing_cabinet_600, id: mb.dressing_cabinet, support: { kind: floor }, wall: w_mb_east, wall_side: west, rotation: 270, along: 3.10, wall_clearance: 0, note: "定制床头柜（2026-12-13 业主定稿按床头柜规格定制，方向/概念；坐标由本任务书给定）：柜体 600×400×500 三层抽屉（0–0.480 柜身 + 0.480–0.500 顶板），柜顶露出、不再托台面——上一版靠墙背板 dressing-cabinet-back-riser（0.5–0.705 顶住台面底）删除，改由梳妆台 Ø70 圆柱承托。坐东朝西：背靠 w_mb_east 东墙、抽屉朝西，rotation 270、along 3.10（中心 z=8.33）、wall_clearance 0，解算 AABB x[3.7604,4.1604] z[8.03,8.63]；柜顶 500 露出 450（z 8.03–8.48），南端 150（z 8.48–8.63）被台面北挑盖住；与床净空：声明 0.08、到床装饰边梁实体 0.05（与北床头柜对称）；抽屉朝西拉开约 0.35m（见 config/anti-penetration.yaml env.dressing_cabinet.drawer）；南床头双联 sock_master_bed_r_head / switch_master_bed_l 围绕本柜轴 z=8.33 居中、h=0.75（2026-12-13 随台面北挑从 0.90 降回，与北双联一致）。台面北挑口径与柜/台关系见 config/anti-penetration.yaml 的 dressing_cabinet_top_overhang 豁免（stacked）。沿革：套装自带 675 高成品斗柜不用；首落盘 along 3.39（z[8.32,8.92]）压床边梁、验收南移 0.06m 到 3.45、本轮床北移 0.35m 后北移到 3.10；12-13 去背板、台面改 750 北挑 150 + Ø70 圆柱。原「帘线南移」blocker 已撤（柜在现帘线 8.84 北侧、不穿柜），见上方墓碑。" }
     - { type: faucet }                                           # 随台盆外移（预算 count-only），给水见 plumbing.yaml faucet_mbath_vanity
-    # 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念）：梳妆台组整套 = 1.2m 桌 + 0.6m 三斗柜
-    # （当南床头柜，见上 mb.dressing_cabinet，站在台面下靠床一端承托台面）+ 台面 LED 圆镜 + 收凳。
-    # 整组靠主卧东墙、人就座在西边朝东对着圆镜；桌改墙锚 w_mb_east / wall_side west / rotation 270：
-    # 局部 +z（正面/座位侧）朝西、局部 −z（背）朝东墙、局部 +x 端朝南、局部 −x 端朝北。
-    # along 3.40（自墙段起点 z=5.23 起算）、wall_clearance 0、行内 width 1.2/depth 0.4 →
-    # 解算中心 (3.9604, 8.63)、AABB x[3.7604,4.1604] × z[8.03,9.23]（buildPlacementIndexes 实算）。
-    # 台面南端 z=9.23 距帘布北沿 9.27 约 0.04（帘线示例 z≈9.32）、距矮墙前脸 9.51 为 0.28。
-    # 定制矮柜落在本桌 footprint 北半（z[8.03,8.63]），北端两条腿不装、由柜体靠墙背板（顶 0.705）
-    # 承托台面北端；柜体顶 0.500 与台面底 0.705 留 0.205 净空。平面 footprint 是桌 footprint 子集，
-    # 见 config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免。
-    # 沿革（原文保留供追溯）：12-11 曾认可「三斗柜在桌西端台面之下、中心 (3.285,9.17)、
-    # AABB x[2.685,3.885] z[8.97,9.37)」；12-12 首落盘南带朝北、改房间相对中心 (2.66,9.00)、
-    # rotation 180、AABB x[2.06,3.26] × z[8.80,9.20]——两种口径均作废（桌坐东朝西、靠东墙）。
-    # 更早 2026-09-04 R1 贴西窗 900W×450D×750H（rotation 90、正面朝东）亦作废。
-    - { type: master_dressing_table, id: mb.dressing_table, support: { kind: floor }, wall: w_mb_east, wall_side: west, rotation: 270, along: 3.40, wall_clearance: 0, width: 1.2, depth: 0.4, note: "2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：整组靠主卧东墙、人就座在西边朝东对圆镜。桌墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、背朝东墙、+x 端朝南）/ along 3.40 / wall_clearance 0、行内 width 1.2/depth 0.4，解算中心 (3.9604,8.63)、AABB x[3.7604,4.1604] × z[8.03,9.23]；台面南端 z=9.23 距帘布北沿 9.27 约 0.04（帘线示例 z≈9.32）、距矮墙前脸 9.51 为 0.28。定制矮柜（mb.dressing_cabinet）站本桌 footprint 北半，北端两条腿不装、由柜体靠墙背板（顶 0.705 顶住台面底）承托台面北端，柜体顶 0.500 与台面底留 0.205 净空（豁免 dressing_cabinet_under_table）。2026-12-13 业主裁定镜前灯如为插电产品，走线至南床头双联（z 8.287/8.373、h 0.90），SKU 未定。沿革：12-11 南带朝北（中心 (3.285,9.17)）、12-12 首落盘南带朝南（房间相对中心 (2.66,9.00)、rotation 180）均作废，本轮改靠东墙坐东朝西。本摆位以帘线南移为前提，blocker 见下。", blocker: { kind: unclosed_conflict, owner: [业主], trigger: "帘线南移落盘（现帘线 z=8.84 从整组 z[8.03,9.23] 中间穿过；业主另改至靠玻璃侧示例 z≈9.32、帘布北沿 9.27，桌南端在其北侧不碰）", reverses_if: "若帘线未南移（仍在 z=8.84），整组放不下、须重排并重跑 verify:furniture", rationale: "现帘线 z=8.84 从梳妆台组中间穿过；业主裁定帘线改到靠玻璃侧（示例 z≈9.32、帘布北沿 9.27）后整组在其北侧、不碰；帘线由业主另行处理、不归本件改。" } }
-    # 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念）：凳仍锚在梳妆台上，offset (0,0) 改 (0,0.30)
-    # ——桌心 (3.9604,8.63) 向南 0.30 = 开放端中心 z 8.93；rotation 0 改 90（靠背侧朝西、人就座朝东对圆镜）。
-    # 解算 AABB x[3.7754,4.1454] × z[8.745,9.115]，完整含于桌 footprint x[3.7604,4.1604] × z[8.03,9.23]；
-    # 行内 width/depth 0.37（原目录 0.42×0.40 作废）。本件与桌同前提（帘线南移），挂同一 blocker。
-    # 拉出向=西（config/anti-penetration.yaml env.dressing_stool.pullout open_face west）。
-    # 沿革：12-11 offset (+0.30,0)、rotation 90 向东；12-12 首落盘 offset 归零、rotation 0（朝北拉出，
-    # 与当时桌南带朝南相符）——两种口径随桌改坐东朝西作废。
-    - { type: dressing_stool, id: mb.dressing_stool, support: { kind: floor }, anchor: { source: furniture, id: mb.dressing_table, offset: { x: 0, z: 0.30 } }, rotation: 90, width: 0.37, depth: 0.37, note: "2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：随桌改靠东墙，仍锚 mb.dressing_table（anchor source=furniture），offset (0,0) 改 (0,0.30)——桌心向南 0.30 = 开放端中心 z 8.93；rotation 0 改 90（靠背侧朝西、人就座朝东对圆镜）；解算 AABB x[3.7754,4.1454] × z[8.745,9.115]，完整含于桌 footprint x[3.7604,4.1604] × z[8.03,9.23]；行内 width/depth 0.37 不变，拉出向=西（见 config/anti-penetration.yaml env.dressing_stool.pullout）。沿革：12-11 offset (+0.30,0)/rotation 90 向东、12-12 首落盘 offset 归零/rotation 0 朝北均作废。本摆位以帘线南移为前提，blocker 与桌同（见 mb.dressing_table）。", blocker: { kind: unclosed_conflict, owner: [业主], trigger: "帘线南移落盘（现帘线 z=8.84 从整组 z[8.03,9.23] 中间穿过；业主另改至靠玻璃侧示例 z≈9.32、帘布北沿 9.27，整组在其北侧不碰）", reverses_if: "若帘线未南移（仍在 z=8.84），整组放不下、须重排，凳随桌回位并重跑 verify:furniture", rationale: "凳随桌锚定、收纳态在桌下开放端；现帘线 z=8.84 从整组中间穿过，业主裁定帘线改到靠玻璃侧（示例 z≈9.32、帘布北沿 9.27）后整组在其北侧、不碰；帘线由业主另行处理、不归本件改。" } }
+    # 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：梳妆台拆为 750 长台面，北挑 150 盖住柜体南端。
+    # 梳妆台组整套 = 750 长台面 + 0.6m 床头柜（见上 mb.dressing_cabinet，居台面北侧、柜顶露出不托台面）
+    # + 台面 LED 圆镜 + 收凳。整组靠主卧东墙、人就座在西边朝东对圆镜；墙锚 w_mb_east / wall_side west /
+    # rotation 270：局部 +z（正面/座位侧）朝西、局部 −z（背）朝东墙、局部 +x 端朝南、局部 −x 端朝北。
+    # along 3.625（自墙段起点 z=5.23 起算）、wall_clearance 0、行内 width 0.75/depth 0.4 →
+    # 解算中心 (3.9604, 8.855)、AABB x[3.7604,4.1604] × z[8.48,9.23]（buildPlacementIndexes 实算）。
+    # 台面北沿 z=8.48，北挑 150 盖住柜体南端 z 8.48–8.63；台面底 0.705、柜顶 0.500 净空 205，
+    # Ø70 圆柱在世界 z=8.665（局部 x −0.19）落地承托台面；南端两腿局部 x +0.32（世界 z 9.175）。
+    # 台面北沿离南双联面板南沿 8.416 还有 64mm、面板下沿 0.707 离柜顶 500 有 207mm（双联 0.75）。
+    # 见 config/anti-penetration.yaml 的 dressing_cabinet_top_overhang 豁免（stacked）。
+    # 沿革（原文保留供追溯）：12-11 南带朝北、12-12 首落盘 1.2m 桌南带朝南（rotation 180）均作废；
+    # 12-12 坐东朝西 1.2m 桌（中心 8.63、z[8.03,9.23]、背板托台面）随 12-13 改 750 北挑作废。
+    - { type: master_dressing_table, id: mb.dressing_table, support: { kind: floor }, wall: w_mb_east, wall_side: west, rotation: 270, along: 3.625, wall_clearance: 0, width: 0.75, depth: 0.4, note: "梳妆台面（2026-12-13 业主定稿，方向/概念；坐标由本任务书给定）：750 长×400 深×顶 750，往北挑 150 盖住床头柜南端。桌墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、背朝东墙、+x 端朝南）/ along 3.625 / wall_clearance 0、行内 width 0.75/depth 0.4，解算中心 (3.9604,8.855)、AABB x[3.7604,4.1604] × z[8.48,9.23]；台面北沿 z 8.48、南沿 9.23，北挑 150 盖柜体南端 8.48–8.63。台面底 0.705、柜顶 0.500 净空 205，Ø70 圆柱在世界 z 8.665（局部 x −0.19）落地承托，南端两腿局部 x +0.32（世界 z 9.175）；台面北沿离南双联面板南沿 8.416 有 64mm、面板下沿 0.707 离柜顶 207mm。镜组整体在局部 x +0.075（世界 z 8.93），镜底 0.83 嵌座顶 0.835。柜/台关系见 config/anti-penetration.yaml 的 dressing_cabinet_top_overhang 豁免（stacked）。2026-12-13 镜前灯如为插电产品走线至南床头双联（z 8.287/8.373、h 0.75），SKU 未定。沿革：12-11 南带朝北、12-12 首落盘南带朝南均作废；12-12 坐东朝西 1.2m 桌（中心 8.63、z[8.03,9.23]、靠墙背板托台面）随 12-13 改 750 北挑 + Ø70 圆柱、去背板作废；桌/凳的「帘线南移」blocker 保留（现帘线 z=8.84 穿过桌面北段 8.48–8.84，帘线由业主另行处理）。", blocker: { kind: unclosed_conflict, owner: [业主], trigger: "帘线南移落盘（现帘线 z=8.84 穿过桌面北段 8.48–8.84；业主另改至靠玻璃侧示例 z≈9.32、帘布北沿 9.27，桌在其北侧不碰）", reverses_if: "若帘线未南移（仍在 z=8.84），桌面 z[8.48,9.23] 放不下、须重排并重跑 verify:furniture", rationale: "现帘线 z=8.84 穿过桌北段 8.48–8.84；业主裁定帘线改到靠玻璃侧（示例 z≈9.32、帘布北沿 9.27）后桌在其北侧、不碰；帘线由业主另行处理、不归本件改。" } }
+    # 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：凳仍锚桌面，offset (0,0.30) 改 (0,0.075)
+    # ——桌心 (3.9604,8.855) 向南 0.075 = 开放端中心 z 8.93（镜组正下方）；rotation 90 不变（靠背侧朝西、
+    # 人就座朝东对圆镜）。解算 AABB x[3.7754,4.1454] × z[8.745,9.115]，完整含于桌 footprint x[3.7604,4.1604]
+    # × z[8.48,9.23]；行内 width/depth 0.37（原目录 0.42×0.40 作废）。拉出向=西（env.dressing_stool.pullout）。
+    # 沿革：12-11 offset (+0.30,0)/rotation 90 向东、12-12 首落盘 offset (0,0)/rotation 0 朝北、
+    # 12-12 坐东朝西 offset (0,0.30)——桌改 750 长、开放端随镜组移到局部 x +0.075 后，offset 改 (0,0.075)。
+    - { type: dressing_stool, id: mb.dressing_stool, support: { kind: floor }, anchor: { source: furniture, id: mb.dressing_table, offset: { x: 0, z: 0.075 } }, rotation: 90, width: 0.37, depth: 0.37, note: "梳妆凳（2026-12-13 业主定稿，方向/概念；坐标由本任务书给定）：随桌改 750 长，仍锚 mb.dressing_table（anchor source=furniture），offset (0,0.30) 改 (0,0.075)——桌心 8.855 向南 0.075 = 开放端/镜组中心 z 8.93；rotation 90 不变（靠背侧朝西、人就座朝东对圆镜）；解算 AABB x[3.7754,4.1454] × z[8.745,9.115]，完整含于桌 footprint x[3.7604,4.1604] × z[8.48,9.23]；行内 width/depth 0.37 不变，拉出向=西（见 config/anti-penetration.yaml env.dressing_stool.pullout）。沿革：12-11 offset (+0.30,0)/rotation 90 向东、12-12 首落盘 offset (0,0)/rotation 0 朝北、12-12 坐东朝西 offset (0,0.30) 均随桌 750 长作废。本件随桌挂帘线 blocker（见 mb.dressing_table），帘线由业主另行处理。", blocker: { kind: unclosed_conflict, owner: [业主], trigger: "帘线南移落盘（现帘线 z=8.84 从桌面北沿 8.48 附近经过，凳 z[8.745,9.115] 在其北；业主另改至靠玻璃侧示例 z≈9.32、帘布北沿 9.27，凳在其北侧不碰）", reverses_if: "若帘线未南移（仍在 z=8.84），桌北挑与柜重叠须重排，凳随桌回位并重跑 verify:furniture", rationale: "凳随桌锚定、收纳态在桌下开放端；现帘线 z=8.84 贴近桌北沿 8.48，业主裁定帘线改到靠玻璃侧（示例 z≈9.32、帘布北沿 9.27）后整组在其北侧、不碰；帘线由业主另行处理、不归本件改。" } }
     # 墓碑（2026-12-12 业主裁定，非单纯删除）：mb.low_dresser（master_hot_season_low_dresser，
     # 1400×480×850 低斗柜，房间相对 room_dx 1.05 / room_dz 6.6025，AABB x[0.530,1.930] z[8.965,9.445]，
     # 贴南窗帘盒底下、抽屉朝北）整条删除——业主裁定低斗柜删除，收纳由梳妆台组自带的 0.6m 三斗柜

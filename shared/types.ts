@@ -2671,7 +2671,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_washbasin_cabinet: { width: 1.50, depth: 0.50 }, // 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
-  master_dressing_table: { width: 1.20, depth: 0.40 }, // 2026-12-12 改 1200W×400D×750H 四腿独立桌（梳妆台组主桌），房间相对摆位在南带、rotation 180 正面朝北；行内同值声明优先。旧 0.90×0.45 贴西窗版本作废，保留沿革见 config/house.yaml 该件 note
+  master_dressing_table: { width: 0.75, depth: 0.40 }, // 2026-12-13 改 750W×400D×750H 台面（梳妆台组主桌），北挑 150 盖住床头柜南端、Ø70 圆柱承托，坐东朝西墙锚 w_mb_east/rotation 270；行内 width 0.75 同值声明优先。旧 1.20×0.40（12-12 四腿桌、靠墙背板托台面）与更早 0.90×0.45 贴西窗版本作废，保留沿革见 config/house.yaml 该件 note
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间
   master_north_wall_wardrobe_600: { width: 0.60, depth: 0.58 }, // R6 主卧北墙衣柜（已 superseded，保留供历史数据解析）：600W×580D×2050H
@@ -2684,8 +2684,9 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
   // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
   master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
-  // 2026-12-12 业主裁定：梳妆台组自带 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙 w_mb_east、抽屉朝西），
-  // 600W×400D×675H、三抽屉；rotation 270 后长边沿世界 z、抽屉面（局部 +z）朝西（世界 -x）。
+  // 2026-12-13 业主定稿：梳妆台组自带 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙 w_mb_east、抽屉朝西），
+  // 600W×400D×500H、三层抽屉；rotation 270 后长边沿世界 z、抽屉面（局部 +z）朝西（世界 -x）。
+  // 柜顶露出、不托台面——上一版靠墙背板（0.5–0.705）删除，台面改由 Ø70 圆柱承托。
   // 不复用 master_bedside_cabinet_350_south 拉伸——抽屉面会被拉变形，故单列新 type/fixture。
   master_dressing_cabinet_600: { width: 0.60, depth: 0.40 },
   master_dressing_connection_storage: { width: 0.70, depth: 0.40 }, // R5 独立连接收纳段：recipe/runtime AABB 对齐，维护/安装条件仍 site_pending

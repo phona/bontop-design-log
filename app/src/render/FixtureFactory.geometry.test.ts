@@ -110,8 +110,14 @@ describe('fixture geometry golden bounds', () => {
   //   平面包络与声明 1.20×0.40 逐毫米相等（桌腿外沿收回声明包络内）。
   // ② 新增配方 master_dressing_cabinet_600（600×400×675 三抽屉，坐东朝西当南床头柜），golden 钉为
   //   min[-0.3,0,-0.2]、max[0.3,0.675,0.2]、size[0.6,0.675,0.4]，与声明尺寸逐毫米相等。
-  //   2026-12-13 业主裁定改定制矮柜（柜体 500 + 靠墙 205 背板到台面底 0.705）：golden max y/size y
+  //   2026-12-13 早一版曾改定制矮柜（柜体 500 + 靠墙 205 背板到台面底 0.705）：golden max y/size y
   //   0.675→0.705，min 与 x/z 尺寸不变（背板顶 0.705 顶住台面底，桌北端两腿不装由背板承托）。
+  // 2026-12-13 业主定稿（去台阶/背板，改圆柱 + 北挑，方向/概念；坐标由任务书给定）：
+  //   ① master_dressing_table 由 1.20W 四腿桌改 750W 台面北挑 150 + Ø70 圆柱（part dressing-column，
+  //      局部 x −0.19）+ 南两腿（局部 x +0.32）+ 薄抽屉 + 镜组移到局部 x +0.075；golden 重钉为
+  //      min[−0.375,0,−0.2]、max[0.375,1.292,0.2]、size[0.75,1.292,0.4]（最高点仍 1.292）。
+  //   ② master_dressing_cabinet_600 删 dressing-cabinet-back-riser（0.5–0.705），柜体 0–0.48 + 顶 0.48–0.50，
+  //      golden max y/size y 0.705→0.500，min 与 x/z 尺寸不变（柜顶露出、不托台面）。
   // 教训：首落盘（616699ca）改了配方却没重钉本 golden，当时的工作流门禁清单漏了 test:app，红被埋住；
   // 任何改 shared/render/FixtureFactory.ts 的提交都必须跑 test:app。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {

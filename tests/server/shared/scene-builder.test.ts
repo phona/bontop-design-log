@@ -139,14 +139,14 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   northFixture.updateMatrixWorld(true);
   const northBox = new THREE.Box3().setFromObject(northFixture);
   assert.ok(northBox.max.y >= 0.495 && northBox.max.y <= 0.506, `north 350 maxY=${northBox.max.y}`);
-  // 定制矮柜（2026-12-13）：柜体 500 高 + 靠墙背板到 0.705，rotation 270 后世界 footprint
-  // x[3.7604,4.1604] z[8.03,8.63]（平面 AABB 不变）；墙锚/床距断言仍读解算值，不写死坐标。
+  // 定制床头柜（2026-12-13 定稿）：柜体 0–0.480 + 顶板 0.480–0.500，靠墙背板删除（不再托台面），
+  // rotation 270 后世界 footprint x[3.7604,4.1604] z[8.03,8.63]（平面 AABB 不变）；墙锚/床距断言读解算值。
   const southFixture = buildFixture('master_dressing_cabinet_600');
   assert.ok(southFixture);
   southFixture.updateMatrixWorld(true);
   const southBox = new THREE.Box3().setFromObject(southFixture);
-  // 2026-12-13：柜体 0.500 + 背板到 0.705（背板顶 0.705 顶住台面底），旧 0.675 承托口径作废。
-  assert.ok(Math.abs(southBox.max.y - 0.705) < 1e-6, `south dressing cabinet maxY=${southBox.max.y}（柜体 0.500 + 背板到 0.705）`);
+  // 2026-12-13 定稿：柜顶 0.500 露出（旧 0.675、0.705 承托口径作废；台面改 750 北挑 + Ø70 圆柱承托）。
+  assert.ok(Math.abs(southBox.max.y - 0.500) < 1e-6, `south dressing cabinet maxY=${southBox.max.y}（柜体 0.500，柜顶露出）`);
   // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
@@ -202,20 +202,20 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   const tableBox = new THREE.Box3().setFromObject(table);
   const stoolBox = new THREE.Box3().setFromObject(stool);
   const washbasinBox = new THREE.Box3().setFromObject(washbasin);
-  // 2026-12-12 冻结口径 1200W×400D×750H 四腿独立桌：以桌面板件包络为准
-  // （桌腿圆柱渲染半径外扩整体 bbox，不作冻结口径）；旧 900×450 拉伸模型作废。
+  // 2026-12-13 定稿口径 750W×400D×750H 台面（北挑 150 + Ø70 圆柱承托 + 南两腿）：以桌面板件包络为准
+  // （圆柱渲染半径外扩整体 bbox，不作冻结口径）；旧 1200×400 四腿桌与 900×450 拉伸模型作废。
   let tableTop: THREE.Object3D | undefined;
   table.traverse((object) => { if (object.userData.part === 'rounded-top') tableTop = object; });
   assert.ok(tableTop, 'missing rounded-top part');
   const tableTopBox = new THREE.Box3().setFromObject(tableTop);
-  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 1.20) < 1e-6);
+  assert.ok(Math.abs((tableTopBox.max.x - tableTopBox.min.x) - 0.75) < 1e-6);
   assert.ok(Math.abs((tableTopBox.max.z - tableTopBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(tableTopBox.max.y - 0.75) < 1e-6, 'tabletop stays at the frozen 0.75m height');
   // 台面 LED 圆镜 Ø0.45（半径 0.225、圆心 y=1.055）；镜后 LED 灯环 Ø0.474 略大，整体最高 1.055+0.237=1.292
   // （首版只有镜片、最高 1.28，灯环只写在注释里；旧独立方镜 1.31 作废）
   assert.ok(Math.abs(tableBox.max.y - 1.292) < 1e-6, 'LED round mirror sits above the 0.75m table');
-  // 整体 footprint 不超声明 1.20×0.40（首版桌腿外沿超出声明各 5mm，验收把腿心收回包络内）
-  assert.ok(Math.abs((tableBox.max.x - tableBox.min.x) - 1.20) < 1e-6, 'table runtime width must equal the declared 1.20');
+  // 整体 footprint 不超声明 0.75×0.40（圆柱/桌腿外沿收回声明包络内）
+  assert.ok(Math.abs((tableBox.max.x - tableBox.min.x) - 0.75) < 1e-6, 'table runtime width must equal the declared 0.75');
   assert.ok(Math.abs((tableBox.max.z - tableBox.min.z) - 0.40) < 1e-6, 'table runtime depth must equal the declared 0.40');
   // 镜片必须落在镜座上、镜座必须落在台面上（首版镜底 y=0.83、座顶 0.7775，镜子悬空 5cm——验收修正）
   const partBox = (part: string): THREE.Box3 => {
@@ -244,6 +244,8 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   table.traverse((object) => { if (object.userData.part) tableParts.push(object.userData.part); });
   assert.ok(tableParts.includes('rounded-top'));
   assert.ok(tableParts.includes('thin-drawer'));
+  // 2026-12-13：Ø70 圆柱 dressing-column（局部 x −0.19、世界 z 8.665）落地承托台面底 0.705。
+  assert.ok(tableParts.includes('dressing-column'), 'dressing-column must support the 750-long tabletop');
   // 2026-12-12：台面方镜 tabletop-mirror + 独立 plug-in-light 合并为 LED 圆镜 led-round-mirror（Ø0.45）+ 灯环 led-halo。
   assert.ok(tableParts.includes('led-round-mirror'));
   assert.ok(tableParts.includes('led-halo'));

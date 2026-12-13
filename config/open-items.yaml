@@ -732,21 +732,23 @@ items:
     object_ids: [mbath.towel_set]
   # ── 2026-12-13 业主裁定定制矮柜 + 取消梳妆台专用插座带出的两条采购/供电未决项 ──
   - id: OI-104
-    subject: 主卧梳妆台定制矮柜（600×400×500 + 靠墙 205 支撑背板）供应商/价格/交期
+    subject: 主卧梳妆台定制柜 + 定制台面 + Ø70 圆柱供应商/价格/交期
     owner: 业主
     trigger: 询价/下单前
     current_state: >-
-      2026-12-13 业主裁定梳妆台组套装自带的 675 高成品斗柜不用，改定制：柜体 600×400×500（三抽屉）
-      + 靠墙支撑背板 600×20×205（背板顶 0.705 顶住台面底、托住桌子北端，柜体顶 0.500 与台面底留
-      0.205 净空）。模型已按定制件落盘（config/house.yaml `mb.dressing_cabinet`、
-      shared/render/FixtureFactory.ts `master_dressing_cabinet_600`）：平面 AABB x[3.7604,4.1604]
-      z[8.03,8.63] 不变，桌北端两腿不装、由背板承托。供应商、报价、交期均未询价，SKU 未定。
-    needs: '`{定制矮柜供应商与报价（含背板）, 交期, 柜体/背板颜色与台面同族确认}`'
+      2026-12-13 业主定稿：梳妆台组套装自带的 675 高成品斗柜不用，改定制柜 600×400×500（三层抽屉，
+      柜顶露出不托台面）+ 定制台面 750 长×400 深×750 高（往北挑 150 盖柜体南端，台面底 0.705）
+      + Ø70 圆柱（世界 z 8.665 落地承托）。上一版靠墙支撑背板 600×20×205 已删除，台面改由圆柱承托。
+      模型已按定制件落盘（config/house.yaml `mb.dressing_cabinet` / `mb.dressing_table`、
+      shared/render/FixtureFactory.ts `master_dressing_cabinet_600` / `master_dressing_table`）：
+      柜 AABB x[3.7604,4.1604] z[8.03,8.63]、台面 x[3.7604,4.1604] z[8.48,9.23]，与床 0.08/0.05 净空不变。
+      供应商、报价、交期均未询价，SKU 未定。
+    needs: '`{定制柜/台面/圆柱供应商与报价, 交期, 柜体/台面颜色同族确认}`'
     reversal: >-
       owner=业主；触发=询价/下单前。定制不可行则回退 B（桌下不放柜、桌子四腿）或 A′（柜到 705 承托），
       二者均须改 config/house.yaml 与 FixtureFactory 配方并重跑 verify:furniture / test:app。
-    carrier: config/house.yaml `mb.dressing_cabinet`；shared/render/FixtureFactory.ts `master_dressing_cabinet_600`
-    object_ids: [mb.dressing_cabinet]
+    carrier: config/house.yaml `mb.dressing_cabinet` / `mb.dressing_table`；shared/render/FixtureFactory.ts `master_dressing_cabinet_600` / `master_dressing_table`
+    object_ids: [mb.dressing_cabinet, mb.dressing_table]
   - id: OI-105
     subject: 主卧梳妆台镜前灯供电方式（LED 圆镜是否插电）
     owner: 业主
@@ -754,7 +756,7 @@ items:
     current_state: >-
       2026-12-13 业主裁定 C 方案取消梳妆台专用插座 sock_master_bed_r（圆镜 Ø0.45 占
       z[8.705,9.155]/y[0.83,1.28]，台面上方 0.90 无不被镜遮挡落点）。最近电源为就座处 0.5m 内的
-      南床头双联 sock_master_bed_r_head / switch_master_bed_l（z 8.287/8.373、h 0.90）。圆镜/镜前灯
+      南床头双联 sock_master_bed_r_head / switch_master_bed_l（z 8.287/8.373、h 0.75；2026-12-13 台面北挑 150 后由 0.90 降）。圆镜/镜前灯
       是否插电、是否自带蓄电池/接线端子未定，SKU 未定；若插电走线至南床头双联。
     needs: '`{LED 圆镜/镜前灯 SKU 与供电方式（插电/蓄电/硬接线）, 线径与走线路径确认}`'
     reversal: >-
