@@ -282,25 +282,31 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-12 业主裁定：梳妆台组自带的 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙、抽屉朝西）。
-    // 600W×400D×675H，三抽屉、正面（抽屉面）在局部 +z；house.yaml rotation=270 后局部 +z 转朝西（世界 -x），
-    // 抽屉朝西拉开约 0.35m（行程登记见 config/anti-penetration.yaml）。木色/配色沿用主卧木作同族
-    // （carcass #b08d5e、抽屉面 #a98258、拉手 #765334，与梳妆桌/nightstand 同系）。
+    // 2026-12-13 业主裁定（方向/概念）：主卧南床头柜按床头柜规格定制，不用梳妆台组套装自带的
+    // 675 高成品斗柜。柜体 600W×400D×500H（三抽屉）+ 靠墙一条 600W×205H×20T 支撑背板，
+    // 背板顶 0.705 顶住台面底、托住梳妆台北端；桌北端两条腿不装（柜体占满桌下北半，腿心 ±0.145
+    // 会落在柜身里装不进去）。柜体顶 0.500 与台面底 0.705 留 0.205 净空，北端改由背板承托。
+    // 正面（抽屉面）在局部 +z；house.yaml rotation=270 后局部 +z 转朝西（世界 -x），
+    // 抽屉朝西拉开约 0.35m（行程登记见 config/anti-penetration.yaml）。局部 −z 靠墙侧立背板。
+    // 木色/配色沿用主卧木作同族（carcass #b08d5e、抽屉面 #a98258、拉手 #765334，与梳妆桌同系）。
     // 不拉伸 master_bedside_cabinet_350_south（会把抽屉面拉变形），故单列配方。
+    // 沿革：675 成品斗柜（套装自带，柜顶 0.675 承托台面）不用，改本定制件。
     type: 'master_dressing_cabinet_600',
     parts: [
-      { shape: 'box', size: [0.60, 0.655, 0.36], position: [0, 0.3275, 0], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.60, 0.04, 0.40], position: [0, 0.655, 0], color: '#a47c52', roughness: 0.45, part: 'dressing-cabinet-top', materialRole: 'countertop' },
+      { shape: 'box', size: [0.60, 0.48, 0.36], position: [0, 0.24, 0], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.60, 0.02, 0.40], position: [0, 0.49, 0], color: '#a47c52', roughness: 0.45, part: 'dressing-cabinet-top', materialRole: 'countertop' },
       // 抽屉面/缝/拉手全部收在台面 0.40m declared 深度内（局部 +z ≤ 0.20）：木作柜身 0.36 深、面板贴其前脸，
       // 拉手外沿正好 0.20，rotation 270 后柜体西缘 x=3.7604 与声明 AABB 一致，不越界压床（penetration 零容忍）。
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.535, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-1', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.340, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-2', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.145, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-3', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.012, 0.505, 0.012], position: [-0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-l', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.012, 0.505, 0.012], position: [0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-r', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.535, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-1', materialRole: 'hardware' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.340, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-2', materialRole: 'hardware' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.145, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-3', materialRole: 'hardware' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.13, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-1', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.265, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-2', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.40, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-3', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.012, 0.39, 0.012], position: [-0.19, 0.265, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-l', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.39, 0.012], position: [0.19, 0.265, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-r', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.13, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-1', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.265, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-2', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.40, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-3', materialRole: 'hardware' },
+      // 2026-12-13 新增：靠墙支撑背板 600×205×20，局部 −z 靠墙侧，y 0.500–0.705 顶住台面底。
+      { shape: 'box', size: [0.60, 0.205, 0.02], position: [0, 0.6025, -0.19], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-back-riser', materialRole: 'cabinet_body' },
     ],
   },
   {
@@ -413,15 +419,17 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：主桌 1200W×400D×750H，
     // 墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、局部 −z 背朝东墙、局部 +x 端朝南）。
     // 局部 x 为 1.20m 长边、局部 z 为 0.40m 深度；台面保留全长 1.20×0.40（y 0.705–0.750）。
-    // 北端（局部 x=−0.545）两根腿删除——北半由三斗柜（master_dressing_cabinet_600）站在台面下承托；
-    // 只留南端两根腿（局部 x=+0.545，z=±0.145，半径 0.055），薄抽屉屉斗只在南半（局部 x=+0.30）。
+    // 北端（局部 x=−0.545）两根腿删除——2026-12-13 业主裁定柜体改定制矮柜（600×400×500+
+    // 靠墙 205 高背板到 0.705），柜体占满桌下北半、腿心 ±0.145 会落在柜身里装不进去，北端由
+    // 柜体靠墙背板承托台面（桌子配方不加北腿）；只留南端两根腿（局部 x=+0.545，z=±0.145，
+    // 半径 0.055），薄抽屉屉斗只在南半（局部 x=+0.30）。
     // 台面 LED 圆镜 Ø0.45 + 灯环 + 镜座整体平移到局部 x=+0.30（圆心对着座位）：rotation 270 后
     // 局部 −z 转朝东墙，镜面用 cylinder 薄片；灯环紧贴镜片背面，镜座从台面升到镜底托住镜片。
     // 镜底 y=0.83 嵌入座顶 5mm 不悬空；圆镜与灯环 48 段（默认 12 段实拍是一眼可见的十二边形）。
     // 模型包围盒仍 min[−0.6,0,−0.2] / max[0.6,1.292,0.2] / size[1.2,1.292,0.4]，与声明尺寸逐毫米相等。
     // 沿革：12-11 南带朝北、12-12 首落盘南带朝南（rotation 180）均作废，本轮改靠东墙坐东朝西。
-    // 收纳凳（dressing_stool）独立物件锚桌下开放端，斗柜（master_dressing_cabinet_600）独立物件站
-    // 台面下北半承托台面（config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免）。
+    // 收纳凳（dressing_stool）独立物件锚桌下开放端，定制矮柜（master_dressing_cabinet_600）独立物件站
+    // 台面下北半、由靠墙背板到 0.705 承托台面北端（config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免）。
     type: 'master_dressing_table',
     parts: [
       { shape: 'box', size: [1.20, 0.045, 0.40], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },

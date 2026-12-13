@@ -313,7 +313,9 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-kitchen-kitchen-purifier',
   'strong-floor-living-gateway', 'strong-floor-living-living-tv',
   'strong-floor-living-living-water', 'strong-floor-living-night-living-mid', 'strong-floor-living-waterbar',
-  'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r', 'strong-floor-master-master-bed-r-head',
+  // 2026-12-13 业主裁定取消梳妆台专用插座 sock_master_bed_r，strong-floor-master-master-bed-r 从本清单删除
+  // （墓碑见 config/mep-hvac-coordination.yaml；清单只列现行路线，不放宽任何 lint 规则）。
+  'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
   'strong-floor-oven-kitchen-oven', 'strong-floor-rooms-child-bed', 'strong-floor-rooms-child-desk',
   'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r', 'strong-floor-rooms-parent-bed-r',
   'strong-floor-rooms-study-desk', 'strong-floor-rooms-study-extra', 'strong-floor-study-parent-desk',
@@ -341,7 +343,8 @@ const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-living-waterbar', 'strong-floor-living-gateway', 'strong-floor-living-living-tv',
   'strong-floor-living-living-water',
   'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
-  'strong-floor-master-master-bed-r', 'strong-floor-study-parent-desk',
+  // 2026-12-13 业主裁定：strong-floor-master-master-bed-r 随专用插座取消退场，不再 required（墓碑见 config）。
+  'strong-floor-study-parent-desk',
   'strong-floor-rooms-study-extra', 'strong-floor-rooms-study-desk',
   'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r',
   'strong-floor-rooms-parent-bed-r', 'strong-floor-rooms-child-bed',

@@ -131,9 +131,10 @@ describe('relationship waiver migration (2026-10-09)', () => {
   // 2026-12-12 梳妆台组首落盘（616699ca）曾加 mb_bed_south_bedside_contact（attached）：三斗柜北缘与床装饰
   // 边梁 runtime 互压 10mm，理由还把柜位写成「业主指定」，不实；同日验收把柜子南移 0.06m（到边梁实体净空
   // 0.05）后删除，仍锁 17 条。这条「多一条 = 悄悄放行一次真互撞」正是它的写照，故留档。
-  // 2026-12-12 晚（梳妆台坐东朝西）：新增 dressing_cabinet_under_table（contained，三斗柜站梳妆台台面下
-  // 床头端承托台面；柜 footprint ⊂ 桌 footprint、柜顶 0.675 < 台面底 0.705），现锁 18 条——这是组自带件的
-  // 合法承托，不是放行真互撞。
+  // 2026-12-12 晚（梳妆台坐东朝西）：新增 dressing_cabinet_under_table（contained，柜站梳妆台台面下
+  // 床头端承托台面；柜 footprint ⊂ 桌 footprint）。2026-12-13 业主裁定改定制矮柜：柜体顶 0.500、
+  // 靠墙背板顶 0.705 与台面底相接承托台面（旧 0.675 承托口径作废），现锁 18 条——这是合法承托，
+  // 不是放行真互撞；kind/pair/owner/expires 不变，只改 reason 文案，未新增豁免。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },

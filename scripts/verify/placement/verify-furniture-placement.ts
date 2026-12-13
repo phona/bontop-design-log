@@ -552,11 +552,13 @@ function main(): void {
   // 墓碑（2026-12-11 业主裁定「全屋不装地插」）：原 sock_master_projector（西侧唯一地插，
   // 随贴窗梳妆位服务镜灯/桌灯）整条退役；原「地插须落在梳妆桌 footprint 内 / 避桌腿 0.10m /
   // 避凳收纳 / 避西帘带 / 床侧通道」这条规则是随该点写的，点退役后规则一并退场，不放宽、不跳过。
-  // 梳妆台组改由东墙墙插 sock_master_bed_r 服务（沿位 3.94、z=9.17、h=0.90）。
+  // 梳妆位供电沿革：先由东墙墙插 sock_master_bed_r（沿位 3.94、z=9.17、h=0.90）服务；
+  // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r（C 方案），梳妆位由南床头双联服务。
 
   // 墓碑（2026-12-12 业主裁定）：原「主卧南侧窗带轻中古矮柜专项」（master_hot_season_low_dresser，
   // mb.low_dresser，1400×480×850，AABB x[0.530,1.930] z[8.965,9.445]，含 z⊆[8.95,9.70] 窗带包络、
-  // 与床不重叠、距 sock_master_bed_r / sock_master_curtain 0.5m 净距、闭帘软包络 warning 四条判据）
+  // 与床不重叠、距 sock_master_bed_r / sock_master_curtain 0.5m 净距、闭帘软包络 warning 四条判据；
+  // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r（C 方案），梳妆位由南床头双联服务）
   // 随 mb.low_dresser 删除整条退场——业主裁定低斗柜删除，收纳由三斗柜替代。判据随对象走，不放宽、
   // 不静默删：其原文沿革保留在此与 config/house.yaml 墓碑，运行时不再对该（已不存在的）对象校验。
   // 三斗柜（新南床头柜）的东墙/床距专项见上 mbDressingCabinet 段；东墙点位 0.5m 净距由电气/MEP

@@ -265,15 +265,15 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
-  # 2026-12-12 业主裁定梳妆台坐东朝西：0.6m 三斗柜是梳妆台组自带件，站在台面下的床头端承托台面。
-  # 平面 footprint x[3.7604,4.1604] z[8.03,8.63] 是桌 footprint x[3.7604,4.1604] z[8.03,9.23] 的子集，
-  # 柜顶 0.675 低于台面底 0.705（垂直不互撞），属合法「内含/承托」，不是两件独立家具互撞；
-  # 拉出使用态（抽屉朝西约 0.35m）另见 env.dressing_cabinet.drawer。写法对照 dressing_stool_storage。
+  # 2026-12-12 业主裁定梳妆台坐东朝西；2026-12-13 改定制矮柜（柜体 600×400×500 + 靠墙背板到 0.705）。
+  # 柜站在台面下的床头端。平面 footprint x[3.7604,4.1604] z[8.03,8.63] 是桌 footprint x[3.7604,4.1604]
+  # z[8.03,9.23] 的子集；靠墙背板顶 0.705 与台面底相接承托台面、柜体顶 0.500 与台面底留 0.205 净空，
+  # 属合法「内含/承托」，不是两件独立家具互撞；拉出使用态另见 env.dressing_cabinet.drawer。
   - id: dressing_cabinet_under_table
     rule: pen.furniture.furniture
     pair: [mb.dressing_table, mb.dressing_cabinet]
     kind: contained
-    reason: "三斗柜是梳妆台组自带件，站在台面下的床头端承托台面；平面 footprint 是桌 footprint 的子集（柜 z[8.03,8.63] ⊂ 桌 z[8.03,9.23]），柜顶 0.675 低于台面底 0.705；拉出使用态另见 env.dressing_cabinet.drawer"
+    reason: "定制柜体 600×400×500 站台面下床头端，footprint ⊂ 桌 footprint；靠墙背板 0.705 与台面底相接承托台面；柜体顶 0.500 与台面底留 0.205；拉出使用态另见 env.dressing_cabinet.drawer"
     owner: 业主
     expires: 2027-06-30
 

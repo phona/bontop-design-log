@@ -139,12 +139,14 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   northFixture.updateMatrixWorld(true);
   const northBox = new THREE.Box3().setFromObject(northFixture);
   assert.ok(northBox.max.y >= 0.495 && northBox.max.y <= 0.506, `north 350 maxY=${northBox.max.y}`);
-  // 新三斗柜 600×400×675，rotation 270 后世界 footprint x[3.7604,4.1604] z[8.38,8.98]
+  // 定制矮柜（2026-12-13）：柜体 500 高 + 靠墙背板到 0.705，rotation 270 后世界 footprint
+  // x[3.7604,4.1604] z[8.03,8.63]（平面 AABB 不变）；墙锚/床距断言仍读解算值，不写死坐标。
   const southFixture = buildFixture('master_dressing_cabinet_600');
   assert.ok(southFixture);
   southFixture.updateMatrixWorld(true);
   const southBox = new THREE.Box3().setFromObject(southFixture);
-  assert.ok(Math.abs(southBox.max.y - 0.675) < 1e-6, `south three-drawer maxY=${southBox.max.y}`);
+  // 2026-12-13：柜体 0.500 + 背板到 0.705（背板顶 0.705 顶住台面底），旧 0.675 承托口径作废。
+  assert.ok(Math.abs(southBox.max.y - 0.705) < 1e-6, `south dressing cabinet maxY=${southBox.max.y}（柜体 0.500 + 背板到 0.705）`);
   // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
@@ -588,6 +590,8 @@ test('FixtureFactory models the sink as a raised rim, basin body, and recessed i
 
 test('shared SceneBuilder exports readable master-bedroom sockets as formal wall-projected objects', () => {
   // along 自墙段起点 (4.2,5.0) 沿墙累计（issue #98 S1 唯一定位来源；x/z 是断言字段）
+  // 合成夹具：id 仅作本测试的标识，不引用 config；2026-12-13 已删除的真实 sock_master_bed_r
+  // 在此仅保留合成 id 使断言清单不变（测试目的「导出插座为正式墙体投影对象」不变）。
   const electrical = [
     { id: 'sock_master_bed_l', room: 'master_bedroom', wall: 'w_mb_east', wallSide: 'west' as const, along: 1.2, type: 'socket' as const, x: 4.2, z: 6.2, height: 0.7 },
     { id: 'sock_master_bed_r_head', room: 'master_bedroom', wall: 'w_mb_east', wallSide: 'west' as const, along: 2.5, type: 'socket' as const, x: 4.2, z: 7.5, height: 0.7 },

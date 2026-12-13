@@ -110,6 +110,8 @@ describe('fixture geometry golden bounds', () => {
   //   平面包络与声明 1.20×0.40 逐毫米相等（桌腿外沿收回声明包络内）。
   // ② 新增配方 master_dressing_cabinet_600（600×400×675 三抽屉，坐东朝西当南床头柜），golden 钉为
   //   min[-0.3,0,-0.2]、max[0.3,0.675,0.2]、size[0.6,0.675,0.4]，与声明尺寸逐毫米相等。
+  //   2026-12-13 业主裁定改定制矮柜（柜体 500 + 靠墙 205 背板到台面底 0.705）：golden max y/size y
+  //   0.675→0.705，min 与 x/z 尺寸不变（背板顶 0.705 顶住台面底，桌北端两腿不装由背板承托）。
   // 教训：首落盘（616699ca）改了配方却没重钉本 golden，当时的工作流门禁清单漏了 test:app，红被埋住；
   // 任何改 shared/render/FixtureFactory.ts 的提交都必须跑 test:app。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {

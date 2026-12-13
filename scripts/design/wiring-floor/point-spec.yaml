@@ -5,11 +5,11 @@ overrides:
   - id: sock_master_bed_r_head
     old: {height: 0.75}
     set: {height: 0.90}
-    why: "落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
-  - id: sock_master_bed_r
-    old: {height: 0.70}
-    set: {height: 0.90}
-    why: "同上，0.70 低于台面"
+    why: "0.90 保留：台面 0.705–0.750 贴东墙，0.75 会压进台面后沿 43mm（原飘窗投影理由随床北移作废：z=8.287/8.373 已出 8.43 投影）"
+  # 墓碑（2026-12-13 业主裁定 C 方案）：sock_master_bed_r override（old height 0.70 / set 0.90，
+  # why「同上，0.70 低于台面」）随该梳妆台专用插座删除一并删除。桌靠东墙后圆镜 Ø0.45 占
+  # z[8.705,9.155]/y[0.83,1.28]，台面上方 0.90 无不被镜遮挡落点；梳妆位改由南床头双联
+  # sock_master_bed_r_head / switch_master_bed_l（h=0.90）服务吹风机（墓碑见 config/electrical.yaml）。
   - id: sock_guest_bed_l
     old: {height: 0.70}
     set: {height: 0.90}
