@@ -70,8 +70,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：173 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 173); // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）  assert.equal(resolution.unresolved, 0);
+test('端点全部可解析：172 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 172); // 2026-12-13 合入 landing：删路线 173→172 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）  assert.equal(resolution.unresolved, 0);
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -336,8 +336,8 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 140); // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146  assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
-  assert.equal(takeoff.coverage.byType.socket?.routed, 53); // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
+  assert.equal(takeoff.coverage.routedPointIds.length, 139); // 2026-12-13 合入 landing：取消梳妆台专用插座删 sock_master_bed_r 及其路线，140→139 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146  assert.equal(takeoff.coverage.byType.socket?.routed, 52); // 2026-12-13 合入 landing：删已路由插座 sock_master_bed_r，53→52 // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
+  assert.equal(takeoff.coverage.byType.socket?.routed, 52); // 2026-12-13 合入 landing：删已路由插座 sock_master_bed_r，53→52 // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
   assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-12 阳台小盆 faucet_balcony_basin 退场，8→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
   assert.equal(takeoff.coverage.byType.shower_inlet?.routed, 2); // 两卫淋浴冷水进口（shower_inlet）随冷干管进入 routed，与 shower 桶分开计
@@ -1411,7 +1411,7 @@ test('双控行程 stub 边长须受下引补计开关控制：关掉后不得�
     `开启下引补计时行程应为 5m × 1.05 = 5.25m，实际 ${on.wire.dualControlExtraM}`);
 });
 
-test('双控附加控制线按控制声明算行程：生产值 28.78134m（2026-12-13 合并后）', () => {
+test('双控附加控制线按控制声明算行程：生产值 28.62384m（2026-12-13 合并后）', () => {
   // 2026-12-03 业主「再往左挪一点」：双联整组再向门洞方向移 30mm；柜侧 188mm、门侧 70mm。
   // 供电路由在 2.53m 绕开送风/回风/冷凝水管后下引，Steiner 子树生产值 20.505555→20.537055m。
   // 2026-12-05 走地整改（12-06 在新基线落地）：已画强电路由图随整改变化（主卧床头/门口灯
@@ -1429,8 +1429,8 @@ test('双控附加控制线按控制声明算行程：生产值 28.78134m（2026
   // 2026-12-12 业主裁定梳妆台坐东朝西、床北移 0.35m：北床头双联 z 6.202/6.288→5.852/5.938、
   // 南床头双联随柜轴 8.68→8.33（z 8.637/8.723→8.287/8.373），联络线 z 行走点 to=to 跟随，
   // 最小 Steiner 子树实算 29.195565→28.828065m（−0.3675m）；机器实算值见 npm run takeoff:mep -- --json。
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 28.78134) < 1e-6,
-    `双控附加应为 28.78134m，实际 ${takeoff.wire.dualControlExtraM}`);
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 28.62384) < 1e-6,
+    `双控附加应为 28.62384m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

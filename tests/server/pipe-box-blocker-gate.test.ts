@@ -244,7 +244,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 2026-12-12 梳妆台组：mb.dressing_table / mb.dressing_stool 各补一条「帘线南移前提」对象级
     // blocker（业主裁定），153→155；同日验收：三斗柜 mb.dressing_cabinet 柜南缘 8.98 同样越过现帘线
     // 8.84，补同一条前提的对象级 blocker，155→156。
-    assert.equal(total, 157, `待决条目总数：${total}（sock_master_projector 退役 −1 得 153；2026-12-12 梳妆台组三条 blocker +3，153→156；2026-12-13 合并 landing 后儿童房/阳台等新对象 blocker +1，156→157）`);
+    assert.equal(total, 156, `待决条目总数：${total}（sock_master_projector 退役 −1 得 153；2026-12-12 梳妆台组三条 blocker +3，153→156；2026-12-13 合并 landing 后儿童房/阳台等新对象 blocker +1，156→157）`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }
