@@ -2,14 +2,15 @@
 # 每条：id + 改动字段 + why。删除线下的旧值写在 old 里，便于 diff 出删了什么。
 version: 1
 overrides:
-  - id: sock_master_bed_r_head
-    old: {height: 0.75}
-    set: {height: 0.90}
-    why: "落在主卧南飘窗台面投影内（z≥8.43，台面 750），0.75 与台面齐平被挡；抬到台面上方 0.15"
-  - id: sock_master_bed_r
-    old: {height: 0.70}
-    set: {height: 0.90}
-    why: "同上，0.70 低于台面"
+  # 墓碑（2026-12-13 删除 override，非放宽）：sock_master_bed_r_head 的 override（old height 0.75 /
+  # set 0.90，why「0.90 保留：台面 0.705–0.750 贴东墙，0.75 会压进台面后沿 43mm」）整条删除——
+  # 同日业主定稿梳妆台面改 750 长、往北挑 150（台面北沿 z 8.48），双联不再被台面压到，回到 0.75
+  # （config/electrical.yaml 本点 height=0.75，与北双联一致）；本 override 若留着会把点位改回 0.90。
+  # 沿位 3.057 / 世界 z 8.287 不变，只有高度回退。写「核过无残留 override」见同批 hand-spec。
+  # 墓碑（2026-12-13 业主裁定 C 方案）：sock_master_bed_r override（old height 0.70 / set 0.90，
+  # why「同上，0.70 低于台面」）随该梳妆台专用插座删除一并删除。桌靠东墙后圆镜 Ø0.45 占
+  # z[8.705,9.155]/y[0.83,1.28]，台面上方 0.90 无不被镜遮挡落点；梳妆位改由南床头双联
+  # sock_master_bed_r_head / switch_master_bed_l（同日随台面北挑降为 h=0.75）服务吹风机（墓碑见 config/electrical.yaml）。
   - id: sock_guest_bed_l
     old: {height: 0.70}
     set: {height: 0.90}

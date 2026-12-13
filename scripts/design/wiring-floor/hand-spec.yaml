@@ -628,7 +628,7 @@ upsert:
   sill_crossings:
   - master_bedroom_south_bay
   label: 主卧三控联络管（走地）：北床头→南床头
-  reason: 2026-12-05 H2：旧 strong-light-bedrooms-master-bed-l 在 w_mb_east 剪力墙体内水平敷设 2.31m，属禁止横槽，撤回。联络管改走垫层 y=0.02，与 strong-floor-master-master-bed-r-head 并排（x=3.93 对 x=3.95），到南床头开关轴线后竖升 0.73m；浅槽先扫筋，比旧位置上引到吊顶空腔（1.45–1.80m×2）短。control_master_bed_door 三控拓扑与 travellers 不变，两根联络管在开关底盒之间整根不断，垫层内不设接线盒。
+  reason: 2026-12-05 H2：旧 strong-light-bedrooms-master-bed-l 在 w_mb_east 剪力墙体内水平敷设 2.31m，属禁止横槽，撤回。联络管改走垫层 y=0.02，与 strong-floor-master-master-bed-r-head 并排（x=3.93 对 x=3.95），到南床头开关轴线后竖升；浅槽先扫筋，比旧位置上引到吊顶空腔（1.45–1.80m×2）短。control_master_bed_door 三控拓扑与 travellers 不变，两根联络管在开关底盒之间整根不断，垫层内不设接线盒。2026-12-13 业主定稿：南双联 h 0.90→0.75（台面北挑 150），本路线 to_height 与末步 level 0.9→0.75，两端开关同为 0.75、联络管竖升归零（仍走垫层并排）；与 config/mep-hvac-coordination.yaml 同步。
 - id: strong-floor-light-master-door-link
   layer: strong_power
   route_kind: physical

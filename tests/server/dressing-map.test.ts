@@ -122,8 +122,10 @@ test('灯光摆放单：along_host 起夜灯（宿主为灯具筛选外的插座
   const lights = context.electrical.filter((point) => isLightingFixtureType(point.type));
   // 宿主必须是灯具筛选外的点位（插座）：若索引只由 lights 建，宿主不在索引里，
   // 解算报「断引用」——本测试钉的就是「索引取自全量 electrical + plumbing」这一口径。
-  const host = context.electrical.find((point) => point.id === 'sock_master_bed_r');
-  assert.ok(host, 'sock_master_bed_r must be declared in config/electrical.yaml');
+  // 2026-12-13：宿主由 sock_master_bed_r 换为 sock_master_bed_r_head（专用插座取消，仍为插座、
+  // 仍为沿墙点，测试目的「索引取自全量 electrical + plumbing」不变）。
+  const host = context.electrical.find((point) => point.id === 'sock_master_bed_r_head');
+  assert.ok(host, 'sock_master_bed_r_head must be declared in config/electrical.yaml');
   assert.ok(!lights.some((point) => point.id === host.id), '宿主插座不得在灯具筛选结果里');
   assert.equal(host.type, 'socket');
   assert.ok(host.wall !== undefined && host.along !== undefined, '宿主须为沿墙点位');

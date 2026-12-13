@@ -664,7 +664,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 沿墙点位 90→89（绝对点位集合相应 +1）。
     // 2026-12-11 业主裁定（电动窗帘先不装，电源盒内预留）：sock_parent_curtain（书房，w_st_east_thick / along=1.175）
     // 与 sock_study_curtain（客房，w_be_west / along=4.25）也由沿墙改盒内绝对点位，沿墙点位 89→87。
-    assert.equal(wallPoints, 85, '沿墙点位数量变化：2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 84, '沿墙点位数量变化：2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {

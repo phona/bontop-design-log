@@ -282,25 +282,33 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-12 业主裁定：梳妆台组自带的 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙、抽屉朝西）。
-    // 600W×400D×675H，三抽屉、正面（抽屉面）在局部 +z；house.yaml rotation=270 后局部 +z 转朝西（世界 -x），
-    // 抽屉朝西拉开约 0.35m（行程登记见 config/anti-penetration.yaml）。木色/配色沿用主卧木作同族
-    // （carcass #b08d5e、抽屉面 #a98258、拉手 #765334，与梳妆桌/nightstand 同系）。
+    // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
+    // 柜体 600W×400D×500H（三层抽屉）——柜身 0–0.480 + 顶板 0.480–0.500，柜顶露出、不再托台面。
+    // 上一版靠墙支撑背板 dressing-cabinet-back-riser（0.500–0.705 顶住台面底）整件删除；台面改由
+    // 梳妆台 Ø70 圆柱（世界 z 8.665）落地承托。抽屉面/缝/拉手保持现有高度（0.07–0.46）。
+    // 正面（抽屉面）在局部 +z；house.yaml rotation=270 后局部 +z 转朝西（世界 -x），
+    // 抽屉朝西拉开约 0.35m（行程登记见 config/anti-penetration.yaml）。
+    // 木色/配色沿用主卧木作同族（carcass #b08d5e、抽屉面 #a98258、拉手 #765334，与梳妆桌同系）。
     // 不拉伸 master_bedside_cabinet_350_south（会把抽屉面拉变形），故单列配方。
+    // 沿革：12-12 坐东朝西定制件（柜体 500 + 靠墙背板到 0.705 托台面）→ 12-13 去背板、柜顶露出，
+    // 台面改 750 长北挑 150 + Ø70 圆柱承托；包围盒 max y 0.500（旧 0.705 作废）。
     type: 'master_dressing_cabinet_600',
     parts: [
-      { shape: 'box', size: [0.60, 0.655, 0.36], position: [0, 0.3275, 0], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.60, 0.04, 0.40], position: [0, 0.655, 0], color: '#a47c52', roughness: 0.45, part: 'dressing-cabinet-top', materialRole: 'countertop' },
+      { shape: 'box', size: [0.60, 0.48, 0.36], position: [0, 0.24, 0], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.60, 0.02, 0.40], position: [0, 0.49, 0], color: '#a47c52', roughness: 0.45, part: 'dressing-cabinet-top', materialRole: 'countertop' },
       // 抽屉面/缝/拉手全部收在台面 0.40m declared 深度内（局部 +z ≤ 0.20）：木作柜身 0.36 深、面板贴其前脸，
       // 拉手外沿正好 0.20，rotation 270 后柜体西缘 x=3.7604 与声明 AABB 一致，不越界压床（penetration 零容忍）。
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.535, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-1', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.340, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-2', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.145, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-3', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.012, 0.505, 0.012], position: [-0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-l', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.012, 0.505, 0.012], position: [0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-r', materialRole: 'door_seam' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.535, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-1', materialRole: 'hardware' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.340, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-2', materialRole: 'hardware' },
-      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.145, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-3', materialRole: 'hardware' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.13, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-1', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.265, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-2', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.12, 0.018], position: [0, 0.40, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-3', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.012, 0.39, 0.012], position: [-0.19, 0.265, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-l', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.39, 0.012], position: [0.19, 0.265, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-r', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.13, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-1', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.265, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-2', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.40, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-3', materialRole: 'hardware' },
+      // 墓碑（2026-12-13 删除整件）：dressing-cabinet-back-riser（600×205×20，局部 −z，y 0.500–0.705
+      // 顶住台面底）随台面改 750 长北挑 150 + Ø70 圆柱承托作废；柜顶露出、不托台面。不是放宽碰撞，
+      // 是把承托职责移到梳妆台面的圆柱，柜模型 max y 从 0.705 回到 0.500。
     ],
   },
   {
@@ -410,30 +418,31 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
 
   {
-    // 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：主桌 1200W×400D×750H，
+    // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：梳妆台面 750W×400D×750H，
     // 墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、局部 −z 背朝东墙、局部 +x 端朝南）。
-    // 局部 x 为 1.20m 长边、局部 z 为 0.40m 深度；台面保留全长 1.20×0.40（y 0.705–0.750）。
-    // 北端（局部 x=−0.545）两根腿删除——北半由三斗柜（master_dressing_cabinet_600）站在台面下承托；
-    // 只留南端两根腿（局部 x=+0.545，z=±0.145，半径 0.055），薄抽屉屉斗只在南半（局部 x=+0.30）。
-    // 台面 LED 圆镜 Ø0.45 + 灯环 + 镜座整体平移到局部 x=+0.30（圆心对着座位）：rotation 270 后
-    // 局部 −z 转朝东墙，镜面用 cylinder 薄片；灯环紧贴镜片背面，镜座从台面升到镜底托住镜片。
-    // 镜底 y=0.83 嵌入座顶 5mm 不悬空；圆镜与灯环 48 段（默认 12 段实拍是一眼可见的十二边形）。
-    // 模型包围盒仍 min[−0.6,0,−0.2] / max[0.6,1.292,0.2] / size[1.2,1.292,0.4]，与声明尺寸逐毫米相等。
-    // 沿革：12-11 南带朝北、12-12 首落盘南带朝南（rotation 180）均作废，本轮改靠东墙坐东朝西。
-    // 收纳凳（dressing_stool）独立物件锚桌下开放端，斗柜（master_dressing_cabinet_600）独立物件站
-    // 台面下北半承托台面（config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免）。
+    // 局部 x 为 0.75m 长边、局部 z 为 0.40m 深度；台面 0.75×0.40（y 0.705–0.750），北挑 150 盖住柜体南端。
+    // 承托：一根 Ø70 圆柱（半径 0.035）落地，局部 x=−0.19（世界 z 8.665），从地面到台面底 0.705，
+    // part=dressing-column；南端两腿（半径 0.055）局部 x=+0.32（世界 z 9.175）、z=±0.145，0–0.705。
+    // 薄抽屉 [0.50,0.09,0.34] @ [0.075,0.65,0.015]（局部 x −0.175..0.325，避圆柱局部 x −0.19）。
+    // 台面 LED 圆镜 Ø0.45 + 灯环 + 镜座整体在局部 x=+0.075（世界 z 8.93）：rotation 270 后局部 −z 转朝东墙；
+    // 镜底 y=0.83 嵌入座顶 0.835 5mm 不悬空；圆镜与灯环 48 段（默认 12 段实拍是一眼可见的十二边形）。
+    // 模型包围盒 min[−0.375,0,−0.2] / max[0.375,1.292,0.2] / size[0.75,1.292,0.4]，与声明尺寸逐毫米相等。
+    // 沿革：12-12 坐东朝西 1.20W 桌（北端无腿、靠墙背板托台面、镜组 x=+0.30；包围盒 ±0.6）作废——
+    // 12-13 去背板、台面改 750 长北挑 150 + Ø70 圆柱承托（config/anti-penetration.yaml 的
+    // dressing_cabinet_top_overhang stacked 豁免）；收纳凳（dressing_stool）独立物件锚桌下开放端。
     type: 'master_dressing_table',
     parts: [
-      { shape: 'box', size: [1.20, 0.045, 0.40], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.56, 0.09, 0.34], position: [0.30, 0.65, 0.015], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.75, 0.045, 0.40], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.035, 0.705, 0.035], position: [-0.19, 0.3525, 0], color: '#7b5d3f', roughness: 0.5, part: 'dressing-column', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.32, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.32, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.50, 0.09, 0.34], position: [0.075, 0.65, 0.015], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
       // LED 灯环：Ø0.474、厚 14mm，紧贴镜片背面（镜片 z[-0.141,-0.119]，灯环 z[-0.155,-0.141]），在桌深 ±0.20 之内。
       // 圆镜与灯环用 48 段（默认 12 段在实拍里是一眼可见的十二边形）。
-      { shape: 'cylinder', size: [0.237, 0.014, 0.237], position: [0.30, 1.055, -0.148], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#fff4e2', emissive: '#ffe6c4', emissiveIntensity: 1.4, roughness: 0.6, part: 'led-halo', materialRole: 'lighting_fixture' },
-      { shape: 'cylinder', size: [0.225, 0.022, 0.225], position: [0.30, 1.055, -0.13], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'led-round-mirror', materialRole: 'mirror' },
+      { shape: 'cylinder', size: [0.237, 0.014, 0.237], position: [0.075, 1.055, -0.148], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#fff4e2', emissive: '#ffe6c4', emissiveIntensity: 1.4, roughness: 0.6, part: 'led-halo', materialRole: 'lighting_fixture' },
+      { shape: 'cylinder', size: [0.225, 0.022, 0.225], position: [0.075, 1.055, -0.13], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'led-round-mirror', materialRole: 'mirror' },
       // 镜座：台面 0.75 升到 0.835，镜底 0.83 嵌入座顶 5mm，不悬空。
-      { shape: 'box', size: [0.18, 0.085, 0.10], position: [0.30, 0.7925, -0.13], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.18, 0.085, 0.10], position: [0.075, 0.7925, -0.13], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
     ],
   },
   {

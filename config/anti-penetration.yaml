@@ -265,15 +265,20 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
-  # 2026-12-12 业主裁定梳妆台坐东朝西：0.6m 三斗柜是梳妆台组自带件，站在台面下的床头端承托台面。
-  # 平面 footprint x[3.7604,4.1604] z[8.03,8.63] 是桌 footprint x[3.7604,4.1604] z[8.03,9.23] 的子集，
-  # 柜顶 0.675 低于台面底 0.705（垂直不互撞），属合法「内含/承托」，不是两件独立家具互撞；
-  # 拉出使用态（抽屉朝西约 0.35m）另见 env.dressing_cabinet.drawer。写法对照 dressing_stool_storage。
-  - id: dressing_cabinet_under_table
+  # 墓碑（2026-12-13 替换，非放宽）：dressing_cabinet_under_table（contained，pair [mb.dressing_table,
+  # mb.dressing_cabinet]，理由「柜 footprint ⊂ 桌 footprint、靠墙背板 0.705 顶住台面底承托台面」）整条删除——
+  # 业主定稿台面改 750 长、北挑 150 盖柜体南端（z 8.48–8.63），柜顶 0.500 露出、背板删除，柜 footprint
+  # 不再是桌 footprint 子集（柜北端 8.03–8.48 在台面之外），「内含」语义不再成立。承托关系改由 Ø70 圆柱
+  # （世界 z 8.665）与台面一体构造表达，替换为下方 dressing_cabinet_top_overhang（stacked，同 pair），
+  # 仍是同一组柜+台面的一体构造豁免，不是新增放行；条数仍 18（删 contained、增 stacked，一对一替换）。
+  # 2026-12-13 业主定稿：台面 750 长、北挑 150（z 8.48–8.63）覆盖床头柜南端，柜顶 0.500 露出不托台面，
+  # Ø70 圆柱（世界 z 8.665）落地承托台面底 0.705；柜+台面属一体构造而非两件独立家具互撞。
+  # 写法对照 kitchen 的 countertop_run（stacked + 台面外伸）。
+  - id: dressing_cabinet_top_overhang
     rule: pen.furniture.furniture
     pair: [mb.dressing_table, mb.dressing_cabinet]
-    kind: contained
-    reason: "三斗柜是梳妆台组自带件，站在台面下的床头端承托台面；平面 footprint 是桌 footprint 的子集（柜 z[8.03,8.63] ⊂ 桌 z[8.03,9.23]），柜顶 0.675 低于台面底 0.705；拉出使用态另见 env.dressing_cabinet.drawer"
+    kind: stacked
+    reason: "台面北挑 150（z 8.48–8.63）覆盖柜体南端，台面底 705 与柜顶 500 净空 205，Ø70 圆柱在 8.665 承托，属柜体+台面一体构造；拉出使用态另见 env.dressing_cabinet.drawer"
     owner: 业主
     expires: 2027-06-30
 
