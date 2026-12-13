@@ -10,7 +10,7 @@
  * - 床头柜 2 件 anchor mb.bed_180：mb.bedside_cabinet_north/south
  * - 西北卧 3 件：bnw.wardrobe_180 墙锚 w_nw_south、bnw.desk 墙锚 w_mbath_east、
  *   bnw.chair anchor bnw.desk
- * - 东南卧 1 件 anchor bese.bed_150：bese.wardrobe_180
+ * - 东南卧 1 件 anchor bese.bed_180：bese.wardrobe_180
  * - 冰箱+水吧簇 4 件：ld.fridge 墙锚 w_gbath_east、ld.waterbar_cabinet anchor ld.fridge、
  *   ld.dispenser_s1 / ld.coffee_machine anchor ld.waterbar_cabinet
  * - ld.entry_half_height_cabinet 保持绝对（Tier 2 核实：邻墙均不满足墙锚沿墙域/贴墙缝隙，
@@ -104,7 +104,7 @@ function assertFixed(before: Map<string, { x: number; z: number }>, after: Map<s
 /** 不在 Tier 2 迁移组内的抽查对象：任何 Tier 2 实验都不得误动它们。 */
 const UNTOUCHED_FURNITURE = [
   'ld.dining_table', 'ld.entry_half_height_cabinet', 'mb.bed_180',
-  'bnw.bed_150', 'bese.bed_150', 'ld.tv_65',
+  'bnw.bed_150', 'bese.bed_180', 'ld.tv_65',
 ];
 const UNTOUCHED_POINTS = ['night_living_mid', 'sock_child_desk']; // 2026-11-28 地插方案落地：sock_living_table 已删，改以儿童房绝对地插 sock_child_desk 补位
 

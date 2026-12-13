@@ -596,9 +596,9 @@ function main(): void {
 
   // 2026-10-05 功能互换（iteration parent-room-study-swap-20261005）：bedroom_se 由书房改为客房，
   // study 由父母房改为书房。原「书房：季节后台柜 + 轻训练使用态」专项整体作废，替换为客房寝区判据。
-  // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + bed_150 床头靠东外墙；d_bese 门扇扫掠域禁入。
+  // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + 床（bed_*，2026-12-13 业主裁定 1.8m）床头靠东外墙；d_bese 门扇扫掠域禁入。
   const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180');
-  const guestBed = placedIndex.get('bedroom_se/bed_150');
+  const guestBed = [...placedIndex.entries()].find(([key]) => /^bedroom_se\/bed_\d+$/.test(key))?.[1];
   const BESE_DOOR_SWEEP: Aabb = { minX: 13.40, maxX: 14.30, minZ: 5.65, maxZ: 6.55 }; // d_bese 西门洞扇扫掠域
   const BESE_BAY_INNER_Z = 7.60;  // 南向凸窗内缘：z>7.60 为凸窗带（2.07m 以上为窗带，床高 <2.07m 可进，柜体不得进）
   const BESE_SOUTH_GLASS_Z = 8.70; // 南玻璃栏板/房间南界，家具不得越过
@@ -640,7 +640,7 @@ function main(): void {
     }
   }
   if (!guestBed) {
-    errors.push('bedroom_se: missing placed bed_150 (客房床，随功能自原父母房迁入)');
+    errors.push('bedroom_se: missing placed bed (客房床，随功能自原父母房迁入)');
   } else {
     if (intersects(guestBed.box, BESE_DOOR_SWEEP)) {
       errors.push(`${guestBed.label}: intersects d_bese door sweep zone (13.40,5.65)→(14.30,6.55)`);

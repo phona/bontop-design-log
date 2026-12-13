@@ -54,7 +54,7 @@ phases:
         include_types: [curtain_set, ceiling_light]
       bedroom_se:
         # placed：床/衣柜；count-only：床垫/灯。
-        include_ids: [bese.bed_150, bese.wardrobe_180]
+        include_ids: [bese.bed_180, bese.wardrobe_180]
         include_types: [mattress_150, ceiling_light]
       kitchen:
         # placed：北墙两段/桥/东墙烤箱与灶台/西墙矮柜/灶/烟机/水槽/热水器/洗碗机/机器人；count-only：地柜/吊柜/台面/灯计数。

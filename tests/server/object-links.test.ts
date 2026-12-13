@@ -873,11 +873,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     assert.ok(roomAt >= 0, 'config/house.yaml 的 furnishings 必须有 bedroom_se 房键');
     const nextRoom = lines.findIndex((line, i) => i > roomAt && /^  \S/.test(line));
     const roomEnd = nextRoom > 0 ? nextRoom : lines.length;
-    const itemAt = lines.findIndex((line, i) => i > roomAt && i < roomEnd && /^    - \{ type: mattress_150 \}\s*$/.test(line));
-    assert.ok(itemAt >= 0, 'bedroom_se 段内必须有一条 count-only 的 mattress_150');
+    const itemAt = lines.findIndex((line, i) => i > roomAt && i < roomEnd && /^    - \{ type: mattress_180 \}\s*$/.test(line));
+    assert.ok(itemAt >= 0, 'bedroom_se 段内必须有一条 count-only 的 mattress_180');
 
     const patched = [...lines];
-    patched[itemAt] = '    - { type: mattress_180 }';
+    patched[itemAt] = '    - { type: mattress_150 }';
     const baseline = fingerprintsNow();
     writeFileSync(housePath, patched.join('\n'));
     const afterState = fingerprintsNow().state;
