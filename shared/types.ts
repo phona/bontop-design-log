@@ -450,23 +450,36 @@ export interface CurtainSoftEnvelopePreviewDocument {
 /** 声明式主卧 R6 窗帘预演契约，不进入 SceneElement/collision。 */
 export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview = {
   roomId: 'master_bedroom',
-  topBox: { z: [8.7, 8.95], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
+  // 2026-12-12 随 2026-12-11 业主裁定「帘贴玻璃」更新：顶部盒体由旧南帘盒 z[8.7, 8.95] 改为
+  // 上飘窗顶板下的薄盒 curtain_box_master_bay_south（z[9.24, 9.40]，厚 0.10、底 2.049）。
+  // 旧值是 R6（2026-09-05）裁定值，随新轨位作废；本轮只改 z 带，checkedObjects 等历史字段不动。
+  topBox: { z: [9.24, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
     // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
     // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
     // master-bedroom-dressing.test.ts 按房间几何断言 wallZ == 主卧南缘。
     wallZ: 9.61,
-    interiorOffset: 0.12,
-    thickness: 0.12,
-    z: [9.37, 9.49],
+    // 2026-12-12：轨 z=9.32（南玻璃室内面 9.42 退 0.10），帘布厚按渲染口径 0.04；旧
+    // interiorOffset 0.12 / thickness 0.12（z 带 [9.37, 9.49]）随帘贴玻璃作废。渲染器把展开的
+    // 帘布画在轨道靠玻璃一侧（z[9.32, 9.36]），本带取靠房间一侧——它是给「家具别贴帘」报警用的。
+    interiorOffset: 0.29,
+    thickness: 0.04,
+    z: [9.28, 9.32],
     confidence: 'inferred',
     status: 'site_pending',
     conflictLevel: 'warning',
     acceptance: 'BLOCKED',
   },
   openStack: { end: null, thickness: null, confidence: 'site_pending', status: 'site_pending' },
-  checkedObjects: ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser'],
-  retainedObjects: ['master_hot_season_low_dresser'],
+  // 2026-12-12 业主裁定：低斗柜 mb.low_dresser 删除，南床头柜 master_bedside_cabinet_350_south
+  // 改由梳妆台组自带的 0.6m 三斗柜（mb.dressing_cabinet / master_dressing_cabinet_600）替代。
+  // checkedObjects 是「闭帘软包络要盯谁」的清单，必须跟着现在占南带的对象走：原两件退场后改盯
+  // 三斗柜 / 梳妆桌 / 凳。首落盘（616699ca）把清单清空，verify-furniture-placement 的闭帘 warning
+  // 从此对谁都不跑——等于静默关掉一道既有检查，验收改正。原两件的登记沿革：R6 起
+  // ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser']。
+  // retainedObjects（R6 复核后保留不动的对象）随两件退场为空。
+  checkedObjects: ['master_dressing_cabinet_600', 'master_dressing_table', 'dressing_stool'],
+  retainedObjects: [],
   floorHardExclusion: null,
   status: 'site_pending',
 };
@@ -479,9 +492,9 @@ export function isCurtainSoftEnvelopePreview(value: unknown): value is CurtainSo
     && preview.topBox.confidence === 'confirmed'
     && preview.topBox.status === 'confirmed'
     && Array.isArray(preview.topBox.z)
-    && preview.topBox.z[0] === 8.7
-    && preview.topBox.z[1] === 8.95
-    && preview.closedDrop?.thickness === 0.12
+    && preview.topBox.z[0] === 9.24
+    && preview.topBox.z[1] === 9.4
+    && preview.closedDrop?.thickness === 0.04
     && preview.closedDrop.confidence === 'inferred'
     && preview.closedDrop.status === 'site_pending'
     && preview.closedDrop.conflictLevel === 'warning'
@@ -2658,7 +2671,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_washbasin_cabinet: { width: 1.50, depth: 0.50 }, // 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
-  master_dressing_table: { width: 0.90, depth: 0.45 }, // 2026-09-03 改 900W×450D×750H 四腿开放式独立桌并迁西侧北段：rotation=90 后长边沿世界 z、正面（抽屉/座位侧）朝东，桌面镜/桌灯在局部 -z 侧
+  master_dressing_table: { width: 1.20, depth: 0.40 }, // 2026-12-12 改 1200W×400D×750H 四腿独立桌（梳妆台组主桌），房间相对摆位在南带、rotation 180 正面朝北；行内同值声明优先。旧 0.90×0.45 贴西窗版本作废，保留沿革见 config/house.yaml 该件 note
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间
   master_north_wall_wardrobe_600: { width: 0.60, depth: 0.58 }, // R6 主卧北墙衣柜（已 superseded，保留供历史数据解析）：600W×580D×2050H
@@ -2668,7 +2681,13 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_freestanding_wardrobe_062: { width: 0.62, depth: 0.60 }, // 历史 R3 类型：保留尺寸供旧数据解析，不再作为主卧 placed 对象
   master_partition_wardrobe_1600: { width: 1.60, depth: 0.60 }, // R5 横向隔断柜：四扇窄门，rotation=0 时逻辑 AABB x[1.40,3.00]、z[4.95,5.55]
   master_bedside_cabinet_350_north: { width: 0.38, depth: 0.35 }, // R6 候选 380W×350D×500H，runtime 高 495–505mm；北侧中心 z=6.245
-  master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 }, // R6 候选 380W×350D×500H，runtime 高 495–505mm；南侧中心 z=8.555，闭帘候选软包络冲突仅 warning/BLOCKED
+  // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
+  // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
+  master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
+  // 2026-12-12 业主裁定：梳妆台组自带 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙 w_mb_east、抽屉朝西），
+  // 600W×400D×675H、三抽屉；rotation 270 后长边沿世界 z、抽屉面（局部 +z）朝西（世界 -x）。
+  // 不复用 master_bedside_cabinet_350_south 拉伸——抽屉面会被拉变形，故单列新 type/fixture。
+  master_dressing_cabinet_600: { width: 0.60, depth: 0.40 },
   master_dressing_connection_storage: { width: 0.70, depth: 0.40 }, // R5 独立连接收纳段：recipe/runtime AABB 对齐，维护/安装条件仍 site_pending
   master_bedside_cabinet_north: { width: 0.24, depth: 0.30 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed

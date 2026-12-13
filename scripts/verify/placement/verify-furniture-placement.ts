@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { load as loadYaml } from 'js-yaml';
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { loadCeilingConfig, loadElectricalConfig, loadPlumbingConfig } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, CONDENSATE_CHAIN_FURNITURE_TYPES, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type FurnishingCutout, type FurnishingSupport, type FurnitureAnchor, type FurnitureMount, type VanityLayoutDecl } from '../../../shared/types.js';
@@ -9,7 +8,6 @@ import { checkSupport, floorSupportElevation } from '../../../shared/furniture-s
 import { diffCondensateChainPlanAgainstMep, deriveMepPenetrationAt, resolveCondensatePlacementAnchors } from '../../../shared/condensate-chain.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from '../../../shared/mep-hvac-coordination-schema.js';
 import { parseProjectHvacFacts } from '../../../shared/project-render-facts-schema.js';
-import { pointWallIndexFromElements, resolvePointPlacementInWalls, type PointWall } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
 import { doorLeafSpan, openingSourceSegment } from '../../../shared/door-swing.js';
@@ -128,6 +126,10 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
+  // 2026-12-12 业主裁定梳妆台坐东朝西：三斗柜是组自带件，站台面下床头端承托台面，柜 footprint ⊂ 桌 footprint、
+  // 柜顶 0.675 < 台面底 0.705（垂直不互撞）。对应 config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免，
+  // 同一条关系在两处镜像；抽屉拉出使用态另见 env.dressing_cabinet.drawer。
+  ['master_dressing_table', 'master_dressing_cabinet_600'],
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
@@ -418,7 +420,21 @@ function main(): void {
         const otherItem = { ...other.item, roomId };
         const stacked = isStackedPair(item.type, other.item.type)
           || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext);
-        if (intersects(box, other.box) && !stacked && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        // 2026-12-12 吊柜竖向分层豁免：壁挂吊柜（support.kind=wall，底≥1.5m）与下方地柜/灶台/烟机/
+        // 热水器包管/洗烘叠放机的平面投影重叠是预期（上下叠置、不同标高），不是同一平面相撞。
+        // 建模竖向包络来自 shared/render/FixtureFactory 同口径，严格「一件顶 < 另一件底」才豁免，
+        // 不豁免真正同高重叠。
+        const verticalSeparated = (() => {
+          // 仅壁挂吊柜（type=cabinet_base + support.kind=wall）参与：其余类型（镜柜/马桶等）维持原
+          // STACKED_PAIRS 精确豁免口径，不被通用竖向规则放宽（gbath-mirror-stacked-exemption 负例守住）。
+          const selfWallCab = item.type === 'cabinet_base' && item.support?.kind === 'wall';
+          const otherWallCab = other.item.type === 'cabinet_base' && other.item.support?.kind === 'wall';
+          if (!selfWallCab && !otherWallCab) return false;
+          const upper = selfWallCab ? worldBuiltBounds(item, platforms, hosts, ceilingContext) : worldBuiltBounds(other.item, platforms, hosts, ceilingContext);
+          const lower = selfWallCab ? worldBuiltBounds(other.item, platforms, hosts, ceilingContext) : worldBuiltBounds(item, platforms, hosts, ceilingContext);
+          return upper !== null && lower !== null && upper.bottom !== undefined && lower.top !== undefined && upper.bottom >= lower.top - 1e-6;
+        })();
+        if (intersects(box, other.box) && !stacked && !verticalSeparated && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }
@@ -445,17 +461,15 @@ function main(): void {
     minZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[0],
     maxZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[1],
   };
-  const MB_WEST_CURTAIN_BOX_MIN_X = 1.10;    // 主卧西窗帘线/盒西缘
-  const MB_WEST_CURTAIN_BOX_MAX_X = 1.35;    // 主卧西窗帘盒内缘
 
   const mbBed = placedIndex.get('master_bedroom/bed_180');
   const mbTable = placedIndex.get('master_bedroom/master_dressing_table');
   const mbStool = placedIndex.get('master_bedroom/dressing_stool');
   const mbNorthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_north');
-  const mbSouthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_south');
+  // 2026-12-12：南床头柜改由梳妆台组自带的 0.6m 三斗柜（master_dressing_cabinet_600）承担；
+  // 原 master_bedside_cabinet_350_south 退场，专项校验随之迁移（见下）。
+  const mbDressingCabinet = placedIndex.get('master_bedroom/master_dressing_cabinet_600');
   const mbConnectionStorage = placedIndex.get('master_bedroom/master_dressing_connection_storage');
-  const electricalPoints = loadYaml(readFileSync('config/electrical.yaml', 'utf8')) as Array<{ id: string; x?: number; z?: number }>;
-  const floorSocket = electricalPoints.find((point) => point.id === 'sock_master_projector');
 
   // 2026-11-13 issue #116：950 衣柜已删，其与 d_mb 门扇扫掠的冲突校验同步删除。
   // 通顶柜在 z[2.92,4.30]，与 d_mb 门洞（z[4.65,5.55]）无交集；柜门朝西，见 #116 批注。
@@ -466,22 +480,44 @@ function main(): void {
     warnings.push(`master_bedroom: 南帘顶部盒体 z=${MB_SOUTH_CURTAIN_BOX_NORTH_Z.toFixed(2)} 仅作 ceiling-only 记录；闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] inferred/site_pending，堆叠端 unknown/site_pending，不设地面硬下限`);
   }
 
-  for (const cabinet of [mbNorthCabinet, mbSouthCabinet]) {
+  for (const cabinet of [mbNorthCabinet, mbDressingCabinet]) {
     if (!cabinet) {
-      errors.push('master_bedroom: missing placed R7 380×350mm bedside cabinet');
+      errors.push('master_bedroom: missing placed bedside cabinet (north 380×350 / south 三斗柜 600×400)');
       continue;
     }
-    if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`); // 2026-11-26 量房：主卧东墙 4.20→4.16，床头柜目标 x[3.82,4.20]→x[3.78,4.16]。2026-11-30 阶段 2 重标：w_mb_east 中线 4.16→4.2654（厚 0.12→0.21、line_datum centerline），床东缘贴新墙线、床头柜随锚到 x[3.8854,4.2654]，目标位同步（见 config/house.yaml mb.bed_180 注释）。
+    if (cabinet.item.type === 'master_bedside_cabinet_350_north') {
+      // 北床头柜仍按 R7 墙锚口径：东缘贴床东缘 x[3.8854,4.2654]（2026-11-30 阶段 2 重标后）。
+      if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.8854 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.8854,4.2654]`);
+      if (mbBed && cabinet.box.maxZ > mbBed.box.minZ - 0.035 + GAP_EPS) {
+        errors.push(`${cabinet.label}: north bedside maxZ ${cabinet.box.maxZ.toFixed(3)} > bed runtime minZ - 0.035 (${(mbBed.box.minZ - 0.035).toFixed(3)})`);
+      }
+    } else {
+      // 2026-12-12 南床头柜 = 梳妆台组三斗柜，沿 w_mb_east 墙锚、rotation 270（背靠东墙、抽屉朝西）：
+      // 床北移后柜随之北移，沿位 3.45→3.10，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（实测），
+      // 东缘落完成面 4.1604，不越墙线 4.2654。
+      if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.76 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.76,4.16]`);
+      if (Math.abs(cabinet.box.minZ - 8.03) > 0.01 || Math.abs(cabinet.box.maxZ - 8.63) > 0.01) {
+        errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.03,8.63]`);
+      }
+      // 「床头柜离床 ≥0.035」南北同一条规则（声明床缘起算，覆盖床装饰边梁每侧 30mm 外伸）。
+      // 首落盘（616699ca）取 z[8.32,8.92] 过不了本条，当时删掉本条、改挂 attached 豁免放行，理由还把
+      // 柜位写成「业主明确给定」——不实（业主只裁定三斗柜当南床头柜、坐东朝西，位置出自任务书）。
+      // 验收先南移 0.06m 到 z[8.38,8.98]、豁免删除、规则恢复；本轮床北移 0.35 后柜北移到
+      // z[8.03,8.63]（声明离床 0.08、到边梁实体 0.05，与北柜对称），规则始终不放宽：位置是可改的，规则不是。
+      if (mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
+        errors.push(`${cabinet.label}: south bedside minZ ${cabinet.box.minZ.toFixed(3)} < bed runtime maxZ + 0.035 (${(mbBed.box.maxZ + 0.035).toFixed(3)})`);
+      }
+    }
     if (intersects(cabinet.box, MB_DOOR_SWEEP)) errors.push(`${cabinet.label}: intersects d_mb door sweep zone`);
     if (mbBed && intersects(cabinet.box, mbBed.box)) errors.push(`${cabinet.label}: overlaps bed`);
-    if (cabinet.item.type === 'master_bedside_cabinet_350_south' && mbBed && cabinet.box.minZ < mbBed.box.maxZ + 0.035 - GAP_EPS) {
-      errors.push(`${cabinet.label}: south bedside minZ ${cabinet.box.minZ.toFixed(3)} < bed runtime maxZ + 0.035 (${(mbBed.box.maxZ + 0.035).toFixed(3)})`);
-    }
-    if (cabinet.item.type === 'master_bedside_cabinet_350_north' && mbBed && cabinet.box.maxZ > mbBed.box.minZ - 0.035 + GAP_EPS) {
-      errors.push(`${cabinet.label}: north bedside maxZ ${cabinet.box.maxZ.toFixed(3)} > bed runtime minZ - 0.035 (${(mbBed.box.minZ - 0.035).toFixed(3)})`);
-    }
-    if (cabinet.item.type === 'master_bedside_cabinet_350_south' && intersects(cabinet.box, MB_SOUTH_CLOSED_CURTAIN_ENVELOPE)) {
-      warnings.push(`${cabinet.label}: 与闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] 相交；warning/BLOCKED，待现场核量，不升级为结构 error`);
+  }
+
+  // 闭帘候选软包络（warning 级）随对象走：原盯南 380 床头柜与低斗柜；两件 2026-12-12 退场后改盯
+  // 现在占南带的三件（三斗柜 / 梳妆桌 / 凳）。首落盘把 checkedObjects 清空、这段检查对谁都不跑，
+  // 等于静默关掉一道既有检查——这里把它重新指向新对象（现三件都不与 z[9.37,9.49] 相交，不出 warning）。
+  for (const occupant of [mbDressingCabinet, mbTable, mbStool]) {
+    if (occupant && intersects(occupant.box, MB_SOUTH_CLOSED_CURTAIN_ENVELOPE)) {
+      warnings.push(`${occupant.label}: 与闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] 相交；warning/BLOCKED，待现场核量，不升级为结构 error`);
     }
   }
 
@@ -490,6 +526,16 @@ function main(): void {
   if (!mbTable) {
     errors.push('master_bedroom: missing placed master_dressing_table');
   } else {
+    // 2026-12-12 业主裁定梳妆台坐东朝西：桌改墙锚 w_mb_east / west / rotation 270 / along 3.40。
+    // 墙锚口径与解算 AABB 一并钉住（房间相对摆位口径已作废，见 house.yaml 本件 note 沿革）。
+    const tableItem = mbTable.item;
+    if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270) {
+      errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270（坐东朝西）`);
+    }
+    if (Math.abs(mbTable.box.minX - 3.7604) > 0.01 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01 ||
+        Math.abs(mbTable.box.minZ - 8.03) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
+      errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.03,9.23]`);
+    }
     if (mbBed && intersects(mbTable.box, mbBed.box)) {
       errors.push(`${mbTable.label}: AABB enters bed_180 footprint`);
     }
@@ -503,82 +549,18 @@ function main(): void {
     }
   }
 
-  // 西侧唯一地插：避开桌腿 0.10m、凳收纳包络、西窗帘盒与床侧主通道
-  if (!floorSocket || floorSocket.x === undefined || floorSocket.z === undefined) {
-    errors.push('master_bedroom: missing placed floor socket sock_master_projector');
-  } else if (mbTable) {
-    const px = floorSocket.x;
-    const pz = floorSocket.z;
-    // 桌腿世界落点：局部四腿相对桌面内缩（长边 0.06m、深边 0.065m，对齐 FixtureFactory master_dressing_table legs），奇数 quarter-turn 换轴
-    const tableDims = FURNITURE_DIMS['master_dressing_table'];
-    if (tableDims) {
-      const legAlong = tableDims.width / 2 - 0.06;
-      const legAcross = tableDims.depth / 2 - 0.065;
-      const quarterTurn = Math.round((mbTable.item.rotation ?? 0) / 90) % 2 !== 0;
-      const legDx = quarterTurn ? legAcross : legAlong;
-      const legDz = quarterTurn ? legAlong : legAcross;
-      for (const sx of [-1, 1]) {
-        for (const sz of [-1, 1]) {
-          const dist = Math.hypot(px - (mbTable.item.x! + sx * legDx), pz - (mbTable.item.z! + sz * legDz));
-          if (dist < 0.10 - GAP_EPS) {
-            errors.push(`sock_master_projector: 距梳妆桌腿落点 ${dist.toFixed(3)}m < 0.10m`);
-          }
-        }
-      }
-    }
-    if (mbStool && px > mbStool.box.minX + GAP_EPS && px < mbStool.box.maxX - GAP_EPS && pz > mbStool.box.minZ + GAP_EPS && pz < mbStool.box.maxZ - GAP_EPS) {
-      errors.push('sock_master_projector: 位于 dressing_stool 收纳包络内');
-    }
-    // 2026-09-04 R1 桌贴窗后地插可行域移至桌 footprint 内（x[0.20,0.65]），禁入判据收窄为西窗帘线/盒带 x[1.10,1.35] 本身
-    if (px >= MB_WEST_CURTAIN_BOX_MIN_X - GAP_EPS && px <= MB_WEST_CURTAIN_BOX_MAX_X + GAP_EPS) {
-      errors.push(`sock_master_projector: x=${px.toFixed(2)} 落入西窗帘线/盒带 x[1.10,1.35]`);
-    }
-    const insideTable = px >= mbTable.box.minX - GAP_EPS && px <= mbTable.box.maxX + GAP_EPS &&
-      pz >= mbTable.box.minZ - GAP_EPS && pz <= mbTable.box.maxZ + GAP_EPS;
-    const distToTableEdge = Math.max(mbTable.box.minX - px, px - mbTable.box.maxX, mbTable.box.minZ - pz, pz - mbTable.box.maxZ, 0);
-    const bedNorthZ = mbBed ? mbBed.box.minZ : 6.55;
-    if (!insideTable && !(distToTableEdge <= 0.5 + GAP_EPS && pz < bedNorthZ)) {
-      errors.push(`sock_master_projector @(${px.toFixed(2)},${pz.toFixed(2)}): 不在桌 footprint 内，且距桌缘 ${distToTableEdge.toFixed(3)}m>0.5m 或 z≥床北缘 ${bedNorthZ.toFixed(2)}（床侧主通道禁入）`);
-    }
-  }
+  // 墓碑（2026-12-11 业主裁定「全屋不装地插」）：原 sock_master_projector（西侧唯一地插，
+  // 随贴窗梳妆位服务镜灯/桌灯）整条退役；原「地插须落在梳妆桌 footprint 内 / 避桌腿 0.10m /
+  // 避凳收纳 / 避西帘带 / 床侧通道」这条规则是随该点写的，点退役后规则一并退场，不放宽、不跳过。
+  // 梳妆台组改由东墙墙插 sock_master_bed_r 服务（沿位 3.94、z=9.17、h=0.90）。
 
-  // 2026-09-04 R1：主卧南侧窗带轻中古矮柜专项（候选未冻结判据）
-  const mbDresser = placedIndex.get('master_bedroom/master_hot_season_low_dresser');
-  if (!mbDresser) {
-    errors.push('master_bedroom: missing placed master_hot_season_low_dresser (南侧窗带轻中古矮柜)');
-  } else {
-    // 南侧窗带 z⊆[8.95,9.70]（南帘盒 z[8.70,8.95] 以南、幕墙 z=9.80 以北留余量；高度 0.85<2.07 由 recipe 保证）
-    if (mbDresser.box.minZ < 8.95 - GAP_EPS || mbDresser.box.maxZ > 9.70 + GAP_EPS) {
-      errors.push(`${mbDresser.label}: z 包络 [${mbDresser.box.minZ.toFixed(2)},${mbDresser.box.maxZ.toFixed(2)}] 越出南侧窗带 z[8.95,9.70]`);
-    }
-    if (mbBed && intersects(mbDresser.box, mbBed.box)) {
-      errors.push(`${mbDresser.label}: AABB enters bed_180 footprint`);
-    }
-    if (intersects(mbDresser.box, MB_SOUTH_CLOSED_CURTAIN_ENVELOPE)) {
-      warnings.push(`${mbDresser.label}: 与闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] 相交；warning/BLOCKED，六抽柜保持原位，待现场核量`);
-    }
-    // 不侵东侧备用/窗帘插座点位 0.5m 内（可见可拔插、不被家具封死）
-    // 2026-11-09 修 Codex major：原直接读 socket.x/z，两点的 x/z 声明已在第四阶段 S3 删光
-    // （改 wall/along 定位），于是 `continue` 恒成立——这条「矮柜不侵插座 0.5m」的既有校验
-    // 完全静默跳过，后续把点位移到柜旁也不会报。改为走共享点位解算器（与 3D/DXF/MEP/
-    // 标注同一构造），解算失败显式报错而不是跳过。
-    const pointWalls: ReadonlyMap<string, PointWall> = pointWallIndexFromElements(catalog.getWalls());
-    for (const socketId of ['sock_master_bed_r', 'sock_master_curtain']) {
-      const socket = electricalPoints.find((point) => point.id === socketId) as { id: string; wall?: string; along?: number; face_offset?: number; x?: number; z?: number } | undefined;
-      if (!socket) continue;
-      const { placement, diagnostic } = resolvePointPlacementInWalls(socket as never, pointWalls);
-      if (!placement) {
-        errors.push(`${mbDresser.label}: ${socketId} 平面位置解算失败（${diagnostic ?? '解算器未返回结果'}）——无法校验 0.5m 净距，按 fail-closed 报错`);
-        continue;
-      }
-      const dx = Math.max(mbDresser.box.minX - placement.x, placement.x - mbDresser.box.maxX, 0);
-      const dz = Math.max(mbDresser.box.minZ - placement.z, placement.z - mbDresser.box.maxZ, 0);
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.5 - GAP_EPS) {
-        errors.push(`${mbDresser.label}: 距 ${socketId} @(${placement.x.toFixed(3)},${placement.z.toFixed(3)}) 仅 ${dist.toFixed(3)}m < 0.5m`);
-      }
-    }
-  }
+  // 墓碑（2026-12-12 业主裁定）：原「主卧南侧窗带轻中古矮柜专项」（master_hot_season_low_dresser，
+  // mb.low_dresser，1400×480×850，AABB x[0.530,1.930] z[8.965,9.445]，含 z⊆[8.95,9.70] 窗带包络、
+  // 与床不重叠、距 sock_master_bed_r / sock_master_curtain 0.5m 净距、闭帘软包络 warning 四条判据）
+  // 随 mb.low_dresser 删除整条退场——业主裁定低斗柜删除，收纳由三斗柜替代。判据随对象走，不放宽、
+  // 不静默删：其原文沿革保留在此与 config/house.yaml 墓碑，运行时不再对该（已不存在的）对象校验。
+  // 三斗柜（新南床头柜）的东墙/床距专项见上 mbDressingCabinet 段；东墙点位 0.5m 净距由电气/MEP
+  // 专项与通用家具—点位校验覆盖，本段不再重复。
 
   // 2026-10-05 功能互换（iteration parent-room-study-swap-20261005）：bedroom_se 由书房改为客房，
   // study 由父母房改为书房。原「书房：季节后台柜 + 轻训练使用态」专项整体作废，替换为客房寝区判据。

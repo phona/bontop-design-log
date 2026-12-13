@@ -14,7 +14,7 @@
  *  书房北柜：seasonal_wardrobe_wall 沿墙 +0.20 → 两西墙腿不跟随（独立墙锚）；
  *  阳台：balcony.washer 沿墙 +0.20 → balcony.dryer 跟随（叠放）；
  *  主卫洗手柜：mb.washbasin_cabinet 沿墙 +0.20 → mbath.towel_set 不跟随（独立墙锚）；
- *  主卧梳妆：mb.dressing_table 沿墙 +0.20 → mb.dressing_stool 跟随；
+ *  主卧梳妆（2026-12-12 坐东朝西改墙锚）：mb.dressing_table 沿东墙 along +0.20 → mb.dressing_stool 跟随；
  *  西北卧搁板：bnw.shelf 沿墙 +0.20 → 无跟随；
  *  主卫毛巾：mbath.towel_set 沿墙 +0.20 → 无跟随。
  */
@@ -145,6 +145,37 @@ function moveExperiment(
   for (const id of fixed) assertFixed(fBefore, fAfter, id);
 }
 
+/** 房间相对摆位单声明移动实验（2026-12-11 梳妆台改房间相对后新增）：只改 room_dx。 */
+function moveRoomExperiment(
+  room: string,
+  movedId: string,
+  dxDelta: number,
+  followers: Array<{ id: string; dx: number; dz: number }>,
+  fixed: string[],
+) {
+  const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
+  const before = resolveAll(furnishings, walls, wallSegments, rooms);
+  assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
+  assert.deepEqual(before.pointDiagnostics, [], '基线点位解算须无诊断');
+
+  const moved = JSON.parse(JSON.stringify(furnishings)) as FurnishingsYaml;
+  const movedItem = findItem(moved, room, movedId);
+  assert.ok(typeof movedItem.room_dx === 'number', `实验前置：${movedId} 须为房间相对摆位（room_dx）`);
+  (movedItem as any).room_dx = movedItem.room_dx! + dxDelta;
+  const index = furnishings[room].findIndex((i) => i.id === movedId);
+  assert.deepEqual(leafDiffPaths(furnishings, moved), [`${room}.${index}.room_dx`], '实验只能改动一处声明');
+
+  const after = resolveAll(moved, walls, wallSegments, rooms);
+  assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
+  assert.deepEqual(after.pointDiagnostics, [], '移动后点位解算须无诊断');
+
+  const fBefore = new Map([...before.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
+  const fAfter = new Map([...after.placements.entries()].map(([id, p]) => [id, { x: p.x, z: p.z }]));
+  assertMoved(fBefore, fAfter, movedId, dxDelta, 0);
+  for (const f of followers) assertMoved(fBefore, fAfter, f.id, f.dx, f.dz);
+  for (const id of fixed) assertFixed(fBefore, fAfter, id);
+}
+
 test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z', () => {
   const { furnishings } = loadRealConfig();
   const wallItems: Array<{ room: string; id: string; wall: string; wall_side: string }> = [
@@ -159,7 +190,6 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_west', wall_side: 'east' },
     { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
     { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
-    { room: 'master_bedroom', id: 'mb.dressing_table', wall: 'w_west_upper', wall_side: 'east' },
     { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
   ];
   for (const w of wallItems) {
@@ -276,10 +306,13 @@ test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m（南移，w_mbath_east �
     { dx: 0, dz: MOVE });
 });
 
-test('Tier 1 主卧梳妆：梳妆台沿墙 +0.20m，凳跟随', () => {
+test('Tier 1 主卧梳妆：梳妆台沿东墙 along +0.20m（南移），凳随锚跟随（2026-12-12 坐东朝西改墙锚）', () => {
+  // 2026-12-12 业主裁定梳妆台坐东朝西：桌由房间相对摆位改墙锚 w_mb_east 西脸（rotation 270），
+  // 沿墙向为 +z，along +0.20 ⇒ 桌心 z +0.20；凳锚桌、offset (0,0.30) 不变 ⇒ 同量跟随；床不动。
+  // 原「room_dx +0.20」实验随房间相对口径作废（moveRoomExperiment 保留供其它房间相对件使用）。
   moveExperiment('master_bedroom', 'mb.dressing_table', MOVE,
     [{ id: 'mb.dressing_stool', dx: 0, dz: MOVE }],
-    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180'],
+    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180', 'mb.dressing_cabinet'],
     { dx: 0, dz: MOVE });
 });
 

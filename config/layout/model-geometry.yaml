@@ -962,7 +962,7 @@ walls:
     to: v_kit_s2
     height: 2.91
     openings:
-      - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: outward, hinge: start, conceal_header: true }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页，外开朝西南；2026-12-03 上框/过梁藏入吊顶，侧框保留
+      - { id: d_kit_balc, type: door, anchor: v_kit_w_north, offset: 0.410, width: 0.820, height: 2.000, room: kitchen, swing: inward, hinge: start, conceal_header: true }   # 2026-12-02 业主冻结：中心 (7.4005,0.265)，北端合页；**2026-12-12 业主裁定改内开**（原「外开朝西南」作废，推翻 12-02 外开口径）——inward 朝厨房（doorInwardNormal=+x，kitchen 质心 x9.19 在墙东），门扇绕北端合页 (7.4005,-0.145) 扫 x[7.40,8.22]×z[-0.145,0.675] 四分之一圆盘；仓内解算器实算厨房西北角三件：gbath.robot_dock(AABB z[-0.997,-0.566])、kitchen.water_heater(z[-1.135,-0.795])、sock_balcony_waterheater(z=-0.535,h1.55) 均在 z<-0.145、不落扫掠域，零命中。上框/过梁藏入吊顶、侧框保留不变；小盆退场后原「盆前站位被门挡」问题同步消失
   - id: w_vrv_east
     thickness: 0.215   # 参照 w_kit_west_part 厚 215mm（survey 已更正为 solid；2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_kit_west_part X=7040

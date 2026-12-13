@@ -167,13 +167,21 @@ test('paint_sill_region underside lands on the bay_sill footprint: world vertice
   const ceilingThickness = masterBathCeiling.thickness ?? 0;
   assert.ok(ceilingThickness > 0, '主卫吊顶厚度必须已声明');
   const ceilingFinish = room.height - ceilingThickness;
+  // 2026-12-12 两卫通铺：主卫扣板让开上飘窗投影，ceiling_master_bath 新 area 起点 (1.2505,0.86)
+  // 落在本飘窗脚印 z[-0.27,0.83] 之外——飘窗立面不再被 2.50 扣板完成面遮挡，改按飘窗自身
+  // 顶标高 sill+height=2.83 全高外露（外露高 0.76）。是否遮挡由 config 里的 ceiling zone area
+  // 与飘窗前缘点是否相交独立推得，不写死新旧数。
+  const [cx1, cz1, cx2, cz2] = masterBathCeiling.area!;
+  const bayTop = sill + bayElement.height;
+  const coveredByCeiling = geometry.frontPath.some((p) => p.x >= cx1 - 1e-9 && p.x <= cx2 + 1e-9 && p.z >= cz1 - 1e-9 && p.z <= cz2 + 1e-9);
+  const exposedTop = coveredByCeiling ? Math.min(bayTop, ceilingFinish) : bayTop;
   const frontWidth = geometry.frontPath.slice(1).reduce((sum, point, index) => sum + Math.hypot(point.x - geometry.frontPath[index].x, point.z - geometry.frontPath[index].z), 0);
   const capWidth = Math.hypot(geometry.frontPath[0].x - geometry.wallPath[0].x, geometry.frontPath[0].z - geometry.wallPath[0].z);
   const analytic = scope.surfaces.find((surface) => surface.kind === 'underside')!.areaSqm
-    + frontWidth * (ceilingFinish - sill) + capWidth * (ceilingFinish - sill);
+    + frontWidth * (exposedTop - sill) + capWidth * (exposedTop - sill);
   assert.ok(Math.abs(meshTotal - analytic) < 1e-6, `三角网格合计 ${meshTotal} 与解析复算 ${analytic} 对不上`);
-  assert.ok(Math.abs(meshTotal - 4.055392909495552) < 1e-5, `三角网格合计 ${meshTotal}（浏览器独立复算 4.055393㎡）`); // 2026-11-30 阶段 2 几何重标：主卫西北圆角改 r=0.57、北墙线 z −0.39→−0.27 后顶面 2.522→2.328、前缘 3.471→2.917m，网格合计 4.487851→4.055393；PR #270：主卫北移后前缘 1.757→3.471m，网格合计 3.764813→4.487851；2026-11-12：主卫完成面 2.65→2.50，前缘/端面外露高 0.58→0.43，网格合计 4.193365→3.764813
-  assert.equal(scope.totalAreaSqm, 4.055, '汇总口径 round3 后必须是 4.055㎡（旧逐段 round3 是 4.198㎡）'); // 2026-11-30 阶段 2 几何重标：4.488→4.055；PR #270 同上
+  assert.ok(Math.abs(meshTotal - 5.381064827600881) < 1e-5, `三角网格合计 ${meshTotal}（独立复算 5.381065㎡）`); // 2026-12-12 扣板让开飘窗投影后飘窗面全高外露：网格合计 4.055393→5.381065（旧值随该口径作废）
+  assert.equal(scope.totalAreaSqm, 5.381, '汇总口径 round3 后必须是 5.381㎡（旧 4.055㎡ 随扣板让开作废）');
   assert.ok(Math.abs(scope.totalAreaSqm - meshTotal) < 5e-4, '汇总口径与三角网格复算必须同源');
 
   // 立面必须给真实标高（审计靠 bottom/top 算带高，不能是 0）

@@ -66,6 +66,8 @@ export interface CabinetBaseSpec {
   width: number;
   depth: number;
   cabinetHeight: number;
+  /** 挂墙件底标高（m）：placed 吊柜用 support.bottom 把整个柜体抬到墙上；落地件不声明(=0)。2026-12-12 加。 */
+  bottomY?: number;
   back_access?: 'closed' | 'open';
   back_open_depth?: number;
   back_shelves?: number;
@@ -280,6 +282,28 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-12 业主裁定：梳妆台组自带的 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙、抽屉朝西）。
+    // 600W×400D×675H，三抽屉、正面（抽屉面）在局部 +z；house.yaml rotation=270 后局部 +z 转朝西（世界 -x），
+    // 抽屉朝西拉开约 0.35m（行程登记见 config/anti-penetration.yaml）。木色/配色沿用主卧木作同族
+    // （carcass #b08d5e、抽屉面 #a98258、拉手 #765334，与梳妆桌/nightstand 同系）。
+    // 不拉伸 master_bedside_cabinet_350_south（会把抽屉面拉变形），故单列配方。
+    type: 'master_dressing_cabinet_600',
+    parts: [
+      { shape: 'box', size: [0.60, 0.655, 0.36], position: [0, 0.3275, 0], color: '#b08d5e', roughness: 0.5, part: 'dressing-cabinet-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.60, 0.04, 0.40], position: [0, 0.655, 0], color: '#a47c52', roughness: 0.45, part: 'dressing-cabinet-top', materialRole: 'countertop' },
+      // 抽屉面/缝/拉手全部收在台面 0.40m declared 深度内（局部 +z ≤ 0.20）：木作柜身 0.36 深、面板贴其前脸，
+      // 拉手外沿正好 0.20，rotation 270 后柜体西缘 x=3.7604 与声明 AABB 一致，不越界压床（penetration 零容忍）。
+      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.535, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-1', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.340, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-2', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.56, 0.175, 0.018], position: [0, 0.145, 0.181], color: '#a98258', roughness: 0.45, part: 'dressing-drawer-front-3', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.012, 0.505, 0.012], position: [-0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-l', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.012, 0.505, 0.012], position: [0.19, 0.340, 0.190], color: '#7b5d3f', roughness: 0.5, part: 'dressing-drawer-seam-r', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.535, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-1', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.340, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-2', materialRole: 'hardware' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.145, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'dressing-drawer-pull-3', materialRole: 'hardware' },
+    ],
+  },
+  {
     // R5 独立连接收纳段：declared 700W×400D 与真实 mesh 同口径；不承担 DEC-045/HVAC/地插固定责任，检修边界仍 site_pending。
     type: 'master_dressing_connection_storage',
     parts: [
@@ -386,21 +410,30 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
 
   {
-    // 2026-09-03 改：900W×450D×750H 四腿开放式独立梳妆桌（候选未冻结），迁至主卧西侧北段，不再贴东墙。
-    // 局部 x 为 0.90m 长边，局部 z 为 0.45m 深度，局部 +z 为正面（薄抽屉/座位侧）；
-    // house.yaml rotation=90 后长边沿世界 z、正面朝东（+x），使用者坐东侧面向西玻璃；
-    // 桌面镜/桌灯在局部 -z（世界西）侧，桌下局部后侧为地插服务域（桌腿落点见 legs，避开 ≥0.10m）。
+    // 2026-12-12 业主裁定梳妆台坐东朝西（方向/概念；坐标由本任务书给定）：主桌 1200W×400D×750H，
+    // 墙锚 w_mb_east / west / rotation 270（局部 +z 正面/座位侧朝西、局部 −z 背朝东墙、局部 +x 端朝南）。
+    // 局部 x 为 1.20m 长边、局部 z 为 0.40m 深度；台面保留全长 1.20×0.40（y 0.705–0.750）。
+    // 北端（局部 x=−0.545）两根腿删除——北半由三斗柜（master_dressing_cabinet_600）站在台面下承托；
+    // 只留南端两根腿（局部 x=+0.545，z=±0.145，半径 0.055），薄抽屉屉斗只在南半（局部 x=+0.30）。
+    // 台面 LED 圆镜 Ø0.45 + 灯环 + 镜座整体平移到局部 x=+0.30（圆心对着座位）：rotation 270 后
+    // 局部 −z 转朝东墙，镜面用 cylinder 薄片；灯环紧贴镜片背面，镜座从台面升到镜底托住镜片。
+    // 镜底 y=0.83 嵌入座顶 5mm 不悬空；圆镜与灯环 48 段（默认 12 段实拍是一眼可见的十二边形）。
+    // 模型包围盒仍 min[−0.6,0,−0.2] / max[0.6,1.292,0.2] / size[1.2,1.292,0.4]，与声明尺寸逐毫米相等。
+    // 沿革：12-11 南带朝北、12-12 首落盘南带朝南（rotation 180）均作废，本轮改靠东墙坐东朝西。
+    // 收纳凳（dressing_stool）独立物件锚桌下开放端，斗柜（master_dressing_cabinet_600）独立物件站
+    // 台面下北半承托台面（config/anti-penetration.yaml 的 dressing_cabinet_under_table 豁免）。
     type: 'master_dressing_table',
     parts: [
-      { shape: 'box', size: [0.90, 0.045, 0.45], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.39, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.39, 0.3525, -0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-rear', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [-0.39, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.065, 0.705, 0.065], position: [0.39, 0.3525, 0.16], color: '#7b5d3f', roughness: 0.5, part: 'leg-north-front', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.80, 0.10, 0.36], position: [0, 0.65, 0.02], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.54, 0.54, 0.025], position: [0, 1.04, -0.15], color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'tabletop-mirror', materialRole: 'mirror' },
-      { shape: 'box', size: [0.38, 0.025, 0.10], position: [0, 0.765, -0.14], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.025, 0.48, 0.025], position: [0.33, 0.99, -0.15], color: '#c9a86a', metalness: 0.55, roughness: 0.3, part: 'plug-in-light', materialRole: 'lighting_fixture' },
+      { shape: 'box', size: [1.20, 0.045, 0.40], position: [0, 0.7275, 0], color: '#b08d5e', roughness: 0.42, part: 'rounded-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, -0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-rear', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.055, 0.705, 0.055], position: [0.545, 0.3525, 0.145], color: '#7b5d3f', roughness: 0.5, part: 'leg-south-front', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.56, 0.09, 0.34], position: [0.30, 0.65, 0.015], color: '#a47c52', roughness: 0.42, part: 'thin-drawer', materialRole: 'drawer_front' },
+      // LED 灯环：Ø0.474、厚 14mm，紧贴镜片背面（镜片 z[-0.141,-0.119]，灯环 z[-0.155,-0.141]），在桌深 ±0.20 之内。
+      // 圆镜与灯环用 48 段（默认 12 段在实拍里是一眼可见的十二边形）。
+      { shape: 'cylinder', size: [0.237, 0.014, 0.237], position: [0.30, 1.055, -0.148], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#fff4e2', emissive: '#ffe6c4', emissiveIntensity: 1.4, roughness: 0.6, part: 'led-halo', materialRole: 'lighting_fixture' },
+      { shape: 'cylinder', size: [0.225, 0.022, 0.225], position: [0.30, 1.055, -0.13], rotation: [Math.PI / 2, 0, 0], segments: 48, color: '#bcd2d8', roughness: 0.1, metalness: 0.55, part: 'led-round-mirror', materialRole: 'mirror' },
+      // 镜座：台面 0.75 升到 0.835，镜底 0.83 嵌入座顶 5mm，不悬空。
+      { shape: 'box', size: [0.18, 0.085, 0.10], position: [0.30, 0.7925, -0.13], color: '#7b5d3f', roughness: 0.5, part: 'mirror-stand', materialRole: 'cabinet_body' },
     ],
   },
   {
@@ -1059,7 +1092,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     type: 'network',
     parts: [
-      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#4488ff', roughness: 0.6 },
+      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#f7f8f8', roughness: 0.38, part: 'network-faceplate', materialRole: 'faceplate' },
     ],
   },
   {
@@ -1340,6 +1373,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.012, 2.28, 0.012], position: [-0.2825, 1.20, 0.297], color: '#b9b4aa', roughness: 0.6, part: 'door-seam-left', materialRole: 'door_seam' },
       { shape: 'box', size: [0.012, 2.28, 0.012], position: [0.2825, 1.20, 0.297], color: '#b9b4aa', roughness: 0.6, part: 'door-seam-right', materialRole: 'door_seam' },
       { shape: 'box', size: [1.62, 0.025, 0.47], position: [0, 1.05, 0], color: '#dcd8ce', roughness: 0.55, part: 'interior-shelf', materialRole: 'shelf' },
+      { shape: 'cylinder', size: [0.016, 1.60, 0.016], position: [0, 1.85, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' },
+      // 2026-12-11 业主裁定：书墙柜门加竖向长条拉手（渲染不建五金细节，立面节奏靠这四根竖条）——
+      // 三门柜沿两道门缝（x=±0.2825）两侧各一根 0.30m 竖条，哑光深灰；z=0.2935 使外缘 0.3025
+      // 不超过门缝件外缘 0.303，golden AABB 不变。
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-outer', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-outer', materialRole: 'hardware' },
       { shape: 'cylinder', size: [0.016, 1.60, 0.016], position: [0, 1.85, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' },
     ],
   },
@@ -1907,6 +1948,8 @@ export function buildFurnishingModel(
       width: item.width,
       depth: item.depth,
       cabinetHeight: item.cabinetHeight,
+      // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+      ...(item.support?.kind === 'wall' && item.support.bottom !== undefined ? { bottomY: item.support.bottom } : {}),
       back_access: item.back_access,
       back_open_depth: item.back_open_depth,
       back_shelves: item.back_shelves,
@@ -2035,6 +2078,8 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
 
   const group = new THREE.Group();
   group.userData.fixtureType = 'cabinet_base';
+  // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+  if (spec.bottomY !== undefined && Number.isFinite(spec.bottomY)) group.position.y = spec.bottomY;
   let i = 0;
 
   const plinthHeight = Math.min(0.08, cabinetHeight * 0.2);

@@ -103,6 +103,15 @@ describe('fixture geometry golden bounds', () => {
   // min[-0.225,0.825,-0.03]、max[0.225,1.275,0.03]、size[0.45,0.45,0.06]；
   // 依据是 shared/render/FixtureFactory.ts 的配方改为沿墙0.45×凸出0.06且原点居中，
   // 同时 shared/types.ts 的 FURNITURE_DIMS 同步为0.45×0.06。其余配方仍保持原 golden。
+  // 2026-12-12（业主裁定梳妆台组：三斗柜当南床头柜 + 1.2m 独立梳妆桌）：
+  // ① master_dressing_table 由 0.90×0.45 贴西窗桌重画为 1.20×0.40×0.75 四腿独立桌 + 台面 LED 圆镜
+  //   （Ø0.45）+ 灯环 + 镜座，golden 重钉为 min[-0.6,0,-0.2]、max[0.6,1.292,0.2]、size[1.2,1.292,0.4]
+  //   （最高点 1.292 = 圆心 1.055 + 灯环半径 0.237；旧 golden min[-0.455,0,-0.225]/max[0.455,1.31,0.225] 作废）。
+  //   平面包络与声明 1.20×0.40 逐毫米相等（桌腿外沿收回声明包络内）。
+  // ② 新增配方 master_dressing_cabinet_600（600×400×675 三抽屉，坐东朝西当南床头柜），golden 钉为
+  //   min[-0.3,0,-0.2]、max[0.3,0.675,0.2]、size[0.6,0.675,0.4]，与声明尺寸逐毫米相等。
+  // 教训：首落盘（616699ca）改了配方却没重钉本 golden，当时的工作流门禁清单漏了 test:app，红被埋住；
+  // 任何改 shared/render/FixtureFactory.ts 的提交都必须跑 test:app。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
     expectSameBounds(actualBounds(buildFixture(type)), expected);
   });

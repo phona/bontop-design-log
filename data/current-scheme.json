@@ -1,17 +1,20 @@
 {
-  "updatedAt": "2026-11-23T11:39:47.935Z",
+  "updatedAt": "2026-12-12T00:00:00.000Z",
   "selections": {
     "floor": {
       "default": "floor_pbr_tile_612",
       "roomOverrides": {
-        "master_bath": "floor_tile_antislip_400",
-        "guest_bath": "floor_tile_deco_small",
+        "master_bath": "bath_tile_cream_600x1200",
+        "guest_bath": "bath_tile_cream_600x1200",
         "balcony": "floor_tile_antislip_400"
       }
     },
     "wall": {
       "default": "wall_tile_01",
-      "roomOverrides": {}
+      "roomOverrides": {
+        "master_bath": "wall_tile_kt_600x1200_01",
+        "guest_bath": "wall_tile_kt_600x1200_01"
+      }
     },
     "skirting": {
       "default": "wall_tile_01",

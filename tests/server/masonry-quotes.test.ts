@@ -103,7 +103,9 @@ test('照片级费率卡：compare 期自动 comparable:false（即使每行都�
   assert.ok(card.rows.every((row) => row.quantity > 0), '待报价的行数量必须显形');
 });
 
-test('规格解析：干区 600×1200 取 55、墙砖 300×600 取 50、湿区 400×400 无行 → 待报价', () => {
+// 2026-12-12 两卫通铺奶白 600×1200：湿区选型由「400×400/200×200」改为 600×1200，
+// 命中费率卡「600x1200」行 → 55 元/㎡（source quote），不再是待报价。
+test('规格解析：干区 600×1200 取 55、墙砖 300×600 取 50、湿区 600×1200 取 55', () => {
   const file = parseMasonryQuotes(readFileSync('config/masonry-labor.yaml', 'utf8'));
   const fallback = masonryQuoteFallback(baseJson.categories);
   const resolved = resolveActiveMasonryRates(file, fallback, masonrySpecSelection(catalog, scheme, floorRoomSplit));
@@ -115,12 +117,11 @@ test('规格解析：干区 600×1200 取 55、墙砖 300×600 取 50、湿区 4
   // 墙砖当前选型 wall_tile_01 = 300×600 → 卡上「300x600」行
   assert.equal(resolved.wall_tile.per_unit, 50);
   assert.equal(resolved.wall_tile.matchedSpecification, '300x600');
-  // 湿区当前选型 400×400（主卫/阳台）与 200×200（客卫）→ 卡上无行 → 回落 base.json，
-  // 而 base.json 的 wet_floor_tile 也是 null → 待报价。**不许用 45 冒充**。
-  assert.deepEqual(resolved.wet_floor.specs.sort(), ['200x200mm', '400x400mm'], '湿区两种规格必须全部显形');
-  assert.equal(resolved.wet_floor.matchedSpecification, null);
-  assert.equal(resolved.wet_floor.per_unit, null);
-  assert.equal(resolved.wet_floor.source, 'base.json');
+  // 2026-12-12 两卫通铺奶白 600×1200：湿区（主卫/客卫）规格同为 600×1200 → 命中卡上「600x1200」行 55。
+  assert.deepEqual(resolved.wet_floor.specs.sort(), ['600x1200mm'], '湿区规格现为 600×1200');
+  assert.equal(resolved.wet_floor.matchedSpecification, '600x1200');
+  assert.equal(resolved.wet_floor.per_unit, 55);
+  assert.equal(resolved.wet_floor.source, 'quote');
 });
 
 test('选型一变费率跟变：墙砖改 600×1200 → 65（Codex review 5937110969 major 的漂移方向）', () => {
@@ -153,20 +154,20 @@ test('报价文件缺失/非法（null）：全行走 base.json 回落，不伪�
   assert.equal(resolved.floor.matchedSpecification, null);
 });
 
-test('computeLabor 按三行计价：干区 55、墙砖 50、湿区待报价', () => {
+// 2026-12-12 两卫通铺 600×1200：湿区命中 55 行，三行全计价、湿区不再待报价。
+test('computeLabor 按三行计价：干区 55、墙砖 50、湿区 55（通铺后全部计价）', () => {
   const realRules = RuleEngine.load('config/design-rules.yaml').getConfig();
   const snapshot = new BudgetCalculator(catalog, realRules).calculate(scheme);
   const masonry = snapshot.categories.find((c) => c.key === 'masonry');
   assert.ok(masonry);
-  // 人工期望由同一 takeoff 夹具现算：round(55 × dryFloorSqm) + round(50 × totalTileSqm)。
-  // 2026-12-07 补充口径后为 6975 + 2454 = 9429；湿区费率仍待报价。
+  // 人工期望由同一 takeoff 夹具现算：round(55 × dryFloorSqm) + round(50 × totalTileSqm) + round(55 × wetFloorSqm)。
+  // 2026-12-12 两卫通铺后湿区 600×1200 命中 55 行：6975 + 2454 + 640 = 10069；三行全计价。
   // 阶段 5 口径变更：actual = 已取证材料款 + 人工（不含 candidateActual）。
   // 本 fixture 材料款全未取证 → actual 就是纯人工。
-  const expectedLabor = Math.round(55 * takeoff.dryFloorSqm) + Math.round(50 * takeoff.totalTileSqm);
+  const expectedLabor = Math.round(55 * takeoff.dryFloorSqm) + Math.round(50 * takeoff.totalTileSqm) + Math.round(55 * takeoff.wetFloorSqm);
   assert.equal(masonry.actual, expectedLabor, `瓦工人工按费率卡解析价逐行计价（实测 ${masonry.actual}，期望 ${expectedLabor}）`);
-  assert.deepEqual(masonry.pendingLabor, [
-    { area: 'wet_floor_tile', quantity: takeoff.wetFloorSqm, unit: '元/㎡', reason: 'rate 待报价' },
-  ], '湿区必须显形为待报价，而不是按 45 元/㎡ 悄悄计入');
+  assert.ok(!masonry.pendingLabor || masonry.pendingLabor.length === 0,
+    '2026-12-12 两卫通铺后湿区已命中费率卡行，无待报价行');
 });
 
 test('防水工的 wet_floor 不被瓦工费率覆盖', () => {

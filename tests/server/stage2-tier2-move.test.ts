@@ -142,7 +142,8 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
   // 2026-12-10 批 A：中心地插已删除，不再随电视移动。
   assert.equal(before.points.has('sock_living_center'), false, '中心地插须已删除');
-  for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
+  // 2026-12-12：南床头柜改三斗柜 mb.dressing_cabinet（墙锚 w_mb_east，不随床移动），bedside_cabinet_south 退场。
+  for (const id of ['mb.bedside_cabinet_north', 'mb.dressing_cabinet', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'ld.tv_65') continue;
     assertFixed(fBefore, fAfter, id);
   }
@@ -156,7 +157,10 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴三件 + 沙发链 + 夜�
   }
 });
 
-test('Tier 2 传动 G3：床南移 0.20m，两床头柜跟随', () => {
+test('Tier 2 传动 G3：床南移 0.20m，北床头柜跟随、南三斗柜墙锚不动', () => {
+  // 2026-12-12：南床头柜改由三斗柜 mb.dressing_cabinet 承担（墙锚 w_mb_east、along 3.45，
+  // 不锚床），床南移时只有北柜跟随，三斗柜保持原解算位置（床移后若压柜，由 verify-furniture 的
+  // 「床头柜离床 ≥0.035」规则报错——本用例只验证锚定关系）。
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
@@ -169,9 +173,9 @@ test('Tier 2 传动 G3：床南移 0.20m，两床头柜跟随', () => {
   const after = resolveAll(moved, walls, wallSegments, rooms);
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   const fAfter = furnitureMap(after);
-  for (const id of ['mb.bedside_cabinet_north', 'mb.bedside_cabinet_south']) {
-    assertMovedBy(fBefore, fAfter, id, 0, MOVE);
-  }
+  assertMovedBy(fBefore, fAfter, 'mb.bedside_cabinet_north', 0, MOVE);
+  // 南三斗柜墙锚，不随床移动
+  assertFixed(fBefore, fAfter, 'mb.dressing_cabinet');
   for (const id of ['ld.wall_cabinet_tall', 'ld.tv_wall_low', 'ld.plant_fiddle', 'ld.sofa_3seat', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'mb.bed_180') continue;
     assertFixed(fBefore, fAfter, id);

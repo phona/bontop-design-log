@@ -165,12 +165,16 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 2026-12-04 迭代 mbath-vanity-extend-south：柜加长 1.50m 顶南墙、沿位 1.395→2.07（锚点 z=1.80）。
     // 2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成 1.5m 整片、沿位 1.72→2.07（锚点 z=1.80），
     // 与浴室柜同轴、南端同抵南墙；盆仍偏北 0.35m（盆心 z=1.45）但镜柜不再跟盆同轴。
+    // 2026-12-12 业主裁定梳妆台坐东朝西：梳妆桌由房间相对改墙锚 w_mb_east 西脸（along 3.40 / 锚点 z=8.63），
+    // 清单由 6 件扩为 7 件；三斗柜随床北移 along 3.45→3.10（锚点 z 8.68→8.33）。
     const currentAnchorZ: Record<string, number> = {
       'mbath.mirror_cabinet': 1.80,
       'mb.washbasin_cabinet': 1.80,
       'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
       'study.seasonal_wardrobe_step_north': 6.249,
       'study.seasonal_wardrobe_step_south': 7.3,
+      'mb.dressing_cabinet': 8.33, // 2026-12-12：三斗柜当南床头柜，墙锚 w_mb_east 西脸、along 3.10 自 z=5.23 ⇒ 锚点 z=8.33（首落盘 3.39/z 8.62 → 验收 3.45/z 8.68 → 床北移后 3.10/z 8.33）
+      'mb.dressing_table': 8.63, // 2026-12-12 业主裁定梳妆台坐东朝西：桌改墙锚 w_mb_east 西脸、along 3.40 自 z=5.23 ⇒ 锚点 z=8.63（原房间相对摆位作废） // 2026-12-12 业主裁定梳妆台坐东朝西：桌改墙锚 w_mb_east 西脸、along 3.40 自 z=5.23 ⇒ 锚点 z=8.63（原房间相对摆位作废）
     };
     const anchored = Object.entries(houseFurnishings()).flatMap(([room, items]) =>
       items
@@ -179,7 +183,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(
       anchored.map(({ item }) => item.id).sort(),
       Object.keys(currentAnchorZ).sort(),
-      '这两面墙上的挂墙家具必须恰好是被特例改写的 5 件',
+      '这两面墙上的挂墙家具必须恰好是被特例改写的 7 件（2026-12-12 新增 mb.dressing_cabinet 与墙锚 mb.dressing_table）',
     );
     for (const { room, item } of anchored) {
       const wall = WALLS[item.wall as string];

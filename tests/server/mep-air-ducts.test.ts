@@ -432,7 +432,7 @@ function dxfLabel(id: string): string {
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 175); // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174
+  assert.equal(report.total, 173); // 2026-12-12 阳台盆退场删两路线 175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174
   assert.equal(report.unresolved, 0);
   for (const id of MIGRATED_IDS) {
     const entry = routeOf(report, id);

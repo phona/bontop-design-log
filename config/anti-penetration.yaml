@@ -261,9 +261,28 @@ waivers:
     rule: pen.furniture.furniture
     pair: [mb.dressing_stool, mb.dressing_table]
     kind: contained
-    reason: "梳妆凳收纳态完整收入梳妆桌 footprint 之内（config/house.yaml 原注「收纳态完整收入桌下，使用时向东拉出」），是「内含」关系而非互撞；拉出使用态属活动包络，本轮静态判定不覆盖"
+    reason: "梳妆凳收纳态完整收入梳妆桌 footprint 之内（config/house.yaml 原注「收纳态完整收入桌下」），是「内含」关系而非互撞；拉出使用态属活动包络，本轮静态判定不覆盖。沿革：12-11 向东拉出、12-12 首落盘桌南带朝南时向北拉出，均作废；2026-12-12 业主裁定梳妆台坐东朝西后凳 rotation 90、靠背侧朝西、人就座朝东，拉出向=西（见 env.dressing_stool.pullout）。本豁免只管收纳态内含，不受拉出向变化影响"
     owner: 业主
     expires: 2027-06-30
+
+  # 2026-12-12 业主裁定梳妆台坐东朝西：0.6m 三斗柜是梳妆台组自带件，站在台面下的床头端承托台面。
+  # 平面 footprint x[3.7604,4.1604] z[8.03,8.63] 是桌 footprint x[3.7604,4.1604] z[8.03,9.23] 的子集，
+  # 柜顶 0.675 低于台面底 0.705（垂直不互撞），属合法「内含/承托」，不是两件独立家具互撞；
+  # 拉出使用态（抽屉朝西约 0.35m）另见 env.dressing_cabinet.drawer。写法对照 dressing_stool_storage。
+  - id: dressing_cabinet_under_table
+    rule: pen.furniture.furniture
+    pair: [mb.dressing_table, mb.dressing_cabinet]
+    kind: contained
+    reason: "三斗柜是梳妆台组自带件，站在台面下的床头端承托台面；平面 footprint 是桌 footprint 的子集（柜 z[8.03,8.63] ⊂ 桌 z[8.03,9.23]），柜顶 0.675 低于台面底 0.705；拉出使用态另见 env.dressing_cabinet.drawer"
+    owner: 业主
+    expires: 2027-06-30
+
+  # 墓碑（2026-12-12 验收删除）：mb_bed_south_bedside_contact（attached，pair [mb.bed_180, mb.dressing_cabinet]）。
+  # 工作流首落盘（提交 616699ca）把三斗柜放在 z[8.32,8.92]，柜北缘与床装饰边梁（宽 1.86 比声明多 60mm、
+  # runtime 南缘 8.33）互压 10mm，遂加本豁免放行；豁免理由写「业主指定 AABB z[8.32,8.92]」，不实——位置
+  # 出自任务书，业主只裁定「三斗柜当南床头柜、坐东朝西」。验收改为柜子南移 0.06m（along 3.45，z[8.38,8.98]）：
+  # 到床边梁实体净空 0.05、与北床头柜对称，verify-furniture 的「床头柜离床 ≥0.035」规则同时恢复，豁免无存在
+  # 必要。豁免只许删、不许留——多一条等于悄悄放行一次真互撞（tests/server/penetration-registry.test.ts 口径）。
 
   # 2026-11-13 issue #116：wardrobe_top_pelmet 豁免已删——950 衣柜 + 顶封已删，
   # 顶封现为通顶柜 mb.full_height_cabinet 2.50–2.80m 固定板的一部分，不再是独立对象。
@@ -319,12 +338,15 @@ envelopes:
       declared_basis: "config/house.yaml 热泵烘干机叠放洗衣机上、同面朝东；0.5m 圆门净空为厂家常识估计，非施工依据"
 
     # ── 抽屉/拉篮（drawer）：拉出方向由放置/注释声明 ──
-    - id: env.low_dresser.drawer
-      type: master_hot_season_low_dresser
+    # 2026-12-12：mb.low_dresser（原 1400×480 低斗柜）删除，其抽屉包络同步退场。
+    # 替入的是梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet（当南床头柜），坐东朝西、
+    # 抽屉朝西拉开约 0.35m（业主裁定），故 open_face 由 north 改 west。
+    - id: env.dressing_cabinet.drawer
+      type: master_dressing_cabinet_600
       kind: drawer
-      open_face: north
+      open_face: west
       extend_m: 0.35
-      declared_basis: "config/house.yaml「主卧南侧窗带轻中古六抽矮柜…抽屉朝北」；0.35m 拉出行程为成品抽屉常识值（非施工依据）"
+      declared_basis: "config/house.yaml mb.dressing_cabinet「梳妆台组自带的 0.6m 三斗柜当南床头柜…抽屉朝西拉开约 0.35m」（业主 2026-12-12 裁定）；0.35m 拉出行程为成品抽屉常识值（非施工依据）。原 env.low_dresser.drawer（六抽矮柜、抽屉朝北）随 mb.low_dresser 删除退场，不静默删规则。"
 
     # ── 椅子拉出（chair_pullout）：拉出向从 FixtureFactory recipe 的靠背 local -z 按 rotation 推导 ──
     - id: env.dining_chair.pullout
@@ -342,9 +364,9 @@ envelopes:
     - id: env.dressing_stool.pullout
       type: dressing_stool
       kind: chair_pullout
-      open_face: east
+      open_face: west
       pullout_m: 0.4
-      declared_basis: "config/house.yaml「收纳态完整收入桌下，使用时向东拉出」——拉出向=东，显式声明"
+      declared_basis: "config/house.yaml mb.dressing_stool：2026-12-12 业主裁定梳妆台坐东朝西，桌 rotation 270（座位侧朝西、人坐西侧朝东对圆镜），凳 rotation 90、靠背侧朝西——拉出向=西，显式声明。沿革：12-11 open_face east（向东）、12-12 首落盘 open_face north（桌南带朝南、凳 rotation 0）均随桌改坐东朝西作废"
 
     # ── 衣柜门（wardrobe_door）：铰开按平开门扇扫掠，推拉按贴面薄包络 ──
     # 2026-12-02：mb.full_height_cabinet 删除，其 env.mb_full_height_cabinet.door 同批删除；

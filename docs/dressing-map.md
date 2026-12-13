@@ -1,8 +1,8 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-10，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-13，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 98 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 97 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -11,15 +11,16 @@
 | 主题 | 当前选择 | 名称 | 品牌/型号 | 规格 | 渲染替换建议 |
 |---|---|---|---|---|---|
 | floor | floor_pbr_tile_612 | 600x1200木纹砖·步步高错缝（DEC-040 定案，2026-10-12 起不再是选型基准） | 马可波罗 / 快环同档 / 600×1200 浅暖橡木木纹砖（柔光/天鹅绒釉，型号待门店确认） | 600x1200mm | 底色 #d8bd93，木纹·直铺，条板 600x1200mm，光泽 soft |
+| floor | bath_tile_cream_600x1200 | 两卫通铺奶白 600×1200 柔光砖（墙地同款） | KT（墙面同店报价候选，地面具体 SKU/色号待门店定） / 600×1200mm 奶白柔光（表面/防滑等级/色号待门店四问） | 600x1200mm | 底色 #e5e2db |
 | floor | floor_tile_antislip_400 | 中性灰哑光防滑砖（主卫/阳台） | 马可波罗 / 快环同档 / 400x400 中性灰哑光防滑砖（防滑等级 R10+，型号待门店确认） | 400x400mm | 底色 #90949a |
-| floor | floor_tile_deco_small | 复古小花砖（客卫点缀） | 快环建材市场花砖档口 / 200x200 复古釉面小花砖（花色到店选样） | 200x200mm | 底色 #b58a6f |
 | wall | wall_tile_01 | 白色釉面墙砖/窗台砖候选 | 东鹏 / 300x600 白色釉面砖 | 300x600mm | 底色 #f5f5f5 |
+| wall | wall_tile_kt_600x1200_01 | KT 600×1200墙砖（厨卫报价候选） | KT / 600×1200mm（系列、型号、色号与表面未提供） | 600x1200mm | 底色 #e5e2db |
 | skirting | wall_tile_01 | 白色釉面墙砖/窗台砖候选 | 东鹏 / 300x600 白色釉面砖 | 300x600mm | 底色 #f5f5f5 |
 | paint | latex_paint_01 | 金装净味五合一 | 多乐士 / 18L 大桶（具体型号如 A750/A8188，到店确认） | 18L | 底色 #f7f5ef |
 | cabinet | cabinet_board_01 | 多层实木板柜体 + PET 肤感柜门 | 本地全屋定制工厂 / 兔宝宝 / 千年舟 / ENF/E0 级多层实木 18mm | 18mm | 底色 #f2ede2，光泽 soft |
 | countertop | quartz_stone_01 | 石英石台面 | 本地石材厂 / 赛凯隆 / 中迅 / 20mm 厚单色/小颗粒 | 20mm | 底色 #e8e6e0，光泽 glossy |
-| interior_door | interior_door_01 | 实木复合免漆门 | 本地大厂 / 大自然 / 美心 / 2100x900mm，门套 260mm 内 | 2100x900mm | 按实物选材替换 |
-| bathroom_door | bathroom_door_01 | 卫生间门（主卫口袋 / 客卫平开） | 本地门窗厂 / 佛山型材 / 主卫 0.79×2.45m 单扇实心吊轨口袋门；客卫按实测极窄平开 | 主卫口袋门 + 客卫平开门 | 按实物选材替换 |
+| interior_door | interior_door_01 | 实木复合免漆门 | 本地大厂 / 大自然 / 美心 / 2100x900mm，门套 260mm 内 | 2100x900mm | 底色 #f2ede2，光泽 soft |
+| bathroom_door | bathroom_door_01 | 卫生间门（主卫口袋 / 客卫平开） | 本地门窗厂 / 佛山型材 / 主卫 0.79×2.45m 单扇实心吊轨口袋门；客卫按实测极窄平开 | 主卫口袋门 + 客卫平开门 | 底色 #f2ede2，光泽 soft |
 | entry_door | entry_door_01 | 甲级防盗门 | 盼盼 / 王力 / 步阳（门店比价） / 2100x960mm，甲级，C 级锁芯 | 2100x960mm | 按实物选材替换 |
 | curtain | curtain_01 | 雪尼尔遮光帘 + 幻影纱 + 铝百叶 | 本地窗帘市场 / 绍兴工厂直发 / 雪尼尔遮光布 + 幻影纱，2.0 倍褶皱 | 按米 | 底色 #e8e0d0 |
 | sanitary | sanitary_toilet_01 | 惠达马桶 1021 | 惠达 / 1021 | 坑距待补 | 按实物选材替换 |
@@ -60,22 +61,21 @@
 
 | 房间 | 类型 | 数量 | 宽×深 (m) | 摆位 (x, z) / 朝向 |
 |---|---|---|---|---|
-| master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.4) / 270° |
+| master_bedroom | bed_180 | 1 | 1.8×2 | (3.2654, 7.05) / 270° |
 | master_bedroom | master_north_wall_wardrobe_950 | 1 | 1.449×0.6 | (2.351, 3.328) / 270°（解算） |
-| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 6.245) / 0°（解算） |
-| master_bedroom | master_bedside_cabinet_350_south | 1 | 0.38×0.35 | (4.075, 8.555) / 0°（解算） |
-| master_bedroom | master_dressing_table | 1 | 0.9×0.45 | (0.605, 5.955) / 90°（解算） |
-| master_bedroom | dressing_stool | 1 | 0.42×0.4 | (0.600, 5.955) / 90°（解算） |
-| master_bedroom | master_hot_season_low_dresser | 1 | 1.4×0.48 | (1.230, 9.205) / 180°（解算） |
+| master_bedroom | master_bedside_cabinet_350_north | 1 | 0.38×0.35 | (4.075, 5.895) / 0°（解算） |
+| master_bedroom | master_dressing_cabinet_600 | 1 | 0.6×0.4 | (3.960, 8.330) / 270°（解算） |
+| master_bedroom | master_dressing_table | 1 | 1.2×0.4 | (3.960, 8.630) / 270°（解算） |
+| master_bedroom | dressing_stool | 1 | 0.37×0.37 | (3.960, 8.930) / 90°（解算） |
 | master_bedroom | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | bed_150 | 1 | 1.5×2 | (3.901, 2.150) / 90°（解算） |
 | bedroom_nw | wardrobe_180 | 1 | 1.5×0.6 | (3.675, 3.710) / 0°（解算） |
-| bedroom_nw | desk | 1 | 1.2×0.45 | (3.550, 0.200) / 0°（解算） |
-| bedroom_nw | chair | 1 | 0.5×0.5 | (3.550, 0.700) / 180°（解算） |
-| bedroom_nw | shelf | 1 | 0.8×0.4 | (4.976, 0.100) / 0°（解算） |
+| bedroom_nw | desk | 1 | 1.2×0.45 | (3.550, 0.375) / 0°（解算） |
+| bedroom_nw | chair | 1 | 0.5×0.5 | (3.550, 0.875) / 180°（解算） |
+| bedroom_nw | shelf | 1 | 0.8×0.4 | (4.976, 0.370) / 0°（解算） |
 | bedroom_nw | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
@@ -111,6 +111,7 @@
 | kitchen | kitchen_cabinet_run | 5 | 1.28×0.6 | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, -0.375) / 90°（解算）；(10.605, 0.393) / 90°（解算）；(7.683, 1.020) / 270°（解算） |
 | kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (8.980, -0.865) / 0°（解算） |
 | kitchen | dishwasher | 1 | 0.6×0.6 | (8.980, -0.885) / 0°（解算） |
+| kitchen | cabinet_base | 2 | 0.35×0.35 | (10.691, -0.950) / 270°（解算）；(10.691, -0.325) / 270°（解算） |
 | kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.365) / 90°（解算） |
 | kitchen | range_hood | 1 | 0.896×0.353 | (10.689, 0.365) / 90°（解算） |
 | kitchen | flue_shaft | 1 | 0.409×0.37 | (10.661, 1.160) / 0°（解算） |
@@ -121,7 +122,6 @@
 | kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (8.420, -0.781) / 0°（解算） |
 | kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |
 | kitchen | cabinet_base | 3 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | cabinet_wall | 2 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | countertop_quartz | 5 | — | count-only（无家具体块，按实物补摆） |
 | kitchen | ceiling_light | 5 | — | count-only（无家具体块，按实物补摆） |
 | master_bath | toilet | 1 | 0.4×0.6 | (2.275, 0.45) / 270° |
@@ -139,18 +139,17 @@
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | balcony | washer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
 | balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
-| balcony | vanity | 1 | 0.45×0.35 | (7.068, 1.055) / 180°（解算） |
-| balcony | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
+| balcony | cabinet_base | 1 | 0.66×0.35 | (6.091, 0.900) / 90°（解算） |
 | balcony | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | entry_garden | garden_entry_station | 1 | 1.1×0.38 | (15.3255, 1.35) / 270° |
 | entry_garden | shoe_cabinet | 1 | — | count-only（无家具体块，按实物补摆） |
 
-## 3. 灯光点位（30 个）→ 灯具与光源摆放单
+## 3. 灯光点位（31 个）→ 灯具与光源摆放单
 
 | id | 房间 | 类型 | 位置 (x, z) | 高度 (m) | 色温 (K) | 回路 | 备注 |
 |---|---|---|---|---|---|---|---|
 | light_balcony_dome | balcony | 吸顶灯 | (6.6, 1.15) | 2.8 | 4000 | lighting_bedrooms_bath | 生活阳台感应吸顶灯（DEC-2026-10-17-R20 补齐：阳台此前无任何灯具/开关，furnishings 预算行无对应点位）：光控+人体感应双模、带常亮档，无墙面开关——东墙门洞 d_kit_balc 占 z[1.20,2.00]，剩余墙垛 0.30/0.10m 容不下 86 底盒；点位避晾衣架主机 (6.40,1.60) 吊顶占用；归 lighting_bedrooms_bath。height=2.8 判定依据：config/ceiling.yaml（现 config/model/envelope/ceiling.yaml，issue #98 S1 搬迁）与 config/layout/overlay.yaml（现 config/model/envelope/*）均未声明 balcony 吊顶分区（2026-10-17 复核，paths 为搬迁前原文件），按原顶完成面落点。若后续阳台做铝扣板吊顶，height 随完成面同步下调 |
-| light_dining_pendant | living_dining | 天花灯 | (9.25, 3.65) | 2.826 | 3000 | lighting_dining | 餐厅灯天花出线（DEC-2026-08-02-013、DEC-021、DEC-034 为历史随餐桌灯位）。DEC-2026-10-16-R12 曾将灯位修正至桌心 (9.80,3.45) 并将 type 改为 ceiling_light；DEC-2026-10-17-R8 按业主奶油云团灯参考图替换造型；DEC-2026-10-17-R9 按业主选择移至餐厅平顶范围几何中心 (9.25,3.65)，餐桌保持 (9.80,3.45)。主体尺寸取用户参数图，木球/吊线为主图比例视觉估值；电气安装高度 2026-11-27 业主实测回填由 2.80m 改为 2.826m（餐厅板底复测 2826mm，灯挂原顶；首轮 2715 读数错误，作废）。点位 id、dining 单独回路、墙控 switch_dining（餐桌旁走廊墙 h1.3，DEC-2026-09-08-R1）和拓扑成员关系不变。灯到餐桌中心的水平偏移约0.585m；桌面照度目标150 lx/3000K/Ra≥90（100 lx为备选）须按实际 SKU 的3000K档光通量与配光核验，不能由商品标称3200lm或5–10㎡推定，见 schedule/procurement.md。 |
+| light_dining_pendant | living_dining | 天花灯 | (9.25, 3.65) | 2.826 | 3000 | lighting_dining | 餐厅灯天花出线（DEC-2026-08-02-013、DEC-021、DEC-034 为历史随餐桌灯位）。DEC-2026-10-16-R12 曾将灯位修正至桌心 (9.80,3.45) 并将 type 改为 ceiling_light；DEC-2026-10-17-R8 按业主奶油云团灯参考图替换造型；DEC-2026-10-17-R9 按业主选择移至餐厅平顶范围几何中心 (9.25,3.65)，餐桌保持 (9.80,3.45)（原文，2026-12-02 改 Ø1.35 圆桌前的桌心）。**2026-12-11 口径同步（按 config/house.yaml `ld.dining_table` 现值）：餐桌为 2026-12-02 改的 Ø1.35 圆桌，桌心现为 (9.863,3.8375)，灯到餐桌中心的水平偏移约 0.641m（旧 0.585m 是 1.20m 方桌桌心 (9.80,3.45) 下的旧值，随桌改作废）。该偏心是业主 2026-10-17 R9/R10 明示接受的「空间中心氛围灯」语义——灯位锚在餐厅平顶几何中心、不追桌心——不是缺陷，不按缺陷处理。** 主体尺寸取用户参数图，木球/吊线为主图比例视觉估值；电气安装高度 2026-11-27 业主实测回填由 2.80m 改为 2.826m（餐厅板底复测 2826mm，灯挂原顶；首轮 2715 读数错误，作废）。点位 id、dining 单独回路、墙控 switch_dining（餐桌旁走廊墙 h1.3，DEC-2026-09-08-R1）和拓扑成员关系不变。桌面照度目标150 lx/3000K/Ra≥90（100 lx为备选）须按实际 SKU 的3000K档光通量与配光核验，不能由商品标称3200lm或5–10㎡推定，见 schedule/procurement.md。 |
 | light_living_dome | living_dining | 吸顶灯 | (10.423, 7.47) | 2.82 | 3000 | lighting_living_base | 客厅基础光吸顶灯（DEC-2026-10-13-R1 推翻 DEC-2026-08-26-043 的明装轨道灯：原顶条件下明装轨道①无吊顶可藏 1.95m 走线，只能明装线槽外露；②4 个可调灯头是点状配光，实测口径 U₀≈0，客厅一般活动 100 lx 要求 U₀≥0.7，原理上不满足；③轨道+加固板+可调头是三重可调冗余，业主从未要求过重点照明。改为贴原顶安装的宽配光吸顶灯（2026-11-27 业主实测回填：客厅板底 2.80→2.820m，安装高度同步改为 2.820m；首轮 2715 读数错误，作废），光通量按 7,100–8,500 lm 选型）。出线沿用 strong-light-living 既有路由，出 ceiling_living 边吊后明装线槽沿原顶板面敷设至灯位（见 config/mep-hvac-coordination.yaml）。状态依据：归入 topology 回路 lighting_living_base（confirmed），客厅基础光吸顶灯为设计声明→inferred；位置为设计值未实测；2026-12-06 业主裁定（客厅边吊尺寸审计，「要，不然好丑」）：灯位居中于客厅浅口字顶——东西取西/东边带内缘中点 (7.7254+13.12)/2=10.4227，南北取北设备带内缘与南侧 curtain_box_living 内缘中点 (5.51+9.43)/2=7.47（灯位所在 x 处南侧是 curtain_box_living 的内缘 9.43，不是西南角晾衣架吊顶内缘 9.08）；原 (10.80,7.15) 为 2026-10-16 口径，偏口字中心东 0.38、北 0.32，作废。灯位南移后出边吊后的明装线槽由约 1.60m 增至约 1.92m（原顶无空腔，明装是该灯的固有代价）。 |
 | light_living_west_down_1 | living_dining | 筒灯 | (7.6, 6.47) | 2.5 | 3000 | lighting_living_base | 客厅西侧浅口字边吊筒灯1：嵌 ceiling_living_west_band_north 吊底2.50m（2026-12-07 整圈降到2.50，此前2.65），3000K，归 lighting_living_base，与客厅主灯同回路；x=7.60045 为西墙100mm找平后客厅侧墙脸7.4755与内缘7.7254的中点（离墙脸/离立面各125mm；2026-12-06 尺寸审计随填平口径由未填平墙脸中心7.55045东移50mm，否则填平后离墙仅75mm偏心）。位置为设计预演，开孔与龙骨/风管净距待现场复核；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）：z 由 6.45 微调到 6.47，三盏关于口字中心线 z=7.47 对称、间距 1.00m、北头留 0.96m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_living_west_down_2 | living_dining | 筒灯 | (7.6, 7.47) | 2.5 | 3000 | lighting_living_base | 客厅西侧浅口字边吊筒灯2：嵌 ceiling_living_west_band_north 吊底2.50m（2026-12-07 整圈降到2.50，此前2.65），3000K，归 lighting_living_base，与客厅主灯同回路；x=7.60045 与第一盏同轴，保持在找平后的可见带中心。位置为设计预演，开孔与龙骨/风管净距待现场复核；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）：由南端 z=8.15 挪到中间 z=7.47，与主灯及口字中心线同轴，三盏关于 z=7.47 对称、间距 1.00m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
@@ -158,10 +157,11 @@
 | light_living_east_down_2 | living_dining | 筒灯 | (13.245, 7.47) | 2.5 | 3000 | lighting_living_base | 客厅东侧浅口字边吊筒灯2：嵌 ceiling_living_east_band 吊底2.50m（2026-12-07 整圈降到2.50，此前2.65），3000K，归 lighting_living_base，与客厅主灯同回路；x=13.245 与第一盏同轴（2026-12-06 随东边带加宽居中）。位置为设计预演，开孔与龙骨/风管净距待现场复核；2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）：由南端 z=8.15 挪到中间 z=7.47，与主灯及口字中心线同轴，三盏关于 z=7.47 对称、间距 1.00m。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_living_west_down_3 | living_dining | 筒灯 | (7.6, 8.47) | 2.5 | 3000 | lighting_living_base | 客厅西侧浅口字边吊筒灯3（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：与 _1/_2 关于 z=7.47 对称、间距 1.00m；西带 z[5.51,9.08]，北留 0.96m、南留 0.61m（南端 0.35m 被晾衣架吊顶占用）。x=7.60045 保持找平后可见带中心，高 2.50m（2026-12-07 整圈降到2.50）、3000K、嵌入式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_living_east_down_3 | living_dining | 筒灯 | (13.245, 8.47) | 2.5 | 3000 | lighting_living_base | 客厅东侧浅口字边吊筒灯3（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：与 _1/_2 关于 z=7.47 对称、间距 1.00m；东带 z[5.51,9.43]，两头各留 0.96m。x=13.245 保持加宽后可见带中心，高 2.50m（2026-12-07 整圈降到2.50）、3000K、嵌入式；路线避开书房冷凝水与窗帘电源贴墙走线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
-| light_master_dome | master_bedroom | 吸顶灯 | (2.9, 6.85) | 2.9 | 3000 | lighting_bedrooms_bath | 主卧吸顶灯（DEC-2026-10-13-R3 移位：原 (2.60,7.60) 落在 bed_180 平面投影内（床 AABB x[2.30,4.10]×z[6.47,8.33]），既正压床头眩光，又把房间最远的条带洗漱区甩到 3.91m/入射角 57°、照度仅灯正下方 1/6。移位至 (1.70,6.00)：房间开敞中部、避床/衣柜/梳妆桌/窗帘盒，到条带台盆 3.05m、到通顶衣柜 1.60m、到梳妆桌 1.28m；牺牲的是床面环境光，但 DEC-2026-10-12-R1 已把两盏床头壁灯改为小米床头灯插电，床头阅读/起夜本就不再依赖吸顶灯——三个功能缺口各有专属光源，吸顶灯只管一般照明，居中才是正确分工）。状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），主卧吸顶灯为设计声明→inferred；位置为设计值未实测。2026-12-07 业主在四个候选里选了 (2.90,6.85)（原话「感觉丙更好」），本轮从 (1.70,6.00) 挪到此位；（2026-12-09 更正：本句作废）口径：求房间中心时把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），而不是取墙中线矩形中心（矩形 bbox 中心 (2.2229,6.10625)）——上句 (1.70,6.00) 及「居中才是正确分工」的关系描述为改前原文，保留不删；灯高 2.90、三控绑定与回路不变。2026-12-09 更正追加（业主验收指出上句形心口径是算不出来的事后叙事，独立实算扣上飘窗后的房间形心为 (2.33,5.55) 或 (2.12,6.33)，都推不出 (2.90,6.85)）：(2.90,6.85) 是业主 2026-12-07 在四个候选图里凭观感选定的位置（原话「感觉丙更好」），位于下述活动区中部附近，不是任何形心公式的解算结果。活动区 = 西飘窗前缘以东、南飘窗前缘以北、墙室内面以内的矩形 x[1.1404,4.1604] z[4.155,8.43]（西界取 master_bedroom_west_bay 前缘 x=1.1404，南界取 master_bedroom_south_bay 前缘 z=8.43，东界取 w_mb_east 西室内面 4.2654−0.105=4.1604，北界取 w_nw_south 南室内面 4.0525+0.1025=4.155；均由仓库解算器 buildBaySillGeometry + wallFaces/faceDistance 实算，见 tmp/capture/curtain-landing-20261209/probe-activity-rect.ts），矩形中心 (2.6504,6.2925)；如果哪天要把它改成解算值，按这个矩形中心重定。上述作废句整句保留，仅作沿革，不参与口径。 |
+| light_master_dome | master_bedroom | 吸顶灯 | (2.9, 6.85) | 2.9 | 3000 | lighting_bedrooms_bath | 主卧吸顶灯（DEC-2026-10-13-R3 移位：原 (2.60,7.60) 落在 bed_180 平面投影内（床 AABB x[2.30,4.10]×z[6.47,8.33]），既正压床头眩光，又把房间最远的条带洗漱区甩到 3.91m/入射角 57°、照度仅灯正下方 1/6。移位至 (1.70,6.00)：房间开敞中部、避床/衣柜/梳妆桌/窗帘盒，到条带台盆 3.05m、到通顶衣柜 1.60m、到梳妆桌 1.28m；牺牲的是床面环境光，但 DEC-2026-10-12-R1 已把两盏床头壁灯改为小米床头灯插电，床头阅读/起夜本就不再依赖吸顶灯——三个功能缺口各有专属光源，吸顶灯只管一般照明，居中才是正确分工）。状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），主卧吸顶灯为设计声明→inferred；位置为设计值未实测。2026-12-07 业主在四个候选里选了 (2.90,6.85)（原话「感觉丙更好」），本轮从 (1.70,6.00) 挪到此位；（2026-12-09 更正：本句作废）口径：求房间中心时把 L 形上飘窗当边吊扣掉再取形心（约 (2.90,6.85)），而不是取墙中线矩形中心（矩形 bbox 中心 (2.2229,6.10625)）——上句 (1.70,6.00) 及「居中才是正确分工」的关系描述为改前原文，保留不删；灯高 2.90、三控绑定与回路不变。2026-12-09 更正追加（业主验收指出上句形心口径是算不出来的事后叙事，独立实算扣上飘窗后的房间形心为 (2.33,5.55) 或 (2.12,6.33)，都推不出 (2.90,6.85)）：(2.90,6.85) 是业主 2026-12-07 在四个候选图里凭观感选定的位置（原话「感觉丙更好」），位于下述活动区中部附近，不是任何形心公式的解算结果。活动区 = 西飘窗前缘以东、南飘窗前缘以北、墙室内面以内的矩形 x[1.1404,4.1604] z[4.155,8.43]（西界取 master_bedroom_west_bay 前缘 x=1.1404，南界取 master_bedroom_south_bay 前缘 z=8.43，东界取 w_mb_east 西室内面 4.2654−0.105=4.1604，北界取 w_nw_south 南室内面 4.0525+0.1025=4.155；均由仓库解算器 buildBaySillGeometry + wallFaces/faceDistance 实算，见 tmp/capture/curtain-landing-20261209/probe-activity-rect.ts），矩形中心 (2.6504,6.2925)；如果哪天要把它改成解算值，按这个矩形中心重定。上述作废句整句保留，仅作沿革，不参与口径。2026-12-13 业主裁定（第四项研究收口，结论见会话研究：吸顶灯单灯下上飘窗立面 27 > 平顶 18，不是暗墙；灯带会把立面抬到 192、顶边刷成 1000+ 亮线）：**不做洗顶灯带、不做无主灯/吊灯**，用一只较好的吸顶灯；暗角（上飘窗朝下的底面）用一只落地台灯补光，台灯属软装后配、型号未定。因此薄窗帘盒内不再需要灯带位，前述「给灯带留位」仅作沿革。 |
 | light_parent_dome | study | 吸顶灯 | (5.7, 7.675) | 2.909 | 3000 | lighting_bedrooms_bath | 书房吸顶灯（2026-10-05 功能互换，id/位置不变）；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），书房吸顶灯为设计声明→inferred；2026-10-05 功能互换位置不变，为设计值未实测 |
-| light_child_dome | bedroom_nw | 吸顶灯 | (4.1, 2.7) | 2.905 | 3000 | lighting_bedrooms_bath | 西北次卧吸顶灯；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），每室一吸顶灯为设计声明→inferred；位置为房间设计值未实测 |
-| light_study_dome | bedroom_se | 吸顶灯 | (14.9, 7.125) | 2.885 | 3000 | lighting_bedrooms_bath | 客房吸顶灯（2026-08-27 房间南缘凹进至 z=8.70 后居中；2026-10-05 功能互换，id/位置不变）；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），客房吸顶灯为设计声明→inferred；位置随房间南缘凹进取居中，为设计值未实测 |
+| light_child_dome | bedroom_nw | 吸顶灯 | (4.288, 2.276) | 2.905 | 3000 | lighting_bedrooms_bath | 西北次卧吸顶灯；状态依据：归入 topology 回路 lighting_bedrooms_bath（DEC-2026-10-03-R1，proposed），每室一吸顶灯为设计声明→inferred；位置为房间设计值未实测。2026-12-11 业主裁定（照主卧口径重算到平顶区中心）：原 (4.10,2.70) 为旧房间矩形中心附近的手填值，本轮按现行平顶区用仓内解算器重算——房间墙中线 box x[2.7755,5.8005] z[−0.16,4.0525]，扣北飘窗投影（bedroom_nw_north_bay wallRefs→buildBaySillGeometry 解出 z 至 1.00）与南墙边吊（ceiling_child_ac area z[3.5525,4.0525]），剩余平顶带 z[1.00,3.5525]，中心 x=(2.7755+5.8005)/2=4.288、z=(1.00+3.5525)/2=2.2763。**仍压床**（儿童房 bnw.bed_150 AABB x[2.9005,4.9005] z[1.40,2.90]，新点在其内）——业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」，按既有裁定放行（见 verify:glass-anchor ADJUDICATED / open-items OI-101 现状同步）；不做侧吸/壁灯。原 (4.10,2.70) 作废，保留供追溯 |
+| light_child_desk_soffit | bedroom_nw | 筒灯 | (3.55, 0.42) | 2.156 | 3000 | lighting_bedrooms_bath | 儿童房书桌灯（2026-12-11 业主裁定新增）：参考厨房 light_kitchen_soffit_* 做法——明装可调角射灯装在北飘窗底板上、不开原顶（房内层高 2.905、北飘窗 bedroom_nw_north_bay.sill=2.156 即底板标高），height=2.156 即底板标高、灯体坐在底板之上；3000K 暖白，与全房吸顶灯同色温。位置用仓内解算器定：x=书桌 bnw.desk 中心 3.5505（帘贴玻璃后墙锚解算值），z=北飘窗 outline bbox 中心 0.42（bay wallRefs→buildBaySillGeometry 解出 bbox z[-0.16,1.00]，中心 0.42），灯位落在飘窗底板投影内、正对书桌座位区（桌心 z=0.375），安装时调角照桌面、不垂直下照。状态依据：归入 topology 回路 lighting_bedrooms_bath（成员新增，15→16），受控于 control_child_light（门口 switch_child + 床头 switch_child_bed 双控）——书桌作业照明随房间主灯同开同关，不新增独立墙控；位置为设计候选、未实测。路线本批未做（业主交办口径：牵连过大时先落点位+回路成员），进线路径/空腔穿管待水电交底。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
+| light_study_dome | bedroom_se | 吸顶灯 | (14.96, 6.162) | 2.885 | 3000 | lighting_bedrooms_bath | 客房吸顶灯（2026-08-27 房间南缘凹进至 z=8.70 后居中；2026-10-05 功能互换，id/位置不变）；状态依据：归入 topology 回路 lighting_bedrooms_bath（proposed），客房吸顶灯为设计声明→inferred；位置随房间南缘凹进取居中，为设计值未实测。2026-12-11 业主裁定（照主卧口径重算到平顶区中心）：原 (14.90,7.125) 为旧值，本轮按现行平顶区用仓内解算器重算——房间墙中线 box x[13.4704,16.4505] z[4.207,8.676]，扣北墙边吊（ceiling_study_ac area z[4.207,4.807] + corner z[4.207,4.507]，合并北缘止 4.807）与南飘窗投影（bedroom_se_south_bay wallRefs→buildBaySillGeometry 解出前缘 z=7.516），剩余平顶带 z[4.807,7.516]，中心 x=(13.4704+16.4505)/2=14.9605、z=(4.807+7.516)/2=6.1615。**仍压床**（客房 bese.bed_150 AABB x[14.33,16.33] z[5.92,7.42]，新点在其内）——业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」，按既有裁定放行（见 verify:glass-anchor / open-items OI-101 现状同步）；不做侧吸/壁灯。原 (14.90,7.125) 作废，保留供追溯 |
 | light_corridor_1 | main_corridor | 筒灯 | (5.008, 4.781) | 2.5 | 3000 | lighting_entry_base | 历史旧位：坐标由原(7.9,5.75)调整至既有ceiling_living范围(7.9,5.0)，避开电视高柜x≤7.55并靠近走廊口；原点嵌入既有边吊、不新增吊顶；这些旧位理由和坐标由DEC-2026-10-15-C02覆盖。当前点：因距餐厅下出风槽投影边约75mm，迁至主走廊中段(5.70,4.90)，嵌入ceiling_main_corridor吊底y=2.50；归入lighting_entry_base的回路与开关控制拓扑保持，线路同步协调。开孔、上方风管/梁/冷媒/冷凝水/桥架与龙骨净距待现场复核；坐标是设计候选值，未实测。状态依据：lighting_entry_base回路confirmed，当前灯位为业主明确确认的预演位置。2026-12-04 业主裁定重新布点：移至 ceiling_main_corridor 西段几何中心 (5.0079,4.78125)，嵌入2.50m吊底，保持 lighting_entry_base 回路。 |
 | light_dining_west_down_1 | living_dining | 筒灯 | (7.754, 2.729) | 2.5 | 3000 | lighting_dining | 餐边柜上方西服务带筒灯1（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：x=7.754 为墙脸 7.5075 与内缘 8.0005 的可见带正中；三盏以 ld.waterbar_cabinet 的 z[2.534,4.0975]（长 1.5635m）为中心对称，间距 0.587m、两头各留 0.195m。高 2.50m、3000K、嵌入式；接料线避开带内既有路线，冰箱上方不放灯。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
 | light_dining_west_down_2 | living_dining | 筒灯 | (7.754, 3.316) | 2.5 | 3000 | lighting_dining | 餐边柜上方西服务带筒灯2（2026-12-06 至 12-07 业主裁定全屋筒灯评审新增）：z=3.316 为餐边柜中轴，x=7.754 为可见带正中；三盏关于柜体中心对称、间距 0.587m、两头各留 0.195m。高 2.50m、3000K、嵌入式；接料线避开带内既有路线。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。 |
