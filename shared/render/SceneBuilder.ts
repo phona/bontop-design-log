@@ -254,7 +254,9 @@ function applyPlanFootprint(mesh: THREE.Mesh): void {
 function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'windowFrame' | 'windowGlass' | 'windowSill' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass' | 'singlePocketDoorLeaf' | 'singlePocketDoorCasing' | 'multiPanelSlidingDoorGlass'>> {
   return {
     wall: ({ shaft }) => new THREE.MeshStandardMaterial({ color: shaft ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
-    door: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x888899 : 0x8b4513, roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0 }),
+    // 2026-12-12 业主裁定门扇奶白（config/materials.yaml interior_door_01 / bathroom_door_01 的
+    // appearance #f2ede2 哑光），推翻旧默认棕 0x8b4513；电梯门灰色不变。
+    door: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x888899 : 0xf2ede2, roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0 }),
     doorFrame: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x333336 : 0x555555, roughness: elevator ? 0.35 : 0.7, metalness: elevator ? 0.6 : 0 }),
     windowFrame: () => new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.45, metalness: 0.5 }),
     windowGlass: () => glassMaterial(),
@@ -267,7 +269,8 @@ function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door
     slidingDoorRail: () => new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.6, roughness: 0.4 }),
     slidingDoorFrame: () => new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.5, roughness: 0.45 }),
     slidingDoorGlass: () => glassMaterial(),
-    singlePocketDoorLeaf: () => new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.6, metalness: 0 }),
+    // 2026-12-12 门扇奶白：口袋门扇同室内门色 #f2ede2（原 0x8b4513 作废）。
+    singlePocketDoorLeaf: () => new THREE.MeshStandardMaterial({ color: 0xf2ede2, roughness: 0.6, metalness: 0 }),
     singlePocketDoorCasing: () => new THREE.MeshStandardMaterial({ color: DEFAULT_PAINT, roughness: 0.85 }),
     multiPanelSlidingDoorGlass: () => glassMaterial(),
   };

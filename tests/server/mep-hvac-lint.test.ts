@@ -409,7 +409,9 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-09 立管按图纸回填：主卫排水折线贴剪力墙段新增 1 处，实算 4→5。
   // 2026-12-10 床边对称性核查：客房北床头灯控供电路线 strong-light-bedrooms-study-guest-bed-n 贴 w_east_upper
   // 平行 1.319m（>1.0m 阈值），实算 5→6；口径与南半支 1.425m 段同源（贴墙竖槽+扫筋+薄底盒），未放宽标准。
-  shear_wall_parallel_route: 6,
+  // 2026-12-13 合并 landing 主卧梳妆台/床头双联重排：新增 1 条贴 w_mb_east 剪力墙平行敷设（梳妆台插座支路），
+  // 实算 6→7；口径与既有贴墙竖槽+扫筋+薄底盒同源，未放宽标准。
+  shear_wall_parallel_route: 7,
   route_insulation_unverified: 6, // 2026-12-09 客卫冷凝水候选点删除后实算 7→6
   inline_endpoint_without_point_anchor: 4, // 2026-12-09 作废冷凝水候选点删除后实算 5→4
 };
@@ -476,7 +478,8 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
-  bay_sill_crossing_declared: 23, // 2026-12-09 客房床北移 1.05m：床头开关供电路补 bedroom_se_south_bay 套管穿越声明 +1（22→23）；此前 2026-12-07 全屋筒灯评审 32→17、2026-12-09 冷凝水改排北平台穿厨房北飘窗带 17→22
+  // 2026-12-13 合并 landing 主卧家具/点位重排：梳妆台插座支路补 bedroom_se_south_bay 套管穿越声明 +1，实算 23→24。
+  bay_sill_crossing_declared: 24, // 2026-12-09 客房床北移 1.05m：床头开关供电路补 bedroom_se_south_bay 套管穿越声明 +1（22→23）；此前 2026-12-07 全屋筒灯评审 32→17、2026-12-09 冷凝水改排北平台穿厨房北飘窗带 17→22
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。

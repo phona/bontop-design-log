@@ -211,7 +211,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 新增 mb.dressing_cabinet（三斗柜当南床头柜），MODEL-P2-100 / PKG-150 targets 同步。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
-      'balcony.basin',
       'balcony.dryer',
       'balcony.washer',
       'bnw.bed_150',
@@ -326,7 +325,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 批 A：55 → 54——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）；总 placed 74→73，未绑定仍 73−54=19 件。
     // 2026-12-12：54 → 53——mb.bedside_cabinet_south 与 mb.low_dresser 退场（−2），新增 mb.dressing_cabinet
     // （经 anti_penetration_pair 与 model_package_link 两通道进反查，+1）；总 placed 73→72，未绑定仍 72−53=19 件。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*53\*\* 件/);
+    assert.match(inventory, /被机器绑定引用的对象：\*\*52\*\* 件/);
   });
 });
 

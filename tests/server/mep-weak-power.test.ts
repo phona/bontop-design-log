@@ -376,7 +376,7 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
     [5.2, 0.065, 4.75], [5.2, 0.065, 4.55], [5.2, 0.02, 4.55], [5.2, 0.02, 1.3], [5, 0.02, 1.3], [5, 0.065, 1.3],
     [4.8, 0.065, 1.3], [4.8, 0.02, 1.3], [3.4, 0.02, 1.3], [3.4, 0.02, 1.1], [3.4, 0.065, 1.1], [3.4, 0.065, 0.9],
     [3.4, 0.02, 0.9], [3.4, 0.02, 0.3], [3.2, 0.02, 0.3], [3.2, 0.065, 0.3], [3, 0.065, 0.3], [3, 0.02, 0.3],
-[2.941, 0.02, 0.3], [2.941, 1.1, 0.3], [2.9405, 1.1, 0.3],
+[2.941, 0.02, 0.3], [2.941, 1.1, 0.3], [2.8405, 1.1, 0.3], // 2026-12-11 批二：net_child face_offset 0.04→−0.06，终点 x 2.9405→2.8405
   ],
   'weak-floor-study': [
      [8, 0.02, 5.2], [10.766, 0.02, 5.2], [10.766, 0.065, 5.2], [10.966, 0.065, 5.2], [10.966, 0.02, 5.2],
@@ -394,7 +394,7 @@ const EXPECTED_LENGTHS: Record<string, [number, number]> = {
   'weak-floor-living': [2.8445, 3.2145],
   'weak-floor-parent': [5.4065, 6.2265],
   'weak-floor-master-spare': [5.45, 6],
-  'weak-floor-child': [7.3095, 8.8395],
+  'weak-floor-child': [7.4095, 8.9395], // 2026-12-11 批二：net_child 终点西移 0.10m，末段加长
   'weak-floor-study': [8.8234, 9.4634],
 };
 
@@ -445,8 +445,8 @@ test('C1 等价：8 条弱电路由逐点等于钉值（2 条走顶沿用基线�
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 175, '合并后 route 总数 175：2026-12-10 床边对称性核查客房北床头灯控 +1（合并树实算）；此前批 A 删中心地插支线 175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
-  assert.equal(report.resolved, 175); // 与 total 同步（2026-12-10 床边对称性核查客房北床头灯控 +1）
+  assert.equal(report.total, 173, '合并后 route 总数 173（2026-12-12 阳台盆退场删两路线 175→173）；旧 175：2026-12-10 床边对称性核查客房北床头灯控 +1（合并树实算）；此前批 A 删中心地插支线 175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
+  assert.equal(report.resolved, 173); // 与 total 同步（2026-12-12 阳台盆退场 175→173）（2026-12-10 床边对称性核查客房北床头灯控 +1）
   assert.deepEqual(report.diagnostics, []);
   let bridgeSteps = 0;
   for (const id of FLOOR_WEAK_IDS) {

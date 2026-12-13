@@ -636,7 +636,8 @@ ${rows}`;
     // curtain 仍不算开敞边，开敞类型数不变。
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
-    assert.equal(all.length, 7);
+    // 2026-12-11 批二：新增客卫北窗防水百叶 curtain_gbath_north（显式 points），带 points 元素 7→8
+    assert.equal(all.length, 8);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

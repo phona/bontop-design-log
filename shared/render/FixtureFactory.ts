@@ -66,6 +66,8 @@ export interface CabinetBaseSpec {
   width: number;
   depth: number;
   cabinetHeight: number;
+  /** 挂墙件底标高（m）：placed 吊柜用 support.bottom 把整个柜体抬到墙上；落地件不声明(=0)。2026-12-12 加。 */
+  bottomY?: number;
   back_access?: 'closed' | 'open';
   back_open_depth?: number;
   back_shelves?: number;
@@ -1090,7 +1092,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     type: 'network',
     parts: [
-      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#4488ff', roughness: 0.6 },
+      { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#f7f8f8', roughness: 0.38, part: 'network-faceplate', materialRole: 'faceplate' },
     ],
   },
   {
@@ -1371,6 +1373,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.012, 2.28, 0.012], position: [-0.2825, 1.20, 0.297], color: '#b9b4aa', roughness: 0.6, part: 'door-seam-left', materialRole: 'door_seam' },
       { shape: 'box', size: [0.012, 2.28, 0.012], position: [0.2825, 1.20, 0.297], color: '#b9b4aa', roughness: 0.6, part: 'door-seam-right', materialRole: 'door_seam' },
       { shape: 'box', size: [1.62, 0.025, 0.47], position: [0, 1.05, 0], color: '#dcd8ce', roughness: 0.55, part: 'interior-shelf', materialRole: 'shelf' },
+      { shape: 'cylinder', size: [0.016, 1.60, 0.016], position: [0, 1.85, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' },
+      // 2026-12-11 业主裁定：书墙柜门加竖向长条拉手（渲染不建五金细节，立面节奏靠这四根竖条）——
+      // 三门柜沿两道门缝（x=±0.2825）两侧各一根 0.30m 竖条，哑光深灰；z=0.2935 使外缘 0.3025
+      // 不超过门缝件外缘 0.303，golden AABB 不变。
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-outer', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [-0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-left-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.20, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-inner', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.009, 0.30, 0.009], position: [0.365, 1.20, 0.2935], color: '#6b6660', metalness: 0.6, roughness: 0.4, part: 'pull-right-outer', materialRole: 'hardware' },
       { shape: 'cylinder', size: [0.016, 1.60, 0.016], position: [0, 1.85, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' },
     ],
   },
@@ -1938,6 +1948,8 @@ export function buildFurnishingModel(
       width: item.width,
       depth: item.depth,
       cabinetHeight: item.cabinetHeight,
+      // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+      ...(item.support?.kind === 'wall' && item.support.bottom !== undefined ? { bottomY: item.support.bottom } : {}),
       back_access: item.back_access,
       back_open_depth: item.back_open_depth,
       back_shelves: item.back_shelves,
@@ -2066,6 +2078,8 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
 
   const group = new THREE.Group();
   group.userData.fixtureType = 'cabinet_base';
+  // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+  if (spec.bottomY !== undefined && Number.isFinite(spec.bottomY)) group.position.y = spec.bottomY;
   let i = 0;
 
   const plinthHeight = Math.min(0.08, cabinetHeight * 0.2);
