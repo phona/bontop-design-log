@@ -25,6 +25,7 @@
 
 | 末改 | 文件 | 本次改动性质 |
 |---|---|---|
+| 2026-12-15 | `docs/panel-layout.md` | 新建：全屋面板排版图（配置派生，生成命令 `node --import tsx scripts/docs/generate-panel-layout.ts`；2026-12-14 业主裁定 权衡 8 / CROSS-02） |
 | 2026-12-09 | `docs/design-iterations/mep-owner-rulings-20261209/round.yaml` | 新建：业主六项裁定落地（强弱电优先走地、六台内机冷凝水改排北平台、删电动晾衣架改折叠架、客厅南墙通长窗帘盒、走廊/玄关四插座、主卫/厨房立管按图纸回填、厨房台面 0.89 通高维持）；含全量测试钉值重钉与生成器组重跑，详见轮次文件 |
 | 2026-12-05 | `docs/design-iterations/bay-window-lighting-20261205/` | 厨房/主卧/主卫上飘窗补光：厨房 4 主灯+2 洗切补光，主卧 L 形 4 盏氛围灯，主卫 2 干区+1 西北转角晾晒灯；智能分控与 MEP/回路同步落盘 |
 | 2026-12-05 | `docs/design-iterations/render-presentation-upgrade-20261205/round.yaml` | 新建：Web 渲染表现层升级一轮（光照 / 遮蔽 / 轮廓线、正交俯视 1.30 m 剖切、主角家具几何、程序化表面细节）；四路由 step-5-preview 落地、独立验收人复拍复量，全部合入 `feat/render-presentation`（本地分支，未推送、未开 PR）；已知缺口与门禁判定见该文件 |
@@ -66,7 +67,7 @@
 
 ---
 
-## 根目录 14 个文档
+## 根目录 15 个文档
 
 ### A. 核心控制与施工指南（3 个根目录文档）
 
@@ -76,7 +77,7 @@
 | `CURRENT-VALUES.md` | 现行值速查：预算、暖通、标高、面积与待决口径 | 汇总视图；权威回到各行列出的 config/docs 源，关键值由 verify:facts 对账 | 12 |
 | `visual-change-playbook.md` | 视觉反馈类迭代的标准流程 | 现役 | 4 |
 
-### B. 现役业务文档（常驻名，11 个）
+### B. 现役业务文档（常驻名，12 个）
 
 | 文档 | 角色 | 状态 | 引用 |
 |---|---|---|---|
@@ -91,6 +92,7 @@
 | `ceiling-style-extension-guide.md` | 新增吊顶造型种类的开发步骤与文件清单 | 现役开发指南；新增类型时按其流程修改与验证 | 1 |
 | `self-install-approval-design.md` | 自装交互审批设计稿（v1 口径定稿、v2 新增为提案待拍板）：只读联动/流程图/验收写路径的架构、原则、落地偏差与残留 P2 登记 | 现役（2026-11-02 由 tmp/ 迁入；随 PR #47–#50 推进更新，#51 待合入后复核） | 0 |
 | `schedule-coordination-design.md` | issue #202 切片 A 设计记录：角色协调与动态施工排程（甘特/角色工作台/协调日历）。事实归属全部落 `control.yaml` 扩容，无第二配置源；协调状态与门禁的隔离有 facts 契约 | 现役（2026-11-10 新建，待业主评审后进 S1 投影层） | 0 |
+| `panel-layout.md` | 全屋面板排版图（按房间列出面板点位的安装位置、解算坐标、高度、回路、控制组与采购色值；生成命令 `node --import tsx scripts/docs/generate-panel-layout.ts`） | 现役生成物（2026-12-15 新增；从 config 派生，不手改） | 5 |
 
 ### 暖通专题常驻文档（2 个，均在 `docs/hvac/`）
 

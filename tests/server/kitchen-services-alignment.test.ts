@@ -116,9 +116,12 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   const socket = load<Array<Record<string, unknown>>>('config/electrical.yaml').find((candidate) => candidate.id === 'sock_kitchen_purifier');
   assert.ok(socket);
   assert.equal(socket.type, 'socket');
-  assert.deepEqual(socket.mount, { furniture_id: 'kitchen.cabinet_run_north_east', face: 'west', along: 0.05, face_offset: -0.02, surface_gap: 0.003 });
-  assert.equal(socket.height, 0.50);
-  assert.equal(socket.wall, undefined);
+  assert.deepEqual(socket.mount, undefined, '2026-12-14 业主裁定 PUB-08：插座从东北柜西侧板挂载挪到机身所在段');
+  assert.equal(socket.wall, 'w_kit_north');
+  assert.equal(socket.wall_side, 'south');
+  assert.equal(socket.along, 2.79);
+  assert.equal(socket.face_offset, -0.06);
+  assert.equal(socket.height, 0.55);
   assert.equal(socket.anchor, undefined);
 });
 
@@ -189,15 +192,15 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 test('厨房全部墙插按批准坐标落位，回路成员与路由端点同源', () => {
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
-    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 2],
+    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
     ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
-    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 2 位 + 导台 2 位。
+    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
     ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
-    ['sock_kitchen_purifier', 'socket', 9.3005, -1.115, 0.50, 1],
+    ['sock_kitchen_purifier', 'socket', 10.1905, -1.1850, 0.55, 1], // 2026-12-14 业主裁定 PUB-08：挪到机身所在段墙锚候选（w_kit_north south along 2.79）
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);

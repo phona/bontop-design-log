@@ -1622,7 +1622,7 @@ contracts:
   # ──────────────────────────────────────────────────────────────────────────
   # 现状：shared/types.ts 与 shared/project-render-facts-schema.ts 的 PlumbingPointType
   # 已补 `leb` 枚举值，但 config/plumbing.yaml 里**一个 leb 点位都没有**——端子箱位置
-  # 未知（pending #43），位置未知时不许造点位。
+  # 未知（承载对象 config/open-items.yaml OI-107，owner=业主+电工，trigger=水电交底前），位置未知时不许造点位。
   # 因此本契约登记为「已武装、0 命中」的前置契约：词汇一旦有人启用就开始强制
   # 「每个 leb 点位必须带坐标/高度 + note（note 里写联结金属构件清单与规范关系）」，
   # 而 0 命中这件事通过 pending 在报告 INFO 里露面，不会悄悄腐烂。
@@ -1631,14 +1631,14 @@ contracts:
   # `then: [x, z, ...]` 与「沿墙点位只声明 wall+along」存在**潜在**冲突——端子箱落点
   # 若在卫浴墙面上， leb 点位会走 along 定位而不带 x/z，届时本契约会误报。属 facts 层
   # 手术（改 then 为 along 或显式允许绝对例外），须单独论证、单独门禁，不混在定位迁移里
-  # 静默改。跟踪原量房台账 #43（已退场）（该行「待测量项」已同步登记）。
+  # 静默改。跟踪 config/open-items.yaml OI-107（owner 业主+电工，trigger 水电交底前；贴砖前完成并拍照）。
   - id: c.leb_point_requires_bond_schedule
     kind: requires_when
     path: config/plumbing.yaml
     when: { field: type, equals: leb }
     then: [x, z, height, note]
     min_matches: 0
-    pending: "LEB 局部等电位端子箱：GB 55038-2025 7.4.7 要求设局部等电位联结的场所（本项目主卫/客卫）应做 LEB；端子箱位置、需联结金属构件清单（花洒/龙头/毛巾架/排水口/采暖管）与联结截面均未知，位置未知前不得在 config/plumbing.yaml 造点位。枚举值已在 shared/types.ts 与 shared/project-render-facts-schema.ts 补齐；待位置与构件清单回来后落点，本契约立即强制 note 写明联结清单与规范关系。跟踪原量房台账 #43（已退场）"
+    pending: "LEB 局部等电位端子箱：GB 55038-2025 7.4.7 要求设局部等电位联结的场所（本项目主卫/客卫）应做 LEB；端子箱位置、需联结金属构件清单（花洒/龙头/毛巾架/排水口/采暖管）与联结截面均未知，位置未知前不得在 config/plumbing.yaml 造点位。枚举值已在 shared/types.ts 与 shared/project-render-facts-schema.ts 补齐；待位置与构件清单回来后落点，本契约立即强制 note 写明联结清单与规范关系。承载对象 config/open-items.yaml OI-107（owner=业主+电工，trigger=水电交底前；交底写贴砖前完成并拍照）。"
 
   # ⑧ 给排水点位要么被 route 引用，要么显式登记 deferred。2026-10-04 A7。
   # ──────────────────────────────────────────────────────────────────────────
@@ -1827,7 +1827,8 @@ contracts:
     # strong-light-living-east-down-4-branch 各新增 1 处①类竖直下引至设备点位末点，双引擎实算 50→52
     # （verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），
     # 涉及路线 46→48、分区 16 不变。授权为本次合并后两条新支线本身；severity/tolerance/三方对账结构一字未动。
-    registered_conflicts: 52
+    # 2026-12-14 室内点位与开关：CTRL-03 新增走廊西端感应夜灯插座供电路线 strong-power-corridor-west-sensor-night（conduit，from bend_corridor 沿走廊轴西行至 (4.4104,5.3900) 后竖直下引至 h=0.30），末段竖直下引在 ceiling_main_corridor footprint 内低于完成面 2.50，属已登记①类「竖直下引至设备点位的末点」同类残留；双引擎实算 52→53（涉及路线 48→49、分区 16→17，新涉及 ceiling_main_corridor），同步 docs/mep-construction-guidance.md §0 prose。
+    registered_conflicts: 53
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。

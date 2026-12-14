@@ -767,3 +767,28 @@ items:
       触发=SKU 确认为市电供电（硬接线或插电）时才进入本反转分支。
     carrier: config/house.yaml `mb.dressing_table`；config/electrical.yaml `sock_master_bed_r_head`
     object_ids: [mb.dressing_table]
+  # ── 2026-12-14 业主裁定 PUB-05 / SYS-12 带出的两条现场核实项 ──
+  - id: OI-106
+    subject: 可视门铃/门口监控预留核实（业主称开发商门内有预留，仓内无记录）
+    owner: [业主, 量房]
+    trigger: 交房量房/开箱核验门口预留（水电交底前）
+    current_state: >-
+      2026-12-14 业主裁定 PUB-05：不作新增点位，量房开箱核实后登记；仓内现无预留记录。
+      本期不补五孔/穿门管。
+    needs: '`{开发商门内弱电/电源预留位置, 可用性, 是否需要穿门管}`'
+    reversal: >-
+      owner=业主+量房；触发=交房量房/开箱核验门口预留。若开箱确认无预留且业主仍要可视门铃，
+      另议（本期不加点）；若开发商已留可用位则按现场登记入交底，仍不加点。
+    carrier: config/electrical.yaml 玄关 `sock_foyer_sensor_night` 注记 / 交底清单
+  - id: OI-107
+    subject: 两卫局部等电位联结（LEB）端子箱位置与待联结金属构件清单
+    owner: [业主, 电工]
+    trigger: 水电交底前（防水层施工/贴砖前）；端子箱位置与贴砖完成面、柜门开启区避让确认
+    current_state: >-
+      GB 55038-2025 7.4.7 要求两卫设 LEB；仓内 plumbing schema 已有 `leb` 枚举但无 LEB 点位
+      （位置未知前不得造点位）；金额/工程量见 schedule/phase-1/control.yaml COST-040-11。
+    needs: '`{两卫 LEB 端子箱位置（避开柜门开启区与贴砖完成面）, 待联结金属构件清单, 导通测试记录}`'
+    reversal: >-
+      owner=业主+电工；触发=水电交底/贴砖前。定位置后按交底完成并拍照；若现场结构/柜体冲突，
+      由业主+电工改端子箱位置后再施工；贴砖后不得补埋。
+    carrier: config/acceptance.yaml `check_elec_leb` / `check_elec_leb_bonding_list`；schedule/phase-1/control.yaml `COST-040-11`；docs/mep-construction-guidance.md LEB 行

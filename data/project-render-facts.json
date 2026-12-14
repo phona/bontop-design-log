@@ -223,19 +223,6 @@
       "enabled": true
     },
     {
-      "id": "light_child_desk_soffit",
-      "room": "bedroom_nw",
-      "type": "downlight",
-      "position": {
-        "x": 3.5505,
-        "y": 2.156,
-        "z": 0.42
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "recessed": false
-    },
-    {
       "id": "light_study_dome",
       "room": "bedroom_se",
       "type": "dome",

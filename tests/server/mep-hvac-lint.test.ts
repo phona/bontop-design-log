@@ -338,6 +338,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // 2026-12-05 热水器拆改：flue/gas 两条候选线（B1）；2026-12-09 走廊/玄关感应夜灯两条强电支线（远端）均并入。
   'flue-kl7pro', 'gas-kl7pro-supply',
   'strong-power-corridor-sensor-night', 'strong-power-foyer-sensor-night',
+  // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north。
+  'strong-power-corridor-west-sensor-night', 'strong-floor-master-bath-exit-west', 'strong-floor-master-entry-north',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
@@ -705,7 +707,9 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // bay_sill_crossing_declared 22→23、envelope 桶 162→163、总 warning 252→253；errors 18 不变（逐桶见 review-manifest）。
   // 2026-12-14 合并客厅半去客厅化/玄关改造：survey 桶 88→91（ceiling_clearance_unverified 50→52、shear_wall_parallel_route 7→8），
   // envelope 桶 163 与 must_fix 18 不变，总 warning 251→272；errors 仍为 18（逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（2026-12-14 合并后实算：ceiling_clearance_unverified 50→52、shear_wall_parallel_route 7→8，survey 桶 88→91、envelope 桶 163 不变，warnings = 91+163 = 254；error 18 另计、不变；逐桶见 review-manifest）');
+  // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night 末段竖直下引在 ceiling_main_corridor footprint 内低于完成面（已登记①类），
+  // ceiling_clearance_unverified 52→53、survey 桶 91→92、envelope 桶 163 不变，总 warning 254→255；errors 18 不变。
+  assert.equal(result.counts.warnings, 255, 'verify:mep warnings 应为 255（2026-12-14 室内点位与开关后实算：ceiling_clearance_unverified 52→53，survey 桶 91→92、envelope 桶 163 不变，warnings = 92+163 = 255；error 18 另计、不变；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });
