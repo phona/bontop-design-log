@@ -213,6 +213,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.dryer',
       'balcony.washer',
+      'balcony.water_heater',
       'bnw.bed_150',
       'bnw.chair',
       'bnw.desk',
@@ -235,7 +236,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.hood_chimney_cover',
       'kitchen.range_hood',
       'kitchen.sink',
-      'kitchen.water_heater',
       'kitchen.west_low_cabinet',
       'ld.footstool',
       'ld.fridge',

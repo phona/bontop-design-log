@@ -133,7 +133,6 @@
 | kitchen | masonry_wrap | 1 | 0.58×0.455 | (10.576, 1.117) / 0°（解算） |
 | kitchen | duct_cover | 1 | 0.32×0.28 | (10.726, 0.365) / 90°（解算） |
 | kitchen | sink | 1 | 0.8×0.6 | (7.800, -0.885) / 0°（解算） |
-| kitchen | water_heater | 1 | 0.34×0.175 | (7.588, -0.965) / 90°（解算） |
 | kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (8.420, -0.781) / 0°（解算） |
 | kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |
 | kitchen | cabinet_base | 3 | — | count-only（无家具体块，按实物补摆） |
@@ -152,6 +151,7 @@
 | guest_bath | towel_set | 1 | 0.45×0.06 | (5.885, 2.950) / 90°（解算） |
 | guest_bath | faucet | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
+| balcony | water_heater | 1 | 0.34×0.175 | (6.003, 0.390) / 90°（解算） |
 | balcony | washer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
 | balcony | dryer | 1 | 0.6×0.6 | (6.206, 0.940) / 90°（解算） |
 | balcony | cabinet_base | 1 | 0.66×0.35 | (6.091, 0.900) / 90°（解算） |

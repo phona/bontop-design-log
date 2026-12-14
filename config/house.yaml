@@ -438,11 +438,11 @@ mechanical_electrical_plumbing:
 
   hot_water:
     system: "燃气热水器"
-    location: "厨房西墙 w_kit_west 东脸（冻结方向）"
+    location: "生活阳台西墙 w_balc_west 东脸（2026-12-15 业主裁定迁位）"
     notes:
       - "是否做零冷水循环待业主和设计师确认"
       - "燃气管道位置需现场确认"
-      - "热水器挂 w_kit_west 东脸实体墙（along=0.35），sock_balcony_waterheater 为同墙东侧协调点位；最终挂装高度/燃气/排烟待厂家与燃气公司复核"
+      - "热水器挂 w_balc_west 东脸实体墙（along=0.55），sock_balcony_waterheater 为同墙东侧协调点位（along=0.20）；与燃气管道安全间距、燃气/排烟路径待燃气公司/厂家复核（见 blocker）"
       - "生活阳台玻璃幕墙及排烟/燃气路由需物业/燃气公司确认（CO 安全红线），见 pending-site-data.md #26"
 
   electrical:
@@ -484,7 +484,7 @@ mechanical_electrical_plumbing:
 mep_strategy:
   - "中央空调 / 多联机一拖六，外机放北平台 north_platform（provisional 6.60,-0.8275；现行为领航者Ⅳ MJV-200W-E01-LHIV 20kW，2026-10-04 成交 36,000，DEC-2026-10-04-R1）"
   - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
-  - "燃气热水器供热水，2026-12-03 冻结挂厨房西墙 w_kit_west 东脸、along=0.35，底 1.07m；燃气/排烟待复核"
+  - "燃气热水器供热水，2026-12-15 业主裁定迁生活阳台西墙 w_balc_west 东脸、along=0.55，底 1.07m；与燃气管道安全间距/燃气管延长/排烟待燃气公司与厂家复核（旧 w_kit_west 东脸 along=0.35 口径作废）"
   - "智能预留 B 级：智能开关零线 + 网关 + 电动窗帘电源（主卧/客厅/客房/书房） + 传感器位"
   - "全屋窗帘：遮光帘 + 纱帘，厨卫用防水卷帘/百叶"
 
@@ -498,7 +498,7 @@ furnishings:
   # 9 条绝对坐标 = 1 条 Tier 2（ld.entry_half_height_cabinet，见该行注释）+ 8 条 Tier 3
   # （mb.bed_180、bese.bed_180、ld.tv_65 锚链根；mbath.toilet、gbath.toilet 卫浴器具；
   # mbath.exhaust_fan、gbath.exhaust_fan 顶面器具；garden.entry_station 可移动鞋柜）。
-  # kitchen.water_heater 自 2026-12-02 起为墙锚实例，不再占绝对坐标。
+  # balcony.water_heater 自 2026-12-02 起为墙锚实例，不再占绝对坐标；2026-12-15 业主裁定自 kitchen 段迁入 balcony 段。
   # 可搬动成品（ld.island、ld.island_stool_w/e、ld.dining_table、ld.dining_chair_n/e/s/w、
   # mb.low_dresser、bnw.bed_150）房间相对摆位（room + room_dx/room_dz，自房间包络西北角计量），
   # 仍为 Tier 3 默认口径、待业主否决。2026-12-02 岛台/圆桌/餐椅按抖家图改位（圆桌南移 1.15m、
@@ -778,8 +778,8 @@ furnishings:
     - { type: sink, id: kitchen.sink, support: { kind: inset, host: kitchen.cabinet_run_north_west, surface: 0.89 }, anchor: { source: furniture, id: kitchen.cabinet_run_north_west, offset: { x: -0.2605, z: -0.02 } }, rotation: 0, status: pending, construction_status: pending, blocker: { kind: site_measurement, owner: [业主], trigger: "柜体深化图冻结前，在通高 0.89m 台面上做「槽底垫高 3–4cm 洗一次菜」实测：临时垫高水槽底部后按日常方式洗一次菜，记录腰是否仍酸", reverses_if: "实测后仍腰酸，或入住后发现沥水篮/盆中盆等活动件不够用时，单独把水槽柜那一段台面抬到 0.94m（其余台面维持通高 0.89m，几何与相邻柜体收口随之重算）；若实测不腰酸且活动件够用则维持 0.89m", rationale: "业主身高 175cm，在通高 0.89–0.90m 的水槽位洗菜腰酸；2026-12-09 裁定台面维持通高 0.89m、不做高低台（见 decision-gates D4），但腰酸这一具体不适尚未用槽底垫高做对照实测，故水槽对象挂 site_measurement blocker 由业主验真，不预先改全屋几何" }, note: "2026-12-03 冻结：水槽嵌入西北柜，与 cutout 同 offset；2026-12-09 维持通高 0.89m（台面高度/高低台一问已在 D4 关闭），腰酸实测条件挂本件 blocker。" }         # 2026-12-03 冻结：水槽嵌入西北柜，与 cutout 同 offset
     # 2026-12-05 修正：热水器挂厨房西墙 w_kit_west 东脸；KL7PRO 方向，340mm 宽 × 540mm 高 × 175mm 厚，底 1.07m、顶 1.61m。
     # 2026-12-09 合并裁定：热水器机身尺寸沿用 B1 已业主认可的 340×540×175（远端该行只沿用未含 B1 的旧基线 540×340，非新裁定），水槽 blocker/台面通高 0.89m 取远端。
-    - { type: water_heater, id: kitchen.water_heater, support: { kind: wall, bottom: 1.07 }, wall: w_kit_west, wall_side: east, along: 0.35, wall_clearance: 0.0, rotation: 90, width: 0.34, depth: 0.175, cabinetHeight: 0.54 } # 旧 540×340 宽高写反已修正；顶 1.07+0.54=1.61m（远端 1.41m 为旧基线值）；旧 w_kit_south 南墙东垛挂位与 0.855m 高代理作废。
-    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 1.0195, wall_clearance: 0.127, note: "2026-12-03 业主冻结布局：基站置于厨房北墙西北柜东端真实通深开口（kitchen.cabinet_run_north_west，cutout offset [+0.3595,+0.0835]、size [0.45,0.45]），面朝南、自南向北进站；along 1.0195、clearance 0.127，解算中心 (8.42,−0.7815)，旧沿位 0.28、中心 (7.6805,−0.685) 与西端缺口作废。柜口高 0.75m、底 0.08m（开口内踢脚中断，基站落地），门顶 0.84m（均 inferred，现场按基站/柜体实物复核）；门前 ≥0.45m 空旷，热水器已迁 w_kit_west 东脸，不挡地面进路。自动上下水已定：进水自水槽下冷水角阀三通、沿北墙踢脚线至基站，基站端独立角阀；排水泵排接水槽三通、共用去立管主管，不得直插洗碗机排水管（两路泵排同时排水会串水反水）；穿西墙接阳台洗衣机供水为备选、不画线。插座 sock_gbath_robot 为西墙 w_kit_west 东脸低位墙插（along=0.90,h=0.35），沿墙/柜侧保护管引至基站，柜商须留可拆检修通道。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；基站 YJCB034S，410×433×280mm / 8.71kg / 进水压力 0.08–0.8MPa）；官方摆放口径前方≥0.45m，柜内安装无手册章节，须官方预约勘测（400-080-0630）终核。自动上下水装置属主机类保修 2 年；已安装通水后不予无理由退货，位置定死前别通水。排水泵排口径依据团体标准与安装师傅自检项，非 JX 手册证实。安装交底：确认基站是否属热源附近、门前通道与柜内散热；位置不动，只确认。门上 0.40×0.12m 底部留口对准基站正面（机器人 95mm 高、364mm 宽），门下留口兼通风；东端合页避开水槽，门板在基站正面以南不撞机身；正上方活动层板、不做抽屉，留换尘袋/清滤网空间。" }
+    # 2026-12-15 业主裁定（热水器迁生活阳台西墙）：原挂厨房西墙 w_kit_west 东脸 along=0.35 的挂位作废（现位紧贴燃气管道所在墙，间距太近）；本条迁至 balcony 段。
+    - { type: robot_dock_gbath, id: gbath.robot_dock, support: { kind: floor }, wall: w_kit_north, wall_side: south, rotation: 0, along: 1.0195, wall_clearance: 0.127, note: "2026-12-03 业主冻结布局：基站置于厨房北墙西北柜东端真实通深开口（kitchen.cabinet_run_north_west，cutout offset [+0.3595,+0.0835]、size [0.45,0.45]），面朝南、自南向北进站；along 1.0195、clearance 0.127，解算中心 (8.42,−0.7815)，旧沿位 0.28、中心 (7.6805,−0.685) 与西端缺口作废。柜口高 0.75m、底 0.08m（开口内踢脚中断，基站落地），门顶 0.84m（均 inferred，现场按基站/柜体实物复核）；门前 ≥0.45m 空旷，热水器已迁生活阳台西墙 w_balc_west 东脸（2026-12-15 业主裁定），不挡地面进路。自动上下水已定：进水自水槽下冷水角阀三通、沿北墙踢脚线至基站，基站端独立角阀；排水泵排接水槽三通、共用去立管主管，不得直插洗碗机排水管（两路泵排同时排水会串水反水）；穿西墙接阳台洗衣机供水为备选、不画线。插座 sock_gbath_robot 为西墙 w_kit_west 东脸低位墙插（along=0.90,h=0.35），沿墙/柜侧保护管引至基站，柜商须留可拆检修通道。云鲸 JX 超薄上下水版 YJCC034（京东 SKU 100237988935；基站 YJCB034S，410×433×280mm / 8.71kg / 进水压力 0.08–0.8MPa）；官方摆放口径前方≥0.45m，柜内安装无手册章节，须官方预约勘测（400-080-0630）终核。自动上下水装置属主机类保修 2 年；已安装通水后不予无理由退货，位置定死前别通水。排水泵排口径依据团体标准与安装师傅自检项，非 JX 手册证实。安装交底：确认基站是否属热源附近、门前通道与柜内散热；位置不动，只确认。门上 0.40×0.12m 底部留口对准基站正面（机器人 95mm 高、364mm 宽），门下留口兼通风；东端合页避开水槽，门板在基站正面以南不撞机身；正上方活动层板、不做抽屉，留换尘袋/清滤网空间。" }
     - { type: ceiling_light, count: 5 }  # 2026-12-07 业主裁定全屋筒灯评审：厨房 2 块 300×600 扣板灯（light_kitchen_panel_1..2）+ 上飘窗底 3 盏明装可调角射灯（light_kitchen_soffit_1..3）；预算数量由列表 derive
     # 2026-12-03 冻结：净水器保留世界位 (10.1905,−0.865)，改锚东北柜 offset {x:+0.07,z:0}；东缘 10.272 距泵预留西缘 10.45 约 178mm，避开水槽/机器人/桥/洗碗机。
     # 台面独立净水龙头随 RO 机身家具锚；sock_kitchen_purifier 为东北柜西侧板固定插座，原装插头直插，不经排插/延长线。RO 给排水路线与 SKU 仍待后续核验。
@@ -813,6 +813,8 @@ furnishings:
     # 电热架插座 sock_gbath_towel 已删除，dedicated_bath_heater_gbath 回路改终浴霸。
     - { type: towel_set, id: gbath.towel_set, support: { kind: wall, bottom: 0.825 }, wall: w_gbath_west, wall_side: east, rotation: 90, along: 1.5925, wall_clearance: 0.04 }
   balcony:
+    # 2026-12-15 业主裁定（热水器迁生活阳台西墙）：热水器本体自 kitchen 段迁入，贴 w_balc_west 东脸 along 0.55；与洗烘塔 0.08m、与吊柜 0.01m（均不交）。
+    - { type: water_heater, id: balcony.water_heater, support: { kind: wall, bottom: 1.07 }, wall: w_balc_west, wall_side: east, along: 0.55, wall_clearance: 0.0, rotation: 90, width: 0.34, depth: 0.175, cabinetHeight: 0.54, note: "2026-12-15 业主裁定迁生活阳台西墙 w_balc_west 东脸 along 0.55（解算中心 (6.003,0.39)、AABB x[5.9155,6.0905] z[0.22,0.56]）；与洗烘塔 z[0.64,1.24] 净距 0.08m、与吊柜 z[0.570,1.230] 净距 0.01m；底 1.07 / 顶 1.61 不变。与墙后燃气管道安全间距、燃气管延长与排烟走向待燃气公司/厂家复核（见 plumbing.yaml 同名锚点 blocker）。旧 kitchen.water_heater @ w_kit_west 东脸 along 0.35 挂位与更早 w_kit_south 南墙东垛挂位均作废；旧 540×340 宽高写反已修正。" } # 顶 1.07+0.54=1.61m（远端 1.41m 为旧基线值）；旧 w_kit_south 南墙东垛挂位与 0.855m 高代理作废。
     # 洗烘叠放贴西墙（给水 faucet_balcony_washer / 墙排 drain_balcony_washer / 插座 sock_balcony_washer 均在 w_balc_west z=1.5）
     - { type: washer, id: balcony.washer, support: { kind: floor }, wall: w_balc_west, wall_side: east, rotation: 90, along: 1.10, wall_clearance: -0.01 }   # 10kg 滚筒贴西墙面朝东；2026-12-02 南移0.60m避阳台门90°扫掠与东向0.50m开门包络，机身/门包络均零命中；给水/墙排/插座同量南移，待SKU复核
     - { type: dryer, id: balcony.dryer, support: { kind: furniture, host: balcony.washer, surface: 0.88 }, anchor: { source: furniture, id: balcony.washer, offset: { x: 0, z: 0 } }, rotation: 90 }    # 热泵烘干机专用支架叠放洗衣机上（承重 ≥120kg，budget-pitfalls laundry_stack）
@@ -892,7 +894,7 @@ pending_verification:
   - "中央空调外机散热及检修空间需现场复核"
   - "全屋门洞实际位置与开启方向（电气/家具已按 resolver 中心距口径避让，重点 d_ent/d_gbath；d_mbath 已改单扇口袋门，需核轨道/门头/套板节点，量房终核）"
   - "主卧东墙窗洞 w_mb_win 是否真实存在（house.yaml/决策日志无记录，疑 CAD 残留；影响床头位，见 pending-site-data.md #25）。2026-10-12 业主删主卧两盏明装床头壁灯改小米床头灯插电后，本项影响范围缩小为床头柜/插座/窗帘盒，不再影响壁灯挂装"
-  - "燃气热水器最终位置与排烟/燃气路由（2026-12-03 冻结挂厨房西墙 w_kit_west 东脸、along=0.35、底1.07m；燃气/排烟/冷凝水/墙体承载力/物业审批仍待复核，见 pending-site-data.md #26）"
+  - "燃气热水器最终挂装条件与排烟/燃气路由（2026-12-15 业主裁定迁生活阳台西墙 w_balc_west 东脸、along=0.55、底1.07m；与燃气管道安全间距待燃气公司现场复核，燃气管延长（候选 2.55m）与排烟走向待燃气公司/厂家书面复核，冷凝水/墙体承载力/物业审批仍待复核，见 pending-site-data.md #26）"
   - "中央空调已于 DEC-2026-10-04-R1 成交 36,000，且业主已确认逐房映射及主卧 56T2 机位中心 x=3.70（成交时值）：客厅 71T2、餐厅 42T2、主卧 56T2、书房/儿童房/东南客房各 28T2；合计 25.3kW（2026-10-05 功能互换后房间功能名，机位与型号不变），20kW 外机连接率约 1.27。待厂家正式配置图确认成交 /P-SS 各机外廓、送回风与配电；/PX-TS 参数表只作参考，不能证明 /P-SS 机身尺寸；另待分房间冷负荷计算书、外机尺寸与平台散热核算、风口加长/复合风管报价、现场梁底和冷凝水深化。2026-11-23 业主裁定门头盒改通长假梁、主卧 56T2 机位中心西移至 (3.45,5.30)，现行机位以此为准。DEC-2026-09-07-055 的 10kW 客厅/21.4kW/7HP 方案为历史记录，不是现行方案。"
   - "南向大阳台区域地面是否与室内通铺/计入地面预算（status not_modeled，模型以幕墙+飘窗带处理）"
   - "飘窗上飘窗底标高/下吊高度按 survey/701_survey_corrected.yaml bay_windows；玻璃根部矮墙按自家原始结构图：卧室/书房/厨房 100×370mm、主卫 100×470mm，客厅暂留 150×150mm 估算；待现场复核后回填，重点验证儿童房衣柜是否降高"

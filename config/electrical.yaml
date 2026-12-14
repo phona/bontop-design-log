@@ -904,23 +904,23 @@
     reverses_if: "SKU 叠放总高 ≠ 1.70m 或顶/侧净空、通风、门铰换向不满足时，改高度（仍取叠放高 + 0.15m）；2026-12-12 起另受吊柜约束：高度须落在柜内底板之上，吊柜底标高或洗烘塔位置一变即复核"
     rationale: "同 sock_balcony_washer：默认方案（infer，2026-11-16 用户裁定）：h=1.85 = 叠放高约 1.70m + 0.15m；SKU 冻住后复核高度；2026-12-12：h=2.00 = 吊柜底 1.85 + 0.15，along 1.26 让出南墙室内面"
 - id: sock_balcony_waterheater
-  room: kitchen
-  wall: w_kit_west
+  room: balcony
+  wall: w_balc_west
   wall_side: east
-  along: 0.78
+  along: 0.20
   face_offset: 0.04
   type: socket
   height: 1.55
   count: 1
-  note: "燃气热水器插座；2026-12-05 随机身比例修正移到 w_kit_west 东脸 along=0.78（z=-0.535）、h=1.55，位于 340mm 宽机身南侧，水平净距约 0.26m，满足 CJJ 12-2013 §4.5.3 的 15cm 要求并不再位于机身正上方。旧 along=0.35/z=-0.965 与机顶 1.41m 口径作废。排烟与燃气路由仍需物业/燃气公司确认。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "燃气热水器插座；2026-12-15 业主裁定随热水器迁生活阳台西墙 w_balc_west 东脸 along=0.20（解算 z=0.04）、h=1.55、face_offset 0.04 不变，位于 340mm 宽机身北侧，与机身北缘水平净距 0.18m，满足 CJJ 12-2013 §4.5.3 的 15cm 要求；机身南缘距洗烘塔 z[0.64,1.24] 北缘 0.08m。旧 w_kit_west 东脸 along=0.78（z=-0.535）、h=1.55、机身南侧净距约 0.26m 口径作废；更早 along=0.35/z=-0.965 与机顶 1.41m 口径亦作废。排烟与燃气路由仍需物业/燃气公司确认。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 # DEC-2026-10-04-R2 外机（美的领航者Ⅳ MJV-200W-E01-LHIV 20kW）专用取电点位：四层数据缺口补齐的电气点位层。
   status: pending
   blocker:
     kind: pending_adjudication
     owner: ["物业", "燃气公司"]
-    trigger: "燃气公司/物业确认安装位与通气条件"
-    reverses_if: "若改电热或改安装位，则回路与路由重算"
+    trigger: "燃气公司/物业确认安装位与通气条件；排烟出口与燃气管延长方案确定后复核插座与烟管净距"
+    reverses_if: "若改电热或改安装位，则回路与路由重算；排烟/燃气管净距不满足时改沿位或高度"
     rationale: "厨房热水器插座安装位与通气/排烟条件待物业和燃气公司确认"
 - id: sock_vrf_outdoor_a2
   room: kitchen
@@ -931,7 +931,7 @@
   type: socket
   height: 1.60
   count: 1
-  note: "2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：本取电点仍暂挂 w_kit_west 厨房侧脸，沿位 0.95 自墙北端 z=-1.315 起算，对应 z=-0.365；旧沿位 0.4875/z=-0.8275 作废。h=1.60。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 west_platform/w_vrv_east 落位与 C32A+漏保/4.0mm²(φ20) proposed 口径作废。本点仍为厨房侧 provisional 取电位，平台侧最终出墙、专用插座或硬接线、防水可切断与开孔方式须按合同 LHIV 正式配电图和现场条件核定；若厂家最大电流、端子制式或安装方式不同，按正式图回改回路与本点。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：本取电点仍暂挂 w_kit_west 厨房侧脸，沿位 0.95 自墙北端 z=-1.315 起算，对应 z=-0.365；旧沿位 0.4875/z=-0.8275 作废。h=1.60。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 west_platform/w_vrv_east 落位与 C32A+漏保/4.0mm²(φ20) proposed 口径作废。本点仍为厨房侧 provisional 取电位，平台侧最终出墙、专用插座或硬接线、防水可切断与开孔方式须按合同 LHIV 正式配电图和现场条件核定；若厂家最大电流、端子制式或安装方式不同，按正式图回改回路与本点。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。2026-12-15：本点随热水器迁走后的厨房西墙面板群复核，标**待定，外机出墙点定了再排**。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_vendor_drawing

@@ -1824,7 +1824,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-020-05'],
-      derivation: '量已声明：厨房西墙 5 个物理孔（排烟/热水/阳台供水/回水/燃气），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
+      derivation: '量已声明：生活阳台南墙 w_balc_south 东段 2 个物理孔（热水共段 φ40 @h0.18、回水 φ32 @h0.35；2026-12-15 热水器迁生活阳台西墙后排烟/冷水/燃气均不穿墙），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
     },
     {
       id: 'unpriced-switch-panels',

@@ -627,16 +627,15 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    # 2026-12-14 合并客厅半去客厅化/玄关改造：删西墙高位插座 sock_living_tv_high 及其供电路由
-    # strong-power-living-tv-high，该路由唯一占用的穿墙孔随之退出（声明数不变、孔位 76→75）；
-    # 新增的 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch /
-    # strong-light-entry-sensor 四条支线均不穿墙。派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 75 个不同孔位**"
+    # 2026-12-15 热水器迁生活阳台西墙：删 w_kit_west 6 条声明、新增 w_kit_balc_door 2 条，
+    # 声明 144→140；孔位 75→74（w_kit_west@-0.965/-0.985 两孔退出，w_kit_balc_door 两孔新增，w_balc_south@7.200 键浮点舍入）。
+    # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
+    value: "@docs/mep-construction-guidance.md:合计 **140 条声明、落在 74 个不同孔位**"
     unit: 条
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*144 条声明、落在 75 个不同孔位\*\*'
+        extract: '合计 \*\*140 条声明、落在 74 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -644,8 +643,8 @@ facts:
     kind: derived
     value: "@config/mep-hvac-coordination.yaml:alteration_penetrations.length"
     unit: 孔
-    as_of: 2026-12-05
-    note: '热水器专属实体拆改孔：排烟 1、水管 3、燃气 1；共享路由不重复计孔。'
+    as_of: 2026-12-15
+    note: '2026-12-15 迁阳台西墙后：排烟 0（候选线出北平台上方，最终出口待厂家/物业，未登记孔）、水管 2（热水共段 φ40、回水 φ32，均 w_balc_south；洗衣机给水改阳台内短支、冷水自门洞地面过线，均不登记拆改孔）、燃气 0（自开敞北沿进入）。'
 
   - id: fact.hvac_contract_cny
     kind: narrative

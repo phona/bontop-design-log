@@ -404,7 +404,7 @@ test('设备量：底盒/模数/断路器/穿墙孔', () => {
   assert.equal(takeoff.devices.breakers.withRcd, 23); // 2026-12-14：两条无漏保照明回路合并为 lighting_living_dining 并补漏保，mcbOnly 2→0，withRcd 20→23
   assert.equal(takeoff.devices.breakers.mcbOnly, 0); // 2026-12-14：原 C16A 无漏保的两条照明回路合并后带漏保，mcbOnly 2→0
   assert.ok(takeoff.devices.penetrations > 0);
-  assert.equal(takeoff.devices.alterationPenetrations, 5);
+  assert.equal(takeoff.devices.alterationPenetrations, 2); // 2026-12-15 热水器迁生活阳台西墙后 5→2（热水/回水，均 w_balc_south）
 });
 
 test('给排水分桶只认显式声明，缺声明进 unresolved', () => {

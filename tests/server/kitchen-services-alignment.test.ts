@@ -32,26 +32,26 @@ function pointPlan(id: string): { x: number; z: number; y?: number } {
   return { x: placement.x, z: placement.z, y: point.height };
 }
 
-test('热水器冻结在厨房西墙东脸，机身尺寸与插座净高一致', () => {
-  const heater = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.water_heater');
+test('热水器迁生活阳台西墙东脸（2026-12-15 业主裁定），机身尺寸与插座净距一致', () => {
+  const heater = Object.values(house.furnishings).flat().find((item) => item.id === 'balcony.water_heater');
   assert.ok(heater);
   const resolved = resolveFurniturePlacement(heater, wallSegments);
   assert.equal(resolved.diagnostic, undefined);
   assert.ok(resolved.placement);
-  assert.equal(heater.wall, 'w_kit_west');
+  assert.equal(heater.wall, 'w_balc_west');
   assert.equal(heater.wall_side, 'east');
-  assert.equal(heater.along, 0.35);
+  assert.equal(heater.along, 0.55);
   assert.equal(heater.rotation, 90);
   assert.equal(heater.width, 0.34);
   assert.equal(heater.depth, 0.175);
   assert.equal(heater.cabinetHeight, 0.54);
-  assert.ok(Math.abs(resolved.placement.x - 7.588) < 1e-9, '机身中心 = 墙中线 7.4005 + 半墙厚 0.10 + 半件厚 0.0875');
-  assert.ok(Math.abs(resolved.placement.z + 0.965) < 1e-9, '沿墙 0.35 = z -1.315 + 0.35');
+  assert.ok(Math.abs(resolved.placement.x - 6.003) < 1e-9, '机身中心 = 墙中线 5.8005 + 半墙厚 0.115 + 半件厚 0.0875');
+  assert.ok(Math.abs(resolved.placement.z - 0.39) < 1e-9, '沿墙 0.55 = z -0.16 + 0.55');
 
-  // 插座移到机身南侧 along=0.78（z=-0.535），与 340mm 宽机身边缘保持约 260mm 水平净距。
+  // 插座在机身北侧 along=0.20（z=0.04），与 340mm 宽机身北缘（z[0.22,0.56]）保持 0.18m 水平净距。
   const socket = pointPlan('sock_balcony_waterheater');
-  assert.ok(Math.abs(socket.z + 0.535) < 1e-9, '插座应在机身南侧');
-  assert.ok(socket.z - (resolved.placement.z + heater.width / 2) >= 0.15, '插座与机身水平净距须 ≥15cm');
+  assert.ok(Math.abs(socket.z - 0.04) < 1e-9, '插座应在机身北侧');
+  assert.ok((resolved.placement.z - heater.width / 2) - socket.z >= 0.15, '插座与机身水平净距须 ≥15cm');
 });
 
 test('热水器与机器人强电都有真实路由端点绑定', () => {
@@ -174,9 +174,9 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   assert.match(reason, /双卫同时开水流明显变小/);
 
   const heaterSocket = rawElectrical.find((candidate) => candidate.id === 'sock_balcony_waterheater')!;
-  assert.equal(heaterSocket.wall, 'w_kit_west');
+  assert.equal(heaterSocket.wall, 'w_balc_west');
   assert.equal(heaterSocket.wall_side, 'east');
-  assert.equal(heaterSocket.along, 0.78);
+  assert.equal(heaterSocket.along, 0.20);
   assert.equal(heaterSocket.height, 1.55);
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;

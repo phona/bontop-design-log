@@ -153,7 +153,7 @@ pipe_route_segments:
   # —— 已画的末端支路（physical）——
   water-master-bath:                [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
   water-guest-bath:                 [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
-  water-balcony:                    [{from_index: 0, to_index: 5, water_temp: mixed, water_dn: 20}]  # 2026-12-03 热水器迁西墙：西行穿 w_kit_west→阳台侧南行→西行到洗衣机→竖直到 h0.80，折线6点（0–5）
+  water-balcony:                    [{from_index: 0, to_index: 4, water_temp: mixed, water_dn: 20}]  # 2026-12-15 热水器迁阳台西墙：自热水器 (6.003,0.39) 沿 x=6.003 南行→西行到洗衣机→竖直到 h0.80，折线5点（0–4）；阳台内短支不穿墙
   water-balcony-basin:              [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 20}]  # 2026-12-05 迭代 balcony-basin：西行穿 w_kit_west→阳台侧 x=7.20 南行→西行南折到龙头→竖直到 h1.05，折线7点（0–6）；只画冷水单管，热水支管自同轴热水干管三通接入、未画线不进量
   water-kitchen-requirement:        [{from_index: 0, to_index: 3, water_temp: mixed, water_dn: 20}]
   water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 20}]
@@ -171,7 +171,7 @@ pipe_route_segments:
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
   water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）
-  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 热水器迁西墙：北行至 z=-0.965→西行到家具锚，折线4点（0–3）
+  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 4, water_temp: cold, water_dn: 25}]  # 2026-12-15 热水器迁阳台西墙：北行至 z=0.30→西行经 w_kit_balc_door 门洞过线至 x=6.003→北行至 z=0.39，折线5点（0–4），垫层 0.18m
   water-hot-water-mbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
   water-hot-water-gbath-requirement:  [{from_index: 0, to_index: 4, water_temp: hot, water_dn: 25}]  # 2026-12-03 台盆移东墙：东行→南行→西行→竖直，折线5点（0–4）
   water-water-heater-recirc-requirement: [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]  # 2026-12-03 回水起点段：淋浴北行至 z=1.15，折线3点（0–2）

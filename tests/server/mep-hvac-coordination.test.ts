@@ -114,9 +114,9 @@ test('MEP semantic validation rejects dangling, duplicate, invalid dimensions, a
   assert.throws(() => validateMepCoordination(confirmedPlumbing, sourceIds()), /must remain construction_status: pending/);
 });
 
-test('热水器拆改孔登记：5 孔唯一、pending 必带 blocker、引用路线/孔径受校验', () => {
-  assert.equal(config.alteration_penetrations.length, 5);
-  assert.equal(new Set(config.alteration_penetrations.map((hole) => hole.id)).size, 5);
+test('热水器拆改孔登记：2 孔唯一、pending 必带 blocker、引用路线/孔径受校验', () => {
+  assert.equal(config.alteration_penetrations.length, 2);
+  assert.equal(new Set(config.alteration_penetrations.map((hole) => hole.id)).size, 2);
   const first = config.alteration_penetrations[0];
   assert.throws(() => MepCoordinationSchema.parse({
     ...config,
