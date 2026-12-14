@@ -101,7 +101,7 @@ quotes:
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 23 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -241,7 +241,7 @@ quotes:
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 23 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -381,7 +381,7 @@ quotes:
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 23 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -521,7 +521,7 @@ quotes:
       breaker_rcd:
         per_unit: 57.24
         unit: 元/个
-        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 23 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个
@@ -661,7 +661,7 @@ quotes:
       breaker_rcd:
         per_unit: 182.57
         unit: 元/个
-        scope_note: 【施耐德】NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 21 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
+        scope_note: 【施耐德】NXBLE-32 C32 30mA 6kA｜1P+N C32 30mA 6kA｜页面 ¥57.24/1个｜public_reference｜https://www.eppe.cn/｜本项目 23 个回路带漏保；页面为 C32 档，C16/C20 档单价须向门店核（通常略低）
       spd:
         per_unit: 120
         unit: 元/个

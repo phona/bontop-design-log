@@ -1185,7 +1185,7 @@ work_packages:
         - {id: COST-040-17, name: "浴霸排风管与外墙防火止回阀", description: "两卫浴霸排风管出外墙、φ100防火止回阀与套管、外立面开孔（需物业核定）；验收项check_hvac_exhaust_outlet目前只挂在PKG-030，施工与材料由本项承接", quantity_basis: "2套，数量由 declared_devices 声明（依据 config/acceptance.yaml check_hvac_exhaust_outlet）", planned_cny: null, status: quantity_pending}
         - {id: COST-040-18, name: "辅材与耗材包干", description: "接线端子、管卡、胀塞、PVC胶水、绝缘胶带、生料带、黄腊管、穿线钢丝；须明确水电师傅含还是业主另购，禁止与各主材项重复计取", quantity_basis: "包干；若水电师傅口径为辅材另计，须在报价单逐项列并同类项合并", planned_cny: null, status: duplication_check_required}
         - {id: COST-040-19, name: "二级浪涌保护器", description: "强电箱内二级SPD；23路加2P进线开关加浪涌对390mm箱体需双排，SPD与换箱决策联动。2026-10-12 分层复核：¥120/只 对正泰口径偏上但在合理上限（NXU-Ⅱ 20kA/275V 2P 京东比价最低 ¥78.68、NXU-ⅡG-40kA 到手 ¥74.91 → ¥75–120），对施耐德口径严重偏低（R9L01050 划线 ¥508.53/到手 ¥346 → ¥346–509），须分层写。另：该行未含 SPD 前级过电流保护器（GB 18802.1/GB 50057 要求），若单设 2P 32A 则 +1 只/+2 模数；正泰 NXU-Ⅱ 2P = 18mm = 1 模数，已验证 mep-takeoff.yaml 的 spd_modules: 1 假设成立", quantity_basis: "1只；若开发商原有箱体已带SPD则本项核减，须拍照存证", planned_cny: null, status: "site_measurement_pending"}
-        - {id: COST-040-20, name: 家用断路器与漏电保护器（22 回路）, description: "此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 22 条回路实算：2 路照明 1P C16 + 20 路 1P+N 漏保（C16×6/C20×11/C40×1，C40 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——32 模数只在前者成立，拼配则 2+21×2+2+1 = 47 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机按合同 LHIV 现行 proposed 口径 C40A+3×10mm²；2026-12-09 业主裁定入户花园用电点位全删，ordinary_power_garden 回路删除，23→22 路（C16A+漏保 1 只随之去掉）；若厂家正式配电图、铭牌最大电流或端子制式不同，按正式图升级并回改模型", quantity_basis: "22 只回路断路器；2P 进线与 SPD 前级另计", quantity_declared: {source: "shared/mep-takeoff.ts 实算（devices.breakers.total = 回路总数，含 RCD 与 MCB-only）；2026-11-30 测试架构迁移建 c.mep_breakers_parity 登记侧。数量_basis 散文里的 22 只为回路断路器数；2P 进线与 SPD 前级另计，不是回路断路器数，两者不得混算", breakers_total: 23}, planned_cny: null, status: quantity_pending}
+        - {id: COST-040-20, name: 家用断路器与漏电保护器（23 回路）, description: "此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 23 条回路实算：23 路 1P+N 漏保（C16×9/C20×13/C40×1，C40 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——32 模数只在前者成立，拼配则 23×2+2+1 = 49 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机按合同 LHIV 现行 proposed 口径 C40A+3×10mm²；2026-12-09 业主裁定入户花园用电点位全删，ordinary_power_garden 回路删除，23→22 路（C16A+漏保 1 只随之去掉）；2026-12-14 业主裁定照明按湿区/卧室拆并为 3 路、新增客房普通插座 ordinary_power_guest 一路（22→23），三路照明全部带漏保、微蒸烤断路器改 C20A+漏保；若厂家正式配电图、铭牌最大电流或端子制式不同，按正式图升级并回改模型", quantity_basis: "23 只回路断路器；2P 进线与 SPD 前级另计", quantity_declared: {source: "shared/mep-takeoff.ts 实算（devices.breakers.total = 回路总数，含 RCD 与 MCB-only）；2026-11-30 测试架构迁移建 c.mep_breakers_parity 登记侧。数量_basis 散文里的 23 只为回路断路器数；2P 进线与 SPD 前级另计，不是回路断路器数，两者不得混算", breakers_total: 23}, planned_cny: null, status: quantity_pending}
     duration_workdays: {min: 7, max: 12}
     dependencies: [PKG-020]
     readiness: blocked
@@ -1246,6 +1246,63 @@ work_packages:
           actor: {name: null, org: null}
           confirmed_at: null
           escalation: "提前量过半未确认 → 升级到业主并顺延预测窗口"
+      - id: SCH-040-04
+        severity: critical
+        checkpoint: before_order
+        item: 强电箱位数与 1P+N 一体式漏保（含 SPD 前级）
+        method: |
+          业主+电工；箱体与断路器下单前（现场开箱数十位/量排数后）：按 config/electrical-topology.yaml 23 回路实算的断路器分布
+          （C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1，全部 1P+N 带漏保）核对位数账：机器口径
+          modules = 回路数 + main_switch_poles(2) + spd_modules(1)，再按 spare_ratio 0.2 向上取整 = (23+2+1)×1.2 → 32 模数
+          （口径见 config/mep-takeoff.yaml）；COST-040-19 已声明该行未含 SPD 前级过电流保护器，若单设 2P 32A 另计 +1 只/+2 模数，
+          含前级为 ≥34 位。同时核对 419×319×210 洞口能否容纳双排、断路器是否全部为 1P+N 一体式 18mm。
+        pass_condition: 双排 ≥34 位（含 SPD 前级 +2；不含前级的机器口径为 32 模数）；断路器全部 1P+N 一体式 18mm；箱体洞口可容纳双排；实际位数与排数书面回填
+        evidence_required: [circuit_schedule, dimensioned_photos, signed_interface_sheet]
+      - id: SCH-040-05
+        severity: major
+        checkpoint: before_order
+        item: 微蒸烤 20A 断路器（插座 16A 不变）
+        method: |
+          电工+业主；断路器下单前：核对 dedicated_kitchen_oven 为 C20A+漏保 / 2.5mm²(φ16)，sock_kitchen_oven 仍为 16A 直插插座，
+          配电箱回路标签与该口径逐字一致（2026-12-14 业主裁定断路器 16A→20A，插座与线径不变）。
+        pass_condition: dedicated_kitchen_oven 标注 C20A+漏保 / 2.5mm²；sock_kitchen_oven 仍 16A；箱标签、交底单与 config/electrical-topology.yaml 三者一致
+        evidence_required: [circuit_schedule, marked_site_photos]
+      - id: SCH-040-06
+        severity: critical
+        checkpoint: before_start
+        item: 进线容量校核（交底附件）
+        method: |
+          业主+电工（必要时加物业/供电方）；水电交底前：记录电表容量、进线开关规格，按 23 回路取住宅常用需用系数与最大同时负荷，
+          判断单相进线截面是否足够（GB 55038 7.4.3-3 只规定进线 ≥10mm²，未规定需用系数）。只产出交底附件，不新增实体。
+        pass_condition: 交底单附电表容量、进线开关规格、需用系数与最大同时负荷的校核页；校核结论与进线截面处置（保持/加大/改三相）书面记录
+        evidence_required: [circuit_schedule, briefing_sheet, verification_report]
+      - id: SCH-040-07
+        severity: critical
+        checkpoint: before_covering
+        item: 走地时水电上下顺序
+        method: |
+          工长+水电师傅；封槽前：实测地面找平与垫层厚度，核查强弱电垫层过桥（y=0.065）能否埋住，并写明水/电同层时的上下顺序——
+          电在上，或强电加套管/错层；结论写入水电交底单（对应 docs/design-iterations/wiring-floor-20261205 的 OI-WF-06）。
+        pass_condition: 水电交底单写明地面构造实测厚度、电在上或套管/错层的具体做法；过桥段埋深满足实测垫层厚度
+        evidence_required: [signed_interface_sheet, concealed_work_photos]
+      - id: SCH-040-08
+        severity: major
+        checkpoint: completion
+        item: 强电箱挂画操作面
+        method: |
+          业主+工长；面板与遮挡画安装前：核对 panel_strong_entry_left 前的遮挡物可整体移开、箱前留出操作面，
+          不影响箱门开启与断路器操作（panel_strong_entry_left 的 note 记有业主以挂画遮挡箱体的意图）。
+        pass_condition: 遮挡物可整体移开；箱门可全开、断路器可正常操作与检修
+        evidence_required: [dimensioned_photos, completion_photos]
+      - id: SCH-040-09
+        severity: major
+        checkpoint: before_start
+        item: 待定参数分档闭合核对
+        method: |
+          业主；水电交底前：核对 config/electrical-topology.yaml 的 pending_parameters 已按「交底前必须闭合 / 施工中后置」分档，
+          且「交底前必须闭合」档每条都有结论或书面顺延记录（owner 与窗口已写在各条前缀内）。
+        pass_condition: 交底前必须闭合档全部有结论或书面顺延；施工中后置档已登记解锁条件；分档核对记录归档
+        evidence_required: [open_issue_register, owner_approval]
   - id: PKG-050
     sequence: 50
     name: 防水及闭水
@@ -1457,7 +1514,7 @@ work_packages:
       components:
         - {id: COST-080-01, name: 墙顶面修补和基层处理, description: 处理裂缝、孔洞、松散层和新旧墙交界，特殊问题须单列, quantity_basis: 待交房查验和现场测量, planned_cny: null, status: site_measurement_pending}
         - {id: COST-080-02, name: 找平和批刮腻子, description: 写明材料品牌、施工遍数、厚度以及阴阳角处理, quantity_basis: 按实际施工面积报价, planned_cny: null, status: quote_pending}
-        - {id: COST-080-03, name: 打磨底漆和面漆, description: 写明漆品牌系列、色号、底漆与面漆遍数以及人工, quantity_basis: 按实际施工面积报价, quantity_declared: {source: "shared/paint-scope.ts 实算（经 server/paint-cost-comparison.ts computePaintScopeForLayout 装载，与 server/budget-calculator.ts:324 同一调用）；2026-11-30 测试架构迁移建 c.paint_area_parity 登记侧。普通漆计价面积 = 净墙 + 顶面 + 普通漆窗台（防霉漆窗台单列、不进本行）；2026-12-02 主卫南墙北移 600mm（主卧得 0.60m 墙带、主卫失 0.60m 墙带，净墙面积 +2.319㎡），普通漆面积 299.281→301.6㎡；2026-12-03 相邻飘窗统一收口后普通漆面积 301.805→300.144㎡；2026-12-03 客卫台盆移东墙并调整东墙饰面带后普通漆面积 300.144→299.717㎡；2026-12-03 客卫淋浴缩小、东墙漆带北移后普通漆面积 299.717→301.092㎡；2026-12-03 本轮飘窗改动回退后普通漆面积 301.467→304.001㎡，防霉漆窗台 2.859→3.582㎡；2026-12-03 业主重新授权主卧 SW 飘窗窄修复（西/南两件 front_path 前缘收直角，外 R535 圆角与主卫不动），普通漆面积 304.001→301.612㎡、普通漆窗台 36.501→34.112㎡；2026-12-03 业主裁定补齐主卧西墙北段上飘窗（w_west_lower）后普通漆面积 301.612→305.028㎡、普通漆窗台 34.112→37.528㎡；2026-12-04 业主裁定主卧假梁加宽到与走廊同深 1.4575m（z[4.0525,4.5525]→[4.0525,5.510]），石膏板覆盖原计漆顶面 0.382㎡，普通漆面积 305.028→304.646㎡、毛面积 329.579→329.197㎡、净面积 308.61→308.228㎡、普通漆窗台 37.528→37.146㎡；2026-12-07 业主批准门洞按完成状态扣洞：净墙 149.284→152.683㎡、普通漆面积 302.243→305.642㎡、净面积 305.825→309.224㎡、门洞占位 20.973→17.573㎡、毛面积 326.794→326.794㎡、顶面 116.479→116.479㎡、普通漆窗台 36.48→36.48㎡、防霉漆窗台 3.582→3.582㎡；2026-12-07 全屋筒灯评审叠加后实算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 -0.381㎡）：普通漆面积 305.642→305.261㎡、毛面积 326.794→326.413㎡、净面积 309.224→308.843㎡、普通漆窗台 36.48→36.099㎡，其余字段不变；本轮只同步 parity 登记，不改漆量算法；2026-12-09 合入客卫淋浴区定稿分支：客卫浴室柜加宽、镜柜通铺与东墙饰面带重排，净墙 152.683→151.758、普通漆 305.261→304.336、毛面积 →325.488、净面积 →307.918（客卫分支自身增量 −0.925 与对面最新值叠加后实算一致）；2026-12-14 业主裁定卧室/书房门扇高 2.2m、卫生间 2.1m（主卫只声明门扇高、门宽待门厂）。门洞按完成状态重算只影响墙面：门洞占位 17.573→18.459㎡、净墙 151.758→150.872㎡、普通漆 310.758→309.872㎡。净面积 308.336→314.417㎡ = 门洞 −0.886㎡ + 存量漂移 +6.967㎡；毛面积 325.906→332.873㎡ 全部为存量漂移 +6.967㎡，门洞对毛面积 Δ=0（shared/paint-scope.ts:373-374：gross=grossWall+ceiling+ordinary_sill+antiMold、net=netWall+ceiling+ordinary_sill+antiMold，门洞只改 netWall/doorGap、不改 grossWall）。存量漂移为 2026-12-12 两卫通铺后未同步的顶面 116.479→121.378（+4.899）、普通漆窗台 36.517→37.622（+1.105）、防霉漆 3.582→4.545（+0.963），本片按主验收人 2026-12-14 授权回填", paint_ordinary_area_sqm: 309.872, paint_gross_area_sqm: 332.873, paint_net_area_sqm: 314.417, paint_net_wall_sqm: 150.872, paint_ceiling_area_sqm: 121.378, paint_ordinary_sill_sqm: 37.622, paint_anti_mold_sqm: 4.545, paint_door_gap_sqm: 18.459}, planned_cny: null, status: quote_pending}
+        - {id: COST-080-03, name: 打磨底漆和面漆, description: 写明漆品牌系列、色号、底漆与面漆遍数以及人工, quantity_basis: 按实际施工面积报价, quantity_declared: {source: "shared/paint-scope.ts 实算（经 server/paint-cost-comparison.ts computePaintScopeForLayout 装载，与 server/budget-calculator.ts:324 同一调用）；2026-11-30 测试架构迁移建 c.paint_area_parity 登记侧。普通漆计价面积 = 净墙 + 顶面 + 普通漆窗台（防霉漆窗台单列、不进本行）；2026-12-02 主卫南墙北移 600mm（主卧得 0.60m 墙带、主卫失 0.60m 墙带，净墙面积 +2.319㎡），普通漆面积 299.281→301.6㎡；2026-12-03 相邻飘窗统一收口后普通漆面积 301.805→300.144㎡；2026-12-03 客卫台盆移东墙并调整东墙饰面带后普通漆面积 300.144→299.717㎡；2026-12-03 客卫淋浴缩小、东墙漆带北移后普通漆面积 299.717→301.092㎡；2026-12-03 本轮飘窗改动回退后普通漆面积 301.467→304.001㎡，防霉漆窗台 2.859→3.582㎡；2026-12-03 业主重新授权主卧 SW 飘窗窄修复（西/南两件 front_path 前缘收直角，外 R535 圆角与主卫不动），普通漆面积 304.001→301.612㎡、普通漆窗台 36.501→34.112㎡；2026-12-03 业主裁定补齐主卧西墙北段上飘窗（w_west_lower）后普通漆面积 301.612→305.028㎡、普通漆窗台 34.112→37.528㎡；2026-12-04 业主裁定主卧假梁加宽到与走廊同深 1.4575m（z[4.0525,4.5525]→[4.0525,5.510]），石膏板覆盖原计漆顶面 0.382㎡，普通漆面积 305.028→304.646㎡、毛面积 329.579→329.197㎡、净面积 308.61→308.228㎡、普通漆窗台 37.528→37.146㎡；2026-12-07 业主批准门洞按完成状态扣洞：净墙 149.284→152.683㎡、普通漆面积 302.243→305.642㎡、净面积 305.825→309.224㎡、门洞占位 20.973→17.573㎡、毛面积 326.794→326.794㎡、顶面 116.479→116.479㎡、普通漆窗台 36.48→36.48㎡、防霉漆窗台 3.582→3.582㎡；2026-12-07 全屋筒灯评审叠加后实算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 -0.381㎡）：普通漆面积 305.642→305.261㎡、毛面积 326.794→326.413㎡、净面积 309.224→308.843㎡、普通漆窗台 36.48→36.099㎡，其余字段不变；本轮只同步 parity 登记，不改漆量算法；2026-12-09 合入客卫淋浴区定稿分支：客卫浴室柜加宽、镜柜通铺与东墙饰面带重排，净墙 152.683→151.758、普通漆 305.261→304.336、毛面积 →325.488、净面积 →307.918（客卫分支自身增量 −0.925 与对面最新值叠加后实算一致）；2026-12-14 业主裁定卧室/书房门扇高 2.2m、卫生间 2.1m（主卫只声明门扇高、门宽待门厂）。门洞按完成状态重算只影响墙面：门洞占位 17.573→18.459㎡、净墙 151.758→150.872㎡、普通漆 310.758→309.872㎡。净面积 308.336→314.417㎡ = 门洞 −0.886㎡ + 存量漂移 +6.967㎡；毛面积 325.906→332.873㎡ 全部为存量漂移 +6.967㎡，门洞对毛面积 Δ=0（shared/paint-scope.ts:373-374：gross=grossWall+ceiling+ordinary_sill+antiMold、net=netWall+ceiling+ordinary_sill+antiMold，门洞只改 netWall/doorGap、不改 grossWall）。存量漂移为 2026-12-12 两卫通铺后未同步的顶面 116.479→121.378（+4.899）、普通漆窗台 36.517→37.622（+1.105）、防霉漆 3.582→4.545（+0.963），2026-12-14 落盘时按实算回填", paint_ordinary_area_sqm: 309.872, paint_gross_area_sqm: 332.873, paint_net_area_sqm: 314.417, paint_net_wall_sqm: 150.872, paint_ceiling_area_sqm: 121.378, paint_ordinary_sill_sqm: 37.622, paint_anti_mold_sqm: 4.545, paint_door_gap_sqm: 18.459}, planned_cny: null, status: quote_pending}
         - {id: COST-080-04, name: 颜色样板和成品保护, description: 大面积涂刷前制作样板，施工时保护门窗、柜体和地面, quantity_basis: 按合同范围, planned_cny: null, status: contract_scope_pending}
     duration_workdays: {min: 12, max: 18}
     dependencies: [PKG-060, PKG-070]

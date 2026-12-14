@@ -118,7 +118,7 @@ test('带 sill 的成品门：门框底齐 sill，上框 = sill + 门扇高 + �
   near(top.position.y, 0.15 + 2.0 + 0.05 / 2, '上框中心 y');
 });
 
-test('真实配置 5 扇成品门：框深随宿主墙、套线 60×20mm，侧框内侧面不撞墙切口面', () => {
+test('真实配置 6 樘成品门（主卫只声明门扇高）：框深随宿主墙、套线 60×20mm，侧框内侧面不撞墙切口面', () => {
   const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
   const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},

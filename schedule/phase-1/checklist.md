@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"e9e2b5879915047a6db0d681a5f02d295e365742ef50e5e4727d8f4fa3f59736","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"c51481265a13c37added4cf37f9b73bab3d89738b8f171f6db4b7101350eaf30","config/electrical.yaml":"67d54d4dc028bf72e8d96032a0147e6a0c7fa80a2bedce9fd54d5c53cb3fb5fc","config/house.yaml":"9189bf37999a1b406af227f5de14af25f7e00951fba689d097ca5c6a3dbdd406","config/hvac.yaml":"93a0d9234481bbe2bcbc95f2e514212d25cb00e3e636f8ced51f7894114b6323","config/layout/model-geometry.yaml":"267be7290958af36fe8ab97a54e5908af86c4c5b59db5211f82075b8071d8a10","config/mep-hvac-coordination.yaml":"e3129686bebfe305005c660e3cb7ec734533134c3f81779ffbd5de95787e4235","config/model-package-links.yaml":"1d4cc2d7f7e520e3f357fb5b5480bf90af4bfa8b6500a575a8a7b9baee142fbe","config/model/envelope/ceiling.yaml":"437472905c4b37ee590340af868c92845a422a548fce7ef76a4f8febece10d68","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"6d02ab2bec2da53229d0c31aff58b3348708913be2d75e7a9d03f84892caa32d","config/plumbing.yaml":"5c84686e88a8aaf6f7911c4eb6fd783e213e1ae09154032d2f2c12d49b594a4b","schedule/phase-1/control.yaml":"3f75f25919493c8837190f59e47681e1e9eec14297bc2874c8d2ac484080ec70","schedule/phase-scope.yaml":"8fa99b70d128337713fc0f6d4a986ec411e3783b93aae6fd6e17c911f74ebb96","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"e9e2b5879915047a6db0d681a5f02d295e365742ef50e5e4727d8f4fa3f59736","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"96abb69f118f27477800e918ffde8236deae7560acb320f5a1b7df6d61a49003","config/electrical.yaml":"67d54d4dc028bf72e8d96032a0147e6a0c7fa80a2bedce9fd54d5c53cb3fb5fc","config/house.yaml":"9189bf37999a1b406af227f5de14af25f7e00951fba689d097ca5c6a3dbdd406","config/hvac.yaml":"93a0d9234481bbe2bcbc95f2e514212d25cb00e3e636f8ced51f7894114b6323","config/layout/model-geometry.yaml":"267be7290958af36fe8ab97a54e5908af86c4c5b59db5211f82075b8071d8a10","config/mep-hvac-coordination.yaml":"e3129686bebfe305005c660e3cb7ec734533134c3f81779ffbd5de95787e4235","config/model-package-links.yaml":"1d4cc2d7f7e520e3f357fb5b5480bf90af4bfa8b6500a575a8a7b9baee142fbe","config/model/envelope/ceiling.yaml":"437472905c4b37ee590340af868c92845a422a548fce7ef76a4f8febece10d68","config/model/envelope/finish-defaults.yaml":"cfb08b4fefefc71aa1525c5172cc28596b855bc6b95eb576302512314a942b4d","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"6d02ab2bec2da53229d0c31aff58b3348708913be2d75e7a9d03f84892caa32d","config/plumbing.yaml":"5c84686e88a8aaf6f7911c4eb6fd783e213e1ae09154032d2f2c12d49b594a4b","schedule/phase-1/control.yaml":"b960372e1dbe5c5f8dcffadc6d3ab37278f7c1315d12d1d28d78ea94adea93cc","schedule/phase-scope.yaml":"8fa99b70d128337713fc0f6d4a986ec411e3783b93aae6fd6e17c911f74ebb96","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工、预算与验收统一审计清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:b0dbde2923692aa7be275a6cddef7850b7cd41e2c7dfb073c1570156c6d56008`（17 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:d685ef2051445b7c38f6a96d79ea4193f37cfb900b7f3411d2b48a5be492b611`（17 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 
@@ -30,7 +30,7 @@
 | 10 | [PKG-010｜施工现场保护与施工位置标记](#pkg-010) | not_started | blocked | 2 | pending |
 | 20 | [PKG-020｜拆改、墙体新建与清运](#pkg-020) | not_started | blocked | 5 | pending |
 | 30 | [PKG-030｜中央空调第一次安装](#pkg-030) | not_started | blocked | 14 | pending |
-| 40 | [PKG-040｜水电改造](#pkg-040) | not_started | blocked | 22 | pending |
+| 40 | [PKG-040｜水电改造](#pkg-040) | not_started | blocked | 28 | pending |
 | 50 | [PKG-050｜防水及闭水](#pkg-050) | not_started | blocked | 11 | pending |
 | 60 | [PKG-060｜泥瓦与铺贴](#pkg-060) | not_started | blocked | 8 | pending |
 | 65 | [PKG-065｜卫生间美缝（先行）](#pkg-065) | not_started | blocked | 5 | pending |
@@ -146,7 +146,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -199,7 +199,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -238,7 +238,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -402,7 +402,7 @@
 | [ ] | — | COST-040-17 | 浴霸排风管与外墙防火止回阀 | 两卫浴霸排风管出外墙、φ100防火止回阀与套管、外立面开孔（需物业核定）；验收项check_hvac_exhaust_outlet目前只挂在PKG-030，施工与材料由本项承接 | 2套，数量由 declared_devices 声明（依据 config/acceptance.yaml check_hvac_exhaust_outlet） | 待报价/待算量 | quantity_pending |
 | [ ] | — | COST-040-18 | 辅材与耗材包干 | 接线端子、管卡、胀塞、PVC胶水、绝缘胶带、生料带、黄腊管、穿线钢丝；须明确水电师傅含还是业主另购，禁止与各主材项重复计取 | 包干；若水电师傅口径为辅材另计，须在报价单逐项列并同类项合并 | 待报价/待算量 | duplication_check_required |
 | [ ] | — | COST-040-19 | 二级浪涌保护器 | 强电箱内二级SPD；23路加2P进线开关加浪涌对390mm箱体需双排，SPD与换箱决策联动。2026-10-12 分层复核：¥120/只 对正泰口径偏上但在合理上限（NXU-Ⅱ 20kA/275V 2P 京东比价最低 ¥78.68、NXU-ⅡG-40kA 到手 ¥74.91 → ¥75–120），对施耐德口径严重偏低（R9L01050 划线 ¥508.53/到手 ¥346 → ¥346–509），须分层写。另：该行未含 SPD 前级过电流保护器（GB 18802.1/GB 50057 要求），若单设 2P 32A 则 +1 只/+2 模数；正泰 NXU-Ⅱ 2P = 18mm = 1 模数，已验证 mep-takeoff.yaml 的 spd_modules: 1 假设成立 | 1只；若开发商原有箱体已带SPD则本项核减，须拍照存证 | 待报价/待算量 | site_measurement_pending |
-| [ ] | — | COST-040-20 | 家用断路器与漏电保护器（22 回路） | 此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 22 条回路实算：2 路照明 1P C16 + 20 路 1P+N 漏保（C16×6/C20×11/C40×1，C40 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——32 模数只在前者成立，拼配则 2+21×2+2+1 = 47 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机按合同 LHIV 现行 proposed 口径 C40A+3×10mm²；2026-12-09 业主裁定入户花园用电点位全删，ordinary_power_garden 回路删除，23→22 路（C16A+漏保 1 只随之去掉）；若厂家正式配电图、铭牌最大电流或端子制式不同，按正式图升级并回改模型 | 22 只回路断路器；2P 进线与 SPD 前级另计 | 待报价/待算量 | quantity_pending |
+| [ ] | — | COST-040-20 | 家用断路器与漏电保护器（23 回路） | 此前无成本行（COST-040-10 只覆盖箱体）。按 config/electrical-topology.yaml 23 条回路实算：23 路 1P+N 漏保（C16×9/C20×13/C40×1，C40 为中央空调外机 20kW proposed）+ 1×2P 63A 进线 + 1×SPD。正泰中档 ¥700–1,000（NXBLE-40 1P+N ¥29.42–47.13、NXB-63 1P C16 ¥8.5–18.9、NB3-63 2P 63A ¥34.9–46.61、NXU-Ⅱ SPD ¥74.91–78.68）；施耐德/ABB 上位 ¥1,800–3,000（iC65N 1P ¥21.91–38.99、Acti9 iDPNa Vigi+ 1P+N ¥74.27–129、R9L01050 SPD ¥346–508.53）；差 ¥1,100–2,000 须业主裁定档位。三条合同硬边界：① 必须写明「1P+N 一体式漏保（18mm）」而非「空开+漏保附件拼配」——32 模数只在前者成立，拼配则 23×2+2+1 = 49 位，双排也未必够；② 必须写清「含/不含空开」（config/mep-labor.yaml 已警告市面「元/米」报价多含配件/空开，与自购材料不可相加），最稳为混合——师傅供 1P 微断、漏保业主自购（差价最大、假货风险最高，要求逐只防伪码首次查询通过）；③ 甲方自购器件时乙方不得以配件费/空开费/总闸费/箱内器件费等任何名目重复计取。规格反转：进线 27.9kW 与 ≥10mm² 单相约 11kW 无法自洽，若三相进户则总开/SPD 极数/双排结论全部重算（pending-site-data #45）；空调外机按合同 LHIV 现行 proposed 口径 C40A+3×10mm²；2026-12-09 业主裁定入户花园用电点位全删，ordinary_power_garden 回路删除，23→22 路（C16A+漏保 1 只随之去掉）；2026-12-14 业主裁定照明按湿区/卧室拆并为 3 路、新增客房普通插座 ordinary_power_guest 一路（22→23），三路照明全部带漏保、微蒸烤断路器改 C20A+漏保；若厂家正式配电图、铭牌最大电流或端子制式不同，按正式图升级并回改模型 | 23 只回路断路器；2P 进线与 SPD 前级另计 | 待报价/待算量 | quantity_pending |
 
 - [ ] 每个费用项均有数量、单价、品牌型号或服务边界；“待报价/待算量”没有被当作0元。
 - [ ] 各项报价合计与父工作包合同额一致；重复费用和排除项已标明。
@@ -431,6 +431,12 @@
 | [ ] | SCH-040-01 | critical/before_covering/阻塞解除后 | 点位和回路与家具、家电及空调匹配 | 按空间逐点核对位置、用途、回路、线径、控制关系和设备功率资料 | 不存在无用途点位、缺失点位或与固定设施冲突的点位 | point_schedule、circuit_schedule、marked_site_photos | `deb5d9dfbcc6dd9d7241fed24cadb27d1827bc2bb1b1164d5ab93f06cebd0976` | pending |
 | [ ] | SCH-040-02 | critical/before_covering/阻塞解除后 | 隐蔽管线影像归档 | 每面墙和地面拍摄全景、局部及带尺寸定位照片 | 照片可定位每条管线且文件路径已登记 | concealed_work_photos | `c9fe40223890a92fb688b7daa558429e813b7e67ce7e3dc42570a17b32d0fe89` | pending |
 | [ ] | SCH-040-03 | critical/before_covering/阻塞解除后 | 水电与空调、橱柜接口冻结完成 | 核对 BLK-MEP-INTERFACE-FREEZE 与 BLK-CABINET-FREEZE-FOR-MEP 的解除证据：联合交底签认记录、橱柜深化图与点位表双向核对结论 | 两项阻断均有书面解除证据，微蒸烤预留点位、分层标高、穿墙孔位高度与冷凝水接点已落实到交底单 | signed_interface_sheet、cabinet_drawing_reference、briefing_sheet | `3a562dc5edde4963c038a51ea472b512c9098a3385b7813329cfbb1f5ad36c7a` | pending |
+| [ ] | SCH-040-04 | critical/before_order/阻塞解除后 | 强电箱位数与 1P+N 一体式漏保（含 SPD 前级） | 业主+电工；箱体与断路器下单前（现场开箱数十位/量排数后）：按 config/electrical-topology.yaml 23 回路实算的断路器分布<br>（C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1，全部 1P+N 带漏保）核对位数账：机器口径<br>modules = 回路数 + main_switch_poles(2) + spd_modules(1)，再按 spare_ratio 0.2 向上取整 = (23+2+1)×1.2 → 32 模数<br>（口径见 config/mep-takeoff.yaml）；COST-040-19 已声明该行未含 SPD 前级过电流保护器，若单设 2P 32A 另计 +1 只/+2 模数，<br>含前级为 ≥34 位。同时核对 419×319×210 洞口能否容纳双排、断路器是否全部为 1P+N 一体式 18mm。<br> | 双排 ≥34 位（含 SPD 前级 +2；不含前级的机器口径为 32 模数）；断路器全部 1P+N 一体式 18mm；箱体洞口可容纳双排；实际位数与排数书面回填 | circuit_schedule、dimensioned_photos、signed_interface_sheet | `70fcf63da168cfee760f2cb807e52c5b88b2129e18f8ec1baaf9be2474faee81` | pending |
+| [ ] | SCH-040-05 | major/before_order/阻塞解除后 | 微蒸烤 20A 断路器（插座 16A 不变） | 电工+业主；断路器下单前：核对 dedicated_kitchen_oven 为 C20A+漏保 / 2.5mm²(φ16)，sock_kitchen_oven 仍为 16A 直插插座，<br>配电箱回路标签与该口径逐字一致（2026-12-14 业主裁定断路器 16A→20A，插座与线径不变）。<br> | dedicated_kitchen_oven 标注 C20A+漏保 / 2.5mm²；sock_kitchen_oven 仍 16A；箱标签、交底单与 config/electrical-topology.yaml 三者一致 | circuit_schedule、marked_site_photos | `20cf35618c77e42361ecf8b6cb078db22b1a720b391d7a71481f58a73e4116ad` | pending |
+| [ ] | SCH-040-06 | critical/before_start/阻塞解除后 | 进线容量校核（交底附件） | 业主+电工（必要时加物业/供电方）；水电交底前：记录电表容量、进线开关规格，按 23 回路取住宅常用需用系数与最大同时负荷，<br>判断单相进线截面是否足够（GB 55038 7.4.3-3 只规定进线 ≥10mm²，未规定需用系数）。只产出交底附件，不新增实体。<br> | 交底单附电表容量、进线开关规格、需用系数与最大同时负荷的校核页；校核结论与进线截面处置（保持/加大/改三相）书面记录 | circuit_schedule、briefing_sheet、verification_report | `eb0849fa4b82a31a50d6e0b2c7323c1836076d976cff883f2d6b66cc722791ee` | pending |
+| [ ] | SCH-040-07 | critical/before_covering/阻塞解除后 | 走地时水电上下顺序 | 工长+水电师傅；封槽前：实测地面找平与垫层厚度，核查强弱电垫层过桥（y=0.065）能否埋住，并写明水/电同层时的上下顺序——<br>电在上，或强电加套管/错层；结论写入水电交底单（对应 docs/design-iterations/wiring-floor-20261205 的 OI-WF-06）。<br> | 水电交底单写明地面构造实测厚度、电在上或套管/错层的具体做法；过桥段埋深满足实测垫层厚度 | signed_interface_sheet、concealed_work_photos | `0f4b8051da6d0f4d903b108482c03de6c36c26b94344356bd0b3782f5641717a` | pending |
+| [ ] | SCH-040-08 | major/completion/阻塞解除后 | 强电箱挂画操作面 | 业主+工长；面板与遮挡画安装前：核对 panel_strong_entry_left 前的遮挡物可整体移开、箱前留出操作面，<br>不影响箱门开启与断路器操作（panel_strong_entry_left 的 note 记有业主以挂画遮挡箱体的意图）。<br> | 遮挡物可整体移开；箱门可全开、断路器可正常操作与检修 | dimensioned_photos、completion_photos | `fca1a0c8cab4fa9b8dd462ab35d192e99c58941756657cc7331a1ce6e0f0f0a7` | pending |
+| [ ] | SCH-040-09 | major/before_start/阻塞解除后 | 待定参数分档闭合核对 | 业主；水电交底前：核对 config/electrical-topology.yaml 的 pending_parameters 已按「交底前必须闭合 / 施工中后置」分档，<br>且「交底前必须闭合」档每条都有结论或书面顺延记录（owner 与窗口已写在各条前缀内）。<br> | 交底前必须闭合档全部有结论或书面顺延；施工中后置档已登记解锁条件；分档核对记录归档 | open_issue_register、owner_approval | `aa58070746cf6a2dd2578b9a8a3697e65f7bbb2e84f45c1328dc71e4a5a046b9` | pending |
 
 - [ ] 决策门禁：4 项检查被 3 个未拍板决策阻塞（D5 打压档位与闭水档位 → check_plumb_pressure、check_plumb_pressure_gate；D2 二次排水接法与干区地漏水封写法 → check_plumb_drain；D6 强弱电间距对象划分 → check_elec_strong_weak_separation）；阻塞期间不得判 passed，付款门槛保持 pending，登记表见 config/decision-gates.yaml。
 
@@ -1070,7 +1076,7 @@
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1246,7 +1252,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1275,7 +1281,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:4680f2e1833c3d99c8e46c35f654a1fe1aeceeb84f6d63da16bdee79850dc019`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:ff555ee93718809bb270adbba5eed5d113a1a5b07b8bd67223b97d258f69b786`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |

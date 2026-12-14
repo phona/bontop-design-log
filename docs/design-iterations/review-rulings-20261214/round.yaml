@@ -1,0 +1,282 @@
+schema: design-iteration-round/v1
+iteration_id: review-rulings-20261214
+index:
+  order: 86
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: "2026-12-14 业主 18 条裁定落盘：门扇高与主卧洞口、照明拆并/常开回路/客房插座/微蒸烤 20A、网络进岛台、点位与开关 6 项、交底清单与文档计数收口。五片落地：门（cc6deea6）、回路（814c6cc4）、网络（52f6b451）、点位与开关（621d538a）、文档与档案（本条提交）。仅落盘、现场未核：门宽、进线容量、地面构造、四处落点待复尺/待 SKU。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: review-rulings-20261214
+  subject: 2026-12-14 业主 18 条裁定落盘（门 / 回路 / 网络 / 点位与开关 / 文档与档案）
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-review-rulings-20261214
+    authority: "业主 2026-12-14 会话拍板 18 条（裁定原文见 fact_table.user_decision 的 statement 与 owner_quote 字段）。"
+    frozen_at: '2026-12-14'
+    normalized_decisions:
+      - 门扇高：卧室/书房 2.2m、卫生间 2.1m；门宽全部不动，等门厂按贴砖面口径给数；主卧新砌门垛墙上的洞口 2.1→2.3m。
+      - 网络：光猫+交换机全进厨房导台东端柜，柜体留可拆检修口；弱电箱只当穿线盒、留拉线空间。
+      - 客厅灯：门厅灯 light_entry_foyer 归走廊灯组；客厅主灯/筒灯在同一块面板上拆两键；不新增面板。
+      - 照明回路：lighting_bedrooms_bath 拆湿区/卧室两路，客厅+餐厅照明合并成一路腾位，都补漏保。
+      - 常开回路：冰箱回路改名扩出，收冰箱、岛台网络设备电源、弱电箱 sock_weakbox、燃气报警 sock_kitchen_gas。
+      - 三间房普通插座拆「书房+儿童房」「客房」两路（回路 22→23）。
+      - 微蒸烤 dedicated_kitchen_oven 换 20A 断路器（插座 16A 与 2.5mm² 不变）。
+      - 交底清单四条：强电箱位数与 1 位式漏保（含浪涌前级 +2 位）、微蒸烤 20A、进线容量校核、走地时水电上下顺序；外加两处附加（强电箱挂画操作面、待定参数分档）。
+      - 主卧取电：落地灯、镜前灯、床头灯不占插电孔；南床头双联 2 孔留给吹风机和手机（推翻 2026-12-13「落地灯走 PVC 线槽从南双联取电」）。
+      - 垃圾处理器：装，水槽柜内补 1 只带开关五孔。
+      - 书房门口开关 switch_parent_door 挪到门洞东侧（前提：合页在西侧）。
+      - 客卫浴霸：维持一个线控面板，不加门外开关（不改模型）。
+      - 客房开关双联（switch_study + ac_panel_study）整组挪到门边。
+      - 儿童房床头开关 switch_child_bed 挪到东墙床边。
+      - 儿童房书桌插座 sock_child_desk 加 1 位（2→3）。
+      - 主卫视台盆插座 sock_mbath_vanity 加到 3–4 孔（落点顾及 2026-12-04「电线不下穿镜柜」）。
+      - 水吧插座：不跟电器挪，留通用排，只改备注。
+      - Wi-Fi：两个 AP（客厅保持边吊位并冻结、主卧一个）；阳台不补空管。
+    partially_landed:
+      - 主卫成品门只声明门扇高 2.1m，不声明门扇宽：毛坯洞口 790 宽是量房事实与图纸占位，不是门扇规格；门扇宽等门厂按贴砖面复尺。
+      - 门扇宽、进线容量、地面构造属现场未知项，本批只落交底附件与验收项，不进实体。
+  priority:
+    - non_negotiables:
+      - 门宽全部不动，等门厂按贴砖面口径给数。
+      - 不新增点位（全批只新增 sock_kitchen_disposer），点位总数 118→119。
+      - 不新增开关面板：客厅两键落在既有 switch_living_entrance / switch_living_corridor 上，客卫浴霸不加面板。
+      - 阳台不补空管、客房不补 AP（全屋两个 AP）。
+      - 家具不因门扇扫掠或开关改位而移动。
+    - 坐标、数量、断路器分布一律由仓内解算器/脚本实算（dump-state、takeoff:mep、verify:electrical、verify:facts），不目测心算。
+    - 业主裁定落对象自己的 note/blocker；拍板记录进本轮 round.yaml，不新建决策账。
+  allowed_scope:
+    changes:
+      - config/layout/model-geometry.yaml（6 樘门扇高、d_mb 洞口高）。
+      - config/electrical.yaml（network/gateway/weakbox、disposer、开关与插座改位、note/blocker）、config/electrical-topology.yaml（回路与控制、pending_parameters 分档）。
+      - config/house.yaml（导台东端柜 note/blocker、需求行）、config/mep-hvac-coordination.yaml（weak 路线、gateway 路线、disposer 路线）。
+      - schedule/phase-1/control.yaml、schedule/procurement.md、config/acceptance.yaml、config/mep-quotes.yaml、config/mep-takeoff.yaml。
+      - docs/mep-construction-guidance.md、docs/CURRENT-VALUES.md、docs/dressing-map.md、docs/design-iterations/INDEX.yaml。
+      - tests/server 钉值重钉与验收标题同步；docs/design-iterations/review-rulings-20261214/round.yaml 一件套。
+    forbidden:
+      - 不改 planned_cny / estimated_need_cny / 报价卡 per_unit。
+      - 不新增点位（除 sock_kitchen_disposer）、不新增面板、不新增门禁或契约。
+      - 不放宽测试断言、不删测试、不改 ci/baseline。
+  open_questions:
+    - 门扇宽待门厂按贴砖面口径复尺（卧室/书房/客卫现声明 0.8m 为设计值，主卫未声明宽、图中 790 为毛坯宽占位）。
+    - 进线容量（电表容量、进线开关规格、23 路需用系数与最大同时负荷）交底前校核，只出交底附件。
+    - 地面找平/垫层构造待实测，决定走地过桥 0.065m 能否埋住与水/电上下顺序。
+    - 主卫镜柜与浴室柜 SKU、岛台柜内设备仓构造与光纤入户方式、弱电箱穿线盒做法待柜商与运营商确认。
+    - d_mb 洞口抬高到 2.3m 后的梁底/吊顶/上方走线冲突待现场复核。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  base_branch: feat/review-rulings-20261214（基于 master 09c8ec42）
+  coordinate_sources:
+    - 门扇高/洞口高：config/layout/model-geometry.yaml 声明值；完成切口与门头/侧边回填由 shared/door-swing.ts 的 finishedDoorCut 实算（dump-state 输出）。
+    - 点位平面位置：沿墙/挂载点只写 wall+wall_side+along（或 mount），平面坐标由 shared/point-placement.ts 解算。
+    - 回路成员/断路器分布：config/electrical-topology.yaml，经 takeoff:mep 与 verify:electrical 实算。
+  regeneration_group:
+    - generate:project-render-facts
+    - schedule:render
+    - docs:generate-current-values
+    - docs:generate-index
+fact_table:
+  user_decision:
+    - id: ruling_01
+      statement: 门扇高：卧室/书房 2.2m、卫生间 2.1m；主卧新砌门垛墙洞口 2.1→约 2.3m；门宽不动。
+      owner_quote: "门是要做 2.2m 左右的卧室门，卫生间 2.1m"
+      owner_quote_source: "2026-12-14 会话记录（非录音逐字稿）"
+      landing: "config/layout/model-geometry.yaml 的 d_bese/d_bnw/d_study/d_mb/d_mbath/d_gbath 门行"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_02
+      statement: 光猫+交换机全进厨房导台柜、柜体留可拆检修口；弱电箱只当穿线盒、留拉线空间。
+      landing: "config/electrical.yaml 的 net_gateway/sock_gateway/panel_weak_entry_left/sock_weakbox；config/house.yaml 的 ld.island_cabinet_e；config/mep-hvac-coordination.yaml 的 weak_power 路线"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_03
+      statement: 门厅灯归走廊灯组；客厅主灯/筒灯在同一面板上拆两键；不新增面板。
+      landing: "config/electrical-topology.yaml 的控制组 control_living_dome / control_living_downlights / control_corridor_downlight；config/electrical.yaml 的 switch_living_entrance / switch_living_corridor 的 count"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_04
+      statement: 照明回路拆湿区/卧室两路，客厅+餐厅照明合并成一路，都补漏保。
+      landing: "config/electrical-topology.yaml 的 lighting_living_dining / lighting_wet_zones / lighting_bedrooms（取代 lighting_living_base / lighting_dining / lighting_bedrooms_bath）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_05
+      statement: 冰箱回路改名扩出为常开回路，收冰箱、岛台网络设备电源、弱电箱插座、燃气报警插座。
+      landing: "config/electrical-topology.yaml 的 dedicated_always_on（原 dedicated_kitchen_fridge）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_06
+      statement: 三间房普通插座拆成「书房+儿童房」「客房」两路（回路 22→23）。
+      landing: "config/electrical-topology.yaml 的 ordinary_power_parent_child / ordinary_power_guest"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_07
+      statement: 微蒸烤专用回路换 20A 断路器。
+      landing: "config/electrical-topology.yaml 的 dedicated_kitchen_oven（C20A+漏保）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_08
+      statement: 交底清单加四条（强电箱位数与 1 位式漏保含浪涌前级、微蒸烤 20A、进线容量校核、走地时水电上下顺序）与两处附加（强电箱挂画操作面、待定参数分档）。
+      landing: "schedule/phase-1/control.yaml 的 SCH-040-04…SCH-040-09（经 schedule:render 进 checklist）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_09
+      statement: 主卧落地灯、镜前灯、床头灯不占插电孔；南床头双联 2 孔留给吹风机和手机（推翻 2026-12-13「落地灯走 PVC 线槽从南双联取电」）。
+      landing: "config/electrical.yaml 的 light_master_dome / sock_master_bed_r_head 的 note；点位不动"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_10
+      statement: 垃圾处理器装，水槽柜内补 1 只带开关五孔。
+      landing: "config/electrical.yaml 新增 sock_kitchen_disposer（挂 ordinary_power_kitchen）；config/mep-hvac-coordination.yaml 新增 strong-floor-disposer-kitchen-disposer"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_11
+      statement: 书房门口开关 switch_parent_door 挪到门洞东侧（前提：合页在西侧）。
+      landing: "config/electrical.yaml 的 switch_parent_door；config/layout/model-geometry.yaml 的 d_study 门行（swing/hinge）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_12
+      statement: 客卫浴霸维持一个线控面板，不加门外开关（不改模型）。
+      landing: "无模型改动；仅本轮记录（heater_panel_gbath 不动）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_13
+      statement: 客房开关双联（switch_study + ac_panel_study）整组挪到门边。
+      landing: "config/electrical.yaml 的 switch_study / ac_panel_study"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_14
+      statement: 儿童房床头开关 switch_child_bed 挪到东墙床边。
+      landing: "config/electrical.yaml 的 switch_child_bed（控制关系仍在 control_child_light）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_15
+      statement: 儿童房书桌插座 sock_child_desk 加 1 位（2→3）。
+      landing: "config/electrical.yaml 的 sock_child_desk"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_16
+      statement: 主卫视台盆插座加到 4 孔，落点顾及「电线不下穿镜柜」。
+      landing: "config/electrical.yaml 的 sock_mbath_vanity"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_17
+      statement: 水吧插座不跟电器挪，留通用排，只改备注。
+      owner_quote: "这个不影响，留一排通用的就行，电器可以看情况走线，很灵活"
+      owner_quote_source: "2026-12-14 会话记录（非录音逐字稿）"
+      landing: "config/electrical.yaml 的 sock_waterbar / sock_waterbar_s1 的 note（位置与 count 不动）"
+      source: 业主 2026-12-14 裁定
+    - id: ruling_18
+      statement: 全屋两个 Wi-Fi AP（客厅保持边吊位并冻结、主卧一个）；阳台不补空管。
+      owner_quote: "会搞两个 wifi，客厅一个，主卧一个"
+      owner_quote_source: "2026-12-14 会话记录（非录音逐字稿）"
+      landing: "config/electrical.yaml 的 net_ap_corridor / net_master_ap 的 note 与 status；config/mep-hvac-coordination.yaml 的 weak-ap"
+      source: 业主 2026-12-14 裁定
+  confirmed:
+    - "门：d_bese / d_bnw / d_study / d_mb 门扇 0.8×2.2m、d_gbath 0.8×2.1m、d_mbath 门扇高 2.1m（不声明门扇宽）；d_mb 毛坯洞口高 2.3m、其余毛坯洞口未动。门头回填实算（finishedDoorCut）：d_bese 215mm、d_bnw 195mm、d_study 195mm、d_mb 50mm、d_mbath 300mm、d_gbath 295mm；d_ent / d_kit_balc 未动。"
+    - "回路 23 条（22→23）：照明 lighting_living_dining 11 点 / lighting_wet_zones 9 点 / lighting_bedrooms 7 点；常开回路 dedicated_always_on 4 点（sock_fridge_living、sock_gateway、sock_weakbox、sock_kitchen_gas）；客房 ordinary_power_guest 5 点；控制组 10→11。"
+    - "断路器分布实算（dump-state / takeoff:mep）：C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1，23 路全部带漏保、微断 0；配电箱 32 模数（(23+2+1)×1.2 向上取整，config/mep-takeoff.yaml）。"
+    - "点位 118→119（只增 sock_kitchen_disposer）；路线 172→173（只增 strong-floor-disposer-kitchen-disposer）。"
+    - "pending_parameters 16→14 条，其余按「交底前必须闭合 / 施工中后置」加档位前缀（含 owner 与窗口）；verify:electrical 实算 0 error / 58 warning。"
+    - "verify:mep 实算 18 error / 251 warning / 173 条路线，三桶 must_fix 18 / survey 88 / envelope 163。"
+  inferred:
+    - "主卫门扇宽未知：图中 790 是毛坯洞口宽占位，门扇宽等门厂按贴砖面复尺后才能声明。"
+    - "岛台柜内能否容下光猫+路由+交换机（约 0.35×0.25×0.25m，需散热）未核，构造与检修口由柜商深化。"
+    - "进线容量、地面垫层厚度、d_mb 洞口上方梁底/吊顶关系均未实测。"
+objects:
+  - id: config/layout/model-geometry.yaml
+    change: "6 樘门扇高改动与 d_mb 洞口高 2.3m；主卫只声明 door_leaf_height。门行注释保留 2026-12-04 由来并追加 2026-12-14 裁定与实算回填值。"
+  - id: config/electrical-topology.yaml
+    change: "照明三路拆分与合并、常开回路扩员、客房插座单列、微蒸烤 C20A、客厅拆两键与门厅灯归走廊；旧回路/控制 id 留墓碑注释；pending_parameters 删 2 条并加档位前缀。"
+  - id: config/electrical.yaml
+    change: "sock_kitchen_disposer 新增；switch_parent_door / switch_study / ac_panel_study / switch_child_bed / sock_child_desk / sock_mbath_vanity / sock_waterbar / net_ap_corridor / net_master_ap / net_gateway / sock_gateway / panel_weak_entry_left / sock_weakbox 的 note、status、count、blocker 与挂载改写；点位总数 119。"
+  - id: config/house.yaml
+    change: "ld.island_cabinet_e 的 note/blocker 补网络设备与可拆检修口；家具未移动。"
+  - id: config/mep-hvac-coordination.yaml
+    change: "weak_power 路线端点跟随汇聚点、两条 gateway 路线重画、新增水槽柜处理器路线；路线总数 173。"
+  - id: schedule/phase-1/control.yaml
+    change: "COST-040-20 名称/描述/数量按 23 回路实算重写；新增 SCH-040-04…09 六条检查；COST-040-04 / COST-080-03 quantity_declared 按 verify:facts 实算回填。"
+  - id: schedule/procurement.md
+    change: "门采购组尺寸口径改门扇高并写明门宽待门厂按贴砖面复尺；主卫成品门一栏写「宽待门厂复尺 × 高 2100」；候选与证据保留。"
+  - id: config/acceptance.yaml
+    change: "微蒸烤验收项与 23 路口径对齐（C20A+漏保）。"
+  - id: config/mep-quotes.yaml
+    change: "五处「21 个回路带漏保」改 23。"
+  - id: config/mep-takeoff.yaml
+    change: "trunk_note「22 回路」改「23 回路」（公式不变）。"
+  - id: docs/mep-construction-guidance.md
+    change: "§3.1a 7.4.4 行追加 2026-12-14 更正；§6 分桶表只留逐码计数、明细格过程记录删除；§0 契约登记数与现状计数按实算同步。"
+  - id: docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+    change: "pending_parameter 16→14、electrical_total_warnings 58，summary 与 verify:mep / verify:electrical 实算一致。"
+  - id: tests/server
+    change: "门与回填钉值、回路/控制/点位计数、MEP 分桶与 electrical warning 数按各测试夹具现算重钉；四个测试文件的「5 扇」标题改为 6 樘（主卫只声明门扇高），断言不动。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: not_run
+  aesthetic_status: not_run
+  functional_status: not_run
+  verification:
+    - { command: "dump-state（tmp/capture 只读取证工具）", result: "门 6 樘与门头回填符合目标；回路 23 条；断路器分布 C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1；点位 119；路线 173；控制 11 组" }
+    - { command: "npm run takeoff:mep", result: "底盒 77 / 配电箱 32 模数 / 断路器 23（漏保 23、微断 0）" }
+    - { command: "npm run verify:electrical --json", result: "0 error / 58 warning（dedicated_parameters_pending 11、point_uncovered 32、curtain_power_near_curtain_wall 1、pending_parameter 14）" }
+    - { command: "npm run verify:mep --json", result: "18 error / 251 warning / 173 条路线，三桶 18 / 88 / 163" }
+    - { command: "npm run verify:facts", result: "OK（c.mep_breakers_parity 23、c.mep_boxes_parity 77、c.mep_routed_point_count_parity 140）" }
+    - { command: "node --import tsx --test tests/server/mep-guidance-baseline.test.ts", result: "5 pass / 0 fail" }
+  scope: 仅落盘、现场未核：门宽、进线容量、地面构造、四处改位落点与新增点位均在交底/复尺/打样后终核；渲染与美学未验收。
+  deleted:
+    - "config/electrical-topology.yaml 的 pending_parameters 两条：2026-10-13（DEC-2026-10-13-R5）灯带作废条（自述随灯带删除作废；活事实「sock_living_tv_led 保留、后期插电灯带」在 docs/dressing-map.md 与路线 strong-power-living-tv-led 各有一份）；2026-10-17（DEC-2026-10-17-R20）走线未画条（7 个点位均有 to 端点路线，sock_kitchen_east_counter 已删除，本项闭环）。"
+    - "docs/mep-construction-guidance.md §6 三行明细格内的过程记录括号（「code 旧数→新数」、日期增量叙述），改为只留 code + 实算计数；沿革仍保留在表下 blockquote 与 git 历史。"
+    - "docs/mep-construction-guidance.md §0 表头口径说明的「登记数 53 处」与末句「实算仍 54 处/50 条路线/18 分区」，按现行实算（50 处 / 46 条路线 / 16 分区）改正。"
+    - "tests/server/finished-door-drawing.test.ts:247 的 d_mbath 注释原把出处指向仓外记录，改指 config/layout/model-geometry.yaml 的 d_mbath 门行（裁定日期与对象不变）。"
+  overturned:
+    - "2026-12-04「4 卧 + 客卫共 5 扇内门统一装 800×2000 成品门」：门扇高改为卧室/书房 2.2m、卫生间 2.1m，主卫纳入（只定高）；门宽仍未定，故只推翻高度口径。"
+    - "把主卫「790」当门扇宽规格的读法：模型从未声明主卫门扇宽，图中 790 来自毛坯洞口。"
+    - "2026-12-09「玄关筒灯并入进门处客厅开关组」：2026-12-14 改为归走廊灯组，因客厅组按主灯/筒灯拆两键后门厅灯不再与客厅主灯同键。"
+    - "2026-12-13「落地灯走 PVC 线槽从南床头双联取电」：改为落地灯/镜前灯/床头灯不占插电孔，南床头双联 2 孔留给吹风机与手机。"
+    - "「厨房冰箱回路」id 语义：改名 dedicated_always_on（常开回路），成员已跨房间跨设备。"
+    - "「本项目 21 个回路带漏保」（mep-quotes 五处）：现行实算 23 路全部带漏保。"
+    - "「2+21×2+2+1 = 47 位」拼配算式：23 路全部带漏保后为 23×2+2+1 = 49 位。"
+    - "「5 扇成品门」测试口径：主卫进入完成态门分支后共 6 樘（其中主卫只声明门扇高）。"
+    - "COST-040-20 的「22 回路 / 2 路照明 1P C16 + 20 路 1P+N 漏保（C16×6/C20×11/C40×1）」：C16×6 与拓扑实算不符，且照明已无无漏保回路；按 23 回路与 C16×9/C20×13/C40×1 重写。"
+  silent_failure_conditions:
+    - "主卫门扇宽未定：若门厂按图中 790 下料即错，模型无 door_leaf_width 也不报错；唯一显形是门行注释与 procurement 的「宽待门厂复尺」。"
+    - "进线容量未核前箱体/断路器不得下单：verify:* 不检查电表容量与需用系数，只靠 SCH-040-06 的交底附件。"
+    - "pending_parameters 删条后若 verify:electrical 计数未同批回填，guidance §6 电气行与 review-manifest 会红（mep-guidance-baseline 逐项对账）。"
+    - "断路器分布文字若与 topology 实算不符（如再出现 C16×6 这类拆分错），机器量仍正确但手工按描述下单会少买；本批已按实算统一。"
+    - "地面垫层厚度未实测时，走地过桥 0.065m 与给水 0.18m 的上下顺序无门禁覆盖，只靠 SCH-040-07 交底单。"
+  not_in_this_batch:
+    - 美学中风险 3 条：书房 L 柜厚重、厨房 4000K 对餐厅 3000K、厨房吊柜立面割裂。
+    - 11 项美学×电路权衡。
+    - 46 条低风险发现。
+    - 13 条待补充信息。
+    - "审查发现中未被采纳的建议：把 sock_gbath_robot 移出厨房回路、ordinary_power_study 并回、主卧补墙插、走廊两端控制、无线开关方案、进线三相。"
+open_items:
+  - id: OI-RR-01
+    subject: 门扇宽待门厂按贴砖面口径复尺（主卫门扇宽未声明，图中 790 为毛坯宽占位）
+    owner: 门厂 + 业主
+    trigger: 门洞贴砖面完成后复尺
+    reversal: 复尺值与本批门扇宽设计值不符时，改 door_leaf_width 并重跑门相关钉值与出图。
+  - id: OI-RR-02
+    subject: 进线容量校核（电表容量、进线开关规格、23 路需用系数与最大同时负荷）
+    owner: 业主 + 电工
+    trigger: 水电交底前
+    reversal: 若单相进线截面不足，按交底附件结论加大截面/换表/改三相，并重算总开与 SPD 极数。
+  - id: OI-RR-03
+    subject: 地面找平/垫层厚度实测与水/电上下顺序
+    owner: 工长 + 水电师傅
+    trigger: 封槽前
+    reversal: 垫层不足以埋住过桥时，给水改走墙/顶或强电加套管/错层。
+  - id: OI-RR-04
+    subject: 岛台柜内设备仓与可拆检修口构造、光纤入户方式（走地/走顶）
+    owner: 柜商 + 运营商
+    trigger: 柜体深化图与运营商上门
+    reversal: 柜内空间不足时按柜商深化调整设备位或另择柜段（需业主确认）。
+  - id: OI-RR-05
+    subject: 四处改位落点终核（书房门合页侧、客房门扇扫掠、儿童房东墙床边、主卫镜柜下走线）与主卫台盆插座孔数
+    owner: 业主 + 电工
+    trigger: 门与柜体安装前
+    reversal: 现场与解算不符时按本批 blocker 的 reverses_if 重算点位与路线。
+  - id: OI-RR-06
+    subject: d_mb 洞口抬高到 2.3m 后洞口上方梁底/吊顶/走线关系
+    owner: 业主 + 工长
+    trigger: 量房复核
+    reversal: 梁底或吊顶与洞口冲突时回调洞口高或改走线，并同步门行注释与出图。
+  - id: OI-RR-07
+    subject: 2026-12-14 落盘时确定的两处实现口径，业主可否决：① 客厅两块开关均改双键面板并互为双控（点位不增不减）；② 垃圾处理器插座先挂 ordinary_power_kitchen，带 pending_selection blocker（型号未定、回路由电工交底确认）。
+    owner: 业主
+    trigger: 业主复核本批时
+    reversal: 业主否决时改为单键或另定回路，并同步控制组与箱标签。
+implementation:
+  status: landed
+  branch: feat/review-rulings-20261214
+  base: 09c8ec42
+  commit_or_push: 未推送
+  landing: "① 门 cc6deea6；② 回路 814c6cc4；③ 网络 52f6b451；④ 点位与开关 621d538a；⑤ 文档与档案 本条提交（自引用哈希无法预写）。"

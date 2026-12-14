@@ -23,7 +23,7 @@ function near(actual: number, expected: number, label: string): void {
 
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
 
-test('真实配置五扇成品门：投影后的宽、中心、高逐个钉值，且等于 finishedDoorCut 换算', () => {
+test('真实配置六樘成品门（主卫只声明门扇高）：投影后的宽、中心、高逐个钉值，且等于 finishedDoorCut 换算', () => {
   const expected: Record<string, { x: number; z: number; width: number; height: number }> = {
     d_mb: { x: 4.2654, z: 4.6675, width: 0.85, height: 2.25 },
     d_bnw: { x: 5.2605, z: 4.0525, width: 0.85, height: 2.25 },

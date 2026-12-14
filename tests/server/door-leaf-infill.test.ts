@@ -108,7 +108,7 @@ test('d_mb 情形 0.9×2.1 毛坯洞：切口 1.10..1.95、顶 2.05，侧边与�
   assert.equal(infillCount, 0);
 });
 
-test('5 扇成品门配置一致：door_leaf_* 落齐、原始洞口未被改、正常场景无 door_infill', () => {
+test('6 樘成品门配置一致（主卫只有门扇高）：door_leaf_* 落齐、原始洞口未被改、正常场景无 door_infill', () => {
   const mg: any = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
   const expected: Record<string, { width: number; height: number }> = {
     d_mb: { width: 0.9, height: 2.3 },

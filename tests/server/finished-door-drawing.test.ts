@@ -93,7 +93,7 @@ function realPlan() {
 
 const near = (actual: number, expected: number): boolean => Math.abs(actual - expected) < 0.001;
 
-/** 真实配置五扇成品门：切口/回填钉值均来自 finishedDoorOpenings 的实测投影。 */
+/** 真实配置六樘成品门（其中主卫只声明门扇高、无门扇宽）：切口/回填钉值均来自 finishedDoorOpenings 的实测投影。 */
 const finishedDoors = [
   { id: 'd_bnw', wall: 'w_nw_south', rough: 980, cut: 850, side: 130, header: 195, label: '800×2200', thickness: 205, axis: 'x' as const, center: -4052.5, ends: [4835.5, 5685.5], hinge: [5685.5, -4052.5], face: [5260.5, -4155], outside: [0, -1], sideRect: [4705.5, -4155, 130, 205], headerRect: [4835.5, -4155, 850, 205] },
   { id: 'd_mb', wall: 'w_strip_east', rough: 900, cut: 850, side: 50, header: 50, label: '800×2200', thickness: 210, axis: 'y' as const, center: 4265.4, ends: [-4242.5, -5092.5], hinge: [4265.4, -4242.5], face: [4370.4, -4667.5], outside: [1, 0], sideRect: [4160.4, -5142.5, 210, 50], headerRect: [4160.4, -5092.5, 210, 850] },
@@ -232,7 +232,7 @@ function assertAnnotationGroupsDoNotOverlap(groups: AnnotationGroup[]): void {
   }
 }
 
-test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门与回填逐门钉值', () => {
+test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门与回填逐门钉值', () => {
   const { result, entities } = realDxf();
   assert.deepEqual(result.errors, []);
   assert.equal(result.stats[DXF_LAYERS.WALL[0]], 118); // +4：2026-12-06 两条量房返回墙各 2 条双面线
@@ -241,10 +241,10 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
   assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 56, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12');
-  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五扇门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫仅 4 条门头矩形线 + 2 条文字（无侧边）');
+  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五樘带门扇宽的门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫（只声明门扇高、无门扇宽，侧边回填为零）4 条门头矩形线 + 2 条文字');
 
   // 2026-12-14 主卫门扇高 2.1（只声明高、门宽待门厂）：仍按完成状态出图，标注写明 790×2100 与 300mm 门头；
-  // 图中 790 是毛坯宽回落占位、不是门扇规格（主验收人 2026-12-14 裁定，见门行注释与实施报告）；
+  // 图中 790 是毛坯宽回落占位、不是门扇规格（2026-12-14 业主裁定，见 config/layout/model-geometry.yaml 的 d_mbath 门行注释）；
   // 毛坯 790 = 占位宽，无侧边回填，所以回填文字只有门头一段。
   assert.ok(textsOn(entities, DXF_LAYERS.DOOR[0]).includes('d_mbath 成品门 790×2100'), 'd_mbath 成品门文字');
   assert.ok(textsOn(entities, DXF_LAYERS.WALL_INFILL[0]).includes('门头回填 H300'), 'd_mbath 门头回填文字');
@@ -379,11 +379,11 @@ test('带尺寸平面图：零长度墙仍报错；整段被洞口占满只 warn
   assert.ok(full.primitives.some((primitive) => primitive.kind === 'arc' && primitive.layer === 'door'));
 });
 
-test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉值，五扇门框/回填逐门钉值', () => {
+test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉值，六樘门框/回填逐门钉值', () => {
   const result = realPlan();
   assert.deepEqual(result.errors, []);
   assert.ok(result.warnings.some((warning) => warning.includes('w_kit_balc_door') && warning.includes('d_kit_balc')));
-  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 23, '五扇门各 2 矩形 + 1 合并文字 + 1 引线；主卫 1 门头矩形 + 1 合并文字 + 1 引线');
+  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 23, '五樘带门扇宽的门各 2 矩形 + 1 合并文字 + 1 引线；主卫 1 门头矩形 + 1 合并文字 + 1 引线');
   assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 34, '旧 16 + 六扇门框外沿 12（2026-12-14 主卫进入完成态门分支）+ 六扇成品门文字 6');
 
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
@@ -430,7 +430,7 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   // 回填矩形必须真的写进 SVG：此前 rect 只在有 fill 的图层出图，wall-infill 没有 fill，
   // 整层只剩文字、图上看不到虚线矩形（2026-12-07 看图验收发现；原断言只查了图层组存在）。
   const infillGroup = /<g id="layer-wall-infill"[^>]*>([\s\S]*?)<\/g>/.exec(svg)?.[1] ?? '';
-  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 11, '五扇门各一个侧边回填 + 一个门头回填矩形，主卫仅一个门头回填矩形，虚线轮廓');
+  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 11, '五樘带门扇宽的门各一个侧边回填 + 一个门头回填矩形，主卫仅一个门头回填矩形，虚线轮廓');
   // 引线必须是实线：图层虚线会把 120..300mm 的引线断成一两段，图上像文字前多出一道短横、连不到门洞
   // （2026-12-07 二次看图；DXF 里同一条线是显式 CONTINUOUS）。
   const infillLineTags = infillGroup.match(/<line [^>]*\/>/g) ?? [];
