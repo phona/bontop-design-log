@@ -166,9 +166,11 @@ describe('ProjectCatalog', () => {
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);
-    // 2026-12-02 洗烘南移0.60m避阳台门扫掠：沿位 0.50→1.10 ⇒ 中心 (6.2055, 0.94)。
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'washer（墙锚）应解在 (6.2055, 0.94)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.2055) && close(p.z, 0.94)), 'dryer（anchor ← washer，叠放）应解在 (6.2055, 0.94)');
+    // 2026-12-14 业主裁定：洗烘不叠放、并排贴生活阳台南墙 w_balc_south 北脸、面朝北；
+    // 沿位 washer 1.1925 / dryer 0.5925（wall_clearance 0.06）⇒ 解算中心 (6.993, 0.87) / (6.393, 0.87)。
+    // 旧 2026-12-02「叠放、南移 0.60m ⇒ 中心 (6.2055, 0.94)」口径随 2026-12-14 裁定作废。
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.993) && close(p.z, 0.87)), 'washer（墙锚）应解在 (6.993, 0.87)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.393) && close(p.z, 0.87)), 'dryer（墙锚，并排）应解在 (6.393, 0.87)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {

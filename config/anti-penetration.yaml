@@ -133,14 +133,8 @@ waivers:
     reason: "装饰罩由烟机顶面承托，底 1.923 与烟机顶同高，是设计构造而非两件家具互撞"
     owner: 设计
     expires: 2027-06-30
-  # ── 阳台洗烘叠放 ──
-  - id: laundry_stack
-    rule: pen.furniture.furniture
-    pair: [balcony.washer, balcony.dryer]
-    kind: stacked
-    reason: "10kg 滚筒洗衣机与 9kg 热泵烘干机按厂家叠放支架垂直堆叠（支架承重 ≥120kg，见 config/budget-pitfalls.yaml「叠放未确认承重」）；两者共用阳台西墙给水 faucet_balcony_washer / 墙排 drain_balcony_washer 与两条专用回路插座（DEC-2026-10-03-R1 按 GB 55038 7.4.4 拆分），且生活阳台面积极小、东墙又有门洞，无并排条件。2026-12-02 阳台门恢复后洗烘南移0.60m：本体与东向0.50m开门包络均不再进入门扇扫掠区，tests/server/balcony-door.test.ts 同时断言两类包络零命中；SKU 冻结后仍须复核实际开门/检修方式与叠放支架承重。"
-    owner: 业主
-    expires: 2027-06-30
+  # 2026-12-14 业主裁定洗烘并排：叠放豁免 laundry_stack（balcony.washer/balcony.dryer stacked）退场——
+  # 两台落地并排、面贴面不算重叠（aabb 1e-6 epsilon），豁免成死条目；原文由 git 历史追溯。
 
   # ── 厨房地柜 / 台面 / 嵌入式设备 ──
   - id: countertop_run
@@ -332,15 +326,15 @@ envelopes:
     - id: env.washer.door
       type: washer
       kind: appliance_door
-      open_face: east
+      open_face: north
       swing_m: 0.5
-      declared_basis: "config/house.yaml「10kg 滚筒贴西墙面朝东」——前开门朝东；0.5m 圆门净空为厂家常识估计，非施工依据"
+      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（config/house.yaml 解算中心 6.9930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
     - id: env.dryer.door
       type: dryer
       kind: appliance_door
-      open_face: east
+      open_face: north
       swing_m: 0.5
-      declared_basis: "config/house.yaml 热泵烘干机叠放洗衣机上、同面朝东；0.5m 圆门净空为厂家常识估计，非施工依据"
+      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（config/house.yaml 解算中心 6.3930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
 
     # ── 抽屉/拉篮（drawer）：拉出方向由放置/注释声明 ──
     # 2026-12-12：mb.low_dresser（原 1400×480 低斗柜）删除，其抽屉包络同步退场。

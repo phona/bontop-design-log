@@ -368,8 +368,8 @@ test('传播实验：热水器家具锚沿墙南移 0.20m，五条热侧路由�
     assert.equal(moved[id], baseline[id], `${id} must not move when water_heater moves`);
   }
   const movedPoints = (id: string) => JSON.parse(moved[id]) as Array<{ x: number; y?: number; z: number }>;
-  // 阳台供水：起点随家具南移，阳台内短支仍到洗衣机。
-  assertPointsClose(movedPoints('water-balcony'), [[6.003, 0.25, 0.59], [6.003, 0.25, 0.94], [5.8555, 0.25, 0.94], [5.8555, 0.8, 0.94], [5.8555, 0.8, 0.94]], 'balcony moved', 1e-9);
+  // 阳台供水：起点随家具南移，经 z=1.26 再西行 0.0025m 到 w_balc_south 北脸给水点 (6.0005,1.26)。
+  assertPointsClose(movedPoints('water-balcony'), [[6.003, 0.25, 0.59], [6.003, 0.25, 1.26], [6.0005, 0.25, 1.26], [6.0005, 0.8, 1.26], [6.0005, 0.8, 1.26]], 'balcony moved', 1e-9);
   // 两条热干管：只有起点与回水末段随 heater 南移，花洒与中间服务带不动。
   assertPointsClose(movedPoints('water-v1-heater-to-mbath-hot'), [[6.003, 0.18, 0.59], [7.2, 0.18, 0.59], [7.2, 0.18, 2.6], [2.85, 0.18, 2.6], [2.85, 0.18, 1.15], [0.6804, 0.18, 1.15], [0.6804, 0.18, 2.51], [0.6804, 1, 2.51], [0.6804, 1, 2.51]], 'v1-heater-mbath moved', 1e-9);
   assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[6.003, 0.18, 0.59], [7.2, 0.18, 0.59], [7.2, 0.18, 2.6], [7.353, 0.18, 2.6], [7.353, 0.18, 2.01], [7.353, 1, 2.01], [7.353, 1, 2.01]], 'v1-heater-gbath moved', 1e-9); // 2026-12-07 客卫花洒北移 z2.00→1.815

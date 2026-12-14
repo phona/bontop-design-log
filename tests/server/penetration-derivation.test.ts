@@ -168,7 +168,7 @@ const DERIVED_109: Array<[string, string, number, number]> = [
   ["strong-light-kitchen","w_kit_south",8.6005,1.4475],
   ["strong-ded-washer-dryer","w_gbath_east",7.4005,1.55],
   ["strong-ded-washer-dryer","w_gbath_west",5.7504,1.55],
-  ["strong-ded-washer-dryer","w_balc_west",5.8005,0.9400000000000001],
+  ["strong-ded-washer-dryer","w_balc_west",5.8005,1.3], // 2026-12-14 洗烘并排：末端改 z→1.30 墙内走线，派生穿点 0.94→1.30
   ["strong-ded-bathheaters-mbath","w_strip_east",4.2654,4.6],
   ["strong-ded-bathheaters-mbath","w_mbath_east",2.7755,2.3],
   ["strong-ded-bathheaters-mbath","w_nw_south",4.1,4.0525],
@@ -655,7 +655,7 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：140 条声明 / 74 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：140 条声明 / 73 个孔位（手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
@@ -747,7 +747,9 @@ test('穿墙计数契约：140 条声明 / 74 个孔位（手写 at 或派生点
   // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88（按墙+x+z 键实算）。
   // 2026-12-09 合入客卫分支后实算：声明 152、孔位 89（上面客卫冷水孔 +1 与筒灯评审 −7 条声明互不影响）。
   // 2026-12-11 批二：light_child_dome x 4.10→4.288，strong-light-child@w_nw_south 派生穿点从与既有孔共用变为独立孔 w_nw_south@4.288,4.0525，孔位 77→78
-  assert.equal(holes.size, 74, '孔位数（2026-12-15 热水器迁生活阳台西墙：w_kit_west@-0.965/-0.985 两孔退出、w_kit_balc_door@0.230/0.300 两孔新增，w_balc_south@7.200 派生键 1.358→1.357（浮点舍入），75→74）；2026-12-14 合并客厅半去客厅化/玄关改造：删 strong-power-living-tv-high 及其唯一穿墙孔，76→75；四条新增支线均不穿墙；2026-12-14 网络汇聚点入导台柜：weak-floor-gateway 声明的 w_st_partition@7.45,5.51 孔退出，strong-floor-living-gateway 的 @7.6,5.51 与筒灯路由 7.60045 同键仍保留，77→76；2026-12-12 阳台盆退场 drain-balcony-basin-to-riser@w_balc_south 孔退出，78→77；water-balcony-basin 与 water-balcony 同孔不计）：同步施工指导文档清点句与 facts 契约');
+  // 2026-12-14 洗烘并排：strong-ded-washer-dryer 与 strong-ded-balcony-dryer-branch 同穿 w_balc_west@(5.8005,1.30)
+  // （标高分别 1.20 / 2.70；去重键「墙+x+z」不含高度，按同一孔位计），孔位 74→73；实际钻孔仍是不同标高的两处。
+  assert.equal(holes.size, 73, '孔位数（2026-12-14 洗烘并排：strong-ded-washer-dryer 干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同墙同 z、标高不同，按「墙+x+z」键并为一孔，74→73；2026-12-15 热水器迁生活阳台西墙：w_kit_west@-0.965/-0.985 两孔退出、w_kit_balc_door@0.230/0.300 两孔新增，w_balc_south@7.200 派生键 1.358→1.357（浮点舍入），75→74；2026-12-14 合并客厅半去客厅化/玄关改造：删 strong-power-living-tv-high 及其唯一穿墙孔，76→75；四条新增支线均不穿墙；2026-12-14 网络汇聚点入导台柜：weak-floor-gateway 声明的 w_st_partition@7.45,5.51 孔退出，strong-floor-living-gateway 的 @7.6,5.51 与筒灯路由 7.60045 同键仍保留，77→76；2026-12-12 阳台盆退场 drain-balcony-basin-to-riser@w_balc_south 孔退出，78→77；water-balcony-basin 与 water-balcony 同孔不计）：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
     'docs/mep-construction-guidance.md 的穿墙清点句必须与配置机器计数同值');

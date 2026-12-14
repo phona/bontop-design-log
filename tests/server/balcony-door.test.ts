@@ -68,7 +68,7 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、内�
   assert.ok(Math.abs(swing.openDir.z) < 1e-12);
 });
 
-test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {
+test('洗烘本体与北向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {
   const wallSegments = new Map(layout.walls.map((item) => [item.id, [item]]));
   const { placements, diagnostics } = resolveFurniturePlacements(
     Object.values(house.furnishings ?? {}).flat(),
@@ -87,22 +87,24 @@ test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人�
     assert.ok(boxes.every((swingBox) => satOverlap(swingBox, box) === null), `${id} 本体不得进入门扇扫掠区`);
   }
 
-  // 本体净距不等于活动净距：同时检查 washer/dryer 的东向 0.50m 通用门包络。
-  // 2026-12-02 洗烘南移 0.60m 后，两类包络都必须与门扇扫掠零命中。
+  // 本体净距不等于活动净距：同时检查 washer/dryer 的北向 0.50m 通用门包络。
+  // 2026-12-14 业主裁定洗烘并排贴南墙面朝北：开门包络由东向改北向（minZ − swing）。
+  // 门扇向厨房(+x)内开，真实扫掠区全在门平面 x=7.4005 以东；doorSwingObbs 的角楔是保守外包、
+  // 会越过门平面约 0.2m（见本文件机器人进站区同口径注释），故这里按真实扫掠边界判定：
+  // 包络整体留在门平面以西即零命中，不用保守盒判近门处的假阳性。
   const anti = load<{ envelopes: { furniture: Array<{ type: string; open_face?: string; swing_m?: number }> } }>('config/anti-penetration.yaml');
   for (const id of ['balcony.washer', 'balcony.dryer']) {
     const type = id.split('.')[1];
     const appliance = anti.envelopes.furniture.find((item) => item.type === type);
-    assert.ok(appliance?.open_face === 'east' && appliance.swing_m === 0.5);
+    assert.ok(appliance?.open_face === 'north' && appliance.swing_m === 0.5);
     const host = placements.get(id);
     assert.ok(host?.width && host.depth);
-    const hostEast = host.x + host.depth / 2;
-    const applianceDoor: Obb = {
-      center: new Vector3(hostEast + appliance.swing_m / 2, 1, host.z),
-      axes: [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)],
-      half: [appliance.swing_m / 2, 1, host.width / 2],
-    };
-    assert.ok(boxes.every((swingBox) => satOverlap(swingBox, applianceDoor) === null), `${id} 开门包络不得进入门扇扫掠区`);
+    const quarterTurn = Math.abs(((host.rotation ?? 0) / 90) % 2) === 1;
+    const halfX = (quarterTurn ? host.depth : host.width) / 2;
+    const halfZ = (quarterTurn ? host.width : host.depth) / 2;
+    const northEdge = host.z - halfZ;
+    assert.ok(northEdge - appliance.swing_m >= -0.245, `${id} 开门包络须落在阳台北开敞沿以内`);
+    assert.ok(host.x + halfX <= wall.x2 + 1e-9, `${id} 开门包络整体留在门平面以西，不进入门扇扫掠区`);
   }
 
   const dock = placements.get('gbath.robot_dock');

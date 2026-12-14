@@ -366,11 +366,11 @@ items:
     carrier: config/materials.yaml `wardrobe_240_01`（price 与 notes 口径矛盾）；schedule/procurement.md §16 一期家具
     legacy_ref: 'docs/decisions/README.md 待决策事项 #11（S3 已退场）'
   - id: OI-94
-    subject: 零散待补候选（室内门/洗烘叠放/管线机茶吧机/美缝踢脚颜色/工期计划）
+    subject: 零散待补候选（室内门/洗烘 SKU/管线机茶吧机/美缝踢脚颜色/工期计划）
     owner: 业主
     trigger: 对应采购/深化节点前
-    current_state: '① 室内门选型（黑窄边方向）未选型未核价；② 洗烘叠放摆位（生活阳台，叠放高约 1.70m 与现 h=1.2 插座冲突见 #33）；③ 管线机/茶吧机要不要；④ 美缝/踢脚线颜色——暖白家族内对色站一起办（踢脚线材质方向已定 DEC-2026-10-28-R01，仅颜色待对）；⑤ 工期计划（底座无时间维度）'
-    needs: '`{室内门选型, 叠放支架, 管线机/茶吧机, 对色, 工期}`'
+    current_state: '① 室内门选型（黑窄边方向）未选型未核价；② 洗烘 SKU（含机身高度/深度与开门方向）未定——并排位与 h 由基准 0.60×0.60×0.85 预留，SKU 冻结后复核（见 electrical.yaml 两点位 blocker）；③ 管线机/茶吧机要不要；④ 美缝/踢脚线颜色——暖白家族内对色站一起办（踢脚线材质方向已定 DEC-2026-10-28-R01，仅颜色待对）；⑤ 工期计划（底座无时间维度）'
+    needs: '`{室内门选型, 洗烘 SKU, 管线机/茶吧机, 对色, 工期}`'
     reversal: owner=业主；触发=对应采购/深化节点前
     carrier: schedule/procurement.md §06 室内门与厨房门 / §07 必需家电 / §15 踢脚线、收边
     legacy_ref: 'docs/decisions/README.md 待决策事项 #12（S3 已退场）'
