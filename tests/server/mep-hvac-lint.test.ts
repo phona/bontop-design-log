@@ -310,6 +310,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // 2026-12-06 落地补线：3 个无走线开关与厨房 5 盏只画了首盏的灯（并行会话遗留）。
   'strong-ded-balcony-dryer-branch',
   'strong-floor-dishwasher-kitchen-dishwasher', 'strong-floor-kitchen-gbath-robot',
+  // 2026-12-14 业主裁定装垃圾处理器：水槽柜内新增带开关五孔的走地供电支线。
+  'strong-floor-disposer-kitchen-disposer',
   'strong-floor-kitchen-kitchen-purifier',
   'strong-floor-living-gateway', 'strong-floor-living-living-tv',
   'strong-floor-living-living-water', 'strong-floor-living-night-living-mid', 'strong-floor-living-waterbar',
@@ -339,6 +341,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-kitchen-gbath-robot',
   'strong-floor-kitchen-kitchen-purifier', 'strong-floor-dishwasher-kitchen-dishwasher',
+  'strong-floor-disposer-kitchen-disposer',
   'strong-floor-oven-kitchen-oven', 'strong-floor-living-night-living-mid',
   'strong-floor-living-waterbar', 'strong-floor-living-gateway', 'strong-floor-living-living-tv',
   'strong-floor-living-living-water',
@@ -696,7 +699,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // ceiling_clearance_unverified 54→52（survey 桶 92→90），总 warning 254→252；errors 18 不变（error 集合逐条 diff 一致）。
   // 2026-12-11 业主裁定 sock_parent_curtain 改盒内绝对点位：书房供电路线补 study_south_bay 套管声明，
   // bay_sill_crossing_declared 22→23、envelope 桶 162→163、总 warning 252→253；errors 18 不变（逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 253, 'verify:mep warnings 应为 253（2026-12-11 书房电源盒内预留补套管声明 +1，252→253；逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 251, 'verify:mep warnings 应为 251（2026-12-14 点位与开关挪动/新增后实算 253→251：switch_parent_door 移到门洞东侧后不再有「距门洞边缘 0.075m 贴门套」类项目，switch_study/ac_panel_study 与 switch_child_bed 改位后相关登记随之变化；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });
@@ -706,7 +709,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 穿点落在成品门洞范围内：消息必须把「在门洞内」与「离最近门框外沿 0.0645m」分开写，
   // 与施工指引、任务书的处置目标（东移到 x≥4.99）同一个数（2026-12-07 独立评审：此前报 0.00m）。
   assert.match(finishedFrameError?.message ?? '', /is inside door opening d_bnw \(x 4\.84–5\.69\), 0\.0645m from the nearest jamb; keep at least 0\.15m from the door jamb/);
-  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.05m/);
+  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.25m/);
   assertKnownRouteIds(config.routes, 'verify:mep');
   assert.equal(result.counts.routes, config.routes.length, 'verify:mep 路线数须与配置一致');
   // 规则断言取代钉死总数 124：error 代码必须是已知待决集合的子集；家具相关实例逐条落在清单里。

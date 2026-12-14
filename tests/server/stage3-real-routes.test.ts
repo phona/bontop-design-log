@@ -54,6 +54,9 @@ const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.01, y: 0.02 };
  * 2026-12-10 批 A：原中心地插支线 strong-floor-living-living-center 随地插取消删除，
  * 不再引用竖井；ROUTE_C 现指东墙墙插支线，同样不走竖井。清单是变更探测器：
  * 新增或删减走竖井的路线须同步本表。
+ * 2026-12-14 业主裁定网络汇聚点进厨房导台柜：strong-floor-living-gateway 的 from 由客厅地面
+ * 裸坐标改强电箱 panel_strong_entry_left，经共享竖井 shaft_entry 落垫层（同 strong-ded-fridge-living
+ * 口径），加入本表（清单实算 14→15 条）。
  */
 const SHAFT_USERS = [
   // 2026-12-09 走地第二批：strong-main / strong-power-living 改走地后从 shaft_entry 落地，加入本表。
@@ -63,7 +66,11 @@ const SHAFT_USERS = [
   'strong-ac-outdoor',
   'strong-ded-fridge-living',
   'strong-floor-dishwasher-kitchen-dishwasher',
+  // 2026-12-14：垃圾处理器专线（业主裁定装垃圾处理器）按洗碗机路线口径从配电箱经 shaft_entry 落地，加入本表。
+  'strong-floor-disposer-kitchen-disposer',
   'strong-floor-kitchen-gbath-robot',
+  // 2026-12-14：sock_gateway 随网络汇聚点改挂导台柜，本线改从配电箱经 shaft_entry 落地，加入本表。
+  'strong-floor-living-gateway',
   'strong-floor-living-night-living-mid',
   'strong-floor-master-master-bed-l',
   'strong-floor-oven-kitchen-oven',
