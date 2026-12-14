@@ -536,7 +536,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨，两处薄窗帘盒补对象级 blocker，89→91
     // 2026-12-14 网络汇聚点进导台柜：sock_weakbox 的 #72 位置未决解除、status 由 pending 改 inferred 并删 blocker，89→88；
     // sock_gateway 仍带 blocker（kind 换 pending_vendor_drawing），计数不变
-    assert.equal(withBlocker.length, 88, `带 blocker 的构件数：${withBlocker.length}（2026-12-14 网络汇聚点进导台柜 sock_weakbox 删 #72 blocker 并离开 pending，89→88；2026-12-11 全屋不装地插 sock_master_projector 退役 −1，91→90；2026-12-12 合并 landing 梳妆台组后低斗柜/南床头柜对象并退场，90→89）`);
+    assert.equal(withBlocker.length, 90, `带 blocker 的构件数：${withBlocker.length}（2026-12-14 合并客厅半去客厅化/玄关改造：light_living_east_down_4 的 site_measurement blocker 与玄关感应器 sensor_entry_foyer 新增 blocker 各 +1，88→90；2026-12-14 网络汇聚点进导台柜 sock_weakbox 删 #72 blocker 并离开 pending，89→88；2026-12-11 全屋不装地插 sock_master_projector 退役 −1，91→90；2026-12-12 合并 landing 梳妆台组后低斗柜/南床头柜对象并退场，90→89）`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

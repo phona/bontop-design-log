@@ -238,6 +238,8 @@ STRONG_GROUPS = [
     ('dedicated_waterbar_s1', 'strong-floor-waterbar-s1', 'S1 饮水机专线'),
 ]
 # h≥1.5 一律留顶；sock_kitchen_appliance_cabinet（h=1.25）与 sock_kitchen_counter_east 的竖升均穿矮柜，复跑 lint 仍报家具碰撞，故亦留顶。
+# 2026-12-14 注：sock_master_projector（2026-12-11 全屋不装地插）与 sock_living_tv_high（2026-12-11 西墙高位插座删除）两 id 已退役；
+# 常量保留不改行为，仅为历史脚本可重跑。
 CEILING_KEEP = {'sock_master_projector', 'sock_living_curtain', 'sock_living_drying', 'sock_living_tv_led', 'sock_living_tv_high', 'sock_weakbox',
                 'sock_master_curtain', 'sock_study_curtain', 'sock_parent_curtain', 'sock_balcony_waterheater',
                 'sock_kitchen_appliance_cabinet', 'sock_kitchen_counter_east'}

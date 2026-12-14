@@ -237,11 +237,13 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.sink',
       'kitchen.water_heater',
       'kitchen.west_low_cabinet',
-      'ld.coffee_table',
+      'ld.footstool',
       'ld.fridge',
+      'ld.low_chest_north',
+      'ld.low_chest_south',
       'ld.plant_fiddle',
+      'ld.side_table',
       'ld.tv_65',
-      'ld.tv_wall_low',
       'ld.wall_cabinet_tall',
       'mb.bed_180',
       'mb.bedside_cabinet_north',
@@ -325,7 +327,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 批 A：55 → 54——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）；总 placed 74→73，未绑定仍 73−54=19 件。
     // 2026-12-12：54 → 53——mb.bedside_cabinet_south 与 mb.low_dresser 退场（−2），新增 mb.dressing_cabinet
     // （经 anti_penetration_pair 与 model_package_link 两通道进反查，+1）；总 placed 73→72，未绑定仍 72−53=19 件。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*52\*\* 件/);
+    // 2026-12-14 合并客厅半去客厅化/玄关改造：分支新增的 ld.side_table / ld.footstool 经 MODEL-P2-060 包链接
+    // 进入绑定通道，被机器绑定引用的对象 52→54 件（已挂业务链接仍 48 件）。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*54\*\* 件/);
   });
 });
 

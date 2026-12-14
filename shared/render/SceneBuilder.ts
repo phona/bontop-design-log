@@ -100,8 +100,8 @@ export interface SceneMaterialProvider {
   slidingDoorRail?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' | 'multi_panel_sliding_door_run' }>) => THREE.Material;
   slidingDoorFrame?: (element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' | 'multi_panel_sliding_door_run' }>) => THREE.Material;
   slidingDoorGlass?: (context: { element: Extract<SceneElement, { type: 'sliding_door_run' | 'pocket_door_run' | 'single_pocket_door_run' }>; paneWidth: number }) => THREE.Material;
-  /** 家具内置长虹玻璃：shared 先建透明实体，浏览器在此换成已注册材质。 */
-  furnitureGlass?: (context: { paneWidth: number }) => THREE.Material;
+  /** 家具内置长虹玻璃：shared 先建透明实体，浏览器在此换成已注册材质。tint 缺省为淡蓝。 */
+  furnitureGlass?: (context: { paneWidth: number; tint?: number }) => THREE.Material;
   multiPanelSlidingDoorGlass?: (element: Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }>) => THREE.Material;
   singlePocketDoorLeaf?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
   singlePocketDoorCasing?: (element: Extract<SceneElement, { type: 'single_pocket_door_run' }>) => THREE.Material;
@@ -956,6 +956,33 @@ function addPocketDoorRun(root: THREE.Group, element: PocketDoorElement, provide
     panel.position.set(a.x + (b.x - a.x) * (along / length) + nx * track, element.height / 2, a.z + (b.z - a.z) * (along / length) + nz * track);
     panel.rotation.y = angle;
     group.add(panel);
+  }
+  // 2026-12-11 round 15 item 3（开态“中间有空洞”）：叠收区无任何遮挡，门扇又藏在冰箱后，
+  // 餐厅侧看洞口只剩裸洞。恢复南挡板——2026-12-03 C 形挡板（18mm 木饰面 #b79e7c、高 2.5m）
+  // 的南板；东/北回板不做：东回板会挡住关态 0 号扇东缘（关态东缘 8.1665 > 回板西面 8.131），
+  // 北侧已有西墙电器柜背遮挡。本板为固定件：开/关态都在，门扇在其北侧滑动，不相交；
+  // 顶 2.5m 贴餐厅吊顶带底（2.502）。此举部分推翻 2026-12-03“外侧完全开放”冻结决定，
+  // 见 config/model/envelope/openings.yaml 注释与 CHANGE-PLAN §16.3。
+  // 沿位/法向均由门扇几何派生（改洞口尺寸、扇数后自动跟随），不写死绝对坐标。
+  if (element.pocket_side !== 'end') {
+    const stackAlong = panelWidth / 2 - 0.05;
+    const stackSouthFace = (panels - 1) * 0.05 - 0.05 + depth / 2;
+    const baffleGap = 0.0235;
+    const baffleThick = 0.018;
+    const baffleHeight = 2.5;
+    const baffle = new THREE.Mesh(
+      new THREE.BoxGeometry(outerWidth, baffleHeight, baffleThick),
+      new THREE.MeshStandardMaterial({ color: 0xb79e7c, roughness: 0.6 }),
+    );
+    baffle.userData = { objectId: `pocket_door:${element.id}`, hoverable: true, type: 'pocket_door' };
+    baffle.name = `pocket_door:${element.id}:baffle-south`;
+    baffle.position.set(
+      a.x + (b.x - a.x) * (stackAlong / length) + nx * (stackSouthFace + baffleGap + baffleThick / 2),
+      baffleHeight / 2,
+      a.z + (b.z - a.z) * (stackAlong / length) + nz * (stackSouthFace + baffleGap + baffleThick / 2),
+    );
+    baffle.rotation.y = angle;
+    group.add(baffle);
   }
   if (!existing) root.add(group);
   return group;
@@ -2084,7 +2111,8 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
         throw new Error(`家具 ${item.id ?? item.type} 长虹玻璃缺 glassPaneWidth，无法按玻璃宽度设置竖纹`);
       }
       const previous = (object as THREE.Mesh).material;
-      (object as THREE.Mesh).material = context.materialProvider!.furnitureGlass!({ paneWidth });
+      const tint = object.userData.glassTint;
+      (object as THREE.Mesh).material = context.materialProvider!.furnitureGlass!({ paneWidth, tint: typeof tint === 'number' ? tint : undefined });
       if (previous instanceof THREE.Material) previous.dispose();
     });
   }

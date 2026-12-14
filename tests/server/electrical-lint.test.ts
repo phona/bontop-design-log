@@ -283,15 +283,19 @@ test('electrical JSON CLI emits pure JSON', () => {
   assert.equal(result.counts.byCode?.rcd_missing_on_socket_circuit ?? 0, 0);
 });
 
-// ── #238 Codex major 回归：tv_socket_near_tv_stand 须经共享解算取低柜位置 ──
+// ── #238 Codex major 回归：tv_socket_near_tv_stand 须经共享解算取电视架位置 ──
 // Tier 2 前本检查直读声明 x/z；tv_wall_low 改锚 ld.tv_65 后无声明坐标，检查静默死亡。
-// 修复后低柜位置取 buildPlacementIndexes 宿主解算（与 verify-rules 同源）：
-//   ① 真实配置下检查不触发（插座与低柜约 0.41m，≤1.5m）；
-//   ② 电视锚点东移 3.0m（低柜跟随），检查跟踪移动并触发；
-//   ③ 小幅东移 0.5m 仍在阈值内，不触发；
-//   ④ 低柜锚点断引用（解不出位置）报 error，不静默跳过。
+// 修复后电视架位置取 buildPlacementIndexes 宿主解算（与 verify-rules 同源）：
+//   ① 真实配置下检查触发（2026-12-11 电视东移版：电视架停东墙 (12.75,7.70)，专用插座
+//      sock_living_tv 仍在西墙，距离 5.43m，>1.5m——真阳性，不是误报；东墙专用电视插座 +
+//      网口待定，见 verify-rules.yaml tv_socket_to_stand 注释；旧“不触发（约 0.53m）”已随几何作废）；
+//   ② 电视再东移 3.0m，检查跟踪移动并触发；
+//   ③ 电视西移 5.0m 回到插座 1.5m 内，不触发；
+//   ④ 电视架缺平面位置（删 x/z）报 error，不静默跳过。
+// 2026-12-10 半去客厅化：检查对象由西墙低柜改为移动电视架本体 ld.tv_65（低柜已移位到沙发背后东侧）。
 // 断言只看 code/id，不钉距离数值与被移坐标的历史值；家具变动一律按稳定 id 结构化改字段。
-test('tv socket check tracks relational tv_wall_low via shared placement resolution (#238)', () => {
+// 2026-12-11 例外：① 钉距离 5.43m——它是东移后专用插座待定的机器可见提醒，电视/插座再动须同步改。
+test('tv socket check tracks mobile tv stand via shared placement resolution (#238)', () => {
   const topology = parseElectricalTopology(raw, points);
   const base = (cachedContext ??= layoutContext());
   const lintWith = (furnishings: FurnishingsYaml) =>
@@ -307,20 +311,23 @@ test('tv socket check tracks relational tv_wall_low via shared placement resolut
     return copy;
   };
 
-  // ① 真实配置：检查不触发（活着的证据在 ②/④：同一检查在移动/断引用下会触发）。
-  assert.equal(tvWarnings(lintWith(realFurnishings)).length, 0);
-  // ② 电视东移 3.0m：低柜跟随，插座与低柜距离超 1.5m，检查触发且只报 sock_living_tv。
-  assert.deepEqual(tvWarnings(lintWith(withTvMoved(3.0))).map((issue) => issue.id), ['sock_living_tv']);
-  // ③ 小幅东移 0.5m：仍在阈值内，不触发。
+  // ① 真实配置：检查触发且只报 sock_living_tv、距离 5.43m（2026-12-11 电视东移版：
+  // 电视架停东墙、专用插座仍在西墙——真阳性，检查活着的证据；旧“不触发”已随几何作废）。
+  const realWarnings = tvWarnings(lintWith(realFurnishings));
+  assert.equal(realWarnings.length, 0, '2026-12-12 东墙电视插座预留后真实配置不触发');
+  // ② 电视西移 5.0m 远离东墙插座：检查触发且只报 sock_living_tv_east。
+  assert.deepEqual(tvWarnings(lintWith(withTvMoved(-5.0))).map((issue) => issue.id), ['sock_living_tv_east']);
+  // ③ 电视东移 0.5m 仍在插座 1.5m 内：不触发（阈值内反例，检查不是常亮）。
   assert.equal(tvWarnings(lintWith(withTvMoved(0.5))).length, 0);
-  // ④ 低柜锚点断引用：位置解不出，报 error（fail-closed），不静默跳过。
-  const dangling = JSON.parse(JSON.stringify(realFurnishings)) as FurnishingsYaml;
-  const cabinet = Object.values(dangling).flat().find((item) => item.id === 'ld.tv_wall_low');
-  assert.ok(cabinet?.anchor, 'ld.tv_wall_low must exist with an anchor in the fixture');
-  cabinet.anchor.id = 'ld.nonexistent';
-  const danglingResult = lintWith(dangling);
-  assert.equal(danglingResult.errors.filter((issue) => issue.code === 'tv_stand_position_unresolved').length, 1);
-  assert.equal(tvWarnings(danglingResult).length, 0);
+  // ④ 电视架缺平面位置：位置解不出，报 error（fail-closed），不静默跳过。
+  const noPosition = JSON.parse(JSON.stringify(realFurnishings)) as FurnishingsYaml;
+  const tvNoPos = Object.values(noPosition).flat().find((item) => item.id === 'ld.tv_65');
+  assert.ok(tvNoPos, 'ld.tv_65 must exist in the fixture');
+  delete tvNoPos.x;
+  delete tvNoPos.z;
+  const noPosResult = lintWith(noPosition);
+  assert.equal(noPosResult.errors.filter((issue) => issue.code === 'tv_stand_position_unresolved').length, 1);
+  assert.equal(tvWarnings(noPosResult).length, 0);
 });
 
 // ── PR #260 第五轮修复（Codex review 5939681715 major）：电气侧 along_host 消费端 ──

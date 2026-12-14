@@ -5,54 +5,16 @@
       {
         "id": "light_living_dome",
         "type": "dome",
-        "style": "multi_globe_semi_flush_chandelier",
-        "finish": "antique_wood_copper_opal",
-        "outerWidth": 0.88,
-        "outerDepth": 0.88,
-        "totalThickness": 0.445,
-        "canopyDiameter": 0.13,
-        "canopyThickness": 0.035,
-        "stemRadius": 0.006,
-        "stemLength": 0.1,
-        "jointBallDiameter": 0.05,
-        "hubUpperDiscDiameter": 0.16,
-        "hubUpperDiscThickness": 0.04,
-        "hubUpperDiscCenterOffsetY": -0.215,
-        "hubDiscGap": 0.1045,
-        "hubLowerDiscDiameter": 0.13,
-        "hubLowerDiscThickness": 0.04,
-        "hubLowerDiscCenterOffsetY": -0.3595,
-        "hubFinialDiameter": 0.065,
-        "armTubeRadius": 0.007,
-        "armBow": 0.1,
-        "socketDiameter": 0.04,
-        "socketHeight": 0.05,
-        "globeDiameter": 0.15,
-        "globeHeight": 0.14,
-        "armTiers": [
-          {
-            "count": 4,
-            "angularOffsetDeg": 0,
-            "globeRadius": 0.365,
-            "globeCenterOffsetY": -0.375,
-            "hubAttachment": "lower_disc",
-            "armStartRadius": 0.058,
-            "armStartOffsetY": -0.3595,
-            "sweep": "rise",
-            "tiltDeg": 0
-          },
-          {
-            "count": 4,
-            "angularOffsetDeg": 45,
-            "globeRadius": 0.365,
-            "globeCenterOffsetY": -0.375,
-            "hubAttachment": "lower_disc",
-            "armStartRadius": 0.058,
-            "armStartOffsetY": -0.3595,
-            "sweep": "rise",
-            "tiltDeg": 0
-          }
-        ]
+        "style": "slim_ring_ceiling_light",
+        "finish": "brass_opal",
+        "outerDiameter": 1,
+        "ringRadius": 0.46,
+        "ringTubeRadius": 0.04,
+        "diffuserDiameter": 0.82,
+        "diffuserThickness": 0.02,
+        "totalThickness": 0.06,
+        "canopyDiameter": 0.3,
+        "canopyThickness": 0.02
       },
       {
         "id": "light_dining_pendant",
@@ -206,6 +168,19 @@
         "x": 13.245,
         "y": 2.5,
         "z": 8.47
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
+      "id": "light_living_east_down_4",
+      "room": "living_dining",
+      "type": "downlight",
+      "position": {
+        "x": 13.245,
+        "y": 2.5,
+        "z": 9
       },
       "temperatureK": 3000,
       "enabled": true,

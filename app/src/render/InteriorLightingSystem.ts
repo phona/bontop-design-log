@@ -7,6 +7,7 @@ import { buildSculpturalDomeVisual, getSculpturalDomeConfig } from '@shared/rend
 import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig, getMultiGlobeGlobeCenters } from '@shared/render/MultiGlobeChandelierGeometry';
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from '@shared/render/SemiFlushDomeGeometry';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from '@shared/render/CloudOrbCeilingLightGeometry';
+import { buildSlimRingCeilingLightVisual, getSlimRingCeilingLightConfig } from '@shared/render/SlimRingCeilingLightGeometry';
 import { buildLedStripVisual, buildPanelLightVisual } from '@shared/render/LightingFixtureBuilder';
 
 /**
@@ -387,6 +388,12 @@ export class InteriorLightingSystem {
     // 客厅八头灯的可见几何与 LightingFixtureBuilder 共用同一构造器。
     const multiGlobeConfig = getMultiGlobeChandelierConfig(this.lighting, fixture.id);
     if (multiGlobeConfig) return buildMultiGlobeChandelierVisual(fixture, multiGlobeConfig, color);
+
+    // 2026-12-11 第三轮根因：贴顶薄环分支只在 LightingFixtureBuilder（导出路径）有，
+    // 浏览器用的 InteriorLightingSystem 从来没接过——主灯一直回落到 0.2m 半球白盘，
+    // 前两轮只调环管/颜色全改在浏览器读不到的值上。按 LightingFixtureBuilder 的同顺序补上。
+    const slimRingConfig = getSlimRingCeilingLightConfig(this.lighting, fixture.id);
+    if (slimRingConfig) return buildSlimRingCeilingLightVisual(fixture, slimRingConfig, color);
 
     // 保留 R12 半吸顶样式的通用几何；当前餐厅灯使用上面的云团灯分支。
     const semiFlushConfig = getSemiFlushDomeConfig(this.lighting, fixture.id);

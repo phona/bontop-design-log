@@ -13,6 +13,7 @@ interface GlassTransmissionSpec {
 /** Browser-only material factory for presentation-specific procedural materials. */
 export class BrowserSceneMaterials {
   private flutedGlassTexture: THREE.CanvasTexture | null = null;
+  private flutedGlassColorTexture: THREE.CanvasTexture | null = null;
   private blindSlatTexture: THREE.CanvasTexture | null = null;
   // transmission>0 会让 three.js 每帧把整帧不透明场景先渲进 transmission render target
   // （全场景画两遍，draw call 翻倍），默认走 opacity 快路径，高保真仅在导出/取证时开启。
@@ -102,7 +103,9 @@ export class BrowserSceneMaterials {
     }), { transmission: 0.96, ior: 1.5, thickness: 0.012, attenuationDistance: 1 });
   }
 
-  makeFlutedGlassMaterial(paneWidth: number): THREE.MeshPhysicalMaterial {
+  // tint/opacity 缺省为淡蓝 GLASS_COLOR / 0.6（家具屏风与玄关长虹镜）；口袋门玻璃另传 opacity 0.35，
+  // 与 shared 默认 glassMaterial（0.32）对齐、半透，色相不动（不改玻璃颜色）。
+  makeFlutedGlassMaterial(paneWidth: number, tint: number = GLASS_COLOR, opacity: number = GLASS_OPACITY): THREE.MeshPhysicalMaterial {
     if (!this.flutedGlassTexture) {
       const canvas = document.createElement('canvas');
       canvas.width = 256;
@@ -110,9 +113,9 @@ export class BrowserSceneMaterials {
       const context = canvas.getContext('2d');
       if (!context) {
         return this.registerGlass(new THREE.MeshPhysicalMaterial({
-          color: GLASS_COLOR,
+          color: tint,
           transparent: true,
-          opacity: GLASS_OPACITY,
+          opacity,
           roughness: 0.05,
           metalness: 0,
           side: THREE.DoubleSide,
@@ -127,15 +130,33 @@ export class BrowserSceneMaterials {
       }
       this.flutedGlassTexture = new THREE.CanvasTexture(canvas);
       this.flutedGlassTexture.wrapS = THREE.RepeatWrapping;
+      // 2026-12-11 竖纹可读性：roughnessMap/bumpMap 在本仓扁平光照下几乎不显形，
+      // 截图里竖纹看不见（只剩半透）。另建一幅同相位浅色带 map（亮度约 0.82–1.0，
+      // 只调明暗、不改色相），让竖纹在色块渲染里直接读出来；仍是程序化色块，不做写实。
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = 256;
+      colorCanvas.height = 4;
+      const colorContext = colorCanvas.getContext('2d');
+      if (colorContext) {
+        for (let x = 0; x < colorCanvas.width; x++) {
+          const t = (x % period) / period;
+          const value = Math.round(232 + 23 * Math.sin(t * Math.PI * 2));
+          colorContext.fillStyle = `rgb(${value},${value},${value})`;
+          colorContext.fillRect(x, 0, 1, colorCanvas.height);
+        }
+        this.flutedGlassColorTexture = new THREE.CanvasTexture(colorCanvas);
+        this.flutedGlassColorTexture.wrapS = THREE.RepeatWrapping;
+        this.flutedGlassColorTexture.colorSpace = THREE.SRGBColorSpace;
+      }
     }
 
     const stripes = this.flutedGlassTexture.clone();
     stripes.needsUpdate = true;
     stripes.repeat.x = Math.max(1, Math.round(paneWidth / 0.012));
     const material = this.registerGlass(new THREE.MeshPhysicalMaterial({
-      color: GLASS_COLOR,
+      color: tint,
       transparent: true,
-      opacity: GLASS_OPACITY,
+      opacity,
       roughness: 0.05,
       metalness: 0,
       side: THREE.DoubleSide,
@@ -144,6 +165,12 @@ export class BrowserSceneMaterials {
     material.roughnessMap = stripes;
     material.bumpMap = stripes;
     material.bumpScale = 0.3;
+    if (this.flutedGlassColorTexture) {
+      const colorStripes = this.flutedGlassColorTexture.clone();
+      colorStripes.needsUpdate = true;
+      colorStripes.repeat.x = stripes.repeat.x;
+      material.map = colorStripes;
+    }
     return material;
   }
 
@@ -210,6 +237,8 @@ export class BrowserSceneMaterials {
   dispose(): void {
     this.flutedGlassTexture?.dispose();
     this.flutedGlassTexture = null;
+    this.flutedGlassColorTexture?.dispose();
+    this.flutedGlassColorTexture = null;
     this.blindSlatTexture?.dispose();
     this.blindSlatTexture = null;
     this.glassRegistry.clear();

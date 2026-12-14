@@ -3525,7 +3525,7 @@ describe('HouseScene 诊断生命周期：diagnostics 只描述当前这次场�
     const scene = Object.create(HouseScene.prototype) as any;
     scene.builderViewRoot = new THREE.Group();
     scene.demolitionRenovationActive = true;
-    for (const [action, sourceObjectId] of [['demolish', 'w_part_a'], ['demolish', 'w_part_a'], ['modify', 'living_west_step_fill'], ['new', 'w_st_north']] as const) {
+    for (const [action, sourceObjectId] of [['demolish', 'w_part_a'], ['demolish', 'w_part_a'], ['modify', 'strip_putty_living_walls'], ['new', 'w_st_north']] as const) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
       mesh.userData = { inspectionLayer: 'demolition-renovation', renovationAction: action, sourceObjectId };
       scene.builderViewRoot.add(mesh);

@@ -666,7 +666,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 与 sock_study_curtain（客房，w_be_west / along=4.25）也由沿墙改盒内绝对点位，沿墙点位 89→87。
     // 2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙点位（w_st_east 东脸）
     // 改柜面挂载（ld.island_cabinet_e 东面，见下节挂载点位），沿墙点位 84→82。
-    assert.equal(wallPoints, 82, '沿墙点位数量变化：2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 83, '沿墙点位数量变化：2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -728,7 +728,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-12：新增三斗柜 mb.dressing_cabinet 当南床头柜（墙锚 w_mb_east 西脸、along 3.45），挂墙家具 26→27。
     // 2026-12-12 业主裁定梳妆台坐东朝西：mb.dressing_table 由房间相对摆位改回墙锚 w_mb_east 西脸（along 3.40），
     // 挂墙家具 27→28；两件均走数据驱动的 referenceWallFurniture 独立复算（非字面量断言）。
-    assert.equal(wallFurniture, 30, '挂墙家具数量变化：2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
+    assert.equal(wallFurniture, 33, '挂墙家具数量变化：2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

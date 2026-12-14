@@ -627,12 +627,16 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 76 个不同孔位**"
+    # 2026-12-14 合并客厅半去客厅化/玄关改造：删西墙高位插座 sock_living_tv_high 及其供电路由
+    # strong-power-living-tv-high，该路由唯一占用的穿墙孔随之退出（声明数不变、孔位 76→75）；
+    # 新增的 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch /
+    # strong-light-entry-sensor 四条支线均不穿墙。派生孔位由 tests/server/penetration-derivation.test.ts 实算。
+    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 75 个不同孔位**"
     unit: 条
     as_of: 2026-12-14
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*144 条声明、落在 76 个不同孔位\*\*'
+        extract: '合计 \*\*144 条声明、落在 75 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1818,7 +1822,11 @@ contracts:
     #  旧两大平面各带走 1 处低于完成面 hit；双引擎实算 54→52，涉及路线 50→48、涉及分区 18→16。
     # 授权来源：业主 2026-12-09/10 主卧裁定（窗帘盒坐在上飘窗下面）的同款口径在书房/客房落地；
     # DEC 体系已退役、无新 DEC 编号。severity/tolerance/三方对账结构一字未动，机器实算仍是唯一裁判。
-    registered_conflicts: 50
+    # 2026-12-14 合并客厅半去客厅化/玄关改造：东墙电视插座支线 strong-power-living-tv-east 与第 7 盏东筒灯支线
+    # strong-light-living-east-down-4-branch 各新增 1 处①类竖直下引至设备点位末点，双引擎实算 50→52
+    # （verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），
+    # 涉及路线 46→48、分区 16 不变。授权为本次合并后两条新支线本身；severity/tolerance/三方对账结构一字未动。
+    registered_conflicts: 52
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。

@@ -25,7 +25,7 @@
   applies_to: [web, blender]
 - id: light_living_dome
   anchorY_offset: 0
-  basis: "DEC-2026-10-16-R2：渲染锚点继续与 electrical.height 对齐为天花安装面（2026-11-27 业主实测回填：客厅板底 2.80→2.820m，electrical.height 同步改为 2.820m；首轮 2715 读数错误，作废）；约0.30m悬垂由共享几何表达，不把视觉下沉写成电气高度。"
+  basis: "DEC-2026-10-16-R2：渲染锚点继续与 electrical.height 对齐为天花安装面（2026-11-27 业主实测回填：客厅板底 2.80→2.820m，electrical.height 同步改为 2.820m；首轮 2715 读数错误，作废）；2026-12-10 软装换款：主灯改贴顶薄环，总厚 0.06m，约 0.06m 悬垂由共享几何表达，不把视觉下沉写成电气高度。旧异形灯/八头灯悬垂见 git 历史。"
   reason: "DEC-2026-10-13-R1曾将挂点从顶板面降25cm以表现通用灯罩下缘；DEC-2026-10-16-R1/R2均将锚点恢复到安装面2.80m，灯体外形高度只由共享几何控制。"
   applies_to: [web, blender]
 - id: light_living_west_down_1
@@ -57,6 +57,11 @@
   anchorY_offset: 0
   basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
   reason: "2026-12-06 至 12-07 全屋筒灯评审（业主裁定每侧 3 盏）新增；2026-12-07 整圈降到2.50。按嵌入式筒灯表现，不额外下沉。"
+  applies_to: [web, blender]
+- id: light_living_east_down_4
+  anchorY_offset: 0
+  basis: "筒灯嵌入客厅东侧浅口字边吊吊底 y=2.50m（2026-12-07 整圈降到2.50，此前2.65），饰圈与完成面齐平"
+  reason: "2026-12-11 roam3 评审 P1-4 新增（与东柜中心 z=9.00 对齐，管柜顶画与花瓶）。按嵌入式筒灯表现，不额外下沉。"
   applies_to: [web, blender]
 - id: light_master_dome
   anchorY_offset: 0

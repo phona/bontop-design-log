@@ -245,7 +245,7 @@ const PointAnchorSchema = z.object({
 }
 
 export const ElectricalPointSchema = z.object({
-  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']),
+  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light', 'motion_sensor']),
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
@@ -587,8 +587,10 @@ export const ElectricalTopologyCircuitSchema = z.object({
   capacity: nonEmpty.optional(), wire_size: nonEmpty.optional(), breaker: nonEmpty.optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologyControlSchema = z.object({
-  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer']), status: ElectricalTopologyStatusSchema,
-  switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty), note: z.string().optional(),
+  id: nonEmpty, kind: z.enum(['switch', 'switch_2way', 'switch_multiway', 'dimmer', 'motion_sensor']), status: ElectricalTopologyStatusSchema,
+  switch_point_ids: z.array(nonEmpty), target_point_ids: z.array(nonEmpty),
+  // 2026-12-11 玄关感应开灯：motion_sensor 控制组的触发器 id，与 switch_point_ids 二选一。
+  sensor_point_ids: z.array(nonEmpty).optional(), note: z.string().optional(),
 }).strict();
 export const ElectricalTopologySchema = z.object({
   version: nonEmpty, panels: z.array(ElectricalTopologyPanelSchema), circuits: z.array(ElectricalTopologyCircuitSchema),
@@ -1015,8 +1017,78 @@ export const CloudOrbCeilingLightConfigSchema = z.object({
     }
   }
 });
+/** 2026-12-10 半去客厅化：客厅主灯异形吸顶灯；三枚错位扁平蛋白石灯瓣，尺寸全为预演值，待具体款式/SKU 定。 */
+export const IrregularCeilingLightConfigSchema = z.object({
+  id: nonEmpty,
+  type: z.literal('dome'),
+  style: z.literal('irregular_ceiling_light'),
+  finish: z.literal('walnut_opal'),
+  outerWidth: finiteNumber.positive(),
+  outerDepth: finiteNumber.positive(),
+  totalThickness: finiteNumber.positive(),
+  canopyDiameter: finiteNumber.positive(),
+  canopyThickness: finiteNumber.positive(),
+  lobes: z.array(z.object({
+    id: nonEmpty,
+    xOffset: finiteNumber,
+    zOffset: finiteNumber,
+    diameter: finiteNumber.positive(),
+    thickness: finiteNumber.positive(),
+  }).strict()).length(3),
+}).strict().superRefine((value, ctx) => {
+  if (value.canopyDiameter >= Math.min(value.outerWidth, value.outerDepth)) {
+    ctx.addIssue({ code: 'custom', message: 'ceiling canopy must fit inside the fixture envelope', path: ['canopyDiameter'] });
+  }
+  const ids = new Set<string>();
+  let maxThickness = 0;
+  for (const [index, lobe] of value.lobes.entries()) {
+    if (ids.has(lobe.id)) ctx.addIssue({ code: 'custom', message: `duplicate lobe id: ${lobe.id}`, path: ['lobes', index, 'id'] });
+    ids.add(lobe.id);
+    if (Math.abs(lobe.xOffset) + lobe.diameter / 2 > value.outerWidth / 2 + 1e-9) {
+      ctx.addIssue({ code: 'custom', message: 'lobe must stay inside the declared body footprint', path: ['lobes', index] });
+    }
+    if (Math.abs(lobe.zOffset) + lobe.diameter / 2 > value.outerDepth / 2 + 1e-9) {
+      ctx.addIssue({ code: 'custom', message: 'lobe must stay inside the declared body footprint', path: ['lobes', index] });
+    }
+    maxThickness = Math.max(maxThickness, lobe.thickness);
+  }
+  if (value.canopyThickness + maxThickness > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'canopy + thickest lobe exceed the total fixture drop', path: ['totalThickness'] });
+  }
+});
+/** 2026-12-10 软装/灯具：客厅主灯贴顶薄环；黄铜环 + 磨砂蛋白石玻璃盘，贴顶、总厚 ≤0.08m，尺寸全为预演值，待具体款式/SKU 定。 */
+export const SlimRingCeilingLightConfigSchema = z.object({
+  id: nonEmpty,
+  type: z.literal('dome'),
+  style: z.literal('slim_ring_ceiling_light'),
+  finish: z.literal('brass_opal'),
+  outerDiameter: finiteNumber.positive(),
+  ringRadius: finiteNumber.positive(),
+  ringTubeRadius: finiteNumber.positive(),
+  diffuserDiameter: finiteNumber.positive(),
+  diffuserThickness: finiteNumber.positive(),
+  totalThickness: finiteNumber.positive(),
+  canopyDiameter: finiteNumber.positive(),
+  canopyThickness: finiteNumber.positive(),
+}).strict().superRefine((value, ctx) => {
+  if (value.canopyDiameter >= value.outerDiameter) {
+    ctx.addIssue({ code: 'custom', message: 'ceiling canopy must fit inside the fixture envelope', path: ['canopyDiameter'] });
+  }
+  if (value.ringRadius + value.ringTubeRadius > value.outerDiameter / 2 + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'brass ring must stay inside the declared body footprint', path: ['ringRadius'] });
+  }
+  if (value.diffuserDiameter > 2 * (value.ringRadius - value.ringTubeRadius) + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'opal diffuser must fit inside the brass ring inner edge', path: ['diffuserDiameter'] });
+  }
+  if (value.canopyThickness + value.ringTubeRadius > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'canopy + ring tube exceed the total fixture drop', path: ['totalThickness'] });
+  }
+  if (value.diffuserThickness > value.totalThickness + 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'diffuser thicker than the total fixture drop', path: ['totalThickness'] });
+  }
+});
 /** Dome render styles share electrical type 'dome'/'ceiling_light'; the style literal discriminates the geometry. */
-export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema]);
+export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema, SlimRingCeilingLightConfigSchema]);
 export const LightingRenderConfigSchema = z.object({
   fixtures: z.array(z.discriminatedUnion('type', [TrackLightConfigSchema, WallLampConfigSchema, DomeFixtureConfigSchema])),
 }).strict();

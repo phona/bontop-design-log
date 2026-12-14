@@ -8,7 +8,7 @@ import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
 
 // 2026-10-05 父母房↔书房功能互换 v0（迭代 parent-room-study-swap-20261005，候选未冻结）：
-// bedroom_se 书房→客房（wardrobe_180 北墙边吊下 + bed_150 床头靠东外墙）；
+// bedroom_se 书房→客房（wardrobe_180 北墙边吊下 + bed_180 床头靠东外墙，2026-12-13 业主现场裁定 1.5→1.8m）；
 // study 父母房→书房（书桌椅原位 + study_seasonal_wardrobe_wall 由客房东墙平移至北墙边吊下）；
 // 2026-10-26 DEC-2026-10-26-R02（墙垛建模 + 衣柜南延）：书桌椅东移至 (6.90,7.80)/(6.30,7.80)，本文件坐标同步；“原位”指互换当时位置，现已作废。
 // 2026-11-27 量房回填：w_st_east 起点 (7.15,5.55)→(7.15,5.455)，along 2.25 不变 → 书桌椅 (6.85,7.705)/(6.25,7.705)（x 亦随东墙 7.20→7.15 西移 0.05）。
@@ -101,7 +101,7 @@ test('guest room keeps only sleeping furniture (no desk, chair, seasonal cabinet
   for (const removed of ['desk', 'chair', 'study_seasonal_wardrobe_wall', 'bench_adjustable', 'adjustable_dumbbell_pair', 'rollable_training_mat', 'squat_rack', 'barbell_olympic', 'weight_plate_set', 'rubber_training_mat', 'low_room_cabinet']) {
     assert.equal(guest.some((item) => item.type === removed), false, `${removed} must not appear in bedroom_se furnishings`);
   }
-  for (const kept of ['wardrobe_180', 'bed_150', 'mattress_150', 'curtain_set', 'ceiling_light']) {
+  for (const kept of ['wardrobe_180', 'bed_180', 'mattress_180', 'curtain_set', 'ceiling_light']) {
     assert.equal(guest.some((item) => item.type === kept), true, `${kept} must remain in bedroom_se furnishings`);
   }
 });
