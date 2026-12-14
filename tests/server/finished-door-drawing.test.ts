@@ -95,11 +95,11 @@ const near = (actual: number, expected: number): boolean => Math.abs(actual - ex
 
 /** 真实配置五扇成品门：切口/回填钉值均来自 finishedDoorOpenings 的实测投影。 */
 const finishedDoors = [
-  { id: 'd_bnw', wall: 'w_nw_south', rough: 980, cut: 850, side: 130, header: 395, thickness: 205, axis: 'x' as const, center: -4052.5, ends: [4835.5, 5685.5], hinge: [5685.5, -4052.5], face: [5260.5, -4155], outside: [0, -1], sideRect: [4705.5, -4155, 130, 205], headerRect: [4835.5, -4155, 850, 205] },
-  { id: 'd_mb', wall: 'w_strip_east', rough: 900, cut: 850, side: 50, header: 50, thickness: 210, axis: 'y' as const, center: 4265.4, ends: [-4242.5, -5092.5], hinge: [4265.4, -4242.5], face: [4370.4, -4667.5], outside: [1, 0], sideRect: [4160.4, -5142.5, 210, 50], headerRect: [4160.4, -5092.5, 210, 850] },
-  { id: 'd_bese', wall: 'w_be_west', rough: 885, cut: 850, side: 35, header: 415, thickness: 200, axis: 'y' as const, center: 13470.4, ends: [-4430, -5280], hinge: [13470.4, -4430], face: [13370.4, -4855], outside: [-1, 0], sideRect: [13370.4, -5315, 200, 35], headerRect: [13370.4, -5280, 200, 850] },
-  { id: 'd_study', wall: 'w_st_north', rough: 900, cut: 850, side: 50, header: 395, thickness: 120, axis: 'x' as const, center: -5510, ends: [6160.4, 7010.4], hinge: [6160.4, -5510], face: [6585.4, -5450], outside: [0, 1], sideRect: [7010.4, -5570, 50, 120], headerRect: [6160.4, -5570, 850, 120] },
-  { id: 'd_gbath', wall: 'w_gbath_south_entry', rough: 865, cut: 850, side: 15, header: 395, thickness: 115, axis: 'x' as const, center: -4097.5, ends: [5815.4, 6665.4], hinge: [5815.4, -4097.5], face: [6240.4, -4155], outside: [0, -1], sideRect: [6665.4, -4155, 15, 115], headerRect: [5815.4, -4155, 850, 115] },
+  { id: 'd_bnw', wall: 'w_nw_south', rough: 980, cut: 850, side: 130, header: 195, label: '800×2200', thickness: 205, axis: 'x' as const, center: -4052.5, ends: [4835.5, 5685.5], hinge: [5685.5, -4052.5], face: [5260.5, -4155], outside: [0, -1], sideRect: [4705.5, -4155, 130, 205], headerRect: [4835.5, -4155, 850, 205] },
+  { id: 'd_mb', wall: 'w_strip_east', rough: 900, cut: 850, side: 50, header: 50, label: '800×2200', thickness: 210, axis: 'y' as const, center: 4265.4, ends: [-4242.5, -5092.5], hinge: [4265.4, -4242.5], face: [4370.4, -4667.5], outside: [1, 0], sideRect: [4160.4, -5142.5, 210, 50], headerRect: [4160.4, -5092.5, 210, 850] },
+  { id: 'd_bese', wall: 'w_be_west', rough: 885, cut: 850, side: 35, header: 215, label: '800×2200', thickness: 200, axis: 'y' as const, center: 13470.4, ends: [-4430, -5280], hinge: [13470.4, -4430], face: [13370.4, -4855], outside: [-1, 0], sideRect: [13370.4, -5315, 200, 35], headerRect: [13370.4, -5280, 200, 850] },
+  { id: 'd_study', wall: 'w_st_north', rough: 900, cut: 850, side: 50, header: 195, label: '800×2200', thickness: 120, axis: 'x' as const, center: -5510, ends: [6160.4, 7010.4], hinge: [6160.4, -5510], face: [6585.4, -5450], outside: [0, 1], sideRect: [7010.4, -5570, 50, 120], headerRect: [6160.4, -5570, 850, 120] },
+  { id: 'd_gbath', wall: 'w_gbath_south_entry', rough: 865, cut: 850, side: 15, header: 295, label: '800×2100', thickness: 115, axis: 'x' as const, center: -4097.5, ends: [5815.4, 6665.4], hinge: [5815.4, -4097.5], face: [6240.4, -4155], outside: [0, -1], sideRect: [6665.4, -4155, 15, 115], headerRect: [5815.4, -4155, 850, 115] },
 ] as const;
 
 function dxfFrameCapMatches(line: [number, number, number, number], spec: typeof finishedDoors[number]): boolean {
@@ -240,8 +240,14 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
-  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 49, '既有推拉/口袋门 2 + 五扇成品门各 7 + 客卫三联动门 12');
-  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 50, '五扇门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字');
+  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 56, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12');
+  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五扇门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫仅 4 条门头矩形线 + 2 条文字（无侧边）');
+
+  // 2026-12-14 主卫门扇高 2.1（只声明高、门宽待门厂）：仍按完成状态出图，标注写明 790×2100 与 300mm 门头；
+  // 图中 790 是毛坯宽回落占位、不是门扇规格（主验收人 2026-12-14 裁定，见门行注释与实施报告）；
+  // 毛坯 790 = 占位宽，无侧边回填，所以回填文字只有门头一段。
+  assert.ok(textsOn(entities, DXF_LAYERS.DOOR[0]).includes('d_mbath 成品门 790×2100'), 'd_mbath 成品门文字');
+  assert.ok(textsOn(entities, DXF_LAYERS.WALL_INFILL[0]).includes('门头回填 H300'), 'd_mbath 门头回填文字');
   assert.equal(result.stats[DXF_LAYERS.SKIRT[0]], 59, '踢脚线实体数不变，但成品门缺口按完成切口位移');
 
   // d_bnw 宿主墙的毛坯缺口仍是 980mm：两条面线各自在 [4705.5,5685.5] 断开。
@@ -285,7 +291,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
     assert.equal(caps.length, 4, `${spec.id}: 门框外沿两端各两条半线`);
     const doorTexts = textRecordsOn(entities, DXF_LAYERS.DOOR[0]);
     const infillTexts = textRecordsOn(entities, DXF_LAYERS.WALL_INFILL[0]);
-    const line1 = `${spec.id} 成品门 800×2000`;
+    const line1 = `${spec.id} 成品门 ${spec.label}`;
     const line2 = `门头回填 H${spec.header}｜侧边回填 W${spec.side}`;
     const doorText = doorTexts.find((text) => text.text === line1);
     const infillText = infillTexts.find((text) => text.text === line2);
@@ -313,7 +319,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，五扇成品门�
     assert.equal(infillLines.length, 8, `${spec.id}: 侧边墙带 4 线 + 门头虚线矩形 4 线`);
   }
 
-  assert.equal(entities.filter((entity) => entity.type === 'LINE' && entity['8'] === DXF_LAYERS.WALL_INFILL[0] && entity['6'] === 'CONTINUOUS').length, 5, '五扇门各一条引线');
+  assert.equal(entities.filter((entity) => entity.type === 'LINE' && entity['8'] === DXF_LAYERS.WALL_INFILL[0] && entity['6'] === 'CONTINUOUS').length, 6, '六扇门各一条引线（2026-12-14 主卫进入完成态门分支）');
   assertAnnotationGroupsDoNotOverlap(dxfAnnotationGroups);
 
   const legend = textsOn(entities, DXF_LAYERS.D_LEGEND[0]);
@@ -377,8 +383,8 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   const result = realPlan();
   assert.deepEqual(result.errors, []);
   assert.ok(result.warnings.some((warning) => warning.includes('w_kit_balc_door') && warning.includes('d_kit_balc')));
-  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 20, '五扇门各 2 矩形 + 1 合并文字 + 1 引线');
-  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 31, '旧 16 + 五扇门框外沿 10 + 五扇成品门文字 5');
+  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 23, '五扇门各 2 矩形 + 1 合并文字 + 1 引线；主卫 1 门头矩形 + 1 合并文字 + 1 引线');
+  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 34, '旧 16 + 六扇门框外沿 12（2026-12-14 主卫进入完成态门分支）+ 六扇成品门文字 6');
 
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
     { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 2272, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
@@ -401,7 +407,7 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
     assert.equal(doorLines.filter((line) => planFrameMatches(line, spec)).length, 2, `${spec.id}: 门框外沿两条跨墙厚短线`);
     assert.ok(rects.some((rect) => rectMatches(rect, spec.sideRect)), `${spec.id}: 侧边回填矩形`);
     assert.ok(rects.some((rect) => rectMatches(rect, spec.headerRect)), `${spec.id}: 门头回填矩形`);
-    const line1 = `${spec.id} 成品门 800×2000`;
+    const line1 = `${spec.id} 成品门 ${spec.label}`;
     const line2 = `门头回填 H${spec.header}｜侧边回填 W${spec.side}`;
     const doorText = doorTexts.find((text) => text.text === line1);
     const infillText = infillTexts.find((text) => text.text === line2);
@@ -415,20 +421,20 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
       ((near(line.x1, spec.face[0]) && near(line.y1, spec.face[1])) || (near(line.x2, spec.face[0]) && near(line.y2, spec.face[1]))));
     assert.equal(leaders.length, 1, `${spec.id}: 一条引线指向门头回填长边 / 门框外沿中点`);
   }
-  assert.equal(infillLeaders.length, 5, '五扇门各一条引线');
+  assert.equal(infillLeaders.length, 6, '六扇门各一条引线（2026-12-14 主卫进入完成态门分支）');
   assertAnnotationGroupsDoNotOverlap(planAnnotationGroups);
 
   const svg = toSvg(result);
-  for (const spec of finishedDoors) assert.ok(svg.includes(`${spec.id} 成品门 800×2000`), `${spec.id}: SVG 含成品门文字`);
+  for (const spec of finishedDoors) assert.ok(svg.includes(`${spec.id} 成品门 ${spec.label}`), `${spec.id}: SVG 含成品门文字`);
   assert.ok(svg.includes('id="layer-wall-infill"'));
   // 回填矩形必须真的写进 SVG：此前 rect 只在有 fill 的图层出图，wall-infill 没有 fill，
   // 整层只剩文字、图上看不到虚线矩形（2026-12-07 看图验收发现；原断言只查了图层组存在）。
   const infillGroup = /<g id="layer-wall-infill"[^>]*>([\s\S]*?)<\/g>/.exec(svg)?.[1] ?? '';
-  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 10, '五扇门各一个侧边回填 + 一个门头回填矩形，虚线轮廓');
+  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 11, '五扇门各一个侧边回填 + 一个门头回填矩形，主卫仅一个门头回填矩形，虚线轮廓');
   // 引线必须是实线：图层虚线会把 120..300mm 的引线断成一两段，图上像文字前多出一道短横、连不到门洞
   // （2026-12-07 二次看图；DXF 里同一条线是显式 CONTINUOUS）。
   const infillLineTags = infillGroup.match(/<line [^>]*\/>/g) ?? [];
-  assert.equal(infillLineTags.filter((tag) => !tag.includes('stroke-dasharray')).length, 5, '五条引线均按实线出图');
+  assert.equal(infillLineTags.filter((tag) => !tag.includes('stroke-dasharray')).length, 6, '六条引线均按实线出图');
   assert.equal(infillLineTags.filter((tag) => tag.includes('stroke-dasharray')).length, 2, '回填图层上除引线外只有图例的两段虚线样线');
   assert.ok(svg.includes('stroke="#e67e22"'));
   assert.ok(svg.includes('stroke-dasharray="120,80"'));

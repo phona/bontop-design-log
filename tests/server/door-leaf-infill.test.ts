@@ -111,7 +111,7 @@ test('d_mb 情形 0.9×2.1 毛坯洞：切口 1.10..1.95、顶 2.05，侧边与�
 test('5 扇成品门配置一致：door_leaf_* 落齐、原始洞口未被改、正常场景无 door_infill', () => {
   const mg: any = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8'));
   const expected: Record<string, { width: number; height: number }> = {
-    d_mb: { width: 0.9, height: 2.1 },
+    d_mb: { width: 0.9, height: 2.3 },
     d_bnw: { width: 0.98, height: 2.445 },
     d_bese: { width: 0.885, height: 2.465 },
     d_study: { width: 0.9, height: 2.445 },
@@ -123,12 +123,13 @@ test('5 扇成品门配置一致：door_leaf_* 落齐、原始洞口未被改、
     const op = found.get(id);
     assert.ok(op, `${id} 应存在`);
     assert.equal(op.door_leaf_width, 0.8, `${id} door_leaf_width`);
-    assert.equal(op.door_leaf_height, 2.0, `${id} door_leaf_height`);
+    assert.equal(op.door_leaf_height, id === 'd_gbath' ? 2.1 : 2.2, `${id} door_leaf_height`);
     assert.equal(op.width, dims.width, `${id} 原始洞宽未被改`);
     assert.equal(op.height, dims.height, `${id} 原始洞高未被改`);
   }
   const mbath = found.get('d_mbath');
-  assert.equal(mbath.door_leaf_width, undefined, 'd_mbath 本轮不纳入，无成品门字段');
+  assert.equal(mbath.door_leaf_width, undefined, 'd_mbath 门宽待门厂按贴砖面复尺，不声明成品门宽');
+  assert.equal(mbath.door_leaf_height, 2.1, 'd_mbath 门扇高 2.1（2026-12-14 业主裁定）');
 
   const layout = resolveLayout(mg);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());

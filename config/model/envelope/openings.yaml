@@ -841,7 +841,7 @@ elements:
     door: d_bese
     room: bedroom_se
     status: confirmed
-    note: "东南次卧开发商原始门体拆除。模型里 d_bese 的 800×2000 为新装成品门，不属拆除；原始门体无几何声明，层里只记规格。"
+    note: "东南次卧开发商原始门体拆除。模型里 d_bese 的 800×2200（2026-12-14 业主裁定门扇高 2.2m；门宽待门厂按贴砖面复尺）为新装成品门，不属拆除；原始门体无几何声明，层里只记规格。"
   - id: demo_railing_glass_walls
     type: demo_railing
     scope: "带玻璃外墙一圈栏杆中模型未建模的部分"

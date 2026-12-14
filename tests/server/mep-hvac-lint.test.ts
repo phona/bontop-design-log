@@ -706,7 +706,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 穿点落在成品门洞范围内：消息必须把「在门洞内」与「离最近门框外沿 0.0645m」分开写，
   // 与施工指引、任务书的处置目标（东移到 x≥4.99）同一个数（2026-12-07 独立评审：此前报 0.00m）。
   assert.match(finishedFrameError?.message ?? '', /is inside door opening d_bnw \(x 4\.84–5\.69\), 0\.0645m from the nearest jamb; keep at least 0\.15m from the door jamb/);
-  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.05m/);
+  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.25m/);
   assertKnownRouteIds(config.routes, 'verify:mep');
   assert.equal(result.counts.routes, config.routes.length, 'verify:mep 路线数须与配置一致');
   // 规则断言取代钉死总数 124：error 代码必须是已知待决集合的子集；家具相关实例逐条落在清单里。

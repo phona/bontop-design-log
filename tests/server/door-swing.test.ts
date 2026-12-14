@@ -25,11 +25,11 @@ const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geo
 
 test('真实配置五扇成品门：投影后的宽、中心、高逐个钉值，且等于 finishedDoorCut 换算', () => {
   const expected: Record<string, { x: number; z: number; width: number; height: number }> = {
-    d_mb: { x: 4.2654, z: 4.6675, width: 0.85, height: 2.05 },
-    d_bnw: { x: 5.2605, z: 4.0525, width: 0.85, height: 2.05 },
-    d_bese: { x: 13.4704, z: 4.855, width: 0.85, height: 2.05 },
-    d_study: { x: 6.5854, z: 5.51, width: 0.85, height: 2.05 },
-    d_gbath: { x: 6.2404, z: 4.0975, width: 0.85, height: 2.05 },
+    d_mb: { x: 4.2654, z: 4.6675, width: 0.85, height: 2.25 },
+    d_bnw: { x: 5.2605, z: 4.0525, width: 0.85, height: 2.25 },
+    d_bese: { x: 13.4704, z: 4.855, width: 0.85, height: 2.25 },
+    d_study: { x: 6.5854, z: 5.51, width: 0.85, height: 2.25 },
+    d_gbath: { x: 6.2404, z: 4.0975, width: 0.85, height: 2.15 },
   };
   for (const [id, dims] of Object.entries(expected)) {
     const wall = realLayout.walls.find((candidate) => candidate.openings?.some((opening) => opening.id === id));
