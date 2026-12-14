@@ -265,7 +265,7 @@
   height: 1.3
   neutral: true
   appearance: { style: warm_white_matte_modular, module: two_way_rocker, faceplate_width: 0.086, faceplate_height: 0.086, projection: 0.008, panel_group: { id: master_door_light_double, role: north, center_spacing: 0.086, union_width: 0.172 } }
-  note: "主卧 L 形上飘窗氛围灯独立智能调光开关；控制 light_master_bay_west_north / light_master_bay_west_south / light_master_bay_south_west / light_master_bay_south_east，与吸顶灯三控分离。零线预留，调光协议与驱动兼容性待选型；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧删 4 盏飘窗底筒灯、改 L 形灯盒两条灯带）：本开关改作 light_master_cove_west / light_master_cove_south 的开关，前句「独立智能调光」作废，kind 由 dimmer 改 switch——这是本轮默认口径（业主要的是「灯盒灯带的氛围光」，未提调光），不是业主明示不要调光；零线预留保留，日后要调光换可调光驱动与开关即可、线路不变；驱动与灯带接口待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 追加：业主原话「灯带应该不需要调光，中性光应该就够了」——上句「不是业主明示不要调光」自此作废（原文保留），改为业主明示不要调光；保持 kind=switch、不加调光，色温两条灯带 3000K→4000K；驱动选型 blocker 不变（只为订货，不为调光）。2026-12-10 追加（业主对「盒子先落薄的、不装灯带、以后想加再加」答「这个我觉得可以」，并指出「上飘窗是不透光的」）：两条 L 形灯带点位 light_master_cove_west / light_master_cove_south 随灯盒退场，control_master_bay_ambient 与两条供电 MEP 路线一并退役（见 topology/mep 段墓碑）。本开关保留为**预留面板**：门口双联左键、h1.3、零线预留、与吸顶灯三控分离均不变，但当前不绑定任何受控灯（不再是任何 control 组的 switch_point_ids），不新增预留点位或新机制；日后要加氛围灯时由业主/电工/商家在水电交底或现场复尺后决定，届时新建 control 组、从照明回路 lighting_bedrooms（C16A+漏保、1.5mm²）新引电源与灯带，不在现配置里留无宿主末端。"
+  note: "主卧 L 形上飘窗氛围灯独立智能调光开关；控制 light_master_bay_west_north / light_master_bay_west_south / light_master_bay_south_west / light_master_bay_south_east，与吸顶灯三控分离。零线预留，调光协议与驱动兼容性待选型；2026-12-06 至 12-07 全屋筒灯评审（业主裁定主卧删 4 盏飘窗底筒灯、改 L 形灯盒两条灯带）：本开关改作 light_master_cove_west / light_master_cove_south 的开关，前句「独立智能调光」作废，kind 由 dimmer 改 switch——这是本轮默认口径（业主要的是「灯盒灯带的氛围光」，未提调光），不是业主明示不要调光；零线预留保留，日后要调光换可调光驱动与开关即可、线路不变；驱动与灯带接口待选型。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。2026-12-08 追加：业主原话「灯带应该不需要调光，中性光应该就够了」——上句「不是业主明示不要调光」自此作废（原文保留），改为业主明示不要调光；保持 kind=switch、不加调光，色温两条灯带 3000K→4000K；驱动选型 blocker 不变（只为订货，不为调光）。2026-12-10 追加（业主对「盒子先落薄的、不装灯带、以后想加再加」答「这个我觉得可以」，并指出「上飘窗是不透光的」）：两条 L 形灯带点位 light_master_cove_west / light_master_cove_south 随灯盒退场，control_master_bay_ambient 与两条供电 MEP 路线一并退役（见 topology/mep 段墓碑）。本开关保留为**预留面板**：门口双联左键、h1.3、零线预留、与吸顶灯三控分离均不变，但当前不绑定任何受控灯（不再是任何 control 组的 switch_point_ids），不新增预留点位或新机制；日后要加氛围灯时由业主/电工/商家在水电交底或现场复尺后决定，届时新建 control 组、从照明回路 lighting_bedrooms（C16A+漏保、1.5mm²）新引电源与灯带，不在现配置里留无宿主末端。2026-12-14 业主裁定 CTRL-15：交底/采购/登记一律用现行编号 `switch_master_bay`；旧登记表里的「主卧氛围灯开关」编号在全历史里查无此点，2026-12-14 复核为笔误。本面板自 2026-12-10 起为零线预留面板、不绑定任何受控灯（control_master_bay_ambient 已删，见 config/electrical-topology.yaml 的 controls 段墓碑），日后加氛围灯时新建 control 组并从 lighting_bedrooms 引电。"
   blocker:
     kind: pending_selection
     owner: ["业主", "电工", "商家"]
@@ -359,10 +359,10 @@
   wall_side: south
   along: 2.905   # 2026-12-14 业主裁定：挪到 d_study 门洞东侧墙垛（合页在西侧，东侧墙垛无遮挡）。完成切口东缘 x=7.010、墙段东端 x=7.263，垛净宽 0.253m；沿位 2.905 → 面板 x[7.127,7.213]，距门框外沿 117mm、距墙端 50mm。原「门垛 [6.00,6.15] 中心 6.075」随 2026-11-30 重标与本次裁定全部作废
   face_offset: -0.06
-  type: switch_2way
+  type: switch
   height: 1.3
   neutral: true
-  note: "西南次卧灯光双控（DEC-2026-09-08-R1 补声明 wall_side south；DEC-2026-09-08-R2 原由 x=6.00 移至门垛 [6.00,6.15] 中心 6.075——原位西半板面被北墙通顶衣柜（x[4.20,6.00]）东侧板遮挡，该口径随 2026-11-30 墙体/柜体重标与 2026-12-14 裁定作废，保留供追溯）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。2026-12-14 业主裁定：挪到 d_study 门洞东侧墙垛（前提：合页在西侧，见 model-geometry d_study）——原西侧位（沿位 1.82 / x 6.0854）面板 x[6.042,6.128] 有 22.6mm 压进北墙通顶衣柜东侧板（柜东脸 6.065）、距门洞西缘仅 31.6mm，且位于开扇背侧；新位 x=7.1704 在门洞东侧垛上，沿位与净距见 along 行。"
+  note: "书房门口单控——2026-10-27 业主裁定删除 switch_parent_bed、双控改门口单控；2026-12-14 业主裁定 CTRL-19：type 由 switch_2way 改回 switch，与 control_parent_bed_door 的 kind: switch 一致——原字段会让 mep-takeoff 按双控算芯线、采购按双控买面板，实际只一条灯控线。本点 id 与 room 沿用 2026-10-05 功能互换后的命名：前缀 parent 指功能互换前的「父母房」，现行房间为书房（room: study）。历史（DEC-2026-09-08-R1 补声明 wall_side south；DEC-2026-09-08-R2 原由 x=6.00 移至门垛 [6.00,6.15] 中心 6.075——原位西半板面被北墙通顶衣柜（x[4.20,6.00]）东侧板遮挡，该口径随 2026-11-30 墙体/柜体重标与 2026-12-14 裁定作废，保留供追溯）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）。2026-12-14 业主裁定：挪到 d_study 门洞东侧墙垛（前提：合页在西侧，见 model-geometry d_study）——原西侧位（沿位 1.82 / x 6.0854）面板 x[6.042,6.128] 有 22.6mm 压进北墙通顶衣柜东侧板（柜东脸 6.065）、距门洞西缘仅 31.6mm，且位于开扇背侧；新位 x=7.1704 在门洞东侧垛上，沿位与净距见 along 行。"
 
 - id: ac_panel_parent
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 + DEC-2026-10-17-R20 重锚（2026-10-27 业主裁定点位保留）
@@ -374,7 +374,7 @@
   face_offset: -0.06
   type: ac_controller
   height: 1.3
-  note: "书房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：床头东墙，（2026-10-05 功能互换：原父母房，点位原位保留）与 switch_parent_bed（z=6.40）/sock_parent_bed_l（z=6.60）组床头三联 h=0.7（取证发现门口门垛 x[6.00,6.15] 仅容一板且 switch_parent_door 西半已被衣柜侧板遮挡，线控器无处落位，改床头同主卧口径）；品牌中立，定标后按厂商线控规格终核，site_pending；DEC-2026-10-17-R20 随书桌区重锚（原床头锚点已随功能互换消失）；线控器服务真实内机 ac_parent，位置本就自由；2026-10-27 业主裁定删除 switch_parent_bed，床头三联不复存在（sock_parent_bed_l 已于 R20 删除），线控器点位本身保留"
+  note: "书房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：床头东墙，（2026-10-05 功能互换：原父母房，点位原位保留）与 switch_parent_bed（z=6.40）/sock_parent_bed_l（z=6.60）组床头三联 h=0.7 —— **这两点已分别于 DEC-2026-10-27-R01 / DEC-2026-10-17-R20 删除，上列坐标作废，仅留沿革**（取证发现门口门垛 x[6.00,6.15] 仅容一板且 switch_parent_door 西半已被衣柜侧板遮挡，线控器无处落位，改床头同主卧口径）；品牌中立，定标后按厂商线控规格终核，site_pending；DEC-2026-10-17-R20 随书桌区重锚（原床头锚点已随功能互换消失）；线控器服务真实内机 ac_parent，位置本就自由；2026-10-27 业主裁定删除 switch_parent_bed，床头三联不复存在（sock_parent_bed_l 已于 R20 删除），线控器点位本身保留"
 
 - id: sock_parent_desk
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-05-R13 与 DEC-2026-10-26-R02（随书桌东移，回路终点不变）
@@ -387,7 +387,7 @@
   type: socket
   height: 0.3
   count: 2
-  note: "书房书桌位（2026-10-05 B5-A 改道后为 ordinary_power_study 电脑专用回路终点，DEC-2026-10-05-R13；count 2=电脑+显示器）；2026-10-26 DEC-2026-10-26-R02 书桌东移：随书桌移至东墙 (7.20,7.60)（书桌中心 (6.90,7.80)，插座取中心北偏 0.20，沿用原相对偏移），回路终点不变（仍为 ordinary_power_study 电脑专用回路终点）"
+  note: "书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13；count 2=电脑+显示器）；2026-10-26 DEC-2026-10-26-R02 书桌东移：随书桌移至东墙 (7.20,7.60)（书桌中心 (6.90,7.80)，插座取中心北偏 0.20，沿用原相对偏移），回路终点不变（2026-12-14 业主裁定 ARCH-10 后归 ordinary_power_parent_child；ordinary_power_study 已删）"
 
 - id: net_parent
   room: study
@@ -717,7 +717,7 @@
   type: socket
   height: 0.95
   count: 4
-  note: "2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成整片 z[1.05,2.55] 覆盖整条浴室柜上方，原沿位 2.32（z=2.05）落进镜柜投影、强电末段下引穿镜柜，故插座改到镜柜北缘以外——沿位 2.32→1.27（z=1.00，镜柜北缘 z=1.05 以北 0.05m、盆心 z=1.45 以北 0.45m，仍在洗漱操作区）；x=2.65 东墙上、门扫掠 x≤1.95 不碰。带防溅盒；回路 ordinary_power_service。柜型/面光形态冻结后复核。2026-12-14 业主裁定：台盆位加到 4 孔。4 位面板 z∈[0.828,1.172]（中心 z=1.00），面板顶 0.993 < 镜柜底 1.10（house.yaml mbath.mirror_cabinet bottom 1.10）——新增两模块落在镜柜下沿以下的露墙带，竖向走线仍在 z=1.00（镜柜北缘 1.05 以北 0.05m），不下穿镜柜（2026-12-04 裁定口径保持）。面板底 0.907 高于台面（约 0.81，柜型口径）；与坐便插座（z=0.75、h0.3）面板边距 0.035m、中心距 0.25m。镜柜与浴室柜 SKU 出图后终核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成整片 z[1.05,2.55] 覆盖整条浴室柜上方，原沿位 2.32（z=2.05）落进镜柜投影、强电末段下引穿镜柜，故插座改到镜柜北缘以外——沿位 2.32→1.27（z=1.00，镜柜北缘 z=1.05 以北 0.05m、盆心 z=1.45 以北 0.45m，仍在洗漱操作区）；x=2.65 东墙上、门扫掠 x≤1.95 不碰。带防溅盒；回路 ordinary_power_mbath。柜型/面光形态冻结后复核。2026-12-14 业主裁定：台盆位加到 4 孔。4 位面板 z∈[0.828,1.172]（中心 z=1.00），面板顶 0.993 < 镜柜底 1.10（house.yaml mbath.mirror_cabinet bottom 1.10）——新增两模块落在镜柜下沿以下的露墙带，竖向走线仍在 z=1.00（镜柜北缘 1.05 以北 0.05m），不下穿镜柜（2026-12-04 裁定口径保持）。面板底 0.907 高于台面（约 0.81，柜型口径）；与坐便插座（z=0.75、h0.3）面板边距 0.035m、中心距 0.25m。镜柜与浴室柜 SKU 出图后终核。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
 
   blocker:
@@ -735,7 +735,7 @@
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C2 消主卫水电同位：旧沿位 0.72 解算 (2.7105,0.45,h0.30)，与 water-master-bath 竖管 (2.7105,z0.45,y0.22–0.80) 空间重合；仅挪电气点位，北移 0.30m 至 (2.7105,0.75,h0.30)，满足 GB 50327-2001 16.3.7 电管与水管平行净距，仍在马桶侧后方；对照 routes.json 的 _plumbing 点，距 toilet_mbath/drain_mbath_toilet 0.30m、距 faucet_mbath_vanity/drain_mbath_vanity 0.70m，均 ≥0.15m；owner=水电交底复核，SKU 坑距变化时重核"
+  note: "2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 toilet_mbath 同轴；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_mbath（C20A+漏保），与角阀横向错开 ≥0.15m；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C2 消主卫水电同位：旧沿位 0.72 解算 (2.7105,0.45,h0.30)，与 water-master-bath 竖管 (2.7105,z0.45,y0.22–0.80) 空间重合；仅挪电气点位，北移 0.30m 至 (2.7105,0.75,h0.30)，满足 GB 50327-2001 16.3.7 电管与水管平行净距，仍在马桶侧后方；对照 routes.json 的 _plumbing 点，距 toilet_mbath/drain_mbath_toilet 0.30m、距 faucet_mbath_vanity/drain_mbath_vanity 0.70m，均 ≥0.15m；owner=水电交底复核，SKU 坑距变化时重核"
   status: pending
   blocker:
     kind: pending_selection
@@ -821,7 +821,7 @@
   height: 1.0
   count: 1
   status: pending
-  note: "2026-12-03 台盆移东墙南段后随迁；双联东位，带防溅盒，h=1.0 镜面下缘以下；ordinary_power_service 回路成员。旧南墙沿位 1.525 作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 台盆移东墙南段后随迁；双联东位，带防溅盒，h=1.0 镜面下缘以下；ordinary_power_gbath 回路成员。旧南墙沿位 1.525 作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   blocker:
     kind: pending_vendor_drawing
@@ -1203,7 +1203,7 @@
   type: socket
   height: 0.3
   count: 1
-  note: "2026-12-07 业主最终裁定马桶南移0.02后，智能盖预留插座随至东墙沿位 1.6925（z=3.05），与给水 toilet_gbath（沿位1.4925/z=2.85）错开0.20m；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_service（C20A+漏保）；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C3 消除 mep_endpoint_service_conflict 的错位口径保持：给水与插座不得同位，现行横向错开0.20m"
+  note: "2026-12-07 业主最终裁定马桶南移0.02后，智能盖预留插座随至东墙沿位 1.6925（z=3.05），与给水 toilet_gbath（沿位1.4925/z=2.85）错开0.20m；带防溅盒。2026-12-03 业主裁定坐便为落地式（非壁挂），取电维持离地 0.3m 防溅墙插、接 ordinary_power_gbath（C20A+漏保）；坑距/SKU 定标后只复核水电接口，不再改形式。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。；C3 消除 mep_endpoint_service_conflict 的错位口径保持：给水与插座不得同位，现行横向错开0.20m"
 
   status: pending
   blocker:
@@ -1308,6 +1308,14 @@
   height: 2.826
   temp: 3000
   note: "餐厅灯天花出线（DEC-2026-08-02-013、DEC-021、DEC-034 为历史随餐桌灯位）。DEC-2026-10-16-R12 曾将灯位修正至桌心 (9.80,3.45) 并将 type 改为 ceiling_light；DEC-2026-10-17-R8 按业主奶油云团灯参考图替换造型；DEC-2026-10-17-R9 按业主选择移至餐厅平顶范围几何中心 (9.25,3.65)，餐桌保持 (9.80,3.45)（原文，2026-12-02 改 Ø1.35 圆桌前的桌心）。**2026-12-11 口径同步（按 config/house.yaml `ld.dining_table` 现值）：餐桌为 2026-12-02 改的 Ø1.35 圆桌，桌心现为 (9.863,3.8375)，灯到餐桌中心的水平偏移约 0.641m（旧 0.585m 是 1.20m 方桌桌心 (9.80,3.45) 下的旧值，随桌改作废）。该偏心是业主 2026-10-17 R9/R10 明示接受的「空间中心氛围灯」语义——灯位锚在餐厅平顶几何中心、不追桌心——不是缺陷，不按缺陷处理。** 主体尺寸取用户参数图，木球/吊线为主图比例视觉估值；电气安装高度 2026-11-27 业主实测回填由 2.80m 改为 2.826m（餐厅板底复测 2826mm，灯挂原顶；首轮 2715 读数错误，作废）。点位 id、dining 单独回路、墙控 switch_dining（餐桌旁走廊墙 h1.3，DEC-2026-09-08-R1）和拓扑成员关系不变。2026-12-12 选型走向：wow 上下发光漫反射吸顶灯 808 起，上光洗天花、下光照桌面，上下分控待商家确认；灯到餐桌中心水平偏移按 2026-12-11 口径同步取 0.641m（旧 0.585m 已随 Ø1.35 圆桌作废，不复活）。桌面照度目标150 lx/3000K/Ra≥90（100 lx为备选）须按实际 SKU 的3000K档光通量与配光核验，不能由商品标称3200lm或5–10㎡推定，见 schedule/procurement.md。"
+
+# === 房间 ↔ 新旧编号对照（2026-12-14 业主裁定 PRIV-08：只做交底对照与旧值作废，不改任何点位 id）===
+# 编号前缀沿用 2026-10-05 功能互换前的房名，交底/对表必须按 room 列而不是按字面房名：
+#   sock_parent_* / switch_parent_door / ac_panel_parent / light_parent_dome  前缀「父母房」→ 现 room=study（书房）
+#   sock_study_* / net_study / switch_study / light_study_dome                 前缀「书房」  → 现 room=bedroom_se（客房）
+#   sock_guest_bed_l / sock_guest_bed_r / switch_guest_bed(_n)                 客房床头组    → 现 room=bedroom_se（客房）
+#   sock_child_* / switch_child_* / light_child_*                              儿童房        → 现 room=bedroom_nw（儿童房，未换）
+# 即：同一个房间 bedroom_se 里同时存在「叫书房」和「叫客房」两套 id；light_parent_dome 在书房、light_study_dome 在客房。
 
 # === 室内灯光方案（2026-08-12 灯光渲染系统；全屋 3000K 暖光，厨卫 4000K）===
 # 点位即水电交底单；type: pendant吊灯/dome吸顶/downlight筒灯/night_light夜灯（2026-12-07 主卧 L 形灯盒新增两条 led_strip；track_light / wall_lamp 仍无在役点位，渲染端通用能力保留）

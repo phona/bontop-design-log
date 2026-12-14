@@ -254,6 +254,7 @@ w_mbath_south（2026-08-25 台盆外移条带新建墙，给水穿点 x=0.575、
 3. 三管同孔区（w_strip_east z=4.6、w_st_north x=5.5、w_nw_south x=4.35、w_be_west 过门头）：钻孔分散排列，禁止并排大孔；过门头穿点 2.45–2.55m 原按门洞顶 2.1m 与邻户图参考梁底 2.65m 之间设定（该图 2026-12-06 退役，自家图在此未标梁），量房实测梁底后方可开钻。
 4. 重力管全程保坡，冷凝水禁止上弯、禁止直插地漏（要有存水弯/间接排水，最终接入点现场定）。
 5. 新建隔墙（§2.4）砌筑时预埋套管，不后剔。
+6. 走地管（垫层内 `floor_branch` / `floor_branch_candidate` 给水与强弱电）两端各留标识：管口在墙位与电箱侧留 100mm 余量并贴标签（回路/点位 id），转弯与三通处绑牵引线，封槽前拍照；后期换线不破地面，靠牵引线带线。
 
 ## 5. 量房复核清单（site-pending）
 
@@ -302,7 +303,7 @@ npm run typecheck
 - `endpoint_not_bound_to_point`（**DEC-2026-10-08-W02 新增**，must_fix error）：非 requirement/candidate 路线的 `from`/`to` 写成内联坐标、且与**同专业点位**平面重合 ≤0.02m（坐标两位小数的舍入量级再留一倍余量；>0.02m 视为有意的工艺差，如 `faucet_garden` 出水口 10.85 vs 底盒 10.80 的 0.05m，不报）。**这条规则存在的理由**：量房的标准动作是改点位坐标，内联端点不会跟随，而 `endpoint_unknown` / `endpoint_unresolved` 只能查 id 能不能解析、查不出"这个字面量本来是抄某个点位的"。同距多点位时消息里列出候选，要求按 route reason 裁定绑哪一个。requirement/candidate 路线豁免（`validateMepCoordination` 禁止 design_requirement 路线引用给排水点位 id，报了也改不掉）；只查 from/to 不查 via（via 是几何弯点不是设备位）。给排水/强弱电侧当前实算 0（DEC-2026-10-08-W02 已把当年 5 处全部焊死），是哨兵而非待办。**issue #98 第五阶段 S1（2026-11-08，E4 lint 扩层）**：层范围扩到 supply_air/return_air、候选池对风层改用 `hvacTerminals`（风口位唯一声明在 hvac.yaml）——此前命中数为 0 的「干净」是**层不在范围内的假象**：5 条 inline `to:`（return-air-living / supply-air-dining / return-air-dining / supply-air-living-bottom / supply-air-dining-bottom）逐位抄写对应 terminal 的 xyz（≤1e-6），terminal 一移 MEP 端点留原地、两个 validator 不抛（探针 P2，A §3.4 / B F1）。扩层后实算 5 条 must_fix error；**issue #98 第五阶段 S2（2026-11-08）已逐点改绑** `to: <terminal id>` + `to_height`（同表 supply-air-living:175 先例；`to_height` 保留、解出端点与原内联值逐位相等 ≤1e-9、DXF/takeoff 逐字节对照零几何变化），本行回钉「实算 0」。
 - `inline_endpoint_without_point_anchor`（**DEC-2026-10-08-W02 新增**，warning，survey 桶）：给排水层的内联端点 0.02m 内没有任何同专业点位 → 进"量房判读清单"，不强行绑。当前 5 条：`drain-kitchen-requirement` to(6.95,0.5)（推断立管接入方向）、`water-water-heater-recirc-requirement` to(0.4,2.6)（回水阀预留）、`drain-mbath-secondary-requirement` to(1.4,1.15)（#50 二次排水口方向）、`drain-gbath-secondary-requirement` from(6.60,3.05)/to(6.60,2.45)（#74 客卫二次排水示意段两端，DEC-2026-10-23-R03，计 2 条）。（2026-12-05 走地整改（12-06 在新基线落地） 按实算更正：本句原写「6 条」并列 `water-kitchen-dishwasher-branch`，该条在现行配置已不报，实际 5 条，与 §6 表 survey 桶的 5 一致。）原第 5 条 `water-hot-water-gbath-requirement` to(6.7,2.7)（穿墙点）已由 DEC-2026-10-08-W03 改绑 `faucet_gbath_vanity` 并补 `w_gbath_south` 穿墙声明，该条归零。强电/弱电不报"无锚点"——它们的内联端点多数是吊顶缘汇流点（DEC-2026-10-07-M04 地插 from 口径），报了是纯噪音。
 
-**当前基线快照（2026-12-05 走地整改（12-06 落地）；2026-12-07 全屋筒灯评审落地 + 同日成品门框口径对账；2026-12-14 业主裁定落盘后按实算重钉（拓扑 23 回路、pending_parameters 16→14）；数字由 `tests/server/mep-guidance-baseline.test.ts` 动态对账，不写死）**：
+**当前基线快照（2026-12-05 走地整改（12-06 落地）；2026-12-07 全屋筒灯评审落地 + 同日成品门框口径对账；2026-12-14 业主裁定落盘后按实算重钉（拓扑 23 回路、pending_parameters 16→14）；2026-12-15 ARCH-04 新增四间卧室空调内机分组待定 1 条后 14→15；数字由 `tests/server/mep-guidance-baseline.test.ts` 动态对账，不写死）**：
 
 - `npm run verify:mep` = **与实算一致的 error / warning 数**（`shared/mep-hvac-lint.ts` 只输出三桶，未登记 code 一律落 must_fix 桶）；
 - `npm run verify:electrical` = **0 error / 与实算一致的 warning 数**。
@@ -318,7 +319,7 @@ npm run typecheck
 > R20历史快照：must_fix桶（166）已按 R19 硬门禁整体升为 errors、不在本表；本表仅承载两个 warning 桶。当前实跑分桶见上方 R25 快照。
 >
 > **DEC-2026-10-17-R20 走线专项增量**：为 R20 批次 7 个新点位落地 7 条路线（strong-ded-fridge-living / strong-power-waterbar / strong-power-kitchen-east / strong-power-weakbox / weak-ap-master / strong-light-balcony / strong-light-entry-night-mid，128→135），**must_fix 桶 166 逐 code 零增量**；增量全部落在允许的 survey/envelope 桶（survey +5、envelope +3，逐 code 见两行明细内注）——新路线自身不带任何交底前必清项，穿墙/共孔/贴干线均以声明通道表达。
-| 电气 参数/覆盖依赖待定 | 59 | dedicated_parameters_pending 11 + point_uncovered 33 + curtain_power_near_curtain_wall 1 + pending_parameter 14（2026-12-14 合并客厅半去客厅化/玄关改造：东墙网口 net_living_east 属弱电网点、按口径不进强电回路，未覆盖点 32→33） |
+| 电气 参数/覆盖依赖待定 | 60 | dedicated_parameters_pending 11 + point_uncovered 33 + curtain_power_near_curtain_wall 1 + pending_parameter 15（2026-12-14 合并客厅半去客厅化/玄关改造：东墙网口 net_living_east 属弱电网点、按口径不进强电回路，未覆盖点 32→33；2026-12-15 ARCH-04 新增四间卧室空调内机分组待定 1 条） |
 
 **点位避让硬门禁 `point_in_duct_exclusion_zone`（2026-12-05，error，不随点位/对象 status 降级）**：电气与给排水所有可解平面点位统一检查；86×86mm 面板方框与 `flue_shaft` / `masonry_wrap` / `duct_cover` 家具包络相交，且高度 ±43mm 与排除体竖向区间相交即报错。包络复用家具摆位/AABB 解算，点位复用 `shared/point-placement.ts`；解不出平面位置的点位仍由既有 `point_placement_unresolved` / 点位专项负责，本规则不重复报。唯一类型豁免为 `type === 'duct'`：排烟接口按定义位于井体/包管/罩体表面，不适用 86mm 面板规则，但仍完整参与定位解算、MEP 校验与 DXF 标注；现状单独登记 2 条（`duct_kitchen_hood_outlet` / `duct_kitchen_exhaust`），其它类型不豁免。包管包含井体时只报最外层实际相交对象，避免同一空间重复计数。现状配置命中 0；反向探针与回归见 `tests/server/point-duct-exclusion.test.ts`。将来过渡包管板须加入 `DUCT_EXCLUSION_TYPES`，不得新增豁免开关。
 

@@ -216,7 +216,9 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const members = (id: string) => topology.circuits.find((circuit) => circuit.id === id)?.member_point_ids ?? [];
   assert.ok(members('ordinary_power_kitchen').includes('sock_kitchen_appliance_cabinet'));
   assert.ok(members('ordinary_power_kitchen').includes('sock_gbath_robot'));
-  assert.ok(!members('ordinary_power_service').includes('sock_gbath_robot'));
+  // 2026-12-14 业主裁定 ARCH-11：两卫共用 ordinary_power_service 拆为 ordinary_power_mbath / ordinary_power_gbath，规则不变，两条新回路都要断言
+  assert.ok(!members('ordinary_power_mbath').includes('sock_gbath_robot'));
+  assert.ok(!members('ordinary_power_gbath').includes('sock_gbath_robot'));
   assert.deepEqual(members('ordinary_power_island'), ['sock_kitchen_island_floor']);
   assert.deepEqual(members('dedicated_kitchen_oven'), ['sock_kitchen_oven']);
 

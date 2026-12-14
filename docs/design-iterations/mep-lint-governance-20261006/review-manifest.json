@@ -147,10 +147,10 @@
     },
     {
       "code": "pending_parameter",
-      "count": 14,
+      "count": 15,
       "category": "electrical_pending_dependency",
       "disposition": "pending_adjudication",
-      "basis": "14 条 pending_parameter 文本登记项（进线开关未建模、箱体规格、空调厂家配电图、LEB 点位、微蒸烤专用回路等），全部已在 config/electrical-topology.yaml 的 pending_parameters 里显式写清依赖，2026-12-14 起每条带「交底前必须闭合 / 施工中后置」档位前缀与 owner。条数沿革：DEC-2026-10-17-R20 走线专项登记 +1；2026-12-14 删除两条——2026-10-13（DEC-2026-10-13-R5）灯带作废条自述随灯带删除作废，2026-10-17（DEC-2026-10-17-R20）走线未画条已闭环（7 个点位均有 to 端点路线，sock_kitchen_east_counter 已删除），16→14。",
+      "basis": "15 条 pending_parameter 文本登记项（进线开关未建模、箱体规格、空调厂家配电图、LEB 点位、微蒸烤专用回路等），全部已在 config/electrical-topology.yaml 的 pending_parameters 里显式写清依赖，2026-12-14 起每条带「交底前必须闭合 / 施工中后置」档位前缀与 owner。条数沿革：DEC-2026-10-17-R20 走线专项登记 +1；2026-12-14 删除两条——2026-10-13（DEC-2026-10-13-R5）灯带作废条自述随灯带删除作废，2026-10-17（DEC-2026-10-17-R20）走线未画条已闭环（7 个点位均有 to 端点路线，sock_kitchen_east_counter 已删除），16→14；2026-12-15 业主裁定 ARCH-04 新增四间卧室空调内机分组待定 1 条，14→15。",
       "owner": "设计侧（电气）+ 供电局 + 厂家 + 业主",
       "clearing_condition": "依赖项逐条闭环（#30 开箱、#39 厂家图、#43 LEB、微蒸烤 SKU）后从 pending_parameters 移除；水电交底前必须收敛进线/箱体/空调三项"
     },
@@ -209,9 +209,9 @@
       "survey_dependent": 91,
       "envelope_approximation": 163
     },
-    "electrical_total_warnings": 59,
+    "electrical_total_warnings": 60,
     "electrical_by_disposition": {
-      "electrical_pending_dependency": 59
+      "electrical_pending_dependency": 60
     },
     "disposition_counts": {
       "pending_adjudication": 13,
