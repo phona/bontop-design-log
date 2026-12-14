@@ -310,8 +310,11 @@ test('导线按 topology wire_size 分桶，不按 id 猜', () => {
   // 某个回路的点位全部未路由时该回路不出现在桶里（无管长即无导线），故 2.5mm² 先降为 13 个；
   // DEC-2026-10-17-R20：strong-ded-fridge 路由删除、专用冰箱回路由 sock_kitchen_fridge 改绑
   // sock_fridge_living 且暂未画路由 → dedicated_kitchen_fridge 整路退出桶，2.5mm² 13→12。
+  // 该路自 2026-12-05 走地整改有已画线路（strong-ded-fridge-living）后已在 2.5 桶内；
+  // 2026-12-14 收 4 成员（改名 dedicated_always_on，不影响入桶）；本轮唯一增量是新建
+  // ordinary_power_guest（客房插座回路）→ 16→17。
   assert.equal(bySize.get('1.5')!.circuits.length, 4); // DEC-2026-10-13-R5 删 lighting_tv_ambient（1.5mm² 照明回路）后 5→4
-  assert.equal(bySize.get('2.5')!.circuits.length, 16); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden（2.5mm² 插座回路）一条，17→16 // 2026-12-04 厨房改造后实测 15（新增微蒸烤与导台地插回路）；2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线 dedicated_waterbar_s1 +1，阳台烘干机专线补 strong-ded-balcony-dryer-branch 后线径由「未解析」归入 2.5 +1，15→17
+  assert.equal(bySize.get('2.5')!.circuits.length, 17); // 2026-12-14 业主裁定三间房普通插座拆两路，新建 ordinary_power_guest（2.5mm² 插座回路）一条，16→17 // 2026-12-09 业主裁定删入户花园 ordinary_power_garden（2.5mm² 插座回路）一条，17→16 // 2026-12-04 厨房改造后实测 15（新增微蒸烤与导台地插回路）；2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线 dedicated_waterbar_s1 +1，阳台烘干机专线补 strong-ded-balcony-dryer-branch 后线径由「未解析」归入 2.5 +1，15→17
   assert.equal(bySize.get('10')!.circuits.length, 1); // 2026-12-02 外机专用回路升级为 10mm²
   assert.equal(bySize.get('4.0')!.circuits.length, 1);
   // 未路由点位必须显形，且不得进任何采购量
@@ -394,12 +397,12 @@ test('空调层与非水电设施被排除并带 reason', () => {
 });
 
 test('设备量：底盒/模数/断路器/穿墙孔', () => {
-  assert.equal(takeoff.devices.boxes, 76); // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r，其底盒随点退场，机器实算 77→76；2026-12-11 sock_master_projector（地插底盒）退役，机器实算 78→77 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 新增底盒，77→78（合并树实算）；批 A 删中心地插 sock_living_center 的地插底盒 78→77；2026-12-09 业主裁定删入户花园 sock_garden / switch_garden 两底盒，80→78 // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
-  // 30 = ceil((22 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-09 删入户花园回路 23→22
-  assert.equal(takeoff.devices.panelModules, Math.ceil((22 + 2 + 1) * 1.2));
-  assert.equal(takeoff.devices.breakers.total, 22); // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22 // 2026-12-05 走地整改（12-06 在新基线落地）：新增 S1 专线，22→23
-  assert.equal(takeoff.devices.breakers.withRcd, 20); // 2026-12-09 业主裁定删入户花园 C16A+漏保 回路一只，21→20 // 2026-12-05 走地整改（12-06 在新基线落地）：两条含 ≤2.5m 灯具的照明回路加漏保、新增 S1 专线带漏保，18→21
-  assert.equal(takeoff.devices.breakers.mcbOnly, 2); // DEC-2026-10-13-R5 删 lighting_tv_ambient 照明回路（C16 无漏保）后 5→4；2026-12-05 走地整改（12-06 在新基线落地）：两条照明回路加漏保后 4→2
+  assert.equal(takeoff.devices.boxes, 76); // 2026-12-13 业主裁定取消专用插座 sock_master_bed_r，其底盒随点退场，机器实算 77→76；2026-12-11 sock_master_projector（地插底盒）退役，机器实算 78→77 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 新增底盒，77→78（合并树实算）；批 A 删中心地插 sock_living_center 的地插底盒 78→77；2026-12-09 业主裁定删入户花园 sock_garden / switch_garden 两底盒，80→78 // 2026-12-05 飘窗补光 77→80；厨房照明并线 80→78；2026-12-05 走地整改（12-06 在新基线落地）：新增 sock_waterbar_s1，78→79；2026-12-09 四插座落地（走廊/玄关新增、晾衣架插座删、起夜灯改普通五孔）后按本夹具实算 79→80，与 takeoff:mep 生成物一致  // 32 = ceil((23 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-14 业主裁定后 22→23
+  // 32 = ceil((23 回路 + 2P 进线 + 1 SPD) × 1.2)；2026-12-14 业主裁定后 22→23
+  assert.equal(takeoff.devices.panelModules, Math.ceil((23 + 2 + 1) * 1.2));
+  assert.equal(takeoff.devices.breakers.total, 23); // 2026-12-14 业主裁定照明拆并 / 客房插座拆路后 22→23 // 2026-12-09 业主裁定删入户花园 ordinary_power_garden 回路，23→22
+  assert.equal(takeoff.devices.breakers.withRcd, 23); // 2026-12-14：两条无漏保照明回路合并为 lighting_living_dining 并补漏保，mcbOnly 2→0，withRcd 20→23
+  assert.equal(takeoff.devices.breakers.mcbOnly, 0); // 2026-12-14：原 C16A 无漏保的两条照明回路合并后带漏保，mcbOnly 2→0
   assert.ok(takeoff.devices.penetrations > 0);
   assert.equal(takeoff.devices.alterationPenetrations, 5);
 });
@@ -1411,7 +1414,7 @@ test('双控行程 stub 边长须受下引补计开关控制：关掉后不得�
     `开启下引补计时行程应为 5m × 1.05 = 5.25m，实际 ${on.wire.dualControlExtraM}`);
 });
 
-test('双控附加控制线按控制声明算行程：生产值 28.62384m（2026-12-13 合并后）', () => {
+test('双控附加控制线按控制声明算行程：生产值 31.37484m（2026-12-14 客厅双键后）', () => {
   // 2026-12-03 业主「再往左挪一点」：双联整组再向门洞方向移 30mm；柜侧 188mm、门侧 70mm。
   // 供电路由在 2.53m 绕开送风/回风/冷凝水管后下引，Steiner 子树生产值 20.505555→20.537055m。
   // 2026-12-05 走地整改（12-06 在新基线落地）：已画强电路由图随整改变化（主卧床头/门口灯
@@ -1429,8 +1432,11 @@ test('双控附加控制线按控制声明算行程：生产值 28.62384m（2026
   // 2026-12-12 业主裁定梳妆台坐东朝西、床北移 0.35m：北床头双联 z 6.202/6.288→5.852/5.938、
   // 南床头双联随柜轴 8.68→8.33（z 8.637/8.723→8.287/8.373），联络线 z 行走点 to=to 跟随，
   // 最小 Steiner 子树实算 29.195565→28.828065m（−0.3675m）；机器实算值见 npm run takeoff:mep -- --json。
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 28.62384) < 1e-6,
-    `双控附加应为 28.62384m，实际 ${takeoff.wire.dualControlExtraM}`);
+  // 2026-12-13 合并后取本夹具现算值重钉为 28.62384m；2026-12-14 业主裁定客厅两块面板各拆两键、
+  // 互为双控：同一对开关由一组双控变两组双控（同管多放一根控制线），行程翻倍，
+  // 最小 Steiner 子树实算 28.62384→31.37484m（+2.751m），是真实材料增量而非重复计价。
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 31.37484) < 1e-6,
+    `双控附加应为 31.37484m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {

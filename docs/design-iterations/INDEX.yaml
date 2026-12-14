@@ -8,7 +8,7 @@ meta:
   established: '2026-10-20'
   dir_count: 94
   stray_file_count: 1
-  external_refs_total: 129
+  external_refs_total: 130
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -592,7 +592,7 @@ entries:
     topic: lighting
     review_state: implementation
     supersedes: bay-window-lighting-20261205
-    external_refs: 0
+    external_refs: 1
     note: 2026-12-06 至 12-07 业主逐项裁定全屋筒灯评审：客厅东西各 3 盏、走廊 2 盏、餐边柜上方 3 盏；主卧改 L 形灯盒两条灯带并南帘挂进飘窗；主卫北飘窗留 2 盏；厨房改两块扣板灯与三盏明装可调角射灯。已提交到分支 feat/lighting-review-20261207（底 0435d7d4，叠加同日门洞完成状态口径与主卫飘窗灯明装裁定后重算）；客厅 6 盏灯高随同日另一轮「客厅边吊整圈降到 2.50」取 2.50。
   - dir: mep-owner-rulings-20261209
     topic: mep
