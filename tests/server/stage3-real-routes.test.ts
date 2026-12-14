@@ -66,6 +66,8 @@ const SHAFT_USERS = [
   'strong-ac-outdoor',
   'strong-ded-fridge-living',
   'strong-floor-dishwasher-kitchen-dishwasher',
+  // 2026-12-14：垃圾处理器专线（业主裁定装垃圾处理器）按洗碗机路线口径从配电箱经 shaft_entry 落地，加入本表。
+  'strong-floor-disposer-kitchen-disposer',
   'strong-floor-kitchen-gbath-robot',
   // 2026-12-14：sock_gateway 随网络汇聚点改挂导台柜，本线改从配电箱经 shaft_entry 落地，加入本表。
   'strong-floor-living-gateway',

@@ -627,12 +627,12 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 76 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 76 个不同孔位**"
     unit: 条
     as_of: 2026-12-14
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*143 条声明、落在 76 个不同孔位\*\*'
+        extract: '合计 \*\*144 条声明、落在 76 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

@@ -620,7 +620,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：91 沿墙点位 + 2 沿墙派生点位 + 5 挂载点位 + 28 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：82 沿墙点位 + 2 沿墙派生点位 + 8 挂载点位 + 28 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -695,7 +695,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       assertXZ(placement, reference, `${point.id}`);
       assertXZ(placement.datum, reference.datum, `${point.id} datum`);
     }
-    assert.equal(mountPoints, 7, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径'); // 2026-12-05 烟道建模：新增 duct_kitchen_hood_outlet 挂载烟机顶，5→6；2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙改柜面挂载 ld.island_cabinet_e 东面，5→7
+    assert.equal(mountPoints, 8, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径'); // 2026-12-05 烟道建模：新增 duct_kitchen_hood_outlet 挂载烟机顶，5→6；2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙改柜面挂载 ld.island_cabinet_e 东面，5→7；同日业主裁定装垃圾处理器，新增水槽柜内带开关五孔 sock_kitchen_disposer（挂 kitchen.cabinet_run_north_west 东侧板），7→8
 
     let wallFurniture = 0;
     for (const item of allRawFurnishings) {
