@@ -70,8 +70,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：179 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 179); // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing：删路线 173→172 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）
+test('端点全部可解析：178 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 178); // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing：删路线 173→172 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -339,7 +339,7 @@ test('覆盖度契约：routed + unrouted 与点位数对齐（非水电设施�
   // DEC-2026-10-17-R20：删 strong-ded-fridge / strong-power-parent-child-parentbed-l 两条路由，
   //   sock_kitchen_fridge / sock_parent_bed_l 两点随之退出 routed（97→95）；本轮新增 7 电气点 +
   //   faucet_kitchen_dishwasher 均未画路由，全部落在 unrouted 侧显形（routed 不增）。
-  assert.equal(takeoff.coverage.routedPointIds.length, 146); // 2026-12-14 室内点位与开关：新增 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north 三点各 +1 已路由（CTRL-18 删的 light_child_desk_soffit 本无路线、不在已路由集），143→146 // 2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east / light_living_east_down_4 / sensor_entry_foyer 各 +1 已路由、sock_living_tv_high 随路线删除 −1，140→143 // 2026-12-14 新增垃圾处理器插座 sock_kitchen_disposer 及其走地路线，139→140；2026-12-13 合入 landing：取消梳妆台专用插座删 sock_master_bed_r 及其路线，140→139 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146
+  assert.equal(takeoff.coverage.routedPointIds.length, 145); // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：本钉数的是 coverage.routedPointIds（有端点路线的点位去重集），点位随支线删除 −1，146→145 // 2026-12-14 室内点位与开关：新增 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north 三点各 +1 已路由（CTRL-18 删的 light_child_desk_soffit 本无路线、不在已路由集），143→146 // 2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east / light_living_east_down_4 / sensor_entry_foyer 各 +1 已路由、sock_living_tv_high 随路线删除 −1，140→143 // 2026-12-14 新增垃圾处理器插座 sock_kitchen_disposer 及其走地路线，139→140；2026-12-13 合入 landing：取消梳妆台专用插座删 sock_master_bed_r 及其路线，140→139 // 2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 补供电路线，141→142（合并树实算）；批 A 删中心地插 sock_living_center 142→141；2026-12-09 业主裁定删入户花园两点位及其供电线路，146→142 // 2026-12-07 全屋筒灯评审：点位净增 2，餐边柜三盏均有端点路线，145→147；2026-12-09 删 sock_living_drying/balcony_drying、night_corridor 改型、增 sock_corridor/foyer_sensor_night 后，按本夹具实算 147→146
   assert.equal(takeoff.coverage.byType.socket?.routed, 56); // 2026-12-14 室内点位与开关：新增 3 只已路由插座 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north，53→56 // 2026-12-14 新增垃圾处理器插座 sock_kitchen_disposer 带路线，52→53；2026-12-13 合入 landing：删已路由插座 sock_master_bed_r，53→52 // 2026-12-09 业主裁定删入户花园 sock_garden 一只已路由插座，54→53 // 四个厨房地插改墙插后 40→44；厨房照明并线删 sock_kitchen_east_counter，44→43；2026-12-05 走地整改（12-06 在新基线落地）：儿童房书桌地插改墙插 +1、新增 sock_waterbar_s1 +1、原无走线的 8 只插座补齐支线，43→53；2026-12-09 两项插座改型/新增后实算 53→54
   assert.equal(takeoff.coverage.byType.faucet?.routed, 7); // 2026-12-12 阳台小盆 faucet_balcony_basin 退场，8→7
   assert.equal(takeoff.coverage.byType.shower?.routed, 2); // 2026-11-17 Codex blocking（#260 第二轮）：两卫淋浴冷水进口改 type: shower_inlet（不再渲染成花洒），shower 桶 4→2；routed 总数仍 105
@@ -1439,6 +1439,8 @@ test('双控附加控制线按控制声明算行程：生产值 30.610335m（202
   // 挪到儿童房东墙床边，两条双控联络行程随之缩短，实算 31.37484→30.295335m（−1.079505m）。
   // 2026-12-14 合并客厅半去客厅化/玄关改造：客厅两块面板改双键、筒灯键多一盏 light_living_east_down_4，
   // 双控联络线随点位重算 30.295335→30.610335m（+0.315m）。
+  // 2026-12-15 业主裁定删除该灯（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：筒灯键受控 7→6，
+  // 但双控联络线只连开关、不随受控灯数变化，30.610335m 不变。
   assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 30.610335) < 1e-6,
     `双控附加应为 30.610335m，实际 ${takeoff.wire.dualControlExtraM}`);
 });

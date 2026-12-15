@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。"
+  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。2026-12-15 当日再追加 ruling_56（删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4，东列回到三盏；推翻 ruling_55 等距方案，ruling_55 未落盘作废）。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -327,11 +327,15 @@ fact_table:
       landing: "C 片落盘：config/hvac.yaml access_child note 追加 2026-12-15 裁定句（position 未动）、schedule/procurement.md §01；坐标随厂家图 #39（只登记方向）"
       source: "2026-12-15 业主裁定"
     - id: ruling_55
-      statement: "客厅东侧筒灯改等距：东列四盏 z=6.47/7.47/8.47/9.47（light_living_east_down_4 的 z 由 9.00 改 9.47），推翻 2026-12-11「第 4 盏对齐东柜中心 z=9.00」；改前先核 9.47 仍在所属吊顶边带内、与梁/分区边不冲突。"
+      statement: "客厅东侧筒灯改等距：东列四盏 z=6.47/7.47/8.47/9.47（light_living_east_down_4 的 z 由 9.00 改 9.47），推翻 2026-12-11「第 4 盏对齐东柜中心 z=9.00」；改前先核 9.47 仍在所属吊顶边带内、与梁/分区边不冲突。（2026-12-15 当日再裁定：本条被 ruling_56 推翻、未落盘作废——z 未改过，仍 9.00。）"
       landing: "A 片落盘：config/electrical.yaml light_living_east_down_4 及其 note、schedule/procurement.md 灯具清单坐标、config/mep-hvac-coordination.yaml 以它为终点的 strong 路线、相关测试钉值（坐标与边带边界核验值见对应提交）"
       source: "2026-12-15 业主裁定"
+    - id: ruling_56
+      statement: "删除客厅东侧第 4 盏筒灯 light_living_east_down_4：东列回到 _1..3（z 6.47/7.47/8.47）、与西侧三盏对称；该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先，同日 ruling_55「东列四盏等距」被本条推翻、未落盘作废。东柜柜顶照明改由第 3 盏 light_living_east_down_3 + 可调角灯头承担（采购要求：_3 选可调角深筒款、安装时调角朝东柜柜顶洗柜），东柜柜体与柜顶陈设不动。"
+      landing: "config/electrical.yaml（删点位 + _3 note 墓碑与新职能）、config/electrical-topology.yaml（成员 12→11、键 2 受控 7→6、头注 124→123）、config/mep-hvac-coordination.yaml（删支线 strong-light-living-east-down-4-branch，路线 179→178）、config/facts.yaml 与 docs/mep-construction-guidance.md、mep-lint-governance-20261006 治理台账计数契约、config/model-package-links.yaml 与 schedule/phase-1/control.yaml targets / schedule/procurement.md 灯具清单、config/render/overrides.yaml、config/house.yaml 东柜注、相关测试钉值；生成物重跑"
+      source: "2026-12-15 业主裁定"
   confirmed:
-    - "点位 124 / 路线 179 / 回路 23 / 控制 12 / 待定参数 18（本批前 16，热水器迁位新增 2 条后 18）/ 断路器分布 C16A+漏保×9、C20A+漏保×13、C40A+漏保×1 / 回路成员去重 89 / 无重复成员。"
+    - "点位 124 / 路线 179 / 回路 23 / 控制 12 / 待定参数 18（本批前 16，热水器迁位新增 2 条后 18）/ 断路器分布 C16A+漏保×9、C20A+漏保×13、C40A+漏保×1 / 回路成员去重 89 / 无重复成员。（2026-12-15 ruling_56 落盘后：点位 123 / 路线 178 / 回路成员去重 88，见对应提交）"
     - "门 8 樘未动：d_ent / d_bese / d_mb / d_study / d_mbath / d_bnw / d_kit_balc / d_gbath；家具坐标与尺寸未动。"
     - "verify:mep 18 error / 255 warning / 179 routes / resolved 179；三桶 must_fix_before_briefing 18、survey_dependent 92、envelope_approximation 163。"
     - "verify:electrical 0 error / 63 warning（byCode：dedicated_parameters_pending 11、point_uncovered 33、curtain_power_near_curtain_wall 1、pending_parameter 18）；本批前 61 warning / 16 条待定参数。"
