@@ -142,7 +142,7 @@
 | master_bath | mb_washbasin_cabinet | 1 | 1.5×0.5 | (2.410, 1.800) / 270°（解算） |
 | master_bath | mirror_cabinet_gbath | 1 | 1.5×0.16 | (2.571, 1.800) / 270°（解算） |
 | master_bath | towel_set | 1 | 0.45×0.06 | (0.309, 2.180) / 90°（解算） |
-| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1, 2.4375) |
+| master_bath | exhaust_fan | 1 | 0.3×0.3 | (1.4005, 1.61) |
 | master_bath | shower_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | guest_bath | vanity | 1 | 0.8×0.3 | (7.143, 3.640) / 270°（解算） |
 | guest_bath | toilet | 1 | 0.4×0.6 | (6.9, 2.85) / 270° |
