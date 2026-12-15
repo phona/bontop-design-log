@@ -1,0 +1,286 @@
+schema: design-iteration-round/v1
+iteration_id: gbath-masonry-column-20261214
+index:
+  order: 86
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: >-
+    客卫淋浴区由「包管 + 凸出小箱壁龛」改为「包管 + 到顶砌体柱 + 柱内空腔壁龛」，花洒按已选汉斯格雅境雨130 套装挂柱面。
+    砌体柱总宽 0.865 = 包管本体 0.41 + 多砌段 0.455，都是 0.20 深，沿墙从北墙完成面到门线；壁龛开口 588–787（宽 0.199）、底 1.20 顶 1.80、成品框隔板 0.01 占位。
+    开关/升降杆/冷热水中点同轴 504，开关 144、杆顶 1.95、置物台 350×22；热/冷水口 along 0.6525/0.8025→0.5565/0.7065，冷水东墙穿点 z2.16→2.064。
+    贴砖拆分：墙砖 23.76175→22.62425㎡、包管盒面 3.169→4.3065㎡、总贴砖 49.07737893115543㎡ 不变；板材 3.169㎡、砂浆 0.282824775m³、主材约 196 元不变；给水总长机器重算 74.389644→74.491164m，排水 28.2533367299086m 不变。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: gbath-masonry-column-20261214
+  subject: 客卫包管扩为到顶砌体柱、壁龛改柱内空腔、花洒挂柱面与全链口径同步
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-gbath-masonry-column-20261214
+    authority: >-
+      2026-12-14 业主会话裁定原话要点：「先包管 → 包完再在包管上多砌一段（到顶）→ 多砌时在砌体里留出空腔，这个空腔就是壁龛 → 壁龛前脸跟包管前脸在同一个完成面 → 最后在这个面上装开关和花洒」；
+      「到顶的，否则很丑」；花洒已选汉斯格雅境雨130 手持花洒带置物台龙头套装（小欧淋控带置物台 + 沛适飞手持，明装，无顶喷，型号 26865007/26865707/13141407/13161407/28063007），业主 175/165/155 已确认够用；
+      隔板不砌砖，用不锈钢或铝镁合金的成品壁龛框套进空腔；成品框未选品。
+    frozen_at: '2026-12-14'
+    owner_statements:
+      - quote: 正常的模型表达的是完成的状态，而不是原始状态
+        impact: 砌体柱整高到顶、壁龛是柱内空腔而不是凸出体；毛坯状态不在本轮新增。
+      - quote: 隔板不砌砖，用不锈钢或铝镁合金的成品壁龛框套进空腔
+        impact: 隔板厚改 0.01 占位，内衬/防水/美缝与框体另待报价。
+    normalized_decisions:
+      - id: D1
+        decision: 砌体柱总宽 0.865 = 包管本体 0.41 + 多砌段 0.455，都是 0.20 深，沿墙从北墙完成面到门线，整高 0–2.50。
+      - id: D2
+        decision: 壁龛是柱内空腔：北边 588（杆中心+0.084、支架半宽 0.044+0.04）、南边 787（门线−0.078），底 1.20 顶 1.80，两层，成品框隔板 0.01 占位。
+      - id: D3
+        decision: 花洒挂柱面（shower_mount）；开关/升降杆/冷热水中点同轴 504；开关 144×93、面板 0.985–1.063、置物台 350×22 顶 1.085、杆 Ø22 长 669 顶 1.95、手持 130 停 1.7975–1.9275、无顶喷。
+      - id: D4
+        decision: 热/冷水口 along 0.5565/0.7065、face_offset 0.14；冷水东墙穿点 z2.064。
+      - id: D5
+        decision: 开关/手持不得压包管盒改为对象声明：有 shower_mount 时判整组落在柱内，未声明时旧检查保留；无置物台保留开关顶+0.28 fallback。
+      - id: D6
+        decision: 贴砖按柱面、板材/砂浆按包管本体；多砌段砌体材料与成品框无价源，不编金额。
+  priority:
+    - 几何与沿位只有一个来源：pipe_box 的 width/column_width + pipe_boxNicheGeometry；不在渲染或文档另算。
+    - 单对象约束进 schema/resolver，跨对象净空进 spatial verifier；所有新检查带反向用例。
+    - 钉值以改动后真 config 重算，不以改动前数字打补丁。
+  allowed_scope:
+    changes:
+      - config/{plumbing,house,facts,masonry-labor,procurement}.yaml、config/model/envelope/openings.yaml、config/layout/model-geometry.yaml、config/mep-hvac-coordination.yaml、schedule/phase-1/control.yaml、schedule/procurement.md、docs/mep-construction-guidance.md。
+      - shared/{types,project-render-facts-schema,spatial-validation,masonry-takeoff}.ts、shared/render/{PipeBoxNicheGeometry,PipeBoxNicheRenderer,ShowerPreviewGeometry,renovation-inspection}.ts、server/{overlay-merge,budget-calculator}.ts。
+      - tests/server 相关钉值、app/src/scene/HouseScene.test.ts、本轮 round.yaml。
+    forbidden:
+      - 不改门线/门扇/台阶/地漏/浴室柜/镜柜/马桶；不碰其他空间。
+      - 不新增页面写入口、不改 server/write-token.ts、不做材质美化。
+      - 不提交、不推送、不开 PR。
+  open_questions:
+    - 成品壁龛框选品（owner 业主+商家；按实物核对 199×600×深200 与隔板厚）。
+    - 空腔背面（原墙完成面）防水做法（owner 业主；瓦工交底）。
+    - 下支架宽/置物台进深/面板高度位置（owner 商家；安装图）。
+    - 多砌段砌体材料报价（owner 业主；瓦工交底）。
+    - DXF P-POINTS 花洒点仍按墙线出图、偏离柱面 185mm，是否接受墙线示意待业主裁定（OI-DXF-01）。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、+y 上；单位米；北朝上。
+  along_origin: w_gbath_east 北端 z=1.3575；along=z−1.3575；北墙完成面 z=1.485=along 0.1275（贴砖面再减 30）。
+  authority_files:
+    - config/model/envelope/openings.yaml（pipe_box_gbath_riser / niche / 门 blocker）
+    - config/plumbing.yaml（shower_gbath / cold_inlet）
+    - config/layout/model-geometry.yaml（walltile_gbath_east_shower）
+    - config/mep-hvac-coordination.yaml（gbath 给水三路线）
+  readback:
+    command: env -C /home/tao/projects/bontop-wt/gbath-masonry-column npx tsx tmp/capture/gbath-masonry-column-20261214/readback.ts
+    output: tmp/capture/gbath-masonry-column-20261214/readback-after.json
+    note: 柱 along 0.1275–0.9925、niche 0.7155–0.9145（588/787）、shower 0.5565/0.7065、midpoint 0.6315、门线 0.9925 均由仓内解算器实读。
+  final_partition:
+    - id: pipe_box_gbath_riser
+      width_m: 0.41
+      column_width_m: 0.865
+      depth_m: 0.20
+      along_m: [0.1275, 0.9925]
+      bottom_m: 0
+      top_m: 2.50
+      pipes: 2
+      faces: 2
+      shower_mount: shower_gbath
+    - id: pipe_box_gbath_riser:niche
+      along_m: [0.7155, 0.9145]
+      from_north_finish_mm: [588, 787]
+      width_m: 0.199
+      bottom_m: 1.20
+      top_m: 1.80
+      layers: 2
+      shelf_thickness_m: 0.01
+      depth_m: 0.20
+      north_edge: host=shower_gbath, edge=rail_center, offset=0.084
+      south_edge: host=multi_panel_sliding_door_gbath, edge=door_line, offset=-0.078
+    - id: shower_gbath
+      hot_along_m: 0.5565
+      cold_along_m: 0.7065
+      midpoint_along_m: 0.6315
+      face_offset_m: 0.14
+      valve_max_width_m: 0.144
+      valve_top_max_m: 1.063
+      rail_max_width_m: 0.088
+      platform_width_m: 0.35
+      platform_height_m: 0.022
+      rail_offset_m: 0
+      preview_geometry: {valve_body_depth: 0.093, valve_body_height: 0.078, rail_diameter: 0.022, handset_length: 0.13, handset_rest_height: 1.8625, mount_standoff: 0.20, rail_bracket_height: 0.022, platform_depth: 0.093, valve_bottom: 0.985, rail_bottom: 1.281, rail_top: 1.950}
+    - id: multi_panel_sliding_door_gbath
+      door_line_along_m: 0.9925
+      niche_reserve_to_door_line_m: 0.078
+    - id: walltile_gbath_east_shower
+      along_m: [0.9925, 1.1425]
+      height_m: 2.5
+      f5: 北端 = pipe_box.along_start + column_width
+  relations:
+    F1: 壁龛南边 = 门线沿位 − 0.078。
+    F2: 壁龛北边 = 升降杆中心 + 0.084（支架半宽 0.044 + 0.04 净距）。
+    F3: 有置物台时置物台顶 + 0.10 ≤ 壁龛底；无置物台保留开关顶 + 0.28 fallback。
+    F4: 开关/升降杆/冷热水中点同轴 504；开关 144、杆区包络 88；整组（开关/置物台）南端—门线 ≥ 0.07。
+    F5: 东墙整高砖带北端 = 柱南端 = along_start + (column_width ?? width)。
+    F6: 壁龛南边距门线 ≥ 0.075。
+    F7: 花洒挂柱面：pipe_box.shower_mount + preview.mount_standoff == 柱深；整组花洒落在柱内。
+    F8: 砌体柱南端 = 门线（column_width 语义 = 砌到门线）。
+  before_after:
+    geometry:
+      column_width_m: {before: null, after: 0.865}
+      niche_north_z_m: {before: 2.080, after: 2.073, delta: -0.007}
+      niche_width_m: {before: 0.192, after: 0.199, delta: 0.007}
+      niche_bottom_m: {before: 1.40, after: 1.20, delta: -0.20}
+      niche_top_m: {before: 2.00, after: 1.80, delta: -0.20}
+      shelf_thickness_m: {before: 0.04, after: 0.01, delta: -0.03}
+      rail_center_z_m: {before: 2.010, after: 1.989, delta: -0.021}
+      hot_outlet_z_m: {before: 2.010, after: 1.914, delta: -0.096}
+      cold_outlet_z_m: {before: 2.160, after: 2.064, delta: -0.096}
+      face_offset_m: {before: -0.06, after: 0.14, delta: 0.20}
+    areas:
+      wall_tile_sqm: {before: 23.76175, after: 22.62425, delta: -1.1375}
+      guest_wall_tile_sqm: {before: 6.1245, after: 4.987, delta: -1.1375}
+      pipe_box_tile_sqm: {before: 3.169, after: 4.3065, delta: 1.1375}
+      guest_pipe_box_tile_sqm: {before: 1.525, after: 2.6625, delta: 1.1375}
+      total_tile_sqm: {before: 49.07737893115543, after: 49.07737893115544, delta: 0}
+      guest_union_m: {before: 5.495, after: 5.04, delta: -0.455}
+    amounts_cny:
+      pipe_box_board: {before: 111, after: 111, delta: 0}
+      pipe_box_mortar: {before: 85, after: 85, delta: 0}
+      pipe_box_material_total: {before: 196, after: 196, delta: 0}
+      pipe_box_labor: {before: 700, after: 700, delta: 0}
+      niche_labor: {before: 400, after: 400, delta: 0}
+    mep_lengths_m:
+      water_supply: {before: 74.389644, after: 74.491164, delta: 0.10152}
+      drainage: {before: 28.2533367299086, after: 28.2533367299086, delta: 0}
+fact_table:
+  confirmed:
+    - 柱/壁龛/花洒沿位由仓内解算器实读：柱 0.1275–0.9925、壁龛 0.7155–0.9145（588/787）、开关中心 0.6315、门线 0.9925。
+    - 贴砖拆分 22.62425 / 4.3065 / 总 49.07737893115544；板材 3.169、砂浆 0.282824775；金额 196/700/400 不变。
+    - 给水总长 74.389644→74.491164m、排水 28.2533367299086m 不变；穿墙声明 145 / 孔位 77 不变。
+  inferred:
+    - 立管实位为照片推断（±0.1m）；空腔背防水、成品框、下支架宽、置物台进深、面板高度位置仍待安装图/现场。
+    - 总贴砖不变是墙砖−柱面的会计恒等，不是物理面积不变；空腔内衬约 0.32㎡ 未计价。
+    - 空腔背板 0.199×0.60 不建模贴砖；湿区地面未扣柱脚 0.173㎡（多计约 0.091㎡）。
+    - DXF 花洒 P-POINTS 仍按墙线出图，偏离柱面 185mm。
+  user_decision:
+    - 砌体柱到顶（否则很丑）；壁龛是柱内空腔；花洒装柱面；隔板用成品框；成品框未选品。
+objects:
+  - id: pipe_box_gbath_riser
+    change: width 0.41 不变；新增 column_width 0.865（总宽=本体+多砌 0.455）、shower_mount、niche 0.7155–0.9145/1.20–1.80/隔板 0.01。
+  - id: shower_gbath
+    change: 挂柱面；along 0.5565、face_offset 0.14、interface/ preview 全部按实物；删除顶喷出水臂。
+  - id: shower_gbath_cold_inlet
+    change: face_offset 0.14；z 2.064。
+  - id: walltile_gbath_east_shower
+    change: along [0.9925,1.1425]。
+  - id: shared/render/PipeBoxNicheGeometry.ts
+    change: 柱宽回落/严格包含/NICHE_BOTTOM_MIN 1.20/platform 包络/墙脸与切线 helper。
+  - id: shared/render/PipeBoxNicheRenderer.ts
+    change: 4 块围合空腔、删除零厚度内表面、保留成品框隔板。
+  - id: shared/render/ShowerPreviewGeometry.ts
+    change: mount_standoff、platform、双支架、去顶喷。
+  - id: shared/spatial-validation.ts
+    change: A 全 pipe_box 体检（柱—门线/挂载/包含）、B 净距、无置物台 fallback。
+  - id: shared/masonry-takeoff.ts
+    change: 贴砖按柱宽（faces 语义）、板材/砂浆按本体。
+  - id: schedule/phase-1/control.yaml
+    change: COST-060-08 拆分、COST-040-01 长度、COST-020-02/060-05/060-09 文案、AUDIT-20261214 新增；2774 冻结审计原样保留。
+deleted:
+  - old: 壁龛底 1.40、净宽 0.192、隔板 0.04、壁龛为凸出平墙小箱。
+    new: 壁龛底 1.20、宽 0.199、成品框隔板 0.01、柱内空腔。
+    reason: 业主 2026-12-14 改做法；柱到顶后壁龛只能是柱内空腔。
+  - old: 开关 380、杆中心偏开关 75、杆顶 2.20、开关/杆/壁龛错位。
+    new: 开关 144、开关/杆/水口中点同轴 504、杆顶 1.95、壁龛在置物台上方。
+    reason: 业主已选汉斯格雅境雨130 实物尺寸。
+  - old: 开关/手持只要求与包管沿墙不重叠。
+    new: shower_mount 声明后判整组花洒落在柱内；未声明保留旧检查。
+    reason: 花洒装柱面，包管本体在柱内，旧沿墙不重叠不再适用。
+overturned:
+  - id: 2026-12-07-gbath-shower-niche
+    old: 开关 380、杆偏包管 75、壁龛底 1.40、壁龛凸出、杆顶 2.20 假设。
+    why_reversible: 业主 2026-12-14 选型并提供实物尺寸图，同时改砌体柱做法。
+  - id: F3-028
+    old: 开关顶 + 0.28 ≤ 壁龛底（无 fallback 之外的竖向规则）。
+    why_reversible: 置物台顶到壁龛底 0.115 为业主确认口径；无置物台仍保留 0.28 fallback。
+silent_failure_conditions:
+  - column_width 被写回 width（柱消失/只算包管）。
+  - 柱体保留整块前脸或壁龛又画成盒外凸出体（封口面/假空腔复活）。
+  - shower_mount 声明后旧压包管检查仍报红，或未声明时检查被静默跳过。
+  - mount_standoff 与柱深漂移而无人拦住。
+  - 砖带北端不同步柱南端；无 column_width 时 F5 用 NaN 恒过。
+  - 置物台/下支架/进深假设被当成已核实值。
+  - control 登记停在旧墙砖/盒面拆分、或 MEP 总长照抄旧值。
+  - 生成物未重跑（INDEX/CURRENT-VALUES/render-facts/schedule）。
+known_drift:
+  - DXF P-POINTS 花洒点仍按墙线出图（x≈7.278），与实际柱面 7.093 差 185mm；柱体不进 DXF。OI-DXF-01 待业主裁定。
+  - 多砌段砌体 0.2275m³ 无 takeoff 声明源，未计价；空腔内衬约 0.32㎡ 未计价。
+  - 空腔背板 0.199×0.60 不建模贴砖；湿区地面未扣柱脚 0.173㎡。
+  - pipe_box 仍不进第一人称碰撞（AGENTS 2026-12-08 显式保留）。
+  - 柱南面贴砖 30mm 与门框立柱收口为现场/门厂细节。
+open_items:
+  - id: OI-DXF-01
+    subject: DXF 花洒 P-POINTS 是否按墙线示意
+    owner: 业主
+    trigger: 出施工 DXF / 水电交底前
+    reversal: 选 A（P-POINTS 加柱面投影并考虑把柱画进 DXF）则另开 DXF 轮，不改本轮 geometry。
+  - id: OI-FRAME-01
+    subject: 成品壁龛框选品
+    owner: 业主+商家
+    trigger: 选品后按实物核对 199×600×深200 与隔板厚
+    reversal: 对不上先改开口再贴砖。
+  - id: OI-WP-01
+    subject: 空腔背面防水做法
+    owner: 业主
+    trigger: 瓦工交底
+    reversal: 不能做防水则改空腔做法/开口。
+  - id: OI-BRACKET-01
+    subject: 下支架宽/置物台进深/面板高度位置
+    owner: 商家
+    trigger: 安装图
+    reversal: 与 0.022/0.093/0.985–1.063 不符则改 preview 字段并复核净距。
+  - id: OI-MASONRY-01
+    subject: 多砌段砌体材料报价
+    owner: 业主
+    trigger: 瓦工交底
+    reversal: 报价口径与 0.2275m³ 不符时按实测量重登。
+review:
+  config_status: implemented_uncommitted
+  geometry_status: resolved_by_shared_geometry
+  consistency_status: targeted_tests_and_verify_spatial_pass
+  render_status: cavity_frame_implemented
+  aesthetic_status: owner_schematic_only
+  functional_status: site_and_sku_pending
+  verification:
+    - command: npx tsx tmp/capture/gbath-masonry-column-20261214/readback.ts
+      result: exit 0；柱 0.1275–0.9925、壁龛 0.7155–0.9145（588/787）、shower 0.5565/0.7065、midpoint 0.6315、门线 0.9925。
+    - command: npx tsx tmp/capture/gbath-masonry-column-20261214/takeoff-after.ts
+      result: exit 0；墙砖 22.62425、盒面 4.3065、总 49.07737893115544、板材 3.169、砂浆 0.282824775、客卫 union 5.04。
+    - command: npm run -s typecheck
+      result: exit 0。
+    - command: npm run -s test:server
+      result: exit 0；2295 tests / 2295 pass。
+    - command: npm run -s test:app
+      result: exit 0；100 files / 1200 tests pass。
+    - command: npm run -s verify:spatial
+      result: exit 0；0 error / 1 warning（既有 wall_near_miss）。
+    - command: npm run -s verify:facts
+      result: exit 0；OK（217 warning）。
+    - command: npm run -s verify:schedule
+      result: exit 0（schedule:render 后）。
+    - command: npm run -s verify:current-values / verify:project-render-facts / verify:rules / verify:consistency / verify:finish-scope / verify:penetration / verify:doc-index / verify:document-references
+      result: 全部 exit 0（各自既有 warning 保留）。
+    - command: npm run -s verify:mep
+      result: exit 1（既有基线红）；机器实算 16 error / 254 warning，must_fix 桶 16（route_overlap 14 + suppressed_wall_crossing 1 + penetration_door_clearance 1）、survey 89、envelope 165。相对改动前 errors 18→16（客卫花洒端点移动清掉 2 条 must_fix route_overlap）、warning 253→254（envelope 侧 route_overlap +1）；已同步 mep-hvac-lint / mep-guidance-baseline 钉值与 review-manifest。
+    - command: npx tsx scripts/verify/iterations/verify-iteration-metadata.ts
+      result: exit 0；0 error。
+    - command: npm run -s docs:generate-index / docs:generate-current-values / docs:generate-pending-view / generate:project-render-facts / export:dressing-map / schedule:render
+      result: 全部 exit 0。
+    - command: 四项 ci:* 门禁
+      result: 按任务书由主会话脚本在本轮之后跑；本轮未跑。
+implementation:
+  status: implemented_uncommitted
+  branch: feat/gbath-masonry-column-20261214
+  base: 09c8ec42
+  commit_or_push: 未提交、未推送、未开 PR（按任务书由主会话提交）。
+  not_run:
+    - npm run ci:typecheck / ci:test-server / ci:test-app / ci:verify-all（主会话脚本跑）。
+    - 浏览器截图未在本轮拍。

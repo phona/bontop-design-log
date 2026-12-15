@@ -163,7 +163,7 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
   const expected: Record<string, { x: number; z: number; bottom: number; top: number; width?: number }> = {
     // 2026-12-09 主卫/厨房立管按图纸回填，包管盒随立管引用自动跟随；旧位 (0.30,1.30)/(10.50,0.30) 作废。
     pipe_box_mbath_riser: { x: 2.765, z: 0.303, bottom: 0, top: 2.50 },
-    pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.41 / 2, bottom: 0, top: 2.50, width: 0.41 }, // 2026-12-07 两根立管，包管 0.41
+    pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.865 / 2, bottom: 0, top: 2.50, width: 0.865 }, // 2026-12-14 砌体柱总宽 0.865 = 本体 0.41 + 多砌段 0.455
     pipe_box_kitchen_riser: { x: 7.421, z: -1.062, bottom: 0.89, top: 2.50 },
   };
   for (const mesh of pipeBoxes) {
@@ -265,15 +265,15 @@ test('门洞回填幽灵体不依赖正常场景源网格：空 sourceRoot 也�
 test('墙锚包管与壁龛在拆改层出幽灵体，缺冷热水口中点宿主 fail-closed', () => {
   const box: SceneElement = {
     id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
-    pipes: 1, width: 0.20, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+    pipes: 1, width: 0.20, column_width: 0.60, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
     wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
     niche: {
       wall: 'w_gbath_east', wall_side: 'west',
       along: {
-        north: { host: 'pipe_box_gbath_riser', edge: 'south', offset: 0 },
+        north: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.390 },
         south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.075 },
       },
-      bottom: 1.40, height: 0.35, layers: 1,
+      bottom: 1.20, height: 0.35, layers: 1,
     },
     status: 'inferred',
   };
@@ -307,7 +307,7 @@ test('墙锚包管与壁龛在拆改层出幽灵体，缺冷热水口中点宿�
   // 两层：隔板幽灵板夹在两层净高之间，厚取声明值
   const twoLayerBox: SceneElement = {
     ...box,
-    niche: { ...box.niche!, height: 0.60, layers: 2, shelf_thickness: 0.04 },
+    niche: { ...box.niche!, height: 0.60, layers: 2, shelf_thickness: 0.01 },
   };
   const twoLayerRoot = new THREE.Group();
   const twoLayer = buildRenovationInspectionOverlays({
@@ -318,8 +318,8 @@ test('墙锚包管与壁龛在拆改层出幽灵体，缺冷热水口中点宿�
   assert.deepEqual(twoLayer.counts, { demolish: 0, modify: 2, new: 0 }, '层计数按件不按 mesh：隔板不另计');
   const shelf = twoLayerRoot.getObjectByName('pipe_box_gbath_riser:niche:shelf') as THREE.Mesh;
   assert.ok(shelf instanceof THREE.Mesh);
-  assert.ok(Math.abs(shelf.position.y - (1.40 + 0.28 + 0.02)) < 1e-9, '隔板中心 = 底 + 下层净高 + 半板厚');
-  assert.equal((shelf.geometry as THREE.BoxGeometry).parameters.height, 0.04);
+  assert.ok(Math.abs(shelf.position.y - (1.20 + 0.295 + 0.005)) < 1e-9, '隔板中心 = 底 + 下层净高 + 半板厚');
+  assert.equal((shelf.geometry as THREE.BoxGeometry).parameters.height, 0.01);
   assert.equal(((twoLayerRoot.getObjectByName('pipe_box_gbath_riser:niche') as THREE.Mesh).geometry as THREE.BoxGeometry).parameters.height, 0.60);
 
   const missingRoot = new THREE.Group();

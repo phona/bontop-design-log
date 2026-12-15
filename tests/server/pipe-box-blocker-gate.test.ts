@@ -98,10 +98,10 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
       assert.ok(box.blocker, `${id} 必须带对象本体声明的 blocker`);
       // 2026-12-09 主卫/厨房立管按图纸回填后，两盒 blocker 增挂电工（现场复尺立管中心）；
       // 客卫盒仍只有业主。按盒逐一钉实值，不放松为「含业主」之类的规则断言。
-      const expectedOwners = id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      const expectedOwners = id === 'pipe_box:pipe_box_gbath_riser' ? ['业主', '商家', '设计'] : ['业主', '电工'];
       assert.deepEqual(box.blocker!.owner, expectedOwners);
       assert.match(box.blocker!.trigger, id === 'pipe_box:pipe_box_gbath_riser'
-        ? /2026-12-07/
+        ? /2026-12-14/
         : /现场复尺.*立管中心/);
     }
   });
@@ -220,7 +220,7 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     for (const row of boxes) {
       assert.ok(row.measure, `${row.id} 必须带载体的 measure（量什么 + 当前推断），不是采集侧的空行`);
       // 2026-12-09 主卫/厨房立管按图纸回填后两盒 owner 增挂电工，客卫仍业主；均为对象声明，非合成量房。
-      const declaredOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      const declaredOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主', '商家', '设计'] : ['业主', '电工'];
       assert.deepEqual(row.blocker.owner, declaredOwners, `${row.id} 的 blocker 必须是对象声明的属主，不是合成的量房`);
     }
   });

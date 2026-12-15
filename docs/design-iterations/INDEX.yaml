@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 94
+  dir_count: 95
   stray_file_count: 1
-  external_refs_total: 129
+  external_refs_total: 130
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -600,3 +600,9 @@ entries:
     supersedes: none
     external_refs: 1
     note: 业主 2026-12-09 六项裁定落地：①强弱电优先走地面（本轮只清掉外机供电 strong-ac-outdoor 一条走顶硬错误，其余走地试验引入新 route_overlap / 禁行区，未改）；②六台内机冷凝水统一改排北设备平台，DN32 作废主管删除，MEP 路线 178→177；③删两个电动晾衣架改移动折叠架（count-only）；④客厅南墙通长窗帘盒；⑤走廊/玄关插座四项落地；⑥主卫/厨房立管按开发商图纸回填、厨房台面通高 0.89 维持。另收口全量测试钉值：43 条红逐条按本夹具实算/生成器输出重钉，test:server 2274/2274 全过，与 ci/baseline 持平（0 基线外新失败）；verify:all 唯一失败 verify-mep 为既有基线。
+  - dir: gbath-masonry-column-20261214
+    topic: general
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 客卫淋浴区由「包管 + 凸出小箱壁龛」改为「包管 + 到顶砌体柱 + 柱内空腔壁龛」，花洒按已选汉斯格雅境雨130 套装挂柱面。 砌体柱总宽 0.865 = 包管本体 0.41 + 多砌段 0.455，都是 0.20 深，沿墙从北墙完成面到门线；壁龛开口 588–787（宽 0.199）、底 1.20 顶 1.80、成品框隔板 0.01 占位。 开关/升降杆/冷热水中点同轴 504，开关 144、杆顶 1.95、置物台 350×22；热/冷水口 along 0.6525/0.8025→0.5565/0.7065，冷水东墙穿点 z2.16→2.064。 贴砖拆分：墙砖 23.76175→22.62425㎡、包管盒面 3.169→4.3065㎡、总贴砖 49.07737893115543㎡ 不变；板材 3.169㎡、砂浆 0.282824775m³、主材约 196 元不变；给水总长机器重算 74.389644→74.491164m，排水 28.2533367299086m 不变。

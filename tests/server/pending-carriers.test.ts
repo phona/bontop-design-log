@@ -60,10 +60,10 @@ describe('待决视图载体覆盖', () => {
       assert.equal(row.status, 'inferred');
       assert.equal(row.blocker.kind, 'site_measurement');
       // 2026-12-09 主卫/厨房立管按图纸回填后两盒 blocker 增挂电工；客卫盒仍只有业主。
-      const expectedOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主'] : ['业主', '电工'];
+      const expectedOwners = row.id === 'pipe_box:pipe_box_gbath_riser' ? ['业主', '商家', '设计'] : ['业主', '电工'];
       assert.deepEqual(row.blocker.owner, expectedOwners);
       assert.match(row.blocker.trigger, row.id === 'pipe_box:pipe_box_gbath_riser'
-        ? /2026-12-07/
+        ? /2026-12-14/
         : /现场复尺.*立管中心/);
       assert.ok(row.measure, `${row.id} 缺「量什么/当前值」`);
       assert.match(row.measure, /立管/);

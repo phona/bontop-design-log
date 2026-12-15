@@ -27,12 +27,10 @@ const POINT_WALLS = new Map<string, PointWall>(WALLS.map((wall) => [wall.id, {
   line_datum: wall.line_datum,
   segments: [{ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 }],
 }]));
-const TILE_BANDS = [{
+const TILE_BANDS_FINAL = [{
   id: 'walltile_gbath_east_shower', wall: 'w_gbath_east', room: 'guest_bath',
-  along: [0.3275, 1.1425] as [number, number], height: 2.5,
+  along: [0.9925, 1.1425] as [number, number], height: 2.5,
 }];
-/** 定稿包管 0.41 宽：整高砖带北端 = 0.1275 + 0.41（F5 跨对象检查）。 */
-const TILE_BANDS_FINAL = [{ ...TILE_BANDS[0], along: [0.5375, 1.1425] as [number, number] }];
 const ROOM: ResolvedRoom = {
   id: 'guest_bath', name: '客卫', x: 6.57795, z: 2.7275, width: 1.6451, depth: 2.74,
   height: 2.8, type: 'private', boundary_count: 4,
@@ -42,51 +40,58 @@ const WALL_ELEMENTS: SceneElement[] = WALLS.map((wall) => ({
   thickness: wall.thickness, line_datum: wall.line_datum,
 }));
 
-function makeBox(width = 0.20): PipeBoxElement {
+function makeBox(overrides: Partial<PipeBoxElement> = {}): PipeBoxElement {
   return {
     id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
-    pipes: 1, width, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
-    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
+    pipes: 2, width: 0.41, column_width: 0.865, depth: 0.20, faces: 2, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275, shower_mount: 'shower_gbath',
     niche: {
       wall: 'w_gbath_east', wall_side: 'west',
       along: {
-        north: { host: 'pipe_box_gbath_riser', edge: 'south', offset: 0 },
-        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.075 },
+        north: { host: 'shower_gbath', edge: 'rail_center', offset: 0.084 },
+        south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.078 },
       },
-      bottom: 1.40, height: 0.35, layers: 1,
+      bottom: 1.20, height: 0.60, layers: 2, shelf_thickness: 0.01,
     },
     status: 'inferred',
+    ...overrides,
   };
 }
 
-function makePlumbing(overrides: Partial<ShowerInterface> = {}, along = 0.6425): PlumbingPoint[] {
+function makePlumbing(overrides: Partial<ShowerInterface> = {}, along = 0.5565): PlumbingPoint[] {
   const value: ShowerInterface = {
-    valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06,
-    // 居中版（壁龛在杆北侧）：手持停门侧（南）
-    handset_side: 'south', handset_reach_max: 0.105, rail_offset: 0,
+    valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088,
+    handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0,
+    platform_width: 0.35, platform_height: 0.022,
+    preview_geometry: {
+      valve_body_depth: 0.093, valve_body_height: 0.078, rail_diameter: 0.022,
+      handset_length: 0.13, handset_rest_height: 1.8625,
+      mount_standoff: 0.20, rail_bracket_height: 0.022, platform_depth: 0.093,
+      valve_bottom: 0.985, rail_bottom: 1.281, rail_top: 1.95,
+    },
     ...overrides,
   };
   return [
     {
       id: 'shower_gbath', room: 'guest_bath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west',
-      along, face_offset: -0.06, height: 1.0, water_temp: 'mixed', interface: value,
+      along, face_offset: 0.14, height: 1.0, water_temp: 'mixed', interface: value,
     },
     {
       id: 'shower_gbath_cold_inlet', room: 'guest_bath', type: 'shower_inlet',
-      along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', face_offset: -0.06,
+      along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', face_offset: 0.14,
       height: 1.0, water_temp: 'cold',
     },
     { id: 'drain_riser_guest_bath', room: 'guest_bath', type: 'drain_riser', absolute: true, x: 7.38, z: 1.48 },
   ];
 }
 
-function makeDoor(frameSide: WallSide = 'south'): Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }> {
+function makeDoor(along = 0.9925): Extract<SceneElement, { type: 'multi_panel_sliding_door_run' }> {
   return {
     id: 'multi_panel_sliding_door_gbath', type: 'multi_panel_sliding_door_run', room: 'guest_bath',
-    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along: 0.9925 },
+    line_anchor: { wall: 'w_gbath_east', wall_side: 'west', along },
     start_wall: { wall: 'w_gbath_west', wall_side: 'east' },
     end_wall: { wall: 'w_gbath_east', wall_side: 'west' },
-    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: frameSide,
+    panels: 3, height: 2.10, open: true, stack_side: 'east', frame_side: 'south',
     frame_depth: 0.08, leaf_thickness: 0.008, leaf_bottom_gap: 0.005,
   };
 }
@@ -95,188 +100,189 @@ function close(actual: number, expected: number, label: string): void {
   assert.ok(Math.abs(actual - expected) < 1e-9, `${label}: ${actual} != ${expected}`);
 }
 
-test('居中版壁龛：L=0.20/0.25 得净宽 0.315/0.265，北边贴包管南面', () => {
-  for (const [width, expected] of [[0.20, 0.315], [0.25, 0.265]] as const) {
-    const geometry = pipeBoxNicheGeometry(makeBox(width), makePlumbing(), POINT_WALLS);
-    close(geometry.alongNorth, 0.1275 + width, 'north');
-    close(geometry.alongSouth, 0.6425, 'south');
-    close(geometry.width, expected, 'width');
-    close(geometry.midpointAlong ?? Number.NaN, 0.7175, 'shower midpoint');
-    close(geometry.bottom, 1.40, 'bottom');
-    close(geometry.top, 1.75, 'top');
-    assert.equal(geometry.layers, 1);
-  }
+test('柱内空腔：北边=杆中心+0.084、南边=门线−0.078、底1.20顶1.80、成品框隔板0.01', () => {
+  const geometry = pipeBoxNicheGeometry(makeBox(), makePlumbing(), POINT_WALLS, [makeDoor()]);
+  close(geometry.alongNorth, 0.7155, 'north');
+  close(geometry.alongSouth, 0.9145, 'south');
+  close(geometry.width, 0.199, 'width');
+  close(geometry.midpointAlong ?? Number.NaN, 0.6315, 'shower midpoint');
+  close(geometry.doorLineAlong ?? Number.NaN, 0.9925, 'door line along');
+  close(geometry.bottom, 1.20, 'bottom');
+  close(geometry.top, 1.80, 'top');
+  close(geometry.height, 0.60, 'height');
+  assert.equal(geometry.layers, 2);
+  close(geometry.shelfThickness ?? Number.NaN, 0.01, 'shelf');
+  assert.deepEqual(geometry.layerHeights.map((height) => Number(height.toFixed(6))), [0.295, 0.295]);
+  close(geometry.depth, 0.20, 'depth');
 });
 
-test('冷热水口中点移动后净宽按南北沿位关系变化，不绑定 0.515 跨度', () => {
-  for (const [hostAlong, expectedSouth, expectedWidth] of [
-    [0.5925, 0.5925, 0.265],
-    [0.6675, 0.6675, 0.34],
-  ] as const) {
-    const geometry = pipeBoxNicheGeometry(makeBox(), makePlumbing({}, hostAlong), POINT_WALLS);
-    close(geometry.alongNorth, 0.3275, 'north');
-    close(geometry.alongSouth, expectedSouth, 'south');
-    close(geometry.width, expectedWidth, 'width');
-    close(geometry.width, geometry.alongSouth - geometry.alongNorth, 'derived width');
+test('砌体柱总宽 = column_width ?? width；无柱回落 width，柱内包含 fail-closed，column_width<width 抛错', () => {
+  // 柱宽变化不改壁龛沿墙（壁龛由杆中心/门线派生）
+  for (const width of [0.865, 0.90]) {
+    close(pipeBoxNicheGeometry(makeBox({ column_width: width }), makePlumbing(), POINT_WALLS, [makeDoor()]).width, 0.199, `column=${width}`);
   }
+  // 无 column_width：回落 width=0.90，壁龛 0.40–0.70 严格在盒内
+  const fallback = makeBox({
+    width: 0.90,
+    column_width: undefined,
+    niche: {
+      wall: 'w_gbath_east', wall_side: 'west',
+      along: {
+        north: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.2315 },
+        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: 0.0685 },
+      },
+      bottom: 1.20, height: 0.60, layers: 1,
+    },
+  });
+  const fallbackGeometry = pipeBoxNicheGeometry(fallback, makePlumbing(), POINT_WALLS);
+  close(fallbackGeometry.width, 0.30, 'fallback niche width');
+  // 越出柱体 → 抛错（column 0.70，柱南端 0.8275 < 壁龛南 0.9145）
+  assert.throws(() => pipeBoxNicheGeometry(makeBox({ column_width: 0.70 }), makePlumbing(), POINT_WALLS, [makeDoor()]), /必须严格落在砌体柱/);
+  // column_width < width → 抛错
+  assert.throws(() => pipeBoxWallGeometry(makeBox({ width: 0.60, column_width: 0.50 }), POINT_WALLS), /column_width .*必须 ≥ width/);
 });
 
-test('L 不设上限（2026-12-07 业主实测两根立管后撤销 0.25 硬限）；不钳位、不缩小壁龛', () => {
-  for (const width of [0.41, 0.50]) {
-    close(pipeBoxNicheGeometry(makeDoorSideBox(width), makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]).width, 0.192, `L=${width}`);
-  }
-  // 2026-12-08 主会话裁定：壁龛沿墙范围与包管重叠即 fail-closed，不再用遮挡补救。
-  assert.throws(() => pipeBoxNicheGeometry(makeDoorSideBox(0.60), makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]), /niche 沿墙范围 .* 与包管范围 .* 重叠/);
-});
-
-test('深度取包管 depth、前脸齐平；墙锚包管与壁龛共用完成面', () => {
+test('深度取柱深、前脸齐平；墙锚盒与空腔共用完成面', () => {
   const box = makeBox();
   const boxGeometry = pipeBoxWallGeometry(box, POINT_WALLS)!;
-  const niche = pipeBoxNicheGeometry(box, makePlumbing(), POINT_WALLS);
+  const niche = pipeBoxNicheGeometry(box, makePlumbing(), POINT_WALLS, [makeDoor()]);
+  close(boxGeometry.width, 0.865, 'column width');
   close(boxGeometry.frontCenter.x, 7.293, 'box front x');
-  close(niche.frontCenter.x, 7.293, 'niche front x');
-  close(niche.backCenter.x, 7.293, 'niche back x');
+  close(niche.frontCenter.x, 7.293, 'niche back x');
   close(niche.openingCenter.x, 7.093, 'niche opening x');
   close(niche.openingAabb.minX, 7.093, 'niche opening aabb minX');
   close(niche.openingAabb.maxX, 7.093, 'niche opening aabb maxX');
   close(niche.depth, box.depth, 'niche depth');
   close(niche.center.x, 7.193, 'niche centre x');
-  close(niche.center.z, 1.8425, 'niche centre z');
-  close(niche.bottom + niche.height / 2, 1.575, 'niche centre y');
+  close(niche.center.z, 2.1725, 'niche centre z');
+  close(niche.bottom + niche.height / 2, 1.50, 'niche centre y');
   close(niche.rotationY, -Math.PI / 2, 'niche rotation');
   close(niche.aabb.minX, 7.093, 'niche aabb minX');
   close(niche.aabb.maxX, 7.293, 'niche aabb maxX');
 });
 
-test('冷热水口中点由 along_host 解出，杆区与开关包络由此展开', () => {
+test('冷热水口中点由 along_host 解出；包络含开关/杆区/置物台，platform 成对不然抛错', () => {
   const midpoint = resolveShowerColdHotMidpoint('shower_gbath', makePlumbing(), POINT_WALLS);
-  close(midpoint.along, 0.7175, 'midpoint along');
-  close(midpoint.z, 2.075, 'midpoint z');
+  close(midpoint.along, 0.6315, 'midpoint along');
+  close(midpoint.z, 1.989, 'midpoint z');
   const envelope = showerInterfaceEnvelope(midpoint.along, {
-    valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: 'south', handset_reach_max: 0.105, rail_offset: 0,
+    valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088,
+    handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0,
+    platform_width: 0.35, platform_height: 0.022,
   });
-  close(envelope.railNorthAlong - 0.6425, 0.045, 'rail/niche gap');
-  close(0.9925 - envelope.valveSouthAlong, 0.08, 'valve/door gap');
+  close(envelope.valveNorthAlong, 0.5595, 'valve north');
+  close(envelope.railSouthAlong, 0.6755, 'rail south');
+  close(envelope.platformSouthAlong ?? Number.NaN, 0.8065, 'platform south');
+  close(envelope.fixtureNorthAlong, 0.4565, 'fixture north');
+  close(envelope.fixtureSouthAlong, 0.8065, 'fixture south');
+  assert.throws(() => showerInterfaceEnvelope(0.6315, {
+    valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088,
+    handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0,
+    platform_width: 0.35,
+  }), /platform_width\/platform_height 必须成对/);
 });
 
-test('spatial verifier：F3/F4 与杆区净空正反例，门框侧别不改变壁龛南边', () => {
-  const box = makeBox();
-  const base = { elements: [...WALL_ELEMENTS, box, makeDoor()] as SceneElement[], walls: POINT_WALLS };
-  assert.deepEqual(validateShowerNicheRelations({ ...base, plumbing: makePlumbing(), tileBands: TILE_BANDS }), []);
-  assert.deepEqual(validateShowerNicheRelations({ ...base, elements: [...WALL_ELEMENTS, box, makeDoor('north')], plumbing: makePlumbing(), tileBands: TILE_BANDS }), []);
-  close(pipeBoxNicheGeometry(box, makePlumbing(), POINT_WALLS).alongSouth, 0.6425, 'frame-independent south');
-
-  const rail = validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ rail_max_width: 0.15 }), tileBands: TILE_BANDS });
-  assert.ok(rail.some((issue) => issue.code === 'shower_rail_niche_clearance'));
-  const vertical = validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ valve_top_max: 1.13 }), tileBands: TILE_BANDS });
-  assert.ok(vertical.some((issue) => issue.code === 'shower_valve_niche_vertical_clearance'));
-  const door = validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ valve_max_width: 0.43 }), tileBands: TILE_BANDS });
-  assert.ok(door.some((issue) => issue.code === 'shower_valve_door_clearance')); // 中点 0.7175 + 0.215，离门线 60 < 70
-});
-
-/** 2026-12-07 业主定稿：包管—开关—壁龛—三联门，开关与壁龛上下错位。北边=升降杆中心+0.07，南边=门线-0.078。 */
-function makeDoorSideBox(width = 0.41): PipeBoxElement {
-  const box = makeBox(width);
+function validationBase(box: PipeBoxElement = makeBox(), plumbing: PlumbingPoint[] = makePlumbing(), door = makeDoor()) {
   return {
-    ...box,
+    elements: [...WALL_ELEMENTS, box, door] as SceneElement[],
+    plumbing,
+    walls: POINT_WALLS,
+    tileBands: TILE_BANDS_FINAL,
+  };
+}
+
+test('最终布局通过：杆—壁龛 0.04、整组—门线 0.186、壁龛—门线 0.078、置物台顶—壁龛底 0.115', () => {
+  assert.deepEqual(validateShowerNicheRelations(validationBase()), []);
+});
+
+test('反向：杆宽/门线/壁龛预留/置物台竖向/窄置物台/挂载越柱/柱—门线/未挂载压包管', () => {
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), makePlumbing({ rail_max_width: 0.20 })))
+    .some((issue) => issue.code === 'shower_rail_niche_clearance'));
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), makePlumbing(), makeDoor(0.87)))
+    .some((issue) => issue.code === 'shower_valve_door_clearance'));
+  const tightReserve = makeBox({
+    niche: { ...makeBox().niche!, along: { ...makeBox().niche!.along, south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.07 } } },
+  });
+  assert.ok(validateShowerNicheRelations(validationBase(tightReserve)).some((issue) => issue.code === 'shower_niche_door_reserve'));
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), makePlumbing({ valve_top_max: 1.13 })))
+    .some((issue) => issue.code === 'shower_platform_niche_vertical_clearance'));
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), makePlumbing({ platform_width: 0.12, platform_height: 0.022 })))
+    .some((issue) => issue.code === 'shower_platform_narrower_than_valve'));
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), makePlumbing({ platform_width: 1.2, platform_height: 0.022 })))
+    .some((issue) => issue.code === 'shower_mount_outside_column'));
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox({ column_width: 0.70 })))
+    .some((issue) => issue.code === 'shower_column_door_line_mismatch'));
+  // 未挂载：开关/手持压包管仍报（盒 0.1275–0.80、壁龛 0.70–0.78 在盒内）
+  const noMount = makeBox({
+    width: 0.6725,
+    column_width: undefined,
+    shower_mount: undefined,
     niche: {
       wall: 'w_gbath_east', wall_side: 'west',
       along: {
-        north: { host: 'shower_gbath', edge: 'rail_center', offset: 0.07 },
-        south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.078 },
+        north: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: 0.0685 },
+        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: 0.1485 },
       },
-      bottom: 1.40, height: 0.60, layers: 2, shelf_thickness: 0.04,
+      bottom: 1.20, height: 0.60, layers: 1,
     },
-  };
-}
-
-function makeDoorSidePlumbing(overrides: Partial<ShowerInterface> = {}, along = 0.6525): PlumbingPoint[] {
-  // 开关 380（销售实测）以水口中点居中；升降杆偏包管一侧 75；手持停包管侧（北）。数值同生产：热水口 along 0.6525。
-  return makePlumbing({ handset_side: 'north', valve_max_width: 0.38, rail_offset: -0.075, ...overrides }, along);
-}
-
-test('定稿两层壁龛：净宽由升降杆中心与门线派生；两层净高与隔板随声明', () => {
-  for (const width of [0.41, 0.50]) {
-    const geometry = pipeBoxNicheGeometry(makeDoorSideBox(width), makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]);
-    close(geometry.alongNorth, 0.7225, 'north = rail center 0.6525 + 0.07');
-    close(geometry.alongSouth, 0.9145, 'south = door line 0.9925 - 0.078');
-    close(geometry.width, 0.192, 'width independent of L');
-    close(geometry.midpointAlong ?? Number.NaN, 0.7275, 'shower midpoint');
-    close(geometry.doorLineAlong ?? Number.NaN, 0.9925, 'door line along');
-    close(geometry.bottom, 1.40, 'bottom');
-    close(geometry.top, 2.0, 'top');
-    assert.equal(geometry.layers, 2);
-    close(geometry.shelfThickness ?? Number.NaN, 0.04, 'shelf');
-    assert.deepEqual(geometry.layerHeights.map((height) => Number(height.toFixed(6))), [0.28, 0.28]);
-  }
-  // 门线或花洒移动，壁龛跟着变宽变窄
-  const movedDoor = { ...makeDoor(), line_anchor: { wall: 'w_gbath_east', wall_side: 'west' as const, along: 1.0925 } };
-  close(pipeBoxNicheGeometry(makeDoorSideBox(), makeDoorSidePlumbing(), POINT_WALLS, [movedDoor]).width, 0.292, 'door +0.10');
-  close(pipeBoxNicheGeometry(makeDoorSideBox(), makeDoorSidePlumbing({}, 0.7225), POINT_WALLS, [makeDoor()]).width, 0.122, 'shower +0.07');
-  close(pipeBoxNicheGeometry(makeDoorSideBox(), makeDoorSidePlumbing({}, 0.7225), POINT_WALLS, [makeDoor()]).alongNorth, 0.7925, 'north follows rail');
+  });
+  const noMountPlumbing = makePlumbing({ valve_max_width: 0.50 });
+  assert.ok(validateShowerNicheRelations(validationBase(noMount, noMountPlumbing))
+    .some((issue) => issue.code === 'shower_valve_pipe_box_clearance'));
+  const wideHandset = makePlumbing({ handset_reach_max: 0.30 });
+  assert.ok(validateShowerNicheRelations(validationBase(noMount, wideHandset))
+    .some((issue) => issue.code === 'shower_handset_pipe_box_clearance'));
 });
 
-test('定稿壁龛 fail-closed：缺门元素、门不在本房间、门线不落在本墙、两层缺隔板、缺杆偏移', () => {
-  assert.throws(() => pipeBoxNicheGeometry(makeDoorSideBox(), makeDoorSidePlumbing(), POINT_WALLS), /宿主三联动门 "multi_panel_sliding_door_gbath" 不存在或未随解算上下文传入/);
-  const otherRoomDoor = { ...makeDoor(), room: 'master_bath' };
-  assert.throws(() => pipeBoxNicheGeometry(makeDoorSideBox(), makeDoorSidePlumbing(), POINT_WALLS, [otherRoomDoor]), /不在包管所在房间 guest_bath/);
-  const { shelf_thickness: _omitted, ...nicheWithoutShelf } = makeDoorSideBox().niche!;
-  assert.throws(() => pipeBoxNicheGeometry({ ...makeDoorSideBox(), niche: nicheWithoutShelf }, makeDoorSidePlumbing(), POINT_WALLS, [makeDoor()]), /layers=2 必须声明 shelf_thickness/);
-  const { rail_offset: _noOffset, ...interfaceWithoutOffset } = makeDoorSidePlumbing()[0].interface!;
-  // 故意造缺字段运行态：类型断言只绕过静态夹具，下面仍断言解算器 fail-closed。
-  const noOffset = makeDoorSidePlumbing().map((point, index) => index === 0 ? { ...point, interface: interfaceWithoutOffset as ShowerInterface } : point);
-  assert.throws(() => pipeBoxNicheGeometry(makeDoorSideBox(), noOffset, POINT_WALLS, [makeDoor()]), /缺 interface\.rail_offset/);
+test('无 column_width 的 niche 盒：F5 回落 width，砖带漂移仍被拦（不得 NaN 恒过）', () => {
+  const box = makeBox({
+    width: 0.39,
+    column_width: undefined,
+    shower_mount: undefined,
+    niche: {
+      wall: 'w_gbath_east', wall_side: 'west',
+      along: {
+        north: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.4315 },
+        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.2315 },
+      },
+      bottom: 1.20, height: 0.60, layers: 1,
+    },
+  });
+  const aligned = validationBase(box, makePlumbing(), makeDoor());
+  aligned.tileBands = [{ ...TILE_BANDS_FINAL[0], along: [0.5175, 1.1425] }];
+  assert.deepEqual(validateShowerNicheRelations(aligned), []);
+  const drifted = validationBase(box, makePlumbing(), makeDoor());
+  drifted.tileBands = [{ ...TILE_BANDS_FINAL[0], along: [0.60, 1.1425] }];
+  assert.ok(validateShowerNicheRelations(drifted).some((issue) => issue.code === 'shower_tile_band_pipe_box_misaligned'));
 });
 
-test('定稿布局的净空正反例：杆/开关/手持/门框预留与高度错开', () => {
-  const box = makeDoorSideBox();
-  const base = { elements: [...WALL_ELEMENTS, box, makeDoor()] as SceneElement[], walls: POINT_WALLS, tileBands: TILE_BANDS_FINAL };
-  assert.deepEqual(validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing() }), []);
+test('挂载声明体检：缺 preview/standoff 不符/目标缺失/墙侧不符/手持停侧不沿墙只报一次', () => {
+  const noPreview = makePlumbing();
+  noPreview[0].interface = { valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088, handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0 };
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), noPreview)).some((issue) => issue.code === 'shower_mount_preview_missing'));
 
-  // 杆加宽到 0.15：杆南端越过壁龛北边
-  const rail = validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing({ rail_max_width: 0.15 }) });
-  assert.ok(rail.some((issue) => issue.code === 'shower_rail_niche_clearance' && issue.evidence.niche_south_of_rail === true));
-  // 开关顶面 1.13：盖在开关上方的那 125 不够留手
-  assert.ok(validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing({ valve_top_max: 1.13 }) }).some((issue) => issue.code === 'shower_valve_niche_vertical_clearance'));
-  // 开关 0.41 宽：北端 0.5225 探进包管南面 0.5375
-  assert.ok(validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing({ valve_max_width: 0.41 }) }).some((issue) => issue.code === 'shower_valve_pipe_box_clearance'));
-  // 手持停到壁龛那侧
-  const handset = validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing({ handset_side: 'south' }) });
-  assert.ok(handset.some((issue) => issue.code === 'shower_handset_niche_clearance'));
-  // 手持伸出 0.22：压到包管
-  assert.ok(validateShowerNicheRelations({ ...base, plumbing: makeDoorSidePlumbing({ handset_reach_max: 0.22 }) }).some((issue) => issue.code === 'shower_handset_pipe_box_clearance'));
-  // 壁龛南边跟着门线走，门线移动不会破预留；破预留的是声明偏移本身（70 < 75）
-  const fartherDoor = { ...makeDoor(), line_anchor: { wall: 'w_gbath_east', wall_side: 'west' as const, along: 1.0125 } };
-  assert.deepEqual(validateShowerNicheRelations({ ...base, elements: [...WALL_ELEMENTS, box, fartherDoor], plumbing: makeDoorSidePlumbing() }), []);
-  close(pipeBoxNicheGeometry(box, makeDoorSidePlumbing(), POINT_WALLS, [fartherDoor]).width, 0.212, '门线南移 20，壁龛宽 20');
-  // 开关离门线下限 70：门线北移 10 就只剩 65
-  assert.ok(validateShowerNicheRelations({ ...base, elements: [...WALL_ELEMENTS, box, { ...makeDoor(), line_anchor: { wall: 'w_gbath_east', wall_side: 'west' as const, along: 0.9825 } }], plumbing: makeDoorSidePlumbing() })
-    .some((issue) => issue.code === 'shower_valve_door_clearance'));
-  const tightReserve: PipeBoxElement = {
-    ...box,
-    niche: { ...box.niche!, along: { ...box.niche!.along, south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.07 } } },
-  };
-  assert.ok(validateShowerNicheRelations({ ...base, elements: [...WALL_ELEMENTS, tightReserve, makeDoor()], plumbing: makeDoorSidePlumbing() })
-    .some((issue) => issue.code === 'shower_niche_door_reserve'));
+  const badStandoff = makePlumbing();
+  badStandoff[0].interface = { ...badStandoff[0].interface!, preview_geometry: { ...badStandoff[0].interface!.preview_geometry!, mount_standoff: 0.15 } };
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), badStandoff)).some((issue) => issue.code === 'shower_mount_standoff_mismatch'));
+
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox({ shower_mount: 'missing_shower' })))
+    .some((issue) => issue.code === 'shower_mount_target_missing'));
+
+  const wrongSide = makePlumbing();
+  wrongSide[0].wallSide = 'east';
+  assert.ok(validateShowerNicheRelations(validationBase(makeBox(), wrongSide)).some((issue) => issue.code === 'shower_mount_wall_mismatch'));
+
+  const sideIssues = validateShowerNicheRelations(validationBase(makeBox(), makePlumbing({ handset_side: 'east' })))
+    .filter((issue) => issue.code === 'shower_handset_side_not_along_wall');
+  assert.equal(sideIssues.length, 1, 'A 已报过，B 不重复');
 });
 
-test('居中版仍成立：壁龛在杆北侧，开关整段在壁龛下方须留手，手持停门侧', () => {
-  const box = makeBox();
-  const base = { elements: [...WALL_ELEMENTS, box, makeDoor()] as SceneElement[], walls: POINT_WALLS, tileBands: TILE_BANDS };
-  assert.deepEqual(validateShowerNicheRelations({ ...base, plumbing: makePlumbing() }), []);
-  // 居中版手持若停包管侧：伸出 0.105 自杆中心 0.7175 到 0.6125，压到壁龛南边 0.6425
-  const handset = validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ handset_side: 'north' }) });
-  assert.ok(handset.some((issue) => issue.code === 'shower_handset_niche_clearance'));
-  // 手停方向不沿墙
-  assert.ok(validateShowerNicheRelations({ ...base, plumbing: makePlumbing({ handset_side: 'east' }) }).some((issue) => issue.code === 'shower_handset_side_not_along_wall'));
-});
-
-test('正常 SceneBuilder 出墙锚包管/壁龛；bounds、plan 与 DXF 仍不消费，拆改层继续出幽灵体', () => {
+test('正常 SceneBuilder 出砌体柱/空腔；bounds、plan 与 DXF 仍不消费，拆改层继续出幽灵体', () => {
   const box = makeBox();
   const door = makeDoor();
   const pointWalls = buildPlacementIndexes({ geometry: { walls: WALLS }, furnishings: {} }).pointWalls;
   const scene = buildScene({
-    rooms: [ROOM], walls: WALLS, pointWalls, elements: [...WALL_ELEMENTS, box, door], furnishings: {}, plumbing: makePlumbing(), tileBands: TILE_BANDS,
+    rooms: [ROOM], walls: WALLS, pointWalls, elements: [...WALL_ELEMENTS, box, door], furnishings: {}, plumbing: makePlumbing(), tileBands: TILE_BANDS_FINAL,
   } as any);
   const exportIds: string[] = [];
   scene.exportRoot.traverse((object) => {
@@ -289,7 +295,7 @@ test('正常 SceneBuilder 出墙锚包管/壁龛；bounds、plan 与 DXF 仍不�
   assert.equal(niche.userData.targetType, 'pipe_box_niche');
   assert.equal(niche.userData.renovationStatus, 'inferred');
   close(niche.position.x, 7.193, 'ghost x');
-  close(niche.position.z, 1.8425, 'ghost z');
+  close(niche.position.z, 2.1725, 'ghost z');
   assert.deepEqual(scene.report.unsupported, []);
 
   assert.throws(() => buildScene({

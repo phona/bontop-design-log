@@ -1131,11 +1131,11 @@ export interface PipeBoxNicheDeclaration {
 }
 
 /**
- * 花洒正常视图的预览尺寸（2026-12-08）：全部逐项声明，渲染层不从薄件惯例或杆宽反推。
- * 数值是选型前的假设，最终由 shower 点位的 blocker 跟踪实物尺寸复核。
+ * 花洒正常视图的预览尺寸（2026-12-08，2026-12-14 改实物）：全部逐项声明，渲染层不从薄件惯例或杆宽反推。
+ * 数值由 shower 点位的 blocker 跟踪实物尺寸复核。
  */
 export interface ShowerPreviewGeometryDeclaration {
-  /** 明装开关体进深（米，墙面完成面 → 房间侧外表面）。 */
+  /** 明装开关体进深（米，安装面 → 房间侧外表面）。 */
   valve_body_depth: number;
   /** 明装开关体高度（米）。 */
   valve_body_height: number;
@@ -1145,8 +1145,12 @@ export interface ShowerPreviewGeometryDeclaration {
   handset_length: number;
   /** 手持停靠中心离所在地面的高度（米）。 */
   handset_rest_height: number;
-  /** 杆顶出水弯头伸出墙面的距离（米）。 */
-  spout_reach: number;
+  /** 组原点离开宿主墙完成面的距离（米，0=贴墙；挂包管柱面=柱深 0.20）。 */
+  mount_standoff: number;
+  /** 上下支架高度（米）。 */
+  rail_bracket_height: number;
+  /** 置物台进深（米，独立字段，实物不同只改这里）。 */
+  platform_depth: number;
   /** 开关体底标高（米，仍从现行模型干区地面起量）。 */
   valve_bottom: number;
   /** 升降杆底标高（米，仍从现行模型干区地面起量）。 */
@@ -1156,18 +1160,22 @@ export interface ShowerPreviewGeometryDeclaration {
 }
 
 /**
- * 花洒接口需要机器断言的包络：开关宽/顶面、杆宽、手持花洒停侧与自杆中心伸出的最大包络。
+ * 花洒接口需要机器断言的包络：开关宽/顶面、杆区宽、手持停侧与伸出、置物台包络。
  * 杆/开关中心均由冷热水口中点派生。preview_geometry 存在时走专用预览件，缺任一尺寸即拒绝。
  */
 export interface ShowerInterface {
   valve_max_width: number;
   valve_top_max: number;
+  /** 杆区/支架包络宽（米），不是杆体直径。 */
   rail_max_width: number;
   /** 手持花洒停靠侧（罗盘方向）：包络自杆中心向这一侧伸出 handset_reach_max。 */
   handset_side: WallSide;
   handset_reach_max: number;
   /** 升降杆中心相对冷热水口中点的沿位偏移（米，带号：正值=沿位增大方向）。开关以水口居中，杆可以不居中。 */
   rail_offset: number;
+  /** 置物台宽度/高度（米，可选成对；无置物台的花洒不声明）。 */
+  platform_width?: number;
+  platform_height?: number;
   /** 专用正常视图预览尺寸；未声明时保留既有通用花洒配方。 */
   preview_geometry?: ShowerPreviewGeometryDeclaration;
 }
@@ -1238,7 +1246,7 @@ export type SceneElement =
   // 包管盒（2026-11-17）：排水立管贴砖包管盒。量走 masonry-takeoff。
   // 2026-12-08 起完整墙锚盒（客卫）在正常视图出实体；无墙锚盒仍只出检视幽灵体。
   // 碰撞不需要（贴墙角盒，不占通道）。
-  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; wall?: string; wall_side?: WallSide; along_start?: number; niche?: PipeBoxNicheDeclaration; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
+  | { type: 'pipe_box'; id: string; room: string; riser: string; pipes: 1 | 2; width: number; depth: number; faces: 2 | 3; bottom: number; top: number; pipeDiameterMm: number; wall?: string; wall_side?: WallSide; along_start?: number; column_width?: number; shower_mount?: string; niche?: PipeBoxNicheDeclaration; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
   // 表面剥离（2026-12-05）：铲防水 / 铲腻子 / 去漆改贴砖等面积类拆改活。
   // 只进拆改检视层（橙色 modify），不渲染、不进碰撞/DXF/算量；墙面按命名墙 +
   // 房间侧出幽灵板（top 缺省取各墙自身高度），顶面克隆房间顶板。overlay schema 14 → 17 类。

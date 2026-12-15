@@ -278,7 +278,7 @@ test('壁龛价：单层250、双层400，都读卡备注；卡行 price 必须�
   assert.deepEqual(nicheCosts({ singleCount: 0, doubleCount: 1 }, card), { laborCny: 400, singleCnyPerNiche: 250, doubleCnyPerNiche: 400 });
   assert.equal(nicheCosts({ singleCount: 1, doubleCount: 1 }, card).laborCny, 650);
   // 费率卡照片这一行的单价栏是双层价：卡行 price 与备注不一致、或备注缺一个价 → 抛错，不许猜
-  const row = 'label: 壁龛, price: 400, unit: 元/个, note: 单层250元/个，双层400元/个';
+  const row = 'label: 壁龛, price: 400, unit: 元/个, note: 单层250元/个，双层400元/个；双层价覆盖空腔砌筑+贴砖/收口，隔板已是成品框自带，不含两层砌砖隔板；金额不变';
   assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('price: 400', 'price: 380'))))), /≠ 备注双层价/);
   assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('，双层400元/个', ''))))), /解析不到单层\/双层单价/);
   assert.throws(() => nicheCosts({ singleCount: 0, doubleCount: 1 }, activeMasonryCard(parseMasonryQuotes(yaml.replace(row, row.replace('unit: 元/个', 'unit: 元/m'))))), /不是「元\/个」/);

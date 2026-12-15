@@ -669,7 +669,7 @@ elements:
       along:
         north: {host: pipe_box_gbath_riser, edge: south, offset: 0}
         south: {host: shower_gbath, edge: cold_hot_midpoint, offset: -0.075}
-      bottom: 1.40
+      bottom: 1.20
       height: 0.35
       layers: 1
     status: confirmed
@@ -711,8 +711,19 @@ elements:
     assert.doesNotThrow(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.41')));
     assert.throws(() => parseOverlay(base.replace('host: pipe_box_gbath_riser', 'host: another_box')), /edge=south 的宿主必须是包管自身/);
     assert.throws(() => parseOverlay(base.replace('      wall: w_gbath_east\n      wall_side: west\n      along:', '      wall: w_gbath_west\n      wall_side: west\n      along:')), /墙与墙侧必须与宿主包管一致/);
-    assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 2.30')), /标高范围/);
-    assert.throws(() => parseOverlay(base.replace('      bottom: 1.40', '      bottom: 1.35')), /F3 固定下限/);
+    assert.throws(() => parseOverlay(base.replace('      bottom: 1.20', '      bottom: 2.30')), /标高范围/);
+    assert.throws(() => parseOverlay(base.replace('      bottom: 1.20', '      bottom: 1.19')), /壁龛底下限/);
+  });
+
+  it('column_width 必须 ≥ width 且要求墙锚；shower_mount 要求墙锚', () => {
+    const noAnchor = base
+      .replace('    wall: w_gbath_east\n', '')
+      .replace('    wall_side: west\n', '')
+      .replace('    along_start: 0.1275\n', '');
+    assert.doesNotThrow(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.20\n    column_width: 0.60')));
+    assert.throws(() => parseOverlay(base.replace('    width: 0.20', '    width: 0.20\n    column_width: 0.10')), /column_width 是砌体柱总宽/);
+    assert.throws(() => parseOverlay(noAnchor.replace('    width: 0.20', '    width: 0.20\n    column_width: 0.60')), /column_width 要求宿主包管声明/);
+    assert.throws(() => parseOverlay(noAnchor.replace('    width: 0.20', '    width: 0.20\n    shower_mount: shower_gbath')), /shower_mount 要求宿主包管声明/);
   });
 
   it('rejects independent niche identity, depth, face, status and absolute geometry', () => {

@@ -2279,20 +2279,22 @@ describe('HouseScene', () => {
     const plumbing = [
       {
         id: 'shower_gbath', room: 'guest_bath', type: 'shower' as const, wall: 'w_gbath_east', wallSide: 'west' as const,
-        along: 0.6525, face_offset: -0.06, height: 1.0, water_temp: 'mixed' as const,
+        along: 0.5565, face_offset: 0.14, height: 1.0, water_temp: 'mixed' as const,
         interface: {
-          valve_max_width: 0.38, valve_top_max: 1.12, rail_max_width: 0.06,
-          handset_side: 'north' as const, handset_reach_max: 0.105, rail_offset: -0.075,
+          valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088,
+          handset_side: 'north' as const, handset_reach_max: 0.105, rail_offset: 0,
+          platform_width: 0.35, platform_height: 0.022,
           preview_geometry: {
-            valve_body_depth: 0.06, valve_body_height: 0.17, rail_diameter: 0.025,
-            handset_length: 0.25, handset_rest_height: 1.45, spout_reach: 0.25,
-            valve_bottom: 0.95, rail_bottom: 1.25, rail_top: 2.20,
+            valve_body_depth: 0.093, valve_body_height: 0.078, rail_diameter: 0.022,
+            handset_length: 0.13, handset_rest_height: 1.8625,
+            mount_standoff: 0.20, rail_bracket_height: 0.022, platform_depth: 0.093,
+            valve_bottom: 0.985, rail_bottom: 1.281, rail_top: 1.95,
           },
         },
       },
       {
         id: 'shower_gbath_cold_inlet', room: 'guest_bath', type: 'shower_inlet' as const,
-        along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west' as const, face_offset: -0.06,
+        along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west' as const, face_offset: 0.14,
         height: 1.0, water_temp: 'cold' as const,
       },
       { id: 'drain_gbath_shower', room: 'guest_bath', type: 'drain' as const, absolute: true, x: 6.30, z: 2.00, height: 0.02, drain_dn: 50 as const },
@@ -2316,15 +2318,15 @@ describe('HouseScene', () => {
           },
           {
             id: 'pipe_box_gbath_riser', type: 'pipe_box' as const, room: 'guest_bath', riser: 'drain_riser_guest_bath',
-            pipes: 2 as const, width: 0.41, depth: 0.20, faces: 2 as const, bottom: 0, top: 2.50, pipeDiameterMm: 110,
-            wall: 'w_gbath_east', wall_side: 'west' as const, along_start: 0.1275,
+            pipes: 2 as const, width: 0.41, column_width: 0.865, depth: 0.20, faces: 2 as const, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+            wall: 'w_gbath_east', wall_side: 'west' as const, along_start: 0.1275, shower_mount: 'shower_gbath',
             niche: {
               wall: 'w_gbath_east', wall_side: 'west' as const,
               along: {
-                north: { host: 'shower_gbath', edge: 'rail_center' as const, offset: 0.07 },
+                north: { host: 'shower_gbath', edge: 'rail_center' as const, offset: 0.084 },
                 south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line' as const, offset: -0.078 },
               },
-              bottom: 1.40, height: 0.60, layers: 2 as const, shelf_thickness: 0.04,
+              bottom: 1.20, height: 0.60, layers: 2 as const, shelf_thickness: 0.01,
             },
           },
         ],

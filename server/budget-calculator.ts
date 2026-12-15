@@ -288,6 +288,7 @@ export function loadMasonryTakeoff(
       riser: String(element.riser),
       pipes: Number(element.pipes ?? 1) as 1 | 2,
       width: Number(element.width),
+      ...(element.column_width !== undefined ? { column_width: Number(element.column_width) } : {}),
       depth: Number(element.depth),
       faces: Number(element.faces) as 2 | 3,
       bottom: Number(element.bottom),

@@ -753,6 +753,7 @@ test('穿墙计数契约：145 条声明 / 77 个孔位（手写 at 或派生点
   // 2026-12-07 全屋筒灯评审：主卧/主卫旧筒灯路线退出，声明 159→152、孔位 87→88（按墙+x+z 键实算）。
   // 2026-12-09 合入客卫分支后实算：声明 152、孔位 89（上面客卫冷水孔 +1 与筒灯评审 −7 条声明互不影响）。
   // 2026-12-11 批二：light_child_dome x 4.10→4.288，strong-light-child@w_nw_south 派生穿点从与既有孔共用变为独立孔 w_nw_south@4.288,4.0525，孔位 77→78
+  // 2026-12-14 客卫砌体柱/开关 504：water-v1-entry-to-gbath-cold 手写 at z2.16→2.064，与 w_gbath_east 上 1.55/3.05/3.4/3.42/4.0975 均不重合，声明/孔位计数不变。
   assert.equal(holes.size, 77, '孔位数（2026-12-12 阳台盆退场 drain-balcony-basin-to-riser@w_balc_south 孔退出，78→77；water-balcony-basin 与 water-balcony 同孔不计）：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
