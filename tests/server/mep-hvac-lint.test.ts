@@ -267,7 +267,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-master', 'strong-light-parent', 'strong-light-child', 'strong-light-study',
   'strong-light-kitchen', 'strong-ded-dishwasher', 'strong-ded-washer-dryer', 'strong-ded-bathheaters-mbath',
   'strong-ded-bathheaters-gbath', 'strong-power-living', 'strong-power-living-west-wall', 'strong-power-living-tv-high',
-  'strong-power-living-tv-led', 'strong-power-living-gateway', 'strong-power-living-curtain',
+  'strong-power-living-tv-led', 'strong-power-living-tv-east', 'weak-living-east', 'strong-power-living-gateway', 'strong-power-living-curtain',
   'strong-light-living-west-downlights', 'strong-light-living-east-downlights',
   'strong-power-living-water', 'strong-power-living-center', // 2026-11-28 地插方案落地：两臂地插 strong-power-living-sofa-l/r 与餐桌地插 strong-power-living-table 删除，中心地插 strong-power-living-center 接替
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
@@ -294,7 +294,10 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n 的供电路线（贴 w_east_upper 剪力墙北上 1.319m + 竖直下引 2.70→0.75）。
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-bed-n', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
-  'strong-light-entry-foyer', 'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
+  'strong-light-entry-foyer', 'strong-light-entry-sensor', // 2026-12-11 玄关感应开灯：sensor_entry_foyer 供线，light_entry_foyer→sensor，吊顶内 2.55m、不穿墙
+  // strong-light-living-east-down-4-branch 已于 2026-12-15 随东柜顶第 4 盏筒灯 light_living_east_down_4 删除
+  // （2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；登记集「删除不使测试变红」，条目按语义移除）。
+  'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
   'strong-light-entry-night-guest-door', 'strong-light-entry-night-corridor', 'strong-ded-fridge-living', 'strong-power-waterbar',
   'strong-light-kitchen-soffit', 'strong-power-weakbox', 'weak-ap-master', 'strong-light-balcony',
   'strong-light-entry-night-mid', 'water-robot-dock-supply', 'drain-robot-dock-to-riser',
@@ -325,6 +328,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-living-east-down-1-branch', 'strong-light-living-switch-corridor',
   'strong-light-living-switch-entrance', 'strong-light-living-west-down-1-branch',
   'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch',
+  'strong-power-child-curtain', // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新走线（bend_corridor→走廊轴→过门头穿 w_nw_south→贴东墙北上→sill_crossings 穿 bedroom_nw_north_bay→下引盒内腔），+1 bay_sill_crossing_declared（envelope）、+1 penetration_door_clearance（survey）、总 warning 254→256
   'strong-power-gbath-vanity-branch', 'strong-power-master-curtain-branch',
   'strong-light-kitchen-panel-2-branch',
   'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
@@ -336,6 +340,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // 2026-12-05 热水器拆改：flue/gas 两条候选线（B1）；2026-12-09 走廊/玄关感应夜灯两条强电支线（远端）均并入。
   'flue-kl7pro', 'gas-kl7pro-supply',
   'strong-power-corridor-sensor-night', 'strong-power-foyer-sensor-night',
+  // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north。
+  'strong-power-corridor-west-sensor-night', 'strong-floor-master-bath-exit-west', 'strong-floor-master-entry-north',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
@@ -401,7 +407,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 54, // 2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54（与 verify:facts registered_conflicts 同值）
+  ceiling_clearance_unverified: 52, // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：支线末端下引 hit 随路线删除，上限按实算收紧 56→52（本钉数的是 realContext survey 桶 ceiling_clearance_unverified 条数上限，与 verify:facts registered_conflicts 同值）；2026-12-11 roam3 评审 P1-4 曾 +1 至 55；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -417,7 +423,9 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 平行 1.319m（>1.0m 阈值），实算 5→6；口径与南半支 1.425m 段同源（贴墙竖槽+扫筋+薄底盒），未放宽标准。
   // 2026-12-13 合并 landing 主卧梳妆台/床头双联重排：新增 1 条贴 w_mb_east 剪力墙平行敷设（梳妆台插座支路），
   // 实算 6→7；口径与既有贴墙竖槽+扫筋+薄底盒同源，未放宽标准。
-  shear_wall_parallel_route: 7,
+  // 2026-12-14 合并客厅半去客厅化/玄关改造：strong-light-entry-night-guest-door 竖升段贴 w_cent_south
+  // （洞洞板背后）平行敷设 1 处，实算 7→8；口径不变，仍按贴墙竖槽+扫筋+薄底盒交底复核。
+  shear_wall_parallel_route: 8,
   route_insulation_unverified: 6, // 2026-12-09 客卫冷凝水候选点删除后实算 7→6
   inline_endpoint_without_point_anchor: 4, // 2026-12-09 作废冷凝水候选点删除后实算 5→4
 };
@@ -592,7 +600,7 @@ test('real MEP configuration lints without false errors and reports warnings str
   assert.ok(result.warnings.some((issue) => issue.code === 'supply_return_overlap'));
   assert.ok(result.warnings.some((issue) => issue.code === 'nonphysical_route'));
   const balcony = config.routes.find((r) => r.id === 'drain-balcony')!;
-  assert.equal(balcony.from_height, 0.6085); // 2026-12-02 洗烘南移后正交两段1.1245m，2%坡需22.49mm落差
+  assert.equal(balcony.from_height, 0.613); // 2026-12-14 洗烘并排：墙排改挂 w_balc_south 北脸 (6.0005,1.200)，北行 0.85m+东行 0.4995m=1.3495m，2% 坡需 26.99mm 落差（旧 0.6085/1.1245m 作废）
   assert.equal(balcony.to_height, 0.586);
 });
 
@@ -699,7 +707,16 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // ceiling_clearance_unverified 54→52（survey 桶 92→90），总 warning 254→252；errors 18 不变（error 集合逐条 diff 一致）。
   // 2026-12-11 业主裁定 sock_parent_curtain 改盒内绝对点位：书房供电路线补 study_south_bay 套管声明，
   // bay_sill_crossing_declared 22→23、envelope 桶 162→163、总 warning 252→253；errors 18 不变（逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 252, 'verify:mep warnings 应为 252（2026-12-14 客卫砌体柱/花洒端点移动后再 +1：envelope 侧 route_overlap −1 +2；2026-12-14 点位与开关挪动/新增后实算 253→251：switch_parent_door 移到门洞东侧后不再有「距门洞边缘 0.075m 贴门套」类项目，switch_study/ac_panel_study 与 switch_child_bed 改位后相关登记随之变化；逐桶见 review-manifest）');
+  // 2026-12-14 合并客厅半去客厅化/玄关改造：survey 桶 88→91（ceiling_clearance_unverified 50→52、shear_wall_parallel_route 7→8），
+  // envelope 桶 163 与 must_fix 18 不变，总 warning 251→272；errors 仍为 18（逐桶见 review-manifest）。
+  // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night 末段竖直下引在 ceiling_main_corridor footprint 内低于完成面（已登记①类），
+  // ceiling_clearance_unverified 52→53、survey 桶 91→92、envelope 桶 163 不变，总 warning 254→255；errors 18 不变。
+  // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3
+  // 评审 P1-4 新增、无业主裁定在先）：支线末端下引 1 处低于完成面 hit 随路线删除，ceiling_clearance_unverified 53→52、
+  // survey 桶 92→91、envelope 桶 163 不变，总 warning 255→254；errors 18 不变（逐桶见 review-manifest）。
+  // 2026-12-15 合并 origin/master（客卫砌体柱，PR #288）：2026-12-14 客卫花洒端点移动在 envelope 侧 route_overlap −1 +2，
+  // 两侧增量叠加后按合并树机器重算重钉（本分支侧 254→256、master 侧 251→252，逐桶见 review-manifest）。
+  assert.equal(result.counts.warnings, 257, 'verify:mep warnings 应为 257（2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });

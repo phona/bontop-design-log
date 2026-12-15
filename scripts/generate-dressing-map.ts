@@ -356,7 +356,7 @@ function main(): void {
   lines.push(...lightingSection.lines);
   failures.push(...lightingSection.failures);
   lines.push('### 后续深化预留（当前未实施点位）');
-  lines.push('厨房台面/柜底灯、主卫/客卫镜前灯、父母房床头灯、书房桌面灯均为后续深化预留/现场确认项，不属于当前已实施灯光点位。主卧南床头梳妆台的镜前灯为家具插接式部件，复用南床头双联 `sock_master_bed_r_head`（z 8.287/8.373、h 0.75；2026-12-13 台面北挑 150 后双联由 0.90 降为 0.75），不新增墙内灯位（2026-12-13 业主裁定取消梳妆台专用插座 sock_master_bed_r）。');
+  lines.push('厨房台面/柜底灯、主卫/客卫镜前灯、父母房床头灯、书房桌面灯均为后续深化预留/现场确认项，不属于当前已实施灯光点位。2026-12-15 业主裁定 AES-Z3-03：镜前灯为插电款，复用南床头双联 `sock_master_bed_r_head`（z 8.287/8.373、h 0.75；实算沿墙净距 0.637m，采购线长≥1.0m、带开关），沿墙引线到圆镜，不新增墙内灯位（2026-12-13 业主裁定取消梳妆台专用插座 sock_master_bed_r）。');
   lines.push('');
   lines.push('**已取消、不再纳入装扮**：电视墙灯带（DEC-2026-10-13-R5，业主裁定「不搞了」）。点位与整条照明回路已从 config 删除，**不要**在渲染里摆这条灯带。取电插座 `sock_living_tv_led` 保留在电视墙，后期想要氛围光走插电式灯带挂该插座即可，零预埋零开槽。');
   lines.push('');
@@ -379,7 +379,7 @@ function main(): void {
   lines.push('');
   lines.push(`- 地点：南宁 ${env.location.latitude}°N, ${env.location.longitude}°E（UTC+${env.location.timezone}）`);
   lines.push('- 建议工况 A：8 月 17:30 西晒（检验玻璃幕/西墙眩光与掠射光）');
-  lines.push('- 建议工况 B：20:00 夜景（检验全屋 3000K 暖光氛围，厨卫 4000K）');
+  lines.push('- 建议工况 B：20:00 夜景（检验全屋 3000K 暖光氛围）');
   lines.push('');
 
   lines.push('## 6. 渲染与回传指引（现行）');

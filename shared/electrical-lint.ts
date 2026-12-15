@@ -16,7 +16,10 @@ import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 const LIGHT_TYPES = new Set(['ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']);
 const PANEL_TYPES = new Set(['strong_panel', 'weak_panel']);
 const ORDINARY_POWER_TYPES = new Set(['socket', 'usb', 'floor_socket']);
-const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES]);
+const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES, 'motion_sensor']);
+// 2026-12-11 玄关感应开灯：感应器是照明回路的控制件（约 2–3W 负载、取自所控灯具同一回路的常火），
+// 不是灯具本身。lighting_member_not_light 对它豁免——豁免只及控制件，插座/面板等非灯具仍照常报错。
+const CONTROL_DEVICE_TYPES = new Set(['motion_sensor']);
 const PANEL_KINDS = new Set(['strong', 'weak']);
 const TOPOLOGY_STATUSES = new Set(['confirmed', 'proposed', 'pending']);
 
@@ -172,7 +175,7 @@ export function lintElectricalTopology(
       seenMembers.add(id);
       const point = pointMap.get(id);
       if (point && !POWERABLE_TYPES.has(point.type)) issue('error', 'member_not_powerable', `Circuit ${circuit.id} member ${id} (${point.type}) is not a powerable load point`, id);
-      if (circuit.purpose === 'lighting' && point && !LIGHT_TYPES.has(point.type)) issue('error', 'lighting_member_not_light', `Lighting circuit ${circuit.id} includes non-light point ${id}`, id);
+      if (circuit.purpose === 'lighting' && point && !LIGHT_TYPES.has(point.type) && !CONTROL_DEVICE_TYPES.has(point.type)) issue('error', 'lighting_member_not_light', `Lighting circuit ${circuit.id} includes non-light point ${id}`, id);
       if (circuit.purpose === 'ordinary_power' && point && !ORDINARY_POWER_TYPES.has(point.type)) issue('error', 'ordinary_member_not_socket', `Ordinary power circuit ${circuit.id} includes non-socket point ${id} (${point.type})`, id);
       // (f) 2026-10-17 review 盲区加固：删除/停用点位与回路成员联动。悬空引用与 superseded 成员
       //     是 error（回路不能再挂已废弃点位）；blocked 是 warning——blocked 属"位置待改"口径
@@ -206,13 +209,13 @@ export function lintElectricalTopology(
     if (point.wall && context.suppressedWallIds?.includes(point.wall)) issue('error', 'suppressed_wall_mount', `Point ${point.id} references suppressed/glass wall ${point.wall}`, point.id);
     if (point.wall && context.layout && !context.layout.walls.some((wall) => wall.id === point.wall)) issue('warning', 'unknown_wall', `Point ${point.id} references unknown wall ${point.wall}`, point.id);
   }
-  const tvSocket = pointMap.get('sock_living_tv');
-  // #238 Codex major：低柜不得只按声明 x/z 找——Tier 2 起 tv_wall_low 锚 ld.tv_65、无声明坐标，
-  // 带 x/z 条件会把关系锚低柜排除出本检查（静默死亡）。位置在下面经共享解算取。
-  // 2026-12-04：西墙北段也复用 tv_wall_low 配方，必须按稳定 ID 指名南段电视柜，不能取第一个同 type 实例。
-  const tvCabinet = Object.values(context.furnishings ?? {})
+  const tvSocket = pointMap.get('sock_living_tv_east');
+  // 2026-12-10 半去客厅化：电视插座的服务对象由西墙低柜改为移动电视架本体（ld.tv_65，
+  // 绝对坐标 (7.75,8.00)）。低柜已移位到沙发背后东侧，不再是插座的邻近目标。
+  // 位置仍经共享解算取（#238 Codex major：不得只按声明 x/z 找，否则关系锚对象会被静默排除）。
+  const tvStand = Object.values(context.furnishings ?? {})
     .flat()
-    .find((item) => item.id === 'ld.tv_wall_low');
+    .find((item) => item.id === 'ld.tv_65');
   // (e) 防生活阳台式复发：ceiling_light 预算行（count>0，缺省=1）所在房间必须有至少一个照明类点位。
   const roomsWithCeilingLightBudget = new Set<string>();
   for (const [roomId, items] of Object.entries(context.furnishings ?? {})) {
@@ -278,31 +281,31 @@ export function lintElectricalTopology(
       }
     }
   }
-  // tv 插座 ↔ tv_wall_low 低柜 ≤1.5m（与 config/verify-rules.yaml 的 tv_socket_to_stand 同口径，
+  // tv 插座 ↔ 移动电视架 ld.tv_65 ≤1.5m（与 config/verify-rules.yaml 的 tv_socket_to_stand 同口径，
   // 两条门禁各自显形）。平面坐标走单一解算（issue #98 S3：tv 插座是沿墙点位，不再声明绝对 x/z）。
-  // 低柜位置：绝对声明优先；关系锚家具（Tier 2 起 tv_wall_low 锚 ld.tv_65）取共享解算的宿主位置
+  // 电视架位置：绝对声明优先；关系锚家具取共享解算的宿主位置
   // （上文 buildPlacementIndexes 产物，与 verify-rules 的 furnitureItems 同源）；有 id 却解不出
   // 位置是定位失败，报 error 显形，不得静默跳过（#238 Codex major）。
-  if (tvSocket && tvCabinet) {
+  if (tvSocket && tvStand) {
     const plan = planOf(tvSocket);
-    let cabinetX = tvCabinet.x;
-    let cabinetZ = tvCabinet.z;
-    if ((cabinetX === undefined || cabinetZ === undefined) && tvCabinet.id !== undefined) {
-      const host = mountHosts?.get(tvCabinet.id);
+    let standX = tvStand.x;
+    let standZ = tvStand.z;
+    if ((standX === undefined || standZ === undefined) && tvStand.id !== undefined) {
+      const host = mountHosts?.get(tvStand.id);
       if (host !== undefined) {
-        cabinetX = host.x;
-        cabinetZ = host.z;
+        standX = host.x;
+        standZ = host.z;
       }
     }
-    if (typeof cabinetX === 'number' && typeof cabinetZ === 'number') {
+    if (typeof standX === 'number' && typeof standZ === 'number') {
       if (plan) {
-        const separation = Math.hypot(plan.x - cabinetX, plan.z - cabinetZ);
+        const separation = Math.hypot(plan.x - standX, plan.z - standZ);
         if (separation > 1.5) {
-          issue('warning', 'tv_socket_near_tv_stand', `TV socket ${tvSocket.id} is ${separation.toFixed(2)}m from tv_wall_low; expected <= 1.50m`, tvSocket.id);
+          issue('warning', 'tv_socket_near_tv_stand', `TV socket ${tvSocket.id} is ${separation.toFixed(2)}m from tv_65_mobile_stand; expected <= 1.50m`, tvSocket.id);
         }
       }
-    } else if (tvCabinet.id !== undefined) {
-      issue('error', 'tv_stand_position_unresolved', `tv_wall_low (${tvCabinet.id}) has no resolvable position (declared x/z missing and shared placement resolution returned none); TV-socket distance check cannot run`, tvCabinet.id);
+    } else if (tvStand.id !== undefined) {
+      issue('error', 'tv_stand_position_unresolved', `tv_65_mobile_stand (${tvStand.id}) has no resolvable position (declared x/z missing and shared placement resolution returned none); TV-socket distance check cannot run`, tvStand.id);
     }
   }
   for (const point of points) {
@@ -360,6 +363,19 @@ export function lintElectricalTopology(
       const point = pointMap.get(id);
       if (!point) issue('error', 'unknown_point', `Control ${control.id} references unknown switch ${id}`, id);
       else if (point.type !== 'switch' && point.type !== 'switch_2way') issue('error', 'invalid_switch_point', `Control ${control.id} references non-switch point ${id}`, id);
+    }
+    // 2026-12-11 玄关感应开灯：motion_sensor 控制组用 sensor_point_ids 触发，开关位须为空；
+    // 感应触发与墙控开关并联（自动亮 + 手动备用），不是两组互不联动的手动开关。
+    for (const id of control.sensor_point_ids ?? []) {
+      const point = pointMap.get(id);
+      if (!point) issue('error', 'unknown_point', `Control ${control.id} references unknown sensor ${id}`, id);
+      else if (point.type !== 'motion_sensor') issue('error', 'invalid_sensor_point', `Control ${control.id} references non-sensor point ${id}`, id);
+    }
+    if (control.kind === 'motion_sensor' && (control.sensor_point_ids ?? []).length !== 1) {
+      issue(control.status === 'confirmed' ? 'error' : 'warning', 'motion_sensor_count', `Motion-sensor control ${control.id} must have exactly one sensor`, control.id);
+    }
+    if (control.kind === 'motion_sensor' && control.switch_point_ids.length !== 0) {
+      issue('error', 'motion_sensor_has_switch', `Motion-sensor control ${control.id} must not carry switch_point_ids (sensor and wall switches are parallel, not one group)`, control.id);
     }
     if (control.target_point_ids.length === 0) issue('warning', 'control_target_missing', `Control ${control.id} has no target light point`, control.id);
     for (const id of control.target_point_ids) {

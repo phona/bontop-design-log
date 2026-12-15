@@ -78,6 +78,10 @@ const WallRunSchema = z
     // 轴线对齐校验（face:* 只能在轴对齐段上）由消费方经 shared/wall-faces.ts 在解算时执行。
     thickness: z.number().finite().positive(),
     line_datum: z.enum(['centerline', 'face:north', 'face:south', 'face:east', 'face:west']),
+    // 2026-12-15：可选饰面参数（口袋门南挡板木饰面 #b79e7c / roughness 0.6 全部来自声明；
+    // 未声明时渲染保持原默认漆色与 0.85）。
+    color: z.string().optional(),
+    roughness: z.number().min(0).max(1).optional(),
   })
   .strict();
 

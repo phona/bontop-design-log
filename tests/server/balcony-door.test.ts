@@ -68,7 +68,7 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、内�
   assert.ok(Math.abs(swing.openDir.z) < 1e-12);
 });
 
-test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {
+test('洗烘本体与北向开门包络均不进阳台门扫掠区；机器人进站区止于门框', () => {
   const wallSegments = new Map(layout.walls.map((item) => [item.id, [item]]));
   const { placements, diagnostics } = resolveFurniturePlacements(
     Object.values(house.furnishings ?? {}).flat(),
@@ -87,22 +87,24 @@ test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人�
     assert.ok(boxes.every((swingBox) => satOverlap(swingBox, box) === null), `${id} 本体不得进入门扇扫掠区`);
   }
 
-  // 本体净距不等于活动净距：同时检查 washer/dryer 的东向 0.50m 通用门包络。
-  // 2026-12-02 洗烘南移 0.60m 后，两类包络都必须与门扇扫掠零命中。
+  // 本体净距不等于活动净距：同时检查 washer/dryer 的北向 0.50m 通用门包络。
+  // 2026-12-14 业主裁定洗烘并排贴南墙面朝北：开门包络由东向改北向（minZ − swing）。
+  // 门扇向厨房(+x)内开，真实扫掠区全在门平面 x=7.4005 以东；doorSwingObbs 的角楔是保守外包、
+  // 会越过门平面约 0.2m（见本文件机器人进站区同口径注释），故这里按真实扫掠边界判定：
+  // 包络整体留在门平面以西即零命中，不用保守盒判近门处的假阳性。
   const anti = load<{ envelopes: { furniture: Array<{ type: string; open_face?: string; swing_m?: number }> } }>('config/anti-penetration.yaml');
   for (const id of ['balcony.washer', 'balcony.dryer']) {
     const type = id.split('.')[1];
     const appliance = anti.envelopes.furniture.find((item) => item.type === type);
-    assert.ok(appliance?.open_face === 'east' && appliance.swing_m === 0.5);
+    assert.ok(appliance?.open_face === 'north' && appliance.swing_m === 0.5);
     const host = placements.get(id);
     assert.ok(host?.width && host.depth);
-    const hostEast = host.x + host.depth / 2;
-    const applianceDoor: Obb = {
-      center: new Vector3(hostEast + appliance.swing_m / 2, 1, host.z),
-      axes: [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)],
-      half: [appliance.swing_m / 2, 1, host.width / 2],
-    };
-    assert.ok(boxes.every((swingBox) => satOverlap(swingBox, applianceDoor) === null), `${id} 开门包络不得进入门扇扫掠区`);
+    const quarterTurn = Math.abs(((host.rotation ?? 0) / 90) % 2) === 1;
+    const halfX = (quarterTurn ? host.depth : host.width) / 2;
+    const halfZ = (quarterTurn ? host.width : host.depth) / 2;
+    const northEdge = host.z - halfZ;
+    assert.ok(northEdge - appliance.swing_m >= -0.245, `${id} 开门包络须落在阳台北开敞沿以内`);
+    assert.ok(host.x + halfX <= wall.x2 + 1e-9, `${id} 开门包络整体留在门平面以西，不进入门扇扫掠区`);
   }
 
   const dock = placements.get('gbath.robot_dock');
@@ -112,18 +114,18 @@ test('洗烘本体与东向开门包络均不进阳台门扫掠区；机器人�
   assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(dock)) === null), '机器人基站本体不得与门扇外包盒相交');
   assert.ok(dock.x - dock.width / 2 >= wall.x2 + 0.075 - 1e-12, '机器人进站区应留在门框以东，不穿门洞');
 
-  const heater = placements.get('kitchen.water_heater');
+  const heater = placements.get('balcony.water_heater');
   assert.ok(heater?.width && heater.depth, '迁移后的热水器必须可定位且有尺寸');
-  assert.ok(Math.hypot(heater.x - 7.588, heater.z + 0.965) < 1e-12, '热水器应挂厨房西墙 w_kit_west 东脸 along=0.35，不再占阳台门侧');
+  assert.ok(Math.hypot(heater.x - 6.003, heater.z - 0.39) < 1e-12, '2026-12-15 业主裁定：热水器挂生活阳台西墙 w_balc_west 东脸 along=0.55（中心 6.003,0.39）');
   assert.equal(heater.rotation, 90);
   assert.ok(boxes.every((swingBox) => satOverlap(swingBox, placementBox(heater, 1.07, 1.61)) === null), '热水器不得进入阳台门扫掠区');
 });
 
-test('阳台供水穿现存 w_kit_west，不穿待拆墙或阳台门洞', () => {
+test('阳台内洗衣机给水为短支、不穿墙不穿阳台门洞', () => {
   const coordination = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
   const route = coordination.routes.find((item) => item.id === 'water-balcony');
   assert.ok(route);
-  assert.deepEqual((route.penetration as Array<{ wall: string }>).map((item) => item.wall), ['w_kit_west']);
+  assert.deepEqual(route.penetration ?? [], [], '2026-12-15 热水器迁阳台西墙后给水改阳台内短支，不再穿 w_kit_west');
   const sources = endpointSourcesFromFacts(
     { electrical: [], plumbing: load('config/plumbing.yaml'), ceiling: load('config/model/envelope/ceiling.yaml'), hvac: load('config/hvac.yaml') } as never,
     pointWallIndexFromElements(layout.walls),
@@ -131,13 +133,10 @@ test('阳台供水穿现存 w_kit_west，不穿待拆墙或阳台门洞', () => 
   );
   const resolved = resolveMepRoutes(coordination, sources).routes.find((item) => item.route.id === route.id);
   assert.ok(resolved?.from && resolved.to);
-  assert.ok(Math.hypot(resolved.from.x - 7.588, resolved.from.z + 0.965) < 1e-12, '供水起点须跟随迁移后的热水器家具锚');
-  const derived = deriveMepPenetrationPoint(resolved.points, refrigerantWall);
-  assert.ok('point' in derived, '供水路线与 w_kit_west 必须有唯一交点');
-  assert.ok(Math.hypot(derived.point.x - 7.4005, derived.point.z + 0.965) < 1e-12);
-  assert.equal(refrigerantWall.demolish, undefined, '穿孔宿主必须是现存实体墙');
+  assert.ok(Math.hypot(resolved.from.x - 6.003, resolved.from.z - 0.39) < 1e-12, '供水起点须跟随迁移后的热水器家具锚');
+  assert.ok(resolved.points.every((point) => point.x < 7.4005), '给水路线全程在生活阳台内，不越 w_kit_balc_door 门洞墙线');
   const findings = lintMepCoordination({ ...coordination, routes: [route] }, sources, { layout });
-  assert.deepEqual(findings.errors.filter((item) => item.routeId === route.id), [], '阳台供水穿孔不得产生 must-fix');
+  assert.deepEqual(findings.errors.filter((item) => item.routeId === route.id), [], '阳台供水短支不得产生 must-fix');
 });
 
 test('冷媒主管实际交点位于新外机侧 w_kit_west，且穿点声明可派生', () => {

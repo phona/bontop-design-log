@@ -122,6 +122,9 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['kitchen_cabinet_run', 'mijia_ro_purifier_1400g_under_sink_preview'], // Under-sink purifier body is intentionally contained by the sink-base run.
   ['waterbar_low_cabinet_800_preview', 'mijia_instant_dispenser_s1_preview'], // Countertop appliance rests on the dining waterbar top.
   ['waterbar_low_cabinet_800_preview', 'coffee_machine_em450'], // EM450 is moved to the dining waterbar top in this preview.
+  ['waterbar_low_cabinet_800_preview', 'wall_art_leaning_dining'], // 2026-12-12 餐厅软装：画倚餐边柜顶
+  ['waterbar_low_cabinet_800_preview', 'table_lamp_dining'], // 2026-12-12 餐厅软装：台灯放餐边柜顶
+  ['dining_table_round', 'vase_dining_table'], // 2026-12-12 餐厅软装：转盘花瓶放圆桌中心
   ['kitchen_countertop_bridge', 'kitchen_cabinet_run'], // bridge intentionally overlaps both run ends to make one continuous countertop
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
   ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
@@ -132,6 +135,17 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   // 沿革：12-12 的 dressing_cabinet_under_table（contained，柜 footprint ⊂ 桌 footprint）随北挑作废、
   // 一对一替换为 stacked（条数不变），不是放宽；抽屉拉出使用态另见 env.dressing_cabinet.drawer。
   ['master_dressing_table', 'master_dressing_cabinet_600'],
+  ['rug_living', 'sofa_3seat'], // 2026-12-10 软装：地毯 15mm 平铺地面，沙发前沿压毯后缘约 10cm，平面重叠属预期铺法
+  ['rug_living', 'footstool_movable'], // 2026-12-10 软装：脚凳站在地毯上，平面重叠属预期
+  ['rug_living', 'side_table'], // 2026-12-10 软装：小圆边几站在地毯上，平面重叠属预期
+  ['low_chest_closed_105', 'table_lamp_small'], // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105', 'wall_art_leaning'], // 2026-12-10 更丰富更高级：50×70cm 画 8° 后仰倚北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105', 'wall_art_bw_floral'], // 2026-12-11 东墙柜顶：黑白花卉画 8° 后仰倚东墙、放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105', 'vase_monstera_glass'], // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_niche', 'table_lamp_small'], // 2026-12-11 roam3 评审 P0-3：北柜改带开放格新类型，台灯仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_niche', 'wall_art_leaning'], // 2026-12-11 roam3 评审 P0-3：北柜改带开放格新类型，画仍倚该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_light', 'wall_art_bw_floral'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，黑白花卉画仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105_light', 'vase_monstera_glass'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，龟背叶玻璃花瓶仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
@@ -574,9 +588,9 @@ function main(): void {
 
   // 2026-10-05 功能互换（iteration parent-room-study-swap-20261005）：bedroom_se 由书房改为客房，
   // study 由父母房改为书房。原「书房：季节后台柜 + 轻训练使用态」专项整体作废，替换为客房寝区判据。
-  // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + bed_150 床头靠东外墙；d_bese 门扇扫掠域禁入。
+  // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + 床（bed_*，2026-12-13 业主裁定 1.8m）床头靠东外墙；d_bese 门扇扫掠域禁入。
   const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180');
-  const guestBed = placedIndex.get('bedroom_se/bed_150');
+  const guestBed = [...placedIndex.entries()].find(([key]) => /^bedroom_se\/bed_\d+$/.test(key))?.[1];
   const BESE_DOOR_SWEEP: Aabb = { minX: 13.40, maxX: 14.30, minZ: 5.65, maxZ: 6.55 }; // d_bese 西门洞扇扫掠域
   const BESE_BAY_INNER_Z = 7.60;  // 南向凸窗内缘：z>7.60 为凸窗带（2.07m 以上为窗带，床高 <2.07m 可进，柜体不得进）
   const BESE_SOUTH_GLASS_Z = 8.70; // 南玻璃栏板/房间南界，家具不得越过
@@ -618,7 +632,7 @@ function main(): void {
     }
   }
   if (!guestBed) {
-    errors.push('bedroom_se: missing placed bed_150 (客房床，随功能自原父母房迁入)');
+    errors.push('bedroom_se: missing placed bed (客房床，随功能自原父母房迁入)');
   } else {
     if (intersects(guestBed.box, BESE_DOOR_SWEEP)) {
       errors.push(`${guestBed.label}: intersects d_bese door sweep zone (13.40,5.65)→(14.30,6.55)`);

@@ -269,7 +269,9 @@ test('留绝对钉死：1 条带 via 路由坡度链与 1% 派生差超容差，
     // 2026-12-09 厨房立管按图纸回填 (7.421,-1.062) 后 drain-kitchen-requirement 改
     // slope_run 关系步（北行至 z=-1.062、西行到新立管），旧绝对折点 (8.6,-0.885)/
     // (8.6,-0.685) 作废；本清单只剩 drain-balcony 一条仍为绝对 via。删除的旧钉值在此登记。
-    'drain-balcony': { via: [[6.50, 0.59781, 0.94]], toHeight: 0.586 },
+    // 2026-12-14 洗烘并排：墙排改挂 w_balc_south 北脸 (6.0005,1.200)，折点由 (6.50,0.94)
+    // 改为 (6.0005,0.35)（北行 0.85m 后东行 0.4995m 接立管），y 0.59781→0.596。
+    'drain-balcony': { via: [[6.0005, 0.596, 0.35]], toHeight: 0.586 },
   };
   for (const [id, pinned] of Object.entries(stayAbsolute)) {
     const route = project.routes.find((item) => item.id === id)!;

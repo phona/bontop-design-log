@@ -585,7 +585,9 @@ describe('living room TV proposal fixtures', () => {
     expect(size.z).toBeCloseTo(0.35, 2);
     expect(size.y).toBeCloseTo(1.10, 2);
     expect(display!.children.some((part) => part.userData.part === 'drawer-front-upper')).toBe(true);
-    expect(display!.children.some((part) => part.userData.part === 'display-shelf-upper')).toBe(true);
+    // 2026-12-11 roam3 评审 P0-3：上开架早在 2026-12-10 改为平门，旧 'display-shelf-upper' 断言自此过期；
+    // 本轮中段重开一格开放层板，断言改为新件 'open-niche-shelf'（开放格层板）。
+    expect(display!.children.some((part) => part.userData.part === 'open-niche-shelf')).toBe(true);
   });
 
   it('uses five visible legs so the low cabinet is a freestanding piece', () => {
@@ -606,9 +608,11 @@ describe('living room TV proposal fixtures', () => {
   it('renders the TV-side fiddle-leaf fig as a compact, freestanding accent', () => {
     const plant = fixtureSize('plant_fiddle');
 
+    // 2026-12-11 客厅软装：琴叶榕改紧凑矮株（株高约 1.55m、叶幅加宽），Box3 实算
+    // size ≈ [0.760, 1.591, 0.700]；旧 1.77/0.40 是改款前基准，随配方作废（不许把家具改回旧尺寸）。
     expect(plant.x).toBeLessThan(0.9);
-    expect(plant.y).toBeCloseTo(1.77, 2);
-    expect(plant.z).toBeCloseTo(0.4, 2);
+    expect(plant.y).toBeCloseTo(1.59, 2);
+    expect(plant.z).toBeCloseTo(0.7, 2);
   });
 });
 

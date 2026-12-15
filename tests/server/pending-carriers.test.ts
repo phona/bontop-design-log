@@ -135,15 +135,12 @@ describe('待决视图载体覆盖', () => {
     }
   });
 
-  it('热水器 5 个实体拆改孔逐条进入待决清单，blocker 与孔径/标高来自对象声明', () => {
+  it('热水器 2 个实体拆改孔逐条进入待决清单，blocker 与孔径/标高来自对象声明', () => {
     const rows = collectRows();
     const holes = rows.filter((row) => row.id.startsWith('mep:penetration:'));
     assert.deepEqual(
       holes.map((row) => row.id).sort(),
       [
-        'mep:penetration:pen_kitchen_water_heater_balcony',
-        'mep:penetration:pen_kitchen_water_heater_flue',
-        'mep:penetration:pen_kitchen_water_heater_gas',
         'mep:penetration:pen_kitchen_water_heater_hot',
         'mep:penetration:pen_kitchen_water_heater_recirc',
       ],
@@ -155,12 +152,15 @@ describe('待决视图载体覆盖', () => {
       assert.equal(row.kind, 'alteration_penetration');
       assert.equal(row.status, 'pending');
       assert.ok(row.blocker.owner.length > 0);
-      assert.match(row.measure ?? '', /w_kit_west/);
+      assert.match(row.measure ?? '', /w_balc_south/);
       assert.match(row.measure ?? '', /开孔|套管|管径|排烟/);
     }
-    const flue = holes.find((row) => row.id.endsWith('_flue'))!;
-    assert.match(flue.measure ?? '', /φ75/);
-    assert.match(flue.measure ?? '', /1\.68m/);
+    const hot = holes.find((row) => row.id.endsWith('_hot'))!;
+    assert.match(hot.measure ?? '', /φ40/);
+    assert.match(hot.measure ?? '', /0\.18m/);
+    const recirc = holes.find((row) => row.id.endsWith('_recirc'))!;
+    assert.match(recirc.measure ?? '', /φ32/);
+    assert.match(recirc.measure ?? '', /0\.35m/);
   });
 
   it('拆改孔缺 blocker 时拒绝生成合成属主的假行', () => {

@@ -1824,7 +1824,7 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       amountCny: null,
       grade: '未定价',
       coversItems: ['COST-020-05'],
-      derivation: '量已声明：厨房西墙 5 个物理孔（排烟/热水/阳台供水/回水/燃气），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
+      derivation: '量已声明：生活阳台南墙 w_balc_south 东段 2 个物理孔（热水共段 φ40 @h0.18、回水 φ32 @h0.35；2026-12-15 热水器迁生活阳台西墙后排烟/冷水/燃气均不穿墙），含机械开孔、套管、封堵与两侧修补；现场有可用预留孔时逐孔核减，报价待取得',
     },
     {
       id: 'unpriced-switch-panels',
@@ -2019,6 +2019,15 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       countedStatus: 'uncounted',
       note: 'QR-2026-10-03-09 的 dedup_rule 称龙骨材料（COST-070-01）未含在本项；吊顶定标目标是否含龙骨待拆项报价确认，未单独计入吊顶行构成',
       coversItems: ['COST-070-01'],
+    },
+    {
+      id: 'pending-master-bay-arc-collar',
+      name: '主卧西南转角弧形收口板',
+      packageIds: ['PKG-070'],
+      statusLabel: 'quote_pending · 待报价',
+      countedStatus: 'uncounted',
+      note: '2026-12-15 业主裁定做弧形收口板：顺弧包住 curtain_master_west 轨道 SW 圆角弧段（声明弧 R0.435、圆心 (0.8954,8.885)，shared/arc-polyline.ts 实算弧长 0.6833m）、材质同相邻薄窗帘盒；数量显形（COST-070-05 quantity_declared.arc_collar_linear），单价待报价、金额不编，未计入吊顶行构成',
+      coversItems: ['COST-070-05'],
     },
     {
       id: 'pending-flood-test-liability',

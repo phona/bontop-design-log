@@ -1289,7 +1289,7 @@ retired:
     record: "8abfbe3b:docs/decisions/06-electrical.md#L193"
     landing: ["git", "gate"]
   - id: "DEC-2026-10-05-R13"
-    subject: "B5-A：书房电脑专用回路改道（ordinary_power_study 随功能互换归位）"
+    subject: "B5-A：书房电脑专用回路改道（随功能互换归位）"
     superseded_by: null
     record: "8abfbe3b:docs/decisions/06-electrical.md#L217"
     landing: ["git", "object"]

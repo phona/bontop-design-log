@@ -30,6 +30,7 @@ const FIXTURE_TYPES: Record<string, string> = {
   socket: 'socket',
   switch: 'switch',
   switch_2way: 'switch_2way',
+  motion_sensor: 'motion_sensor',
   network: 'network',
   usb: 'usb',
   floor_socket: 'floor_socket',

@@ -230,7 +230,7 @@ describe('furniture host-wall clearance', () => {
 });
 
 describe('penetration CLI integration', () => {
-  it('reports the real house as penetration-clean with the known glass clearance warnings', () => {
+  it('reports the real house as penetration-clean (0 errors, 0 warnings)', () => {
     const run = () => {
       const result = spawnSync('npx', ['tsx', 'scripts/verify/penetration/verify-penetration.ts', '--json'], { encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr);
@@ -240,10 +240,13 @@ describe('penetration CLI integration', () => {
     const second = run();
     assert.equal(first.version, 1);
     assert.equal(first.report.counts.errors, 0);
+    assert.equal(first.report.counts.warnings, 0);
     assert.ok(first.inputs.placedFurniture > 0);
     assert.ok(first.inputs.runtimeObjects.furniture > 0);
-    // 正样本哨兵：玻璃净距告警必须仍在产出，检测器不允许被静默放宽。
-    assert.ok(first.report.issues.some((issue: { code: string }) => issue.code === 'furniture_glass_clearance_insufficient'));
+    // 2026-12-10：最后一处玻璃净距告警（ld.plant_fiddle↔living_south_curtain）已随客厅绿植
+    // 重塑修对几何（叶冠南缘 9.64m→约 9.57m，与南幕墙净距 0.028m→约 0.094m，要求 0.068m），真实 house 自此 0 warning。
+    // 玻璃净距检测器的正样本哨兵不在此——它在同文件「reports furniture entering a curtain
+    // path and warns when clearance is short」合成用例里，检测器不允许被静默放宽。
     assert.deepEqual(first.report, second.report);
     assert.deepEqual(first.inputs, second.inputs);
 

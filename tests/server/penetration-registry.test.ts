@@ -126,7 +126,7 @@ describe('penetration waivers', () => {
 });
 
 describe('relationship waiver migration (2026-10-09)', () => {
-  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条；2026-12-06 烟道包砖：新增包管包含井体 contained 与装饰罩坐烟机顶 stacked，现锁17条。
+  // 历史：迁移前 `config/spatial-validation.yaml` 有13条 relationships 白名单（HEAD f6be0ab）；迁入 waivers[] 后，2026-10-14 冰箱移位使 `kitchen_fridge_corner` 成为死关系并移除（12条）；2026-10-17 提交 99c5b20 给净水器建模时新增 `kitchen_ro_purifier_inside_sink_base`（contained，水槽柜内嵌），现锁13条仍适用的关系；2026-11-05 客卫机器人仓几何落地新增 `robot_dock_in_gbath_vanity_bay`（contained，基站泊入台盆下开放格），现锁14条；2026-11-13 issue #116 退役主卫条带柜组与 950 衣柜（`vanity_layers` / `vanity_layers_upper` / `wardrobe_top_pelmet`），现锁11条；2026-11-27 干湿分离放弃、机器人泊位移至主走廊，退役 `robot_dock_in_gbath_vanity_bay`，现锁10条；2026-11-27 晚业主裁定柜体开口放基站、泊位移回 z≈0.35，新增 `kitchen_robot_dock_cabinet_notch`（contained，基站入北墙地柜开口），现锁11条；2026-12-04 厨房重排：转角关系改绑北柜↔烤箱柜，新增烤箱↔灶台 attached，现锁15条；2026-12-06 烟道包砖：新增包管包含井体 contained 与装饰罩坐烟机顶 stacked，现锁17条；2026-12-10 软装换款：新增地毯叠放 3 条 stacked（rug_living↔sofa_3seat / footstool / side_table，15mm 毯厚、脚在毯上属合法叠放），现锁20条。
   // 少一条 = 合法叠放被误报成穿模；多一条 = 悄悄放行一次真互撞；保留本历史说明供差异追溯。
   // 2026-12-12 梳妆台组首落盘（616699ca）曾加 mb_bed_south_bedside_contact（attached）：三斗柜北缘与床装饰
   // 边梁 runtime 互压 10mm，理由还把柜位写成「业主指定」，不实；同日验收把柜子南移 0.06m（到边梁实体净空
@@ -137,8 +137,8 @@ describe('relationship waiver migration (2026-10-09)', () => {
   // 删除该 contained 条目、原位替换为 dressing_cabinet_top_overhang（stacked，同 pair，柜+台面一体构造，
   // Ø70 圆柱承托），仍锁 18 条。这是同一组关系的一对一替换（写法同 kitchen countertop_run 台面外伸），
   // 不是新增放行：条数不变、pair 不变、owner/expires 不变，只换 id/kind/reason 以匹配新构造。
+  // 2026-12-14 洗烘并排：删除 laundry_stack（叠放→并排，面贴面不算重叠），18→17。
   const CURRENT_WAIVER_RELATIONSHIPS = [
-    { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
@@ -158,7 +158,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
   ];
 
-  it('keeps the 18 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 17 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');

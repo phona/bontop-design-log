@@ -453,7 +453,9 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   // 2026-12-12 随 2026-12-11 业主裁定「帘贴玻璃」更新：顶部盒体由旧南帘盒 z[8.7, 8.95] 改为
   // 上飘窗顶板下的薄盒 curtain_box_master_bay_south（z[9.24, 9.40]，厚 0.10、底 2.049）。
   // 旧值是 R6（2026-09-05）裁定值，随新轨位作废；本轮只改 z 带，checkedObjects 等历史字段不动。
-  topBox: { z: [9.24, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
+  // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：随 ceiling.yaml 同盒加宽更新为 z[9.15, 9.40]
+  // （玻璃侧 9.40 不动、房间侧北缘 9.24→9.15）；z[9.24, 9.40] 作废，其余字段不动。
+  topBox: { z: [9.15, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
     // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
     // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
@@ -492,7 +494,7 @@ export function isCurtainSoftEnvelopePreview(value: unknown): value is CurtainSo
     && preview.topBox.confidence === 'confirmed'
     && preview.topBox.status === 'confirmed'
     && Array.isArray(preview.topBox.z)
-    && preview.topBox.z[0] === 9.24
+    && preview.topBox.z[0] === 9.15
     && preview.topBox.z[1] === 9.4
     && preview.closedDrop?.thickness === 0.04
     && preview.closedDrop.confidence === 'inferred'
@@ -1203,7 +1205,7 @@ export type SceneElement =
   // 2026-11-17 包管 pipe_box 入账：overlay schema 10 → 11 类。
   | { type: 'wall'; id: string; x1: number; z1: number; x2: number; z2: number; thickness?: number; segments?: Array<{ x1: number; z1: number; x2: number; z2: number }>; openings?: ResolvedOpening[]; rooms?: string[]; finish?: WallFinish; line_datum?: LineDatum; structure?: 'shear' | 'fill' | 'curtain' | 'new_partition'; structure_status?: 'confirmed' | 'inferred'; demolish?: boolean }
   | { type: 'curtain_run'; id: string; points: CurtainPoint[]; height: number; closed?: boolean; parts?: CurtainRunPart[]; thickness?: number; wallRefs?: string[] }
-  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum }
+  | { type: 'wall_run'; id: string; points: OverlayPoint[]; height: number; thickness?: number; line_datum?: LineDatum; color?: string; roughness?: number }
   // 墙面找平/填平层（2026-12-05）：独立于结构墙厚的完成面补层。只渲染面层，不改墙中线/房间边界；
   // 碰撞不需要（与 wall_corner_fill 同属饰面），但必须声明宿主墙、房间侧和沿墙区间，禁止写绝对 x/z。
   | { type: 'wall_fill'; id: string; wall: string; room: string; wall_side: WallSide; along: [number, number]; bottom: number; height: number; thickness: number; status?: ComponentStatus; blocker?: ComponentBlocker; note?: string }
@@ -1498,7 +1500,10 @@ export type ElectricalPointType =
   | 'track_light'
   // 2026-10-05 起夜路径低位引导灯/床头小夜灯（DEC-2026-10-05-R15）：安装高度 0.25–0.40m，
   // 由 verify 规则强制区间；不复用 ceiling_light/downlight，避免污染天花净空校验。
-  | 'night_light';
+  | 'night_light'
+  // 2026-12-11 玄关感应开灯：吸顶式人体感应器（PIR），进门即亮玄关筒灯，墙控开关保留作备用；
+  // 触发位置与灯位真实落位，不只写文字。
+  | 'motion_sensor';
 
 export type ElectricalPointStatus = 'measured' | 'likely' | 'inferred' | 'pending';
 
@@ -1664,7 +1669,7 @@ export interface ElectricalPoint {
 export type ElectricalTopologyStatus = 'confirmed' | 'proposed' | 'pending';
 export type ElectricalPanelKind = 'strong' | 'weak';
 export type ElectricalCircuitPurpose = 'lighting' | 'hvac_power' | 'dedicated_load' | 'ordinary_power';
-export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer';
+export type ElectricalControlKind = 'switch' | 'switch_2way' | 'switch_multiway' | 'dimmer' | 'motion_sensor';
 
 export interface ElectricalTopologyPanel {
   id: string;
@@ -1694,6 +1699,9 @@ export interface ElectricalTopologyControl {
   status: ElectricalTopologyStatus;
   switch_point_ids: string[];
   target_point_ids: string[];
+  // 2026-12-11 玄关感应开灯：motion_sensor 控制组的触发器 id（感应器点位），与 switch_point_ids 二选一；
+  // 感应触发与墙控开关是并联关系（感应自动亮、开关手动备用），不是两组互不联动的手动开关。
+  sensor_point_ids?: string[];
   note?: string;
 }
 
@@ -2230,7 +2238,53 @@ export interface CloudOrbCeilingLightConfig {
   }>;
 }
 
-export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig;
+/** 2026-12-10 半去客厅化：客厅主灯改异形吸顶灯；与其它 dome 变体同属 type 'dome'，用 style 字面量区分。 */
+export interface IrregularCeilingLightConfig {
+  id: string;
+  type: 'dome';
+  style: 'irregular_ceiling_light';
+  finish: 'walnut_opal';
+  /** Fixture envelope along x（异形外轮廓长轴，预演值，待具体款式/SKU 定）。 */
+  outerWidth: number;
+  /** Fixture envelope along z（异形外轮廓短轴，预演值）。 */
+  outerDepth: number;
+  /** Ceiling anchor plane to the lowest visible point（贴顶 50–100mm 目标内，预演值）。 */
+  totalThickness: number;
+  canopyDiameter: number;
+  canopyThickness: number;
+  /** Three flattened opal lobes forming the irregular cluster; each entry is [xOffset, zOffset, diameter, thickness] relative to the fixture centre, all preview values. */
+  lobes: Array<{
+    id: string;
+    xOffset: number;
+    zOffset: number;
+    diameter: number;
+    thickness: number;
+  }>;
+}
+
+export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig | SlimRingCeilingLightConfig;
+
+/** 2026-12-10 软装/灯具：客厅主灯由异形吸顶灯改贴顶薄环；与其它 dome 变体同属 type 'dome'，用 style 字面量区分。 */
+export interface SlimRingCeilingLightConfig {
+  id: string;
+  type: 'dome';
+  style: 'slim_ring_ceiling_light';
+  finish: 'brass_opal';
+  /** Fixture envelope diameter（薄环外径，预演值，待具体款式/SKU 定）。 */
+  outerDiameter: number;
+  /** Brass ring centreline radius（预演值）。 */
+  ringRadius: number;
+  /** Brass ring tube radius（预演值）。 */
+  ringTubeRadius: number;
+  /** Frosted opal diffuser disc diameter（预演值，须落在黄铜环内圈内）。 */
+  diffuserDiameter: number;
+  /** Frosted opal diffuser disc thickness（预演值）。 */
+  diffuserThickness: number;
+  /** Ceiling anchor plane to the lowest visible point（贴顶薄环，总厚 ≤0.08m，预演值）。 */
+  totalThickness: number;
+  canopyDiameter: number;
+  canopyThickness: number;
+}
 export interface LightingRenderConfig {
   fixtures: DetailedLightingFixtureConfig[];
 }
@@ -2702,23 +2756,41 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_bedside_tray_south: { width: 0.20, depth: 0.26 }, // 历史 R3 类型，保留兼容尺寸但不再 placed
   study_seasonal_wardrobe_wall: { width: 1.70, depth: 0.55 }, // 2026-09-03 书房东墙季节后台柜：1.70m 沿墙×0.55m 深×2.40m 高（非通顶）；rotation=270 后长边沿世界 z、柜门朝西；2026-11-16 核实：1.70 是配方基数，不改——三件行内宽 1.80/0.322/1.86 各自优先（vanity_layout > inline > DIMS），改目录会动渲染门面余量（furniture-inline-dimensions.test.ts 钉住 stub 北端 6.128），不拆 type
   towel_set: { width: 0.45, depth: 0.06 }, // 2026-12-07 实测包络纠偏：杆长0.45沿墙、含毛巾凸出0.06；配方以原点居中，rotation=90后贴南北向墙
-  sofa_3seat: { width: 3.2, depth: 0.9 }, // 2026-11-28 用户裁定：直排 3.2m 三人位（原 2.8m），落地灯随之挪开；南侧通道压到 0.50m 规则下限，用户已接受
+  sofa_3seat: { width: 2.65, depth: 0.95 }, // 2026-12-10 半去客厅化：直排 3.2m 改 2.65m 米白布面细扶手低靠背（靠背高 70–75cm），贵妃取消；南侧通道回到 0.785m；旧 3.2m 口径见 git 历史
   dining_table: { width: 1.4, depth: 0.8 },
   dining_table_round: { width: 1.2, depth: 1.2 }, // 2026-12-02 抖家图圆桌：实测 Ø 约 1.21m，取 1.20m，配 4 椅
   kitchen_island: { width: 1.64, depth: 0.6 }, // 2026-12-02 抖家图岛台：实测 1.64×0.60m，高 0.90m，配 2 圆凳
   stool_round: { width: 0.34, depth: 0.34 }, // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m、带方形脚踏
   dining_chair: { width: 0.45, depth: 0.45 },
   tv_stand: { width: 1.8, depth: 0.4 },
-  tv_65: { width: 1.45, depth: 0.25 },
+  tv_65: { width: 1.45, depth: 0.25 }, // 挂墙版配方保留（scene-builder 测试仍用）；现役 ld.tv_65 已改 tv_65_mobile_stand
+  tv_65_mobile_stand: { width: 1.45, depth: 0.65 }, // 2026-12-10 半去客厅化：不锈钢 A 形带轮移动电视架，屏 1.45×0.84（中心 y 1.20），脚架深 0.65m；尺寸为设计值，待实物电视架实测改
+  side_table: { width: 0.5, depth: 0.5 }, // 2026-12-10 半去客厅化：Ø0.50m 可移小圆边几，取代 Ø0.70 原圆几；中间地面空
+  footstool_movable: { width: 0.5, depth: 0.4 }, // 2026-12-10 半去客厅化：可移小脚凳 0.50×0.40m（常规值，待成品选定后改）
   floor_lamp: { width: 0.32, depth: 0.32 },
   plant_fiddle: { width: 0.5, depth: 0.5 },
-  coffee_table: { width: 0.7, depth: 0.7 },
+  coffee_table: { width: 0.7, depth: 0.7 }, // 旧 Ø0.70 圆几配方保留；现役 ld.coffee_table 已删，改 ld.side_table
   shoe_cabinet: { width: 1.5, depth: 0.35 },
   garden_entry_station: { width: 1.1, depth: 0.38 }, // 可移动鞋柜+自立洞洞板，不挂墙
   entry_half_height_cabinet: { width: 1.46, depth: 0.45 }, // 门内右手双面矮柜+通顶长虹玻璃屏风；声明 footprint x[11.1354,11.5854] z[2.65,4.11]
   wall_cabinet_tall: { width: 1.35, depth: 0.35 }, // 西墙实体墙段 z=5.55-6.90
   tv_display_cabinet: { width: 1.35, depth: 0.35 }, // 2026-12-04 西墙电视墙高柜：1.35×0.35×1.10m，下抽屉+上开架
-  tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）
+  tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）；2026-12-10 半去客厅化后现役 ld.tv_wall_low 已拆为两只 low_chest_closed_105，配方保留供历史引用
+  low_chest_closed_105: { width: 1.20, depth: 0.4 }, // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.48m（腿 0.12m + 柜身 0.36m），深胡桃平门、按压无拉手、无开放格；两只并排拼成 2.10m 放在沙发背后西侧；2026-12-11 加高：总高 0.43m→0.48m（腿不动 0.12m、身 0.31m→0.36m），不回 0.505m 旧值
+  low_chest_closed_105_light: { width: 1.05, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：东柜改浅木色，与 low_chest_closed_105 同款型同尺寸、只换木色；北扇为固定假门
+  low_chest_closed_105_niche: { width: 1.20, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
+  plant_stand_legged: { width: 0.45, depth: 0.35 }, // 2026-12-11 西墙台阶弱化：带腿小花架一只 0.45×0.35m（沿墙宽 0.45m、进深 0.35m），四条腿 + 顶层板（板面 y 0.50m、腿下净空 0.50m，扫地机器人 95mm 可过），板上放一盆绿植（陶盆 Ø0.28m + 叶团，总高约 1.08m）；尺寸为设计值，待实物核对，品牌/价格待选
+  rug_living: { width: 2.5, depth: 1.8 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认；2026-12-11 roam3 评审 P1-1：2.5×1.8m、颜色加深一档（黄麻本色加深 + 陶土边框），中心 (10.86,7.50)（见 house.yaml 备注：评审“南移 0.1m”与“边几全幅落毯”自相矛盾，实算取北移 0.07m）
+  entry_pegboard_wall: { width: 0.6, depth: 0.14 }, // 2026-12-10 玄关洞洞板：后层米白大板 0.60m 宽 × 2.36m 高（顶半圆拱）+ 前层深胡桃波浪板 + 细黑框推拉全身镜 0.24×1.50m；进深 0.14m（板背到层板前缘）；板宽由 0.80m 缩到 0.60m：入户门 d_ent 洞口清宽南缘到 z=2.395，0.80m 板会挡东门框一侧进门（见 house.yaml 备注）；尺寸为设计值，待现场复尺 + 柜商深化后改
+  entry_pegboard_slot_strip: { width: 0.47, depth: 0.14 }, // 2026-12-12 业主裁定洞洞板开槽套灯控：主板北延槽口段 0.47m（2026-12-12 开关组南移 0.20m、整板南移 0.21m 后 z 2.395–2.865，板北缘退出入户门洞清宽），与主板同一块定制板、配置拆件只因配方按宽缩放；槽口 z 2.407–2.763 × y 1.22–1.38 套三块开关面板，北桥仅 12mm；进深 0.14m 与主板同口径（名义包络，实件只有后板 0.025m + 孔凸点，不带层板/挂钩前伸）；尺寸为设计值，待柜商深化后改
+  table_lamp_small: { width: 0.22, depth: 0.22 }, // 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯，黄铜底座 + 细柱 + 米白布罩 Ø0.18m、总高 0.35m，灯罩自发光 3000K；电源走沙发后可移插线板，不新增电气点；型号/价格待选
+  table_lamp_dining: { width: 0.22, depth: 0.22 }, // 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯，黄铜底座 + 细柱 + 米白布罩 Ø0.18m、总高 0.35m，灯罩自发光 3000K；电源走沙发后可移插线板，不新增电气点；型号/价格待选
+  wall_art_leaning: { width: 0.5, depth: 0.13 }, // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶、不挂墙；进深 0.13m 含倾角与背后木楔；具体画稿待选
+  wall_art_leaning_dining: { width: 0.5, depth: 0.13 }, // 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶、不挂墙；进深 0.13m 含倾角与背后木楔；具体画稿待选
+  wall_art_bw_floral: { width: 0.5, depth: 0.11 }, // 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉，8° 后仰倚东墙、不挂墙不打孔；进深 0.11m 含倾角；画稿为设计值，待实物选定
+  vase_monstera_glass: { width: 0.36, depth: 0.28 },
+  vase_dining_table: { width: 0.36, depth: 0.28 },
+  wall_art_vertical_east: { width: 0.50, depth: 0.04 }, // 2026-12-12 东墙竖幅中古画 50x90cm 挂东墙北段，与落地灯一字排开 // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；叶幅 ±0.18m；花瓶与叶为设计值，待实物选定
   desk: { width: 1.2, depth: 0.6 }, // 2026-11-16 核实：0.6 是 study.desk 的目录值（该件无行内尺寸，走目录）；bnw.desk 窄桌行内 depth 0.45 优先，目录不改——同 type 两件不同深，拆 type 成本高于收益，行内值优先（vanity_layout > inline > DIMS）
   bookshelf: { width: 0.8, depth: 0.3 },
   squat_rack: { width: 1.515, depth: 0.95 },

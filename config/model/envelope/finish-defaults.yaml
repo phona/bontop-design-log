@@ -6,7 +6,7 @@
 #      正是两卫湿区后，删除全部 24 段声明，改由墙特征 finish.paint_bands[] 派生
 #      （派生器 shared/skirting-derivation.ts，装配点 server/overlay-merge.ts 的
 #      loadOverlayDoc），锚点值落到本文件；原 finish-surfaces.yaml 随之退场（其 85 条
-#      其余面层配方已于 S4 下沉为墙/构件/房间特征）。
+#      其余面层配方已于 S4 下沉为墙/构件/房间特征）。原 &skirting_color '#e5e2db' 由 MAT-02 改 #f2ede2（2026-12-14 业主裁定）。
 # DEC 引用登记（issue #98 第三阶段 S6，只登记不改）：本文件含 **3 处 DEC 引用 / 2 个唯一
 # 编号**（口径：rg -o 'DEC-[A-Za-z0-9._-]+' 本文件 | wc / | sort -u | wc -l）——湿区不生成、
 # 80mm 高度、颜色占位三条裁决。与 openings 32 + floor-zones 9 + ceiling 45 同属阶段 C
@@ -15,9 +15,9 @@ skirting:
   # 踢脚带高度（米）。业主 2026-10-28 定 80mm（DEC-2026-10-28-R01）。可调数据只在此改：
   # 渲染代码与 schema 均无默认值，读不到合法高度即 fail-closed（旧声明时代码同款）。
   height: 0.08
-  # 踢脚带颜色：'#e5e2db' 暖白占位、随墙砖终选走，不等于墙砖 SKU 已锁（DEC-2026-10-28-R02）。
+  # 踢脚带颜色：'#f2ede2' 门扇奶白占位（2026-12-14 业主裁定 MAT-02 全屋一个奶白，踢脚线对齐门扇；推翻 DEC-2026-10-28-R02 的 #e5e2db 暖白占位），实物样板并排比色后锁定，不等于 SKU 已锁。
   # YAML 铁律：值内含 #（十六进制色值）必须加引号，否则 # 后内容整段被吞成注释。
-  color: '#e5e2db'
+  color: '#f2ede2'
   # 湿区房间不生成踢脚带（DEC-2026-10-28-R01）：卫内墙脚贴砖到地/0.30m 砖带，明确不重复贴。
   # 房间干湿分类唯一源是 config/tile-comparison.yaml 的 wet_room_ids（design-rules.yaml:111
   # 亦指向该表；该文件自声明为 dryRoomIds/wetRoomIds 唯一源、禁止另列房间表）——这里不复制
