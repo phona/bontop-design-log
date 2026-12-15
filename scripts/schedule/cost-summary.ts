@@ -2021,6 +2021,15 @@ export function buildCostSummary(control: AnyRecord): CostSummaryData {
       coversItems: ['COST-070-01'],
     },
     {
+      id: 'pending-master-bay-arc-collar',
+      name: '主卧西南转角弧形收口板',
+      packageIds: ['PKG-070'],
+      statusLabel: 'quote_pending · 待报价',
+      countedStatus: 'uncounted',
+      note: '2026-12-15 业主裁定做弧形收口板：顺弧包住 curtain_master_west 轨道 SW 圆角弧段（声明弧 R0.435、圆心 (0.8954,8.885)，shared/arc-polyline.ts 实算弧长 0.6833m）、材质同相邻薄窗帘盒；数量显形（COST-070-05 quantity_declared.arc_collar_linear），单价待报价、金额不编，未计入吊顶行构成',
+      coversItems: ['COST-070-05'],
+    },
+    {
       id: 'pending-flood-test-liability',
       name: '闭水试验及问题重做责任',
       packageIds: ['PKG-050'],

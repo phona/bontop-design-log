@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。"
+  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -293,8 +293,42 @@ fact_table:
       landing: "另见后续提交（本批不碰 config/model/envelope/openings.yaml、shared/dxf/、shared/render/SceneBuilder.ts、shared/types.ts、server/overlay-merge.ts、schedule/phase-1/control.yaml 的 PKG-090/COST-090-03 条目）"
       source: "2026-12-15 业主裁定"
     - id: ruling_47
-      statement: "厨房西墙面板群（AES-Z2-03）：热水器挪走后按剩余点位重新统一高度、并成整齐的一组；空调外机出墙点未冻结部分标「待定，出墙点定了再排」。热水器迁走后 w_kit_west 东脸剩 sock_vrf_outdoor_a2（h=1.60，pending）与 sock_gbath_robot（h=0.35），无同高度组可统一，点位高度未改；外机出墙点冻结后再排。"
+      statement: "厨房西墙面板群（AES-Z2-03）：热水器迁走后按剩余点位重新统一高度、并成整齐的一组；空调外机出墙点未冻结部分标「待定，出墙点定了再排」。热水器迁走后 w_kit_west 东脸剩 sock_vrf_outdoor_a2（h=1.60，pending）与 sock_gbath_robot（h=0.35），无同高度组可统一，点位高度未改；外机出墙点冻结后再排。"
       landing: "config/electrical.yaml sock_vrf_outdoor_a2 note（2026-12-15 厨房西墙面板群（AES-Z2-03）复核，标「待定，外机出墙点定了再排」）；schedule/phase-1/control.yaml SCH-030-06 / SCH-040-14；docs/mep-construction-guidance.md；schedule/procurement.md；open_items OI-OR-12"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_48
+      statement: "燃气热水器落位确认为生活阳台西墙北端：现行沿位 along=0.55（解算中心 (6.003,0.39)、AABB x[5.9155,6.0905] z[0.22,0.56]，位于烘干机以北）保持不变；本条为确认归档，无新几何改动。"
+      landing: "config/house.yaml balcony.water_heater 与 config/plumbing.yaml water_heater 锚点（along=0.55 落位已在前批提交落盘，坐标见对应提交）；本批仅归档确认"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_49
+      statement: "主卫排风扇挪进铝扣板区：现行 x=1.00、z=2.4375 落在 master_bath_west_lower_bay 混凝土里、在 ceiling_master_bath 扣板区 [1.2505,0.86,2.7755,2.6025] 之外，用仓内解算器重选一个整机落在扣板区内的新位（在淋浴玻璃隔断以东、不与浴霸 sock_mbath_batheheater 及其面罩冲突、不压灯与门洞）。"
+      landing: "A 片落盘：config/house.yaml mbath.exhaust_fan、config/mep-hvac-coordination.yaml 排风路线终点、schedule/procurement.md、相关测试钉值（坐标与取舍见对应提交）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_50
+      statement: "主卧与儿童房窗帘都做双轨（纱帘 + 遮光帘），推翻 2026-12-15 早些「不预设让 0.15、家具不动」的默认；双轨进深 D 取 0.20m（上限留余量，真实值待窗帘商书面确认），帘前家具按 Δ=max(0,D−净距) 让位：主卧 mb.master_hot_season_low_dresser、mb.dressing_table（连带 mb.dressing_stool），儿童房 bnw.desk、bnw.shelf；身后电气点位随家具重算，回路不变。"
+      landing: "B 片落盘：config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note、config/house.yaml 家具与跟挪点位、config/electrical.yaml、config/electrical-topology.yaml pending_parameters（双轨进深 D 待窗帘商书面确认）、docs/panel-layout.md、docs/dressing-map.md、schedule/procurement.md §17（让位与坐标数值见对应提交）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_51
+      statement: "主卧西南转角做弧形收口板：位置与尺寸依据 config/model/envelope/ceiling.yaml curtain_box_master_bay_south note（轨 R0.435、圆心 (0.8954,8.885) 四分之一圆弧），顺弧包住 curtain_master_west 轨道转角弧段，材质与工艺同相邻薄窗帘盒；工程量进造价与木作交底（1 段、弧长约 0.6833m，单价待报价），推翻 ceiling.yaml 同条 2026-12-12 验收补充「要做弧形转角板收口属木作交底，工程量未进吊顶算量」的登记口径。"
+      owner_quote: "做弧形收口板"
+      owner_quote_source: "2026-12-15 业主会话记录（非录音逐字稿）"
+      landing: "C 片落盘：schedule/phase-1/control.yaml PKG-070 新增 COST-070-05（quantity_declared.arc_collar_linear 0.6833，shared/arc.ts tangentArc + shared/arc-polyline.ts centerlineSamples 实算：切点 (0.4604,8.885)/(0.8954,9.32)、扫角 90°、弧长 = |delta|×r = 0.6832964m）；schedule/procurement.md §10 木作要求"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_52
+      statement: "餐厅检修口（access_dining）等空调厂家定位置：status 与 note 改为明确的「位置待空调厂家深化后定，预演坐标不作为施工与放线依据」；position 保持预演坐标不改，2026-12-03「移检修口、保留装饰槽」方向不变。"
+      landing: "A 片落盘：config/hvac.yaml access_dining status/note、docs/mep-construction-guidance.md 对应交底句；坐标待厂家（只登记方向）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_53
+      statement: "客房内机检修口（access_study）方向定门口上方（门头在 ceiling_study_ac 西端、衣柜之外），前提内机电控盒在西端；厂家图确认电控盒在东端则改为衣柜留检修门；坐标待厂家图，position 不改。"
+      landing: "C 片落盘：config/hvac.yaml access_study note 追加 2026-12-15 裁定句（position 未动）、schedule/procurement.md §01（空调厂家深化）与 §16（柜商知悉衣柜留检修门可能）；坐标待厂家图（只登记方向）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_54
+      statement: "儿童房内机检修口（access_child）定门口上方，与 2026-12-03 内机挪门洞上方一并，随厂家图 #39 落坐标；坐标仍为预演值，position 不改。"
+      landing: "C 片落盘：config/hvac.yaml access_child note 追加 2026-12-15 裁定句（position 未动）、schedule/procurement.md §01；坐标随厂家图 #39（只登记方向）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_55
+      statement: "客厅东侧筒灯改等距：东列四盏 z=6.47/7.47/8.47/9.47（light_living_east_down_4 的 z 由 9.00 改 9.47），推翻 2026-12-11「第 4 盏对齐东柜中心 z=9.00」；改前先核 9.47 仍在所属吊顶边带内、与梁/分区边不冲突。"
+      landing: "A 片落盘：config/electrical.yaml light_living_east_down_4 及其 note、schedule/procurement.md 灯具清单坐标、config/mep-hvac-coordination.yaml 以它为终点的 strong 路线、相关测试钉值（坐标与边带边界核验值见对应提交）"
       source: "2026-12-15 业主裁定"
   confirmed:
     - "点位 124 / 路线 179 / 回路 23 / 控制 12 / 待定参数 18（本批前 16，热水器迁位新增 2 条后 18）/ 断路器分布 C16A+漏保×9、C20A+漏保×13、C40A+漏保×1 / 回路成员去重 89 / 无重复成员。"
@@ -302,7 +336,7 @@ fact_table:
     - "verify:mep 18 error / 255 warning / 179 routes / resolved 179；三桶 must_fix_before_briefing 18、survey_dependent 92、envelope_approximation 163。"
     - "verify:electrical 0 error / 63 warning（byCode：dedicated_parameters_pending 11、point_uncovered 33、curtain_power_near_curtain_wall 1、pending_parameter 18）；本批前 61 warning / 16 条待定参数。"
     - "verify:facts OK（218 warning）。"
-    - "verify:schedule：3 phases、25 phase-1 packages、111 cost components（93 unpriced）、142 auditable checks（本批前 131，新增 11 条 SCH 检查）、¥210,099 allocated、¥36,380 known pending gap、8 open decision gates blocking 15 checks。"
+    - "verify:schedule：3 phases、25 phase-1 packages、112 cost components（94 unpriced）、142 auditable checks（本批前 131，新增 11 条 SCH 检查）、¥210,099 allocated、¥36,380 known pending gap、8 open decision gates blocking 15 checks。计数 111→112 / 93→94 系 2026-12-15 吊顶检查裁定批追加弧形收口板成本行 COST-070-05（planned_cny null）后重跑实得，非规则变化。"
     - "docs/panel-layout.md 由 scripts/docs/generate-panel-layout.ts 派生：92 面板 / 12 房间；色值 #f2ede2；接 node --import tsx scripts/docs/generate-panel-layout.ts 与 tests/server/panel-layout.test.ts（逐字节一致断言）。"
     - "厨房西墙面板群（AES-Z2-03）：热水器迁走后 w_kit_west 东脸剩 sock_vrf_outdoor_a2（h=1.60，pending）与 sock_gbath_robot（h=0.35）两点，无同高度组可统一，点位高度未改；sock_vrf_outdoor_a2 标「待定，外机出墙点定了再排」。"
   inferred:
@@ -339,6 +373,8 @@ objects:
     change: "两卫砖色值 #e5e2db→#f2ede2；面板/五金/玻璃/镜面采购要求 notes。"
   - id: config/model/envelope/ceiling.yaml
     change: "ceiling_kitchen.blocker 色温样板观察条件 3000K；ceiling_study_ac.note 旧注更正。"
+  - id: config/hvac.yaml
+    change: "access_child / access_study note 追加 2026-12-15 检修口方向裁定（门口上方、坐标待厂家图）；两处 position 均不改；access_dining 归 A 片（另见对应提交）。"
   - id: config/model/envelope/finish-defaults.yaml
     change: "skirting.color #e5e2db→#f2ede2，保留历史注。"
   - id: config/anti-penetration.yaml
@@ -352,9 +388,9 @@ objects:
   - id: config/acceptance.yaml
     change: "check_elec_leb / check_elec_leb_bonding_list 修正失效注记，落 OI-107。"
   - id: schedule/phase-1/control.yaml
-    change: "COST-020-05 / SCH-020-03 / COST-160-05 / COST-040-16 等按实算同步；PKG-120 target 32→31；新增 11 条 SCH 检查（SCH-030-05/06、SCH-040-10..15、SCH-120-02、SCH-160-02/03）；本批不碰 PKG-090 / COST-090-03。"
+    change: "COST-020-05 / SCH-020-03 / COST-160-05 / COST-040-16 等按实算同步；PKG-120 target 32→31；新增 11 条 SCH 检查（SCH-030-05/06、SCH-040-10..15、SCH-120-02、SCH-160-02/03）；本批不碰 PKG-090 / COST-090-03。2026-12-15 吊顶检查裁定批追加 PKG-070 COST-070-05 主卧西南转角弧形收口板（1 段、登记弧长 0.6833m、planned_cny null 待报价）。"
   - id: schedule/procurement.md
-    change: "热水器迁位、洗烘并排、点位/灯位/色温/镜前灯/色卡/面板色值等采购口径同步；保留既有候选与证据。"
+    change: "热水器迁位、洗烘并排、点位/灯位/色温/镜前灯/色卡/面板色值等采购口径同步；保留既有候选与证据。2026-12-15 吊顶检查裁定批追加 §10 弧形收口板木作要求与 §01/§16 两处检修口方向深化要求（坐标待厂家图）。"
   - id: scripts/generate-dressing-map.ts
     change: "全屋 3000K、删书桌射灯、镜前灯插电款等口径同步。"
   - id: scripts/docs/generate-panel-layout.ts
@@ -392,7 +428,7 @@ review:
     - command: "npm run verify:facts"
       result: "OK (218 warning)"
     - command: "npm run verify:schedule"
-      result: "schedule control valid: 3 phases, 25 phase-1 packages, 111 cost components (93 unpriced), 142 auditable checks, ¥210,099 allocated, ¥36,380 known pending gap, 8 open decision gates blocking 15 checks"
+      result: "schedule control valid: 3 phases, 25 phase-1 packages, 112 cost components (94 unpriced), 142 auditable checks, ¥210,099 allocated, ¥36,380 known pending gap, 8 open decision gates blocking 15 checks（2026-12-15 追加弧形收口板 COST-070-05 后重跑）"
     - command: "node --import tsx --test tests/server/panel-layout.test.ts tests/server/render-facts-api.test.ts tests/server/mep-guidance-baseline.test.ts"
       result: "14 pass / 0 fail（含 docs/panel-layout.md 逐字节一致、pending_parameter 18 与电气 63 warning、render-facts 快照 30）"
     - command: "node --import tsx --test tests/server/object-links.test.ts tests/server/control-contract-validation.test.ts tests/server/verify-iteration-metadata.test.ts"
@@ -403,7 +439,7 @@ review:
       result: "furniture placement OK (2 warning)；spatial 0 error / 1 warning；penetration 0 error / 0 warning"
     - command: "node --import tsx scripts/verify/iterations/verify-iteration-metadata.ts / verify-doc-index.ts / verify-current-values.ts / verify-inline-comments.ts"
       result: "Iteration metadata 0 error；Document index 0 error（iterations=76+20）；Current-values 0 error；YAML hash-token 0 error"
-  scope: "仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格与总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点待现场/厂家/柜商/燃气公司复核；渲染与美学未验收。"
+  scope: "仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格与总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点待现场/厂家/柜商/燃气公司复核；渲染与美学未验收。2026-12-15 吊顶检查裁定批新增未核项：三处检修口坐标（餐厅/客房/儿童房）待厂家图落定、弧形收口板单价待报价、双轨进深 D 待窗帘商书面确认。"
   deleted:
     - "config/electrical-topology.yaml 删除 ordinary_power_study 与 ordinary_power_service 整条（原位留墓碑注释），成员与容量按新回路承接（第①批 12c70d8e）。"
     - "config/electrical-topology.yaml 原 pending_parameters 16 条正文保留，其中删除两条旧待定（2026-10-13 灯带作废条、2026-10-17 走线未画条，第①批）；本批将 3 条「解锁：」改写为「窗口：」，追加 2 条热水器迁位待定（16→18）。"
@@ -432,6 +468,8 @@ review:
     - "2026-12-13「落地台灯走明装 PVC 线槽从南床头双联取电」：2026-12-14 业主裁定落地灯/镜前灯/床头灯不占插电孔，南床头双联留给吹风机与手机。"
     - "2026-12-14 pending_parameters 16 条 / 电气 61 warning 口径：本批加 2 条热水器现场复核待定后为 18 条 / 63 warnings（计数同步，不是规则变化）；3 条「施工中后置」前缀「解锁：」统一为「窗口：」（不改语义）。"
     - "旧底数 122 点 / 176 路线 / 14 待定条：现行实算 124 / 179 / 16，本批后待定参数 18。"
+    - "ceiling.yaml curtain_box_master_bay_south 2026-12-12 验收补充「要做弧形转角板收口属木作交底，工程量未进吊顶算量」：2026-12-15 业主裁定做弧形收口板并进造价，工程量按声明弧实算 0.6833m 进 PKG-070 COST-070-05（ceiling.yaml 分区几何与 takeoff 口径未改，只进成本行）。"
+    - "access_study「检修口位于衣柜上方吊顶内」与 access_child「底口在南墙边吊带心」的现行方向注记：2026-12-15 业主裁定两处方向改门口上方、坐标待厂家图（两处 position 预演值未动，厂家图到手后落坐标；餐厅 access_dining 同批归 A 片）。"
   silent_failure_conditions:
     - "热水器安全间距与燃气管延长/排烟未闭环即下单，配置与图仍可通过；唯一显形是 pending_parameters 两条与 SCH-160-02/03 交底项。"
     - "强电箱换箱型号与总开漏保未书面回填即按旧箱位下单，面板/箱体可能装不下；显形依赖 SCH-040-10/11。"
@@ -511,4 +549,4 @@ implementation:
   branch: feat/next-s7-20261215
   base: 09c8ec42
   commit_or_push: 未推送
-  landing: "① 12c70d8e ② 9f9c39d4 ③ 99150706 ④ 50af692f ⑤ f3e0e403 ⑥ 口袋门南挡板「另见后续提交」（不写提交号） ⑦ 文档与档案（本条提交，自引用哈希无法预写）。"
+  landing: "① 12c70d8e ② 9f9c39d4 ③ 99150706 ④ 50af692f ⑤ f3e0e403 ⑥ 口袋门南挡板「另见后续提交」（不写提交号） ⑦ 文档与档案（本条提交，自引用哈希无法预写） ⑧ 2026-12-15 吊顶检查后追加裁定 ruling_48..55（A/B/C 三个落盘副本并行落盘后合并，提交号见对应提交）。"
