@@ -60,8 +60,8 @@ const RUNTIME_EPS = 1e-6;
 
 test('R6 curtain soft envelope stays separate from hard floor collision', () => {
   assert.equal(isCurtainSoftEnvelopePreview(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE), true);
-  // topBox z 带 = 上飘窗顶板下薄盒 curtain_box_master_bay_south（2026-12-11 业主裁定帘贴玻璃；旧 R6 裁定值 z[8.7, 8.95] 随新轨位作废，2026-12-12 验收更新）。
-  assert.deepEqual(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.topBox, { z: [9.24, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' });
+  // topBox z 带 = 上飘窗顶板下薄盒 curtain_box_master_bay_south（2026-12-11 业主裁定帘贴玻璃；旧 R6 裁定值 z[8.7, 8.95] 随新轨位作废，2026-12-12 验收更新；2026-12-15 业主裁定全屋窗帘盒统一 25cm，房间侧北缘随 ceiling.yaml 加宽 9.24→9.15）。本断言数的是预演契约 topBox 的声明 z 带与盒几何一致。
+  assert.deepEqual(MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.topBox, { z: [9.15, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' });
   // closedDrop：wallZ 为主卧南缘（房间几何南边缘）；z 带由 wallZ 与本条自身的
   // interiorOffset/thickness 算出（外缘 = wallZ − interiorOffset，内缘再 − thickness）。
   const masterRoom = MB_LAYOUT.rooms.find((room) => room.id === 'master_bedroom');

@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"87e8a8bfb14dfab7273cd3e2bbe6d18180f34b65ff508943e955130c06289116"} -->
+<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"3bb9e1bf4c22308cbbdcd2fa72177ebecfa274a9d6c4c481ca06c618564f4382"} -->
 # 一期预算控制表
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:9c0271fd872c06e4528b52f6c5138cd4e728e9f2ed91a50e874b7088cff5ec88`（1 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:e503c5be826197d37f8513c37a88d7416e2e2aa342d4c21e0b479c1911a56c1c`（1 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 

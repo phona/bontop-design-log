@@ -453,7 +453,9 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   // 2026-12-12 随 2026-12-11 业主裁定「帘贴玻璃」更新：顶部盒体由旧南帘盒 z[8.7, 8.95] 改为
   // 上飘窗顶板下的薄盒 curtain_box_master_bay_south（z[9.24, 9.40]，厚 0.10、底 2.049）。
   // 旧值是 R6（2026-09-05）裁定值，随新轨位作废；本轮只改 z 带，checkedObjects 等历史字段不动。
-  topBox: { z: [9.24, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
+  // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：随 ceiling.yaml 同盒加宽更新为 z[9.15, 9.40]
+  // （玻璃侧 9.40 不动、房间侧北缘 9.24→9.15）；z[9.24, 9.40] 作废，其余字段不动。
+  topBox: { z: [9.15, 9.4], ceilingOnly: true, confidence: 'confirmed', status: 'confirmed' },
   closedDrop: {
     // 2026-11-30 阶段 2 几何重标：主卧南界 = 南玻璃中线 9.80→9.61，wallZ 与由它派生的
     // z 带（外缘 = wallZ − interiorOffset、内缘再 − thickness）同步下移；tests/server/
@@ -492,7 +494,7 @@ export function isCurtainSoftEnvelopePreview(value: unknown): value is CurtainSo
     && preview.topBox.confidence === 'confirmed'
     && preview.topBox.status === 'confirmed'
     && Array.isArray(preview.topBox.z)
-    && preview.topBox.z[0] === 9.24
+    && preview.topBox.z[0] === 9.15
     && preview.topBox.z[1] === 9.4
     && preview.closedDrop?.thickness === 0.04
     && preview.closedDrop.confidence === 'inferred'

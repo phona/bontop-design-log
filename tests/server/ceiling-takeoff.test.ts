@@ -172,12 +172,12 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.panelCount, 168); // 2026-12-12：主卫板块 90→36，全屋 222→168
   // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
   assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 3.4281909999999973) < 0.01); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.24,9.40]），净面积 3.3083→3.4282（机器实算）
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.962600000000002) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 4.4906500000000005) < 0.01); // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：四条薄盒玻璃侧边不动、房间侧各加宽 0.09m（西盒 x[0.3804,0.6304] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.15,9.40]、书房盒 z[9.13,9.38]、客房盒 z[8.386,8.636]；客厅盒 0.25 不动），净面积 3.4282→4.4907（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.962600000000002) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）；2026-12-15 加宽 25cm 只加深不加长，延长米不变
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 54.51542129132356) < 0.01) // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，总净 59.4846→54.5154（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 111.44184145712667) < 0.05); // 2026-12-12：总展开 118.1377→111.4418（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 55.57788029132357) < 0.01) // 2026-12-15 窗帘盒统一 25cm：总净 54.5154→55.5779（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 112.57630045712665) < 0.05); // 2026-12-15 窗帘盒统一 25cm：总展开 111.4418→112.5763（机器实算）
 });
 
 test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
@@ -223,11 +223,13 @@ test('bottom 生效：薄窗帘盒两直段按声明盒底算完成面与展开�
   assert.ok(Math.abs(west.bottomY - 2.049) < 1e-9, `west bottomY=${west.bottomY}`);
   assert.ok(Math.abs(south.bottomY - 2.049) < 1e-9, `south bottomY=${south.bottomY}`);
   // 2026-12-11 帘改贴玻璃：两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、
-  // 南盒 x[0.8954,4.1104] z[9.24,9.40]），落盘口径 net 1.0992㎡ / exp 2.5372㎡（机器实算）。
+  // 南盒 x[0.8954,4.1104] z[9.24,9.40]，落盘口径 net 1.0992㎡ / exp 2.5372㎡）。
+  // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：两盒各向房间侧加宽 0.09m
+  // （西盒 x[0.3804,0.6304]、南盒 z[9.15,9.40]），落盘口径 net 1.7175㎡ / exp 3.1915㎡（机器实算）。
   const net = west.netAreaM2 + south.netAreaM2;
   const exp = west.expandedAreaM2 + south.expandedAreaM2;
-  assert.ok(Math.abs(net - 1.0992) < 1e-4, `net=${net}`);
-  assert.ok(Math.abs(exp - 2.5372) < 1e-4, `expanded=${exp}`);
+  assert.ok(Math.abs(net - 1.7175) < 1e-4, `net=${net}`);
+  assert.ok(Math.abs(exp - 3.1915) < 1e-4, `expanded=${exp}`);
 });
 
 test('bottom 不声明时完全不变：完成面仍为房间板高 − 厚度', () => {
