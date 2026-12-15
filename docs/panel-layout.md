@@ -39,8 +39,8 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | sock_child_bed | 插座 | 1 位 | w_mbath_east east 面 along=0.95 face_offset=-0.06 | (2.8405, 0.68) | 1.2 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床… |
 | switch_child_bed | 双控开关 | 1 位 | w_gbath_west west 面 along=0.7925 face_offset=-0.06 | (5.7454, 2.15) | 1.2 | lighting_bedrooms | control_child_light: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 儿童房床头灯光双控：2026-12-03 随床床头改西墙，迁至 w_mbath_east 东脸 along=1.384（z≈1.114），与 sock_child_bed（z≈1.… |
-| sock_child_desk | 插座 | 3 位 | w_mbath_east east 面 along=0.37 face_offset=-0.06 | (2.8405, 0.1) | 1.1 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托 |
-| net_child | 网口 | 1 位 | w_mbath_east east 面 along=0.57 face_offset=-0.06 | (2.8405, 0.3) | 1.1 | — | — | 剪力墙/inferred | `#f2ede2` | 儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00) |
+| sock_child_desk | 插座 | 3 位 | w_mbath_east east 面 along=0.5 face_offset=-0.06 | (2.8405, 0.23) | 1.1 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托 |
+| net_child | 网口 | 1 位 | w_mbath_east east 面 along=0.7 face_offset=-0.06 | (2.8405, 0.43) | 1.1 | — | — | 剪力墙/inferred | `#f2ede2` | 儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00) |
 | switch_child | 双控开关 | 1 位 | w_nw_south north 面 along=1.731 face_offset=-0.06 | (4.5065, 4.01) | 1.3 | lighting_bedrooms | control_child_light: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 儿童房灯光开关：bnw.wardrobe_180 加宽至 1.5m、东缘 x=4.2755 |
 | ac_panel_child | 空调线控面板 | 1 位 | w_nw_south north 面 along=1.817 face_offset=-0.06 | (4.5925, 4.01) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房空调线控器：与 switch_child 靠拢贴 w_nw_south 北脸，along=1.817（x≈4.5925），h=1.3，中心距 86mm、双联合宽 172mm |
 | sock_child_ac | 插座 | 1 位 | w_gbath_west west 面 along=2.09 face_offset=-0.06 | (5.7454, 3.4475) | 2.5 | hvac_power_bedrooms | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；儿童房空调内机电源（南墙边吊内东端，随内机 2026-08-26 南移 |
