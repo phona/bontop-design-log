@@ -328,6 +328,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-living-east-down-1-branch', 'strong-light-living-switch-corridor',
   'strong-light-living-switch-entrance', 'strong-light-living-west-down-1-branch',
   'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch',
+  'strong-power-child-curtain', // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新走线（bend_corridor→走廊轴→过门头穿 w_nw_south→贴东墙北上→sill_crossings 穿 bedroom_nw_north_bay→下引盒内腔），+1 bay_sill_crossing_declared（envelope）、+1 penetration_door_clearance（survey）、总 warning 254→256
   'strong-power-gbath-vanity-branch', 'strong-power-master-curtain-branch',
   'strong-light-kitchen-panel-2-branch',
   'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
@@ -713,7 +714,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3
   // 评审 P1-4 新增、无业主裁定在先）：支线末端下引 1 处低于完成面 hit 随路线删除，ceiling_clearance_unverified 53→52、
   // survey 桶 92→91、envelope 桶 163 不变，总 warning 255→254；errors 18 不变（逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 254, 'verify:mep warnings 应为 254（本钉数的是 verify:mep 实算 warning 总数 = survey 91 + envelope 163；2026-12-15 删东柜顶第 4 盏筒灯支线后 255→254；error 18 另计、不变；逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 256, 'verify:mep warnings 应为 256（本钉数的是 verify:mep 实算 warning 总数 = survey 92 + envelope 164；2026-12-15 业主裁定儿童房窗帘电位走线：+1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope），254→256；error 18 另计、不变；逐桶见 review-manifest；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 255→254）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });

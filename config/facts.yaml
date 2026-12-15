@@ -629,17 +629,19 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
+    # 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：strong-power-child-curtain
+    # 新增 w_nw_south@5.56,4.0525 过门头声明 1 条（无 at 可派生）、独立成孔 1 孔，声明 140→141、孔位 73→74。
     # 2026-12-15 热水器迁生活阳台西墙：删 w_kit_west 6 条声明、新增 w_kit_balc_door 2 条，
     # 声明 144→140；孔位 75→74（w_kit_west@-0.965/-0.985 两孔退出，w_kit_balc_door 两孔新增，w_balc_south@7.200 键浮点舍入）。
     # 2026-12-14 洗烘并排：干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同穿 w_balc_west@(5.8005,1.30)
     # （标高 1.20 / 2.70），按「墙+x+z」键并为一孔，孔位 74→73；实际钻孔仍是不同标高的两处，声明数仍 140。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **140 条声明、落在 73 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **141 条声明、落在 74 个不同孔位**"
     unit: 条
     as_of: 2026-12-15
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*140 条声明、落在 73 个不同孔位\*\*'
+        extract: '合计 \*\*141 条声明、落在 74 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

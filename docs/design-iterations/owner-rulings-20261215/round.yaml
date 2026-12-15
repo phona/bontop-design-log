@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。2026-12-15 当日再追加 ruling_56（删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4，东列回到三盏；推翻 ruling_55 等距方案，ruling_55 未落盘作废）。"
+  note: "2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。2026-12-15 当日再追加 ruling_56（删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4，东列回到三盏；推翻 ruling_55 等距方案，ruling_55 未落盘作废）。同日儿童房批追加 ruling_57..61（儿童房加 25cm 窗帘盒、补电动窗帘预留电位、家具再让 5cm、椅—床净距回 0.275 床南移、床头插座沿墙南挪），另见 schedule/phase-1/control.yaml 的 DEC-LOG-20261215-CHILD-CURTAIN-BOX-POINT。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -92,7 +92,7 @@ datum:
   coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
   base_branch: feat/next-s7-20261215（自 master 09c8ec42 分出，前五批提交 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403）
   coordinate_sources:
-    - 门/回路/控制/点位/待定参数/路线：dump-state 实算（门 8 樘、回路 23、控制 12、点位 124、待定参数 18、路线 179）。
+    - 门/回路/控制/点位/待定参数/路线：dump-state 实算（门 8 樘、回路 23、控制 12、点位 124、待定参数 19、路线 179；ruling_58 追加内容进既有待定条目，18→19）。
     - 点位平面位置：沿墙/挂载点只写 wall+wall_side+along（或 mount），平面坐标由 shared/point-placement.ts 解算；绝对点位（absolute: true）除外。
     - 家具摆位：shared/furniture-placement.ts 解算；数量与算量走 takeoff:mep / verify:* 实算。
   regeneration_group:
@@ -334,11 +334,31 @@ fact_table:
       statement: "删除客厅东侧第 4 盏筒灯 light_living_east_down_4：东列回到 _1..3（z 6.47/7.47/8.47）、与西侧三盏对称；该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先，同日 ruling_55「东列四盏等距」被本条推翻、未落盘作废。东柜柜顶照明改由第 3 盏 light_living_east_down_3 + 可调角灯头承担（采购要求：_3 选可调角深筒款、安装时调角朝东柜柜顶洗柜），东柜柜体与柜顶陈设不动。"
       landing: "config/electrical.yaml（删点位 + _3 note 墓碑与新职能）、config/electrical-topology.yaml（成员 12→11、键 2 受控 7→6、头注 124→123）、config/mep-hvac-coordination.yaml（删支线 strong-light-living-east-down-4-branch，路线 179→178）、config/facts.yaml 与 docs/mep-construction-guidance.md、mep-lint-governance-20261006 治理台账计数契约、config/model-package-links.yaml 与 schedule/phase-1/control.yaml targets / schedule/procurement.md 灯具清单、config/render/overrides.yaml、config/house.yaml 东柜注、相关测试钉值；生成物重跑"
       source: "2026-12-15 业主裁定"
+    - id: ruling_57
+      statement: "儿童房（bedroom_nw）加 25cm 窗帘盒：此前无盒、帘轨 curtain_nw_north 明装挂北飘窗板下（z=0.08）。照其余四盒写法在 ceiling.yaml 新增薄盒分区 curtain_box_child_north（type drop / trade curtain_box / 厚 0.10 / bottom 2.056 / host_top 2.156=飘窗板底），进深 0.25、玻璃/飘窗板侧边不动、往房间里侧取（北缘钉北玻璃室内面 -0.04 内退 0.02 的 -0.02，轨线 z=0.08 在盒内：玻璃侧留 0.10、房间侧罩 0.15）；盒平面 ⊂ 飘窗板实体投影（板自墙线挑 1.16 至前缘 1.00）。与同日「全屋窗帘盒统一 25cm」口径一致。"
+      landing: "config/model/envelope/ceiling.yaml（curtain_box_child_north 新区 + blocker）；takeoff:ceiling curtain_box 净 4.49065→5.2469㎡、延长米 17.9626→20.9876m；tests/server/ceiling-takeoff.test.ts 钉值重钉；PKG-070/PKG-145 targets；schedule/procurement.md §16/§17"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_58
+      statement: "儿童房补电动窗帘预留电位：此前无窗帘电位，照 sock_living/master/parent/study_curtain 四处既有写法（2026-12-11 裁定：只预留线头、不装 86 面板）新增 sock_child_curtain（盒内绝对点位 x=5.7405 距轨东端 0.06m、z=0.08 轨道中线、h=2.10 盒内腔 2.056–2.156；东端为收拢端且无家具）；回路并 ordinary_power_parent_child（5 点/8 孔→6 点/9 孔），新画走线 strong-power-child-curtain；点位 123→124、路线 178→179、回路 23 不变。"
+      landing: "config/electrical.yaml（新点位）、config/electrical-topology.yaml（成员/头注/pending_parameters）、config/mep-hvac-coordination.yaml（新路线 + 路由计数注）、config/model-package-links.yaml（PKG-145 / MODEL-P2-070 scope）、docs/mep-construction-guidance.md（规模表/台账/穿墙清点句）、docs/design-iterations/mep-lint-governance-20261006/review-manifest.json、tests/server/mep-hvac-lint.test.ts KNOWN_ROUTE_IDS 等"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_59
+      statement: "儿童房家具再让 5cm：bnw.desk / bnw.shelf 的 wall_clearance 各 +0.05（0.32→0.37），椅子 bnw.chair 锚书桌自动跟随；sock_child_desk / net_child 的 along 各 +0.05（0.50→0.55 / 0.70→0.75），两条垫层路线末段折点 z 同步 0.28 / 0.48（同日 B 片做法）。轨线到桌/架北缘净距 0.20→0.25。"
+      landing: "config/house.yaml（desk/shelf/chair note）、config/electrical.yaml（两点位）、config/mep-hvac-coordination.yaml（两条路线折点）、tests/server/mep-weak-power.test.ts（weak-floor-child 点列与长度钉值）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_60
+      statement: "椅子到床净距回到 0.275：bnw.bed_150 往南挪（buildPlacementIndexes 实算椅 AABB 南缘 1.305 到床 AABB 北缘 = 0.275 所需 Δ=+0.18，取整 5mm → room_dz 2.31→2.49）；核床到衣柜 bnw.wardrobe_180 净距 0.33（儿童房无机器门禁，客房 0.45 推拉门惯例不覆盖本房，显式登记）、床尾到东墙净距 0.785 不变、床头点位 switch_child_bed（东墙 z=2.15）仍落床 z[1.58,3.08] 不挪；同日儿童房豁免「床两侧对称灯控插座」规则，不为对称新增点位。"
+      landing: "config/house.yaml（bed 行 room_dz 与复核记录）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_61
+      statement: "床头插座 sock_child_bed 沿墙往南挪：高度 1.2 不变；挪到书桌（本批让位后南缘 0.780）与热水立管带（x=2.85 竖段 z 1.15–2.60）之间，along 0.95→1.17（resolvePointPlacementInWalls 解算 z=0.90）：距立管带下沿 0.25m（≥0.25 达标，本点沿革即 2026-12-11 为避该立管两度北移）、距桌南缘 0.12m（业主参考值「离书桌南缘 ≥0.17」按 12-15 上午桌位 0.730 算得；午后窗帘盒 25cm 桌再南移 0.05，窗口 0.37 容不下 0.17+0.25=0.42，取立管侧 0.25 满足；如坚持桌侧 0.17 改 along 1.22 / z=0.95、立管侧余量降 0.20，待业主确认）；路线 strong-floor-rooms-child-bed 末段折点 z 0.68→0.90 同步；note 保留避立管沿革。"
+      landing: "config/electrical.yaml（sock_child_bed along/note）、config/mep-hvac-coordination.yaml（strong-floor-rooms-child-bed 折点）、schedule/phase-1/control.yaml（COST-040-04 quantity_declared 沿革与 DEC-LOG-20261215-CHILD-CURTAIN-BOX-POINT）"
+      source: "2026-12-15 业主裁定"
   confirmed:
-    - "点位 124 / 路线 179 / 回路 23 / 控制 12 / 待定参数 18（本批前 16，热水器迁位新增 2 条后 18）/ 断路器分布 C16A+漏保×9、C20A+漏保×13、C40A+漏保×1 / 回路成员去重 89 / 无重复成员。（2026-12-15 ruling_56 落盘后：点位 123 / 路线 178 / 回路成员去重 88，见对应提交）"
+    - "点位 124 / 路线 179 / 回路 23 / 控制 12 / 待定参数 19（ruling_58 追加儿童房二批内容进既有双轨条，条数 18→19 见 electrical-topology；本批前 16，热水器迁位新增 2 条后 18）/ 断路器分布 C16A+漏保×9、C20A+漏保×13、C40A+漏保×1 / 回路成员去重 89 / 无重复成员。（2026-12-15 ruling_56 落盘后：点位 123 / 路线 178 / 回路成员去重 88，见对应提交）"
     - "门 8 樘未动：d_ent / d_bese / d_mb / d_study / d_mbath / d_bnw / d_kit_balc / d_gbath；家具坐标与尺寸未动。"
-    - "verify:mep 18 error / 255 warning / 179 routes / resolved 179；三桶 must_fix_before_briefing 18、survey_dependent 92、envelope_approximation 163。"
-    - "verify:electrical 0 error / 63 warning（byCode：dedicated_parameters_pending 11、point_uncovered 33、curtain_power_near_curtain_wall 1、pending_parameter 18）；本批前 61 warning / 16 条待定参数。"
+    - "verify:mep 18 error / 256 warning / 179 routes / resolved 179；三桶 must_fix_before_briefing 18、survey_dependent 92、envelope_approximation 164（2026-12-15 ruling_57..61 落盘后实跑：+1 penetration_door_clearance survey、+1 bay_sill_crossing_declared envelope；上一态 255/163）。"
+    - "verify:electrical 0 error / 64 warning（byCode：dedicated_parameters_pending 11、point_uncovered 33、curtain_power_near_curtain_wall 1、pending_parameter 19；ruling_58 在既有 pending_parameters 条目追加儿童房二批内容、不新增条数前的 18→19 见 ceiling 双轨条；上一态 63 warning）；本批前 61 warning / 16 条待定参数。"
     - "verify:facts OK（218 warning）。"
     - "verify:schedule：3 phases、25 phase-1 packages、112 cost components（94 unpriced）、142 auditable checks（本批前 131，新增 11 条 SCH 检查）、¥210,099 allocated、¥36,380 known pending gap、8 open decision gates blocking 15 checks。计数 111→112 / 93→94 系 2026-12-15 吊顶检查裁定批追加弧形收口板成本行 COST-070-05（planned_cny null）后重跑实得，非规则变化。"
     - "docs/panel-layout.md 由 scripts/docs/generate-panel-layout.ts 派生：92 面板 / 12 房间；色值 #f2ede2；接 node --import tsx scripts/docs/generate-panel-layout.ts 与 tests/server/panel-layout.test.ts（逐字节一致断言）。"
@@ -424,7 +444,7 @@ review:
   functional_status: not_run
   verification:
     - command: "node --import tsx tmp/capture/next-s7-20261215/tools/dump-state.ts <worktree> \"sock_master_bed_r_head,sock_kitchen_purifier,sock_balcony_waterheater,sock_vrf_outdoor_a2\""
-      result: "门 8 樘；回路 23 条；断路器分布 C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1；点位 124；回路成员去重 89；重复成员无；控制 12；待定参数 18；路线 179"
+      result: "门 8 樘；回路 23 条；断路器分布 C16A+漏保×9 / C20A+漏保×13 / C40A+漏保×1；点位 124；回路成员去重 89；重复成员无；控制 12；待定参数 19；路线 179"
     - command: "node --import tsx scripts/verify/electrical/verify-electrical-lint.ts --json"
       result: "0 error / 63 warning（dedicated_parameters_pending 11、point_uncovered 33、curtain_power_near_curtain_wall 1、pending_parameter 18）"
     - command: "node --import tsx scripts/verify/mep/verify-mep-lint.ts --json"

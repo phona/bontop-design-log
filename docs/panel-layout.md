@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 92 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 123（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 93 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 124（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -37,13 +37,14 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_child_bed | 插座 | 1 位 | w_mbath_east east 面 along=0.95 face_offset=-0.06 | (2.8405, 0.68) | 1.2 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床… |
+| sock_child_bed | 插座 | 1 位 | w_mbath_east east 面 along=1.17 face_offset=-0.06 | (2.8405, 0.9) | 1.2 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床… |
 | switch_child_bed | 双控开关 | 1 位 | w_gbath_west west 面 along=0.7925 face_offset=-0.06 | (5.7454, 2.15) | 1.2 | lighting_bedrooms | control_child_light: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 儿童房床头灯光双控：2026-12-03 随床床头改西墙，迁至 w_mbath_east 东脸 along=1.384（z≈1.114），与 sock_child_bed（z≈1.… |
-| sock_child_desk | 插座 | 3 位 | w_mbath_east east 面 along=0.5 face_offset=-0.06 | (2.8405, 0.23) | 1.1 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托 |
-| net_child | 网口 | 1 位 | w_mbath_east east 面 along=0.7 face_offset=-0.06 | (2.8405, 0.43) | 1.1 | — | — | 剪力墙/inferred | `#f2ede2` | 儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00) |
+| sock_child_desk | 插座 | 3 位 | w_mbath_east east 面 along=0.55 face_offset=-0.06 | (2.8405, 0.28) | 1.1 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托 |
+| net_child | 网口 | 1 位 | w_mbath_east east 面 along=0.75 face_offset=-0.06 | (2.8405, 0.48) | 1.1 | — | — | 剪力墙/inferred | `#f2ede2` | 儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00) |
 | switch_child | 双控开关 | 1 位 | w_nw_south north 面 along=1.731 face_offset=-0.06 | (4.5065, 4.01) | 1.3 | lighting_bedrooms | control_child_light: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 儿童房灯光开关：bnw.wardrobe_180 加宽至 1.5m、东缘 x=4.2755 |
 | ac_panel_child | 空调线控面板 | 1 位 | w_nw_south north 面 along=1.817 face_offset=-0.06 | (4.5925, 4.01) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房空调线控器：与 switch_child 靠拢贴 w_nw_south 北脸，along=1.817（x≈4.5925），h=1.3，中心距 86mm、双联合宽 172mm |
 | sock_child_ac | 插座 | 1 位 | w_gbath_west west 面 along=2.09 face_offset=-0.06 | (5.7454, 3.4475) | 2.5 | hvac_power_bedrooms | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；儿童房空调内机电源（南墙边吊内东端，随内机 2026-08-26 南移 |
+| sock_child_curtain | 插座 | 1 位 | 绝对定位声明 (5.7405, 0.08) | (5.7405, 0.08) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 儿童房电动窗帘预留电源（2026-12-15 业主裁定：儿童房加 25cm 窗帘盒并补电动窗帘预留电位，照 sock_living_curtain / sock_master_cu… |
 
 ## 客卫（`guest_bath`）
 

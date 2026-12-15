@@ -494,12 +494,12 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 0.95
+  along: 1.17   # 2026-12-15 业主裁定沿墙南挪出桌沿：along 0.95→1.17（解算 z 0.68→0.90，resolvePointPlacementInWalls 实算），h=1.2 与 face_offset -0.06 不变；路线 strong-floor-rooms-child-bed 垫层末段折点 z 0.68→0.90 同步
   face_offset: -0.06
   type: socket
   height: 1.2
   count: 1
-  note: "儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床北端外侧；原东墙位作废。；先北移 0.15m 后复跑仍撞热水管： heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段覆盖 z=1.15–2.60，不是仅 z=0.18 转角；继续北移至 z=0.68，使竖升与末段都在该竖直段以北，避开 route_overlap。2026-12-11 面板收口：face_offset -0.06 保持（四块西墙面板统一同一完成面基准，本点原即为 -0.06）；与 switch_child_bed 组 86mm 双联（本点 along 0.95 / z 0.68，开关改 along 1.036 / z 0.766，开关在南 +along 0.086）——原「along 1.47（z≈1.20）」与开关距 434mm 的双联描述作废，保留供追溯"
+  note: "儿童床头插座（离地1.2m安全高度）：2026-12-03 业主明确床东西向、床头朝西，插座随迁至西墙 w_mbath_east 东脸 along=1.47（z≈1.20），位于床北端外侧；原东墙位作废。；先北移 0.15m 后复跑仍撞热水管： heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段覆盖 z=1.15–2.60，不是仅 z=0.18 转角；继续北移至 z=0.68，使竖升与末段都在该竖直段以北，避开 route_overlap。2026-12-11 面板收口：face_offset -0.06 保持（四块西墙面板统一同一完成面基准，本点原即为 -0.06）；与 switch_child_bed 组 86mm 双联（本点 along 0.95 / z 0.68，开关改 along 1.036 / z 0.766，开关在南 +along 0.086）——原「along 1.47（z≈1.20）」与开关距 434mm 的双联描述作废，保留供追溯。**2026-12-15 业主裁定沿墙往南挪出桌沿**：桌（同日两批让位后 AABB z[0.330,0.780]）南缘与热水立管带（heater-to-mbath-hot / recirc-loop 在 x=2.85 的竖直段 z 1.15–2.60）之间落位，along 0.95→1.17、解算 z 0.68→0.90（resolvePointPlacementInWalls 实算），h=1.2 不变。沿革保留：本点 2026-12-11 落 z=0.68 正是为避该立管带（先北移 0.15 后复跑仍撞、再北移至 0.68 的记录见上句），本次南挪仍以立管带下沿 z=1.15 为硬边界——解算位 z=0.90 距立管带下沿 0.25m（≥0.25 达标）、竖升与末段全部在立管带以北，不触 route_overlap。桌侧距离：z=0.90 距桌南缘 0.780 为 0.12m——业主同日给的参考值「离书桌南缘 ≥0.17」按 12-15 上午桌位（南缘 0.730）算得；午后窗帘盒 25cm 统一使桌再南移 0.05，桌南缘—立管带窗口只剩 0.37m，容不下 0.17+0.25=0.42m，本落盘取立管侧 0.25 满足、桌侧 0.12（面板已在桌沿以北、不再悬于桌上方；0.17 那一档待业主若坚持桌侧 0.17 时改 along 1.22 / z=0.95，立管侧余量降为 0.20）。距床北缘 1.40→0.50（床同日南移 0.18 后为 0.68，见 house.yaml bnw.bed_150 行）；与 net_child 面板顶（z=0.48+0.028=0.508）相距 0.35（无 86 模块冲突）。面板组 z∈[0.857,0.943]。路线 strong-floor-rooms-child-bed 垫层末段折点 z 0.68→0.90 同步（endpoint to: 自动跟随）。"
 
 - id: switch_child_bed
   # 2026-12-03 随床头双控迁至西墙，与 sock_child_bed 成组；2026-12-14 业主裁定挪到东墙床边（原西墙位作废）。
@@ -518,23 +518,23 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 0.50   # 2026-12-15 随书桌双轨让位 +0.13：bnw.desk wall_clearance 0.19→0.32（AABB z[0.280,0.730]），本点沿位 0.37→0.50（解算 z=0.23），与桌面相对位置不变（面板组仍在桌北段西侧上方）；回路不变，路线 strong-floor-rooms-child-desk 末段 z 同步 0.1→0.23
+  along: 0.55   # 2026-12-15 随书桌双轨让位 +0.13：bnw.desk wall_clearance 0.19→0.32（AABB z[0.280,0.730]），本点沿位 0.37→0.50（解算 z=0.23），与桌面相对位置不变（面板组仍在桌北段西侧上方）；回路不变，路线 strong-floor-rooms-child-desk 末段 z 同步 0.1→0.23。同日二批（儿童房窗帘盒 25cm，桌 wall_clearance 0.32→0.37、AABB z[0.330,0.780]）：本点沿位再随桌 +0.05，0.50→0.55（解算 z 0.23→0.28，resolvePointPlacementInWalls 实算），3 位面板组 z∈[0.151,0.409]；路线 strong-floor-rooms-child-desk 末段折点 z 0.23→0.28 同步
   face_offset: -0.06
   type: socket
   height: 1.1
   count: 3
-  note: "儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托；北墙 w_nw_north 为 suppressed 窗带，保持地插。供线自走廊吊顶穿 w_nw_south 进儿童房南墙边吊，沿西墙内脸上行至北墙边吊，再下引至地插（路由 strong-power-child）；旧 (2.90,3.00) 桌位作废。状态依据：ordinary_power_parent_child→inferred。；地插 (2.95,0.00) 在儿童房北飘窗台面投影内（进深 1.16、台面 750），会被台面盖住；改西墙墙插 h=1.10（解算 z=0.10），走地线进飘窗投影仅末段。2026-12-11 面板收口：face_offset 0.04→−0.06（与同墙 sock_child_bed/switch_child_bed/net_child 统一到同一完成面基准；仓内 point-placement 解出 x 由 2.9405 改 2.8405，四块面板齐平）；沿位/高度/位置语义不变。2026-12-14 业主裁定：书桌位加到 3 位（3 位 ≈0.258m 面板）；面板在书桌西侧墙面上，不被桌盖住。台灯不占本组（书桌照明改台灯，2026-12-14 业主裁定 CTRL-18 删除原书桌射灯 light_child_desk_soffit），3 位供学习机/平板/充电与 1 位备用。2026-12-15 业主裁定（窗帘双轨 D 取 0.20m 上限，真实模数待窗帘商书面确认）：书桌按 Δ=0.13 南移让位（AABB z[0.150,0.600]→z[0.280,0.730]），本点沿位随桌 0.37→0.50（解算 z 0.10→0.23，resolvePointPlacementInWalls 实算），3 位面板组 z∈[0.101,0.359]；与 net_child（along 0.70 / z=0.430）面板边距 0.028m、中心距 0.200m 不变；回路 membership 不变，路线 strong-floor-rooms-child-desk 垫层末段 z 0.1→0.23 同步。"
+  note: "儿童房书桌位：2026-12-03 业主明确书桌移北墙西段，地插随桌迁至 (2.95,0.00)，在桌背板西端、贴西墙实体墙完成面，保证下引管有墙体依托；北墙 w_nw_north 为 suppressed 窗带，保持地插。供线自走廊吊顶穿 w_nw_south 进儿童房南墙边吊，沿西墙内脸上行至北墙边吊，再下引至地插（路由 strong-power-child）；旧 (2.90,3.00) 桌位作废。状态依据：ordinary_power_parent_child→inferred。；地插 (2.95,0.00) 在儿童房北飘窗台面投影内（进深 1.16、台面 750），会被台面盖住；改西墙墙插 h=1.10（解算 z=0.10），走地线进飘窗投影仅末段。2026-12-11 面板收口：face_offset 0.04→−0.06（与同墙 sock_child_bed/switch_child_bed/net_child 统一到同一完成面基准；仓内 point-placement 解出 x 由 2.9405 改 2.8405，四块面板齐平）；沿位/高度/位置语义不变。2026-12-14 业主裁定：书桌位加到 3 位（3 位 ≈0.258m 面板）；面板在书桌西侧墙面上，不被桌盖住。台灯不占本组（书桌照明改台灯，2026-12-14 业主裁定 CTRL-18 删除原书桌射灯 light_child_desk_soffit），3 位供学习机/平板/充电与 1 位备用。2026-12-15 业主裁定（窗帘双轨 D 取 0.20m 上限，真实模数待窗帘商书面确认）：书桌按 Δ=0.13 南移让位（AABB z[0.150,0.600]→z[0.280,0.730]），本点沿位随桌 0.37→0.50（解算 z 0.10→0.23，resolvePointPlacementInWalls 实算），3 位面板组 z∈[0.101,0.359]；与 net_child（along 0.70 / z=0.430）面板边距 0.028m、中心距 0.200m 不变；回路 membership 不变，路线 strong-floor-rooms-child-desk 垫层末段 z 0.1→0.23 同步。同日二批（2026-12-15 业主裁定儿童房加 25cm 窗帘盒、ceiling.yaml curtain_box_child_north 落盘，桌再让 0.05）：沿位随桌 0.50→0.55（解算 z 0.23→0.28，resolvePointPlacementInWalls 实算），3 位面板组 z∈[0.151,0.409]；与 net_child（along 0.75 / z=0.48）面板边距 0.028m、中心距 0.200m 不变；路线 strong-floor-rooms-child-desk 垫层末段折点 z 0.23→0.28 同步。"
   status: inferred
 
 - id: net_child
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 0.70   # 2026-12-15 随书桌双轨让位 +0.13：沿位 0.57→0.70（解算 z=0.43），与 sock_child_desk 面板组相对位置不变；弱电回路不计强电，路线 weak-floor-child 垫层末段 z 同步 0.3→0.43
+  along: 0.75   # 2026-12-15 随书桌双轨让位 +0.13：沿位 0.57→0.70（解算 z=0.43），与 sock_child_desk 面板组相对位置不变；弱电回路不计强电，路线 weak-floor-child 垫层末段 z 同步 0.3→0.43。同日二批（窗帘盒 25cm 桌再让 0.05）：沿位 0.70→0.75（解算 z 0.43→0.48，resolvePointPlacementInWalls 实算），路线 weak-floor-child 末段折点 z 0.43→0.48 同步
   face_offset: -0.06
   type: network
   height: 1.1
-  note: "儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00)；弱电不计入强电回路，位置随书桌为设计值未实测。；同上，网口与书桌插座并排改墙插 h=1.10（解算 z=0.30）；飘窗空腔可穿管待现场核，不成立则两点南移到飘窗以南墙面。2026-12-11 面板收口：face_offset 0.04→−0.06（与同墙 sock_child_desk / sock_child_bed / switch_child_bed 统一同一完成面基准，解出 x 由 2.9405 改 2.8405，四块面板齐平）；渲染色由 #4488ff 改白面板（见 FixtureFactory network 配方，与开关/插座同族），沿位/高度不变。2026-12-15 业主裁定（窗帘双轨让位）：书桌南移 0.13 后本点沿位随桌 0.57→0.70（解算 z 0.30→0.43，resolvePointPlacementInWalls 实算），与 sock_child_desk 面板边距 0.028m、中心距 0.200m 不变；路线 weak-floor-child 垫层末段 z 0.3→0.43 同步，测试钉值随实算重钉（tests/server/mep-weak-power.test.ts）"
+  note: "儿童房网口：2026-12-03 随书桌移北墙西段，与 sock_child_desk 同位 (2.95,0.00)；弱电不计入强电回路，位置随书桌为设计值未实测。；同上，网口与书桌插座并排改墙插 h=1.10（解算 z=0.30）；飘窗空腔可穿管待现场核，不成立则两点南移到飘窗以南墙面。2026-12-11 面板收口：face_offset 0.04→−0.06（与同墙 sock_child_desk / sock_child_bed / switch_child_bed 统一同一完成面基准，解出 x 由 2.9405 改 2.8405，四块面板齐平）；渲染色由 #4488ff 改白面板（见 FixtureFactory network 配方，与开关/插座同族），沿位/高度不变。2026-12-15 业主裁定（窗帘双轨让位）：书桌南移 0.13 后本点沿位随桌 0.57→0.70（解算 z 0.30→0.43，resolvePointPlacementInWalls 实算），与 sock_child_desk 面板边距 0.028m、中心距 0.200m 不变；路线 weak-floor-child 垫层末段 z 0.3→0.43 同步，测试钉值随实算重钉（tests/server/mep-weak-power.test.ts）。同日二批（2026-12-15 业主裁定儿童房窗帘盒 25cm、桌再让 0.05）：沿位随桌 0.70→0.75（解算 z 0.43→0.48，resolvePointPlacementInWalls 实算），与 sock_child_desk（along 0.55 / z=0.28）面板边距 0.028m、中心距 0.200m 不变；路线 weak-floor-child 垫层末段折点 z 0.43→0.48 同步，测试钉值随实算重钉（tests/server/mep-weak-power.test.ts）"
   status: inferred
 
 - id: switch_child
@@ -583,6 +583,22 @@
     trigger: "儿童房 28T2/P-SS 厂家深化图到手（与 #39 ⑤ 项同批次）"
     reverses_if: "厂家图显示接线盒在西/北侧时，改用南墙门洞上方 (x≈5.0,z=4.30,h=2.50) 并同步 MEP 末段 route strong-ac-child"
     rationale: "墙段归属已由几何复核完成；坐标 (5.60,4.00,h=2.50) 本身仍是设计预演值，最终落位卡 MJV-28T2/P-SS 机身接线盒方位"
+
+# 儿童房电动窗帘预留电位（2026-12-15 业主裁定，照 sock_living/master/parent/study_curtain 四处既有口径：
+# 盒内绝对点位、只预留线头、不装 86 面板（2026-12-11 业主裁定同款）；回路并 ordinary_power_parent_child，
+# 走线 strong-power-child-curtain 新增（config/mep-hvac-coordination.yaml）。
+- id: sock_child_curtain
+  # S1-B 状态申报（issue #98）：盒内绝对点位（盒位随 ceiling.yaml curtain_box_child_north 落盘）
+  status: inferred
+  room: bedroom_nw
+  type: socket
+  absolute: true
+  host_intent: "儿童房薄窗帘盒内东端（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
+  x: 5.7405
+  z: 0.08
+  height: 2.1
+  count: 1
+  note: "儿童房电动窗帘预留电源（2026-12-15 业主裁定：儿童房加 25cm 窗帘盒并补电动窗帘预留电位，照 sock_living_curtain / sock_master_curtain / sock_parent_curtain / sock_study_curtain 四处既有写法）。儿童房此前无窗帘电位；帘轨 curtain_nw_north 轨线 z=0.08、轨顶 2.12 贴北飘窗板底 2.156，薄盒 curtain_box_child_north（x[2.7755,5.8005] × z[-0.02,0.23]、厚 0.10、盒底 2.056、顶板底 2.156）同日落盘。落点照主卧 sock_master_curtain 口径：靠轨道东端 x=5.8005 侧（收拢端同在东端，openings.yaml curtain_nw_north 2026-12-12 注「东端 x[5.5585,5.8005] 无家具」可做电机位），取 x=5.7405（距轨东端 0.06m）/ z=0.08（轨道中线）/ h=2.10（盒内腔 2.056–2.156）。盒只有 10cm 高，放不下 86 面板 → 保留 type: socket，只做盒内预留：盒内预留电源线头、不装 86 面板（业主 2026-12-11 裁定四处同款）；日后装电机时用电机自带电源盒接。回路归属 ordinary_power_parent_child（儿童房插座同路，与 sock_child_bed/sock_child_desk 同路）；走线 strong-power-child-curtain（新画，config/mep-hvac-coordination.yaml：自走廊枢纽 bend_corridor 沿走廊轴到 x=4.6、2.55m 正交穿 w_nw_south 实体段（门洞 d_bnw x[4.8355,5.6855] 以西 0.2355m，与 strong-ac-child 穿点 x=4.35 错开 0.25m 不同孔）进儿童房南墙边吊，升 2.70m 北行进飘窗板投影（sill_crossings: [bedroom_nw_north_bay] 套管穿板，照书房/客房窗帘路线 R17 口径）、东行到电机位上空后下引盒内空腔 to_height 2.10）。真实双轨模数与电机端头收纳长度待窗帘商书面（electrical-topology.yaml pending_parameters、schedule/procurement.md §17 同源）。"
 # 2026-12-04 厨房电气/MEP 改造：原 sock_kitchen_counter 与 sock_booster_pump_reserve 删除；
 # 台面取电并入东墙两区，增压泵仅保留 plumbing pump_booster_reserve 条件触发预留。
 - id: sock_kitchen_counter_east

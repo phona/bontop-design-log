@@ -343,7 +343,8 @@ links:
       # 用 id 清单（当前 5 个 curtain_box_*）表达会把以后新增的窗帘盒静默漏在范围外；
       # 已收窄在 ceiling source 上，不跨源。
       - {source: ceiling, select: {trade: [curtain_box]}}
-      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain]}}
+      # 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位，sock_child_curtain 进 PKG-145（照四处既有口径）
+      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_child_curtain]}}
   - id: MODEL-PKG-150
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-150}
@@ -422,7 +423,7 @@ links:
     scope:
       # S6：types:[curtain] → ids（9 个 curtain 对象，与 PKG-145 同源同口径）；2026-12-09 主卧两轨并一条整轨，去掉 curtain_master_south，现存 6 个。
       - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
-      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain]}}
+      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_child_curtain]}}
   - id: MODEL-P2-080
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-080}
