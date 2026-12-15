@@ -1147,6 +1147,28 @@ work_packages:
         method: 现场核对吊顶完成面、风口尺寸、回风路径、检修口及与灯具柜体的关系
         pass_condition: 所有内机可检修，风口与灯具柜门无冲突，相关方签认
         evidence_required: [coordination_record, dimensioned_photos]
+      - id: SCH-030-05
+        severity: critical
+        checkpoint: before_covering
+        item: 配电图到手后重划空调内机分组
+        method: |
+          空调商+电工；厂家正式配电图到手后：四间卧室空调内机现合用一路（C16A+漏保，4 点）不拆，
+          按正式配电图按 2+2 或「主卧单独一路」重划供电分组；确认额定负荷、端子与线径要求；
+          厂家图到手前不冻结分组与线径（2026-12-14 业主裁定 ARCH-04：安全隔离考虑，不是省箱位）。
+        pass_condition: 厂家正式配电图归档；四间卧室分组按 2+2 或主卧单路书面确认；新分组的回路/断路器/点位与配置同步
+        evidence_required: [circuit_schedule, signed_interface_sheet]
+      - id: SCH-030-06
+        severity: critical
+        checkpoint: before_order
+        item: 空调外机出墙点
+        method: |
+          空调商+电工+业主；外机下单/安装前：厂家正式配电图与现场量房确认外机平台侧最终出墙点、
+          硬接线与防水可切断方式（sock_vrf_outdoor_a2 现暂挂厨房侧脸，沿位 0.95、z=-0.365；
+          pending_parameters 第 14 条）；本出墙点确定后回排厨房西墙面板群（AES-Z2-03），
+          按剩余点位统一高度、并成整齐一组，冻结前标「待定，出墙点定了再排」；若厂家最大电流、端子制式或安装方式不同，
+          按正式图升级并重新定义点位 type 与回路口径。
+        pass_condition: 出墙点、硬接线与防水切断方式书面确认并与模型一致；如需升级回路/点位 type 已同步配置与门禁
+        evidence_required: [signed_interface_sheet, dimensioned_photos, verification_report]
 
   - id: PKG-040
     sequence: 40
@@ -1299,6 +1321,71 @@ work_packages:
           且「交底前必须闭合」档每条都有结论或书面顺延记录（owner 与窗口已写在各条前缀内）。
         pass_condition: 交底前必须闭合档全部有结论或书面顺延；施工中后置档已登记解锁条件；分档核对记录归档
         evidence_required: [open_issue_register, owner_approval]
+      - id: SCH-040-10
+        severity: critical
+        checkpoint: before_order
+        item: 强电箱换箱（规格待电工）
+        method: |
+          业主+电工；箱体与断路器下单前：电工现场确认现有强电箱位数不够需换箱，给出书面型号、单/双排、
+          位数与箱体洞口尺寸；换箱后仍须满足 SCH-040-04 的 ≥34 位（含 SPD 前级；机器口径 32 模数）；
+          安装高度按 GB 55038 7.4.3-2（单排底边 ≥1.80m、双排 ≥1.60m；现 panel_strong_entry_left h=1.65 仅双排合规）。
+        pass_condition: 电工书面给出换箱型号/排数/位数；满足 ≥34 位与安装高度；洞口可容纳双排；书面回填
+        evidence_required: [circuit_schedule, dimensioned_photos, signed_interface_sheet]
+      - id: SCH-040-11
+        severity: critical
+        checkpoint: before_start
+        item: 总开开箱拍照
+        method: |
+          电工+物业；配电箱开箱量位时：开箱拍照进线总开关，确认是否带剩余电流保护、是否具备同时断开相线与中性线的隔离功能；
+          带漏保按隔离型总开处理，具体型号随换箱一并定；照片与判断书面归档。
+        pass_condition: 开箱照片可辨总开型号/极数/漏保标识；电工书面判断与换箱型号一并回填
+        evidence_required: [dimensioned_photos, signed_interface_sheet]
+      - id: SCH-040-12
+        severity: critical
+        checkpoint: before_covering
+        item: 等电位贴砖前完成
+        method: |
+          业主+电工；防水层施工/贴砖前：两卫局部等电位联结端子箱与待联结金属构件清单按 config/open-items.yaml OI-107 完成；
+          联结干线 BV-6mm² 黄绿线、分支 BVR-2.5~4mm²，逐件联结、导通测试并拍照；
+          贴砖后不得补埋（2026-12-14 业主裁定 SYS-12）。
+        pass_condition: 两卫 LEB 端子箱在位、逐件联结清单完成、导通测试合格、贴砖前拍照归档
+        evidence_required: [concealed_work_photos, verification_report]
+      - id: SCH-040-13
+        severity: major
+        checkpoint: before_covering
+        item: 智能多控预留条件
+        method: |
+          业主+电工+智能设备供应商；封墙前：核对 4 组多控保留物理多控——主卧三控（中途 switch_master_bed_north、
+          两端 switch_master_door / switch_master_bed_l）、书房/客房三控（中途/两端见 config/electrical.yaml 各开关 note）、
+          客厅双键双控（switch_living_entrance / switch_living_corridor）、儿童房双控（switch_child / switch_child_bed）；
+          每盒预留可换零火智能开关条件（底盒已预埋 L/N/灯控 3×1.5mm²，DEC-2026-10-06-R2）；中途开关采购补齐；
+          智能开关是否支持「开关转无线」/多控组合/最小负载按米家生态开关官方说明书实查，不凭印象；
+          若需额外控制线/零线，交底前改预留并同步配置。
+        pass_condition: 4 组多控角色逐盒与 config/electrical-topology.yaml 控制组一致；每盒零火线预留与实查结论书面归档；中途开关已列采购
+        evidence_required: [circuit_schedule, dimensioned_photos, signed_interface_sheet]
+      - id: SCH-040-14
+        severity: major
+        checkpoint: before_start
+        item: 面板排版图
+        method: |
+          业主+电工+工长；水电交底前：按 docs/panel-layout.md（node --import tsx scripts/docs/generate-panel-layout.ts 生成，配置派生，不手改）
+          逐房间核对面板点位位置、解算坐标、h、回路、控制角色与所在墙材质；
+          面板色值对齐门扇奶白 #f2ede2（config/materials.yaml 室内门外观色，交底前实物比色）；
+          厨房西墙面板群（AES-Z2-03）：热水器迁走后按剩余点位统一高度、并成整齐一组；
+          空调外机出墙点未冻结前标「待定，出墙点定了再排」（出墙点确定后再排版）；
+          现场与排版图不符时先改 config/electrical.yaml 再重跑生成器。
+        pass_condition: 交底单附排版图核对记录；逐房间面板位置/高度/色值与排版图一致；实物比色结论书面记录
+        evidence_required: [circuit_schedule, dimensioned_photos, signed_interface_sheet]
+      - id: SCH-040-15
+        severity: major
+        checkpoint: before_order
+        item: RO 插座落位（柜商确认）
+        method: |
+          业主+柜商；柜体深化/水电放位前：sock_kitchen_purifier（现墙锚候选北墙南脸 along 2.79、h 0.55，pending）
+          落位以东北柜隔仓深化图确认，须在 RO 机身所在段（机身位置不动，2026-12-14/15 业主裁定 PUB-08）；
+          确认后同步点位/路线并重跑门禁；深化图未到前不按候选位开孔。
+        pass_condition: 柜商深化图确认 RO 隔仓与插座落位；点位声明、路线与图一致；未确认前保持 pending
+        evidence_required: [cabinet_drawing_reference, signed_interface_sheet, dimensioned_photos]
   - id: PKG-050
     sequence: 50
     name: 防水及闭水
@@ -1729,6 +1816,17 @@ work_packages:
         method: 按灯具点位表逐盏测试点亮、色温、亮度、开关和双处控制关系
         pass_condition: 一期照明点位全部可正常使用，控制关系正确，无闪烁、异响或明显色差
         evidence_required: [lighting_schedule, commissioning_record]
+      - id: SCH-120-02
+        severity: major
+        checkpoint: before_order
+        item: 镜前灯线长
+        method: |
+          业主+灯具供应商；灯具下单前：确认梳妆台圆镜镜前灯为插电款，接主卧南床头双联插座
+          （见 config/electrical.yaml 与 docs/panel-layout.md），采购要求写清线长 ≥1.0m（含余量；
+          现行实算到镜底中心沿墙净距 0.637m、到镜心 0.635m）、带开关、3000K；
+          该双联同时供吹风机与手机；SKU 未定不编价（2026-12-15 业主裁定 AES-Z3-03）。
+        pass_condition: 选定 SKU 线长 ≥1.0m、带开关、3000K；插头位置与梳妆台/插座无冲突；书面记录归档
+        evidence_required: [signed_interface_sheet, dimensioned_photos]
 
   - id: PKG-125
     sequence: 125
@@ -2090,6 +2188,26 @@ work_packages:
         method: 按设备说明检查电源、给排水、散热、水平和试运行状态
         pass_condition: 设备运行正常，无漏水、异常发热、跳闸或维护空间不足
         evidence_required: [commissioning_record, serial_number_photos]
+      - id: SCH-160-02
+        severity: critical
+        checkpoint: before_order
+        item: 热水器与燃气管道安全间距（燃气公司复核）
+        method: |
+          业主+燃气公司+厂家+物业；热水器下单与水电隐蔽验收前：2026-12-15 业主裁定燃气热水器迁生活阳台西墙东脸
+          （balcony.water_heater，along=0.55、底 1.07m）；燃气公司现场书面复核与墙后燃气管道安全间距，
+          并核对开发商/现有设备、燃气表位置、冷凝水排放与物业审批条件（BLK-WATER-HEATER-SITE、COST-160-05）。
+        pass_condition: 燃气公司书面复核安全间距与现场条件；未闭环不得下单
+        evidence_required: [signed_interface_sheet, dimensioned_photos]
+      - id: SCH-160-03
+        severity: critical
+        checkpoint: before_order
+        item: 燃气管延长与排烟管（厂家/燃气公司复核）
+        method: |
+          业主+燃气公司+厂家+物业；热水器下单前：燃气管延长路由（候选 2.55m、不穿墙）与排烟走向/最终出口/管长
+          须燃气公司、厂家与物业书面确认（BLK-WATER-HEATER-SITE、COST-160-05）；若需墙面开孔，
+          按燃气公司书面方案实测孔位登记拆改孔；未闭环不得下单。
+        pass_condition: 燃气公司/厂家/物业书面确认燃气管路由与排烟出口；需开孔时孔位与模型一致
+        evidence_required: [signed_interface_sheet, verification_report]
 
   - id: PKG-170
     sequence: 170

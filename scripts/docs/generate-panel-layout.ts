@@ -127,7 +127,7 @@ function controlRoles(point: PointLike, controls: readonly ControlLike[]): strin
   return roles.length > 0 ? roles.join('；') : '—';
 }
 
-function main(): void {
+export function buildPanelLayout(): { text: string; panels: number; rooms: number } {
   const electrical = loadElectricalConfig() as unknown as PointLike[];
   const topology = readYaml<PointCircuitTopologyLike & { controls?: ControlLike[] }>('config/electrical-topology.yaml');
   const geometry = readYaml<{ rooms?: RoomLike[]; walls?: unknown[] }>('config/layout/model-geometry.yaml');
@@ -218,10 +218,7 @@ function main(): void {
   }
 
   if (failures.length > 0) {
-    console.error(`docs/panel-layout.md 未生成：${failures.length} 条定位失败：`);
-    for (const f of failures) console.error(`  - ${f}`);
-    process.exitCode = 1;
-    return;
+    throw new Error(`docs/panel-layout.md 未生成：${failures.length} 条定位失败：\n${failures.map((f) => `  - ${f}`).join('\n')}`);
   }
 
   const lines: string[] = [];
@@ -264,8 +261,22 @@ function main(): void {
     lines.push('');
   }
 
-  fs.writeFileSync(OUT, lines.join('\n'), 'utf8');
-  console.log(`docs/panel-layout.md written: ${panels.length} panels across ${roomOrder.length} rooms`);
+  return { text: lines.join('\n'), panels: panels.length, rooms: roomOrder.length };
 }
 
-main();
+export function buildPanelLayoutText(): string {
+  return buildPanelLayout().text;
+}
+
+function main(): void {
+  try {
+    const { text, panels, rooms } = buildPanelLayout();
+    fs.writeFileSync(OUT, text, 'utf8');
+    console.log(`docs/panel-layout.md written: ${panels} panels across ${rooms} rooms`);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && /generate-panel-layout\.(ts|js)$/u.test(process.argv[1])) main();
