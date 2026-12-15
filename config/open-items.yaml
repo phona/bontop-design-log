@@ -750,7 +750,7 @@ items:
     carrier: config/house.yaml `mb.dressing_cabinet` / `mb.dressing_table`；shared/render/FixtureFactory.ts `master_dressing_cabinet_600` / `master_dressing_table`
     object_ids: [mb.dressing_cabinet, mb.dressing_table]
   - id: OI-105
-    subject: 主卧梳妆台镜前灯供电方式（LED 圆镜是否插电）
+    subject: 主卧梳妆台镜前灯插电款选型（线长与带开关）
     owner: 业主
     trigger: 产品 SKU 确定/下单前
     current_state: >-
@@ -760,12 +760,17 @@ items:
       是否插电、是否自带蓄电池/接线端子未定，SKU 未定；原「若插电走线至南床头双联」保留为历史并作废
       （2026-12-14 业主裁定：镜前灯不占插电孔（自带电源/充电式），南床头双联 2 孔留给吹风机和手机）。
       2026-12-14 业主裁定：本项降为「SKU 与供电方式确认」，不再要求走线至双联。
-    needs: '`{LED 圆镜/镜前灯 SKU 与供电方式（蓄电/自备电源/硬接线）确认；仅在最后选硬接线时才回到线径与走线}`'
+      2026-12-15 业主裁定 AES-Z3-03：镜前灯做插电款，使用南床头双联 sock_master_bed_r_head
+      （along 3.057，z=8.287/8.373，h=0.75）；电线沿墙引到圆镜，须带开关；该双联同时供
+      吹风机与手机。推翻 2026-12-14「不占插电孔、走充电或无线」方向；实算最近模块 z=8.373
+      到镜底中心沿墙净距 0.557m+0.08m=0.637m（到镜心直线 0.635m）。
+    needs: '`{LED 圆镜/镜前灯 SKU、插头位置、线长≥1.0m（净距0.637m+余量）、带开关}`'
     reversal: >-
-      owner=业主；触发=产品 SKU 确定/下单前；若必须插电且不愿走明线，可恢复一颗专用插座（位置需避开
+      owner=业主；触发=产品 SKU 确定/下单前。若所选定 SKU 线长不足或与梳妆台/插座冲突，改选
+      线长更长款或经明线槽延长，不新增墙插；若业主改回充电/无线再恢复 2026-12-14 口径。
+      历史（2026-12-14 口径，已作废）：若必须插电且不愿走明线，可恢复一颗专用插座（位置需避开
       圆镜投影，不得落在 z[8.705,9.155]/y[0.83,1.28]），同步 config/electrical.yaml 与其回路/走线。
-      触发=SKU 确认为市电供电（硬接线或插电）时才进入本反转分支。
-    carrier: config/house.yaml `mb.dressing_table`；config/electrical.yaml `sock_master_bed_r_head`
+    carrier: config/house.yaml `mb.dressing_table`；config/electrical.yaml `sock_master_bed_r_head`；schedule/procurement.md §12
     object_ids: [mb.dressing_table]
   # ── 2026-12-14 业主裁定 PUB-05 / SYS-12 带出的两条现场核实项 ──
   - id: OI-106

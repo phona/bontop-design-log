@@ -43,37 +43,37 @@ interface OriginalSkirtingDeclaration {
 
 /**
  * 删声明前的原样冻结（S5 前 config/model/envelope/finish-surfaces.yaml，YAML 锚点
- * &skirting_height 0.08 / &skirting_color '#e5e2db' 已解析为字面值）。顺序按原声明序
+ * &skirting_height 0.08 / &skirting_color '#e5e2db' 已解析为字面值；2026-12-14 业主裁定 MAT-02 将 skirting.color 改为 '#f2ede2'，下方 24 条冻结基线按当前派生值重钉）。顺序按原声明序
  * （客餐厅之前曾手写排布），派生序是按墙归组——集合逐一对应，见下方断言。
  * 2026-11-30 阶段 2 几何重标（B6）：宿主 paint_bands 增删后，冻结基线按新派生集更新为 24 段
  * （w_ent_south_w / master_bedroom 侧 w_mbath_east 两条带没了；w_st_east 拆薄/厚段各两面；
  * 开放洗漱区两段漆带由 B4 挂回 w_gbath_west / w_gbath_east 上，沿位随新墙线重算）。
  */
 const ORIGINAL_DECLARATIONS: OriginalSkirtingDeclaration[] = [
-  { id: 'skirt_bedroom_nw_w_balc_west', type: 'skirting_region', wall: 'w_balc_west', room: 'bedroom_nw', along: [0.10, 1.20], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_bedroom_nw_w_gbath_west', type: 'skirting_region', wall: 'w_gbath_west', room: 'bedroom_nw', along: [0.00, 1.35], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_bedroom_nw_w_gbath_west_open_vanity', type: 'skirting_region', wall: 'w_gbath_west', room: 'bedroom_nw', along: [2.2825, 2.3925], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：儿童房侧开放洗漱区段（0.11m 宽）
-  { id: 'skirt_bedroom_nw_w_mbath_east', type: 'skirting_region', wall: 'w_mbath_east', room: 'bedroom_nw', along: [2.8725, 4.3225], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：主卫南墙中线 Z=3727.5 → 南端 Z=5177.5
-  { id: 'skirt_bedroom_nw_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'bedroom_nw', along: [0.00, 2.9744], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：整段（旧 [0,2.79] = 整段）
-  { id: 'skirt_bedroom_se_w_be_north', type: 'skirting_region', wall: 'w_be_north', room: 'bedroom_se', along: [0.585, 3.565], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：客房北墙新中线 4.207 起 [585,3565]（旧 [0,2.96] 整段）
-  { id: 'skirt_bedroom_se_w_be_west', type: 'skirting_region', wall: 'w_be_west', room: 'bedroom_se', along: [0.00, 3.15], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_bedroom_se_w_east_upper', type: 'skirting_region', wall: 'w_east_upper', room: 'bedroom_se', along: [0.00, 3.15], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_living_dining_w_be_west', type: 'skirting_region', wall: 'w_be_west', room: 'living_dining', along: [0.00, 4.25], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_living_dining_w_ent_west', type: 'skirting_region', wall: 'w_ent_west', room: 'living_dining', along: [0.00, 1.0025], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：厨房南界北移 953mm 后该段长 1002.5（旧值 600 是旧厨房南界 z=2.40 的位置）
-  { id: 'skirt_living_dining_w_cent_south', type: 'skirting_region', wall: 'w_cent_south', room: 'living_dining', along: [0.00, 2.112], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,1.155] 随墙线重画为 2.112
-  { id: 'skirt_living_dining_w_st_east', type: 'skirting_region', wall: 'w_st_east', room: 'living_dining', along: [0.00, 2.705], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_living_dining_w_st_east_thick', type: 'skirting_region', wall: 'w_st_east_thick', room: 'living_dining', along: [0.00, 1.395], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：w_st_east 拆薄/厚段，厚段新 id（旧 w_st_east 南延部分）
-  { id: 'skirt_main_corridor_w_strip_east', type: 'skirting_region', wall: 'w_strip_east', room: 'main_corridor', along: [0.00, 1.1775], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,1.25]
-  { id: 'skirt_main_corridor_w_st_north', type: 'skirting_region', wall: 'w_st_north', room: 'main_corridor', along: [0.00, 2.9975], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,2.99]
-  { id: 'skirt_main_corridor_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'main_corridor', along: [1.49, 2.9744], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：主卧|书房墙中线 X=3905 → 东端（旧 [1.26,2.79]）
-  { id: 'skirt_master_bedroom_w_mb_east', type: 'skirting_region', wall: 'w_mb_east', room: 'master_bedroom', along: [0.00, 4.38], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,4.25]
-  { id: 'skirt_master_bedroom_w_mbath_south', type: 'skirting_region', wall: 'w_mbath_south', room: 'master_bedroom', along: [0.00, 2.415], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,2.60]
-  { id: 'skirt_master_bedroom_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'master_bedroom', along: [0.00, 1.49], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：西端 → 主卧|书房墙中线 X=3905（旧 [0,1.26]）
-  { id: 'skirt_master_bedroom_w_strip_east', type: 'skirting_region', wall: 'w_strip_east', room: 'master_bedroom', along: [0.00, 1.1775], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,1.25]
-  { id: 'skirt_study_w_mb_east', type: 'skirting_region', wall: 'w_mb_east', room: 'study', along: [0.28, 4.38], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,4.25] 整段 → 书房侧 [0.28,4.38]
-  { id: 'skirt_study_w_st_east', type: 'skirting_region', wall: 'w_st_east', room: 'study', along: [0.00, 2.705], bottom: 0, height: 0.08, color: '#e5e2db' },
-  { id: 'skirt_study_w_st_east_thick', type: 'skirting_region', wall: 'w_st_east_thick', room: 'study', along: [0.00, 1.395], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：厚段新 id
-  { id: 'skirt_study_w_st_north', type: 'skirting_region', wall: 'w_st_north', room: 'study', along: [0.00, 2.9975], bottom: 0, height: 0.08, color: '#e5e2db' }, // 阶段 2：旧 [0,2.99]
+  { id: 'skirt_bedroom_nw_w_balc_west', type: 'skirting_region', wall: 'w_balc_west', room: 'bedroom_nw', along: [0.10, 1.20], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_bedroom_nw_w_gbath_west', type: 'skirting_region', wall: 'w_gbath_west', room: 'bedroom_nw', along: [0.00, 1.35], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_bedroom_nw_w_gbath_west_open_vanity', type: 'skirting_region', wall: 'w_gbath_west', room: 'bedroom_nw', along: [2.2825, 2.3925], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：儿童房侧开放洗漱区段（0.11m 宽）
+  { id: 'skirt_bedroom_nw_w_mbath_east', type: 'skirting_region', wall: 'w_mbath_east', room: 'bedroom_nw', along: [2.8725, 4.3225], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：主卫南墙中线 Z=3727.5 → 南端 Z=5177.5
+  { id: 'skirt_bedroom_nw_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'bedroom_nw', along: [0.00, 2.9744], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：整段（旧 [0,2.79] = 整段）
+  { id: 'skirt_bedroom_se_w_be_north', type: 'skirting_region', wall: 'w_be_north', room: 'bedroom_se', along: [0.585, 3.565], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：客房北墙新中线 4.207 起 [585,3565]（旧 [0,2.96] 整段）
+  { id: 'skirt_bedroom_se_w_be_west', type: 'skirting_region', wall: 'w_be_west', room: 'bedroom_se', along: [0.00, 3.15], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_bedroom_se_w_east_upper', type: 'skirting_region', wall: 'w_east_upper', room: 'bedroom_se', along: [0.00, 3.15], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_living_dining_w_be_west', type: 'skirting_region', wall: 'w_be_west', room: 'living_dining', along: [0.00, 4.25], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_living_dining_w_ent_west', type: 'skirting_region', wall: 'w_ent_west', room: 'living_dining', along: [0.00, 1.0025], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：厨房南界北移 953mm 后该段长 1002.5（旧值 600 是旧厨房南界 z=2.40 的位置）
+  { id: 'skirt_living_dining_w_cent_south', type: 'skirting_region', wall: 'w_cent_south', room: 'living_dining', along: [0.00, 2.112], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,1.155] 随墙线重画为 2.112
+  { id: 'skirt_living_dining_w_st_east', type: 'skirting_region', wall: 'w_st_east', room: 'living_dining', along: [0.00, 2.705], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_living_dining_w_st_east_thick', type: 'skirting_region', wall: 'w_st_east_thick', room: 'living_dining', along: [0.00, 1.395], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：w_st_east 拆薄/厚段，厚段新 id（旧 w_st_east 南延部分）
+  { id: 'skirt_main_corridor_w_strip_east', type: 'skirting_region', wall: 'w_strip_east', room: 'main_corridor', along: [0.00, 1.1775], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,1.25]
+  { id: 'skirt_main_corridor_w_st_north', type: 'skirting_region', wall: 'w_st_north', room: 'main_corridor', along: [0.00, 2.9975], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,2.99]
+  { id: 'skirt_main_corridor_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'main_corridor', along: [1.49, 2.9744], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：主卧|书房墙中线 X=3905 → 东端（旧 [1.26,2.79]）
+  { id: 'skirt_master_bedroom_w_mb_east', type: 'skirting_region', wall: 'w_mb_east', room: 'master_bedroom', along: [0.00, 4.38], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,4.25]
+  { id: 'skirt_master_bedroom_w_mbath_south', type: 'skirting_region', wall: 'w_mbath_south', room: 'master_bedroom', along: [0.00, 2.415], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,2.60]
+  { id: 'skirt_master_bedroom_w_nw_south', type: 'skirting_region', wall: 'w_nw_south', room: 'master_bedroom', along: [0.00, 1.49], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：西端 → 主卧|书房墙中线 X=3905（旧 [0,1.26]）
+  { id: 'skirt_master_bedroom_w_strip_east', type: 'skirting_region', wall: 'w_strip_east', room: 'master_bedroom', along: [0.00, 1.1775], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,1.25]
+  { id: 'skirt_study_w_mb_east', type: 'skirting_region', wall: 'w_mb_east', room: 'study', along: [0.28, 4.38], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,4.25] 整段 → 书房侧 [0.28,4.38]
+  { id: 'skirt_study_w_st_east', type: 'skirting_region', wall: 'w_st_east', room: 'study', along: [0.00, 2.705], bottom: 0, height: 0.08, color: '#f2ede2' },
+  { id: 'skirt_study_w_st_east_thick', type: 'skirting_region', wall: 'w_st_east_thick', room: 'study', along: [0.00, 1.395], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：厚段新 id
+  { id: 'skirt_study_w_st_north', type: 'skirting_region', wall: 'w_st_north', room: 'study', along: [0.00, 2.9975], bottom: 0, height: 0.08, color: '#f2ede2' }, // 阶段 2：旧 [0,2.99]
 ];
 
 function wallLength(wallId: string): number {
