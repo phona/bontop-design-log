@@ -256,7 +256,7 @@ fact_table:
       source: "2026-12-14 业主裁定"
     - id: ruling_38
       statement: "主卧与儿童房改双轨窗帘（纱帘 + 遮光）；家具是否让位按所选轨道实际厚度与贴窗家具净距实算后再定，不预设让 0.15；要挪家具连带核点位。"
-      landing: "config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note（现行实算净距与 Δ=max(0,D−净距) 公式）；config/house.yaml bnw.desk / bnw.shelf 公式；schedule/procurement.md §17"
+      landing: "config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note（现行实算净距与 Δ=max(0,D−净距) 公式）；config/house.yaml bnw.desk / bnw.shelf 公式；schedule/procurement.md §17；（**2026-12-16 业主裁定推翻**：书桌改挂西墙 w_mbath_east 东脸、书架改挂东墙 w_balc_west 西脸，北窗下不再摆桌/架，本条「家具让帘」对儿童房已不适用；主卧部分仍有效。）"
       source: "2026-12-14 业主裁定"
     - id: ruling_39
       statement: "儿童房北墙：书架东端靠墙收口或补侧封板；书桌适度往房间里挪给窗帘留净距；桌边插座与面板随桌复核。（**2026-12-16 业主裁定推翻**：书桌改西墙 w_mbath_east 东脸 along 0.98、书架改东墙 w_balc_west 西脸 along 0.74，北窗下不再摆桌/架；原「北墙东端 0.31m 收口/侧封板」缺口随书架贴东墙消失。）"
@@ -305,7 +305,7 @@ fact_table:
       landing: "A 片落盘：config/house.yaml mbath.exhaust_fan、config/mep-hvac-coordination.yaml 排风路线终点、schedule/procurement.md、相关测试钉值（坐标与取舍见对应提交）"
       source: "2026-12-15 业主裁定"
     - id: ruling_50
-      statement: "主卧与儿童房窗帘都做双轨（纱帘 + 遮光帘），推翻 2026-12-15 早些「不预设让 0.15、家具不动」的默认；双轨进深 D 取 0.20m（上限留余量，真实值待窗帘商书面确认），帘前家具按 Δ=max(0,D−净距) 让位：主卧 mb.master_hot_season_low_dresser、mb.dressing_table（连带 mb.dressing_stool），儿童房 bnw.desk、bnw.shelf；身后电气点位随家具重算，回路不变。"
+      statement: "主卧与儿童房窗帘都做双轨（纱帘 + 遮光帘），推翻 2026-12-15 早些「不预设让 0.15、家具不动」的默认；双轨进深 D 取 0.20m（上限留余量，真实值待窗帘商书面确认），帘前家具按 Δ=max(0,D−净距) 让位：主卧 mb.master_hot_season_low_dresser、mb.dressing_table（连带 mb.dressing_stool），儿童房 bnw.desk、bnw.shelf；身后电气点位随家具重算，回路不变。（**2026-12-16 业主裁定推翻**：书桌改挂西墙 w_mbath_east 东脸、书架改挂东墙 w_balc_west 西脸，北窗下不再摆桌/架，本条「家具让帘」对儿童房已不适用；主卧部分仍有效。）"
       landing: "B 片落盘：config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note、config/house.yaml 家具与跟挪点位、config/electrical.yaml、config/electrical-topology.yaml pending_parameters（双轨进深 D 待窗帘商书面确认）、docs/panel-layout.md、docs/dressing-map.md、schedule/procurement.md §17（让位与坐标数值见对应提交）"
       source: "2026-12-15 业主裁定"
     - id: ruling_51
