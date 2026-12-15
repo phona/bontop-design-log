@@ -169,7 +169,7 @@
   type: switch_2way
   height: 1.3
   neutral: true
-  note: "入口侧餐灯双控开关（2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。底盒预埋零线（neutral: true，同既有开关 DEC-2026-10-06-R2 口径）。餐灯由单控改双控——本点新增于门边 w_cent_south 西脸 along 0.42（解算 (12.8255,2.575)），占原 switch_living_corridor 槽位；与 switch_dining 互为双控，受控 light_dining_pendant / light_dining_west_down_1..3（control_dining）；键数照 switch_dining 单键。旧「餐灯仅 switch_dining 单控」与「switch_living_corridor 占本槽位（along 0.42）」口径作废。"
+  note: "入口侧餐灯双控开关（2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。底盒预埋零线（neutral: true，同既有开关 DEC-2026-10-06-R2 口径）。餐灯由单控改双控——本点新增于门边 w_cent_south 西脸 along 0.42（解算 (12.8255,2.575)），占原 switch_living_corridor 槽位；与 switch_dining 互为双控，受控 light_dining_pendant / light_dining_west_down_1..3（control_dining）；键数照 switch_dining 单键。旧「餐灯仅 switch_dining 单控」与「switch_living_corridor 占本槽位（along 0.42）」口径作废。宿主墙 w_cent_south 结构判读 shear（structure_status inferred），开槽埋盒须现场与电工确认能否开槽/避筋并定套管做法（site_pending，量房/电工交底解锁；若判实为不可开槽剪力墙则改明敷或移盒，条款反转）。"
 
 - id: ac_panel_living
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 六房线控底盒预留（规格终核挂 #58）
