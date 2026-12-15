@@ -206,7 +206,10 @@ test('project-dxf: plumbing / mep 缺失时图层为空 + warning；给足时落
       sources: { electrical: [], plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [] } as never,
     },
   });
-  assert.equal(withAll.stats[DXF_LAYERS.P_POINTS[0]], 2);
+  // 2026-12-15 起带房间名后文字变宽（"p_cold 客厅 water_in_cold"）：与 dl1 的灯位文字行重叠，
+  // TextLayout 只许竖排避让（POINT_LABEL_OPTIONS maxHorizontalMm=0）→ 文字上移一档并补 1 条引线，
+  // 故 P-POINTS = 圈 1 + 文字 1 + 引线 1 = 3（原 2 = 圈 + 文字）。
+  assert.equal(withAll.stats[DXF_LAYERS.P_POINTS[0]], 3);
   // 路由折线一段 + 标注文字一条 = 2 个实体；2026-11-30 起正式路线按专业进子图层（冷凝水 → M-ROUTE-C）
   assert.equal(withAll.stats[DXF_LAYERS.M_ROUTE[0]], undefined);
   assert.equal(withAll.stats['M-ROUTE-C'], 2);
@@ -454,6 +457,55 @@ test('project-dxf: 电气标注带多联数量 xN 与安装墙侧（codex 四审
   assert.ok(texts.some((e) => (e['1'] ?? '').includes('sock_tv') && (e['1'] ?? '').includes('x4') && (e['1'] ?? '').includes('east')));
   // 单联无 count 后缀
   assert.ok(texts.some((e) => (e['1'] ?? '').includes('sock_one') && !(e['1'] ?? '').includes(' x')));
+});
+
+test('project-dxf: 点位文字带房间现行名（电气 + 给排水），ascii 剥离且缺 rooms 回退 room id', () => {
+  // 2026-12-15 PRIV-08：编号与类型之间带所属房间现行名（house.rooms 的 name），只改文字不改圈心坐标。
+  const result = buildProjectDxf({
+    ...baseInput(),
+    house: {
+      ...baseInput().house,
+      rooms: [{ id: 'living', name: '客厅', x: 2, z: 1, width: 4, depth: 2, height: 2.8, type: 'public' }],
+      electrical: [
+        { id: 'sock_tv', room: 'living', type: 'socket', x: 1, z: 0, height: 0.3, count: 4, wallSide: 'east' },
+        { id: 'sock_one', room: 'living', type: 'socket', x: 4, z: 0 },
+      ] as never,
+    },
+    plumbing: [{ id: 'drain_room', room: 'living', type: 'drain' as never, x: 1, z: 1, height: 0.35 }],
+  });
+  const entities = parseEntities(result.dxf);
+  const eTexts = entities.filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.E_POWER[0]);
+  assert.ok(eTexts.some((e) => (e['1'] ?? '').includes('sock_tv 客厅 socket H0.3 x4 east')));
+  assert.ok(eTexts.some((e) => (e['1'] ?? '').includes('sock_one 客厅 socket')));
+  const pTexts = entities.filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.P_POINTS[0]);
+  assert.ok(pTexts.some((e) => (e['1'] ?? '').includes('drain_room 客厅 drain H0.35')));
+  // 两点相距足够远、无避让挪动：E-POWER = 2 圈 + 2 文字 = 4；P-POINTS = 圈 + 文字 = 2。
+  assert.equal(result.stats[DXF_LAYERS.E_POWER[0]], 4);
+  assert.equal(result.stats[DXF_LAYERS.P_POINTS[0]], 2);
+
+  const ascii = buildProjectDxf({
+    ...baseInput(),
+    labels: 'ascii',
+    house: {
+      ...baseInput().house,
+      electrical: [{ id: 'sock_tv', room: 'living', type: 'socket', x: 1, z: 0 }] as never,
+    },
+    plumbing: [{ id: 'drain_room', room: 'living', type: 'drain' as never, x: 1, z: 1, height: 0.35 }],
+  });
+  const asciiEntities = parseEntities(ascii.dxf);
+  assert.ok(asciiEntities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.E_POWER[0] && (e['1'] ?? '').includes('sock_tv') && (e['1'] ?? '').includes('socket') && !(e['1'] ?? '').includes('客厅')));
+  assert.ok(asciiEntities.some((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.P_POINTS[0] && (e['1'] ?? '').includes('drain_room') && !(e['1'] ?? '').includes('客厅')));
+
+  const noRooms = buildProjectDxf({
+    ...baseInput(),
+    house: {
+      ...baseInput().house,
+      rooms: undefined,
+      electrical: [{ id: 'sock_tv', room: 'living', type: 'socket', x: 1, z: 0 }] as never,
+    },
+  });
+  const noRoomTexts = parseEntities(noRooms.dxf).filter((e) => e.type === 'TEXT' && e['8'] === DXF_LAYERS.E_POWER[0]);
+  assert.ok(noRoomTexts.some((e) => (e['1'] ?? '').includes('sock_tv living socket')));
 });
 
 test('project-dxf: 折线墙饰面逐段输出，不连起终点弦（codex 四审 blocking）', () => {

@@ -32,26 +32,26 @@ function pointPlan(id: string): { x: number; z: number; y?: number } {
   return { x: placement.x, z: placement.z, y: point.height };
 }
 
-test('热水器冻结在厨房西墙东脸，机身尺寸与插座净高一致', () => {
-  const heater = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.water_heater');
+test('热水器迁生活阳台西墙东脸（2026-12-15 业主裁定），机身尺寸与插座净距一致', () => {
+  const heater = Object.values(house.furnishings).flat().find((item) => item.id === 'balcony.water_heater');
   assert.ok(heater);
   const resolved = resolveFurniturePlacement(heater, wallSegments);
   assert.equal(resolved.diagnostic, undefined);
   assert.ok(resolved.placement);
-  assert.equal(heater.wall, 'w_kit_west');
+  assert.equal(heater.wall, 'w_balc_west');
   assert.equal(heater.wall_side, 'east');
-  assert.equal(heater.along, 0.35);
+  assert.equal(heater.along, 0.55);
   assert.equal(heater.rotation, 90);
   assert.equal(heater.width, 0.34);
   assert.equal(heater.depth, 0.175);
   assert.equal(heater.cabinetHeight, 0.54);
-  assert.ok(Math.abs(resolved.placement.x - 7.588) < 1e-9, '机身中心 = 墙中线 7.4005 + 半墙厚 0.10 + 半件厚 0.0875');
-  assert.ok(Math.abs(resolved.placement.z + 0.965) < 1e-9, '沿墙 0.35 = z -1.315 + 0.35');
+  assert.ok(Math.abs(resolved.placement.x - 6.003) < 1e-9, '机身中心 = 墙中线 5.8005 + 半墙厚 0.115 + 半件厚 0.0875');
+  assert.ok(Math.abs(resolved.placement.z - 0.39) < 1e-9, '沿墙 0.55 = z -0.16 + 0.55');
 
-  // 插座移到机身南侧 along=0.78（z=-0.535），与 340mm 宽机身边缘保持约 260mm 水平净距。
+  // 插座在机身北侧 along=0.20（z=0.04），与 340mm 宽机身北缘（z[0.22,0.56]）保持 0.18m 水平净距。
   const socket = pointPlan('sock_balcony_waterheater');
-  assert.ok(Math.abs(socket.z + 0.535) < 1e-9, '插座应在机身南侧');
-  assert.ok(socket.z - (resolved.placement.z + heater.width / 2) >= 0.15, '插座与机身水平净距须 ≥15cm');
+  assert.ok(Math.abs(socket.z - 0.04) < 1e-9, '插座应在机身北侧');
+  assert.ok((resolved.placement.z - heater.width / 2) - socket.z >= 0.15, '插座与机身水平净距须 ≥15cm');
 });
 
 test('热水器与机器人强电都有真实路由端点绑定', () => {
@@ -116,9 +116,12 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   const socket = load<Array<Record<string, unknown>>>('config/electrical.yaml').find((candidate) => candidate.id === 'sock_kitchen_purifier');
   assert.ok(socket);
   assert.equal(socket.type, 'socket');
-  assert.deepEqual(socket.mount, { furniture_id: 'kitchen.cabinet_run_north_east', face: 'west', along: 0.05, face_offset: -0.02, surface_gap: 0.003 });
-  assert.equal(socket.height, 0.50);
-  assert.equal(socket.wall, undefined);
+  assert.deepEqual(socket.mount, undefined, '2026-12-14 业主裁定 PUB-08：插座从东北柜西侧板挂载挪到机身所在段');
+  assert.equal(socket.wall, 'w_kit_north');
+  assert.equal(socket.wall_side, 'south');
+  assert.equal(socket.along, 2.79);
+  assert.equal(socket.face_offset, -0.06);
+  assert.equal(socket.height, 0.55);
   assert.equal(socket.anchor, undefined);
 });
 
@@ -174,9 +177,9 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   assert.match(reason, /双卫同时开水流明显变小/);
 
   const heaterSocket = rawElectrical.find((candidate) => candidate.id === 'sock_balcony_waterheater')!;
-  assert.equal(heaterSocket.wall, 'w_kit_west');
+  assert.equal(heaterSocket.wall, 'w_balc_west');
   assert.equal(heaterSocket.wall_side, 'east');
-  assert.equal(heaterSocket.along, 0.78);
+  assert.equal(heaterSocket.along, 0.20);
   assert.equal(heaterSocket.height, 1.55);
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;
@@ -189,15 +192,15 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 test('厨房全部墙插按批准坐标落位，回路成员与路由端点同源', () => {
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
-    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 2],
+    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
     ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
-    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 2 位 + 导台 2 位。
+    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
     ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
-    ['sock_kitchen_purifier', 'socket', 9.3005, -1.115, 0.50, 1],
+    ['sock_kitchen_purifier', 'socket', 10.1905, -1.1850, 0.55, 1], // 2026-12-14 业主裁定 PUB-08：挪到机身所在段墙锚候选（w_kit_north south along 2.79）
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);
@@ -216,7 +219,9 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const members = (id: string) => topology.circuits.find((circuit) => circuit.id === id)?.member_point_ids ?? [];
   assert.ok(members('ordinary_power_kitchen').includes('sock_kitchen_appliance_cabinet'));
   assert.ok(members('ordinary_power_kitchen').includes('sock_gbath_robot'));
-  assert.ok(!members('ordinary_power_service').includes('sock_gbath_robot'));
+  // 2026-12-14 业主裁定 ARCH-11：两卫共用 ordinary_power_service 拆为 ordinary_power_mbath / ordinary_power_gbath，规则不变，两条新回路都要断言
+  assert.ok(!members('ordinary_power_mbath').includes('sock_gbath_robot'));
+  assert.ok(!members('ordinary_power_gbath').includes('sock_gbath_robot'));
   assert.deepEqual(members('ordinary_power_island'), ['sock_kitchen_island_floor']);
   assert.deepEqual(members('dedicated_kitchen_oven'), ['sock_kitchen_oven']);
 

@@ -137,8 +137,8 @@ describe('relationship waiver migration (2026-10-09)', () => {
   // 删除该 contained 条目、原位替换为 dressing_cabinet_top_overhang（stacked，同 pair，柜+台面一体构造，
   // Ø70 圆柱承托），仍锁 18 条。这是同一组关系的一对一替换（写法同 kitchen countertop_run 台面外伸），
   // 不是新增放行：条数不变、pair 不变、owner/expires 不变，只换 id/kind/reason 以匹配新构造。
+  // 2026-12-14 洗烘并排：删除 laundry_stack（叠放→并排，面贴面不算重叠），18→17。
   const CURRENT_WAIVER_RELATIONSHIPS = [
-    { id: 'laundry_stack', type: 'stacked', pair: ['balcony.washer', 'balcony.dryer'] },
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
@@ -158,7 +158,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
   ];
 
-  it('keeps the 18 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 17 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');

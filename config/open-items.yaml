@@ -366,11 +366,11 @@ items:
     carrier: config/materials.yaml `wardrobe_240_01`（price 与 notes 口径矛盾）；schedule/procurement.md §16 一期家具
     legacy_ref: 'docs/decisions/README.md 待决策事项 #11（S3 已退场）'
   - id: OI-94
-    subject: 零散待补候选（室内门/洗烘叠放/管线机茶吧机/美缝踢脚颜色/工期计划）
+    subject: 零散待补候选（室内门/洗烘 SKU/管线机茶吧机/美缝踢脚颜色/工期计划）
     owner: 业主
     trigger: 对应采购/深化节点前
-    current_state: '① 室内门选型（黑窄边方向）未选型未核价；② 洗烘叠放摆位（生活阳台，叠放高约 1.70m 与现 h=1.2 插座冲突见 #33）；③ 管线机/茶吧机要不要；④ 美缝/踢脚线颜色——暖白家族内对色站一起办（踢脚线材质方向已定 DEC-2026-10-28-R01，仅颜色待对）；⑤ 工期计划（底座无时间维度）'
-    needs: '`{室内门选型, 叠放支架, 管线机/茶吧机, 对色, 工期}`'
+    current_state: '① 室内门选型（黑窄边方向）未选型未核价；② 洗烘 SKU（含机身高度/深度与开门方向）未定——并排位与 h 由基准 0.60×0.60×0.85 预留，SKU 冻结后复核（见 electrical.yaml 两点位 blocker）；③ 管线机/茶吧机要不要；④ 美缝/踢脚线颜色——暖白家族内对色站一起办（踢脚线材质方向已定 DEC-2026-10-28-R01，仅颜色待对）；⑤ 工期计划（底座无时间维度）'
+    needs: '`{室内门选型, 洗烘 SKU, 管线机/茶吧机, 对色, 工期}`'
     reversal: owner=业主；触发=对应采购/深化节点前
     carrier: schedule/procurement.md §06 室内门与厨房门 / §07 必需家电 / §15 踢脚线、收边
     legacy_ref: 'docs/decisions/README.md 待决策事项 #12（S3 已退场）'
@@ -493,7 +493,8 @@ items:
     current_state: >-
       厨房东南角黑块南侧有一白框 x10.76–11.46、z3.95–4.26（0.70×0.31m），功能/高度未识别，
       2026-12-06 邻户图退役：该白框出自邻户图、坐标是旧模型系的，不再作定位依据；自家图在厨房东南角
-      画有烟道井（约 409×370，见 plumbing.yaml duct_kitchen_exhaust 注记），是否同一物现场核。
+      画有烟道井（图纸读数约 409×370；2026-12-15 业主实测裸砌块 410×460，见 plumbing.yaml
+      duct_kitchen_exhaust 注记），是否同一物现场核。
       本条未立墙体构件。若定性为承重 → 须补墙体建模并重审该处 MEP 穿点；定性后决定是否补非墙
       overlay 元素。
     needs: '`{白框功能识别, 高度, 是否承重}`'
@@ -750,7 +751,7 @@ items:
     carrier: config/house.yaml `mb.dressing_cabinet` / `mb.dressing_table`；shared/render/FixtureFactory.ts `master_dressing_cabinet_600` / `master_dressing_table`
     object_ids: [mb.dressing_cabinet, mb.dressing_table]
   - id: OI-105
-    subject: 主卧梳妆台镜前灯供电方式（LED 圆镜是否插电）
+    subject: 主卧梳妆台镜前灯插电款选型（线长与带开关）
     owner: 业主
     trigger: 产品 SKU 确定/下单前
     current_state: >-
@@ -760,10 +761,40 @@ items:
       是否插电、是否自带蓄电池/接线端子未定，SKU 未定；原「若插电走线至南床头双联」保留为历史并作废
       （2026-12-14 业主裁定：镜前灯不占插电孔（自带电源/充电式），南床头双联 2 孔留给吹风机和手机）。
       2026-12-14 业主裁定：本项降为「SKU 与供电方式确认」，不再要求走线至双联。
-    needs: '`{LED 圆镜/镜前灯 SKU 与供电方式（蓄电/自备电源/硬接线）确认；仅在最后选硬接线时才回到线径与走线}`'
+      2026-12-15 业主裁定 AES-Z3-03：镜前灯做插电款，使用南床头双联 sock_master_bed_r_head
+      （along 3.057，z=8.287/8.373，h=0.75）；电线沿墙引到圆镜，须带开关；该双联同时供
+      吹风机与手机。推翻 2026-12-14「不占插电孔、走充电或无线」方向；实算最近模块 z=8.373
+      到镜底中心沿墙净距 0.557m+0.08m=0.637m（到镜心直线 0.635m）。
+    needs: '`{LED 圆镜/镜前灯 SKU、插头位置、线长≥1.0m（净距0.637m+余量）、带开关}`'
     reversal: >-
-      owner=业主；触发=产品 SKU 确定/下单前；若必须插电且不愿走明线，可恢复一颗专用插座（位置需避开
+      owner=业主；触发=产品 SKU 确定/下单前。若所选定 SKU 线长不足或与梳妆台/插座冲突，改选
+      线长更长款或经明线槽延长，不新增墙插；若业主改回充电/无线再恢复 2026-12-14 口径。
+      历史（2026-12-14 口径，已作废）：若必须插电且不愿走明线，可恢复一颗专用插座（位置需避开
       圆镜投影，不得落在 z[8.705,9.155]/y[0.83,1.28]），同步 config/electrical.yaml 与其回路/走线。
-      触发=SKU 确认为市电供电（硬接线或插电）时才进入本反转分支。
-    carrier: config/house.yaml `mb.dressing_table`；config/electrical.yaml `sock_master_bed_r_head`
+    carrier: config/house.yaml `mb.dressing_table`；config/electrical.yaml `sock_master_bed_r_head`；schedule/procurement.md §12
     object_ids: [mb.dressing_table]
+  # ── 2026-12-14 业主裁定 PUB-05 / SYS-12 带出的两条现场核实项 ──
+  - id: OI-106
+    subject: 可视门铃/门口监控预留核实（业主称开发商门内有预留，仓内无记录）
+    owner: [业主, 量房]
+    trigger: 交房量房/开箱核验门口预留（水电交底前）
+    current_state: >-
+      2026-12-14 业主裁定 PUB-05：不作新增点位，量房开箱核实后登记；仓内现无预留记录。
+      本期不补五孔/穿门管。
+    needs: '`{开发商门内弱电/电源预留位置, 可用性, 是否需要穿门管}`'
+    reversal: >-
+      owner=业主+量房；触发=交房量房/开箱核验门口预留。若开箱确认无预留且业主仍要可视门铃，
+      另议（本期不加点）；若开发商已留可用位则按现场登记入交底，仍不加点。
+    carrier: config/electrical.yaml 玄关 `sock_foyer_sensor_night` 注记 / 交底清单
+  - id: OI-107
+    subject: 两卫局部等电位联结（LEB）端子箱位置与待联结金属构件清单
+    owner: [业主, 电工]
+    trigger: 水电交底前（防水层施工/贴砖前）；端子箱位置与贴砖完成面、柜门开启区避让确认
+    current_state: >-
+      GB 55038-2025 7.4.7 要求两卫设 LEB；仓内 plumbing schema 已有 `leb` 枚举但无 LEB 点位
+      （位置未知前不得造点位）；金额/工程量见 schedule/phase-1/control.yaml COST-040-11。
+    needs: '`{两卫 LEB 端子箱位置（避开柜门开启区与贴砖完成面）, 待联结金属构件清单, 导通测试记录}`'
+    reversal: >-
+      owner=业主+电工；触发=水电交底/贴砖前。定位置后按交底完成并拍照；若现场结构/柜体冲突，
+      由业主+电工改端子箱位置后再施工；贴砖后不得补埋。
+    carrier: config/acceptance.yaml `check_elec_leb` / `check_elec_leb_bonding_list`；schedule/phase-1/control.yaml `COST-040-11`；docs/mep-construction-guidance.md LEB 行

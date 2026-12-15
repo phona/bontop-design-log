@@ -62,6 +62,8 @@
  *   连续 run 的 parts 逐段带厚度，只在整体两端封头；无宿主墙的抽象夹具沿用 120mm 符号带。
  * - 重力管流向箭头：只对排水/冷凝水里 method 以 gravity_ 开头的路线画，方向 = 解算器点序
  *   from → to；泵排 / 未明示的不画——不猜。
+ * - 点位文字（2026-12-15，PRIV-08）：编号 + 房间现行名（house.rooms，缺 room 查不到时退 room id）
+ *   + 类型 + H/孔数/安装面/挂载/回路/限制后缀；房间名前缀不移动圈心与坐标（toDxf 仍唯一换算）。
  */
 
 import { type CeilingZone, type ElectricalPoint, type FurnishingsYaml, type PlumbingPoint, type RoomLayout, type SceneElement } from '../types.js';
@@ -374,6 +376,9 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
   // 房间相对摆位（2026-11-16 DDD 模型约束）：房间包络随解算上下文传入；不传时 `room`
   // 条目诊断失败（不回落绝对坐标），逐件导出随即 fail-closed。
   const rooms = house.rooms === undefined ? undefined : new Map(house.rooms.map((room) => [room.id, room]));
+  // 点位标注房间名（2026-12-15，PRIV-08）：取现行房名（house.rooms），缺 room 或查不到时退 room id，不猜房名。
+  const roomNameById = new Map((house.rooms ?? []).map((room) => [room.id, room.name]));
+  const pointRoomLabel = (room: string | undefined): string => (room ? roomNameById.get(room) ?? room : '');
   const placementIndexes = buildPlacementIndexes({
     geometry: { walls: house.anchorWalls ?? [...wallsById.values()] },
     furnishings: house.furnishings,
@@ -413,7 +418,7 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
     warnings.push('electrical: 无输入，E-* 图层为空（电气点位未导出——数据不可得时禁止用页面缓存当施工点位）');
     notes.push('ELECTRICAL NOT EXPORTED: electrical data unavailable at export time');
   } else {
-    emitElectrical(writer, house.electrical, pointWalls, pointMountHosts, warnings, errors, label, restrict, pointCircuits, pointSiblings, textLayout);
+    emitElectrical(writer, house.electrical, pointWalls, pointMountHosts, warnings, errors, label, restrict, pointCircuits, pointSiblings, textLayout, pointRoomLabel);
   }
   if (plumbing === undefined) {
     warnings.push('plumbing: 无输入，P-POINTS 图层为空（水路点位未导出）');
@@ -435,9 +440,10 @@ export function buildProjectDxf(input: ProjectDxfInput): ProjectDxfResult {
       writer.addCircle(DXF_LAYERS.P_POINTS[0], x, y, POINT_RADIUS_MM);
       const heightText = resolvedHeight !== undefined ? ` H${resolvedHeight}` : '';
       const sideText = point.wallSide ? ` ${point.wallSide}` : '';
+      const roomText = pointRoomLabel(point.room);
       const plumbingText = label(notForConstruction
-        ? `${point.id} ${point.type}${heightText}${sideText} ${restrict.abstract}`
-        : `${point.id} ${point.type}${heightText}${sideText}`, point.id);
+        ? `${point.id}${roomText ? ` ${roomText}` : ''} ${point.type}${heightText}${sideText} ${restrict.abstract}`
+        : `${point.id}${roomText ? ` ${roomText}` : ''} ${point.type}${heightText}${sideText}`, point.id);
       textLayout.placeLabel(writer, DXF_LAYERS.P_POINTS[0], plumbingText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
       if (notForConstruction) {
         warnings.push(`plumbing ${point.id}: 抽象服务点/待核（H${resolvedHeight ?? '?'} 非施工标高，禁止直接开槽，待 SKU 冻结与量房）`);
@@ -1122,7 +1128,7 @@ function emitFurniture(
         writer.addRectSolid(DXF_LAYERS.FURN[0], Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
       }
       const [cx, cy] = toDxf(placement.x, placement.z);
-      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 580×455' : item.type === 'flue_shaft' ? '烟道井·图纸读数 ±0.03m' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
+      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
       writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(furnitureLabel, furnitureLabel));
     }
   }
@@ -1191,6 +1197,8 @@ function emitElectrical(
   pointCircuits: ReadonlyMap<string, string> | undefined,
   siblings: ReadonlyMap<string, PointPlacementInput>,
   textLayout: TextLayout,
+  /** 房间现行名（2026-12-15 PRIV-08）：点位文字前缀，缺 room 时退 room id。 */
+  roomLabel: (room: string | undefined) => string,
 ): void {
   for (const point of points) {
     // 已知不可用/待核点位（codex 三审 blocking）：sock_balcony_washer 这类 blocked 点
@@ -1216,8 +1224,10 @@ function emitElectrical(
     // 柜面安装件（codex 十一审 major；S2 起宿主由 mount 定位声明解析，标注格式不变）：
     // 宿主柜体与安装面必须随图，否则无法判断固定在哪件柜、哪一面。
     const mountText = point.mountAnchor ? ` M=${point.mountAnchor.furnitureId}/${point.mountAnchor.face}` : '';
+    // 房间名（2026-12-15 PRIV-08）：编号与类型之间带所属房间现行名，只改文字不改圈心坐标。
+    const roomText = roomLabel(point.room);
     // 文字走 TextLayout 错开（圈心不动——圈心就是放线位置）；同墙同 along 的多个点位圈重合时只错文字。
-    const pointText = label(`${point.id} ${point.type}${mountElev !== undefined ? ` H${mountElev}` : ''}${countText}${sideText}${mountText}${pointCircuits?.get(point.id) ? ` ${pointCircuits.get(point.id)}` : ''}${suffix}`, point.id);
+    const pointText = label(`${point.id}${roomText ? ` ${roomText}` : ''} ${point.type}${mountElev !== undefined ? ` H${mountElev}` : ''}${countText}${sideText}${mountText}${pointCircuits?.get(point.id) ? ` ${pointCircuits.get(point.id)}` : ''}${suffix}`, point.id);
     textLayout.placeLabel(writer, layer[0], pointText, x + POINT_RADIUS_MM, y + POINT_RADIUS_MM, TEXT_HEIGHT_MM, x, y, POINT_LABEL_OPTIONS);
     if (notUsable) {
       warnings.push(`electrical ${point.id}: serviceability ${point.serviceability_status}（H${mountElev ?? '?'} 落点不可用，不得按普通点施工）`);

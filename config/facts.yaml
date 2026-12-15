@@ -566,6 +566,8 @@ facts:
     # 2026-12-07 算量对账：餐边柜三盏拆为三条端点路线，176→178。
     # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，新增供电路线
     # strong-light-bedrooms-study-guest-bed-n，175→176。
+    # 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线
+    # strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -627,16 +629,19 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
-    # 2026-12-14 合并客厅半去客厅化/玄关改造：删西墙高位插座 sock_living_tv_high 及其供电路由
-    # strong-power-living-tv-high，该路由唯一占用的穿墙孔随之退出（声明数不变、孔位 76→75）；
-    # 新增的 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch /
-    # strong-light-entry-sensor 四条支线均不穿墙。派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 75 个不同孔位**"
+    # 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：strong-power-child-curtain
+    # 新增 w_nw_south@5.56,4.0525 过门头声明 1 条（无 at 可派生）、独立成孔 1 孔，声明 140→141、孔位 73→74。
+    # 2026-12-15 热水器迁生活阳台西墙：删 w_kit_west 6 条声明、新增 w_kit_balc_door 2 条，
+    # 声明 144→140；孔位 75→74（w_kit_west@-0.965/-0.985 两孔退出，w_kit_balc_door 两孔新增，w_balc_south@7.200 键浮点舍入）。
+    # 2026-12-14 洗烘并排：干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同穿 w_balc_west@(5.8005,1.30)
+    # （标高 1.20 / 2.70），按「墙+x+z」键并为一孔，孔位 74→73；实际钻孔仍是不同标高的两处，声明数仍 140。
+    # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
+    value: "@docs/mep-construction-guidance.md:合计 **141 条声明、落在 74 个不同孔位**"
     unit: 条
-    as_of: 2026-12-14
+    as_of: 2026-12-15
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*144 条声明、落在 75 个不同孔位\*\*'
+        extract: '合计 \*\*141 条声明、落在 74 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -644,8 +649,8 @@ facts:
     kind: derived
     value: "@config/mep-hvac-coordination.yaml:alteration_penetrations.length"
     unit: 孔
-    as_of: 2026-12-05
-    note: '热水器专属实体拆改孔：排烟 1、水管 3、燃气 1；共享路由不重复计孔。'
+    as_of: 2026-12-15
+    note: '2026-12-15 迁阳台西墙后：排烟 0（候选线出北平台上方，最终出口待厂家/物业，未登记孔）、水管 2（热水共段 φ40、回水 φ32，均 w_balc_south；洗衣机给水改阳台内短支、冷水自门洞地面过线，均不登记拆改孔）、燃气 0（自开敞北沿进入）。'
 
   - id: fact.hvac_contract_cny
     kind: narrative
@@ -1191,7 +1196,7 @@ facts:
         severity: error
         expect_matches: 1
 
-  # 家具条目数：89 件分布 11 个房间，是碰撞/净空门禁的输入规模。
+  # 家具条目数：111 件分布 11 个房间（2026-12-14 洗烘并排：balcony.washer_dryer_upper 退场，112→111），是碰撞/净空门禁的输入规模。
   - id: fact.furnishings_count
     kind: derived
     value: "@config/house.yaml:furnishings#count_all"
@@ -1621,7 +1626,7 @@ contracts:
   # ──────────────────────────────────────────────────────────────────────────
   # 现状：shared/types.ts 与 shared/project-render-facts-schema.ts 的 PlumbingPointType
   # 已补 `leb` 枚举值，但 config/plumbing.yaml 里**一个 leb 点位都没有**——端子箱位置
-  # 未知（pending #43），位置未知时不许造点位。
+  # 未知（承载对象 config/open-items.yaml OI-107，owner=业主+电工，trigger=水电交底前），位置未知时不许造点位。
   # 因此本契约登记为「已武装、0 命中」的前置契约：词汇一旦有人启用就开始强制
   # 「每个 leb 点位必须带坐标/高度 + note（note 里写联结金属构件清单与规范关系）」，
   # 而 0 命中这件事通过 pending 在报告 INFO 里露面，不会悄悄腐烂。
@@ -1630,14 +1635,14 @@ contracts:
   # `then: [x, z, ...]` 与「沿墙点位只声明 wall+along」存在**潜在**冲突——端子箱落点
   # 若在卫浴墙面上， leb 点位会走 along 定位而不带 x/z，届时本契约会误报。属 facts 层
   # 手术（改 then 为 along 或显式允许绝对例外），须单独论证、单独门禁，不混在定位迁移里
-  # 静默改。跟踪原量房台账 #43（已退场）（该行「待测量项」已同步登记）。
+  # 静默改。跟踪 config/open-items.yaml OI-107（owner 业主+电工，trigger 水电交底前；贴砖前完成并拍照）。
   - id: c.leb_point_requires_bond_schedule
     kind: requires_when
     path: config/plumbing.yaml
     when: { field: type, equals: leb }
     then: [x, z, height, note]
     min_matches: 0
-    pending: "LEB 局部等电位端子箱：GB 55038-2025 7.4.7 要求设局部等电位联结的场所（本项目主卫/客卫）应做 LEB；端子箱位置、需联结金属构件清单（花洒/龙头/毛巾架/排水口/采暖管）与联结截面均未知，位置未知前不得在 config/plumbing.yaml 造点位。枚举值已在 shared/types.ts 与 shared/project-render-facts-schema.ts 补齐；待位置与构件清单回来后落点，本契约立即强制 note 写明联结清单与规范关系。跟踪原量房台账 #43（已退场）"
+    pending: "LEB 局部等电位端子箱：GB 55038-2025 7.4.7 要求设局部等电位联结的场所（本项目主卫/客卫）应做 LEB；端子箱位置、需联结金属构件清单（花洒/龙头/毛巾架/排水口/采暖管）与联结截面均未知，位置未知前不得在 config/plumbing.yaml 造点位。枚举值已在 shared/types.ts 与 shared/project-render-facts-schema.ts 补齐；待位置与构件清单回来后落点，本契约立即强制 note 写明联结清单与规范关系。承载对象 config/open-items.yaml OI-107（owner=业主+电工，trigger=水电交底前；交底写贴砖前完成并拍照）。"
 
   # ⑧ 给排水点位要么被 route 引用，要么显式登记 deferred。2026-10-04 A7。
   # ──────────────────────────────────────────────────────────────────────────
@@ -1826,6 +1831,13 @@ contracts:
     # strong-light-living-east-down-4-branch 各新增 1 处①类竖直下引至设备点位末点，双引擎实算 50→52
     # （verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），
     # 涉及路线 46→48、分区 16 不变。授权为本次合并后两条新支线本身；severity/tolerance/三方对账结构一字未动。
+    # 2026-12-14 室内点位与开关：CTRL-03 新增走廊西端感应夜灯插座供电路线 strong-power-corridor-west-sensor-night（conduit，from bend_corridor 沿走廊轴西行至 (4.4104,5.3900) 后竖直下引至 h=0.30），末段竖直下引在 ceiling_main_corridor footprint 内低于完成面 2.50，属已登记①类「竖直下引至设备点位的末点」同类残留；双引擎实算 52→53（涉及路线 48→49、分区 16→17，新涉及 ceiling_main_corridor），同步 docs/mep-construction-guidance.md §0 prose。
+    # 2026-12-15 业主裁定删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线 strong-light-living-east-down-4-branch
+    # （该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；东柜柜顶照明改由第 3 盏可调角灯头承担）：支线末端下引的
+    # 1 处①类「竖直下引至设备点位的末点」hit 随路线删除，双引擎实算 53→52（verify:facts registered_conflicts 与
+    # verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），涉及路线 49→48、分区 17 不变。
+    # severity/tolerance/三方对账结构一字未动；同步 docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、
+    # review-manifest.json 与 tests/server/mep-hvac-lint.test.ts 夹具钉值。
     registered_conflicts: 52
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；

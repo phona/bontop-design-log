@@ -19,8 +19,11 @@ const items = Object.values(house.furnishings).flat();
 const overlays = parseOverlayFiles();
 const cabinet = items.find((item) => item.id === 'kitchen.west_low_cabinet');
 const pocketDoor = overlays.elements.find((item) => item.id === 'kitchen_dining_sliding_door');
+const southBaffleElement = overlays.elements.find((item) => item.id === 'kitchen_pocket_door_south_baffle');
 assert.ok(cabinet, '西墙矮柜必须存在');
 assert.ok(pocketDoor, '厨房口袋门必须存在');
+assert.ok(southBaffleElement, '厨房口袋门南挡板必须存在');
+const southBaffle = southBaffleElement as SceneElement;
 
 const wallSegments = wallSegmentsFromElements(layout.walls);
 const { placements, diagnostics } = resolveFurniturePlacements(
@@ -47,14 +50,20 @@ function runtimeBox(id: string): THREE.Box3 {
   return new THREE.Box3().setFromObject(runtimeModel(id));
 }
 
-test('口袋门外侧仅留南挡板：无口袋柜/隔板/固定挡板对象，南板由渲染器随门扇派生', () => {
-  // 2026-12-11 round 15 item 3：2026-12-03“外侧完全开放”冻结决定部分推翻——
-  // 南挡板恢复（开态“中间有空洞”的修复），东/北回板仍不做；
-  // 南板不是 config 对象（无 id、无 PKG 归属），故以下“无对象”断言仍成立，
-  // 南板本身的存在由下条测试在口袋门组内断言。
+test('口袋门外侧仅留南挡板（独立 wall_run 声明对象）：无口袋柜/隔板/旧固定挡板对象', () => {
+  // 2026-12-15 业主裁定：南挡板进施工图与造价，声明为 openings.yaml 的独立 wall_run 对象
+  // kitchen_pocket_door_south_baffle（厚 18mm、高 2.5m、木饰面 #b79e7c）；旧 id 仍不存在。
   assert.ok(!overlays.elements.some((item) => item.id === 'pocket_cabinet_kitchen' || item.id === 'pocket_screen_kitchen' || item.id === 'pocket_door_concealment_kitchen'));
   assert.ok(!items.some((item) => item.id === 'kitchen.pocket_door_appliance_cabinet'));
   assert.deepEqual(FURNITURE_DIMS.pocket_door_appliance_cabinet, { width: 0.60, depth: 0.35 });
+  assert.equal(southBaffleElement.type, 'wall_run');
+  if (southBaffleElement.type !== 'wall_run') assert.fail('南挡板必须是 wall_run');
+  assert.deepEqual(southBaffleElement.points, [{ x: 7.4805, z: 1.6 }, { x: 8.11675, z: 1.6 }]);
+  assert.equal(southBaffleElement.height, 2.5);
+  assert.equal(southBaffleElement.thickness, 0.018);
+  assert.equal(southBaffleElement.line_datum, 'centerline');
+  assert.equal(southBaffleElement.color, '#b79e7c');
+  assert.equal(southBaffleElement.roughness, 0.6);
 });
 
 test('多扇口袋门顶轨藏入吊顶，不渲染洞口上框与黑色轨道', () => {
@@ -120,7 +129,7 @@ test('口袋门开态栈体直接外露且不与电器柜相交', () => {
   const result = buildScene({
     rooms: layout.rooms,
     walls: layout.walls,
-    elements: [pocketDoor as SceneElement],
+    elements: [pocketDoor as SceneElement, southBaffle],
     furnishings: { kitchen: [cabinet as FurnishingItem] },
   });
   const pocket = result.index.pocketDoorGroups.get('kitchen_dining_sliding_door');
@@ -134,10 +143,11 @@ test('口袋门开态栈体直接外露且不与电器柜相交', () => {
   assert.ok(Math.abs(stack.min.z - 1.3775) < 1e-6);
   assert.ok(Math.abs(stack.max.z - 1.5675) < 1e-6);
   assert.equal(stack.intersectsBox(runtimeBox('kitchen.west_low_cabinet')), false);
-  // 2026-12-11 round 15 item 3：南挡板随口袋门建模（18mm 木饰面 #b79e7c、高 2.5m，
-  // 沿位与叠收区同宽、法向在叠收区南面 +23.5mm 间隙）；开/关态都在，不挡门扇。
-  const baffle = pocket.children.find((child) => child.name.includes(':baffle-south'));
-  assert.ok(baffle, '南挡板必须随口袋门建模');
+  // 2026-12-15：南挡板为独立 wall_run 对象（18mm 木饰面 #b79e7c、roughness 0.6、高 2.5m，
+  // 沿位与叠收区同宽、法向在叠收区南面 +23.5mm 间隙）；开/关态都在，不挡门扇；口袋门组不再派生挡板。
+  assert.ok(!pocket.children.some((child) => child.name.includes(':baffle-south')));
+  const baffle = result.index.wallMeshes.find((mesh) => mesh.userData.objectId === 'kitchen_pocket_door_south_baffle:0');
+  assert.ok(baffle, '南挡板必须作为 wall_run 网格渲染');
   const baffleBox = new THREE.Box3().setFromObject(baffle);
   assert.ok(Math.abs(baffleBox.min.x - 7.4805) < 1e-6);
   assert.ok(Math.abs(baffleBox.max.x - 8.11675) < 1e-6);
@@ -146,6 +156,9 @@ test('口袋门开态栈体直接外露且不与电器柜相交', () => {
   assert.ok(Math.abs(baffleBox.min.z - 1.591) < 1e-6);
   assert.ok(Math.abs(baffleBox.max.z - 1.609) < 1e-6);
   assert.equal(baffleBox.intersectsBox(runtimeBox('kitchen.west_low_cabinet')), false);
+  const material = baffle.material as THREE.MeshStandardMaterial;
+  assert.equal(material.color.getHexString(), 'b79e7c');
+  assert.equal(material.roughness, 0.6);
   assert.ok(!result.index.wallMeshes.some((mesh) => String(mesh.userData.objectId).includes('pocket_door_concealment_kitchen')));
 });
 
@@ -161,17 +174,64 @@ test('电器柜与冰箱和北墙台面保持原净距', () => {
   assert.ok(Math.abs(box.min.z - countertopBox.max.z - 1.265) < 1e-6, '柜北缘距北墙台面南缘 1.265m');
 });
 
-test('3D 与 DXF 输出西墙电器柜和完全开放的口袋门，不输出挡板', () => {
+test('3D 与 DXF 输出西墙电器柜、口袋门与南挡板', () => {
+  const result = buildScene({
+    rooms: layout.rooms,
+    walls: layout.walls,
+    elements: [pocketDoor as SceneElement, southBaffle],
+    furnishings: { kitchen: [cabinet as FurnishingItem] },
+  });
+  const groups = result.index.furnitureMeshes.filter((group) => group.userData.objectId === 'kitchen.west_low_cabinet');
+  assert.equal(groups.length, 1);
+  assert.ok(result.index.pocketDoorGroups.has('kitchen_dining_sliding_door'));
+  assert.ok(result.index.wallMeshes.some((mesh) => mesh.userData.objectId === 'kitchen_pocket_door_south_baffle:0'));
+
+  const dxf = buildProjectDxf({
+    house: {
+      furnishings: { kitchen: [cabinet as FurnishingItem] },
+      sceneElements: [pocketDoor as SceneElement, southBaffle],
+      anchorWalls: layout.walls,
+    },
+  });
+  assert.deepEqual(dxf.errors, []);
+  assert.ok(dxf.dxf.includes(DXF_LAYERS.FURN[0]));
+  assert.ok(dxf.dxf.includes('kitchen_cabinet_run'));
+  assert.ok(dxf.dxf.includes('kitchen_dining_sliding_door'));
+  assert.ok(dxf.dxf.includes('kitchen_pocket_door_south_baffle H2.50'));
+  assert.equal(dxf.stats[DXF_LAYERS.WALL[0]], 5);
+  assert.ok(!dxf.dxf.includes('pocket_door_concealment_kitchen'));
+});
+
+test('COST-150-13 归属西墙矮柜，PKG-090 含南挡板且不含旧挡板', () => {
+  const control = load<{ work_packages: Array<{ id: string; targets: string[]; budget?: { components?: Array<{ id: string; targets?: string[]; planned_cny?: number | null }> } }> }>('schedule/phase-1/control.yaml');
+  const pkg150 = control.work_packages.find((item) => item.id === 'PKG-150');
+  const pkg090 = control.work_packages.find((item) => item.id === 'PKG-090');
+  const pkg020 = control.work_packages.find((item) => item.id === 'PKG-020');
+  assert.ok(pkg150 && pkg090 && pkg020);
+  assert.ok(pkg150.targets.includes('kitchen.west_low_cabinet'));
+  assert.ok(!pkg150.targets.includes('pocket_door_concealment_kitchen'));
+  assert.ok(!pkg090.targets.includes('pocket_door_concealment_kitchen'));
+  assert.ok(pkg090.targets.includes('kitchen_pocket_door_south_baffle'));
+  assert.equal(pkg090.targets.length, 14);
+  assert.ok(!pkg020.targets.includes('kitchen_pocket_door_south_baffle'));
+  assert.equal(pkg020.targets.length, 62);
+  const component = pkg150.budget?.components?.find((item) => item.id === 'COST-150-13');
+  assert.ok(component);
+  assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
+  assert.equal(component.planned_cny, null);
+});
+
+test('缺南挡板 wall_run 声明时不渲染（缺对象即无此板，不抛错）', () => {
   const result = buildScene({
     rooms: layout.rooms,
     walls: layout.walls,
     elements: [pocketDoor as SceneElement],
     furnishings: { kitchen: [cabinet as FurnishingItem] },
   });
-  const groups = result.index.furnitureMeshes.filter((group) => group.userData.objectId === 'kitchen.west_low_cabinet');
-  assert.equal(groups.length, 1);
-  assert.ok(result.index.pocketDoorGroups.has('kitchen_dining_sliding_door'));
-
+  const pocket = result.index.pocketDoorGroups.get('kitchen_dining_sliding_door');
+  assert.ok(pocket);
+  assert.ok(!pocket.children.some((child) => child.name.includes(':baffle-south')));
+  assert.ok(!result.index.wallMeshes.some((mesh) => String(mesh.userData.objectId).startsWith('kitchen_pocket_door_south_baffle')));
   const dxf = buildProjectDxf({
     house: {
       furnishings: { kitchen: [cabinet as FurnishingItem] },
@@ -180,24 +240,7 @@ test('3D 与 DXF 输出西墙电器柜和完全开放的口袋门，不输出挡
     },
   });
   assert.deepEqual(dxf.errors, []);
-  assert.ok(dxf.dxf.includes(DXF_LAYERS.FURN[0]));
-  assert.ok(dxf.dxf.includes('kitchen_cabinet_run'));
-  assert.ok(dxf.dxf.includes('kitchen_dining_sliding_door'));
-  assert.ok(!dxf.dxf.includes('pocket_door_concealment_kitchen'));
-});
-
-test('COST-150-13 归属西墙矮柜，PKG-090 不含固定挡板', () => {
-  const control = load<{ work_packages: Array<{ id: string; targets: string[]; budget?: { components?: Array<{ id: string; targets?: string[]; planned_cny?: number | null }> } }> }>('schedule/phase-1/control.yaml');
-  const pkg150 = control.work_packages.find((item) => item.id === 'PKG-150');
-  const pkg090 = control.work_packages.find((item) => item.id === 'PKG-090');
-  assert.ok(pkg150 && pkg090);
-  assert.ok(pkg150.targets.includes('kitchen.west_low_cabinet'));
-  assert.ok(!pkg150.targets.includes('pocket_door_concealment_kitchen'));
-  assert.ok(!pkg090.targets.includes('pocket_door_concealment_kitchen'));
-  const component = pkg150.budget?.components?.find((item) => item.id === 'COST-150-13');
-  assert.ok(component);
-  assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
-  assert.equal(component.planned_cny, null);
+  assert.ok(!dxf.dxf.includes('kitchen_pocket_door_south_baffle'));
 });
 
 test('北平台浅柜已彻底退役，w_vrv_east 恢复实体并承接厨房贴砖/阳台涂漆', () => {

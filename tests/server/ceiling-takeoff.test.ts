@@ -58,8 +58,8 @@ test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () 
   assert.throws(() => parseCeilingZones(JSON.stringify([{ ...base, trade: 'gypsum_bord' }])), /trade/);
 });
 
-test('只量实心分区：23 个计量、6 台 ac_indoor 排除', () => {
-  assert.equal(takeoff.zones.length, 23); // 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
+test('只量实心分区：24 个计量、6 台 ac_indoor 排除', () => {
+  assert.equal(takeoff.zones.length, 24); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，23→24；上一态 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
   assert.deepEqual(takeoff.excludedIds.sort(), ['ac_child', 'ac_dining', 'ac_living', 'ac_master', 'ac_parent', 'ac_study']);
   // 场景里建不出几何的分区，算量里也不能有（图数同源）
   assert.deepEqual(takeoff.invalidZoneIds, []);
@@ -170,18 +170,18 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.equal(byClass.aluminum_buckle.zones, 3);
   assert.ok(Math.abs(byClass.aluminum_buckle.netAreaM2 - 13.138649000000001) < 0.01); // 2026-12-12 两卫通铺：主卫扣板 area 让开两处飘窗投影 + 30mm 同色铝收边（[0.1205,-0.27,2.7755,2.6025]→[1.2505,0.86,2.7755,2.6025]，仓内 buildBaySillGeometry 解算），主卫净 7.6265→2.6573㎡，全屋铝扣板 18.1078→13.1386㎡（机器实算）
   assert.equal(byClass.aluminum_buckle.panelCount, 168); // 2026-12-12：主卫板块 90→36，全屋 222→168
-  // 窗帘盒：5 个分区全部计入，另单列延长米（行业主口径是元/米）
-  assert.equal(byClass.curtain_box.zones, 5);
-  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 3.4281909999999973) < 0.01); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.24,9.40]），净面积 3.3083→3.4282（机器实算）
-  assert.ok(Math.abs(byClass.curtain_box.linearM - 17.962600000000002) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）
+  // 窗帘盒：6 个分区全部计入，另单列延长米（行业主口径是元/米）
+  assert.equal(byClass.curtain_box.zones, 6); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，5→6
+  assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 5.2469) < 0.01); // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：四条薄盒玻璃侧边不动、房间侧各加宽 0.09m（西盒 x[0.3804,0.6304] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.15,9.40]、书房盒 z[9.13,9.38]、客房盒 z[8.386,8.636]；客厅盒 0.25 不动），净面积 3.4282→4.4907；同日业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north（3.025×0.25，净 0.75625㎡），4.4907→5.2469（机器实算）
+  assert.ok(Math.abs(byClass.curtain_box.linearM - 20.987600000000004) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）；2026-12-15 加宽 25cm 只加深不加长，延长米不变；同日儿童房新盒长边 3.025m（=轨端点 x[2.7755,5.8005]），17.9626→20.9876（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 54.51542129132356) < 0.01) // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，总净 59.4846→54.5154（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 111.44184145712667) < 0.05); // 2026-12-12：总展开 118.1377→111.4418（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 56.33413029132357) < 0.01) // 2026-12-15 窗帘盒统一 25cm：总净 54.5154→55.5779；同日儿童房新盒净 0.75625㎡，55.5779→56.3341（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 113.98755045712664) < 0.05); // 2026-12-15 窗帘盒统一 25cm：总展开 111.4418→112.5763；同日儿童房新盒展开 1.41125㎡，112.5763→113.9876（机器实算）
 });
 
-test('窗帘盒逐个点名：5 个都在，且都是显式声明的 trade', () => {
-  const ids = ['curtain_box_living', 'curtain_box_master_bay_west', 'curtain_box_master_bay_south', 'curtain_box_parent_south', 'curtain_box_study_south'];
+test('窗帘盒逐个点名：6 个都在，且都是显式声明的 trade', () => {
+  const ids = ['curtain_box_living', 'curtain_box_master_bay_west', 'curtain_box_master_bay_south', 'curtain_box_parent_south', 'curtain_box_child_north', 'curtain_box_study_south'];
   for (const id of ids) {
     const zone = byId.get(id);
     assert.ok(zone, `${id} 必须进算量`);
@@ -223,11 +223,13 @@ test('bottom 生效：薄窗帘盒两直段按声明盒底算完成面与展开�
   assert.ok(Math.abs(west.bottomY - 2.049) < 1e-9, `west bottomY=${west.bottomY}`);
   assert.ok(Math.abs(south.bottomY - 2.049) < 1e-9, `south bottomY=${south.bottomY}`);
   // 2026-12-11 帘改贴玻璃：两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、
-  // 南盒 x[0.8954,4.1104] z[9.24,9.40]），落盘口径 net 1.0992㎡ / exp 2.5372㎡（机器实算）。
+  // 南盒 x[0.8954,4.1104] z[9.24,9.40]，落盘口径 net 1.0992㎡ / exp 2.5372㎡）。
+  // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：两盒各向房间侧加宽 0.09m
+  // （西盒 x[0.3804,0.6304]、南盒 z[9.15,9.40]），落盘口径 net 1.7175㎡ / exp 3.1915㎡（机器实算）。
   const net = west.netAreaM2 + south.netAreaM2;
   const exp = west.expandedAreaM2 + south.expandedAreaM2;
-  assert.ok(Math.abs(net - 1.0992) < 1e-4, `net=${net}`);
-  assert.ok(Math.abs(exp - 2.5372) < 1e-4, `expanded=${exp}`);
+  assert.ok(Math.abs(net - 1.7175) < 1e-4, `net=${net}`);
+  assert.ok(Math.abs(exp - 3.1915) < 1e-4, `expanded=${exp}`);
 });
 
 test('bottom 不声明时完全不变：完成面仍为房间板高 − 厚度', () => {
@@ -275,12 +277,12 @@ test('trade 不靠 id 推断：改名/删声明都不会把窗帘盒算成石膏
   const box = result.zones.find((zone) => zone.id === 'box_a')!;
   assert.equal(box.trade, 'gypsum_board');
   assert.equal(box.tradeDeclared, false);
-  assert.equal(result.byClass.curtain_box.zones, 4);
+  assert.equal(result.byClass.curtain_box.zones, 5); // 2026-12-15 儿童房新盒后夹具 curtain_box 计 5（zones 夹具含 child_north），改名夹具同源 +1
   // 声明了非法 trade 时进 unclassifiedZoneIds，不猜
   const typo = zones.map((zone) => zone.id === 'curtain_box_living' ? { ...zone, trade: 'curtainbox' as any } : zone);
   const typoResult = computeCeilingTakeoff(typo, rooms);
   assert.deepEqual(typoResult.unclassifiedZoneIds, ['curtain_box_living']);
-  assert.equal(typoResult.byClass.curtain_box.zones, 4);
+  assert.equal(typoResult.byClass.curtain_box.zones, 5); // 同上：curtain_box 夹具 4→5
 });
 
 test('渲染侧会拒绝的几何，算量同样拒绝', () => {

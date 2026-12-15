@@ -213,6 +213,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.dryer',
       'balcony.washer',
+      'balcony.water_heater',
       'bnw.bed_150',
       'bnw.chair',
       'bnw.desk',
@@ -235,7 +236,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.hood_chimney_cover',
       'kitchen.range_hood',
       'kitchen.sink',
-      'kitchen.water_heater',
       'kitchen.west_low_cabinet',
       'ld.footstool',
       'ld.fridge',
@@ -299,7 +299,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.ok(tall, '通顶电视柜仍须在对象账本中')
 
     const washer = ledgerOf('balcony.washer');
-    assert.ok(washer.references.some((ref) => ref.channel === 'anti_penetration_pair'));
+    // 2026-12-14 洗烘并排：laundry_stack 豁免退场，washer 不再有 anti_penetration_pair 通道；
+    // 仍须经 MODEL-PKG-150 / COST 包链接留在对象账本里。
+    assert.ok(washer.references.some((ref) => ref.channel === 'model_package_link'));
     const inventory = renderInventoryReport(report);
     assert.match(inventory, /legacy `furniture:\*` 引用：\*\*0\*\* 条/);
     assert.match(inventory, /悬挂引用（对象匹配不到）：\*\*0\*\* 条/);

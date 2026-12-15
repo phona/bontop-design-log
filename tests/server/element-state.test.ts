@@ -364,7 +364,7 @@ describe('element census snapshot', () => {
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 30, `受门禁管辖的 pending/undeclared 构件数：2026-12-14 网络汇聚点进导台柜，sock_weakbox 由 pending 改 inferred、离开本门禁，31→30：${gate.checked}`); // 2026-12-11 sock_master_projector（pending 地插）退役，32→31；2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
+    assert.equal(gate.checked, 31, `受门禁管辖的 pending/undeclared 构件数：2026-12-14 室内点位与开关，sock_kitchen_purifier 按 PUB-08 改 status pending（待东北柜隔仓深化图），30→31：${gate.checked}`); // 2026-12-14 网络汇聚点进导台柜，sock_weakbox 由 pending 改 inferred、离开本门禁，31→30；2026-12-11 sock_master_projector（pending 地插）退役，32→31；2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));
@@ -536,7 +536,7 @@ describe('note 与 blocker 不许并存两份（S2-A 评审 blocking 1 的防线
     // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨，两处薄窗帘盒补对象级 blocker，89→91
     // 2026-12-14 网络汇聚点进导台柜：sock_weakbox 的 #72 位置未决解除、status 由 pending 改 inferred 并删 blocker，89→88；
     // sock_gateway 仍带 blocker（kind 换 pending_vendor_drawing），计数不变
-    assert.equal(withBlocker.length, 90, `带 blocker 的构件数：${withBlocker.length}（2026-12-14 合并客厅半去客厅化/玄关改造：light_living_east_down_4 的 site_measurement blocker 与玄关感应器 sensor_entry_foyer 新增 blocker 各 +1，88→90；2026-12-14 网络汇聚点进导台柜 sock_weakbox 删 #72 blocker 并离开 pending，89→88；2026-12-11 全屋不装地插 sock_master_projector 退役 −1，91→90；2026-12-12 合并 landing 梳妆台组后低斗柜/南床头柜对象并退场，90→89）`);
+    assert.equal(withBlocker.length, 89, `带 blocker 的构件数：${withBlocker.length}（2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north 带 site_measurement blocker，88→89；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：该灯带 site_measurement blocker，随点位删除 −1，89→88；2026-12-14 室内点位与开关：CTRL-18 删除带 blocker 的 light_child_desk_soffit（inferred + site_measurement blocker），90→89；sock_kitchen_purifier 原即带 blocker、只是 state 由 inferred→pending，计数不变；2026-12-14 合并客厅半去客厅化/玄关改造：light_living_east_down_4 的 site_measurement blocker 与玄关感应器 sensor_entry_foyer 新增 blocker 各 +1，88→90；2026-12-14 网络汇聚点进导台柜 sock_weakbox 删 #72 blocker 并离开 pending，89→88；2026-12-11 全屋不装地插 sock_master_projector 退役 −1，91→90；2026-12-12 合并 landing 梳妆台组后低斗柜/南床头柜对象并退场，90→89）`);
   });
 
   it('never repeats a blocker field verbatim inside the note', () => {

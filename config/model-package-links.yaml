@@ -58,7 +58,7 @@ links:
     scope:
       - {source: model_geometry, select: {collections: [walls, openings]}}
       # 2026-12-10 软装/西墙不做回填：living_west_step_fill（客厅西墙 100mm 台阶找平层）已删，overlay 选择器同步去掉；原口径见 openings.yaml 头注与 git 历史。
-      - {source: mep_routes, select: {ids: [pen_kitchen_water_heater_flue, pen_kitchen_water_heater_hot, pen_kitchen_water_heater_balcony, pen_kitchen_water_heater_recirc, pen_kitchen_water_heater_gas]}}
+      - {source: mep_routes, select: {ids: [pen_kitchen_water_heater_hot, pen_kitchen_water_heater_recirc]}}
   - id: MODEL-PKG-030
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-030}
@@ -77,7 +77,7 @@ links:
       # h=0.90）已从本 MODEL-PKG-040 两处 electrical ids 清单移除——圆镜 Ø0.45 占 z[8.705,9.155] /
       # y[0.83,1.28]，台面上方 0.90 无不被镜遮挡落点；梳妆位改由南床头双联 sock_master_bed_r_head /
       # switch_master_bed_l（h=0.90）服务。home 侧预算/包关联仍覆盖南床头双联，无独立预算项退场。
-      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_east, net_living_east, net_living, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, ac_panel_living, ac_panel_dining, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, switch_master_bed_l, switch_master_door, switch_master_bay, sock_master_bed_r_head, ac_panel_master, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, ac_panel_parent, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, ac_panel_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, ac_panel_child, sock_child_ac, sock_kitchen_counter_east, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_island_floor, sock_kitchen_appliance_cabinet, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, switch_mbath_ambient, heater_panel_mbath, heater_panel_gbath, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, panel_strong_entry_left, panel_weak_entry_left, sock_weakbox, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_kitchen_disposer, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, light_balcony_dome, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, sock_gbath_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed, night_guest_bed_side, night_guest_head, night_living_north, night_living_mid, sock_guest_door, sock_corridor_sensor_night, sock_foyer_sensor_night]}}
+      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_east, net_living_east, net_living, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, ac_panel_living, ac_panel_dining, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, switch_master_bed_l, switch_master_door, switch_master_bay, sock_master_bed_r_head, ac_panel_master, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, ac_panel_parent, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, ac_panel_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, ac_panel_child, sock_child_ac, sock_kitchen_counter_east, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_island_floor, sock_kitchen_appliance_cabinet, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, switch_mbath_ambient, heater_panel_mbath, heater_panel_gbath, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, panel_strong_entry_left, panel_weak_entry_left, sock_weakbox, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_kitchen_disposer, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, light_balcony_dome, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, sock_gbath_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed, night_guest_bed_side, night_guest_head, night_living_north, night_living_mid, sock_guest_door, sock_corridor_sensor_night, sock_foyer_sensor_night, sock_corridor_west_sensor_night, sock_master_bath_exit_west, sock_master_entry_north]}}
       - {source: plumbing, select: {all: true}}
       - {source: electrical_topology, select: {all: true}}
       - {source: mep_routes, select: {layers: [strong_power, weak_power, water_supply, drainage]}}
@@ -168,9 +168,12 @@ links:
     mapping_status: partial
     scope:
       - {source: model_geometry, select: {collections: [openings]}}
-      # 2026-12-03：厨房口袋门外侧完全开放，不设固定挡板对象。
+      # 2026-12-03 曾选口袋门外侧完全开放、不设固定挡板对象；2026-12-11 南挡板恢复、2026-12-15 业主裁定进施工图与造价。
+      # 2026-12-15 南挡板 kitchen_pocket_door_south_baffle（openings.yaml wall_run，18mm 木饰面 #b79e7c）归 PKG-090 / COST-090-03（沿用 2026-12-03 同类木饰面挡板历史归属）。
       # 2026-12-04：主卫 mbath_single_pocket_door 按业主裁定退场改普通平开门（由 d_mbath 直接渲染），本链接移除该 id；厨房口袋门保留。
       - {source: overlay, select: {ids: [kitchen_dining_sliding_door]}}
+      # 2026-12-15 新增：口袋门南挡板独立 wall_run 对象（原 2026-12-03 旧挡板 pocket_door_concealment_kitchen 仍不在册）。
+      - {source: overlay, select: {ids: [kitchen_pocket_door_south_baffle]}}
       # 2026-12-03：check_tile_door_seam_closed 的正文按客卫东墙洗漱带
       # （guest_bath_open_vanity_floor）复核地面接缝收口——被验地面分区施工归属在 PKG-060，
       # 复核记录挂在 PKG-090。分区边界移动后本包摘要必须 stale，故按稳定 id 直选纳入。
@@ -247,8 +250,9 @@ links:
     # downlight 4 + night_light 3）。2026-12-09 业主裁定 night_guest_door / night_corridor 改普通插座，移出灯具 scope；以后新增灯具不再自动进 scope，须显式加 id。
     # 2026-11-28 用户裁定夜灯改插座：night_living_mid 改普通插座、移出灯具 scope。
     # 2026-12-07 全屋筒灯评审：灯具清单随点位增删同步。
-    # 2026-12-11：新增儿童房书桌明装射灯 light_child_desk_soffit（北飘窗底板、h=2.156、3000K），显式加入灯具 scope（新增灯具不自动进 scope）。
-    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_living_east_down_4, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, light_mbath_door_corridor, night_guest_bed_side, night_guest_head, night_living_north, light_child_desk_soffit]}}]
+    # 2026-12-11：新增儿童房书桌明装射灯 light_child_desk_soffit（北飘窗底板、h=2.156、3000K），显式加入灯具 scope（新增灯具不自动进 scope）。2026-12-14 业主裁定 CTRL-18：删除该射灯（书桌用台灯），从 scope 移除。
+    # 2026-12-15 业主裁定：删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；东柜柜顶照明改由第 3 盏可调角灯头承担），从 scope 移除。
+    scope: [{source: electrical, select: {ids: [light_balcony_dome, light_dining_pendant, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3, light_master_dome, light_parent_dome, light_child_dome, light_study_dome, light_corridor_1, light_corridor_2, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_entry_foyer, light_kitchen_soffit_1, light_kitchen_soffit_2, light_kitchen_soffit_3, light_kitchen_panel_1, light_kitchen_panel_2, light_mbath_bay_north, light_mbath_bay_corner, light_mbath_door_corridor, night_guest_bed_side, night_guest_head, night_living_north]}}]
   - id: MODEL-PKG-125
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-125}
@@ -269,7 +273,7 @@ links:
       # night_living_mid（在回路内，真漏），77 = 76 + 1；sock_booster_pump_reserve
       # 不进 selector：增压泵预留插座，pending 未安装、未进 topology 回路、不占箱位，
       # 激活前不采购面板，待泵安装时再加。COST-125-01 同批按实算重核，见 control.yaml。
-      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_east, net_living_east, net_living, night_living_mid, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, switch_master_bed_l, switch_master_door, switch_master_bay, sock_master_bed_r_head, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, sock_child_ac, sock_kitchen_counter_east, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, switch_mbath_ambient, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, sock_weakbox, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_kitchen_island_floor, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, sock_gbath_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed, switch_guest_bed_n, sensor_entry_foyer]}}
+      - {source: electrical, select: {ids: [sock_living_tv, sock_living_tv_east, net_living_east, net_living, night_living_mid, sock_living_water, sock_fridge_living, sock_waterbar, sock_living_curtain, sock_living_ac, sock_dining_ac, switch_living_entrance, switch_living_corridor, sock_master_bed_l, switch_master_bed_north, switch_master_bed_l, switch_master_door, switch_master_bay, sock_master_bed_r_head, sock_master_ac, net_master_ap, sock_parent_bed_r, switch_parent_door, sock_parent_desk, net_parent, sock_study_desk, net_study, sock_study_extra, switch_study, sock_child_bed, switch_child_bed, sock_child_desk, net_child, switch_child, sock_child_ac, sock_kitchen_counter_east, sock_kitchen_hood, sock_kitchen_purifier, sock_kitchen_gas, sock_kitchen_oven, switch_kitchen, sock_mbath_vanity, switch_mbath_ambient, sock_mbath_toilet, sock_mbath_batheheater, sock_gbath_vanity, sock_gbath_vanity_2, sock_gbath_batheheater, sock_balcony_washer, sock_balcony_dryer, sock_balcony_waterheater, sock_vrf_outdoor_a2, sock_weakbox, switch_corridor, switch_dining, sock_kitchen_dishwasher, sock_kitchen_island_floor, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_study_ac, sock_parent_ac, sock_gbath_toilet, sock_gateway, net_gateway, net_ap_corridor, sock_living_tv_led, sock_gbath_robot, sock_guest_bed_l, sock_guest_bed_r, switch_guest_bed, switch_guest_bed_n, sensor_entry_foyer, sock_corridor_west_sensor_night, sock_master_bath_exit_west, sock_master_entry_north]}}
       - {source: electrical_topology, select: {all: true}}
   - id: MODEL-PKG-130
     phase_id: phase_1_basic_occupancy
@@ -339,7 +343,8 @@ links:
       # 用 id 清单（当前 5 个 curtain_box_*）表达会把以后新增的窗帘盒静默漏在范围外；
       # 已收窄在 ceiling source 上，不跨源。
       - {source: ceiling, select: {trade: [curtain_box]}}
-      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain]}}
+      # 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位，sock_child_curtain 进 PKG-145（照四处既有口径）
+      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_child_curtain]}}
   - id: MODEL-PKG-150
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-150}
@@ -356,8 +361,8 @@ links:
       # 全仓仅此一条 type: robot_dock_gbath 记录，核实无误删；type 选择器随「删类型不同步本文件」
       # 失效模式（见 MODEL-PKG-120 注释）一并退场。
       # 2026-11-10（issue #191）：原 types:[fridge, washer, gas_stove, range_hood,
-      # water_heater, dishwasher] 解析成这 6 个家电对象 id，逐一登记。
-      - {source: furnishings, select: {ids: [ld.fridge, kitchen.dishwasher, kitchen.gas_stove, kitchen.range_hood, kitchen.water_heater, balcony.washer]}}
+      # water_heater, dishwasher] 解析成这 6 个家电对象 id，逐一登记；2026-12-15 kitchen.water_heater 改名 balcony.water_heater。
+      - {source: furnishings, select: {ids: [ld.fridge, kitchen.dishwasher, kitchen.gas_stove, kitchen.range_hood, balcony.water_heater, balcony.washer]}}
       # 2026-11-10（issue #191 Codex blocking 第 12 轮）：SCH-160-01「必需家电逐台安装和
       # 接口试运行」验的安装与维护空间由厨房柜体与桥接台面决定（洗碗机留口、灶具开孔、
       # 冰箱位深）。这些柜体施工归属在 PKG-110；kitchen.dishwasher 用绝对坐标、
@@ -418,7 +423,7 @@ links:
     scope:
       # S6：types:[curtain] → ids（9 个 curtain 对象，与 PKG-145 同源同口径）；2026-12-09 主卧两轨并一条整轨，去掉 curtain_master_south，现存 6 个。
       - {source: overlay, select: {ids: [curtain_living_south, curtain_master_west, curtain_parent_south, curtain_study_south, curtain_nw_north, curtain_mbath_corner]}}
-      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain]}}
+      - {source: electrical, select: {ids: [sock_living_curtain, sock_master_curtain, sock_parent_curtain, sock_study_curtain, sock_child_curtain]}}
   - id: MODEL-P2-080
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-080}

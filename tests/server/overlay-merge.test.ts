@@ -256,6 +256,59 @@ elements:
 `)
     );
   });
+  it('parses wall_run color/roughness optional fields and passes them through', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: baffle
+    type: wall_run
+    points: [{x: 7.4805, z: 1.6}, {x: 8.11675, z: 1.6}]
+    height: 2.5
+    thickness: 0.018
+    line_datum: centerline
+    color: '#b79e7c'
+    roughness: 0.6
+`);
+    const el = cfg.elements[0];
+    assert.equal(el.type, 'wall_run');
+    if (el.type === 'wall_run') {
+      assert.equal(el.color, '#b79e7c');
+      assert.equal(el.roughness, 0.6);
+    }
+  });
+
+  it('leaves wall_run color/roughness undefined when omitted', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: plain
+    type: wall_run
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.4
+    thickness: 0.12
+    line_datum: centerline
+`);
+    const el = cfg.elements[0];
+    assert.equal(el.type, 'wall_run');
+    if (el.type === 'wall_run') {
+      assert.equal(el.color, undefined);
+      assert.equal(el.roughness, undefined);
+    }
+  });
+
+  it('rejects wall_run with out-of-range roughness', () => {
+    assert.throws(() => parseOverlay(`
+version: 1
+elements:
+  - id: bad_rough
+    type: wall_run
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.4
+    thickness: 0.12
+    line_datum: centerline
+    roughness: 1.5
+`));
+  });
 });
 
 describe('mergeSceneElements', () => {
@@ -406,11 +459,16 @@ elements:
     const west = byId.get('west_curtain');
     assert.ok(west?.type === 'curtain_run');
     assert.deepEqual(west.parts?.map((part) => part.thickness), [0.238, 0.360, 0.360, 0.360, 0.380, 0.380]);
-    for (const [id, thickness] of [['north_recess_curtain', 0.240], ['living_south_curtain', 0.240]] as const) {
-      const element = byId.get(id);
-      assert.ok(element?.type === 'curtain_run', `${id} 必须解析为 curtain_run`);
-      assert.equal(element.thickness, thickness, `${id} 必须带宿主墙厚度`);
-    }
+    // north_recess_curtain 2026-12-15 起按墙拆 parts（west_curtain 同款 per-wall parts）：
+    // 本钉数的是「幕墙带厚度仍从宿主墙透传」——拆段后厚度住 part.thickness（每段 0.240 = 宿主墙 0.24），
+    // 元素级 thickness 与 west_curtain 同形（有 parts 时不再重复落元素级值），DXF/平面消费方
+    // 走 part.thickness ?? element.thickness 兜底链（shared/dxf/project-dxf.ts 幕墙段）。
+    const recess = byId.get('north_recess_curtain');
+    assert.ok(recess?.type === 'curtain_run', 'north_recess_curtain 必须解析为 curtain_run');
+    assert.deepEqual(recess.parts?.map((part) => part.thickness), [0.240, 0.240]);
+    const livingSouth = byId.get('living_south_curtain');
+    assert.ok(livingSouth?.type === 'curtain_run', 'living_south_curtain 必须解析为 curtain_run');
+    assert.equal(livingSouth.thickness, 0.240, 'living_south_curtain 必须带宿主墙厚度');
     assert.equal(byId.has('kitchen_north_curtain'), false, '厨房北墙不是通高幕墙');
     const kitchenWall = byId.get('w_kit_north');
     assert.ok(kitchenWall?.type === 'wall');

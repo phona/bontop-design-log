@@ -37,29 +37,34 @@ function assertBox(box: THREE.Box3, expected: number[]): void {
 }
 
 test('厨房包管/烟道井/装饰罩/烟机按关系解算，包络等于设计值', () => {
-  assertBox(worldBounds('kitchen.flue_box'), [10.2855, 10.8655, 0.89, 1.345, 0, 2.91]);
-  assertBox(worldBounds('kitchen.flue_shaft'), [10.4565, 10.8655, 0.975, 1.345, 0, 2.91]);
-  assertBox(worldBounds('kitchen.hood_chimney_cover'), [10.5855, 10.8655, 0.205, 0.525, 1.923, 2.5]);
-  assertBox(worldBounds('kitchen.range_hood'), [10.5125, 10.8655, -0.083, 0.813, 1.35, 1.923]);
+  // 2026-12-15 业主二次裁定（看图后）：包管不拉平门洞——西面砌 0.060+饰面 0.025（西脸 x=10.3705、宽 0.495）、
+  // 北面薄抹灰贴砖约 0.030 不砌砖（北脸 z=0.855、深 0.490）；井体实测 0.410×0.460 不变，AABB x[10.4555,10.8655] z[0.885,1.345]。
+  // 灶台柜二次让位（0.935→0.900、along 2.075）后烟机/罩/出风口随锚定关系北移 17.5mm。
+  assertBox(worldBounds('kitchen.flue_box'), [10.3705, 10.8655, 0.855, 1.345, 0, 2.91]);
+  assertBox(worldBounds('kitchen.flue_shaft'), [10.4555, 10.8655, 0.885, 1.345, 0, 2.91]);
+  assertBox(worldBounds('kitchen.hood_chimney_cover'), [10.5855, 10.8655, 0.1875, 0.5075, 1.923, 2.5]);
+  assertBox(worldBounds('kitchen.range_hood'), [10.5125, 10.8655, -0.1005, 0.7955, 1.35, 1.923]);
   const stove = resolved.placements.get('kitchen.gas_stove')!;
-  assert.ok(Math.abs(stove.x - 10.6255) < 1e-9 && Math.abs(stove.z - 0.365) < 1e-9, '灶台世界中心必须保持 (10.6255,0.365)');
+  assert.ok(Math.abs(stove.x - 10.6255) < 1e-9 && Math.abs(stove.z - 0.3475) < 1e-9, '灶台世界中心随宿主让位到 (10.6255,0.3475)');
   const cabinet = items.find((entry) => entry.id === 'kitchen.cabinet_run_east')!;
   const cabinetPlacement = resolved.placements.get('kitchen.cabinet_run_east')!;
-  assert.equal(cabinet.length, 0.935);
+  assert.equal(cabinet.length, 0.900);
   // 2026-12-06 并入 feat/reanchor-geometry 时更正：原 along 2.0675 / 柜长 0.955 让柜体北端 z=-0.095
   // 压进烤箱柜 2cm（两柜的家具对豁免只为容忍台面外沿，不报），并带走挂在本柜西脸北端的 sock_kitchen_oven。
   const ovenCabinet = resolved.placements.get('kitchen.cabinet_run_oven')!;
   const ovenItem = items.find((entry) => entry.id === 'kitchen.cabinet_run_oven')!;
   assert.ok(Math.abs(cabinetPlacement.z - cabinet.length! / 2 - (ovenCabinet.z + ovenItem.length! / 2)) < 1e-9,
     '灶台柜北端必须与烤箱柜南端相接（不叠压、不留缝）');
-  assert.ok(Math.abs(cabinetPlacement.z + cabinet.length! / 2 - 0.86) < 1e-9, '灶台柜柜体南端 z=0.860');
+  assert.ok(Math.abs(cabinetPlacement.z + cabinet.length! / 2 - 0.825) < 1e-9, '灶台柜柜体南端 2026-12-15 二次让位后 z=0.825');
   const cabinetBox = worldBounds('kitchen.cabinet_run_east');
   const flueBoxBounds = worldBounds('kitchen.flue_box');
-  assert.ok(Math.abs(cabinetBox.max.z - 0.88) < 1e-6, '台面外沿（柜长 +20mm）停在 z=0.880');
-  assert.ok(Math.abs(flueBoxBounds.min.z - cabinetBox.max.z - 0.01) < 1e-6, '台面外沿与包管北面留 10mm');
+  assert.ok(Math.abs(cabinetBox.max.z - 0.845) < 1e-6, '台面外沿（柜长 +20mm）停在 z=0.845');
+  assert.ok(Math.abs(flueBoxBounds.min.z - cabinetBox.max.z - 0.01) < 1e-6, '台面外沿与包管北脸（0.855）留 10mm——2026-12-15 业主裁定薄抹灰贴砖后关系恢复');
   const shaft = items.find((entry) => entry.id === 'kitchen.flue_shaft')!;
-  assert.equal(shaft.uncertainty_m, 0.03);
-  assert.match(shaft.blocker?.reverses_if ?? '', /现场实测进气口位置高度、井体外框与图纸读数不符 → 改包管包络并重算/);
+  assert.equal(shaft.uncertainty_m, undefined); // 2026-12-15 实测回填后删除（井体外框升 confirmed）
+  assert.equal(shaft.status, 'confirmed');
+  assert.match(shaft.blocker?.rationale ?? '', /2026-12-15 业主现场：东西 0\.410m、南北 0\.460m/);
+  assert.match(shaft.blocker?.reverses_if ?? '', /实测进气口位置\/中心高与设计接口不符 → 改 duct_kitchen_exhaust 挂载与烟管路线并重算/);
 });
 
 test('新关系定位缺字段/断引用/非正交墙直接诊断，不钳位不默认', () => {
@@ -75,9 +80,11 @@ test('新关系定位缺字段/断引用/非正交墙直接诊断，不钳位不
   assert.match(resolveFurniturePlacement(noSecond, wallSegments, hosts, { rooms }).diagnostic ?? '', /second_wall/);
   const parallel = { ...shaft, anchor: { source: 'wall_corner' as const, id: 'w_ent_west', wall_side: 'west' as const, second_wall: 'w_ent_west', second_wall_side: 'north' as const } };
   assert.match(resolveFurniturePlacement(parallel, wallSegments, hosts, { rooms }).diagnostic ?? '', /须轴对齐且正交/);
+  // 2026-12-15 业主二次裁定后 flue_box 锚点改 wall_corner（不再经 masonry_wrap 读门洞东边缘），
+  // 断引用夹具改为断掉 second_wall 宿主墙。
   const wrap = items.find((entry) => entry.id === 'kitchen.flue_box')!;
-  const noOpening = { ...wrap, anchor: { ...wrap.anchor!, opening_id: 'missing_opening' } };
-  assert.match(resolveFurniturePlacement(noOpening, wallSegments, hosts, { rooms }).diagnostic ?? '', /未在墙.*已解 openings/);
+  const noWallHost = { ...wrap, anchor: { ...wrap.anchor!, second_wall: 'w_missing_wall' } };
+  assert.match(resolveFurniturePlacement(noWallHost, wallSegments, hosts, { rooms }).diagnostic ?? '', /宿主墙缺失/);
 });
 
 test('烟管端点随家具挂载解算，路线为罩内竖升+向南三折点', () => {
@@ -92,18 +99,18 @@ test('烟管端点随家具挂载解算，路线为罩内竖升+向南三折点'
   const placement = resolvePointPlacementInWalls(flue, pointWalls, mountHosts, siblings);
   assert.ok(placement.placement);
   assert.ok(Math.abs(placement.placement.x - 10.7255) < 1e-9);
-  assert.ok(Math.abs(placement.placement.z - 0.89) < 1e-9);
+  assert.ok(Math.abs(placement.placement.z - 0.855) < 1e-9); // 2026-12-15 二次裁定薄抹灰贴砖后包管北脸 z=0.855
   assert.equal(flue.height, 2.62);
   assert.equal(flue.diameter, 0.19);
   assert.equal(flue.uncertainty_m, 0.03);
-  assert.match(flue.note ?? '', /图纸读数、未实测/);
+  assert.match(flue.note ?? '', /2026-12-15 业主现场实测井体裸砌块东西 0\.410m、南北 0\.460m/);
   assert.match(flue.note ?? '', /17\.28×15\.64 pt/);
   const mep = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
   const report = resolveMepRoutes(mep, { electrical: [], plumbing, ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [], pointWalls, mountHosts });
   const route = report.routes.find((entry) => entry.route.id === 'duct-hood-to-flue')!;
   assert.deepEqual(route.unresolved, []);
   assert.equal(route.points.length, 3);
-  const expected = [[10.7255, 0.365, 1.923], [10.7255, 0.365, 2.62], [10.7255, 0.89, 2.62]];
+  const expected = [[10.7255, 0.3475, 1.923], [10.7255, 0.3475, 2.62], [10.7255, 0.855, 2.62]];
   route.points.forEach((point, index) => {
     assert.ok(Math.abs(point.x - expected[index][0]) < 1e-9);
     assert.ok(Math.abs(point.z - expected[index][1]) < 1e-9);

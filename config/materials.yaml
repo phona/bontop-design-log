@@ -253,7 +253,7 @@ materials:
     pros: ["性价比高", "环保", "花色多"]
     cons: ["品牌质感差异大"]
     price_source: "快环建材市场 / 木门门店报价"
-    notes: "3 卧室 + 1 书房共 4 扇；含门套、五金不含锁；建议磁吸静音锁。2026-12-12 业主裁定门扇奶白：appearance 补 solid_color #f2ede2 哑光（与柜门/铝扣板奶白家族一致），推翻渲染默认棕色 0x8b4513（见 SceneBuilder defaultMaterials）" 
+    notes: "3 卧室 + 1 书房共 4 扇；含门套、五金不含锁；建议磁吸静音锁。2026-12-12 业主裁定门扇奶白：appearance 补 solid_color #f2ede2 哑光（与柜门/铝扣板奶白家族一致），推翻渲染默认棕色 0x8b4513（见 SceneBuilder defaultMaterials）；2026-12-14 业主裁定 CROSS-03：全屋深色五金与框料按 `schedule/procurement.md` §06 色卡收敛 1–2 色（哑光黑框料 + 拉丝古铜五金）对样，渲染占位不代表最终色号；2026-12-14 业主裁定 MAT-02：全屋一个奶白，踢脚线与两卫砖对齐本条 #f2ede2（实物样板并排比色）" 
     appearance: { type: "solid_color", color: "#f2ede2", finish: "soft" }
 
   - id: "bathroom_door_01"
@@ -277,7 +277,7 @@ materials:
     pros: ["防潮", "不变形", "极窄边框现代"]
     cons: ["价格中等"]
     price_source: "快环建材市场 / 铝合金门窗店报价"
-    notes: "2 个卫生间；主卫口袋门 SKU/轨道/套板待书面报价，客卫平开；旧 ¥1000 为通用候选价，不可直接比较。2026-12-12 业主裁定门扇奶白：appearance 补 solid_color #f2ede2 哑光（同室内门），推翻渲染默认棕色" 
+    notes: "2 个卫生间；主卫口袋门 SKU/轨道/套板待书面报价，客卫平开；旧 ¥1000 为通用候选价，不可直接比较。2026-12-12 业主裁定门扇奶白：appearance 补 solid_color #f2ede2 哑光（同室内门），推翻渲染默认棕色；2026-12-14 业主裁定 CROSS-03：全屋深色五金与框料按 `schedule/procurement.md` §06 色卡收敛 1–2 色（哑光黑框料 + 拉丝古铜五金）对样，渲染占位不代表最终色号；2026-12-14 业主裁定 MAT-02：全屋一个奶白，踢脚线与两卫砖对齐门扇奶白 #f2ede2（实物样板并排比色）" 
     appearance: { type: "solid_color", color: "#f2ede2", finish: "soft" }
 
   - id: "entry_door_01"
@@ -487,7 +487,7 @@ materials:
     pros: ["无边框大板时尚", "品牌可靠"]
     cons: []
     price_source: "正泰门店 / 京东报价"
-    notes: "智能预留只需开关留零线；厨房用带开关五孔，卫生间配防溅盒"
+    notes: "智能预留只需开关留零线；厨房用带开关五孔，卫生间配防溅盒；2026-12-14 业主裁定 CROSS-02：面板色值对齐门扇奶白 `#f2ede2`（见本文件室内门/门 appearance.color），交底前实物对色；面板高度按房间家具定，见 docs/panel-layout.md（生成器派生）；走廊感应夜灯插座选带感应夜灯的款式，固定夜灯与感应夜灯插座必须自带光控 + 人体/触摸感应（CTRL-12）"
 
 
   - id: "cooktop_surface_01"
@@ -535,7 +535,7 @@ materials:
     pros: ["磁吸静音锁", "全屋套装省心"]
     cons: []
     price_source: "快环建材市场五金区报价"
-    notes: "4 把锁、6-8 个地漏、10 个角阀、晾衣架、毛巾架等"
+    notes: "4 把锁、6-8 个地漏、10 个角阀、晾衣架、毛巾架等。2026-12-14 业主裁定 CROSS-03：全屋深色五金与框料按 `schedule/procurement.md` §06 色卡收敛 1–2 色（哑光黑框料 + 拉丝古铜五金）对样；渲染占位不代表最终色号"
 
   - id: "hvac_01"
     topic_id: "hvac"
@@ -966,8 +966,8 @@ materials:
     pros: ["两卫墙地同规格同色，视觉通铺", "仅一个跳色点交给软装，硬装克制"]
     cons: ["SKU/色号/防滑等级未定", "门店墙面 68 元/片为报价候选，地面同款价待核"]
     price_source: "墙面引用 wall_tile_kt_600x1200_01 的 KT 门店报价 68 元/片（2026-10-06，非成交价）；地面同款待门店书面核价，不可用墙面价直接当地面成交价"
-    notes: "2026-12-12 业主裁定：主卫+客卫地面与墙面通铺奶白 600×1200（同规格同色，appearance 与 wall_tile_kt_600x1200_01 对齐 #e5e2db 奶白柔光）。**推翻** DEC-042 湿区分化（主卫/阳台 400×400 防滑砖、客卫 200×200 小花砖点缀）——小花砖 floor_tile_deco_small 与防滑砖 floor_tile_antislip_400 在两卫不再使用（条目留历史追溯，阳台仍可用防滑砖）。两卫墙地统一到本条/ wall_tile_kt_600x1200_01。防滑等级、色号、柔光釉面到店看样四问终核，不把占位 appearance 当实物。"
-    appearance: { type: "ceramic_tile_v2", color: "#e5e2db", pattern: "straight", tile_mm: [600, 1200], roughness: 0.5 }
+    notes: "2026-12-12 业主裁定：主卫+客卫地面与墙面通铺奶白 600×1200（同规格同色，appearance 与 wall_tile_kt_600x1200_01 对齐）。2026-12-14 业主裁定 MAT-02：对齐门扇奶白 #f2ede2（渲染占位，实物样板并排比色）；原 #e5e2db 作废供追溯。**推翻** DEC-042 湿区分化（主卫/阳台 400×400 防滑砖、客卫 200×200 小花砖点缀）——小花砖 floor_tile_deco_small 与防滑砖 floor_tile_antislip_400 在两卫不再使用（条目留历史追溯，阳台仍可用防滑砖）。两卫墙地统一到本条/ wall_tile_kt_600x1200_01。防滑等级、色号、柔光釉面到店看样四问终核，不把占位 appearance 当实物。"
+    appearance: { type: "ceramic_tile_v2", color: "#f2ede2", pattern: "straight", tile_mm: [600, 1200], roughness: 0.5 }
 
   - id: "wall_tile_kt_600x1200_01"
     topic_id: "wall"
@@ -990,8 +990,8 @@ materials:
     pros: ["厨房及主/客卫墙面报价采用同规格、同单价"]
     cons: ["具体SKU与外观未提供", "门店片数与墙面净面积、损耗口径待复核", "加工、铺贴及辅材费用未提供"]
     price_source: "业主提供的KT门店报价（2026-10-06，非成交价；厨房10片、客卫24片、干区12片、主卫20片，均68元/片；分项见config/tile-comparison.yaml）"
-    notes: "仅作为厨房和卫生间墙面新方案比较选项。外观为中性几何占位，用于查看600×1200砖幅，不代表产品颜色、纹理或表面效果。干区所属房间未指定，不在本条目中推定。2026-12-12 业主裁定：两卫墙面沿用本条 600×1200 奶白；地面同步通铺同规格同色（bath_tile_cream_600x1200，appearance 与本条对齐 #e5e2db）。型号/色号/釉面到店四问终核。"
-    appearance: { type: "ceramic_tile_v2", color: "#e5e2db", pattern: "straight", tile_mm: [600, 1200] }
+    notes: "仅作为厨房和卫生间墙面新方案比较选项。外观为中性几何占位，用于查看600×1200砖幅，不代表产品颜色、纹理或表面效果。干区所属房间未指定，不在本条目中推定。2026-12-12 业主裁定：两卫墙面沿用本条 600×1200 奶白；地面同步通铺同规格同色（bath_tile_cream_600x1200）；2026-12-14 业主裁定 MAT-02：对齐门扇奶白 #f2ede2（渲染占位，实物样板并排比色）；原 #e5e2db 作废供追溯。型号/色号/釉面到店四问终核。"
+    appearance: { type: "ceramic_tile_v2", color: "#f2ede2", pattern: "straight", tile_mm: [600, 1200] }
 
   - id: "bed_180_01"
     topic_id: "bed"
@@ -1742,6 +1742,7 @@ materials:
     calc_mode: "fixed"
     status: "candidate"
     appearance: { type: "solid_color", color: "#dce8e8", finish: "glossy", profile: "shower_glass" }
+    notes: "2026-12-14 业主裁定 AES-Z5-01：客卫玻璃门/围护改超白玻璃（low-iron，采购/柜商深化），能减的竖框减到最少；不动墙与点位，不新增材料条目、不改价"
 
   - id: "mirror_01"
     category: "镜面"
@@ -1751,6 +1752,7 @@ materials:
     calc_mode: "fixed"
     status: "candidate"
     appearance: { type: "solid_color", color: "#bcd2d8", finish: "glossy", profile: "mirror" }
+    notes: "2026-12-14 业主裁定 AES-Z5-01：镜柜选反射感强的镜面（超白/高反射镜，采购/柜商深化）；不动墙与点位，不新增材料条目、不改价"
 
   - id: "rubber_floor_01"
     category: "地面保护"

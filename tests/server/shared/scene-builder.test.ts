@@ -858,6 +858,12 @@ test('shared SceneBuilder builds rooms, split walls, overlays, ceiling zones, an
   result.exportRoot.traverse((object) => { if (object.userData.type === 'ceiling_zone_solid') ceilingSolids.push(object); });
   assert.equal(ceilingSolids.length, 5);
   assert.equal(ceilingSolids[0].userData.roomId, 'room');
+  // 2026-12-15：wall_run 未声明 color/roughness 时保持默认漆色与 0.85（旧行为不变）。
+  const runMesh = result.index.wallMeshes.find((mesh) => mesh.userData.objectId === 'run:0');
+  assert.ok(runMesh);
+  const runMaterial = runMesh.material as THREE.MeshStandardMaterial;
+  assert.equal(runMaterial.color.getHexString(), 'f7f5ef');
+  assert.equal(runMaterial.roughness, 0.85);
 });
 
 test('demolish walls are not rendered in the 3D scene', () => {

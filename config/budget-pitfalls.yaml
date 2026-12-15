@@ -424,15 +424,7 @@ pitfalls:
     description: "全屋用水无粗滤"
     mitigation: "进水总阀后装、需预留排水"
 
-  - id: laundry_stack
-    type: construction
-    stage: installation
-    category: appliance_laundry
-    trigger: always
-    severity: high
-    title: "叠放未确认承重"
-    description: "机器倾倒"
-    mitigation: "买专用叠放支架，确认洗衣机承重 ≥ 120kg"
+  # 墓碑（2026-12-14 业主裁定，非静默删除）：laundry_stack「叠放未确认承重」退场——洗烘改并排，专用叠放支架与承重 ≥120kg 的确认项随叠放取消作废（原文由 git 历史追溯）。
 
   - id: laundry_outlet
     type: construction

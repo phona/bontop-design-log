@@ -12,11 +12,14 @@
  *  厨房桥段：countertop_bridge 沿墙 +0.20 → dishwasher 跟随；
  *  书房桌椅：study.desk 沿墙 +0.20 → study.chair 跟随；
  *  书房北柜：seasonal_wardrobe_wall 沿墙 +0.20 → 两西墙腿不跟随（独立墙锚）；
- *  阳台：balcony.washer 沿墙 +0.20 → balcony.dryer 跟随（叠放）；
+ *  阳台：balcony.washer 沿墙 −0.20 → balcony.dryer 不跟随（两件独立墙锚，2026-12-14 洗烘并排）；
  *  主卫洗手柜：mb.washbasin_cabinet 沿墙 +0.20 → mbath.towel_set 不跟随（独立墙锚）；
  *  主卧梳妆（2026-12-12 坐东朝西改墙锚）：mb.dressing_table 沿东墙 along +0.20 → mb.dressing_stool 跟随；
  *  西北卧搁板：bnw.shelf 沿墙 +0.20 → 无跟随；
  *  主卫毛巾：mbath.towel_set 沿墙 +0.20 → 无跟随。
+ *
+ * 2026-12-14 洗烘并排：balcony.dryer 由家具锚改为 w_balc_south 独立墙锚，
+ * wallItems +1 / anchorItems −1，Tier 1 清单总 21 件不变。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -187,7 +190,8 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'study', id: 'study.seasonal_wardrobe_wall', wall: 'w_st_north', wall_side: 'south' },
     { room: 'study', id: 'study.seasonal_wardrobe_step_north', wall: 'w_mb_east', wall_side: 'east' },
     { room: 'study', id: 'study.seasonal_wardrobe_step_south', wall: 'w_mb_east', wall_side: 'east' },
-    { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_west', wall_side: 'east' },
+    { room: 'balcony', id: 'balcony.washer', wall: 'w_balc_south', wall_side: 'north' },
+    { room: 'balcony', id: 'balcony.dryer', wall: 'w_balc_south', wall_side: 'north' },
     { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
     { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
     { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
@@ -209,7 +213,6 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_west' },
     { room: 'kitchen', id: 'kitchen.ro_purifier', host: 'kitchen.cabinet_run_north_east' },
     { room: 'study', id: 'study.chair', host: 'study.desk' },
-    { room: 'balcony', id: 'balcony.dryer', host: 'balcony.washer' },
     { room: 'master_bedroom', id: 'mb.dressing_stool', host: 'mb.dressing_table' },
   ];
   for (const a of anchorItems) {
@@ -290,11 +293,11 @@ test('Tier 1 书房北柜：北墙柜沿墙 +0.20m，两西墙腿不跟随（独
     { dx: MOVE, dz: 0 });
 });
 
-test('Tier 1 阳台：洗衣机沿墙 -0.20m，烘干机跟随（叠放）', () => {
+test('Tier 1 阳台：洗衣机沿墙 -0.20m，烘干机不跟随（两件独立墙锚，2026-12-14 洗烘并排）', () => {
   moveExperiment('balcony', 'balcony.washer', -MOVE,
-    [{ id: 'balcony.dryer', dx: 0, dz: -MOVE }],
-    ['kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_east'],
-    { dx: 0, dz: -MOVE });
+    [],
+    ['balcony.dryer', 'kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_east'],
+    { dx: -MOVE, dz: 0 });
 });
 
 test('Tier 1 主卫洗手柜：洗手柜沿墙 +0.20m（南移，w_mbath_east 沿墙向 +z），毛巾组不跟随（独立墙锚）', () => {
