@@ -228,15 +228,15 @@ describe('shower niche cross-object validation', () => {
   ]);
   const box: SceneElement = {
     id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
-    pipes: 1, width: 0.20, depth: 0.20, faces: 3, bottom: 0, top: 2.50, pipeDiameterMm: 110,
-    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
+    pipes: 2, width: 0.41, column_width: 0.865, depth: 0.20, faces: 2, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+    wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275, shower_mount: 'shower_gbath',
     niche: {
       wall: 'w_gbath_east', wall_side: 'west',
       along: {
-        north: { host: 'pipe_box_gbath_riser', edge: 'south', offset: 0 },
-        south: { host: 'shower_gbath', edge: 'cold_hot_midpoint', offset: -0.075 },
+        north: { host: 'shower_gbath', edge: 'rail_center', offset: 0.084 },
+        south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.078 },
       },
-      bottom: 1.40, height: 0.35, layers: 1,
+      bottom: 1.20, height: 0.60, layers: 2, shelf_thickness: 0.01,
     },
   };
   const door: SceneElement = {
@@ -246,30 +246,40 @@ describe('shower niche cross-object validation', () => {
     panels: 3, height: 2.10, leaf_bottom_gap: 0.005, open: true, stack_side: 'east', frame_side: 'south', frame_depth: 0.08, leaf_thickness: 0.008,
   };
   const plumbing: ShowerNichePlumbingPoint[] = [
-    { id: 'shower_gbath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west', along: 0.6425, interface: { valve_max_width: 0.39, valve_top_max: 1.12, rail_max_width: 0.06, handset_side: 'south', handset_reach_max: 0.105, rail_offset: 0 } },
+    { id: 'shower_gbath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west', along: 0.5565, interface: { valve_max_width: 0.144, valve_top_max: 1.063, rail_max_width: 0.088, handset_side: 'north', handset_reach_max: 0.105, rail_offset: 0, platform_width: 0.35, platform_height: 0.022, preview_geometry: { valve_body_depth: 0.093, valve_body_height: 0.078, rail_diameter: 0.022, handset_length: 0.13, handset_rest_height: 1.8625, mount_standoff: 0.20, rail_bracket_height: 0.022, platform_depth: 0.093, valve_bottom: 0.985, rail_bottom: 1.281, rail_top: 1.95 } } },
     { id: 'shower_gbath_cold_inlet', type: 'shower_inlet', along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', water_temp: 'cold' },
   ];
   const tileBands = [{
     id: 'walltile_gbath_east_shower', wall: 'w_gbath_east', room: 'guest_bath',
-    along: [0.3275, 1.1425] as [number, number], height: 2.5,
+    along: [0.9925, 1.1425] as [number, number], height: 2.5,
   }];
 
-  it('accepts the declared centred layout and fails closed when F4 context is missing', () => {
+  it('accepts the final column layout and fails closed when door/interface missing', () => {
     assert.deepEqual(validateShowerNicheRelations({ elements: [box, door], plumbing, walls, tileBands }), []);
-    assert.ok(validateShowerNicheRelations({ elements: [box], plumbing, walls, tileBands }).some((issue) => issue.code === 'shower_door_line_missing'));
+    assert.ok(validateShowerNicheRelations({ elements: [box], plumbing, walls, tileBands }).some((issue) => issue.code === 'shower_column_door_line_missing'));
     assert.ok(validateShowerNicheRelations({ elements: [box, door], plumbing: [{ ...plumbing[0], interface: undefined }, plumbing[1]], walls, tileBands }).some((issue) => issue.code === 'shower_interface_missing'));
   });
 
-  it('F5：砖带北端必须等于包管 along_start+width，L 变化不同步即报错', () => {
-    assert.deepEqual(validateShowerNicheRelations({ elements: [box, door], plumbing, walls, tileBands }), []);
-    const widerBox = { ...box, width: 0.25 } as SceneElement;
-    const stale = validateShowerNicheRelations({ elements: [widerBox, door], plumbing, walls, tileBands });
+  it('F5：砖带北端必须等于柱 along_start+column_width，漂移即报错', () => {
+    const stale = validateShowerNicheRelations({ elements: [box, door], plumbing, walls, tileBands: [{ ...tileBands[0], along: [0.5375, 1.1425] }] });
     assert.ok(stale.some((issue) => issue.code === 'shower_tile_band_pipe_box_misaligned'));
-    const aligned = validateShowerNicheRelations({
-      elements: [widerBox, door], plumbing, walls,
-      tileBands: [{ ...tileBands[0], along: [0.3775, 1.1425] }],
-    });
-    assert.deepEqual(aligned, []);
+    const noColumn = {
+      ...box,
+      width: 0.39,
+      column_width: undefined,
+      shower_mount: undefined,
+      niche: {
+        ...box.niche!,
+        along: {
+          north: { host: 'shower_gbath', edge: 'cold_hot_midpoint' as const, offset: -0.4315 },
+          south: { host: 'shower_gbath', edge: 'cold_hot_midpoint' as const, offset: -0.2315 },
+        },
+      },
+    } as SceneElement;
+    const fallbackStale = validateShowerNicheRelations({ elements: [noColumn, door], plumbing, walls, tileBands });
+    assert.ok(fallbackStale.some((issue) => issue.code === 'shower_tile_band_pipe_box_misaligned'), '无 column_width 时回落 width（0.5575），不能 NaN 恒过');
+    const fallbackAligned = validateShowerNicheRelations({ elements: [noColumn, door], plumbing, walls, tileBands: [{ ...tileBands[0], along: [0.5175, 1.1425] }] });
+    assert.deepEqual(fallbackAligned, []);
   });
 });
 

@@ -29,7 +29,9 @@ export const ShowerPreviewGeometrySchema = z.object({
   rail_diameter: finiteNumber.positive(),
   handset_length: finiteNumber.positive(),
   handset_rest_height: finiteNumber.nonnegative(),
-  spout_reach: finiteNumber.positive(),
+  mount_standoff: finiteNumber.nonnegative(),
+  rail_bracket_height: finiteNumber.positive(),
+  platform_depth: finiteNumber.positive(),
   valve_bottom: finiteNumber.nonnegative(),
   rail_bottom: finiteNumber.nonnegative(),
   rail_top: finiteNumber.positive(),
@@ -37,7 +39,7 @@ export const ShowerPreviewGeometrySchema = z.object({
   message: 'shower preview rail_top must be greater than rail_bottom',
 });
 
-/** 花洒接口只收机器断言数：开关宽/顶面、杆宽、手持停侧与伸出包络；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
+/** 花洒接口只收机器断言数：开关宽/顶面、杆区宽、手持停侧与伸出、置物台包络；任何杆位/开关中心偏移字段都在 strict schema 拒绝。 */
 export const ShowerInterfaceSchema = z.object({
   valve_max_width: finiteNumber.positive(),
   valve_top_max: finiteNumber.positive(),
@@ -45,8 +47,12 @@ export const ShowerInterfaceSchema = z.object({
   handset_side: WallSideSchema,
   handset_reach_max: finiteNumber.positive(),
   rail_offset: z.number().finite(),
+  platform_width: finiteNumber.positive().optional(),
+  platform_height: finiteNumber.positive().optional(),
   preview_geometry: ShowerPreviewGeometrySchema.optional(),
-}).strict();
+}).strict().refine((value) => (value.platform_width === undefined) === (value.platform_height === undefined), {
+  message: 'platform_width / platform_height 必须成对声明或同时省略',
+});
 
 /**
  * 构件工程状态词（issue #98 S2-A「状态上对象」）：三类构件**只有一个**状态字段 `status`。

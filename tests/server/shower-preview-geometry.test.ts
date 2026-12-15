@@ -24,23 +24,27 @@ const ROOM: ResolvedRoom = {
   height: 2.8, type: 'private', boundary_count: 4,
 };
 const PREVIEW = {
-  valve_body_depth: 0.06,
-  valve_body_height: 0.17,
-  rail_diameter: 0.025,
-  handset_length: 0.25,
-  handset_rest_height: 1.45,
-  spout_reach: 0.25,
-  valve_bottom: 0.95,
-  rail_bottom: 1.25,
-  rail_top: 2.20,
+  valve_body_depth: 0.093,
+  valve_body_height: 0.078,
+  rail_diameter: 0.022,
+  handset_length: 0.13,
+  handset_rest_height: 1.8625,
+  mount_standoff: 0.20,
+  rail_bracket_height: 0.022,
+  platform_depth: 0.093,
+  valve_bottom: 0.985,
+  rail_bottom: 1.281,
+  rail_top: 1.950,
 };
 const INTERFACE: ShowerInterface = {
-  valve_max_width: 0.38,
-  valve_top_max: 1.12,
-  rail_max_width: 0.06,
+  valve_max_width: 0.144,
+  valve_top_max: 1.063,
+  rail_max_width: 0.088,
   handset_side: 'north',
   handset_reach_max: 0.105,
-  rail_offset: -0.075,
+  rail_offset: 0,
+  platform_width: 0.35,
+  platform_height: 0.022,
   preview_geometry: PREVIEW,
 };
 
@@ -48,11 +52,11 @@ function plumbing(): PlumbingPoint[] {
   return [
     {
       id: 'shower_gbath', room: 'guest_bath', type: 'shower', wall: 'w_gbath_east', wallSide: 'west',
-      along: 0.6525, face_offset: -0.06, height: 1.0, water_temp: 'mixed', interface: INTERFACE,
+      along: 0.5565, face_offset: 0.14, height: 1.0, water_temp: 'mixed', interface: INTERFACE,
     },
     {
       id: 'shower_gbath_cold_inlet', room: 'guest_bath', type: 'shower_inlet',
-      along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', face_offset: -0.06,
+      along_host: { id: 'shower_gbath', offset: 0.15 }, wallSide: 'west', face_offset: 0.14,
       height: 1.0, water_temp: 'cold',
     },
     { id: 'faucet_gbath_vanity', room: 'guest_bath', type: 'faucet', wall: 'w_gbath_east', wallSide: 'west', along: 2.2825, height: 1.0 },
@@ -72,15 +76,15 @@ function elements(): SceneElement[] {
     },
     {
       id: 'pipe_box_gbath_riser', type: 'pipe_box', room: 'guest_bath', riser: 'drain_riser_guest_bath',
-      pipes: 2, width: 0.41, depth: 0.20, faces: 2, bottom: 0, top: 2.50, pipeDiameterMm: 110,
-      wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275,
+      pipes: 2, width: 0.41, column_width: 0.865, depth: 0.20, faces: 2, bottom: 0, top: 2.50, pipeDiameterMm: 110,
+      wall: 'w_gbath_east', wall_side: 'west', along_start: 0.1275, shower_mount: 'shower_gbath',
       niche: {
         wall: 'w_gbath_east', wall_side: 'west',
         along: {
-          north: { host: 'shower_gbath', edge: 'rail_center', offset: 0.07 },
+          north: { host: 'shower_gbath', edge: 'rail_center', offset: 0.084 },
           south: { host: 'multi_panel_sliding_door_gbath', edge: 'door_line', offset: -0.078 },
         },
-        bottom: 1.40, height: 0.60, layers: 2, shelf_thickness: 0.04,
+        bottom: 1.20, height: 0.60, layers: 2, shelf_thickness: 0.01,
       },
     },
   ];
@@ -108,47 +112,58 @@ test('preview_geometry 逐项必填：缺任一字段即被 schema 拒绝', () =
   type: shower
   wall: w_gbath_east
   wall_side: west
-  along: 0.6525
+  along: 0.5565
   height: 1.0
   interface:
-    valve_max_width: 0.38
-    valve_top_max: 1.12
-    rail_max_width: 0.06
+    valve_max_width: 0.144
+    valve_top_max: 1.063
+    rail_max_width: 0.088
     handset_side: north
     handset_reach_max: 0.105
-    rail_offset: -0.075
+    rail_offset: 0
+    platform_width: 0.35
+    platform_height: 0.022
     preview_geometry:
-      valve_body_depth: 0.06
-      valve_body_height: 0.17
-      rail_diameter: 0.025
-      handset_length: 0.25
-      handset_rest_height: 1.45
-      spout_reach: 0.25
-      valve_bottom: 0.95
-      rail_bottom: 1.25
-      rail_top: 2.20
+      valve_body_depth: 0.093
+      valve_body_height: 0.078
+      rail_diameter: 0.022
+      handset_length: 0.13
+      handset_rest_height: 1.8625
+      mount_standoff: 0.20
+      rail_bracket_height: 0.022
+      platform_depth: 0.093
+      valve_bottom: 0.985
+      rail_bottom: 1.281
+      rail_top: 1.950
 `);
   assert.deepEqual(parsed[0].interface?.preview_geometry, PREVIEW);
 });
 
-test('专用花洒尺寸全部来自声明；实际开关顶标高 1.17 必须 fail-closed', () => {
+test('专用花洒尺寸全部来自声明；安装面在柱面，实际开关顶超限 fail-closed', () => {
   const points = plumbing();
   const built = buildShowerPreview(points[0], points, POINT_WALLS);
-  close(built.geometry.wallFace.x, 7.293, 'wall face x');
-  close(built.geometry.valve.width, 0.38, 'valve width');
-  close(built.geometry.valve.height, 0.17, 'valve height');
-  close(built.geometry.valve.depth, 0.06, 'valve depth');
-  close(built.geometry.valve.top, 1.12, 'valve top');
-  close(built.geometry.rail.diameter, 0.025, 'rail diameter');
-  close(built.geometry.handset.length, 0.25, 'handset length');
-  close(built.geometry.handset.restHeight, 1.45, 'handset rest height');
-  close(built.geometry.spout.reach, 0.25, 'spout reach');
-  close(built.geometry.handset.centerAlongOffset, -0.18, 'handset north offset');
-  close((0.6525 - 0.105) - (0.1275 + 0.41), 0.010, 'handset-to-pipe-box clearance');
+  close(built.geometry.mountFace.x, 7.093, 'mount face x');
+  close(built.geometry.valve.width, 0.144, 'valve width');
+  close(built.geometry.valve.height, 0.078, 'valve height');
+  close(built.geometry.valve.depth, 0.093, 'valve depth');
+  close(built.geometry.valve.top, 1.063, 'valve top');
+  close(built.geometry.platform!.width, 0.35, 'platform width');
+  close(built.geometry.platform!.height, 0.022, 'platform height');
+  close(built.geometry.platform!.depth, 0.093, 'platform depth');
+  close(built.geometry.platform!.top, 1.085, 'platform top');
+  close(built.geometry.rail.diameter, 0.022, 'rail diameter');
+  close(built.geometry.rail.bracketHeight, 0.022, 'bracket height');
+  close(built.geometry.handset.length, 0.13, 'handset length');
+  close(built.geometry.handset.restHeight, 1.8625, 'handset rest height');
+  close(built.geometry.handset.centerAlongOffset, -0.105, 'handset north offset');
 
   const tooTall = structuredClone(points);
   tooTall[0].interface = { ...INTERFACE, preview_geometry: { ...PREVIEW, valve_bottom: 1.0 } };
-  assert.throws(() => buildShowerPreview(tooTall[0], tooTall, POINT_WALLS), /实际顶标高 1\.1700 超过 valve_top_max=1\.12/);
+  assert.throws(() => buildShowerPreview(tooTall[0], tooTall, POINT_WALLS), /实际顶标高 1\.0780 超过 valve_top_max=1\.063/);
+
+  const narrowPlatform = structuredClone(points);
+  narrowPlatform[0].interface = { ...INTERFACE, platform_width: 0.12 };
+  assert.throws(() => buildShowerPreview(narrowPlatform[0], narrowPlatform, POINT_WALLS), /置物台宽 0\.12 < 开关宽 0\.144/);
 });
 
 test('宿主墙移动与 preview_geometry 改动直接传到花洒网格', () => {
@@ -163,7 +178,7 @@ test('宿主墙移动与 preview_geometry 改动直接传到花洒网格', () =>
   }
   const moved = buildShowerPreview(points[0], points, movedWalls);
   close(moved.group.position.x - baseline.group.position.x, 0.20, 'host wall delta');
-  close(moved.geometry.wallFace.x - baseline.geometry.wallFace.x, 0.20, 'solved wall face delta');
+  close(moved.geometry.mountFace.x - baseline.geometry.mountFace.x, 0.20, 'solved mount face delta');
 
   const resizedPoints = structuredClone(points);
   resizedPoints[0].interface = {
@@ -171,32 +186,38 @@ test('宿主墙移动与 preview_geometry 改动直接传到花洒网格', () =>
     preview_geometry: {
       ...PREVIEW,
       valve_body_depth: 0.08,
-      valve_body_height: 0.16,
-      rail_diameter: 0.03,
-      handset_length: 0.22,
-      handset_rest_height: 1.44,
-      spout_reach: 0.28,
+      valve_body_height: 0.06,
+      rail_diameter: 0.020,
+      handset_length: 0.12,
+      handset_rest_height: 1.86,
+      rail_bracket_height: 0.03,
+      platform_depth: 0.10,
     },
   };
   const resized = buildShowerPreview(resizedPoints[0], resizedPoints, POINT_WALLS);
   const valve = resized.group.getObjectByName('valve-body') as THREE.Mesh;
   const rail = resized.group.getObjectByName('lift-rail') as THREE.Mesh;
-  const spout = resized.group.getObjectByName('top-spout-arm') as THREE.Mesh;
+  const bracketTop = resized.group.getObjectByName('rail-bracket-top') as THREE.Mesh;
+  const platform = resized.group.getObjectByName('platform-shelf') as THREE.Mesh;
   const handset = resized.group.getObjectByName('handset-silhouette') as THREE.Line;
   assert.ok(valve instanceof THREE.Mesh);
   assert.ok(rail instanceof THREE.Mesh);
-  assert.ok(spout instanceof THREE.Mesh);
+  assert.ok(bracketTop instanceof THREE.Mesh);
+  assert.ok(platform instanceof THREE.Mesh);
   assert.ok(handset instanceof THREE.Line);
+  assert.equal(resized.group.getObjectByName('top-spout-arm'), undefined, '本款无顶喷出水臂');
+  assert.equal(resized.group.getObjectByName('top-spout-joint'), undefined, '本款无顶喷弯头');
   close((valve.geometry as THREE.BoxGeometry).parameters.depth, 0.08, 'valve depth mutation');
-  close((valve.geometry as THREE.BoxGeometry).parameters.height, 0.16, 'valve height mutation');
-  close((rail.geometry as THREE.CylinderGeometry).parameters.radiusTop * 2, 0.03, 'rail diameter mutation');
-  close((spout.geometry as THREE.CylinderGeometry).parameters.height, 0.28, 'spout reach mutation');
-  close(handset.position.y, 1.44, 'handset rest height mutation');
+  close((valve.geometry as THREE.BoxGeometry).parameters.height, 0.06, 'valve height mutation');
+  close((rail.geometry as THREE.CylinderGeometry).parameters.radiusTop * 2, 0.020, 'rail diameter mutation');
+  close((bracketTop.geometry as THREE.BoxGeometry).parameters.height, 0.03, 'bracket height mutation');
+  close((platform.geometry as THREE.BoxGeometry).parameters.depth, 0.10, 'platform depth mutation');
+  close(handset.position.y, 1.86, 'handset rest height mutation');
   const handsetPositions = handset.geometry.getAttribute('position');
-  close(handsetPositions.getY(1) - handsetPositions.getY(0), 0.22, 'handset length mutation', 1e-6);
+  close(handsetPositions.getY(1) - handsetPositions.getY(0), 0.12, 'handset length mutation', 1e-6);
 });
 
-test('开关体背面贴宿主墙完成面：不埋进墙、也不悬空', () => {
+test('开关体背面贴安装面（柱面）：不埋进柱、也不悬空', () => {
   const result = buildInfrastructure({ electrical: [], plumbing: plumbing(), pointWalls: POINT_WALLS });
   assert.deepEqual(result.placementDiagnostics, []);
   const shower = result.plumbing.find((model) => model.userData.objectId === 'plumbing:shower_gbath');
@@ -205,10 +226,8 @@ test('开关体背面贴宿主墙完成面：不埋进墙、也不悬空', () =>
   const valve = shower.getObjectByName('plumbing:shower_gbath:valve-body') as THREE.Mesh;
   assert.ok(valve instanceof THREE.Mesh);
   const bounds = new THREE.Box3().setFromObject(valve);
-  close(bounds.max.x, 7.293, 'valve wall-side extreme');
-  close(bounds.min.x, 7.233, 'valve room-side extreme');
-  assert.ok(bounds.max.x <= 7.293 + 1e-9, 'valve must not bury into wall');
-  assert.ok(bounds.max.x >= 7.293 - 1e-9, 'valve must not float off wall');
+  assert.ok(Math.abs(bounds.max.x - 7.093) < 1e-5, `valve mount-side extreme: ${bounds.max.x}`);
+  assert.ok(Math.abs(bounds.min.x - 7.000) < 1e-5, `valve room-side extreme: ${bounds.min.x}`);
 });
 
 test('专用花洒只替换客卫一件，其它给排水照旧；direct/CLI 两条建场路径都只有一件', () => {

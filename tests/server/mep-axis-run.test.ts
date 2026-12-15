@@ -372,7 +372,7 @@ test('传播实验：热水器家具锚沿墙南移 0.20m，五条热侧路由�
   assertPointsClose(movedPoints('water-balcony'), [[6.003, 0.25, 0.59], [6.003, 0.25, 1.26], [6.0005, 0.25, 1.26], [6.0005, 0.8, 1.26], [6.0005, 0.8, 1.26]], 'balcony moved', 1e-9);
   // 两条热干管：只有起点与回水末段随 heater 南移，花洒与中间服务带不动。
   assertPointsClose(movedPoints('water-v1-heater-to-mbath-hot'), [[6.003, 0.18, 0.59], [7.2, 0.18, 0.59], [7.2, 0.18, 2.6], [2.85, 0.18, 2.6], [2.85, 0.18, 1.15], [0.6804, 0.18, 1.15], [0.6804, 0.18, 2.51], [0.6804, 1, 2.51], [0.6804, 1, 2.51]], 'v1-heater-mbath moved', 1e-9);
-  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[6.003, 0.18, 0.59], [7.2, 0.18, 0.59], [7.2, 0.18, 2.6], [7.353, 0.18, 2.6], [7.353, 0.18, 2.01], [7.353, 1, 2.01], [7.353, 1, 2.01]], 'v1-heater-gbath moved', 1e-9); // 2026-12-07 客卫花洒北移 z2.00→1.815
+  assertPointsClose(movedPoints('water-v1-heater-to-gbath-hot'), [[6.003, 0.18, 0.59], [7.2, 0.18, 0.59], [7.2, 0.18, 2.6], [7.153, 0.18, 2.6], [7.153, 0.18, 1.914], [7.153, 1, 1.914], [7.153, 1, 1.914]], 'v1-heater-gbath moved', 1e-9); // 2026-12-14 客卫砌体柱：端点到柱面 x7.153、z1.914（合并 origin/master #288；起点为 2026-12-15 热水器迁生活阳台西墙后的新位）
   assertPointsClose(movedPoints('water-v1-recirc-loop'), [[0.6804, 0.35, 2.51], [0.6804, 0.35, 1.15], [2.85, 0.35, 1.15], [2.85, 0.35, 2.6], [7.2, 0.35, 2.6], [7.2, 0.35, 0.59], [6.003, 0.35, 0.59], [6.003, 0.35, 0.59]], 'v1-recirc-loop moved', 1e-9);
   assertPointsClose(movedPoints('water-water-heater-inlet-requirement'), [[7.65, 0.18, 0.45], [7.65, 0.18, 0.3], [6.003, 0.18, 0.3], [6.003, 0.18, 0.59], [6.003, 0.18, 0.59]], 'heater-inlet moved', 1e-9);
   const restored = waterPoints(resolveMepRoutes(project, realSources));

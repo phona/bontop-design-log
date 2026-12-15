@@ -351,6 +351,7 @@ export function buildRenovationInspectionOverlays(options: {
         || target.wall !== undefined || target.wall_side !== undefined || target.along_start !== undefined;
       let center = riser;
       let rotationY = 0;
+      let width = target.width;
       if (wallAnchored) {
         if (!options.pointWalls) {
           missing.push(`${spec.id}: pipe_box ${target.id} 声明墙锚/niche，但缺少 pointWalls 解算上下文`);
@@ -358,16 +359,18 @@ export function buildRenovationInspectionOverlays(options: {
         }
         try {
           const geometry = pipeBoxWallGeometry(target, options.pointWalls);
-          if (!geometry) throw new Error(`包管 ${target.id}: niche 要求完整墙锚`);
+          if (!geometry) throw new Error(`包管 ${target.id}: 墙锚要求完整 wall/wall_side/along_start`);
           center = geometry.center;
           rotationY = geometry.rotationY;
+          // 可见砌体柱总宽（column_width ?? width）；无柱时仍等于本体宽。
+          width = geometry.width;
         } catch (error) {
           missing.push(`${spec.id}: ${error instanceof Error ? error.message : String(error)}`);
           continue;
         }
       }
       const height = target.top - target.bottom;
-      const mesh = makeGhostMesh(new THREE.BoxGeometry(target.width, height, target.depth), spec);
+      const mesh = makeGhostMesh(new THREE.BoxGeometry(width, height, target.depth), spec);
       mesh.position.set(center.x, target.bottom + height / 2, center.z);
       mesh.rotation.y = rotationY;
       options.root.add(mesh);

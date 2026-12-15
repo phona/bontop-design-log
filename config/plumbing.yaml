@@ -155,48 +155,52 @@
   room: guest_bath
   wall: w_gbath_east
   wall_side: west
-  along: 0.6525
-  face_offset: -0.06
+  along: 0.5565
+  face_offset: 0.14
   type: shower
   water_temp: "mixed"
   water_dn: 20
   height: 1.0
   interface:
-    valve_max_width: 0.38
-    valve_top_max: 1.12
-    rail_max_width: 0.06
+    valve_max_width: 0.144
+    valve_top_max: 1.063
+    rail_max_width: 0.088
     handset_side: north
     handset_reach_max: 0.105
-    rail_offset: -0.075
+    rail_offset: 0
+    platform_width: 0.35
+    platform_height: 0.022
     preview_geometry:
-      valve_body_depth: 0.06
-      valve_body_height: 0.17
-      rail_diameter: 0.025
-      handset_length: 0.25
-      handset_rest_height: 1.45
-      spout_reach: 0.25
-      valve_bottom: 0.95
-      rail_bottom: 1.25
-      rail_top: 2.20
-  note: "花洒开关紧挨包管南侧（业主 2026-12-07 裁定「水管—花洒/开关—壁龛—三联门」，开关与壁龛上下错位不并排；推翻同日「花洒装包管正面」和更早的「花洒居中」（已作废，2026-12-07 定稿见 round.yaml））：热水口 z2.010、冷水口 z2.160，开关以冷热水口中点 z2.085 居中（离北墙毛坯面 600）；开关销售实测 380 宽（包络 z1.895–2.275，北端贴包管南面、南端离门线 75）、顶面≤1.12、控制件在顶面、软管底部出水；升降杆分体、不做在开关正中——杆中心 z2.010（偏开关中心 75，朝包管），杆宽≤0.06、固定点高1.25–2.20；手持停在包管那侧（北），自杆中心伸出≤0.105，离包管 10；不带顶喷。冷热水口150mm、离地1.00、面对墙面左热右冷。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+      valve_body_depth: 0.093
+      valve_body_height: 0.078
+      rail_diameter: 0.022
+      handset_length: 0.13
+      handset_rest_height: 1.8625
+      mount_standoff: 0.20
+      rail_bracket_height: 0.022
+      platform_depth: 0.093
+      valve_bottom: 0.985
+      rail_bottom: 1.281
+      rail_top: 1.950
+  note: "2026-12-14 业主已选汉斯格雅境雨130 手持花洒带置物台龙头套装（小欧淋控带置物台+沛适飞手持，明装、无顶喷；型号 26865007/26865707/13141407/13161407/28063007），花洒挂砌体柱面（pipe_box_gbath_riser.shower_mount，mount_standoff 0.20）。冷热水中点/开关中心/升降杆中心同轴 504（自北墙完成面；model along 0.6315、z1.989）；热水口 along 0.5565/z1.914、冷水口 0.7065/z2.064（150mm 间距、离地 1.00、面对墙面左热右冷）。开关 144 宽×93 深，面板底 0.985/顶 1.063；上方置物台 350 宽×22 高，顶 1.085；升降杆 Ø22、杆长 669、杆顶 1.95/底 1.281、上下支架各 22 高、上支架宽 88（rail_max_width 是杆区/支架包络）；手持 130 长、停杆北侧、自杆中心伸出 ≤0.105、停靠 1.7975–1.9275。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
-    kind: pending_selection
+    kind: site_measurement
     owner: [业主, 商家, 设计]
-    trigger: "花洒选型后按实物尺寸改（原：花洒SKU冻结并提供开关/杆体/手持头包络与安装图）"
-    reverses_if: "开关宽>0.38或顶面>1.12、杆宽>0.06、杆中心偏离水口中点超过 0.075、固定点不在1.25–2.20、手持伸出>0.105（会压到包管）或停在壁龛那侧、要求顶喷或与升降杆不分离时，停工复核杆区/壁龛/门框净空"
-    rationale: "选品未定；只按150mm冷热接口、380宽开关（销售实测）、分体升降杆偏包管一侧、手持停包管侧和无顶喷条件预留，不依赖具体型号；手持离包管只剩 10，是本布局唯一的极限数。2026-12-08 正常视图新增 preview_geometry 假设：开关进深0.06/高0.17、杆径0.025、手持长0.25/停靠中心1.45、杆顶出水伸出0.25、开关底0.95、杆底1.25/顶2.20；均为选型前预览值，选型后按实物尺寸改"
+    trigger: "2026-12-14 已选汉斯格雅境雨130 手持花洒带置物台龙头套装（小欧淋控带置物台+沛适飞手持，明装无顶喷，型号 26865007/26865707/13141407/13161407/28063007）；安装前按实物/安装图核对置物台宽 350、置物台进深（platform_depth 0.093 占位）、面板底 0.985/顶 1.063、杆顶 1.95、下支架宽、支架进深（0.022 占位）、手持停靠 1.795–1.93 与柱面完成面"
+    reverses_if: "实物开关宽>0.144、面板顶>1.063、置物台顶>1.085、杆顶≠1.95±0.02、杆区/支架包络>0.088、手持伸出>0.105 或不能停北侧、要求顶喷 → 停工复核壁龛底 1.20/柱宽/杆位/门框净空；不放宽断言、不缩壁龛"
+    rationale: "已选型（业主 2026-12-14）；尺寸取自业主尺寸图；置物台宽 350、置物台进深、面板高度位置、杆顶 1.95、下支架宽、支架进深仍是假设（尺寸图未给全）。status 保持 inferred 的理由：产品已选但安装尺寸/现场柱面未核，故不是 measured/confirmed。柱面安装由 pipe_box_gbath_riser.shower_mount 声明，mount_standoff=0.20 由 verify-spatial 与柱深等式执法"
 
 - id: shower_gbath_cold_inlet
   room: guest_bath
   along_host: { id: shower_gbath, offset: 0.15 }
   wall_side: west
-  face_offset: -0.06
+  face_offset: 0.14
   type: shower_inlet
   water_temp: "cold"
   water_dn: 20
   height: 1.0
-  note: "客卫淋浴冷水进水口：与热水/混水口间距150mm、离地1.00m，面对墙面左热（北）右冷（南）；沿位由宿主花洒派生 along_host: shower_gbath +0.15，当前 z=2.160（2026-12-07 定稿前为 1.965，已作废，2026-12-07 定稿见 round.yaml）。两个水口按本定稿基准施工，SKU 是否满足接口由 shower_gbath 的 blocker 承载。"
+  note: "客卫淋浴冷水进水口：与热水/混水口间距150mm、离地1.00m，面对墙面左热（北）右冷（南）；沿位由宿主花洒派生 along_host: shower_gbath +0.15，当前 z=2.064（2026-12-07 定稿前为 1.965，2026-12-14 随砌体柱/开关 504 改到 2.064）。两个水口按本定稿基准施工，SKU 是否满足接口由 shower_gbath 的 blocker 承载。"
   status: inferred
 
 - id: toilet_gbath

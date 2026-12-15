@@ -183,8 +183,8 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   // strong-light-bedrooms-master-bed-north 起点 route_overlap 1 条（21→20 侧），远端走地第二批清掉
   // washer/refrigerant-trunk 共段 route_overlap 1 条（20→19 侧）；两侧独立减量同在合并树，实算 19→18。
   // 这是几何变了之后的实算钉，不是放宽上限。
-  assert.equal(mep.counts.errors, 18, `verify:mep must_fix errors 应为 18（两侧独立 −1 各一次），实际 ${mep.counts.errors}`);
-  assert.deepEqual(mepErrorPerCode, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 16 });
+  assert.equal(mep.counts.errors, 16, `verify:mep must_fix errors 应为 16（2026-12-14 客卫花洒端点移动清 2 条 route_overlap），实际 ${mep.counts.errors}`);
+  assert.deepEqual(mepErrorPerCode, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 

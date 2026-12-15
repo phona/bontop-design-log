@@ -186,8 +186,10 @@ export interface MasonryPipeBoxInput {
   riser: string;
   /** 单管 1 / 双管 2（人工按条计：单管 ¥200/条、双管 ¥300/条，见 config/masonry-labor.yaml extras）。 */
   pipes: 1 | 2;
-  /** 盒截面宽（米，沿墙面方向）。 */
+  /** 盒截面宽（米，沿墙面方向；= 包管本体）。 */
   width: number;
+  /** 砌体柱总宽（米，含包管本体）；未声明时贴砖按 width 回落。 */
+  column_width?: number;
   /** 盒截面深（米，出墙方向）。 */
   depth: number;
   /** 贴砖面数：2 = 墙角盒（两面），3 = 平墙盒（正面 + 两侧）。 */
@@ -217,11 +219,13 @@ export interface MasonryPipeBoxResult {
   zone: string;
   /** 盒高 = top − bottom（米）。 */
   heightM: number;
-  /** 盒面贴砖面积（㎡）= 各面宽之和 × 高；进 totalTileSqm、该房 tileSqm 与 byZone。 */
+  /** 砌体柱总宽（米）= column_width ?? width；贴砖按此面宽。 */
+  columnWidthM: number;
+  /** 柱面贴砖面积（㎡）= 柱面各面宽之和 × 高；进 totalTileSqm、该房 tileSqm 与 byZone。 */
   tileSqm: number;
-  /** 板材面积（㎡）= tileSqm（同面同板）。 */
+  /** 包管本体板材面积（㎡）= 本体盒面（width + depth） × 高；多砌段为砌体，不衬板。 */
   boardSqm: number;
-  /** 灌砂浆体积（m³）=（盒截面 − 管截面）× 高。 */
+  /** 灌砂浆体积（m³）=（本体盒截面 − 管截面）× 高。 */
   mortarCum: number;
 }
 
@@ -1135,10 +1139,20 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     if (!(box.pipeDiameterMm > 0)) {
       throw new Error(`pipe_box ${box.id}: pipeDiameterMm 必须为正，实际 ${box.pipeDiameterMm}`);
     }
-    // 面宽：墙角盒两面 = [宽，深]；平墙盒三面 = [宽（正面），深，深（两侧）]。
-    const faceWidths = box.faces === 2 ? [box.width, box.depth] : [box.width, box.depth, box.depth];
+    if (box.column_width !== undefined) {
+      if (!Number.isFinite(box.column_width) || box.column_width <= 0) {
+        throw new Error(`pipe_box ${box.id}: column_width 必须是 > 0 的有限数，实际 ${box.column_width}`);
+      }
+      if (box.column_width < box.width) {
+        throw new Error(`pipe_box ${box.id}: column_width 是砌体柱总宽，必须 ≥ width（${box.column_width} < ${box.width}）`);
+      }
+    }
+    const columnWidth = box.column_width ?? box.width;
+    const tileFaceWidths = box.faces === 2 ? [columnWidth, box.depth] : [columnWidth, box.depth, box.depth];
+    const boardFaceWidths = box.faces === 2 ? [box.width, box.depth] : [box.width, box.depth, box.depth];
     const heightM = box.top - box.bottom;
-    const tileSqm = faceWidths.reduce((sum, width) => sum + width, 0) * heightM;
+    const tileSqm = tileFaceWidths.reduce((sum, width) => sum + width, 0) * heightM;
+    const boardSqm = boardFaceWidths.reduce((sum, width) => sum + width, 0) * heightM;
     const boxSectionSqm = box.width * box.depth;
     // 管截面合计 = 管数 × 单管截面（双管盒只扣一根会高估砂浆；Codex blocking①）。
     const pipeAreaSqm = box.pipes * Math.PI * Math.pow(box.pipeDiameterMm / 1000 / 2, 2);
@@ -1164,15 +1178,16 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
       pipes: box.pipes,
       zone,
       heightM,
+      columnWidthM: columnWidth,
       tileSqm,
-      boardSqm: tileSqm,
+      boardSqm,
       mortarCum,
     });
     result.pipeBoxCount += 1;
     if (box.pipes === 1) result.pipeBoxSingleCount += 1;
     else result.pipeBoxDoubleCount += 1;
     result.pipeBoxTileSqm += tileSqm;
-    result.pipeBoxBoardSqm += tileSqm;
+    result.pipeBoxBoardSqm += boardSqm;
     result.pipeBoxMortarCum += mortarCum;
     const bucket = result.byRoom[box.room]!;
     bucket.pipeBoxTileSqm += tileSqm;
@@ -1197,7 +1212,7 @@ export function computeMasonryTakeoff(input: MasonryTakeoffInput): MasonryTakeof
     id: 'niche_finish_uncovered',
     quantity: null,
     unit: '—',
-    reason: '壁龛内衬/防水/美缝展开面积的净深与板厚未定，不并入墙砖或包管盒面，须瓦工展开报价',
+    reason: '壁龛内衬/防水/美缝展开面积（净深已定 0.20）与成品壁龛框（不锈钢/铝镁合金，待选品）无价源，不并入墙砖或包管盒面，须瓦工/供应商展开报价',
   });
 
   result.regions.sort((a, b) => a.id.localeCompare(b.id));

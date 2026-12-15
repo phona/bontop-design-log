@@ -470,10 +470,18 @@ const PipeBoxSchema = z
     top: z.number().positive(),
     /** 立管外径（毫米，DN110 = 110）：砂浆填充量 =（盒截面 − 管截面合计）× 高。 */
     pipeDiameterMm: z.number().positive().default(110),
-    /** 可选墙锚：三者要么全给要么全不给；南端沿位 = along_start + width。 */
+    /** 可选墙锚：三者要么全给要么全不给；包管本体南端沿位 = along_start + width。 */
     wall: z.string().min(1).optional(),
     wall_side: z.enum(['north', 'south', 'east', 'west']).optional(),
     along_start: z.number().finite().nonnegative().optional(),
+    /**
+     * 可选砌体柱总宽（米，含包管本体）：砌体柱总宽 0.865 = 包管本体 0.41 + 多砌段 0.455，
+     * 都是 0.20 深，沿墙从北墙完成面到门线。只在 `along_start + width` 之外再砌时声明；
+     * 南端沿位 = along_start + column_width。未声明时贴砖/F5/包含检查回落 width。
+     */
+    column_width: z.number().finite().positive().optional(),
+    /** 可选：本盒柱面是哪个花洒的安装面（plumbing 点位 id）。要求完整墙锚。 */
+    shower_mount: z.string().min(1).optional(),
     /** 壁龛子声明：深度取本盒 depth，前脸齐平与状态随本盒。 */
     niche: PipeBoxNicheSchema.optional(),
     /**
@@ -511,6 +519,15 @@ const PipeBoxSchema = z
   }, {
     message: 'pipe_box wall/wall_side/along_start 必须同时声明或同时省略',
   })
+  .refine((box) => box.column_width === undefined || (box.wall !== undefined && box.wall_side !== undefined && box.along_start !== undefined), {
+    message: 'pipe_box column_width 要求宿主包管声明 wall/wall_side/along_start（否则沿位为 NaN，贴砖/F5/包含检查会空掉）',
+  })
+  .refine((box) => box.column_width === undefined || box.column_width >= box.width, {
+    message: 'pipe_box column_width 是砌体柱总宽，必须 ≥ width（包管本体）',
+  })
+  .refine((box) => box.shower_mount === undefined || (box.wall !== undefined && box.wall_side !== undefined && box.along_start !== undefined), {
+    message: 'pipe_box shower_mount 要求宿主包管声明 wall/wall_side/along_start',
+  })
   .refine((box) => !box.niche || (box.wall !== undefined && box.wall_side !== undefined && box.along_start !== undefined), {
     message: 'pipe_box niche 要求宿主包管声明 wall/wall_side/along_start',
   })
@@ -521,7 +538,7 @@ const PipeBoxSchema = z
     message: 'pipe_box niche edge=south 的宿主必须是包管自身',
   })
   .refine((box) => !box.niche || box.niche.bottom >= NICHE_BOTTOM_MIN, {
-    message: `pipe_box niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`,
+    message: `pipe_box niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（壁龛底下限）`,
   })
   .refine((box) => !box.niche || (box.niche.bottom >= box.bottom && box.niche.bottom + box.niche.height <= box.top), {
     message: 'pipe_box niche 底/顶必须落在宿主包管盒的标高范围内',
