@@ -214,13 +214,16 @@ links:
     # 本包是这条验收记录的挂载包，验收对象集按引用包 targets 派生——若不把该点位纳入本链接
     # scope，插座改动不会让本包的对象摘要变化、旧通过记录也不会 stale。故按 id 直选纳入。
     scope:
-      - {source: furnishings, select: {ids: [kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.sink]}}
+      - {source: furnishings, select: {ids: [kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.cabinet_run_north_oven, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.sink]}}
       # 2026-11-10（issue #191 Codex blocking 第 9 轮）：SCH-110-01「核对柜体、台面、烟机、
       # 灶具、水槽及预留电器的尺寸和水电接口」与 SCH-110-02「设备安装空间」实际验收的三件
       # 家电。它们施工归属在 PKG-160，本包是这两条 SCH 的挂载包；不纳入则移动 gas_stove
       # 不会让本包摘要变化、旧的接口冻结与安装空间通过记录继续有效。
       # 与 sock_kitchen_oven 同一处理（被验对象按 id 直选纳入挂载包 scope）。
-      - {source: furnishings, select: {ids: [kitchen.gas_stove, kitchen.range_hood, kitchen.flue_box, kitchen.flue_shaft, kitchen.hood_chimney_cover, kitchen.dishwasher]}}
+      # 2026-12-16 业主裁定厨房改动：装饰罩 kitchen.hood_chimney_cover 与东墙两段吊柜退场，
+      # 北墙新增烤箱柜 kitchen.cabinet_run_north_oven 与烟机吊柜带 kitchen.cabinet_hood_band；
+      # PKG-110 scope 随对象替换同步（北墙柜体行 +north_oven，验收对象行 hood_cover→hood_band）。
+      - {source: furnishings, select: {ids: [kitchen.gas_stove, kitchen.range_hood, kitchen.flue_box, kitchen.flue_shaft, kitchen.cabinet_hood_band, kitchen.dishwasher]}}
       - {source: mep_routes, select: {ids: [duct-hood-to-flue]}}
       - {source: electrical, select: {ids: [sock_kitchen_oven]}}
   - id: MODEL-PKG-120
@@ -367,7 +370,7 @@ links:
       # 接口试运行」验的安装与维护空间由厨房柜体与桥接台面决定（洗碗机留口、灶具开孔、
       # 冰箱位深）。这些柜体施工归属在 PKG-110；kitchen.dishwasher 用绝对坐标、
       # 没有宿主引用可供闭包跟随，故必须显式纳入。与第 9 轮「PKG-110 纳入家电」互为反向。
-      - {source: furnishings, select: {ids: [kitchen.cabinet_run_north_west, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.countertop_bridge, kitchen.sink]}}
+      - {source: furnishings, select: {ids: [kitchen.cabinet_run_north_west, kitchen.cabinet_run_north_oven, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.countertop_bridge, kitchen.sink]}}
       - {source: furnishings, select: {ids: [gbath.robot_dock]}}
       # 2026-11-15（issue #98 MEP batch 7 PR #237 Codex 三审 blocking；开放项 R13）：
       # SCH-160-01「必需家电逐台安装和接口试运行」验电源与给排水，但洗碗机三接口

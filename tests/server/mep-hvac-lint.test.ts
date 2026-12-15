@@ -112,7 +112,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 // 不进 must_fix errors——只读 errors 的旧写法会漏掉它们，见 F1。穿入深度只记 note、
 // 不参与断言；两条均为 2026-11-14 实测现值。）
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
-  { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.hood_chimney_cover', note: '2026-12-05 罩内竖升 0.67m；furniture_crossings 显式声明，包络桶 warning' },
+  { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.cabinet_hood_band', note: '2026-12-16 烟机吊柜带替代原装饰罩：带内竖升 0.67m（含顶板上段），furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
   { routeId: 'condensate-living-dining-trunk', furnitureId: 'gbath.vanity', note: '穿入约 0.89m；需求路线，包络桶' },
@@ -818,7 +818,8 @@ test('envelope furniture collision swap fails even when the count stays the same
 });
 
 test('furniture_crossings 声明让设备/井体内穿行成为显式包络依托；未声明仍报飞线', () => {
-  const furnitureVolumes = [{ id: 'kitchen.hood_chimney_cover', type: 'duct_cover', bounds: { minX: 10.58, maxX: 10.87, minY: 1.923, maxY: 2.5, minZ: 0.205, maxZ: 0.525 } }];
+  // 2026-12-16 装饰罩退场，改烟机吊柜带 kitchen.cabinet_hood_band（cabinet_base，bbox x[10.3705,10.8655] z[-0.215,0.850] y[1.923,2.50]）。
+  const furnitureVolumes = [{ id: 'kitchen.cabinet_hood_band', type: 'cabinet_base', bounds: { minX: 10.3705, maxX: 10.8655, minY: 1.923, maxY: 2.5, minZ: -0.215, maxZ: 0.85 } }];
   const context = {
     layout: { rooms: [], vertices: [], openEdges: [], walls: [] } as unknown as ResolvedLayout,
     furnitureVolumes,
@@ -831,7 +832,7 @@ test('furniture_crossings 声明让设备/井体内穿行成为显式包络依�
   const undeclared = lintMepCoordination(sample(route), sources, context);
   assert.ok(undeclared.errors.some((issue) => issue.code === 'unsupported_span'), '未声明包络依托时竖升段必须报飞线 error');
   assert.ok(undeclared.errors.some((issue) => issue.code === 'route_furniture_collision'), '未声明时实体包络穿行仍须报 error');
-  const declared = lintMepCoordination(sample({ ...route, furniture_crossings: ['kitchen.hood_chimney_cover'] }), sources, context);
+  const declared = lintMepCoordination(sample({ ...route, furniture_crossings: ['kitchen.cabinet_hood_band'] }), sources, context);
   assert.equal(declared.errors.some((issue) => issue.code === 'unsupported_span'), false, '显式声明后设备包络内段算依托');
   const collision = declared.warnings.find((issue) => issue.code === 'route_furniture_collision');
   assert.ok(collision);

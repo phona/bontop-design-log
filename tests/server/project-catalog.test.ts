@@ -147,13 +147,14 @@ describe('ProjectCatalog', () => {
     const close = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
     const at = (type: string, x: number, z: number): boolean =>
       kitchen.furnishings.placed.some((p) => p.type === type && close(p.x, x) && close(p.z, z));
-    assert.equal(kitchen.furnishings.placed.filter((p) => p.type === 'kitchen_cabinet_run').length, 5, '北墙两段 + 东墙烤箱/灶台两段 + 西墙矮柜必须在 placed 里');
+    assert.equal(kitchen.furnishings.placed.filter((p) => p.type === 'kitchen_cabinet_run').length, 6, '北墙西北/烤箱/东北三段 + 东墙两段 + 西墙矮柜必须在 placed 里');
     // 2026-11-27 量房回填：厨房北墙 w_kit_north 起点 7.20→7.50（x +0.30）、北墙完成面 z −0.15→0.17（z −0.15）；
     // 入户西墙 w_ent_west 10.80→11.11（东段 x +0.31）；阳台 washer 随平台北墙改位 (5.95,1.5)→(6.04,0.35)。
     // 2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m，w_kit_north 中线 z −0.15→−1.315、
     // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
     assert.ok(at('kitchen_cabinet_run', 8.0605, -0.865), 'cabinet_run_north_west 应解在 (8.0605, −0.865)');
-    assert.ok(at('kitchen_cabinet_run', 10.1205, -0.865), 'cabinet_run_north_east 应解在 (10.1205, −0.865)');
+    assert.ok(at('kitchen_cabinet_run', 10.4205, -0.865), 'cabinet_run_north_east 应解在 (10.4205, −0.865)'); // 2026-12-16 缩短 1.08m / along 3.02（东缘 10.9605 不变，西缘接烤箱柜）
+    assert.ok(at('kitchen_cabinet_run', 9.5805, -0.865), 'cabinet_run_north_oven 应解在 (9.5805, −0.865)'); // 2026-12-16 烤箱北移北墙第 4 站
     assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
     assert.ok(at('kitchen_cabinet_run', 10.6055, 0.375), 'cabinet_run_east 应解在 (10.6055, 0.375)'); // 2026-12-15 业主二次裁定后柜长 0.900m、along 2.075（中心 0.375；北端仍 -0.075 与烤箱柜相接；沿革 2026-12-06 为 0.935/2.0575/0.3925）
     assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');

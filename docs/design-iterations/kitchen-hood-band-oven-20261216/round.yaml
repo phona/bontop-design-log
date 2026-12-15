@@ -1,0 +1,131 @@
+schema: design-iteration-round/v1
+iteration_id: kitchen-hood-band-oven-20261216
+index:
+  order: 88
+  topic: kitchen
+  review_state: implementation
+  supersedes: none
+  note: "2026-12-15/16 业主裁定厨房 A 方案落盘：删装饰罩 kitchen.hood_chimney_cover 与东墙两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south，新增烟机吊柜带 kitchen.cabinet_hood_band（cabinet_base，底 1.923 由 kitchen.range_hood host_top 派生、顶 2.50 吊顶完成面）；烤箱搬到北墙第 4 站（新烤箱柜 kitchen.cabinet_run_north_oven，along 2.18、oven cutout [0.56,0.59] 底 0.15），东北柜 kitchen.cabinet_run_north_east 缩为长 1.08 / along 3.02，东墙 kitchen.cabinet_run_oven 去 cutout 改普通柜；sock_kitchen_oven 改挂东北柜西侧板、sock_kitchen_dishwasher 改挂新烤箱柜西侧板；排烟路线 furniture_crossings 与豁免表同步；duct_cover 因渲染/DXF/spatial-validation/mep-lint-context 仍有使用者，DUCT_EXCLUSION_TYPES 与 STACKED_PAIRS 的三条 duct_cover 关系保留。部分推翻 kitchen-renovation-implementation-20261204（2026-12-04 东墙烤箱柜）、kitchen-exhaust-duct-20261205（2026-12-05 烟机装饰罩）与 2026-12-12 东墙两段吊柜口径；详细裁定见 brief.authority。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: kitchen-hood-band-oven-20261216
+  subject: 厨房 A 方案：烟机吊柜带代替装饰罩、删东墙两段吊柜、烤箱北移第 4 站、东墙烤箱柜改普通柜
+  state: implementation
+  authority: "业主 2026-12-15/16 已裁定（原文见 fact_table.user_decision）。"
+  normalized_decisions:
+    - "删除 kitchen.hood_chimney_cover 装饰罩，改用 cabinet_base 烟机吊柜带 kitchen.cabinet_hood_band 代替装饰罩：贴 w_ent_west 西脸（wall_side west、rotation 90），沿墙 z[-0.215,0.850]（长 1.065、中心 z=0.3175），深 0.495（前脸与烟道包管齐平），底 1.923 由 kitchen.range_hood host_top 派生、顶 2.50 抵吊顶完成面；锚 kitchen.range_hood offset.x -0.0300，解算 bbox x[10.3705,10.8655] z[-0.215,0.850] y[1.923,2.50]。"
+    - "删除东墙北侧两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south（不再占用上飘窗标高带）；北墙下不加吊柜，保持 12-12 口径（空 + 150mm 窄挂杆）。"
+    - "烤箱搬到北墙第 4 站（自西向东：水槽中心 x 7.80 → 扫地机器人 8.42 → 洗碗机 8.98 → 烤箱 9.58）：新增 kitchen.cabinet_run_north_oven 贴 w_kit_north 南脸、rotation 0、length 0.60、depth 0.60、along 2.18，oven cutout size [0.56,0.59] opening_bottom_m 0.15 居中；bbox x[9.2805,9.8805] z[-1.165,-0.565]。"
+    - "东北柜 kitchen.cabinet_run_north_east 缩为 length 1.08、along 3.02，bbox x[9.8805,10.9605]；宿主上的 kitchen.ro_purifier 与 pump_booster_reserve 以世界位（x 10.1905 / 10.60）不变为准改 anchor offset。"
+    - "东墙 kitchen.cabinet_run_oven 去掉 oven cutout 改普通 0.60m 地柜，id 与 bbox x[10.3055,10.9055] z[-0.675,-0.075] 不变。"
+    - "渲染：FixtureFactory.buildKitchenCabinetRun 的烤箱门/腔体正面随 wall_side/rotation 派生（北墙朝南、东墙保持 -z）；机器人柜口门不动。"
+    - "点位：sock_kitchen_oven 改挂东北柜西侧板（解算 (9.9005,-0.885)、h 0.50，dedicated_kitchen_oven 不变）；sock_kitchen_dishwasher 改挂新烤箱柜西侧板（解算保持 (9.3005,-0.885)）；均不写 x/z。"
+    - "管线：strong-floor-oven-kitchen-oven 终点跟随 sock_kitchen_oven；water-purifier-branch 改走约 h 0.05 过烤箱段后再升到原高度，接点不变；duct-hood-to-flue 的 furniture_crossings 改指 kitchen.cabinet_hood_band。"
+    - "豁免表同步：删除失效的 kitchen_hood_cover_stacked，countertop_run_corner / kitchen_dishwasher_under_counter_corner 改绑新柜体，新增 kitchen_north_run_oven_join，kitchen_cabinet_corner_join / kitchen_oven_east_join 按东墙普通柜改写保留；duct_cover 类型在渲染/DXF/spatial-validation/mep-lint-context 仍有使用者，DUCT_EXCLUSION_TYPES 与 STACKED_PAIRS 三条 duct_cover 关系保留（现行 config 无 type: duct_cover 对象）。"
+  priority:
+    - "消除东墙 L 转角烤箱下翻门被东北柜卡住 0.11m、站位凹角仅 0.47m 的不可用布局。"
+    - "消除东墙两段吊柜占用上飘窗标高带且无吊顶收口的立面问题。"
+    - "保持已研究采购候选、证据口径与淘汰理由，不静默删除。"
+  allowed_scope:
+    changes:
+      - config/house.yaml
+      - config/electrical.yaml
+      - config/electrical-topology.yaml
+      - config/plumbing.yaml
+      - config/mep-hvac-coordination.yaml
+      - config/mep-takeoff.yaml
+      - config/anti-penetration.yaml
+      - config/model-package-links.yaml
+      - config/facts.yaml
+      - schedule/phase-1/control.yaml
+      - schedule/procurement.md
+      - docs/mep-construction-guidance.md
+      - docs/panel-layout.md（生成物）
+      - docs/design-iterations/kitchen-hood-band-oven-20261216/round.yaml
+      - shared/render/FixtureFactory.ts
+      - shared/point-duct-exclusion.ts
+      - scripts/verify/placement/verify-furniture-placement.ts
+      - scripts/verify/rules/verify-rules.ts
+      - tests/server/*
+      - app/src/render/FixtureFactory.test.ts
+      - 生成物（CURRENT-VALUES、project-render-facts、dressing-map、schedule/*.md、INDEX.yaml 等）
+  open_questions:
+    - "烟机 SKU 未定：若换成更宽/更高机身导致吊柜带遮不住，需改柜底或柜深（owner 业主，trigger 烟机选型定稿）。"
+    - "烤箱下翻门打开时门前需约 0.6m 站位（南侧是通道），仓内无净空 verifier，已登记在烤箱柜 blocker；反转条件为通道后来放可移动家具。"
+    - "北墙东北柜任务书数字自相矛盾：按 bbox x[9.8805,10.9605] 与 length 1.08 取 along 3.02（中心 x 10.4205），ro_purifier / pump_booster_reserve offset 同步为 -0.23 / 0.1795；任务书另写的 2.52 / 0.27 / 0.6795 未采用。"
+    - "water-purifier-branch 折点由 5 点变 8 点，mep-takeoff pipe_route_segments 已同步 0-4 → 0-7。"
+datum:
+  coordinates: "x 向东、z 向南、y 向上，单位米。模型线为结构面。"
+  landed:
+    - { ids: kitchen.cabinet_hood_band, wall: w_ent_west, wall_side: west, rotation: 90, anchor: "kitchen.range_hood offset.x -0.0300", bbox: "x[10.3705,10.8655] y[1.923,2.50] z[-0.215,0.850]", note: "cabinet_base 替代装饰罩；深 0.495、长 1.065、center z 0.3175；底由 range_hood host_top 派生，顶 2.50 ceilingContact finish；内藏 sock_kitchen_hood (10.9255,0.06) h 2.2，柜商留检修口" }
+    - { ids: kitchen.cabinet_run_north_oven, wall: w_kit_north, wall_side: south, rotation: 0, along: 2.18, bbox: "x[9.2805,9.8805] z[-1.165,-0.565]", note: "北墙第 4 站烤箱柜；length/depth 0.60；oven cutout size [0.56,0.59] opening_bottom_m 0.15 居中；下翻门前约 0.6m 站位" }
+    - { ids: kitchen.cabinet_run_north_east, wall: w_kit_north, wall_side: south, rotation: 0, along: 3.02, length: 1.08, bbox: "x[9.8805,10.9605] z[-1.165,-0.565]", note: "东北柜缩短；ro_purifier world x 10.1905、pump_booster_reserve world x 10.60 不变" }
+    - { ids: kitchen.cabinet_run_oven, wall: w_ent_west, wall_side: west, rotation: 90, along: 2.825, bbox: "x[10.3055,10.9055] z[-0.675,-0.075]", note: "东墙原烤箱柜去 cutout 改普通 0.60m 地柜" }
+    - { ids: sock_kitchen_oven, mount: "kitchen.cabinet_run_north_east west along 0.28 face_offset -0.02", placement: "(9.9005, -0.885)", height: 0.50, circuit: dedicated_kitchen_oven }
+    - { ids: sock_kitchen_dishwasher, mount: "kitchen.cabinet_run_north_oven west along 0.28 face_offset -0.02", placement: "(9.3005, -0.885)", height: 0.50, circuit: dedicated_kitchen_dishwasher }
+  counts:
+    furnishings: 110 # 2026-12-16 删 3（hood_chimney_cover、cabinet_wall_north/south）增 2（cabinet_hood_band、cabinet_run_north_oven），111→110
+fact_table:
+  confirmed:
+    - "开放式厨房东墙灶台/烟机、北墙水槽与切配的布局不变；北墙玻璃幕墙不得作为挂载墙。"
+    - "北墙四站自西向东：水槽中心 x 7.80 → 扫地机器人 8.42 → 洗碗机 8.98 → 烤箱 9.58。"
+    - "北墙不加吊柜（飘窗底板挑 0.91m 且装三盏任务灯），保持空 + 一条 150mm 窄挂杆（12-12 口径）。"
+    - "烟机插座 sock_kitchen_hood 解算 (10.9255, 0.06)、h 2.2，落在吊柜带内。"
+  inferred:
+    - "烟机建模基准仍为米家智能平嵌侧吸 S1（CXW-120-MJ08），业主未定型号；吊柜带底 1.923 与顶 2.50 随配置派生。"
+    - "烤箱/微蒸烤 SKU 与门型散热未冻结，oven cutout [0.56,0.59]、底 0.15 为设计预演；下翻门前 0.6m 站位无 verifier。"
+    - "吊柜带沿墙范围北端对齐上飘窗前缘/吊顶北界 z=-0.215、南端离包管北脸 z=0.855 留 5mm，为设计预演待柜商深化。"
+  user_decision:
+    - "2026-12-15/16 已裁定：烟机上方用吊柜带代替装饰罩，删东墙两段吊柜，烤箱搬到北墙第 4 站（A 方案），东墙原烤箱柜改普通柜。"
+objects:
+  - id: kitchen.cabinet_hood_band
+    change: "新增 cabinet_base；贴 w_ent_west 西脸、rotation 90、anchor 烟机 offset.x -0.0300；底 range_hood host_top、顶 2.50 ceilingContact finish、front_style fixed；note 写明遮烟机与烟管、柜内 sock_kitchen_hood 检修口；blocker 写反转条件（烟机 SKU 未定，更宽/更高机身遮不住需改柜底或柜深）。"
+  - id: kitchen.hood_chimney_cover
+    change: "删除装饰罩（2026-12-05 建模）；排烟路线 furniture_crossings、豁免表与文档引用同步迁移到 cabinet_hood_band。"
+  - id: kitchen.cabinet_wall_north / kitchen.cabinet_wall_south
+    change: "删除东墙北侧两段吊柜（2026-12-12 落位）；预算计数随 counts 列表 derive，不双写。"
+  - id: kitchen.cabinet_run_north_oven
+    change: "新增北墙第 4 站烤箱柜，oven cutout [0.56,0.59] 底 0.15；blocker 登记下翻门约 0.6m 站位与通道反转条件。"
+  - id: kitchen.cabinet_run_north_east
+    change: "length 1.68→1.08、along 3.02（原 2.72）；ro_purifier offset.x -0.23、pump_booster_reserve offset.x 0.1795 保持世界位 10.1905 / 10.60。"
+  - id: kitchen.cabinet_run_oven
+    change: "去 oven cutout，id/bbox 不变，改普通 0.60m 地柜；note/blocker 改写并登记烤箱站位口径。"
+  - id: sock_kitchen_oven / sock_kitchen_dishwasher
+    change: "专用固定插座分别改挂东北柜西侧板 / 新烤箱柜西侧板（h 0.50，柜侧留检修口直插）；sock_kitchen_dishwasher 解算位保持 (9.3005,-0.885)。"
+  - id: "strong-floor-oven-kitchen-oven / water-purifier-branch / duct-hood-to-flue"
+    change: "烤箱专线终点跟随 sock_kitchen_oven；给水支路 h 0.05 过烤箱段后回升、接点不变；排烟路线 furniture_crossings 改指 cabinet_hood_band。"
+review:
+  deleted:
+    - "删除 kitchen.hood_chimney_cover 装饰罩、kitchen.cabinet_wall_north 与 kitchen.cabinet_wall_south 东墙两段吊柜（三者均留沿革/墓碑注释与文档更新，非静默删除）。"
+    - "删除失效豁免 kitchen_hood_cover_stacked；kitchen_cabinet_corner_join、kitchen_oven_east_join 按东墙普通柜关系改写保留，新增 kitchen_north_run_oven_join；duct_cover 在渲染/DXF/spatial-validation/mep-lint-context 仍有使用者，DUCT_EXCLUSION_TYPES 与 STACKED_PAIRS 三条 duct_cover 关系保留（现行 config 无 type: duct_cover 对象）。"
+    - "东墙 kitchen.cabinet_run_oven 的 oven cutout 与专柜语义删除，改普通柜；烤箱专用回路保留。"
+  overturned:
+    - "推翻 2026-12-04 东墙烤箱柜方案（kitchen-renovation-implementation-20261204）：东墙北端 0.60m 烤箱柜不再成立，改北墙第 4 站新烤箱柜 kitchen.cabinet_run_north_oven；可推翻理由：L 转角烤箱下翻门被东北柜卡住 0.11m、门前站位凹角仅 0.47m，无法满足约 0.6m 站位。"
+    - "推翻 2026-12-05 烟机装饰罩口径（kitchen-exhaust-duct-20261205）：kitchen.hood_chimney_cover 装饰罩退场，改烟机上方吊柜带 kitchen.cabinet_hood_band 遮烟机与烟管；可推翻理由：业主已裁定用柜体代替装饰罩，且平嵌 S1 无随箱装饰罩、装饰罩伸缩行程未核。"
+    - "推翻 2026-12-12 东墙两段吊柜（kitchen.cabinet_wall_north/south）：两段吊柜删除，北墙仍不加吊柜；可推翻理由：吊柜占据上飘窗标高带且无吊顶收口，业主 2026-12-15/16 重新裁定。"
+  silent_failure_conditions:
+    - "烟机 SKU 变更导致机身更宽/更高时，吊柜带遮不住烟机与烟管；owner=业主/柜商，trigger=烟机选型定稿；反转=改柜底或柜深并重算沿墙范围与柜顶收口。"
+    - "烤箱下翻门打开站位约 0.6m 南侧通道若后来放可移动家具会挡门；仓内无站位 verifier；owner=业主/软装，trigger=通道软装布置变更；反转=移走家具或改门型/开向。"
+    - "sock_kitchen_oven / sock_kitchen_dishwasher 为柜面挂载，宿主柜缩短或沿位变化会连带移位；改东北柜或新烤箱柜 along/length 时必须重算挂载并核对世界位；owner=设计/柜商，trigger=柜体深化改尺寸。"
+    - "water-purifier-branch 走 h 0.05 过烤箱段若烤箱底/散热要求或通道净高变化，可能需改道；owner=机电设计/柜商，trigger=烤箱 SKU 或柜体深化；反转=重算路线并同步 mep-takeoff 分段。"
+    - "吊柜带沿墙范围依赖烟机顶面 1.923 与吊顶 2.50；换烟机底/高或吊顶标高变化时柜底/柜顶失配；owner=设计/厂家/柜商，trigger=烟机 SKU 或吊顶变更；反转=只改声明由解算器重解。"
+  open_questions:
+    - "北墙东北柜任务书数字自相矛盾（bbox 与 length 1.08 对应 along 3.02、中心 x 10.4205；任务书另写 2.52 会与新烤箱柜重叠 0.5m），本轮按解算器取 3.02，offset 取 -0.23 / 0.1795。"
+    - "sock_kitchen_oven 解算约 (9.90,-0.885)，实际解算 9.9005，取解算值。"
+    - "water-purifier-branch 折点由 5 点变 8 点，mep-takeoff.yaml pipe_route_segments 已同步 0-4 → 0-7，请评审确认该对账口径。"
+    - "anti-penetration 豁免表因新家具运行盒碰撞增改（countertop_bridge↔north_oven、north_oven↔north_east、north_oven↔dishwasher），总条数保持 17，请评审确认属「按新关系改写」。"
+    - "烟机吊柜带竖向分层未放宽 verify-furniture-placement 的通用 cabinet_base 上件规则，改为精确对象豁免 isKitchenHoodBandStackedPair（仍要求上件底≥下件顶），负例见 tests/server/kitchen-hood-band-stacked-exemption.test.ts；DUCT_EXCLUSION_TYPES 保留 duct_cover，避免渲染/DXF/spatial-validation 重新引入时丢点位避让。"
+  verification:
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-20261216 run typecheck", result: "退出 0，tsc --noEmit（根 + app）通过", status: passed_this_session }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-20261216 run docs:generate-index", result: "退出 0；INDEX.yaml regenerated: 102 entries", status: passed_this_session }
+    - { command: "node --import tsx scripts/docs/generate-panel-layout.ts", result: "退出 0；docs/panel-layout.md written: 93 panels across 12 rooms", status: passed_this_session }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-20261216 run verify:doc-index", result: "退出 0；Document index lint: 0 error(s)（docs root=15; iterations=78+20 archived; HVAC=6; recent rows=26）", status: passed_this_session }
+    - { command: "npm --prefix /home/tao/projects/bontop-wt/kitchen-20261216 run verify:document-references", result: "退出 0；Document reference lint: 0 error(s)", status: passed_this_session }
+    - { command: "./node_modules/.bin/tsx scripts/verify/iterations/verify-iteration-metadata.ts", result: "退出 0；Iteration metadata lint: 0 error(s)（225 files）", status: passed_this_session }
+    - { command: "./node_modules/.bin/tsx --test tests/server/panel-layout.test.ts", result: "1 pass / 0 fail；docs/panel-layout.md 与生成器现算输出逐字节一致", status: passed_this_session }
+    - { command: "全套 verify:all / test:server / test:app", result: "由脚本在本批落盘后统一执行，本代理未跑", status: not_run }
+implementation:
+  status: implemented_pending_site_verification
+  note: "设计预演落盘：业主 2026-12-15/16 裁定的厨房 A 方案已写入配置、代码、测试、文档与生成物；烟机 SKU、烤箱 SKU 与柜商深化图仍为开放项。"
+  commit_or_push: "提交由脚本统一执行，本代理不 commit/push。"

@@ -26,7 +26,9 @@ function worldBounds(id: string): THREE.Box3 {
   assert.ok(placement, `unresolved ${id}`);
   const model = buildFurnishingModel(item, hosts);
   assert.ok(model, `no model ${id}`);
-  model.position.set(placement.x, 0, placement.z);
+  // 2026-12-16 烟机吊柜带：buildFurnishingModel 把 furniture 支撑的底标高放在 group.position.y（1.923），
+  // 这里不得清零，否则 elevated 吊柜带会被误算成落地（地板件 model.position.y 仍为 0，行为不变）。
+  model.position.set(placement.x, model.position.y, placement.z);
   model.rotation.y = ((placement.rotation ?? 0) * Math.PI) / 180;
   model.updateMatrixWorld(true);
   return new THREE.Box3().setFromObject(model);
@@ -36,13 +38,15 @@ function assertBox(box: THREE.Box3, expected: number[]): void {
   expected.forEach((value, index) => assert.ok(Math.abs(actual[index] - value) < 1e-6, `${actual[index]} != ${value}`));
 }
 
-test('厨房包管/烟道井/装饰罩/烟机按关系解算，包络等于设计值', () => {
+test('厨房包管/烟道井/烟机吊柜带/烟机按关系解算，包络等于设计值', () => {
   // 2026-12-15 业主二次裁定（看图后）：包管不拉平门洞——西面砌 0.060+饰面 0.025（西脸 x=10.3705、宽 0.495）、
   // 北面薄抹灰贴砖约 0.030 不砌砖（北脸 z=0.855、深 0.490）；井体实测 0.410×0.460 不变，AABB x[10.4555,10.8655] z[0.885,1.345]。
-  // 灶台柜二次让位（0.935→0.900、along 2.075）后烟机/罩/出风口随锚定关系北移 17.5mm。
+  // 灶台柜二次让位（0.935→0.900、along 2.075）后烟机/吊柜带/出风口随锚定关系北移 17.5mm。
+  // 2026-12-16 业主裁定：装饰罩 kitchen.hood_chimney_cover 退场，改烟机上方吊柜带 kitchen.cabinet_hood_band
+  // （宽 1.065、深 0.495、底 1.923 由 range_hood host_top 派生、顶 2.50 吊顶完成面，bbox x[10.3705,10.8655] z[-0.215,0.850]）。
   assertBox(worldBounds('kitchen.flue_box'), [10.3705, 10.8655, 0.855, 1.345, 0, 2.91]);
   assertBox(worldBounds('kitchen.flue_shaft'), [10.4555, 10.8655, 0.885, 1.345, 0, 2.91]);
-  assertBox(worldBounds('kitchen.hood_chimney_cover'), [10.5855, 10.8655, 0.1875, 0.5075, 1.923, 2.5]);
+  assertBox(worldBounds('kitchen.cabinet_hood_band'), [10.3705, 10.8655, -0.215, 0.85, 1.923, 2.5]);
   assertBox(worldBounds('kitchen.range_hood'), [10.5125, 10.8655, -0.1005, 0.7955, 1.35, 1.923]);
   const stove = resolved.placements.get('kitchen.gas_stove')!;
   assert.ok(Math.abs(stove.x - 10.6255) < 1e-9 && Math.abs(stove.z - 0.3475) < 1e-9, '灶台世界中心随宿主让位到 (10.6255,0.3475)');
@@ -87,7 +91,7 @@ test('新关系定位缺字段/断引用/非正交墙直接诊断，不钳位不
   assert.match(resolveFurniturePlacement(noWallHost, wallSegments, hosts, { rooms }).diagnostic ?? '', /宿主墙缺失/);
 });
 
-test('烟管端点随家具挂载解算，路线为罩内竖升+向南三折点', () => {
+test('烟管端点随家具挂载解算，路线为吊柜带内竖升+向南三折点', () => {
   const plumbing = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
   const pointWalls = new Map<string, PointWall>(catalog.getWalls().flatMap((wall) => wall.id === undefined ? [] : [[wall.id, {
     thickness: wall.thickness, line_datum: wall.line_datum,
@@ -117,6 +121,6 @@ test('烟管端点随家具挂载解算，路线为罩内竖升+向南三折点'
     assert.ok(Math.abs((point.y ?? 0) - expected[index][2]) < 1e-9);
   });
   assert.equal(route.route.diameter, 0.18);
-  assert.deepEqual(route.route.furniture_crossings, ['kitchen.hood_chimney_cover', 'kitchen.flue_box', 'kitchen.flue_shaft']);
+  assert.deepEqual(route.route.furniture_crossings, ['kitchen.cabinet_hood_band', 'kitchen.flue_box', 'kitchen.flue_shaft']);
   assert.deepEqual(ROUTE_DISCIPLINES.kitchen_exhaust, { suffix: 'EX', color: 6, linetype: 'CONTINUOUS', name: '排油烟' });
 });

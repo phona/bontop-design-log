@@ -106,6 +106,9 @@ function worldBuiltBounds(item: PlacedItem, platforms: ReadonlyMap<string, { hei
 
 const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['masonry_wrap', 'flue_shaft'], // 业主裁定包管包含井体，contained 构造关系
+  // 2026-12-16 业主裁定：装饰罩 kitchen.hood_chimney_cover 退场（改烟机吊柜带 cabinet_base，上件竖向分层走
+  // cabinet_base 通用豁免）；duct_cover 类型在现行配置已无对象，但渲染/DXF/spatial-validation/mep-lint-context
+  // 仍支持该类型，三条 duct_cover 层叠豁免保留，重新引入 duct_cover 时仍按既有关系豁免，原文由 git 历史追溯。
   ['range_hood', 'duct_cover'], // 装饰罩居中坐在烟机顶面（1.923），平面投影包含属设计构造
   ['duct_cover', 'kitchen_cabinet_run'], // 罩底 1.923 高于地柜/台面，平面投影重叠不构成层叠碰撞
   ['duct_cover', 'gas_stove'], // 罩底 1.923 高于灶具，平面投影重叠属烟机正上方
@@ -184,6 +187,26 @@ function isMasterBedroomEastWallStackedPair(a: PlacedItem, b: PlacedItem): boole
   // 2026-11-13 issue #116：东墙柜组现为单一通顶柜（mb_full_height_cabinet），层叠豁免暂无
   // 第二件可配对；保留本函数守锚点约定（同墙同向同 along 的两件仍豁免重叠）。
   return [a, b].every((item) => item.wall === 'w_mbath_east' && item.wall_side === 'west' && item.along !== undefined);
+}
+
+/**
+ * 2026-12-16 只豁免烟机吊柜带 kitchen.cabinet_hood_band（support.kind=furniture，底由烟机 host_top
+ * 派生 1.923）与下方柜/灶/烟机的平面投影重叠，且上件底必须 ≥ 下件顶；其它家具承托的 cabinet_base
+ * 不继承豁免（kitchen-hood-band-stacked-exemption 负例守住）。
+ */
+function isKitchenHoodBandStackedPair(
+  a: PlacedItem,
+  b: PlacedItem,
+  platforms: ReadonlyMap<string, { height?: number }>,
+  hosts: ReadonlyMap<string, PlacedItem>,
+  ceilingContext: FurnishingCeilingContext,
+): boolean {
+  const band = a.id === 'kitchen.cabinet_hood_band' ? a : b.id === 'kitchen.cabinet_hood_band' ? b : undefined;
+  if (!band || a.roomId !== 'kitchen' || b.roomId !== 'kitchen') return false;
+  const other = band === a ? b : a;
+  const upper = worldBuiltBounds(band, platforms, hosts, ceilingContext);
+  const lower = worldBuiltBounds(other, platforms, hosts, ceilingContext);
+  return upper !== null && lower !== null && upper.bottom !== undefined && lower.top !== undefined && upper.bottom >= lower.top - 1e-6;
 }
 
 function intersects(a: Aabb, b: Aabb): boolean {
@@ -438,11 +461,12 @@ function main(): void {
           || isGuestBathToiletMirrorStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext);
         // 2026-12-12 吊柜竖向分层豁免：壁挂吊柜（support.kind=wall，底≥1.5m）与下方地柜/灶台/烟机/
         // 热水器包管/洗烘叠放机的平面投影重叠是预期（上下叠置、不同标高），不是同一平面相撞。
+        // 2026-12-16 烟机吊柜带（support.kind=furniture）不走本通用规则，单列 isKitchenHoodBandStackedPair 精确豁免。
         // 建模竖向包络来自 shared/render/FixtureFactory 同口径，严格「一件顶 < 另一件底」才豁免，
         // 不豁免真正同高重叠。
         const verticalSeparated = (() => {
-          // 仅壁挂吊柜（type=cabinet_base + support.kind=wall）参与：其余类型（镜柜/马桶等）维持原
-          // STACKED_PAIRS 精确豁免口径，不被通用竖向规则放宽（gbath-mirror-stacked-exemption 负例守住）。
+          // 仅壁挂吊柜（type=cabinet_base + support.kind=wall）参与：其余类型（镜柜/马桶等）
+          // 维持原 STACKED_PAIRS 精确豁免口径，不被通用竖向规则放宽（gbath-mirror-stacked-exemption 负例守住）。
           const selfWallCab = item.type === 'cabinet_base' && item.support?.kind === 'wall';
           const otherWallCab = other.item.type === 'cabinet_base' && other.item.support?.kind === 'wall';
           if (!selfWallCab && !otherWallCab) return false;
@@ -450,7 +474,9 @@ function main(): void {
           const lower = selfWallCab ? worldBuiltBounds(other.item, platforms, hosts, ceilingContext) : worldBuiltBounds(item, platforms, hosts, ceilingContext);
           return upper !== null && lower !== null && upper.bottom !== undefined && lower.top !== undefined && upper.bottom >= lower.top - 1e-6;
         })();
-        if (intersects(box, other.box) && !stacked && !verticalSeparated && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
+        if (intersects(box, other.box) && !stacked && !verticalSeparated
+          && !isKitchenHoodBandStackedPair(currentItem, otherItem, platforms, hosts, ceilingContext)
+          && !isMasterBedroomEastWallStackedPair(currentItem, otherItem)) {
           errors.push(`${label}: overlaps ${other.label}`);
         }
       }

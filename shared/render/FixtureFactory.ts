@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout } from '../types.js';
+import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout, type WallSide } from '../types.js';
 import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
 import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geometry.js';
@@ -62,6 +62,10 @@ export interface KitchenCabinetRunSpec {
   cabinetHeight?: number;
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** 宿主墙侧（wall_side）：与 rotation 一起把柜体正面派生成朝房间内侧（北墙 rotation 0 朝南）；缺省维持旧口径本地 -z。 */
+  wallSide?: WallSide;
+  /** 家具旋转（度，绕 y）；缺省 0。 */
+  rotation?: number;
 }
 
 export interface CabinetBaseSpec {
@@ -2372,12 +2376,18 @@ export function buildFurnishingModel(
     return group;
   }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
+    // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+    // 2026-12-16 烟机吊柜带：support.kind=furniture 时柜底由宿主承托面派生（host_top = 烟机顶面），同口径抬高。
+    const bottomY = item.support?.kind === 'wall' && item.support.bottom !== undefined
+      ? item.support.bottom
+      : item.support?.kind === 'furniture'
+        ? resolveSupportSurface(item.support, hosts)
+        : undefined;
     return buildCabinetBase({
       width: item.width,
       depth: item.depth,
       cabinetHeight: item.cabinetHeight,
-      // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
-      ...(item.support?.kind === 'wall' && item.support.bottom !== undefined ? { bottomY: item.support.bottom } : {}),
+      ...(bottomY !== undefined ? { bottomY } : {}),
       back_access: item.back_access,
       back_open_depth: item.back_open_depth,
       back_shelves: item.back_shelves,
@@ -2386,7 +2396,7 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
-    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
+    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts, wallSide: item.wall_side, rotation: item.rotation });
   }
   if (item.type === 'kitchen_countertop_bridge' && item.length !== undefined && item.depth !== undefined && item.countertopThickness !== undefined) {
     return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness });
@@ -2723,10 +2733,30 @@ export function buildKitchenCountertopBridge(spec: { length: number; depth: numb
   }, 'countertop');
   return group;
 }
+/**
+ * 柜体正面（本地 z 符号）：wall_side 优先、按 rotation 把本地 +z 转到世界与墙侧朝向比对；
+ * 缺 wall_side 时维持旧口径本地 -z（独立调用/单测）。北墙 south/rotation 0 → +1（正面朝南），
+ * 东墙 west/rotation 90 → -1（正面朝西，现有行为不变）。机器人柜口门单独写死朝南，不在此列。
+ */
+function kitchenRunFrontSign(spec: KitchenCabinetRunSpec): 1 | -1 {
+  if (spec.wallSide === undefined) return -1;
+  const theta = ((spec.rotation ?? 0) * Math.PI) / 180;
+  const worldPlusZ = { x: Math.sin(theta), z: Math.cos(theta) };
+  const sides: Record<WallSide, { x: number; z: number }> = {
+    north: { x: 0, z: -1 },
+    south: { x: 0, z: 1 },
+    east: { x: 1, z: 0 },
+    west: { x: -1, z: 0 },
+  };
+  const facing = sides[spec.wallSide];
+  return worldPlusZ.x * facing.x + worldPlusZ.z * facing.z >= 0 ? 1 : -1;
+}
+
 /** Builds a configurable straight run; L-shaped kitchens declare one run per wall. */
 export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group {
   const cabinetHeight = spec.cabinetHeight ?? 0.86;
   const countertopThickness = spec.countertopThickness ?? 0.03;
+  const frontSign = kitchenRunFrontSign(spec);
   const group = new THREE.Group();
   let i = 0;
   const robotCutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind === 'robot_dock').map((cutout) => {
@@ -2808,13 +2838,13 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
       if (rightWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [rightWidth, bodyTop - bodyBottom, spec.depth], [opening.maxX + rightWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'oven-carcass-east', materialRole: 'cabinet_body' });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, bodyTop - opening.top), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyTop + opening.top) / 2, 0], '#b79e7c', { part: 'oven-header', materialRole: 'cabinet_body' });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, opening.bottom - bodyBottom), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyBottom + opening.bottom) / 2, 0], '#b79e7c', { part: 'oven-bottom', materialRole: 'cabinet_body' });
-      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, opening.top - opening.bottom, 0.04], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, spec.depth / 2 - 0.03], '#2f3336', { part: 'oven-cavity', materialRole: 'appliance_front', roughness: 0.45, metalness: 0.35 });
-      const frameZ = -spec.depth / 2 - 0.006;
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, opening.top - opening.bottom, 0.04], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frontSign * (0.03 - spec.depth / 2)], '#2f3336', { part: 'oven-cavity', materialRole: 'appliance_front', roughness: 0.45, metalness: 0.35 });
+      const frameZ = frontSign * (spec.depth / 2 + 0.006);
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.top - 0.009, frameZ], '#3a3f42', { part: 'oven-frame-top', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.bottom + 0.009, frameZ], '#3a3f42', { part: 'oven-frame-bottom', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.minX + 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-left', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.maxX - 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-right', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
-      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX - 0.036, opening.top - opening.bottom - 0.036, 0.01], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frameZ - 0.006], '#20262a', { part: 'oven-door', materialRole: 'appliance_front', roughness: 0.25, metalness: 0.45 });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX - 0.036, opening.top - opening.bottom - 0.036, 0.01], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frameZ + frontSign * 0.006], '#20262a', { part: 'oven-door', materialRole: 'appliance_front', roughness: 0.25, metalness: 0.45 });
     }
   }
   const countertopWidth = spec.length + 0.04;
@@ -2848,13 +2878,13 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     const x = -spec.length / 2 + width * (bay + 0.5);
     if (robotCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     if (ovenCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
-    const frontZ = -spec.depth / 2 - 0.006;
-    const revealZ = -spec.depth / 2 - 0.013;
+    const frontZ = frontSign * (spec.depth / 2 + 0.006);
+    const revealZ = frontSign * (spec.depth / 2 + 0.013);
     if (bay === 0) {
       const doorTop = cabinetHeight - 0.20 - drawerHeight;
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, drawerHeight, 0.012], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.max(0.08, width - 0.018), cabinetHeight - 0.28 - drawerHeight, 0.012], [x, 0.08 + (cabinetHeight - 0.28 - drawerHeight) / 2, frontZ], '#c3a986', { part: 'door-panel-1', materialRole: 'door_front' });
-      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(width - 0.08, 0.28), 0.012, 0.006], [x, cabinetHeight - 0.08 - drawerHeight / 2, -spec.depth / 2 - 0.017], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware' });
+      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(width - 0.08, 0.28), 0.012, 0.006], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontSign * (spec.depth / 2 + 0.017)], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware' });
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, 0.006, 0.002], [x, cabinetHeight - 0.08 - drawerHeight - 0.003, revealZ], '#8d775b', { part: 'drawer-door-shadow-reveal', materialRole: 'door_reveal' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.min(0.16, (width - 0.018) * 0.4), 0.008, 0.002], [x, doorTop - 0.04, revealZ], '#8d775b', { part: 'door-handleless-slot-1', materialRole: 'door_reveal' });
     } else {
@@ -2864,7 +2894,7 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
   }
   for (let bay = 1; bay < bayCount; bay++) {
     const x = -spec.length / 2 + (spec.length / bayCount) * bay;
-    addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.18, 0.012], [x, cabinetHeight / 2, -spec.depth / 2 - 0.012], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
+    addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.18, 0.012], [x, cabinetHeight / 2, frontSign * (spec.depth / 2 + 0.012)], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
   }
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [-spec.length / 2 + 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-left', materialRole: 'end_panel' });
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [spec.length / 2 - 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-right', materialRole: 'end_panel' });

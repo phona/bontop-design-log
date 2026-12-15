@@ -59,9 +59,10 @@ phases:
         include_ids: [bese.bed_180, bese.wardrobe_180]
         include_types: [mattress_150, ceiling_light]
       kitchen:
-        # placed：北墙两段/桥/东墙烤箱与灶台/西墙矮柜/灶/烟机/水槽/洗碗机/机器人；count-only：地柜/吊柜/台面/灯计数。热水器 2026-12-15 迁 balcony 段。
+        # placed：北墙三段/桥/东墙两段/西墙矮柜/灶/烟机/吊柜带/水槽/洗碗机/机器人；count-only：地柜/吊柜/台面/灯计数。热水器 2026-12-15 迁 balcony 段。
         # 洗碗机 2026-11-15 一二期对调进一期（#152）：include_ids 纳入 kitchen.dishwasher，exclude_ids 移除。
-        include_ids: [kitchen.cabinet_run_north_west, kitchen.countertop_bridge, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.gas_stove, kitchen.range_hood, kitchen.sink, kitchen.dishwasher, gbath.robot_dock]
+        # 2026-12-16 厨房 A 方案：placed 新件 kitchen.cabinet_run_north_oven 与 kitchen.cabinet_hood_band 按稳定 id 纳入（placed 家具不走 type 准入，add include_types 会把将来同型新件顺手排入）。
+        include_ids: [kitchen.cabinet_run_north_west, kitchen.cabinet_run_north_oven, kitchen.countertop_bridge, kitchen.cabinet_run_north_east, kitchen.cabinet_run_oven, kitchen.cabinet_run_east, kitchen.west_low_cabinet, kitchen.cabinet_hood_band, kitchen.gas_stove, kitchen.range_hood, kitchen.sink, kitchen.dishwasher, gbath.robot_dock]
         include_types: [cabinet_base, cabinet_wall, countertop_quartz, ceiling_light]
       balcony:
         # placed：洗衣机、小洗手盆（2026-12-05 迭代 balcony-basin，东南角贴南墙朝北）、热水器（2026-12-15 自 kitchen 迁入）；count-only：灯。

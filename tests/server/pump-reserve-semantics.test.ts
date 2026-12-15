@@ -37,7 +37,7 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   assert.deepEqual(pump.anchor, {
     source: 'furniture',
     id: 'kitchen.cabinet_run_north_east',
-    offset: { x: 0.4795, z: 0 },
+    offset: { x: 0.1795, z: 0 },
   });
   assert.equal(pump.absolute, undefined);
   assert.equal(pump.x, undefined);
@@ -54,7 +54,7 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
 
   const host = indexes.mountHosts.get('kitchen.cabinet_run_north_east');
   assert.ok(host);
-  assert.ok(Math.abs(host.x! - 10.1205) < 1e-9);
+  assert.ok(Math.abs(host.x! - 10.4205) < 1e-9);
   assert.ok(Math.abs(host.z! + 0.865) < 1e-9);
 
   const { placement, diagnostic } = resolvePointPlacementInWalls(pump, indexes.pointWalls, indexes.mountHosts, siblings);

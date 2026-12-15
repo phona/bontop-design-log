@@ -209,6 +209,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-10 批 A：46 → 45 件——落地灯 ld.floor_lamp 删除（MODEL-P2-060 furnishings scope 与 PKG-150 targets 同步去掉）。
     // 2026-12-12：45 → 44 件——mb.bedside_cabinet_south（被三斗柜替代）与 mb.low_dresser（删除）退场，
     // 新增 mb.dressing_cabinet（三斗柜当南床头柜），MODEL-P2-100 / PKG-150 targets 同步。
+    // 2026-12-16 厨房 A 方案：kitchen.hood_chimney_cover 退场（−1），新增 kitchen.cabinet_hood_band
+    // 与 kitchen.cabinet_run_north_oven（+2，经 MODEL-PKG-110/160 与 PKG-150 targets 进归属）。
     const owned = report.objects.filter(hasBusinessLink);
     assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
       'balcony.dryer',
@@ -224,8 +226,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'gbath.robot_dock',
       'gbath.toilet',
       'gbath.vanity',
+      'kitchen.cabinet_hood_band',
       'kitchen.cabinet_run_east',
       'kitchen.cabinet_run_north_east',
+      'kitchen.cabinet_run_north_oven',
       'kitchen.cabinet_run_north_west',
       'kitchen.cabinet_run_oven',
       'kitchen.countertop_bridge',
@@ -233,7 +237,6 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'kitchen.flue_box',
       'kitchen.flue_shaft',
       'kitchen.gas_stove',
-      'kitchen.hood_chimney_cover',
       'kitchen.range_hood',
       'kitchen.sink',
       'kitchen.west_low_cabinet',
@@ -331,7 +334,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // （经 anti_penetration_pair 与 model_package_link 两通道进反查，+1）；总 placed 73→72，未绑定仍 72−53=19 件。
     // 2026-12-14 合并客厅半去客厅化/玄关改造：分支新增的 ld.side_table / ld.footstool 经 MODEL-P2-060 包链接
     // 进入绑定通道，被机器绑定引用的对象 52→54 件（已挂业务链接仍 48 件）。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*54\*\* 件/);
+    // 2026-12-16 厨房 A 方案：装饰罩与东墙两段吊柜退场，新增吊柜带 kitchen.cabinet_hood_band 与北墙烤箱柜
+    // kitchen.cabinet_run_north_oven（两件均带反穿模/挂载/包链接通道），被机器绑定引用的对象 54→55 件（已挂业务链接 49 件）。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*55\*\* 件/);
   });
 });
 
