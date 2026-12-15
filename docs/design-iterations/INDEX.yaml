@@ -8,7 +8,7 @@ meta:
   established: '2026-10-20'
   dir_count: 97
   stray_file_count: 1
-  external_refs_total: 138
+  external_refs_total: 140
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -454,7 +454,7 @@ entries:
     topic: electrical
     review_state: implementation
     supersedes: none
-    external_refs: 1
+    external_refs: 2
     note: 电路图 review 修正儿童房门口开关与空调线控器落入 d_bnw 门扇扫掠区的问题；业主最终裁定衣柜收窄至 1.4m、加宽墙垛，两个面板靠拢成 172mm 双联贴墙安装，MEP 路由同步改线，并新增电气面板 vs 门扇扫掠的 error 级门禁。
   - dir: mb-sw-bay-right-angle-20261203
     topic: general
@@ -610,7 +610,7 @@ entries:
     topic: general
     review_state: implementation
     supersedes: none
-    external_refs: 0
+    external_refs: 1
     note: 2026-12-14 业主 18 条裁定落盘：门扇高与主卧洞口、照明拆并/常开回路/客房插座/微蒸烤 20A、网络进岛台、点位与开关 6 项、交底清单与文档计数收口。五片落地：门（cc6deea6）、回路（814c6cc4）、网络（52f6b451）、点位与开关（621d538a）、文档与档案（本条提交）。仅落盘、现场未核：门宽、进线容量、地面构造、四处落点待复尺/待 SKU。
   - dir: owner-rulings-20261215
     topic: general
