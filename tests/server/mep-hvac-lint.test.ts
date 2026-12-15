@@ -159,10 +159,8 @@ const MUST_FIX_ROUTE_CEILINGS: Readonly<Record<string, number>> = {
   // H2 后两条剪力墙横槽路线已改走地，规则上限收紧为 0。
   wall_embedded_run: 0,
   door_opening_collision: 1,
-  // 2026-12-07 完成状态门洞净距：strong-floor-rooms-child-bed@d_bnw 一条；旧毛坯口径误判合格。
-  // 2026-12-15 业主裁定 d_study 合页改东端：完成切口西缘 6.1604→6.2104，既有走地路线
-  // strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距西框 0.1896→0.1396m <0.15m，新增 1 条，1→2。
-  penetration_door_clearance: 2,
+  // 2026-12-07 完成状态门洞净距：仅 strong-floor-rooms-child-bed@d_bnw 一条；旧毛坯口径误判合格。
+  penetration_door_clearance: 1,
   route_endpoint_unusable: 0,
   floor_band_method_mismatch: 1,
 };
@@ -702,7 +700,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-10 合并树实算：HEAD 主卧吸顶灯移位 (1.70,6.00)→(2.90,6.85) 清掉 strong-light-bedrooms-master-bed-north
   // 起点 route_overlap 1 条；远端走地第二批清掉 washer/refrigerant-trunk 共段 route_overlap 1 条。
   // 门框净距项 strong-floor-rooms-child-bed@d_bnw（0.0645m）保留；两侧独立减量同在合并树，21→18。
-  assert.equal(result.counts.errors, 17, 'verify:mep errors 应为 17（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1 − 2026-12-14 客卫花洒端点移动清 2 条 route_overlap；2026-12-15 d_study 合页改东端：完成切口西缘 6.1604→6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距西框 0.1896→0.1396m <0.15m，+1 penetration_door_clearance）');
+  assert.equal(result.counts.errors, 16, 'verify:mep errors 应为 16（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1 − 2026-12-14 客卫花洒端点移动清 2 条 route_overlap）');
   // 2026-12-10 合并树重算：门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2 + 远端走地/删点/热水器等净增量后实算 254。
   // 2026-12-10 床边对称性核查：客房北床头灯控新增路线贴剪力墙 1.32m，shear_wall_parallel_route +1，253→254。
   // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨、两处深盒改薄盒，两条窗帘电源末段下引点随点位落到薄盒下方，
@@ -721,13 +719,10 @@ test('verify:mep JSON has stable result and exit contract', () => {
   assert.equal(result.counts.warnings, 257, 'verify:mep warnings 应为 257（2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
-  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 2, suppressed_wall_crossing: 1, route_overlap: 14 });
+  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });
   const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
-    .find((issue) => issue.code === 'penetration_door_clearance' && issue.routeId === 'strong-floor-rooms-child-bed');
+    .find((issue) => issue.code === 'penetration_door_clearance');
   assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');
-  const studyJambError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
-    .find((issue) => issue.code === 'penetration_door_clearance' && issue.routeId === 'strong-floor-rooms-parent-bed-r');
-  assert.match(studyJambError?.message ?? '', /strong-floor-rooms-parent-bed-r.*d_study \(x 6\.21–7\.06\), 0\.1396m from the nearest jamb/);
   // 穿点落在成品门洞范围内：消息必须把「在门洞内」与「离最近门框外沿 0.0645m」分开写，
   // 与施工指引、任务书的处置目标（东移到 x≥4.99）同一个数（2026-12-07 独立评审：此前报 0.00m）。
   assert.match(finishedFrameError?.message ?? '', /is inside door opening d_bnw \(x 4\.84–5\.69\), 0\.0645m from the nearest jamb; keep at least 0\.15m from the door jamb/);

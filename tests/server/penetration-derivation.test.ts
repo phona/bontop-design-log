@@ -151,7 +151,7 @@ const DERIVED_109: Array<[string, string, number, number]> = [
   ["strong-floor-study-parent-desk","w_part_b",10.8,4.215],
   ["strong-floor-rooms-study-extra","w_be_west",13.4704,4.65],
   ["strong-floor-rooms-study-extra","w_part_b",10.8,4.215],
-  ["strong-floor-rooms-parent-bed-r","w_st_north",6.35,5.51],
+  ["strong-floor-rooms-parent-bed-r","w_st_north",6.40,5.51],
   ["strong-floor-rooms-parent-bed-r","w_part_a",9.423,4.65],
   ["strong-floor-rooms-child-bed","w_nw_south",4.9,4.0525],
   ["strong-power-child-curtain","w_nw_south",5.56,4.0525], // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：strong-power-child-curtain 过门头穿 w_nw_south（d_bnw 跨度内 x=5.56、标高 2.55 高于门头），穿点由墙线解算派生
@@ -611,7 +611,7 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   // 2026-12-07 成品门框口径：31→30——strong-floor-rooms-child-bed@d_bnw 从 A1 豁免转为 must_fix 1 条；
   // strong-power-living、condensate-living 两条旧 survey warning 距成品框 0.18m / 约 0.1546m，移出 0.15m 圈。
   // 同日全屋筒灯评审叠加后重算：30→25——主卧/主卫旧飘窗灯路线退出带走 5 条 survey warning；must_fix 1 条不变。
-  assert.equal(count('penetration_door_clearance'), 20, '2026-12-15 业主裁定书房门 d_study 合页改东端：完成切口西缘由 x=6.1604 东移 50mm 至 6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 在 w_st_north 的穿点 (6.35,5.51) 距西侧成品门框 0.1896→0.1396m（<0.15m 净距圈、h=0.02 在门洞高度带内），新增 must_fix 1 条，实算 19→20（survey 18 + must_fix 2）；上一态 2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 过门头穿 d_bnw（跨度内 x=5.56、2.55m 高于成品门头 2.25m）：survey_dependent +1，实算 18→19；2026-12-14 switch_parent_door 移到 d_study 门洞东侧后 strong-light-bedrooms-parent-door 穿点距成品门框东缘 0.1604m 离开 0.15m 净距圈实算 19→18；2026-12-10 两条灯带供电路线退场后实算 20→19；此前 2026-12-09 业主裁定删入户花园两条供电路线后实算 22→20（survey 19 + must_fix 1）；此前立管回填/冷凝水改排后 25→22（survey 21 + must_fix 1）');
+  assert.equal(count('penetration_door_clearance'), 19, '2026-12-15 业主裁定书房门 d_study 合页改东端：完成切口西缘 x=6.1604→6.2104，走地路线 strong-floor-rooms-parent-bed-r 门洞过线点同步东移 (6.35→6.40,5.51)，距西侧成品门框 0.1896m ≥0.15m，不进净距圈，计数不变（survey 18 + must_fix 1）；上一态 2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 过门头穿 d_bnw（跨度内 x=5.56、2.55m 高于成品门头 2.25m）：survey_dependent +1，实算 18→19；2026-12-14 switch_parent_door 移到 d_study 门洞东侧后 strong-light-bedrooms-parent-door 穿点距成品门框东缘 0.1604m 离开 0.15m 净距圈实算 19→18；2026-12-10 两条灯带供电路线退场后实算 20→19；此前 2026-12-09 业主裁定删入户花园两条供电路线后实算 22→20（survey 19 + must_fix 1）；此前立管回填/冷凝水改排后 25→22（survey 21 + must_fix 1）');
   assert.equal(count('penetration_wall_unknown'), 0);
   assert.equal(count('penetration_declaration_orphaned'), 0);
   assert.equal(count('penetration_declaration_incomplete'), 0);

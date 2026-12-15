@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: "2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。d_study 合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新切口西框 0.1396m <0.15m，按设计书范围未改该路线几何，新增 1 条 must_fix 待裁定。推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。"
+  note: "2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。d_study 合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新切口西框 0.1396m <0.15m，按设计书范围未改该路线几何，新增 1 条 must_fix 待裁定。推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -45,7 +45,7 @@ brief:
       - "scripts/verify/placement/verify-furniture-placement.ts 与 tests/server/parent-room-study-swap.test.ts（d_study 门扇扫掠域常量同步）"
       - "schedule/procurement.md（§16 AES-Z4-01）"
       - "schedule/phase-1/control.yaml 与生成物（COST-040-04 强电管长按实算同步）"
-      - "docs/panel-layout.md、docs/CURRENT-VALUES.md、docs/design-iterations/INDEX.yaml（生成物重跑）；docs/README.md（现役目录计数 77→78）；docs/mep-construction-guidance.md 与 docs/design-iterations/mep-lint-governance-20261006/review-manifest.json（MEP 计数 16→17 同步）"
+      - "docs/panel-layout.md、docs/CURRENT-VALUES.md、docs/design-iterations/INDEX.yaml（生成物重跑）；docs/README.md（现役目录计数 77→78）；docs/mep-construction-guidance.md 与 docs/design-iterations/mep-lint-governance-20261006/review-manifest.json（MEP 计数 16→17 同步）【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
       - "tests/server/*（本次设计改动的预期钉值同步）"
       - "docs/design-iterations/study-wardrobe-niche-20261216/round.yaml（本档案）"
     forbidden:
@@ -54,7 +54,7 @@ brief:
       - "不加 appearance / panel_group；不写点位 x/z。"
       - "不放宽测试断言、不删测试、不改 ci/baseline。"
   open_questions:
-    - "d_study 合页改东端使完成切口西缘由 x=6.1604 东移 50mm 至 6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 在 w_st_north 的穿点 (6.35,5.51) 距西侧成品门框 0.1896→0.1396m（<0.15m 净距圈、h=0.02 在门洞高度带内），verify:mep 新增 1 条 must_fix penetration_door_clearance（errors 16→17，warnings 257 不变）。设计书 E 仅授权改 strong-light-bedrooms-parent-door 并注明「其余内容不动」，本轮只同步预期红快照钉值，未改该路线几何；是否将该走地孔位西移/改线待业主或水电交底裁定。"
+    - "d_study 合页改东端使完成切口西缘由 x=6.1604 东移 50mm 至 6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 在 w_st_north 的穿点 (6.35,5.51) 距西侧成品门框 0.1896→0.1396m（<0.15m 净距圈、h=0.02 在门洞高度带内），verify:mep 新增 1 条 must_fix penetration_door_clearance（errors 16→17，warnings 257 不变）。设计书 E 仅授权改 strong-light-bedrooms-parent-door 并注明「其余内容不动」，本轮只同步预期红快照钉值，未改该路线几何；是否将该走地孔位西移/改线待业主或水电交底裁定。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
     - "开放格内 86 双联与 w_st_north 南脸开槽可行性、柜体侧板/层板避让、抽屉柜五金与层板承载待柜商深化图与水电交底确认。"
 datum:
   coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
@@ -83,7 +83,7 @@ fact_table:
       landing: "config/electrical.yaml 的 switch_parent_door / ac_panel_parent（type、neutral、height 保持；不新增 appearance/panel_group）"
       source: "2026-12-15 业主裁定"
     - id: ruling_03
-      statement: "书房门 d_study 合页由西端改东端（hinge: end，swing: inward 不变），门扇开启让开衣柜东端开放格；毛坯洞宽 0.9、高 2.445、door_leaf_width 0.8、door_leaf_height 2.2 不动。完成切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、门扇扫掠 x[6.2604,7.0604]×z[5.51,6.31]；面板中心距切口西缘 0.252，门扇扫掠离柜东脸 0.195。合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新西框 0.1396m <0.15m，新增 1 条 must_fix penetration_door_clearance（未改该路线几何，待裁定）。"
+      statement: "书房门 d_study 合页由西端改东端（hinge: end，swing: inward 不变），门扇开启让开衣柜东端开放格；毛坯洞宽 0.9、高 2.445、door_leaf_width 0.8、door_leaf_height 2.2 不动。完成切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、门扇扫掠 x[6.2604,7.0604]×z[5.51,6.31]；面板中心距切口西缘 0.252，门扇扫掠离柜东脸 0.195。合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新西框 0.1396m <0.15m，新增 1 条 must_fix penetration_door_clearance（未改该路线几何，待裁定）。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
       landing: "config/layout/model-geometry.yaml 的 d_study；config/anti-penetration.yaml door_swing 注记；tests/server/object-links.test.ts d_study 锚点；scripts/verify/placement/verify-furniture-placement.ts 与 tests/server/parent-room-study-swap.test.ts 的 d_study 扫掠域常量"
       source: "2026-12-15 业主裁定"
     - id: ruling_04
@@ -96,7 +96,7 @@ fact_table:
     - "resolvePointPlacementInWalls 实算：switch_parent_door (5.9584,5.51)、ac_panel_parent (5.8724,5.51)，与任务书给值一致（差 0，<1mm）。"
     - "finishedDoorCut / doorLeaf 实算：切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、扫掠 x[6.2604,7.0604]×z[5.51,6.31]；6.2104−5.9584=0.252、6.2604−6.0654=0.195。"
     - "家具摆位解算：study.seasonal_wardrobe_wall 中心 (5.1654,5.785)、rotation 0、行内 width 1.8/depth 0.55 不变。"
-    - "shared/mep-hvac-lint.ts 实算 verify:mep 17 errors / 257 warnings（改动前 16 errors / 257 warnings；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r 在 w_st_north 的派生穿点 (6.35,5.51) 距 d_study 新西框 6.2104 仅 0.1396m <0.15m；旧切口西框 6.1604 时 0.1896m）。"
+    - "shared/mep-hvac-lint.ts 实算 verify:mep 17 errors / 257 warnings（改动前 16 errors / 257 warnings；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r 在 w_st_north 的派生穿点 (6.35,5.51) 距 d_study 新西框 6.2104 仅 0.1396m <0.15m；旧切口西框 6.1604 时 0.1896m）。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
     - "COST-040-04 强电计价管长实算 450.01970878681345m（shared/mep-takeoff.ts 同回路 union 口径，verify:facts 对账通过）。"
     - "end_niche_width 最小可行宽 0.056（=2×0.018 立板 + 0.02 抽屉面留边）：0.001/0.01/0.05 均抛 RangeError；0.056 实建 AABB x[-0.90,0.90]，抽屉面宽 >0。"
   inferred:
@@ -123,13 +123,13 @@ objects:
   - id: schedule/phase-1/control.yaml
     change: "COST-040-04 quantity_declared.strong_power_conduit_m 451.23170878681344→450.01970878681345（strong-light-bedrooms-parent-door 沿墙东行段缩短 1.212m 的实算后果），追加沿革；schedule:render 更新 checklist/budget/cost/schedule 生成物。"
   - id: docs/mep-construction-guidance.md / docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
-    change: "MEP 计数同步 verify:mep 17 errors：§6 分桶表 must_fix 16→17、penetration_door_clearance 1→2（新增 strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m）；review-manifest summary.mep_buckets.must_fix_before_briefing 16→17。"
+    change: "MEP 计数同步 verify:mep 17 errors：§6 分桶表 must_fix 16→17、penetration_door_clearance 1→2（新增 strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m）；review-manifest summary.mep_buckets.must_fix_before_briefing 16→17。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
   - id: scripts/verify/placement/verify-furniture-placement.ts / tests/server/parent-room-study-swap.test.ts
     change: "d_study 门扇扫掠域常量由旧 x[6.15,7.05]×z[5.55,6.45] 更新为 shared/door-swing.ts 实算包络 x[6.2604,7.0604]×z[5.51,6.31]（hinge: end）；verify-furniture 报错文本改用常量插值。"
   - id: docs/panel-layout.md / docs/CURRENT-VALUES.md / docs/dressing-map.md / docs/design-iterations/INDEX.yaml
     change: "生成物重跑：panel-layout 更新两点位置与所在墙材质（93 面板），CURRENT-VALUES 更新指纹，dressing-map 无实质变化，INDEX 登记本轮 order 88；docs/README.md 现役迭代目录 77→78。"
   - id: tests/server
-    change: "按本次设计改动预期后果更新钉值：door-swing d_study 切口中心 6.5854→6.6354；finished-door-drawing d_study 切口/合页/回填侧改东合页口径；renovation-inspection d_study 侧边回填 x 7.0354→6.1854；penetration-derivation penetration_door_clearance 19→20（strong-floor-rooms-parent-bed-r 穿点保持 6.35，距新西框 0.1396m must_fix）；object-links d_study 锚点 hinge: start→end；mep-guidance-baseline errors 16→17 与分码 penetration_door_clearance 1→2；mep-hvac-lint errors 16→17、penetration_door_clearance 上限 1→2 并新增 d_study 新项断言。"
+    change: "按本次设计改动预期后果更新钉值：door-swing d_study 切口中心 6.5854→6.6354；finished-door-drawing d_study 切口/合页/回填侧改东合页口径；renovation-inspection d_study 侧边回填 x 7.0354→6.1854；penetration-derivation penetration_door_clearance 19→20（strong-floor-rooms-parent-bed-r 穿点保持 6.35，距新西框 0.1396m must_fix）；object-links d_study 锚点 hinge: start→end；mep-guidance-baseline errors 16→17 与分码 penetration_door_clearance 1→2；mep-hvac-lint errors 16→17、penetration_door_clearance 上限 1→2 并新增 d_study 新项断言。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
   - id: docs/design-iterations/study-wardrobe-niche-20261216/round.yaml
     change: "本轮单件套档案（index/brief/datum/fact_table/objects/review/implementation）。"
 review:
@@ -157,14 +157,14 @@ review:
     - command: "npm run verify:furniture"
       result: "furniture placement: OK (2 warning(s))。"
     - command: "npm run verify:mep"
-      result: "MEP lint: error (17 errors, 257 warnings)，三桶 must_fix 17 / survey 92 / envelope 165；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m <0.15m（预期后果，已记录 open_questions）。"
+      result: "MEP lint: error (17 errors, 257 warnings)，三桶 must_fix 17 / survey 92 / envelope 165；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m <0.15m（预期后果，已记录 open_questions）。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
     - command: "npm run verify:facts"
       result: "verify-facts: OK (218 warning(s))；COST-040-04 strong_power_conduit_m 与 takeoff 实算一致 450.01970878681345m。"
     - command: "npm run verify:all"
       result: "24/25 passed；仅 verify-mep 失败（ci/baseline/verify-all-failures.txt 既有基线项，17 error / 257 warning；较改前新增 strong-floor-rooms-parent-bed-r@d_study 西框净距 must_fix 1 条）。"
     - command: "npm run ci:verify-all"
       result: "实际失败 1 条，基线 1 条；无基线外新失败，对照通过。"
-  scope: "设计预演落盘；开放格与双联的面板实物排布、底盒开槽、柜体避让、抽屉/层板五金承载、柜顶收口与统一分缝拉手待柜商深化与水电交底确认；渲染与美学未验收。d_study 合页改东端新增 1 条既有走地路线 strong-floor-rooms-parent-bed-r@d_study 西框净距 must_fix（0.1396m <0.15m），按设计书 E 不改该路线几何，待裁定；verify:all 唯一失败 verify-mep 为既有基线项。"
+  scope: "设计预演落盘；开放格与双联的面板实物排布、底盒开槽、柜体避让、抽屉/层板五金承载、柜顶收口与统一分缝拉手待柜商深化与水电交底确认；渲染与美学未验收。d_study 合页改东端新增 1 条既有走地路线 strong-floor-rooms-parent-bed-r@d_study 西框净距 must_fix（0.1396m <0.15m），按设计书 E 不改该路线几何，待裁定；verify:all 唯一失败 verify-mep 为既有基线项。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
   deleted:
     - "config/house.yaml 三件注记中的「模型配方暂不能声明开放格与统一分缝/拉手」表述删除，改为「东端 300 开放格已落模型配方 end_niche_width: 0.30、整柜 1800×550 尺寸/位置不动」；统一分缝/拉手按柜商深化要求落采购 §16 的表述保留。"
     - "config/electrical.yaml switch_parent_door 旧「2026-12-14 挪 d_study 门洞东侧墙垛 along 2.905」现行注记改写为沿革并标注作废；ac_panel_parent 旧「床头东墙 w_mb_east east along 3.6」现行注记改写为沿革并标注作废。"
@@ -183,7 +183,7 @@ review:
     - "若点位误写 x/z 或 face_offset 非 -0.06：解算中心偏移；现点只声明 wall/wall_side/along/face_offset，由 resolvePointPlacementInWalls 实算核对。"
     - "若 d_study 合页改回或切口西框漂移：完成切口/扫掠/面板净距失守，或 strong-floor-rooms-parent-bed-r 穿点净距继续恶化；现由 door-swing / finished-door-drawing / penetration-derivation 与 verify-furniture 常量钉住。"
   not_in_this_batch:
-    - "verify:mep 17 条 error：既有 16 条（14 route_overlap + 1 suppressed_wall_crossing + 1 strong-floor-rooms-child-bed@d_bnw 门框净距 0.0645m）不在本轮范围；新增 1 条 strong-floor-rooms-parent-bed-r@d_study（0.1396m）是 d_study 合页改东端的几何后果，但设计书未授权改该路线，未动，待业主/水电交底裁定。"
+    - "verify:mep 17 条 error：既有 16 条（14 route_overlap + 1 suppressed_wall_crossing + 1 strong-floor-rooms-child-bed@d_bnw 门框净距 0.0645m）不在本轮范围；新增 1 条 strong-floor-rooms-parent-bed-r@d_study（0.1396m）是 d_study 合页改东端的几何后果，但设计书未授权改该路线，未动，待业主/水电交底裁定。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
     - "开放格内 86 双联实物排布、柜体深化（统一门板分缝、拐角侧板收口、抽屉五金、层板承载）按柜商深化图落采购 §16，未在本轮建模。"
 implementation:
   status: landed
