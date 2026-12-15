@@ -114,7 +114,7 @@ materials:
     current_stage: selection
     waste_rate: 1
     unit: set
-    notes: ["2套，主卫/客卫各一"]
+    notes: ["2套，主卫/客卫各一", "客卫 2026-12-14 已选汉斯格雅境雨130 手持花洒带置物台龙头套装（小欧淋控带置物台+沛适飞手持，明装无顶喷，型号 26865007/26865707/13141407/13161407/28063007）；主卫仍 selection，价格/安装待报价"]
 
   - id: sanitary_vanity_01
     name: "浴室柜组合"

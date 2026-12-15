@@ -94,10 +94,16 @@ export interface ShowerInterfaceEnvelope {
   railCenterAlong: number;
   railNorthAlong: number;
   railSouthAlong: number;
+  /** 置物台沿墙范围；未声明 platform 时为 null。 */
+  platformNorthAlong: number | null;
+  platformSouthAlong: number | null;
+  /** valve ∪ platform ∪ rail 的并集（不含手持；手持由调用方结合墙向并进去）。 */
+  fixtureNorthAlong: number;
+  fixtureSouthAlong: number;
 }
 
 const EPS = 1e-6;
-export const NICHE_BOTTOM_MIN = 1.36;
+export const NICHE_BOTTOM_MIN = 1.20;
 
 function isWallArray(walls: ReadonlyMap<string, PointWall> | readonly PointWall[]): walls is readonly PointWall[] {
   return Array.isArray(walls);
@@ -146,6 +152,31 @@ function tangentAt(wall: PointWall, along: number, label: string): PlanPoint {
 
 function rotationForTangent(tangent: PlanPoint): number {
   return Math.atan2(-tangent.z, tangent.x);
+}
+
+/**
+ * 墙脸点（along=0 或任意沿位）与切线的可复用出口：spatial verifier 的柱—门线检查
+ * 必须与 pipeBoxNicheGeometry 用同一个 origin（along=0 墙脸点），不能拿柱中心当前脸。
+ */
+export function pipeBoxWallFaceAt(
+  walls: ReadonlyMap<string, PointWall> | readonly PointWall[],
+  wallId: string,
+  wallSide: WallSide,
+  along: number,
+  label = '墙脸',
+): PointPlacementWall {
+  return resolveWallPoint(wallMap(walls), wallId, wallSide, along, label);
+}
+
+export function pipeBoxWallTangentAt(
+  walls: ReadonlyMap<string, PointWall> | readonly PointWall[],
+  wallId: string,
+  along: number,
+  label = '切线',
+): PlanPoint {
+  const wall = wallMap(walls).get(wallId);
+  if (!wall) throw new Error(`${label}: 宿主墙 "${wallId}" 不存在`);
+  return tangentAt(wall, along, label);
 }
 
 function rectAabb(center: PlanPoint, tangent: PlanPoint, normal: PlanPoint, width: number, depth: number): PlanAabb {
@@ -217,10 +248,15 @@ export function pipeBoxWallGeometry(
   if (box.wall === undefined || box.wall_side === undefined || box.along_start === undefined) {
     throw new Error(`包管 ${box.id}: wall/wall_side/along_start 必须同时声明或同时省略`);
   }
+  if (box.column_width !== undefined && box.column_width < box.width - EPS) {
+    throw new Error(`包管 ${box.id}: column_width 是砌体柱总宽，必须 ≥ width（${box.column_width} < ${box.width}）`);
+  }
   const wallIndex = wallMap(walls);
   const wall = wallIndex.get(box.wall);
   if (!wall) throw new Error(`包管 ${box.id}: 宿主墙 "${box.wall}" 不存在`);
-  const alongEnd = box.along_start + box.width;
+  // 可见砌体柱总宽 = column_width ?? width（包管本体）；贴砖/F5/包含检查都用它。
+  const columnWidth = box.column_width ?? box.width;
+  const alongEnd = box.along_start + columnWidth;
   const north = resolveWallPoint(wallIndex, box.wall, box.wall_side, box.along_start, `包管 ${box.id} 北端`);
   const south = resolveWallPoint(wallIndex, box.wall, box.wall_side, alongEnd, `包管 ${box.id} 南端`);
   if (south.along <= north.along + EPS) throw new Error(`包管 ${box.id}: width 必须 > 0`);
@@ -233,7 +269,7 @@ export function pipeBoxWallGeometry(
     wallSide: box.wall_side,
     alongStart: north.along,
     alongEnd: south.along,
-    width: box.width,
+    width: columnWidth,
     depth: box.depth,
     bottom: box.bottom,
     top: box.top,
@@ -242,7 +278,7 @@ export function pipeBoxWallGeometry(
     tangent,
     normal: front.normal,
     rotationY: rotationForTangent(tangent),
-    aabb: rectAabb(center, tangent, front.normal, box.width, box.depth),
+    aabb: rectAabb(center, tangent, front.normal, columnWidth, box.depth),
   };
 }
 
@@ -276,7 +312,8 @@ export function doorLineAlongOnWall(
 /**
  * 包管壁龛唯一几何解算：南北两边各按声明的参照解沿位（包管南面 / 花洒冷热水口中点 /
  * 三联动门线），净宽由两者沿位差派生。
- * L>0.25、宿主缺失、关系漂移、墙/墙侧不一致或标高越界全部抛错；不钳位、不缩小壁龛。
+ * 壁龛是砌体柱内的空腔：南北/上下必须严格落在柱体内（column_width ?? width）；
+ * 宿主缺失、关系漂移、墙/墙侧不一致、标高越界或越出柱体全部抛错；不钳位、不缩小壁龛。
  * 声明了 door_line 参照边时必须把门元素随 `doors` 传入，否则抛错。
  */
 export function pipeBoxNicheGeometry(
@@ -298,7 +335,7 @@ export function pipeBoxNicheGeometry(
   }
   const shelfThickness = niche.shelf_thickness ?? 0;
   if (niche.height <= shelfThickness + EPS) throw new Error(`包管 ${box.id}: niche height 必须大于 shelf_thickness`);
-  if (niche.bottom < NICHE_BOTTOM_MIN - EPS) throw new Error(`包管 ${box.id}: niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（F3 固定下限）`);
+  if (niche.bottom < NICHE_BOTTOM_MIN - EPS) throw new Error(`包管 ${box.id}: niche 底标高必须 ≥${NICHE_BOTTOM_MIN.toFixed(2)}m（壁龛底下限）`);
   const wallIndex = wallMap(walls);
   const wall = wallIndex.get(niche.wall);
   if (!wall) throw new Error(`包管 ${box.id}: niche 宿主墙 "${niche.wall}" 不存在`);
@@ -339,14 +376,14 @@ export function pipeBoxNicheGeometry(
   const alongSouth = resolveEdge('south', niche.along.south);
   const width = alongSouth - alongNorth;
   if (width <= EPS) throw new Error(`包管 ${box.id}: niche 净宽必须 > 0`);
-  // 壁龛是沿墙凸出的独立腔体，不是包管盒上的开洞：沿墙范围与包管重叠即拒绝，
-  // 接触（端点相等）合法。渲染层不得用遮挡补救这一关系错误。
-  if (alongNorth < boxGeometry.alongEnd - EPS && alongSouth > boxGeometry.alongStart + EPS) {
-    throw new Error(`包管 ${box.id}: niche 沿墙范围 [${alongNorth.toFixed(4)}, ${alongSouth.toFixed(4)}] 与包管范围 [${boxGeometry.alongStart.toFixed(4)}, ${boxGeometry.alongEnd.toFixed(4)}] 重叠`);
+  // 壁龛是砌体柱内的空腔（不是盒外凸出体）：南北/上下必须严格落在柱体内，
+  // 否则空腔会开出柱面或柱顶/柱底。柱范围 = column_width ?? width。
+  if (alongNorth <= boxGeometry.alongStart + EPS || alongSouth >= boxGeometry.alongEnd - EPS) {
+    throw new Error(`包管 ${box.id}: niche 沿墙范围 [${alongNorth.toFixed(4)}, ${alongSouth.toFixed(4)}] 必须严格落在砌体柱 [${boxGeometry.alongStart.toFixed(4)}, ${boxGeometry.alongEnd.toFixed(4)}] 内`);
   }
   const top = niche.bottom + niche.height;
-  if (niche.bottom < box.bottom - EPS || top > box.top + EPS) {
-    throw new Error(`包管 ${box.id}: niche 底/顶必须落在包管盒 ${box.bottom.toFixed(3)}–${box.top.toFixed(3)}m 内`);
+  if (niche.bottom <= box.bottom + EPS || top >= box.top - EPS) {
+    throw new Error(`包管 ${box.id}: niche 底/顶 ${niche.bottom.toFixed(3)}–${top.toFixed(3)}m 必须严格落在砌体柱 ${box.bottom.toFixed(3)}–${box.top.toFixed(3)}m 内`);
   }
   const layerHeight = (niche.height - shelfThickness) / niche.layers;
   const centerAlong = (alongNorth + alongSouth) / 2;
@@ -399,7 +436,20 @@ export function showerInterfaceEnvelope(midpointAlong: number, value: ShowerInte
     if (!Number.isFinite(number) || number <= 0) throw new Error(`花洒接口 ${name} 必须是 > 0 的有限数`);
   }
   if (!Number.isFinite(value.rail_offset)) throw new Error('花洒接口 rail_offset 必须是有限数');
+  const hasPlatformWidth = value.platform_width !== undefined;
+  const hasPlatformHeight = value.platform_height !== undefined;
+  if (hasPlatformWidth !== hasPlatformHeight) throw new Error('花洒接口 platform_width/platform_height 必须成对声明或同时省略');
+  if (hasPlatformWidth && (!Number.isFinite(value.platform_width) || value.platform_width! <= 0)) {
+    throw new Error('花洒接口 platform_width 必须是 > 0 的有限数');
+  }
+  if (hasPlatformHeight && (!Number.isFinite(value.platform_height) || value.platform_height! <= 0)) {
+    throw new Error('花洒接口 platform_height 必须是 > 0 的有限数');
+  }
   const railCenter = midpointAlong + value.rail_offset;
+  const platformNorthAlong = hasPlatformWidth ? midpointAlong - value.platform_width! / 2 : null;
+  const platformSouthAlong = hasPlatformWidth ? midpointAlong + value.platform_width! / 2 : null;
+  const norths = [midpointAlong - value.valve_max_width / 2, railCenter - value.rail_max_width / 2, ...(platformNorthAlong === null ? [] : [platformNorthAlong])];
+  const souths = [midpointAlong + value.valve_max_width / 2, railCenter + value.rail_max_width / 2, ...(platformSouthAlong === null ? [] : [platformSouthAlong])];
   return {
     centerAlong: midpointAlong,
     valveCenterAlong: midpointAlong,
@@ -408,5 +458,9 @@ export function showerInterfaceEnvelope(midpointAlong: number, value: ShowerInte
     railCenterAlong: railCenter,
     railNorthAlong: railCenter - value.rail_max_width / 2,
     railSouthAlong: railCenter + value.rail_max_width / 2,
+    platformNorthAlong,
+    platformSouthAlong,
+    fixtureNorthAlong: Math.min(...norths),
+    fixtureSouthAlong: Math.max(...souths),
   };
 }

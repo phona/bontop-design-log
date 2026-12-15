@@ -12,6 +12,10 @@ import {
   doorLineAlongOnWall,
   NicheDoorLineOffWallError,
   pipeBoxNicheGeometry,
+  pipeBoxWallFaceAt,
+  pipeBoxWallGeometry,
+  pipeBoxWallTangentAt,
+  resolveShowerColdHotMidpoint,
   showerInterfaceEnvelope,
   type MultiPanelSlidingDoorRunElement,
   type PlanPoint,
@@ -663,22 +667,30 @@ function spansOverlap(a: readonly [number, number], b: readonly [number, number]
 
 /**
  * 跨对象花洒/壁龛/门关系。沿墙位置由 schema + resolver 解算，这里只判组合级净空，
- * 数字全部来自对象声明，不硬编码 z：
+ * 数字全部来自对象声明，不硬编码 z。2026-12-14 客卫砌体柱后分三段：
+ * A（全 pipe_box，不依赖 niche）：
+ *   - 有 column_width：柱南端 = 门线（|along_start+column_width−doorAlong| ≤ EPS），
+ *     房间无多联动门线即 fail-closed；
+ *   - 有 shower_mount：目标存在/唯一、同墙同面、preview.mount_standoff == 盒深、
+ *     整组花洒（valve ∪ platform ∪ rail ∪ handset）落在柱范围内；手持停侧不沿墙只报一次。
+ * B（有 niche 的盒）：
  *   - 升降杆与壁龛整段错开，净距 ≥ 20mm；
- *   - 开关包络与包管盒沿墙错开，净距 ≥ 10mm；
- *   - F3 开关与壁龛沿墙有重叠时，开关顶面 + 0.28m（手的空间）≤ 壁龛底；
- *   - 手持花洒停靠包络不得压包管盒或壁龛；
- *   - F4 开关南端到门线净距 ≥ 80mm；壁龛南边到门线 ≥ 75mm（门框立柱墙角预留，门销售预留图 75–80）；
- *   - F5 整高砖带北端 = 包管南面。
+ *   - 未挂柱面时开关/手持不得压包管盒（挂柱面已由 A 的包含检查替代）；
+ *   - 有置物台：置物台顶 + 0.10m ≤ 壁龛底；无置物台：保留旧开关顶 + 0.28m fallback；
+ *   - 开关/置物台整组南端到门线 ≥ 0.07m；壁龛南边到门线 ≥ 0.075m；
+ *   - F5 整高砖带北端 = 柱南端（along_start + (column_width ?? width)）。
  */
 const VALVE_DOOR_MIN = 0.07;
+const PLATFORM_NICHE_MIN = 0.10;
+const VALVE_NICHE_FALLBACK = 0.28;
 
 export function validateShowerNicheRelations(input: ShowerNicheValidationInput): SpatialIssue[] {
   const issues: SpatialIssue[] = [];
   const source = input.source ?? 'config/model/envelope/openings.yaml + config/plumbing.yaml';
-  const boxes = input.elements.filter((element): element is Extract<SceneElement, { type: 'pipe_box' }> => element.type === 'pipe_box' && element.niche !== undefined);
-  if (boxes.length === 0) return issues;
-  const rooms = new Set(boxes.map((box) => box.room));
+  const pipeBoxes = input.elements.filter((element): element is Extract<SceneElement, { type: 'pipe_box' }> => element.type === 'pipe_box');
+  if (pipeBoxes.length === 0) return issues;
+  // rooms 取全部 pipe_box（不只是带 niche 的盒）：无龛的柱也要查柱—门线。
+  const rooms = new Set(pipeBoxes.map((box) => box.room));
   const doorElements = input.elements.filter(
     (element): element is MultiPanelSlidingDoorRunElement => element.type === 'multi_panel_sliding_door_run' && rooms.has(element.room),
   );
@@ -695,7 +707,103 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
     }
   }
 
+  // ── A：全 pipe_box 体检（柱—门线 / 挂柱面），不依赖 niche ──────────────
+  const mountClaimants = new Map<string, string[]>();
+  for (const box of pipeBoxes) {
+    if (box.shower_mount) mountClaimants.set(box.shower_mount, [...(mountClaimants.get(box.shower_mount) ?? []), box.id]);
+  }
+  for (const box of pipeBoxes) {
+    if (box.column_width !== undefined) {
+      if (box.wall === undefined || box.wall_side === undefined || box.along_start === undefined) {
+        issues.push({ level: 'error', code: 'shower_column_anchor_missing', entity: box.id, source, message: '砌体柱 column_width 要求完整 wall/wall_side/along_start（否则柱南端无法解算）', evidence: { box_id: box.id, column_width: box.column_width } });
+      } else {
+        const door = doors.get(box.room);
+        if (!door) {
+          issues.push({ level: 'error', code: 'shower_column_door_line_missing', entity: box.id, source, message: `房间 ${box.room} 缺三联动门线，砌体柱无法对齐到门线（column_width 语义 = 砌到门线）`, evidence: { room: box.room } });
+        } else {
+          let doorAlong: number | undefined;
+          try {
+            const origin = pipeBoxWallFaceAt(input.walls, box.wall, box.wall_side, 0, `包管 ${box.id}:柱北端`);
+            const tangent = pipeBoxWallTangentAt(input.walls, box.wall, 0, `包管 ${box.id}:柱`);
+            doorAlong = doorLineAlongOnWall(door, { x: origin.x, z: origin.z }, tangent, `包管 ${box.id}:柱门线`);
+          } catch (error) {
+            issues.push({ level: 'error', code: 'shower_door_wall_intersection_missing', entity: box.id, source, message: error instanceof Error ? error.message : String(error), evidence: { room: box.room, wall: box.wall } });
+          }
+          if (doorAlong !== undefined) {
+            const columnSouth = box.along_start + box.column_width;
+            if (Math.abs(columnSouth - doorAlong) > EPS) {
+              issues.push({ level: 'error', code: 'shower_column_door_line_mismatch', entity: box.id, source, message: `砌体柱南端 ${columnSouth.toFixed(4)}m ≠ 门线 ${doorAlong.toFixed(4)}m（柱应砌到门线）`, evidence: { column_south_along: columnSouth, door_along: doorAlong } });
+            }
+          }
+        }
+      }
+    }
+
+    if (box.shower_mount) {
+      const host = input.plumbing.find((point) => point.id === box.shower_mount);
+      const claimants = mountClaimants.get(box.shower_mount) ?? [];
+      if (claimants.length > 1 && claimants[0] === box.id) {
+        issues.push({ level: 'error', code: 'shower_mount_ambiguous', entity: box.shower_mount, source, message: `花洒 ${box.shower_mount} 被多个包管盒声明为安装面：${claimants.join(', ')}`, evidence: { host_id: box.shower_mount, box_ids: claimants } });
+      }
+      if (!host) {
+        issues.push({ level: 'error', code: 'shower_mount_target_missing', entity: box.shower_mount, source, message: `包管 ${box.id}.shower_mount 指向不存在的点位 ${box.shower_mount}`, evidence: { box_id: box.id, host_id: box.shower_mount } });
+      } else {
+        if (box.wall !== undefined && host.wall !== box.wall) {
+          issues.push({ level: 'error', code: 'shower_mount_wall_mismatch', entity: host.id, source, message: `花洒宿主墙 ${host.wall} 与包管墙 ${box.wall} 不一致`, evidence: { host_wall: host.wall, box_wall: box.wall } });
+        }
+        if (box.wall_side !== undefined && host.wallSide !== box.wall_side) {
+          issues.push({ level: 'error', code: 'shower_mount_wall_mismatch', entity: host.id, source, message: `花洒墙侧 ${host.wallSide} 与包管墙侧 ${box.wall_side} 不一致`, evidence: { host_wall_side: host.wallSide, box_wall_side: box.wall_side } });
+        }
+        if (!host.interface) {
+          issues.push({ level: 'error', code: 'shower_mount_preview_missing', entity: host.id, source, message: 'shower_mount 目标缺 interface，无法校验安装面/包络', evidence: { box_id: box.id, host_id: host.id } });
+        } else if (!host.interface.preview_geometry) {
+          issues.push({ level: 'error', code: 'shower_mount_preview_missing', entity: host.id, source, message: 'shower_mount 目标缺 preview_geometry（mount_standoff），无法校验安装面', evidence: { box_id: box.id, host_id: host.id } });
+        } else if (Math.abs(host.interface.preview_geometry.mount_standoff - box.depth) > EPS) {
+          issues.push({ level: 'error', code: 'shower_mount_standoff_mismatch', entity: host.id, source, message: `花洒 mount_standoff ${host.interface.preview_geometry.mount_standoff} ≠ 柱深 ${box.depth}`, evidence: { mount_standoff: host.interface.preview_geometry.mount_standoff, box_depth: box.depth } });
+        }
+
+        if (host.interface) {
+          try {
+            const midpoint = resolveShowerColdHotMidpoint(host.id, input.plumbing, input.walls);
+            const envelope = showerInterfaceEnvelope(midpoint.along, host.interface);
+            const geometry = pipeBoxWallGeometry(box, input.walls);
+            if (!geometry) throw new Error(`包管 ${box.id}: 墙锚不完整，无法解算柱范围`);
+            const sign = handsetAlongSign(host.interface.handset_side, geometry.tangent);
+            const spans: Array<readonly [number, number]> = [[envelope.fixtureNorthAlong, envelope.fixtureSouthAlong]];
+            if (Math.abs(sign) < 0.5) {
+              issues.push({ level: 'error', code: 'shower_handset_side_not_along_wall', entity: host.id, source, message: `手持停侧 "${host.interface.handset_side}" 不沿宿主墙方向（墙向 (${geometry.tangent.x.toFixed(3)},${geometry.tangent.z.toFixed(3)})）`, evidence: { handset_side: host.interface.handset_side, wall: box.wall } });
+            } else {
+              const center = envelope.railCenterAlong;
+              const reach = host.interface.handset_reach_max;
+              spans.push(sign > 0 ? [center, center + reach] : [center - reach, center]);
+            }
+            const north = Math.min(...spans.map((span) => span[0]));
+            const south = Math.max(...spans.map((span) => span[1]));
+            if (north < geometry.alongStart - EPS || south > geometry.alongEnd + EPS) {
+              issues.push({ level: 'error', code: 'shower_mount_outside_column', entity: host.id, source, message: `花洒整组沿墙包络 [${north.toFixed(4)}, ${south.toFixed(4)}] 越出砌体柱 [${geometry.alongStart.toFixed(4)}, ${geometry.alongEnd.toFixed(4)}]`, evidence: { fixture_along: [north, south], column_along: [geometry.alongStart, geometry.alongEnd] } });
+            }
+          } catch (error) {
+            issues.push({ level: 'error', code: 'shower_interface_invalid', entity: host.id, source, message: error instanceof Error ? error.message : String(error), evidence: { box_id: box.id, host_id: host.id } });
+          }
+        }
+      }
+    }
+  }
+
+  // ── B：有 niche 的盒，净距与 F5 ─────────────────────────────────────────
+  const boxes = pipeBoxes.filter((box) => box.niche !== undefined);
   for (const box of boxes) {
+    // rail_center/cold_hot_midpoint 参照边需要花洒 interface 才能解 rail_offset；
+    // 先显形 shower_interface_missing，避免几何解算把它变成 shower_niche_geometry_invalid。
+    const preRef = [box.niche!.along.north, box.niche!.along.south]
+      .find((edge) => edge.edge === 'cold_hot_midpoint' || edge.edge === 'rail_center');
+    if (preRef) {
+      const preHost = input.plumbing.find((point) => point.id === preRef.host);
+      if (!preHost?.interface) {
+        issues.push({ level: 'error', code: 'shower_interface_missing', entity: preHost?.id ?? preRef.host, source, message: '花洒点位缺少 interface（valve_max_width/valve_top_max/rail_max_width/handset_side/handset_reach_max），无法解算杆中心/壁龛边', evidence: { box_id: box.id, host_id: preRef.host } });
+        continue;
+      }
+    }
     let niche: ReturnType<typeof pipeBoxNicheGeometry>;
     try {
       niche = pipeBoxNicheGeometry(box, input.plumbing, input.walls, doorElements);
@@ -703,13 +811,14 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
       if (error instanceof NicheDoorLineOffWallError) {
         issues.push({ level: 'error', code: 'shower_door_wall_intersection_missing', entity: box.id, source, message: error.message, evidence: { room: box.room, wall: box.niche!.wall } });
       } else {
-        issues.push({ level: 'error', code: 'shower_niche_geometry_invalid', entity: box.id, source, message: error instanceof Error ? error.message : String(error), evidence: { box_id: box.id, width: box.width } });
+        issues.push({ level: 'error', code: 'shower_niche_geometry_invalid', entity: box.id, source, message: error instanceof Error ? error.message : String(error), evidence: { box_id: box.id, width: box.width, column_width: box.column_width } });
       }
       continue;
     }
-    const expectedTileNorth = box.along_start! + box.width;
+    const columnWidth = box.column_width ?? box.width;
+    const expectedTileNorth = box.along_start! + columnWidth;
     if (input.tileBands === undefined) {
-      issues.push({ level: 'error', code: 'shower_tile_band_context_missing', entity: box.id, source, message: '缺墙 finish.tile_bands 上下文，无法执行 F5 整高砖带北端=包管南面检查', evidence: { room: box.room, wall: niche.wallId } });
+      issues.push({ level: 'error', code: 'shower_tile_band_context_missing', entity: box.id, source, message: '缺墙 finish.tile_bands 上下文，无法执行 F5 整高砖带北端=砌体柱南端检查', evidence: { room: box.room, wall: niche.wallId } });
     } else {
       const fullHeightBands = input.tileBands.filter((band) => band.wall === niche.wallId && band.room === box.room && Math.abs(band.height - box.top) <= EPS);
       if (fullHeightBands.length === 0) {
@@ -720,7 +829,7 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
         const band = fullHeightBands[0];
         const tileNorth = Math.min(...band.along);
         if (Math.abs(tileNorth - expectedTileNorth) > EPS) {
-          issues.push({ level: 'error', code: 'shower_tile_band_pipe_box_misaligned', entity: band.id, source, message: `F5 整高砖带北端 ${tileNorth.toFixed(4)}m ≠ 包管 along_start+width ${expectedTileNorth.toFixed(4)}m（L=${box.width.toFixed(3)}m）`, evidence: { band_id: band.id, box_id: box.id, tile_north_along: tileNorth, expected_north_along: expectedTileNorth, box_width: box.width } });
+          issues.push({ level: 'error', code: 'shower_tile_band_pipe_box_misaligned', entity: band.id, source, message: `F5 整高砖带北端 ${tileNorth.toFixed(4)}m ≠ 砌体柱 along_start+column_width ${expectedTileNorth.toFixed(4)}m（column_width=${columnWidth.toFixed(3)}m）`, evidence: { band_id: band.id, box_id: box.id, tile_north_along: tileNorth, expected_north_along: expectedTileNorth, column_width: columnWidth } });
         }
       }
     }
@@ -729,14 +838,28 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
     const showerRef = [box.niche!.along.north, box.niche!.along.south].find((edge) => edge.edge === 'cold_hot_midpoint' || edge.edge === 'rail_center');
     const host = showerRef ? input.plumbing.find((point) => point.id === showerRef.host) : undefined;
     let envelope: ShowerInterfaceEnvelope | null = null;
+    let hasPlatform = false;
     if (showerRef) {
       if (!host?.interface || niche.midpointAlong === null) {
         issues.push({ level: 'error', code: 'shower_interface_missing', entity: host?.id ?? showerRef.host, source, message: '花洒点位缺少 interface（valve_max_width/valve_top_max/rail_max_width/handset_side/handset_reach_max），无法校验杆区/壁龛/门框净空', evidence: { box_id: box.id, host_id: showerRef.host } });
         continue;
       }
-      envelope = showerInterfaceEnvelope(niche.midpointAlong, host.interface);
+      try {
+        envelope = showerInterfaceEnvelope(niche.midpointAlong, host.interface);
+      } catch (error) {
+        issues.push({ level: 'error', code: 'shower_interface_invalid', entity: host.id, source, message: error instanceof Error ? error.message : String(error), evidence: { box_id: box.id, host_id: host.id } });
+        continue;
+      }
+      const platformWidth = host.interface.platform_width;
+      const platformHeight = host.interface.platform_height;
+      hasPlatform = platformWidth !== undefined && platformHeight !== undefined;
+      if (hasPlatform && platformWidth! < host.interface.valve_max_width - EPS) {
+        issues.push({ level: 'error', code: 'shower_platform_narrower_than_valve', entity: host.id, source, message: `置物台宽 ${platformWidth} < 开关宽 ${host.interface.valve_max_width}，会留下开关顶进壁龛的空档`, evidence: { platform_width: platformWidth, valve_max_width: host.interface.valve_max_width } });
+      }
       const nicheSpan = [niche.alongNorth, niche.alongSouth] as const;
       const boxSpan = [box.along_start!, expectedTileNorth] as const;
+      const mountBox = pipeBoxes.find((candidate) => candidate.shower_mount === host.id);
+      const mountedOnThisBox = mountBox?.id === box.id;
 
       const railGap = Math.max(envelope.railNorthAlong - niche.alongSouth, niche.alongNorth - envelope.railSouthAlong);
       if (railGap < 0.02 - EPS) {
@@ -750,27 +873,39 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
         });
       }
 
-      const valveBoxGap = Math.max(envelope.valveNorthAlong - boxSpan[1], boxSpan[0] - envelope.valveSouthAlong);
-      // 2026-12-07 业主裁定开关紧挨包管南侧（包管凸出 200，开关进深 ≤120，两者前后错开），所以只要求沿墙不重叠。
-      if (valveBoxGap < -EPS) {
-        issues.push({ level: 'error', code: 'shower_valve_pipe_box_clearance', entity: host.id, source, message: `花洒开关包络与包管盒沿墙重叠 ${(-valveBoxGap * 1000).toFixed(1)}mm`, evidence: { valve_north_along: envelope.valveNorthAlong, valve_south_along: envelope.valveSouthAlong, box_along: boxSpan, gap_m: valveBoxGap, required_m: 0 } });
-      }
-
-      if (spansOverlap([envelope.valveNorthAlong, envelope.valveSouthAlong], nicheSpan)) {
-        const valveTop = host.interface.valve_top_max;
-        if (valveTop + 0.28 > niche.bottom + EPS) {
-          issues.push({ level: 'error', code: 'shower_valve_niche_vertical_clearance', entity: host.id, source, message: `开关顶面 ${valveTop.toFixed(3)}m + 0.28m = ${(valveTop + 0.28).toFixed(3)}m，侵入壁龛底 ${niche.bottom.toFixed(3)}m`, evidence: { valve_top_max: valveTop, required_offset_m: 0.28, niche_bottom: niche.bottom } });
+      const sign = handsetAlongSign(host.interface.handset_side, niche.tangent);
+      if (!mountedOnThisBox) {
+        const valveBoxGap = Math.max(envelope.valveNorthAlong - boxSpan[1], boxSpan[0] - envelope.valveSouthAlong);
+        if (valveBoxGap < -EPS) {
+          issues.push({ level: 'error', code: 'shower_valve_pipe_box_clearance', entity: host.id, source, message: `花洒开关包络与包管盒沿墙重叠 ${(-valveBoxGap * 1000).toFixed(1)}mm`, evidence: { valve_north_along: envelope.valveNorthAlong, valve_south_along: envelope.valveSouthAlong, box_along: boxSpan, gap_m: valveBoxGap, required_m: 0 } });
         }
       }
 
-      const sign = handsetAlongSign(host.interface.handset_side, niche.tangent);
+      if (hasPlatform) {
+        const platformSpan = [envelope.platformNorthAlong!, envelope.platformSouthAlong!] as const;
+        if (spansOverlap(platformSpan, nicheSpan)) {
+          const platformTop = host.interface.valve_top_max + host.interface.platform_height!;
+          if (platformTop + PLATFORM_NICHE_MIN > niche.bottom + EPS) {
+            issues.push({ level: 'error', code: 'shower_platform_niche_vertical_clearance', entity: host.id, source, message: `置物台顶 ${platformTop.toFixed(3)}m + ${PLATFORM_NICHE_MIN}m = ${(platformTop + PLATFORM_NICHE_MIN).toFixed(3)}m，侵入壁龛底 ${niche.bottom.toFixed(3)}m`, evidence: { platform_top: platformTop, required_offset_m: PLATFORM_NICHE_MIN, niche_bottom: niche.bottom } });
+          }
+        }
+      } else if (spansOverlap([envelope.valveNorthAlong, envelope.valveSouthAlong], nicheSpan)) {
+        const valveTop = host.interface.valve_top_max;
+        if (valveTop + VALVE_NICHE_FALLBACK > niche.bottom + EPS) {
+          issues.push({ level: 'error', code: 'shower_valve_niche_vertical_clearance', entity: host.id, source, message: `无置物台 fallback：开关顶面 ${valveTop.toFixed(3)}m + ${VALVE_NICHE_FALLBACK}m = ${(valveTop + VALVE_NICHE_FALLBACK).toFixed(3)}m，侵入壁龛底 ${niche.bottom.toFixed(3)}m`, evidence: { valve_top_max: valveTop, required_offset_m: VALVE_NICHE_FALLBACK, niche_bottom: niche.bottom } });
+        }
+      }
+
       if (Math.abs(sign) < 0.5) {
-        issues.push({ level: 'error', code: 'shower_handset_side_not_along_wall', entity: host.id, source, message: `手持停侧 "${host.interface.handset_side}" 不沿宿主墙方向（墙向 (${niche.tangent.x.toFixed(3)},${niche.tangent.z.toFixed(3)})）`, evidence: { handset_side: host.interface.handset_side, wall: niche.wallId } });
+        // A 已对声明了 shower_mount 的宿主报过；这里只补未声明挂载的情况，避免重复。
+        if (!mountBox) {
+          issues.push({ level: 'error', code: 'shower_handset_side_not_along_wall', entity: host.id, source, message: `手持停侧 "${host.interface.handset_side}" 不沿宿主墙方向（墙向 (${niche.tangent.x.toFixed(3)},${niche.tangent.z.toFixed(3)})）`, evidence: { handset_side: host.interface.handset_side, wall: niche.wallId } });
+        }
       } else {
         const center = envelope.railCenterAlong;
         const reach = host.interface.handset_reach_max;
         const handset: readonly [number, number] = sign > 0 ? [center, center + reach] : [center - reach, center];
-        if (spansOverlap(handset, boxSpan)) {
+        if (!mountedOnThisBox && spansOverlap(handset, boxSpan)) {
           issues.push({ level: 'error', code: 'shower_handset_pipe_box_clearance', entity: host.id, source, message: `手持花洒停靠包络（自杆中心向${sign > 0 ? '沿位增大' : '沿位减小'}侧 ${reach.toFixed(3)}m）压到包管盒`, evidence: { handset_along: handset, box_along: boxSpan, handset_side: host.interface.handset_side } });
         }
         if (spansOverlap(handset, nicheSpan)) {
@@ -792,10 +927,12 @@ export function validateShowerNicheRelations(input: ShowerNicheValidationInput):
       continue;
     }
     if (envelope) {
-      const valveDoorGap = doorAlong - envelope.valveSouthAlong;
-      // 下限 0.07：2026-12-07 业主接受「开关 380 紧挨门框、进门伸手就是开关」（贴完砖 65–85）。
+      const fixtureSouth = hasPlatform
+        ? Math.max(envelope.valveSouthAlong, envelope.platformSouthAlong!)
+        : envelope.valveSouthAlong;
+      const valveDoorGap = doorAlong - fixtureSouth;
       if (valveDoorGap < VALVE_DOOR_MIN - EPS) {
-        issues.push({ level: 'error', code: 'shower_valve_door_clearance', entity: host!.id, source, message: `开关南端距门线 ${(valveDoorGap * 1000).toFixed(1)}mm < 70mm`, evidence: { valve_south_along: envelope.valveSouthAlong, door_along: doorAlong, gap_m: valveDoorGap, required_m: VALVE_DOOR_MIN } });
+        issues.push({ level: 'error', code: 'shower_valve_door_clearance', entity: host!.id, source, message: `开关/置物台南端距门线 ${(valveDoorGap * 1000).toFixed(1)}mm < 70mm`, evidence: { fixture_south_along: fixtureSouth, door_along: doorAlong, gap_m: valveDoorGap, required_m: VALVE_DOOR_MIN } });
       }
     }
     const nicheDoorGap = doorAlong - niche.alongSouth;

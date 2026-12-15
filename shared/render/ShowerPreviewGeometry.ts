@@ -13,7 +13,8 @@ const EPS = 1e-6;
 export interface ShowerPreviewGeometrySpec {
   wallId: string;
   wallSide: WallSide;
-  wallFace: PlanPoint;
+  /** 声明安装面（墙完成面 + mount_standoff；挂柱面时 = 柱前脸）。 */
+  mountFace: PlanPoint;
   normal: PlanPoint;
   tangent: PlanPoint;
   rotationY: number;
@@ -24,21 +25,25 @@ export interface ShowerPreviewGeometrySpec {
     bottom: number;
     top: number;
   };
+  /** 置物台；未声明 platform 时为 null。 */
+  platform: {
+    width: number;
+    height: number;
+    depth: number;
+    top: number;
+  } | null;
   rail: {
     centerAlongOffset: number;
     diameter: number;
     bottom: number;
     top: number;
+    bracketHeight: number;
+    bracketDepth: number;
   };
   handset: {
     centerAlongOffset: number;
     length: number;
     restHeight: number;
-  };
-  spout: {
-    centerAlongOffset: number;
-    reach: number;
-    height: number;
   };
 }
 
@@ -72,7 +77,8 @@ function partMesh(
 
 /**
  * 客卫专用花洒预览件：所有尺寸来自 interface.preview_geometry，平面锚点来自冷热水口中点解算。
- * 本地 +X = 沿墙 tangent，+Z = 朝房间法线；组原点贴在宿主墙完成面，不使用给排水薄板 0.075m 偏移。
+ * 本地 +X = 沿墙 tangent，+Z = 朝房间法线；组原点贴在声明安装面（墙完成面 + mount_standoff），
+ * 挂包管柱面时 mount_standoff = 柱深 0.20，不使用给排水薄板 0.075m 偏移。
  */
 export function buildShowerPreview(
   host: ShowerNichePlumbingPoint,
@@ -87,7 +93,9 @@ export function buildShowerPreview(
   const railDiameter = positive(preview.rail_diameter, 'rail_diameter');
   const handsetLength = positive(preview.handset_length, 'handset_length');
   const handsetRestHeight = nonNegative(preview.handset_rest_height, 'handset_rest_height');
-  const spoutReach = positive(preview.spout_reach, 'spout_reach');
+  const mountStandoff = nonNegative(preview.mount_standoff, 'mount_standoff');
+  const bracketHeight = positive(preview.rail_bracket_height, 'rail_bracket_height');
+  const platformDepth = positive(preview.platform_depth, 'platform_depth');
   const valveBottom = nonNegative(preview.valve_bottom, 'valve_bottom');
   const railBottom = nonNegative(preview.rail_bottom, 'rail_bottom');
   const railTop = positive(preview.rail_top, 'rail_top');
@@ -101,6 +109,15 @@ export function buildShowerPreview(
   }
   if (handsetRestHeight - handsetLength / 2 < railBottom - EPS || handsetRestHeight + handsetLength / 2 > railTop + EPS) {
     throw new Error(`花洒 ${host.id}: 手持停靠包络必须落在 preview rail_bottom–rail_top 内`);
+  }
+
+  const hasPlatformWidth = value.platform_width !== undefined;
+  const hasPlatformHeight = value.platform_height !== undefined;
+  if (hasPlatformWidth !== hasPlatformHeight) throw new Error(`花洒 ${host.id}: platform_width/platform_height 必须成对声明或同时省略`);
+  const platformWidth = hasPlatformWidth ? positive(value.platform_width!, 'platform_width') : null;
+  const platformHeight = hasPlatformHeight ? positive(value.platform_height!, 'platform_height') : null;
+  if (platformWidth !== null && platformWidth < value.valve_max_width - EPS) {
+    throw new Error(`花洒 ${host.id}: 置物台宽 ${platformWidth} < 开关宽 ${value.valve_max_width}，会留下开关顶进壁龛的空档`);
   }
 
   const midpoint = resolveShowerColdHotMidpoint(host.id, plumbing, walls);
@@ -125,6 +142,10 @@ export function buildShowerPreview(
   }
   const handsetLocalOffset = railLocalOffset + handsetLocalSign * value.handset_reach_max;
   const rotationY = Math.atan2(midpoint.normal.x, midpoint.normal.z);
+  const mountFace = {
+    x: midpoint.x + midpoint.normal.x * mountStandoff,
+    z: midpoint.z + midpoint.normal.z * mountStandoff,
+  };
   const group = new THREE.Group();
   group.name = `shower-preview:${host.id}`;
 
@@ -137,6 +158,18 @@ export function buildShowerPreview(
   valve.userData.previewDimensions = { width: value.valve_max_width, height: valveHeight, depth: valveDepth };
   group.add(valve);
 
+  if (platformWidth !== null && platformHeight !== null) {
+    const platformTop = valveTop + platformHeight;
+    const platform = partMesh(
+      new THREE.BoxGeometry(platformWidth, platformHeight, platformDepth),
+      metalMaterial(0xb9bec2),
+      'platform-shelf',
+      [0, valveTop + platformHeight / 2, platformDepth / 2],
+    );
+    platform.userData.previewDimensions = { width: platformWidth, height: platformHeight, depth: platformDepth, top: platformTop };
+    group.add(platform);
+  }
+
   const rail = partMesh(
     new THREE.CylinderGeometry(railDiameter / 2, railDiameter / 2, railTop - railBottom, 16),
     metalMaterial(0xc7cbd0),
@@ -145,21 +178,19 @@ export function buildShowerPreview(
   );
   group.add(rail);
 
-  const spout = partMesh(
-    new THREE.CylinderGeometry(railDiameter / 2, railDiameter / 2, spoutReach, 16),
-    metalMaterial(0xc7cbd0),
-    'top-spout-arm',
-    [railLocalOffset, railTop, spoutReach / 2],
-  );
-  spout.rotation.x = Math.PI / 2;
-  group.add(spout);
-  const joint = partMesh(
-    new THREE.SphereGeometry(railDiameter / 2, 16, 10),
-    metalMaterial(0xc7cbd0),
-    'top-spout-joint',
-    [railLocalOffset, railTop, spoutReach],
-  );
-  group.add(joint);
+  const bracketMaterial = metalMaterial(0xc7cbd0);
+  for (const [part, centerY] of [
+    ['rail-bracket-bottom', railBottom + bracketHeight / 2],
+    ['rail-bracket-top', railTop - bracketHeight / 2],
+  ] as const) {
+    const bracket = partMesh(
+      new THREE.BoxGeometry(value.rail_max_width, bracketHeight, railDiameter),
+      bracketMaterial,
+      part,
+      [railLocalOffset, centerY, railDiameter / 2],
+    );
+    group.add(bracket);
+  }
 
   // 手持厚度/弯头曲率未声明：用零厚度竖向剪影表达，不从杆宽反推实体厚度。
   const handsetGeometry = new THREE.BufferGeometry().setFromPoints([
@@ -172,21 +203,30 @@ export function buildShowerPreview(
   handset.position.set(handsetLocalOffset, handsetRestHeight, railDiameter);
   group.add(handset);
 
-  group.position.set(midpoint.x, 0, midpoint.z);
+  group.position.set(mountFace.x, 0, mountFace.z);
   group.rotation.y = rotationY;
   return {
     group,
     geometry: {
       wallId: midpoint.wallId,
       wallSide: midpoint.wallSide,
-      wallFace: { x: midpoint.x, z: midpoint.z },
+      mountFace,
       normal: midpoint.normal,
       tangent: midpoint.tangent,
       rotationY,
       valve: { width: value.valve_max_width, height: valveHeight, depth: valveDepth, bottom: valveBottom, top: valveTop },
-      rail: { centerAlongOffset: value.rail_offset, diameter: railDiameter, bottom: railBottom, top: railTop },
+      platform: platformWidth !== null && platformHeight !== null
+        ? { width: platformWidth, height: platformHeight, depth: platformDepth, top: valveTop + platformHeight }
+        : null,
+      rail: {
+        centerAlongOffset: value.rail_offset,
+        diameter: railDiameter,
+        bottom: railBottom,
+        top: railTop,
+        bracketHeight,
+        bracketDepth: railDiameter,
+      },
       handset: { centerAlongOffset: handsetLocalOffset / alongSign, length: handsetLength, restHeight: handsetRestHeight },
-      spout: { centerAlongOffset: value.rail_offset, reach: spoutReach, height: railTop },
     },
   };
 }
