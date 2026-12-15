@@ -1128,7 +1128,7 @@ function emitFurniture(
         writer.addRectSolid(DXF_LAYERS.FURN[0], Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
       }
       const [cx, cy] = toDxf(placement.x, placement.z);
-      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 580×455' : item.type === 'flue_shaft' ? '烟道井·图纸读数 ±0.03m' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
+      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
       writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(furnitureLabel, furnitureLabel));
     }
   }

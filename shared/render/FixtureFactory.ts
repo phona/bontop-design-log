@@ -835,14 +835,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 公共烟道井：贴东/南墙的落地实心体，穿吊顶至楼板；抖家图纸读数、未实测（±0.03m）。
+    // 公共烟道井：贴东/南墙的落地实心体，穿吊顶至楼板；外框为 2026-12-15 业主实测 0.410×0.460m（配方尺寸仅模板比例，渲染按声明宽深自动缩放）。
     type: 'flue_shaft',
     parts: [
       { shape: 'box', size: [0.409, 2.91, 0.37], position: [0, 1.455, 0], color: '#b9b6ae', roughness: 0.9, part: 'flue-shaft-solid', materialRole: 'ceramic' },
     ],
   },
   {
-    // 烟道包管：红砖立砌 + 轻质填充 + 抹灰贴砖；580×455mm 为业主裁定完成面包络。
+    // 烟道包管：西面红砖立砌 60mm+饰面、北面挂网抹灰贴砖约 30mm；495×490mm 为 2026-12-15 业主二次裁定完成面包络（配方尺寸仅模板比例，渲染按声明宽深自动缩放）。
     type: 'masonry_wrap',
     parts: [
       { shape: 'box', size: [0.58, 2.91, 0.455], position: [0, 1.455, 0], color: '#b9b6ae', roughness: 0.9, part: 'flue-masonry-wrap', materialRole: 'ceramic' },

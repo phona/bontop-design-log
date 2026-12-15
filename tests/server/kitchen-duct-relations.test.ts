@@ -91,12 +91,12 @@ test('移动灶台后烟机出风口平面与 host_top 标高跟随，路线起�
   const placement = resolvePointPlacementInWalls(outlet, pointWalls, mountHosts, pointPlacementIndex(plumbing));
   assert.ok(placement.placement);
   assert.ok(Math.abs(placement.placement.x - 10.7255) < 1e-9);
-  assert.ok(Math.abs(placement.placement.z - 0.465) < 1e-9);
+  assert.ok(Math.abs(placement.placement.z - 0.4475) < 1e-9); // 2026-12-15 灶台柜二次让位后基准 0.3475 + 注入 0.1
   assert.ok(Math.abs(resolvePointHeight(outlet, mountHosts)! - 1.923) < 1e-9);
 
   const mep = parseMepCoordination(`version: '1'\nstatus: preliminary\nlayers:\n  strong_power: {label: strong, color: '#fff', height: 2.55}\n  weak_power: {label: weak, color: '#fff', height: 2.6}\n  water_supply: {label: water, color: '#fff', height: 0.18}\n  drainage: {label: drain, color: '#fff', height: 0.1}\n  refrigerant: {label: ref, color: '#fff', height: 2.6}\n  condensate: {label: cond, color: '#fff', height: 2.65}\n  supply_air: {label: sa, color: '#fff', height: 2.68}\n  return_air: {label: ra, color: '#fff', height: 2.72}\n  kitchen_exhaust: {label: exhaust, color: '#fff', height: 2.62}\n  gas: {label: gas, color: '#fff', height: 1.1}\n  flue: {label: flue, color: '#fff', height: 1.68}\nroutes:\n  - {id: test, layer: kitchen_exhaust, status: inferred, from: duct_kitchen_hood_outlet, to: {x: 10.7255, z: 0.89, y: 2.62}, via: [{kind: vertical_to, height: to}], from_height: 1.923, to_height: 2.62}\n`);
   const report = resolveMepRoutes(mep, { electrical: [], plumbing, ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [], pointWalls, mountHosts });
   assert.deepEqual(report.routes[0].unresolved, []);
-  assert.ok(Math.abs(report.routes[0].points[0].z - 0.465) < 1e-9);
+  assert.ok(Math.abs(report.routes[0].points[0].z - 0.4475) < 1e-9);
   assert.ok(Math.abs((report.routes[0].points[0].y ?? 0) - 1.923) < 1e-9);
 });
