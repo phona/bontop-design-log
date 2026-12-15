@@ -403,7 +403,7 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
     assert.ok(result.pointIds.includes('electrical:sock_gbath_robot'));
   });
 
-  it('正查 PKG-150 保留全家具范围，口袋门归 PKG-090', () => {
+  it('正查 PKG-150 保留全家具范围，口袋门与南挡板归 PKG-090', () => {
     const furnitureLink = links.links.find((item) => item.id === 'MODEL-PKG-150');
     assert.ok(furnitureLink, 'MODEL-PKG-150 必须存在');
     const project: ProjectScopeInput = {
@@ -411,6 +411,7 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
         rooms: [{id: 'kitchen'}],
         sceneElements: [
           {id: 'kitchen_dining_sliding_door', type: 'pocket_door_run'},
+          {id: 'kitchen_pocket_door_south_baffle', type: 'wall_run'},
           {id: 'kitchen.pocket_door_appliance_cabinet', type: 'pocket_door_appliance_cabinet'},
         ],
       },
@@ -423,11 +424,18 @@ describe('issue #98 PR-4： furnishings ids 选择器 ↔ 包/验收项（真实
     assert.ok(doorLink, 'MODEL-PKG-090 必须存在');
     const doorResult = resolvePackageScope(doorLink, project);
     assert.ok(doorResult.objectIds.includes('kitchen_dining_sliding_door'));
+    assert.ok(doorResult.objectIds.includes('kitchen_pocket_door_south_baffle'));
     assert.ok(!doorResult.objectIds.includes('pocket_screen_kitchen'));
     assert.ok(!doorResult.objectIds.includes('pocket_door_concealment_kitchen'));
     const index = buildObjectPackageIndex(links.links, project);
     assert.ok(index.get('kitchen_dining_sliding_door')?.includes('PKG-090'));
+    assert.ok(index.get('kitchen_pocket_door_south_baffle')?.includes('PKG-090'));
     assert.equal(index.get('pocket_door_concealment_kitchen'), undefined);
+
+    const pkg020Link = links.links.find((item) => item.id === 'MODEL-PKG-020');
+    assert.ok(pkg020Link, 'MODEL-PKG-020 必须存在');
+    const pkg020Result = resolvePackageScope(pkg020Link, project);
+    assert.ok(!pkg020Result.objectIds.includes('kitchen_pocket_door_south_baffle'));
   });
 
   it('验收项按对象 id 可追溯：check_plumb_external_vanity_waterproof 点名 gbath.vanity 且挂 PKG-050', () => {

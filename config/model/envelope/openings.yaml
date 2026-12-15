@@ -1,7 +1,7 @@
 # envelope/openings.yaml：围护构件对象（issue #98 第三阶段 S1 自 config/layout/overlay.yaml 原样搬迁）。
 # bay_sill 21 + curtain_run 3 + curtain 7 + railing_run 2 + shower_screen 1
 # + pocket_door_run 1 + single_pocket_door_run 0 + multi_panel_sliding_door_run 1 + pipe_box 3 + wall_fill 1
-# + surface_strip 6 + demo_door 1 + demo_railing 1 = 48 个对象（2026-12-06 厨房北墙纠错为 CW2575 高窗、删除通高 curtain_run；2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变），id 零重编号。
+# + wall_run 1 + surface_strip 6 + demo_door 1 + demo_railing 1 = 49 个对象（2026-12-15 新增口袋门南挡板 wall_run 1 项，单文件实际 elements 47→48，头注 wall_fill 1 历史差额保留；2026-12-06 厨房北墙纠错为 CW2575 高窗、删除通高 curtain_run；2026-12-04 删 mbath_single_pocket_door 改平开门，2026-12-03 删洗漱区布帘/百叶/磨砂隐私层；2026-12-05 新增客厅西墙100mm台阶找平层与表面剥离 6 项、待拆门/栏杆 2 项；2026-12-06 补厨房北窗 100×370 低矮墙；2026-12-07 客卫固定屏改三联动门，对象总数不变），id 零重编号。
 # suppress 改判（2026-11-07 issue #98 第三阶段 S3）：原随本文件迁入的 suppress 8 条已迁往
 # config/layout/model-geometry.yaml 墙条目的 suppressed:{reason,replacement}（13 面墙，
 # replacement 直引本文件的 curtain_run/railing_run id）；语义唯一权威实现 shared/suppression.ts。
@@ -641,11 +641,12 @@ elements:
   # 到顶极窄边长虹玻璃，高 2.55 顶厨房铝扣板吊顶（餐厅侧高差 0.25m 封板未建模）；
   # 四扇联动、开态叠收进口袋（西侧，冰箱一侧）；业主 2026-12-03 最终确认外侧完全开放，不设门套或封边，门扇叠收区直接外露；
   # 2026-12-11 业主看开态截图改口：开态“中间有空洞”，叠收区外露被判为瑕疵——南挡板恢复（18mm 木饰面 #b79e7c、高 2.5m、
-  # 沿位与叠收区同宽、法向在叠收区南面 +23.5mm 间隙，见 shared/render/SceneBuilder.ts addPocketDoorRun 的 baffle-south；
-  # 东/北回板不做：东回板挡关态 0 号扇、北侧已有西墙电器柜背遮挡），2026-12-03“完全开放”冻结决定至此部分推翻（南板复活、其余仍开放），
-  # 业主可再否决；南板不是 config 对象（无 id、无 PKG 归属），package-scope 断言“无 pocket_door_concealment_kitchen 对象”仍成立；
-  # 2026-12-14 口径确认：南板仅 3D 表达——施工图（DXF 各层）、造价、穿透登记、包链接均不含此板；
-  # 交底时口头交代（18mm 木饰面、高 2.5m、南面外挑 23.5mm），不因图上没有而漏做。
+  # 沿位与叠收区同宽、法向在叠收区南面 +23.5mm 间隙；东/北回板不做：东回板挡关态 0 号扇、北侧已有西墙电器柜背遮挡），
+  # 2026-12-03“完全开放”冻结决定至此部分推翻（南板复活、其余仍开放）。
+  # 2026-12-15 业主裁定：南挡板进施工图与造价，声明为下方独立对象 kitchen_pocket_door_south_baffle（wall_run，
+  # 厚 0.018、高 2.5、color '#b79e7c'、roughness 0.6、PKG-090/MODEL-PKG-090、COST-090-03）；
+  # 2026-12-11 的「由 SceneBuilder addPocketDoorRun 渲染派生」与 2026-12-14 的「仅 3D 表达、施工图/造价/穿透/包链接均不含」口径作废（原文保留供追溯）。
+  # 旧 id pocket_door_concealment_kitchen（2026-12-03 C 形挡板，已退场）仍不存在，package-scope 旧断言继续成立（对象 id 不重编号）。
   # 2026-12-11 现代轻中古风定稿：门扇细黑窄边框 25mm（0x141414，现行值不动）+ 竖纹长虹玻璃半透；
   # 玻璃渲染过蓝、过不透是渲染问题：色相不动（仍淡蓝 GLASS_COLOR，不改玻璃颜色），浏览器 opacity 0.6→0.35，
   # 与 shared 默认 glassMaterial（0.32）对齐；口袋柜正面奶油白 + 深胡桃细边（设计口径，柜体未建模）。
@@ -663,6 +664,24 @@ elements:
     panels: 4
     open: true
     conceal_track: true  # 顶轨藏入厨房吊顶，正常视角不另露黑色轨道
+
+  # 2026-12-15 业主裁定：餐厨口袋门南侧固定木饰面挡板进施工图与造价（厚 18mm、通高 2.5m、木饰面 #b79e7c、
+  # 沿位与叠收区同宽、法向在叠收区南面 +23.5mm 间隙）。2026-12-15 由门扇现行几何实算声明（门 points
+  # (7.5005,1.4475)→(10.2855,1.4475)、4 扇、panelWidth=0.69625、outerWidth=0.63625、stackAlong=0.298125、
+  # stackSouthFace=0.12、+gap 0.0235 + 半厚 0.009 → 中心 (7.798625,1.6)；端点 (7.4805,1.6)→(8.11675,1.6)）。
+  # 东/北回板不做（同 2026-12-11 口径）；本板为固定件，开/关态都在，门扇在其北侧滑动不相交。
+  # 归属：PKG-090 / MODEL-PKG-090、COST-090-03（沿用 2026-12-03 同类木饰面挡板历史归属）。
+  # 门扇几何（points / panels / height）变化时须同步本对象 points 并重出 DXF。
+  - id: kitchen_pocket_door_south_baffle
+    type: wall_run
+    points:
+      - { x: 7.4805, z: 1.6 }
+      - { x: 8.11675, z: 1.6 }
+    height: 2.5
+    thickness: 0.018
+    line_datum: centerline
+    color: '#b79e7c'
+    roughness: 0.6
 
   # === 包管（pipe_box，2026-11-17，status: inferred：未量房推断） ===
   # 排水立管按 3 个包管盒处理：主卫单管、客卫双管、厨房单管。量房触发（2026-11-27）：

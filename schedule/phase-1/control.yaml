@@ -1549,7 +1549,7 @@ work_packages:
   - id: PKG-090
     sequence: 90
     name: 室内门及厨房门
-    description: 在墙面和地面厚度确定后重新测量门洞，生产并安装卧室门、卫生间门及厨房玻璃门；厨房门还要满足燃气单位确认的分隔要求。
+    description: "在墙面和地面厚度确定后重新测量门洞，生产并安装卧室门、卫生间门及厨房玻璃门；厨房门还要满足燃气单位确认的分隔要求。2026-12-15 起本包另含口袋门南侧固定木饰面挡板（kitchen_pocket_door_south_baffle，厚 18mm×高 2.5m×长 0.63625m，木饰面 #b79e7c，沿叠收区南面留 23.5mm 间隙，单面投影 1.590625㎡），按图施工、报价按项列明。"
     budget_pool: hard_finish
     budget:
       planned_cny: 9000
@@ -1561,7 +1561,7 @@ work_packages:
       components:
         - {id: COST-090-01, name: 卧室和书房室内门, description: 门扇门套门锁合页门吸运输安装和密封收边均需写明, quantity_basis: 4樘, planned_cny: null, status: quote_pending}
         - {id: COST-090-02, name: 卫生间门, description: "主卫单扇实心吊轨口袋门（轨道/主卧侧浅套板/门锁/门套/安装/密封收边全包口径待书面报价），客卫防潮玻璃平开门；共2樘，主卫洞口0.79×2.45m，客卫按实测", quantity_basis: 2樘, planned_cny: null, status: quote_pending}
-        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。业主2026-12-03选择口袋门外侧完全开放，不设固定遮挡板；业主最终确认门洞两侧不加门套或封边。口袋门顶轨、洞口上框和过梁藏入吊顶，正常视角不单独渲染；生活阳台门上框与过梁同步隐藏，两侧门框保留。洞口实测2794×2555mm（2026-11-27业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积7.14㎡；E号门窗线上单价旧口径已于2026-12-06收口：原¥568/㎡与按它算出的锚作废（两轮电商核实9页均无此价，该经济款页面无联动选项且规格表写地轨）；线上同门型（四联动吊轨、单层透明、非目标配置）展示价只记参考带，不是报价也不是锚，未含超白长虹8mm、哑光黑、暗拉手与洞口2555高的定制加价，数字与证据见schedule/procurement.md采购组06；锚价待建材市场书面报价；旧锚¥5,214.24（按旧洞口3.6×2.55m=9.18㎡算）同样作废，不得再用。规格定稿：四扇联动吊轨、轨道盒高度不超过50mm、门扇带以墙中线定位且带宽不超过235mm、钢构件受力基层、超白长虹单层8mm钢化带3C且瓦楞面朝餐厅、嵌入式暗拉手；14项问店清单见schedule/procurement.md采购组06", quantity_basis: 1组, planned_cny: null, status: gas_requirement_pending}
+        - {id: COST-090-03, name: 厨房多扇联动玻璃推拉门, description: "推动一扇门时相邻门扇可随动；写明门扇数量、轨道、玻璃、型材、五金、安装收边和燃气验收适用条件。2026-12-03 曾选口袋门外侧完全开放；2026-12-11 南挡板恢复、2026-12-15 业主裁定南挡板进施工图与造价——南挡板为独立 wall_run 对象 kitchen_pocket_door_south_baffle（木饰面 18mm 厚、高 2.5m、长 0.63625m，#b79e7c，沿叠收区南面 +23.5mm 缝，单面投影 0.63625×2.5=1.590625㎡，归本包 COST-090-03，待报价）；门洞两侧仍不加门套或封边。口袋门顶轨、洞口上框和过梁藏入吊顶，正常视角不单独渲染；生活阳台门上框与过梁同步隐藏，两侧门框保留。洞口实测2794×2555mm（2026-11-27业主激光实测，survey/701_survey_corrected.yaml openings_mm.kitchen_dining），面积7.14㎡；E号门窗线上单价旧口径已于2026-12-06收口：原¥568/㎡与按它算出的锚作废（两轮电商核实9页均无此价，该经济款页面无联动选项且规格表写地轨）；线上同门型（四联动吊轨、单层透明、非目标配置）展示价只记参考带，不是报价也不是锚，未含超白长虹8mm、哑光黑、暗拉手与洞口2555高的定制加价，数字与证据见schedule/procurement.md采购组06；锚价待建材市场书面报价；旧锚¥5,214.24（按旧洞口3.6×2.55m=9.18㎡算）同样作废，不得再用。规格定稿：四扇联动吊轨、轨道盒高度不超过50mm、门扇带以墙中线定位且带宽不超过235mm、钢构件受力基层、超白长虹单层8mm钢化带3C且瓦楞面朝餐厅、嵌入式暗拉手；14项问店清单见schedule/procurement.md采购组06", quantity_basis: "1组（厨房四联动门）；口袋门南挡板 0.63625×2.5=1.590625㎡（单面投影，18mm 木饰面 #b79e7c，双面饰面/封边是否另计按报价列明）", planned_cny: null, status: gas_requirement_pending}
         - {id: COST-090-04, name: 门洞修正和额外基层, description: 只有复尺发现确需处理时才发生，须先报价确认, quantity_basis: 待复尺, planned_cny: null, status: site_measurement_pending}
     duration_workdays: {min: 3, max: 5}
     dependencies: [PKG-060, PKG-080]
@@ -1572,10 +1572,10 @@ work_packages:
     payment_gate: GATE-090-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-090 的 scope 解析结果，唯一来源是链接 scope，
      # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-     # 来源：MODEL-PKG-090 单链接 scope = model_geometry(collections=openings) + overlay(ids=kitchen_dining_sliding_door) → 1 + overlay(ids=guest_bath_open_vanity_floor) → 1，解析并集去重后共 13 个对象 id（2026-12-06 厨房北墙高窗 win_kitchen_north 进清单；2026-12-04 mbath_single_pocket_door 退场改平开门）。
+     # 来源：MODEL-PKG-090 单链接 scope = model_geometry(collections=openings) + overlay(ids=kitchen_dining_sliding_door) → 1 + overlay(ids=guest_bath_open_vanity_floor) → 1 + overlay(ids=kitchen_pocket_door_south_baffle) → 1，解析并集去重后共 14 个对象 id（2026-12-06 厨房北墙高窗 win_kitchen_north 进清单；2026-12-04 mbath_single_pocket_door 退场改平开门；2026-12-15 口袋门南挡板 wall_run 进清单，2026-12-03 退出的旧挡板 pocket_door_concealment_kitchen 仍不在册）。
      # 2026-11-11 先定门再贴砖门禁，Codex 三审 blocking：关门复核的被验分界须进指纹，否则分界移动后旧通过不 stale。
      # 2026-11-30 阶段 2 几何重标后重新登记：d_elev/open_gbath_inner 两个旧洞口 id 退出（参照没有这堵墙也没有这个洞；客卫合并成一间后内卫垭口不存在），kitchen_dining_sliding_door（厨房南墙由推拉门开口改真墙后的门洞）进清单。2026-12-02 阳台门恢复，d_kit_balc 进清单。2026-12-03 业主选择外侧完全开放，独立固定挡板 pocket_door_concealment_kitchen 退出清单。
-    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, guest_bath_open_vanity_floor, kitchen_dining_sliding_door, win_be_south, win_gbath_north, win_kitchen_north]
+    targets: [d_bese, d_bnw, d_ent, d_gbath, d_kit_balc, d_mb, d_mbath, d_study, guest_bath_open_vanity_floor, kitchen_dining_sliding_door, kitchen_pocket_door_south_baffle, win_be_south, win_gbath_north, win_kitchen_north]
     acceptance_refs: [check_dw_swing, check_dw_seal, check_tile_door_seam_closed]
     checks:
       - id: SCH-090-01

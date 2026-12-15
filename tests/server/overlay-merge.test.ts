@@ -256,6 +256,59 @@ elements:
 `)
     );
   });
+  it('parses wall_run color/roughness optional fields and passes them through', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: baffle
+    type: wall_run
+    points: [{x: 7.4805, z: 1.6}, {x: 8.11675, z: 1.6}]
+    height: 2.5
+    thickness: 0.018
+    line_datum: centerline
+    color: '#b79e7c'
+    roughness: 0.6
+`);
+    const el = cfg.elements[0];
+    assert.equal(el.type, 'wall_run');
+    if (el.type === 'wall_run') {
+      assert.equal(el.color, '#b79e7c');
+      assert.equal(el.roughness, 0.6);
+    }
+  });
+
+  it('leaves wall_run color/roughness undefined when omitted', () => {
+    const cfg = parseOverlay(`
+version: 1
+elements:
+  - id: plain
+    type: wall_run
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.4
+    thickness: 0.12
+    line_datum: centerline
+`);
+    const el = cfg.elements[0];
+    assert.equal(el.type, 'wall_run');
+    if (el.type === 'wall_run') {
+      assert.equal(el.color, undefined);
+      assert.equal(el.roughness, undefined);
+    }
+  });
+
+  it('rejects wall_run with out-of-range roughness', () => {
+    assert.throws(() => parseOverlay(`
+version: 1
+elements:
+  - id: bad_rough
+    type: wall_run
+    points: [{x: 0, z: 0}, {x: 1, z: 0}]
+    height: 2.4
+    thickness: 0.12
+    line_datum: centerline
+    roughness: 1.5
+`));
+  });
 });
 
 describe('mergeSceneElements', () => {

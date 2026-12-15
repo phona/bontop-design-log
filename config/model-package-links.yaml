@@ -168,9 +168,12 @@ links:
     mapping_status: partial
     scope:
       - {source: model_geometry, select: {collections: [openings]}}
-      # 2026-12-03：厨房口袋门外侧完全开放，不设固定挡板对象。
+      # 2026-12-03 曾选口袋门外侧完全开放、不设固定挡板对象；2026-12-11 南挡板恢复、2026-12-15 业主裁定进施工图与造价。
+      # 2026-12-15 南挡板 kitchen_pocket_door_south_baffle（openings.yaml wall_run，18mm 木饰面 #b79e7c）归 PKG-090 / COST-090-03（沿用 2026-12-03 同类木饰面挡板历史归属）。
       # 2026-12-04：主卫 mbath_single_pocket_door 按业主裁定退场改普通平开门（由 d_mbath 直接渲染），本链接移除该 id；厨房口袋门保留。
       - {source: overlay, select: {ids: [kitchen_dining_sliding_door]}}
+      # 2026-12-15 新增：口袋门南挡板独立 wall_run 对象（原 2026-12-03 旧挡板 pocket_door_concealment_kitchen 仍不在册）。
+      - {source: overlay, select: {ids: [kitchen_pocket_door_south_baffle]}}
       # 2026-12-03：check_tile_door_seam_closed 的正文按客卫东墙洗漱带
       # （guest_bath_open_vanity_floor）复核地面接缝收口——被验地面分区施工归属在 PKG-060，
       # 复核记录挂在 PKG-090。分区边界移动后本包摘要必须 stale，故按稳定 id 直选纳入。

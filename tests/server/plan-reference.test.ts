@@ -637,7 +637,8 @@ ${rows}`;
     assert.deepEqual([...ENVELOPE_OPEN_TYPES], ['sliding_door_run', 'pocket_door_run']);
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
     // 2026-12-11 批二：新增客卫北窗防水百叶 curtain_gbath_north（显式 points），带 points 元素 7→8
-    assert.equal(all.length, 8);
+    // 2026-12-15 落盘：新增口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，显式两点 points），带 points 元素 8→9；wall_run 不算开敞边，开敞类型数仍为 1
+    assert.equal(all.length, 9);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });
