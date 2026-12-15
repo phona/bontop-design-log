@@ -1,0 +1,193 @@
+schema: design-iteration-round/v1
+iteration_id: study-wardrobe-niche-20261216
+index:
+  order: 88
+  topic: general
+  review_state: implementation
+  supersedes: none
+  note: "2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。d_study 合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新切口西框 0.1396m <0.15m，按设计书范围未改该路线几何，新增 1 条 must_fix 待裁定。推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。"
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: study-wardrobe-niche-20261216
+  subject: 书房北墙衣柜东端开放格 + 面板进格 + 书房门改东合页（AES-Z4-01 深化定稿）
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-study-wardrobe-niche-20261216
+    authority: "业主 2026-12-15 裁定（原话见 fact_table.user_decision 的 owner_quote 字段）。"
+    frozen_at: '2026-12-15'
+    normalized_decisions:
+      - "书房北墙衣柜 study.seasonal_wardrobe_wall 东端让出 300 宽开放格列（end_niche_width: 0.30）；整柜 1800×550 尺寸与位置不动（wall: w_st_north、wall_side: south、rotation: 0、along: 0.90、wall_clearance: -0.06、width: 1.80、depth: 0.55 均不改，AABB 仍 x[4.2654,6.0654] z[5.51,6.06]）。"
+      - "开放格下部 0–0.90 封闭抽屉柜（门/抽屉面 + 拉手，与其他门同材质风格）；0.90 至柜顶开放，无门、无背板（背面敞开露墙）；开放段内两层示意层板，板面标高 1.70 与 2.05（板厚 0.018）；西段三门区按剩余宽度（1.80−0.30=1.50）等比缩放。"
+      - "书房两个面板进东端开放格内的墙面（w_st_north 南脸，face_offset: -0.06，h=1.30，不新增 appearance/panel_group）：switch_parent_door along 1.693（86 双联东位灯控，解算中心 5.9584,5.51）；ac_panel_parent 改挂 w_st_north south、along 1.607（86 双联西位空调线控器，解算中心 5.8724,5.51）；中心距 0.086。"
+      - "书房门 d_study 合页改东端（swing: inward 不变，hinge: end），width 0.9、height 2.445、door_leaf_width 0.8、door_leaf_height 2.2 不动；完成切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、门扇扫掠包络 x[6.2604,7.0604]×z[5.51,6.31]；面板中心距切口西缘 0.252，门扇扫掠离柜东脸 0.195。"
+      - "strong-light-bedrooms-parent-door 穿点 at 改为 {x: 5.9584, z: 5.51}，沿墙东行段由 1.4704m 缩至 0.2584m，reason/label/note 按新位置改写。"
+      - "文档与档案同步：schedule/procurement.md §16 AES-Z4-01、config/anti-penetration.yaml door_swing 注记、tests/server/object-links.test.ts 的 d_study 锚点与本次预期红快照钉值。"
+  priority:
+    - non_negotiables:
+      - "整柜宽 1.80、深 0.55、位置（w_st_north south rotation 0 along 0.90 wall_clearance -0.06）一个都不许改。"
+      - "end_niche_width 必须 > 0、≥ 最小可行宽 0.056（两侧 18mm 立板 + 20mm 抽屉面留边）且 < width − 0.60，否则抛错（fail-closed），不许静默钳位。"
+      - "不写 end_niche_width（或为 0）时输出必须与现行完全一致，shared/render/fixture-geometry-golden.json 不得变化。"
+      - "点位只写 wall/wall_side/along（不写 x/z）；不新增 appearance / panel_group。"
+      - "本仓为设计预演、未交房；不以施工拆改成本否决。"
+    - "坐标与尺寸一律由仓内解算器/脚本实算（point-placement / door-swing / buildFurnishingModel / takeoff），不手写 x/z。"
+  allowed_scope:
+    changes:
+      - "shared/types.ts（FurnishingItem.end_niche_width）"
+      - "shared/render/FixtureFactory.ts（study_seasonal_wardrobe_wall 开放格配方与分发）"
+      - "app/src/render/FixtureFactory.study-wardrobe-niche.test.ts（新增单元测试）"
+      - "config/house.yaml（study.seasonal_wardrobe_wall + 相邻两件 note）"
+      - "config/electrical.yaml（switch_parent_door / ac_panel_parent）"
+      - "config/layout/model-geometry.yaml（d_study hinge end）"
+      - "config/mep-hvac-coordination.yaml（strong-light-bedrooms-parent-door 穿点；其余路线不动）"
+      - "config/anti-penetration.yaml（door_swing 注记）"
+      - "scripts/verify/placement/verify-furniture-placement.ts 与 tests/server/parent-room-study-swap.test.ts（d_study 门扇扫掠域常量同步）"
+      - "schedule/procurement.md（§16 AES-Z4-01）"
+      - "schedule/phase-1/control.yaml 与生成物（COST-040-04 强电管长按实算同步）"
+      - "docs/panel-layout.md、docs/CURRENT-VALUES.md、docs/design-iterations/INDEX.yaml（生成物重跑）；docs/README.md（现役目录计数 77→78）；docs/mep-construction-guidance.md 与 docs/design-iterations/mep-lint-governance-20261006/review-manifest.json（MEP 计数 16→17 同步）"
+      - "tests/server/*（本次设计改动的预期钉值同步）"
+      - "docs/design-iterations/study-wardrobe-niche-20261216/round.yaml（本档案）"
+    forbidden:
+      - "不改 shared/render/fixture-geometry-golden.json（不得重生成 golden 迁就改动）。"
+      - "不改书房北柜 width/depth/wall/along/wall_clearance/rotation；不改三件家具位置。"
+      - "不加 appearance / panel_group；不写点位 x/z。"
+      - "不放宽测试断言、不删测试、不改 ci/baseline。"
+  open_questions:
+    - "d_study 合页改东端使完成切口西缘由 x=6.1604 东移 50mm 至 6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 在 w_st_north 的穿点 (6.35,5.51) 距西侧成品门框 0.1896→0.1396m（<0.15m 净距圈、h=0.02 在门洞高度带内），verify:mep 新增 1 条 must_fix penetration_door_clearance（errors 16→17，warnings 257 不变）。设计书 E 仅授权改 strong-light-bedrooms-parent-door 并注明「其余内容不动」，本轮只同步预期红快照钉值，未改该路线几何；是否将该走地孔位西移/改线待业主或水电交底裁定。"
+    - "开放格内 86 双联与 w_st_north 南脸开槽可行性、柜体侧板/层板避让、抽屉柜五金与层板承载待柜商深化图与水电交底确认。"
+datum:
+  coordinates: "Three.js 右手系；+x 东、+z 南、北朝上；单位米。"
+  base_branch: "feat/study-wardrobe-niche-20261216（基于 master fa943e40 分出；未 push、未开 PR）"
+  coordinate_sources:
+    - "点位平面位置：沿墙点只写 wall+wall_side+along，由 shared/point-placement.ts 的 resolvePointPlacementInWalls 实算：switch_parent_door (5.9584, 5.51)、ac_panel_parent (5.8724, 5.51)。"
+    - "门洞完成切口/合页/门扇扫掠：shared/door-swing.ts 的 finishedDoorCut / doorLeaf 实算：切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、扫掠 x[6.2604,7.0604]×z[5.51,6.31]。"
+    - "家具摆位与配方：shared/furniture-placement.ts 解算 study.seasonal_wardrobe_wall 中心 (5.1654,5.785)、rotation 0、行内 width 1.8 / depth 0.55；FixtureFactory.buildFurnishingModel 实建 AABB x[-0.90,0.90] y[0,2.40] z[-0.275,0.303]（世界 x[4.2654,6.0654] z[5.51,6.06] 平面包络）。"
+    - "MEP 路线：shared/mep-hvac-coordination-schema.ts 的 resolveMepRoute 实算；强电管长取 shared/mep-takeoff.ts 实算。"
+  regeneration_group:
+    - "generate:project-render-facts"
+    - "schedule:render"
+    - "docs:generate-current-values"
+    - "export:dressing-map"
+    - "docs:generate-index"
+    - "node --import tsx scripts/docs/generate-panel-layout.ts"
+fact_table:
+  user_decision:
+    - id: ruling_01
+      statement: "书房北墙衣柜东端设 300 宽开放格列，柜子同时容纳灯控与空调线控器，并保留足够收纳空间：整柜 1800×550 尺寸/位置不动，东端 300 开放格下 0.90 抽屉柜、上通高开放无门无背板露墙、两层示意层板板面 1.70/2.05；开放格内墙面装 86 双联（空调线控器在西、灯控在东，h=1.30，中心距 0.086）。"
+      owner_quote: "柜子套着这些灯控跟线控器。让柜子拥有足够的收纳空间"
+      landing: "shared/types.ts 的 FurnishingItem.end_niche_width；shared/render/FixtureFactory.ts 的 buildStudySeasonalWardrobeWallWithNiche 与 buildFurnishingModel 分发；config/house.yaml 的 study.seasonal_wardrobe_wall 增 end_niche_width: 0.30 及三件 note；schedule/procurement.md §16 AES-Z4-01"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_02
+      statement: "switch_parent_door 改挂 w_st_north south 面、along 1.693、h=1.30、face_offset -0.06，作为 86 双联东位灯控；ac_panel_parent 改挂 w_st_north south 面、along 1.607、h=1.30、face_offset -0.06，作为 86 双联西位空调线控器；两点解算中心 x 分别为 5.9584 与 5.8724、z=5.51，中心距 0.086。"
+      landing: "config/electrical.yaml 的 switch_parent_door / ac_panel_parent（type、neutral、height 保持；不新增 appearance/panel_group）"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_03
+      statement: "书房门 d_study 合页由西端改东端（hinge: end，swing: inward 不变），门扇开启让开衣柜东端开放格；毛坯洞宽 0.9、高 2.445、door_leaf_width 0.8、door_leaf_height 2.2 不动。完成切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、门扇扫掠 x[6.2604,7.0604]×z[5.51,6.31]；面板中心距切口西缘 0.252，门扇扫掠离柜东脸 0.195。合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新西框 0.1396m <0.15m，新增 1 条 must_fix penetration_door_clearance（未改该路线几何，待裁定）。"
+      landing: "config/layout/model-geometry.yaml 的 d_study；config/anti-penetration.yaml door_swing 注记；tests/server/object-links.test.ts d_study 锚点；scripts/verify/placement/verify-furniture-placement.ts 与 tests/server/parent-room-study-swap.test.ts 的 d_study 扫掠域常量"
+      source: "2026-12-15 业主裁定"
+    - id: ruling_04
+      statement: "strong-light-bedrooms-parent-door 的穿点随 switch_parent_door 移到 (5.9584,5.51)；沿墙线东行段 1.4704m→0.2584m；reason/label/note 按新位置与开放格内 86 双联口径改写，其余内容（控制拓扑、标高等）不动。"
+      landing: "config/mep-hvac-coordination.yaml 路线 strong-light-bedrooms-parent-door；schedule/phase-1/control.yaml COST-040-04 strong_power_conduit_m 451.23170878681344→450.01970878681345"
+      source: "2026-12-15 业主裁定"
+  confirmed:
+    - "buildFixture('study_seasonal_wardrobe_wall') 默认输出与 golden 逐项一致：min[-0.85,0,-0.275]、max[0.85,2.4,0.303]、size[1.7,2.4,0.578]。"
+    - "带 end_niche_width: 0.30、width 1.8、depth 0.55 实建 AABB：min[-0.90,0,-0.275]、max[0.90,2.4,0.303]、size[1.8,2.4,0.578]；开放格 x[0.60,0.90]、抽屉柜顶 y=0.90、层板板面标高 1.70/2.05（厚 0.018）。"
+    - "resolvePointPlacementInWalls 实算：switch_parent_door (5.9584,5.51)、ac_panel_parent (5.8724,5.51)，与任务书给值一致（差 0，<1mm）。"
+    - "finishedDoorCut / doorLeaf 实算：切口 x[6.2104,7.0604]、合页 (7.0604,5.51)、扫掠 x[6.2604,7.0604]×z[5.51,6.31]；6.2104−5.9584=0.252、6.2604−6.0654=0.195。"
+    - "家具摆位解算：study.seasonal_wardrobe_wall 中心 (5.1654,5.785)、rotation 0、行内 width 1.8/depth 0.55 不变。"
+    - "shared/mep-hvac-lint.ts 实算 verify:mep 17 errors / 257 warnings（改动前 16 errors / 257 warnings；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r 在 w_st_north 的派生穿点 (6.35,5.51) 距 d_study 新西框 6.2104 仅 0.1396m <0.15m；旧切口西框 6.1604 时 0.1896m）。"
+    - "COST-040-04 强电计价管长实算 450.01970878681345m（shared/mep-takeoff.ts 同回路 union 口径，verify:facts 对账通过）。"
+    - "end_niche_width 最小可行宽 0.056（=2×0.018 立板 + 0.02 抽屉面留边）：0.001/0.01/0.05 均抛 RangeError；0.056 实建 AABB x[-0.90,0.90]，抽屉面宽 >0。"
+  inferred:
+    - "开放格内 86 双联面板实物排布、底盒与柜体侧板/层板避让、抽屉滑轨与层板承载、柜顶收口与统一门板分缝/拉手做法待柜商深化图与水电交底确认。"
+objects:
+  - id: shared/types.ts
+    change: "FurnishingItem 新增可选 end_niche_width?: number（注释：缺省或 0 = 现行整排三门；正数必须 > 0、≥ 最小可行宽 0.056 且 < width − 0.60）。"
+  - id: shared/render/FixtureFactory.ts
+    change: "新增 buildStudySeasonalWardrobeWallWithNiche（西段原配方按剩余宽度等比缩放；东端开放格：下部 0–0.90 封闭抽屉柜 + 两抽面 + 竖条拉手，0.90 至柜顶两侧 18mm 立板 + 顶板 + 两层 18mm 层板板面 1.70/2.05，无门无背板）；buildFurnishingModel 对 study_seasonal_wardrobe_wall 且 end_niche_width 非 0 时走新配方，缺省或 0 仍走原 buildFixture 路径。参数越界或 < 最小可行宽 0.056（2×18mm 立板 + 20mm 抽屉面留边）抛 RangeError，不钳位。"
+  - id: app/src/render/FixtureFactory.study-wardrobe-niche.test.ts
+    change: "新增 5 条单元测试：默认 golden 一致；缺省与 0 等价；带参数开放格/抽屉柜顶/层板/整体 AABB；非法参数（含 0.001/0.01/0.05 过小正数）fail-closed；最小可行宽 0.056 合法且 AABB 不越界。"
+  - id: config/house.yaml
+    change: "study.seasonal_wardrobe_wall 增 end_niche_width: 0.30（width/depth/wall/wall_side/rotation/along/wall_clearance 全不改）；该柜与相邻两件（step_north/step_south）note 改写为东端 300 开放格已落模型配方、整柜 1800×550 不动。"
+  - id: config/electrical.yaml
+    change: "switch_parent_door along 2.905→1.693（灯控，86 双联东位）；ac_panel_parent 由 w_mb_east east along 3.6 改挂 w_st_north south along 1.607（空调线控器，86 双联西位）；两点 h=1.30、face_offset=-0.06、type/neutral 保持，note 写入沿革与被推翻旧结论。"
+  - id: config/layout/model-geometry.yaml
+    change: "d_study hinge: start→end；行尾注记写 2026-12-15 业主裁定合页改东端、门扇开启让开衣柜东端开放格及实算切口/合页/扫掠/净距。"
+  - id: config/mep-hvac-coordination.yaml
+    change: "仅改 strong-light-bedrooms-parent-door：penetration[0].at (7.1704,5.51)→(5.9584,5.51)；label/reason/note 按新位置改写（东行 0.2584m、86 双联开放格内墙面、旧东垛 0.253m 口径作废）；其余字段不动。其他路线（含 strong-floor-rooms-parent-bed-r / strong-floor-rooms-child-bed）按设计书 E「其余内容不动」未改，路由数仍 179。"
+  - id: config/anti-penetration.yaml
+    change: "door_swing note 删除过期「d_study 未声明 swing」，改为 d_study 声明 swing: inward / hinge: end 及扫掠 x[6.2604,7.0604]×z[5.51,6.31]。"
+  - id: schedule/procurement.md
+    change: "§16 AES-Z4-01 改写为整柜 1800×550 位置不动、东端 300 开放格列（下 900 抽屉柜/上通高开放/层板 1700/2050）、格内 86 双联 h=1.30、d_study 合页改东端；保留既有研究与候选口径。"
+  - id: schedule/phase-1/control.yaml
+    change: "COST-040-04 quantity_declared.strong_power_conduit_m 451.23170878681344→450.01970878681345（strong-light-bedrooms-parent-door 沿墙东行段缩短 1.212m 的实算后果），追加沿革；schedule:render 更新 checklist/budget/cost/schedule 生成物。"
+  - id: docs/mep-construction-guidance.md / docs/design-iterations/mep-lint-governance-20261006/review-manifest.json
+    change: "MEP 计数同步 verify:mep 17 errors：§6 分桶表 must_fix 16→17、penetration_door_clearance 1→2（新增 strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m）；review-manifest summary.mep_buckets.must_fix_before_briefing 16→17。"
+  - id: scripts/verify/placement/verify-furniture-placement.ts / tests/server/parent-room-study-swap.test.ts
+    change: "d_study 门扇扫掠域常量由旧 x[6.15,7.05]×z[5.55,6.45] 更新为 shared/door-swing.ts 实算包络 x[6.2604,7.0604]×z[5.51,6.31]（hinge: end）；verify-furniture 报错文本改用常量插值。"
+  - id: docs/panel-layout.md / docs/CURRENT-VALUES.md / docs/dressing-map.md / docs/design-iterations/INDEX.yaml
+    change: "生成物重跑：panel-layout 更新两点位置与所在墙材质（93 面板），CURRENT-VALUES 更新指纹，dressing-map 无实质变化，INDEX 登记本轮 order 88；docs/README.md 现役迭代目录 77→78。"
+  - id: tests/server
+    change: "按本次设计改动预期后果更新钉值：door-swing d_study 切口中心 6.5854→6.6354；finished-door-drawing d_study 切口/合页/回填侧改东合页口径；renovation-inspection d_study 侧边回填 x 7.0354→6.1854；penetration-derivation penetration_door_clearance 19→20（strong-floor-rooms-parent-bed-r 穿点保持 6.35，距新西框 0.1396m must_fix）；object-links d_study 锚点 hinge: start→end；mep-guidance-baseline errors 16→17 与分码 penetration_door_clearance 1→2；mep-hvac-lint errors 16→17、penetration_door_clearance 上限 1→2 并新增 d_study 新项断言。"
+  - id: docs/design-iterations/study-wardrobe-niche-20261216/round.yaml
+    change: "本轮单件套档案（index/brief/datum/fact_table/objects/review/implementation）。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass
+  render_status: not_run
+  aesthetic_status: not_run
+  functional_status: not_run
+  verification:
+    - command: "npx tsx -e '...（resolveLayout + pointWallIndexFromElements + resolvePointPlacementInWalls 实算）'"
+      result: "switch_parent_door wall (5.9584, 5.51)；ac_panel_parent wall (5.8724, 5.51)；face_offset -0.06、h=1.3、type 保持（switch / ac_controller）、switch neutral=true。"
+    - command: "npx tsx -e '...（layout-resolver + finishedDoorCut / finishedDoorOpenings / doorLeafSpan / doorLeaf 实算）'"
+      result: "d_study hinge=end：cut t[1.945,2.795] → x[6.2104,7.0604]；hinge (7.0604,5.51)；finish (6.6354,5.51,0.85×2.25)；门扇关闭向 -x、内开向 +z 扫掠包络 x[6.2604,7.0604]×z[5.51,6.31]；面板中心距切口西缘 6.2104−5.9584=0.252，扫掠 minX 6.2604 离柜东脸 6.0654 = 0.195。"
+    - command: "npx tsx -e '...（buildFixture / buildFurnishingModel / Box3 实算）'"
+      result: "default AABB min[-0.9,0,-0.275] max[0.9,2.4,0.303]（inline width 1.8 缩放原配方）、recipe 输出 min[-0.85,0,-0.275] max[0.85,2.4,0.303] 与 golden 一致；end_niche_width 0.30 时 AABB min[-0.9,0,-0.275] max[0.9,2.4,0.303]，开放格 x[0.6,0.9]、抽屉柜顶 0.90、层板板面 1.700/2.050（厚 0.018）、西段三门区 x[-0.9,0.6] 三门保留。"
+    - command: "cd app && npx vitest run src/render/FixtureFactory.study-wardrobe-niche.test.ts src/render/FixtureFactory.geometry.test.ts"
+      result: "2 files / 141 tests passed（5 + 136），golden 未改。"
+    - command: "npm run typecheck"
+      result: "tsc --noEmit && cd app && tsc --noEmit 均通过（0 error）。"
+    - command: "npm run test:app"
+      result: "101 test files passed, 1224 tests passed / 0 failed。"
+    - command: "npm run test:server"
+      result: "2302 tests / 232 suites, 2302 pass / 0 fail。"
+    - command: "npm run verify:furniture"
+      result: "furniture placement: OK (2 warning(s))。"
+    - command: "npm run verify:mep"
+      result: "MEP lint: error (17 errors, 257 warnings)，三桶 must_fix 17 / survey 92 / envelope 165；新增 1 条 must_fix penetration_door_clearance：strong-floor-rooms-parent-bed-r@d_study 西框净距 0.1396m <0.15m（预期后果，已记录 open_questions）。"
+    - command: "npm run verify:facts"
+      result: "verify-facts: OK (218 warning(s))；COST-040-04 strong_power_conduit_m 与 takeoff 实算一致 450.01970878681345m。"
+    - command: "npm run verify:all"
+      result: "24/25 passed；仅 verify-mep 失败（ci/baseline/verify-all-failures.txt 既有基线项，17 error / 257 warning；较改前新增 strong-floor-rooms-parent-bed-r@d_study 西框净距 must_fix 1 条）。"
+    - command: "npm run ci:verify-all"
+      result: "实际失败 1 条，基线 1 条；无基线外新失败，对照通过。"
+  scope: "设计预演落盘；开放格与双联的面板实物排布、底盒开槽、柜体避让、抽屉/层板五金承载、柜顶收口与统一分缝拉手待柜商深化与水电交底确认；渲染与美学未验收。d_study 合页改东端新增 1 条既有走地路线 strong-floor-rooms-parent-bed-r@d_study 西框净距 must_fix（0.1396m <0.15m），按设计书 E 不改该路线几何，待裁定；verify:all 唯一失败 verify-mep 为既有基线项。"
+  deleted:
+    - "config/house.yaml 三件注记中的「模型配方暂不能声明开放格与统一分缝/拉手」表述删除，改为「东端 300 开放格已落模型配方 end_niche_width: 0.30、整柜 1800×550 尺寸/位置不动」；统一分缝/拉手按柜商深化要求落采购 §16 的表述保留。"
+    - "config/electrical.yaml switch_parent_door 旧「2026-12-14 挪 d_study 门洞东侧墙垛 along 2.905」现行注记改写为沿革并标注作废；ac_panel_parent 旧「床头东墙 w_mb_east east along 3.6」现行注记改写为沿革并标注作废。"
+    - "config/layout/model-geometry.yaml d_study 旧「合页在西侧、扫掠 x[6.160,6.960]×z[5.510,6.310]」注记标为被 2026-12-15 裁定推翻，保留沿革。"
+    - "config/mep-hvac-coordination.yaml strong-light-bedrooms-parent-door 旧穿点 x=7.1704、东行 1.4704m、东垛净宽 0.253m 的现行文字改写为沿革并标注作废；label 旧「双控」改「单控（开放格 86 双联东位灯控）」；reason 中墙线北行段旧「0.45m」（旧墙线口径，现 w_st_north 墙线 z=5.51，自 z=6 北行实为 0.49m）改为 0.49m。"
+    - "config/anti-penetration.yaml door_swing note 过期句「d_study 未声明 swing，不猜」删除，改为声明 swing: inward / hinge: end。"
+    - "schedule/procurement.md §16 AES-Z4-01 旧句「三件尺寸/位置保持现行 config」「北墙矮柜局部改开放格」改写为「整柜 1800×550 位置不动、东端 300 开放格列、格内 86 双联 h=1.30」；未删既有候选与淘汰理由。"
+  overturned:
+    - "2026-12-14「switch_parent_door 挪到 d_study 门洞东侧墙垛 along 2.905（x=7.1704，东垛净宽 0.253m）」：被 2026-12-15 业主裁定推翻——面板进衣柜东端 300 开放格内墙面，along 1.693（x=5.9584），与 ac_panel_parent 组 86 双联。"
+    - "2026-09-08「ac_panel_parent 床头东墙原位保留（w_mb_east east along 3.6）」：被 2026-12-15 业主裁定推翻——改挂 w_st_north south along 1.607（x=5.8724），进衣柜东端开放格，线控器在西侧。"
+    - "2026-12-14 AES-Z4-01「模型配方暂不能声明开放格」（及统一分缝/拉手中开放格部分）：被 2026-12-15 裁定落地的 FixtureFactory 配方参数 end_niche_width 推翻；现渲染可声明东端开放格。"
+  silent_failure_conditions:
+    - "若 end_niche_width 越界被静默钳位而非抛错：开放格宽度与整体 AABB 会悄悄漂移；现由 buildStudySeasonalWardrobeWallWithNiche 的 RangeError 与单元测试拦截。"
+    - "若 buildFurnishingModel 对 end_niche_width 非 0 的 item 仍走通用 FURNITURE_DIMS 缩放：新配方尺寸会被二次缩放；现由特殊分支提前返回并测试 AABB 钉住。"
+    - "若 d_study 合页改回或切口计算公式漂移：完成切口、门扇扫掠与面板净距（0.252/0.195）失守；由 door-swing / finished-door-drawing / penetration-derivation 钉住。"
+    - "若点位误写 x/z 或 face_offset 非 -0.06：解算中心偏移；现点只声明 wall/wall_side/along/face_offset，由 resolvePointPlacementInWalls 实算核对。"
+    - "若 d_study 合页改回或切口西框漂移：完成切口/扫掠/面板净距失守，或 strong-floor-rooms-parent-bed-r 穿点净距继续恶化；现由 door-swing / finished-door-drawing / penetration-derivation 与 verify-furniture 常量钉住。"
+  not_in_this_batch:
+    - "verify:mep 17 条 error：既有 16 条（14 route_overlap + 1 suppressed_wall_crossing + 1 strong-floor-rooms-child-bed@d_bnw 门框净距 0.0645m）不在本轮范围；新增 1 条 strong-floor-rooms-parent-bed-r@d_study（0.1396m）是 d_study 合页改东端的几何后果，但设计书未授权改该路线，未动，待业主/水电交底裁定。"
+    - "开放格内 86 双联实物排布、柜体深化（统一门板分缝、拐角侧板收口、抽屉五金、层板承载）按柜商深化图落采购 §16，未在本轮建模。"
+implementation:
+  status: landed
+  branch: feat/study-wardrobe-niche-20261216
+  base: fa943e40
+  commit_or_push: 未推送
+  landing: "工作树改动（未提交）：A 配方与测试、B house.yaml、C electrical.yaml、D model-geometry d_study、E mep-hvac-coordination 路线、F 文档/钉值/生成物与本 round.yaml（按设计书 E「其余内容不动」未改其他路线几何；d_study 合页改东端新增的 strong-floor-rooms-parent-bed-r@d_study 净距 must_fix 已记录 open_questions）。"
