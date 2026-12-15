@@ -112,7 +112,7 @@ describe('pipe_box 进 collectElements：门禁看得见它', () => {
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     for (const id of BOX_IDS) assert.equal(statusById.get(id), 'inferred');
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 31, `受门禁管辖的 pending/undeclared 构件数应为 31（sock_master_projector pending 地插 2026-12-11 退役，32→31）：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
+    assert.equal(gate.checked, 30, `受门禁管辖的 pending/undeclared 构件数应为 30（sock_weakbox 2026-12-14 改 inferred、退出待决，#72 位置裁定后 blocker 解除，31→30；此前 sock_master_projector pending 地插 2026-12-11 退役，32→31）：${gate.checked}`); // 2026-12-09 删 sock_living_drying / sock_balcony_drying、night_corridor 改普通插座（pending_selection 退出）后实算 33→32；旧沿革：2026-12-06 浴霸线控面板 33→32→33
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '门禁仍全绿');
   });
 

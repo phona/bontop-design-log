@@ -110,12 +110,12 @@ test('lint keeps historical uncovered points as warnings and maps circuit facts'
 // member_point_ids 一处，「两份声明漂移」按构造不可能；这里把当年的成员关系钉成显式断言——
 // 删错/加错一个成员即红（与旧 error 同一道 CI 门禁），防止单一源化被当成「校验没了」。
 const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
-  light_dining_pendant: 'lighting_dining',
-  light_living_dome: 'lighting_living_base',
-  light_living_west_down_1: 'lighting_living_base',
-  light_living_west_down_2: 'lighting_living_base',
-  light_living_east_down_1: 'lighting_living_base',
-  light_living_east_down_2: 'lighting_living_base',
+  light_dining_pendant: 'lighting_living_dining',
+  light_living_dome: 'lighting_living_dining',
+  light_living_west_down_1: 'lighting_living_dining',
+  light_living_west_down_2: 'lighting_living_dining',
+  light_living_east_down_1: 'lighting_living_dining',
+  light_living_east_down_2: 'lighting_living_dining',
   light_corridor_1: 'lighting_entry_base',
   light_entry_foyer: 'lighting_entry_base',
   // 2026-12-09 night_guest_door 改 sock_guest_door（普通插座），从 lighting_entry_base 移入 ordinary_power_living
@@ -125,10 +125,10 @@ const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   night_living_north: 'lighting_entry_base',
   night_living_mid: 'ordinary_power_living', // 2026-11-28 用户裁定夜灯改插座：由 lighting_entry_base 移入 ordinary_power_living
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）作废，改 sock_corridor_sensor_night（见上）
-  sock_guest_bed_l: 'ordinary_power_parent_child',
-  sock_guest_bed_r: 'ordinary_power_parent_child',
-  night_guest_bed_side: 'lighting_bedrooms_bath',
-  night_guest_head: 'lighting_bedrooms_bath',
+  sock_guest_bed_l: 'ordinary_power_guest',
+  sock_guest_bed_r: 'ordinary_power_guest',
+  night_guest_bed_side: 'lighting_bedrooms',
+  night_guest_head: 'lighting_bedrooms',
 };
 
 test('retired point-side circuit declarations stay locked as member_point_ids assertions (S3)', () => {
@@ -156,7 +156,7 @@ test('a control whose target is on no circuit is surfaced (S3 cross-check)', () 
   const stripped = {
     ...topology,
     circuits: topology.circuits.map((circuit) => (
-      circuit.id === 'lighting_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => !['light_dining_pendant', 'light_dining_west_down_1', 'light_dining_west_down_2', 'light_dining_west_down_3'].includes(id)) } : circuit
+      circuit.id === 'lighting_living_dining' ? { ...circuit, member_point_ids: circuit.member_point_ids.filter((id) => !['light_dining_pendant', 'light_dining_west_down_1', 'light_dining_west_down_2', 'light_dining_west_down_3'].includes(id)) } : circuit
     )),
   };
   const result = lint(stripped, points);

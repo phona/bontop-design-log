@@ -1102,10 +1102,11 @@ test('shared SceneBuilder 用完成态切口补实成品门周围，不再描毛
   plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as any, });
   result.exportRoot.updateMatrixWorld(true);
 
-  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.8355..5.6855、顶 2.05。
-  // 原锁侧回填中心 (4.7705, 1.0) 与门头回填中心 (5.1955, 2.2) 都必须落在连续墙实体里。
+  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.8355..5.6855、顶 2.25（2026-12-14 门扇高 2.2）。
+  // 原锁侧回填中心 (4.7705, 1.0) 与 2026-12-14 后的门头回填中心 (5.1955, 2.3475) 都必须落在连续墙实体里；
+  // 门头切口由 2.05 抬到 2.25 后原探针 y=2.2 已落入洞口，随回填中心上移。
   const sidePoint = new THREE.Vector3(4.7705, 1.0, 4.0525);
-  const headerPoint = new THREE.Vector3(5.1955, 2.2, 4.0525);
+  const headerPoint = new THREE.Vector3(5.1955, 2.3475, 4.0525);
   const wallSolids = [...result.index.wallMeshes, ...(result.index.lintels.get('w_nw_south') ?? [])];
   const sideWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(sidePoint));
   const headerWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(headerPoint));

@@ -291,8 +291,10 @@ function validateFurnitureFaceMounts(electrical: ElectricalPoint[], furnishings:
     // （用户裁定），仍吸附半高柜东脸；插座/usb 与夜灯同为可装于家具面的点位类型，挂载解算本身
     // 与类型无关（resolvePointPlacementInWalls 只读 mount），故放行 socket/usb；floor_socket 为
     // 地面绝对点位，不走挂载，不在允许集内。
-    if (point.type !== 'night_light' && point.type !== 'socket' && point.type !== 'usb') {
-      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light/socket/usb, got ${point.type}`, evidence: { anchor } });
+    // 2026-12-14 业主裁定网络汇聚点进厨房导台柜，`net_gateway`（type: network）挂 `ld.island_cabinet_e`
+    // 东侧板；挂载解算本身与类型无关（`resolvePointPlacementInWalls` 只读 `mount`），故放行 network。
+    if (point.type !== 'night_light' && point.type !== 'socket' && point.type !== 'usb' && point.type !== 'network') {
+      issues.push({ level: 'error', code: 'furniture_face_mount_wrong_type', entity: point.id, source, message: `furniture-face mount is only supported for night_light/socket/usb/network, got ${point.type}`, evidence: { anchor } });
       continue;
     }
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, undefined, mountHosts);

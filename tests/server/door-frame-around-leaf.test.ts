@@ -118,7 +118,7 @@ test('带 sill 的成品门：门框底齐 sill，上框 = sill + 门扇高 + �
   near(top.position.y, 0.15 + 2.0 + 0.05 / 2, '上框中心 y');
 });
 
-test('真实配置 5 扇成品门：框深随宿主墙、套线 60×20mm，侧框内侧面不撞墙切口面', () => {
+test('真实配置 6 樘成品门（主卫只声明门扇高）：框深随宿主墙、套线 60×20mm，侧框内侧面不撞墙切口面', () => {
   const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());
   const scene = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
@@ -128,16 +128,17 @@ test('真实配置 5 扇成品门：框深随宿主墙、套线 60×20mm，侧�
   const byId = byObjectId(scene.exportRoot);
   const thickness: Record<string, number> = { d_mb: 0.21, d_bnw: 0.205, d_bese: 0.2, d_study: 0.12, d_gbath: 0.115 };
   for (const id of Object.keys(thickness)) {
+    const leafHeight = id === 'd_gbath' ? 2.1 : 2.2;
     const top = byId.get(`${id}:frame:top`)!;
     assert.ok(top, `${id} 应有上框`);
     near((top.geometry as THREE.BoxGeometry).parameters.width, 0.9, `${id} 上框宽 = 门扇宽 + 两道框厚`);
-    near(top.position.y, 2.025, `${id} 上框 y`);
+    near(top.position.y, leafHeight + 0.025, `${id} 上框 y`);
     for (const side of ['left', 'right']) {
       const jamb = byId.get(`${id}:frame:${side}`)!;
       assert.ok(jamb, `${id} 应有 ${side} 侧框`);
-      near((jamb.geometry as THREE.BoxGeometry).parameters.height, 2.0, `${id} ${side} 侧框高`);
-      near(box(jamb).max[1], 2.0, `${id} ${side} 侧框顶 = 门扇顶`);
-      near(box(top).min[1], 2.0, `${id} 上框底 = 门扇顶（与侧框只对接、不重叠）`);
+      near((jamb.geometry as THREE.BoxGeometry).parameters.height, leafHeight, `${id} ${side} 侧框高`);
+      near(box(jamb).max[1], leafHeight, `${id} ${side} 侧框顶 = 门扇顶`);
+      near(box(top).min[1], leafHeight, `${id} 上框底 = 门扇顶（与侧框只对接、不重叠）`);
     }
     for (const frame of [top, byId.get(`${id}:frame:left`)!, byId.get(`${id}:frame:right`)!]) {
       near((frame.geometry as THREE.BoxGeometry).parameters.depth, thickness[id] - 0.002, `${id} 框深随宿主墙`);
@@ -178,23 +179,29 @@ test('真实配置 5 扇成品门：框深随宿主墙、套线 60×20mm，侧�
   assert.equal(infillCount, 0);
 });
 
-test('未声明成品门的 d_mbath 保留旧框深 150mm 与 18×12mm 套线', () => {
+test('d_mbath 声明门扇高 2.1 后走成品门分支：框深随宿主墙、套线 60×20mm', () => {
   const layout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as any);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south')!;
   const opening = wall.openings!.find((candidate) => candidate.id === 'd_mbath')!;
   const element: SceneElement = { type: 'wall', id: wall.id, x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, thickness: wall.thickness, line_datum: wall.line_datum, openings: wall.openings };
   const scene = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element], furnishings: {} });
   const byId = byObjectId(scene.exportRoot);
-  near((byId.get('d_mbath:frame:top')!.geometry as THREE.BoxGeometry).parameters.depth, 0.15, 'd_mbath 旧框深');
+  near((byId.get('d_mbath:frame:top')!.geometry as THREE.BoxGeometry).parameters.depth, wall.thickness! - 0.002, 'd_mbath 框深随宿主墙');
+  near(byId.get('d_mbath:frame:top')!.position.y, 2.125, 'd_mbath 上框 y = 门扇高 + 框厚/2');
+  for (const side of ['left', 'right']) {
+    near((byId.get(`d_mbath:frame:${side}`)!.geometry as THREE.BoxGeometry).parameters.height, 2.1, `d_mbath ${side} 侧框高 = 门扇高`);
+    near(box(byId.get(`d_mbath:frame:${side}`)!).max[1], 2.1, `d_mbath ${side} 侧框顶 = 门扇顶`);
+  }
   const casings = casingDetails(scene.exportRoot, 'd_mbath');
   assert.equal(casings.length, 6);
   for (const casing of casings) {
     const geometry = casing.geometry as THREE.BoxGeometry;
-    near(geometry.parameters.depth, 0.012, 'd_mbath 旧套线厚');
-    if (casing.userData.doorDetail === 'casing-vertical') near(geometry.parameters.width, 0.018, 'd_mbath 旧竖套线宽');
-    else near(geometry.parameters.height, 0.018, 'd_mbath 旧上套线宽');
+    near(geometry.parameters.depth, 0.02, 'd_mbath 套线厚');
+    if (casing.userData.doorDetail === 'casing-vertical') near(geometry.parameters.width, 0.06, 'd_mbath 竖套线宽');
+    else near(geometry.parameters.width, 0.90, 'd_mbath 上套线长 = 毛坯宽回落 0.79 + 框厚 + 套线宽');
   }
-  assert.equal(opening.door_leaf_width, undefined);
+  assert.equal(opening.door_leaf_width, undefined, '门宽待门厂按贴砖面复尺');
+  assert.equal(opening.door_leaf_height, 2.1);
 });
 
 test('swing 缺省 + hinge: end：合页仍在 from 端，门框箍住门扇，切口只收锁侧 50mm', () => {
