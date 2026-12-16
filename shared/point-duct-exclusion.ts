@@ -18,7 +18,9 @@ import {
 } from './point-placement.js';
 
 export const DUCT_EXCLUSION_RULE_CODE = 'point_in_duct_exclusion_zone';
-/** 井体、砌砖包管、装饰罩；将来过渡包管板也须加入此集合。 */
+/** 井体、砌砖包管、装饰罩；将来过渡包管板也须加入此集合。2026-12-16 装饰罩 kitchen.hood_chimney_cover 退场后
+ * 现行配置已无 duct_cover 对象，但渲染/DXF/spatial-validation/mep-lint-context 仍支持该类型（不在本集合会缩小
+ * 点位避让范围），故保留 duct_cover，重新引入时仍被覆盖。 */
 export const DUCT_EXCLUSION_TYPES: ReadonlySet<string> = new Set(['flue_shaft', 'masonry_wrap', 'duct_cover']);
 /** 86×86mm 面板半宽 / 半高。 */
 export const DUCT_PANEL_HALF_SIZE_M = 0.043;

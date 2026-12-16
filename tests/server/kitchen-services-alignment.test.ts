@@ -99,7 +99,7 @@ test('机器人给排水使用家具锚，随基站移动而不保留 absolute/x
 test('净水器保留东北柜世界位，给水随机身家具锚、插座改相邻柜侧固定插座', () => {
   const purifier = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.ro_purifier');
   assert.ok(purifier);
-  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: 0.07, z: 0 } });
+  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: -0.23, z: 0 } });
   assert.deepEqual(purifier.support, { kind: 'furniture', host: 'kitchen.cabinet_run_north_east', surface: 0.08 });
   const resolved = resolveFurniturePlacement(purifier, wallSegments, furnitureHostIndex(Object.values(house.furnishings).flat()));
   assert.ok(resolved.placement);
@@ -166,7 +166,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   const rawElectrical = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const pump = rawPlumbing.find((candidate) => candidate.id === 'pump_booster_reserve')!;
   assert.ok(pump);
-  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: 0.4795, z: 0 } });
+  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: 0.1795, z: 0 } });
   assert.ok(Math.abs(pointPlan('pump_booster_reserve').x - 10.60) < 1e-9);
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_booster_pump_reserve'), false);
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_kitchen_counter'), false);
@@ -193,7 +193,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
-    ['sock_kitchen_oven', 'socket', 10.3005, 0.005, 0.50, 1],
+    ['sock_kitchen_oven', 'socket', 9.9005, -0.885, 0.50, 1], // 2026-12-16 业主裁定 A 方案：挂东北柜西侧板（烤箱柜东侧），解算约 (9.90,-0.885)
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。

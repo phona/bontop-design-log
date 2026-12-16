@@ -66,8 +66,9 @@ test('现状 126 个电气点位与全部给排水点位均不落入排除体，
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);
+  // 2026-12-16 装饰罩 kitchen.hood_chimney_cover 退场改烟机吊柜带 cabinet_base（不在 DUCT_EXCLUSION_TYPES）：
+  // duct_kitchen_hood_outlet 位于烟机顶面、不再命中排除体；仅烟道接口 duct_kitchen_exhaust 仍落在包管内登记豁免。
   assert.deepEqual(report.ductInterfaceExemptions, [
-    { id: 'duct_kitchen_hood_outlet', exclusionObjectId: 'kitchen.hood_chimney_cover' },
     { id: 'duct_kitchen_exhaust', exclusionObjectId: 'kitchen.flue_box' },
   ]);
 });
@@ -82,16 +83,7 @@ test('东墙 z=1.15/h=1.15 插座恰好命中 kitchen.flue_box（内含 kitchen.
   assert.match(found[0]?.message ?? '', /h=1\.150m/);
 });
 
-test('东墙 z=0.365/h=2.3 插座恰好命中 kitchen.hood_chimney_cover', () => {
-  const found = hits([...electrical, probe('sock_probe_cover', 'w_ent_west', 'west', 2.085, 2.3)]);
-  assert.equal(found.length, 1);
-  assert.equal(found[0]?.id, 'sock_probe_cover');
-  assert.match(found[0]?.message ?? '', /kitchen\.hood_chimney_cover/);
-  assert.match(found[0]?.message ?? '', /10\.866, 0\.365/);
-  assert.match(found[0]?.message ?? '', /h=2\.300m/);
-});
-
-test('sock_kitchen_hood 在罩子北侧 0.10m 外，不报', () => {
+test('sock_kitchen_hood 位于吊柜带内但吊柜带为 cabinet_base 不在排除集合，不报', () => {
   const point = electrical.find((entry) => entry.id === 'sock_kitchen_hood');
   assert.ok(point);
   const found = hits(electrical).filter((issue) => issue.id === point.id);
@@ -122,13 +114,13 @@ test('同坐标改成 socket 必须命中，豁免不得扩展到其它类型', 
   assert.deepEqual(report.ductInterfaceExemptions, []);
 });
 
-test('host_top 插座/开关不得绕过 86mm 门禁；duct 接口仍只登记豁免', () => {
-  const outlet = plumbing.find((point) => point.id === 'duct_kitchen_hood_outlet')!;
-  const asSocket = { ...outlet, id: 'sock_host_top_probe', type: 'socket' as const };
+test('duct 排烟接口改 socket 不得绕过 86mm 门禁；duct 接口仍只登记豁免', () => {
+  const outlet = plumbing.find((point) => point.id === 'duct_kitchen_exhaust')!;
+  const asSocket = { ...outlet, id: 'sock_duct_probe', type: 'socket' as const };
   const report = lintPointDuctExclusions([asSocket], furnishings, indexes);
   assert.equal(report.issues.length, 1);
-  assert.equal(report.issues[0]?.id, 'sock_host_top_probe');
-  assert.equal(report.issues[0]?.exclusionObjectId, 'kitchen.hood_chimney_cover');
+  assert.equal(report.issues[0]?.id, 'sock_duct_probe');
+  assert.equal(report.issues[0]?.exclusionObjectId, 'kitchen.flue_box');
   assert.deepEqual(report.ductInterfaceExemptions, []);
 });
 
@@ -150,7 +142,7 @@ test('给排水 lint 入口与电气共用判定函数和规则码', () => {
   assert.match(readFileSync('docs/mep-construction-guidance.md', 'utf8'), new RegExp(DUCT_EXCLUSION_RULE_CODE));
 });
 
-test('排除体包络与家具碰撞包络同源，且类型集合包含包管', () => {
+test('排除体包络与家具碰撞包络同源，且类型集合包含井体、包管与装饰罩（duct_cover 类型保留）', () => {
   assert.deepEqual([...DUCT_EXCLUSION_TYPES].sort(), ['duct_cover', 'flue_shaft', 'masonry_wrap']);
   const volumes = buildDuctExclusionVolumes(furnishings, indexes.mountHosts);
   const furnitureVolumes = buildMepFurnitureCollisionVolumes();
@@ -166,13 +158,14 @@ test('排除体包络与家具碰撞包络同源，且类型集合包含包管',
 });
 
 test('平面命中但高度在排除体外时不报，±43mm 边界内才报', () => {
-  assert.deepEqual(hits([...electrical, probe('sock_probe_above_cover', 'w_ent_west', 'west', 2.085, 2.6)]), []);
-  assert.equal(hits([...electrical, probe('sock_probe_cover_edge', 'w_ent_west', 'west', 2.085, 2.543)]).length, 1);
+  // kitchen.flue_box 顶 2.91：沿位 1.35（z=1.10）在包管平面内；2.96 面板下沿高于 2.91 不报，2.88 面板顶 2.923 命中。
+  assert.deepEqual(hits([...electrical, probe('sock_probe_above_cover', 'w_ent_west', 'west', 1.35, 2.96)]), []);
+  assert.equal(hits([...electrical, probe('sock_probe_cover_edge', 'w_ent_west', 'west', 1.35, 2.88)]).length, 1);
 });
 
 test('电气面板的显式 mount_height 也参与竖向判定', () => {
   const panel: ElectricalPoint = {
-    ...probe('panel_probe_cover', 'w_ent_west', 'west', 2.085, 2.3),
+    ...probe('panel_probe_cover', 'w_ent_west', 'west', 1.35, 2.3),
     type: 'strong_panel',
     height: undefined,
     mount_height: 2.3,
@@ -184,7 +177,7 @@ test('电气面板的显式 mount_height 也参与竖向判定', () => {
 
 test('点位解不出平面时不重复报避让错误', () => {
   const broken: ElectricalPoint = {
-    ...probe('sock_probe_unresolved', 'w_ent_west', 'west', 2.085, 2.3),
+    ...probe('sock_probe_unresolved', 'w_ent_west', 'west', 1.35, 2.3),
     wall: undefined,
     along: undefined,
     mount: { furniture_id: 'missing.host', face: 'west', along: 0 },

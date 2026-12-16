@@ -2,7 +2,7 @@
 
 生成：2026-12-16，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 111 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 110 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -123,15 +123,14 @@
 | living_dining | curtain_set | 2 | — | count-only（无家具体块，按实物补摆） |
 | living_dining | ceiling_light | 2 | — | count-only（无家具体块，按实物补摆） |
 | living_dining | clothes_drying_rack_folding | 1 | — | count-only（无家具体块，按实物补摆） |
-| kitchen | kitchen_cabinet_run | 5 | 1.28×0.6 | (8.060, -0.865) / 0°（解算）；(10.120, -0.865) / 0°（解算）；(10.605, -0.375) / 90°（解算）；(10.605, 0.375) / 90°（解算）；(7.683, 1.020) / 270°（解算） |
+| kitchen | kitchen_cabinet_run | 6 | 1.28×0.6 | (8.060, -0.865) / 0°（解算）；(9.581, -0.865) / 0°（解算）；(10.421, -0.865) / 0°（解算）；(10.605, -0.375) / 90°（解算）；(10.605, 0.375) / 90°（解算）；(7.683, 1.020) / 270°（解算） |
 | kitchen | kitchen_countertop_bridge | 1 | 0.6×0.6 | (8.980, -0.865) / 0°（解算） |
 | kitchen | dishwasher | 1 | 0.6×0.6 | (8.980, -0.885) / 0°（解算） |
-| kitchen | cabinet_base | 2 | 0.35×0.35 | (10.691, -0.950) / 270°（解算）；(10.691, -0.325) / 270°（解算） |
+| kitchen | cabinet_base | 1 | 1.065×0.495 | (10.618, 0.318) / 90°（解算） |
 | kitchen | gas_stove | 1 | 0.75×0.6 | (10.625, 0.347) / 90°（解算） |
 | kitchen | range_hood | 1 | 0.896×0.353 | (10.689, 0.347) / 90°（解算） |
 | kitchen | flue_shaft | 1 | 0.41×0.46 | (10.661, 1.115) / 0°（解算） |
 | kitchen | masonry_wrap | 1 | 0.495×0.49 | (10.618, 1.100) / 0°（解算） |
-| kitchen | duct_cover | 1 | 0.32×0.28 | (10.726, 0.347) / 90°（解算） |
 | kitchen | sink | 1 | 0.8×0.6 | (7.800, -0.885) / 0°（解算） |
 | kitchen | robot_dock_gbath | 1 | 0.41×0.433 | (8.420, -0.781) / 0°（解算） |
 | kitchen | mijia_ro_purifier_1400g_under_sink_preview | 1 | 0.163×0.445 | (10.191, -0.865) / 0°（解算） |

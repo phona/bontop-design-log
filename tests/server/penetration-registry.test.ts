@@ -138,24 +138,30 @@ describe('relationship waiver migration (2026-10-09)', () => {
   // Ø70 圆柱承托），仍锁 18 条。这是同一组关系的一对一替换（写法同 kitchen countertop_run 台面外伸），
   // 不是新增放行：条数不变、pair 不变、owner/expires 不变，只换 id/kind/reason 以匹配新构造。
   // 2026-12-14 洗烘并排：删除 laundry_stack（叠放→并排，面贴面不算重叠），18→17。
+  // 2026-12-16 厨房烤箱北移 A 方案 + 吊柜带替代装饰罩（仍锁 17 条，一一替换不留死条目）：
+  //   - 删除 kitchen_hood_cover_stacked（装饰罩退场，改 cabinet_base 烟机吊柜带，走质检竖向分层豁免）；
+  //   - countertop_run_corner 的东端由东北柜改接北墙第 4 站烤箱柜（pair 改 north_oven，条目与条数不变）；
+  //   - kitchen_cabinet_corner_join、kitchen_oven_east_join 的 pair 不变（东墙北端改普通柜、仍是同一组地柜），reason 改写；
+  //   - kitchen_dishwasher_under_counter_corner 的东侧邻柜由东北柜改烤箱柜（pair 改 north_oven）；
+  //   - 新增 kitchen_north_run_oven_join（第 4 站烤箱柜↔东北柜台面端部叠合 40mm，attached）。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
-    { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_east'] },
+    { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_oven'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
     { id: 'dressing_cabinet_top_overhang', type: 'stacked', pair: ['mb.dressing_table', 'mb.dressing_cabinet'] },
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_oven'] },
     { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
+    { id: 'kitchen_north_run_oven_join', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.cabinet_run_north_east'] },
     { id: 'island_west_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island'] },
     { id: 'island_west_filler_countertop', type: 'stacked', pair: ['ld.island_cabinet_w_filler', 'ld.island'] },
     { id: 'island_east_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_e', 'ld.island'] },
     { id: 'kitchen_dishwasher_under_counter', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.dishwasher'] },
-    { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.dishwasher'] },
+    { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.dishwasher'] },
     { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.sink'] },
     { id: 'kitchen_cooktop_cutout', type: 'attached', pair: ['kitchen.cabinet_run_east', 'kitchen.gas_stove'] },
     { id: 'kitchen_ro_purifier_inside_sink_base', type: 'contained', pair: ['kitchen.cabinet_run_north_east', 'kitchen.ro_purifier'] },
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
     { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
-    { id: 'kitchen_hood_cover_stacked', type: 'stacked', pair: ['kitchen.range_hood', 'kitchen.hood_chimney_cover'] },
   ];
 
   it('keeps the 17 current migrated relationships as complete waivers carrying the original kind', () => {

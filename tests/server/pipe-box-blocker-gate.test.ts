@@ -244,7 +244,10 @@ describe('待决视图：pipe_box 不重复、不合成（载体行胜出）', (
     // 2026-12-12 梳妆台组：mb.dressing_table / mb.dressing_stool 各补一条「帘线南移前提」对象级
     // blocker（业主裁定），153→155；同日验收：三斗柜 mb.dressing_cabinet 柜南缘 8.98 同样越过现帘线
     // 8.84，补同一条前提的对象级 blocker，155→156。
-    assert.equal(total, 155, `待决条目总数：${total}（2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north 带 site_measurement blocker，待决 +1，154→155；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4：该灯 site_measurement blocker 随点位删除，154=155−1；2026-12-15 热水器迁生活阳台西墙：实体拆改孔 5→2，待决条目 −3，158→155；2026-12-14 合并客厅半去客厅化/玄关改造：light_living_east_down_4 与 sensor_entry_foyer 各 +1 blocker，156→158；sock_master_projector 退役 −1 得 153；2026-12-12 梳妆台组三条 blocker +3，153→156；2026-12-13 合并 landing 后儿童房/阳台等新对象 blocker +1，156→157）`);
+    // 2026-12-16 厨房 A 方案：删 3 个带 blocker 对象（kitchen.hood_chimney_cover / kitchen.cabinet_wall_north / kitchen.cabinet_wall_south，−3），
+    // 新增/补 blocker 5 个（新增 kitchen.cabinet_hood_band / kitchen.cabinet_run_north_oven，且 kitchen.cabinet_run_north_east /
+    // kitchen.cabinet_run_oven / kitchen.ro_purifier 补对象级 blocker，+5），155→157。
+    assert.equal(total, 157, `待决条目总数：${total}（2026-12-16 厨房 A 方案：删 3 个带 blocker 对象、新增/补 5 个带 blocker 对象，155→157；2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north 带 site_measurement blocker，待决 +1，154→155；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4：该灯 site_measurement blocker 随点位删除，154=155−1；2026-12-15 热水器迁生活阳台西墙：实体拆改孔 5→2，待决条目 −3，158→155；2026-12-14 合并客厅半去客厅化/玄关改造：light_living_east_down_4 与 sensor_entry_foyer 各 +1 blocker，156→158；sock_master_projector 退役 −1 得 153；2026-12-12 梳妆台组三条 blocker +3，153→156；2026-12-13 合并 landing 后儿童房/阳台等新对象 blocker +1，156→157）`);
     for (const id of ['ceiling:ceiling_kitchen', 'ceiling:ceiling_master_bath', 'ceiling:ceiling_guest_bath']) {
       assert.ok(ids.includes(id), `铝扣板饰面未决项必须显形在待决视图：${id}`);
     }

@@ -628,11 +628,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机电源接口补入：改 sock_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    // 2026-12-04 零地插收口：洗碗机插座改东墙墙插，经柜侧保护管引电。
-    const anchor = '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    // 2026-12-16 厨房 A 方案：洗碗机插座改挂北墙新烤箱柜西侧板（host_intent 同步），仍须守 height 改动 → PKG-160 stale。
+    const anchor = '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -751,11 +751,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验插座的高度：挂该验收的 PKG-110 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    // 2026-12-04 厨房改造：微蒸烤插座改 w_ent_west 西脸墙插，height=1.25。
-    const anchor = '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    // 2026-12-16 厨房 A 方案：微蒸烤插座改挂东北柜西侧板（host_intent 同步），height=0.50，仍须守改动 → PKG-110 stale。
+    const anchor = '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))

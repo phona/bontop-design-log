@@ -30,31 +30,31 @@ function boundsOf(item: FurnishingItem, hosts: ReadonlyMap<string, Pick<Furnishi
   return new THREE.Box3().setFromObject(model);
 }
 
-test('改烟机高度保持底 1.35，装饰罩按 host_top 跟随且 SceneBuilder 同算法', () => {
+test('改烟机高度保持底 1.35，烟机吊柜带按 host_top 跟随且 SceneBuilder 同算法', () => {
   const items = mutatedItems((list) => {
     const hood = list.find((item) => item.id === 'kitchen.range_hood')!;
     hood.cabinetHeight = 0.673;
   });
   const hosts = furnitureHostIndex(items);
   const hood = items.find((item) => item.id === 'kitchen.range_hood')!;
-  const cover = items.find((item) => item.id === 'kitchen.hood_chimney_cover')!;
+  const band = items.find((item) => item.id === 'kitchen.cabinet_hood_band')!;
   const hoodBox = boundsOf(hood, hosts);
-  const coverBox = boundsOf(cover, hosts);
+  const bandBox = boundsOf(band, hosts);
   assert.ok(Math.abs(hoodBox.min.y - 1.35) < 1e-6);
   assert.ok(Math.abs(hoodBox.max.y - 2.023) < 1e-6);
-  assert.ok(Math.abs(coverBox.min.y - 2.023) < 1e-6);
-  assert.ok(Math.abs(coverBox.max.y - 2.6) < 1e-6);
+  assert.ok(Math.abs(bandBox.min.y - 2.023) < 1e-6);
+  assert.ok(Math.abs(bandBox.max.y - 2.6) < 1e-6);
 
   const inputs = loadSceneInputs();
   const sceneHood = inputs.house.furnishings!.kitchen.find((item) => item.id === 'kitchen.range_hood')!;
   sceneHood.cabinetHeight = 0.673;
   const collected = collectPenetrationObjects(buildRuntimeScene(inputs), inputs.structuralPaths);
   const runtimeHood = collected.furniture.find((entry) => entry.id === 'kitchen.range_hood')!;
-  const runtimeCover = collected.furniture.find((entry) => entry.id === 'kitchen.hood_chimney_cover')!;
+  const runtimeBand = collected.furniture.find((entry) => entry.id === 'kitchen.cabinet_hood_band')!;
   assert.ok(Math.abs(runtimeHood.box.minY - 1.35) < 1e-6);
   assert.ok(Math.abs(runtimeHood.box.maxY - 2.023) < 1e-6);
-  assert.ok(Math.abs(runtimeCover.box.minY - 2.023) < 1e-6);
-  assert.ok(Math.abs(runtimeCover.box.maxY - 2.6) < 1e-6);
+  assert.ok(Math.abs(runtimeBand.box.minY - 2.023) < 1e-6);
+  assert.ok(Math.abs(runtimeBand.box.maxY - 2.6) < 1e-6);
 
   const resolved = resolveFurniturePlacements(items, wallSegments, { rooms });
   const mountHosts = pointMountHostIndexFromResolved(resolved.placements);
