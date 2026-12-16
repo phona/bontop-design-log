@@ -23,6 +23,7 @@ brief:
       - 客厅只保留实心吊顶交接处的 R100（设备带 NE、西边带北段 NW）；凡挂着南侧窗帘盒的圆角一律取消、改回 90°。
       - 客餐厅设备带 14 个通长槽口（6 功能口 + 8 段 LD-deco）由全黑改「白色百叶、槽底涂黑」。
       - 客厅东西边带可见净宽 25→40cm；南侧窗帘盒保持 25cm；6 盏筒灯灯心离墙 25cm。
+      - 「其他房间的出风口也这么改」：主卧/书房/客房/儿童房 8 个成品面板风口同样白叶黑槽；检修口不改。
     confirmed_by_user: true
     confirmed_at: '2026-12-16'
     evidence_refs:
@@ -37,10 +38,9 @@ brief:
       - 连带数字同步：schedule/phase-1/control.yaml、config/facts.yaml、docs/mep-construction-guidance.md、mep-lint-governance 轮的治理台账、生成物与钉值测试。
   forbidden:
     changes:
-      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；不动其他房间的风口饰面（仍为默认浅灰百叶）。
+      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；access_* 检修口饰面不改。
   open_questions:
     - 空调厂家确认 supply_living 3.2404m 加长段（原 3.39m）是否可做；做不到则东边带回窄或风口贴边带更近，由业主另定。
-    - 卧室及其他房间风口是否也统一成白叶黑槽，业主未答。
 datum:
   coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
   room_height: 客餐厅 2.820，吊顶完成面统一 2.50。
@@ -69,6 +69,7 @@ fact_table:
     - 「应该是都看得到的」（餐厅高顶四个角）。
     - 「用白色空调百叶，但是低是涂黑的，配合空调出风口洞」。
     - 预演 B：「采纳。」
+    - 「其他房间的出风口也这么改。」
   site_pending:
     - 空调厂家按 71T2 安装图确认 3.2404m 加长段。
     - 交房复尺核对客厅东西墙脸与边带可见宽度、筒灯开孔与龙骨净距。
@@ -83,6 +84,8 @@ objects:
     change: 内缘 7.7254→7.8754、13.12→12.9704，可见净宽 25→40cm。
   - id: supply_living
     change: finish→white_louver_black_slot；东端 13.09→12.9404、长 3.39→3.2404m、中心 11.395→11.3202；LD-deco 南行有意空白 x1 13.09→12.9404。
+  - id: supply_master / return_master / supply_study / return_study / supply_parent / return_parent / supply_child / return_child
+    change: "成品面板风口补 finish: white_louver_black_slot（叶片与外框白、背板黑）；坐标、尺寸、mount_face 不变。"
   - id: 其余 13 个设备带槽口（return_living / supply_dining / supply_*_bottom / return_dining / LD-deco-*）
     change: finish matte_black→white_louver_black_slot。
   - id: light_living_west_down_1..3 / light_living_east_down_1..3
@@ -111,11 +114,12 @@ review:
       - tmp/capture/ceiling-aesthetic-20261216/lamp/east-band-up-night-u65.png
   deleted:
     - 客厅窗帘盒相关的 4 处圆角声明（西边带南段 se 凹弧、东边带 sw 凹弧与 concave_fillets_open、窗帘盒 se 阳角与 nw 凹弧及 concave_fillets_open）。
-    - 设备带 14 个槽口的 finish: matte_black。
+    - 设备带 14 个槽口的 finish: matte_black；其他房间 8 个风口的默认浅灰饰面（缺省 finish）。
   overturned:
     - 2026-10-07-R04「餐厅一圈圆、统一 R150」退场为 R100（全屋统一）。
     - 2026-12-07「玄关平顶北缘 2.155 不动、餐厅北带南立面与玄关平顶西立面在同一直角收头」退场：北缘改 2.0475 与北带共边、该角改 R100。
     - 2026-10-07-R03「回风改 matte_black 与三层同语言」的全黑口径退场，改白叶黑槽。
+    - 其他房间成品风口「默认浅灰塑料百叶」退场，统一白叶黑槽（2026-12-16 业主裁定）。
     - 2026-12-04「客厅浅口字」与 2026-12-06「东西边带可见净宽 250mm、筒灯居中（离墙 125mm）」退场为 400mm、灯心离墙 250mm；supply_living 东端 13.09 再收到 12.9404。
   silent_failure_conditions:
     - 主灯 light_living_dome 是绝对点位：东西内缘改为 7.8754/12.9704 后中点 10.4229，现行 10.4227 差 0.2mm，未动；再改内缘须手动重算。属主：设计（AI 会话）；触发：下次移动任何一边内缘。
