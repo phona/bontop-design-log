@@ -70,7 +70,7 @@
 | sock_vrf_outdoor_a2 | 插座 | 1 位 | w_kit_west east 面 along=0.95 face_offset=-0.06 | (7.4405, -0.365) | 1.6 | hvac_power_outdoor_a2 | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：本取电点仍暂挂 w_kit_west 厨房侧脸，沿位 0.9… |
 | sock_kitchen_dishwasher | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_oven west along=0.28 face_offset=-0.02 | (9.3005, -0.885) | 0.5 | dedicated_kitchen_dishwasher | — | 柜面挂载（kitchen.cabinet_run_north_oven） | `#f2ede2` | 2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：洗碗机固定插座改挂新烤箱柜 kitchen.cabinet_run_north_oven 西侧板（face we… |
 | sock_kitchen_disposer | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_west east along=0.45 face_offset=-0.05 | (8.6505, -0.715) | 0.5 | ordinary_power_kitchen | — | 柜面挂载（kitchen.cabinet_run_north_west） | `#f2ede2` | status=pending；水槽柜内固定插座（2026-12-14 业主裁定：装垃圾处理器，水槽柜内补 1 只带开关五孔）：挂 kitchen.cabinet_run_north_west 东侧板（face … |
-| sock_gbath_robot | 插座 | 1 位 | w_kit_west east 面 along=0.9 face_offset=0.04 | (7.5405, -0.415) | 0.35 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 业主确认厨房零地插：本点由机器人柜前地插改为 w_kit_west 东脸墙插，along=0.90（z=-0.415）、h=0.35 |
+| sock_gbath_robot | 插座 | 1 位 | w_kit_north south 面 along=0.7 face_offset=0.04 | (8.1005, -1.085) | 0.35 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 扫地机器人基站插座（2026-12-16 业主质疑西墙位后改位）：原 w_kit_west 东脸 along=0.90（z=-0.415）、距基站约 0.95m 沿柜侧保护管绕远，… |
 
 ## 生活阳台（`balcony`）
 

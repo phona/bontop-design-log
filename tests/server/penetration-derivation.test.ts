@@ -138,7 +138,7 @@ const DERIVED_94: Array<[string, string, number, number]> = [
   ["strong-ac-child","w_nw_south",4.35,4.0525],
   ["strong-ac-study","w_part_a",9.423,4.6],
   ["strong-ac-outdoor","w_kit_south",7.4405,1.4474999999999998],
-  ["strong-floor-kitchen-gbath-robot","w_kit_south",8.15,1.4474999999999998],
+  ["strong-floor-kitchen-gbath-robot","w_kit_south",9.1,1.4475],
   ["strong-floor-dishwasher-kitchen-dishwasher","w_kit_south",10.1,1.4475],
   ["strong-floor-disposer-kitchen-disposer","w_kit_south",10.1,1.4475],
   ["strong-floor-oven-kitchen-oven","w_kit_south",10.1,1.4475],

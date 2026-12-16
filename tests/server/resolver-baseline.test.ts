@@ -523,12 +523,12 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('手算锚点：机器人墙插 = w_kit_west 东脸 + along/face_offset', () => {
-    // 2026-12-04 零地插收口：sock_gbath_robot 改墙锚 w_kit_west/east/along=0.90/face_offset=0.04。
+  it('手算锚点：机器人墙插 = w_kit_north 南脸 + along/face_offset', () => {
+    // 2026-12-16 业主质疑西墙位：sock_gbath_robot 改墙锚 w_kit_north/south/along=0.70/face_offset=0.04（水槽柜内东端）。
     const point = pointById('sock_gbath_robot');
-    assert.equal(point.wall, 'w_kit_west');
-    assert.equal(point.wall_side, 'east');
-    assert.equal(point.along, 0.90);
+    assert.equal(point.wall, 'w_kit_north');
+    assert.equal(point.wall_side, 'south');
+    assert.equal(point.along, 0.70);
     assert.equal(point.face_offset, 0.04);
     const reference = referenceWallPoint(point);
     const { placement, diagnostic } = resolvePoint(point, baseMountHosts);
