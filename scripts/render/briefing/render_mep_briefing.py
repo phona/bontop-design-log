@@ -3,7 +3,7 @@
 
 入口命令：npm run export:mep-briefing（封装见 export-mep-briefing.ts）。
 本脚本也可单独跑：python3 render_mep_briefing.py --dxf <dxf> --out <dir>
-[--mode system|region|all] [--config-root <repo>] [--version-label <text>]
+[--mode system|region|all] [--style points|full] [--config-root <repo>] [--version-label <text>]
 
 纪律（与 scripts/render/plan/render-plan.py 相同）：只渲染 DXF 已有实体，
 不重算几何、不解算摆位；墙体/门洞/房间/管线/点位位置一律读 DXF。
@@ -20,7 +20,16 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 可读性口径源自 2026-11-28 水电 CAD v2（仓外 render_v2.py，本文件为其
 入仓移植+扩展）：一系统一张、干线粗+中文短名、支线细不标注、待核附页；
 2026-12-16 业主追加：全中文标注（点位中文名+高度）+ 按区域分图放大，
-全屋汇一张看不清。候选线（M-CAND-*）虚线 + 横幅注明非施工放线依据。
+全屋汇一张看不清。同日业主看区域全线图后再次否定密麻：「线不是端到端、
+到了一个点还会拐出去」——181 条路线是逐点串联支线，全程画出必然密麻。
+故默认 --style points：区域图改为点位图（只画点位中文名+高度+位数、
+干线脊柱、墙体/房间名；支线不画、跨区过境线不画、家具极淡），
+视觉语言向 v2 对齐：实线、干线粗支线细、留白（候选身份靠横幅声明，
+不用虚线）；分系统图按 v2 口径：干线粗+中文名、支线细实线不标注、
+关键点标注。
+交底核点位位置/高度/归属；端到端走线总览看分系统图（全路线，干线粗、
+支线细淡）。--style full 保留旧全线区域图。候选线（M-CAND-*）虚线 +
+横幅注明非施工放线依据。
 """
 from __future__ import annotations
 
@@ -142,7 +151,7 @@ NOTE_REJECT_WORDS = [
     "下移", "取消", "删除", "补齐", "改为", "原位", "历史", "方案",
     "位置不动", "本点", "坐标", "高度", "机身", "不再", "随柜", "随盆",
     "关于", "对称", "中轴", "=", "为餐", "位置取", "中心", "锚点",
-    "需求", "西臂", "可以留", "成本", "同侧",
+    "需求", "西臂", "可以留", "成本", "同侧", "）", ")", "拆开",
 ]
 
 
@@ -168,13 +177,14 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
     head = re.split(r"改挂|改走|移至|随迁|改为|改名", head, maxsplit=1)[0].strip()
     head = head.split("，")[0].strip() if len(head) > 14 else head
     head = re.sub(r"取电区$", "插座", head)
+    head = re.sub(r"^(不装|装|预留装)", "", head)
     head = re.sub(r"位$", "", head) if head.endswith("书桌位") else head
     english = len(re.findall(r"[A-Za-z]", head))
     if (3 <= len(head) <= 16 and english <= 2
             and not any(w in head for w in NOTE_REJECT_WORDS)
             and not head[0].isdigit()):
         type_label = TYPE_LABEL.get(str(point.get("type")), "")
-        if type_label and not head.endswith(type_label) and len(head) <= 8:
+        if type_label and type_label not in head and len(head) <= 8:
             head = head + type_label
         return head, False
     # 回退：房间名 + id 限定词 + 类型名
@@ -203,8 +213,21 @@ def short_route_name(route: dict) -> str:
     m = re.search(r"(主干|干线|主管|干管)", head)
     if m:
         head = head[: m.end()]
+    for keyword, short in (("总阀", "进水总阀"), ("回水管", "回水管")):
+        if keyword in label and len(head) > 14:
+            return short
     if 2 <= len(head) <= 14 and not any(w in head for w in NOTE_REJECT_WORDS):
         return head
+    if route.get("layer") == "weak_power":
+        rid = str(route.get("id", ""))
+        for token, zh in (("ap-master", "主卧AP弱电"), ("weak-ap", "走廊AP弱电"),
+                          ("gateway", "网关弱电"), ("master", "主卧弱电"),
+                          ("child", "儿童房弱电"), ("study", "书房弱电"),
+                          ("parent", "书房弱电"), ("living-east", "客厅东墙弱电"),
+                          ("living", "客厅弱电")):
+            if token in rid:
+                return zh
+        return "弱电线"
     disc = DISCIPLINES.get(str(route.get("layer")), (None, "管线"))[1]
     return f"{disc}线"
 
@@ -222,6 +245,100 @@ def is_trunk(route: dict) -> bool:
 def discipline_of_layer(layer: str) -> str | None:
     m = re.match(r"^M-(?:CAND|ROUTE)-([A-Z]+)$", layer)
     return SUFFIX_TO_DISCIPLINE.get(m.group(1)) if m else None
+
+
+def is_spine(route: dict) -> bool:
+    """干线脊柱：点位图里唯一保留的线。
+
+    沿用 is_trunk 判定，但弱电除外——弱电 9 条是逐点 home-run
+    （网口→弱电箱），没有脊柱，全画等于把支线密麻带回来；
+    弱电在点位图只留网口点位，走线看分系统图。
+    """
+    return is_trunk(route) and route.get("layer") != "weak_power"
+
+
+def group_route_entities(ents, route_ids) -> dict[str, list]:
+    """把 DXF 管线 LINE 按路线归属分组。
+
+    DXF 导出（shared/dxf/project-dxf.ts emitMep）逐路线顺序写实体：
+    路线几何线段 → 路线文字「<route.id> 规格 标高」。故路线文字之前
+    缓冲的 LINE 属于该路线。升降符号/支撑站/穿墙孔是 CIRCLE+TEXT，
+    不进分组（点位图不画升降符号，分系统图另行全画圈）。
+    2026-12-16 实测 181/181 路线可归属；DXF 若改导出顺序，
+    本分组会错位——test 以真实 DXF 钉住归属覆盖率。
+    """
+    groups: dict[str, list] = {}
+    buffer: list = []
+    for e in ents:
+        if discipline_of_layer(e.dxf.layer) is None:
+            continue
+        if e.dxftype() == "TEXT":
+            token = e.dxf.text.split()[0] if e.dxf.text.split() else ""
+            if token in route_ids:
+                groups.setdefault(token, []).extend(buffer)
+                buffer = []
+        elif e.dxftype() == "LINE":
+            buffer.append(e)
+    return groups
+
+
+# M-HVAC 设备点不在 electrical/plumbing config 里，区域归属按 id 映射
+HVAC_POINT_ROOMS = {
+    "indoor_living": "living_dining", "indoor_dining": "living_dining",
+    "indoor_master": "master_bedroom", "indoor_parent": "study",
+    "indoor_study": "bedroom_se", "indoor_child": "bedroom_nw",
+    "outdoor_a2": "balcony", "vrf_outdoor_a2": "balcony",
+}
+
+
+def group_point_entities(ents, layers) -> list[dict]:
+    """把点位 CIRCLE 与其 TEXT 配对。
+
+    DXF 逐点顺序写：点位圈 →（引线）→ 点位文字「<id> 房间 类型
+    H<高度>…」。文字位置经 TextLayout 错开、离圈心可达 1.8m，
+    按最近圈猜归属会串点（2026-12-16 验收：标注没圈、圈没标注）；
+    顺序配对才是导出实现（emitPoints/emitPlumbing）的真实结构。
+    返回 [{layer, pid, x, y, text}]，x/y 为圈心。
+    """
+    pending: dict[str, tuple[float, float]] = {}
+    grouped = []
+    for e in ents:
+        layer = e.dxf.layer
+        if layer not in layers:
+            continue
+        if e.dxftype() == "CIRCLE":
+            pending[layer] = (e.dxf.center.x, e.dxf.center.y)
+        elif e.dxftype() == "TEXT" and layer in pending:
+            x, y = pending.pop(layer)
+            grouped.append({"layer": layer,
+                            "pid": e.dxf.text.split()[0]
+                            if e.dxf.text.split() else "",
+                            "x": x, "y": y, "text": e.dxf.text})
+    return grouped
+
+
+def clip_segment(x0, y0, x1, y1, bounds):
+    """Liang-Barsky 把线段裁到 bounds 矩形内；无交集返回 None。
+
+    点位图的干线脊柱只画本区域内的部分，跨区过境段不进图面。
+    """
+    bx0, bx1, by0, by1 = bounds
+    dx, dy = x1 - x0, y1 - y0
+    t_lo, t_hi = 0.0, 1.0
+    for p_, q_ in ((-dx, x0 - bx0), (dx, bx1 - x0),
+                   (-dy, y0 - by0), (dy, by1 - y0)):
+        if abs(p_) < 1e-12:
+            if q_ < 0:
+                return None
+            continue
+        r = q_ / p_
+        if p_ < 0:
+            t_lo = max(t_lo, r)
+        else:
+            t_hi = min(t_hi, r)
+        if t_lo > t_hi:
+            return None
+    return (x0 + dx * t_lo, y0 + dy * t_lo, x0 + dx * t_hi, y0 + dy * t_hi)
 
 
 def load_yaml(path: Path):
@@ -310,6 +427,7 @@ class BriefingData:
                 self.fallback_names += int(fallback)
                 self.points[point["id"]] = {**point, "_zh_name": name}
         self.routes = {r["id"]: r for r in coordination.get("routes", [])}
+        self.route_lines = group_route_entities(self.ents, set(self.routes))
 
     def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
         xs, zs = [], []
@@ -344,12 +462,14 @@ class LabelPlacer:
         self.boxes.append((x, y, w, h))
 
     def place(self, ax, x, y, text, color, fontsize, bold=False):
-        w = max(1, len(text)) * fontsize * self.mm_per_pt * 0.98
+        w = max(1, len(text)) * fontsize * self.mm_per_pt * 1.18
         h = fontsize * self.mm_per_pt * 1.45
-        gap = 130
-        offsets = [(gap, gap), (gap, -h - gap), (-w - gap, gap),
-                   (-w - gap, -h - gap), (gap, -h / 2), (-w - gap, -h / 2),
-                   (-w / 2, gap), (-w / 2, -h - gap)]
+        offsets = []
+        for gap in (130, 420, 760):
+            offsets += [(gap, gap), (gap, -h - gap), (-w - gap, gap),
+                        (-w - gap, -h - gap), (gap, -h / 2),
+                        (-w - gap, -h / 2), (-w / 2, gap),
+                        (-w / 2, -h - gap)]
         best = None
         for dx, dy in offsets:
             bx, by = x + dx, y + dy
@@ -367,11 +487,10 @@ class LabelPlacer:
                 best = (bx, by, overlap)
         bx, by = best[0], best[1]
         ax.plot([x, bx + (w if bx < x else 0)], [y, by + h / 2],
-                color=color, lw=0.45, alpha=0.55)
+                color=color, lw=0.4, alpha=0.35)
         ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
                 fontsize=fontsize, color=color, va="bottom", ha="left",
-                bbox=dict(boxstyle="round,pad=0.22", facecolor="white",
-                          edgecolor="none", alpha=0.88), zorder=30)
+                zorder=30)
         self.boxes.append((bx, by, w, h))
 
 
@@ -431,7 +550,8 @@ class Sheet:
                       "点位施工前现场复尺",
                       fontproperties=FONT_B, fontsize=11, color="#B71C1C")
 
-    def footer(self, legend_items, note):
+    def footer(self, legend_items, note,
+               scale_note="干线带中文名、支线不逐条标名"):
         x = 0.012
         for color, name, dashed in legend_items:
             self.fig.lines.append(Line2D(
@@ -446,7 +566,7 @@ class Sheet:
                       color="#333333", wrap=True)
         self.fig.text(0.012, 0.045,
                       f"图幅约 1:{self.scale_denominator}（A3）· 北朝上 · "
-                      "干线带中文名、支线不逐条标名 · 高度为完成面标高",
+                      f"{scale_note} · 高度为完成面标高",
                       fontproperties=FONT, fontsize=9.5, color="#333333")
         # 比例尺：1m
         mm_per_m = 1000 / (self.view[1] - self.view[0]) * 0.976
@@ -455,7 +575,7 @@ class Sheet:
             transform=self.fig.transFigure, clip_on=False))
         self.fig.text(0.012, 0.026, "0        1m", fontproperties=FONT, fontsize=9)
 
-    def draw_base(self, faint=False):
+    def draw_base(self, faint=False, furniture=True, quiet_walls=False):
         ax = self.ax
         for e in self.data.ents:
             layer, kind = e.dxf.layer, e.dxftype()
@@ -484,8 +604,12 @@ class Sheet:
             s, en = e.dxf.start, e.dxf.end
             if not _seg_intersects_bounds(s, en, self.view):
                 continue
+            if furniture is False and layer in ("A-FURN", "C-CEIL"):
+                continue
+            if furniture == "faint" and layer == "C-CEIL":
+                continue
             style = {
-                "A-ROOM": ("#616161", 0.7, "-"),
+                "A-ROOM": ("#9E9E9E", 0.6, "-"),
                 "A-WALL": ("#212121", 1.7, "-"),
                 "A-WALL-SHEAR": ("#212121", 1.7, "-"),
                 "A-WALL-DEMO": ("#C1272D", 1.2, (0, (5, 3))),
@@ -498,6 +622,10 @@ class Sheet:
             }.get(layer)
             if style:
                 color, lw, ls = style
+                if quiet_walls and layer in ("A-WALL-DEMO", "A-WALL-INFILL"):
+                    color, lw = "#CCCCCC", 0.7
+                if furniture == "faint" and layer == "A-FURN":
+                    color, lw = "#E6E6E6", 0.4
                 ax.plot([s.x, en.x], [s.y, en.y],
                         color="#BDBDBD" if faint else color, lw=lw, linestyle=ls,
                         solid_capstyle="round", zorder=2)
@@ -513,119 +641,139 @@ class Sheet:
                                  fontsize=12, color="#616161", zorder=3)
                     self.placer.reserve(ins.x, ins.y, len(text) * 260, 420)
 
-    def draw_routes(self, disciplines, room_ids=None):
-        """画指定专业管线；room_ids 非空时只画与区域裁切窗相交的线段。"""
+    def draw_routes(self, disciplines, room_ids=None, style="full"):
+        """画指定专业管线。
+
+        style="points"（区域点位图，默认口径）：只画干线脊柱
+        （is_spine），且线段裁到区域 bounds 内，支线与跨区过境线
+        一律不画——交底核点位，走线总览看分系统图。
+        style="full"：全路线，干线粗、支线细淡（分系统图与
+        --style full 的区域图）；room_ids 非空时只画与区域裁切窗
+        相交的线段。
+        线段归属靠 group_route_entities 的 DXF 实体顺序分组。
+        """
         drawn = Counter()
-        trunk_labels = []
-        for e in self.data.ents:
-            disc = discipline_of_layer(e.dxf.layer)
+        drawn_segments: dict[str, list] = {}
+        for route_id, lines in self.data.route_lines.items():
+            route = self.data.routes[route_id]
+            disc = route.get("layer")
             if disc not in disciplines:
                 continue
+            spine = is_spine(route)
+            if style == "points" and not spine:
+                continue
             color = DISCIPLINES[disc][0]
-            candidate = e.dxf.layer.startswith("M-CAND")
-            if e.dxftype() == "LINE":
+            # v2 视觉语言：实线 + 粗细分级。候选身份由横幅/图注声明，
+            # 不用虚线（全图虚线是 2026-12-16 密麻感来源之一）。
+            # 分系统图弱电按 v2 作粗线（home-run 汇聚干线观感）；
+            # 区域点位图弱电不画线（is_spine 已排除）。
+            trunk_visual = spine or (style == "full" and is_trunk(route))
+            if style == "points":
+                lw, alpha = 2.8, 0.95
+            elif spine:
+                lw, alpha = 2.6, 0.95
+            elif trunk_visual:
+                # 弱电 home-run：v2 粗线语言，但现模型逐点并行段多，
+                # 降一档粗细免成排斜刺
+                lw, alpha = 1.7, 0.85
+            else:
+                lw, alpha = 0.6, 0.55
+            for e in lines:
                 s, en = e.dxf.start, e.dxf.end
-                if room_ids is not None and not _seg_intersects_bounds(s, en, self.bounds):
-                    continue
-                if not _seg_intersects_bounds(s, en, self.view):
-                    continue
-                # 干/支粗细按线段所属路线判定需路线归属；DXF 线段无路线 id，
-                # 故整专业统一中粗虚线，干线靠中文名标注识别（v2 追踪法已弃：
-                # 当前 DXF 按专业拆子层，逐段归属不可靠，追踪会串线）。
-                self.ax.plot([s.x, en.x], [s.y, en.y], color=color, lw=1.05,
-                             linestyle=(0, (5, 2.5)) if candidate else "-",
-                             alpha=0.68, solid_capstyle="round", zorder=6)
+                if style == "points" and room_ids is not None:
+                    clipped = clip_segment(s.x, s.y, en.x, en.y, self.bounds)
+                    if clipped is None:
+                        continue
+                    xs, ys = [clipped[0], clipped[2]], [clipped[1], clipped[3]]
+                else:
+                    if room_ids is not None and not _seg_intersects_bounds(
+                            s, en, self.bounds):
+                        continue
+                    if not _seg_intersects_bounds(s, en, self.view):
+                        continue
+                    xs, ys = [s.x, en.x], [s.y, en.y]
+                self.ax.plot(xs, ys, color=color, lw=lw,
+                             alpha=alpha, solid_capstyle="round", zorder=6)
                 drawn[disc] += 1
-            elif e.dxftype() == "CIRCLE":
+                if trunk_visual:
+                    drawn_segments.setdefault(route_id, []).append(
+                        (xs[0], ys[0], xs[1], ys[1]))
+        # 升降符号圈：只在 full 口径画（点位图不画，避免斜刺感来源之一）
+        if style == "full":
+            for e in self.data.ents:
+                disc = discipline_of_layer(e.dxf.layer)
+                if disc not in disciplines or e.dxftype() != "CIRCLE":
+                    continue
                 c = e.dxf.center
+                if room_ids is not None and not _in_bounds(
+                        c.x, c.y, self.bounds, 300):
+                    continue
                 if _in_bounds(c.x, c.y, self.view):
-                    self.ax.add_patch(Circle((c.x, c.y), min(e.dxf.radius, 90),
-                                             fill=False, edgecolor=color,
-                                             lw=0.8, zorder=7))
-            elif e.dxftype() == "TEXT":
-                route_id = e.dxf.text.split()[0]
-                route = self.data.routes.get(route_id)
-                if route and is_trunk(route):
-                    ins = e.dxf.insert
-                    if _in_bounds(ins.x, ins.y, self.view):
-                        trunk_labels.append((ins.x, ins.y,
-                                             short_route_name(route), color))
+                    self.ax.add_patch(Circle(
+                        (c.x, c.y), min(e.dxf.radius, 90), fill=False,
+                        edgecolor=DISCIPLINES[disc][0], lw=0.7, alpha=0.6,
+                        zorder=7))
+        # 干线中文名：只标本图实际画出的脊柱（裁切后无段的不标，
+        # 免引线指空），锚点取最长已画段中点
         seen_names = set()
-        for x, y, name, color in trunk_labels:
+        for route_id, segments in drawn_segments.items():
+            route = self.data.routes[route_id]
+            name = short_route_name(route)
             if name in seen_names:
                 continue
             seen_names.add(name)
-            self.placer.place(self.ax, x, y, name, color, 8, bold=True)
+            x0, y0, x1, y1 = max(
+                segments,
+                key=lambda seg: (seg[2] - seg[0]) ** 2 + (seg[3] - seg[1]) ** 2)
+            self.placer.place(self.ax, (x0 + x1) / 2, (y0 + y1) / 2, name,
+                              DISCIPLINES[route["layer"]][0], 8.5, bold=True)
         return drawn
 
-    def draw_points(self, layers, room_ids=None, label_all=False):
+    def draw_points(self, layers, room_ids=None, label_all=False,
+                    point_radius=48, fontsize=8):
+        """画点位圈+中文标注；圈与标注靠 group_point_entities 一一配对。
+
+        区域图按圈心是否落在本区 bounds（+250mm 容差）与点位 room
+        双重过滤；分系统图只标关键点但圈全画。
+        """
         labelled = 0
-        seen_pos = set()
-        circles = {}
-        for e in self.data.ents:
-            if e.dxf.layer in layers and e.dxftype() == "CIRCLE":
-                circles.setdefault(e.dxf.layer, []).append(
-                    (e.dxf.center.x, e.dxf.center.y))
-        for e in self.data.ents:
-            if e.dxf.layer not in layers:
+        for item in group_point_entities(self.data.ents, layers):
+            pid, x, y = item["pid"], item["x"], item["y"]
+            if not _in_bounds(x, y, self.view):
                 continue
-            color = POINT_STYLE[e.dxf.layer][0]
-            if e.dxftype() == "CIRCLE":
-                c = e.dxf.center
-                if room_ids is not None:
-                    near = [(abs(t.dxf.insert.x - c.x) + abs(t.dxf.insert.y - c.y),
-                             t.dxf.text.split()[0])
-                            for t in self.data.ents
-                            if t.dxf.layer == e.dxf.layer and t.dxftype() == "TEXT"]
-                    if near:
-                        _d, pid = min(near)
-                        point = self.data.points.get(pid)
-                        if point is not None and point.get("room") not in room_ids:
-                            continue
-                if _in_bounds(c.x, c.y, self.view):
-                    self.ax.add_patch(Circle((c.x, c.y), min(max(e.dxf.radius, 40), 48),
-                                             fill=True, facecolor="white",
-                                             edgecolor=color, lw=1.4, zorder=10))
-            elif e.dxftype() == "TEXT":
-                pid = e.dxf.text.split()[0]
-                ins = e.dxf.insert
-                if not _in_bounds(ins.x, ins.y, self.view):
+            point = self.data.points.get(pid)
+            room = (point.get("room") if point is not None
+                    else HVAC_POINT_ROOMS.get(pid))
+            if room_ids is not None:
+                if room not in room_ids:
                     continue
-                point = self.data.points.get(pid)
-                if room_ids is not None:
-                    if point is None or point.get("room") not in room_ids:
-                        continue
-                    if not _in_bounds(ins.x, ins.y, self.bounds, 250):
-                        continue
-                if not label_all and pid not in KEY_POINT_IDS:
+                if not _in_bounds(x, y, self.bounds, 250):
                     continue
-                pos_key = (pid, round(ins.x / 200), round(ins.y / 200))
-                if pos_key in seen_pos:
-                    continue
-                seen_pos.add(pos_key)
-                if point is not None:
-                    name = point["_zh_name"]
-                else:
-                    name = _hvac_point_name(pid)
-                # 高度/位数以 DXF 点位文字为准，config 仅回退；
-                # 不一致多半是跨分支没传 --config-root，记录后统一告警。
-                height, count, mismatch = resolve_label_height_count(
-                    point, e.dxf.text)
-                if mismatch:
-                    self.data.height_mismatches[pid] = (
-                        point.get("height"),
-                        parse_point_text(e.dxf.text)[1])
-                text = name
-                if height is not None:
-                    text += f" 高{height:g}m"
-                if count and int(count) > 1:
-                    text += f" ×{int(count)}位"
-                anchor = min(circles.get(e.dxf.layer, [(ins.x, ins.y)]),
-                             key=lambda c: (c[0] - ins.x) ** 2 + (c[1] - ins.y) ** 2)
-                if (anchor[0] - ins.x) ** 2 + (anchor[1] - ins.y) ** 2 > 600 ** 2:
-                    anchor = (ins.x, ins.y)
-                self.placer.place(self.ax, anchor[0], anchor[1], text, color, 8)
-                labelled += 1
+            color = POINT_STYLE[item["layer"]][0]
+            radius = min(point_radius,
+                         max(40, (self.view[1] - self.view[0]) * 0.0042))
+            self.ax.add_patch(Circle((x, y), radius, fill=True,
+                                     facecolor="white", edgecolor=color,
+                                     lw=1.7, zorder=10))
+            if not label_all and pid not in KEY_POINT_IDS:
+                continue
+            name = point["_zh_name"] if point is not None \
+                else _hvac_point_name(pid)
+            # 高度/位数以 DXF 点位文字为准，config 仅回退；
+            # 不一致多半是跨分支没传 --config-root，记录后统一告警。
+            height, count, mismatch = resolve_label_height_count(
+                point, item["text"])
+            if mismatch:
+                self.data.height_mismatches[pid] = (
+                    point.get("height"),
+                    parse_point_text(item["text"])[1])
+            text = name
+            if height is not None:
+                text += f" 高{height:g}m"
+            if count and int(count) > 1:
+                text += f" ×{int(count)}位"
+            self.placer.place(self.ax, x, y, text, color, fontsize)
+            labelled += 1
         return labelled
 
 
@@ -656,9 +804,22 @@ def _pending_name(pid: str) -> str:
 
 
 
-def build_sheets(data: BriefingData, mode: str, version_label: str):
+def _spine_legend(data: BriefingData, disciplines):
+    """图例里只列本图实际画出的干线脊柱专业。"""
+    present = []
+    for route in data.routes.values():
+        if is_spine(route) and route.get("layer") in disciplines \
+                and route["layer"] not in present:
+            present.append(route["layer"])
+    return [(DISCIPLINES[d][0], f"{DISCIPLINES[d][1]}干线（粗实线）", False)
+            for d in disciplines if d in present]
+
+
+def build_sheets(data: BriefingData, mode: str, version_label: str,
+                 style: str = "points"):
     sheets = []  # (文件名, Sheet)
     whole = data.whole_bounds()
+    points_style = style == "points"
     if mode in ("region", "all"):
         for idx, (region_name, room_ids, z_clip) in enumerate(REGIONS, start=1):
             bounds = data.region_bounds(room_ids, margin_mm=450)
@@ -666,51 +827,102 @@ def build_sheets(data: BriefingData, mode: str, version_label: str):
                 x0, x1, y0, y1 = bounds
                 bounds = (x0, x1, max(y0, -z_clip[1] * 1000),
                           min(y1, -z_clip[0] * 1000))
-            # 电图：强弱电 + 全部电点位中文标注
-            sheet = Sheet(data, f"区域{idx} {region_name} · 电",
-                          "强电/弱电走线（候选虚线）+ 插座开关灯位中文名与高度",
-                          bounds, version_label)
-            sheet.draw_base()
-            sheet.draw_routes(["strong_power", "weak_power"], room_ids)
+            # 电图
+            if points_style:
+                title = f"区域{idx} {region_name} · 电点位图"
+                subtitle = ("交底核对主图：插座开关灯位中文名+高度+位数"
+                            "（环色分专业）+ 强电干线脊柱；支线不画，"
+                            "端到端走线见分系统图")
+            else:
+                title = f"区域{idx} {region_name} · 电"
+                subtitle = "强电/弱电走线（候选线）+ 插座开关灯位中文名与高度"
+            sheet = Sheet(data, title, subtitle, bounds, version_label)
+            sheet.draw_base(furniture="faint" if points_style else True,
+                            quiet_walls=points_style)
+            sheet.draw_routes(["strong_power", "weak_power"], room_ids,
+                              style=style)
             n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
-                                  room_ids, label_all=True)
-            sheet.footer(
-                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True)
-                 for d in ("strong_power", "weak_power")]
-                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                   for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
-                + [("#212121", "墙体", False), ("#2F6FB2", "玻璃幕墙", False)],
-                f"本区标注点位 {n} 个。低位线走地面、高位与空调供电走顶，"
-                "以现场交底放线为准；跨区干线在本图裁切窗内连续显示。")
+                                  room_ids, label_all=True,
+                                  point_radius=68 if points_style else 48,
+                                  fontsize=8.5 if points_style else 8)
+            if points_style:
+                legend = (_spine_legend(data, ["strong_power", "weak_power"])
+                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                             for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
+                          + [("#212121", "墙体", False),
+                             ("#2F6FB2", "玻璃幕墙", False)])
+                note = (f"本区标注点位 {n} 个。只画点位与干线脊柱，支线"
+                        "（逐点串联候选线）不画、跨区过境线不画；低位线"
+                        "走地面、高位与空调供电走顶，支线走法现场交底定，"
+                        "端到端总览见分系统·电气图。")
+                scale_note = "点位图：支线不画，走线见分系统图"
+            else:
+                legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
+                           for d in ("strong_power", "weak_power")]
+                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                             for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
+                          + [("#212121", "墙体", False),
+                             ("#2F6FB2", "玻璃幕墙", False)])
+                note = (f"本区标注点位 {n} 个。低位线走地面、高位与空调"
+                        "供电走顶，以现场交底放线为准；跨区干线在本图"
+                        "裁切窗内连续显示。")
+                scale_note = "干线带中文名、支线不逐条标名"
+            sheet.footer(legend, note, scale_note=scale_note)
             sheets.append((f"区域{idx}-{region_name}-电.png", sheet))
             # 水与空调图
-            sheet = Sheet(data, f"区域{idx} {region_name} · 水与空调",
-                          "给排水/冷媒/冷凝/送回风/排烟燃气（候选虚线）+ 水点与空调设备",
-                          bounds, version_label)
-            sheet.draw_base()
             discs = ["water_supply", "drainage", "refrigerant", "condensate",
                      "supply_air", "return_air", "kitchen_exhaust", "gas", "flue"]
-            sheet.draw_routes(discs, room_ids)
-            n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids, label_all=True)
-            sheet.footer(
-                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True) for d in discs]
-                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                   for l in ("P-POINTS", "M-HVAC")],
-                f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，待 SKU 与量房定位）；"
-                "排水坡度与立管位置现场复核。")
+            if points_style:
+                title = f"区域{idx} {region_name} · 水与空调点位图"
+                subtitle = ("交底核对主图：水点与空调设备中文名+高度"
+                            " + 给水/冷媒干线脊柱；支线不画，"
+                            "端到端走线见分系统图")
+            else:
+                title = f"区域{idx} {region_name} · 水与空调"
+                subtitle = ("给排水/冷媒/冷凝/送回风/排烟燃气（候选线）"
+                            "+ 水点与空调设备")
+            sheet = Sheet(data, title, subtitle, bounds, version_label)
+            sheet.draw_base(furniture="faint" if points_style else True,
+                            quiet_walls=points_style)
+            sheet.draw_routes(discs, room_ids, style=style)
+            n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids,
+                                  label_all=True,
+                                  point_radius=68 if points_style else 48,
+                                  fontsize=8.5 if points_style else 8)
+            if points_style:
+                legend = (_spine_legend(data, discs)
+                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                             for l in ("P-POINTS", "M-HVAC")]
+                          + [("#212121", "墙体", False)])
+                note = (f"本区标注点位 {n} 个。只画点位与干线脊柱，支线"
+                        "不画；水点多为抽象点（禁开槽，待 SKU 与量房"
+                        "定位），排水坡度与立管位置现场复核，端到端"
+                        "总览见分系统·给排水/空调图。")
+                scale_note = "点位图：支线不画，走线见分系统图"
+            else:
+                legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
+                           for d in discs]
+                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                             for l in ("P-POINTS", "M-HVAC")])
+                note = (f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，"
+                        "待 SKU 与量房定位）；排水坡度与立管位置现场复核。")
+                scale_note = "干线带中文名、支线不逐条标名"
+            sheet.footer(legend, note, scale_note=scale_note)
             sheets.append((f"区域{idx}-{region_name}-水与空调.png", sheet))
     if mode in ("system", "all"):
         for name, discs, layers in SYSTEM_SHEETS:
             sheet = Sheet(data, f"分系统 · {name}",
-                          "全屋总览：干线中文名 + 关键点；逐点位中文名与高度见分区域图",
+                          "走线总览（端到端全路线）：干线粗实线+中文名、支线细实线不标注；"
+                          "逐点位中文名与高度见分区域点位图",
                           whole, version_label)
             sheet.draw_base()
-            sheet.draw_routes(discs)
+            sheet.draw_routes(discs, style="full")
             n = sheet.draw_points(layers, label_all=False)
             sheet.footer(
-                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True) for d in discs]
+                [(DISCIPLINES[d][0], DISCIPLINES[d][1], False) for d in discs]
                 + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False) for l in layers],
-                f"关键点标注 {n} 个；支线细线不逐条标名，完整点位见分区域图与 DXF。")
+                f"关键点标注 {n} 个；支线细实线不逐条标名，完整点位见"
+                "分区域点位图与 DXF。")
             sheets.append((f"分系统-{name}.png", sheet))
         # 待核附页
         sheet = Sheet(data, "待核附页",
@@ -744,6 +956,10 @@ def main(argv=None) -> int:
     parser.add_argument("--out", required=True, help="输出目录")
     parser.add_argument("--mode", choices=["system", "region", "all"],
                         default="all")
+    parser.add_argument("--style", choices=["points", "full"],
+                        default="points",
+                        help="区域图口径：points=点位图（默认，只画点位+"
+                             "干线脊柱）；full=旧全线区域图")
     parser.add_argument("--config-root", default=str(ROOT),
                         help="点位中文名/路线名所读 config 的仓根目录"
                              "（默认当前仓；跨分支渲染 --dxf 时指向"
@@ -763,7 +979,8 @@ def main(argv=None) -> int:
         print(f"ERROR 读取 DXF/配置失败：{exc}", file=sys.stderr)
         return 2
     print(f"config 来源 -> {data.config_root}")
-    sheets = build_sheets(data, args.mode, args.version_label)
+    sheets = build_sheets(data, args.mode, args.version_label,
+                          style=args.style)
     pdf_path = out_dir / "水电交底图.pdf"
     with PdfPages(pdf_path) as pdf:
         for filename, sheet in sheets:

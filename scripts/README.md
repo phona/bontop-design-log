@@ -38,7 +38,7 @@ scripts/
 | 空间声明/拓扑/安装校验 | `npm run verify:spatial` |
 | 防穿模（实体互撞/净距） | `npm run verify:penetration` |
 | 施工 DXF 导出 | `npm run export:dxf`（唯一现役图纸导出） |
-| 水电交底图导出 | `npm run export:mep-briefing`（分区域+分系统中文图 PNG/PDF，`--mode/--out/--dxf/--config-root`，跨分支渲染 DXF 时 `--config-root` 指向其所属分支仓路径） |
+| 水电交底图导出 | `npm run export:mep-briefing`（分区域点位图+分系统走线总览中文图 PNG/PDF，`--mode/--style points|full/--out/--dxf/--config-root`；区域图默认 points 点位口径只画点位+干线脊柱，跨分支渲染 DXF 时 `--config-root` 指向其所属分支仓路径） |
 | Floor-plan capture | `python scripts/render/capture/capture_floor_plan_screenshot.py` |
 | Floor-plan watcher | `python scripts/render/capture/watch_floor_plan_and_compare.py` |
 | 俯视图/MEP 图 | `python scripts/render/diagrams/draw-topdown.py`、`draw-mep-hvac-plan.py` |

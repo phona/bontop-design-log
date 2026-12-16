@@ -10,6 +10,10 @@
  *   npm run export:mep-briefing
  *   npm run export:mep-briefing -- --out <dir>            指定输出目录
  *   npm run export:mep-briefing -- --mode region|system|all（默认 all）
+ *   npm run export:mep-briefing -- --style points|full
+ *     区域图口径（默认 points 点位图：只画点位中文名+高度+位数与干线
+ *     脊柱，支线/跨区过境线/家具底图不画，交底核点位；端到端走线
+ *     总览看分系统图。full 为旧全线区域图，逐点串联支线全画。）
  *   npm run export:mep-briefing -- --dxf <path>           跳过导出，渲染已有 DXF
  *   npm run export:mep-briefing -- --dxf <path> --config-root <repo>
  *     跨分支渲染已有 DXF：点位中文名/路线名从 <repo> 的 config 读，
@@ -28,12 +32,13 @@ import path from 'node:path';
 interface Args {
   out: string;
   mode: 'system' | 'region' | 'all';
+  style: 'points' | 'full';
   dxf?: string;
   configRoot?: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { out: 'tmp/capture/mep-briefing', mode: 'all' };
+  const args: Args = { out: 'tmp/capture/mep-briefing', mode: 'all', style: 'points' };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     const value = argv[i + 1];
@@ -49,8 +54,11 @@ function parseArgs(argv: string[]): Args {
     } else if (flag === '--mode' && (value === 'system' || value === 'region' || value === 'all')) {
       args.mode = value;
       i += 1;
+    } else if (flag === '--style' && (value === 'points' || value === 'full')) {
+      args.style = value;
+      i += 1;
     } else {
-      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--dxf <path>] [--config-root <repo>]`);
+      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--style points|full] [--dxf <path>] [--config-root <repo>]`);
     }
   }
   return args;
@@ -158,6 +166,7 @@ function main(): void {
     '--dxf', dxfPath,
     '--out', args.out,
     '--mode', args.mode,
+    '--style', args.style,
     ...(configRoot ? ['--config-root', configRoot] : []),
     '--version-label', versionLabel(configRoot),
   ], env);

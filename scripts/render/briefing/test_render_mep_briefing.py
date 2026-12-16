@@ -15,9 +15,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_mep_briefing import (  # noqa: E402
-    CONFIG_FILES, REGIONS, BriefingData, discipline_of_layer,
-    extract_point_name, is_trunk, parse_point_text, read_configs,
-    resolve_label_height_count, short_route_name,
+    CONFIG_FILES, REGIONS, BriefingData, clip_segment, discipline_of_layer,
+    extract_point_name, group_point_entities, group_route_entities,
+    is_spine, is_trunk,
+    parse_point_text, read_configs, resolve_label_height_count,
+    short_route_name,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -73,6 +75,91 @@ class TestRoutesAndLayers(unittest.TestCase):
         branch = {"id": "x", "layer": "strong_power",
                   "label": "生活阳台灯供电自干线直供"}
         self.assertFalse(is_trunk(branch))
+
+
+class _FakeEnt:
+    """group_route_entities 只读 dxf.layer / dxf.text / dxftype()。"""
+
+    def __init__(self, layer, kind, text="", center=(0, 0)):
+        self._kind = kind
+
+        class _Center:
+            pass
+
+        class _Dxf:
+            pass
+
+        self.dxf = _Dxf()
+        self.dxf.layer = layer
+        self.dxf.text = text
+        self.dxf.center = _Center()
+        self.dxf.center.x, self.dxf.center.y = center
+
+    def dxftype(self):
+        return self._kind
+
+
+class TestPointsStyle(unittest.TestCase):
+    def test_spine_excludes_weak_home_runs(self):
+        # 弱电逐点 home-run 不是脊柱，点位图只留网口点位
+        weak = {"id": "weak-floor-child", "layer": "weak_power",
+                "label": "弱电走地"}
+        self.assertTrue(is_trunk(weak))
+        self.assertFalse(is_spine(weak))
+        strong = {"id": "strong-main", "layer": "strong_power",
+                  "label": "强电主干改走地面"}
+        self.assertTrue(is_spine(strong))
+        branch = {"id": "strong-floor-x", "layer": "strong_power",
+                  "label": "走地支线"}
+        self.assertFalse(is_spine(branch))
+
+    def test_group_route_entities_by_dxf_order(self):
+        # DXF 逐路线写：线段… → 路线文字；升降/支撑文字不切组
+        ents = [
+            _FakeEnt("M-CAND-E", "LINE"),
+            _FakeEnt("M-CAND-E", "CIRCLE"),
+            _FakeEnt("M-CAND-E", "TEXT", "H0.02↑↓2.55"),
+            _FakeEnt("M-CAND-E", "LINE"),
+            _FakeEnt("M-CAND-E", "TEXT", "strong-main φ60 H1.65→2.55"),
+            _FakeEnt("M-CAND-E", "CIRCLE"),  # 支撑站圈，不进下一组
+            _FakeEnt("M-CAND-E", "TEXT", "strong-main:S1"),
+            _FakeEnt("M-CAND-W", "LINE"),
+            _FakeEnt("M-CAND-W", "TEXT", "weak-ap φ20 H2.70"),
+            _FakeEnt("A-WALL", "LINE"),  # 非管线层忽略
+        ]
+        groups = group_route_entities(ents, {"strong-main", "weak-ap"})
+        self.assertEqual(len(groups["strong-main"]), 2)
+        self.assertEqual(len(groups["weak-ap"]), 1)
+
+    def test_group_point_entities_pairs_circle_with_text(self):
+        ents = [
+            _FakeEnt("E-POWER", "CIRCLE", center=(100, 200)),
+            _FakeEnt("E-POWER", "LINE"),  # 引线不切组
+            _FakeEnt("E-POWER", "TEXT", "sock_a 客厅 socket H0.3"),
+            _FakeEnt("E-LIGHT", "CIRCLE", center=(300, 400)),
+            _FakeEnt("E-LIGHT", "TEXT", "light_a 客厅 dome H2.5"),
+        ]
+        grouped = group_point_entities(ents, ["E-POWER", "E-LIGHT"])
+        self.assertEqual([(g["pid"], g["x"], g["y"]) for g in grouped],
+                         [("sock_a", 100, 200), ("light_a", 300, 400)])
+
+    def test_clip_segment_to_region_bounds(self):
+        bounds = (0, 1000, 0, 1000)
+        # 跨区过境线只保留区域内一段
+        self.assertEqual(clip_segment(-500, 500, 1500, 500, bounds),
+                         (0.0, 500.0, 1000.0, 500.0))
+        self.assertIsNone(clip_segment(-500, 1500, 1500, 1500, bounds))
+        self.assertEqual(clip_segment(100, 100, 200, 200, bounds),
+                         (100, 100, 200, 200))
+
+    def test_real_dxf_route_grouping_coverage(self):
+        dxf = ROOT / "tmp/capture/house-dxf-export.dxf"
+        if not dxf.is_file():
+            self.skipTest("DXF 未导出，先跑 npm run export:dxf")
+        data = BriefingData(dxf)
+        grouped = [rid for rid, lines in data.route_lines.items() if lines]
+        # DXF 导出顺序若变，分组覆盖率会塌——钉住接近全覆盖
+        self.assertGreaterEqual(len(grouped), int(len(data.routes) * 0.95))
 
 
 class TestDxfPointText(unittest.TestCase):
