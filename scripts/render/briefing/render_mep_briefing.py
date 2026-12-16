@@ -37,6 +37,14 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 两道处理，不改 config/DXF 几何真相——斜段（face_jog/竖升投影带
 横向漂移）正交化为曼哈顿折线、标注引线同理；孤立短桩（<0.25m
 且不接点位）不画，重复共段只画一次。走线只出现在分系统图。
+
+自由端清理（2026-12-16 业主指分系统电气图：「路线怎么还有这个
+问题？」）：DXF 标注引线与管线同图层（TextLayout.placeLabel 挪过的
+文字补引线，路线/升降/支撑文字皆然），实测 480/1130 条专业层 LINE
+是引线而非管线——渲染器照单全画，线头悬在房间中间指向已被丢弃的
+DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体特征剔除
+（紧跟 TEXT、一端落在文字左沿中点公式处）；剔除后真实自由端只剩
+内联坐标串联节点等个位数，补节点圆点给落点，图面每条线两端有交代。
 """
 from __future__ import annotations
 
@@ -263,28 +271,55 @@ def is_spine(route: dict) -> bool:
     return is_trunk(route) and route.get("layer") != "weak_power"
 
 
+def is_leader_line(prev, e) -> bool:
+    """判定 DXF 标注引线（不是管线）。
+
+    TextLayout.placeLabel（shared/dxf/project-dxf.ts）：文字被避让
+    挪动过时，紧跟 TEXT 在同图层补一条引线，终点停在文字左沿外
+    0.2 倍字高、左沿中点高处 (insert.x - 0.2h, insert.y + h/2)。
+    路线/升降/支撑/穿墙孔文字的引线都在专业图层里，2026-12-16
+    实测 480 条（专业层 LINE 总数 1130）——不剔除就会画成悬在
+    房间中间、指向已丢弃文字位置的断头线（业主：「路线怎么还有
+    这个问题？」）。真实管线段不会恰好紧跟 TEXT 且一端落在该公式
+    点 2mm 内。
+    """
+    if prev is None or prev.dxftype() != "TEXT" or e.dxftype() != "LINE":
+        return False
+    if e.dxf.layer != prev.dxf.layer:
+        return False
+    h = prev.dxf.height
+    tx = prev.dxf.insert.x - h * 0.2
+    ty = prev.dxf.insert.y + h / 2
+    return min(math.hypot(e.dxf.start.x - tx, e.dxf.start.y - ty),
+               math.hypot(e.dxf.end.x - tx, e.dxf.end.y - ty)) < 2
+
+
 def group_route_entities(ents, route_ids) -> dict[str, list]:
     """把 DXF 管线 LINE 按路线归属分组。
 
     DXF 导出（shared/dxf/project-dxf.ts emitMep）逐路线顺序写实体：
     路线几何线段 → 路线文字「<route.id> 规格 标高」。故路线文字之前
     缓冲的 LINE 属于该路线。升降符号/支撑站/穿墙孔是 CIRCLE+TEXT，
-    不进分组（点位图不画升降符号，分系统图另行全画圈）。
+    不进分组（点位图不画升降符号，分系统图另行全画圈）；标注引线
+    （is_leader_line）一律剔除——它不是管线，画出来就是悬空断头。
     2026-12-16 实测 181/181 路线可归属；DXF 若改导出顺序，
     本分组会错位——test 以真实 DXF 钉住归属覆盖率。
     """
     groups: dict[str, list] = {}
     buffer: list = []
+    prev = None
     for e in ents:
         if discipline_of_layer(e.dxf.layer) is None:
+            prev = e
             continue
         if e.dxftype() == "TEXT":
             token = e.dxf.text.split()[0] if e.dxf.text.split() else ""
             if token in route_ids:
                 groups.setdefault(token, []).extend(buffer)
                 buffer = []
-        elif e.dxftype() == "LINE":
+        elif e.dxftype() == "LINE" and not is_leader_line(prev, e):
             buffer.append(e)
+        prev = e
     return groups
 
 
@@ -390,14 +425,19 @@ def clean_route_segments(segments, points_by_disc):
         return deg
 
     # 去重：同一专业同坐标线段在 DXF 里重复出现（多路线共段），
-    # 叠画会把那段压得比干线还黑，像突然冒出的粗刺
-    seen, unique = set(), []
+    # 叠画会把那段压得比干线还黑，像突然冒出的粗刺；保留线宽
+    # 最大的一份——共段里只要有一条是干线，图面就该是干线粗细，
+    # 不能被先到的支线细线占位（2026-12-16 自由端清理时补）。
+    by_key: dict = {}
+    order = []
     for seg in segments:
         key = (seg["disc"], tuple(round(v) for v in seg["coords"]))
-        if key not in seen:
-            seen.add(key)
-            unique.append(seg)
-    segments = unique
+        if key not in by_key:
+            by_key[key] = seg
+            order.append(key)
+        elif seg.get("lw", 0) > by_key[key].get("lw", 0):
+            by_key[key] = seg
+    segments = [by_key[key] for key in order]
 
     deg = degrees(segments)
     kept = []
@@ -412,6 +452,55 @@ def clean_route_segments(segments, points_by_disc):
             continue
         kept.append(seg)
     return kept
+
+
+# 自由端判定：端点距任何点位圈心/设备圈在此内视为有落点（mm）
+FREE_END_TOUCH_MM = 150
+# 端点落到其它线段（T 接）在此内视为有落点（mm）
+FREE_END_SEG_TOUCH_MM = 30
+
+
+def _seg_distance(px, py, coords):
+    x0, y0, x1, y1 = coords
+    dx, dy = x1 - x0, y1 - y0
+    len2 = dx * dx + dy * dy
+    t = 0 if len2 == 0 else max(
+        0, min(1, ((px - x0) * dx + (py - y0) * dy) / len2))
+    return math.hypot(px - (x0 + t * dx), py - (y0 + t * dy))
+
+
+def free_end_nodes(segments, landing_points):
+    """找出图面悬空的线头：度为 1 的端点且无落点。
+
+    segments: [{disc, coords}]（已清理、待画的线段）
+    landing_points: [(x, y), ...] 全部点位圈心/设备圈心。
+    落点 = 距点位圈心 ≤150mm，或落在其它线段上（T 接，≤30mm）。
+    返回 [(disc, x, y), ...]——调用方在这些位置补节点圆点
+    （内联坐标串联节点/需求线端点本就无点位符号，圆点给交代；
+    2026-12-16 引线剔除后三图合计只剩个位数此类真自由端）。
+    """
+    deg = Counter()
+    ends = {}
+    for i, seg in enumerate(segments):
+        x0, y0, x1, y1 = seg["coords"]
+        for x, y in ((x0, y0), (x1, y1)):
+            key = _endpoint_key(seg["disc"], x, y)
+            deg[key] += 1
+            ends[key] = (i, seg["disc"], x, y)
+    nodes = []
+    for key, count in deg.items():
+        if count != 1:
+            continue
+        i, disc, x, y = ends[key]
+        if any(math.hypot(x - px, y - py) <= FREE_END_TOUCH_MM
+               for px, py in landing_points):
+            continue
+        if any(j != i and _seg_distance(x, y, seg["coords"])
+               <= FREE_END_SEG_TOUCH_MM
+               for j, seg in enumerate(segments)):
+            continue
+        nodes.append((disc, x, y))
+    return nodes
 
 
 
@@ -508,6 +597,13 @@ class BriefingData:
             disc: [(g["x"], g["y"]) for g in grouped
                    if g["layer"] in layers]
             for disc, layers in DISCIPLINE_POINT_LAYERS.items()}
+        # 自由端落点全集：点位圈 + junction/设备圈（M-CAND/M-ROUTE）
+        # + 专业层升降/支撑圈——线头落在任一圈附近即有交代
+        self.landing_points = [(g["x"], g["y"]) for g in grouped] + [
+            (e.dxf.center.x, e.dxf.center.y) for e in self.ents
+            if e.dxftype() == "CIRCLE" and (
+                e.dxf.layer in ("M-CAND", "M-ROUTE")
+                or discipline_of_layer(e.dxf.layer) is not None)]
 
     def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
         xs, zs = [], []
@@ -755,9 +851,10 @@ class Sheet:
             if spine:
                 lw, alpha = 2.6, 0.95
             elif trunk_visual:
-                # 弱电 home-run：v2 粗线语言，但现模型逐点并行段多，
-                # 降一档粗细免成排斜刺
-                lw, alpha = 1.7, 0.85
+                # 弱电 home-run：9 条全判干线会绿线满图与强电抢
+                # 图面（2026-12-16 业主指分系统图），整体降一档——
+                # 比支线粗、明显细于强电干线，中文名保留
+                lw, alpha = 1.1, 0.8
             else:
                 lw, alpha = 0.6, 0.55
             for e in lines:
@@ -786,6 +883,18 @@ class Sheet:
             if seg["trunk_visual"]:
                 drawn_segments.setdefault(seg["route_id"], []).append(
                     seg["coords"])
+        # 自由端节点圆点：内联坐标串联节点/需求线端点无点位符号，
+        # 补实心圆点给线头落点，不许悬空结束（2026-12-16 业主：
+        # 「路线怎么还有这个问题？」）。区域裁切图（room_ids 非空）
+        # 断头多为裁切边界，不补点免误导。
+        if room_ids is None:
+            for disc, x, y in free_end_nodes(pending,
+                                             self.data.landing_points):
+                if _in_bounds(x, y, self.view):
+                    self.ax.add_patch(Circle(
+                        (x, y), 55, fill=True,
+                        facecolor=DISCIPLINES[disc][0],
+                        edgecolor="white", lw=0.8, zorder=9))
         # 升降符号圈
         if style == "full":
             for e in self.data.ents:
@@ -996,7 +1105,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 [(DISCIPLINES[d][0], DISCIPLINES[d][1], False) for d in discs]
                 + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False) for l in layers],
                 f"关键点标注 {n} 个；支线细实线不逐条标名，完整点位见"
-                "分区域点位图与 DXF。")
+                "分区域点位图与 DXF。实心圆点=串联/需求节点（无点位"
+                "符号的线头落点）。")
             sheets.append((f"分系统-{name}.png", sheet))
         # 待核附页
         sheet = Sheet(data, "待核附页",

@@ -16,9 +16,9 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_mep_briefing import (  # noqa: E402
     CONFIG_FILES, REGIONS, BriefingData, clean_route_segments,
-    discipline_of_layer,
+    discipline_of_layer, free_end_nodes,
     extract_point_name, group_point_entities, group_route_entities,
-    is_spine, is_trunk, orthogonalize_segment,
+    is_leader_line, is_spine, is_trunk, orthogonalize_segment,
     parse_point_text, read_configs, resolve_label_height_count,
     short_route_name,
 )
@@ -81,10 +81,11 @@ class TestRoutesAndLayers(unittest.TestCase):
 class _FakeEnt:
     """group_route_entities 只读 dxf.layer / dxf.text / dxftype()。"""
 
-    def __init__(self, layer, kind, text="", center=(0, 0)):
+    def __init__(self, layer, kind, text="", center=(0, 0),
+                 insert=(0, 0), height=100, start=(0, 0), end=(0, 0)):
         self._kind = kind
 
-        class _Center:
+        class _Pt:
             pass
 
         class _Dxf:
@@ -93,8 +94,12 @@ class _FakeEnt:
         self.dxf = _Dxf()
         self.dxf.layer = layer
         self.dxf.text = text
-        self.dxf.center = _Center()
-        self.dxf.center.x, self.dxf.center.y = center
+        self.dxf.height = height
+        for attr, (px, py) in (("center", center), ("insert", insert),
+                               ("start", start), ("end", end)):
+            pt = _Pt()
+            pt.x, pt.y = px, py
+            setattr(self.dxf, attr, pt)
 
     def dxftype(self):
         return self._kind
@@ -193,6 +198,53 @@ class TestSpikeCleanup(unittest.TestCase):
         dup = _seg((0, 0, 0, 1000))
         kept = clean_route_segments([seg, dup], {})
         self.assertEqual(len(kept), 1)
+
+    def test_duplicate_keeps_widest(self):
+        # 共段先到支线细线、后到干线粗线，图面必须按干线画
+        branch = {**_seg((0, 0, 0, 1000)), "lw": 0.6}
+        trunk = {**_seg((0, 0, 0, 1000)), "lw": 2.6}
+        kept = clean_route_segments([branch, trunk], {})
+        self.assertEqual(kept, [trunk])
+
+
+class TestFreeEnds(unittest.TestCase):
+    """2026-12-16 业主指分系统图：「路线怎么还有这个问题？」——
+    DXF 标注引线与管线同图层被当管线画，线头悬空。"""
+
+    def test_leader_line_detected_and_excluded_from_grouping(self):
+        # 引线特征：紧跟 TEXT、一端落在 (insert.x-0.2h, insert.y+h/2)
+        text = _FakeEnt("M-CAND-E", "TEXT", "strong-main φ60 H1.65",
+                        insert=(1000, 2000), height=100)
+        leader = _FakeEnt("M-CAND-E", "LINE",
+                          start=(0, 0), end=(980, 2050))
+        route_seg = _FakeEnt("M-CAND-E", "LINE",
+                             start=(0, 0), end=(0, 1000))
+        self.assertTrue(is_leader_line(text, leader))
+        self.assertFalse(is_leader_line(text, route_seg))
+        self.assertFalse(is_leader_line(route_seg, leader))
+        # 分组：上一条路线的引线不许污染下一条路线
+        ents = [
+            _FakeEnt("M-CAND-E", "LINE", start=(0, 0), end=(0, 1000)),
+            text,
+            leader,
+            _FakeEnt("M-CAND-E", "LINE", start=(500, 0), end=(500, 900)),
+            _FakeEnt("M-CAND-E", "TEXT", "strong-ac φ25 H2.55",
+                     insert=(3000, 0), height=100),
+        ]
+        groups = group_route_entities(ents, {"strong-main", "strong-ac"})
+        self.assertEqual(len(groups["strong-main"]), 1)
+        self.assertEqual(len(groups["strong-ac"]), 1)
+
+    def test_free_end_nodes(self):
+        # 落点位圈的线头不算自由端；T 接不算；内联节点算
+        segs = [
+            _seg((0, 0, 0, 1000)),            # 上端落点位 (0,1000)
+            _seg((2000, 0, 2000, 1000)),      # 两端悬空（内联节点）
+            _seg((0, 500, 900, 500)),         # 左端 T 接第一段
+        ]
+        nodes = free_end_nodes(segs, [(0, 1000)])
+        self.assertEqual(sorted((x, y) for _d, x, y in nodes),
+                         [(0, 0), (900, 500), (2000, 0), (2000, 1000)])
 
 
 
