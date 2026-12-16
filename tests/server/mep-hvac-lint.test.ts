@@ -336,8 +336,8 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-kitchen-panel-2-branch',
   'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
   'strong-light-master-bay-switch-link', 'strong-light-mbath-switch',
-  'strong-power-mbath-toilet-branch', 'weak-floor-child', 'weak-floor-gateway',
-  'weak-floor-living', 'weak-floor-master-spare', 'weak-floor-parent', 'weak-floor-study',
+  'strong-power-mbath-toilet-branch', 'weak-floor-gateway',
+  'weak-floor-living', 'weak-floor-master-spare',
   // 2026-12-06 浴霸线控面板追改：177→179，两条信号管从浴霸电源点下引至机器自带线控面板。
   'strong-signal-batheheater-mbath', 'strong-signal-batheheater-gbath',
   // 2026-12-05 热水器拆改：flue/gas 两条候选线（B1）；2026-12-09 走廊/玄关感应夜灯两条强电支线（远端）均并入。
@@ -362,8 +362,8 @@ const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-rooms-parent-bed-r', 'strong-floor-rooms-child-bed',
   'strong-floor-rooms-child-desk', 'strong-floor-rooms-child-east', 'strong-floor-waterbar-s1-waterbar-s1',
   'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
-  'weak-floor-gateway', 'weak-floor-living', 'weak-floor-parent',
-  'weak-floor-master-spare', 'weak-floor-child', 'weak-floor-study',
+  'weak-floor-gateway', 'weak-floor-living',
+  'weak-floor-master-spare',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
 const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -483,7 +483,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 91, // 2026-12-16 合并后按实算 91； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
+  route_overlap: 89, // 2026-12-16 合并后按实算 89（并入 master 删四条弱电后）； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
   route_clearance_unverified: 17, // 2026-12-16 合并后按实算 17； 2026-12-09 冷凝水改排北平台后实算 21→20
@@ -723,7 +723,9 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-16 回退阳台孔洞借孔改道（PR #302）：热/回恢复 w_balc_south 墙脚共孔，route_overlap 83→84，总 warning 249→250。
   // 2026-12-16 删除入户花园退役给排水两点（rebase 合并树实算）：花园两条 requirement 路线删除后
   // envelope 桶 161→157，总 warning 250→246。
-  assert.equal(result.counts.warnings, 266, 'verify:mep warnings 应为 266（2026-12-16 四间卧室书房下出风口支管 +4 等后至 266；上一态 246 = 2026-12-16 删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  // 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线：weak-ap 两处 route_overlap warning 随路线删除，
+  // envelope 桶 157→155，总 warning 246→244。
+  assert.equal(result.counts.warnings, 264, 'verify:mep warnings 应为 264（2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，
@@ -1444,7 +1446,7 @@ const GUEST_BATH: [number, number, number, number] = [5.6, 2.2, 7.1, 4.3];
 
 test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity on both A and B bands', () => {
   // A 区（完成面 2.50）：四层承载管在吊顶 footprint 内 ≥2.55 且 ≤2.75
-  for (const id of ['strong-main', 'strong-light-child', 'weak-ap', 'refrigerant-master', 'refrigerant-child', 'strong-ac-parent']) {
+  for (const id of ['strong-main', 'strong-light-child', 'refrigerant-master', 'refrigerant-child', 'strong-ac-parent']) {
     const pts = viaYsInCeilings(id);
     assert.ok(pts.length > 0, `${id} 应有 via 点落在吊顶 footprint 内`);
     for (const p of pts) assert.ok(p.y >= 2.55 && p.y <= 2.75, `${id} 在 ${p.zone} 内应为 2.55–2.75（A 区），实际 ${p.y}`);
