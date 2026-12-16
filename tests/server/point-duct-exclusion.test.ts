@@ -61,13 +61,14 @@ function plumbingProbe(id: string, type: string, along = 1.30, height = 1.15) {
   };
 }
 
-test('现状 124 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
-  assert.equal(electrical.length, 124, '2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain，123→124；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；东柜柜顶照明改由第 3 盏可调角灯头承担）：本钉数的是 config/electrical.yaml 的点位条目总数，124→123；2026-12-14 室内点位与开关：CTRL-03 新增 sock_corridor_west_sensor_night、PRIV-04 新增 sock_master_bath_exit_west / sock_master_entry_north、CTRL-18 删除 light_child_desk_soffit，122→124；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east / light_living_east_down_4 / sensor_entry_foyer 四点加入、sock_living_tv_high 退场，119→122；2026-12-14 业主裁定装垃圾处理器，新增水槽柜内带开关五孔 sock_kitchen_disposer，118→119；2026-12-11 新增儿童房书桌射灯 light_child_desk_soffit 119→120、业主裁定全屋不装地插删 sock_master_projector 120→119；2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，117→118；同日主卫门前过道补筒灯 light_mbath_door_corridor，118→119（合并树实算=119）；批 A：删中心地插 sock_living_center，118→117；2026-12-10 主卧薄窗帘盒两条灯带点位退场，120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123
+test('现状 126 个电气点位与全部给排水点位均不落入排除体，duct 类型豁免 2 条', () => {
+  assert.equal(electrical.length, 126, '2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry，124→125；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain，123→124；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4（2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；东柜柜顶照明改由第 3 盏可调角灯头承担）：本钉数的是 config/electrical.yaml 的点位条目总数，124→123；2026-12-14 室内点位与开关：CTRL-03 新增 sock_corridor_west_sensor_night、PRIV-04 新增 sock_master_bath_exit_west / sock_master_entry_north、CTRL-18 删除 light_child_desk_soffit，122→124；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east / light_living_east_down_4 / sensor_entry_foyer 四点加入、sock_living_tv_high 退场，119→122；2026-12-14 业主裁定装垃圾处理器，新增水槽柜内带开关五孔 sock_kitchen_disposer，118→119；2026-12-11 新增儿童房书桌射灯 light_child_desk_soffit 119→120、业主裁定全屋不装地插删 sock_master_projector 120→119；2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，117→118；同日主卫门前过道补筒灯 light_mbath_door_corridor，118→119（合并树实算=119）；批 A：删中心地插 sock_living_center，118→117；2026-12-10 主卧薄窗帘盒两条灯带点位退场，120→118；此前 2026-12-09 删入户花园两点 122→120'); // 2026-12-09 删 3 增 2（夜灯改插座改名不增减），123→122 // 2026-12-07 全屋筒灯评审：新增 10、删除 8，121→123
   assert.deepEqual(hits(electrical), []);
   const report = lintPointDuctExclusions(plumbing, furnishings, indexes);
   assert.deepEqual(report.issues, []);
+  // 2026-12-16 装饰罩 kitchen.hood_chimney_cover 退场改烟机吊柜带 cabinet_base（不在 DUCT_EXCLUSION_TYPES）：
+  // duct_kitchen_hood_outlet 位于烟机顶面、不再命中排除体；仅烟道接口 duct_kitchen_exhaust 仍落在包管内登记豁免。
   assert.deepEqual(report.ductInterfaceExemptions, [
-    { id: 'duct_kitchen_hood_outlet', exclusionObjectId: 'kitchen.hood_chimney_cover' },
     { id: 'duct_kitchen_exhaust', exclusionObjectId: 'kitchen.flue_box' },
   ]);
 });
@@ -82,16 +83,7 @@ test('东墙 z=1.15/h=1.15 插座恰好命中 kitchen.flue_box（内含 kitchen.
   assert.match(found[0]?.message ?? '', /h=1\.150m/);
 });
 
-test('东墙 z=0.365/h=2.3 插座恰好命中 kitchen.hood_chimney_cover', () => {
-  const found = hits([...electrical, probe('sock_probe_cover', 'w_ent_west', 'west', 2.085, 2.3)]);
-  assert.equal(found.length, 1);
-  assert.equal(found[0]?.id, 'sock_probe_cover');
-  assert.match(found[0]?.message ?? '', /kitchen\.hood_chimney_cover/);
-  assert.match(found[0]?.message ?? '', /10\.866, 0\.365/);
-  assert.match(found[0]?.message ?? '', /h=2\.300m/);
-});
-
-test('sock_kitchen_hood 在罩子北侧 0.10m 外，不报', () => {
+test('sock_kitchen_hood 位于吊柜带内但吊柜带为 cabinet_base 不在排除集合，不报', () => {
   const point = electrical.find((entry) => entry.id === 'sock_kitchen_hood');
   assert.ok(point);
   const found = hits(electrical).filter((issue) => issue.id === point.id);
@@ -122,13 +114,13 @@ test('同坐标改成 socket 必须命中，豁免不得扩展到其它类型', 
   assert.deepEqual(report.ductInterfaceExemptions, []);
 });
 
-test('host_top 插座/开关不得绕过 86mm 门禁；duct 接口仍只登记豁免', () => {
-  const outlet = plumbing.find((point) => point.id === 'duct_kitchen_hood_outlet')!;
-  const asSocket = { ...outlet, id: 'sock_host_top_probe', type: 'socket' as const };
+test('duct 排烟接口改 socket 不得绕过 86mm 门禁；duct 接口仍只登记豁免', () => {
+  const outlet = plumbing.find((point) => point.id === 'duct_kitchen_exhaust')!;
+  const asSocket = { ...outlet, id: 'sock_duct_probe', type: 'socket' as const };
   const report = lintPointDuctExclusions([asSocket], furnishings, indexes);
   assert.equal(report.issues.length, 1);
-  assert.equal(report.issues[0]?.id, 'sock_host_top_probe');
-  assert.equal(report.issues[0]?.exclusionObjectId, 'kitchen.hood_chimney_cover');
+  assert.equal(report.issues[0]?.id, 'sock_duct_probe');
+  assert.equal(report.issues[0]?.exclusionObjectId, 'kitchen.flue_box');
   assert.deepEqual(report.ductInterfaceExemptions, []);
 });
 
@@ -150,7 +142,7 @@ test('给排水 lint 入口与电气共用判定函数和规则码', () => {
   assert.match(readFileSync('docs/mep-construction-guidance.md', 'utf8'), new RegExp(DUCT_EXCLUSION_RULE_CODE));
 });
 
-test('排除体包络与家具碰撞包络同源，且类型集合包含包管', () => {
+test('排除体包络与家具碰撞包络同源，且类型集合包含井体、包管与装饰罩（duct_cover 类型保留）', () => {
   assert.deepEqual([...DUCT_EXCLUSION_TYPES].sort(), ['duct_cover', 'flue_shaft', 'masonry_wrap']);
   const volumes = buildDuctExclusionVolumes(furnishings, indexes.mountHosts);
   const furnitureVolumes = buildMepFurnitureCollisionVolumes();
@@ -166,13 +158,14 @@ test('排除体包络与家具碰撞包络同源，且类型集合包含包管',
 });
 
 test('平面命中但高度在排除体外时不报，±43mm 边界内才报', () => {
-  assert.deepEqual(hits([...electrical, probe('sock_probe_above_cover', 'w_ent_west', 'west', 2.085, 2.6)]), []);
-  assert.equal(hits([...electrical, probe('sock_probe_cover_edge', 'w_ent_west', 'west', 2.085, 2.543)]).length, 1);
+  // kitchen.flue_box 顶 2.91：沿位 1.35（z=1.10）在包管平面内；2.96 面板下沿高于 2.91 不报，2.88 面板顶 2.923 命中。
+  assert.deepEqual(hits([...electrical, probe('sock_probe_above_cover', 'w_ent_west', 'west', 1.35, 2.96)]), []);
+  assert.equal(hits([...electrical, probe('sock_probe_cover_edge', 'w_ent_west', 'west', 1.35, 2.88)]).length, 1);
 });
 
 test('电气面板的显式 mount_height 也参与竖向判定', () => {
   const panel: ElectricalPoint = {
-    ...probe('panel_probe_cover', 'w_ent_west', 'west', 2.085, 2.3),
+    ...probe('panel_probe_cover', 'w_ent_west', 'west', 1.35, 2.3),
     type: 'strong_panel',
     height: undefined,
     mount_height: 2.3,
@@ -184,7 +177,7 @@ test('电气面板的显式 mount_height 也参与竖向判定', () => {
 
 test('点位解不出平面时不重复报避让错误', () => {
   const broken: ElectricalPoint = {
-    ...probe('sock_probe_unresolved', 'w_ent_west', 'west', 2.085, 2.3),
+    ...probe('sock_probe_unresolved', 'w_ent_west', 'west', 1.35, 2.3),
     wall: undefined,
     along: undefined,
     mount: { furniture_id: 'missing.host', face: 'west', along: 0 },

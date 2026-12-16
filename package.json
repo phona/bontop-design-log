@@ -53,6 +53,7 @@
     "export:dxf": "tsx scripts/render/dxf/export-dxf.ts",
     "export:plan": "npm run export:dxf && .venv/bin/python scripts/render/plan/render-plan.py",
     "export:plan:dims": "tsx scripts/render/plan/export-plan.ts",
+    "export:mep-briefing": "tsx scripts/render/briefing/export-mep-briefing.ts",
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
     "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts"
   },

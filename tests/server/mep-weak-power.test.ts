@@ -336,11 +336,13 @@ const WEAK_IDS = [...CEILING_WEAK_IDS, ...FLOOR_WEAK_IDS] as const;
  */
 const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
   'weak-ap': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.6, 4.75],
+    // 2026-12-16 走线修复：末段北行前升至 2.70 越冷媒走廊轴（z=4.6/y=2.60）、到 AP 位下引回 2.60，消 2 条 route_overlap error
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.7, 4.38], [8.6, 2.7, 4.75], [8.6, 2.6, 4.75],
   ],
 
   'weak-ap-master': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.15, 2.65, 4.48], [4.15, 2.65, 5.08], [4.15, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
+    // 2026-12-16 走线修复：南行腿 x=4.15→4.05，梁内西行段止于 strong-light-master 竖升段 (4.10,5.08) 以西，消 route_overlap
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.05, 2.65, 4.48], [4.05, 2.65, 5.08], [4.05, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
   ],
 
   'weak-floor-gateway': [
@@ -374,7 +376,7 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
     [5.2, 0.065, 4.75], [5.2, 0.065, 4.55], [5.2, 0.02, 4.55], [5.2, 0.02, 1.3], [5, 0.02, 1.3], [5, 0.065, 1.3],
     [4.8, 0.065, 1.3], [4.8, 0.02, 1.3], [3.4, 0.02, 1.3], [3.4, 0.02, 1.1], [3.4, 0.065, 1.1], [3.4, 0.065, 0.9],
     [3.4, 0.02, 0.9], [3.4, 0.02, 0.48], [3.2, 0.02, 0.48], [3.2, 0.065, 0.48], [3, 0.065, 0.48], [3, 0.02, 0.48],
-[2.941, 0.02, 0.48], [2.941, 1.1, 0.48], [2.8405, 1.1, 0.48], // 2026-12-15 窗帘双轨让位：书桌南移 0.13m，net_child 沿位 0.57→0.70（解算 z 0.30→0.43），垫层末段 8 点 z 0.3→0.43；2026-12-11 批二：net_child face_offset 0.04→−0.06，终点 x 2.9405→2.8405；同日二批（业主裁定儿童房加 25cm 窗帘盒、桌再让 0.05）：net_child 沿位 0.70→0.75（解算 z 0.43→0.48，resolvePointPlacementInWalls 实算），垫层末段 9 点 z 0.43→0.48
+[2.941, 0.02, 0.48], [2.941, 0.3, 0.48], [2.8405, 0.3, 0.48], // 2026-12-16 业主裁定插座统一通用高度 0.3：net_child h 1.1→0.3，末段竖升 1.1→0.3；2026-12-15 窗帘双轨让位：书桌南移 0.13m，net_child 沿位 0.57→0.70（解算 z 0.30→0.43），垫层末段 8 点 z 0.3→0.43；2026-12-11 批二：net_child face_offset 0.04→−0.06，终点 x 2.9405→2.8405；同日二批（业主裁定儿童房加 25cm 窗帘盒、桌再让 0.05）：net_child 沿位 0.70→0.75（解算 z 0.43→0.48，resolvePointPlacementInWalls 实算），垫层末段 9 点 z 0.43→0.48
   ],
   'weak-floor-study': [
      [8, 0.02, 5.2], [10.766, 0.02, 5.2], [10.766, 0.065, 5.2], [10.966, 0.065, 5.2], [10.966, 0.02, 5.2],
@@ -386,13 +388,13 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
 };
 /** [平面长度, 三维长度]，与点列同批实算（1e-9 容差）。 */
 const EXPECTED_LENGTHS: Record<string, [number, number]> = {
-  'weak-ap': [6.4253, 6.4253],
+  'weak-ap': [6.4253, 6.6253], // 2026-12-16 末段升/降各 0.10m，三维长度 +0.20
   'weak-ap-master': [13.6153, 13.8353],
   'weak-floor-gateway': [0.445, 1.405],
   'weak-floor-living': [2.8445, 3.2145],
   'weak-floor-parent': [5.4065, 6.2265],
   'weak-floor-master-spare': [5.45, 6],
-  'weak-floor-child': [7.2295, 8.7595], // 2026-12-15 窗帘双轨让位：垫层末段 z 0.3→0.43（x=3.4 南行段缩短 0.13m），平面/三维长度各 −0.13（7.4095→7.2795、8.9395→8.8095）；2026-12-11 批二：net_child 终点西移 0.10m，末段加长；同日二批（窗帘盒 25cm、桌再让 0.05）：末段 z 0.43→0.48，x=3.4 南行段再缩短 0.05，平面/三维长度各 −0.05（7.2795→7.2295、8.8095→8.7595，机器实算）
+  'weak-floor-child': [7.2295, 7.9595], // 2026-12-16 业主裁定 net_child h 1.1→0.3：末段竖升 0.8m 缩短，三维长度 8.7595→7.9595（平面长度不变）；2026-12-15 窗帘双轨让位：垫层末段 z 0.3→0.43（x=3.4 南行段缩短 0.13m），平面/三维长度各 −0.13（7.4095→7.2795、8.9395→8.8095）；2026-12-11 批二：net_child 终点西移 0.10m，末段加长；同日二批（窗帘盒 25cm、桌再让 0.05）：末段 z 0.43→0.48，x=3.4 南行段再缩短 0.05，平面/三维长度各 −0.05（7.2795→7.2295、8.8095→8.7595，机器实算）
   'weak-floor-study': [8.8234, 9.4634],
 };
 
@@ -443,8 +445,8 @@ test('C1 等价：8 条弱电路由逐点等于钉值（2 条走顶沿用基线�
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 183, '本钉数的是 resolveMepRoutes 解析出的路线总数；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178；2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179；合并后 route 总数 176（2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176；2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing 删梳妆台插座路线 173→172；2026-12-12 阳台盆退场删两路线 175→173）；旧 175：2026-12-10 床边对称性核查客房北床头灯控 +1（合并树实算）；此前批 A 删中心地插支线 175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
-  assert.equal(report.resolved, 183); // 2026-12-16 业主裁定主卧/客房/书房/儿童房侧出风 + 下出风并存：新增 4 条下出风支管，179→183；上一态 179 =  // 与 total 同步（2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173 // 与 total 同步（2026-12-12 阳台盆退场 175→173）（2026-12-10 床边对称性核查客房北床头灯控 +1）
+  assert.equal(report.total, 185, '2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；本钉数的是 resolveMepRoutes 解析出的路线总数；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178；2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179；合并后 route 总数 176（2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176；2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing 删梳妆台插座路线 173→172；2026-12-12 阳台盆退场删两路线 175→173）；旧 175：2026-12-10 床边对称性核查客房北床头灯控 +1（合并树实算）；此前批 A 删中心地插支线 175→174；远端删花园两路线+DN32 作废主管后 175，本分支 B1 加 flue/gas 两条候选线 175→175');
+  assert.equal(report.resolved, 185); // 与 total 同步（2026-12-16 业主裁定新增 strong-light-dining-switch-entrance 后 180；2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173 // 与 total 同步（2026-12-12 阳台盆退场 175→173）（2026-12-10 床边对称性核查客房北床头灯控 +1）
   assert.deepEqual(report.diagnostics, []);
   let bridgeSteps = 0;
   for (const id of FLOOR_WEAK_IDS) {
@@ -527,7 +529,7 @@ test('C3 消费者对账：lint 仅含已知码且弱电逐路由计数同钉值
     assert.ok(KNOWN_WARNING_CODES.has(issue.code), `lint warning 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
   }
   assert.ok(![...lint.errors, ...lint.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
-  // 弱电路由逐路由计数（变更探测器）：6 条走地路线 0 error / 0 warning；weak-ap 的 2 处 route_overlap 为基线既有。
+  // 弱电路由逐路由计数（变更探测器）：2026-12-16 走线修复后 8 条弱电路由 0 error；weak-ap 的 2 处 route_overlap error 已消，warnings 侧同钉值。
   const perRoute = (issues: Array<{ code: string; routeId?: string }>): Record<string, Record<string, number>> => {
     const out: Record<string, Record<string, number>> = {};
     for (const issue of issues) {
@@ -537,7 +539,7 @@ test('C3 消费者对账：lint 仅含已知码且弱电逐路由计数同钉值
     }
     return out;
   };
-  assert.deepEqual(perRoute(lint.errors), { 'weak-ap': { route_overlap: 2 } }, 'errors 逐路由计数须同钉值');
+  assert.deepEqual(perRoute(lint.errors), {}, 'errors 逐路由计数须同钉值');
   assert.deepEqual(perRoute(lint.warnings), { 'weak-ap': { route_overlap: 2 } }, 'warnings 逐路由计数须同钉值');
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };
   const dxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: project, sources: realSources }, labels: 'ascii' });

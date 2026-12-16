@@ -308,6 +308,25 @@ describe('kitchen cabinet runs', () => {
     expect(size.z).toBeCloseTo(0.64, 6);
   });
 
+  it('orients the front by wall_side and rotation: north wall (south/0) faces +z, east wall (west/90) keeps -z', () => {
+    const spec = { length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: 'oven' as const, id: 'kitchen-oven', offset: [0, 0] as [number, number], size: [0.56, 0.59] as [number, number], opening_bottom_m: 0.15 }] };
+    const north = buildKitchenCabinetRun({ ...spec, wallSide: 'south', rotation: 0 });
+    north.updateMatrixWorld(true);
+    const northDoor = north.children.find((child) => child.userData.part === 'oven-door')!;
+    const northFrame = north.children.find((child) => child.userData.part === 'oven-frame-top')!;
+    expect(new THREE.Box3().setFromObject(northDoor).min.z).toBeGreaterThan(0.29);
+    expect(new THREE.Box3().setFromObject(northFrame).min.z).toBeGreaterThan(0.29);
+    const northCavity = north.children.find((child) => child.userData.part === 'oven-cavity')!;
+    expect(new THREE.Box3().setFromObject(northCavity).max.z).toBeLessThan(0);
+
+    const east = buildKitchenCabinetRun({ ...spec, wallSide: 'west', rotation: 90 });
+    east.updateMatrixWorld(true);
+    const eastDoor = east.children.find((child) => child.userData.part === 'oven-door')!;
+    expect(new THREE.Box3().setFromObject(eastDoor).max.z).toBeLessThan(-0.29);
+    const eastCavity = east.children.find((child) => child.userData.part === 'oven-cavity')!;
+    expect(new THREE.Box3().setFromObject(eastCavity).min.z).toBeGreaterThan(0);
+  });
+
   it('opens the robot bay through the carcass and keeps the closed door clear of the dock', () => {
     const cabinet = buildKitchenCabinetRun({
       length: 1.28, depth: 0.6, cabinetHeight: 0.86, countertopThickness: 0.03,

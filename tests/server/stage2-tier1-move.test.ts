@@ -194,7 +194,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'balcony', id: 'balcony.dryer', wall: 'w_balc_south', wall_side: 'north' },
     { room: 'master_bath', id: 'mb.washbasin_cabinet', wall: 'w_mbath_east', wall_side: 'west' },
     { room: 'master_bath', id: 'mbath.towel_set', wall: 'w_west_ap', wall_side: 'east' },
-    { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_nw_north', wall_side: 'south' },
+    { room: 'bedroom_nw', id: 'bnw.shelf', wall: 'w_balc_west', wall_side: 'west' }, // 2026-12-16 业主裁定改挂东墙 w_balc_west 西脸
   ];
   for (const w of wallItems) {
     const item = findItem(furnishings, w.room, w.id);
@@ -319,11 +319,12 @@ test('Tier 1 主卧梳妆：梳妆台沿东墙 along +0.20m（南移），凳随
     { dx: 0, dz: MOVE });
 });
 
-test('Tier 1 西北卧搁板：搁板沿墙 +0.20m，无跟随，床与衣柜不动', () => {
+test('Tier 1 西北卧搁板：搁板沿墙 +0.20m（东墙 w_balc_west 西脸 → 沿 +z 南移），无跟随，床与衣柜不动', () => {
+  // 2026-12-16 业主裁定书架改挂东墙 w_balc_west 西脸（rotation 90）：沿墙向 +z，along +0.20 ⇒ 中心 z +0.20。
   moveExperiment('bedroom_nw', 'bnw.shelf', MOVE,
     [],
     ['bnw.bed_150', 'bnw.wardrobe_180'],
-    { dx: MOVE, dz: 0 });
+    { dx: 0, dz: MOVE });
 });
 
 test('Tier 1 主卫毛巾：毛巾组沿墙 +0.20m，无跟随，马桶与洗手柜不动', () => {

@@ -205,10 +205,10 @@ test('wall_region 18 段实算 22.62425㎡（柱到门线），逐房拆分', ()
   close(result.byRoom.living_dining.wallTileSqm, 0, '客厅只有 sill_region（防水台），没有 wall_region');
 });
 
-test('sill_region 24 段实算 20.3286㎡（含卧室/书房/厨房矮墙 front+top）', () => {
+test('sill_region 24 段实算 21.9306㎡（含卧室/书房/厨房矮墙 front+top）', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.sillTileSqm, 20.32862893115544, undefined, 1e-4);
-  close(result.byRoom.kitchen.sillTileSqm, 6.31995, 'kitchen_north_bay front 2.575×0.70 + underside 2.575×1.10 + 厨房低矮墙 front 3.585×0.37 + top 3.585×0.10');
+  close(result.sillTileSqm, 21.930628931155432, undefined, 1e-4); // 2026-12-16 厨房上飘窗通长到东墙 +0.89m×(1.1 底面+0.7 立面)=+1.602
+  close(result.byRoom.kitchen.sillTileSqm, 7.92195, 'kitchen_north_bay front 3.465×0.70 + underside 3.465×1.10（2026-12-16 通长到东墙）+ 厨房低矮墙 front 3.585×0.37 + top 3.585×0.10');
   close(result.byRoom.master_bath.sillTileSqm, 2.981096796447299, undefined, 1e-4);
   close(result.byRoom.living_dining.sillTileSqm, 1.76847, '客厅防水台 front 5.8949×0.15 + top 5.8949×0.15');
   close(result.byRoom.master_bedroom.sillTileSqm, 5.080718134708136, '主卧 west_upper + west_mid + west_lower + south 四段，front 0.37m + top 0.10m');
@@ -217,7 +217,7 @@ test('sill_region 24 段实算 20.3286㎡（含卧室/书房/厨房矮墙 front+
   close(result.byRoom.bedroom_se.sillTileSqm, 1.400647000000001, '东南客房 south 2.9801m，front 0.37m + top 0.10m；窗洞 LD115 不变');
   // 单条最大的一块：厨房上飘窗底面（DEC-2026-10-09-P09 业主裁定「底面肯定要的」）
   const underside = result.regions.find((region) => region.id === 'silltile_kitchen_north_bay_underside')!;
-  close(underside.areaSqm, 2.8325);
+  close(underside.areaSqm, 3.8115); // 2026-12-16 厨房上飘窗通长到东墙：底面 +0.89×1.1
   close(underside.band, 1.1, 'underside 用 bay_sill 的 depth，不是 height');
   close(underside.planeY!, 2.201, 'underside 标高 = target.sill（与 SceneBuilder 的 position.y 同源）');
   const front = result.regions.find((region) => region.id === 'silltile_kitchen_north_bay_front')!;
@@ -226,9 +226,9 @@ test('sill_region 24 段实算 20.3286㎡（含卧室/书房/厨房矮墙 front+
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 47.25938㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 48.86138㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 47.25937893115544, undefined, 1e-4);
+  close(result.totalTileSqm, 48.86137893115543, undefined, 1e-4);
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
   close(result.pipeBoxTileSqm, 4.3065);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');
@@ -462,11 +462,11 @@ test('floor_region extra 按 follow 分干/湿：外部湿区只进湿区（Code
   close(result.wetFloorSqm, base.wetFloorSqm + 1.0);
 });
 
-test('防水台延长米 36.985m（按构件对 run 取并集，一条矮台只算一次台长）', () => { // 2026-12-06 厨房北墙 CW2575 高窗后上飘窗沿位 3.585→2.575，厨房台长 −1.010；其余见 2026-11-27 量房回填与 2026-11-30 阶段 2 几何重标
+test('防水台延长米 37.875m（按构件对 run 取并集，一条矮台只算一次台长）', () => { // 2026-12-06 厨房北墙 CW2575 高窗后上飘窗沿位 3.585→2.575，厨房台长 −1.010；其余见 2026-11-27 量房回填与 2026-11-30 阶段 2 几何重标
   const result = computeMasonryTakeoff(buildInput());
-  close(result.extrasLinearM, 36.985132964217506);
+  close(result.extrasLinearM, 37.87513296421751); // 2026-12-16 厨房上飘窗通长到东墙 +0.89
   close(result.byRoom.living_dining.extrasLinearM, 5.8949, 'COST-060-05 的「20 元/米 × 6.20m ≈ 124 元」同口径（阶段 2：客厅防水台 6.22→5.8949）');
-  close(result.byRoom.kitchen.extrasLinearM, 6.16, '厨房上飘窗 2.575m + 低矮墙 3.585m');
+  close(result.byRoom.kitchen.extrasLinearM, 7.05, '厨房上飘窗 3.465m（2026-12-16 通长到东墙）+ 低矮墙 3.585m');
   // 2026-11-30 阶段 2 几何重标：主卫防水台构件随宿主墙重画，并集 5.575094379732104→5.229994379732105；2026-12-04 撤销主卫南墙北移后回到 5.229994379732105。
   close(result.byRoom.master_bath.extrasLinearM, 5.229994379732105);
   close(result.byRoom.master_bedroom.extrasLinearM, 10.810038584485397, '主卧防水台取构件并集（2026-12-04 新增西下飘窗低反坎 +1.3975m）');
@@ -474,7 +474,7 @@ test('防水台延长米 36.985m（按构件对 run 取并集，一条矮台只�
   close(result.byRoom.bedroom_nw.extrasLinearM, 3.0250000000000004);
   close(result.byRoom.bedroom_se.extrasLinearM, 2.980100000000002);
   // 逐面 run 之和（front/top 各算各的）与去重后台长必须分开显形，否则 20 元/米会被双计
-  close(result.sillFaceLinearM, 73.970265928435);
+  close(result.sillFaceLinearM, 75.750265928435); // 2026-12-16 厨房上飘窗通长到东墙：两条面各 +0.89
   assert.ok(result.sillFaceLinearM > result.extrasLinearM * 1.9, 'front+top 两条面 ≈ 2× 台长');
 });
 

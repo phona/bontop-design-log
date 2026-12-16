@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout } from '../types.js';
+import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout, type WallSide } from '../types.js';
 import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
 import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geometry.js';
@@ -62,6 +62,10 @@ export interface KitchenCabinetRunSpec {
   cabinetHeight?: number;
   countertopThickness?: number;
   cutouts?: FurnishingCutout[];
+  /** 宿主墙侧（wall_side）：与 rotation 一起把柜体正面派生成朝房间内侧（北墙 rotation 0 朝南）；缺省维持旧口径本地 -z。 */
+  wallSide?: WallSide;
+  /** 家具旋转（度，绕 y）；缺省 0。 */
+  rotation?: number;
 }
 
 export interface CabinetBaseSpec {
@@ -2311,6 +2315,123 @@ export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): T
   return group;
 }
 
+export interface StudySeasonalWardrobeNicheSpec {
+  /** 整柜沿墙长（m，实际尺寸）。 */
+  width: number;
+  /** 柜深（m）。 */
+  depth: number;
+  /** 柜高（m），缺省为配方原高 2.40。 */
+  height?: number;
+  /** 东端开放格列宽度（m）：必须 0 < end_niche_width < width − 0.60，否则 fail-closed 抛错。靠门（东）一侧不设立板。 */
+  end_niche_width: number;
+}
+
+/**
+ * 2026-12-16 书房北墙衣柜东端开放格（AES-Z4-01 深化）：
+ * 西段沿用 study_seasonal_wardrobe_wall 原配方（三门 + 门缝 + 拉手 + 内部层板/挂杆），
+ * 按剩余宽度等比缩放；东端让出 end_niche_width 开放格列，进深同柜：
+ * - 下部 0–0.90m 封闭抽屉柜（柜体 + 两道抽屉面 + 竖条拉手，与门同材质风格）；
+ * - 0.90m 至柜顶开放：无门、无背板（直接露墙），西侧 18mm 立板 + 顶板（靠门东侧无立板，
+ *   2026-12-16 业主裁定：门口伸手可及格内墙面的面板），
+ *   两层 18mm 示意层板，**板面标高** 1.70m / 2.05m（板底 = 板面 − 0.018m）。
+ * 不声明 end_niche_width（或 0）走原 buildFixture 配方，输出与 golden 一致。
+ */
+export function buildStudySeasonalWardrobeWallWithNiche(spec: StudySeasonalWardrobeNicheSpec): THREE.Group {
+  const { width, depth } = spec;
+  const height = spec.height ?? 2.40;
+  const niche = spec.end_niche_width;
+  if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`study_seasonal_wardrobe_wall 开放格: width/depth/height 必须为有限正数（收到 ${width}/${depth}/${height}）`);
+  }
+  const panelThick = 0.018;
+  const drawerMargin = 0.02;
+  // 最小可行开放格宽 = 两侧板位 + 抽屉面留边（同时保证 innerWidth = niche − 2×panelThick ≥ 0.02、
+  // drawerWidth = niche − drawerMargin > 0）；更小的正数无法建出合法几何，必须 fail-closed 拒绝而非钳位。
+  const minNicheWidth = 2 * panelThick + drawerMargin;
+  const nicheLimit = width - 0.60;
+  if (!Number.isFinite(niche) || niche <= 0 || niche < minNicheWidth - 1e-9 || niche >= nicheLimit - 1e-9) {
+    throw new RangeError(`study_seasonal_wardrobe_wall 开放格: end_niche_width 必须 > 0、≥ ${minNicheWidth.toFixed(3)}（两侧板位 + 抽屉面留边）且 < width − 0.60（收到 ${String(niche)}，width=${width}）`);
+  }
+
+  const group = new THREE.Group();
+  const nominalWidth = 1.70;
+  const nominalDepth = 0.55;
+  const nominalHeight = 2.40;
+  const remainingWidth = width - niche;
+  const sx = remainingWidth / nominalWidth;
+  const sy = height / nominalHeight;
+  const sz = depth / nominalDepth;
+
+  // 西段三门区：原配方整体等比缩放（宽按剩余宽度），西对齐到整柜西缘。
+  const west = buildFixture('study_seasonal_wardrobe_wall');
+  if (!west) throw new Error('study_seasonal_wardrobe_wall 原配方缺失');
+  west.scale.set(sx, sy, sz);
+  west.position.x = -niche / 2;
+  group.add(west);
+
+  const partType = 'study_seasonal_wardrobe_wall';
+  const xBoundary = width / 2 - niche;
+  const xNiche = width / 2 - niche / 2;
+  // 与配方门面/拉手同比例（原配方门面中心 z=0.286、拉手 z=0.2935，柜深 0.55）。
+  const frontZ = 0.286 * sz;
+  const handleZ = 0.2935 * sz;
+  const drawerTop = 0.90 * sy;
+  const shelfTopLow = 1.70 * sy;
+  const shelfTopHigh = 2.05 * sy;
+  let index = 0;
+  const box = (size: [number, number, number], position: [number, number, number], color: string, part: string, materialRole: string, roughness = 0.55, extra: Partial<FixturePart> = {}) =>
+    addBox(group, partType,index++, size, position, color, { part, materialRole, roughness, ...extra });
+
+  // 下部 0–0.90m 封闭抽屉柜：踢脚 + 柜体（顶面 0.90）+ 两抽面 + 两道竖条拉手。
+  const plinthHeight = 0.08 * sy;
+  const bodyHeight = drawerTop - plinthHeight;
+  box([niche, plinthHeight, Math.max(0.02, depth - 0.06)], [xNiche, plinthHeight / 2, 0], '#c9c4ba', 'niche-plinth', 'plinth', 0.6);
+  box([niche, bodyHeight, depth], [xNiche, plinthHeight + bodyHeight / 2, 0], '#e8e4dc', 'niche-drawer-cabinet-carcass', 'cabinet_body', 0.55);
+  const drawerWidth = niche - drawerMargin;
+  const drawerThick = 0.018;
+  const lowerY = [0.12 * sy, 0.48 * sy] as const;
+  const upperY = [0.52 * sy, 0.88 * sy] as const;
+  for (const [name, span] of [['lower', lowerY], ['upper', upperY]] as const) {
+    const bottom = span[0];
+    const top = span[1];
+    const centerY = (bottom + top) / 2;
+    const faceHeight = top - bottom;
+    box([drawerWidth, faceHeight, drawerThick], [xNiche, centerY, frontZ], '#efece4', `niche-drawer-${name}`, 'drawer_front', 0.5);
+    addPart(group, partType, index++, {
+      shape: 'cylinder',
+      size: [0.009, Math.min(0.14, faceHeight * 0.4), 0.009],
+      position: [xNiche, centerY, handleZ],
+      color: '#6b6660',
+      metalness: 0.6,
+      roughness: 0.4,
+      part: `niche-drawer-handle-${name}`,
+      materialRole: 'hardware',
+    });
+  }
+
+  // 0.90m 至柜顶开放段：西侧 18mm 立板 + 顶板 + 两层示意层板；无门、无背板（露墙）。
+  // 2026-12-16 业主裁定：靠门（东）一侧不设立板——装了立板后从门口伸手够不到格内墙面的 86 双联；
+  // 顶板与层板自西立板一直伸到柜东缘（里端固定在墙面/西立板上）。
+  const openHeight = height - drawerTop;
+  const openCenterY = drawerTop + openHeight / 2;
+  const sidePanelWidth = panelThick;
+  const innerWidth = niche - panelThick;
+  const xInner = xBoundary + panelThick + innerWidth / 2;
+  box([sidePanelWidth, openHeight, depth], [xBoundary + panelThick / 2, openCenterY, 0], '#e8e4dc', 'niche-side-west', 'end_panel', 0.55);
+  box([innerWidth, panelThick, depth], [xInner, height - panelThick / 2, 0], '#e8e4dc', 'niche-top', 'cabinet_body', 0.55);
+  for (const [name, topElevation] of [['low', shelfTopLow], ['high', shelfTopHigh]] as const) {
+    box(
+      [innerWidth, panelThick, Math.max(0.02, depth - 0.08)],
+      [xInner, topElevation - panelThick / 2, 0],
+      '#dcd8ce',
+      `niche-shelf-${name}`,
+      'shelf',
+      0.55,
+    );
+  }
+  return group;
+}
+
 export function buildFixture(type: string): THREE.Group | null {
   // 冷凝链三件的零件位置由锚点派生的链几何决定（见文件末 buildCondensate*），
   // 静态配方路径对它们返回 null——误走通用路径会建出一个空/错位件，立刻显形。
@@ -2372,12 +2493,18 @@ export function buildFurnishingModel(
     return group;
   }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
+    // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
+    // 2026-12-16 烟机吊柜带：support.kind=furniture 时柜底由宿主承托面派生（host_top = 烟机顶面），同口径抬高。
+    const bottomY = item.support?.kind === 'wall' && item.support.bottom !== undefined
+      ? item.support.bottom
+      : item.support?.kind === 'furniture'
+        ? resolveSupportSurface(item.support, hosts)
+        : undefined;
     return buildCabinetBase({
       width: item.width,
       depth: item.depth,
       cabinetHeight: item.cabinetHeight,
-      // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
-      ...(item.support?.kind === 'wall' && item.support.bottom !== undefined ? { bottomY: item.support.bottom } : {}),
+      ...(bottomY !== undefined ? { bottomY } : {}),
       back_access: item.back_access,
       back_open_depth: item.back_open_depth,
       back_shelves: item.back_shelves,
@@ -2386,13 +2513,24 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
-    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts });
+    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts, wallSide: item.wall_side, rotation: item.rotation });
   }
   if (item.type === 'kitchen_countertop_bridge' && item.length !== undefined && item.depth !== undefined && item.countertopThickness !== undefined) {
     return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness });
   }
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
+  }
+  if (item.type === 'study_seasonal_wardrobe_wall' && item.end_niche_width !== undefined && item.end_niche_width !== 0) {
+    const dims = FURNITURE_DIMS.study_seasonal_wardrobe_wall;
+    const width = item.width ?? dims.width;
+    const depth = item.depth ?? dims.depth;
+    return buildStudySeasonalWardrobeWallWithNiche({
+      width,
+      depth,
+      ...(item.cabinetHeight !== undefined ? { height: item.cabinetHeight } : {}),
+      end_niche_width: item.end_niche_width,
+    });
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
   if (item.type === 'vanity') {
@@ -2723,10 +2861,30 @@ export function buildKitchenCountertopBridge(spec: { length: number; depth: numb
   }, 'countertop');
   return group;
 }
+/**
+ * 柜体正面（本地 z 符号）：wall_side 优先、按 rotation 把本地 +z 转到世界与墙侧朝向比对；
+ * 缺 wall_side 时维持旧口径本地 -z（独立调用/单测）。北墙 south/rotation 0 → +1（正面朝南），
+ * 东墙 west/rotation 90 → -1（正面朝西，现有行为不变）。机器人柜口门单独写死朝南，不在此列。
+ */
+function kitchenRunFrontSign(spec: KitchenCabinetRunSpec): 1 | -1 {
+  if (spec.wallSide === undefined) return -1;
+  const theta = ((spec.rotation ?? 0) * Math.PI) / 180;
+  const worldPlusZ = { x: Math.sin(theta), z: Math.cos(theta) };
+  const sides: Record<WallSide, { x: number; z: number }> = {
+    north: { x: 0, z: -1 },
+    south: { x: 0, z: 1 },
+    east: { x: 1, z: 0 },
+    west: { x: -1, z: 0 },
+  };
+  const facing = sides[spec.wallSide];
+  return worldPlusZ.x * facing.x + worldPlusZ.z * facing.z >= 0 ? 1 : -1;
+}
+
 /** Builds a configurable straight run; L-shaped kitchens declare one run per wall. */
 export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group {
   const cabinetHeight = spec.cabinetHeight ?? 0.86;
   const countertopThickness = spec.countertopThickness ?? 0.03;
+  const frontSign = kitchenRunFrontSign(spec);
   const group = new THREE.Group();
   let i = 0;
   const robotCutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind === 'robot_dock').map((cutout) => {
@@ -2808,13 +2966,13 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
       if (rightWidth > 0) addBox(group, 'kitchen_cabinet_run', i++, [rightWidth, bodyTop - bodyBottom, spec.depth], [opening.maxX + rightWidth / 2, (bodyTop + bodyBottom) / 2, 0], '#b79e7c', { part: 'oven-carcass-east', materialRole: 'cabinet_body' });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, bodyTop - opening.top), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyTop + opening.top) / 2, 0], '#b79e7c', { part: 'oven-header', materialRole: 'cabinet_body' });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, Math.max(0, opening.bottom - bodyBottom), spec.depth], [(opening.minX + opening.maxX) / 2, (bodyBottom + opening.bottom) / 2, 0], '#b79e7c', { part: 'oven-bottom', materialRole: 'cabinet_body' });
-      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, opening.top - opening.bottom, 0.04], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, spec.depth / 2 - 0.03], '#2f3336', { part: 'oven-cavity', materialRole: 'appliance_front', roughness: 0.45, metalness: 0.35 });
-      const frameZ = -spec.depth / 2 - 0.006;
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, opening.top - opening.bottom, 0.04], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frontSign * (0.03 - spec.depth / 2)], '#2f3336', { part: 'oven-cavity', materialRole: 'appliance_front', roughness: 0.45, metalness: 0.35 });
+      const frameZ = frontSign * (spec.depth / 2 + 0.006);
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.top - 0.009, frameZ], '#3a3f42', { part: 'oven-frame-top', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX, 0.018, 0.012], [(opening.minX + opening.maxX) / 2, opening.bottom + 0.009, frameZ], '#3a3f42', { part: 'oven-frame-bottom', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.minX + 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-left', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
       addBox(group, 'kitchen_cabinet_run', i++, [0.018, opening.top - opening.bottom, 0.012], [opening.maxX - 0.009, (opening.bottom + opening.top) / 2, frameZ], '#3a3f42', { part: 'oven-frame-right', materialRole: 'door_front', metalness: 0.55, roughness: 0.3 });
-      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX - 0.036, opening.top - opening.bottom - 0.036, 0.01], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frameZ - 0.006], '#20262a', { part: 'oven-door', materialRole: 'appliance_front', roughness: 0.25, metalness: 0.45 });
+      addBox(group, 'kitchen_cabinet_run', i++, [opening.maxX - opening.minX - 0.036, opening.top - opening.bottom - 0.036, 0.01], [(opening.minX + opening.maxX) / 2, (opening.bottom + opening.top) / 2, frameZ + frontSign * 0.006], '#20262a', { part: 'oven-door', materialRole: 'appliance_front', roughness: 0.25, metalness: 0.45 });
     }
   }
   const countertopWidth = spec.length + 0.04;
@@ -2848,13 +3006,13 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     const x = -spec.length / 2 + width * (bay + 0.5);
     if (robotCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
     if (ovenCutouts.some((opening) => x + width / 2 > opening.minX && x - width / 2 < opening.maxX)) continue;
-    const frontZ = -spec.depth / 2 - 0.006;
-    const revealZ = -spec.depth / 2 - 0.013;
+    const frontZ = frontSign * (spec.depth / 2 + 0.006);
+    const revealZ = frontSign * (spec.depth / 2 + 0.013);
     if (bay === 0) {
       const doorTop = cabinetHeight - 0.20 - drawerHeight;
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, drawerHeight, 0.012], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontZ], '#b18f68', { part: 'drawer-front-1', materialRole: 'drawer_front' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.max(0.08, width - 0.018), cabinetHeight - 0.28 - drawerHeight, 0.012], [x, 0.08 + (cabinetHeight - 0.28 - drawerHeight) / 2, frontZ], '#c3a986', { part: 'door-panel-1', materialRole: 'door_front' });
-      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(width - 0.08, 0.28), 0.012, 0.006], [x, cabinetHeight - 0.08 - drawerHeight / 2, -spec.depth / 2 - 0.017], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware' });
+      addBox(group, 'kitchen_cabinet_run', i++, [Math.min(width - 0.08, 0.28), 0.012, 0.006], [x, cabinetHeight - 0.08 - drawerHeight / 2, frontSign * (spec.depth / 2 + 0.017)], '#5a4a3d', { part: 'drawer-handle-1', materialRole: 'hardware' });
       addBox(group, 'kitchen_cabinet_run', i++, [width - 0.018, 0.006, 0.002], [x, cabinetHeight - 0.08 - drawerHeight - 0.003, revealZ], '#8d775b', { part: 'drawer-door-shadow-reveal', materialRole: 'door_reveal' });
       addBox(group, 'kitchen_cabinet_run', i++, [Math.min(0.16, (width - 0.018) * 0.4), 0.008, 0.002], [x, doorTop - 0.04, revealZ], '#8d775b', { part: 'door-handleless-slot-1', materialRole: 'door_reveal' });
     } else {
@@ -2864,7 +3022,7 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
   }
   for (let bay = 1; bay < bayCount; bay++) {
     const x = -spec.length / 2 + (spec.length / bayCount) * bay;
-    addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.18, 0.012], [x, cabinetHeight / 2, -spec.depth / 2 - 0.012], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
+    addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.18, 0.012], [x, cabinetHeight / 2, frontSign * (spec.depth / 2 + 0.012)], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
   }
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [-spec.length / 2 + 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-left', materialRole: 'end_panel' });
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [spec.length / 2 - 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-right', materialRole: 'end_panel' });

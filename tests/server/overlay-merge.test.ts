@@ -478,7 +478,7 @@ elements:
     assert.equal(kitchenWindow.sill, 2.201);
     const kitchenBay = byId.get('kitchen_north_bay');
     assert.ok(kitchenBay?.type === 'bay_sill');
-    assert.deepEqual(kitchenBay.along, [0, 2.575], '飘窗只覆盖窗洞，不覆盖东侧墙墩');
+    assert.deepEqual(kitchenBay?.along?.map((v) => +v.toFixed(6)), [0, 3.465], '2026-12-16 业主裁定：飘窗板通长到东墙室内面，不限于窗洞');
   });
 
   it('accepts floor_region and bay_sill in overlay', () => {

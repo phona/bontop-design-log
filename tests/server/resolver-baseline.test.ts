@@ -486,9 +486,15 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       {
         id: 'switch_child',
         // 墙 w_nw_south: (2.7755,4.0525)→(5.7504,4.0525)，切向 +x；north 侧法线 (0,−1)。
-        // along 1.731 ⇒ datum (4.5065,4.0525)；墙厚 0.205 ⇒ 完成面距 0.1025，加 face_offset −0.06
+        // 2026-12-16 业主裁定 along 1.731→1.831 ⇒ datum (4.6065,4.0525)；墙厚 0.205 ⇒ 完成面距 0.1025，加 face_offset −0.06
         // ⇒ 偏移 0.0425，z = 4.0525−0.0425 = 4.01。
         why: 'north 脸 × face_offset −0.06',
+      },
+      {
+        id: 'sock_child_east',
+        // 2026-12-16 业主裁定新增东墙通用插座：墙 w_gbath_west: (5.7504,1.3575)→(5.7504,4.0525)，切向 +z；west 侧法线 (−1,0)。
+        // along 0.7925 ⇒ datum (5.7504, 1.3575+0.7925=2.15)；face_offset 缺省 ⇒ 纯完成面 0.06。
+        why: 'west 脸 × 纯完成面（face_offset 缺省）',
       },
       {
         id: 'sock_mbath_vanity',
@@ -620,7 +626,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：82 沿墙点位 + 2 沿墙派生点位 + 8 挂载点位 + 28 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：89 沿墙点位 + 2 沿墙派生点位 + 7 挂载点位 + 33 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -666,7 +672,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 与 sock_study_curtain（客房，w_be_west / along=4.25）也由沿墙改盒内绝对点位，沿墙点位 89→87。
     // 2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙点位（w_st_east 东脸）
     // 改柜面挂载（ld.island_cabinet_e 东面，见下节挂载点位），沿墙点位 84→82。
-    assert.equal(wallPoints, 87, '沿墙点位数量变化：2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 89, '沿墙点位数量变化：2026-12-16 业主裁定新增东墙通用插座 sock_child_east，88→89；2026-12-16 业主裁定新增沿墙点位 switch_dining_entry（门边餐灯双控开关），87→88；2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -728,7 +734,10 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-12：新增三斗柜 mb.dressing_cabinet 当南床头柜（墙锚 w_mb_east 西脸、along 3.45），挂墙家具 26→27。
     // 2026-12-12 业主裁定梳妆台坐东朝西：mb.dressing_table 由房间相对摆位改回墙锚 w_mb_east 西脸（along 3.40），
     // 挂墙家具 27→28；两件均走数据驱动的 referenceWallFurniture 独立复算（非字面量断言）。
-    assert.equal(wallFurniture, 33, '挂墙家具数量变化：2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-16 厨房 A 方案：删东墙两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south（顶层 wall 锚，−2），
+    // 新增北墙烤箱柜 kitchen.cabinet_run_north_oven（wall: w_kit_north，+1），33→32；烟机吊柜带 kitchen.cabinet_hood_band 走
+    // anchor.source=furniture_wall（嵌套 anchor，不是顶层 wall 锚），不计入本口径。
+    assert.equal(wallFurniture, 32, '挂墙家具数量变化：2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

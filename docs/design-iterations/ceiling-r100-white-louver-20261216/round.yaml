@@ -143,7 +143,7 @@ review:
     - { command: npm run ci:typecheck, result: "0 条，对照通过" }
     - { command: npm run ci:test-server, result: "0 条，对照通过" }
     - { command: npm run ci:test-app, result: "0 条，对照通过" }
-    - { command: npm run ci:verify-all, result: "实际失败 1 条（verify-mep 16 条既有 error），基线 1 条，对照通过" }
+    - { command: npm run ci:verify-all, result: "合并 master 后 0 条失败、基线清空（master 已清掉 verify-mep 16 条历史 error），对照通过" }
     - { command: npm run gate:visual, result: "脚本自身抛 fetch 解析断言、无结论；改查运行中服务 /api/config-status 13 项 ok" }
   evidence:
     views: [living_n, living_e, living_w, living_s, entry_sw, dining_se, dining_ne_close, dining_se_close, east_band_night]

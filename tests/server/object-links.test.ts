@@ -628,11 +628,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('洗碗机电源接口补入：改 sock_kitchen_dishwasher 的 height，PKG-160 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    // 2026-12-04 零地插收口：洗碗机插座改东墙墙插，经柜侧保护管引电。
-    const anchor = '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    // 2026-12-16 厨房 A 方案：洗碗机插座改挂北墙新烤箱柜西侧板（host_intent 同步），仍须守 height 改动 → PKG-160 stale。
+    const anchor = '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -751,11 +751,11 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验插座的高度：挂该验收的 PKG-110 必须 stale', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
-    // 2026-12-04 厨房改造：微蒸烤插座改 w_ent_west 西脸墙插，height=1.25。
-    const anchor = '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    // 2026-12-16 厨房 A 方案：微蒸烤插座改挂东北柜西侧板（host_intent 同步），height=0.50，仍须守改动 → PKG-110 stale。
+    const anchor = '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
-    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "灶台柜西侧板北端微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
+    writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
     const afterState = fingerprintsNow().state;
     const stale = afterState.control.work_packages
       .filter((pkg: AnyRecord) => afterState.packageProjectFingerprint(pkg) !== baseline.fingerprints.get(pkg.id))
@@ -844,7 +844,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
     const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.3, door_leaf_width: 0.8, door_leaf_height: 2.2, room: master_bedroom, swing: inward, hinge: start }';  // 2026-11-30 阶段 2 重标：d_mb 锚点由 v_mb_ne 改为 v_strip_ne、offset 0.45→0.64；锚点只取到 } 为止，不含行尾注记与换行；2026-12-14 业主裁定洞口高 2.3、门扇高 2.2
-    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.2, room: study, swing: inward, hinge: start }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行；2026-12-14 门扇高 2.2、合页在西侧（swing: inward / hinge: start）
+    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.2, room: study, swing: inward, hinge: end }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行；2026-12-14 门扇高 2.2；2026-12-15 合页改东端（swing: inward / hinge: end）
     assert.equal(text.split(opening).length - 1, 1, 'd_mb 声明锚点必须恰出现一次');
     assert.equal(text.split(study).length - 1, 1, 'd_study 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();

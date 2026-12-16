@@ -2549,6 +2549,14 @@ export interface FurnishingItem {
   width?: number;
   depth?: number;
   cabinetHeight?: number;
+  /**
+   * study_seasonal_wardrobe_wall 东端开放格列宽度（m，实际尺寸口径）。
+   * 缺省或 0 = 现行整排三门配方（输出与 golden 完全一致）；声明正数时东端让出该宽度：
+   * 0–0.90m 封闭抽屉柜，0.90m 至柜顶开放无门无背板、两层示意层板板面 1.70/2.05m，
+   * 其余西段按剩余宽度等比缩放。必须 > 0、≥ 最小可行宽 2×18mm 立板 + 20mm 抽屉面留边（0.056m）
+   * 且 < width − 0.60，否则抛错（不钳位）。
+   */
+  end_niche_width?: number;
   /** 屏风顶标高来源：由指定吊顶分区的房间板高减分区厚度解出，禁止写死顶标高。 */
   screen_top?: { ceiling_zone: string };
   /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */

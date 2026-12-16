@@ -49,16 +49,17 @@ test('包管西面与门洞东边缘齐平不挡门；西移 20mm 伸进洞口�
   assert.ok(validateFurnitureOpenings({ walls: [openingWall], furniture: [wrap(10.2655)], source: 'fixture' }).some((issue) => issue.code === 'pen.furniture.opening_blocked'));
 });
 
-test('普通家具穿入吊顶装饰缝仍报；仅 ceilingContact=finish 的罩顶接触不报', () => {
-  const seam: RuntimeSpatialObject = { id: 'ceiling:ceiling_kitchen:seam', type: 'ceiling', partId: 'buckle-seam', box: box(10.58, 10.87, 2.4985, 2.5005, 0.205, 0.525) };
-  const ordinary: RuntimeSpatialObject = { id: 'ordinary', type: 'cabinet', box: box(10.58, 10.87, 2.49, 2.51, 0.205, 0.525) };
+test('普通家具穿入吊顶装饰缝仍报；仅 ceilingContact=finish 的吊柜带顶接触不报', () => {
+  const seam: RuntimeSpatialObject = { id: 'ceiling:ceiling_kitchen:seam', type: 'ceiling', partId: 'buckle-seam', box: box(10.3705, 10.8655, 2.4985, 2.5005, -0.215, 0.85) };
+  const ordinary: RuntimeSpatialObject = { id: 'ordinary', type: 'cabinet', box: box(10.3705, 10.8655, 2.49, 2.51, -0.215, 0.85) };
   assert.ok(validateRuntimePenetration({ furniture: [ordinary], ceilings: [seam] }).some((issue) => issue.code === 'furniture_ceiling_collision'));
-  const cover: RuntimeSpatialObject = { id: 'kitchen.hood_chimney_cover', type: 'duct_cover', ceilingContact: 'finish', box: box(10.58, 10.87, 1.923, 2.5, 0.205, 0.525) };
-  assert.equal(validateRuntimePenetration({ furniture: [cover], ceilings: [seam] }).some((issue) => issue.code === 'furniture_ceiling_collision'), false);
-  assert.ok(validateRuntimePenetration({ furniture: [{ ...cover, ceilingContact: undefined }], ceilings: [seam] }).some((issue) => issue.code === 'furniture_ceiling_collision'));
-  const slab: RuntimeSpatialObject = { id: 'ceiling:ceiling_kitchen', type: 'ceiling', box: box(10.58, 10.87, 2.5, 2.8, 0.205, 0.525) };
-  const deepCover: RuntimeSpatialObject = { ...cover, box: box(10.58, 10.87, 1.5, 2.8, 0.205, 0.525) };
-  assert.ok(validateRuntimePenetration({ furniture: [deepCover], ceilings: [slab] }).some((issue) => issue.code === 'furniture_ceiling_collision'), 'finish 声明不得放行深入吊顶 0.30m 的罩体');
+  // 2026-12-16 装饰罩退场，改烟机吊柜带 kitchen.cabinet_hood_band（cabinet_base，顶 2.50 抵吊顶完成面）。
+  const band: RuntimeSpatialObject = { id: 'kitchen.cabinet_hood_band', type: 'cabinet_base', ceilingContact: 'finish', box: box(10.3705, 10.8655, 1.923, 2.5, -0.215, 0.85) };
+  assert.equal(validateRuntimePenetration({ furniture: [band], ceilings: [seam] }).some((issue) => issue.code === 'furniture_ceiling_collision'), false);
+  assert.ok(validateRuntimePenetration({ furniture: [{ ...band, ceilingContact: undefined }], ceilings: [seam] }).some((issue) => issue.code === 'furniture_ceiling_collision'));
+  const slab: RuntimeSpatialObject = { id: 'ceiling:ceiling_kitchen', type: 'ceiling', box: box(10.3705, 10.8655, 2.5, 2.8, -0.215, 0.85) };
+  const deepBand: RuntimeSpatialObject = { ...band, box: box(10.3705, 10.8655, 1.5, 2.8, -0.215, 0.85) };
+  assert.ok(validateRuntimePenetration({ furniture: [deepBand], ceilings: [slab] }).some((issue) => issue.code === 'furniture_ceiling_collision'), 'finish 声明不得放行深入吊顶 0.30m 的柜体');
 });
 
 test('结构声明件的宿主墙净距规则跳过，普通家具仍执行', () => {

@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""render_mep_briefing 纯函数冒烟测试（中文名提炼 / 区域 / 图层映射）。
+
+跑法：PYTHONPATH=<user-site> python3 -m unittest \
+  scripts.render.briefing.test_render_mep_briefing
+或在仓根：python3 scripts/render/briefing/test_render_mep_briefing.py
+"""
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from render_mep_briefing import (  # noqa: E402
+    CONFIG_FILES, REGIONS, BriefingData, clean_route_segments,
+    discipline_of_layer, free_end_nodes,
+    extract_point_name, group_point_entities, group_route_entities,
+    is_leader_line, is_pending_point, is_spine, is_trunk,
+    orthogonalize_segment, retired_reason,
+    parse_point_text, read_configs, resolve_label_height_count,
+    short_route_name,
+)
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+class TestChineseNames(unittest.TestCase):
+    def test_note_head_extraction(self):
+        name, fallback = extract_point_name(
+            {"id": "sock_fridge_living", "type": "socket",
+             "note": "冰箱专用插座·客餐厅西侧概念位（2026-10-16 业主确认）"},
+            "客餐厅")
+        self.assertEqual(name, "冰箱专用插座")
+        self.assertFalse(fallback)
+
+    def test_decision_prefix_stripped(self):
+        name, fallback = extract_point_name(
+            {"id": "sock_kitchen_dishwasher", "type": "socket",
+             "note": "2026-12-16 业主裁定 A 方案（烤箱搬到北墙）：洗碗机固定插座改挂新位"},
+            "厨房")
+        self.assertIn("洗碗机", name)
+        self.assertFalse(fallback)
+
+    def test_fallback_room_type(self):
+        name, fallback = extract_point_name(
+            {"id": "faucet_mbath_vanity", "type": "faucet",
+             "note": "2026-12-04 迭代：浴室柜加长到 1.50m，龙头随盆移位"},
+            "主卫")
+        self.assertTrue(fallback)
+        self.assertIn("主卫", name)
+        self.assertIn("龙头", name)
+
+    def test_dishwasher_not_washer(self):
+        name, _ = extract_point_name(
+            {"id": "sock_kitchen_dishwasher", "type": "socket", "note": ""},
+            "厨房")
+        self.assertIn("洗碗机", name)
+        self.assertNotIn("洗衣机", name)
+
+
+class TestRoutesAndLayers(unittest.TestCase):
+    def test_discipline_layers(self):
+        self.assertEqual(discipline_of_layer("M-CAND-E"), "strong_power")
+        self.assertEqual(discipline_of_layer("M-ROUTE-SA"), "supply_air")
+        self.assertEqual(discipline_of_layer("M-CAND-EX"), "kitchen_exhaust")
+        self.assertIsNone(discipline_of_layer("M-CAND"))
+        self.assertIsNone(discipline_of_layer("A-WALL"))
+
+    def test_trunk_and_short_name(self):
+        route = {"id": "strong-main", "layer": "strong_power",
+                 "label": "强电主干改走地面（2026-12-09）"}
+        self.assertTrue(is_trunk(route))
+        self.assertEqual(short_route_name(route), "强电主干")
+        branch = {"id": "x", "layer": "strong_power",
+                  "label": "生活阳台灯供电自干线直供"}
+        self.assertFalse(is_trunk(branch))
+
+
+class _FakeEnt:
+    """group_route_entities 只读 dxf.layer / dxf.text / dxftype()。"""
+
+    def __init__(self, layer, kind, text="", center=(0, 0),
+                 insert=(0, 0), height=100, start=(0, 0), end=(0, 0)):
+        self._kind = kind
+
+        class _Pt:
+            pass
+
+        class _Dxf:
+            pass
+
+        self.dxf = _Dxf()
+        self.dxf.layer = layer
+        self.dxf.text = text
+        self.dxf.height = height
+        for attr, (px, py) in (("center", center), ("insert", insert),
+                               ("start", start), ("end", end)):
+            pt = _Pt()
+            pt.x, pt.y = px, py
+            setattr(self.dxf, attr, pt)
+
+    def dxftype(self):
+        return self._kind
+
+
+class TestPointsStyle(unittest.TestCase):
+    def test_spine_excludes_weak_home_runs(self):
+        # 弱电逐点 home-run 不是脊柱，点位图只留网口点位
+        weak = {"id": "weak-floor-child", "layer": "weak_power",
+                "label": "弱电走地"}
+        self.assertTrue(is_trunk(weak))
+        self.assertFalse(is_spine(weak))
+        strong = {"id": "strong-main", "layer": "strong_power",
+                  "label": "强电主干改走地面"}
+        self.assertTrue(is_spine(strong))
+        branch = {"id": "strong-floor-x", "layer": "strong_power",
+                  "label": "走地支线"}
+        self.assertFalse(is_spine(branch))
+
+    def test_group_route_entities_by_dxf_order(self):
+        # DXF 逐路线写：线段… → 路线文字；升降/支撑文字不切组
+        ents = [
+            _FakeEnt("M-CAND-E", "LINE"),
+            _FakeEnt("M-CAND-E", "CIRCLE"),
+            _FakeEnt("M-CAND-E", "TEXT", "H0.02↑↓2.55"),
+            _FakeEnt("M-CAND-E", "LINE"),
+            _FakeEnt("M-CAND-E", "TEXT", "strong-main φ60 H1.65→2.55"),
+            _FakeEnt("M-CAND-E", "CIRCLE"),  # 支撑站圈，不进下一组
+            _FakeEnt("M-CAND-E", "TEXT", "strong-main:S1"),
+            _FakeEnt("M-CAND-W", "LINE"),
+            _FakeEnt("M-CAND-W", "TEXT", "weak-ap φ20 H2.70"),
+            _FakeEnt("A-WALL", "LINE"),  # 非管线层忽略
+        ]
+        groups = group_route_entities(ents, {"strong-main", "weak-ap"})
+        self.assertEqual(len(groups["strong-main"]), 2)
+        self.assertEqual(len(groups["weak-ap"]), 1)
+
+    def test_group_point_entities_pairs_circle_with_text(self):
+        ents = [
+            _FakeEnt("E-POWER", "CIRCLE", center=(100, 200)),
+            _FakeEnt("E-POWER", "LINE"),  # 引线不切组
+            _FakeEnt("E-POWER", "TEXT", "sock_a 客厅 socket H0.3"),
+            _FakeEnt("E-LIGHT", "CIRCLE", center=(300, 400)),
+            _FakeEnt("E-LIGHT", "TEXT", "light_a 客厅 dome H2.5"),
+        ]
+        grouped = group_point_entities(ents, ["E-POWER", "E-LIGHT"])
+        self.assertEqual([(g["pid"], g["x"], g["y"]) for g in grouped],
+                         [("sock_a", 100, 200), ("light_a", 300, 400)])
+
+    def test_real_dxf_route_grouping_coverage(self):
+        dxf = ROOT / "tmp/capture/house-dxf-export.dxf"
+        if not dxf.is_file():
+            self.skipTest("DXF 未导出，先跑 npm run export:dxf")
+        data = BriefingData(dxf)
+        grouped = [rid for rid, lines in data.route_lines.items() if lines]
+        # DXF 导出顺序若变，分组覆盖率会塌——钉住接近全覆盖
+        self.assertGreaterEqual(len(grouped), int(len(data.routes) * 0.95))
+
+
+def _seg(coords, disc="strong_power"):
+    return {"disc": disc, "coords": coords}
+
+
+class TestSpikeCleanup(unittest.TestCase):
+    """2026-12-16 业主：「还是有突然出来的尖刺」——斜段/短桩清理（分系统图）。"""
+
+    def test_orthogonalize_diagonal_segment(self):
+        # 客卫东侧斜刺原型：竖向主段带 180mm 横向漂移
+        pts = orthogonalize_segment(6700, -4075, 6520, -3065)
+        self.assertEqual(pts[0], (6700, -4075))
+        self.assertEqual(pts[-1], (6520, -3065))
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            self.assertTrue(ax == bx or ay == by, "折线段必须横平竖直")
+        # 横向主段同理；本已正交的不动
+        pts = orthogonalize_segment(0, 0, 1000, 44)
+        self.assertEqual(pts, [(0, 0), (1000, 0), (1000, 44)])
+        self.assertEqual(orthogonalize_segment(0, 0, 0, 500),
+                         [(0, 0), (0, 500)])
+
+    def test_isolated_short_stub_dropped_chain_kept(self):
+        stub = _seg((0, 0, 0, 133))                      # 孤立短桩
+        chain_pre = _seg((1000, -900, 1000, 0))
+        chain_a = _seg((1000, 0, 1200, 0))               # 链内短连接段
+        chain_b = _seg((1200, 0, 1200, 900))
+        kept = clean_route_segments(
+            [stub, chain_pre, chain_a, chain_b], {})
+        self.assertEqual(kept, [chain_pre, chain_a, chain_b])
+        # 短段接点位则保留（点位引出段）
+        to_point = _seg((0, 0, 0, 133))
+        kept = clean_route_segments(
+            [to_point], {"strong_power": [(0, 133)]})
+        self.assertEqual(kept, [to_point])
+
+    def test_duplicate_segments_drawn_once(self):
+        seg = _seg((0, 0, 0, 1000))
+        dup = _seg((0, 0, 0, 1000))
+        kept = clean_route_segments([seg, dup], {})
+        self.assertEqual(len(kept), 1)
+
+    def test_duplicate_keeps_widest(self):
+        # 共段先到支线细线、后到干线粗线，图面必须按干线画
+        branch = {**_seg((0, 0, 0, 1000)), "lw": 0.6}
+        trunk = {**_seg((0, 0, 0, 1000)), "lw": 2.6}
+        kept = clean_route_segments([branch, trunk], {})
+        self.assertEqual(kept, [trunk])
+
+
+class TestFreeEnds(unittest.TestCase):
+    """2026-12-16 业主指分系统图：「路线怎么还有这个问题？」——
+    DXF 标注引线与管线同图层被当管线画，线头悬空。"""
+
+    def test_leader_line_detected_and_excluded_from_grouping(self):
+        # 引线特征：紧跟 TEXT、一端落在 (insert.x-0.2h, insert.y+h/2)
+        text = _FakeEnt("M-CAND-E", "TEXT", "strong-main φ60 H1.65",
+                        insert=(1000, 2000), height=100)
+        leader = _FakeEnt("M-CAND-E", "LINE",
+                          start=(0, 0), end=(980, 2050))
+        route_seg = _FakeEnt("M-CAND-E", "LINE",
+                             start=(0, 0), end=(0, 1000))
+        self.assertTrue(is_leader_line(text, leader))
+        self.assertFalse(is_leader_line(text, route_seg))
+        self.assertFalse(is_leader_line(route_seg, leader))
+        # 分组：上一条路线的引线不许污染下一条路线
+        ents = [
+            _FakeEnt("M-CAND-E", "LINE", start=(0, 0), end=(0, 1000)),
+            text,
+            leader,
+            _FakeEnt("M-CAND-E", "LINE", start=(500, 0), end=(500, 900)),
+            _FakeEnt("M-CAND-E", "TEXT", "strong-ac φ25 H2.55",
+                     insert=(3000, 0), height=100),
+        ]
+        groups = group_route_entities(ents, {"strong-main", "strong-ac"})
+        self.assertEqual(len(groups["strong-main"]), 1)
+        self.assertEqual(len(groups["strong-ac"]), 1)
+
+    def test_free_end_nodes(self):
+        # 落点位圈的线头不算自由端；T 接不算；内联节点算
+        segs = [
+            _seg((0, 0, 0, 1000)),            # 上端落点位 (0,1000)
+            _seg((2000, 0, 2000, 1000)),      # 两端悬空（内联节点）
+            _seg((0, 500, 900, 500)),         # 左端 T 接第一段
+        ]
+        nodes = free_end_nodes(segs, [(0, 1000)])
+        self.assertEqual(sorted((x, y) for _d, x, y in nodes),
+                         [(0, 0), (900, 500), (2000, 0), (2000, 1000)])
+
+
+
+class TestDxfPointText(unittest.TestCase):
+    def test_parse_height_and_count(self):
+        pid, height, count = parse_point_text(
+            "sock_fridge_living 客餐厅 socket H2.02 east "
+            "dedicated_always_on 待核")
+        self.assertEqual(pid, "sock_fridge_living")
+        self.assertEqual(height, 2.02)
+        self.assertIsNone(count)
+        _pid, height, count = parse_point_text(
+            "sock_living_tv 客餐厅 socket H0.3 x4 east ordinary_power_living 待核")
+        self.assertEqual((height, count), (0.3, 4))
+
+    def test_parse_without_height(self):
+        self.assertEqual(parse_point_text("outdoor_a2"),
+                         ("outdoor_a2", None, None))
+        _pid, height, _count = parse_point_text(
+            "toilet_mbath 主卫 toilet west 抽象点-禁止开槽待SKU")
+        self.assertIsNone(height)
+
+    def test_dxf_height_wins_over_stale_config(self):
+        # 2026-12-16 跨分支 bug：DXF 已是 H2.02，当前仓 config 还是 0.5，
+        # 标注必须按 DXF 且报不一致，不能静默标错。
+        height, _count, mismatch = resolve_label_height_count(
+            {"height": 0.5, "count": 1},
+            "sock_fridge_living 客餐厅 socket H2.02 east "
+            "dedicated_always_on 待核")
+        self.assertEqual(height, 2.02)
+        self.assertTrue(mismatch)
+
+    def test_config_fallback_when_dxf_has_no_height(self):
+        height, count, mismatch = resolve_label_height_count(
+            {"height": 1.05, "count": 2}, "faucet_x 主卫 faucet west 抽象点")
+        self.assertEqual((height, count, mismatch), (1.05, 2, False))
+
+
+class TestConfigRoot(unittest.TestCase):
+    def _copy_configs(self, dest: Path):
+        for fname in CONFIG_FILES:
+            target = dest / fname
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / fname, target)
+
+    def test_read_configs_from_other_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._copy_configs(root)
+            # 模拟另一分支：冰箱插座高度改 2.02，其余不变
+            elec_path = root / "config/electrical.yaml"
+            points = yaml.safe_load(elec_path.read_text(encoding="utf-8"))
+            for point in points:
+                if point["id"] == "sock_fridge_living":
+                    point["height"] = 2.02
+            elec_path.write_text(
+                yaml.safe_dump(points, allow_unicode=True), encoding="utf-8")
+            _geometry, point_lists, _coord = read_configs(root)
+            fridge = next(p for lst in point_lists for p in lst
+                          if p["id"] == "sock_fridge_living")
+            self.assertEqual(fridge["height"], 2.02)
+
+    def test_read_configs_missing_files_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError) as ctx:
+                read_configs(Path(tmp))
+            self.assertIn("config/electrical.yaml", str(ctx.exception))
+
+
+class TestRegions(unittest.TestCase):
+    def test_region_rooms_exist_and_bounds(self):
+        dxf = ROOT / "tmp/capture/house-dxf-export.dxf"
+        if not dxf.is_file():
+            self.skipTest("DXF 未导出，先跑 npm run export:dxf")
+        data = BriefingData(dxf)
+        for _name, room_ids, _clip in REGIONS:
+            for rid in room_ids:
+                self.assertIn(rid, data.rooms)
+            x0, x1, y0, y1 = data.region_bounds(room_ids)
+            self.assertLess(x0, x1)
+            self.assertLess(y0, y1)
+
+
+class TestRetiredPoints(unittest.TestCase):
+    def test_retired_phrases(self):
+        self.assertIsNotNone(retired_reason(
+            {"note": "2026-12-04 退役：本备用位不接入一期、不施工"}))
+        self.assertIsNotNone(retired_reason(
+            {"note": "入户花园不做给排水，本点退场、不施工（标退役）"}))
+        self.assertIsNotNone(retired_reason(
+            {"note": "增压泵预留位（不装、只预留，reserve-only）"}))
+
+    def test_no_false_positives(self):
+        # 旧路线退役、开关保留为预留面板：点位本体要施工，不得剔除
+        self.assertIsNone(retired_reason(
+            {"note": "灯带点位退场，供电路线一并退役。本开关保留为预留面板"}))
+        self.assertIsNone(retired_reason(
+            {"note": "旧沿位 1.055 作废。新位 h=1.0，带防溅盒"}))
+        self.assertIsNone(retired_reason({"note": "冰箱专用插座"}))
+
+    def test_pending_point(self):
+        self.assertTrue(is_pending_point(
+            {"status": "pending", "note": "洗衣机插座，待选型"}))
+        self.assertFalse(is_pending_point(
+            {"status": "inferred", "note": "冰箱专用插座"}))
+        self.assertFalse(is_pending_point(
+            {"status": "pending",
+             "note": "本备用位不接入一期、不施工"}))
+
+    def test_real_config_retired_set(self):
+        _geo, point_lists, _coord = read_configs(ROOT)
+        retired = {p["id"] for lst in point_lists for p in lst
+                   if retired_reason(p) is not None}
+        # 模型清理前兜底清单；点位从模型删除后此断言随之收窄
+        self.assertLessEqual(retired, {
+            "sock_living_robot", "faucet_garden", "drain_garden",
+            "pump_booster_reserve"})
+        pending = {p["id"] for lst in point_lists for p in lst
+                   if is_pending_point(p)}
+        self.assertFalse(pending & retired)
+
+
+if __name__ == "__main__":
+    unittest.main()

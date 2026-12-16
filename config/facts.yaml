@@ -566,8 +566,11 @@ facts:
     # 2026-12-07 算量对账：餐边柜三盏拆为三条端点路线，176→178。
     # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，新增供电路线
     # strong-light-bedrooms-study-guest-bed-n，175→176。
+    # 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry 供电路线 strong-light-dining-switch-entrance，
+    # 并改 strong-light-living-switch-corridor / strong-light-dining-switch / strong-power-corridor-sensor-night，179→180。
     # 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线
     # strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178。
+    # 2026-12-16 业主裁定儿童房学习角改西墙书桌 + 东墙矮书架、新增东墙通用插座 sock_child_east：新增走线 strong-floor-rooms-child-east，179→180。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -629,6 +632,10 @@ facts:
   # strong-light-living-west-downlights（7.60045，键按两位小数取整）同孔仍保留，孔位 77→76。
   - id: fact.mep_penetration_declarations
     kind: narrative
+    # 2026-12-16 业主裁定厨房 A 方案：strong-floor-oven-kitchen-oven 末段改走 x=10.1，其 w_kit_south
+    # 穿点从 x=10.05 改为 10.1，与洗碗机/垃圾处理器同孔（w_kit_south@10.1,1.4475），声明仍 141、孔位 74→73。
+    # 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry 供电路线 strong-light-dining-switch-entrance
+    # 穿 w_part_a / w_part_b 两条声明（与 strong-light-living-switch-entrance 同孔，无 at 可派生），声明 141→143、孔位仍 74。
     # 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：strong-power-child-curtain
     # 新增 w_nw_south@5.56,4.0525 过门头声明 1 条（无 at 可派生）、独立成孔 1 孔，声明 140→141、孔位 73→74。
     # 2026-12-15 热水器迁生活阳台西墙：删 w_kit_west 6 条声明、新增 w_kit_balc_door 2 条，
@@ -636,12 +643,12 @@ facts:
     # 2026-12-14 洗烘并排：干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同穿 w_balc_west@(5.8005,1.30)
     # （标高 1.20 / 2.70），按「墙+x+z」键并为一孔，孔位 74→73；实际钻孔仍是不同标高的两处，声明数仍 140。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **141 条声明、落在 74 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 73 个不同孔位**"
     unit: 条
-    as_of: 2026-12-15
+    as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*141 条声明、落在 74 个不同孔位\*\*'
+        extract: '合计 \*\*143 条声明、落在 73 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1146,6 +1153,9 @@ facts:
   # 2026-12-03 新增 sock_kitchen_appliance_cabinet（微波炉+饭煲 SKU/高度/回路 pending），102→103；
   # 2026-12-06 浴霸线控面板追改：删无线面板、增两个 ac_controller，120→121。
   # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，119→120。
+  # 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry，124→125；
+  # 并挪位 switch_living_corridor / switch_dining / switch_corridor / sock_corridor_sensor_night / ac_panel_living。
+  # 2026-12-16 业主裁定儿童房学习角改西墙书桌 + 东墙矮书架、插座统一通用高度并新增东墙通用插座 sock_child_east：125→126。
   # 该点双 pending，未激活前不进 topology、箱体或算量。
   - id: fact.electrical_points_count
     kind: derived
@@ -1196,7 +1206,7 @@ facts:
         severity: error
         expect_matches: 1
 
-  # 家具条目数：111 件分布 11 个房间（2026-12-14 洗烘并排：balcony.washer_dryer_upper 退场，112→111），是碰撞/净空门禁的输入规模。
+  # 家具条目数：110 件分布 11 个房间（2026-12-16 厨房 A 方案：kitchen.hood_chimney_cover 与东墙两段吊柜退场 −3，新增北墙烤箱柜 kitchen.cabinet_run_north_oven 与烟机吊柜带 kitchen.cabinet_hood_band +2，111→110），是碰撞/净空门禁的输入规模。
   - id: fact.furnishings_count
     kind: derived
     value: "@config/house.yaml:furnishings#count_all"
@@ -1832,19 +1842,21 @@ contracts:
     # （verify:facts registered_conflicts 与 verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），
     # 涉及路线 46→48、分区 16 不变。授权为本次合并后两条新支线本身；severity/tolerance/三方对账结构一字未动。
     # 2026-12-14 室内点位与开关：CTRL-03 新增走廊西端感应夜灯插座供电路线 strong-power-corridor-west-sensor-night（conduit，from bend_corridor 沿走廊轴西行至 (4.4104,5.3900) 后竖直下引至 h=0.30），末段竖直下引在 ceiling_main_corridor footprint 内低于完成面 2.50，属已登记①类「竖直下引至设备点位的末点」同类残留；双引擎实算 52→53（涉及路线 48→49、分区 16→17，新涉及 ceiling_main_corridor），同步 docs/mep-construction-guidance.md §0 prose。
+    # 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry 供电路线 strong-light-dining-switch-entrance
+    # 末段竖直下引入 ceiling_entry_foyer footprint，属已登记①类残留；同批 strong-light-living-switch-corridor
+    # 下引由 ceiling_entry_foyer 转入 ceiling_main_corridor_east、strong-light-dining-switch 由 ceiling_dining_west_band
+    # 转入 ceiling_main_corridor_east（各换 1 处，净 0）；双引擎实算 52→53（verify:facts registered_conflicts 与
+    # verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=53），涉及路线 48→49、分区 17 不变。
+    # 同步 docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、review-manifest.json 与测试夹具钉值。
     # 2026-12-15 业主裁定删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线 strong-light-living-east-down-4-branch
     # （该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；东柜柜顶照明改由第 3 盏可调角灯头承担）：支线末端下引的
     # 1 处①类「竖直下引至设备点位的末点」hit 随路线删除，双引擎实算 53→52（verify:facts registered_conflicts 与
     # verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），涉及路线 49→48、分区 17 不变。
     # severity/tolerance/三方对账结构一字未动；同步 docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、
     # review-manifest.json 与 tests/server/mep-hvac-lint.test.ts 夹具钉值。
-    # 2026-12-16 业主裁定玄关平顶补餐厅高顶东北/东南两内角 R100（ceiling_entry_foyer 北缘 2.155→2.0475 与餐厅北带南缘共边、南缘 4.267→4.30 与设备带北缘共边）：北缘外移后 footprint 盖住入户脚块北侧凹槽顶，strong-power-kitchen-island 贴墙下引段（1.15–1.65m）落入 footprint，规则只看平面投影，新增 1 处低于完成面 hit；该段是墙内暗敷的贴墙下引，不是吊顶空腔走线。双引擎实算 52→53（verify:facts registered_conflicts 与 verify:mep survey 桶
-    # ceiling_clearance_unverified 两引擎一致=53）；severity/tolerance/三方对账结构未动；同步
-    # docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、review-manifest.json 与
-    # tests/server/mep-hvac-lint.test.ts 夹具钉值。
-    # 2026-12-16 业主裁定主卧/客房/书房/儿童房侧出风 + 下出风并存：新增 4 条下出风支管 supply-air-master/study/parent/child-bottom，
-    # 各末端低于完成面登记 1 处（与客餐厅两条下出风支管同类，风管在吊顶带内下行接下出风口，非真冲突），双引擎实算 53→57。
-    registered_conflicts: 57
+    # 2026-12-16 四间卧室书房下出风口支管 +4、玄关平顶补角 +1、儿童房侧出风贴新立面后回风支管 +1：
+    # 末端低于完成面登记（与客餐厅两条下出风支管同类，风管在吊顶带内下行接风口，非真冲突），实算 53→59。
+    registered_conflicts: 59
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。
