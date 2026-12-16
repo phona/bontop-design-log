@@ -629,7 +629,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-16 厨房 A 方案：洗碗机插座改挂北墙新烤箱柜西侧板（host_intent 同步），仍须守 height 改动 → PKG-160 stale。
-    const anchor = '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    const anchor = '  host_intent: "北墙烤箱柜西侧固定立板明装 86 防溅盒·洗碗机专用（双阶段预留线头+阻燃波纹软管，不装活动背板，隐藏直插非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_dishwasher 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "北墙新烤箱柜西侧板洗碗机专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
@@ -753,7 +753,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-16 厨房 A 方案：微蒸烤插座改挂东北柜西侧板（host_intent 同步），height=0.50，仍须守改动 → PKG-110 stale。
-    const anchor = '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.50\n';
+    const anchor = '  host_intent: "东北柜西侧固定立板明装 86 防溅盒·微蒸烤专用（双阶段预留线头+阻燃波纹软管，不装活动背板，隐藏直插非排插）"\n  height: 0.50\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东北柜西侧板微蒸烤专用固定插座（隐藏直插，非排插）"\n  height: 0.51\n'));
