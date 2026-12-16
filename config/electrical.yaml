@@ -66,17 +66,17 @@
   along: 0.9
   face_offset: 0.04
   type: socket
-  height: 0.5
+  height: 2.02
   count: 1
-  note: "冰箱专用插座·客餐厅西侧概念位（2026-10-16 业主确认冰箱概念位后补齐供电，DEC-2026-10-17-R20；2026-10-23 DEC-2026-10-23-R04：客卫东墙线 7.10→7.20、冰箱概念位随墙东移至 (7.6025,2.9865)，本点同步 x=7.30）；x=7.30 系墙线 7.20 东脸 0.10m 惯用偏移（同 ac_panel_dining 越墙 warning 口径）。挂 w_gbath_east 东脸，落冰箱机身 z[2.567,3.406] 北四分之一带，机身前拉约 0.10m 可插拔，禁止正中藏机背（同 sock_kitchen_oven 可及性口径）。。由 dedicated_always_on 回路供电（2026-12-14 业主裁定：原 dedicated_kitchen_fridge 改名扩出为常开回路 dedicated_always_on；历史点位 sock_kitchen_fridge 已删除）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "冰箱专用插座·2026-12-10 业主裁定、2026-12-16 确认改放冰箱上方（推翻 h=0.5m 低位口径：低位落机身后、须前拉约 0.10m 才可插拔，且插头顶出 600mm 柜深；新位冰箱顶 1.91m + 约 0.11m，挂 w_gbath_east 东脸、冰箱机身正上方，线沿机身后约 43mm 缝垂下、不挡靠墙，顶上 590mm 留空放装饰画/绿植、不做柜子不做罩子、不强求零嵌。由 dedicated_always_on 回路供电（2026-12-14 改名扩出的常开回路；历史点位 sock_kitchen_fridge 已删除）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
-  status: pending
+  status: inferred
   blocker:
     kind: pending_selection
     owner: ["业主", "厂家"]
-    trigger: "冰箱 SKU 定标（厂家净空/后部防护/检修方式终核）"
-    reverses_if: "若厂家要求硬接线则重定义本点 type 与回路口径"
-    rationale: "位置待定——随冰箱 SKU 厂家净空/后部防护/检修方式终核；x=7.30 系墙线 7.20 东脸 0.10m 惯用偏移"
+    trigger: "冰箱 SKU 铭牌终核（插头型式/额定电流/线长/后部防护）"
+    reverses_if: "若铭牌为 16A 插头或线长不足 2.0m，则改插座型式或高度；若厂家要求硬接线则重定义本点 type 与回路口径"
+    rationale: "位置已定 2026-12-10 业主裁定、2026-12-16 确认 h=2.02m 上方；插头与线长待铭牌核实，10A 为现行口径未锁定"
 - id: sock_waterbar
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-17-R20（水吧 V2 台面双电器补电位）
   status: inferred
