@@ -820,7 +820,7 @@ test('C4b：真实配置反例——axes 表缺失时 41 条轴路由 unresolved
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 42, 'DXF 须报 42 条路由错误（2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.equal(brokenDxf.errors.length, 41, 'DXF 须报 41 条路由错误（2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);
