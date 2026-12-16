@@ -83,7 +83,7 @@
     },
     {
       "code": "route_clearance_unverified",
-      "count": 17,
+      "count": 16,
       "category": "envelope_approximation",
       "disposition": "pending_adjudication",
       "basis": "DEC-2026-10-17-R20 首登 warning 侧。｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 35。｜2026-11-16 强电关系化对账：实算 35→38（gap-2 斜段拆分后同批 21 条路线内实例 +3），据实更新。｜2026-11-16 Codex blocking 修复对账（第四轮）：7 条路由往返折返同批消除，实算 38→37，本台账据实更新。｜2026-11-23 通长假梁改道后 warning 侧实算 37→35。｜2026-11-27 量房回填 + 自家设计走一轮对账：量房回填后实算 35→37；本轮儿童房末端组北移后 3 处净距告警随改道消失，37→34，本台账据实更新 35→34。｜2026-11-28 9 条拍板实施对账：B3 回风行下移致 10 处净距告警转码为重叠，实算 34→24，本台账据实更新 34→24。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。｜2026-12-03 儿童房摆位修正：强电路由改贴西墙后，与送风管的一处平面近距告警消失，实算 24→23，本台账据实更新。｜2026-12-06 走地整改落地对账（设计提交 b2756d1d 重放到 feat/reanchor-geometry 6a69e1ef，scripts/design/wiring-floor 复现链重跑）：warning 侧实算 25→21——客房床头支线与送风管的 5 处近距、strong-light-entry-night-mid 与 supply-air-dining 的 1 处随改走垫层消失（−6），strong-light-living-switch-entrance / supply-air-dining 与 strong-power-garden / return-air-study 各 +1，本台账据实更新。 ｜2026-12-09 业主裁定删入户花园两条供电路线：两处 route_clearance_unverified 随路线删除，20→18。 ｜2026-12-09 强弱电走地第二批：机器实算 18→14（strong-main/strong-power-living 改走地、strong-ded-washer-dryer 留顶缩短冷媒共段），本台账按当前实算重钉，处置口径未放宽。 ｜2026-12-09 走地第二批按本桶实算最终重钉 14（route_overlap 为 envelope 桶 89、penetration_door_clearance 为 survey 桶 19）。"
@@ -129,7 +129,7 @@
     },
     {
       "code": "supply_return_overlap",
-      "count": 4,
+      "count": 5,
       "category": "envelope_approximation",
       "disposition": "accept",
       "basis": "模型包络近似：shared/mep-hvac-lint.ts 的 airRouteBox 注释明确风路线没有 height、depth 只是竖向代理，「can produce a warning, but never supports a confirmed error」——本代码结构上不可能升 error；8 条对应 6 台双出风内机的送/回风支管（含 supply-air-*-bottom 组装段），实际风口位置随厂家深化图定｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 2。｜2026-11-23 通长假梁：主卧送回风收进梁内，supply-air-master 与 return-air-master 的这一条消失，warning 侧 2→1。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。",
