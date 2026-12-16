@@ -155,7 +155,7 @@ test('water_supply builds a hidden neutral valve-anchor marker instead of a phys
   assert.deepEqual(built.placementDiagnostics, []);
   assert.equal(built.plumbing.length, 1);
   const marker = built.plumbing[0];
-  assert.deepEqual(marker.position.toArray(), [10.6605, 0.18, 0.70]);
+  assert.deepEqual(marker.position.toArray(), [7.65, 0.18, 0.45]);
   assert.equal(marker.visible, false);
   assert.equal(marker.userData.fixtureType, 'water_supply');
   assert.equal(marker.userData.label, '入户阀件锚点');
