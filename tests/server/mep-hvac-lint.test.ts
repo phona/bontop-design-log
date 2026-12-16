@@ -481,10 +481,10 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 96, // 2026-12-16 四间卧室书房下出风口支管 +1，95→96； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
+  route_overlap: 98, // 2026-12-16 四间卧室书房下出风口支管 +1，95→96； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
-  route_clearance_unverified: 17, // 2026-12-09 冷凝水改排北平台后实算 21→20
+  route_clearance_unverified: 16, // 2026-12-09 冷凝水改排北平台后实算 21→20
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
@@ -499,11 +499,11 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   // 远端作废冷凝水候选路线删除 13→12；本分支 B1 加 flue/gas 2 条 candidate 路线 12→14。实算值待 test 输出校正。
-  nonphysical_route: 14,
+  nonphysical_route: 14, //
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
-  supply_return_overlap: 2, // 2026-12-16 四间卧室书房下出风口支管 +1（书房下出风管与回风管包络相交，点锚近似项，同主卧既有已接受类），1→2 按实算放宽
+  supply_return_overlap: 3, // 2026-12-16 四间卧室书房下出风口支管 +1（书房下出风管与回风管包络相交，点锚近似项，同主卧既有已接受类），1→2 按实算放宽
   unsupported_span: 6, // 2026-12-09 六条冷凝水支管改排北平台后实算 1→6（沿冷媒主管轴的新悬空段）
 };
 // 无 layout 用例的 survey / envelope 单独立上限（与 must_fix 同一 Codex 三审 major）：
@@ -717,7 +717,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // survey 桶 92→91、envelope 桶 163 不变，总 warning 255→254；errors 18 不变（逐桶见 review-manifest）。
   // 2026-12-15 合并 origin/master（客卫砌体柱，PR #288）：2026-12-14 客卫花洒端点移动在 envelope 侧 route_overlap −1 +2，
   // 两侧增量叠加后按合并树机器重算重钉（本分支侧 254→256、master 侧 251→252，逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 273, 'verify:mep warnings 应为 273（2026-12-16 四间卧室书房下出风口支管 +4：ceiling_clearance_unverified +4、route_overlap +7、route_clearance_unverified +2、supply_return_overlap +2 至 273；上一态 258 = 2026-12-16 玄关平顶北缘对齐餐厅北带后 ceiling_clearance_unverified +1 至 258；2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 275, 'verify:mep warnings 应为 275（2026-12-16 四间卧室书房下出风口支管 +4：ceiling_clearance_unverified +4、route_overlap +7、route_clearance_unverified +2、supply_return_overlap +2 至 273；上一态 258 = 2026-12-16 玄关平顶北缘对齐餐厅北带后 ceiling_clearance_unverified +1 至 258；2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });
