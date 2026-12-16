@@ -58,7 +58,7 @@ links:
     scope:
       - {source: model_geometry, select: {collections: [walls, openings]}}
       # 2026-12-10 软装/西墙不做回填：living_west_step_fill（客厅西墙 100mm 台阶找平层）已删，overlay 选择器同步去掉；原口径见 openings.yaml 头注与 git 历史。
-      - {source: mep_routes, select: {ids: [pen_kitchen_water_heater_hot, pen_kitchen_water_heater_recirc]}}
+      # 2026-12-16 零承重墙开孔：热水器拆改孔登记删除，本包不再挂 pen_* 对象
   - id: MODEL-PKG-030
     phase_id: phase_1_basic_occupancy
     budget_ref: {source: phase_1_budget, id: PKG-030}

@@ -736,8 +736,9 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     for (const pkgId of ['PKG-020', 'PKG-050', 'PKG-060', 'PKG-065', 'PKG-130', 'PKG-135']) {
       assert.ok(stale.includes(pkgId), `${pkgId} 的 scope 含引用 v_balc_ne 的墙/房间，顶点移动后必须 stale；实际 ${stale.join(', ')}`);
     }
-    // PKG-030 只引用 HVAC/吊顶对象，不引用阳台顶点，不得被无关几何改动打成 stale。
-    assert.ok(!stale.includes('PKG-030'), `PKG-030 与 v_balc_nw 无关，不应 stale；实际 ${stale.join(', ')}`);
+    // 2026-12-16 零承重墙开孔：冷凝改穿砌体 w_vrv_east 排北平台，PKG-030（HVAC）闭包
+    // 合法包含阳台顶点；改用与阳台无关的 PKG-070 守「无关包不动」。
+    assert.ok(!stale.includes('PKG-070'), `PKG-070 与 v_balc_nw 无关，不应 stale；实际 ${stale.join(', ')}`);
     // 顶点必须真的进了摘要（否则上面「墙 stale」只是整份 model-geometry 兜底的假阳性）。
     const pkg020 = afterState.control.work_packages.find((pkg: AnyRecord) => pkg.id === 'PKG-020');
     const snapshot = afterState.packageProjectSnapshot(pkg020);

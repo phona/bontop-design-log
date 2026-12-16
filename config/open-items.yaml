@@ -800,8 +800,7 @@ items:
       均无此孔，按 inferred 登记：推断位 w_balc_south 上方 (6.80,1.3575)、孔心高 h2.60、
       孔径按开发商预留孔惯例暂记 φ100，精确位置/孔径/原用途均未实测。同日曾把热/回水改经
       此孔上行进客卫，2026-12-16 14:20 业主裁定回退（「水管回退墙脚共孔，孔洞留给冷凝/排气
-      核实」）：孔洞疑似冷凝/排气预留，水管借孔须先抬升再下行走地不合理；热/回/客卫热已恢复
-      w_balc_south x=7.20 墙脚三管共孔。本孔不占给水、不挂任何给水路线声明。
+      核实」）：孔洞疑似冷凝/排气预留，水管借孔须先抬升再下行走地不合理；2026-12-16 19:05 业主裁定零承重墙开孔后，热/回/客卫热改经阳台门洞+口袋门洞+走廊绕行，w_balc_south 墙脚共孔取消。本孔不占给水、不挂任何给水路线声明。
     needs: '`{孔洞精确位置与孔心高, 实测孔径, 原用途（冷凝/排气预留或其它）, 是否可用及可用管径}`'
     reversal: >-
       owner=业主+电工+物业；触发=水电交底前现场核实。若确认是冷凝/排气预留，按其用途留给
@@ -809,3 +808,20 @@ items:
       给水借孔）；若现场无此孔或位置与推断偏差过大，本项关闭、推断登记作废。核实结论出来前
       不得据此孔改任何路线。
     carrier: docs/mep-construction-guidance.md §2.6 回退裁定段；config/mep-hvac-coordination.yaml alteration_penetrations 头注
+  - id: OI-109
+    subject: 模型 structure 标记与结构图混凝土填充墙清单差异（未批量回填）
+    owner: [业主, 电工]
+    trigger: 水电交底前（穿墙清单定版前）
+    current_state: >-
+      2026-12-16 零承重墙开孔整改按 §2.1 结构图斜线填充清单判定承重墙（w_balc_south、
+      w_kit_south、w_kit_west、w_be_west、w_nw_south 等），但模型 model-geometry 中多道
+      混凝土填充墙未标 structure: shear/fill，verify:mep 的 shear_wall_penetration 只认
+      模型标记、会漏报结构图口径的穿孔。本轮不批量回填 structure（会成批新增警告、需逐墙
+      核 structure_status），给水+冷凝已按结构图口径清零；冷媒/强电等其它系统穿墙仍须按
+      结构图清单人工核。
+    needs: '`{逐墙 structure/structure_status 回填清单, 回填后警告基数同步, 冷媒穿墙裁定}`'
+    reversal: >-
+      owner=业主+电工；触发=水电交底前。逐墙回填 structure 后 verify:mep 警告成批出现，
+      须同批分类登记（门洞开口/砌体/真穿孔）并同步 facts 基数；回填完成前，任何新路线
+      穿墙判定以 guidance §2.1 结构图清单为准，不以模型标记为准。
+    carrier: docs/mep-construction-guidance.md §2.6 零承重墙开孔定版段
