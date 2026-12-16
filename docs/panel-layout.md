@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 90 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 121（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 89 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 120（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -87,8 +87,7 @@
 | ac_panel_living | 空调线控面板 | 1 位 | w_gbath_south_entry south 面 along=1.1196 face_offset=0.04 | (6.87, 4.195) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管 |
 | switch_living_corridor | 双控开关 | 2 键 | w_gbath_south_entry south 面 along=1.4196 face_offset=0.04 | (7.17, 4.195) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_living_downlights: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 客厅灯光双控（走廊侧 |
 | switch_corridor | 开关 | 1 位 | w_gbath_south_entry south 面 along=1.2196 face_offset=0.04 | (6.97, 4.195) | 1.3 | lighting_entry_base | control_corridor_downlight: 单控 | 实体墙（结构未声明） | `#f2ede2` | 走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但… |
-| sock_corridor_sensor_night | 插座 | 1 位 | w_gbath_south_entry south 面 along=1.2196 face_offset=0.04 | (6.97, 4.195) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor |
-| sock_corridor_west_sensor_night | 插座 | 1 位 | w_mb_east east 面 along=0.16 face_offset=0.04 | (4.4104, 5.39) | 0.3 | ordinary_power_living | — | 剪力墙/inferred | `#f2ede2` | 2026-12-14 业主裁定 CTRL-03：走廊西端墙垛补 1 只带感应夜灯的插座，不新增开关 |
+| sock_corridor_sensor_night | 插座 | 1 位 | w_st_north north 面 along=1.5 face_offset=0.04 | (5.7654, 5.41) | 0.3 | ordinary_power_living | — | 新隔墙/confirmed | `#f2ede2` | 2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor |
 | switch_dining | 双控开关 | 1 位 | w_gbath_south_entry south 面 along=1.3196 face_offset=0.04 | (7.07, 4.195) | 1.3 | lighting_living_dining | control_dining: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 餐桌灯墙控开关（DEC-2026-09-08-R1：落实 light_dining_pendant 原注释'开关在餐桌旁墙上h1.3' |
 
 ## 书房（`study`）
