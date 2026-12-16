@@ -273,7 +273,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-master', 'strong-power-parent', 'strong-power-child', 'strong-power-study',
   'strong-power-kitchen', 'strong-power-kitchen-waterheater', 'strong-power-service-robot', 'strong-power-kitchen-appliance-cabinet', 'strong-ded-oven', 'strong-power-kitchen-island', 'strong-power-kitchen-purifier', 'strong-power-kitchen-hood', 'strong-power-kitchen-gas', 'strong-power-gbath', 'strong-power-mbath-service', 
   'weak-main-living', 'weak-master', 'weak-parent', 'weak-study',
-  'weak-gateway', 'weak-ap', 'water-master-bath', 'drain-master-bath',
+  'weak-gateway', 'weak-ap', 'water-master-bath', 'water-mbath-vanity-cold-branch', 'drain-master-bath',
   'water-guest-bath', 'drain-guest-bath', 'water-balcony', 'drain-balcony',
   'water-kitchen-requirement', 'drain-kitchen-requirement', 'water-garden-requirement', 'drain-garden-requirement',
   'drain-mbath-vanity-to-riser', 'drain-gbath-vanity-to-riser', 'drain-kitchen-sink-to-riser', 'drain-kitchen-dishwasher-to-riser',

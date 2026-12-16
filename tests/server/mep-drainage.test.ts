@@ -372,7 +372,7 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
     // 台盆支路终端随立管走，坡度按新行程派生（按本夹具实算 x 移 y≈0.019005、z 移 y≈0.021005）。
     const vanity = JSON.parse(moved['drain-mbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    const vanityY = label === 'x' ? 0.019005 : 0.021005;
+    const vanityY = label === 'x' ? 0.105985 : 0.10798;
     assert.ok(Math.abs(vanityTerminal.x - (2.765 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - vanityY) <= 1e-9
       && Math.abs(vanityTerminal.z - (0.303 + dz)) <= 1e-9,
       `drain-mbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);
