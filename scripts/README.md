@@ -21,6 +21,7 @@ scripts/
 │   ├── cli-house-scene.ts       # Node 下场景装配（测试共用，非导出）
 │   ├── dxf/                     # 施工 DXF 导出
 │   ├── capture/                 # browser floor-plan capture and watcher
+│   ├── briefing/                # 水电交底图导出（export:mep-briefing）
 │   └── diagrams/                # top-down and MEP/HVAC diagrams
 └── archive/
     └── blender-pipeline/        # PAUSED/HISTORICAL Blender 冷归档
@@ -37,6 +38,7 @@ scripts/
 | 空间声明/拓扑/安装校验 | `npm run verify:spatial` |
 | 防穿模（实体互撞/净距） | `npm run verify:penetration` |
 | 施工 DXF 导出 | `npm run export:dxf`（唯一现役图纸导出） |
+| 水电交底图导出 | `npm run export:mep-briefing`（分区域点位图+分系统走线总览中文图 PNG/PDF，`--mode/--style points|full/--out/--dxf/--config-root`；区域图默认 points 纯点位口径零走线（只画点位+墙体，走线只在分系统图；分系统图剔除 DXF 标注引线、自由端补节点圆点；退役/不施工点位不进区域/分系统图、进待核附页灰圈打叉标不施工，status=pending 待核点位虚线圈+「待核」后缀），跨分支渲染 DXF 时 `--config-root` 指向其所属分支仓路径） |
 | Floor-plan capture | `python scripts/render/capture/capture_floor_plan_screenshot.py` |
 | Floor-plan watcher | `python scripts/render/capture/watch_floor_plan_and_compare.py` |
 | 俯视图/MEP 图 | `python scripts/render/diagrams/draw-topdown.py`、`draw-mep-hvac-plan.py` |
