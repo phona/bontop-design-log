@@ -666,7 +666,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 与 sock_study_curtain（客房，w_be_west / along=4.25）也由沿墙改盒内绝对点位，沿墙点位 89→87。
     // 2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙点位（w_st_east 东脸）
     // 改柜面挂载（ld.island_cabinet_e 东面，见下节挂载点位），沿墙点位 84→82。
-    assert.equal(wallPoints, 87, '沿墙点位数量变化：2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 88, '沿墙点位数量变化：2026-12-16 业主裁定新增沿墙点位 switch_dining_entry（门边餐灯双控开关），87→88；2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
