@@ -643,12 +643,12 @@ facts:
     # 2026-12-14 洗烘并排：干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同穿 w_balc_west@(5.8005,1.30)
     # （标高 1.20 / 2.70），按「墙+x+z」键并为一孔，孔位 74→73；实际钻孔仍是不同标高的两处，声明数仍 140。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 73 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **145 条声明、落在 77 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*143 条声明、落在 73 个不同孔位\*\*'
+        extract: '合计 \*\*145 条声明、落在 77 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
