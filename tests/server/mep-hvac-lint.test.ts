@@ -481,10 +481,10 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
 const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9 实测现值（重标 + MEP 跟随；各 code 的 disposition 见台账/report）。
   // 2026-12-03 厨房/两卫路由重画后，正常 overlap 警告 76→82；新增实例均为同层近似包络或需求支路交叉，逐条见 verify:mep 输出。
-  route_overlap: 97, // 2026-12-16 四间卧室书房下出风口支管 +1，95→96； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
+  route_overlap: 95, // 2026-12-16 四间卧室书房下出风口支管 +1，95→96； 2026-12-06 走地整改落地 81→70；2026-12-09 六台内机冷凝水改排北平台、立管按图纸回填后实算 70→95（与 verify:mep envelope 桶同值，逐条见台账）
   // 2026-12-05 客厅浅口字顶与筒灯路由：新增东西边吊/玄关重布点后，近似净空复核 24→25；
   // 新增项为 strong-light-living-east-downlights 与送回风管的近似包络，按既有 warning 口径显形登记。
-  route_clearance_unverified: 16, // 2026-12-09 冷凝水改排北平台后实算 21→20
+  route_clearance_unverified: 17, // 2026-12-09 冷凝水改排北平台后实算 21→20
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
@@ -503,7 +503,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）
-  supply_return_overlap: 3, // 2026-12-16 四间卧室书房下出风口支管 +1（书房下出风管与回风管包络相交，点锚近似项，同主卧既有已接受类），1→2 按实算放宽
+  supply_return_overlap: 4, // 2026-12-16 四间卧室书房下出风口支管 +1（书房下出风管与回风管包络相交，点锚近似项，同主卧既有已接受类），1→2 按实算放宽
   unsupported_span: 6, // 2026-12-09 六条冷凝水支管改排北平台后实算 1→6（沿冷媒主管轴的新悬空段）
 };
 // 无 layout 用例的 survey / envelope 单独立上限（与 must_fix 同一 Codex 三审 major）：

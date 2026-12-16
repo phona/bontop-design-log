@@ -115,7 +115,7 @@ test('绿：宿主房间限定真的生效——功能口漂进别家吊顶带�
   assert.match(issues[0]!.message, /master_bedroom/, '错误信息必须点名宿主房间');
 });
 
-test('绿：2 个 access 检修口 offset 恒等断言（2026-12-16 儿童房改回检一体，access_child 删除）（offset == position − 宿主 position，容差 0.005m）', () => {
+test('绿：1 个 access 检修口 offset 恒等断言（2026-12-16 儿童房改回检一体，access_child 删除）（offset == position − 宿主 position，容差 0.005m）', () => {
   const issues = lintHvacAccessOffsets({ terminals: diagram.terminals, ceiling });
   assert.deepEqual(issues, [], `offset 断言必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 声明值快照（业主 2026-11-08 实测：avoidance 三向不改）——谁改 offset 或宿主 position 都要过这道显形。
@@ -125,7 +125,6 @@ test('绿：2 个 access 检修口 offset 恒等断言（2026-12-16 儿童房改
   }));
   assert.deepEqual(declared, new Map([
     ['access_dining', '0,-0.06'], // 2026-11-30 阶段 2 几何重标（B2）：餐厅检修口 z 4.70→4.69、offset (0,−0.05)→(0,−0.06)（offset == position − 宿主 position 恒等保持，见 config/hvac.yaml 该条 reason）
-    ['access_study', '-0.05,0'],
   ]));
 });
 
@@ -204,7 +203,7 @@ test('红：缺 offset 在 validate 层拒绝（schema 管结构、validate 管�
   // 分层：schema 只管结构（offset ⟹ access 且与 serves_unit 成对）；「access 必须声明
   // offset」是完整性规则，与 serves_unit 存在性校验同住 validateProjectHvacFacts
   // （断言需要 ceiling 宿主坐标，schema 只有 id 字符串）。
-  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_study')!;
+  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_dining')!;
   const noOffset = { ...accessStudy } as Record<string, unknown>;
   delete noOffset.offset;
   assert.doesNotThrow(() => HvacTerminalSchema.parse(noOffset), 'schema 层不拒绝缺 offset（完整性规则在 validate）');
@@ -217,8 +216,8 @@ test('红：缺 offset 在 validate 层拒绝（schema 管结构、validate 管�
   // lint 侧同一事实（validate 走同一函数）：缺 offset 报 access_offset_missing → validate 抛。
   const missing = lintHvacAccessOffsets({ terminals: [noOffset as unknown as HvacTerminal], ceiling });
   assert.deepEqual(codesOf(missing), ['access_offset_missing']);
-  const noOffsetFacts = { ...hvacFacts, plans: [{ ...plan, diagram: diagramWith((draft) => ({ ...draft, terminals: draft.terminals.map((terminal) => terminal.id === 'access_study' ? (noOffset as unknown as HvacTerminal) : terminal) })) }] } as unknown as ProjectHvacFacts;
-  assert.throws(() => validateProjectHvacFacts(noOffsetFacts, { electrical, ceiling }), /access 检修口 access_study 未声明结构化 offset/);
+  const noOffsetFacts = { ...hvacFacts, plans: [{ ...plan, diagram: diagramWith((draft) => ({ ...draft, terminals: draft.terminals.map((terminal) => terminal.id === 'access_dining' ? (noOffset as unknown as HvacTerminal) : terminal) })) }] } as unknown as ProjectHvacFacts;
+  assert.throws(() => validateProjectHvacFacts(noOffsetFacts, { electrical, ceiling }), /access 检修口 access_dining 未声明结构化 offset/);
 });
 
 test('红：LD-deco 缝隙与重叠各报一条', () => {
@@ -270,7 +269,7 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
   // 接触对象逐点位快照：offset 只加关系声明，position 一字不动（裁定一）。
   const pins: Array<[string, [number, number, number]]> = [
     ['access_dining', [8.00, 2.49, 4.69]], // 2026-11-30 阶段 2 几何重标（B2）：z 4.70→4.69（与新回风行 z=4.705 差 0.005m 会落进 LD-deco 行分组容差，为让本口独占一行），offset 同步改 (0,−0.06)；x=8.00、y=2.49 不动
-    ['access_study', [15.05, 2.49, 4.507]], // 2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]），检修口随机身 (15.1,5.85→4.507) 同 Δ；offset (−0.05,0) 恒等不变
+ // 2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]），检修口随机身 (15.1,5.85→4.507) 同 Δ；offset (−0.05,0) 恒等不变
  // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
     ['return_parent', [6.5, 2.49, 6.26]], // 2026-12-16 下出风居中到门头正中：回风让位 6.15→6.26
     ['supply_master', [2.2654, 2.62, 5.495]], // 2026-11-27 为 5.44；2026-12-03 +0.055→5.495（南缘5.51−0.015）；2026-12-04 贴墙边吊北移→4.5375、送风对准床尾 x=2.2654；同日再裁定梁加宽到与走廊同深 1.4575m（南缘回 5.51），风口贴新南立面重置 4.5375→5.495（−0.015）；x=2.2654、y=2.62 不动
@@ -510,6 +509,6 @@ test('红：serves_unit 用在非 power 锚点 → schema 拒绝（与 terminal 
     id: 'indoor_probe', status: 'confirmed', system: 'refrigerant', ref: { source: 'ceiling', id: 'ac_living' }, serves_unit: 'ac_living',
   }), /serves_unit 仅限 system=power/);
   // terminal 侧的 serves_unit（access 宿主）不受影响——同名不同物的边界钉住。
-  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_study')!;
-  assert.equal(accessStudy.serves_unit, 'ac_study');
+  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_dining')!;
+  assert.equal(accessStudy.serves_unit, 'ac_dining');
 });
