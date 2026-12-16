@@ -776,7 +776,7 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 42 条轴路由 unresolved、其余路线照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 41 条轴路由 unresolved、其余路线照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
@@ -798,17 +798,17 @@ test('C4b：真实配置反例——axes 表缺失时 42 条轴路由 unresolved
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 42 条轴路由 unresolved（2026-12-16 业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 41 条轴路由 unresolved（2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 42, '其余路由须照常解出（2026-12-16 弱电不走吊顶删 weak-ap-master，轴路由 43→42；此前删 weak-ap，44→43；此前轴路由 41→44，2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴；上一态 2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42）');
+  assert.equal(after.report.resolved, before.report.total - 41, '其余路由须照常解出（2026-12-16 走廊夜灯合并轴路由 42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，轴路由 43→42；此前删 weak-ap，44→43；此前轴路由 41→44，2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴；上一态 2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42）');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 42, 'lint 须报 42 条 endpoint_unresolved（2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.equal(endpointErrors.length, 41, 'lint 须报 41 条 endpoint_unresolved（2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
