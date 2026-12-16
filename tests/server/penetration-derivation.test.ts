@@ -196,7 +196,7 @@ const DERIVED_94: Array<[string, string, number, number]> = [
   ["water-v1-heater-to-mbath-hot","w_mbath_south",1.43,2.6025],
   ["water-v1-heater-to-gbath-hot","w_kit_balc_door",7.4005,0.29],
   ["water-v1-heater-to-gbath-hot","w_part_b",9.54,4.215],
-  ["water-v1-heater-to-gbath-hot","w_part_a",9.423,4.38],
+  ["water-v1-heater-to-gbath-hot","w_part_a",9.423,4.32],
   ["water-v1-recirc-loop","w_mbath_south",1.67,2.6025],
   ["water-v1-recirc-loop","w_strip_east",4.2654,4.68],
   ["water-v1-recirc-loop","w_kit_balc_door",7.4005,0.41],
