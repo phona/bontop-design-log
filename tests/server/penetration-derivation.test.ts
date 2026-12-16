@@ -162,7 +162,7 @@ const DERIVED_94: Array<[string, string, number, number]> = [
   ["strong-light-living-west-downlights","w_st_partition",7.60045,5.51],
   ["strong-light-living-east-downlights","w_part_a",9.423,4.6],
   ["strong-light-entry-base","w_part_a",9.423,4.6],
-  ["strong-light-entry-base","w_part_b",11.8755,4.215],
+  ["strong-light-entry-base","w_part_b",12.2455,4.215],
   ["strong-light-master","w_strip_east",4.2654,4.6],
   ["strong-light-parent","w_st_north",5.5,5.51],
   ["strong-light-child","w_nw_south",4.288,4.0525],

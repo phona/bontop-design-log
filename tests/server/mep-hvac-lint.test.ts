@@ -295,7 +295,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n 的供电路线（贴 w_east_upper 剪力墙北上 1.319m + 竖直下引 2.70→0.75）。
   'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-bed-n', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
-  'strong-light-entry-foyer', 'strong-light-entry-sensor', // 2026-12-11 玄关感应开灯：sensor_entry_foyer 供线，light_entry_foyer→sensor，吊顶内 2.55m、不穿墙
+  'strong-light-entry-foyer', // 2026-12-16 业主裁定删玄关感应器支线 strong-light-entry-sensor
   // strong-light-living-east-down-4-branch 已于 2026-12-15 随东柜顶第 4 盏筒灯 light_living_east_down_4 删除
   // （2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；登记集「删除不使测试变红」，条目按语义移除）。
   'strong-light-entry-switch-corridor', 'strong-light-entry-night-living-north',
