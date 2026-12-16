@@ -645,13 +645,15 @@ facts:
     # 2026-12-16 删除入户花园退役给排水两点：water-garden-requirement / drain-garden-requirement
     # 两路线各带 1 条声明、1 个孔位，随路线删除，声明 145→143、孔位 76→74（rebase 合并树实算；
     # master 已回退阳台孔洞借孔改道、孔位 77→76，见 PR #302）。
+    # 2026-12-16 客餐厅空调 A 方案（PR #299 rebase 合并树实算）：supply-air-dining 支管穿 w_part_a
+    # 新增 1 条声明、独立成孔，声明 143→144、孔位 74→75。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 74 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 75 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*143 条声明、落在 74 个不同孔位\*\*'
+        extract: '合计 \*\*144 条声明、落在 75 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

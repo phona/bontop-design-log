@@ -155,13 +155,15 @@ test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.4005,13.4704]，R18 �
   }
 });
 
-test('客厅东边带与 supply_living 全长保持 30mm 净距（不能只测风口中心）', () => {
-  const supply = diagram.terminals.find((terminal) => terminal.id === 'supply_living');
+test('客厅东边带与南行槽全长保持 30mm 净距（不能只测风口中心）', () => {
+  // 2026-12-16 A方案：supply_living 功能段西移缩短至 x[8.90,11.30]，南行东端由
+  // LD-deco-side-south-east 装饰段 x[11.30,13.09] 承接，30mm 净距改钉装饰段东端。
+  const supply = diagram.terminals.find((terminal) => terminal.id === 'LD-deco-side-south-east');
   const eastBand = ceiling.find((zone) => zone.id === 'ceiling_living_east_band');
-  assert.ok(supply && eastBand?.area, 'supply_living 与 ceiling_living_east_band 必须存在');
+  assert.ok(supply && eastBand?.area, 'LD-deco-side-south-east 与 ceiling_living_east_band 必须存在');
   const supplyEastEnd = supply.position.x + supply.length! / 2;
   const gap = eastBand.area![0] - supplyEastEnd;
-  assert.ok(Math.abs(gap - 0.03) < 1e-9, `东边带内缘应避让 supply_living 东端 30mm，实际 ${gap * 1000}mm`);
+  assert.ok(Math.abs(gap - 0.03) < 1e-9, `东边带内缘应避让南行装饰段东端 30mm，实际 ${gap * 1000}mm`);
   assert.ok(supply.position.y - 0.075 < 2.65 && supply.position.y + 0.075 > 2.65, '竖向确有交叠，30mm 平面净距是唯一保护');
 });
 
@@ -265,7 +267,7 @@ test('红：带边界与登记空白脱钩（band x1 漂移）→ 铺满判定�
 
 // ─────────────────────────── 快照钉住（裁定二/三/四 + 机械项） ───────────────────────────
 
-test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐标；例外 branch_dining y、2026-11-23 通长假梁 supply_master、2026-11-27 量房回填 supply_living/access_child/LD-deco-side-north、2026-11-30 几何重标 access_dining z、2026-12-03 主卧带对齐走廊南缘 +0.055m / 客房贴北墙 −1.343m、2026-12-04 主卧梁贴墙北移 + 送风对准床尾、2026-12-06 业主裁定 supply_living 东端收到 13.09）', () => {
+test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐标；例外 branch_dining y、2026-11-23 通长假梁 supply_master、2026-11-27 量房回填 supply_living/access_child/LD-deco-side-north、2026-11-30 几何重标 access_dining z、2026-12-03 主卧带对齐走廊南缘 +0.055m / 客房贴北墙 −1.343m、2026-12-04 主卧梁贴墙北移 + 送风对准床尾、2026-12-06 业主裁定 supply_living 东端收到 13.09、2026-12-16 A方案功能槽对位 supply_living 中心→10.10/LD-deco-side-north 中心→12.0352）', () => {
   // 接触对象逐点位快照：offset 只加关系声明，position 一字不动（裁定一）。
   const pins: Array<[string, [number, number, number]]> = [
     ['access_dining', [8.00, 2.49, 4.69]], // 2026-11-30 阶段 2 几何重标（B2）：z 4.70→4.69（与新回风行 z=4.705 差 0.005m 会落进 LD-deco 行分组容差，为让本口独占一行），offset 同步改 (0,−0.06)；x=8.00、y=2.49 不动
@@ -273,8 +275,8 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
  // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
     ['return_parent', [6.5, 2.49, 6.26]], // 2026-12-16 下出风居中到门头正中：回风让位 6.15→6.26
     ['supply_master', [2.2654, 2.62, 5.495]], // 2026-11-27 为 5.44；2026-12-03 +0.055→5.495（南缘5.51−0.015）；2026-12-04 贴墙边吊北移→4.5375、送风对准床尾 x=2.2654；同日再裁定梁加宽到与走廊同深 1.4575m（南缘回 5.51），风口贴新南立面重置 4.5375→5.495（−0.015）；x=2.2654、y=2.62 不动
-    ['supply_living', [11.3202, 2.65, 5.52]], // 2026-12-16 东边带加宽到 40cm：东端 13.09→12.9404，中心 11.395→11.3202 // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
-    ['LD-deco-side-north', [11.5852, 2.65, 4.30]], // 2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535；2026-11-30 阶段 2 几何重标（B2）：带东界 13.37→13.4704、西端 9.70 不动，段长 3.67→3.7704m、中心 x=11.5852；y=2.65、z=4.30 不动
+    ['supply_living', [10.10, 2.65, 5.52]], // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
+    ['LD-deco-side-north', [12.0352, 2.65, 4.30]], // 2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535；2026-11-30 阶段 2 几何重标（B2）：带东界 13.37→13.4704、西端 9.70 不动，段长 3.67→3.7704m、中心 x=11.5852；y=2.65、z=4.30 不动
   ];
   for (const [id, expected] of pins) {
     const terminal = diagram.terminals.find((item) => item.id === id);
