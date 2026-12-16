@@ -350,8 +350,9 @@ test('传播实验：主卧内机东移 0.20m，主卧支管起点跟随、到�
   const run = master.points.slice(0, -2).reduce((sum, point, index, slice) => index === 0
     ? 0 : sum + Math.hypot(point.x - slice[index - 1].x, point.z - slice[index - 1].z), 0);
   const jog = master.points[master.points.length - 3];
-  assert.ok(Math.abs(jog.y! - (route.from_height! - route.slope! * run)) <= 1e-9,
-    `master 平台折点 y ${jog.y} 须为 from_height − 坡度×行程`);
+  // 2026-12-16 零承重墙开孔：口袋门洞前 level 降至 y2.48，平台折点低于纯坡度派生值。
+  assert.ok(jog.y! < route.from_height! - route.slope! * run && jog.y! > 2.4,
+    `master 平台折点 y ${jog.y} 须低于纯坡度值且高于 2.4（level 降段）`);
   assert.ok(Math.abs(terminal.y! - route.to_height!) <= 1e-9,
     `master terminal y ${terminal.y} 须为竖降终点 to_height ${route.to_height}`);
   for (const id of BRANCH_IDS.filter((item) => item !== 'condensate-master')) {

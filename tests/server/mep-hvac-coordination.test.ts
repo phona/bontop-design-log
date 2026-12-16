@@ -116,19 +116,18 @@ test('MEP semantic validation rejects dangling, duplicate, invalid dimensions, a
   assert.throws(() => validateMepCoordination(confirmedPlumbing, sourceIds()), /must remain construction_status: pending/);
 });
 
-test('热水器拆改孔登记：2 孔唯一、pending 必带 blocker、引用路线/孔径受校验', () => {
-  assert.equal(config.alteration_penetrations.length, 2);
-  assert.equal(new Set(config.alteration_penetrations.map((hole) => hole.id)).size, 2);
-  const first = config.alteration_penetrations[0];
+test('实体拆改孔登记清零（2026-12-16 零承重墙开孔）；合成孔仍受 blocker/引用路线/孔径校验', () => {
+  assert.equal(config.alteration_penetrations.length, 0);
+  const first = { id: 'probe_hole', route_id: 'water-v1-heater-to-mbath-hot', wall: 'w_kit_south', height: 0.18, hole_diameter: 0.04, service: 'water_hot', label: '探针孔', status: 'pending', serves_routes: [], seal: '套管封堵', repair: '修补', note: '探针', blocker: { kind: 'site_measurement', owner: ['业主'], trigger: '交底前', reverses_if: '改道', rationale: '探针' } };
   assert.throws(() => MepCoordinationSchema.parse({
     ...config,
     alteration_penetrations: [{ ...first, blocker: undefined }],
   }), /blocker/);
   const unknownRoute = structuredClone(config);
-  unknownRoute.alteration_penetrations[0].route_id = 'missing_route';
+  unknownRoute.alteration_penetrations = [{ ...first, route_id: 'missing_route' }];
   assert.throws(() => validateMepCoordination(unknownRoute, sourceIds()), /unknown route/);
   const tooSmall = structuredClone(config);
-  tooSmall.alteration_penetrations[0].hole_diameter = 0.01;
+  tooSmall.alteration_penetrations = [{ ...first, hole_diameter: 0.01 }];
   assert.throws(() => validateMepCoordination(tooSmall, sourceIds()), /孔径小于管线直径/);
 });
 
