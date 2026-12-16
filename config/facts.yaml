@@ -649,12 +649,12 @@ facts:
     # 2026-12-16 客餐厅空调 A 方案（PR #299 rebase 合并树实算）：supply-air-dining 支管穿 w_part_a
     # 新增 1 条声明、独立成孔，声明 143→144、孔位 74→75。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **138 条声明、落在 70 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **135 条声明、落在 68 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*138 条声明、落在 70 个不同孔位\*\*'
+        extract: '合计 \*\*135 条声明、落在 68 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
@@ -1862,7 +1862,8 @@ contracts:
     # review-manifest.json 与 tests/server/mep-hvac-lint.test.ts 夹具钉值。
     # 2026-12-16 四间卧室书房下出风口支管 +4、玄关平顶补角 +1、儿童房侧出风贴新立面后回风支管 +1：
     # 末端低于完成面登记（与客餐厅两条下出风支管同类，风管在吊顶带内下行接风口，非真冲突），实算 53→59。
-    registered_conflicts: 59
+    # 2026-12-16 业主裁定「弱电不走吊顶」删 weak-ap-master，实算 59→58
+    registered_conflicts: 58
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。

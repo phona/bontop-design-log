@@ -20,7 +20,7 @@
 | sock_master_bed_r_head | 插座 | 2 位 | w_mb_east west 面 along=3.057 face_offset=-0.06 | (4.2204, 8.287) | 0.75 | ordinary_power_master | — | 剪力墙/inferred | `#f2ede2` | status=pending；方案A 南侧床头插座：与 switch_master_bed_l 组成暖白哑光一体双联框，模块中心距86mm、并集宽约172mm，五孔＋可换USB-C |
 | ac_panel_master | 空调线控面板 | 1 位 | w_mb_east west 面 along=0.372 face_offset=-0.06 | (4.2204, 5.602) | 1.3 | — | — | 剪力墙/inferred | `#f2ede2` | 主卧空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管） |
 | sock_master_ac | 插座 | 1 位 | 绝对定位声明 (2.8654, 4.82125) | (2.8654, 4.8213) | 2.6 | hvac_power_bedrooms | — | — | `#f2ede2` | 主卧空调内机电源 |
-| net_master_ap | 网口 | 2 位 | 绝对定位声明 (2.8, 6) | (2.8, 6) | 2.8 | — | — | — | `#f2ede2` | 主卧吊顶 PoE AP 预留（DEC-2026-10-17-R20）：主卧是唯一无有线网络的卧室，客厅 Wi-Fi 由导台路由器/AP 合一承担（2026-12-16 裁定，吊顶预… |
+| net_master | 网口 | 2 位 | w_mb_east west 面 along=0.45 face_offset=-0.06 | (4.2204, 5.68) | 0.3 | — | — | 剪力墙/inferred | `#f2ede2` | 主卧网口（2026-12-16 业主裁定：弱电不走吊顶、全屋只有以太网口没有 AP 位 |
 | switch_mbath_ambient | 开关 | 1 位 | w_mbath_south south 面 along=0.82 face_offset=0 | (1.0004, 2.655) | 1.3 | lighting_wet_zones | control_mbath_ambient: 单控 | 新隔墙/inferred | `#f2ede2` | 主卫干区独立环境灯开关 |
 | sock_master_curtain | 插座 | 1 位 | 绝对定位声明 (4.05, 9.32) | (4.05, 9.32) | 2.1 | ordinary_power_master | — | — | `#f2ede2` | 主卧电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 

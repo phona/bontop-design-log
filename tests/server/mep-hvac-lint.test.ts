@@ -337,7 +337,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-kitchen-soffit-2-branch', 'strong-light-kitchen-soffit-3-branch',
   'strong-light-master-bay-switch-link', 'strong-light-mbath-switch',
   'strong-power-mbath-toilet-branch', 'weak-floor-gateway',
-  'weak-floor-living', 'weak-floor-master-spare',
+  'weak-floor-living', 'weak-floor-master',
   // 2026-12-06 浴霸线控面板追改：177→179，两条信号管从浴霸电源点下引至机器自带线控面板。
   'strong-signal-batheheater-mbath', 'strong-signal-batheheater-gbath',
   // 2026-12-05 热水器拆改：flue/gas 两条候选线（B1）；2026-12-09 走廊/玄关感应夜灯两条强电支线（远端）均并入。
@@ -363,7 +363,7 @@ const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-rooms-child-desk', 'strong-floor-rooms-child-east', 'strong-floor-waterbar-s1-waterbar-s1',
   'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
   'weak-floor-gateway', 'weak-floor-living',
-  'weak-floor-master-spare',
+  'weak-floor-master',
 ]);
 // 警告代码已知待决集合（survey + envelope 两桶的并集；must_fix 见 KNOWN_MUST_FIX_CODES）。
 const KNOWN_WARNING_CODES: ReadonlySet<string> = new Set([
@@ -725,7 +725,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // envelope 桶 161→157，总 warning 250→246。
   // 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线：weak-ap 两处 route_overlap warning 随路线删除，
   // envelope 桶 157→155，总 warning 246→244。
-  assert.equal(result.counts.warnings, 264, 'verify:mep warnings 应为 264（2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  assert.equal(result.counts.warnings, 256, 'verify:mep warnings 应为 256（2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，

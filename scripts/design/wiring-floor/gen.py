@@ -209,7 +209,7 @@ for n in PSPEC['new_points']:
     px_, pz_ = wall_point(s['wall'], s['wall_side'], s['along'], s['face_offset'])
     P[n['id']] = dict(id=n['id'], room=s['room'], type=s['type'], wall=s['wall'], wallSide=s['wall_side'], kind='wall',
                       along=s['along'], face_offset=s['face_offset'], height=float(s['height']), status=s['status'], px=px_, pz=pz_)
-P['weak_master_spare'] = dict(id='weak_master_spare', room='master_bedroom', type='socket', kind='absolute', height=0.3, status='inferred', px=4.1, pz=5.9)
+P['net_master'] = dict(id='net_master', room='master_bedroom', type='socket', kind='absolute', height=0.3, status='inferred', px=4.1, pz=5.9)
 
 def exact_cell(pid):
     return ci(P[pid]['px']), cj(P[pid]['pz'])
@@ -257,7 +257,7 @@ def floor_targets(cid):
         if float(p.get('height', 0)) >= 1.5: continue   # B2：高位点留顶，保留既有走顶路线
         out.append(pid)
     return out
-WEAK_TARGETS = ['net_living', 'net_gateway', 'net_parent', 'net_study', 'net_child', 'weak_master_spare']
+WEAK_TARGETS = ['net_living', 'net_gateway', 'net_parent', 'net_study', 'net_child', 'net_master']
 
 # ---------- 带方向状态的 Dijkstra（转弯代价） ----------
 DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -504,8 +504,8 @@ def build_group(cid, prefix, layer, purpose, targets, start, extra_pen, turn=TUR
             last = via[-1]
             if last['kind'] == 'axis_run' and abs(last['to'] - (tp[0] if last['axis'] == 'x' else tp[1])) < 2e-3: last['to'] = 'to'
             if float(p['height']) > 0.03: via.append({'kind': 'vertical_to', 'height': 'to'})
-        to = pid if pid != 'weak_master_spare' else {'x': 4.1, 'z': 5.9, 'y': 0.3}
-        r = dict(id=f"{prefix}-{pid.replace('sock_', '').replace('net_', '').replace('weak_master_spare', 'master-spare').replace('_', '-')}",
+        to = pid if pid != 'net_master' else {'x': 4.1, 'z': 5.9, 'y': 0.3}
+        r = dict(id=f"{prefix}-{pid.replace('sock_', '').replace('net_', '').replace('net_master', 'master-spare').replace('_', '-')}",
                  layer=layer, status='inferred', source_status='proposed', construction_status='pending',
                  method='floor_branch_candidate', diameter=0.02,
                  from_height=frm_h, to_height=float(p['height']), **{'from': frm}, via=via, to=to)
