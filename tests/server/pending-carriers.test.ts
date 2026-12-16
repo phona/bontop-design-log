@@ -155,14 +155,12 @@ describe('待决视图载体覆盖', () => {
       assert.match(row.measure ?? '', /w_balc_south/);
       assert.match(row.measure ?? '', /开孔|套管|管径|排烟/);
     }
-    // 2026-12-16 孔洞改道：热水/回水改经阳台上方既有孔洞，两条登记均为推断 φ100、孔心高
-    // 2.60m（对象声明 hole_diameter 0.100 / height 2.6），原墙脚 φ40@0.18 / φ32@0.35 作废。
     const hot = holes.find((row) => row.id.endsWith('_hot'))!;
-    assert.match(hot.measure ?? '', /φ100mm/);
-    assert.match(hot.measure ?? '', /2\.60m/);
+    assert.match(hot.measure ?? '', /φ40/);
+    assert.match(hot.measure ?? '', /0\.18m/);
     const recirc = holes.find((row) => row.id.endsWith('_recirc'))!;
-    assert.match(recirc.measure ?? '', /φ100mm/);
-    assert.match(recirc.measure ?? '', /2\.60m/);
+    assert.match(recirc.measure ?? '', /φ32/);
+    assert.match(recirc.measure ?? '', /0\.35m/);
   });
 
   it('拆改孔缺 blocker 时拒绝生成合成属主的假行', () => {
