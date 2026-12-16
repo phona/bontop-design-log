@@ -50,7 +50,7 @@ function sourceIds(): MepEndpointSources {
     // issue #98 S2 改绑：return-air-living 等 5 条送/回风路线的 to 由 inline 坐标改为 terminal id，
     // 夹具须提供 supply_dining / return_dining / supply_living_bottom / supply_dining_bottom 的存在性
     // （否则 validateMepCoordination 以 "references unknown endpoint" 挡住——那是夹具缺口，不是配置错）。
-    hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_platform_discharge', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
+    hvacTerminals: ['supply_living', 'return_living', 'supply_dining', 'return_dining', 'supply_living_bottom', 'supply_dining_bottom', 'supply_master_bottom', 'supply_study_bottom', 'supply_parent_bottom', 'supply_child_bottom', 'supply_master', 'return_master', 'supply_study', 'return_study', 'supply_parent', 'return_parent', 'supply_child', 'return_child', 'condensate_platform_discharge', 'net_unused'].map((id) => ({ id, status: 'pending', system: id.startsWith('supply') ? 'supply_air' as const : id.startsWith('return') ? 'return_air' as const : 'condensate' as const, position: { x: 0, y: 0, z: 0 } })),
     outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: 'test' }],
   };
 }
@@ -165,9 +165,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 179); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
+  assert.equal(report.total, 183); // 2026-12-16 业主裁定主卧/客房/书房/儿童房侧出风 + 下出风并存：新增 4 条下出风支管，179→183；上一态 179 =  // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=total/unresolved=0 才算健康）
-  assert.equal(report.resolved, 179); // 与 total 同步（2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173；2026-12-13 合入 landing：删路线 173→172 // 与 total 同步（2026-12-12 阳台盆退场 175→173）
+  assert.equal(report.resolved, 183); // 2026-12-16 业主裁定主卧/客房/书房/儿童房侧出风 + 下出风并存：新增 4 条下出风支管，179→183；上一态 179 =  // 与 total 同步（2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173；2026-12-13 合入 landing：删路线 173→172 // 与 total 同步（2026-12-12 阳台盆退场 175→173）
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];
@@ -176,7 +176,7 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
     assert.equal(resolved.unresolved.length, 0);
     if (id.startsWith('condensate-')) assert.equal(resolved.metadata.pendingReview, true);
   }
-  assert.equal(new Set(config.routes.filter((route) => route.layer === 'supply_air').map((route) => route.to)).size, 8); // DEC-2026-10-03-R6：+supply-air-dining；DEC-2026-10-05-R18：两台双出风内机第二出口下出风，+supply-air-living-bottom/+supply-air-dining-bottom，6→8
+  assert.equal(new Set(config.routes.filter((route) => route.layer === 'supply_air').map((route) => route.to)).size, 12); // DEC-2026-10-03-R6：+supply-air-dining；DEC-2026-10-05-R18：两台双出风内机第二出口下出风，+supply-air-living-bottom/+supply-air-dining-bottom，6→8
   assert.equal(new Set(config.routes.filter((route) => route.layer === 'return_air').map((route) => route.to)).size, 6); // DEC-2026-10-03-R6：+return-air-dining
   assert.equal(config.routes.filter((route) => route.layer === 'condensate').length, 6); // 2026-12-09 冷凝水改排北平台、删 DN32 作废主管 condensate-living-dining-trunk 后 7→6（六条支管终点统一 condensate_platform_discharge）
   validateMepCoordination(config, factSources);

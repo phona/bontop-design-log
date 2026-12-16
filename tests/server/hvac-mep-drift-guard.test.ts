@@ -222,7 +222,7 @@ test('E2/E7 回归：真实 config 的全部 MEP 路线端点解析与 hvac anch
   // 2026-11-27 PR #270：机器人泊位上下水 +2 条路线，137→139。
   // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删 3 条地插路由、加 1 条中心地插路由，139→137。
   const report = resolveMepRoutes(mepConfig, sourcesOf());
-  assert.equal(report.total, 179); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 4 条、删 1 条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173 // 2026-12-13 合入 landing：删梳妆台专用插座及其路线，173→172 // 2026-12-12 阳台盆退场删 water-balcony-basin/drain-balcony-basin-to-riser 两路线 175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174 // 沿革：2026-12-06 浴霸线控面板追改 175→179；2026-12-05 走地整改 155→175；飘窗补光 147→158；厨房照明并线 158→154；烟道建模 154→155；2026-12-07 全屋筒灯评审 179→178
+  assert.equal(report.total, 183,); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 4 条、删 1 条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173 // 2026-12-13 合入 landing：删梳妆台专用插座及其路线，173→172 // 2026-12-12 阳台盆退场删 water-balcony-basin/drain-balcony-basin-to-riser 两路线 175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174 // 沿革：2026-12-06 浴霸线控面板追改 175→179；2026-12-05 走地整改 155→175；飘窗补光 147→158；厨房照明并线 158→154；烟道建模 154→155；2026-12-07 全屋筒灯评审 179→178
   assert.equal(report.unresolved, 0);
   const livingAnchor = diagram.anchors.find((a) => a.id === 'indoor_living')!;
   assert.ok(livingAnchor.ref, 'indoor_living 须以 ref 引用吊顶机位');
@@ -314,8 +314,8 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
   // 2026-12-09 冷凝水改排北平台后按本测试夹具实算：terminal 26
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
   // anchor 21（position 8 / ref 13）。空源下 25 非候选 terminal + 8 带 position
-  // anchor = 33，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 33, '空源下 25 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  // anchor = 37（2026-12-16 四间卧室书房下出风口 +4 terminal），13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
+  assert.equal(result.index.hvac.all.size, 37, '空源下 29 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -333,7 +333,7 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
   // 2026-12-09 实算：anchor 21 + 非候选 terminal 25 = 46。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 46, `声明态期望集应为 46 个 id，实际 ${ids.length}`);
+  assert.equal(ids.length, 50, `声明态期望集应为 50 个 id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');

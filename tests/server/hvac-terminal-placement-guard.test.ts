@@ -73,8 +73,9 @@ test('绿：检查确实覆盖全部吊顶口（整体位移探针对每个口�
   // 位移量 +10m：足够把吊顶口都推出各自可达的吊顶带。
   const displaced = diagram.terminals.map((terminal) => ({
     ...terminal,
-    position: { ...terminal.position, x: terminal.position.x + 10.0 },
+    position: { ...terminal.position, x: terminal.position.x + 10.0, z: terminal.position.z + 10.0 },
   }));
+  // 2026-12-16：z 也加 10——主卧下出风口（无示意 route、宿主退化任意带）只推 x 会落进客厅设备带。
   const issues = lintHvacTerminalCeilingBands({ terminals: displaced, ceiling, anchors: diagram.anchors, routes: diagram.routes });
   // 2026-11-30 复核：不钉真实 25，改为「每个吊顶口恰一条」覆盖度规则。
   assert.equal(issues.length, openings.length, '每个吊顶口都必须被检查覆盖');
@@ -87,7 +88,7 @@ test('绿：宿主房间解析走既有声明（route 链 + serves_unit），无
   // 2026-11-30 复核：删真实 14/3/8 计数快照，保留非空与逐对象宿主规则。
   assert.ok(supplyReturn.length > 0, '必须存在送/回风口');
   for (const terminal of supplyReturn) {
-    if (terminal.id === 'supply_living_bottom' || terminal.id === 'supply_dining_bottom') {
+    if (terminal.id === 'supply_living_bottom' || terminal.id === 'supply_dining_bottom' || terminal.id === 'supply_master_bottom' || terminal.id === 'supply_study_bottom' || terminal.id === 'supply_parent_bottom' || terminal.id === 'supply_child_bottom') {
       // S2 撤下登记（编排侧裁定 2026-11-08）：底装第二出口补 route 的机械项撞
       // vrf-config.test.ts「每房每系统恰 1 条 route」不变量，且 §6.3-10（diagram 与 MEP
       // 的定位）未裁——本切片不补，宿主房间解析对这两个口退化为任意带粗检查。
