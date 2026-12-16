@@ -1260,11 +1260,11 @@
   type: dome
   absolute: true
   x: 6.60
-  z: 1.15
+  z: 0.56
   height: 2.8
   temp: 3000
   status: inferred
-  note: "生活阳台感应吸顶灯（DEC-2026-10-17-R20 补齐：阳台此前无任何灯具/开关，furnishings 预算行无对应点位）：光控+人体感应双模、带常亮档，无墙面开关——东墙门洞 d_kit_balc 占 z[1.20,2.00]，剩余墙垛 0.30/0.10m 容不下 86 底盒；点位避晾衣架主机 (6.40,1.60) 吊顶占用；归 lighting_wet_zones。height=2.8 判定依据：config/ceiling.yaml（现 config/model/envelope/ceiling.yaml，issue #98 S1 搬迁）与 config/layout/overlay.yaml（现 config/model/envelope/*）均未声明 balcony 吊顶分区（2026-10-17 复核，paths 为搬迁前原文件），按原顶完成面落点。若后续阳台做铝扣板吊顶，height 随完成面同步下调。2026-12-14 业主裁定 权衡 3/LIT-02/Z3-01：全屋统一 3000K，本灯随全屋统一 3000K。"
+  note: "生活阳台感应吸顶灯（DEC-2026-10-17-R20 补齐：阳台此前无任何灯具/开关，furnishings 预算行无对应点位）：光控+人体感应双模、带常亮档，无墙面开关——东墙门洞 d_kit_balc 占 z[1.20,2.00]，剩余墙垛 0.30/0.10m 容不下 86 底盒；2026-12-16 业主裁定吸顶灯居中：房间多边形 x[5.8005,7.4005]×z[-0.245,1.3575] 几何中心 (6.6005,0.556)，取 (6.60,0.56)，原 (6.60,1.15) 偏南 0.59m 作废；原避晾衣架主机口径随 2026-12-09 电动晾衣架删除（改移动折叠架）已无顶面占用，居中位与洗烘（顶 0.85）、热水器（顶 1.61）竖向无冲突；归 lighting_wet_zones。height=2.8 判定依据：config/ceiling.yaml（现 config/model/envelope/ceiling.yaml，issue #98 S1 搬迁）与 config/layout/overlay.yaml（现 config/model/envelope/*）均未声明 balcony 吊顶分区（2026-10-17 复核，paths 为搬迁前原文件），按原顶完成面落点。若后续阳台做铝扣板吊顶，height 随完成面同步下调。2026-12-14 业主裁定 权衡 3/LIT-02/Z3-01：全屋统一 3000K，本灯随全屋统一 3000K。"
 
 # 客厅隐藏式电动晾衣架插座 sock_living_drying 已于 2026-12-09 业主裁定删除：
 # 随 drying_rack_living 吊顶体一并删除，南墙空位改通长窗帘盒（见 curtain_box_living），改移动折叠晾衣架。
