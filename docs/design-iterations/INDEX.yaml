@@ -8,7 +8,7 @@ meta:
   established: '2026-10-20'
   dir_count: 98
   stray_file_count: 1
-  external_refs_total: 139
+  external_refs_total: 141
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -514,7 +514,7 @@ entries:
     topic: kitchen
     review_state: implementation
     supersedes: none
-    external_refs: 1
+    external_refs: 2
     note: 业主 2026-12-04 确认厨房重排：西墙通顶电器柜改 0.60×0.35×0.86m 矮柜并放微波炉；东墙北端加 0.60m 烤箱柜；导台沿用当前 HEAD 的早餐吧台三段柜体与连续台面并保留两凳；隐藏插座全部改可及墙插；烤箱专用回路与导台普通回路均一期预埋，总回路 20→22。二次收口：业主确认厨房零地插，四点改墙插+柜侧引电，北/南/西墙增加备用孔位。部分覆盖 doujia-alignment-20261202 的西墙高柜、吧台式导台与柜内插座口径。2026-12-05 安全收口：洗碗机/蒸烤箱/RO 改相邻柜侧固定插座，原装插头直插，严禁排插、延长线或柜内转接。
   - dir: living-dining-control-layout-20261204
     topic: electrical
@@ -568,7 +568,7 @@ entries:
     topic: kitchen
     review_state: implementation
     supersedes: none
-    external_refs: 0
+    external_refs: 1
     note: 2026-12-05 厨房烟管建模：新增烟道井 kitchen.flue_shaft、砌砖包管 kitchen.flue_box 与装饰罩 kitchen.hood_chimney_cover 实体，烟机改为 CXW-120-MJ08 侧吸基准包络，东墙灶台柜 1.03→0.935m（台面外沿停在 z=0.880）；新增 kitchen_exhaust 排油烟专业与 duct-hood-to-flue 路线，DXF 后缀 EX；点位落入井体/包管/罩体由 point_in_duct_exclusion_zone 报 error。业主定稿包砖 580×455mm、门洞净宽 2.785m 不变；烟道外框为抖家图纸读数 409×370mm、未实测，接口高 2.62m、φ190 开孔、罩尺寸与路线均为设计值/推断。
   - dir: wiring-floor-20261205
     topic: mep
