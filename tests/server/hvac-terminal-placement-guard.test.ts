@@ -73,8 +73,9 @@ test('绿：检查确实覆盖全部吊顶口（整体位移探针对每个口�
   // 位移量 +10m：足够把吊顶口都推出各自可达的吊顶带。
   const displaced = diagram.terminals.map((terminal) => ({
     ...terminal,
-    position: { ...terminal.position, x: terminal.position.x + 10.0 },
+    position: { ...terminal.position, x: terminal.position.x + 10.0, z: terminal.position.z + 10.0 },
   }));
+  // 2026-12-16：z 也加 10——主卧下出风口（无示意 route、宿主退化任意带）只推 x 会落进客厅设备带。
   const issues = lintHvacTerminalCeilingBands({ terminals: displaced, ceiling, anchors: diagram.anchors, routes: diagram.routes });
   // 2026-11-30 复核：不钉真实 25，改为「每个吊顶口恰一条」覆盖度规则。
   assert.equal(issues.length, openings.length, '每个吊顶口都必须被检查覆盖');
@@ -87,7 +88,7 @@ test('绿：宿主房间解析走既有声明（route 链 + serves_unit），无
   // 2026-11-30 复核：删真实 14/3/8 计数快照，保留非空与逐对象宿主规则。
   assert.ok(supplyReturn.length > 0, '必须存在送/回风口');
   for (const terminal of supplyReturn) {
-    if (terminal.id === 'supply_living_bottom' || terminal.id === 'supply_dining_bottom') {
+    if (terminal.id === 'supply_living_bottom' || terminal.id === 'supply_dining_bottom' || terminal.id === 'supply_master_bottom' || terminal.id === 'supply_study_bottom' || terminal.id === 'supply_parent_bottom' || terminal.id === 'supply_child_bottom') {
       // S2 撤下登记（编排侧裁定 2026-11-08）：底装第二出口补 route 的机械项撞
       // vrf-config.test.ts「每房每系统恰 1 条 route」不变量，且 §6.3-10（diagram 与 MEP
       // 的定位）未裁——本切片不补，宿主房间解析对这两个口退化为任意带粗检查。
@@ -114,7 +115,7 @@ test('绿：宿主房间限定真的生效——功能口漂进别家吊顶带�
   assert.match(issues[0]!.message, /master_bedroom/, '错误信息必须点名宿主房间');
 });
 
-test('绿：3 个 access 检修口 offset 恒等断言（offset == position − 宿主 position，容差 0.005m）', () => {
+test('绿：1 个 access 检修口 offset 恒等断言（2026-12-16 儿童房改回检一体，access_child 删除）（offset == position − 宿主 position，容差 0.005m）', () => {
   const issues = lintHvacAccessOffsets({ terminals: diagram.terminals, ceiling });
   assert.deepEqual(issues, [], `offset 断言必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 声明值快照（业主 2026-11-08 实测：avoidance 三向不改）——谁改 offset 或宿主 position 都要过这道显形。
@@ -124,8 +125,6 @@ test('绿：3 个 access 检修口 offset 恒等断言（offset == position − 
   }));
   assert.deepEqual(declared, new Map([
     ['access_dining', '0,-0.06'], // 2026-11-30 阶段 2 几何重标（B2）：餐厅检修口 z 4.70→4.69、offset (0,−0.05)→(0,−0.06)（offset == position − 宿主 position 恒等保持，见 config/hvac.yaml 该条 reason）
-    ['access_study', '-0.05,0'],
-    ['access_child', '-0.15,0'],
   ]));
 });
 
@@ -139,7 +138,7 @@ test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.4005,13.4704]，R18 �
   // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
   assert.deepEqual(LD_DECO_INTENTIONAL_BLANKS.map((blank) => `${blank.mount_face}@${blank.z}:${blank.x1}-${blank.x2}`), [
     'north@4.3:7.4005-7.7',
-    'south@5.52:13.09-13.4704',
+    'south@5.52:12.9404-13.4704',
   ]);
   // 铺满证据（A survey2 §C tiles band exactly 同口径）：两行底面行的装饰+功能段并集端点。（2026-11-27 量房回填：带 [7.20,13.40]→[7.15,13.37]；2026-11-30 阶段 2 重标：ceiling_living 带 →[7.4005,13.4704]。）
   const rowSegments = (z: number): Array<[number, number]> => diagram.terminals
@@ -206,7 +205,7 @@ test('红：缺 offset 在 validate 层拒绝（schema 管结构、validate 管�
   // 分层：schema 只管结构（offset ⟹ access 且与 serves_unit 成对）；「access 必须声明
   // offset」是完整性规则，与 serves_unit 存在性校验同住 validateProjectHvacFacts
   // （断言需要 ceiling 宿主坐标，schema 只有 id 字符串）。
-  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_study')!;
+  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_dining')!;
   const noOffset = { ...accessStudy } as Record<string, unknown>;
   delete noOffset.offset;
   assert.doesNotThrow(() => HvacTerminalSchema.parse(noOffset), 'schema 层不拒绝缺 offset（完整性规则在 validate）');
@@ -219,8 +218,8 @@ test('红：缺 offset 在 validate 层拒绝（schema 管结构、validate 管�
   // lint 侧同一事实（validate 走同一函数）：缺 offset 报 access_offset_missing → validate 抛。
   const missing = lintHvacAccessOffsets({ terminals: [noOffset as unknown as HvacTerminal], ceiling });
   assert.deepEqual(codesOf(missing), ['access_offset_missing']);
-  const noOffsetFacts = { ...hvacFacts, plans: [{ ...plan, diagram: diagramWith((draft) => ({ ...draft, terminals: draft.terminals.map((terminal) => terminal.id === 'access_study' ? (noOffset as unknown as HvacTerminal) : terminal) })) }] } as unknown as ProjectHvacFacts;
-  assert.throws(() => validateProjectHvacFacts(noOffsetFacts, { electrical, ceiling }), /access 检修口 access_study 未声明结构化 offset/);
+  const noOffsetFacts = { ...hvacFacts, plans: [{ ...plan, diagram: diagramWith((draft) => ({ ...draft, terminals: draft.terminals.map((terminal) => terminal.id === 'access_dining' ? (noOffset as unknown as HvacTerminal) : terminal) })) }] } as unknown as ProjectHvacFacts;
+  assert.throws(() => validateProjectHvacFacts(noOffsetFacts, { electrical, ceiling }), /access 检修口 access_dining 未声明结构化 offset/);
 });
 
 test('红：LD-deco 缝隙与重叠各报一条', () => {
@@ -272,9 +271,9 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
   // 接触对象逐点位快照：offset 只加关系声明，position 一字不动（裁定一）。
   const pins: Array<[string, [number, number, number]]> = [
     ['access_dining', [8.00, 2.49, 4.69]], // 2026-11-30 阶段 2 几何重标（B2）：z 4.70→4.69（与新回风行 z=4.705 差 0.005m 会落进 LD-deco 行分组容差，为让本口独占一行），offset 同步改 (0,−0.06)；x=8.00、y=2.49 不动
-    ['access_study', [15.05, 2.49, 4.507]], // 2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]），检修口随机身 (15.1,5.85→4.507) 同 Δ；offset (−0.05,0) 恒等不变
-    ['access_child', [4.25, 2.49, 3.8025]], // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
-    ['return_parent', [6.5, 2.49, 6.15]],
+ // 2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m（z[5.55,6.15]→[4.207,4.807]），检修口随机身 (15.1,5.85→4.507) 同 Δ；offset (−0.05,0) 恒等不变
+ // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
+    ['return_parent', [6.5, 2.49, 6.26]], // 2026-12-16 下出风居中到门头正中：回风让位 6.15→6.26
     ['supply_master', [2.2654, 2.62, 5.495]], // 2026-11-27 为 5.44；2026-12-03 +0.055→5.495（南缘5.51−0.015）；2026-12-04 贴墙边吊北移→4.5375、送风对准床尾 x=2.2654；同日再裁定梁加宽到与走廊同深 1.4575m（南缘回 5.51），风口贴新南立面重置 4.5375→5.495（−0.015）；x=2.2654、y=2.62 不动
     ['supply_living', [10.10, 2.65, 5.52]], // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
     ['LD-deco-side-north', [12.0352, 2.65, 4.30]], // 2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535；2026-11-30 阶段 2 几何重标（B2）：带东界 13.37→13.4704、西端 9.70 不动，段长 3.67→3.7704m、中心 x=11.5852；y=2.65、z=4.30 不动
@@ -512,6 +511,6 @@ test('红：serves_unit 用在非 power 锚点 → schema 拒绝（与 terminal 
     id: 'indoor_probe', status: 'confirmed', system: 'refrigerant', ref: { source: 'ceiling', id: 'ac_living' }, serves_unit: 'ac_living',
   }), /serves_unit 仅限 system=power/);
   // terminal 侧的 serves_unit（access 宿主）不受影响——同名不同物的边界钉住。
-  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_study')!;
-  assert.equal(accessStudy.serves_unit, 'ac_study');
+  const accessStudy = diagram.terminals.find((terminal) => terminal.id === 'access_dining')!;
+  assert.equal(accessStudy.serves_unit, 'ac_dining');
 });

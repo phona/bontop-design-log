@@ -1,0 +1,189 @@
+# 本轮结构化记录（单件套）。INDEX.yaml 由 scripts/docs/generate-iteration-index.ts 从 index 段生成，勿手改 INDEX。
+schema: design-iteration-round/v1
+iteration_id: ceiling-r100-white-louver-20261216
+index:
+  order: 88
+  topic: ceiling
+  review_state: blocked
+  supersedes: none
+  note: 业主 2026-12-16 裁定吊顶观感三项——全屋平面圆角统一 R100 且窗帘盒端头圆角取消、客餐厅设备带风口改「白色百叶 + 槽底涂黑」、客厅东西边带可见净宽 25→40cm（筒灯灯心离墙 25cm）。同日追加：主卧/客房/书房/儿童房在侧出风之外各加一个下出风口，下出风只放内门门头上方那一块。业主答「感觉可以提交吧，我之后验收」，已提交分支、未合并。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: ceiling-r100-white-louver-20261216
+  subject: 吊顶圆角统一、风口白叶黑槽、客厅边带加宽
+  state: blocked
+  frozen: true
+  freeze_record:
+    alignment_id: chat-ceiling-r100-white-louver-20261216
+    authority: 2026-12-16 业主会话裁定（圆角 R100 并取消窗帘盒圆角；风口「用白色空调百叶，但是底是涂黑的，配合空调出风口洞」；预演 B「采纳」；「感觉可以提交吧，我之后验收」）
+    frozen_at: '2026-12-16'
+    normalized_decisions:
+      - 餐厅高顶四个内角全 R100：西北/西南 R150→R100；东北/东南在玄关平顶上补 R100。
+      - 客厅只保留实心吊顶交接处的 R100（设备带 NE、西边带北段 NW）；凡挂着南侧窗帘盒的圆角一律取消、改回 90°。
+      - 客餐厅设备带 14 个通长槽口（6 功能口 + 8 段 LD-deco）由全黑改「白色百叶、槽底涂黑」。
+      - 客厅东西边带可见净宽 25→40cm；南侧窗帘盒保持 25cm；6 盏筒灯灯心离墙 25cm。
+      - 「其他房间的出风口也这么改」：主卧/书房/客房/儿童房 8 个成品面板风口同样白叶黑槽；检修口不改。
+      - 「边吊上侧出风跟下出风」「其它卧室书房也要」：主卧/客房/书房/儿童房侧出风保留，假梁/边吊底面各加一个 0.6m 下出风口（白叶黑槽）。
+      - 「下出风只放到门头那一块」：四个下出风口只放内门门头上方，不放边吊中段与通顶柜顶上方。
+      - 「不是居中的，而且好小」「东南次卧边吊也太小」：四个下出风口改为对门居中、长 0.9m；东南客房北墙边吊加深 0.60→0.90m（z[4.207,5.107]），内机/回风/检修口不动、侧送风口贴新南立面 5.117。
+      - 「下出风要居中到整个的门头上」「主卧的空调带……百叶需要去贯穿整个边吊」：三间小房下出风沿边吊深度也居中（书房、儿童房回风口让位），主卧假梁南立面百叶 0.6→通长 3.8m。
+      - 「主卧的下出风应该也是像侧出风一样横贯过去，像酒店一样」「两个是搞对称」「参考酒店的最佳实践」：主卧底面下出风改通长 3.8m×0.15m，与立面百叶等长、两头对齐、互相平行（z=5.25）；门头单块方案作废。
+      - 「主卧的回风口是不是也做成长条形？」「其它次卧怎么下出风跟回风口跑去抢衣柜的位置了」：主卧回风改 1.2×0.15m 长条（内机正下方，不通长）；东南客房边吊再加深 0.90→1.14m（z[4.207,5.35]），回风移到衣柜前沿以南的服务条 (15.1,5.13)、独立检修口 access_study 删除改回检一体，下出风重新居中 z=4.7785。
+      - 「不是边吊过去，衣柜再衔接上吊顶吗？」：确认口径为边吊从衣柜顶上过去、衣柜顶 2.50 顶到边吊底收口——柜顶上方那块是封死的，风口只能装在衣柜前面露出的边吊底面；儿童房边吊据此加深 0.50→1.00m（z[3.0525,4.0525]），侧出风贴新北立面 3.0425（旧 3.9925 为重标前遗留值），下出风 (5.1955,3.23)、回风 (4.0,3.23) 都放在衣柜前方服务条，不再压柜顶。同日儿童房独立检修口 access_child 删除（与让位后的回风重叠、且大半压在通顶衣柜顶上方），改回检一体。
+    confirmed_by_user: true
+    confirmed_at: '2026-12-16'
+    evidence_refs:
+      - conversation: 用户原话
+  priority:
+    - 去掉北设备带的通长黑带感，统一全屋转角语言，让客厅边带读成面而不是一圈梁。
+  allowed_scope:
+    changes:
+      - config/model/envelope/ceiling.yaml 圆角与玄关平顶两条边、东西边带内缘。
+      - config/hvac.yaml 14 个槽口 finish；shared/types.ts、shared/project-render-facts-schema.ts、shared/render/HvacGeometryBuilder.ts 新增 white_louver_black_slot 饰面档。
+      - config/electrical.yaml 6 盏客厅筒灯 x；shared/hvac-terminal-lint.ts LD-deco 南行有意空白。
+      - config/hvac.yaml 新增 supply_master/study/parent/child_bottom 四个下出风口端子；access_child 删除（儿童房改回检一体）（示意 diagram 不加 route，沿客餐厅下出风口既有口径）；config/mep-hvac-coordination.yaml 新增 4 条 supply-air-*-bottom 支管。
+      - 连带数字同步：schedule/phase-1/control.yaml、config/facts.yaml、docs/mep-construction-guidance.md、mep-lint-governance 轮的治理台账、生成物与钉值测试。
+  forbidden:
+    changes:
+      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；access_* 检修口饰面不改（access_child 整体删除是 2026-12-16 另行裁定，不属饰面改动）。
+  open_questions:
+    - 空调厂家确认 supply_living 3.2404m 加长段（原 3.39m）是否可做；做不到则东边带回窄或风口贴边带更近，由业主另定。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  room_height: 客餐厅 2.820，吊顶完成面统一 2.50。
+  ceiling_zones:
+    ceiling_dining_west_band: { area: [7.5005, 1.4475, 8.0005, 4.30], treatments: "nw R100 阳角；se R100 凹弧（原 R150）" }
+    ceiling_dining_north_band: { area: [8.0005, 1.4475, 10.9855, 2.0475], treatments: "sw R100 凹弧（原 R150）" }
+    ceiling_entry_foyer: { area: [10.8655, 2.0475, 12.8855, 4.30], treatments: "nw R100 凹弧；sw R100 镜像凹弧（新补）；原 area [10.8655, 2.155, 12.8855, 4.267]" }
+    ceiling_living: { area: [7.4005, 4.30, 13.4704, 5.51], treatments: "ne R100（不变）" }
+    ceiling_living_west_band_north: { area: [7.263, 5.51, 7.8754, 8.215], treatments: "nw R100（不变）；内缘 7.7254→7.8754" }
+    ceiling_living_west_band_south: { area: [7.3129, 8.215, 7.8754, 9.43], treatments: "se 凹弧取消；内缘 7.7254→7.8754" }
+    ceiling_living_east_band: { area: [12.9704, 5.51, 13.4704, 9.43], treatments: "sw 镜像凹弧取消；内缘 13.12→12.9704" }
+    curtain_box_living: { area: [7.3129, 9.43, 13.4704, 9.68], treatments: "se R100 与 nw 镜像凹弧取消，整条矩形" }
+fact_table:
+  confirmed:
+    - 改前餐厅高顶只有西北、西南两角是 R150，东北/东南为直角（玄关平顶未声明圆角）；客厅 6 个 R100 中 4 个挂着窗帘盒。
+    - 玄关平顶北缘原 2.155 与餐厅北带南缘 2.0475 不共边、南缘原 4.267 与设备带北缘 4.30 不共边；不共边时补出的圆弧与相邻立面不相切。
+    - 每个房间默认自带顶板（type ceiling，room.height−0.005）；客餐厅高顶的淡蓝是白板被日光环境照蓝，不是「原顶未渲染」。
+    - 机器实算（改后）：石膏板净 42.156563568366025㎡、总净 60.54211256836602㎡、总展开 119.36399028679682㎡、平顶 12.81239078673205㎡；材料额度 106.64 元/㎡；强电线管 453.48125878681344m。
+    - 四间卧室书房下出风口改后机器实算：verify:mep 16 error（不变）/ 274 warning，三桶 16 / 97 / 177（客房回风移位后同总数）；既有冲突登记 53→57（四条下出风支管末端低于完成面各 1 处，与客餐厅两条下出风支管同类、不是真冲突）。
+    - 客房回风口原在 (15.7,4.507) 通顶衣柜顶上方（柜顶 2.50 贴吊顶面，2026-12-03「边吊贴北墙」裁定的副产物），2026-12-16 业主指出后移到衣柜前沿以南 (15.1,5.13)，边吊为此加深到 1.14m。
+    - 儿童房边吊原 0.50m 深、通顶衣柜顶占满，东段放不下下出风 + 回风：2026-12-16 按业主「边吊过去，衣柜衔接上吊顶」口径把边吊加深到 1.00m，在衣柜前方让出服务条，风口全部离开柜顶投影；边吊北缘 3.0525 压过床尾（床 z 到 3.08）约 3cm，床头一侧无影响。
+    - verify:mep 既有冲突登记 52→53：strong-power-kitchen-island 贴墙下引段（1.15–1.65m）落入玄关平顶北移后的投影，规则只看平面，不是真冲突。
+  inferred:
+    - 东西边带 40cm 后「边读成面、不再像一圈梁」是观感直觉，未量化。
+    - 白叶黑槽比全黑轻、比全白多一点层次，同为直觉。
+    - supply_living 3.39→3.2404m（再短约 4%）对 71T2 风量/静压影响很小为推断，未经厂家核算。
+    - 28T2 一侧出风 + 一下出风的风量分配、静压、0.60m 深边吊内是否放得下风管为推断，未经厂家核算。
+  user_decision:
+    - 「统一圆角为 R100，并取消窗帘盒圆角」；「所有涉及南侧窗帘盒端头/转角的圆角一律取消、改回 90° 直角」。
+    - 「应该是都看得到的」（餐厅高顶四个角）。
+    - 「用白色空调百叶，但是低是涂黑的，配合空调出风口洞」。
+    - 预演 B：「采纳。」
+    - 「其他房间的出风口也这么改。」
+    - 「边吊上侧出风跟下出风呢？」
+    - 「其它卧室书房也要」
+    - 「下出风只放到门头那一块」
+    - 「主卧还有儿童房跟书房的下出风口，太奇怪了……不是居中的，而且好小。另外……东南次卧，边吊也太小了吧」
+    - 「东南次卧或者书房、儿童房这些的，下出风要居中到整个的门头上」「主卧的空调带，它的整个百叶需要去贯穿整个边吊」
+    - 「这个百叶设计，你怎么搞得那么奇怪呢？先把平面示意图都画给我看一下」
+    - 「主卧的回风口是不是也做成长条形？其它次卧怎么下出风跟回风口跑去抢衣柜的位置了」
+    - 「不是边吊过去，衣柜再衔接上吊顶吗？」
+    - 「主卧的下出风应该也是向侧出风一样横贯过去，像酒店一样吧……或者说两个是搞对称一样的吧，我觉得这些设计得参考酒店的最佳实践」
+  site_pending:
+    - 空调厂家按 71T2 安装图确认 3.2404m 加长段。
+    - 空调厂家确认四间卧室书房双出风可行性、风管在 0.60m 深边吊内的净空，以及儿童房下出风口离边吊北缘仅 0.008m 的余量。
+    - 交房复尺核对客厅东西墙脸与边带可见宽度、筒灯开孔与龙骨净距。
+objects:
+  - id: ceiling_dining_west_band / ceiling_dining_north_band
+    change: R150→R100。
+  - id: ceiling_entry_foyer
+    change: 北缘 2.155→2.0475、南缘 4.267→4.30（与相邻吊顶共边）；补 nw R100 凹弧、sw R100 镜像凹弧。净 4.26621→4.55434㎡（补角前）。
+  - id: ceiling_living_west_band_south / ceiling_living_east_band / curtain_box_living
+    change: 窗帘盒相关 4 处圆角删除改正交。
+  - id: ceiling_living_west_band_north / ceiling_living_west_band_south / ceiling_living_east_band
+    change: 内缘 7.7254→7.8754、13.12→12.9704，可见净宽 25→40cm。
+  - id: supply_living
+    change: finish→white_louver_black_slot；东端 13.09→12.9404、长 3.39→3.2404m、中心 11.395→11.3202；LD-deco 南行有意空白 x1 13.09→12.9404。
+  - id: supply_master / return_master / supply_study / return_study / supply_parent / return_parent / supply_child / return_child
+    change: "成品面板风口补 finish: white_louver_black_slot（叶片与外框白、背板黑）；坐标、尺寸、mount_face 不变。"
+  - id: supply_master_bottom
+    change: "新增；假梁底面通长 (2.2654, 2.50, 5.25)、3.8×0.15m，与南立面百叶等长两头对齐；门头单块 (3.70,4.6925)×0.9 等三版作废。"
+  - id: supply_study_bottom
+    change: "新增（客房）；边吊底面 (13.95, 2.50, 4.7785)、0.9×0.25m（边吊深度正中），对客房门 d_bese 门头居中；(15.1,4.72)（通顶衣柜顶上方）与 (13.85,4.72)×0.6m 两版作废。"
+  - id: ceiling_study_ac
+    change: "南缘 4.807→5.107→5.35（深 0.60→0.90→1.14m）；石膏板净 39.4041→40.1030㎡、总净 57.7897→58.4886㎡、总展开 115.7885→116.7183㎡，材料额度 114.09→112.10 元/㎡；衣柜、床、内机不动，supply_study z 4.817→5.117。"
+  - id: supply_parent_bottom
+    change: "新增（书房）；边吊底面 (6.6104, 2.50, 5.96)、0.9×0.25m（边吊深度正中；return_parent 让位 6.15→6.26），对书房门 d_study 门头居中；(6.5,6.30)、(6.5,5.68)×0.6m 两版作废。"
+  - id: supply_child_bottom
+    change: "删除；2026-12-16 回风移到衣柜前服务条后改回检一体。"
+  - id: access_child
+    change: "删除；2026-12-16 画平面图时发现与让位后的 return_child 重叠、且大半压在通顶衣柜顶上方，儿童房改回检一体（铰接回风格栅兼检修口）。"
+  - id: supply_child_bottom
+    change: "新增（儿童房）；边吊底面 (5.1955, 2.50, 3.8025)、0.9×0.25m，对儿童房门 d_bnw 门头居中、边吊深度正中（return_child 让位 x 4.9→4.47；通顶衣柜 x 2.93–4.43 顶贴边吊底，回风西端约 0.26m 在柜顶投影上方，与既有 access_child 同类）；(3.7,3.65)（衣柜顶上方）与 (5.30,3.62)×0.6m 两版作废。"
+  - id: supply-air-master-bottom / supply-air-study-bottom / supply-air-parent-bottom / supply-air-child-bottom
+    change: "新增 4 条送风支管（0.20×0.16，高 0.18，机端 2.68 竖降经 2.62 接 2.50）；路线 179→183。"
+  - id: supply_master
+    change: "南立面送风口 0.6m→通长 3.8m（x 0.3654–4.1654，render_style linear_slot）；有效出风段待厂家按风量定，其余为封闭装饰段。"
+  - id: return_parent / return_child
+    change: "为下出风让位：书房回风 z 6.15→6.26；儿童房回风 x 4.9→4.47（内机东偏 0.07m）。"
+  - id: 其余 13 个设备带槽口（return_living / supply_dining / supply_*_bottom / return_dining / LD-deco-*）
+    change: finish matte_black→white_louver_black_slot。
+  - id: light_living_west_down_1..3 / light_living_east_down_1..3
+    change: 灯心离墙 25cm（西 x 7.60045→7.7254、东 13.245→13.1204）。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: blocked_external
+  render_status: pass
+  aesthetic_status: pending_owner_acceptance
+  functional_status: pass
+  verification:
+    - { command: npm run ci:typecheck, result: "0 条，对照通过" }
+    - { command: npm run ci:test-server, result: "0 条，对照通过" }
+    - { command: npm run ci:test-app, result: "0 条，对照通过" }
+    - { command: npm run ci:verify-all, result: "合并 master 后 0 条失败、基线清空（master 已清掉 verify-mep 16 条历史 error），对照通过" }
+    - { command: npm run gate:visual, result: "脚本自身抛 fetch 解析断言、无结论；改查运行中服务 /api/config-status 13 项 ok" }
+  evidence:
+    views: [living_n, living_e, living_w, living_s, entry_sw, dining_se, dining_ne_close, dining_se_close, east_band_night]
+    paths:
+      # 过程图与终稿图都在 tmp/capture，不入库；以下为取证记录。
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-E-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-W-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-N-u80.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/from-entry-SW-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/lamp/east-band-up-night-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom/master-door-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom/guest-door-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom/study-door-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom/child-door-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom2/master-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom2/guest-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom2/study-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom2/child-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom3/master-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom3/guest-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom3/study-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom3/child-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom4/master-close-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/plan/louver-plan.png
+  deleted:
+    - 客厅窗帘盒相关的 4 处圆角声明（西边带南段 se 凹弧、东边带 sw 凹弧与 concave_fillets_open、窗帘盒 se 阳角与 nw 凹弧及 concave_fillets_open）。
+    - 设备带 14 个槽口的 finish: matte_black；其他房间 8 个风口的默认浅灰饰面（缺省 finish）。
+  overturned:
+    - 2026-10-07-R04「餐厅一圈圆、统一 R150」退场为 R100（全屋统一）。
+    - 2026-12-07「玄关平顶北缘 2.155 不动、餐厅北带南立面与玄关平顶西立面在同一直角收头」退场：北缘改 2.0475 与北带共边、该角改 R100。
+    - 2026-10-07-R03「回风改 matte_black 与三层同语言」的全黑口径退场，改白叶黑槽。
+    - 其他房间成品风口「默认浅灰塑料百叶」退场，统一白叶黑槽（2026-12-16 业主裁定）。
+    - 主卧/客房/书房/儿童房「单侧出风」退场为侧出风 + 门头下出风（2026-12-16 业主裁定）。
+    - 2026-12-04「客厅浅口字」与 2026-12-06「东西边带可见净宽 250mm、筒灯居中（离墙 125mm）」退场为 400mm、灯心离墙 250mm；supply_living 东端 13.09 再收到 12.9404。
+  silent_failure_conditions:
+    - 主灯 light_living_dome 是绝对点位：东西内缘改为 7.8754/12.9704 后中点 10.4229，现行 10.4227 差 0.2mm，未动；再改内缘须手动重算。属主：设计（AI 会话）；触发：下次移动任何一边内缘。
+    - finish 新档 white_louver_black_slot 只在 HvacGeometryBuilder 里分「叶片/封头白、槽底黑」；若日后有人按 finish 名再分支（DXF 标注、采购口径），须同步该枚举的三处定义（shared/types.ts、project-render-facts-schema.ts、HvacGeometryBuilder.ts）。属主：设计；触发：新增 finish 消费方时。
+    - 下出风口在示意 diagram 里没有 route，宿主房间解析退化为「任意吊顶带」粗检查：风口漂进别家边吊不会报错；且「风口上方是通顶柜」没有门禁，本轮靠浏览器量柜体范围人工核对（儿童房、客房首版位就吹在柜顶上）。属主：设计（AI 会话）；触发：再移动下出风口或衣柜时。
+    - LD-deco 铺满 lint 的有意空白靠 LD_DECO_INTENTIONAL_BLANKS 手工登记：边带内缘再动而空白未同步，会以 ld_deco_row_gap 报错（不会静默）。属主：设计；触发：改 supply_living 长度或东边带内缘时。
+    - 客餐厅高顶在 3D 里呈淡蓝是日光环境染色，不是缺顶板；夜景下为白色。属主：设计；触发：任何人据截图判断「原顶没渲染」时先查 ceiling:<room> 默认顶板是否在。
+implementation:
+  status: committed_to_branch_pending_owner_acceptance
+  commit_or_push: committed_to_feature_branch_no_pr

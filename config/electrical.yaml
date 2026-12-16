@@ -1369,7 +1369,7 @@
   room: living_dining
   type: downlight
   absolute: true
-  x: 7.60045
+  x: 7.7254
   z: 6.47
   height: 2.5
   temp: 3000
@@ -1381,12 +1381,12 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_living_west_down_2
   room: living_dining
   type: downlight
   absolute: true
-  x: 7.60045
+  x: 7.7254
   z: 7.47
   height: 2.5
   temp: 3000
@@ -1398,12 +1398,12 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_living_east_down_1
   room: living_dining
   type: downlight
   absolute: true
-  x: 13.245
+  x: 13.1204
   z: 6.47
   height: 2.5
   temp: 3000
@@ -1420,7 +1420,7 @@
   room: living_dining
   type: downlight
   absolute: true
-  x: 13.245
+  x: 13.1204
   z: 7.47
   height: 2.5
   temp: 3000
@@ -1437,7 +1437,7 @@
   room: living_dining
   type: downlight
   absolute: true
-  x: 7.60045
+  x: 7.7254
   z: 8.47
   height: 2.5
   temp: 3000
@@ -1449,12 +1449,12 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_living_east_down_3
   room: living_dining
   type: downlight
   absolute: true
-  x: 13.245
+  x: 13.1204
   z: 8.47
   height: 2.5
   temp: 3000
@@ -1538,7 +1538,7 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_dining_west_down_2
   room: living_dining
   type: downlight
@@ -1555,7 +1555,7 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_dining_west_down_3
   room: living_dining
   type: downlight
@@ -1572,7 +1572,7 @@
     owner: ["业主", "电工", "商家"]
     trigger: "水电交底前现场复核开孔、龙骨/风管与灯具安装净距"
     reverses_if: "开孔或净距不足时改明装、薄灯体或移位"
-    rationale: "灯位已定，开孔与吊顶空腔条件未实测"
+    rationale: "灯位已定，开孔与吊顶空腔条件未实测；2026-12-16 业主裁定东西边带加宽到 40cm，灯心改离墙 25cm（西 7.60045→7.7254、东 13.245→13.1204）"
 - id: light_mbath_door_corridor
   room: master_bedroom
   type: downlight

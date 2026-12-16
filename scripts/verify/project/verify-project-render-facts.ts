@@ -62,16 +62,16 @@ const emptyDiagnostics: string[] = [];
 const emptyEntities = buildHvacEntityDescriptors(plan.id, plan.diagram, emptySources, emptyDiagnostics);
 const expectedIds = expectedHvacExportIds(plan.id, plan.diagram);
 
-if (fullEntities.length !== 48) {
-  throw new Error(`hvac entity contract: full sources must yield 48 entities (2026-12-09 condensate merge anchor retired; 2026-12-16 A方案新增2个LD-deco装饰段 46→48), got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
+if (fullEntities.length !== 50) {
+  throw new Error(`hvac entity contract: full sources must yield 50 entities（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；master 48）（2026-12-09 condensate merge anchor retired; 2026-12-16 A方案新增2个LD-deco装饰段 46→48), got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
 }
 if (fullDiagnostics.length > 0) {
   throw new Error(`hvac entity contract: full sources must resolve every anchor（placementDiagnostics 为空），实际 ${fullDiagnostics.length} 条：${fullDiagnostics.join('; ')}`);
 }
-if (noWallEntities.length !== 47) {
-  throw new Error(`hvac entity contract: sources without pointWalls must yield 47 entities (2026-12-09 condensate merge anchor retired; sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
+if (noWallEntities.length !== 49) {
+  throw new Error(`hvac entity contract: sources without pointWalls must yield 49 entities（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；master 47）（2026-12-09 condensate merge anchor retired; sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
 }
-if (emptyEntities.length !== 35) {
+if (emptyEntities.length !== 37) {
   throw new Error(`hvac entity contract: empty sources must yield 35 entities (2026-12-09 condensate merge anchor retired; 13 个 ref anchor 落空)，got ${emptyEntities.length}`);
 }
 // 期望集与「按 diagram 声明独立推导的 id 集合」一致（铁律④：不许拿 expectedHvacExportIds 与

@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 99
+  dir_count: 100
   stray_file_count: 1
   external_refs_total: 144
   field_provenance:
@@ -618,6 +618,12 @@ entries:
     supersedes: none
     external_refs: 3
     note: 2026-12-14/15 业主裁定落盘（热水器迁生活阳台西墙、阳台洗烘并排删吊柜、室内点位与开关、灯光柜体与软装、文档与档案；口袋门南挡板 2026-12-15 裁定进施工图与造价，另见后续提交）。前五批已落 12c70d8e / 9f9c39d4 / 99150706 / 50af692f / f3e0e403，文档与档案（本条提交）。仅落盘、现场未核：热水器安全间距与燃气延长/排烟、配电箱规格、总开漏保、面板实物比色、镜前灯线长、RO 隔仓落位、空调外机出墙点。2026-12-15 吊顶检查后追加裁定 8 条（ruling_48..55：热水器北端确认、主卫排风扇、双轨、弧形收口板、餐厅检修口等厂家、客房检修口门口上方、儿童房检修口门口上方、客厅东筒灯等距），按 A/B/C 三个落盘副本分头落盘后合并；三处检修口（餐厅/客房/儿童房）只登记方向、坐标待厂家图。2026-12-15 当日再追加 ruling_56（删除客厅东柜顶第 4 盏筒灯 light_living_east_down_4，东列回到三盏；推翻 ruling_55 等距方案，ruling_55 未落盘作废）。同日儿童房批追加 ruling_57..61（儿童房加 25cm 窗帘盒、补电动窗帘预留电位、家具再让 5cm、椅—床净距回 0.275 床南移、床头插座沿墙南挪），另见 schedule/phase-1/control.yaml 的 DEC-LOG-20261215-CHILD-CURTAIN-BOX-POINT。
+  - dir: ceiling-r100-white-louver-20261216
+    topic: ceiling
+    review_state: blocked
+    supersedes: none
+    external_refs: 0
+    note: 业主 2026-12-16 裁定吊顶观感三项——全屋平面圆角统一 R100 且窗帘盒端头圆角取消、客餐厅设备带风口改「白色百叶 + 槽底涂黑」、客厅东西边带可见净宽 25→40cm（筒灯灯心离墙 25cm）。同日追加：主卧/客房/书房/儿童房在侧出风之外各加一个下出风口，下出风只放内门门头上方那一块。业主答「感觉可以提交吧，我之后验收」，已提交分支、未合并。
   - dir: kitchen-hood-band-oven-20261216
     topic: kitchen
     review_state: implementation
