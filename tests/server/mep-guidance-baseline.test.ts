@@ -59,7 +59,7 @@ function runJson(script: string, expectedStatus: number): unknown {
   return JSON.parse(run.stdout!) as unknown;
 }
 
-const mep = runJson('scripts/verify/mep/verify-mep-lint.ts', 1) as MepLintJson; // DEC-2026-10-18-R21：must_fix 139 在册 → exit=1 是契约，不是脚手架坏了
+const mep = runJson('scripts/verify/mep/verify-mep-lint.ts', 0) as MepLintJson; // 2026-12-16 走线修复 must_fix 清零 → exit=0；再有 must_fix 时本钉与 errors 钉同批改回
 const electrical = runJson('scripts/verify/electrical/verify-electrical-lint.ts', 0) as ElectricalLintJson;
 const registry = parseYaml(readFileSync('config/facts.yaml', 'utf8')) as {
   contracts: Array<{ id: string; registered_conflicts?: number; prose?: Array<{ extract: string; expect_matches?: number }> }>;
@@ -183,8 +183,8 @@ test('§6 验收基线：MEP 三桶/电气规则组的条数与代码明细必�
   // strong-light-bedrooms-master-bed-north 起点 route_overlap 1 条（21→20 侧），远端走地第二批清掉
   // washer/refrigerant-trunk 共段 route_overlap 1 条（20→19 侧）；两侧独立减量同在合并树，实算 19→18。
   // 这是几何变了之后的实算钉，不是放宽上限。
-  assert.equal(mep.counts.errors, 16, `verify:mep must_fix errors 应为 16（2026-12-14 客卫花洒端点移动清 2 条 route_overlap），实际 ${mep.counts.errors}`);
-  assert.deepEqual(mepErrorPerCode, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });
+  assert.equal(mep.counts.errors, 0, `verify:mep must_fix errors 应为 0（2026-12-16 走线修复清零末 16 条），实际 ${mep.counts.errors}`);
+  assert.deepEqual(mepErrorPerCode, {});
   assert.equal(mep.categories.must_fix_before_briefing?.count, mep.counts.errors, 'errors 必须恰为 must_fix 桶计数（硬门禁口径）');
   assert.equal(electrical.counts.errors, 0, `verify:electrical 应 0 error，实际 ${electrical.counts.errors}`);
 
@@ -384,7 +384,8 @@ test('verify:mep / verify:electrical 的 error 侧必须为空，且 error code 
   // R19 裁决通道的 13 条以 warning_class_unadjudicated 为 code 挂 must_fix 桶，
   // 桶代码明细里保留的是原 warning 类 code，故这两套 code 都算合法。
   const mustFixBucketCodes = new Set((mep.categories.must_fix_before_briefing?.codes ?? []).map((c) => c.code));
-  assert.ok(mep.counts.errors > 0, 'must_fix 硬门禁清零前 error 侧不得为空（清零后本断言随 138 一起改）');
+  // 2026-12-16 走线修复清零 must_fix 硬门禁（16→0），本断言按原注「清零后一起改」翻转为 error 侧必须为空。
+  assert.equal(mep.counts.errors, 0, 'must_fix 硬门禁已清零，error 侧必须为空');
   for (const error of mep.errors) {
     assert.equal(error.category, 'must_fix_before_briefing', `error ${error.code} 必须属 must_fix_before_briefing 桶，实际 ${error.category}`);
     assert.ok(

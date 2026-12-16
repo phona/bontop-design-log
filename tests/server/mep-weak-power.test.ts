@@ -336,11 +336,13 @@ const WEAK_IDS = [...CEILING_WEAK_IDS, ...FLOOR_WEAK_IDS] as const;
  */
 const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
   'weak-ap': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.6, 4.75],
+    // 2026-12-16 走线修复：末段北行前升至 2.70 越冷媒走廊轴（z=4.6/y=2.60）、到 AP 位下引回 2.60，消 2 条 route_overlap error
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.38], [8.6, 2.6, 4.38], [8.6, 2.7, 4.38], [8.6, 2.7, 4.75], [8.6, 2.6, 4.75],
   ],
 
   'weak-ap-master': [
-    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.15, 2.65, 4.48], [4.15, 2.65, 5.08], [4.15, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
+    // 2026-12-16 走线修复：南行腿 x=4.15→4.05，梁内西行段止于 strong-light-master 竖升段 (4.10,5.08) 以西，消 route_overlap
+    [10.9255, 2.6, 2.01], [10.9255, 2.6, 2.45], [11.6054, 2.6, 2.45], [11.6054, 2.6, 4.55], [10.5, 2.6, 4.55], [10.5, 2.65, 4.55], [7.2, 2.65, 4.55], [4.6, 2.65, 4.55], [4.6, 2.65, 4.48], [4.05, 2.65, 4.48], [4.05, 2.65, 5.08], [4.05, 2.64, 5.08], [2.8, 2.64, 5.08], [2.8, 2.8, 5.08], [2.8, 2.8, 6.0], [2.8, 2.8, 6.0],
   ],
 
   'weak-floor-gateway': [
@@ -386,7 +388,7 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
 };
 /** [平面长度, 三维长度]，与点列同批实算（1e-9 容差）。 */
 const EXPECTED_LENGTHS: Record<string, [number, number]> = {
-  'weak-ap': [6.4253, 6.4253],
+  'weak-ap': [6.4253, 6.6253], // 2026-12-16 末段升/降各 0.10m，三维长度 +0.20
   'weak-ap-master': [13.6153, 13.8353],
   'weak-floor-gateway': [0.445, 1.405],
   'weak-floor-living': [2.8445, 3.2145],
@@ -527,7 +529,7 @@ test('C3 消费者对账：lint 仅含已知码且弱电逐路由计数同钉值
     assert.ok(KNOWN_WARNING_CODES.has(issue.code), `lint warning 须为已知码，实际 ${issue.code}（${issue.routeId ?? '无路由'}）`);
   }
   assert.ok(![...lint.errors, ...lint.warnings].some((issue) => issue.code === 'endpoint_unresolved'), 'lint 不得含 endpoint_unresolved');
-  // 弱电路由逐路由计数（变更探测器）：6 条走地路线 0 error / 0 warning；weak-ap 的 2 处 route_overlap 为基线既有。
+  // 弱电路由逐路由计数（变更探测器）：2026-12-16 走线修复后 8 条弱电路由 0 error；weak-ap 的 2 处 route_overlap error 已消，warnings 侧同钉值。
   const perRoute = (issues: Array<{ code: string; routeId?: string }>): Record<string, Record<string, number>> => {
     const out: Record<string, Record<string, number>> = {};
     for (const issue of issues) {
@@ -537,7 +539,7 @@ test('C3 消费者对账：lint 仅含已知码且弱电逐路由计数同钉值
     }
     return out;
   };
-  assert.deepEqual(perRoute(lint.errors), { 'weak-ap': { route_overlap: 2 } }, 'errors 逐路由计数须同钉值');
+  assert.deepEqual(perRoute(lint.errors), {}, 'errors 逐路由计数须同钉值');
   assert.deepEqual(perRoute(lint.warnings), { 'weak-ap': { route_overlap: 2 } }, 'warnings 逐路由计数须同钉值');
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };
   const dxf = buildProjectDxf({ house: dxfHouse, mep: { coordination: project, sources: realSources }, labels: 'ascii' });
