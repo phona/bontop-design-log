@@ -175,7 +175,7 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 15 个 band te
   assert.ok(Math.abs(supplyY - returnY - 0.010) < 1e-9, `下出风 y 应 = 回风 y + 0.010，实际 ${supplyY} vs ${returnY}`);
 });
 
-test('E8 serves_unit：写错宿主 id 现在必抛，真实配置 3 个检修口全部解析', () => {
+test('E8 serves_unit：写错宿主 id 现在必抛，真实配置 2 个检修口全部解析（2026-12-16 儿童房改回检一体，access_child 删除）', () => {
   const broken = {
     ...hvacFacts,
     plans: [{ ...plan, diagram: { ...diagram, terminals: diagram.terminals.map((terminal) => terminal.id === 'access_dining' ? { ...terminal, serves_unit: 'ac_typo' } : terminal) } }],
@@ -183,7 +183,7 @@ test('E8 serves_unit：写错宿主 id 现在必抛，真实配置 3 个检修�
   assert.throws(() => validateProjectHvacFacts(broken, { electrical, ceiling }), /serves unknown ceiling unit: ac_typo/);
   validateProjectHvacFacts(hvacFacts, { electrical, ceiling });
   const access = diagram.terminals.filter((terminal) => terminal.system === 'access');
-  assert.equal(access.length, 3);
+  assert.equal(access.length, 2);
   for (const terminal of access) assert.ok(ceiling.some((zone) => zone.id === terminal.serves_unit), `${terminal.id} 的 serves_unit 必须存在`);
 });
 
@@ -315,7 +315,7 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
   // anchor 21（position 8 / ref 13）。空源下 25 非候选 terminal + 8 带 position
   // anchor = 37（2026-12-16 四间卧室书房下出风口 +4 terminal），13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 37, '空源下 29 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  assert.equal(result.index.hvac.all.size, 36, '空源下 28 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -333,7 +333,7 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
   // 2026-12-09 实算：anchor 21 + 非候选 terminal 25 = 46。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 50, `声明态期望集应为 50 个 id，实际 ${ids.length}`);
+  assert.equal(ids.length, 49, `声明态期望集应为 49 个 id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');
