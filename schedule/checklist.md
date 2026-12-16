@@ -32,7 +32,7 @@
 
 | 数据源 | 当前 SHA-256 |
 |---|---|
-| [config/acceptance.yaml](../config/acceptance.yaml) | `3fd00e266a9e86e0a35bb3dfc415b7bce489bd6d1ec20516ef6c37608471464b` |
+| [config/acceptance.yaml](../config/acceptance.yaml) | `ebcc55d55cd38fe1b4812ee8aa460a81f9288dd1a32dac856b5372c4669fe62f` |
 | [config/decision-gates.yaml](../config/decision-gates.yaml) | `4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb` |
 | [config/electrical-topology.yaml](../config/electrical-topology.yaml) | `f8d4f2624cb3b76e9c36cc88e5192fec10fa9adce6327f67215ab24c46945dbc` |
 | [config/electrical.yaml](../config/electrical.yaml) | `385cac3c05586a83f2ff53378fca5f4d03dbc5f4e62fa7e1845cc1c99c2ef01b` |

@@ -124,7 +124,7 @@ circuits:
     capacity: "≈2.2kW"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "洗碗机单独回路；容量/线径/断路器待确认（2kW 以上设备单独成路，GB 55038 7.4.4）；2026-11-02 一二期对调（#152）：洗碗机进一期，本回路为一期回路。2026-12-05 直插收口：sock_kitchen_dishwasher 为相邻柜西侧板固定插座，原装插头穿 Φ50–60mm 侧孔直插，不经排插/延长线/转接；柜商须留可拆检修口。2026-12-16 烤箱搬到北墙第 4 站后改挂新烤箱柜 kitchen.cabinet_run_north_oven 西侧板，沿脸与嵌深不变，解算 (9.3005,-0.885) 不变。"
+    note: "洗碗机单独回路；容量/线径/断路器待确认（2kW 以上设备单独成路，GB 55038 7.4.4）；2026-11-02 一二期对调（#152）：洗碗机进一期，本回路为一期回路。2026-12-05 直插收口：sock_kitchen_dishwasher 为相邻柜西侧板固定插座，原装插头穿 Φ50–60mm 侧孔直插，不经排插/延长线/转接；柜商须留可拆检修口。2026-12-16 烤箱搬到北墙第 4 站后改挂新烤箱柜 kitchen.cabinet_run_north_oven 西侧板；同日幕墙橱柜柜排后退南移 0.10m，解算 (9.3005,-0.785)，双阶段明装防溅盒做法见 electrical.yaml 本点 note。"
   - id: dedicated_kitchen_oven
     panel_id: panel_strong
     purpose: dedicated_load
@@ -134,7 +134,7 @@ circuits:
     capacity: "≈3.2kW"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "2026-12-04 厨房改造新增微蒸烤专用回路：16A 单相三孔、≈3.2kW，按 GB 55038-2025 7.4.4 单独成路；设备二期到货后按最终 SKU 复核功率、插头与柜体散热。2026-12-14 业主裁定：断路器 16A→20A（≈3.2kW / 14.55A，对 C16 余量偏紧），插座 16A 与 2.5mm² 维持不变（4mm² 方案不做）。2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：sock_kitchen_oven 改挂烤箱柜东侧相邻东北柜 kitchen.cabinet_run_north_east 西侧板（mount face west、along=0.28、face_offset=-0.02、h=0.50，解算 (9.9005,-0.885)），走线 strong-floor-oven-kitchen-oven；原「w_ent_west 西脸 along=2.825、h=1.25、strong-ded-oven」口径随东墙烤箱柜改普通柜作废。"
+    note: "2026-12-04 厨房改造新增微蒸烤专用回路：16A 单相三孔、≈3.2kW，按 GB 55038-2025 7.4.4 单独成路；设备二期到货后按最终 SKU 复核功率、插头与柜体散热。2026-12-14 业主裁定：断路器 16A→20A（≈3.2kW / 14.55A，对 C16 余量偏紧），插座 16A 与 2.5mm² 维持不变（4mm² 方案不做）。2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：sock_kitchen_oven 改挂烤箱柜东侧相邻东北柜 kitchen.cabinet_run_north_east 西侧板（mount face west、along=0.28、face_offset=-0.02、h=0.50；幕墙橱柜柜排后退后解算 (9.9005,-0.785)，双阶段明装防溅盒），走线 strong-floor-oven-kitchen-oven；原「w_ent_west 西脸 along=2.825、h=1.25、strong-ded-oven」口径随东墙烤箱柜改普通柜作废。"
   # DEC-2026-10-03-R1：原 dedicated_balcony_washer_dryer 一回路拆为两条（洗衣机 2.0kW 属 2kW 以上设备，GB 55038 7.4.4）。
   - id: dedicated_balcony_washer
     panel_id: panel_strong
@@ -377,7 +377,7 @@ pending_parameters:
   - "[施工中后置｜owner：空调商+浴霸供应商｜窗口：线控器品牌定标后] 空调线控器点位（ac_panel_*，DEC-2026-09-08-R1）为信号面板，随各内机信号线穿管预留底盒，不进强电回路（Phase 1 口径）；品牌定标后按厂商线控规格终核"
   - "[交底前必须闭合｜owner：柜商+运营商+业主｜窗口：水电交底单签认前] 弱电网点 net_gateway 归弱电箱系统，不在强电回路覆盖范围；2026-12-16 业主裁定客厅 Wi-Fi 放导台台面路由/AP 合一，吊顶 AP 预埋点 net_ap_corridor 与 weak-ap 路线删除；2026-12-14 业主追加裁定 NET：路由器留岛台东柜（sock_gateway / net_gateway），光猫+交换机放回原弱电箱（panel_weak_entry_left / sock_weakbox，weak-floor-gateway 为 LAN 上行），撤销「光猫+交换机全进导台柜、弱电箱只当穿线盒」；剩余待定项为弱电箱内光猫/交换机布置与检修（箱体量房开箱确认）＋光纤入户方式（走地/走顶），归柜商深化与运营商确认"
   - "[交底前必须闭合｜owner：业主+电工｜窗口：防水与贴砖前] 卫生间局部等电位联结（LEB）：plumbing schema 已有 `leb` 枚举（shared/types.ts / shared/project-render-facts-schema.ts），但尚无 LEB 点位（位置未知前不造点位），本轮只进验收与量房清单；承载对象 config/open-items.yaml OI-107（owner 业主+电工，trigger 水电交底前）；交底写「贴砖前完成并拍照」；GB 55038 7.4.7 要求装有固定浴盆或淋浴器的卫生间设等电位联结作为附加防护"
-  - "[交底前必须闭合｜owner：业主+电工｜窗口：水电交底单签认前] 位置待冻结的点位（依赖 SKU/燃气公司方案）：sock_mbath_toilet、sock_gbath_toilet、sock_balcony_washer、sock_balcony_dryer、sock_dining_ac、sock_gbath_batheheater（DEC-2026-10-05-R3，随扣板排布终核）、sock_waterbar（随水吧定案）；厨房 sock_kitchen_counter_east / sock_kitchen_purifier / sock_kitchen_appliance_cabinet / sock_kitchen_oven 已落设计位/候选位，仍需柜商与 SKU 复核可及面；sock_kitchen_purifier 2026-12-14 裁定挪到机身所在段，候选墙位待东北柜隔仓深化图确认；sock_kitchen_appliance_cabinet 按 2026-12-14 业主裁定 PUB-07 补到 3 位、待电饭煲 SKU 与矮柜深化图确认"
+  - "[交底前必须闭合｜owner：业主+电工｜窗口：水电交底单签认前] 位置待冻结的点位（依赖 SKU/燃气公司方案）：sock_mbath_toilet、sock_gbath_toilet、sock_balcony_washer、sock_balcony_dryer、sock_dining_ac、sock_gbath_batheheater（DEC-2026-10-05-R3，随扣板排布终核）、sock_waterbar（随水吧定案）；厨房 sock_kitchen_counter_east / sock_kitchen_purifier / sock_kitchen_appliance_cabinet / sock_kitchen_oven 已落设计位/候选位，仍需柜商与 SKU 复核可及面；sock_kitchen_purifier 2026-12-14 裁定挪到机身所在段，2026-12-16 幕墙橱柜方案改挂东北柜固定立板明装防溅盒（不再挂北墙），隔仓深化图确认立板位置；sock_kitchen_appliance_cabinet 按 2026-12-14 业主裁定 PUB-07 补到 3 位、待电饭煲 SKU 与矮柜深化图确认"
   - "[施工中后置｜owner：柜商+业主｜窗口：电饭煲 SKU 与西墙矮柜冻结后] 2026-12-04 西墙电器柜专用电位 sock_kitchen_appliance_cabinet：已改 w_vrv_east 东脸墙插（along=0.345、face_offset=0.04、h=1.25、2026-12-14 业主裁定 PUB-07 改 count=3）并加入 ordinary_power_kitchen；strong-power-kitchen-appliance-cabinet 补 to_height=1.25，terminal drop 落到墙脸。电饭煲 SKU 与西墙矮柜深化图冻结后复核负荷与插拔方向。"
   - "[交底前必须闭合｜owner：业主+智能设备供应商｜窗口：水电交底单签认前] 2026-12-14 业主裁定 CTRL-09：全屋 4 组多控保留物理多控，同时每个开关盒预留可换智能开关条件。仓内已证实的条件为各开关底盒已预埋 L/N/灯控 3×1.5mm² 零火线（DEC-2026-10-06-R2）；具体智能开关是否支持「开关转无线」、多控组合与最小负载须按米家生态开关官方说明书实查后确认，不凭印象写成已证实。若实查要求额外控制线/零线，再改交底与预留。"
   - "[交底前必须闭合｜owner：电工+物业｜窗口：配电箱开箱量位时] 强弱电箱之间的实际分隔与进线关系待现场确认"

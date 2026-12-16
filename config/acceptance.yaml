@@ -526,6 +526,30 @@ phases:
         standard: "开关顺畅无异响，门缝均匀 ≤ 2mm，五金阻尼正常"
         severity: major
 
+      - id: check_carp_curtain_cabinet
+        # 对象集（issue #191）= 引用本条的工作包 targets 并集；from_packages 记录派生来源，
+        # config/facts.yaml 的 c.acceptance_objects 契约断言它与工作包的 acceptance_refs 一致。
+        objects:
+          from_packages: [PKG-040, PKG-110]
+        item: "玻璃幕墙内侧橱柜构造（厨房北墙整排：后退空腔/前拆背板/双阶段水电/密封防虫）"
+        when: [before_covering, at_delivery]
+        method: |
+          1. 水电阶段：逐点核 sock_kitchen_disposer / sock_kitchen_dishwasher / sock_kitchen_oven / sock_kitchen_purifier 的硬 PVC 管止步防水台角部、管口微抬、预留线头 60–80cm 包好贴标签，未立硬管、未装底盒；封槽前拍照。sock_gbath_robot 为西墙实体墙墙插不在此列。
+          2. 橱柜阶段：卷尺量柜背到北墙完成面空腔 5–8cm（模型 6cm），柜体未砌墙、未在幕墙/铝框打孔挂载；前拆纯白防潮背板（铝蜂窝/PVC）手拧螺丝+L 角码，现场徒手拆装一遍能向柜内抽出。
+          3. 收尾阶段：阻燃波纹软管接至柜内固定立板/侧板，明装 86 防溅盒木螺丝固定、不在活动背板上；四盒高度与点位登记一致（侧板盒 h=0.50、RO 盒 h=0.55，保留理由见 electrical.yaml），原装插头直插可插拔，禁排插/延长线。
+          4. 密封防虫：穿柜孔密封泥/护圈封严，阴角与柜脚已点蟑螂胶饵，卡扣踢脚软胶条紧贴地面且可拆；台面后沿 3–5mm 伸缩缝中性防霉耐候胶柔性收口、不顶玻璃，后挡水条齐全。
+        standard: "空腔 5–8cm 且可巡检；背板可前拆；双阶段线头/软管/明装盒做法与 docs/mep-construction-guidance.md §2.7 一致；密封防虫与台面柔性收口齐全；幕墙/铝框零打孔挂载"
+        severity: major
+        rooms: [kitchen]
+        evidence:
+          - "水电阶段管口止步与线头长度照片（逐点）"
+          - "柜后空腔宽度卷尺照片与背板拆装照片"
+          - "明装防溅盒固定立板与插拔演练照片"
+          - "穿孔密封、胶饵、踢脚软胶条与台面后沿打胶照片"
+        knowledge: |
+          幕墙内侧砌墙或贴柜会把潮气、虫害与漏水封死在柜后看不见；后退空腔+前拆纯白背板是为巡检清扫，
+          双阶段解耦是为水电与橱柜互不绑架工期。盒装活动背板上拆板即扯线，是本项最常见的偷工形态。
+
   - phase: doors_windows_install
     name: "门窗安装验收"
     items:

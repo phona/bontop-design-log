@@ -2562,6 +2562,10 @@ export interface FurnishingItem {
   /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
   height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
+  /** 幕墙橱柜柜后检修散热空腔深（m，2026-12-16 业主方案）：仅 kitchen_cabinet_run /
+   * kitchen_countertop_bridge 贴幕墙/北墙段声明；柜体位置由 wall_clearance 表达（=空腔深），
+   * 本字段驱动 3D 台面后伸（后沿距墙面约 4mm 伸缩缝）、前拆纯白防潮背板与明装防溅盒色块。 */
+  curtain_cavity_m?: number;
   cutouts?: FurnishingCutout[];
   /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
   back_access?: 'closed' | 'open';
@@ -2635,6 +2639,7 @@ export interface PlacedFurnishing {
   cabinetHeight?: number;
   screen_top?: { ceiling_zone: string };
   countertopThickness?: number;
+  curtain_cavity_m?: number;
   cutouts?: FurnishingCutout[];
   /** cabinet_base 柜背取物方式；open 时必须在本地 +z 柜背生成无门开放格。 */
   back_access?: 'closed' | 'open';

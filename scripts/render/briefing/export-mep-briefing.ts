@@ -11,7 +11,7 @@
  *   npm run export:mep-briefing -- --out <dir>            指定输出目录
  *   npm run export:mep-briefing -- --mode region|system|all（默认 all）
  *   npm run export:mep-briefing -- --no-construction     只出交底图，不带施工包附页
- *     （默认带施工包附页：点位尺寸表/回路表/开关控制表/开槽前确认，
+ *     （默认带施工包附页：点位尺寸表/回路表/开关控制表/幕墙橱柜构造/开槽前确认，
  *     尺寸源自 DXF 解算坐标与墙段几何，回路源自 electrical-topology；
  *     走线仍为候选线非放线依据。）
  *   npm run export:mep-briefing -- --style points|full

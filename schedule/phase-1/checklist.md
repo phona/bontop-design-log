@@ -30,7 +30,7 @@
 | 10 | [PKG-010｜施工现场保护与施工位置标记](#pkg-010) | not_started | blocked | 2 | pending |
 | 20 | [PKG-020｜拆改、墙体新建与清运](#pkg-020) | not_started | blocked | 4 | pending |
 | 30 | [PKG-030｜中央空调第一次安装](#pkg-030) | not_started | blocked | 16 | pending |
-| 40 | [PKG-040｜水电改造](#pkg-040) | not_started | blocked | 34 | pending |
+| 40 | [PKG-040｜水电改造](#pkg-040) | not_started | blocked | 35 | pending |
 | 50 | [PKG-050｜防水及闭水](#pkg-050) | not_started | blocked | 11 | pending |
 | 60 | [PKG-060｜泥瓦与铺贴](#pkg-060) | not_started | blocked | 8 | pending |
 | 65 | [PKG-065｜卫生间美缝（先行）](#pkg-065) | not_started | blocked | 5 | pending |
@@ -38,7 +38,7 @@
 | 80 | [PKG-080｜墙顶面基层与涂装](#pkg-080) | not_started | blocked | 4 | pending |
 | 90 | [PKG-090｜室内门及厨房门](#pkg-090) | not_started | blocked | 4 | pending |
 | 100 | [PKG-100｜两个卫生间的洁具与五金](#pkg-100) | not_started | blocked | 3 | pending |
-| 110 | [PKG-110｜橱柜及台面](#pkg-110) | not_started | blocked | 4 | pending |
+| 110 | [PKG-110｜橱柜及台面](#pkg-110) | not_started | blocked | 5 | pending |
 | 120 | [PKG-120｜一期基础灯具安装与照明测试](#pkg-120) | not_started | blocked | 4 | pending |
 | 125 | [PKG-125｜开关插座面板与一期基础智能设备](#pkg-125) | not_started | blocked | 5 | pending |
 | 130 | [PKG-130｜瓷砖美缝（其余区域）](#pkg-130) | not_started | blocked | 3 | pending |
@@ -424,6 +424,7 @@
 | [ ] | check_plumb_valve_per_point | major/引用 | 每个用水点一只全铜角阀（含洗衣机快接、洗碗机/净水器三通）+ 硬接编织管 | 1. 按用水点清单逐个核对：每个冷/热出水点配一只全铜角阀，一处不许缺。<br>2. 洗衣机位用专用快接角阀；洗碗机、净水器进水用三通角阀；智能马桶位角阀与同柱插座按既定分层口径错开。<br>3. 角阀到龙头/设备一律硬接编织管（螺纹加橡胶垫压紧）；严禁普通软管直接插接进水口。<br>4. 手扳每处接头检查螺纹扣数，查看编织管端口金属丝未被剪断、管身无折扁。<br> | 用水点角阀一只不少且为全铜；洗衣机/洗碗机/净水器用对应专用角阀；连接为硬接编织管，无软管直插 | 按房间编号的每个用水点角阀特写照片、编织管接头特写照片（可见压紧螺纹） | `830a7e3ca90f64779b6baedb285981f8336374ed67d2141b361bdbb2d934e487` | pending |
 | [ ] | check_elec_zero_line_all_switches | major/引用 | 全盒零线：每个开关底盒 3 根 1.5mm²（L/N/灯控） | 1. 封槽前逐个开关底盒开盖核线：全屋每一个开关底盒内穿 3 根 1.5mm²（L / N / 灯控），缺零线的底盒当场补穿，不得封墙后再说。<br>2. 筒灯、灯带、浴霸线控面板同样留零线（线控面板从 N 取电，不借用灯具线）。<br>3. 万用表复测：盒内 N 与同回路 N 导通，L-N 间不短路，并核对线色与线径。<br>4. 按 DEC-2026-10-06-R2 登记的开关/面板点位清单逐点勾选，漏一处即不合格。<br> | 全部开关底盒与灯控面板含零线；零线导通、无借用、无短路 | 逐个底盒开盖照片（可见 3 根线）、万用表导通/不短路读数照片、开关与面板点位清单逐点勾选记录（水电交底单） | `af65d3d7e2c602e240a11dd18082da02f2071841e1663f1e15205c679f360d21` | pending |
 | [ ] | check_elec_leb_bonding_list | critical/引用 | 两卫 LEB 端子箱 + BV-6mm² 黄绿联结干线 + 待联结金属构件清单（防水层施工前/贴砖前完成） | 1. 两卫各设局部等电位端子箱（LEB），位置避开柜门开启区与贴砖完成面，位置口径见 config/open-items.yaml OI-107（owner=业主+电工，trigger=水电交底前；贴砖前完成并拍照）。<br>2. 联结干线用 BV-6mm² 黄绿线；逐件联结用 BVR-2.5~4mm² 沿墙脚暗敷，联结点去漆压接。<br>3. 按清单逐件核：给水管角阀与软管金属段、金属地漏篦子与排水口、花洒金属杆与软管、龙头、毛巾架、浴霸金属外壳、金属镜柜。<br>4. 入户给水管/燃气管若为金属材质，须与接地装置联结（GB 55038-2025 7.4.7）。<br>5. 全部联结与导通测试在防水层施工前/贴砖前完成并拍照；封墙、贴砖后不得补埋。<br> | 端子箱存在；清单内金属构件全部联结；导通合格；防水层施工前/贴砖前完成并有工序交接照片 | LEB 端子箱位置照片（两卫各一张）、联结干线沿墙脚敷设照片、清单内每一类金属构件的联结点特写、导通测试读数记录、防水施工前后工序交接照片 | `2d658ad8a98281c7543cb4ec2485da9266e001aa8c0d26e29914fed30b3d51b9` | pending |
+| [ ] | check_carp_curtain_cabinet | major/引用 | 玻璃幕墙内侧橱柜构造（厨房北墙整排：后退空腔/前拆背板/双阶段水电/密封防虫） | 1. 水电阶段：逐点核 sock_kitchen_disposer / sock_kitchen_dishwasher / sock_kitchen_oven / sock_kitchen_purifier 的硬 PVC 管止步防水台角部、管口微抬、预留线头 60–80cm 包好贴标签，未立硬管、未装底盒；封槽前拍照。sock_gbath_robot 为西墙实体墙墙插不在此列。<br>2. 橱柜阶段：卷尺量柜背到北墙完成面空腔 5–8cm（模型 6cm），柜体未砌墙、未在幕墙/铝框打孔挂载；前拆纯白防潮背板（铝蜂窝/PVC）手拧螺丝+L 角码，现场徒手拆装一遍能向柜内抽出。<br>3. 收尾阶段：阻燃波纹软管接至柜内固定立板/侧板，明装 86 防溅盒木螺丝固定、不在活动背板上；四盒高度与点位登记一致（侧板盒 h=0.50、RO 盒 h=0.55，保留理由见 electrical.yaml），原装插头直插可插拔，禁排插/延长线。<br>4. 密封防虫：穿柜孔密封泥/护圈封严，阴角与柜脚已点蟑螂胶饵，卡扣踢脚软胶条紧贴地面且可拆；台面后沿 3–5mm 伸缩缝中性防霉耐候胶柔性收口、不顶玻璃，后挡水条齐全。<br> | 空腔 5–8cm 且可巡检；背板可前拆；双阶段线头/软管/明装盒做法与 docs/mep-construction-guidance.md §2.7 一致；密封防虫与台面柔性收口齐全；幕墙/铝框零打孔挂载 | 水电阶段管口止步与线头长度照片（逐点）、柜后空腔宽度卷尺照片与背板拆装照片、明装防溅盒固定立板与插拔演练照片、穿孔密封、胶饵、踢脚软胶条与台面后沿打胶照片 | `8cffdc7c43250c6c5b3eb2d192bd09ce8e2ee598110d2b5e7ba3c2839f377e05` | pending |
 | [ ] | SCH-030-04 | critical/before_covering/阻塞解除后 | 空调与水电联合交底记录归档 | 空调商提供内机与接管清单（机身尺寸、供电取电方式、检修口、冷凝水接点），与水电点位表和吊顶分层标高逐项核对并四方签认 | 签认记录覆盖全部六台内机与外机，供电回路、控制线、冷凝水接入点与分层标高无冲突 | coordination_record、circuit_schedule、signed_interface_sheet | `2aec31d0c72fca2fb6fdca596e5e21290d8130a4101d5f4582cd7d4c20bbc2ab` | pending |
 | [ ] | SCH-040-01 | critical/before_covering/阻塞解除后 | 点位和回路与家具、家电及空调匹配 | 按空间逐点核对位置、用途、回路、线径、控制关系和设备功率资料 | 不存在无用途点位、缺失点位或与固定设施冲突的点位 | point_schedule、circuit_schedule、marked_site_photos | `deb5d9dfbcc6dd9d7241fed24cadb27d1827bc2bb1b1164d5ab93f06cebd0976` | pending |
 | [ ] | SCH-040-02 | critical/before_covering/阻塞解除后 | 隐蔽管线影像归档 | 每面墙和地面拍摄全景、局部及带尺寸定位照片 | 照片可定位每条管线且文件路径已登记 | concealed_work_photos | `c9fe40223890a92fb688b7daa558429e813b7e67ce7e3dc42570a17b32d0fe89` | pending |
@@ -845,6 +846,7 @@
 |---|---|---|---|---|---|---|---|---|
 | [ ] | check_carp_cabinet | major/引用 | 柜门开关与缝隙 | 逐个柜门开关测试，测门缝均匀度 | 开关顺畅无异响，门缝均匀 ≤ 2mm，五金阻尼正常 | 照片或检测记录 | `fe22395f76395610c8cbd62341ed97fb989eae834261f9fd2e301e41a3813852` | pending |
 | [ ] | check_elec_micro_oven_reserved | major/引用 | 微蒸烤专用回路与 sock_kitchen_oven 柜侧固定插座直插可及性 | 1. 核对微蒸烤专用回路为独立 C20A+漏保 / 2.5mm² / ≈3.2kW 回路，配电箱标签与 config/electrical-topology.yaml 一致。<br>2. 核对 sock_kitchen_oven 为 kitchen.cabinet_run_east 西侧板北端固定插座模块（mount along=0.08、h=0.50），位于烤箱邻柜侧/端部，原装插头直插，禁止藏在机器背后。<br>3. 柜侧仅开 Φ50–60mm 穿线孔并加塑料护套；不得经过排插、延长线或转接端子。按微蒸烤嵌入口径做插拔演练：打开检修侧板后能捏住插头并完成插拔，不必移机。<br>4. 设备到货安装后复核最终 SKU 的功率、插头方向与散热。<br> | 专用回路独立且标签正确；固定插座在邻柜侧/端部；原装插头直插；不经排插/延长线/转接；开检修口后可插拔；与橱柜冻结排版图一致 | 专用回路标签与底盒位置照片、点位与橱柜排版图叠合照片、徒手插拔演练照片（封槽前模拟 + 设备到货后复核） | `166816d1c4d02b329df9ff0417700320f9156dd73149f74b127900d8168d160d` | pending |
+| [ ] | check_carp_curtain_cabinet | major/引用 | 玻璃幕墙内侧橱柜构造（厨房北墙整排：后退空腔/前拆背板/双阶段水电/密封防虫） | 1. 水电阶段：逐点核 sock_kitchen_disposer / sock_kitchen_dishwasher / sock_kitchen_oven / sock_kitchen_purifier 的硬 PVC 管止步防水台角部、管口微抬、预留线头 60–80cm 包好贴标签，未立硬管、未装底盒；封槽前拍照。sock_gbath_robot 为西墙实体墙墙插不在此列。<br>2. 橱柜阶段：卷尺量柜背到北墙完成面空腔 5–8cm（模型 6cm），柜体未砌墙、未在幕墙/铝框打孔挂载；前拆纯白防潮背板（铝蜂窝/PVC）手拧螺丝+L 角码，现场徒手拆装一遍能向柜内抽出。<br>3. 收尾阶段：阻燃波纹软管接至柜内固定立板/侧板，明装 86 防溅盒木螺丝固定、不在活动背板上；四盒高度与点位登记一致（侧板盒 h=0.50、RO 盒 h=0.55，保留理由见 electrical.yaml），原装插头直插可插拔，禁排插/延长线。<br>4. 密封防虫：穿柜孔密封泥/护圈封严，阴角与柜脚已点蟑螂胶饵，卡扣踢脚软胶条紧贴地面且可拆；台面后沿 3–5mm 伸缩缝中性防霉耐候胶柔性收口、不顶玻璃，后挡水条齐全。<br> | 空腔 5–8cm 且可巡检；背板可前拆；双阶段线头/软管/明装盒做法与 docs/mep-construction-guidance.md §2.7 一致；密封防虫与台面柔性收口齐全；幕墙/铝框零打孔挂载 | 水电阶段管口止步与线头长度照片（逐点）、柜后空腔宽度卷尺照片与背板拆装照片、明装防溅盒固定立板与插拔演练照片、穿孔密封、胶饵、踢脚软胶条与台面后沿打胶照片 | `b4ace92cdfce43e427cbce6f831e56713f48c456bde0e366d1a37c9248556d3f` | pending |
 | [ ] | SCH-110-01 | critical/before_order/阻塞解除后 | 完成面复尺和电器接口冻结 | 核对柜体、台面、烟机、灶具、水槽及预留电器的尺寸和水电接口 | 复尺图及设备尺寸表经业主确认后下单 | cabinet_measurement_sheet、approved_shop_drawing | `3e8dcbb83c34ff159f72ac1c40eeb177dee6de35fd0a1fe582d690533d7ef1b4` | pending |
 | [ ] | SCH-110-02 | major/completion/阻塞解除后 | 台面、柜体、五金及收口验收 | 检查水平、门缝、开合、固定、台面接缝、防水收口及设备安装空间 | 使用功能正常、无明显缺陷且预留设备可安装维护 | completion_photos、defect_list | `5ebed205e0ef140ff666b911e0596575cfcce5370a5092409a40d97287387845` | pending |
 

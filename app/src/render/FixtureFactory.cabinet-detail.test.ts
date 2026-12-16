@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buildCabinetBase, buildKitchenCabinetRun } from './FixtureFactory.js';
+import { buildCabinetBase, buildKitchenCabinetRun, buildKitchenCountertopBridge } from './FixtureFactory.js';
 
 function parts(root: THREE.Object3D, role: string): THREE.Mesh[] {
   return root.children.filter((child) => child.userData.materialRole === role) as THREE.Mesh[];
@@ -51,5 +51,37 @@ describe('cabinet front details', () => {
     const plinthBox = new THREE.Box3().setFromObject(plinth);
     expect(plinthBox.getSize(new THREE.Vector3()).x).toBeCloseTo(3.52, 6);
     expect(plinthBox.getSize(new THREE.Vector3()).z).toBeCloseTo(0.54, 6);
+  });
+
+  it('幕墙橱柜：后退空腔出台面后伸、前拆背板、明装防溅盒与后挡水条', () => {
+    const run = buildKitchenCabinetRun({
+      length: 1.08, depth: 0.6, cabinetHeight: 0.86, countertopThickness: 0.03,
+      wallSide: 'south', rotation: 0, curtainCavityM: 0.06,
+    });
+    const byPart = (part: string) => run.children.find((c) => c.userData.part === part) as THREE.Mesh;
+    for (const part of ['curtain-front-removable-back-panel', 'curtain-surface-splash-box',
+      'curtain-rear-water-stop', 'curtain-kick-soft-seal']) {
+      expect(byPart(part), part).toBeTruthy();
+    }
+    // 北墙 rotation 0 正面朝南：背板在柜背北侧（z < -0.3）、防溅盒离地 0.18
+    expect(new THREE.Box3().setFromObject(byPart('curtain-front-removable-back-panel')).max.z)
+      .toBeCloseTo(-0.3, 6);
+    expect(byPart('curtain-surface-splash-box').position.y).toBeCloseTo(0.18, 6);
+    // 防溅盒在柜内（|z| < 柜深半宽）、贴东侧固定立板，不进柜后空腔/活动背板
+    const splashBox = new THREE.Box3().setFromObject(byPart('curtain-surface-splash-box'));
+    expect(splashBox.min.z).toBeGreaterThan(-0.3);
+    expect(splashBox.max.x).toBeCloseTo(0.54 - 0.012, 6);
+    // 台面后沿：柜背 -0.3、空腔 0.06 → 墙面 -0.36，后沿距墙面约 4mm
+    const top = byPart('countertop');
+    expect(new THREE.Box3().setFromObject(top).min.z).toBeCloseTo(-0.356, 6);
+    expect(new THREE.Box3().setFromObject(top).max.z).toBeCloseTo(0.32, 6);
+    // 未声明空腔的普通柜不生成构造色块；非法空腔抛错不钳位
+    const plain = buildKitchenCabinetRun({ length: 1.08, depth: 0.6, wallSide: 'south', rotation: 0 });
+    expect(plain.children.some((c) => String(c.userData.part).startsWith('curtain-'))).toBe(false);
+    expect(() => buildKitchenCabinetRun({ length: 1, depth: 0.6, curtainCavityM: 0.03 })).toThrow(RangeError);
+    const bridge = buildKitchenCountertopBridge({ length: 0.6, depth: 0.6, countertopThickness: 0.03, curtainCavityM: 0.06 });
+    const bridgeTop = bridge.children.find((c) => c.userData.part === 'countertop-bridge') as THREE.Mesh;
+    expect(new THREE.Box3().setFromObject(bridgeTop).min.z).toBeCloseTo(-0.356, 6);
+    expect(bridge.children.some((c) => c.userData.part === 'curtain-rear-water-stop')).toBe(true);
   });
 });
