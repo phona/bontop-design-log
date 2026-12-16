@@ -322,6 +322,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // （墓碑见 config/mep-hvac-coordination.yaml；清单只列现行路线，不放宽任何 lint 规则）。
   'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
   'strong-floor-oven-kitchen-oven', 'strong-floor-rooms-child-bed', 'strong-floor-rooms-child-desk',
+  'strong-floor-rooms-child-east', // 2026-12-16 业主裁定新增东墙通用插座 sock_child_east 的走地支线（自 child-bed 垫层折点 (4.9,0.02,1.0) 东行/南行至 x=5.645,z=2.15 竖升 0.3）
   'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r', 'strong-floor-rooms-parent-bed-r',
   'strong-floor-rooms-study-desk', 'strong-floor-rooms-study-extra', 'strong-floor-study-parent-desk',
   'strong-floor-waterbar-s1-waterbar-s1', 'strong-light-dining-switch', 'strong-light-kitchen-switch',
@@ -358,7 +359,7 @@ const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-rooms-study-extra', 'strong-floor-rooms-study-desk',
   'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r',
   'strong-floor-rooms-parent-bed-r', 'strong-floor-rooms-child-bed',
-  'strong-floor-rooms-child-desk', 'strong-floor-waterbar-s1-waterbar-s1',
+  'strong-floor-rooms-child-desk', 'strong-floor-rooms-child-east', 'strong-floor-waterbar-s1-waterbar-s1',
   'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
   'weak-floor-gateway', 'weak-floor-living', 'weak-floor-parent',
   'weak-floor-master-spare', 'weak-floor-child', 'weak-floor-study',

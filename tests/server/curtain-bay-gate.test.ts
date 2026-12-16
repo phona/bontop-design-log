@@ -57,12 +57,15 @@ test('家具挂玻璃幕墙 + 吸顶灯压床：当前树 0 error，每件都在
   const result = run('scripts/verify/placement/verify-glass-anchor-and-lighting.ts');
   assert.equal(result.status, 0, `门禁应 0 error，实际退出码 ${result.status}：\n${result.output}`);
   assert.ok(!/^ERROR /m.test(result.output), `当前树不该有未登记的挂玻璃/压床缺陷：\n${result.output}`);
-  const expected = ['bnw.desk', 'bnw.shelf', 'mbath.towel_set', 'light_child_dome', 'light_study_dome', 'light_master_dome'];
+  const expected = ['mbath.towel_set', 'light_child_dome', 'light_study_dome', 'light_master_dome'];
   for (const id of expected) {
     assert.ok(result.output.includes(id), `已知的「位置要人定」缺陷 ${id} 必须仍在案（不许悄悄消失）`);
   }
-  // 儿童房书桌/开架、客房次卧灯、毛巾架：都在未决台账里登记（带 owner 与触发条件）
-  for (const id of ['bnw.desk', 'bnw.shelf', 'light_child_dome', 'light_study_dome', 'mbath.towel_set']) {
+  // 2026-12-16 业主裁定：儿童房书桌改西墙 w_mbath_east、书架改东墙 w_balc_west，不再挂玻璃幕墙，
+  // bnw.desk / bnw.shelf 从本门禁的挂玻璃命中里退出（OI-100 关闭、不再以 object_ids 登记）。
+  assert.ok(!/bnw\.(desk|shelf)/.test(result.output), '2026-12-16 业主裁定后 bnw.desk/bnw.shelf 已改挂实体墙，不得再报挂玻璃');
+  // 客房次卧灯、毛巾架：仍在未决台账里登记（带 owner 与触发条件）
+  for (const id of ['light_child_dome', 'light_study_dome', 'mbath.towel_set']) {
     const item = byObjectId.get(id);
     assert.ok(item, `${id} 必须在 config/open-items.yaml 登记（object_ids），否则门禁会当未登记缺陷拦下`);
     assert.ok(item.owner && item.trigger, `${item.id} 必须带 owner 与 trigger（AGENTS.md 决策铁律第 1 条）`);

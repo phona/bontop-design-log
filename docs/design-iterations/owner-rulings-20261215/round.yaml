@@ -28,7 +28,7 @@ brief:
       - 删除 balcony.washer_dryer_upper 吊柜；洗衣机、烘干机不叠放，并排贴生活阳台南墙 w_balc_south 北脸、面朝北；连带两只柜内插座、给水、墙排、排风/排水、4 条路线与预算；不加吊柜、不加台面；设备尺寸按接口预留（2026-12-14 业主裁定，推翻 2026-12-12「洗烘塔 + 上方吊柜」）。
       - 生活阳台不补通用插座（PUB-09）；此类设备去主卧或衣帽间取电，写进记录。
       - 室内点位与开关：CTRL-03 走廊西端墙垛补 1 只感应夜灯插座；CTRL-11/PUB-10 走廊现有插座登记为感应夜灯位、不为走廊清扫补插座；CTRL-12 固定夜灯与感应夜灯插座必须自带光控 + 人体/触摸感应；LIT-04 起夜灯色温 3000K；PRIV-04 主卧补 2 只通用插座（主卫出来西侧墙体、主卧进门北侧墙体各 1 只）；PRIV-12 书房书桌下设备位插座挪到书桌侧（改位置不增数量）；PRIV-14 客卫台盆其中一块插座换 2 位；PRIV-15 客卫台盆防溅写薄型防水盖；PUB-07/CTRL-17 厨房西墙矮柜插座补够（常驻只有电饭煲，饭煲放矮柜最东侧）、岛台下留可放电器条件、厨房双开面板键序写死并贴标；PUB-08 RO 净水专用插座挪到机身所在段（机身不动，柜商深化图确认前待确认）；NET 网络设备拆开放（路由器留岛台东柜，光猫和交换机放回原有弱电箱，撤销三件都留岛台东柜）；CTRL-18 删除儿童房书桌射灯 light_child_desk_soffit（书桌用台灯）；PRIV-05 主卧不做影音预留（不放电视/投影）；PUB-02/PUB-03 餐桌不加点位、沙发取电接受插线板；PUB-05/PUB-11 可视门铃开发商门内有预留、入户花园开发商已有灯，只写记录；SYS-12 等电位联结落真实承载对象、交底写贴砖前完成并拍照；CTRL-09 全屋 4 组多控保留物理多控并留智能多控条件；权衡 8 / CROSS-02 面板高度按房间家具定并产出配置派生的全屋面板排版图、面板色值对齐门扇奶白；PRIV-09 客房床头点位不动、床头柜留软装阶段。
-      - 灯光、柜体与软装：全屋统一 3000K（含厨房 5 盏与主卫干区 2 盏，推翻厨卫 4000K 旧口径），客卫浴霸自带灯色温与显色指数写确认项；LIT-06 电视墙三盏筒灯调角写安装交底（非业主裁定）；权衡 2 / Z4-05 卧室不加任务灯、靠台灯补；权衡 10 / Z2-01 厨房东墙吊柜燃气报警器格做同奶白同模数定型留格、包管同族色收口；Z4-01 书房 L 柜减密度（柜体尺寸位置不动）；权衡 7 主卧与儿童房改双轨窗帘，家具让位按实际轨道厚度与净距实算，不预设让 0.15；Z4-03 儿童房北墙书架东端收口、书桌适度内挪、桌边插座面板随桌复核；Z5-01 客卫淋浴屏与门用超白玻璃、减竖框、镜柜反射感强；CROSS-03 全屋深色五金与框料色卡收敛 1–2 种，不新开散稿；MAT-02 踢脚线与两卫砖对齐门扇奶白、全屋一个奶白、模型两奶白值合并；Z3-02 主卫深色门框与通高柜之间留收口缝；Z4-02 客房通顶衣柜顶沿与边吊底齐平收口并核对空调内机格栅对齐；Z3-03 梳妆台圆镜镜前灯做插电款，用 sock_master_bed_r_head，写线长与带开关。
+      - 灯光、柜体与软装：全屋统一 3000K（含厨房 5 盏与主卫干区 2 盏，推翻厨卫 4000K 旧口径），客卫浴霸自带灯色温与显色指数写确认项；LIT-06 电视墙三盏筒灯调角写安装交底（非业主裁定）；权衡 2 / Z4-05 卧室不加任务灯、靠台灯补；权衡 10 / Z2-01 厨房东墙吊柜燃气报警器格做同奶白同模数定型留格、包管同族色收口；Z4-01 书房 L 柜减密度（柜体尺寸位置不动）；权衡 7 主卧与儿童房改双轨窗帘，家具让位按实际轨道厚度与净距实算，不预设让 0.15；Z4-03 儿童房北墙书架东端收口、书桌适度内挪、桌边插座面板随桌复核（**2026-12-16 业主裁定推翻**：书桌改西墙 w_mbath_east、书架改东墙 w_balc_west，北墙排布与让位作废）；Z5-01 客卫淋浴屏与门用超白玻璃、减竖框、镜柜反射感强；CROSS-03 全屋深色五金与框料色卡收敛 1–2 种，不新开散稿；MAT-02 踢脚线与两卫砖对齐门扇奶白、全屋一个奶白、模型两奶白值合并；Z3-02 主卫深色门框与通高柜之间留收口缝；Z4-02 客房通顶衣柜顶沿与边吊底齐平收口并核对空调内机格栅对齐；Z3-03 梳妆台圆镜镜前灯做插电款，用 sock_master_bed_r_head，写线长与带开关。
       - "口袋门南挡板：2026-12-15 业主裁定进施工图与造价（厚 18mm、通高 2.5m、木饰面 #b79e7c），另见后续提交。"
   priority:
     - non_negotiables:
@@ -256,11 +256,11 @@ fact_table:
       source: "2026-12-14 业主裁定"
     - id: ruling_38
       statement: "主卧与儿童房改双轨窗帘（纱帘 + 遮光）；家具是否让位按所选轨道实际厚度与贴窗家具净距实算后再定，不预设让 0.15；要挪家具连带核点位。"
-      landing: "config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note（现行实算净距与 Δ=max(0,D−净距) 公式）；config/house.yaml bnw.desk / bnw.shelf 公式；schedule/procurement.md §17"
+      landing: "config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note（现行实算净距与 Δ=max(0,D−净距) 公式）；config/house.yaml bnw.desk / bnw.shelf 公式；schedule/procurement.md §17；（**2026-12-16 业主裁定推翻**：书桌改挂西墙 w_mbath_east 东脸、书架改挂东墙 w_balc_west 西脸，北窗下不再摆桌/架，本条「家具让帘」对儿童房已不适用；主卧部分仍有效。）"
       source: "2026-12-14 业主裁定"
     - id: ruling_39
-      statement: "儿童房北墙：书架东端靠墙收口或补侧封板；书桌适度往房间里挪给窗帘留净距；桌边插座与面板随桌复核。"
-      landing: "config/house.yaml bnw.desk / bnw.shelf note；schedule/procurement.md §16"
+      statement: "儿童房北墙：书架东端靠墙收口或补侧封板；书桌适度往房间里挪给窗帘留净距；桌边插座与面板随桌复核。（**2026-12-16 业主裁定推翻**：书桌改西墙 w_mbath_east 东脸 along 0.98、书架改东墙 w_balc_west 西脸 along 0.74，北窗下不再摆桌/架；原「北墙东端 0.31m 收口/侧封板」缺口随书架贴东墙消失。）"
+      landing: "config/house.yaml bnw.desk / bnw.shelf note（2026-12-16 新排布）；schedule/procurement.md §16"
       source: "2026-12-14 业主裁定"
     - id: ruling_40
       statement: "客卫淋浴屏与门用超白玻璃、能减的竖框减掉，镜柜选反射感强的；采购/柜商要求，不动墙与点位。"
@@ -305,7 +305,7 @@ fact_table:
       landing: "A 片落盘：config/house.yaml mbath.exhaust_fan、config/mep-hvac-coordination.yaml 排风路线终点、schedule/procurement.md、相关测试钉值（坐标与取舍见对应提交）"
       source: "2026-12-15 业主裁定"
     - id: ruling_50
-      statement: "主卧与儿童房窗帘都做双轨（纱帘 + 遮光帘），推翻 2026-12-15 早些「不预设让 0.15、家具不动」的默认；双轨进深 D 取 0.20m（上限留余量，真实值待窗帘商书面确认），帘前家具按 Δ=max(0,D−净距) 让位：主卧 mb.master_hot_season_low_dresser、mb.dressing_table（连带 mb.dressing_stool），儿童房 bnw.desk、bnw.shelf；身后电气点位随家具重算，回路不变。"
+      statement: "主卧与儿童房窗帘都做双轨（纱帘 + 遮光帘），推翻 2026-12-15 早些「不预设让 0.15、家具不动」的默认；双轨进深 D 取 0.20m（上限留余量，真实值待窗帘商书面确认），帘前家具按 Δ=max(0,D−净距) 让位：主卧 mb.master_hot_season_low_dresser、mb.dressing_table（连带 mb.dressing_stool），儿童房 bnw.desk、bnw.shelf；身后电气点位随家具重算，回路不变。（**2026-12-16 业主裁定推翻**：书桌改挂西墙 w_mbath_east 东脸、书架改挂东墙 w_balc_west 西脸，北窗下不再摆桌/架，本条「家具让帘」对儿童房已不适用；主卧部分仍有效。）"
       landing: "B 片落盘：config/model/envelope/openings.yaml curtain_master_west / curtain_nw_north note、config/house.yaml 家具与跟挪点位、config/electrical.yaml、config/electrical-topology.yaml pending_parameters（双轨进深 D 待窗帘商书面确认）、docs/panel-layout.md、docs/dressing-map.md、schedule/procurement.md §17（让位与坐标数值见对应提交）"
       source: "2026-12-15 业主裁定"
     - id: ruling_51
@@ -339,19 +339,19 @@ fact_table:
       landing: "config/model/envelope/ceiling.yaml（curtain_box_child_north 新区 + blocker）；takeoff:ceiling curtain_box 净 4.49065→5.2469㎡、延长米 17.9626→20.9876m；tests/server/ceiling-takeoff.test.ts 钉值重钉；PKG-070/PKG-145 targets；schedule/procurement.md §16/§17"
       source: "2026-12-15 业主裁定"
     - id: ruling_58
-      statement: "儿童房补电动窗帘预留电位：此前无窗帘电位，照 sock_living/master/parent/study_curtain 四处既有写法（2026-12-11 裁定：只预留线头、不装 86 面板）新增 sock_child_curtain（盒内绝对点位 x=5.7405 距轨东端 0.06m、z=0.08 轨道中线、h=2.10 盒内腔 2.056–2.156；东端为收拢端且无家具）；回路并 ordinary_power_parent_child（5 点/8 孔→6 点/9 孔），新画走线 strong-power-child-curtain；点位 123→124、路线 178→179、回路 23 不变。"
+      statement: "儿童房补电动窗帘预留电位：此前无窗帘电位，照 sock_living/master/parent/study_curtain 四处既有写法（2026-12-11 裁定：只预留线头、不装 86 面板）新增 sock_child_curtain（盒内绝对点位 x=5.7405 距轨东端 0.06m、z=0.08 轨道中线、h=2.10 盒内腔 2.056–2.156；东端为收拢端且无家具）；回路并 ordinary_power_parent_child（5 点/8 孔→6 点/9 孔），新画走线 strong-power-child-curtain；点位 123→124、路线 178→179、回路 23 不变。（**2026-12-16 业主裁定延续**：本点保留；书房+儿童房普通回路成员 6→7 点/10 孔，新增 sock_child_east；点位 124→125、路线 179→180；point 位置/走线不变。）"
       landing: "config/electrical.yaml（新点位）、config/electrical-topology.yaml（成员/头注/pending_parameters）、config/mep-hvac-coordination.yaml（新路线 + 路由计数注）、config/model-package-links.yaml（PKG-145 / MODEL-P2-070 scope）、docs/mep-construction-guidance.md（规模表/台账/穿墙清点句）、docs/design-iterations/mep-lint-governance-20261006/review-manifest.json、tests/server/mep-hvac-lint.test.ts KNOWN_ROUTE_IDS 等"
       source: "2026-12-15 业主裁定"
     - id: ruling_59
-      statement: "儿童房家具再让 5cm：bnw.desk / bnw.shelf 的 wall_clearance 各 +0.05（0.32→0.37），椅子 bnw.chair 锚书桌自动跟随；sock_child_desk / net_child 的 along 各 +0.05（0.50→0.55 / 0.70→0.75），两条垫层路线末段折点 z 同步 0.28 / 0.48（同日 B 片做法）。轨线到桌/架北缘净距 0.20→0.25。"
+      statement: "儿童房家具再让 5cm：bnw.desk / bnw.shelf 的 wall_clearance 各 +0.05（0.32→0.37），椅子 bnw.chair 锚书桌自动跟随；sock_child_desk / net_child 的 along 各 +0.05（0.50→0.55 / 0.70→0.75），两条垫层路线末段折点 z 同步 0.28 / 0.48（同日 B 片做法）。轨线到桌/架北缘净距 0.20→0.25。（**2026-12-16 业主裁定推翻**：书桌改西墙 w_mbath_east 东脸 along 0.98、wall_clearance 0.00，书架改东墙 w_balc_west 西脸 along 0.74、wall_clearance 0.00；北墙让位排布作废；sock_child_desk/net_child 沿位 0.55/0.75 保留、高度统一 0.3。）"
       landing: "config/house.yaml（desk/shelf/chair note）、config/electrical.yaml（两点位）、config/mep-hvac-coordination.yaml（两条路线折点）、tests/server/mep-weak-power.test.ts（weak-floor-child 点列与长度钉值）"
       source: "2026-12-15 业主裁定"
     - id: ruling_60
-      statement: "椅子到床净距回到 0.275：bnw.bed_150 往南挪（buildPlacementIndexes 实算椅 AABB 南缘 1.305 到床 AABB 北缘 = 0.275 所需 Δ=+0.18，取整 5mm → room_dz 2.31→2.49）；核床到衣柜 bnw.wardrobe_180 净距 0.33（儿童房无机器门禁，客房 0.45 推拉门惯例不覆盖本房，显式登记）、床尾到东墙净距 0.785 不变、床头点位 switch_child_bed（东墙 z=2.15）仍落床 z[1.58,3.08] 不挪；同日儿童房豁免「床两侧对称灯控插座」规则，不为对称新增点位。"
+      statement: "椅子到床净距回到 0.275：bnw.bed_150 往南挪（buildPlacementIndexes 实算椅 AABB 南缘 1.305 到床 AABB 北缘 = 0.275 所需 Δ=+0.18，取整 5mm → room_dz 2.31→2.49）；核床到衣柜 bnw.wardrobe_180 净距 0.33（儿童房无机器门禁，客房 0.45 推拉门惯例不覆盖本房，显式登记）、床尾到东墙净距 0.785 不变、床头点位 switch_child_bed（东墙 z=2.15）仍落床 z[1.58,3.08] 不挪（**2026-12-16 业主裁定推翻**：switch_child_bed 改回西墙 w_mbath_east 东脸 along 3.558（解算 z=3.288），与 sock_child_bed 组 86mm 双联，床 AABB 不变）；同日儿童房豁免「床两侧对称灯控插座」规则，不为对称新增点位。"
       landing: "config/house.yaml（bed 行 room_dz 与复核记录）"
       source: "2026-12-15 业主裁定"
     - id: ruling_61
-      statement: "床头插座 sock_child_bed 沿墙往南挪：高度 1.2 不变；挪到书桌（本批让位后南缘 0.780）与热水立管带（x=2.85 竖段 z 1.15–2.60）之间，along 0.95→1.17（resolvePointPlacementInWalls 解算 z=0.90）：距立管带下沿 0.25m（≥0.25 达标，本点沿革即 2026-12-11 为避该立管两度北移）、距桌南缘 0.12m（业主参考值「离书桌南缘 ≥0.17」按 12-15 上午桌位 0.730 算得；午后窗帘盒 25cm 桌再南移 0.05，窗口 0.37 容不下 0.17+0.25=0.42，取立管侧 0.25 满足；如坚持桌侧 0.17 改 along 1.22 / z=0.95、立管侧余量降 0.20，待业主确认）；路线 strong-floor-rooms-child-bed 末段折点 z 0.68→0.90 同步；note 保留避立管沿革。"
+      statement: "床头插座 sock_child_bed 沿墙往南挪：高度 1.2 不变；挪到书桌（本批让位后南缘 0.780）与热水立管带（x=2.85 竖段 z 1.15–2.60）之间，along 0.95→1.17（resolvePointPlacementInWalls 解算 z=0.90）：距立管带下沿 0.25m（≥0.25 达标，本点沿革即 2026-12-11 为避该立管两度北移）、距桌南缘 0.12m（业主参考值「离书桌南缘 ≥0.17」按 12-15 上午桌位 0.730 算得；午后窗帘盒 25cm 桌再南移 0.05，窗口 0.37 容不下 0.17+0.25=0.42，取立管侧 0.25 满足；如坚持桌侧 0.17 改 along 1.22 / z=0.95、立管侧余量降 0.20，待业主确认）；路线 strong-floor-rooms-child-bed 末段折点 z 0.68→0.90 同步；note 保留避立管沿革。（**2026-12-16 业主裁定推翻**：sock_child_bed 语义改床南角通用插座，along 3.472（解算 z=3.202）、h 1.2→0.3，在床 AABB 南缘 3.08 以南 0.122m；与 switch_child_bed（along 3.558）组 86mm 双联；路线末段 z 折点改 3.202、to_height 0.3。）"
       landing: "config/electrical.yaml（sock_child_bed along/note）、config/mep-hvac-coordination.yaml（strong-floor-rooms-child-bed 折点）、schedule/phase-1/control.yaml（COST-040-04 quantity_declared 沿革与 DEC-LOG-20261215-CHILD-CURTAIN-BOX-POINT）"
       source: "2026-12-15 业主裁定"
   confirmed:
