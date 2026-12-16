@@ -170,7 +170,7 @@ pipe_route_segments:
   drain-robot-dock-to-riser:        [{from_index: 0, to_index: 4, drain_dn: 50}]  # 2026-12-09 立管图纸回填后重画 5 点（0–4）
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
-  water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）
+  water-entry-valve-requirement:      [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）
   water-water-heater-inlet-requirement: [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 25}]  # 2026-12-15 热水器迁阳台西墙：北行至 z=0.30→西行经 w_kit_balc_door 门洞过线至 x=6.003→北行至 z=0.39，折线5点（0–4），垫层 0.18m
   water-hot-water-mbath-requirement:  [{from_index: 0, to_index: 4, water_temp: hot, water_dn: 25}]
   water-mbath-vanity-cold-branch:     [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 20}]
