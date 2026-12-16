@@ -297,7 +297,7 @@ test('§0 规模表：路由/层/电点/给排水点/吊顶分区与机器条目
 
 // ─── 治理台账：逐条与实算一致，且覆盖全部实算 code ───────────────────────
 
-test('治理台账 review-manifest.json：15 条逐项等于实算，且覆盖本次 lint 的全部 code', () => {
+test('治理台账 review-manifest.json：20 条逐项等于实算（2026-12-16 删 route_not_orthogonal 条目后 21→20），且覆盖本次 lint 的全部 code', () => {
   const dispositions = manifest.dispositions;
   const allowed = ['accept', 'reject', 'pending_adjudication'];
   const categories = new Set(Object.keys(mep.categories ?? {}));

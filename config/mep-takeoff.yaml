@@ -197,8 +197,7 @@ pipe_route_segments:
   drain-gbath-floor-to-riser:      [{from_index: 0, to_index: 3, drain_dn: 50}]
   # 未声明而端点规格一致的路由（drain-master-bath / drain-guest-bath / drain-mbath-toilet-to-riser）
   # 走端点一致路径，不需要分段。
-  # water-garden-requirement / drain-garden-requirement 仍是 requirement（pending-site-data #48 去留未决），
-  # 不计量——不存在"先算上再说"。
+  # 入户花园 requirement 路线已于 2026-12-16 随退役龙头/地漏两点一并删除。
 #   route-id:
 #     - { from_index: 0, to_index: 2, water_temp: mixed, water_dn: 20 }
 #     - { from_index: 2, to_index: 3, water_temp: cold, water_dn: 20 }

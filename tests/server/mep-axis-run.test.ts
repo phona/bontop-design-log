@@ -186,13 +186,13 @@ const realSources = endpointSourcesFromFacts({ electrical, plumbing, ceiling, hv
 
 const WATER_IDS = [
   'water-master-bath', 'water-guest-bath', 'water-balcony', 'water-kitchen-requirement',
-  'water-garden-requirement', 'water-water-heater-inlet-requirement', 'water-hot-water-mbath-requirement',
+'water-water-heater-inlet-requirement', 'water-hot-water-mbath-requirement',
   'water-hot-water-gbath-requirement', 'water-water-heater-recirc-requirement', 'water-kitchen-dishwasher-branch',
   'water-v1-heater-to-mbath-hot', 'water-v1-entry-to-mbath-cold', 'water-v1-heater-to-gbath-hot',
   'water-v1-entry-to-gbath-cold', 'water-purifier-branch', 'water-v1-recirc-loop', 'water-entry-valve-requirement',
 ];
-// 迁移 16 条（via 关系化）；仅 garden 保留内联端点 + 爬升高度的候选表达。
-const LEFT_ABSOLUTE_IDS = ['water-garden-requirement'];
+// 迁移 16 条（via 关系化）；garden 候选路线已于 2026-12-16 随退役点位删除，无左绝对端点。
+const LEFT_ABSOLUTE_IDS: string[] = [];
 
 /**
  * C1：给水路由持续不变式（PR #253：逐点基线表转规则断言，口径同 PR #251

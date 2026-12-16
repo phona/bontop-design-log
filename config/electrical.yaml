@@ -1054,7 +1054,7 @@
 # switch_garden（入户花园灯光开关，原 w_ent_east 西脸 along 1.265 / h=1.30，控 light_entry_foyer）已删除。
 # 供电路线 strong-power-garden、strong-light-entry-switch-garden 同步删除（config/mep-hvac-coordination.yaml）；
 # 回路 ordinary_power_garden 与开关控制组 control_garden_light 同步删除（config/electrical-topology.yaml）；
-# config/model-package-links.yaml 的 electrical ids 选择项同步移除。给排水 faucet_garden / drain-garden-requirement 非用电点位，保留。
+# config/model-package-links.yaml 的 electrical ids 选择项同步移除。给排水花园龙头/地漏两点已于 2026-12-16 业主裁定从模型删除。
 # 受控灯 light_entry_foyer 是玄关门厅筒灯（room=living_dining，非 entry_garden），不在本裁定删除范围：开关删后该灯一度失去本地开关，是否另配开关曾一度待定；2026-12-09 业主同日裁定「加」——并入进门处客厅开关组 control_living_entrance_corridor，由 switch_living_entrance / switch_living_corridor 双控，本条待定口径作废（见 config/electrical-topology.yaml 本组 note 与墓碑）。2026-12-14 业主裁定：该组拆为 control_living_dome / control_living_downlights（客厅主灯/筒灯各一键），门厅灯改归走廊灯组 control_corridor_downlight（开关 switch_corridor）。
 
 # 走廊
@@ -1849,26 +1849,6 @@
   count: 1
   status: inferred
   note: "2026-12-04 业主确认厨房零地插：本点由机器人柜前地插改为 w_kit_west 东脸墙插，along=0.90（z=-0.415）、h=0.35；归 ordinary_power_kitchen，走线 strong-power-service-robot。墙插到基站约 0.95m，沿西墙/柜侧固定保护管敷设；柜商须做可拆侧/背检修通道，插座带开关和防溅盒，插头不得封在基站背后。"
-
-# 客厅电视柜北段高柜底格（2026-12-04 退役备用位：tv_display_cabinet 无 ≥0.5m 开放底格）
-- id: sock_living_robot
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-09-09-R1（客厅备用美观位，启用条件在 note）
-  status: pending
-  room: living_dining
-  wall: w_st_east
-  wall_side: east
-  along: 0.85
-  face_offset: -0.06
-  type: socket
-  height: 0.3
-  count: 1
-  note: "2026-12-04 退役：tv_display_cabinet 深0.35m且下部为抽屉柜体，不满足旧note要求的≥0.5m无底板开放格；本备用位不接入一期、不施工，strong-power-living-robot 同步撤销。现行扫地机主位在厨房 gbath.robot_dock。若日后启用客厅备用位，需另案加深柜体或改插座位置。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
-  blocker:
-    kind: pending_adjudication
-    owner: ["业主", "设计"]
-    trigger: "另案设置≥0.5m开放底格或重新选定客厅机器人插座位置"
-    reverses_if: "若柜体加深或插座改位满足基站进深与插拔空间，重新评估启用本备用位"
-    rationale: "现行 tv_display_cabinet 深0.35m且下部为抽屉柜体，无法提供旧note要求的≥0.5m无底板开放格，故退出一期交付"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2026-10-05 起夜路径照明 + 客房床头组（DEC-2026-10-05-R15，全部 candidate_not_frozen）
