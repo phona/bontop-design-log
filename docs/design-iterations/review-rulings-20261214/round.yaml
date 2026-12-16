@@ -31,7 +31,7 @@ brief:
       - 书房门口开关 switch_parent_door 挪到门洞东侧（前提：合页在西侧）。
       - 客卫浴霸：维持一个线控面板，不加门外开关（不改模型）。
       - 客房开关双联（switch_study + ac_panel_study）整组挪到门边。
-      - 儿童房床头开关 switch_child_bed 挪到东墙床边。
+      - 儿童房床头开关 switch_child_bed 挪到东墙床边（**2026-12-16 业主裁定推翻**：switch_child_bed 改回西墙 w_mbath_east 东脸 along 3.558、与 sock_child_bed 组 86mm 双联；原东墙沿位 0.7925 改由新增通用插座 sock_child_east 使用）。
       - 儿童房书桌插座 sock_child_desk 加 1 位（2→3）。
       - 主卫视台盆插座 sock_mbath_vanity 加到 3–4 孔（落点顾及 2026-12-04「电线不下穿镜柜」）。
       - 水吧插座：不跟电器挪，留通用排，只改备注。
@@ -135,8 +135,8 @@ fact_table:
       landing: "config/electrical.yaml 的 switch_study / ac_panel_study"
       source: 业主 2026-12-14 裁定
     - id: ruling_14
-      statement: 儿童房床头开关 switch_child_bed 挪到东墙床边。
-      landing: "config/electrical.yaml 的 switch_child_bed（控制关系仍在 control_child_light）"
+      statement: 儿童房床头开关 switch_child_bed 挪到东墙床边（**2026-12-16 业主裁定推翻**：改回西墙 w_mbath_east 东脸 along 3.558，与 sock_child_bed 组 86mm 双联；东墙原沿位 0.7925 由新增 sock_child_east 使用；h=1.2 不变）。
+      landing: "config/electrical.yaml 的 switch_child_bed（2026-12-16 改回西墙；控制关系仍在 control_child_light）；新增 sock_child_east 使用东墙原沿位"
       source: 业主 2026-12-14 裁定
     - id: ruling_15
       statement: 儿童房书桌插座 sock_child_desk 加 1 位（2→3）。
@@ -175,7 +175,7 @@ objects:
   - id: config/electrical-topology.yaml
     change: "照明三路拆分与合并、常开回路扩员、客房插座单列、微蒸烤 C20A、客厅拆两键与门厅灯归走廊；旧回路/控制 id 留墓碑注释；pending_parameters 删 2 条并加档位前缀。"
   - id: config/electrical.yaml
-    change: "sock_kitchen_disposer 新增；switch_parent_door / switch_study / ac_panel_study / switch_child_bed / sock_child_desk / sock_mbath_vanity / sock_waterbar / net_ap_corridor / net_master_ap / net_gateway / sock_gateway / panel_weak_entry_left / sock_weakbox 的 note、status、count、blocker 与挂载改写；点位总数 119。"
+    change: "sock_kitchen_disposer 新增；switch_parent_door / switch_study / ac_panel_study / switch_child_bed（2026-12-16 业主裁定推翻东墙落位、改回西墙）/ sock_child_desk / sock_mbath_vanity / sock_waterbar / net_ap_corridor / net_master_ap / net_gateway / sock_gateway / panel_weak_entry_left / sock_weakbox 的 note、status、count、blocker 与挂载改写；点位总数 119。"
   - id: config/house.yaml
     change: "ld.island_cabinet_e 的 note/blocker 补网络设备与可拆检修口；家具未移动。"
   - id: config/mep-hvac-coordination.yaml
@@ -260,7 +260,7 @@ open_items:
     trigger: 柜体深化图与运营商上门
     reversal: 柜内空间不足时按柜商深化调整设备位或另择柜段（需业主确认）。
   - id: OI-RR-05
-    subject: 四处改位落点终核（书房门合页侧、客房门扇扫掠、儿童房东墙床边、主卫镜柜下走线）与主卫台盆插座孔数
+    subject: 四处改位落点终核（书房门合页侧、客房门扇扫掠、儿童房东墙床边、主卫镜柜下走线）与主卫台盆插座孔数（**2026-12-16 业主裁定推翻**：「儿童房东墙床边」一项作废——床头开关 switch_child_bed 改回西墙床南角 along 3.558，东墙原位改为通用插座 sock_child_east）
     owner: 业主 + 电工
     trigger: 门与柜体安装前
     reversal: 现场与解算不符时按本批 blocker 的 reverses_if 重算点位与路线。

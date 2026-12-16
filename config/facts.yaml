@@ -570,6 +570,7 @@ facts:
     # 并改 strong-light-living-switch-corridor / strong-light-dining-switch / strong-power-corridor-sensor-night，179→180。
     # 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线
     # strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178。
+    # 2026-12-16 业主裁定儿童房学习角改西墙书桌 + 东墙矮书架、新增东墙通用插座 sock_child_east：新增走线 strong-floor-rooms-child-east，179→180。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -1154,6 +1155,7 @@ facts:
   # 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n，119→120。
   # 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry，124→125；
   # 并挪位 switch_living_corridor / switch_dining / switch_corridor / sock_corridor_sensor_night / ac_panel_living。
+  # 2026-12-16 业主裁定儿童房学习角改西墙书桌 + 东墙矮书架、插座统一通用高度并新增东墙通用插座 sock_child_east：125→126。
   # 该点双 pending，未激活前不进 topology、箱体或算量。
   - id: fact.electrical_points_count
     kind: derived
