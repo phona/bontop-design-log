@@ -28,6 +28,7 @@ brief:
       - 「下出风只放到门头那一块」：四个下出风口只放内门门头上方，不放边吊中段与通顶柜顶上方。
       - 「不是居中的，而且好小」「东南次卧边吊也太小」：四个下出风口改为对门居中、长 0.9m；东南客房北墙边吊加深 0.60→0.90m（z[4.207,5.107]），内机/回风/检修口不动、侧送风口贴新南立面 5.117。
       - 「下出风要居中到整个的门头上」「主卧的空调带……百叶需要去贯穿整个边吊」：三间小房下出风沿边吊深度也居中（书房、儿童房回风口让位），主卧假梁南立面百叶 0.6→通长 3.8m。
+      - 「主卧的下出风应该也是像侧出风一样横贯过去，像酒店一样」「两个是搞对称」「参考酒店的最佳实践」：主卧底面下出风改通长 3.8m×0.15m，与立面百叶等长、两头对齐、互相平行（z=5.25）；门头单块方案作废。同日儿童房独立检修口 access_child 删除（与让位后的回风重叠、且大半压在通顶衣柜顶上方），改回检一体。
     confirmed_by_user: true
     confirmed_at: '2026-12-16'
     evidence_refs:
@@ -39,11 +40,11 @@ brief:
       - config/model/envelope/ceiling.yaml 圆角与玄关平顶两条边、东西边带内缘。
       - config/hvac.yaml 14 个槽口 finish；shared/types.ts、shared/project-render-facts-schema.ts、shared/render/HvacGeometryBuilder.ts 新增 white_louver_black_slot 饰面档。
       - config/electrical.yaml 6 盏客厅筒灯 x；shared/hvac-terminal-lint.ts LD-deco 南行有意空白。
-      - config/hvac.yaml 新增 supply_master/study/parent/child_bottom 四个下出风口端子（示意 diagram 不加 route，沿客餐厅下出风口既有口径）；config/mep-hvac-coordination.yaml 新增 4 条 supply-air-*-bottom 支管。
+      - config/hvac.yaml 新增 supply_master/study/parent/child_bottom 四个下出风口端子；access_child 删除（儿童房改回检一体）（示意 diagram 不加 route，沿客餐厅下出风口既有口径）；config/mep-hvac-coordination.yaml 新增 4 条 supply-air-*-bottom 支管。
       - 连带数字同步：schedule/phase-1/control.yaml、config/facts.yaml、docs/mep-construction-guidance.md、mep-lint-governance 轮的治理台账、生成物与钉值测试。
   forbidden:
     changes:
-      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；access_* 检修口饰面不改。
+      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；access_* 检修口饰面不改（access_child 整体删除是 2026-12-16 另行裁定，不属饰面改动）。
   open_questions:
     - 空调厂家确认 supply_living 3.2404m 加长段（原 3.39m）是否可做；做不到则东边带回窄或风口贴边带更近，由业主另定。
 datum:
@@ -64,7 +65,7 @@ fact_table:
     - 玄关平顶北缘原 2.155 与餐厅北带南缘 2.0475 不共边、南缘原 4.267 与设备带北缘 4.30 不共边；不共边时补出的圆弧与相邻立面不相切。
     - 每个房间默认自带顶板（type ceiling，room.height−0.005）；客餐厅高顶的淡蓝是白板被日光环境照蓝，不是「原顶未渲染」。
     - 机器实算（改后）：石膏板净 40.10302076836602㎡、总净 58.48856976836602㎡、总展开 116.7183374867968㎡、平顶 12.81239078673205㎡；材料额度 112.10 元/㎡；强电线管 453.48125878681344m。
-    - 四间卧室书房下出风口改后机器实算：verify:mep 16 error（不变）/ 275 warning，三桶 16 / 97 / 178；既有冲突登记 53→57（四条下出风支管末端低于完成面各 1 处，与客餐厅两条下出风支管同类、不是真冲突）。
+    - 四间卧室书房下出风口改后机器实算：verify:mep 16 error（不变）/ 274 warning，三桶 16 / 97 / 177；既有冲突登记 53→57（四条下出风支管末端低于完成面各 1 处，与客餐厅两条下出风支管同类、不是真冲突）。
     - 客房回风口 return_study (15.7,4.507) 本身就在通顶衣柜 bese.wardrobe_180 顶上方（柜顶 2.50 贴吊顶面），是既有状态、本轮未动。
     - verify:mep 既有冲突登记 52→53：strong-power-kitchen-island 贴墙下引段（1.15–1.65m）落入玄关平顶北移后的投影，规则只看平面，不是真冲突。
   inferred:
@@ -83,6 +84,8 @@ fact_table:
     - 「下出风只放到门头那一块」
     - 「主卧还有儿童房跟书房的下出风口，太奇怪了……不是居中的，而且好小。另外……东南次卧，边吊也太小了吧」
     - 「东南次卧或者书房、儿童房这些的，下出风要居中到整个的门头上」「主卧的空调带，它的整个百叶需要去贯穿整个边吊」
+    - 「这个百叶设计，你怎么搞得那么奇怪呢？先把平面示意图都画给我看一下」
+    - 「主卧的下出风应该也是向侧出风一样横贯过去，像酒店一样吧……或者说两个是搞对称一样的吧，我觉得这些设计得参考酒店的最佳实践」
   site_pending:
     - 空调厂家按 71T2 安装图确认 3.2404m 加长段。
     - 空调厂家确认四间卧室书房双出风可行性、风管在 0.60m 深边吊内的净空，以及儿童房下出风口离边吊北缘仅 0.008m 的余量。
@@ -101,13 +104,15 @@ objects:
   - id: supply_master / return_master / supply_study / return_study / supply_parent / return_parent / supply_child / return_child
     change: "成品面板风口补 finish: white_louver_black_slot（叶片与外框白、背板黑）；坐标、尺寸、mount_face 不变。"
   - id: supply_master_bottom
-    change: "新增；假梁底面 (3.70, 2.50, 4.6925)、0.9×0.25m，对主卧门 d_mb 门头居中；(2.2654,5.10)、(3.85,5.10)×0.6m 两版作废。"
+    change: "新增；假梁底面通长 (2.2654, 2.50, 5.25)、3.8×0.15m，与南立面百叶等长两头对齐；门头单块 (3.70,4.6925)×0.9 等三版作废。"
   - id: supply_study_bottom
     change: "新增（客房）；边吊底面 (13.95, 2.50, 4.657)、0.9×0.25m（边吊深度正中），对客房门 d_bese 门头居中；(15.1,4.72)（通顶衣柜顶上方）与 (13.85,4.72)×0.6m 两版作废。"
   - id: ceiling_study_ac
     change: "南缘 4.807→5.107（深 0.60→0.90m）；石膏板净 39.4041→40.1030㎡、总净 57.7897→58.4886㎡、总展开 115.7885→116.7183㎡，材料额度 114.09→112.10 元/㎡；衣柜、床、内机不动，supply_study z 4.817→5.117。"
   - id: supply_parent_bottom
     change: "新增（书房）；边吊底面 (6.6104, 2.50, 5.96)、0.9×0.25m（边吊深度正中；return_parent 让位 6.15→6.26），对书房门 d_study 门头居中；(6.5,6.30)、(6.5,5.68)×0.6m 两版作废。"
+  - id: supply_child_bottom
+    change: "删除；2026-12-16 画平面图时发现与让位后的 return_child 重叠、且大半压在通顶衣柜顶上方，儿童房改回检一体（铰接回风格栅兼检修口）。"
   - id: supply_child_bottom
     change: "新增（儿童房）；边吊底面 (5.1955, 2.50, 3.8025)、0.9×0.25m，对儿童房门 d_bnw 门头居中、边吊深度正中（return_child 让位 x 4.9→4.47；通顶衣柜 x 2.93–4.43 顶贴边吊底，回风西端约 0.26m 在柜顶投影上方，与既有 access_child 同类）；(3.7,3.65)（衣柜顶上方）与 (5.30,3.62)×0.6m 两版作废。"
   - id: supply-air-master-bottom / supply-air-study-bottom / supply-air-parent-bottom / supply-air-child-bottom
@@ -154,6 +159,8 @@ review:
       - tmp/capture/ceiling-aesthetic-20261216/bottom3/guest-u65.png
       - tmp/capture/ceiling-aesthetic-20261216/bottom3/study-u65.png
       - tmp/capture/ceiling-aesthetic-20261216/bottom3/child-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/bottom4/master-close-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/plan/louver-plan.png
   deleted:
     - 客厅窗帘盒相关的 4 处圆角声明（西边带南段 se 凹弧、东边带 sw 凹弧与 concave_fillets_open、窗帘盒 se 阳角与 nw 凹弧及 concave_fillets_open）。
     - 设备带 14 个槽口的 finish: matte_black；其他房间 8 个风口的默认浅灰饰面（缺省 finish）。
