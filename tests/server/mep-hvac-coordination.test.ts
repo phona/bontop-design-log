@@ -60,7 +60,9 @@ test('MEP proposal parses with evidence and pending construction metadata', () =
   assert.ok(config.routes.every((route) => route.source_status));
   assert.ok(config.routes.every((route) => route.construction_status === 'pending'));
   assert.ok(config.routes.some((route) => route.source_status === 'plan_supported' && route.layer === 'drainage'));
-  assert.ok(config.routes.some((route) => route.source_status === 'design_requirement' && route.layer === 'water_supply'));
+  // 2026-12-16 删除入户花园退役给排水两点后，最后两条 design_requirement 路线
+  // （water-garden-requirement / drain-garden-requirement）随之删除，现行配置无此来源路线。
+  assert.ok(!config.routes.some((route) => route.source_status === 'design_requirement'));
   validateMepCoordination(config, sourceIds());
 });
 
@@ -153,7 +155,10 @@ test('MEP route resolution reports direct coordinates, HVAC refs, and unresolved
 
 test('design requirement plumbing routes cannot reference authoritative plumbing points', () => {
   const invalid = structuredClone(config);
-  const route = invalid.routes.find((item) => item.source_status === 'design_requirement' && item.layer === 'water_supply')!;
+  // 现行配置已无 design_requirement 路线（2026-12-16 花园两条删除后清零），
+  // 合成一条：克隆给水路线改记 design_requirement 并引用权威给排水点位，规则仍须拦截。
+  const route = invalid.routes.find((item) => item.layer === 'water_supply')!;
+  route.source_status = 'design_requirement';
   route.from = 'faucet_kitchen_sink';
   assert.throws(() => validateMepCoordination(invalid, sourceIds()), /must not imply an authoritative plumbing endpoint/);
 });
@@ -165,9 +170,9 @@ test('real render facts resolve all configured MEP routes through HVAC ceiling a
   // 宿主墙/家具索引（issue #98 S1/S3）：沿墙点位不再声明绝对 x/z，端点解析与生产同一构造。
   const factSources = endpointSourcesFromFacts(facts, realPointWalls, realMountHosts);
   const report = resolveMepRoutes(config, factSources);
-  assert.equal(report.total, 185); // 2026-12-16 四间卧室书房下出风口支管 +4，181→185；上一态 181 =  // 2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
+  assert.equal(report.total, 183); // 2026-12-16 四间卧室书房下出风口支管 +4，179→183；上一态 179 =  2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→179；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
   // 路线数随 config/mep-hvac-coordination.yaml 增长；改这个数之前先跑 `npm run verify:mep` 确认 resolved/unresolved 结构没变（resolved=total/unresolved=0 才算健康）
-  assert.equal(report.resolved, 185); // 2026-12-16 四间卧室书房下出风口支管 +4，181→185；上一态 181 =  // 与 total 同步（2026-12-16 业主裁定新增 strong-light-dining-switch-entrance 后 180；2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173；2026-12-13 合入 landing：删路线 173→172 // 与 total 同步（2026-12-12 阳台盆退场 175→173）
+  assert.equal(report.resolved, 183); // 与 total 同步（2026-12-16 四间卧室书房下出风口支管 +4，179→183）（2026-12-16 删除花园两条 requirement 路线，181→179；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance 后 180；2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 后 179；上一态 2026-12-15 删东柜顶第 4 盏筒灯支线后 178） // 与 total 同步（2026-12-14 室内点位与开关后 179） // 2026-12-14 新增垃圾处理器走地路线，172→173；2026-12-13 合入 landing：删路线 173→172 // 与 total 同步（2026-12-12 阳台盆退场 175→173）
   assert.equal(report.unresolved, 0);
   const expectedAirRoutes = ['supply-air-study', 'return-air-study', 'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child'];
   const expectedCondensateRoutes = ['condensate-living', 'condensate-master', 'condensate-study', 'condensate-parent', 'condensate-child'];

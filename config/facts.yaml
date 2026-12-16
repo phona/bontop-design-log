@@ -642,13 +642,16 @@ facts:
     # 声明 144→140；孔位 75→74（w_kit_west@-0.965/-0.985 两孔退出，w_kit_balc_door 两孔新增，w_balc_south@7.200 键浮点舍入）。
     # 2026-12-14 洗烘并排：干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同穿 w_balc_west@(5.8005,1.30)
     # （标高 1.20 / 2.70），按「墙+x+z」键并为一孔，孔位 74→73；实际钻孔仍是不同标高的两处，声明数仍 140。
+    # 2026-12-16 删除入户花园退役给排水两点：water-garden-requirement / drain-garden-requirement
+    # 两路线各带 1 条声明、1 个孔位，随路线删除，声明 145→143、孔位 76→74（rebase 合并树实算；
+    # master 已回退阳台孔洞借孔改道、孔位 77→76，见 PR #302）。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **145 条声明、落在 76 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 74 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*145 条声明、落在 76 个不同孔位\*\*'
+        extract: '合计 \*\*143 条声明、落在 74 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

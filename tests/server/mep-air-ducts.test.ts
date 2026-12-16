@@ -432,7 +432,7 @@ function dxfLabel(id: string): string {
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 185); // 2026-12-16 四间卧室书房下出风口支管 +4，181→185；上一态 181 =  // 2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
+  assert.equal(report.total, 183); // 2026-12-16 四间卧室书房下出风口支管 +4，179→183；上一态 179 = 2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→179；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
   assert.equal(report.unresolved, 0);
   for (const id of MIGRATED_IDS) {
     const entry = routeOf(report, id);
@@ -606,7 +606,7 @@ test('C3：14 条风管 lint findings 计数+码与基线一致，DXF 与算量�
     assert.equal(found.length, expectedCounts[id], `${id} findings ${found.length} !== ${expectedCounts[id]}`);
     if (expectedCodes[id]) assert.deepEqual(found.map((issue) => issue.code).sort(), [...expectedCodes[id]].sort(), `${id} codes`);
   }
-  assert.equal(total, 16, '14 条风管 findings 合计须为 12（合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
+  assert.equal(total, 16, '14 条风管 findings 合计须为 16（2026-12-16 四间卧室书房下出风口支管等 +4 按实算；合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
 
   // DXF 与 lint/takeoff 同读统一出口：健康态 errors 为空、含本批路线标注。
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };

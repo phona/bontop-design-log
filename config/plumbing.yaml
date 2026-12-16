@@ -354,34 +354,6 @@
   height: 0.02
   note: "生活阳台地漏（地面）；DEC-2026-10-06-R1：洗衣机排水改走专用墙排→阳台立管（见 MEP route drain-balcony），**不通本点**，两路不共用防反水；本点仅作阳台地面泄水。DEC-2026-10-08-W01：已画 MEP 路线 `drain-balcony-floor-to-riser`（同平面纯竖直接入 drain_riser_balcony，status inferred / construction_status pending / not_for_construction）；汇入形式（三通/存水弯/水封）与阳台排水立管实测位仍待量房（pending #51）"
 
-- id: faucet_garden
-  room: entry_garden
-  wall: w_ent_east
-  wall_side: west
-  along: 2.23
-  face_offset: -0.06
-  type: faucet
-  water_temp: "cold"
-  water_dn: 20
-  height: 0.8
-  status: inferred
-  construction_status: pending
-  not_for_construction: true
-  note: "2026-11-30 阶段 2 几何重标（B2）：旧宿主墙 w_ent_west（厨房东墙，x 11.11→10.9855）东脸现在面对的是业主 2026-11-30 现场确认的 405mm 宽露天间隙（通往下层），入户花园西界已退到 x=11.5105——旧宿主墙与花园不再相邻，本点旧声明不成立（verify:rules 报 bounds：(11.0455,0.95) 超出 entry_garden）。改挂花园唯一可挂载的实体墙 w_ent_east（西脸，A 节保留的围护墙，非 suppress），along 1.5→2.23（新墙中点，对应花园中大深 z≈0.42，与旧点「花园中央」同意图）。入户花园业主确认能否开孔/接管（开发商已完成区，见 house.yaml corrections 2026-08-02）；若不能，按业主 2026-10-05 已接受的选项删除本点。旧口径（原挂厨房东墙东脸、wall_side east、along 1.5→z=0.95）作废。；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**：给水入户点未定（pending #8，5 处给水 shower_mbath/shower_gbath/faucet_kitchen_sink/faucet_kitchen_purifier/faucet_garden 的路线均以该项为前提）+ 开发商完成面开槽/明敷需物业确认，待量房 + 物业确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；water-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
-
-- id: drain_garden
-  room: entry_garden
-  type: drain
-  drain_dn: 50
-  absolute: true
-  x: 13.0
-  z: 1.5
-  height: 0.02
-  status: inferred
-  construction_status: pending
-  not_for_construction: true
-  note: "入户花园地漏（地面）；入户花园为开发商已完成区（地面/墙面/天花/入户门，见 house.yaml corrections 2026-08-02），能否开孔/接管需量房+物业确认；**若不能，删除该点位**（业主 2026-10-05 已接受此选项）。**本轮不画 MEP route**（业主决定）：是否存在既有排水接点、能否新开孔均需量房 + 物业确认，且入户花园排水走向未定案，待确认后单独深化（pending #44）；另见 原量房台账（已于 S2-B 退场） 设计待决：入户花园 faucet_garden + drain_garden 去留。**2026-12-03 业主裁定：入户花园不做给排水，本点退场、不施工**（标退役保留对象，不物理删除以免 requirement 路由与测试 pin 悬空）；drain-garden-requirement 路由同步标退役。原「待物业确认后可能激活」口径作废。"
-
 # === 新增点位（2026-07-25 基线补齐） ===
 
 - id: drain_kitchen_dishwasher
