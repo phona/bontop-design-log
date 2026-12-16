@@ -1,0 +1,704 @@
+#!/usr/bin/env python3
+"""水电交底图薄渲染器：施工 DXF → 分区域 / 分系统中文交底图（PNG + PDF）。
+
+入口命令：npm run export:mep-briefing（封装见 export-mep-briefing.ts）。
+本脚本也可单独跑：python3 render_mep_briefing.py --dxf <dxf> --out <dir>
+[--mode system|region|all] [--version-label <text>]
+
+纪律（与 scripts/render/plan/render-plan.py 相同）：只渲染 DXF 已有实体，
+不重算几何、不解算摆位；墙体/门洞/房间/管线/点位位置一律读 DXF。
+中文点位名从 config/electrical.yaml / config/plumbing.yaml 的 note 首句
+提炼（提炼不出时按 房间+类型 生成并计数上报），路线中文短名从
+config/mep-hvac-coordination.yaml 的 label 提炼；区域裁切窗从
+config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，不改几何）。
+
+可读性口径源自 2026-11-28 水电 CAD v2（仓外 render_v2.py，本文件为其
+入仓移植+扩展）：一系统一张、干线粗+中文短名、支线细不标注、待核附页；
+2026-12-16 业主追加：全中文标注（点位中文名+高度）+ 按区域分图放大，
+全屋汇一张看不清。候选线（M-CAND-*）虚线 + 横幅注明非施工放线依据。
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import yaml
+
+import ezdxf
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
+from matplotlib.font_manager import FontProperties  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Circle, Polygon as MplPolygon, Rectangle  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[3]  # scripts/render/briefing/ → 仓根
+
+FONT = FontProperties(fname="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+FONT_B = FontProperties(fname="/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc")
+
+# 专业键 → (颜色, 中文名, DXF 子图层后缀)
+DISCIPLINES = {
+    "strong_power": ("#C1272D", "强电", "E"),
+    "weak_power": ("#2E7D32", "弱电", "W"),
+    "water_supply": ("#1565C0", "给水", "S"),
+    "drainage": ("#6D4C41", "排水", "D"),
+    "condensate": ("#00838F", "冷凝水", "C"),
+    "refrigerant": ("#7B1FA2", "冷媒", "R"),
+    "supply_air": ("#00695C", "送风", "SA"),
+    "return_air": ("#827717", "回风", "RA"),
+    "kitchen_exhaust": ("#EF6C00", "排油烟", "EX"),
+    "gas": ("#AD1457", "燃气", "G"),
+    "flue": ("#546E7A", "热水器排烟", "F"),
+}
+SUFFIX_TO_DISCIPLINE = {v[2]: k for k, v in DISCIPLINES.items()}
+
+POINT_STYLE = {
+    "E-POWER": ("#C1272D", "插座/网口"),
+    "E-SWITCH": ("#E65100", "开关/面板"),
+    "E-LIGHT": ("#F9A825", "灯位"),
+    "P-POINTS": ("#1565C0", "水点"),
+    "M-HVAC": ("#7B1FA2", "空调设备"),
+}
+
+TYPE_LABEL = {
+    "socket": "插座", "floor_socket": "地插", "switch": "开关",
+    "switch_2way": "双控开关", "network": "网口", "ac_controller": "线控面板",
+    "strong_panel": "强电箱", "weak_panel": "弱电箱", "dome": "吸顶灯",
+    "downlight": "筒灯", "ceiling_light": "顶灯", "night_light": "夜灯",
+    "motion_sensor": "感应器", "faucet": "龙头", "drain": "排水口",
+    "shower": "花洒", "shower_inlet": "淋浴进水口", "toilet": "马桶",
+    "drain_riser": "排水立管", "gas_meter": "燃气表", "duct": "风口",
+    "water_supply": "给水点", "pump_reserve": "增压泵预留",
+    "water_heater": "热水器", "flue_outlet": "排烟出口",
+    "gas_connection": "燃气接口",
+}
+
+# id 词元 → 中文限定词（提炼失败时的回退命名词表，不是逐点死映射）
+ID_LEXICON = [
+    ("fridge", "冰箱"), ("washer", "洗衣机"), ("dryer", "烘干机"),
+    ("waterheater", "热水器"), ("batheheater", "浴霸"), ("toilet", "马桶"),
+    ("vanity", "台盆"), ("shower", "淋浴"), ("disposer", "垃圾处理器"),
+    ("dishwasher", "洗碗机"), ("purifier", "净水器"), ("oven", "微蒸烤"),
+    ("hood", "烟机"), ("gas", "燃气"), ("island", "导台"),
+    ("curtain", "窗帘"), ("gateway", "网关"), ("weakbox", "弱电箱"),
+    ("robot", "机器人"), ("waterbar", "水吧"), ("desk", "书桌"),
+    ("bed", "床头"), ("tv", "电视"), ("ac", "空调"), ("ap", "AP"),
+    ("kitchen", "厨房"), ("balcony", "阳台"), ("entry", "玄关"),
+    ("foyer", "玄关"), ("corridor", "走廊"), ("dining", "餐厅"),
+    ("living", "客厅"), ("master", "主卧"), ("child", "儿童房"),
+    ("guest", "客房"), ("study", "书房"), ("parent", "书房"),
+    ("mbath", "主卫"), ("gbath", "客卫"), ("garden", "入户花园"),
+    ("sensor", "感应"), ("night", "夜灯"), ("panel", "面板"),
+    ("outdoor", "外机"), ("indoor", "内机"), ("floor", "地漏"),
+    ("sink", "水槽"), ("counter", "台面"), ("cabinet", "电器柜"),
+    ("extra", "备用"), ("door", "门口"), ("bay", "飘窗"),
+    ("appliance", "电器柜"), ("counter", "台面"),
+]
+
+# 分系统图只标关键点的中文名（v2 口径）；分区域图全点位中文标注。
+KEY_POINT_IDS = {
+    "panel_strong_entry_left", "panel_weak_entry_left", "water_entry",
+    "water_heater", "gas_meter_kitchen", "drain_riser_master_bath",
+    "drain_riser_guest_bath", "drain_riser_kitchen", "drain_riser_balcony",
+    "outdoor_a2", "vrf_outdoor_a2", "indoor_living", "indoor_dining",
+    "indoor_master", "indoor_parent", "indoor_study", "indoor_child",
+}
+
+# 区域划分：(区域名, 房间 id 列表)。每区出电 / 水与空调两张，避免密麻。
+# (区域名, 房间 id, 本地 z 裁切范围或 None)；客餐厅纵深大，拆南北两张防密麻。
+REGIONS = [
+    ("厨房与生活阳台", ["kitchen", "balcony"], None),
+    ("餐厅玄关与走廊", ["living_dining", "entry_garden", "main_corridor"], (1.8, 6.6)),
+    ("客厅", ["living_dining", "main_corridor"], (6.0, 11.2)),
+    ("主卧与主卫", ["master_bedroom", "master_bath"], None),
+    ("儿童房与客卫", ["bedroom_nw", "guest_bath"], None),
+    ("书房与客房", ["study", "bedroom_se"], None),
+]
+
+SYSTEM_SHEETS = [
+    ("电气", ["strong_power", "weak_power"], ["E-POWER", "E-SWITCH", "E-LIGHT"]),
+    ("给排水", ["water_supply", "drainage"], ["P-POINTS"]),
+    ("空调与排烟燃气",
+     ["refrigerant", "condensate", "supply_air", "return_air",
+      "kitchen_exhaust", "gas", "flue"], ["M-HVAC"]),
+]
+
+TRUNK_KEYWORDS = ["主干", "干线", "主管", "干管", "总阀"]
+NOTE_REJECT_WORDS = [
+    "裁定", "迭代", "新增", "改挂", "改名", "退役", "冻结", "确认",
+    "移至", "随迁", "加长", "南移", "北移", "东移", "西移", "上移",
+    "下移", "取消", "删除", "补齐", "改为", "原位", "历史", "方案",
+    "位置不动", "本点", "坐标", "高度", "机身", "不再", "随柜", "随盆",
+    "关于", "对称", "中轴", "=", "为餐", "位置取", "中心", "锚点",
+    "需求", "西臂", "可以留", "成本", "同侧",
+]
+
+
+def _strip_note_prefix(note: str) -> str:
+    s = note.replace("**", "").strip()
+    for _ in range(4):
+        prev = s
+        s = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", s)
+        s = re.sub(r"^[^：:]{0,70}(裁定|迭代|冻结|确认|退役|新增)[^：:]{0,70}[：:]\s*", "", s)
+        s = re.sub(r"^\d{4}-\d{2}-\d{2}[^：:；。]{0,40}[：:；]\s*", "", s)
+        s = re.sub(r"^DEC-[A-Za-z0-9-]+[^：:]{0,20}[：:]\s*", "", s)
+        s = re.sub(r"^方案[A-Z]\s*", "", s)
+        s = re.sub(r"^(历史旧位|状态依据|原注)[：:]\s*", "", s)
+        if s == prev:
+            break
+    return s
+
+
+def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
+    """从 note 首句提炼中文短名；返回 (名称, 是否回退生成)。"""
+    note = _strip_note_prefix(str(point.get("note") or ""))
+    head = re.split(r"[（(：:；。·\n]", note, maxsplit=1)[0].strip()
+    head = re.split(r"改挂|改走|移至|随迁|改为|改名", head, maxsplit=1)[0].strip()
+    head = head.split("，")[0].strip() if len(head) > 14 else head
+    head = re.sub(r"取电区$", "插座", head)
+    head = re.sub(r"位$", "", head) if head.endswith("书桌位") else head
+    english = len(re.findall(r"[A-Za-z]", head))
+    if (3 <= len(head) <= 16 and english <= 2
+            and not any(w in head for w in NOTE_REJECT_WORDS)
+            and not head[0].isdigit()):
+        type_label = TYPE_LABEL.get(str(point.get("type")), "")
+        if type_label and not head.endswith(type_label) and len(head) <= 8:
+            head = head + type_label
+        return head, False
+    # 回退：房间名 + id 限定词 + 类型名
+    pid = str(point.get("id", ""))
+    qualifier = ""
+    parts = pid.split("_")
+    for token, zh in ID_LEXICON:
+        if token in parts:
+            qualifier = zh
+            break
+    if not qualifier:
+        for token, zh in sorted(ID_LEXICON, key=lambda kv: -len(kv[0])):
+            if token in pid:
+                qualifier = zh
+                break
+    type_label = TYPE_LABEL.get(str(point.get("type")), "点位")
+    name = f"{room_name}{qualifier}{type_label}" if qualifier not in room_name \
+        else f"{room_name}{type_label}"
+    return name, True
+
+
+def short_route_name(route: dict) -> str:
+    """路线中文短名：优先 config label 首句，沿用 v2 干线短名口径。"""
+    label = _strip_note_prefix(str(route.get("label") or ""))
+    head = re.split(r"[（(：:；。·\n，]", label, maxsplit=1)[0].strip()
+    m = re.search(r"(主干|干线|主管|干管)", head)
+    if m:
+        head = head[: m.end()]
+    if 2 <= len(head) <= 14 and not any(w in head for w in NOTE_REJECT_WORDS):
+        return head
+    disc = DISCIPLINES.get(str(route.get("layer")), (None, "管线"))[1]
+    return f"{disc}线"
+
+
+def is_trunk(route: dict) -> bool:
+    if route.get("layer") == "weak_power":
+        return True
+    text = f"{route.get('id', '')} {route.get('label', '')}"
+    text = text.replace("自干线", "").replace("由干线", "").replace("经干线", "")
+    if any(k in text for k in TRUNK_KEYWORDS):
+        return True
+    return route.get("layer") == "water_supply" and "回水管" in text
+
+
+def discipline_of_layer(layer: str) -> str | None:
+    m = re.match(r"^M-(?:CAND|ROUTE)-([A-Z]+)$", layer)
+    return SUFFIX_TO_DISCIPLINE.get(m.group(1)) if m else None
+
+
+def load_yaml(path: Path):
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh)
+
+
+class BriefingData:
+    def __init__(self, dxf_path: Path):
+        self.doc = ezdxf.readfile(str(dxf_path), encoding="utf-8")
+        self.ents = list(self.doc.modelspace())
+        geometry = load_yaml(ROOT / "config/layout/model-geometry.yaml")
+        self.vertices = {v["id"]: (v["x"], v["z"]) for v in geometry["vertices"]}
+        self.rooms = {r["id"]: r for r in geometry["rooms"]}
+        self.room_names = {rid: r.get("name", rid) for rid, r in self.rooms.items()}
+        self.points: dict[str, dict] = {}
+        self.fallback_names = 0
+        for fname in ("config/electrical.yaml", "config/plumbing.yaml"):
+            for point in load_yaml(ROOT / fname) or []:
+                room_name = self.room_names.get(point.get("room"), "")
+                name, fallback = extract_point_name(point, room_name)
+                self.fallback_names += int(fallback)
+                self.points[point["id"]] = {**point, "_zh_name": name}
+        coordination = load_yaml(ROOT / "config/mep-hvac-coordination.yaml")
+        self.routes = {r["id"]: r for r in coordination.get("routes", [])}
+
+    def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
+        xs, zs = [], []
+        for rid in room_ids:
+            for vid in self.rooms[rid].get("boundary", []):
+                if vid in self.vertices:
+                    x, z = self.vertices[vid]
+                    xs.append(x * 1000)
+                    zs.append(-z * 1000)  # DXF y = -local_z * 1000（toDxf 口径）
+        return (min(xs) - margin_mm, max(xs) + margin_mm,
+                min(zs) - margin_mm, max(zs) + margin_mm)
+
+    def whole_bounds(self):
+        xs, ys = [], []
+        for e in self.ents:
+            if e.dxftype() == "LINE" and e.dxf.layer.startswith("A-"):
+                xs += [e.dxf.start.x, e.dxf.end.x]
+                ys += [e.dxf.start.y, e.dxf.end.y]
+        pad = 500
+        return min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
+
+
+class LabelPlacer:
+    """贪心标注避让：按候选偏移依次试，取第一个不与已放标注重叠的位置。"""
+
+    def __init__(self, mm_per_pt: float, view=None):
+        self.boxes: list[tuple[float, float, float, float]] = []
+        self.mm_per_pt = mm_per_pt
+        self.view = view
+
+    def reserve(self, x, y, w, h):
+        self.boxes.append((x, y, w, h))
+
+    def place(self, ax, x, y, text, color, fontsize, bold=False):
+        w = max(1, len(text)) * fontsize * self.mm_per_pt * 0.98
+        h = fontsize * self.mm_per_pt * 1.45
+        gap = 130
+        offsets = [(gap, gap), (gap, -h - gap), (-w - gap, gap),
+                   (-w - gap, -h - gap), (gap, -h / 2), (-w - gap, -h / 2),
+                   (-w / 2, gap), (-w / 2, -h - gap)]
+        best = None
+        for dx, dy in offsets:
+            bx, by = x + dx, y + dy
+            if self.view is not None:
+                vx0, vx1, vy0, vy1 = self.view
+                bx = min(max(bx, vx0 + 60), vx1 - w - 60)
+                by = min(max(by, vy0 + 60), vy1 - h - 60)
+            overlap = sum(
+                1 for (ox, oy, ow, oh) in self.boxes
+                if bx < ox + ow and bx + w > ox and by < oy + oh and by + h > oy)
+            if overlap == 0:
+                best = (bx, by)
+                break
+            if best is None or overlap < best[2]:
+                best = (bx, by, overlap)
+        bx, by = best[0], best[1]
+        ax.plot([x, bx + (w if bx < x else 0)], [y, by + h / 2],
+                color=color, lw=0.45, alpha=0.55)
+        ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
+                fontsize=fontsize, color=color, va="bottom", ha="left",
+                bbox=dict(boxstyle="round,pad=0.22", facecolor="white",
+                          edgecolor="none", alpha=0.88), zorder=30)
+        self.boxes.append((bx, by, w, h))
+
+
+def _in_bounds(x, y, bounds, pad=0):
+    x0, x1, y0, y1 = bounds
+    return x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad
+
+
+def _seg_intersects_bounds(s, e, bounds):
+    return _in_bounds(s.x, s.y, bounds, 300) or _in_bounds(e.x, e.y, bounds, 300)
+
+
+class Sheet:
+    def __init__(self, data: BriefingData, title: str, subtitle: str,
+                 bounds, version_label: str):
+        self.data = data
+        self.title = title
+        self.bounds = bounds
+        self.version_label = version_label
+        self.fig = plt.figure(figsize=(16.54, 11.69), dpi=220)  # A3 横向
+        self.ax = self.fig.add_axes([0.012, 0.17, 0.976, 0.755])
+        x0, x1, y0, y1 = bounds
+        # 等比补齐图幅，避免裁切窗长宽比拉伸几何
+        view_w, view_h = x1 - x0, y1 - y0
+        target = (16.54 * 0.976) / (11.69 * 0.755)
+        if view_w / view_h < target:
+            grow = (view_h * target - view_w) / 2
+            x0, x1 = x0 - grow, x1 + grow
+        else:
+            grow = (view_w / target - view_h) / 2
+            y0, y1 = y0 - grow, y1 + grow
+        self.view = (x0, x1, y0, y1)
+        self.ax.set_xlim(x0, x1)
+        self.ax.set_ylim(y0, y1)
+        self.ax.set_aspect("equal")
+        self.ax.axis("off")
+        mm_per_pt = (x1 - x0) / (16.54 * 0.976 * 72)
+        self.placer = LabelPlacer(mm_per_pt, view=self.view)
+        self.scale_denominator = max(1, round((x1 - x0) / (16.54 * 0.976 * 25.4)))
+        self._header(subtitle)
+
+    def _header(self, subtitle):
+        self.fig.text(0.012, 0.962, f"邦泰璟和 701 · 水电交底图 · {self.title}",
+                      fontproperties=FONT_B, fontsize=19)
+        self.fig.text(0.012, 0.932, subtitle, fontproperties=FONT,
+                      fontsize=10.5, color="#333333")
+        self.fig.text(0.988, 0.962, "北 ↑", fontproperties=FONT_B,
+                      fontsize=15, ha="right")
+        self.fig.text(0.988, 0.932, self.version_label, fontproperties=FONT,
+                      fontsize=10, ha="right", color="#333333")
+        # 候选线横幅
+        self.fig.patches.append(Rectangle(
+            (0.012, 0.895), 0.976, 0.026, facecolor="#FFF3E0",
+            edgecolor="#EF6C00", transform=self.fig.transFigure, clip_on=False))
+        self.fig.text(0.02, 0.901,
+                      "⚠ 全部管线为候选线（M-CAND）· 非施工放线依据 · "
+                      "点位施工前现场复尺",
+                      fontproperties=FONT_B, fontsize=11, color="#B71C1C")
+
+    def footer(self, legend_items, note):
+        x = 0.012
+        for color, name, dashed in legend_items:
+            self.fig.lines.append(Line2D(
+                [x, x + 0.026], [0.125, 0.125], color=color, lw=2.6,
+                linestyle=(0, (4, 2)) if dashed else "-",
+                transform=self.fig.transFigure, clip_on=False))
+            self.fig.text(x + 0.03, 0.118, name, fontproperties=FONT, fontsize=9.5)
+            x += 0.03 + 0.0105 * len(name) + 0.016
+            if x > 0.9:
+                break
+        self.fig.text(0.012, 0.082, note, fontproperties=FONT, fontsize=9.5,
+                      color="#333333", wrap=True)
+        self.fig.text(0.012, 0.045,
+                      f"图幅约 1:{self.scale_denominator}（A3）· 北朝上 · "
+                      "干线带中文名、支线不逐条标名 · 高度为完成面标高",
+                      fontproperties=FONT, fontsize=9.5, color="#333333")
+        # 比例尺：1m
+        mm_per_m = 1000 / (self.view[1] - self.view[0]) * 0.976
+        self.fig.lines.append(Line2D(
+            [0.012, 0.012 + mm_per_m], [0.02, 0.02], color="black", lw=3,
+            transform=self.fig.transFigure, clip_on=False))
+        self.fig.text(0.012, 0.026, "0        1m", fontproperties=FONT, fontsize=9)
+
+    def draw_base(self, faint=False):
+        ax = self.ax
+        for e in self.data.ents:
+            layer, kind = e.dxf.layer, e.dxftype()
+            if kind == "SOLID" and layer == "A-WALL-SHEAR":
+                pts = [(e.dxf.vtx0.x, e.dxf.vtx0.y), (e.dxf.vtx1.x, e.dxf.vtx1.y),
+                       (e.dxf.vtx2.x, e.dxf.vtx2.y), (e.dxf.vtx3.x, e.dxf.vtx3.y)]
+                if any(_in_bounds(x, y, self.view, 300) for x, y in pts):
+                    ax.add_patch(MplPolygon(pts, closed=True,
+                                            facecolor="#BDBDBD", edgecolor="none"))
+                continue
+            if kind == "ARC" and layer == "A-DOOR":
+                c, r = e.dxf.center, e.dxf.radius
+                if _in_bounds(c.x, c.y, self.view, r):
+                    th = [math.radians(a) for a in
+                          range(int(e.dxf.start_angle), int(e.dxf.end_angle) + 1, 4)]
+                    if e.dxf.end_angle < e.dxf.start_angle:
+                        th = [math.radians(a % 360) for a in
+                              range(int(e.dxf.start_angle),
+                                    int(e.dxf.end_angle) + 361, 4)]
+                    ax.plot([c.x + r * math.cos(t) for t in th],
+                            [c.y + r * math.sin(t) for t in th],
+                            color="#9E9E9E", lw=0.7)
+                continue
+            if kind != "LINE":
+                continue
+            s, en = e.dxf.start, e.dxf.end
+            if not _seg_intersects_bounds(s, en, self.view):
+                continue
+            style = {
+                "A-ROOM": ("#616161", 0.7, "-"),
+                "A-WALL": ("#212121", 1.7, "-"),
+                "A-WALL-SHEAR": ("#212121", 1.7, "-"),
+                "A-WALL-DEMO": ("#C1272D", 1.2, (0, (5, 3))),
+                "A-WALL-INFILL": ("#EF6C00", 1.0, (0, (4, 3))),
+                "A-OPENING": ("#424242", 0.9, "-"),
+                "A-GLAZING": ("#2F6FB2", 1.1, "-"),
+                "A-DOOR": ("#424242", 0.9, "-"),
+                "A-FURN": ("#D7D7D7", 0.5, "-"),
+                "C-CEIL": ("#BBDEFB", 0.7, (0, (6, 4))),
+            }.get(layer)
+            if style:
+                color, lw, ls = style
+                ax.plot([s.x, en.x], [s.y, en.y],
+                        color="#BDBDBD" if faint else color, lw=lw, linestyle=ls,
+                        solid_capstyle="round", zorder=2)
+        # 房间名（DXF A-ROOM 中文名），预留避让盒
+        for e in self.data.ents:
+            if e.dxf.layer == "A-ROOM" and e.dxftype() == "TEXT":
+                text = e.dxf.text.strip()
+                if not text or text.startswith("R"):
+                    continue
+                ins = e.dxf.insert
+                if _in_bounds(ins.x, ins.y, self.view):
+                    self.ax.text(ins.x, ins.y, text, fontproperties=FONT_B,
+                                 fontsize=12, color="#616161", zorder=3)
+                    self.placer.reserve(ins.x, ins.y, len(text) * 260, 420)
+
+    def draw_routes(self, disciplines, room_ids=None):
+        """画指定专业管线；room_ids 非空时只画与区域裁切窗相交的线段。"""
+        drawn = Counter()
+        trunk_labels = []
+        for e in self.data.ents:
+            disc = discipline_of_layer(e.dxf.layer)
+            if disc not in disciplines:
+                continue
+            color = DISCIPLINES[disc][0]
+            candidate = e.dxf.layer.startswith("M-CAND")
+            if e.dxftype() == "LINE":
+                s, en = e.dxf.start, e.dxf.end
+                if room_ids is not None and not _seg_intersects_bounds(s, en, self.bounds):
+                    continue
+                if not _seg_intersects_bounds(s, en, self.view):
+                    continue
+                # 干/支粗细按线段所属路线判定需路线归属；DXF 线段无路线 id，
+                # 故整专业统一中粗虚线，干线靠中文名标注识别（v2 追踪法已弃：
+                # 当前 DXF 按专业拆子层，逐段归属不可靠，追踪会串线）。
+                self.ax.plot([s.x, en.x], [s.y, en.y], color=color, lw=1.05,
+                             linestyle=(0, (5, 2.5)) if candidate else "-",
+                             alpha=0.68, solid_capstyle="round", zorder=6)
+                drawn[disc] += 1
+            elif e.dxftype() == "CIRCLE":
+                c = e.dxf.center
+                if _in_bounds(c.x, c.y, self.view):
+                    self.ax.add_patch(Circle((c.x, c.y), min(e.dxf.radius, 90),
+                                             fill=False, edgecolor=color,
+                                             lw=0.8, zorder=7))
+            elif e.dxftype() == "TEXT":
+                route_id = e.dxf.text.split()[0]
+                route = self.data.routes.get(route_id)
+                if route and is_trunk(route):
+                    ins = e.dxf.insert
+                    if _in_bounds(ins.x, ins.y, self.view):
+                        trunk_labels.append((ins.x, ins.y,
+                                             short_route_name(route), color))
+        seen_names = set()
+        for x, y, name, color in trunk_labels:
+            if name in seen_names:
+                continue
+            seen_names.add(name)
+            self.placer.place(self.ax, x, y, name, color, 8, bold=True)
+        return drawn
+
+    def draw_points(self, layers, room_ids=None, label_all=False):
+        labelled = 0
+        seen_pos = set()
+        circles = {}
+        for e in self.data.ents:
+            if e.dxf.layer in layers and e.dxftype() == "CIRCLE":
+                circles.setdefault(e.dxf.layer, []).append(
+                    (e.dxf.center.x, e.dxf.center.y))
+        for e in self.data.ents:
+            if e.dxf.layer not in layers:
+                continue
+            color = POINT_STYLE[e.dxf.layer][0]
+            if e.dxftype() == "CIRCLE":
+                c = e.dxf.center
+                if room_ids is not None:
+                    near = [(abs(t.dxf.insert.x - c.x) + abs(t.dxf.insert.y - c.y),
+                             t.dxf.text.split()[0])
+                            for t in self.data.ents
+                            if t.dxf.layer == e.dxf.layer and t.dxftype() == "TEXT"]
+                    if near:
+                        _d, pid = min(near)
+                        point = self.data.points.get(pid)
+                        if point is not None and point.get("room") not in room_ids:
+                            continue
+                if _in_bounds(c.x, c.y, self.view):
+                    self.ax.add_patch(Circle((c.x, c.y), min(max(e.dxf.radius, 40), 48),
+                                             fill=True, facecolor="white",
+                                             edgecolor=color, lw=1.4, zorder=10))
+            elif e.dxftype() == "TEXT":
+                pid = e.dxf.text.split()[0]
+                ins = e.dxf.insert
+                if not _in_bounds(ins.x, ins.y, self.view):
+                    continue
+                point = self.data.points.get(pid)
+                if room_ids is not None:
+                    if point is None or point.get("room") not in room_ids:
+                        continue
+                    if not _in_bounds(ins.x, ins.y, self.bounds, 250):
+                        continue
+                if not label_all and pid not in KEY_POINT_IDS:
+                    continue
+                pos_key = (pid, round(ins.x / 200), round(ins.y / 200))
+                if pos_key in seen_pos:
+                    continue
+                seen_pos.add(pos_key)
+                if point is not None:
+                    name = point["_zh_name"]
+                    height = point.get("height")
+                    count = point.get("count")
+                else:
+                    name = _hvac_point_name(pid)
+                    height, count = None, None
+                text = name
+                if height is not None:
+                    text += f" 高{height:g}m"
+                if count and int(count) > 1:
+                    text += f" ×{int(count)}位"
+                anchor = min(circles.get(e.dxf.layer, [(ins.x, ins.y)]),
+                             key=lambda c: (c[0] - ins.x) ** 2 + (c[1] - ins.y) ** 2)
+                if (anchor[0] - ins.x) ** 2 + (anchor[1] - ins.y) ** 2 > 600 ** 2:
+                    anchor = (ins.x, ins.y)
+                self.placer.place(self.ax, anchor[0], anchor[1], text, color, 8)
+                labelled += 1
+        return labelled
+
+
+def _hvac_point_name(pid: str) -> str:
+    for token, zh in [("indoor_living", "客厅内机"), ("indoor_dining", "餐厅内机"),
+                      ("indoor_master", "主卧内机"), ("indoor_parent", "书房内机"),
+                      ("indoor_study", "客房内机"), ("indoor_child", "儿童房内机"),
+                      ("outdoor", "外机"), ("power", "空调电源")]:
+        if token in pid:
+            return zh
+    return "空调设备"
+
+
+def _pending_name(pid: str) -> str:
+    parts = []
+    for token, zh in [("condensate", "冷凝水"), ("supply", "送风"),
+                      ("return", "回风"), ("access", "检修口"),
+                      ("branch", "分支点"), ("bend", "弯头点"),
+                      ("outlet", "排放口"), ("discharge", "排放点"),
+                      ("deco", "装饰风口"), ("corridor", "走廊"),
+                      ("living", "客厅"), ("dining", "餐厅"),
+                      ("master", "主卧"), ("study", "书房"),
+                      ("parent", "书房"), ("child", "儿童房"),
+                      ("platform", "平台"), ("candidate", "")]:
+        if token in pid and zh and zh not in parts:
+            parts.append(zh)
+    return "".join(parts) + "待核" if parts else "待核点"
+
+
+
+def build_sheets(data: BriefingData, mode: str, version_label: str):
+    sheets = []  # (文件名, Sheet)
+    whole = data.whole_bounds()
+    if mode in ("region", "all"):
+        for idx, (region_name, room_ids, z_clip) in enumerate(REGIONS, start=1):
+            bounds = data.region_bounds(room_ids, margin_mm=450)
+            if z_clip is not None:
+                x0, x1, y0, y1 = bounds
+                bounds = (x0, x1, max(y0, -z_clip[1] * 1000),
+                          min(y1, -z_clip[0] * 1000))
+            # 电图：强弱电 + 全部电点位中文标注
+            sheet = Sheet(data, f"区域{idx} {region_name} · 电",
+                          "强电/弱电走线（候选虚线）+ 插座开关灯位中文名与高度",
+                          bounds, version_label)
+            sheet.draw_base()
+            sheet.draw_routes(["strong_power", "weak_power"], room_ids)
+            n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
+                                  room_ids, label_all=True)
+            sheet.footer(
+                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True)
+                 for d in ("strong_power", "weak_power")]
+                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                   for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
+                + [("#212121", "墙体", False), ("#2F6FB2", "玻璃幕墙", False)],
+                f"本区标注点位 {n} 个。低位线走地面、高位与空调供电走顶，"
+                "以现场交底放线为准；跨区干线在本图裁切窗内连续显示。")
+            sheets.append((f"区域{idx}-{region_name}-电.png", sheet))
+            # 水与空调图
+            sheet = Sheet(data, f"区域{idx} {region_name} · 水与空调",
+                          "给排水/冷媒/冷凝/送回风/排烟燃气（候选虚线）+ 水点与空调设备",
+                          bounds, version_label)
+            sheet.draw_base()
+            discs = ["water_supply", "drainage", "refrigerant", "condensate",
+                     "supply_air", "return_air", "kitchen_exhaust", "gas", "flue"]
+            sheet.draw_routes(discs, room_ids)
+            n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids, label_all=True)
+            sheet.footer(
+                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True) for d in discs]
+                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                   for l in ("P-POINTS", "M-HVAC")],
+                f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，待 SKU 与量房定位）；"
+                "排水坡度与立管位置现场复核。")
+            sheets.append((f"区域{idx}-{region_name}-水与空调.png", sheet))
+    if mode in ("system", "all"):
+        for name, discs, layers in SYSTEM_SHEETS:
+            sheet = Sheet(data, f"分系统 · {name}",
+                          "全屋总览：干线中文名 + 关键点；逐点位中文名与高度见分区域图",
+                          whole, version_label)
+            sheet.draw_base()
+            sheet.draw_routes(discs)
+            n = sheet.draw_points(layers, label_all=False)
+            sheet.footer(
+                [(DISCIPLINES[d][0], DISCIPLINES[d][1], True) for d in discs]
+                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False) for l in layers],
+                f"关键点标注 {n} 个；支线细线不逐条标名，完整点位见分区域图与 DXF。")
+            sheets.append((f"分系统-{name}.png", sheet))
+        # 待核附页
+        sheet = Sheet(data, "待核附页",
+                      "候选设备点（锚点/端子/检修口）——不进主图，交底逐项确认",
+                      whole, version_label)
+        sheet.draw_base(faint=True)
+        names = []
+        for e in data.ents:
+            if e.dxf.layer == "M-CAND" and e.dxftype() == "CIRCLE":
+                c = e.dxf.center
+                sheet.ax.add_patch(Circle((c.x, c.y), 130, fill=False,
+                                          edgecolor="#757575", lw=1.1,
+                                          linestyle=(0, (3, 3)), zorder=8))
+            elif e.dxf.layer == "M-CAND" and e.dxftype() == "TEXT":
+                pid = e.dxf.text.split()[0]
+                ins = e.dxf.insert
+                name = _pending_name(pid)
+                names.append(name)
+                sheet.placer.place(sheet.ax, ins.x, ins.y, name, "#616161", 7.5)
+        sheet.footer([("#757575", "待核设备点（虚线圈）", True),
+                      ("#BDBDBD", "墙体/房间（淡显）", False)],
+                     f"待核设备点共 {len(names)} 个：空调厂家图、立管实测、"
+                     "检修口定位确认后才能转施工依据。")
+        sheets.append(("待核附页.png", sheet))
+    return sheets
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="水电交底图渲染（DXF 薄渲染）")
+    parser.add_argument("--dxf", required=True, help="施工 DXF 路径")
+    parser.add_argument("--out", required=True, help="输出目录")
+    parser.add_argument("--mode", choices=["system", "region", "all"],
+                        default="all")
+    parser.add_argument("--version-label", default="",
+                        help="图面版本注记（如 commit 短 hash + 日期）")
+    args = parser.parse_args(argv)
+    dxf_path = Path(args.dxf)
+    if not dxf_path.is_file():
+        print(f"ERROR DXF 不存在：{dxf_path}", file=sys.stderr)
+        return 2
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        data = BriefingData(dxf_path)
+    except Exception as exc:  # 配置/DXF 读取失败要说清
+        print(f"ERROR 读取 DXF/配置失败：{exc}", file=sys.stderr)
+        return 2
+    sheets = build_sheets(data, args.mode, args.version_label)
+    pdf_path = out_dir / "水电交底图.pdf"
+    with PdfPages(pdf_path) as pdf:
+        for filename, sheet in sheets:
+            png_path = out_dir / filename
+            sheet.fig.savefig(png_path)
+            pdf.savefig(sheet.fig)
+            plt.close(sheet.fig)
+            print(f"图 -> {png_path}")
+    print(f"PDF -> {pdf_path}（{len(sheets)} 页）")
+    print(f"点位中文名回退生成 {data.fallback_names} 个"
+          f"（共 {len(data.points)} 个配置点位，其余由 note 首句提炼）")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
