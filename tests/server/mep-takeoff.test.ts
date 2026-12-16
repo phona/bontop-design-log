@@ -70,8 +70,8 @@ test('线径解析只认显式字符串，猜不了', () => {
   assert.equal(parseWireSizeMm2('待厂家铭牌核验'), null);
 });
 
-test('端点全部可解析：178 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
-  assert.equal(resolution.total, 178); // 2026-12-16 弱电不走吊顶删 weak-ap-master，179→178；上一态 179 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = 2026-12-16 业主裁定删四条弱电路线，179→175；2026-12-16 删除花园两条 requirement 路线，181→179 // 2026-12-16 业主裁定：新增门边餐灯双控开关供电路线 strong-light-dining-switch-entrance，179→180 // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing：删路线 173→172 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）
+test('端点全部可解析：179 条路由 0 悬空（含 hvac anchors 的 bend_corridor）', () => {
+  assert.equal(resolution.total, 179); // 2026-12-16 弱电不走吊顶删 weak-ap-master，179→178；上一态 179 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = 2026-12-16 业主裁定删四条弱电路线，179→175；2026-12-16 删除花园两条 requirement 路线，181→179 // 2026-12-16 业主裁定：新增门边餐灯双控开关供电路线 strong-light-dining-switch-entrance，179→180 // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 strong-power-living-tv-east / weak-living-east / strong-light-living-east-down-4-branch / strong-light-entry-sensor 四条、删 strong-power-living-tv-high 一条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173；2026-12-13 合入 landing：删路线 173→172 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174；2026-12-10 两条灯带供电 MEP 路线退场 177→175；此前合并树 175→177（远端删花园两路线、DN32 作废主管后 175，B1 加 flue/gas 两条候选线）
   assert.equal(resolution.unresolved, 0);
 });
 
@@ -367,16 +367,15 @@ test('显形项契约：unresolved 只允许"主干线径未裁定"这一条', (
   assert.equal(takeoff.feasibleForQuote, false, '主干线径未裁定前不得进入报价');
 });
 
-test('requirement/candidate 路由只显形不计量：3 条待决（DEC-2026-10-17-R13；花园两条已于 2026-12-16 删除）', () => {
+test('requirement/candidate 路由只显形不计量：2 条待决（主卫热水 2026-12-16 改 physical 显形）（DEC-2026-10-17-R13；花园两条已于 2026-12-16 删除）', () => {
   // 2026-10-07 v1：6 条给水 + 1 条排水 requirement 已按推断锚点提升为 physical（uncertainty ±0.3m、
   // construction_status 恒 pending），剩余 2 条属 pending-site-data 第48项"入户花园去留未决"——未决不计量的。
   // DEC-2026-10-17-R13：3 条 v1 估算水路（kitchen / hot-mbath / hot-gbath）显式声明 route_kind: candidate
   //（reason 载明 ±0.3m 估算、量房日按实重画），与 garden 两条同样只显形、不进管长——
   // 与 C8「臆测数据不进量」业主裁定同向；量房实测重画为 physical 后长度自然回归。
-  assert.equal(takeoff.requirementRoutes.length, 3);
+  assert.equal(takeoff.requirementRoutes.length, 2);
   assert.deepEqual(takeoff.requirementRoutes.map((item) => item.id).sort(), [
     'water-hot-water-gbath-requirement',
-    'water-hot-water-mbath-requirement',
     'water-kitchen-requirement',
   ]);
   assert.ok(takeoff.requirementRoutes.every((item) => item.routeKind === 'requirement' || item.routeKind === 'candidate'));
