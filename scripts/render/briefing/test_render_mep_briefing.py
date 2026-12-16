@@ -23,6 +23,9 @@ from render_mep_briefing import (  # noqa: E402
     circuit_rows, control_rows, endpoint_labels, parse_point_text,
     read_configs, resolve_label_height_count, short_route_name,
     unassigned_point_rows, wall_dimension_text, wrap_text,
+    ROUTE_ALPHAS, ROUTE_LINEWIDTHS,
+    _legend_label_entry, _legend_line_entries, _legend_point_entries,
+    _legend_route_entries,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -462,3 +465,42 @@ class TestConstructionPack(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLegendAndLinewidths(unittest.TestCase):
+    """2026-12-16 业主：图上没有说明 + 细线不够明显。"""
+
+    def test_branch_clearly_visible_but_thinner_than_trunk(self):
+        # 支线加粗加深（旧 0.6pt/alpha0.55），A3 缩 A4 仍可辨；
+        # 与干线拉开 ≥2 倍不糊
+        self.assertGreaterEqual(ROUTE_LINEWIDTHS["branch"], 1.1)
+        self.assertGreaterEqual(ROUTE_ALPHAS["branch"], 0.85)
+        self.assertGreaterEqual(
+            ROUTE_LINEWIDTHS["trunk"] / ROUTE_LINEWIDTHS["branch"], 2.0)
+        self.assertGreater(ROUTE_LINEWIDTHS["home_run"],
+                           ROUTE_LINEWIDTHS["branch"])
+        self.assertLess(ROUTE_LINEWIDTHS["home_run"],
+                        ROUTE_LINEWIDTHS["trunk"])
+
+    def test_route_legend_explains_thick_thin_dashed(self):
+        labels = [e[2] for e in _legend_route_entries()]
+        joined = "；".join(labels)
+        self.assertIn("粗实线＝干线", joined)
+        self.assertIn("细实线＝支线", joined)
+        self.assertIn("虚线圈＝待核", joined)
+        self.assertIn("候选线", joined)
+        # 图例线样粗细与图面实际线宽同源
+        kinds = {e[2]: e[3] for e in _legend_route_entries()}
+        self.assertEqual(kinds["粗实线＝干线（带中文名）"],
+                         ROUTE_LINEWIDTHS["trunk"])
+        self.assertEqual(kinds["细实线＝支线（不逐条标名）"],
+                         ROUTE_LINEWIDTHS["branch"])
+
+    def test_discipline_and_point_legend_entries(self):
+        line = _legend_line_entries(["strong_power", "water_supply"])
+        self.assertEqual([e[2] for e in line], ["强电", "给水"])
+        self.assertTrue(all(e[0] == "line" for e in line))
+        pts = _legend_point_entries(["E-POWER", "P-POINTS"])
+        self.assertEqual([e[2] for e in pts], ["插座/网口", "水点"])
+        self.assertTrue(all(e[0] == "circle" for e in pts))
+        self.assertIn("中文名＋高Xm＋×N位", _legend_label_entry()[2])
