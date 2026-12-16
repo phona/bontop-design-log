@@ -1517,7 +1517,7 @@ test('kitchen countertop cutouts preserve the outer slab and rotate with the fur
   assert.ok(rotatedPieces.every((mesh) => mesh.userData.surface === 'countertop' && mesh.userData.materialRole === 'countertop' && typeof mesh.userData.part === 'string'));
 });
 
-test('kitchen north high window and bay tile meshes stop at CW2575, leaving the east wall pier', () => {
+test('kitchen north high window glass stops at CW2575; bay and bay tile run full length to the east wall', () => {
   const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
   const elements = mergeSceneElements(layout.walls, parseOverlayFiles());
   const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
@@ -1538,10 +1538,10 @@ test('kitchen north high window and bay tile meshes stop at CW2575, leaving the 
     const object = matches.find((candidate) => candidate.userData.objectId === id);
     assert.ok(object, `${id} 必须在场`);
     const box = new THREE.Box3().setFromObject(object);
-    assert.ok(Math.abs(box.min.x - 7.4005) < 1e-6 && Math.abs(box.max.x - 9.9755) < 1e-6, `${id} 不得覆盖东侧墙墩`);
+    assert.ok(Math.abs(box.min.x - 7.4005) < 1e-6 && Math.abs(box.max.x - 10.8655) < 1e-6, `${id} 须通长到东墙室内面（2026-12-16 业主裁定）}`);
   }
   const front = matches.find((object) => object.userData.objectId === 'silltile_kitchen_north_bay_front');
-  assert.deepEqual(front?.userData.along, [0, 2.575]);
+  assert.deepEqual(front?.userData.along?.map((v: number) => +v.toFixed(6)), [0, 3.465]);
 });
 
 test('kitchen countertop bridge is countertop-only and closes the dishwasher gap', () => {
