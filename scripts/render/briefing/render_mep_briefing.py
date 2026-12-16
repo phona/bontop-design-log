@@ -22,14 +22,21 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 2026-12-16 业主追加：全中文标注（点位中文名+高度）+ 按区域分图放大，
 全屋汇一张看不清。同日业主看区域全线图后再次否定密麻：「线不是端到端、
 到了一个点还会拐出去」——181 条路线是逐点串联支线，全程画出必然密麻。
-故默认 --style points：区域图改为点位图（只画点位中文名+高度+位数、
-干线脊柱、墙体/房间名；支线不画、跨区过境线不画、家具极淡），
+故默认 --style points：区域图改为纯点位图（只画点位中文名+高度+位数、
+墙体/房间名，零走线——2026-12-16 业主再纠正「明明是点位图，为什么
+还有走线」，干线脊柱也去掉；家具极淡），
 视觉语言向 v2 对齐：实线、干线粗支线细、留白（候选身份靠横幅声明，
 不用虚线）；分系统图按 v2 口径：干线粗+中文名、支线细实线不标注、
 关键点标注。
 交底核点位位置/高度/归属；端到端走线总览看分系统图（全路线，干线粗、
 支线细淡）。--style full 保留旧全线区域图。候选线（M-CAND-*）虚线 +
 横幅注明非施工放线依据。
+
+尖刺清理（2026-12-16 业主看点位图后：「还是有突然出来的尖刺」，
+随即定版区域图零走线，尖刺在区域图直接消失）：分系统全线图渲染层
+两道处理，不改 config/DXF 几何真相——斜段（face_jog/竖升投影带
+横向漂移）正交化为曼哈顿折线、标注引线同理；孤立短桩（<0.25m
+且不接点位）不画，重复共段只画一次。走线只出现在分系统图。
 """
 from __future__ import annotations
 
@@ -248,11 +255,10 @@ def discipline_of_layer(layer: str) -> str | None:
 
 
 def is_spine(route: dict) -> bool:
-    """干线脊柱：点位图里唯一保留的线。
+    """干线脊柱判定（分系统图粗线口径）。
 
     沿用 is_trunk 判定，但弱电除外——弱电 9 条是逐点 home-run
-    （网口→弱电箱），没有脊柱，全画等于把支线密麻带回来；
-    弱电在点位图只留网口点位，走线看分系统图。
+    （网口→弱电箱），没有脊柱。区域点位图零走线，不用本判定。
     """
     return is_trunk(route) and route.get("layer") != "weak_power"
 
@@ -317,28 +323,96 @@ def group_point_entities(ents, layers) -> list[dict]:
     return grouped
 
 
-def clip_segment(x0, y0, x1, y1, bounds):
-    """Liang-Barsky 把线段裁到 bounds 矩形内；无交集返回 None。
 
-    点位图的干线脊柱只画本区域内的部分，跨区过境段不进图面。
+# 专业 → 该专业点位所在 DXF 图层（尖刺修剪时判定线段端点是否接点位；
+# 只认同专业点位，无关点位贴得再近也不能保住一条悬空支刺）
+DISCIPLINE_POINT_LAYERS = {
+    "strong_power": ("E-POWER", "E-SWITCH", "E-LIGHT"),
+    "weak_power": ("E-POWER",),
+    "water_supply": ("P-POINTS",),
+    "drainage": ("P-POINTS",),
+    "condensate": ("M-HVAC",),
+    "refrigerant": ("M-HVAC",),
+    "supply_air": ("M-HVAC",),
+    "return_air": ("M-HVAC",),
+    "kitchen_exhaust": ("M-HVAC",),
+    "gas": ("P-POINTS",),
+    "flue": ("P-POINTS", "M-HVAC"),
+}
+
+# 孤立短桩阈值（mm）：短于此且不接点位的线段不画
+SHORT_STUB_MM = 250
+# 线段端点距同专业点位圈心在此内视为接点位（mm）
+POINT_TOUCH_MM = 120
+
+
+def orthogonalize_segment(x0, y0, x1, y1):
+    """斜段吸附为曼哈顿折线，返回折线点列（端点不变）。
+
+    模型折线本应正交，但 face_jog/竖升投影段在 DXF 平面里带
+    44~474mm 横向漂移，长段就成了肉眼可见的斜刺（2026-12-16
+    业主指出区域2 客卫东侧斜线）。渲染层按主方向先行、次方向
+    在末端补齐，图面不再出现斜线段；不改 config/DXF 几何真相。
     """
-    bx0, bx1, by0, by1 = bounds
-    dx, dy = x1 - x0, y1 - y0
-    t_lo, t_hi = 0.0, 1.0
-    for p_, q_ in ((-dx, x0 - bx0), (dx, bx1 - x0),
-                   (-dy, y0 - by0), (dy, by1 - y0)):
-        if abs(p_) < 1e-12:
-            if q_ < 0:
-                return None
+    if abs(x1 - x0) < 1 or abs(y1 - y0) < 1:
+        return [(x0, y0), (x1, y1)]
+    if abs(x1 - x0) >= abs(y1 - y0):
+        corner = (x1, y0)
+    else:
+        corner = (x0, y1)
+    return [(x0, y0), corner, (x1, y1)]
+
+
+def _endpoint_key(disc, x, y):
+    return (disc, round(x), round(y))
+
+
+def clean_route_segments(segments, points_by_disc):
+    """清理分系统图待画线段里的尖刺：重复共段 + 孤立短桩。
+
+    segments: [{disc, coords:(x0,y0,x1,y1), ...}]
+    points_by_disc: {disc: [(x,y), ...]} 同专业点位圈心。
+    孤立短桩：长 <250mm、两端都不接点位、且至少一端是自由端
+    （链内短连接段两端都有邻段，保留，免把干线剪断成悬空段）。
+    只影响渲染，不改几何真相；区域点位图零走线，不走本函数。
+    返回保留下来的 segments 子集（原顺序）。
+    """
+    def touches_point(seg, x, y):
+        return any(math.hypot(x - px, y - py) <= POINT_TOUCH_MM
+                   for px, py in points_by_disc.get(seg["disc"], ()))
+
+    def degrees(segs):
+        deg = Counter()
+        for seg in segs:
+            x0, y0, x1, y1 = seg["coords"]
+            deg[_endpoint_key(seg["disc"], x0, y0)] += 1
+            deg[_endpoint_key(seg["disc"], x1, y1)] += 1
+        return deg
+
+    # 去重：同一专业同坐标线段在 DXF 里重复出现（多路线共段），
+    # 叠画会把那段压得比干线还黑，像突然冒出的粗刺
+    seen, unique = set(), []
+    for seg in segments:
+        key = (seg["disc"], tuple(round(v) for v in seg["coords"]))
+        if key not in seen:
+            seen.add(key)
+            unique.append(seg)
+    segments = unique
+
+    deg = degrees(segments)
+    kept = []
+    for seg in segments:
+        x0, y0, x1, y1 = seg["coords"]
+        length = math.hypot(x1 - x0, y1 - y0)
+        free_end = (deg[_endpoint_key(seg["disc"], x0, y0)] == 1
+                    or deg[_endpoint_key(seg["disc"], x1, y1)] == 1)
+        if (length < SHORT_STUB_MM and free_end
+                and not touches_point(seg, x0, y0)
+                and not touches_point(seg, x1, y1)):
             continue
-        r = q_ / p_
-        if p_ < 0:
-            t_lo = max(t_lo, r)
-        else:
-            t_hi = min(t_hi, r)
-        if t_lo > t_hi:
-            return None
-    return (x0 + dx * t_lo, y0 + dy * t_lo, x0 + dx * t_hi, y0 + dy * t_hi)
+        kept.append(seg)
+    return kept
+
 
 
 def load_yaml(path: Path):
@@ -428,6 +502,12 @@ class BriefingData:
                 self.points[point["id"]] = {**point, "_zh_name": name}
         self.routes = {r["id"]: r for r in coordination.get("routes", [])}
         self.route_lines = group_route_entities(self.ents, set(self.routes))
+        # 同专业点位圈心（尖刺修剪判定线段端点是否接点位）
+        grouped = group_point_entities(self.ents, list(POINT_STYLE))
+        self.points_by_disc = {
+            disc: [(g["x"], g["y"]) for g in grouped
+                   if g["layer"] in layers]
+            for disc, layers in DISCIPLINE_POINT_LAYERS.items()}
 
     def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
         xs, zs = [], []
@@ -486,7 +566,9 @@ class LabelPlacer:
             if best is None or overlap < best[2]:
                 best = (bx, by, overlap)
         bx, by = best[0], best[1]
-        ax.plot([x, bx + (w if bx < x else 0)], [y, by + h / 2],
+        # 引线走曼哈顿折线（先横后竖），斜引线也是图面尖刺来源之一
+        tx, ty = bx + (w if bx < x else 0), by + h / 2
+        ax.plot([x, tx, tx], [y, y, ty],
                 color=color, lw=0.4, alpha=0.35)
         ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
                 fontsize=fontsize, color=color, va="bottom", ha="left",
@@ -644,33 +726,33 @@ class Sheet:
     def draw_routes(self, disciplines, room_ids=None, style="full"):
         """画指定专业管线。
 
-        style="points"（区域点位图，默认口径）：只画干线脊柱
-        （is_spine），且线段裁到区域 bounds 内，支线与跨区过境线
-        一律不画——交底核点位，走线总览看分系统图。
+        style="points"（区域点位图，默认口径）：零走线，直接返回
+        ——点位图只核点位，走线只出现在分系统图（2026-12-16
+        业主定版）。
         style="full"：全路线，干线粗、支线细淡（分系统图与
         --style full 的区域图）；room_ids 非空时只画与区域裁切窗
         相交的线段。
         线段归属靠 group_route_entities 的 DXF 实体顺序分组。
         """
+        if style == "points":
+            return Counter()
         drawn = Counter()
         drawn_segments: dict[str, list] = {}
+        # 先收集本图全部待画线段，统一清理尖刺（孤立短桩/重复叠画）
+        # 后再画，斜段正交化——逐段直画会把竖升投影斜段和短桩原样
+        # 带上图面（2026-12-16 业主：「还是有突然出来的尖刺」）。
+        pending = []
         for route_id, lines in self.data.route_lines.items():
             route = self.data.routes[route_id]
             disc = route.get("layer")
             if disc not in disciplines:
                 continue
             spine = is_spine(route)
-            if style == "points" and not spine:
-                continue
-            color = DISCIPLINES[disc][0]
             # v2 视觉语言：实线 + 粗细分级。候选身份由横幅/图注声明，
             # 不用虚线（全图虚线是 2026-12-16 密麻感来源之一）。
-            # 分系统图弱电按 v2 作粗线（home-run 汇聚干线观感）；
-            # 区域点位图弱电不画线（is_spine 已排除）。
-            trunk_visual = spine or (style == "full" and is_trunk(route))
-            if style == "points":
-                lw, alpha = 2.8, 0.95
-            elif spine:
+            # 分系统图弱电按 v2 作粗线（home-run 汇聚干线观感）。
+            trunk_visual = spine or is_trunk(route)
+            if spine:
                 lw, alpha = 2.6, 0.95
             elif trunk_visual:
                 # 弱电 home-run：v2 粗线语言，但现模型逐点并行段多，
@@ -680,25 +762,31 @@ class Sheet:
                 lw, alpha = 0.6, 0.55
             for e in lines:
                 s, en = e.dxf.start, e.dxf.end
-                if style == "points" and room_ids is not None:
-                    clipped = clip_segment(s.x, s.y, en.x, en.y, self.bounds)
-                    if clipped is None:
-                        continue
-                    xs, ys = [clipped[0], clipped[2]], [clipped[1], clipped[3]]
-                else:
-                    if room_ids is not None and not _seg_intersects_bounds(
-                            s, en, self.bounds):
-                        continue
-                    if not _seg_intersects_bounds(s, en, self.view):
-                        continue
-                    xs, ys = [s.x, en.x], [s.y, en.y]
-                self.ax.plot(xs, ys, color=color, lw=lw,
-                             alpha=alpha, solid_capstyle="round", zorder=6)
-                drawn[disc] += 1
-                if trunk_visual:
-                    drawn_segments.setdefault(route_id, []).append(
-                        (xs[0], ys[0], xs[1], ys[1]))
-        # 升降符号圈：只在 full 口径画（点位图不画，避免斜刺感来源之一）
+                if room_ids is not None and not _seg_intersects_bounds(
+                        s, en, self.bounds):
+                    continue
+                if not _seg_intersects_bounds(s, en, self.view):
+                    continue
+                coords = (s.x, s.y, en.x, en.y)
+                pending.append({
+                    "route_id": route_id, "disc": disc, "coords": coords,
+                    "lw": lw, "alpha": alpha, "trunk_visual": trunk_visual,
+                })
+        pending = clean_route_segments(pending, self.data.points_by_disc)
+        for seg in pending:
+            disc = seg["disc"]
+            color = DISCIPLINES[disc][0]
+            # 斜段正交化：图面管线一律横平竖直（墙体斜墙除外）
+            pts = orthogonalize_segment(*seg["coords"])
+            self.ax.plot([p[0] for p in pts], [p[1] for p in pts],
+                         color=color, lw=seg["lw"], alpha=seg["alpha"],
+                         solid_capstyle="round", solid_joinstyle="round",
+                         zorder=6)
+            drawn[disc] += 1
+            if seg["trunk_visual"]:
+                drawn_segments.setdefault(seg["route_id"], []).append(
+                    seg["coords"])
+        # 升降符号圈
         if style == "full":
             for e in self.data.ents:
                 disc = discipline_of_layer(e.dxf.layer)
@@ -804,16 +892,6 @@ def _pending_name(pid: str) -> str:
 
 
 
-def _spine_legend(data: BriefingData, disciplines):
-    """图例里只列本图实际画出的干线脊柱专业。"""
-    present = []
-    for route in data.routes.values():
-        if is_spine(route) and route.get("layer") in disciplines \
-                and route["layer"] not in present:
-            present.append(route["layer"])
-    return [(DISCIPLINES[d][0], f"{DISCIPLINES[d][1]}干线（粗实线）", False)
-            for d in disciplines if d in present]
-
 
 def build_sheets(data: BriefingData, mode: str, version_label: str,
                  style: str = "points"):
@@ -830,9 +908,9 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             # 电图
             if points_style:
                 title = f"区域{idx} {region_name} · 电点位图"
-                subtitle = ("交底核对主图：插座开关灯位中文名+高度+位数"
-                            "（环色分专业）+ 强电干线脊柱；支线不画，"
-                            "端到端走线见分系统图")
+                subtitle = ("交底核对主图：只核点位——插座开关灯位中文名"
+                            "+高度+位数（环色分专业），零走线；"
+                            "走线见分系统图")
             else:
                 title = f"区域{idx} {region_name} · 电"
                 subtitle = "强电/弱电走线（候选线）+ 插座开关灯位中文名与高度"
@@ -846,16 +924,14 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                                   point_radius=68 if points_style else 48,
                                   fontsize=8.5 if points_style else 8)
             if points_style:
-                legend = (_spine_legend(data, ["strong_power", "weak_power"])
-                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
                              for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
                           + [("#212121", "墙体", False),
                              ("#2F6FB2", "玻璃幕墙", False)])
-                note = (f"本区标注点位 {n} 个。只画点位与干线脊柱，支线"
-                        "（逐点串联候选线）不画、跨区过境线不画；低位线"
-                        "走地面、高位与空调供电走顶，支线走法现场交底定，"
-                        "端到端总览见分系统·电气图。")
-                scale_note = "点位图：支线不画，走线见分系统图"
+                note = (f"本区标注点位 {n} 个。纯点位图，零走线；低位线"
+                        "走地面、高位与空调供电走顶，支线走法现场交底"
+                        "定，端到端走线总览见分系统·电气图。")
+                scale_note = "点位图：零走线，走线见分系统图"
             else:
                 legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
                            for d in ("strong_power", "weak_power")]
@@ -874,9 +950,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                      "supply_air", "return_air", "kitchen_exhaust", "gas", "flue"]
             if points_style:
                 title = f"区域{idx} {region_name} · 水与空调点位图"
-                subtitle = ("交底核对主图：水点与空调设备中文名+高度"
-                            " + 给水/冷媒干线脊柱；支线不画，"
-                            "端到端走线见分系统图")
+                subtitle = ("交底核对主图：只核点位——水点与空调设备"
+                            "中文名+高度，零走线；走线见分系统图")
             else:
                 title = f"区域{idx} {region_name} · 水与空调"
                 subtitle = ("给排水/冷媒/冷凝/送回风/排烟燃气（候选线）"
@@ -890,15 +965,14 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                                   point_radius=68 if points_style else 48,
                                   fontsize=8.5 if points_style else 8)
             if points_style:
-                legend = (_spine_legend(data, discs)
-                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
+                legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
                              for l in ("P-POINTS", "M-HVAC")]
                           + [("#212121", "墙体", False)])
-                note = (f"本区标注点位 {n} 个。只画点位与干线脊柱，支线"
-                        "不画；水点多为抽象点（禁开槽，待 SKU 与量房"
-                        "定位），排水坡度与立管位置现场复核，端到端"
-                        "总览见分系统·给排水/空调图。")
-                scale_note = "点位图：支线不画，走线见分系统图"
+                note = (f"本区标注点位 {n} 个。纯点位图，零走线；水点多"
+                        "为抽象点（禁开槽，待 SKU 与量房定位），排水"
+                        "坡度与立管位置现场复核，端到端走线总览见"
+                        "分系统·给排水/空调图。")
+                scale_note = "点位图：零走线，走线见分系统图"
             else:
                 legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
                            for d in discs]
@@ -958,8 +1032,8 @@ def main(argv=None) -> int:
                         default="all")
     parser.add_argument("--style", choices=["points", "full"],
                         default="points",
-                        help="区域图口径：points=点位图（默认，只画点位+"
-                             "干线脊柱）；full=旧全线区域图")
+                        help="区域图口径：points=纯点位图（默认，零走线，"
+                             "走线见分系统图）；full=旧全线区域图")
     parser.add_argument("--config-root", default=str(ROOT),
                         help="点位中文名/路线名所读 config 的仓根目录"
                              "（默认当前仓；跨分支渲染 --dxf 时指向"

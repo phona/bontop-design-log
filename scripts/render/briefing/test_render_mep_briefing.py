@@ -15,9 +15,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_mep_briefing import (  # noqa: E402
-    CONFIG_FILES, REGIONS, BriefingData, clip_segment, discipline_of_layer,
+    CONFIG_FILES, REGIONS, BriefingData, clean_route_segments,
+    discipline_of_layer,
     extract_point_name, group_point_entities, group_route_entities,
-    is_spine, is_trunk,
+    is_spine, is_trunk, orthogonalize_segment,
     parse_point_text, read_configs, resolve_label_height_count,
     short_route_name,
 )
@@ -143,15 +144,6 @@ class TestPointsStyle(unittest.TestCase):
         self.assertEqual([(g["pid"], g["x"], g["y"]) for g in grouped],
                          [("sock_a", 100, 200), ("light_a", 300, 400)])
 
-    def test_clip_segment_to_region_bounds(self):
-        bounds = (0, 1000, 0, 1000)
-        # 跨区过境线只保留区域内一段
-        self.assertEqual(clip_segment(-500, 500, 1500, 500, bounds),
-                         (0.0, 500.0, 1000.0, 500.0))
-        self.assertIsNone(clip_segment(-500, 1500, 1500, 1500, bounds))
-        self.assertEqual(clip_segment(100, 100, 200, 200, bounds),
-                         (100, 100, 200, 200))
-
     def test_real_dxf_route_grouping_coverage(self):
         dxf = ROOT / "tmp/capture/house-dxf-export.dxf"
         if not dxf.is_file():
@@ -160,6 +152,48 @@ class TestPointsStyle(unittest.TestCase):
         grouped = [rid for rid, lines in data.route_lines.items() if lines]
         # DXF 导出顺序若变，分组覆盖率会塌——钉住接近全覆盖
         self.assertGreaterEqual(len(grouped), int(len(data.routes) * 0.95))
+
+
+def _seg(coords, disc="strong_power"):
+    return {"disc": disc, "coords": coords}
+
+
+class TestSpikeCleanup(unittest.TestCase):
+    """2026-12-16 业主：「还是有突然出来的尖刺」——斜段/短桩清理（分系统图）。"""
+
+    def test_orthogonalize_diagonal_segment(self):
+        # 客卫东侧斜刺原型：竖向主段带 180mm 横向漂移
+        pts = orthogonalize_segment(6700, -4075, 6520, -3065)
+        self.assertEqual(pts[0], (6700, -4075))
+        self.assertEqual(pts[-1], (6520, -3065))
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            self.assertTrue(ax == bx or ay == by, "折线段必须横平竖直")
+        # 横向主段同理；本已正交的不动
+        pts = orthogonalize_segment(0, 0, 1000, 44)
+        self.assertEqual(pts, [(0, 0), (1000, 0), (1000, 44)])
+        self.assertEqual(orthogonalize_segment(0, 0, 0, 500),
+                         [(0, 0), (0, 500)])
+
+    def test_isolated_short_stub_dropped_chain_kept(self):
+        stub = _seg((0, 0, 0, 133))                      # 孤立短桩
+        chain_pre = _seg((1000, -900, 1000, 0))
+        chain_a = _seg((1000, 0, 1200, 0))               # 链内短连接段
+        chain_b = _seg((1200, 0, 1200, 900))
+        kept = clean_route_segments(
+            [stub, chain_pre, chain_a, chain_b], {})
+        self.assertEqual(kept, [chain_pre, chain_a, chain_b])
+        # 短段接点位则保留（点位引出段）
+        to_point = _seg((0, 0, 0, 133))
+        kept = clean_route_segments(
+            [to_point], {"strong_power": [(0, 133)]})
+        self.assertEqual(kept, [to_point])
+
+    def test_duplicate_segments_drawn_once(self):
+        seg = _seg((0, 0, 0, 1000))
+        dup = _seg((0, 0, 0, 1000))
+        kept = clean_route_segments([seg, dup], {})
+        self.assertEqual(len(kept), 1)
+
 
 
 class TestDxfPointText(unittest.TestCase):
