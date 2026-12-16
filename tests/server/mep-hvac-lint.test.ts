@@ -112,6 +112,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 // 不进 must_fix errors——只读 errors 的旧写法会漏掉它们，见 F1。穿入深度只记 note、
 // 不参与断言；两条均为 2026-11-14 实测现值。）
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
+  { routeId: 'strong-power-mbath-service', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-16 台盆插座东墙嵌套：引线走镜柜背嵌套槽 0.92m，furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.cabinet_hood_band', note: '2026-12-16 烟机吊柜带替代原装饰罩：带内竖升 0.67m（含顶板上段），furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
@@ -490,13 +491,13 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
-  route_overlap_declared_trunk: 11, // 2026-12-09 作废 DN32 主管删除后实算 14→11
+  route_overlap_declared_trunk: 15, // 2026-12-16 主卫台盆冷热水显形共段声明 +4，11→15；2026-12-09 作废 DN32 主管删除后实算 14→11
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
   // 2026-12-04 厨房墙插专线声明穿越 kitchen_north_bay，10→15（按声明套管复核，不升级 error）。
   // 2026-12-13 合并 landing 主卧家具/点位重排：梳妆台插座支路补 bedroom_se_south_bay 套管穿越声明 +1，实算 23→24。
-  bay_sill_crossing_declared: 24, // 2026-12-09 客房床北移 1.05m：床头开关供电路补 bedroom_se_south_bay 套管穿越声明 +1（22→23）；此前 2026-12-07 全屋筒灯评审 32→17、2026-12-09 冷凝水改排北平台穿厨房北飘窗带 17→22
+  bay_sill_crossing_declared: 25, // 2026-12-16 主卫淋浴筒灯改西下飘窗底明装 +1 // 2026-12-09 客房床北移 1.05m：床头开关供电路补 bedroom_se_south_bay 套管穿越声明 +1（22→23）；此前 2026-12-07 全屋筒灯评审 32→17、2026-12-09 冷凝水改排北平台穿厨房北飘窗带 17→22
   // 2026-12-06 邻户图退役：参考梁约束由邻户图 9 条换成自家图 5 条，9→5（收紧）。
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
