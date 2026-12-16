@@ -702,7 +702,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-10 合并树实算：HEAD 主卧吸顶灯移位 (1.70,6.00)→(2.90,6.85) 清掉 strong-light-bedrooms-master-bed-north
   // 起点 route_overlap 1 条；远端走地第二批清掉 washer/refrigerant-trunk 共段 route_overlap 1 条。
   // 门框净距项 strong-floor-rooms-child-bed@d_bnw（0.0645m）保留；两侧独立减量同在合并树，21→18。
-  assert.equal(result.counts.errors, 16, 'verify:mep errors 应为 16（门框基线 21 − 主卧灯位 −1 − 走地第二批 −1 − 2026-12-14 客卫花洒端点移动清 2 条 route_overlap）');
+  assert.equal(result.counts.errors, 0, 'verify:mep errors 应为 0（2026-12-16 走线修复清零末 16 条：route_overlap 14 + suppressed_wall_crossing 1 + penetration_door_clearance 1，插座开关与空调吊顶位置未动）');
   // 2026-12-10 合并树重算：门洞口径基线 263 − 全屋筒灯评审 19 − 主卧灯位重算 2 + 远端走地/删点/热水器等净增量后实算 254。
   // 2026-12-10 床边对称性核查：客房北床头灯控新增路线贴剪力墙 1.32m，shear_wall_parallel_route +1，253→254。
   // 2026-12-11 全屋排查（客房窗帘装不上）：书房/客房南飘窗降轨、两处深盒改薄盒，两条窗帘电源末段下引点随点位落到薄盒下方，
@@ -718,17 +718,13 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // survey 桶 92→91、envelope 桶 163 不变，总 warning 255→254；errors 18 不变（逐桶见 review-manifest）。
   // 2026-12-15 合并 origin/master（客卫砌体柱，PR #288）：2026-12-14 客卫花洒端点移动在 envelope 侧 route_overlap −1 +2，
   // 两侧增量叠加后按合并树机器重算重钉（本分支侧 254→256、master 侧 251→252，逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 262, 'verify:mep warnings 应为 262（2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5——ceiling_clearance_unverified +1、shear_wall_parallel_route +1、route_overlap +2、route_clearance_unverified +1，257→262；逐桶见 review-manifest）');
+  // 2026-12-16 走线修复：16 条 must_fix error 清零的同时 envelope route_overlap warning 91→84，总 warning 262→255（逐桶见 review-manifest）。
+  assert.equal(result.counts.warnings, 255, 'verify:mep warnings 应为 255（2026-12-16 走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
-  assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });
-  const finishedFrameError = (result.errors as Array<{ code: string; routeId?: string; message: string }>)
-    .find((issue) => issue.code === 'penetration_door_clearance');
-  assert.equal(finishedFrameError?.routeId, 'strong-floor-rooms-child-bed');
-  // 穿点落在成品门洞范围内：消息必须把「在门洞内」与「离最近门框外沿 0.0645m」分开写，
-  // 与施工指引、任务书的处置目标（东移到 x≥4.99）同一个数（2026-12-07 独立评审：此前报 0.00m）。
-  assert.match(finishedFrameError?.message ?? '', /is inside door opening d_bnw \(x 4\.84–5\.69\), 0\.0645m from the nearest jamb; keep at least 0\.15m from the door jamb/);
-  assert.match(finishedFrameError?.message ?? '', /d_bnw \(x 4\.84–5\.69\).*declared height 0\.02m is inside the door opening height 2\.25m/);
+  // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，
+  // 穿点 x=4.90 落门洞内、距门框 0.0645m）已改走 x=4.65 实体墙段地面套管（距西门框 0.19m）清零。
+  assert.deepEqual(errorCodeCounts, {});
   assertKnownRouteIds(config.routes, 'verify:mep');
   assert.equal(result.counts.routes, config.routes.length, 'verify:mep 路线数须与配置一致');
   // 规则断言取代钉死总数 124：error 代码必须是已知待决集合的子集；家具相关实例逐条落在清单里。
@@ -1476,12 +1472,13 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
     assert.ok(inKitchen.length > 0, `${id} 应有段落进入厨房铝扣板 footprint`);
     for (const y of inKitchen) assert.ok(y >= 2.70 && y <= 2.76, `${id} 厨房段应在 2.70–2.76（B 区），实际 ${y}`);
   }
-  // B 区（客卫铝扣板）：≥2.70
-  // DEC-2026-10-12-R2：strong-light-gbath（客卫照明）已随平板灯删除，故 B 区客卫只剩电源与浴霸两条
+  // 客卫铝扣板：2026-11-12 完成面 2.65→2.50 后 B 区并入 A 区口径（≥2.55 且 ≤2.75，见 coordination layers 注记）；
+  // 2026-12-16 走线修复取消两条客卫强电在 (6.7,4.60) 的 2.55→2.70 竖升（横穿冷媒走廊轴），客卫段全程 2.55。
+  // DEC-2026-10-12-R2：strong-light-gbath（客卫照明）已随平板灯删除，故客卫只剩电源与浴霸两条
   for (const id of ['strong-power-gbath', 'strong-ded-bathheaters-gbath']) {
     const inBath = viaPointsOf(id).filter((v) => v.x >= GUEST_BATH[0] && v.x <= GUEST_BATH[2] && v.z >= GUEST_BATH[1] && v.z <= GUEST_BATH[3] && (v.y as number) >= 2.0).map((v) => v.y as number);
     assert.ok(inBath.length > 0, `${id} 应有段落进入客卫铝扣板 footprint`);
-    for (const y of inBath) assert.ok(y >= 2.70 && y <= 2.76, `${id} 客卫段应在 2.70–2.76（B 区），实际 ${y}`);
+    for (const y of inBath) assert.ok(y >= 2.55 && y <= 2.75, `${id} 客卫段应在 2.55–2.75（A 区带），实际 ${y}`);
   }
   // 层间关系仍在：强电最低 → 弱电 → 冷凝水 → 冷媒 → 送风 2.68 / 回风 2.72
   const h = (layer: string) => config.layers[layer as keyof typeof config.layers].height;
