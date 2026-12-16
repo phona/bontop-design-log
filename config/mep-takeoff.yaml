@@ -171,17 +171,17 @@ pipe_route_segments:
   # —— v1 估算干管（2026-10-07 提升为 physical；坐标取既有推断锚点，uncertainty ±0.3m，
   #    construction_status 恒 pending，量房日实测后改写；详见各路由 reason）——
   water-entry-valve-requirement:      [{from_index: 0, to_index: 3, water_temp: cold, water_dn: 25}]  # 2026-12-03 水槽西迁：北行至 z=0.45→西行到入户阀，折线4点（0–3）
-  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 4, water_temp: cold, water_dn: 25}]  # 2026-12-15 热水器迁阳台西墙：北行至 z=0.30→西行经 w_kit_balc_door 门洞过线至 x=6.003→北行至 z=0.39，折线5点（0–4），垫层 0.18m
+  water-water-heater-inlet-requirement: [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 25}]  # 2026-12-15 热水器迁阳台西墙：北行至 z=0.30→西行经 w_kit_balc_door 门洞过线至 x=6.003→北行至 z=0.39，折线5点（0–4），垫层 0.18m
   water-hot-water-mbath-requirement:  [{from_index: 0, to_index: 2, water_temp: hot, water_dn: 25}]
   water-hot-water-gbath-requirement:  [{from_index: 0, to_index: 4, water_temp: hot, water_dn: 25}]  # 2026-12-03 台盆移东墙：东行→南行→西行→竖直，折线5点（0–4）
   water-water-heater-recirc-requirement: [{from_index: 0, to_index: 3, water_temp: hot, water_dn: 25}]  # 2026-12-16 回水起点段随绕剪力墙改道：淋浴北行至 z=2.08→东行至三通候选 x=1.67，折线4点（0–3）
   drain-kitchen-requirement:          [{from_index: 0, to_index: 3, drain_dn: 50}]
   # —— v1 估算干管（2026-10-07 新增，uncertainty ±0.3m，量房实测后改写）——
-  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 10, water_temp: hot, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：东行→南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南行到花洒→竖直，折线11点（0–10）
+  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 19, water_temp: hot, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：东行→南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南行到花洒→竖直，折线11点（0–10）
   water-v1-entry-to-mbath-cold:  [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南折冷立管，折线8点（0–7）
-  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 6, water_temp: hot, water_dn: 20}]  # 2026-12-03 与主卫共段后东行/北行到花洒→竖直，折线7点（0–6）
+  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 16, water_temp: hot, water_dn: 20}]  # 2026-12-03 与主卫共段后东行/北行到花洒→竖直，折线7点（0–6）
   water-v1-entry-to-gbath-cold:  [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 20}]
-  water-v1-recirc-loop:          [{from_index: 0, to_index: 9, water_temp: hot, water_dn: 20}]  # 2026-12-16 绕剪力墙改道：淋浴→z2.08→x1.67→南行经两门洞→x4.52 北行穿普通墙→z2.60→x7.20→热水器，折线10点（0–9）
+  water-v1-recirc-loop:          [{from_index: 0, to_index: 8, water_temp: hot, water_dn: 20}]  # 2026-12-16 绕剪力墙改道：淋浴→z2.08→x1.67→南行经两门洞→x4.52 北行穿普通墙→z2.60→x7.20→热水器，折线10点（0–9）
   drain-mbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]
   # DEC-2026-10-23-R03 客卫沉箱二次排水需求路线：与主卫同口径，整段 DN50。
   drain-gbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]

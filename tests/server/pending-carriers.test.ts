@@ -135,15 +135,12 @@ describe('待决视图载体覆盖', () => {
     }
   });
 
-  it('热水器 2 个实体拆改孔逐条进入待决清单，blocker 与孔径/标高来自对象声明', () => {
+  it('实体拆改孔清零后待决清单无 pen_* 行（2026-12-16 零承重墙开孔）', () => {
     const rows = collectRows();
     const holes = rows.filter((row) => row.id.startsWith('mep:penetration:'));
     assert.deepEqual(
       holes.map((row) => row.id).sort(),
-      [
-        'mep:penetration:pen_kitchen_water_heater_hot',
-        'mep:penetration:pen_kitchen_water_heater_recirc',
-      ],
+      [],
     );
     const carrier = PENDING_CARRIERS.find((item) => item.id === 'mep:alteration-penetrations');
     assert.ok(carrier, '载体表必须登记 mep:alteration-penetrations');
@@ -155,12 +152,6 @@ describe('待决视图载体覆盖', () => {
       assert.match(row.measure ?? '', /w_balc_south/);
       assert.match(row.measure ?? '', /开孔|套管|管径|排烟/);
     }
-    const hot = holes.find((row) => row.id.endsWith('_hot'))!;
-    assert.match(hot.measure ?? '', /φ40/);
-    assert.match(hot.measure ?? '', /0\.18m/);
-    const recirc = holes.find((row) => row.id.endsWith('_recirc'))!;
-    assert.match(recirc.measure ?? '', /φ32/);
-    assert.match(recirc.measure ?? '', /0\.35m/);
   });
 
   it('拆改孔缺 blocker 时拒绝生成合成属主的假行', () => {
