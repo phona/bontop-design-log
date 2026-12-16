@@ -154,7 +154,7 @@ pipe_route_segments:
   water-master-bath:                [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
   water-guest-bath:                 [{from_index: 0, to_index: 1, water_temp: mixed, water_dn: 20}, {from_index: 1, to_index: 3, water_temp: cold, water_dn: 20}]  # 2026-11-27 干湿分离放弃重画：折线为 4 点（0–3），冷水段延至下标 3
   water-balcony:                    [{from_index: 0, to_index: 4, water_temp: mixed, water_dn: 20}]  # 2026-12-15 热水器迁阳台西墙：自热水器 (6.003,0.39) 沿 x=6.003 南行至 z=1.26→西行 0.0025m 到给水点 (6.0005,1.26)→竖直到 h0.80，折线5点（0–4）；阳台内短支不穿墙（2026-12-14 洗烘并排后端点随动，点数不变）
-  water-balcony-basin:              [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 20}]  # 2026-12-05 迭代 balcony-basin：西行穿 w_kit_west→阳台侧 x=7.20 南行→西行南折到龙头→竖直到 h1.05，折线7点（0–6）；只画冷水单管，热水支管自同轴热水干管三通接入、未画线不进量
+  water-balcony-basin:              [{from_index: 0, to_index: 6, water_temp: cold, water_dn: 20}]  # 2026-12-05 迭代 balcony-basin：西行穿 w_kit_west→阳台侧 x=7.20 南行→西行南折到龙头→竖直到 h1.05，2026-12-16 改经既有孔洞上行/下行，2026-12-16 改经既有孔洞上行/下行，折线13点（0–12）；只画冷水单管，热水支管自同轴热水干管三通接入、未画线不进量
   water-kitchen-requirement:        [{from_index: 0, to_index: 3, water_temp: mixed, water_dn: 20}]
   water-kitchen-dishwasher-branch:  [{from_index: 0, to_index: 2, water_temp: cold, water_dn: 20}]
   drain-balcony:                    [{from_index: 0, to_index: 2, drain_dn: 50}]  # 2026-12-14 洗烘并排：自 w_balc_south 北脸西端服务隙 (6.0005,1.200) 北行至 z=0.35→东行 0.4995m 接立管，折线3点（0–2）；水平 1.3495m、起点 0.6130m（与给水 z 向错开 0.06m）
@@ -177,11 +177,11 @@ pipe_route_segments:
   water-water-heater-recirc-requirement: [{from_index: 0, to_index: 3, water_temp: hot, water_dn: 25}]  # 2026-12-16 回水起点段随绕剪力墙改道：淋浴北行至 z=2.08→东行至三通候选 x=1.67，折线4点（0–3）
   drain-kitchen-requirement:          [{from_index: 0, to_index: 3, drain_dn: 50}]
   # —— v1 估算干管（2026-10-07 新增，uncertainty ±0.3m，量房实测后改写）——
-  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 10, water_temp: hot, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：东行→南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南行到花洒→竖直，折线11点（0–10）
+  water-v1-heater-to-mbath-hot:  [{from_index: 0, to_index: 13, water_temp: hot, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：东行→南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南行到花洒→竖直，2026-12-16 改经阳台上方既有孔洞上行/下行，折线14点（0–13）
   water-v1-entry-to-mbath-cold:  [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 25}]  # 2026-12-16 绕剪力墙改道：南行→西行→南行穿普通墙→西行经主卧门洞→北行经主卫门洞→西行→南折冷立管，折线8点（0–7）
-  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 6, water_temp: hot, water_dn: 20}]  # 2026-12-03 与主卫共段后东行/北行到花洒→竖直，折线7点（0–6）
+  water-v1-heater-to-gbath-hot:  [{from_index: 0, to_index: 9, water_temp: hot, water_dn: 20}]  # 2026-12-03 与主卫共段后东行/北行到花洒→竖直，2026-12-16 改经既有孔洞上行/下行，2026-12-16 改经既有孔洞上行/下行，折线13点（0–12）
   water-v1-entry-to-gbath-cold:  [{from_index: 0, to_index: 7, water_temp: cold, water_dn: 20}]
-  water-v1-recirc-loop:          [{from_index: 0, to_index: 9, water_temp: hot, water_dn: 20}]  # 2026-12-16 绕剪力墙改道：淋浴→z2.08→x1.67→南行经两门洞→x4.52 北行穿普通墙→z2.60→x7.20→热水器，折线10点（0–9）
+  water-v1-recirc-loop:          [{from_index: 0, to_index: 12, water_temp: hot, water_dn: 20}]  # 2026-12-16 绕剪力墙改道：淋浴→z2.08→x1.67→南行经两门洞→x4.52 北行穿普通墙→z2.60→x7.20→热水器，2026-12-16 改经既有孔洞上行/下行，折线13点（0–12）
   drain-mbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]
   # DEC-2026-10-23-R03 客卫沉箱二次排水需求路线：与主卫同口径，整段 DN50。
   drain-gbath-secondary-requirement:  [{from_index: 0, to_index: 3, drain_dn: 50}]
