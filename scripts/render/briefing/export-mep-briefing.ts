@@ -10,6 +10,10 @@
  *   npm run export:mep-briefing
  *   npm run export:mep-briefing -- --out <dir>            指定输出目录
  *   npm run export:mep-briefing -- --mode region|system|all（默认 all）
+ *   npm run export:mep-briefing -- --no-construction     只出交底图，不带施工包附页
+ *     （默认带施工包附页：点位尺寸表/回路表/开关控制表/开槽前确认，
+ *     尺寸源自 DXF 解算坐标与墙段几何，回路源自 electrical-topology；
+ *     走线仍为候选线非放线依据。）
  *   npm run export:mep-briefing -- --style points|full
  *     区域图口径（默认 points 点位图：只画点位中文名+高度+位数与干线
  *     脊柱，支线/跨区过境线/家具底图不画，交底核点位；端到端走线
@@ -33,12 +37,13 @@ interface Args {
   out: string;
   mode: 'system' | 'region' | 'all';
   style: 'points' | 'full';
+  construction: boolean;
   dxf?: string;
   configRoot?: string;
 }
 
 function parseArgs(argv: string[]): Args {
-  const args: Args = { out: 'tmp/capture/mep-briefing', mode: 'all', style: 'points' };
+  const args: Args = { out: 'tmp/capture/mep-briefing', mode: 'all', style: 'points', construction: true };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     const value = argv[i + 1];
@@ -54,11 +59,15 @@ function parseArgs(argv: string[]): Args {
     } else if (flag === '--mode' && (value === 'system' || value === 'region' || value === 'all')) {
       args.mode = value;
       i += 1;
+    } else if (flag === '--no-construction') {
+      args.construction = false;
+    } else if (flag === '--construction') {
+      args.construction = true;
     } else if (flag === '--style' && (value === 'points' || value === 'full')) {
       args.style = value;
       i += 1;
     } else {
-      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--style points|full] [--dxf <path>] [--config-root <repo>]`);
+      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--style points|full] [--no-construction] [--dxf <path>] [--config-root <repo>]`);
     }
   }
   return args;
@@ -167,6 +176,7 @@ function main(): void {
     '--out', args.out,
     '--mode', args.mode,
     '--style', args.style,
+    ...(args.construction ? [] : ['--no-construction']),
     ...(configRoot ? ['--config-root', configRoot] : []),
     '--version-label', versionLabel(configRoot),
   ], env);
