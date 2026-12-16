@@ -166,6 +166,7 @@ NOTE_REJECT_WORDS = [
     "下移", "取消", "删除", "补齐", "改为", "原位", "历史", "方案",
     "位置不动", "本点", "坐标", "高度", "机身", "不再", "随柜", "随盆",
     "关于", "对称", "中轴", "=", "为餐", "位置取", "中心", "锚点",
+    "几何重标", "阶段",
     "需求", "西臂", "可以留", "成本", "同侧", "）", ")", "拆开",
 ]
 
@@ -219,6 +220,39 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
     name = f"{room_name}{qualifier}{type_label}" if qualifier not in room_name \
         else f"{room_name}{type_label}"
     return name, True
+
+
+# 退役/不施工判据（2026-12-16 业主裁定：不进区域/分系统图，进待核附页
+# 标不施工）。判据必须窄：note 里泛泛出现「退役/作废」多指旧位/旧路线
+# （如 switch_master_bay 保留为预留面板、pump 旧 type 退役），误伤会把
+# 要施工的点藏掉。故只认点位本体的明确表述，逐条核对原文后定版：
+# - 「不接入一期、不施工」「本点退场、不施工」：点位本体退役
+# - 「不装、只预留」+ reserve-only：预留位不装
+RETIRED_PHRASES = (
+    ("不接入一期、不施工", "退役·不接入一期"),
+    ("本点退场、不施工", "退役·不施工"),
+    ("不装、只预留", "只预留不装"),
+)
+
+
+def retired_reason(point: dict) -> str | None:
+    """点位是否退役/不施工；是则返回附页标注原因，否则 None。"""
+    note = str(point.get("note") or "")
+    for phrase, reason in RETIRED_PHRASES:
+        if phrase in note:
+            if phrase == "不装、只预留" and "reserve-only" not in note:
+                continue
+            return reason
+    return None
+
+
+def is_pending_point(point: dict) -> bool:
+    """保留施工但待核：status=pending（待选型/待厂家图/待量房/待裁定）。
+
+    inferred 点位即使带 blocker 也是位置已定的参数待核（67 个），
+    全标会把图面标密；只标 status=pending 的 24 个量级。
+    """
+    return point.get("status") == "pending" and retired_reason(point) is None
 
 
 def short_route_name(route: dict) -> str:
@@ -589,6 +623,12 @@ class BriefingData:
                 name, fallback = extract_point_name(point, room_name)
                 self.fallback_names += int(fallback)
                 self.points[point["id"]] = {**point, "_zh_name": name}
+        # 退役/不施工点位：区域/分系统图剔除，只进待核附页标不施工
+        self.retired = {pid: retired_reason(p)
+                        for pid, p in self.points.items()
+                        if retired_reason(p) is not None}
+        self.pending_ids = {pid for pid, p in self.points.items()
+                            if is_pending_point(p)}
         self.routes = {r["id"]: r for r in coordination.get("routes", [])}
         self.route_lines = group_route_entities(self.ents, set(self.routes))
         # 同专业点位圈心（尖刺修剪判定线段端点是否接点位）
@@ -938,6 +978,8 @@ class Sheet:
             pid, x, y = item["pid"], item["x"], item["y"]
             if not _in_bounds(x, y, self.view):
                 continue
+            if pid in self.data.retired:
+                continue
             point = self.data.points.get(pid)
             room = (point.get("room") if point is not None
                     else HVAC_POINT_ROOMS.get(pid))
@@ -949,9 +991,11 @@ class Sheet:
             color = POINT_STYLE[item["layer"]][0]
             radius = min(point_radius,
                          max(40, (self.view[1] - self.view[0]) * 0.0042))
-            self.ax.add_patch(Circle((x, y), radius, fill=True,
-                                     facecolor="white", edgecolor=color,
-                                     lw=1.7, zorder=10))
+            pending = pid in self.data.pending_ids
+            self.ax.add_patch(Circle(
+                (x, y), radius, fill=True, facecolor="white",
+                edgecolor=color, lw=1.7, zorder=10,
+                linestyle=(0, (3, 2)) if pending else "solid"))
             if not label_all and pid not in KEY_POINT_IDS:
                 continue
             name = point["_zh_name"] if point is not None \
@@ -969,6 +1013,8 @@ class Sheet:
                 text += f" 高{height:g}m"
             if count and int(count) > 1:
                 text += f" ×{int(count)}位"
+            if pending:
+                text += " 待核"
             self.placer.place(self.ax, x, y, text, color, fontsize)
             labelled += 1
         return labelled
@@ -1035,7 +1081,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             if points_style:
                 legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
                              for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
-                          + [("#212121", "墙体", False),
+                          + [("#757575", "待核点位（虚线圈）", True),
+                             ("#212121", "墙体", False),
                              ("#2F6FB2", "玻璃幕墙", False)])
                 note = (f"本区标注点位 {n} 个。纯点位图，零走线；低位线"
                         "走地面、高位与空调供电走顶，支线走法现场交底"
@@ -1046,7 +1093,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                            for d in ("strong_power", "weak_power")]
                           + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
                              for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
-                          + [("#212121", "墙体", False),
+                          + [("#757575", "待核点位（虚线圈）", True),
+                             ("#212121", "墙体", False),
                              ("#2F6FB2", "玻璃幕墙", False)])
                 note = (f"本区标注点位 {n} 个。低位线走地面、高位与空调"
                         "供电走顶，以现场交底放线为准；跨区干线在本图"
@@ -1076,7 +1124,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             if points_style:
                 legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
                              for l in ("P-POINTS", "M-HVAC")]
-                          + [("#212121", "墙体", False)])
+                          + [("#757575", "待核点位（虚线圈）", True),
+                             ("#212121", "墙体", False)])
                 note = (f"本区标注点位 {n} 个。纯点位图，零走线；水点多"
                         "为抽象点（禁开槽，待 SKU 与量房定位），排水"
                         "坡度与立管位置现场复核，端到端走线总览见"
@@ -1126,10 +1175,36 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 name = _pending_name(pid)
                 names.append(name)
                 sheet.placer.place(sheet.ax, ins.x, ins.y, name, "#616161", 7.5)
+        # 退役/不施工点位：灰圈打叉 + 中文名/高度/原因，勿开槽
+        retired_drawn = 0
+        for item in group_point_entities(data.ents, list(POINT_STYLE)):
+            pid = item["pid"]
+            if pid not in data.retired:
+                continue
+            x, y = item["x"], item["y"]
+            point = data.points[pid]
+            sheet.ax.add_patch(Circle((x, y), 110, fill=False,
+                                      edgecolor="#9E9E9E", lw=1.2,
+                                      linestyle=(0, (3, 3)), zorder=8))
+            sheet.ax.plot([x - 80, x + 80], [y - 80, y + 80],
+                          color="#9E9E9E", lw=1.2, zorder=8)
+            sheet.ax.plot([x - 80, x + 80], [y + 80, y - 80],
+                          color="#9E9E9E", lw=1.2, zorder=8)
+            height, _count, _mm = resolve_label_height_count(
+                point, item["text"])
+            label = point["_zh_name"]
+            if height is not None:
+                label += f" 高{height:g}m"
+            label += f"（{data.retired[pid]}·不施工）"
+            sheet.placer.place(sheet.ax, x, y, label, "#616161", 8)
+            retired_drawn += 1
         sheet.footer([("#757575", "待核设备点（虚线圈）", True),
+                      ("#9E9E9E", "退役/不施工点位（灰圈打叉）", True),
                       ("#BDBDBD", "墙体/房间（淡显）", False)],
                      f"待核设备点共 {len(names)} 个：空调厂家图、立管实测、"
-                     "检修口定位确认后才能转施工依据。")
+                     "检修口定位确认后才能转施工依据。"
+                     f"退役/不施工点位 {retired_drawn} 个（灰圈打叉）："
+                     "以下点位不施工，勿开槽，已从区域/分系统图剔除。")
         sheets.append(("待核附页.png", sheet))
     return sheets
 

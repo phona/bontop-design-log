@@ -18,7 +18,8 @@ from render_mep_briefing import (  # noqa: E402
     CONFIG_FILES, REGIONS, BriefingData, clean_route_segments,
     discipline_of_layer, free_end_nodes,
     extract_point_name, group_point_entities, group_route_entities,
-    is_leader_line, is_spine, is_trunk, orthogonalize_segment,
+    is_leader_line, is_pending_point, is_spine, is_trunk,
+    orthogonalize_segment, retired_reason,
     parse_point_text, read_configs, resolve_label_height_count,
     short_route_name,
 )
@@ -326,6 +327,45 @@ class TestRegions(unittest.TestCase):
             x0, x1, y0, y1 = data.region_bounds(room_ids)
             self.assertLess(x0, x1)
             self.assertLess(y0, y1)
+
+
+class TestRetiredPoints(unittest.TestCase):
+    def test_retired_phrases(self):
+        self.assertIsNotNone(retired_reason(
+            {"note": "2026-12-04 退役：本备用位不接入一期、不施工"}))
+        self.assertIsNotNone(retired_reason(
+            {"note": "入户花园不做给排水，本点退场、不施工（标退役）"}))
+        self.assertIsNotNone(retired_reason(
+            {"note": "增压泵预留位（不装、只预留，reserve-only）"}))
+
+    def test_no_false_positives(self):
+        # 旧路线退役、开关保留为预留面板：点位本体要施工，不得剔除
+        self.assertIsNone(retired_reason(
+            {"note": "灯带点位退场，供电路线一并退役。本开关保留为预留面板"}))
+        self.assertIsNone(retired_reason(
+            {"note": "旧沿位 1.055 作废。新位 h=1.0，带防溅盒"}))
+        self.assertIsNone(retired_reason({"note": "冰箱专用插座"}))
+
+    def test_pending_point(self):
+        self.assertTrue(is_pending_point(
+            {"status": "pending", "note": "洗衣机插座，待选型"}))
+        self.assertFalse(is_pending_point(
+            {"status": "inferred", "note": "冰箱专用插座"}))
+        self.assertFalse(is_pending_point(
+            {"status": "pending",
+             "note": "本备用位不接入一期、不施工"}))
+
+    def test_real_config_retired_set(self):
+        _geo, point_lists, _coord = read_configs(ROOT)
+        retired = {p["id"] for lst in point_lists for p in lst
+                   if retired_reason(p) is not None}
+        # 模型清理前兜底清单；点位从模型删除后此断言随之收窄
+        self.assertLessEqual(retired, {
+            "sock_living_robot", "faucet_garden", "drain_garden",
+            "pump_booster_reserve"})
+        pending = {p["id"] for lst in point_lists for p in lst
+                   if is_pending_point(p)}
+        self.assertFalse(pending & retired)
 
 
 if __name__ == "__main__":
