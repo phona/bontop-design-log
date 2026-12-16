@@ -1040,35 +1040,23 @@
   type: switch
   height: 1.3
   neutral: true
-  note: "走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但 z=4.10 超出该墙段 z[2.20,3.55]，渲染被钳至南端墙角偏移 0.55m；补声明 wall_side east 走廊面）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；DEC-2026-10-17-R20 由 z=4.10 南移 0.12m——为 ac_panel_dining 让位（两者原同坐标重叠，DEC 修正），三板行 3.98/4.10/4.22，距段南端 0.08m 贴角 warning 登记（同 ac_panel_child 口径）。2026-11-27 客卫门洞移至开发商口后改挂入口墙南脸（x=6.89，门东 jamb 外 0.21m）：原墙缩至 0.40m、原沿位 0.435 越界，且沿位北移会与 ac_panel_dining（沿位 0.315）仅距 0.075m 相撞；入口墙南脸为走廊侧、开关仍服务走廊灯，MEP 路线 strong-light-entry-switch-corridor 随之改线（去 x=7.20 硬编码段）。2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。走廊开关随走廊口面板组整体东移让位，沿位由 1.20 改为 1.2196（解算 (6.97,4.195)），与下方夜灯插座同点叠放；其余字段不变（type 保持 switch 单控，control_corridor_downlight 仍为单控）。原沿位 1.20 口径作废。"
+  note: "走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但 z=4.10 超出该墙段 z[2.20,3.55]，渲染被钳至南端墙角偏移 0.55m；补声明 wall_side east 走廊面）；DEC-2026-10-06-R2 底盒预埋零线（单火智能开关防 LED 鬼火）；DEC-2026-10-17-R20 由 z=4.10 南移 0.12m——为 ac_panel_dining 让位（两者原同坐标重叠，DEC 修正），三板行 3.98/4.10/4.22，距段南端 0.08m 贴角 warning 登记（同 ac_panel_child 口径）。2026-11-27 客卫门洞移至开发商口后改挂入口墙南脸（x=6.89，门东 jamb 外 0.21m）：原墙缩至 0.40m、原沿位 0.435 越界，且沿位北移会与 ac_panel_dining（沿位 0.315）仅距 0.075m 相撞；入口墙南脸为走廊侧、开关仍服务走廊灯，MEP 路线 strong-light-entry-switch-corridor 随之改线（去 x=7.20 硬编码段）。2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。走廊开关随走廊口面板组整体东移让位，沿位由 1.20 改为 1.2196（解算 (6.97,4.195)），与下方夜灯插座同点叠放（2026-12-16 晚业主裁定夜灯合并移走廊中间南墙，此叠放口径作废，开关位置不变）；其余字段不变（type 保持 switch 单控，control_corridor_downlight 仍为单控）。原沿位 1.20 口径作废。2026-12-16 业主裁定：走廊两只夜灯插座合并成一只、移走廊中间南墙（太多了，走廊又没有那么长）——本点改挂新砌书房北墙 w_st_north 北脸（走廊面）along 1.50、h=0.30 不变，解算约 (5.77,5.45)，距走廊西端约 1.50m、距东端开放边约 1.50m，感应覆盖两端，避 d_study 门洞与门扇扫掠（门洞 along 2.345 起、扫掠在书房侧）；东端开关正下方旧位与西端 sock_corridor_west_sensor_night 均作废，西端点删除、其 w_mb_east 剪力墙开槽问题随之消失；新砌隔墙砌筑时预埋底盒。"
 
-# 2026-12-09 业主裁定：走廊带感应夜灯的插座（原挂餐边高柜的 night_corridor 作废，改在开关正下方）。
-# 与 switch_corridor 同墙同沿位（2026-12-16 起 1.2196），平面同点 (6.97,4.195)、仅标高不同（1.30 / 0.30），
-# 是真正的「正下方」；解算证据 design-fix-plan-20261208/pos/corridor-plan.png 与 proposal.md §2.2。
+# 2026-12-16 业主裁定：走廊两只感应夜灯插座合并为一只，移走廊中间南墙
+# （新砌书房北墙 w_st_north 走廊面/北脸 along 1.50，解算约 (5.77,5.45)）；东端开关下方位与西端
+# sock_corridor_west_sensor_night（w_mb_east 剪力墙推断）均作废，西端点删除。
 - id: sock_corridor_sensor_night
   status: inferred
   room: main_corridor
-  wall: w_gbath_south_entry
-  wall_side: south
-  along: 1.2196   # 2026-12-16 业主裁定：与 switch_corridor 同点叠放，沿位 1.20→1.2196（解算 (6.97,4.195)）；原 1.20 口径作废
+  wall: w_st_north
+  wall_side: north
+  along: 1.50   # 2026-12-16 业主裁定合并移位：走廊南墙中段，距西端墙角约 1.50m、距东端开放边约 1.50m，避 d_study 门洞（along 2.345 起）
   face_offset: 0.04
   type: socket
   height: 0.30
   count: 1
   note: "2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor。客卫南墙/走廊北墙 w_gbath_south_entry 南脸（走廊侧），沿位 1.20 与 switch_corridor 同点（解算平面 (6.9504,4.195)，仅标高 0.30/1.30 不同），h=0.30；候选沿位在客卫门洞 [0.065,0.93] 之外、距门洞东缘 0.27m，目标墙为实体墙（厚 0.115、line_datum=centerline、非 suppress）。回路归 ordinary_power_living（与同区域既有普通插座同路，按 electrical-topology.yaml 既有归属），已登记 member_point_ids。平面位置只有 wall+wall_side+along 解算器一个来源，x/z 不手写。感应夜灯外挂由插座供电，SKU/底盒深度待深化实测。2026-12-14 业主裁定 CTRL-11/PUB-10：本点正式登记为走廊感应夜灯位（不新增点位、不为走廊清扫补插座）；插座款式选带感应夜灯的标准五孔（不占孔），夜灯可拔、另一孔仍可用。2026-12-14 业主裁定 CTRL-12：插座自带夜灯必须光控 + 人体/触摸感应。2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。走廊夜灯插座随走廊口面板组整体东移让位，沿位由 1.20 改为 1.2196（解算 (6.97,4.195)），与走廊开关同点、上下叠放；其余字段不变。原沿位 1.20 口径作废。"
 
-# 2026-12-14 业主裁定 CTRL-03：走廊西端墙垛补 1 只带感应夜灯的插座，不新增开关。
-- id: sock_corridor_west_sensor_night
-  status: inferred
-  room: main_corridor
-  wall: w_mb_east
-  wall_side: east
-  along: 0.16
-  face_offset: 0.04
-  type: socket
-  height: 0.30
-  count: 1
-  note: "2026-12-14 业主裁定 CTRL-03：走廊西端墙垛补 1 只带感应夜灯的插座，不新增开关；挂 w_mb_east 东脸（走廊侧），解算 (4.4104,5.3900)、h=0.30；与同走廊 sock_corridor_sensor_night 同款标准五孔（非 USB），选带感应夜灯款式；w_mb_east 为 shear/inferred，开槽埋盒须现场与电工确认。"
 
 # 2026-12-09 业主裁定：玄关带感应夜灯的插座（紧挨玄关矮柜西北角的短墙、入户门内侧）。
 # 柜面（ld.entry_half_height_cabinet 东脸）在 h=0.30 落在三门门板上装不了（pos2/final-points.json C 点 cabinetFaceFinding），

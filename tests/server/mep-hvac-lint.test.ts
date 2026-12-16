@@ -345,7 +345,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'flue-kl7pro', 'gas-kl7pro-supply',
   'strong-power-corridor-sensor-night', 'strong-power-foyer-sensor-night',
   // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north。
-  'strong-power-corridor-west-sensor-night', 'strong-floor-master-bath-exit-west', 'strong-floor-master-entry-north',
+  'strong-floor-master-bath-exit-west', 'strong-floor-master-entry-north',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
