@@ -1,0 +1,127 @@
+# 本轮结构化记录（单件套）。INDEX.yaml 由 scripts/docs/generate-iteration-index.ts 从 index 段生成，勿手改 INDEX。
+schema: design-iteration-round/v1
+iteration_id: ceiling-r100-white-louver-20261216
+index:
+  order: 88
+  topic: ceiling
+  review_state: blocked
+  supersedes: none
+  note: 业主 2026-12-16 裁定吊顶观感三项——全屋平面圆角统一 R100 且窗帘盒端头圆角取消、客餐厅设备带风口改「白色百叶 + 槽底涂黑」、客厅东西边带可见净宽 25→40cm（筒灯灯心离墙 25cm）。业主答「感觉可以提交吧，我之后验收」，已提交分支、未合并。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: ceiling-r100-white-louver-20261216
+  subject: 吊顶圆角统一、风口白叶黑槽、客厅边带加宽
+  state: blocked
+  frozen: true
+  freeze_record:
+    alignment_id: chat-ceiling-r100-white-louver-20261216
+    authority: 2026-12-16 业主会话裁定（圆角 R100 并取消窗帘盒圆角；风口「用白色空调百叶，但是底是涂黑的，配合空调出风口洞」；预演 B「采纳」；「感觉可以提交吧，我之后验收」）
+    frozen_at: '2026-12-16'
+    normalized_decisions:
+      - 餐厅高顶四个内角全 R100：西北/西南 R150→R100；东北/东南在玄关平顶上补 R100。
+      - 客厅只保留实心吊顶交接处的 R100（设备带 NE、西边带北段 NW）；凡挂着南侧窗帘盒的圆角一律取消、改回 90°。
+      - 客餐厅设备带 14 个通长槽口（6 功能口 + 8 段 LD-deco）由全黑改「白色百叶、槽底涂黑」。
+      - 客厅东西边带可见净宽 25→40cm；南侧窗帘盒保持 25cm；6 盏筒灯灯心离墙 25cm。
+    confirmed_by_user: true
+    confirmed_at: '2026-12-16'
+    evidence_refs:
+      - conversation: 用户原话
+  priority:
+    - 去掉北设备带的通长黑带感，统一全屋转角语言，让客厅边带读成面而不是一圈梁。
+  allowed_scope:
+    changes:
+      - config/model/envelope/ceiling.yaml 圆角与玄关平顶两条边、东西边带内缘。
+      - config/hvac.yaml 14 个槽口 finish；shared/types.ts、shared/project-render-facts-schema.ts、shared/render/HvacGeometryBuilder.ts 新增 white_louver_black_slot 饰面档。
+      - config/electrical.yaml 6 盏客厅筒灯 x；shared/hvac-terminal-lint.ts LD-deco 南行有意空白。
+      - 连带数字同步：schedule/phase-1/control.yaml、config/facts.yaml、docs/mep-construction-guidance.md、mep-lint-governance 轮的治理台账、生成物与钉值测试。
+  forbidden:
+    changes:
+      - 不改吊顶标高（完成面统一 2.50）；不动南侧窗帘盒 25cm；不动其他房间的风口饰面（仍为默认浅灰百叶）。
+  open_questions:
+    - 空调厂家确认 supply_living 3.2404m 加长段（原 3.39m）是否可做；做不到则东边带回窄或风口贴边带更近，由业主另定。
+    - 卧室及其他房间风口是否也统一成白叶黑槽，业主未答。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  room_height: 客餐厅 2.820，吊顶完成面统一 2.50。
+  ceiling_zones:
+    ceiling_dining_west_band: { area: [7.5005, 1.4475, 8.0005, 4.30], treatments: "nw R100 阳角；se R100 凹弧（原 R150）" }
+    ceiling_dining_north_band: { area: [8.0005, 1.4475, 10.9855, 2.0475], treatments: "sw R100 凹弧（原 R150）" }
+    ceiling_entry_foyer: { area: [10.8655, 2.0475, 12.8855, 4.30], treatments: "nw R100 凹弧；sw R100 镜像凹弧（新补）；原 area [10.8655, 2.155, 12.8855, 4.267]" }
+    ceiling_living: { area: [7.4005, 4.30, 13.4704, 5.51], treatments: "ne R100（不变）" }
+    ceiling_living_west_band_north: { area: [7.263, 5.51, 7.8754, 8.215], treatments: "nw R100（不变）；内缘 7.7254→7.8754" }
+    ceiling_living_west_band_south: { area: [7.3129, 8.215, 7.8754, 9.43], treatments: "se 凹弧取消；内缘 7.7254→7.8754" }
+    ceiling_living_east_band: { area: [12.9704, 5.51, 13.4704, 9.43], treatments: "sw 镜像凹弧取消；内缘 13.12→12.9704" }
+    curtain_box_living: { area: [7.3129, 9.43, 13.4704, 9.68], treatments: "se R100 与 nw 镜像凹弧取消，整条矩形" }
+fact_table:
+  confirmed:
+    - 改前餐厅高顶只有西北、西南两角是 R150，东北/东南为直角（玄关平顶未声明圆角）；客厅 6 个 R100 中 4 个挂着窗帘盒。
+    - 玄关平顶北缘原 2.155 与餐厅北带南缘 2.0475 不共边、南缘原 4.267 与设备带北缘 4.30 不共边；不共边时补出的圆弧与相邻立面不相切。
+    - 每个房间默认自带顶板（type ceiling，room.height−0.005）；客餐厅高顶的淡蓝是白板被日光环境照蓝，不是「原顶未渲染」。
+    - 机器实算（改后）：石膏板净 39.40414076836603㎡、总净 57.789689768366024㎡、总展开 115.7884574867968㎡、平顶 12.81239078673205㎡；材料额度 114.09 元/㎡；强电线管 453.48125878681344m。
+    - verify:mep 既有冲突登记 52→53：strong-power-kitchen-island 贴墙下引段（1.15–1.65m）落入玄关平顶北移后的投影，规则只看平面，不是真冲突。
+  inferred:
+    - 东西边带 40cm 后「边读成面、不再像一圈梁」是观感直觉，未量化。
+    - 白叶黑槽比全黑轻、比全白多一点层次，同为直觉。
+    - supply_living 3.39→3.2404m（再短约 4%）对 71T2 风量/静压影响很小为推断，未经厂家核算。
+  user_decision:
+    - 「统一圆角为 R100，并取消窗帘盒圆角」；「所有涉及南侧窗帘盒端头/转角的圆角一律取消、改回 90° 直角」。
+    - 「应该是都看得到的」（餐厅高顶四个角）。
+    - 「用白色空调百叶，但是低是涂黑的，配合空调出风口洞」。
+    - 预演 B：「采纳。」
+  site_pending:
+    - 空调厂家按 71T2 安装图确认 3.2404m 加长段。
+    - 交房复尺核对客厅东西墙脸与边带可见宽度、筒灯开孔与龙骨净距。
+objects:
+  - id: ceiling_dining_west_band / ceiling_dining_north_band
+    change: R150→R100。
+  - id: ceiling_entry_foyer
+    change: 北缘 2.155→2.0475、南缘 4.267→4.30（与相邻吊顶共边）；补 nw R100 凹弧、sw R100 镜像凹弧。净 4.26621→4.55434㎡（补角前）。
+  - id: ceiling_living_west_band_south / ceiling_living_east_band / curtain_box_living
+    change: 窗帘盒相关 4 处圆角删除改正交。
+  - id: ceiling_living_west_band_north / ceiling_living_west_band_south / ceiling_living_east_band
+    change: 内缘 7.7254→7.8754、13.12→12.9704，可见净宽 25→40cm。
+  - id: supply_living
+    change: finish→white_louver_black_slot；东端 13.09→12.9404、长 3.39→3.2404m、中心 11.395→11.3202；LD-deco 南行有意空白 x1 13.09→12.9404。
+  - id: 其余 13 个设备带槽口（return_living / supply_dining / supply_*_bottom / return_dining / LD-deco-*）
+    change: finish matte_black→white_louver_black_slot。
+  - id: light_living_west_down_1..3 / light_living_east_down_1..3
+    change: 灯心离墙 25cm（西 x 7.60045→7.7254、东 13.245→13.1204）。
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: blocked_external
+  render_status: pass
+  aesthetic_status: pending_owner_acceptance
+  functional_status: pass
+  verification:
+    - { command: npm run ci:typecheck, result: "0 条，对照通过" }
+    - { command: npm run ci:test-server, result: "0 条，对照通过" }
+    - { command: npm run ci:test-app, result: "0 条，对照通过" }
+    - { command: npm run ci:verify-all, result: "实际失败 1 条（verify-mep 16 条既有 error），基线 1 条，对照通过" }
+    - { command: npm run gate:visual, result: "脚本自身抛 fetch 解析断言、无结论；改查运行中服务 /api/config-status 13 项 ok" }
+  evidence:
+    views: [living_n, living_e, living_w, living_s, entry_sw, dining_se, dining_ne_close, dining_se_close, east_band_night]
+    paths:
+      # 过程图与终稿图都在 tmp/capture，不入库；以下为取证记录。
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-E-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-W-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/living-from-center-N-u80.png
+      - tmp/capture/ceiling-aesthetic-20261216/final/from-entry-SW-u65.png
+      - tmp/capture/ceiling-aesthetic-20261216/lamp/east-band-up-night-u65.png
+  deleted:
+    - 客厅窗帘盒相关的 4 处圆角声明（西边带南段 se 凹弧、东边带 sw 凹弧与 concave_fillets_open、窗帘盒 se 阳角与 nw 凹弧及 concave_fillets_open）。
+    - 设备带 14 个槽口的 finish: matte_black。
+  overturned:
+    - 2026-10-07-R04「餐厅一圈圆、统一 R150」退场为 R100（全屋统一）。
+    - 2026-12-07「玄关平顶北缘 2.155 不动、餐厅北带南立面与玄关平顶西立面在同一直角收头」退场：北缘改 2.0475 与北带共边、该角改 R100。
+    - 2026-10-07-R03「回风改 matte_black 与三层同语言」的全黑口径退场，改白叶黑槽。
+    - 2026-12-04「客厅浅口字」与 2026-12-06「东西边带可见净宽 250mm、筒灯居中（离墙 125mm）」退场为 400mm、灯心离墙 250mm；supply_living 东端 13.09 再收到 12.9404。
+  silent_failure_conditions:
+    - 主灯 light_living_dome 是绝对点位：东西内缘改为 7.8754/12.9704 后中点 10.4229，现行 10.4227 差 0.2mm，未动；再改内缘须手动重算。属主：设计（AI 会话）；触发：下次移动任何一边内缘。
+    - finish 新档 white_louver_black_slot 只在 HvacGeometryBuilder 里分「叶片/封头白、槽底黑」；若日后有人按 finish 名再分支（DXF 标注、采购口径），须同步该枚举的三处定义（shared/types.ts、project-render-facts-schema.ts、HvacGeometryBuilder.ts）。属主：设计；触发：新增 finish 消费方时。
+    - LD-deco 铺满 lint 的有意空白靠 LD_DECO_INTENTIONAL_BLANKS 手工登记：边带内缘再动而空白未同步，会以 ld_deco_row_gap 报错（不会静默）。属主：设计；触发：改 supply_living 长度或东边带内缘时。
+    - 客餐厅高顶在 3D 里呈淡蓝是日光环境染色，不是缺顶板；夜景下为白色。属主：设计；触发：任何人据截图判断「原顶没渲染」时先查 ceiling:<room> 默认顶板是否在。
+implementation:
+  status: committed_to_branch_pending_owner_acceptance
+  commit_or_push: committed_to_feature_branch_no_pr

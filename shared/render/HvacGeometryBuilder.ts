@@ -109,8 +109,12 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
   const group = new THREE.Group();
   // DEC-2026-10-05-R16：通长隐藏式风槽黑色内衬定制（matte_black），默认仍为浅灰塑料百叶。
   const dark = terminal.finish === 'matte_black';
-  const body = new THREE.MeshStandardMaterial({ color: dark ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
-  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
+  // 2026-12-16 业主裁定「白色百叶、槽底涂黑」（white_louver_black_slot）：叶片与封头白、槽底黑，
+  // 让真出风的洞口读成黑口、白叶之间透黑底；通长三层不再是一整条黑带。
+  const whiteLouver = terminal.finish === 'white_louver_black_slot';
+  const blackTray = dark || whiteLouver;
+  const body = new THREE.MeshStandardMaterial({ color: blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
+  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver ? 0xf5f5f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
   const statusLine = new THREE.LineBasicMaterial({ color: STATUS_COLOR[terminal.status] });
   const linearSlot = terminal.render_style === 'linear_slot';
   if (terminal.system === 'access') {

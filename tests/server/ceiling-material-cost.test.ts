@@ -103,14 +103,14 @@ test('分区碎是本案的结构性成本：边龙骨上界是经验值的 6.55
 test('材料合计区间与金额区间 = 各项相加 × takeoff 面积', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   // R01 重算：龙骨项下限 36→35、上限 45→44，合计下限 98→97、上限 120→119；2026-11-28 业主裁定 B2：走廊吊顶一拆二（共享边 1.415m 计入双方周长，总周长 +2.83m），龙骨每平米上界回升，合计下限 97→98、上限 119→120；2026-12-04 补断口：门厅平顶西扩覆盖脚块，石膏板净面积 25.5866→26.891㎡、周长上界回落，合计下限 98→97、上限 120→119
-  assert.equal(result.materialPerSqm.min, 97);
-  assert.equal(result.materialPerSqm.max, 119);
+  assert.equal(result.materialPerSqm.min, 96); // 2026-12-16 东西边带加宽到 40cm 后龙骨每平米下界回落 97→96
+  assert.equal(result.materialPerSqm.max, 118); // 2026-12-16 东西边带加宽后 119→118
   assert.equal(result.areaSqm, takeoff.gypsumBoardM2);
   const sumMin = Math.round(result.items.reduce((sum, item) => sum + (item.totalRange?.min ?? 0), 0) * 100) / 100;
   assert.equal(result.materialTotal.min, sumMin);
 });
 
-test('材料额度按施工方分形态口径算：117.74 元/㎡，判定 within_range（2026-12-05 西侧边吊按可见净宽修正；2026-12-06 东边带加宽到可见 250mm；2026-12-07 玄关平顶拉平到墙外皮；2026-12-10 修客厅西边吊与窗帘盒断口，边吊 32.435→32.785m）', () => {
+test('材料额度按施工方分形态口径算：114.09 元/㎡，判定 within_range（2026-12-16 玄关平顶补餐厅高顶两内角：117.74→117.6；同日东西边带加宽到 40cm：117.6→114.09；2026-12-05 西侧边吊按可见净宽修正；2026-12-06 东边带加宽到可见 250mm；2026-12-07 玄关平顶拉平到墙外皮；2026-12-10 修客厅西边吊与窗帘盒断口，边吊 32.435→32.785m）', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
   assert.equal(result.contractor.basis, 'forms');
   // 边吊 24.945m×160 + 平顶 7.198724950000003㎡×155 = 5,107.00；纯人工 24.945×60 + 7.198724950000003×60 = 1,928.62（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
@@ -121,12 +121,12 @@ test('材料额度按施工方分形态口径算：117.74 元/㎡，判定 withi
   assert.equal(breakdown[0].turnkeyYuan, 5245.6);
   assert.equal(breakdown[0].materialYuan, 3278.5);
   assert.equal(breakdown[1].form, 'flat');
-  assert.equal(breakdown[1].quantity, 12.52); // 7.198724950000003→8.50795375 按 round2 显示；2026-12-07 玄关拉平到墙外皮→12.52428875（2026-12-04 门厅平顶西扩 +1.30919㎡）
-  assert.equal(breakdown[1].turnkeyYuan, 1941.26); // 2026-12-07 玄关拉平到墙外皮 12.52428875×155=1941.26；此前 8.50795375×155=1901.98（2026-12-04 门厅补断口后；旧 7.198724950000003×155=1115.8）
+  assert.equal(breakdown[1].quantity, 12.81); // 2026-12-16 玄关平顶补餐厅高顶两内角：12.52→12.81 // 7.198724950000003→8.50795375 按 round2 显示；2026-12-07 玄关拉平到墙外皮→12.52428875（2026-12-04 门厅平顶西扩 +1.30919㎡）
+  assert.equal(breakdown[1].turnkeyYuan, 1985.92); // 2026-12-16 玄关平顶补餐厅高顶两内角：12.81239078673205×155=1985.92 // 2026-12-07 玄关拉平到墙外皮 12.52428875×155=1941.26；此前 8.50795375×155=1901.98（2026-12-04 门厅补断口后；旧 7.198724950000003×155=1115.8）
   // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 197.46 − 74.64 = 122.82 元/㎡；面积基数与边吊长度随几何口径变，单价不变
-  assert.equal(result.contractor.allowancePerSqm, 117.74); // 2026-12-05 西侧加宽后 118.79；2026-12-06 东边带加宽（面积 +0.4312㎡、边吊延长米不变）后 117.42；2026-12-07 玄关拉平到墙外皮（+0.2534㎡）后 117.27；2026-12-10 修西边吊与窗帘盒断口（边吊 +0.35m）后 117.74
+  assert.equal(result.contractor.allowancePerSqm, 114.09); // 2026-12-16 玄关平顶补餐厅高顶两内角：117.74→117.6 // 2026-12-05 西侧加宽后 118.79；2026-12-06 东边带加宽（面积 +0.4312㎡、边吊延长米不变）后 117.42；2026-12-07 玄关拉平到墙外皮（+0.2534㎡）后 117.27；2026-12-10 修西边吊与窗帘盒断口（边吊 +0.35m）后 117.74
   assert.equal(result.verdict, 'within_range'); // 2026-12-06 东边带加宽后：额度 117.27，参考区间 [97,119]
-  assert.equal(result.slackVsMaxYuanPerSqm, -1.26); // 117.74 − 119
+  assert.equal(result.slackVsMaxYuanPerSqm, -3.91); // 2026-12-16 东西边带加宽后（机器实算；额度上限随之上界 118 而非 119）
 });
 
 test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额度只有 95', () => {

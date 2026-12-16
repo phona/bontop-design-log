@@ -407,7 +407,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 52, // 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：支线末端下引 hit 随路线删除，上限按实算收紧 56→52（本钉数的是 realContext survey 桶 ceiling_clearance_unverified 条数上限，与 verify:facts registered_conflicts 同值）；2026-12-11 roam3 评审 P1-4 曾 +1 至 55；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54
+  ceiling_clearance_unverified: 53, // 2026-12-16 业主裁定玄关平顶补餐厅高顶两内角 R100（北缘 2.155→2.0475）：strong-power-kitchen-island 贴墙下引段落入 footprint，52→53 按实算放宽；2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：支线末端下引 hit 随路线删除，上限按实算收紧 56→52（本钉数的是 realContext survey 桶 ceiling_clearance_unverified 条数上限，与 verify:facts registered_conflicts 同值）；2026-12-11 roam3 评审 P1-4 曾 +1 至 55；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -716,7 +716,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // survey 桶 92→91、envelope 桶 163 不变，总 warning 255→254；errors 18 不变（逐桶见 review-manifest）。
   // 2026-12-15 合并 origin/master（客卫砌体柱，PR #288）：2026-12-14 客卫花洒端点移动在 envelope 侧 route_overlap −1 +2，
   // 两侧增量叠加后按合并树机器重算重钉（本分支侧 254→256、master 侧 251→252，逐桶见 review-manifest）。
-  assert.equal(result.counts.warnings, 257, 'verify:mep warnings 应为 257（2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
+  assert.equal(result.counts.warnings, 258, 'verify:mep warnings 应为 258（2026-12-16 玄关平顶北缘对齐餐厅北带后 ceiling_clearance_unverified +1 至 258；2026-12-15 合并重算：本分支儿童房窗帘电位走线 +1 penetration_door_clearance（survey）与 +1 bay_sill_crossing_declared（envelope）至 256，master 客卫砌体柱/花洒端点移动 envelope 侧 route_overlap −1 +2 再 +1；error 与 route_overlap 桶由合并树实算另钉；逐桶见 review-manifest）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   assert.deepEqual(errorCodeCounts, { penetration_door_clearance: 1, suppressed_wall_crossing: 1, route_overlap: 14 });

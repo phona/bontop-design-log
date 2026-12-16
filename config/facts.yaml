@@ -1838,7 +1838,11 @@ contracts:
     # verify:mep survey 桶 ceiling_clearance_unverified 两引擎一致=52），涉及路线 49→48、分区 17 不变。
     # severity/tolerance/三方对账结构一字未动；同步 docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、
     # review-manifest.json 与 tests/server/mep-hvac-lint.test.ts 夹具钉值。
-    registered_conflicts: 52
+    # 2026-12-16 业主裁定玄关平顶补餐厅高顶东北/东南两内角 R100（ceiling_entry_foyer 北缘 2.155→2.0475 与餐厅北带南缘共边、南缘 4.267→4.30 与设备带北缘共边）：北缘外移后 footprint 盖住入户脚块北侧凹槽顶，strong-power-kitchen-island 贴墙下引段（1.15–1.65m）落入 footprint，规则只看平面投影，新增 1 处低于完成面 hit；该段是墙内暗敷的贴墙下引，不是吊顶空腔走线。双引擎实算 52→53（verify:facts registered_conflicts 与 verify:mep survey 桶
+    # ceiling_clearance_unverified 两引擎一致=53）；severity/tolerance/三方对账结构未动；同步
+    # docs/mep-construction-guidance.md §0 表行与 prose、§6 分桶表、review-manifest.json 与
+    # tests/server/mep-hvac-lint.test.ts 夹具钉值。
+    registered_conflicts: 53
     # 2026-12-05 厨房排烟建模：48→49（净 +1）。duct-hood-to-flue 从烟机顶 1.923 竖升至 2.62，
     # 起点在 ceiling_kitchen footprint 内且低于完成面 2.50，属既有①类「设备端低位接入」残留；
     # 吊顶空腔段 2.62 合规，未修改任何既有路线。授权=本轮烟管建模设计事实，owner=机电设计。
