@@ -94,8 +94,15 @@ describe('study_seasonal_wardrobe_wall end niche', () => {
       expect(shelfBox.max.y).toBeCloseTo(top, 6);
       expect(shelfBox.max.y - shelfBox.min.y).toBeCloseTo(0.018, 6);
       expect(shelfBox.min.x).toBeGreaterThanOrEqual(0.60);
-      expect(shelfBox.max.x).toBeLessThanOrEqual(0.90);
+      expect(shelfBox.max.x).toBeLessThanOrEqual(0.90 + 1e-6);
     }
+    // 2026-12-16 业主裁定：靠门（东）一侧不设立板，门口伸手可及格内墙面面板；顶板与层板伸到柜东缘 0.90。
+    expect(byPart.has('niche-side-east')).toBe(false);
+    const sideWest = byPart.get('niche-side-west')!;
+    expect(sideWest).toBeDefined();
+    expect(boundsOf(sideWest).max.x).toBeCloseTo(0.618, 6);
+    expect(boundsOf(byPart.get('niche-top')!).max.x).toBeCloseTo(0.90, 6);
+    expect(boundsOf(byPart.get('niche-shelf-low')!).max.x).toBeCloseTo(0.90, 6);
     // 开放段（0.90–柜顶）包围盒：东西立板 + 顶板 + 层板覆盖 x[0.60,0.90] × y[0.90,2.40]；
     // 无背板件、无门板/抽屉面伸入开放段。
     const openParts = nickParts.filter((child) => boundsOf(child).min.y >= 0.90 - 1e-6);

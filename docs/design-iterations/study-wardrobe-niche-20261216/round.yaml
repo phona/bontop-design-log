@@ -5,7 +5,7 @@ index:
   topic: general
   review_state: implementation
   supersedes: none
-  note: "2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。d_study 合页改东端使既有走地 strong-floor-rooms-parent-bed-r 穿点 (6.35,5.51) 距新切口西框 0.1396m <0.15m，按设计书范围未改该路线几何，新增 1 条 must_fix 待裁定。推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
+  note: "2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。（过程记录，已由验收修正解决，见文末）推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。【2026-12-16 业主看图追裁】开放格靠门一侧的立板删除（原话「现在这样很难伸手去用开关的」）：配方 niche-side-east 零件移除，顶板与两层板自西立板伸到柜东缘；整柜尺寸位置、面板位置不变，单元测试加钉。"
 brief:
   schema: interior-design-decision-brief/v3
   project: bontop-design-log
@@ -53,6 +53,8 @@ brief:
       - "不改书房北柜 width/depth/wall/along/wall_clearance/rotation；不改三件家具位置。"
       - "不加 appearance / panel_group；不写点位 x/z。"
       - "不放宽测试断言、不删测试、不改 ci/baseline。"
+  rulings_after_landing:
+    - "【2026-12-16 业主看图追裁】开放格靠门一侧的立板删除（原话「现在这样很难伸手去用开关的」）：配方 niche-side-east 零件移除，顶板与两层板自西立板伸到柜东缘；整柜尺寸位置、面板位置不变，单元测试加钉。"
   open_questions:
     - "d_study 合页改东端使完成切口西缘由 x=6.1604 东移 50mm 至 6.2104，既有走地路线 strong-floor-rooms-parent-bed-r 在 w_st_north 的穿点 (6.35,5.51) 距西侧成品门框 0.1896→0.1396m（<0.15m 净距圈、h=0.02 在门洞高度带内），verify:mep 新增 1 条 must_fix penetration_door_clearance（errors 16→17，warnings 257 不变）。设计书 E 仅授权改 strong-light-bedrooms-parent-door 并注明「其余内容不动」，本轮只同步预期红快照钉值，未改该路线几何；是否将该走地孔位西移/改线待业主或水电交底裁定。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。"
     - "开放格内 86 双联与 w_st_north 南脸开槽可行性、柜体侧板/层板避让、抽屉柜五金与层板承载待柜商深化图与水电交底确认。"
@@ -189,5 +191,5 @@ implementation:
   status: landed
   branch: feat/study-wardrobe-niche-20261216
   base: fa943e40
-  commit_or_push: 未推送
+  commit_or_push: 已推送 origin/feat/study-wardrobe-niche-20261216（2081718f + cd816814 + 靠门立板删除提交），未开 PR
   landing: "工作树改动（未提交）：A 配方与测试、B house.yaml、C electrical.yaml、D model-geometry d_study、E mep-hvac-coordination 路线、F 文档/钉值/生成物与本 round.yaml（按设计书 E「其余内容不动」未改其他路线几何；d_study 合页改东端新增的 strong-floor-rooms-parent-bed-r@d_study 净距 must_fix 已记录 open_questions）。"
