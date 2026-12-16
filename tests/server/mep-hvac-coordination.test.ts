@@ -118,7 +118,7 @@ test('MEP semantic validation rejects dangling, duplicate, invalid dimensions, a
 
 test('实体拆改孔登记清零（2026-12-16 零承重墙开孔）；合成孔仍受 blocker/引用路线/孔径校验', () => {
   assert.equal(config.alteration_penetrations.length, 0);
-  const first = { id: 'probe_hole', route_id: 'water-v1-heater-to-mbath-hot', wall: 'w_kit_south', height: 0.18, hole_diameter: 0.04, service: 'water_hot', label: '探针孔', status: 'pending', serves_routes: [], seal: '套管封堵', repair: '修补', note: '探针', blocker: { kind: 'site_measurement', owner: ['业主'], trigger: '交底前', reverses_if: '改道', rationale: '探针' } };
+  const first = { id: 'probe_hole', route_id: 'water-v1-heater-to-mbath-hot', wall: 'w_kit_south', height: 0.18, hole_diameter: 0.04, service: 'water_hot' as const, label: '探针孔', status: 'pending' as const, source_status: 'proposed' as const, construction_status: 'pending' as const, serves_routes: [], seal: '套管封堵', repair: '修补', note: '探针', blocker: { kind: 'site_measurement', owner: ['业主'], trigger: '交底前', reverses_if: '改道', rationale: '探针' } };
   assert.throws(() => MepCoordinationSchema.parse({
     ...config,
     alteration_penetrations: [{ ...first, blocker: undefined }],
