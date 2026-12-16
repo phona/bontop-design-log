@@ -2315,6 +2315,123 @@ export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): T
   return group;
 }
 
+export interface StudySeasonalWardrobeNicheSpec {
+  /** 整柜沿墙长（m，实际尺寸）。 */
+  width: number;
+  /** 柜深（m）。 */
+  depth: number;
+  /** 柜高（m），缺省为配方原高 2.40。 */
+  height?: number;
+  /** 东端开放格列宽度（m）：必须 0 < end_niche_width < width − 0.60，否则 fail-closed 抛错。靠门（东）一侧不设立板。 */
+  end_niche_width: number;
+}
+
+/**
+ * 2026-12-16 书房北墙衣柜东端开放格（AES-Z4-01 深化）：
+ * 西段沿用 study_seasonal_wardrobe_wall 原配方（三门 + 门缝 + 拉手 + 内部层板/挂杆），
+ * 按剩余宽度等比缩放；东端让出 end_niche_width 开放格列，进深同柜：
+ * - 下部 0–0.90m 封闭抽屉柜（柜体 + 两道抽屉面 + 竖条拉手，与门同材质风格）；
+ * - 0.90m 至柜顶开放：无门、无背板（直接露墙），西侧 18mm 立板 + 顶板（靠门东侧无立板，
+ *   2026-12-16 业主裁定：门口伸手可及格内墙面的面板），
+ *   两层 18mm 示意层板，**板面标高** 1.70m / 2.05m（板底 = 板面 − 0.018m）。
+ * 不声明 end_niche_width（或 0）走原 buildFixture 配方，输出与 golden 一致。
+ */
+export function buildStudySeasonalWardrobeWallWithNiche(spec: StudySeasonalWardrobeNicheSpec): THREE.Group {
+  const { width, depth } = spec;
+  const height = spec.height ?? 2.40;
+  const niche = spec.end_niche_width;
+  if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) {
+    throw new RangeError(`study_seasonal_wardrobe_wall 开放格: width/depth/height 必须为有限正数（收到 ${width}/${depth}/${height}）`);
+  }
+  const panelThick = 0.018;
+  const drawerMargin = 0.02;
+  // 最小可行开放格宽 = 两侧板位 + 抽屉面留边（同时保证 innerWidth = niche − 2×panelThick ≥ 0.02、
+  // drawerWidth = niche − drawerMargin > 0）；更小的正数无法建出合法几何，必须 fail-closed 拒绝而非钳位。
+  const minNicheWidth = 2 * panelThick + drawerMargin;
+  const nicheLimit = width - 0.60;
+  if (!Number.isFinite(niche) || niche <= 0 || niche < minNicheWidth - 1e-9 || niche >= nicheLimit - 1e-9) {
+    throw new RangeError(`study_seasonal_wardrobe_wall 开放格: end_niche_width 必须 > 0、≥ ${minNicheWidth.toFixed(3)}（两侧板位 + 抽屉面留边）且 < width − 0.60（收到 ${String(niche)}，width=${width}）`);
+  }
+
+  const group = new THREE.Group();
+  const nominalWidth = 1.70;
+  const nominalDepth = 0.55;
+  const nominalHeight = 2.40;
+  const remainingWidth = width - niche;
+  const sx = remainingWidth / nominalWidth;
+  const sy = height / nominalHeight;
+  const sz = depth / nominalDepth;
+
+  // 西段三门区：原配方整体等比缩放（宽按剩余宽度），西对齐到整柜西缘。
+  const west = buildFixture('study_seasonal_wardrobe_wall');
+  if (!west) throw new Error('study_seasonal_wardrobe_wall 原配方缺失');
+  west.scale.set(sx, sy, sz);
+  west.position.x = -niche / 2;
+  group.add(west);
+
+  const partType = 'study_seasonal_wardrobe_wall';
+  const xBoundary = width / 2 - niche;
+  const xNiche = width / 2 - niche / 2;
+  // 与配方门面/拉手同比例（原配方门面中心 z=0.286、拉手 z=0.2935，柜深 0.55）。
+  const frontZ = 0.286 * sz;
+  const handleZ = 0.2935 * sz;
+  const drawerTop = 0.90 * sy;
+  const shelfTopLow = 1.70 * sy;
+  const shelfTopHigh = 2.05 * sy;
+  let index = 0;
+  const box = (size: [number, number, number], position: [number, number, number], color: string, part: string, materialRole: string, roughness = 0.55, extra: Partial<FixturePart> = {}) =>
+    addBox(group, partType,index++, size, position, color, { part, materialRole, roughness, ...extra });
+
+  // 下部 0–0.90m 封闭抽屉柜：踢脚 + 柜体（顶面 0.90）+ 两抽面 + 两道竖条拉手。
+  const plinthHeight = 0.08 * sy;
+  const bodyHeight = drawerTop - plinthHeight;
+  box([niche, plinthHeight, Math.max(0.02, depth - 0.06)], [xNiche, plinthHeight / 2, 0], '#c9c4ba', 'niche-plinth', 'plinth', 0.6);
+  box([niche, bodyHeight, depth], [xNiche, plinthHeight + bodyHeight / 2, 0], '#e8e4dc', 'niche-drawer-cabinet-carcass', 'cabinet_body', 0.55);
+  const drawerWidth = niche - drawerMargin;
+  const drawerThick = 0.018;
+  const lowerY = [0.12 * sy, 0.48 * sy] as const;
+  const upperY = [0.52 * sy, 0.88 * sy] as const;
+  for (const [name, span] of [['lower', lowerY], ['upper', upperY]] as const) {
+    const bottom = span[0];
+    const top = span[1];
+    const centerY = (bottom + top) / 2;
+    const faceHeight = top - bottom;
+    box([drawerWidth, faceHeight, drawerThick], [xNiche, centerY, frontZ], '#efece4', `niche-drawer-${name}`, 'drawer_front', 0.5);
+    addPart(group, partType, index++, {
+      shape: 'cylinder',
+      size: [0.009, Math.min(0.14, faceHeight * 0.4), 0.009],
+      position: [xNiche, centerY, handleZ],
+      color: '#6b6660',
+      metalness: 0.6,
+      roughness: 0.4,
+      part: `niche-drawer-handle-${name}`,
+      materialRole: 'hardware',
+    });
+  }
+
+  // 0.90m 至柜顶开放段：西侧 18mm 立板 + 顶板 + 两层示意层板；无门、无背板（露墙）。
+  // 2026-12-16 业主裁定：靠门（东）一侧不设立板——装了立板后从门口伸手够不到格内墙面的 86 双联；
+  // 顶板与层板自西立板一直伸到柜东缘（里端固定在墙面/西立板上）。
+  const openHeight = height - drawerTop;
+  const openCenterY = drawerTop + openHeight / 2;
+  const sidePanelWidth = panelThick;
+  const innerWidth = niche - panelThick;
+  const xInner = xBoundary + panelThick + innerWidth / 2;
+  box([sidePanelWidth, openHeight, depth], [xBoundary + panelThick / 2, openCenterY, 0], '#e8e4dc', 'niche-side-west', 'end_panel', 0.55);
+  box([innerWidth, panelThick, depth], [xInner, height - panelThick / 2, 0], '#e8e4dc', 'niche-top', 'cabinet_body', 0.55);
+  for (const [name, topElevation] of [['low', shelfTopLow], ['high', shelfTopHigh]] as const) {
+    box(
+      [innerWidth, panelThick, Math.max(0.02, depth - 0.08)],
+      [xInner, topElevation - panelThick / 2, 0],
+      '#dcd8ce',
+      `niche-shelf-${name}`,
+      'shelf',
+      0.55,
+    );
+  }
+  return group;
+}
+
 export function buildFixture(type: string): THREE.Group | null {
   // 冷凝链三件的零件位置由锚点派生的链几何决定（见文件末 buildCondensate*），
   // 静态配方路径对它们返回 null——误走通用路径会建出一个空/错位件，立刻显形。
@@ -2403,6 +2520,17 @@ export function buildFurnishingModel(
   }
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
+  }
+  if (item.type === 'study_seasonal_wardrobe_wall' && item.end_niche_width !== undefined && item.end_niche_width !== 0) {
+    const dims = FURNITURE_DIMS.study_seasonal_wardrobe_wall;
+    const width = item.width ?? dims.width;
+    const depth = item.depth ?? dims.depth;
+    return buildStudySeasonalWardrobeWallWithNiche({
+      width,
+      depth,
+      ...(item.cabinetHeight !== undefined ? { height: item.cabinetHeight } : {}),
+      end_niche_width: item.end_niche_width,
+    });
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
   if (item.type === 'vanity') {

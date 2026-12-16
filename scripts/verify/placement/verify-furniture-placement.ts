@@ -677,7 +677,8 @@ function main(): void {
 
   // 书房（study）：季节后台柜由客房东墙平移至北墙边吊下；d_study 门扇扫掠域禁入。
   const studyCabinet = placedIndex.get('study/study_seasonal_wardrobe_wall');
-  const STUDY_DOOR_SWEEP: Aabb = { minX: 6.15, maxX: 7.05, minZ: 5.55, maxZ: 6.45 }; // d_study 北门扇扫掠域
+  // 2026-12-15 业主裁定 d_study 合页改东端（hinge: end）：shared/door-swing.ts 实算合页 (7.0604,5.51)、扇宽 0.8、内开朝南，扫掠包络 x[6.2604,7.0604]×z[5.51,6.31]
+  const STUDY_DOOR_SWEEP: Aabb = { minX: 6.2604, maxX: 7.0604, minZ: 5.51, maxZ: 6.31 }; // d_study 北门扇扫掠域
   // 2026-10-26 DEC-2026-10-26-R02 修正：删“南缘 ≤6.45”硬约束。原规则把“柜顶抵边吊底”（北段在边吊段 z[5.55,6.45] 内、底 2.50m 的设计意图）误作全柜硬约束；
   // 事实是边吊段以南 z>6.45 恢复 2.80m 原顶（config/model/envelope/ceiling.yaml ceiling_corridor 注记：“走廊地面 z[6.45,7.8] 段恢复 2.80m 原顶”），
   // 柜顶 2.50m（柜体 2.40m + 顶封板 0.10m）在原顶下留 0.30m 空隙，不撞吊底；南缘越出 6.45 本身不是碰撞，属非通顶柜正常形态。
@@ -686,7 +687,7 @@ function main(): void {
     errors.push('study: missing placed study_seasonal_wardrobe_wall (书房北墙季节后台柜，由客房平移)');
   } else {
     if (intersects(studyCabinet.box, STUDY_DOOR_SWEEP)) {
-      errors.push(`${studyCabinet.label}: intersects d_study door sweep zone (6.15,5.55)→(7.05,6.45)`);
+      errors.push(`${studyCabinet.label}: intersects d_study door sweep zone (${STUDY_DOOR_SWEEP.minX},${STUDY_DOOR_SWEEP.minZ})→(${STUDY_DOOR_SWEEP.maxX},${STUDY_DOOR_SWEEP.maxZ})`);
     }
     if (studyCabinet.box.minZ < 5.55 - GAP_EPS) {
       errors.push(`${studyCabinet.label}: 北缘 z=${studyCabinet.box.minZ.toFixed(3)} < 5.55（越出房间北界）`);

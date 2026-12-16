@@ -57,7 +57,8 @@ const GAP_EPS = 1e-9;
 
 // d_bese 西门洞扇扫掠域 / d_study 北门洞扇扫掠域（权威口径）
 const BESE_DOOR_SWEEP: Aabb = { minX: 13.40, maxX: 14.30, minZ: 5.65, maxZ: 6.55 };
-const STUDY_DOOR_SWEEP: Aabb = { minX: 6.15, maxX: 7.05, minZ: 5.55, maxZ: 6.45 };
+// 2026-12-15 业主裁定 d_study 合页改东端（hinge: end）：shared/door-swing.ts 实算合页 (7.0604,5.51)、扇宽 0.8、内开朝南，扫掠包络 x[6.2604,7.0604]×z[5.51,6.31]
+const STUDY_DOOR_SWEEP: Aabb = { minX: 6.2604, maxX: 7.0604, minZ: 5.51, maxZ: 6.31 };
 // 客房几何边界：北墙边吊段 z[4.207,5.107]（底 2.50m；2026-11-30 阶段 2 几何重标：客房北墙中线 z 4.035→4.207、边吊深 0.90m 不变）、
 // 凸窗内缘 z=7.60、南玻璃/房间南界 z=8.676（2026-11-30 阶段 2 几何重标：客房南墙中线 8.47→8.676、北完成面仍 8.47）
 const GUEST_NORTH_DROP: Aabb = { minX: 13.40, maxX: 16.40, minZ: 4.207, maxZ: 5.107 };
