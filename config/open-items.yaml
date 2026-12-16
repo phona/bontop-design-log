@@ -442,7 +442,7 @@ items:
     trigger: '厂家图 #39 到手，核机身出风口高度与机身厚度（200mm 候选）'
     current_state: >-
       四条路由（strong-light-master、refrigerant-master、
-      strong-light-bedrooms-master-bed-north、weak-ap-master）梁内段中心线均在 z=5.08，
+      strong-light-bedrooms-master-bed-north）梁内段中心线均在 z=5.08，
       设计值 1200（infer）机身外廓与未升格候选（900/1010）平面包络均为 z[5.075,5.525]，平面相交是确定的；
       各路由 reason 已写明相交、不断言已避开。机身竖向位置未决（候选厚 200mm，待 #39），竖向净空
       不能判定：机身若贴腔底（y 2.50–2.70），四条管（y 2.55/2.60/2.64）全在机身竖向带内；
@@ -453,7 +453,7 @@ items:
       #39 到手后核机身竖向位置：净空够 → 在四条路由 reason 补“已避开”结论并关闭本条；
       净空不够 → 改道四条梁内段（不得硬塞进梁北缘与机身北立面之间 25mm 带），改完重跑
       verify:all 后关闭。判定前不得封板。不得靠抬高 lint 阈值或改基线关闭。
-    carrier: config/mep-hvac-coordination.yaml `strong-light-master / refrigerant-master / strong-light-bedrooms-master-bed-north / weak-ap-master`
+    carrier: config/mep-hvac-coordination.yaml `strong-light-master / refrigerant-master / strong-light-bedrooms-master-bed-north`
 
   # ── 2026-12-11：主卧空调线控面板挪门边（业主 2026-12-11 裁定）后的面板尺寸未决 ──
   # 编号沿革：本条在分支 fix/curtain-socket-ac-panel-20261211 上原为 OI-100；与分支

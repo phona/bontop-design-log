@@ -118,7 +118,7 @@ ID_LEXICON = [
     ("hood", "烟机"), ("gas", "燃气"), ("island", "导台"),
     ("curtain", "窗帘"), ("gateway", "网关"), ("weakbox", "弱电箱"),
     ("robot", "机器人"), ("waterbar", "水吧"), ("desk", "书桌"),
-    ("bed", "床头"), ("tv", "电视"), ("ac", "空调"), ("ap", "AP"),
+    ("bed", "床头"), ("tv", "电视"), ("ac", "空调"),
     ("kitchen", "厨房"), ("balcony", "阳台"), ("entry", "玄关"),
     ("foyer", "玄关"), ("corridor", "走廊"), ("dining", "餐厅"),
     ("living", "客厅"), ("master", "主卧"), ("child", "儿童房"),
@@ -269,8 +269,7 @@ def short_route_name(route: dict) -> str:
         return head
     if route.get("layer") == "weak_power":
         rid = str(route.get("id", ""))
-        for token, zh in (("ap-master", "主卧AP弱电"), ("weak-ap", "走廊AP弱电"),
-                          ("gateway", "网关弱电"), ("master", "主卧弱电"),
+        for token, zh in (("gateway", "网关弱电"), ("master", "主卧弱电"),
                           ("child", "儿童房弱电"), ("study", "书房弱电"),
                           ("parent", "书房弱电"), ("living-east", "客厅东墙弱电"),
                           ("living", "客厅弱电")):
