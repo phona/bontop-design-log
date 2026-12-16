@@ -44,7 +44,7 @@ const realSources = endpointSourcesFromFacts(
 
 const DRAIN_IDS = [
   'drain-master-bath', 'drain-guest-bath', 'drain-balcony', 'drain-kitchen-requirement',
-  'drain-garden-requirement', 'drain-mbath-vanity-to-riser', 'drain-gbath-vanity-to-riser',
+'drain-mbath-vanity-to-riser', 'drain-gbath-vanity-to-riser',
   'drain-kitchen-sink-to-riser', 'drain-kitchen-dishwasher-to-riser', 'drain-mbath-toilet-to-riser',
   'drain-mbath-shower-to-riser', 'drain-mbath-floor-to-riser', 'drain-gbath-shower-to-riser',
   'drain-gbath-floor-to-riser', 'drain-balcony-floor-to-riser', 'drain-mbath-secondary-requirement',
@@ -53,7 +53,7 @@ const DRAIN_IDS = [
 
 /** 批 6 迁移的 10 条路由（逐点基线已删，见文件头注释）。 */
 const MIGRATED_IDS = [
-  'drain-master-bath', 'drain-guest-bath', 'drain-garden-requirement',
+  'drain-master-bath', 'drain-guest-bath',
   'drain-mbath-toilet-to-riser', 'drain-mbath-shower-to-riser', 'drain-mbath-floor-to-riser',
   'drain-gbath-shower-to-riser', 'drain-gbath-floor-to-riser',
   'drain-mbath-secondary-requirement', 'drain-gbath-secondary-requirement',

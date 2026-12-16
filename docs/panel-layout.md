@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 95 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 126（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 94 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 125（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -131,7 +131,6 @@
 | net_gateway | 网口 | 1 位 | 挂载 ld.island_cabinet_e east along=0.16 face_offset=-0.02 | (10.843, 1.7525) | 0.5 | — | — | 柜面挂载（ld.island_cabinet_e） | `#f2ede2` | 厨房导台东端柜内网络点位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点为岛台路由器网络口** |
 | net_ap_corridor | 网口 | 1 位 | 绝对定位声明 (8.6, 4.75) | (8.6, 4.75) | 2.5 | — | — | — | `#f2ede2` | DEC-2026-10-04-R2 客厅/走廊吊顶 PoE AP 预留网线点：点位由原位 (8.60,5.80) 移入 ceiling_living 北缘边吊空腔 (8.60,4.… |
 | sock_living_tv_led | 插座 | 1 位 | w_st_east east 面 along=2.185 face_offset=-0.06 | (7.3155, 7.695) | 2 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 电视墙灯带变压器电源（西墙电视柜上方） |
-| sock_living_robot | 插座 | 1 位 | w_st_east east 面 along=0.85 face_offset=-0.06 | (7.3155, 6.36) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-04 退役：tv_display_cabinet 深0.35m且下部为抽屉柜体，不满足旧note要求的≥0.5m无底板开放格 |
 | sock_guest_door | 插座 | 1 位 | w_be_west west 面 along=2.08 face_offset=-0.06 | (13.4304, 6.347) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-09 业主裁定：原起夜 NP-3 客房门外灯 night_guest_door 改为普通五孔插座（非 USB 款）1 位，位置与高度不变（w_be_west 西脸、… |
 | night_living_mid | 插座 | 1 位 | 挂载 ld.entry_half_height_cabinet east along=1.36 face_offset=0.005 | (11.5904, 4.01) | 0.95 | ordinary_power_living | — | 柜面挂载（ld.entry_half_height_cabinet） | `#f2ede2` | 2026-12-06 随矮柜加深上移：本点仍为普通插座，不硬绑夜灯，插什么由业主日后定，坏了拔下来换、不动线 |
 
