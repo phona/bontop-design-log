@@ -1,0 +1,87 @@
+# 本轮结构化记录（单件套）。INDEX.yaml 由 scripts/docs/generate-iteration-index.ts 从 index 段生成，勿手改 INDEX。
+schema: design-iteration-round/v1
+iteration_id: ac-side-long-bottom-short-20261216
+index:
+  order: 89
+  topic: ceiling
+  review_state: blocked
+  supersedes: ceiling-r100-white-louver-20261216
+  note: 业主 2026-12-16 19:43 给空调设备带「侧长底短」方案，19:46 参考图（卧室衣柜上方通长侧出风白框黑线条、底面短回风）并裁定卧室跟书房都走这样的设计。全屋六台统一，推翻同日早些时候卧室/书房下出风与主卧通长下出风口径。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: ac-side-long-bottom-short-20261216
+  subject: 空调设备带侧长底短全屋定型
+  state: blocked
+  frozen: true
+  freeze_record:
+    alignment_id: chat-ac-side-long-20261216
+    authority: 2026-12-16 业主会话（侧长底短方案全文 + 参考图 + 「卧室跟书房我想都走这样的设计」）
+    frozen_at: '2026-12-16'
+    normalized_decisions:
+      - 底面取消通长百叶带与下出风口，改内机近旁独立短回风口兼检修口，全白哑光 ABS。
+      - 侧面单条居中加长出风，两头各留 20–30cm 实心白边；真假槽实体隔断、假槽内壁哑光黑、外层极窄边约1cm全白哑光ABS双层百叶，最终观感白框+黑线条（参考图为准）；百叶两端不顶死墙体、与侧墙留间隙（21:00 补充参考图，客厅南行东端转角留白0.53m、北行西端0.30m、其余0.25m）。
+      - 客餐厅功能槽沿用 A 方案（客厅2.4m/餐厅1.8m），装饰段假槽；卧室/书房功能段对内机与床/书桌方向。
+      - 餐厅高顶四内角严格 R100，客厅窗帘盒转角 90°；玄关玻璃隔断上方吊顶小折角拉平；设备带底面蓝色方块排查隐藏。
+      - 预演对比 A 客厅东西边带25cm / B 边带40cm+筒灯灯心离墙25cm（南窗帘盒25cm不变），四机位 + 主卧/书房各一机位。
+    confirmed_by_user: true
+    confirmed_at: '2026-12-16'
+    evidence_refs:
+      - conversation: 用户原话与参考图 image-2bb615f9.png
+  priority:
+    - 去掉底面通长带与下出风短路，侧槽读成一条干净长线、底面只剩短回风。
+  allowed_scope:
+    changes:
+      - config/hvac.yaml 风口端子增删改、config/mep-hvac-coordination.yaml 删 6 条底出风支管。
+      - config/model/envelope/ceiling.yaml 玄关平顶西缘拉齐。
+      - finish 新档 white_abs_matte（types/schema/builder 三处）；内机 anchor 透明隐藏。
+      - 计数/生成物/钉值/guidance 同步。
+  forbidden:
+    changes:
+      - 不改内机机位与吊顶标高/边带宽度定版（B 40cm 已合入，A 只作预演对比不落配置）。
+  open_questions:
+    - 厂家深化：封底出风允许性、静压箱/实体隔断做法、功能假槽分界、回风有效面积、42T2 旋转180°。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南；单位米。
+  room_height: 客餐厅原顶 2.820，吊顶完成面 2.50。
+fact_table:
+  confirmed:
+    - 餐厅四内角参数核查均为 0.10（西带 nw/se、北带 sw、玄关 nw/sw），截图西北角偏大为透视/邻区交接观感，参数无漂移。
+    - 蓝色方块为 confirmed 状态色天蓝的内机/取电 anchor 辅助盒透过风槽外露，非穿模实体。
+    - 玄关平顶西缘 10.8655 与餐厅北带东缘 10.9855 差 12cm 即小折角，拉齐到 10.9855。
+  inferred:
+    - 回风口尺寸按风量常识估算加长（客厅1.3/餐厅1.0/主卧1.2/小房0.9m×0.25m），有效面积待厂家终核。
+  user_decision:
+    - 「侧长底短」方案全文；「卧室跟书房我想都走这样的设计」。
+  site_pending:
+    - 厂家深化图确认封底/静压箱/回风面积后冻结开孔。
+objects:
+  - id: supply_living / supply_dining
+    change: 功能槽不变（2.4/1.8m）；侧装饰段两头留白（南行西留0.25、北行东留0.25）。
+  - id: supply_master / supply_study / supply_parent / supply_child
+    change: 侧槽加长居中、两头留0.25m白边（3.585/1.8296/2.4976/2.4749m）。
+  - id: return_*
+    change: 独立短回风兼检修、全白哑光ABS；return_dining 移至内机近旁合并 access_dining。
+  - id: supply_*_bottom / LD-deco-supply-* / LD-deco-return-* / access_dining
+    change: 删除（13 个端子、6 条 MEP 支管）。
+review:
+  config_status: pending
+  geometry_status: pending
+  consistency_status: blocked_external
+  render_status: pending
+  aesthetic_status: pending_owner_acceptance
+  functional_status: pending
+  verification: [verify:all 25/25, typecheck pass, gate:visual CLEAR, test:server 2301 pass（acceptance-staging 并行 flake 单跑 pass）, test:app HouseScene 修后单跑 pass、real-config fetch ECONNRESET 环境 flake]
+  evidence:
+    views: [living-from-center-N-u80, from-entry-WSW-u65, dining-from-table-N-u65, dining-from-table-SE-u65, master-beam, study-band]
+    paths: [~/workspace/your_files/bontop-ac-side-long-20261216/（A/B 四机位 + B 主卧/书房，10 张）]
+  deleted:
+    - 底面通长百叶带、下出风口、独立检修口 access_dining。
+  overturned:
+    - 同日早些时候「卧室书房侧出风+下出风」「主卧通长下出风对称」退场为侧长底短。
+  silent_failure_conditions:
+    - finish 新档 white_abs_matte 三处定义（types/schema/builder）须同步；属主：设计；触发：新增 finish 消费方。
+    - A 方案边带25cm只作预演图不落配置，配置保持 B 40cm；属主：设计；触发：业主改采 A 时另轮落盘。
+implementation:
+  status: implemented_pending_owner_acceptance
+  commit_or_push: branch feat/ac-side-long-bottom-short（PR 待业主验收，厂家 blocker 未清不 merge）

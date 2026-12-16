@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 100
+  dir_count: 101
   stray_file_count: 1
-  external_refs_total: 144
+  external_refs_total: 145
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -622,7 +622,7 @@ entries:
     topic: ceiling
     review_state: blocked
     supersedes: none
-    external_refs: 0
+    external_refs: 1
     note: 业主 2026-12-16 裁定吊顶观感三项——全屋平面圆角统一 R100 且窗帘盒端头圆角取消、客餐厅设备带风口改「白色百叶 + 槽底涂黑」、客厅东西边带可见净宽 25→40cm（筒灯灯心离墙 25cm）。同日追加：主卧/客房/书房/儿童房在侧出风之外各加一个下出风口，下出风只放内门门头上方那一块。业主答「感觉可以提交吧，我之后验收」，已提交分支、未合并。
   - dir: kitchen-hood-band-oven-20261216
     topic: kitchen
@@ -636,3 +636,9 @@ entries:
     supersedes: none
     external_refs: 0
     note: '2026-12-15 业主裁定书房北墙衣柜东端 300 宽开放格落模型配方（end_niche_width: 0.30）并定稿：整柜 1800×550 尺寸/位置不动，东端开放格列下 0–900 封闭抽屉柜、900 至柜顶开放无门无背板（露墙）、两层示意层板板面标高 1700/2050；格内墙面装 86 双联（空调线控器在西 ac_panel_parent 1.607、灯控在东 switch_parent_door 1.693，h=1.30，中心距 0.086）；书房门 d_study 合页由西端改东端（hinge: end），门扇开启让开衣柜东端开放格；strong-light-bedrooms-parent-door 穿点随开关改到 (5.9584,5.51)。（过程记录，已由验收修正解决，见文末）推翻 2026-12-14 switch_parent_door 挪门洞东侧墙垛 along 2.905、ac_panel_parent 2026-09-08 床头东墙原位保留、AES-Z4-01「模型配方暂不能声明开放格」。【验收修正 2026-12-16】首稿把门合页改东端新增的 1 条门框净距 error（过线点 x=6.35 距新西框 0.1396m）钉成 17 条，属变相扩基线，已撤销：走地路线 strong-floor-rooms-parent-bed-r 门洞过线点东移 x 6.35→6.40（距西框 0.1896m ≥0.15m），下游 strong-floor-rooms-child-bed 支线起点同步；verify:mep 回到 16 errors，mep-guidance-baseline / mep-hvac-lint 测试、mep-construction-guidance、review-manifest 恢复为 master 原值。【2026-12-16 业主看图追裁】开放格靠门一侧的立板删除（原话「现在这样很难伸手去用开关的」）：配方 niche-side-east 零件移除，顶板与两层板自西立板伸到柜东缘；整柜尺寸位置、面板位置不变，单元测试加钉。'
+  - dir: ac-side-long-bottom-short-20261216
+    topic: ceiling
+    review_state: blocked
+    supersedes: ceiling-r100-white-louver-20261216
+    external_refs: 0
+    note: 业主 2026-12-16 19:43 给空调设备带「侧长底短」方案，19:46 参考图（卧室衣柜上方通长侧出风白框黑线条、底面短回风）并裁定卧室跟书房都走这样的设计。全屋六台统一，推翻同日早些时候卧室/书房下出风与主卧通长下出风口径。

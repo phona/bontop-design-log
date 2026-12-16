@@ -289,7 +289,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'supply-air-master', 'return-air-master', 'supply-air-study', 'return-air-study',
   'supply-air-parent', 'return-air-parent', 'supply-air-child', 'return-air-child',
   'refrigerant-dining', 'condensate-dining', 'condensate-living-dining-trunk', 'supply-air-dining',
-  'return-air-dining', 'supply-air-living-bottom', 'supply-air-dining-bottom', 'strong-power-parent-child-study-curtain',
+  'return-air-dining', 'strong-power-parent-child-study-curtain',
   'strong-power-parent-child-childbed', 'strong-power-parent-child-guest-bed-r', 'strong-power-parent-child-guest-bed-l', 'strong-power-parent-child-guest-west',
   'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
@@ -330,8 +330,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-light-living-east-down-1-branch', 'strong-light-living-switch-corridor',
   'strong-light-dining-switch-entrance', // 2026-12-16 业主裁定：新增门边餐灯双控开关 switch_dining_entry 供电路线（bend_corridor→走廊轴→w_cent_south 西脸下引）
   'strong-light-living-switch-entrance', 'strong-light-living-west-down-1-branch',
-  'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch',
-  'supply-air-master-bottom', 'supply-air-study-bottom', 'supply-air-parent-bottom', 'supply-air-child-bottom', // 2026-12-16 四间卧室书房下出风口支管
+  'strong-power-balcony-drying-branch', 'strong-power-gbath-vanity-2-branch', // 2026-12-16 四间卧室书房下出风口支管
   'strong-power-child-curtain', // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新走线（bend_corridor→走廊轴→过门头穿 w_nw_south→贴东墙北上→sill_crossings 穿 bedroom_nw_north_bay→下引盒内腔），+1 bay_sill_crossing_declared（envelope）、+1 penetration_door_clearance（survey）、总 warning 254→256
   'strong-power-gbath-vanity-branch', 'strong-power-master-curtain-branch',
   'strong-light-kitchen-panel-2-branch',

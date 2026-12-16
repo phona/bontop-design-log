@@ -29,7 +29,7 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   assert.deepEqual(westBand?.corner_radii, { nw: 0.10 }); // 2026-12-16 业主裁定全屋圆角统一 R100（原 0.15）
   assert.deepEqual(westBand?.concave_fillets, { se: 0.10 });
   // 2026-12-16 业主裁定补餐厅高顶东北/东南两内角 R100：玄关北缘对齐餐厅北带南缘 2.0475、南缘对齐设备带北缘 4.30（为使圆弧与相邻立面相切）
-  assert.deepEqual(foyer?.area, [10.8655, 2.0475, 12.8855, 4.30]);
+  assert.deepEqual(foyer?.area, [10.9855, 2.0475, 12.8855, 4.30]);
   assert.deepEqual(foyer?.concave_fillets, { nw: 0.10, sw: 0.10 });
   assert.deepEqual(foyer?.concave_fillets_open, { sw: 'nw' }); // 阶段 2 重标 + 2026-12-04 最终裁定：西缘西扩至柱线 10.9855（撤销口字东边带方案）；2026-12-07 业主裁定拉平到厨房东墙外皮 10.8655，南缘 2.155、东缘 12.8855、北缘 4.267
 });

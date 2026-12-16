@@ -444,7 +444,7 @@ export const HvacTerminalSchema = z.object({
   render_coordination: z.boolean().optional(),
   mount_face: z.enum(['north', 'south', 'east', 'west', 'bottom']).optional(),
   length: z.number().positive().optional(),
-  finish: z.enum(['matte_white', 'matte_black', 'white_louver_black_slot']).optional(),
+  finish: z.enum(['matte_white', 'matte_black', 'white_louver_black_slot', 'white_abs_matte']).optional(),
   render_style: z.enum(['linear_slot', 'panel']).optional(),
   grille_height: z.number().positive().optional(),
   /** 检修口服务的内机 ceiling id（如 ac_dining）；仅 system=access 的终端使用，DEC-2026-10-27-R03。 */
