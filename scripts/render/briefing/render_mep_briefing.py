@@ -198,8 +198,20 @@ def _strip_note_prefix(note: str) -> str:
     return s
 
 
+# 直白名覆盖：note 首句提炼会产生「设计值/推断」类不可读标签的点位
+POINT_NAME_OVERRIDES = {
+    "duct_kitchen_hood_outlet": "油烟机顶出风口（待烟机定型核位）",
+    "duct_kitchen_exhaust": "公共烟道接口（近顶，井体已实测、开孔高待核）",
+    "gas_meter_kitchen": "厨房燃气表（北墙东侧墙墩，待实测）",
+    "water_entry": "入户水总阀位（待核）",
+}
+
+
 def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
     """从 note 首句提炼中文短名；返回 (名称, 是否回退生成)。"""
+    override = POINT_NAME_OVERRIDES.get(str(point.get("id", "")))
+    if override:
+        return override, False
     note = _strip_note_prefix(str(point.get("note") or ""))
     head = re.split(r"[（(：:；。·\n]", note, maxsplit=1)[0].strip()
     head = re.split(r"改挂|改走|移至|随迁|改为|改名", head, maxsplit=1)[0].strip()
