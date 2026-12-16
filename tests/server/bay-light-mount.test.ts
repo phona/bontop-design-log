@@ -110,8 +110,10 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(vanity && mirror, '主卫浴室柜与镜柜宿主必须存在');
     assert.ok(Math.abs(mirror.minX - 2.4905) < 1e-9, `镜柜前沿应为 x=2.4905m，实际 ${mirror.minX}`);
     assert.ok(resolved.x + 0.075 < mirror.minX - 0.1, `面板（按 0.15m 上限）东缘离镜柜端板不足 0.10m：${resolved.x + 0.075} >= ${mirror.minX - 0.1}`);
-    assert.ok(Math.abs(vanity.minX - 2.1605) < 1e-9 && Math.abs(vanity.maxZ - 2.55) < 1e-9, `浴室柜应抵南墙：x[${vanity.minX},${vanity.maxX}] z[${vanity.minZ},${vanity.maxZ}]`);
-    assert.ok(resolved.x > vanity.minX && resolved.x - 0.075 < vanity.minX, '面板应在浴室柜西南角上方（跨越柜西沿）');
+    assert.ok(Math.abs(vanity.minX - 2.1005) < 1e-9 && Math.abs(vanity.maxZ - 2.55) < 1e-9, `浴室柜应抵南墙：x[${vanity.minX},${vanity.maxX}] z[${vanity.minZ},${vanity.maxZ}]`);
+    // 2026-12-16 离墙整改柜前缘西移到 x=2.1005 后，面板（中心 2.2004）不再跨柜西沿，
+    // 全落在台面南端上方、探入台面约 0.10m，站柜前伸手可及（h1.3 高出台面 0.49m）。
+    assert.ok(resolved.x - 0.075 > vanity.minX && resolved.x - vanity.minX < 0.15, '面板应在浴室柜台面南端上方且探入不深');
     // 浴室柜台面顶 0.81m（FixtureFactory mb_washbasin_cabinet countertop：y=0.79、厚 0.04）。
     assert.ok(panel.height - 0.075 > 0.81 + 0.3, '面板下沿应高出浴室柜台面（0.81m）0.30m 以上');
   });

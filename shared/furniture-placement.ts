@@ -202,6 +202,14 @@ export function resolveVanityLayout(
       return { ok: false, diagnostic: `vanity_layout.${name} 必须为正数（现为 ${String(value)}）` };
     }
   }
+  // 2026-12-16 洗手台离墙整改：进深下限 0.48——0.30 占位曾把盆挤贴墙（盆后沿入墙），
+  // 标准台盆（盆深 0.34 + 盆后放物带 + 盆前边）在此以下排不下，解算直接拒绝。
+  if (decl.depth < 0.48) {
+    return {
+      ok: false,
+      diagnostic: `vanity_layout.depth ${decl.depth} 小于台盆柜进深下限 0.48m（盆深+盆后放物带+盆前边排不下，盆会被挤贴墙）`,
+    };
+  }
   const drawerWidth = decl.width - decl.robot_bay_width;
   if (drawerWidth <= 0) {
     return {
