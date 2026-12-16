@@ -225,7 +225,7 @@ const DERIVED_94: Array<[string, string, number, number]> = [
   ["strong-power-foyer-sensor-night","w_part_a",9.423,4.6],
   ["strong-power-foyer-sensor-night","w_part_b",11.6054,4.215],
   ["strong-light-balcony","w_gbath_east",7.4005,2.17],
-  ["strong-light-balcony","w_balc_south",6.675269607843137,1.3575],
+  ["strong-light-balcony","w_balc_south",6.783276397515528,1.3575],  // 2026-12-16 灯位居中北移，穿点东移
 ];
 const KEPT_46: Array<[string, string]> = [
   ["strong-ac-study","w_be_west"],
