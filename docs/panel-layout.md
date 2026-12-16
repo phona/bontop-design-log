@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 93 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 124（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 94 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 125（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -84,9 +84,12 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| switch_corridor | 开关 | 1 位 | w_gbath_south_entry south 面 along=1.2 face_offset=0.04 | (6.9504, 4.195) | 1.3 | lighting_entry_base | control_corridor_downlight: 单控 | 实体墙（结构未声明） | `#f2ede2` | 走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但… |
-| sock_corridor_sensor_night | 插座 | 1 位 | w_gbath_south_entry south 面 along=1.2 face_offset=0.04 | (6.9504, 4.195) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor |
+| ac_panel_living | 空调线控面板 | 1 位 | w_gbath_south_entry south 面 along=1.1196 face_offset=0.04 | (6.87, 4.195) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管 |
+| switch_living_corridor | 双控开关 | 2 键 | w_gbath_south_entry south 面 along=1.4196 face_offset=0.04 | (7.17, 4.195) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_living_downlights: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 客厅灯光双控（走廊侧 |
+| switch_corridor | 开关 | 1 位 | w_gbath_south_entry south 面 along=1.2196 face_offset=0.04 | (6.97, 4.195) | 1.3 | lighting_entry_base | control_corridor_downlight: 单控 | 实体墙（结构未声明） | `#f2ede2` | 走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但… |
+| sock_corridor_sensor_night | 插座 | 1 位 | w_gbath_south_entry south 面 along=1.2196 face_offset=0.04 | (6.97, 4.195) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor |
 | sock_corridor_west_sensor_night | 插座 | 1 位 | w_mb_east east 面 along=0.16 face_offset=0.04 | (4.4104, 5.39) | 0.3 | ordinary_power_living | — | 剪力墙/inferred | `#f2ede2` | 2026-12-14 业主裁定 CTRL-03：走廊西端墙垛补 1 只带感应夜灯的插座，不新增开关 |
+| switch_dining | 双控开关 | 1 位 | w_gbath_south_entry south 面 along=1.3196 face_offset=0.04 | (7.07, 4.195) | 1.3 | lighting_living_dining | control_dining: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 餐桌灯墙控开关（DEC-2026-09-08-R1：落实 light_dining_pendant 原注释'开关在餐桌旁墙上h1.3' |
 
 ## 书房（`study`）
 
@@ -116,15 +119,13 @@
 | sock_living_ac | 插座 | 1 位 | 绝对定位声明 (10, 4.75) | (10, 4.75) | 2.5 | hvac_power_living | — | — | `#f2ede2` | 客厅空调内机电源（北缘边吊内，随内机北移）（与 ac_living 内机中心 x=10.30 存在 0.30m 固有偏移，同边吊内贴机取电口径，与 sock_dining_ac 完… |
 | sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (8, 4.75) | (8, 4.75) | 2.5 | hvac_power_living | — | — | `#f2ede2` | status=pending；餐厅空调内机电源（业主 2026-10-05 确认成交配置为 42T2 |
 | switch_living_entrance | 双控开关 | 2 键 | w_cent_south west 面 along=0.3 face_offset=-0.06 | (12.8255, 2.455) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_living_downlights: 双控端点 | 剪力墙/inferred | `#f2ede2` | 客厅灯光双控（入户侧 |
-| ac_panel_living | 空调线控面板 | 1 位 | w_cent_south west 面 along=0.54 face_offset=-0.06 | (12.8255, 2.695) | 1.3 | — | — | 剪力墙/inferred | `#f2ede2` | 客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管 |
+| switch_dining_entry | 双控开关 | 1 位 | w_cent_south west 面 along=0.42 face_offset=-0.06 | (12.8255, 2.575) | 1.3 | lighting_living_dining | control_dining: 双控端点 | 剪力墙/inferred | `#f2ede2` | 入口侧餐灯双控开关（2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯 |
 | ac_panel_dining | 空调线控面板 | 1 位 | w_gbath_east east 面 along=1.555 face_offset=0.04 | (7.548, 2.9125) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 餐区空调线控器（DEC-2026-10-04-R2 新增第 6 台内机配套 |
-| switch_living_corridor | 双控开关 | 2 键 | w_cent_south west 面 along=0.42 face_offset=-0.06 | (12.8255, 2.575) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_living_downlights: 双控端点 | 剪力墙/inferred | `#f2ede2` | 客厅灯光双控（走廊侧 |
 | sock_kitchen_island_floor | 插座 | 2 位 | w_ent_west west 面 along=0.3 face_offset=-0.06 | (10.9255, 2.15) | 1.15 | ordinary_power_island | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 业主确认厨房零地插：本点由导台地插改为 w_ent_west 西脸墙插，along=0.30（z=2.15）、h=1.15、count=2 |
 | panel_strong_entry_left | 强电箱 | 1 位 | w_ent_west west 面 along=0.44 face_offset=-0.06 | (10.9255, 2.01) | — | — | — | 实体墙（结构未声明） | `#f2ede2` | 强电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
 | panel_weak_entry_left | 弱电箱 | 1 位 | w_ent_west west 面 along=0.44 face_offset=-0.06 | (10.9255, 2.01) | — | — | — | 实体墙（结构未声明） | `#f2ede2` | 弱电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
 | sock_weakbox | 插座 | 1 位 | w_ent_west west 面 along=0.7 face_offset=-0.06 | (10.9255, 1.75) | 0.4 | dedicated_always_on | — | 实体墙（结构未声明） | `#f2ede2` | 弱电箱供电/服务位（DEC-2026-10-17-R20 补齐 |
 | sock_foyer_sensor_night | 插座 | 1 位 | w_blk_north south 面 along=0.06 face_offset=0.04 | (11.0455, 2.61) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-09 业主裁定：玄关带感应夜灯的插座，标准五孔（非 USB 款）1 位，紧挨玄关矮柜西北角的短墙、入户门内侧 |
-| switch_dining | 开关 | 1 位 | w_gbath_east east 面 along=2.6925 face_offset=0.04 | (7.548, 4.05) | 1.3 | lighting_living_dining | control_dining: 单控 | 实体墙（结构未声明） | `#f2ede2` | 餐桌灯墙控开关（DEC-2026-09-08-R1：落实 light_dining_pendant 原注释'开关在餐桌旁墙上h1.3' |
 | sock_gateway | 插座 | 1 位 | 挂载 ld.island_cabinet_e east along=0.065 face_offset=-0.02 | (10.843, 1.6575) | 0.5 | dedicated_always_on | — | 柜面挂载（ld.island_cabinet_e） | `#f2ede2` | status=pending；厨房导台东端柜内取电位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点仅服务岛台东柜内的路由器** |
 | net_gateway | 网口 | 1 位 | 挂载 ld.island_cabinet_e east along=0.16 face_offset=-0.02 | (10.843, 1.7525) | 0.5 | — | — | 柜面挂载（ld.island_cabinet_e） | `#f2ede2` | 厨房导台东端柜内网络点位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点为岛台路由器网络口** |
 | net_ap_corridor | 网口 | 1 位 | 绝对定位声明 (8.6, 4.75) | (8.6, 4.75) | 2.5 | — | — | — | `#f2ede2` | DEC-2026-10-04-R2 客厅/走廊吊顶 PoE AP 预留网线点：点位由原位 (8.60,5.80) 移入 ceiling_living 北缘边吊空腔 (8.60,4.… |
