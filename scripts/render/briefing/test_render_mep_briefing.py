@@ -5,14 +5,19 @@
   scripts.render.briefing.test_render_mep_briefing
 或在仓根：python3 scripts/render/briefing/test_render_mep_briefing.py
 """
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render_mep_briefing import (  # noqa: E402
-    REGIONS, BriefingData, discipline_of_layer, extract_point_name,
-    is_trunk, short_route_name,
+    CONFIG_FILES, REGIONS, BriefingData, discipline_of_layer,
+    extract_point_name, is_trunk, parse_point_text, read_configs,
+    resolve_label_height_count, short_route_name,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -68,6 +73,72 @@ class TestRoutesAndLayers(unittest.TestCase):
         branch = {"id": "x", "layer": "strong_power",
                   "label": "生活阳台灯供电自干线直供"}
         self.assertFalse(is_trunk(branch))
+
+
+class TestDxfPointText(unittest.TestCase):
+    def test_parse_height_and_count(self):
+        pid, height, count = parse_point_text(
+            "sock_fridge_living 客餐厅 socket H2.02 east "
+            "dedicated_always_on 待核")
+        self.assertEqual(pid, "sock_fridge_living")
+        self.assertEqual(height, 2.02)
+        self.assertIsNone(count)
+        _pid, height, count = parse_point_text(
+            "sock_living_tv 客餐厅 socket H0.3 x4 east ordinary_power_living 待核")
+        self.assertEqual((height, count), (0.3, 4))
+
+    def test_parse_without_height(self):
+        self.assertEqual(parse_point_text("outdoor_a2"),
+                         ("outdoor_a2", None, None))
+        _pid, height, _count = parse_point_text(
+            "toilet_mbath 主卫 toilet west 抽象点-禁止开槽待SKU")
+        self.assertIsNone(height)
+
+    def test_dxf_height_wins_over_stale_config(self):
+        # 2026-12-16 跨分支 bug：DXF 已是 H2.02，当前仓 config 还是 0.5，
+        # 标注必须按 DXF 且报不一致，不能静默标错。
+        height, _count, mismatch = resolve_label_height_count(
+            {"height": 0.5, "count": 1},
+            "sock_fridge_living 客餐厅 socket H2.02 east "
+            "dedicated_always_on 待核")
+        self.assertEqual(height, 2.02)
+        self.assertTrue(mismatch)
+
+    def test_config_fallback_when_dxf_has_no_height(self):
+        height, count, mismatch = resolve_label_height_count(
+            {"height": 1.05, "count": 2}, "faucet_x 主卫 faucet west 抽象点")
+        self.assertEqual((height, count, mismatch), (1.05, 2, False))
+
+
+class TestConfigRoot(unittest.TestCase):
+    def _copy_configs(self, dest: Path):
+        for fname in CONFIG_FILES:
+            target = dest / fname
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / fname, target)
+
+    def test_read_configs_from_other_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._copy_configs(root)
+            # 模拟另一分支：冰箱插座高度改 2.02，其余不变
+            elec_path = root / "config/electrical.yaml"
+            points = yaml.safe_load(elec_path.read_text(encoding="utf-8"))
+            for point in points:
+                if point["id"] == "sock_fridge_living":
+                    point["height"] = 2.02
+            elec_path.write_text(
+                yaml.safe_dump(points, allow_unicode=True), encoding="utf-8")
+            _geometry, point_lists, _coord = read_configs(root)
+            fridge = next(p for lst in point_lists for p in lst
+                          if p["id"] == "sock_fridge_living")
+            self.assertEqual(fridge["height"], 2.02)
+
+    def test_read_configs_missing_files_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError) as ctx:
+                read_configs(Path(tmp))
+            self.assertIn("config/electrical.yaml", str(ctx.exception))
 
 
 class TestRegions(unittest.TestCase):

@@ -11,6 +11,10 @@
  *   npm run export:mep-briefing -- --out <dir>            指定输出目录
  *   npm run export:mep-briefing -- --mode region|system|all（默认 all）
  *   npm run export:mep-briefing -- --dxf <path>           跳过导出，渲染已有 DXF
+ *   npm run export:mep-briefing -- --dxf <path> --config-root <repo>
+ *     跨分支渲染已有 DXF：点位中文名/路线名从 <repo> 的 config 读，
+ *     必须指向 DXF 所属分支的仓路径，否则标注与 DXF 不是同一版模型
+ *     （高度/位数另以 DXF 点位文字 H/x 为准，不一致会告警）。
  *
  * 与 export:plan 的分工：export:plan 是平面布置示意图（家具层）；
  * 本命令是水电/MEP 交底图（管线+点位中文标注，按区域与分系统）。
@@ -25,6 +29,7 @@ interface Args {
   out: string;
   mode: 'system' | 'region' | 'all';
   dxf?: string;
+  configRoot?: string;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -38,11 +43,14 @@ function parseArgs(argv: string[]): Args {
     } else if (flag === '--dxf' && value) {
       args.dxf = value;
       i += 1;
+    } else if (flag === '--config-root' && value) {
+      args.configRoot = value;
+      i += 1;
     } else if (flag === '--mode' && (value === 'system' || value === 'region' || value === 'all')) {
       args.mode = value;
       i += 1;
     } else {
-      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--dxf <path>]`);
+      throw new Error(`未知参数 ${flag}。用法：npm run export:mep-briefing -- [--out <dir>] [--mode system|region|all] [--dxf <path>] [--config-root <repo>]`);
     }
   }
   return args;
@@ -97,12 +105,24 @@ function resolvePython(): { python: string; env: NodeJS.ProcessEnv } {
   );
 }
 
-function versionLabel(): string {
+function gitShortHash(cwd: string): string {
   const git = spawnSync('git', ['rev-parse', '--short', 'HEAD'],
-                        { encoding: 'utf-8' });
-  const hash = git.status === 0 ? git.stdout.trim() : 'unknown';
+                        { encoding: 'utf-8', cwd });
+  return git.status === 0 ? git.stdout.trim() : 'unknown';
+}
+
+/**
+ * 图面版本注记：模型版本取 config 来源仓（--config-root，默认当前仓）
+ * 的 commit；跨分支渲染时工具仓与模型仓不同，两个都标，避免把工具
+ * 分支的 commit 误读成模型版本。
+ */
+function versionLabel(configRoot?: string): string {
   const date = new Date().toISOString().slice(0, 10);
-  return `${hash} · ${date}`;
+  const toolHash = gitShortHash(process.cwd());
+  if (!configRoot) return `${toolHash} · ${date}`;
+  const modelHash = gitShortHash(configRoot);
+  if (modelHash === toolHash) return `${toolHash} · ${date}`;
+  return `模型 ${modelHash} · 工具 ${toolHash} · ${date}`;
 }
 
 function main(): void {
@@ -117,13 +137,29 @@ function main(): void {
   } else if (!existsSync(dxfPath)) {
     throw new Error(`渲染失败：--dxf 指定的文件不存在：${dxfPath}`);
   }
+  let configRoot: string | undefined;
+  if (args.configRoot) {
+    configRoot = path.resolve(args.configRoot);
+    if (!existsSync(path.join(configRoot, 'config', 'electrical.yaml'))) {
+      throw new Error(
+        `渲染失败：--config-root 不是 bontop-design-log 仓根目录`
+        + `（缺 config/electrical.yaml）：${configRoot}`);
+    }
+  } else if (args.dxf) {
+    console.warn(
+      'WARNING 渲染已有 DXF 未传 --config-root：点位中文名/路线名读当前仓 '
+      + 'config，若 DXF 来自其他分支标注可能不一致；'
+      + '请用 --config-root <DXF 所属分支仓路径> 对齐。'
+      + '（高度/位数以 DXF 文字为准，不一致会再告警。）');
+  }
   const { python, env } = resolvePython();
   runStep('渲染交底图', python, [
     'scripts/render/briefing/render_mep_briefing.py',
     '--dxf', dxfPath,
     '--out', args.out,
     '--mode', args.mode,
-    '--version-label', versionLabel(),
+    ...(configRoot ? ['--config-root', configRoot] : []),
+    '--version-label', versionLabel(configRoot),
   ], env);
   console.log(`水电交底图 -> ${args.out}/（PNG 图集 + 水电交底图.pdf）`);
 }

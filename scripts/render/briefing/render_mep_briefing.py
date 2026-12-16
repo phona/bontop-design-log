@@ -3,7 +3,7 @@
 
 入口命令：npm run export:mep-briefing（封装见 export-mep-briefing.ts）。
 本脚本也可单独跑：python3 render_mep_briefing.py --dxf <dxf> --out <dir>
-[--mode system|region|all] [--version-label <text>]
+[--mode system|region|all] [--config-root <repo>] [--version-label <text>]
 
 纪律（与 scripts/render/plan/render-plan.py 相同）：只渲染 DXF 已有实体，
 不重算几何、不解算摆位；墙体/门洞/房间/管线/点位位置一律读 DXF。
@@ -11,6 +11,11 @@
 提炼（提炼不出时按 房间+类型 生成并计数上报），路线中文短名从
 config/mep-hvac-coordination.yaml 的 label 提炼；区域裁切窗从
 config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，不改几何）。
+跨分支渲染已有 DXF（--dxf）时必须用 --config-root 指向 DXF 所属分支的
+仓路径，否则中文名/路线名读的是当前检出 config，与 DXF 不一致
+（2026-12-16 冰箱插座高2.02m 被标成高0.5m 即此因）。点位高度/位数
+另以 DXF 点位文字自带的 H<高度>/x<位数> 为准（单一真相），与 config
+不一致时计数告警——忘传 --config-root 也不会静默标错高度。
 
 可读性口径源自 2026-11-28 水电 CAD v2（仓外 render_v2.py，本文件为其
 入仓移植+扩展）：一系统一张、干线粗+中文短名、支线细不标注、待核附页；
@@ -224,23 +229,86 @@ def load_yaml(path: Path):
         return yaml.safe_load(fh)
 
 
+CONFIG_FILES = (
+    "config/layout/model-geometry.yaml",
+    "config/electrical.yaml",
+    "config/plumbing.yaml",
+    "config/mep-hvac-coordination.yaml",
+)
+
+
+def read_configs(config_root: Path):
+    """从 config_root 读四份 config；缺文件即报错点名（fail-closed）。
+
+    跨分支渲染 DXF 时 config_root 应指向 DXF 所属分支的仓路径，
+    否则中文名/路线名与 DXF 不是同一版模型。
+    """
+    missing = [f for f in CONFIG_FILES if not (config_root / f).is_file()]
+    if missing:
+        raise FileNotFoundError(
+            f"--config-root {config_root} 缺少配置文件：{', '.join(missing)}"
+            "（应指向 bontop-design-log 仓根目录）")
+    geometry = load_yaml(config_root / CONFIG_FILES[0])
+    point_lists = [load_yaml(config_root / f) or [] for f in CONFIG_FILES[1:3]]
+    coordination = load_yaml(config_root / CONFIG_FILES[3])
+    return geometry, point_lists, coordination
+
+
+def parse_point_text(text: str) -> tuple[str, float | None, int | None]:
+    """解析 DXF 点位文字：'<id> <房间> <type> H<高度> [x<位数>] ...'。
+
+    高度/位数以 DXF 自带值为准（导出时与模型同源，单一真相）；
+    无 H/x 的点位（如 M-HVAC 设备点）返回 None，回退 config。
+    """
+    tokens = text.split()
+    pid = tokens[0] if tokens else ""
+    height = count = None
+    for token in tokens[1:]:
+        m = re.fullmatch(r"H(\d+(?:\.\d+)?)", token)
+        if m:
+            height = float(m.group(1))
+            continue
+        m = re.fullmatch(r"x(\d+)", token)
+        if m:
+            count = int(m.group(1))
+    return pid, height, count
+
+
+def resolve_label_height_count(point: dict | None, text: str):
+    """标注高度/位数：DXF 文字优先，config 回退。
+
+    返回 (height, count, mismatch)；mismatch 表示 DXF 与 config 高度
+    不一致（多半是跨分支渲染没传 --config-root），调用方计数告警。
+    """
+    _pid, dxf_height, dxf_count = parse_point_text(text)
+    config_height = point.get("height") if point else None
+    config_count = point.get("count") if point else None
+    mismatch = (dxf_height is not None and config_height is not None
+                and abs(dxf_height - float(config_height)) > 0.005)
+    height = dxf_height if dxf_height is not None else config_height
+    count = dxf_count if dxf_count is not None else config_count
+    return height, count, mismatch
+
+
 class BriefingData:
-    def __init__(self, dxf_path: Path):
+    def __init__(self, dxf_path: Path, config_root: Path = ROOT):
+        self.config_root = config_root
         self.doc = ezdxf.readfile(str(dxf_path), encoding="utf-8")
         self.ents = list(self.doc.modelspace())
-        geometry = load_yaml(ROOT / "config/layout/model-geometry.yaml")
+        geometry, point_lists, coordination = read_configs(config_root)
         self.vertices = {v["id"]: (v["x"], v["z"]) for v in geometry["vertices"]}
         self.rooms = {r["id"]: r for r in geometry["rooms"]}
         self.room_names = {rid: r.get("name", rid) for rid, r in self.rooms.items()}
         self.points: dict[str, dict] = {}
         self.fallback_names = 0
-        for fname in ("config/electrical.yaml", "config/plumbing.yaml"):
-            for point in load_yaml(ROOT / fname) or []:
+        # pid -> (config 高度, DXF 高度)，标注时 DXF 与 config 不一致的点位
+        self.height_mismatches: dict[str, tuple] = {}
+        for points in point_lists:
+            for point in points:
                 room_name = self.room_names.get(point.get("room"), "")
                 name, fallback = extract_point_name(point, room_name)
                 self.fallback_names += int(fallback)
                 self.points[point["id"]] = {**point, "_zh_name": name}
-        coordination = load_yaml(ROOT / "config/mep-hvac-coordination.yaml")
         self.routes = {r["id"]: r for r in coordination.get("routes", [])}
 
     def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
@@ -537,11 +605,16 @@ class Sheet:
                 seen_pos.add(pos_key)
                 if point is not None:
                     name = point["_zh_name"]
-                    height = point.get("height")
-                    count = point.get("count")
                 else:
                     name = _hvac_point_name(pid)
-                    height, count = None, None
+                # 高度/位数以 DXF 点位文字为准，config 仅回退；
+                # 不一致多半是跨分支没传 --config-root，记录后统一告警。
+                height, count, mismatch = resolve_label_height_count(
+                    point, e.dxf.text)
+                if mismatch:
+                    self.data.height_mismatches[pid] = (
+                        point.get("height"),
+                        parse_point_text(e.dxf.text)[1])
                 text = name
                 if height is not None:
                     text += f" 高{height:g}m"
@@ -671,6 +744,10 @@ def main(argv=None) -> int:
     parser.add_argument("--out", required=True, help="输出目录")
     parser.add_argument("--mode", choices=["system", "region", "all"],
                         default="all")
+    parser.add_argument("--config-root", default=str(ROOT),
+                        help="点位中文名/路线名所读 config 的仓根目录"
+                             "（默认当前仓；跨分支渲染 --dxf 时指向"
+                             " DXF 所属分支的仓路径）")
     parser.add_argument("--version-label", default="",
                         help="图面版本注记（如 commit 短 hash + 日期）")
     args = parser.parse_args(argv)
@@ -681,10 +758,11 @@ def main(argv=None) -> int:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        data = BriefingData(dxf_path)
+        data = BriefingData(dxf_path, Path(args.config_root).expanduser())
     except Exception as exc:  # 配置/DXF 读取失败要说清
         print(f"ERROR 读取 DXF/配置失败：{exc}", file=sys.stderr)
         return 2
+    print(f"config 来源 -> {data.config_root}")
     sheets = build_sheets(data, args.mode, args.version_label)
     pdf_path = out_dir / "水电交底图.pdf"
     with PdfPages(pdf_path) as pdf:
@@ -697,6 +775,15 @@ def main(argv=None) -> int:
     print(f"PDF -> {pdf_path}（{len(sheets)} 页）")
     print(f"点位中文名回退生成 {data.fallback_names} 个"
           f"（共 {len(data.points)} 个配置点位，其余由 note 首句提炼）")
+    if data.height_mismatches:
+        examples = "；".join(
+            f"{pid} config 高{cfg:g}m ≠ DXF 高{dxf:g}m（图面按 DXF）"
+            for pid, (cfg, dxf) in list(data.height_mismatches.items())[:5])
+        print(f"WARNING {len(data.height_mismatches)} 个点位高度与 "
+              f"{data.config_root} 的 config 不一致：{examples}。"
+              "中文名/路线名可能也不是同一版模型，跨分支渲染请用 "
+              "--config-root 指向 DXF 所属分支的仓路径后重跑。",
+              file=sys.stderr)
     return 0
 
 
