@@ -350,7 +350,7 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
     'drain-mbath-shower-to-riser': { x: [2.865, 0.019, 0.303], z: [2.765, 0.021, 0.403] },
     // 地漏支路首步 z 目标显式钉 0.303（图纸立管位），z 方向移动立管后该步不再跟随、
     // 末步落不到新 to 点 → unresolved ['via']、points=[]。这是图纸回填后的口径，实算显形而非放宽。
-    'drain-mbath-floor-to-riser': { x: [2.865, 0.01995, 0.303], z: null },
+    'drain-mbath-floor-to-riser': { x: [2.865, 0.019, 0.303], z: null },
   };
   for (const [label, dx, dz] of [['x', 0.10, 0], ['z', 0, 0.10]] as const) {
     const movedReport = resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_riser_master_bath', dx, dz));
