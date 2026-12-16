@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:056586b63be17fa313e3c11d6b0cfc80702210a1d3de3c8d33dfcd710de8c157 -->
+     inputs-fingerprint: sha256:1673fdc45f4acc148595ae4e3cb65b906592ecdca84604fa1fcd66005210f0bc -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
