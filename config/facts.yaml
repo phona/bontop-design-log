@@ -571,6 +571,7 @@ facts:
     # 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯 light_living_east_down_4 及其支线
     # strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178。
     # 2026-12-16 业主裁定儿童房学习角改西墙书桌 + 东墙矮书架、新增东墙通用插座 sock_child_east：新增走线 strong-floor-rooms-child-east，179→180。
+    # 2026-12-16 业主裁定网线只留主卧一组+客厅东西墙各一束+导台：删 weak-ap/weak-floor-parent/child/study，179→175。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -648,12 +649,12 @@ facts:
     # 2026-12-16 客餐厅空调 A 方案（PR #299 rebase 合并树实算）：supply-air-dining 支管穿 w_part_a
     # 新增 1 条声明、独立成孔，声明 143→144、孔位 74→75。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **144 条声明、落在 75 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **138 条声明、落在 70 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*144 条声明、落在 75 个不同孔位\*\*'
+        extract: '合计 \*\*138 条声明、落在 70 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
