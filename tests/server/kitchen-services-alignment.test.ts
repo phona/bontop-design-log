@@ -199,7 +199,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
-    ['sock_gbath_robot', 'socket', 7.5405, -0.415, 0.35, 1],
+    ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
     ['sock_kitchen_purifier', 'socket', 10.1905, -1.1850, 0.55, 1], // 2026-12-14 业主裁定 PUB-08：挪到机身所在段墙锚候选（w_kit_north south along 2.79）
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {

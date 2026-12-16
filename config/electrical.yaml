@@ -1785,16 +1785,16 @@
 # 2026-12-02：本点改锚 gbath.robot_dock 家具（offset x=0.30,z=0.30，h=0.3），随基站移动；旧 w_vrv_east 墙锚及 (7.05,4.10) 塞柜底旧位均作废。
 - id: sock_gbath_robot
   room: kitchen
-  wall: w_kit_west
-  wall_side: east
-  along: 0.90
+  wall: w_kit_north
+  wall_side: south
+  along: 0.70
   face_offset: 0.04
   type: socket
-  host_intent: "西墙低位机器人基站可及墙插，经墙/柜侧保护管引电"
+  host_intent: "北墙水槽柜内东端固定插座（基站左后就近，带开关防溅盒，柜内可及）"
   height: 0.35
   count: 1
   status: inferred
-  note: "2026-12-04 业主确认厨房零地插：本点由机器人柜前地插改为 w_kit_west 东脸墙插，along=0.90（z=-0.415）、h=0.35；归 ordinary_power_kitchen，走线 strong-power-service-robot。墙插到基站约 0.95m，沿西墙/柜侧固定保护管敷设；柜商须做可拆侧/背检修通道，插座带开关和防溅盒，插头不得封在基站背后。"
+  note: "扫地机器人基站插座（2026-12-16 业主质疑西墙位后改位）：原 w_kit_west 东脸 along=0.90（z=-0.415）、距基站约 0.95m 沿柜侧保护管绕远，作废。改挂 w_kit_north 南脸 along=0.70、face_offset 0.04、h=0.35，解算约 (8.1005,-1.085)，在水槽柜内东端、基站舱西隔板（x≈8.215）以西约 0.11m、基站中心 (8.42,-0.7815) 左后约 0.44m；插头不封基站背后，开水槽柜门即可插拔检修，基站电源线经隔板 Φ50 穿线孔（柜商深化，孔边封边防潮）到基站左后下方出线口。带开关+防溅盒；避水槽排水（中心 x≈7.80）与上下水管（踢脚线带 h≈0.12–0.25，本点 h=0.35 在其上方、横向错开）；归 ordinary_power_kitchen，走线 strong-floor-kitchen-gbath-robot 走地到北墙竖升。柜商深化须确认隔板穿线孔与水槽柜内净空，官方勘测终核线长。"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2026-10-05 起夜路径照明 + 客房床头组（DEC-2026-10-05-R15，全部 candidate_not_frozen）
