@@ -719,8 +719,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // 2026-12-15 合并 origin/master（客卫砌体柱，PR #288）：2026-12-14 客卫花洒端点移动在 envelope 侧 route_overlap −1 +2，
   // 两侧增量叠加后按合并树机器重算重钉（本分支侧 254→256、master 侧 251→252，逐桶见 review-manifest）。
   // 2026-12-16 走线修复：16 条 must_fix error 清零的同时 envelope route_overlap warning 91→84，总 warning 262→255（逐桶见 review-manifest）。
-  // 2026-12-16 孔洞改道：热/回水改经阳台上方既有孔洞，route_overlap 84→83，总 warning 250→249。
-  assert.equal(result.counts.warnings, 249, 'verify:mep warnings 应为 249（2026-12-16 孔洞改道 route_overlap 84→83；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  assert.equal(result.counts.warnings, 250, 'verify:mep warnings 应为 250（2026-12-16 水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，
