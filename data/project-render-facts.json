@@ -397,9 +397,9 @@
       "room": "master_bath",
       "type": "downlight",
       "position": {
-        "x": 0.67,
+        "x": 0.65,
         "y": 2.07,
-        "z": 0.28
+        "z": 2.05
       },
       "temperatureK": 3000,
       "enabled": true,
@@ -565,10 +565,10 @@
       "id": "drain_mbath_floor",
       "room": "master_bath",
       "type": "drain",
-      "x": 2,
-      "z": 1.15,
+      "x": 1.7,
+      "z": 1.6,
       "absolute": true,
-      "note": "主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "note": "2026-12-16 业主指出地漏位置怪，审计修正：由(2.0,1.15)（贴浴室柜西缘、偏北）移至干区中部(1.70,1.60)找坡低点，淋浴屏x1.20与浴室柜x2.16之间净空区居中、不被柜体遮挡、距门洞扫掠外。原注：主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "height": 0.02,
       "status": "inferred",
       "blocker": {

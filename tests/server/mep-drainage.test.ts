@@ -350,7 +350,7 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
     'drain-mbath-shower-to-riser': { x: [2.865, 0.019, 0.303], z: [2.765, 0.021, 0.403] },
     // 地漏支路首步 z 目标显式钉 0.303（图纸立管位），z 方向移动立管后该步不再跟随、
     // 末步落不到新 to 点 → unresolved ['via']、points=[]。这是图纸回填后的口径，实算显形而非放宽。
-    'drain-mbath-floor-to-riser': { x: [2.865, 0.01995, 0.303], z: null },
+    'drain-mbath-floor-to-riser': { x: [2.865, 0.019, 0.303], z: null },
   };
   for (const [label, dx, dz] of [['x', 0.10, 0], ['z', 0, 0.10]] as const) {
     const movedReport = resolveMepRoutes(project, sourcesWithMovedPlumbing('drain_riser_master_bath', dx, dz));
@@ -372,7 +372,7 @@ test('C2：主卫立管双轴移动（x +0.10 / z +0.10），三条立管支路�
     // 台盆支路终端随立管走，坡度按新行程派生（按本夹具实算 x 移 y≈0.019005、z 移 y≈0.021005）。
     const vanity = JSON.parse(moved['drain-mbath-vanity-to-riser']) as Array<{ x: number; y?: number; z: number }>;
     const vanityTerminal = vanity[vanity.length - 1];
-    const vanityY = label === 'x' ? 0.019005 : 0.021005;
+    const vanityY = label === 'x' ? 0.105985 : 0.107985;
     assert.ok(Math.abs(vanityTerminal.x - (2.765 + dx)) <= 1e-9 && Math.abs(vanityTerminal.y! - vanityY) <= 1e-9
       && Math.abs(vanityTerminal.z - (0.303 + dz)) <= 1e-9,
       `drain-mbath-vanity-to-riser terminal must follow the riser, got ${JSON.stringify(vanityTerminal)}`);

@@ -363,7 +363,7 @@ controls:
     status: proposed
     switch_point_ids: [switch_mbath_ambient]
     target_point_ids: [light_mbath_bay_north, light_mbath_bay_corner, light_mbath_door_corridor]
-    note: "主卫独立干区环境灯控制：含西北转角晾晒区，共 3 盏；浴霸三合一回路与灯控分离；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：北飘窗底只留两盏（马桶上方 light_mbath_bay_north 与西北转角 light_mbath_bay_corner），light_mbath_bay_west 删除；仍与浴霸三合一回路分离。2026-12-10 业主裁定：主卫门前过道补筒灯 light_mbath_door_corridor 1 盏并并入本组——开关『用主卫外面那个』即本组现有 switch_mbath_ambient（主卫门洞西侧 0.16m 墙垛、主卧侧 h1.3），共 3→4 盏受控；开关本体不动，仍单控面板。2026-12-14 复核更正：target_point_ids 实为 3 盏（北飘窗 light_mbath_bay_north / light_mbath_bay_corner + 主卫门前过道 light_mbath_door_corridor），上句「3→4 盏受控」作废，以 target_point_ids 为唯一源。"
+    note: "2026-12-16 业主裁定主卫筒灯一盏马桶（light_mbath_bay_north）一盏淋浴（light_mbath_bay_corner改淋浴位IP65），同组控制；主卫独立干区环境灯控制：共 3 盏；浴霸三合一回路与灯控分离；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：北飘窗底只留两盏（马桶上方 light_mbath_bay_north 与西北转角 light_mbath_bay_corner），light_mbath_bay_west 删除；仍与浴霸三合一回路分离。2026-12-10 业主裁定：主卫门前过道补筒灯 light_mbath_door_corridor 1 盏并并入本组——开关『用主卫外面那个』即本组现有 switch_mbath_ambient（主卫门洞西侧 0.16m 墙垛、主卧侧 h1.3），共 3→4 盏受控；开关本体不动，仍单控面板。2026-12-14 复核更正：target_point_ids 实为 3 盏（北飘窗 light_mbath_bay_north / light_mbath_bay_corner + 主卫门前过道 light_mbath_door_corridor），上句「3→4 盏受控」作废，以 target_point_ids 为唯一源。"
   # 2026-12-09 业主裁定删除：原控制组 control_garden_light（switch kind / proposed，开关 switch_garden，
   # 受控 light_entry_foyer）随入户花园用电点位全删一并删除。light_entry_foyer 是玄关门厅筒灯
   # （room=living_dining，非 entry_garden），本体仍在 lighting_entry_base 回路内、不随删；
