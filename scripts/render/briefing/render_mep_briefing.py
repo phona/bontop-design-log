@@ -38,6 +38,13 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 横向漂移）正交化为曼哈顿折线、标注引线同理；孤立短桩（<0.25m
 且不接点位）不画，重复共段只画一次。走线只出现在分系统图。
 
+图例与线宽（2026-12-16 业主看图：「图上怎么没有说明」「细线十分
+不够明显」）：每张区域点位图/分系统图页脚加图例框（粗实线=干线、
+细实线=支线、虚线圈=待核点位、圈色=专业、标注格式），图例在图面
+外页脚区不遮图；支线由 0.6pt/alpha0.55 加粗加深到 1.25pt/0.92、
+干线 3.2pt、专业色提高饱和度，A3 缩 A4 仍可辨。虚线只留待核语义，
+管线一律实线、候选身份靠横幅+图例声明。
+
 自由端清理（2026-12-16 业主指分系统电气图：「路线怎么还有这个
 问题？」）：DXF 标注引线与管线同图层（TextLayout.placeLabel 挪过的
 文字补引线，路线/升降/支撑文字皆然），实测 480/1130 条专业层 LINE
@@ -65,7 +72,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Circle, Polygon as MplPolygon, Rectangle  # noqa: E402
+from matplotlib.patches import Circle, Ellipse, Polygon as MplPolygon, Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]  # scripts/render/briefing/ → 仓根
 
@@ -74,27 +81,32 @@ FONT_B = FontProperties(fname="/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.t
 
 # 专业键 → (颜色, 中文名, DXF 子图层后缀)
 DISCIPLINES = {
-    "strong_power": ("#C1272D", "强电", "E"),
-    "weak_power": ("#2E7D32", "弱电", "W"),
-    "water_supply": ("#1565C0", "给水", "S"),
-    "drainage": ("#6D4C41", "排水", "D"),
-    "condensate": ("#00838F", "冷凝水", "C"),
-    "refrigerant": ("#7B1FA2", "冷媒", "R"),
-    "supply_air": ("#00695C", "送风", "SA"),
-    "return_air": ("#827717", "回风", "RA"),
-    "kitchen_exhaust": ("#EF6C00", "排油烟", "EX"),
-    "gas": ("#AD1457", "燃气", "G"),
-    "flue": ("#546E7A", "热水器排烟", "F"),
+    "strong_power": ("#D32F2F", "强电", "E"),
+    "weak_power": ("#1B8A2A", "弱电", "W"),
+    "water_supply": ("#0D47C8", "给水", "S"),
+    "drainage": ("#7A3E10", "排水", "D"),
+    "condensate": ("#007A87", "冷凝水", "C"),
+    "refrigerant": ("#8E24AA", "冷媒", "R"),
+    "supply_air": ("#00796B", "送风", "SA"),
+    "return_air": ("#7A7A00", "回风", "RA"),
+    "kitchen_exhaust": ("#E65100", "排油烟", "EX"),
+    "gas": ("#C2185B", "燃气", "G"),
+    "flue": ("#455A64", "热水器排烟", "F"),
 }
 SUFFIX_TO_DISCIPLINE = {v[2]: k for k, v in DISCIPLINES.items()}
 
 POINT_STYLE = {
-    "E-POWER": ("#C1272D", "插座/网口"),
-    "E-SWITCH": ("#E65100", "开关/面板"),
-    "E-LIGHT": ("#F9A825", "灯位"),
-    "P-POINTS": ("#1565C0", "水点"),
-    "M-HVAC": ("#7B1FA2", "空调设备"),
+    "E-POWER": ("#D32F2F", "插座/网口"),
+    "E-SWITCH": ("#D84315", "开关/面板"),
+    "E-LIGHT": ("#D48800", "灯位"),
+    "P-POINTS": ("#0D47C8", "水点"),
+    "M-HVAC": ("#8E24AA", "空调设备"),
 }
+
+# 管线线宽（pt，A3 图幅）：支线须在 A3 缩 A4 后仍清晰可辨，
+# 与干线拉开约 2.5 倍不糊成一片（2026-12-16 业主：细线不够明显）
+ROUTE_LINEWIDTHS = {"trunk": 3.2, "home_run": 1.9, "branch": 1.25}
+ROUTE_ALPHAS = {"trunk": 1.0, "home_run": 0.95, "branch": 0.92}
 
 TYPE_LABEL = {
     "socket": "插座", "floor_socket": "地插", "switch": "开关",
@@ -712,7 +724,7 @@ class LabelPlacer:
         # 引线走曼哈顿折线（先横后竖），斜引线也是图面尖刺来源之一
         tx, ty = bx + (w if bx < x else 0), by + h / 2
         ax.plot([x, tx, tx], [y, y, ty],
-                color=color, lw=0.4, alpha=0.35)
+                color=color, lw=0.55, alpha=0.55)
         ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
                 fontsize=fontsize, color=color, va="bottom", ha="left",
                 zorder=30)
@@ -736,11 +748,11 @@ class Sheet:
         self.bounds = bounds
         self.version_label = version_label
         self.fig = plt.figure(figsize=(16.54, 11.69), dpi=220)  # A3 横向
-        self.ax = self.fig.add_axes([0.012, 0.17, 0.976, 0.755])
+        self.ax = self.fig.add_axes([0.012, 0.198, 0.976, 0.727])
         x0, x1, y0, y1 = bounds
         # 等比补齐图幅，避免裁切窗长宽比拉伸几何
         view_w, view_h = x1 - x0, y1 - y0
-        target = (16.54 * 0.976) / (11.69 * 0.755)
+        target = (16.54 * 0.976) / (11.69 * 0.727)
         if view_w / view_h < target:
             grow = (view_h * target - view_w) / 2
             x0, x1 = x0 - grow, x1 + grow
@@ -777,17 +789,61 @@ class Sheet:
 
     def footer(self, legend_items, note,
                scale_note="干线带中文名、支线不逐条标名"):
-        x = 0.012
-        for color, name, dashed in legend_items:
-            self.fig.lines.append(Line2D(
-                [x, x + 0.026], [0.125, 0.125], color=color, lw=2.6,
-                linestyle=(0, (4, 2)) if dashed else "-",
-                transform=self.fig.transFigure, clip_on=False))
-            self.fig.text(x + 0.03, 0.118, name, fontproperties=FONT, fontsize=9.5)
-            x += 0.03 + 0.0105 * len(name) + 0.016
-            if x > 0.9:
-                break
-        self.fig.text(0.012, 0.082, note, fontproperties=FONT, fontsize=9.5,
+        """页脚图例框 + 图注 + 比例尺。图例在图面外，不遮图。
+
+        legend_items 每项 (kind, color, label, lw)：
+        kind=line 线样 / circle 点位圈 / dashed_circle 待核虚线圈 /
+        cross_circle 退役灰圈打叉 / dot 实心节点 / text 纯文字说明。
+        旧三元组 (color, name, dashed) 兼容转 line。
+        """
+        items = []
+        for it in legend_items:
+            if len(it) == 3:
+                color, name, dashed = it
+                items.append(("dashed_circle" if dashed else "line",
+                              color, name, 2.2))
+            else:
+                items.append(it)
+        # 图例框（页脚区，图面 axes 之下）
+        self.fig.patches.append(Rectangle(
+            (0.012, 0.108), 0.976, 0.084, facecolor="white",
+            edgecolor="#9E9E9E", lw=0.9,
+            transform=self.fig.transFigure, clip_on=False))
+        self.fig.text(0.02, 0.174, "图例", fontproperties=FONT_B,
+                      fontsize=11, color="#212121")
+        x, y = 0.062, 0.168
+        for kind, color, label, lw in items:
+            text_w = 0.0098 * len(label)
+            sym_w = 0.0 if kind == "text" else 0.036
+            if x + sym_w + text_w > 0.982 and x > 0.062:
+                x, y = 0.062, y - 0.027
+            cy = y + 0.0045
+            if kind in ("line", "dashed_line"):
+                self.fig.lines.append(Line2D(
+                    [x, x + 0.028], [cy, cy], color=color, lw=lw,
+                    linestyle=(0, (4, 2)) if kind == "dashed_line" else "-",
+                    transform=self.fig.transFigure, clip_on=False,
+                    solid_capstyle="round"))
+            elif kind in ("circle", "dashed_circle", "cross_circle", "dot"):
+                self.fig.patches.append(Ellipse(
+                    (x + 0.009, cy), 0.0135, 0.019,
+                    facecolor=color if kind == "dot" else "white",
+                    edgecolor=color, lw=1.7,
+                    linestyle=(0, (3, 2)) if kind in
+                    ("dashed_circle", "cross_circle") else "solid",
+                    transform=self.fig.transFigure, clip_on=False))
+                if kind == "cross_circle":
+                    for dx0, dy0, dx1, dy1 in (
+                            (-0.005, -0.007, 0.005, 0.007),
+                            (-0.005, 0.007, 0.005, -0.007)):
+                        self.fig.lines.append(Line2D(
+                            [x + 0.009 + dx0, x + 0.009 + dx1],
+                            [cy + dy0, cy + dy1], color=color, lw=1.2,
+                            transform=self.fig.transFigure, clip_on=False))
+            self.fig.text(x + sym_w, y, label, fontproperties=FONT,
+                          fontsize=9.5, color="#212121")
+            x += sym_w + text_w + 0.018
+        self.fig.text(0.012, 0.078, note, fontproperties=FONT, fontsize=9.5,
                       color="#333333", wrap=True)
         self.fig.text(0.012, 0.045,
                       f"图幅约 1:{self.scale_denominator}（A3）· 北朝上 · "
@@ -896,14 +952,17 @@ class Sheet:
             # 分系统图弱电按 v2 作粗线（home-run 汇聚干线观感）。
             trunk_visual = spine or is_trunk(route)
             if spine:
-                lw, alpha = 2.6, 0.95
+                lw = ROUTE_LINEWIDTHS["trunk"]
+                alpha = ROUTE_ALPHAS["trunk"]
             elif trunk_visual:
                 # 弱电 home-run：9 条全判干线会绿线满图与强电抢
                 # 图面（2026-12-16 业主指分系统图），整体降一档——
                 # 比支线粗、明显细于强电干线，中文名保留
-                lw, alpha = 1.1, 0.8
+                lw = ROUTE_LINEWIDTHS["home_run"]
+                alpha = ROUTE_ALPHAS["home_run"]
             else:
-                lw, alpha = 0.6, 0.55
+                lw = ROUTE_LINEWIDTHS["branch"]
+                alpha = ROUTE_ALPHAS["branch"]
             for e in lines:
                 s, en = e.dxf.start, e.dxf.end
                 if room_ids is not None and not _seg_intersects_bounds(
@@ -1544,6 +1603,29 @@ def pre_slot_checklist(data) -> list[tuple[str, str]]:
     ]
 
 
+def _legend_line_entries(discs):
+    return [("line", DISCIPLINES[d][0], DISCIPLINES[d][1], 2.2) for d in discs]
+
+
+def _legend_point_entries(layers):
+    return [("circle", POINT_STYLE[l][0], POINT_STYLE[l][1], 1.7) for l in layers]
+
+
+def _legend_route_entries():
+    """粗/细/虚线语义（分系统与全线区域图共用）。"""
+    return [
+        ("line", "#424242", "粗实线＝干线（带中文名）", ROUTE_LINEWIDTHS["trunk"]),
+        ("line", "#424242", "细实线＝支线（不逐条标名）", ROUTE_LINEWIDTHS["branch"]),
+        ("dashed_circle", "#616161", "虚线圈＝待核点位", 1.7),
+        ("text", "#B71C1C", "管线实线均为候选线·非放线依据", 0),
+        ("dashed_line", "#757575", "底图虚线＝待拆/回填/吊顶边线", 1.2),
+    ]
+
+
+def _legend_label_entry():
+    return ("text", "#333333", "标注＝中文名＋高Xm＋×N位", 0)
+
+
 def build_sheets(data: BriefingData, mode: str, version_label: str,
                  style: str = "points", construction: bool = True):
     sheets = []  # (文件名, Sheet)
@@ -1575,23 +1657,30 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                                   point_radius=68 if points_style else 48,
                                   fontsize=8.5 if points_style else 8)
             if points_style:
-                legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                             for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
-                          + [("#757575", "待核点位（虚线圈）", True),
-                             ("#212121", "墙体", False),
-                             ("#2F6FB2", "玻璃幕墙", False)])
+                legend = (_legend_point_entries(
+                              ("E-POWER", "E-SWITCH", "E-LIGHT"))
+                          + [("dashed_circle", "#616161",
+                              "虚线圈＝待核点位", 1.7),
+                             ("line", "#212121", "墙体", 1.7),
+                             ("line", "#2F6FB2", "玻璃幕墙", 1.4),
+                             _legend_label_entry(),
+                             ("dashed_line", "#757575",
+                              "底图虚线＝待拆/回填/吊顶边线", 1.2),
+                             ("text", "#333333",
+                              "本图零走线，干线/支线见分系统图", 0)])
                 note = (f"本区标注点位 {n} 个。纯点位图，零走线；低位线"
                         "走地面、高位与空调供电走顶，支线走法现场交底"
                         "定，端到端走线总览见分系统·电气图。")
                 scale_note = "点位图：零走线，走线见分系统图"
             else:
-                legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
-                           for d in ("strong_power", "weak_power")]
-                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                             for l in ("E-POWER", "E-SWITCH", "E-LIGHT")]
-                          + [("#757575", "待核点位（虚线圈）", True),
-                             ("#212121", "墙体", False),
-                             ("#2F6FB2", "玻璃幕墙", False)])
+                legend = (_legend_line_entries(
+                              ("strong_power", "weak_power"))
+                          + _legend_point_entries(
+                              ("E-POWER", "E-SWITCH", "E-LIGHT"))
+                          + _legend_route_entries()
+                          + [("line", "#212121", "墙体", 1.7),
+                             ("line", "#2F6FB2", "玻璃幕墙", 1.4),
+                             _legend_label_entry()])
                 note = (f"本区标注点位 {n} 个。低位线走地面、高位与空调"
                         "供电走顶，以现场交底放线为准；跨区干线在本图"
                         "裁切窗内连续显示。")
@@ -1618,20 +1707,26 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                                   point_radius=68 if points_style else 48,
                                   fontsize=8.5 if points_style else 8)
             if points_style:
-                legend = ([(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                             for l in ("P-POINTS", "M-HVAC")]
-                          + [("#757575", "待核点位（虚线圈）", True),
-                             ("#212121", "墙体", False)])
+                legend = (_legend_point_entries(("P-POINTS", "M-HVAC"))
+                          + [("dashed_circle", "#616161",
+                              "虚线圈＝待核点位", 1.7),
+                             ("line", "#212121", "墙体", 1.7),
+                             ("line", "#2F6FB2", "玻璃幕墙", 1.4),
+                             _legend_label_entry(),
+                             ("dashed_line", "#757575",
+                              "底图虚线＝待拆/回填/吊顶边线", 1.2),
+                             ("text", "#333333",
+                              "本图零走线，干线/支线见分系统图", 0)])
                 note = (f"本区标注点位 {n} 个。纯点位图，零走线；水点多"
                         "为抽象点（禁开槽，待 SKU 与量房定位），排水"
                         "坡度与立管位置现场复核，端到端走线总览见"
                         "分系统·给排水/空调图。")
                 scale_note = "点位图：零走线，走线见分系统图"
             else:
-                legend = ([(DISCIPLINES[d][0], DISCIPLINES[d][1], False)
-                           for d in discs]
-                          + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False)
-                             for l in ("P-POINTS", "M-HVAC")])
+                legend = (_legend_line_entries(discs)
+                          + _legend_point_entries(("P-POINTS", "M-HVAC"))
+                          + _legend_route_entries()
+                          + [_legend_label_entry()])
                 note = (f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，"
                         "待 SKU 与量房定位）；排水坡度与立管位置现场复核。")
                 scale_note = "干线带中文名、支线不逐条标名"
@@ -1647,8 +1742,12 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             sheet.draw_routes(discs, style="full")
             n = sheet.draw_points(layers, label_all=False)
             sheet.footer(
-                [(DISCIPLINES[d][0], DISCIPLINES[d][1], False) for d in discs]
-                + [(POINT_STYLE[l][0], POINT_STYLE[l][1], False) for l in layers],
+                _legend_line_entries(discs)
+                + _legend_point_entries(layers)
+                + _legend_route_entries()
+                + [("dot", "#424242", "实心圆点＝串联/需求节点", 0),
+                   _legend_label_entry(),
+                   ("line", "#212121", "墙体", 1.7)],
                 f"关键点标注 {n} 个；支线细实线不逐条标名，完整点位见"
                 "分区域点位图与 DXF。实心圆点=串联/需求节点（无点位"
                 "符号的线头落点）。")
@@ -1694,9 +1793,12 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             label += f"（{data.retired[pid]}·不施工）"
             sheet.placer.place(sheet.ax, x, y, label, "#616161", 8)
             retired_drawn += 1
-        sheet.footer([("#757575", "待核设备点（虚线圈）", True),
-                      ("#9E9E9E", "退役/不施工点位（灰圈打叉）", True),
-                      ("#BDBDBD", "墙体/房间（淡显）", False)],
+        sheet.footer([("dashed_circle", "#616161",
+                       "虚线圈＝待核设备点", 1.7),
+                      ("cross_circle", "#9E9E9E",
+                       "灰圈打叉＝退役/不施工点位", 1.7),
+                      ("line", "#BDBDBD", "墙体/房间（淡显）", 1.4),
+                      _legend_label_entry()],
                      f"待核设备点共 {len(names)} 个：空调厂家图、立管实测、"
                      "检修口定位确认后才能转施工依据。"
                      f"退役/不施工点位 {retired_drawn} 个（灰圈打叉）："
