@@ -43,7 +43,7 @@ circuits:
     panel_id: panel_strong
     purpose: lighting
     status: confirmed
-    member_point_ids: [light_corridor_1, light_corridor_2, light_entry_foyer, night_living_north, sensor_entry_foyer]
+    member_point_ids: [light_corridor_1, light_corridor_2, light_entry_foyer, night_living_north]
     capacity: "≤0.4kW（3 日常灯 + 1 起夜低位灯 + 1 感应器，感应器功耗约 2–3W 可忽略）"
     wire_size: "1.5mm²(φ16)"
     breaker: "C16A+漏保"
@@ -295,13 +295,7 @@ controls:
   # + 东西侧浅口字边吊筒灯 6 盏（2026-12-06 至 12-07 全屋筒灯评审由 4 盏改每侧 3 盏，z=6.47/7.47/8.47）
   # + 入户门厅筒灯 light_entry_foyer（2026-12-09 业主裁定并入本组、由 switch_living_entrance / switch_living_corridor 双控）。
   # 门厅灯 2026-12-14 随本裁定改归 control_corridor_downlight。
-  - id: control_entry_foyer_motion
-    kind: motion_sensor
-    status: proposed
-    switch_point_ids: []
-    sensor_point_ids: [sensor_entry_foyer]
-    target_point_ids: [light_entry_foyer]
-    note: "2026-12-11 玄关感应开灯（业主裁定三选一，选感应式）：sensor_entry_foyer（ceiling_entry_foyer 吊底 (12.30,2.60)，进门第一步即进探测区）触发玄关筒灯 light_entry_foyer，进门即亮、开灯先于挂衣服包包；延时与照度阈值待感应器 SKU 定。感应触发与 control_living_entrance_corridor 的两块墙控开关是并联关系（感应自动亮、开关手动备用），不是两组互不联动的手动开关——2026-12-05 走地整改指出的双手动组冲突不适用；开关原位保留，洞洞板与开关位置不动。"
+  # 2026-12-16 业主裁定删除玄关感应器：control_entry_foyer_motion 删除，light_entry_foyer 纯手动归 control_corridor_downlight。
   - id: control_master_bed_door
     kind: switch_multiway
     status: confirmed
