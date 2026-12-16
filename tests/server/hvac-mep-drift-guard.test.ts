@@ -135,7 +135,7 @@ test('E4 lint 扩层（S2 改绑后）：5 条送/回风路线按 id 绑定，�
   }
 });
 
-test('探针 D 固化：客餐厅设备带（ceiling_living）与 15 个 band terminal 的几何关系被钉住', () => {
+test('探针 D 固化：客餐厅设备带（ceiling_living）与 17 个 band terminal（2026-12-16 A方案新增2个LD-deco装饰段，15→17） 的几何关系被钉住', () => {
   // A §3.3 探针 D：ceiling_living 南缘 5.55→5.80、terminals 不动时，lint 提及这些 terminal 的
   // 条目 0→0——「终端坐标是分区几何的字面副本」这件事今天没有任何门禁。§6.3-1（terminal 的
   // 几何父对象）未裁，S1 **不写派生分支**，只把「现值关系」钉成对账断言：任一侧坐标变化即红，
@@ -146,18 +146,18 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 15 个 band te
   const band = diagram.terminals.filter((terminal) =>
     terminal.position.x >= x1 - 0.01 && terminal.position.x <= x2 + 0.01
     && terminal.position.z >= z1 - 0.01 && terminal.position.z <= z2 + 0.01);
-  assert.equal(band.length, 15, `设备带内风口数应为 15，实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
+  assert.equal(band.length, 17, `设备带内风口数应为 17，实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
   const row = (predicate: (terminal: HvacTerminal) => boolean): HvacTerminal[] => band.filter(predicate);
   const sideSouth = row((terminal) => terminal.mount_face === 'south');
   const sideNorth = row((terminal) => terminal.mount_face === 'north');
   // 检修口（system=access）是「宿主 + 注明偏移」的字面存储（A §3.3(5)），不参与「两排由带中心
-  // 派生」的统计；它仍计入带内 15 个口的清点。
+  // 派生」的统计；它仍计入带内 17 个口的清点。
   const duct = (terminal: HvacTerminal): boolean => terminal.mount_face !== 'south' && terminal.mount_face !== 'north' && terminal.system !== 'access';
   const supplyBottom = row((terminal) => duct(terminal) && terminal.position.z > (z1 + z2) / 2);
   const returnBottom = row((terminal) => duct(terminal) && terminal.position.z < (z1 + z2) / 2);
   const access = row((terminal) => terminal.system === 'access');
   assert.equal(sideSouth.length + sideNorth.length + supplyBottom.length + returnBottom.length + access.length, band.length,
-    '带内 15 个口必须恰好分成：南侧装 / 北侧装 / 下出风排 / 回风排 / 检修口');
+    '带内 17 个口必须恰好分成：南侧装 / 北侧装 / 下出风排 / 回风排 / 检修口');
   assert.equal(access.length, 1, '带内检修口当前 1 个（access_dining）');
   assert.ok(sideSouth.length > 0 && sideNorth.length > 0 && supplyBottom.length > 0 && returnBottom.length > 0);
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
@@ -311,11 +311,11 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
     options: { hvac: { projection, sources: { ceiling: [], electrical: [], outdoor: [] } } },
   });
   const hvacDiagnostics = result.report.placementDiagnostics.filter((line) => line.startsWith('hvac: '));
-  // 2026-12-09 冷凝水改排北平台后按本测试夹具实算：terminal 26
+  // 2026-12-09 冷凝水改排北平台后按本测试夹具实算：terminal 28（2026-12-16 A方案新增2个LD-deco装饰段）
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
-  // anchor 21（position 8 / ref 13）。空源下 25 非候选 terminal + 8 带 position
-  // anchor = 33，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 33, '空源下 25 个非候选 terminal + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  // anchor 21（position 8 / ref 13）。空源下 27 非候选 terminal + 8 带 position
+  // anchor = 35，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
+  assert.equal(result.index.hvac.all.size, 35, '空源下 27 个非候选 terminal（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -330,10 +330,10 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
     ...diagram.anchors.filter((anchor) => anchor.status === 'confirmed' || anchor.position !== undefined).map((anchor) => `hvac:${plan.id}:anchor:${anchor.id}`),
     ...diagram.terminals.filter((terminal) => terminal.kind !== 'condensate_drain_candidate').map((terminal) => `hvac:${plan.id}:terminal:${terminal.id}`),
   ].sort();
-  // 2026-12-09 实算：anchor 21 + 非候选 terminal 25 = 46。旧钉值 47 对应删候选
+  // 2026-12-09 实算：anchor 21 + 非候选 terminal 27 = 48（2026-12-16 A方案新增2个LD-deco装饰段）。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 46, `声明态期望集应为 46 个 id，实际 ${ids.length}`);
+  assert.equal(ids.length, 48, `声明态期望集应为 48 个 id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');
