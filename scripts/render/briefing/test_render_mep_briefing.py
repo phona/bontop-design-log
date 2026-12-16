@@ -20,8 +20,9 @@ from render_mep_briefing import (  # noqa: E402
     extract_point_name, group_point_entities, group_route_entities,
     is_leader_line, is_pending_point, is_spine, is_trunk,
     orthogonalize_segment, retired_reason,
-    parse_point_text, read_configs, resolve_label_height_count,
-    short_route_name,
+    circuit_rows, control_rows, endpoint_labels, parse_point_text,
+    read_configs, resolve_label_height_count, short_route_name,
+    unassigned_point_rows, wall_dimension_text, wrap_text,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -303,7 +304,7 @@ class TestConfigRoot(unittest.TestCase):
                     point["height"] = 2.02
             elec_path.write_text(
                 yaml.safe_dump(points, allow_unicode=True), encoding="utf-8")
-            _geometry, point_lists, _coord = read_configs(root)
+            _geometry, point_lists, _coord, _topo = read_configs(root)
             fridge = next(p for lst in point_lists for p in lst
                           if p["id"] == "sock_fridge_living")
             self.assertEqual(fridge["height"], 2.02)
@@ -356,7 +357,7 @@ class TestRetiredPoints(unittest.TestCase):
              "note": "本备用位不接入一期、不施工"}))
 
     def test_real_config_retired_set(self):
-        _geo, point_lists, _coord = read_configs(ROOT)
+        _geo, point_lists, _coord, _topo = read_configs(ROOT)
         retired = {p["id"] for lst in point_lists for p in lst
                    if retired_reason(p) is not None}
         # 模型清理前兜底清单；点位从模型删除后此断言随之收窄
@@ -366,6 +367,97 @@ class TestRetiredPoints(unittest.TestCase):
         pending = {p["id"] for lst in point_lists for p in lst
                    if is_pending_point(p)}
         self.assertFalse(pending & retired)
+
+
+class TestConstructionPack(unittest.TestCase):
+    def test_wall_dimension_nearest_corner(self):
+        # 主卧网口实算：w_mb_east 长 4.38m，along=0.45 → 距北端墙角 450
+        self.assertEqual(
+            wall_dimension_text(0.45, 4.38, "北端", "南端"),
+            "距北端墙角 450")
+        self.assertEqual(
+            wall_dimension_text(4.0, 4.38, "北端", "南端"),
+            "距南端墙角 380")
+
+    def test_wall_dimension_door_edge_closer(self):
+        # 门洞区间 [1.0, 1.9]，点位 along=2.1 → 距门洞边 200（比墙角近）
+        self.assertEqual(
+            wall_dimension_text(2.1, 5.0, "西端", "东端",
+                                openings=[(1.0, 1.9, "门洞")]),
+            "距门洞边 200")
+
+    def test_endpoint_labels(self):
+        self.assertEqual(endpoint_labels((4.2654, 5.23), (4.2654, 9.61)),
+                         ("北端", "南端"))
+        self.assertEqual(endpoint_labels((7.4, 1.4), (10.9, 1.4)),
+                         ("西端", "东端"))
+
+    def test_circuit_rows_missing显形(self):
+        topology = {"circuits": [
+            {"id": "lighting_living_dining", "breaker": "C16A+漏保",
+             "wire_size": "1.5mm²(φ16)", "status": "confirmed",
+             "member_point_ids": ["light_a", "ghost"]},
+            {"id": "new_circuit", "status": "pending",
+             "member_point_ids": []},
+        ]}
+        points = {"light_a": {"id": "light_a", "_zh_name": "客厅主灯"}}
+        rows = circuit_rows(topology, points)
+        self.assertIn("客餐厅照明", rows[0][0])
+        self.assertIn("客厅主灯", rows[0][4])
+        self.assertIn("ghost（配置缺失）", rows[0][4])
+        self.assertEqual(rows[1][1], "待定")  # 断路器缺失显形
+        self.assertEqual(rows[1][2], "待定")  # 线径缺失显形
+        self.assertIn("待定", rows[1][4])
+
+    def test_control_rows_missing显形(self):
+        topology = {"controls": [
+            {"id": "c1", "kind": "switch_2way", "status": "proposed",
+             "switch_point_ids": ["sw_a", "sw_b"],
+             "target_point_ids": ["light_a"]},
+        ]}
+        points = {
+            "sw_a": {"id": "sw_a", "type": "switch_2way", "_zh_name": "门口开关"},
+            "sw_b": {"id": "sw_b", "type": "switch_2way", "_zh_name": "床头开关"},
+            "sw_c": {"id": "sw_c", "type": "switch", "_zh_name": "氛围开关"},
+            "light_a": {"id": "light_a", "type": "dome", "_zh_name": "主灯"},
+            "light_b": {"id": "light_b", "type": "dome", "_zh_name": "阳台灯"},
+        }
+        rows = control_rows(topology, points)
+        self.assertEqual(rows[0][2], "双控")
+        flat = " ".join(" ".join(r) for r in rows)
+        self.assertIn("氛围开关", flat)
+        self.assertIn("无控制组绑定", flat)
+        self.assertIn("阳台灯", flat)
+        self.assertIn("无开关绑定", flat)
+
+    def test_unassigned_rows(self):
+        topology = {"circuits": [{"id": "c", "member_point_ids": ["sock_a"]}],
+                    "controls": [{"switch_point_ids": ["sw_a"]}]}
+        points = {
+            "sock_a": {"id": "sock_a", "type": "socket", "_zh_name": "插座"},
+            "net_a": {"id": "net_a", "type": "network", "_zh_name": "网口"},
+            "sw_a": {"id": "sw_a", "type": "switch", "_zh_name": "开关"},
+            "sw_b": {"id": "sw_b", "type": "switch", "_zh_name": "孤开关"},
+        }
+        rows = unassigned_point_rows(topology, points)
+        by_name = {r[0]: r[2] for r in rows}
+        self.assertNotIn("插座", by_name)
+        self.assertIn("弱电箱", by_name["网口"])
+        self.assertIn("随受控灯", by_name["开关"])
+        self.assertIn("待定", by_name["孤开关"])
+
+    def test_wrap_text(self):
+        lines = wrap_text("客厅主灯、餐厅吊灯、边吊筒灯一、边吊筒灯二", 10)
+        self.assertGreater(len(lines), 1)
+        self.assertEqual("".join(lines).replace("、", ""),
+                         "客厅主灯餐厅吊灯边吊筒灯一边吊筒灯二")
+
+    def test_real_topology_circuits_complete(self):
+        _geo, _lists, _coord, topology = read_configs(ROOT)
+        self.assertEqual(len(topology["circuits"]), 23)
+        for circuit in topology["circuits"]:
+            self.assertTrue(circuit.get("breaker"), circuit["id"])
+            self.assertTrue(circuit.get("wire_size"), circuit["id"])
 
 
 if __name__ == "__main__":
