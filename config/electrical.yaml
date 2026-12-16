@@ -22,7 +22,8 @@
   face_offset: -0.06
   type: network
   height: 0.3
-  note: "客厅网口（DEC-2026-08-02-013 由z=5.8移至z=7.0）"
+  count: 2
+  note: "客厅西墙网线预留束（2026-12-16 业主裁定：客厅东西墙各一束）：w_st_east 电视墙面 h=0.30，count:2 即双口面板、一束 2 根 Cat6（冗余/聚合预留），φ25 独立管（weak-floor-living 走地）容纳 2 根；导台 net_gateway 为主路由，本束为预留，日后可接 AP/电视/游戏机。DEC-2026-08-02-013 由 z=5.8 移至 z=7.0。"
 
 
 - id: sock_living_water
@@ -57,7 +58,8 @@
   face_offset: -0.06
   type: network
   height: 0.3
-  note: "东墙电视网口预留（2026-12-12 业主裁定与 sock_living_tv_east 同批留）：w_be_west 实体隔墙客厅面，z≈7.56、h=0.30，电视架后方低位，避开东侧矮柜；弱电走地支线 weak-living-east 沿吊顶与东边带下引回弱电箱（2026-12-14 订正：原注写的 weak-floor-living-east 不存在于 config/mep-hvac-coordination.yaml）"
+  count: 2
+  note: "东墙电视网口预留（2026-12-12 业主裁定与 sock_living_tv_east 同批留）：w_be_west 实体隔墙客厅面，z≈7.56、h=0.30，电视架后方低位，避开东侧矮柜；弱电支线 weak-living-east 沿吊顶与东边带下引回弱电箱。2026-12-16 业主裁定客厅东西墙各一束：本点为东墙束，count:2 即双口面板、一束 2 根 Cat6（冗余/聚合预留），φ25 独立管容纳 2 根；导台 net_gateway 为主路由，本束为预留，日后可接 AP/电视/游戏机"
 
 - id: sock_fridge_living
   room: living_dining
@@ -373,7 +375,8 @@
   x: 2.80
   z: 6.00
   height: 2.8
-  note: "主卧吊顶 PoE AP 预留（DEC-2026-10-17-R20）：主卧是唯一无有线网络的卧室，全屋唯一 AP 点在客厅边吊（net_ap_corridor），主卧套房隔 2~3 墙覆盖存疑；网线预埋近零成本（net_gateway 同口径）。φ25 独立管与强电分管；弱电点位不进强电回路；落原顶平顶区（同 light_master_dome 口径）。2026-12-14 业主裁定：全屋两个 Wi-Fi AP——客厅边吊位（net_ap_corridor，已冻结）+ 本点（主卧平顶，2.80,6.00 @2.80）；阳台不补空管、客房不补 AP。"
+  count: 2
+  note: "主卧吊顶 PoE AP 预留（DEC-2026-10-17-R20）：主卧是唯一无有线网络的卧室，客厅 Wi-Fi 由导台路由器/AP 合一承担（2026-12-16 裁定，吊顶预埋点 net_ap_corridor 已删），主卧套房隔 2~3 墙覆盖存疑；网线预埋近零成本（net_gateway 同口径）。φ25 独立管与强电分管；弱电点位不进强电回路；落原顶平顶区（同 light_master_dome 口径）。2026-12-14 业主裁定：全屋两个 Wi-Fi 发射点——客厅导台路由器/AP 合一（台面开放位）+ 本点（主卧平顶，2.80,6.00 @2.80）；阳台不补空管、客房不补 AP。2026-12-16 业主裁定网线预留口径：主卧一组——本点 count:2 即一束 2 根 Cat6（1 根接 AP + 1 根冗余/聚合预留），φ25 独立管容纳 2 根。"
 
 # 西南次卧（书房，2026-10-05 功能互换：原父母房）
 # sock_parent_bed_l 已删除（DEC-2026-10-17-R20：床头左位锚点随 2026-10-05 功能互换（床迁客房）消失；其供电职责并入书桌下设备位——sock_parent_bed_r 语义改『书桌下设备位』）
@@ -427,17 +430,6 @@
   count: 2
   note: "书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13；count 2=电脑+显示器）；2026-10-26 DEC-2026-10-26-R02 书桌东移：随书桌移至东墙 (7.20,7.60)（书桌中心 (6.90,7.80)，插座取中心北偏 0.20，沿用原相对偏移），回路终点不变（2026-12-14 业主裁定 ARCH-10 后归 ordinary_power_parent_child；ordinary_power_study 已删）"
 
-- id: net_parent
-  room: study
-  wall: w_st_east
-  wall_side: west
-  along: 2.136
-  face_offset: -0.06
-  type: network
-  height: 0.3
-  note: "西南次卧网口；状态依据：书房电脑位网口，随 sock_parent_desk 同位→inferred；弱电点位，位置随书桌为设计值未实测；2026-10-26 DEC-2026-10-26-R02：随 sock_parent_desk 同位移至东墙 (7.20,7.60)；与 sock_parent_desk 同位时强弱电竖升管重合；东移一模块位 0.086m，保持同墙同高但管中心错开"
-  status: inferred
-
 # 客房（原东南次卧，2026-10-05 功能互换：原书房）
 - id: sock_study_desk
   room: bedroom_se
@@ -449,17 +441,6 @@
   height: 0.3
   count: 3
   note: "客房备用插座（2026-08-25 原书房桌面位；2026-10-05 功能互换书桌迁出改客房备用，B5-A 后并入 ordinary_power_parent_child 与书房/儿童房共路（2026-12-14 业主裁定拆路后归 ordinary_power_guest，原与书房/儿童房共路）；count 3=充电器/落地设备，量房后按客房实际需求复核）；状态依据：客房备用插座归入 topology 回路 ordinary_power_guest→inferred（2026-10-05 B5-A 起曾属 ordinary_power_parent_child，2026-12-14 拆路改归本路）；位数待量房后按客房需求复核，位置为原书桌西墙设计值未实测"
-  status: inferred
-
-- id: net_study
-  room: bedroom_se
-  wall: w_be_west
-  wall_side: east
-  along: 3.166
-  face_offset: -0.06
-  type: network
-  height: 0.3
-  note: "客房网口（原随书桌定西墙，同插座；2026-10-05 功能互换后保留为客房网口，客人可上网）；状态依据：客房网口随 sock_study_desk 同位（2026-10-05 功能互换后保留为客房网口）→inferred；弱电点位，位置随原书桌西墙为设计值未实测；与 sock_study_desk 同位时强弱电竖升管重合；南移一模块位 0.086m，并避开 sock_study_curtain 既有走顶竖升管"
   status: inferred
 
 - id: sock_study_extra
@@ -536,18 +517,7 @@
   type: socket
   height: 0.3
   count: 3
-  note: "儿童房书桌位 3 位通用插座：2026-12-16 业主裁定插座统一通用高度 0.3（业主不定制桌子，桌面按配方 0.75），本点 h 1.1→0.3；书桌改西墙 w_mbath_east 东脸（bnw.desk AABB x[2.9005,3.3505] z[0.11,1.31]）后沿位 0.55 不变，解算 (2.8405,0.28)，3 位面板组 z∈[0.151,0.409]，落在书桌西侧墙面（桌面 0.75 以下）；选桌须无背板或桌背离墙 ≥5cm，否则面板被背板/贴墙挡住而不可插拔。与 net_child（along 0.75 / z=0.48）面板边距 0.028m、中心距 0.200m。3 位供学习机/平板/充电与 1 位备用（2026-12-14 裁定），台灯不占本组（书桌照明用台灯，CTRL-18 已删原射灯）。归 ordinary_power_parent_child（含新增 sock_child_east 共 7 点）；路线 strong-floor-rooms-child-desk 末段 z 0.28 不变、to_height 1.1→0.3 同步。西墙 w_mbath_east 为 250mm 剪力墙（structure: shear / inferred），开槽埋盒须电工确认。反转条件：若选桌必须带背板或不能离墙 5cm，则插座改抬高/移位或换桌；若电工确认剪力墙不可开槽，改明装或另定墙面。原 2026-12-03/12-11/12-15 北墙窗下地插/墙插与随帘南移沿革作废，保留于 git 历史。"
-  status: inferred
-
-- id: net_child
-  room: bedroom_nw
-  wall: w_mbath_east
-  wall_side: east
-  along: 0.75   # 2026-12-16 沿位不变（解算 z=0.48）；高度 1.1→0.3 统一通用高度
-  face_offset: -0.06
-  type: network
-  height: 0.3
-  note: "儿童房网口：2026-12-16 业主裁定插座统一通用高度 0.3（业主不定制桌子，桌面按配方 0.75），本点 h 1.1→0.3；书桌改西墙后沿位 0.75 不变，解算 (2.8405,0.48)，与 sock_child_desk（along 0.55 / z=0.28）并排、面板边距 0.028m、中心距 0.200m，同样落在书桌西侧墙面；选桌须无背板或桌背离墙 ≥5cm 保证可及。弱电不计入强电回路，位置为设计值未实测；路线 weak-floor-child 末段 z 0.48 不变、to_height 1.1→0.3 同步。西墙 w_mbath_east 为 250mm 剪力墙（inferred），开槽埋盒须电工确认。反转条件：若选桌遮挡面板，或弱电汇聚/入户方式改变走地/走顶经现场确认，重核定位与路线。原 2026-12-03 北墙与书桌同位及 2026-12-15 随桌南移沿革作废，保留于 git 历史。"
+  note: "儿童房书桌位 3 位通用插座：2026-12-16 业主裁定插座统一通用高度 0.3（业主不定制桌子，桌面按配方 0.75），本点 h 1.1→0.3；书桌改西墙 w_mbath_east 东脸（bnw.desk AABB x[2.9005,3.3505] z[0.11,1.31]）后沿位 0.55 不变，解算 (2.8405,0.28)，3 位面板组 z∈[0.151,0.409]，落在书桌西侧墙面（桌面 0.75 以下）；选桌须无背板或桌背离墙 ≥5cm，否则面板被背板/贴墙挡住而不可插拔。（原并排网口 net_child 2026-12-16 业主裁定删除，网线只留主卧一组+客厅东西墙各一束+导台。）3 位供学习机/平板/充电与 1 位备用（2026-12-14 裁定），台灯不占本组（书桌照明用台灯，CTRL-18 已删原射灯）。归 ordinary_power_parent_child（含新增 sock_child_east 共 7 点）；路线 strong-floor-rooms-child-desk 末段 z 0.28 不变、to_height 1.1→0.3 同步。西墙 w_mbath_east 为 250mm 剪力墙（structure: shear / inferred），开槽埋盒须电工确认。反转条件：若选桌必须带背板或不能离墙 5cm，则插座改抬高/移位或换桌；若电工确认剪力墙不可开槽，改明装或另定墙面。原 2026-12-03/12-11/12-15 北墙窗下地插/墙插与随帘南移沿革作废，保留于 git 历史。"
   status: inferred
 
 - id: switch_child
@@ -1345,20 +1315,7 @@
     surface_gap: 0.003
   type: network
   height: 0.5
-  note: "厨房导台东端柜内网络点位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点为岛台路由器网络口**；路由器留岛台东柜，光猫与交换机放回原有弱电箱（panel_weak_entry_left），由既有 weak-floor-gateway（弱电箱→本点）提供 LAN 上行。挂 ld.island_cabinet_e 东侧板内面（face=east，along 0.16 自柜体北缘），解算 (10.843, 1.7525)，h=0.50；距同柜 sock_gateway 0.095m。入户光缆在弱电箱终接进光猫，Cat6 主干自弱电箱交换机出、各房间网口支线沿既有 weak-floor-* 路线；柜内只需容纳路由器，不再要求容纳三件设备；柜内检修/散热仍待柜商深化，入户方式仍待运营商确认。φ25 独立管与强电分管。弱电点位不计入强电回路。撤销 PR #286 及 2026-12-14 早盘「光猫+交换机全进导台柜、入户光缆引至柜内光猫、Cat6 主干自柜内交换机回弱电箱」口径，沿革保留：DEC-2026-10-03-R1 新增于电视墙北段通顶高柜、与 sock_gateway 同柜异格，当时口径为「2 根 Cat6：WAN 上联 + LAN 回交换机」；2026-12-14 裁定后改挂导台柜。"
-
-# DEC-2026-10-03-R1 吊顶 AP 预留：客厅/走廊天花 PoE AP 网线点（网线预埋现在几乎零成本，后补极难）。
-- id: net_ap_corridor
-  # S1-B 状态申报（issue #98）：依据 DEC-2026-10-04-R2（移入边吊空腔）；2026-12-14 业主裁定位置冻结，状态改 inferred（设计声明、未实测）
-  status: inferred
-  room: living_dining
-  type: network
-  absolute: true
-  host_intent: "客厅边吊 PoE AP（2026-12-14 业主裁定位置冻结，落 ceiling_living 北缘边吊空腔）"
-  x: 8.60
-  z: 4.75
-  height: 2.50
-  note: "DEC-2026-10-04-R2 客厅/走廊吊顶 PoE AP 预留网线点：点位由原位 (8.60,5.80) 移入 ceiling_living 北缘边吊空腔 (8.60,4.75)（边吊 x[7.20,13.40]×z[4.30,5.55]）——原位 z=5.80 落在所有已声明吊顶之外（客厅中部为原顶 2.80m），原 note「网线藏吊顶空腔」不成立；2026-12-14 业主裁定：全屋两个 Wi-Fi AP——客厅（本点，边吊位 8.60,4.75 @2.50）与主卧（net_master_ap）；本点位置冻结，走廊吊顶备选位作废；阳台不补空管、客房不补 AP；polygon 校验落在 living_dining；与强电分管敷设。"
+  note: "厨房导台东端柜内网络点位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点为岛台路由器网络口**；路由器留岛台东柜，光猫与交换机放回原有弱电箱（panel_weak_entry_left），由既有 weak-floor-gateway（弱电箱→本点）提供 LAN 上行。挂 ld.island_cabinet_e 东侧板内面（face=east，along 0.16 自柜体北缘），解算 (10.843, 1.7525)，h=0.50；距同柜 sock_gateway 0.095m。入户光缆在弱电箱终接进光猫，Cat6 主干自弱电箱交换机出、各房间网口支线沿既有 weak-floor-* 路线；柜内只需容纳路由器，不再要求容纳三件设备；2026-12-16 业主裁定客厅 Wi-Fi 放导台、路由/AP 合一：路由器本体放导台台面东端开放位（台面约0.9m，不进封闭柜，避遮挡与散热），本点与 sock_gateway 仍在柜内供网/供电、线缆经台面后沿/穿线孔上台面（柜商深化穿线孔与理线，避水槽溅水区）；吊顶 AP 预埋点 net_ap_corridor 及 weak-ap 路线同日删除，不再新开孔。本点为主路由/AP 合一；东西墙 net_living/net_living_east 各一束 2 根 Cat6 为预留（日后可接 AP/电视/游戏机），主卧 net_master_ap 一组 2 根；其余卧室网口 net_parent/net_study/net_child 同日删除。已知取舍：台面高约0.9m、距沙发约5.8m、南玻璃约7.9m、客房隔墙，覆盖弱于吸顶位，业主接受以换取解耦与免开孔；主卧由 net_master_ap 独立覆盖。柜内检修/散热仍待柜商深化，入户方式仍待运营商确认。φ25 独立管与强电分管。弱电点位不计入强电回路。撤销 PR #286 及 2026-12-14 早盘「光猫+交换机全进导台柜、入户光缆引至柜内光猫、Cat6 主干自柜内交换机回弱电箱」口径，沿革保留：DEC-2026-10-03-R1 新增于电视墙北段通顶高柜、与 sock_gateway 同柜异格，当时口径为「2 根 Cat6：WAN 上联 + LAN 回交换机」；2026-12-14 裁定后改挂导台柜。"
 
 # === 新增点位（DEC-2026-08-02-013 设计审查：全屋布局深化 + 水电交底清单） ===
 
