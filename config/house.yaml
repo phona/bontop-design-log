@@ -725,7 +725,7 @@ furnishings:
     # 餐边柜（水吧柜）1.5635m：沿客卫东墙 w_gbath_east 东脸，南缘贴冰箱北缘 z=2.534、
     # 北缘贴墙端 z=4.0975，中间无缝；咖啡机与饮水机原位不动（仍在插座 sock_waterbar 旁）。
     - { type: waterbar_low_cabinet_800_preview, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1725, z: 1.1983 } }, rotation: 90, width: 1.5635, depth: 0.42 }
-    # 米家即热饮水机S1按业主尺寸312×106×280mm落台，面朝东；顶部y=1.13m。设备脚下台面y=0.85m。
+    # 米家即热饮水机S1按业主尺寸312×106×280mm落台，面朝东；顶部y=1.13m。设备脚下台面y=0.85m。2026-12-17 业主裁定：不装管线机/茶吧机、不预埋厨房 RO→水吧 PE 管，饮水走直饮机（S1 水箱人工加水）或桶装水。
     # 2026-10-17 V6（官方三视图修正，DEC-2026-10-17-R11）：出水腔在106mm窄面，312长轴转为东西向
     # （local +z=东=出水腔，local -z=西=水箱端）；中心西移 x7.50→7.47 使机身x[7.314,7.626]整体落在
     # 台面x[7.22,7.64]内，接水盘前缘与包络东缘平齐不悬挑。z=3.64与rotation=90保持不变。；#98 Tier 2 anchor 相对水吧柜（柜面物；家具 mount 仅支持 robot_bay/vanity 槽位，countertop 槽位无额外语义，沿用 anchor）
