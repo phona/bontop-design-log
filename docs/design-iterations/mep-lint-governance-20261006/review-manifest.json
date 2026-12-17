@@ -168,10 +168,10 @@
     },
     {
       "code": "route_furniture_collision",
-      "count": 2,
+      "count": 3,
       "category": "envelope_approximation",
       "disposition": "accept",
-      "basis": "2026-12-05 厨房排烟：duct-hood-to-flue 在 kitchen.hood_chimney_cover 内竖升 0.67m，furniture_crossings 显式声明；设计包络内穿行，非误报，现场按烟机/罩子 SKU 复核。",
+      "basis": "2026-12-05 厨房排烟：duct-hood-to-flue 在 kitchen.hood_chimney_cover 内竖升 0.67m，furniture_crossings 显式声明；设计包络内穿行，非误报，现场按烟机/罩子 SKU 复核。 2026-12-18 台式烤箱专线挪东墙，垫层末段柜下穿东北柜0.91m声明穿越，2→3。",
       "owner": "设计 + 厂家",
       "clearing_condition": "烟机与装饰罩 SKU 冻结后复核罩内净空；若实际包络不容纳烟管，改罩尺寸/加长罩并重解路线。",
       "superseded_note": "2026-12-05 新增"
@@ -196,11 +196,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 270,
+    "mep_total_warnings": 271,
     "mep_buckets": {
       "must_fix_before_briefing": 0,
       "survey_dependent": 110,
-      "envelope_approximation": 160
+      "envelope_approximation": 161
     },
     "electrical_total_warnings": 67,
     "electrical_by_disposition": {

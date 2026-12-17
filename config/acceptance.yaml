@@ -1222,14 +1222,14 @@ phases:
         # config/facts.yaml 的 c.acceptance_objects 契约断言它与工作包的 acceptance_refs 一致。
         objects:
           from_packages: [PKG-110]
-        item: "微蒸烤专用回路与 sock_kitchen_oven 柜侧固定插座直插可及性"
+        item: "台式烤箱专线回路与 sock_kitchen_oven 东墙墙插直插可及性（2026-12-18删嵌入微蒸烤）"
         when: [before_covering, at_delivery]
         method: |
-          1. 核对微蒸烤专用回路为独立 C20A+漏保 / 2.5mm² / ≈3.2kW 回路，配电箱标签与 config/electrical-topology.yaml 一致。
-          2. 核对 sock_kitchen_oven 为 kitchen.cabinet_run_east 西侧板北端固定插座模块（mount along=0.08、h=0.50），位于烤箱邻柜侧/端部，原装插头直插，禁止藏在机器背后。
-          3. 柜侧仅开 Φ50–60mm 穿线孔并加塑料护套；不得经过排插、延长线或转接端子。按微蒸烤嵌入口径做插拔演练：打开检修侧板后能捏住插头并完成插拔，不必移机。
+          1. 核对台式烤箱专线为独立 C20A+漏保 / 2.5mm² 回路（纯烤约2200W，4mm²不做），配电箱标签与 config/electrical-topology.yaml 一致。
+          2. 核对 sock_kitchen_oven 为东墙 w_ent_west 西脸 along=3.48、h=1.15 墙插，与东墙通用插座组并排，台式烤箱原装插头直插。
+          3. 不得经过排插、延长线或转接端子；实体墙架位避燃气表净距实测后定，架上烤箱插拔演练不必搬机。600柜已改碗柜三抽、无烤箱开孔。
           4. 设备到货安装后复核最终 SKU 的功率、插头方向与散热。
-        standard: "专用回路独立且标签正确；固定插座在邻柜侧/端部；原装插头直插；不经排插/延长线/转接；开检修口后可插拔；与橱柜冻结排版图一致"
+        standard: "专线独立且标签正确；东墙墙插与通用插座并排；原装插头直插；不经排插/延长线/转接；与橱柜冻结排版图一致"
         severity: major
         rooms: [kitchen]
         evidence:
