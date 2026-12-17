@@ -77,19 +77,22 @@ describe('gbath wall datum (2026-11-06 口径 A)', () => {
     }
   });
 
-  it('vanity is anchored to the east finish face: center (7.143, 3.655), envelope x[6.993,7.293] z[3.31,4.00]', () => {
-    // 2026-12-03：台盆移东墙西脸南段，along=2.2975，vanity_layout 0.69×0.30。
-    // 手算：中心 z = 1.3575(墙段北端) + 2.2975(along) = 3.655；
-    // 中心 x = 7.4005(墙线) − 0.1075(半墙厚 0.215) − 0.0(clearance) − 0.30/2 = 7.143，
-    // 宽 0.69 → z[3.31,4.00]，深 0.30 → x[6.993,7.293]。
+  it('vanity leaves a 30mm shadow gap off the east finish face: center (7.023, 3.64), envelope x[6.783,7.263] z[3.24,4.04]', () => {
+    // 2026-12-16 离墙整改：vanity_layout 0.80×0.48 + 柜背影缝 clearance 0.03。
+    // 手算：中心 z = 1.3575(墙段北端) + 2.2825(along) = 3.64；
+    // 中心 x = 7.4005(墙线) − 0.1075(半墙厚 0.215) − 0.03(影缝) − 0.48/2 = 7.023，
+    // 宽 0.80 → z[3.24,4.04]，深 0.48 → x[6.783,7.263]，柜背离完成面 7.293 恰 0.03。
     const vanity = guestBathItem('gbath.vanity');
     assert.equal(vanity.x, undefined, 'vanity must not declare absolute x (issue #98 PR-3)');
     assert.equal(vanity.z, undefined, 'vanity must not declare absolute z (issue #98 PR-3)');
     assert.equal(vanity.wall, 'w_gbath_east');
     assert.equal(vanity.wall_side, 'west');
     closeTo(vanity.along as number, 2.2825); // 2026-12-07 加宽到 0.80：中心 z3.64
+    closeTo(vanity.wall_clearance as number, 0.03);
     const placement = resolve(vanity);
-    assert.ok(Number.isFinite(placement.x) && Number.isFinite(placement.z), 'vanity placement must resolve to finite coordinates');
+    closeTo(placement.x, 7.023);
+    closeTo(placement.z, 3.64);
+    closeTo(7.293 - (placement.x + 0.24), 0.03); // 柜背影缝
   });
 
   it('mirror_cabinet_gbath back face lands on the east finish face 7.293', () => {

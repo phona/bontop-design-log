@@ -484,9 +484,11 @@ describe('bathroom fixtures', () => {
       robot_bay_width: 0.5, robot_bay_clear_width: 0.46, panel_thickness: 0.02,
       drawer_width: 0.19,
     });
-    expect(vanity.children.length).toBe(13);
+    // 2026-12-16 离墙整改：13 件 + 影缝盖板/挡水翻边/壁挂龙头三件 = 18 件。
+    expect(vanity.children.length).toBe(18);
     expect(vanity.children.some((child) => child.userData.part === 'mirror')).toBe(false);
-    expect(vanity.children.some((child) => String(child.userData.part).startsWith('vanity-faucet'))).toBe(false);
+    expect(vanity.children.some((child) => child.userData.part === 'faucet-spout-arm')).toBe(true);
+    expect(vanity.children.some((child) => child.userData.part === 'countertop-rear-gap-flashing')).toBe(true);
 
     const cabinet = buildFixture('mirror_cabinet_gbath')!;
     const door = cabinet.children.find((child) => child.userData.part === 'mirror-door');

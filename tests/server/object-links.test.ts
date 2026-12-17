@@ -770,7 +770,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改被验柜体的 vanity_layout：挂该验收的 PKG-050 必须 stale', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const text = readFileSync(housePath, 'utf8');
-    const anchor = 'vanity_layout: { width: 0.80, depth: 0.30,'; // 2026-12-07 客卫浴室柜加宽 0.69→0.80
+    const anchor = 'vanity_layout: { width: 0.80, depth: 0.48,'; // 2026-12-16 离墙整改进深 0.30→0.48
     assert.equal(text.split(anchor).length - 1, 1, 'gbath.vanity vanity_layout 锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(housePath, text.replace(anchor, 'vanity_layout: { width: 0.69, depth: 0.31,'));

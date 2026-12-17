@@ -120,6 +120,10 @@ describe('fixture geometry golden bounds', () => {
   //      golden max y/size y 0.705→0.500，min 与 x/z 尺寸不变（柜顶露出、不托台面）。
   // 教训：首落盘（616699ca）改了配方却没重钉本 golden，当时的工作流门禁清单漏了 test:app，红被埋住；
   // 任何改 shared/render/FixtureFactory.ts 的提交都必须跑 test:app。
+  // 2026-12-16 两卫洗手台离墙整改：mb_washbasin_cabinet 进深 0.50→0.52 + 柜背影缝盖板/龙头饰盖
+  // 贴墙，golden 重钉 min[-0.75,0,-0.29]、max[0.75,1.08,0.26]、size[1.5,1.08,0.55]（总投影 0.55，
+  // 最高点龙头饰盖顶 1.08）；buildVanity（depth 0.5 夹具）同理重钉 min[-0.345,0,-0.28]、
+  // max[0.345,1.03,0.27]、size[0.69,1.03,0.55]（min z = 柜背 -0.25 − 影缝 0.03，最高点龙头饰盖顶 1.03）。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
     expectSameBounds(actualBounds(buildFixture(type)), expected);
   });
