@@ -270,7 +270,7 @@
   anchor: { source: furniture, id: kitchen.ro_purifier, offset: { x: 0, z: 0 } }
   host_intent: "kitchen.ro_purifier 净水支路水柱"
   height: 0.3
-  note: "2026-12-03 冻结：净水器给水点改锚 kitchen.ro_purifier，随机身家具锚定位，不再维护 absolute/x/z 第二来源。厨房净水器给水（DEC-2026-08-02-013 北墙落地柜台下）；DEC-2026-10-06-R1 RO 浓水排放：净水器浓水不得直插密封下水，须接水槽排水三通或专用排污点（接管高度/水气分离/防虹吸做法），接管方式随后定（pending-site-data #52）。DEC-2026-10-08-W01：给水侧已画 MEP 路线 `water-purifier-branch`（自 faucet_kitchen_sink (7.80,-0.885) 冷水角阀三通先下引至 h0.30，再东行 2.3905m 至 x=10.1905，最后北行 0.02m 至 faucet_kitchen_purifier (10.1905,-0.865)，status inferred / construction_status pending / not_for_construction，route_kind physical 不计 candidate）；旧“同平面纯竖向 0.50m”口径作废；上游给水入户点 pending #8 已于 W01 落推断点位 water_entry。**仍待定**：RO 净水器 SKU（是否带泵/压力桶决定管径与走向）与量房，故本点管径走向未冻结（pending #44）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 冻结：净水器给水点改锚 kitchen.ro_purifier，随机身家具锚定位，不再维护 absolute/x/z 第二来源。厨房净水器给水（DEC-2026-08-02-013 北墙落地柜台下）；DEC-2026-10-06-R1 RO 浓水排放：净水器浓水不得直插密封下水，须接水槽排水三通或专用排污点（接管高度/水气分离/防虹吸做法），接管方式随后定（pending-site-data #52）。2026-12-18 RO移台盆下：water-purifier-branch 自水槽冷水角阀三通下引h0.30西行0.20m至 faucet_kitchen_purifier (7.60,-0.765)，柜内短支路；旧东行2.3905m至东北柜口径作废。DEC-2026-10-08-W01旧述：（自 faucet_kitchen_sink (7.80,-0.885) 冷水角阀三通先下引至 h0.30，再东行 2.3905m 至 x=10.1905，最后北行 0.02m 至 faucet_kitchen_purifier (10.1905,-0.865)，status inferred / construction_status pending / not_for_construction，route_kind physical 不计 candidate）；旧“同平面纯竖向 0.50m”口径作废；上游给水入户点 pending #8 已于 W01 落推断点位 water_entry。**仍待定**：RO 净水器 SKU（是否带泵/压力桶决定管径与走向）与量房，故本点管径走向未冻结（pending #44）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
@@ -571,12 +571,12 @@
 - id: pump_booster_reserve
   room: kitchen
   type: pump_reserve
-  host_intent: "全屋增压泵预留位（reserve-only，不装泵；厨房东北地柜内）"
+  host_intent: "全屋增压泵预留位（reserve-only，不装泵；厨房水槽柜内东段）"
   anchor:
     source: furniture
-    id: kitchen.cabinet_run_north_east
+    id: kitchen.cabinet_run_north_west
     offset:
-      x: 0.1795
+      x: -0.0405
       z: 0
   height: 0.18
   status: pending
@@ -589,7 +589,7 @@
     trigger: "实测入户动压低于 0.15MPa，或双卫同时开水流明显变小"
     reverses_if: "触发条件成立时加装增压泵，预留转实装（泵型/功率随 SKU 定，管路与回路随之落）；入户动压实测 ≥0.15MPa 且双卫同开无明显变小，预留维持 reserve-only、不激活"
     rationale: "2026-11-27 业主裁定：全屋增压泵不装、只预留。依据：设计已有减压阀 0.25MPa（预期水压偏高而非偏低）、热水器自带增压、纯手持花洒；入户水压未实测（pending #8），预留是保险。"
-  note: "全屋增压泵预留位（2026-11-27 业主裁定不装、只预留，reserve-only）：只画 0.30×0.20×0.25m 中性线框预留包络，不画泵体、不计入算量（无路由、无量）、不进 topology 或验收必装项。**本轮不画 MEP route**（reserve-only 预留位，无管路；激活时随泵落管路与回路）。2026-12-03 冻结：原 type: water_supply + absolute (8.30,0.30) 退役，改 type: pump_reserve，锚定 kitchen.cabinet_run_north_east（2026-12-16 缩短后柜中心 10.4205,−0.865）+ offset x 0.1795（旧 0.4795 随宿主中心 10.1205 同步改，世界位不变），最终解算 (10.60,−0.865)；不再声明 x/z、water_temp、water_dn 或 diameter，位置随柜体走、不再随 water_entry 走。厨房东北地柜只预留、不安装，激活时该柜段须适配（抽屉拆除/开放格），属安装时柜体深化。电源见 sock_booster_pump_reserve（泵位西 0.15m、柜内 h=0.3、电源走地面）。定稿 CAD 与水电交底包必须带上这一项（位置 + 插座），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-18 业主裁定净水机移台盆下、东北柜腾碗筷：增压泵预留包络随移水槽柜东段（锚 cabinet_run_north_west offset.x -0.0405，世界 (8.02,-0.765)，0.30×0.20包络 x[7.87,8.17] 东于排水中心、西于机器人舱隔板x8.195）；reserve-only 不变，激活时全屋增压须接主入户管、柜内适配与管路随触发深化。电源插座已于2026-12-04删除、激活时补。 全屋增压泵预留位（2026-11-27 业主裁定不装、只预留，reserve-only）：只画 0.30×0.20×0.25m 中性线框预留包络，不画泵体、不计入算量（无路由、无量）、不进 topology 或验收必装项。**本轮不画 MEP route**（reserve-only 预留位，无管路；激活时随泵落管路与回路）。2026-12-03 冻结：原 type: water_supply + absolute (8.30,0.30) 退役，改 type: pump_reserve，锚定 kitchen.cabinet_run_north_east（2026-12-16 缩短后柜中心 10.4205,−0.865）+ offset x 0.1795（旧 0.4795 随宿主中心 10.1205 同步改，世界位不变），最终解算 (10.60,−0.865)；不再声明 x/z、water_temp、water_dn 或 diameter，位置随柜体走、不再随 water_entry 走。厨房东北地柜只预留、不安装，激活时该柜段须适配（抽屉拆除/开放格），属安装时柜体深化。电源见 sock_booster_pump_reserve（泵位西 0.15m、柜内 h=0.3、电源走地面）。定稿 CAD 与水电交底包必须带上这一项（位置 + 插座），不要漏。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
 - id: drain_riser_balcony
   room: balcony
