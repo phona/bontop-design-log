@@ -71,7 +71,7 @@ import { type MepCoordination, type MepEndpointSources, mepRouteSupportPoints, r
 import { centerlineSamples } from '../arc-polyline.js';
 
 import { COORDINATION_SCHEMATIC_FURNITURE_TYPES, furnitureFootprint, furnitureHostIndex, resolveFurniturePlacement, type RoomAnchor, type WallLike } from '../furniture-placement.js';
-import { doorLeaf, doorLeafSize, finishedDoorOpenings, openingEnds, openingSourceSegment } from '../door-swing.js';
+import { doorLeaf, doorLeafSize, finishedDoorOpenings, foldingDoorLeafWidths, openingEnds, openingSourceSegment } from '../door-swing.js';
 import { layoutDoorAnnotations, type DoorAnnotationSpec } from '../door-annotations.js';
 import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js';
 import { multiPanelSlidingDoorGeometry, type MultiPanelSlidingDoorWall } from '../render/MultiPanelSlidingDoorGeometry.js';
@@ -799,6 +799,14 @@ function emitFinishedDoorsAndInfill(
       const [hx, hy] = toDxf(leaf.hinge.x, leaf.hinge.z);
       const [tx, ty] = toDxf(leaf.hinge.x + leaf.dir.x * leaf.width, leaf.hinge.z + leaf.dir.z * leaf.width);
       writer.addLine(DXF_LAYERS.DOOR[0], hx, hy, tx, ty);
+      const foldingDxf = foldingDoorLeafWidths(opening);
+      if (foldingDxf) {
+        // 三七折叠分扇线：小扇末端短横线标折叠铰（分扇宽与 3D/平面同源）。
+        const jx = hx + leaf.closedDir.x * foldingDxf.small * 1000;
+        const jy = hy - leaf.closedDir.z * foldingDxf.small * 1000;
+        const px = -leaf.closedDir.z * 60; const py = -leaf.closedDir.x * 60;
+        writer.addLine(DXF_LAYERS.DOOR[0], jx - px, jy - py, jx + px, jy + py);
+      }
       const latch: [number, number] = [hx + leaf.closedDir.x * leaf.width * 1000, hy - leaf.closedDir.z * leaf.width * 1000];
       const leafAngle = Math.atan2(ty - hy, tx - hx);
       const latchAngle = Math.atan2(latch[1] - hy, latch[0] - hx);

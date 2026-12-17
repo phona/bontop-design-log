@@ -4,7 +4,9 @@ import { load as parseYaml } from 'js-yaml';
 import test from 'node:test';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import {
+  assertDoorLeafSize,
   finishedDoorCut,
+  foldingDoorLeafWidths,
   finishedDoorOpenings,
   finishedStateWall,
   openingAlongWall,
@@ -158,4 +160,26 @@ test('finishedStateWall 保留墙与洞口类型，整墙入口按完成状态�
   const paintWall: PaintWallInput = { id: 'w_paint_probe', x1: 0, z1: 0, x2: 3, z2: 0, openings: [opening] };
   const paintState: PaintWallInput = finishedStateWall(paintWall);
   assert.equal(paintState.openings[0].id, opening.id);
+});
+
+test('主卫三七折叠门：真实配置分扇 237/553、解析透传，非法比例 fail-closed', () => {
+  const wall = realLayout.walls.find((candidate) => candidate.openings?.some((opening) => opening.id === 'd_mbath'));
+  assert.ok(wall, 'd_mbath 应有宿主墙');
+  const opening = wall.openings!.find((candidate) => candidate.id === 'd_mbath')!;
+  assert.equal(opening.door_style, 'folding_37');
+  assert.equal(opening.door_fold_small_ratio, 0.3);
+  const widths = foldingDoorLeafWidths(opening);
+  assert.ok(widths);
+  near(widths.small, 0.237, '小扇宽');
+  near(widths.big, 0.553, '大扇宽');
+  near(widths.total, 0.79, '成品总宽（毛坯占位）');
+  assert.equal(foldingDoorLeafWidths({ width: 0.8 }), null, '普通平开不分扇');
+  assert.throws(
+    () => assertDoorLeafSize({ id: 'd_probe', type: 'door', width: 0.79, height: 2.45, door_style: 'folding_37', door_fold_small_ratio: 0.6 }),
+    /door_fold_small_ratio/,
+  );
+  assert.throws(
+    () => assertDoorLeafSize({ id: 'd_probe', type: 'door', width: 0.79, height: 2.45, door_fold_small_ratio: 0.3 }),
+    /only applies/,
+  );
 });

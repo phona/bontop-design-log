@@ -1061,17 +1061,18 @@ test('shared SceneBuilder renders a thin ceiling zone at its declared bottom (bo
   for (const skirt of skirts) assert.ok(Math.abs(skirt.position.y - 2.099) < 1e-9, `skirt y=${skirt.position.y}`);
 });
 
-test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-12-04 pocket door retired)', () => {
+test('shared SceneBuilder renders d_mbath as a 37 folding door, closed twin leaves (2026-12-17)', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');
   assert.ok(wall);
   const opening = wall.openings?.find((candidate) => candidate.id === 'd_mbath');
   assert.ok(opening);
-  assert.equal(opening.type, 'door', 'd_mbath 由口袋门改普通平开门');
+  assert.equal(opening.type, 'door');
+  assert.equal((opening as { door_style?: string }).door_style, 'folding_37', 'd_mbath 定型三七折叠门');
+  assert.equal((opening as { door_fold_small_ratio?: number }).door_fold_small_ratio, 0.3);
   assert.equal(opening.swing, 'inward');
   assert.equal(opening.hinge, 'end');
   assert.equal(opening.room, 'master_bath');
-  // 门扇由 wall 的 opening 直接渲染，不再由 single_pocket_door_run 元素承担。
   assert.equal(parseOverlayFiles().elements.find((candidate) => candidate.id === 'mbath_single_pocket_door'), undefined);
   const element = {
     type: 'wall' as const,
@@ -1086,18 +1087,25 @@ test('shared SceneBuilder renders d_mbath as an inward-swing hinged door (2026-1
     openings: wall.openings,
   };
   const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
-  const leaf = result.exportRoot.getObjectByName('d_mbath') as THREE.Mesh;
-  assert.ok(leaf, '平开门应渲染名为 d_mbath 的门扇');
   assert.equal(result.index.singlePocketDoorGroups.size, 0, '口袋门元素退场后无口袋门分组');
   result.exportRoot.updateMatrixWorld(true);
-  // 只钉原门扇本体；新增压线/执手是 panel 子 mesh，另由 door-detail-geometry 覆盖。
-  (leaf.geometry as THREE.BoxGeometry).computeBoundingBox();
-  const leafBox = (leaf.geometry as THREE.BoxGeometry).boundingBox!.clone().applyMatrix4(leaf.matrixWorld);
-  // 洞口解算：墙 v_mb_sw(x0.1804,z2.6025)→v_mbath_se(x2.7755,z2.6025)，offset 1.375 → 洞心 x=1.5554；
-  // 合页在东（hinge:end）→ 铰点 x≈1.95，门扇长 0.79m 向主卫内（北，z 减小侧）展开。
-  assert.ok(Math.abs(leafBox.max.x - 1.9704) < 1e-3, `铰点应在东端 x≈1.9704，实际 ${leafBox.max.x}`);
-  assert.ok(leafBox.min.z <= 2.6025 - 0.7, `门扇应向主卫内展开、尖端 z≈1.8125，实际 min.z=${leafBox.min.z}`);
-  assert.ok(leafBox.max.z <= 2.6025 + 1e-6, `铰点应落在墙线 z=2.6025，实际 max.z=${leafBox.max.z}`);
+  // 闭合态双扇：小扇在合页（东）侧约 237mm、大扇约 553mm，合计占满 790 占位宽，贴墙线 z=2.6025。
+  const boxes = (['small', 'big'] as const).map((part) => {
+    const leaf = result.exportRoot.getObjectByName(`d_mbath:folding:${part}`) as THREE.Mesh;
+    assert.ok(leaf, `三七折叠门应渲染 ${part} 扇`);
+    assert.ok(result.exportRoot.getObjectByName(`d_mbath:folding:${part}:glass`), `${part} 扇应有油砂玻璃`);
+    return new THREE.Box3().setFromObject(leaf);
+  });
+  assert.ok(result.exportRoot.getObjectByName('d_mbath:folding:handle:in'), '磁吸锁把手（内侧）');
+  const [smallBox, bigBox] = boxes as [THREE.Box3, THREE.Box3];
+  assert.ok(Math.abs((smallBox.max.x - smallBox.min.x) - 0.237) < 1e-3, `小扇宽应约 0.237，实际 ${smallBox.max.x - smallBox.min.x}`);
+  assert.ok(Math.abs((bigBox.max.x - bigBox.min.x) - 0.553) < 1e-3, `大扇宽应约 0.553，实际 ${bigBox.max.x - bigBox.min.x}`);
+  assert.ok(smallBox.min.x >= bigBox.max.x - 1e-3, '小扇应在东（合页侧）、大扇在西');
+  assert.ok(Math.abs(smallBox.max.x - 1.9504) < 1e-3, `东端应贴成品切口东沿 x≈1.9504（洞口东沿 1.9704 内收框厚），实际 ${smallBox.max.x}`);
+  for (const box of boxes) {
+    assert.ok(Math.abs((box.min.z + box.max.z) / 2 - 2.6025) < 0.02, `闭合双扇应贴墙线 z=2.6025，实际中心 ${(box.min.z + box.max.z) / 2}`);
+    assert.ok(Math.abs(box.max.y - 2.1) < 1e-3, `门扇高应 2.1，实际 ${box.max.y}`);
+  }
 });
 
 test('shared SceneBuilder 用完成态切口补实成品门周围，不再描毛坯洞口', () => {

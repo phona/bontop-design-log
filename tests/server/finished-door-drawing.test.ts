@@ -240,7 +240,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门�
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
-  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 56, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12');
+  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 57, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12 + 主卫三七折叠分扇线 1（2026-12-17）');
   assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五樘带门扇宽的门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫（只声明门扇高、无门扇宽，侧边回填为零）4 条门头矩形线 + 2 条文字');
 
   // 2026-12-14 主卫门扇高 2.1（只声明高、门宽待门厂）：仍按完成状态出图，标注写明 790×2100 与 300mm 门头；
@@ -384,7 +384,7 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   assert.deepEqual(result.errors, []);
   assert.ok(result.warnings.some((warning) => warning.includes('w_kit_balc_door') && warning.includes('d_kit_balc')));
   assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 23, '五樘带门扇宽的门各 2 矩形 + 1 合并文字 + 1 引线；主卫 1 门头矩形 + 1 合并文字 + 1 引线');
-  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 34, '旧 16 + 六扇门框外沿 12（2026-12-14 主卫进入完成态门分支）+ 六扇成品门文字 6');
+  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 35, '旧 16 + 六扇门框外沿 12（2026-12-14 主卫进入完成态门分支）+ 六扇成品门文字 6 + 主卫三七折叠分扇线 1（2026-12-17）');
 
   // 2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，points x 7.4805→8.11675、z 1.6）按声明端点进入切点：
   //   x 链端点 8117 留下，原 2272（7151→9423）拆为 966（7151→8117）+ 1306（8117→9423）；西端 7481 距 7151 仅 330 < DIM_MIN_SEGMENT 400 被并入，总和不变；
