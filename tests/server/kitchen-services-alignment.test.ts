@@ -104,7 +104,7 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   const resolved = resolveFurniturePlacement(purifier, wallSegments, furnitureHostIndex(Object.values(house.furnishings).flat()));
   assert.ok(resolved.placement);
   assert.ok(Math.abs(resolved.placement.x - 10.1905) < 1e-9);
-  assert.ok(Math.abs(resolved.placement.z + 0.865) < 1e-9);
+  assert.ok(Math.abs(resolved.placement.z + 0.765) < 1e-9); // 2026-12-16 幕墙橱柜柜排后退，RO 随机身锚南移 0.10m
 
   const faucet = load<Array<Record<string, unknown>>>('config/plumbing.yaml').find((candidate) => candidate.id === 'faucet_kitchen_purifier');
   assert.ok(faucet);
@@ -116,11 +116,13 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   const socket = load<Array<Record<string, unknown>>>('config/electrical.yaml').find((candidate) => candidate.id === 'sock_kitchen_purifier');
   assert.ok(socket);
   assert.equal(socket.type, 'socket');
-  assert.deepEqual(socket.mount, undefined, '2026-12-14 业主裁定 PUB-08：插座从东北柜西侧板挂载挪到机身所在段');
-  assert.equal(socket.wall, 'w_kit_north');
-  assert.equal(socket.wall_side, 'south');
-  assert.equal(socket.along, 2.79);
-  assert.equal(socket.face_offset, -0.06);
+  // 2026-12-16 幕墙橱柜方案：插座由北墙墙锚改挂东北柜北侧固定立板明装防溅盒
+  // （双阶段预留线头+阻燃波纹软管，不挂幕墙/北墙、不装前拆活动背板）。
+  assert.deepEqual(socket.mount, {
+    furniture_id: 'kitchen.cabinet_run_north_east', face: 'north', along: 0.31,
+    face_offset: -0.03, surface_gap: 0.003,
+  });
+  assert.equal(socket.wall, undefined);
   assert.equal(socket.height, 0.55);
   assert.equal(socket.anchor, undefined);
 });
@@ -193,14 +195,14 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
-    ['sock_kitchen_oven', 'socket', 9.9005, -0.885, 0.50, 1], // 2026-12-16 业主裁定 A 方案：挂东北柜西侧板（烤箱柜东侧），解算约 (9.90,-0.885)
+    ['sock_kitchen_oven', 'socket', 9.9005, -0.785, 0.50, 1], // 2026-12-16 A 方案挂东北柜西侧板；同日幕墙橱柜柜排后退南移 0.10m，解算 (9.9005,-0.785)
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
-    ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.885, 0.50, 1],
+    ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.785, 0.50, 1], // 2026-12-16 幕墙橱柜柜排后退南移 0.10m
     ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
-    ['sock_kitchen_purifier', 'socket', 10.1905, -1.1850, 0.55, 1], // 2026-12-14 业主裁定 PUB-08：挪到机身所在段墙锚候选（w_kit_north south along 2.79）
+    ['sock_kitchen_purifier', 'socket', 10.1905, -1.035, 0.55, 1], // 2026-12-16 幕墙橱柜：由北墙墙插改挂东北柜北侧固定立板明装防溅盒（face north、along 0.31）
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);

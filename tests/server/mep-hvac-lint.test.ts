@@ -491,7 +491,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
-  route_overlap_declared_trunk: 18, // 2026-12-16 入户水改烟道井北侧、入户阀线与进水/热水干管北墙共段声明 +3，15→18； // 2026-12-16 主卫台盆冷热水显形共段声明 +4，11→15；2026-12-09 作废 DN32 主管删除后实算 14→11
+  route_overlap_declared_trunk: 19, // 2026-12-17 合并 #313 幕墙橱柜柜排南移，厨房排水共段交叠 +1，18→19；2026-12-16 入户水改烟道井北侧、入户阀线与进水/热水干管北墙共段声明 +3，15→18； // 2026-12-16 主卫台盆冷热水显形共段声明 +4，11→15；2026-12-09 作废 DN32 主管删除后实算 14→11
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
@@ -726,7 +726,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // envelope 桶 161→157，总 warning 250→246。
   // 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线：weak-ap 两处 route_overlap warning 随路线删除，
   // envelope 桶 157→155，总 warning 246→244。
-  assert.equal(result.counts.warnings, 279, 'verify:mep warnings 应为 271（2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  assert.equal(result.counts.warnings, 280, 'verify:mep warnings 应为 271（2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，

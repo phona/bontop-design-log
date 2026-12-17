@@ -55,13 +55,13 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   const host = indexes.mountHosts.get('kitchen.cabinet_run_north_east');
   assert.ok(host);
   assert.ok(Math.abs(host.x! - 10.4205) < 1e-9);
-  assert.ok(Math.abs(host.z! + 0.865) < 1e-9);
+  assert.ok(Math.abs(host.z! + 0.765) < 1e-9);
 
   const { placement, diagnostic } = resolvePointPlacementInWalls(pump, indexes.pointWalls, indexes.mountHosts, siblings);
   assert.equal(diagnostic, undefined);
   assert.ok(placement);
   assert.ok(Math.abs(placement.x - 10.60) < 1e-9, `${pump.id} x`);
-  assert.ok(Math.abs(placement.z + 0.865) < 1e-9, `${pump.id} z`);
+  assert.ok(Math.abs(placement.z + 0.765) < 1e-9, `${pump.id} z`);
 
   const built = buildInfrastructure({
     electrical: [],
@@ -71,7 +71,7 @@ test('增压泵预留使用 pump_reserve + 柜体锚点，并解算到指定最�
   });
   assert.deepEqual(built.placementDiagnostics, []);
   assert.ok(Math.abs(built.plumbing[0].position.x - 10.60) < 1e-9);
-  assert.ok(Math.abs(built.plumbing[0].position.z + 0.865) < 1e-9);
+  assert.ok(Math.abs(built.plumbing[0].position.z + 0.765) < 1e-9);
   assert.deepEqual(built.electrical, []);
 });
 

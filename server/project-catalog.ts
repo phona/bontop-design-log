@@ -481,6 +481,7 @@ export class ProjectCatalog {
           ...(i.depth !== undefined ? { depth: i.depth } : {}),
           ...(i.cabinetHeight !== undefined ? { cabinetHeight: i.cabinetHeight } : {}),
           ...(i.countertopThickness !== undefined ? { countertopThickness: i.countertopThickness } : {}),
+          ...(i.curtain_cavity_m !== undefined ? { curtain_cavity_m: i.curtain_cavity_m } : {}),
           ...(i.cutouts !== undefined ? { cutouts: i.cutouts } : {}),
         }];
       });

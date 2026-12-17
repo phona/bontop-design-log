@@ -168,7 +168,7 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
   it('机器人泊位落厨房北墙地柜缺口内，不再挂台盆柜', () => {
     // 2026-11-27 干湿分离放弃：柜深 0.50→0.30m 后基站（433mm 深）放不进原机器人仓。
     // 2026-11-28 精度核对 A4：原锚墙 w_vrv_east 北段（z<0.675）无 DWG 线，改锚厨房北墙
-    // w_kit_north。2026-12-03 冻结：沿位 1.0195、clearance 0.127，中心 (8.42,−0.7815)，
+    // w_kit_north。2026-12-03 冻结：沿位 1.0195、clearance 0.227（2026-12-16 幕墙橱柜柜排后退南移 0.10m），中心 (8.42,−0.6815)，
     // 面朝南、自南向北进站的关系不变。
     const guestItems = guestBathItems();
     assert.equal(guestItems.find((item) => item.id === 'gbath.robot_dock'), undefined, 'robot_dock must not be in guest_bath any more');
@@ -179,13 +179,13 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     assert.equal(dock.wall_side, 'south');
     closeTo(dock.along as number, 1.0195);
     assert.equal(dock.rotation, 0);
-    assert.equal(dock.wall_clearance, 0.127);
+    assert.equal(dock.wall_clearance, 0.227);
     // 摆位手算：x = 墙段西端 7.4005 + 沿位 1.0195 = 8.42；
-    // z = 墙南完成面（中线 −1.315 + 半墙厚 0.19）−1.125 + wall_clearance 0.127 + 基站深 0.433/2 = −0.7815。
+    // z = 墙南完成面（中线 −1.315 + 半墙厚 0.19）−1.125 + wall_clearance 0.227 + 基站深 0.433/2 = −0.6815。
     const hosts = furnitureHostIndex([...guestItems, ...kitchenItems()]);
     const placement = mustResolve(dock, hosts, segments({ w_kit_north: KITCHEN_NORTH_WALL }));
     closeTo(placement.x, 8.42);
-    closeTo(placement.z, -0.7815);
+    closeTo(placement.z, -0.6815);
   });
 
   it('resolveVanityLayout 派生抽屉区宽并拒绝非正数', () => {
@@ -299,7 +299,7 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     // 家具中心文字坐标（DXF y = −z×1000，fmt 4 位小数）：柜体 (7023.0000, −3640.0000)。
     // 组码序列：10=x、20=y（DXF y = −z×1000），fmt 4 位小数。
     assert.ok(healthy.dxf.includes('10\n7023.0000\n20\n-3640.0000'), '柜体中心文字坐标');
-    // 机器人泊位已移出客卫，不在客卫 DXF 里（2026-12-03 冻结后宿主是 w_kit_north，中心 (8.42,−0.7815)）。
+    // 机器人泊位已移出客卫，不在客卫 DXF 里（2026-12-03 冻结后宿主是 w_kit_north，中心 (8.42,−0.6815)）。
     assert.ok(!healthy.dxf.includes('10\n7680.5000\n20\n685.0000'), '基站中心不得出现在客卫 DXF');
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];

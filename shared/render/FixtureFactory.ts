@@ -72,6 +72,8 @@ export interface KitchenCabinetRunSpec {
   wallSide?: WallSide;
   /** 家具旋转（度，绕 y）；缺省 0。 */
   rotation?: number;
+  /** 幕墙橱柜柜后空腔深（m）：声明后出台面后伸、前拆纯白防潮背板、明装防溅盒与后挡水条色块。 */
+  curtainCavityM?: number;
 }
 
 export interface CabinetBaseSpec {
@@ -2531,10 +2533,10 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'kitchen_cabinet_run' && item.length !== undefined && item.depth !== undefined) {
-    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts, wallSide: item.wall_side, rotation: item.rotation });
+    return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts, wallSide: item.wall_side, rotation: item.rotation, curtainCavityM: item.curtain_cavity_m });
   }
   if (item.type === 'kitchen_countertop_bridge' && item.length !== undefined && item.depth !== undefined && item.countertopThickness !== undefined) {
-    return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness });
+    return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness, curtainCavityM: item.curtain_cavity_m });
   }
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
@@ -2894,12 +2896,24 @@ export function buildVanity(layout: VanityLayout): THREE.Group {
 }
 
 /** Builds an explicit countertop-only bridge; it never creates cabinet geometry. */
-export function buildKitchenCountertopBridge(spec: { length: number; depth: number; countertopThickness: number }): THREE.Group {
+export function buildKitchenCountertopBridge(spec: { length: number; depth: number; countertopThickness: number; curtainCavityM?: number }): THREE.Group {
   const group = new THREE.Group();
-  addBox(group, 'kitchen_countertop_bridge', 0, [spec.length, spec.countertopThickness, spec.depth], [0, 0.86 + spec.countertopThickness / 2, 0], '#e8e6e0', {
+  // 幕墙橱柜（2026-12-16）：桥位台面后伸跨过柜后空腔，后沿距墙面约 4mm 伸缩缝
+  // （中性防霉耐候胶接铝框/墙面、不顶玻璃）；本地 -z 为北墙侧（rotation 0）。
+  const cavity = spec.curtainCavityM ?? 0;
+  if (cavity !== 0 && (!Number.isFinite(cavity) || cavity < 0.05 || cavity > 0.08)) {
+    throw new RangeError(`curtain_cavity_m 须在 0.05–0.08m（收到 ${String(spec.curtainCavityM)}）`);
+  }
+  const extension = cavity > 0 ? cavity - 0.004 : 0;
+  addBox(group, 'kitchen_countertop_bridge', 0, [spec.length, spec.countertopThickness, spec.depth + extension], [0, 0.86 + spec.countertopThickness / 2, -extension / 2], '#e8e6e0', {
     part: 'countertop-bridge',
     materialRole: 'countertop',
   }, 'countertop');
+  if (cavity > 0) {
+    addBox(group, 'kitchen_countertop_bridge', 1, [spec.length, 0.025, 0.015],
+      [0, 0.86 + spec.countertopThickness + 0.0125, -(spec.depth / 2 + extension) + 0.01], '#d8d5cc',
+      { part: 'curtain-rear-water-stop', materialRole: 'countertop' }, 'countertop');
+  }
   return group;
 }
 /**
@@ -3017,17 +3031,24 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
     }
   }
   const countertopWidth = spec.length + 0.04;
-  const countertopDepth = spec.depth + 0.04;
+  // 幕墙橱柜（2026-12-16）：台面只向柜后伸长跨空腔（前沿外伸不变），后沿距墙面约 4mm。
+  const curtainCavity = spec.curtainCavityM ?? 0;
+  if (curtainCavity !== 0 && (!Number.isFinite(curtainCavity) || curtainCavity < 0.05 || curtainCavity > 0.08)) {
+    throw new RangeError(`curtain_cavity_m 须在 0.05–0.08m（收到 ${String(spec.curtainCavityM)}）`);
+  }
+  const countertopExtension = curtainCavity > 0 ? curtainCavity - 0.024 : 0;
+  const countertopDepth = spec.depth + 0.04 + countertopExtension;
+  const countertopCenterZ = -frontSign * (countertopExtension / 2);
   const cutouts = (spec.cutouts ?? []).filter((cutout) => cutout.kind !== 'oven' && cutout.kind !== 'steam_oven').map((cutout) => {
     const [cx, cz] = cutout.center ?? cutout.offset ?? [0, 0];
     const [width, depth] = cutout.size;
     return { id: cutout.id, kind: cutout.kind, minX: cx - width / 2, maxX: cx + width / 2, minZ: cz - depth / 2, maxZ: cz + depth / 2 };
   }).filter((cutout) => cutout.maxX > -countertopWidth / 2 && cutout.minX < countertopWidth / 2 && cutout.maxZ > -countertopDepth / 2 && cutout.minZ < countertopDepth / 2);
   if (cutouts.length === 0) {
-    addBox(group, 'kitchen_cabinet_run', i++, [countertopWidth, countertopThickness, countertopDepth], [0, cabinetHeight + countertopThickness / 2, 0], '#e8e6e0', { part: 'countertop', materialRole: 'countertop' }, 'countertop');
+    addBox(group, 'kitchen_cabinet_run', i++, [countertopWidth, countertopThickness, countertopDepth], [0, cabinetHeight + countertopThickness / 2, countertopCenterZ], '#e8e6e0', { part: 'countertop', materialRole: 'countertop' }, 'countertop');
   } else {
     const xEdges = [...new Set([-countertopWidth / 2, countertopWidth / 2, ...cutouts.flatMap((cutout) => [Math.max(-countertopWidth / 2, cutout.minX), Math.min(countertopWidth / 2, cutout.maxX)])])].sort((a, b) => a - b);
-    const zEdges = [...new Set([-countertopDepth / 2, countertopDepth / 2, ...cutouts.flatMap((cutout) => [Math.max(-countertopDepth / 2, cutout.minZ), Math.min(countertopDepth / 2, cutout.maxZ)])])].sort((a, b) => a - b);
+    const zEdges = [...new Set([countertopCenterZ - countertopDepth / 2, countertopCenterZ + countertopDepth / 2, ...cutouts.flatMap((cutout) => [Math.max(countertopCenterZ - countertopDepth / 2, cutout.minZ), Math.min(countertopCenterZ + countertopDepth / 2, cutout.maxZ)])])].sort((a, b) => a - b);
     let piece = 0;
     for (let x = 0; x < xEdges.length - 1; x++) {
       for (let z = 0; z < zEdges.length - 1; z++) {
@@ -3067,6 +3088,28 @@ export function buildKitchenCabinetRun(spec: KitchenCabinetRunSpec): THREE.Group
   }
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [-spec.length / 2 + 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-left', materialRole: 'end_panel' });
   addBox(group, 'kitchen_cabinet_run', i++, [0.012, cabinetHeight - 0.08, spec.depth], [spec.length / 2 - 0.006, (cabinetHeight + 0.08) / 2, 0], '#b79e7c', { part: 'end-panel-right', materialRole: 'end_panel' });
+  if (curtainCavity > 0) {
+    // 幕墙橱柜构造色块（2026-12-16 业主方案，程序化表达）：前拆纯白防潮背板
+    // （铝蜂窝/PVC、手拧螺丝+L 角码、向柜内前拆）贴柜背、落在柜后空腔内；
+    // 明装 86 防溅盒色块贴柜内东侧固定立板内侧低位示意（离地 0.18 通用口径；
+    // 实物按点位 mount 固定在柜内固定立板/侧板、不装活动背板、更不进柜后空腔，
+    // 各点保留高见 electrical.yaml note）；后挡水条在
+    // 台面后沿；卡扣可拆踢脚软胶条在柜脚前沿。空腔本身由 wall_clearance 表达。
+    const backZ = -frontSign * (spec.depth / 2 + 0.006);
+    addBox(group, 'kitchen_cabinet_run', i++, [spec.length - 0.04, cabinetHeight - 0.18, 0.012],
+      [0, cabinetHeight / 2, backZ], '#f5f5f2',
+      { part: 'curtain-front-removable-back-panel', materialRole: 'cabinet_body' });
+    addBox(group, 'kitchen_cabinet_run', i++, [0.05, 0.09, 0.09],
+      [spec.length / 2 - 0.037, 0.18, -frontSign * (spec.depth / 2 - 0.15)], '#e67e22',
+      { part: 'curtain-surface-splash-box', materialRole: 'fixture_metal' });
+    addBox(group, 'kitchen_cabinet_run', i++, [spec.length, 0.025, 0.015],
+      [0, cabinetHeight + countertopThickness + 0.0125,
+        countertopCenterZ - frontSign * (countertopDepth / 2 - 0.01)], '#d8d5cc',
+      { part: 'curtain-rear-water-stop', materialRole: 'countertop' }, 'countertop');
+    addBox(group, 'kitchen_cabinet_run', i++, [spec.length - 0.08, 0.02, 0.01],
+      [0, 0.01, frontSign * (spec.depth / 2 - 0.02)], '#3a3a3a',
+      { part: 'curtain-kick-soft-seal', materialRole: 'plinth' });
+  }
   return group;
 }
 

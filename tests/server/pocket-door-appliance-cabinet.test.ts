@@ -171,7 +171,7 @@ test('电器柜与冰箱和北墙台面保持原净距', () => {
   for (const child of northRun.children.filter((candidate) => candidate.userData.materialRole === 'countertop')) {
     countertopBox.union(new THREE.Box3().setFromObject(child));
   }
-  assert.ok(Math.abs(box.min.z - countertopBox.max.z - 1.265) < 1e-6, '柜北缘距北墙台面南缘 1.265m');
+  assert.ok(Math.abs(box.min.z - countertopBox.max.z - 1.165) < 1e-6, '柜北缘距北墙台面南缘 1.165m（2026-12-16 北墙柜排后退南移 0.10m）');
 });
 
 test('3D 与 DXF 输出西墙电器柜、口袋门与南挡板', () => {

@@ -130,6 +130,32 @@ w_mbath_south（2026-08-25 台盆外移条带新建墙，给水穿点 x=0.575、
 **阳台上方孔洞回退裁定（2026-12-16 14:20，业主明示「水管回退墙脚共孔，孔洞留给冷凝/排气核实」）**：同日曾把热/回改经生活阳台上方既有孔洞（推断位 (6.80,1.3575) h2.60、暂定 φ100）进客卫，该借孔上行改道已回退——孔洞疑似冷凝/排气预留，且水管借孔须先抬升至 h2.60 再下行走地，不合理；热/回/客卫热恢复上文 w_balc_south x=7.20 墙脚三管共孔（不同标高共孔、水钻+探筋+套管、交底前现场确认 blocker 不变），给水总长回 89.93m、穿墙孔位回 76。孔洞本身保留 inferred 登记为现场核实项（`config/open-items.yaml` OI-108）：交底前量孔径/精确位置/原用途（是否冷凝/排气预留），**不占给水**、不挂在任何给水路线声明上；核实结论出来前不得据此改线。
 
 **零承重墙开孔定版（2026-12-16 19:05，业主裁定「那承重墙你还打？」）**：上文保留的 w_balc_south 墙脚三管共孔与冷凝共孔全部取消，**给水+冷凝穿混凝土填充/剪力/疑承重墙钻孔 = 0**。给水：主卫热/客卫热/回水改经生活阳台门洞地面过线（四管 z=0.05/0.17/0.29/0.41 错开、门洞下套管预埋）→厨房东行→口袋门洞地面过线→走廊→主卫/客卫门洞地面过线，砌体 w_gbath_west 热/回套管一并取消；实体拆改孔登记 `alteration_penetrations` 清零。冷凝六支管：走廊轴东行后在口袋门洞前降至 y2.48 经门洞开口北行（门洞开口非钻孔）、阳台内西行穿砌体 w_vrv_east（非承重套管）排北平台，取消 w_kit_south/w_kit_west 六合一共孔；儿童房支管改穿砌体 w_gbath_west+新建入口墙，取消 w_nw_south；东南客房支管降至 y2.38 经客房门洞开口西行，取消 w_be_west。泵扬 2.70 与 1% 坡口径保持。代价：给水总长 89.93→114.09m（+24.16m，control.yaml COST-040-01 已同步）；主卫热 14.90→20.62m、客卫热 4.96→15.91m，DN25/DN20 存水增量约 2.8/3.4L，8L/min 流量下热水等待约 +21/+26 秒（全程保温、回水管预留口径不变，零冷水设备未定、启用须厂家深化高点排气）；冷凝降标高段落吊顶完成面下，低于降板完成面冲突登记 58→72 处，口袋门洞/客房门洞前须局部包管或吊顶深化。阳台上方孔洞仍不借（OI-108）。2026-12-16 20:57 业主改定：模型走厨房-餐厅-走廊-主卧贴墙路径，阳台南墙近路只作讨论图（your_files/bontop-water-shortcut-20261216）不落配置；走廊段五管贴北墙脚成簇等距 0.12m（客卫冷 z4.20/客卫热 z4.32/主卫热 z4.44/主卫冷 z4.56/回水 z4.68，客卫热在强电主干上引点局部南绕 z4.38），开槽成簇、间距规整，热水全程保温。2026-12-16 21:32 业主指出餐厅段不够贴墙：五管餐厅段改贴厨房南墙墙脚（餐厅北墙，z1.67–2.15 等距 0.12m）西行、贴客卫东墙/餐边柜前脸（x7.98–8.46）南行接走廊簇，不再直穿餐厅中部/餐桌下；口袋门洞过线点序随嵌套转弯调整（回水 x9.18/主卫冷 9.30/主卫热 9.42/客卫热 9.54/客卫冷 9.66），客卫热/回水原穿 w_part_a/w_part_b 待拆薄隔墙声明随改道作废删除，管长曼哈顿不变（给水算量总量不变），零承重钻孔不变。冷媒管穿墙不在本次范围，遗留清单见 PR 描述，待业主裁定。模型 `structure` 标记与结构图混凝土填充墙清单差异登记 OI-109，本轮不批量回填。冷凝终点锚定北平台外机旁开发商专属冷凝下水管（2026-12-16 19:14 业主补充现场信息）：`condensate_platform_discharge` 登记为既有专属下水、精确坐标待量房实测（预演位不作放线值）；六支管汇入该管，存水弯/防倒灌/出墙段保温/汇合管径待厂家深化——这也支持冷凝不进卫生间、不穿承重墙的改道终点。
+### 2.7 玻璃幕墙内侧橱柜构造（2026-12-16 业主方案：免砌墙·可拆卸维护·双阶段水电解耦·防虫防潮）
+
+适用对象（逐处核 `config/house.yaml` 几何后定版）：
+
+| 柜体 | 贴墙 | 适用性 |
+|---|---|---|
+| 厨房北墙地柜 `kitchen.cabinet_run_north_west`（水槽/机器人段）+ `kitchen.countertop_bridge`（洗碗机桥位）+ `kitchen.cabinet_run_north_oven`（烤箱段）+ `kitchen.cabinet_run_north_east`（东北柜/RO 段） | `w_kit_north` 北玻璃高窗（CW2575、窗台 2.201，下为实体墙+100×370 防水矮墙 `kitchen_north_waterproof_ledge`，非通高幕墙） | **适用**：整排后退、双阶段点位、前拆背板全套（下文） |
+| 机器人基站 `gbath.robot_dock`（西北柜开口内） | 同上 | 随柜排同步后退；电源保留西墙实体墙墙插 `sock_gbath_robot`，第二阶段软管引至基站舱 |
+| 主卧梳妆组 `mb.dressing_cabinet` / `mb.dressing_table` | 东墙 `w_mb_east` 实体剪力墙（南缘 z=9.23，距南玻璃内脸 9.42 有 0.19m、帘轨 z=9.32 在其间） | 不适用：不贴幕墙、无柜内水电；不后退（12-13 定稿钉值），帘布压家具已裁定不算冲突 |
+| 客厅东低柜 `ld.tv_cabinet_east` | 东墙（南缘 z=9.525，距南玻璃内脸 9.56 仅 0.035m） | 不适用全套：柜内无水电点位；只守「南端不顶玻璃、留缝可清扫」，不做空腔/背板/双阶段 |
+| 书房 L 柜、儿童房桌/架、客房衣柜、主卫浴室柜 | 北/西/东实体墙（儿童房桌架 12-16 已移离北窗） | 不适用：不贴幕墙 |
+| 厨房东墙灶台柜/普通柜、西墙矮柜、导台柜 | 东/西实体墙、独立导台 | 不适用：实体墙可正常开槽埋盒；东墙柜与北墙柜转角相接处台面连续收口 |
+| 生活阳台洗烘 | 南墙实体墙，机背已留 0.06m 服务缝 | 不适用（服务缝口径不变） |
+
+构造口径（厨房北墙整排，模型已同步：四段 `wall_clearance` -0.04→0.06、`curtain_cavity_m: 0.06`，整排南移 0.10m，柜背 z=-1.065、柜前 z=-0.465、台面后沿 z≈-1.121）：
+
+1. **免砌墙、柜后空腔**：柜体后退幕墙/北墙完成面 5–8cm（模型取 6cm）作检修散热空腔，不砌墙、不在幕墙/铝框上打孔挂载；柜体固定只落地面与相邻柜体/实体墙侧板。空腔上下不得封死成积水积虫死腔——靠前拆背板巡检清扫。
+2. **前拆纯白防潮背板**：铝蜂窝板或 PVC 防潮板、纯白（便于手电巡检看虫迹/水迹），手拧螺丝 + L 角码固定，向柜内前拆抽出；背板不承重、不装插座盒。
+3. **双阶段水电解耦**（点位：`sock_kitchen_disposer` / `sock_kitchen_dishwasher` / `sock_kitchen_oven` / `sock_kitchen_purifier`；`sock_gbath_robot` 为西墙实体墙墙插例外）：
+   - 第一阶段·水电预留：硬质 PVC 管沿防水台角部止步，管口微抬防倒灌，预留线头 60–80cm 包好贴标签（回路/点位），**不立硬管、不装底盒**；封槽前拍照留档。路线几何终点仍为点位解算坐标（候选线非放线依据），止步位置为施工口径。
+   - 第二阶段·橱柜进场后：水电工接阻燃波纹软管引线至柜内**固定立板/侧板**，明装 86 型防溅插座盒木螺丝固定，**绝不装在前拆活动背板上**；通用柜内盒离地 15–20cm，本户四点保留现高并登记理由——洗碗机/烤箱/垃圾处理器侧板盒 h=0.50（与原装插头同高可及、避柜底积水与胶饵区，降到柜脚会被机身/踢脚挡住）、RO 盒 h=0.55（面板下沿高于机身顶、降高被机身挡住）；原装插头直插，禁排插/延长线/转接。
+4. **密封防虫**：管线穿柜孔用密封泥/穿线护圈封严；阴角与柜脚点涂蟑螂胶饵（柜底清扫后再点）；卡扣式可拆踢脚线底部自带软质密封胶条紧贴地面防虫，拆踢脚可清扫巡检。
+5. **台面收口**：台面后沿留 3–5mm 伸缩缝，中性防霉耐候胶与幕墙铝框（本户为北墙面/防水台上口）柔性收口，**不顶玻璃**；设后挡水条。台面后伸跨过空腔，空腔在台面以下保持可巡检。
+6. **三阶段工序**：①水电阶段硬 PVC 止步防水台拐角、线头 60–80cm 包好；②橱柜阶段柜体后退 5–8cm、开过线孔、配前拆纯白背板、柜底清扫后点胶饵；③收尾阶段柜体就位后水电工接阻燃软管、明装防溅盒固定至立板，台面打胶柔性收口。验收见 `config/acceptance.yaml` 的 `check_carp_curtain_cabinet`，交底图集附页「幕墙橱柜构造」同口径给水电工与橱柜厂。
+
+反转/失效条件：柜商深化图若确认北墙下部实体墙可正常埋盒且业主改口取消空腔，须整排 `wall_clearance`/`curtain_cavity_m` 与五点位做法同批回退并重跑门禁，不得只改一处；设备 SKU 插头/线长与侧板盒位冲突时按点位 blocker 重定盒位，不把盒挪到活动背板或幕墙上。
 
 ## 3. 规格与依据（三档置信度）
 
@@ -338,7 +364,7 @@ npm run typecheck
 |---|---:|---|
 |   MEP must_fix_before_briefing（交底前必须清，R19 硬门禁起整体计 error）   | 0 | 无（2026-12-16 走线修复清零末十六条：route_overlap、suppressed_wall_crossing、penetration_door_clearance 三类 must_fix 全清；只改路由层，插座开关位置与空调内机/吊顶位置未动） |
  |   MEP survey_dependent（量房后自然消/复判）   | 106 | ceiling_clearance_unverified 71 + penetration_door_clearance 18 + route_insulation_unverified 6 + shear_wall_parallel_route 6 + inline_endpoint_without_point_anchor 4 + shear_wall_penetration 1（2026-12-16 业主裁定「弱电不走吊顶」删 weak-ap-master：吊顶净空与门框净距各减 1，本桶 95→93；前次 2026-12-16 水路穿承重墙整改：主卫冷/热/回水绕 w_mbath_east 剪力墙、冷水改门洞过线，shear 穿孔 4→1（仅剩 strong-ded-bathheaters-mbath 吊顶穿墙）、贴墙平行 9→7，本桶 94→89；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance 末段竖直下引 +1 低于完成面 hit，且新路线贴 w_cent_south 剪力墙平行 +1，本桶 92→94；2026-12-15 业主裁定删除东柜顶第 4 盏筒灯支线 strong-light-living-east-down-4-branch：支线末端下引 1 处低于完成面 hit 随路线删除，本桶 92→91；2026-12-14 合并客厅半去客厅化/玄关改造：两条新支线各 +1 低于完成面 hit、洞洞板竖升段贴剪力墙 +1，本桶 88→91） |
-  |   MEP envelope_approximation（模型包络近似/非物理需求）   | 173 | route_overlap 89 + bay_sill_crossing_declared 19 + route_clearance_unverified 18 + route_overlap_declared_trunk 18 + nonphysical_route 11 + unsupported_span 6 + reference_constraint_uncertain 5 + supply_return_overlap 5 + route_furniture_collision 2 |
+  |   MEP envelope_approximation（模型包络近似/非物理需求）   | 174 | route_overlap 89 + bay_sill_crossing_declared 19 + route_clearance_unverified 18 + route_overlap_declared_trunk 19 + nonphysical_route 11 + unsupported_span 6 + reference_constraint_uncertain 5 + supply_return_overlap 5 + route_furniture_collision 2 |
 > 2026-12-07 门洞完成状态口径对账（业主批准）：`shared/mep-hvac-lint.ts` 的 `doorSpans` 改取成品门框外沿切口 `finishedDoorCut`，verify:mep 20→21 errors / 265→263 warnings，三桶20/107/158→21/105/158；新增 must_fix `penetration_door_clearance` 1 条（strong-floor-rooms-child-bed@d_bnw，x=4.90 距成品框 0.0645m），survey `penetration_door_clearance` 31→29（strong-power-living 距 d_bese 成品框 0.18m、condensate-living 距 d_gbath 成品框约 0.1546m，两条旧 0.14m 警告合法消失）；`door_opening_collision` 与沿墙支撑相关 finding 无增减，其余 code 不变。旧表注保留：2026-12-06 浴霸线控面板信号管新增低吊顶提示，105→107；2026-12-05 走地整改（12-06 在新基线落地）后实算；新走地路线与本次补线 0 error，剩余 20 条为存量。
 
 > 2026-12-07 全屋筒灯评审落地（叠加同日成品门框口径后重算）：verify:mep 仍为 21 errors（与门洞口径基线同一集合），warning 263→244，三桶 21 / 101 / 143；ceiling_clearance_unverified 54→55（灯位下引登记 −6 +7）、penetration_door_clearance 29→24（survey 桶）、bay_sill_crossing_declared 32→17；route_overlap 仍为 error 19 + warning 69。未叠加门洞口径时的独立口径为 20 errors / 246 warnings、三桶 20 / 103 / 143（见 review-manifest lint 叙述）。
