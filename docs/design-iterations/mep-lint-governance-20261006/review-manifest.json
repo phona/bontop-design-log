@@ -196,11 +196,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 280,
+    "mep_total_warnings": 262,
     "mep_buckets": {
       "must_fix_before_briefing": 0,
-      "survey_dependent": 106,
-      "envelope_approximation": 174
+      "survey_dependent": 99,
+      "envelope_approximation": 163
     },
     "electrical_total_warnings": 60,
     "electrical_by_disposition": {
