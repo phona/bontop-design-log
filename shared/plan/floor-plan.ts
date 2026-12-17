@@ -130,7 +130,7 @@ export interface PlanOpeningInput {
   /** 成品门扇宽 / 高（缺省 = 毛坯洞口）：门扇线与开启弧按成品门宽画，与 3D 门板同一组数（shared/door-swing.ts）。 */
   door_leaf_width?: number;
   door_leaf_height?: number;
-  door_style?: 'folding_37';
+  door_style?: 'folding_37' | 'thermal_break_glass';
   door_fold_small_ratio?: number;
 }
 

@@ -627,7 +627,28 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const span = doorLeafSpan(source, opening)!;
       const hinge = { x: source.x1 + ux * span.hingeT, z: source.z1 + uz * span.hingeT };
       const folding = foldingDoorLeafWidths(opening);
-      if (folding) {
+      if (opening.door_style === 'thermal_break_glass') {
+        // 断桥铝玻璃门（2026-12-17 生活阳台定型）：闭合态单扇在墙面内，深灰铝框（工业风暂定色，交房核对）
+        // + 通透玻璃（Low-E/中空待核），禁普通白扇/木门。开启方向仍由 swing/hinge 声明（内开、北端合页）。
+        const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
+        const aluFrame = new THREE.MeshStandardMaterial({ color: 0x3a3f44, roughness: 0.45, metalness: 0.55 });
+        const clearGlass = new THREE.MeshStandardMaterial({ color: 0xb9d2d8, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.0, side: THREE.DoubleSide });
+        const cx = hinge.x + closedDir.x * leafW / 2;
+        const cz = hinge.z + closedDir.z * leafW / 2;
+        const leafFrame = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.055), aluFrame);
+        leafFrame.position.set(cx, sill + leafH / 2, cz);
+        leafFrame.rotation.y = wallRotation; make(leafFrame, `${opening.id}:thermal-break`);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(leafW - 0.14, 0.05), leafH - 0.24, 0.018), clearGlass);
+        glass.position.set(cx, sill + leafH / 2 + 0.04, cz);
+        glass.rotation.y = wallRotation; make(glass, `${opening.id}:thermal-break:glass`);
+        for (const face of [-1, 1] as const) {
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.22, 0.025), aluFrame);
+          const hx = hinge.x + closedDir.x * (leafW - 0.09) + wallNormal.x * face * 0.055;
+          const hz = hinge.z + closedDir.z * (leafW - 0.09) + wallNormal.z * face * 0.055;
+          handle.position.set(hx, sill + 1.05, hz);
+          handle.rotation.y = wallRotation; make(handle, `${opening.id}:thermal-break:handle:${face < 0 ? 'in' : 'out'}`);
+        }
+      } else if (folding) {
         // 三七折叠门（2026-12-17 主卫定型）：闭合态双扇在墙面内，小扇合页侧、大扇折叠，
         // 哑光黑铝框 + 油砂/水纹玻璃（透光不透影，半透明白）；分扇宽走 foldingDoorLeafWidths。
         const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
