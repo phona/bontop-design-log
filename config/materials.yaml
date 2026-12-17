@@ -133,7 +133,7 @@ materials:
     pros: ["长条比例像木地板", "错缝去方格感", "逐板明暗抖动+砖缝，渲染有真实拼板感", "工费/损耗与直铺同级，远低于人字拼"]
     cons: ["程序化纹理（非真扫描），型号/釉面待门店四问终审"]
     price_source: "暂按 800 木纹砖同档估算（65/片≈102元/㎡），门店报价后终核（DEC-2026-08-21-040）"
-    notes: "渲染改程序化 wood_plank 600×1200 工字错缝（2026-08-22：原 oak_veneer_02 PBR 为无缝平铺木皮，渲染成一片黄、无砖缝，弃用）；DEC-040 推翻 DEC-024 人字拼后定为全屋默认。**2026-10-12 业主改定 KT 200×1200 为当前选型基准**（见 floor_tile_kt_200x1200_01.baseline_note），本条自该日起不再是选型基准，仅保留为：(a) DEC-040 历史与渲染追溯；(b) 预算超支时回退大砖的备选。条目本身与其 appearance 不变；**呈现态口径（2026-12-11 更正）：data/current-scheme.json 的 floor.default 当前仍指向本条 floor_pbr_tile_612**（房间覆盖另设 master_bath/guest_bath/balcony），即「已切走」的旧表述不成立——2026-10-12 起业主只把「选型基准」改成了 KT（200×1200，2026-12-06 再被实付的 KT 1000×600 取代，见 floor_tile_kt_1000x600_01），呈现态未随之改指。价格三数不一致问题见 price_status。"
+    notes: "渲染改程序化 wood_plank 600×1200 工字错缝（2026-08-22：原 oak_veneer_02 PBR 为无缝平铺木皮，渲染成一片黄、无砖缝，弃用）；DEC-040 推翻 DEC-024 人字拼后定为全屋默认。**2026-10-12 业主改定 KT 200×1200 为当前选型基准**（见 floor_tile_kt_200x1200_01.baseline_note），本条自该日起不再是选型基准，仅保留为：(a) DEC-040 历史与渲染追溯；(b) 预算超支时回退大砖的备选。条目本身与其 appearance 不变；**呈现态口径（2026-12-17 更正）：data/current-scheme.json 的 floor.default 已改指 floor_tile_kt_1000x600_01（KT 锦悦311 木纹砖，2026-12-10 业主确认已下订）**，本条不再是呈现态默认，仅留 DEC-040 历史与渲染追溯。价格三数不一致问题见 price_status。"
     appearance: { type: "wood_plank", color: "#d8bd93", pattern: "straight", plank_mm: [600, 1200], finish: "soft", seed: 42, grout_mm: 2, grout_color: "#d2b78d", tone_var: 0.3, grain_var: 0.5, seam: 0.35, roughness: 0.4 }
 
   - id: "wall_tile_01"
@@ -779,7 +779,7 @@ materials:
     category: "地砖"
     name: "KT 1000×600大砖（2026-12-06 实付）"
     brand: "KT"
-    model: "1000×600mm 大砖（具体系列、型号、色号待补）"
+    model: "KT 锦悦311 木纹砖（2026-12-10 业主确认选定并已下订；展厅标签 W1206311；本条登记规格 1000×600 与标签暗示的 600×1200 待业主/门店核对，未核前不改规格与算量）"
     spec: "1000x600mm"
     unit: "片"
     price_per_unit: 0
@@ -795,7 +795,8 @@ materials:
     cons: ["单价/片数待补", "SKU/色号/釉面待补", "铺贴及辅材费用未确认"]
     baseline_note: "2026-12-06 业主报实付：KT 1000×600 大砖约 ¥19,000 全包口径，取代 KT 200×1200 选型基准（手写报价 516片×29元=14,964元，非成交价）。本条为实付登记，不是按片计价的选型基准：price_per_unit 显式写 0（未定价声明，budget-calculator 口径），不得用 0 或约 ¥19,000 反推单价/片数。"
     price_source: "业主 2026-12-06 报实付（约 ¥19,000 全包口径；单价/片数待补）"
-    notes: "2026-12-06 实付登记：KT 1000×600 大砖，约 ¥19,000 全包口径。单价与片数待补前不得按片下单；旧 KT 200×1200 条目留历史注记。"
+    notes: "2026-12-06 实付登记：KT 1000×600 大砖，约 ¥19,000 全包口径。单价与片数待补前不得按片下单；旧 KT 200×1200 条目留历史注记。2026-12-10 业主确认选定砖为 KT 锦悦311 木纹砖（浅色原木、细腻木纹、柔光低饱和、奶油原木风，全屋通铺）并已下订，本条即该砖的实付登记；规格 1000×600 与展厅标签 W1206311 暗示的 600×1200 不一致，待核。2026-12-17 呈现态 floor.default 改指本条并补木纹 appearance（浅奶油原木、细纹、柔光），渲染模板同步 311 描述。"
+    appearance: { type: "wood_plank", color: "#e0c9a3", pattern: "straight", plank_mm: [600, 1000], finish: "soft", seed: 311, grout_mm: 2, grout_color: "#d9c6a4", tone_var: 0.18, grain_var: 0.35, seam: 0.3, roughness: 0.55 }
 
   - id: "floor_tile_jyt_900x150_01"
     topic_id: "floor"
