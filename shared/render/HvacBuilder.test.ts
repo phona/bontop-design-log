@@ -19,7 +19,7 @@ const diagram: HvacDiagram = {
 test('shared HVAC builder emits stable export entity descriptors', () => {
   const entities = buildHvacEntityDescriptors('A2', diagram, {
     ceiling: [{ id: 'ac_living', room: 'living', type: 'ac_indoor', x: 10, z: 7, height: 2.85 }],
-    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: '6HP' }],
+    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'north', fan_layers: 2, width: 0.951, depth: 0.382, height: 1.333, bottom_y: 0.05, connection: { side: 'west' }, model: '6HP' }],
   });
   assert.deepEqual(entities.map((entity) => entity.objectId), [
     'hvac:A2:anchor:outdoor',
@@ -28,9 +28,10 @@ test('shared HVAC builder emits stable export entity descriptors', () => {
     'hvac:A2:terminal:supply_living',
   ]);
   assert.deepEqual(entities[1].position, { x: 10, y: 2.85, z: 7 });
-  assert.deepEqual(entities[0].position, { x: 6.6, y: 0.252, z: -0.75 });
-  assert.deepEqual(entities[0].dimensions, { width: 0.634, depth: 0.4, height: 0.404 });
-  assert.equal(entities[0].direction, 'south');
+  assert.deepEqual(entities[0].position, { x: 6.6, y: 0.7165, z: -0.75 });
+  assert.deepEqual(entities[0].dimensions, { width: 0.951, depth: 0.382, height: 1.333 });
+  assert.equal(entities[0].direction, 'north');
+  assert.equal(entities[0].fan_layers, 2);
   assert.equal(entities[0].bottom_y, 0.05);
   assert.deepEqual(entities[2].position, { x: 0, y: 0, z: 0 });
   assert.equal(entities[2].status, 'inferred');
@@ -41,18 +42,20 @@ test('shared HVAC geometry preserves Web dimensions, metadata, root, and unique 
   const root = new THREE.Group();
   const result = buildHvacGeometry(root, projection, {
     ceiling: [{ id: 'ac_living', room: 'living', type: 'ac_indoor', x: 10, z: 7, height: 2.85 }],
-    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'south', width: 0.634, depth: 0.4, height: 0.404, bottom_y: 0.05, connection: { side: 'east' }, model: '6HP' }],
+    outdoor: [{ id: 'outdoor_a2', platform: 'north_platform', x: 6.6, z: -0.75, direction: 'north', fan_layers: 2, width: 0.951, depth: 0.382, height: 1.333, bottom_y: 0.05, connection: { side: 'west' }, model: '6HP' }],
   });
   assert.equal(root.getObjectByName('HVAC_CONFIRMED_ENTITIES')?.parent, root);
   assert.equal(result.index.equipment.size, 3);
   assert.equal(result.index.terminals.size, 1);
   assert.equal(result.index.all.size, 4);
-  const outdoor = result.index.equipment.get('hvac:A2:anchor:outdoor')! as THREE.Mesh;
-  assert.deepEqual(outdoor.position.toArray(), [6.6, 0.252, -0.75]);
-  assert.deepEqual((outdoor.geometry as THREE.BoxGeometry).parameters, { width: 0.634, height: 0.404, depth: 0.4, widthSegments: 1, heightSegments: 1, depthSegments: 1 });
-  assert.equal(outdoor.rotation.y, 0);
-  assert.deepEqual(outdoor.userData.dimensions, { width: 0.634, depth: 0.4, height: 0.404 });
-  assert.equal(outdoor.userData.direction, 'south');
+  const outdoor = result.index.equipment.get('hvac:A2:anchor:outdoor')! as THREE.Group;
+  assert.deepEqual(outdoor.position.toArray(), [6.6, 0.7165, -0.75]);
+  assert.deepEqual(((outdoor.children[0] as THREE.Mesh).geometry as THREE.BoxGeometry).parameters, { width: 0.951, height: 1.333, depth: 0.382, widthSegments: 1, heightSegments: 1, depthSegments: 1 });
+  assert.equal(outdoor.children.filter((c) => (c as THREE.Mesh).geometry?.type === 'CylinderGeometry').length, 4); // 双层风扇盘+轮毂
+  assert.equal(outdoor.rotation.y, Math.PI);
+  assert.deepEqual(outdoor.userData.dimensions, { width: 0.951, depth: 0.382, height: 1.333 });
+  assert.equal(outdoor.userData.direction, 'north');
+  assert.equal(outdoor.userData.fan_layers, 2);
   assert.equal(outdoor.userData.bottom_y, 0.05);
   assert.equal(outdoor.userData.hvacKind, 'outdoor');
   const inferred = result.index.equipment.get('hvac:A2:anchor:inferred')!;

@@ -80,6 +80,8 @@ export interface HvacEntityDescriptor {
   dimensions?: { width: number; depth: number; height: number };
   /** 外机正面朝向；仅 outdoor anchor 携带。 */
   direction?: string;
+  /** 外机上下风扇层数；仅 outdoor anchor 携带。 */
+  fan_layers?: number;
   /** 外机底面标高（米）；仅 outdoor anchor 携带。 */
   bottom_y?: number;
 }
@@ -174,6 +176,7 @@ export function buildHvacEntityDescriptors(planId: string, diagram: HvacDiagram,
           height: resolved.outdoor.height,
         },
         direction: resolved.outdoor.direction,
+        ...(resolved.outdoor.fan_layers !== undefined ? { fan_layers: resolved.outdoor.fan_layers } : {}),
         ...(resolved.outdoor.bottom_y !== undefined ? { bottom_y: resolved.outdoor.bottom_y } : {}),
       } : {}),
     });

@@ -1897,6 +1897,8 @@ export interface VrfOutdoorUnit {
   x: number;
   z: number;
   direction: string;
+  /** 上下风扇层数（双层外机=2）；缺省单层。 */
+  fan_layers?: number;
   width: number;
   depth: number;
   height: number;

@@ -370,6 +370,7 @@ export const CeilingZoneSchema = z.object({
 
 export const VrfOutdoorUnitSchema = z.object({
   id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty,
+  fan_layers: z.number().int().positive().optional(),
   width: finiteNumber, depth: finiteNumber, height: finiteNumber,
   bottom_y: finiteNumber.optional(),
   connection: z.object({ side: z.enum(['north', 'south', 'east', 'west']) }).strict().optional(),
