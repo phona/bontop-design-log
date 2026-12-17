@@ -134,7 +134,7 @@ ID_LEXICON = [
     ("kitchen", "厨房"), ("balcony", "阳台"), ("entry", "玄关"),
     ("foyer", "玄关"), ("corridor", "走廊"), ("dining", "餐厅"),
     ("living", "客厅"), ("master", "主卧"), ("child", "儿童房"),
-    ("guest", "客房"), ("study", "书房"), ("parent", "书房"),
+    ("guest", "客房"), ("study", "客房"), ("parent", "书房"),
     ("mbath", "主卫"), ("gbath", "客卫"), ("garden", "入户花园"),
     ("sensor", "感应"), ("night", "夜灯"), ("panel", "面板"),
     ("outdoor", "外机"), ("indoor", "内机"), ("floor", "地漏"),
@@ -178,6 +178,7 @@ NOTE_REJECT_WORDS = [
     "下移", "取消", "删除", "补齐", "改为", "原位", "历史", "方案",
     "位置不动", "本点", "坐标", "高度", "机身", "不再", "随柜", "随盆",
     "关于", "对称", "中轴", "=", "为餐", "位置取", "中心", "锚点",
+    "业主指出", "审计修正", "指出",
     "几何重标", "阶段",
     "需求", "西臂", "可以留", "成本", "同侧", "）", ")", "拆开",
 ]
@@ -204,6 +205,8 @@ POINT_NAME_OVERRIDES = {
     "duct_kitchen_exhaust": "公共烟道接口（近顶，井体已实测、开孔高待核）",
     "gas_meter_kitchen": "厨房燃气表（北墙东侧墙墩，待实测）",
     "water_entry": "入户水总阀位（待核）",
+    "switch_master_bay": "主卧预留面板（氛围灯预留）",
+    "sock_vrf_outdoor_a2": "空调外机硬接线预留（非插座）",
 }
 
 
@@ -241,8 +244,9 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
                 qualifier = zh
                 break
     type_label = TYPE_LABEL.get(str(point.get("type")), "点位")
-    name = f"{room_name}{qualifier}{type_label}" if qualifier not in room_name \
-        else f"{room_name}{type_label}"
+    if qualifier and (qualifier in room_name or qualifier in type_label):
+        qualifier = ""
+    name = f"{room_name}{qualifier}{type_label}"
     return name, True
 
 
@@ -294,7 +298,7 @@ def short_route_name(route: dict) -> str:
     if route.get("layer") == "weak_power":
         rid = str(route.get("id", ""))
         for token, zh in (("gateway", "网关弱电"), ("master", "主卧弱电"),
-                          ("child", "儿童房弱电"), ("study", "书房弱电"),
+                          ("child", "儿童房弱电"), ("study", "客房弱电"),
                           ("parent", "书房弱电"), ("living-east", "客厅东墙弱电"),
                           ("living", "客厅弱电")):
             if token in rid:
@@ -1116,7 +1120,7 @@ def _pending_name(pid: str) -> str:
                       ("outlet", "排放口"), ("discharge", "排放点"),
                       ("deco", "装饰风口"), ("corridor", "走廊"),
                       ("living", "客厅"), ("dining", "餐厅"),
-                      ("master", "主卧"), ("study", "书房"),
+                      ("master", "主卧"), ("study", "客房"),
                       ("parent", "书房"), ("child", "儿童房"),
                       ("platform", "平台"), ("candidate", "")]:
         if token in pid and zh and zh not in parts:
@@ -1392,6 +1396,8 @@ def unassigned_point_rows(topology: dict, points: dict) -> list[list[str]]:
             owner = "空调/浴霸信号线（厂家深化，待定）"
         elif ptype in ("strong_panel", "weak_panel"):
             owner = "配电箱本体"
+        elif ptype.startswith("switch") and "预留面板" in str(point.get("note") or ""):
+            owner = "预留面板（零线预留，暂不绑定灯具）"
         elif ptype.startswith("switch"):
             owner = "待定（无控制组绑定）"
         else:
@@ -1425,8 +1431,12 @@ def control_rows(topology: dict, points: dict) -> list[list[str]]:
     for point in points.values():
         if str(point.get("type")).startswith("switch") \
                 and point["id"] not in bound_switches:
-            rows.append([point["_zh_name"], "待定（无控制组绑定）",
-                         "待定", "待定"])
+            reserved = "预留面板" in str(point.get("note") or "")
+            rows.append([point["_zh_name"],
+                         "预留面板（零线预留，暂不绑定灯具）" if reserved
+                         else "待定（无控制组绑定）",
+                         "预留" if reserved else "待定",
+                         "已裁定" if reserved else "待定"])
         if point.get("type") in ("dome", "downlight", "ceiling_light",
                                  "night_light") \
                 and point["id"] not in bound_targets:

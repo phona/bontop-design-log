@@ -24,7 +24,7 @@ from render_mep_briefing import (  # noqa: E402
     read_configs, resolve_label_height_count, short_route_name,
     unassigned_point_rows, wall_dimension_text, wrap_text,
     ROUTE_ALPHAS, ROUTE_LINEWIDTHS,
-    _legend_label_entry, _legend_line_entries, _legend_point_entries,
+    _legend_label_entry, _legend_line_entries, _legend_point_entries, _pending_name,
     _legend_route_entries,
 )
 
@@ -63,6 +63,23 @@ class TestChineseNames(unittest.TestCase):
             "厨房")
         self.assertIn("洗碗机", name)
         self.assertNotIn("洗衣机", name)
+
+
+    def test_fallback_no_duplicate_type_word(self):
+        name, _ = extract_point_name(
+            {"id": "toilet_mbath", "type": "toilet", "note": "2026-12-04 南移"},
+            "主卫")
+        self.assertEqual(name, "主卫马桶")
+        name, _ = extract_point_name(
+            {"id": "gas_connection_water_heater", "type": "gas_connection",
+             "note": "KL7PRO 燃气接口锚点"},
+            "生活阳台")
+        self.assertEqual(name, "生活阳台燃气接口")
+
+    def test_pending_name_legacy_study_is_guest_room(self):
+        self.assertIn("客房", _pending_name("supply_study"))
+        self.assertNotIn("书房", _pending_name("supply_study"))
+        self.assertIn("书房", _pending_name("supply_parent"))
 
 
 class TestRoutesAndLayers(unittest.TestCase):
