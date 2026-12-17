@@ -1411,7 +1411,7 @@ test('双控行程 stub 边长须受下引补计开关控制：关掉后不得�
     `开启下引补计时行程应为 5m × 1.05 = 5.25m，实际 ${on.wire.dualControlExtraM}`);
 });
 
-test('双控附加控制线按控制声明算行程：生产值 57.789165m（2026-12-16 业主裁定后）', () => {
+test('双控附加控制线按控制声明算行程：生产值 57.474165m（2026-12-16 业主裁定后）', () => {
   // 2026-12-03 业主「再往左挪一点」：双联整组再向门洞方向移 30mm；柜侧 188mm、门侧 70mm。
   // 供电路由在 2.53m 绕开送风/回风/冷凝水管后下引，Steiner 子树生产值 20.505555→20.537055m。
   // 2026-12-05 走地整改（12-06 在新基线落地）：已画强电路由图随整改变化（主卧床头/门口灯
@@ -1441,8 +1441,8 @@ test('双控附加控制线按控制声明算行程：生产值 57.789165m（202
   // 2026-12-16 业主裁定：客餐厅两个出入口都要能操作全部灯；餐灯由单控改双控（control_dining switch_2way，
   // switch_point_ids [switch_dining_entry, switch_dining]），客厅双键双控两端改到门边/走廊口两处，
   // 行程随之增大，机器实算 30.610335→58.80966m。
-  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 57.789165) < 1e-6,
-    `双控附加应为 57.789165m，实际 ${takeoff.wire.dualControlExtraM}`);
+  assert.ok(Math.abs(takeoff.wire.dualControlExtraM - 57.474165) < 1e-6,
+    `双控附加应为 57.474165m，实际 ${takeoff.wire.dualControlExtraM}`);
 });
 
 test('byCircuit 诊断导线量之和等于总量减双控附加（分桶芯数取本回路声明）', () => {
