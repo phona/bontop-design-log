@@ -115,8 +115,8 @@
 | sock_living_tv_east | 插座 | 2 位 | w_be_west west 面 along=3.4 face_offset=-0.06 | (13.4304, 7.667) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 东墙电视专用低位五孔预留（2026-12-12 业主裁定：东墙可以留、成本不高）：w_be_west 为 200mm 实体隔墙（非玻璃幕墙、无 suppress），电视 A 形架 … |
 | net_living_east | 网口 | 2 位 | w_be_west west 面 along=3.29 face_offset=-0.06 | (13.4304, 7.557) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 东墙电视网口预留（2026-12-12 业主裁定与 sock_living_tv_east 同批留）：w_be_west 实体隔墙客厅面，z≈7.56、h=0.30，电视架后方低位… |
 | sock_fridge_living | 插座 | 1 位 | w_gbath_east east 面 along=0.9 face_offset=0.04 | (7.548, 2.2575) | 2.02 | dedicated_always_on | — | 实体墙（结构未声明） | `#f2ede2` | 冰箱专用插座·2026-12-10 业主裁定、2026-12-16 确认改放冰箱上方（推翻 h=0.5m 低位口径：低位落机身后、须前拉约 0.10m 才可插拔，且插头顶出 600… |
-| sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=2.0125 face_offset=0.04 | (7.548, 3.37) | 1.1 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-17 业主裁定餐边柜共4个插座：通用排3位+S1专线1位（原通用2位作废） |
-| sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=1.9265 face_offset=0.04 | (7.548, 3.284) | 1.1 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f2ede2` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于通用排南端相邻一… |
+| sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=1.6355 face_offset=0.04 | (7.548, 2.993) | 1.1 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-17 业主裁定餐边柜共4个插座：通用排3位+S1专线1位（原通用2位作废） |
+| sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=1.4635 face_offset=0.04 | (7.548, 2.821) | 1.1 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f2ede2` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于通用排南端相邻一… |
 | sock_living_curtain | 插座 | 1 位 | 绝对定位声明 (13.3, 9.65) | (13.3, 9.65) | 2.6 | ordinary_power_living | — | — | `#f2ede2` | 电动窗帘电源（南墙窗帘盒内东端，藏电机 |
 | sock_living_ac | 插座 | 1 位 | 绝对定位声明 (10, 4.75) | (10, 4.75) | 2.5 | hvac_power_living | — | — | `#f2ede2` | 客厅空调内机电源（北缘边吊内，随内机北移）（与 ac_living 内机中心 x=10.30 存在 0.30m 固有偏移，同边吊内贴机取电口径，与 sock_dining_ac 完… |
 | sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (8, 4.75) | (8, 4.75) | 2.5 | hvac_power_living | — | — | `#f2ede2` | status=pending；餐厅空调内机电源（业主 2026-10-05 确认成交配置为 42T2 |
