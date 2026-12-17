@@ -1941,7 +1941,7 @@ export interface HvacTerminal {
   mount_face?: 'north' | 'south' | 'east' | 'west' | 'bottom';
   /** 风口长度（米），缺省按 system 给默认值（送风 0.8 / 回风 0.6）。 */
   length?: number;
-  /** 风口面板面漆：matte_white=标准浅灰塑料百叶（缺省）；matte_black=通长隐藏式风槽黑色内衬定制（客餐厅效果槽，DEC-2026-10-05-R16）；white_louver_black_slot=已退役（2026-12-16 白框黑线，2026-12-17 业主改全白线型款后不再使用）；white_linear_louver=全白线型百叶（参考图第二款白色款：ABS 白框白叶、多片水平细线、仅浅灰阴影缝，禁黑线黑框）；white_abs_matte=全白哑光 ABS（底面短回风口兼检修口，融入白顶）。 */
+  /** 风口面板面漆：matte_white=标准浅灰塑料百叶（缺省）；matte_black=通长隐藏式风槽黑色内衬定制（客餐厅效果槽，DEC-2026-10-05-R16）；white_louver_black_slot=已退役（2026-12-16 白框黑线，2026-12-17 业主改全白线型款后不再使用）；white_linear_louver=白色线型风口（参考图第二款白色款：极窄白框+约13条极窄白色横栅细密排列、栅间深灰细缝，禁宽叶百叶/4–5条粗线/黑框整面黑槽）；white_abs_matte=全白哑光 ABS（底面短回风口兼检修口，融入白顶）。 */
   finish?: 'matte_white' | 'matte_black' | 'white_louver_black_slot' | 'white_linear_louver' | 'white_abs_matte';
   /** 风口渲染语言：panel=带外框成品百叶（缺省）；linear_slot=通长线性槽（满长连续叶片、无外框、无状态方框；DEC-2026-10-07-R03 客餐厅三层线）。 */
   render_style?: 'linear_slot' | 'panel';
