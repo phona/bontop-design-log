@@ -46,7 +46,7 @@
 | ac_panel_child | 空调线控面板 | 1 位 | w_nw_south north 面 along=1.917 face_offset=-0.06 | (4.6925, 4.01) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房空调线控器：**2026-12-16 业主裁定推翻 2026-12-03「整组再往门洞方向移 30mm（柜侧 188mm / 门侧 70mm）」落位**，随 switch_c… |
 | sock_child_east | 插座 | 1 位 | w_gbath_west west 面 along=0.7925 face_offset=-0.06 | (5.7454, 2.15) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房东墙通用插座（2026-12-16 业主裁定新增）：挂 w_gbath_west 西脸 along 0.7925（原 2026-12-14 switch_child_bed … |
 | sock_child_ac | 插座 | 1 位 | w_gbath_west west 面 along=2.09 face_offset=-0.06 | (5.7454, 3.4475) | 2.5 | hvac_power_bedrooms | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；儿童房空调内机电源（南墙边吊内东端，随内机 2026-08-26 南移 |
-| sock_child_curtain | 插座 | 1 位 | 绝对定位声明 (5.7405, 0.08) | (5.7405, 0.08) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 儿童房电动窗帘预留电源（2026-12-15 业主裁定：儿童房加 25cm 窗帘盒并补电动窗帘预留电位，照 sock_living_curtain / sock_master_cu… |
+| sock_child_curtain | 插座 | 1 位 | 绝对定位声明 (2.8355, 0.08) | (2.8355, 0.08) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 儿童房电动窗帘预留电源（2026-12-15 业主裁定：儿童房加 25cm 窗帘盒并补电动窗帘预留电位，照 sock_living_curtain / sock_master_cu… |
 
 ## 客卫（`guest_bath`）
 
@@ -102,7 +102,7 @@
 | switch_parent_door | 开关 | 1 位 | w_st_north south 面 along=1.693 face_offset=-0.06 | (5.9584, 5.51) | 1.3 | lighting_bedrooms | control_parent_bed_door: 单控 | 新隔墙/confirmed | `#f2ede2` | 书房门口单控——2026-10-27 业主裁定删除 switch_parent_bed、双控改门口单控 |
 | ac_panel_parent | 空调线控面板 | 1 位 | w_st_north south 面 along=1.607 face_offset=-0.06 | (5.8724, 5.51) | 1.3 | — | — | 新隔墙/confirmed | `#f2ede2` | 书房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：2026-12-15 业主裁定改挂书房北墙 w_st_north 南脸、衣柜东端 300 开放… |
 | sock_parent_desk | 插座 | 2 位 | w_st_east west 面 along=2.05 face_offset=-0.06 | (7.2105, 7.56) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13 |
-| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (7.0905, 9.3) | (7.0905, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
+| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (4.3255, 9.3) | (4.3255, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 | sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.5, 6.2) | (6.5, 6.2) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 书房空调内机电源（北缘边吊内，随内机移动 |
 
 ## 客餐厅（`living_dining`）
@@ -141,7 +141,7 @@
 | sock_study_extra | 插座 | 1 位 | w_be_north south 面 along=1.1 face_offset=-0.06 | (13.9855, 4.3195) | 0.3 | ordinary_power_guest | — | 剪力墙/inferred | `#f2ede2` | 客房北墙备用插座（DEC-2026-09-08-R1 补声明 wall_side south |
 | switch_study | 双控开关 | 1 位 | w_be_west east 面 along=1.263 face_offset=-0.06 | (13.5104, 5.53) | 1.3 | lighting_bedrooms | control_study_light: 两端（一开双控） | 实体墙（结构未声明） | `#f2ede2` | 客房灯光开关（2026-10-05 功能互换，id/位置不变） |
 | ac_panel_study | 空调线控面板 | 1 位 | w_be_west east 面 along=1.383 face_offset=-0.06 | (13.5104, 5.65) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：与 switch_study（z=5.530）组 0.12m 间距双联，距 d_bese 完成… |
-| sock_study_curtain | 插座 | 1 位 | 绝对定位声明 (13.9839, 8.556) | (13.9839, 8.556) | 2.1 | ordinary_power_guest | — | — | `#f2ede2` | 客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
+| sock_study_curtain | 插座 | 1 位 | 绝对定位声明 (13.9539, 8.456) | (13.9539, 8.456) | 2.1 | ordinary_power_guest | — | — | `#f2ede2` | 客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 | sock_study_ac | 插座 | 1 位 | 绝对定位声明 (14.8, 4.657) | (14.8, 4.657) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 客房空调内机电源（北墙边吊内，随内机北移 |
 | sock_guest_bed_l | 插座 | 1 位 | w_east_upper west 面 along=3.256 face_offset=-0.06 | (16.3905, 5.42) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f2ede2` | status=pending；客房床头插座·北侧（2026-10-05 R15 新增 |
 | sock_guest_bed_r | 插座 | 1 位 | w_east_upper west 面 along=0.973 face_offset=-0.06 | (16.3905, 7.703) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f2ede2` | status=pending；客房床头插座·南侧（2026-10-05 R15 新增 |

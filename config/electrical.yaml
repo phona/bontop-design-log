@@ -610,14 +610,15 @@
 # 儿童房电动窗帘预留电位（2026-12-15 业主裁定，照 sock_living/master/parent/study_curtain 四处既有口径：
 # 盒内绝对点位、只预留线头、不装 86 面板（2026-12-11 业主裁定同款）；回路并 ordinary_power_parent_child，
 # 走线 strong-power-child-curtain 新增（config/mep-hvac-coordination.yaml）。
+# 2026-12-17 业主裁定：儿童房电动窗帘点位移西墙——x 5.7405→2.8355（轨西端+0.06），走线末段盒内西行至西端电机位。
 - id: sock_child_curtain
   # S1-B 状态申报（issue #98）：盒内绝对点位（盒位随 ceiling.yaml curtain_box_child_north 落盘）
   status: inferred
   room: bedroom_nw
   type: socket
   absolute: true
-  host_intent: "儿童房薄窗帘盒内东端（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
-  x: 5.7405
+  host_intent: "儿童房薄窗帘盒内西端（西墙侧）（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
+  x: 2.8355
   z: 0.08
   height: 2.1
   count: 1
@@ -1221,6 +1222,7 @@
 # 挂墙核查：w_st_east 为 x=7.20 实体隔墙，z 段 [5.55,9.80]，z=8.82 在段内、距南端端点 0.98m，
 # 不在 overlay suppress 列表（suppress 的是 w_mb_south / w_st_south 幕墙与南墙实体，不是本墙）；
 # wall_side west = 朝 study（房间质心 x=5.70 在墙西侧），仍成立，故 wall/wall_side 原样保留。
+# 2026-12-17 业主裁定：书房电动窗帘点位移西墙——x 7.0905→4.3255（轨西端+0.06），走线末段随点位西移。
 - id: sock_parent_curtain
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2 + DEC-2026-10-28-R05（随盒归位至中线 z=9.675）
   # 2026-12-11 业主裁定：改盒内绝对定位（原文沿墙口径见 note 与本条上方注释）
@@ -1228,8 +1230,8 @@
   room: study
   type: socket
   absolute: true
-  host_intent: "书房薄窗帘盒内东端（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
-  x: 7.0905
+  host_intent: "书房薄窗帘盒内西端（西墙侧）（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
+  x: 4.3255
   z: 9.30
   height: 2.10
   count: 1
@@ -1247,6 +1249,7 @@
 # 取 x=13.9839（距西端 0.06m）/ z=8.556（轨道中线）/ h=2.10（盒内腔 2.050–2.150）。原沿墙口径
 # （wall=w_be_west / wall_side=east / along=4.25 / face_offset=-0.06 / h=2.00，解算 (13.5104,8.517) 在盒平面外）
 # 作废，保留于 note 供追溯。盒只有 10cm 高，放不下 86 面板 → 保留 type: socket 但只做盒内预留线头。
+# 2026-12-17 业主裁定：东南房窗帘电源不能放玻璃幕墙上，退到窗帘盒西端靠实体墙侧——(13.9839,8.556)→(13.9539,8.456)，北退0.10离南玻璃、仍在盒内。
 - id: sock_study_curtain
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-06-R2 + DEC-2026-10-28-R05（随盒归位至中线 z=9.755）
   # 2026-12-11 业主裁定：改盒内绝对定位（原文沿墙口径见 note 与本条上方注释）
@@ -1254,9 +1257,9 @@
   room: bedroom_se
   type: socket
   absolute: true
-  host_intent: "客房薄窗帘盒内西端（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
-  x: 13.9839
-  z: 8.556
+  host_intent: "客房薄窗帘盒内西端靠实体墙侧（不落玻璃幕墙）（电动窗帘电机位，非家具对象；盒内预留电源线头，不装 86 面板）"
+  x: 13.9539
+  z: 8.456
   height: 2.10
   count: 1
   note: "客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机；原 (13.40,8.40) 偏离 curtain_box_study_south（z[7.60,7.85]）0.55m 且落在南飘窗窗洞包络内、无吊顶/无 route，现贴盒中线 z=7.72、h=2.65 与 curtain_box_study_south 盒底标高齐平；wall 仍挂 w_be_west 实体隔墙（非 suppress，且距 d_bese 门洞近缘 1.08m 不侵门洞），wall_side east 朝客房不变；西墙南端天花内走线到南墙窗帘电机；2026-08-27 随南墙凹进北移；2026-10-05 功能互换，id/位置不变；走线 route 见 config/mep-hvac-coordination.yaml）。2026-10-28 DEC-2026-10-28-R05：窗帘盒归位至南玻璃线内侧 z[9.63,9.88]（R04 登记复核项落地），本点随盒南移至新盒中线 z=9.755、距 d_bese 门洞沿墙远 3.2m 无侵扰；取电路由 strong-power-parent-child-guest-west-curtain 改为同墙竖直上行+沿墙南行两段正交折线。**2026-12-11 全屋排查交办（随客房南飘窗降轨）：客房南墙上飘窗 bedroom_se_south_bay（业主口语「沉箱」）是自墙线 z=8.676 向室内挑 1.16m、竖向占 2.150~2.885 的混凝土实体，本点原 h=2.65 整段埋在盒体里（解算坐标 (13.5104,8.517)、竖向交叠 0.500m），轨道与旧窗帘盒（完成面 2.735）同样埋在盒里；业主裁定「窗帘盒是得坐在上飘窗下面的」——轨道降到轨顶 2.12、薄窗帘盒挂到顶板底 2.150 之下（盒底 2.050）。本点随之由 h=2.65 降到 2.00（盒底 2.050 之下、飘窗底 2.150 之下，与主卧 sock_master_curtain 同款「贴在薄盒下方供电机」口径）；沿位 4.25 与解算坐标 (13.5104,8.517) 不动（沿位不动是为保住「距墙段端点 0.16m」不触发 warning：w_be_west 南端 z=8.676，移到轨道线 z=8.556 会掉到 0.12m），走线 strong-power-parent-child-guest-west-curtain 末段随点位落位。**2026-12-11 业主裁定（电动窗帘先不装）：定位来源由沿墙改为盒内绝对点位，落点 (13.9839, 8.556) h=2.10，在 curtain_box_study_south 内（盒 x[13.9239,15.9739] × z[8.476,8.636]、厚 0.10、盒底 2.050、顶板底 2.150），靠轨道西端 x=13.9239 侧（距西端 0.06m），电机装在轨道西端；本次改绝对点位后不再受「沿位距墙段端点 0.16m」warning 约束（点位已不在墙上）。盒只有 10cm 高，放不下 86 面板 → 本点保留 type: socket，只做盒内预留：盒内预留电源线头、不装 86 面板（业主 2026-12-11 裁定）；日后装电机时用电机自带电源盒接。原文沿墙口径（wall=w_be_west / wall_side=east / along=4.25 / face_offset=-0.06 / h=2.00，即解算 (13.5104,8.517) 在盒平面之外）随本次裁定作废，保留供追溯；回路归属 2026-12-14 前为 ordinary_power_parent_child、本轮改归 ordinary_power_guest；走线 strong-power-parent-child-guest-west-curtain 终点按点位 id 自动跟随到盒内 x=13.9839/z=8.556（路线 to_height 仍为 2.70 盒内空腔，与点位 h=2.10 的 0.60m 接驳 stub 由 mep-takeoff terminalDrop 派生）；sill_crossings: [bedroom_se_south_bay] 既有声明不变。"
