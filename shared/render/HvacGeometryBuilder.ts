@@ -51,8 +51,10 @@ function buildAnchorGeometry(descriptor: HvacEntityDescriptor): THREE.Mesh {
     : isIndoor
       ? new THREE.BoxGeometry(0.8, 0.12, 0.5)
       : new THREE.BoxGeometry(0.12, 0.12, 0.12);
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: STATUS_COLOR[anchor.status], roughness: 0.55 }));
-  mesh.castShadow = anchor.status === 'confirmed';
+  // 2026-12-16 侧长底短排查：内机/取电 anchor 是吊顶内辅助实体，状态色（confirmed 天蓝）会透过风槽读成蓝色方块；透明隐藏（吊顶内设备不外露；visible 保持 true 供图层开关/导出语义），外机保留状态色显示。
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: isOutdoor ? STATUS_COLOR[anchor.status] : 0x3a3a3a, roughness: 0.55 }));
+  mesh.castShadow = isOutdoor && anchor.status === 'confirmed';
+  if (!isOutdoor) { const m = mesh.material as THREE.MeshStandardMaterial; m.transparent = true; m.opacity = 0; m.depthWrite = false; }
   return mesh;
 }
 
@@ -112,9 +114,11 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
   // 2026-12-16 业主裁定「白色百叶、槽底涂黑」（white_louver_black_slot）：叶片与封头白、槽底黑，
   // 让真出风的洞口读成黑口、白叶之间透黑底；通长三层不再是一整条黑带。
   const whiteLouver = terminal.finish === 'white_louver_black_slot';
+  // white_abs_matte：底面短回风口全白哑光 ABS，槽底不涂黑、融入白顶（2026-12-16 侧长底短）。
+  const whiteAbs = terminal.finish === 'white_abs_matte';
   const blackTray = dark || whiteLouver;
-  const body = new THREE.MeshStandardMaterial({ color: blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
-  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver ? 0xf5f5f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
+  const body = new THREE.MeshStandardMaterial({ color: whiteAbs ? 0xf7f7f5 : blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
+  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver || whiteAbs ? 0xf5f5f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
   const statusLine = new THREE.LineBasicMaterial({ color: STATUS_COLOR[terminal.status] });
   const linearSlot = terminal.render_style === 'linear_slot';
   if (terminal.system === 'access') {

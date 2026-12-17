@@ -23,7 +23,7 @@ import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacDiagram, HvacTe
  *
  * 设计文档 tmp/capture/migration/phase5-survey.md §4.5-S1 验收铁律 ②：「探针 P1/P2/D 类漂移
  * 固化为测试（改 terminal/anchor 坐标 → 门禁必须红）」；P2 类原注明「迁移期断言」（M4）。
- * S2 已把 5 条送/回风路线的 inline `to:` 改绑 terminal id——P2 的「terminal 移位 → MEP 端点
+ * S2 已把 3 条送/回风路线的 inline `to:` 改绑 terminal id——P2 的「terminal 移位 → MEP 端点
  * 留原地、门禁红」断言随之语义反转为「端点跟随 + to_height 一致性」（§4.5-S2 范围明文），
  * 改写后的断言见下方三个「S2 改绑后」测试；本文件其余探针（P1/D/E8/E2/E7）不变。
  */
@@ -47,7 +47,7 @@ function sourcesOf(hvac: ProjectRenderFacts['hvac'] = hvacFacts, points: Electri
 }
 
 /**
- * 5 条送/回风路线的改绑点名（A §3.4 / B F1 两轨一致；issue #98 S2 已改绑 to: <terminal id>）。
+ * 3 条送/回风路线的改绑点名（A §3.4 / B F1 两轨一致；issue #98 S2 已改绑 to: <terminal id>）。
  * S2 验收铁律：resolveMepEndpoint 解出的端点必须与 terminal 声明位置逐位相等（≤1e-9），
  * to_height 必须等于 terminal.position.y——terminal.position 是唯一源，不再另存一份
  * 字面内联副本（S1 迁移期断言的 inline 表已删）。
@@ -56,11 +56,9 @@ const REBOUND_AIR_ROUTES = [
   { route: 'return-air-living', terminal: 'return_living' },
   { route: 'supply-air-dining', terminal: 'supply_dining' },
   { route: 'return-air-dining', terminal: 'return_dining' },
-  { route: 'supply-air-living-bottom', terminal: 'supply_living_bottom' },
-  { route: 'supply-air-dining-bottom', terminal: 'supply_dining_bottom' },
 ] as const;
 
-test('S2 改绑后：5 条送/回风路线 to 按 id 绑定 terminal，解出端点与原内联值逐位相等', () => {
+test('S2 改绑后：3 条送/回风路线 to 按 id 绑定 terminal，解出端点与原内联值逐位相等', () => {
   // S2 新语义（设计文档 §4.5-S2 / M4 改写，替代 S1 的「inline to 逐位副本」迁移期断言）：
   // ① to 必须是 terminal id（内联坐标副本已消灭，净减指标 1：5→0）；
   // ② resolveMepEndpoint(terminal id) 解出的 x/z 与原内联值逐位相等（≤1e-9）——resolver 的
@@ -122,7 +120,7 @@ test('S2 改绑后新语义（M4 反转）：terminal 移位 → MEP 端点跟�
     '端点跟随 terminal 后同样无该条告警——副本类失效模式随改绑消失');
 });
 
-test('E4 lint 扩层（S2 改绑后）：5 条送/回风路线按 id 绑定，端点绑定兜底全配置归零', () => {
+test('E4 lint 扩层（S2 改绑后）：3 条送/回风路线按 id 绑定，端点绑定兜底全配置归零', () => {
   // S1 时本断言是「5 条 inline `to:` 被 endpoint_not_bound_to_point 点名」（verify:mep errors
   // 130 里的 5 条 must_fix）；S2 改绑 to: <terminal id> 后 id 引用不进兜底，5 条归零——
   // verify:mep errors 130→125。绑定态本身（解出坐标逐位相等 + to_height 一致）由上一测试把守。
@@ -135,7 +133,7 @@ test('E4 lint 扩层（S2 改绑后）：5 条送/回风路线按 id 绑定，�
   }
 });
 
-test('探针 D 固化：客餐厅设备带（ceiling_living）与 17 个 band terminal（2026-12-16 A方案新增2个LD-deco装饰段，15→17） 的几何关系被钉住', () => {
+test('探针 D 固化：客餐厅设备带（ceiling_living）与 8 个 band terminal（2026-12-16 侧长底短删底出风/底装饰/检修口，17→8） 的几何关系被钉住', () => {
   // A §3.3 探针 D：ceiling_living 南缘 5.55→5.80、terminals 不动时，lint 提及这些 terminal 的
   // 条目 0→0——「终端坐标是分区几何的字面副本」这件事今天没有任何门禁。§6.3-1（terminal 的
   // 几何父对象）未裁，S1 **不写派生分支**，只把「现值关系」钉成对账断言：任一侧坐标变化即红，
@@ -146,7 +144,7 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 17 个 band te
   const band = diagram.terminals.filter((terminal) =>
     terminal.position.x >= x1 - 0.01 && terminal.position.x <= x2 + 0.01
     && terminal.position.z >= z1 - 0.01 && terminal.position.z <= z2 + 0.01);
-  assert.equal(band.length, 17, `设备带内风口数应为 17，实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
+  assert.equal(band.length, 8, `设备带内风口数应为 8，实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
   const row = (predicate: (terminal: HvacTerminal) => boolean): HvacTerminal[] => band.filter(predicate);
   const sideSouth = row((terminal) => terminal.mount_face === 'south');
   const sideNorth = row((terminal) => terminal.mount_face === 'north');
@@ -157,33 +155,30 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 17 个 band te
   const returnBottom = row((terminal) => duct(terminal) && terminal.position.z < (z1 + z2) / 2);
   const access = row((terminal) => terminal.system === 'access');
   assert.equal(sideSouth.length + sideNorth.length + supplyBottom.length + returnBottom.length + access.length, band.length,
-    '带内 17 个口必须恰好分成：南侧装 / 北侧装 / 下出风排 / 回风排 / 检修口');
-  assert.equal(access.length, 1, '带内检修口当前 1 个（access_dining）');
-  assert.ok(sideSouth.length > 0 && sideNorth.length > 0 && supplyBottom.length > 0 && returnBottom.length > 0);
+    '带内 8 个口必须恰好分成：南侧装 / 北侧装 / 下出风排 / 回风排 / 检修口');
+  assert.equal(access.length, 0, '带内检修口当前 0 个（access_dining 已合并进 return_dining 回检一体）');
+  assert.equal(supplyBottom.length, 0, '侧长底短：底面无下出风排');
+  assert.equal(returnBottom.length, 2, '底面只剩客厅/餐厅两段短回风');
+  assert.ok(sideSouth.length > 0 && sideNorth.length > 0 && returnBottom.length > 0);
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
   for (const terminal of sideSouth) assert.ok(Math.abs(terminal.position.z - (z2 + 0.010)) < 1e-9, `南侧装 ${terminal.id} z 应 = 带南界+0.010`);
   for (const terminal of sideNorth) assert.ok(Math.abs(terminal.position.z - z1) < 1e-9, `北侧装 ${terminal.id} z 应 = 带北界`);
-  // ② 两排底面行位由带的南北中心派生（A §3.2：均值 4.8775 = 带中心；2026-11-28 业主裁定 B3 两排北移 0.0475m，旧均值 4.925 作废）
-  const supplyZ = supplyBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / supplyBottom.length;
-  const returnZ = returnBottom.reduce((sum, terminal) => sum + terminal.position.z, 0) / returnBottom.length;
-  assert.ok(Math.abs((supplyZ + returnZ) / 2 - (z1 + z2) / 2) < 1e-9, '两排底面行位均值必须等于设备带南北中心');
-  // ③ y 与带底面的记录差（A §3.2：侧装 +0.150、底装送 +0.000 / 回 −0.010；底面 = 原顶 − thickness）
-  const supplyY = supplyBottom.reduce((sum, terminal) => sum + terminal.position.y, 0) / supplyBottom.length;
+  // ② 侧长底短后底面只剩回风排：回风行位在带北半（z<带中心），侧装 y 与回风 y 差 0.16
   const returnY = returnBottom.reduce((sum, terminal) => sum + terminal.position.y, 0) / returnBottom.length;
   const sideY = [...sideSouth, ...sideNorth].reduce((sum, terminal) => sum + terminal.position.y, 0) / (sideSouth.length + sideNorth.length);
-  assert.ok(Math.abs(sideY - supplyY - 0.150) < 1e-9, `侧装 y 应 = 下出风 y + 0.150，实际 ${sideY} vs ${supplyY}`);
-  assert.ok(Math.abs(supplyY - returnY - 0.010) < 1e-9, `下出风 y 应 = 回风 y + 0.010，实际 ${supplyY} vs ${returnY}`);
+  assert.ok(returnBottom.every((terminal) => terminal.position.z < (z1 + z2) / 2), '短回风应在设备带北半底面');
+  assert.ok(Math.abs(sideY - returnY - 0.160) < 1e-9, `侧装 y 应 = 回风 y + 0.160，实际 ${sideY} vs ${returnY}`);
 });
 
-test('E8 serves_unit：写错宿主 id 现在必抛，真实配置 3 个检修口全部解析', () => {
+test('E8 serves_unit：写错宿主 id 现在必抛，真实配置检修口已清零（回检一体）', () => {
   const broken = {
     ...hvacFacts,
-    plans: [{ ...plan, diagram: { ...diagram, terminals: diagram.terminals.map((terminal) => terminal.id === 'access_dining' ? { ...terminal, serves_unit: 'ac_typo' } : terminal) } }],
+    plans: [{ ...plan, diagram: { ...diagram, terminals: diagram.terminals.map((terminal) => terminal.id === 'supply_living' ? { ...terminal, serves_unit: 'ac_typo' } : terminal) } }],
   };
   assert.throws(() => validateProjectHvacFacts(broken, { electrical, ceiling }), /serves unknown ceiling unit: ac_typo/);
   validateProjectHvacFacts(hvacFacts, { electrical, ceiling });
   const access = diagram.terminals.filter((terminal) => terminal.system === 'access');
-  assert.equal(access.length, 1); // 2026-12-16 access_child/access_study 删除（改回检一体）
+  assert.equal(access.length, 0); // 2026-12-16 侧长底短 access_dining 合并回风，检修口清零
   for (const terminal of access) assert.ok(ceiling.some((zone) => zone.id === terminal.serves_unit), `${terminal.id} 的 serves_unit 必须存在`);
 });
 
@@ -222,7 +217,8 @@ test('E2/E7 回归：真实 config 的全部 MEP 路线端点解析与 hvac anch
   // 2026-11-27 PR #270：机器人泊位上下水 +2 条路线，137→139。
   // 2026-11-28 地插方案落地（首轮盲审 B-1 修复）：删 3 条地插路由、加 1 条中心地插路由，139→137。
   const report = resolveMepRoutes(mepConfig, sourcesOf());
-  assert.equal(report.total, 177); // 2026-12-16 业主裁定「弱电不走吊顶」删 weak-ap-master，178→178；上一态 178 = 2026-12-16 四间卧室书房下出风口支管 +4，175→178；上一态 175 = 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线，178→175；2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→178；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，178→180；同日 PR #291 新增 strong-floor-rooms-child-east，180→181；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→178；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），178→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→178 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 4 条、删 1 条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173 // 2026-12-13 合入 landing：删梳妆台专用插座及其路线，173→172 // 2026-12-12 阳台盆退场删 water-balcony-basin/drain-balcony-basin-to-riser 两路线 175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174 // 沿革：2026-12-06 浴霸线控面板追改 175→178；2026-12-05 走地整改 155→175；飘窗补光 147→158；厨房照明并线 158→154；烟道建模 154→155；2026-12-07 全屋筒灯评审 178→178  assert.equal(report.unresolved, 0);
+  assert.equal(report.total, 171); // 2026-12-16 侧长底短删 6 条底出风支管，177→171；上一态 178 = 2026-12-16 业主裁定「弱电不走吊顶」删 weak-ap-master，179→178；上一态 179 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线，179→175；2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→179；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；同日 PR #291 新增 strong-floor-rooms-child-east，180→181；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179；上一态 2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先），179→178 // 2026-12-14 室内点位与开关：CTRL-03 新增 strong-power-corridor-west-sensor-night、PRIV-04 新增 strong-floor-master-bath-exit-west / strong-floor-master-entry-north，176→179 // 2026-12-14 合并客厅半去客厅化/玄关改造：新增 4 条、删 1 条，173→176 // 2026-12-14 新增垃圾处理器走地路线 strong-floor-disposer-kitchen-disposer，172→173 // 2026-12-13 合入 landing：删梳妆台专用插座及其路线，173→172 // 2026-12-12 阳台盆退场删 water-balcony-basin/drain-balcony-basin-to-riser 两路线 175→173 // 2026-12-10 床边对称性核查：客房北床头灯控新增供电路线 strong-light-bedrooms-study-guest-bed-n，174→175；合并树实算=175 // 2026-12-10 批 A：删中心地插支线 strong-floor-living-living-center，175→174 // 沿革：2026-12-06 浴霸线控面板追改 175→179；2026-12-05 走地整改 155→175；飘窗补光 147→158；厨房照明并线 158→154；烟道建模 154→155；2026-12-07 全屋筒灯评审 179→178
+  assert.equal(report.unresolved, 0);
   const livingAnchor = diagram.anchors.find((a) => a.id === 'indoor_living')!;
   assert.ok(livingAnchor.ref, 'indoor_living 须以 ref 引用吊顶机位');
   const livingZone = ceiling.find((z) => z.id === livingAnchor.ref!.id)!;
@@ -314,7 +310,7 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
   // anchor 21（position 8 / ref 13）。空源下 27 非候选 terminal + 8 带 position
   // anchor = 35，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 37, '空源下 29 个非候选 terminal（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  assert.equal(result.index.hvac.all.size, 24, '空源下 29 个非候选 terminal（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -332,7 +328,7 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
   // 2026-12-09 实算：anchor 21 + 非候选 terminal 27 = 48（2026-12-16 A方案新增2个LD-deco装饰段）。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 50, `声明态期望集应为 50 个（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50； id，实际 ${ids.length}`);
+  assert.equal(ids.length, 37, `声明态期望集应为 37 个（2026-12-16 侧长底短：删 6 底出风+6 底装饰段+access_dining 合并回风，50→37； id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');

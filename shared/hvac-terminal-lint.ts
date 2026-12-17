@@ -101,6 +101,14 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     mount_face: 'south', z: 5.52, x1: 12.9404, x2: 13.4704,
     basis: '2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09',
   },
+  {
+    mount_face: 'south', z: 5.52, x1: 7.4005, x2: 7.6505,
+    basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）',
+  },
+  {
+    mount_face: 'north', z: 4.30, x1: 13.2204, x2: 13.4704,
+    basis: '2026-12-16 侧长底短定型：北行东端留 0.25m 实心白边（LD-deco-side-north 收到 x=13.2204）',
+  },
 ];
 
 export interface HvacTerminalLintInput {
@@ -287,7 +295,7 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
   }
 
   const blanksFor = (row: Row): LdDecoIntentionalBlank[] => LD_DECO_INTENTIONAL_BLANKS.filter((blank) =>
-    blank.mount_face === row.mountFace && Math.abs(blank.z - row.z) <= LD_DECO_ROW_EPSILON_M);
+    blank.mount_face === row.mountFace && Math.abs(blank.z - row.z) <= LD_DECO_ROW_EPSILON_M).sort((a, b) => a.x1 - b.x1);
 
   for (const row of rows) {
     const hasDeco = row.segments.some((segment) => segment.terminal.kind === 'decorative_louver');
