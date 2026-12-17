@@ -49,6 +49,10 @@ export interface ResolvedOpening {
    */
   door_leaf_width?: number;
   door_leaf_height?: number;
+  /** 门型（2026-12-17 主卫三七折叠门）：folding_37=铝合金三七折叠门，小扇铰链侧、大扇折叠；缺省普通平开。 */
+  door_style?: 'folding_37';
+  /** 三七折叠小扇占成品门宽比例（0.30=三七开）；仅 door_style=folding_37 消费。 */
+  door_fold_small_ratio?: number;
 }
 
 export interface RoomLayout {
@@ -300,6 +304,8 @@ export interface OpeningDef {
    */
   door_leaf_width?: number;
   door_leaf_height?: number;
+  door_style?: 'folding_37';
+  door_fold_small_ratio?: number;
 }
 
 export interface HouseRoom {

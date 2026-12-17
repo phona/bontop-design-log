@@ -357,7 +357,7 @@ function resolveWall(
 }
 
 function resolveOpening(
-  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end'; door_clearance?: boolean; pocket_frame?: 'single' | 'multi'; frame_depth?: number; frame_mount_side?: 'north' | 'south' | 'east' | 'west'; conceal_header?: boolean; door_leaf_width?: number; door_leaf_height?: number },
+  op: { id: string; type: string; wall: string; anchor: string; offset: number; width: number; height: number; sill?: number; room?: string; swing?: 'inward' | 'outward'; hinge?: 'start' | 'end'; door_clearance?: boolean; pocket_frame?: 'single' | 'multi'; frame_depth?: number; frame_mount_side?: 'north' | 'south' | 'east' | 'west'; conceal_header?: boolean; door_leaf_width?: number; door_leaf_height?: number; door_style?: 'folding_37'; door_fold_small_ratio?: number },
   wall: ResolvedWall,
   vmap: Map<string, VMap>
 ): NonNullable<ResolvedWall['openings']>[number] {
@@ -406,6 +406,8 @@ function resolveOpening(
     conceal_header: op.conceal_header,
     door_leaf_width: op.door_leaf_width,
     door_leaf_height: op.door_leaf_height,
+    door_style: op.door_style,
+    door_fold_small_ratio: op.door_fold_small_ratio,
   };
 }
 

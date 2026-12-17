@@ -755,7 +755,7 @@ walls:
     structure: new_partition
     structure_status: inferred
     openings:
-      - { id: d_mbath, type: door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, door_leaf_height: 2.1, room: master_bath, swing: inward, hinge: end }  # 参照 d_mbath：MW790，X 800..1590；2026-12-04 业主裁定放弃口袋门改普通平开门——向主卫内开（swing: inward + room: master_bath）、合页在东（墙 v_mb_sw→v_mbath_se 西→东，hinge: end）；洞口位置尺寸不变；口袋门元素 mbath_single_pocket_door 同批退场；2026-12-14 业主裁定卫生间门扇高 2.1m，故只声明 door_leaf_height: 2.1、不声明 door_leaf_width；主卫门扇宽未定，图中 790 为毛坯宽占位，待门厂按贴砖面复尺；主卫自此进入完成态门分支：门头回填 300mm、成品门框 50mm + 60×20 套线，DXF/平面图按毛坯宽回落出「成品门 790」（该 790 不是门扇规格）
+      - { id: d_mbath, type: door, anchor: v_mb_sw, offset: 1.375, width: 0.79, height: 2.45, door_leaf_height: 2.1, door_style: folding_37, door_fold_small_ratio: 0.3, room: master_bath, swing: inward, hinge: end }  # 参照 d_mbath：MW790，X 800..1590；2026-12-04 业主裁定放弃口袋门改普通平开门——向主卫内开（swing: inward + room: master_bath）、合页在东（墙 v_mb_sw→v_mbath_se 西→东，hinge: end）；洞口位置尺寸不变；口袋门元素 mbath_single_pocket_door 同批退场；2026-12-14 业主裁定卫生间门扇高 2.1m，故只声明 door_leaf_height: 2.1、不声明 door_leaf_width；主卫门扇宽未定，图中 790 为毛坯宽占位，待门厂按贴砖面复尺；主卫自此进入完成态门分支：门头回填 300mm、成品门框 50mm + 60×20 套线，DXF/平面图按毛坯宽回落出「成品门 790」（该 790 不是门扇规格）；2026-12-17 业主定型改铝合金三七折叠门（参考图：黑框油砂/水纹玻璃、磁吸锁、加厚型材、3C钢化）：小扇合页在东、大扇折叠向主卫内开，三七分按成品宽 790 占位小扇约237/大扇约553（门厂按贴砖面复尺后分扇随总宽同比例），玻璃透光不透影；折叠全开双扇叠合东侧、最大内侵约大扇宽553mm（z至约2.05、x约1.87–1.95），与东墙浴室柜西脸（x约2.23）横向错开不干涉、与西淋浴区不干涉，扫掠远小于原平开790；代价是折叠叠厚占净宽，净通行约600–650mm（门厂深化确认叠厚/框宽后定），门洞与门扇高2.1不变
     finish:
       tile_bands:
         - id: walltile_mbath_south_shower

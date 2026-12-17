@@ -39,7 +39,7 @@ import { singlePocketDoorGeometry } from '../render/SinglePocketDoorGeometry.js'
 import { multiPanelSlidingDoorGeometry } from '../render/MultiPanelSlidingDoorGeometry.js';
 import { centerlineSamples } from '../arc-polyline.js';
 import { wallSolidPieces, wallSourceSegments } from '../wall-segments.js';
-import { doorLeaf, doorLeafSize, finishedDoorOpenings, openingEnds, openingSourceSegment } from '../door-swing.js';
+import { doorLeaf, doorLeafSize, finishedDoorOpenings, foldingDoorLeafWidths, openingEnds, openingSourceSegment } from '../door-swing.js';
 import { layoutDoorAnnotations, type DoorAnnotationSpec } from '../door-annotations.js';
 import { toDxf } from '../dxf/project-dxf.js';
 import { centerOffsetVector, faceDistance, wallFaces, wallSegmentAxis, type LineDatum, type WallFaceInput } from '../wall-faces.js';
@@ -130,6 +130,8 @@ export interface PlanOpeningInput {
   /** 成品门扇宽 / 高（缺省 = 毛坯洞口）：门扇线与开启弧按成品门宽画，与 3D 门板同一组数（shared/door-swing.ts）。 */
   door_leaf_width?: number;
   door_leaf_height?: number;
+  door_style?: 'folding_37';
+  door_fold_small_ratio?: number;
 }
 
 export interface FloorPlanInput {
@@ -354,6 +356,14 @@ function emitOpeningSymbol(
   // 图纸方向：local (x,z) → 图纸 (x,−z)。
   const tip: [number, number] = [hx + leaf.dir.x * leaf.width * 1000, hy - leaf.dir.z * leaf.width * 1000];
   out.push({ kind: 'line', layer: 'door', x1: n(hx), y1: n(hy), x2: n(tip[0]), y2: n(tip[1]) });
+  const foldingPlan = foldingDoorLeafWidths(opening);
+  if (foldingPlan) {
+    // 三七折叠：分扇线落在小扇末端（合页侧起 small），短横线标折叠铰位置。
+    const jx = hx + leaf.closedDir.x * foldingPlan.small * 1000;
+    const jy = hy - leaf.closedDir.z * foldingPlan.small * 1000;
+    const px = -leaf.closedDir.z * 60; const py = -leaf.closedDir.x * 60;
+    out.push({ kind: 'line', layer: 'door', x1: n(jx - px), y1: n(jy - py), x2: n(jx + px), y2: n(jy + py) });
+  }
   // 开启弧线：从门扇尖端扫到锁边（门扇关闭时的另一端，即门框锁侧框处；有侧边回填时在毛坯洞口边之内），
   // 取不超过 180° 的那段。
   const latch: [number, number] = [hx + leaf.closedDir.x * leaf.width * 1000, hy - leaf.closedDir.z * leaf.width * 1000];

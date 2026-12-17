@@ -34,6 +34,10 @@ export interface DoorOpeningRef {
   /** 成品门扇宽 / 高（米），缺省 = 毛坯洞口；3D 墙按 finishedDoorCut 补实，拆改层派生回填幽灵体。 */
   door_leaf_width?: number;
   door_leaf_height?: number;
+  /** 门型：folding_37=三七折叠门（小扇在合页侧）；缺省普通平开。 */
+  door_style?: 'folding_37';
+  /** 三七折叠小扇比例（0.30）；仅 folding_37 消费，assertDoorLeafSize fail-closed 校验。 */
+  door_fold_small_ratio?: number;
 }
 
 /** 门扇朝「声明房间」一侧的墙法向（local，y-up）。 */
@@ -293,10 +297,11 @@ export function doorLeafSize(opening: Pick<DoorOpeningRef, 'width' | 'door_leaf_
  * 写在窗洞上的字段都在解析层拒绝——留给渲染层就是一块负宽的回填，或一个没有报错的被忽略字段。
  */
 export function assertDoorLeafSize(
-  opening: { id: string; type?: string; width: number; height: number; door_leaf_width?: number; door_leaf_height?: number },
+  opening: { id: string; type?: string; width: number; height: number; door_leaf_width?: number; door_leaf_height?: number; door_style?: string; door_fold_small_ratio?: number },
   label = 'Opening',
 ): void {
-  if (opening.door_leaf_width === undefined && opening.door_leaf_height === undefined) return;
+  if (opening.door_leaf_width === undefined && opening.door_leaf_height === undefined
+    && opening.door_style === undefined && opening.door_fold_small_ratio === undefined) return;
   const name = `${label} ${opening.id}`;
   if (opening.type !== 'door') throw new Error(`${name}: door_leaf_width/door_leaf_height only apply to type door (got ${opening.type ?? 'untyped'})`);
   for (const [field, value, rough] of [
@@ -307,4 +312,30 @@ export function assertDoorLeafSize(
     if (!Number.isFinite(value) || value <= 0) throw new Error(`${name}: ${field} must be a finite positive number (got ${value})`);
     if (value > rough + LEAF_SIZE_EPSILON) throw new Error(`${name}: ${field} ${value} exceeds the rough opening (${rough}); the finished leaf must fit inside it`);
   }
+  if (opening.door_style !== undefined && opening.door_style !== 'folding_37') {
+    throw new Error(`${name}: door_style must be folding_37 (got ${opening.door_style})`);
+  }
+  if (opening.door_fold_small_ratio !== undefined && opening.door_style !== 'folding_37') {
+    throw new Error(`${name}: door_fold_small_ratio only applies to door_style folding_37`);
+  }
+  if (opening.door_style === 'folding_37') {
+    const ratio = opening.door_fold_small_ratio ?? 0.3;
+    if (!Number.isFinite(ratio) || ratio < 0.2 || ratio > 0.45) {
+      throw new Error(`${name}: door_fold_small_ratio must be within [0.2, 0.45] (got ${ratio})`);
+    }
+  }
+}
+
+/**
+ * 三七折叠门分扇宽（单一实现）：小扇在合页侧、大扇折叠，比例按成品门宽分。
+ * 3D 双扇、平面/DXF 分扇线、采购登记共用；非折叠门返回 null。
+ * 折叠全开时双扇叠合于合页侧、平面近垂直墙面，最大内侵约大扇宽。
+ */
+export function foldingDoorLeafWidths(
+  opening: Pick<DoorOpeningRef, 'width' | 'door_leaf_width' | 'door_style' | 'door_fold_small_ratio'>,
+): { small: number; big: number; total: number } | null {
+  if (opening.door_style !== 'folding_37') return null;
+  const total = opening.door_leaf_width ?? opening.width;
+  const small = total * (opening.door_fold_small_ratio ?? 0.3);
+  return { small, big: total - small, total };
 }

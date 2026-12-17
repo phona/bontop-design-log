@@ -3,7 +3,7 @@ import type { CurtainPoint, ElectricalPoint, FurnishingsYaml, HvacDiagram, Light
 import { CONDENSATE_CHAIN_FURNITURE_TYPES } from '../types.js';
 import { buildInfrastructure } from './InfrastructureBuilder.js';
 import { type PointMountHost, type PointWall } from '../point-placement.js';
-import { DOOR_FRAME_THICK, doorInwardNormal, doorLeafSize, doorLeafSpan, finishedDoorOpenings, openingAlongWall, openingSourceSegment } from '../door-swing.js';
+import { DOOR_FRAME_THICK, doorInwardNormal, doorLeafSize, doorLeafSpan, finishedDoorOpenings, foldingDoorLeafWidths, openingAlongWall, openingSourceSegment } from '../door-swing.js';
 import { buildPlacementIndexes } from '../placement-indexes.js';
 import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
@@ -626,6 +626,35 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       // 墙长已在上方判过 ≥ 0.001，不会返回 null。
       const span = doorLeafSpan(source, opening)!;
       const hinge = { x: source.x1 + ux * span.hingeT, z: source.z1 + uz * span.hingeT };
+      const folding = foldingDoorLeafWidths(opening);
+      if (folding) {
+        // 三七折叠门（2026-12-17 主卫定型）：闭合态双扇在墙面内，小扇合页侧、大扇折叠，
+        // 哑光黑铝框 + 油砂/水纹玻璃（透光不透影，半透明白）；分扇宽走 foldingDoorLeafWidths。
+        const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
+        const blackFrame = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.45, metalness: 0.35 });
+        const frostedGlass = new THREE.MeshStandardMaterial({ color: 0xeef2f0, transparent: true, opacity: 0.62, roughness: 0.65, metalness: 0.0, side: THREE.DoubleSide });
+        let alongLeaf = 0;
+        for (const [part, leafPartW] of [['small', folding.small], ['big', folding.big]] as const) {
+          const cx = hinge.x + closedDir.x * (alongLeaf + leafPartW / 2);
+          const cz = hinge.z + closedDir.z * (alongLeaf + leafPartW / 2);
+          const leafFrame = new THREE.Mesh(new THREE.BoxGeometry(leafPartW, leafH, 0.035), blackFrame);
+          leafFrame.position.set(cx, sill + leafH / 2, cz);
+          leafFrame.rotation.y = wallRotation; make(leafFrame, `${opening.id}:folding:${part}`);
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(leafPartW - 0.07, 0.05), leafH - 0.07, 0.012), frostedGlass);
+          glass.position.set(cx, sill + leafH / 2, cz);
+          glass.rotation.y = wallRotation; make(glass, `${opening.id}:folding:${part}:glass`);
+          alongLeaf += leafPartW;
+        }
+        // 磁吸锁把手在大扇靠折叠铰一侧（距分扇线 60mm），双面。
+        const handleMatFold = new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.5, roughness: 0.4 });
+        for (const face of [-1, 1] as const) {
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.02), handleMatFold);
+          const hx = hinge.x + closedDir.x * (folding.small + 0.13) + wallNormal.x * face * 0.035;
+          const hz = hinge.z + closedDir.z * (folding.small + 0.13) + wallNormal.z * face * 0.035;
+          handle.position.set(hx, sill + 1.05, hz);
+          handle.rotation.y = wallRotation; make(handle, `${opening.id}:folding:handle:${face < 0 ? 'in' : 'out'}`);
+        }
+      } else {
       const panelDir = inward ? inwardNormal : wallNormal;
       panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
@@ -652,6 +681,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         const lever = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.018, 0.018), handleMat);
         lever.position.set(leafW / 2 - 0.12, 0, face * 0.035);
         addPanelDetail(lever, 'handle-lever');
+      }
       }
       const frameThick = DOOR_FRAME_THICK;
       const hasFinishedFrame = hasFinishedLeaf;
