@@ -45,6 +45,14 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 干线 3.2pt、专业色提高饱和度，A3 缩 A4 仍可辨。虚线只留待核语义，
 管线一律实线、候选身份靠横幅+图例声明。
 
+家具尺寸（2026-12-17 业主：「家具尺寸能不能一起弄上去，不然水电
+交底设计有出入，我也不是都知道尺寸」）：区域点位图家具外廓由极淡
+升为可辨灰线，大件/固定家具（柜体/床/沙发/餐桌/台盆/电器等，椅凳
+与软装小件不标防密麻）在外廓中心标中文名 + 长×深 mm，尺寸取 DXF
+A-FURN 外框包络（与模型同源，不另算摆位）；施工包附页加分区域
+家具尺寸表（平面范围 x/z + 外廓周边关联点位），交底时点位与家具
+边沿相对关系一眼可核。分系统全屋图不标家具尺寸（密麻），看区域图。
+
 自由端清理（2026-12-16 业主指分系统电气图：「路线怎么还有这个
 问题？」）：DXF 标注引线与管线同图层（TextLayout.placeLabel 挪过的
 文字补引线，路线/升降/支撑文字皆然），实测 480/1130 条专业层 LINE
@@ -452,6 +460,111 @@ def group_point_entities(ents, layers) -> list[dict]:
 
 
 
+# 家具 type → 中文名（DXF A-FURN 文字只有 type；已带中文的如烟道井
+# 原样用）。只收大件/固定件，软装小件不在交底图上标尺寸。
+FURNITURE_ZH = {
+    "bed_180": "床", "bed_150": "床",
+    "master_north_wall_wardrobe_950": "衣柜",
+    "master_bedside_cabinet_350_north": "床头柜",
+    "master_dressing_cabinet_600": "梳妆柜",
+    "master_dressing_table": "梳妆台",
+    "wardrobe_180": "衣柜", "desk": "书桌", "shelf": "书架",
+    "study_seasonal_wardrobe_wall": "衣柜墙",
+    "tv_display_cabinet": "展示柜",
+    "low_chest_closed_105_niche": "低柜",
+    "low_chest_closed_105": "低柜",
+    "low_chest_closed_105_light": "低柜",
+    "tv_65_mobile_stand": "电视架", "sofa_3seat": "三人沙发",
+    "entry_half_height_cabinet": "玄关半高柜",
+    "entry_pegboard_wall": "洞洞板",
+    "cabinet_base": "地柜", "dining_table_round": "圆餐桌",
+    "fridge": "冰箱", "waterbar_low_cabinet_800_preview": "餐边柜",
+    "kitchen_cabinet_run": "橱柜", "dishwasher": "洗碗机",
+    "gas_stove": "灶台", "range_hood": "烟机", "sink": "水槽柜",
+    "robot_dock_gbath": "机器人基站", "toilet": "马桶",
+    "mb_washbasin_cabinet": "台盆柜", "vanity": "台盆柜",
+    "mirror_cabinet_gbath": "镜柜", "water_heater": "热水器",
+    "washer": "洗衣机", "dryer": "烘干机",
+    "garden_entry_station": "入户柜",
+}
+# 不标尺寸的类型（椅凳/软装/台面小电/与柜体重叠的台面桥）：
+# 标了只会密麻，且与水电点位定位无关。
+FURNITURE_LABEL_EXCLUDE = {
+    "chair", "dining_chair", "stool_round", "dressing_stool",
+    "side_table", "footstool_movable", "plant_stand_legged",
+    "plant_fiddle", "floor_lamp", "table_lamp_small",
+    "table_lamp_dining", "towel_set", "exhaust_fan",
+    "kitchen_countertop_bridge", "entry_pegboard_slot_strip",
+    "mijia_instant_dispenser_s1_preview", "coffee_machine_em450",
+    "mijia_ro_purifier_1400g_under_sink_preview",
+    # 与宿主柜同心叠标：水槽段在橱柜段内、烟机在灶台柜上方，
+    # 平面标宿主柜即可，尺寸表同口径不重复列
+    "sink", "range_hood",
+}
+
+
+def furniture_zh_name(type_text: str) -> str:
+    """家具中文名：DXF 文字已含中文（烟道井/包管）原样用。"""
+    if any("\u4e00" <= ch <= "\u9fff" for ch in type_text):
+        return type_text
+    return FURNITURE_ZH.get(type_text, type_text)
+
+
+def group_furniture_entities(ents) -> list[dict]:
+    """把 A-FURN 外框线与家具文字按实体顺序配对。
+
+    DXF 逐件顺序写：4 条外框线 →（烟道类 2 个 SOLID）→ 家具文字
+    （emitFurniture 真实结构）；相邻柜段共端点，按连通域分组会把
+    整排橱柜并成一件，故与点位同理只认顺序。尺寸 = 外框包络
+    长×深（mm），与模型摆位同源、渲染器不另算。
+    返回 [{type, name, x, y, x0, x1, y0, y1, long_mm, short_mm}]，
+    x/y 为文字锚点（家具中心），坐标均为 DXF mm。
+    """
+    grouped = []
+    lines = []
+    for e in ents:
+        if e.dxf.layer != "A-FURN":
+            continue
+        if e.dxftype() == "LINE":
+            lines.append(e)
+        elif e.dxftype() == "TEXT" and lines:
+            xs, ys = [], []
+            for line in lines:
+                xs += [line.dxf.start.x, line.dxf.end.x]
+                ys += [line.dxf.start.y, line.dxf.end.y]
+            width, depth = max(xs) - min(xs), max(ys) - min(ys)
+            grouped.append({
+                "type": e.dxf.text.strip(),
+                "name": furniture_zh_name(e.dxf.text.strip()),
+                "x": e.dxf.insert.x, "y": e.dxf.insert.y,
+                "x0": min(xs), "x1": max(xs),
+                "y0": min(ys), "y1": max(ys),
+                "long_mm": round(max(width, depth)),
+                "short_mm": round(min(width, depth)),
+            })
+            lines = []
+    return grouped
+
+
+def is_major_furniture(item: dict) -> bool:
+    """交底图上标尺寸的家具：大件/固定件，椅凳软装小件不标。"""
+    if item["type"] in FURNITURE_LABEL_EXCLUDE:
+        return False
+    if item["type"].startswith(("wall_art", "vase_")):
+        return False
+    if item["type"] in ("water_heater", "robot_dock_gbath"):
+        return True  # 小件但与水电点位强相关（燃气/给排水/插座）
+    return item["long_mm"] >= 600 and item["short_mm"] >= 140
+
+
+def furniture_label_text(item: dict) -> str:
+    """图面家具标注：中文名 + 长×深 mm（名已带尺寸的烟道类不重复）。"""
+    if "×" in item["name"]:
+        return item["name"]
+    return f"{item['name']}\n{item['long_mm']}×{item['short_mm']}"
+
+
+
 # 专业 → 该专业点位所在 DXF 图层（尖刺修剪时判定线段端点是否接点位；
 # 只认同专业点位，无关点位贴得再近也不能保住一条悬空支刺）
 DISCIPLINE_POINT_LAYERS = {
@@ -696,6 +809,9 @@ class BriefingData:
                         if retired_reason(p) is not None}
         self.pending_ids = {pid for pid, p in self.points.items()
                             if is_pending_point(p)}
+        self.furniture = group_furniture_entities(self.ents)
+        for item in self.furniture:
+            item["room"] = self._room_at(item["x"] / 1000, -item["y"] / 1000)
         self.routes = {r["id"]: r for r in coordination.get("routes", [])}
         self.route_lines = group_route_entities(self.ents, set(self.routes))
         # 同专业点位圈心（尖刺修剪判定线段端点是否接点位）
@@ -711,6 +827,28 @@ class BriefingData:
             if e.dxftype() == "CIRCLE" and (
                 e.dxf.layer in ("M-CAND", "M-ROUTE")
                 or discipline_of_layer(e.dxf.layer) is not None)]
+
+    def _room_at(self, x: float, z: float):
+        """家具中心所在房间（房间 boundary 多边形包含判定，本地坐标 m）。
+
+        DXF 家具文字不带房间；区域归属不能按裁切窗猜——客卫台盆在
+        区域2裁切窗内但属区域5。中心落在哪个房间多边形里归哪个，
+        都不在（如贴墙中心压线）返回 None，附页显形不猜。
+        """
+        for rid, room in self.rooms.items():
+            corners = [self.vertices[vid]
+                       for vid in room.get("boundary", [])
+                       if vid in self.vertices]
+            if len(corners) < 3:
+                continue
+            inside = False
+            for (x1, z1), (x2, z2) in zip(corners, corners[1:] + corners[:1]):
+                if (z1 > z) != (z2 > z):
+                    if x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
+                        inside = not inside
+            if inside:
+                return rid
+        return None
 
     def region_bounds(self, room_ids: list[str], margin_mm: float = 700):
         xs, zs = [], []
@@ -984,7 +1122,9 @@ class Sheet:
                 if quiet_walls and layer in ("A-WALL-DEMO", "A-WALL-INFILL"):
                     color, lw = "#CCCCCC", 0.7
                 if furniture == "faint" and layer == "A-FURN":
-                    color, lw = "#E6E6E6", 0.4
+                    # 家具外廓须可辨（2026-12-17 业主加家具尺寸）：
+                    # 极淡线 + 尺寸标注才看得出点位相对家具边沿在哪
+                    color, lw = "#C4C4C4", 0.65
                 ax.plot([s.x, en.x], [s.y, en.y],
                         color="#BDBDBD" if faint else color, lw=lw, linestyle=ls,
                         solid_capstyle="round", zorder=2)
@@ -1009,6 +1149,42 @@ class Sheet:
                         bbox=dict(facecolor="white", alpha=0.78,
                                   edgecolor="none", pad=1.6))
                     self.placer.reserve(lx, ly, len(text) * 260, 420)
+
+    def draw_furniture_labels(self, room_ids, z_clip=None):
+        """区域图家具尺寸标注：大件家具中心标中文名 + 长×深 mm。
+
+        只标本区房间的家具（中心所在房间判定，见 _room_at），客餐厅
+        南北两区按 z_clip 分；标注盒预留进 placer，点位标注随后
+        自动避让。字号小于点位标注、灰色，不与点位抢图面。
+        """
+        labelled = 0
+        for item in self.data.furniture:
+            if not is_major_furniture(item):
+                continue
+            if item.get("room") not in room_ids:
+                continue
+            if item["type"] == "mirror_cabinet_gbath":
+                continue  # 与台盆柜同心，图面只标台盆柜（附页仍列）
+            if z_clip is not None and item.get("room") == "living_dining":
+                z = -item["y"] / 1000
+                if not (z_clip[0] - 0.3 <= z <= z_clip[1] + 0.3):
+                    continue
+            if not _in_bounds(item["x"], item["y"], self.view):
+                continue
+            text = furniture_label_text(item)
+            self.ax.text(
+                item["x"], item["y"], text, fontproperties=FONT,
+                fontsize=7.5, color="#616161", ha="center", va="center",
+                zorder=5, linespacing=1.25,
+                bbox=dict(facecolor="white", alpha=0.72,
+                          edgecolor="none", pad=1.2))
+            lines = text.split("\n")
+            self.placer.reserve(
+                item["x"] - max(len(t) for t in lines) * 130,
+                item["y"] - 260 * len(lines) / 2,
+                max(len(t) for t in lines) * 260, 260 * len(lines))
+            labelled += 1
+        return labelled
 
     def draw_routes(self, disciplines, room_ids=None, style="full"):
         """画指定专业管线。
@@ -1430,6 +1606,53 @@ def construction_point_rows(data) -> list[list[list[str]]]:
     return grouped
 
 
+def furniture_rows(data) -> list[list[list[str]]]:
+    """分区域家具尺寸表行（大件/固定件，与区域图标注同筛选）。
+
+    尺寸 = DXF 外框长×深 mm；平面范围为本地坐标 x（东）/ z（南）
+    区间 m，与模型坐标同口径；关联点位 = 同房间、点位圈心落在
+    家具外框外扩 400mm 内的点位（点位相对家具边沿的交底核对项，
+    如餐边柜上方插座、床头双控）。房间判定失败显形「待定」不猜。
+    """
+    grouped: list[list[list[str]]] = [[] for _ in REGIONS]
+    for item in data.furniture:
+        if not is_major_furniture(item):
+            continue
+        room = item.get("room")
+        if room == "living_dining":
+            idx = 1 if -item["y"] / 1000 < 6.0 else 2
+        else:
+            idx = next((i for i, (_n, room_ids, _c) in enumerate(REGIONS)
+                        if room in room_ids), None)
+        if idx is None:
+            continue
+        related = []
+        for point in data.points.values():
+            if point["id"] in data.retired or point.get("room") != room:
+                continue
+            entity = data.point_entities.get(point["id"])
+            if entity is None:
+                continue
+            if (item["x0"] - 400 <= entity["x"] <= item["x1"] + 400
+                    and item["y0"] - 400 <= entity["y"] <= item["y1"] + 400):
+                related.append(point["_zh_name"])
+        related_text = "、".join(sorted(set(related))[:8])
+        if len(set(related)) > 8:
+            related_text += f" 等{len(set(related))}个"
+        grouped[idx].append([
+            item["name"],
+            data.room_names.get(room, "待定"),
+            f"{item['long_mm']}×{item['short_mm']}",
+            f"x {item['x0'] / 1000:.2f}–{item['x1'] / 1000:.2f} / "
+            f"z {-item['y1'] / 1000:.2f}–{-item['y0'] / 1000:.2f}",
+            related_text or "—",
+        ])
+    for rows in grouped:
+        rows.sort(key=lambda r: (r[1], r[0]))
+    return grouped
+
+
+
 def circuit_rows(topology: dict, points: dict) -> list[list[str]]:
     """回路表行：断路器/线径管径缺失显形「待定」，成员用中文名。"""
     rows = []
@@ -1642,6 +1865,26 @@ def build_construction_sheets(data, version_label: str):
                 (f"附页-点位尺寸表-区域{idx}-{region_name}"
                  f"{'-' + str(page_no) if len(pages) > 1 else ''}.png", sheet))
 
+    for idx, rows in enumerate(furniture_rows(data), start=1):
+        if not rows:
+            continue
+        region_name = REGIONS[idx - 1][0]
+        pages = paginate_rows(rows, 36)
+        for page_no, page_rows in enumerate(pages, start=1):
+            suffix = f"（{page_no}/{len(pages)}）" if len(pages) > 1 else ""
+            sheet = TableSheet(
+                f"附页 · 家具尺寸表 · 区域{idx} {region_name}{suffix}",
+                f"本区大件/固定家具 {len(rows)} 件：平面尺寸长×深 mm（DXF 外框），"
+                "椅凳与软装小件不列；关联点位为家具外框周边 400mm 内点位，"
+                "交底核对点位相对家具边沿位置",
+                version_label)
+            sheet.draw_table(
+                ["家具", "房间", "长×深(mm)", "平面范围 x/z(m)", "关联点位"],
+                page_rows, [0.16, 0.10, 0.14, 0.24, 0.36])
+            sheets.append(
+                (f"附页-家具尺寸表-区域{idx}-{region_name}"
+                 f"{'-' + str(page_no) if len(pages) > 1 else ''}.png", sheet))
+
     circuits = circuit_rows(data.topology, data.points)
     pages = paginate_rows(circuits, 12)
     for page_no, page_rows in enumerate(pages, start=1):
@@ -1771,7 +2014,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             # 电图
             if points_style:
                 title = f"区域{idx} {region_name} · 电点位图"
-                subtitle = ("交底核对主图：只核点位——插座开关灯位中文名"
+                subtitle = ("交底核对主图：点位中文名+家具尺寸——插座开关灯位中文名"
                             "+高度+位数（环色分专业），零走线；"
                             "走线见分系统图")
             else:
@@ -1780,6 +2023,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             sheet = Sheet(data, title, subtitle, bounds, version_label)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
+            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
             sheet.draw_routes(["strong_power", "weak_power"], room_ids,
                               style=style)
             n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
@@ -1794,11 +2038,13 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             ("line", "#9E9E9E",
+                              "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
                               "底图虚线＝待拆/回填/吊顶边线", 1.2),
                              ("text", "#333333",
                               "本图零走线，干线/支线见分系统图", 0)])
-                note = (f"本区标注点位 {n} 个。纯点位图，零走线；低位线"
+                note = (f"本区标注点位 {n} 个、家具尺寸 {furn_n} 件（长×深mm，椅凳小件不标）。纯点位图，零走线；低位线"
                         "走地面、高位与空调供电走顶，支线走法现场交底"
                         "定，端到端走线总览见分系统·电气图。")
                 scale_note = "点位图：零走线，走线见分系统图"
@@ -1822,7 +2068,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                      "supply_air", "return_air", "kitchen_exhaust", "gas", "flue"]
             if points_style:
                 title = f"区域{idx} {region_name} · 水与空调点位图"
-                subtitle = ("交底核对主图：只核点位——水点与空调设备"
+                subtitle = ("交底核对主图：点位中文名+家具尺寸——水点与空调设备"
                             "中文名+高度，零走线；走线见分系统图")
             else:
                 title = f"区域{idx} {region_name} · 水与空调"
@@ -1831,6 +2077,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
             sheet = Sheet(data, title, subtitle, bounds, version_label)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
+            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
             sheet.draw_routes(discs, room_ids, style=style)
             n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids,
                                   label_all=True,
@@ -1843,11 +2090,13 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             ("line", "#9E9E9E",
+                              "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
                               "底图虚线＝待拆/回填/吊顶边线", 1.2),
                              ("text", "#333333",
                               "本图零走线，干线/支线见分系统图", 0)])
-                note = (f"本区标注点位 {n} 个。纯点位图，零走线；水点多"
+                note = (f"本区标注点位 {n} 个、家具尺寸 {furn_n} 件（长×深mm，椅凳小件不标）。纯点位图，零走线；水点多"
                         "为抽象点（禁开槽，待 SKU 与量房定位），排水"
                         "坡度与立管位置现场复核，端到端走线总览见"
                         "分系统·给排水/空调图。")
