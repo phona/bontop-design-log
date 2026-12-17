@@ -427,7 +427,7 @@ scan:
     # --- dimension：A×B(/C) 尺寸串 ---
     # 这类串的权威**就是物品记录自身**的 dims/width×depth×height 字段（每件家具/设备一条），
     # 不是跨文件共享事实。真正有跨文件后果的三个尺寸已单列 fact：
-    #   fact.outdoor_unit_dim（外机 0.634×0.400×0.404，决定 north_platform 能否容纳）
+    #   fact.outdoor_unit_dim（外机 0.951×0.382×1.333 双层，决定 north_platform 能否容纳）
     #   fact.kitchen_area / fact.kitchen_south_boundary（厨房 3.6×2.4）
     #   fact.west_platform_area（平台 bbox 2.7331㎡，2026-11-26 量房；旧 1.60㎡ / prose 的 1.6×1.55 作废）
     - path: config/materials.yaml
@@ -1079,16 +1079,16 @@ facts:
   # ─── 2026-10-04 扩充：型号/尺寸/计数/坐标三类结构盲区 ─────────────────────
   # 判据：被抄过 ≥2 次，或错误会导致不可逆的金钱/合规后果。
 
-  # 外机外廓：0.634×0.400×0.404m 是 north_platform provisional 落位能否容纳的**唯一几何依据**
+  # 外机外廓：0.951×0.382×1.333m 双层包络是 north_platform provisional 落位能否容纳的**唯一几何依据**
   # （北平台 bbox 约 1.6051×1.14m，见 house.yaml outdoor_structures.north_platform）。
-  # 宽/高来自 200 机型手册截图，depth 0.400m 为 inferred；坐标、底座完成面与厂家完整
+  # 2026-12-17 业主裁定双层坐南朝北，包络暂按同档三代 200 机型；坐标、底座完成面与厂家完整
   # 手册仍待核。旧 west_platform 的 0.99×0.40×0.81m 估尺已作废，不再作为当前 mirror。
-  # 取 width 作为对账标量（0.634），镜像抽完整的「0.634×0.400×0.404m」串的首段。
+  # 取 width 作为对账标量（0.951），镜像抽完整的「0.951×0.382×1.333m」串的首段。
   - id: fact.outdoor_unit_dim
     kind: derived
     value: "@config/hvac.yaml:plans#find:id=A2.outdoor.width"
     unit: m
-    as_of: 2026-12-02
+    as_of: 2026-12-17
     mirrors:
       - path: config/hvac.yaml
         extract: '外廓\s*(\d\.\d+)×\d\.\d+×\d\.\d+m'

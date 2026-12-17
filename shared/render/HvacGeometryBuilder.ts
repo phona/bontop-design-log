@@ -36,12 +36,13 @@ function metadata(object: THREE.Object3D, type: 'hvac_equipment' | 'hvac_termina
     system: descriptor.system,
     ...(descriptor.dimensions ? { dimensions: descriptor.dimensions } : {}),
     ...(descriptor.direction !== undefined ? { direction: descriptor.direction } : {}),
+    ...(descriptor.fan_layers !== undefined ? { fan_layers: descriptor.fan_layers } : {}),
     ...(descriptor.bottom_y !== undefined ? { bottom_y: descriptor.bottom_y } : {}),
     ...extra,
   };
 }
 
-function buildAnchorGeometry(descriptor: HvacEntityDescriptor): THREE.Mesh {
+function buildAnchorGeometry(descriptor: HvacEntityDescriptor): THREE.Object3D {
   const anchor = descriptor.source as HvacAnchor;
   const isOutdoor = anchor.ref?.source === 'outdoor';
   const isIndoor = anchor.ref?.source === 'ceiling';
@@ -52,10 +53,33 @@ function buildAnchorGeometry(descriptor: HvacEntityDescriptor): THREE.Mesh {
       ? new THREE.BoxGeometry(0.8, 0.12, 0.5)
       : new THREE.BoxGeometry(0.12, 0.12, 0.12);
   // 2026-12-16 侧长底短排查：内机/取电 anchor 是吊顶内辅助实体，状态色（confirmed 天蓝）会透过风槽读成蓝色方块；透明隐藏（吊顶内设备不外露；visible 保持 true 供图层开关/导出语义），外机保留状态色显示。
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: isOutdoor ? STATUS_COLOR[anchor.status] : 0x3a3a3a, roughness: 0.55 }));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: isOutdoor ? 0xd8d8d2 : 0x3a3a3a, roughness: 0.55 }));
   mesh.castShadow = isOutdoor && anchor.status === 'confirmed';
-  if (!isOutdoor) { const m = mesh.material as THREE.MeshStandardMaterial; m.transparent = true; m.opacity = 0; m.depthWrite = false; }
-  return mesh;
+  if (!isOutdoor) { const m = mesh.material as THREE.MeshStandardMaterial; m.transparent = true; m.opacity = 0; m.depthWrite = false; return mesh; }
+  // 外机正面（本地 +z，direction 旋转决定实际朝向）按 fan_layers 画上下风扇圆盘+网罩环，
+  // 双层外机在模型里可辨认，不再是一块无方向色块。
+  const group = new THREE.Group();
+  group.add(mesh);
+  const { width, depth, height } = descriptor.dimensions!;
+  const layers = Math.max(1, Math.floor(descriptor.fan_layers ?? 1));
+  const fanMat = new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.7 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a3, roughness: 0.6 });
+  for (let i = 0; i < layers; i++) {
+    const cy = -height / 2 + (height / layers) * (i + 0.5);
+    const r = Math.min(width, height / layers) * 0.38;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.02, 40), fanMat);
+    disc.rotation.x = Math.PI / 2;
+    disc.position.set(0, cy, depth / 2 + 0.005);
+    group.add(disc);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 40), ringMat);
+    ring.position.set(0, cy, depth / 2 + 0.016);
+    group.add(ring);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.18, r * 0.18, 0.03, 24), ringMat);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.set(0, cy, depth / 2 + 0.01);
+    group.add(hub);
+  }
+  return group;
 }
 
 function frameOutline(width: number, height: number, depth: number, material: THREE.Material): THREE.Group {

@@ -157,7 +157,7 @@ test('冷媒主管实际交点位于新外机侧 w_kit_west，且穿点声明可
   );
   const resolved = resolveMepRoutes(coordination, sources).routes.find((item) => item.route.id === route.id);
   assert.ok(resolved?.from && resolved.to, '冷媒主管端点必须可解');
-  assert.ok(Math.hypot(resolved.from.x - 6.917, resolved.from.z + 0.8275) < 1e-12, '起点须为新外机东侧接管点');
+  assert.ok(Math.hypot(resolved.from.x - 7.0755, resolved.from.z + 0.8275) < 1e-12, '起点须为新外机东侧接管点');
   const derived = deriveMepPenetrationPoint(resolved.points, refrigerantWall);
   assert.ok('point' in derived, '冷媒主管与 w_kit_west 必须有唯一交点');
   assert.ok(Math.hypot(derived.point.x - 7.4005, derived.point.z + 0.8275) < 1e-12);

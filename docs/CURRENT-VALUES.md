@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:abc9969bda3ca970752c686de11c6aede3436df608b79560f0e996d66ac899d9 -->
+     inputs-fingerprint: sha256:62dbf9e15544bc42b38d3dd5486d9878d42f287ebfc24862fb9146f1274b0e2e -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -35,7 +35,7 @@
 | 合同成交价 | 36000 元 | config/hvac.yaml:12,18 | 含辅材；**不含**复合风管与风口加长（加长 100 元/米另计）、不含税 ※ |
 | 逐房内机映射 | 客厅 MJV-71T2/P-SS 7.1kW；餐厅 MJV-42T2/P-SS 4.2kW；主卧 MJV-56T2/P-SS 5.6kW；书房/儿童房/客房各 MJV-28T2/P-SS 2.8kW | config/hvac.yaml:42-72 | 2026-10-05 业主确认；机位/风口/吊顶净空仍待量房与厂家深化 |
 | 北平台（外机位） | 1.605×1.14 m（bbox 1.83 ㎡） | config/layout/model-geometry.yaml:platforms.north_platform | 外机 provisional (6.60,−0.8275)；平台 bbox 不等于安装净空，通风/检修/搬运与底座仍待现场复核 |
-| 外机外廓 | 0.634×0.400×0.404 m；底面 y=0.05m | config/hvac.yaml:outdoor | north_platform provisional；宽/高按 200 机型手册，depth 0.400m 为 inferred，完整合同机型手册与现场落位仍待核 |
+| 外机外廓 | 0.951×0.382×1.333 m；底面 y=0.05m | config/hvac.yaml:outdoor | north_platform provisional；宽/高按 200 机型手册，depth 0.400m 为 inferred，完整合同机型手册与现场落位仍待核 |
 
 ## 电气
 
