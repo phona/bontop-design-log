@@ -1098,6 +1098,22 @@ test('shared SceneBuilder renders a thin ceiling zone at its declared bottom (bo
   for (const skirt of skirts) assert.ok(Math.abs(skirt.position.y - 2.099) < 1e-9, `skirt y=${skirt.position.y}`);
 });
 
+test('shared SceneBuilder renders d_kit_balc as thermal-break glass door (2026-12-17)', () => {
+  const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
+  const wall = layout.walls.find((candidate) => candidate.id === 'w_kit_balc_door');
+  assert.ok(wall);
+  const opening = wall.openings?.find((candidate) => candidate.id === 'd_kit_balc');
+  assert.ok(opening);
+  assert.equal((opening as { door_style?: string }).door_style, 'thermal_break_glass');
+  assert.equal(opening.width, 0.82); assert.equal(opening.height, 2.4);
+  assert.equal(opening.swing, 'inward'); assert.equal(opening.hinge, 'start');
+  const element = { type: 'wall' as const, id: wall.id, x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, height: wall.height, thickness: wall.thickness, line_datum: wall.line_datum, openings: wall.openings };
+  const result = buildScene({ rooms: layout.rooms, walls: [wall], elements: [element] });
+  assert.ok(result.exportRoot.getObjectByName('d_kit_balc:thermal-break'), '断桥铝框扇');
+  assert.ok(result.exportRoot.getObjectByName('d_kit_balc:thermal-break:glass'), '通透玻璃');
+  assert.equal(result.exportRoot.getObjectByName('d_kit_balc'), undefined, '不得渲染普通白扇/木门 panel');
+});
+
 test('shared SceneBuilder renders d_mbath as a 37 folding door, closed twin leaves (2026-12-17)', () => {
   const layout = resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as never);
   const wall = layout.walls.find((candidate) => candidate.id === 'w_mbath_south');
