@@ -189,7 +189,11 @@ def _strip_note_prefix(note: str) -> str:
     for _ in range(4):
         prev = s
         s = re.sub(r"^\d{4}-\d{2}-\d{2}\s*", "", s)
-        s = re.sub(r"^[^：:]{0,70}(裁定|迭代|冻结|确认|退役|新增)[^：:]{0,70}[：:]\s*", "", s)
+        # 裁定类前缀只在句首附近才剥：关键词离句首太远时，前面是
+        # 点位本名（如 sock_waterbar_s1 首句「S1 即热饮水机专用插座」
+        # 后文才出现「业主裁定：通用排…」），剥掉会把本名换成后文
+        # 的通用排/挂墙位置串（2026-12-17 Gemini 交底评审）。
+        s = re.sub(r"^[^：:；。]{0,16}(裁定|迭代|冻结|确认|退役|新增)[^：:]{0,70}[：:]\s*", "", s)
         s = re.sub(r"^\d{4}-\d{2}-\d{2}[^：:；。]{0,40}[：:；]\s*", "", s)
         s = re.sub(r"^DEC-[A-Za-z0-9-]+[^：:]{0,20}[：:]\s*", "", s)
         s = re.sub(r"^方案[A-Z]\s*", "", s)
@@ -207,7 +211,30 @@ POINT_NAME_OVERRIDES = {
     "water_entry": "入户水总阀位（待核）",
     "switch_master_bay": "主卧预留面板（氛围灯预留）",
     "sock_vrf_outdoor_a2": "空调外机硬接线预留（非插座）",
+    # 2026-12-17 Gemini 交底评审：专线/镜柜面光须按功能命名，
+    # 不得标成通用排或挂墙位置串——电工按图找点、贴标都靠这个名字。
+    "sock_waterbar_s1": "水吧S1专线插座",
+    "switch_gbath_light": "客卫镜柜面光开关",
+    "light_gbath_mirror": "客卫镜柜面光电源",
+    "light_mbath_mirror": "主卫镜柜面光电源",
 }
+
+
+_REDUNDANT_TOKENS = ("线控", "双控", "开关", "插座", "面板", "筒灯")
+
+
+def _dedupe_label(name: str) -> str:
+    """同组标签去冗余：相邻重复的类型词只留一份。
+
+    2026-12-17 Gemini 交底评审：note 首句已含类型词时再拼类型名，
+    产出「线控器线控面板」「双控双控开关」「开关双控开关」。
+    """
+    for token in _REDUNDANT_TOKENS:
+        while token + token in name:
+            name = name.replace(token + token, token)
+    name = name.replace("线控器线控面板", "线控器")
+    name = name.replace("开关双控开关", "双控开关")
+    return name
 
 
 def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
@@ -227,9 +254,14 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
             and not any(w in head for w in NOTE_REJECT_WORDS)
             and not head[0].isdigit()):
         type_label = TYPE_LABEL.get(str(point.get("type")), "")
-        if type_label and type_label not in head and len(head) <= 8:
+        # 首句已含类型词的任一半（线控/双控/开关…）即视为已带类型，
+        # 不再拼全称——拼了就是「线控器线控面板」类冗余标签。
+        type_already_named = bool(type_label) and (
+            type_label in head or type_label[:2] in head
+            or type_label[-2:] in head)
+        if type_label and not type_already_named and len(head) <= 8:
             head = head + type_label
-        return head, False
+        return _dedupe_label(head), False
     # 回退：房间名 + id 限定词 + 类型名
     pid = str(point.get("id", ""))
     qualifier = ""
@@ -247,7 +279,7 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
     if qualifier and (qualifier in room_name or qualifier in type_label):
         qualifier = ""
     name = f"{room_name}{qualifier}{type_label}"
-    return name, True
+    return _dedupe_label(name), True
 
 
 # 退役/不施工判据（2026-12-16 业主裁定：不进区域/分系统图，进待核附页
@@ -756,6 +788,36 @@ def _seg_intersects_bounds(s, e, bounds):
     return _in_bounds(s.x, s.y, bounds, 300) or _in_bounds(e.x, e.y, bounds, 300)
 
 
+def room_label_anchor(x, y, text, point_centers, view=None):
+    """房间名+面积标签锚点避让点位圆。
+
+    2026-12-17 Gemini 交底评审：区域1「生活阳台 2.6㎡」的 2 被
+    吸顶灯点位圆（白填充、zorder 高于房间字）压住，读成 3.6㎡。
+    候选偏移依次试，取第一个文本盒不与点位圆相交且仍在图幅内的；
+    全撞时回原位（调用方另加白底衬，字至少压在圆上可读）。
+    坐标/尺寸均为 DXF mm；文本盒按 12pt 粗体估宽。
+    """
+    w = max(1, len(text)) * 260
+    h = 420
+    radius = 200  # 点位圆半径 + 余量
+    offsets = [(0, 0), (-700, 0), (-1400, 0), (0, -650), (0, 650),
+               (-700, -650), (-700, 650), (700, 0), (0, -1300),
+               (-1400, -650), (-1400, 650)]
+    for dx, dy in offsets:
+        bx, by = x + dx, y + dy
+        if view is not None:
+            vx0, vx1, vy0, vy1 = view
+            if bx < vx0 + 60 or bx + w > vx1 - 60 or by < vy0 + 60 \
+                    or by + h > vy1 - 60:
+                continue
+        if any(bx - radius < px < bx + w + radius
+               and by - radius < py < by + h + radius
+               for px, py in point_centers):
+            continue
+        return bx, by
+    return x, y
+
+
 class Sheet:
     def __init__(self, data: BriefingData, title: str, subtitle: str,
                  bounds, version_label: str):
@@ -934,9 +996,19 @@ class Sheet:
                     continue
                 ins = e.dxf.insert
                 if _in_bounds(ins.x, ins.y, self.view):
-                    self.ax.text(ins.x, ins.y, text, fontproperties=FONT_B,
-                                 fontsize=12, color="#616161", zorder=3)
-                    self.placer.reserve(ins.x, ins.y, len(text) * 260, 420)
+                    # 避让点位圆（白填充会压住面积数字，如 2.6 读成
+                    # 3.6）；白底衬 + 高于点位圈的 zorder 兜底可读。
+                    centers = [(it["x"], it["y"]) for it in
+                               self.data.point_entities.values()
+                               if _in_bounds(it["x"], it["y"], self.view)]
+                    lx, ly = room_label_anchor(
+                        ins.x, ins.y, text, centers, view=self.view)
+                    self.ax.text(
+                        lx, ly, text, fontproperties=FONT_B, fontsize=12,
+                        color="#616161", zorder=25,
+                        bbox=dict(facecolor="white", alpha=0.78,
+                                  edgecolor="none", pad=1.6))
+                    self.placer.reserve(lx, ly, len(text) * 260, 420)
 
     def draw_routes(self, disciplines, room_ids=None, style="full"):
         """画指定专业管线。

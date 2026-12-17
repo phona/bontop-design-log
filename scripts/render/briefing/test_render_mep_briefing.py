@@ -25,7 +25,7 @@ from render_mep_briefing import (  # noqa: E402
     unassigned_point_rows, wall_dimension_text, wrap_text,
     ROUTE_ALPHAS, ROUTE_LINEWIDTHS,
     _legend_label_entry, _legend_line_entries, _legend_point_entries, _pending_name,
-    _legend_route_entries,
+    _legend_route_entries, room_label_anchor, _dedupe_label,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -75,6 +75,55 @@ class TestChineseNames(unittest.TestCase):
              "note": "KL7PRO 燃气接口锚点"},
             "生活阳台")
         self.assertEqual(name, "生活阳台燃气接口")
+
+    def test_waterbar_s1_dedicated_not_generic_row(self):
+        # 2026-12-17 Gemini 评审：S1 专线不得标成「通用排插座」——
+        # note 后文「业主裁定：通用排」曾被前缀剥离误当本名。
+        _geo, point_lists, _coord, _topo = read_configs(ROOT)
+        points = {p["id"]: p for lst in point_lists for p in lst}
+        name, _ = extract_point_name(points["sock_waterbar_s1"], "客餐厅")
+        self.assertEqual(name, "水吧S1专线插座")
+        name, _ = extract_point_name(points["switch_gbath_light"], "主走廊")
+        self.assertEqual(name, "客卫镜柜面光开关")
+        name, _ = extract_point_name(points["light_gbath_mirror"], "客卫")
+        self.assertEqual(name, "客卫镜柜面光电源")
+        name, _ = extract_point_name(points["light_mbath_mirror"], "主卫")
+        self.assertEqual(name, "主卫镜柜面光电源")
+
+    def test_no_redundant_type_tokens_in_real_config(self):
+        # 同组标签去冗余：线控器线控面板 / 双控双控 / 开关双控开关
+        _geo, point_lists, _coord, _topo = read_configs(ROOT)
+        rooms = {r["id"]: r.get("name", r["id"]) for r in _geo["rooms"]}
+        for lst in point_lists:
+            for point in lst:
+                name, _ = extract_point_name(
+                    point, rooms.get(point.get("room"), ""))
+                for token in ("线控", "双控", "开关", "插座", "面板"):
+                    self.assertLess(
+                        name.count(token), 2,
+                        f"{point['id']} 标签冗余: {name}")
+        self.assertEqual(_dedupe_label("客厅空调线控器线控面板"),
+                         "客厅空调线控器")
+        self.assertEqual(_dedupe_label("客厅灯光双控双控开关"),
+                         "客厅灯光双控开关")
+
+    def test_room_label_anchor_avoids_point_circle(self):
+        # 区域1原型：「生活阳台 2.6㎡」面积数字被吸顶灯圆压住读成 3.6
+        text = "生活阳台 2.6㎡"
+        x, y = 2000, -3000
+        # 点位圆落在文本盒内（压住面积段）
+        centers = [(x + len(text) * 260 - 300, y + 200)]
+        lx, ly = room_label_anchor(x, y, text, centers,
+                                   view=(0, 12000, -6000, 0))
+        w = len(text) * 260
+        self.assertFalse(
+            lx - 200 < centers[0][0] < lx + w + 200
+            and ly - 200 < centers[0][1] < ly + 420 + 200,
+            "房间标签仍压点位圆")
+        # 无冲突时原位不动
+        self.assertEqual(
+            room_label_anchor(x, y, text, [(9000, -500)],
+                              view=(0, 12000, -6000, 0)), (x, y))
 
     def test_pending_name_legacy_study_is_guest_room(self):
         self.assertIn("客房", _pending_name("supply_study"))

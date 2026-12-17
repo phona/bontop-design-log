@@ -95,7 +95,7 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_parent_bed_r | 插座 | 1 位 | w_st_east west 面 along=2.222 face_offset=-0.06 | (7.2105, 7.732) | 0.7 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-14 业主裁定 PRIV-12：『书桌下设备位（主机/盘位）』插座从书房西墙挪到书桌侧东墙 w_st_east 西脸、与书桌位 sock_parent_desk /… |
+| sock_parent_bed_r | 插座 | 1 位 | w_st_east west 面 along=2.222 face_offset=-0.06 | (7.2105, 7.732) | 0.7 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-14 业主裁定 PRIV-12：『书桌下设备位（主机/盘位）』插座从书房西墙挪到书桌侧东墙 w_st_east 西脸、与书桌位 sock_parent_desk 同… |
 | switch_parent_door | 开关 | 1 位 | w_st_north south 面 along=1.693 face_offset=-0.06 | (5.9584, 5.51) | 1.3 | lighting_bedrooms | control_parent_bed_door: 单控 | 新隔墙/confirmed | `#f2ede2` | 书房门口单控——2026-10-27 业主裁定删除 switch_parent_bed、双控改门口单控 |
 | ac_panel_parent | 空调线控面板 | 1 位 | w_st_north south 面 along=1.607 face_offset=-0.06 | (5.8724, 5.51) | 1.3 | — | — | 新隔墙/confirmed | `#f2ede2` | 书房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：2026-12-15 业主裁定改挂书房北墙 w_st_north 南脸、衣柜东端 300 开放… |
 | sock_parent_desk | 插座 | 2 位 | w_st_east west 面 along=2.05 face_offset=-0.06 | (7.2105, 7.56) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13 |
