@@ -26,6 +26,8 @@ from render_mep_briefing import (  # noqa: E402
     ROUTE_ALPHAS, ROUTE_LINEWIDTHS,
     _legend_label_entry, _legend_line_entries, _legend_point_entries, _pending_name,
     _legend_route_entries, room_label_anchor, _dedupe_label,
+    furniture_label_text, furniture_rows, furniture_zh_name,
+    group_furniture_entities, is_major_furniture,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -570,3 +572,92 @@ class TestLegendAndLinewidths(unittest.TestCase):
         self.assertEqual([e[2] for e in pts], ["插座/网口", "水点"])
         self.assertTrue(all(e[0] == "circle" for e in pts))
         self.assertIn("中文名＋高Xm＋×N位", _legend_label_entry()[2])
+
+
+class _FakeDxf:
+    def __init__(self, layer, start=None, end=None, insert=None, text=""):
+        self.layer = layer
+        self.start = start
+        self.end = end
+        self.insert = insert
+        self.text = text
+
+
+class _FakeEnt:
+    def __init__(self, kind, dxf):
+        self._kind = kind
+        self.dxf = dxf
+
+    def dxftype(self):
+        return self._kind
+
+
+class _Pt:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+
+def _rect_ents(type_text, x0, y0, x1, y1):
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    ents = []
+    for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
+        ents.append(_FakeEnt("LINE", _FakeDxf(
+            "A-FURN", start=_Pt(ax, ay), end=_Pt(bx, by))))
+    ents.append(_FakeEnt("TEXT", _FakeDxf(
+        "A-FURN", insert=_Pt((x0 + x1) / 2, (y0 + y1) / 2),
+        text=type_text)))
+    return ents
+
+
+class TestFurnitureDims(unittest.TestCase):
+    """2026-12-17 业主：家具尺寸一起弄上交底图。"""
+
+    def test_grouping_order_and_dims(self):
+        # 相邻柜段共端点：顺序分组不得并成一件
+        ents = (_rect_ents("waterbar_low_cabinet_800_preview",
+                           7468, -4098, 7888, -2534)
+                + _rect_ents("dining_chair", 9200, -3100, 9650, -2650))
+        items = group_furniture_entities(ents)
+        self.assertEqual(len(items), 2)
+        sideboard = items[0]
+        self.assertEqual(sideboard["name"], "餐边柜")
+        self.assertEqual((sideboard["long_mm"], sideboard["short_mm"]),
+                         (1564, 420))
+        self.assertEqual(furniture_label_text(sideboard),
+                         "餐边柜\n1564×420")
+
+    def test_major_filter(self):
+        ents = (_rect_ents("sofa_3seat", 0, 0, 950, 2650)
+                + _rect_ents("dining_chair", 0, 0, 450, 450)
+                + _rect_ents("water_heater", 0, 0, 175, 340)
+                + _rect_ents("wall_art_leaning", 0, 0, 130, 500))
+        majors = [i["name"] for i in group_furniture_entities(ents)
+                  if is_major_furniture(i)]
+        self.assertEqual(majors, ["三人沙发", "热水器"])
+
+    def test_zh_name_passthrough(self):
+        self.assertEqual(furniture_zh_name("烟道井·实测 410×460（2026-12-15）"),
+                         "烟道井·实测 410×460（2026-12-15）")
+        self.assertEqual(furniture_zh_name("vanity"), "台盆柜")
+
+    def test_rows_region_and_related_points(self):
+        class FakeData:
+            furniture = [{
+                "type": "waterbar_low_cabinet_800_preview", "name": "餐边柜",
+                "x": 7678, "y": -3316, "x0": 7468, "x1": 7888,
+                "y0": -4098, "y1": -2534, "long_mm": 1564, "short_mm": 420,
+                "room": "living_dining",
+            }]
+            points = {"sock_waterbar": {
+                "id": "sock_waterbar", "room": "living_dining",
+                "_zh_name": "水吧插座"}}
+            point_entities = {"sock_waterbar": {"x": 7507, "y": -3820}}
+            retired = {}
+            room_names = {"living_dining": "客餐厅"}
+        grouped = furniture_rows(FakeData())
+        # 客餐厅 z=3.316 < 6.0 → 区域2（下标1）
+        self.assertEqual(len(grouped[1]), 1)
+        row = grouped[1][0]
+        self.assertEqual(row[0], "餐边柜")
+        self.assertEqual(row[2], "1564×420")
+        self.assertIn("水吧插座", row[4])
