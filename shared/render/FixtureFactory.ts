@@ -76,6 +76,23 @@ export interface KitchenCabinetRunSpec {
   curtainCavityM?: number;
 }
 
+export interface KitchenSinkSpec {
+  /** 盆体开孔宽（局部 x，m）；缺省 0.70（2026-12-03 冻结大单槽开孔）。 */
+  width?: number;
+  /** 盆体开孔深（局部 z，m）；缺省 0.40。局部 -z 为靠墙/龙头侧，+z 为站人侧。 */
+  depth?: number;
+  /** 台面完成面标高（m）；缺省 0.89（kitchen.sink support.surface）。 */
+  countertopY?: number;
+  /** 盆深（台面到盆底外侧，m）；缺省 0.20。 */
+  basinDepth?: number;
+  /** 龙头最高点高出台面（m）；缺省 0.37（常规鹅颈 0.32–0.38）。 */
+  faucetHeight?: number;
+  /** 出水口距台面（m）；缺省 0.25。 */
+  spoutHeight?: number;
+  /** 龙头立柱轴线到出水口的水平伸距（m）；缺省 0.22，落点在盆心偏后。 */
+  spoutReach?: number;
+}
+
 export interface CabinetBaseSpec {
   width: number;
   depth: number;
@@ -877,22 +894,6 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     type: 'duct_cover',
     parts: [
       { shape: 'box', size: [0.32, 0.577, 0.28], position: [0, 2.2115, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-chimney-cover', materialRole: 'fixture_metal' },
-    ],
-  },
-  {
-    type: 'sink',
-    parts: [
-      // Thin perimeter rim keeps the original 0.56 × 0.42 footprint while reading as a countertop edge.
-      { shape: 'box', size: [0.56, 0.02, 0.05], position: [0, 0.91, -0.185], color: '#f0f0f0', roughness: 0.3, part: 'basin-rim-north', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.56, 0.02, 0.05], position: [0, 0.91, 0.185], color: '#f0f0f0', roughness: 0.3, part: 'basin-rim-south', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.05, 0.02, 0.32], position: [-0.255, 0.91, 0], color: '#f0f0f0', roughness: 0.3, part: 'basin-rim-west', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.05, 0.02, 0.32], position: [0.255, 0.91, 0], color: '#f0f0f0', roughness: 0.3, part: 'basin-rim-east', materialRole: 'ceramic' },
-      // Recessed basin walls leave a clearly visible opening beneath the raised rim.
-      { shape: 'box', size: [0.50, 0.14, 0.035], position: [0, 0.83, -0.1625], color: '#e4e6e7', roughness: 0.35, part: 'basin-body-north', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.50, 0.14, 0.035], position: [0, 0.83, 0.1625], color: '#e4e6e7', roughness: 0.35, part: 'basin-body-south', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.035, 0.14, 0.29], position: [-0.2325, 0.83, 0], color: '#e4e6e7', roughness: 0.35, part: 'basin-body-west', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.035, 0.14, 0.29], position: [0.2325, 0.83, 0], color: '#e4e6e7', roughness: 0.35, part: 'basin-body-east', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.43, 0.02, 0.29], position: [0, 0.77, 0], color: '#c7ced0', roughness: 0.45, part: 'basin-interior', materialRole: 'ceramic' },
     ],
   },
   {
@@ -2456,6 +2457,9 @@ export function buildFixture(type: string): THREE.Group | null {
   // 冷凝链三件的零件位置由锚点派生的链几何决定（见文件末 buildCondensate*），
   // 静态配方路径对它们返回 null——误走通用路径会建出一个空/错位件，立刻显形。
   if ((CONDENSATE_CHAIN_FURNITURE_TYPES as readonly string[]).includes(type)) return null;
+  // 厨房水槽走参数化 buildKitchenSink（700×400 大单槽 + 鹅颈龙头）；静态配方已删，
+  // buildFixture 给缺省规格，placed 条目经 buildFurnishingModel 按 support.surface 派生台面高。
+  if (type === 'sink') return buildKitchenSink();
   if (type === 'master_partition_wardrobe_1600') return buildPartitionWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_600') return buildNorthWallWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_950') return buildNorthWallWardrobe950Fixture();
@@ -2553,6 +2557,14 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
+  if (item.type === 'sink') {
+    // 台面高只认 inset 支撑声明（kitchen.sink surface 0.89）；行内 width/depth 若声明即盆开孔尺寸。
+    return buildKitchenSink({
+      ...(item.width !== undefined ? { width: item.width } : {}),
+      ...(item.depth !== undefined ? { depth: item.depth } : {}),
+      ...(item.support?.kind === 'inset' ? { countertopY: item.support.surface } : {}),
+    });
+  }
   if (item.type === 'vanity') {
     const layout = resolveVanityLayout(item.vanity_layout);
     if (!layout.ok) return null;
@@ -2892,6 +2904,137 @@ export function buildVanity(layout: VanityLayout): THREE.Group {
   addBox(group, 'vanity', i++, [0.06, 0.06, 0.02], [0, FAUCET_SPOUT_Y, wallZ + 0.01], '#c8ccd0', { metalness: 0.6, roughness: 0.35, part: 'faucet', materialRole: 'hardware' });
   addBox(group, 'vanity', i++, [0.035, 0.03, faucetLandingZ - wallZ], [0, FAUCET_SPOUT_Y, (wallZ + faucetLandingZ) / 2], '#c8ccd0', { metalness: 0.6, roughness: 0.35, part: 'faucet-spout-arm', materialRole: 'hardware' });
   addBox(group, 'vanity', i++, [0.035, 0.05, 0.035], [0, FAUCET_SPOUT_Y - 0.025, faucetLandingZ], '#c8ccd0', { metalness: 0.6, roughness: 0.35, part: 'faucet-nozzle', materialRole: 'hardware' });
+  return group;
+}
+
+/**
+ * 厨房大单槽 + 鹅颈龙头（参数化，2026-12-17）。
+ * 此前 sink 只有 0.56×0.42 陶瓷色块盆、无龙头，底图/渲染只能猜龙头形态；
+ * 现按 2026-12-03 冻结开孔 700×400、台面 0.89 建不锈钢内胆可见的大单槽，
+ * 龙头立在盆后沿台面上（局部 -z = 北墙侧，rotation 0 时即世界北侧）。
+ * 常规尺寸：龙头高出台面 0.37、出水口距台面 0.25、伸距 0.22（落点盆心偏后，
+ * 不砸盆后沿也不探身够水）；单把手在立柱东侧。材质哑光拉丝不锈钢
+ * （fixture_metal / hardware，metalness 0.85、roughness 0.35–0.4）。
+ * 盆体为台下盆口径：rim 与台面齐平、内胆四壁 + 盆底 + 下水口自上可见。
+ */
+export function buildKitchenSink(spec: KitchenSinkSpec = {}): THREE.Group {
+  const width = spec.width ?? 0.70;
+  const depth = spec.depth ?? 0.40;
+  const countertopY = spec.countertopY ?? 0.89;
+  const basinDepth = spec.basinDepth ?? 0.20;
+  const faucetHeight = spec.faucetHeight ?? 0.37;
+  const spoutHeight = spec.spoutHeight ?? 0.25;
+  const spoutReach = spec.spoutReach ?? 0.22;
+  const dims = { width, depth, countertopY, basinDepth, faucetHeight, spoutHeight, spoutReach };
+  for (const [name, value] of Object.entries(dims)) {
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new RangeError(`kitchen sink ${name} 必须为有限正数（收到 ${String(value)}）`);
+    }
+  }
+  if (width <= 0.12 || depth <= 0.12) {
+    throw new RangeError(`kitchen sink 开孔 ${width}×${depth} 过小，容不下 rim 与内胆壁`);
+  }
+  if (spoutHeight >= faucetHeight) {
+    throw new RangeError(`kitchen sink 出水口高 ${spoutHeight} 须低于龙头总高 ${faucetHeight}`);
+  }
+
+  const STEEL = '#b9bec2';
+  const STEEL_INNER = '#a9b0b6';
+  const STEEL_DARK = '#8f979e';
+  const steel = { metalness: 0.85, roughness: 0.38, materialRole: 'fixture_metal' } as const;
+  const hardware = { metalness: 0.85, roughness: 0.35, materialRole: 'hardware' } as const;
+
+  const group = new THREE.Group();
+  let i = 0;
+
+  // ── 盆体：rim 与台面齐平（顶 = countertopY），内胆壁/底下沉 basinDepth ──
+  const RIM_STRIP = 0.02;   // rim 可见边宽
+  const RIM_THICK = 0.008;
+  const WALL_THICK = 0.01;  // 内胆壁厚（示意）
+  const innerW = width - 2 * RIM_STRIP;   // 内胆外廓宽（壁外脸）
+  const innerD = depth - 2 * RIM_STRIP;
+  const rimY = countertopY - RIM_THICK / 2;
+  addBox(group, 'sink', i++, [width, RIM_THICK, RIM_STRIP], [0, rimY, -(depth / 2 - RIM_STRIP / 2)], STEEL, { ...steel, part: 'basin-rim-north' });
+  addBox(group, 'sink', i++, [width, RIM_THICK, RIM_STRIP], [0, rimY, depth / 2 - RIM_STRIP / 2], STEEL, { ...steel, part: 'basin-rim-south' });
+  addBox(group, 'sink', i++, [RIM_STRIP, RIM_THICK, innerD], [-(width / 2 - RIM_STRIP / 2), rimY, 0], STEEL, { ...steel, part: 'basin-rim-west' });
+  addBox(group, 'sink', i++, [RIM_STRIP, RIM_THICK, innerD], [width / 2 - RIM_STRIP / 2, rimY, 0], STEEL, { ...steel, part: 'basin-rim-east' });
+
+  const basinBottomY = countertopY - basinDepth;
+  const wallTopY = countertopY - RIM_THICK;
+  const wallHeight = wallTopY - (basinBottomY + WALL_THICK);
+  const wallY = basinBottomY + WALL_THICK + wallHeight / 2;
+  addBox(group, 'sink', i++, [innerW, wallHeight, WALL_THICK], [0, wallY, -(innerD / 2 - WALL_THICK / 2)], STEEL_INNER, { ...steel, roughness: 0.42, part: 'basin-wall-north' });
+  addBox(group, 'sink', i++, [innerW, wallHeight, WALL_THICK], [0, wallY, innerD / 2 - WALL_THICK / 2], STEEL_INNER, { ...steel, roughness: 0.42, part: 'basin-wall-south' });
+  addBox(group, 'sink', i++, [WALL_THICK, wallHeight, innerD - 2 * WALL_THICK], [-(innerW / 2 - WALL_THICK / 2), wallY, 0], STEEL_INNER, { ...steel, roughness: 0.42, part: 'basin-wall-west' });
+  addBox(group, 'sink', i++, [WALL_THICK, wallHeight, innerD - 2 * WALL_THICK], [innerW / 2 - WALL_THICK / 2, wallY, 0], STEEL_INNER, { ...steel, roughness: 0.42, part: 'basin-wall-east' });
+  addBox(group, 'sink', i++, [innerW, WALL_THICK, innerD], [0, basinBottomY + WALL_THICK / 2, 0], STEEL_INNER, { ...steel, roughness: 0.42, part: 'basin-bottom' });
+  // 下水口：盆底中心深色圆盘，读作排水孔盖。
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.045, 0.006, 0.045], segments: 24,
+    position: [0, basinBottomY + WALL_THICK + 0.003, 0],
+    color: STEEL_DARK, ...steel, roughness: 0.45, part: 'basin-drain',
+  });
+
+  // ── 鹅颈龙头：立柱在盆后沿台面（盆北缘以北 60mm），弧管前伸到盆心偏后 ──
+  const baseZ = -(depth / 2 + 0.06);
+  const outletZ = baseZ + spoutReach;
+  const outletY = countertopY + spoutHeight;
+  const TUBE_RADIUS = 0.013;
+  const apexCenterY = countertopY + faucetHeight - TUBE_RADIUS;
+  const ARC_RISE = 0.05;
+  const arcBaseY = apexCenterY - ARC_RISE;
+
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.028, 0.012, 0.028], segments: 24,
+    position: [0, countertopY + 0.006, baseZ],
+    color: STEEL, ...hardware, part: 'faucet-base',
+  });
+  const BODY_HEIGHT = 0.16;
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.025, BODY_HEIGHT, 0.025], segments: 24,
+    position: [0, countertopY + BODY_HEIGHT / 2, baseZ],
+    color: STEEL, ...hardware, part: 'faucet-body',
+  });
+  // 鹅颈弯管：立柱内起管 → 竖直段 → 椭圆弧（采样 16 段读作光滑弧）→ 出水口上方。
+  const arcCenterZ = (baseZ + outletZ) / 2;
+  const arcRadiusZ = spoutReach / 2;
+  const tubePoints: Array<[number, number, number]> = [
+    [0, countertopY + BODY_HEIGHT - 0.02, baseZ],
+    [0, arcBaseY, baseZ],
+  ];
+  const ARC_SEGMENTS = 16;
+  for (let step = 1; step <= ARC_SEGMENTS; step++) {
+    const angle = Math.PI * (1 - step / ARC_SEGMENTS);
+    tubePoints.push([0, arcBaseY + ARC_RISE * Math.sin(angle), arcCenterZ + arcRadiusZ * Math.cos(angle)]);
+  }
+  tubePoints.push([0, outletY + 0.02, outletZ]);
+  addPart(group, 'sink', i++, {
+    shape: 'tube', size: [TUBE_RADIUS * 2, faucetHeight, spoutReach],
+    points: tubePoints, radius: TUBE_RADIUS, segments: 48, radialSegments: 16,
+    position: [0, 0, 0],
+    color: STEEL, ...hardware, part: 'faucet-gooseneck',
+  });
+  // 出水嘴 + 起泡器：底面 = outletY（距台面 spoutHeight），朝盆心下出水。
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.016, 0.035, 0.016], segments: 24,
+    position: [0, outletY + 0.0175, outletZ],
+    color: STEEL, ...hardware, part: 'faucet-nozzle',
+  });
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.013, 0.006, 0.013], segments: 24,
+    position: [0, outletY + 0.003, outletZ],
+    color: STEEL_DARK, ...hardware, roughness: 0.45, part: 'faucet-aerator',
+  });
+  // 单把手：立柱东侧转轴 + 微上扬扁杆（冷热/流量一体）。
+  const handleY = countertopY + 0.13;
+  addPart(group, 'sink', i++, {
+    shape: 'cylinder', size: [0.016, 0.03, 0.016], segments: 24,
+    position: [0.03, handleY, baseZ], rotation: [0, 0, Math.PI / 2],
+    color: STEEL, ...hardware, part: 'faucet-handle-hub',
+  });
+  addBox(group, 'sink', i++, [0.11, 0.01, 0.022], [0.09, handleY + 0.015, baseZ], STEEL, {
+    ...hardware, rotation: [0, 0, 0.18], part: 'faucet-handle',
+  });
   return group;
 }
 
