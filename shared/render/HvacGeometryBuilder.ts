@@ -135,14 +135,15 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
   const group = new THREE.Group();
   // DEC-2026-10-05-R16：通长隐藏式风槽黑色内衬定制（matte_black），默认仍为浅灰塑料百叶。
   const dark = terminal.finish === 'matte_black';
-  // 2026-12-16 业主裁定「白色百叶、槽底涂黑」（white_louver_black_slot）：叶片与封头白、槽底黑，
-  // 让真出风的洞口读成黑口、白叶之间透黑底；通长三层不再是一整条黑带。
+  // white_louver_black_slot 已退役（2026-12-16 白框黑线）；2026-12-17 业主改参考图第二款
+  // 全白线型百叶（white_linear_louver）：白框白叶、多片水平细线、背板浅灰阴影，禁黑线黑框/槽底涂黑。
   const whiteLouver = terminal.finish === 'white_louver_black_slot';
+  const whiteLinear = terminal.finish === 'white_linear_louver';
   // white_abs_matte：底面短回风口全白哑光 ABS，槽底不涂黑、融入白顶（2026-12-16 侧长底短）。
   const whiteAbs = terminal.finish === 'white_abs_matte';
   const blackTray = dark || whiteLouver;
-  const body = new THREE.MeshStandardMaterial({ color: whiteAbs ? 0xf7f7f5 : blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
-  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver || whiteAbs ? 0xf5f5f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
+  const body = new THREE.MeshStandardMaterial({ color: whiteAbs ? 0xf7f7f5 : whiteLinear ? 0xdcdcd8 : blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
+  const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver || whiteLinear || whiteAbs ? 0xf7f7f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
   const statusLine = new THREE.LineBasicMaterial({ color: STATUS_COLOR[terminal.status] });
   const linearSlot = terminal.render_style === 'linear_slot';
   if (terminal.system === 'access') {
@@ -163,12 +164,12 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
     const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.01), body);
     back.position.z = -0.008;
     group.add(back);
-    const slatCount = Math.max(3, Math.min(7, Math.round(height / 0.04)));
+    const slatCount = whiteLinear ? Math.max(6, Math.min(14, Math.round(height / 0.016))) : Math.max(3, Math.min(7, Math.round(height / 0.04)));
     const usable = height - 0.024;
     for (let i = 0; i < slatCount; i++) {
-      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, 0.012, 0.03), frame);
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, whiteLinear ? 0.007 : 0.012, whiteLinear ? 0.02 : 0.03), frame);
       slat.position.set(0, usable / 2 - (usable / (slatCount - 1)) * i, 0.004);
-      slat.rotation.x = 0.45;
+      slat.rotation.x = whiteLinear ? 0.3 : 0.45;
       group.add(slat);
     }
     for (const endX of [-(width / 2), width / 2]) {
