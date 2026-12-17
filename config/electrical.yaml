@@ -904,25 +904,22 @@
     reverses_if: '面板含底座宽度放不进门扇扫掠区与毛巾架之间（z 约 2.27 至 3.24，净宽约 0.97m），或淋浴隔断改造（三联动门）与毛巾架挪位后西墙干燥区被占：改放东墙台盆柜镜柜北侧与马桶之间并改画信号线管'
     rationale: '面板外形尺寸未查到（买家反馈仅称比 86 盒略大、墙孔要开大）；客卫淋浴隔断改三联动门、毛巾架挪干区的方案尚未落盘，西墙干燥区可用范围以落盘后为准'
 
-- id: light_gbath_dry
+- id: light_gbath_mirror
   room: guest_bath
-  type: downlight
-  absolute: true
-  host_intent: "客卫干区铝扣板吊顶（完成面 2.50m）嵌入式 IP44 筒灯，台盆镜前上方"
-  x: 6.55
-  z: 3.64
-  height: 2.5
+  wall: w_gbath_east
+  wall_side: west
+  along: 2.2825
+  type: led_strip
+  height: 1.85
   temp: 3000
-  beam_angle_deg: 36
-  recessed: true
-  note: "2026-12-17 业主裁定补客卫独立照明（Gemini评审真问题：客卫此前只有浴霸三合一自带灯+浴霸线控，进门摸黑、照镜背光；主卫已补独立灯客卫漏跟进）：干区 IP44 防雾筒灯 1 盏，落台盆轴线 z=3.64、镜柜前 x=6.55（避浴霸模块 (6.30,2.95) 与镜柜 x≥7.15），3000K、Ra≥95、5–7W、深杯防眩，嵌入铝扣板（开孔随 300 模块排板终核、驱动可拆检修）；归 lighting_wet_zones（C10A+漏保），门外开关 switch_gbath_light 单控（control_gbath_ambient），与浴霸回路分离。走线 strong-light-gbath-dry / strong-light-gbath-switch。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-17 业主裁定镜面光在镜柜上搞、不要自上而下筒灯（筒灯补光效果差）：客卫独立照明改镜柜面光电源点，废止同日先行落地的干区 IP44 筒灯 light_gbath_dry（未施工、无实物）。本点挂东墙镜柜背（沿位 2.2825 解算 z=3.64 台盆轴线、h1.85，镜柜 z[2.65,4.04] 底 1.10 投影内），预留线头/接线盒供镜柜一体面光（两侧宽漫射、Ra≥90、3000K、灯条/驱动可更换，见 procurement 镜柜硬口径），柜背开检修缺口、防潮封边；归 lighting_wet_zones（C10A+漏保），门外开关 switch_gbath_light 单控（control_gbath_ambient），与浴霸回路分离。走线 strong-light-gbath-mirror / strong-light-gbath-switch。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_selection
-    owner: ["业主", "商家"]
-    trigger: "扣板排布终核（300×600 模块开孔）与 IP44 筒灯 SKU 冻结"
-    reverses_if: "扣板模块缝/浴霸开孔与灯位冲突时沿 z 轴在干区内微调（避三联门线 z=2.35 与镜柜投影），不删灯、不回浴霸自带灯单照明"
-    rationale: "独立照明已裁定，灯位按台盆轴线先行，开孔与 SKU 待扣板深化"
+    owner: ["业主", "柜商"]
+    trigger: "镜柜 SKU/镜高冻结与柜商出图（面光形态、驱动位置、柜背缺口）"
+    reverses_if: "镜柜顶低于 1.90m 或柜背无法开缺口时，电源点沿东墙在镜柜投影内下移至柜顶下方 0.10m 并同步走线末段；不恢复干区筒灯、不回浴霸自带灯单照明"
+    rationale: "镜面光形态已裁定在镜柜上，电源点按台盆轴线先行，镜高与 SKU 待冻结"
 - id: switch_gbath_light
   status: inferred
   room: main_corridor
@@ -933,7 +930,7 @@
   type: switch
   height: 1.3
   neutral: true
-  note: "2026-12-17 业主裁定补客卫门外开关：挂客卫南缘入口墙走廊侧（南脸）along 1.5196（解算约 (7.27,4.195)、h1.30），接走廊口面板组东端（ac_panel_living/switch_corridor/switch_living_corridor/switch_dining 沿位 1.1196–1.4196 之后、中心距 0.10m 同组横排），进客卫前顺手开干区筒灯 light_gbath_dry；底盒预埋零线。面板贴标「客卫灯」与同组区分。走线 strong-light-gbath-switch。"
+  note: "2026-12-17 业主裁定补客卫门外开关：挂客卫南缘入口墙走廊侧（南脸）along 1.5196（解算约 (7.27,4.195)、h1.30），接走廊口面板组东端（ac_panel_living/switch_corridor/switch_living_corridor/switch_dining 沿位 1.1196–1.4196 之后、中心距 0.10m 同组横排），进客卫前顺手开镜柜面光 light_gbath_mirror；底盒预埋零线。面板贴标「客卫灯」与同组区分。走线 strong-light-gbath-switch。"
 
 # 生活阳台
 # 2026-12-14 业主裁定（PUB-09）：生活阳台不补通用插座（阳台很小，熨烫等去主卧或衣帽间做）；本区只保留洗烘两只专用插座与热水器协调点位。
@@ -1736,6 +1733,22 @@
     reverses_if: "模块缝、承载或检修口冲突时调整排板或灯具选型"
     rationale: "扣板灯位置按 300 模块缝定稿，现场承载与检修条件未复核"
 
+- id: light_mbath_mirror
+  room: master_bath
+  wall: w_mbath_east
+  wall_side: west
+  along: 1.72
+  type: led_strip
+  height: 1.85
+  temp: 3000
+  note: "2026-12-17 业主裁定镜面光在镜柜上搞、不要自上而下筒灯，主卫同口径核查后补点：主卫镜柜面光此前只有 procurement 选型口径（镜柜面光×2）、无专用电源点与墙控，取电靠台盆插座嵌套不成立为照明控制。本点挂东墙镜柜背（沿位 1.72 解算 z=1.45 盆心轴线、h1.85，镜柜 z[1.05,2.55] 底 1.10 顶 2.00 投影内），预留线头/接线盒供镜柜一体面光（两侧宽漫射、Ra≥90、3000K、灯条/驱动可更换），柜背开检修缺口、防潮封边，不穿镜面门板；归 lighting_wet_zones（C10A+漏保），由主卫门外 switch_mbath_ambient 并控（control_mbath_ambient，与马桶/淋浴筒灯、门前过道灯同组），镜柜本体触摸调光保留。走线 strong-light-mbath-mirror。本条未决口径已结构化到 blocker 字段。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: pending_selection
+    owner: ["业主", "柜商"]
+    trigger: "镜柜 SKU 冻结与柜商出图（面光形态、驱动位置、柜背缺口与台盆插座嵌套缺口协调）"
+    reverses_if: "柜背缺口与台盆插座嵌套缺口冲突时两缺口合并深化或本点沿东墙在镜柜投影内微调；不删镜柜面光、不改自上而下筒灯补光"
+    rationale: "镜面光形态已裁定在镜柜上，电源点按盆心轴线先行，SKU 待冻结"
 - id: light_mbath_bay_north
   room: master_bath
   type: downlight

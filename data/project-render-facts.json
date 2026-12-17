@@ -60,17 +60,19 @@
   },
   "lightingFixtures": [
     {
-      "id": "light_gbath_dry",
+      "id": "light_gbath_mirror",
       "room": "guest_bath",
-      "type": "downlight",
+      "type": "led_strip",
       "position": {
-        "x": 6.55,
-        "y": 2.5,
+        "x": 7.293,
+        "y": 1.85,
         "z": 3.64
       },
       "temperatureK": 3000,
       "enabled": true,
-      "recessed": true
+      "wallId": "w_gbath_east",
+      "wallSide": "west",
+      "wallFaceDistance": 0.1075
     },
     {
       "id": "light_balcony_dome",
@@ -391,6 +393,21 @@
       "enabled": true,
       "width": 0.6,
       "depth": 0.3
+    },
+    {
+      "id": "light_mbath_mirror",
+      "room": "master_bath",
+      "type": "led_strip",
+      "position": {
+        "x": 2.6505,
+        "y": 1.85,
+        "z": 1.45
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "wallId": "w_mbath_east",
+      "wallSide": "west",
+      "wallFaceDistance": 0.125
     },
     {
       "id": "light_mbath_bay_north",
