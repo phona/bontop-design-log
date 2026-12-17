@@ -163,7 +163,7 @@ describe('ProjectCatalog', () => {
     assert.ok(at('gas_stove', 10.6255, 0.3475), 'gas_stove（anchor ← east run）随宿主让位应解在 (10.6255, 0.3475)');
     assert.ok(at('range_hood', 10.689, 0.3475), 'range_hood（随灶台沿位、背脸贴东墙）随宿主让位应解在 (10.689, 0.3475)');
     assert.ok(at('sink', 7.80, -0.785), 'sink（anchor ← NW run）应解在 (7.80, −0.785)');
-    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 10.1905, -0.765), 'ro_purifier（anchor ← NE run）应解在 (10.1905, −0.765)');
+    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.60, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.60, −0.765)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);

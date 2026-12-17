@@ -211,7 +211,7 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
     { room: 'kitchen', id: 'kitchen.gas_stove', host: 'kitchen.cabinet_run_east' },
     { room: 'kitchen', id: 'kitchen.range_hood', host: 'kitchen.gas_stove' },
     { room: 'kitchen', id: 'kitchen.sink', host: 'kitchen.cabinet_run_north_west' },
-    { room: 'kitchen', id: 'kitchen.ro_purifier', host: 'kitchen.cabinet_run_north_east' },
+    { room: 'kitchen', id: 'kitchen.ro_purifier', host: 'kitchen.cabinet_run_north_west' },
     { room: 'study', id: 'study.chair', host: 'study.desk' },
     { room: 'master_bedroom', id: 'mb.dressing_stool', host: 'mb.dressing_table' },
   ];
@@ -224,25 +224,24 @@ test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z',
   }
 });
 
-test('Tier 1 厨房西北段：北柜西段沿墙 +0.20m，水槽跟随，东北柜与净水器不动', () => {
+test('Tier 1 厨房西北段：北柜西段沿墙 +0.20m，水槽与净水器跟随，东北柜不动', () => {
   moveExperiment('kitchen', 'kitchen.cabinet_run_north_west', MOVE,
     [
       { id: 'kitchen.sink', dx: MOVE, dz: 0 },
+      { id: 'kitchen.ro_purifier', dx: MOVE, dz: 0 },
     ],
     [
-      'kitchen.cabinet_run_north_east', 'kitchen.ro_purifier', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_north_east', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
       'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
     ],
     { dx: MOVE, dz: 0 });
 });
 
-test('Tier 1 厨房东北段：北柜东段沿墙 −0.20m，净水器跟随，西北柜与水槽不动', () => {
+test('Tier 1 厨房东北段：北柜东段沿墙 −0.20m，西北柜、水槽与净水器不动', () => {
   moveExperiment('kitchen', 'kitchen.cabinet_run_north_east', -MOVE,
+    [],
     [
-      { id: 'kitchen.ro_purifier', dx: -MOVE, dz: 0 },
-    ],
-    [
-      'kitchen.cabinet_run_north_west', 'kitchen.sink', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
+      'kitchen.cabinet_run_north_west', 'kitchen.sink', 'kitchen.ro_purifier', 'kitchen.countertop_bridge', 'kitchen.dishwasher',
       'kitchen.cabinet_run_east', 'kitchen.gas_stove', 'kitchen.range_hood',
     ],
     { dx: -MOVE, dz: 0 });
