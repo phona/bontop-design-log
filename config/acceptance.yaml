@@ -981,8 +981,12 @@ phases:
         objects:
           from_packages: [PKG-040, PKG-120, PKG-125]
         item: "开关功能"
-        method: "逐个开关测试"
-        standard: "双控/单控功能正常"
+        method: |
+          1. 逐个开关测试。
+          2. 走廊口面板组逐块核对贴标：客卫门外开关 switch_gbath_light 面板正面须贴标「客卫灯」
+             （控客卫镜柜面光 light_gbath_mirror），与同组空调线控/走廊灯/客厅灯/餐灯区分；
+             按压贴标面板须只亮/灭客卫镜柜面光，不串控同组其他灯。
+        standard: "双控/单控功能正常；「客卫灯」贴标在 switch_gbath_light 面板上且只控客卫镜柜面光"
         severity: major
 
       # === DEC-2026-10-03-R1 新增：从"通断+开关"扩到可施工冻结的安全验收 ===
@@ -1132,7 +1136,10 @@ phases:
           用电设备 / 厨房内电源插座 / 其他功能用房电源插座。本户 23 路重点核对：中央空调外机专用回路
           （hvac_power_outdoor_a2）是否单独成路、洗碗机/冰洗/卫浴是否各自独立、厨房与客餐厅/卧室是否
           未跨类混接、以及每条回路标签是否与 config/electrical-topology.yaml 一致。
-        standard: "五类回路分别设置、无跨类混接；回路标签与 config/electrical-topology.yaml（23 路）一致"
+          水吧两只相邻插座专项核对：sock_waterbar_s1 面板/底盒须贴标「S1专线·勿插其他电器」，
+          通用排 sock_waterbar 无此标；断开 dedicated_waterbar_s1 时 S1 专线插座无电、通用排仍有电，
+          反之断开 ordinary_power_living 时通用排无电、S1 专线仍有电，证明专线独立未混接。
+        standard: "五类回路分别设置、无跨类混接；回路标签与 config/electrical-topology.yaml（23 路）一致；水吧 S1 专线插座贴标「S1专线·勿插其他电器」且断电验证与通用排互不影响"
         severity: major
         knowledge: |
           为什么单列：此前该项目只靠拓扑配置和箱体标签间接覆盖分路合规，验收单上抓不到"分错误路"。
