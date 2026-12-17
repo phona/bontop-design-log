@@ -650,12 +650,12 @@ facts:
     # 新增 1 条声明、独立成孔，声明 143→144、孔位 74→75。
     # 2026-12-16 餐厅段贴墙：客卫热/回水不再穿 w_part_a/w_part_b 待拆薄隔墙，删 4 条声明/4 孔，140→136、87→83。
     # 派生孔位由 tests/server/penetration-derivation.test.ts 实算。
-    value: "@docs/mep-construction-guidance.md:合计 **139 条声明、落在 83 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **140 条声明、落在 84 个不同孔位**"
     unit: 条
     as_of: 2026-12-16
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*139 条声明、落在 83 个不同孔位\*\*'
+        extract: '合计 \*\*140 条声明、落在 84 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
