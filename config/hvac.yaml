@@ -511,7 +511,7 @@ plans:
         - id: return_study
           status: inferred
           system: return_air
-          position: { x: 15.1, y: 2.49, z: 5.13 }
+          position: { x: 13.97, y: 2.49, z: 5.13 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
@@ -530,7 +530,7 @@ plans:
         - id: return_parent
           status: inferred
           system: return_air
-          position: { x: 6.5, y: 2.49, z: 6.26 }
+          position: { x: 6.6354, y: 2.49, z: 6.26 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
@@ -549,7 +549,7 @@ plans:
         - id: return_child
           status: inferred
           system: return_air
-          position: { x: 4.0, y: 2.49, z: 3.23 }
+          position: { x: 5.1955, y: 2.49, z: 3.23 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
