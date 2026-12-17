@@ -2995,7 +2995,7 @@
   },
   "materials": {
     "floor": {
-      "default": "floor_tile_kt_1000x600_01",
+      "default": "floor_tile_kt_600x1200_01",
       "roomOverrides": {
         "master_bath": "bath_tile_cream_600x1200",
         "guest_bath": "bath_tile_cream_600x1200",
