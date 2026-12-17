@@ -57,7 +57,8 @@
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
     "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts",
     "shots:views": "node scripts/render/shots/shoot.mjs",
-    "shots:contact": "python3 scripts/render/shots/contact-sheet.py"
+    "shots:contact": "python3 scripts/render/shots/contact-sheet.py",
+    "shots:gen-lock": "tsx scripts/render/shots/gen-lock.ts"
   },
   "dependencies": {
     "@opencode-ai/sdk": "^1.17.13",
