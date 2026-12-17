@@ -202,7 +202,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.785, 0.50, 1], // 2026-12-16 幕墙橱柜柜排后退南移 0.10m
     ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
-    ['sock_kitchen_purifier', 'socket', 10.1905, -1.035, 0.55, 1], // 2026-12-16 幕墙橱柜：由北墙墙插改挂东北柜北侧固定立板明装防溅盒（face north、along 0.31）
+    ['sock_kitchen_purifier', 'socket', 7.60, -1.035, 0.55, 1], // 2026-12-18 RO移台盆下：挂水槽柜北侧固定立板 along 0.1795
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);
