@@ -904,6 +904,37 @@
     reverses_if: '面板含底座宽度放不进门扇扫掠区与毛巾架之间（z 约 2.27 至 3.24，净宽约 0.97m），或淋浴隔断改造（三联动门）与毛巾架挪位后西墙干燥区被占：改放东墙台盆柜镜柜北侧与马桶之间并改画信号线管'
     rationale: '面板外形尺寸未查到（买家反馈仅称比 86 盒略大、墙孔要开大）；客卫淋浴隔断改三联动门、毛巾架挪干区的方案尚未落盘，西墙干燥区可用范围以落盘后为准'
 
+- id: light_gbath_dry
+  room: guest_bath
+  type: downlight
+  absolute: true
+  host_intent: "客卫干区铝扣板吊顶（完成面 2.50m）嵌入式 IP44 筒灯，台盆镜前上方"
+  x: 6.55
+  z: 3.64
+  height: 2.5
+  temp: 3000
+  beam_angle_deg: 36
+  recessed: true
+  note: "2026-12-17 业主裁定补客卫独立照明（Gemini评审真问题：客卫此前只有浴霸三合一自带灯+浴霸线控，进门摸黑、照镜背光；主卫已补独立灯客卫漏跟进）：干区 IP44 防雾筒灯 1 盏，落台盆轴线 z=3.64、镜柜前 x=6.55（避浴霸模块 (6.30,2.95) 与镜柜 x≥7.15），3000K、Ra≥95、5–7W、深杯防眩，嵌入铝扣板（开孔随 300 模块排板终核、驱动可拆检修）；归 lighting_wet_zones（C10A+漏保），门外开关 switch_gbath_light 单控（control_gbath_ambient），与浴霸回路分离。走线 strong-light-gbath-dry / strong-light-gbath-switch。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  status: inferred
+  blocker:
+    kind: pending_selection
+    owner: ["业主", "商家"]
+    trigger: "扣板排布终核（300×600 模块开孔）与 IP44 筒灯 SKU 冻结"
+    reverses_if: "扣板模块缝/浴霸开孔与灯位冲突时沿 z 轴在干区内微调（避三联门线 z=2.35 与镜柜投影），不删灯、不回浴霸自带灯单照明"
+    rationale: "独立照明已裁定，灯位按台盆轴线先行，开孔与 SKU 待扣板深化"
+- id: switch_gbath_light
+  status: inferred
+  room: main_corridor
+  wall: w_gbath_south_entry
+  wall_side: south
+  along: 1.5196
+  face_offset: 0.04
+  type: switch
+  height: 1.3
+  neutral: true
+  note: "2026-12-17 业主裁定补客卫门外开关：挂客卫南缘入口墙走廊侧（南脸）along 1.5196（解算约 (7.27,4.195)、h1.30），接走廊口面板组东端（ac_panel_living/switch_corridor/switch_living_corridor/switch_dining 沿位 1.1196–1.4196 之后、中心距 0.10m 同组横排），进客卫前顺手开干区筒灯 light_gbath_dry；底盒预埋零线。面板贴标「客卫灯」与同组区分。走线 strong-light-gbath-switch。"
+
 # 生活阳台
 # 2026-12-14 业主裁定（PUB-09）：生活阳台不补通用插座（阳台很小，熨烫等去主卧或衣帽间做）；本区只保留洗烘两只专用插座与热水器协调点位。
 - id: sock_balcony_washer

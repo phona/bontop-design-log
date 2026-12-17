@@ -156,6 +156,11 @@
   basis: "转角晾晒区灯安装完成面即主卫西北飘窗转角底面 y=2.070m"
   reason: "2026-12-05 业主追加西北转角晾晒区补光，电气锚点与飘窗底面齐平。"
   applies_to: [web, blender]
+- id: light_gbath_dry
+  anchorY_offset: 0
+  basis: "客卫干区 IP44 筒灯嵌入铝扣板吊顶，安装完成面 = 吊顶完成面 2.50"
+  reason: "2026-12-17 业主裁定补客卫独立照明（干区筒灯+门外开关）。"
+  applies_to: [web, blender]
 - id: night_guest_bed_side
   anchorY_offset: 0
   basis: "床沿下位灯贴安装完成面（0.30m）表现低位引导光，不做灯体下沉"
