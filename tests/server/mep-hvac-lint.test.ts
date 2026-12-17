@@ -604,7 +604,7 @@ test('real MEP configuration lints without false errors and reports warnings str
   assertBucketCeilings(buckets.envelope_approximation.codes, NO_LAYOUT_ENVELOPE_CEILINGS, 'no-layout envelope 分桶');
   assert.equal(Object.values(buckets).reduce((sum, bucket) => sum + bucket.count, 0), result.errors.length + result.warnings.length);
   for (const bucket of Object.values(buckets)) assert.equal(bucket.count, bucket.codes.reduce((sum, entry) => sum + entry.count, 0));
-  assert.ok(result.warnings.some((issue) => issue.code === 'supply_return_overlap'));
+  assert.ok(!result.warnings.some((issue) => issue.code === 'supply_return_overlap')) // 2026-12-17 内机移门头上方后送回风重叠清零;
   assert.ok(result.warnings.some((issue) => issue.code === 'nonphysical_route'));
   const balcony = config.routes.find((r) => r.id === 'drain-balcony')!;
   assert.equal(balcony.from_height, 0.613); // 2026-12-14 洗烘并排：墙排改挂 w_balc_south 北脸 (6.0005,1.200)，北行 0.85m+东行 0.4995m=1.3495m，2% 坡需 26.99mm 落差（旧 0.6085/1.1245m 作废）
@@ -729,7 +729,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // envelope 桶 161→157，总 warning 250→246。
   // 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线：weak-ap 两处 route_overlap warning 随路线删除，
   // envelope 桶 157→155，总 warning 246→244。
-  assert.equal(result.counts.warnings, 271, 'verify:mep warnings 应为 271（2026-12-17 镜柜面光 ceiling_clearance +1、bay_sill +3，267→271；此前 267 = 2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  assert.equal(result.counts.warnings, 269, 'verify:mep warnings 应为 269（2026-12-17 内机移门头上方 271→269；2026-12-17 镜柜面光 ceiling_clearance +1、bay_sill +3，267→271；此前 267 = 2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，
