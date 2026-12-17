@@ -143,7 +143,7 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
   'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
   // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
-  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
+  'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
   // 2026-12-09 外机供电改走地垫层：电箱落地后 from_face_jog/from_drop 走竖井，沿垫层 x 轴/z 轴到外机侧，末段 vertical_to 升至 to_height。
   'strong-ac-outdoor': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to'],
   'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],

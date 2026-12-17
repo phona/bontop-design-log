@@ -1269,9 +1269,9 @@
   room: bedroom_se
   type: socket
   absolute: true
-  host_intent: "ac_study 内机贴机取电（北墙边吊内）"
-  x: 14.80
-  z: 4.657
+  host_intent: "ac_study 内机贴机取电（门口上方北墙边吊西端）"
+  x: 13.80
+  z: 4.95
   height: 2.5
   count: 1
   note: "客房空调内机电源（北墙边吊内，随内机北移；2026-10-05 功能互换，id/位置不变）；2026-12-03 业主裁定边吊贴北墙：内机 ac_study 随带心由 (15.1,5.85) 北移至 (15.1,4.507)，本电源按旧「机位中心南侧 +0.15m」相对关系同 Δ 随动，z 6.00→4.657（x=14.8、h=2.5 不变），仍在新带 z[4.207,4.807] 内贴机取电；**作废**旧 z=6.00（已在新带之外、无吊顶依托）；取电路由 strong-ac-study 同步改由走廊轴 z=4.6 穿 w_be_west 进新带。；状态依据：归入 topology 回路 hvac_power_bedrooms，客房空调内机电源随内机北移为设计声明→inferred；2026-10-05 功能互换位置不变，边吊内位置未实测"
@@ -1282,8 +1282,8 @@
   room: study
   type: socket
   absolute: true
-  host_intent: "ac_parent 内机贴机取电（北缘边吊内）"
-  x: 6.50
+  host_intent: "ac_parent 内机贴机取电（门口上方北缘边吊内）"
+  x: 6.6354
   z: 6.20
   height: 2.5
   count: 1
