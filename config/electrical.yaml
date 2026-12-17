@@ -85,24 +85,24 @@
   room: living_dining
   wall: w_gbath_east
   wall_side: east
-  along: 2.4625   # 2026-12-02 业主指出原位不合理（沿位 1.60 / z=2.9575），北移至 z=3.82，h=1.10 不变；强电回路 strong-power-waterbar 的 to 为本点 id，端点自动跟随。2026-12-14 业主裁定：本点为通用排，不跟电器定位；电器按实际情况灵活走线（2026-12-02「两电器中间背后 z=3.82」的定位口径作废）
+  along: 2.0125   # 2026-12-17 业主裁定餐边柜4插座并排、整体放南侧一些：通用排3位中心沿位2.0125（z=3.37），与S1专线位相邻成一排；原北端z=3.82口径作废
   face_offset: 0.04
   type: socket
   height: 1.1
-  count: 2
-  note: "水吧取电区（2026-10-17 水吧V2 台面双电器补电位，DEC-2026-10-17-R20；x=7.20 系东脸 0.10m 惯用偏移）：h1.10 在 0.85 台面上方 0.25m、徒手前拉可插拔；2026-12-02 由 z=2.9575 北移至 z=3.82；2026-12-14 业主裁定：**通用排，不跟电器定位，电器按实际情况灵活走线**（2026-12-02「两电器中间背后 z=3.82」的定位口径作废）；与 ac_panel_dining 同墙（ac_panel 沿位 1.555 / z=2.9125，注记旧写 z=4.10 系重标前墙沿位口径，已作废）；归 ordinary_power_living；拆成两只：EM450 咖啡机 + 1 预留留本点；S1 即热饮水机（零售页 2100W）分出到 sock_waterbar_s1 单独回路（GB 55038-2025 7.4.4）"
+  count: 3
+  note: "2026-12-17 业主裁定餐边柜共4个插座：通用排3位+S1专线1位（原通用2位作废）。水吧取电区（2026-10-17 水吧V2 台面双电器补电位，DEC-2026-10-17-R20；x=7.20 系东脸 0.10m 惯用偏移）：h1.10 在 0.85 台面上方 0.25m、徒手前拉可插拔；2026-12-02 由 z=2.9575 北移至 z=3.82；2026-12-14 业主裁定：**通用排，不跟电器定位，电器按实际情况灵活走线**（2026-12-02「两电器中间背后 z=3.82」的定位口径作废）；与 ac_panel_dining 同墙（ac_panel 沿位 1.555 / z=2.9125，注记旧写 z=4.10 系重标前墙沿位口径，已作废）；归 ordinary_power_living；拆成两只：EM450 咖啡机 + 1 预留留本点；S1 即热饮水机（零售页 2100W）分出到 sock_waterbar_s1 单独回路（GB 55038-2025 7.4.4）"
 
 - id: sock_waterbar_s1
   status: inferred
   room: living_dining
   wall: w_gbath_east
   wall_side: east
-  along: 2.3765
+  along: 1.9265
   face_offset: 0.04
   type: socket
   height: 1.1
   count: 1
-  note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734）；2026-12-14 业主裁定：通用排，不跟电器定位，电器按实际情况灵活走线。零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living；2026-12-17 业主裁定不装管线机/茶吧机、不预埋 PE 管，饮水走直饮机（S1 水箱）或桶装水，本点为其取电位"
+  note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于通用排南端相邻一模块位（z=3.284），面板贴标「S1专线·勿插其他电器」保留；2026-12-14 业主裁定：通用排，不跟电器定位，电器按实际情况灵活走线。零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living；2026-12-17 业主裁定不装管线机/茶吧机、不预埋 PE 管，饮水走直饮机（S1 水箱）或桶装水，本点为其取电位"
 
 - id: sock_living_curtain
   room: living_dining
@@ -188,14 +188,14 @@
 - id: ac_panel_dining
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-04-R2（第 6 台内机配套补齐）
   status: inferred
-  room: living_dining
-  wall: w_gbath_east
-  wall_side: east
-  along: 1.555   # 2026-11-30 阶段 2 几何重标（B1）：旧宿主 w_gbath_east_open_vanity 随客卫合并成一间而删除，改挂 w_gbath_east 东脸；沿位按水吧柜中心（ld.fridge 沿位 0.5865 加 0.8835 等于 z 2.8275）北缘加 0.085 重算，与 sock_waterbar / switch_dining 保持 0.12m / 0.045m 三板行原间距
+  room: main_corridor
+  wall: w_gbath_south_entry
+  wall_side: south
+  along: 1.2196   # 2026-12-17 业主裁定：餐厅线控器与客厅线控器并排到走廊东侧面板组，紧邻 ac_panel_living（along 1.1196）东侧一格；原餐边柜上方 w_gbath_east 沿位1.555口径作废；同组其余面板各东移0.10
   face_offset: 0.04
   type: ac_controller
   height: 1.3
-  note: "餐区空调线控器（DEC-2026-10-04-R2 新增第 6 台内机配套；RFQ §五.2 要求 6 个线控器底盒+信号线管位，原只有 5 个 ac_panel_*，此为补齐）。挂 w_gbath_east_open_vanity（墙线 x=7.20，跨度 z[3.55,4.30]；2026-10-23 DEC-2026-10-23-R04 由 7.10 改 7.20）东脸、与 switch_dining（z=3.98 餐灯开关）同墙成组；点位取 x=7.30 系压在 living_dining 西缘（与 switch_dining 同口径，越墙 0.10m 按既有 warning 口径登记），面向餐区可达；⚠️ 初版曾误挂 w_st_east 且点位 (8.00,4.75) 落在该墙段跨度之外（w_st_east 为 x=7.2 z[5.55,9.8]）并悬在房间中部，二版又取 x=7.10 越出 living_dining 西缘 0.10m 被 bounds 拦下，本轮回正为 x=7.20。信号线由餐区内机侧敷设；2026-10-23 R04：墙线改 7.20 后本点同步 x=7.30（上文 x 数为改判前口径）；品牌中立，定标后按厂商线控规格终核，site_pending。美的领航者Ⅳ线控器默认用内机回风口传感器控温；线控器自带温度探头只用于随身感功能（可选、可关）。出处为业主 2026-12-16 提供的产品资料，未经厂家说明书核实，交底前向店家确认。"
+  note: "2026-12-17 业主裁定移走廊东侧与客厅线控并排（along 1.2196，h1.30），信号线随走廊吊顶至餐区内机，交底贴标「餐厅空调」与客厅区分。餐区空调线控器（DEC-2026-10-04-R2 新增第 6 台内机配套；RFQ §五.2 要求 6 个线控器底盒+信号线管位，原只有 5 个 ac_panel_*，此为补齐）。挂 w_gbath_east_open_vanity（墙线 x=7.20，跨度 z[3.55,4.30]；2026-10-23 DEC-2026-10-23-R04 由 7.10 改 7.20）东脸、与 switch_dining（z=3.98 餐灯开关）同墙成组；点位取 x=7.30 系压在 living_dining 西缘（与 switch_dining 同口径，越墙 0.10m 按既有 warning 口径登记），面向餐区可达；⚠️ 初版曾误挂 w_st_east 且点位 (8.00,4.75) 落在该墙段跨度之外（w_st_east 为 x=7.2 z[5.55,9.8]）并悬在房间中部，二版又取 x=7.10 越出 living_dining 西缘 0.10m 被 bounds 拦下，本轮回正为 x=7.20。信号线由餐区内机侧敷设；2026-10-23 R04：墙线改 7.20 后本点同步 x=7.30（上文 x 数为改判前口径）；品牌中立，定标后按厂商线控规格终核，site_pending。美的领航者Ⅳ线控器默认用内机回风口传感器控温；线控器自带温度探头只用于随身感功能（可选、可关）。出处为业主 2026-12-16 提供的产品资料，未经厂家说明书核实，交底前向店家确认。"
 
 - id: switch_living_corridor
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 + DEC-2026-10-25-R01 随中竖墙标定；2026-12-16 业主裁定改挂走廊口墙 w_gbath_south_entry 南脸
@@ -203,7 +203,7 @@
   room: main_corridor
   wall: w_gbath_south_entry
   wall_side: south
-  along: 1.4196   # 2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。本点由 w_cent_south 西脸 along 0.42（门边槽位）挪到走廊口墙 w_gbath_south_entry 南脸 along 1.4196（解算 (7.17,4.195)、face_offset 0.04、h1.30、count 2、type switch_2way、neutral true 不变）；原 w_cent_south 西脸 along 0.42 口径作废
+  along: 1.5196   # 2026-12-16 业主裁定：客餐厅只有入户口和走廊口两个出入口，两个口的面板组都要能操作客餐厅全部的灯；不假设有智能开关，每个场景都要有实体面板。本点由 w_cent_south 西脸 along 0.42（门边槽位）挪到走廊口墙 w_gbath_south_entry 南脸 along 1.4196（解算 (7.17,4.195)、face_offset 0.04、h1.30、count 2、type switch_2way、neutral true 不变）；原 w_cent_south 西脸 along 0.42 口径作废
   face_offset: 0.04
   type: switch_2way
   height: 1.3
@@ -871,7 +871,7 @@
   room: guest_bath
   type: socket
   absolute: true
-  host_intent: "客卫浴霸三合一（吊顶内南干区，奥普 S2-Air 候选）"
+  host_intent: "客卫浴霸五合一（2026-12-17 业主裁定五合一，吊顶内南干区，型号待选，控制面板在卫生间内）"
   x: 6.30
   z: 2.95
   height: 2.5
@@ -896,7 +896,7 @@
   type: ac_controller
   height: 1.3
   count: 1
-  note: "客卫浴霸线控面板（奥普 S2-Air 随机附带的有线触控面板，同主卫 heater_panel_mbath；2026-12-06 业主：不能抛弃物理按键）：机器本身已接入米家，面板只接 2 根信号线、不接零火，重新配网时要靠它进匹配模式。按设备线控器建模，复用 ac_controller 类型。位置：客卫西墙 w_gbath_west 东脸干燥区，紧邻门扇扫掠区北侧（门为西合页内开，开启后贴西墙 z 约 3.24 至 4.04），解算 z=3.08、h=1.3，与东墙马桶相对；北距毛巾架（z=2.20）0.88m。不选南墙门东墙墩：东墙南段的台盆柜（x 6.99 至 7.29）顶到南墙，墙墩只剩约 0.31m 且紧贴门框。面板比 86 盒大，底盒开孔按实物放大。信号线管见 strong-signal-batheheater-gbath。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-17 业主裁定公卫浴霸五合一、控制面板放卫生间里：本点已在客卫内西墙干燥区 h1.30，维持不外移。客卫浴霸线控面板（奥普 S2-Air 随机附带的有线触控面板，同主卫 heater_panel_mbath；2026-12-06 业主：不能抛弃物理按键）：机器本身已接入米家，面板只接 2 根信号线、不接零火，重新配网时要靠它进匹配模式。按设备线控器建模，复用 ac_controller 类型。位置：客卫西墙 w_gbath_west 东脸干燥区，紧邻门扇扫掠区北侧（门为西合页内开，开启后贴西墙 z 约 3.24 至 4.04），解算 z=3.08、h=1.3，与东墙马桶相对；北距毛巾架（z=2.20）0.88m。不选南墙门东墙墩：东墙南段的台盆柜（x 6.99 至 7.29）顶到南墙，墙墩只剩约 0.31m 且紧贴门框。面板比 86 盒大，底盒开孔按实物放大。信号线管见 strong-signal-batheheater-gbath。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   blocker:
     kind: 'pending_selection'
     owner: ['业主', '商家']
@@ -925,7 +925,7 @@
   room: main_corridor
   wall: w_gbath_south_entry
   wall_side: south
-  along: 1.5196
+  along: 1.6196
   face_offset: 0.04
   type: switch
   height: 1.3
@@ -1065,7 +1065,7 @@
   room: main_corridor
   wall: w_gbath_south_entry
   wall_side: south
-  along: 1.2196   # 2026-12-16 业主裁定：随走廊口面板组整体东移让位，沿位 1.20→1.2196（解算 (6.97,4.195)）；其余字段不变（type 保持 switch 单控）；原 1.20 口径作废
+  along: 1.3196   # 2026-12-16 业主裁定：随走廊口面板组整体东移让位，沿位 1.20→1.2196（解算 (6.97,4.195)）；其余字段不变（type 保持 switch 单控）；原 1.20 口径作废
   face_offset: 0.04
   type: switch
   height: 1.3
@@ -1109,7 +1109,7 @@
   room: main_corridor
   wall: w_gbath_south_entry
   wall_side: south
-  along: 1.3196   # 2026-12-16 业主裁定：餐灯由单控改双控，本点由 w_gbath_east 东脸 along 2.6925（约 z=4.05）挪到走廊口墙 w_gbath_south_entry 南脸 along 1.3196（解算 (7.07,4.195)、face_offset 0.04、h1.30），type 由 switch 改 switch_2way（单键）、neutral true；原 w_gbath_east 东脸 along 2.6925 口径作废
+  along: 1.4196   # 2026-12-16 业主裁定：餐灯由单控改双控，本点由 w_gbath_east 东脸 along 2.6925（约 z=4.05）挪到走廊口墙 w_gbath_south_entry 南脸 along 1.3196（解算 (7.07,4.195)、face_offset 0.04、h1.30），type 由 switch 改 switch_2way（单键）、neutral true；原 w_gbath_east 东脸 along 2.6925 口径作废
   face_offset: 0.04
   type: switch_2way
   height: 1.3
