@@ -195,7 +195,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
     ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
-    ['sock_kitchen_oven', 'socket', 9.9005, -0.785, 0.50, 1], // 2026-12-16 A 方案挂东北柜西侧板；同日幕墙橱柜柜排后退南移 0.10m，解算 (9.9005,-0.785)
+    ['sock_kitchen_oven', 'socket', 10.9255, -1.03, 1.15, 1], // 2026-12-18 删嵌入微蒸烤，专线挪东墙与通用插座并排
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。

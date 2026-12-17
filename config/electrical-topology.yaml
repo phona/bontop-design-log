@@ -134,7 +134,7 @@ circuits:
     capacity: "≈3.2kW"
     wire_size: "2.5mm²(φ16)"
     breaker: "C20A+漏保"
-    note: "2026-12-04 厨房改造新增微蒸烤专用回路：16A 单相三孔、≈3.2kW，按 GB 55038-2025 7.4.4 单独成路；设备二期到货后按最终 SKU 复核功率、插头与柜体散热。2026-12-14 业主裁定：断路器 16A→20A（≈3.2kW / 14.55A，对 C16 余量偏紧），插座 16A 与 2.5mm² 维持不变（4mm² 方案不做，2026-12-14 业主裁定；2026-12-17 Gemini 建议升 4mm² 一项暂停、待业主确认，未改）。2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：sock_kitchen_oven 改挂烤箱柜东侧相邻东北柜 kitchen.cabinet_run_north_east 西侧板（mount face west、along=0.28、face_offset=-0.02、h=0.50；幕墙橱柜柜排后退后解算 (9.9005,-0.785)，双阶段明装防溅盒），走线 strong-floor-oven-kitchen-oven；原「w_ent_west 西脸 along=2.825、h=1.25、strong-ded-oven」口径随东墙烤箱柜改普通柜作废。"
+    note: "2026-12-18 业主裁定删嵌入微蒸烤：本回路保留为台式烤箱专线（2.5mm²+C20、16A插座挪东墙台面上方与通用插座并排），Gemini升4mm²待裁项作废（纯烤约2200-2500W、2.5方够、4方冗余）。沿革：2026-12-04 厨房改造新增微蒸烤专用回路：16A 单相三孔、≈3.2kW，按 GB 55038-2025 7.4.4 单独成路；设备二期到货后按最终 SKU 复核功率、插头与柜体散热。2026-12-14 业主裁定：断路器 16A→20A（≈3.2kW / 14.55A，对 C16 余量偏紧），插座 16A 与 2.5mm² 维持不变（4mm² 方案不做，2026-12-14 业主裁定；2026-12-17 Gemini 建议升 4mm² 一项暂停、待业主确认，未改）。2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：sock_kitchen_oven 改挂烤箱柜东侧相邻东北柜 kitchen.cabinet_run_north_east 西侧板（mount face west、along=0.28、face_offset=-0.02、h=0.50；幕墙橱柜柜排后退后解算 (9.9005,-0.785)，双阶段明装防溅盒），走线 strong-floor-oven-kitchen-oven；原「w_ent_west 西脸 along=2.825、h=1.25、strong-ded-oven」口径随东墙烤箱柜改普通柜作废。"
   # DEC-2026-10-03-R1：原 dedicated_balcony_washer_dryer 一回路拆为两条（洗衣机 2.0kW 属 2kW 以上设备，GB 55038 7.4.4）。
   - id: dedicated_balcony_washer
     panel_id: panel_strong
