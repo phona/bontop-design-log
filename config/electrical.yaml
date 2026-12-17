@@ -102,7 +102,7 @@
   type: socket
   height: 1.1
   count: 1
-  note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734）；2026-12-14 业主裁定：通用排，不跟电器定位，电器按实际情况灵活走线。零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living"
+  note: "S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，位于其北侧一模块位（z=3.734）；2026-12-14 业主裁定：通用排，不跟电器定位，电器按实际情况灵活走线。零售页 2100W 属 2kW 以上设备，按 GB 55038-2025 7.4.4 单独成路 dedicated_waterbar_s1（C16+漏保、2.5mm²）；铭牌功率待核，低于 2kW 时可并回 ordinary_power_living；2026-12-17 业主裁定不装管线机/茶吧机、不预埋 PE 管，饮水走直饮机（S1 水箱）或桶装水，本点为其取电位"
 
 - id: sock_living_curtain
   room: living_dining
