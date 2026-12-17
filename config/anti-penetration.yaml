@@ -223,9 +223,17 @@ waivers:
 
   - id: kitchen_ro_purifier_inside_sink_base
     rule: pen.furniture.furniture
-    pair: [kitchen.cabinet_run_north_east, kitchen.ro_purifier]
+    pair: [kitchen.cabinet_run_north_west, kitchen.ro_purifier]
     kind: contained
-    reason: "净水器机身作为业主给定尺寸的台下包络预演，位于北墙水槽柜组东侧收纳格内；当前橱柜运行时carcass是占满内部的简化外形盒，豁免仅表达‘设备收在柜内’的预期包含关系。真实隔板、存水弯、滤芯抽取、进排水和插座位置仍待橱柜/RO SKU/现场复尺核验，现场结论回来前不得把此豁免解释为施工通过。"
+    reason: "净水器机身作为业主给定尺寸的台下包络预演，2026-12-18业主裁定移台盆下，位于水槽柜西段；当前橱柜运行时carcass是占满内部的简化外形盒，豁免仅表达‘设备收在柜内’的预期包含关系。真实隔板、存水弯、滤芯抽取、进排水和插座位置仍待橱柜/RO SKU/现场复尺核验，现场结论回来前不得把此豁免解释为施工通过。"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: kitchen_ro_under_sink_bowl
+    rule: pen.furniture.furniture
+    pair: [kitchen.sink, kitchen.ro_purifier]
+    kind: contained
+    reason: "2026-12-18业主裁定净水机放台盆下面：RO机身在水槽柜西段、槽体下方，平面投影与水槽包络重叠属台下包含关系；真实槽底深度、存水弯/垃圾处理器与滤芯抽取净空待橱柜深化与SKU核验，不得解释为施工通过。"
     owner: 业主
     expires: 2027-06-30
 

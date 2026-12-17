@@ -96,14 +96,14 @@ test('机器人给排水使用家具锚，随基站移动而不保留 absolute/x
   }
 });
 
-test('净水器保留东北柜世界位，给水随机身家具锚、插座改相邻柜侧固定插座', () => {
+test('净水器移台盆下水槽柜西段（2026-12-18业主裁定），给水随机身家具锚、插座改相邻柜侧固定插座', () => {
   const purifier = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.ro_purifier');
   assert.ok(purifier);
-  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: -0.23, z: 0 } });
-  assert.deepEqual(purifier.support, { kind: 'furniture', host: 'kitchen.cabinet_run_north_east', surface: 0.08 });
+  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: -0.4605, z: 0 } });
+  assert.deepEqual(purifier.support, { kind: 'furniture', host: 'kitchen.cabinet_run_north_west', surface: 0.08 });
   const resolved = resolveFurniturePlacement(purifier, wallSegments, furnitureHostIndex(Object.values(house.furnishings).flat()));
   assert.ok(resolved.placement);
-  assert.ok(Math.abs(resolved.placement.x - 10.1905) < 1e-9);
+  assert.ok(Math.abs(resolved.placement.x - 7.60) < 1e-9);
   assert.ok(Math.abs(resolved.placement.z + 0.765) < 1e-9); // 2026-12-16 幕墙橱柜柜排后退，RO 随机身锚南移 0.10m
 
   const faucet = load<Array<Record<string, unknown>>>('config/plumbing.yaml').find((candidate) => candidate.id === 'faucet_kitchen_purifier');
@@ -119,7 +119,7 @@ test('净水器保留东北柜世界位，给水随机身家具锚、插座改�
   // 2026-12-16 幕墙橱柜方案：插座由北墙墙锚改挂东北柜北侧固定立板明装防溅盒
   // （双阶段预留线头+阻燃波纹软管，不挂幕墙/北墙、不装前拆活动背板）。
   assert.deepEqual(socket.mount, {
-    furniture_id: 'kitchen.cabinet_run_north_east', face: 'north', along: 0.31,
+    furniture_id: 'kitchen.cabinet_run_north_west', face: 'north', along: 0.1795,
     face_offset: -0.03, surface_gap: 0.003,
   });
   assert.equal(socket.wall, undefined);
@@ -168,8 +168,8 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   const rawElectrical = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const pump = rawPlumbing.find((candidate) => candidate.id === 'pump_booster_reserve')!;
   assert.ok(pump);
-  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_east', offset: { x: 0.1795, z: 0 } });
-  assert.ok(Math.abs(pointPlan('pump_booster_reserve').x - 10.60) < 1e-9);
+  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: -0.0405, z: 0 } });
+  assert.ok(Math.abs(pointPlan('pump_booster_reserve').x - 8.02) < 1e-9);
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_booster_pump_reserve'), false);
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_kitchen_counter'), false);
 
@@ -202,7 +202,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.785, 0.50, 1], // 2026-12-16 幕墙橱柜柜排后退南移 0.10m
     ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
-    ['sock_kitchen_purifier', 'socket', 10.1905, -1.035, 0.55, 1], // 2026-12-16 幕墙橱柜：由北墙墙插改挂东北柜北侧固定立板明装防溅盒（face north、along 0.31）
+    ['sock_kitchen_purifier', 'socket', 7.60, -1.035, 0.55, 1], // 2026-12-18 RO移台盆下：挂水槽柜北侧固定立板 along 0.1795
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);
