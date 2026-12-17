@@ -503,7 +503,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
         prev = r.points[r.points.length - 3]!;
       }
       assert.ok(Math.abs(last.x - prev.x) <= TOL, 'study 末段须无 x 位移（纯 z 跑段）');
-      assert.ok(last.z - prev.z < -TOL, 'study 末段须北向（Δz<0）');
+      assert.ok(last.z - prev.z > TOL, 'study 末段须南向（Δz>0，2026-12-17 内机移门头 z4.65）');
     }
     assert.ok(!takeoff.unresolved.some((u) => u.id === id), `算量 unresolved 不得含 ${id}`);
   }

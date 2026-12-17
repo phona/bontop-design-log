@@ -123,8 +123,8 @@
     {
       "code": "supply_return_overlap",
       "count": 0,
-      "category": "envelope_approximation",
-      "disposition": "accept",
+      "category": "must_fix_before_briefing",
+      "disposition": "reject",
       "basis": "模型包络近似：shared/mep-hvac-lint.ts 的 airRouteBox 注释明确风路线没有 height、depth 只是竖向代理，「can produce a warning, but never supports a confirmed error」——本代码结构上不可能升 error；8 条对应 6 台双出风内机的送/回风支管（含 supply-air-*-bottom 组装段），实际风口位置随厂家深化图定｜DEC-2026-10-28 rebase 收敛（#37 先合后本分支 rebase）：计数随 #37 的几何改动回落至 2。｜2026-11-23 通长假梁：主卧送回风收进梁内，supply-air-master 与 return-air-master 的这一条消失，warning 侧 2→1。｜2026-11-30 阶段 3.9 MEP 跟随重标：count/category 按 verify:mep 当前实算更新；处置理由未放宽，详见 tmp/capture/mepfix/report.md。",
       "owner": "设计侧（mep 协同）",
       "clearing_condition": "厂家正式风口/复合风管深化图到手后若给风路线补 height 字段，重叠判定才具备事实基础；届时重新评估是否需要按实际包络收口，不要求提前清除"
@@ -196,11 +196,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 271,
+    "mep_total_warnings": 269,
     "mep_buckets": {
       "must_fix_before_briefing": 0,
-      "survey_dependent": 105,
-      "envelope_approximation": 166
+      "survey_dependent": 109,
+      "envelope_approximation": 160
     },
     "electrical_total_warnings": 67,
     "electrical_by_disposition": {

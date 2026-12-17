@@ -604,7 +604,7 @@ test('real MEP configuration lints without false errors and reports warnings str
   assertBucketCeilings(buckets.envelope_approximation.codes, NO_LAYOUT_ENVELOPE_CEILINGS, 'no-layout envelope 分桶');
   assert.equal(Object.values(buckets).reduce((sum, bucket) => sum + bucket.count, 0), result.errors.length + result.warnings.length);
   for (const bucket of Object.values(buckets)) assert.equal(bucket.count, bucket.codes.reduce((sum, entry) => sum + entry.count, 0));
-  assert.ok(result.warnings.some((issue) => issue.code === 'supply_return_overlap'));
+  assert.ok(!result.warnings.some((issue) => issue.code === 'supply_return_overlap')) // 2026-12-17 内机移门头上方后送回风重叠清零;
   assert.ok(result.warnings.some((issue) => issue.code === 'nonphysical_route'));
   const balcony = config.routes.find((r) => r.id === 'drain-balcony')!;
   assert.equal(balcony.from_height, 0.613); // 2026-12-14 洗烘并排：墙排改挂 w_balc_south 北脸 (6.0005,1.200)，北行 0.85m+东行 0.4995m=1.3495m，2% 坡需 26.99mm 落差（旧 0.6085/1.1245m 作废）
