@@ -73,6 +73,10 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
   },
   water_heater: { fixture_metal: { process: 'metal', normalScale: 0.16 } },
   towel_set: { fabric: { process: 'fabric', normalScale: 0.3 } },
+  sink: {
+    fixture_metal: { process: 'metal', normalScale: 0.14 },
+    hardware: { process: 'metal', normalScale: 0.14 },
+  },
 };
 
 /** 只按 recipe 类型 + 零件 materialRole 查表；未知组合保持原材质。 */
