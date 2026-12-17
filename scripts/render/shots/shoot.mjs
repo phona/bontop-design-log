@@ -2,6 +2,7 @@
 // 前置：截图服务已起（API 4000 / Vite 5173 / headless Chrome 9222），
 // 本机重建见仓外 ~/workspace/bontop-shots/restart-shots.sh（指向当前仓）。
 // 用法：npm run shots:views [-- --only living,dining] [-- --out tmp/capture/shots-views] [-- --list]
+// 提示词 lock = 手写 lock（审美/材质/小物）+ lock_geo（几何自动生成，gen-lock.ts 刷新，冲突以几何为准）。
 // 产物：<out>/<id>-raw.png + manifest.json（机位、标题、美化提示词）。
 // 串行单页拍摄，不并行、不覆盖他人输出目录（默认目录带日期时分）。
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
@@ -89,7 +90,7 @@ for (const v of views) {
   if (!dataUrl?.startsWith('data:image/png')) throw new Error(v.id + ': no dataURL');
   writeFileSync(join(OUT, `${v.id}-raw.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
   manifest.push({ ...v, raw: `${v.id}-raw.png`, render: `${v.id}-render.png`,
-    prompt: style.replaceAll('{{TITLE}}', v.title).replaceAll('{{NOTE}}', v.note).replaceAll('{{LOCK}}', v.lock ?? '').replaceAll('{{LIGHTS}}', v.lights ?? '') });
+    prompt: style.replaceAll('{{TITLE}}', v.title).replaceAll('{{NOTE}}', v.note).replaceAll('{{LOCK}}', [v.lock ?? '', v.lock_geo ?? ''].filter(Boolean).join('\n')).replaceAll('{{LIGHTS}}', v.lights ?? '') });
   console.log('saved', v.id);
   await sleep(400);
 }
