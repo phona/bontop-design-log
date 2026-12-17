@@ -11,6 +11,7 @@ import {
   buildFixture,
   buildKitchenCabinetRun,
   buildKitchenCountertopBridge,
+  buildKitchenSink,
   buildVanity,
   buildWardrobe180,
   getRecipeTypes,
@@ -76,6 +77,7 @@ const builderCases: Record<string, THREE.Object3D | null> = {
   buildBathSideCabinetRun: buildBathSideCabinetRun({ length: 1.2, depth: 0.5 }),
   buildVanity: buildVanity({ width: 0.69, depth: 0.5, height: 0.75, robot_bay_width: 0.5, robot_bay_clear_width: 0.46, panel_thickness: 0.02, drawer_width: 0.19 }),
   buildKitchenCountertopBridge: buildKitchenCountertopBridge({ length: 1.0, depth: 0.6, countertopThickness: 0.03 }),
+  buildKitchenSink: buildKitchenSink(),
   buildKitchenCabinetRun_standard: buildKitchenCabinetRun({ length: 3.6, depth: 0.6 }),
   buildKitchenCabinetRun_oven: buildKitchenCabinetRun({
     length: 0.60, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03,
@@ -120,6 +122,10 @@ describe('fixture geometry golden bounds', () => {
   //      golden max y/size y 0.705→0.500，min 与 x/z 尺寸不变（柜顶露出、不托台面）。
   // 教训：首落盘（616699ca）改了配方却没重钉本 golden，当时的工作流门禁清单漏了 test:app，红被埋住；
   // 任何改 shared/render/FixtureFactory.ts 的提交都必须跑 test:app。
+  // 2026-12-17 厨房水槽参数化：sink 静态配方（0.56×0.42 陶瓷盆、无龙头）删除，
+  // 改 buildKitchenSink（700×400 不锈钢大单槽 + 鹅颈龙头，台面 0.89），golden 从
+  // recipes.sink 迁到 builders.buildKitchenSink：min[-0.35,0.69,-0.288]、
+  // max[0.35,1.25987,0.2]、size[0.7,0.56987,0.488]（最高点为鹅颈弧顶，距台面 0.37）。
   // 2026-12-16 两卫洗手台离墙整改：mb_washbasin_cabinet 进深 0.50→0.52 + 柜背影缝盖板/龙头饰盖
   // 贴墙，golden 重钉 min[-0.75,0,-0.29]、max[0.75,1.08,0.26]、size[1.5,1.08,0.55]（总投影 0.55，
   // 最高点龙头饰盖顶 1.08）；buildVanity（depth 0.5 夹具）同理重钉 min[-0.345,0,-0.28]、

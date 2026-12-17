@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import * as THREE from 'three';
-import { buildFixture, buildFurnishingModel, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
+import { buildFixture, buildFurnishingModel, buildKitchenSink, getNorthWallWardrobe950DoorAabb, getRecipeTypes, setNorthWallWardrobe950DoorState, setPartitionWardrobeDoorState } from '../../../shared/render/FixtureFactory.js';
 import { buildScene, FLOOR_Y, refreshMultiPanelSlidingDoorGroup } from '../../../shared/render/SceneBuilder.js';
 import { buildCliHouseScene } from '../../../scripts/render/cli-house-scene.js';
 import { FURNITURE_DIMS, getPartitionWardrobeDoorAabbs } from '../../../shared/types.js';
@@ -459,7 +459,7 @@ test('FixtureFactory gives tv_65 frame and screen stable part metadata', () => {
 
 test('FixtureFactory assigns stable material roles to kitchen appliance surfaces', () => {
   const expectedRoles = {
-    sink: ['ceramic', 'ceramic', 'ceramic', 'ceramic', 'ceramic', 'ceramic', 'ceramic', 'ceramic', 'ceramic'],
+    sink: [...Array(10).fill('fixture_metal'), ...Array(7).fill('hardware')],
     dishwasher: ['body', 'fixture_metal'],
   } as const;
 
@@ -569,26 +569,63 @@ test('FixtureFactory models gas_stove with readable burners, knobs, and stable b
   assert.ok(bounds.max.y <= 0.95, 'burner stack must stay below the reasonable cooktop height');
 });
 
-test('FixtureFactory models the sink as a raised rim, basin body, and recessed interior', () => {
+test('FixtureFactory models the kitchen sink as a 700x400 stainless basin with a gooseneck faucet', () => {
   const fixture = buildFixture('sink');
   assert.ok(fixture);
   const parts: THREE.Object3D[] = [];
   fixture.traverse((object) => { if (object.userData.part) parts.push(object); });
   assert.deepEqual(parts.map((object) => object.userData.part), [
     'basin-rim-north', 'basin-rim-south', 'basin-rim-west', 'basin-rim-east',
-    'basin-body-north', 'basin-body-south', 'basin-body-west', 'basin-body-east',
-    'basin-interior',
+    'basin-wall-north', 'basin-wall-south', 'basin-wall-west', 'basin-wall-east',
+    'basin-bottom', 'basin-drain',
+    'faucet-base', 'faucet-body', 'faucet-gooseneck', 'faucet-nozzle',
+    'faucet-aerator', 'faucet-handle-hub', 'faucet-handle',
   ]);
-  assert.ok(parts.every((part) => part.userData.materialRole === 'ceramic'));
+  assert.ok(parts.slice(0, 10).every((part) => part.userData.materialRole === 'fixture_metal'), 'basin must read as stainless, not ceramic');
+  assert.ok(parts.slice(10).every((part) => part.userData.materialRole === 'hardware'), 'faucet must use hardware role');
 
   fixture.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(fixture);
-  assert.ok(Math.abs(bounds.min.x + 0.28) < 1e-6 && Math.abs(bounds.max.x - 0.28) < 1e-6);
-  assert.ok(Math.abs(bounds.min.z + 0.21) < 1e-6 && Math.abs(bounds.max.z - 0.21) < 1e-6);
-  assert.ok(Math.abs(bounds.min.y - 0.76) < 1e-6 && Math.abs(bounds.max.y - 0.92) < 1e-6);
-  const rimTop = Math.max(...parts.filter((part) => String(part.userData.part).startsWith('basin-rim-')).map((part) => new THREE.Box3().setFromObject(part).max.y));
-  const interiorTop = new THREE.Box3().setFromObject(parts.find((part) => part.userData.part === 'basin-interior')!).max.y;
-  assert.ok(rimTop - interiorTop >= 0.12, 'basin must have a visible recessed interior');
+  const boxOf = (name: string) => new THREE.Box3().setFromObject(parts.find((part) => part.userData.part === name)!);
+  const centerOf = (name: string) => boxOf(name).getCenter(new THREE.Vector3());
+  // 盆开孔 700×400 与柜体 cutout 同尺寸；rim 与台面 0.89 齐平，盆底下沉 0.20。
+  assert.ok(Math.abs(bounds.min.x + 0.35) < 1e-6 && Math.abs(bounds.max.x - 0.35) < 1e-6, 'basin width must match the 0.70 cutout');
+  assert.ok(Math.abs(boxOf('basin-rim-north').max.y - 0.89) < 1e-6, 'rim must sit flush with the 0.89 countertop');
+  assert.ok(Math.abs(bounds.min.y - 0.69) < 1e-6, 'basin bottom must hang 0.20 below the countertop');
+  const interiorTop = boxOf('basin-bottom').max.y;
+  assert.ok(0.89 - interiorTop >= 0.18, 'stainless interior must be visibly recessed');
+  assert.ok(Math.abs(centerOf('basin-drain').x) < 1e-6 && Math.abs(centerOf('basin-drain').z) < 1e-6, 'drain must sit at basin center');
+  // 龙头立在盆后沿台面（局部 -z 北侧、盆北缘以北），鹅颈前伸，出水口朝盆心偏后。
+  assert.ok(centerOf('faucet-base').z < -0.20, 'faucet base must stand behind the basin north edge');
+  assert.ok(Math.abs(boxOf('faucet-base').min.y - 0.89) < 1e-6, 'faucet base must sit on the countertop');
+  const reach = centerOf('faucet-nozzle').z - centerOf('faucet-base').z;
+  assert.ok(Math.abs(reach - 0.22) < 1e-6, `spout reach must be 0.22 (got ${reach})`);
+  assert.ok(centerOf('faucet-nozzle').z < 0 && centerOf('faucet-nozzle').z > -0.20, 'outlet must land inside the basin, behind center');
+  assert.ok(Math.abs(boxOf('faucet-nozzle').min.y - 1.14) < 1e-6, 'outlet must clear the countertop by 0.25');
+  const faucetHeight = bounds.max.y - 0.89;
+  assert.ok(faucetHeight >= 0.32 && faucetHeight <= 0.38, `gooseneck height ${faucetHeight} must stay in the 0.32-0.38 band`);
+  assert.ok(boxOf('faucet-handle').min.x > 0, 'single lever must sit on the east side of the body');
+  // 整体包络：宽 = 开孔，深 = 盆南缘到龙头底座北缘。
+  assert.ok(Math.abs(bounds.max.z - 0.20) < 1e-6 && Math.abs(bounds.min.z + 0.288) < 1e-6);
+
+  // 参数化：换开孔/台面高时盆体与龙头跟随，不写死 700×400@0.89。
+  const raised = buildKitchenSink({ width: 0.80, depth: 0.45, countertopY: 0.94 });
+  raised.updateMatrixWorld(true);
+  const raisedBounds = new THREE.Box3().setFromObject(raised);
+  assert.ok(Math.abs(raisedBounds.max.x - raisedBounds.min.x - 0.80) < 1e-6);
+  assert.ok(Math.abs(raisedBounds.min.y - 0.74) < 1e-6, 'basin bottom must follow countertopY - basinDepth');
+  assert.throws(() => buildKitchenSink({ width: 0 }), /width/);
+  assert.throws(() => buildKitchenSink({ spoutHeight: 0.40, faucetHeight: 0.37 }), /出水口高/);
+
+  // placed 条目经 inset 支撑派生台面高，与缺省规格同包络。
+  const placed = buildFurnishingModel({
+    type: 'sink', id: 'kitchen.sink',
+    support: { kind: 'inset', host: 'kitchen.cabinet_run_north_west', surface: 0.89 },
+  } as FurnishingItem);
+  assert.ok(placed);
+  placed.updateMatrixWorld(true);
+  const placedBounds = new THREE.Box3().setFromObject(placed);
+  assert.ok(Math.abs(placedBounds.min.y - bounds.min.y) < 1e-6 && Math.abs(placedBounds.max.y - bounds.max.y) < 1e-6);
 });
 
 test('shared SceneBuilder exports readable master-bedroom sockets as formal wall-projected objects', () => {
@@ -928,7 +965,7 @@ test('shared SceneBuilder keeps long furniture child names bounded and role-read
   assert.ok(children.length > 0);
   assert.equal(new Set(children.map((child) => child.name)).size, children.length);
   assert.ok(children.every((child) => child.name.length <= 63));
-  assert.ok(children.some((child) => child.name.includes(':part=') && child.name.endsWith(':role=ceramic')));
+  assert.ok(children.some((child) => child.name.includes(':part=') && child.name.endsWith(':role=hardware'))); // sink 龙头 hardware（2026-12-17 盆体改不锈钢后不再有 ceramic）
   assert.ok(children.some((child) => child.name.includes(':part=') && child.name.endsWith(':role=fixture_metal')));
   assert.ok(children.filter((child) => child.userData.materialRole && child.userData.materialRole !== 'body' && child.name.length > 63 - 1).every((child) => child.name.includes(':role=')));
   assert.ok(children.some((child) => child.userData.materialRole === 'body' && !child.name.includes(':role=body')));
