@@ -509,6 +509,32 @@
   neutral: true
   note: "儿童房床头双控开关（control_child_light 床头端）：**2026-12-16 业主裁定推翻 2026-12-14「switch_child_bed 挪东墙」裁定**，回到西墙 w_mbath_east 东脸 along 3.558（解算 2.8405,3.288），与 sock_child_bed（along 3.472 / z=3.202）组成 86mm 双联（开关在南 +along 0.086，面板并集约 172mm）；两盒均在床 AABB x[2.901,4.901] z[1.58,3.08] 之外（面板 z≥3.159）。h=1.2 不变；type switch_2way 与门口 switch_child 构成 control_child_light 两端双控（无中途开关），控制目标仍仅 light_child_dome。DEC-2026-10-06-R2 底盒预埋 L/N/灯控 3×1.5mm² 零火线；是否支持「开关转无线」、多控组合与最小负载仍是待实查 pending（按米家生态开关官方说明书核，不凭印象写成已证实）。西墙 w_mbath_east 为 250mm 剪力墙（structure: shear / inferred），开槽埋盒须电工确认。反转条件：若电工确认剪力墙不可开槽、或实查开关不支持现有零线/多控组合、或床/双联重排，则改明装/换开关/重定位并同步路线。原 2026-12-03/12-11 西墙 z=0.766 双联、2026-12-14 东墙 z=2.15（w_gbath_west 西脸）落位及沿革全部作废；东墙原沿位 0.7925 改由通用插座 sock_child_east 使用。"
 
+- id: sock_child_bed_north
+  # 2026-12-17 业主裁定：儿童房床头另一侧（北侧）也补插座+双控开关，高度与主卧床头 0.75 对齐。
+  status: inferred
+  room: bedroom_nw
+  wall: w_mbath_east
+  wall_side: east
+  along: 1.673
+  face_offset: -0.06
+  type: socket
+  height: 0.75
+  count: 1
+  note: "儿童房床头北侧插座（2026-12-17 业主裁定新增，床头两侧对称）：挂西墙 w_mbath_east 东脸 along 1.673，解算 (2.8405,1.403)，h=0.75 与主卧床头对齐；与 switch_child_bed_north（along 1.759 / z=1.489）组成 86mm 双联，面板组 z∈[1.360,1.532]，落在书桌 AABB z[0.11,1.31] 以南 0.050m、床 AABB z[1.58,3.08] 以北 0.048m，不侵床体、不被书桌遮挡。回路归 ordinary_power_parent_child，走线 strong-floor-rooms-child-bed-north 自上游垫层折点 (3.1,0.02,0.7) 南行至 z=1.403 后西折竖升 0.75；末段西折与竖升邻近热水/回水垫层管带 x=2.85 z[1.15,2.60]，交底时电工与水电工按现场管带实际位置错开定线、不得压管。西墙为 250mm 剪力墙（inferred），开槽埋盒须电工确认。反转条件：书桌/床重排使面板组落入家具 AABB，或剪力墙不可开槽，则重定位/改明装并重核路线。"
+
+- id: switch_child_bed_north
+  # 2026-12-17 业主裁定新增：床头北侧双控（多控中途端），h=0.75。
+  status: inferred
+  room: bedroom_nw
+  wall: w_mbath_east
+  wall_side: east
+  along: 1.759
+  face_offset: -0.06
+  type: switch_2way
+  height: 0.75
+  neutral: true
+  note: "儿童房床头北侧双控开关（2026-12-17 业主裁定新增，control_child_light 升三地多控：门口 switch_child + 床南 switch_child_bed 两端双控、本点为中途多控开关，照主卧/客房三控同构）：挂西墙 w_mbath_east 东脸 along 1.759，解算 (2.8405,1.489)，h=0.75 与主卧床头对齐；与 sock_child_bed_north 组 86mm 双联，面板组 z∈[1.360,1.532]，不侵床体、不被书桌遮挡。底盒预埋 L/N/灯控 3×1.5mm² 零火线（智能开关零线已预留）；走线 strong-light-bedrooms-child-bed-north 自 light_child_dome 北行至 z=1.489 后西行下引 0.75。西墙为 250mm 剪力墙（inferred），开槽埋盒须电工确认；多控组合/开关转无线待按说明书实查。反转条件：剪力墙不可开槽或多控组合不成立，则改明装/换开关并同步路线。"
+
 - id: sock_child_desk
   room: bedroom_nw
   wall: w_mbath_east

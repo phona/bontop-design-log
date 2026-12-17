@@ -294,7 +294,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-power-parent-child-guest-west-curtain', 'strong-power-parent-child-guest-north', 'strong-light-bedrooms-master-bed-north',
   'strong-light-bedrooms-parent-door', 'strong-light-bedrooms-study-night-side', 'strong-light-bedrooms-study-door',
   // 2026-12-10 床边对称性核查：客房北床头补灯控 switch_guest_bed_n 的供电路线（贴 w_east_upper 剪力墙北上 1.319m + 竖直下引 2.70→0.75）。
-  'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-bed-n', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed',
+  'strong-light-bedrooms-study-guest-bed', 'strong-light-bedrooms-study-guest-bed-n', 'strong-light-bedrooms-study-guest-night', 'strong-light-bedrooms-child-door', 'strong-light-bedrooms-child-bed', 'strong-light-bedrooms-child-bed-north', // 2026-12-17 儿童房床头北侧双控供电路
   'strong-light-entry-foyer', // 2026-12-16 业主裁定删玄关感应器支线 strong-light-entry-sensor
   // strong-light-living-east-down-4-branch 已于 2026-12-15 随东柜顶第 4 盏筒灯 light_living_east_down_4 删除
   // （2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先；登记集「删除不使测试变红」，条目按语义移除）。
@@ -323,6 +323,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   // （墓碑见 config/mep-hvac-coordination.yaml；清单只列现行路线，不放宽任何 lint 规则）。
   'strong-floor-master-master-bed-l', 'strong-floor-master-master-bed-r-head',
   'strong-floor-oven-kitchen-oven', 'strong-floor-rooms-child-bed', 'strong-floor-rooms-child-desk',
+  'strong-floor-rooms-child-bed-north', // 2026-12-17 儿童房床头北侧插座走地支线
   'strong-floor-rooms-child-east', // 2026-12-16 业主裁定新增东墙通用插座 sock_child_east 的走地支线（自 child-bed 垫层折点 (4.9,0.02,1.0) 东行/南行至 x=5.645,z=2.15 竖升 0.3）
   'strong-floor-rooms-guest-bed-l', 'strong-floor-rooms-guest-bed-r', 'strong-floor-rooms-parent-bed-r',
   'strong-floor-rooms-study-desk', 'strong-floor-rooms-study-extra', 'strong-floor-study-parent-desk',

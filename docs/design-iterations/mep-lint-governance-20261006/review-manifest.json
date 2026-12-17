@@ -149,10 +149,10 @@
     },
     {
       "code": "point_uncovered",
-      "count": 30,
+      "count": 31,
       "category": "electrical_pending_dependency",
       "disposition": "pending_adjudication",
-      "basis": "30 个点位未被 Phase 1 拓扑覆盖（弱网/AP/花园/客房等），属范围划分问题而非漏画：弱电网点按 DEC-2026-10-03-R1 归弱电箱系统、部分点位依赖 #48 入户花园去留与 SKU 冻结（R2 电气轮后由 29→30）｜DEC-2026-10-17-R20 +1：net_master_ap 弱电点位不进强电回路属口径内 uncovered。｜2026-11-27 增压泵预留对账：sock_booster_pump_reserve 新增预留插座未入任何回路（预留口径，不占箱位），实算 28→29，本台账据实更新。｜2026-12-06 主卫浴霸无线米家面板：switch_mbath_batheheater 为无线控制面板（底盒不穿线、不进强电回路，通断由浴霸专线吊顶接线盒处的米家执行模块完成），属口径内 uncovered，实算 30→31，本台账据实更新；型号/网关/执行模块待选型（对象 blocker）。｜2026-12-06 浴霸线控面板追改：主卫无线面板 switch_mbath_batheheater 与执行模块设想撤回；S2-Air 本身接入米家，改用随机有线线控面板，新增 heater_panel_mbath / heater_panel_gbath 两个 ac_controller，未覆盖点位 31→32，与既有 ac_panel_* 同口径。 ｜2026-12-09 业主裁定删入户花园用电点位：point_uncovered 32→31。｜2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 是开关、不是回路成员（同 switch_guest_bed 口径，回路归属由 control_study_light 反推），实算 31→32，本台账据实更新。｜2026-12-16 业主裁定落盘：新增门边餐灯双控开关 switch_dining_entry 为墙控开关、属口径内不进强电回路成员，电气 lint point_uncovered 实算 33→34，本台账据实更新。｜2026-12-16 业主裁定删 net_ap_corridor/net_parent/net_study/net_child 四个网口（rebase 合并树实算）：四点原为未覆盖点，point_uncovered 33→29，本台账据实更新。",
+      "basis": "30 个点位未被 Phase 1 拓扑覆盖（弱网/AP/花园/客房等），属范围划分问题而非漏画：弱电网点按 DEC-2026-10-03-R1 归弱电箱系统、部分点位依赖 #48 入户花园去留与 SKU 冻结（R2 电气轮后由 29→30）｜DEC-2026-10-17-R20 +1：net_master_ap 弱电点位不进强电回路属口径内 uncovered。｜2026-11-27 增压泵预留对账：sock_booster_pump_reserve 新增预留插座未入任何回路（预留口径，不占箱位），实算 28→29，本台账据实更新。｜2026-12-06 主卫浴霸无线米家面板：switch_mbath_batheheater 为无线控制面板（底盒不穿线、不进强电回路，通断由浴霸专线吊顶接线盒处的米家执行模块完成），属口径内 uncovered，实算 30→31，本台账据实更新；型号/网关/执行模块待选型（对象 blocker）。｜2026-12-06 浴霸线控面板追改：主卫无线面板 switch_mbath_batheheater 与执行模块设想撤回；S2-Air 本身接入米家，改用随机有线线控面板，新增 heater_panel_mbath / heater_panel_gbath 两个 ac_controller，未覆盖点位 31→32，与既有 ac_panel_* 同口径。 ｜2026-12-09 业主裁定删入户花园用电点位：point_uncovered 32→31。｜2026-12-10 床边对称性核查：客房北床头 switch_guest_bed_n 是开关、不是回路成员（同 switch_guest_bed 口径，回路归属由 control_study_light 反推），实算 31→32，本台账据实更新。｜2026-12-16 业主裁定落盘：新增门边餐灯双控开关 switch_dining_entry 为墙控开关、属口径内不进强电回路成员，电气 lint point_uncovered 实算 33→34，本台账据实更新。｜2026-12-16 业主裁定删 net_ap_corridor/net_parent/net_study/net_child 四个网口（rebase 合并树实算）：四点原为未覆盖点，point_uncovered 33→29，本台账据实更新。｜2026-12-17 业主裁定儿童房床头北侧补双控 switch_child_bed_north 为墙控开关、不进强电回路成员，point_uncovered 30→31，本台账据实更新。",
       "owner": "设计侧（电气）",
       "clearing_condition": "逐点位二选一：纳入某回路，或在 config/electrical-topology.yaml 的 controls/circuits 里显式登记 deferred 理由；与 #48 / #33 / #32 联动",
       "superseded_note": "2026-10-12 DEC-2026-10-12-R2 删 4 条卫浴照明路由后 30→28"
@@ -202,9 +202,9 @@
       "survey_dependent": 105,
       "envelope_approximation": 166
     },
-    "electrical_total_warnings": 66,
+    "electrical_total_warnings": 67,
     "electrical_by_disposition": {
-      "electrical_pending_dependency": 66
+      "electrical_pending_dependency": 67
     },
     "disposition_counts": {
       "pending_adjudication": 12,
