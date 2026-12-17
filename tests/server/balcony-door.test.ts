@@ -51,7 +51,7 @@ test('阳台门宿主只保留全宽洞口与过梁，门扇北端合页、内�
   assert.equal(opening.x, 7.4005);
   assert.ok(Math.abs(opening.z - 0.265) < 1e-12);
   assert.equal(opening.width, 0.82);
-  assert.equal(opening.height, 2);
+  assert.equal(opening.height, 2.4); // 2026-12-16 业主现场陈述：开发商既有断桥铝玻璃门高2.4m（原 2.0 作废）
   assert.equal(opening.room, 'kitchen');
   assert.equal(opening.swing, 'inward'); // 2026-12-12 业主裁定 d_kit_balc 外开→内开（推翻 12-02 外开口径）
   assert.equal(opening.hinge, 'start');
