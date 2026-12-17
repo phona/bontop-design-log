@@ -55,7 +55,9 @@
     "export:plan:dims": "tsx scripts/render/plan/export-plan.ts",
     "export:mep-briefing": "tsx scripts/render/briefing/export-mep-briefing.ts",
     "gate:visual": "tsx scripts/gate/visual-state-gate.ts",
-    "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts"
+    "docs:generate-index": "tsx scripts/docs/generate-iteration-index.ts",
+    "shots:views": "node scripts/render/shots/shoot.mjs",
+    "shots:contact": "python3 scripts/render/shots/contact-sheet.py"
   },
   "dependencies": {
     "@opencode-ai/sdk": "^1.17.13",

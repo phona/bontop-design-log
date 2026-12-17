@@ -2,7 +2,7 @@
   "updatedAt": "2026-12-12T00:00:00.000Z",
   "selections": {
     "floor": {
-      "default": "floor_pbr_tile_612",
+      "default": "floor_tile_kt_600x1200_01",
       "roomOverrides": {
         "master_bath": "bath_tile_cream_600x1200",
         "guest_bath": "bath_tile_cream_600x1200",

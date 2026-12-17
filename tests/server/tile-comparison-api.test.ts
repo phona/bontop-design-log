@@ -91,7 +91,7 @@ describe('GET /api/tiles/comparison', () => {
     ]);
     assert.equal(body.wetBaseline.materialCostYuan, 1440); // 2026-12-12：1738→1440
     assert.equal(body.currentInternalFloorRegions.netAreaSqm, 0.440);
-    assert.equal(body.currentInternalFloorRegions.materialCostYuan, 75);
+    assert.equal(body.currentInternalFloorRegions.materialCostYuan, 0); // 2026-12-17 floor.default 改指锦悦311实付条目（单价显式0未定价），内部区材料费 75→0
     assert.equal(body.storeQuotes[0].summary.reportedFullMaterialTotalYuan, 21108);
     assert.equal(body.storeQuotes[0].additionalLines.length, 7);
     assert.equal(body.storeQuotes[0].additionalLines[1].nominalCoverageSqm, 7.2);
@@ -111,7 +111,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.storeQuotes[1].additionalLines[3].roomId, null);
     assert.deepEqual(
       body.scenarioTotals.map((item: { totalProvisionalFloorMaterialsYuan: number }) => item.totalProvisionalFloorMaterialsYuan),
-      [18016, 19528.6], // 2026-12-12 两卫通铺：湿区基线 1738→1440（−298），两场景同步下调
+      [17941, 19453.6], // 2026-12-12 两卫通铺：湿区基线 1738→1440（−298），两场景同步下调
     );
     assert.equal(body.scenarioTotals[1].fullStoreSchemeComparable, false);
     assert.match(body.scenarioTotals[1].scopeStatus, /not_full_store_scheme_total/);
@@ -125,7 +125,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.ktBathFloorModel.modeledMaterialCostYuan, 1008);
     assert.equal(body.ktBathFloorModel.quotedMaterialTotalYuan, 840);
     assert.equal(body.ktNewSchemeFloorMaterials.unchangedBalconyBaselineMaterialYuan, 216);
-    assert.equal(body.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17800); // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383㎡（+522）、卫浴 40→35 片（−140）、阳台 2.7331→2.564㎡（−72→−12）、内部 0.724→0.66㎡（−58→−29），17443→17784（R01 重算：15167+588+156+174；2026-11-16 D1：干区材料 −29 → 16056；2026-11-16 D4：干区材料 +493 → 16549；2026-11-27 量房回填：干区 +348、卫浴 +532、阳台 +72、内部 −58 → 17443）
+    assert.equal(body.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17725); // 2026-12-17 内部区75→0； 2026-11-30 阶段 2 几何重标：干区 122.435→126.383㎡（+522）、卫浴 40→35 片（−140）、阳台 2.7331→2.564㎡（−72→−12）、内部 0.724→0.66㎡（−58→−29），17443→17784（R01 重算：15167+588+156+174；2026-11-16 D1：干区材料 −29 → 16056；2026-11-16 D4：干区材料 +493 → 16549；2026-11-27 量房回填：干区 +348、卫浴 +532、阳台 +72、内部 −58 → 17443）
     assert.deepEqual(body.ktNewSchemeFloorMaterials.currentBaselineRoomIdsIncluded, ['balcony']);
     assert.deepEqual(body.ktNewSchemeFloorMaterials.currentBaselineFloorRegionIdsIncluded, ['guest_bath_open_vanity_floor']);
     assert.equal(body.ktNewSchemeFloorMaterials.supersededBathroomBaselineIncluded, false);

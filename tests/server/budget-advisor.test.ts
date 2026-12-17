@@ -104,10 +104,10 @@ describe('BudgetAdvisor', () => {
     // 省 14,000」这条降级路径消失，全库最大可省从 ~44k 降到 27,387.627——所以缺口取 20k：
     // 仍需 2 个 topic（floor 15,087.627 + dresser 6,600），足以检验「同一 topic 不出两条互斥建议」。
     // 2026-10-22 口径修复：目标改从全额总盘派生（见文件头 fullTotal），缺口仍取 20k、场景不变。
-    const result = advisor.suggest(scheme, total - 20000);
+    const result = advisor.suggest(scheme, total - 10000); // 2026-12-17 floor.default 改指未定价实付砖，floor 降档路径消失，最大可省 10100，缺口改 10k（dresser+wardrobe+bed 三 topic）
     const topics = result.suggestions.map((s) => s.topic);
     assert.equal(new Set(topics).size, topics.length, 'no duplicate topics');
-    assert.ok(result.suggestions.length >= 2, `needs 2+ topics to cover 20k (got ${result.suggestions.length})`);
+    assert.ok(result.suggestions.length >= 2, `needs 2+ topics to cover 10k (got ${result.suggestions.length})`);
     assert.ok(result.feasible);
     assert.ok(result.resultingTotal <= result.target);
   });
@@ -133,12 +133,13 @@ describe('BudgetAdvisor', () => {
       `resultingTotal 声称 ${result.resultingTotal}，真实重跑 ${appliedTotal}`
     );
     // 单条核对（floor 是 candidate 占大头的 topic）：声称的节省必须等于真实总盘变化。
-    const floor = result.suggestions.find((s) => s.topic === 'floor');
-    assert.ok(floor, 'floor downgrade should be among suggestions');
-    const moved = before - fullTotal(calc, applySuggestions(scheme, [floor]));
+    // 2026-12-17 floor.default 改指未定价实付砖后 floor 无降档建议，改核最大一条建议。
+    const top = result.suggestions[0];
+    assert.ok(top, 'should have at least one suggestion');
+    const moved = before - fullTotal(calc, applySuggestions(scheme, [top]));
     assert.ok(
-      Math.abs(moved - floor.savings) < 0.01,
-      `floor 声称省 ${floor.savings}，真实应用后总盘只动了 ${moved}`
+      Math.abs(moved - top.savings) < 0.01,
+      `${top.topic} 声称省 ${top.savings}，真实应用后总盘只动了 ${moved}`
     );
   });
 
