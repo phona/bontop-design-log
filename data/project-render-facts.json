@@ -60,6 +60,19 @@
   },
   "lightingFixtures": [
     {
+      "id": "light_gbath_dry",
+      "room": "guest_bath",
+      "type": "downlight",
+      "position": {
+        "x": 6.55,
+        "y": 2.5,
+        "z": 3.64
+      },
+      "temperatureK": 3000,
+      "enabled": true,
+      "recessed": true
+    },
+    {
       "id": "light_balcony_dome",
       "room": "balcony",
       "type": "dome",
@@ -568,7 +581,7 @@
       "x": 1.7,
       "z": 1.6,
       "absolute": true,
-      "note": "2026-12-16 业主指出地漏位置怪，审计修正：由(2.0,1.15)（贴浴室柜西缘、偏北）移至干区中部(1.70,1.60)找坡低点，淋浴屏x1.20与浴室柜x2.16之间净空区居中、不被柜体遮挡、距门洞扫掠外。原注：主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "note": "主卫干区地漏：2026-12-16 业主指出地漏位置怪，审计修正：由(2.0,1.15)（贴浴室柜西缘、偏北）移至干区中部(1.70,1.60)找坡低点，淋浴屏x1.20与浴室柜x2.16之间净空区居中、不被柜体遮挡、距门洞扫掠外。原注：主卫干区地漏（地面；沉箱最低处候选锚点，与 #50 二次排水口 drain_mbath_floor 同位）；DEC-2026-10-08-W03 已画推断路线 drain-mbath-floor-to-riser（1% 坡接主卫推断立管，construction_status: pending、不作为施工依据），最低点与立管实测位待量房——注意与 #50 沉箱二次排水口是两回事、不得并入同一接点。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "height": 0.02,
       "status": "inferred",
       "blocker": {
@@ -738,7 +751,7 @@
         }
       },
       "host_intent": "kitchen.sink 水槽（北墙西北地柜开孔内）",
-      "note": "2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接 2026-12-09 图纸回填立管 drain_riser_kitchen (7.421,-1.062)（旧推断 (10.5,0.3) 作废），给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。",
+      "note": "厨房水槽冷热角阀（柜内 h0.45–0.55，横向错开避排水三通与机器人舱；本点 height 0.8 为模型抽象给水标高、非角阀施工高、非龙头出水嘴高，龙头出水嘴在台面0.89以上按鹅颈SKU）：2026-12-03 冻结：给水点改锚 kitchen.sink，随机身家具锚定位，不再维护 absolute/x/z 第二来源；当前解算 (7.80,-0.885)，旧绝对位 (9.6805,-0.885) 与更早的 (9.50,0.30) 均作废。厨房洗菜盆冷热水（DEC-2026-08-02-013 北墙落地柜台面，上下水走地面非挂墙）；排水侧 `drain-kitchen-sink-to-riser` 接 2026-12-09 图纸回填立管 drain_riser_kitchen (7.421,-1.062)（旧推断 (10.5,0.3) 作废），给水侧 `water-kitchen-requirement` 的 to 绑定本点。净水器支路与机器人进水均从本点冷水角阀三通分出，但不再与本点同坐标。⚠️ 给水入户点（pending #8）与厨房排水立管实测位（pending #7/#16）仍是上游前提，量房后升级。",
       "height": 0.8,
       "status": "inferred",
       "construction_status": "pending",

@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 89 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 119（其余 30 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 90 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 121（其余 31 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -86,6 +86,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | ac_panel_living | 空调线控面板 | 1 位 | w_gbath_south_entry south 面 along=1.1196 face_offset=0.04 | (6.87, 4.195) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客厅空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管 |
 | switch_living_corridor | 双控开关 | 2 键 | w_gbath_south_entry south 面 along=1.4196 face_offset=0.04 | (7.17, 4.195) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_living_downlights: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 客厅灯光双控（走廊侧 |
+| switch_gbath_light | 开关 | 1 位 | w_gbath_south_entry south 面 along=1.5196 face_offset=0.04 | (7.27, 4.195) | 1.3 | lighting_wet_zones | control_gbath_ambient: 单控 | 实体墙（结构未声明） | `#f2ede2` | 2026-12-17 业主裁定补客卫门外开关：挂客卫南缘入口墙走廊侧（南脸）along 1.5196（解算约 (7.27,4.195)、h1.30），接走廊口面板组东端（ac_pa… |
 | switch_corridor | 开关 | 1 位 | w_gbath_south_entry south 面 along=1.2196 face_offset=0.04 | (6.97, 4.195) | 1.3 | lighting_entry_base | control_corridor_downlight: 单控 | 实体墙（结构未声明） | `#f2ede2` | 走廊灯光开关（DEC-2026-09-08-R1：改挂 w_gbath_east_open_vanity 归位意图坐标 (7.20,4.10)——原挂 w_gbath_east 但… |
 | sock_corridor_sensor_night | 插座 | 1 位 | w_st_north north 面 along=1.5 face_offset=0.04 | (5.7654, 5.41) | 0.3 | ordinary_power_living | — | 新隔墙/confirmed | `#f2ede2` | 2026-12-09 业主裁定：走廊带感应夜灯的插座，标准五孔（非 USB 款）1 位，取代原挂餐边高柜的起夜灯 night_corridor |
 | switch_dining | 双控开关 | 1 位 | w_gbath_south_entry south 面 along=1.3196 face_offset=0.04 | (7.07, 4.195) | 1.3 | lighting_living_dining | control_dining: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 餐桌灯墙控开关（DEC-2026-09-08-R1：落实 light_dining_pendant 原注释'开关在餐桌旁墙上h1.3' |
@@ -98,14 +99,14 @@
 | switch_parent_door | 开关 | 1 位 | w_st_north south 面 along=1.693 face_offset=-0.06 | (5.9584, 5.51) | 1.3 | lighting_bedrooms | control_parent_bed_door: 单控 | 新隔墙/confirmed | `#f2ede2` | 书房门口单控——2026-10-27 业主裁定删除 switch_parent_bed、双控改门口单控 |
 | ac_panel_parent | 空调线控面板 | 1 位 | w_st_north south 面 along=1.607 face_offset=-0.06 | (5.8724, 5.51) | 1.3 | — | — | 新隔墙/confirmed | `#f2ede2` | 书房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：2026-12-15 业主裁定改挂书房北墙 w_st_north 南脸、衣柜东端 300 开放… |
 | sock_parent_desk | 插座 | 2 位 | w_st_east west 面 along=2.05 face_offset=-0.06 | (7.2105, 7.56) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13 |
-| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (7.0905, 9.3) | (7.0905, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
+| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (7.0905, 9.3) | (7.0905, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 | sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.5, 6.2) | (6.5, 6.2) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 书房空调内机电源（北缘边吊内，随内机移动 |
 
 ## 客餐厅（`living_dining`）
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_living_tv | 插座 | 4 位 | w_st_east east 面 along=2.185 face_offset=-0.06 | (7.3155, 7.695) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 电视墙(西墙): 电视+音响+机顶盒+预留，含USB×2（DEC-2026-08-02-013 由z=5.8移至z=7.0，电视柜正后方） |
+| sock_living_tv | 插座 | 4 位 | w_st_east east 面 along=2.185 face_offset=-0.06 | (7.3155, 7.695) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 客厅西墙通用预留插座（台灯/低柜/未来书桌，非电视位，电视在东墙）：含USB×2（DEC-2026-08-02-013 由z=5.8移至z=7.0，电视柜正后方） |
 | net_living | 网口 | 2 位 | w_st_east east 面 along=2.15 face_offset=-0.06 | (7.3155, 7.66) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客厅西墙网线预留束（2026-12-16 业主裁定：客厅东西墙各一束）：w_st_east 电视墙面 h=0.30，count:2 即双口面板、一束 2 根 Cat6（冗余/聚合预… |
 | sock_living_water | 插座 | 1 位 | w_be_west west 面 along=3.58 face_offset=-0.06 | (13.4304, 7.847) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 客厅东南通用 utility 位（2026-10-17 语义重写，DEC-2026-10-17-R20）：原『饮水机位』服务对象已迁水吧（sock_waterbar），本点改服务回… |
 | sock_living_tv_east | 插座 | 2 位 | w_be_west west 面 along=3.4 face_offset=-0.06 | (13.4304, 7.667) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 东墙电视专用低位五孔预留（2026-12-12 业主裁定：东墙可以留、成本不高）：w_be_west 为 200mm 实体隔墙（非玻璃幕墙、无 suppress），电视 A 形架 … |
