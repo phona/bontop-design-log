@@ -89,7 +89,7 @@ for (const v of views) {
   if (!dataUrl?.startsWith('data:image/png')) throw new Error(v.id + ': no dataURL');
   writeFileSync(join(OUT, `${v.id}-raw.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
   manifest.push({ ...v, raw: `${v.id}-raw.png`, render: `${v.id}-render.png`,
-    prompt: style.replaceAll('{{TITLE}}', v.title).replaceAll('{{NOTE}}', v.note).replaceAll('{{LOCK}}', v.lock ?? '') });
+    prompt: style.replaceAll('{{TITLE}}', v.title).replaceAll('{{NOTE}}', v.note).replaceAll('{{LOCK}}', v.lock ?? '').replaceAll('{{LIGHTS}}', v.lights ?? '') });
   console.log('saved', v.id);
   await sleep(400);
 }
