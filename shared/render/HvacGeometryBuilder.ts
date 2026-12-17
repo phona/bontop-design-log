@@ -160,20 +160,28 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
     // 装饰段（kind=decorative_louver，背板封闭无风道）不画任何状态线。
     const width = terminal.length ?? 0.9;
     const height = terminalHeight(terminal);
+    // 2026-12-17 业主「百叶不够明显」：旧表达叶片薄（12mm）+槽底浅，远看只剩发丝黑线。
+    // 加强显形：槽底后退加深黑缝、叶片加厚加深并前凸、上下加白色边框横档——
+    // 读作「白框 + 3–4 片白色水平百叶 + 叶片间黑缝」的双层百叶带，不改槽长/槽高/位置。
     const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.01), body);
-    back.position.z = -0.008;
+    back.position.z = -0.02;
     group.add(back);
     const slatCount = Math.max(3, Math.min(7, Math.round(height / 0.04)));
-    const usable = height - 0.024;
+    const usable = height - 0.04;
     for (let i = 0; i < slatCount; i++) {
-      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, 0.012, 0.03), frame);
-      slat.position.set(0, usable / 2 - (usable / (slatCount - 1)) * i, 0.004);
-      slat.rotation.x = 0.45;
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, 0.02, 0.045), frame);
+      slat.position.set(0, usable / 2 - (usable / (slatCount - 1)) * i, 0.006);
+      slat.rotation.x = 0.55;
       group.add(slat);
     }
+    for (const railY of [height / 2 - 0.01, -(height / 2 - 0.01)]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(width, 0.02, 0.024), frame);
+      rail.position.set(0, railY, 0.004);
+      group.add(rail);
+    }
     for (const endX of [-(width / 2), width / 2]) {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.016, height, 0.018), frame);
-      cap.position.set(endX, 0, 0.002);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.02, height, 0.024), frame);
+      cap.position.set(endX, 0, 0.004);
       group.add(cap);
     }
     if (terminal.kind !== 'decorative_louver') group.add(statusHairline(width, height, statusLine));
