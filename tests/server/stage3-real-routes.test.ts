@@ -86,8 +86,8 @@ const MBATH_KINDS = ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_t
  * 三维 6.027 + 0.28（末段上墙至 0.30m）= 6.307。2026-12-10 批 A：中心地插支线删除，
  * ROUTE_C 改指东墙墙插支线 strong-floor-living-living-water（from 上游汇流点 (11.15,0.02,4.1)，
  * to 东墙墙插 sock_living_water (13.43,7.847)，h 0.3）。 */
-const ROUTE_C_PLAN_M = 6.027;
-const ROUTE_C_3D_M = 6.307;
+const ROUTE_C_PLAN_M = 6.5564;
+const ROUTE_C_3D_M = 6.8364;
 
 function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
