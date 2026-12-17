@@ -3,7 +3,7 @@
 > 高度口径：面板高度按房间家具定（各点位 h 取自 `config/electrical.yaml` 声明，不强制全屋统一；本表由生成器派生，不手改）。
 > 生成命令：`node --import tsx scripts/docs/generate-panel-layout.ts`（2026-12-14 业主裁定 权衡 8 / CROSS-02）。
 > 数据源：`config/electrical.yaml`（点位声明与 h）、`config/electrical-topology.yaml`（回路/控制组）、`config/layout/model-geometry.yaml`（房间名与墙材质）、`config/house.yaml`（挂载宿主）、`config/materials.yaml` 室内门外观色。点位平面位置走 `shared/point-placement.ts` 单一解算，回路走 `shared/point-circuits.ts` 单一派生。
-> 范围：面板点位 90 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 122（其余 32 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
+> 范围：面板点位 92 个（socket / floor_socket / switch / switch_2way / network / ac_controller / strong_panel / weak_panel）；全屋点位总数 124（其余 32 个为灯具、起夜灯、感应器，另见 docs/dressing-map.md）。
 > 面板采购色值：`#f2ede2`（门扇奶白，2026-12-14 业主裁定 CROSS-02，交底前实物对色）。
 
 ## 主卧（`master_bedroom`）
@@ -38,9 +38,11 @@
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | sock_child_bed | 插座 | 1 位 | w_mbath_east east 面 along=3.472 face_offset=-0.06 | (2.8405, 3.202) | 0.3 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房床南角通用插座：2026-12-16 业主裁定插座统一通用高度 0.3（业主不定制桌子，桌面按配方 0.75） |
-| switch_child_bed | 双控开关 | 1 位 | w_mbath_east east 面 along=3.558 face_offset=-0.06 | (2.8405, 3.288) | 1.2 | lighting_bedrooms | control_child_light: 双控端点 | 剪力墙/inferred | `#f2ede2` | 儿童房床头双控开关（control_child_light 床头端）：**2026-12-16 业主裁定推翻 2026-12-14「switch_child_bed 挪东墙」裁定*… |
+| switch_child_bed | 双控开关 | 1 位 | w_mbath_east east 面 along=3.558 face_offset=-0.06 | (2.8405, 3.288) | 1.2 | lighting_bedrooms | control_child_light: 两端（一开双控） | 剪力墙/inferred | `#f2ede2` | 儿童房床头双控开关（control_child_light 床头端）：**2026-12-16 业主裁定推翻 2026-12-14「switch_child_bed 挪东墙」裁定*… |
+| sock_child_bed_north | 插座 | 1 位 | w_mbath_east east 面 along=1.673 face_offset=-0.06 | (2.8405, 1.403) | 0.75 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房床头北侧插座（2026-12-17 业主裁定新增，床头两侧对称）：挂西墙 w_mbath_east 东脸 along 1.673，解算 (2.8405,1.403)，h=0.… |
+| switch_child_bed_north | 双控开关 | 1 位 | w_mbath_east east 面 along=1.759 face_offset=-0.06 | (2.8405, 1.489) | 0.75 | lighting_bedrooms | control_child_light: 两端（一开双控） | 剪力墙/inferred | `#f2ede2` | 儿童房床头北侧双控开关（2026-12-17 业主裁定新增，control_child_light 升三地多控：门口 switch_child + 床南 switch_child_… |
 | sock_child_desk | 插座 | 3 位 | w_mbath_east east 面 along=0.55 face_offset=-0.06 | (2.8405, 0.28) | 0.3 | ordinary_power_parent_child | — | 剪力墙/inferred | `#f2ede2` | 儿童房书桌位 3 位通用插座：2026-12-16 业主裁定插座统一通用高度 0.3（业主不定制桌子，桌面按配方 0.75），本点 h 1.1→0.3 |
-| switch_child | 双控开关 | 1 位 | w_nw_south north 面 along=1.831 face_offset=-0.06 | (4.6065, 4.01) | 1.3 | lighting_bedrooms | control_child_light: 双控端点 | 实体墙（结构未声明） | `#f2ede2` | 儿童房灯光开关：**2026-12-16 业主裁定推翻 2026-12-03「南墙双联再往门侧移 30mm（柜侧 188 / 门侧 70）」的落位**，双联整体贴门框侧 0.10m… |
+| switch_child | 双控开关 | 1 位 | w_nw_south north 面 along=1.831 face_offset=-0.06 | (4.6065, 4.01) | 1.3 | lighting_bedrooms | control_child_light: 两端（一开双控） | 实体墙（结构未声明） | `#f2ede2` | 儿童房灯光开关：**2026-12-16 业主裁定推翻 2026-12-03「南墙双联再往门侧移 30mm（柜侧 188 / 门侧 70）」的落位**，双联整体贴门框侧 0.10m… |
 | ac_panel_child | 空调线控面板 | 1 位 | w_nw_south north 面 along=1.917 face_offset=-0.06 | (4.6925, 4.01) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房空调线控器：**2026-12-16 业主裁定推翻 2026-12-03「整组再往门洞方向移 30mm（柜侧 188mm / 门侧 70mm）」落位**，随 switch_c… |
 | sock_child_east | 插座 | 1 位 | w_gbath_west west 面 along=0.7925 face_offset=-0.06 | (5.7454, 2.15) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 儿童房东墙通用插座（2026-12-16 业主裁定新增）：挂 w_gbath_west 西脸 along 0.7925（原 2026-12-14 switch_child_bed … |
 | sock_child_ac | 插座 | 1 位 | w_gbath_west west 面 along=2.09 face_offset=-0.06 | (5.7454, 3.4475) | 2.5 | hvac_power_bedrooms | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；儿童房空调内机电源（南墙边吊内东端，随内机 2026-08-26 南移 |

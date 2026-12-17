@@ -533,7 +533,7 @@
   type: switch_2way
   height: 0.75
   neutral: true
-  note: "儿童房床头北侧双控开关（2026-12-17 业主裁定新增，control_child_light 升三地多控：门口 switch_child + 床南 switch_child_bed 两端双控、本点为中途多控开关，照主卧/客房三控同构）：挂西墙 w_mbath_east 东脸 along 1.759，解算 (2.8405,1.489)，h=0.75 与主卧床头对齐；与 sock_child_bed_north 组 86mm 双联，面板组 z∈[1.360,1.532]，不侵床体、不被书桌遮挡。底盒预埋 L/N/灯控 3×1.5mm² 零火线；走线 strong-light-bedrooms-child-bed-north 自 light_child_dome 北行至 z=1.489 后西行下引 0.75。西墙为 250mm 剪力墙（inferred），开槽埋盒须电工确认；多控组合/开关转无线待按说明书实查。反转条件：剪力墙不可开槽或多控组合不成立，则改明装/换开关并同步路线。"
+  note: "儿童房床头北侧双控开关（2026-12-17 业主裁定新增，control_child_light 升三地多控：门口 switch_child + 床南 switch_child_bed 两端双控、本点为中途多控开关，照主卧/客房三控同构）：挂西墙 w_mbath_east 东脸 along 1.759，解算 (2.8405,1.489)，h=0.75 与主卧床头对齐；与 sock_child_bed_north 组 86mm 双联，面板组 z∈[1.360,1.532]，不侵床体、不被书桌遮挡。底盒预埋 L/N/灯控 3×1.5mm² 零火线（智能开关零线已预留）；走线 strong-light-bedrooms-child-bed-north 自 light_child_dome 北行至 z=1.489 后西行下引 0.75。西墙为 250mm 剪力墙（inferred），开槽埋盒须电工确认；多控组合/开关转无线待按说明书实查。反转条件：剪力墙不可开槽或多控组合不成立，则改明装/换开关并同步路线。"
 
 - id: sock_child_desk
   room: bedroom_nw
