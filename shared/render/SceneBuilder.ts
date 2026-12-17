@@ -640,7 +640,8 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           const leafFrame = new THREE.Mesh(new THREE.BoxGeometry(leafPartW, leafH, 0.035), blackFrame);
           leafFrame.position.set(cx, sill + leafH / 2, cz);
           leafFrame.rotation.y = wallRotation; make(leafFrame, `${opening.id}:folding:${part}`);
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(leafPartW - 0.07, 0.05), leafH - 0.07, 0.012), frostedGlass);
+          // 玻璃厚须凸出黑框盒（0.035）双面，否则整块埋进实心框盒不可见（2026-12-17 截图验收抓到纯黑门）。
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(leafPartW - 0.07, 0.05), leafH - 0.07, 0.042), frostedGlass);
           glass.position.set(cx, sill + leafH / 2, cz);
           glass.rotation.y = wallRotation; make(glass, `${opening.id}:folding:${part}:glass`);
           alongLeaf += leafPartW;
