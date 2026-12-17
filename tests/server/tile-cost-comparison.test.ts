@@ -151,11 +151,11 @@ describe('tile cost comparison', () => {
     assert.equal(result.wetBaseline.netAreaSqm, 14.202);
     assert.equal(result.wetBaseline.materialCostYuan, 1440);
     assert.deepEqual(result.currentInternalFloorRegions.items.map(item => [item.regionId, item.materialId, item.netAreaSqm, item.modeledQuantity, item.materialCostYuan]), [
-      ['guest_bath_open_vanity_floor', 'floor_pbr_tile_612', 0.440, 1, 75],
+      ['guest_bath_open_vanity_floor', 'floor_tile_kt_600x1200_01', 0.440, 1, 0], // 2026-12-17 floor.default 改指锦悦311（单价0未定价）
     ]);
     assert.equal(result.currentInternalFloorRegions.netAreaSqm, 0.440);
     // 2026-12-12 两卫通铺：湿区基线材料 1738→1440（−298），两场景合计同步。
-    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [18016, 19528.6]);
+    assert.deepEqual(result.scenarioTotals.map(item => item.totalProvisionalFloorMaterialsYuan), [17941, 19453.6]);
   });
 
   it('totals the KT floor scheme with only the unchanged balcony baseline, not superseded bathroom baseline', () => {
@@ -163,11 +163,11 @@ describe('tile cost comparison', () => {
     assert.equal(result.ktNewSchemeFloorMaterials.dryMainFloorMaterialYuan, 16501); // 2026-11-30 阶段 2 几何重标：569 片 × ¥29（R01 重算：干区 +3.915㎡；2026-11-16 D1 主卧圆角 −0.2146，15167→15138；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数，15138→15631（539 片 × ¥29）；2026-11-27 量房回填，15631→15979（551 片 × ¥29））
     assert.equal(result.ktNewSchemeFloorMaterials.ktBathroomFloorMaterialYuan, 1008); // 2026-12-07 补充口径：客卫 4.081㎡（13 片）+ 主卫 7.557㎡（23 片），共 36 片 × ¥28
     assert.equal(result.ktNewSchemeFloorMaterials.unchangedBalconyBaselineMaterialYuan, 216);
-    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 75);
+    assert.equal(result.ktNewSchemeFloorMaterials.currentInternalFloorRegionsMaterialYuan, 0); // 2026-12-17 同上 75→0
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineRoomIdsIncluded, ['balcony']);
     assert.deepEqual(result.ktNewSchemeFloorMaterials.currentBaselineFloorRegionIdsIncluded, ['guest_bath_open_vanity_floor']);
     assert.equal(result.ktNewSchemeFloorMaterials.supersededBathroomBaselineIncluded, false);
-    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17800); // 16501+1008+216+75
+    assert.equal(result.ktNewSchemeFloorMaterials.totalProvisionalFloorMaterialsYuan, 17725); // 16501+1008+216+0（2026-12-17 内部区 75→0）
     // The current bathroom baseline now contains the master bath + 4.081㎡ guest inner bath;
     // the 0.440㎡ east-wall wash band is listed separately and is not hidden in the small-flower area.
     assert.equal(result.wetBaseline.materialCostYuan, 1440); // 2026-12-12 两卫通铺：1738→1440（主卫 816 + 阳台 216 + 客卫 408）
