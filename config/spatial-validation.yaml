@@ -121,6 +121,7 @@ furniture_profiles:
   master_bedside_cabinet_350_north: { profile: freestanding }
   bedside_cabinet_small_250: { profile: freestanding }
   bedside_cabinet_small_300: { profile: freestanding }
+  bedside_cabinet_wall_250: { profile: freestanding } # 墙挂成品小柜，可拆移
   master_dressing_cabinet_600: { profile: freestanding } # 2026-12-12 三斗柜当南床头柜，落地成品柜按 freestanding
   master_dressing_table: { profile: freestanding }
   # 2026-12-12 退场两型保留供历史数据解析：master_bedside_cabinet_350_south（被三斗柜替代）、

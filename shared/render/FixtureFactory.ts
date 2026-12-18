@@ -339,6 +339,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
 
   { type: 'bedside_cabinet_small_250', parts: smallBedsideParts(0.25) },
+  // 儿童房南侧墙挂版：250W×250D×300H 单抽+开放下格、深胡桃、无把手、无腿（墙挂，support wall bottom=0.36，配方按绝对高度起笔 y[0.36,0.66]）。
+  { type: 'bedside_cabinet_wall_250', parts: [
+    { shape: 'box', size: [0.25, 0.27, 0.23], position: [0, 0.495, -0.01], color: '#7a5233', roughness: 0.55, part: 'wall-bedside-carcass', materialRole: 'cabinet_body' },
+    { shape: 'box', size: [0.21, 0.11, 0.014], position: [0, 0.56, 0.112], color: '#86603c', roughness: 0.5, part: 'wall-bedside-drawer-front', materialRole: 'drawer_front' },
+    { shape: 'box', size: [0.21, 0.012, 0.02], position: [0, 0.622, 0.11], color: '#4a3220', roughness: 0.7, part: 'wall-bedside-drawer-shadow-gap', materialRole: 'door_seam' },
+    { shape: 'box', size: [0.21, 0.09, 0.014], position: [0, 0.425, 0.095], color: '#5d3f27', roughness: 0.65, part: 'wall-bedside-open-shelf-back', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.25, 0.03, 0.25], position: [0, 0.645, 0], color: '#6b4527', roughness: 0.45, part: 'wall-bedside-top', materialRole: 'countertop' },
+  ] },
   { type: 'bedside_cabinet_small_300', parts: smallBedsideParts(0.30) },
   {
     // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
