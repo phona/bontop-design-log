@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"481e7cc729e5d96598089aaafbd68442f799fe4419bceca8d3792e89ba2119db","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"b638635de2f5ffaee03a837f6d3cfb764fb848482b5190cdacc33abc9c39f852","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工计划
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:e47f932f2722d7b09154624eb614809c1d82a539740ab12773ecbd452ecb8866`（2 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:7f88e48231766b82b391b38c32e282439f4e701f72eb3a77878bae9820465ab5`（2 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 
