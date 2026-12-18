@@ -35,16 +35,28 @@ export function buildFlushDiscCeilingLightVisual(
 ): THREE.Group {
   const { x, y, z } = fixture.position;
   const group = new THREE.Group();
+  // 白天可读性（2026-12-19 业主指出白盘贴白顶看不见）：真实灯体靠 60mm 侧边、
+  // 贴顶阴影缝、灯罩白与乳胶漆白的色差被看见。模型无 AO，故侧边压暗一档、
+  // 盘顶加一圈略大的深灰阴影缝盘、盘面暖象牙与顶面拉开明度，仍是白色薄盘。
   const rimMaterial = new THREE.MeshStandardMaterial({
-    color: config.finish === 'silver_white' ? 0xc9ccd1 : 0xf2f0ea,
+    color: config.finish === 'silver_white' ? 0xb9bdc4 : 0xcfc9bc,
     emissiveIntensity: 0,
-    roughness: 0.4,
+    roughness: 0.45,
     metalness: config.finish === 'silver_white' ? 0.55 : 0.05,
   });
+  const sideMaterial = new THREE.MeshStandardMaterial({
+    color: config.finish === 'silver_white' ? 0xaeb3ba : 0xc4bda9,
+    emissiveIntensity: 0,
+    roughness: 0.55,
+    metalness: config.finish === 'silver_white' ? 0.4 : 0.02,
+  });
+  const shadowGapMaterial = new THREE.MeshStandardMaterial({
+    color: 0x8f8a7d, emissiveIntensity: 0, roughness: 0.9, metalness: 0,
+  });
   const diffuserMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xf7efdd),
+    color: new THREE.Color(0xf1e6cf),
     emissive: glow,
-    emissiveIntensity: 1.0,
+    emissiveIntensity: 0.55,
     roughness: 0.5,
     metalness: 0,
   });
@@ -61,10 +73,19 @@ export function buildFlushDiscCeilingLightVisual(
     );
     rim.position.set(x, y - rimThickness / 2, z);
     group.add(rim);
+    const shadowGap = namedPart(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(config.width / 2 + 0.006, config.width / 2 + 0.006, 0.004, 56),
+        shadowGapMaterial,
+      ),
+      fixture, 'flush-disc-shadow-gap', 'fixture_shadow_gap',
+    );
+    shadowGap.position.set(x, y - 0.002, z);
+    group.add(shadowGap);
     const diffuser = namedPart(
       new THREE.Mesh(
         new THREE.CylinderGeometry(config.width / 2 - 0.008, config.width / 2 - 0.008, bodyThickness, 56),
-        diffuserMaterial,
+        [sideMaterial, diffuserMaterial, diffuserMaterial],
       ),
       fixture, 'flush-disc-diffuser', 'fixture_diffuser',
     );
@@ -89,10 +110,19 @@ export function buildFlushDiscCeilingLightVisual(
     );
     rim.position.set(x, y - rimThickness / 2, z);
     group.add(rim);
+    const shadowGap = namedPart(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(config.width + 0.012, 0.004, config.depth + 0.012),
+        shadowGapMaterial,
+      ),
+      fixture, 'flush-disc-shadow-gap', 'fixture_shadow_gap',
+    );
+    shadowGap.position.set(x, y - 0.002, z);
+    group.add(shadowGap);
     const diffuser = namedPart(
       new THREE.Mesh(
         new THREE.BoxGeometry(config.width - 0.016, bodyThickness, config.depth - 0.016),
-        diffuserMaterial,
+        [sideMaterial, sideMaterial, diffuserMaterial, diffuserMaterial, sideMaterial, sideMaterial],
       ),
       fixture, 'flush-disc-diffuser', 'fixture_diffuser',
     );

@@ -40,4 +40,6 @@ test('dining wow flush-disc fixture keeps declared Ø500x20 body and halo semant
   assert.ok(bounds.max.y <= 2.826 + 1e-6, `maxY ${bounds.max.y}`);
   assert.ok(bounds.min.y > 2.79, `minY ${bounds.min.y}`);
   assert.equal(built.group.getObjectByProperty('type', 'PointLight'), undefined, 'export builder must not add runtime lights');
+  // 白天可读性：贴顶阴影缝盘必须存在（白盘贴白顶靠它+侧边压暗被看见）
+  let hasShadowGap = false; object.traverse((c) => { if (c.userData.part === 'flush-disc-shadow-gap') hasShadowGap = true; }); assert.ok(hasShadowGap, 'shadow-gap plate missing');
 });
