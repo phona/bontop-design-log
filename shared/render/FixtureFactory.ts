@@ -393,6 +393,16 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     { shape: 'box', size: [0.31, 0.12, 0.014], position: [0, 0.20, 0.17], color: '#5d3f27', roughness: 0.65, part: 'floor350-open-shelf-back', materialRole: 'back_panel' },
     { shape: 'box', size: [0.35, 0.025, 0.40], position: [0, 0.4875, 0], color: '#6b4527', roughness: 0.45, part: 'floor350-top', materialRole: 'countertop' },
   ] },
+  // 客房落地版400宽（2026-12-18 23:09业主裁定床南移0.15放松原顶约束后加宽）：
+  // 400W×400D×500H，实心内退踢脚、单抽+开放下格、明拉手，形制同350版。
+  { type: 'bedside_cabinet_floor_400', parts: [
+    { shape: 'box', size: [0.36, 0.08, 0.36], position: [0, 0.04, -0.01], color: '#4a3220', roughness: 0.65, part: 'floor400-plinth', materialRole: 'plinth' },
+    { shape: 'box', size: [0.40, 0.395, 0.38], position: [0, 0.2775, -0.01], color: '#7a5233', roughness: 0.55, part: 'floor400-carcass', materialRole: 'cabinet_body' },
+    { shape: 'box', size: [0.36, 0.13, 0.014], position: [0, 0.40, 0.18], color: '#86603c', roughness: 0.5, part: 'floor400-drawer-front', materialRole: 'drawer_front' },
+    { shape: 'box', size: [0.16, 0.024, 0.014], position: [0, 0.40, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'floor400-pull', materialRole: 'hardware' },
+    { shape: 'box', size: [0.36, 0.12, 0.014], position: [0, 0.20, 0.17], color: '#5d3f27', roughness: 0.65, part: 'floor400-open-shelf-back', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.40, 0.025, 0.40], position: [0, 0.4875, 0], color: '#6b4527', roughness: 0.45, part: 'floor400-top', materialRole: 'countertop' },
+  ] },
   {
     // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
     // 柜体 600W×400D×500H（三层抽屉）——柜身 0–0.480 + 顶板 0.480–0.500，柜顶露出、不再托台面。

@@ -93,6 +93,7 @@ budget:
     bedside_cabinet_wall_300: dresser
     bedside_cabinet_wall_250: dresser
     bedside_cabinet_floor_350: dresser
+    bedside_cabinet_floor_400: dresser
     # 2026-12-12：master_bedside_cabinet_350_south 退场（由三斗柜替代），类型保留供历史数据解析。
     master_dressing_cabinet_600: dresser   # 2026-12-12 梳妆台组自带三斗柜当南床头柜，按 dresser topic 计价
     master_dressing_connection_storage: dresser

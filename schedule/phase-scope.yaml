@@ -61,7 +61,7 @@ phases:
         # placed：床/衣柜；count-only：床垫/灯。
         include_ids: [bese.bed_180, bese.wardrobe_180, bese.bedside_cabinet, bese.bedside_cabinet_north]
         include_types: [mattress_150, ceiling_light]
-        # 2026-12-18 23:02业主裁定（取代22:56预留）：客房双侧落地床头柜350×400×500当期做（老人用），
+        # 2026-12-18 23:02业主裁定（取代22:56预留）：客房双侧落地床头柜400×400×500当期做（老人用，23:09床南移0.15加宽），
         # 纳入一期；防倾倒锚固扫筋避双联底盒。儿童房不做（书桌顶用）维持预留排除。
         exclude_ids: []
       kitchen:
