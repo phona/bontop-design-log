@@ -264,10 +264,10 @@ circuits:
     purpose: ordinary_power
     status: proposed
     member_point_ids: [sock_kitchen_island_floor]
-    capacity: "≈2.0kW（导台 2 位墙插，按实际电器终核）"
-    wire_size: "2.5mm²(φ16)"
-    breaker: "C16A+漏保"
-    note: "2026-12-04 厨房导台墙插专用普通回路：sock_kitchen_island_floor 历史 id 保留，现为 w_ent_west 西脸 along=0.30、h=1.15、count=2；走线 strong-power-kitchen-island，由墙插沿导台东端柜侧下引，不再设置地面底盒。"
+    capacity: "≈3.5kW（导台 2 位插座单独专线，火锅/电磁炉等大功率小电，按实际电器终核）"
+    wire_size: "4.0mm²(φ20)"
+    breaker: "C20A+漏保"
+    note: "2026-12-19业主定版：导台插座单独一路专线供电，独立回路不与厨房台面/客餐厅共路，4.0mm²+C20A漏保；走地贴墙至导台东端上引，不穿原强电箱位承重柱（承重柱不能开孔）。2026-12-04 厨房导台墙插专用普通回路：sock_kitchen_island_floor 历史 id 保留，现为 w_ent_west 西脸 along=0.30、h=1.15、count=2；走线 strong-power-kitchen-island，由墙插沿导台东端柜侧下引，不再设置地面底盒。"
   # 2026-12-09 业主裁定删除：原回路 ordinary_power_garden（panel_strong / ordinary_power / proposed，
   # 唯一成员 sock_garden，≈1.0kW / 2.5mm²(φ16) / C16A+漏保，2026-09-07-056 新增）随入户花园用电点位全删一并删除。
   # 供电路线 strong-power-garden 同步删除（config/mep-hvac-coordination.yaml），箱位 23→22。
