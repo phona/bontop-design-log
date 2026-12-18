@@ -64,7 +64,7 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_kitchen_counter_east | 插座 | 5 位 | w_ent_west west 面 along=3.3 face_offset=-0.06 | (10.9255, -0.85) | 1.15 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 厨房东墙北区台面墙插：挂 w_ent_west 西脸 along=3.30（z=-0.85），h=1.15、count=5（4 位使用 + 1 位备用） |
+| sock_kitchen_counter_east | 插座 | 3 位 | w_ent_west west 面 along=3.3 face_offset=-0.06 | (10.9255, -0.85) | 1.15 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19业主裁定厨房东北通用插座5位减为3位、与烤箱专线1位共4位就够（原5+1共6位面板簇太挤 |
 | sock_kitchen_hood | 插座 | 1 位 | w_ent_west west 面 along=2.39 face_offset=-0.06 | (10.9255, 0.06) | 2.2 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-05 迭代 kitchen-no-main-light：北移到烟机立管罩北侧——w_ent_west 西脸 along=2.39（z=0.06）、h=2.2、cou… |
 | sock_kitchen_purifier | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_west north along=0.1795 face_offset=-0.03 | (7.6, -1.035) | 0.55 | ordinary_power_kitchen | — | 柜面挂载（kitchen.cabinet_run_north_west） | `#f2ede2` | status=pending；2026-12-18 业主裁定 RO 移台盆下（世界 (7.60,-0.765)），本点随挂水槽柜北侧固定立板 along0.1795 与机身轴线对齐、h0.55 高于机身顶0.4… |
 | sock_kitchen_appliance_cabinet | 插座 | 1 位 | w_vrv_east east 面 along=0.345 face_offset=0.04 | (7.548, 1.02) | 0.4 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25 |
