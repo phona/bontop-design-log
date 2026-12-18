@@ -437,6 +437,30 @@
   count: 2
   note: "书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13；count 2=电脑+显示器）；2026-10-26 DEC-2026-10-26-R02 书桌东移：随书桌移至东墙 (7.20,7.60)（书桌中心 (6.90,7.80)，插座取中心北偏 0.20，沿用原相对偏移），回路终点不变（2026-12-14 业主裁定 ARCH-10 后归 ordinary_power_parent_child；ordinary_power_study 已删）"
 
+- id: sock_parent_desk_south
+  status: inferred
+  room: study
+  wall: w_st_east_thick
+  wall_side: west
+  along: 0.535
+  face_offset: -0.06
+  type: socket
+  height: 0.3
+  count: 2
+  note: "2026-12-19业主最终纠正书桌贴东墙南移（桌z[7.90,9.10]、人西面朝东）：桌下南段主插座2位h0.30，东墙厚段西脸z8.75、距桌南端350mm，桌下露明可从南端/西侧伸手插拔，不在玻璃防水台装盒；归ordinary_power_parent_child同墙串联。原sock_parent_desk z7.56在桌北端外转备用。厚段开盒前扫筋确认"
+- id: net_parent
+  status: inferred
+  room: study
+  wall: w_st_east_thick
+  wall_side: west
+  along: 0.785
+  face_offset: -0.06
+  type: network
+  height: 0.3
+  count: 2
+  host_intent: "书房网口（东墙厚段桌下南端低位，h=0.30）"
+  note: "2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.00、h0.30、2口Cat6（电脑1+备用1），距桌南端100mm露明；与sock_parent_desk_south中心距250mm、独立底盒不同管，Φ25独立管走地回弱电箱。厚段开盒前扫筋确认"
+
 # 客房（原东南次卧，2026-10-05 功能互换：原书房）
 - id: sock_study_desk
   room: bedroom_se
@@ -1943,24 +1967,7 @@
   note: "起夜 NP-4a 客厅北段灯（R15）：w_liv_east 客厅侧，补客房门与走廊之间的北线引导；状态依据：归入 topology 回路 lighting_entry_base（confirmed），起夜 NP-4a 客厅北段灯为设计声明→inferred；挂 w_liv_east 客厅侧，位置为设计值未实测；2026-10-25 DEC-2026-10-25-R01（本体标定重算）：随中竖墙西移至（12.77,4.37），挂 w_cent_south 西脸，距北厚墙角 4.82 南退 0.45m（原 5.55 角南退 0.45m 口径不变）。2026-12-14 业主裁定 LIT-04：起夜灯色温 3000K，与全屋统一。2026-12-14 业主裁定 CTRL-12：选型必须自带光控 + 人体/触摸感应（常带电自控，不靠回路通断控制）；不得选成普通常亮灯。"
   status: inferred
 
-# 柜面挂载普通插座（A 组，issue #98 S2 升级为真挂载）：定位来源 = mount（宿主脸 + along + face_offset
-# + surface_gap），平面位置由宿主家具几何解出（shared/point-placement.ts resolveMountedPoint），
-# 宿主移动插座自动跟随——原 mount_anchor（身份注记 + 手写 x/z 人工同步）已废。along 起算 = 宿主
-# 脸轴负端（东西脸自 minZ 向北、南北脸自 minX 向东）；face_offset = 离脸平面的附加量。
-- id: night_living_mid
-  # S1-B 状态申报（issue #98）：历史依据 DEC-2026-10-17-R20 起夜链中位补点；2026-11-28 改普通插座，2026-12-06 随柜上移。
-  status: inferred
-  room: living_dining
-  type: socket
-  mount:
-    furniture_id: "ld.entry_half_height_cabinet"
-    face: east
-    along: 1.36
-    face_offset: 0.005
-    surface_gap: 0.003
-  height: 0.95
-  count: 1
-  note: "2026-12-06 随矮柜加深上移：本点仍为普通插座，不硬绑夜灯，插什么由业主日后定，坏了拔下来换、不动线；供线保持 ordinary_power_living 回路与 strong-floor-living-night-living-mid 路由。挂载宿主仍为 ld.entry_half_height_cabinet 东脸，face_offset 0.005、surface_gap 0.003 不变；along 1.45→1.36、height 0.30→0.95，使解析位置落在东脸横带 y[0.88,1.01] 内。柜深 0.35→0.45 后东脸整体东移 0.10m，插座随宿主东移 0.10m（不是柜中心位移 0.05m）；现行解析目标 x≈11.5904、z≈4.01、高 0.95。旧 along=1.45/height=0.30 与旧 x≈11.4904 口径作废；平面位置仍只有 mount 解算器一个来源。"
+# 2026-12-19 业主裁定玄关插座只留一个：取消玄关柜面 h0.95 普通插座 night_living_mid，保留夜灯位 sock_foyer_sensor_night。
 
 # 起夜路径 NP-5（主走廊）：原挂餐边高柜北脸的 night_corridor 已于 2026-12-09 业主裁定删除，
 # 改在客卫南墙/走廊北墙 switch_corridor 正下方新增带感应夜灯的普通插座 sock_corridor_sensor_night（见走廊点位块）。
