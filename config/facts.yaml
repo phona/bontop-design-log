@@ -1509,7 +1509,9 @@ contracts:
         # 新项已挂 PKG-040/110 的 acceptance_refs 并 schedule:render 落 checklist。
         # 2026-12-18晚新增 check_bath_heater_p1_install（米家P1定版安装验收）→ 76 → 77；
         # 新项已挂 PKG-030 的 acceptance_refs 并 schedule:render 落 checklist。
-        expect_matches: 77
+        # 2026-12-18晚新增 check_kitchen_spare_wire_heads（橱柜每柜段一备用线头+标签拍照，
+        #   业主批准）→ 77 → 78；新项已挂 PKG-040/110 的 acceptance_refs 并 schedule:render 落 checklist。
+        expect_matches: 78
         distinct: true
 
   # ④ prose 引用的仓库内路径必须真实存在。治「引用腐烂」：README / 文档 / 控制文件里写
