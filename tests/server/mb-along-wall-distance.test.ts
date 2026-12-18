@@ -176,7 +176,8 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       'study.seasonal_wardrobe_step_south': 7.3,
       'mb.dressing_cabinet': 8.33, // 2026-12-12：三斗柜当南床头柜，墙锚 w_mb_east 西脸、along 3.10 自 z=5.23 ⇒ 锚点 z=8.33（首落盘 3.39/z 8.62 → 验收 3.45/z 8.68 → 床北移后 3.10/z 8.33）
       'mb.dressing_table': 8.855, // 2026-12-13 梳妆台面改 750 长：墙锚 w_mb_east 西脸、along 3.625 自 z=5.23 ⇒ 锚点 z=8.855（12-12 的 along 3.40/z=8.63 作废）
-      'bnw.desk': 0.71, // 2026-12-16 业主裁定书桌改西墙 w_mbath_east 东脸、along 0.98 自 z=-0.27 ⇒ 锚点 z=0.71（rotation 90、clearance 0.00、宽 1.2/深 0.45 不变）
+      'bnw.bedside_cabinet_north': 1.16, // 2026-12-18 B案北侧400落地柜 along 1.43 自 z=-0.27 ⇒ 中心 z=1.16 对中北双联
+      'bnw.bedside_cabinet': 3.16, // 2026-12-18 B案南侧400落地柜 along 3.43 ⇒ 中心 z=3.16 对中南双联（书桌已挪客厅 ld.study_desk）
     };
     const anchored = Object.entries(houseFurnishings()).flatMap(([room, items]) =>
       items
@@ -185,7 +186,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(
       anchored.map(({ item }) => item.id).sort(),
       Object.keys(currentAnchorZ).sort(),
-      '这两面墙上的挂墙家具必须恰好是被特例改写的 8 件（2026-12-16 新增 bnw.desk 挂回 w_mbath_east 东脸；2026-12-12 新增 mb.dressing_cabinet 与墙锚 mb.dressing_table）',
+      '这两面墙上的挂墙家具必须恰好是被特例改写的 9 件（2026-12-18 B案 bnw 双侧落地柜挂 w_mbath_east 东脸、书桌挪客厅；2026-12-12 新增 mb.dressing_cabinet 与墙锚 mb.dressing_table）',
     );
     for (const { room, item } of anchored) {
       const wall = WALLS[item.wall as string];

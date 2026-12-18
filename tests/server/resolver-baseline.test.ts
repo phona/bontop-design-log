@@ -626,7 +626,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：84 沿墙点位 + 2 沿墙派生点位 + 8 挂载点位 + 33 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：84 沿墙点位 + 2 沿墙派生点位 + 8 挂载点位 + 37 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -737,7 +737,11 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-16 厨房 A 方案：删东墙两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south（顶层 wall 锚，−2），
     // 新增北墙烤箱柜 kitchen.cabinet_run_north_oven（wall: w_kit_north，+1），33→32；烟机吊柜带 kitchen.cabinet_hood_band 走
     // anchor.source=furniture_wall（嵌套 anchor，不是顶层 wall 锚），不计入本口径。
-    assert.equal(wallFurniture, 32, '挂墙家具数量变化：2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
+    // 2026-12-18 #355 衣柜平开/床头柜/儿童房 B 案：新增墙锚 bnw.wardrobe_niche（儿童房衣柜东延镂空段）、
+    // bnw.bedside_cabinet_north / bnw.bedside_cabinet（儿童房双柜）、bese.bedside_cabinet /
+    // bese.bedside_cabinet_north（客房双侧落地柜）、ld.study_desk（客厅陪读桌）共 +6，
+    // 删儿童房书桌 bnw.desk −1，净 +5，32→37（与 6f8ae862 基线逐 id 对账）。
+    assert.equal(wallFurniture, 37, '挂墙家具数量变化：2026-12-18 #355 新增墙锚 6 件（儿童房镂空段/双柜、客房双柜、客厅陪读桌）删儿童房书桌 1 件，净 +5，32→37；2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

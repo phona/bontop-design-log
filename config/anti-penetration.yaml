@@ -395,10 +395,10 @@ envelopes:
       leaf_width_m: 0.44
       leaf_count: 3
       declared_basis: "config/house.yaml（2026-12-04 回退后）「主卧衣柜主卫东墙西脸，单段 1.449m，沿墙 z[2.603,4.052]，高 2.50m，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.44m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 1.449/0.95=0.442m，取 0.44m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条；2026-12-04 柜长由 2.049 缩至 1.449、高 2.90→2.50，叶宽同批缩放"
-    - id: env.wardrobe_180.slide
+    - id: env.wardrobe_180.door
       type: wardrobe_180
       kind: wardrobe_door
-      sliding: true
       door_face_axis: local-z
-      panel_thickness_m: 0.04
-      declared_basis: "config/house.yaml「推拉门成品衣柜」；FixtureFactory wardrobe_180 门板在 local -z，正面按 placed rotation 推导（bedroom_nw 靠南墙朝北 / bedroom_se 靠北墙朝南）——推拉扇贴面滑移，开启态包络≈静态正面+扇厚（近似无外探）"
+      leaf_width_m: 0.45
+      leaf_count: 4
+      declared_basis: "2026-12-18 业主裁定全屋衣柜统一平开门（推翻推拉门 DEC-2026-08-02-013 口径）：儿童房 1.5m 四扇每扇 0.375m、客房 1.8m 四扇每扇 0.45m，包络按类型取最大值 0.45m 保守外包；FixtureFactory wardrobe_180 门板在 local -z，正面按 placed rotation 推导（bedroom_nw 靠南墙朝北 / bedroom_se 靠北墙朝南）。净空账：客房柜前 0.70m，扇 0.45 开满 90° 后余 0.25m 站位（侧身），2026-12-18 晚北侧加墙挂床头柜（x[15.9805,16.3305] z[5.27,5.57]）后最东扇限开约 54°、东仓低频、其余三扇开满；儿童房柜—床净距原 0.33m 扇开约 62°，2026-12-18 晚床北移 0.045 后净距 0.375m：四扇东三扇开满 90°、西扇被南侧墙挂床头柜限开约 45°（五扇方案西起第二扇限开约 30°），已在 house.yaml 显式记录，待业主裁定五扇窄门或四扇"

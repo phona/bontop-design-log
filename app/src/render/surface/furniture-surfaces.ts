@@ -22,11 +22,12 @@ const CABINET_TYPES = new Set([
   'cabinet_base', 'kitchen_cabinet_run', 'kitchen_countertop_bridge',
   'entry_half_height_cabinet', 'garden_entry_station',
   'master_bedside_cabinet_350_north', 'master_bedside_cabinet_350_south',
+  'bedside_cabinet_small_250', 'bedside_cabinet_small_300', 'bedside_cabinet_wall_250', 'bedside_cabinet_wall_300', 'bedside_cabinet_floor_350', 'bedside_cabinet_floor_400',
   'master_hot_season_low_dresser', 'master_north_wall_wardrobe_950',
   'mb_washbasin_cabinet', 'mirror_cabinet_gbath', 'shoe_cabinet',
   'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low', 'low_chest_closed_105',
   'low_chest_closed_105_light', 'low_chest_closed_105_niche',
-  'wardrobe_180', 'waterbar_low_cabinet_800_preview',
+  'wardrobe_180', 'wardrobe_open_niche_360', 'waterbar_low_cabinet_800_preview',
 ]);
 
 const ENTRY_CABINET_SURFACES: Record<string, FurnitureSurfaceRule> = {
@@ -60,6 +61,10 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
   coffee_table: {
     countertop: { process: 'wood', normalScale: 0.18 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
+  },
+  bed_200: {
+    frame: { process: 'wood', normalScale: 0.18 },
+    upholstery: { process: 'fabric', normalScale: 0.32 },
   },
   bed_180: {
     frame: { process: 'wood', normalScale: 0.18 },

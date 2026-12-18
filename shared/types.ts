@@ -2723,11 +2723,16 @@ export const CONDENSATE_CHAIN_FURNITURE_TYPES = [
 export type CondensateChainFurnitureType = (typeof CONDENSATE_CHAIN_FURNITURE_TYPES)[number];
 
 export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = {
+  bed_200: { width: 2.0, depth: 2.0 }, // 2026-12-18 业主裁定主卧床改2m宽：北扩、南缘不动；外径含边梁2.06、采购上限2.06
   bed_180: { width: 1.8, depth: 2.0 },
   bed_150: { width: 1.5, depth: 2.0 },
   wardrobe_240: { width: 2.4, depth: 0.6 },
   master_wardrobe_tall_240: { width: 2.4, depth: 0.6 }, // 主卧修正版高柜：2.4×0.6×2.7m，东西向、柜门朝北，东端贴 w_mb_east
   wardrobe_180: { width: 1.8, depth: 0.6 },
+  // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
+  // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
+  // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
+  wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
   shelf: { width: 0.8, depth: 0.4 }, // DEC-023 置物架（开架，h2.0）
   bath_side_cabinet: { width: 0.45, depth: 0.5 }, // 2026-08-21 主卫干区封闭侧柜 h2.0
@@ -2764,10 +2769,25 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_wardrobe_top_pelmet: { width: 0.95, depth: 0.58 }, // 通顶950衣柜顶部的独立薄收口/东侧竖向填板；主体固定门头由衣柜对象表达，不承担 HVAC 责任
   master_freestanding_wardrobe_062: { width: 0.62, depth: 0.60 }, // 历史 R3 类型：保留尺寸供旧数据解析，不再作为主卧 placed 对象
   master_partition_wardrobe_1600: { width: 1.60, depth: 0.60 }, // R5 横向隔断柜：四扇窄门，rotation=0 时逻辑 AABB x[1.40,3.00]、z[4.95,5.55]
-  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.35 }, // R6 候选 380W×350D×500H，runtime 高 495–505mm；北侧中心 z=6.245
+  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.32 }, // 2026-12-18 随2m床北扩收浅380W×320D×500H（原350深）：避d_mb门扫z≤5.55、离床边梁≥0.035；中心z=5.72
   // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
   // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
   master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
+  // 2026-12-18 业主裁定儿童房/客房各加小床头柜（放水放药伸手可及）：单抽+开放下格、细腿、深胡桃、无把手。
+  // 客房床南侧300宽；儿童房250型为北侧版历史保留（2026-12-18晚业主改南侧墙挂版，不再 placed）。
+  bedside_cabinet_small_250: { width: 0.25, depth: 0.35 },
+  // 2026-12-18晚业主明示儿童房床头柜放另一侧（床南侧）：南通道柜—床0.33m且南双联sock h0.3正落柜位，
+  // 落地柜必挡插座+堵衣柜西扇，故墙挂250宽×250深×300高（底0.36顶0.66，插座面板在柜底下方露出）。
+  bedside_cabinet_wall_250: { width: 0.25, depth: 0.25 },
+  bedside_cabinet_small_300: { width: 0.30, depth: 0.35 }, // 历史细腿版（2026-12-18晚M4审计后客房改墙挂悬浮，不再 placed，保留解析）
+  // 2026-12-18晚M4美学审计深化：客房小柜去细腿改墙挂悬浮300宽×350深，柜体高350（底0.15顶0.50），
+  // 背板同宽上延至0.88把h0.75双联纳入构图（背板开孔露面板、不移点位）。
+  bedside_cabinet_wall_300: { width: 0.30, depth: 0.35 }, // 历史墙挂版（2026-12-18 23:02客房改落地款当期做，不再 placed，保留解析）
+  // 2026-12-18 23:02业主裁定客房双侧床头柜当期做、老人用：落地款350宽×400深×500高（23:03业主嫌300×350小，加大一档双侧对称），
+  // 实心内退踢脚不用细腿（扶靠稳）、圆角、明拉手易拉、单抽放药；儿童房不做（书桌顶用）。
+  bedside_cabinet_floor_350: { width: 0.35, depth: 0.40 }, // 历史350宽版（2026-12-18 23:09床南移0.15后加宽400，不再 placed，保留解析）
+  // 2026-12-18 23:09业主裁定放松头顶原顶硬约束（床边贴上飘窗可接受）：床南移0.15，双侧柜加宽400宽×400深×500高。
+  bedside_cabinet_floor_400: { width: 0.40, depth: 0.40 },
   // 2026-12-13 业主定稿：梳妆台组自带 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙 w_mb_east、抽屉朝西），
   // 600W×400D×500H、三层抽屉；rotation 270 后长边沿世界 z、抽屉面（局部 +z）朝西（世界 -x）。
   // 柜顶露出、不托台面——上一版靠墙背板（0.5–0.705）删除，台面改由 Ø70 圆柱承托。
