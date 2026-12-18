@@ -455,24 +455,24 @@
   room: study
   wall: w_st_east_thick
   wall_side: west
-  along: 0.535
+  along: 0.685
   face_offset: -0.06
   type: socket
   height: 0.3
   count: 2
-  note: "2026-12-19业主最终纠正书桌贴东墙南移（桌z[7.90,9.10]、人西面朝东）：桌下南段主插座2位h0.30，东墙厚段西脸z8.75、距桌南端350mm，桌下露明可从南端/西侧伸手插拔，不在玻璃防水台装盒；归ordinary_power_parent_child同墙串联。原sock_parent_desk z7.56在桌北端外转备用。厚段开盒前扫筋确认"
+  note: "2026-12-19业主追加书桌南移贴南玻璃（桌z[8.05,9.25]、南端抵帘带、桌背东墙人西面朝东不变）：桌下南段主插座随桌南移150mm，2位h0.30、东墙厚段西脸z8.90、距桌南端350mm，桌下露明可从西侧伸手插拔，不在玻璃防水台装盒；归ordinary_power_parent_child同墙串联。原sock_parent_desk z7.56在桌北端外转备用。厚段开盒前扫筋确认"
 - id: net_parent
   status: inferred
   room: study
   wall: w_st_east_thick
   wall_side: west
-  along: 0.785
+  along: 0.935
   face_offset: -0.06
   type: network
   height: 0.3
   count: 2
   host_intent: "书房网口（东墙厚段桌下南端低位，h=0.30）"
-  note: "2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.00、h0.30、2口Cat6（电脑1+备用1），距桌南端100mm露明；与sock_parent_desk_south中心距250mm、独立底盒不同管，Φ25独立管走地回弱电箱。厚段开盒前扫筋确认"
+  note: "2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.15（随桌南移150mm）、h0.30、2口Cat6（电脑1+备用1），距桌南端100mm、在帘布z9.30北侧露明不被帘遮；与sock_parent_desk_south中心距250mm、独立底盒不同管，Φ25独立管走地回弱电箱。厚段开盒前扫筋确认"
 - id: sock_parent_spare_north
   status: inferred
   room: study
