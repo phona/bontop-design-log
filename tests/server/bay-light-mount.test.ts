@@ -15,7 +15,7 @@ import type { FurnishingsYaml } from '../../shared/types.js';
 const read = (relative: string) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
 
 describe('上飘窗底面灯具宿主', () => {
-  it('2 盏 bay 灯均声明真实 bay_sill、落在 footprint 内且高度等于底面', () => {
+  it('bay 灯已退役：无 bay_mount 点位（2026-12-18 删马桶/淋浴筒灯）；若再有，须声明真实 bay_sill 且落在 footprint 内', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
     const geometry = yaml.load(read('config/layout/model-geometry.yaml')) as Parameters<typeof resolveLayout>[0];
     const layout = resolveLayout(geometry);
@@ -30,7 +30,7 @@ describe('上飘窗底面灯具宿主', () => {
       }),
     );
     const mounted = electrical.filter((point) => point.bay_mount !== undefined);
-    assert.equal(mounted.length, 2);
+    assert.equal(mounted.length, 0);
     for (const point of mounted) {
       const bayId = point.bay_mount!.bay_id;
       const bay = bays.get(bayId);
@@ -42,7 +42,8 @@ describe('上飘窗底面灯具宿主', () => {
   });
   it('2 盏 bay 灯均声明驱动器位置、检修路径和净距，可从底面更换', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
-    const ids = ['light_mbath_bay_north', 'light_mbath_bay_corner'];
+    const ids: string[] = []; // 2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯，浴霸灯主光+镜柜面光
+    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_corner']) assert.equal(electrical.find((item) => item.id === id), undefined, `${id} 应彻底删除`);
     for (const id of ids) {
       const point = electrical.find((item) => item.id === id);
       assert.ok(point?.driver_service, `${id} 缺 driver_service`);
@@ -108,14 +109,14 @@ describe('上飘窗底面灯具宿主', () => {
     const vanity = pointMountHostBounds(indexes.mountHosts.get('mb.washbasin_cabinet')!);
     const mirror = pointMountHostBounds(indexes.mountHosts.get('mbath.mirror_cabinet')!);
     assert.ok(vanity && mirror, '主卫浴室柜与镜柜宿主必须存在');
-    assert.ok(Math.abs(mirror.minX - 2.4905) < 1e-9, `镜柜前沿应为 x=2.4905m，实际 ${mirror.minX}`);
+    assert.ok(Math.abs(mirror.minX - 2.5105) < 1e-9, `镜柜前沿应为 x=2.5105m（2026-12-18 半镜柜深 0.14），实际 ${mirror.minX}`);
     assert.ok(resolved.x + 0.075 < mirror.minX - 0.1, `面板（按 0.15m 上限）东缘离镜柜端板不足 0.10m：${resolved.x + 0.075} >= ${mirror.minX - 0.1}`);
-    assert.ok(Math.abs(vanity.minX - 2.1005) < 1e-9 && Math.abs(vanity.maxZ - 2.55) < 1e-9, `浴室柜应抵南墙：x[${vanity.minX},${vanity.maxX}] z[${vanity.minZ},${vanity.maxZ}]`);
+    assert.ok(Math.abs(vanity.minX - 2.0905) < 1e-9 && Math.abs(vanity.maxZ - 2.55) < 1e-9, `浴室柜应抵南墙：x[${vanity.minX},${vanity.maxX}] z[${vanity.minZ},${vanity.maxZ}]`);
     // 2026-12-16 离墙整改柜前缘西移到 x=2.1005 后，面板（中心 2.2004）不再跨柜西沿，
-    // 全落在台面南端上方、探入台面约 0.10m，站柜前伸手可及（h1.3 高出台面 0.49m）。
+    // 全落在台面南端上方、探入台面约 0.10m，站柜前伸手可及（h1.3 高出台面 0.43m）。
     assert.ok(resolved.x - 0.075 > vanity.minX && resolved.x - vanity.minX < 0.15, '面板应在浴室柜台面南端上方且探入不深');
-    // 浴室柜台面顶 0.81m（FixtureFactory mb_washbasin_cabinet countertop：y=0.79、厚 0.04）。
-    assert.ok(panel.height - 0.075 > 0.81 + 0.3, '面板下沿应高出浴室柜台面（0.81m）0.30m 以上');
+    // 浴室柜台面顶 0.87m（2026-12-18 台盆定版）。
+    assert.ok(panel.height - 0.075 > 0.87 + 0.3, '面板下沿应高出浴室柜台面（0.81m）0.30m 以上');
   });
   it('客卫浴霸线控面板在西墙东脸：位于门扇扫掠区北侧，高 1.3m', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
@@ -160,12 +161,6 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(toiletHost, '马桶宿主必须存在');
     const toilet = pointMountHostBounds(toiletHost);
     assert.ok(toilet, '马桶 AABB 必须可解');
-    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_corner']) {
-      const point = electrical.find((item) => item.id === id);
-      assert.ok(point);
-      assert.equal(point.beam_angle_deg, 36, `${id} 光束角必须硬限制 36°`);
-    }
-    const north = electrical.find((item) => item.id === 'light_mbath_bay_north')!;
-    assert.ok(north.x! >= toilet.minX && north.x! <= toilet.maxX && north.z! >= toilet.minZ && north.z! <= toilet.maxZ, '北灯应位于马桶平面包围盒上方');
+    assert.ok(toiletHost && toilet, '马桶宿主/AABB 仍可解（筒灯已删，断言退役）');
   });
 });

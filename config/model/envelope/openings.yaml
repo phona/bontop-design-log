@@ -694,6 +694,40 @@ elements:
     color: '#b79e7c'
     roughness: 0.6
 
+  # 2026-12-18 主卫包管带（业主现场照片+纠正）：沿东墙一条带、西面x1.9305同一平面齐平，
+  # 凸出B模型假设0.72（未实测）；马桶段半高（包管砌体本体+石材顶至0.87，无独立半高柜），
+  # 台盆北侧段全高2.50；全高段南侧面下半段深胡桃饰面与台盆柜连成深色体块，凹口挂毛巾。
+  - id: mbath_pipe_band_half
+    type: wall_run
+    points:
+      - { x: 2.2905, z: 0.0 }
+      - { x: 2.2905, z: 0.65 }
+    height: 0.87
+    thickness: 0.72
+    line_datum: centerline
+    color: '#e9e2d4'
+    roughness: 0.7
+  - id: mbath_pipe_band_full
+    type: wall_run
+    points:
+      - { x: 2.2905, z: 0.65 }
+      - { x: 2.2905, z: 1.05 }
+    height: 2.50
+    thickness: 0.72
+    line_datum: centerline
+    color: '#f0eadd'
+    roughness: 0.7
+  - id: mbath_pipe_band_walnut_face
+    type: wall_run
+    points:
+      - { x: 1.9305, z: 1.045 }
+      - { x: 2.6505, z: 1.045 }
+    height: 1.15
+    thickness: 0.01
+    line_datum: centerline
+    color: '#5d3f2a'
+    roughness: 0.55
+
   # === 包管（pipe_box，2026-11-17，status: inferred：未量房推断） ===
   # 排水立管按 3 个包管盒处理：主卫单管、客卫双管、厨房单管。量房触发（2026-11-27）：
   # 主卫立管模型位在西北圆角切除区外（距弧心约 1.06m > r=1.00），须确认是否在房内；

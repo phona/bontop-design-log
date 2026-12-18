@@ -154,6 +154,7 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
   ['mb_washbasin_cabinet', 'mirror_cabinet_gbath'], // 2026-12-02 主卫镜柜 mbath.mirror_cabinet 落地：同客卫 vanity 配镜柜口径，镜柜挂东墙位于洗手台正上方（y[1.10,2.00] vs 洗手台龙头顶 1.03），高度不冲突，平面 footprint 投影重叠属预期
+  ['mb_washbasin_cabinet', 'mbath_mirror_wall'], // 2026-12-18 主卫半镜柜+平镜挂东墙位于台盆正上方（y[1.15,2.05] vs 龙头顶1.115），平面投影重叠属预期
   ['kitchen_cabinet_run', 'robot_dock_gbath'], // 2026-11-27 晚业主裁定柜子可以开口：基站（410×433×280mm）西段伸进北墙地柜 kitchen.cabinet_run_north_west（见该柜 cutouts 缺口标记，现场开孔），平面重叠为预期；原 water_heater 豁免随泊位回 z≈0.35 同步删除（基站南缘 z=0.555，热水器北缘 z=0.82，无重叠）
   ['kitchen_cabinet_run', 'water_heater'], // 2026-12-02 热水器迁 w_kit_south 北脸：与东墙地柜平面投影相交，但底 1.07m 高于柜体 0.86m/台面 0.89m，垂直净空≥0.18m；仅豁免该高度关系，不豁免其它碰撞
   ['water_heater', 'sink'], // 2026-12-03 冻结：热水器底 1.07m，水槽顶约 0.92m，垂直净空约 0.15m；平面投影重叠是墙上设备与台下盆的预期关系，不豁免其它碰撞

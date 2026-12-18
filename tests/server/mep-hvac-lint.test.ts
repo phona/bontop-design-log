@@ -114,6 +114,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
   { routeId: 'strong-floor-oven-kitchen-oven', furnitureId: 'kitchen.cabinet_run_north_east', note: '2026-12-18 台式烤箱专线挪东墙：垫层末段柜下穿东北柜0.91m到东墙竖升，furniture_crossings显式声明' },
   { routeId: 'strong-power-mbath-service', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-16 台盆插座东墙嵌套：引线走镜柜背嵌套槽 0.92m，furniture_crossings 显式声明，包络桶 warning' },
+  { routeId: 'strong-light-mbath-mirror', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-18 台盆包管退台+半镜柜：镜柜面光引线走镜柜背服务路径穿入 0.26m，furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.cabinet_hood_band', note: '2026-12-16 烟机吊柜带替代原装饰罩：带内竖升 0.67m（含顶板上段），furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
@@ -306,7 +307,11 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'water-balcony-basin', 'drain-balcony-basin-to-riser',
   // 2026-12-07 算量对账：主卧 2 条灯带、主卫 2 条、餐边柜 3 条端点路线；路线总数 179→178。
   // 2026-12-10 两条灯带供电路线随灯带点位退场（原 strong-light-master-bay-north/-south 已删）。
-  'strong-light-mbath-north', 'strong-light-mbath-corner',
+  // 2026-12-18 业主裁定删主卫马桶/淋浴 bay 筒灯：strong-light-mbath-north / -corner 随
+  // light_mbath_bay_north/corner 删除，登记集同步移除（删除不使测试变红，按语义移除）；
+  // 同日晚通用预留新增两卫备用漫射灯点供电 strong-light-mbath-spare / strong-light-gbath-spare
+  // （自镜柜面光点 h1.85 分支至干区天花封盖点 h2.5，lighting_wet_zones，门外开关控制），登记入集。
+  'strong-light-mbath-spare', 'strong-light-gbath-spare',
   'strong-light-dining-west-1-branch', 'strong-light-dining-west-2-branch', 'strong-light-dining-west-3-branch',
   // H2：旧两条主卧走顶联络管改走地，引用同步到新 id。
   'strong-floor-light-master-bed-link', 'strong-floor-light-master-door-link',
@@ -415,7 +420,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 双引擎实算 31→40（净 +9；另退役不可用的 strong-power-living-robot −1，见 facts/guidance 注释链）。
   // 2026-12-04 厨房电气/MEP 改造：40→45（+5：strong-power-kitchen 改吊顶墙插、电器柜补
   // terminal drop，新增微蒸烤/烟机/燃气报警三条吊顶专线；均为已登记①类竖直下引末点）。
-  ceiling_clearance_unverified: 73, // 2026-12-16 零承重墙开孔冷凝降标高 58→72 按实算放宽；上一态 59： 2026-12-16 四间卧室书房下出风口支管等 +6，53→59 按实算放宽； 2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance 末段竖直下引 +1（52→53）；2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：支线末端下引 hit 随路线删除，上限按实算收紧 56→52（本钉数的是 realContext survey 桶 ceiling_clearance_unverified 条数上限，与 verify:facts registered_conflicts 同值）；2026-12-11 roam3 评审 P1-4 曾 +1 至 55；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54
+  ceiling_clearance_unverified: 75, // 2026-12-18 两卫备用漫射灯点供电 strong-light-mbath-spare/-gbath-spare 自镜柜面光点 h1.85 竖升至 2.55m 层，两处竖段在两卫吊顶 footprint 内低于 2.50m 完成面各 +1（已登记①类竖直下引/上引末点同类残留），上限按实算 73→75；删 north/corner 两盏 bay 筒灯路线本身无 ceiling hit、不抵减。2026-12-16 零承重墙开孔冷凝降标高 58→72 按实算放宽；上一态 59： 2026-12-16 四间卧室书房下出风口支管等 +6，53→59 按实算放宽； 2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance 末段竖直下引 +1（52→53）；2026-12-15 业主裁定删除东柜顶第 4 盏筒灯及其支线 strong-light-living-east-down-4-branch（该灯 2026-12-11 roam3 评审 P1-4 新增、无业主裁定在先）：支线末端下引 hit 随路线删除，上限按实算收紧 56→52（本钉数的是 realContext survey 桶 ceiling_clearance_unverified 条数上限，与 verify:facts registered_conflicts 同值）；2026-12-11 roam3 评审 P1-4 曾 +1 至 55；2026-12-09 走地第二批 strong-ded-washer-dryer 留顶贴墙新增 1 处，53→54
   // 重标后门洞/墙线移动，8 条新穿点归「过门头穿梁」survey 项（见 report.md 清单）。
   // 2026-12-02 设计变更：22→23（+1：主卧北墙新通顶衣柜盖住 w_mbath_south 实墙段，
   // strong-power-mbath-service 末段改道经主卫门洞 d_mbath 上方过梁带穿南墙，穿点 (1.55,2.00)
@@ -730,7 +735,7 @@ test('verify:mep JSON has stable result and exit contract', () => {
   // envelope 桶 161→157，总 warning 250→246。
   // 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线：weak-ap 两处 route_overlap warning 随路线删除，
   // envelope 桶 157→155，总 warning 246→244。
-  assert.equal(result.counts.warnings, 271, 'verify:mep warnings 应为 271（2026-12-18 台式烤箱专线挪东墙柜下声明穿越+1，270→271；此前269（2026-12-17 内机移门头上方 271→269；2026-12-17 镜柜面光 ceiling_clearance +1、bay_sill +3，267→271；此前 267 = 2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
+  assert.equal(result.counts.warnings, 267, 'verify:mep warnings 应为 267（2026-12-18 删主卫 bay 筒灯路线 strong-light-mbath-north/-corner 并新增两卫备用漫射灯点路线：逐条 diff 实算净 −4——删 north 减 bay_sill_crossing_declared 4 + penetration_door_clearance 1、删 corner 减 bay_sill 2，共 −7；新增 spare 两线 ceiling_clearance_unverified +2、strong-light-mbath-mirror 镜柜背 furniture_crossings 声明 route_furniture_collision +1，共 +3；survey 桶 110→111、envelope 桶 161→156，271→267；此前 271 = 2026-12-18 台式烤箱专线挪东墙柜下声明穿越+1，270→271；此前269（2026-12-17 内机移门头上方 271→269；2026-12-17 镜柜面光 ceiling_clearance +1、bay_sill +3，267→271；此前 267 = 2026-12-16 零承重墙开孔改道 256→271；上一态 256 = 2026-12-16 弱电不走吊顶删 weak-ap-master，264→256；上一态 264 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = verify:mep warnings 应为 244（2026-12-16 删四条弱电路线后 envelope 157→155；此前 246 为删除花园两条 requirement 路线后 envelope 161→157；此前 250 为回退阳台孔洞借孔改道 route_overlap 83→84；此前 250 为水路穿承重墙整改后 shear 穿孔 4→1、贴墙平行 9→7；此前 255 为走线修复后；此前 262 为业主裁定新增 strong-light-dining-switch-entrance 与改 3 条走廊口路线后 +5 的钉值）');
   const errorCodeCounts: Record<string, number> = {};
   for (const issue of result.errors as Array<{ code: string }>) errorCodeCounts[issue.code] = (errorCodeCounts[issue.code] ?? 0) + 1;
   // 2026-12-16 走线修复后 error 侧为空：原 penetration_door_clearance（strong-floor-rooms-child-bed@d_bnw，

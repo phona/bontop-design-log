@@ -146,16 +146,6 @@
 # （西臂/南臂灯带贴 L 形灯盒，盒底 2.754、安装面 2.784）随业主「薄窗帘盒不装灯带」裁定退场，
 # 两条 led_strip 点位与 L 形灯盒 ceiling zone 一并删除（见 round.yaml 与 electrical.yaml）；
 # 页面 led_strip 渲染能力保留（InteriorLightingSystem），日后加灯带再按新盒底重声明覆盖。
-- id: light_mbath_bay_north
-  anchorY_offset: 0
-  basis: "环境灯安装完成面即 master_bath_west_bay 底面 y=2.070m"
-  reason: "2026-12-05 主卫独立干区环境灯，电气锚点与飘窗底面齐平。"
-  applies_to: [web, blender]
-- id: light_mbath_bay_corner
-  anchorY_offset: 0
-  basis: "转角晾晒区灯安装完成面即主卫西北飘窗转角底面 y=2.070m"
-  reason: "2026-12-05 业主追加西北转角晾晒区补光，电气锚点与飘窗底面齐平。"
-  applies_to: [web, blender]
 - id: light_gbath_mirror
   anchorY_offset: 0
   basis: "客卫镜柜面光电源点在东墙镜柜背 h1.85，面光为镜柜一体两侧宽漫射，非吊顶筒灯"
@@ -165,6 +155,16 @@
   anchorY_offset: 0
   basis: "主卫镜柜面光电源点在东墙镜柜背 h1.85，面光为镜柜一体两侧宽漫射"
   reason: "2026-12-17 业主裁定主卫同口径，环境灯开关并控。"
+  applies_to: [web, blender]
+- id: light_mbath_spare_dome
+  anchorY_offset: 0
+  basis: "主卫干区备用漫射灯点(2.00,1.60)h2.50通用预留先封盖，渲染按封盖点表达不亮"
+  reason: "2026-12-18晚通用预留，选P1不用此点。"
+  applies_to: [web, blender]
+- id: light_gbath_spare_dome
+  anchorY_offset: 0
+  basis: "客卫干区备用漫射灯点(6.60,3.55)h2.50通用预留先封盖，渲染按封盖点表达不亮"
+  reason: "2026-12-18晚通用预留，选P1不用此点。"
   applies_to: [web, blender]
 - id: night_guest_bed_side
   anchorY_offset: 0

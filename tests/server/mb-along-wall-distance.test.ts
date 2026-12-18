@@ -215,12 +215,12 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     }
   });
 
-  it('mbath.mirror_cabinet：along 2.07 → 中心 (2.5705, 1.80)，行内宽 1.5/深 0.16 整片包络 x[2.4905,2.6505] z[1.05,2.55]', () => {
+  it('mbath.mirror_cabinet：along 2.07 → 中心 (2.5805, 1.80)，行内宽 1.5/深 0.14 整片包络 x[2.5105,2.6505] z[1.05,2.55]', () => {
     // 手算：along 2.07 自起点顶点 v_bath_ne(2.7755,−0.27) 沿墙向南 → 锚点 (2.7755, 1.80)；
-    // 中心 x = 2.7755 − 0.125(半墙厚) − 0(wall_clearance) − 0.16/2(行内深) = 2.5705；
+    // 中心 x = 2.7755 − 0.125(半墙厚) − 0(wall_clearance) − 0.14/2(行内深) = 2.5805；
     // 目录尺寸仍 0.66/0.14（FURNITURE_DIMS 单源，客卫共享配方不变），但主卫件带行内覆盖
-    // width=1.5/depth=0.16（SceneBuilder 等比缩放本件，避开改共享配方连带客卫）；rotation 270
-    // 交换轴 → 世界宽 = 行内深 0.16、世界深 = 行内宽 1.5。
+    // width=1.5/depth=0.14（SceneBuilder 等比缩放本件，避开改共享配方连带客卫）；rotation 270
+    // 交换轴 → 世界宽 = 行内深 0.14、世界深 = 行内宽 1.5。
     // 2026-12-04 迭代 mbath-mirror-full-width：镜柜整片覆盖浴室柜上方，沿位 1.72→2.07、宽 1.0→1.5m，
     // 南端 z=2.55 抵南墙北完成面，与浴室柜同轴。
     const item = byId(masterBathItems(), 'mbath.mirror_cabinet');
@@ -231,13 +231,13 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.width, 0.66);  // 目录尺寸不变（客卫仍用 0.66/0.14）
     assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.depth, 0.14);
     assert.equal(item.width, 1.5);   // 主卫行内覆盖（整片）
-    assert.equal(item.depth, 0.16);
+    assert.equal(item.depth, 0.14);
     closeTo(item.wall_clearance as number, 0);
     const placement = resolveOk(item, segments('w_mbath_east'));
-    closeTo(placement.x, 2.5705);
+    closeTo(placement.x, 2.5805);
     closeTo(placement.z, 1.80);
-    const box = worldEnvelope(item, placement.x, placement.z, 1.5, 0.16);
-    closeTo(box.minX, 2.4905);
+    const box = worldEnvelope(item, placement.x, placement.z, 1.5, 0.14);
+    closeTo(box.minX, 2.5105);
     closeTo(box.maxX, 2.6505);
     closeTo(box.minZ, 1.05);
     closeTo(box.maxZ, 2.55);
@@ -324,7 +324,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 1 条 error：镜柜 along 越界即整次导出失败。
     const brokenResult = buildProjectDxf(dxfInput(broken));
     assert.equal(brokenResult.errors.length, 1);
-    assert.match(brokenResult.errors[0], /master_bath:mirror_cabinet_gbath: wall anchor along=4\.61 places furniture outside wall span/);
+    assert.match(brokenResult.errors[0], /master_bath:mbath_mirror_wall: wall anchor along=4\.61 places furniture outside wall span/);
   });
 
   it('页面（SceneBuilder）：越界 along 进 report.placementDiagnostics，坏件不进场景', () => {
@@ -372,8 +372,8 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(healthy.report.placementDiagnostics, []);
     const cabinet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'mbath.mirror_cabinet');
     assert.ok(cabinet, 'healthy config must place mbath.mirror_cabinet');
-    // 2026-12-04 迭代 mbath-mirror-full-width：镜柜行内深 0.16、沿位 2.07（中心 z=1.80）→ 中心 x=2.5705。
-    closeTo(cabinet!.position.x, 2.5705);
+    // 2026-12-04 迭代 mbath-mirror-full-width：镜柜行内深 0.14、沿位 2.07（中心 z=1.80）→ 中心 x=2.5805。
+    closeTo(cabinet!.position.x, 2.5805);
     closeTo(cabinet!.position.z, 1.80);
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
@@ -384,7 +384,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.equal(brokenResult.report.placementDiagnostics.length, 1);
     assert.match(
       brokenResult.report.placementDiagnostics[0],
-      /master_bath:mirror_cabinet_gbath: wall anchor along=4\.61 places furniture outside wall span/,
+      /master_bath:mbath_mirror_wall: wall anchor along=4\.61 places furniture outside wall span/,
     );
     assert.ok(!brokenResult.index.furnitureMeshes.some((group) => group.userData.objectId === 'mbath.mirror_cabinet'), '坏件不得静默进场景');
   });
@@ -419,13 +419,13 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
   it('verify:furniture：越界 along 令校验退出非零并点名 wall span', () => {
     // 校验器读 cwd 下的 config/，故复制 config 到临时 workspace 再改 house.yaml，
     // 脚本本体（及其对 shared/ 的相对 import）仍用仓库内那一份。
-    // 2026-12-04 mbath-mirror-full-width：探针改镜柜行（along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.16）；
+    // 2026-12-04 mbath-mirror-full-width：探针改镜柜行（along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.14）；
     // 镜柜行内宽 1.5（沿墙方向半宽 0.75）→ 合法域 [0.750, 3.573]，along 4.61 越界。
     const workspace = mkdtempSync(join(tmpdir(), 'mb-along-verify-'));
     try {
       cpSync(`${ROOT}/config`, join(workspace, 'config'), { recursive: true });
       const mutated = readFileSync(`${ROOT}/config/house.yaml`, 'utf8')
-        .replace('along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.16', 'along: 4.61, wall_clearance: 0.0, width: 1.5, depth: 0.16');
+        .replace('along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.14', 'along: 4.61, wall_clearance: 0.0, width: 1.5, depth: 0.14');
       assert.match(mutated, /along: 4\.61, wall_clearance: 0\.0/);
       writeFileSync(join(workspace, 'config', 'house.yaml'), mutated, 'utf8');
 

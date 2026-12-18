@@ -238,8 +238,9 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   // 2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长 1.05→1.50m（FURNITURE_DIMS + 配方实建，
   // 盆/龙头装配点偏北 0.35m，不靠行内 scale 拉伸）；旧 1.05 冻结值作废。
   assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.50) < 1e-6);
-  // 2026-12-16 离墙整改：mesh 深 = 台面 0.52 + 柜背影缝盖板/龙头饰盖贴墙 0.03 = 0.55 总投影。
-  assert.ok(Math.abs((washbasinBox.max.z - washbasinBox.min.z) - 0.55) < 1e-6);
+  // 2026-12-18 主卫台盆定版：柜深 0.52→0.56、wall_clearance 0.03→0 贴墙，mesh 深 = 台面 0.56 总投影；
+  // 2026-12-16 离墙整改的台面 0.52 + 柜背影缝盖板 0.03 = 0.55 作废（FURNITURE_DIMS depth 同步 0.56）。
+  assert.ok(Math.abs((washbasinBox.max.z - washbasinBox.min.z) - 0.56) < 1e-6, 'washbasin mesh depth 0.56（2026-12-18 定版，旧 0.55 作废）');
 
   const tableParts: string[] = [];
   table.traverse((object) => { if (object.userData.part) tableParts.push(object.userData.part); });
@@ -254,9 +255,12 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
 
   const washbasinParts: string[] = [];
   washbasin.traverse((object) => { if (object.userData.part) washbasinParts.push(object.userData.part); });
-  assert.ok(washbasinParts.includes('east-storage-carcass'));
-  assert.ok(washbasinParts.includes('east-drawer-upper'));
-  assert.ok(washbasinParts.includes('east-drawer-lower'));
+  // 2026-12-18 定版深胡桃悬空柜：北段双抽 + 南段深柜，替代旧两段柜 east-storage-carcass/east-drawer-*。
+  assert.ok(washbasinParts.includes('north-carcass'));
+  assert.ok(washbasinParts.includes('north-drawer-upper'));
+  assert.ok(washbasinParts.includes('north-drawer-lower'));
+  assert.ok(washbasinParts.includes('south-carcass'));
+  assert.ok(washbasinParts.includes('south-door'));
   assert.ok(!washbasinParts.some((part) => part.includes('dresser') || part.includes('knee')));
 });
 

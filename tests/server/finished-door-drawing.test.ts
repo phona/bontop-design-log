@@ -235,7 +235,7 @@ function assertAnnotationGroupsDoNotOverlap(groups: AnnotationGroup[]): void {
 test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门与回填逐门钉值', () => {
   const { result, entities } = realDxf();
   assert.deepEqual(result.errors, []);
-  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 123); // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1
+  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 138); // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 114); // +6：w_mbath_east_return 剪力墙带实体填充
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
@@ -389,11 +389,17 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   // 2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，points x 7.4805→8.11675、z 1.6）按声明端点进入切点：
   //   x 链端点 8117 留下，原 2272（7151→9423）拆为 966（7151→8117）+ 1306（8117→9423）；西端 7481 距 7151 仅 330 < DIM_MIN_SEGMENT 400 被并入，总和不变；
   //   y 链端点 -1600 留下，原 708+772（-2155→-675）拆为 555（-2155→-1600）+ 925（-1600→-675），总和不变。
+  // 2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full 中线 x2.2905、z0/0.65/1.05；
+  //   walnut_face x1.9305→2.6505、z1.045）按同一机制以声明端点进入切点，非马桶/台盆柜（家具不进切点）：
+  //   x 链留下饰面两端 1931/2651（即包管带西/东面），原切点 1950/2776 与包管中线 2291 距留存切点
+  //   19/125/360 < DIM_MIN_SEGMENT 400 被并入，790/826/1489（1160→4265）改切为 771/720/1614，总和不变；
+  //   y 链留下包管分段端点 -1050/-650/0（z1.05/0.65/0），饰面 -1045 与原切点 -675/145 距留存切点
+  //   5/375/145 < 400 被并入，925/820/670（-1600→815）改切为 550/400/650/815，总和不变。
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
-    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 790, 826, 1489, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'y', at: -609.371, total: 11305, labels: [725, 860, 2705, 1080, 1775, 500, 555, 925, 820, 670, 690] },
-    { axis: 'y', at: 17170.5, total: 11305, labels: [725, 860, 2705, 1080, 1775, 500, 555, 925, 820, 670, 690] },
+    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'y', at: -609.371, total: 11305, labels: [725, 860, 2705, 1080, 1775, 500, 555, 550, 400, 650, 815, 690] },
+    { axis: 'y', at: 17170.5, total: 11305, labels: [725, 860, 2705, 1080, 1775, 500, 555, 550, 400, 650, 815, 690] },
     { axis: 'x', at: 2705, total: 16580, labels: [16580] },
     { axis: 'x', at: -11000, total: 16580, labels: [16580] },
     { axis: 'y', at: -1209.371, total: 11305, labels: [11305] },

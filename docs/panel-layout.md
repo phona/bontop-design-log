@@ -21,7 +21,7 @@
 | ac_panel_master | 空调线控面板 | 1 位 | w_mb_east west 面 along=0.372 face_offset=-0.06 | (4.2204, 5.602) | 1.3 | — | — | 剪力墙/inferred | `#f2ede2` | 主卧空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管） |
 | sock_master_ac | 插座 | 1 位 | 绝对定位声明 (2.8654, 4.82125) | (2.8654, 4.8213) | 2.6 | hvac_power_bedrooms | — | — | `#f2ede2` | 主卧空调内机电源 |
 | net_master | 网口 | 2 位 | w_mb_east west 面 along=0.45 face_offset=-0.06 | (4.2204, 5.68) | 0.3 | — | — | 剪力墙/inferred | `#f2ede2` | 主卧网口（2026-12-16 业主裁定：弱电不走吊顶、全屋只有以太网口没有 AP 位 |
-| switch_mbath_ambient | 开关 | 1 位 | w_mbath_south south 面 along=0.82 face_offset=0 | (1.0004, 2.655) | 1.3 | lighting_wet_zones | control_mbath_ambient: 单控 | 新隔墙/inferred | `#f2ede2` | 主卫干区独立环境灯开关 |
+| switch_mbath_ambient | 开关 | 1 位 | w_mbath_south south 面 along=0.82 face_offset=0 | (1.0004, 2.655) | 1.3 | lighting_wet_zones | control_mbath_ambient: 单控 | 新隔墙/inferred | `#f2ede2` | 2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯（light_mbath_bay_north/corner 退役彻底删），不新增吸顶灯：干区主光=米家P1浴霸24W照明设30… |
 | sock_master_curtain | 插座 | 1 位 | 绝对定位声明 (4.05, 9.32) | (4.05, 9.32) | 2.1 | ordinary_power_master | — | — | `#f2ede2` | 主卧电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 
 ## 主卫（`master_bath`）
@@ -30,8 +30,8 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | sock_mbath_vanity | 插座 | 4 位 | w_mbath_east west 面 along=1.55 face_offset=0.04 | (2.6105, 1.28) | 0.95 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成整片 z[1.05,2.55] 覆盖整条浴室柜上方，原沿位 2.32（z=2.05）落进镜柜投… |
 | sock_mbath_toilet | 插座 | 1 位 | w_mbath_east west 面 along=1.02 face_offset=-0.06 | (2.7105, 0.75) | 0.3 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 … |
-| sock_mbath_batheheater | 插座 | 1 位 | 绝对定位声明 (1.3, 2.3) | (1.3, 2.3) | 2.5 | dedicated_bath_heater_mbath | — | — | `#f2ede2` | 主卫浴霸电源（DEC-2026-10-05-R3：原独立排气点位并入——设备锚点奥普 S2-Air 风暖 2750W+换气 49W+照明 24W 三合一，业主自购候选、京东自营国补… |
-| heater_panel_mbath | 空调线控面板 | 1 位 | w_mbath_south north 面 along=2.02 face_offset=0 | (2.2004, 2.55) | 1.3 | — | — | 新隔墙/inferred | `#f2ede2` | 主卫浴霸线控面板（奥普 S2-Air 随机附带的有线触控面板 |
+| sock_mbath_batheheater | 插座 | 1 位 | 绝对定位声明 (1.3, 2.3) | (1.3, 2.3) | 2.5 | dedicated_bath_heater_mbath | — | — | `#f2ede2` | 主卫浴霸插座（米家P1） |
+| heater_panel_mbath | 空调线控面板 | 1 位 | w_mbath_south north 面 along=2.02 face_offset=0 | (2.2004, 2.55) | 1.3 | — | — | 新隔墙/inferred | `#f2ede2` | 主卫浴霸面板（220V强电+通用穿线管） |
 
 ## 西北次卧（`bedroom_nw`）
 
@@ -54,8 +54,8 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | sock_gbath_vanity | 插座 | 1 位 | w_gbath_east west 面 along=2.0625 | (7.293, 3.42) | 1 | ordinary_power_gbath | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-03 台盆移东墙南段后随迁 |
 | sock_gbath_vanity_2 | 插座 | 2 位 | w_gbath_east west 面 along=2.5325 | (7.293, 3.89) | 1 | ordinary_power_gbath | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-03 台盆移东墙南段后随迁 |
-| sock_gbath_batheheater | 插座 | 1 位 | 绝对定位声明 (6.3, 2.95) | (6.3, 2.95) | 2.5 | dedicated_bath_heater_gbath | — | — | `#f2ede2` | status=pending；客卫浴霸电源（DEC-2026-10-05-R3：原独立排气点位 (6.35,2.45) 并入且南移——原位在北侧淋浴区正上方，风暖不宜 |
-| heater_panel_gbath | 空调线控面板 | 1 位 | w_gbath_west east 面 along=1.7225 face_offset=0 | (5.8154, 3.08) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-17 业主裁定公卫浴霸五合一、控制面板放卫生间里：本点已在客卫内西墙干燥区 h1.30，维持不外移 |
+| sock_gbath_batheheater | 插座 | 1 位 | 绝对定位声明 (6.3, 2.95) | (6.3, 2.95) | 2.5 | dedicated_bath_heater_gbath | — | — | `#f2ede2` | status=pending；客卫浴霸插座（米家P1） |
+| heater_panel_gbath | 空调线控面板 | 1 位 | w_gbath_west east 面 along=1.7225 face_offset=0 | (5.8154, 3.08) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客卫浴霸面板（220V强电+通用穿线管） |
 | sock_gbath_toilet | 插座 | 1 位 | w_gbath_east west 面 along=1.6925 face_offset=-0.06 | (7.353, 3.05) | 0.3 | ordinary_power_gbath | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-07 业主最终裁定马桶南移0.02后，智能盖预留插座随至东墙沿位 1.6925（z=3.05），与给水 toilet_gbath（沿位1.4925/z=2.85）错… |
 
 ## 厨房（`kitchen`）
