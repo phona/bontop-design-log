@@ -989,3 +989,20 @@ items:
       owner=业主；触发=生活阶段变化。中心内容可换（陪读桌撤/转茶桌等），
       多中心骨架与模块网格不变；若改留白极简须整组撤，不留中间密度。
     carrier: config/house.yaml living_dining；config/open-items.yaml OI-119
+
+  - id: OI-120
+    subject: 强电箱挪烟管南侧门垛+双层电箱（2026-12-19业主定版）
+    owner: [业主, 电工, 物业]
+    trigger: 水电交底/开洞前现场核实
+    current_state: >-
+      强电箱 panel_strong_entry_left 挪至厨房南墙 w_kit_south 东垛南脸（餐厅侧，
+      烟道包管 kitchen.flue_box 南侧），垛宽0.70m（门洞东缘x10.2855→墙东端x10.9855），
+      箱中心x≈10.6355、箱底1.65m、宽0.419两侧各余约0.14m；双层=双排36位+18mm窄型
+      1P+N漏保（2026-12-17既定）。旧位岛台墙w_ent_west+挂画遮挡作废。
+      岛台点位现行：东端墙插sock_kitchen_island_floor 2位h1.15（ordinary_power_island C20）、
+      柜内路由器电sock_gateway 1位h0.50（常开回路）+网口net_gateway h0.50。
+    needs: '`{垛体结构/剪力墙确认与开洞深度（垛厚205<箱深210，嵌/半嵌/明装/浅箱）, 烟道包管净距与热影响, 隔岛台台面检修开门扫掠摆样, 进线移位路径与费用, 23路出线管长重算, 双层箱SKU尺寸冻结}`'
+    reversal: >-
+      owner=业主+电工；触发=现场核实不通过。垛不可开洞或检修不可达时回退旧位或另选墙面，
+      双层规格不变。
+    carrier: config/electrical.yaml panel_strong_entry_left；config/mep-hvac-coordination.yaml shaft_entry
