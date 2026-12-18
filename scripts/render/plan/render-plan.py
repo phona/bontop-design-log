@@ -99,6 +99,7 @@ FURN_LABELS = {
     "bed_150": "1.5m床",
     "bedside_cabinet_small_250": "小床头柜",
     "bedside_cabinet_small_300": "小床头柜",
+    "bedside_cabinet_wall_300": "墙挂悬浮床头柜",
     "bedside_cabinet_wall_250": "墙挂床头柜",
     "bed_180": "1.8m床",
     "coffee_table": "茶几",

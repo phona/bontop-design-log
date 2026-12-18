@@ -142,6 +142,10 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   const wallBox = new THREE.Box3().setFromObject(wallFixture);
   assert.ok(Math.abs(wallBox.min.y - 0.36) < 1e-6 && Math.abs(wallBox.max.y - 0.66) < 1e-6, `wall bedside y[${wallBox.min.y},${wallBox.max.y}]`);
   assert.ok(Math.abs((hosts.get('bese.bedside_cabinet')?.z ?? NaN) - 7.62) < 1e-9);
+  const guestWall = buildFixture('bedside_cabinet_wall_300'); assert.ok(guestWall);
+  guestWall.updateMatrixWorld(true);
+  const guestWallBox = new THREE.Box3().setFromObject(guestWall);
+  assert.ok(Math.abs(guestWallBox.min.y - 0.15) < 1e-6 && Math.abs(guestWallBox.max.y - 0.88) < 1e-6, `guest wall bedside y[${guestWallBox.min.y},${guestWallBox.max.y}]`);
   for (const type of ['bedside_cabinet_small_250', 'bedside_cabinet_small_300']) {
     const f = buildFixture(type); assert.ok(f, type); f.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(f);

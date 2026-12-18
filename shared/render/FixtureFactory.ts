@@ -368,6 +368,20 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     { shape: 'box', size: [0.25, 0.03, 0.25], position: [0, 0.645, 0], color: '#6b4527', roughness: 0.45, part: 'wall-bedside-top', materialRole: 'countertop' },
   ] },
   { type: 'bedside_cabinet_small_300', parts: smallBedsideParts(0.30) },
+  // 客房墙挂悬浮版（M4审计深化）：300W×350D，柜体y[0.15,0.50]单抽+开放下格、无腿，
+  // 背板同宽上延y[0.50,0.88]（厚18贴墙），双联面板（局部x[-0.046,0.126]、y[0.707,0.793]）处开孔
+  // x[-0.06,0.14]×y[0.68,0.82]露面板。形制与儿童墙挂柜统一：18壳体/齐平台面/20暗拉槽/深胡桃。
+  { type: 'bedside_cabinet_wall_300', parts: [
+    { shape: 'box', size: [0.30, 0.35, 0.33], position: [0, 0.325, -0.01], color: '#7a5233', roughness: 0.55, part: 'wall300-carcass', materialRole: 'cabinet_body' },
+    { shape: 'box', size: [0.26, 0.11, 0.014], position: [0, 0.415, 0.162], color: '#86603c', roughness: 0.5, part: 'wall300-drawer-front', materialRole: 'drawer_front' },
+    { shape: 'box', size: [0.26, 0.02, 0.02], position: [0, 0.48, 0.16], color: '#4a3220', roughness: 0.7, part: 'wall300-drawer-shadow-gap', materialRole: 'door_seam' },
+    { shape: 'box', size: [0.26, 0.10, 0.014], position: [0, 0.265, 0.145], color: '#5d3f27', roughness: 0.65, part: 'wall300-open-shelf-back', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.30, 0.025, 0.35], position: [0, 0.4875, 0], color: '#6b4527', roughness: 0.45, part: 'wall300-top', materialRole: 'countertop' },
+    { shape: 'box', size: [0.30, 0.18, 0.018], position: [0, 0.59, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-low', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.30, 0.06, 0.018], position: [0, 0.85, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-high', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.09, 0.14, 0.018], position: [-0.105, 0.75, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-left', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.01, 0.14, 0.018], position: [0.145, 0.75, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-right', materialRole: 'back_panel' },
+  ] },
   {
     // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
     // 柜体 600W×400D×500H（三层抽屉）——柜身 0–0.480 + 顶板 0.480–0.500，柜顶露出、不再托台面。
