@@ -60,6 +60,16 @@ A-FURN 外框包络（与模型同源，不另算摆位）；对照表与表格�
 DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体特征剔除
 （紧跟 TEXT、一端落在文字左沿中点公式处）；剔除后真实自由端只剩
 内联坐标串联节点等个位数，补节点圆点给落点，图面每条线两端有交代。
+
+标注引线（2026-12-19 引线悬空修复）：LabelPlacer 旧估宽把数字/字母
+也按全角算再乘 1.18，文本框膨胀约 1.5 倍，左置标注的引线端点落在
+虚构框边、离真实文字悬空。现文本尺寸走 matplotlib 真实测量
+（get_window_extent，失败时东亚宽度加权兜底：全角 1em、半角
+0.55em、无膨胀系数），引线端点锚真实包围盒朝点位一侧的边中点并
+自检（端点距包围盒 >2mm 直接报错）；引线一律中性灰细点线与管线
+实线分开，图例明示「灰细线＝标注引线，非管线」；贴身标注（点位
+距文本包围盒 <300mm）不画引线。区域点位图仍零走线——引线只是
+标注指向，不是管线。
 """
 from __future__ import annotations
 
@@ -67,6 +77,7 @@ import argparse
 import math
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -81,6 +92,7 @@ from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Circle, Ellipse, Polygon as MplPolygon, Rectangle  # noqa: E402
+from matplotlib.text import Text as MplText  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]  # scripts/render/briefing/ → 仓根
 
@@ -115,6 +127,15 @@ POINT_STYLE = {
 # 与干线拉开约 2.5 倍不糊成一片（2026-12-16 业主：细线不够明显）
 ROUTE_LINEWIDTHS = {"trunk": 3.2, "home_run": 1.9, "branch": 1.25}
 ROUTE_ALPHAS = {"trunk": 1.0, "home_run": 0.95, "branch": 0.92}
+
+# 标注引线：中性灰细点线，与专业色管线实线一眼分开（图例同源引用
+# 这组常量，图面与图例线样不许各写一份）。贴身标注不画引线；
+# 引线端点距真实文本包围盒超限即报错，不许悬空交付。
+LEADER_COLOR = "#757575"
+LEADER_LINEWIDTH = 0.7
+LEADER_LINESTYLE = ":"
+LEADER_MIN_DISTANCE_MM = 300.0
+LEADER_ANCHOR_TOLERANCE_MM = 2.0
 
 TYPE_LABEL = {
     "socket": "插座", "floor_socket": "地插", "switch": "开关",
@@ -871,20 +892,127 @@ class BriefingData:
         return min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
 
 
+def estimate_text_size_mm(text, fontsize, mm_per_pt):
+    """东亚宽度加权估算文本尺寸（mm）：全角 1em、半角 0.55em。
+
+    只作真实测量不可用时的兜底；不乘任何膨胀系数——旧口径
+    len(text)*1.18 把数字/字母也按全角算，框宽膨胀约 1.5 倍，
+    左置标注引线端点因此悬空（2026-12-19 修复）。
+    """
+    em = sum(1.0 if unicodedata.east_asian_width(ch) in ("W", "F")
+             else 0.55 for ch in text)
+    return (max(em, 0.55) * fontsize * mm_per_pt,
+            fontsize * mm_per_pt * 1.04)
+
+
+def measure_text_size_mm(ax, text, fontsize, mm_per_pt, bold=False,
+                         renderer=None):
+    """真实测量文本尺寸（mm，数据坐标口径）。
+
+    用未挂 axes 的 Text + get_window_extent 量像素宽高，换算 pt
+    再乘 mm_per_pt；量不到（无 figure/渲染器异常）时退东亚宽度
+    加权估算，不退回旧的膨胀估宽。
+    """
+    try:
+        fig = ax.figure
+        if renderer is None:
+            renderer = fig.canvas.get_renderer()
+        probe = MplText(0, 0, text,
+                        fontproperties=FONT_B if bold else FONT,
+                        fontsize=fontsize, va="bottom", ha="left")
+        probe.set_figure(fig)
+        bbox = probe.get_window_extent(renderer=renderer)
+        pt_per_px = 72.0 / fig.dpi
+        return (bbox.width * pt_per_px * mm_per_pt,
+                bbox.height * pt_per_px * mm_per_pt)
+    except Exception:
+        return estimate_text_size_mm(text, fontsize, mm_per_pt)
+
+
+def _bbox_distance_to_point(px, py, bbox):
+    """点到包围盒 (x0, y0, x1, y1) 的距离（mm）；盒内/边上为 0。"""
+    x0, y0, x1, y1 = bbox
+    dx = max(x0 - px, 0.0, px - x1)
+    dy = max(y0 - py, 0.0, py - y1)
+    return math.hypot(dx, dy)
+
+
+def leader_anchor_for_bbox(px, py, bbox):
+    """引线端点：真实包围盒朝点位一侧的边中点，返回 (tx, ty, side)。
+
+    点位在盒左/右优先锚左/右边中点（斜置标注的常态），点位在盒
+    正上/正下方锚顶/底边中点；点位落盒内时锚最近边中点。
+    """
+    x0, y0, x1, y1 = bbox
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if px < x0:
+        return x0, cy, "left"
+    if px > x1:
+        return x1, cy, "right"
+    if py < y0:
+        return cx, y0, "bottom"
+    if py > y1:
+        return cx, y1, "top"
+    side, (tx, ty) = min(
+        (("left", (x0, cy)), ("right", (x1, cy)),
+         ("bottom", (cx, y0)), ("top", (cx, y1))),
+        key=lambda item: abs(px - item[1][0]) + abs(py - item[1][1]))
+    return tx, ty, side
+
+
+def check_leader_anchor(endpoint, bbox, text=""):
+    """引线自检：端点距文本包围盒 >2mm 即报错（悬空不许交付）。"""
+    dist = _bbox_distance_to_point(endpoint[0], endpoint[1], bbox)
+    if dist > LEADER_ANCHOR_TOLERANCE_MM:
+        raise ValueError(
+            f"标注引线端点悬空：{text!r} 端点 {endpoint} 距文本包围盒 "
+            f"{bbox} {dist:.1f}mm > {LEADER_ANCHOR_TOLERANCE_MM:g}mm")
+    return dist
+
+
 class LabelPlacer:
-    """贪心标注避让：按候选偏移依次试，取第一个不与已放标注重叠的位置。"""
+    """贪心标注避让：按候选偏移依次试，取第一个不与已放标注重叠的位置。
+
+    文本框尺寸真实测量（measure_text_size_mm），避让盒与引线锚点
+    都按真实包围盒；贴身标注（点位距包围盒 <300mm）不画引线，
+    远置标注画中性灰细点线，端点锚包围盒朝点位边中点并自检。
+    """
 
     def __init__(self, mm_per_pt: float, view=None):
         self.boxes: list[tuple[float, float, float, float]] = []
         self.mm_per_pt = mm_per_pt
         self.view = view
+        self._renderer = None
+        self._renderer_fig = None
 
     def reserve(self, x, y, w, h):
         self.boxes.append((x, y, w, h))
 
+    def _get_renderer(self, ax):
+        # 每图缓存一个 renderer：逐标注新建渲染器纯浪费，
+        # get_window_extent 只量字、不触发整图绘制。
+        if self._renderer_fig is not ax.figure:
+            self._renderer = ax.figure.canvas.get_renderer()
+            self._renderer_fig = ax.figure
+        return self._renderer
+
+    def _artist_bbox(self, ax, artist, fallback):
+        """已落图文本的真实包围盒（数据坐标 mm）；量不到退 fallback。"""
+        try:
+            bb = artist.get_window_extent(renderer=self._get_renderer(ax))
+            (x0, y0), (x1, y1) = ax.transData.inverted().transform(
+                [(bb.x0, bb.y0), (bb.x1, bb.y1)])
+            return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        except Exception:
+            return fallback
+
     def place(self, ax, x, y, text, color, fontsize, bold=False):
-        w = max(1, len(text)) * fontsize * self.mm_per_pt * 1.18
-        h = fontsize * self.mm_per_pt * 1.45
+        try:
+            renderer = self._get_renderer(ax)
+        except Exception:
+            renderer = None
+        w, h = measure_text_size_mm(ax, text, fontsize, self.mm_per_pt,
+                                    bold=bold, renderer=renderer)
         offsets = []
         for gap in (130, 420, 760):
             offsets += [(gap, gap), (gap, -h - gap), (-w - gap, gap),
@@ -907,14 +1035,27 @@ class LabelPlacer:
             if best is None or overlap < best[2]:
                 best = (bx, by, overlap)
         bx, by = best[0], best[1]
-        # 引线走曼哈顿折线（先横后竖），斜引线也是图面尖刺来源之一
-        tx, ty = bx + (w if bx < x else 0), by + h / 2
-        ax.plot([x, tx, tx], [y, y, ty],
-                color=color, lw=0.55, alpha=0.55)
-        ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
-                fontsize=fontsize, color=color, va="bottom", ha="left",
-                zorder=30)
-        self.boxes.append((bx, by, w, h))
+        artist = ax.text(bx, by, text,
+                         fontproperties=FONT_B if bold else FONT,
+                         fontsize=fontsize, color=color, va="bottom",
+                         ha="left", zorder=30)
+        bbox = self._artist_bbox(ax, artist, (bx, by, bx + w, by + h))
+        self.boxes.append((bbox[0], bbox[1],
+                           bbox[2] - bbox[0], bbox[3] - bbox[1]))
+        # 贴身标注不画引线：文字就在点位边上，引线只添线头噪音，
+        # 还容易被误读成走线（区域点位图零走线口径）。
+        if _bbox_distance_to_point(x, y, bbox) >= LEADER_MIN_DISTANCE_MM:
+            tx, ty, side = leader_anchor_for_bbox(x, y, bbox)
+            check_leader_anchor((tx, ty), bbox, text)
+            # 引线走曼哈顿折线、末段垂直入锚边，斜引线是图面尖刺
+            # 来源之一；中性灰细点线与管线实线分开。
+            if side in ("left", "right"):
+                xs, ys = [x, x, tx], [y, ty, ty]
+            else:
+                xs, ys = [x, tx, tx], [y, y, ty]
+            ax.plot(xs, ys, color=LEADER_COLOR, lw=LEADER_LINEWIDTH,
+                    linestyle=LEADER_LINESTYLE, alpha=0.9, zorder=9)
+        return bbox
 
 
 def _in_bounds(x, y, bounds, pad=0):
@@ -1042,7 +1183,8 @@ class Sheet:
         """页脚图例框 + 图注 + 比例尺。图例在图面外，不遮图。
 
         legend_items 每项 (kind, color, label, lw)：
-        kind=line 线样 / circle 点位圈 / dashed_circle 待核虚线圈 /
+        kind=line 线样 / dashed_line 虚线样 / dotted_line 点线样 /
+        circle 点位圈 / dashed_circle 待核虚线圈 /
         cross_circle 退役灰圈打叉 / dot 实心节点 / text 纯文字说明。
         旧三元组 (color, name, dashed) 兼容转 line。
         """
@@ -1068,10 +1210,12 @@ class Sheet:
             if x + sym_w + text_w > 0.982 and x > 0.062:
                 x, y = 0.062, y - 0.027
             cy = y + 0.0045
-            if kind in ("line", "dashed_line"):
+            if kind in ("line", "dashed_line", "dotted_line"):
                 self.fig.lines.append(Line2D(
                     [x, x + 0.028], [cy, cy], color=color, lw=lw,
-                    linestyle=(0, (4, 2)) if kind == "dashed_line" else "-",
+                    linestyle=((0, (4, 2)) if kind == "dashed_line"
+                               else LEADER_LINESTYLE
+                               if kind == "dotted_line" else "-"),
                     transform=self.fig.transFigure, clip_on=False,
                     solid_capstyle="round"))
             elif kind in ("circle", "dashed_circle", "cross_circle", "dot"):
@@ -2163,6 +2307,12 @@ def _legend_label_entry():
     return ("text", "#333333", "标注＝编号.中文名＋高Xm＋×N位，编号对应右侧对照栏行号", 0)
 
 
+def _legend_leader_entry():
+    """标注引线图例：线样/颜色/线宽与图面引线同源（LEADER_*）。"""
+    return ("dotted_line", LEADER_COLOR, "灰细线＝标注引线，非管线",
+            LEADER_LINEWIDTH)
+
+
 def build_sheets(data: BriefingData, mode: str, version_label: str,
                  style: str = "points", construction: bool = True):
     sheets = []  # (文件名, Sheet)
@@ -2209,6 +2359,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             _legend_leader_entry(),
                              ("line", "#9E9E9E",
                               "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
@@ -2227,7 +2378,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                           + _legend_route_entries()
                           + [("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
-                             _legend_label_entry()])
+                             _legend_label_entry(),
+                             _legend_leader_entry()])
                 note = (f"本区标注点位 {n} 个。低位线走地面、高位与空调"
                         "供电走顶，以现场交底放线为准；跨区干线在本图"
                         "裁切窗内连续显示。")
@@ -2272,6 +2424,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             _legend_leader_entry(),
                              ("line", "#9E9E9E",
                               "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
@@ -2287,7 +2440,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 legend = (_legend_line_entries(discs)
                           + _legend_point_entries(("P-POINTS", "M-HVAC"))
                           + _legend_route_entries()
-                          + [_legend_label_entry()])
+                          + [_legend_label_entry(),
+                             _legend_leader_entry()])
                 note = (f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，"
                         "待 SKU 与量房定位）；排水坡度与立管位置现场复核。")
                 scale_note = "干线带中文名、支线不逐条标名"
@@ -2313,6 +2467,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 + _legend_route_entries()
                 + [("dot", "#424242", "实心圆点＝串联/需求节点", 0),
                    _legend_label_entry(),
+                   _legend_leader_entry(),
                    ("line", "#212121", "墙体", 1.7)],
                 f"关键点标注 {n} 个；支线细实线不逐条标名，完整点位见"
                 "分区域点位图与 DXF。实心圆点=串联/需求节点（无点位"
@@ -2364,7 +2519,8 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                       ("cross_circle", "#9E9E9E",
                        "灰圈打叉＝退役/不施工点位", 1.7),
                       ("line", "#BDBDBD", "墙体/房间（淡显）", 1.4),
-                      _legend_label_entry()],
+                      _legend_label_entry(),
+                      _legend_leader_entry()],
                      f"待核设备点共 {len(names)} 个：空调厂家图、立管实测、"
                      "检修口定位确认后才能转施工依据。"
                      f"退役/不施工点位 {retired_drawn} 个（灰圈打叉）："
