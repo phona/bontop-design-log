@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:fdab19350aa3e0baef463896a00506152550d571429857b18438dc6c1a1ba2c8 -->
+     inputs-fingerprint: sha256:f2a6f39fae16d7230688d822ab1849386a2fe251c20dd46ff51ec86641c0cc53 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -22,7 +22,7 @@
 | 一期执行上限 | 210099 元 | schedule/phase-1/control.yaml:17,56 | 已分配额同值、未分配 0；历史基线 208000/190000 已作废 ※ |
 | 一期预算池 | 6 池：基础硬装 126000 / 中央空调 36000 / 一期家具 19000 / 必需家电 16099 / 设计与开工准备 8000 / 一期窗帘 5000 | schedule/phase-1/control.yaml:34-52 | 六池合计 = 执行上限；家电 16099 含 GC5 追加 4000 与 JX ¥99 追加（2026-11-04 DEC-2026-11-04-R2） |
 | 暖通执行池 | 36000 元 | schedule/phase-1/control.yaml:40 | 与合同成交价同额；原 33000 询价口径作废 |
-| 全硬装询价轮次目标 | all_in 204326 元（核心 186326 + 柜体 18000） | schedule/phase-1/control.yaml:203-207 | 业主提供的预算池/封顶/候选价，**不是合同承诺** |
+| 全硬装询价轮次目标 | all_in 204785 元（核心 186785 + 柜体 18000） | schedule/phase-1/control.yaml:203-207 | 业主提供的预算池/封顶/候选价，**不是合同承诺** |
 | 墙砖面积（墙 finish.tile_bands 实算） | 22.6242 ㎡ | config/layout/model-geometry.yaml（墙 finish.tile_bands 声明 + 几何）+ config/model/envelope/openings.yaml（bay_sill finish.tile）+ config/tile-comparison.yaml（干湿分区）+ config/model/envelope/ceiling.yaml（净高上限）→ server/budget-calculator.ts loadMasonryTakeoff → shared/masonry-takeoff.ts 实算；tests/server/masonry-takeoff.test.ts | 窗台/防水台 bay_sill finish.tile 另计 22.147 ㎡、包管盒面 pipe_box 另计 4.306 ㎡；合计 49.0774 ㎡由契约 c.masonry_tile_area_parity 三方对账 ※ |
 
 ## 暖通
@@ -44,7 +44,7 @@
 | 回路总数 | 23 路 | config/electrical-topology.yaml:5 | circuits.length=23；2026-12-05 走地整改新增 dedicated_waterbar_s1 后为 23 路；fact.circuit_count 对账 ※ |
 | 空调内机回路 | 2 路：hvac_power_living + hvac_power_bedrooms | config/electrical-topology.yaml:71,82 | 6 台内机暂并口径；厂家正式配电图确认前不冻结供电分组 |
 | 空调外机回路 | 1 路 hvac_power_outdoor_a2 | config/electrical-topology.yaml:hvac_power_outdoor_a2 | GB 55038 7.4.4 单独成路；220V 单相 / C40A+漏保 / 3×10mm²；通讯 2 芯屏蔽×2.75mm² |
-| 电气点位数 | 123 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
+| 电气点位数 | 125 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
 | 强电箱 | 底边离地 1.65m；箱体 419×319×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
 
 ## 几何与标高
@@ -57,7 +57,7 @@
 | 厨卫铝扣板饰面 | 哑光 #f2f2ef（kitchen/master_bath/guest_bath 统一） | config/model/envelope/ceiling.yaml（ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 的 buckle_panel） | 2026-12-05 业主裁定三区统一哑光白；color 是渲染取证值、不是色号——真实色号、表面工艺与厚度待门店样板（决策门 D15 仍 open） |
 | 客餐厅面积 | 47.29 ㎡ | config/house.yaml:178；config/hvac.yaml:36 | polygon 实测；bbox 45.88 ㎡含 2.71㎡ 凹口 ※（2026-10-25 DEC-2026-10-25-R01 本体标定重算后客餐厅 44.58→43.1734㎡，凹口 1.30→2.71㎡） |
 | 套内面积 | 94.76 ㎡ | config/house.yaml:6 | 合同净口径；与毛口径/赠送/建面三口径未闭合见 pending-site-data.md #40 ※ |
-| MEP 路线总数 | 175 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
+| MEP 路线总数 | 177 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
 
 ## 材料选型
 

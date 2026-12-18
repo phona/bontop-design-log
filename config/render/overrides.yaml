@@ -156,6 +156,16 @@
   basis: "主卫镜柜面光电源点在东墙镜柜背 h1.85，面光为镜柜一体两侧宽漫射"
   reason: "2026-12-17 业主裁定主卫同口径，环境灯开关并控。"
   applies_to: [web, blender]
+- id: light_mbath_spare_dome
+  anchorY_offset: 0
+  basis: "主卫干区备用漫射灯点(2.00,1.60)h2.50通用预留先封盖，渲染按封盖点表达不亮"
+  reason: "2026-12-18晚通用预留，选P1不用此点。"
+  applies_to: [web, blender]
+- id: light_gbath_spare_dome
+  anchorY_offset: 0
+  basis: "客卫干区备用漫射灯点(6.60,3.55)h2.50通用预留先封盖，渲染按封盖点表达不亮"
+  reason: "2026-12-18晚通用预留，选P1不用此点。"
+  applies_to: [web, blender]
 - id: night_guest_bed_side
   anchorY_offset: 0
   basis: "床沿下位灯贴安装完成面（0.30m）表现低位引导光，不做灯体下沉"
