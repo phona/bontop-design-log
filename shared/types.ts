@@ -2729,6 +2729,10 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   wardrobe_240: { width: 2.4, depth: 0.6 },
   master_wardrobe_tall_240: { width: 2.4, depth: 0.6 }, // 主卧修正版高柜：2.4×0.6×2.7m，东西向、柜门朝北，东端贴 w_mb_east
   wardrobe_180: { width: 1.8, depth: 0.6 },
+  // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
+  // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
+  // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
+  wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
   shelf: { width: 0.8, depth: 0.4 }, // DEC-023 置物架（开架，h2.0）
   bath_side_cabinet: { width: 0.45, depth: 0.5 }, // 2026-08-21 主卫干区封闭侧柜 h2.0

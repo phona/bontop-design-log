@@ -126,6 +126,7 @@ FURN_LABELS = {
     "vanity": "洗手台",
     "wall_cabinet_tall": "高柜",
     "wardrobe_180": "衣柜",
+    "wardrobe_open_niche_360": "镂空段",
     "washer": "洗衣机",
     "water_heater": "热水器",
     "waterbar_low_cabinet_800_preview": "水吧柜",
