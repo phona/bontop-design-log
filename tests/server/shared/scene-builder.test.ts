@@ -141,13 +141,14 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   wallFixture.updateMatrixWorld(true);
   const wallBox = new THREE.Box3().setFromObject(wallFixture);
   assert.ok(Math.abs(wallBox.min.y - 0.36) < 1e-6 && Math.abs(wallBox.max.y - 0.66) < 1e-6, `wall bedside y[${wallBox.min.y},${wallBox.max.y}]`);
-  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet')?.z ?? NaN) - 7.62) < 1e-9);
+  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet')?.z ?? NaN) - 7.645) < 1e-9);
   // 2026-12-18晚客房北侧加同型墙挂柜双侧对称：中心z5.42（距床北缘5.62留50mm），衣柜最东扇限开约54°东仓低频。
-  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet_north')?.z ?? NaN) - 5.42) < 1e-9);
-  const guestWall = buildFixture('bedside_cabinet_wall_300'); assert.ok(guestWall);
-  guestWall.updateMatrixWorld(true);
-  const guestWallBox = new THREE.Box3().setFromObject(guestWall);
-  assert.ok(Math.abs(guestWallBox.min.y - 0.15) < 1e-6 && Math.abs(guestWallBox.max.y - 0.88) < 1e-6, `guest wall bedside y[${guestWallBox.min.y},${guestWallBox.max.y}]`);
+  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet_north')?.z ?? NaN) - 5.395) < 1e-9);
+  // 2026-12-18 23:02客房改落地款当期做（老人用）：350×400×500、实心内退踢脚、明拉手，背板上延取消。
+  const guestFloor = buildFixture('bedside_cabinet_floor_350'); assert.ok(guestFloor);
+  guestFloor.updateMatrixWorld(true);
+  const guestFloorBox = new THREE.Box3().setFromObject(guestFloor);
+  assert.ok(Math.abs(guestFloorBox.min.y - 0) < 1e-6 && Math.abs(guestFloorBox.max.y - 0.50) < 1e-6, `guest floor bedside y[${guestFloorBox.min.y},${guestFloorBox.max.y}]`);
   for (const type of ['bedside_cabinet_small_250', 'bedside_cabinet_small_300']) {
     const f = buildFixture(type); assert.ok(f, type); f.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(f);

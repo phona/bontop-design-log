@@ -382,6 +382,17 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     { shape: 'box', size: [0.09, 0.14, 0.018], position: [-0.105, 0.75, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-left', materialRole: 'back_panel' },
     { shape: 'box', size: [0.01, 0.14, 0.018], position: [0.145, 0.75, -0.166], color: '#7a5233', roughness: 0.55, part: 'wall300-back-panel-right', materialRole: 'back_panel' },
   ] },
+  // 客房落地版（2026-12-18 23:02业主裁定当期做、老人用，取代墙挂悬浮+背板上延）：
+  // 350W×400D×500H，实心内退踢脚（高80、四边内退20）不用细腿、扶靠稳；单抽+开放下格；
+  // 明拉手（老人握持易拉，暗拉槽须指尖勾、关节不便，故弃暗拉槽）；台面/抽面圆角R≥10登记于house note（配方盒体近似）。
+  { type: 'bedside_cabinet_floor_350', parts: [
+    { shape: 'box', size: [0.31, 0.08, 0.36], position: [0, 0.04, -0.01], color: '#4a3220', roughness: 0.65, part: 'floor350-plinth', materialRole: 'plinth' },
+    { shape: 'box', size: [0.35, 0.395, 0.38], position: [0, 0.2775, -0.01], color: '#7a5233', roughness: 0.55, part: 'floor350-carcass', materialRole: 'cabinet_body' },
+    { shape: 'box', size: [0.31, 0.13, 0.014], position: [0, 0.40, 0.18], color: '#86603c', roughness: 0.5, part: 'floor350-drawer-front', materialRole: 'drawer_front' },
+    { shape: 'box', size: [0.16, 0.024, 0.014], position: [0, 0.40, 0.193], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'floor350-pull', materialRole: 'hardware' },
+    { shape: 'box', size: [0.31, 0.12, 0.014], position: [0, 0.20, 0.17], color: '#5d3f27', roughness: 0.65, part: 'floor350-open-shelf-back', materialRole: 'back_panel' },
+    { shape: 'box', size: [0.35, 0.025, 0.40], position: [0, 0.4875, 0], color: '#6b4527', roughness: 0.45, part: 'floor350-top', materialRole: 'countertop' },
+  ] },
   {
     // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
     // 柜体 600W×400D×500H（三层抽屉）——柜身 0–0.480 + 顶板 0.480–0.500，柜顶露出、不再托台面。
