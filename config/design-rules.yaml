@@ -87,6 +87,8 @@ budget:
     master_freestanding_wardrobe_062: wardrobe
     master_partition_wardrobe_1600: wardrobe
     master_bedside_cabinet_350_north: dresser
+    bedside_cabinet_small_250: dresser
+    bedside_cabinet_small_300: dresser
     # 2026-12-12：master_bedside_cabinet_350_south 退场（由三斗柜替代），类型保留供历史数据解析。
     master_dressing_cabinet_600: dresser   # 2026-12-12 梳妆台组自带三斗柜当南床头柜，按 dresser topic 计价
     master_dressing_connection_storage: dresser

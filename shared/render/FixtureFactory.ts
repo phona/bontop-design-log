@@ -142,6 +142,21 @@ export interface ResolvedFurnishingScreenTop {
   footprint: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
+
+// 2026-12-18 小床头柜（儿童房250/客房300同族）：单抽（药/充电线）+开放下格、细腿、深胡桃、无把手（抽面顶留影缝）。
+// 柜身y[0.19,0.48]、台面顶0.50；正面局部+z。宽度不同单列两型，不拉伸抽面。
+function smallBedsideParts(w: number): FixturePart[] {
+  const legX = w / 2 - 0.035;
+  return [
+    { shape: 'box', size: [w, 0.29, 0.33], position: [0, 0.335, -0.01], color: '#7a5233', roughness: 0.55, part: 'small-bedside-carcass', materialRole: 'cabinet_body' },
+    { shape: 'box', size: [w - 0.04, 0.11, 0.014], position: [0, 0.415, 0.162], color: '#86603c', roughness: 0.5, part: 'small-bedside-drawer-front', materialRole: 'drawer_front' },
+    { shape: 'box', size: [w - 0.04, 0.012, 0.02], position: [0, 0.476, 0.16], color: '#4a3220', roughness: 0.7, part: 'small-bedside-drawer-shadow-gap', materialRole: 'door_seam' },
+    { shape: 'box', size: [w - 0.04, 0.10, 0.014], position: [0, 0.265, 0.145], color: '#5d3f27', roughness: 0.65, part: 'small-bedside-open-shelf-back', materialRole: 'back_panel' },
+    { shape: 'box', size: [w, 0.025, 0.35], position: [0, 0.4925, 0], color: '#6b4527', roughness: 0.45, part: 'small-bedside-top', materialRole: 'countertop' },
+    ...([-legX, legX].flatMap((x) => [-0.13, 0.13].map((z, index) => ({ shape: 'box' as const, size: [0.028, 0.19, 0.028] as [number, number, number], position: [x, 0.095, z] as [number, number, number], color: '#4a3220', roughness: 0.6, part: `small-bedside-leg-${index + 1}-${x < 0 ? 'l' : 'r'}`, materialRole: 'cabinet_foot' })))),
+  ];
+}
+
 const FIXTURE_RECIPES: FixtureRecipe[] = [
   // ── Furniture ──
   {
@@ -322,6 +337,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       ...([-0.14, 0.14].flatMap((x) => [-0.13, 0.13].map((z, index) => ({ shape: 'box' as const, size: [0.035, 0.19, 0.035] as [number, number, number], position: [x, 0.095, z] as [number, number, number], color: '#765334', roughness: 0.6, part: `bedside-350-leg-${index + 1}-${x < 0 ? 'l' : 'r'}`, materialRole: 'cabinet_foot' })))),
     ],
   },
+
+  { type: 'bedside_cabinet_small_250', parts: smallBedsideParts(0.25) },
+  { type: 'bedside_cabinet_small_300', parts: smallBedsideParts(0.30) },
   {
     // 2026-12-13 业主定稿（方向/概念；坐标由本任务书给定）：主卧南床头柜按床头柜规格定制，
     // 柜体 600W×400D×500H（三层抽屉）——柜身 0–0.480 + 顶板 0.480–0.500，柜顶露出、不再托台面。

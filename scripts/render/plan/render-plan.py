@@ -97,6 +97,8 @@ SKIP_DRAW_FRAMES = {"exhaust_fan", "towel_set"}
 # 家具类型 → 图面中文名；未列出的回落原 type 字符串。
 FURN_LABELS = {
     "bed_150": "1.5m床",
+    "bedside_cabinet_small_250": "小床头柜",
+    "bedside_cabinet_small_300": "小床头柜",
     "bed_180": "1.8m床",
     "coffee_table": "茶几",
     "desk": "书桌",

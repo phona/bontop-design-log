@@ -2769,6 +2769,10 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
   // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
   master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
+  // 2026-12-18 业主裁定儿童房/客房各加小床头柜（放水放药伸手可及）：单抽+开放下格、细腿、深胡桃、无把手。
+  // 儿童房床头北侧槽位仅0.27m（书桌南缘z1.31→床北缘z1.58），故收窄250宽；客房床南侧300宽。
+  bedside_cabinet_small_250: { width: 0.25, depth: 0.35 },
+  bedside_cabinet_small_300: { width: 0.30, depth: 0.35 },
   // 2026-12-13 业主定稿：梳妆台组自带 0.6m 三斗柜当主卧南床头柜（坐东朝西：背靠东墙 w_mb_east、抽屉朝西），
   // 600W×400D×500H、三层抽屉；rotation 270 后长边沿世界 z、抽屉面（局部 +z）朝西（世界 -x）。
   // 柜顶露出、不托台面——上一版靠墙背板（0.5–0.705）删除，台面改由 Ø70 圆柱承托。

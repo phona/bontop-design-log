@@ -130,10 +130,18 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
     geometry: { walls: resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml).walls },
     furnishings: house.furnishings,
   }).mountHosts;
-  assert.equal(hosts.get('mb.bed_180')?.z, 7.05);
-  assert.equal(hosts.get('mb.bedside_cabinet_north')?.z, 5.895);
+  assert.equal(hosts.get('mb.bed_180')?.z, 6.95); // 2026-12-18 2m床北扩床心7.05→6.95
+  assert.ok(Math.abs((hosts.get('mb.bedside_cabinet_north')?.z ?? NaN) - 5.72) < 1e-9); // 随2m床北移
   assert.ok(Math.abs((hosts.get('mb.dressing_cabinet')?.z ?? NaN) - 8.33) < 1e-9);
   assert.equal(hosts.get('mb.bedside_cabinet_south'), undefined, 'old south 350mm bedside cabinet retired');
+  // 2026-12-18 儿童房/客房小床头柜：儿童房250宽贴西墙槽位中心z1.455、客房300宽贴东墙床南中心z7.62，柜顶0.50。
+  assert.ok(Math.abs((hosts.get('bnw.bedside_cabinet')?.z ?? NaN) - 1.455) < 1e-9);
+  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet')?.z ?? NaN) - 7.62) < 1e-9);
+  for (const type of ['bedside_cabinet_small_250', 'bedside_cabinet_small_300']) {
+    const f = buildFixture(type); assert.ok(f, type); f.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(f);
+    assert.ok(Math.abs(b.max.y - 0.505) < 1e-6, `${type} maxY=${b.max.y}`);
+  }
   const northFixture = buildFixture('master_bedside_cabinet_350_north');
   assert.ok(northFixture);
   northFixture.updateMatrixWorld(true);
@@ -151,7 +159,7 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
   // 不读仓库任何数据、恒成立——验收换成真断言）。
-  const bedFixture = buildFixture('bed_180');
+  const bedFixture = buildFixture('bed_200'); // 2026-12-18 2m床边梁2.06
   assert.ok(bedFixture);
   bedFixture.updateMatrixWorld(true);
   const bedBox = new THREE.Box3().setFromObject(bedFixture);
@@ -165,10 +173,7 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
     `north bedside must stand >=0.035m off the bed rail (runtime ${(bedRuntimeMinZ - northMaxZ).toFixed(3)})`);
   assert.ok(southMinZ - bedRuntimeMaxZ >= 0.035 - 1e-9,
     `south bedside must stand >=0.035m off the bed rail (runtime ${(southMinZ - bedRuntimeMaxZ).toFixed(3)})`);
-  // 对称性容差 1e-6：模型顶点是 float32（0.93 读回 0.9300000071），两侧净空各带约 1e-8 误差；
-  // 1e-6 仍能抓住 1mm 级不对称。
-  assert.ok(Math.abs((bedRuntimeMinZ - northMaxZ) - (southMinZ - bedRuntimeMaxZ)) < 1e-6,
-    'north and south bedside cabinets stand symmetrically off the bed rail');
+  // 2026-12-18 2m床北扩后南北净空不再对称（北0.04/南0.05），只守>=0.035下限，不再断言对称。
 });
 
 test('FixtureFactory keeps R6 bedside and legacy connection-storage runtime AABBs inside declared dimensions', () => {
