@@ -410,32 +410,6 @@
       "wallFaceDistance": 0.125
     },
     {
-      "id": "light_mbath_bay_north",
-      "room": "master_bath",
-      "type": "downlight",
-      "position": {
-        "x": 2.32,
-        "y": 2.07,
-        "z": 0.28
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "recessed": false
-    },
-    {
-      "id": "light_mbath_bay_corner",
-      "room": "master_bath",
-      "type": "downlight",
-      "position": {
-        "x": 0.65,
-        "y": 2.07,
-        "z": 2.05
-      },
-      "temperatureK": 3000,
-      "enabled": true,
-      "recessed": false
-    },
-    {
       "id": "night_guest_bed_side",
       "room": "bedroom_se",
       "type": "night_light",

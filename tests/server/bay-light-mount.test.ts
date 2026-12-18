@@ -42,7 +42,8 @@ describe('上飘窗底面灯具宿主', () => {
   });
   it('2 盏 bay 灯均声明驱动器位置、检修路径和净距，可从底面更换', () => {
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
-    const ids = ['light_mbath_bay_north', 'light_mbath_bay_corner'];
+    const ids: string[] = []; // 2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯，浴霸灯主光+镜柜面光
+    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_corner']) assert.equal(electrical.find((item) => item.id === id), undefined, `${id} 应彻底删除`);
     for (const id of ids) {
       const point = electrical.find((item) => item.id === id);
       assert.ok(point?.driver_service, `${id} 缺 driver_service`);
@@ -160,12 +161,6 @@ describe('上飘窗底面灯具宿主', () => {
     assert.ok(toiletHost, '马桶宿主必须存在');
     const toilet = pointMountHostBounds(toiletHost);
     assert.ok(toilet, '马桶 AABB 必须可解');
-    for (const id of ['light_mbath_bay_north', 'light_mbath_bay_corner']) {
-      const point = electrical.find((item) => item.id === id);
-      assert.ok(point);
-      assert.equal(point.beam_angle_deg, 36, `${id} 光束角必须硬限制 36°`);
-    }
-    const north = electrical.find((item) => item.id === 'light_mbath_bay_north')!;
-    assert.ok(north.x! >= toilet.minX && north.x! <= toilet.maxX && north.z! >= toilet.minZ && north.z! <= toilet.maxZ, '北灯应位于马桶平面包围盒上方');
+    assert.ok(toiletHost && toilet, '马桶宿主/AABB 仍可解（筒灯已删，断言退役）');
   });
 });

@@ -440,24 +440,23 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 盖板封水 + 后沿 15mm 挡水翻边，缝内不灌死胶（检修/防潮通风）。
     type: 'mb_washbasin_cabinet',
     parts: [
-      // 两段柜体各 0.75m 宽、在 x=0 处拼缝；盆偏北 0.35m（实际柜体深化时台下走 U 形抽屉避让排水）。
-      // 柜体顶面 y=0.77 与台面底面齐平，不留空缝。
-      { shape: 'box', size: [0.75, 0.77, 0.44], position: [-0.375, 0.385, 0], color: '#d7d9db', roughness: 0.45, part: 'basin-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.72, 0.68, 0.02], position: [-0.375, 0.41, 0.23], color: '#eef0f1', roughness: 0.35, part: 'basin-door', materialRole: 'door_front' },
-      { shape: 'box', size: [0.75, 0.77, 0.44], position: [0.375, 0.385, 0], color: '#d7d9db', roughness: 0.45, part: 'east-storage-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.72, 0.22, 0.02], position: [0.375, 0.62, 0.23], color: '#eef0f1', roughness: 0.35, part: 'east-drawer-upper', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.72, 0.44, 0.02], position: [0.375, 0.29, 0.23], color: '#eef0f1', roughness: 0.35, part: 'east-drawer-lower', materialRole: 'drawer_front' },
-      { shape: 'box', size: [1.50, 0.04, 0.52], position: [0, 0.79, 0], color: '#e8e6e0', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
-      // 影缝盖板：recessed 封住台面后沿与墙之间 30mm 缝口（顶面低于台面 5mm 读作暗缝），可拆检修。
-      { shape: 'box', size: [1.50, 0.01, VANITY_WALL_GAP_M], position: [0, 0.80, -0.26 - VANITY_WALL_GAP_M / 2], color: '#3a3a3a', roughness: 0.6, part: 'countertop-rear-gap-flashing', materialRole: 'hardware' },
-      // 台面后沿挡水翻边：高出台面 15mm，溅水不进影缝。
-      { shape: 'box', size: [1.50, 0.015, 0.01], position: [0, 0.8175, -0.255], color: '#e8e6e0', roughness: 0.3, part: 'countertop-rear-upstand', materialRole: 'countertop' },
-      { shape: 'box', size: [0.46, 0.12, 0.36], position: [-0.35, 0.87, 0.02], color: '#ffffff', roughness: 0.3, part: 'basin', materialRole: 'ceramic' },
-      // 壁挂龙头：墙面饰盖（局部 z=-0.29 贴墙完成面）+ 出水臂 + 下出水嘴，落点 z=-0.04。
-      { shape: 'box', size: [0.06, 0.06, 0.02], position: [-0.35, 1.05, -0.28], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'faucet', materialRole: 'hardware' },
-      { shape: 'box', size: [0.035, 0.03, 0.25], position: [-0.35, 1.05, -0.165], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'faucet-spout-arm', materialRole: 'hardware' },
-      { shape: 'box', size: [0.035, 0.05, 0.035], position: [-0.35, 1.025, -0.04], color: '#c8ccd0', metalness: 0.6, roughness: 0.35, part: 'faucet-nozzle', materialRole: 'hardware' },
-      // 2026-12-02：内置平面镜 wash-mirror（0.72×0.72，y[1.07,1.79]）随镜柜落地删除——洗手台上方改贴独立镜柜 mbath.mirror_cabinet（mirror_cabinet_gbath，y[1.10,2.00]），两者同墙同位重叠 0.152m，平面镜不再单独立项；镜面功能由镜柜门板承担。
+      // 2026-12-18 定版概念：深胡桃悬空柜底离地0.30、柜体y[0.30,0.85]，北段双抽+南段深柜；
+      // 台面y[0.85,0.87]暖白，单盆偏北局部x=-0.25（盆心距包管墙0.50），一体盆内凹示意；
+      // 哑黑台面龙头在盆后。局部-z靠墙、+z朝西入房，rotation270后局部-x=世界北。
+      { shape: 'box', size: [1.00, 0.55, 0.50], position: [-0.25, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'north-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.96, 0.24, 0.02], position: [-0.25, 0.71, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-upper', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.96, 0.26, 0.02], position: [-0.25, 0.45, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-lower', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.50, 0.55, 0.50], position: [0.50, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'south-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.46, 0.51, 0.02], position: [0.50, 0.575, 0.24], color: '#6b4a32', roughness: 0.45, part: 'south-door', materialRole: 'door_front' },
+      { shape: 'box', size: [1.50, 0.02, 0.56], position: [0, 0.86, 0], color: '#f2ede2', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.60, 0.015, 0.40], position: [-0.25, 0.872, 0.03], color: '#d9d4c8', roughness: 0.35, part: 'basin-recess', materialRole: 'ceramic' },
+      { shape: 'box', size: [0.50, 0.02, 0.30], position: [-0.25, 0.862, 0.03], color: '#ffffff', roughness: 0.3, part: 'basin', materialRole: 'ceramic' },
+      { shape: 'cylinder', size: [0.022, 0.24, 0.022], position: [-0.25, 0.99, -0.20], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet', materialRole: 'hardware' },
+      { shape: 'box', size: [0.035, 0.03, 0.20], position: [-0.25, 1.10, -0.11], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet-spout-arm', materialRole: 'hardware' },
+      { shape: 'box', size: [0.035, 0.06, 0.035], position: [-0.25, 1.07, -0.02], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet-nozzle', materialRole: 'hardware' },
+      { shape: 'box', size: [0.34, 0.02, 0.22], position: [0.48, 0.88, 0.02], color: '#8a6a4a', roughness: 0.6, part: 'counter-tray', materialRole: 'shelf' },
+      { shape: 'cylinder', size: [0.035, 0.16, 0.035], position: [0.42, 0.97, 0.0], color: '#e8e1d6', roughness: 0.5, part: 'tray-bottle-1', materialRole: 'ceramic' },
+      { shape: 'cylinder', size: [0.03, 0.12, 0.03], position: [0.54, 0.95, 0.05], color: '#c9b8a3', roughness: 0.5, part: 'tray-bottle-2', materialRole: 'ceramic' },
     ],
   },
 
@@ -916,6 +915,21 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.62, 0.84, 0.012], position: [0, 1.55, 0.076], color: '#bcd2d8', roughness: 0.08, metalness: 0.45, part: 'mirror-door', materialRole: 'mirror' },
     ],
   },
+  {
+    // 2026-12-18 主卫半镜柜+平镜：总宽1.50深0.14，底1.15顶2.05。
+    // 北段1.00镜柜（局部x[-0.75,0.25]）两侧竖向面光；南段0.50平镜贴墙+深胡桃开放搁板。
+    type: 'mbath_mirror_wall',
+    parts: [
+      { shape: 'box', size: [1.00, 0.90, 0.14], position: [-0.25, 1.60, 0], color: '#4a3428', roughness: 0.45, part: 'mirror-cabinet-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.94, 0.84, 0.012], position: [-0.25, 1.60, 0.072], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'mirror-cabinet-door', materialRole: 'mirror' },
+      { shape: 'box', size: [0.03, 0.72, 0.02], position: [-0.68, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-north', materialRole: 'lighting_fixture' },
+      { shape: 'box', size: [0.03, 0.72, 0.02], position: [0.18, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-south', materialRole: 'lighting_fixture' },
+      { shape: 'box', size: [0.50, 0.90, 0.03], position: [0.50, 1.60, -0.055], color: '#4a3428', roughness: 0.45, part: 'flat-mirror-frame', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.44, 0.84, 0.012], position: [0.50, 1.60, -0.035], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'flat-mirror', materialRole: 'mirror' },
+      { shape: 'box', size: [0.50, 0.03, 0.16], position: [0.50, 1.165, 0.0], color: '#5d3f2a', roughness: 0.5, part: 'open-shelf', materialRole: 'shelf' },
+    ],
+  },
+
   {
     // DEC-2026-10-17-R20 客卫电热毛巾架（SKU 未选型，图示代理尺寸）：梯式 0.55(沿墙)×0.10(凸出)×0.75H，挂墙 y[1.05,1.80]。
     // 朝向验证：w_gbath_west_open_vanity 为南北向墙（v_nw_s(5.60,3.55)→v_gbath_west_s(5.60,4.30)），

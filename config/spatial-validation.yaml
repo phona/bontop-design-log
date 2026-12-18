@@ -86,6 +86,7 @@ furniture_profiles:
   mb_washbasin_cabinet: { profile: built_in_casework }
   master_north_wall_wardrobe_950: { profile: built_in_casework }
   mirror_cabinet_gbath: { profile: built_in_casework }
+  mbath_mirror_wall: { profile: built_in_casework }
   study_seasonal_wardrobe_wall: { profile: built_in_casework }
   vanity: { profile: built_in_casework }
   wall_cabinet_tall: { profile: built_in_casework }
