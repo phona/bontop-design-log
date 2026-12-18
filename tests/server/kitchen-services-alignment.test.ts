@@ -194,7 +194,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 test('厨房全部墙插按批准坐标落位，回路成员与路由端点同源', () => {
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
-    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
+    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 0.40, 1], // 2026-12-19 西南矮柜插座只留 1 位（排插扩展备用）、离地高 h0.40（30–45cm 为离地高度口径）
     ['sock_kitchen_oven', 'socket', 10.9255, -1.03, 1.15, 1], // 2026-12-18 删嵌入微蒸烤，专线挪东墙与通用插座并排
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——

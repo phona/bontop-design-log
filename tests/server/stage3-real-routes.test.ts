@@ -47,7 +47,8 @@ const ROUTE_C = 'strong-floor-living-living-water';
  * 竖井随之由 (10.8655,2.43) 改到 (10.8655,2.01)（= 10.9255 − 0.06 jog，z 与 from 端点一致，
  * §10.3 R-S3；授权为本次北移本身，用户 2026-12-02 明示按抖家图放岛台处）。
  */
-const RULED_SHAFT = { id: 'shaft_entry', x: 10.8655, z: 2.01, y: 0.02 };
+// 2026-12-19 业主定版强电箱挪烟管南侧门垛：竖井随箱改到 (10.6355, 1.49)。
+const RULED_SHAFT = { id: 'shaft_entry', x: 10.6355, z: 1.49, y: 0.02 };
 /**
  * 引用共享竖井 shaft_entry 的路线（2026-12-06 走地整改落地实算 11 条：走地支线 8 条 + 原有
  * strong-power-kitchen-island / strong-ded-fridge-living / strong-power-weakbox 3 条）。
@@ -476,7 +477,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   // 2026-12-02 强弱电箱北移至岛台处（PR #272）：from 端点解算 z 2.43→2.01，
   // 注入的失配值随之由 2.41 改 1.99，保持「差 0.020m」这个反例量级。
   const staleCoord = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  staleCoord.shafts[0].z = 1.99;
+  staleCoord.shafts[0].z = 1.47; // 2026-12-19 强电箱移位后 from.z=1.49，注入失配 1.47 保持差 0.020m
   const stale = resolveMepRoutes(staleCoord, base.sources);
   for (const id of [shaftUsers[0].id]) {
     const r = routeOf(stale, id);
