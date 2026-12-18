@@ -638,7 +638,8 @@ ${rows}`;
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
     // 2026-12-11 批二：新增客卫北窗防水百叶 curtain_gbath_north（显式 points），带 points 元素 7→8
     // 2026-12-15 落盘：新增口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，显式两点 points），带 points 元素 8→9；wall_run 不算开敞边，开敞类型数仍为 1
-    assert.equal(all.length, 9);
+    // 2026-12-18 主卫台盆包管退台：新增包管带三段 mbath_pipe_band_half / mbath_pipe_band_full / mbath_pipe_band_walnut_face（均为 wall_run、显式两点 points），带 points 元素 9→12（6 帘 + 1 淋浴屏 + 厨房口袋门 + 口袋门南挡板 + 3 包管带）；wall_run 不算开敞边，开敞类型数仍为 1
+    assert.equal(all.length, 12);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });
 });

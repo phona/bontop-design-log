@@ -1801,11 +1801,11 @@
   room: master_bath
   wall: w_mbath_east
   wall_side: west
-  along: 1.72
+  along: 1.82
   type: led_strip
   height: 1.85
   temp: 3000
-  note: "2026-12-17 业主裁定镜面光在镜柜上搞、不要自上而下筒灯，主卫同口径核查后补点：主卫镜柜面光此前只有 procurement 选型口径（镜柜面光×2）、无专用电源点与墙控，取电靠台盆插座嵌套不成立为照明控制。本点挂东墙镜柜背（沿位 1.72 解算 z=1.45 盆心轴线、h1.85，镜柜 z[1.05,2.55] 底 1.10 顶 2.00 投影内），预留线头/接线盒供镜柜一体面光（两侧宽漫射、Ra≥90、3000K、灯条/驱动可更换），柜背开检修缺口、防潮封边，不穿镜面门板；归 lighting_wet_zones（C10A+漏保），由主卫门外 switch_mbath_ambient 并控（control_mbath_ambient，与马桶/淋浴筒灯、门前过道灯同组），镜柜本体触摸调光保留。走线 strong-light-mbath-mirror。本条未决口径已结构化到 blocker 字段。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-18 盆心移至 z=1.55、半镜柜盆前段中心随之，本点沿位 1.72→1.82（z=1.55）对齐盆心轴线，镜底1.15顶2.05。原注：2026-12-17 业主裁定镜面光在镜柜上搞、不要自上而下筒灯，主卫同口径核查后补点：主卫镜柜面光此前只有 procurement 选型口径（镜柜面光×2）、无专用电源点与墙控，取电靠台盆插座嵌套不成立为照明控制。本点挂东墙镜柜背（沿位 1.72 解算 z=1.45 盆心轴线、h1.85，镜柜 z[1.05,2.55] 底 1.10 顶 2.00 投影内），预留线头/接线盒供镜柜一体面光（两侧宽漫射、Ra≥90、3000K、灯条/驱动可更换），柜背开检修缺口、防潮封边，不穿镜面门板；归 lighting_wet_zones（C10A+漏保），由主卫门外 switch_mbath_ambient 并控（control_mbath_ambient，与马桶/淋浴筒灯、门前过道灯同组），镜柜本体触摸调光保留。走线 strong-light-mbath-mirror。本条未决口径已结构化到 blocker 字段。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_selection

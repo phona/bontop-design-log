@@ -4,7 +4,7 @@ import test from 'node:test';
 import { load } from 'js-yaml';
 import { FURNITURE_DIMS, isCurtainSoftEnvelopePreview, MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE, type RenderLightingFixture } from '../../shared/types.js';
 import { faceDistance, wallFaces, wallSegmentAxis, type LineDatum } from '../../shared/wall-faces.js';
-import { buildFixture, VANITY_WALL_GAP_M, setNorthWallWardrobe950DoorConfiguration, type NorthWallWardrobe950DoorConfiguration, setNorthWallWardrobe950DoorState } from '../../shared/render/FixtureFactory.js';
+import { buildFixture, setNorthWallWardrobe950DoorConfiguration, type NorthWallWardrobe950DoorConfiguration, setNorthWallWardrobe950DoorState } from '../../shared/render/FixtureFactory.js';
 import { buildInfrastructure } from '../../shared/render/InfrastructureBuilder.js';
 import { pointWallIndexFromElements, resolvePointPlacementInWalls } from '../../shared/point-placement.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
@@ -380,13 +380,15 @@ test('washbasin-only cabinet preserves envelope and plumbing center without a dr
   assert.ok(Math.abs(cabinet.x! - cabinetExpected.x) < GAP_EPS && Math.abs(cabinet.z! - cabinetExpected.z) < GAP_EPS,
     'washbasin cabinet must sit at the wall-anchor reference');
   assert.equal(cabinet.rotation, cabinetDecl.rotation);
-  // 2026-12-16 离墙整改：mesh 深 = 柜/台面进深 0.52 + 柜背影缝 0.03（盖板/龙头饰盖贴墙）= 0.55 总投影；
-  // 声明 wall_clearance 必须与配方影缝常量相等（两卫统一 30mm，别贴死墙面）。
-  assert.equal(cabinetDecl.wall_clearance, VANITY_WALL_GAP_M);
+  // 2026-12-18 主卫台盆定版：柜深 0.52→0.56、wall_clearance 0.03→0 贴墙（退台不与包管西面拉平、
+  // 凹口挂毛巾），mesh 深 = 台面进深 0.56 总投影；2026-12-16 离墙整改的 0.52+柜背影缝 0.03=0.55
+  // 作废（VANITY_WALL_GAP_M 仍是客卫口径，本件不再引用）。柜包络 x[2.0905,2.6505] z[1.05,2.55] 不变长向。
+  assert.equal(cabinetDecl.wall_clearance, 0, '2026-12-18 定版 wall_clearance 0.03→0（柜深 0.56 贴墙）');
   assertMeshMatchesDims('mb_washbasin_cabinet', FURNITURE_DIMS.mb_washbasin_cabinet.width,
-    FURNITURE_DIMS.mb_washbasin_cabinet.depth + VANITY_WALL_GAP_M, 1e-6, 'mb_washbasin_cabinet');
-  // 盆/龙头规则：盆 0.46×0.36、盆心 local z=+0.02（距墙完成面 0.03+0.26+0.02=0.31），
-  // 盆后放物带 0.10、盆前边 0.06；落点 = 盆心偏后 1/3（local z=-0.04，距墙 0.25）。
+    FURNITURE_DIMS.mb_washbasin_cabinet.depth, 1e-6, 'mb_washbasin_cabinet');
+  // 盆/龙头规则（2026-12-18 一体盆+哑黑台面龙头）：盆 0.50×0.30、盆心 local z=+0.03
+  // （距墙完成面 0.28+0.03=0.31，与旧口径同值）、沿墙 local x=-0.25（世界盆心 z=1.55，距包管墙 0.50），
+  // 盆后带 0.16（台面龙头区）、盆前边 0.10；落点 = 盆心偏后 1/3（local z=-0.02，距墙 0.26）。
   const washbasinModel = buildFixture('mb_washbasin_cabinet')!;
   washbasinModel.updateMatrixWorld(true);
   const partBox = (part: string) => {
@@ -397,22 +399,26 @@ test('washbasin-only cabinet preserves envelope and plumbing center without a dr
   };
   const basinBox = partBox('basin');
   const counterBox = partBox('countertop');
-  assert.ok(Math.abs((basinBox.max.z - basinBox.min.z) - 0.36) < 1e-6, 'basin depth 0.36');
-  assert.ok(Math.abs((basinBox.min.z + basinBox.max.z) / 2 - 0.02) < 1e-6, 'basin center local z +0.02');
-  assert.ok(Math.abs((basinBox.min.z - counterBox.min.z) - 0.10) < 1e-6, 'rear strip 0.10');
-  assert.ok(Math.abs((counterBox.max.z - basinBox.max.z) - 0.06) < 1e-6, 'front margin 0.06');
+  assert.ok(Math.abs((basinBox.max.z - basinBox.min.z) - 0.30) < 1e-6, 'basin depth 0.30（2026-12-18 一体盆，旧台上盆 0.36 作废）');
+  assert.ok(Math.abs((basinBox.min.z + basinBox.max.z) / 2 - 0.03) < 1e-6, 'basin center local z +0.03（2026-12-18，距墙 0.31 不变）');
+  assert.ok(Math.abs((basinBox.min.x + basinBox.max.x) / 2 - (-0.25)) < 1e-6, 'basin center local x -0.25（2026-12-18 世界盆心 z=1.55，旧偏北 0.35 作废）');
+  assert.ok(Math.abs((basinBox.min.z - counterBox.min.z) - 0.16) < 1e-6, 'rear strip 0.16（2026-12-18 台面龙头区，旧 0.10 作废）');
+  assert.ok(Math.abs((counterBox.max.z - basinBox.max.z) - 0.10) < 1e-6, 'front margin 0.10（2026-12-18，旧 0.06 作废）');
   const nozzleBox = partBox('faucet-nozzle');
-  assert.ok(Math.abs((nozzleBox.min.z + nozzleBox.max.z) / 2 - (-0.04)) < 1e-6, 'faucet landing basin rear-third');
-  const flashingBox = partBox('countertop-rear-gap-flashing');
-  assert.ok(Math.abs(flashingBox.min.z - (-0.29)) < 1e-6 && Math.abs(flashingBox.max.z - (-0.26)) < 1e-6,
-    'shadow-gap flashing spans cabinet back to wall');
+  assert.ok(Math.abs((nozzleBox.min.z + nozzleBox.max.z) / 2 - (-0.02)) < 1e-6, 'faucet landing basin rear-third（2026-12-18 local z=-0.02，距墙 0.26）');
+  // 2026-12-18 贴墙后柜背影缝消失：影缝盖板 countertop-rear-gap-flashing 随之删除，不得残留。
+  const washbasinParts: string[] = [];
+  washbasinModel.traverse((object) => { if (object.userData.part) washbasinParts.push(object.userData.part); });
+  assert.ok(!washbasinParts.includes('countertop-rear-gap-flashing'), '2026-12-18 贴墙定版后无影缝盖板');
   const faucet = plumbPoint('faucet_mbath_vanity');
   assert.ok(faucet);
   // 2026-12-04 迭代 mbath-vanity-extend-south：柜加长到 1.50m 顶南墙，单盆有意偏北 0.35m 避开主卫门
   // 内开扫掠——龙头 z 不再居中柜体，而是与盆心对齐：cabinet.z(1.80) − 0.35 = 1.45。
   // 龙头 x 由墙线 + 半墙厚 + face_offset 重算（壁挂龙头出水口在完成面外 0.04m）。
   // 旧断言「faucet.z == cabinet.z（盆居中）」随偏北设计作废。
-  assert.ok(Math.abs(faucet.z! - (cabinet.z! - 0.35)) < GAP_EPS, `faucet z ${faucet.z} must sit 0.35m north of cabinet center (basin offset, z=${cabinet.z! - 0.35})`);
+  // 2026-12-18 定版盆心移至 cabinet.z − 0.25 = 1.55，plumbing faucet_mbath_vanity /
+  // drain_mbath_vanity 沿位同步 1.72→1.82（z=1.55）与盆心对齐（真缺陷修复，非改测试掩盖）；
+  assert.ok(Math.abs(faucet.z! - (cabinet.z! - 0.25)) < GAP_EPS, `faucet z ${faucet.z} 须与盆心对齐 cabinet.z−0.25（2026-12-18 沿位 1.72→1.82 随盆移 z=1.55，z=${cabinet.z! - 0.25})`);
   const faucetExpected = referenceWallPoint(faucet.wall!, faucet.wall_side!, faucet.along!, faucet.face_offset!);
   assert.ok(Math.abs(faucet.x! - faucetExpected.x) < GAP_EPS, `faucet x ${faucet.x} must be the wall reference`);
   assert.ok(Math.abs(faucet.z! - faucetExpected.z) < GAP_EPS, `faucet z ${faucet.z} must be the wall reference`);
