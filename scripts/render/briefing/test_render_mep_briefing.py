@@ -661,3 +661,51 @@ class TestFurnitureDims(unittest.TestCase):
         self.assertEqual(row[0], "餐边柜")
         self.assertEqual(row[2], "1564×420")
         self.assertIn("水吧插座", row[4])
+
+
+class TestSidePanelPosition(unittest.TestCase):
+    """2026-12-18 业主：附录配位置、光名称没用——对照栏行带墙面
+    方位段+定位尺寸，编号与图面标注同号。"""
+
+    def _fake(self):
+        class FakeData:
+            vertices = {"a": (0.0, 0.0), "b": (4.0, 0.0),
+                        "c": (4.0, 3.0), "d": (0.0, 3.0)}
+            rooms = {"kitchen": {"name": "厨房",
+                                 "boundary": ["a", "b", "c", "d"]}}
+            room_names = {"kitchen": "厨房"}
+            walls = {"w_east": {"from": "b", "to": "c", "openings": []}}
+            points = {"sock_k": {
+                "id": "sock_k", "room": "kitchen", "type": "socket",
+                "wall": "w_east", "wall_side": "west", "along": 0.5,
+                "height": 0.3, "count": 2, "_zh_name": "厨房插座"}}
+            point_entities = {"sock_k": {"x": 3950, "y": -500,
+                                         "text": "sock_k 厨房 socket H0.3 x2"}}
+            retired = {}
+            furniture = [{
+                "type": "kitchen_cabinet_run", "name": "橱柜",
+                "x": 2000, "y": -300, "x0": 1000, "x1": 3000,
+                "y0": -600, "y1": 0, "long_mm": 2000, "short_mm": 600,
+                "room": "kitchen"}]
+        return FakeData()
+
+    def test_point_position_wall_segment(self):
+        from render_mep_briefing import point_position_text
+        self.assertEqual(
+            point_position_text(self._fake(), self._fake().points["sock_k"]),
+            "东墙北段")
+
+    def test_side_panel_rows_numbered_with_position(self):
+        from render_mep_briefing import (
+            furniture_number_map, point_number_map, side_panel_sections)
+        data = self._fake()
+        sections = side_panel_sections(data, 0, electric=True)
+        point_line = sections[0][1][0]
+        self.assertTrue(point_line.startswith("1. 厨房插座｜厨房东墙北段"))
+        self.assertIn("距北端墙角 500", point_line)
+        self.assertIn("高300", point_line)
+        furn_line = sections[1][1][0]
+        self.assertTrue(furn_line.startswith("F1. 橱柜｜厨房靠北墙"))
+        self.assertEqual(point_number_map(data, 0, True), {"sock_k": 1})
+        self.assertEqual(
+            list(furniture_number_map(data, 0).values()), [1])

@@ -483,7 +483,7 @@ FURNITURE_ZH = {
     "gas_stove": "灶台", "range_hood": "烟机", "sink": "水槽柜",
     "robot_dock_gbath": "机器人基站", "toilet": "马桶",
     "mb_washbasin_cabinet": "台盆柜", "vanity": "台盆柜",
-    "mirror_cabinet_gbath": "镜柜", "water_heater": "热水器",
+    "mirror_cabinet_gbath": "镜柜", "mbath_mirror_wall": "镜柜", "water_heater": "热水器",
     "washer": "洗衣机", "dryer": "烘干机",
     "garden_entry_station": "入户柜",
 }
@@ -1184,7 +1184,7 @@ class Sheet:
                                   edgecolor="none", pad=1.6))
                     self.placer.reserve(lx, ly, len(text) * 260, 420)
 
-    def draw_furniture_labels(self, room_ids, z_clip=None):
+    def draw_furniture_labels(self, room_ids, z_clip=None, numbers=None):
         """区域图家具尺寸标注：大件家具中心标中文名 + 长×深 mm。
 
         只标本区房间的家具（中心所在房间判定，见 _room_at），客餐厅
@@ -1206,6 +1206,11 @@ class Sheet:
             if not _in_bounds(item["x"], item["y"], self.view):
                 continue
             text = furniture_label_text(item)
+            if numbers:
+                n = numbers.get((item["type"], round(item["x"]),
+                                 round(item["y"])))
+                if n:
+                    text = f"F{n} {text}"
             self.ax.text(
                 item["x"], item["y"], text, fontproperties=FONT,
                 fontsize=7.5, color="#616161", ha="center", va="center",
@@ -1331,7 +1336,7 @@ class Sheet:
         return drawn
 
     def draw_points(self, layers, room_ids=None, label_all=False,
-                    point_radius=48, fontsize=8):
+                    point_radius=48, fontsize=8, numbers=None):
         """画点位圈+中文标注；圈与标注靠 group_point_entities 一一配对。
 
         区域图按圈心是否落在本区 bounds（+250mm 容差）与点位 room
@@ -1373,6 +1378,8 @@ class Sheet:
                     point.get("height"),
                     parse_point_text(item["text"])[1])
             text = name
+            if numbers and pid in numbers:
+                text = f"{numbers[pid]}.{text}"
             if height is not None:
                 text += f" 高{height:g}m"
             if count and int(count) > 1:
@@ -1540,6 +1547,83 @@ def point_wall_text(point: dict) -> str:
     return "吊顶/绝对定位"
 
 
+def _room_bbox(data, room_id):
+    room = getattr(data, "rooms", {}).get(room_id or "")
+    if not room:
+        return None
+    vertices = getattr(data, "vertices", {})
+    corners = [vertices[vid] for vid in room.get("boundary", [])
+               if vid in vertices]
+    if not corners:
+        return None
+    xs = [c[0] for c in corners]; zs = [c[1] for c in corners]
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def _third_label(value, lo, hi, labels):
+    if hi - lo < 0.01:
+        return labels[1]
+    t = (value - lo) / (hi - lo)
+    return labels[0] if t < 1 / 3 else labels[2] if t > 2 / 3 else labels[1]
+
+
+def point_position_text(data, point: dict) -> str:
+    """点位所在墙面方位+段（东墙北段/北墙东段…），对照栏定位用。
+
+    2026-12-18 业主：「附录上配上位置，光名称没用」——墙 id
+    （w_mbath_east）电工看不懂，按墙段几何+房间包络译成方位：
+    竖墙按点位在房间东西半定东/西墙、沿 z 三分定北/中/南段；
+    横墙同理。坐标读 DXF 圈心，不另算摆位。"""
+    entity = data.point_entities.get(point["id"])
+    bbox = _room_bbox(data, point.get("room"))
+    if point.get("wall") and point["wall"] in data.walls and bbox:
+        wall = data.walls[point["wall"]]
+        a = data.vertices[wall["from"]]; b = data.vertices[wall["to"]]
+        if entity:
+            px, pz = entity["x"] / 1000, -entity["y"] / 1000
+        elif point.get("along") is not None:
+            length = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            t = float(point["along"]) / length
+            px, pz = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        else:
+            return point_wall_text(point)
+        x0, x1, z0, z1 = bbox
+        if abs(b[1] - a[1]) >= abs(b[0] - a[0]):  # 竖墙（南北走向）
+            side = "东墙" if px >= (x0 + x1) / 2 else "西墙"
+            seg = _third_label(pz, z0, z1, ("北段", "中段", "南段"))
+        else:  # 横墙（东西走向）
+            side = "北墙" if pz <= (z0 + z1) / 2 else "南墙"
+            seg = _third_label(px, x0, x1, ("西段", "中段", "东段"))
+        return f"{side}{seg}"
+    mount = point.get("mount") or {}
+    if mount.get("furniture_id"):
+        return "柜体挂载"
+    if point.get("host_intent"):
+        # host_intent 常以英文 id 开头（ac_master 内机取电…），剥掉
+        text = re.sub(r"^[A-Za-z0-9_.]+\s*", "", str(point["host_intent"]))
+        return text[:14]
+    return "吊顶/地面定位"
+
+
+def furniture_position_text(data, item: dict) -> str:
+    """家具靠哪面墙+段：外框边距房间包络最近边 <350mm 判靠墙。"""
+    bbox = _room_bbox(data, item.get("room"))
+    if not bbox:
+        return "位置待定"
+    x0, x1, z0, z1 = bbox
+    fx0, fx1 = item["x0"] / 1000, item["x1"] / 1000
+    fz0, fz1 = -item["y1"] / 1000, -item["y0"] / 1000
+    cx, cz = (fx0 + fx1) / 2, (fz0 + fz1) / 2
+    gaps = [(fx0 - x0, "西墙"), (x1 - fx1, "东墙"),
+            (fz0 - z0, "北墙"), (z1 - fz1, "南墙")]
+    gap, side = min(gaps)
+    if side in ("东墙", "西墙"):
+        seg = _third_label(cz, z0, z1, ("北段", "中段", "南段"))
+    else:
+        seg = _third_label(cx, x0, x1, ("西段", "中段", "东段"))
+    return f"靠{side}{seg}" if gap < 0.35 else f"{side}侧中部"
+
+
 def point_spec_text(point: dict) -> str:
     parts = []
     if point.get("count"):
@@ -1646,6 +1730,8 @@ def construction_point_rows(data, electric: bool | None = None) -> list[list[lis
             height_text,
             spec,
             point_status_text(data, point),
+            point_position_text(data, point),
+            point["id"],
         ]
         grouped[region_index_for_point(data, point)].append(row)
     for rows in grouped:
@@ -1653,7 +1739,7 @@ def construction_point_rows(data, electric: bool | None = None) -> list[list[lis
     return grouped
 
 
-def furniture_rows(data) -> list[list[list[str]]]:
+def furniture_rows(data, electric: bool | None = None) -> list[list[list[str]]]:
     """分区域家具尺寸表行（大件/固定件，与区域图标注同筛选）。
 
     尺寸 = DXF 外框长×深 mm；平面范围为本地坐标 x（东）/ z（南）
@@ -1677,6 +1763,9 @@ def furniture_rows(data) -> list[list[list[str]]]:
         for point in data.points.values():
             if point["id"] in data.retired or point.get("room") != room:
                 continue
+            if electric is not None and \
+                    (str(point.get("type")) in ELECTRIC_TYPES) != electric:
+                continue
             entity = data.point_entities.get(point["id"])
             if entity is None:
                 continue
@@ -1693,6 +1782,8 @@ def furniture_rows(data) -> list[list[list[str]]]:
             f"x {item['x0'] / 1000:.2f}–{item['x1'] / 1000:.2f} / "
             f"z {-item['y1'] / 1000:.2f}–{-item['y0'] / 1000:.2f}",
             related_text or "—",
+            furniture_position_text(data, item),
+            (item["type"], round(item["x"]), round(item["y"])),
         ])
     for rows in grouped:
         rows.sort(key=lambda r: (r[1], r[0]))
@@ -1787,17 +1878,37 @@ def control_rows(topology: dict, points: dict) -> list[list[str]]:
     return rows
 
 
+def point_number_map(data, region_idx: int, electric: bool) -> dict:
+    """图面点位编号：与右侧对照栏行号同序同号。"""
+    rows = construction_point_rows(data, electric=electric)[region_idx]
+    return {r[8]: i for i, r in enumerate(rows, start=1)}
+
+
+def furniture_number_map(data, region_idx: int) -> dict:
+    rows = furniture_rows(data)[region_idx]
+    return {r[6]: i for i, r in enumerate(rows, start=1)}
+
+
 def side_panel_sections(data, region_idx: int, electric: bool):
     """区域图右侧对照栏内容：本区点位尺寸 + 家具尺寸 + 本区纠正注记。
 
     原对照表与表格章的点位/家具尺寸表按区域拆进对应区域图右侧
     （2026-12-18 业主裁定删附录、对照翻阅），不再独立成页。"""
     rows = construction_point_rows(data, electric=electric)[region_idx]
-    point_lines = [
-        f"{r[0]}｜{r[1]}｜高{r[4]}｜{r[5]}｜{r[6]}" + (f"｜{r[3]}" if r[3] else "")
-        for r in rows]
-    furn = furniture_rows(data)[region_idx]
-    furn_lines = [f"{r[0]}｜{r[1]}｜{r[2]}mm" for r in furn]
+    # 编号与图面点位标注前缀一一对应（2026-12-18 业主：附录配位置、
+    # 光名称没用）：每行带房间+墙面方位段+距墙角/门边+高度。
+    point_lines = []
+    for i, r in enumerate(rows, start=1):
+        spec = "" if r[5] == "—" else f" {r[5]}"
+        status = "" if r[6] == "—" else f" {r[6]}"
+        point_lines.append(
+            f"{i}. {r[0]}｜{r[1]}{r[7]}｜{r[3]}｜高{r[4]}{spec}{status}")
+    furn = furniture_rows(data, electric=electric)[region_idx]
+    furn_lines = []
+    for i, r in enumerate(furn, start=1):
+        related = "" if r[4] == "—" else f"｜关联:{r[4]}"
+        furn_lines.append(
+            f"F{i}. {r[0]}｜{r[1]}{r[5]}｜{r[2]}mm{related}")
     sections = [(f"本区{'电' if electric else '水与空调'}点位尺寸表（{len(rows)}个，高度mm）",
                  point_lines or ["无"])]
     if furn_lines:
@@ -2049,7 +2160,7 @@ def _legend_route_entries():
 
 
 def _legend_label_entry():
-    return ("text", "#333333", "标注＝中文名＋高Xm＋×N位", 0)
+    return ("text", "#333333", "标注＝编号.中文名＋高Xm＋×N位，编号对应右侧对照栏行号", 0)
 
 
 def build_sheets(data: BriefingData, mode: str, version_label: str,
@@ -2078,13 +2189,18 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                           side_panel=construction)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
-            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
+            furn_n = sheet.draw_furniture_labels(
+                room_ids, z_clip,
+                numbers=furniture_number_map(data, idx - 1)
+                if construction else None)
             sheet.draw_routes(["strong_power", "weak_power"], room_ids,
                               style=style)
             n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
                                   room_ids, label_all=True,
                                   point_radius=68 if points_style else 48,
-                                  fontsize=8.5 if points_style else 8)
+                                  fontsize=8.5 if points_style else 8,
+                                  numbers=point_number_map(data, idx - 1, True)
+                                  if construction else None)
             if points_style:
                 legend = (_legend_point_entries(
                               ("E-POWER", "E-SWITCH", "E-LIGHT"))
@@ -2138,12 +2254,17 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                           side_panel=construction)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
-            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
+            furn_n = sheet.draw_furniture_labels(
+                room_ids, z_clip,
+                numbers=furniture_number_map(data, idx - 1)
+                if construction else None)
             sheet.draw_routes(discs, room_ids, style=style)
             n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids,
                                   label_all=True,
                                   point_radius=68 if points_style else 48,
-                                  fontsize=8.5 if points_style else 8)
+                                  fontsize=8.5 if points_style else 8,
+                                  numbers=point_number_map(data, idx - 1, False)
+                                  if construction else None)
             if points_style:
                 legend = (_legend_point_entries(("P-POINTS", "M-HVAC"))
                           + [("dashed_circle", "#616161",
