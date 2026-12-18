@@ -1095,7 +1095,26 @@ export const SlimRingCeilingLightConfigSchema = z.object({
   }
 });
 /** Dome render styles share electrical type 'dome'/'ceiling_light'; the style literal discriminates the geometry. */
-export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema, SlimRingCeilingLightConfigSchema]);
+/** 2026-12-18 7+1：贴顶薄盘吸顶灯，尺寸为产品标称值。 */
+export const FlushDiscCeilingLightConfigSchema = z.object({
+  id: nonEmpty,
+  type: z.enum(['dome', 'ceiling_light']),
+  style: z.literal('flush_disc_ceiling_light'),
+  finish: z.enum(['matte_white', 'silver_white']),
+  shape: z.enum(['round', 'rect']),
+  width: finiteNumber.positive(),
+  depth: finiteNumber.positive(),
+  totalThickness: finiteNumber.positive(),
+  halo: z.boolean(),
+}).strict().superRefine((value, ctx) => {
+  if (value.shape === 'round' && Math.abs(value.width - value.depth) > 1e-9) {
+    ctx.addIssue({ code: 'custom', message: 'round flush disc width must equal depth', path: ['depth'] });
+  }
+  if (value.totalThickness > 0.12) {
+    ctx.addIssue({ code: 'custom', message: 'flush disc totalThickness exceeds flush-mount envelope', path: ['totalThickness'] });
+  }
+});
+export const DomeFixtureConfigSchema = z.discriminatedUnion('style', [SculpturalDomeConfigSchema, MultiGlobeChandelierConfigSchema, SemiFlushDomeConfigSchema, CloudOrbCeilingLightConfigSchema, IrregularCeilingLightConfigSchema, SlimRingCeilingLightConfigSchema, FlushDiscCeilingLightConfigSchema]);
 export const LightingRenderConfigSchema = z.object({
   fixtures: z.array(z.discriminatedUnion('type', [TrackLightConfigSchema, WallLampConfigSchema, DomeFixtureConfigSchema])),
 }).strict();

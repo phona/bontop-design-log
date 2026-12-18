@@ -9,6 +9,7 @@ import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from './SemiFlushDom
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from './CloudOrbCeilingLightGeometry.js';
 import { buildIrregularCeilingLightVisual, getIrregularCeilingLightConfig } from './IrregularCeilingLightGeometry.js';
 import { buildSlimRingCeilingLightVisual, getSlimRingCeilingLightConfig } from './SlimRingCeilingLightGeometry.js';
+import { buildFlushDiscCeilingLightVisual, getFlushDiscCeilingLightConfig } from './FlushDiscCeilingLightGeometry.js';
 
 export interface LightingFixtureBuildResult {
   group: THREE.Group;
@@ -102,6 +103,14 @@ function addDome(group: THREE.Group, fixture: RenderLightingFixture, glow: THREE
     return visual.children.length;
   }
   // 2026-12-10 软装/灯具：客厅主灯异形吸顶灯改贴顶薄环（黄铜环 + 磨砂蛋白石玻璃盘），贴顶、总厚 0.06m，不吊线、不是无主灯。
+  // 2026-12-18 7+1：贴顶薄盘（米家/wow），与浏览器共用同一几何。
+  const flushDiscConfig = getFlushDiscCeilingLightConfig(lighting, fixture.id);
+  if (flushDiscConfig) {
+    const visual = buildFlushDiscCeilingLightVisual(fixture, flushDiscConfig, glow);
+    group.userData = { ...group.userData, ...visual.userData };
+    group.add(visual);
+    return visual.children.length;
+  }
   const slimRingConfig = getSlimRingCeilingLightConfig(lighting, fixture.id);
   if (slimRingConfig) {
     const visual = buildSlimRingCeilingLightVisual(fixture, slimRingConfig, glow);
