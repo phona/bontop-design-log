@@ -190,8 +190,9 @@ describe('infrastructure marker placement (real scene)', () => {
     // 两箱沿位重挂后整体西移约 0.19m（弱电箱 10.97→10.7855、强电箱 10.9929→10.8084）。
     assert.ok(Math.abs(weak.box.min.x - 10.7855) < 0.001, `weak panel min.x drifted: ${weak.box.min.x}`);
     assert.ok(Math.abs(weak.box.max.x - 11.1305) < 0.001, `weak panel max.x drifted: ${weak.box.max.x}`);
-    assert.ok(Math.abs(strong.box.min.x - 10.808438) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
-    assert.ok(Math.abs(strong.box.max.x - 11.0355) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
+    // 2026-12-19 业主定版强电箱挪烟管南侧门垛（w_kit_south 东垛南脸、双层箱）：盒体西移，min.x 10.808438→10.4102875（机器实算），盒宽不变。
+    assert.ok(Math.abs(strong.box.min.x - 10.4102875) < 0.001, `strong panel min.x drifted: ${strong.box.min.x}`);
+    assert.ok(Math.abs(strong.box.max.x - 10.8607125) < 0.001, `strong panel max.x drifted: ${strong.box.max.x}`);
   });
 });
 

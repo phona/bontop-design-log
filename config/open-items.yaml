@@ -465,13 +465,16 @@ items:
   # 线控面板若不是 86 模数则三块一起重排，受影响的是三个对象之间的关系，不是单个点位；
   # 且面板尺寸规格来自厂商（模型之外的外部事实），不是模型自己能解算出来的量。
   - id: OI-104
-    subject: 主卧门边一排面板中空调线控面板的尺寸规格未定（非 86 模数则整排重排）
+    subject: 主卧门边一排面板中空调线控面板的尺寸规格未定（非 86 模数则整排重排；2026-12-19三键合并后为2块）
     owner: 业主+厂家
     trigger: 线控面板尺寸确认（品牌定标/厂家规格到手，水电交底前）
     current_state: >-
       2026-12-11 业主裁定把主卧空调线控面板从南床头双联第三模块位（解算 z=8.684、h=0.75）
       挪到主卧东墙门垛侧（沿位 0.372 → 解算 z=5.602、h=1.3），与 switch_master_door（沿位 0.20 →
       z=5.43）、switch_master_bay（沿位 0.286 → z=5.516）按 86mm 模数排成一排，中心距 0.086m。
+      2026-12-19主卧门口三键合并：switch_master_bay删除（氛围预留并入三键键2），
+      ac_panel_master西移沿位0.286→解算z=5.516，与三键switch_master_door（z=5.43）成2块一排，
+      中心距0.086m不变；下文「三块」均按现行2块读。
       该排布的前提是线控面板也是 86 模数；面板实际外形/底盒尺寸未选定（ac_controller 类型按
       设备自带线控建模，不计 86 底盒与面板采购），若尺寸不同则三块面板的沿位与排布要一起重排，
       同时影响主卧门垛开槽位置（w_mb_east 为剪力墙，structure=shear/inferred）。
@@ -480,11 +483,11 @@ items:
     needs: '`{线控面板外形尺寸与底盒尺寸, 是否 86 模数, 厂家型号与面板接线方式}`'
     reversal: >-
       厂家规格到手：面板为 86 模数 → 本排沿位与高度不变（z=5.43 / 5.516 / 5.602、h=1.3），
-      在 ac_panel_master 的 note 补「尺寸已确认 86 模数」并关闭本条；
+      在 ac_panel_master 的 note 补「尺寸已确认 86 模数」并关闭本条（现行2块沿位z=5.43/5.516）；
       非 86 模数或底盒深度超墙厚 → 三块面板沿位/高度重排（门垛开槽与底盒位置一并复核），
       重排后重跑 verify:all 再关闭。判定前不得按本排位开槽预埋底盒。
       不得靠抬高 lint 阈值或改基线关闭。
-    carrier: config/electrical.yaml `ac_panel_master` / `switch_master_door` / `switch_master_bay`
+    carrier: config/electrical.yaml `ac_panel_master` / `switch_master_door`（switch_master_bay已于2026-12-19三键合并删除）
 
   - id: OI-R01A
     subject: 厨房东南角黑块南侧白框的量房定性（原手账外部行动项 R01-A）
@@ -953,7 +956,8 @@ items:
       check_child_socket_safety。书房共用否决（成人办公+L柜收纳主力）。
       客厅学习锚点实体：西墙南段成品桌1.2×0.60（ld.study_desk中心z8.95）
       +椅东侧收进桌下，任务灯桌面北端登记选型、封闭限量收纳用完即收、
-      线缆桌背收口沿墙脚北引绕花架至西墙南组（z≈7.87桌北侧）h0.3供灯+充电、与除湿机常插共组，不绑电视轴线，Wi-Fi为主；
+      线缆桌背收口至西墙南组（2026-12-19三组均布后南组落厚段组心z8.93、陪读桌下）h0.3供任务灯+充电，
+      除湿机常插改中组（z7.56），不绑电视轴线，Wi-Fi为主；厚段开盒前扫筋见点位blocker；
       花架北移z7.75让位。反向弹性登记：日后需要桌回房，撤北侧床头柜放桌
       （1.2m桌沿西墙z[0.11,1.31]），床不必南移回位——保持北移位南通道0.50、
       南柜与南双联正常、椅—床净距0.45；北双联h0.75与桌面0.75同高，
@@ -989,3 +993,39 @@ items:
       owner=业主；触发=生活阶段变化。中心内容可换（陪读桌撤/转茶桌等），
       多中心骨架与模块网格不变；若改留白极简须整组撤，不留中间密度。
     carrier: config/house.yaml living_dining；config/open-items.yaml OI-119
+
+  - id: OI-120
+    subject: 强电箱挪烟管南侧门垛+双层电箱（2026-12-19业主定版）
+    owner: [业主, 电工, 物业]
+    trigger: 水电交底/开洞前现场核实
+    current_state: >-
+      强电箱 panel_strong_entry_left 挪至厨房南墙 w_kit_south 东垛南脸（餐厅侧，
+      烟道包管 kitchen.flue_box 南侧），垛宽0.70m（门洞东缘x10.2855→墙东端x10.9855），
+      箱中心x≈10.6355、箱底1.65m、宽0.419两侧各余约0.14m；双层=双排36位+18mm窄型
+      1P+N漏保（2026-12-17既定）。旧位岛台墙w_ent_west+挂画遮挡作废，作废原因：原强电箱位为承重柱、不能开孔嵌箱，走线亦绕行奇怪（2026-12-19业主明示），旧位不可回退。导台插座单独一路专线供电：ordinary_power_island独立回路4.0mm²+C20A漏保，走地贴墙至导台东端上引，不穿承重柱、不与厨房台面回路共路。
+      岛台点位现行：东端墙插sock_kitchen_island_floor 2位h1.15（ordinary_power_island独立专线4.0mm²+C20）、
+      柜内路由器电sock_gateway 1位h0.50（常开回路）+网口net_gateway h0.50。
+    needs: '`{垛体结构/剪力墙确认与开洞深度（垛厚205<箱深210，嵌/半嵌/明装/浅箱）, 烟道包管净距与热影响, 隔岛台台面检修开门扫掠摆样, 进线移位路径与费用, 23路出线管长重算, 双层箱SKU尺寸冻结}`'
+    reversal: >-
+      owner=业主+电工；触发=现场核实不通过。垛不可开洞或检修不可达时另选非承重墙面（旧位承重柱不可回退），
+      双层规格不变。
+    carrier: config/electrical.yaml panel_strong_entry_left；config/mep-hvac-coordination.yaml shaft_entry
+  - id: OI-121
+    subject: 三键合并后仓内同步项（洞洞板余槽/底盒与点位路线镜像/三开双控选型）
+    owner: [业主, 电工]
+    trigger: 本批合并入主线前 / 开关采购与水电交底前
+    current_state: >-
+      2026-12-19三处三键合并+客厅西墙三组均布已落config电气yaml（electrical/topology/mep/open-items/
+      model-package-links）：电气点位125→121、MEP路线177→176、86底盒82→78。
+      镜像钉值已于2026-12-19收尾同步（docs点位121/路线176、schedule强电管483.57676815704326m/
+      弱电管17.5173m/双控附加线74.63232m/底盒78/已路由点144、PKG-040 targets345→340与
+      PKG-125 targets110→106、吊顶净空冲突基数74→75同步facts+guidance，机器实算75处/58路线/17分区）。
+      仍待办：玄关洞洞板槽口原按双面板宽、单三键面板后余槽封盖或柜商改板
+      （config/house.yaml ld.entry_pegboard_slot_strip）；三块三键选三开双控款
+      （零线预留、深盒核线量、键序贴标，登记见electrical-topology pending_parameters）。
+      为什么挂本条：同步对象跨家具/预算/文档三类、无单一构件对象可挂。
+    needs: '`{洞洞板余槽做法, 三开双控款SKU与盒深}`'
+    reversal: >-
+      owner=业主+电工；触发=合并入主线前。洞洞板余槽做法与三开双控选型定版后关闭（镜像钉值已同步）；
+      三开双控款若无合适SKU或盒深装不下三组联络线，回业主裁定改智能开关方案，不得擅自拆回多面板。
+    carrier: config/house.yaml `ld.entry_pegboard_slot_strip`；schedule/phase-1/control.yaml；docs/CURRENT-VALUES.md

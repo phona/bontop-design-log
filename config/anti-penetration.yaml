@@ -340,13 +340,13 @@ envelopes:
       kind: appliance_door
       open_face: north
       swing_m: 0.5
-      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（config/house.yaml 解算中心 6.9930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
+      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（2026-12-19交换后西位，解算中心 6.3930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
     - id: env.dryer.door
       type: dryer
       kind: appliance_door
       open_face: north
       swing_m: 0.5
-      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（config/house.yaml 解算中心 6.3930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
+      declared_basis: "2026-12-14 业主裁定洗烘并排贴 w_balc_south 北脸面朝北（2026-12-19交换后东位，解算中心 6.9930,0.87）；0.5m 门净空为厂家常识估计，非施工依据"
 
     # ── 抽屉/拉篮（drawer）：拉出方向由放置/注释声明 ──
     # 2026-12-12：mb.low_dresser（原 1400×480 低斗柜）删除，其抽屉包络同步退场。

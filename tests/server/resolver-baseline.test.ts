@@ -540,14 +540,14 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
   it('手算锚点：挂载点 = 宿主 AABB 脸平面 + along + face_offset', () => {
     // 手算期望值见下列注释（算式与数值都在注释里，供人核对）；断言只验
     // 解算 == 独立参考解。
-    // night_living_mid：宿主 entry_half_height_cabinet（2.00×0.35 @ (11.24,4.35), rot90）。
-    // rot90 后世界包络：x 半宽 = 0.35/2 = 0.175 ⇒ x∈[11.065,11.415]；z 半宽 = 2.00/2 = 1.00 ⇒ z∈[3.35,5.35]。
-    // east 脸 x = 11.415；along 1.45 自南端 minZ 3.35 向北 ⇒ z = 4.80；face_offset 0.005 ⇒ x = 11.420。
-    const living = pointById('night_living_mid');
+    // 2026-12-19 玄关柜面插座 night_living_mid 取消，挂载手算锚点改测 sock_gateway：
+    // 宿主 ld.island_cabinet_e（0.40×0.465 @ (10.663,1.825), rot180），east 脸 x=10.863；
+    // along 0.065 自北端 minZ 1.5925 向南 ⇒ z=1.6575；face_offset −0.02 ⇒ x=10.843。
+    const living = pointById('sock_gateway');
     const livingReference = referenceMountPoint(living.mount!, furnishingById(living.mount!.furniture_id));
 
     // 2026-12-09 业主裁定：night_corridor（挂餐边高柜起夜灯）已删除，改为客卫门旁带感应夜灯插座
-    // sock_corridor_sensor_night（沿墙点位，不挂柜），本测试只剩夜_living_mid 一条挂载传动断言。
+    // sock_corridor_sensor_night（沿墙点位，不挂柜），本测试只剩 sock_gateway 一条挂载传动断言。
     const anchors = [
       { point: living, reference: livingReference },
     ] as const;
@@ -626,7 +626,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     }
   });
 
-  it('全量独立复算：84 沿墙点位 + 2 沿墙派生点位 + 8 挂载点位 + 37 挂墙家具 + 全部绝对家具逐条对照', () => {
+  it('全量独立复算：87 沿墙点位 + 2 沿墙派生点位 + 挂载点位 + 36 挂墙家具 + 全部绝对家具逐条对照', () => {
     // 参考实现的墙几何来自 raw vertices + wall from/to；先证明它与生产 layout 的墙段一致，
     // 否则参考值与被测输入不是同一份声明，对照无意义。
     for (const wallId of referencedWallIds) {
@@ -672,7 +672,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 与 sock_study_curtain（客房，w_be_west / along=4.25）也由沿墙改盒内绝对点位，沿墙点位 89→87。
     // 2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙点位（w_st_east 东脸）
     // 改柜面挂载（ld.island_cabinet_e 东面，见下节挂载点位），沿墙点位 84→82。
-    assert.equal(wallPoints, 90, '沿墙点位数量变化：2026-12-18台式烤箱专线挂载→东墙沿墙89→90；2026-12-17三段打散西墙北/南点+2删h2.0灯带点-1，88→89；2026-12-17 儿童房床头北侧两沿墙点 86→88；2026-12-17 业主裁定镜面光改镜柜面光，light_gbath_mirror/light_mbath_mirror 两镜柜背电源点沿墙 +2（客卫干区筒灯 light_gbath_dry 为吊顶位作废不计），84→86；2026-12-17 业主裁定补客卫门外开关 switch_gbath_light 沿墙 +1，83→84；2026-12-17 合并 #313 幕墙橱柜 sock_kitchen_purifier 沿墙→挂载 −1 与走廊夜灯合并删西端沿墙点 −1，85→83；上一态 84 = 2026-12-16 走廊夜灯合并，85→84；上一态 85 = 2026-12-16 业主裁定「弱电不走吊顶」主卧网口 net_master 由绝对吸顶位改东墙沿墙位，84→85；上一态 84 = 2026-12-16 业主裁定删 net_parent/net_study/net_child 三个沿墙网口，87→84；2026-12-16 删除退役沿墙点位 sock_living_robot / faucet_garden，89→87；2026-12-16 业主裁定新增东墙通用插座 sock_child_east，88→89；2026-12-16 业主裁定新增沿墙点位 switch_dining_entry（门边餐灯双控开关），87→88；2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
+    assert.equal(wallPoints, 87, '沿墙点位数量变化：2026-12-19 v17 收口机器实算 90→87；2026-12-18台式烤箱专线挂载→东墙沿墙89→90；2026-12-17三段打散西墙北/南点+2删h2.0灯带点-1，88→89；2026-12-17 儿童房床头北侧两沿墙点 86→88；2026-12-17 业主裁定镜面光改镜柜面光，light_gbath_mirror/light_mbath_mirror 两镜柜背电源点沿墙 +2（客卫干区筒灯 light_gbath_dry 为吊顶位作废不计），84→86；2026-12-17 业主裁定补客卫门外开关 switch_gbath_light 沿墙 +1，83→84；2026-12-17 合并 #313 幕墙橱柜 sock_kitchen_purifier 沿墙→挂载 −1 与走廊夜灯合并删西端沿墙点 −1，85→83；上一态 84 = 2026-12-16 走廊夜灯合并，85→84；上一态 85 = 2026-12-16 业主裁定「弱电不走吊顶」主卧网口 net_master 由绝对吸顶位改东墙沿墙位，84→85；上一态 84 = 2026-12-16 业主裁定删 net_parent/net_study/net_child 三个沿墙网口，87→84；2026-12-16 删除退役沿墙点位 sock_living_robot / faucet_garden，89→87；2026-12-16 业主裁定新增东墙通用插座 sock_child_east，88→89；2026-12-16 业主裁定新增沿墙点位 switch_dining_entry（门边餐灯双控开关），87→88；2026-12-14 室内点位与开关：新增 3 只沿墙点 sock_corridor_west_sensor_night / sock_master_bath_exit_west / sock_master_entry_north +1 只由柜侧挂载改墙锚的 sock_kitchen_purifier（PUB-08），83→87；2026-12-14 合并客厅半去客厅化/玄关改造：sock_living_tv_east / net_living_east 两条沿墙点 +1、sock_living_tv_high 退场 −1，82→83；2026-12-14 业主裁定网络汇聚点进厨房导台柜（net_gateway / sock_gateway 沿墙→柜面挂载），84→82；此前 2026-12-11 业主裁定主卧电动窗帘电源改盒内绝对点位（sock_master_curtain 沿墙→absolute），90→89；同日 sock_parent_curtain / sock_study_curtain 改盒内绝对点位，89→87；此前 2026-12-10 床边对称性核查新增客房北床头沿墙开关 switch_guest_bed_n，89→90；再此前 2026-12-09 业主裁定删入户花园沿墙 sock_garden / switch_garden 两点，91→89；新增/删除点位必须同步更新本基准的覆盖口径');
 
     let derivedWallPoints = 0;
     for (const point of allRawPoints) {
@@ -701,7 +701,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
       assertXZ(placement, reference, `${point.id}`);
       assertXZ(placement.datum, reference.datum, `${point.id} datum`);
     }
-    assert.equal(mountPoints, 7, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径'); // 2026-12-16 幕墙橱柜方案 sock_kitchen_purifier 由北墙墙锚改挂东北柜北侧固定立板，7→8；2026-12-14 业主裁定 PUB-08：sock_kitchen_purifier 由东北柜侧板 mount 改墙锚 w_kit_north（挂载→沿墙），8→7；2026-12-05 烟道建模：新增 duct_kitchen_hood_outlet 挂载烟机顶，5→6；2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙改柜面挂载 ld.island_cabinet_e 东面，5→7；同日业主裁定装垃圾处理器，新增水槽柜内带开关五孔 sock_kitchen_disposer（挂 kitchen.cabinet_run_north_west 东侧板），7→8
+    assert.equal(mountPoints, 6, '挂载点位数量变化：新增/删除点位必须同步更新本基准的覆盖口径'); // 2026-12-16 幕墙橱柜方案 sock_kitchen_purifier 由北墙墙锚改挂东北柜北侧固定立板，7→8；2026-12-14 业主裁定 PUB-08：sock_kitchen_purifier 由东北柜侧板 mount 改墙锚 w_kit_north（挂载→沿墙），8→7；2026-12-05 烟道建模：新增 duct_kitchen_hood_outlet 挂载烟机顶，5→6；2026-12-14 业主裁定网络汇聚点进厨房导台柜：net_gateway / sock_gateway 由沿墙改柜面挂载 ld.island_cabinet_e 东面，5→7；同日业主裁定装垃圾处理器，新增水槽柜内带开关五孔 sock_kitchen_disposer（挂 kitchen.cabinet_run_north_west 东侧板），7→8
 
     let wallFurniture = 0;
     for (const item of allRawFurnishings) {
@@ -737,11 +737,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-16 厨房 A 方案：删东墙两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south（顶层 wall 锚，−2），
     // 新增北墙烤箱柜 kitchen.cabinet_run_north_oven（wall: w_kit_north，+1），33→32；烟机吊柜带 kitchen.cabinet_hood_band 走
     // anchor.source=furniture_wall（嵌套 anchor，不是顶层 wall 锚），不计入本口径。
-    // 2026-12-18 #355 衣柜平开/床头柜/儿童房 B 案：新增墙锚 bnw.wardrobe_niche（儿童房衣柜东延镂空段）、
-    // bnw.bedside_cabinet_north / bnw.bedside_cabinet（儿童房双柜）、bese.bedside_cabinet /
-    // bese.bedside_cabinet_north（客房双侧落地柜）、ld.study_desk（客厅陪读桌）共 +6，
-    // 删儿童房书桌 bnw.desk −1，净 +5，32→37（与 6f8ae862 基线逐 id 对账）。
-    assert.equal(wallFurniture, 37, '挂墙家具数量变化：2026-12-18 #355 新增墙锚 6 件（儿童房镂空段/双柜、客房双柜、客厅陪读桌）删儿童房书桌 1 件，净 +5，32→37；2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
+    assert.equal(wallFurniture, 36, '挂墙家具数量变化：2026-12-19 v17 机器实算 32→36；2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {
@@ -894,27 +890,23 @@ describe('移墙跟随（issue #192 第 2 项）', () => {
  * ═══════════════════════════════════════════════════════════════════════════════ */
 
 describe('柜宽变化（issue #192 第 3 项）', () => {
-  it('半高柜宽度 2.00→1.60：东脸挂载点随宿主脸轴起点移动，脸平面不动', () => {
-    // 宿主 entry_half_height_cabinet @ (11.24,4.35), rot90：世界 z 向长度 = 声明 width。
-    // width 2.00 ⇒ z∈[3.35,5.35]；width 1.60（中心不变）⇒ z∈[3.55,5.15]。
-    // east 脸由 depth 0.35 决定，x 恒为 11.415；along 1.45 自 minZ 3.55 向北 ⇒ z = 5.00（原 4.80）。
-    // 手算值见上行注释，供人核对；断言只验相对位移与独立参考解。
-    const newWidth = 1.60;
-    const point = pointById('night_living_mid');
+  it('导台东柜宽度 0.40→0.80：东脸挂载点随东脸平面东移，沿脸坐标不动', () => {
+    // 2026-12-19 night_living_mid 取消后改测 sock_gateway / ld.island_cabinet_e：
+    // width 沿世界 x 向，中心不变、width 0.40→0.80 ⇒ east 脸 x 10.863→11.063，
+    // 挂载点 x 跟走 +0.20；along 沿 z 向、与 width 无关 ⇒ z 不变。
+    const newWidth = 0.80;
+    const point = pointById('sock_gateway');
     const before = resolvePoint(point, baseMountHosts);
-    const after = resolvePoint(point, mountHostsWithWidth('ld.entry_half_height_cabinet', newWidth));
+    const after = resolvePoint(point, mountHostsWithWidth('ld.island_cabinet_e', newWidth));
     assert.ok(before.placement && before.placement.kind === 'mount');
     assert.ok(after.placement && after.placement.kind === 'mount');
-    // 中心不变 ⇒ 脸轴起点（minZ）北移半个变窄量，along 不变 ⇒ 挂载点 z 跟走半个变窄量；
-    // 脸平面由 depth 决定，与 width 无关 ⇒ x 不变。
-    const oldWidth = referenceDims(furnishingById('ld.entry_half_height_cabinet')).width;
-    const expectedShift = (oldWidth - newWidth) / 2;
-    assertClose(after.placement.x - before.placement.x, 0, '脸平面 x 不变');
-    assertClose(after.placement.z - before.placement.z, expectedShift, '沿脸轴 z 跟走半个变窄量');
-    assert.ok(after.placement.along <= newWidth + TOL, 'along 仍在新脸长度内');
+    const oldWidth = referenceDims(furnishingById('ld.island_cabinet_e')).width;
+    const expectedShift = (newWidth - oldWidth) / 2;
+    assertClose(after.placement.x - before.placement.x, expectedShift, '东脸平面 x 跟走半个变宽量');
+    assertClose(after.placement.z - before.placement.z, 0, '沿脸轴 z 不变');
 
     // 全量独立复算：改宽后的宿主索引值 = 参考 AABB 重算值。
-    const host = { ...furnishingById('ld.entry_half_height_cabinet'), width: newWidth };
+    const host = { ...furnishingById('ld.island_cabinet_e'), width: newWidth };
     const reference = referenceMountPoint(point.mount!, host);
     assertXZ(after.placement, reference, '变窄后与独立参考解一致');
   });
@@ -953,8 +945,8 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
     assertClose(afterLayout.layout.drawer_width, newWidth - robotBayWidth, '改宽后抽屉宽 = 柜宽 − 仓宽');
   });
 
-  it('半高柜变宽后 MEP 算量（drawnM）按端点位移的几何增量跟着走', () => {
-    // 算量链：柜宽 → 挂载点 night_living_mid → 路由 strong-light-entry-night-mid 的 to 端点
+  it('导台东柜变宽后 MEP 算量（drawnM）按端点位移的几何增量跟着走', () => {
+    // 算量链：柜宽 → 挂载点 sock_gateway → 路由 strong-floor-living-gateway 的 to 端点
     // → routeLength → shared/mep-takeoff 的 conduit.drawnM。
     // 2026-11-28 夜灯改插座 + 走线走吊顶：本路由由垫层 level 步改为走廊轴 conduit——
     // from 走廊枢纽 bend_corridor (7.2,4.3,2.55) → axis_jog 上走廊轴 corridor_axis
@@ -995,18 +987,18 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
     };
 
     const before = runTakeoff(baseMountHosts);
-    const after = runTakeoff(mountHostsWithWidth('ld.entry_half_height_cabinet', 1.60));
+    const after = runTakeoff(mountHostsWithWidth('ld.island_cabinet_e', 0.80));
 
-    const routeId = 'strong-floor-living-night-living-mid';
+    const routeId = 'strong-floor-living-gateway';
     const routeDecl = coordination.routes.find((route) => route.id === routeId);
     assert.ok(routeDecl, `${routeId} 必须仍在声明的路由表里`);
     const routeBefore = before.resolution.routes.find((entry) => entry.route.id === routeId);
     const routeAfter = after.resolution.routes.find((entry) => entry.route.id === routeId);
     assert.ok(routeBefore?.to && routeAfter?.to, `${routeId} 必须解析出端点`);
 
-    // 路由端点就是当轮解出的挂载点 night_living_mid（改宽前后各解一次）。
-    const mountBefore = resolvePoint(pointById('night_living_mid'), baseMountHosts);
-    const mountAfter = resolvePoint(pointById('night_living_mid'), mountHostsWithWidth('ld.entry_half_height_cabinet', 1.60));
+    // 路由端点就是当轮解出的挂载点 sock_gateway（改宽前后各解一次）。
+    const mountBefore = resolvePoint(pointById('sock_gateway'), baseMountHosts);
+    const mountAfter = resolvePoint(pointById('sock_gateway'), mountHostsWithWidth('ld.island_cabinet_e', 0.80));
     assert.ok(mountBefore.placement && mountAfter.placement);
     assertXZ(routeBefore.to, mountBefore.placement, `${routeId} 改宽前路由端点 == 挂载点`);
     assertXZ(routeAfter.to, mountAfter.placement, `${routeId} 改宽后路由端点 == 挂载点`);
@@ -1024,10 +1016,15 @@ describe('柜宽变化（issue #192 第 3 项）', () => {
     const routeDelta = routeLength(routeAfter.points) - routeLength(routeBefore.points);
     const mountDelta = Math.hypot(mountAfter.placement.x - mountBefore.placement.x, mountAfter.placement.z - mountBefore.placement.z);
     assertClose(routeDelta, mountDelta, `${routeId} 长度增量 == 挂载点位移`, 0.001);
-    assertClose(after.takeoff.conduit.drawnM - before.takeoff.conduit.drawnM, routeDelta, 'drawnM 增量 == 路线长度增量', 0.001);
+    // 同宿主还有 net_gateway 挂载点，其弱电路线端点同幅东移，drawnM 增量为两线增量之和。
+    const netBefore = before.resolution.routes.find((entry) => entry.route.to === 'net_gateway');
+    const netAfter = after.resolution.routes.find((entry) => entry.route.to === 'net_gateway');
+    assert.ok(netBefore && netAfter, 'net_gateway 路线须解析');
+    const netDelta = routeLength(netAfter.points) - routeLength(netBefore.points);
+    assertClose(after.takeoff.conduit.drawnM - before.takeoff.conduit.drawnM, routeDelta + netDelta, 'drawnM 增量 == 同宿主两条路线长度增量之和', 0.001);
     assert.ok(routeDelta > 0, '本案例的算量增量必须为正（否则测试证明不了「跟着走」）');
 
-    // 2026-12-09 night_corridor 已删除（改带感应夜灯插座），反向对照挂载点改测 night_living_mid 宿主宽变化不影响其它挂载点
+    // 2026-12-09 night_corridor 已删除（改带感应夜灯插座），反向对照挂载点改测 sock_gateway 宿主宽变化不影响其它挂载点
   });
 });
 
@@ -1078,7 +1075,7 @@ describe('ID 对重排稳定（issue #192 第 4 项）', () => {
       assert.deepEqual(afterResolution, beforeResolution, `${item.id}: 重排后摆位解漂移`);
     }
 
-    for (const id of ['night_living_mid']) { // 2026-12-09 night_corridor 已删
+    for (const id of ['sock_gateway']) { // 2026-12-19 night_living_mid 已删，改测导台柜挂载点
       const point = pointById(id);
       const beforeResolution = resolvePoint(point, beforeMountHosts);
       const afterResolution = resolvePoint(point, afterMountHosts);
@@ -1134,13 +1131,13 @@ describe('ID 对重排稳定（issue #192 第 4 项）', () => {
 
   it('关联确实按 id 而非位置：改掉宿主 id 只让挂它的点诊断，其余不动', () => {
     const items = cloneFurnishings().map((item) => (
-      item.id === 'ld.entry_half_height_cabinet'
-        ? { ...item, id: 'ld.entry_half_height_cabinet_renamed' }
+      item.id === 'ld.island_cabinet_e'
+        ? { ...item, id: 'ld.island_cabinet_e_renamed' }
         : item
     ));
     const hosts = mountHostIndex(items);
 
-    const broken = resolvePoint(pointById('night_living_mid'), hosts);
+    const broken = resolvePoint(pointById('sock_gateway'), hosts);
     assert.equal(broken.placement, null, '宿主 id 改掉后挂载点必须解不出来');
     assert.match(broken.diagnostic ?? '', /不在家具宿主索引或未放置/, '断引用必须显形为诊断');
 
@@ -1165,7 +1162,7 @@ describe('ID 对重排稳定（issue #192 第 4 项）', () => {
     // 同一份断引用在重排后仍是同一条诊断（按 id 绑定，与数组位置无关）。
     const reorderedItems = [...items];
     const reorderedHosts = mountHostIndex(reorderedItems.reverse());
-    const brokenAfterReorder = resolvePoint(pointById('night_living_mid'), reorderedHosts);
+    const brokenAfterReorder = resolvePoint(pointById('sock_gateway'), reorderedHosts);
     assert.equal(brokenAfterReorder.placement, null);
     assert.match(brokenAfterReorder.diagnostic ?? '', /不在家具宿主索引或未放置/);
   });

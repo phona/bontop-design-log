@@ -130,12 +130,13 @@ function moveExperiment(
 
   const moved = JSON.parse(JSON.stringify(furnishings)) as FurnishingsYaml;
   const movedItem = findItem(moved, room, movedId);
-  assert.ok(typeof movedItem.along === 'number', `实验前置：${movedId} 须为墙锚（along）`);
-  const originalAlong = movedItem.along as number;
-  movedItem.along = originalAlong + alongDelta;
+  // 2026-12-19 study.desk 改绝对坐标：无 along 时改 z（南移实验），仍只动一处声明。
+  const leaf = typeof movedItem.along === 'number' ? 'along' : 'z';
+  assert.ok(typeof (movedItem as any)[leaf] === 'number', `实验前置：${movedId} 须为墙锚（along）或绝对坐标（z）`);
+  (movedItem as any)[leaf] = (movedItem as any)[leaf] + alongDelta;
   const changed = leafDiffPaths(furnishings, moved);
   const index = furnishings[room].findIndex((i) => i.id === movedId);
-  assert.deepEqual(changed, [`${room}.${index}.along`], '实验只能改动一处声明');
+  assert.deepEqual(changed, [`${room}.${index}.${leaf}`], '实验只能改动一处声明');
 
   const after = resolveAll(moved, walls, wallSegments, rooms);
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
@@ -179,14 +180,14 @@ function moveRoomExperiment(
   for (const id of fixed) assertFixed(fBefore, fAfter, id);
 }
 
-test('Tier 1 结构：21 件确为墙锚/家具锚点关系，不带绝对 x/z', () => {
+test('Tier 1 结构：墙锚/家具锚点关系清单确为关系定位，不带绝对 x/z', () => {
   const { furnishings } = loadRealConfig();
   const wallItems: Array<{ room: string; id: string; wall: string; wall_side: string }> = [
     { room: 'kitchen', id: 'kitchen.cabinet_run_north_west', wall: 'w_kit_north', wall_side: 'south' },
     { room: 'kitchen', id: 'kitchen.countertop_bridge', wall: 'w_kit_north', wall_side: 'south' },
     { room: 'kitchen', id: 'kitchen.cabinet_run_north_east', wall: 'w_kit_north', wall_side: 'south' },
     { room: 'kitchen', id: 'kitchen.cabinet_run_east', wall: 'w_ent_west', wall_side: 'west' },
-    { room: 'study', id: 'study.desk', wall: 'w_st_east', wall_side: 'west' },
+    // 2026-12-19 书桌南移贴南玻璃改绝对坐标（x/z），退出墙锚清单；椅仍家具锚跟随（见 anchorItems）。
     { room: 'study', id: 'study.seasonal_wardrobe_wall', wall: 'w_st_north', wall_side: 'south' },
     { room: 'study', id: 'study.seasonal_wardrobe_step_north', wall: 'w_mb_east', wall_side: 'east' },
     { room: 'study', id: 'study.seasonal_wardrobe_step_south', wall: 'w_mb_east', wall_side: 'east' },
@@ -272,7 +273,7 @@ test('Tier 1 厨房桥段：台面桥沿墙 +0.20m，洗碗机跟随，两北柜
     { dx: MOVE, dz: 0 });
 });
 
-test('Tier 1 书房桌椅：书桌沿墙 +0.20m，椅跟随，季节柜三件不动', () => {
+test('Tier 1 书房桌椅：书桌南移 +0.20m（绝对 z），椅跟随，季节柜三件不动', () => {
   moveExperiment('study', 'study.desk', MOVE,
     [{ id: 'study.chair', dx: 0, dz: MOVE }],
     [

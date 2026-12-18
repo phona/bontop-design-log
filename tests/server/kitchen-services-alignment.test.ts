@@ -194,11 +194,11 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 test('厨房全部墙插按批准坐标落位，回路成员与路由端点同源', () => {
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
-    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 1.25, 3],
+    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 0.40, 1], // 2026-12-19 西南矮柜插座只留 1 位（排插扩展备用）、离地高 h0.40（30–45cm 为离地高度口径）
     ['sock_kitchen_oven', 'socket', 10.9255, -1.03, 1.15, 1], // 2026-12-18 删嵌入微蒸烤，专线挪东墙与通用插座并排
-    ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 5],
+    ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 3],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
-    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 5 位 + 西墙矮柜 3 位（2026-12-14 业主裁定 PUB-07 由 2 位补到 3 位）+ 导台 2 位。
+    // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 3 位（2026-12-19业主裁定由5位减定，与烤箱专线共4位）+ 西墙矮柜 1 位（2026-12-19只留1位排插扩展）+ 导台 2 位。
     ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
     ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.785, 0.50, 1], // 2026-12-16 幕墙橱柜柜排后退南移 0.10m
     ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
@@ -237,7 +237,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const resolved = resolveMepRoutes(coordination, sources);
   // 2026-12-05 走地整改（2026-12-06 在新基线落地）：烤箱 / 洗碗机 / 机器人 / 净水器四个低位点改走垫层，
   // 原走顶专线由 strong-floor-* 接替；sock_kitchen_east_counter 已随厨房照明并线删除，不再有对应走地路线。
-  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']);
+  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier', 'sock_kitchen_island_floor']); // 2026-12-19 导台专线改走地
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
     // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。

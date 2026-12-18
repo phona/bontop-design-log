@@ -364,7 +364,7 @@ describe('element census snapshot', () => {
     const result = deriveElementStates({ elements, issues: [] });
     const statusById = new Map(result.states.map((state) => [state.id, state.status]));
     const gate = checkBlockers(elements as BlockerSubject[], (subject) => statusById.get(subject.id));
-    assert.equal(gate.checked, 29, `受门禁管辖的 pending/undeclared 构件数：2026-12-16 业主确认冰箱插座改机身上方 h2.02m，sock_fridge_living status pending→inferred、离开本门禁（铭牌终核仍挂 blocker），31→30，再删退役机器人插座 30→29：${gate.checked}`); // 2026-12-14 室内点位与开关 sock_kitchen_purifier 改 pending 30→31；2026-12-14 网络汇聚点进导台柜，sock_weakbox 由 pending 改 inferred、离开本门禁，31→30，再删退役机器人插座 30→29；2026-12-11 sock_master_projector（pending 地插）退役，32→31；2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
+    assert.equal(gate.checked, 28, `受门禁管辖的 pending/undeclared 构件数：2026-12-16 业主确认冰箱插座改机身上方 h2.02m，sock_fridge_living status pending→inferred、离开本门禁（铭牌终核仍挂 blocker），31→30，再删退役机器人插座 30→29：${gate.checked}`); // 2026-12-14 室内点位与开关 sock_kitchen_purifier 改 pending 30→31；2026-12-14 网络汇聚点进导台柜，sock_weakbox 由 pending 改 inferred、离开本门禁，31→30，再删退役机器人插座 30→29；2026-12-11 sock_master_projector（pending 地插）退役，32→31；2026-12-06 浴霸线控面板追改：无线面板删除 33→32，两个新线控面板为 inferred，不进本门禁；2026-12-06 主卫浴霸无线米家面板 switch_mbath_batheheater 新增（pending_selection）32→33；2026-12-04 客厅机器人备用插座退役为 pending 后 31→32
     assert.deepEqual(gate.issues.map((issue) => formatBlockerIssue(issue)), [], '每个 pending/undeclared 构件都必须带结构完整的 blocker');
     // 反向锚：门禁不是恒真式——把一个对象的 blocker 抹掉，它必须报红。
     const stripped = elements.map((item) => (item.id === 'electrical:sock_child_ac' ? { ...item, blocker: undefined } : item));

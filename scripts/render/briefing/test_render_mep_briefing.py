@@ -24,7 +24,11 @@ from render_mep_briefing import (  # noqa: E402
     read_configs, resolve_label_height_count, short_route_name,
     unassigned_point_rows, wall_dimension_text, wrap_text,
     ROUTE_ALPHAS, ROUTE_LINEWIDTHS,
-    _legend_label_entry, _legend_line_entries, _legend_point_entries, _pending_name,
+    LEADER_COLOR, LEADER_LINESTYLE, LEADER_LINEWIDTH,
+    LabelPlacer, Sheet, check_leader_anchor, estimate_text_size_mm,
+    leader_anchor_for_bbox, measure_text_size_mm,
+    _legend_label_entry, _legend_leader_entry,
+    _legend_line_entries, _legend_point_entries, _pending_name,
     _legend_route_entries, room_label_anchor, _dedupe_label,
     furniture_label_text, furniture_rows, furniture_zh_name,
     group_furniture_entities, is_major_furniture,
@@ -529,6 +533,104 @@ class TestConstructionPack(unittest.TestCase):
         for circuit in topology["circuits"]:
             self.assertTrue(circuit.get("breaker"), circuit["id"])
             self.assertTrue(circuit.get("wire_size"), circuit["id"])
+
+
+class TestLabelLeader(unittest.TestCase):
+    """2026-12-19 引线悬空修复：旧估宽 len*1.18 膨胀约 1.5 倍，
+    左置标注引线端点落在虚构框边、离真实文字悬空。"""
+
+    def _make_ax(self):
+        import matplotlib.pyplot as plt
+        fig = plt.figure(figsize=(16.54, 11.69), dpi=220)
+        self.addCleanup(plt.close, fig)
+        ax = fig.add_axes([0.012, 0.198, 0.976, 0.727])
+        view = (0, 12000, 0, 6316)  # 长宽比与 axes 一致（等比不变形）
+        ax.set_xlim(view[0], view[1])
+        ax.set_ylim(view[2], view[3])
+        ax.set_aspect("equal")
+        ax.axis("off")
+        mm_per_pt = (view[1] - view[0]) / (16.54 * 0.976 * 72)
+        return ax, view, mm_per_pt
+
+    def test_estimate_east_asian_weighted_no_inflation(self):
+        # 全角 1em、半角 0.55em、无 1.18 膨胀系数
+        w, _h = estimate_text_size_mm("冰箱AB12", 10, 10)
+        self.assertAlmostEqual(w, (2 + 4 * 0.55) * 100)
+        w, _h = estimate_text_size_mm("冰箱", 10, 10)
+        self.assertAlmostEqual(w, 200)
+
+    def test_measure_real_width_not_inflated(self):
+        ax, _view, mm_per_pt = self._make_ax()
+        text = "12.冰箱专用插座 高2.02m"
+        w, h = measure_text_size_mm(ax, text, 8.5, mm_per_pt)
+        old_inflated = len(text) * 8.5 * mm_per_pt * 1.18
+        self.assertLess(w, old_inflated * 0.8)
+        est_w, _ = estimate_text_size_mm(text, 8.5, mm_per_pt)
+        self.assertLess(abs(w - est_w) / est_w, 0.1)
+        self.assertGreater(h, 0)
+
+    def test_leader_anchor_side_midpoints(self):
+        bbox = (1000, 2000, 3000, 2400)
+        self.assertEqual(leader_anchor_for_bbox(0, 2200, bbox),
+                         (1000, 2200, "left"))
+        self.assertEqual(leader_anchor_for_bbox(5000, 2200, bbox),
+                         (3000, 2200, "right"))
+        self.assertEqual(leader_anchor_for_bbox(2000, 0, bbox),
+                         (2000, 2000, "bottom"))
+        self.assertEqual(leader_anchor_for_bbox(2000, 5000, bbox),
+                         (2000, 2400, "top"))
+
+    def test_check_leader_anchor_rejects_dangling(self):
+        bbox = (1000, 2000, 3000, 2400)
+        self.assertEqual(check_leader_anchor((3000, 2200), bbox), 0)
+        with self.assertRaises(ValueError):
+            check_leader_anchor((3400, 2200), bbox, "冰箱专用插座")
+
+    def test_close_label_has_no_leader(self):
+        ax, view, mm_per_pt = self._make_ax()
+        placer = LabelPlacer(mm_per_pt, view=view)
+        placer.place(ax, 6000, 3158, "12.冰箱专用插座 高2.02m",
+                     "#D32F2F", 8.5)
+        self.assertEqual(len(ax.texts), 1)
+        self.assertEqual(len(ax.lines), 0)  # 贴身（<300mm）不画引线
+
+    def test_far_left_label_leader_anchored_to_real_bbox(self):
+        ax, view, mm_per_pt = self._make_ax()
+        placer = LabelPlacer(mm_per_pt, view=view)
+        x, y = 8000, 3158
+        # 封死右侧/居中与近距左侧候选，逼标注远置到点位左上方——
+        # 正是旧估宽下引线端点悬空的左置形态
+        placer.reserve(x, 0, 4000, view[3])
+        placer.reserve(x - 700, 0, 700, view[3])
+        text = "12.冰箱专用插座 高2.02m"
+        bbox = placer.place(ax, x, y, text, "#D32F2F", 8.5)
+        self.assertLess(bbox[2], x)  # 左置
+        old_inflated = len(text) * 8.5 * mm_per_pt * 1.18
+        self.assertLess(bbox[2] - bbox[0], old_inflated * 0.8)
+        self.assertEqual(len(ax.lines), 1)
+        line = ax.lines[0]
+        self.assertEqual(line.get_color(), LEADER_COLOR)
+        self.assertEqual(line.get_linestyle(), LEADER_LINESTYLE)
+        self.assertEqual(line.get_linewidth(), LEADER_LINEWIDTH)
+        tx, ty = line.get_xdata()[-1], line.get_ydata()[-1]
+        # 端点锚真实包围盒右（朝点位）边中点，自检 ≤2mm
+        self.assertAlmostEqual(tx, bbox[2], delta=2)
+        self.assertAlmostEqual(ty, (bbox[1] + bbox[3]) / 2, delta=2)
+        self.assertLessEqual(check_leader_anchor((tx, ty), bbox, text), 2)
+
+    def test_legend_leader_entry(self):
+        kind, color, label, lw = _legend_leader_entry()
+        self.assertEqual(kind, "dotted_line")
+        self.assertEqual(color, LEADER_COLOR)
+        self.assertEqual(label, "灰细线＝标注引线，非管线")
+        self.assertEqual(lw, LEADER_LINEWIDTH)
+
+    def test_region_points_style_still_zero_routes(self):
+        # 区域点位图零走线不因引线修复回潮：points 直接返回空计数
+        sheet = object.__new__(Sheet)
+        self.assertEqual(
+            sheet.draw_routes(["strong_power"], room_ids=["kitchen"],
+                              style="points"), {})
 
 
 if __name__ == "__main__":
