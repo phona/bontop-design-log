@@ -142,6 +142,8 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   const wallBox = new THREE.Box3().setFromObject(wallFixture);
   assert.ok(Math.abs(wallBox.min.y - 0.36) < 1e-6 && Math.abs(wallBox.max.y - 0.66) < 1e-6, `wall bedside y[${wallBox.min.y},${wallBox.max.y}]`);
   assert.ok(Math.abs((hosts.get('bese.bedside_cabinet')?.z ?? NaN) - 7.62) < 1e-9);
+  // 2026-12-18晚客房北侧加同型墙挂柜双侧对称：中心z5.42（距床北缘5.62留50mm），衣柜最东扇限开约54°东仓低频。
+  assert.ok(Math.abs((hosts.get('bese.bedside_cabinet_north')?.z ?? NaN) - 5.42) < 1e-9);
   const guestWall = buildFixture('bedside_cabinet_wall_300'); assert.ok(guestWall);
   guestWall.updateMatrixWorld(true);
   const guestWallBox = new THREE.Box3().setFromObject(guestWall);
