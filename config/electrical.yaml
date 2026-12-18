@@ -319,6 +319,17 @@
   count: 1
   host_intent: "主卧卫生间侧西墙备用网口（h=0.30）"
   note: "2026-12-19 业主裁定：卫生间侧西墙备用插座旁留网口。强弱电不可同盒同管：本点独立86底盒、φ25独立管走地，与 sock_master_bath_exit_west（along 0.45）中心距250mm，满足信息插座与电源插座≥200mm间距；同面板组合插座（五孔+RJ45一体）因强弱同盒不采用。解算约(0.3804,2.6550)。"
+- id: sock_master_sw_lamp
+  status: inferred
+  room: master_bedroom
+  type: socket
+  absolute: true
+  host_intent: "主卧西南角明装插座（矮柜背板固定、绿植/矮柜遮挡，h=0.25）"
+  x: 1.15
+  z: 8.98
+  height: 0.25
+  count: 2
+  note: "2026-12-19业主裁定：主卧西南角插座明装出来、用绿植或矮柜挡一挡，走落地台灯补光，灯控走智能家居（常带电、不设墙控开关，智能灯/智能插座控制）。纠正口径：不砌矮墙、不动玻璃/玻璃框/排水孔，明装盒固定在矮柜背板上（柜移位盒随柜走，线缆柜后 PVC 线槽收尾、留检修余量），绿植/矮柜遮挡；落位 x1.15/z8.98/h0.25 在帘弧南切点 x0.895 以东、帘轨 z9.32 以北，不压帘布；落地台灯拟柜东侧 x≈1.85。2位：落地灯常插1位+备用1位，归 ordinary_power_master，走地支线 strong-floor-master-sw-lamp 自南床头回路引出。远距离用电靠本明装点+排插扩展，不预埋锁死"
 - id: sock_master_north_spare
   status: inferred
   room: master_bedroom
