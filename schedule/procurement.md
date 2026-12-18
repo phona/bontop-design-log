@@ -954,13 +954,13 @@ JSR61201 分区数量含冗余，按同型号冗余池调拨，不必逐区卡�
 
 **2026-12-14 室内点位与开关增量（本节实算与口径）**
 
-- 点位净变化：新增 `sock_corridor_west_sensor_night`（CTRL-03）、`sock_master_bath_exit_west` / `sock_master_entry_north`（PRIV-04）；删除 `light_child_desk_soffit`（CTRL-18）；`sock_gbath_vanity_2` 改 2 位（PRIV-14）、`sock_kitchen_appliance_cabinet` 改 3 位（PUB-07）、`sock_kitchen_purifier` 由柜侧挂载改墙锚候选（PUB-08，待柜商隔仓图）。按 `config/electrical.yaml` 实算（2026-12-16 更新：新增 `switch_dining_entry`、`switch_dining` 单控改双控）：插座 `socket` **59**（含待确认的 `sock_kitchen_purifier`）、地插 `floor_socket` 0、网口 `network` 8、开关点位 17（`switch`×5 + `switch_2way`×12，键数 20）、控制组 12。数量按最终 config 实算，SKU 未定、不编价格。
+- 点位净变化：新增 `sock_corridor_west_sensor_night`（CTRL-03）、`sock_master_bath_exit_west` / `sock_master_entry_north`（PRIV-04）；删除 `light_child_desk_soffit`（CTRL-18）；`sock_gbath_vanity_2` 改 2 位（PRIV-14）、`sock_kitchen_appliance_cabinet` 改 2 位（2026-12-19业主裁定，原3位作废）、`sock_kitchen_purifier` 由柜侧挂载改墙锚候选（PUB-08，待柜商隔仓图）。按 `config/electrical.yaml` 实算（2026-12-16 更新：新增 `switch_dining_entry`、`switch_dining` 单控改双控）：插座 `socket` **59**（含待确认的 `sock_kitchen_purifier`）、地插 `floor_socket` 0、网口 `network` 8、开关点位 17（`switch`×5 + `switch_2way`×12，键数 20）、控制组 12。数量按最终 config 实算，SKU 未定、不编价格。
 - 中途开关落点位：**2 只一开多控** = `switch_master_bed_north`（主卧三控）、`switch_guest_bed_n`（书房/客房三控）；**10 只一开双控** = 客厅两端 `switch_living_entrance` / `switch_living_corridor`（各双键双控）、餐厅两端 `switch_dining_entry` / `switch_dining`、儿童房 `switch_child` / `switch_child_bed`、主卧两端 `switch_master_door` / `switch_master_bed_l`、客房两端 `switch_study` / `switch_guest_bed`；其余 5 只一开单控（2026-12-16：新增 `switch_dining_entry`、`switch_dining` 改双控后由 8 只双控 + 6 只单控更新为 10 + 5）。补齐中途开关采购（2 只一开多控）。
 - CTRL-09 智能多控条件：保留物理多控接线，每个开关盒已留 L/N/灯控 3×1.5mm² 零火线、可换零火版智能开关；是否支持「开关转无线」与多控组合、最小负载按米家生态开关官方说明书实查后确认，不凭印象写成已证实。
 - 厨房双开面板（双开单控）键序写死（CTRL-17）：键 1（上/左模块）= 任务层 `light_kitchen_soffit_1..3`，键 2（下/右模块）= 环境层 `light_kitchen_panel_1..2`；面板贴标签，矮柜台面电器靠北放、不遮开关。
 - 走廊 `sock_corridor_sensor_night` 及 CTRL-03 同款选带感应夜灯的插座款式（不占孔）；走廊不另补清扫插座；固定夜灯与感应夜灯插座均必须自带光控 + 人体/触摸感应（CTRL-12）。
 - 面板色值对齐门扇奶白 `#f2ede2`（CROSS-02，实物对色；品牌候选里的灰色/菱花白描述以对色结果为准）；面板高度按房间家具定，逐点见 `docs/panel-layout.md`（生成器派生）。
-- 客卫台盆 `sock_gbath_vanity_2` 东位 2 位（西 1 + 东 2 = 3 位）、配薄型防水盖（PRIV-14/PRIV-15）；厨房矮柜 `sock_kitchen_appliance_cabinet` 3 位（电饭煲 + 2 备用，PUB-07）。
+- 客卫台盆 `sock_gbath_vanity_2` 东位 2 位（西 1 + 东 2 = 3 位）、配薄型防水盖（PRIV-14/PRIV-15）；厨房西南矮柜 `sock_kitchen_appliance_cabinet` 2 位（电饭煲 + 1 备用）。
 - NET（2026-12-14 业主追加裁定）：路由器留岛台东柜（`sock_gateway` / `net_gateway`），光猫+交换机放回原弱电箱（`panel_weak_entry_left` / `sock_weakbox`，既有 `weak-floor-gateway` 为 LAN 上行）；岛台东柜只保留路由器及其插座/网口；路由器/交换机 SKU 仍待定、不编价。
 - 只写记录不加点：主卧不放电视/投影、不做影音预留（PRIV-05）；餐桌不加点位，长线电器从岛台侧或餐边柜引线（PUB-02，线长约 1.2–1.5m 按实际商品复核）；沙发取电接受插线板（PUB-03，由客厅东南通用位 `sock_living_water` 经可移 3m 插线板临时取电）；可视门铃不加点、待量房开箱核实登记（PUB-05，OI-106）；入户花园开发商已有灯、不新增（PUB-11 关闭）。
 
