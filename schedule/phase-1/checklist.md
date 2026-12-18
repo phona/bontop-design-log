@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"c3dbb2d7e8c26be116a4ada2ba55382b8cf1c949d84d55dce80e006614b4b358","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"e371294aac69c23e38ed9501b6a4c99b263baa7afbf8fa01a021aec2267e23ac","config/electrical.yaml":"5e004e93b9d5c7d9e29d83ebf20b63b33a2cc66f8f4d688d73003aa04ca79118","config/house.yaml":"d1b2f1f3749375eb410453ca18ada872c3e6851069c5c179f7803f4e2eef60c7","config/hvac.yaml":"aeb63be2b67a53c01bde63d1f828dabbf2278aba8bf6d85ae0b4e193105dd4d0","config/layout/model-geometry.yaml":"a440e70e47a693dc42ada812c416ba23a005017456a98a62bbe55085fa644db2","config/mep-hvac-coordination.yaml":"0cf68381214402d209d7317caa4648b164dd204700aaaea5298b4584042260db","config/model-package-links.yaml":"9113d13dd23c028e8b3069a47ff3a215f51bf8e0ad3f0401e3da5d598ede8563","config/model/envelope/ceiling.yaml":"1f2dd577f5a88deb93ddd891a16383971f607d3a6b08778f9401231d875d007a","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"fe0412bd28ee028d76bd89b78ac0037f928d20ad91a50d1bb5d3b7e81b5f602c","config/plumbing.yaml":"2ad15a021dbdb5144e91142a326e07cd741f9c6b7b452c0ec33c540654c09b56","schedule/phase-1/control.yaml":"9d4448ff8c285d908a0d312b0132662b760a0185715fed5383b6dffdc54ce58e","schedule/phase-scope.yaml":"ab1f4996c9a7f0f4704d2a8c3a4fb175f72927ee0428d7c387c80f680dfcffbc","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"c3dbb2d7e8c26be116a4ada2ba55382b8cf1c949d84d55dce80e006614b4b358","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"e371294aac69c23e38ed9501b6a4c99b263baa7afbf8fa01a021aec2267e23ac","config/electrical.yaml":"5e004e93b9d5c7d9e29d83ebf20b63b33a2cc66f8f4d688d73003aa04ca79118","config/house.yaml":"d1b2f1f3749375eb410453ca18ada872c3e6851069c5c179f7803f4e2eef60c7","config/hvac.yaml":"aeb63be2b67a53c01bde63d1f828dabbf2278aba8bf6d85ae0b4e193105dd4d0","config/layout/model-geometry.yaml":"a440e70e47a693dc42ada812c416ba23a005017456a98a62bbe55085fa644db2","config/mep-hvac-coordination.yaml":"0cf68381214402d209d7317caa4648b164dd204700aaaea5298b4584042260db","config/model-package-links.yaml":"9113d13dd23c028e8b3069a47ff3a215f51bf8e0ad3f0401e3da5d598ede8563","config/model/envelope/ceiling.yaml":"1f2dd577f5a88deb93ddd891a16383971f607d3a6b08778f9401231d875d007a","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"fe0412bd28ee028d76bd89b78ac0037f928d20ad91a50d1bb5d3b7e81b5f602c","config/plumbing.yaml":"2ad15a021dbdb5144e91142a326e07cd741f9c6b7b452c0ec33c540654c09b56","schedule/phase-1/control.yaml":"ef8c7c5c34b27980ed681c4edb27c3a982f4b945d9303fae9e3564896ce07fb0","schedule/phase-scope.yaml":"ab1f4996c9a7f0f4704d2a8c3a4fb175f72927ee0428d7c387c80f680dfcffbc","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工、预算与验收统一审计清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:c462dd4af1c2371e81e792511798a41f5f6f1396932bca4be53211fb37cc93a3`（17 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:66eba08cb54b8f205621ee8052d18e7fd07577ff0fc404a3896a051438276473`（17 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-10-20  
 > 当前阶段：pre_handover；总体状态：planning
 
@@ -225,7 +225,7 @@
 ## PKG-010｜施工现场保护与施工位置标记
 
 - 通俗说明：拆改师傅进场后先保护电梯、公区、入户门、窗户和已有成品——其中全屋玻璃在拆改前贴PE保护膜防切门洞水泥浆溅射划伤、智能锁包覆——再把图纸上的墙体、门洞、柜体、水电、空调和吊顶位置标到现场；各方核对无误后才开始拆改。该项暂列0元，优先要求包含在施工合同中。
-- 预算：¥0；合同：—；已付：¥0；预测：—
+- 预算：¥0；合同：¥1,600；已付：¥1,600；预测：—
 - 依赖：PKG-005；就绪：`blocked`；执行：`not_started`
 - 责任角色：拆改师傅、业主；付款门槛：`GATE-010-SITE-READY`
 - 当前付款门槛状态：`pending`
@@ -254,7 +254,7 @@
 ## PKG-020｜拆改、墙体新建与清运
 
 - 通俗说明：按确认图纸拆除允许拆除的墙体或构件，新建隔墙和门洞，并把施工垃圾运走；任何墙体性质未确认时都不能先拆再说。2026-12-15 起热水器迁生活阳台西墙，本包含其 2 个穿墙孔（热水共段 φ40 @h0.18、回水 φ32 @h0.35，均 w_balc_south 东段）的开孔、套管、封堵与修补，须先完成结构会签；排烟/冷水/燃气均不穿墙（排烟出北平台上方、冷水与插座专线走阳台门洞地面过线）。参考同户型半包实付（拆砌人工6,000元+物业垃圾清运1,059元），本包由5,000元上调至7,000元，差额2,000元经业主批准从未分配额度划拨。
-- 预算：¥7,000；合同：—；已付：¥0；预测：—
+- 预算：¥7,000；合同：¥9,274；已付：¥8,874；预测：—
 - 依赖：PKG-010；就绪：`blocked`；执行：`not_started`
 - 责任角色：拆改师傅、业主；付款门槛：`GATE-020-COMPLETE`
 - 当前付款门槛状态：`pending`
@@ -510,7 +510,7 @@
 ## PKG-060｜泥瓦与铺贴
 
 - 通俗说明：修正墙地面高低差，铺贴地砖、全屋已声明墙砖与窗边防水台砖，处理门槛、地漏坡度、砖缝及边角；重点检查空响、平整和排水积水。
-- 预算：¥30,000；合同：—；已付：¥0；预测：—
+- 预算：¥30,000；合同：—；已付：¥17,000；预测：—
 - 依赖：PKG-050；就绪：`blocked`；执行：`not_started`
 - 责任角色：瓦工师傅、业主；付款门槛：`GATE-060-COMPLETE`
 - 当前付款门槛状态：`pending`

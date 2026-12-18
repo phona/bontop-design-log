@@ -680,8 +680,10 @@ facts:
         extract: '定标成交[^\n]{0,160}?合计\s*([\d,]+)\s*元'
         severity: error
         expect_matches: 1
+      # 2026-12-18：PKG-010/PKG-020 新增 contracted_cny 后裸 contracted_cny 不再唯一，
+      # 正则锚到 PKG-030 的 planned+contracted 对（空调包 planned=contracted=36,000）。
       - path: schedule/phase-1/control.yaml
-        extract: 'contracted_cny:\s*([\d,]+)'
+        extract: 'planned_cny: 36000\s+contracted_cny:\s*([\d,]+)'
         severity: error
         expect_matches: 1
       - path: config/house.yaml
