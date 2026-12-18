@@ -115,9 +115,10 @@ describe('ProjectCatalog', () => {
     assert.ok(detail.room.width > 0);
     assert.ok(detail.room.depth > 0);
     assert.ok(detail.walls.length > 0, 'must find boundary walls');
-    assert.ok(detail.furnishings.counts.bed_180 === 1);
-    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_180');
-    assert.ok(bed, 'bed_180 must be a placed item');
+    // 2026-12-18 #355 主卧床改 2m 宽 bed_200（id 保留 mb.bed_180），计数随 type 走。
+    assert.ok(detail.furnishings.counts.bed_200 === 1);
+    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_200');
+    assert.ok(bed, 'bed_200 must be a placed item');
     assert.equal(typeof bed.x, 'number');
     assert.equal(typeof bed.z, 'number');
     assert.equal(typeof bed.rotation, 'number');
@@ -133,7 +134,7 @@ describe('ProjectCatalog', () => {
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
-    assert.equal(mbCounts.bed_180, 1);
+    assert.equal(mbCounts.bed_200, 1, '2026-12-18 #355 主卧床 bed_180→bed_200（2m 宽）');
     assert.equal(mbCounts.mattress_180, 1, 'count-only mattress still counted');
     assert.deepEqual(catalog.getFurnishingCounts('nonexistent_room'), {});
   });
