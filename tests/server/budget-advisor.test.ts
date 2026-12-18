@@ -104,10 +104,16 @@ describe('BudgetAdvisor', () => {
     // 省 14,000」这条降级路径消失，全库最大可省从 ~44k 降到 27,387.627——所以缺口取 20k：
     // 仍需 2 个 topic（floor 15,087.627 + dresser 6,600），足以检验「同一 topic 不出两条互斥建议」。
     // 2026-10-22 口径修复：目标改从全额总盘派生（见文件头 fullTotal），缺口仍取 20k、场景不变。
-    const result = advisor.suggest(scheme, total - 10000); // 2026-12-17 floor.default 改指未定价实付砖，floor 降档路径消失，最大可省 10100，缺口改 10k（dresser+wardrobe+bed 三 topic）
+    // 2026-12-17 floor.default 改指未定价实付砖，floor 降档路径消失，最大可省 10100，缺口曾改 10k。
+    // 2026-12-18 #355 新增儿童房/客房 4 个床头柜映射 dresser topic（design-rules
+    // furnishingTypeToTopic），dresser 计价数量 2→6（主卧北柜+三斗柜+新双柜×2），
+    // 按现行登记单价 2200/个、降档候选价 0，单 topic 可省 4400→13200 已独力覆盖 10k 缺口，
+    // 只出 1 条建议是登记变化的真实结果、非 advisor 缺陷；缺口抬到 20k
+    // （dresser 13200 + wardrobe 8400 = 21600 ≥ 20k，实算）恢复「须 2+ topic」场景。
+    const result = advisor.suggest(scheme, total - 20000);
     const topics = result.suggestions.map((s) => s.topic);
     assert.equal(new Set(topics).size, topics.length, 'no duplicate topics');
-    assert.ok(result.suggestions.length >= 2, `needs 2+ topics to cover 10k (got ${result.suggestions.length})`);
+    assert.ok(result.suggestions.length >= 2, `needs 2+ topics to cover 20k (got ${result.suggestions.length})`);
     assert.ok(result.feasible);
     assert.ok(result.resultingTotal <= result.target);
   });

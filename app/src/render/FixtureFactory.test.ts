@@ -440,7 +440,8 @@ describe('wardrobe fixtures', () => {
     expect(size.x).toBeCloseTo(1.8, 5);
     expect(size.y).toBeCloseTo(2.5, 5);
     expect(size.z).toBeCloseTo(0.6, 5);
-    expect(wardrobe.children.filter((child) => child.userData.materialRole === 'door_front')).toHaveLength(3);
+    // 2026-12-18 #355 全屋衣柜统一平开门：buildWardrobe180 门扇 3→4（1.8m 柜每扇 0.45m 四等分）。
+    expect(wardrobe.children.filter((child) => child.userData.materialRole === 'door_front')).toHaveLength(4);
     expect(wardrobe.children.some((child) => child.userData.part === 'interior-shelf')).toBe(true);
     expect(wardrobe.children.every((child) => child.name.length > 0 && child.userData.part && child.userData.materialRole)).toBe(true);
   });
