@@ -146,6 +146,15 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   // ── Furniture ──
   {
     // R3：中浅胡桃细框架 + 暖米灰软包床头，床头板最高 0.80m。
+    type: 'bed_200',
+    parts: [
+      { shape: 'box', size: [2.0, 0.12, 2.0], position: [0, 0.06, 0], color: '#9b7650', roughness: 0.55, part: 'walnut-bed-frame', materialRole: 'frame' },
+      { shape: 'box', size: [1.88, 0.34, 1.86], position: [0, 0.29, 0], color: '#b9a99b', roughness: 0.9, part: 'warm-greige-mattress', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.0, 0.68, 0.08], position: [0, 0.46, -0.96], color: '#b9a99b', roughness: 0.9, part: 'warm-greige-headboard', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.06, 0.10, 1.92], position: [0, 0.13, 0], color: '#8a6545', roughness: 0.6, part: 'walnut-bed-rail', materialRole: 'frame' },
+    ],
+  },
+  {
     type: 'bed_180',
     parts: [
       { shape: 'box', size: [1.8, 0.12, 2.0], position: [0, 0.06, 0], color: '#9b7650', roughness: 0.55, part: 'walnut-bed-frame', materialRole: 'frame' },
@@ -293,14 +302,14 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // R6：380W×350D×500H 候选，薄抽+下部开放层，四条细腿；runtime 最高 0.505m。
+    // 2026-12-18 随2m床北扩收浅：380W×320D×500H（原350深），薄抽+下部开放层，四条细腿；runtime 最高 0.505m。
     type: 'master_bedside_cabinet_350_north',
     parts: [
-      { shape: 'box', size: [0.38, 0.30, 0.35], position: [0, 0.25, 0], color: '#a98258', roughness: 0.55, part: 'bedside-350-open-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.34, 0.018, 0.012], position: [0, 0.39, 0.160], color: '#b08d5e', roughness: 0.5, part: 'bedside-350-thin-drawer-front', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.34, 0.025, 0.31], position: [0, 0.4925, 0], color: '#b08d5e', roughness: 0.5, part: 'bedside-350-top', materialRole: 'countertop' },
-      { shape: 'box', size: [0.07, 0.018, 0.014], position: [0, 0.39, 0.168], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'bedside-350-pull', materialRole: 'hardware' },
-      ...([-0.14, 0.14].flatMap((x) => [-0.13, 0.13].map((z, index) => ({ shape: 'box' as const, size: [0.035, 0.19, 0.035] as [number, number, number], position: [x, 0.095, z] as [number, number, number], color: '#765334', roughness: 0.6, part: `bedside-350-leg-${index + 1}-${x < 0 ? 'l' : 'r'}`, materialRole: 'cabinet_foot' })))),
+      { shape: 'box', size: [0.38, 0.30, 0.32], position: [0, 0.25, 0], color: '#a98258', roughness: 0.55, part: 'bedside-350-open-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.34, 0.018, 0.012], position: [0, 0.39, 0.145], color: '#b08d5e', roughness: 0.5, part: 'bedside-350-thin-drawer-front', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.34, 0.025, 0.28], position: [0, 0.4925, 0], color: '#b08d5e', roughness: 0.5, part: 'bedside-350-top', materialRole: 'countertop' },
+      { shape: 'box', size: [0.07, 0.018, 0.014], position: [0, 0.39, 0.153], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'bedside-350-pull', materialRole: 'hardware' },
+      ...([-0.14, 0.14].flatMap((x) => [-0.11, 0.11].map((z, index) => ({ shape: 'box' as const, size: [0.035, 0.19, 0.035] as [number, number, number], position: [x, 0.095, z] as [number, number, number], color: '#765334', roughness: 0.6, part: `bedside-350-leg-${index + 1}-${x < 0 ? 'l' : 'r'}`, materialRole: 'cabinet_foot' })))),
     ],
   },
   {

@@ -506,7 +506,7 @@ function main(): void {
     maxZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[1],
   };
 
-  const mbBed = placedIndex.get('master_bedroom/bed_180');
+  const mbBed = placedIndex.get('master_bedroom/bed_200') ?? placedIndex.get('master_bedroom/bed_180'); // 2026-12-18 主卧床改2m宽
   const mbTable = placedIndex.get('master_bedroom/master_dressing_table');
   const mbStool = placedIndex.get('master_bedroom/dressing_stool');
   const mbNorthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_north');
@@ -519,7 +519,7 @@ function main(): void {
   // 通顶柜在 z[2.92,4.30]，与 d_mb 门洞（z[4.65,5.55]）无交集；柜门朝西，见 #116 批注。
 
   if (!mbBed) {
-    errors.push('master_bedroom: missing placed bed_180');
+    errors.push('master_bedroom: missing placed bed_200');
   } else {
     warnings.push(`master_bedroom: 南帘顶部盒体 z=${MB_SOUTH_CURTAIN_BOX_NORTH_Z.toFixed(2)} 仅作 ceiling-only 记录；闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] inferred/site_pending，堆叠端 unknown/site_pending，不设地面硬下限`);
   }

@@ -60,6 +60,7 @@ budget:
   # 家具 furnishing type（house.yaml）→ 预算 topic 映射；
   # count 模式据此把 bed_180/bed_150 等归并到 bed topic 计价（修复 type≠topic 漏算）
   furnishingTypeToTopic:
+    bed_200: bed
     bed_180: bed
     bed_150: bed
     mattress_180: mattress
