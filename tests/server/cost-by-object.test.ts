@@ -190,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 44 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：有归属 48 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -216,9 +216,11 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'balcony.dryer',
       'balcony.washer',
       'balcony.water_heater',
+      'bese.bedside_cabinet',
+      'bese.bedside_cabinet_north',
       'bnw.bed_150',
-      'bnw.chair',
-      'bnw.desk',
+      'bnw.bedside_cabinet',
+      'bnw.bedside_cabinet_north',
       'bnw.shelf',
       'bnw.wardrobe_180',
       'gbath.exhaust_fan',
@@ -246,6 +248,8 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
       'ld.low_chest_south',
       'ld.plant_fiddle',
       'ld.side_table',
+      'ld.study_chair',
+      'ld.study_desk',
       'ld.tv_65',
       'ld.wall_cabinet_tall',
       'mb.bed_180',
@@ -336,7 +340,9 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 进入绑定通道，被机器绑定引用的对象 52→54 件（已挂业务链接仍 48 件）。
     // 2026-12-16 厨房 A 方案：装饰罩与东墙两段吊柜退场，新增吊柜带 kitchen.cabinet_hood_band 与北墙烤箱柜
     // kitchen.cabinet_run_north_oven（两件均带反穿模/挂载/包链接通道），被机器绑定引用的对象 54→55 件（已挂业务链接 49 件）。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*55\*\* 件/);
+    // 2026-12-18 B案：儿童房双侧落地柜+客厅学习桌椅经 COST-150-16/17 targets 进反查，
+    // 客房双柜同经 COST-150-15，绑定 55→59 件（已挂业务链接 53 件）。
+    assert.match(inventory, /被机器绑定引用的对象：\*\*59\*\* 件/);
   });
 });
 
