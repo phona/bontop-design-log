@@ -8,6 +8,7 @@ import { buildMultiGlobeChandelierVisual, getMultiGlobeChandelierConfig, getMult
 import { buildSemiFlushDomeVisual, getSemiFlushDomeConfig } from '@shared/render/SemiFlushDomeGeometry';
 import { buildCloudOrbCeilingLightVisual, getCloudOrbCeilingLightConfig } from '@shared/render/CloudOrbCeilingLightGeometry';
 import { buildSlimRingCeilingLightVisual, getSlimRingCeilingLightConfig } from '@shared/render/SlimRingCeilingLightGeometry';
+import { buildFlushDiscCeilingLightVisual, getFlushDiscCeilingLightConfig } from '@shared/render/FlushDiscCeilingLightGeometry';
 import { buildLedStripVisual, buildPanelLightVisual } from '@shared/render/LightingFixtureBuilder';
 
 /**
@@ -392,6 +393,10 @@ export class InteriorLightingSystem {
     // 2026-12-11 第三轮根因：贴顶薄环分支只在 LightingFixtureBuilder（导出路径）有，
     // 浏览器用的 InteriorLightingSystem 从来没接过——主灯一直回落到 0.2m 半球白盘，
     // 前两轮只调环管/颜色全改在浏览器读不到的值上。按 LightingFixtureBuilder 的同顺序补上。
+    // 2026-12-18 7+1：贴顶薄盘（米家/wow），与导出路径共用同一几何。
+    const flushDiscConfig = getFlushDiscCeilingLightConfig(this.lighting, fixture.id);
+    if (flushDiscConfig) return buildFlushDiscCeilingLightVisual(fixture, flushDiscConfig, color);
+
     const slimRingConfig = getSlimRingCeilingLightConfig(this.lighting, fixture.id);
     if (slimRingConfig) return buildSlimRingCeilingLightVisual(fixture, slimRingConfig, color);
 

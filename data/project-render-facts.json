@@ -5,56 +5,79 @@
       {
         "id": "light_living_dome",
         "type": "dome",
-        "style": "slim_ring_ceiling_light",
-        "finish": "brass_opal",
-        "outerDiameter": 1,
-        "ringRadius": 0.46,
-        "ringTubeRadius": 0.04,
-        "diffuserDiameter": 0.82,
-        "diffuserThickness": 0.02,
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "rect",
+        "width": 0.6,
+        "depth": 0.9,
         "totalThickness": 0.06,
-        "canopyDiameter": 0.3,
-        "canopyThickness": 0.02
+        "halo": false
       },
       {
         "id": "light_dining_pendant",
         "type": "ceiling_light",
-        "style": "antique_cloud_orb_ceiling_light",
-        "finish": "walnut_pe_opal",
-        "outerDiameter": 0.5,
-        "canopyThickness": 0.026,
-        "diffuserDepth": 0.11,
-        "cloudRingRadius": 0.15,
-        "lobeLayers": 2,
-        "lobesPerLayer": 10,
-        "layerOffsetDeg": 18,
-        "lobeTangentialDiameter": 0.14,
-        "lobeRadialDiameter": 0.15,
-        "lobeHeight": 0.065,
-        "wireRadius": 0.0025,
-        "hangingBalls": [
-          {
-            "id": "short_left",
-            "xOffset": -0.07,
-            "zOffset": 0,
-            "cordLength": 0.23,
-            "diameter": 0.06
-          },
-          {
-            "id": "medium_right",
-            "xOffset": 0.07,
-            "zOffset": 0,
-            "cordLength": 0.28,
-            "diameter": 0.06
-          },
-          {
-            "id": "long_center",
-            "xOffset": 0,
-            "zOffset": 0.07,
-            "cordLength": 0.4,
-            "diameter": 0.06
-          }
-        ]
+        "style": "flush_disc_ceiling_light",
+        "finish": "silver_white",
+        "shape": "round",
+        "width": 0.5,
+        "depth": 0.5,
+        "totalThickness": 0.02,
+        "halo": true
+      },
+      {
+        "id": "light_master_dome",
+        "type": "dome",
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "round",
+        "width": 0.45,
+        "depth": 0.45,
+        "totalThickness": 0.06,
+        "halo": false
+      },
+      {
+        "id": "light_parent_dome",
+        "type": "dome",
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "round",
+        "width": 0.45,
+        "depth": 0.45,
+        "totalThickness": 0.06,
+        "halo": false
+      },
+      {
+        "id": "light_child_dome",
+        "type": "dome",
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "round",
+        "width": 0.35,
+        "depth": 0.35,
+        "totalThickness": 0.06,
+        "halo": false
+      },
+      {
+        "id": "light_study_dome",
+        "type": "dome",
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "round",
+        "width": 0.35,
+        "depth": 0.35,
+        "totalThickness": 0.06,
+        "halo": false
+      },
+      {
+        "id": "light_balcony_dome",
+        "type": "dome",
+        "style": "flush_disc_ceiling_light",
+        "finish": "matte_white",
+        "shape": "round",
+        "width": 0.25,
+        "depth": 0.25,
+        "totalThickness": 0.06,
+        "halo": false
       }
     ]
   },
