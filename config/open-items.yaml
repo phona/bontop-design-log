@@ -315,7 +315,7 @@ items:
     subject: 厨房框线柜门+黄铜拉手
     owner: 业主
     trigger: 橱柜定稿前
-    current_state: 法式柜门仅限厨房/玄关/主卫薄柜三处定制，衣柜维持成品推拉门（DEC-2026-08-02-013 不动）；kitchen_cabinet 池 +1.5~3k
+    current_state: 法式柜门仅限厨房/玄关/主卫薄柜三处定制，衣柜2026-12-18业主裁定全屋统一平开门（推拉门DEC-2026-08-02-013口径作废；儿童房扇开不满90°待裁定）；kitchen_cabinet 池 +1.5~3k
     needs: '`{是否立项, 预算 +1.5~3k}`'
     reversal: owner=业主；触发=橱柜定稿前
     carrier: schedule/procurement.md §05 橱柜与台面；config/materials.yaml `cabinet_board_01` / `hardware_01`

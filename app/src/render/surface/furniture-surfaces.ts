@@ -61,6 +61,10 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
     countertop: { process: 'wood', normalScale: 0.18 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
   },
+  bed_200: {
+    frame: { process: 'wood', normalScale: 0.18 },
+    upholstery: { process: 'fabric', normalScale: 0.32 },
+  },
   bed_180: {
     frame: { process: 'wood', normalScale: 0.18 },
     upholstery: { process: 'fabric', normalScale: 0.32 },

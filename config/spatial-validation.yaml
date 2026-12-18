@@ -94,6 +94,7 @@ furniture_profiles:
   # ── freestanding：可移动成品家具 / 家电 / 洁具 / 饰品 ──
   adjustable_dumbbell_pair: { profile: freestanding }
   bed_150: { profile: freestanding }
+  bed_200: { profile: freestanding }
   bed_180: { profile: freestanding }
   bench_adjustable: { profile: freestanding }
   chair: { profile: freestanding }
