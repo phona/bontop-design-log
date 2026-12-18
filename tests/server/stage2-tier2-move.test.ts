@@ -106,7 +106,7 @@ const UNTOUCHED_FURNITURE = [
   'ld.dining_table', 'ld.entry_half_height_cabinet', 'mb.bed_180',
   'bnw.bed_150', 'bese.bed_180', 'ld.tv_65',
 ];
-const UNTOUCHED_POINTS = ['night_living_mid', 'sock_child_desk']; // 2026-11-28 地插方案落地：sock_living_table 已删，改以儿童房绝对地插 sock_child_desk 补位
+const UNTOUCHED_POINTS = ['sock_gateway', 'sock_child_desk']; // 2026-12-19 night_living_mid 取消，改以导台柜挂载点 sock_gateway 补位
 
 function singleDeclarationMove(
   furnishings: FurnishingsYaml,

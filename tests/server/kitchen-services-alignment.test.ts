@@ -237,7 +237,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const resolved = resolveMepRoutes(coordination, sources);
   // 2026-12-05 走地整改（2026-12-06 在新基线落地）：烤箱 / 洗碗机 / 机器人 / 净水器四个低位点改走垫层，
   // 原走顶专线由 strong-floor-* 接替；sock_kitchen_east_counter 已随厨房照明并线删除，不再有对应走地路线。
-  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']);
+  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier', 'sock_kitchen_island_floor']); // 2026-12-19 导台专线改走地
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
     // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。

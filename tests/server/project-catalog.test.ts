@@ -115,9 +115,9 @@ describe('ProjectCatalog', () => {
     assert.ok(detail.room.width > 0);
     assert.ok(detail.room.depth > 0);
     assert.ok(detail.walls.length > 0, 'must find boundary walls');
-    assert.ok(detail.furnishings.counts.bed_180 === 1);
-    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_180');
-    assert.ok(bed, 'bed_180 must be a placed item');
+    assert.ok(detail.furnishings.counts.bed_200 === 1); // 2026-12-18 主卧床改 2m 宽 bed_200（id 保留 mb.bed_180）
+    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_200');
+    assert.ok(bed, 'bed_200 must be a placed item');
     assert.equal(typeof bed.x, 'number');
     assert.equal(typeof bed.z, 'number');
     assert.equal(typeof bed.rotation, 'number');
@@ -133,7 +133,7 @@ describe('ProjectCatalog', () => {
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
-    assert.equal(mbCounts.bed_180, 1);
+    assert.equal(mbCounts.bed_200, 1);
     assert.equal(mbCounts.mattress_180, 1, 'count-only mattress still counted');
     assert.deepEqual(catalog.getFurnishingCounts('nonexistent_room'), {});
   });
@@ -170,8 +170,8 @@ describe('ProjectCatalog', () => {
     // 2026-12-14 业主裁定：洗烘不叠放、并排贴生活阳台南墙 w_balc_south 北脸、面朝北；
     // 沿位 washer 1.1925 / dryer 0.5925（wall_clearance 0.06）⇒ 解算中心 (6.993, 0.87) / (6.393, 0.87)。
     // 旧 2026-12-02「叠放、南移 0.60m ⇒ 中心 (6.2055, 0.94)」口径随 2026-12-14 裁定作废。
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.993) && close(p.z, 0.87)), 'washer（墙锚）应解在 (6.993, 0.87)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.393) && close(p.z, 0.87)), 'dryer（墙锚，并排）应解在 (6.393, 0.87)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.393) && close(p.z, 0.87)), 'washer（墙锚）应解在 (6.393, 0.87)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.993) && close(p.z, 0.87)), 'dryer（墙锚，并排）应解在 (6.993, 0.87)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {

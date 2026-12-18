@@ -73,11 +73,11 @@ const SHAFT_USERS = [
   'strong-floor-kitchen-kitchen-purifier', // 2026-12-18 RO移台盆下强电改电箱经shaft_entry落地
   // 2026-12-14：sock_gateway 随网络汇聚点改挂导台柜，本线改从配电箱经 shaft_entry 落地，加入本表。
   'strong-floor-living-gateway',
-  'strong-floor-living-night-living-mid',
+  // 2026-12-19 玄关柜面插座取消，strong-floor-living-night-living-mid 随点位删除退出本表。
   'strong-floor-master-master-bed-l',
   'strong-floor-oven-kitchen-oven',
   'strong-floor-rooms-study-extra',
-  'strong-floor-study-parent-desk',
+  'strong-floor-study-desk-south', // 2026-12-19 书桌南移南段簇专线（原 strong-floor-study-parent-desk 更名/改道）
   'strong-floor-waterbar-s1-waterbar-s1',
   'strong-power-kitchen-island',
   'strong-power-weakbox',
@@ -533,7 +533,7 @@ test('C4：反例——断引用/不一致一律 fail-closed，不出局部几�
   // 解算 (10.9255,2.01)，夹具落点同步，否则同上失配。
   const dxfSources = {
     electrical: [
-      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.9255, z: 2.01, height: 1.65 },
+      { id: 'panel_strong_entry_left', room: 'living_dining', type: 'strong_panel', absolute: true, x: 10.6355, z: 1.49, height: 1.65 }, // 2026-12-19 强电箱挪烟管南侧门垛解算位
       { id: 'sock_living_water', room: 'living_dining', type: 'socket', absolute: true, x: 13.43, z: 7.847, height: 0.3 },
     ],
     plumbing: [], ceiling: [], hvacAnchors: [], hvacTerminals: [], outdoor: [],
