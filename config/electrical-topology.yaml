@@ -258,7 +258,7 @@ circuits:
     capacity: "≈3.5kW（台面小电器峰值；烟机≈0.3、净水≈0.05、热水器控制器≈0.05；微波炉+饭煲按 SKU 终核；垃圾处理器 SKU 未定，额定功率按铭牌复核，C20A/4.0mm² 余量覆盖 ≤0.75kW；燃气报警已移常开回路 dedicated_always_on，2026-12-14 业主裁定）"
     wire_size: "4.0mm²(φ20)"
     breaker: "C20A+漏保"
-    note: "2026-12-17 Gemini 建议厨房插座升 C25 一项暂停、待业主确认（支线线径未声明、C25 与支线匹配未证），维持 C20A+漏保未改。厨房插座回路（2026-09-07-056 新增）：台面/净水/烟机/燃气报警/燃气热水器控制器；2026-12-04 二次收口为厨房零地插，含西墙矮柜 1 位备用墙插（排插扩展）、东墙南北两区各 5 位台面墙插、RO 柜侧固定插座、烟机、燃气报警、热水器控制器与机器人北墙水槽柜内固定插座（2026-12-16 改位）；2026-12-05 迭代 kitchen-no-main-light 删东墙南区 5 位墙插 sock_kitchen_east_counter（该段墙前无台面、落在公共烟道推断位内），烟机插座北移到立管罩北侧、燃气报警插座降到 2.05。sock_kitchen_counter 与 sock_booster_pump_reserve 已删除；微蒸烤不共本路，单独走 dedicated_kitchen_oven。capacity 为方案值，交底按实际电器终核。2026-12-14 业主裁定：sock_kitchen_gas（燃气报警）移出本回路，改入常开回路 dedicated_always_on（箱门贴离家保电清单）。"
+    note: "2026-12-17 Gemini 建议厨房插座升 C25 一项暂停、待业主确认（支线线径未声明、C25 与支线匹配未证），维持 C20A+漏保未改。厨房插座回路（2026-09-07-056 新增）：台面/净水/烟机/燃气报警/燃气热水器控制器；2026-12-04 二次收口为厨房零地插，含西墙矮柜 1 位备用墙插（排插扩展）、东墙北区 3 位台面墙插（2026-12-19由5位减定，与烤箱专线共4位）、RO 柜侧固定插座、烟机、燃气报警、热水器控制器与机器人北墙水槽柜内固定插座（2026-12-16 改位）；2026-12-05 迭代 kitchen-no-main-light 删东墙南区 5 位墙插 sock_kitchen_east_counter（该段墙前无台面、落在公共烟道推断位内），烟机插座北移到立管罩北侧、燃气报警插座降到 2.05。sock_kitchen_counter 与 sock_booster_pump_reserve 已删除；微蒸烤不共本路，单独走 dedicated_kitchen_oven。capacity 为方案值，交底按实际电器终核。2026-12-14 业主裁定：sock_kitchen_gas（燃气报警）移出本回路，改入常开回路 dedicated_always_on（箱门贴离家保电清单）。"
   - id: ordinary_power_island
     panel_id: panel_strong
     purpose: ordinary_power

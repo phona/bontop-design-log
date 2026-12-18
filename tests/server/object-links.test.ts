@@ -753,7 +753,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-16 厨房 A 方案：微蒸烤插座改挂东北柜西侧板（host_intent 同步），height=0.50，仍须守改动 → PKG-110 stale。
-    const anchor = '  host_intent: "东墙台面上方墙插·台式烤箱专线（与通用插座 sock_kitchen_counter_east 并排，along3.48在5位组北侧）"\n  height: 1.15\n';
+    const anchor = '  host_intent: "东墙台面上方墙插·台式烤箱专线（与通用插座 sock_kitchen_counter_east 并排，along3.48在3位组北侧）"\n  height: 1.15\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙台式烤箱专线墙插"\n  height: 1.16\n'));
