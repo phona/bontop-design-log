@@ -304,19 +304,32 @@
   face_offset: 0
   type: socket
   height: 0.30
+  count: 2
+  note: "2026-12-19 业主裁定：卫生间侧西墙备用组升2位并旁加网口 net_master_west（along 0.20），强弱分盒中心距250mm（≥200mm信息点-电源间距）、不同盒不同管，网线φ25独立管走地。2026-12-14 业主裁定 PRIV-04：主卫出来的西侧墙体补 1 只通用插座；挂 w_mbath_south 南脸（主卫门洞西侧实体墙段，new_partition/inferred），解算 (0.6304,2.6550)、h=0.30；与 switch_mbath_ambient（along 0.82）同墙分置；不挂 w_west_lower（该墙 suppressed：主卧西玻璃 g_west 南段，玻璃幕墙不能挂载）。"
+
+- id: net_master_west
+  status: inferred
+  room: master_bedroom
+  wall: w_mbath_south
+  wall_side: south
+  along: 0.20
+  face_offset: 0
+  type: network
+  height: 0.30
   count: 1
-  note: "2026-12-14 业主裁定 PRIV-04：主卫出来的西侧墙体补 1 只通用插座；挂 w_mbath_south 南脸（主卫门洞西侧实体墙段，new_partition/inferred），解算 (0.6304,2.6550)、h=0.30；与 switch_mbath_ambient（along 0.82）同墙分置；不挂 w_west_lower（该墙 suppressed：主卧西玻璃 g_west 南段，玻璃幕墙不能挂载）。"
-- id: sock_master_entry_north
+  host_intent: "主卧卫生间侧西墙备用网口（h=0.30）"
+  note: "2026-12-19 业主裁定：卫生间侧西墙备用插座旁留网口。强弱电不可同盒同管：本点独立86底盒、φ25独立管走地，与 sock_master_bath_exit_west（along 0.45）中心距250mm，满足信息插座与电源插座≥200mm间距；同面板组合插座（五孔+RJ45一体）因强弱同盒不采用。解算约(0.3804,2.6550)。"
+- id: sock_master_north_spare
   status: inferred
   room: master_bedroom
   wall: w_nw_south
   wall_side: south
-  along: 0.75
+  along: 0.25
   face_offset: -0.06
   type: socket
   height: 0.30
-  count: 1
-  note: "2026-12-14 业主裁定 PRIV-04：主卧进门北侧墙体补 1 只通用插座；挂 w_nw_south 南脸（主卧入口西段实体墙），解算 (3.5255,4.0950)、h=0.30；避 d_mb 门扇扫掠（电气 lint errors=0）与柜体。"
+  count: 2
+  note: "2026-12-19 业主裁定修正：主卧北面墙备用只保留本组2位 h=0.30（w_nw_south 南脸 along 0.25、解算 (3.0255,4.0950)），原 sock_master_entry_north 1位（along 0.75）撤销——本组2位容量优于原1位且西邻衣柜净距约0.33m、墙前无遮挡、避门扇扫掠。墓碑：entry_north 点位与路线删除。"
 
 - id: sock_master_bed_r_head
   room: master_bedroom
@@ -460,6 +473,17 @@
   count: 2
   host_intent: "书房网口（东墙厚段桌下南端低位，h=0.30）"
   note: "2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.00、h0.30、2口Cat6（电脑1+备用1），距桌南端100mm露明；与sock_parent_desk_south中心距250mm、独立底盒不同管，Φ25独立管走地回弱电箱。厚段开盒前扫筋确认"
+- id: sock_parent_spare_north
+  status: inferred
+  room: study
+  wall: w_st_east
+  wall_side: west
+  along: 0.90
+  face_offset: -0.06
+  type: socket
+  height: 0.30
+  count: 2
+  note: "2026-12-19 业主裁定：书房备用插座补同侧（书桌侧东墙）偏北，w_st_east 西脸 along 0.90、解算 z=6.41、2位 h=0.30；书桌北缘 z6.62 以北净距约0.17m（面板南缘至桌缘），书房门扇扫掠南界 z6.31 以南，墙前无家具遮挡。"
 
 # 客房（原东南次卧，2026-10-05 功能互换：原书房）
 - id: sock_study_desk
