@@ -710,9 +710,9 @@
   type: socket
   height: 2.2
   count: 1
-  note: "2026-12-05 迭代 kitchen-no-main-light：北移到烟机立管罩北侧——w_ent_west 西脸 along=2.39（z=0.06）、h=2.2、count=1。烟机中心 (10.6255,0.365)、rot90 宽 0.9（北缘 z=-0.085），立管罩候选 0.32×0.32（北面 z≈0.205）；本点在烟机顶上方、罩子北侧，距罩 0.10m，距烟道井推断北面（z≈0.955）约 0.85m。旧 along=1.50（z=0.95）压在烟道井推断位北立面上（面板一半在井内），作废。归 ordinary_power_kitchen，走线 strong-power-kitchen-hood 随端点跟随。烟机 SKU、出风口径与最终检修面仍须冻结复核；若烟管改做烟机吊柜包管，本点位于柜内、须开柜门操作。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-05 迭代 kitchen-no-main-light：北移到烟机立管罩北侧——w_ent_west 西脸 along=2.39（z=0.06）、h=2.2、count=1。烟机中心 (10.6255,0.365)、rot90 宽 0.9（北缘 z=-0.085），立管罩候选 0.32×0.32（北面 z≈0.205）；本点在烟机顶上方、罩子北侧，距罩 0.10m，距烟道井推断北面（z≈0.955）约 0.85m。旧 along=1.50（z=0.95）压在烟道井推断位北立面上（面板一半在井内），作废。归 ordinary_power_kitchen，走线 strong-power-kitchen-hood 随端点跟随。2026-12-19业主敲定偏北位：z=0.06、h2.2不变，位于烟机上方吊柜带内北段，柜商在该处留检修口/活动背板；烟机SKU只复核插头线长与出风口，不再挪位。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
-  status: pending
+  status: inferred
   blocker:
     kind: pending_selection
     owner: ["商家", "业主"]
@@ -777,21 +777,21 @@
   note: "2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25。2026-12-14 业主裁定 PUB-07：常驻只有电饭煲（放矮柜台面最东侧），微波炉等其余电器上台面用；按「电饭煲 + 少量备用」补够为 3 位（1 电饭煲 + 2 备用；原 2 位只够电饭煲+1 备用，补 1 位）；带开关五孔；归 ordinary_power_kitchen，走线 strong-power-kitchen-appliance-cabinet 补 terminal drop 到墙脸。旧 kitchen.pocket_door_appliance_cabinet 家具锚与 pending 不占回路口径作废。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 - id: sock_kitchen_gas
   room: kitchen
-  wall: w_ent_west
-  wall_side: west
-  along: 3.10
-  face_offset: -0.06
   type: socket
-  height: 2.05
+  absolute: true
+  host_intent: "厨房燃气报警器吊顶内预留插座（不在墙上；探测器装吊顶下表面同平面位，电源线穿扣板接吊顶内插座，掀相邻扣板检修）"
+  x: 9.80
+  z: 0.0
+  height: 2.55
   count: 1
-  note: "2026-12-05 迭代 kitchen-no-main-light：高度 2.35→2.05，平面不动——w_ent_west 西脸 along=3.10，解算 (10.9255,-0.65)。该处 z=-0.65 在上飘窗 kitchen_north_bay 底板以下（底面 2.201，前缘 z=-0.215），旧高度 2.35 钻进底板里；降到 2.05 即底板下 0.15m。当前烟机中心 (10.6255,0.365)、rot90 宽 0.9，北缘 z=-0.085；灶具宽 0.75，北缘 z=-0.01。本点距烟机北缘 0.565m、距灶具北缘 0.64m，均 >0.5m。归 ordinary_power_kitchen，走线 strong-power-kitchen-gas（末段下引高度随 to_height 跟随）。气源与燃气公司报警器+切断阀方案仍须终核；若改用液化气需低装并全改标高。2026-12-14 业主裁定：本点移入常开回路 dedicated_always_on（箱门贴离家保电清单：冰箱、网络、燃气报警不断电），由 ordinary_power_kitchen 改归本路。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-19业主纠正：燃气报警插座预留在吊顶里、不在墙上。改吊顶内绝对点 (9.80,0.0)、h2.55（ceiling_kitchen完成面2.50上方空腔内），探测器装吊顶下表面同平面位、线穿扣板、掀相邻扣板检修，不得把探测器封进吊顶空腔。距灶具西缘约0.57m、距烟机西缘约0.71m，均>0.5m且不在灶具正上方；避扣板灯2（z0.385起）0.385m。原东墙h2.05墙插位作废。归常开回路dedicated_always_on不变。原注：2026-12-05 迭代 kitchen-no-main-light：高度 2.35→2.05，平面不动——w_ent_west 西脸 along=3.10，解算 (10.9255,-0.65)。该处 z=-0.65 在上飘窗 kitchen_north_bay 底板以下（底面 2.201，前缘 z=-0.215），旧高度 2.35 钻进底板里；降到 2.05 即底板下 0.15m。当前烟机中心 (10.6255,0.365)、rot90 宽 0.9，北缘 z=-0.085；灶具宽 0.75，北缘 z=-0.01。本点距烟机北缘 0.565m、距灶具北缘 0.64m，均 >0.5m。归 ordinary_power_kitchen，走线 strong-power-kitchen-gas（末段下引高度随 to_height 跟随）。气源与燃气公司报警器+切断阀方案仍须终核；若改用液化气需低装并全改标高。2026-12-14 业主裁定：本点移入常开回路 dedicated_always_on（箱门贴离家保电清单：冰箱、网络、燃气报警不断电），由 ordinary_power_kitchen 改归本路。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_selection
     owner: ["业主", "燃气公司"]
     trigger: "燃气气源（管道天然气/瓶装液化气）与燃气公司报警器+切断阀方案定案"
     reverses_if: "气源方向相反（天然气近顶 vs 液化气贴地）时点位标高与路由全改；切断阀联动与表位影响厨房燃气管路由"
-    rationale: "暂定报警位 (10.9255,-0.65) h=2.05（上飘窗底板下 0.15m），按当前烟机/灶具最近缘距离均 >0.5m；气源与燃气公司方案未定"
+    rationale: "吊顶内预留位 (9.80,0.0) h=2.55，探测器在吊顶下表面同平面位；距灶具/烟机最近缘均 >0.5m；气源与燃气公司方案未定"
 - id: sock_kitchen_oven
   room: kitchen
   type: socket
