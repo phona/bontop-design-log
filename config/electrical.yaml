@@ -752,17 +752,17 @@
   wall_side: east
   along: 0.345
   face_offset: 0.04
-  host_intent: "厨房西南矮柜台面上方墙插（电饭煲 + 1 位备用；上方南侧为厨房灯控）"
-  height: 1.25
+  host_intent: "厨房西南矮柜低位墙插（离地h0.40，电饭煲 + 1 位备用；上方为厨房灯控h1.30，柜体背板开缺口可及）"
+  height: 0.40
   count: 2
   status: inferred
   blocker:
     kind: pending_vendor_drawing
     owner: ["业主", "柜商", "商家"]
-    trigger: "电饭煲 SKU 与西墙矮柜深化图冻结"
+    trigger: "电饭煲 SKU 与西墙矮柜深化图冻结（背板缺口/台面后沿穿线口）"
     reverses_if: "SKU 额定功率/插头方向或柜体尺寸变化时，重定安装高度、沿位与回路"
-    rationale: "墙插位于西南矮柜台面上方约0.39m（h1.25，台面0.86），2 位=电饭煲+1备用；3位面板宽约258mm与南侧厨房灯控面板仅约13mm间隙太挤，2026-12-19业主裁定减为2位"
-  note: "2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25。2026-12-14 业主裁定 PUB-07：常驻只有电饭煲（放矮柜台面最东侧），微波炉等其余电器上台面用；按「电饭煲 + 少量备用」补够为 3 位（1 电饭煲 + 2 备用；原 2 位只够电饭煲+1 备用，补 1 位）；带开关五孔；归 ordinary_power_kitchen，走线 strong-power-kitchen-appliance-cabinet 补 terminal drop 到墙脸。旧 kitchen.pocket_door_appliance_cabinet 家具锚与 pending 不占回路口径作废。2026-12-19业主纠正：西南矮柜搞不了3个插座太挤，上方南侧是厨房灯控switch_kitchen（h1.30），插座改2位，h1.25即台面0.86上方约39cm（30–45cm区间内）；2位面板宽约172mm，与灯控面板间隙由约13mm放宽至约56mm。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+    rationale: "2026-12-19业主纠正：30–45cm是插座离地高度、不是台面上方距离；定h0.40（区间内），上方厨房灯控switch_kitchen h1.30，竖向拉开不挤；2位=电饭煲+1备用，3位太挤作废。h0.40在0.86高矮柜后，柜商深化须背板开可拆缺口+台面后沿穿线缺口，插头开柜门可及，不得抽屉/背板封死"
+  note: "2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25。2026-12-14 业主裁定 PUB-07：常驻只有电饭煲（放矮柜台面最东侧），微波炉等其余电器上台面用；按「电饭煲 + 少量备用」补够为 3 位（1 电饭煲 + 2 备用；原 2 位只够电饭煲+1 备用，补 1 位）；带开关五孔；归 ordinary_power_kitchen，走线 strong-power-kitchen-appliance-cabinet 补 terminal drop 到墙脸。旧 kitchen.pocket_door_appliance_cabinet 家具锚与 pending 不占回路口径作废。2026-12-19业主纠正：西南矮柜搞不了3个插座太挤，改2位；上方是厨房灯控switch_kitchen（h1.30），插座在30–45cm高度——此尺寸为离地高度、不是台面上方距离（此前h1.25/台面上39cm口径作废），定h0.40。低位在矮柜（高0.86）后墙面，柜商深化硬要求：背板对应位开可拆缺口、台面后沿留穿线缺口/线槽，电饭煲线经缺口下引直插、开柜门可插拔检修；该仓位不得做抽屉封死。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 - id: sock_kitchen_gas
   room: kitchen
   type: socket
