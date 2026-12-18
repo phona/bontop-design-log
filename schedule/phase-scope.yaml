@@ -52,12 +52,18 @@ phases:
         exclude_ids: [ld.wall_cabinet_tall, ld.tv_wall_low, ld.tv_65, ld.side_table, ld.footstool, ld.floor_lamp, ld.plant_fiddle]
       bedroom_nw:
         # 一期只留窗帘与灯（均 count-only，无 id 可指名）；床/衣柜/桌椅/置物架留二期。
+        # 2026-12-18 22:56业主裁定：儿童房南侧墙挂床头柜先不弄只预留包络（250×250顶0.66），
+        # 撤出当期采购/计价；南北双联均h0.75电控墙插全部先留、预留位不打孔。
         include_ids: []
         include_types: [curtain_set, ceiling_light]
+        exclude_ids: [bnw.bedside_cabinet]
       bedroom_se:
         # placed：床/衣柜；count-only：床垫/灯。
         include_ids: [bese.bed_180, bese.wardrobe_180]
         include_types: [mattress_150, ceiling_light]
+        # 2026-12-18 22:56业主裁定：客房双侧墙挂床头柜先不弄只预留包络（300×350顶0.50），
+        # 撤出当期采购/计价；南北双联h0.75电控墙插全部先留、预留位墙面不打孔锚固。
+        exclude_ids: [bese.bedside_cabinet, bese.bedside_cabinet_north]
       kitchen:
         # placed：北墙三段/桥/东墙两段/西墙矮柜/灶/烟机/吊柜带/水槽/洗碗机/机器人；count-only：地柜/吊柜/台面/灯计数。热水器 2026-12-15 迁 balcony 段。
         # 洗碗机 2026-11-15 一二期对调进一期（#152）：include_ids 纳入 kitchen.dishwasher，exclude_ids 移除。
