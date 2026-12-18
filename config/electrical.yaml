@@ -335,6 +335,18 @@
   count: 1
   note: "2026-12-14 业主裁定 PRIV-04：主卧进门北侧墙体补 1 只通用插座；挂 w_nw_south 南脸（主卧入口西段实体墙），解算 (3.5255,4.0950)、h=0.30；避 d_mb 门扇扫掠（电气 lint errors=0）与柜体。"
 
+- id: sock_master_north_spare
+  status: inferred
+  room: master_bedroom
+  wall: w_nw_south
+  wall_side: south
+  along: 0.25
+  face_offset: -0.06
+  type: socket
+  height: 0.30
+  count: 2
+  note: "2026-12-19 业主裁定：主卧备用插座补北面墙（不补南侧飘窗），w_nw_south 南脸 along 0.25、解算 (3.0255,4.0950)、2位 h=0.30；与既有 sock_master_entry_north（along 0.75）同墙拉开 0.50m，西邻衣柜南端 x2.65 净距约0.33m，墙前无家具遮挡，避主卧门扇扫掠。"
+
 - id: sock_master_bed_r_head
   room: master_bedroom
   wall: w_mb_east
@@ -453,6 +465,18 @@
   height: 0.3
   count: 2
   note: "书房书桌位（2026-10-05 B5-A 改道后为书房书桌位电脑插座，DEC-2026-10-05-R13；count 2=电脑+显示器）；2026-10-26 DEC-2026-10-26-R02 书桌东移：随书桌移至东墙 (7.20,7.60)（书桌中心 (6.90,7.80)，插座取中心北偏 0.20，沿用原相对偏移），回路终点不变（2026-12-14 业主裁定 ARCH-10 后归 ordinary_power_parent_child；ordinary_power_study 已删）"
+
+- id: sock_parent_spare_north
+  status: inferred
+  room: study
+  wall: w_st_east
+  wall_side: west
+  along: 0.90
+  face_offset: -0.06
+  type: socket
+  height: 0.30
+  count: 2
+  note: "2026-12-19 业主裁定：书房备用插座补同侧（书桌侧东墙）偏北，w_st_east 西脸 along 0.90、解算 z=6.41、2位 h=0.30；书桌北缘 z6.62 以北净距约0.17m（面板南缘至桌缘），书房门扇扫掠南界 z6.31 以南，墙前无家具遮挡。"
 
 # 客房（原东南次卧，2026-10-05 功能互换：原书房）
 - id: sock_study_desk
