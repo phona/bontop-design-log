@@ -908,8 +908,8 @@ JSR61201 分区数量含冗余，按同型号冗余池调拨，不必逐区卡�
 | 位置 | 任务 | 照度 | 取电插座（均已存在，无需新预埋） |
 |---|---|---|---|
 | 主卧床头 | 阅读 | 300 lx | `sock_master_bed_l` (4.20,6.202,h=0.75) / `sock_master_bed_r_head` (4.20,z 8.287/8.373,h=0.75；2026-12-13 台面北挑 150 后南双联由 0.90 降为 0.75，与北双联一致) |
-| 书房床区（原父母房床头位随功能互换降级） | 阅读 | 300 lx | `sock_parent_bed_r`（书桌下设备位；`sock_parent_bed_l` 已删除，DEC-2026-10-17-R20） |
-| 父母房书桌 | 书写 | 300 lx | `sock_parent_desk` / `sock_study_desk` |
+| 书房床区（原父母房床头位随功能互换降级） | 阅读 | 300 lx | `sock_parent_spare_north`（偏北备用；中部设备位2026-12-19取消） |
+| 父母房书桌 | 书写 | 300 lx | `sock_parent_desk_south` / `sock_study_desk` |
 | 儿童房书桌 | 书写 | 300 lx | `sock_child_desk` |
 | 客房床头 | 阅读 | 300 lx | `sock_guest_bed_l` / `sock_guest_bed_r` |
 | 主卧梳妆位 | 化妆 | 300 lx | `sock_master_bed_r_head`（z 8.287/8.373、h 0.75；2026-12-13 业主裁定取消专用插座 sock_master_bed_r，台面北挑 150 后双联由 0.90 降为 0.75，dressing-map 已记：镜前灯为家具插接式部件，复用南床头双联；2026-12-15 业主裁定 AES-Z3-03 改为插电款接本双联，采购线长≥1.0m、带开关，见 §12 灯具表） |
