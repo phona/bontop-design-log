@@ -102,7 +102,7 @@
 | sock_parent_desk_south | 插座 | 2 位 | w_st_east_thick west 面 along=0.685 face_offset=-0.06 | (7.2104, 8.9) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19业主追加书桌南移贴南玻璃（桌z[8.05,9.25]、南端抵帘带、桌背东墙人西面朝东不变）：桌下南段主插座随桌南移150mm，2位h0.30、东墙厚段西脸z8.… |
 | net_parent | 网口 | 2 位 | w_st_east_thick west 面 along=0.935 face_offset=-0.06 | (7.2104, 9.15) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.15（随桌南移150mm）、h0.30、2口C… |
 | sock_parent_spare_north | 插座 | 2 位 | w_st_east west 面 along=0.9 face_offset=-0.06 | (7.2105, 6.41) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19 业主裁定：书房备用插座补同侧（书桌侧东墙）偏北，w_st_east 西脸 along 0.90、解算 z=6.41、2位 h=0.30 |
-| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (4.3255, 9.3) | (4.3255, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
+| sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (4.4304, 9.3) | (4.4304, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
 | sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.6354, 6.2) | (6.6354, 6.2) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 书房空调内机电源（北缘边吊内，随内机移动 |
 
 ## 客餐厅（`living_dining`）
