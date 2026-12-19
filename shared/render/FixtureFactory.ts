@@ -6,6 +6,10 @@ import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geome
 import { resolveSupportSurface } from '../furniture-support.js';
 import { ceilingZoneBottomY } from '../ceiling-takeoff.js';
 import { pointMountHostBounds } from '../point-placement.js';
+import { buildYuanshiRoomFurniture, isYuanshiRoomFurnitureType } from './yuanshi-room-furniture.js';
+
+export { buildYuanshiRoomFurniture, isYuanshiRoomFurnitureType, YUANSHI_ROOM_FURNITURE_TYPES } from './yuanshi-room-furniture.js';
+export type { YuanshiRoomFurnitureSpec, YuanshiRoomFurnitureType } from './yuanshi-room-furniture.js';
 
 interface FixturePart extends FixtureGeometryPart {
   position?: [number, number, number];
@@ -2564,6 +2568,8 @@ export function buildFixture(type: string): THREE.Group | null {
   // 厨房水槽走参数化 buildKitchenSink（700×400 大单槽 + 鹅颈龙头）；静态配方已删，
   // buildFixture 给缺省规格，placed 条目经 buildFurnishingModel 按 support.surface 派生台面高。
   if (type === 'sink') return buildKitchenSink();
+  // 源氏成品试摆参数化配方：静态入口给目录缺省规格，placed 条目经 buildFurnishingModel 传行内尺寸。
+  if (isYuanshiRoomFurnitureType(type)) return buildYuanshiRoomFurniture(type);
   if (type === 'master_partition_wardrobe_1600') return buildPartitionWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_600') return buildNorthWallWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_950') return buildNorthWallWardrobe950Fixture();
@@ -2661,6 +2667,16 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
+  if (isYuanshiRoomFurnitureType(item.type)) {
+    return buildYuanshiRoomFurniture(item.type, {
+      width: item.width,
+      depth: item.depth,
+      cabinetHeight: item.cabinetHeight,
+      drawer_rows: item.drawer_rows,
+      mirror_shape: item.mirror_shape,
+      seat_style: item.seat_style,
+    });
+  }
   if (item.type === 'sink') {
     // 台面高只认 inset 支撑声明（kitchen.sink surface 0.89）；行内 width/depth 若声明即盆开孔尺寸。
     return buildKitchenSink({
