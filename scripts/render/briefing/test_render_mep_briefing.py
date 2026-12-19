@@ -837,7 +837,7 @@ class TestSidePanelPosition(unittest.TestCase):
 
 
 class TestKitchenSwSameFace(unittest.TestCase):
-    """2026-12-19 业主问厨房西南角同一垂直面怎么表达：对照表互注
+    """2026-12-19 业主裁定不要错开：对照表互注上下对齐同垂线
     + 区域1立面小图，平面不连线；15号燃气报警位置列直白化。"""
 
     def _fake(self):
@@ -859,7 +859,7 @@ class TestKitchenSwSameFace(unittest.TestCase):
                     "id": "sock_kitchen_appliance_cabinet",
                     "room": "kitchen", "type": "socket",
                     "wall": "w_vrv_east", "wall_side": "east",
-                    "along": 0.345, "height": 0.4, "count": 1,
+                    "along": 0.53, "height": 0.4, "count": 1,
                     "_zh_name": "厨房插座"},
                 "sock_kitchen_gas": {
                     "id": "sock_kitchen_gas", "room": "kitchen",
@@ -871,7 +871,7 @@ class TestKitchenSwSameFace(unittest.TestCase):
                 "switch_kitchen": {"x": 7450, "y": -1205,
                                    "text": "switch_kitchen 厨房 switch H1.3 x2"},
                 "sock_kitchen_appliance_cabinet": {
-                    "x": 7450, "y": -1020,
+                    "x": 7450, "y": -1205,
                     "text": "sock_kitchen_appliance_cabinet 厨房 socket H0.4 x1"},
                 "sock_kitchen_gas": {
                     "x": 9800, "y": 0,
@@ -881,18 +881,18 @@ class TestKitchenSwSameFace(unittest.TestCase):
             furniture = []
         return FakeData()
 
-    def test_offset_derived_and_mutual_notes(self):
+    def test_aligned_and_mutual_notes(self):
         from render_mep_briefing import (
             kitchen_sw_same_face, side_panel_sections)
         data = self._fake()
-        self.assertEqual(kitchen_sw_same_face(data)["offset_mm"], 185)
+        self.assertEqual(kitchen_sw_same_face(data)["offset_mm"], 0)
         lines = side_panel_sections(data, 0, electric=True)[0][1]
         joined = "\n".join(lines)
         # 编号按行序派生（名称排序：插座/双开/燃气），互注互指对方号
-        self.assertIn("同西墙东脸（同一垂直面），中心沿墙错185mm、"
-                      "非上下对齐；本点在矮柜台面上方", joined)
-        self.assertIn("同西墙东脸（同一垂直面），中心沿墙错185mm、"
-                      "非上下对齐；本点在矮柜后墙面", joined)
+        self.assertIn("同西墙东脸（同一垂直面），上下对齐同垂线；"
+                      "本点在矮柜台面上方", joined)
+        self.assertIn("同西墙东脸（同一垂直面），上下对齐同垂线；"
+                      "本点在矮柜后墙面", joined)
         self.assertRegex(joined, r"与\d+号同西墙东脸")
 
     def test_gas_position_not_duplicated_room(self):
@@ -910,6 +910,13 @@ class TestKitchenSwSameFace(unittest.TestCase):
         with self.assertRaises(ValueError):
             kitchen_sw_same_face(data)
 
+    def test_misalignment_fails_closed(self):
+        from render_mep_briefing import kitchen_sw_same_face
+        data = self._fake()
+        data.points["sock_kitchen_appliance_cabinet"]["along"] = 0.345
+        with self.assertRaises(ValueError):
+            kitchen_sw_same_face(data)
+
     def test_elevation_inset_texts(self):
         data = self._fake()
         sheet = Sheet(data, "区域1", "副题", (0, 1000, 0, 1000), "v",
@@ -923,5 +930,4 @@ class TestKitchenSwSameFace(unittest.TestCase):
         self.assertTrue(any("同一垂直面" in t for t in titles))
         self.assertTrue(any("5号双开开关" in t for t in texts))
         self.assertTrue(any("10号插座" in t for t in texts))
-        self.assertTrue(any("中心沿墙错185mm，非上下对齐" in t
-                            for t in texts))
+        self.assertTrue(any("上下对齐同垂线" in t for t in texts))

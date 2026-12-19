@@ -71,14 +71,14 @@ DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体�
 距文本包围盒 <300mm）不画引线。区域点位图仍零走线——引线只是
 标注指向，不是管线。
 
-同墙面关系（2026-12-19 业主问厨房西南角「两个插座是在同一垂直
-面上，这个怎么表达」）：平面图上同墙两点只看得出沿墙错位、看不
-出同一完成面。表达口径：对照表两行互注「同西墙东脸（同一垂直
-面），中心沿墙错185mm，非上下对齐」+ 区域1电点位图平面空白处
-并入西墙东脸正立面小图（开关实线在矮柜台面上方、插座虚线在柜
-后墙面、顶部尺寸线标中心沿墙错距）；平面图两点之间不连线，
-避免冒充走线，点位沿位不为对齐垂线而改。互注编号与错距由
-config 点位 along 差派生、同墙同脸校验失败即报错，不写死。
+同墙面关系（2026-12-19 业主问厨房西南角同一垂直面怎么表达，
+同日裁定「不要错开」）：插座沿位南移与开关上下对齐同垂线（开关
+进门位不动）。表达口径：对照表两行互注「同西墙东脸（同一垂直
+面），上下对齐同垂线」+ 区域1电点位图平面空白处并入西墙东脸
+正立面小图（开关实线在矮柜台面上方、插座虚线在柜后墙面、
+灰色点划中心线标同垂线，非走线）；平面图两点之间不连线，避免
+冒充走线。互注编号与对齐校验由 config 点位 along 派生、同墙同脸
+且 along 不等即报错，不写死。
 """
 from __future__ import annotations
 
@@ -291,9 +291,9 @@ POINT_POSITION_OVERRIDES = {
     "sock_kitchen_gas": "吊顶内（燃气报警）",
 }
 
-# 同墙面关系对（2026-12-19 业主问厨房西南角同一垂直面怎么表达）：
-# 厨房双开开关与西南矮柜插座同在西墙 w_vrv_east 东脸，中心沿墙
-# 错开、不是上下对齐同垂线。矮柜外廓源自 config/house.yaml
+# 同墙面关系对（2026-12-19 业主裁定不要错开）：厨房双开开关与
+# 西南矮柜插座同在西墙 w_vrv_east 东脸、上下对齐同垂线（插座
+# 沿位南移对齐开关，开关进门位不动）。矮柜外廓源自 config/house.yaml
 # kitchen.west_low_cabinet（沿墙长 0.60、中心 along 0.345、
 # cabinetHeight 0.83 + 台面 0.03 = 台面高 0.86）；点位高度/沿位/
 # 位数一律读 electrical.yaml 点位本身，不在此写死。
@@ -1243,10 +1243,10 @@ class Sheet:
     def draw_kitchen_sw_elevation(self, numbers: dict):
         """区域1图面空白处并入厨房西南角西墙东脸正立面小图。
 
-        2026-12-19 业主问同一垂直面怎么表达：平面图两点不连线
-        （防冒充走线），同面关系靠对照表互注 + 本立面小图——开关
-        实线在矮柜台面上方、插座虚线在柜后墙面（被柜遮挡），顶部
-        尺寸线标两中心沿墙错距。向西看：南在左、北在右，along
+        2026-12-19 业主裁定不要错开：平面图两点不连线（防冒充
+        走线），同面同垂线靠对照表互注 + 本立面小图——开关实线
+        在矮柜台面上方、插座虚线在柜后墙面（被柜遮挡），灰色
+        点划中心线标上下对齐（尺寸标注，非走线）。向西看：南在左、北在右，along
         越大越靠南，故横轴反向。位置取图面南侧空白（裁切窗外溢的
         淡家具轮廓区），不遮本区点位与对照栏。"""
         rel = kitchen_sw_same_face(self.data)
@@ -1318,19 +1318,12 @@ class Sheet:
                 f"·{sock.get('count')}位\n{rel['socket_where']}（虚线）",
                 fontproperties=FONT_B, fontsize=8, ha="left",
                 va="center", color="#D32F2F", zorder=6)
-        # 顶部尺寸线：两中心沿墙错距（尺寸标注，非走线）
-        dim_y = 1.58
-        for point in (sw, sock):
-            ax.plot([float(point["along"])] * 2,
-                    [float(point["height"]) + half_h + 0.03, dim_y + 0.04],
-                    color="#9E9E9E", lw=0.8, linestyle=(0, (2, 2)), zorder=3)
-        ax.annotate("", xy=(float(sw["along"]), dim_y),
-                    xytext=(float(sock["along"]), dim_y),
-                    arrowprops=dict(arrowstyle="<->", color="#212121",
-                                    lw=1.1), zorder=5)
-        ax.text((float(sw["along"]) + float(sock["along"])) / 2,
-                dim_y + 0.045,
-                f"中心沿墙错{rel['offset_mm']}mm，非上下对齐",
+        # 同垂线中心线：灰色点划（尺寸标注，非走线），贯穿两中心
+        ax.plot([float(sw["along"])] * 2, [0.02, 1.66],
+                color="#616161", lw=1.0, linestyle=(0, (6, 2, 1, 2)),
+                zorder=3)
+        ax.text(float(sw["along"]), 1.68,
+                "上下对齐同垂线",
                 fontproperties=FONT_B, fontsize=8.5, ha="center",
                 va="bottom", color="#B71C1C", zorder=6)
 
@@ -1868,7 +1861,7 @@ def _third_label(value, lo, hi, labels):
 
 
 def kitchen_sw_same_face(data) -> dict:
-    """厨房西南角同墙面关系：校验两点同墙同脸，错距由 along 差派生。
+    """厨房西南角同墙面关系：校验两点同墙同脸且上下对齐同垂线。
 
     校验失败即报错（fail-closed）：点位改墙/改脸后旧互注与立面小图
     会静默说谎，必须当场显形、由人更新 KITCHEN_SW_SAME_FACE。"""
@@ -1890,6 +1883,10 @@ def kitchen_sw_same_face(data) -> dict:
         pair[role] = point
     offset_mm = round(abs(float(pair["switch"]["along"])
                           - float(pair["socket"]["along"])) * 1000)
+    if offset_mm != 0:
+        raise ValueError(
+            f"同垂线关系失效：开关/插座沿墙错{offset_mm}mm，"
+            "业主已裁定不要错开，点位与互注须同步更新")
     return {**spec, **pair, "offset_mm": offset_mm}
 
 
@@ -1906,8 +1903,8 @@ def kitchen_sw_same_face_notes(data, rows: list) -> dict:
     for role, other in (("switch", "socket"), ("socket", "switch")):
         notes[spec[f"{role}_id"]] = (
             f"与{numbers[spec[f'{other}_id']]}号同{rel['face_zh']}"
-            f"（同一垂直面），中心沿墙错{rel['offset_mm']}mm、"
-            f"非上下对齐；本点在{rel[f'{role}_where']}")
+            f"（同一垂直面），上下对齐同垂线；"
+            f"本点在{rel[f'{role}_where']}")
     return notes
 
 
@@ -2253,8 +2250,8 @@ def side_panel_sections(data, region_idx: int, electric: bool):
     rows = construction_point_rows(data, electric=electric)[region_idx]
     # 编号与图面点位标注前缀一一对应（2026-12-18 业主：附录配位置、
     # 光名称没用）：每行带房间+墙面方位段+距墙角/门边+高度。
-    # 同墙面互注（厨房西南角开关/插座同一垂直面，平面不连线防冒充
-    # 走线，立面小图在区域1图面空白处）；编号与错距派生，见
+    # 同墙面互注（厨房西南角开关/插座同一垂直面、上下对齐同垂线，
+    # 平面不连线防冒充走线，立面小图在区域1）；编号派生，见
     # kitchen_sw_same_face_notes。
     same_face_notes = kitchen_sw_same_face_notes(data, rows) \
         if electric and region_idx == 0 else {}
@@ -2603,7 +2600,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                         "裁切窗内连续显示。")
                 scale_note = "干线带中文名、支线不逐条标名"
             if construction and points_style and idx == 1:
-                # 西南角同墙面立面小图并入区域1页（对照表5/10互注
+                # 西南角同墙面同垂线立面小图并入区域1页（对照表互注
                 # 同步，平面两点不连线防冒充走线）
                 sheet.draw_kitchen_sw_elevation(
                     point_number_map(data, idx - 1, True))
