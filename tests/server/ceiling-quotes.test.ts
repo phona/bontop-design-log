@@ -61,7 +61,7 @@ test('量与价分离：报价只改单价，工程量始终来自 takeoff', () 
   assert.ok(Math.abs(quantities.gypsum_edge_drop_linear - 32.785) < 1e-9, `边吊长度实测 ${quantities.gypsum_edge_drop_linear}`); // R04：餐厅北带长边 3.10→3.00；2026-11-23 通长假梁：门头盒长边 1.275→梁 4.20；2026-11-27 量房回填：客厅北缘 6.20→6.22、餐厅北带 3.00→3.01、梁 4.20→4.16、儿童房空调带 3.00→2.79、走廊 3.00→2.99、书房空调带 2.40→2.43、书房角 0.60→0.53；2026-11-30 阶段 2 重标：24.03→24.945；2026-12-10 修客厅西边吊与窗帘盒断口（west_band_south z 9.08→9.43）：32.435→32.785
   assert.ok(Math.abs(quantities.gypsum_flat_sqm - 12.54209078673205) < 1e-9, `平顶面积实测 ${quantities.gypsum_flat_sqm}`); // R01 重算：门厅满吊区 1.0584→2.561，平顶 4.8084→6.311；2026-11-27 量房回填：主走廊 3.75→5.09795、门厅 2.561→1.9173，平顶 6.311→7.01525；2026-11-28 业主裁定 B2：主走廊去与客卫吊顶重叠 0.4234㎡（5.09795→4.67455），平顶 7.01525→6.59185；2026-11-30 阶段 2 重标：6.59185→7.19872；2026-12-04 门厅补断口西扩：7.19872→8.50795375
   // C13：厨卫铝扣板独立成行，量取 takeoff.aluminumBuckleM2
-  assert.ok(Math.abs(quantities.aluminum_buckle_sqm - 13.138649000000001) < 1e-9); // 2026-12-12 两卫通铺：主卫扣板 area 让开两处飘窗投影 + 30mm 铝收边，主卫净 7.6265→2.6573㎡，全屋 18.1078→13.1386㎡（机器实算）
+  assert.ok(Math.abs(quantities.aluminum_buckle_sqm - 12.887699) < 1e-9); // 2026-12-19 A1：厨房吊顶北界随北上飘前缘 -0.215→-0.145，全屋铝扣板 13.1386→12.8877㎡（机器实算）
   // 覆盖不变量：边吊面积 + 满吊面积必须等于石膏板净面积，且没有分区漏声明计价形态
   assert.ok(Math.abs(takeoff.edgeDropNetAreaM2 + takeoff.flatNetAreaM2 - takeoff.gypsumBoardM2) < 1e-9);
   assert.deepEqual(takeoff.unclassifiedPricingFormIds, []);
@@ -306,12 +306,11 @@ test('out_of_scope 拒绝未知计价行；active 切换只改一行', () => {
 });
 
 // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，铝扣板 18.1078→13.1386㎡、估价卡 ¥2,716.17→¥1,970.80
-test('厨卫铝扣板独立计价（C13）：150 元/㎡ 估价卡 ¥1,970.80，且不与其他卡重复计费', () => {
+test('厨卫铝扣板独立计价（C13）：150 元/㎡ 估价卡 ¥1,933.15，且不与其他卡重复计费', () => {
   const file = parseCeilingQuotes(readFileSync('config/ceiling-quotes.yaml', 'utf8'));
   const comparison = compareCeilingQuotes(file, takeoff, fallback);
   const card = comparison.find((entry) => entry.id === 'aluminum_buckle_owner_estimate_150')!;
-  assert.ok(Math.abs(card.total! - 13.138649000000001 * 150) < 1e-6);
-  assert.ok(Math.abs(card.total! - 1970.7973500000001) < 1e-6);
+  assert.ok(Math.abs(card.total! - 12.887699 * 150) < 1e-6); // 2026-12-19 A1 面积更新，单价口径不变
   assert.deepEqual(card.pendingRows, []);
   assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'curtain_box_linear', 'gypsum_edge_drop_linear', 'gypsum_flat_sqm']);
   assert.equal(card.coveredScope, '厨卫铝扣板（㎡）');
