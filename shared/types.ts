@@ -2820,7 +2820,30 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）；2026-12-10 半去客厅化后现役 ld.tv_wall_low 已拆为两只 low_chest_closed_105，配方保留供历史引用
   low_chest_closed_105: { width: 1.20, depth: 0.4 }, // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.48m（腿 0.12m + 柜身 0.36m），深胡桃平门、按压无拉手、无开放格；两只并排拼成 2.10m 放在沙发背后西侧；2026-12-11 加高：总高 0.43m→0.48m（腿不动 0.12m、身 0.31m→0.36m），不回 0.505m 旧值
   low_chest_closed_105_light: { width: 1.05, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：东柜改浅木色，与 low_chest_closed_105 同款型同尺寸、只换木色；北扇为固定假门
-  low_chest_closed_105_niche: { width: 1.20, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
+  low_chest_closed_105_niche: { width: 1.20, depth: 0.4 },
+  // 2026-12-19 源氏木语成品选型实核尺寸（京东产品页，色块建模看效果、未下单）：
+  yuanshi_low_cabinet_116: { width: 1.16, depth: 0.38 }, // Y264N01 黑胡桃落地低柜 1160×380×500mm，沙发后×2
+  yuanshi_low_module_058: { width: 0.58, depth: 0.38 }, // Y264N01 同系列0.58m模块 580×380×500mm，东墙单模块
+  yuanshi_chest_160: { width: 1.60, depth: 0.40 }, // K182F02 黑胡桃九斗柜 1600×400×755mm
+  yuanshi_bedside_400: { width: 0.40, depth: 0.365 }, // 北美黑胡桃床头柜 400×365×475mm 带腿（腿高0.10为比例估算）
+  yuanshi_shoe_120: { width: 1.20, depth: 0.35 }, // K03LL3807 黑胡桃藤编门三门鞋柜 1200×350×1000mm
+  yuanshi_bed_180_low: { width: 1.819, depth: 2.08 },
+  // 第二轮（2026-12-19 京东实核）：
+  yuanshi_sideboard_150: { width: 1.50, depth: 0.45 }, // K99Q03 黑胡桃岩板移门餐边柜 1500×450×900mm，无电力轨道
+  yuanshi_chest_131: { width: 1.312, depth: 0.40 }, // K182F05 八斗柜 1312×400×949mm，抽面黑胡桃+柜体烟熏橡木混材
+  yuanshi_side_table_050: { width: 0.50, depth: 0.50 }, // 黑胡桃圆边几 Ø500×540mm
+  // 第三轮（2026-12-19 京东实核；胡桃色=染胡桃色非真黑胡桃，建模浅一档区分）：
+  yuanshi_wardrobe_133: { width: 1.33, depth: 0.57 }, // Y154E03 胡桃色白蜡木衣柜 1330×570×2200mm（主卧/儿童房）
+  yuanshi_wardrobe_slide_180: { width: 1.80, depth: 0.62 }, // Q13EE2500 胡桃色橡胶木推拉门衣柜 1800×620×2200mm（客房）
+  yuanshi_lift_desk_160: { width: 1.60, depth: 0.65 }, // 电动升降桌黑胡桃桌面 1600×650mm，桌面高按750建模
+  yuanshi_desk_120: { width: 1.20, depth: 0.56 }, // K182X04 黑胡桃学习桌 1200×560×750mm
+  yuanshi_chair: { width: 0.47, depth: 0.59 }, // 黑胡桃藤编椅 470×590×815mm（书房/学习/餐椅同款）
+  yuanshi_dressing_1236: { width: 1.236, depth: 0.428 }, // 胡桃色橡胶木伸缩化妆桌套装 总宽1236×深428×高752mm 含镜
+  yuanshi_sofa_280: { width: 2.80, depth: 0.94 }, // 胡桃色橡木框雪尼尔小麦色沙发 2800×940×930mm
+  yuanshi_footstool_500: { width: 0.50, depth: 0.50 }, // 脚凳 500×500×300mm
+  yuanshi_dining_round_135: { width: 1.35, depth: 1.35 }, // 黑胡桃圆餐桌 Ø1350mm，桌高按0.77建模（与转盘花瓶承托面一致，高度为估算）
+  yuanshi_bed_150_low: { width: 1.519, depth: 2.08 },
+  yuanshi_bed_200_wide: { width: 2.09, depth: 2.17 }, // 星移K182B02真黑胡桃/H09BB0004同架外径2090x2170mm（天猫实核），超2060红线30mm主场景试摆
   plant_stand_legged: { width: 0.45, depth: 0.35 }, // 2026-12-11 西墙台阶弱化：带腿小花架一只 0.45×0.35m（沿墙宽 0.45m、进深 0.35m），四条腿 + 顶层板（板面 y 0.50m、腿下净空 0.50m，扫地机器人 95mm 可过），板上放一盆绿植（陶盆 Ø0.28m + 叶团，总高约 1.08m）；尺寸为设计值，待实物核对，品牌/价格待选
   rug_living: { width: 2.5, depth: 1.8 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认；2026-12-11 roam3 评审 P1-1：2.5×1.8m、颜色加深一档（黄麻本色加深 + 陶土边框），中心 (10.86,7.50)（见 house.yaml 备注：评审“南移 0.1m”与“边几全幅落毯”自相矛盾，实算取北移 0.07m）
   entry_pegboard_wall: { width: 0.6, depth: 0.14 }, // 2026-12-10 玄关洞洞板：后层米白大板 0.60m 宽 × 2.36m 高（顶半圆拱）+ 前层深胡桃波浪板 + 细黑框推拉全身镜 0.24×1.50m；进深 0.14m（板背到层板前缘）；板宽由 0.80m 缩到 0.60m：入户门 d_ent 洞口清宽南缘到 z=2.395，0.80m 板会挡东门框一侧进门（见 house.yaml 备注）；尺寸为设计值，待现场复尺 + 柜商深化后改

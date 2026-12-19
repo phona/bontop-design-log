@@ -762,7 +762,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // countertop (top y=0.85m); offset the existing 0.89m appliance geometry
     // by 40mm and keep the controls toward local +z.
     type: 'coffee_machine_em450',
-    offsetY: -0.04,
+    offsetY: 0.01,
     parts: [
       // Four small feet and the lower drip tray establish the appliance base.
       { shape: 'box', size: [0.010, 0.008, 0.012], position: [-0.083, 0.894, -0.105], color: '#45494b', metalness: 0.45, roughness: 0.45, part: 'espresso-foot-back-left', materialRole: 'appliance_case' },
@@ -817,7 +817,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // tank-lid seam, and the cup stage/drip tray advances to the declared front
     // envelope edge. Countertop preview only; no internal water path is implied.
     type: 'mijia_instant_dispenser_s1_preview',
-    offsetY: 0.85,
+    offsetY: 0.90,
     parts: [
       { shape: 'rounded_box', size: [0.104, 0.014, 0.312], cornerRadius: 0.005, position: [0, 0.007, 0], color: '#dcddda', roughness: 0.58, part: 'dispenser-base-plinth', materialRole: 'appliance_case' },
       { shape: 'rounded_box', size: [0.104, 0.208, 0.237], cornerRadius: 0.004, position: [0, 0.118, -0.0375], color: '#efefeb', roughness: 0.54, part: 'dispenser-body-rear-block', materialRole: 'appliance_case' },
@@ -1092,7 +1092,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（宿主 ld.low_chest_north 顶面 0.48m，2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     // 2026-12-11 roam3 评审 P1-2：灯罩改米白亚麻 #f5e6c8 一档、自发光色改暖白 #ffe9c4（只改罩色，不动发光强度 2、底座与细柱）。
     type: 'table_lamp_small',
-    offsetY: 0.48,
+    offsetY: 0.50,
     parts: [
       { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
       { shape: 'cylinder', size: [0.014, 0.34, 0.014], position: [0, 0.19, 0], color: '#5a4632', roughness: 0.5, part: 'stem', materialRole: 'cabinet_foot' },
@@ -1119,7 +1119,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     // 2026-12-11 roam3 评审 P0-1：rotation 270→90（正面改朝东/东南对餐厅与进门的人），背板改浅色；只改朝向与背板色，不动画稿细节。
     type: 'wall_art_leaning',
-    offsetY: 0.48,
+    offsetY: 0.50,
     parts: [
       { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#e8e0cf', roughness: 0.5, part: 'frame', materialRole: 'frame' },
       { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
@@ -1140,7 +1140,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 局部 +z 为墙侧；rotation=90 后局部 +z 朝东墙、画面朝西客厅。
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
     type: 'wall_art_bw_floral',
-    offsetY: 0.48,
+    offsetY: 0.50,
     parts: [
       { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, 0.0413], rotation: [0.1396, 0, 0], color: '#1c1a18', roughness: 0.5, part: 'frame', materialRole: 'frame' },
       { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, 0.0299], rotation: [0.1396, 0, 0], color: '#f2ede2', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
@@ -1161,7 +1161,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     // 2026-12-11 roam3 评审 P0-1：rotation 270→90（正面改朝东/东南对餐厅与进门的人），背板改浅色；只改朝向与背板色，不动画稿细节。
     type: 'wall_art_leaning_dining',
-    offsetY: 0.85,
+    offsetY: 0.90,
     parts: [
       { shape: 'box', size: [0.50, 0.70, 0.015], position: [0, 0.3477, -0.0636], rotation: [-0.1396, 0, 0], color: '#e8e0cf', roughness: 0.5, part: 'frame', materialRole: 'frame' },
       { shape: 'box', size: [0.46, 0.66, 0.008], position: [0, 0.3493, -0.0369], rotation: [-0.1396, 0, 0], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
@@ -1180,7 +1180,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶（宿主 ld.low_chest_north 顶面 0.48m，2026-12-11 低斗柜加高 0.43m→0.48m），不声明 cabinetHeight。
     // 2026-12-11 roam3 评审 P1-2：灯罩改米白亚麻 #f5e6c8 一档、自发光色改暖白 #ffe9c4（只改罩色，不动发光强度 2、底座与细柱）。
     type: 'table_lamp_dining',
-    offsetY: 0.85,
+    offsetY: 0.90,
     parts: [
       { shape: 'cylinder', size: [0.12, 0.02, 0.12], position: [0, 0.01, 0], color: '#8a6f3e', metalness: 0.9, roughness: 0.35, part: 'base', materialRole: 'fixture_metal' },
       { shape: 'cylinder', size: [0.014, 0.34, 0.014], position: [0, 0.19, 0], color: '#5a4632', roughness: 0.5, part: 'stem', materialRole: 'cabinet_foot' },
@@ -1319,6 +1319,230 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       ...[-0.52, 0.52].flatMap((x) => [-0.15, 0.15].map((z) => ({ shape: 'frustum' as const, size: [0.03, 0.12, 0.02] as [number, number, number], position: [x, 0.06, z] as [number, number, number], color: '#3a2f26', metalness: 0.2, roughness: 0.5, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
     ],
   },
+
+  // ── 2026-12-19 源氏木语成品选型（京东产品页实核外径，色块建模看效果、未下单）──
+  // 黑胡桃深色与模型现有深胡桃家具同族（柜身 #4a382a / 门面 #5a4632 / 台面 #654b37）。
+  {
+    // Y264N01 黑胡桃落地低柜 1160×380×500mm（落地款、无腿）；局部 -z 为正面，
+    // rotation=90 后长边沿世界 z、柜门朝西（沙发后两只并排，中心距1.20m、柜间缝40mm）。
+    type: 'yuanshi_low_cabinet_116',
+    parts: [
+      { shape: 'box', size: [1.16, 0.46, 0.36], position: [0, 0.25, 0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.16, 0.02, 0.38], position: [0, 0.49, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.10, 0.04, 0.32], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.555, 0.40, 0.018], position: [-0.285, 0.26, -0.181], color: '#5a4632', roughness: 0.5, part: 'door-front-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.555, 0.40, 0.018], position: [0.285, 0.26, -0.181], color: '#5a4632', roughness: 0.5, part: 'door-front-right', materialRole: 'door_front' },
+      { shape: 'box', size: [0.012, 0.40, 0.012], position: [0, 0.26, -0.188], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
+    ],
+  },
+  {
+    // Y264N01 同系列0.58m模块 580×380×500mm，东墙单模块版；局部 -z 为正面，
+    // rotation=90 后柜门朝西客厅。比原东墙浅木低柜占位（1.05m）窄近一半，大小关系如实呈现。
+    type: 'yuanshi_low_module_058',
+    parts: [
+      { shape: 'box', size: [0.58, 0.46, 0.36], position: [0, 0.25, 0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.58, 0.02, 0.38], position: [0, 0.49, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.52, 0.04, 0.32], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.52, 0.40, 0.018], position: [0, 0.26, -0.181], color: '#5a4632', roughness: 0.5, part: 'door-front', materialRole: 'door_front' },
+    ],
+  },
+  {
+    // K182F02 黑胡桃九斗柜 1600×400×755mm（3列×3行抽屉）；局部 -z 为正面，
+    // rotation=270 后长边沿世界 z、抽屉朝东客厅。暂置西墙北段原高柜位（南段空位1.45m放不下）。
+    type: 'yuanshi_chest_160',
+    parts: [
+      { shape: 'box', size: [1.60, 0.695, 0.38], position: [0, 0.3875, 0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.60, 0.02, 0.40], position: [0, 0.745, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.52, 0.04, 0.34], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      ...[-0.525, 0, 0.525].flatMap((x, col) => [0.165, 0.39, 0.615].map((y, row) => ({ shape: 'box' as const, size: [0.495, 0.20, 0.018] as [number, number, number], position: [x, y, -0.191] as [number, number, number], color: '#5a4632', roughness: 0.5, part: `drawer-front-c${col + 1}r${row + 1}`, materialRole: 'drawer_front' }))),
+      ...[-0.525, 0, 0.525].flatMap((x, col) => [0.165, 0.39, 0.615].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
+    ],
+  },
+  {
+    // 北美黑胡桃床头柜 400×365×475mm 带腿款（腿高0.10m为产品图比例估算、非实核）；
+    // 局部 +z 为正面（客房 rotation=270 朝西、儿童房 rotation=90 朝东，与原落地占位同向）。
+    type: 'yuanshi_bedside_400',
+    parts: [
+      ...[-0.165, 0.165].flatMap((x) => [-0.145, 0.145].map((z) => ({ shape: 'box' as const, size: [0.035, 0.10, 0.035] as [number, number, number], position: [x, 0.05, z] as [number, number, number], color: '#3a2f26', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [0.40, 0.355, 0.345], position: [0, 0.2875, -0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.40, 0.02, 0.365], position: [0, 0.465, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.34, 0.14, 0.018], position: [0, 0.375, 0.1735], color: '#5a4632', roughness: 0.5, part: 'drawer-front', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.09, 0.016, 0.014], position: [0, 0.375, 0.180], color: '#765334', metalness: 0.75, roughness: 0.3, part: 'drawer-pull', materialRole: 'hardware' },
+      { shape: 'box', size: [0.34, 0.15, 0.014], position: [0, 0.205, 0.166], color: '#382b22', roughness: 0.65, part: 'open-shelf-back', materialRole: 'back_panel' },
+    ],
+  },
+  {
+    // K03LL3807 黑胡桃藤编门三门鞋柜 1200×350×1000mm；局部 +z 为正面（藤编门浅藤色），
+    // rotation=270 后长边沿世界 z、柜门朝西（入户花园东侧）。
+    type: 'yuanshi_shoe_120',
+    parts: [
+      { shape: 'box', size: [1.20, 0.94, 0.33], position: [0, 0.51, -0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.20, 0.02, 0.35], position: [0, 0.99, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.12, 0.04, 0.29], position: [0, 0.02, -0.01], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      ...[-0.395, 0, 0.395].map((x, i) => ({ shape: 'box' as const, size: [0.365, 0.84, 0.018] as [number, number, number], position: [x, 0.52, 0.166] as [number, number, number], color: '#c9a86a', roughness: 0.85, part: `rattan-door-${i + 1}`, materialRole: 'door_front' })),
+      ...[-0.395, 0, 0.395].map((x, i) => ({ shape: 'box' as const, size: [0.07, 0.016, 0.014] as [number, number, number], position: [x, 0.88, 0.173] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `door-pull-${i + 1}`, materialRole: 'hardware' })),
+    ],
+  },
+  {
+    // 泊野 K03BB3939 黑胡桃低铺 外径1819×2080mm、床头高950mm；局部 -z 为床头
+    // （rotation=270 后床头朝东贴东墙，与原 bed_180 同向）。低铺平台+26cm床垫色块。
+    type: 'yuanshi_bed_180_low',
+    parts: [
+      { shape: 'box', size: [1.819, 0.20, 2.08], position: [0, 0.10, 0], color: '#4a382a', roughness: 0.55, part: 'walnut-low-platform', materialRole: 'frame' },
+      { shape: 'box', size: [1.80, 0.26, 2.00], position: [0, 0.33, 0.02], color: '#e8e2d6', roughness: 0.9, part: 'mattress-26cm', materialRole: 'upholstery' },
+      { shape: 'box', size: [1.819, 0.95, 0.06], position: [0, 0.475, -1.01], color: '#5a4632', roughness: 0.5, part: 'walnut-headboard', materialRole: 'frame' },
+      { shape: 'box', size: [1.70, 0.12, 0.50], position: [0, 0.50, -0.72], color: '#f2ede2', roughness: 0.95, part: 'pillows', materialRole: 'upholstery' },
+    ],
+  },
+
+  {
+    // K99Q03 黑胡桃岩板移门餐边柜 1500×450×900mm；局部 -z 为正面（移门），
+    // rotation=90 后长边沿世界 z、门朝东餐厅。无电力轨道，墙上4插座在柜后（摆位留拉出缝）。
+    type: 'yuanshi_sideboard_150',
+    parts: [
+      { shape: 'box', size: [1.50, 0.84, 0.43], position: [0, 0.45, -0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.50, 0.03, 0.45], position: [0, 0.885, 0], color: '#d8d2c8', roughness: 0.35, part: 'rock-slab-top', materialRole: 'countertop' },
+      { shape: 'box', size: [0.72, 0.72, 0.018], position: [-0.37, 0.47, 0.216], color: '#5a4632', roughness: 0.5, part: 'sliding-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.72, 0.72, 0.018], position: [0.37, 0.47, 0.206], color: '#654b37', roughness: 0.5, part: 'sliding-door-right', materialRole: 'door_front' },
+      { shape: 'box', size: [1.42, 0.04, 0.37], position: [0, 0.02, -0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+    ],
+  },
+  {
+    // K182F05 八斗柜 1312×400×949mm，抽屉面黑胡桃+柜体烟熏橡木（混材，柜体灰棕深色区分）；
+    // 局部 -z 为正面，rotation=270 后抽屉朝东。与九斗柜1600×755西墙高低阶梯。
+    type: 'yuanshi_chest_131',
+    parts: [
+      { shape: 'box', size: [1.312, 0.889, 0.38], position: [0, 0.4845, 0.01], color: '#4f4238', roughness: 0.6, part: 'smoked-oak-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.312, 0.02, 0.40], position: [0, 0.939, 0], color: '#5a4632', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.23, 0.04, 0.34], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      ...[-0.325, 0.325].flatMap((x, col) => [0.145, 0.355, 0.565, 0.775].map((y, row) => ({ shape: 'box' as const, size: [0.61, 0.19, 0.018] as [number, number, number], position: [x, y, -0.191] as [number, number, number], color: '#5a4632', roughness: 0.5, part: `walnut-drawer-c${col + 1}r${row + 1}`, materialRole: 'drawer_front' }))),
+      ...[-0.325, 0.325].flatMap((x, col) => [0.145, 0.355, 0.565, 0.775].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
+    ],
+  },
+  {
+    // 黑胡桃圆边几 Ø500×540mm，沙发边。
+    type: 'yuanshi_side_table_050',
+    parts: [
+      { shape: 'cylinder', size: [0.25, 0.03, 0.50], position: [0, 0.525, 0], color: '#5a4632', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.03, 0.48, 0.06], position: [0, 0.27, 0], color: '#4a382a', roughness: 0.55, part: 'stem', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.18, 0.03, 0.36], position: [0, 0.015, 0], color: '#382b22', roughness: 0.6, part: 'base', materialRole: 'plinth' },
+    ],
+  },
+  {
+    // Y154E03 胡桃色白蜡木衣柜 1330×570×2200mm（胡桃色非真黑胡桃，浅一档 #8a6545）；
+    // 成品替代通顶定制：侧缝/顶空如实呈现、不加填缝板。局部 -z 为正面（平开门）。
+    type: 'yuanshi_wardrobe_133',
+    parts: [
+      { shape: 'box', size: [1.33, 2.20, 0.55], position: [0, 1.10, 0.01], color: '#8a6545', roughness: 0.6, part: 'walnut-color-carcass', materialRole: 'cabinet_body' },
+      ...[-0.498, -0.166, 0.166, 0.498].map((x, i) => ({ shape: 'box' as const, size: [0.315, 2.08, 0.018] as [number, number, number], position: [x, 1.12, -0.276] as [number, number, number], color: '#96754f', roughness: 0.55, part: `swing-door-${i + 1}`, materialRole: 'door_front' })),
+      ...[-0.35, -0.02, 0.31].map((x, i) => ({ shape: 'box' as const, size: [0.014, 0.28, 0.014] as [number, number, number], position: [x, 1.05, -0.29] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `door-pull-${i + 1}`, materialRole: 'hardware' })),
+    ],
+  },
+  {
+    // Q13EE2500 胡桃色橡胶木推拉门衣柜 1800×620×2200mm（胡桃色浅一档）；局部 -z 为正面。
+    type: 'yuanshi_wardrobe_slide_180',
+    parts: [
+      { shape: 'box', size: [1.80, 2.20, 0.60], position: [0, 1.10, 0.01], color: '#8a6545', roughness: 0.6, part: 'walnut-color-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.88, 2.08, 0.018], position: [-0.45, 1.12, -0.301], color: '#96754f', roughness: 0.55, part: 'sliding-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.88, 2.08, 0.018], position: [0.45, 1.12, -0.291], color: '#a07a52', roughness: 0.55, part: 'sliding-door-right', materialRole: 'door_front' },
+    ],
+  },
+  {
+    // 电动升降桌 黑胡桃桌面1600×650mm，桌面高按750建模（升降柱示意）；局部 +z 为座位侧。
+    type: 'yuanshi_lift_desk_160',
+    parts: [
+      { shape: 'box', size: [1.60, 0.04, 0.65], position: [0, 0.73, 0], color: '#5a4632', roughness: 0.5, part: 'walnut-desktop', materialRole: 'countertop' },
+      ...[-0.68, 0.68].map((x, i) => ({ shape: 'box' as const, size: [0.09, 0.68, 0.09] as [number, number, number], position: [x, 0.37, 0] as [number, number, number], color: '#3a3a3a', metalness: 0.6, roughness: 0.4, part: `lift-column-${i + 1}`, materialRole: 'fixture_metal' })),
+      ...[-0.68, 0.68].map((x, i) => ({ shape: 'box' as const, size: [0.09, 0.03, 0.55] as [number, number, number], position: [x, 0.015, 0] as [number, number, number], color: '#3a3a3a', metalness: 0.6, roughness: 0.4, part: `lift-foot-${i + 1}`, materialRole: 'fixture_metal' })),
+    ],
+  },
+  {
+    // K182X04 黑胡桃学习桌 1200×560×750mm；局部 +z 为座位侧。
+    type: 'yuanshi_desk_120',
+    parts: [
+      { shape: 'box', size: [1.20, 0.04, 0.56], position: [0, 0.73, 0], color: '#5a4632', roughness: 0.5, part: 'desktop', materialRole: 'countertop' },
+      ...[-0.54, 0.54].flatMap((x) => [-0.22, 0.22].map((z) => ({ shape: 'box' as const, size: [0.05, 0.71, 0.05] as [number, number, number], position: [x, 0.355, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [1.02, 0.10, 0.02], position: [0, 0.64, -0.24], color: '#4a382a', roughness: 0.55, part: 'modesty-panel', materialRole: 'back_panel' },
+    ],
+  },
+  {
+    // 黑胡桃藤编椅 470×590×815mm；局部 -z 为椅背（与 dining_chair 同口径）。
+    type: 'yuanshi_chair',
+    parts: [
+      ...[-0.19, 0.19].flatMap((x) => [-0.24, 0.24].map((z) => ({ shape: 'box' as const, size: [0.04, 0.45, 0.04] as [number, number, number], position: [x, 0.225, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'box', size: [0.47, 0.05, 0.50], position: [0, 0.465, 0.02], color: '#c9a86a', roughness: 0.85, part: 'rattan-seat', materialRole: 'upholstery' },
+      ...[-0.19, 0.19].map((x, i) => ({ shape: 'box' as const, size: [0.04, 0.38, 0.04] as [number, number, number], position: [x, 0.64, -0.26] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `back-post-${i + 1}`, materialRole: 'frame' })),
+      { shape: 'box', size: [0.42, 0.30, 0.025], position: [0, 0.66, -0.26], color: '#c9a86a', roughness: 0.85, part: 'rattan-back', materialRole: 'upholstery' },
+    ],
+  },
+  {
+    // 胡桃色橡胶木伸缩化妆桌套装 总宽1236×深428×高752mm（含镜无凳，胡桃色浅一档）；
+    // 局部 -z 为镜面侧（靠墙），rotation=270 后镜朝东墙、座位朝西。
+    type: 'yuanshi_dressing_1236',
+    parts: [
+      { shape: 'box', size: [0.55, 0.72, 0.40], position: [-0.34, 0.36, 0], color: '#8a6545', roughness: 0.6, part: 'drawer-cabinet', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.48, 0.16, 0.018], position: [-0.34, 0.58, 0.205], color: '#96754f', roughness: 0.55, part: 'drawer-front-upper', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.48, 0.16, 0.018], position: [-0.34, 0.38, 0.205], color: '#96754f', roughness: 0.55, part: 'drawer-front-lower', materialRole: 'drawer_front' },
+      { shape: 'box', size: [1.236, 0.035, 0.428], position: [0, 0.735, 0], color: '#96754f', roughness: 0.5, part: 'desktop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.05, 0.72, 0.05], position: [0.56, 0.36, 0.16], color: '#8a6545', roughness: 0.6, part: 'leg-front', materialRole: 'cabinet_foot' },
+      { shape: 'box', size: [0.05, 0.72, 0.05], position: [0.56, 0.36, -0.16], color: '#8a6545', roughness: 0.6, part: 'leg-back', materialRole: 'cabinet_foot' },
+      { shape: 'cylinder', size: [0.25, 0.025, 0.50], rotation: [Math.PI / 2, 0, 0], position: [-0.30, 1.12, -0.17], color: '#dfe8e4', roughness: 0.1, metalness: 0.4, part: 'round-mirror', materialRole: 'mirror' },
+      { shape: 'box', size: [0.04, 0.38, 0.04], position: [-0.30, 0.94, -0.17], color: '#8a6545', roughness: 0.6, part: 'mirror-post', materialRole: 'frame' },
+    ],
+  },
+  {
+    // 胡桃色橡木框雪尼尔小麦色沙发 2800×940×930mm；局部 -z 为靠背（与 sofa_3seat 同口径，
+    // rotation=90 后靠背朝西、座面朝东电视）。
+    type: 'yuanshi_sofa_280',
+    parts: [
+      { shape: 'box', size: [2.80, 0.38, 0.94], position: [0, 0.28, 0], color: '#d8c49a', roughness: 0.95, part: 'chenille-base', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.80, 0.52, 0.22], position: [0, 0.67, -0.36], color: '#d8c49a', roughness: 0.95, part: 'chenille-back', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.20, 0.30, 0.94], position: [-1.30, 0.62, 0], color: '#8a6545', roughness: 0.6, part: 'oak-arm-left', materialRole: 'frame' },
+      { shape: 'box', size: [0.20, 0.30, 0.94], position: [1.30, 0.62, 0], color: '#8a6545', roughness: 0.6, part: 'oak-arm-right', materialRole: 'frame' },
+      ...[-0.62, 0.62].map((x, i) => ({ shape: 'rounded_box' as const, size: [1.16, 0.16, 0.62] as [number, number, number], cornerRadius: 0.05, position: [x, 0.52, 0.10] as [number, number, number], color: '#e2d2b6', roughness: 0.95, part: `seat-cushion-${i + 1}`, materialRole: 'upholstery' })),
+      ...[-1.28, 1.28].flatMap((x) => [-0.38, 0.38].map((z) => ({ shape: 'box' as const, size: [0.06, 0.10, 0.06] as [number, number, number], position: [x, 0.05, z] as [number, number, number], color: '#8a6545', roughness: 0.6, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 脚凳 500×500×300mm 雪尼尔小麦色。
+    type: 'yuanshi_footstool_500',
+    parts: [
+      { shape: 'rounded_box', size: [0.50, 0.24, 0.50], cornerRadius: 0.05, position: [0, 0.18, 0], color: '#d8c49a', roughness: 0.95, part: 'chenille-ottoman', materialRole: 'upholstery' },
+      ...[-0.20, 0.20].flatMap((x) => [-0.20, 0.20].map((z) => ({ shape: 'box' as const, size: [0.05, 0.07, 0.05] as [number, number, number], position: [x, 0.035, z] as [number, number, number], color: '#8a6545', roughness: 0.6, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 黑胡桃圆餐桌 Ø1350mm，桌高0.77（估算，与转盘花瓶承托面一致）。
+    type: 'yuanshi_dining_round_135',
+    parts: [
+      { shape: 'cylinder', size: [0.675, 0.04, 1.35], position: [0, 0.75, 0], color: '#5a4632', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.06, 0.70, 0.12], position: [0, 0.38, 0], color: '#4a382a', roughness: 0.55, part: 'pedestal', materialRole: 'cabinet_body' },
+      { shape: 'cylinder', size: [0.35, 0.04, 0.70], position: [0, 0.02, 0], color: '#382b22', roughness: 0.6, part: 'base', materialRole: 'plinth' },
+    ],
+  },
+  {
+    // 泊野1.5m 外径1519×2080mm（暂缓采购只试摆）；局部 -z 为床头（rotation=90 后床头朝西墙）。
+    type: 'yuanshi_bed_150_low',
+    parts: [
+      { shape: 'box', size: [1.519, 0.20, 2.08], position: [0, 0.10, 0], color: '#4a382a', roughness: 0.55, part: 'walnut-low-platform', materialRole: 'frame' },
+      { shape: 'box', size: [1.50, 0.22, 2.00], position: [0, 0.31, 0.02], color: '#e8e2d6', roughness: 0.9, part: 'mattress', materialRole: 'upholstery' },
+      { shape: 'box', size: [1.519, 0.95, 0.06], position: [0, 0.475, -1.01], color: '#5a4632', roughness: 0.5, part: 'walnut-headboard', materialRole: 'frame' },
+      { shape: 'box', size: [1.30, 0.12, 0.45], position: [0, 0.47, -0.72], color: '#f2ede2', roughness: 0.95, part: 'pillow', materialRole: 'upholstery' },
+    ],
+  },
+
+
+  {
+    // 星移K182B02 真黑胡桃宽边框2m外径2090x2170mm（天猫实核，H09BB0004同架同尺寸）；
+    // 局部 -z 为床头（rotation=270 后床头朝东墙）。
+    type: 'yuanshi_bed_200_wide',
+    parts: [
+      { shape: 'box', size: [2.09, 0.22, 2.17], position: [0, 0.11, 0], color: '#4a382a', roughness: 0.55, part: 'wide-walnut-frame', materialRole: 'frame' },
+      { shape: 'box', size: [2.00, 0.24, 2.00], position: [0, 0.34, 0.03], color: '#e8e2d6', roughness: 0.9, part: 'mattress-2000', materialRole: 'upholstery' },
+      { shape: 'box', size: [2.09, 0.95, 0.08], position: [0, 0.475, -1.045], color: '#5a4632', roughness: 0.5, part: 'walnut-headboard', materialRole: 'frame' },
+      { shape: 'box', size: [1.60, 0.12, 0.45], position: [0, 0.52, -0.72], color: '#f2ede2', roughness: 0.95, part: 'pillows', materialRole: 'upholstery' },
+    ],
+  },
   {
     // 2026-12-11 西墙台阶弱化：带腿小花架 + 一盆绿植，放在西墙薄厚段交接 jog（z=8.215）处，
     // 挡住/弱化 100mm 台阶在视线高度的存在感。架子 0.45×0.35m（局部 x 为沿墙宽，rotation=90 后
@@ -1357,7 +1581,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 渲染性能铁律）；花瓶与叶为设计值，待实物选定。
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
     type: 'vase_monstera_glass',
-    offsetY: 0.48,
+    offsetY: 0.50,
     parts: [
       { shape: 'cylinder', size: [0.16, 0.30, 0.16], position: [0, 0.15, 0], color: '#dfe8e4', roughness: 0.08, transparent: true, opacity: 0.35, part: 'vase' },
       { shape: 'cylinder', size: [0.012, 0.30, 0.012], position: [-0.03, 0.42, 0], rotation: [0, 0, 0.12], color: '#3a5a3a', roughness: 0.9, part: 'stem-left', materialRole: 'plant' },

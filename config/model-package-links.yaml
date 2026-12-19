@@ -474,7 +474,7 @@ links:
       # 已建模家具对象 id（count-only 的 mattress_180 / curtain_set / ceiling_light / faucet
       # 不在对象索引内）；与下面 9 件显式 id 的并集即本链接对象集。
       # 2026-12-11：mb.bedside_cabinet_south 退场（梳妆台床南侧一桌两用替南床头位），本选择集删该 id（墓碑见 house.yaml）；assertSelector 拒绝悬空 id，故同步移除。
-      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_mbath_east, mb.bedside_cabinet_north, mb.dressing_cabinet, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool]}}
+      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_mbath_east, mb.bedside_cabinet_north, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool]}}
   - id: MODEL-P2-110
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-110}
