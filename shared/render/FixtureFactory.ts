@@ -1487,18 +1487,24 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 胡桃色橡胶木伸缩化妆桌套装 总宽1236×深428×高752mm（含镜无凳，胡桃色浅一档）；
-    // 局部 -z 为镜面侧（靠墙），rotation=270 后镜朝东墙、座位朝西。
+    // 2026-12-20 妻子款梳妆组：奶油白柜体+胡桃台面，总长1150×深400；
+    // 桌面800双抽×760高（南段，局部+x），三斗柜350×400×600在北端（局部-x）兼床头柜，圆镜。
+    // 局部 -z 为镜面侧（靠墙），rotation=270 后镜朝东墙、座位朝西、局部-x朝北。
     type: 'yuanshi_dressing_1236',
     parts: [
-      { shape: 'box', size: [0.55, 0.72, 0.40], position: [-0.34, 0.36, 0], color: '#8a6545', roughness: 0.6, part: 'drawer-cabinet', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.48, 0.16, 0.018], position: [-0.34, 0.58, 0.205], color: '#96754f', roughness: 0.55, part: 'drawer-front-upper', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.48, 0.16, 0.018], position: [-0.34, 0.38, 0.205], color: '#96754f', roughness: 0.55, part: 'drawer-front-lower', materialRole: 'drawer_front' },
-      { shape: 'box', size: [1.236, 0.035, 0.428], position: [0, 0.735, 0], color: '#96754f', roughness: 0.5, part: 'desktop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.05, 0.72, 0.05], position: [0.56, 0.36, 0.16], color: '#8a6545', roughness: 0.6, part: 'leg-front', materialRole: 'cabinet_foot' },
-      { shape: 'box', size: [0.05, 0.72, 0.05], position: [0.56, 0.36, -0.16], color: '#8a6545', roughness: 0.6, part: 'leg-back', materialRole: 'cabinet_foot' },
-      { shape: 'cylinder', size: [0.25, 0.025, 0.50], rotation: [Math.PI / 2, 0, 0], position: [-0.30, 1.12, -0.17], color: '#dfe8e4', roughness: 0.1, metalness: 0.4, part: 'round-mirror', materialRole: 'mirror' },
-      { shape: 'box', size: [0.04, 0.38, 0.04], position: [-0.30, 0.94, -0.17], color: '#8a6545', roughness: 0.6, part: 'mirror-post', materialRole: 'frame' },
+      // 北端三斗柜 350宽×400深×600高 奶油白，胡桃顶板
+      { shape: 'box', size: [0.35, 0.57, 0.38], position: [-0.40, 0.30, 0], color: '#f3ead9', roughness: 0.65, part: 'cream-chest', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.35, 0.03, 0.40], position: [-0.40, 0.585, 0], color: '#5a4632', roughness: 0.5, part: 'chest-walnut-top', materialRole: 'countertop' },
+      ...[0.13, 0.31, 0.49].map((y, i) => ({ shape: 'box' as const, size: [0.31, 0.15, 0.018] as [number, number, number], position: [-0.40, y, 0.20] as [number, number, number], color: '#efe3cf', roughness: 0.6, part: `chest-drawer-${i + 1}`, materialRole: 'drawer_front' })),
+      ...[0.13, 0.31, 0.49].map((y, i) => ({ shape: 'box' as const, size: [0.08, 0.016, 0.016] as [number, number, number], position: [-0.40, y, 0.215] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `chest-pull-${i + 1}`, materialRole: 'hardware' })),
+      // 桌面800×400×760 胡桃台面+奶油白双抽箱体
+      { shape: 'box', size: [0.80, 0.035, 0.40], position: [0.175, 0.7425, 0], color: '#5a4632', roughness: 0.5, part: 'walnut-desktop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.74, 0.14, 0.36], position: [0.175, 0.65, 0], color: '#f3ead9', roughness: 0.65, part: 'cream-drawer-box', materialRole: 'cabinet_body' },
+      ...[-0.01, 0.36].map((x, i) => ({ shape: 'box' as const, size: [0.34, 0.11, 0.018] as [number, number, number], position: [x, 0.65, 0.19] as [number, number, number], color: '#efe3cf', roughness: 0.6, part: `desk-drawer-${i + 1}`, materialRole: 'drawer_front' })),
+      ...[-0.01, 0.36].map((x, i) => ({ shape: 'box' as const, size: [0.08, 0.016, 0.016] as [number, number, number], position: [x, 0.65, 0.205] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `desk-pull-${i + 1}`, materialRole: 'hardware' })),
+      ...[[-0.18, 0.16], [-0.18, -0.16], [0.53, 0.16], [0.53, -0.16]].map(([x, z], i) => ({ shape: 'box' as const, size: [0.045, 0.58, 0.045] as [number, number, number], position: [x, 0.29, z] as [number, number, number], color: '#e8dcc4', roughness: 0.6, part: `desk-leg-${i + 1}`, materialRole: 'cabinet_foot' })),
+      { shape: 'cylinder', size: [0.25, 0.025, 0.50], rotation: [Math.PI / 2, 0, 0], position: [0.175, 1.12, -0.16], color: '#dfe8e4', roughness: 0.1, metalness: 0.4, part: 'round-mirror', materialRole: 'mirror' },
+      { shape: 'box', size: [0.04, 0.38, 0.04], position: [0.175, 0.94, -0.16], color: '#5a4632', roughness: 0.6, part: 'mirror-post', materialRole: 'frame' },
     ],
   },
   {
