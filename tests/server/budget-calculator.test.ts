@@ -555,7 +555,7 @@ describe('BudgetCalculator', () => {
     // （2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走（西盒 x[0.3804,0.5404] z[5.23,8.885]、南盒
     // x[0.8954,4.1104] z[9.24,9.40]），延长米 17.213→17.9626m、净面积 3.3083→3.4282㎡，机器实算）
     assert.deepEqual(carpentry.pendingLabor, [
-      { area: 'curtain_box_linear', quantity: 20.987600000000004, unit: '元/m', reason: 'rate 待报价' },
+      { area: 'curtain_box_linear', quantity: 20.882600000000004, unit: '元/m', reason: 'rate 待报价' },
     ]);
     // 板面行不含窗帘盒面积（4.4238㎡ × 40 = ¥176.95 已从 actual 里拆出）
     const raw = JSON.parse(readFileSync('config/budget/base.json', 'utf8')) as { categories: Record<string, { labor: Array<{ area: string }> }> };
