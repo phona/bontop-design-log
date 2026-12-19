@@ -235,7 +235,7 @@ function assertAnnotationGroupsDoNotOverlap(groups: AnnotationGroup[]): void {
 test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门与回填逐门钉值', () => {
   const { result, entities } = realDxf();
   assert.deepEqual(result.errors, []);
-  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 138); // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
+  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 140) // +2：2026-12-19 A1 厨房北窗东移100西端留出墙段双面线，138→140; // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 122); // 2026-12-19 DXF 复核补书房西墙柱 w_mb_east_pier（剪力墙带实体填充 +8），114→122 // +6：w_mbath_east_return 剪力墙带实体填充
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
@@ -399,8 +399,8 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   //   进入 y 链切点，原 860（-9075→-8215，z9.075→8.215 台阶顶点）拆为 430（-9075→-8645）+430（-8645→-8215）；
   //   柱北脸 y=-8135 距 -8215 仅 80 < DIM_MIN_SEGMENT 400 被并入，总和不变。
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
-    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 553, 1010, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 771, 720, 1614, 441, 980, 474, 520, 471, 966, 1306, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
     { axis: 'y', at: -609.371, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 555, 550, 400, 650, 815, 690] },
     { axis: 'y', at: 17170.5, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 555, 550, 400, 650, 815, 690] },
     { axis: 'x', at: 2705, total: 16580, labels: [16580] },
