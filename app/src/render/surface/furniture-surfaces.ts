@@ -28,6 +28,7 @@ const CABINET_TYPES = new Set([
   'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low', 'low_chest_closed_105',
   'low_chest_closed_105_light', 'low_chest_closed_105_niche',
   'wardrobe_180', 'wardrobe_open_niche_360', 'waterbar_low_cabinet_800_preview',
+  'yuanshi_sideboard', 'yuanshi_chest',
 ]);
 
 const ENTRY_CABINET_SURFACES: Record<string, FurnitureSurfaceRule> = {
@@ -57,6 +58,16 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
   dining_table_round: {
     countertop: { process: 'wood', normalScale: 0.18 },
     fixture_metal: { process: 'metal', normalScale: 0.16 },
+    frame: { process: 'wood', normalScale: 0.18 },
+  },
+  yuanshi_sofa: {
+    upholstery: { process: 'fabric', normalScale: 0.38 },
+    frame: { process: 'wood', normalScale: 0.18 },
+    cabinet_foot: { process: 'wood', normalScale: 0.18 },
+  },
+  yuanshi_footstool: {
+    upholstery: { process: 'fabric', normalScale: 0.38 },
+    cabinet_foot: { process: 'wood', normalScale: 0.18 },
   },
   coffee_table: {
     countertop: { process: 'wood', normalScale: 0.18 },

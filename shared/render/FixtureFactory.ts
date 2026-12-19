@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout, type WallSide } from '../types.js';
+import { FURNITURE_DIMS, type FurnishingCutout, type FurnishingItem, type VanityLayout, type WallSide, type YuanshiFurnitureSpec } from '../types.js';
 import { resolveVanityLayout } from '../furniture-placement.js';
 import { CHAIN_SCHEMATIC_Y, CONDENSATE_CHAIN_FURNITURE_TYPES, type CondensateChainGeometry } from '../condensate-chain.js';
 import { createFixtureGeometry, type FixtureGeometryPart } from './fixture-geometry.js';
@@ -2564,6 +2564,12 @@ export function buildFixture(type: string): THREE.Group | null {
   // 厨房水槽走参数化 buildKitchenSink（700×400 大单槽 + 鹅颈龙头）；静态配方已删，
   // buildFixture 给缺省规格，placed 条目经 buildFurnishingModel 按 support.surface 派生台面高。
   if (type === 'sink') return buildKitchenSink();
+  // 源氏试摆参数化 type：buildFixture 给目录缺省包络，placed 条目经 buildFurnishingModel
+  // 按行内实核外径建模（缺失即抛错，不拿目录值摆位）。
+  if (type === 'yuanshi_sofa') return buildYuanshiSofa({ width: 2.65, depth: 0.95, cabinetHeight: 0.75 });
+  if (type === 'yuanshi_footstool') return buildYuanshiFootstool({ width: 0.5, depth: 0.4, cabinetHeight: 0.42 });
+  if (type === 'yuanshi_sideboard') return buildYuanshiSideboard({ width: 1.5, depth: 0.45, cabinetHeight: 0.85 });
+  if (type === 'yuanshi_chest') return buildYuanshiChest({ width: 1.2, depth: 0.4, cabinetHeight: 0.75 });
   if (type === 'master_partition_wardrobe_1600') return buildPartitionWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_600') return buildNorthWallWardrobeFixture();
   if (type === 'master_north_wall_wardrobe_950') return buildNorthWallWardrobe950Fixture();
@@ -2661,6 +2667,49 @@ export function buildFurnishingModel(
     });
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width);
+  // 源氏试摆参数化 type：外径必须行内声明（实核尺寸），缺失 fail-closed；
+  // 款式参数走 yuanshi_spec + 既有 drawer_rows。
+  if (item.type === 'yuanshi_sofa' || item.type === 'yuanshi_footstool'
+    || item.type === 'yuanshi_sideboard' || item.type === 'yuanshi_chest') {
+    if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined) {
+      throw new Error(`${item.type} 必须声明 width/depth/cabinetHeight（成品实核外径）`);
+    }
+    const spec: YuanshiFurnitureSpec = item.yuanshi_spec ?? {};
+    if (item.type === 'yuanshi_sofa') {
+      return buildYuanshiSofa({
+        width: item.width, depth: item.depth, cabinetHeight: item.cabinetHeight,
+        seatHeight: spec.seat_height, cushionCount: spec.cushion_count, armStyle: spec.arm_style,
+      });
+    }
+    if (item.type === 'yuanshi_footstool') {
+      return buildYuanshiFootstool({ width: item.width, depth: item.depth, cabinetHeight: item.cabinetHeight });
+    }
+    if (item.type === 'yuanshi_sideboard') {
+      return buildYuanshiSideboard({
+        width: item.width, depth: item.depth, cabinetHeight: item.cabinetHeight,
+        drawerRows: item.drawer_rows, doorColumns: spec.door_columns,
+        countertopStyle: spec.countertop_style, legStyle: spec.leg_style, cableHole: spec.cable_hole,
+      });
+    }
+    return buildYuanshiChest({
+      width: item.width, depth: item.depth, cabinetHeight: item.cabinetHeight,
+      drawerRows: item.drawer_rows, drawerColumns: spec.drawer_columns,
+      legStyle: spec.leg_style, stackLevels: spec.stack_levels,
+    });
+  }
+  // 圆餐桌参数化扩展：仅声明 yuanshi_spec 时按直径/腿型建模（深胡桃台面）；
+  // 未声明保持既有静态配方 + 行内尺寸缩放不变（现役 Ø1.35 条目行为不漂移）。
+  if (item.type === 'dining_table_round' && item.yuanshi_spec !== undefined) {
+    const diameter = item.width ?? item.depth;
+    if (diameter === undefined) {
+      throw new Error('dining_table_round 参数化必须声明 width（桌面直径）');
+    }
+    return buildDiningTableRoundParam({
+      diameter,
+      ...(item.cabinetHeight !== undefined ? { height: item.cabinetHeight } : {}),
+      legStyle: item.yuanshi_spec?.table_leg_style,
+    });
+  }
   if (item.type === 'sink') {
     // 台面高只认 inset 支撑声明（kitchen.sink surface 0.89）；行内 width/depth 若声明即盆开孔尺寸。
     return buildKitchenSink({
@@ -2891,6 +2940,405 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
     for (let bay = 1; bay < bayCount; bay++) {
       const x = -width / 2 + bayWidth * bay;
       addBox(group, 'cabinet_base', i++, [Math.min(0.008, bayWidth * 0.04), bodyHeight - topGap - bottomGap, handleDepth], [x, plinthHeight + bottomGap + (bodyHeight - topGap - bottomGap) / 2, handleZ], '#8d775b', { part: `door-seam-${bay}`, materialRole: 'door_seam' });
+    }
+  }
+  return group;
+}
+
+// ── 源氏木语成品家具试摆参数化配方（2026-12-19 并行预备线） ──────────────
+// 色块程序化：外径只来自 placed 条目行内 width/depth/cabinetHeight，款式走
+// yuanshi_spec（见 shared/types.ts YuanshiFurnitureSpec）。颜色与现役家具同口径：
+// 深胡桃柜身 #4a382a / 门面 #5a4632 / 台面 #654b37（low_chest_closed_105），
+// 米白布面 #ece1cd / 靠垫 #e2d7c4（sofa_3seat），浅岩板 #e8e2d6。
+// 局部正面：沙发/脚凳朝 +z（与 sofa_3seat 同），餐边柜/斗柜朝 -z（与 low_chest 同）。
+
+export interface YuanshiSofaSpec {
+  /** 总长（局部 x，m）。 */
+  width: number;
+  /** 总深（局部 z，m）。 */
+  depth: number;
+  /** 靠背总高（m）。 */
+  cabinetHeight: number;
+  seatHeight?: number;
+  cushionCount?: number;
+  armStyle?: 'fabric' | 'walnut';
+}
+
+export interface YuanshiFootstoolSpec {
+  width: number;
+  depth: number;
+  /** 凳面总高（m）。 */
+  cabinetHeight: number;
+}
+
+export interface YuanshiSideboardSpec {
+  width: number;
+  depth: number;
+  cabinetHeight: number;
+  /** 上排抽屉层数；缺省 1。 */
+  drawerRows?: number;
+  /** 下柜门列数；缺省按宽度推导。 */
+  doorColumns?: number;
+  countertopStyle?: 'stone_light' | 'walnut';
+  legStyle?: 'legged' | 'plinth';
+  cableHole?: boolean;
+}
+
+export interface YuanshiChestSpec {
+  width: number;
+  depth: number;
+  /** 总高（叠放时为叠后总高，m）。 */
+  cabinetHeight: number;
+  drawerRows?: number;
+  drawerColumns?: number;
+  legStyle?: 'legged' | 'plinth';
+  stackLevels?: number;
+}
+
+export interface DiningTableRoundParamSpec {
+  /** 桌面直径（m）。 */
+  diameter: number;
+  /** 桌面总高（m）；缺省 0.75。 */
+  height?: number;
+  legStyle?: 'pedestal' | 'four_leg' | 'trestle';
+}
+
+function assertPositiveDims(type: string, dims: Record<string, number>): void {
+  for (const [name, value] of Object.entries(dims)) {
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new RangeError(`${type} ${name} 必须为有限正数（收到 ${value}）`);
+    }
+  }
+}
+
+function assertCount(type: string, name: string, value: number): void {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new RangeError(`${type} ${name} 必须为正整数（收到 ${value}）`);
+  }
+}
+
+/** 布艺直排沙发：米白布面、低靠背、细扶手（布面/深胡桃木框两式），坐垫个数参数化。 */
+export function buildYuanshiSofa(spec: YuanshiSofaSpec): THREE.Group {
+  const { width, depth, cabinetHeight } = spec;
+  assertPositiveDims('yuanshi_sofa', { width, depth, cabinetHeight });
+  const seatHeight = spec.seatHeight ?? 0.45;
+  if (!Number.isFinite(seatHeight) || seatHeight <= 0.2 || seatHeight >= cabinetHeight) {
+    throw new RangeError(`yuanshi_sofa seat_height 必须在 0.2 与靠背总高之间（收到 ${seatHeight} / ${cabinetHeight}）`);
+  }
+  const cushionCount = spec.cushionCount ?? Math.max(1, Math.round(width / 0.85));
+  assertCount('yuanshi_sofa', 'cushion_count', cushionCount);
+  const armStyle = spec.armStyle ?? 'fabric';
+  if (!['fabric', 'walnut'].includes(armStyle)) {
+    throw new RangeError(`yuanshi_sofa arm_style 必须为 fabric/walnut（收到 ${String(armStyle)}）`);
+  }
+
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'yuanshi_sofa';
+  let i = 0;
+  const legHeight = 0.12;
+  const armWidth = armStyle === 'walnut' ? 0.06 : 0.12;
+  const seatWidth = width - 2 * armWidth;
+  const cushionGap = 0.02;
+  const cushionWidth = (seatWidth - cushionGap * (cushionCount + 1)) / cushionCount;
+  const backDepth = 0.18;
+  const seatDepth = depth - backDepth - 0.04;
+
+  // 底座（扶手内侧净宽）+ 四条深胡桃细腿（扫地机可进）。
+  addPart(group, 'yuanshi_sofa', i++, {
+    shape: 'rounded_box', size: [width - 0.08, seatHeight - legHeight - 0.14, depth - 0.04],
+    cornerRadius: 0.03, position: [0, legHeight + (seatHeight - legHeight - 0.14) / 2, 0],
+    color: '#ece1cd', roughness: 0.92, part: 'base-frame', materialRole: 'upholstery',
+  });
+  for (const x of [-width / 2 + 0.12, width / 2 - 0.12]) {
+    for (const z of [-depth / 2 + 0.10, depth / 2 - 0.10]) {
+      addBox(group, 'yuanshi_sofa', i++, [0.04, legHeight, 0.04], [x, legHeight / 2, z], '#4a382a',
+        { roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' });
+    }
+  }
+  // 坐垫 + 靠垫（个数参数化，缝 0.02m）。
+  for (let c = 0; c < cushionCount; c++) {
+    const x = -seatWidth / 2 + cushionGap + cushionWidth / 2 + c * (cushionWidth + cushionGap);
+    addPart(group, 'yuanshi_sofa', i++, {
+      shape: 'rounded_box', size: [cushionWidth, 0.16, seatDepth], cornerRadius: 0.05,
+      position: [x, seatHeight - 0.08, depth / 2 - 0.02 - seatDepth / 2],
+      color: '#ece1cd', roughness: 0.92, part: `seat-cushion-${c + 1}`, materialRole: 'upholstery',
+    });
+    addPart(group, 'yuanshi_sofa', i++, {
+      shape: 'rounded_box', size: [cushionWidth, cabinetHeight - seatHeight + 0.10, backDepth], cornerRadius: 0.045,
+      position: [x, (seatHeight - 0.10 + cabinetHeight) / 2, -depth / 2 + backDepth / 2 + 0.02],
+      color: '#e2d7c4', roughness: 0.92, part: `back-cushion-${c + 1}`, materialRole: 'upholstery',
+    });
+  }
+  // 扶手：布面细扶手与坐垫同色；木框式为深胡桃侧板 + 顶横梁（源氏木框沙发常见形态）。
+  for (const side of [-1, 1] as const) {
+    const x = side * (width / 2 - armWidth / 2);
+    const label = side < 0 ? 'left' : 'right';
+    if (armStyle === 'fabric') {
+      addPart(group, 'yuanshi_sofa', i++, {
+        shape: 'rounded_box', size: [armWidth, cabinetHeight - 0.12, depth], cornerRadius: 0.05,
+        position: [x, legHeight + (cabinetHeight - 0.12) / 2 - 0.02, 0],
+        color: '#e2d7c4', roughness: 0.92, part: `arm-${label}`, materialRole: 'upholstery',
+      });
+    } else {
+      addBox(group, 'yuanshi_sofa', i++, [armWidth, cabinetHeight - legHeight, depth - 0.06],
+        [x, legHeight + (cabinetHeight - legHeight) / 2, 0], '#5a4632',
+        { roughness: 0.55, part: `arm-${label}-walnut-panel`, materialRole: 'frame' });
+      addBox(group, 'yuanshi_sofa', i++, [armWidth, 0.03, depth - 0.02],
+        [x, cabinetHeight - 0.015, 0], '#654b37',
+        { roughness: 0.5, part: `arm-${label}-walnut-rail`, materialRole: 'frame' });
+    }
+  }
+  return group;
+}
+
+/** 可移脚凳：米白布面坐垫 + 深胡桃短腿，与 yuanshi_sofa 同布面。 */
+export function buildYuanshiFootstool(spec: YuanshiFootstoolSpec): THREE.Group {
+  const { width, depth, cabinetHeight } = spec;
+  assertPositiveDims('yuanshi_footstool', { width, depth, cabinetHeight });
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'yuanshi_footstool';
+  let i = 0;
+  const legHeight = Math.min(0.18, cabinetHeight * 0.5);
+  addPart(group, 'yuanshi_footstool', i++, {
+    shape: 'rounded_box', size: [width, cabinetHeight - legHeight, depth], cornerRadius: 0.04,
+    position: [0, legHeight + (cabinetHeight - legHeight) / 2, 0],
+    color: '#e9e2d5', roughness: 0.92, part: 'cushion', materialRole: 'upholstery',
+  });
+  for (const x of [-width / 2 + 0.06, width / 2 - 0.06]) {
+    for (const z of [-depth / 2 + 0.06, depth / 2 - 0.06]) {
+      addBox(group, 'yuanshi_footstool', i++, [0.035, legHeight, 0.035], [x, legHeight / 2, z], '#4a382a',
+        { roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' });
+    }
+  }
+  return group;
+}
+
+/**
+ * 圆餐桌参数化扩展：直径/总高/桌腿型式参数化，深胡桃台面。
+ * dining_table_round 缺省仍走既有静态配方（Ø1.20 单柱、浅木面），
+ * 声明 yuanshi_spec 后走本配方——不新造 type。
+ */
+export function buildDiningTableRoundParam(spec: DiningTableRoundParamSpec): THREE.Group {
+  const diameter = spec.diameter;
+  const height = spec.height ?? 0.75;
+  assertPositiveDims('dining_table_round', { diameter, height });
+  const legStyle = spec.legStyle ?? 'pedestal';
+  if (!['pedestal', 'four_leg', 'trestle'].includes(legStyle)) {
+    throw new RangeError(`dining_table_round table_leg_style 必须为 pedestal/four_leg/trestle（收到 ${String(legStyle)}）`);
+  }
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'dining_table_round';
+  let i = 0;
+  const topThickness = 0.04;
+  const radius = diameter / 2;
+  addPart(group, 'dining_table_round', i++, {
+    shape: 'lathe', size: [diameter, topThickness, diameter],
+    profile: [[0, 0], [radius - 0.0025, 0], [radius, 0.0025], [radius, topThickness - 0.0025], [radius - 0.0025, topThickness], [0, topThickness]],
+    position: [0, height - topThickness / 2, 0], color: '#5a4632', roughness: 0.5,
+    part: 'tabletop', materialRole: 'countertop',
+  });
+  const legTop = height - topThickness;
+  if (legStyle === 'pedestal') {
+    addBox(group, 'dining_table_round', i++, [0.09, legTop - 0.03, 0.09], [0, (legTop + 0.03) / 2, 0], '#4a382a',
+      { roughness: 0.55, part: 'center-column', materialRole: 'frame' });
+    addPart(group, 'dining_table_round', i++, {
+      shape: 'cylinder', size: [diameter * 0.42, 0.03, diameter * 0.42], position: [0, 0.015, 0],
+      color: '#4a382a', roughness: 0.55, part: 'base', materialRole: 'frame',
+    });
+  } else if (legStyle === 'four_leg') {
+    const inset = radius * 0.68;
+    for (const x of [-inset, inset]) {
+      for (const z of [-inset, inset]) {
+        addBox(group, 'dining_table_round', i++, [0.05, legTop, 0.05], [x, legTop / 2, z], '#4a382a',
+          { roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'frame' });
+      }
+    }
+    addBox(group, 'dining_table_round', i++, [inset * 2, 0.06, 0.03], [0, legTop - 0.03, -inset], '#5a4632',
+      { roughness: 0.55, part: 'apron-back', materialRole: 'frame' });
+    addBox(group, 'dining_table_round', i++, [inset * 2, 0.06, 0.03], [0, legTop - 0.03, inset], '#5a4632',
+      { roughness: 0.55, part: 'apron-front', materialRole: 'frame' });
+  } else {
+    for (const x of [-radius * 0.55, radius * 0.55]) {
+      addBox(group, 'dining_table_round', i++, [0.04, legTop - 0.04, diameter * 0.55],
+        [x, (legTop + 0.04) / 2, 0], '#5a4632',
+        { roughness: 0.55, part: `trestle-${x < 0 ? 'left' : 'right'}`, materialRole: 'frame' });
+      addBox(group, 'dining_table_round', i++, [0.08, 0.04, diameter * 0.62], [x, 0.02, 0], '#4a382a',
+        { roughness: 0.55, part: `trestle-foot-${x < 0 ? 'left' : 'right'}`, materialRole: 'frame' });
+    }
+    addBox(group, 'dining_table_round', i++, [radius * 1.1, 0.05, 0.04], [0, legTop - 0.10, 0], '#4a382a',
+      { roughness: 0.55, part: 'trestle-stretcher', materialRole: 'frame' });
+  }
+  return group;
+}
+
+/** 柜脚段：legged 出四条深胡桃细腿，plinth 出内退踢脚；返回柜身底标高。 */
+function addYuanshiCabinetBase(
+  group: THREE.Group, type: string, startIndex: number,
+  width: number, depth: number, legStyle: 'legged' | 'plinth',
+): { bodyBottom: number; nextIndex: number } {
+  let i = startIndex;
+  if (legStyle === 'legged') {
+    const legHeight = 0.12;
+    for (const x of [-width / 2 + 0.06, width / 2 - 0.06]) {
+      for (const z of [-depth / 2 + 0.06, depth / 2 - 0.06]) {
+        addBox(group, type, i++, [0.035, legHeight, 0.035], [x, legHeight / 2, z], '#3a2f26',
+          { roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' });
+      }
+    }
+    return { bodyBottom: legHeight, nextIndex: i };
+  }
+  const plinthHeight = 0.08;
+  addBox(group, type, i++, [width - 0.08, plinthHeight, depth - 0.06], [0, plinthHeight / 2, 0.01], '#382b22',
+    { roughness: 0.65, part: 'plinth', materialRole: 'plinth' });
+  return { bodyBottom: plinthHeight, nextIndex: i };
+}
+
+/**
+ * 餐边柜：宽深高参数化，台面岩板浅色/深胡桃两式，上排抽屉 + 下柜门，
+ * 背板线孔示意（藏线）。局部 -z 为正面，背板在 +z 面。
+ */
+export function buildYuanshiSideboard(spec: YuanshiSideboardSpec): THREE.Group {
+  const { width, depth, cabinetHeight } = spec;
+  assertPositiveDims('yuanshi_sideboard', { width, depth, cabinetHeight });
+  const drawerRows = spec.drawerRows ?? 1;
+  assertCount('yuanshi_sideboard', 'drawer_rows', drawerRows);
+  const doorColumns = spec.doorColumns ?? Math.max(1, Math.round(width / 0.45));
+  assertCount('yuanshi_sideboard', 'door_columns', doorColumns);
+  const countertopStyle = spec.countertopStyle ?? 'stone_light';
+  if (!['stone_light', 'walnut'].includes(countertopStyle)) {
+    throw new RangeError(`yuanshi_sideboard countertop_style 必须为 stone_light/walnut（收到 ${String(countertopStyle)}）`);
+  }
+  const legStyle = spec.legStyle ?? 'legged';
+  if (!['legged', 'plinth'].includes(legStyle)) {
+    throw new RangeError(`yuanshi_sideboard leg_style 必须为 legged/plinth（收到 ${String(legStyle)}）`);
+  }
+
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'yuanshi_sideboard';
+  let i = 0;
+  const { bodyBottom, nextIndex } = addYuanshiCabinetBase(group, 'yuanshi_sideboard', i, width, depth, legStyle);
+  i = nextIndex;
+  const topThickness = 0.025;
+  const bodyTop = cabinetHeight - topThickness;
+  const bodyHeight = bodyTop - bodyBottom;
+  if (bodyHeight <= 0.1) {
+    throw new RangeError(`yuanshi_sideboard cabinetHeight 过低（收到 ${cabinetHeight}）`);
+  }
+  // 柜身 + 台面（台面微挑 5mm，与 low_chest 同口径）。
+  addBox(group, 'yuanshi_sideboard', i++, [width, bodyHeight, depth], [0, bodyBottom + bodyHeight / 2, 0], '#4a382a',
+    { roughness: 0.58, part: 'carcass', materialRole: 'cabinet_body' });
+  addBox(group, 'yuanshi_sideboard', i++, [width + 0.01, topThickness, depth + 0.01],
+    [0, cabinetHeight - topThickness / 2, 0],
+    countertopStyle === 'stone_light' ? '#e8e2d6' : '#654b37',
+    { roughness: countertopStyle === 'stone_light' ? 0.35 : 0.48, part: 'countertop', materialRole: 'countertop' });
+
+  // 正面（-z）：上排抽屉（整宽分列与门同列）+ 下柜门，影缝分隔、无明拉手（暗拉槽示意）。
+  const frontZ = -depth / 2 - 0.009;
+  const drawerZoneHeight = Math.min(0.16 * drawerRows, bodyHeight * 0.45);
+  const drawerRowHeight = drawerZoneHeight / drawerRows;
+  const colWidth = width / doorColumns;
+  for (let row = 0; row < drawerRows; row++) {
+    const y = bodyTop - drawerRowHeight * (row + 0.5);
+    for (let col = 0; col < doorColumns; col++) {
+      const x = -width / 2 + colWidth * (col + 0.5);
+      addBox(group, 'yuanshi_sideboard', i++, [colWidth - 0.016, drawerRowHeight - 0.012, 0.018], [x, y, frontZ], '#5a4632',
+        { roughness: 0.52, part: `drawer-front-${row + 1}-${col + 1}`, materialRole: 'drawer_front' });
+      addBox(group, 'yuanshi_sideboard', i++, [Math.min(0.14, colWidth * 0.4), 0.008, 0.006],
+        [x, y + drawerRowHeight / 2 - 0.018, frontZ - 0.010], '#382b22',
+        { roughness: 0.6, part: `drawer-pull-slot-${row + 1}-${col + 1}`, materialRole: 'door_reveal' });
+    }
+  }
+  const doorTop = bodyTop - drawerZoneHeight;
+  const doorHeight = doorTop - bodyBottom;
+  for (let col = 0; col < doorColumns; col++) {
+    const x = -width / 2 + colWidth * (col + 0.5);
+    addBox(group, 'yuanshi_sideboard', i++, [colWidth - 0.016, doorHeight - 0.016, 0.018],
+      [x, bodyBottom + doorHeight / 2, frontZ], '#5a4632',
+      { roughness: 0.52, part: `door-front-${col + 1}`, materialRole: 'door_front' });
+    addBox(group, 'yuanshi_sideboard', i++, [0.008, Math.min(0.14, doorHeight * 0.3), 0.006],
+      [x + colWidth / 2 - 0.03, doorTop - 0.10, frontZ - 0.010], '#382b22',
+      { roughness: 0.6, part: `door-pull-slot-${col + 1}`, materialRole: 'door_reveal' });
+  }
+  // 背板线孔示意：背面上部两只深色圆孔 + 护线圈，只表达藏线意图，不改电气配置。
+  if (spec.cableHole ?? true) {
+    for (const x of [-width / 4, width / 4]) {
+      addPart(group, 'yuanshi_sideboard', i++, {
+        shape: 'cylinder', size: [0.06, 0.006, 0.06], position: [x, bodyTop - 0.09, depth / 2 + 0.002],
+        rotation: [Math.PI / 2, 0, 0], color: '#2e241c', roughness: 0.7,
+        part: `cable-hole-${x < 0 ? 'left' : 'right'}`, materialRole: 'door_reveal',
+      });
+    }
+  }
+  return group;
+}
+
+/**
+ * 斗柜/矮柜：宽深高 + 抽屉行列参数化，深胡桃，带腿/落地两式。
+ * 覆盖西墙斗柜（宽幅多列）、主卧三斗柜（单列三行）、东墙模块叠放
+ * （stack_levels>1 时 cabinetHeight 为叠后总高，层间接缝 + 背部防倾倒带示意）。
+ * 局部 -z 为正面。
+ */
+export function buildYuanshiChest(spec: YuanshiChestSpec): THREE.Group {
+  const { width, depth, cabinetHeight } = spec;
+  assertPositiveDims('yuanshi_chest', { width, depth, cabinetHeight });
+  const drawerRows = spec.drawerRows ?? 3;
+  assertCount('yuanshi_chest', 'drawer_rows', drawerRows);
+  const drawerColumns = spec.drawerColumns ?? Math.max(1, Math.round(width / 0.55));
+  assertCount('yuanshi_chest', 'drawer_columns', drawerColumns);
+  const legStyle = spec.legStyle ?? 'legged';
+  if (!['legged', 'plinth'].includes(legStyle)) {
+    throw new RangeError(`yuanshi_chest leg_style 必须为 legged/plinth（收到 ${String(legStyle)}）`);
+  }
+  const stackLevels = spec.stackLevels ?? 1;
+  assertCount('yuanshi_chest', 'stack_levels', stackLevels);
+
+  const group = new THREE.Group();
+  group.userData.fixtureType = 'yuanshi_chest';
+  let i = 0;
+  const { bodyBottom, nextIndex } = addYuanshiCabinetBase(group, 'yuanshi_chest', i, width, depth, legStyle);
+  i = nextIndex;
+  const topThickness = 0.02;
+  const bodyTop = cabinetHeight - topThickness;
+  const bodyHeight = bodyTop - bodyBottom;
+  if (bodyHeight <= 0.1) {
+    throw new RangeError(`yuanshi_chest cabinetHeight 过低（收到 ${cabinetHeight}）`);
+  }
+  addBox(group, 'yuanshi_chest', i++, [width, bodyHeight, depth], [0, bodyBottom + bodyHeight / 2, 0], '#4a382a',
+    { roughness: 0.58, part: 'carcass', materialRole: 'cabinet_body' });
+  addBox(group, 'yuanshi_chest', i++, [width + 0.01, topThickness, depth + 0.01],
+    [0, cabinetHeight - topThickness / 2, 0], '#654b37',
+    { roughness: 0.48, part: 'countertop', materialRole: 'countertop' });
+
+  // 抽屉面阵列（行×列），影缝分隔，暗拉槽在每只抽面顶边。
+  const frontZ = -depth / 2 - 0.009;
+  const colWidth = width / drawerColumns;
+  const rowHeight = bodyHeight / drawerRows;
+  for (let row = 0; row < drawerRows; row++) {
+    const y = bodyTop - rowHeight * (row + 0.5);
+    for (let col = 0; col < drawerColumns; col++) {
+      const x = -width / 2 + colWidth * (col + 0.5);
+      addBox(group, 'yuanshi_chest', i++, [colWidth - 0.016, rowHeight - 0.012, 0.018], [x, y, frontZ], '#5a4632',
+        { roughness: 0.52, part: `drawer-front-${row + 1}-${col + 1}`, materialRole: 'drawer_front' });
+      addBox(group, 'yuanshi_chest', i++, [Math.min(0.14, colWidth * 0.4), 0.008, 0.006],
+        [x, y + rowHeight / 2 - 0.018, frontZ - 0.010], '#382b22',
+        { roughness: 0.6, part: `drawer-pull-slot-${row + 1}-${col + 1}`, materialRole: 'door_reveal' });
+    }
+  }
+  // 叠放示意：层间接缝线（正面）+ 背部防倾倒带（跨层竖带 + 顶层锚点块）。
+  if (stackLevels > 1) {
+    const levelHeight = cabinetHeight / stackLevels;
+    for (let level = 1; level < stackLevels; level++) {
+      addBox(group, 'yuanshi_chest', i++, [width - 0.02, 0.008, 0.006],
+        [0, levelHeight * level, frontZ - 0.004], '#2e241c',
+        { roughness: 0.65, part: `stack-seam-${level}`, materialRole: 'door_seam' });
+    }
+    for (const x of [-width / 2 + 0.08, width / 2 - 0.08]) {
+      addBox(group, 'yuanshi_chest', i++, [0.03, cabinetHeight - bodyBottom, 0.006],
+        [x, bodyBottom + (cabinetHeight - bodyBottom) / 2, depth / 2 + 0.004], '#2e241c',
+        { roughness: 0.7, part: `anti-tip-strap-${x < 0 ? 'left' : 'right'}`, materialRole: 'hardware' });
+      addBox(group, 'yuanshi_chest', i++, [0.05, 0.05, 0.012],
+        [x, cabinetHeight - 0.06, depth / 2 + 0.006], '#503e2e',
+        { metalness: 0.5, roughness: 0.4, part: `anti-tip-anchor-${x < 0 ? 'left' : 'right'}`, materialRole: 'hardware' });
     }
   }
   return group;
