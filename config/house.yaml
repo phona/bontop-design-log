@@ -483,7 +483,7 @@ mechanical_electrical_plumbing:
 
 mep_strategy:
   - "中央空调 / 多联机一拖六，外机放北平台 north_platform（provisional 6.60,-0.8275；现行为领航者Ⅳ MJV-200W-E01-LHIV 20kW，2026-10-04 成交 36,000，DEC-2026-10-04-R1）"
-  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
+  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 挂 w_kit_west 西脸室外侧（2026-12-19业主裁定挪室外，沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
   - "燃气热水器供热水，2026-12-15 业主裁定迁生活阳台西墙 w_balc_west 东脸、along=0.55，底 1.07m；与燃气管道安全间距/燃气管延长/排烟待燃气公司与厂家复核（旧 w_kit_west 东脸 along=0.35 口径作废）"
   - "智能预留 B 级：智能开关零线 + 网关 + 电动窗帘电源（主卧/客厅/客房/书房） + 传感器位"
   - "全屋窗帘：遮光帘 + 纱帘，厨卫用防水卷帘/百叶"

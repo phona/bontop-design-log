@@ -186,7 +186,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;
   assert.equal(outdoor.wall, 'w_kit_west');
-  assert.equal(outdoor.wall_side, 'east');
+  assert.equal(outdoor.wall_side, 'west'); // 2026-12-19业主裁定：外机插座挪室外侧（西脸）
   assert.equal(outdoor.along, 0.95);
   assert.ok(Math.abs(pointPlan('sock_vrf_outdoor_a2').z + 0.365) < 1e-9);
 });

@@ -239,7 +239,8 @@ POINT_NAME_OVERRIDES = {
     "gas_meter_kitchen": "厨房燃气表（北墙东侧墙墩，待实测）",
     "water_entry": "入户水总阀位（待核）",
     "switch_master_bay": "主卧预留面板（氛围灯预留）",
-    "sock_vrf_outdoor_a2": "空调外机硬接线预留（非插座）",
+    "sock_vrf_outdoor_a2": "空调外机插座（室外侧）",
+    "sock_kitchen_gas": "燃气报警吊顶插座",
     # 2026-12-17 Gemini 交底评审：专线/镜柜面光须按功能命名，
     # 不得标成通用排或挂墙位置串——电工按图找点、贴标都靠这个名字。
     "sock_waterbar_s1": "水吧S1专线插座",

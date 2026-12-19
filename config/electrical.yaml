@@ -1086,20 +1086,20 @@
 - id: sock_vrf_outdoor_a2
   room: kitchen
   wall: w_kit_west
-  wall_side: east
+  wall_side: west  # 2026-12-19业主裁定：空调外机插座挪到室外那一侧（西脸=北平台侧），厨房侧东脸作废
   along: 0.95
   face_offset: -0.06
   type: socket
   height: 1.60
   count: 1
-  note: "2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：本取电点仍暂挂 w_kit_west 厨房侧脸，沿位 0.95 自墙北端 z=-1.315 起算，对应 z=-0.365；旧沿位 0.4875/z=-0.8275 作废。h=1.60。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 west_platform/w_vrv_east 落位与 C32A+漏保/4.0mm²(φ20) proposed 口径作废。本点仍为厨房侧 provisional 取电位，平台侧最终出墙、专用插座或硬接线、防水可切断与开孔方式须按合同 LHIV 正式配电图和现场条件核定；若厂家最大电流、端子制式或安装方式不同，按正式图回改回路与本点。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。2026-12-15：本点随热水器迁走后的厨房西墙面板群（AES-Z2-03）复核，标**待定，外机出墙点定了再排**。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：2026-12-19业主裁定挪室外侧：本取电点挂 w_kit_west 西脸（北平台/室外侧），原厨房侧东脸作废；沿位不变，沿位 0.95 自墙北端 z=-1.315 起算，对应 z=-0.365；旧沿位 0.4875/z=-0.8275 作废。h=1.60。供电按 200 机型 220V 单相、C40A、3×10mm² 专用回路；通讯 2 芯屏蔽×2.75mm²，电源与信号分管、屏蔽层按厂家图接地。旧 west_platform/w_vrv_east 落位与 C32A+漏保/4.0mm²(φ20) proposed 口径作废。本点为室外侧 provisional 取电位，专用插座或硬接线、防水可切断与开孔方式须按合同 LHIV 正式配电图和现场条件核定；室外侧须防水盒/防雨罩；若厂家最大电流、端子制式或安装方式不同，按正式图回改回路与本点。走线见 config/mep-hvac-coordination.yaml strong-ac-outdoor。2026-12-15：本点随热水器迁走后的厨房西墙面板群（AES-Z2-03）复核，标**待定，外机出墙点定了再排**。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: pending
   blocker:
     kind: pending_vendor_drawing
     owner: ["厂家", "电工", "物业"]
     trigger: "合同 LHIV 完整手册/正式配电图到手，且北平台 provisional 落位、底座与出墙条件完成现场复核"
     reverses_if: "厂家最大电流、端子制式或硬接线要求不同，或平台净距/结构/物业条件不满足时，升级回路并重新定位取电点与路由"
-    rationale: "200 机型电气规格已冻结为 220V 单相/C40A/3×10mm²，但取电点仍为厨房侧 provisional，平台侧出墙与最终接线方式尚未取得正式图纸"
+    rationale: "200 机型电气规格已冻结为 220V 单相/C40A/3×10mm²，取电点已按2026-12-19业主裁定挪室外侧（w_kit_west西脸），最终接线方式尚未取得正式图纸"
 
 # 入户后左手边玄关墙：现场照片确认箱体位置与规格。
 # x/z 为局部坐标系下的协调定位；墙体/侧别已按现场复核入口方案更新，仍不得据此生成施工级走线。
