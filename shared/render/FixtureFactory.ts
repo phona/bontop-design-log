@@ -1333,6 +1333,8 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.555, 0.40, 0.018], position: [-0.285, 0.26, -0.181], color: '#5a4632', roughness: 0.5, part: 'door-front-left', materialRole: 'door_front' },
       { shape: 'box', size: [0.555, 0.40, 0.018], position: [0.285, 0.26, -0.181], color: '#5a4632', roughness: 0.5, part: 'door-front-right', materialRole: 'door_front' },
       { shape: 'box', size: [0.012, 0.40, 0.012], position: [0, 0.26, -0.188], color: '#382b22', part: 'door-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [1.10, 0.014, 0.012], position: [0, 0.40, -0.188], color: '#382b22', part: 'drawer-seam', materialRole: 'door_seam' },
+      ...[-0.285, 0.285].map((x, i) => ({ shape: 'box' as const, size: [0.10, 0.018, 0.016] as [number, number, number], position: [x, 0.43, -0.192] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `door-pull-${i + 1}`, materialRole: 'hardware' })),
     ],
   },
   {
@@ -1355,7 +1357,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [1.60, 0.02, 0.40], position: [0, 0.745, 0], color: '#654b37', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
       { shape: 'box', size: [1.52, 0.04, 0.34], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
       ...[-0.525, 0, 0.525].flatMap((x, col) => [0.165, 0.39, 0.615].map((y, row) => ({ shape: 'box' as const, size: [0.495, 0.20, 0.018] as [number, number, number], position: [x, y, -0.191] as [number, number, number], color: '#5a4632', roughness: 0.5, part: `drawer-front-c${col + 1}r${row + 1}`, materialRole: 'drawer_front' }))),
-      ...[-0.525, 0, 0.525].flatMap((x, col) => [0.165, 0.39, 0.615].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
+      ...[-0.525, 0, 0.525].flatMap((x, col) => [0.165, 0.39, 0.615].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
     ],
   },
   {
@@ -1401,9 +1403,16 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     type: 'yuanshi_sideboard_150',
     parts: [
       { shape: 'box', size: [1.50, 0.84, 0.43], position: [0, 0.45, -0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [1.50, 0.03, 0.45], position: [0, 0.885, 0], color: '#d8d2c8', roughness: 0.35, part: 'rock-slab-top', materialRole: 'countertop' },
-      { shape: 'box', size: [0.72, 0.72, 0.018], position: [-0.37, 0.47, 0.216], color: '#5a4632', roughness: 0.5, part: 'sliding-door-left', materialRole: 'door_front' },
-      { shape: 'box', size: [0.72, 0.72, 0.018], position: [0.37, 0.47, 0.206], color: '#654b37', roughness: 0.5, part: 'sliding-door-right', materialRole: 'door_front' },
+      // 浅色岩板台面：与深胡桃柜身拉开明度（洞石米白）
+      { shape: 'box', size: [1.50, 0.035, 0.45], position: [0, 0.8825, 0], color: '#ece5d8', roughness: 0.3, part: 'rock-slab-top', materialRole: 'countertop' },
+      // 上排三抽屉：抽面+深缝+黄铜拉手
+      ...[-0.49, 0, 0.49].map((x, i) => ({ shape: 'box' as const, size: [0.46, 0.15, 0.018] as [number, number, number], position: [x, 0.775, 0.216] as [number, number, number], color: '#654b37', roughness: 0.5, part: `drawer-front-${i + 1}`, materialRole: 'drawer_front' })),
+      ...[-0.49, 0, 0.49].map((x, i) => ({ shape: 'box' as const, size: [0.10, 0.018, 0.016] as [number, number, number], position: [x, 0.775, 0.228] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `drawer-pull-${i + 1}`, materialRole: 'hardware' })),
+      // 下排长虹玻璃移门：胡桃木框+半透浅玻璃面+竖向凹槽条（长虹纹示意），两扇错轨
+      { shape: 'box', size: [0.72, 0.60, 0.016], position: [-0.37, 0.38, 0.218], color: '#cfe0da', roughness: 0.25, part: 'fluted-glass-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.72, 0.60, 0.016], position: [0.37, 0.38, 0.206], color: '#bccfc6', roughness: 0.25, part: 'fluted-glass-door-right', materialRole: 'door_front' },
+      ...[-0.37, 0.37].flatMap((cx, d) => [-0.30, -0.18, -0.06, 0.06, 0.18, 0.30].map((dx, i) => ({ shape: 'box' as const, size: [0.014, 0.56, 0.008] as [number, number, number], position: [cx + dx, 0.38, d === 0 ? 0.228 : 0.216] as [number, number, number], color: '#8fa89c', roughness: 0.4, part: `fluted-rib-${d + 1}-${i + 1}`, materialRole: 'door_front' }))),
+      ...[-0.37, 0.37].flatMap((cx, d) => [-0.345, 0.345].map((dx, i) => ({ shape: 'box' as const, size: [0.03, 0.60, 0.02] as [number, number, number], position: [cx + dx, 0.38, d === 0 ? 0.22 : 0.208] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `door-frame-${d + 1}-${i + 1}`, materialRole: 'frame' }))),
       { shape: 'box', size: [1.42, 0.04, 0.37], position: [0, 0.02, -0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
     ],
   },
@@ -1416,7 +1425,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [1.312, 0.02, 0.40], position: [0, 0.939, 0], color: '#5a4632', roughness: 0.5, part: 'countertop', materialRole: 'countertop' },
       { shape: 'box', size: [1.23, 0.04, 0.34], position: [0, 0.02, 0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
       ...[-0.325, 0.325].flatMap((x, col) => [0.145, 0.355, 0.565, 0.775].map((y, row) => ({ shape: 'box' as const, size: [0.61, 0.19, 0.018] as [number, number, number], position: [x, y, -0.191] as [number, number, number], color: '#5a4632', roughness: 0.5, part: `walnut-drawer-c${col + 1}r${row + 1}`, materialRole: 'drawer_front' }))),
-      ...[-0.325, 0.325].flatMap((x, col) => [0.145, 0.355, 0.565, 0.775].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#765334', metalness: 0.75, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
+      ...[-0.325, 0.325].flatMap((x, col) => [0.145, 0.355, 0.565, 0.775].map((y, row) => ({ shape: 'box' as const, size: [0.09, 0.016, 0.014] as [number, number, number], position: [x, y, -0.198] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `drawer-pull-c${col + 1}r${row + 1}`, materialRole: 'hardware' }))),
     ],
   },
   {
@@ -1472,7 +1481,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       ...[-0.19, 0.19].flatMap((x) => [-0.24, 0.24].map((z) => ({ shape: 'box' as const, size: [0.04, 0.45, 0.04] as [number, number, number], position: [x, 0.225, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
       { shape: 'box', size: [0.47, 0.05, 0.50], position: [0, 0.465, 0.02], color: '#c9a86a', roughness: 0.85, part: 'rattan-seat', materialRole: 'upholstery' },
       ...[-0.19, 0.19].map((x, i) => ({ shape: 'box' as const, size: [0.04, 0.38, 0.04] as [number, number, number], position: [x, 0.64, -0.26] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `back-post-${i + 1}`, materialRole: 'frame' })),
-      { shape: 'box', size: [0.42, 0.30, 0.025], position: [0, 0.66, -0.26], color: '#c9a86a', roughness: 0.85, part: 'rattan-back', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.42, 0.30, 0.025], position: [0, 0.66, -0.26], color: '#dec08a', roughness: 0.9, part: 'rattan-back', materialRole: 'upholstery' },
+      ...[-0.15, -0.09, -0.03, 0.03, 0.09, 0.15].map((x, i) => ({ shape: 'box' as const, size: [0.016, 0.28, 0.01] as [number, number, number], position: [x, 0.66, -0.245] as [number, number, number], color: '#b98f4e', roughness: 0.9, part: `rattan-weave-${i + 1}`, materialRole: 'upholstery' })),
+      { shape: 'box', size: [0.42, 0.045, 0.04], position: [0, 0.815, -0.26], color: '#4a382a', roughness: 0.55, part: 'back-top-rail', materialRole: 'frame' },
     ],
   },
   {
@@ -1499,7 +1510,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [2.80, 0.52, 0.22], position: [0, 0.67, -0.36], color: '#d8c49a', roughness: 0.95, part: 'chenille-back', materialRole: 'upholstery' },
       { shape: 'box', size: [0.20, 0.30, 0.94], position: [-1.30, 0.62, 0], color: '#8a6545', roughness: 0.6, part: 'oak-arm-left', materialRole: 'frame' },
       { shape: 'box', size: [0.20, 0.30, 0.94], position: [1.30, 0.62, 0], color: '#8a6545', roughness: 0.6, part: 'oak-arm-right', materialRole: 'frame' },
-      ...[-0.62, 0.62].map((x, i) => ({ shape: 'rounded_box' as const, size: [1.16, 0.16, 0.62] as [number, number, number], cornerRadius: 0.05, position: [x, 0.52, 0.10] as [number, number, number], color: '#e2d2b6', roughness: 0.95, part: `seat-cushion-${i + 1}`, materialRole: 'upholstery' })),
+      ...[-0.62, 0.62].map((x, i) => ({ shape: 'rounded_box' as const, size: [1.16, 0.16, 0.62] as [number, number, number], cornerRadius: 0.05, position: [x, 0.52, 0.10] as [number, number, number], color: '#e8dbc2', roughness: 0.95, part: `seat-cushion-${i + 1}`, materialRole: 'upholstery' })),
+      ...[-0.62, 0.62].map((x, i) => ({ shape: 'rounded_box' as const, size: [1.14, 0.42, 0.16] as [number, number, number], cornerRadius: 0.06, position: [x, 0.72, -0.22] as [number, number, number], color: '#e2d2b6', roughness: 0.95, part: `back-cushion-${i + 1}`, materialRole: 'upholstery' })),
+      { shape: 'box', size: [0.025, 0.14, 0.58], position: [0, 0.52, 0.10], color: '#b8a37e', roughness: 0.95, part: 'seat-cushion-seam', materialRole: 'upholstery' },
+      { shape: 'box', size: [0.025, 0.40, 0.14], position: [0, 0.72, -0.22], color: '#b8a37e', roughness: 0.95, part: 'back-cushion-seam', materialRole: 'upholstery' },
       ...[-1.28, 1.28].flatMap((x) => [-0.38, 0.38].map((z) => ({ shape: 'box' as const, size: [0.06, 0.10, 0.06] as [number, number, number], position: [x, 0.05, z] as [number, number, number], color: '#8a6545', roughness: 0.6, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
     ],
   },

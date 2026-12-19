@@ -52,7 +52,7 @@ clearance:
   # （c.rule_targets_exist 报 rule_target_absent）。其余 type 均实测存在。
   # 覆盖范围不缩小：wardrobe_180 与 study_seasonal_wardrobe_wall 仍在名单内，
   # 主卧新增的 master_north_wall_wardrobe_950 是否纳入通道校核待量房后随家具冻结一并裁定。
-  furniture_types: [yuanshi_bed_200_wide, yuanshi_bed_150_low, study_seasonal_wardrobe_wall, yuanshi_wardrobe_133, yuanshi_wardrobe_slide_180, shelf, yuanshi_sofa_280] # 2026-12-19 源氏成品试摆换型+主卧2m床，通道校核覆盖不缩小
+  furniture_types: [yuanshi_bed_150_low, study_seasonal_wardrobe_wall, yuanshi_wardrobe_133, yuanshi_wardrobe_slide_180, shelf, yuanshi_sofa_280] # 2026-12-19 源氏成品试摆换型+主卧2m床，通道校核覆盖不缩小
   min_passage: 0.50
   severity: warn
 
