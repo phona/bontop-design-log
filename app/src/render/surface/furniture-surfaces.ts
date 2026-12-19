@@ -28,6 +28,8 @@ const CABINET_TYPES = new Set([
   'study_seasonal_wardrobe_wall', 'tv_display_cabinet', 'tv_wall_low', 'low_chest_closed_105',
   'low_chest_closed_105_light', 'low_chest_closed_105_niche',
   'wardrobe_180', 'wardrobe_open_niche_360', 'waterbar_low_cabinet_800_preview',
+  // 源氏成品试摆衣柜走柜类漆面；书桌/梳妆/椅在 FURNITURE_SURFACES 走木纹。
+  'yuanshi_wardrobe_swing', 'yuanshi_wardrobe_sliding',
 ]);
 
 const ENTRY_CABINET_SURFACES: Record<string, FurnitureSurfaceRule> = {
@@ -81,6 +83,29 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
   sink: {
     fixture_metal: { process: 'metal', normalScale: 0.14 },
     hardware: { process: 'metal', normalScale: 0.14 },
+  },
+  // 源氏成品试摆（深胡桃木面走 wood，不走柜类 countertop 的 stone）
+  yuanshi_desk: {
+    countertop: { process: 'wood', normalScale: 0.18 },
+    cabinet_body: { process: 'wood', normalScale: 0.18 },
+    drawer_front: { process: 'wood', normalScale: 0.18 },
+    hardware: { process: 'metal', normalScale: 0.14 },
+  },
+  yuanshi_desk_lift: {
+    countertop: { process: 'wood', normalScale: 0.18 },
+    hardware: { process: 'metal', normalScale: 0.14 },
+  },
+  yuanshi_dressing_set: {
+    countertop: { process: 'wood', normalScale: 0.18 },
+    cabinet_body: { process: 'wood', normalScale: 0.18 },
+    drawer_front: { process: 'wood', normalScale: 0.18 },
+    upholstery: { process: 'fabric', normalScale: 0.34 },
+    hardware: { process: 'metal', normalScale: 0.14 },
+  },
+  yuanshi_chair: {
+    countertop: { process: 'wood', normalScale: 0.18 },
+    cabinet_body: { process: 'wood', normalScale: 0.18 },
+    upholstery: { process: 'fabric', normalScale: 0.34 },
   },
 };
 

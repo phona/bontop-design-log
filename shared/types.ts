@@ -2581,8 +2581,13 @@ export interface FurnishingItem {
   back_open_depth?: number;
   /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
   back_shelves?: number;
-  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。
+   * yuanshi_desk 复用本字段：缺省/0 = 无抽屉四腿款，≥1 = 右侧抽屉柜层数。 */
   drawer_rows?: number;
+  /** yuanshi_dressing_set 镜形；缺省 round（圆镜），rect = 方镜。 */
+  mirror_shape?: 'round' | 'rect';
+  /** yuanshi_chair 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
+  seat_style?: 'walnut' | 'light';
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed';
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
@@ -2655,8 +2660,13 @@ export interface PlacedFurnishing {
   back_open_depth?: number;
   /** cabinet_base 柜背开放格层板数；仅 back_access: open 时允许且必须声明。 */
   back_shelves?: number;
-  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
+  /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。
+   * yuanshi_desk 复用本字段：缺省/0 = 无抽屉四腿款，≥1 = 右侧抽屉柜层数。 */
   drawer_rows?: number;
+  /** yuanshi_dressing_set 镜形；缺省 round（圆镜），rect = 方镜。 */
+  mirror_shape?: 'round' | 'rect';
+  /** yuanshi_chair 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
+  seat_style?: 'walnut' | 'light';
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed';
 }
@@ -2729,6 +2739,14 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   wardrobe_240: { width: 2.4, depth: 0.6 },
   master_wardrobe_tall_240: { width: 2.4, depth: 0.6 }, // 主卧修正版高柜：2.4×0.6×2.7m，东西向、柜门朝北，东端贴 w_mb_east
   wardrobe_180: { width: 1.8, depth: 0.6 },
+  // 源氏木语成品试摆（2026-12-19 并行预备）：参数化配方见 shared/render/yuanshi-room-furniture.ts，
+  // 目录值为缺省包络，摆位行 width/depth/cabinetHeight 优先；成品衣柜不加顶封板，顶空如实呈现。
+  yuanshi_wardrobe_swing: { width: 1.5, depth: 0.6 },
+  yuanshi_wardrobe_sliding: { width: 1.8, depth: 0.6 },
+  yuanshi_desk: { width: 1.4, depth: 0.7 },
+  yuanshi_desk_lift: { width: 1.4, depth: 0.7 },
+  yuanshi_dressing_set: { width: 1.2, depth: 0.45 },
+  yuanshi_chair: { width: 0.45, depth: 0.48 },
   // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
