@@ -2529,6 +2529,39 @@ export interface VanityLayout extends VanityLayoutDecl {
   drawer_width: number;
 }
 
+/**
+ * 源氏木语成品家具试摆的参数化配方规格（2026-12-19 并行预备线）。
+ * 只承载款式参数；外径仍走行内 width/depth/cabinetHeight（同一数字只留一处），
+ * 抽屉行数复用既有 drawer_rows。适用 type：yuanshi_sofa / yuanshi_footstool /
+ * yuanshi_sideboard / yuanshi_chest，以及 dining_table_round 的参数化扩展
+ * （声明 yuanshi_spec 时走参数化圆桌配方，缺省保持既有静态配方不变）。
+ */
+export interface YuanshiFurnitureSpec {
+  /** yuanshi_sofa 坐高（m，地面到坐垫顶）；缺省 0.45。 */
+  seat_height?: number;
+  /** yuanshi_sofa 坐垫/靠垫个数；缺省按宽度推导（约每 0.85m 一张）。 */
+  cushion_count?: number;
+  /** yuanshi_sofa 扶手：fabric=米白布面细扶手（缺省），walnut=深胡桃木框扶手。 */
+  arm_style?: 'fabric' | 'walnut';
+  /** dining_table_round 桌腿：pedestal=单柱底座（缺省），four_leg=四腿，trestle=双侧板腿。 */
+  table_leg_style?: 'pedestal' | 'four_leg' | 'trestle';
+  /** yuanshi_sideboard 台面：stone_light=浅色岩板（缺省），walnut=深胡桃实木台面。 */
+  countertop_style?: 'stone_light' | 'walnut';
+  /** yuanshi_sideboard / yuanshi_chest 柜脚：legged=带腿（缺省，扫地机可进），plinth=落地踢脚。 */
+  leg_style?: 'legged' | 'plinth';
+  /** yuanshi_chest 抽屉列数；缺省按宽度推导（约每 0.55m 一列）。 */
+  drawer_columns?: number;
+  /** yuanshi_sideboard 下柜门列数；缺省按宽度推导（约每 0.45m 一扇）。 */
+  door_columns?: number;
+  /** yuanshi_sideboard 背板线孔示意（藏线用）；缺省 true。只画示意，不改电气配置。 */
+  cable_hole?: boolean;
+  /**
+   * yuanshi_chest 叠放层数（东墙模块叠放）；缺省 1。
+   * cabinetHeight 为叠放后总高，每层等高，层间出接缝与背部防倾倒带示意。
+   */
+  stack_levels?: number;
+}
+
 export interface FurnishingItem {
   type: string;
   /**
@@ -2616,6 +2649,8 @@ export interface FurnishingItem {
   note?: string;
   /** type:'vanity' 的柜体分割参数；缺失或非法即定位诊断失败（不静默按默认值建模）。 */
   vanity_layout?: VanityLayoutDecl;
+  /** 源氏成品家具试摆款式参数，见 YuanshiFurnitureSpec；外径仍走 width/depth/cabinetHeight。 */
+  yuanshi_spec?: YuanshiFurnitureSpec;
 }
 
 /** Explicit countertop-only bridge; it creates no cabinet body. */
@@ -2809,6 +2844,12 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   tv_65_mobile_stand: { width: 1.45, depth: 0.65 }, // 2026-12-10 半去客厅化：不锈钢 A 形带轮移动电视架，屏 1.45×0.84（中心 y 1.20），脚架深 0.65m；尺寸为设计值，待实物电视架实测改
   side_table: { width: 0.5, depth: 0.5 }, // 2026-12-10 半去客厅化：Ø0.50m 可移小圆边几，取代 Ø0.70 原圆几；中间地面空
   footstool_movable: { width: 0.5, depth: 0.4 }, // 2026-12-10 半去客厅化：可移小脚凳 0.50×0.40m（常规值，待成品选定后改）
+  // 2026-12-19 源氏成品家具试摆参数化配方（并行预备线）：目录值只是 buildFixture 缺省包络，
+  // placed 条目必须行内声明 width/depth/cabinetHeight 实核外径，缺失即抛错（不静默用目录值摆位）。
+  yuanshi_sofa: { width: 2.65, depth: 0.95 }, // 布艺直排：长×深参数化，cabinetHeight=靠背总高，款式走 yuanshi_spec
+  yuanshi_footstool: { width: 0.5, depth: 0.4 }, // 可移脚凳：与 yuanshi_sofa 同布面
+  yuanshi_sideboard: { width: 1.5, depth: 0.45 }, // 餐边柜：宽深高参数化，台面/抽屉门/柜脚走 yuanshi_spec，局部 -z 为正面
+  yuanshi_chest: { width: 1.2, depth: 0.4 }, // 斗柜/矮柜：抽屉行列参数化，覆盖西墙斗柜/三斗柜/东墙模块叠放，局部 -z 为正面
   floor_lamp: { width: 0.32, depth: 0.32 },
   plant_fiddle: { width: 0.5, depth: 0.5 },
   coffee_table: { width: 0.7, depth: 0.7 }, // 旧 Ø0.70 圆几配方保留；现役 ld.coffee_table 已删，改 ld.side_table
