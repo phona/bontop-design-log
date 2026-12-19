@@ -1487,24 +1487,21 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-20 妻子款梳妆组：奶油白柜体+胡桃台面，总长1150×深400；
-    // 桌面800双抽×760高（南段，局部+x），三斗柜350×400×600在北端（局部-x）兼床头柜，圆镜。
-    // 局部 -z 为镜面侧（靠墙），rotation=270 后镜朝东墙、座位朝西、局部-x朝北。
+    // 2026-12-20 黑胡桃伸缩梳妆台包络定版（水电定点位，家具后找）：总长1236×深400；
+    // 桌面1000双抽×760高（南段局部+x），斗柜360×340×605北端（局部-x）兼床头柜，露台面236；
+    // 镜560×360+置物架360×400。局部-z靠墙，rotation=270后局部-x朝北。
     type: 'yuanshi_dressing_1236',
     parts: [
-      // 北端三斗柜 350宽×400深×600高 奶油白，胡桃顶板
-      { shape: 'box', size: [0.35, 0.57, 0.38], position: [-0.40, 0.30, 0], color: '#f3ead9', roughness: 0.65, part: 'cream-chest', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.35, 0.03, 0.40], position: [-0.40, 0.585, 0], color: '#5a4632', roughness: 0.5, part: 'chest-walnut-top', materialRole: 'countertop' },
-      ...[0.13, 0.31, 0.49].map((y, i) => ({ shape: 'box' as const, size: [0.31, 0.15, 0.018] as [number, number, number], position: [-0.40, y, 0.20] as [number, number, number], color: '#efe3cf', roughness: 0.6, part: `chest-drawer-${i + 1}`, materialRole: 'drawer_front' })),
-      ...[0.13, 0.31, 0.49].map((y, i) => ({ shape: 'box' as const, size: [0.08, 0.016, 0.016] as [number, number, number], position: [-0.40, y, 0.215] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `chest-pull-${i + 1}`, materialRole: 'hardware' })),
-      // 桌面800×400×760 胡桃台面+奶油白双抽箱体
-      { shape: 'box', size: [0.80, 0.035, 0.40], position: [0.175, 0.7425, 0], color: '#5a4632', roughness: 0.5, part: 'walnut-desktop', materialRole: 'countertop' },
-      { shape: 'box', size: [0.74, 0.14, 0.36], position: [0.175, 0.65, 0], color: '#f3ead9', roughness: 0.65, part: 'cream-drawer-box', materialRole: 'cabinet_body' },
-      ...[-0.01, 0.36].map((x, i) => ({ shape: 'box' as const, size: [0.34, 0.11, 0.018] as [number, number, number], position: [x, 0.65, 0.19] as [number, number, number], color: '#efe3cf', roughness: 0.6, part: `desk-drawer-${i + 1}`, materialRole: 'drawer_front' })),
-      ...[-0.01, 0.36].map((x, i) => ({ shape: 'box' as const, size: [0.08, 0.016, 0.016] as [number, number, number], position: [x, 0.65, 0.205] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `desk-pull-${i + 1}`, materialRole: 'hardware' })),
-      ...[[-0.18, 0.16], [-0.18, -0.16], [0.53, 0.16], [0.53, -0.16]].map(([x, z], i) => ({ shape: 'box' as const, size: [0.045, 0.58, 0.045] as [number, number, number], position: [x, 0.29, z] as [number, number, number], color: '#e8dcc4', roughness: 0.6, part: `desk-leg-${i + 1}`, materialRole: 'cabinet_foot' })),
-      { shape: 'cylinder', size: [0.25, 0.025, 0.50], rotation: [Math.PI / 2, 0, 0], position: [0.175, 1.12, -0.16], color: '#dfe8e4', roughness: 0.1, metalness: 0.4, part: 'round-mirror', materialRole: 'mirror' },
-      { shape: 'box', size: [0.04, 0.38, 0.04], position: [0.175, 0.94, -0.16], color: '#5a4632', roughness: 0.6, part: 'mirror-post', materialRole: 'frame' },
+      { shape: 'box', size: [0.36, 0.575, 0.32], position: [-0.438, 0.3025, -0.03], color: '#4a382a', roughness: 0.6, part: 'walnut-chest', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.36, 0.03, 0.34], position: [-0.438, 0.59, -0.03], color: '#5a4632', roughness: 0.5, part: 'chest-top', materialRole: 'countertop' },
+      ...[0.12, 0.30, 0.48].map((y, i) => ({ shape: 'box' as const, size: [0.32, 0.15, 0.018] as [number, number, number], position: [-0.438, y, 0.14] as [number, number, number], color: '#5d4836', roughness: 0.55, part: `chest-drawer-${i + 1}`, materialRole: 'drawer_front' })),
+      { shape: 'box', size: [1.00, 0.035, 0.40], position: [0.118, 0.7425, 0], color: '#5a4632', roughness: 0.5, part: 'walnut-desktop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.94, 0.14, 0.36], position: [0.118, 0.65, 0], color: '#4a382a', roughness: 0.6, part: 'desk-drawer-box', materialRole: 'cabinet_body' },
+      ...[-0.12, 0.36].map((x, i) => ({ shape: 'box' as const, size: [0.44, 0.11, 0.018] as [number, number, number], position: [x, 0.65, 0.19] as [number, number, number], color: '#5d4836', roughness: 0.55, part: `desk-drawer-${i + 1}`, materialRole: 'drawer_front' })),
+      ...[[0.56, 0.16], [0.56, -0.16]].map(([x, z], i) => ({ shape: 'box' as const, size: [0.045, 0.58, 0.045] as [number, number, number], position: [x, 0.29, z] as [number, number, number], color: '#4a382a', roughness: 0.6, part: `desk-leg-${i + 1}`, materialRole: 'cabinet_foot' })),
+      { shape: 'box', size: [0.56, 0.36, 0.03], position: [-0.02, 0.98, -0.17], color: '#dfe8e4', roughness: 0.1, metalness: 0.4, part: 'mirror-560x360', materialRole: 'mirror' },
+      { shape: 'box', size: [0.36, 0.40, 0.15], position: [0.42, 0.96, -0.11], color: '#4a382a', roughness: 0.6, part: 'shelf-360x400', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.32, 0.02, 0.13], position: [0.42, 0.96, -0.10], color: '#5d4836', roughness: 0.55, part: 'shelf-board', materialRole: 'drawer_front' },
     ],
   },
   {
