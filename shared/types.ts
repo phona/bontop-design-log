@@ -2838,7 +2838,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_lift_desk_160: { width: 1.60, depth: 0.65 }, // 电动升降桌黑胡桃桌面 1600×650mm，桌面高按750建模
   yuanshi_desk_120: { width: 1.20, depth: 0.56 }, // K182X04 黑胡桃学习桌 1200×560×750mm
   yuanshi_chair: { width: 0.47, depth: 0.59 }, // 黑胡桃藤编椅 470×590×815mm（书房/学习/餐椅同款）
-  yuanshi_dressing_1236: { width: 1.236, depth: 0.428 }, // 胡桃色橡胶木伸缩化妆桌套装 总宽1236×深428×高752mm 含镜
+  yuanshi_dressing_1236: { width: 1.236, depth: 0.40 }, // 2026-12-20黑胡桃伸缩梳妆台包络 总长1236×深400（桌面1000×760高+北端斗柜360×340×605）镜56×36+架36×40，价待定
   yuanshi_sofa_280: { width: 2.80, depth: 0.94 }, // 胡桃色橡木框雪尼尔小麦色沙发 2800×940×930mm
   yuanshi_footstool_500: { width: 0.50, depth: 0.50 }, // 脚凳 500×500×300mm
   yuanshi_dining_round_135: { width: 1.35, depth: 1.35 }, // 黑胡桃圆餐桌 Ø1350mm，桌高按0.77建模（与转盘花瓶承托面一致，高度为估算）
