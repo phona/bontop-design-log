@@ -434,8 +434,10 @@ walls:
     height: 2.91
     openings:
       # 2026-12-06 提取纠错：厨房北墙不是通高幕墙，而是 CW2575 高窗；窗台 2201、窗高约 700。
-      # 窗从西端 X=7040 起，东侧保留 X=9615..10625 共 1010mm 实体墙墩。
-      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.2875, width: 2.575, height: 0.70, sill: 2.201, room: kitchen }
+      # 2026-12-19 A1（量房 DXF 对账）：窗框带 x7.500..10.075，旧跨度 x7.4005..9.9755
+      # 整体偏西 100（西缘埋在西墙厚内、可见宽仅 2475），offset 1.2875→1.3875 东移 100，
+      # 新跨度 x7.5005..10.0755（参照 X7140..9715），东侧墙墩 X9715..10625。
+      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.3875, width: 2.575, height: 0.70, sill: 2.201, room: kitchen }
   - id: w_plat_north_outer_west
     thickness: 0.240   # 参照 g_north_platform 厚 240mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 g_north_platform Z=-260
