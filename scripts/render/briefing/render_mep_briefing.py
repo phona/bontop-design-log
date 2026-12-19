@@ -1274,7 +1274,7 @@ class Sheet:
         ax.plot([cab_x0, cab_x0 + rel["cabinet_along_len"]],
                 [rel["cabinet_top_h"]] * 2,
                 color="#212121", lw=1.8, zorder=3)
-        ax.text(rel["cabinet_along_center"] - 0.16, 0.60,
+        ax.text(rel["cabinet_along_center"] - 0.16, 0.70,
                 f"西南矮柜\n台面高{rel['cabinet_top_h']:.2f}m",
                 fontproperties=FONT, fontsize=8, ha="center",
                 va="center", color="#424242", zorder=4)
