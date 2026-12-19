@@ -486,7 +486,7 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   // 从此对谁都不跑——等于静默关掉一道既有检查，验收改正。原两件的登记沿革：R6 起
   // ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser']。
   // retainedObjects（R6 复核后保留不动的对象）随两件退场为空。
-  checkedObjects: ['master_dressing_cabinet_600', 'master_dressing_table', 'dressing_stool'],
+  checkedObjects: ['yuanshi_dressing_1236', 'dressing_stool'], // 2026-12-19源氏梳妆套装替代三斗柜+梳妆桌
   retainedObjects: [],
   floorHardExclusion: null,
   status: 'site_pending',

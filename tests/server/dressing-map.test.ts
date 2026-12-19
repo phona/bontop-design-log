@@ -5,7 +5,7 @@ import {
   buildLightingSection,
   loadDressingMapContext,
 } from '../../scripts/generate-dressing-map.js';
-import { furnitureHostIndex, resolveFurniturePlacement, type WallLike } from '../../shared/furniture-placement.js';
+import { declaredFurnitureDims, furnitureHostIndex, resolveFurniturePlacement, type WallLike } from '../../shared/furniture-placement.js';
 import { isLightingFixtureType } from '../../shared/lighting-fixtures.js';
 import { resolvePointPlacementInWalls } from '../../shared/point-placement.js';
 import type { FurnishingsYaml } from '../../shared/types.js';
@@ -61,7 +61,7 @@ test('行内尺寸优先于目录：参数化柜的行内宽×深优先于目录
   });
   assert.deepEqual(failures, []);
   assert.deepEqual(lines, [
-    `| master_bedroom | ${real.type} | 1 | ${real.width}×${real.depth} | (${placement.x}, ${placement.z}) / ${real.rotation}° |`,
+    `| master_bedroom | ${real.type} | 1 | ${declaredFurnitureDims(real as never).width}×${declaredFurnitureDims(real as never).depth} | (${placement.x}, ${placement.z}) / ${real.rotation}° |`,
   ]);
 });
 

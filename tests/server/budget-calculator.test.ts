@@ -847,15 +847,17 @@ describe('BudgetCalculator', () => {
       // 该柜未定价、option 沿用 price 0 的 custom_01 候选——option 名是已删柜的遗留名，定价后应建新 option 并同步改这里）。
       // 2026-12-02 晚：北墙两段按拆改拆除，改主卫东墙西脸单段衣柜 mb.wardrobe_mbath_east（2.049m，沿墙 z[2.003,4.052]），
       // 类型仍 master_north_wall_wardrobe_950，预算线跟柜子走不变。
-      master_bedroom: 'master_north_wall_wardrobe_950',
+      master_bedroom: 'yuanshi_wardrobe_133', // 2026-12-19源氏成品衣柜试摆
       study: 'study_seasonal_wardrobe_wall',
-      bedroom_se: 'wardrobe_180',
-      bedroom_nw: 'wardrobe_180',
+      bedroom_se: 'yuanshi_wardrobe_slide_180',
+      bedroom_nw: 'yuanshi_wardrobe_133',
     };
     const optionByFurnishing: Record<string, string> = {
       master_north_wall_wardrobe_950: 'wardrobe_mb_full_height_custom_01',
       study_seasonal_wardrobe_wall: 'study_seasonal_wardrobe_170_01',
       wardrobe_180: 'wardrobe_180_01',
+      yuanshi_wardrobe_133: 'wardrobe_mb_full_height_custom_01',
+      yuanshi_wardrobe_slide_180: 'wardrobe_180_01',
     };
     for (const [roomId, furnishingType] of Object.entries(expectedByRoom)) {
       assert.ok(
