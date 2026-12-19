@@ -528,7 +528,7 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     const point = pointById('sock_gbath_robot');
     assert.equal(point.wall, 'w_kit_north');
     assert.equal(point.wall_side, 'south');
-    assert.equal(point.along, 0.70);
+    assert.equal(point.along, 0.9005); // 2026-12-19 留白150随隔板东移
     assert.equal(point.face_offset, 0.04);
     const reference = referenceWallPoint(point);
     const { placement, diagnostic } = resolvePoint(point, baseMountHosts);

@@ -177,14 +177,14 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     assert.equal(dock.mount, undefined, 'robot_dock must not mount to the vanity any more');
     assert.equal(dock.wall, 'w_kit_north');
     assert.equal(dock.wall_side, 'south');
-    closeTo(dock.along as number, 1.0195);
+    closeTo(dock.along as number, 1.235); // 2026-12-19 留白150+开口480，中心x8.6355
     assert.equal(dock.rotation, 0);
     assert.equal(dock.wall_clearance, 0.227);
     // 摆位手算：x = 墙段西端 7.4005 + 沿位 1.0195 = 8.42；
     // z = 墙南完成面（中线 −1.315 + 半墙厚 0.19）−1.125 + wall_clearance 0.227 + 基站深 0.433/2 = −0.6815。
     const hosts = furnitureHostIndex([...guestItems, ...kitchenItems()]);
     const placement = mustResolve(dock, hosts, segments({ w_kit_north: KITCHEN_NORTH_WALL }));
-    closeTo(placement.x, 8.42);
+    closeTo(placement.x, 8.6355);
     closeTo(placement.z, -0.6815);
   });
 

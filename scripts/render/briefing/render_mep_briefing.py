@@ -1293,6 +1293,7 @@ class Sheet:
                 "A-GLAZING": ("#2F6FB2", 1.1, "-"),
                 "A-DOOR": ("#424242", 0.9, "-"),
                 "A-FURN": ("#D7D7D7", 0.5, "-"),
+                "A-FURN-CUTOUT": ("#2F6FB2", 1.0, "-"),
                 "C-CEIL": ("#BBDEFB", 0.7, (0, (6, 4))),
             }.get(layer)
             if style:
@@ -1327,6 +1328,19 @@ class Sheet:
                         bbox=dict(facecolor="white", alpha=0.78,
                                   edgecolor="none", pad=1.6))
                     self.placer.reserve(lx, ly, len(text) * 260, 420)
+
+    def draw_cutout_labels(self):
+        """柜体开孔/隔板小标（DXF A-FURN-CUTOUT 文字）：水槽开孔/机器人舱/隔板。"""
+        for e in self.data.ents:
+            if e.dxf.layer != "A-FURN-CUTOUT" or e.dxftype() != "TEXT":
+                continue
+            ins = e.dxf.insert
+            if not _in_bounds(ins.x, ins.y, self.view):
+                continue
+            self.ax.text(ins.x, ins.y, e.dxf.text.strip(), fontproperties=FONT,
+                         fontsize=6.5, color="#2F6FB2", ha="center", va="center",
+                         zorder=24, bbox=dict(facecolor="white", alpha=0.75,
+                                              edgecolor="none", pad=1.0))
 
     def draw_furniture_labels(self, room_ids, z_clip=None, numbers=None):
         """区域图家具尺寸标注：大件家具中心标中文名 + 长×深 mm。
@@ -2343,6 +2357,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 room_ids, z_clip,
                 numbers=furniture_number_map(data, idx - 1)
                 if construction else None)
+            sheet.draw_cutout_labels()
             sheet.draw_routes(["strong_power", "weak_power"], room_ids,
                               style=style)
             n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
@@ -2410,6 +2425,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 room_ids, z_clip,
                 numbers=furniture_number_map(data, idx - 1)
                 if construction else None)
+            sheet.draw_cutout_labels()
             sheet.draw_routes(discs, room_ids, style=style)
             n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids,
                                   label_all=True,
