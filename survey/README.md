@@ -9,7 +9,7 @@
 
 ## 2026-12-06 邻户图退役
 
-- `neighbor_ys01_original_structure_2025-06.png`（邻户同户型原始结构图，2026-09 起在库）：2026-12-06 业主裁定退役并删除——自家原始结构图（`doujia-701-20261130/`）已覆盖它提供过的梁位、墙体填充与板底标注。文件只在 git 历史可取（删除提交在分支 `refactor/retire-neighbor-drawing`）；按它登记的 9 条参考梁约束、3 条指针梁已换成自家图读数（`config/hvac.yaml` reference_constraints、`config/layout/model-geometry.yaml` beams）。
+- `neighbor_ys01_original_structure_2025-06.png`（邻户同户型原始结构图，2026-09 起在库）：2026-12-06 业主裁定退役并删除——自家原始结构图（`doujia-701-20261130/`）已覆盖它提供过的梁位、墙体填充与板底标注。文件只在 git 历史可取（删除提交在分支 `refactor/retire-neighbor-drawing`）；按它登记的 9 条参考梁约束、3 条指针梁已换成自家图读数（`config/hvac.yaml` reference_constraints、`config/layout/model-geometry.yaml` beams）。2026-12-19 业主裁定梁以抖家 DXF 为准：量房 ky51 图梁标注/边线与抖家冲突时不采用（DXF 对账 A3 关闭）；施工开孔/穿梁前现场核对梁底梁宽的口径不变。
 
 ## 2026-11-26 收房后第一手量房
 
