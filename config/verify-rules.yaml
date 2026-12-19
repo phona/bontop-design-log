@@ -29,7 +29,8 @@ proximity:
     # 2026-12-11 电视东移版：电视架改停东墙 (12.75,7.70)，专用插座 sock_living_tv 仍在西墙，
     # 距离 0.53m→5.43m，本规则与 electrical-lint 的 tv_socket_near_tv_stand 同报真阳性告警——
     # 2026-12-12 业主裁定东墙预留 sock_living_tv_east + net_living_east（w_be_west 实体墙、h=0.30），本规则 a 侧改指东墙专用插座，距离回到 1.5m 内；西墙 sock_living_tv 留备用/台灯电源。
-    b: { file: furniture, match: { type: tv_65_mobile_stand } }
+    # 2026-12-19 源氏小银班定版：电视架 type 改 yuanshi_tv_stand_127（ld.tv_65 不变）。
+    b: { file: furniture, match: { type: yuanshi_tv_stand_127 } }
     max_distance: 1.5
     severity: warn
 

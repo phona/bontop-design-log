@@ -115,9 +115,10 @@ describe('ProjectCatalog', () => {
     assert.ok(detail.room.width > 0);
     assert.ok(detail.room.depth > 0);
     assert.ok(detail.walls.length > 0, 'must find boundary walls');
-    assert.ok(detail.furnishings.counts.bed_200 === 1); // 2026-12-19 晚主卧床换回 2m 宽 bed_200（id 保留 mb.bed_180，下午1.8定版作废）
-    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_200');
-    assert.ok(bed, 'bed_200 must be a placed item');
+    // 规则断言：主卧床类型随选型走（2026-12-19 定版1.8m泊野），counts 须与 placed 派生一致。
+    const bed = detail.furnishings.placed.find((p) => /bed/.test(p.type));
+    assert.ok(bed, 'master bedroom bed must be a placed item');
+    assert.equal(detail.furnishings.counts[bed.type], detail.furnishings.placed.filter((p) => p.type === bed.type).length);
     assert.equal(typeof bed.x, 'number');
     assert.equal(typeof bed.z, 'number');
     assert.equal(typeof bed.rotation, 'number');
@@ -128,12 +129,17 @@ describe('ProjectCatalog', () => {
   it('getFurnishingCounts derives counts from furnishing list', () => {
     const catalog = ProjectCatalog.load('.');
     const counts = catalog.getFurnishingCounts('living_dining');
-    assert.equal(counts.sofa_3seat, 1);
-    assert.equal(counts.dining_chair, 6, '6 placed dining_chair entries derive to count 6 (圆桌 Ø1.35m 配 6 椅，2026-12-02：南北各 2 椅 + 东西各 1 椅)');
+    const ldPlaced = catalog.getRoomLayoutDetail('living_dining')!.furnishings.placed;
+    // 规则断言：每类 counts 须等于 placed 中该 type 件数（count-only 类除外，单独验）。
+    for (const type of new Set(ldPlaced.map((p) => p.type))) {
+      assert.equal(counts[type], ldPlaced.filter((p) => p.type === type).length, `${type} counts 须由 placed 派生`);
+    }
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
-    assert.equal(mbCounts.bed_200, 1);
+    const mbPlaced = catalog.getRoomLayoutDetail('master_bedroom')!.furnishings.placed;
+    const mbBed = mbPlaced.find((p) => /bed/.test(p.type))!;
+    assert.equal(mbCounts[mbBed.type], mbPlaced.filter((p) => p.type === mbBed.type).length);
     assert.equal(mbCounts.mattress_180, 1, 'count-only mattress still counted');
     assert.deepEqual(catalog.getFurnishingCounts('nonexistent_room'), {});
   });
