@@ -1615,7 +1615,7 @@ test('kitchen north high window glass stops at CW2575; bay and bay tile run full
   const glass = matches.find((object) => object.userData.windowPart === 'glass');
   assert.ok(glass, 'CW2575 高窗玻璃必须在场');
   const glassBox = new THREE.Box3().setFromObject(glass);
-  assert.ok(Math.abs(glassBox.min.x - 7.4405) < 1e-6 && Math.abs(glassBox.max.x - 9.9355) < 1e-6);
+  assert.ok(Math.abs(glassBox.min.x - 7.5405) < 1e-6 && Math.abs(glassBox.max.x - 10.0355) < 1e-6); // 2026-12-19 A1 窗洞东移 100 对齐 DXF 窗框带
   assert.ok(Math.abs(glassBox.min.y - 2.241) < 1e-6 && Math.abs(glassBox.max.y - 2.861) < 1e-6);
   for (const id of ['kitchen_north_bay', 'silltile_kitchen_north_bay_front', 'silltile_kitchen_north_bay_underside']) {
     const object = matches.find((candidate) => candidate.userData.objectId === id);

@@ -510,8 +510,8 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
   it('厨房北墙是 CW2575 高窗，不是通高幕墙；东侧墙墩保留', () => {
     const reference = parseYaml(referenceText) as { openings: Record<string, { centre: number; width: number }> };
     assert.deepEqual(reference.openings.win_kitchen_north, {
-      wall: 'g_north_kitchen', centre: 8327.5, width: 2575, height: 700, kind: 'window',
-      note: '厨房北墙 CW2575 高窗，X 7040..9615，窗台 2201、顶 2901；东侧 X 9615..10625 为 1010mm 实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。',
+      wall: 'g_north_kitchen', centre: 8427.5, width: 2575, height: 700, kind: 'window',
+      note: '厨房北墙 CW2575 高窗，X 7140..9715，窗台 2201、顶 2901；东侧 X 9715..10625 为实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。2026-12-19 A1 DXF 对账纠错：窗框带模型坐标 x7.500..10.075，旧提取 X7040..9615 整体偏西 100（西缘埋西墙厚内），centre 8327.5→8427.5。',
     });
     const wall = layoutYaml.walls.find((candidate) => candidate.id === 'w_kit_north');
     assert.ok(wall);
