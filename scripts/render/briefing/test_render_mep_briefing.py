@@ -834,3 +834,94 @@ class TestSidePanelPosition(unittest.TestCase):
         self.assertEqual(point_number_map(data, 0, True), {"sock_k": 1})
         self.assertEqual(
             list(furniture_number_map(data, 0).values()), [1])
+
+
+class TestKitchenSwSameFace(unittest.TestCase):
+    """2026-12-19 业主问厨房西南角同一垂直面怎么表达：对照表互注
+    + 区域1立面小图，平面不连线；15号燃气报警位置列直白化。"""
+
+    def _fake(self):
+        class FakeData:
+            vertices = {"a": (7.0, -1.0), "b": (11.0, -1.0),
+                        "c": (11.0, 1.4), "d": (7.0, 1.4)}
+            rooms = {"kitchen": {"name": "厨房",
+                                 "boundary": ["a", "b", "c", "d"]}}
+            room_names = {"kitchen": "厨房"}
+            walls = {"w_vrv_east": {"from": "a", "to": "d",
+                                    "openings": []}}
+            points = {
+                "switch_kitchen": {
+                    "id": "switch_kitchen", "room": "kitchen",
+                    "type": "switch", "wall": "w_vrv_east",
+                    "wall_side": "east", "along": 0.53, "height": 1.3,
+                    "count": 2, "_zh_name": "厨房双开开关"},
+                "sock_kitchen_appliance_cabinet": {
+                    "id": "sock_kitchen_appliance_cabinet",
+                    "room": "kitchen", "type": "socket",
+                    "wall": "w_vrv_east", "wall_side": "east",
+                    "along": 0.345, "height": 0.4, "count": 1,
+                    "_zh_name": "厨房插座"},
+                "sock_kitchen_gas": {
+                    "id": "sock_kitchen_gas", "room": "kitchen",
+                    "type": "socket", "absolute": True, "height": 2.55,
+                    "count": 1, "_zh_name": "燃气报警吊顶插座",
+                    "host_intent": "厨房燃气报警器吊顶内预留插座"},
+            }
+            point_entities = {
+                "switch_kitchen": {"x": 7450, "y": -1205,
+                                   "text": "switch_kitchen 厨房 switch H1.3 x2"},
+                "sock_kitchen_appliance_cabinet": {
+                    "x": 7450, "y": -1020,
+                    "text": "sock_kitchen_appliance_cabinet 厨房 socket H0.4 x1"},
+                "sock_kitchen_gas": {
+                    "x": 9800, "y": 0,
+                    "text": "sock_kitchen_gas 厨房 socket H2.55 x1"},
+            }
+            retired = {}
+            furniture = []
+        return FakeData()
+
+    def test_offset_derived_and_mutual_notes(self):
+        from render_mep_briefing import (
+            kitchen_sw_same_face, side_panel_sections)
+        data = self._fake()
+        self.assertEqual(kitchen_sw_same_face(data)["offset_mm"], 185)
+        lines = side_panel_sections(data, 0, electric=True)[0][1]
+        joined = "\n".join(lines)
+        # 编号按行序派生（名称排序：插座/双开/燃气），互注互指对方号
+        self.assertIn("同西墙东脸（同一垂直面），中心沿墙错185mm、"
+                      "非上下对齐；本点在矮柜台面上方", joined)
+        self.assertIn("同西墙东脸（同一垂直面），中心沿墙错185mm、"
+                      "非上下对齐；本点在矮柜后墙面", joined)
+        self.assertRegex(joined, r"与\d+号同西墙东脸")
+
+    def test_gas_position_not_duplicated_room(self):
+        from render_mep_briefing import side_panel_sections
+        lines = side_panel_sections(self._fake(), 0, electric=True)[0][1]
+        gas = [ln for ln in lines if "燃气报警吊顶插座" in ln]
+        self.assertEqual(len(gas), 1)
+        self.assertIn("厨房吊顶内（燃气报警）", gas[0])
+        self.assertNotIn("厨房厨房", gas[0])
+
+    def test_wall_change_fails_closed(self):
+        from render_mep_briefing import kitchen_sw_same_face
+        data = self._fake()
+        data.points["switch_kitchen"]["wall"] = "w_other"
+        with self.assertRaises(ValueError):
+            kitchen_sw_same_face(data)
+
+    def test_elevation_inset_texts(self):
+        data = self._fake()
+        sheet = Sheet(data, "区域1", "副题", (0, 1000, 0, 1000), "v",
+                      side_panel=True)
+        sheet.draw_kitchen_sw_elevation(
+            {"switch_kitchen": 5,
+             "sock_kitchen_appliance_cabinet": 10})
+        texts = [t.get_text() for ax in sheet.fig.axes
+                 for t in ax.texts]
+        titles = [ax.get_title() for ax in sheet.fig.axes]
+        self.assertTrue(any("同一垂直面" in t for t in titles))
+        self.assertTrue(any("5号双开开关" in t for t in texts))
+        self.assertTrue(any("10号插座" in t for t in texts))
+        self.assertTrue(any("中心沿墙错185mm，非上下对齐" in t
+                            for t in texts))
