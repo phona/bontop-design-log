@@ -1557,6 +1557,101 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [1.60, 0.12, 0.45], position: [0, 0.52, -0.72], color: '#f2ede2', roughness: 0.95, part: 'pillows', materialRole: 'upholstery' },
     ],
   },
+
+  {
+    // K99Q03 移门下柜+上架洞洞板高柜 1500×450×2000mm（成品实核外径，不放大）；
+    // 下柜与矮柜版同尺寸（台面900），上架：顶玻璃移门柜+开放层+洞洞板背板+电力轨道示意。
+    // 台面净高为示意（页面未标）：开放层底1.42m，咖啡机顶1.205/饮水机顶1.18，余215/240mm待客服确认。
+    type: 'yuanshi_sideboard_tall_150',
+    parts: [
+      { shape: 'box', size: [1.50, 0.84, 0.43], position: [0, 0.45, -0.01], color: '#4a382a', roughness: 0.55, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.50, 0.035, 0.45], position: [0, 0.8825, 0], color: '#ece5d8', roughness: 0.3, part: 'rock-slab-top', materialRole: 'countertop' },
+      ...[-0.49, 0, 0.49].map((x, i) => ({ shape: 'box' as const, size: [0.46, 0.15, 0.018] as [number, number, number], position: [x, 0.775, 0.216] as [number, number, number], color: '#654b37', roughness: 0.5, part: `drawer-front-${i + 1}`, materialRole: 'drawer_front' })),
+      ...[-0.49, 0, 0.49].map((x, i) => ({ shape: 'box' as const, size: [0.10, 0.018, 0.016] as [number, number, number], position: [x, 0.775, 0.228] as [number, number, number], color: '#b08a4f', metalness: 0.8, roughness: 0.3, part: `drawer-pull-${i + 1}`, materialRole: 'hardware' })),
+      { shape: 'box', size: [0.72, 0.60, 0.016], position: [-0.37, 0.38, 0.218], color: '#cfe0da', roughness: 0.25, part: 'fluted-glass-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.72, 0.60, 0.016], position: [0.37, 0.38, 0.206], color: '#bccfc6', roughness: 0.25, part: 'fluted-glass-door-right', materialRole: 'door_front' },
+      ...[-0.37, 0.37].flatMap((cx, d) => [-0.30, -0.18, -0.06, 0.06, 0.18, 0.30].map((dx, i) => ({ shape: 'box' as const, size: [0.014, 0.56, 0.008] as [number, number, number], position: [cx + dx, 0.38, d === 0 ? 0.228 : 0.216] as [number, number, number], color: '#8fa89c', roughness: 0.4, part: `fluted-rib-${d + 1}-${i + 1}`, materialRole: 'door_front' }))),
+      { shape: 'box', size: [1.42, 0.04, 0.37], position: [0, 0.02, -0.02], color: '#382b22', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      // 上架侧板/顶板（深0.32，浅于下柜450，如实退台）
+      ...[-0.735, 0.735].map((x, i) => ({ shape: 'box' as const, size: [0.03, 1.10, 0.32] as [number, number, number], position: [x, 1.45, -0.065] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `upper-side-${i + 1}`, materialRole: 'end_panel' })),
+      { shape: 'box', size: [1.50, 0.03, 0.32], position: [0, 1.985, -0.065], color: '#654b37', roughness: 0.5, part: 'upper-top', materialRole: 'countertop' },
+      // 洞洞板背板（台面900至开放层底1.42）+孔阵示意
+      { shape: 'box', size: [1.44, 0.52, 0.018], position: [0, 1.16, -0.205], color: '#6a503b', roughness: 0.7, part: 'pegboard-back', materialRole: 'back_panel' },
+      ...Array.from({ length: 13 }, (_, i) => -0.66 + i * 0.11).flatMap((x, i) => [0.98, 1.08, 1.18, 1.28, 1.38].map((y, j) => ({ shape: 'box' as const, size: [0.018, 0.018, 0.006] as [number, number, number], position: [x, y, -0.194] as [number, number, number], color: '#2e2119', part: `peg-hole-${i + 1}-${j + 1}`, materialRole: 'back_panel' }))),
+      // 电力轨道：开放层底下方横轨+2适配器示意
+      { shape: 'box', size: [1.20, 0.035, 0.03], position: [0, 1.395, -0.16], color: '#2b2b2b', metalness: 0.5, roughness: 0.4, part: 'power-rail', materialRole: 'fixture_metal' },
+      ...[-0.35, 0.25].map((x, i) => ({ shape: 'box' as const, size: [0.07, 0.07, 0.045] as [number, number, number], position: [x, 1.36, -0.155] as [number, number, number], color: '#444444', metalness: 0.4, roughness: 0.4, part: `rail-adapter-${i + 1}`, materialRole: 'fixture_metal' })),
+      // 开放层板（底1.42）+顶玻璃移门柜（1.62–1.97）
+      { shape: 'box', size: [1.44, 0.025, 0.30], position: [0, 1.4325, -0.065], color: '#654b37', roughness: 0.5, part: 'open-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [1.44, 0.025, 0.30], position: [0, 1.6075, -0.065], color: '#654b37', roughness: 0.5, part: 'upper-cabinet-bottom', materialRole: 'shelf' },
+      { shape: 'box', size: [0.70, 0.34, 0.014], position: [-0.365, 1.795, 0.088], color: '#cfe0da', roughness: 0.25, part: 'upper-glass-door-left', materialRole: 'door_front' },
+      { shape: 'box', size: [0.70, 0.34, 0.014], position: [0.365, 1.795, 0.078], color: '#bccfc6', roughness: 0.25, part: 'upper-glass-door-right', materialRole: 'door_front' },
+      { shape: 'box', size: [1.30, 0.015, 0.02], position: [0, 1.635, 0.07], color: '#ffe9c4', roughness: 0.4, part: 'upper-light-strip', materialRole: 'fixture_metal' },
+    ],
+  },
+  {
+    // H05YY2002 格子柜 700×230×1770mm 开放格（南洋金檀胡桃色，非真黑胡桃，浅一档）；
+    // 深230如实浅于邻柜，上墙防倾倒（标注在house.yaml note）。局部-z为正面，rotation=270朝东。
+    type: 'yuanshi_grid_070',
+    parts: [
+      ...[-0.335, 0.335].map((x, i) => ({ shape: 'box' as const, size: [0.03, 1.77, 0.23] as [number, number, number], position: [x, 0.885, 0] as [number, number, number], color: '#8a6545', roughness: 0.6, part: `side-${i + 1}`, materialRole: 'end_panel' })),
+      { shape: 'box', size: [0.70, 0.03, 0.23], position: [0, 1.755, 0], color: '#96754f', roughness: 0.55, part: 'top', materialRole: 'countertop' },
+      { shape: 'box', size: [0.70, 0.03, 0.23], position: [0, 0.015, 0], color: '#8a6545', roughness: 0.6, part: 'bottom', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.64, 1.71, 0.015], position: [0, 0.885, 0.105], color: '#765334', roughness: 0.65, part: 'back', materialRole: 'back_panel' },
+      ...[0.45, 0.885, 1.32].map((y, i) => ({ shape: 'box' as const, size: [0.64, 0.025, 0.20] as [number, number, number], position: [0, y, -0.005] as [number, number, number], color: '#96754f', roughness: 0.55, part: `shelf-${i + 1}`, materialRole: 'shelf' })),
+      { shape: 'box', size: [0.025, 1.71, 0.20], position: [0, 0.885, -0.005], color: '#8a6545', roughness: 0.6, part: 'divider', materialRole: 'end_panel' },
+    ],
+  },
+  {
+    // H295N01 卡门柜模块组合 1160×380×500mm（2×580模块，中缝示意，橡木胡桃色浅一档）；局部-z正面
+    type: 'yuanshi_module_combo_116',
+    parts: [
+      { shape: 'box', size: [1.16, 0.46, 0.36], position: [0, 0.25, 0.01], color: '#8a6545', roughness: 0.6, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.16, 0.02, 0.38], position: [0, 0.49, 0], color: '#96754f', roughness: 0.55, part: 'countertop', materialRole: 'countertop' },
+      ...[-0.29, 0.29].map((x, i) => ({ shape: 'box' as const, size: [0.54, 0.40, 0.018] as [number, number, number], position: [x, 0.26, -0.181] as [number, number, number], color: '#96754f', roughness: 0.55, part: `module-door-${i + 1}`, materialRole: 'door_front' })),
+      { shape: 'box', size: [0.016, 0.44, 0.014], position: [0, 0.26, -0.188], color: '#5f4630', part: 'module-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [1.08, 0.04, 0.32], position: [0, 0.02, 0.02], color: '#5f4630', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+    ],
+  },
+  {
+    // H49L01 藤编柜 800×350×1000mm（橡木胡桃色+藤编门面）；局部-z正面
+    type: 'yuanshi_rattan_cabinet_080',
+    parts: [
+      { shape: 'box', size: [0.80, 0.94, 0.33], position: [0, 0.51, 0.01], color: '#8a6545', roughness: 0.6, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.80, 0.02, 0.35], position: [0, 0.99, 0], color: '#96754f', roughness: 0.55, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [0.72, 0.08, 0.29], position: [0, 0.04, 0.02], color: '#5f4630', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      ...[-0.20, 0.20].map((x, i) => ({ shape: 'box' as const, size: [0.36, 0.84, 0.018] as [number, number, number], position: [x, 0.52, -0.166] as [number, number, number], color: '#c9a86a', roughness: 0.85, part: `rattan-door-${i + 1}`, materialRole: 'door_front' })),
+      ...[-0.20, 0.20].flatMap((cx, d) => [-0.12, -0.06, 0, 0.06, 0.12].map((dx, i) => ({ shape: 'box' as const, size: [0.014, 0.80, 0.008] as [number, number, number], position: [cx + dx, 0.52, -0.178] as [number, number, number], color: '#b98f4e', roughness: 0.9, part: `rattan-weave-${d + 1}-${i + 1}`, materialRole: 'door_front' }))),
+    ],
+  },
+  {
+    // H14NN0000 藤编电视柜 1800×350×440mm（桦木胡桃色+藤编门，沙发后）；局部-z正面，rotation=90朝西
+    type: 'yuanshi_rattan_tv_180',
+    parts: [
+      { shape: 'box', size: [1.80, 0.38, 0.33], position: [0, 0.25, 0.01], color: '#8a6545', roughness: 0.6, part: 'carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [1.80, 0.02, 0.35], position: [0, 0.43, 0], color: '#96754f', roughness: 0.55, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.72, 0.12, 0.29], position: [0, 0.06, 0.02], color: '#5f4630', roughness: 0.65, part: 'plinth', materialRole: 'plinth' },
+      ...[-0.60, 0, 0.60].map((x, i) => ({ shape: 'box' as const, size: [0.56, 0.32, 0.018] as [number, number, number], position: [x, 0.25, -0.166] as [number, number, number], color: '#c9a86a', roughness: 0.85, part: `rattan-door-${i + 1}`, materialRole: 'door_front' })),
+      ...[-0.60, 0, 0.60].flatMap((cx, d) => [-0.18, -0.09, 0, 0.09, 0.18].map((dx, i) => ({ shape: 'box' as const, size: [0.014, 0.28, 0.008] as [number, number, number], position: [cx + dx, 0.25, -0.178] as [number, number, number], color: '#b98f4e', roughness: 0.9, part: `rattan-weave-${d + 1}-${i + 1}`, materialRole: 'door_front' }))),
+    ],
+  },
+
+  {
+    // 小银班Y12NN0000电视移动架 ¥1,446.30：含轮包络1270×525×1310mm保守建模
+    // （SKU标1140×525×1310、尺寸图含轮总宽1270、参数表高1240不一致）；榉木柜体1080宽
+    // +抽屉、不锈钢腿+4万向轮、柜背走线孔高423mm。无防倾倒带，须加装（house.yaml注）。
+    // 局部-z为屏面（rotation=96后朝西偏南6°，与原A形架同位同向）。
+    type: 'yuanshi_tv_stand_127',
+    parts: [
+      { shape: 'box', size: [1.45, 0.84, 0.04], position: [0, 0.89, -0.10], color: '#1c1c1e', roughness: 0.35, part: 'tv-screen-65', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [1.08, 0.155, 0.32], position: [0, 0.36, 0.02], color: '#c8a878', roughness: 0.6, part: 'beech-cabinet', materialRole: 'cabinet_body' },
+      ...[-0.27, 0.27].map((x, i) => ({ shape: 'box' as const, size: [0.50, 0.12, 0.016] as [number, number, number], position: [x, 0.36, -0.148] as [number, number, number], color: '#d4b98c', roughness: 0.55, part: `drawer-front-${i + 1}`, materialRole: 'drawer_front' })),
+      { shape: 'box', size: [0.16, 0.05, 0.012], position: [0, 0.423, 0.185], color: '#2e2119', part: 'cable-hole-h423', materialRole: 'back_panel' },
+      ...[-0.58, 0.58].flatMap((x) => [-0.20, 0.20].map((z) => ({ shape: 'box' as const, size: [0.035, 0.28, 0.035] as [number, number, number], position: [x, 0.18, z] as [number, number, number], color: '#b8bcc0', metalness: 0.85, roughness: 0.3, part: `stainless-leg-${x < 0 ? 'l' : 'r'}-${z < 0 ? 'f' : 'b'}`, materialRole: 'fixture_metal' }))),
+      ...[-0.60, 0.60].flatMap((x) => [-0.21, 0.21].map((z) => ({ shape: 'cylinder' as const, size: [0.035, 0.03, 0.07] as [number, number, number], rotation: [0, 0, Math.PI / 2] as [number, number, number], position: [x, 0.035, z] as [number, number, number], color: '#2b2b2b', roughness: 0.6, part: `caster-${x < 0 ? 'l' : 'r'}-${z < 0 ? 'f' : 'b'}`, materialRole: 'fixture_metal' }))),
+      { shape: 'box', size: [0.08, 0.55, 0.05], position: [0, 0.68, 0.02], color: '#b8bcc0', metalness: 0.85, roughness: 0.3, part: 'stainless-mast', materialRole: 'fixture_metal' },
+    ],
+  },
   {
     // 2026-12-11 西墙台阶弱化：带腿小花架 + 一盆绿植，放在西墙薄厚段交接 jog（z=8.215）处，
     // 挡住/弱化 100mm 台阶在视线高度的存在感。架子 0.45×0.35m（局部 x 为沿墙宽，rotation=90 后

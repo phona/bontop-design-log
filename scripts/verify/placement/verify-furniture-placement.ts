@@ -142,7 +142,11 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['rug_living', 'sofa_3seat'], // 2026-12-10 软装：地毯 15mm 平铺地面，沙发前沿压毯后缘约 10cm，平面重叠属预期铺法
   ['rug_living', 'footstool_movable'], // 2026-12-10 软装：脚凳站在地毯上，平面重叠属预期
   ['rug_living', 'side_table'], // 2026-12-10 软装：小圆边几站在地毯上，平面重叠属预期
-  ['low_chest_closed_105', 'table_lamp_small'], // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105', 'table_lamp_small'],
+  ['yuanshi_sideboard_tall_150', 'coffee_machine_em450'], // 2026-12-19 高柜版：咖啡机在900台面、上架净高内，平面重叠属承托
+  ['yuanshi_sideboard_tall_150', 'mijia_instant_dispenser_s1_preview'], // 同上，饮水机台面承托
+  ['yuanshi_module_combo_116', 'table_lamp_small'], // 西墙模块柜顶台灯承托
+  ['yuanshi_module_combo_116', 'wall_art_leaning'], // 西墙模块柜顶倚画承托 // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_leaning'], // 2026-12-10 更丰富更高级：50×70cm 画 8° 后仰倚北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_bw_floral'], // 2026-12-11 东墙柜顶：黑白花卉画 8° 后仰倚东墙、放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'vase_monstera_glass'], // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托

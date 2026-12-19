@@ -2843,6 +2843,12 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_footstool_500: { width: 0.50, depth: 0.50 }, // 脚凳 500×500×300mm
   yuanshi_dining_round_135: { width: 1.35, depth: 1.35 }, // 黑胡桃圆餐桌 Ø1350mm，桌高按0.77建模（与转盘花瓶承托面一致，高度为估算）
   yuanshi_bed_150_low: { width: 1.519, depth: 2.08 },
+  yuanshi_sideboard_tall_150: { width: 1.50, depth: 0.45 }, // K99Q03移门+上架洞洞板高柜 1500×450×2000mm（成品实核外径）
+  yuanshi_grid_070: { width: 0.70, depth: 0.23 }, // H05YY2002格子柜 700×230×1770mm开放格
+  yuanshi_module_combo_116: { width: 1.16, depth: 0.38 }, // H295N01卡门柜模块组合 1160×380×500mm（2×580）
+  yuanshi_rattan_cabinet_080: { width: 0.80, depth: 0.35 }, // H49L01藤编柜 800×350×1000mm
+  yuanshi_rattan_tv_180: { width: 1.80, depth: 0.35 }, // H14NN0000藤编电视柜 1800×350×440mm
+  yuanshi_tv_stand_127: { width: 1.27, depth: 0.525 }, // 小银班Y12NN0000电视移动架含轮包络1270×525×1310mm（SKU1140宽/参数表高1240不一致，按含轮1270/高1310保守）
   yuanshi_bed_200_wide: { width: 2.09, depth: 2.17 }, // 星移K182B02真黑胡桃/H09BB0004同架外径2090x2170mm（天猫实核），超2060红线30mm主场景试摆
   plant_stand_legged: { width: 0.45, depth: 0.35 }, // 2026-12-11 西墙台阶弱化：带腿小花架一只 0.45×0.35m（沿墙宽 0.45m、进深 0.35m），四条腿 + 顶层板（板面 y 0.50m、腿下净空 0.50m，扫地机器人 95mm 可过），板上放一盆绿植（陶盆 Ø0.28m + 叶团，总高约 1.08m）；尺寸为设计值，待实物核对，品牌/价格待选
   rug_living: { width: 2.5, depth: 1.8 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认；2026-12-11 roam3 评审 P1-1：2.5×1.8m、颜色加深一档（黄麻本色加深 + 陶土边框），中心 (10.86,7.50)（见 house.yaml 备注：评审“南移 0.1m”与“边几全幅落毯”自相矛盾，实算取北移 0.07m）

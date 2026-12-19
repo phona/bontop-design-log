@@ -117,6 +117,21 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+
+  - id: sideboard_tall_countertop_coffee
+    rule: pen.furniture.furniture
+    pair: [ld.waterbar_cabinet, ld.coffee_machine]
+    kind: stacked
+    reason: "2026-12-19业主裁定餐边柜上高柜版K99Q03+上架2000高：咖啡机在900岩板台面、上架开放层净高内，runtime包络平面重叠属台面承托不是互撞；净高页面未标待客服确认"
+    owner: 业主
+    expires: 2027-06-30
+  - id: sideboard_tall_countertop_dispenser
+    rule: pen.furniture.furniture
+    pair: [ld.waterbar_cabinet, ld.dispenser_s1]
+    kind: stacked
+    reason: "同上，米家S1饮水机在900台面承托、上架净高内"
+    owner: 业主
+    expires: 2027-06-30
   # ── 2026-12-05 厨房排烟：仅家具对家具的构造关系使用豁免；墙/吊顶由 collisionRole=structural 处理 ──
   - id: kitchen_flue_box_contains_shaft
     rule: pen.furniture.furniture
