@@ -63,7 +63,7 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   // 湿区 12.9138→11.4180、贴砖 38.2555→38.7558（全精度钉值，圆角闭式解带浮点尾）；2026-12-02 主卫南墙北移 600mm：干区 127.0427→128.5998、湿区 11.4180→9.8250、贴砖 38.7558→38.5758；2026-12-03 w_vrv_east 新增厨房侧贴砖带，贴砖 38.5758→40.2821。
   // 2026-12-03 客卫淋浴缩小：墙砖 40.36768→40.53268㎡。
   // 2026-12-04 撤销主卫南墙北移：干区 128.344→126.787、湿区 10.080→11.673、贴砖 40.533→40.999㎡。
-  assert.ok(Math.abs(quantities.floor - 126.82293818931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
+  assert.ok(Math.abs(quantities.floor - 126.69288818931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
   assert.ok(Math.abs(quantities.wet_floor - 11.637781113287833) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
   // 2026-12-07 补充口径：防溅带 0.69→0.80m，贴砖 49.04108→49.07738㎡。
   assert.ok(Math.abs(quantities.wall_tile - 49.07737893115543) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);

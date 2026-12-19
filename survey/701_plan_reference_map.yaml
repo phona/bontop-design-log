@@ -25,6 +25,7 @@ walls:
   w_east_upper: [w_east_upper]        # ns，客房东外墙
   w_be_south: [w_be_south]           # ew，客房南墙
   w_mb_east: [w_mb_east]              # ns，主卧|书房墙（X 3905 整段）；w_strip_east 是门垛，见 w_mb_door_jamb
+  w_mb_east_pier: [w_mb_east_pier]    # ns，书房西墙柱凸出段 X 4010..4310 Z 9260..9770（2026-12-19 DXF 复核补登）
   w_mb_door_jamb: [w_strip_east]     # ns，主卧门垛 X 3905 Z 5177.5..6355；2026-11-30 补登（旧映射缺这条，模型墙一直在）
   w_st_east: [w_st_east]              # ns，书房东墙薄段 Z 6635..9340
   w_st_east_thick: [w_st_east_thick, w_st_east_thick_return]  # ns，书房东墙厚段 Z 9340..10925；2026-12-06 修正提取截段：原墙到玻璃中线 10735，另补 190mm 返回墙到外皮 10925

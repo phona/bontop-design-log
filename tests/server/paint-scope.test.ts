@@ -268,14 +268,14 @@ test('real configuration paint quantities use finished door cuts', () => {
   assert.equal(scope.netWallAreaSqm, 150.872);
   // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
   // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，主卫西飘窗 paint_sill 面全高外露（2.50→2.83），普通漆 +6.004。
-  assert.equal(scope.ordinaryAreaSqm, 309.872);
-  assert.equal(scope.grossAreaSqm, 332.873);
-  assert.equal(scope.netAreaSqm, 314.417);
+  assert.equal(scope.ordinaryAreaSqm, 309.427); // 2026-12-19 DXF 复核补书房西墙柱+南上飘前缘北移：普通漆 309.872→309.427（顶面 −0.130、窗台 −0.316、墙面带拆分净 0）
+  assert.equal(scope.grossAreaSqm, 332.428);
+  assert.equal(scope.netAreaSqm, 313.972);
   assert.equal(scope.grossWallAreaSqm, 169.328);
   assert.equal(scope.doorGapAreaSqm, 18.459);
   assert.equal(scope.windowGapAreaSqm, 0);
-  assert.equal(scope.ceilingAreaSqm, 121.378); // 2026-12-12 主卫扣板让开飘窗投影后顶面 paint 范围随之重算，116.479→121.378
-  assert.equal(scope.ordinarySillAreaSqm, 37.622); // 2026-12-12 主卫飘窗 paint_sill 全高外露，36.517→37.622
+  assert.equal(scope.ceilingAreaSqm, 121.248); // 2026-12-12 主卫扣板让开飘窗投影后顶面 paint 范围随之重算，116.479→121.378
+  assert.equal(scope.ordinarySillAreaSqm, 37.307); // 2026-12-12 主卫飘窗 paint_sill 全高外露，36.517→37.622
   assert.equal(scope.antiMoldSqm, 4.545); // 2026-12-12 客卫/主卫飘窗 paint_sill 全高外露，3.582→4.545
 });
 

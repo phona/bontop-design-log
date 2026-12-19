@@ -214,7 +214,7 @@ test('COST-150-13 归属西墙矮柜，PKG-090 含南挡板且不含旧挡板', 
   assert.ok(pkg090.targets.includes('kitchen_pocket_door_south_baffle'));
   assert.equal(pkg090.targets.length, 14);
   assert.ok(!pkg020.targets.includes('kitchen_pocket_door_south_baffle'));
-  assert.equal(pkg020.targets.length, 60); // 2026-12-16 零承重墙开孔删 pen_* 两对象 62→60
+  assert.equal(pkg020.targets.length, 61); // 2026-12-19 DXF 复核补书房西墙柱 w_mb_east_pier 入包，60→61 // 2026-12-16 零承重墙开孔删 pen_* 两对象 62→60
   const component = pkg150.budget?.components?.find((item) => item.id === 'COST-150-13');
   assert.ok(component);
   assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
