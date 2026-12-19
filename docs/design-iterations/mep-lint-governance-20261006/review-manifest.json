@@ -168,7 +168,7 @@
     },
     {
       "code": "route_furniture_collision",
-      "count": 5,
+      "count": 4,
       "category": "envelope_approximation",
       "disposition": "accept",
       "basis": "2026-12-18晚米家P1定版+两卫备用漫射灯点/路线落地后实算对账（verify:mep 0 error/267 warning，三桶0/111/156；ceiling 73→75为两条备用灯下引，penetration 20→19、bay_sill 22→16、furniture 3→4为同批实算漂移据实重钉）。2026-12-05 厨房排烟：duct-hood-to-flue 在 kitchen.hood_chimney_cover 内竖升 0.67m，furniture_crossings 显式声明；设计包络内穿行，非误报，现场按烟机/罩子 SKU 复核。 2026-12-18 台式烤箱专线挪东墙，垫层末段柜下穿东北柜0.91m声明穿越，2→3。",
@@ -196,11 +196,11 @@
     }
   ],
   "summary": {
-    "mep_total_warnings": 263,
+    "mep_total_warnings": 262,
     "mep_buckets": {
       "must_fix_before_briefing": 0,
       "survey_dependent": 110,
-      "envelope_approximation": 153
+      "envelope_approximation": 152
     },
     "electrical_total_warnings": 66,
     "electrical_by_disposition": {
