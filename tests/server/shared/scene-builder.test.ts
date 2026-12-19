@@ -130,8 +130,8 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
     geometry: { walls: resolveLayout(load(readTextFile('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml).walls },
     furnishings: house.furnishings,
   }).mountHosts;
-  assert.equal(hosts.get('mb.bed_180')?.z, 7.05); // 2026-12-19 床改回1.8m，床心6.95→7.05（2m北扩作废）
-  assert.ok(Math.abs((hosts.get('mb.bedside_cabinet_north')?.z ?? NaN) - 5.895) < 1e-9); // 2026-12-19 随床改回1.8m南复原
+  assert.equal(hosts.get('mb.bed_180')?.z, 6.95); // 2026-12-19 晚床换回2m北扩床心7.05→6.95（下午1.8定版作废）
+  assert.ok(Math.abs((hosts.get('mb.bedside_cabinet_north')?.z ?? NaN) - 5.72) < 1e-9); // 随床换回2m北移
   assert.ok(Math.abs((hosts.get('mb.dressing_cabinet')?.z ?? NaN) - 8.33) < 1e-9);
   assert.equal(hosts.get('mb.bedside_cabinet_south'), undefined, 'old south 350mm bedside cabinet retired');
   // 2026-12-18 儿童房/客房小床头柜：客房300宽贴东墙床南中心z7.62柜顶0.50；儿童房同日晚业主改另一侧，
@@ -171,7 +171,7 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
   // 不读仓库任何数据、恒成立——验收换成真断言）。
-  const bedFixture = buildFixture('bed_180'); // 2026-12-19 床改回1.8m，边梁1.86
+  const bedFixture = buildFixture('bed_200'); // 2026-12-19 晚换回2m床边梁2.06
   assert.ok(bedFixture);
   bedFixture.updateMatrixWorld(true);
   const bedBox = new THREE.Box3().setFromObject(bedFixture);

@@ -427,19 +427,19 @@ test('washbasin-only cabinet preserves envelope and plumbing center without a dr
 test('R9 bed and bedside AABBs remain explicit', () => {
   // 关系断言（非字面量）：床东缘贴东墙线；rotation 270 换轴（世界 x 向跨度为 DIMS
   // depth，z 向跨度为 DIMS width）；床头柜东缘与床东缘对齐，两侧各留 0.08m 间隙。
-  const bed = placed('bed_180');
+  const bed = placed('bed_200');
   const bedBox = worldAabb(bed);
   const eastWall = mbWall('w_mb_east');
   assert.ok(Math.abs(bedBox.maxX - eastWall.x1) < GAP_EPS, 'bed east edge must sit on the east wall line');
-  assert.ok(Math.abs((bedBox.maxX - bedBox.minX) - FURNITURE_DIMS.bed_180.depth) < GAP_EPS, 'bed world x extent must be DIMS depth (rotation 270 swaps axes)');
-  assert.ok(Math.abs((bedBox.maxZ - bedBox.minZ) - FURNITURE_DIMS.bed_180.width) < GAP_EPS, 'bed world z extent must be DIMS width');
-  assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
-  assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_180.width / 2)) < GAP_EPS);
+  assert.ok(Math.abs((bedBox.maxX - bedBox.minX) - FURNITURE_DIMS.bed_200.depth) < GAP_EPS, 'bed world x extent must be DIMS depth (rotation 270 swaps axes)');
+  assert.ok(Math.abs((bedBox.maxZ - bedBox.minZ) - FURNITURE_DIMS.bed_200.width) < GAP_EPS, 'bed world z extent must be DIMS width');
+  assert.ok(Math.abs(bedBox.minZ - (bed.z! - FURNITURE_DIMS.bed_200.width / 2)) < GAP_EPS);
+  assert.ok(Math.abs(bedBox.maxZ - (bed.z! + FURNITURE_DIMS.bed_200.width / 2)) < GAP_EPS);
   const north = worldAabb(placed('master_bedside_cabinet_350_north'));
   assert.ok(Math.abs(north.maxX - bedBox.maxX) < GAP_EPS, 'north cabinet east edge must align with the bed east edge');
   assert.ok(Math.abs((north.maxX - north.minX) - FURNITURE_DIMS.master_bedside_cabinet_350_north.width) < GAP_EPS, 'north cabinet world x extent must be DIMS width');
   assert.ok(Math.abs((north.maxZ - north.minZ) - FURNITURE_DIMS.master_bedside_cabinet_350_north.depth) < GAP_EPS, 'north cabinet world z extent must be DIMS depth');
-  assert.ok(Math.abs((bedBox.minZ - north.maxZ) - 0.08) < GAP_EPS, 'north cabinet must stand 0.08m north of the bed (2026-12-19 床改回1.8m、柜复原350深，与南柜对称)');
+  assert.ok(Math.abs((bedBox.minZ - north.maxZ) - 0.07) < GAP_EPS, 'north cabinet must stand 0.07m north of the bed (2026-12-19晚床换回2m北扩、柜收浅320深避门扫)');
   // 2026-12-12：南床头柜改由 0.6m 三斗柜（master_dressing_cabinet_600）承担，坐东朝西锚 w_mb_east：
   // 床北移 0.35 后柜随之北移（along 3.45→3.10），解算 AABB x[3.7604,4.1604] z[8.03,8.63]
   // （仓库解算器实算），东缘贴东墙完成面 4.1604。
@@ -454,10 +454,10 @@ test('R9 bed and bedside AABBs remain explicit', () => {
   assert.ok(Math.abs((south.minZ - bedBox.maxZ) - 0.08) < 1e-3, 'south cabinet must stand 0.08m south of the bed');
   // 实体净空：床模型装饰边梁比声明宽（rail 1.86 vs 1.80），rotation 270 后沿世界 z 每侧外伸一半差值；
   // 南北床头柜到边梁的实体净空都须 ≥0.035（verify-furniture「床头柜离床 ≥0.035」同口径）。
-  const bedMesh = runtimeAabb(buildFixture('bed_180') as THREE.Object3D);
-  const railOverhangZ = ((bedMesh.maxX - bedMesh.minX) - FURNITURE_DIMS.bed_180.width) / 2;
+  const bedMesh = runtimeAabb(buildFixture('bed_200') as THREE.Object3D);
+  const railOverhangZ = ((bedMesh.maxX - bedMesh.minX) - FURNITURE_DIMS.bed_200.width) / 2;
   assert.ok(Math.abs((south.minZ - (bedBox.maxZ + railOverhangZ)) - 0.05) < 1e-3, 'south cabinet must stand 0.05m off the bed rail (runtime)');
-  assert.ok(((bedBox.minZ - railOverhangZ) - north.maxZ) >= 0.035 - 1e-3, 'north cabinet must stand ≥0.035m off the bed rail (runtime rule)');
+  assert.ok(Math.abs(((bedBox.minZ - railOverhangZ) - north.maxZ) - 0.04) < 1e-3, 'north cabinet must stand 0.04m off the bed rail (runtime, ≥0.035 rule)');
 });
 
 
@@ -502,7 +502,7 @@ test('low dresser stays retired; the 0.6m three-drawer cabinet substitutes as so
   assert.ok(box.minZ >= 8.03 - GAP_EPS && box.maxZ <= 8.63 + GAP_EPS, 'cabinet z[8.03,8.63]');
   // 与床声明 AABB 留 0.08（与北柜对称）；床/柜之间不得靠豁免放行——2026-12-12 验收删除了首落盘加的
   // attached 豁免 mb_bed_south_bedside_contact，这里钉住它不回来。
-  const bedBox = worldAabb(placed('bed_180'));
+  const bedBox = worldAabb(placed('bed_200'));
   assert.ok(Math.abs((box.minZ - bedBox.maxZ) - 0.08) < 1e-3, 'cabinet must stand 0.08m south of the bed');
   const waivers = (load(readFileSync('config/anti-penetration.yaml', 'utf8')) as { waivers?: Array<{ id: string; pair?: string[] }> }).waivers ?? [];
   assert.equal(waivers.some((w) => w.pair?.includes('mb.dressing_cabinet') && w.pair?.includes('mb.bed_180')), false,
