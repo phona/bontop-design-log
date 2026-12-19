@@ -142,7 +142,11 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['rug_living', 'sofa_3seat'], // 2026-12-10 软装：地毯 15mm 平铺地面，沙发前沿压毯后缘约 10cm，平面重叠属预期铺法
   ['rug_living', 'footstool_movable'], // 2026-12-10 软装：脚凳站在地毯上，平面重叠属预期
   ['rug_living', 'side_table'], // 2026-12-10 软装：小圆边几站在地毯上，平面重叠属预期
-  ['low_chest_closed_105', 'table_lamp_small'], // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['low_chest_closed_105', 'table_lamp_small'],
+  ['yuanshi_sideboard_tall_150', 'coffee_machine_em450'], // 2026-12-19 高柜版：咖啡机在900台面、上架净高内，平面重叠属承托
+  ['yuanshi_sideboard_tall_150', 'mijia_instant_dispenser_s1_preview'], // 同上，饮水机台面承托
+  ['yuanshi_module_combo_116', 'table_lamp_small'], // 西墙模块柜顶台灯承托
+  ['yuanshi_module_combo_116', 'wall_art_leaning'], // 西墙模块柜顶倚画承托 // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_leaning'], // 2026-12-10 更丰富更高级：50×70cm 画 8° 后仰倚北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_bw_floral'], // 2026-12-11 东墙柜顶：黑白花卉画 8° 后仰倚东墙、放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'vase_monstera_glass'], // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶放电视柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
@@ -150,6 +154,16 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['low_chest_closed_105_niche', 'wall_art_leaning'], // 2026-12-11 roam3 评审 P0-3：北柜改带开放格新类型，画仍倚该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105_light', 'wall_art_bw_floral'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，黑白花卉画仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105_light', 'vase_monstera_glass'], // 2026-12-11 roam3 评审 P0-3：东柜改浅木新类型，龟背叶玻璃花瓶仍放该柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
+  ['yuanshi_low_cabinet_116', 'table_lamp_small'], // 2026-12-19 源氏Y264N01沙发后低柜（柜顶 y 0.50），台灯放柜顶属预期承托
+  ['yuanshi_low_cabinet_116', 'wall_art_leaning'], // 2026-12-19 源氏Y264N01沙发后低柜（柜顶 y 0.50），画倚柜顶属预期承托
+  ['yuanshi_low_module_058', 'wall_art_bw_floral'],
+  ['yuanshi_sideboard_150', 'mijia_instant_dispenser_s1_preview'], // 2026-12-19 源氏K99Q03餐边柜顶（y0.90）饮水机
+  ['yuanshi_sideboard_150', 'coffee_machine_em450'], // 同上，咖啡机
+  ['yuanshi_sideboard_150', 'wall_art_leaning_dining'], // 同上，画
+  ['yuanshi_sideboard_150', 'table_lamp_dining'], // 同上，台灯
+  ['yuanshi_dining_round_135', 'vase_dining_table'], // 2026-12-19 源氏圆餐桌转盘花瓶
+  ['yuanshi_sofa_280', 'rug_living'], // 2026-12-19 源氏2.8m沙发压毯后缘（与原沙发同铺法）
+  ['yuanshi_dining_round_135', 'yuanshi_chair'], // 圆桌AABB与围桌椅平面相交属圆桌几何（椅在桌缘外，AABB角部空缺） // 2026-12-19 源氏2.8m沙发压毯后缘（与原沙发同铺法） // 2026-12-19 源氏0.58东墙模块（柜顶 y 0.50），画放柜顶属预期承托
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期
@@ -506,20 +520,20 @@ function main(): void {
     maxZ: MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE.closedDrop.z[1],
   };
 
-  const mbBed = placedIndex.get('master_bedroom/bed_200') ?? placedIndex.get('master_bedroom/bed_180'); // 2026-12-18 主卧床改2m宽
-  const mbTable = placedIndex.get('master_bedroom/master_dressing_table');
+  const mbBed = placedIndex.get('master_bedroom/yuanshi_bed_180_low') ?? placedIndex.get('master_bedroom/yuanshi_bed_200_wide') ?? placedIndex.get('master_bedroom/bed_200') ?? placedIndex.get('master_bedroom/bed_180'); // 2026-12-18 主卧床改2m宽
+  const mbTable = placedIndex.get('master_bedroom/master_dressing_table') ?? placedIndex.get('master_bedroom/yuanshi_dressing_1236'); // 2026-12-19 源氏梳妆套装试摆
   const mbStool = placedIndex.get('master_bedroom/dressing_stool');
   const mbNorthCabinet = placedIndex.get('master_bedroom/master_bedside_cabinet_350_north');
   // 2026-12-12：南床头柜改由梳妆台组自带的 0.6m 三斗柜（master_dressing_cabinet_600）承担；
   // 原 master_bedside_cabinet_350_south 退场，专项校验随之迁移（见下）。
-  const mbDressingCabinet = placedIndex.get('master_bedroom/master_dressing_cabinet_600');
+  const mbDressingCabinet = placedIndex.get('master_bedroom/master_dressing_cabinet_600') ?? placedIndex.get('master_bedroom/yuanshi_dressing_1236'); // 套装自带抽屉柜承担南床头柜
   const mbConnectionStorage = placedIndex.get('master_bedroom/master_dressing_connection_storage');
 
   // 2026-11-13 issue #116：950 衣柜已删，其与 d_mb 门扇扫掠的冲突校验同步删除。
   // 通顶柜在 z[2.92,4.30]，与 d_mb 门洞（z[4.65,5.55]）无交集；柜门朝西，见 #116 批注。
 
   if (!mbBed) {
-    errors.push('master_bedroom: missing placed bed_200');
+    errors.push('master_bedroom: missing placed master bed');
   } else {
     warnings.push(`master_bedroom: 南帘顶部盒体 z=${MB_SOUTH_CURTAIN_BOX_NORTH_Z.toFixed(2)} 仅作 ceiling-only 记录；闭帘候选软包络 z[${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.minZ.toFixed(2)},${MB_SOUTH_CLOSED_CURTAIN_ENVELOPE.maxZ.toFixed(2)}] inferred/site_pending，堆叠端 unknown/site_pending，不设地面硬下限`);
   }
@@ -540,8 +554,9 @@ function main(): void {
       // 床北移后柜随之北移，沿位 3.45→3.10，解算 AABB x[3.7604,4.1604] z[8.03,8.63]（实测，12-13 去背板后不变），
       // 东缘落完成面 4.1604，不越墙线 4.2654。柜顶 0.500 露出、不托台面，台面北挑 150 盖柜南端，
       // 见 anti-penetration.yaml 的 dressing_cabinet_top_overhang（stacked）豁免（12-12 contained 已替换）。
-      if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < 3.76 - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[3.76,4.16]`);
-      if (Math.abs(cabinet.box.minZ - 8.03) > 0.01 || Math.abs(cabinet.box.maxZ - 8.63) > 0.01) {
+      const minXFloor = cabinet.item.type === 'yuanshi_dressing_1236' ? 3.70 : 3.76; // 成品套装深428，东缘贴墙时西缘3.7324
+      if (cabinet.box.maxX > 4.2654 + GAP_EPS || cabinet.box.minX < minXFloor - GAP_EPS) errors.push(`${cabinet.label}: AABB crosses east wall or misses target x[${minXFloor},4.16]`);
+      if (cabinet.item.type !== 'yuanshi_dressing_1236' && (Math.abs(cabinet.box.minZ - 8.03) > 0.01 || Math.abs(cabinet.box.maxZ - 8.63) > 0.01)) { // 成品套装整组宽1.236不钉旧三斗柜z段，仍守东墙线+离床规则
         errors.push(`${cabinet.label}: dressing cabinet z [${cabinet.box.minZ.toFixed(3)},${cabinet.box.maxZ.toFixed(3)}] drifted from z[8.03,8.63]`);
       }
       // 「床头柜离床 ≥0.035」南北同一条规则（声明床缘起算，覆盖床装饰边梁每侧 30mm 外伸）。
@@ -575,24 +590,31 @@ function main(): void {
     // rotation 270 / along 3.625、行内 width 0.75；解算中心 (3.9604,8.855)、AABB z[8.48,9.23]。
     // 墙锚口径与解算 AABB 一并钉住（12-12 的 1.2m 桌 along 3.40 口径作废，见 house.yaml 本件 note 沿革）。
     const tableItem = mbTable.item;
-    if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270
-        || Math.abs((tableItem.along ?? NaN) - 3.625) > 1e-9
-        || Math.abs((tableItem.width ?? NaN) - 0.75) > 1e-9) {
-      errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270 / along 3.625 / width 0.75（坐东朝西，750 长台面）`);
-    }
-    if (Math.abs(mbTable.box.minX - 3.7604) > 0.01 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01 ||
-        Math.abs(mbTable.box.minZ - 8.48) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
-      errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.48,9.23]`);
+    if (tableItem.type === 'yuanshi_dressing_1236') {
+      // 2026-12-19 成品梳妆套装试摆：守坐东朝西（rotation 270）+ 东缘贴东墙完成面，不钉定制台面坐标。
+      if (tableItem.rotation !== 270 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01) {
+        errors.push(`${mbTable.label}: yuanshi dressing set must be rotation 270 with east edge on wall face 4.1604`);
+      }
+    } else {
+      if (tableItem.wall !== 'w_mb_east' || tableItem.wall_side !== 'west' || tableItem.rotation !== 270
+          || Math.abs((tableItem.along ?? NaN) - 3.625) > 1e-9
+          || Math.abs((tableItem.width ?? NaN) - 0.75) > 1e-9) {
+        errors.push(`${mbTable.label}: dressing table must be wall-anchored w_mb_east / west / rotation 270 / along 3.625 / width 0.75（坐东朝西，750 长台面）`);
+      }
+      if (Math.abs(mbTable.box.minX - 3.7604) > 0.01 || Math.abs(mbTable.box.maxX - 4.1604) > 0.01 ||
+          Math.abs(mbTable.box.minZ - 8.48) > 0.01 || Math.abs(mbTable.box.maxZ - 9.23) > 0.01) {
+        errors.push(`${mbTable.label}: dressing table AABB drifted from x[3.7604,4.1604] z[8.48,9.23]`);
+      }
     }
     if (mbBed && intersects(mbTable.box, mbBed.box)) {
       errors.push(`${mbTable.label}: AABB enters bed_180 footprint`);
     }
     if (!mbStool) {
       errors.push('master_bedroom: missing placed dressing_stool');
-    } else if (
+    } else if (mbTable.item.type !== 'yuanshi_dressing_1236' && (
       mbStool.box.minX < mbTable.box.minX - GAP_EPS || mbStool.box.maxX > mbTable.box.maxX + GAP_EPS ||
       mbStool.box.minZ < mbTable.box.minZ - GAP_EPS || mbStool.box.maxZ > mbTable.box.maxZ + GAP_EPS
-    ) {
+    )) { // 成品套装凳拉出在桌西侧使用态，不套定制收纳态含于footprint规则
       errors.push(`${mbStool.label}: 收纳态 AABB 未完整含于 master_dressing_table footprint`);
     }
   }
@@ -617,9 +639,9 @@ function main(): void {
   // 2026-10-05 功能互换（iteration parent-room-study-swap-20261005）：bedroom_se 由书房改为客房，
   // study 由父母房改为书房。原「书房：季节后台柜 + 轻训练使用态」专项整体作废，替换为客房寝区判据。
   // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + 床（bed_*，2026-12-13 业主裁定 1.8m）床头靠东外墙；d_bese 门扇扫掠域禁入。
-  const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180');
-  const guestBed = [...placedIndex.entries()].find(([key]) => /^bedroom_se\/bed_\d+$/.test(key))?.[1];
-  const BESE_DOOR_SWEEP: Aabb = { minX: 13.40, maxX: 14.30, minZ: 5.65, maxZ: 6.55 }; // d_bese 西门洞扇扫掠域
+  const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180') ?? placedIndex.get('bedroom_se/yuanshi_wardrobe_slide_180'); // 2026-12-19 成品推拉衣柜试摆
+  const guestBed = [...placedIndex.entries()].find(([key]) => /^bedroom_se\/(bed_\d+|yuanshi_bed_180_low)$/.test(key))?.[1];
+  // d_bese 门扇扫掠改按铰链圆盘判（见下方 guestBed 检查），旧外接正方形常量退场。
   const BESE_BAY_INNER_Z = 7.60;  // 南向凸窗内缘：z>7.60 为凸窗带（2.07m 以上为窗带，床高 <2.07m 可进，柜体不得进）
   const BESE_SOUTH_GLASS_Z = 8.70; // 南玻璃栏板/房间南界，家具不得越过
 
@@ -640,7 +662,7 @@ function main(): void {
     // 否则仍报 error（柜顶穿入降板区）。本校验器为 2D，带底按房间板底−带厚实算，
     // 柜顶取 item.cabinetHeight 或 wardrobe_180 默认的 2.50（柜身 2.40 + 顶封 0.10）。
     const GUEST_SLAB_BOTTOM = 2.885; // house.yaml bedrooms.bedroom_se.height（2026-11-27 实测）
-    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? 2.50; // FixtureFactory 默认含 0.10 顶封
+    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? (guestWardrobe.item.type === 'yuanshi_wardrobe_slide_180' ? 2.20 : 2.50); // FixtureFactory 默认含 0.10 顶封
     for (const ceiling of loadCeilingConfig().filter((zone) => zone.room === 'bedroom_se' && zone.type === 'drop' && zone.area)) {
       const [minX, minZ, maxX, maxZ] = ceiling.area!;
       if (intersects(guestWardrobe.box, { minX, minZ, maxX, maxZ })) {
@@ -662,8 +684,11 @@ function main(): void {
   if (!guestBed) {
     errors.push('bedroom_se: missing placed bed (客房床，随功能自原父母房迁入)');
   } else {
-    if (intersects(guestBed.box, BESE_DOOR_SWEEP)) {
-      errors.push(`${guestBed.label}: intersects d_bese door sweep zone (13.40,5.65)→(14.30,6.55)`);
+    // 门扇扫掠按铰链四分之一圆盘判（与 arcIntersectsAabb 同口径）：d_bese 合页在洞口南端
+    // (13.4704,5.555)、成品门扇0.80m内开；旧外接正方形 (13.40,5.65)→(14.30,6.55) 对
+    // 2026-12-19 泊野低铺（床尾西缘14.25）误报——床西北角距合页0.806m，圆盘实余6mm。
+    if (arcIntersectsAabb({ kind: 'arc', hingeX: 13.4704, hingeZ: 5.555, radius: 0.8, xDir: 1, zDir: 1 }, guestBed.box)) {
+      errors.push(`${guestBed.label}: intersects d_bese door sweep arc (hinge 13.4704,5.555 r=0.80)`);
     }
     if (guestBed.box.maxZ > BESE_SOUTH_GLASS_Z - 0.20 + GAP_EPS) {
       errors.push(`${guestBed.label}: 南缘 z=${guestBed.box.maxZ.toFixed(3)} ≥ ${(BESE_SOUTH_GLASS_Z - 0.20).toFixed(2)}（距南玻璃 8.70 需留 ≥0.20m，帘体与堆叠 site_pending）`);

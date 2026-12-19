@@ -1,9 +1,9 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"2b03eaa74db1328c1485697496b40ea2a1287b71d91b2e511419bf1a949bc985","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical.yaml":"979731b628910807064f86fe0a6490690323d9795ed389ffc27ab33840bd8a5e","config/house.yaml":"c3ef834be0d12cc3ecaace8822eb7ba9463502474263cb6cf49ebea8e315381a","config/model-package-links.yaml":"780f3b877347d2eacefa8c4b2a67408fef885d7037ef26aed0fbafe7bd4490fd","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"49b5e4919bb83472ef39592bb2b65bf4a2514dae32f9e877dd9e6290aff8803f","config/plumbing.yaml":"86084178808bb5370f73d76015ea7a91a7b1f2bf3d49ec6a88a4c57872273fc8","schedule/phase-1/control.yaml":"d9993bd62daacc72dbf99dc9473d45f355b64d42c4b4a57ea3daecea2bc5cd7a","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-scope.yaml":"239ac1e7a659051fb7d4b5f70c01236bde8b52c66f92408daa63e82fca084188","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"2b03eaa74db1328c1485697496b40ea2a1287b71d91b2e511419bf1a949bc985","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical.yaml":"85fac1f30ebcb5363683038ac0f443ffb18f8e69b04b5541bcb2fe449d6be1ed","config/house.yaml":"ce3adba50ebfee64f57de449acdef5771edfb39fd09dabf03e18b6e148aae1e3","config/model-package-links.yaml":"af27c56c4757aca11dd0bb1da6d51d02dc0aabe3e304b6e638479f9bf6490655","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"49b5e4919bb83472ef39592bb2b65bf4a2514dae32f9e877dd9e6290aff8803f","config/plumbing.yaml":"86084178808bb5370f73d76015ea7a91a7b1f2bf3d49ec6a88a4c57872273fc8","schedule/phase-1/control.yaml":"8d7fd080532b3de82c9b7515f54df48780cdaae45c20eb556562f1fdf2f4e0ed","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-scope.yaml":"239ac1e7a659051fb7d4b5f70c01236bde8b52c66f92408daa63e82fca084188","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 二期功能升级推进清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-2/control.yaml`  
-> 视图输入指纹：`sha256:20ec4355950e0b5ff8cfb12163826022bf4bec277971d11120af096817d7f349`（13 个输入文件）  
-> Gate记录用项目数据指纹：`sha256:00a6cc483a2b2ed250eff71532f61936c4f90cfda5fc8e2766dfec0afbd35bb9`  
+> 视图输入指纹：`sha256:f0074cafb4b4222a4e4fe33d3410121182f3ad8c94a6590fdd5fc1b17cb79c46`（13 个输入文件）  
+> Gate记录用项目数据指纹：`sha256:3bf48350f2ee9e6afbd11470f705868502f022c2eebc2fe46a928d6ca9366924`  
 > 阶段状态：`proposed`；决策状态：`alignment_required`
 
 ## 当前可执行范围
@@ -23,14 +23,14 @@
 
 | ID | 项目 | 预算区间 | 状态 | 关联项目数据 |
 |---|---|---:|---|---|
-| P2-010 | 电视及电视墙系统（含客厅低柜） | ¥11,000—¥14,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=ld.wall_cabinet_tall,ld.low_chest_south,ld.low_chest_north,ld.tv_65 |
+| P2-010 | 电视及电视墙系统（含客厅低柜） | ¥11,000—¥14,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=ld.wall_cabinet_tall,ld.sofa_back_rattan_tv,ld.tv_65 |
 | P2-020 | 烘干机 | ¥2,500—¥4,500 | proposed | [config/house.yaml](../../config/house.yaml) — ids=balcony.dryer |
 | P2-040 | 净水器 | ¥1,500—¥2,500 | proposed | [config/plumbing.yaml](../../config/plumbing.yaml) — ids=faucet_kitchen_purifier |
 | P2-060 | 客厅咖啡桌、地灯、绿植等小件家具 | ¥2,000—¥4,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=ld.plant_fiddle,ld.side_table,ld.footstool |
 | P2-070 | 窗帘电机 | ¥3,000—¥4,000 | proposed | [config/model/envelope/openings.yaml](../../config/model/envelope/openings.yaml) — ids=curtain_living_south,curtain_master_west,curtain_parent_south,curtain_study_south,curtain_nw_north,curtain_mbath_corner<br>[config/model/envelope/floor-zones.yaml](../../config/model/envelope/floor-zones.yaml) — ids=curtain_living_south,curtain_master_west,curtain_parent_south,curtain_study_south,curtain_nw_north,curtain_mbath_corner<br>[config/model/envelope/finish-defaults.yaml](../../config/model/envelope/finish-defaults.yaml) — ids=curtain_living_south,curtain_master_west,curtain_parent_south,curtain_study_south,curtain_nw_north,curtain_mbath_corner<br>[config/electrical.yaml](../../config/electrical.yaml) — ids=sock_living_curtain,sock_master_curtain,sock_parent_curtain,sock_study_curtain,sock_child_curtain |
 | P2-080 | 家庭健身设备 | ¥1,000—¥1,500 | proposed | 待补数据映射 |
 | P2-090 | 晾衣架 | ¥600—¥700 | proposed | [config/house.yaml](../../config/house.yaml) — types=clothes_drying_rack_folding |
-| P2-100 | 主卧通顶定制柜（一期后移，必须定制） | ¥3,000—¥5,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=mb.bed_180,mb.wardrobe_mbath_east,mb.bedside_cabinet_north,mb.dressing_cabinet,mb.washbasin_cabinet,mb.dressing_table,mb.dressing_stool |
+| P2-100 | 主卧通顶定制柜（一期后移，必须定制） | ¥3,000—¥5,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=mb.bed_180,mb.wardrobe_mbath_east,mb.bedside_cabinet_north,mb.washbasin_cabinet,mb.dressing_table,mb.dressing_stool |
 | P2-110 | 客厅与书房窗帘（一期后移） | ¥4,000—¥6,000 | proposed | [config/house.yaml](../../config/house.yaml) — room_ids=living_dining,study; types=curtain_set |
 | P2-120 | 书房与西北次卧家具（一期后移） | ¥3,000—¥5,000 | proposed | [config/house.yaml](../../config/house.yaml) — ids=bnw.bed_150,bnw.wardrobe_180,bnw.shelf,study.desk,study.chair,study.seasonal_wardrobe_wall,study.seasonal_wardrobe_step_north,study.seasonal_wardrobe_step_south |
 | P2-130 | 壁床柜（一期后移） | ¥3,000—¥5,000 | proposed | 待补数据映射 |

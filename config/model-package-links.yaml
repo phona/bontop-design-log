@@ -398,7 +398,8 @@ links:
     # 2026-11-10（issue #191）：原 {room_ids: [living_dining], types: [tv_wall_low, tv_65,
     # wall_cabinet_tall]} 按「房间 ∩ 类型」解析出这 3 个对象 id。
     # 2026-12-10 软装换款：ld.tv_wall_low 拆为两只成品低斗柜 ld.low_chest_south/north，3→4 个对象 id。
-    scope: [{source: furnishings, select: {ids: [ld.wall_cabinet_tall, ld.low_chest_south, ld.low_chest_north, ld.tv_65]}}]
+    # 2026-12-19 源氏试摆定版：两只低柜换藤编电视柜 ld.sofa_back_rattan_tv，4→3 个对象 id。
+    scope: [{source: furnishings, select: {ids: [ld.wall_cabinet_tall, ld.sofa_back_rattan_tv, ld.tv_65]}}]
   - id: MODEL-P2-020
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-020}
@@ -474,7 +475,7 @@ links:
       # 已建模家具对象 id（count-only 的 mattress_180 / curtain_set / ceiling_light / faucet
       # 不在对象索引内）；与下面 9 件显式 id 的并集即本链接对象集。
       # 2026-12-11：mb.bedside_cabinet_south 退场（梳妆台床南侧一桌两用替南床头位），本选择集删该 id（墓碑见 house.yaml）；assertSelector 拒绝悬空 id，故同步移除。
-      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_mbath_east, mb.bedside_cabinet_north, mb.dressing_cabinet, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool]}}
+      - {source: furnishings, select: {ids: [mb.bed_180, mb.wardrobe_mbath_east, mb.bedside_cabinet_north, mb.washbasin_cabinet, mb.dressing_table, mb.dressing_stool]}}
   - id: MODEL-P2-110
     phase_id: phase_2_function_upgrade
     budget_ref: {source: phase_2_scope, id: P2-110}

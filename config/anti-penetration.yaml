@@ -117,6 +117,21 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+
+  - id: sideboard_tall_countertop_coffee
+    rule: pen.furniture.furniture
+    pair: [ld.waterbar_cabinet, ld.coffee_machine]
+    kind: stacked
+    reason: "2026-12-19业主裁定餐边柜上高柜版K99Q03+上架2000高：咖啡机在900岩板台面、上架开放层净高内，runtime包络平面重叠属台面承托不是互撞；净高页面未标待客服确认"
+    owner: 业主
+    expires: 2027-06-30
+  - id: sideboard_tall_countertop_dispenser
+    rule: pen.furniture.furniture
+    pair: [ld.waterbar_cabinet, ld.dispenser_s1]
+    kind: stacked
+    reason: "同上，米家S1饮水机在900台面承托、上架净高内"
+    owner: 业主
+    expires: 2027-06-30
   # ── 2026-12-05 厨房排烟：仅家具对家具的构造关系使用豁免；墙/吊顶由 collisionRole=structural 处理 ──
   - id: kitchen_flue_box_contains_shaft
     rule: pen.furniture.furniture
@@ -280,13 +295,7 @@ waivers:
   # 2026-12-13 业主定稿：台面 750 长、北挑 150（z 8.48–8.63）覆盖床头柜南端，柜顶 0.500 露出不托台面，
   # Ø70 圆柱（世界 z 8.665）落地承托台面底 0.705；柜+台面属一体构造而非两件独立家具互撞。
   # 写法对照 kitchen 的 countertop_run（stacked + 台面外伸）。
-  - id: dressing_cabinet_top_overhang
-    rule: pen.furniture.furniture
-    pair: [mb.dressing_table, mb.dressing_cabinet]
-    kind: stacked
-    reason: "台面北挑 150（z 8.48–8.63）覆盖柜体南端，台面底 705 与柜顶 500 净空 205，Ø70 圆柱在 8.665 承托，属柜体+台面一体构造；拉出使用态另见 env.dressing_cabinet.drawer"
-    owner: 业主
-    expires: 2027-06-30
+  # 2026-12-19 源氏梳妆套装整组替代定制柜+台面，dressing_cabinet_top_overhang 豁免随 mb.dressing_cabinet 退场删除（豁免只许删）。
 
   # 墓碑（2026-12-12 验收删除）：mb_bed_south_bedside_contact（attached，pair [mb.bed_180, mb.dressing_cabinet]）。
   # 工作流首落盘（提交 616699ca）把三斗柜放在 z[8.32,8.92]，柜北缘与床装饰边梁（宽 1.86 比声明多 60mm、
@@ -353,7 +362,7 @@ envelopes:
     # 替入的是梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet（当南床头柜），坐东朝西、
     # 抽屉朝西拉开约 0.35m（业主裁定），故 open_face 由 north 改 west。
     - id: env.dressing_cabinet.drawer
-      type: master_dressing_cabinet_600
+      type: yuanshi_dressing_1236
       kind: drawer
       open_face: west
       extend_m: 0.35
@@ -361,17 +370,12 @@ envelopes:
 
     # ── 椅子拉出（chair_pullout）：拉出向从 FixtureFactory recipe 的靠背 local -z 按 rotation 推导 ──
     - id: env.dining_chair.pullout
-      type: dining_chair
+      type: yuanshi_chair
       kind: chair_pullout
       pullout_axis: backrest
       pullout_m: 0.45
       declared_basis: "成品餐椅围桌、使用时拉出；FixtureFactory dining_chair 靠背在 local -z，拉出向=该向按 placed rotation 旋转（不猜固定世界向）；0.45m 为任务给定拉出距"
-    - id: env.chair.pullout
-      type: chair
-      kind: chair_pullout
-      pullout_axis: backrest
-      pullout_m: 0.45
-      declared_basis: "config/house.yaml 书桌椅「现实可推入桌下」（bedroom_nw）/「原位保留」（study）；FixtureFactory chair 靠背在 local -z，拉出向按 rotation 推导；0.45m 拉出距"
+    # 2026-12-19 书房/学习椅换源氏藤编椅 yuanshi_chair，拉出包络并入 env.dining_chair.pullout（同型一条），env.chair.pullout 删除。
     - id: env.dressing_stool.pullout
       type: dressing_stool
       kind: chair_pullout
@@ -388,17 +392,17 @@ envelopes:
     # 同型配方缩放，叶宽 0.29×2.049/0.95=0.625m→0.63m），本条改记新柜：三扇平开门朝西。
     # 2026-12-04：南墙回退，本柜缩短至 1.449m、降高至 2.50m，叶宽随配方缩放 0.29×1.449/0.95=0.442m→0.44m。
     - id: env.mb_wardrobe_mbath_east.door
-      type: master_north_wall_wardrobe_950
+      type: yuanshi_wardrobe_133
       kind: wardrobe_door
       open_face: west
       door_face_axis: local+z
-      leaf_width_m: 0.44
-      leaf_count: 3
+      leaf_width_m: 0.333
+      leaf_count: 4
       declared_basis: "config/house.yaml（2026-12-04 回退后）「主卧衣柜主卫东墙西脸，单段 1.449m，沿墙 z[2.603,4.052]，高 2.50m，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.44m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 1.449/0.95=0.442m，取 0.44m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条；2026-12-04 柜长由 2.049 缩至 1.449、高 2.90→2.50，叶宽同批缩放"
     - id: env.wardrobe_180.door
-      type: wardrobe_180
+      type: yuanshi_wardrobe_slide_180
       kind: wardrobe_door
       door_face_axis: local-z
-      leaf_width_m: 0.45
-      leaf_count: 4
+      leaf_width_m: 0.05
+      leaf_count: 2
       declared_basis: "2026-12-18 业主裁定全屋衣柜统一平开门（推翻推拉门 DEC-2026-08-02-013 口径）：儿童房 1.5m 四扇每扇 0.375m、客房 1.8m 四扇每扇 0.45m，包络按类型取最大值 0.45m 保守外包；FixtureFactory wardrobe_180 门板在 local -z，正面按 placed rotation 推导（bedroom_nw 靠南墙朝北 / bedroom_se 靠北墙朝南）。净空账：客房柜前 0.70m，扇 0.45 开满 90° 后余 0.25m 站位（侧身），2026-12-18 晚北侧加墙挂床头柜（x[15.9805,16.3305] z[5.27,5.57]）后最东扇限开约 54°、东仓低频、其余三扇开满；儿童房柜—床净距原 0.33m 扇开约 62°，2026-12-18 晚床北移 0.045 后净距 0.375m：四扇东三扇开满 90°、西扇被南侧墙挂床头柜限开约 45°（五扇方案西起第二扇限开约 30°），已在 house.yaml 显式记录，待业主裁定五扇窄门或四扇"

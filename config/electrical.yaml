@@ -531,7 +531,7 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 3.387   # 2026-12-16 业主裁定：原 1.17（解算 z=0.90）改 3.472（解算 z=3.202），落在床 AABB x[2.901,4.901] z[1.58,3.08] 南角外侧；路线 strong-floor-rooms-child-bed 末段 z 0.90→3.202、to_height 1.2→0.3 同步
+  along: 3.037   # 2026-12-16 业主裁定：原 1.17（解算 z=0.90）改 3.472（解算 z=3.202），落在床 AABB x[2.901,4.901] z[1.58,3.08] 南角外侧；路线 strong-floor-rooms-child-bed 末段 z 0.90→3.202、to_height 1.2→0.3 同步
   face_offset: -0.06
   type: socket
   height: 0.75
@@ -544,7 +544,7 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 3.473
+  along: 3.123
   face_offset: -0.06
   type: switch_2way
   height: 0.75
@@ -557,7 +557,7 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 1.387
+  along: 1.037
   face_offset: -0.06
   type: socket
   height: 0.75
@@ -570,7 +570,7 @@
   room: bedroom_nw
   wall: w_mbath_east
   wall_side: east
-  along: 1.473
+  along: 1.123
   face_offset: -0.06
   type: switch_2way
   height: 0.75

@@ -320,7 +320,7 @@ describe('契约：真实 /api/project-snapshot 响应 → 建场', { timeout: 1
       id: 'fixture_mount_on_excluded_host',
       room: 'living_dining',
       type: 'socket',
-      mount: { furniture_id: PHASE_1_EXCLUDED_HOST_ID, face: 'north', along: 0.30 },
+      mount: { furniture_id: PHASE_1_EXCLUDED_HOST_ID, face: 'north', along: 0.10 },
       height: 1.30,
       count: 1,
     } as unknown as (typeof phase1.house.electrical)[number];

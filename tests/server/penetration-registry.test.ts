@@ -148,7 +148,8 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_oven'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
-    { id: 'dressing_cabinet_top_overhang', type: 'stacked', pair: ['mb.dressing_table', 'mb.dressing_cabinet'] },
+    { id: 'sideboard_tall_countertop_coffee', type: 'stacked', pair: ['ld.waterbar_cabinet', 'ld.coffee_machine'] },
+    { id: 'sideboard_tall_countertop_dispenser', type: 'stacked', pair: ['ld.waterbar_cabinet', 'ld.dispenser_s1'] },
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_oven'] },
     { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
     { id: 'kitchen_north_run_oven_join', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.cabinet_run_north_east'] },
@@ -165,7 +166,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
   ];
 
-  it('keeps the 18 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 19 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');
