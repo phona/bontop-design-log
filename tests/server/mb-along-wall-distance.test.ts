@@ -173,7 +173,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       'mb.washbasin_cabinet': 1.80,
       'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
       'study.seasonal_wardrobe_step_north': 6.249,
-      'study.seasonal_wardrobe_step_south': 7.3,
+      'study.seasonal_wardrobe_step_south': 7.26, // 2026-12-19 DXF 复核补西墙柱：南腿收短 80mm 避柱，along 2.07→2.03、锚点 z 7.30→7.26
       'mb.dressing_cabinet': 8.33, // 2026-12-12：三斗柜当南床头柜，墙锚 w_mb_east 西脸、along 3.10 自 z=5.23 ⇒ 锚点 z=8.33（首落盘 3.39/z 8.62 → 验收 3.45/z 8.68 → 床北移后 3.10/z 8.33）
       'mb.dressing_table': 8.855, // 2026-12-13 梳妆台面改 750 长：墙锚 w_mb_east 西脸、along 3.625 自 z=5.23 ⇒ 锚点 z=8.855（12-12 的 along 3.40/z=8.63 作废）
       'bnw.bedside_cabinet_north': 1.16, // 2026-12-18 B案北侧400落地柜 along 1.43 自 z=-0.27 ⇒ 中心 z=1.16 对中北双联

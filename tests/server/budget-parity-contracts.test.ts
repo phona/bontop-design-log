@@ -261,7 +261,7 @@ test('真实仓：墙砖面积三处一致（49.07738㎡），橱柜/地面两�
   assert.match(run.stdout, /c\.masonry_pipe_box_material_parity：2 处一致 = 196 元/); // 同上：卡价实算（板材 111 + 砂浆 85）== COST-060-09 登记
   const floorQuantity = run.stdout.match(/c\.floor_quantity_parity：3 处一致 = ([0-9.]+)/);
   assert.ok(floorQuantity, 'c.floor_quantity_parity 必须输出三处对账值');
-  assert.ok(Math.abs(Number(floorQuantity[1]) - 138.46071930260624) < 1e-9, `地面总量对账值应为 138.46071930260624㎡，实际 ${floorQuantity[1]}㎡`); // 2026-12-02 主卫南墙北移 600mm 后实算；浮点末位允许 1e-9 容差
+  assert.ok(Math.abs(Number(floorQuantity[1]) - 138.33066930260625) < 1e-9, `地面总量对账值应为 138.33066930260625㎡，实际 ${floorQuantity[1]}㎡`); // 2026-12-02 主卫南墙北移 600mm 后实算；浮点末位允许 1e-9 容差
   const cabinetLength = run.stdout.match(/c\.cabinet_length_parity：3 处一致 = ([0-9.]+) m/);
   assert.ok(cabinetLength, 'c.cabinet_length_parity 必须输出三处对账值');
   // 2026-12-15 业主二次裁定灶台柜二次让位 0.935→0.900m 后实算（沿革 5.655/4.3305）。

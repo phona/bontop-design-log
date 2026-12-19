@@ -110,6 +110,10 @@ vertices:
   - { id: v_3905_6355, x: 4.2654, z: 5.23 }  # 参照 X=3905 Z=6355
   - { id: v_mb_ne, x: 4.2654, z: 5.51 }  # 参照 X=3905 Z=6635
   - { id: v_3905_10735, x: 4.2654, z: 9.61 }  # 参照 X=3905 Z=10735
+  - { id: v_4160_9260, x: 4.5204, z: 8.135 }  # 参照 X=4160 Z=9260；书房西墙柱中线北端（2026-12-19 DXF 复核补登）
+  - { id: v_4160_9770, x: 4.5204, z: 8.645 }  # 参照 X=4160 Z=9770；书房西墙柱中线南端
+  - { id: v_3905_9260, x: 4.2654, z: 8.135 }  # 参照 X=3905 Z=9260；书房西墙柱北脸与墙中线交点（房间边界缺口）
+  - { id: v_3905_9770, x: 4.2654, z: 8.645 }  # 参照 X=3905 Z=9770；书房西墙柱南脸与墙中线交点
   - { id: v_nw_s, x: 5.7504, z: 1.3575 }  # 参照 X=5390 Z=2482.5
   - { id: v_nw_bedroom_s, x: 5.7504, z: 4.0525 }  # 参照 X=5390 Z=5177.5
   - { id: v_gbath_west_s, x: 5.7504, z: 4.0975 }  # 参照 X=5390 Z=5222.5
@@ -226,7 +230,7 @@ rooms:
   - id: study
     name: 书房
     # 边界 = 参照 rooms.study：西 = 主卧|书房墙中线，北 = 新砌书房北墙中线 Z=6635，东 = 书房东墙薄段/厚段中线（X=6902.5 / 6952.5），南 = 南玻璃中线
-    boundary: [v_mb_ne, v_st_ne, v_step_b, v_step_t, v_6952.5_10735, v_mb_se, v_3905_10735]
+    boundary: [v_mb_ne, v_st_ne, v_step_b, v_step_t, v_6952.5_10735, v_mb_se, v_3905_10735, v_3905_9770, v_4160_9770, v_4160_9260, v_3905_9260]  # 西界含柱缺口（2026-12-19 DXF 复核补柱）
     height: 2.909  # 2026-11-27 业主实测 2907/2909/2910，均值 2.909；2026-11-26 infer 2900 作废
     type: private
     ceiling_finish:
@@ -583,9 +587,40 @@ walls:
           reason: "主卧墙面涂装（w_mb_east，书房侧另有一段见下）"
         - id: paint_study_w_mb_east
           room: study
-          along: [0.28, 4.38]   # 书房西界（Z=6635）→ 南端；墙北端 Z=6355 属主卧段（master_bedroom 侧另带覆盖），书房侧自 280 起（旧模型两带都整段，因为旧书房西界=旧墙北端）（旧墙 w_mb_east along [0,4.25]）
+          along: [0.28, 2.905]   # 书房西界（Z=6635）→ 柱北脸（Z=9260，along 2.905）；2026-12-19 DXF 复核补柱后本带止于柱北脸，柱段涂装见 w_mb_east_pier，柱南段见下一条
           height: 2.8
-          reason: "书房墙面涂装（w_mb_east，主卧侧另有一段见上）"
+          reason: "书房墙面涂装（w_mb_east 柱北段，主卧侧另有一段见上）"
+        - id: paint_study_w_mb_east_south
+          room: study
+          along: [3.415, 4.38]   # 柱南脸（Z=9770，along 3.415）→ 南端
+          height: 2.8
+          reason: "书房墙面涂装（w_mb_east 柱南段，2026-12-19 补柱后拆带）"
+  # 2026-12-19 业主指出书房西墙应有柱凸出，按量房 DXF 复核属实并补建：
+  # 柱块 x[4.3704,4.6704] z[8.135,8.645]（凸 300×长 510），主卧侧脸 x=4.1604 全程直。
+  # 表达为贴 w_mb_east 东脸的附加段（同 w_st_east_thick_return 先例），不拆宿主墙——
+  # 主卧侧梳妆组/南双联沿位已排到 along 3.625，拆墙会断锚；宿主墙沿位不变，房间边界另加柱缺口。
+  # 柱南北端面（各 300 宽×2.8 高 ≈0.84㎡/面、合计 1.68㎡）无 paint_band 表达机制（同墙端/台阶面既有口径），
+  # 涂装只声明东脸；端面漆登记为已知不含项（config/paint-comparison.yaml），北端面另被 L 柜南端遮挡（留缝 25mm）。
+  - id: w_mb_east_pier
+    thickness: 0.300   # 参照 w_mb_east_pier 厚 300mm（X 4010..4310）
+    line_datum: centerline   # 中线 = 参照 w_mb_east_pier X=4160
+    from: v_4160_9260
+    to: v_4160_9770
+    height: 2.909
+    structure: shear
+    structure_status: inferred   # 与宿主墙 w_mb_east 同口径（剪力墙推断，待实测）
+    finish:
+      paint_bands:
+        - id: paint_study_w_mb_east_pier
+          room: study
+          along: [0, 0.20]   # 柱北脸 z=8.135 → 上飘前缘 z=8.335；此段东脸全高外露
+          height: 2.8
+          reason: "书房西墙柱东脸涂装北段（2026-12-19 DXF 复核补柱；南北端面无带表达、登记已知不含，见墙段注）"
+        - id: paint_study_w_mb_east_pier_south
+          room: study
+          along: [0.20, 0.51]   # 上飘前缘 z=8.335 → 柱南脸 z=8.645；y2.163 以上与上飘西端面共面贴合非外露，带高只到上飘底
+          height: 2.163
+          reason: "书房西墙柱东脸涂装南段（2026-12-19 M4 盲审修正：原整段 height 2.8 多计共面贴合段 0.31×0.637≈0.197㎡）"
   - id: w_strip_east
     thickness: 0.210   # 参照 w_mb_door_jamb 厚 210mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_mb_door_jamb X=3905

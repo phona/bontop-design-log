@@ -230,7 +230,7 @@ junctions:
   #     w_blk_east_south 随黑块 5 段合成 w_blk_north 删除。
   #   nw_south_to_gbath_west_open_vanity —— 宿主墙 w_gbath_west_open_vanity 并入 w_gbath_west；
   #     儿童房南墙东端与客卫西墙南端现在是同一顶点 v_nw_bedroom_s（共享端点合法）。
-  # 2026-11-26 量房：书房墙垛（w_pier_*）已随参照删除，主卧东墙（w_mb_east）中线 x=4.2654，无 T 接。
+  # 2026-11-26 量房：书房墙垛（w_pier_*）曾随参照删除；2026-12-19 DXF 复核柱子存在，已恢复为附加段 w_mb_east_pier（贴 w_mb_east 东脸），主卧东墙中线 x=4.2654 不变，无 T 接。
 
 # 设备平台缺口与阳台西墙的端部收口，按声明式重叠白名单处理；超过登记值仍按墙线
 # 重复/穿插报错（不允许静默的共线重叠）。
