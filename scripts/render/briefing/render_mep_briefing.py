@@ -72,9 +72,9 @@ DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体�
 标注指向，不是管线。
 
 同墙面关系（2026-12-19 业主问厨房西南角同一垂直面怎么表达，
-同日裁定「不要错开」）：插座沿位南移与开关上下对齐同垂线（开关
+同日裁定「不要错开」）：插座沿位南移与开关同在矮柜几何中心垂线（开关
 进门位不动）。表达口径：对照表两行互注「同西墙东脸（同一垂直
-面），上下对齐同垂线」+ 区域1电点位图平面空白处并入西墙东脸
+面），同在矮柜几何中心垂线」+ 区域1电点位图平面空白处并入西墙东脸
 正立面小图（开关实线在矮柜台面上方、插座虚线在柜后墙面、
 灰色点划中心线标同垂线，非走线）；平面图两点之间不连线，避免
 冒充走线。互注编号与对齐校验由 config 点位 along 派生、同墙同脸
@@ -292,7 +292,7 @@ POINT_POSITION_OVERRIDES = {
 }
 
 # 同墙面关系对（2026-12-19 业主裁定不要错开）：厨房双开开关与
-# 西南矮柜插座同在西墙 w_vrv_east 东脸、上下对齐同垂线（插座
+# 西南矮柜插座同在西墙 w_vrv_east 东脸、同在矮柜几何中心垂线（插座
 # 沿位南移对齐开关，开关进门位不动）。矮柜外廓源自 config/house.yaml
 # kitchen.west_low_cabinet（沿墙长 0.60、中心 along 0.345、
 # cabinetHeight 0.83 + 台面 0.03 = 台面高 0.86）；点位高度/沿位/
@@ -1323,7 +1323,7 @@ class Sheet:
                 color="#616161", lw=1.0, linestyle=(0, (6, 2, 1, 2)),
                 zorder=3)
         ax.text(float(sw["along"]), 1.68,
-                "上下对齐同垂线",
+                "矮柜几何中心垂线",
                 fontproperties=FONT_B, fontsize=8.5, ha="center",
                 va="bottom", color="#B71C1C", zorder=6)
 
@@ -1861,7 +1861,7 @@ def _third_label(value, lo, hi, labels):
 
 
 def kitchen_sw_same_face(data) -> dict:
-    """厨房西南角同墙面关系：校验两点同墙同脸且上下对齐同垂线。
+    """厨房西南角同墙面关系：校验两点同墙同脸且同在矮柜几何中心垂线。
 
     校验失败即报错（fail-closed）：点位改墙/改脸后旧互注与立面小图
     会静默说谎，必须当场显形、由人更新 KITCHEN_SW_SAME_FACE。"""
@@ -1903,7 +1903,7 @@ def kitchen_sw_same_face_notes(data, rows: list) -> dict:
     for role, other in (("switch", "socket"), ("socket", "switch")):
         notes[spec[f"{role}_id"]] = (
             f"与{numbers[spec[f'{other}_id']]}号同{rel['face_zh']}"
-            f"（同一垂直面），上下对齐同垂线；"
+            f"（同一垂直面），同在矮柜几何中心垂线；"
             f"本点在{rel[f'{role}_where']}")
     return notes
 
@@ -2250,7 +2250,7 @@ def side_panel_sections(data, region_idx: int, electric: bool):
     rows = construction_point_rows(data, electric=electric)[region_idx]
     # 编号与图面点位标注前缀一一对应（2026-12-18 业主：附录配位置、
     # 光名称没用）：每行带房间+墙面方位段+距墙角/门边+高度。
-    # 同墙面互注（厨房西南角开关/插座同一垂直面、上下对齐同垂线，
+    # 同墙面互注（厨房西南角开关/插座同一垂直面、同在矮柜几何中心垂线，
     # 平面不连线防冒充走线，立面小图在区域1）；编号派生，见
     # kitchen_sw_same_face_notes。
     same_face_notes = kitchen_sw_same_face_notes(data, rows) \

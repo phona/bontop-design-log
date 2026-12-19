@@ -837,7 +837,7 @@ class TestSidePanelPosition(unittest.TestCase):
 
 
 class TestKitchenSwSameFace(unittest.TestCase):
-    """2026-12-19 业主裁定不要错开：对照表互注上下对齐同垂线
+    """2026-12-19 业主裁定不要错开：对照表互注同在矮柜几何中心垂线
     + 区域1立面小图，平面不连线；15号燃气报警位置列直白化。"""
 
     def _fake(self):
@@ -889,9 +889,9 @@ class TestKitchenSwSameFace(unittest.TestCase):
         lines = side_panel_sections(data, 0, electric=True)[0][1]
         joined = "\n".join(lines)
         # 编号按行序派生（名称排序：插座/双开/燃气），互注互指对方号
-        self.assertIn("同西墙东脸（同一垂直面），上下对齐同垂线；"
+        self.assertIn("同西墙东脸（同一垂直面），同在矮柜几何中心垂线；"
                       "本点在矮柜台面上方", joined)
-        self.assertIn("同西墙东脸（同一垂直面），上下对齐同垂线；"
+        self.assertIn("同西墙东脸（同一垂直面），同在矮柜几何中心垂线；"
                       "本点在矮柜后墙面", joined)
         self.assertRegex(joined, r"与\d+号同西墙东脸")
 
@@ -930,4 +930,4 @@ class TestKitchenSwSameFace(unittest.TestCase):
         self.assertTrue(any("同一垂直面" in t for t in titles))
         self.assertTrue(any("5号双开开关" in t for t in texts))
         self.assertTrue(any("10号插座" in t for t in texts))
-        self.assertTrue(any("上下对齐同垂线" in t for t in texts))
+        self.assertTrue(any("矮柜几何中心垂线" in t for t in texts))
