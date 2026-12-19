@@ -70,6 +70,15 @@ DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体�
 实线分开，图例明示「灰细线＝标注引线，非管线」；贴身标注（点位
 距文本包围盒 <300mm）不画引线。区域点位图仍零走线——引线只是
 标注指向，不是管线。
+
+同墙面关系（2026-12-19 业主问厨房西南角同一垂直面怎么表达，
+同日裁定「不要错开」）：插座沿位南移与开关同在矮柜几何中心垂线（开关
+进门位不动）。表达口径：对照表两行互注「同西墙东脸（同一垂直
+面），同在矮柜几何中心垂线」+ 区域1电点位图平面空白处并入西墙东脸
+正立面小图（开关实线在矮柜台面上方、插座虚线在柜后墙面、
+灰色点划中心线标同垂线，非走线）；平面图两点之间不连线，避免
+冒充走线。互注编号与对齐校验由 config 点位 along 派生、同墙同脸
+且 along 不等即报错，不写死。
 """
 from __future__ import annotations
 
@@ -239,13 +248,66 @@ POINT_NAME_OVERRIDES = {
     "gas_meter_kitchen": "厨房燃气表（北墙东侧墙墩，待实测）",
     "water_entry": "入户水总阀位（待核）",
     "switch_master_bay": "主卧预留面板（氛围灯预留）",
-    "sock_vrf_outdoor_a2": "空调外机硬接线预留（非插座）",
+    "sock_vrf_outdoor_a2": "空调外机插座（室外侧）",
+    "sock_kitchen_gas": "燃气报警吊顶插座",
     # 2026-12-17 Gemini 交底评审：专线/镜柜面光须按功能命名，
     # 不得标成通用排或挂墙位置串——电工按图找点、贴标都靠这个名字。
     "sock_waterbar_s1": "水吧S1专线插座",
     "switch_gbath_light": "客卫镜柜面光开关",
     "light_gbath_mirror": "客卫镜柜面光电源",
     "light_mbath_mirror": "主卫镜柜面光电源",
+    # 2026-12-19 标签命名修正（区域5-6/开关表）：note 首句提炼产出
+    # 过程名（业主追加/台盆移）、英文代号（NP-1/2）与重名（双控/双开
+    # 同名多行），电工按图找点分不清，一律直白名+方位。
+    "net_parent": "书房书桌网口",
+    "sock_parent_desk_south": "书房书桌插座",
+    "sock_parent_spare_north": "书房偏北备用插座",
+    "sock_child_desk": "儿童房西北角通用插座",
+    "sock_child_bed": "儿童房床头南侧插座",
+    "switch_child_bed": "儿童房床头南侧双控开关",
+    "light_child_dome": "儿童房吸顶灯",
+    "sock_gbath_vanity": "客卫台盆插座（西位）",
+    "sock_gbath_vanity_2": "客卫台盆插座（东位）",
+    "sock_guest_bed_l": "客房床头北侧插座",
+    "sock_guest_bed_r": "客房床头南侧插座",
+    "switch_guest_bed": "客房床头南侧双控开关",
+    "switch_guest_bed_n": "客房床头北侧双控开关",
+    "night_guest_bed_side": "客房床沿起夜灯",
+    "night_guest_head": "客房床头起夜灯",
+    "switch_living_entrance": "玄关三键开关（1玄关走廊/2餐灯/3客厅）",
+    "switch_living_corridor": "走廊三键开关（1走廊玄关/2餐灯/3客厅）",
+    "switch_kitchen": "厨房双开开关（任务射灯/扣板灯）",
+    "night_living_north": "客厅北段起夜灯",
+    "light_balcony_dome": "生活阳台感应吸顶灯",
+    # 2026-12-19 业主裁定：垃圾处理器预留保留；原名「水槽柜内固定
+    # 插座」读不出用途、易误解为水槽内装插座，改直白用途名。
+    "sock_kitchen_disposer": "垃圾处理器预留插座",
+}
+
+# 位置列直白覆盖：host_intent 派生串会与房间名拼成「厨房厨房燃气
+# 报警器吊顶内预留插座」类重复串（2026-12-19 残余），位置列只留
+# 房间内定位，房间名由对照行另拼。
+POINT_POSITION_OVERRIDES = {
+    "sock_kitchen_gas": "吊顶内（燃气报警）",
+}
+
+# 同墙面关系对（2026-12-19 业主裁定不要错开）：厨房双开开关与
+# 西南矮柜插座同在西墙 w_vrv_east 东脸、同在矮柜几何中心垂线（插座
+# 沿位南移对齐开关，开关进门位不动）。矮柜外廓源自 config/house.yaml
+# kitchen.west_low_cabinet（沿墙长 0.60、中心 along 0.345、
+# cabinetHeight 0.83 + 台面 0.03 = 台面高 0.86）；点位高度/沿位/
+# 位数一律读 electrical.yaml 点位本身，不在此写死。
+KITCHEN_SW_SAME_FACE = {
+    "switch_id": "switch_kitchen",
+    "socket_id": "sock_kitchen_appliance_cabinet",
+    "wall": "w_vrv_east",
+    "wall_side": "east",
+    "face_zh": "西墙东脸",
+    "cabinet_along_center": 0.345,
+    "cabinet_along_len": 0.60,
+    "cabinet_top_h": 0.86,
+    "switch_where": "矮柜台面上方",
+    "socket_where": "矮柜后墙面",
 }
 
 
@@ -484,7 +546,7 @@ def group_point_entities(ents, layers) -> list[dict]:
 # 家具 type → 中文名（DXF A-FURN 文字只有 type；已带中文的如烟道井
 # 原样用）。只收大件/固定件，软装小件不在交底图上标尺寸。
 FURNITURE_ZH = {
-    "bed_180": "床", "bed_150": "床",
+    "bed_200": "床", "bed_180": "床", "bed_150": "床",
     "master_north_wall_wardrobe_950": "衣柜",
     "master_bedside_cabinet_350_north": "床头柜",
     "master_dressing_cabinet_600": "梳妆柜",
@@ -1178,6 +1240,93 @@ class Sheet:
                           fontproperties=FONT_B if bold else FONT,
                           fontsize=fontsize, va="baseline")
 
+    def draw_kitchen_sw_elevation(self, numbers: dict):
+        """区域1图面空白处并入厨房西南角西墙东脸正立面小图。
+
+        2026-12-19 业主裁定不要错开：平面图两点不连线（防冒充
+        走线），同面同垂线靠对照表互注 + 本立面小图——开关实线
+        在矮柜台面上方、插座虚线在柜后墙面（被柜遮挡），灰色
+        点划中心线标上下对齐（尺寸标注，非走线）。向西看：南在左、北在右，along
+        越大越靠南，故横轴反向。位置取图面南侧空白（裁切窗外溢的
+        淡家具轮廓区），不遮本区点位与对照栏。"""
+        rel = kitchen_sw_same_face(self.data)
+        sw, sock = rel["switch"], rel["socket"]
+        sw_no = numbers.get(sw["id"], "?")
+        sock_no = numbers.get(sock["id"], "?")
+        ax = self.fig.add_axes([0.405, 0.202, 0.24, 0.158], zorder=30)
+        ax.set_facecolor("#FFFDF5")
+        for spine in ax.spines.values():
+            spine.set_color("#9E9E9E")
+            spine.set_linewidth(0.9)
+        ax.set_xlim(0.80, -0.04)  # 向西看：左南右北，along 反向
+        ax.set_ylim(-0.10, 1.78)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        title = ax.set_title(
+            f"西南角{rel['face_zh']}立面（向西看）· 同一垂直面",
+            fontproperties=FONT_B, fontsize=9.5, pad=3)
+        title.set_bbox(dict(facecolor="white", edgecolor="none", pad=1.5))
+        cab_x0 = rel["cabinet_along_center"] - rel["cabinet_along_len"] / 2
+        # 矮柜外廓 + 台面线（柜后插座虚线表示被柜遮挡）
+        ax.add_patch(Rectangle(
+            (cab_x0, 0), rel["cabinet_along_len"], rel["cabinet_top_h"],
+            facecolor="#EFEBE9", edgecolor="#616161", lw=1.1, zorder=2))
+        ax.plot([cab_x0, cab_x0 + rel["cabinet_along_len"]],
+                [rel["cabinet_top_h"]] * 2,
+                color="#212121", lw=1.8, zorder=3)
+        ax.text(rel["cabinet_along_center"] - 0.16, 0.70,
+                f"西南矮柜\n台面高{rel['cabinet_top_h']:.2f}m",
+                fontproperties=FONT, fontsize=8, ha="center",
+                va="center", color="#424242", zorder=4)
+        # 地面线；方位/地面注记放框内角落（框外会被页脚图例遮）
+        ax.plot([-0.02, 0.78], [0, 0], color="#212121", lw=1.6, zorder=3)
+        ax.text(0.01, 0.96, "南", transform=ax.transAxes,
+                fontproperties=FONT, fontsize=8, ha="left", va="top",
+                color="#616161")
+        ax.text(0.99, 0.96, "北", transform=ax.transAxes,
+                fontproperties=FONT, fontsize=8, ha="right", va="top",
+                color="#616161")
+        ax.text(0.99, 0.07, "地面 ±0.00", transform=ax.transAxes,
+                fontproperties=FONT, fontsize=7.5, ha="right",
+                va="bottom", color="#616161")
+        # 86 盒符号：小图纵横比不等，半宽/半高分别取使图面近方形
+        # （示意符号，定位以标注高度/错距数字为准）
+        half, half_h = 0.022, 0.08
+        # 开关：实线框，台面上方
+        ax.add_patch(Rectangle(
+            (float(sw["along"]) - half, float(sw["height"]) - half_h),
+            half * 2, half_h * 2, facecolor="white",
+            edgecolor="#D84315", lw=1.8, zorder=5))
+        ax.plot([float(sw["along"])], [float(sw["height"])], marker="o",
+                markersize=3.5, color="#D84315", zorder=6)
+        # 横轴反向：ha="right" 文本向图面左侧展开（开关南侧空墙面）
+        ax.text(float(sw["along"]) + 0.06, float(sw["height"]),
+                f"{sw_no}号双开开关\n高{float(sw['height']):.2f}m"
+                f"·{sw.get('count')}键\n{rel['switch_where']}",
+                fontproperties=FONT_B, fontsize=8, ha="right",
+                va="center", color="#D84315", zorder=6)
+        # 插座：虚线框，柜后墙面
+        ax.add_patch(Rectangle(
+            (float(sock["along"]) - half, float(sock["height"]) - half_h),
+            half * 2, half_h * 2, facecolor="white",
+            edgecolor="#D32F2F", lw=1.8, linestyle=(0, (3, 2)), zorder=5))
+        ax.plot([float(sock["along"])], [float(sock["height"])], marker="o",
+                markersize=3.5, color="#D32F2F", zorder=6)
+        # ha="left" 文本向图面右侧展开（柜内北侧空面，不压柜名）
+        ax.text(float(sock["along"]) - 0.06, float(sock["height"]),
+                f"{sock_no}号插座 高{float(sock['height']):.2f}m"
+                f"·{sock.get('count')}位\n{rel['socket_where']}（虚线）",
+                fontproperties=FONT_B, fontsize=8, ha="left",
+                va="center", color="#D32F2F", zorder=6)
+        # 同垂线中心线：灰色点划（尺寸标注，非走线），贯穿两中心
+        ax.plot([float(sw["along"])] * 2, [0.02, 1.66],
+                color="#616161", lw=1.0, linestyle=(0, (6, 2, 1, 2)),
+                zorder=3)
+        ax.text(float(sw["along"]), 1.68,
+                "矮柜几何中心垂线",
+                fontproperties=FONT_B, fontsize=8.5, ha="center",
+                va="bottom", color="#B71C1C", zorder=6)
+
     def footer(self, legend_items, note,
                scale_note="干线带中文名、支线不逐条标名"):
         """页脚图例框 + 图注 + 比例尺。图例在图面外，不遮图。
@@ -1711,6 +1860,54 @@ def _third_label(value, lo, hi, labels):
     return labels[0] if t < 1 / 3 else labels[2] if t > 2 / 3 else labels[1]
 
 
+def kitchen_sw_same_face(data) -> dict:
+    """厨房西南角同墙面关系：校验两点同墙同脸且同在矮柜几何中心垂线。
+
+    校验失败即报错（fail-closed）：点位改墙/改脸后旧互注与立面小图
+    会静默说谎，必须当场显形、由人更新 KITCHEN_SW_SAME_FACE。"""
+    spec = KITCHEN_SW_SAME_FACE
+    pair = {}
+    for role in ("switch", "socket"):
+        pid = spec[f"{role}_id"]
+        point = data.points.get(pid)
+        if point is None:
+            raise ValueError(f"同墙面关系点位缺失：{pid}")
+        if (point.get("wall") != spec["wall"]
+                or point.get("wall_side") != spec["wall_side"]):
+            raise ValueError(
+                f"同墙面关系失效：{pid} 现挂 {point.get('wall')}/"
+                f"{point.get('wall_side')}，与声明的 {spec['wall']}/"
+                f"{spec['wall_side']} 不符，互注与立面小图须同步更新")
+        if point.get("along") is None or point.get("height") is None:
+            raise ValueError(f"同墙面关系点位缺 along/height：{pid}")
+        pair[role] = point
+    offset_mm = round(abs(float(pair["switch"]["along"])
+                          - float(pair["socket"]["along"])) * 1000)
+    if offset_mm != 0:
+        raise ValueError(
+            f"同垂线关系失效：开关/插座沿墙错{offset_mm}mm，"
+            "业主已裁定不要错开，点位与互注须同步更新")
+    return {**spec, **pair, "offset_mm": offset_mm}
+
+
+def kitchen_sw_same_face_notes(data, rows: list) -> dict:
+    """对照表互注：{点位 id: 互注文本}，编号取本区对照行行号。
+
+    两点不在本区行内（如水与空调图）时返回空，不硬注。"""
+    numbers = {r[8]: i for i, r in enumerate(rows, start=1)}
+    spec = KITCHEN_SW_SAME_FACE
+    if spec["switch_id"] not in numbers or spec["socket_id"] not in numbers:
+        return {}
+    rel = kitchen_sw_same_face(data)
+    notes = {}
+    for role, other in (("switch", "socket"), ("socket", "switch")):
+        notes[spec[f"{role}_id"]] = (
+            f"与{numbers[spec[f'{other}_id']]}号同{rel['face_zh']}"
+            f"（同一垂直面），同在矮柜几何中心垂线；"
+            f"本点在{rel[f'{role}_where']}")
+    return notes
+
+
 def point_position_text(data, point: dict) -> str:
     """点位所在墙面方位+段（东墙北段/北墙东段…），对照栏定位用。
 
@@ -1718,6 +1915,9 @@ def point_position_text(data, point: dict) -> str:
     （w_mbath_east）电工看不懂，按墙段几何+房间包络译成方位：
     竖墙按点位在房间东西半定东/西墙、沿 z 三分定北/中/南段；
     横墙同理。坐标读 DXF 圈心，不另算摆位。"""
+    override = POINT_POSITION_OVERRIDES.get(point["id"])
+    if override:
+        return override
     entity = data.point_entities.get(point["id"])
     bbox = _room_bbox(data, point.get("room"))
     if point.get("wall") and point["wall"] in data.walls and bbox:
@@ -2017,8 +2217,17 @@ def control_rows(topology: dict, points: dict) -> list[list[str]]:
         if point.get("type") in ("dome", "downlight", "ceiling_light",
                                  "night_light") \
                 and point["id"] not in bound_targets:
-            rows.append(["待定（无开关绑定）", point["_zh_name"],
-                         "待定", "待定"])
+            # 感应/触摸自控灯本就无墙开关、常带电，写「待定」会误导
+            # 电工以为没定（2026-12-19 M4 后半盲审误判为未落实）。
+            self_controlled = any(
+                w in f"{point['_zh_name']}{point.get('note') or ''}"
+                for w in ("感应", "触摸", "常带电自控", "自带光控"))
+            if self_controlled:
+                rows.append(["感应自控（常带电，无墙开关）",
+                             point["_zh_name"], "感应", "已定"])
+            else:
+                rows.append(["待定（无开关绑定）", point["_zh_name"],
+                             "待定", "待定"])
     return rows
 
 
@@ -2041,12 +2250,18 @@ def side_panel_sections(data, region_idx: int, electric: bool):
     rows = construction_point_rows(data, electric=electric)[region_idx]
     # 编号与图面点位标注前缀一一对应（2026-12-18 业主：附录配位置、
     # 光名称没用）：每行带房间+墙面方位段+距墙角/门边+高度。
+    # 同墙面互注（厨房西南角开关/插座同一垂直面、同在矮柜几何中心垂线，
+    # 平面不连线防冒充走线，立面小图在区域1）；编号派生，见
+    # kitchen_sw_same_face_notes。
+    same_face_notes = kitchen_sw_same_face_notes(data, rows) \
+        if electric and region_idx == 0 else {}
     point_lines = []
     for i, r in enumerate(rows, start=1):
         spec = "" if r[5] == "—" else f" {r[5]}"
         status = "" if r[6] == "—" else f" {r[6]}"
+        note = f"｜{same_face_notes[r[8]]}" if r[8] in same_face_notes else ""
         point_lines.append(
-            f"{i}. {r[0]}｜{r[1]}{r[7]}｜{r[3]}｜高{r[4]}{spec}{status}")
+            f"{i}. {r[0]}｜{r[1]}{r[7]}｜{r[3]}｜高{r[4]}{spec}{status}{note}")
     furn = furniture_rows(data, electric=electric)[region_idx]
     furn_lines = []
     for i, r in enumerate(furn, start=1):
@@ -2384,6 +2599,11 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                         "供电走顶，以现场交底放线为准；跨区干线在本图"
                         "裁切窗内连续显示。")
                 scale_note = "干线带中文名、支线不逐条标名"
+            if construction and points_style and idx == 1:
+                # 西南角同墙面同垂线立面小图并入区域1页（对照表互注
+                # 同步，平面两点不连线防冒充走线）
+                sheet.draw_kitchen_sw_elevation(
+                    point_number_map(data, idx - 1, True))
             if construction:
                 sheet.draw_side_panel(
                     f"对照表 · 区域{idx} {region_name}",

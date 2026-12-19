@@ -483,7 +483,7 @@ mechanical_electrical_plumbing:
 
 mep_strategy:
   - "中央空调 / 多联机一拖六，外机放北平台 north_platform（provisional 6.60,-0.8275；现行为领航者Ⅳ MJV-200W-E01-LHIV 20kW，2026-10-04 成交 36,000，DEC-2026-10-04-R1）"
-  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 暂挂 w_kit_west 厨房侧脸（沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
+  - "外机供电已按 GB 55038 7.4.4 单独成路：电气拓扑第 20 路 hvac_power_outdoor_a2（C40A+漏保 / 3×10mm² proposed，待厂家配电图），点位 sock_vrf_outdoor_a2 挂 w_kit_west 西脸室外侧（2026-12-19业主裁定挪室外，沿位 0.95，z=-0.365，h=1.60），走线 strong-ac-outdoor；平台侧防水与可切断、以及 north_platform 五边形平台的散热核算 site_pending（DEC-2026-10-04-R2）"
   - "燃气热水器供热水，2026-12-15 业主裁定迁生活阳台西墙 w_balc_west 东脸、along=0.55，底 1.07m；与燃气管道安全间距/燃气管延长/排烟待燃气公司与厂家复核（旧 w_kit_west 东脸 along=0.35 口径作废）"
   - "智能预留 B 级：智能开关零线 + 网关 + 电动窗帘电源（主卧/客厅/客房/书房） + 传感器位"
   - "全屋窗帘：遮光帘 + 纱帘，厨卫用防水卷帘/百叶"
@@ -726,7 +726,7 @@ furnishings:
     # 预算对应二期控制项 P2-090（¥600–700，移动折叠款口径），具体型号/安装方式由采购与厂家确认。
     - { type: clothes_drying_rack_folding, count: 1, note: "移动折叠晾衣架，替代原客厅/阳台两台隐藏式电动晾衣架；count-only（无坐标/墙锚/挂载、无稳定 id），不进 3D、不写位置，只喂预算/库存；二期 P2-090（MODEL-P2-090 按 type 关联）。" }
     # 2026-10-16 业主确认的西侧概念位（非施工定位）：中心(7.5025,2.9865)、rotation=270，机门朝东；world footprint x[7.203,7.802] / z[2.567,3.406]。
-    # 客卫东墙实体东面 x=7.26（2026-10-23 DEC-2026-10-23-R04：墙线 7.10→7.20，冰箱随墙东移 0.10，后距约43mm 不变）；厂家安装净空/背部防护/检修换机路径未确认。供电见 sock_fridge_living（DEC-2026-10-17-R20 落位；2026-12-10 裁定、2026-12-16 确认插座改机身上方 h2.02m、status inferred，冰箱铭牌终核挂该点 blocker）。
+    # 客卫东墙实体东面 x=7.26（2026-10-23 DEC-2026-10-23-R04：墙线 7.10→7.20，冰箱随墙东移 0.10，后距约43mm 不变）；厂家安装净空/背部防护/检修换机路径未确认。供电见 sock_fridge_living（DEC-2026-10-17-R20 落位；2026-12-10 裁定、2026-12-16 确认插座改机身上方、2026-12-19 抬高至 h2.10m、status inferred，冰箱铭牌终核挂该点 blocker）。
     # 2026-11-30 阶段 2 重标：w_gbath_east 起点由 z=2.40 北移至 1.3575（客卫东墙随客卫合并成一间而向北延伸）、中线 x 7.5→7.4005（厚 0.12→0.215，东完成面 7.5075）；along 0.5865→0.76 = 保持「机北缘距餐厨推拉门清宽矩形（门洞 z=1.4475 ± 墙厚 0.205 → z 至 1.6525）约 48mm」的原净空（旧机北缘 2.567 距旧门洞矩形上缘 2.52 为 47mm；沿位不随新起点平移，否则机北缘 1.5275 会压进洞口矩形 125mm、触发 penetration opening_blocked）；AABB x[7.551,8.151] z[1.701,2.534]
     - { type: fridge, id: ld.fridge, support: { kind: floor }, wall: w_gbath_east, wall_side: east, along: 0.76, wall_clearance: 0.0425, rotation: 270 }
     # 2026-10-16 水吧V2候选柜：独立低柜800W×420D×850H，中心(7.43,3.87)，rotation=90、正面朝东；AABB x[7.22,7.64]/z[3.47,4.27]。
@@ -767,7 +767,7 @@ furnishings:
     - { type: kitchen_cabinet_run, id: kitchen.cabinet_run_east, support: { kind: floor }, wall: w_ent_west, wall_side: west, rotation: 90, along: 2.075, wall_clearance: -0.04, length: 0.900, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, cutouts: [{ kind: cooktop, id: kitchen-cooktop, offset: [0.0275, 0.02], size: [0.45, 0.75] }], note: "2026-12-18业主裁定灶台下放锅具：下抽北段常用炒锅/汤锅/煎锅，南段留入户水阀检修；调料不上柜、挂烟管后洞洞板带盖调料架。" }  # 2026-12-06 烟道包管避让（沿革）：柜长 1.03→0.935m、along 2.0575——北端仍与烤箱柜相接于 z=-0.075，台面外沿停在 z=0.880、离当时包管北面 0.890 留 10mm；2026-12-15 业主裁定包管改窄（西脸 x=10.3705）且北面薄抹灰贴砖（北脸 z=0.855）后二次让位：柜长 0.935→0.900、along 2.0575→2.075——柜体南端 z=0.860→0.825，台面外沿（+20mm）停在 z=0.845、离包管北脸 z=0.855 留 10mm 缝  # 2026-12-06 烟道包管避让：柜长 1.03→0.935m、along 2.0575——北端仍与烤箱柜相接于 z=-0.075，台面外沿（+20mm）停在 z=0.880、离包管北面 10mm；原 0.955m / along 2.0675 会让北端压进烤箱柜 2cm，并入 feat/reanchor-geometry 时更正
     # 2026-12-04 西墙南段改矮柜：总外廓 0.60×0.35×0.86m，不再通顶；台面放微波炉，墙插在台面上方。
     # kitchen_cabinet_run 台面四边外伸 20mm，故柜身声明 0.56×0.31×0.83 + 0.03 台面。
-    - { type: kitchen_cabinet_run, id: kitchen.west_low_cabinet, support: { kind: floor }, wall: w_vrv_east, wall_side: east, rotation: 270, along: 0.345, wall_clearance: 0.02, length: 0.56, depth: 0.31, cabinetHeight: 0.83, countertopThickness: 0.03, height_confidence: inferred, note: "2026-12-04 业主裁定：西墙通顶电器柜改为矮柜，总外廓 0.60×0.35×0.86m，贴 w_vrv_east 东脸、面朝东，不向西侧厨房外凸。台面常驻电饭煲（放最东侧；2026-12-14 业主裁定 PUB-07：常驻只有电饭煲，微波炉等其余电器上台面用），墙插为离地h0.40低位1位（2026-12-19业主定只留1位排插扩展备用；30–45cm是高度非台面上距；上方厨房灯控h1.30），柜体背板须开可拆缺口+台面后沿穿线缺口，开柜门可插拔，不得抽屉封死该仓位。微波炉等非驻留电器 SKU 未冻结；若机身深于 350mm 或散热要求更大，须复核柜深/位置并同步电气，不得把插座藏到机背。" }
+    - { type: kitchen_cabinet_run, id: kitchen.west_low_cabinet, support: { kind: floor }, wall: w_vrv_east, wall_side: east, rotation: 270, along: 0.345, wall_clearance: 0.02, length: 0.56, depth: 0.31, cabinetHeight: 0.83, countertopThickness: 0.03, height_confidence: inferred, note: "2026-12-04 业主裁定：西墙通顶电器柜改为矮柜，总外廓 0.60×0.35×0.86m，贴 w_vrv_east 东脸、面朝东，不向西侧厨房外凸。台面常驻电饭煲（放最东侧；2026-12-14 业主裁定 PUB-07：常驻只有电饭煲，微波炉等其余电器上台面用），墙插为离地h0.40低位1位（2026-12-19业主定只留1位排插扩展备用；30–45cm是高度非台面上距；上方厨房灯控h1.30与插座同在矮柜几何中心垂线along0.345、背板缺口居柜中（2026-12-19业主定放到几何中心，南端贴边太丑）），柜体背板须开可拆缺口+台面后沿穿线缺口，开柜门可插拔，不得抽屉封死该仓位。微波炉等非驻留电器 SKU 未冻结；若机身深于 350mm 或散热要求更大，须复核柜深/位置并同步电气，不得把插座藏到机背。" }
     - { type: cabinet_base, count: 3.0 }      # count-only 余量；导台三段与烟机吊柜带 placed cabinet_base 单独 derive，不重复计数
     # 2026-12-15/16 业主裁定：取消东墙烟机两侧两段吊柜（kitchen.cabinet_wall_north / kitchen.cabinet_wall_south，原 12-12 落位、占上飘窗标高带且无吊顶收口），
     # 改用烟机上方吊柜带（柜体代替装饰罩）：贴 w_ent_west 西脸、rotation 90，沿墙范围 z[-0.215,0.850]（长 1.065、中心 z 0.3175；北端对齐上飘窗前缘/吊顶北界，南端距包管北脸 z=0.855 留 5mm），

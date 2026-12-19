@@ -70,8 +70,8 @@
 | sock_kitchen_appliance_cabinet | 插座 | 1 位 | w_vrv_east east 面 along=0.345 face_offset=0.04 | (7.548, 1.02) | 0.4 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25 |
 | sock_kitchen_gas | 插座 | 1 位 | 绝对定位声明 (9.8, 0) | (9.8, 0) | 2.55 | dedicated_always_on | — | — | `#f2ede2` | status=pending；2026-12-19业主纠正：燃气报警插座预留在吊顶里、不在墙上 |
 | sock_kitchen_oven | 插座 | 1 位 | w_ent_west west 面 along=3.48 face_offset=-0.06 | (10.9255, -1.03) | 1.15 | dedicated_kitchen_oven | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-18 业主裁定删嵌入微蒸烤、600柜改碗柜，烤箱专线2.5mm²保留挪东墙：本点改 w_ent_west 西脸 along=3.48（z=-1.03）、h=1.15… |
-| switch_kitchen | 开关 | 2 键 | w_vrv_east east 面 along=0.53 face_offset=-0.06 | (7.448, 1.205) | 1.3 | lighting_wet_zones | control_kitchen_task: 单控；control_kitchen_ambient: 单控 | 实体墙（结构未声明） | `#f2ede2` | 厨房灯光开关，双开面板（count=2，**键序写死**）：键 1（上/左模块）= 任务层 `light_kitchen_soffit_1..3`（上飘窗底 3 盏明装可调角射灯） |
-| sock_vrf_outdoor_a2 | 插座 | 1 位 | w_kit_west east 面 along=0.95 face_offset=-0.06 | (7.4405, -0.365) | 1.6 | hvac_power_outdoor_a2 | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：本取电点仍暂挂 w_kit_west 厨房侧脸，沿位 0.9… |
+| switch_kitchen | 开关 | 2 键 | w_vrv_east east 面 along=0.345 face_offset=-0.06 | (7.448, 1.02) | 1.3 | lighting_wet_zones | control_kitchen_task: 单控；control_kitchen_ambient: 单控 | 实体墙（结构未声明） | `#f2ede2` | 厨房灯光开关，双开面板（count=2，**键序写死**）：键 1（上/左模块）= 任务层 `light_kitchen_soffit_1..3`（上飘窗底 3 盏明装可调角射灯） |
+| sock_vrf_outdoor_a2 | 插座 | 1 位 | w_kit_west west 面 along=0.95 face_offset=-0.06 | (7.3605, -0.365) | 1.6 | hvac_power_outdoor_a2 | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；2026-12-03 随外机 north_platform provisional (6.60,-0.8275) 更新：2026-12-19业主裁定挪室外侧：本取电点挂 w_kit… |
 | sock_kitchen_dishwasher | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_oven west along=0.28 face_offset=-0.02 | (9.3005, -0.785) | 0.5 | dedicated_kitchen_dishwasher | — | 柜面挂载（kitchen.cabinet_run_north_oven） | `#f2ede2` | 2026-12-16 业主裁定 A 方案（烤箱搬到北墙第 4 站）：洗碗机固定插座改挂新烤箱柜 kitchen.cabinet_run_north_oven 西侧板（face we… |
 | sock_kitchen_disposer | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_west east along=0.45 face_offset=-0.05 | (8.6505, -0.615) | 0.5 | ordinary_power_kitchen | — | 柜面挂载（kitchen.cabinet_run_north_west） | `#f2ede2` | status=pending；水槽柜内固定插座（2026-12-14 业主裁定：装垃圾处理器，水槽柜内补 1 只带开关五孔）：挂 kitchen.cabinet_run_north_west 东侧板（face … |
 | sock_gbath_robot | 插座 | 1 位 | w_kit_north south 面 along=0.7 face_offset=0.04 | (8.1005, -1.085) | 0.35 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 扫地机器人基站插座（2026-12-16 业主质疑西墙位后改位）：原 w_kit_west 东脸 along=0.90（z=-0.415）、距基站约 0.95m 沿柜侧保护管绕远，… |
@@ -80,8 +80,8 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_balcony_washer | 插座 | 1 位 | w_balc_south north 面 along=0.3995 face_offset=0 | (6.2, 1.23) | 1 | dedicated_balcony_washer | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；洗衣机插座（2026-12-19洗烘交换后西位，along 0.3995解算(6.2000,1.230)，避窗洞西垛 |
-| sock_balcony_dryer | 插座 | 1 位 | w_balc_south north 面 along=1.1925 face_offset=0 | (6.993, 1.23) | 1 | dedicated_balcony_dryer | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；烘干机插座（2026-12-19洗烘交换后东位，along 1.1925解算(6.9930,1.230)，窗洞东外 |
+| sock_balcony_washer | 插座 | 1 位 | w_balc_south north 面 along=0.3995 face_offset=0 | (6.2, 1.23) | 1 | dedicated_balcony_washer | — | 实体墙（结构未声明） | `#f2ede2` | 洗衣机插座（2026-12-19洗烘交换后西位，along 0.3995解算(6.2000,1.230)，避窗洞西垛 |
+| sock_balcony_dryer | 插座 | 1 位 | w_balc_south north 面 along=1.1925 face_offset=0 | (6.993, 1.23) | 1 | dedicated_balcony_dryer | — | 实体墙（结构未声明） | `#f2ede2` | 烘干机插座（2026-12-19洗烘交换后东位，along 1.1925解算(6.9930,1.230)，窗洞东外 |
 | sock_balcony_waterheater | 插座 | 1 位 | w_balc_west east 面 along=0.2 face_offset=0.04 | (5.9555, 0.04) | 1.55 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | status=pending；燃气热水器插座 |
 
 ## 主走廊（`main_corridor`）
@@ -116,7 +116,7 @@
 | sock_living_water | 插座 | 2 位 | w_be_west west 面 along=4.109 face_offset=-0.06 | (13.4304, 8.376) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 客厅东墙南点通用插座2位（2026-12-17三段打散：自距南端0.829m挪至距南端0.30m紧贴南窗角、避开低柜背后，1位升2位 |
 | sock_living_tv_east | 插座 | 2 位 | w_be_west west 面 along=3.4 face_offset=-0.06 | (13.4304, 7.667) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 东墙电视专用低位五孔预留（2026-12-12 业主裁定：东墙可以留、成本不高）：w_be_west 为 200mm 实体隔墙（非玻璃幕墙、无 suppress），电视 A 形架 … |
 | net_living_east | 网口 | 2 位 | w_be_west west 面 along=3.29 face_offset=-0.06 | (13.4304, 7.557) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 东墙电视网口预留（2026-12-12 业主裁定与 sock_living_tv_east 同批留）：w_be_west 实体隔墙客厅面，z≈7.56、h=0.30，电视架后方低位… |
-| sock_fridge_living | 插座 | 1 位 | w_gbath_east east 面 along=0.9 face_offset=0.04 | (7.548, 2.2575) | 2.02 | dedicated_always_on | — | 实体墙（结构未声明） | `#f2ede2` | 冰箱专用插座·2026-12-10 业主裁定、2026-12-16 确认改放冰箱上方（推翻 h=0.5m 低位口径：低位落机身后、须前拉约 0.10m 才可插拔，且插头顶出 600… |
+| sock_fridge_living | 插座 | 1 位 | w_gbath_east east 面 along=0.9 face_offset=0.04 | (7.548, 2.2575) | 2.1 | dedicated_always_on | — | 实体墙（结构未声明） | `#f2ede2` | 冰箱专用插座·2026-12-10 业主裁定、2026-12-16 确认改放冰箱上方，2026-12-19 业主裁定再抬高至 h2.10m（原 h2.02m 作废 |
 | sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=2.4355 face_offset=0.04 | (7.548, 3.793) | 1.1 | ordinary_power_living | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-17 业主裁定餐边柜共4个插座：通用排3位+S1专线1位（原通用2位作废） |
 | sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=2.2635 face_offset=0.04 | (7.548, 3.621) | 1.1 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f2ede2` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于通用排北端相邻一… |
 | sock_living_curtain | 插座 | 1 位 | 绝对定位声明 (13.3, 9.65) | (13.3, 9.65) | 2.6 | ordinary_power_living | — | — | `#f2ede2` | 电动窗帘电源（南墙窗帘盒内东端，藏电机 |
