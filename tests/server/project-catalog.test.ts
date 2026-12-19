@@ -152,18 +152,18 @@ describe('ProjectCatalog', () => {
     // 入户西墙 w_ent_west 10.80→11.11（东段 x +0.31）；阳台 washer 随平台北墙改位 (5.95,1.5)→(6.04,0.35)。
     // 2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m，w_kit_north 中线 z −0.15→−1.315、
     // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
-    assert.ok(at('kitchen_cabinet_run', 8.0605, -0.765), 'cabinet_run_north_west 应解在 (8.0605, −0.765)（2026-12-16 幕墙橱柜后退南移 0.10m）');
-    assert.ok(at('kitchen_cabinet_run', 10.4205, -0.765), 'cabinet_run_north_east 应解在 (10.4205, −0.765)'); // 2026-12-16 缩短 1.08m / along 3.02（东缘 10.9605 不变，西缘接烤箱柜）
-    assert.ok(at('kitchen_cabinet_run', 9.5805, -0.765), 'cabinet_run_north_oven 应解在 (9.5805, −0.765)'); // 2026-12-16 烤箱北移北墙第 4 站
+    assert.ok(at('kitchen_cabinet_run', 8.201, -0.765), 'cabinet_run_north_west 应解在 (8.201, −0.765)（2026-12-19 西侧留白150定版长1401）');
+    assert.ok(at('kitchen_cabinet_run', 10.396, -0.765), 'cabinet_run_north_east 应解在 (10.396, −0.765)'); // 2026-12-19 长939/along2.9955，东缘贴东墙完成面10.8655
+    assert.ok(at('kitchen_cabinet_run', 9.714, -0.765), 'cabinet_run_north_oven 应解在 (9.714, −0.765)'); // 2026-12-19 碗柜425/along2.3135
     assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
     assert.ok(at('kitchen_cabinet_run', 10.6055, 0.375), 'cabinet_run_east 应解在 (10.6055, 0.375)'); // 2026-12-15 业主二次裁定后柜长 0.900m、along 2.075（中心 0.375；北端仍 -0.075 与烤箱柜相接；沿革 2026-12-06 为 0.935/2.0575/0.3925）
     assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');
-    assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.765), 'countertop_bridge 应解在 (8.9805, −0.765)');
-    assert.ok(at('dishwasher', 8.9805, -0.785), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.785)');
+    assert.ok(at('kitchen_countertop_bridge', 9.2015, -0.765), 'countertop_bridge 应解在 (9.2015, −0.765)');
+    assert.ok(at('dishwasher', 9.2015, -0.785), 'dishwasher（anchor ← bridge）应解在 (9.2015, −0.785)');
     assert.ok(at('gas_stove', 10.6255, 0.3475), 'gas_stove（anchor ← east run）随宿主让位应解在 (10.6255, 0.3475)');
     assert.ok(at('range_hood', 10.689, 0.3475), 'range_hood（随灶台沿位、背脸贴东墙）随宿主让位应解在 (10.689, 0.3475)');
-    assert.ok(at('sink', 7.80, -0.785), 'sink（anchor ← NW run）应解在 (7.80, −0.785)');
-    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.60, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.60, −0.765)');
+    assert.ok(at('sink', 8.0005, -0.785), 'sink（anchor ← NW run）应解在 (8.0005, −0.785)');
+    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.8005, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.8005, −0.765)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);

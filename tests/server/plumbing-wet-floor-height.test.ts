@@ -70,7 +70,7 @@ test('湿区地漏走同一派生高度：端点 y=0.055，声明 height 仍为 
   close(resolveMepEndpoint('drain_gbath_shower', sources(false))!.y!, 0.02, 'legacy declaration-only endpoint');
 });
 
-test('正式 takeoff 只两条排水路线变化：总长 27.665336936125843→27.65075693612584', () => {
+test('正式 takeoff 只两条排水路线变化：总长 28.576621359995283→28.56204135999528', () => {
   // 2026-12-09 主卫/厨房立管按图纸回填、排水路线重画后按本夹具实算重钉（旧 39.0406→39.0261）；
   // 2026-12-12 阳台盆退场：drain-balcony-basin-to-riser 删除，总长 28.8102→28.2679（−0.5423）；
   // 2026-12-14 洗烘并排：drain-balcony 改挂 w_balc_south 北脸 (6.0005,1.200)、水平 1.3495m，总长 28.2679→28.510965325066145，after 与 control.yaml quantity_declared 28.49638532506615 一致。
@@ -79,8 +79,8 @@ test('正式 takeoff 只两条排水路线变化：总长 27.665336936125843→2
   const allIds = coordination.routes.map((route) => route.id);
   const before = takeoff(allIds, false).pipe.totalDrainageM;
   const after = takeoff(allIds, true).pipe.totalDrainageM;
-  close(before, 27.665336936125843, 'before'); // 2026-12-18 盆心z1.55墙排南移，before/after同增0.1080054
-  close(after, 27.65075693612584, 'after');
+  close(before, 28.576621359995283, 'before'); // 2026-12-19 厨房北墙重排排水支管东移，before/after同增0.911284423
+  close(after, 28.56204135999528, 'after');
 
   const guestBathBefore = takeoff(['drain-guest-bath'], false).pipe.totalDrainageM;
   const guestBathAfter = takeoff(['drain-guest-bath'], true).pipe.totalDrainageM;

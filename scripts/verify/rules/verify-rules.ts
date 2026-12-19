@@ -111,11 +111,11 @@ function main(): void {
     }
   }
 
-  // 2026-12-18 业主裁定净水机移台盆下、东北柜改碗筷：泵位预留随移水槽柜东段。2026-12-04 增压泵预留语义：泵位曾锚定厨房东北柜、随柜移动；实体插座已删除。
+  // 2026-12-19 西侧留白150定版泵位随水槽东移至 x8.2205。2026-12-18 业主裁定净水机移台盆下、东北柜改碗筷：泵位预留随移水槽柜东段。2026-12-04 增压泵预留语义：泵位曾锚定厨房东北柜、随柜移动；实体插座已删除。
   // 2026-12-16 幕墙橱柜：北墙柜排后退空腔南移 0.10m，泵位 z -0.865→-0.765 随柜。
   // 最终坐标是柜中心 + offset 的解算结果，禁止回填成第二份绝对坐标。
   const pumpReserveExpectations = [
-    { source: 'plumbing', item: plumbing.find((item) => item.id === 'pump_booster_reserve'), type: 'pump_reserve', offsetX: -0.0405, x: 8.02, z: -0.765 },
+    { source: 'plumbing', item: plumbing.find((item) => item.id === 'pump_booster_reserve'), type: 'pump_reserve', offsetX: 0.0195, x: 8.2205, z: -0.765 }, // 2026-12-19 西侧留白150随水槽东移
   ] as const;
   if (electrical.some((item) => item.id === 'sock_booster_pump_reserve')) {
     report('error', '[pump_reserve] electrical: sock_booster_pump_reserve 已删除，不得恢复实体插座点位');
