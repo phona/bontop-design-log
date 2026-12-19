@@ -103,7 +103,7 @@ elements:
     // 2026-11-30：删真实 ceilingCny=210099 快照，保留 API 形状/有限金额规则；金额由 control.yaml + verify:schedule 放哨。
     assert.ok(Number.isFinite(res.body.phaseMeta.budget.ceilingCny), 'phase budget ceiling must be a finite number');
     assert.equal(res.body.phaseMeta.budget.authority, 'schedule/phase-1/control.yaml');
-    assert.ok(res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'bed_200' /* 2026-12-18 PR#355 主卧改2m床 */));
+    assert.ok(res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'bed_180' /* 2026-12-19 主卧床改回1.8m定版 */));
     assert.ok(!res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'master_north_wall_wardrobe_950'));
     assert.ok(!res.body.house.furnishings.living_dining.some((i: { type: string }) => i.type === 'tv_65'));
     const phaseRobot = res.body.house.furnishings.kitchen.find((i: { type: string }) => i.type === 'robot_dock_gbath');

@@ -2723,7 +2723,7 @@ export const CONDENSATE_CHAIN_FURNITURE_TYPES = [
 export type CondensateChainFurnitureType = (typeof CONDENSATE_CHAIN_FURNITURE_TYPES)[number];
 
 export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = {
-  bed_200: { width: 2.0, depth: 2.0 }, // 2026-12-18 业主裁定主卧床改2m宽：北扩、南缘不动；外径含边梁2.06、采购上限2.06
+  bed_200: { width: 2.0, depth: 2.0 }, // 历史类型：2026-12-18主卧2m宽方案已于2026-12-19业主裁定作废改回bed_180；保留尺寸供历史数据解析，不再placed
   bed_180: { width: 1.8, depth: 2.0 },
   bed_150: { width: 1.5, depth: 2.0 },
   wardrobe_240: { width: 2.4, depth: 0.6 },
@@ -2769,7 +2769,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_wardrobe_top_pelmet: { width: 0.95, depth: 0.58 }, // 通顶950衣柜顶部的独立薄收口/东侧竖向填板；主体固定门头由衣柜对象表达，不承担 HVAC 责任
   master_freestanding_wardrobe_062: { width: 0.62, depth: 0.60 }, // 历史 R3 类型：保留尺寸供旧数据解析，不再作为主卧 placed 对象
   master_partition_wardrobe_1600: { width: 1.60, depth: 0.60 }, // R5 横向隔断柜：四扇窄门，rotation=0 时逻辑 AABB x[1.40,3.00]、z[4.95,5.55]
-  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.32 }, // 2026-12-18 随2m床北扩收浅380W×320D×500H（原350深）：避d_mb门扫z≤5.55、离床边梁≥0.035；中心z=5.72
+  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.35 }, // 380W×350D×500H，runtime高495–505mm；2026-12-19床改回1.8m复原350深（2026-12-18随2m床收浅320已作废）；北侧中心z=5.895
   // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
   // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
   master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
