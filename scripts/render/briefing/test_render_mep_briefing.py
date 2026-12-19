@@ -96,6 +96,29 @@ class TestChineseNames(unittest.TestCase):
         name, _ = extract_point_name(points["light_mbath_mirror"], "主卫")
         self.assertEqual(name, "主卫镜柜面光电源")
 
+    def test_region56_and_switch_labels_no_process_names(self):
+        # 2026-12-19：过程名/英文代号/重名不得上图（业主追加、NP-1、
+        # 台盆移、双控同名多行、bed_200 英文家具名）。
+        _geo, point_lists, _coord, _topo = read_configs(ROOT)
+        points = {p["id"]: p for lst in point_lists for p in lst}
+        expect = {
+            "net_parent": "书房书桌网口",
+            "sock_child_desk": "儿童房西北角通用插座",
+            "sock_gbath_vanity": "客卫台盆插座（西位）",
+            "sock_gbath_vanity_2": "客卫台盆插座（东位）",
+            "night_guest_bed_side": "客房床沿起夜灯",
+            "night_guest_head": "客房床头起夜灯",
+            "switch_guest_bed": "客房床头南侧双控开关",
+            "switch_guest_bed_n": "客房床头北侧双控开关",
+            "switch_living_entrance": "玄关三键开关（1玄关走廊/2餐灯/3客厅）",
+            "switch_living_corridor": "走廊三键开关（1走廊玄关/2餐灯/3客厅）",
+            "sock_kitchen_disposer": "垃圾处理器预留插座",
+        }
+        for pid, want in expect.items():
+            name, _ = extract_point_name(points[pid], "")
+            self.assertEqual(name, want, pid)
+        self.assertEqual(furniture_zh_name("bed_200"), "床")
+
     def test_no_redundant_type_tokens_in_real_config(self):
         # 同组标签去冗余：线控器线控面板 / 双控双控 / 开关双控开关
         _geo, point_lists, _coord, _topo = read_configs(ROOT)

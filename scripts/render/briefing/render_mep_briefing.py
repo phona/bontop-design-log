@@ -246,6 +246,32 @@ POINT_NAME_OVERRIDES = {
     "switch_gbath_light": "客卫镜柜面光开关",
     "light_gbath_mirror": "客卫镜柜面光电源",
     "light_mbath_mirror": "主卫镜柜面光电源",
+    # 2026-12-19 标签命名修正（区域5-6/开关表）：note 首句提炼产出
+    # 过程名（业主追加/台盆移）、英文代号（NP-1/2）与重名（双控/双开
+    # 同名多行），电工按图找点分不清，一律直白名+方位。
+    "net_parent": "书房书桌网口",
+    "sock_parent_desk_south": "书房书桌插座",
+    "sock_parent_spare_north": "书房偏北备用插座",
+    "sock_child_desk": "儿童房西北角通用插座",
+    "sock_child_bed": "儿童房床头南侧插座",
+    "switch_child_bed": "儿童房床头南侧双控开关",
+    "light_child_dome": "儿童房吸顶灯",
+    "sock_gbath_vanity": "客卫台盆插座（西位）",
+    "sock_gbath_vanity_2": "客卫台盆插座（东位）",
+    "sock_guest_bed_l": "客房床头北侧插座",
+    "sock_guest_bed_r": "客房床头南侧插座",
+    "switch_guest_bed": "客房床头南侧双控开关",
+    "switch_guest_bed_n": "客房床头北侧双控开关",
+    "night_guest_bed_side": "客房床沿起夜灯",
+    "night_guest_head": "客房床头起夜灯",
+    "switch_living_entrance": "玄关三键开关（1玄关走廊/2餐灯/3客厅）",
+    "switch_living_corridor": "走廊三键开关（1走廊玄关/2餐灯/3客厅）",
+    "switch_kitchen": "厨房双开开关（任务射灯/扣板灯）",
+    "night_living_north": "客厅北段起夜灯",
+    "light_balcony_dome": "生活阳台感应吸顶灯",
+    # 2026-12-19 业主裁定：垃圾处理器预留保留；原名「水槽柜内固定
+    # 插座」读不出用途、易误解为水槽内装插座，改直白用途名。
+    "sock_kitchen_disposer": "垃圾处理器预留插座",
 }
 
 
@@ -484,7 +510,7 @@ def group_point_entities(ents, layers) -> list[dict]:
 # 家具 type → 中文名（DXF A-FURN 文字只有 type；已带中文的如烟道井
 # 原样用）。只收大件/固定件，软装小件不在交底图上标尺寸。
 FURNITURE_ZH = {
-    "bed_180": "床", "bed_150": "床",
+    "bed_200": "床", "bed_180": "床", "bed_150": "床",
     "master_north_wall_wardrobe_950": "衣柜",
     "master_bedside_cabinet_350_north": "床头柜",
     "master_dressing_cabinet_600": "梳妆柜",
@@ -2017,8 +2043,17 @@ def control_rows(topology: dict, points: dict) -> list[list[str]]:
         if point.get("type") in ("dome", "downlight", "ceiling_light",
                                  "night_light") \
                 and point["id"] not in bound_targets:
-            rows.append(["待定（无开关绑定）", point["_zh_name"],
-                         "待定", "待定"])
+            # 感应/触摸自控灯本就无墙开关、常带电，写「待定」会误导
+            # 电工以为没定（2026-12-19 M4 后半盲审误判为未落实）。
+            self_controlled = any(
+                w in f"{point['_zh_name']}{point.get('note') or ''}"
+                for w in ("感应", "触摸", "常带电自控", "自带光控"))
+            if self_controlled:
+                rows.append(["感应自控（常带电，无墙开关）",
+                             point["_zh_name"], "感应", "已定"])
+            else:
+                rows.append(["待定（无开关绑定）", point["_zh_name"],
+                             "待定", "待定"])
     return rows
 
 
