@@ -532,15 +532,18 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       // 2026-12-20 实测A=1.40修正：柜长1.50→1.40（北段1.00→0.90、南段保0.50），
       // 深胡桃悬空柜底离地0.30、柜体y[0.30,0.85]，北段双抽+南段深柜；
-      // 台面y[0.85,0.87]暖白，单盆偏北局部x=-0.25（北段中心，世界盆心z=1.60、
-      // 距包管全高段南侧面z1.15为0.45），一体盆内凹示意；哑黑台面龙头在盆后。
+      // 台面y[0.85,0.87]暖白、长1.39（2026-12-20业主批准北端留10mm影缝：
+      // 局部x[-0.69,0.70]、世界z[1.16,2.55]，南端顶南墙、北端距包管全高段
+      // 南侧面z1.15留0.01，交界可读+安装收口；柜体1.40不变），单盆偏北
+      // 局部x=-0.25（北段中心，世界盆心z=1.60、距包管南侧面0.45），
+      // 一体盆内凹示意；哑黑台面龙头在盆后。
       // 局部-z靠墙、+z朝西入房，rotation270后局部-x=世界北。包络x[-0.70,0.70]。
       { shape: 'box', size: [0.90, 0.55, 0.50], position: [-0.25, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'north-carcass', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.86, 0.24, 0.02], position: [-0.25, 0.71, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-upper', materialRole: 'drawer_front' },
       { shape: 'box', size: [0.86, 0.26, 0.02], position: [-0.25, 0.45, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-lower', materialRole: 'drawer_front' },
       { shape: 'box', size: [0.50, 0.55, 0.50], position: [0.45, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'south-carcass', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.46, 0.51, 0.02], position: [0.45, 0.575, 0.24], color: '#6b4a32', roughness: 0.45, part: 'south-door', materialRole: 'door_front' },
-      { shape: 'box', size: [1.40, 0.02, 0.56], position: [0, 0.86, 0], color: '#f2ede2', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
+      { shape: 'box', size: [1.39, 0.02, 0.56], position: [0.005, 0.86, 0], color: '#f2ede2', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
       { shape: 'box', size: [0.60, 0.015, 0.40], position: [-0.25, 0.872, 0.03], color: '#d9d4c8', roughness: 0.35, part: 'basin-recess', materialRole: 'ceramic' },
       { shape: 'box', size: [0.50, 0.02, 0.30], position: [-0.25, 0.862, 0.03], color: '#ffffff', roughness: 0.3, part: 'basin', materialRole: 'ceramic' },
       { shape: 'cylinder', size: [0.022, 0.24, 0.022], position: [-0.25, 0.99, -0.20], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet', materialRole: 'hardware' },
