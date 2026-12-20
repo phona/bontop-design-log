@@ -499,7 +499,7 @@ furnishings:
   # （mb.bed_180、bese.bed_180、ld.tv_65 锚链根；mbath.toilet、gbath.toilet 卫浴器具；
   # mbath.exhaust_fan、gbath.exhaust_fan 顶面器具；garden.entry_station 可移动鞋柜）。
   # balcony.water_heater 自 2026-12-02 起为墙锚实例，不再占绝对坐标；2026-12-15 业主裁定自 kitchen 段迁入 balcony 段。
-  # 可搬动成品（ld.island、ld.island_stool_w/e、ld.dining_table、ld.dining_chair_n/e/s/w、
+  # 可搬动成品（ld.island、ld.island_stool_w/e、ld.dining_table、ld.dining_chair_n1/n2/s1/s2、
   # mb.low_dresser、bnw.bed_150）房间相对摆位（room + room_dx/room_dz，自房间包络西北角计量），
   # 仍为 Tier 3 默认口径、待业主否决。2026-12-02 岛台/圆桌/餐椅按抖家图改位（圆桌南移 1.15m、
   # 岛台新增），其余位置零漂移（解算值与原绝对坐标一致）。
@@ -711,13 +711,11 @@ furnishings:
     - { type: kitchen_countertop_bridge, id: ld.island, support: { kind: furniture, host: [ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_cabinet_e], surface: 0.86 }, x: 10.043, z: 1.925, rotation: 0, length: 1.64, depth: 0.665, countertopThickness: 0.05, note: "2026-12-04 早餐吧台台面：1.64×0.665×0.05m，顶面 0.91m；由三段 0.465m 深柜体承托，南侧形成 0.200m 坐人外伸。北缘 z=1.5925，距闭态口袋门最南门框面 1.5675 为 25mm；南缘 z=2.2575，凳北缘 2.29，外露 32mm。", blocker: { kind: pending_vendor_drawing, owner: ["柜商", "业主"], trigger: "台面厚度与柜体深化冻结", reverses_if: "若 50mm 台面厚度、200mm 外伸或承托跨距不满足厂家/柜商要求，重定厚度与分段", rationale: "台面厚度与外伸为设计预演，需确认板材承载、边型和安装工艺" } }
     - { type: stool_round, id: ld.island_stool_w, support: { kind: floor }, anchor: { source: furniture, id: ld.island, offset: { x: -0.423, z: 0.535 } }, width: 0.34, depth: 0.34, note: "无背高吧凳，座面 0.66m、带方形脚踏；中心 (9.62,2.46)，位于西侧固定门板前，不挡东端三抽。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "吧凳 SKU 冻结与全尺寸试坐", reverses_if: "若座高、脚踏或座面尺寸与 0.91m 台面/200mm 外伸不匹配，重定凳高和凳位", rationale: "凳为设计预演，需确认坐高、脚踏承载和膝部净空" } }
     - { type: stool_round, id: ld.island_stool_e, support: { kind: floor }, anchor: { source: furniture, id: ld.island, offset: { x: -0.003, z: 0.535 } }, width: 0.34, depth: 0.34, note: "无背高吧凳，座面 0.66m、带方形脚踏；中心 (10.04,2.46)，位于西侧固定门板前，不挡东端三抽。", blocker: { kind: pending_selection, owner: ["业主", "商家"], trigger: "吧凳 SKU 冻结与全尺寸试坐", reverses_if: "若座高、脚踏或座面尺寸与 0.91m 台面/200mm 外伸不匹配，重定凳高和凳位", rationale: "凳为设计预演，需确认坐高、脚踏承载和膝部净空" } }
-    - { type: yuanshi_dining_round_135, id: ld.dining_table, support: { kind: floor }, room: living_dining, room_dx: 2.60, room_dz: 2.42, note: "【分期：一期】2026-12-19 源氏黑胡桃圆餐桌D1350试摆，桌高0.77估算" } # 2026-12-02 圆桌改 Ø1.35m 配 6 椅（抖家图桌约 1.21m 配 6 椅太挤，每人 0.63m；1.35m 每人 0.71m 宽松；日常最多 4 人，聚会坐满 6 人时桌子可往客厅过道挪），中心 (9.86,3.84)，较 1.20m 桌南移 0.08m；岛台南缘 2.26→桌北缘 3.165，留 0.905m 走道（≥0.90m）。6 椅摆位注：60° 等分（对角椅距桌心 0.925m）通不过仓内 AABB 重叠门禁——圆桌按方形包络算，对角椅包络与桌包络重叠（verify-furniture + verify-penetration 各 4 error），实测真几何并不相碰（对角椅最近边离桌缘 0.023m）；改用轴向 2+2+1+1 摆位（南北各两把、东西各一把，椅边离桌缘 0.02–0.13m），门禁全过
-    - { type: yuanshi_chair, id: ld.dining_chair_n1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 1.47, rotation: 0 , note: "【分期：一期】源氏试摆分期标签" } # 2026-12-02 圆桌北排西椅，面朝南；距桌心 1.00m（椅边离桌缘 0.13m），距岛台南圆凳约 0.07m
-    - { type: yuanshi_chair, id: ld.dining_chair_n2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 1.47, rotation: 0 , note: "【分期：一期】源氏试摆分期标签" } # 2026-12-02 圆桌北排东椅，面朝南；距桌心 1.00m
-    - { type: yuanshi_chair, id: ld.dining_chair_e, support: { kind: floor }, room: living_dining, room_dx: 3.55, room_dz: 2.42, rotation: 270 , note: "【分期：三期】源氏试摆分期标签" } # 2026-12-02 圆桌东椅，面朝西；距桌心 0.92m，距玄关半高柜西缘约 0.13m
-    - { type: yuanshi_chair, id: ld.dining_chair_s1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 3.38, rotation: 180 , note: "【分期：一期】源氏试摆分期标签" } # 2026-12-02 圆桌南排西椅，面朝北；距桌心 1.00m
-    - { type: yuanshi_chair, id: ld.dining_chair_s2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 3.38, rotation: 180 , note: "【分期：一期】源氏试摆分期标签" } # 2026-12-02 圆桌南排东椅，面朝北；距桌心 1.00m
-    - { type: yuanshi_chair, id: ld.dining_chair_w, support: { kind: floor }, room: living_dining, room_dx: 1.65, room_dz: 2.42, rotation: 90 , note: "【分期：三期】源氏试摆分期标签" } # 2026-12-02 圆桌西椅，面朝东；距桌心 0.92m
+    - { type: yuanshi_dining_round_110, id: ld.dining_table, support: { kind: floor }, room: living_dining, room_dx: 2.60, room_dz: 2.42, note: "【分期：一期】2026-12-20 业主选定源氏木语【团聚】柏林系列 H0750 胡桃色橡木圆桌 Ø1100×750mm（天猫564807334499，四腿八字外撇、无中柱；胡桃色为橡木饰面非黑胡桃木），取代Ø1350试摆（业主：1.4m太大）；一桌四椅套装页面价¥2670（平台加补后，优惠前¥2730，仅登记参考未下单）" } # 桌心不变(9.86,3.84)；Ø1.10桌北缘z3.29，距岛台南缘z2.2575留1.03m（旧Ø1.35为0.905m）；东西缘x9.31/10.41，距水吧柜东脸x7.60留1.71m、东侧入户通道全开。配4椅（套装一桌四椅；6椅在Ø1.10上人均弧长约57cm太挤，东/西三期椅退场删除）；南北各2摆位、东西两侧不摆椅保通道，椅心距桌心0.72m、椅前缘距桌缘曲线约0.10m（与旧Ø1.35摆位同口径；圆桌方形AABB与椅包络z向重叠0.07m属角部空缺假阳，座面高0.46在桌沿下，waivers登记）
+    - { type: yuanshi_arc_chair_h00s12, id: ld.dining_chair_n1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 1.70, rotation: 0, note: "【分期：一期】源氏H00S12胡桃色圆弧餐椅（无扶手/实木座面）；页面未公布宽深高/座高，按460×540×800mm、座高450估算包络建模，待客服确认" } # 北排西椅面朝南；椅背z2.82，距岛台圆凳南缘z2.63留0.19m（收椅态），拉出0.45m时与凳位重叠属使用态、需挪凳
+    - { type: yuanshi_arc_chair_h00s12, id: ld.dining_chair_n2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 1.70, rotation: 0, note: "【分期：一期】源氏H00S12胡桃色圆弧餐椅，尺寸估算待客服确认（同n1）" } # 北排东椅面朝南
+    - { type: yuanshi_arc_chair_h00s12, id: ld.dining_chair_s1, support: { kind: floor }, room: living_dining, room_dx: 2.20, room_dz: 3.14, rotation: 180, note: "【分期：一期】源氏H00S12胡桃色圆弧餐椅，尺寸估算待客服确认（同n1）" } # 南排西椅面朝北；椅背z4.86，南侧至客厅通道全开
+    - { type: yuanshi_arc_chair_h00s12, id: ld.dining_chair_s2, support: { kind: floor }, room: living_dining, room_dx: 3.00, room_dz: 3.14, rotation: 180, note: "【分期：一期】源氏H00S12胡桃色圆弧餐椅，尺寸估算待客服确认（同n1）" } # 南排东椅面朝北
     - { type: curtain_set, count: 2 }
     - { type: ceiling_light, count: 2 }
     # 2026-12-09 业主裁定：删除客厅隐藏式电动晾衣架（吊顶体 + sock_living_drying）与阳台电动晾衣架（sock_balcony_drying），
@@ -731,7 +729,7 @@ furnishings:
     # 2026-10-16 水吧V2候选柜：独立低柜800W×420D×850H，中心(7.43,3.87)，rotation=90、正面朝东；AABB x[7.22,7.64]/z[3.47,4.27]。
     # 餐边柜（水吧柜）1.5635m：沿客卫东墙 w_gbath_east 东脸，南缘贴冰箱北缘 z=2.534、
     # 北缘贴墙端 z=4.0975，中间无缝；咖啡机与饮水机原位不动（仍在插座 sock_waterbar 旁）。
-    - { type: yuanshi_sideboard_tall_150, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1275, z: 1.1983 } }, rotation: 90, note: "【分期：二期】2026-12-19晚业主裁定上高柜：K99Q03移门下柜+上架洞洞板1500×450×2000mm ¥9,185（矮柜版¥4,775，二期+¥4,458），成品实核外径不放大；占地不变x[7.15,7.60] z[3.435,4.935]，北距冰箱南缘z3.406留29mm、东脸距西餐椅西缘约1045mm、距圆桌西缘1585mm；公牛电力轨道只需墙上1插座供电（另3插座废在柜后），台面900、开放层底1.42为示意净高（页面未标，咖啡机顶1.205/饮水机顶1.18余215/240mm，下单前客服确认净高/适配器数/岩板色）；上架防倾倒锚固待确认" }
+    - { type: yuanshi_sideboard_tall_150, id: ld.waterbar_cabinet, support: { kind: floor }, anchor: { source: furniture, id: ld.fridge, offset: { x: -0.1275, z: 1.1983 } }, rotation: 90, note: "【分期：二期】2026-12-19晚业主裁定上高柜：K99Q03移门下柜+上架洞洞板1500×450×2000mm ¥9,185（矮柜版¥4,775，二期+¥4,458），成品实核外径不放大；占地不变x[7.15,7.60] z[3.435,4.935]，北距冰箱南缘z3.406留29mm、东脸距圆桌西缘约1710mm（2026-12-20 Ø1.10桌、西侧不摆椅；旧距西餐椅1045/Ø1350桌西缘1585作废）；公牛电力轨道只需墙上1插座供电（另3插座废在柜后），台面900、开放层底1.42为示意净高（页面未标，咖啡机顶1.205/饮水机顶1.18余215/240mm，下单前客服确认净高/适配器数/岩板色）；上架防倾倒锚固待确认" }
     # 米家即热饮水机S1按业主尺寸312×106×280mm落台，面朝东；顶部y=1.13m。设备脚下台面y=0.85m。2026-12-17 业主裁定：不装管线机/茶吧机、不预埋厨房 RO→水吧 PE 管，饮水走直饮机（S1 水箱人工加水）或桶装水。
     # 2026-10-17 V6（官方三视图修正，DEC-2026-10-17-R11）：出水腔在106mm窄面，312长轴转为东西向
     # （local +z=东=出水腔，local -z=西=水箱端）；中心西移 x7.50→7.47 使机身x[7.314,7.626]整体落在
@@ -740,7 +738,7 @@ furnishings:
     # 同一台EM450从厨房移至餐厅候选位，按220×285×305mm，面朝东；底面y=0.85m、顶面y=1.155m。未新增第二台。；#98 Tier 2 anchor 相对水吧柜，同上
     - { type: coffee_machine_em450, id: ld.coffee_machine, support: { kind: furniture, host: ld.waterbar_cabinet, surface: 0.90 }, anchor: { source: furniture, id: ld.waterbar_cabinet, offset: { x: -0.06, z: -0.1848 } }, rotation: 90 , note: "【分期：二期】源氏试摆分期标签" }
     # 2026-12-12 餐厅软装补齐（用户点头，色块程序化）：餐边柜三筒灯三组陈列左画中咖啡右台灯绿植、桌面转盘花瓶、墙面画错落；餐垫/转盘为桌面小件不单独建模，走向记此。吸顶灯上下发光选型 wow 808起，灯型走向见 electrical light_dining_pendant note。
-    - { type: vase_dining_table, id: ld.vase_dining_table, support: { kind: furniture, host: ld.dining_table, surface: 0.77 }, anchor: { source: furniture, id: ld.dining_table, offset: { x: 0, z: 0 } }, rotation: 0 , note: "【分期：一期】源氏试摆分期标签" } # 桌面中心胡桃转盘小花瓶枝条，六张圆形编织餐垫席位感
+    - { type: vase_dining_table, id: ld.vase_dining_table, support: { kind: furniture, host: ld.dining_table, surface: 0.75 }, anchor: { source: furniture, id: ld.dining_table, offset: { x: 0, z: 0 } }, rotation: 0 , note: "【分期：一期】源氏试摆分期标签" } # 桌面中心小花瓶枝条，四张圆形编织餐垫席位感（Ø1.10四席）
   kitchen:
     # 3D 用显式柜体段：北墙承载水槽/机器人/洗碗机/烤箱段地柜+台面；东墙实体墙承载灶台与烟机（原东墙烤箱柜 2026-12-16 改普通柜）；冰箱已移至客餐厅候选位。
     # 北墙 run 拆两段留洗碗机桥位（2026-12-03 冻结：水槽在西北柜，洗碗机保持桥位、位于水槽以东；

@@ -2841,7 +2841,8 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_dressing_1236: { width: 1.236, depth: 0.40 }, // 2026-12-20黑胡桃伸缩梳妆台包络 总长1236×深400（桌面1000×760高+北端斗柜360×340×605）镜56×36+架36×40，价待定
   yuanshi_sofa_280: { width: 2.80, depth: 0.94 }, // 胡桃色橡木框雪尼尔小麦色沙发 2800×940×930mm
   yuanshi_footstool_500: { width: 0.50, depth: 0.50 }, // 脚凳 500×500×300mm
-  yuanshi_dining_round_135: { width: 1.35, depth: 1.35 }, // 黑胡桃圆餐桌 Ø1350mm，桌高按0.77建模（与转盘花瓶承托面一致，高度为估算）
+  yuanshi_dining_round_110: { width: 1.10, depth: 1.10 }, // 源氏木语【团聚】柏林系列 H0750 胡桃色橡木圆桌 Ø1100×750mm（天猫564807334499，2026-12-20业主选定，取代Ø1350试摆）
+  yuanshi_arc_chair_h00s12: { width: 0.46, depth: 0.54 }, // 源氏木语 H00S12 胡桃色圆弧餐椅：页面未公布宽深高/座高，460×540×800mm、座高450为常规餐椅包络估算，待客服确认
   yuanshi_bed_150_low: { width: 1.519, depth: 2.08 },
   yuanshi_sideboard_tall_150: { width: 1.50, depth: 0.45 }, // K99Q03移门+上架洞洞板高柜 1500×450×2000mm（成品实核外径）
   yuanshi_grid_070: { width: 0.70, depth: 0.23 }, // H05YY2002格子柜 700×230×1770mm开放格
