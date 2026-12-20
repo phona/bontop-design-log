@@ -246,7 +246,7 @@ test('真实仓：预算口径与层高禁用契约已登记', () => {
   }
 });
 
-test('真实仓：墙砖面积三处一致（49.07738㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-07 补充防溅带 +0.0363㎡
+test('真实仓：墙砖面积三处一致（45.72834㎡，2026-12-20 矮墙已拆 -3.349㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-07 补充防溅带 +0.0363㎡
   // 直接跑入口脚本：契约 + 机器源 + 登记侧三方一起验，任何一侧坏都红。
   const run = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/verify/facts/verify-facts.ts'], { encoding: 'utf8' });
   if ((run.error as NodeJS.ErrnoException | undefined)?.code === 'EPERM') {
