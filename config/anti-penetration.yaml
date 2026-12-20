@@ -117,6 +117,34 @@ mep_parts:
 # expires 与「量房/厂家确认后回写」节奏对齐。SKU 冻结或量房回来后必须逐条回写真实
 # 责任人与复核日；在那之前，这些豁免的时效性未经业主签字确认。
 waivers:
+  - id: dining_round110_chair_n1
+    rule: pen.furniture.furniture
+    pair: [ld.dining_table, ld.dining_chair_n1]
+    kind: attached
+    reason: "Ø1.10圆桌按方形AABB算与围桌椅包络z向重叠0.07m，属圆桌角部空缺假阳：椅前缘距桌缘曲线约0.10m、座面高0.46m在桌沿(0.715m)下，真几何不相碰；南北各2摆位保东西通道"
+    owner: 业主
+    expires: 2027-06-30
+  - id: dining_round110_chair_n2
+    rule: pen.furniture.furniture
+    pair: [ld.dining_table, ld.dining_chair_n2]
+    kind: attached
+    reason: "同 dining_round110_chair_n1（圆桌AABB角部空缺假阳，真几何不相碰）"
+    owner: 业主
+    expires: 2027-06-30
+  - id: dining_round110_chair_s1
+    rule: pen.furniture.furniture
+    pair: [ld.dining_table, ld.dining_chair_s1]
+    kind: attached
+    reason: "同 dining_round110_chair_n1（圆桌AABB角部空缺假阳，真几何不相碰）"
+    owner: 业主
+    expires: 2027-06-30
+  - id: dining_round110_chair_s2
+    rule: pen.furniture.furniture
+    pair: [ld.dining_table, ld.dining_chair_s2]
+    kind: attached
+    reason: "同 dining_round110_chair_n1（圆桌AABB角部空缺假阳，真几何不相碰）"
+    owner: 业主
+    expires: 2027-06-30
 
   - id: sideboard_tall_countertop_coffee
     rule: pen.furniture.furniture
@@ -376,6 +404,12 @@ envelopes:
       pullout_m: 0.45
       declared_basis: "成品餐椅围桌、使用时拉出；FixtureFactory dining_chair 靠背在 local -z，拉出向=该向按 placed rotation 旋转（不猜固定世界向）；0.45m 为任务给定拉出距"
     # 2026-12-19 书房/学习椅换源氏藤编椅 yuanshi_chair，拉出包络并入 env.dining_chair.pullout（同型一条），env.chair.pullout 删除。
+    - id: env.dining_arc_chair.pullout
+      type: yuanshi_arc_chair_h00s12
+      kind: chair_pullout
+      pullout_axis: backrest
+      pullout_m: 0.45
+      declared_basis: "2026-12-20 源氏H00S12圆弧餐椅围H0750圆桌、使用时拉出；靠背在 local -z，拉出向按 placed rotation 推导；0.45m 与既有餐椅拉出包络同口径。椅宽深高为估算包络（页面未公布），客服确认后复核"
     - id: env.dressing_stool.pullout
       type: dressing_stool
       kind: chair_pullout

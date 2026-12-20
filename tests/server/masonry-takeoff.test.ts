@@ -195,26 +195,26 @@ test('overlay 的 42 段贴砖声明全部通过 L2 几何交叉层', () => {
 
 // ── ② 数量独立复算 ───────────────────────────────────────────────────────────
 
-test('wall_region 18 段实算 22.62425㎡（柱到门线），逐房拆分', () => { // 2026-12-14 客卫砌体柱：砖带北端 0.5375→0.9925，墙砖 −1.1375㎡
+test('wall_region 18 段实算 22.70675㎡（柱到门线），逐房拆分', () => { // 2026-12-20 主卫实测A=1.40防溅带along[1.42,2.82]，墙砖+0.0825㎡；此前2026-12-14客卫砌体柱−1.1375㎡
   const result = computeMasonryTakeoff(buildInput());
-  close(result.wallTileSqm, 22.62425);
+  close(result.wallTileSqm, 22.70675);
   close(result.byRoom.kitchen.wallTileSqm, 12.9125);
   close(result.byRoom.balcony.wallTileSqm, 0.84);
-  close(result.byRoom.master_bath.wallTileSqm, 3.88475);
-  close(result.byRoom.guest_bath.wallTileSqm, 4.987); // 22.62425 中的客卫段（柱南端到门线）
+  close(result.byRoom.master_bath.wallTileSqm, 3.96725); // 含防溅带1.40×0.33
+  close(result.byRoom.guest_bath.wallTileSqm, 4.987); // 22.70675 中的客卫段（柱南端到门线）
   close(result.byRoom.living_dining.wallTileSqm, 0, '客厅只有 sill_region（防水台），没有 wall_region');
 });
 
-test('sill_region 24 段实算 21.9306㎡（含卧室/书房/厨房矮墙 front+top）', () => {
+test('sill_region 24 段实算 18.5816㎡（卧室/书房矮墙已拆改 150×150 挡水台，厨房/主卫矮墙 front+top 不变）', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.sillTileSqm, 21.930628931155432, undefined, 1e-4); // 2026-12-16 厨房上飘窗通长到东墙 +0.89m×(1.1 底面+0.7 立面)=+1.602
+  close(result.sillTileSqm, 18.58158837179292, undefined, 1e-4); // 2026-12-20 卧室/书房 7 处矮墙现场已拆，370×100→150×150，sill 区 -3.349㎡
   close(result.byRoom.kitchen.sillTileSqm, 7.92195, 'kitchen_north_bay front 3.465×0.70 + underside 3.465×1.10（2026-12-16 通长到东墙）+ 厨房低矮墙 front 3.585×0.37 + top 3.585×0.10');
   close(result.byRoom.master_bath.sillTileSqm, 2.981096796447299, undefined, 1e-4);
   close(result.byRoom.living_dining.sillTileSqm, 1.76847, '客厅防水台 front 5.8949×0.15 + top 5.8949×0.15');
-  close(result.byRoom.master_bedroom.sillTileSqm, 5.080718134708136, '主卧 west_upper + west_mid + west_lower + south 四段，front 0.37m + top 0.10m');
-  close(result.byRoom.study.sillTileSqm, 1.3559970000000001, '书房 south 2.8851m，front 0.37m + top 0.10m');
-  close(result.byRoom.bedroom_nw.sillTileSqm, 1.42175, '西北次卧 north 3.025m，front 0.37m + top 0.10m');
-  close(result.byRoom.bedroom_se.sillTileSqm, 1.400647000000001, '东南客房 south 2.9801m，front 0.37m + top 0.10m；窗洞 LD115 不变');
+  close(result.byRoom.master_bedroom.sillTileSqm, 3.243011575345619, '主卧 west_upper + west_mid + west_lower + south 四段，矮墙已拆，front 0.15m + top 0.15m');
+  close(result.byRoom.study.sillTileSqm, 0.86553, '书房 south 2.8851m，矮墙已拆，front 0.15m + top 0.15m');
+  close(result.byRoom.bedroom_nw.sillTileSqm, 0.9075, '西北次卧 north 3.025m，矮墙已拆，front 0.15m + top 0.15m');
+  close(result.byRoom.bedroom_se.sillTileSqm, 0.89403, '东南客房 south 2.9801m，矮墙已拆，front 0.15m + top 0.15m；窗洞 LD115 不变');
   // 单条最大的一块：厨房上飘窗底面（DEC-2026-10-09-P09 业主裁定「底面肯定要的」）
   const underside = result.regions.find((region) => region.id === 'silltile_kitchen_north_bay_underside')!;
   close(underside.areaSqm, 3.8115); // 2026-12-16 厨房上飘窗通长到东墙：底面 +0.89×1.1
@@ -226,9 +226,9 @@ test('sill_region 24 段实算 21.9306㎡（含卧室/书房/厨房矮墙 front+
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 48.86138㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 45.59484㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 48.86137893115543, undefined, 1e-4);
+  close(result.totalTileSqm, 45.59483837179292, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡；同日主卫防溅带同步 +0.0825㎡
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
   close(result.pipeBoxTileSqm, 4.3065);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');

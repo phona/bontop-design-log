@@ -161,9 +161,9 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['yuanshi_sideboard_150', 'coffee_machine_em450'], // 同上，咖啡机
   ['yuanshi_sideboard_150', 'wall_art_leaning_dining'], // 同上，画
   ['yuanshi_sideboard_150', 'table_lamp_dining'], // 同上，台灯
-  ['yuanshi_dining_round_135', 'vase_dining_table'], // 2026-12-19 源氏圆餐桌转盘花瓶
+  ['yuanshi_dining_round_110', 'vase_dining_table'], // 源氏H0750圆餐桌转盘花瓶（桌面0.75）
   ['yuanshi_sofa_280', 'rug_living'], // 2026-12-19 源氏2.8m沙发压毯后缘（与原沙发同铺法）
-  ['yuanshi_dining_round_135', 'yuanshi_chair'], // 圆桌AABB与围桌椅平面相交属圆桌几何（椅在桌缘外，AABB角部空缺） // 2026-12-19 源氏2.8m沙发压毯后缘（与原沙发同铺法） // 2026-12-19 源氏0.58东墙模块（柜顶 y 0.50），画放柜顶属预期承托
+  ['yuanshi_dining_round_110', 'yuanshi_arc_chair_h00s12'], // 圆桌AABB与围桌椅平面相交属圆桌几何（椅在桌缘外，AABB角部空缺）
   // 2026-11-13 issue #116：950 衣柜 + 顶封已删，其层叠豁免同步删除。
   ['bed_180', 'master_bedside_tray_south'], // 床架集成托盘位于床投影内，独立校验收起/使用态
   ['vanity', 'mirror_cabinet_gbath'], // DEC-2026-09-09-R2 镜柜挂墙位于台盆正上方（y[1.10,2.00] vs 台盆 ≤0.79），高度不冲突，平面 footprint 投影重叠属预期

@@ -162,15 +162,14 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     // 的可疑漂移，待裁定；本测试只钉沿墙换算算术，不替注记背书。
     // 2026-11-30 阶段 2 几何重标：墙起点北移（w_mbath_east z1 −0.04→−0.27、w_mb_east z1 5.455→5.23），
     // 各件 along 已按新起点重算，世界锚点 z 随之改为下列值（与 config 实读解算一致）。
-    // 2026-12-04 迭代 mbath-vanity-extend-south：柜加长 1.50m 顶南墙、沿位 1.395→2.07（锚点 z=1.80）。
-    // 2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成 1.5m 整片、沿位 1.72→2.07（锚点 z=1.80），
-    // 与浴室柜同轴、南端同抵南墙；盆仍偏北 0.35m（盆心 z=1.45）但镜柜不再跟盆同轴。
+    // 2026-12-20 实测A=1.40：柜/镜柜长1.50→1.40、沿位2.07→2.12（锚点z=1.85），
+    // z[1.15,2.55]填满包管全高段南侧面至南墙，盆心z=1.60。
     // 2026-12-12 业主裁定梳妆台坐东朝西：清单由 6 件扩为 7 件；三斗柜随床北移 along 3.45→3.10（锚点 z 8.68→8.33）。
     // 2026-12-13 定稿梳妆台面改 750 长：桌墙锚 w_mb_east 西脸 along 3.40→3.625（锚点 z 8.63→8.855），
     // 柜锚点 8.33 不变；世界锚点按仓库解算（along + 墙起点 5.23）现算，类型清单仍是 7 件。
     const currentAnchorZ: Record<string, number> = {
-      'mbath.mirror_cabinet': 1.80,
-      'mb.washbasin_cabinet': 1.80,
+      'mbath.mirror_cabinet': 1.85,
+      'mb.washbasin_cabinet': 1.85,
       'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
       'study.seasonal_wardrobe_step_north': 6.249,
       'study.seasonal_wardrobe_step_south': 7.26, // 2026-12-19 DXF 复核补西墙柱：南腿收短 80mm 避柱，along 2.07→2.03、锚点 z 7.30→7.26
@@ -214,31 +213,30 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     }
   });
 
-  it('mbath.mirror_cabinet：along 2.07 → 中心 (2.5805, 1.80)，行内宽 1.5/深 0.14 整片包络 x[2.5105,2.6505] z[1.05,2.55]', () => {
-    // 手算：along 2.07 自起点顶点 v_bath_ne(2.7755,−0.27) 沿墙向南 → 锚点 (2.7755, 1.80)；
+  it('mbath.mirror_cabinet：along 2.12 → 中心 (2.5805, 1.85)，行内宽 1.4/深 0.14 整片包络 x[2.5105,2.6505] z[1.15,2.55]', () => {
+    // 手算：along 2.12 自起点顶点 v_bath_ne(2.7755,−0.27) 沿墙向南 → 锚点 (2.7755, 1.85)；
     // 中心 x = 2.7755 − 0.125(半墙厚) − 0(wall_clearance) − 0.14/2(行内深) = 2.5805；
-    // 目录尺寸仍 0.66/0.14（FURNITURE_DIMS 单源，客卫共享配方不变），但主卫件带行内覆盖
-    // width=1.5/depth=0.14（SceneBuilder 等比缩放本件，避开改共享配方连带客卫）；rotation 270
-    // 交换轴 → 世界宽 = 行内深 0.14、世界深 = 行内宽 1.5。
-    // 2026-12-04 迭代 mbath-mirror-full-width：镜柜整片覆盖浴室柜上方，沿位 1.72→2.07、宽 1.0→1.5m，
-    // 南端 z=2.55 抵南墙北完成面，与浴室柜同轴。
+    // 主卫件带行内覆盖 width=1.4/depth=0.14，与 FURNITURE_DIMS.mbath_mirror_wall 同值；
+    // rotation 270 交换轴 → 世界宽 = 行内深 0.14、世界深 = 行内宽 1.4。
+    // 2026-12-20 实测A=1.40：镜柜整片覆盖浴室柜上方，沿位2.07→2.12、宽1.5→1.4m，
+    // 北端z=1.15贴包管全高段南侧面、南端z=2.55抵南墙北完成面，与浴室柜同轴。
     const item = byId(masterBathItems(), 'mbath.mirror_cabinet');
     assert.equal(item.wall, 'w_mbath_east');
     assert.equal(item.wall_side, 'west');
     assert.equal(item.rotation, 270);
-    closeTo(item.along as number, 2.07);
+    closeTo(item.along as number, 2.12);
     assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.width, 0.66);  // 目录尺寸不变（客卫仍用 0.66/0.14）
     assert.equal(FURNITURE_DIMS.mirror_cabinet_gbath.depth, 0.14);
-    assert.equal(item.width, 1.5);   // 主卫行内覆盖（整片）
+    assert.equal(item.width, 1.4);   // 主卫行内覆盖（整片，2026-12-20 A=1.40）
     assert.equal(item.depth, 0.14);
     closeTo(item.wall_clearance as number, 0);
     const placement = resolveOk(item, segments('w_mbath_east'));
     closeTo(placement.x, 2.5805);
-    closeTo(placement.z, 1.80);
-    const box = worldEnvelope(item, placement.x, placement.z, 1.5, 0.14);
+    closeTo(placement.z, 1.85);
+    const box = worldEnvelope(item, placement.x, placement.z, 1.4, 0.14);
     closeTo(box.minX, 2.5105);
     closeTo(box.maxX, 2.6505);
-    closeTo(box.minZ, 1.05);
+    closeTo(box.minZ, 1.15);
     closeTo(box.maxZ, 2.55);
   });
 
@@ -371,9 +369,9 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
     assert.deepEqual(healthy.report.placementDiagnostics, []);
     const cabinet = healthy.index.furnitureMeshes.find((group) => group.userData.objectId === 'mbath.mirror_cabinet');
     assert.ok(cabinet, 'healthy config must place mbath.mirror_cabinet');
-    // 2026-12-04 迭代 mbath-mirror-full-width：镜柜行内深 0.14、沿位 2.07（中心 z=1.80）→ 中心 x=2.5805。
+    // 2026-12-20 实测A=1.40：镜柜行内宽1.4深0.14、沿位2.12（中心z=1.85）→中心x=2.5805。
     closeTo(cabinet!.position.x, 2.5805);
-    closeTo(cabinet!.position.z, 1.80);
+    closeTo(cabinet!.position.z, 1.85);
 
     const broken = JSON.parse(JSON.stringify(items)) as FurnishingItem[];
     byId(broken, 'mbath.mirror_cabinet').along = 4.61;
@@ -418,13 +416,13 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
   it('verify:furniture：越界 along 令校验退出非零并点名 wall span', () => {
     // 校验器读 cwd 下的 config/，故复制 config 到临时 workspace 再改 house.yaml，
     // 脚本本体（及其对 shared/ 的相对 import）仍用仓库内那一份。
-    // 2026-12-04 mbath-mirror-full-width：探针改镜柜行（along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.14）；
-    // 镜柜行内宽 1.5（沿墙方向半宽 0.75）→ 合法域 [0.750, 3.573]，along 4.61 越界。
+    // 2026-12-20 实测A=1.40：探针改镜柜行（along: 2.12, wall_clearance: 0.0, width: 1.4, depth: 0.14）；
+    // 镜柜行内宽1.4（沿墙方向半宽0.70）→合法域[0.700,3.623]，along 4.61越界。
     const workspace = mkdtempSync(join(tmpdir(), 'mb-along-verify-'));
     try {
       cpSync(`${ROOT}/config`, join(workspace, 'config'), { recursive: true });
       const mutated = readFileSync(`${ROOT}/config/house.yaml`, 'utf8')
-        .replace('along: 2.07, wall_clearance: 0.0, width: 1.5, depth: 0.14', 'along: 4.61, wall_clearance: 0.0, width: 1.5, depth: 0.14');
+        .replace('along: 2.12, wall_clearance: 0.0, width: 1.4, depth: 0.14', 'along: 4.61, wall_clearance: 0.0, width: 1.4, depth: 0.14');
       assert.match(mutated, /along: 4\.61, wall_clearance: 0\.0/);
       writeFileSync(join(workspace, 'config', 'house.yaml'), mutated, 'utf8');
 

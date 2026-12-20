@@ -171,7 +171,8 @@ furniture_profiles:
   yuanshi_dressing_1236: { profile: freestanding }
   yuanshi_sofa_280: { profile: freestanding }
   yuanshi_footstool_500: { profile: freestanding }
-  yuanshi_dining_round_135: { profile: freestanding }
+  yuanshi_dining_round_110: { profile: freestanding }
+  yuanshi_arc_chair_h00s12: { profile: freestanding }
   yuanshi_bed_150_low: { profile: freestanding }
   yuanshi_bed_200_wide: { profile: freestanding }
   yuanshi_rattan_tv_180: { profile: freestanding } # 2026-12-19 源氏H14NN0000藤编电视柜

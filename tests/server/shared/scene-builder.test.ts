@@ -165,8 +165,8 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   assert.ok(southFixture);
   southFixture.updateMatrixWorld(true);
   const southBox = new THREE.Box3().setFromObject(southFixture);
-  // 2026-12-13 定稿：柜顶 0.500 露出（旧 0.675、0.705 承托口径作废；台面改 750 北挑 + Ø70 圆柱承托）。
-  assert.ok(Math.abs(southBox.max.y - 1.37) < 1e-6, `dressing set maxY=${southBox.max.y}`);
+  // 2026-12-20 黑胡桃伸缩梳妆台定版（#369）：桌面1000×760高+北端斗柜360×605+镜56×36，最高点镜顶1.16（旧圆镜1.37作废）。
+  assert.ok(Math.abs(southBox.max.y - 1.16) < 1e-6, `dressing set maxY=${southBox.max.y}`);
   // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，
@@ -252,9 +252,9 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   assert.ok(Math.abs((stoolBox.max.x - stoolBox.min.x) - 0.42) < 1e-6);
   assert.ok(Math.abs((stoolBox.max.z - stoolBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(stoolBox.max.y - 0.45) < 1e-6);
-  // 2026-12-04 迭代 mbath-vanity-extend-south：浴室柜加长 1.05→1.50m（FURNITURE_DIMS + 配方实建，
-  // 盆/龙头装配点偏北 0.35m，不靠行内 scale 拉伸）；旧 1.05 冻结值作废。
-  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.50) < 1e-6);
+  // 2026-12-20 实测A=1.40：浴室柜长1.50→1.40m（FURNITURE_DIMS + 配方实建，
+  // 北段0.90+南段0.50、盆心局部x=-0.25，不靠行内 scale 拉伸）；旧1.50/1.05冻结值作废。
+  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.40) < 1e-6);
   // 2026-12-18 主卫台盆定版：柜深 0.52→0.56、wall_clearance 0.03→0 贴墙，mesh 深 = 台面 0.56 总投影；
   // 2026-12-16 离墙整改的台面 0.52 + 柜背影缝盖板 0.03 = 0.55 作废（FURNITURE_DIMS depth 同步 0.56）。
   assert.ok(Math.abs((washbasinBox.max.z - washbasinBox.min.z) - 0.56) < 1e-6, 'washbasin mesh depth 0.56（2026-12-18 定版，旧 0.55 作废）');
