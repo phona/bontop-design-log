@@ -739,7 +739,7 @@
   host_intent: "导台东端三抽柜内隐藏插座（历史 id 保留，非地插非墙插）"
   height: 0.5
   count: 2
-  note: "2026-12-20 业主指正藏进导柜：本点由 w_ent_west 西脸墙插（along=0.30、z=2.15、h=1.15，露在岛柜南侧通道墙面）改挂 ld.island_cabinet_e 东侧板内面南格（face=east、along=0.35 自柜体北缘、face_offset -0.02 面板内嵌20mm、h=0.50、count=2），解算约 (10.843, 1.9425)；与同柜 sock_gateway（along0.065）/net_gateway（along0.16）分格，距 net_gateway 中心0.19m，检修经柜商可拆检修口（北侧面板或顶部可拆板）可达，不露地面通道。归 ordinary_power_island 独立专线（4.0mm²+C20A漏保，2026-12-19业主定版单独一路进导台供电、走地贴墙不穿承重柱），走线 strong-power-kitchen-island 末段进柜。历史 id 保留以避免引用迁移。2026-12-14 业主裁定 PUB-02：餐桌不加点位，长线电器从岛台侧或餐边柜引线。本条未决口径已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-20 业主指正藏进导柜：本点由 w_ent_west 西脸墙插（along=0.30、z=2.15、h=1.15，露在岛柜南侧通道墙面）改挂 ld.island_cabinet_e 东侧板内面南格（face=east、along=0.35 自柜体北缘、face_offset -0.02 面板内嵌20mm、h=0.50、count=2），解算约 (10.843, 1.9425)；与同柜 sock_gateway（along0.065）/net_gateway（along0.16）分格，距 net_gateway 中心0.19m，检修经柜商可拆检修口（北侧面板或顶部可拆板）可达，不露地面通道。归 ordinary_power_island 独立专线（4.0mm²+C20A漏保，2026-12-19业主定版单独一路进导台供电、强电箱沿门垛南脸竖直引下进柜不穿承重柱，2026-12-20业主纠正非地面穿出），走线 strong-power-kitchen-island 强电箱引下进柜。历史 id 保留以避免引用迁移。2026-12-14 业主裁定 PUB-02：餐桌不加点位，长线电器从岛台侧或餐边柜引线。本条未决口径已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_vendor_drawing
