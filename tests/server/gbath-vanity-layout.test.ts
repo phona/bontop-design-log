@@ -267,8 +267,9 @@ describe('gbath vanity layout (issue #98 PR-3)', () => {
     closeTo(doorTipZ - towelBox.max.z, 0.1225, 1e-6); // 成品门扇全开尖端→架南缘
     healthyToilet!.updateMatrixWorld(true);
     const toiletBox = new THREE.Box3().setFromObject(healthyToilet!);
-    closeTo(toiletBox.min.x, 6.675, 1e-6);
-    closeTo(toiletBox.min.x - towelBox.max.x, 0.7596, 1e-6); // 真实马桶 mesh 西缘→毛巾架东缘
+    // 无水箱一体机（惠达1021）进深0.68、中心x6.90：西缘=6.90-0.68/2=6.56。
+    closeTo(toiletBox.min.x, 6.56, 1e-6);
+    closeTo(toiletBox.min.x - towelBox.max.x, 0.6446, 1e-6); // 真实马桶 mesh 西缘→毛巾架东缘
     // 机器人泊位已移出客卫，不在客卫场景里。
     assert.ok(!healthy.index.furnitureMeshes.some((group) => group.userData.objectId === 'gbath.robot_dock'));
 
