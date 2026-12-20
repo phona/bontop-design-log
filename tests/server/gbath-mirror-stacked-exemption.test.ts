@@ -30,12 +30,12 @@ test('主卫镜柜组合不继承客卫叠放豁免，重叠必须报错', () =>
     cpSync(join(ROOT, 'config'), join(workspace, 'config'), { recursive: true });
     const housePath = join(workspace, 'config', 'house.yaml');
     const before = readFileSync(housePath, 'utf8');
-    // 2026-12-20 实测A/B修正后马桶东移贴新包管西面、镜柜z[1.15,2.55]，
+    // 2026-12-20 实测A/B修正+整组北端20mm影缝后马桶东移贴新包管西面、镜柜z[1.17,2.55]，
     // 镜柜沿东墙北移已不与马桶平面重叠；探针同时把马桶东移到镜柜正下方，
     // 构造同客卫的镜柜—马桶叠放。
     const after = before.replace(
-      'along: 2.12, wall_clearance: 0.0, width: 1.4, depth: 0.14',
-      'along: 0.75, wall_clearance: 0.0, width: 1.4, depth: 0.14',
+      'along: 2.13, wall_clearance: 0.0, width: 1.38, depth: 0.14',
+      'along: 0.75, wall_clearance: 0.0, width: 1.38, depth: 0.14',
     ).replace(
       'id: mbath.toilet, support: { kind: floor }, x: 2.0405',
       'id: mbath.toilet, support: { kind: floor }, x: 2.33',

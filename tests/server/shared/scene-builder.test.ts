@@ -252,9 +252,9 @@ test('FixtureFactory builds the R6 north wardrobe, dressing table, stool, and wa
   assert.ok(Math.abs((stoolBox.max.x - stoolBox.min.x) - 0.42) < 1e-6);
   assert.ok(Math.abs((stoolBox.max.z - stoolBox.min.z) - 0.40) < 1e-6);
   assert.ok(Math.abs(stoolBox.max.y - 0.45) < 1e-6);
-  // 2026-12-20 实测A=1.40：浴室柜长1.50→1.40m（FURNITURE_DIMS + 配方实建，
-  // 北段0.90+南段0.50、盆心局部x=-0.25，不靠行内 scale 拉伸）；旧1.50/1.05冻结值作废。
-  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.40) < 1e-6);
+  // 2026-12-20 实测A=1.40+整组北端20mm影缝：浴室柜长1.38m（FURNITURE_DIMS + 配方实建，
+  // 北段0.88+南段0.50、盆心局部x=-0.26，不靠行内 scale 拉伸）；旧1.50/1.40冻结值作废。
+  assert.ok(Math.abs((washbasinBox.max.x - washbasinBox.min.x) - 1.38) < 1e-6);
   // 2026-12-18 主卫台盆定版：柜深 0.52→0.56、wall_clearance 0.03→0 贴墙，mesh 深 = 台面 0.56 总投影；
   // 2026-12-16 离墙整改的台面 0.52 + 柜背影缝盖板 0.03 = 0.55 作废（FURNITURE_DIMS depth 同步 0.56）。
   assert.ok(Math.abs((washbasinBox.max.z - washbasinBox.min.z) - 0.56) < 1e-6, 'washbasin mesh depth 0.56（2026-12-18 定版，旧 0.55 作废）');
