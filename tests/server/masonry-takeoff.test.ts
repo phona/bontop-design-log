@@ -195,13 +195,13 @@ test('overlay 的 42 段贴砖声明全部通过 L2 几何交叉层', () => {
 
 // ── ② 数量独立复算 ───────────────────────────────────────────────────────────
 
-test('wall_region 18 段实算 22.70015㎡（柱到门线），逐房拆分', () => { // 2026-12-20 主卫整组北端20mm影缝防溅带along[1.44,2.82]，墙砖−0.0066㎡；此前同日实测A=1.40防溅带同步+0.0825㎡、2026-12-14客卫砌体柱−1.1375㎡
+test('wall_region 18 段实算 22.70675㎡（柱到门线），逐房拆分', () => { // 2026-12-20 主卫实测A=1.40防溅带along[1.42,2.82]，墙砖+0.0825㎡；此前2026-12-14客卫砌体柱−1.1375㎡
   const result = computeMasonryTakeoff(buildInput());
-  close(result.wallTileSqm, 22.70015);
+  close(result.wallTileSqm, 22.70675);
   close(result.byRoom.kitchen.wallTileSqm, 12.9125);
   close(result.byRoom.balcony.wallTileSqm, 0.84);
-  close(result.byRoom.master_bath.wallTileSqm, 3.96065); // 含防溅带1.38×0.33
-  close(result.byRoom.guest_bath.wallTileSqm, 4.987); // 22.70015 中的客卫段（柱南端到门线）
+  close(result.byRoom.master_bath.wallTileSqm, 3.96725); // 含防溅带1.40×0.33
+  close(result.byRoom.guest_bath.wallTileSqm, 4.987); // 22.70675 中的客卫段（柱南端到门线）
   close(result.byRoom.living_dining.wallTileSqm, 0, '客厅只有 sill_region（防水台），没有 wall_region');
 });
 
@@ -226,9 +226,9 @@ test('sill_region 24 段实算 18.5816㎡（卧室/书房矮墙已拆改 150×15
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 45.58824㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 45.59484㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 45.58823837179292, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡；同日主卫防溅带同步 +0.0825㎡、整组影缝防溅带缩20mm −0.0066㎡
+  close(result.totalTileSqm, 45.59483837179292, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡；同日主卫防溅带同步 +0.0825㎡
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
   close(result.pipeBoxTileSqm, 4.3065);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');
