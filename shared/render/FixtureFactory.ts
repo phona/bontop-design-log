@@ -2049,11 +2049,15 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   // ── Plumbing ──
   {
+    // 2026-12-20 业主明示：所购惠达1021（两卫同款）无后置水箱，删旧水箱方盒，
+    // 改无水箱一体机：后背平（局部-z）、座圈盖板一体、后部平盖板露出。
+    // 机身进深0.68/宽0.40/座高0.47为通用值，待商家尺寸复核；坑距未核，
+    // 落位暂按机身后缘距墙/包管面20mm，最终按坑距定。包络x±0.20、z±0.34、y[0,0.47]。
     type: 'toilet',
     parts: [
-      { shape: 'box', size: [0.40, 0.10, 0.40], position: [0, 0.05, 0], color: '#ffffff', roughness: 0.3, part: 'toilet-base', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.35, 0.40, 0.35], position: [0, 0.30, 0.05], color: '#ffffff', roughness: 0.3, part: 'toilet-bowl', materialRole: 'ceramic' },
-      { shape: 'box', size: [0.40, 0.50, 0.15], position: [0, 0.35, -0.25], color: '#f0f0f0', roughness: 0.3, part: 'toilet-tank', materialRole: 'ceramic' },
+      { shape: 'box', size: [0.34, 0.30, 0.52], position: [0, 0.15, -0.04], color: '#ffffff', roughness: 0.3, part: 'toilet-base', materialRole: 'ceramic' },
+      { shape: 'box', size: [0.40, 0.13, 0.68], position: [0, 0.365, 0], color: '#ffffff', roughness: 0.3, part: 'toilet-body', materialRole: 'ceramic' },
+      { shape: 'box', size: [0.38, 0.04, 0.54], position: [0, 0.45, 0.07], color: '#f0f0f0', roughness: 0.3, part: 'toilet-seat-lid', materialRole: 'ceramic' },
     ],
   },
   {
