@@ -264,14 +264,14 @@ test('real configuration paint quantities use finished door cuts', () => {
   // 2026-12-14 门扇高裁定（卧室/书房 2.2m、卫生间 2.1m、主卫只声明门扇高）：门洞按完成状态重算只改墙面——
   // 门洞占位 17.573→18.459、净墙 151.758→150.872、普通漆 310.758→309.872、净面积 315.303→314.417（门洞 −0.886 + 2026-12-12 存量漂移 +6.967）；
   // 毛面积 332.873、毛墙 169.328、顶面/窗台/防霉不变（门洞只改 netWall/doorGap，不改 grossWall）。
-  assert.equal(netWallByRoom, 150.592); // 2026-12-20 主卫防溅砖带沿位同步砖漆互斥，净墙 150.675→150.592（−0.083）；此前2026-12-19 M4盲审−0.197
-  assert.equal(scope.netWallAreaSqm, 150.592);
+  assert.equal(netWallByRoom, 150.598); // 2026-12-20 主卫整组北端20mm影缝防溅带along[1.44,2.82]砖漆互斥，净墙 150.592→150.598（+0.006）；此前同日防溅带同步−0.083、2026-12-19 M4盲审−0.197
+  assert.equal(scope.netWallAreaSqm, 150.598);
   // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
   // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，主卫西飘窗 paint_sill 面全高外露（2.50→2.83），普通漆 +6.004。
-  assert.equal(scope.ordinaryAreaSqm, 309.194); // 2026-12-20 主卫防溅带同步砖漆互斥 −0.083：309.277→309.194
-  assert.equal(scope.grossAreaSqm, 332.195); // 2026-12-20 防溅带同步 −0.083
-  assert.equal(scope.netAreaSqm, 313.739); // 2026-12-20 防溅带同步 −0.083
-  assert.equal(scope.grossWallAreaSqm, 169.048); // 2026-12-20 防溅带同步 −0.083
+  assert.equal(scope.ordinaryAreaSqm, 309.2); // 2026-12-20 主卫整组影缝防溅带缩20mm砖漆互斥 +0.006：309.194→309.200
+  assert.equal(scope.grossAreaSqm, 332.201); // 2026-12-20 整组影缝防溅带缩20mm +0.006
+  assert.equal(scope.netAreaSqm, 313.745); // 2026-12-20 整组影缝防溅带缩20mm +0.006
+  assert.equal(scope.grossWallAreaSqm, 169.054); // 2026-12-20 整组影缝防溅带缩20mm +0.006
   assert.equal(scope.doorGapAreaSqm, 18.459);
   assert.equal(scope.windowGapAreaSqm, 0);
   assert.equal(scope.ceilingAreaSqm, 121.248); // 2026-12-12 主卫扣板让开飘窗投影后顶面 paint 范围随之重算，116.479→121.378
