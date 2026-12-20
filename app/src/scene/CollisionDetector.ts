@@ -52,11 +52,27 @@ export class CollisionDetector {
       // （centerOffsetVector；centerline 时为 0，阶段 1 行为不变）。
       const halfT = wallFaces(w).thickness / 2;
       const shift = centerOffsetVector(w);
+      // 端点扩张只为封转角：端点有共线续墙时不扩张——续墙自带厚度封口，
+      // 再扩张会吃掉两段墙之间整段门洞（如生活阳台门墙整段是洞口、两侧续墙
+      // 各扩张半墙厚，820 洞口只剩 620，胶囊直径 600 实际走不进去，2026-12-20）。
+      const collinearAt = (px: number, pz: number) => walls.some(other => {
+        if (other === w) return false;
+        const odx = other.x2 - other.x1;
+        const odz = other.z2 - other.z1;
+        const olen = Math.hypot(odx, odz);
+        if (olen < 0.001) return false;
+        const parallel = Math.abs((odx / olen) * uz - (odz / olen) * ux) < 1e-6;
+        const touches = Math.hypot(other.x1 - px, other.z1 - pz) < 1e-6
+          || Math.hypot(other.x2 - px, other.z2 - pz) < 1e-6;
+        return parallel && touches;
+      });
+      const expandStart = !collinearAt(w.x1, w.z1);
+      const expandEnd = !collinearAt(w.x2, w.z2);
       for (const seg of this.splitRange(0, len, gaps)) {
         const atWallStart = seg.min < 1e-6;
         const atWallEnd = seg.max > len - 1e-6;
-        const effMin = seg.min - (atWallStart ? halfT : 0);
-        const effMax = seg.max + (atWallEnd ? halfT : 0);
+        const effMin = seg.min - (atWallStart && expandStart ? halfT : 0);
+        const effMax = seg.max + (atWallEnd && expandEnd ? halfT : 0);
         const sx1 = w.x1 + ux * effMin + shift.x;
         const sz1 = w.z1 + uz * effMin + shift.z;
         const sx2 = w.x1 + ux * effMax + shift.x;
