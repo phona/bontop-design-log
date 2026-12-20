@@ -1195,7 +1195,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 渲染性能铁律）；花瓶与叶为设计值，待实物选定。
     // 配方从 y=0 起笔，offsetY 0.48 抬到柜顶，不声明 cabinetHeight。
     type: 'vase_dining_table',
-    offsetY: 0.77,
+    offsetY: 0.75, // H0750桌面0.75（旧Ø1350桌高0.77估算作废）
     parts: [
       { shape: 'cylinder', size: [0.16, 0.30, 0.16], position: [0, 0.15, 0], color: '#dfe8e4', roughness: 0.08, transparent: true, opacity: 0.35, part: 'vase' },
       { shape: 'cylinder', size: [0.012, 0.30, 0.012], position: [-0.03, 0.42, 0], rotation: [0, 0, 0.12], color: '#3a5a3a', roughness: 0.9, part: 'stem-left', materialRole: 'plant' },
@@ -1529,12 +1529,26 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 黑胡桃圆餐桌 Ø1350mm，桌高0.77（估算，与转盘花瓶承托面一致）。
-    type: 'yuanshi_dining_round_135',
+    // 源氏木语【团聚】柏林系列 H0750 胡桃色橡木圆桌 Ø1100×750mm（2026-12-20业主选定）：
+    // 四条独立实木圆腿、粗约60mm、八字外撇向下收细，无中柱无下横撑；胡桃色为橡木饰面、浅于真黑胡桃一档。
+    type: 'yuanshi_dining_round_110',
     parts: [
-      { shape: 'cylinder', size: [0.675, 0.04, 1.35], position: [0, 0.75, 0], color: '#5a4632', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
-      { shape: 'cylinder', size: [0.06, 0.70, 0.12], position: [0, 0.38, 0], color: '#4a382a', roughness: 0.55, part: 'pedestal', materialRole: 'cabinet_body' },
-      { shape: 'cylinder', size: [0.35, 0.04, 0.70], position: [0, 0.02, 0], color: '#382b22', roughness: 0.6, part: 'base', materialRole: 'plinth' },
+      { shape: 'cylinder', size: [0.55, 0.035, 0.55], position: [0, 0.7325, 0], segments: 48, color: '#7d5a3c', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
+      { shape: 'cylinder', size: [0.42, 0.07, 0.42], position: [0, 0.68, 0], segments: 48, color: '#6f4f34', roughness: 0.55, part: 'apron', materialRole: 'frame' },
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.02, 0.72, 0.03] as [number, number, number], position: [sx * 0.39, 0.363, sz * 0.39] as [number, number, number], rotation: [sz * 0.083, 0, -sx * 0.083] as [number, number, number], segments: 16, color: '#6f4f34', roughness: 0.55, part: `splayed-leg-${sx < 0 ? 'west' : 'east'}-${sz < 0 ? 'north' : 'south'}`, materialRole: 'cabinet_foot' }))),
+    ],
+  },
+  {
+    // 源氏木语 H00S12 胡桃色圆弧餐椅：无扶手、弧形顶靠背横档+双靠背柱、实木成型座面无软包、
+    // 四条外撇收细腿；页面未公布宽深高/座高，按460×540×800mm、座高450常规包络估算建模，待客服确认。
+    // 局部 -z 为椅背（与 yuanshi_chair 同口径）。
+    type: 'yuanshi_arc_chair_h00s12',
+    parts: [
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.016, 0.45, 0.022] as [number, number, number], position: [sx * 0.20, 0.227, sz * 0.205] as [number, number, number], rotation: [sz * 0.06, 0, -sx * 0.045] as [number, number, number], segments: 12, color: '#6f4f34', roughness: 0.55, part: `leg-${sx < 0 ? 'left' : 'right'}-${sz < 0 ? 'back' : 'front'}`, materialRole: 'cabinet_foot' }))),
+      { shape: 'rounded_box', size: [0.46, 0.035, 0.44], cornerRadius: 0.015, position: [0, 0.445, 0.02], color: '#7d5a3c', roughness: 0.55, part: 'solid-wood-seat', materialRole: 'frame' },
+      ...[-0.19, 0.19].map((x, i) => ({ shape: 'box' as const, size: [0.035, 0.36, 0.03] as [number, number, number], position: [x, 0.61, -0.225] as [number, number, number], rotation: [-0.08, 0, 0] as [number, number, number], color: '#6f4f34', roughness: 0.55, part: `back-post-${i + 1}`, materialRole: 'frame' })),
+      { shape: 'tube', size: [0.44, 0.05, 0.05], points: [[-0.21, 0.735, -0.24], [-0.10, 0.77, -0.265], [0, 0.78, -0.275], [0.10, 0.77, -0.265], [0.21, 0.735, -0.24]], radius: 0.022, segments: 24, radialSegments: 10, color: '#7d5a3c', roughness: 0.55, part: 'arc-top-rail', materialRole: 'frame' },
+      { shape: 'tube', size: [0.40, 0.04, 0.04], points: [[-0.19, 0.645, -0.235], [-0.09, 0.67, -0.255], [0, 0.678, -0.262], [0.09, 0.67, -0.255], [0.19, 0.645, -0.235]], radius: 0.016, segments: 24, radialSegments: 10, color: '#6f4f34', roughness: 0.55, part: 'arc-mid-rail', materialRole: 'frame' },
     ],
   },
   {

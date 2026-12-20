@@ -356,17 +356,17 @@ test('wall-tile status surface mirrors HVAC: required/ready/missing + byRoom + b
   assert.ok(Math.abs(byRoom['客房'].lengthM - 5.9602) < 1e-9, `客房应为 5.9602（南窗台 front 2.9801 + top 2.9801；2026-11-30 阶段 2 几何重标：防水台 run 随客房南墙新线重画，2.96→2.9801；PR #270：3.00→2.96，front 高 0.15→0.115），实际 ${byRoom['客房'].lengthM}`);
   assert.ok(Math.abs(sillWallLength('w_bath_north') - 2.9799943797321045) < 1e-9,
     'w_bath_north 必须按 resolved 弧墙折线 2.9800m 计，禁止退回弦长（2026-11-30 阶段 2 几何重标：弧墙 r 0.45→0.57、圆心改、折线累计 3.1566→2.9800；PR #270：弧墙 r=1→r=0.45，北墙 z=1.10→−0.39）');
-  assert.deepEqual(Object.keys(byHeightTier).sort(), ['0.10', '0.15', '0.30', '0.33', '0.37', '0.47', '0.70', '1.10', '1.36', '2.50'], '0.10 是 10 处矮墙 top；0.37 是 8 处卧室/书房/厨房矮墙 front；0.47 是主卫两处矮墙 front；0.15 只剩客厅防水台 front/top；0.70/1.10 是厨房上飘窗 front/underside；1.36 是客卫北窗台');
+  assert.deepEqual(Object.keys(byHeightTier).sort(), ['0.10', '0.15', '0.30', '0.33', '0.37', '0.47', '0.70', '1.10', '1.36', '2.50'], '0.10 是厨房+主卫 3 处矮墙 top；0.37 只剩厨房矮墙 front；0.47 是主卫两处矮墙 front；0.15 是客厅+卧室/书房 8 处挡水台 front/top（矮墙已拆）；0.70/1.10 是厨房上飘窗 front/underside；1.36 是客卫北窗台');
   assert.equal(byHeightTier['2.50'].segments, 8, '砖到顶：客卫淋浴 3 + 厨房 E2 贴满 4（含 2026-12-03 w_vrv_east 厨房侧）+ 主卫淋浴 1');
   assert.equal(byHeightTier['0.90'], undefined, '0.90 档已随 2026-11-27 厨房阳台门段两砖带删除而消失（此前仅此一处维持 0.90）');
   assert.equal(byHeightTier['0.30'].segments, 7, '客卫东墙墙裙合并后少 1 段');
   assert.equal(byHeightTier['0.33'].segments, 2, '台盆防溅带 2 段：主卫东墙 1.15 + 客卫东墙 0.69（均 0.77→1.10）');
-  assert.equal(byHeightTier['0.15'].segments, 2, '只剩客厅防水台 front/top；其余矮墙已改 100×370/470');
-  assert.equal(byHeightTier['0.10'].segments, 10, '10 处矮墙 top 进深 100mm');
-  assert.equal(byHeightTier['0.37'].segments, 8, '卧室/书房/厨房 8 处矮墙 front 高 370mm');
+  assert.equal(byHeightTier['0.15'].segments, 16, '客厅+卧室/书房 8 处挡水台 front/top（2026-12-20 矮墙现场已拆，改 150×150）');
+  assert.equal(byHeightTier['0.10'].segments, 3, '厨房+主卫 3 处矮墙 top 进深 100mm');
+  assert.equal(byHeightTier['0.37'].segments, 1, '只剩厨房 1 处矮墙 front 高 370mm（柜后，未在拆除确认范围）');
   assert.equal(byHeightTier['0.47'].segments, 2, '主卫 2 处矮墙 front 高 470mm');
   const total = Object.values(byRoom).reduce((s, v) => s + v.areaSqm, 0);
-  assert.ok(Math.abs(total - 44.77087893115544) < 1e-4, `总面积应为 44.770878931（墙砖 + 窗台/防水台，不含包管盒），实际 ${total}`);
+  assert.ok(Math.abs(total - 41.42183837179292) < 1e-4, `总面积应为 41.421838372（墙砖 + 窗台/防水台，不含包管盒；2026-12-20 矮墙已拆 -3.349㎡），实际 ${total}`);
 });
 
 test('HouseScene wall-tile audit surface stays independent of HVAC', () => {

@@ -549,15 +549,16 @@ items:
     carrier: config/house.yaml `west_platform`
     legacy_ref: 'pending-site-data #14'
   - id: OI-20
-    subject: 全屋飘窗上飘窗底标高/下吊高度与玻璃根部矮墙尺寸待核
+    subject: 全屋飘窗上飘窗底标高/下吊高度与玻璃根部挡水台尺寸待核
     owner: 量房方
     trigger: 交房量房（窗帘/台面下单前）
     current_state: >-
-      上飘窗盒底标高与下吊高度已按业主 2026-11-27 激光实测落盘；玻璃根部矮墙按自家原始结构图
-      更正为卧室/书房/厨房 100×370mm、主卫 100×470mm，客厅暂留 150×150mm 估算。矮墙尺寸仍为
-      第三方图纸读数，未经现场复核；影响窗帘盒/台面定制与贴砖算量。
-    needs: '`{逐窗上飘窗底标高实测, 玻璃根部矮墙顶标高与进深实测}`'
-    reversal: 实测与登记偏差 >0.02m → 上飘窗盒、矮墙、窗帘盒与台面高度全链回改。
+      上飘窗盒底标高与下吊高度已按业主 2026-11-27 激光实测落盘；卧室/书房原 100×370mm
+      矮墙现场已拆（2026-12-20 业主确认），完成状态挡水台与客厅同按 150×150mm 估算；
+      厨房 100×370mm、主卫 100×470mm 仍为第三方图纸读数。拆后剩余挡水台实际高度/深度
+      未经现场复核；影响窗帘盒/台面定制与贴砖算量。
+    needs: '`{逐窗上飘窗底标高实测, 拆后挡水台顶标高与进深实测, 厨房/主卫矮墙顶标高与进深实测}`'
+    reversal: 实测与登记偏差 >0.02m → 上飘窗盒、挡水台、窗帘盒与台面高度全链回改。
     carrier: config/model/envelope/openings.yaml（bay_sill 段；原记的 floor-zones/finish-surfaces 有误——bay_sill 实际在 openings.yaml）
     legacy_ref: 'pending-site-data #20'
   # ── 2026-11-10 补录（Codex 在总 PR #122 第 7 轮指出：原手账 #57 删除后未实际承接）──
@@ -1029,3 +1030,22 @@ items:
       owner=业主+电工；触发=合并入主线前。洞洞板余槽做法与三开双控选型定版后关闭（镜像钉值已同步）；
       三开双控款若无合适SKU或盒深装不下三组联络线，回业主裁定改智能开关方案，不得擅自拆回多面板。
     carrier: config/house.yaml `ld.entry_pegboard_slot_strip`；schedule/phase-1/control.yaml；docs/CURRENT-VALUES.md
+  # ── 2026-12-20 矮墙已拆改挡水台时 verify:curtain-bay 扫出 ──
+  - id: OI-122
+    subject: 东南客房南帘（curtain_study_south）帘布下摆与 150×150 挡水台投影重叠
+    owner: 业主
+    trigger: 窗帘订轨/量尺前（拆后挡水台实际高度/深度现场复核后）
+    current_state: >-
+      **现状（2026-12-20 矮墙已拆改模型时扫出）**：东南客房南墙原 100×370mm 矮墙现场已拆，
+      完成状态挡水台按客厅同口径 150 高×150 出檐估算后，前脸北移至 z=8.526；
+      `curtain_study_south`（room=bedroom_se，轨线 z=8.556、帘布占位带 y[0.05,2.12]）
+      两端点落进 bedroom_se_south_waterproof_ledge 平面投影，竖向交叠 0.10m——
+      帘布下摆会压在挡水台台面上。改前矮墙深 100mm、前脸 z=8.576 在轨线之南，无此冲突；
+      本轮不擅自挪帘轨（轨位 2026-12-09 业主看过平面图未异议）或改挡水台估算深度。
+    needs: '`{拆后挡水台实际高度与进深实测, 客房南帘下摆做法（hem 抬到台面以上/轨线北移/接受压台）}`'
+    reversal: >-
+      owner=业主；触发=窗帘订轨/量尺前。实测挡水台进深 ≤0.12m 时冲突自消、本项关闭；
+      进深确为约 0.15m 时按业主裁定改帘长下摆或轨线，并同步 openings.yaml 与
+      verify:curtain-bay；不得为消 warning 把挡水台估算改回 100mm 深与现场脱节。
+    carrier: config/model/envelope/openings.yaml `curtain_study_south` / `bedroom_se_south_waterproof_ledge`
+    object_ids: [curtain_study_south]

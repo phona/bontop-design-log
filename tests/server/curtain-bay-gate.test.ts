@@ -39,12 +39,16 @@ for (const item of openItems) {
   for (const id of item.object_ids ?? []) if (!byObjectId.has(id)) byObjectId.set(id, item);
 }
 
-test('帘轨/窗帘盒与上飘窗盒实体不得重叠：当前树 0 error，已登记的主卫百叶只报 warning', () => {
+test('帘轨/窗帘盒与上飘窗盒实体不得重叠：当前树 0 error，已登记的主卫百叶与客房挡水台压帘只报 warning', () => {
   const result = run('scripts/verify/curtain/verify-curtain-bay-clearance.ts');
   assert.equal(result.status, 0, `门禁应 0 error（未登记的冲突才拦），实际退出码 ${result.status}：\n${result.output}`);
   assert.ok(!/^ERROR /m.test(result.output), `当前树不该有未登记的帘轨/窗帘盒冲突：\n${result.output}`);
   // 客房/书房 2026-12-11 降轨后不再出现冲突（这两件若再报，说明降轨被回退了）
-  assert.ok(!result.output.includes('curtain_study_south'), '客房帘轨不得再落进飘窗盒实体');
+  // 客房帘轨不得再落进上飘窗盒实体；2026-12-20 矮墙已拆改 150×150 挡水台后，
+  // 帘布下摆与挡水台投影重叠 0.10m，已登记 OI-122，只许以该 warning 出现。
+  assert.ok(!/curtain_study_south.*bedroom_se_south_bay/.test(result.output), '客房帘轨不得再落进上飘窗盒实体');
+  assert.match(result.output, /WARN\s+\[curtain_in_bay\] 帘轨 curtain_study_south.*bedroom_se_south_waterproof_ledge/);
+  assert.match(result.output, /open-items OI-122/);
   assert.ok(!result.output.includes('curtain_parent_south'), '书房帘轨不得再落进飘窗盒实体');
   assert.ok(!result.output.includes('curtain_box_study_south'), '客房窗帘盒不得再落进飘窗盒实体');
   assert.ok(!result.output.includes('curtain_box_parent_south'), '书房窗帘盒不得再落进飘窗盒实体');

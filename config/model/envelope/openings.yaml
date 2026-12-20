@@ -437,146 +437,150 @@ elements:
           room: master_bath
           reason: 主卫北墙矮墙水平台面贴砖；自家图 W:100 H:470
 
-  # ── 卧室/书房/厨房玻璃根部低矮墙（2026-12-06 按自家原始结构图更正）──
-  # 自家图逐处标注「卧室矮墙 W:100 H:370」「厨房矮墙 W:100 H:370」；主卫为 W:100 H:470。
-  # 这里建模的是玻璃线内侧 100 厚、370/470 高的矮墙，不是上飘窗盒。
-  # DEC-2026-10-16-TILE-01 的 front+top 贴砖范围保留，旧 150×150 估算作废。
+  # ── 卧室/书房玻璃根部挡水台（2026-12-20 现场矮墙已拆后更正完成状态）──
+  # 原始状态：自家图逐处标注「卧室矮墙 W:100 H:370」，2026-12-06 曾按原始结构图把
+  # 本段 7 处建成 100 厚、370 高。抖家拆墙示意图（survey/doujia-701-20261130/
+  # doujia-plan-20261130-sheet1.pdf 第3页）标「拆除矮墙」、玻璃本身 LD115 落地；
+  # 2026-12-20 业主确认现场矮墙已经拆了。完成状态只剩玻璃根部挡水台，按客厅同口径
+  # 150 高 × 150 出檐估算建模，量级待现场复核（拆后剩余挡水台实际高度/深度未实测）。
+  # 厨房北 370（柜后）与主卫 470（湿区）不在本次拆除确认范围内，见下方各段不动。
+  # DEC-2026-10-16-TILE-01 的 front+top 贴砖范围保留。
   - id: master_bedroom_west_lower_waterproof_ledge
     type: bay_sill
     wall: w_west_lower
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
+    height: 0.15
     # 2026-12-04 业主反馈补齐：w_west_lower 是主卧西墙三段里唯一缺低反坎的一段
     # （mid/upper 已有），与 2026-12-03 补的 master_bedroom_west_lower_bay 上飘窗台面配套。
     # 北贴主卫南墙、南接 master_bedroom_west_mid_waterproof_ledge，同一墙线 x=0.1804 连续。
-    reason: "主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    reason: "主卧西墙北段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_master_bedroom_west_lower_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙北段矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 主卧西墙北段挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_master_bedroom_west_lower_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙北段矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 主卧西墙北段挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: master_bedroom_west_mid_waterproof_ledge
     type: bay_sill
     wall: w_west_mid
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    height: 0.15
+    reason: "主卧西墙中段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_master_bedroom_west_mid_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙中段矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 主卧西墙中段挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_master_bedroom_west_mid_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙中段矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 主卧西墙中段挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: master_bedroom_west_upper_waterproof_ledge
     type: bay_sill
     wall: w_west_upper
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    height: 0.15
+    reason: "主卧西墙上段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_master_bedroom_west_upper_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙上段矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 主卧西墙上段挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_master_bedroom_west_upper_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: 主卧西墙上段矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 主卧西墙上段挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: master_bedroom_south_waterproof_ledge
     type: bay_sill
     wall: w_mb_south
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    height: 0.15
+    reason: "主卧南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_master_bedroom_south_front
           face: front
           zone: visible
           room: master_bedroom
-          reason: 主卧南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 主卧南墙挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_master_bedroom_south_top
           face: top
           zone: visible
           room: master_bedroom
-          reason: 主卧南墙矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 主卧南墙挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: study_south_waterproof_ledge
     type: bay_sill
     wall: w_st_south
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    height: 0.15
+    reason: "书房南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_study_south_front
           face: front
           zone: visible
           room: study
-          reason: 书房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 书房南墙挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_study_south_top
           face: top
           zone: visible
           room: study
-          reason: 书房南墙矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 书房南墙挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: bedroom_nw_north_waterproof_ledge
     type: bay_sill
     wall: w_nw_north
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废）"
+    height: 0.15
+    reason: "西北次卧北墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_bedroom_nw_north_front
           face: front
           zone: visible
           room: bedroom_nw
-          reason: 西北次卧北墙矮墙竖直前脸贴砖；自家图 W:100 H:370
+          reason: 西北次卧北墙挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核
         - id: silltile_bedroom_nw_north_top
           face: top
           zone: visible
           room: bedroom_nw
-          reason: 西北次卧北墙矮墙水平台面贴砖；自家图 W:100 H:370
+          reason: 西北次卧北墙挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核
   - id: bedroom_se_south_waterproof_ledge
     type: bay_sill
     wall: w_be_south
-    depth: 0.10
+    depth: 0.15
     sill: 0.00
-    height: 0.37
-    reason: "东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正）"
+    height: 0.15
+    reason: "东南客房南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），窗洞本身 LD115 不变，完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖"
     finish:
       tile:
         - id: silltile_bedroom_se_south_front
           face: front
           zone: visible
           room: bedroom_se
-          reason: 东南客房南墙矮墙竖直前脸贴砖；自家图 W:100 H:370，窗洞 LD115 不变
+          reason: 东南客房南墙挡水台竖直前脸贴砖；原矮墙已拆，150×150 估算待现场复核，窗洞 LD115 不变
         - id: silltile_bedroom_se_south_top
           face: top
           zone: visible
           room: bedroom_se
-          reason: 东南客房南墙矮墙水平台面贴砖；自家图 W:100 H:370，窗洞 LD115 不变
+          reason: 东南客房南墙挡水台水平台面贴砖；原矮墙已拆，150×150 估算待现场复核，窗洞 LD115 不变
 
 
   # ── 厨房北窗玻璃根部低矮墙（2026-12-06 按自家原始结构图补齐）──
