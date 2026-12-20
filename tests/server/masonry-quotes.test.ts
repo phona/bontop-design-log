@@ -65,8 +65,8 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   // 2026-12-04 撤销主卫南墙北移：干区 128.344→126.787、湿区 10.080→11.673、贴砖 40.533→40.999㎡。
   assert.ok(Math.abs(quantities.floor - 126.69288818931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
   assert.ok(Math.abs(quantities.wet_floor - 11.637781113287833) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
-  // 2026-12-07 补充口径：防溅带 0.69→0.80m，贴砖 49.04108→49.07738㎡；2026-12-20 卧室/书房矮墙现场已拆改 150×150 挡水台，49.07738→45.72834㎡。
-  assert.ok(Math.abs(quantities.wall_tile - 45.72833837179292) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  // 2026-12-07 补充口径：防溅带 0.69→0.80m，贴砖 49.04108→49.07738㎡；2026-12-20 卧室/书房矮墙现场已拆改 150×150 挡水台，49.07738→45.72834㎡；同日主卫实测A=1.40防溅带同步+0.0825→45.81084㎡。
+  assert.ok(Math.abs(quantities.wall_tile - 45.81083837179292) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
