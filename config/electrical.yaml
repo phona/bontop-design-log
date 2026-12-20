@@ -729,22 +729,24 @@
     rationale: "2026-12-14 业主裁定插座挪到机身那一段；隔仓划分未出图前按机身轴线墙插候选位预埋，最终以柜商图为准"
 - id: sock_kitchen_island_floor
   room: living_dining
-  wall: w_ent_west
-  wall_side: west
-  along: 0.30
-  face_offset: -0.06
+  mount:
+    furniture_id: ld.island_cabinet_e
+    face: east
+    along: 0.35
+    face_offset: -0.02
+    surface_gap: 0.003
   type: socket
-  host_intent: "导台东端可及墙插（历史 id 保留，现为墙插非地插）"
-  height: 1.15
+  host_intent: "导台东端三抽柜内隐藏插座（历史 id 保留，非地插非墙插）"
+  height: 0.5
   count: 2
-  note: "2026-12-04 业主确认厨房零地插：本点由导台地插改为 w_ent_west 西脸墙插，along=0.30（z=2.15）、h=1.15、count=2；墙插位于导台东端可及面，电线沿东墙墙侧外部下引，柜内无侧板检修口。归 ordinary_power_island 独立专线（4.0mm²+C20A漏保，2026-12-19业主定版单独一路进导台供电、走地贴墙不穿承重柱），走线 strong-power-kitchen-island。历史 id 保留以避免引用迁移，实际安装形式为墙插。2026-12-14 业主裁定 PUB-07：岛台下可放电器，已有本点 2 位墙插条件，满足，不动。2026-12-14 业主裁定 PUB-02：餐桌不加点位，长线电器从岛台侧或餐边柜引线（现有岛台/餐边柜插座就近取电）。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-20 业主指正藏进导柜：本点由 w_ent_west 西脸墙插（along=0.30、z=2.15、h=1.15，露在岛柜南侧通道墙面）改挂 ld.island_cabinet_e 东侧板内面南格（face=east、along=0.35 自柜体北缘、face_offset -0.02 面板内嵌20mm、h=0.50、count=2），解算约 (10.843, 1.9425)；与同柜 sock_gateway（along0.065）/net_gateway（along0.16）分格，距 net_gateway 中心0.19m，检修经柜商可拆检修口（北侧面板或顶部可拆板）可达，不露地面通道。归 ordinary_power_island 独立专线（4.0mm²+C20A漏保，2026-12-19业主定版单独一路进导台供电、走地贴墙不穿承重柱），走线 strong-power-kitchen-island 末段进柜。历史 id 保留以避免引用迁移。2026-12-14 业主裁定 PUB-02：餐桌不加点位，长线电器从岛台侧或餐边柜引线。本条未决口径已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_vendor_drawing
     owner: ["柜商", "业主"]
-    trigger: "导台端柜与墙面完成面冻结"
-    reverses_if: "导台位置、端柜宽度或墙插可及面变化时，墙插与墙侧外部引线同步重算"
-    rationale: "导台改由东墙墙插供电，不设地面底盒；墙侧外部走线，柜内无侧板检修口，若线槽需检修采用顶部可拆板"
+    trigger: "导台东端三抽柜深化图（分格、检修口与侧板开孔）冻结"
+    reverses_if: "端柜分格/抽屉行程与本点或检修口冲突时，本点在柜内同脸重定位、走线末段同步"
+    rationale: "插座藏柜内不露通道，与路由器位分格；柜商深化须确认侧板开孔、检修可达与散热"
 - id: sock_kitchen_appliance_cabinet
   room: kitchen
   type: socket
