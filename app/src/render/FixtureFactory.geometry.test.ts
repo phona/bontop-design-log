@@ -134,6 +134,8 @@ describe('fixture geometry golden bounds', () => {
   // bedside_cabinet_floor_350/400（350/400×500×400 落地柜）、small_250/300（250/300×505×350 细腿版）、
   // wall_250（250×300×250，min y 0.36 墙挂起笔）、wall_300（300×730×350，含背板上延至 0.88）、
   // wardrobe_open_niche_360（360×2500×350 儿童房衣柜东延镂空段）。
+  // 2026-12-20 #369 黑胡桃伸缩梳妆台定版改了 yuanshi_dressing_1236 配方（1236×400、镜56×36顶1.16）
+  // 却没重钉 golden，golden 重钉为 min[-0.618,0,-0.2]、max[0.618,1.16,0.2]、size[1.236,1.16,0.4]。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
     expectSameBounds(actualBounds(buildFixture(type)), expected);
   });

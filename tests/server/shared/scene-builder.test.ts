@@ -165,8 +165,8 @@ test('bedside centers stay fixed while real mesh height is consistent', () => {
   assert.ok(southFixture);
   southFixture.updateMatrixWorld(true);
   const southBox = new THREE.Box3().setFromObject(southFixture);
-  // 2026-12-13 定稿：柜顶 0.500 露出（旧 0.675、0.705 承托口径作废；台面改 750 北挑 + Ø70 圆柱承托）。
-  assert.ok(Math.abs(southBox.max.y - 1.37) < 1e-6, `dressing set maxY=${southBox.max.y}`);
+  // 2026-12-20 黑胡桃伸缩梳妆台定版（#369）：桌面1000×760高+北端斗柜360×605+镜56×36，最高点镜顶1.16（旧圆镜1.37作废）。
+  assert.ok(Math.abs(southBox.max.y - 1.16) < 1e-6, `dressing set maxY=${southBox.max.y}`);
   // 床模型装饰边梁宽 1.86（声明 1.80）：rotation 270 后局部 x 轴落到世界 z，
   // runtime 南北缘 = 解算床心 z ∓ 半宽（床 2026-12-12 北移到 7.05，坐标从 hosts 读、不写死）。
   // 南北床头柜到床边梁的实体净空都用实际模型算（首落盘把这里写成了 `8.32 > 8.30` 的字面量比较，

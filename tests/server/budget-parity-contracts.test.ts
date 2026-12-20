@@ -254,7 +254,7 @@ test('真实仓：墙砖面积三处一致（45.72834㎡，2026-12-20 矮墙已�
     return;
   }
   assert.equal(run.status, 0, `verify-facts 必须退出 0。stderr: ${run.stderr}\nstdout: ${run.stdout}`);
-  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 49\.0773789311554/); // 2026-12-07 补充防溅带 0.69→0.80m，贴砖 +0.0363㎡
+  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 45\.728338371792915/); // 2026-12-20 矮墙已拆改150×150挡水台，贴砖 49.07738→45.72834㎡（-3.349㎡）
   assert.match(run.stdout, /c\.masonry_pipe_box_board_parity：2 处一致 = 3\.169/); // 2026-11-17 包管入账；2026-12-07 客卫 0.41 宽两根立管；Codex blocking②：板材对账腿
   assert.match(run.stdout, /c\.masonry_pipe_box_mortar_parity：2 处一致 = 0\.28282/); // 同上；2026-12-07 客卫改双管：砂浆对账腿（盒截面改、盒面不动时仍能抓漂移）
   assert.match(run.stdout, /c\.masonry_pipe_box_labor_parity：2 处一致 = 700 元/); // 2026-11-17 第二轮：卡价实算；2026-12-07 改 2 条单管 × 200 + 1 条双管 × 300== COST-060-05 登记
