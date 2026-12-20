@@ -2758,8 +2758,8 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_box: { width: 1.20, depth: 0.08 }, // w_mbath_east 西侧冷凝水墙行 (2.50,4.30)->(2.50,3.10)——冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；中心离墙完成面约40mm，wall anchor 使用 w_mbath_east west，管径/坡度待深化
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
-  mb_washbasin_cabinet: { width: 1.50, depth: 0.56 }, // 2026-12-18 定版概念：柜深0.56退台
-  mbath_mirror_wall: { width: 1.50, depth: 0.14 }, // 2026-12-18 半镜柜+平镜搁板，镜底1.15顶2.05 // 2026-12-16 离墙整改：进深 0.50→0.52 + 柜背影缝 0.03（house.yaml wall_clearance，总投影 0.55）；此前 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
+  mb_washbasin_cabinet: { width: 1.40, depth: 0.56 }, // 2026-12-20 实测A=1.40：柜长1.40填满包管全高段南侧面z1.15至南墙z2.55，柜深0.56（前脸x2.0905比包管西面x2.3855多凸出0.295，2026-12-18退台凹口概念作废）
+  mbath_mirror_wall: { width: 1.40, depth: 0.14 }, // 2026-12-20 实测A=1.40同步：北镜柜0.90+南平镜0.50，镜底1.15顶2.05（2026-12-18总宽1.50作废） // 2026-12-16 离墙整改：进深 0.50→0.52 + 柜背影缝 0.03（house.yaml wall_clearance，总投影 0.55）；此前 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
   master_dressing_table: { width: 0.75, depth: 0.40 }, // 2026-12-13 改 750W×400D×750H 台面（梳妆台组主桌），北挑 150 盖住床头柜南端、Ø70 圆柱承托，坐东朝西墙锚 w_mb_east/rotation 270；行内 width 0.75 同值声明优先。旧 1.20×0.40（12-12 四腿桌、靠墙背板托台面）与更早 0.90×0.45 贴西窗版本作废，保留沿革见 config/house.yaml 该件 note
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间

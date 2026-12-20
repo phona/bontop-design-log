@@ -530,23 +530,25 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 盖板封水 + 后沿 15mm 挡水翻边，缝内不灌死胶（检修/防潮通风）。
     type: 'mb_washbasin_cabinet',
     parts: [
-      // 2026-12-18 定版概念：深胡桃悬空柜底离地0.30、柜体y[0.30,0.85]，北段双抽+南段深柜；
-      // 台面y[0.85,0.87]暖白，单盆偏北局部x=-0.25（盆心距包管墙0.50），一体盆内凹示意；
-      // 哑黑台面龙头在盆后。局部-z靠墙、+z朝西入房，rotation270后局部-x=世界北。
-      { shape: 'box', size: [1.00, 0.55, 0.50], position: [-0.25, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'north-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.96, 0.24, 0.02], position: [-0.25, 0.71, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-upper', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.96, 0.26, 0.02], position: [-0.25, 0.45, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-lower', materialRole: 'drawer_front' },
-      { shape: 'box', size: [0.50, 0.55, 0.50], position: [0.50, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'south-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.46, 0.51, 0.02], position: [0.50, 0.575, 0.24], color: '#6b4a32', roughness: 0.45, part: 'south-door', materialRole: 'door_front' },
-      { shape: 'box', size: [1.50, 0.02, 0.56], position: [0, 0.86, 0], color: '#f2ede2', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
+      // 2026-12-20 实测A=1.40修正：柜长1.50→1.40（北段1.00→0.90、南段保0.50），
+      // 深胡桃悬空柜底离地0.30、柜体y[0.30,0.85]，北段双抽+南段深柜；
+      // 台面y[0.85,0.87]暖白，单盆偏北局部x=-0.25（北段中心，世界盆心z=1.60、
+      // 距包管全高段南侧面z1.15为0.45），一体盆内凹示意；哑黑台面龙头在盆后。
+      // 局部-z靠墙、+z朝西入房，rotation270后局部-x=世界北。包络x[-0.70,0.70]。
+      { shape: 'box', size: [0.90, 0.55, 0.50], position: [-0.25, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'north-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.86, 0.24, 0.02], position: [-0.25, 0.71, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-upper', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.86, 0.26, 0.02], position: [-0.25, 0.45, 0.24], color: '#6b4a32', roughness: 0.45, part: 'north-drawer-lower', materialRole: 'drawer_front' },
+      { shape: 'box', size: [0.50, 0.55, 0.50], position: [0.45, 0.575, -0.02], color: '#5d3f2a', roughness: 0.5, part: 'south-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.46, 0.51, 0.02], position: [0.45, 0.575, 0.24], color: '#6b4a32', roughness: 0.45, part: 'south-door', materialRole: 'door_front' },
+      { shape: 'box', size: [1.40, 0.02, 0.56], position: [0, 0.86, 0], color: '#f2ede2', roughness: 0.3, part: 'countertop', materialRole: 'countertop' },
       { shape: 'box', size: [0.60, 0.015, 0.40], position: [-0.25, 0.872, 0.03], color: '#d9d4c8', roughness: 0.35, part: 'basin-recess', materialRole: 'ceramic' },
       { shape: 'box', size: [0.50, 0.02, 0.30], position: [-0.25, 0.862, 0.03], color: '#ffffff', roughness: 0.3, part: 'basin', materialRole: 'ceramic' },
       { shape: 'cylinder', size: [0.022, 0.24, 0.022], position: [-0.25, 0.99, -0.20], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet', materialRole: 'hardware' },
       { shape: 'box', size: [0.035, 0.03, 0.20], position: [-0.25, 1.10, -0.11], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet-spout-arm', materialRole: 'hardware' },
       { shape: 'box', size: [0.035, 0.06, 0.035], position: [-0.25, 1.07, -0.02], color: '#2b2b2e', metalness: 0.4, roughness: 0.45, part: 'faucet-nozzle', materialRole: 'hardware' },
-      { shape: 'box', size: [0.34, 0.02, 0.22], position: [0.48, 0.88, 0.02], color: '#8a6a4a', roughness: 0.6, part: 'counter-tray', materialRole: 'shelf' },
-      { shape: 'cylinder', size: [0.035, 0.16, 0.035], position: [0.42, 0.97, 0.0], color: '#e8e1d6', roughness: 0.5, part: 'tray-bottle-1', materialRole: 'ceramic' },
-      { shape: 'cylinder', size: [0.03, 0.12, 0.03], position: [0.54, 0.95, 0.05], color: '#c9b8a3', roughness: 0.5, part: 'tray-bottle-2', materialRole: 'ceramic' },
+      { shape: 'box', size: [0.34, 0.02, 0.22], position: [0.43, 0.88, 0.02], color: '#8a6a4a', roughness: 0.6, part: 'counter-tray', materialRole: 'shelf' },
+      { shape: 'cylinder', size: [0.035, 0.16, 0.035], position: [0.37, 0.97, 0.0], color: '#e8e1d6', roughness: 0.5, part: 'tray-bottle-1', materialRole: 'ceramic' },
+      { shape: 'cylinder', size: [0.03, 0.12, 0.03], position: [0.49, 0.95, 0.05], color: '#c9b8a3', roughness: 0.5, part: 'tray-bottle-2', materialRole: 'ceramic' },
     ],
   },
 
@@ -1006,17 +1008,19 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-18 主卫半镜柜+平镜：总宽1.50深0.14，底1.15顶2.05。
-    // 北段1.00镜柜（局部x[-0.75,0.25]）两侧竖向面光；南段0.50平镜贴墙+深胡桃开放搁板。
+    // 2026-12-20 实测A=1.40同步：总宽1.50→1.40深0.14，底1.15顶2.05。
+    // 北段0.90镜柜（局部x[-0.70,0.20]，中心-0.25对盆）两侧竖向面光（随镜柜边缘内收：
+    // 北灯-0.68→-0.63、南灯0.18→0.13，距柜边内收口径不变）；
+    // 南段0.50平镜贴墙+深胡桃开放搁板（中心0.50→0.45）。
     type: 'mbath_mirror_wall',
     parts: [
-      { shape: 'box', size: [1.00, 0.90, 0.14], position: [-0.25, 1.60, 0], color: '#4a3428', roughness: 0.45, part: 'mirror-cabinet-carcass', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.94, 0.84, 0.012], position: [-0.25, 1.60, 0.072], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'mirror-cabinet-door', materialRole: 'mirror' },
-      { shape: 'box', size: [0.03, 0.72, 0.02], position: [-0.68, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-north', materialRole: 'lighting_fixture' },
-      { shape: 'box', size: [0.03, 0.72, 0.02], position: [0.18, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-south', materialRole: 'lighting_fixture' },
-      { shape: 'box', size: [0.50, 0.90, 0.03], position: [0.50, 1.60, -0.055], color: '#4a3428', roughness: 0.45, part: 'flat-mirror-frame', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.44, 0.84, 0.012], position: [0.50, 1.60, -0.035], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'flat-mirror', materialRole: 'mirror' },
-      { shape: 'box', size: [0.50, 0.03, 0.16], position: [0.50, 1.165, 0.0], color: '#5d3f2a', roughness: 0.5, part: 'open-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [0.90, 0.90, 0.14], position: [-0.25, 1.60, 0], color: '#4a3428', roughness: 0.45, part: 'mirror-cabinet-carcass', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.84, 0.84, 0.012], position: [-0.25, 1.60, 0.072], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'mirror-cabinet-door', materialRole: 'mirror' },
+      { shape: 'box', size: [0.03, 0.72, 0.02], position: [-0.63, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-north', materialRole: 'lighting_fixture' },
+      { shape: 'box', size: [0.03, 0.72, 0.02], position: [0.13, 1.60, 0.075], color: '#ffe2b0', emissive: '#ffd9a0', emissiveIntensity: 1.2, roughness: 0.6, part: 'face-light-south', materialRole: 'lighting_fixture' },
+      { shape: 'box', size: [0.50, 0.90, 0.03], position: [0.45, 1.60, -0.055], color: '#4a3428', roughness: 0.45, part: 'flat-mirror-frame', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.44, 0.84, 0.012], position: [0.45, 1.60, -0.035], color: '#c3d5d8', roughness: 0.08, metalness: 0.45, part: 'flat-mirror', materialRole: 'mirror' },
+      { shape: 'box', size: [0.50, 0.03, 0.16], position: [0.45, 1.165, 0.0], color: '#5d3f2a', roughness: 0.5, part: 'open-shelf', materialRole: 'shelf' },
     ],
   },
 

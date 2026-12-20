@@ -29,8 +29,8 @@
 
 | 点位 id | 类型 | 面板/键数 | 安装位置 | 解算 (x, z) | 高度 h (m) | 所属回路 | 控制组 / 角色 | 所在墙材质 | 采购色值 | 备注 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| sock_mbath_vanity | 插座 | 4 位 | w_mbath_east west 面 along=1.55 face_offset=0.04 | (2.6105, 1.28) | 0.95 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-04 迭代 mbath-mirror-full-width：镜柜加长成整片 z[1.05,2.55] 覆盖整条浴室柜上方，原沿位 2.32（z=2.05）落进镜柜投… |
-| sock_mbath_toilet | 插座 | 1 位 | w_mbath_east west 面 along=1.02 face_offset=-0.06 | (2.7105, 0.75) | 0.3 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-04 迭代 mbath-toilet-south-shift：马桶南移 z 0.15→0.45，智能盖预留插座随至沿位 0.42→0.72（z=0.45），与给水 … |
+| sock_mbath_vanity | 插座 | 4 位 | w_mbath_east west 面 along=1.62 face_offset=0.04 | (2.6105, 1.35) | 0.95 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-20 实测A=1.40修正：沿位1.55→1.62（z1.28→1.35） |
+| sock_mbath_toilet | 插座 | 1 位 | w_mbath_east west 面 along=1.02 face_offset=0.265 | (2.3855, 0.75) | 0.3 | ordinary_power_mbath | — | 剪力墙/inferred | `#f2ede2` | status=pending；2026-12-20 实测B=0.265修正挂载口径：face_offset -0.06→0.265，解算x由2.7105（东墙完成面以东60mm、埋墙内/旧包管口径）改到包管半高… |
 | sock_mbath_batheheater | 插座 | 1 位 | 绝对定位声明 (1.3, 2.3) | (1.3, 2.3) | 2.5 | dedicated_bath_heater_mbath | — | — | `#f2ede2` | 主卫浴霸插座（米家P1） |
 | heater_panel_mbath | 空调线控面板 | 1 位 | w_mbath_south north 面 along=2.02 face_offset=0 | (2.2004, 2.55) | 1.3 | — | — | 新隔墙/inferred | `#f2ede2` | 主卫浴霸面板（220V强电+通用穿线管） |
 
