@@ -1682,9 +1682,10 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       ...[-0.19, 0.19].flatMap((x) => [-0.14, 0.14].map((z) => ({ shape: 'box' as const, size: [0.035, 0.50, 0.035] as [number, number, number], position: [x, 0.25, z] as [number, number, number], color: '#4a382a', roughness: 0.55, part: `leg-${x < 0 ? 'left' : 'right'}-${z < 0 ? 'front' : 'back'}`, materialRole: 'cabinet_foot' }))),
       { shape: 'box', size: [0.45, 0.025, 0.35], position: [0, 0.5125, 0], color: '#5a4632', roughness: 0.5, part: 'tray', materialRole: 'countertop' },
       { shape: 'cylinder', size: [0.28, 0.22, 0.28], position: [0, 0.635, 0], color: '#c9a86a', roughness: 0.8, part: 'pot', materialRole: 'planter' },
-      { shape: 'rounded_box', size: [0.30, 0.22, 0.20], cornerRadius: 0.04, position: [0, 0.95, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'plant-low', materialRole: 'plant' },
-      { shape: 'rounded_box', size: [0.28, 0.22, 0.18], cornerRadius: 0.04, position: [0.06, 1.18, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'plant-mid', materialRole: 'plant' },
-      { shape: 'rounded_box', size: [0.24, 0.20, 0.16], cornerRadius: 0.04, position: [-0.05, 1.40, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'plant-high', materialRole: 'plant' },
+      { shape: 'cylinder', size: [0.03, 0.30, 0.03], position: [0, 0.85, 0], color: '#3a5a3a', roughness: 0.9, part: 'stem', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.30, 0.22, 0.20], cornerRadius: 0.04, position: [0, 0.84, 0], rotation: [0, 0, 0.25], color: '#4c6b45', roughness: 0.9, part: 'plant-low', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.28, 0.22, 0.18], cornerRadius: 0.04, position: [0.06, 1.00, 0.02], rotation: [0.2, 0, -0.2], color: '#58784d', roughness: 0.9, part: 'plant-mid', materialRole: 'plant' },
+      { shape: 'rounded_box', size: [0.24, 0.20, 0.16], cornerRadius: 0.04, position: [-0.05, 1.14, -0.02], rotation: [-0.2, 0, 0.3], color: '#46653f', roughness: 0.9, part: 'plant-high', materialRole: 'plant' },
     ],
   },
   {
