@@ -114,7 +114,7 @@ const KNOWN_FURNITURE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: 
 const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: string; note: string }> = [
   { routeId: 'strong-floor-oven-kitchen-oven', furnitureId: 'kitchen.cabinet_run_north_east', note: '2026-12-18 台式烤箱专线挪东墙：垫层末段柜下穿东北柜0.91m到东墙竖升，furniture_crossings显式声明' },
   { routeId: 'strong-power-mbath-service', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-16 台盆插座东墙嵌套：引线走镜柜背嵌套槽 0.92m，furniture_crossings 显式声明，包络桶 warning' },
-  { routeId: 'strong-light-mbath-mirror', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-18 台盆包管退台+半镜柜：镜柜面光引线走镜柜背服务路径穿入 0.26m，furniture_crossings 显式声明，包络桶 warning' },
+  { routeId: 'strong-light-mbath-mirror', furnitureId: 'mbath.mirror_cabinet', note: '2026-12-20 实测A=1.40半镜柜（旧退台口径作废）：镜柜面光引线走镜柜背服务路径穿入 0.26m，furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'strong-power-kitchen-appliance-cabinet', furnitureId: 'kitchen.west_low_cabinet', note: '2026-12-19 厨房西南矮柜插座只留1位h0.40：供电包络穿矮柜0.47m，furniture_crossings显式声明，包络桶warning' },
   { routeId: 'duct-hood-to-flue', furnitureId: 'kitchen.cabinet_hood_band', note: '2026-12-16 烟机吊柜带替代原装饰罩：带内竖升 0.67m（含顶板上段），furniture_crossings 显式声明，包络桶 warning' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
