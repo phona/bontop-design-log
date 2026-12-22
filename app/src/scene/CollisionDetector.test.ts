@@ -121,6 +121,25 @@ describe('CollisionDetector', () => {
       expect(pos.z).toBeGreaterThan(2.2);
     });
 
+    it('lets a capsule through a door wall flanked by collinear continuation walls (balcony door)', () => {
+      // 生活阳台门实测形态（2026-12-20）：门墙整段 820 即洞口，北续墙厚 200、
+      // 南续墙厚 215 共线相接。续墙端点扩张曾各吃半墙厚，缺口剩 620，
+      // 胶囊直径 600 只剩 12.5mm 中心窗口，实际走不进去。
+      const walls: WallSegment[] = [
+        { id: 'w_kit_west', x1: 7.4005, z1: -1.315, x2: 7.4005, z2: -0.145, thickness: 0.2, line_datum: 'centerline' },
+        { id: 'w_kit_balc_door', x1: 7.4005, z1: -0.145, x2: 7.4005, z2: 0.675, thickness: 0.215, line_datum: 'centerline', openings: [
+          { id: 'd_kit_balc', type: 'door', x: 7.4005, z: 0.265, width: 0.82, height: 2.4 },
+        ] },
+        { id: 'w_vrv_east', x1: 7.4005, z1: 0.675, x2: 7.4005, z2: 1.3575, thickness: 0.215, line_datum: 'centerline' },
+      ];
+      const cd = new CollisionDetector(walls);
+      let pos = { x: 7.9, y: 1.7, z: 0.265 };
+      for (let i = 0; i < 40; i++) {
+        pos = cd.tryMove(pos, { x: pos.x - 0.032, y: 1.7, z: 0.265 });
+      }
+      expect(pos.x).toBeLessThan(6.9);
+    });
+
     it('does not erode the door gap with longitudinal wall expansion', () => {
       const wallWithNarrowDoor: WallSegment[] = [
         { id: 'south', x1: -2, z1: 2, x2: 2, z2: 2,  thickness: 0.12, line_datum: 'centerline', openings: [

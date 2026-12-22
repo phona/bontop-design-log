@@ -113,7 +113,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       saveYamlFile(path, doc);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '沙发越界时 verify-rules 必须非零退出');
-      const m = output.match(/\[bounds\] furniture\/living_dining\/sofa_3seat: \(([\d.]+),([\d.]+)\) 超出 living_dining 范围/);
+      const m = output.match(new RegExp(`\\[bounds\\] furniture/living_dining/${sofa.type}: \\(([\\d.]+),([\\d.]+)\\) 超出 living_dining 范围`));
       assert.ok(m, 'anchor 沙发移出房间后 bounds 必须按解算位置告警');
       assert.ok(Math.abs(parseFloat(m[1]) - expectedX) <= 0.005, `bounds 告警 x 应为解算位 ${expectedX}，实为 ${m[1]}`);
       assert.ok(Math.abs(parseFloat(m[2]) - expectedZ) <= 0.005, `bounds 告警 z 应为解算位 ${expectedZ}，实为 ${m[2]}`);
@@ -151,7 +151,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       tv.z += 1.60;
       saveYamlFile(path, doc);
       const { output } = runVerifyRules(sandbox);
-      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv_east ↔ living_dining\/tv_65_mobile_stand 距离 ([\d.]+)m \(>1\.5m\)/);
+      const m = output.match(/\[proximity\] tv_socket_to_stand: sock_living_tv_east ↔ living_dining\/[^\s]+ 距离 ([\d.]+)m \(>1\.5m\)/);
       assert.ok(m, '移动电视架远离插座后 proximity b 侧必须按解算位置告警');
       assert.ok(parseFloat(m[1]) > 1.5, `邻近距离应 >1.5m，实为 ${m[1]}m`);
     } finally {
@@ -168,7 +168,7 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
       saveYamlFile(path, doc);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '定位失败时 verify-rules 必须非零退出');
-      assert.match(output, /\[furniture\] living_dining\/sofa_3seat \(ld\.sofa_3seat\): 定位解算失败/,
+      assert.match(output, /\[furniture\] living_dining\/[^\s(]+ \(ld\.sofa_3seat\): 定位解算失败/,
         '有 id 家具解不出位置时 furnitureItems 必须显形诊断，不得静默跳过');
     } finally {
       rmSync(sandbox, { recursive: true, force: true });

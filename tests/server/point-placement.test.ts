@@ -81,7 +81,7 @@ describe('point placement resolver (issue #98 S1/S2/S3)', () => {
 
   it('uses declared length as the mount-host width for continuous cabinet runs', () => {
     const host = mountHosts.get('kitchen.cabinet_run_north_oven');
-    assert.equal(host?.width, 0.6, 'length 型柜体的 mount 宿主宽必须取声明 length');
+    assert.equal(host?.width, 0.425, 'length 型柜体的 mount 宿主宽必须取声明 length（2026-12-19 碗柜425）');
     const point = electrical.find((item) => item.id === 'sock_kitchen_dishwasher');
     assert.ok(point);
     const { placement, diagnostic } = resolvePointPlacementInWalls(point, pointWalls, mountHosts);

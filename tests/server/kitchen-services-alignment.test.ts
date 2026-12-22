@@ -99,11 +99,11 @@ test('机器人给排水使用家具锚，随基站移动而不保留 absolute/x
 test('净水器移台盆下水槽柜西段（2026-12-18业主裁定），给水随机身家具锚、插座改相邻柜侧固定插座', () => {
   const purifier = Object.values(house.furnishings).flat().find((item) => item.id === 'kitchen.ro_purifier');
   assert.ok(purifier);
-  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: -0.4605, z: 0 } });
+  assert.deepEqual(purifier.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: -0.4005, z: 0 } }); // 2026-12-19 西侧留白150：RO随水槽东移0.2005
   assert.deepEqual(purifier.support, { kind: 'furniture', host: 'kitchen.cabinet_run_north_west', surface: 0.08 });
   const resolved = resolveFurniturePlacement(purifier, wallSegments, furnitureHostIndex(Object.values(house.furnishings).flat()));
   assert.ok(resolved.placement);
-  assert.ok(Math.abs(resolved.placement.x - 7.60) < 1e-9);
+  assert.ok(Math.abs(resolved.placement.x - 7.8005) < 1e-9); // 水槽中心8.0005以西0.20
   assert.ok(Math.abs(resolved.placement.z + 0.765) < 1e-9); // 2026-12-16 幕墙橱柜柜排后退，RO 随机身锚南移 0.10m
 
   const faucet = load<Array<Record<string, unknown>>>('config/plumbing.yaml').find((candidate) => candidate.id === 'faucet_kitchen_purifier');
@@ -119,7 +119,7 @@ test('净水器移台盆下水槽柜西段（2026-12-18业主裁定），给水�
   // 2026-12-16 幕墙橱柜方案：插座由北墙墙锚改挂东北柜北侧固定立板明装防溅盒
   // （双阶段预留线头+阻燃波纹软管，不挂幕墙/北墙、不装前拆活动背板）。
   assert.deepEqual(socket.mount, {
-    furniture_id: 'kitchen.cabinet_run_north_west', face: 'north', along: 0.1795,
+    furniture_id: 'kitchen.cabinet_run_north_west', face: 'north', along: 0.30, // 2026-12-19 留白150 RO轴线
     face_offset: -0.03, surface_gap: 0.003,
   });
   assert.equal(socket.wall, undefined);
@@ -168,8 +168,8 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
   const rawElectrical = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const pump = rawPlumbing.find((candidate) => candidate.id === 'pump_booster_reserve')!;
   assert.ok(pump);
-  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: -0.0405, z: 0 } });
-  assert.ok(Math.abs(pointPlan('pump_booster_reserve').x - 8.02) < 1e-9);
+  assert.deepEqual(pump.anchor, { source: 'furniture', id: 'kitchen.cabinet_run_north_west', offset: { x: 0.0195, z: 0 } });
+  assert.ok(Math.abs(pointPlan('pump_booster_reserve').x - 8.2205) < 1e-9); // 2026-12-19 留白150随水槽东移，包络西于隔板8.3955
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_booster_pump_reserve'), false);
   assert.equal(rawElectrical.some((candidate) => candidate.id === 'sock_kitchen_counter'), false);
 
@@ -199,10 +199,10 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 3],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 3 位（2026-12-19业主裁定由5位减定，与烤箱专线共4位）+ 西墙矮柜 1 位（2026-12-19只留1位排插扩展）+ 导台 2 位。
-    ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
-    ['sock_kitchen_dishwasher', 'socket', 9.3005, -0.785, 0.50, 1], // 2026-12-16 幕墙橱柜柜排后退南移 0.10m
-    ['sock_gbath_robot', 'socket', 8.1005, -1.085, 0.35, 1], // 2026-12-16 业主质疑西墙位：改北墙水槽柜内东端（w_kit_north south along 0.70）
-    ['sock_kitchen_purifier', 'socket', 7.60, -1.035, 0.55, 1], // 2026-12-18 RO移台盆下：挂水槽柜北侧固定立板 along 0.1795
+    ['sock_kitchen_island_floor', 'socket', 10.7205, 1.49, 0.50, 2], // 2026-12-20 全屋86盒定版（#374）：岛台两路改门垛南脸86盒 along3.32、h0.50
+    ['sock_kitchen_dishwasher', 'socket', 9.5215, -0.785, 0.50, 1], // 2026-12-19 留白150：碗柜西脸9.5015+0.02
+    ['sock_gbath_robot', 'socket', 8.301, -1.085, 0.35, 1], // 2026-12-19 留白150：along0.9005，隔板8.3955以西约95mm
+    ['sock_kitchen_purifier', 'socket', 7.8005, -1.035, 0.55, 1], // 2026-12-19 留白150：along0.30与RO轴线对齐
   ] as const;
   for (const [id, type, x, z, y, count] of expected) {
     const point = raw.find((candidate) => candidate.id === id);
@@ -237,7 +237,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const resolved = resolveMepRoutes(coordination, sources);
   // 2026-12-05 走地整改（2026-12-06 在新基线落地）：烤箱 / 洗碗机 / 机器人 / 净水器四个低位点改走垫层，
   // 原走顶专线由 strong-floor-* 接替；sock_kitchen_east_counter 已随厨房照明并线删除，不再有对应走地路线。
-  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier', 'sock_kitchen_island_floor']); // 2026-12-19 导台专线改走地
+  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']); // 岛台专线 2026-12-20 86盒定版（#374）改强电箱沿门垛南脸引下 conduit，不再走地
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
     // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。

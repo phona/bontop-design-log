@@ -114,7 +114,7 @@ circuits:
     capacity: "≤0.5kW（冰箱 + 网络设备/光猫路由 + 弱电箱服务位/燃气报警；方案值，交底按设备铭牌终核）"
     wire_size: "2.5mm²(φ16)"
     breaker: "C16A+漏保"
-    note: "2026-12-14 业主裁定：原 dedicated_kitchen_fridge（冰箱独立回路，外出不断电）改名并扩出为常开回路（中文口径「常开回路」），收冰箱、岛台网络设备电源 sock_gateway、弱电箱 sock_weakbox、燃气报警 sock_kitchen_gas；箱门贴「离家保电清单」（冰箱、网络、燃气报警不断电）。成员来源：sock_gateway / sock_weakbox 自 ordinary_power_living 移入，sock_kitchen_gas 自 ordinary_power_kitchen 移入。历史沿革：冰箱独立回路（外出不断电）；DEC-2026-10-03-R1 按 GB 55038 7.4.3-1 补 ≤30mA 漏保。DEC-2026-10-17-R20 成员由 sock_kitchen_fridge（已删除）重绑至 sock_fridge_living（客餐厅西侧位，2026-12-16 确认插座机身上方、2026-12-19 抬高至 h2.10m、status inferred，铭牌终核挂 blocker）；id 自此不再是历史名，语义为常开回路。走线 strong-ded-fridge 已删除，sock_fridge_living 新位走线待分期 4 走线专项。2026-12-14 落盘时确定：purpose: dedicated_load 与 dedicated_load: true 原样保留，语义为「专线常开、不再是单一负荷」——ElectricalCircuitPurpose 只有 lighting / hvac_power / dedicated_load / ordinary_power 四值（shared/types.ts），该布尔唯一作用是触发 lint 的 dedicated_parameters_pending warning（shared/electrical-lint.ts），不改变芯数、长度、断路器任何实算。"
+    note: "2026-12-14 业主裁定：原 dedicated_kitchen_fridge（冰箱独立回路，外出不断电）改名并扩出为常开回路（中文口径「常开回路」），收冰箱、岛台网络设备电源 sock_gateway、弱电箱 sock_weakbox、燃气报警 sock_kitchen_gas；箱门贴「离家保电清单」（冰箱、网络、燃气报警不断电）。成员来源：sock_gateway / sock_weakbox 自 ordinary_power_living 移入，sock_kitchen_gas 自 ordinary_power_kitchen 移入。历史沿革：冰箱独立回路（外出不断电）；DEC-2026-10-03-R1 按 GB 55038 7.4.3-1 补 ≤30mA 漏保。DEC-2026-10-17-R20 成员由 sock_kitchen_fridge（已删除）重绑至 sock_fridge_living（客餐厅西侧位，2026-12-16 确认插座机身上方、2026-12-19 抬高至 h2.10m、status inferred，铭牌终核挂 blocker）；id 自此不再是历史名，语义为常开回路。走线 strong-ded-fridge 已删除，sock_fridge_living 新位走线待分期 4 走线专项。2026-12-20业主定版全屋86盒通用：sock_gateway改门垛南脸埋86盒装面板（along3.10、h0.50），自强电箱沿垛南脸引下（不走地，与岛台专线分管并行），岛柜遮住、卸可拆防撞固定挪柜检修，藏线留头作废，见OI-120。2026-12-14 落盘时确定：purpose: dedicated_load 与 dedicated_load: true 原样保留，语义为「专线常开、不再是单一负荷」——ElectricalCircuitPurpose 只有 lighting / hvac_power / dedicated_load / ordinary_power 四值（shared/types.ts），该布尔唯一作用是触发 lint 的 dedicated_parameters_pending warning（shared/electrical-lint.ts），不改变芯数、长度、断路器任何实算。"
   - id: dedicated_kitchen_dishwasher
     panel_id: panel_strong
     purpose: dedicated_load
@@ -267,7 +267,7 @@ circuits:
     capacity: "≈3.5kW（导台 2 位插座单独专线，火锅/电磁炉等大功率小电，按实际电器终核）"
     wire_size: "4.0mm²(φ20)"
     breaker: "C20A+漏保"
-    note: "2026-12-19业主定版：导台插座单独一路专线供电，独立回路不与厨房台面/客餐厅共路，4.0mm²+C20A漏保；走地贴墙至导台东端上引，不穿原强电箱位承重柱（承重柱不能开孔）。2026-12-04 厨房导台墙插专用普通回路：sock_kitchen_island_floor 历史 id 保留，现为 w_ent_west 西脸 along=0.30、h=1.15、count=2；走线 strong-power-kitchen-island，由墙插沿导台东端柜侧下引，不再设置地面底盒。"
+    note: "2026-12-19业主定版：导台插座单独一路专线供电，独立回路不与厨房台面/客餐厅共路，4.0mm²+C20A漏保；自强电箱（烟管南侧门垛南脸、箱底1.65）沿垛南脸引下至86盒面板（2026-12-20业主定版全屋86盒通用，非地面穿出），不穿原强电箱位承重柱（承重柱不能开孔）。2026-12-04 厨房导台墙插专用普通回路：sock_kitchen_island_floor 历史 id 保留，原 w_ent_west 西脸 along=0.30、h=1.15、count=2 已作废；2026-12-20业主定版：改门垛南脸埋86盒装面板2位（along3.32、h0.50），岛柜遮住、卸可拆防撞固定挪柜检修，柜没进场正常墙插可用，藏线留头作废。"
   # 2026-12-09 业主裁定删除：原回路 ordinary_power_garden（panel_strong / ordinary_power / proposed，
   # 唯一成员 sock_garden，≈1.0kW / 2.5mm²(φ16) / C16A+漏保，2026-09-07-056 新增）随入户花园用电点位全删一并删除。
   # 供电路线 strong-power-garden 同步删除（config/mep-hvac-coordination.yaml），箱位 23→22。

@@ -217,13 +217,13 @@
 | living_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 客厅落地幕墙根部防水台（150 高 × 150 出檐常规口径，量级待量房核实）；竖面与水平台面由 sill_region 挂贴砖 |
 | mbath_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫西墙淋浴段玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
 | mbath_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卫北墙玻璃根部低矮墙；自家原始结构图 W:100 H:470，front+top 贴砖（2026-12-06 更正） |
-| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙北段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙中段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧西墙上段玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 主卧南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| study_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 书房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 西北次卧北墙玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 更正，旧 150×150 估算作废） |
-| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 东南客房南墙玻璃根部低矮墙；自家原始结构图 W:100 H:370。窗洞本身 LD115 不变，矮墙在室内侧；front+top 贴砖（2026-12-06 更正） |
+| master_bedroom_west_lower_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙北段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| master_bedroom_west_mid_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙中段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| master_bedroom_west_upper_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧西墙上段玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| master_bedroom_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 主卧南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| study_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 书房南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| bedroom_nw_north_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 西北次卧北墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
+| bedroom_se_south_waterproof_ledge | 飘窗 | 深 0.15m / 台高 0m | 东南客房南墙玻璃根部挡水台；原矮墙 W:100 H:370 现场已拆（2026-12-20 业主确认），窗洞本身 LD115 不变，完成状态按客厅同口径 150 高×150 出檐估算、待现场复核，front+top 贴砖 |
 | kitchen_north_waterproof_ledge | 飘窗 | 深 0.1m / 台高 0m | 厨房北窗玻璃根部低矮墙；自家原始结构图 W:100 H:370，front+top 贴砖（2026-12-06 补齐） |
 
 ## 5. 太阳定位参数

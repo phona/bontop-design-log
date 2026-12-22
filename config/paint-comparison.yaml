@@ -10,6 +10,12 @@ version: 1
 # 顶面是独立选择：仅 model-geometry.yaml 房间条目 ceiling_finish.paint=true 的房间纳入顶面面积，
 # footprint 取 model-geometry.yaml 的 resolved room area；缺少该声明表示该房间顶面未选涂装。
 # room_finish_source 只校验墙面 room intent，不推导或要求顶面涂装集合与墙面集合一致。
+# 已知不含/口径登记（2026-12-19 M4 盲审后登记，算量消费方以此为准、勿当已含）：
+# - 书房上飘西端面外露段（柱后口袋，约 0.59 平方米）未计：faces 无部分端面机制，声明 start_end 会连贴柱段一起计。
+# - 书房西墙柱南北端面（合计约 1.68 平方米）未计：paint_band 无端面表达（同墙端/台阶面既有口径）；北端面被 L 柜遮挡。
+# - 顶面漆口径（存量）：顶面面积 = 房间 footprint − 铝扣板区，不扣上飘占地；书房上飘占地约 3.16 平方米
+#   与飘窗底面漆（underside）同平面重复计入顶面——该处实际顶面是上飘底（2.163）而非原顶（2.909）。
+#   全屋同类上飘占地均有此口径，属存量问题，2026-12-19 只登记不在 PR #364 扩大修；修时须逐房扣 bay footprint。
 # 门窗洞口一律按实扣除，扣除量由 shared/paint-scope.ts 从声明与 openings 几何相交实算——
 # **禁止在这里手写洞口面积常量**（C05 曾手写一个自算的洞口面积，口径漏了 3 樘门且不可复核，已废）。
 area_source: 'config/layout/model-geometry.yaml#walls[].finish.paint_bands'

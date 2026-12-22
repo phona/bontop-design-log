@@ -80,7 +80,7 @@ const SHAFT_USERS = [
   'strong-floor-study-desk-south', // 2026-12-19 书桌南移南段簇专线（原 strong-floor-study-parent-desk 更名/改道）
   'strong-floor-waterbar-s1-waterbar-s1',
   'strong-power-kitchen-island',
-  'strong-power-weakbox',
+  // 2026-12-19 强电箱挪门垛后 strong-power-weakbox 改墙面下引，不再引用竖井，退出本表。
 ] as const;
 /** 红线路由 strong-ded-bathheaters-mbath 的关系步型序列（2026-11-23 通长假梁改道后 7 步）。 */
 const MBATH_KINDS = ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'];
@@ -325,7 +325,7 @@ test('C2：沙发 +0.20m——只改一处声明，家具全跟随、墙插支�
 
   // 家具跟随（2026-12-10 批 A：落地灯与中心地插已删，不再跟随；2026-12-10 半去客厅化：
   // 原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，随沙发走）。
-  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.low_chest_south', 'ld.low_chest_north']) {
+  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.sofa_back_rattan_tv']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);
