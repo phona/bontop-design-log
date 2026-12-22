@@ -66,6 +66,8 @@ export type PlacementItem = {
   z?: number;
   status?: 'measured' | 'likely' | 'inferred' | 'pending';
   position_status?: 'measured' | 'likely' | 'inferred' | 'pending';
+  /** 面板朝室外（如外机插座挂外墙外侧脸）：与所属房间异侧是裁定本身，异侧检查豁免；须在 config 显式声明。 */
+  outdoor_face?: boolean;
 };
 
 export type PlacementIssue = {
@@ -269,7 +271,7 @@ export function checkWallPointPlacements(
     // 渲染面 vs 房间实际面：沿墙点位由 wall_side 定法线，与所属房间质心异侧即报错
     // （坐标压墙线 + 缺 wall_side 时会渲到背面）。
     const roomCentroid = item.room ? roomCentroids?.get(item.room) : undefined;
-    if (roomCentroid && datum && axis) {
+    if (roomCentroid && datum && axis && !item.outdoor_face) {
       const left = { x: -dz / Math.hypot(dx, dz), z: dx / Math.hypot(dx, dz) };
       let normalSign: number;
       if (item.wall_side) {

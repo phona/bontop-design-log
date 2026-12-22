@@ -82,7 +82,7 @@ function currentCheckpointSection(): string {
   markdown += `- **本包要做什么**：${escapeCell(currentPackage.description)}\n`;
   if (effectiveReadiness(currentPackage) === 'blocked' || currentPackage.blockers?.length) {
     markdown += '- **开工前先关闭**：\n';
-    for (const blockerId of currentPackage.blockers ?? []) {
+    for (const blockerId of (currentPackage.blockers ?? []).filter((id: string) => !blockerIsClosed(blockerById.get(id)))) {
       const blocker = blockerById.get(blockerId);
       markdown += `  - \`${blockerId}\` ${blocker ? `${escapeCell(blocker.item)}；解除条件：${escapeCell(blocker.clears_when)}` : '阻塞项引用待维护'}\n`;
     }
@@ -106,7 +106,8 @@ function currentCheckpointSection(): string {
   markdown += '\n### 工作包进度导航\n\n| 顺序 | 工作包 | 执行状态 | 开工条件 | 未通过检查数 | 付款/放行门槛 |\n|---:|---|---|---|---:|---|\n';
   for (const pkg of orderedPackages) {
     const pendingChecks = packageChecks(pkg).filter((check: AnyRecord) => auditStatusFor(pkg.id, check.id) !== 'passed').length;
-    markdown += `| ${pkg.sequence} | [${pkg.id}｜${escapeCell(pkg.name)}](#${pkg.id.toLowerCase()}) | ${effectivePackageStatus(pkg)} | ${effectiveReadiness(pkg)} | ${pendingChecks} | ${gateStatus(pkg)} |\n`;
+    const navStatus = pkg.actual_progress ? `${pkg.actual_progress.state}（实际进度）` : effectivePackageStatus(pkg);
+    markdown += `| ${pkg.sequence} | [${pkg.id}｜${escapeCell(pkg.name)}](#${pkg.id.toLowerCase()}) | ${navStatus} | ${effectiveReadiness(pkg)} | ${pendingChecks} | ${gateStatus(pkg)} |\n`;
   }
   return `${markdown}\n`;
 }
@@ -258,10 +259,11 @@ budgetMd += '\n## 预算审计规则\n\n';
 for (const rule of control.control.rules) budgetMd += `- [ ] ${rule}\n`;
 
 let scheduleMd = header('一期施工计划', controlRelPath, [controlRelPath, roadmapRelPath]);
-scheduleMd += '## 状态说明\n\n`not_started → in_progress → ready_for_inspection → passed`；发现问题进入 `failed`，现场条件不满足时为 `blocked`。\n\n';
+scheduleMd += '## 状态说明\n\n`not_started → in_progress → ready_for_inspection → passed`；发现问题进入 `failed`，现场条件不满足时为 `blocked`。\n\n双轴口径（2026-12-22 状态对齐）：「当前进度」优先显示 `actual_progress` 实际进度登记（现场事实：已开始/基本完工/开槽一半），无登记的包显示门禁 status；「是否具备开工条件」是门禁 readiness，仍要求依赖包 passed/waived 且 blocker 有证据关闭。实际进度登记不代表验收通过，`passed` 仍须验收记录与证据；仍有实质意义的 blocker（结构、空调深化、水电接口冻结等）未全局豁免，继续挂在相关未来包上。\n\n';
 scheduleMd += '## 施工顺序\n\n| 顺序 | 系统编号 | 施工项目 | 这一步具体做什么 | 参考工期 | 前一步必须完成 | 是否具备开工条件 | 当前进度 | 尚未解决的事项 | 预算 |\n|---:|---|---|---|---:|---|---|---|---|---:|\n';
 for (const pkg of control.work_packages.filter((item: AnyRecord) => item.sequence < 900)) {
-  scheduleMd += `| ${pkg.sequence} | ${pkg.id} | ${escapeCell(pkg.name)} | ${escapeCell(pkg.description)} | ${range(pkg.duration_workdays)} | ${list(pkg.dependencies)} | ${effectiveReadiness(pkg)} | ${effectivePackageStatus(pkg)} | ${list(pkg.blockers)} | ${money(pkg.budget.planned_cny)} |\n`;
+  const actual = pkg.actual_progress ? `${pkg.actual_progress.state}（实际进度 ${pkg.actual_progress.as_of}：${escapeCell(pkg.actual_progress.note)}）` : effectivePackageStatus(pkg);
+  scheduleMd += `| ${pkg.sequence} | ${pkg.id} | ${escapeCell(pkg.name)} | ${escapeCell(pkg.description)} | ${range(pkg.duration_workdays)} | ${list(pkg.dependencies)} | ${effectiveReadiness(pkg)} | ${actual} | ${list((pkg.blockers ?? []).filter((id: string) => !blockerIsClosed(blockerById.get(id))))} | ${money(pkg.budget.planned_cny)} |\n`;
 }
 scheduleMd += '\n## 全局阻塞项\n\n| ID | 状态 | 事项 | 解除条件 |\n|---|---|---|---|\n';
 for (const blocker of control.global_blockers) scheduleMd += `| ${blocker.id} | ${blocker.status} | ${escapeCell(blocker.item)} | ${escapeCell(blocker.clears_when)} |\n`;
@@ -402,7 +404,7 @@ for (const phase of roadmap.phases ?? []) {
 }
 projectChecklist += '\n## 当前应推进的工作包\n\n';
 if (currentPackage) {
-  const blockerNames = (currentPackage.blockers ?? []).map((id: string) => blockerById.get(id)?.item ?? id);
+  const blockerNames = (currentPackage.blockers ?? []).filter((id: string) => !blockerIsClosed(blockerById.get(id))).map((id: string) => blockerById.get(id)?.item ?? id);
   const nextCheck = nextCheckpoint(currentPackage);
   const currentAction = nextCheck?.can_run_while_blocked
     ? '施工就绪保持 blocked；当前可推进预交房设计/资料准备'
