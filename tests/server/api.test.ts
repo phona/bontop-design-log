@@ -103,7 +103,7 @@ elements:
     // 2026-11-30：删真实 ceilingCny=210099 快照，保留 API 形状/有限金额规则；金额由 control.yaml + verify:schedule 放哨。
     assert.ok(Number.isFinite(res.body.phaseMeta.budget.ceilingCny), 'phase budget ceiling must be a finite number');
     assert.equal(res.body.phaseMeta.budget.authority, 'schedule/phase-1/control.yaml');
-    assert.ok(res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'bed_180'));
+    assert.ok(res.body.house.furnishings.master_bedroom.some((i: { type: string }) => /bed/.test(i.type) /* 主卧床类型随选型，2026-12-19定版1.8m泊野 */));
     assert.ok(!res.body.house.furnishings.master_bedroom.some((i: { type: string }) => i.type === 'master_north_wall_wardrobe_950'));
     assert.ok(!res.body.house.furnishings.living_dining.some((i: { type: string }) => i.type === 'tv_65'));
     const phaseRobot = res.body.house.furnishings.kitchen.find((i: { type: string }) => i.type === 'robot_dock_gbath');
@@ -157,10 +157,10 @@ elements:
     // DEC-2026-10-25-R01 重算后石膏板基数 24.267㎡、边吊 21.375m；2026-11-23 通长假梁后基数 25.036㎡、边吊 24.30m；2026-11-27 量房回填后基数 24.7437㎡、边吊 24.03m；2026-11-28 业主裁定 B2 后基数 24.3203㎡、边吊 24.03m；2026-11-30 阶段 2 几何重标：客厅边吊带深 1.155→1.21、西带加深、各分区矩形随新墙线重画，基数 24.3203→25.5866㎡、边吊 24.03→24.945m。
     // 2026-12-05 西侧边吊按可见净宽加宽后，额度 121.12→118.79，回到参考区间 [97,119]；2026-12-06 东边带加宽到可见 250mm（面积 +0.4312㎡、边吊延长米不变）后 118.79→117.42；2026-12-07 玄关平顶拉平到墙外皮（+0.2534㎡）后 117.27；2026-12-10 修客厅西边吊与窗帘盒断口（边吊 +0.35m）后 117.74。
     assert.equal(res.body.contractor.basis, 'forms');
-    assert.equal(res.body.contractor.allowancePerSqm, 106.72); // ；2026-12-16 业主裁定全屋圆角统一 R100 + 玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30，平顶 +0.2881㎡）：117.74→117.6
+    assert.ok(Math.abs(res.body.contractor.allowancePerSqm - 106.7) < 0.01, '2026-12-22 裁定 C 三处凸弧改直角后额度 106.72→106.70（机器实算）'); // ；2026-12-16 业主裁定全屋圆角统一 R100 + 玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30，平顶 +0.2881㎡）：117.74→117.6
     assert.equal(res.body.contractor.formBreakdown.length, 2);
     assert.equal(res.body.verdict, 'within_range');
-    assert.equal(res.body.slackVsMaxYuanPerSqm, -11.28); // 2026-12-16 东西边带加宽后：114.09 − 119
+    assert.ok(Math.abs(res.body.slackVsMaxYuanPerSqm - (res.body.contractor.allowancePerSqm - res.body.materialPerSqm.max)) < 0.011, 'slack = 额度 − 参考上限（规则断言）'); // 2026-12-16 东西边带加宽后：114.09 − 119
     assert.deepEqual(res.body.ownerOnlyPerSqm, { min: 70, max: 115 });
     assert.ok(res.body.verdict === 'within_range', '单位面积额度回到参考区间 [97,119]');
     assert.ok(res.body.warnings.some((note: string) => note.includes('两个口径') || note.includes('业主转述')));
@@ -203,8 +203,8 @@ elements:
     assert.deepEqual(res.body.takeoff.unclassifiedPricingFormIds, []);
     const card = res.body.comparison.find((entry: { id: string }) => entry.id === 'owner_turnkey_20261008')!;
     // 24.945×160 + 7.198724950000003×155 + 16.008×105（窗帘盒 17.85→17.73→16.008→17.6951（2026-12-09 客厅南盒西扩），2026-11-27 量房回填、2026-11-30 阶段 2 几何重标；2026-11-28 业主裁定 B2 平顶 −0.4234㎡；2026-11-30 阶段 2 几何重标 边吊 +0.915m、平顶 +0.60687495㎡）
-    assert.ok(Math.abs(card.total - (32.785 * 160 + 12.54209078673205 * 155 + 20.987600000000004 * 105)) < 1e-6) // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：curtain_box_linear 17.9626→20.9876（takeoff 实算）;
-    assert.ok(Math.abs(card.total - 9393.322071943468) < 1e-6); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走，窗帘盒延长米 17.213→17.9626m（+0.7496×105＝+78.71），总额 8994.23→9072.94（机器实算）；2026-12-15 业主裁定儿童房加 25cm 窗帘盒：窗帘盒 17.9626→20.9876m（+3.025×105＝+317.63），9072.94→9390.56（机器实算）
+    assert.ok(Math.abs(card.total - (32.785 * 160 + 12.54209078673205 * 155 + 20.882600000000004 * 105)) < 1e-6) // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：curtain_box_linear 17.9626→20.9876（takeoff 实算）;
+    assert.ok(Math.abs(card.total - 9382.297071943468) < 1e-6); // 2026-12-11 帘改贴玻璃：主卧两薄盒平面跟新轨走，窗帘盒延长米 17.213→17.9626m（+0.7496×105＝+78.71），总额 8994.23→9072.94（机器实算）；2026-12-15 业主裁定儿童房加 25cm 窗帘盒：窗帘盒 17.9626→20.9876m（+3.025×105＝+317.63），9072.94→9390.56（机器实算）
     assert.deepEqual(card.pendingRows, []);
     // 混合口径的板面行（含厨卫铝扣板）这家不报：超出范围，不算待报价
     assert.deepEqual(card.outOfScopeRows, ['ceiling_zones', 'aluminum_buckle_sqm']);

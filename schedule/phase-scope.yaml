@@ -44,20 +44,25 @@ phases:
         exclude_ids: [study.desk, study.chair, study.seasonal_wardrobe_wall, study.seasonal_wardrobe_step_north, study.seasonal_wardrobe_step_south]
       living_dining:
         # placed：沙发/门内半高柜/餐桌/四椅/岛台/圆凳；count-only：灯。
-        include_ids: [ld.sofa_3seat, ld.entry_half_height_cabinet, ld.dining_table, ld.dining_chair_n, ld.dining_chair_e, ld.dining_chair_s, ld.dining_chair_w, ld.island, ld.island_cabinet_e, ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_stool_w, ld.island_stool_e]
+        include_ids: [ld.study_desk, ld.study_chair, ld.sofa_3seat, ld.entry_half_height_cabinet, ld.dining_table, ld.dining_chair_n1, ld.dining_chair_n2, ld.dining_chair_s1, ld.dining_chair_s2, ld.island, ld.island_cabinet_e, ld.island_cabinet_w, ld.island_cabinet_w_filler, ld.island_stool_w, ld.island_stool_e]
         include_types: [ceiling_light]
         # 一期不显示通顶柜是故意的：按 ID 排 ld.wall_cabinet_tall 这一件，
         # 不是排 wall_cabinet_tall 这个 type（将来新柜子不会被顺手排掉）。
         # 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，边几/脚凳同为二期小件，继续排除。
         exclude_ids: [ld.wall_cabinet_tall, ld.tv_wall_low, ld.tv_65, ld.side_table, ld.footstool, ld.floor_lamp, ld.plant_fiddle]
       bedroom_nw:
-        # 一期只留窗帘与灯（均 count-only，无 id 可指名）；床/衣柜/桌椅/置物架留二期。
-        include_ids: []
+        # B案（2026-12-18 23:55）：儿童房永远卧室，双侧400落地柜当期做纳入一期；
+        # 床/衣柜/置物架留二期，书桌椅已挪客厅（ld.study_*），插座全留。
+        include_ids: [bnw.bedside_cabinet, bnw.bedside_cabinet_north]
         include_types: [curtain_set, ceiling_light]
+        exclude_ids: []
       bedroom_se:
         # placed：床/衣柜；count-only：床垫/灯。
-        include_ids: [bese.bed_180, bese.wardrobe_180]
+        include_ids: [bese.bed_180, bese.wardrobe_180, bese.bedside_cabinet, bese.bedside_cabinet_north]
         include_types: [mattress_150, ceiling_light]
+        # 2026-12-18 23:02业主裁定（取代22:56预留）：客房双侧落地床头柜400×400×500当期做（老人用，23:09床南移0.15加宽），
+        # 纳入一期；防倾倒锚固扫筋避双联底盒。儿童房B案双柜亦当期做（见bedroom_nw）。
+        exclude_ids: []
       kitchen:
         # placed：北墙三段/桥/东墙两段/西墙矮柜/灶/烟机/吊柜带/水槽/洗碗机/机器人；count-only：地柜/吊柜/台面/灯计数。热水器 2026-12-15 迁 balcony 段。
         # 洗碗机 2026-11-15 一二期对调进一期（#152）：include_ids 纳入 kitchen.dishwasher，exclude_ids 移除。

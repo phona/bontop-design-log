@@ -90,9 +90,9 @@ describe('Stage 2：anchor 沙发仍受 clearance 通道校验', () => {
       // 由 −0.02 改成 +0.255（南侧通道 = 9.68 − (8.00 + offset.z + 1.325) = 0.355 − offset.z）。
       // 2026-12-11 roam3 评审 P0-2：电视 z 8.00→7.70（北移 0.30m），同一 0.10m 通道所需的 offset.z
       // 由 +0.255 改成 +0.555（南侧通道 = 9.68 − (7.70 + offset.z + 1.325) = 0.655 − offset.z）；断言值 0.10m 不变，规则本身不变。
-      setSofaOffsetZ(sandbox, 0.555);
+      setSofaOffsetZ(sandbox, 0.48); // 2026-12-19 源氏沙发2.8m半宽1.40，南通道=9.68-(7.70+offset+1.40)=0.58-offset，0.10m需offset=0.48
       const { output } = runVerifyRules(sandbox);
-      assert.match(output, /\[clearance\] living_dining\/sofa_3seat: south侧通道 0\.10m \(<0\.5m\)/,
+      assert.match(output, /\[clearance\] living_dining\/[^\s:]+: south侧通道 0\.10m \(<0\.5m\)/,
         'anchor 沙发南移后 clearance 必须按解算位置告警');
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
@@ -103,7 +103,7 @@ describe('Stage 2：anchor 沙发仍受 clearance 通道校验', () => {
     const sandbox = makeSandbox();
     try {
       const { output } = runVerifyRules(sandbox);
-      assert.doesNotMatch(output, /\[clearance\] living_dining\/sofa_3seat/,
+      assert.doesNotMatch(output, /\[clearance\] living_dining\/[^\s:(]+ \(ld\.sofa_3seat\)/,
         '真实配置的沙发不得误报 clearance');
       // 注意：此处不钉 bed_150 / wardrobe_180 等绝对家具的具体通道数值——
       // 那些是真实工程的历史坐标，规则对已知状态的输出由正例覆盖；
@@ -122,7 +122,7 @@ describe('Stage 2：anchor 沙发仍受 clearance 通道校验', () => {
       saveHouseYaml(path, doc);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '定位失败时 verify-rules 必须非零退出');
-      assert.match(output, /\[clearance\] living_dining\/sofa_3seat \(ld\.sofa_3seat\): 定位解算失败/,
+      assert.match(output, /\[clearance\] living_dining\/[^\s(]+ \(ld\.sofa_3seat\): 定位解算失败/,
         '清单内家具解不出位置时 clearance 必须显形诊断，不得静默跳过');
     } finally {
       rmSync(sandbox, { recursive: true, force: true });

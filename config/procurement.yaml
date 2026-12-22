@@ -181,21 +181,21 @@ materials:
     notes: ["电动版，主卧/客厅/父母房/书房已预留电源"]
 
   - id: bed_180_01
-    name: "1.8m 实木床"
+    name: "2.0m 实木床（主卧，id保留）"
     room: null
     category: 家具
     current_stage: selection
     waste_rate: 1
     unit: 张
-    notes: ["P0补录，到店确认型号价格"]
+    notes: ["2026-12-19晚主卧床换回2m暂定源氏木语Y09BB0004胡桃色白蜡木低铺2.0×2.0 ¥3,239.35（非真黑胡桃木）；外径未给，下单前须客服书面确认外宽≤2060mm，未闭环、未下单"]
   - id: mattress_180_01
-    name: "1.8m 独立袋装弹簧床垫"
+    name: "2.0m 独立袋装弹簧床垫（主卧，id保留）"
     room: null
     category: 家具
     current_stage: selection
     waste_rate: 1
     unit: 张
-    notes: ["P0补录，到店确认型号价格"]
+    notes: ["2026-12-19晚暂定蓝盒子Z1 2.0×2.0适中款22cm ¥3,883.65（京东南宁补贴口径、100天试睡、5年质保），未下单"]
   - id: wardrobe_240_01
     name: "2.4m 定制衣柜"
     room: null

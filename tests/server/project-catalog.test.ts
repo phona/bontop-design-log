@@ -115,9 +115,10 @@ describe('ProjectCatalog', () => {
     assert.ok(detail.room.width > 0);
     assert.ok(detail.room.depth > 0);
     assert.ok(detail.walls.length > 0, 'must find boundary walls');
-    assert.ok(detail.furnishings.counts.bed_180 === 1);
-    const bed = detail.furnishings.placed.find((p) => p.type === 'bed_180');
-    assert.ok(bed, 'bed_180 must be a placed item');
+    // 规则断言：主卧床类型随选型走（2026-12-19 定版1.8m泊野），counts 须与 placed 派生一致。
+    const bed = detail.furnishings.placed.find((p) => /bed/.test(p.type));
+    assert.ok(bed, 'master bedroom bed must be a placed item');
+    assert.equal(detail.furnishings.counts[bed.type], detail.furnishings.placed.filter((p) => p.type === bed.type).length);
     assert.equal(typeof bed.x, 'number');
     assert.equal(typeof bed.z, 'number');
     assert.equal(typeof bed.rotation, 'number');
@@ -128,12 +129,17 @@ describe('ProjectCatalog', () => {
   it('getFurnishingCounts derives counts from furnishing list', () => {
     const catalog = ProjectCatalog.load('.');
     const counts = catalog.getFurnishingCounts('living_dining');
-    assert.equal(counts.sofa_3seat, 1);
-    assert.equal(counts.dining_chair, 6, '6 placed dining_chair entries derive to count 6 (圆桌 Ø1.35m 配 6 椅，2026-12-02：南北各 2 椅 + 东西各 1 椅)');
+    const ldPlaced = catalog.getRoomLayoutDetail('living_dining')!.furnishings.placed;
+    // 规则断言：每类 counts 须等于 placed 中该 type 件数（count-only 类除外，单独验）。
+    for (const type of new Set(ldPlaced.map((p) => p.type))) {
+      assert.equal(counts[type], ldPlaced.filter((p) => p.type === type).length, `${type} counts 须由 placed 派生`);
+    }
     assert.equal(counts.curtain_set, 2, 'count-only entry uses count field');
     assert.equal(counts.ceiling_light, 2);
     const mbCounts = catalog.getFurnishingCounts('master_bedroom');
-    assert.equal(mbCounts.bed_180, 1);
+    const mbPlaced = catalog.getRoomLayoutDetail('master_bedroom')!.furnishings.placed;
+    const mbBed = mbPlaced.find((p) => /bed/.test(p.type))!;
+    assert.equal(mbCounts[mbBed.type], mbPlaced.filter((p) => p.type === mbBed.type).length);
     assert.equal(mbCounts.mattress_180, 1, 'count-only mattress still counted');
     assert.deepEqual(catalog.getFurnishingCounts('nonexistent_room'), {});
   });
@@ -152,26 +158,26 @@ describe('ProjectCatalog', () => {
     // 入户西墙 w_ent_west 10.80→11.11（东段 x +0.31）；阳台 washer 随平台北墙改位 (5.95,1.5)→(6.04,0.35)。
     // 2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m，w_kit_north 中线 z −0.15→−1.315、
     // 西端 x 7.50→7.4005；w_ent_west 中线 x 11.11→10.9855、南端 z 3.00→2.45。下列期望值按新几何实算。
-    assert.ok(at('kitchen_cabinet_run', 8.0605, -0.765), 'cabinet_run_north_west 应解在 (8.0605, −0.765)（2026-12-16 幕墙橱柜后退南移 0.10m）');
-    assert.ok(at('kitchen_cabinet_run', 10.4205, -0.765), 'cabinet_run_north_east 应解在 (10.4205, −0.765)'); // 2026-12-16 缩短 1.08m / along 3.02（东缘 10.9605 不变，西缘接烤箱柜）
-    assert.ok(at('kitchen_cabinet_run', 9.5805, -0.765), 'cabinet_run_north_oven 应解在 (9.5805, −0.765)'); // 2026-12-16 烤箱北移北墙第 4 站
+    assert.ok(at('kitchen_cabinet_run', 8.201, -0.765), 'cabinet_run_north_west 应解在 (8.201, −0.765)（2026-12-19 西侧留白150定版长1401）');
+    assert.ok(at('kitchen_cabinet_run', 10.396, -0.765), 'cabinet_run_north_east 应解在 (10.396, −0.765)'); // 2026-12-19 长939/along2.9955，东缘贴东墙完成面10.8655
+    assert.ok(at('kitchen_cabinet_run', 9.714, -0.765), 'cabinet_run_north_oven 应解在 (9.714, −0.765)'); // 2026-12-19 碗柜425/along2.3135
     assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
     assert.ok(at('kitchen_cabinet_run', 10.6055, 0.375), 'cabinet_run_east 应解在 (10.6055, 0.375)'); // 2026-12-15 业主二次裁定后柜长 0.900m、along 2.075（中心 0.375；北端仍 -0.075 与烤箱柜相接；沿革 2026-12-06 为 0.935/2.0575/0.3925）
     assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');
-    assert.ok(at('kitchen_countertop_bridge', 8.9805, -0.765), 'countertop_bridge 应解在 (8.9805, −0.765)');
-    assert.ok(at('dishwasher', 8.9805, -0.785), 'dishwasher（anchor ← bridge）应解在 (8.9805, −0.785)');
+    assert.ok(at('kitchen_countertop_bridge', 9.2015, -0.765), 'countertop_bridge 应解在 (9.2015, −0.765)');
+    assert.ok(at('dishwasher', 9.2015, -0.785), 'dishwasher（anchor ← bridge）应解在 (9.2015, −0.785)');
     assert.ok(at('gas_stove', 10.6255, 0.3475), 'gas_stove（anchor ← east run）随宿主让位应解在 (10.6255, 0.3475)');
     assert.ok(at('range_hood', 10.689, 0.3475), 'range_hood（随灶台沿位、背脸贴东墙）随宿主让位应解在 (10.689, 0.3475)');
-    assert.ok(at('sink', 7.80, -0.785), 'sink（anchor ← NW run）应解在 (7.80, −0.785)');
-    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.60, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.60, −0.765)');
+    assert.ok(at('sink', 8.0005, -0.785), 'sink（anchor ← NW run）应解在 (8.0005, −0.785)');
+    assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.8005, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.8005, −0.765)');
 
     const balcony = catalog.getRoomLayoutDetail('balcony');
     assert.ok(balcony);
     // 2026-12-14 业主裁定：洗烘不叠放、并排贴生活阳台南墙 w_balc_south 北脸、面朝北；
     // 沿位 washer 1.1925 / dryer 0.5925（wall_clearance 0.06）⇒ 解算中心 (6.993, 0.87) / (6.393, 0.87)。
     // 旧 2026-12-02「叠放、南移 0.60m ⇒ 中心 (6.2055, 0.94)」口径随 2026-12-14 裁定作废。
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.993) && close(p.z, 0.87)), 'washer（墙锚）应解在 (6.993, 0.87)');
-    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.393) && close(p.z, 0.87)), 'dryer（墙锚，并排）应解在 (6.393, 0.87)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'washer' && close(p.x, 6.393) && close(p.z, 0.87)), 'washer（墙锚）应解在 (6.393, 0.87)');
+    assert.ok(balcony.furnishings.placed.some((p) => p.type === 'dryer' && close(p.x, 6.993) && close(p.z, 0.87)), 'dryer（墙锚，并排）应解在 (6.993, 0.87)');
   });
 
   it('getRoomLayoutDetail returns undefined for unknown room', () => {

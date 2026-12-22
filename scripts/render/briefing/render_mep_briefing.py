@@ -18,7 +18,7 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 不一致时计数告警——忘传 --config-root 也不会静默标错高度。
 
 可读性口径源自 2026-11-28 水电 CAD v2（仓外 render_v2.py，本文件为其
-入仓移植+扩展）：一系统一张、干线粗+中文短名、支线细不标注、待核附页；
+入仓移植+扩展）：一系统一张、干线粗+中文短名、支线细不标注、待核章；
 2026-12-16 业主追加：全中文标注（点位中文名+高度）+ 按区域分图放大，
 全屋汇一张看不清。同日业主看区域全线图后再次否定密麻：「线不是端到端、
 到了一个点还会拐出去」——181 条路线是逐点串联支线，全程画出必然密麻。
@@ -49,7 +49,7 @@ config/layout/model-geometry.yaml 房间边界顶点求包络（仅定图幅，�
 交底设计有出入，我也不是都知道尺寸」）：区域点位图家具外廓由极淡
 升为可辨灰线，大件/固定家具（柜体/床/沙发/餐桌/台盆/电器等，椅凳
 与软装小件不标防密麻）在外廓中心标中文名 + 长×深 mm，尺寸取 DXF
-A-FURN 外框包络（与模型同源，不另算摆位）；施工包附页加分区域
+A-FURN 外框包络（与模型同源，不另算摆位）；对照表与表格章加分区域
 家具尺寸表（平面范围 x/z + 外廓周边关联点位），交底时点位与家具
 边沿相对关系一眼可核。分系统全屋图不标家具尺寸（密麻），看区域图。
 
@@ -60,6 +60,16 @@ A-FURN 外框包络（与模型同源，不另算摆位）；施工包附页加�
 DXF 文字位置，看起来像线走到一半断掉。分组时按引线实体特征剔除
 （紧跟 TEXT、一端落在文字左沿中点公式处）；剔除后真实自由端只剩
 内联坐标串联节点等个位数，补节点圆点给落点，图面每条线两端有交代。
+
+标注引线（2026-12-19 引线悬空修复）：LabelPlacer 旧估宽把数字/字母
+也按全角算再乘 1.18，文本框膨胀约 1.5 倍，左置标注的引线端点落在
+虚构框边、离真实文字悬空。现文本尺寸走 matplotlib 真实测量
+（get_window_extent，失败时东亚宽度加权兜底：全角 1em、半角
+0.55em、无膨胀系数），引线端点锚真实包围盒朝点位一侧的边中点并
+自检（端点距包围盒 >2mm 直接报错）；引线一律中性灰细点线与管线
+实线分开，图例明示「灰细线＝标注引线，非管线」；贴身标注（点位
+距文本包围盒 <300mm）不画引线。区域点位图仍零走线——引线只是
+标注指向，不是管线。
 """
 from __future__ import annotations
 
@@ -67,6 +77,7 @@ import argparse
 import math
 import re
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -81,6 +92,7 @@ from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Circle, Ellipse, Polygon as MplPolygon, Rectangle  # noqa: E402
+from matplotlib.text import Text as MplText  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]  # scripts/render/briefing/ → 仓根
 
@@ -115,6 +127,15 @@ POINT_STYLE = {
 # 与干线拉开约 2.5 倍不糊成一片（2026-12-16 业主：细线不够明显）
 ROUTE_LINEWIDTHS = {"trunk": 3.2, "home_run": 1.9, "branch": 1.25}
 ROUTE_ALPHAS = {"trunk": 1.0, "home_run": 0.95, "branch": 0.92}
+
+# 标注引线：中性灰细点线，与专业色管线实线一眼分开（图例同源引用
+# 这组常量，图面与图例线样不许各写一份）。贴身标注不画引线；
+# 引线端点距真实文本包围盒超限即报错，不许悬空交付。
+LEADER_COLOR = "#757575"
+LEADER_LINEWIDTH = 0.7
+LEADER_LINESTYLE = ":"
+LEADER_MIN_DISTANCE_MM = 300.0
+LEADER_ANCHOR_TOLERANCE_MM = 2.0
 
 TYPE_LABEL = {
     "socket": "插座", "floor_socket": "地插", "switch": "开关",
@@ -290,7 +311,7 @@ def extract_point_name(point: dict, room_name: str) -> tuple[str, bool]:
     return _dedupe_label(name), True
 
 
-# 退役/不施工判据（2026-12-16 业主裁定：不进区域/分系统图，进待核附页
+# 退役/不施工判据（2026-12-16 业主裁定：不进区域/分系统图，进待核章
 # 标不施工）。判据必须窄：note 里泛泛出现「退役/作废」多指旧位/旧路线
 # （如 switch_master_bay 保留为预留面板、pump 旧 type 退役），误伤会把
 # 要施工的点藏掉。故只认点位本体的明确表述，逐条核对原文后定版：
@@ -304,7 +325,7 @@ RETIRED_PHRASES = (
 
 
 def retired_reason(point: dict) -> str | None:
-    """点位是否退役/不施工；是则返回附页标注原因，否则 None。"""
+    """点位是否退役/不施工；是则返回待核章标注原因，否则 None。"""
     note = str(point.get("note") or "")
     for phrase, reason in RETIRED_PHRASES:
         if phrase in note:
@@ -483,7 +504,7 @@ FURNITURE_ZH = {
     "gas_stove": "灶台", "range_hood": "烟机", "sink": "水槽柜",
     "robot_dock_gbath": "机器人基站", "toilet": "马桶",
     "mb_washbasin_cabinet": "台盆柜", "vanity": "台盆柜",
-    "mirror_cabinet_gbath": "镜柜", "water_heater": "热水器",
+    "mirror_cabinet_gbath": "镜柜", "mbath_mirror_wall": "镜柜", "water_heater": "热水器",
     "washer": "洗衣机", "dryer": "烘干机",
     "garden_entry_station": "入户柜",
 }
@@ -803,7 +824,7 @@ class BriefingData:
                 name, fallback = extract_point_name(point, room_name)
                 self.fallback_names += int(fallback)
                 self.points[point["id"]] = {**point, "_zh_name": name}
-        # 退役/不施工点位：区域/分系统图剔除，只进待核附页标不施工
+        # 退役/不施工点位：区域/分系统图剔除，只进待核章标不施工
         self.retired = {pid: retired_reason(p)
                         for pid, p in self.points.items()
                         if retired_reason(p) is not None}
@@ -833,7 +854,7 @@ class BriefingData:
 
         DXF 家具文字不带房间；区域归属不能按裁切窗猜——客卫台盆在
         区域2裁切窗内但属区域5。中心落在哪个房间多边形里归哪个，
-        都不在（如贴墙中心压线）返回 None，附页显形不猜。
+        都不在（如贴墙中心压线）返回 None，对照表显形不猜。
         """
         for rid, room in self.rooms.items():
             corners = [self.vertices[vid]
@@ -871,20 +892,127 @@ class BriefingData:
         return min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
 
 
+def estimate_text_size_mm(text, fontsize, mm_per_pt):
+    """东亚宽度加权估算文本尺寸（mm）：全角 1em、半角 0.55em。
+
+    只作真实测量不可用时的兜底；不乘任何膨胀系数——旧口径
+    len(text)*1.18 把数字/字母也按全角算，框宽膨胀约 1.5 倍，
+    左置标注引线端点因此悬空（2026-12-19 修复）。
+    """
+    em = sum(1.0 if unicodedata.east_asian_width(ch) in ("W", "F")
+             else 0.55 for ch in text)
+    return (max(em, 0.55) * fontsize * mm_per_pt,
+            fontsize * mm_per_pt * 1.04)
+
+
+def measure_text_size_mm(ax, text, fontsize, mm_per_pt, bold=False,
+                         renderer=None):
+    """真实测量文本尺寸（mm，数据坐标口径）。
+
+    用未挂 axes 的 Text + get_window_extent 量像素宽高，换算 pt
+    再乘 mm_per_pt；量不到（无 figure/渲染器异常）时退东亚宽度
+    加权估算，不退回旧的膨胀估宽。
+    """
+    try:
+        fig = ax.figure
+        if renderer is None:
+            renderer = fig.canvas.get_renderer()
+        probe = MplText(0, 0, text,
+                        fontproperties=FONT_B if bold else FONT,
+                        fontsize=fontsize, va="bottom", ha="left")
+        probe.set_figure(fig)
+        bbox = probe.get_window_extent(renderer=renderer)
+        pt_per_px = 72.0 / fig.dpi
+        return (bbox.width * pt_per_px * mm_per_pt,
+                bbox.height * pt_per_px * mm_per_pt)
+    except Exception:
+        return estimate_text_size_mm(text, fontsize, mm_per_pt)
+
+
+def _bbox_distance_to_point(px, py, bbox):
+    """点到包围盒 (x0, y0, x1, y1) 的距离（mm）；盒内/边上为 0。"""
+    x0, y0, x1, y1 = bbox
+    dx = max(x0 - px, 0.0, px - x1)
+    dy = max(y0 - py, 0.0, py - y1)
+    return math.hypot(dx, dy)
+
+
+def leader_anchor_for_bbox(px, py, bbox):
+    """引线端点：真实包围盒朝点位一侧的边中点，返回 (tx, ty, side)。
+
+    点位在盒左/右优先锚左/右边中点（斜置标注的常态），点位在盒
+    正上/正下方锚顶/底边中点；点位落盒内时锚最近边中点。
+    """
+    x0, y0, x1, y1 = bbox
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if px < x0:
+        return x0, cy, "left"
+    if px > x1:
+        return x1, cy, "right"
+    if py < y0:
+        return cx, y0, "bottom"
+    if py > y1:
+        return cx, y1, "top"
+    side, (tx, ty) = min(
+        (("left", (x0, cy)), ("right", (x1, cy)),
+         ("bottom", (cx, y0)), ("top", (cx, y1))),
+        key=lambda item: abs(px - item[1][0]) + abs(py - item[1][1]))
+    return tx, ty, side
+
+
+def check_leader_anchor(endpoint, bbox, text=""):
+    """引线自检：端点距文本包围盒 >2mm 即报错（悬空不许交付）。"""
+    dist = _bbox_distance_to_point(endpoint[0], endpoint[1], bbox)
+    if dist > LEADER_ANCHOR_TOLERANCE_MM:
+        raise ValueError(
+            f"标注引线端点悬空：{text!r} 端点 {endpoint} 距文本包围盒 "
+            f"{bbox} {dist:.1f}mm > {LEADER_ANCHOR_TOLERANCE_MM:g}mm")
+    return dist
+
+
 class LabelPlacer:
-    """贪心标注避让：按候选偏移依次试，取第一个不与已放标注重叠的位置。"""
+    """贪心标注避让：按候选偏移依次试，取第一个不与已放标注重叠的位置。
+
+    文本框尺寸真实测量（measure_text_size_mm），避让盒与引线锚点
+    都按真实包围盒；贴身标注（点位距包围盒 <300mm）不画引线，
+    远置标注画中性灰细点线，端点锚包围盒朝点位边中点并自检。
+    """
 
     def __init__(self, mm_per_pt: float, view=None):
         self.boxes: list[tuple[float, float, float, float]] = []
         self.mm_per_pt = mm_per_pt
         self.view = view
+        self._renderer = None
+        self._renderer_fig = None
 
     def reserve(self, x, y, w, h):
         self.boxes.append((x, y, w, h))
 
+    def _get_renderer(self, ax):
+        # 每图缓存一个 renderer：逐标注新建渲染器纯浪费，
+        # get_window_extent 只量字、不触发整图绘制。
+        if self._renderer_fig is not ax.figure:
+            self._renderer = ax.figure.canvas.get_renderer()
+            self._renderer_fig = ax.figure
+        return self._renderer
+
+    def _artist_bbox(self, ax, artist, fallback):
+        """已落图文本的真实包围盒（数据坐标 mm）；量不到退 fallback。"""
+        try:
+            bb = artist.get_window_extent(renderer=self._get_renderer(ax))
+            (x0, y0), (x1, y1) = ax.transData.inverted().transform(
+                [(bb.x0, bb.y0), (bb.x1, bb.y1)])
+            return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+        except Exception:
+            return fallback
+
     def place(self, ax, x, y, text, color, fontsize, bold=False):
-        w = max(1, len(text)) * fontsize * self.mm_per_pt * 1.18
-        h = fontsize * self.mm_per_pt * 1.45
+        try:
+            renderer = self._get_renderer(ax)
+        except Exception:
+            renderer = None
+        w, h = measure_text_size_mm(ax, text, fontsize, self.mm_per_pt,
+                                    bold=bold, renderer=renderer)
         offsets = []
         for gap in (130, 420, 760):
             offsets += [(gap, gap), (gap, -h - gap), (-w - gap, gap),
@@ -907,14 +1035,27 @@ class LabelPlacer:
             if best is None or overlap < best[2]:
                 best = (bx, by, overlap)
         bx, by = best[0], best[1]
-        # 引线走曼哈顿折线（先横后竖），斜引线也是图面尖刺来源之一
-        tx, ty = bx + (w if bx < x else 0), by + h / 2
-        ax.plot([x, tx, tx], [y, y, ty],
-                color=color, lw=0.55, alpha=0.55)
-        ax.text(bx, by, text, fontproperties=FONT_B if bold else FONT,
-                fontsize=fontsize, color=color, va="bottom", ha="left",
-                zorder=30)
-        self.boxes.append((bx, by, w, h))
+        artist = ax.text(bx, by, text,
+                         fontproperties=FONT_B if bold else FONT,
+                         fontsize=fontsize, color=color, va="bottom",
+                         ha="left", zorder=30)
+        bbox = self._artist_bbox(ax, artist, (bx, by, bx + w, by + h))
+        self.boxes.append((bbox[0], bbox[1],
+                           bbox[2] - bbox[0], bbox[3] - bbox[1]))
+        # 贴身标注不画引线：文字就在点位边上，引线只添线头噪音，
+        # 还容易被误读成走线（区域点位图零走线口径）。
+        if _bbox_distance_to_point(x, y, bbox) >= LEADER_MIN_DISTANCE_MM:
+            tx, ty, side = leader_anchor_for_bbox(x, y, bbox)
+            check_leader_anchor((tx, ty), bbox, text)
+            # 引线走曼哈顿折线、末段垂直入锚边，斜引线是图面尖刺
+            # 来源之一；中性灰细点线与管线实线分开。
+            if side in ("left", "right"):
+                xs, ys = [x, x, tx], [y, ty, ty]
+            else:
+                xs, ys = [x, tx, tx], [y, y, ty]
+            ax.plot(xs, ys, color=LEADER_COLOR, lw=LEADER_LINEWIDTH,
+                    linestyle=LEADER_LINESTYLE, alpha=0.9, zorder=9)
+        return bbox
 
 
 def _in_bounds(x, y, bounds, pad=0):
@@ -958,17 +1099,21 @@ def room_label_anchor(x, y, text, point_centers, view=None):
 
 class Sheet:
     def __init__(self, data: BriefingData, title: str, subtitle: str,
-                 bounds, version_label: str):
+                 bounds, version_label: str, side_panel: bool = False):
         self.data = data
         self.title = title
         self.bounds = bounds
         self.version_label = version_label
+        self.side_panel = side_panel
         self.fig = plt.figure(figsize=(16.54, 11.69), dpi=220)  # A3 横向
-        self.ax = self.fig.add_axes([0.012, 0.198, 0.976, 0.727])
+        # 右侧对照栏（2026-12-18 业主裁定：删附录，尺寸表放插座图右侧
+        # 对照翻阅）：图面收窄到左 64%，右 34% 放本区点位/家具对照表。
+        ax_w = 0.632 if side_panel else 0.976
+        self.ax = self.fig.add_axes([0.012, 0.198, ax_w, 0.727])
         x0, x1, y0, y1 = bounds
         # 等比补齐图幅，避免裁切窗长宽比拉伸几何
         view_w, view_h = x1 - x0, y1 - y0
-        target = (16.54 * 0.976) / (11.69 * 0.727)
+        target = (16.54 * ax_w) / (11.69 * 0.727)
         if view_w / view_h < target:
             grow = (view_h * target - view_w) / 2
             x0, x1 = x0 - grow, x1 + grow
@@ -980,9 +1125,9 @@ class Sheet:
         self.ax.set_ylim(y0, y1)
         self.ax.set_aspect("equal")
         self.ax.axis("off")
-        mm_per_pt = (x1 - x0) / (16.54 * 0.976 * 72)
+        mm_per_pt = (x1 - x0) / (16.54 * ax_w * 72)
         self.placer = LabelPlacer(mm_per_pt, view=self.view)
-        self.scale_denominator = max(1, round((x1 - x0) / (16.54 * 0.976 * 25.4)))
+        self.scale_denominator = max(1, round((x1 - x0) / (16.54 * ax_w * 25.4)))
         self._header(subtitle)
 
     def _header(self, subtitle):
@@ -1003,12 +1148,43 @@ class Sheet:
                       "点位施工前现场复尺",
                       fontproperties=FONT_B, fontsize=11, color="#B71C1C")
 
+    def draw_side_panel(self, title: str, sections: list):
+        """右侧对照栏：sections=[(小标题, [行...])]，与左图同页对照。"""
+        x0, x1, y_top, y_bot = 0.656, 0.988, 0.885, 0.198
+        self.fig.patches.append(Rectangle(
+            (x0, y_bot), x1 - x0, y_top - y_bot, facecolor="#FAFAFA",
+            edgecolor="#9E9E9E", lw=0.9, transform=self.fig.transFigure,
+            clip_on=False, zorder=0))
+        self.fig.text(x0 + 0.008, y_top - 0.026, title,
+                      fontproperties=FONT_B, fontsize=12.5)
+        lines = []
+        for heading, rows in sections:
+            lines.append((heading, True))
+            for row in rows:
+                for part in wrap_text(str(row), 46):
+                    lines.append((part, False))
+        avail = y_top - 0.045 - y_bot - 0.008
+        line_h = min(0.0165, avail / max(1, len(lines)))
+        fontsize = max(6.8, min(9.0, line_h / 0.00205))
+        y = y_top - 0.045
+        for text, bold in lines:
+            y -= line_h
+            if bold:
+                self.fig.patches.append(Rectangle(
+                    (x0 + 0.004, y - line_h * 0.18), x1 - x0 - 0.008,
+                    line_h * 1.05, facecolor="#ECEFF1", edgecolor="none",
+                    transform=self.fig.transFigure, clip_on=False, zorder=0))
+            self.fig.text(x0 + 0.008, y, text,
+                          fontproperties=FONT_B if bold else FONT,
+                          fontsize=fontsize, va="baseline")
+
     def footer(self, legend_items, note,
                scale_note="干线带中文名、支线不逐条标名"):
         """页脚图例框 + 图注 + 比例尺。图例在图面外，不遮图。
 
         legend_items 每项 (kind, color, label, lw)：
-        kind=line 线样 / circle 点位圈 / dashed_circle 待核虚线圈 /
+        kind=line 线样 / dashed_line 虚线样 / dotted_line 点线样 /
+        circle 点位圈 / dashed_circle 待核虚线圈 /
         cross_circle 退役灰圈打叉 / dot 实心节点 / text 纯文字说明。
         旧三元组 (color, name, dashed) 兼容转 line。
         """
@@ -1034,10 +1210,12 @@ class Sheet:
             if x + sym_w + text_w > 0.982 and x > 0.062:
                 x, y = 0.062, y - 0.027
             cy = y + 0.0045
-            if kind in ("line", "dashed_line"):
+            if kind in ("line", "dashed_line", "dotted_line"):
                 self.fig.lines.append(Line2D(
                     [x, x + 0.028], [cy, cy], color=color, lw=lw,
-                    linestyle=(0, (4, 2)) if kind == "dashed_line" else "-",
+                    linestyle=((0, (4, 2)) if kind == "dashed_line"
+                               else LEADER_LINESTYLE
+                               if kind == "dotted_line" else "-"),
                     transform=self.fig.transFigure, clip_on=False,
                     solid_capstyle="round"))
             elif kind in ("circle", "dashed_circle", "cross_circle", "dot"):
@@ -1115,6 +1293,7 @@ class Sheet:
                 "A-GLAZING": ("#2F6FB2", 1.1, "-"),
                 "A-DOOR": ("#424242", 0.9, "-"),
                 "A-FURN": ("#D7D7D7", 0.5, "-"),
+                "A-FURN-CUTOUT": ("#2F6FB2", 1.0, "-"),
                 "C-CEIL": ("#BBDEFB", 0.7, (0, (6, 4))),
             }.get(layer)
             if style:
@@ -1150,7 +1329,20 @@ class Sheet:
                                   edgecolor="none", pad=1.6))
                     self.placer.reserve(lx, ly, len(text) * 260, 420)
 
-    def draw_furniture_labels(self, room_ids, z_clip=None):
+    def draw_cutout_labels(self):
+        """柜体开孔/隔板小标（DXF A-FURN-CUTOUT 文字）：水槽开孔/机器人舱/隔板。"""
+        for e in self.data.ents:
+            if e.dxf.layer != "A-FURN-CUTOUT" or e.dxftype() != "TEXT":
+                continue
+            ins = e.dxf.insert
+            if not _in_bounds(ins.x, ins.y, self.view):
+                continue
+            self.ax.text(ins.x, ins.y, e.dxf.text.strip(), fontproperties=FONT,
+                         fontsize=6.5, color="#2F6FB2", ha="center", va="center",
+                         zorder=24, bbox=dict(facecolor="white", alpha=0.75,
+                                              edgecolor="none", pad=1.0))
+
+    def draw_furniture_labels(self, room_ids, z_clip=None, numbers=None):
         """区域图家具尺寸标注：大件家具中心标中文名 + 长×深 mm。
 
         只标本区房间的家具（中心所在房间判定，见 _room_at），客餐厅
@@ -1164,7 +1356,7 @@ class Sheet:
             if item.get("room") not in room_ids:
                 continue
             if item["type"] == "mirror_cabinet_gbath":
-                continue  # 与台盆柜同心，图面只标台盆柜（附页仍列）
+                continue  # 与台盆柜同心，图面只标台盆柜（对照表仍列）
             if z_clip is not None and item.get("room") == "living_dining":
                 z = -item["y"] / 1000
                 if not (z_clip[0] - 0.3 <= z <= z_clip[1] + 0.3):
@@ -1172,6 +1364,11 @@ class Sheet:
             if not _in_bounds(item["x"], item["y"], self.view):
                 continue
             text = furniture_label_text(item)
+            if numbers:
+                n = numbers.get((item["type"], round(item["x"]),
+                                 round(item["y"])))
+                if n:
+                    text = f"F{n} {text}"
             self.ax.text(
                 item["x"], item["y"], text, fontproperties=FONT,
                 fontsize=7.5, color="#616161", ha="center", va="center",
@@ -1297,7 +1494,7 @@ class Sheet:
         return drawn
 
     def draw_points(self, layers, room_ids=None, label_all=False,
-                    point_radius=48, fontsize=8):
+                    point_radius=48, fontsize=8, numbers=None):
         """画点位圈+中文标注；圈与标注靠 group_point_entities 一一配对。
 
         区域图按圈心是否落在本区 bounds（+250mm 容差）与点位 room
@@ -1339,6 +1536,8 @@ class Sheet:
                     point.get("height"),
                     parse_point_text(item["text"])[1])
             text = name
+            if numbers and pid in numbers:
+                text = f"{numbers[pid]}.{text}"
             if height is not None:
                 text += f" 高{height:g}m"
             if count and int(count) > 1:
@@ -1379,7 +1578,7 @@ def _pending_name(pid: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 施工包附页（2026-12-16 业主「搞」）：点位尺寸表 / 回路表 / 开关控制表 /
+# 对照表与表格章（2026-12-16 业主「搞」）：点位尺寸表 / 回路表 / 开关控制表 /
 # 开槽前确认。交底图是定位图，电工不能直接放线；施工包解决「点位放哪
 # （距墙角/门边尺寸+高度）、接哪个回路、用多大线管、开关控哪盏灯」。
 # 数据链与图面同源：点位平面坐标读 DXF 点位圈心（解算坐标），墙段几何读
@@ -1506,6 +1705,83 @@ def point_wall_text(point: dict) -> str:
     return "吊顶/绝对定位"
 
 
+def _room_bbox(data, room_id):
+    room = getattr(data, "rooms", {}).get(room_id or "")
+    if not room:
+        return None
+    vertices = getattr(data, "vertices", {})
+    corners = [vertices[vid] for vid in room.get("boundary", [])
+               if vid in vertices]
+    if not corners:
+        return None
+    xs = [c[0] for c in corners]; zs = [c[1] for c in corners]
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def _third_label(value, lo, hi, labels):
+    if hi - lo < 0.01:
+        return labels[1]
+    t = (value - lo) / (hi - lo)
+    return labels[0] if t < 1 / 3 else labels[2] if t > 2 / 3 else labels[1]
+
+
+def point_position_text(data, point: dict) -> str:
+    """点位所在墙面方位+段（东墙北段/北墙东段…），对照栏定位用。
+
+    2026-12-18 业主：「附录上配上位置，光名称没用」——墙 id
+    （w_mbath_east）电工看不懂，按墙段几何+房间包络译成方位：
+    竖墙按点位在房间东西半定东/西墙、沿 z 三分定北/中/南段；
+    横墙同理。坐标读 DXF 圈心，不另算摆位。"""
+    entity = data.point_entities.get(point["id"])
+    bbox = _room_bbox(data, point.get("room"))
+    if point.get("wall") and point["wall"] in data.walls and bbox:
+        wall = data.walls[point["wall"]]
+        a = data.vertices[wall["from"]]; b = data.vertices[wall["to"]]
+        if entity:
+            px, pz = entity["x"] / 1000, -entity["y"] / 1000
+        elif point.get("along") is not None:
+            length = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            t = float(point["along"]) / length
+            px, pz = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        else:
+            return point_wall_text(point)
+        x0, x1, z0, z1 = bbox
+        if abs(b[1] - a[1]) >= abs(b[0] - a[0]):  # 竖墙（南北走向）
+            side = "东墙" if px >= (x0 + x1) / 2 else "西墙"
+            seg = _third_label(pz, z0, z1, ("北段", "中段", "南段"))
+        else:  # 横墙（东西走向）
+            side = "北墙" if pz <= (z0 + z1) / 2 else "南墙"
+            seg = _third_label(px, x0, x1, ("西段", "中段", "东段"))
+        return f"{side}{seg}"
+    mount = point.get("mount") or {}
+    if mount.get("furniture_id"):
+        return "柜体挂载"
+    if point.get("host_intent"):
+        # host_intent 常以英文 id 开头（ac_master 内机取电…），剥掉
+        text = re.sub(r"^[A-Za-z0-9_.]+\s*", "", str(point["host_intent"]))
+        return text[:14]
+    return "吊顶/地面定位"
+
+
+def furniture_position_text(data, item: dict) -> str:
+    """家具靠哪面墙+段：外框边距房间包络最近边 <350mm 判靠墙。"""
+    bbox = _room_bbox(data, item.get("room"))
+    if not bbox:
+        return "位置待定"
+    x0, x1, z0, z1 = bbox
+    fx0, fx1 = item["x0"] / 1000, item["x1"] / 1000
+    fz0, fz1 = -item["y1"] / 1000, -item["y0"] / 1000
+    cx, cz = (fx0 + fx1) / 2, (fz0 + fz1) / 2
+    gaps = [(fx0 - x0, "西墙"), (x1 - fx1, "东墙"),
+            (fz0 - z0, "北墙"), (z1 - fz1, "南墙")]
+    gap, side = min(gaps)
+    if side in ("东墙", "西墙"):
+        seg = _third_label(cz, z0, z1, ("北段", "中段", "南段"))
+    else:
+        seg = _third_label(cx, x0, x1, ("西段", "中段", "东段"))
+    return f"靠{side}{seg}" if gap < 0.35 else f"{side}侧中部"
+
+
 def point_spec_text(point: dict) -> str:
     parts = []
     if point.get("count"):
@@ -1579,11 +1855,24 @@ def region_index_for_point(data, point: dict) -> int:
     return len(REGIONS) - 1
 
 
-def construction_point_rows(data) -> list[list[list[str]]]:
-    """按区域分组的点位尺寸表行（退役点不进表，待核附页已标不施工）。"""
+ELECTRIC_TYPES = {
+    "socket", "floor_socket", "switch", "switch_2way", "network",
+    "ac_controller", "strong_panel", "weak_panel", "dome", "downlight",
+    "ceiling_light", "night_light", "motion_sensor",
+}
+
+
+def construction_point_rows(data, electric: bool | None = None) -> list[list[list[str]]]:
+    """按区域分组的点位尺寸表行（退役点不进表，待核章已标不施工）。
+
+    electric=True 只电点位（插座章右侧对照栏），False 只水/空调点位，
+    None 全量。"""
     grouped: list[list[list[str]]] = [[] for _ in REGIONS]
     for point in data.points.values():
         if point["id"] in data.retired:
+            continue
+        if electric is not None and \
+                (str(point.get("type")) in ELECTRIC_TYPES) != electric:
             continue
         entity = data.point_entities.get(point["id"])
         height, count, _mm = resolve_label_height_count(
@@ -1599,6 +1888,8 @@ def construction_point_rows(data) -> list[list[list[str]]]:
             height_text,
             spec,
             point_status_text(data, point),
+            point_position_text(data, point),
+            point["id"],
         ]
         grouped[region_index_for_point(data, point)].append(row)
     for rows in grouped:
@@ -1606,7 +1897,7 @@ def construction_point_rows(data) -> list[list[list[str]]]:
     return grouped
 
 
-def furniture_rows(data) -> list[list[list[str]]]:
+def furniture_rows(data, electric: bool | None = None) -> list[list[list[str]]]:
     """分区域家具尺寸表行（大件/固定件，与区域图标注同筛选）。
 
     尺寸 = DXF 外框长×深 mm；平面范围为本地坐标 x（东）/ z（南）
@@ -1630,6 +1921,9 @@ def furniture_rows(data) -> list[list[list[str]]]:
         for point in data.points.values():
             if point["id"] in data.retired or point.get("room") != room:
                 continue
+            if electric is not None and \
+                    (str(point.get("type")) in ELECTRIC_TYPES) != electric:
+                continue
             entity = data.point_entities.get(point["id"])
             if entity is None:
                 continue
@@ -1646,6 +1940,8 @@ def furniture_rows(data) -> list[list[list[str]]]:
             f"x {item['x0'] / 1000:.2f}–{item['x1'] / 1000:.2f} / "
             f"z {-item['y1'] / 1000:.2f}–{-item['y0'] / 1000:.2f}",
             related_text or "—",
+            furniture_position_text(data, item),
+            (item["type"], round(item["x"]), round(item["y"])),
         ])
     for rows in grouped:
         rows.sort(key=lambda r: (r[1], r[0]))
@@ -1740,12 +2036,60 @@ def control_rows(topology: dict, points: dict) -> list[list[str]]:
     return rows
 
 
+def point_number_map(data, region_idx: int, electric: bool) -> dict:
+    """图面点位编号：与右侧对照栏行号同序同号。"""
+    rows = construction_point_rows(data, electric=electric)[region_idx]
+    return {r[8]: i for i, r in enumerate(rows, start=1)}
+
+
+def furniture_number_map(data, region_idx: int) -> dict:
+    rows = furniture_rows(data)[region_idx]
+    return {r[6]: i for i, r in enumerate(rows, start=1)}
+
+
+def side_panel_sections(data, region_idx: int, electric: bool):
+    """区域图右侧对照栏内容：本区点位尺寸 + 家具尺寸 + 本区纠正注记。
+
+    原对照表与表格章的点位/家具尺寸表按区域拆进对应区域图右侧
+    （2026-12-18 业主裁定删附录、对照翻阅），不再独立成页。"""
+    rows = construction_point_rows(data, electric=electric)[region_idx]
+    # 编号与图面点位标注前缀一一对应（2026-12-18 业主：附录配位置、
+    # 光名称没用）：每行带房间+墙面方位段+距墙角/门边+高度。
+    point_lines = []
+    for i, r in enumerate(rows, start=1):
+        spec = "" if r[5] == "—" else f" {r[5]}"
+        status = "" if r[6] == "—" else f" {r[6]}"
+        point_lines.append(
+            f"{i}. {r[0]}｜{r[1]}{r[7]}｜{r[3]}｜高{r[4]}{spec}{status}")
+    furn = furniture_rows(data, electric=electric)[region_idx]
+    furn_lines = []
+    for i, r in enumerate(furn, start=1):
+        related = "" if r[4] == "—" else f"｜关联:{r[4]}"
+        furn_lines.append(
+            f"F{i}. {r[0]}｜{r[1]}{r[5]}｜{r[2]}mm{related}")
+    sections = [(f"本区{'电' if electric else '水与空调'}点位尺寸表（{len(rows)}个，高度mm）",
+                 point_lines or ["无"])]
+    if furn_lines:
+        sections.append((f"本区家具尺寸（{len(furn)}件，长×深mm）", furn_lines))
+    if electric and region_idx == 0:
+        sections.append(("厨房备用线头（2026-12-18批准）", [
+            "北墙每柜段、东墙灶下、岛台各留一备用线头，挂厨房普通回路；",
+            "绝缘封端无裸铜，标签写明回路与用途，封柜前逐根拍照；",
+            "验收核对标签与照片，无标签判不合格（check_kitchen_spare_wire_heads）。"]))
+    if electric and region_idx == 3:
+        sections.append(("主卧Wi-Fi落位纠正（2026-12-18，同步电工）", [
+            "主卫梳妆台AP取消：主卫不做AP、不留AP位，台面不走网线；",
+            "主卧网口东墙北段h0.30低位2位不变；",
+            "节点入住后放北墙小桌子绿植后，网线沿墙角短截上引。"]))
+    return sections
+
+
 class TableSheet:
     """施工包表格页（A3 横向，与图面同页眉/横幅口径）。"""
 
     def __init__(self, title: str, subtitle: str, version_label: str):
         self.fig = plt.figure(figsize=(16.54, 11.69), dpi=220)
-        self.fig.text(0.012, 0.962, f"邦泰璟和 701 · 水电施工包 · {title}",
+        self.fig.text(0.012, 0.962, f"邦泰璟和 701 · 水电交底图 · {title}",
                       fontproperties=FONT_B, fontsize=19)
         self.fig.text(0.012, 0.932, subtitle, fontproperties=FONT,
                       fontsize=10.5, color="#333333")
@@ -1756,7 +2100,7 @@ class TableSheet:
             edgecolor="#EF6C00", transform=self.fig.transFigure,
             clip_on=False))
         self.fig.text(0.02, 0.901,
-                      "施工包解决点位定位与回路 · 走线仍为候选线（M-CAND）"
+                      "对照表与表格章解决点位定位与回路 · 走线仍为候选线（M-CAND）"
                       "非放线依据 · 槽路按走线总则现场排 · 点位施工前现场复尺",
                       fontproperties=FONT_B, fontsize=11, color="#B71C1C")
         self.fig.text(0.012, 0.02,
@@ -1841,97 +2185,68 @@ def curtain_cabinet_rows() -> list[list[str]]:
          "不顶玻璃；设后挡水条"],
         ["工序顺序", "①水电止步预留线头 ②橱柜后退5–8cm、开过线孔、配前拆背板、柜底清扫点胶饵 "
          "③柜体就位后接软管装明装盒、台面打胶收口"],
+        ["备用线头", "北墙每柜段、东墙灶下、岛台各留一备用线头挂厨房普通回路；"
+         "绝缘封端无裸铜、标签写明回路与用途、封柜前逐根拍照，"
+         "验收核对标签与照片，无标签判不合格（2026-12-18业主批准）"],
         ["验收", "空腔宽度卷尺量、背板徒手拆装、明装盒插拔演练、密封/胶饵/踢脚/打胶逐项拍照；"
          "详见验收项 check_carp_curtain_cabinet"],
     ]
 
-def build_construction_sheets(data, version_label: str):
-    """施工包附页：点位尺寸表（分区域）+ 回路表 + 开关控制表 + 幕墙橱柜构造 + 开槽前确认。"""
-    sheets = []
-    headers = ["点位", "房间", "所在墙/宿主", "定位尺寸", "高度", "位数/规格", "状态"]
-    widths = [0.24, 0.10, 0.20, 0.20, 0.07, 0.11, 0.08]
-    for idx, rows in enumerate(construction_point_rows(data), start=1):
-        region_name = REGIONS[idx - 1][0]
-        pages = paginate_rows(rows, 36)
-        for page_no, page_rows in enumerate(pages, start=1):
-            suffix = f"（{page_no}/{len(pages)}）" if len(pages) > 1 else ""
-            sheet = TableSheet(
-                f"附页 · 点位尺寸表 · 区域{idx} {region_name}{suffix}",
-                f"本区点位 {len(rows)} 个：定位尺寸为距最近墙角/门边沿墙距离，"
-                "高度为完成面标高；待核/禁开槽点位开槽前确认",
-                version_label)
-            sheet.draw_table(headers, page_rows, widths)
-            sheets.append(
-                (f"附页-点位尺寸表-区域{idx}-{region_name}"
-                 f"{'-' + str(page_no) if len(pages) > 1 else ''}.png", sheet))
+def build_table_sheets(data, version_label: str) -> dict:
+    """表格章页（无附录，2026-12-18 业主裁定重组）：
 
-    for idx, rows in enumerate(furniture_rows(data), start=1):
-        if not rows:
-            continue
-        region_name = REGIONS[idx - 1][0]
-        pages = paginate_rows(rows, 36)
-        for page_no, page_rows in enumerate(pages, start=1):
-            suffix = f"（{page_no}/{len(pages)}）" if len(pages) > 1 else ""
-            sheet = TableSheet(
-                f"附页 · 家具尺寸表 · 区域{idx} {region_name}{suffix}",
-                f"本区大件/固定家具 {len(rows)} 件：平面尺寸长×深 mm（DXF 外框），"
-                "椅凳与软装小件不列；关联点位为家具外框周边 400mm 内点位，"
-                "交底核对点位相对家具边沿位置",
-                version_label)
-            sheet.draw_table(
-                ["家具", "房间", "长×深(mm)", "平面范围 x/z(m)", "关联点位"],
-                page_rows, [0.16, 0.10, 0.14, 0.24, 0.36])
-            sheets.append(
-                (f"附页-家具尺寸表-区域{idx}-{region_name}"
-                 f"{'-' + str(page_no) if len(pages) > 1 else ''}.png", sheet))
-
+    点位/家具尺寸表已拆进各区域图右侧对照栏；本函数只出
+    回路与控制章（回路表/未进回路归属/开关控制表）与
+    待核与开槽确认章的构造/确认表。"""
+    groups = {"circuit": [], "confirm": []}
     circuits = circuit_rows(data.topology, data.points)
     pages = paginate_rows(circuits, 12)
     for page_no, page_rows in enumerate(pages, start=1):
         suffix = f"（{page_no}/{len(pages)}）" if len(pages) > 1 else ""
         sheet = TableSheet(
-            f"附页 · 回路表{suffix}",
+            f"第二章 回路与控制 · 回路表{suffix}",
             f"强电箱共 {len(circuits)} 路：断路器/线径管径源自回路配置，"
             "状态「待定」回路下单前与厂家/电工确认",
             version_label)
         sheet.draw_table(["回路", "断路器", "线径(管径)", "状态", "所带点位"],
                          page_rows, [0.20, 0.11, 0.11, 0.07, 0.51])
-        sheets.append((f"附页-回路表{'-' + str(page_no) if len(pages) > 1 else ''}.png",
-                       sheet))
+        groups["circuit"].append(
+            (f"第二章-回路表{'-' + str(page_no) if len(pages) > 1 else ''}.png",
+             sheet))
 
     unassigned = unassigned_point_rows(data.topology, data.points)
     pages = paginate_rows(unassigned, 36)
     for page_no, page_rows in enumerate(pages, start=1):
         suffix = f"（{page_no}/{len(pages)}）" if len(pages) > 1 else ""
         sheet = TableSheet(
-            f"附页 · 未进强电回路点位归属{suffix}",
+            f"第二章 回路与控制 · 未进强电回路点位归属{suffix}",
             "弱电/开关派生/信号线/箱体本体不占强电箱位；「待定」项开槽前确认",
             version_label)
         sheet.draw_table(["点位", "类型", "归属"], page_rows,
                          [0.34, 0.16, 0.50])
-        sheets.append(
-            (f"附页-未进回路归属{'-' + str(page_no) if len(pages) > 1 else ''}.png",
+        groups["circuit"].append(
+            (f"第二章-未进回路归属{'-' + str(page_no) if len(pages) > 1 else ''}.png",
              sheet))
 
     controls = control_rows(data.topology, data.points)
     sheet = TableSheet(
-        "附页 · 开关控制表",
+        "第二章 回路与控制 · 开关控制表",
         "开关→受控灯具与双控/多控关系源自控制组配置；「待定」行开槽前确认绑定",
         version_label)
     sheet.draw_table(["开关点位", "受控灯具", "方式", "状态"], controls,
                      [0.34, 0.44, 0.10, 0.12])
-    sheets.append(("附页-开关控制表.png", sheet))
+    groups["circuit"].append(("第二章-开关控制表.png", sheet))
 
     sheet = TableSheet(
-        "附页 · 幕墙橱柜构造",
+        "第五章 待核与开槽确认 · 幕墙橱柜构造",
         "玻璃幕墙内侧橱柜：免砌墙·后退空腔·前拆背板·双阶段水电解耦（给水电工与橱柜厂）",
         version_label)
     sheet.draw_table(["节点", "做法（口径见施工指导 §2.7）"],
                      curtain_cabinet_rows(), [0.18, 0.82], fontsize=10.5)
-    sheets.append(("附页-幕墙橱柜构造.png", sheet))
+    groups["confirm"].append(("第五章-幕墙橱柜构造.png", sheet))
 
     sheet = TableSheet(
-        "附页 · 开槽前确认",
+        "第五章 待核与开槽确认 · 开槽前确认",
         "以下事项未清之前相关点位不开槽；口径与交底问题清单一致",
         version_label)
     sheet.draw_table(["#", "事项", "口径/动作"],
@@ -1939,8 +2254,8 @@ def build_construction_sheets(data, version_label: str):
                       for i, (title, action) in enumerate(
                           pre_slot_checklist(data))],
                      [0.04, 0.36, 0.60], fontsize=10)
-    sheets.append(("附页-开槽前确认.png", sheet))
-    return sheets
+    groups["confirm"].append(("第五章-开槽前确认.png", sheet))
+    return groups
 
 
 def pre_slot_checklist(data) -> list[tuple[str, str]]:
@@ -1950,6 +2265,13 @@ def pre_slot_checklist(data) -> list[tuple[str, str]]:
                if p.get("not_for_construction")]
     pending_params = len(data.topology.get("pending_parameters", []))
     return [
+        ("主卫不做AP（2026-12-18纠正，同步电工）",
+         "交底时放在主卫梳妆台台面的AP取消：主卫不留AP位、台面不走网线；"
+         "主卧网口东墙北段h0.30低位2位不变，Wi-Fi节点入住后放北墙"
+         "小桌子绿植后，网线沿墙角短截上引"),
+        ("厨房备用线头（2026-12-18批准）",
+         "北墙每柜段、东墙灶下、岛台各一备用线头挂厨房普通回路；"
+         "绝缘封端、标签写回路用途、封柜前拍照，无标签判不合格"),
         ("两卫 LEB 等电位未定位（OI-107）",
          "GB 55038-2025 7.4.7：交底前定端子箱位置+待联结金属构件清单；"
          "贴砖前完成并拍照，贴砖后不得补埋"),
@@ -1996,12 +2318,19 @@ def _legend_route_entries():
 
 
 def _legend_label_entry():
-    return ("text", "#333333", "标注＝中文名＋高Xm＋×N位", 0)
+    return ("text", "#333333", "标注＝编号.中文名＋高Xm＋×N位，编号对应右侧对照栏行号", 0)
+
+
+def _legend_leader_entry():
+    """标注引线图例：线样/颜色/线宽与图面引线同源（LEADER_*）。"""
+    return ("dotted_line", LEADER_COLOR, "灰细线＝标注引线，非管线",
+            LEADER_LINEWIDTH)
 
 
 def build_sheets(data: BriefingData, mode: str, version_label: str,
                  style: str = "points", construction: bool = True):
     sheets = []  # (文件名, Sheet)
+    electric_sheets, water_sheets, system_sheets = [], [], []
     whole = data.whole_bounds()
     points_style = style == "points"
     if mode in ("region", "all"):
@@ -2013,23 +2342,30 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                           min(y1, -z_clip[0] * 1000))
             # 电图
             if points_style:
-                title = f"区域{idx} {region_name} · 电点位图"
+                title = f"第一章 插座与电点位 · 区域{idx} {region_name}"
                 subtitle = ("交底核对主图：点位中文名+家具尺寸——插座开关灯位中文名"
                             "+高度+位数（环色分专业），零走线；"
                             "走线见分系统图")
             else:
-                title = f"区域{idx} {region_name} · 电"
+                title = f"第一章 插座与电点位 · 区域{idx} {region_name}"
                 subtitle = "强电/弱电走线（候选线）+ 插座开关灯位中文名与高度"
-            sheet = Sheet(data, title, subtitle, bounds, version_label)
+            sheet = Sheet(data, title, subtitle, bounds, version_label,
+                          side_panel=construction)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
-            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
+            furn_n = sheet.draw_furniture_labels(
+                room_ids, z_clip,
+                numbers=furniture_number_map(data, idx - 1)
+                if construction else None)
+            sheet.draw_cutout_labels()
             sheet.draw_routes(["strong_power", "weak_power"], room_ids,
                               style=style)
             n = sheet.draw_points(["E-POWER", "E-SWITCH", "E-LIGHT"],
                                   room_ids, label_all=True,
                                   point_radius=68 if points_style else 48,
-                                  fontsize=8.5 if points_style else 8)
+                                  fontsize=8.5 if points_style else 8,
+                                  numbers=point_number_map(data, idx - 1, True)
+                                  if construction else None)
             if points_style:
                 legend = (_legend_point_entries(
                               ("E-POWER", "E-SWITCH", "E-LIGHT"))
@@ -2038,6 +2374,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             _legend_leader_entry(),
                              ("line", "#9E9E9E",
                               "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
@@ -2056,33 +2393,46 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                           + _legend_route_entries()
                           + [("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
-                             _legend_label_entry()])
+                             _legend_label_entry(),
+                             _legend_leader_entry()])
                 note = (f"本区标注点位 {n} 个。低位线走地面、高位与空调"
                         "供电走顶，以现场交底放线为准；跨区干线在本图"
                         "裁切窗内连续显示。")
                 scale_note = "干线带中文名、支线不逐条标名"
+            if construction:
+                sheet.draw_side_panel(
+                    f"对照表 · 区域{idx} {region_name}",
+                    side_panel_sections(data, idx - 1, electric=True))
             sheet.footer(legend, note, scale_note=scale_note)
-            sheets.append((f"区域{idx}-{region_name}-电.png", sheet))
+            electric_sheets.append(
+                (f"第一章-区域{idx}-{region_name}-插座电点位.png", sheet))
             # 水与空调图
             discs = ["water_supply", "drainage", "refrigerant", "condensate",
                      "supply_air", "return_air", "kitchen_exhaust", "gas", "flue"]
             if points_style:
-                title = f"区域{idx} {region_name} · 水与空调点位图"
+                title = f"第三章 水与空调点位 · 区域{idx} {region_name}"
                 subtitle = ("交底核对主图：点位中文名+家具尺寸——水点与空调设备"
                             "中文名+高度，零走线；走线见分系统图")
             else:
-                title = f"区域{idx} {region_name} · 水与空调"
+                title = f"第三章 水与空调点位 · 区域{idx} {region_name}"
                 subtitle = ("给排水/冷媒/冷凝/送回风/排烟燃气（候选线）"
                             "+ 水点与空调设备")
-            sheet = Sheet(data, title, subtitle, bounds, version_label)
+            sheet = Sheet(data, title, subtitle, bounds, version_label,
+                          side_panel=construction)
             sheet.draw_base(furniture="faint" if points_style else True,
                             quiet_walls=points_style)
-            furn_n = sheet.draw_furniture_labels(room_ids, z_clip)
+            furn_n = sheet.draw_furniture_labels(
+                room_ids, z_clip,
+                numbers=furniture_number_map(data, idx - 1)
+                if construction else None)
+            sheet.draw_cutout_labels()
             sheet.draw_routes(discs, room_ids, style=style)
             n = sheet.draw_points(["P-POINTS", "M-HVAC"], room_ids,
                                   label_all=True,
                                   point_radius=68 if points_style else 48,
-                                  fontsize=8.5 if points_style else 8)
+                                  fontsize=8.5 if points_style else 8,
+                                  numbers=point_number_map(data, idx - 1, False)
+                                  if construction else None)
             if points_style:
                 legend = (_legend_point_entries(("P-POINTS", "M-HVAC"))
                           + [("dashed_circle", "#616161",
@@ -2090,6 +2440,7 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                              ("line", "#212121", "墙体", 1.7),
                              ("line", "#2F6FB2", "玻璃幕墙", 1.4),
                              _legend_label_entry(),
+                             _legend_leader_entry(),
                              ("line", "#9E9E9E",
                               "灰框＝家具外廓，中心标长×深mm", 0.9),
                              ("dashed_line", "#757575",
@@ -2105,15 +2456,21 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 legend = (_legend_line_entries(discs)
                           + _legend_point_entries(("P-POINTS", "M-HVAC"))
                           + _legend_route_entries()
-                          + [_legend_label_entry()])
+                          + [_legend_label_entry(),
+                             _legend_leader_entry()])
                 note = (f"本区标注点位 {n} 个。水点多为抽象点（禁开槽，"
                         "待 SKU 与量房定位）；排水坡度与立管位置现场复核。")
                 scale_note = "干线带中文名、支线不逐条标名"
+            if construction:
+                sheet.draw_side_panel(
+                    f"对照表 · 区域{idx} {region_name}",
+                    side_panel_sections(data, idx - 1, electric=False))
             sheet.footer(legend, note, scale_note=scale_note)
-            sheets.append((f"区域{idx}-{region_name}-水与空调.png", sheet))
+            water_sheets.append(
+                (f"第三章-区域{idx}-{region_name}-水与空调.png", sheet))
     if mode in ("system", "all"):
         for name, discs, layers in SYSTEM_SHEETS:
-            sheet = Sheet(data, f"分系统 · {name}",
+            sheet = Sheet(data, f"第四章 分系统走线 · {name}",
                           "走线总览（端到端全路线）：干线粗实线+中文名、支线细实线不标注；"
                           "逐点位中文名与高度见分区域点位图",
                           whole, version_label)
@@ -2126,13 +2483,14 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                 + _legend_route_entries()
                 + [("dot", "#424242", "实心圆点＝串联/需求节点", 0),
                    _legend_label_entry(),
+                   _legend_leader_entry(),
                    ("line", "#212121", "墙体", 1.7)],
                 f"关键点标注 {n} 个；支线细实线不逐条标名，完整点位见"
                 "分区域点位图与 DXF。实心圆点=串联/需求节点（无点位"
                 "符号的线头落点）。")
-            sheets.append((f"分系统-{name}.png", sheet))
-        # 待核附页
-        sheet = Sheet(data, "待核附页",
+            system_sheets.append((f"第四章-分系统-{name}.png", sheet))
+        # 待核章
+        sheet = Sheet(data, "第五章 待核与开槽确认 · 待核点位图",
                       "候选设备点（锚点/端子/检修口）——不进主图，交底逐项确认",
                       whole, version_label)
         sheet.draw_base(faint=True)
@@ -2177,14 +2535,48 @@ def build_sheets(data: BriefingData, mode: str, version_label: str,
                       ("cross_circle", "#9E9E9E",
                        "灰圈打叉＝退役/不施工点位", 1.7),
                       ("line", "#BDBDBD", "墙体/房间（淡显）", 1.4),
-                      _legend_label_entry()],
+                      _legend_label_entry(),
+                      _legend_leader_entry()],
                      f"待核设备点共 {len(names)} 个：空调厂家图、立管实测、"
                      "检修口定位确认后才能转施工依据。"
                      f"退役/不施工点位 {retired_drawn} 个（灰圈打叉）："
                      "以下点位不施工，勿开槽，已从区域/分系统图剔除。")
-        sheets.append(("待核附页.png", sheet))
-    if construction:
-        sheets.extend(build_construction_sheets(data, version_label))
+        system_sheets.append(("第五章-待核点位图.png", sheet))
+    # 章节重组（2026-12-18 业主裁定）：删附录；插座集中成章不再与
+    # 水路穿插；点位/家具尺寸表在各区域图右侧对照栏。
+    table_groups = build_table_sheets(data, version_label) if construction \
+        else {"circuit": [], "confirm": []}
+    pending_sheets = [sh for sh in system_sheets if sh[0].startswith("第五章")]
+    route_sheets = [sh for sh in system_sheets if sh[0].startswith("第四章")]
+    chapters = [
+        ("第一章 插座与电点位", electric_sheets,
+         "分区域电点位图（零走线），右侧对照本区点位/家具尺寸表"),
+        ("第二章 回路与控制", table_groups["circuit"],
+         "回路表 / 未进回路归属 / 开关控制表"),
+        ("第三章 水与空调点位", water_sheets,
+         "分区域水与空调点位图（零走线），右侧对照尺寸表"),
+        ("第四章 分系统走线", route_sheets,
+         "电气 / 给排水 / 空调与排烟燃气端到端走线总览（候选线）"),
+        ("第五章 待核与开槽确认", pending_sheets + table_groups["confirm"],
+         "待核点位图 / 幕墙橱柜构造 / 开槽前确认"),
+    ]
+    chapters = [(t, sh, d) for t, sh, d in chapters if sh]
+    if mode == "all" and chapters:
+        cover = TableSheet(
+            "目录",
+            "无附录：尺寸表在各区域图右侧对照栏；插座集中第一章，"
+            "不再与水路穿插",
+            version_label)
+        rows, page_no = [], 2
+        for title, chapter_sheets, desc in chapters:
+            rows.append([title, f"第{page_no}–{page_no + len(chapter_sheets) - 1}页",
+                         desc])
+            page_no += len(chapter_sheets)
+        cover.draw_table(["章节", "页码", "内容"], rows,
+                         [0.30, 0.14, 0.56], fontsize=11)
+        sheets.append(("00-目录.png", cover))
+    for _title, chapter_sheets, _desc in chapters:
+        sheets.extend(chapter_sheets)
     return sheets
 
 
@@ -2204,7 +2596,7 @@ def main(argv=None) -> int:
                              " DXF 所属分支的仓路径）")
     parser.add_argument("--construction", action=argparse.BooleanOptionalAction,
                         default=True,
-                        help="施工包附页（点位尺寸表/回路表/开关控制表/"
+                        help="对照表与表格章（点位尺寸表/回路表/开关控制表/"
                              "开槽前确认，默认开；--no-construction 关闭）")
     parser.add_argument("--version-label", default="",
                         help="图面版本注记（如 commit 短 hash + 日期）")

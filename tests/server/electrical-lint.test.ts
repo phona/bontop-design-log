@@ -123,7 +123,7 @@ const RETIRED_CIRCUIT_DECLARATIONS: Record<string, string> = {
   sock_corridor_sensor_night: 'ordinary_power_living',
   sock_foyer_sensor_night: 'ordinary_power_living',
   night_living_north: 'lighting_entry_base',
-  night_living_mid: 'ordinary_power_living', // 2026-11-28 用户裁定夜灯改插座：由 lighting_entry_base 移入 ordinary_power_living
+  // 2026-12-19 业主裁定玄关只留夜灯位：night_living_mid（原柜面插座）取消，退役声明表同步删行。
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）作废，改 sock_corridor_sensor_night（见上）
   sock_guest_bed_l: 'ordinary_power_guest',
   sock_guest_bed_r: 'ordinary_power_guest',

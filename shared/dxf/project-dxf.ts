@@ -41,6 +41,7 @@
  *     建筑：A-WALL / A-WALL-SHEAR（线宽 60 + 实体填充）/ A-WALL-DEMO（DASHED）/
  *           A-WALL-INFILL（门洞回填，DASHED；= 毛坯洞口 − 成品门框外沿）/ A-OPENING / A-GLAZING /
  *           A-DOOR（带成品门字段的普通门：门扇 / 开启弧 / 门框外沿）/ A-ROOM / A-FURN /
+ *           A-FURN-CUTOUT（柜体开孔轮廓+舱间隔板+中文小标，2026-12-19 业主投诉只画外框看不出水槽/隔板）/
  *           A-WFIN-TILE / A-WFIN-PAINT / A-SKIRT / F-FLOOR / C-CEIL
  *     点位：E-POWER / E-SWITCH / E-LIGHT / P-POINTS / M-HVAC
  *     正式管线：M-ROUTE-E 强电 / -W 弱电 / -S 给水 / -D 排水（虚线）/ -C 冷凝水（虚线）/ -R 冷媒 /
@@ -102,6 +103,8 @@ export const DXF_LAYERS = {
   DOOR: ['A-DOOR', 2],
   ROOM: ['A-ROOM', 8],
   FURN: ['A-FURN', 3],
+  /** 柜体开孔（水槽/机器人舱/灶具 cutout）与舱间隔板：交底图须看得出开孔与隔板（2026-12-19 业主投诉只画外框看不出）。 */
+  FURN_CUTOUT: ['A-FURN-CUTOUT', 5],
   E_POWER: ['E-POWER', 1],
   E_SWITCH: ['E-SWITCH', 6],
   E_LIGHT: ['E-LIGHT', 2],
@@ -1131,12 +1134,45 @@ function emitFurniture(
         corners.push(toDxf(wx, wz));
       }
       writer.addPolyline(DXF_LAYERS.FURN[0], corners, true);
+      // 柜体开孔轮廓 + 舱间隔板（2026-12-19）：只画外框时水槽/机器人舱/隔板在交底图上不可见，
+      // 业主误读柜长。开孔几何直取 house.yaml cutouts（offset/size，与 3D 同源），不另算摆位。
+      const cutoutLabel: Record<string, string> = {
+        sink: '水槽开孔', robot_dock: '机器人舱', cooktop: '灶具开孔', oven: '烤箱开孔',
+      };
+      const localToWorld = (lx: number, lz: number): [number, number] => toDxf(
+        placement.x + lx * cos + lz * sin,
+        placement.z - lx * sin + lz * cos,
+      );
+      for (const cutout of item.cutouts ?? []) {
+        const [ox, oz] = cutout.offset ?? cutout.center ?? [0, 0];
+        const pts: Array<[number, number]> = [];
+        for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+          pts.push(localToWorld(ox + (sx * cutout.size[0]) / 2, oz + (sz * cutout.size[1]) / 2));
+        }
+        writer.addPolyline(DXF_LAYERS.FURN_CUTOUT[0], pts, true);
+        const [tx, ty] = localToWorld(ox, oz);
+        const name = cutoutLabel[cutout.kind] ?? cutout.kind;
+        const dims = `${Math.round(cutout.size[0] * 1000)}×${Math.round(cutout.size[1] * 1000)}`;
+        writer.addText(DXF_LAYERS.FURN_CUTOUT[0], tx, ty, TEXT_HEIGHT_MM, label(`${name}${dims}`, `${name}${dims}`), 'center');
+      }
+      // 水槽舱/机器人舱隔板：同柜同时有 sink 与 robot_dock 开孔时，隔板在机器人开口西沿、通柜深。
+      const sinkCutout = item.cutouts?.find((c) => c.kind === 'sink');
+      const robotCutout = item.cutouts?.find((c) => c.kind === 'robot_dock');
+      if (sinkCutout && robotCutout) {
+        const robotWest = (robotCutout.offset?.[0] ?? 0) - robotCutout.size[0] / 2;
+        writer.addPolyline(DXF_LAYERS.FURN_CUTOUT[0], [
+          localToWorld(robotWest, -depth / 2),
+          localToWorld(robotWest, depth / 2),
+        ]);
+        const [px, py] = localToWorld(robotWest, 0);
+        writer.addText(DXF_LAYERS.FURN_CUTOUT[0], px, py, TEXT_HEIGHT_MM, label('隔板', '隔板'), 'center');
+      }
       if (item.type === 'flue_shaft' || item.type === 'duct_cover' || item.type === 'masonry_wrap') {
         const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
         writer.addRectSolid(DXF_LAYERS.FURN[0], Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
       }
       const [cx, cy] = toDxf(placement.x, placement.z);
-      const furnitureLabel = item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
+      const furnitureLabel = item.id === 'kitchen.cabinet_run_north_west' ? '水槽机器人复合柜' : item.id === 'kitchen.cabinet_run_north_oven' ? '碗柜' : item.id === 'kitchen.cabinet_run_north_east' ? '东北角柜' : item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
       writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(furnitureLabel, furnitureLabel));
     }
   }

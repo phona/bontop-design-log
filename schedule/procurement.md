@@ -156,14 +156,14 @@
 
 **镜柜选型硬口径（2026-10-13 DEC-2026-10-13-R2 新增，取代原先"面光/背光"两分法）**：镜柜必须带**面光**——Ra≥80（化妆取 90 更好）、3000K（2026-12-14 业主裁定全屋统一）、宽漫射发光面（不用小颗 LED 点阵）、灯条/驱动可更换（坏了好修，不用换柜子）。四种形态的光学结论与两卫的可行性不同，不得混谈：
 
-| 形态 | 光学结论 | 客卫（镜柜 `gbath.mirror_cabinet` 宽1.39、z2.65–4.04、底1.10、挂 `w_gbath_east` 西脸、候选未冻结；2026-12-07 定稿，镜子高度待业主定，旧0.66/0.70宽与y[1.10,2.00]作废） | 主卫（镜柜 `mbath.mirror_cabinet` 1.50 宽×0.16 深、y[1.10,2.00]、挂 `w_mbath_east` 西脸、与台盆柜同轴；2026-12-05 同步：原记「`config/house.yaml` 无 mirror_cabinet 条目、柜型未定」已过期；原记「条带定制柜组归二期 `P2-100`」未在本轮复核、沿用原记录） |
+| 形态 | 光学结论 | 客卫（镜柜 `gbath.mirror_cabinet` 宽1.39、z2.65–4.04、底1.10、挂 `w_gbath_east` 西脸、候选未冻结；2026-12-07 定稿，镜子高度待业主定，旧0.66/0.70宽与y[1.10,2.00]作废） | 主卫（镜柜 `mbath.mirror_cabinet` 1.40 宽×0.14 深（2026-12-20实测A=1.40同步，旧1.50宽作废）、y[1.15,2.05]（旧y[1.10,2.00]作废）、挂 `w_mbath_east` 西脸、与台盆柜同轴；2026-12-05 同步：原记「`config/house.yaml` 无 mirror_cabinet 条目、柜型未定」已过期；原记「条带定制柜组归二期 `P2-100`」未在本轮复核、沿用原记录） |
 |---|---|---|---|
-| 顶部前向（面板上方向前+向下） | 有效，但眼窝/鼻下仍留阴影 | **底线**。镜柜顶高待业主定；上方净墙面 = 客卫铝扣板完成面 2.50 − 镜柜顶高，旧按顶 2.00 算的 500mm 不再沿用。 | **底线**。上方净墙面 = 主卫铝扣板完成面 2.50 − 镜柜顶 2.00 = **500mm**（2026-12-05 同步：原记「镜位上方是原顶 2.80、净墙面约 800mm、条带是否另做平吊待定」已过期——台盆与镜柜现都在主卫间内东墙，整间在 `ceiling_master_bath` 铝扣板之下；原台盆带所在的主卧北条带 z[2.60,4.05] 已由 2026-12-04 的 `ceiling_master_bedroom_strip` 石膏板平顶 2.50m 封洞） |
+| 顶部前向（面板上方向前+向下） | 有效，但眼窝/鼻下仍留阴影 | **底线**。镜柜顶高待业主定；上方净墙面 = 客卫铝扣板完成面 2.50 − 镜柜顶高，旧按顶 2.00 算的 500mm 不再沿用。 | **底线**。上方净墙面 = 主卫铝扣板完成面 2.50 − 镜柜顶 2.05 = **450mm**（旧顶2.00/500mm作废）（2026-12-05 同步：原记「镜位上方是原顶 2.80、净墙面约 800mm、条带是否另做平吊待定」已过期——台盆与镜柜现都在主卫间内东墙，整间在 `ceiling_master_bath` 铝扣板之下；原台盆带所在的主卧北条带 z[2.60,4.05] 已由 2026-12-04 的 `ceiling_master_bedroom_strip` 石膏板平顶 2.50m 封洞） |
 | 镜面两侧 | 最能消眉骨/鼻/下巴阴影，需发光面宽 | **可争取**。1.39m 镜宽为侧向灯条提供更长横向发光面；实际方位角按灯条位置与站距重算，旧 0.70m／±40° 口径作废。 | **主战场**。`mb.full_height_cabinet` 1.38m 宽，灯带可拉至 ±0.5m 以上、方位角约 55° |
 | 背光/轮廓光 | 只照亮墙与柜，照不亮脸 | **明确排除** | **明确排除** |
 | 柜底台面灯带 | 只照亮台面 | **明确排除** | **明确排除** |
 
-> **2026-12-07 同步范围**：上表同步了客卫镜柜定稿（宽 1.39、z2.65–4.04、底 1.10，镜高待业主定；旧 0.66/0.70 宽与 y[1.10,2.00] 作废）与主卫镜柜既有事实（宽 1.50、底 1.10、顶 2.00）。下方「取电位」段仍写于 2026-10-13，其中的 `mb.full_height_cabinet`（已不在 `config/house.yaml`）、台盆外移归主卧、`sock_mbath_vanity` 在 `w_mbath_south` 南脸等都是几何重标前口径——现行取电位 `sock_mbath_vanity` 在 `w_mbath_east` 西脸（along 1.27、h 0.95）。**镜面两侧方位角不再沿用旧 0.70m／±40°**：由业主在镜柜选型启动时确认镜高，供应商出灯面位置图后按 1.39m 镜宽重算；在此之前只保留“侧向宽漫射面光”要求，不写角度结论。
+> **2026-12-07 同步范围**：上表同步了客卫镜柜定稿（宽 1.39、z2.65–4.04、底 1.10，镜高待业主定；旧 0.66/0.70 宽与 y[1.10,2.00] 作废）与主卫镜柜既有事实（2026-12-20实测后宽1.40、底1.15、顶2.05；旧宽1.50/底1.10/顶2.00作废）。下方「取电位」段仍写于 2026-10-13，其中的 `mb.full_height_cabinet`（已不在 `config/house.yaml`）、台盆外移归主卧、`sock_mbath_vanity` 在 `w_mbath_south` 南脸等都是几何重标前口径——现行取电位 `sock_mbath_vanity` 在 `w_mbath_east` 西脸（along 1.27、h 0.95）。**镜面两侧方位角不再沿用旧 0.70m／±40°**：由业主在镜柜选型启动时确认镜高，供应商出灯面位置图后按 1.39m 镜宽重算；在此之前只保留“侧向宽漫射面光”要求，不写角度结论。
 
 **取电位（两条路都必需，但主卫不是"零电位"）**：镜柜一体面光 → 柜子要电；独立镜前灯 → 灯要电。客卫有 `sock_gbath_vanity` + `sock_gbath_vanity_2`（均 h=1.0、防溅盒、已激活；2026-12-14 业主裁定 PRIV-14：西位保持 1 位、东位 `sock_gbath_vanity_2` 换成 2 位，合计 3 位，位置不动；2026-12-14 业主裁定 PRIV-15：客卫台盆插座点位不动，配**薄型防水盖**——面板上沿距镜柜下缘约 5.7cm，上翻余量偏小；SKU 未定、不编价格）。**主卫已有 `sock_mbath_vanity`**——`w_mbath_south` 南脸、(0.78, 2.96)、**h=0.95、count 2** 台下双联、`status: inferred` + `position_status: pending`（待量房确认），note 原文「洗漱+梳妆一体台镜下双联插座（2026-08-30 回归梳妆位，服务吹风机/护理电器）」。它的服务对象由 plumbing 锚点确认：`faucet_mbath_vanity` 盆心 x=0.575、`drain_mbath_vanity` 墙排中心，正对 `mb_washbasin_cabinet`（世界 x[0.05,1.10]、z≈3.16）。**DEC-2026-10-13-R2 曾误判"主卫镜位零电位"并新增一个同名点位，已撤销**（误判来源：按 `room: master_bath` 过滤，而该点位 room 是 `master_bedroom`——台盆 2026-08-25 外移后归主卧），`config/electrical.yaml` 维持 101 个点位、无增无删（注：DEC-2026-10-13-R5 删电视墙灯带点位后又减 1，当前 100 个点位）。**真实残留缺口只有一个**：东侧 `mb.full_height_cabinet`（1.38m、`w_mbath_east` 西脸、轴心 z=3.61）**没有任何电位**；该柜是否也是台盆/梳妆主位未定，故**不预先加点位**（位置未定，加点位就是编坐标），见 pending-site-data #61。**明确不采纳"普通镜柜 + 独立可更换壁挂灯"作默认路线**：独立镜前灯 = 墙上打孔 + 单独电位 + 单独控制 + 一个会松会掉要维护的东西，与业主一贯的「减少固定装修与电气耦合」冲突；只在镜柜选不到合格面光时作 fallback。
 
@@ -926,8 +926,8 @@ JSR61201 分区数量含冗余，按同型号冗余池调拨，不必逐区卡�
 | 位置 | 任务 | 照度 | 取电插座（均已存在，无需新预埋） |
 |---|---|---|---|
 | 主卧床头 | 阅读 | 300 lx | `sock_master_bed_l` (4.20,6.202,h=0.75) / `sock_master_bed_r_head` (4.20,z 8.287/8.373,h=0.75；2026-12-13 台面北挑 150 后南双联由 0.90 降为 0.75，与北双联一致) |
-| 书房床区（原父母房床头位随功能互换降级） | 阅读 | 300 lx | `sock_parent_bed_r`（书桌下设备位；`sock_parent_bed_l` 已删除，DEC-2026-10-17-R20） |
-| 父母房书桌 | 书写 | 300 lx | `sock_parent_desk` / `sock_study_desk` |
+| 书房床区（原父母房床头位随功能互换降级） | 阅读 | 300 lx | `sock_parent_spare_north`（偏北备用；中部设备位2026-12-19取消） |
+| 父母房书桌 | 书写 | 300 lx | `sock_parent_desk_south` / `sock_study_desk` |
 | 儿童房书桌 | 书写 | 300 lx | `sock_child_desk` |
 | 客房床头 | 阅读 | 300 lx | `sock_guest_bed_l` / `sock_guest_bed_r` |
 | 主卧梳妆位 | 化妆 | 300 lx | `sock_master_bed_r_head`（z 8.287/8.373、h 0.75；2026-12-13 业主裁定取消专用插座 sock_master_bed_r，台面北挑 150 后双联由 0.90 降为 0.75，dressing-map 已记：镜前灯为家具插接式部件，复用南床头双联；2026-12-15 业主裁定 AES-Z3-03 改为插电款接本双联，采购线长≥1.0m、带开关，见 §12 灯具表） |
@@ -972,13 +972,13 @@ JSR61201 分区数量含冗余，按同型号冗余池调拨，不必逐区卡�
 
 **2026-12-14 室内点位与开关增量（本节实算与口径）**
 
-- 点位净变化：新增 `sock_corridor_west_sensor_night`（CTRL-03）、`sock_master_bath_exit_west` / `sock_master_entry_north`（PRIV-04）；删除 `light_child_desk_soffit`（CTRL-18）；`sock_gbath_vanity_2` 改 2 位（PRIV-14）、`sock_kitchen_appliance_cabinet` 改 3 位（PUB-07）、`sock_kitchen_purifier` 由柜侧挂载改墙锚候选（PUB-08，待柜商隔仓图）。按 `config/electrical.yaml` 实算（2026-12-16 更新：新增 `switch_dining_entry`、`switch_dining` 单控改双控）：插座 `socket` **59**（含待确认的 `sock_kitchen_purifier`）、地插 `floor_socket` 0、网口 `network` 8、开关点位 17（`switch`×5 + `switch_2way`×12，键数 20）、控制组 12。数量按最终 config 实算，SKU 未定、不编价格。
+- 点位净变化：新增 `sock_corridor_west_sensor_night`（CTRL-03）、`sock_master_bath_exit_west` / `sock_master_entry_north`（PRIV-04）；删除 `light_child_desk_soffit`（CTRL-18）；`sock_gbath_vanity_2` 改 2 位（PRIV-14）、`sock_kitchen_appliance_cabinet` 改 2 位（2026-12-19业主裁定，原3位作废）、`sock_kitchen_purifier` 由柜侧挂载改墙锚候选（PUB-08，待柜商隔仓图）。按 `config/electrical.yaml` 实算（2026-12-16 更新：新增 `switch_dining_entry`、`switch_dining` 单控改双控）：插座 `socket` **59**（含待确认的 `sock_kitchen_purifier`）、地插 `floor_socket` 0、网口 `network` 8、开关点位 17（`switch`×5 + `switch_2way`×12，键数 20）、控制组 12。数量按最终 config 实算，SKU 未定、不编价格。
 - 中途开关落点位：**2 只一开多控** = `switch_master_bed_north`（主卧三控）、`switch_guest_bed_n`（书房/客房三控）；**10 只一开双控** = 客厅两端 `switch_living_entrance` / `switch_living_corridor`（各双键双控）、餐厅两端 `switch_dining_entry` / `switch_dining`、儿童房 `switch_child` / `switch_child_bed`、主卧两端 `switch_master_door` / `switch_master_bed_l`、客房两端 `switch_study` / `switch_guest_bed`；其余 5 只一开单控（2026-12-16：新增 `switch_dining_entry`、`switch_dining` 改双控后由 8 只双控 + 6 只单控更新为 10 + 5）。补齐中途开关采购（2 只一开多控）。
 - CTRL-09 智能多控条件：保留物理多控接线，每个开关盒已留 L/N/灯控 3×1.5mm² 零火线、可换零火版智能开关；是否支持「开关转无线」与多控组合、最小负载按米家生态开关官方说明书实查后确认，不凭印象写成已证实。
 - 厨房双开面板（双开单控）键序写死（CTRL-17）：键 1（上/左模块）= 任务层 `light_kitchen_soffit_1..3`，键 2（下/右模块）= 环境层 `light_kitchen_panel_1..2`；面板贴标签，矮柜台面电器靠北放、不遮开关。
 - 走廊 `sock_corridor_sensor_night` 及 CTRL-03 同款选带感应夜灯的插座款式（不占孔）；走廊不另补清扫插座；固定夜灯与感应夜灯插座均必须自带光控 + 人体/触摸感应（CTRL-12）。
 - 面板色值对齐门扇奶白 `#f2ede2`（CROSS-02，实物对色；品牌候选里的灰色/菱花白描述以对色结果为准）；面板高度按房间家具定，逐点见 `docs/panel-layout.md`（生成器派生）。
-- 客卫台盆 `sock_gbath_vanity_2` 东位 2 位（西 1 + 东 2 = 3 位）、配薄型防水盖（PRIV-14/PRIV-15）；厨房矮柜 `sock_kitchen_appliance_cabinet` 3 位（电饭煲 + 2 备用，PUB-07）。
+- 客卫台盆 `sock_gbath_vanity_2` 东位 2 位（西 1 + 东 2 = 3 位）、配薄型防水盖（PRIV-14/PRIV-15）；厨房西南矮柜 `sock_kitchen_appliance_cabinet` 1 位（备用、排插扩展，离地h0.40）。
 - NET（2026-12-14 业主追加裁定）：路由器留岛台东柜（`sock_gateway` / `net_gateway`），光猫+交换机放回原弱电箱（`panel_weak_entry_left` / `sock_weakbox`，既有 `weak-floor-gateway` 为 LAN 上行）；岛台东柜只保留路由器及其插座/网口；路由器/交换机 SKU 仍待定、不编价。
 - 只写记录不加点：主卧不放电视/投影、不做影音预留（PRIV-05）；餐桌不加点位，长线电器从岛台侧或餐边柜引线（PUB-02，线长约 1.2–1.5m 按实际商品复核）；沙发取电接受插线板（PUB-03，由客厅东南通用位 `sock_living_water` 经可移 3m 插线板临时取电）；可视门铃不加点、待量房开箱核实登记（PUB-05，OI-106）；入户花园开发商已有灯、不新增（PUB-11 关闭）。
 

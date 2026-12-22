@@ -118,5 +118,5 @@ test('master bedroom west bays form one continuous front edge across lower/mid/u
     }
     previousEnd = geometry.frontPath.at(-1);
   }
-  assert.ok(Math.abs(previousEnd!.z - 8.43) < 1e-6, '最南端收在 SW 直角交点 z=8.43');
+  assert.ok(Math.abs(previousEnd!.x - 1.060) < 1e-6 && Math.abs(previousEnd!.z - 8.320) < 1e-6, '最南端收在 SW 直角交点 (1.060,8.320)（2026-12-19 A1 对齐 DXF 前缘，旧 (1.1404,8.43) 作废）');
 });

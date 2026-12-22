@@ -293,9 +293,10 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     // 二阶段 Stage 2 起边几为 anchor 相对定位（相对沙发），改 offset 即改声明。
     // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改 ld.side_table。
     // 2026-12-11 电视东移版：沙发掉头朝东，边几跟到沙发北端东侧，offset 横向 −0.85→+0.85。
-    const anchor = `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.85, z: -1.05 } }, rotation: 0 }`;
+    const anchorRe = /\{ type: [^,]+, id: ld\.side_table, support: \{ kind: floor \}, anchor: \{ source: furniture, id: ld\.sofa_3seat, offset: \{ x: 0\.85, z: -1\.05 \} \}, rotation: 0\s*(?:,|\})/;
+    const anchor = text.match(anchorRe)?.[0] ?? '';
     assert.equal(text.split(anchor).length - 1, 1, '家具声明锚点必须恰出现一次');
-    writeFileSync(housePath, text.replace(anchor, `{ type: side_table, id: ld.side_table, support: { kind: floor }, anchor: { source: furniture, id: ld.sofa_3seat, offset: { x: 0.84, z: -1.05 } }, rotation: 0 }`));
+    writeFileSync(housePath, text.replace(anchor, anchor.replace('x: 0.85','x: 0.84')));
 
     const afterState = loadScheduleState(sandbox, {
       modelPackageLinks: loadModelPackageLinks(join(sandbox, 'config/model-package-links.yaml'), {root: sandbox}),
@@ -487,7 +488,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const housePath = join(sandbox, 'config/house.yaml');
     const lines = readFileSync(housePath, 'utf8').split('\n');
     // ld.side_table 是 living_dining 组的 placed 家具（稳定 id）。
-    const idAt = lines.findIndex((line) => /^\s*- \{ type: side_table, id: ld\.side_table/.test(line));
+    const idAt = lines.findIndex((line) => /^\s*- \{ type: [^,]+, id: ld\.side_table/.test(line));
     assert.ok(idAt >= 0, 'config/house.yaml 必须有 ld.side_table');
     const decl = lines[idAt];
     // 找到 living_dining 组的起止，把该行整条移到 study 组末尾。
@@ -753,7 +754,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
     const electricalPath = join(sandbox, 'config/electrical.yaml');
     const text = readFileSync(electricalPath, 'utf8');
     // 2026-12-16 厨房 A 方案：微蒸烤插座改挂东北柜西侧板（host_intent 同步），height=0.50，仍须守改动 → PKG-110 stale。
-    const anchor = '  host_intent: "东墙台面上方墙插·台式烤箱专线（与通用插座 sock_kitchen_counter_east 并排，along3.48在5位组北侧）"\n  height: 1.15\n';
+    const anchor = '  host_intent: "东墙台面上方墙插·台式烤箱专线（与通用插座 sock_kitchen_counter_east 并排，along3.48在3位组北侧）"\n  height: 1.15\n';
     assert.equal(text.split(anchor).length - 1, 1, 'sock_kitchen_oven 高度锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(electricalPath, text.replace(anchor, '  host_intent: "东墙台式烤箱专线墙插"\n  height: 1.16\n'));

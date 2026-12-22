@@ -106,7 +106,7 @@ const UNTOUCHED_FURNITURE = [
   'ld.dining_table', 'ld.entry_half_height_cabinet', 'mb.bed_180',
   'bnw.bed_150', 'bese.bed_180', 'ld.tv_65',
 ];
-const UNTOUCHED_POINTS = ['night_living_mid', 'sock_child_desk']; // 2026-11-28 地插方案落地：sock_living_table 已删，改以儿童房绝对地插 sock_child_desk 补位
+const UNTOUCHED_POINTS = ['sock_gateway', 'sock_child_desk']; // 2026-12-19 night_living_mid 取消，改以导台柜挂载点 sock_gateway 补位
 
 function singleDeclarationMove(
   furnishings: FurnishingsYaml,
@@ -142,7 +142,7 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴 + 沙发链跟随、西�
   const fAfter = furnitureMap(after);
   // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，仍随电视东移。
   // 2026-12-11 电视东移版：ld.wall_cabinet_tall 脱锚改绝对坐标留西墙，不再随电视移动，见下不动组。
-  for (const id of ['ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.side_table', 'ld.footstool']) {
+  for (const id of ['ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'ld.sofa_3seat', 'ld.side_table', 'ld.footstool']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
   // 2026-12-09 night_corridor（挂餐边高柜起夜灯）已删除，改 sock_corridor_sensor_night（沿墙点位，不随电视柜移动）
@@ -151,7 +151,7 @@ test('Tier 2 传动 G1：电视东移 0.20m，电视轴 + 沙发链跟随、西�
   assert.equal(before.points.has('sock_living_center'), false, '中心地插须已删除');
   assertFixed(fBefore, fAfter, 'ld.wall_cabinet_tall');
   // 2026-12-12：南床头柜改三斗柜 mb.dressing_cabinet（墙锚 w_mb_east，不随床移动），bedside_cabinet_south 退场。
-  for (const id of ['mb.bedside_cabinet_north', 'mb.dressing_cabinet', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
+  for (const id of ['mb.bedside_cabinet_north', 'mb.dressing_table', 'bnw.wardrobe_180', 'ld.study_desk', 'ld.study_chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'ld.tv_65') continue;
     assertFixed(fBefore, fAfter, id);
   }
@@ -180,8 +180,8 @@ test('Tier 2 传动 G3：床南移 0.20m，两床头柜跟随', () => {
   const fAfter = furnitureMap(after);
   assertMovedBy(fBefore, fAfter, 'mb.bedside_cabinet_north', 0, MOVE);
   // 南三斗柜墙锚，不随床移动
-  assertFixed(fBefore, fAfter, 'mb.dressing_cabinet');
-  for (const id of ['ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'ld.sofa_3seat', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
+  assertFixed(fBefore, fAfter, 'mb.dressing_table');
+  for (const id of ['ld.wall_cabinet_tall', 'ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'ld.sofa_3seat', 'bnw.wardrobe_180', 'ld.study_desk', 'ld.study_chair', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine', ...UNTOUCHED_FURNITURE]) {
     if (id === 'mb.bed_180') continue;
     assertFixed(fBefore, fAfter, id);
   }
@@ -207,7 +207,7 @@ test('Tier 2 传动 G4a：西北衣柜沿墙东移 0.20m，桌椅不动', () => 
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   const fAfter = furnitureMap(after);
   assertMovedBy(fBefore, fAfter, 'bnw.wardrobe_180', MOVE, 0);
-  for (const id of ['bnw.desk', 'bnw.chair', 'bnw.bed_150', 'ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet']) {
+  for (const id of ['ld.study_desk', 'ld.study_chair', 'bnw.bed_150', 'ld.wall_cabinet_tall', 'ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet']) {
     assertFixed(fBefore, fAfter, id);
   }
   const restored = resolveAll(furnishings, walls, wallSegments, rooms);
@@ -218,24 +218,24 @@ test('Tier 2 传动 G4a：西北衣柜沿墙东移 0.20m，桌椅不动', () => 
   }
 });
 
-test('Tier 2 传动 G4b：西北书桌沿西墙 w_mbath_east 东脸南移 0.20m，椅跟随、衣柜不动', () => {
+test('Tier 2 传动 G4b：客厅学习桌沿西墙 w_st_east_thick 东脸北移 0.10m，椅跟随、衣柜不动', () => {
   const { furnishings, walls, wallSegments, rooms } = loadRealConfig();
   const before = resolveAll(furnishings, walls, wallSegments, rooms);
   assert.deepEqual(before.diagnostics, [], '基线家具解算须无诊断');
   const fBefore = furnitureMap(before);
-  const { moved } = singleDeclarationMove(furnishings, 'bedroom_nw', 'bnw.desk', (item) => {
+  const { moved } = singleDeclarationMove(furnishings, 'living_dining', 'ld.study_desk', (item) => {
     assert.ok(typeof item.along === 'number', '实验前置：书桌须为墙锚');
-    item.along += MOVE;
+    item.along -= 0.10;
     return 'along';
   });
   const after = resolveAll(moved, walls, wallSegments, rooms);
   assert.deepEqual(after.diagnostics, [], '移动后家具解算须无诊断');
   const fAfter = furnitureMap(after);
-  // 2026-12-16 业主裁定书桌改挂西墙 w_mbath_east 东脸（沿墙向 +z）：along +0.20 ⇒ 中心 z +0.20；
-  // 椅 anchor offset {x:0.50,z:0} 不变，随桌同量南移。
-  assertMovedBy(fBefore, fAfter, 'bnw.desk', 0, MOVE);
-  assertMovedBy(fBefore, fAfter, 'bnw.chair', 0, MOVE);
-  for (const id of ['bnw.wardrobe_180', 'bnw.bed_150', 'ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet']) {
+  // 2026-12-18 B案学习桌挂客厅西墙 w_st_east_thick 东脸（沿墙向 +z）：along −0.10 ⇒ 中心 z −0.10（墙段中心 span [0.600,0.795] 窄）
+  // （南移会超墙段 span 上限，故北移实验）；椅 anchor offset 不变，随桌同量北移。
+  assertMovedBy(fBefore, fAfter, 'ld.study_desk', 0, -0.10);
+  assertMovedBy(fBefore, fAfter, 'ld.study_chair', 0, -0.10);
+  for (const id of ['bnw.wardrobe_180', 'bnw.bed_150', 'ld.wall_cabinet_tall', 'ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'mb.bedside_cabinet_north', 'bese.wardrobe_180', 'ld.fridge', 'ld.waterbar_cabinet']) {
     assertFixed(fBefore, fAfter, id);
   }
   const restored = resolveAll(furnishings, walls, wallSegments, rooms);
@@ -268,7 +268,7 @@ test('Tier 2 传动 G6a：冰箱离墙东移 0.20m，水吧簇四件跟随；沿
   for (const id of ['ld.fridge', 'ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine']) {
     assertMovedBy(fBefore, fAfter, id, MOVE, 0);
   }
-  for (const id of ['ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'ld.sofa_3seat', 'mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', ...UNTOUCHED_FURNITURE]) {
+  for (const id of ['ld.wall_cabinet_tall', 'ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'ld.sofa_3seat', 'mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'ld.study_desk', 'ld.study_chair', 'bese.wardrobe_180', ...UNTOUCHED_FURNITURE]) {
     assertFixed(fBefore, fAfter, id);
   }
   const restored = resolveAll(furnishings, walls, wallSegments, rooms);
@@ -310,7 +310,7 @@ test('Tier 2 传动 G6b：水吧柜相对冰箱南移 0.20m，柜面两件跟随
   for (const id of ['ld.waterbar_cabinet', 'ld.dispenser_s1', 'ld.coffee_machine']) {
     assertMovedBy(fBefore, fAfter, id, 0, MOVE);
   }
-  for (const id of ['ld.fridge', 'ld.wall_cabinet_tall', 'ld.low_chest_south', 'ld.low_chest_north', 'ld.plant_fiddle', 'ld.sofa_3seat', 'mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'bnw.desk', 'bnw.chair', 'bese.wardrobe_180', ...UNTOUCHED_FURNITURE]) {
+  for (const id of ['ld.fridge', 'ld.wall_cabinet_tall', 'ld.sofa_back_rattan_tv', 'ld.plant_fiddle', 'ld.sofa_3seat', 'mb.bedside_cabinet_north', 'bnw.wardrobe_180', 'ld.study_desk', 'ld.study_chair', 'bese.wardrobe_180', ...UNTOUCHED_FURNITURE]) {
     assertFixed(fBefore, fAfter, id);
   }
   const restored = resolveAll(furnishings, walls, wallSegments, rooms);

@@ -87,7 +87,7 @@ const REFRIGERANT_AXIS_IDS = [
  */
 const NEW_STRONG_AXIS_IDS = [
   'strong-light-living-switch-entrance', // 2026-12-06 走地整改落地新增的轴线路由
-  'strong-light-dining-switch-entrance', // 2026-12-16 业主裁定：门边餐灯双控开关供电，引用走廊轴（轴路由 42→43、进算量轴路由 37→38）
+  // 2026-12-19 三处三键合并：strong-light-dining-switch-entrance 随门边餐灯开关取消删除，退出本表（轴路由 42→41）。
   'strong-light-living-switch-corridor', // 2026-12-16 业主裁定：改自 bend_corridor 沿走廊轴供电下引到走廊口墙（轴路由 43→44、进算量轴路由 38→39）
   // 2026-12-09 走廊/玄关感应夜灯插座供电，引用走廊轴（替代上条被删的阳台晾衣架支线）。
   'strong-power-corridor-sensor-night',
@@ -132,7 +132,7 @@ const ALL_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS, ...
 const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS] as const;
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
-  'strong-main': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
+  'strong-main': ['from_drop', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
   'strong-ac-living': ['axis_jog', 'axis_run'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
@@ -147,8 +147,8 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
   'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
   // 2026-12-09 外机供电改走地垫层：电箱落地后 from_face_jog/from_drop 走竖井，沿垫层 x 轴/z 轴到外机侧，末段 vertical_to 升至 to_height。
-  'strong-ac-outdoor': ['from_face_jog', 'from_drop', 'axis_run', 'axis_run', 'vertical_to'],
-  'strong-power-weakbox': ['from_face_jog', 'level', 'axis_run', 'axis_run'],
+  'strong-ac-outdoor': ['from_drop', 'axis_run', 'axis_run', 'vertical_to'],
+  'strong-power-weakbox': ['level', 'axis_run', 'axis_run'],
 };
 
 /** strong-ded-bathheaters-mbath 的关系步型序列（本批 51 条迁移为关系步；旧绝对 via
@@ -436,7 +436,7 @@ test('C1：10 条路由关系化——axes/shafts 各只声明一次，解算折
     'outdoor 解算折线须实际到达 to_height',
   );
   const weakbox = all.coordination.routes.find((r) => r.id === 'strong-power-weakbox')!;
-  const weakboxLevelY = (weakbox.via as any[])[1].y as number;
+  const weakboxLevelY = (weakbox.via as any[])[0].y as number;
   assert.ok(Number.isFinite(weakboxLevelY), 'weakbox level 须声明有限数 y');
   assert.ok(weakboxLevelY < weakbox.from_height!, 'weakbox level 须为下引（低于起算标高）');
   assert.ok(
@@ -780,7 +780,7 @@ test('C4a：合成反例——断引用/越权字段/零行程/离轴/缺 y 一�
   assert.equal(fixed.unresolved, 0, '补回后须解出');
 });
 
-test('C4b：真实配置反例——axes 表缺失时 42 条轴路由 unresolved、其余路线照常解出', () => {
+test('C4b：真实配置反例——axes 表缺失时 41 条轴路由 unresolved、其余路线照常解出', () => {
   const all = loadAll();
   const before = resolveChain(all, all.furnishings);
   assert.deepEqual(before.report.diagnostics, [], '基线须无诊断');
@@ -794,37 +794,37 @@ test('C4b：真实配置反例——axes 表缺失时 42 条轴路由 unresolved
   // 清单钉值（变更探测器）：2026-12-07 全屋筒灯评审实算 44 条 = 强电 37 + 弱电 2 + 冷媒 5；2026-12-06 走地整改后为 49 条。
   // （本轮主卧/主卫旧筒灯路线退出，强电 −5）。按配置现取的清单须与钉值清单逐条一致。
   // 2026-12-14 业主裁定 CTRL-03 新增 strong-power-corridor-west-sensor-night（引用走廊轴），轴路由 40→41、进算量轴路由 35→36。
-  assert.equal(ALL_AXIS_IDS.length, 42, '轴路由清单须为 42 条（2026-12-18 删主卫 bay 筒灯路线 strong-light-mbath-north（引用走廊轴），43→42，新增两条 spare 不查 axes 表不入清单；2026-12-17 镜柜面光主卫补线引用走廊轴 42→43；2026-12-16 走廊夜灯合并删西端轴路线，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增 strong-power-corridor-west-sensor-night 引用走廊轴 40→41）');
-  assert.equal(TAKEOFF_AXIS_IDS.length, 37, '进算量的轴路由清单须为 37 条（2026-12-18 删 strong-light-mbath-north，38→37；2026-12-17 镜柜面光主卫补线 37→38；2026-12-16 走廊夜灯合并删西端轴路线，37→36；上一态 37 = 2026-12-16 弱电不走吊顶删 weak-ap-master，38→37；此前业主裁定删 weak-ap，39→38；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴、进强电管长计价 37→39；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴、进强电管长计价 36→37；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 35→36）');
+  assert.equal(ALL_AXIS_IDS.length, 41, '轴路由清单须为 41 条（2026-12-19 三键合并删 dining-switch-entrance，42→41；2026-12-18 删主卫 bay 筒灯路线 strong-light-mbath-north（引用走廊轴），43→42，新增两条 spare 不查 axes 表不入清单；2026-12-17 镜柜面光主卫补线引用走廊轴 42→43；2026-12-16 走廊夜灯合并删西端轴路线，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增 strong-power-corridor-west-sensor-night 引用走廊轴 40→41）');
+  assert.equal(TAKEOFF_AXIS_IDS.length, 36, '进算量的轴路由清单须为 36 条（2026-12-19 三键合并，37→36；2026-12-18 删 strong-light-mbath-north，38→37；2026-12-17 镜柜面光主卫补线 37→38；2026-12-16 走廊夜灯合并删西端轴路线，37→36；上一态 37 = 2026-12-16 弱电不走吊顶删 weak-ap-master，38→37；此前业主裁定删 weak-ap，39→38；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴、进强电管长计价 37→39；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴、进强电管长计价 36→37；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 35→36）');
   assert.deepEqual([...axisRouteIds].sort(), [...ALL_AXIS_IDS].sort(), '配置里引用 axes 表的路线须与 ALL_AXIS_IDS 一致');
   assert.deepEqual([...takeoffAxisIds].sort(), [...TAKEOFF_AXIS_IDS].sort(), '进算量的轴路由须与 TAKEOFF_AXIS_IDS 一致');
   const broken = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
   broken.axes = [];
   const after = resolveChain(all, all.furnishings, broken);
   const unresolvedIds = after.report.routes.filter((r) => r.unresolved.length > 0).map((r) => r.route.id).sort();
-  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 42 条轴路由 unresolved（2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光主卫补线 42→43；2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.deepEqual(unresolvedIds, [...ALL_AXIS_IDS].sort(), '恰好 41 条轴路由 unresolved（2026-12-19 三键合并 42→41；2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光主卫补线 42→43；2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 业主裁定删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   for (const id of ALL_AXIS_IDS) {
     const r = routeOf(after.report, id);
     assert.deepEqual(r.unresolved, ['via'], `${id} unresolved 须为 via`);
     assert.deepEqual(r.points, [], `${id} 不得出半条几何`);
     assert.ok(r.diagnostics.some((d) => d.includes('引用未知轴线')), `${id} 诊断须点名所引轴线`);
   }
-  assert.equal(after.report.resolved, before.report.total - 42, '其余路由须照常解出（2026-12-18 删 strong-light-mbath-north 轴路由 43→42；2026-12-17 镜柜面光轴路由 42→43；2026-12-16 走廊夜灯合并轴路由 42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，轴路由 43→42；此前删 weak-ap，44→43；此前轴路由 41→44，2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴；上一态 2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42）');
+  assert.equal(after.report.resolved, before.report.total - 41, '其余路由须照常解出（2026-12-19 三键合并 42→41；2026-12-18 删 strong-light-mbath-north 轴路由 43→42；2026-12-17 镜柜面光轴路由 42→43；2026-12-16 走廊夜灯合并轴路由 42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，轴路由 43→42；此前删 weak-ap，44→43；此前轴路由 41→44，2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴；上一态 2026-12-15 儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42）');
   const lint = lintMepCoordination(broken, before.sources);
   const endpointErrors = lint.errors.filter((e) => e.code === 'endpoint_unresolved');
-  assert.equal(endpointErrors.length, 42, 'lint 须报 42 条（2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光 42→43） endpoint_unresolved（2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.equal(endpointErrors.length, 41, 'lint 须报 41 条（2026-12-19 三键合并 42→41；2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光 42→43） endpoint_unresolved（2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   assert.deepEqual(endpointErrors.map((e) => e.routeId).sort(), [...ALL_AXIS_IDS].sort());
   assert.ok(endpointErrors.every((e) => e.message.includes('引用未知轴线')), 'lint 诊断须点名所引轴线');
   const brokenUnresolved = after.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
   const healthyUnresolved = before.takeoff.unresolved.filter((u) => u.kind === 'error').map((u) => u.id).sort();
-  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS].sort(), 'takeoff 新增 error unresolved 恰好为 37 条进算量轴路由（冷媒 5 条 excluded，不进算量；2026-12-18 删 strong-light-mbath-north，38→37；2026-12-16 业主裁定删 weak-ap，39→38；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，37→39；2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 35→36）');
+  assert.deepEqual(brokenUnresolved.filter((id) => !healthyUnresolved.includes(id)), [...TAKEOFF_AXIS_IDS, 'control_corridor_downlight', 'control_dining', 'control_living_dome'].sort(), 'takeoff 新增 error unresolved 恰好为 36 条进算量轴路由 + 3 组三键双控（2026-12-19 三键合并后双控联络依赖轴路由，axes 缺失时连带 unresolved）（冷媒 5 条 excluded，不进算量；2026-12-19 三键合并 37→36；2026-12-18 删 strong-light-mbath-north，38→37；2026-12-16 业主裁定删 weak-ap，39→38；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，37→39；2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 35→36）');
   const dxfInput = (coord: MepCoordination) => ({
     house: { rooms: [], furnishings: {}, electrical: [], ceilingZones: [], sceneElements: [] },
     mep: { coordination: coord, sources: before.sources },
     labels: 'ascii' as const,
   });
   const brokenDxf = buildProjectDxf(dxfInput(broken) as any);
-  assert.equal(brokenDxf.errors.length, 42, 'DXF 须报 42 条路由错误（2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光 42→43；2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
+  assert.equal(brokenDxf.errors.length, 41, 'DXF 须报 41 条路由错误（2026-12-19 三键合并 42→41；2026-12-18 删 strong-light-mbath-north，43→42；2026-12-17 镜柜面光 42→43；2026-12-16 走廊夜灯合并，42→41；上一态 42 = 2026-12-16 弱电不走吊顶删 weak-ap-master，43→42；此前删 weak-ap，44→43；2026-12-16 业主裁定新增 strong-light-dining-switch-entrance / strong-light-living-switch-corridor 引用走廊轴，42→44；2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 引用走廊轴 41→42；上一态 2026-12-14 CTRL-03 新增走廊西端感应夜灯支线 40→41）');
   const dxfHasToken = (text: string, id: string): boolean => {
     const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(?<![A-Za-z0-9_-])${escaped}(?![A-Za-z0-9_-])`).test(text);

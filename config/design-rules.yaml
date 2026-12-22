@@ -60,6 +60,7 @@ budget:
   # 家具 furnishing type（house.yaml）→ 预算 topic 映射；
   # count 模式据此把 bed_180/bed_150 等归并到 bed topic 计价（修复 type≠topic 漏算）
   furnishingTypeToTopic:
+    bed_200: bed
     bed_180: bed
     bed_150: bed
     mattress_180: mattress
@@ -67,6 +68,7 @@ budget:
     wardrobe_240: wardrobe
     wardrobe_240_split: wardrobe
     wardrobe_180: wardrobe
+    wardrobe_open_niche_360: wardrobe
     mb_washbasin_cabinet: vanity
     master_dressing_table: vanity
     dressing_stool: chair
@@ -86,6 +88,12 @@ budget:
     master_freestanding_wardrobe_062: wardrobe
     master_partition_wardrobe_1600: wardrobe
     master_bedside_cabinet_350_north: dresser
+    bedside_cabinet_small_250: dresser
+    bedside_cabinet_small_300: dresser
+    bedside_cabinet_wall_300: dresser
+    bedside_cabinet_wall_250: dresser
+    bedside_cabinet_floor_350: dresser
+    bedside_cabinet_floor_400: dresser
     # 2026-12-12：master_bedside_cabinet_350_south 退场（由三斗柜替代），类型保留供历史数据解析。
     master_dressing_cabinet_600: dresser   # 2026-12-12 梳妆台组自带三斗柜当南床头柜，按 dresser topic 计价
     master_dressing_connection_storage: dresser
@@ -99,6 +107,16 @@ budget:
     # 2026-12-12 业主裁定低斗柜删除，本映射保留供历史数据解析，不再有 placed 实例。
     master_hot_season_low_dresser: dresser
     tv_display_cabinet: cabinet
+    yuanshi_low_cabinet_116: cabinet
+    yuanshi_low_module_058: cabinet
+    yuanshi_chest_160: cabinet
+    yuanshi_shoe_120: cabinet
+    yuanshi_bedside_400: dresser
+    yuanshi_sideboard_150: cabinet
+    yuanshi_chest_131: cabinet
+    yuanshi_wardrobe_133: wardrobe
+    yuanshi_wardrobe_slide_180: wardrobe
+    yuanshi_dressing_1236: dresser
     master_bedside_cabinet_north: dresser
     master_bedside_tray_south: dresser
     robot_dock_gbath: robot_vacuum
