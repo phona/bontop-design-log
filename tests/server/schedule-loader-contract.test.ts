@@ -209,6 +209,7 @@ describe('checkSpecHash 白名单（§14/B1）', () => {
       [...PACKAGE_NON_SPEC_KEYS].sort(),
       [
         'acceptance_refs',
+        'actual_progress',
         'blockers',
         'budget',
         'budget_pool',
@@ -656,7 +657,7 @@ describe('排程投影在 load 期完成（§14/B2/B3/B4/B5，symlink 农场）'
       assert.deepEqual(
         buildScheduleSnapshot(state).schedule?.milestones ?? [],
         [
-          {key: 'survey', label: '量房', date: '2026-11-27'},
+          {key: 'survey', label: '量房', date: '2026-11-26'},
           {key: 'demolition', label: '拆改', date: '2026-12-01'},
         ],
         `${name} 时坏里程碑不得进快照，好的两条照常在（load 期 errors 已拦下整份快照对外，API 走 503）`,
@@ -670,7 +671,7 @@ describe('排程投影在 load 期完成（§14/B2/B3/B4/B5，symlink 农场）'
     assert.deepEqual(state.errors, [], `控制源完好时 load 期不得有错，实际 errors：${state.errors.join(' | ')}`);
     assert.deepEqual(buildScheduleSnapshot(state).schedule?.milestones, [
       {key: 'handover', label: '收房', date: '2026-11-26'},
-      {key: 'survey', label: '量房', date: '2026-11-27'},
+      {key: 'survey', label: '量房', date: '2026-11-26'},
       {key: 'demolition', label: '拆改', date: '2026-12-01'},
     ]);
   });

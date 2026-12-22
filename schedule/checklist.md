@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"b29f90098e40a6d67f4ee1522ee072d44ba8c60bb9cad4d81eea8ff17626bb0c","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"f4ed4649370b778a09efbd120a384ef361e40b209d0c80674e6e62d123e3af6b","config/electrical.yaml":"dd21a05f7687877f25582c18fe5ea0b4bec0a89276f4c308290eb671c2694227","config/house.yaml":"b50fa231b23ab1bd7e56921ee2d7ab86e74f7a2731b5008bfe2da39d80da6097","config/hvac.yaml":"2367f7d06bd22c1391ec87f3e1c5b80352078f6b381fa3b813d6508a60e65884","config/layout/model-geometry.yaml":"3b46740b35070f9edd058dfd7602b163f465b581a3f0837ca144f1d234c0d51f","config/mep-hvac-coordination.yaml":"5f6645bd0a6e40fd516ef96dbe1764cd0ee1477b394a87c4f37351581cfad83a","config/model-package-links.yaml":"af27c56c4757aca11dd0bb1da6d51d02dc0aabe3e304b6e638479f9bf6490655","config/model/envelope/ceiling.yaml":"1080a654fb7bdf335565ad433ccfab64d44f9947b83534627e11c949bd6b219a","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"57a8f5d264dc47c4f13f0b7239554cbe3dc5e97cba362e3a3eb0030b66b44f87","config/plumbing.yaml":"f4c963b3bbbe42b61ca8ee83fa02bf9dc732083c9c740f24de30311839865618","schedule/phase-1/control.yaml":"e2d3f2656c79af614408c873306b40926ac7b8464c03592cb9d34988c8b6ab9b","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"ec567a3a74a49ae37a07b9c97a3a76bccaa08cf77bd3e7b166e4104408ce838f","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"b29f90098e40a6d67f4ee1522ee072d44ba8c60bb9cad4d81eea8ff17626bb0c","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"f4ed4649370b778a09efbd120a384ef361e40b209d0c80674e6e62d123e3af6b","config/electrical.yaml":"dd21a05f7687877f25582c18fe5ea0b4bec0a89276f4c308290eb671c2694227","config/house.yaml":"b50fa231b23ab1bd7e56921ee2d7ab86e74f7a2731b5008bfe2da39d80da6097","config/hvac.yaml":"2367f7d06bd22c1391ec87f3e1c5b80352078f6b381fa3b813d6508a60e65884","config/layout/model-geometry.yaml":"3b46740b35070f9edd058dfd7602b163f465b581a3f0837ca144f1d234c0d51f","config/mep-hvac-coordination.yaml":"5f6645bd0a6e40fd516ef96dbe1764cd0ee1477b394a87c4f37351581cfad83a","config/model-package-links.yaml":"af27c56c4757aca11dd0bb1da6d51d02dc0aabe3e304b6e638479f9bf6490655","config/model/envelope/ceiling.yaml":"1080a654fb7bdf335565ad433ccfab64d44f9947b83534627e11c949bd6b219a","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"57a8f5d264dc47c4f13f0b7239554cbe3dc5e97cba362e3a3eb0030b66b44f87","config/plumbing.yaml":"f4c963b3bbbe42b61ca8ee83fa02bf9dc732083c9c740f24de30311839865618","schedule/phase-1/control.yaml":"77126d11b9b173c3224f6412018620ed6776e5ea0dead546b60f33745a815c11","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"ec567a3a74a49ae37a07b9c97a3a76bccaa08cf77bd3e7b166e4104408ce838f","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 项目进度与阶段 Checkpoint
 
 > 自动生成：请勿直接编辑。维护源为各阶段 control.yaml、roadmap.yaml、phase-scope.yaml、model-package-links.yaml、验收标准和已关联项目配置。  
-> 项目数据指纹：`sha256:c569dabaedb1a619c7ae70b726257362d0fb848cfd76c69cf558a804efc47160`（19 个输入文件）  
+> 项目数据指纹：`sha256:5389bfbfdb5ac0a205b350cc2dbeb694e3743a6b15940b8fa994ffbda583ba63`（19 个输入文件）  
 > 当前未决断构件：28 个（每个都带 blocker，可读视图跑 npm run docs:generate-pending-view）。
 
 ## 怎么用这份清单
@@ -16,7 +16,7 @@
 
 | 阶段 | 当前状态 | 当前预算口径 | 启动 / 下一步条件 | 执行清单 |
 |---|---|---:|---|---|
-| 一期基本入住 | planning | ¥210,099 上限 | 交房查验完成后进入PKG-000；量房、图纸会审和同口径报价须在施工放线前完成，物业手续须在施工进场前完成 | [打开清单](phase-1/checklist.md) |
+| 一期基本入住 | in_progress | ¥210,099 上限 | 交房查验完成后进入PKG-000；量房、图纸会审和同口径报价须在施工放线前完成，物业手续须在施工进场前完成 | [打开清单](phase-1/checklist.md) |
 | 二期功能升级 | proposed | ¥43,400—¥67,400 | 一期竣工结算完成，业主重新确认范围和预算上限 | [打开清单](phase-2/checklist.md) |
 | 三期入住后软装优化 | proposed | ¥5,000—¥10,000 | 入住观察期结束，业主确认实际缺口 | [打开清单](phase-3/checklist.md) |
 
@@ -24,7 +24,7 @@
 
 - **PKG-000｜设计、量房与开工准备**：施工就绪保持 blocked；当前可推进预交房设计/资料准备。
 - 要做：交房前可先做有据可查的初版设计预演和现场资料准备；交房后再量房、回填配置、冻结专业图纸、同范围报价并签约。预演检查通过不代表具备施工放线或采购条件。
-- 等待：尚未交房，无法完成现场量房及房屋查验、墙体结构、梁底及允许打孔或穿墙条件未确认、中央空调管线、冷凝水、风口和检修口尚未完成厂家深化及三方会审、燃气厨房门的现场验收要求未确认、影响水电与中央空调施工的现场数据尚未全部实测、显式豁免或登记为阻塞；当前清单和数据状态见 原量房台账（已退场）
+- 等待：墙体结构、梁底及允许打孔或穿墙条件未确认、中央空调管线、冷凝水、风口和检修口尚未完成厂家深化及三方会审、燃气厨房门的现场验收要求未确认、影响水电与中央空调施工的现场数据尚未全部实测、显式豁免或登记为阻塞；当前清单和数据状态见 原量房台账（已退场）
 - 下一检查点：SCH-000-PRE-01｜建立交房前初版设计基线（仅预演，不作施工图）（预交房可推进，不放施工）。
 - 责任角色：业主、拆改师傅、水电师傅、空调商。详情见 [PKG-000 现场检查点](phase-1/checklist.md#pkg-000)。
 
@@ -46,7 +46,7 @@
 | [config/model/envelope/floor-zones.yaml](../config/model/envelope/floor-zones.yaml) | `4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243` |
 | [config/model/envelope/openings.yaml](../config/model/envelope/openings.yaml) | `57a8f5d264dc47c4f13f0b7239554cbe3dc5e97cba362e3a3eb0030b66b44f87` |
 | [config/plumbing.yaml](../config/plumbing.yaml) | `f4c963b3bbbe42b61ca8ee83fa02bf9dc732083c9c740f24de30311839865618` |
-| [schedule/phase-1/control.yaml](../schedule/phase-1/control.yaml) | `e2d3f2656c79af614408c873306b40926ac7b8464c03592cb9d34988c8b6ab9b` |
+| [schedule/phase-1/control.yaml](../schedule/phase-1/control.yaml) | `77126d11b9b173c3224f6412018620ed6776e5ea0dead546b60f33745a815c11` |
 | [schedule/phase-2/control.yaml](../schedule/phase-2/control.yaml) | `bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6` |
 | [schedule/phase-3/control.yaml](../schedule/phase-3/control.yaml) | `fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62` |
 | [schedule/phase-scope.yaml](../schedule/phase-scope.yaml) | `ec567a3a74a49ae37a07b9c97a3a76bccaa08cf77bd3e7b166e4104408ce838f` |

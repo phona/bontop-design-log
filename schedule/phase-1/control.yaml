@@ -2,7 +2,7 @@ schema: schedule.phase1-control/v1
 project_id: bontop-design-log
 phase_id: phase_1_basic_occupancy
 version: 1.2.0
-updated_at: 2026-10-20
+updated_at: 2026-12-22
 currency: CNY
 authority:
   execution: schedule/phase-1/control.yaml
@@ -19,8 +19,8 @@ control:
   allocated_cny: 210099
   unallocated_cny: 0
   fixed_works_cny: 162000
-  status: planning
-  current_gate: pre_handover
+  status: in_progress
+  current_gate: in_construction
   status_values: [not_started, in_progress, blocked, ready_for_inspection, failed, passed, waived]
   readiness_values: [blocked, ready]
   check_status_values: [pending, passed, failed, not_applicable]
@@ -48,7 +48,7 @@ work_calendar:
   # 是首屏状态条倒计时的唯一来源——改日期只改这里，UI 不得再硬编码第二份。
   milestones:
     - {key: handover, label: 收房, date: '2026-11-26'}
-    - {key: survey, label: 量房, date: '2026-11-27'}
+    - {key: survey, label: 量房, date: '2026-11-26'}  # 2026-12-22 业主核对修正：量房与收房同日 11-26，原记 11-27
     - {key: demolition, label: 拆改, date: '2026-12-01'}
 
 budget_pools:
@@ -616,9 +616,12 @@ hard_finish_quote_rounds:
 
 global_blockers:
   - id: BLK-HANDOVER
-    status: site_pending
-    item: 尚未交房，无法完成现场量房及房屋查验
+    status: resolved
+    item: 交房与现场量房（2026-11-26 已收房并量房，2026-12-22 状态对齐时以事实关闭；原「尚未交房」口径作废）
     clears_when: 交房查验完成并归档现场记录
+    resolved_by: 业主
+    resolved_at: '2026-11-26'
+    resolution_evidence: [work_calendar.milestones handover/survey 2026-11-26, DEC-2026-12-22-ACTUAL-SPEND]
     owner_roles: [业主, 拆改师傅]
     trigger: 交房与现场查验必须在开工交底和水电放位之前完成；未闭环则 原量房台账（已退场） 中影响施工的现场数据仍为待确认，水电与中央空调点位只能停在暂记值，开工日期顺延且后续深化缺现场依据
   - id: BLK-STRUCTURE
@@ -873,6 +876,7 @@ work_packages:
     readiness: blocked
     status: not_started
     blockers: [BLK-HANDOVER, BLK-STRUCTURE, BLK-HVAC-DEEPENING, BLK-GAS-DOOR, BLK-SURVEY-DATA-FREEZE]
+    actual_progress: {state: in_progress, as_of: '2026-12-22', note: '2026-11-26 已收房并量房，设计仍在迭代；门禁 status/readiness 未翻，不代表设计冻结或验收通过'}
     owner_roles: [业主, 拆改师傅, 水电师傅, 空调商]
     payment_gate: GATE-000-COMPLETE
     # 对象 targets（issue #191）：MODEL-PKG-000 显式声明 mapping_status: project_scope（全项目范围），
@@ -956,12 +960,12 @@ work_packages:
     budget:
       planned_cny: 3000
       contracted_cny: null
-      paid_cny: 0
+      paid_cny: 596.9
       forecast_cny: null
       source_ref: property_fees
       allocation_status: pending_property_notice
       components:
-        - {id: COST-005-01, name: 物业实际收取且不退还的费用, description: 装修管理、垃圾清运、人员证件等费用按物业正式通知逐项登记, quantity_basis: 以物业收费通知和票据为准, planned_cny: null, status: notice_pending}
+        - {id: COST-005-01, name: 物业实际收取且不退还的费用, description: 装修管理、垃圾清运、人员证件等费用按物业正式通知逐项登记；2026-12-22 业主明示已付物业垃圾清运费 596.9 元（后续各项目建筑垃圾统一拉到物业堆放点，与拆项内含清运为两笔不同收款方费用，后续师傅不得重复收外运费），计入 PKG-005 paid_cny，其他物业收费与押金仍无记录, quantity_basis: 以物业收费通知和票据为准, planned_cny: null, status: notice_pending}
         - {id: COST-005-02, name: 可退装修押金的临时现金占用, description: 押金不是最终装修成本，但开工时可能需要先支付，必须另记退款条件和日期, quantity_basis: 以物业收费通知为准, planned_cny: null, status: notice_pending}
     duration_workdays: {min: 3, max: 7}
     dependencies: [PKG-000]
@@ -969,6 +973,7 @@ work_packages:
     status: not_started
     blockers: [BLK-HANDOVER]
     owner_roles: [业主, 物业]
+    actual_progress: {state: in_progress, as_of: '2026-12-22', note: '施工已进场，物业垃圾清运费 ¥596.9 已交；押金与其他物业费用未知，门禁 status/readiness 未翻'}
     constraints:
       - {id: CON-005-PROPERTY-HOURS, type: time_window, detail: 物业允许施工时段（周末/节假日禁噪）, source: 物业装修许可, status: site_pending, date: null}
       - {id: CON-005-DEPOSIT-PAID, type: not_before, detail: 装修押金缴纳后才能进场, source: 物业收费通知, status: site_pending, date: null}
@@ -1014,6 +1019,7 @@ work_packages:
     status: not_started
     blockers: [BLK-HANDOVER]
     owner_roles: [拆改师傅, 业主]
+    actual_progress: {state: substantially_complete, as_of: '2026-12-22', note: '现场保护已做、¥1,600 已付（2026-12-18 结算）；无照片验收证据，门禁不得 passed'}
     payment_gate: GATE-010-SITE-READY
     # 对象 targets（issue #191）：MODEL-PKG-010 显式声明 mapping_status: project_scope（全项目范围），
     # 对象集按定义是「任何对象变化都要复核」。这里用 "*" 标记而不是复制全模型 id
@@ -1067,6 +1073,7 @@ work_packages:
     readiness: blocked
     status: not_started
     blockers: [BLK-STRUCTURE]
+    actual_progress: {state: substantially_complete, as_of: '2026-12-22', note: '拆改基本完工、砌筑已结算 ¥6,374（全量 ¥6,774）；阳台门改门 ¥400 未做完未结，门禁不得 passed'}
     owner_roles: [拆改师傅, 业主]
     payment_gate: GATE-020-COMPLETE
      # 对象 targets（issue #191）：= MODEL-PKG-020 的 scope 解析结果，唯一来源是链接 scope，
@@ -1208,6 +1215,7 @@ work_packages:
     readiness: blocked
     status: not_started
     blockers: [BLK-HVAC-DEEPENING, BLK-MEP-INTERFACE-FREEZE, BLK-CABINET-FREEZE-FOR-MEP, BLK-SURVEY-DATA-FREEZE]
+    actual_progress: {state: in_progress, as_of: '2026-12-22', note: '水电已入场，2026-12-22 开槽做了一半；接口冻结等 blocker 仍挂本包与未来包，未全局豁免，门禁 status/readiness 未翻'}
     owner_roles: [水电师傅, 空调商, 业主]
     payment_gate: GATE-040-HIDDEN-WORK
     # 对象 targets（issue #191）：= MODEL-PKG-040 的 scope 解析结果，唯一来源是链接 scope，

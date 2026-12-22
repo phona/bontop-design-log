@@ -216,10 +216,13 @@ export const PACKAGE_SPEC_HASH_FIELDS = ['id'] as const;
  * - gate_label / payment_gate：门禁展示与付款闸 ID，不改变「怎么算通过」；
  * - include_site_data_ledger：项目数据指纹的范围开关（旧量房台账退场后的遗留键）；
  * - targets：对象范围登记，由 c.package_targets 对账并经 model-package-links.yaml 进项目指纹；
- * - waiver：豁免事实（执行期裁定），豁免不改变检查标准。
+ * - waiver：豁免事实（执行期裁定），豁免不改变检查标准；
+ * - actual_progress：实际进度登记（2026-12-22 状态对齐新增的第二轴），只记现场事实，
+ *   不参与 readiness/status 门禁判定、不改变验收标准，改它不得让 passed 记录 stale。
  */
 export const PACKAGE_NON_SPEC_KEYS = [
   'acceptance_refs',
+  'actual_progress',
   'blockers',
   'budget',
   'budget_pool',
@@ -635,6 +638,22 @@ export function loadScheduleState(root: string, options: { modelPackageLinks: Lo
     packageIds.add(pkg.id);
     if (!control.control.status_values.includes(pkg.status)) errors.push(`${pkg.id}: invalid status ${pkg.status}`);
     if (!control.control.readiness_values.includes(pkg.readiness)) errors.push(`${pkg.id}: invalid readiness ${pkg.readiness}`);
+    // actual_progress（2026-12-22 状态对齐）：实际进度第二轴，与门禁 status/readiness 分离。
+    // 只允许 in_progress / substantially_complete 两种诚实取值——passed 仍只能走门禁轴
+    // （验收记录+证据），实际进度登记不得冒充验收通过。
+    if (pkg.actual_progress !== undefined) {
+      const ap = pkg.actual_progress;
+      if (!ap || typeof ap !== 'object' || !['in_progress', 'substantially_complete'].includes(ap.state)) {
+        errors.push(`${pkg.id}: actual_progress.state must be in_progress or substantially_complete`);
+      } else {
+        if (!ap.as_of || normalizeCalendarDateText(String(ap.as_of)) === undefined) {
+          errors.push(`${pkg.id}: actual_progress.as_of must be a real YYYY-MM-DD date`);
+        }
+        if (!ap.note || typeof ap.note !== 'string' || !ap.note.trim()) {
+          errors.push(`${pkg.id}: actual_progress.note must be a non-empty string`);
+        }
+      }
+    }
     if (!poolIds.has(pkg.budget_pool)) errors.push(`${pkg.id}: unknown budget pool ${pkg.budget_pool}`);
     if (typeof pkg.budget?.planned_cny !== 'number' || pkg.budget.planned_cny < 0) errors.push(`${pkg.id}: planned_cny must be a non-negative number`);
     for (const component of pkg.budget?.components ?? []) {
