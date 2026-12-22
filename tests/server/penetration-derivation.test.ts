@@ -208,7 +208,7 @@ const DERIVED_90: Array<[string, string, number, number]> = [
   ["condensate-study","w_vrv_east",7.4005,1.12],
   ["condensate-parent","w_st_north",6.6354,5.51],
   ["condensate-parent","w_vrv_east",7.4005,0.94],
-  ["condensate-child","w_gbath_west",5.7504,3.62],
+  ["condensate-child","w_gbath_west",5.7504,3.7525],
   ["condensate-child","w_gbath_south_entry",6,4.0975],
   ["condensate-child","w_vrv_east",7.4005,1],
   ["condensate-dining","w_vrv_east",7.4005,1.06],

@@ -59,11 +59,11 @@ const ADJUDICATED: Record<string, string> = {
   // 位置不再是手填而是解算值（见 config/electrical.yaml 各 note）；仍压床是有意接受的现状，不是缺陷。
   light_child_dome:
     '业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」：位置按现行平顶区（扣北飘窗投影'
-    + '与南墙边吊）用解算器重算到 (4.288,2.2763)，仍落 bnw.bed_150 AABB 内，按既有裁定放行、'
+    + '与南墙边吊）用解算器重算到平顶带中心（2026-12-22 跟移至 (4.288,2.026)），仍落 bnw.bed_150 AABB 内，按既有裁定放行、'
     + '不做侧吸/壁灯（config/electrical.yaml light_child_dome note；open-items OI-101 现状已同步）。',
   light_study_dome:
     '业主 2026-12-11 裁定「两盏次卧吸顶灯压床可接受，跟主卧一致」：位置按现行平顶区（扣北墙边吊'
-    + '与南飘窗投影）用解算器重算到 (14.9605,6.1615)，仍落 bese.bed_150 AABB 内，按既有裁定放行、'
+    + '与南飘窗投影）用解算器重算到平顶带中心（2026-12-22 跟移至 (14.9605,6.433)），仍落 bese.bed_150 AABB 内，按既有裁定放行、'
     + '不做侧吸/壁灯（config/electrical.yaml light_study_dome note；open-items OI-101 现状已同步）。',
 };
 
