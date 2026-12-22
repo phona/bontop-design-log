@@ -21,12 +21,13 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   for (const zone of zones) {
     assert.equal(zone.cove_fillets, undefined, `${zone.id} 不应声明 cove（R05 全拆）`);
   }
-  // 平面语言：北带 SW 阴角 + SE 正交收头（2026-12-03 业主裁定取消 SE 镜像凹弧，因 0.62m 断口后相切对象已不存在）；西带 NW 外圆角 + SE 阴角
+  // 平面语言：北带 SW 阴角 + SE 正交收头（2026-12-03 业主裁定取消 SE 镜像凹弧，因 0.62m 断口后相切对象已不存在）；西带 NW 直角（2026-12-22 裁定 C）+ SE 阴角
   assert.deepEqual(northBand?.concave_fillets, { sw: 0.10 }, 'SE 镜像凹弧已取消，只剩 SW 阴角（2026-12-16 R150→R100）');
   assert.equal(northBand?.concave_fillets_open, undefined, 'SE 凹弧取消后不再有 concave_fillets_open');
   assert.equal(northBand?.corner_radii, undefined, '北带 SE 正交收头，不加阳角圆');
   assert.deepEqual(northBand?.area, [8.0005, 1.4475, 10.9855, 2.0475]); // 阶段 2 重标：厨房北带算厨房、北墙柜线北移 1.165m，北带 z[2.40,3.00]→[1.4475,2.0475]；西界随厨餐洞口东移 8.10→8.0005、东界随门厅西缘东移 11.11→10.9855
-  assert.deepEqual(westBand?.corner_radii, { nw: 0.10 }); // 2026-12-16 业主裁定全屋圆角统一 R100（原 0.15）
+  // 2026-12-22 业主裁定 C：凸弧外角全改直角——规则断言：西带无正半径阳角（声明缺失或全 0 均可），只留 SE 凹弧
+  assert.ok(Object.values(westBand?.corner_radii ?? {}).every((r) => !r), '西带 NW 凸弧已改直角，不得有正半径 corner_radii');
   assert.deepEqual(westBand?.concave_fillets, { se: 0.10 });
   // 2026-12-16 业主裁定补餐厅高顶东北/东南两内角 R100：玄关北缘对齐餐厅北带南缘 2.0475、南缘对齐设备带北缘 4.30（为使圆弧与相邻立面相切）
   assert.deepEqual(foyer?.area, [10.9855, 2.0475, 12.8855, 4.30]);
