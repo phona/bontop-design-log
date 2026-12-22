@@ -960,20 +960,20 @@ work_packages:
     budget:
       planned_cny: 3000
       contracted_cny: null
-      paid_cny: 596.9
+      paid_cny: 5863.03
       forecast_cny: null
       source_ref: property_fees
       allocation_status: pending_property_notice
       components:
-        - {id: COST-005-01, name: 物业实际收取且不退还的费用, description: 装修管理、垃圾清运、人员证件等费用按物业正式通知逐项登记；2026-12-22 业主明示已付物业垃圾清运费 596.9 元（后续各项目建筑垃圾统一拉到物业堆放点，与拆项内含清运为两笔不同收款方费用，后续师傅不得重复收外运费），计入 PKG-005 paid_cny，其他物业收费与押金仍无记录, quantity_basis: 以物业收费通知和票据为准, planned_cny: null, status: notice_pending}
-        - {id: COST-005-02, name: 可退装修押金的临时现金占用, description: 押金不是最终装修成本，但开工时可能需要先支付，必须另记退款条件和日期, quantity_basis: 以物业收费通知为准, planned_cny: null, status: notice_pending}
+        - {id: COST-005-01, name: 物业实际收取且不退还的费用, description: 装修管理、垃圾清运、人员证件等费用按物业正式通知逐项登记；2026-12-22 业主明示已付物业垃圾清运费 596.9 元（后续各项目建筑垃圾统一拉到物业堆放点，与拆项内含清运为两笔不同收款方费用，后续师傅不得重复收外运费），计入 PKG-005 paid_cny；2026-12-22 深夜业主补报交房时预交 13 个月物业费 5266.13 元（约 405.09 元每月，房屋持有成本、非硬装），清运费业主一度说 594 元随即更正 596.9 元以 596.9 元为准不重复，其他物业费用暂时没有，PKG-005 paid_cny 合计 5863.03 元已超 planned_cny 3000 元共 2863.03 元显形待业主裁定资金来源, quantity_basis: 以物业收费通知和票据为准, planned_cny: null, status: notice_pending}
+        - {id: COST-005-02, name: 可退装修押金的临时现金占用, description: 押金不是最终装修成本；2026-12-22 深夜业主明示装修押金 2000 元已交、可退，单列押金占用不计入 PKG-005 paid_cny，退款条件和日期待物业票据补登, quantity_basis: 以物业收费通知为准, planned_cny: null, status: notice_pending}
     duration_workdays: {min: 3, max: 7}
     dependencies: [PKG-000]
     readiness: blocked
     status: not_started
     blockers: [BLK-HANDOVER]
     owner_roles: [业主, 物业]
-    actual_progress: {state: in_progress, as_of: '2026-12-22', note: '施工已进场，物业垃圾清运费 ¥596.9 已交；押金与其他物业费用未知，门禁 status/readiness 未翻'}
+    actual_progress: {state: in_progress, as_of: '2026-12-22', note: '施工已进场，物业垃圾清运费 ¥596.9、装修押金 ¥2,000（可退占用）、13 个月物业费 ¥5,266.13 已交，其他物业费用暂时没有；门禁 status/readiness 未翻'}
     constraints:
       - {id: CON-005-PROPERTY-HOURS, type: time_window, detail: 物业允许施工时段（周末/节假日禁噪）, source: 物业装修许可, status: site_pending, date: null}
       - {id: CON-005-DEPOSIT-PAID, type: not_before, detail: 装修押金缴纳后才能进场, source: 物业收费通知, status: site_pending, date: null}
