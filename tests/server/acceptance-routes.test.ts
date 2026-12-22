@@ -194,7 +194,7 @@ describe('验收写路径 API', () => {
   });
 
   it('P1-3 第五道卡点：预演项（can_run_while_blocked）passed 放行但注明 readiness 保持 blocked', async () => {
-    // PKG-000 被 5 个 blocker 阻塞；SCH-000-PRE-01/02 是 can_run_while_blocked 预演项
+    // PKG-000 被 4 个未关闭 blocker 阻塞（BLK-HANDOVER 已于 2026-12-22 状态对齐以事实 resolved）；SCH-000-PRE-01/02 是 can_run_while_blocked 预演项
     const finalPath = await stageAndFinalize(app, 'PKG-000', 'SCH-000-PRE-01', 'pre.jpg');
     const saved = await request(app).put('/api/acceptance/draft').send({
       package_id: 'PKG-000',
@@ -207,7 +207,8 @@ describe('验收写路径 API', () => {
     const fifth = gates.body.gates.find((gate: {name: string}) => gate.name === '前置与阻塞');
     assert.equal(fifth.ok, true, fifth.detail);
     assert.match(fifth.detail, /仅预演项通过，施工 readiness 保持 blocked/);
-    assert.match(fifth.detail, /BLK-HANDOVER/);
+    assert.match(fifth.detail, /BLK-STRUCTURE/);
+    assert.doesNotMatch(fifth.detail, /BLK-HANDOVER/);
     // 五道全绿（预演项不解除阻塞，但本次提交放行）
     assert.equal(gates.body.ok, true, JSON.stringify(gates.body.gates));
 

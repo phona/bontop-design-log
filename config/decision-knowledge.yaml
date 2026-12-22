@@ -691,6 +691,42 @@ entries:
       - "quote-card:schedule/phase-1/control.yaml"
     owner: 业主
     as_of: "2026-12-18"
+  - id: "DEC-2026-12-22-ACTUAL-SPEND"
+    kind: owner_verbal
+    subject: "2026-12-22 业主报三笔支出与水电进度：现场小额33、物业清运596.9、开槽做了一半"
+    knowledge: >-
+      2026-12-22 业主明示三笔支出。现场小额采购：扫把垃圾斗 15 元加简易便盆 18 元等于
+      33 元；简易便盆是现场临时用品，与贴砖报价里 150 元每个的便盆安装项无关，不得混算。
+      物业垃圾清运费 596.9 元，物业收取；后续各项目都需要的建筑垃圾清运，垃圾拉到物业
+      统一建筑垃圾堆放点。与拆项 2,500 元内含的垃圾清运是两笔不同收款方费用，分开列示、
+      不算重复；后续师傅最多收把垃圾搬到堆放点的人工，不得重复收外运费。现场进度：
+      水电已入场，今天（2026-12-22）开槽做了一半；水电付款状态业主未报，快照仍按未付计。
+      同日业主裁定顺带把项目进度状态对齐到 control.yaml：走混合路线——新增 actual_progress
+      实际进度第二轴登记 PKG-000/005/040 进行中、PKG-010/020 基本完工（阳台门改门 400 元
+      未结），门禁 status/readiness 不翻、不假装验收通过；BLK-HANDOVER 以 2026-11-26
+      已收房并量房的事实 resolved，milestones 量房日期由 11-27 修正为 11-26；
+      BLK-STRUCTURE、BLK-HVAC-DEEPENING、BLK-MEP-INTERFACE-FREEZE、
+      BLK-CABINET-FREEZE-FOR-MEP、BLK-SURVEY-DATA-FREEZE 等仍有实质意义的阻塞项
+      不全局豁免，继续挂在相关未来包上。路线 A（走通门禁链）须把依赖包逐个 waive 且
+      全局关闭上述 blocker，会连带放行未来包，故不取。control updated_at 更新为
+      2026-12-22，status planning 改 in_progress，current_gate pre_handover 改
+      in_construction（仓内无现成枚举，取与现实相符的最小改动）。账目桥（同口径）：现金净出 73,023 元加本日 629.9 元
+      （33 加 596.9）等于 73,652.9 元，不含房租 72,602.9 元。已承诺须先修正瓷砖尾款：
+      踢脚砖 7 片 476 元已退，订货单面 21,592 元降至 21,116 元，已交 17,000 元不变，
+      尾款 4,592 元降至 4,116 元；已承诺基线 77,015 元减 476 元等于 76,539 元，
+      再加本日 629.9 元等于 77,168.9 元，不含房租 76,118.9 元。不得直接在 77,015 元上
+      加 629.9 元。2026-12-18 快照与 DEC-2026-12-18-ACTUAL-SPEND 原文保留作历史，
+      不改写历史数字。未计：后续月份房租、物业装修押金及其他物业费用（除本笔清运费外
+      无记录）、水电 16,180 元加防水回填 2,400 元（未付）。control.yaml 同步：PKG-005
+      paid 0 到 596.9 元，planned 3,000 元不动，contracted 保持 null（物业收费总额未知，
+      不编造），allocation_status 与 COST-005-01 status 不变（其他物业收费与押金仍待
+      通知），need 未声明；33 元现场小额仓内无现成科目，按验房/量房费先例只在
+      procurement 与本条显形、不动 control、不新造 COST id，归属待业主裁定。
+    landing:
+      - "quote-card:schedule/procurement.md"
+      - "quote-card:schedule/phase-1/control.yaml"
+    owner: 业主
+    as_of: "2026-12-22"
   - id: "DEC-2026-12-19-MASTER-BED-180"
     kind: owner_verbal
     subject: "2026-12-19 下午业主裁定主卧床改回1.8m定版（同日晚换回2m，本条已被取代）"
