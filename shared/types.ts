@@ -2270,7 +2270,7 @@ export interface IrregularCeilingLightConfig {
   }>;
 }
 
-export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig | SlimRingCeilingLightConfig;
+export type DetailedLightingFixtureConfig = TrackLightConfig | WallLampConfig | SculpturalDomeConfig | MultiGlobeChandelierConfig | SemiFlushDomeConfig | CloudOrbCeilingLightConfig | IrregularCeilingLightConfig | SlimRingCeilingLightConfig | FlushDiscCeilingLightConfig;
 
 /** 2026-12-10 软装/灯具：客厅主灯由异形吸顶灯改贴顶薄环；与其它 dome 变体同属 type 'dome'，用 style 字面量区分。 */
 export interface SlimRingCeilingLightConfig {
@@ -2292,6 +2292,22 @@ export interface SlimRingCeilingLightConfig {
   totalThickness: number;
   canopyDiameter: number;
   canopyThickness: number;
+}
+/** 2026-12-18 7+1：贴顶薄盘吸顶灯（米家 L90/D 系列、wow 上下发光），尺寸为产品标称值。 */
+export interface FlushDiscCeilingLightConfig {
+  id: string;
+  type: 'dome' | 'ceiling_light';
+  style: 'flush_disc_ceiling_light';
+  finish: 'matte_white' | 'silver_white';
+  shape: 'round' | 'rect';
+  /** Fixture envelope along x（圆盘为直径）。 */
+  width: number;
+  /** Fixture envelope along z（圆盘与 width 相同）。 */
+  depth: number;
+  /** Ceiling anchor plane to the lowest visible point（产品标称厚度）。 */
+  totalThickness: number;
+  /** 边缘光晕环（wow 上光洗顶语义）；普通下照盘为 false。 */
+  halo: boolean;
 }
 export interface LightingRenderConfig {
   fixtures: DetailedLightingFixtureConfig[];

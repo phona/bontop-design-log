@@ -1,53 +1,81 @@
 # Render-only detailed lighting configuration.
 #
-# 2026-10-13 DEC-2026-10-13-R1：当时 detailed fixtures 列表清空。
-# 原唯一条目是 living_track_main（明装轨道灯，4 灯头 + 各自 target），随客厅主灯改吸顶灯
-# 一并作废；旧版 dome 没有 detailed 配置，渲染直接走 makeDomeFixture。
-# 2026-10-16 DEC-2026-10-16-R1/R2：沿用现有 dome 电气锚点；R2 以约300mm悬垂和前伸3D拱弧替代R1浅吸顶外形。
-# 2026-10-17 DEC-2026-10-17-R1：业主要求试换为8头复古吊灯外观（木棕吸顶盘+古铜弯臂+乳白球罩），
-# 仅作为同一 light_living_dome 锚点的视觉候选；不改电气点位、照明回路、墙控、吊顶或 MEP 路由。
-# 旧10头灯源配置和历史图像已归档；当前活动参数以本条字段为准。
-#
+# 2026-12-18 7+1 灯具方案（业主批准方向、未下单）：7 盏米家贴顶薄盘做基础光 +
+# 餐厅 wow 上下发光漫反射做氛围，取代 2026-12-12 箭牌客厅圆灯 + wow 主卧方案与
+# 此前客厅黄铜薄环、餐厅奶油云团造型。尺寸为产品标称值；点位/回路/墙控不动。
+# 全屋日常锁 3000K、主灯降亮度底光；开关凌动/Zigbee 常电逻辑只记电气 note。
+# 走廊/玄关 D20 与既有石膏板吊顶筒灯冲突（米家说明书限混凝土天花板），本轮不改
+# 点位类型，冲突登记在电气 note 与 PR 描述，待业主裁定。
 # Track offsets and target x/z are local to the fixture anchor; target.y is relative unless target_y_mode: absolute is set.
 # TrackLightConfig / WallLampConfig remain available as generic render configuration types.
 fixtures:
+  # 客厅 米家智能吸顶灯 L90 900×600×60mm 115W Ra97；长轴顺房间长轴（南北向 z 长边 0.90）
   - id: light_living_dome
     type: dome
-    style: slim_ring_ceiling_light
-    finish: brass_opal
-    # 2026-12-10 软装/灯具：主灯由异形吸顶灯（胡桃底盘 + 蛋白石三瓣）改贴顶薄环——黄铜环 + 磨砂蛋白石玻璃；
-    # 同一 id/位置/回路不动，纯渲染改动。外径 0.95m、总厚 0.06m（≤0.08m 目标），贴顶、不吊线、不是无主灯；
-    # 全部尺寸为预演值，待具体款式/SKU 定。旧异形灯参数见 git 历史。
-    # 2026-12-11 第三轮：环在常视角读不出（正下方/斜视/躺仰视都只剩淡淡白盘），只改配方值——
-    # 外径 0.95→1.00m、环管 0.030→0.040m（schema 上限：顶盖 0.02 + 管径 ≤ 总厚 0.06）、
-    # 环中心半径 0.44→0.46m（环外缘 0.50 = 外径/2，环带宽 0.08m）、盘 0.82m 不动（≤环内缘 0.84m），
-    # 黄铜加深（见 SlimRingCeilingLightGeometry.ts）；位置/回路/光通量/总厚不动。
-    outerDiameter: 1.00
-    ringRadius: 0.46
-    ringTubeRadius: 0.04
-    diffuserDiameter: 0.82
-    diffuserThickness: 0.02
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: rect
+    width: 0.60
+    depth: 0.90
     totalThickness: 0.06
-    canopyDiameter: 0.30
-    canopyThickness: 0.02
-  # DEC-2026-10-17-R8：按业主提供的“奶油云团吸顶灯”主图替换R12浅穹顶造型；R9 将电气锚点移到业主指定的餐厅平顶范围中心，回路与墙控不变。
-  # 主体按业主参数图：深木色底盘Φ500×26mm + 乳白 PE 云罩Φ500×110mm；三球/吊线按主图比例估值，非SKU尺寸。
+    halo: false
+  # 餐厅 wow 上下发光漫反射 Ø500×20mm 64W 6080lm Ra98 米家app+遥控，银白细边+边缘光晕
   - id: light_dining_pendant
     type: ceiling_light
-    style: antique_cloud_orb_ceiling_light
-    finish: walnut_pe_opal
-    outerDiameter: 0.50
-    canopyThickness: 0.026
-    diffuserDepth: 0.11
-    cloudRingRadius: 0.15
-    lobeLayers: 2
-    lobesPerLayer: 10
-    layerOffsetDeg: 18
-    lobeTangentialDiameter: 0.14
-    lobeRadialDiameter: 0.15
-    lobeHeight: 0.065
-    wireRadius: 0.0025
-    hangingBalls:
-      - {id: short_left, xOffset: -0.07, zOffset: 0.0, cordLength: 0.23, diameter: 0.06}
-      - {id: medium_right, xOffset: 0.07, zOffset: 0.0, cordLength: 0.28, diameter: 0.06}
-      - {id: long_center, xOffset: 0.0, zOffset: 0.07, cordLength: 0.40, diameter: 0.06}
+    style: flush_disc_ceiling_light
+    finish: silver_white
+    shape: round
+    width: 0.50
+    depth: 0.50
+    totalThickness: 0.02
+    halo: true
+  # 主卧 米家 D40 Φ450×60mm 45W
+  - id: light_master_dome
+    type: dome
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: round
+    width: 0.45
+    depth: 0.45
+    totalThickness: 0.06
+    halo: false
+  # 书房 米家 D40 Φ450×60mm 45W（点位 id 沿用历史名 light_parent_dome，room=study）
+  - id: light_parent_dome
+    type: dome
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: round
+    width: 0.45
+    depth: 0.45
+    totalThickness: 0.06
+    halo: false
+  # 西北次卧 米家 D30 Φ350×60mm 30W
+  - id: light_child_dome
+    type: dome
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: round
+    width: 0.35
+    depth: 0.35
+    totalThickness: 0.06
+    halo: false
+  # 东南客房 米家 D30 Φ350×60mm 30W（点位 id 沿用历史名 light_study_dome，room=bedroom_se）
+  - id: light_study_dome
+    type: dome
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: round
+    width: 0.35
+    depth: 0.35
+    totalThickness: 0.06
+    halo: false
+  # 生活阳台 米家雷达光感 D20 Φ250×60mm
+  - id: light_balcony_dome
+    type: dome
+    style: flush_disc_ceiling_light
+    finish: matte_white
+    shape: round
+    width: 0.25
+    depth: 0.25
+    totalThickness: 0.06
+    halo: false
