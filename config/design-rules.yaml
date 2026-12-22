@@ -107,6 +107,16 @@ budget:
     # 2026-12-12 业主裁定低斗柜删除，本映射保留供历史数据解析，不再有 placed 实例。
     master_hot_season_low_dresser: dresser
     tv_display_cabinet: cabinet
+    yuanshi_low_cabinet_116: cabinet
+    yuanshi_low_module_058: cabinet
+    yuanshi_chest_160: cabinet
+    yuanshi_shoe_120: cabinet
+    yuanshi_bedside_400: dresser
+    yuanshi_sideboard_150: cabinet
+    yuanshi_chest_131: cabinet
+    yuanshi_wardrobe_133: wardrobe
+    yuanshi_wardrobe_slide_180: wardrobe
+    yuanshi_dressing_1236: dresser
     master_bedside_cabinet_north: dresser
     master_bedside_tray_south: dresser
     robot_dock_gbath: robot_vacuum

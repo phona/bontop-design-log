@@ -43,10 +43,10 @@ test('厨房包管/烟道井/烟机吊柜带/烟机按关系解算，包络等�
   // 北面薄抹灰贴砖约 0.030 不砌砖（北脸 z=0.855、深 0.490）；井体实测 0.410×0.460 不变，AABB x[10.4555,10.8655] z[0.885,1.345]。
   // 灶台柜二次让位（0.935→0.900、along 2.075）后烟机/吊柜带/出风口随锚定关系北移 17.5mm。
   // 2026-12-16 业主裁定：装饰罩 kitchen.hood_chimney_cover 退场，改烟机上方吊柜带 kitchen.cabinet_hood_band
-  // （宽 1.065、深 0.495、底 1.923 由 range_hood host_top 派生、顶 2.50 吊顶完成面，bbox x[10.3705,10.8655] z[-0.215,0.850]）。
+  // （宽 0.995、深 0.495、底 1.923 由 range_hood host_top 派生、顶 2.50 吊顶完成面，bbox x[10.3705,10.8655] z[-0.145,0.850]；2026-12-19 A1 北上飘前缘 -0.215→-0.145，柜长 1.065→0.995 收短）。
   assertBox(worldBounds('kitchen.flue_box'), [10.3705, 10.8655, 0.855, 1.345, 0, 2.91]);
   assertBox(worldBounds('kitchen.flue_shaft'), [10.4555, 10.8655, 0.885, 1.345, 0, 2.91]);
-  assertBox(worldBounds('kitchen.cabinet_hood_band'), [10.3705, 10.8655, -0.215, 0.85, 1.923, 2.5]);
+  assertBox(worldBounds('kitchen.cabinet_hood_band'), [10.3705, 10.8655, -0.145, 0.85, 1.923, 2.5]);
   assertBox(worldBounds('kitchen.range_hood'), [10.5125, 10.8655, -0.1005, 0.7955, 1.35, 1.923]);
   const stove = resolved.placements.get('kitchen.gas_stove')!;
   assert.ok(Math.abs(stove.x - 10.6255) < 1e-9 && Math.abs(stove.z - 0.3475) < 1e-9, '灶台世界中心随宿主让位到 (10.6255,0.3475)');
