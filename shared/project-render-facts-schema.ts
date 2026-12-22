@@ -267,6 +267,8 @@ export const ElectricalPointSchema = z.object({
   along_host: z.object({ id: z.string().min(1), offset: finiteNumber }).optional(),
   /** 宿主意图标注（F 组器具邻接点）：只作文档与校验输入，不参与解算。 */
   host_intent: nonEmpty.optional(),
+  /** 面板朝室外（外机插座挂外墙外侧脸）：与所属房间异侧是裁定本身，verify:consistency 异侧检查凭此豁免。 */
+  outdoor_face: z.boolean().optional(),
   // 2026-11-07 issue #98 S3：点位侧 circuit 字段退役（成员关系只住 electrical-topology.yaml 的
   // member_point_ids，读一律走 shared/point-circuits.ts 单一派生）。
   temp: finiteNumber.optional(), beam_angle_deg: z.number().positive().max(180).optional(), count: finiteNumber.optional(), heads: z.number().int().positive().optional(), length: finiteNumber.positive().optional(), axis: z.enum(['x', 'z']).optional(), recessed: z.boolean().optional(), width: finiteNumber.optional(), depth: finiteNumber.optional(), mount_height: finiteNumber.optional(), body_height: finiteNumber.optional(), appearance: ElectricalFixtureAppearanceSchema.optional(), note: z.string().optional(), height: finiteNumber.optional(), status: ComponentStatusSchema.optional(),

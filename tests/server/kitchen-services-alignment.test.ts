@@ -186,7 +186,7 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 
   const outdoor = rawElectrical.find((candidate) => candidate.id === 'sock_vrf_outdoor_a2')!;
   assert.equal(outdoor.wall, 'w_kit_west');
-  assert.equal(outdoor.wall_side, 'east');
+  assert.equal(outdoor.wall_side, 'west'); // 2026-12-19业主裁定：外机插座挪室外侧（西脸）
   assert.equal(outdoor.along, 0.95);
   assert.ok(Math.abs(pointPlan('sock_vrf_outdoor_a2').z + 0.365) < 1e-9);
 });
@@ -194,12 +194,12 @@ test('增压泵仅保留条件触发预留，旧插座与东北柜台面点已�
 test('厨房全部墙插按批准坐标落位，回路成员与路由端点同源', () => {
   const raw = load<Array<Record<string, unknown>>>('config/electrical.yaml');
   const expected = [
-    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 0.40, 1], // 2026-12-19 西南矮柜插座只留 1 位（排插扩展备用）、离地高 h0.40（30–45cm 为离地高度口径）
+    ['sock_kitchen_appliance_cabinet', 'socket', 7.548, 1.02, 0.40, 1], // 2026-12-19 西南矮柜插座只留 1 位、h0.40；业主裁定不要错开，along0.345矮柜几何中心垂线
     ['sock_kitchen_oven', 'socket', 10.9255, -1.03, 1.15, 1], // 2026-12-18 删嵌入微蒸烤，专线挪东墙与通用插座并排
     ['sock_kitchen_counter_east', 'socket', 10.9255, -0.85, 1.15, 3],
     // 2026-12-05 厨房无主灯（迭代 kitchen-no-main-light）：sock_kitchen_east_counter（东墙 z=1.15 一位）随业主裁定删除——
     // 东墙灶台柜南端 0.39m 墙条上挤着公共烟道推断位，南区不再留普通台面插座；厨房取电保留北区 3 位（2026-12-19业主裁定由5位减定，与烤箱专线共4位）+ 西墙矮柜 1 位（2026-12-19只留1位排插扩展）+ 导台 2 位。
-    ['sock_kitchen_island_floor', 'socket', 10.9255, 2.15, 1.15, 2],
+    ['sock_kitchen_island_floor', 'socket', 10.7205, 1.49, 0.50, 2], // 2026-12-20 全屋86盒定版（#374）：岛台两路改门垛南脸86盒 along3.32、h0.50
     ['sock_kitchen_dishwasher', 'socket', 9.5215, -0.785, 0.50, 1], // 2026-12-19 留白150：碗柜西脸9.5015+0.02
     ['sock_gbath_robot', 'socket', 8.301, -1.085, 0.35, 1], // 2026-12-19 留白150：along0.9005，隔板8.3955以西约95mm
     ['sock_kitchen_purifier', 'socket', 7.8005, -1.035, 0.55, 1], // 2026-12-19 留白150：along0.30与RO轴线对齐
@@ -237,7 +237,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const resolved = resolveMepRoutes(coordination, sources);
   // 2026-12-05 走地整改（2026-12-06 在新基线落地）：烤箱 / 洗碗机 / 机器人 / 净水器四个低位点改走垫层，
   // 原走顶专线由 strong-floor-* 接替；sock_kitchen_east_counter 已随厨房照明并线删除，不再有对应走地路线。
-  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier', 'sock_kitchen_island_floor']); // 2026-12-19 导台专线改走地
+  const floorPoints = new Set(['sock_kitchen_oven', 'sock_kitchen_dishwasher', 'sock_gbath_robot', 'sock_kitchen_purifier']); // 岛台专线 2026-12-20 86盒定版（#374）改强电箱沿门垛南脸引下 conduit，不再走地
   const routePoints = [
     ['strong-power-kitchen', 'sock_kitchen_counter_east'],
     // strong-power-kitchen-east → sock_kitchen_east_counter：2026-12-05 随点位删除（见上）。

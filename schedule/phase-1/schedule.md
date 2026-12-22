@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"77126d11b9b173c3224f6412018620ed6776e5ea0dead546b60f33745a815c11","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"schedule/phase-1/control.yaml":"c5a37f4f9928f0998251dac05d1a49dc4ef5d29c49ab61acab58a4f346e821b2","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工计划
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:51c3b28ff24754c07754bf166ab48bb3dfe279ae4b1a08c2cdab21c82fe89111`（2 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:f45cda798293e75a731bdf7f707ced0cb6d695305645c270e66b4638ae7b0a26`（2 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-12-22  
 > 当前阶段：in_construction；总体状态：in_progress
 
