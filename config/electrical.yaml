@@ -1087,6 +1087,7 @@
   room: kitchen
   wall: w_kit_west
   wall_side: west  # 2026-12-19业主裁定：空调外机插座挪到室外那一侧（西脸=北平台侧），厨房侧东脸作废
+  outdoor_face: true  # 面板朝室外（北平台），与所属房间 kitchen 异侧是裁定本身；verify:consistency 异侧检查凭此显式声明豁免
   along: 0.95
   face_offset: -0.06
   type: socket
