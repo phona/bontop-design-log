@@ -104,9 +104,9 @@ describe('yuanshi room furniture recipes', () => {
   });
 
   it('chair seat_style switches seat material role without changing the envelope', () => {
-    const walnut = buildFurnishingModel(item({ type: 'yuanshi_chair' }));
+    const walnut = buildFurnishingModel(item({ type: 'yuanshi_chair_generic' }));
     expectEnvelope(walnut, 0.45, 0.48, 0.82);
-    const light = buildFurnishingModel(item({ type: 'yuanshi_chair', seat_style: 'light' }));
+    const light = buildFurnishingModel(item({ type: 'yuanshi_chair_generic', seat_style: 'light' }));
     expectEnvelope(light, 0.45, 0.48, 0.82);
     const seatRole = (model: THREE.Object3D | null) => {
       let role: unknown;
@@ -122,7 +122,7 @@ describe('yuanshi room furniture recipes', () => {
   it('buildFixture returns catalog-default models for every new type', () => {
     for (const type of [
       'yuanshi_wardrobe_swing', 'yuanshi_wardrobe_sliding', 'yuanshi_desk',
-      'yuanshi_desk_lift', 'yuanshi_dressing_set', 'yuanshi_chair',
+      'yuanshi_desk_lift', 'yuanshi_dressing_set', 'yuanshi_chair_generic',
     ]) {
       expect(buildFixture(type), type).not.toBeNull();
     }
@@ -135,6 +135,6 @@ describe('yuanshi room furniture recipes', () => {
     expect(() => buildYuanshiRoomFurniture('yuanshi_desk', { drawer_rows: 9 })).toThrow(RangeError);
     expect(() => buildYuanshiRoomFurniture('yuanshi_desk_lift', { cabinetHeight: 1.5 })).toThrow(RangeError);
     expect(() => buildYuanshiRoomFurniture('yuanshi_dressing_set', { mirror_shape: 'oval' as never })).toThrow(RangeError);
-    expect(() => buildYuanshiRoomFurniture('yuanshi_chair', { seat_style: 'leather' as never })).toThrow(RangeError);
+    expect(() => buildYuanshiRoomFurniture('yuanshi_chair_generic', { seat_style: 'leather' as never })).toThrow(RangeError);
   });
 });

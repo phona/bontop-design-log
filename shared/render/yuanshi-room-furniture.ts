@@ -23,7 +23,7 @@ export const YUANSHI_ROOM_FURNITURE_TYPES = [
   'yuanshi_desk',
   'yuanshi_desk_lift',
   'yuanshi_dressing_set',
-  'yuanshi_chair',
+  'yuanshi_chair_generic',
 ] as const;
 
 export type YuanshiRoomFurnitureType = (typeof YUANSHI_ROOM_FURNITURE_TYPES)[number];
@@ -39,7 +39,7 @@ export interface YuanshiRoomFurnitureSpec {
   drawer_rows?: number;
   /** yuanshi_dressing_set 镜形：缺省 round。 */
   mirror_shape?: 'round' | 'rect';
-  /** yuanshi_chair 坐面：缺省 walnut 深胡桃，light = 浅色软包坐面。 */
+  /** yuanshi_chair_generic 坐面：缺省 walnut 深胡桃，light = 浅色软包坐面。 */
   seat_style?: 'walnut' | 'light';
 }
 
@@ -318,7 +318,7 @@ function buildDressingSet(spec: YuanshiRoomFurnitureSpec): THREE.Group {
 
 /** 实木椅（书房/餐椅共用）：窄靠背双柱+顶横档+中横档，坐面胡桃/浅色可选。 */
 function buildChair(spec: YuanshiRoomFurnitureSpec): THREE.Group {
-  const type = 'yuanshi_chair';
+  const type = 'yuanshi_chair_generic';
   const width = spec.width ?? 0.45;
   const depth = spec.depth ?? 0.48;
   const height = spec.cabinetHeight ?? 0.82;
@@ -369,7 +369,7 @@ export function buildYuanshiRoomFurniture(type: string, spec: YuanshiRoomFurnitu
       return buildDeskLift(spec);
     case 'yuanshi_dressing_set':
       return buildDressingSet(spec);
-    case 'yuanshi_chair':
+    case 'yuanshi_chair_generic':
       return buildChair(spec);
     default:
       return null;

@@ -102,7 +102,7 @@ const FURNITURE_SURFACES: Record<string, Record<string, FurnitureSurfaceRule>> =
     upholstery: { process: 'fabric', normalScale: 0.34 },
     hardware: { process: 'metal', normalScale: 0.14 },
   },
-  yuanshi_chair: {
+  yuanshi_chair_generic: {
     countertop: { process: 'wood', normalScale: 0.18 },
     cabinet_body: { process: 'wood', normalScale: 0.18 },
     upholstery: { process: 'fabric', normalScale: 0.34 },

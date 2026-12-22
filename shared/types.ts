@@ -2586,7 +2586,7 @@ export interface FurnishingItem {
   drawer_rows?: number;
   /** yuanshi_dressing_set 镜形；缺省 round（圆镜），rect = 方镜。 */
   mirror_shape?: 'round' | 'rect';
-  /** yuanshi_chair 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
+  /** yuanshi_chair_generic 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
   seat_style?: 'walnut' | 'light';
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed';
@@ -2665,7 +2665,7 @@ export interface PlacedFurnishing {
   drawer_rows?: number;
   /** yuanshi_dressing_set 镜形；缺省 round（圆镜），rect = 方镜。 */
   mirror_shape?: 'round' | 'rect';
-  /** yuanshi_chair 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
+  /** yuanshi_chair_generic 坐面；缺省 walnut（深胡桃木坐面），light = 浅色软包坐面。 */
   seat_style?: 'walnut' | 'light';
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed';
@@ -2746,7 +2746,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_desk: { width: 1.4, depth: 0.7 },
   yuanshi_desk_lift: { width: 1.4, depth: 0.7 },
   yuanshi_dressing_set: { width: 1.2, depth: 0.45 },
-  yuanshi_chair: { width: 0.45, depth: 0.48 },
+  yuanshi_chair_generic: { width: 0.45, depth: 0.48 }, // 通用椅配方；yuanshi_chair 名已被 master 定版藤编椅（470×590）占用，2026-12-22 同步 master 时改名让位
   // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
