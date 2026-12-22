@@ -520,7 +520,7 @@ plans:
         - id: supply_study
           status: inferred
           system: supply_air
-          position: { x: 14.6352, y: 2.65, z: 5.36 }
+          position: { x: 14.6352, y: 2.65, z: 4.817 }
           mount_face: south
           finish: white_linear_louver
           render_style: linear_slot
@@ -529,7 +529,7 @@ plans:
         - id: return_study
           status: inferred
           system: return_air
-          position: { x: 13.97, y: 2.49, z: 5.13 }
+          position: { x: 13.97, y: 2.49, z: 4.507 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
@@ -539,7 +539,7 @@ plans:
         - id: supply_parent
           status: inferred
           system: supply_air
-          position: { x: 5.7642, y: 2.65, z: 6.40 }
+          position: { x: 5.7642, y: 2.65, z: 6.10 }
           mount_face: south
           finish: white_linear_louver
           render_style: linear_slot
@@ -548,7 +548,7 @@ plans:
         - id: return_parent
           status: inferred
           system: return_air
-          position: { x: 6.6354, y: 2.49, z: 6.26 }
+          position: { x: 6.6354, y: 2.49, z: 5.81 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
@@ -558,7 +558,7 @@ plans:
         - id: supply_child
           status: inferred
           system: supply_air
-          position: { x: 4.26295, y: 2.65, z: 3.0425 }
+          position: { x: 4.26295, y: 2.65, z: 3.4425 }
           mount_face: north
           finish: white_linear_louver
           render_style: linear_slot
@@ -567,7 +567,7 @@ plans:
         - id: return_child
           status: inferred
           system: return_air
-          position: { x: 5.1955, y: 2.49, z: 3.23 }
+          position: { x: 5.1955, y: 2.49, z: 3.7525 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
