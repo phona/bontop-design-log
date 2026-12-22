@@ -315,7 +315,7 @@ test('Tier 1 主卧梳妆：梳妆台沿东墙 along +0.20m（南移），凳随
   // 原「room_dx +0.20」实验随房间相对口径作废（moveRoomExperiment 保留供其它房间相对件使用）。
   moveExperiment('master_bedroom', 'mb.dressing_table', MOVE,
     [{ id: 'mb.dressing_stool', dx: 0, dz: MOVE }],
-    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180', 'mb.dressing_cabinet'],
+    ['mb.washbasin_cabinet', 'mbath.towel_set', 'mb.bed_180'],
     { dx: 0, dz: MOVE });
 });
 

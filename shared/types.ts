@@ -486,7 +486,7 @@ export const MASTER_BEDROOM_R6_CURTAIN_SOFT_ENVELOPE: CurtainSoftEnvelopePreview
   // 从此对谁都不跑——等于静默关掉一道既有检查，验收改正。原两件的登记沿革：R6 起
   // ['master_bedside_cabinet_350_south', 'master_hot_season_low_dresser']。
   // retainedObjects（R6 复核后保留不动的对象）随两件退场为空。
-  checkedObjects: ['master_dressing_cabinet_600', 'master_dressing_table', 'dressing_stool'],
+  checkedObjects: ['yuanshi_dressing_1236', 'dressing_stool'], // 2026-12-19源氏梳妆套装替代三斗柜+梳妆桌
   retainedObjects: [],
   floorHardExclusion: null,
   status: 'site_pending',
@@ -2733,7 +2733,7 @@ export const CONDENSATE_CHAIN_FURNITURE_TYPES = [
 export type CondensateChainFurnitureType = (typeof CONDENSATE_CHAIN_FURNITURE_TYPES)[number];
 
 export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = {
-  bed_200: { width: 2.0, depth: 2.0 }, // 历史类型：2026-12-18主卧2m宽方案已于2026-12-19业主裁定作废改回bed_180；保留尺寸供历史数据解析，不再placed
+  bed_200: { width: 2.0, depth: 2.0 }, // 2026-12-19 晚业主裁定主卧床换回2m宽（下午1.8定版作废）：北扩、南缘不动；外径含边梁2.06、采购外宽上限2.06
   bed_180: { width: 1.8, depth: 2.0 },
   bed_150: { width: 1.5, depth: 2.0 },
   wardrobe_240: { width: 2.4, depth: 0.6 },
@@ -2776,8 +2776,8 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   mb_vanity_pvc_box: { width: 1.20, depth: 0.08 }, // w_mbath_east 西侧冷凝水墙行 (2.50,4.30)->(2.50,3.10)——冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；中心离墙完成面约40mm，wall anchor 使用 w_mbath_east west，管径/坡度待深化
   mb_vanity_pvc_wardrobe_entry: { width: 1.175, depth: 0.03 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
   mb_vanity_pvc_service_chase: { width: 0.925, depth: 0.06 }, // 冷凝链已退役（2026-11-13 issue #116），本条仅作目录尺寸留档，不参与现行路由；现行冷凝路由见 condensate-master
-  mb_washbasin_cabinet: { width: 1.50, depth: 0.56 }, // 2026-12-18 定版概念：柜深0.56退台
-  mbath_mirror_wall: { width: 1.50, depth: 0.14 }, // 2026-12-18 半镜柜+平镜搁板，镜底1.15顶2.05 // 2026-12-16 离墙整改：进深 0.50→0.52 + 柜背影缝 0.03（house.yaml wall_clearance，总投影 0.55）；此前 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
+  mb_washbasin_cabinet: { width: 1.40, depth: 0.56 }, // 2026-12-20 实测A=1.40：柜长1.40填满包管全高段南侧面z1.15至南墙z2.55，柜深0.56（前脸x2.0905比包管西面x2.3855多凸出0.295，2026-12-18退台凹口概念作废）
+  mbath_mirror_wall: { width: 1.40, depth: 0.14 }, // 2026-12-20 实测A=1.40同步：北镜柜0.90+南平镜0.50，镜底1.15顶2.05（2026-12-18总宽1.50作废） // 2026-12-16 离墙整改：进深 0.50→0.52 + 柜背影缝 0.03（house.yaml wall_clearance，总投影 0.55）；此前 2026-12-04 迭代 mbath-vanity-extend-south：柜长 1.05→1.50m 南端顶主卫南墙北完成面 z=2.55（删南墙半高柜腾位），单盆偏北 0.35m 避开主卫门 d_mbath 内开扫掠；配方盆/龙头装配点同步移到局部 x=-0.35。旧 1.05（西让 5cm 百叶缝/东留 5cm 门套缝/盆居中）作废
   master_dressing_table: { width: 0.75, depth: 0.40 }, // 2026-12-13 改 750W×400D×750H 台面（梳妆台组主桌），北挑 150 盖住床头柜南端、Ø70 圆柱承托，坐东朝西墙锚 w_mb_east/rotation 270；行内 width 0.75 同值声明优先。旧 1.20×0.40（12-12 四腿桌、靠墙背板托台面）与更早 0.90×0.45 贴西窗版本作废，保留沿革见 config/house.yaml 该件 note
   dressing_stool: { width: 0.42, depth: 0.40 }, // 可完整收进 master_dressing_table 台下的专用小凳
   master_hot_season_low_dresser: { width: 1.40, depth: 0.48 }, // 2026-09-04 R1 主卧南侧窗带轻中古六抽矮柜：1400W×480D×850H（h<2.07 不挡窗带）；rotation=180 局部 +z 正面转朝北对房间
@@ -2787,7 +2787,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   master_wardrobe_top_pelmet: { width: 0.95, depth: 0.58 }, // 通顶950衣柜顶部的独立薄收口/东侧竖向填板；主体固定门头由衣柜对象表达，不承担 HVAC 责任
   master_freestanding_wardrobe_062: { width: 0.62, depth: 0.60 }, // 历史 R3 类型：保留尺寸供旧数据解析，不再作为主卧 placed 对象
   master_partition_wardrobe_1600: { width: 1.60, depth: 0.60 }, // R5 横向隔断柜：四扇窄门，rotation=0 时逻辑 AABB x[1.40,3.00]、z[4.95,5.55]
-  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.35 }, // 380W×350D×500H，runtime高495–505mm；2026-12-19床改回1.8m复原350深（2026-12-18随2m床收浅320已作废）；北侧中心z=5.895
+  master_bedside_cabinet_350_north: { width: 0.38, depth: 0.32 }, // 2026-12-19 晚随床换回2m北扩收浅380W×320D×500H（下午1.8版350深作废）：避d_mb门扫z≤5.55、离床边梁≥0.035；中心z=5.72
   // 2026-12-12：南床头柜 master_bedside_cabinet_350_south（380W×350D×500H，锚 mb.bed_180 offset(0.81,1.155)、中心 z=8.555）整条退场，
   // 由梳妆台组自带的 0.6m 三斗柜 mb.dressing_cabinet 替代；此 type 仅供历史数据解析，不再 placed。
   master_bedside_cabinet_350_south: { width: 0.38, depth: 0.35 },
@@ -2838,7 +2838,37 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   tv_wall_low: { width: 2.1, depth: 0.4 }, // DEC-029 西墙柜墙 TV 区悬空低柜（沿墙长度×进深，z 6.9-9.0）；2026-12-10 半去客厅化后现役 ld.tv_wall_low 已拆为两只 low_chest_closed_105，配方保留供历史引用
   low_chest_closed_105: { width: 1.20, depth: 0.4 }, // 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40m、总高 0.48m（腿 0.12m + 柜身 0.36m），深胡桃平门、按压无拉手、无开放格；两只并排拼成 2.10m 放在沙发背后西侧；2026-12-11 加高：总高 0.43m→0.48m（腿不动 0.12m、身 0.31m→0.36m），不回 0.505m 旧值
   low_chest_closed_105_light: { width: 1.05, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：东柜改浅木色，与 low_chest_closed_105 同款型同尺寸、只换木色；北扇为固定假门
-  low_chest_closed_105_niche: { width: 1.20, depth: 0.4 }, // 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
+  low_chest_closed_105_niche: { width: 1.20, depth: 0.4 },
+  // 2026-12-19 源氏木语成品选型实核尺寸（京东产品页，色块建模看效果、未下单）：
+  yuanshi_low_cabinet_116: { width: 1.16, depth: 0.38 }, // Y264N01 黑胡桃落地低柜 1160×380×500mm，沙发后×2
+  yuanshi_low_module_058: { width: 0.58, depth: 0.38 }, // Y264N01 同系列0.58m模块 580×380×500mm，东墙单模块
+  yuanshi_chest_160: { width: 1.60, depth: 0.40 }, // K182F02 黑胡桃九斗柜 1600×400×755mm
+  yuanshi_bedside_400: { width: 0.40, depth: 0.365 }, // 北美黑胡桃床头柜 400×365×475mm 带腿（腿高0.10为比例估算）
+  yuanshi_shoe_120: { width: 1.20, depth: 0.35 }, // K03LL3807 黑胡桃藤编门三门鞋柜 1200×350×1000mm
+  yuanshi_bed_180_low: { width: 1.819, depth: 2.08 },
+  // 第二轮（2026-12-19 京东实核）：
+  yuanshi_sideboard_150: { width: 1.50, depth: 0.45 }, // K99Q03 黑胡桃岩板移门餐边柜 1500×450×900mm，无电力轨道
+  yuanshi_chest_131: { width: 1.312, depth: 0.40 }, // K182F05 八斗柜 1312×400×949mm，抽面黑胡桃+柜体烟熏橡木混材
+  yuanshi_side_table_050: { width: 0.50, depth: 0.50 }, // 黑胡桃圆边几 Ø500×540mm
+  // 第三轮（2026-12-19 京东实核；胡桃色=染胡桃色非真黑胡桃，建模浅一档区分）：
+  yuanshi_wardrobe_133: { width: 1.33, depth: 0.57 }, // Y154E03 胡桃色白蜡木衣柜 1330×570×2200mm（主卧/儿童房）
+  yuanshi_wardrobe_slide_180: { width: 1.80, depth: 0.62 }, // Q13EE2500 胡桃色橡胶木推拉门衣柜 1800×620×2200mm（客房）
+  yuanshi_lift_desk_160: { width: 1.60, depth: 0.65 }, // 电动升降桌黑胡桃桌面 1600×650mm，桌面高按750建模
+  yuanshi_desk_120: { width: 1.20, depth: 0.56 }, // K182X04 黑胡桃学习桌 1200×560×750mm
+  yuanshi_chair: { width: 0.47, depth: 0.59 }, // 黑胡桃藤编椅 470×590×815mm（书房/学习/餐椅同款）
+  yuanshi_dressing_1236: { width: 1.236, depth: 0.40 }, // 2026-12-20黑胡桃伸缩梳妆台包络 总长1236×深400（桌面1000×760高+北端斗柜360×340×605）镜56×36+架36×40，价待定
+  yuanshi_sofa_280: { width: 2.80, depth: 0.94 }, // 胡桃色橡木框雪尼尔小麦色沙发 2800×940×930mm
+  yuanshi_footstool_500: { width: 0.50, depth: 0.50 }, // 脚凳 500×500×300mm
+  yuanshi_dining_round_110: { width: 1.10, depth: 1.10 }, // 源氏木语【团聚】柏林系列 H0750 胡桃色橡木圆桌 Ø1100×750mm（天猫564807334499，2026-12-20业主选定，取代Ø1350试摆）
+  yuanshi_arc_chair_h00s12: { width: 0.46, depth: 0.54 }, // 源氏木语 H00S12 胡桃色圆弧餐椅：页面未公布宽深高/座高，460×540×800mm、座高450为常规餐椅包络估算，待客服确认
+  yuanshi_bed_150_low: { width: 1.519, depth: 2.08 },
+  yuanshi_sideboard_tall_150: { width: 1.50, depth: 0.45 }, // K99Q03移门+上架洞洞板高柜 1500×450×2000mm（成品实核外径）
+  yuanshi_grid_070: { width: 0.70, depth: 0.23 }, // H05YY2002格子柜 700×230×1770mm开放格
+  yuanshi_module_combo_116: { width: 1.16, depth: 0.38 }, // H295N01卡门柜模块组合 1160×380×500mm（2×580）
+  yuanshi_rattan_cabinet_080: { width: 0.80, depth: 0.35 }, // H49L01藤编柜 800×350×1000mm
+  yuanshi_rattan_tv_180: { width: 1.80, depth: 0.35 }, // H14NN0000藤编电视柜 1800×350×440mm
+  yuanshi_tv_stand_127: { width: 1.27, depth: 0.525 }, // 小银班Y12NN0000电视移动架含轮包络1270×525×1310mm（SKU1140宽/参数表高1240不一致，按含轮1270/高1310保守）
+  yuanshi_bed_200_wide: { width: 2.09, depth: 2.17 }, // 星移K182B02真黑胡桃/H09BB0004同架外径2090x2170mm（天猫实核），超2060红线30mm主场景试摆
   plant_stand_legged: { width: 0.45, depth: 0.35 }, // 2026-12-11 西墙台阶弱化：带腿小花架一只 0.45×0.35m（沿墙宽 0.45m、进深 0.35m），四条腿 + 顶层板（板面 y 0.50m、腿下净空 0.50m，扫地机器人 95mm 可过），板上放一盆绿植（陶盆 Ø0.28m + 叶团，总高约 1.08m）；尺寸为设计值，待实物核对，品牌/价格待选
   rug_living: { width: 2.5, depth: 1.8 }, // 2026-12-10 软装：客厅浅色编织地毯 2.2×1.5m，沙发前正中、沙发前沿压后缘约 10cm；低绒 15mm，扫地机器人上毯待实测确认；2026-12-11 roam3 评审 P1-1：2.5×1.8m、颜色加深一档（黄麻本色加深 + 陶土边框），中心 (10.86,7.50)（见 house.yaml 备注：评审“南移 0.1m”与“边几全幅落毯”自相矛盾，实算取北移 0.07m）
   entry_pegboard_wall: { width: 0.6, depth: 0.14 }, // 2026-12-10 玄关洞洞板：后层米白大板 0.60m 宽 × 2.36m 高（顶半圆拱）+ 前层深胡桃波浪板 + 细黑框推拉全身镜 0.24×1.50m；进深 0.14m（板背到层板前缘）；板宽由 0.80m 缩到 0.60m：入户门 d_ent 洞口清宽南缘到 z=2.395，0.80m 板会挡东门框一侧进门（见 house.yaml 备注）；尺寸为设计值，待现场复尺 + 柜商深化后改
@@ -2877,7 +2907,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   sink: { width: 0.8, depth: 0.6 },
   // vanity 尺寸已随 issue #98 PR-3 迁到 config/house.yaml `gbath.vanity` 的 vanity_layout 声明
   // （FURNITURE_DIMS 与条目声明不得重复存同一数字）；目录不再存 vanity 宽深。
-  toilet: { width: 0.4, depth: 0.6 }, // 2026-08-21 马桶落位（对齐 FixtureFactory 模型 footprint）
+  toilet: { width: 0.4, depth: 0.68 }, // 2026-12-20 惠达1021无水箱一体机，通用进深0.68待商家尺寸复核（对齐 FixtureFactory 包络）
   exhaust_fan: { width: 0.3, depth: 0.3 },
   washer: { width: 0.6, depth: 0.6 }, // 2026-08-23 阳台洗烘叠放（贴 w_balc_west，与 dryer 同 footprint）
   dryer: { width: 0.6, depth: 0.6 }, // 叠放洗衣机上方，与 washer 同位（STACKED_PAIRS 豁免重叠）

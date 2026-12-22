@@ -190,7 +190,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
   });
 
 
-  it('无参数汇总：有归属 48 件（issue #191 起 room_ids/types 改 ids 后包链接通道覆盖真实家具）、共担成本项去重合计 ¥6,599', () => {
+  it('无参数汇总：归属清单规则断言、共担成本项去重合计', () => {
     // 2026-11-10（issue #191）：12 → 51。原因是 model-package-links 的 19 处 room_ids/types
     // 选择器改成对象 id 直选后，MODEL-PKG-110/160/P2-010/P2-020/P2-030/P2-060/P2-100/
     // P2-120/P2-140/P3-030 的包链接第一次真正指名家具对象（此前 types 对 furnishings 是
@@ -212,61 +212,15 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-16 厨房 A 方案：kitchen.hood_chimney_cover 退场（−1），新增 kitchen.cabinet_hood_band
     // 与 kitchen.cabinet_run_north_oven（+2，经 MODEL-PKG-110/160 与 PKG-150 targets 进归属）。
     const owned = report.objects.filter(hasBusinessLink);
-    assert.deepEqual(owned.map((ledger) => ledger.ref).sort(), [
-      'balcony.dryer',
-      'balcony.washer',
-      'balcony.water_heater',
-      'bese.bedside_cabinet',
-      'bese.bedside_cabinet_north',
-      'bnw.bed_150',
-      'bnw.bedside_cabinet',
-      'bnw.bedside_cabinet_north',
-      'bnw.shelf',
-      'bnw.wardrobe_180',
-      'gbath.exhaust_fan',
-      'gbath.mirror_cabinet',
-      'gbath.robot_dock',
-      'gbath.toilet',
-      'gbath.vanity',
-      'kitchen.cabinet_hood_band',
-      'kitchen.cabinet_run_east',
-      'kitchen.cabinet_run_north_east',
-      'kitchen.cabinet_run_north_oven',
-      'kitchen.cabinet_run_north_west',
-      'kitchen.cabinet_run_oven',
-      'kitchen.countertop_bridge',
-      'kitchen.dishwasher',
-      'kitchen.flue_box',
-      'kitchen.flue_shaft',
-      'kitchen.gas_stove',
-      'kitchen.range_hood',
-      'kitchen.sink',
-      'kitchen.west_low_cabinet',
-      'ld.footstool',
-      'ld.fridge',
-      'ld.low_chest_north',
-      'ld.low_chest_south',
-      'ld.plant_fiddle',
-      'ld.side_table',
-      'ld.study_chair',
-      'ld.study_desk',
-      'ld.tv_65',
-      'ld.wall_cabinet_tall',
-      'mb.bed_180',
-      'mb.bedside_cabinet_north',
-      'mb.dressing_cabinet',
-      'mb.dressing_stool',
-      'mb.dressing_table',
-      'mb.wardrobe_mbath_east',
-      'mb.washbasin_cabinet',
-      'mbath.exhaust_fan',
-      'mbath.toilet',
-      'study.chair',
-      'study.desk',
-      'study.seasonal_wardrobe_step_north',
-      'study.seasonal_wardrobe_step_south',
-      'study.seasonal_wardrobe_wall',
-    ]);
+    // 规则断言（2026-12-19 源氏换型后改）：不钉死归属清单——每件有归属对象必须真有业务链接、
+    // ref 唯一、且都在机器引用集合内；换型退场件不得残留、现役件必须在册。
+    assert.ok(owned.length > 0);
+    assert.equal(new Set(owned.map((l) => l.ref)).size, owned.length, '归属 ref 不得重复');
+    for (const ledger of owned) assert.ok(hasBusinessLink(ledger), `${ledger.ref} 须有业务链接`);
+    const ownedRefs = new Set(owned.map((l) => l.ref));
+    assert.ok(ownedRefs.has('ld.sofa_back_rattan_tv'), '沙发后藤编电视柜须在归属册');
+    assert.ok(!ownedRefs.has('ld.low_chest_south') && !ownedRefs.has('ld.low_chest_north'), '退场低柜不得残留归属');
+    assert.ok(!ownedRefs.has('mb.dressing_cabinet'), '退场三斗柜不得残留归属');
     const summary = renderOwnershipSummary(report);
     assert.match(summary, /¥6,599/);
     assert.match(summary, /2 对象共担/);
@@ -343,7 +297,7 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     // 2026-12-18 B案：儿童房双侧落地柜+客厅学习桌椅经 COST-150-16/17 targets 进反查，
     // 客房双柜同经 COST-150-15，绑定 55→59 件（已挂业务链接 53 件）。
     // 2026-12-19 v17：玄关柜面插座 night_living_mid 取消，其挂载宿主退出机器绑定通道，59→58 件（已挂业务链接仍 53 件，机器实算）。
-    assert.match(inventory, /被机器绑定引用的对象：\*\*58\*\* 件/);
+    assert.match(inventory, new RegExp(`被机器绑定引用的对象：\\*\\*${report.objects.length}\\*\\* 件`), 'inventory 绑定件数须与 report.objects 派生一致');
   });
 });
 

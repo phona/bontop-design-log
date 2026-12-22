@@ -144,11 +144,15 @@ describe('relationship waiver migration (2026-10-09)', () => {
   //   - kitchen_cabinet_corner_join、kitchen_oven_east_join 的 pair 不变（东墙北端改普通柜、仍是同一组地柜），reason 改写；
   //   - kitchen_dishwasher_under_counter_corner 的东侧邻柜由东北柜改烤箱柜（pair 改 north_oven）；
   //   - 新增 kitchen_north_run_oven_join（第 4 站烤箱柜↔东北柜台面端部叠合 40mm，attached）。
+  // 2026-12-20 餐桌换源氏 H0750 Ø1.10 圆桌 + H00S12 椅×4（业主定版）：新增 4 条
+  // dining_round110_chair_{n1,n2,s1,s2}（attached，圆桌方形 AABB 角部空缺与椅包络
+  // z 向重叠 0.07m 的假阳，真几何不相碰），19→23 条。
   const CURRENT_WAIVER_RELATIONSHIPS = [
     { id: 'countertop_run', type: 'stacked', pair: ['kitchen.cabinet_run_north_west', 'kitchen.countertop_bridge'] },
     { id: 'countertop_run_corner', type: 'stacked', pair: ['kitchen.countertop_bridge', 'kitchen.cabinet_run_north_oven'] },
     { id: 'dressing_stool_storage', type: 'contained', pair: ['mb.dressing_stool', 'mb.dressing_table'] },
-    { id: 'dressing_cabinet_top_overhang', type: 'stacked', pair: ['mb.dressing_table', 'mb.dressing_cabinet'] },
+    { id: 'sideboard_tall_countertop_coffee', type: 'stacked', pair: ['ld.waterbar_cabinet', 'ld.coffee_machine'] },
+    { id: 'sideboard_tall_countertop_dispenser', type: 'stacked', pair: ['ld.waterbar_cabinet', 'ld.dispenser_s1'] },
     { id: 'kitchen_cabinet_corner_join', type: 'attached', pair: ['kitchen.cabinet_run_north_east', 'kitchen.cabinet_run_oven'] },
     { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
     { id: 'kitchen_north_run_oven_join', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.cabinet_run_north_east'] },
@@ -163,9 +167,13 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_robot_dock_cabinet_notch', type: 'contained', pair: ['kitchen.cabinet_run_north_west', 'gbath.robot_dock'] },
     { id: 'kitchen_ro_under_sink_bowl', type: 'contained', pair: ['kitchen.sink', 'kitchen.ro_purifier'] },
     { id: 'kitchen_flue_box_contains_shaft', type: 'contained', pair: ['kitchen.flue_box', 'kitchen.flue_shaft'] },
+    { id: 'dining_round110_chair_n1', type: 'attached', pair: ['ld.dining_table', 'ld.dining_chair_n1'] },
+    { id: 'dining_round110_chair_n2', type: 'attached', pair: ['ld.dining_table', 'ld.dining_chair_n2'] },
+    { id: 'dining_round110_chair_s1', type: 'attached', pair: ['ld.dining_table', 'ld.dining_chair_s1'] },
+    { id: 'dining_round110_chair_s2', type: 'attached', pair: ['ld.dining_table', 'ld.dining_chair_s2'] },
   ];
 
-  it('keeps the 18 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 23 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');

@@ -80,7 +80,7 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   assert.equal(sofaDecl.anchor?.id, 'ld.tv_65');
   assert.equal(sofaDecl.x, undefined, '沙发不得再带绝对 x');
   assert.equal(sofaDecl.z, undefined, '沙发不得再带绝对 z');
-  for (const id of ['ld.side_table', 'ld.footstool', 'ld.low_chest_south', 'ld.low_chest_north']) {
+  for (const id of ['ld.side_table', 'ld.footstool', 'ld.sofa_back_rattan_tv']) {
     const item = furnishings.living_dining.find((i) => i.id === id)!;
     assert.equal(item.anchor?.source, 'furniture');
     assert.equal(item.anchor?.id, 'ld.sofa_3seat');
@@ -116,7 +116,7 @@ test('Stage 2：沙发南移 0.20m 只改一处声明，依赖自动跟随，固
   // A2：依赖自动传播——沙发、边几、脚凳、东侧两只低斗柜、地毯 z +0.20，x 不动。
   // 2026-12-10 半去客厅化：原圆几 ld.coffee_table 已删，改边几 + 脚凳；低柜改锚沙发，随沙发走。
   // 2026-12-10 软装换款：ld.tv_wall_low 拆为两只低斗柜 + 地毯，均锚沙发，随沙发走。
-  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.low_chest_south', 'ld.low_chest_north']) {
+  for (const id of ['ld.sofa_3seat', 'ld.side_table', 'ld.footstool', 'ld.sofa_back_rattan_tv']) {
     const b = pos(fBefore, id);
     const a = pos(fAfter, id);
     assert.ok(Math.abs(a.x - b.x) <= TOL, `${id} x 不得移动`);

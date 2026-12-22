@@ -510,8 +510,8 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
   it('厨房北墙是 CW2575 高窗，不是通高幕墙；东侧墙墩保留', () => {
     const reference = parseYaml(referenceText) as { openings: Record<string, { centre: number; width: number }> };
     assert.deepEqual(reference.openings.win_kitchen_north, {
-      wall: 'g_north_kitchen', centre: 8327.5, width: 2575, height: 700, kind: 'window',
-      note: '厨房北墙 CW2575 高窗，X 7040..9615，窗台 2201、顶 2901；东侧 X 9615..10625 为 1010mm 实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。',
+      wall: 'g_north_kitchen', centre: 8427.5, width: 2575, height: 700, kind: 'window',
+      note: '厨房北墙 CW2575 高窗，X 7140..9715，窗台 2201、顶 2901；东侧 X 9715..10625 为实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。2026-12-19 A1 DXF 对账纠错：窗框带模型坐标 x7.500..10.075，旧提取 X7040..9615 整体偏西 100（西缘埋西墙厚内），centre 8327.5→8427.5。',
     });
     const wall = layoutYaml.walls.find((candidate) => candidate.id === 'w_kit_north');
     assert.ok(wall);
@@ -638,7 +638,7 @@ ${rows}`;
     const all = parseEnvelopeOpenings(envelopeText).filter((e) => e.points);
     // 2026-12-11 批二：新增客卫北窗防水百叶 curtain_gbath_north（显式 points），带 points 元素 7→8
     // 2026-12-15 落盘：新增口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，显式两点 points），带 points 元素 8→9；wall_run 不算开敞边，开敞类型数仍为 1
-    // 2026-12-18 主卫台盆包管退台：新增包管带三段 mbath_pipe_band_half / mbath_pipe_band_full / mbath_pipe_band_walnut_face（均为 wall_run、显式两点 points），带 points 元素 9→12（6 帘 + 1 淋浴屏 + 厨房口袋门 + 口袋门南挡板 + 3 包管带）；wall_run 不算开敞边，开敞类型数仍为 1
+    // 2026-12-18 主卫包管带（2026-12-20实测A=1.40/B=0.265修正尺寸、退台概念作废）：包管带三段 mbath_pipe_band_half / mbath_pipe_band_full / mbath_pipe_band_walnut_face（均为 wall_run、显式两点 points），带 points 元素 9→12（6 帘 + 1 淋浴屏 + 厨房口袋门 + 口袋门南挡板 + 3 包管带）；wall_run 不算开敞边，开敞类型数仍为 1
     assert.equal(all.length, 12);
     assert.equal(all.filter((e) => ENVELOPE_OPEN_TYPES.has(e.type)).length, 1);
   });

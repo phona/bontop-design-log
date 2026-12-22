@@ -153,7 +153,34 @@ furniture_profiles:
   low_chest_closed_105: { profile: freestanding } # 2026-12-10 软装换款：成品低斗柜一只 1.05×0.40×0.48m，两只并排拼合放沙发背后；2026-12-11 加高 0.43m→0.48m（腿 0.12m 不动、身 0.31m→0.36m）
   low_chest_closed_105_light: { profile: freestanding } # 2026-12-11 roam3 评审 P0-3：东柜改浅木色，与 low_chest_closed_105 同款型同尺寸、只换木色；北扇为固定假门
   low_chest_closed_105_niche: { profile: freestanding } # 2026-12-11 roam3 评审 P0-3：沙发后北柜顶加一格开放格，与 low_chest_closed_105 同款型同尺寸、只改正面（下段门 + 上段空口开放格）
-  plant_stand_legged: { profile: freestanding } # 2026-12-11 西墙台阶弱化：带腿小花架 0.45×0.35m + 盆栽绿植，放西墙薄厚段交接 jog（z=8.215）处
+  plant_stand_legged: { profile: freestanding }
+  yuanshi_low_cabinet_116: { profile: freestanding } # 2026-12-19 源氏Y264N01成品低柜
+  yuanshi_low_module_058: { profile: freestanding } # 2026-12-19 源氏Y264N01 0.58模块
+  yuanshi_chest_160: { profile: freestanding } # 2026-12-19 源氏K182F02九斗柜
+  yuanshi_bedside_400: { profile: freestanding } # 2026-12-19 源氏黑胡桃床头柜带腿款
+  yuanshi_shoe_120: { profile: freestanding } # 2026-12-19 源氏K03LL3807藤编门鞋柜
+  yuanshi_bed_180_low: { profile: freestanding }
+  yuanshi_sideboard_150: { profile: freestanding }
+  yuanshi_chest_131: { profile: freestanding }
+  yuanshi_side_table_050: { profile: freestanding }
+  yuanshi_wardrobe_133: { profile: freestanding } # 成品衣柜试摆，缝隙顶空如实呈现不填缝
+  yuanshi_wardrobe_slide_180: { profile: freestanding }
+  yuanshi_lift_desk_160: { profile: freestanding }
+  yuanshi_desk_120: { profile: freestanding }
+  yuanshi_chair: { profile: freestanding }
+  yuanshi_dressing_1236: { profile: freestanding }
+  yuanshi_sofa_280: { profile: freestanding }
+  yuanshi_footstool_500: { profile: freestanding }
+  yuanshi_dining_round_110: { profile: freestanding }
+  yuanshi_arc_chair_h00s12: { profile: freestanding }
+  yuanshi_bed_150_low: { profile: freestanding }
+  yuanshi_bed_200_wide: { profile: freestanding }
+  yuanshi_rattan_tv_180: { profile: freestanding } # 2026-12-19 源氏H14NN0000藤编电视柜
+  yuanshi_tv_stand_127: { profile: freestanding } # 2026-12-19 源氏小银班Y12NN0000移动电视架
+  yuanshi_grid_070: { profile: freestanding } # 2026-12-19 源氏格子柜
+  yuanshi_sideboard_tall_150: { profile: freestanding } # 2026-12-19 源氏餐边高柜
+  yuanshi_module_combo_116: { profile: freestanding } # 2026-12-19 源氏模块柜组合
+  yuanshi_rattan_cabinet_080: { profile: freestanding } # 2026-12-19 源氏藤编柜
   table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
   table_lamp_dining: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板
   wall_art_leaning: { profile: freestanding } # 2026-12-10 更丰富更高级：50×70cm 中古几何植物画，8° 后仰倚北侧低斗柜顶 + 背后木楔，不挂墙；可移
@@ -210,7 +237,7 @@ junctions:
   #     w_blk_east_south 随黑块 5 段合成 w_blk_north 删除。
   #   nw_south_to_gbath_west_open_vanity —— 宿主墙 w_gbath_west_open_vanity 并入 w_gbath_west；
   #     儿童房南墙东端与客卫西墙南端现在是同一顶点 v_nw_bedroom_s（共享端点合法）。
-  # 2026-11-26 量房：书房墙垛（w_pier_*）已随参照删除，主卧东墙（w_mb_east）中线 x=4.2654，无 T 接。
+  # 2026-11-26 量房：书房墙垛（w_pier_*）曾随参照删除；2026-12-19 DXF 复核柱子存在，已恢复为附加段 w_mb_east_pier（贴 w_mb_east 东脸），主卧东墙中线 x=4.2654 不变，无 T 接。
 
 # 设备平台缺口与阳台西墙的端部收口，按声明式重叠白名单处理；超过登记值仍按墙线
 # 重复/穿插报错（不允许静默的共线重叠）。

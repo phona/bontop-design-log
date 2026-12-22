@@ -68,11 +68,11 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(response.statusCode, 200);
     const body = response.body as Record<string, any>;
 
-    assert.equal(body.area.netDryAreaSqm, 126.383); // R01 重算；2026-11-16 D1 主卧圆角 −0.2146；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数；2026-11-27 量房回填：房间干区 115.973→117.761、走廊 extra 3.75→4.67455；2026-11-30 阶段 2 几何重标：各房间随新墙线重画、走廊 extra 4.67455→4.49515、内部木纹区 0.724→0.66，122.435→126.383
+    assert.equal(body.area.netDryAreaSqm, 126.253); // 2026-12-19 DXF 复核补书房西墙柱：126.383→126.253 // R01 重算；2026-11-16 D1 主卧圆角 −0.2146；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数；2026-11-27 量房回填：房间干区 115.973→117.761、走廊 extra 3.75→4.67455；2026-11-30 阶段 2 几何重标：各房间随新墙线重画、走廊 extra 4.67455→4.49515、内部木纹区 0.724→0.66，122.435→126.383
     assert.equal(body.candidates.length, 2);
     assert.deepEqual(
       body.candidates.map((candidate: { modeled: { requiredPieces: number } }) => candidate.modeled.requiredPieces),
-      [569, 1012], // R01 重算：干区面积 112.272→116.187；2026-11-16 D1 主卧圆角 −0.2146 → 115.973；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数 → 119.723；2026-11-27 量房回填干区基数 → 122.435；2026-11-30 阶段 2 重标干区基数 → 126.383，模型需片数 569/1012
+      [569, 1011], // 2026-12-19 补书房西墙柱干区 −0.130㎡，锦艺需片 1012→1011 // R01 重算：干区面积 112.272→116.187；2026-11-16 D1 主卧圆角 −0.2146 → 115.973；2026-11-16 D4 走廊地面 3.75㎡ 计入干区基数 → 119.723；2026-11-27 量房回填干区基数 → 122.435；2026-11-30 阶段 2 重标干区基数 → 126.383，模型需片数 569/1012
     );
     assert.deepEqual(
       body.candidates.map((candidate: { quoted: { pieces: number } }) => candidate.quoted.pieces),
@@ -111,7 +111,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.storeQuotes[1].additionalLines[3].roomId, null);
     assert.deepEqual(
       body.scenarioTotals.map((item: { totalProvisionalFloorMaterialsYuan: number }) => item.totalProvisionalFloorMaterialsYuan),
-      [17941, 19453.6], // 2026-12-12 两卫通铺：湿区基线 1738→1440（−298），两场景同步下调
+      [17941, 19435.8], // 2026-12-19 补书房西墙柱干区 −0.130㎡，场景二 19453.6→19435.8 // 2026-12-12 两卫通铺：湿区基线 1738→1440（−298），两场景同步下调
     );
     assert.equal(body.scenarioTotals[1].fullStoreSchemeComparable, false);
     assert.match(body.scenarioTotals[1].scopeStatus, /not_full_store_scheme_total/);
@@ -135,7 +135,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.masonryRateCard.floor_rates_yuan_per_sqm.find((rate: { specification: string }) => rate.specification.includes('木纹砖'))?.price, 75);
     assert.equal(body.masonryRateCard.extras.length, 13);
     // 2026-11-30 阶段 2 几何重标：干区 122.435→126.383㎡ × ¥75 = 9,478.73（旧 9,182.63）。
-    assert.equal(body.masonryLaborEstimate.mainDryFloor.laborSubtotalYuan, 9478.73);
+    assert.equal(body.masonryLaborEstimate.mainDryFloor.laborSubtotalYuan, 9468.98); // 2026-12-19 补柱干区 −0.130㎡
     assert.equal(body.masonryLaborEstimate.ktBathroomFloors.flatOnlyInterpretationYuan, 600);
     assert.equal(body.masonryLaborEstimate.ktBathroomFloors.additiveIfConfirmedInterpretationYuan, 1123.71);
     assert.equal(body.masonryLaborEstimate.currentInternalFloorRegions.subtotalYuan, 33.0);
@@ -143,7 +143,7 @@ describe('GET /api/tiles/comparison', () => {
     assert.equal(body.masonryLaborEstimate.includedInOwnerLaborBudgetPool, false);
     assert.deepEqual(
       body.dryFloorMaterialAndOrdinaryLaborByCandidate.map((item: { candidateId: string; sameScopeSubtotalYuan: number }) => [item.candidateId, item.sameScopeSubtotalYuan]),
-      [['kt_200x1200', 25979.73], ['jinyi_approx_900x150', 27492.33]], // 2026-11-30 阶段 2 重标：干区 122.435→126.383㎡（材料 kt +522.00 / 锦艺 +571.20，人工 +296.10），小计 kt +818.10 / 锦艺 +865.70（R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；2026-11-16 D4：走廊地面 3.75㎡ 计入干区基数，材料 +493/+534、人工 +281.25；2026-11-27 量房回填：材料 +348/+391.6、人工 +203.40）
+      [['kt_200x1200', 25969.98], ['jinyi_approx_900x150', 27464.78]], // 2026-11-30 阶段 2 重标：干区 122.435→126.383㎡（材料 kt +522.00 / 锦艺 +571.20，人工 +296.10），小计 kt +818.10 / 锦艺 +865.70（R01 重算；2026-11-16 D1：干区材料 −28.01、人工 −16.05；2026-11-16 D4：走廊地面 3.75㎡ 计入干区基数，材料 +493/+534、人工 +281.25；2026-11-27 量房回填：材料 +348/+391.6、人工 +203.40）
     );
     assert.equal(body.dryFloorMaterialAndOrdinaryLaborByCandidate[0].excludesBathroom, true);
     assert.equal(body.dryFloorMaterialAndOrdinaryLaborByCandidate[0].includedInOwnerLaborBudgetPool, false);
