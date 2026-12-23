@@ -296,18 +296,12 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
-  # 2026-12-04 西墙南段改矮柜：kitchen.west_low_cabinet 总外廓 0.60×0.35×0.86m，
-  # bbox x[7.508,7.858] z[0.72,1.32]，不再通顶；台面放微波炉，墙插在台面上方。
-  # 旧 pocket_door_appliance_cabinet 活动实例与滑门包络已退役。
+  # 2026-12-04 西墙南段改矮柜 kitchen.west_low_cabinet、2026-12-23 洞口西端拉平矮柜
+  # kitchen.south_low_cabinet：两件已于 2026-12-23 被带台面下柜 kitchen.sw_base_cabinet 取代
+  # （业主裁定西南角三格合成一段连冰箱的下柜），转角 L 形豁免随之删除；沿革见 git。
+  # 该下柜跨餐厨开放垭口墙线不再需要 opening_blocked 豁免：开放垭口改按「剩余连续净宽 ≥ 0.80m」判
+  # （shared/penetration/openings.ts CASED_OPENING_MIN_CLEAR，2026-12-23），剩余净宽约 2.14m。
 
-
-  - id: kitchen_south_west_low_cabinet_l_corner
-    rule: pen.furniture.furniture
-    pair: [kitchen.west_low_cabinet, kitchen.south_low_cabinet]
-    kind: attached
-    reason: "2026-12-23 业主裁定口袋门下线：洞口西端拉平矮柜 kitchen.south_low_cabinet（0.636×0.35×0.86）与西墙矮柜 kitchen.west_low_cabinet 台面拉平连成 L 形，转角区为同一组橱柜一体构造（转角封板柜商深化），两柜 footprint 在转角重叠属一体柜而非两件独立家具互撞"
-    owner: 业主
-    expires: 2027-06-30
 
   # ── 主卫浴室柜组 / 主卧梳妆位 / 通顶衣柜收口 ──
   # 2026-11-13 issue #116：vanity_layers / vanity_layers_upper 两条豁免已删——

@@ -1056,7 +1056,7 @@ walls:
     to: v_ent_kit2
     height: 2.91
     openings:
-      - { id: kitchen_dining_sliding_door, type: cased_opening, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 2026-12-23 业主裁定口袋门彻底下线、全开放：原 pocket_door 改开放垭口 cased_opening（id 保留防连带改名），洞口 2.785×2.555 不变（实测宽 2794）；西端 636mm 段拉平矮柜 kitchen.south_low_cabinet 占位，通行净宽约 2.14m；无门套无封边，门垛墙面/踢脚线收头做完
+      - { id: kitchen_dining_sliding_door, type: cased_opening, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 2026-12-23 业主裁定口袋门彻底下线、全开放：原 pocket_door 改开放垭口 cased_opening（id 保留防连带改名），洞口 2.785×2.555 不变（实测宽 2794）；西端 636mm 段拉平矮柜 kitchen.south_low_cabinet 占位，通行净宽约 2.14m；无门套无封边，门垛墙面/踢脚线收头做完；2026-12-23 晚改带台面下柜 kitchen.sw_base_cabinet（取代两段矮柜，见 house.yaml），净宽不变
     finish:
       tile_bands:
         - id: walltile_kitchen_west_stub

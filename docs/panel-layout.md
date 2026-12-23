@@ -67,7 +67,7 @@
 | sock_kitchen_counter_east | 插座 | 3 位 | w_ent_west west 面 along=3.3 face_offset=-0.06 | (10.9255, -0.85) | 1.15 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19业主裁定厨房东北通用插座5位减为3位、与烤箱专线1位共4位就够（原5+1共6位面板簇太挤 |
 | sock_kitchen_hood | 插座 | 1 位 | w_ent_west west 面 along=2.39 face_offset=-0.06 | (10.9255, 0.06) | 2.2 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-05 迭代 kitchen-no-main-light：北移到烟机立管罩北侧——w_ent_west 西脸 along=2.39（z=0.06）、h=2.2、cou… |
 | sock_kitchen_purifier | 插座 | 1 位 | 挂载 kitchen.cabinet_run_north_west north along=0.3 face_offset=-0.03 | (7.8005, -1.035) | 0.55 | ordinary_power_kitchen | — | 柜面挂载（kitchen.cabinet_run_north_west） | `#f2ede2` | status=pending；净水器插座（2026-12-18 业主裁定 RO 移台盆下，本点挂水槽柜北侧固定立板与机身轴线对齐 |
-| sock_kitchen_appliance_cabinet | 插座 | 1 位 | w_vrv_east east 面 along=0.345 face_offset=0.04 | (7.548, 1.02) | 0.4 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-04 西墙电器柜改矮柜后，本点改为 w_vrv_east 东脸墙插：along=0.345、face_offset=0.04、h=1.25 |
+| sock_kitchen_appliance_cabinet | 插座 | 1 位 | w_vrv_east east 面 along=0.345 face_offset=0.04 | (7.548, 1.02) | 0.3 | ordinary_power_kitchen | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-23 业主告知：该墙开关插座已开槽、按设计走，墙上只有本低位插座（离地 0.30，原 h0.40 口径按业主口述改为 0.30），台面上插座不做（sock_kitc… |
 | sock_kitchen_gas | 插座 | 1 位 | 绝对定位声明 (9.8, 0) | (9.8, 0) | 2.55 | dedicated_always_on | — | — | `#f2ede2` | status=pending；2026-12-19业主纠正：燃气报警插座预留在吊顶里、不在墙上 |
 | sock_kitchen_oven | 插座 | 1 位 | w_ent_west west 面 along=3.48 face_offset=-0.06 | (10.9255, -1.03) | 1.15 | dedicated_kitchen_oven | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-18 业主裁定删嵌入微蒸烤、600柜改碗柜，烤箱专线2.5mm²保留挪东墙：本点改 w_ent_west 西脸 along=3.48（z=-1.03）、h=1.15… |
 | switch_kitchen | 开关 | 2 键 | w_vrv_east east 面 along=0.345 face_offset=-0.06 | (7.448, 1.02) | 1.3 | lighting_wet_zones | control_kitchen_task: 单控；control_kitchen_ambient: 单控 | 实体墙（结构未声明） | `#f2ede2` | 厨房灯光开关，双开面板（count=2，**键序写死**）：键 1（上/左模块）= 任务层 `light_kitchen_soffit_1..3`（上飘窗底 3 盏明装可调角射灯） |
@@ -103,7 +103,7 @@
 | net_parent | 网口 | 2 位 | w_st_east_thick west 面 along=0.935 face_offset=-0.06 | (7.2104, 9.15) | 0.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.15（随桌南移150mm）、h0.30、2口C… |
 | sock_parent_spare_north | 插座 | 2 位 | w_st_east west 面 along=0.9 face_offset=-0.06 | (7.2105, 6.41) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f2ede2` | 2026-12-19 业主裁定：书房备用插座补同侧（书桌侧东墙）偏北，w_st_east 西脸 along 0.90、解算 z=6.41、2位 h=0.30 |
 | sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (4.4304, 9.3) | (4.4304, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f2ede2` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
-| sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.6354, 6.2) | (6.6354, 6.2) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 书房空调内机电源（北缘边吊内，随内机移动 |
+| sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.6354, 5.95) | (6.6354, 5.95) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 书房空调内机电源（北缘边吊内，随内机移动 |
 
 ## 客餐厅（`living_dining`）
 
@@ -141,7 +141,7 @@
 | switch_study | 双控开关 | 1 位 | w_be_west east 面 along=1.263 face_offset=-0.06 | (13.5104, 5.53) | 1.3 | lighting_bedrooms | control_study_light: 两端（一开双控） | 实体墙（结构未声明） | `#f2ede2` | 客房灯光开关（2026-10-05 功能互换，id/位置不变） |
 | ac_panel_study | 空调线控面板 | 1 位 | w_be_west east 面 along=1.383 face_offset=-0.06 | (13.5104, 5.65) | 1.3 | — | — | 实体墙（结构未声明） | `#f2ede2` | 客房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：与 switch_study（z=5.530）组 0.12m 间距双联，距 d_bese 完成… |
 | sock_study_curtain | 插座 | 1 位 | 绝对定位声明 (13.9539, 8.456) | (13.9539, 8.456) | 2.1 | ordinary_power_guest | — | — | `#f2ede2` | 客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
-| sock_study_ac | 插座 | 1 位 | 绝对定位声明 (13.8, 4.95) | (13.8, 4.95) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 客房空调内机电源（北墙边吊内，随内机北移 |
+| sock_study_ac | 插座 | 1 位 | 绝对定位声明 (13.8, 4.7) | (13.8, 4.7) | 2.5 | hvac_power_bedrooms | — | — | `#f2ede2` | 客房空调内机电源（北墙边吊内，随内机北移 |
 | sock_guest_bed_l | 插座 | 1 位 | w_east_upper west 面 along=3.256 face_offset=-0.06 | (16.3905, 5.42) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f2ede2` | status=pending；客房床头插座·北侧（2026-10-05 R15 新增 |
 | sock_guest_bed_r | 插座 | 1 位 | w_east_upper west 面 along=0.973 face_offset=-0.06 | (16.3905, 7.703) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f2ede2` | status=pending；客房床头插座·南侧（2026-10-05 R15 新增 |
 | switch_guest_bed | 双控开关 | 1 位 | w_east_upper west 面 along=1.059 face_offset=-0.06 | (16.3905, 7.617) | 0.75 | lighting_bedrooms | control_study_light: 两端（一开双控） | 剪力墙/inferred | `#f2ede2` | 客房床头双控（DEC-2026-10-05-R15 新增）：与门边 switch_study 组双控控制客房吸顶灯 light_study_dome |

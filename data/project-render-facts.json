@@ -3052,71 +3052,90 @@
   "presentation": {
     "curtains": {
       "source": {
-        "default": "open",
+        "default": "blackout",
         "roomOverrides": {},
-        "updatedAt": "2026-12-03T14:38:43.879Z"
+        "updatedAt": "2026-12-19T16:47:32.180Z"
       },
       "effectiveByRoom": {
-        "bedroom_nw": "open",
-        "bedroom_se": "open",
-        "guest_bath": "open",
-        "living_dining": "open",
-        "master_bath": "open",
-        "master_bedroom": "open",
-        "study": "open"
+        "bedroom_nw": "blackout",
+        "bedroom_se": "blackout",
+        "guest_bath": "privacy",
+        "living_dining": "blackout",
+        "master_bath": "privacy",
+        "master_bedroom": "blackout",
+        "study": "blackout"
       },
       "curtains": [
         {
           "id": "curtain_gbath_north",
           "roomId": "guest_bath",
           "kind": "blinds",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "privacy",
+          "expectedVisibleNodes": [
+            "curtain_gbath_north:blinds:deployed"
+          ]
         },
         {
           "id": "curtain_living_south",
           "roomId": "living_dining",
           "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "blackout",
+          "expectedVisibleNodes": [
+            "curtain_living_south:sheer:deployed",
+            "curtain_living_south:blackout:deployed"
+          ]
         },
         {
           "id": "curtain_master_west",
           "roomId": "master_bedroom",
           "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "blackout",
+          "expectedVisibleNodes": [
+            "curtain_master_west:sheer:deployed",
+            "curtain_master_west:blackout:deployed"
+          ]
         },
         {
           "id": "curtain_mbath_corner",
           "roomId": "master_bath",
           "kind": "blinds",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "privacy",
+          "expectedVisibleNodes": [
+            "curtain_mbath_corner:blinds:deployed"
+          ]
         },
         {
           "id": "curtain_nw_north",
           "roomId": "bedroom_nw",
           "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "blackout",
+          "expectedVisibleNodes": [
+            "curtain_nw_north:sheer:deployed",
+            "curtain_nw_north:blackout:deployed"
+          ]
         },
         {
           "id": "curtain_parent_south",
           "roomId": "study",
           "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "blackout",
+          "expectedVisibleNodes": [
+            "curtain_parent_south:sheer:deployed",
+            "curtain_parent_south:blackout:deployed"
+          ]
         },
         {
           "id": "curtain_study_south",
           "roomId": "bedroom_se",
           "kind": "sheer_blackout",
-          "state": "open",
-          "expectedVisibleNodes": []
+          "state": "blackout",
+          "expectedVisibleNodes": [
+            "curtain_study_south:sheer:deployed",
+            "curtain_study_south:blackout:deployed"
+          ]
         }
       ],
-      "snapshotSha256": "a3ea057c26a8c3aecb6904f8028b7f66ea3b684a121e897e9b280c0c9d226c89"
+      "snapshotSha256": "1d6afe17f1f73a5f2654b0f2460b8243b41a11bdc12ee1ae70f7a96ae14290e6"
     }
   }
 }
