@@ -81,7 +81,7 @@ furniture_profiles:
   heated_towel_rack: { profile: built_in_casework }
   kitchen_cabinet_run: { profile: built_in_casework }
   kitchen_countertop_bridge: { profile: built_in_casework }
-  pocket_door_appliance_cabinet: { profile: built_in_casework }
+  south_low_cabinet: { profile: built_in_casework }  # 2026-12-23 口袋门下线新增拉平矮柜（旧 pocket_door_appliance_cabinet 条目随之下线）
   mb_full_height_cabinet: { profile: built_in_casework }
   mb_washbasin_cabinet: { profile: built_in_casework }
   master_north_wall_wardrobe_950: { profile: built_in_casework }

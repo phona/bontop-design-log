@@ -300,6 +300,15 @@ waivers:
   # bbox x[7.508,7.858] z[0.72,1.32]，不再通顶；台面放微波炉，墙插在台面上方。
   # 旧 pocket_door_appliance_cabinet 活动实例与滑门包络已退役。
 
+
+  - id: kitchen_south_west_low_cabinet_l_corner
+    rule: pen.furniture.furniture
+    pair: [kitchen.west_low_cabinet, kitchen.south_low_cabinet]
+    kind: attached
+    reason: "2026-12-23 业主裁定口袋门下线：洞口西端拉平矮柜 kitchen.south_low_cabinet（0.636×0.35×0.86）与西墙矮柜 kitchen.west_low_cabinet 台面拉平连成 L 形，转角区为同一组橱柜一体构造（转角封板柜商深化），两柜 footprint 在转角重叠属一体柜而非两件独立家具互撞"
+    owner: 业主
+    expires: 2027-06-30
+
   # ── 主卫浴室柜组 / 主卧梳妆位 / 通顶衣柜收口 ──
   # 2026-11-13 issue #116：vanity_layers / vanity_layers_upper 两条豁免已删——
   # 底柜 + 双悬浮板由单一通顶柜 mb.full_height_cabinet 取代，无分层共面可豁免。
@@ -355,7 +364,7 @@ envelopes:
   # 推拉门/口袋门开启态：对 overlay 的 sliding_door_run / pocket_door_run / single_pocket_door_run / multi_panel_sliding_door_run 建模，面板/套板位置复用各自共享几何。
   sliding_open:
     enabled: true
-    note: "kitchen_dining_sliding_door 为四扇玻璃口袋门；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支）；multi_panel_sliding_door_run 开态只占叠收端栈体，不沿整条门线占位。"
+    note: "2026-12-23 厨房口袋门已下线（洞口改 cased_opening，无滑门包络）；mbath_single_pocket_door 已于 2026-12-04 退场改普通平开门（由 d_mbath 直接渲染，门扇扫掠走 hinged door 分支）；multi_panel_sliding_door_run 开态只占叠收端栈体，不沿整条门线占位。"
 
   # 家具活动包络：**只登记有依据的类型**。方向/行程/扇宽随申报；未申报 → envelope_undeclared。
   furniture:
