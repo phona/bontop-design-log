@@ -1069,12 +1069,12 @@
         "source": "furniture",
         "id": "kitchen.range_hood",
         "offset": {
-          "x": 0.0365,
+          "x": 0.0475,
           "z": 0
         },
         "height_from": "host_top"
       },
-      "note": "油烟机顶出风口（待烟机定型核位）：2026-12-05 设计值/推断，anchoranchor 随 kitchen.range_hood 平面移动，height_from=host_top 随烟机底 1.35 + 声明高度派生（当前 1.923）；x 偏移 0.0365m 使孔心位于贴墙包络中心 10.7255。φ180 管在此穿吊顶，孔心同点位、φ190。顶面出风口实际位置未核到。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
+      "note": "油烟机顶出风口（待烟机定型核位）：2026-12-05 设计值/推断，anchoranchor 随 kitchen.range_hood 平面移动，height_from=host_top 随 MJ12 底 1.625 + 声明高度派生（当前 2.288）；x 偏移 0.0475m 使孔心位于贴墙包络中心 10.7255。φ180 管在此穿吊顶，孔心同点位、φ190。顶面出风口实际位置未核到。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。",
       "status": "inferred",
       "blocker": {
         "kind": "pending_vendor_drawing",
@@ -1084,7 +1084,7 @@
         ],
         "trigger": "烟机型号冻结并核顶面出风口平面位置",
         "reverses_if": "若实际出风口不在顶面中心，按说明书改本点 anchor.offset；平面与标高随烟机/灶台关系自动派生",
-        "rationale": "CXW-120-MJ08 出风口顶面位置未核到；当前以烟机中心 + 0.0365m 东偏定位，标高取 host_top，均为设计值"
+        "rationale": "MJ12 出风口顶面位置未核到；当前以烟机中心 + 0.0475m 东偏定位，标高取 host_top，均为设计值"
       },
       "construction_status": "pending",
       "not_for_construction": true,

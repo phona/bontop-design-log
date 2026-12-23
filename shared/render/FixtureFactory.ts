@@ -932,9 +932,9 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     type: 'gas_stove',
     parts: [
       // Flush embedded support: countertop top is y=0.88, so only the glass face remains visible above the opening.
-      { shape: 'box', size: [0.66, 0.004, 0.36], position: [0, 0.878, 0], color: '#222222', roughness: 0.3, part: 'cooktop-base', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.78, 0.004, 0.44], position: [0, 0.878, 0], color: '#222222', roughness: 0.3, part: 'cooktop-base', materialRole: 'fixture_metal' },
       // Recessed glass insert sits 1mm proud of the countertop; the front edge is no longer a thick black wall.
-      { shape: 'box', size: [0.64, 0.004, 0.34], position: [0, 0.881, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
+      { shape: 'box', size: [0.76, 0.004, 0.42], position: [0, 0.881, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
       // Narrow recessed shadow line: visible at the cutout, but not a raised perimeter frame.
       { shape: 'box', size: [0.66, 0.001, 0.006], position: [0, 0.879, -0.177], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-north', materialRole: 'cooktop_surface' },
       { shape: 'box', size: [0.66, 0.001, 0.006], position: [0, 0.879, 0.177], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-south', materialRole: 'cooktop_surface' },
@@ -961,12 +961,12 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 建模基准 CXW-120-MJ08：896×353×573mm；侧吸形态 = 上部风机框 + 下部前倾面板。
-    // 底 1.35 / 顶 1.923 为设计值，纵向尺寸仍由条目 cabinetHeight 与配方 Box3 对齐。
+    // 建模基准 CXW-120-MJ12 米家新欧式3巨能吸Pro：896×375×663mm 顶侧一体。
+    // 底 1.625（台面0.89+挂高735中值）/ 顶 2.288，纵向由条目 cabinetHeight 与 Box3 对齐。
     type: 'range_hood',
     parts: [
-      { shape: 'box', size: [0.896, 0.25, 0.353], position: [0, 1.798, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-fan-box', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.896, 0.423, 0.12], position: [0, 1.5615, 0.1165], color: '#353a3c', metalness: 0.25, roughness: 0.25, part: 'hood-inclined-front-panel', materialRole: 'appliance_front' },
+      { shape: 'box', size: [0.896, 0.663, 0.375], position: [0, 1.9565, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-main-body', materialRole: 'fixture_metal' },
+      { shape: 'box', size: [0.896, 0.30, 0.02], position: [0, 1.80, 0.1775], color: '#353a3c', metalness: 0.25, roughness: 0.25, part: 'hood-front-glass', materialRole: 'appliance_front' },
     ],
   },
   {
