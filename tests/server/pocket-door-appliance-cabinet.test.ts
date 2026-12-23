@@ -13,7 +13,7 @@ import type { FurnishingItem, FurnishingsYaml, VertexLayoutYaml } from '../../sh
 
 // 2026-12-23 业主裁定：餐厨四联动口袋门彻底下线、全开放。
 // 本文件由原口袋门/南挡板断言改写为下线断言：无 pocket_door_run 实例、无南挡板、
-// 洞口为开放垭口；2026-12-23 业主定甲版：西南角为带台面下柜 kitchen.sw_base_cabinet（原两段矮柜删除）。
+// 洞口为开放垭口；2026-12-23 业主定乙版：西南角为带台面下柜 kitchen.sw_base_cabinet + 上方浅柜 kitchen.sw_upper_cabinet（原两段矮柜删除）。
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
 const layout = resolveLayout(load<VertexLayoutYaml>('config/layout/model-geometry.yaml'));
 const house = load<{ furnishings: FurnishingsYaml }>('config/house.yaml');
@@ -57,7 +57,7 @@ test('洞口改开放垭口 cased_opening，尺寸不变', () => {
   assert.ok(Math.abs(opening.height - 2.555) < 0.001);
 });
 
-test('西南角带台面下柜就位：高860、前脸与冰箱齐平、以冰箱为锚、两段旧矮柜删除（2026-12-23 业主定甲版）', () => {
+test('西南角带台面下柜 + 上方浅柜就位（乙版）：高860、前脸与冰箱齐平、以冰箱为锚、两段旧矮柜删除', () => {
   assert.ok(!items.some((item) => item.id === 'kitchen.south_low_cabinet'));
   assert.ok(!items.some((item) => item.id === 'kitchen.west_low_cabinet'));
   assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.sw_base_cabinet'), []);
@@ -71,6 +71,14 @@ test('西南角带台面下柜就位：高860、前脸与冰箱齐平、以冰�
   assert.ok(Math.abs(base.min.z - 0.72) < 0.03, `north edge ${base.min.z}`);
   // 台面以上 1.50 以下无封闭柜体：电控 h1.30 露着。
   assert.ok(base.max.y < 1.30, 'base cabinet must stay below the kitchen switch');
+  // 乙版（业主同日改选）：上方 1.50–2.20 浅柜，底高于电控 h1.30，不通顶。
+  const upper = runtimeBox('kitchen.sw_upper_cabinet');
+  assert.ok(Math.abs(upper.min.y) < 0.01, `upper local bottom ${upper.min.y}`);
+  assert.ok(Math.abs((upper.max.y - upper.min.y) - 0.70) < 0.01, `upper height ${upper.max.y - upper.min.y}`);
+  const upperItem = items.find((candidate) => candidate.id === 'kitchen.sw_upper_cabinet');
+  assert.deepEqual(upperItem?.support, { kind: 'wall', bottom: 1.50 }, 'upper cabinet hangs at 1.50');
+  assert.ok(Math.abs((upper.max.x - upper.min.x) - 0.35) < 0.02, `upper depth ${upper.max.x - upper.min.x}`);
+  assert.ok(upper.max.x < base.max.x - 0.25, 'upper cabinet must be recessed behind the base front');
   assert.ok(Math.abs((10.2855 - base.max.x) - 2.14) < 0.05, `clear ${10.2855 - base.max.x}`);
 });
 
