@@ -103,7 +103,7 @@ export interface CabinetBaseSpec {
   back_open_depth?: number;
   back_shelves?: number;
   drawer_rows?: number;
-  front_style?: 'mixed' | 'drawers' | 'fixed';
+  front_style?: 'mixed' | 'drawers' | 'fixed' | 'plain';
 }
 
 export interface BathSideCabinetRunSpec {
@@ -929,35 +929,26 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 双眼嵌入式燃气灶（猛火灶3 面板 780×440）：台面顶 y=0.89，面板顶 0.892 微凸；
+    // 局部 +z 为靠墙侧（rotation=90 后朝东墙），旋钮在局部 -z 前沿、双炉头沿局部 x 左右排。
     type: 'gas_stove',
     parts: [
-      // Flush embedded support: countertop top is y=0.88, so only the glass face remains visible above the opening.
-      { shape: 'box', size: [0.78, 0.004, 0.44], position: [0, 0.878, 0], color: '#222222', roughness: 0.3, part: 'cooktop-base', materialRole: 'fixture_metal' },
-      // Recessed glass insert sits 1mm proud of the countertop; the front edge is no longer a thick black wall.
-      { shape: 'box', size: [0.76, 0.004, 0.42], position: [0, 0.881, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
-      // Narrow recessed shadow line: visible at the cutout, but not a raised perimeter frame.
-      { shape: 'box', size: [0.66, 0.001, 0.006], position: [0, 0.879, -0.177], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-north', materialRole: 'cooktop_surface' },
-      { shape: 'box', size: [0.66, 0.001, 0.006], position: [0, 0.879, 0.177], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-south', materialRole: 'cooktop_surface' },
-      { shape: 'box', size: [0.006, 0.001, 0.348], position: [-0.327, 0.879, 0], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-west', materialRole: 'cooktop_surface' },
-      { shape: 'box', size: [0.006, 0.001, 0.348], position: [0.327, 0.879, 0], color: '#171a1d', roughness: 0.28, part: 'cooktop-edge-east', materialRole: 'cooktop_surface' },
-      // Three stepped low-poly cylinders per burner read as a concentric outer ring, inner ring, and center cap.
-      { shape: 'cylinder', size: [0.045, 0.008, 0.045], position: [-0.14, 0.925, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fl-outer-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.032, 0.014, 0.032], position: [-0.14, 0.930, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fl-inner-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.018, 0.020, 0.018], position: [-0.14, 0.935, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fl-center-cap', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.045, 0.008, 0.045], position: [0.14, 0.925, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fr-outer-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.032, 0.014, 0.032], position: [0.14, 0.930, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fr-inner-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.018, 0.020, 0.018], position: [0.14, 0.935, -0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-fr-center-cap', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.045, 0.008, 0.045], position: [-0.14, 0.925, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rl-outer-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.032, 0.014, 0.032], position: [-0.14, 0.930, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rl-inner-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.018, 0.020, 0.018], position: [-0.14, 0.935, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rl-center-cap', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.045, 0.008, 0.045], position: [0.14, 0.925, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rr-outer-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.032, 0.014, 0.032], position: [0.14, 0.930, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rr-inner-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.018, 0.020, 0.018], position: [0.14, 0.935, 0.06], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-rr-center-cap', materialRole: 'cooktop_burner' },
-      // Four small hardware knobs sit visibly above the front control strip.
-      { shape: 'cylinder', size: [0.025, 0.018, 0.025], position: [-0.15, 0.935, 0.16], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-left-outer', materialRole: 'hardware' },
-      { shape: 'cylinder', size: [0.025, 0.018, 0.025], position: [-0.05, 0.935, 0.16], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-left-inner', materialRole: 'hardware' },
-      { shape: 'cylinder', size: [0.025, 0.018, 0.025], position: [0.05, 0.935, 0.16], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-right-inner', materialRole: 'hardware' },
-      { shape: 'cylinder', size: [0.025, 0.018, 0.025], position: [0.15, 0.935, 0.16], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-right-outer', materialRole: 'hardware' },
+      { shape: 'box', size: [0.78, 0.006, 0.44], position: [0, 0.889, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
+      // 双炉头：中心距 380（x=±0.19），偏靠墙侧 z=+0.03 给前沿旋钮留带。
+      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [-0.19, 0.897, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-base', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [-0.19, 0.900, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-left-ring', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [-0.19, 0.903, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-cap', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [0.19, 0.897, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-base', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [0.19, 0.900, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-right-ring', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [0.19, 0.903, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-cap', materialRole: 'cooktop_burner' },
+      // 锅支架十字条（每眼两条），坐炉头外圈。
+      { shape: 'box', size: [0.20, 0.008, 0.018], position: [-0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-x', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.018, 0.008, 0.20], position: [-0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-z', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.20, 0.008, 0.018], position: [0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-x', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.018, 0.008, 0.20], position: [0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-z', materialRole: 'cooktop_burner' },
+      // 双旋钮在前沿（局部 -z，朝西入房侧）。
+      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [-0.19, 0.904, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-left', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [0.19, 0.904, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-right', materialRole: 'hardware' },
     ],
   },
   {
@@ -966,7 +957,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     type: 'range_hood',
     parts: [
       { shape: 'box', size: [0.896, 0.663, 0.375], position: [0, 1.9565, 0], color: '#c7c9c8', metalness: 0.55, roughness: 0.32, part: 'hood-main-body', materialRole: 'fixture_metal' },
-      { shape: 'box', size: [0.896, 0.30, 0.02], position: [0, 1.80, 0.1775], color: '#353a3c', metalness: 0.25, roughness: 0.25, part: 'hood-front-glass', materialRole: 'appliance_front' },
+      { shape: 'box', size: [0.896, 0.30, 0.02], position: [0, 1.80, -0.1775], color: '#353a3c', metalness: 0.25, roughness: 0.25, part: 'hood-front-glass', materialRole: 'appliance_front' },
     ],
   },
   {
@@ -3129,8 +3120,8 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
   const backAccess = spec.back_access ?? 'closed';
   const drawerRows = spec.drawer_rows ?? 1;
   const frontStyle = spec.front_style ?? 'mixed';
-  if (!['mixed', 'drawers', 'fixed'].includes(frontStyle)) {
-    throw new RangeError(`cabinet_base front_style 必须为 mixed/drawers/fixed（收到 ${String(frontStyle)}）`);
+  if (!['mixed', 'drawers', 'fixed', 'plain'].includes(frontStyle)) {
+    throw new RangeError(`cabinet_base front_style 必须为 mixed/drawers/fixed/plain（收到 ${String(frontStyle)}）`);
   }
   if (!Number.isInteger(drawerRows) || drawerRows < 1) {
     throw new RangeError(`cabinet_base drawer_rows 必须为正整数（收到 ${String(drawerRows)}）`);
@@ -3150,10 +3141,11 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
   if (spec.bottomY !== undefined && Number.isFinite(spec.bottomY)) group.position.y = spec.bottomY;
   let i = 0;
 
-  const plinthHeight = Math.min(0.08, cabinetHeight * 0.2);
+  // plain=装饰罩整块平板：无踢脚、无门缝、无拉手槽（烟机上方包管带）。
+  const plinthHeight = frontStyle === 'plain' ? 0 : Math.min(0.08, cabinetHeight * 0.2);
   const plinthInsetX = Math.min(0.04, width * 0.1);
   const plinthInsetZ = Math.min(0.03, depth * 0.1);
-  addBox(group, 'cabinet_base', i++, [width - 2 * plinthInsetX, plinthHeight, depth - 2 * plinthInsetZ], [0, plinthHeight / 2, 0], '#4c4237', { part: 'plinth', materialRole: 'plinth' });
+  if (plinthHeight > 0) addBox(group, 'cabinet_base', i++, [width - 2 * plinthInsetX, plinthHeight, depth - 2 * plinthInsetZ], [0, plinthHeight / 2, 0], '#4c4237', { part: 'plinth', materialRole: 'plinth' });
 
   const frontThickness = Math.min(0.018, depth * 0.1);
   const panelThickness = Math.min(0.018, width * 0.08, depth * 0.08);
@@ -3179,18 +3171,20 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
       addBox(group, 'cabinet_base', i++, [width - 2 * panelThickness, panelThickness, openDepth - panelThickness], [0, y, depth / 2 - openDepth / 2], '#c7b49a', { part: `open-back-shelf-${shelf}`, materialRole: 'shelf' });
     }
   } else {
-    addBox(group, 'cabinet_base', i++, [width, bodyHeight, depth - frontThickness], [0, plinthHeight + bodyHeight / 2, frontThickness / 2], '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
+    addBox(group, 'cabinet_base', i++, [width, bodyHeight, depth - frontThickness], [0, plinthHeight + bodyHeight / 2, frontThickness / 2], frontStyle === 'plain' ? '#e8e4dc' : '#b79e7c', { part: 'carcass', materialRole: 'cabinet_body' });
   }
 
   // 台面与柜体之间的 10mm 暗缝：几何仍共面承托，视觉上读出阴影缝。
-  addBox(group, 'cabinet_base', i++, [Math.max(0.02, width - 0.02), 0.01, Math.max(0.02, depth - 0.02)], [0, cabinetHeight - 0.005, 0], '#4c4237', { part: 'shadow-gap', materialRole: 'cabinet_body' });
+  if (frontStyle !== 'plain') addBox(group, 'cabinet_base', i++, [Math.max(0.02, width - 0.02), 0.01, Math.max(0.02, depth - 0.02)], [0, cabinetHeight - 0.005, 0], '#4c4237', { part: 'shadow-gap', materialRole: 'cabinet_body' });
 
   const topGap = Math.min(0.01, bodyHeight * 0.05);
   const bottomGap = Math.min(0.01, bodyHeight * 0.05);
   const panelZ = -depth / 2 + handleDepth + panelDepth / 2;
   const handleZ = -depth / 2 + handleDepth / 2;
 
-  if (frontStyle === 'fixed') {
+  if (frontStyle === 'plain') {
+    addBox(group, 'cabinet_base', i++, [width - 0.006, bodyHeight - 0.006, panelDepth], [0, plinthHeight + bodyHeight / 2, panelZ], '#e8e4dc', { part: 'plain-cover-panel', materialRole: 'door_front' });
+  } else if (frontStyle === 'fixed') {
     const bayCount = Math.max(1, Math.ceil(width / 0.6));
     const bayWidth = width / bayCount;
     const frontGap = Math.min(0.018, bayWidth * 0.05);

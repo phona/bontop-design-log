@@ -27,6 +27,11 @@ describe('cabinet front details', () => {
     for (const slot of slots) expectInside(cabinet, slot);
   });
 
+  it('plain 装饰罩为整块无拉手平板：无踢脚、无门缝、无拉手槽', () => {
+    const cover = buildCabinetBase({ width: 0.995, depth: 0.495, cabinetHeight: 0.212, front_style: 'plain' });
+    expect(cover.children.map((child) => child.userData.part)).toEqual(['carcass', 'plain-cover-panel']);
+  });
+
   it('adds dark shadow reveals between drawer rows and below the mixed drawer', () => {
     const drawers = buildCabinetBase({ width: 0.60, depth: 0.60, cabinetHeight: 0.86, front_style: 'drawers', drawer_rows: 3 });
     expect(parts(drawers, 'door_reveal').map((mesh) => mesh.userData.part)).toEqual([

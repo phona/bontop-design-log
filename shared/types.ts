@@ -2600,7 +2600,7 @@ export interface FurnishingItem {
   /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
   drawer_rows?: number;
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
-  front_style?: 'mixed' | 'drawers' | 'fixed';
+  front_style?: 'mixed' | 'drawers' | 'fixed' | 'plain';
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
   mount?: FurnitureMount;
   /** 锚点派生摆位：挂到另一份配置的锚点对象上（见 FurnitureAnchor），禁写 x/z。 */
@@ -2674,7 +2674,7 @@ export interface PlacedFurnishing {
   /** cabinet_base 南侧整宽抽屉层数；缺省为 1，保持既有「一抽一门」配方。 */
   drawer_rows?: number;
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
-  front_style?: 'mixed' | 'drawers' | 'fixed';
+  front_style?: 'mixed' | 'drawers' | 'fixed' | 'plain';
 }
 
 export interface RoomFurnishings {
