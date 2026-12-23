@@ -1108,7 +1108,7 @@ work_packages:
     budget:
       planned_cny: 36000
       contracted_cny: 36000
-      paid_cny: 25914
+      paid_cny: 36000
       forecast_cny: null
       source_ref: hvac
       allocation_status: pending_breakdown
