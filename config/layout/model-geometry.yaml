@@ -1056,7 +1056,7 @@ walls:
     to: v_ent_kit2
     height: 2.91
     openings:
-      - { id: kitchen_dining_sliding_door, type: pocket_door, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 参照 kitchen_dining_sliding_door：MW2785（业主实测 2794），X 7140..9925；pocket_door_run kitchen_dining_sliding_door（openings.yaml）同步到同一洞口；type 用 pocket_door（2026-12-02 四联动长虹玻璃口袋门，口袋在冰箱一侧；SceneBuilder / CollisionDetector / penetration 的门类集合）；2026-12-03 业主最终确认外侧完全开放，不加门套或封边
+      - { id: kitchen_dining_sliding_door, type: cased_opening, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 2026-12-23 业主裁定口袋门彻底下线、全开放：原 pocket_door 改开放垭口 cased_opening（id 保留防连带改名），洞口 2.785×2.555 不变（实测宽 2794）；西端 636mm 段拉平矮柜 kitchen.south_low_cabinet 占位，通行净宽约 2.14m；无门套无封边，门垛墙面/踢脚线收头做完
     finish:
       tile_bands:
         - id: walltile_kitchen_west_stub
