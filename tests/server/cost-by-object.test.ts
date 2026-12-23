@@ -103,10 +103,10 @@ describe('cost:by-object（issue #98 PR-8，真实控制源）', () => {
     assert.match(String(d19.tracking_note), /二期启动/);
   });
 
-  it('COST-150-13 targets = 西墙矮柜（模型已同步），金额保持 null', () => {
+  it('COST-150-13 targets = 厨房西南角带台面下柜（模型已同步，2026-12-23），金额保持 null', () => {
     const {pkg, component} = componentOf('COST-150-13');
     assert.equal(pkg.id, 'PKG-150');
-    assert.deepEqual(component.targets, ['kitchen.west_low_cabinet']);
+    assert.deepEqual(component.targets, ['kitchen.sw_base_cabinet']);
     assert.equal(component.planned_cny, null);
     assert.equal(component.status, 'selection_pending');
     assert.ok(!pkg.targets.includes('north_platform.shallow_cabinet'));

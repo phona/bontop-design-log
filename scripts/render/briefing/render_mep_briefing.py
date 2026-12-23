@@ -293,8 +293,9 @@ POINT_POSITION_OVERRIDES = {
 
 # 同墙面关系对（2026-12-19 业主裁定不要错开）：厨房双开开关与
 # 西南矮柜插座同在西墙 w_vrv_east 东脸、同在矮柜几何中心垂线（插座
-# 沿位南移对齐开关，开关进门位不动）。矮柜外廓源自 config/house.yaml
-# kitchen.west_low_cabinet（沿墙长 0.60、中心 along 0.345、
+# 沿位南移对齐开关，开关进门位不动）。下柜外廓源自 config/house.yaml
+# kitchen.sw_base_cabinet（2026-12-23 起为带台面下柜，沿墙长 0.9775、中心 along 0.534；
+# 原西墙矮柜 kitchen.west_low_cabinet 0.60/0.345 已退场，
 # cabinetHeight 0.83 + 台面 0.03 = 台面高 0.86）；点位高度/沿位/
 # 位数一律读 electrical.yaml 点位本身，不在此写死。
 KITCHEN_SW_SAME_FACE = {
@@ -303,11 +304,11 @@ KITCHEN_SW_SAME_FACE = {
     "wall": "w_vrv_east",
     "wall_side": "east",
     "face_zh": "西墙东脸",
-    "cabinet_along_center": 0.345,
-    "cabinet_along_len": 0.60,
+    "cabinet_along_center": 0.534,
+    "cabinet_along_len": 0.9775,
     "cabinet_top_h": 0.86,
-    "switch_where": "矮柜台面上方",
-    "socket_where": "矮柜后墙面",
+    "switch_where": "台面上方",
+    "socket_where": "下柜后墙面",
 }
 
 

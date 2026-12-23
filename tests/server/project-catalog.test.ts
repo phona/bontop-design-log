@@ -163,7 +163,7 @@ describe('ProjectCatalog', () => {
     assert.ok(at('kitchen_cabinet_run', 9.714, -0.765), 'cabinet_run_north_oven 应解在 (9.714, −0.765)'); // 2026-12-19 碗柜425/along2.3135
     assert.ok(at('kitchen_cabinet_run', 10.6055, -0.375), 'cabinet_run_oven 应解在 (10.6055, −0.375)');
     assert.ok(at('kitchen_cabinet_run', 10.6055, 0.375), 'cabinet_run_east 应解在 (10.6055, 0.375)'); // 2026-12-15 业主二次裁定后柜长 0.900m、along 2.075（中心 0.375；北端仍 -0.075 与烤箱柜相接；沿革 2026-12-06 为 0.935/2.0575/0.3925）
-    assert.ok(at('kitchen_cabinet_run', 7.683, 1.02), 'west_low_cabinet 应解在 (7.683, 1.02)');
+    assert.ok(at('kitchen_cabinet_run', 7.831, 1.20875), 'sw_base_cabinet 应解在 (7.831, 1.20875)（2026-12-23 以冰箱为锚）');
     assert.ok(at('kitchen_countertop_bridge', 9.2015, -0.765), 'countertop_bridge 应解在 (9.2015, −0.765)');
     assert.ok(at('dishwasher', 9.2015, -0.785), 'dishwasher（anchor ← bridge）应解在 (9.2015, −0.785)');
     assert.ok(at('gas_stove', 10.6255, 0.3475), 'gas_stove（anchor ← east run）随宿主让位应解在 (10.6255, 0.3475)');

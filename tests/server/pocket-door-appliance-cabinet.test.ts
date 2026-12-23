@@ -13,7 +13,7 @@ import type { FurnishingItem, FurnishingsYaml, VertexLayoutYaml } from '../../sh
 
 // 2026-12-23 业主裁定：餐厨四联动口袋门彻底下线、全开放。
 // 本文件由原口袋门/南挡板断言改写为下线断言：无 pocket_door_run 实例、无南挡板、
-// 洞口为开放垭口、洞口西端拉平矮柜 kitchen.south_low_cabinet 就位。
+// 洞口为开放垭口；2026-12-23 业主定甲版：西南角为带台面下柜 kitchen.sw_base_cabinet（原两段矮柜删除）。
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
 const layout = resolveLayout(load<VertexLayoutYaml>('config/layout/model-geometry.yaml'));
 const house = load<{ furnishings: FurnishingsYaml }>('config/house.yaml');
@@ -57,17 +57,21 @@ test('洞口改开放垭口 cased_opening，尺寸不变', () => {
   assert.ok(Math.abs(opening.height - 2.555) < 0.001);
 });
 
-test('西端拉平矮柜就位：高860深350、正面齐南墙北面、与西墙矮柜拉平', () => {
-  assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.south_low_cabinet'), []);
-  const south = runtimeBox('kitchen.south_low_cabinet');
-  const west = runtimeBox('kitchen.west_low_cabinet');
-  assert.ok(Math.abs(south.max.y - 0.86) < 0.01, `south top ${south.max.y}`);
-  assert.ok(Math.abs(south.max.y - west.max.y) < 0.01);
-  assert.ok(Math.abs((south.max.x - south.min.x) - 0.636) < 0.03, `width ${south.max.x - south.min.x}`);
-  assert.ok(Math.abs((south.max.z - south.min.z) - 0.35) < 0.03, `depth ${south.max.z - south.min.z}`);
-  assert.ok(Math.abs(south.max.z - 1.345) < 0.03, `south face ${south.max.z}`);
-  assert.ok(Math.abs(south.min.x - 7.5005) < 0.03, `west edge ${south.min.x}`);
-  assert.ok(Math.abs((10.2855 - south.max.x) - 2.14) < 0.05, `clear ${10.2855 - south.max.x}`);
+test('西南角带台面下柜就位：高860、前脸与冰箱齐平、以冰箱为锚、两段旧矮柜删除（2026-12-23 业主定甲版）', () => {
+  assert.ok(!items.some((item) => item.id === 'kitchen.south_low_cabinet'));
+  assert.ok(!items.some((item) => item.id === 'kitchen.west_low_cabinet'));
+  assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.sw_base_cabinet'), []);
+  const base = runtimeBox('kitchen.sw_base_cabinet');
+  const fridge = runtimeBox('ld.fridge');
+  assert.ok(Math.abs(base.max.y - 0.86) < 0.01, `base top ${base.max.y}`);
+  assert.ok(Math.abs((base.max.x - base.min.x) - 0.64) < 0.03, `depth ${base.max.x - base.min.x}`);
+  assert.ok(Math.abs((base.max.z - base.min.z) - 0.9775) < 0.03, `length ${base.max.z - base.min.z}`);
+  assert.ok(Math.abs(base.max.x - fridge.max.x) < 0.01, `front flush: ${base.max.x} vs fridge ${fridge.max.x}`);
+  assert.ok(base.max.z < fridge.min.z && fridge.min.z - base.max.z < 0.05, `gap to fridge ${fridge.min.z - base.max.z}`);
+  assert.ok(Math.abs(base.min.z - 0.72) < 0.03, `north edge ${base.min.z}`);
+  // 台面以上 1.50 以下无封闭柜体：电控 h1.30 露着。
+  assert.ok(base.max.y < 1.30, 'base cabinet must stay below the kitchen switch');
+  assert.ok(Math.abs((10.2855 - base.max.x) - 2.14) < 0.05, `clear ${10.2855 - base.max.x}`);
 });
 
 test('场景无口袋门组、无南挡板 mesh', () => {

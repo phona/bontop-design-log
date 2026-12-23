@@ -12,6 +12,10 @@ import type { BoxEntry } from './scene.js';
  * （`server/layout-resolver.ts` 的 resolveOpening），本模块不重新推导 offset。
  *
  * 只查门类开口（door / cased_opening / sliding_door）；窗洞不挡通行，不在本规则内。
+ *
+ * 开放垭口（cased_opening，无门扇）按「剩余净宽」判（2026-12-23）：垭口没有门扇开合，家具压住垭口的
+ * 一段并不等于挡住通行，只要沿洞口方向还剩一段连续净宽 ≥ CASED_OPENING_MIN_CLEAR 就放行；
+ * 与墙连成一体的柜子（厨房西南角下柜跨餐厨垭口墙线）属此类。带门扇的门仍是压住清宽即 error。
  * 已声明成品门的普通 door 按完成状态切口取清宽矩形；其余门类保持毛坯洞口口径。
  */
 
@@ -20,6 +24,8 @@ const DOOR_OPENING_TYPES = new Set(['door', 'cased_opening', 'sliding_door', 'po
 const MIN_BLOCKING_HEIGHT = 0.02;
 /** 通行净高：整体高于此高度的物体（吊顶上的空调管/灯具）不挡门。 */
 const PASSAGE_CLEAR_HEIGHT = 2.0;
+/** 开放垭口内家具占位后，沿洞口方向必须保留的最小连续净宽（成品门扇宽 0.80m 同口径）。 */
+export const CASED_OPENING_MIN_CLEAR = 0.80;
 const EPS = 1e-6;
 
 interface OpeningRect {
@@ -33,6 +39,8 @@ interface OpeningRect {
   normal: { x: number; z: number };
   wallMinN: number;
   wallMaxN: number;
+  /** 毛坯洞口类型；开放垭口（cased_opening）按剩余净宽判。 */
+  type: string;
 }
 
 function openingRect(wall: ResolvedWall, opening: { id: string; x: number; z: number; width: number }): OpeningRect {
@@ -62,6 +70,7 @@ function openingRect(wall: ResolvedWall, opening: { id: string; x: number; z: nu
     normal: { x: nx, z: nz },
     wallMinN: wallCenterN - depth / 2,
     wallMaxN: wallCenterN + depth / 2,
+    type: (opening as { type?: string }).type ?? 'door',
   };
 }
 
@@ -90,6 +99,8 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
       rects.push(openingRect(wall, opening));
     }
   }
+  // 开放垭口：先收集压住洞口的家具及其沿洞口方向的占位区间，循环后按剩余净宽统判。
+  const casedBlocked = new Map<OpeningRect, Array<{ entry: BoxEntry; lo: number; hi: number }>>();
   for (const entry of input.furniture) {
     const box: Aabb3 = entry.box;
     if (box.maxY <= MIN_BLOCKING_HEIGHT) continue;
@@ -106,6 +117,13 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
       const overlapX = Math.min(box.maxX, rect.maxX) - Math.max(box.minX, rect.minX);
       const overlapZ = Math.min(box.maxZ, rect.maxZ) - Math.max(box.minZ, rect.minZ);
       if (overlapX <= EPS || overlapZ <= EPS) continue;
+      if (rect.type === 'cased_opening') {
+        const horizontal = Math.abs(rect.maxX - rect.minX) >= Math.abs(rect.maxZ - rect.minZ);
+        const list = casedBlocked.get(rect) ?? [];
+        list.push({ entry, lo: horizontal ? Math.max(box.minX, rect.minX) : Math.max(box.minZ, rect.minZ), hi: horizontal ? Math.min(box.maxX, rect.maxX) : Math.min(box.maxZ, rect.maxZ) });
+        casedBlocked.set(rect, list);
+        continue;
+      }
       issues.push({
         level: 'error',
         code: 'pen.furniture.opening_blocked',
@@ -121,6 +139,35 @@ export function validateFurnitureOpenings(input: FurnitureOpeningsInput): Spatia
           overlap_z_m: Number(overlapZ.toFixed(4)),
           furniture_box: box,
         },
+      });
+    }
+  }
+  for (const [rect, blocked] of casedBlocked) {
+    const horizontal = Math.abs(rect.maxX - rect.minX) >= Math.abs(rect.maxZ - rect.minZ);
+    const spanLo = horizontal ? rect.minX : rect.minZ;
+    const spanHi = horizontal ? rect.maxX : rect.maxZ;
+    const merged: Array<[number, number]> = [];
+    for (const { lo, hi } of [...blocked].sort((a, b) => a.lo - b.lo)) {
+      const last = merged[merged.length - 1];
+      if (last && lo <= last[1] + EPS) last[1] = Math.max(last[1], hi);
+      else merged.push([lo, hi]);
+    }
+    let free = 0;
+    let cursor = spanLo;
+    for (const [lo, hi] of merged) {
+      free = Math.max(free, lo - cursor);
+      cursor = Math.max(cursor, hi);
+    }
+    free = Math.max(free, spanHi - cursor);
+    if (free + EPS >= CASED_OPENING_MIN_CLEAR) continue;
+    for (const { entry } of blocked) {
+      issues.push({
+        level: 'error',
+        code: 'pen.furniture.opening_blocked',
+        entity: `${entry.entity}↔${rect.id}`,
+        source: input.source,
+        message: `furniture ${entry.type} leaves only ${free.toFixed(3)}m clear in cased opening ${rect.id} on ${rect.wallId} (min ${CASED_OPENING_MIN_CLEAR})`,
+        evidence: { furniture: entry.entity, furniture_type: entry.type, opening: rect.id, wall: rect.wallId, remaining_clear_m: Number(free.toFixed(4)) },
       });
     }
   }
