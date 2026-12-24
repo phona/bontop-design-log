@@ -120,17 +120,17 @@
 - id: light_kitchen_soffit_1
   anchorY_offset: 0
   basis: "厨房任务层明装射灯 1/3：贴 kitchen_north_bay 底板安装，发光面在底面 2.201 之下，不再嵌入底板"
-  reason: "2026-12-06 至 12-07 业主裁定：改为明装可调角，x=7.80、垂直 0°照水槽；不再开嵌灯孔。"
+  reason: "2026-12-06 至 12-07 业主裁定明装可调角、不再开嵌灯孔；2026-12-24 B 全长均布 x=8.0605（西墙完成面起 560）、调角西倾 3°照水槽，旧 x=7.80/垂直 0°作废。"
   applies_to: [web, blender]
 - id: light_kitchen_soffit_2
   anchorY_offset: 0
   basis: "厨房任务层明装射灯 2/3：贴上飘窗底板安装，发光面在底面 2.201 之下"
-  reason: "2026-12-06 至 12-07 业主裁定：x=8.74、向东倾 8°照中段，明装可调角。"
+  reason: "明装可调角；2026-12-24 B 全长均布 x=9.1805（西墙完成面起 1680）、调角西倾 4°照切菜备菜，旧 x=8.74/东倾 8°作废。"
   applies_to: [web, blender]
 - id: light_kitchen_soffit_3
   anchorY_offset: 0
   basis: "厨房任务层明装射灯 3/3：贴上飘窗底板安装，发光面在底面 2.201 之下"
-  reason: "2026-12-06 至 12-07 业主裁定：x=9.68、向东倾 18°照拐角，明装可调角。"
+  reason: "明装可调角；2026-12-24 B 全长均布 x=10.3055（西墙完成面起 2805）、调角西倾 9°照东北备菜，旧 x=9.68/东倾 18°作废。"
   applies_to: [web, blender]
 - id: light_kitchen_panel_1
   anchorY_offset: 0

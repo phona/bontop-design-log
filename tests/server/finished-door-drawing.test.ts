@@ -238,7 +238,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门�
   assert.equal(result.stats[DXF_LAYERS.WALL[0]], 140) // +2：2026-12-19 A1 厨房北窗东移100西端留出墙段双面线，138→140; // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 122); // 2026-12-19 DXF 复核补书房西墙柱 w_mb_east_pier（剪力墙带实体填充 +8），114→122 // +6：w_mbath_east_return 剪力墙带实体填充
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
-  assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙 CW2575 高窗洞口（2 封头 + 2 玻璃线 + W 标签）
+  assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙落地玻璃洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
   assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 57, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12 + 主卫三七折叠分扇线 1（2026-12-17）');
   assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五樘带门扇宽的门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫（只声明门扇高、无门扇宽，侧边回填为零）4 条门头矩形线 + 2 条文字');

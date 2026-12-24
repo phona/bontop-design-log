@@ -1579,7 +1579,7 @@ test('kitchen countertop cutouts preserve the outer slab and rotate with the fur
   assert.ok(rotatedPieces.every((mesh) => mesh.userData.surface === 'countertop' && mesh.userData.materialRole === 'countertop' && typeof mesh.userData.part === 'string'));
 });
 
-test('kitchen north high window glass stops at CW2575; bay and bay tile run full length to the east wall', () => {
+test('kitchen north floor-to-soffit glass (0.15-2.201, width 2.575); bay, bay tile and 150 ledge run full length', () => {
   const layout = resolveLayout(load(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
   const elements = mergeSceneElements(layout.walls, parseOverlayFiles());
   const result = buildScene({ rooms: layout.rooms, walls: layout.walls, elements, furnishings: {},
@@ -1589,13 +1589,17 @@ test('kitchen north high window glass stops at CW2575; bay and bay tile run full
   const matches: THREE.Object3D[] = [];
   result.scene.traverse((object) => {
     const id = object.userData?.objectId;
-    if (id === 'win_kitchen_north' || id === 'kitchen_north_bay' || id === 'silltile_kitchen_north_bay_front' || id === 'silltile_kitchen_north_bay_underside') matches.push(object);
+    if (id === 'win_kitchen_north' || id === 'kitchen_north_bay' || id === 'kitchen_north_waterproof_ledge' || id === 'silltile_kitchen_north_bay_front' || id === 'silltile_kitchen_north_bay_underside') matches.push(object);
   });
   const glass = matches.find((object) => object.userData.windowPart === 'glass');
-  assert.ok(glass, 'CW2575 高窗玻璃必须在场');
+  assert.ok(glass, '厨房北落地玻璃必须在场（2026-12-24 业主确认，高窗读法作废）');
   const glassBox = new THREE.Box3().setFromObject(glass);
-  assert.ok(Math.abs(glassBox.min.x - 7.5405) < 1e-6 && Math.abs(glassBox.max.x - 10.0355) < 1e-6); // 2026-12-19 A1 窗洞东移 100 对齐 DXF 窗框带
-  assert.ok(Math.abs(glassBox.min.y - 2.241) < 1e-6 && Math.abs(glassBox.max.y - 2.861) < 1e-6);
+  assert.ok(Math.abs(glassBox.min.x - 7.5405) < 1e-6 && Math.abs(glassBox.max.x - 10.0355) < 1e-6); // 2026-12-19 A1 窗洞东移 100 对齐 DXF 窗框带，东界待现场核
+  assert.ok(Math.abs(glassBox.min.y - 0.19) < 1e-6 && Math.abs(glassBox.max.y - 2.161) < 1e-6); // sill 0.15 / 上沿 2.201，各内缩 40mm 窗框
+  const ledge = matches.find((object) => object.userData.objectId === 'kitchen_north_waterproof_ledge');
+  assert.ok(ledge, '厨房北 150 防水台必须在场（原 370 矮墙已拆）');
+  const ledgeBox = new THREE.Box3().setFromObject(ledge);
+  assert.ok(Math.abs(ledgeBox.min.y) < 1e-6 && Math.abs(ledgeBox.max.y - 0.15) < 1e-6, '防水台高须为 150mm');
   for (const id of ['kitchen_north_bay', 'silltile_kitchen_north_bay_front', 'silltile_kitchen_north_bay_underside']) {
     const object = matches.find((candidate) => candidate.userData.objectId === id);
     assert.ok(object, `${id} 必须在场`);
