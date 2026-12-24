@@ -157,7 +157,7 @@ test('岛台三段胡桃饰面：西段北侧开放、东段北侧封闭、双�
   }
 });
 
-test('烟道包管西脸洞洞板：420×800贴西脸、调料架靠灶、挂钩外伸不进门洞', () => {
+test('烟道包管西脸洞洞板 D软肩定点孔：420×800贴西脸、R160/R20、12孔三排、3铲勺钩无围裙、外伸不进门洞', () => {
   const b = box('kitchen.flue_pegboard');
   near(b.min.x, 10.2955, '挂钩/层板最西端（外伸60mm）');
   near(b.max.x, 10.3705, '板背贴包管西脸');
@@ -166,11 +166,32 @@ test('烟道包管西脸洞洞板：420×800贴西脸、调料架靠灶、挂钩
   near(b.min.y, 0.95, '板底h0.95'); near(b.max.y, 1.75, '板顶h1.75');
   assert.ok(b.min.x > 10.2855, '最西端仍在门洞东边缘x10.2855以东，不进洞口');
   const ps = parts('kitchen.flue_pegboard');
-  assert.ok(ps.some((p) => p.part === 'pegboard-board' && p.color === '#efece4'), '奶油白板');
-  assert.ok(ps.filter((p) => p.part.startsWith('peg-hole-')).length >= 60, '孔阵可读');
+  assert.ok(ps.some((p) => p.part === 'pegboard-board' && p.color === '#efece4'), '奶油白板无边框（B胡桃框已弃）');
+  // 软肩轮廓是真实几何不是登记文字：板件几何带上R160/下R20，且顶角被切掉
+  // （顶边中段仍到 h1.75、板宽中段仍 420，包络不变）。
+  let boardGeo: THREE.BufferGeometry | undefined;
+  model('kitchen.flue_pegboard').traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh && mesh.userData.part === 'pegboard-board') boardGeo = mesh.geometry;
+  });
+  assert.ok(boardGeo, 'pegboard-board 几何存在');
+  near(boardGeo!.userData.topCornerRadius, 0.16, '上两角R160收肩');
+  near(boardGeo!.userData.bottomCornerRadius, 0.02, '下两角R20');
+  const pos = boardGeo!.attributes.position;
+  let topCornerVerts = 0;
+  for (let i = 0; i < pos.count; i++) {
+    if (Math.abs(pos.getX(i)) > 0.20 && pos.getY(i) > 0.39) topCornerVerts++;
+  }
+  assert.equal(topCornerVerts, 0, '顶角已按R160切除，不是矩形板');
+  const holes = ps.filter((p) => p.part.startsWith('peg-hole-'));
+  assert.equal(holes.length, 12, '定点开孔12个，不做满版密孔');
+  for (const row of [1, 2, 3]) {
+    assert.equal(holes.filter((p) => p.part.startsWith(`peg-hole-r${row}-`)).length, 4, `第${row}排4孔（上调料架/中铲勺钩/下备用）`);
+  }
   assert.ok(ps.some((p) => p.part === 'spice-shelf'), '带盖调料架小层板');
   assert.equal(ps.filter((p) => p.part.startsWith('spice-jar-lid-')).length, 3, '带盖调料罐3只');
-  for (const hook of ['utensil-hook-1', 'utensil-hook-2', 'apron-hook']) {
-    assert.ok(ps.some((p) => p.part === hook && p.color === '#1c1c1e'), `${hook} 黑色挂钩`);
+  for (const hook of ['utensil-hook-1', 'utensil-hook-2', 'utensil-hook-3']) {
+    assert.ok(ps.some((p) => p.part === hook && p.color === '#1c1c1e'), `${hook} 哑黑挂钩（锅铲/汤勺/漏勺）`);
   }
+  assert.ok(!ps.some((p) => p.part.includes('apron')), '围裙不上板（改挂冰箱侧/门后），无围裙钩空钩');
 });

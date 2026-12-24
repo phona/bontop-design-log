@@ -1442,33 +1442,44 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 烟道包管西脸洞洞板（2026-12-18 业主裁定登记、2026-12-24 20:08 再次确认补实体）：
-    // 板 420宽×800高×15厚奶油白哑光金属板 + 孔阵点阵 + 北段带盖调料架小层板（靠灶）
-    // + 黑色挂钩3个（铲子×2中段、围裙南段）。局部 +x=南、+z=西（离包管侧），
-    // rotation=270 后板背贴包管西脸 x=10.3705、正面朝西；包络深75mm
-    // （板15+挂钩/层板外伸60mm≤100mm），最西端 x=10.2955，仍在门洞东边缘 x=10.2855 以东10mm。
-    // 表面挂装锚固进西面砌砖包覆层（螺丝30–40mm不进烟道井体），北面禁打（烟管接口面）；
-    // 若奶白柜板包柱采用，穿板锚固与柜商协调且板位/外伸须重算（见 house.yaml blocker）。
+    // 烟道包管西脸洞洞板 D 软肩定点孔（2026-12-18 裁定登记、2026-12-24 补实体，
+    // 同日 21:35 业主看 D/B 效果图定版选 D 弃 B 胡桃框）：420宽×800高×15厚奶油白
+    // 哑光金属板，软肩轮廓上两角 R160 收肩、下两角 R20，无边框；板面定点开孔
+    // 12 个分三排（上排 y0.66 调料架固定点、中排 y0.44 铲勺钩位、下排 y0.20 备用），
+    // 四周大面积无孔空白，不做满版密孔。挂载：北段（局部 -x 靠灶）带盖调料架
+    // + 3 个哑黑挂钩挂锅铲/汤勺/漏勺，围裙不上板（改挂冰箱侧/门后），空钩不留。
+    // 局部 +x=南、+z=西（离包管侧），rotation=270 后板背贴包管西脸 x=10.3705、
+    // 正面朝西；包络深75mm（板15+挂钩/层板外伸60mm≤100mm），最西端 x=10.2955，
+    // 仍在门洞东边缘 x=10.2855 以东10mm。表面挂装锚固进西面 85mm 砌砖包覆层
+    // （螺丝30–40mm不进烟道井体），北面禁打（烟管接口面）；若奶白柜板包柱采用，
+    // 穿板锚固与柜商协调且板位/外伸须重算（见 house.yaml blocker）。
     type: 'kitchen_flue_pegboard',
     parts: [
-      { shape: 'box', size: [0.42, 0.80, 0.015], position: [0, 0.40, -0.030], color: '#efece4', roughness: 0.55, metalness: 0.15, part: 'pegboard-board', materialRole: 'back_panel' },
-      ...Array.from({ length: 11 }, (_, row) => Array.from({ length: 8 }, (_, col) => ({
-        shape: 'box' as const, size: [0.008, 0.008, 0.002] as [number, number, number],
-        position: [-0.175 + col * 0.05, 0.06 + row * 0.068, -0.0215] as [number, number, number],
+      { shape: 'rounded_panel', size: [0.42, 0.80, 0.015], topCornerRadius: 0.16, bottomCornerRadius: 0.02, position: [0, 0.40, -0.030], color: '#efece4', roughness: 0.55, metalness: 0.15, part: 'pegboard-board', materialRole: 'back_panel' },
+      // 定点孔 12 个：3 排（上/中/下）× 4 列，其余板面空白。
+      ...[0.66, 0.44, 0.20].flatMap((y, row) => [-0.15, -0.05, 0.05, 0.15].map((x, col) => ({
+        shape: 'cylinder' as const, size: [0.005, 0.002, 0.005] as [number, number, number],
+        rotation: [Math.PI / 2, 0, 0] as [number, number, number],
+        position: [x, y, -0.0215] as [number, number, number],
         color: '#8a8478', roughness: 0.8, part: `peg-hole-r${row + 1}-c${col + 1}`, materialRole: 'pegboard_hole',
-      }))).flat(),
-      // 北段带盖调料架：小层板+前挡边+3只带盖调料罐（局部 -x 为北、靠灶台南缘）。
-      { shape: 'box', size: [0.18, 0.012, 0.06], position: [-0.11, 0.30, 0.0075], color: '#2b2b2e', roughness: 0.45, metalness: 0.5, part: 'spice-shelf', materialRole: 'shelf' },
-      { shape: 'box', size: [0.18, 0.05, 0.008], position: [-0.11, 0.325, 0.0335], color: '#2b2b2e', roughness: 0.45, metalness: 0.5, part: 'spice-shelf-lip', materialRole: 'hardware' },
+      }))),
+      // 北段带盖调料架（上排）：小层板+前挡边+3只带盖调料罐（局部 -x 为北、靠灶台南缘）。
+      { shape: 'box', size: [0.18, 0.012, 0.06], position: [-0.11, 0.58, 0.0075], color: '#2b2b2e', roughness: 0.45, metalness: 0.5, part: 'spice-shelf', materialRole: 'shelf' },
+      { shape: 'box', size: [0.18, 0.05, 0.008], position: [-0.11, 0.605, 0.0335], color: '#2b2b2e', roughness: 0.45, metalness: 0.5, part: 'spice-shelf-lip', materialRole: 'hardware' },
       ...[-0.17, -0.11, -0.05].flatMap((x, i) => [
-        { shape: 'cylinder' as const, size: [0.022, 0.09, 0.022] as [number, number, number], position: [x, 0.351, 0.005] as [number, number, number], color: ['#c9b896', '#a8b09a', '#b98a6a'][i], roughness: 0.35, part: `spice-jar-${i + 1}`, materialRole: 'container' },
-        { shape: 'cylinder' as const, size: [0.023, 0.012, 0.023] as [number, number, number], position: [x, 0.402, 0.005] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.4, part: `spice-jar-lid-${i + 1}`, materialRole: 'hardware' },
+        { shape: 'cylinder' as const, size: [0.022, 0.09, 0.022] as [number, number, number], position: [x, 0.631, 0.005] as [number, number, number], color: ['#c9b896', '#a8b09a', '#b98a6a'][i], roughness: 0.35, part: `spice-jar-${i + 1}`, materialRole: 'container' },
+        { shape: 'cylinder' as const, size: [0.023, 0.012, 0.023] as [number, number, number], position: [x, 0.682, 0.005] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.4, part: `spice-jar-lid-${i + 1}`, materialRole: 'hardware' },
       ]),
-      // 黑色挂钩：横杆自板前伸55mm+上翘端；中段2个挂铲子、南段1个挂围裙。
-      ...[[-0.02, 0.52, 'utensil-hook-1'], [0.06, 0.52, 'utensil-hook-2'], [0.15, 0.62, 'apron-hook']].flatMap(([x, y, name]) => [
-        { shape: 'cylinder' as const, size: [0.004, 0.055, 0.004] as [number, number, number], rotation: [Math.PI / 2, 0, 0] as [number, number, number], position: [x as number, y as number, 0.005] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.5, part: name as string, materialRole: 'hardware' },
-        { shape: 'cylinder' as const, size: [0.004, 0.03, 0.004] as [number, number, number], position: [x as number, (y as number) + 0.015, 0.0325] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.5, part: `${name}-tip`, materialRole: 'hardware' },
+      // 哑黑挂钩 3 个（中排孔位 x=-0.05/0.05/0.15）：横杆自板前伸55mm+上翘端，
+      // 分别挂锅铲/汤勺/漏勺（柄+头简化实体贴板面，空钩不留、围裙不上板）。
+      ...[-0.05, 0.05, 0.15].flatMap((x, i) => [
+        { shape: 'cylinder' as const, size: [0.004, 0.055, 0.004] as [number, number, number], rotation: [Math.PI / 2, 0, 0] as [number, number, number], position: [x, 0.44, 0.005] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.5, part: `utensil-hook-${i + 1}`, materialRole: 'hardware' },
+        { shape: 'cylinder' as const, size: [0.004, 0.03, 0.004] as [number, number, number], position: [x, 0.455, 0.0325] as [number, number, number], color: '#1c1c1e', roughness: 0.4, metalness: 0.5, part: `utensil-hook-${i + 1}-tip`, materialRole: 'hardware' },
+        { shape: 'box' as const, size: [0.018, 0.20, 0.006] as [number, number, number], position: [x, 0.33, 0.0] as [number, number, number], color: '#1c1c1e', roughness: 0.45, metalness: 0.3, part: `utensil-handle-${i + 1}`, materialRole: 'hardware' },
       ]),
+      { shape: 'box', size: [0.07, 0.09, 0.006], position: [-0.05, 0.185, 0.0], color: '#1c1c1e', roughness: 0.45, metalness: 0.3, part: 'utensil-spatula-head', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.035, 0.006, 0.035], rotation: [Math.PI / 2, 0, 0], position: [0.05, 0.195, 0.0], color: '#1c1c1e', roughness: 0.45, metalness: 0.3, part: 'utensil-ladle-head', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.04, 0.006, 0.04], rotation: [Math.PI / 2, 0, 0], position: [0.15, 0.19, 0.0], color: '#1c1c1e', roughness: 0.45, metalness: 0.3, part: 'utensil-skimmer-head', materialRole: 'hardware' },
     ],
   },
   {

@@ -2855,7 +2855,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 第二轮（2026-12-19 京东实核）：
   yuanshi_sideboard_150: { width: 1.50, depth: 0.45 }, // K99Q03 矮餐边柜 1500×450×900mm 中棕胡桃：左长虹玻璃移门+右三抽（2026-12-24 定版，推翻高柜版）
   walnut_floating_shelf: { width: 1.20, depth: 0.25 },
-  kitchen_flue_pegboard: { width: 0.42, depth: 0.075 }, // 烟道包管西脸洞洞板 420×800×15mm板+挂钩/调料架外伸60mm（包络深75mm，2026-12-18裁定、2026-12-24补实体） // 餐边柜上胡桃悬浮板 长约1.2m×深250×厚40mm，底面 h1.50 隐藏支架（2026-12-24 定版）
+  kitchen_flue_pegboard: { width: 0.42, depth: 0.075 }, // 烟道包管西脸洞洞板 D软肩定点孔 420×800×15mm板（上R160下R20、12定点孔三排、无框）+挂钩/调料架外伸60mm（包络深75mm，2026-12-24定版选D弃B） // 餐边柜上胡桃悬浮板 长约1.2m×深250×厚40mm，底面 h1.50 隐藏支架（2026-12-24 定版）
   yuanshi_chest_131: { width: 1.312, depth: 0.40 }, // K182F05 八斗柜 1312×400×949mm，抽面黑胡桃+柜体烟熏橡木混材
   yuanshi_side_table_050: { width: 0.50, depth: 0.50 }, // 黑胡桃圆边几 Ø500×540mm
   // 第三轮（2026-12-19 京东实核；胡桃色=染胡桃色非真黑胡桃，建模浅一档区分）：

@@ -1,13 +1,17 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export type FixtureShape = 'box' | 'rounded_box' | 'capsule' | 'cylinder' | 'frustum' | 'lathe' | 'tube';
+export type FixtureShape = 'box' | 'rounded_box' | 'rounded_panel' | 'capsule' | 'cylinder' | 'frustum' | 'lathe' | 'tube';
 
 export interface FixtureGeometryPart {
   shape: FixtureShape;
-  /** Box/rounded-box dimensions; cylinder/frustum use [radius, height, radius]. */
+  /** Box/rounded-box/panel dimensions; cylinder/frustum use [radius, height, radius]. */
   size: [number, number, number];
   cornerRadius?: number;
+  /** Rounded-panel top corner radius in metres (soft-shoulder panels). */
+  topCornerRadius?: number;
+  /** Rounded-panel bottom corner radius in metres. */
+  bottomCornerRadius?: number;
   /** Box-only override: false/0 keeps a sharp box; a number sets the bevel radius. */
   bevel?: number | false;
   /** Radial segments for cylinder/frustum/lathe; tubular segments for tube. */
@@ -46,6 +50,40 @@ function capsuleGeometry([width, height, depth]: [number, number, number]): THRE
     curveSegments: 12,
   });
   geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
+/** Flat panel extruded along z with independent top/bottom corner radii
+ *  (soft-shoulder board: large top radius, small bottom radius). Centred on origin. */
+function roundedPanelGeometry(part: FixtureGeometryPart): THREE.ExtrudeGeometry {
+  const [width, height, depth] = part.size;
+  const top = part.topCornerRadius ?? part.cornerRadius ?? 0;
+  const bottom = part.bottomCornerRadius ?? part.cornerRadius ?? 0;
+  if (top < 0 || bottom < 0 || top > width / 2 || bottom > width / 2 || top + bottom > height) {
+    throw new RangeError(`fixture rounded_panel radii out of range (top ${top}, bottom ${bottom}, size ${part.size})`);
+  }
+  const x = width / 2;
+  const y = height / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-x + bottom, -y);
+  shape.lineTo(x - bottom, -y);
+  shape.absarc(x - bottom, -y + bottom, bottom, -Math.PI / 2, 0, false);
+  shape.lineTo(x, y - top);
+  shape.absarc(x - top, y - top, top, 0, Math.PI / 2, false);
+  shape.lineTo(-x + top, y);
+  shape.absarc(-x + top, y - top, top, Math.PI / 2, Math.PI, false);
+  shape.lineTo(-x, -y + bottom);
+  shape.absarc(-x + bottom, -y + bottom, bottom, Math.PI, Math.PI * 1.5, false);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false,
+    steps: 1,
+    curveSegments: 24,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  geometry.userData.topCornerRadius = top;
+  geometry.userData.bottomCornerRadius = bottom;
   return geometry;
 }
 
@@ -113,6 +151,8 @@ export function createFixtureGeometry(part: FixtureGeometryPart): THREE.BufferGe
       geometry.userData.bevelRadius = radius;
       return geometry;
     }
+    case 'rounded_panel':
+      return roundedPanelGeometry(part);
     case 'capsule':
       return capsuleGeometry(part.size);
     case 'cylinder':
