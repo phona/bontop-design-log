@@ -3183,7 +3183,9 @@ export function buildCabinetBase(spec: CabinetBaseSpec): THREE.Group {
   const handleZ = -depth / 2 + handleDepth / 2;
 
   if (frontStyle === 'plain') {
-    addBox(group, 'cabinet_base', i++, [width - 0.006, bodyHeight - 0.006, panelDepth], [0, plinthHeight + bodyHeight / 2, panelZ], '#e8e4dc', { part: 'plain-cover-panel', materialRole: 'door_front' });
+    // 无拉手整块平板与柜体前脸齐平（不留 handleDepth 退距），包络前脸 = -depth/2，
+    // 与包管西脸 x=10.3705 齐平的设计值一致（kitchen-exhaust-duct 包络断言）。
+    addBox(group, 'cabinet_base', i++, [width - 0.006, bodyHeight - 0.006, panelDepth], [0, plinthHeight + bodyHeight / 2, -depth / 2 + panelDepth / 2], '#e8e4dc', { part: 'plain-cover-panel', materialRole: 'door_front' });
   } else if (frontStyle === 'fixed') {
     const bayCount = Math.max(1, Math.ceil(width / 0.6));
     const bayWidth = width / bayCount;
