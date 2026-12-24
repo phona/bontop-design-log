@@ -27,11 +27,13 @@ const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geo
 
 test('真实配置六樘成品门（主卫只声明门扇高）：投影后的宽、中心、高逐个钉值，且等于 finishedDoorCut 换算', () => {
   const expected: Record<string, { x: number; z: number; width: number; height: number }> = {
-    d_mb: { x: 4.2654, z: 4.6675, width: 0.85, height: 2.25 },
-    d_bnw: { x: 5.2605, z: 4.0525, width: 0.85, height: 2.25 },
-    d_bese: { x: 13.4704, z: 4.855, width: 0.85, height: 2.25 },
-    d_study: { x: 6.6354, z: 5.51, width: 0.85, height: 2.25 }, // 2026-12-15 合页改东端：完成切口 x[6.2104,7.0604]、中心 6.6354（旧合页西端口径中心 6.5854 作废）
-    d_gbath: { x: 6.2404, z: 4.0975, width: 0.85, height: 2.15 },
+    // 2026-12-24 全标准尺寸：卧室门扇850×2100（切口宽900、高2150；d_bese原始宽885裁齐）、
+    // 客卫门扇800×2040（切口850×2090）。切口合页侧贴毛坯边、锁侧外扩50、顶=门扇高+50。
+    d_mb: { x: 4.2654, z: 4.6925, width: 0.9, height: 2.15 },
+    d_bnw: { x: 5.2355, z: 4.0525, width: 0.9, height: 2.15 },
+    d_bese: { x: 13.4704, z: 4.8725, width: 0.885, height: 2.15 },
+    d_study: { x: 6.6104, z: 5.51, width: 0.9, height: 2.15 }, // 2026-12-15 合页改东端：完成切口 x[6.1604,7.0604]、中心 6.6104
+    d_gbath: { x: 6.2404, z: 4.0975, width: 0.85, height: 2.09 },
   };
   for (const [id, dims] of Object.entries(expected)) {
     const wall = realLayout.walls.find((candidate) => candidate.openings?.some((opening) => opening.id === id));

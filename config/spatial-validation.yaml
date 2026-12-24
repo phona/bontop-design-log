@@ -162,7 +162,7 @@ furniture_profiles:
   yuanshi_sideboard_150: { profile: freestanding }
   yuanshi_chest_131: { profile: freestanding }
   yuanshi_side_table_050: { profile: freestanding }
-  yuanshi_wardrobe_133: { profile: freestanding } # 成品衣柜试摆，缝隙顶空如实呈现不填缝
+  yuanshi_wardrobe_133: { profile: freestanding } # 成品衣柜试摆（2026-12-24 退役无 placed，三间衣柜改 wardrobe_180 通顶定制 built_in_casework）
   yuanshi_wardrobe_slide_180: { profile: freestanding }
   yuanshi_lift_desk_160: { profile: freestanding }
   yuanshi_desk_120: { profile: freestanding }
@@ -177,7 +177,9 @@ furniture_profiles:
   yuanshi_rattan_tv_180: { profile: freestanding } # 2026-12-19 源氏H14NN0000藤编电视柜
   yuanshi_tv_stand_127: { profile: freestanding } # 2026-12-19 源氏小银班Y12NN0000移动电视架
   yuanshi_grid_070: { profile: freestanding } # 2026-12-19 源氏格子柜
-  yuanshi_sideboard_tall_150: { profile: freestanding } # 2026-12-19 源氏餐边高柜
+  yuanshi_sideboard_tall_150: { profile: freestanding } # 2026-12-19 源氏餐边高柜（2026-12-24 定版推翻，无 placed 实例，类型留目录）
+  walnut_floating_shelf: { profile: built_in_casework } # 2026-12-24 餐边柜上胡桃悬浮板，隐藏支架挂西墙
+  kitchen_flue_pegboard: { profile: built_in_casework } # 2026-12-24 烟道包管西脸洞洞板，表面挂装不凿槽
   yuanshi_module_combo_116: { profile: freestanding } # 2026-12-19 源氏模块柜组合
   yuanshi_rattan_cabinet_080: { profile: freestanding } # 2026-12-19 源氏藤编柜
   table_lamp_small: { profile: freestanding } # 2026-12-10 更丰富更高级：北侧低斗柜顶小台灯（黄铜 + 米白布罩 Ø0.18m、总高 0.35m，3000K）；放柜顶、可移，电源走沙发后插线板

@@ -394,7 +394,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       const anchor = '  master_bedroom:\n';
       const probes = [
         '    - { type: desk, id: mb.door_leaf_probe, support: { kind: floor }, x: 3.55, z: 4.30, rotation: 0, width: 0.05, depth: 0.05 }',
-        '    - { type: desk, id: mb.door_infill_probe, support: { kind: floor }, x: 4.23, z: 5.10, rotation: 0, width: 0.05, depth: 0.05 }',
+        '    - { type: desk, id: mb.door_infill_probe, support: { kind: floor }, x: 4.23, z: 5.12, rotation: 0, width: 0.02, depth: 0.02 }',
       ].join('\n');
       const mutated = source.replace(anchor, `${anchor}${probes}\n`);
       assert.notEqual(mutated, source, '探针必须已插入主卧家具段');

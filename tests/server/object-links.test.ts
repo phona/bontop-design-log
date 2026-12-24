@@ -789,7 +789,7 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('改客卫门洞宽：挂该验收的 PKG-060 必须 stale', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.1, room: guest_bath, swing: inward, hinge: start }'; // 2026-12-05 室内门 800×2000 轮（602c82a8）给门洞声明加了 door_leaf_width/height，锚点随之补齐 // 2026-11-30 阶段 2 重标：客卫西墙随客卫西缘 5.69→5.7504 东移，offset 0.5575→0.4975；2026-12-14 业主裁定卫生间门扇高 2.1m
+    const anchor = '      - { id: d_gbath, type: door, anchor: v_gbath_west_s, offset: 0.4975, width: 0.865, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.04, door_style: alloy_frosted_glass, room: guest_bath, swing: inward, hinge: start }'; // 2026-12-24 客卫定版 K400 门扇 2040×800 + door_style，锚点随之补齐
     assert.equal(text.split(anchor).length - 1, 1, 'd_gbath 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();
     writeFileSync(geometryPath, text.replace(anchor, anchor.replace('width: 0.865', 'width: 0.965')));
@@ -845,8 +845,8 @@ describe('issue #191 对象粒度 stale（验收标准三）', () => {
   it('门洞换宿主墙：只选 openings 的 PKG-090 必须 stale（摘要键含父墙）', () => {
     const geometryPath = join(sandbox, 'config/layout/model-geometry.yaml');
     const text = readFileSync(geometryPath, 'utf8');
-    const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.3, door_leaf_width: 0.8, door_leaf_height: 2.2, room: master_bedroom, swing: inward, hinge: start }';  // 2026-11-30 阶段 2 重标：d_mb 锚点由 v_mb_ne 改为 v_strip_ne、offset 0.45→0.64；锚点只取到 } 为止，不含行尾注记与换行；2026-12-14 业主裁定洞口高 2.3、门扇高 2.2
-    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.8, door_leaf_height: 2.2, room: study, swing: inward, hinge: end }';  // 2026-11-26 起行尾带注记（offset 2.4→2.345），锚点只取到 } 为止，不含换行；2026-12-14 门扇高 2.2；2026-12-15 合页改东端（swing: inward / hinge: end）
+    const opening = '      - { id: d_mb, type: door, anchor: v_strip_ne, offset: 0.64, width: 0.9, height: 2.3, door_leaf_width: 0.85, door_leaf_height: 2.1, door_style: n576_grooved_warm_ivory, room: master_bedroom, swing: inward, hinge: start }';  // 2026-12-24 卧室定版门扇 850×2100 N576，锚点随之补齐；锚点只取到 } 为止，不含行尾注记与换行
+    const study = '      - { id: d_study, type: door, anchor: v_mb_ne, offset: 2.345, width: 0.9, height: 2.445, door_leaf_width: 0.85, door_leaf_height: 2.1, door_style: n576_grooved_warm_ivory, room: study, swing: inward, hinge: end }';  // 2026-12-24 卧室定版门扇 850×2100 N576，锚点随之补齐；锚点只取到 } 为止，不含换行
     assert.equal(text.split(opening).length - 1, 1, 'd_mb 声明锚点必须恰出现一次');
     assert.equal(text.split(study).length - 1, 1, 'd_study 声明锚点必须恰出现一次');
     const baseline = fingerprintsNow();

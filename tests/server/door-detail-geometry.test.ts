@@ -4,13 +4,15 @@ import * as THREE from 'three';
 import { buildScene } from '../../shared/render/SceneBuilder.js';
 import type { SceneElement } from '../../shared/types.js';
 
-function buildDoorScene() {
+function buildDoorScene(doorStyle?: 'n576_grooved_warm_ivory') {
   const wall: SceneElement = {
     type: 'wall', id: 'w_probe', x1: 0, z1: 0, x2: 3, z2: 0,
     thickness: 0.12, line_datum: 'centerline',
     openings: [{
       id: 'd_probe', type: 'door', x: 1.5, z: 0, width: 0.98, height: 2.445,
-      room: 'study', swing: 'inward', hinge: 'end', door_leaf_width: 0.8, door_leaf_height: 2.0,
+      room: 'study', swing: 'inward', hinge: 'end',
+      door_leaf_width: doorStyle ? 0.85 : 0.8, door_leaf_height: doorStyle ? 2.1 : 2.0,
+      ...(doorStyle ? { door_style: doorStyle } : {}),
     }],
   };
   return buildScene({
@@ -191,4 +193,42 @@ test('正常场景没有 door_infill，套线不再依附回填 mesh', () => {
   assert.equal(infillCount, 0);
   assert.equal(result.exportRoot.getObjectByName('d_probe:header_infill'), undefined);
   assert.equal(result.exportRoot.getObjectByName('d_probe:side_infill'), undefined);
+});
+
+test('N576 造型槽线：锁侧双竖槽+把手高双横槽双面同型，门扇/框/套线同 #TSF1581 近似色、把手哑黑', () => {
+  const result = buildDoorScene('n576_grooved_warm_ivory');
+  const panel = result.exportRoot.getObjectByName('d_probe') as THREE.Mesh;
+  assert.ok(panel);
+  assert.equal(details(panel, 'leaf-molding-vertical').length, 0, 'N576 不得残留2000平板/框型压线');
+  assert.equal(details(panel, 'leaf-molding-horizontal').length, 0);
+  const vertical = details(panel, 'n576-groove-vertical');
+  const horizontal = details(panel, 'n576-groove-horizontal');
+  assert.equal(vertical.length, 4, '双竖槽 × 双面');
+  assert.equal(horizontal.length, 4, '双横槽 × 双面');
+  // 850扇宽：竖槽距锁边170/280mm → panel局部x=0.425−0.17=0.255、0.425−0.28=0.145（+x为锁边侧）。
+  assert.deepEqual([...new Set(vertical.map((m) => +m.position.x.toFixed(6)))].sort((a, b) => a - b), [0.145, 0.255]);
+  assert.deepEqual([...new Set(vertical.map((m) => m.position.z))].sort((a, b) => a - b), [-0.0205, 0.0205]);
+  for (const groove of vertical) {
+    const g = groove.geometry as THREE.BoxGeometry;
+    near(g.parameters.width, 0.008, '竖槽宽8mm');
+    near(g.parameters.height, 2.08, '竖槽通高（扇高−20mm）');
+    assert.equal((groove.material as THREE.MeshStandardMaterial).color.getHex(), 0xd9d3c6);
+  }
+  // 横槽在把手中心（panel局部y=0）上下 +35/−45mm，通宽。
+  assert.deepEqual([...new Set(horizontal.map((m) => m.position.y))].sort((a, b) => a - b), [-0.045, 0.035]);
+  for (const groove of horizontal) {
+    const g = groove.geometry as THREE.BoxGeometry;
+    near(g.parameters.width, 0.83, '横槽通宽（扇宽−20mm）');
+    near(g.parameters.height, 0.008, '横槽宽8mm');
+  }
+  // #TSF1581暖象牙白模型近似色 0xf4f1e6：门扇、门框、套线同色；把手哑黑。
+  assert.equal((panel.material as THREE.MeshStandardMaterial).color.getHex(), 0xf4f1e6);
+  const frame = result.exportRoot.getObjectByName('d_probe:frame:left') as THREE.Mesh;
+  assert.equal((frame.material as THREE.MeshStandardMaterial).color.getHex(), 0xf4f1e6);
+  for (const casing of details(result.exportRoot, 'casing-vertical')) {
+    assert.equal((casing.material as THREE.MeshStandardMaterial).color.getHex(), 0xf4f1e6);
+  }
+  for (const lever of details(panel, 'handle-lever')) {
+    assert.equal((lever.material as THREE.MeshStandardMaterial).color.getHex(), 0x141414);
+  }
 });

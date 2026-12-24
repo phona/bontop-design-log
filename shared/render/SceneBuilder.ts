@@ -254,9 +254,13 @@ function applyPlanFootprint(mesh: THREE.Mesh): void {
 function defaultMaterials(): Required<Pick<SceneMaterialProvider, 'wall' | 'door' | 'doorFrame' | 'windowFrame' | 'windowGlass' | 'windowSill' | 'lintel' | 'curtain' | 'curtainRun' | 'frostedPrivacy' | 'showerScreen' | 'slidingDoorRail' | 'slidingDoorFrame' | 'slidingDoorGlass' | 'singlePocketDoorLeaf' | 'singlePocketDoorCasing' | 'multiPanelSlidingDoorGlass'>> {
   return {
     wall: ({ shaft }) => new THREE.MeshStandardMaterial({ color: shaft ? SHAFT_WALL : DEFAULT_PAINT, roughness: 0.85 }),
-    // 2026-12-12 业主裁定门扇奶白（config/materials.yaml interior_door_01 / bathroom_door_01 的
-    // appearance #f2ede2 哑光），推翻旧默认棕 0x8b4513；电梯门灰色不变。
-    door: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x888899 : 0xf2ede2, roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0 }),
+    // 2026-12-12 业主裁定门扇奶白 #f2ede2，推翻旧默认棕 0x8b4513；电梯门灰色不变。
+    // 2026-12-24晚卧室四樘改美心N576、色号#TSF1581暖象牙白：色卡截图取色#F9FAF5偏白，
+    // 模型取暖白微黄 0xf4f1e6 近似（门扇/门套/套线同色），待实物样板校准。
+    door: ({ opening, elevator }) => new THREE.MeshStandardMaterial({
+      color: elevator ? 0x888899 : opening.door_style === 'n576_grooved_warm_ivory' ? 0xf4f1e6 : 0xf2ede2,
+      roughness: elevator ? 0.25 : 0.6, metalness: elevator ? 0.85 : 0,
+    }),
     doorFrame: ({ elevator }) => new THREE.MeshStandardMaterial({ color: elevator ? 0x333336 : 0x555555, roughness: elevator ? 0.35 : 0.7, metalness: elevator ? 0.6 : 0 }),
     windowFrame: () => new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.45, metalness: 0.5 }),
     windowGlass: () => glassMaterial(),
@@ -588,7 +592,13 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
     const wallT = openingAlongWall(source, wallOpening)?.t ?? t;
     const hasFinishedLeaf = opening.type === 'door'
       && (opening.door_leaf_width !== undefined || opening.door_leaf_height !== undefined);
-    const doorMat = materials.door({ opening, elevator }); const frameMat = materials.doorFrame({ opening, elevator });
+    const doorMat = materials.door({ opening, elevator });
+    // 2026-12-24晚门款式定版：N576 门框/套线与门扇同 #TSF1581 暖象牙白（不做黑框门，黑只剩把手细线）；
+    // alloy_frosted_glass / folding_37 门框/套线哑黑极窄框。其余门保留 provider 门框色。
+    const frameMat = opening.door_style === 'n576_grooved_warm_ivory' ? doorMat
+      : (opening.door_style === 'alloy_frosted_glass' || opening.door_style === 'folding_37')
+        ? new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.45, metalness: 0.35 })
+        : materials.doorFrame({ opening, elevator });
     const sill = opening.sill ?? 0; const wallRotation = Math.atan2(uz, ux);
     const make = (mesh: THREE.Mesh, id: string) => { setSceneObjectMetadata(mesh, 'door', id); mesh.userData.wallType = wallType; mesh.castShadow = true; root.add(mesh); index.doorMeshes.push(mesh); };
     const center = { x: source.x1 + ux * t, z: source.z1 + uz * t };
@@ -648,6 +658,28 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           handle.position.set(hx, sill + 1.05, hz);
           handle.rotation.y = wallRotation; make(handle, `${opening.id}:thermal-break:handle:${face < 0 ? 'in' : 'out'}`);
         }
+      } else if (opening.door_style === 'alloy_frosted_glass') {
+        // 客卫合金玻璃门（2026-12-24 美心 K400 定版）：闭合态单扇在墙面内，爵士黑极窄框
+        // + 双层油砂玻璃（透光不透影，半透明白；禁长虹纹理），磁吸机械锁哑黑把手双面。
+        const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
+        const blackFrame = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.45, metalness: 0.35 });
+        const frostedGlass = new THREE.MeshStandardMaterial({ color: 0xeef2f0, transparent: true, opacity: 0.62, roughness: 0.65, metalness: 0.0, side: THREE.DoubleSide });
+        const cx = hinge.x + closedDir.x * leafW / 2;
+        const cz = hinge.z + closedDir.z * leafW / 2;
+        const leafFrame = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.035), blackFrame);
+        leafFrame.position.set(cx, sill + leafH / 2, cz);
+        leafFrame.rotation.y = wallRotation; make(leafFrame, `${opening.id}:alloy-frosted`);
+        // 玻璃厚须凸出黑框盒（0.035）双面，否则整块埋进实心框盒不可见（同 folding 口径）。
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(leafW - 0.07, 0.05), leafH - 0.07, 0.042), frostedGlass);
+        glass.position.set(cx, sill + leafH / 2, cz);
+        glass.rotation.y = wallRotation; make(glass, `${opening.id}:alloy-frosted:glass`);
+        for (const face of [-1, 1] as const) {
+          const handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.02), blackFrame);
+          const hx = hinge.x + closedDir.x * (leafW - 0.13) + wallNormal.x * face * 0.035;
+          const hz = hinge.z + closedDir.z * (leafW - 0.13) + wallNormal.z * face * 0.035;
+          handle.position.set(hx, sill + 1.05, hz);
+          handle.rotation.y = wallRotation; make(handle, `${opening.id}:alloy-frosted:handle:${face < 0 ? 'in' : 'out'}`);
+        }
       } else if (folding) {
         // 三七折叠门（2026-12-17 主卫定型）：闭合态双扇在墙面内，小扇合页侧、大扇折叠，
         // 哑光黑铝框 + 油砂/水纹玻璃（透光不透影，半透明白）；分扇宽走 foldingDoorLeafWidths。
@@ -682,20 +714,42 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
       // 门扇细节只作为 panel 的子 mesh 叠加：原门扇几何、命名与 userData 保持不变。
       // 同一材质的压线会随 doors scope 合批，不增加逐门 draw call。
-      const handleMat = new THREE.MeshStandardMaterial({ color: 0x6f5b45, metalness: 0.75, roughness: 0.32 });
+      // N576（2026-12-24晚改款，推翻同日2000平板）：造型槽线按京东商品图近似——
+      // 锁侧双竖槽（距锁边约170/280mm、通高）+ 把手高附近双横槽（把手中心上下约+35/−45mm、通宽），
+      // 槽宽8mm、槽色为同色系阴影 #d9d3c6，双面同型；槽距/槽宽待样板或客服图确认。
+      // 哑黑磁吸把手；其余普通门保留框型压线+古铜把手。
+      const n576Panel = opening.door_style === 'n576_grooved_warm_ivory';
+      const handleMat = n576Panel
+        ? new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.5, roughness: 0.4 })
+        : new THREE.MeshStandardMaterial({ color: 0x6f5b45, metalness: 0.75, roughness: 0.32 });
       const addPanelDetail = (mesh: THREE.Mesh, detail: string) => {
         mesh.userData.doorDetail = detail;
         mesh.castShadow = true;
         panel.add(mesh);
       };
+      const grooveMat = new THREE.MeshStandardMaterial({ color: 0xd9d3c6, roughness: 0.7, metalness: 0 });
       for (const face of [-1, 1] as const) {
-        for (const side of [-1, 1] as const) {
-          const verticalMolding = new THREE.Mesh(new THREE.BoxGeometry(0.012, leafH - 0.12, 0.002), doorMat);
-          verticalMolding.position.set(side * (leafW / 2 - 0.06), 0, face * 0.021);
-          addPanelDetail(verticalMolding, 'leaf-molding-vertical');
-          const horizontalMolding = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.12, 0.012, 0.002), doorMat);
-          horizontalMolding.position.set(0, side * (leafH / 2 - 0.06), face * 0.021);
-          addPanelDetail(horizontalMolding, 'leaf-molding-horizontal');
+        if (n576Panel) {
+          // panel 局部 +x 指向锁边（把手在 +x 侧）；竖槽自锁边向合页侧量 170/280mm（按850扇宽比例缩放）。
+          for (const latchOffset of [0.17, 0.28]) {
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(0.008, leafH - 0.02, 0.002), grooveMat);
+            groove.position.set(leafW / 2 - latchOffset * (leafW / 0.85), 0, face * 0.0205);
+            addPanelDetail(groove, 'n576-groove-vertical');
+          }
+          for (const handleOffset of [0.035, -0.045]) {
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.02, 0.008, 0.002), grooveMat);
+            groove.position.set(0, handleOffset, face * 0.0205);
+            addPanelDetail(groove, 'n576-groove-horizontal');
+          }
+        } else {
+          for (const side of [-1, 1] as const) {
+            const verticalMolding = new THREE.Mesh(new THREE.BoxGeometry(0.012, leafH - 0.12, 0.002), doorMat);
+            verticalMolding.position.set(side * (leafW / 2 - 0.06), 0, face * 0.021);
+            addPanelDetail(verticalMolding, 'leaf-molding-vertical');
+            const horizontalMolding = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.12, 0.012, 0.002), doorMat);
+            horizontalMolding.position.set(0, side * (leafH / 2 - 0.06), face * 0.021);
+            addPanelDetail(horizontalMolding, 'leaf-molding-horizontal');
+          }
         }
         const backplate = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.10, 0.006), handleMat);
         backplate.position.set(leafW / 2 - 0.07, 0, face * 0.023);
@@ -742,8 +796,12 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
       const frameOffset = hasFinishedFrame ? boxShift : { x: 0, z: 0 };
       // 成品门竖套线从地面到「上框外沿 − 半套线宽」（= 上套线底边），位置按侧框中心换算；
       // 未声明成品门的门沿用侧框高度。
-      const verticalCasingHeight = hasFinishedFrame ? leafH + frameThick - casingWidth / 2 : frameHeight;
-      const verticalCasingY = hasFinishedFrame ? (frameThick - casingWidth / 2) / 2 : 0;
+      // 套线上沿标高 = 门扇高 + casingTopOffset：N576 +0.11（洞口2150+60套线=2210）、
+      // alloy_frosted_glass +0.10（洞口2100+40=2140，与卧室错70保留层级）、其余成品门 +0.08（现行几何）。
+      const casingTopOffset = opening.door_style === 'n576_grooved_warm_ivory' ? 0.11
+        : opening.door_style === 'alloy_frosted_glass' ? 0.10 : frameThick + casingWidth / 2;
+      const verticalCasingHeight = hasFinishedFrame ? leafH + casingTopOffset - casingWidth : frameHeight;
+      const verticalCasingY = hasFinishedFrame ? (casingTopOffset - casingWidth) / 2 : 0;
       for (const side of [-1, 1] as const) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(frameThick, frameHeight, frameDepth), frameMat);
         const frameT = frameEdges[side < 0 ? 0 : 1];
@@ -766,7 +824,7 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         topFrame.rotation.y = wallRotation; make(topFrame, `${opening.id}:frame:top`);
         // 成品门上套线中心线落在上框外沿，长度 = 门扇宽 + 框厚 + 套线宽，正好盖到两侧竖套线外沿。
         const topCasingWidth = hasFinishedFrame ? leafW + frameThick + casingWidth : frameSpan + casingWidth * 2;
-        const topCasingY = hasFinishedFrame ? frameThick / 2 : frameThick / 2 + casingWidth / 2;
+        const topCasingY = hasFinishedFrame ? casingTopOffset - casingWidth / 2 - frameThick / 2 : frameThick / 2 + casingWidth / 2;
         addCasing(topFrame, 'casing-top', [topCasingWidth, casingWidth, casingDepth], [0, topCasingY, 0]);
       }
     } else if (opening.type === 'pocket_door') {

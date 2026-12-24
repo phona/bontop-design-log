@@ -122,14 +122,17 @@ test('6 樘成品门配置一致（主卫只有门扇高）：door_leaf_* 落齐
   for (const [id, dims] of Object.entries(expected)) {
     const op = found.get(id);
     assert.ok(op, `${id} 应存在`);
-    assert.equal(op.door_leaf_width, 0.8, `${id} door_leaf_width`);
-    assert.equal(op.door_leaf_height, id === 'd_gbath' ? 2.1 : 2.2, `${id} door_leaf_height`);
+    // 2026-12-24 全标准尺寸定版：卧室四樘美心N576造型槽线#TSF1581暖象牙白850×2100、客卫美心K400合金油砂800×2040。
+    assert.equal(op.door_leaf_width, id === 'd_gbath' ? 0.8 : 0.85, `${id} door_leaf_width`);
+    assert.equal(op.door_leaf_height, id === 'd_gbath' ? 2.04 : 2.1, `${id} door_leaf_height`);
+    assert.equal(op.door_style, id === 'd_gbath' ? 'alloy_frosted_glass' : 'n576_grooved_warm_ivory', `${id} door_style`);
     assert.equal(op.width, dims.width, `${id} 原始洞宽未被改`);
     assert.equal(op.height, dims.height, `${id} 原始洞高未被改`);
   }
   const mbath = found.get('d_mbath');
   assert.equal(mbath.door_leaf_width, undefined, 'd_mbath 门宽待门厂按贴砖面复尺，不声明成品门宽');
-  assert.equal(mbath.door_leaf_height, 2.1, 'd_mbath 门扇高 2.1（2026-12-14 业主裁定）');
+  assert.equal(mbath.door_leaf_height, 2.1, 'd_mbath 门扇高 2.1（2026-12-14 裁定，2026-12-24 标准尺寸定版不变）');
+  assert.equal(mbath.door_style, 'folding_37', 'd_mbath 三七折叠黑框油砂不变');
 
   const layout = resolveLayout(mg);
   const elements = mergeSceneElements(layout.walls as any, parseOverlayFiles());

@@ -34,8 +34,8 @@ export interface DoorOpeningRef {
   /** 成品门扇宽 / 高（米），缺省 = 毛坯洞口；3D 墙按 finishedDoorCut 补实，拆改层派生回填幽灵体。 */
   door_leaf_width?: number;
   door_leaf_height?: number;
-  /** 门型：folding_37=三七折叠门（小扇在合页侧）；thermal_break_glass=断桥铝玻璃平开门；缺省普通平开。 */
-  door_style?: 'folding_37' | 'thermal_break_glass';
+  /** 门型：folding_37=三七折叠门（小扇在合页侧）；thermal_break_glass=断桥铝玻璃平开门；n576_grooved_warm_ivory=美心N576造型槽线木门（2026-12-24晚卧室四樘，色号#TSF1581暖象牙白）；alloy_frosted_glass=哑黑窄框油砂合金门（2026-12-24 客卫K400）；缺省普通平开。 */
+  door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   /** 三七折叠小扇比例（0.30）；仅 folding_37 消费，assertDoorLeafSize fail-closed 校验。 */
   door_fold_small_ratio?: number;
 }
@@ -312,8 +312,9 @@ export function assertDoorLeafSize(
     if (!Number.isFinite(value) || value <= 0) throw new Error(`${name}: ${field} must be a finite positive number (got ${value})`);
     if (value > rough + LEAF_SIZE_EPSILON) throw new Error(`${name}: ${field} ${value} exceeds the rough opening (${rough}); the finished leaf must fit inside it`);
   }
-  if (opening.door_style !== undefined && opening.door_style !== 'folding_37' && opening.door_style !== 'thermal_break_glass') {
-    throw new Error(`${name}: door_style must be folding_37 or thermal_break_glass (got ${opening.door_style})`);
+  if (opening.door_style !== undefined && opening.door_style !== 'folding_37' && opening.door_style !== 'thermal_break_glass'
+    && opening.door_style !== 'n576_grooved_warm_ivory' && opening.door_style !== 'alloy_frosted_glass') {
+    throw new Error(`${name}: door_style must be folding_37, thermal_break_glass, n576_grooved_warm_ivory or alloy_frosted_glass (got ${opening.door_style})`);
   }
   if (opening.door_fold_small_ratio !== undefined && opening.door_style !== 'folding_37') {
     throw new Error(`${name}: door_fold_small_ratio only applies to door_style folding_37`);

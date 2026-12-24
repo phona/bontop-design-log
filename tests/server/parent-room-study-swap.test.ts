@@ -102,7 +102,8 @@ test('guest room keeps only sleeping furniture (no desk, chair, seasonal cabinet
   for (const removed of ['desk', 'chair', 'study_seasonal_wardrobe_wall', 'bench_adjustable', 'adjustable_dumbbell_pair', 'rollable_training_mat', 'squat_rack', 'barbell_olympic', 'weight_plate_set', 'rubber_training_mat', 'low_room_cabinet']) {
     assert.equal(guest.some((item) => item.type === removed), false, `${removed} must not appear in bedroom_se furnishings`);
   }
-  for (const kept of ['yuanshi_wardrobe_slide_180', 'yuanshi_bed_180_low', 'mattress_180', 'curtain_set', 'ceiling_light']) {
+  // 2026-12-24 客房衣柜改 wardrobe_180 通顶定制四扇平开（推拉试摆退役）
+  for (const kept of ['wardrobe_180', 'yuanshi_bed_180_low', 'mattress_180', 'curtain_set', 'ceiling_light']) {
     assert.equal(guest.some((item) => item.type === kept), true, `${kept} must remain in bedroom_se furnishings`);
   }
 });

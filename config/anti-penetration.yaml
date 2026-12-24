@@ -428,18 +428,20 @@ envelopes:
     # 2026-12-02 晚：北墙两段按拆改拆除，衣柜改放主卫东墙西脸（mb.wardrobe_mbath_east，单段 2.049m，
     # 同型配方缩放，叶宽 0.29×2.049/0.95=0.625m→0.63m），本条改记新柜：三扇平开门朝西。
     # 2026-12-04：南墙回退，本柜缩短至 1.449m、降高至 2.50m，叶宽随配方缩放 0.29×1.449/0.95=0.442m→0.44m。
-    - id: env.mb_wardrobe_mbath_east.door
-      type: yuanshi_wardrobe_133
-      kind: wardrobe_door
-      open_face: west
-      door_face_axis: local+z
-      leaf_width_m: 0.333
-      leaf_count: 4
-      declared_basis: "config/house.yaml（2026-12-04 回退后）「主卧衣柜主卫东墙西脸，单段 1.449m，沿墙 z[2.603,4.052]，高 2.50m，三扇平开门朝西」；FixtureFactory 门板在 local +z，rotation=270 → 朝西；每扇 90° 扫掠用「正面探出 0.44m」的保守盒外包（配方叶宽 0.29m 按行内宽缩放 1.449/0.95=0.442m，取 0.44m）；2026-12-02 前为 env.mb_wardrobe_north.door（北墙两段三扇 0.30m 朝南），随两段按拆改拆除改记本条；2026-12-04 柜长由 2.049 缩至 1.449、高 2.90→2.50，叶宽同批缩放"
+    # 2026-12-24 三间衣柜统一 wardrobe_180 通顶定制平开（源氏133/推拉试摆退役），
+    # 包络按类型申报一条：叶宽取三柜最大值主卧 1.449/3=0.483m 保守外包
+    # （儿童房四扇0.375、客房四扇0.45、主卧三扇0.483），扇数取4，盒体按各柜
+    # 实际面宽裁剪、探出量按0.483。门板在 local -z，正面按 placed rotation 推导
+    # （儿童房靠南墙朝北 / 客房靠北墙朝南 / 主卧贴主卫东墙朝西）。
+    # 净空账：客房柜前0.70m扇0.45开满余0.25侧身站位（最东扇被床头柜限开约54°）；
+    # 儿童房柜—床净距0.375东三扇开满、西扇限开约45°；主卧扇0.483朝西开，
+    # 柜西脸x2.0505探至x1.5675。旧 env.mb_wardrobe_mbath_east.door（叶宽0.333四扇、
+    # door_face_axis local+z 与实体门板 local -z 不符）与旧 env.wardrobe_180.door
+    # （挂推拉类型、薄包络0.05 与平开定版不符）随试摆退役删除，上方沿革注释保留。
     - id: env.wardrobe_180.door
-      type: yuanshi_wardrobe_slide_180
+      type: wardrobe_180
       kind: wardrobe_door
       door_face_axis: local-z
-      leaf_width_m: 0.05
-      leaf_count: 2
-      declared_basis: "2026-12-18 业主裁定全屋衣柜统一平开门（推翻推拉门 DEC-2026-08-02-013 口径）：儿童房 1.5m 四扇每扇 0.375m、客房 1.8m 四扇每扇 0.45m，包络按类型取最大值 0.45m 保守外包；FixtureFactory wardrobe_180 门板在 local -z，正面按 placed rotation 推导（bedroom_nw 靠南墙朝北 / bedroom_se 靠北墙朝南）。净空账：客房柜前 0.70m，扇 0.45 开满 90° 后余 0.25m 站位（侧身），2026-12-18 晚北侧加墙挂床头柜（x[15.9805,16.3305] z[5.27,5.57]）后最东扇限开约 54°、东仓低频、其余三扇开满；儿童房柜—床净距原 0.33m 扇开约 62°，2026-12-18 晚床北移 0.045 后净距 0.375m：四扇东三扇开满 90°、西扇被南侧墙挂床头柜限开约 45°（五扇方案西起第二扇限开约 30°），已在 house.yaml 显式记录，待业主裁定五扇窄门或四扇"
+      leaf_width_m: 0.483
+      leaf_count: 4
+      declared_basis: "config/house.yaml 三间衣柜 2026-12-24 定版：儿童房1.5m四扇0.375/客房1.8m四扇0.45/主卧1.449m三扇0.483，奶油白平板平开隐拉手通顶2.50；包络按类型取最大叶宽0.483保守外包，FixtureFactory buildWardrobe180 门板在 local -z"

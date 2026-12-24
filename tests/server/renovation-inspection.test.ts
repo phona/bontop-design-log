@@ -101,10 +101,10 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   for (const id of ['w_part_a', 'w_part_b', 'w_st_partition']) assert.equal(normalWallIds.has(id), false, `${id} 正常视图仍应跳过`);
 
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  // 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 + 11 门洞回填（6 扇成品门：门头 + 侧边，主卫仅门头）
-  // + 3 包管 + 客卫壁龛与隔板 2 = 36（2026-12-14 主卫进入完成态门分支、门头回填 +1 = 37；
-  // 2026-12-14 业主裁定客厅西墙不做回填：living_west_step_fill 找平层删除，37→36）。
-  assert.equal(modifyMeshes.length, 36);
+  // 18 墙面板（防水 2+4、客厅墙 8、阳台墙 4）+ 2 顶板 + 8 门洞回填（2026-12-24 门定版全标准：
+  // 主卧/客房/书房收口洞口宽=毛坯宽、无侧边回填仅门头；儿童房/客卫门头+侧边；主卫仅门头）
+  // + 3 包管 + 客卫壁龛与隔板 2 = 33（此前 36，侧边回填 −3）。
+  assert.equal(modifyMeshes.length, 33);
   assert.deepEqual(
     [...new Set(modifyMeshes.map((mesh) => mesh.userData.sourceObjectId))].sort(),
     ['d_bese', 'd_bnw', 'd_gbath', 'd_mb', 'd_mbath', 'd_study', 'pipe_box_gbath_riser', 'pipe_box_gbath_riser:niche', 'pipe_box_kitchen_riser', 'pipe_box_mbath_riser', 'strip_paint_tile_balc_walls', 'strip_putty_balc_ceiling', 'strip_putty_living_ceiling', 'strip_putty_living_walls', 'strip_waterproof_gbath', 'strip_waterproof_mbath'],
@@ -112,18 +112,18 @@ test('拆改检视层默认隐藏，只进入 viewOnlyRoot，不混入正常墙�
   for (const mesh of modifyMeshes) {
     assert.equal((mesh.material as THREE.MeshBasicMaterial).color.getHex(), 0xf2a541);
   }
-  // 门洞回填：正常场景没有回填 mesh；拆改层按声明自建 11 个幽灵体（6 门：门头 + 锁侧，主卫仅门头）。
+  // 门洞回填：正常场景没有回填 mesh；拆改层按声明自建 8 个幽灵体（6 门：3 门仅门头、儿童房/客卫门头+侧边、主卫仅门头）。
   const doorInfill = modifyMeshes.filter((mesh) => mesh.userData.targetType === 'door_infill');
-  assert.equal(doorInfill.length, 11);
+  assert.equal(doorInfill.length, 8);
   let normalInfillCount = 0;
   scene.exportRoot.traverse((object) => { if (object.userData?.type === 'door_infill') normalInfillCount++; });
   assert.equal(normalInfillCount, 0, '正常场景不得保留 door_infill 源网格');
   const expectedInfill: Record<string, { header: number[]; side?: number[] }> = {
-    d_mb: { header: [0.9, 0.05, 0.21, 4.2654, 2.275, 4.6925], side: [0.05, 2.25, 0.21, 4.2654, 1.125, 5.1175] },
-    d_bnw: { header: [0.98, 0.195, 0.205, 5.1955, 2.3475, 4.0525], side: [0.13, 2.25, 0.205, 4.7705, 1.125, 4.0525] },
-    d_bese: { header: [0.885, 0.215, 0.2, 13.4704, 2.3575, 4.8725], side: [0.035, 2.25, 0.2, 13.4704, 1.125, 5.2975] },
-    d_study: { header: [0.9, 0.195, 0.12, 6.6104, 2.3475, 5.51], side: [0.05, 2.25, 0.12, 6.1854, 1.125, 5.51] }, // 2026-12-15 合页改东端：侧边回填由东侧 (7.0354) 改西侧 (6.1854)
-    d_gbath: { header: [0.865, 0.295, 0.115, 6.2479, 2.2975, 4.0975], side: [0.015, 2.15, 0.115, 6.6729, 1.075, 4.0975] },
+    d_mb: { header: [0.9, 0.15, 0.21, 4.2654, 2.225, 4.6925] }, // 2026-12-24 收口洞口 2150×900=毛坯宽，无侧边回填，门头 2.30−2.15=0.15
+    d_bnw: { header: [0.98, 0.295, 0.205, 5.1955, 2.2975, 4.0525], side: [0.08, 2.15, 0.205, 4.7455, 1.075, 4.0525] }, // 2026-12-24 收口 2150×900：门头 0.295、两侧共回填 0.08（幽灵体合并一侧表达）
+    d_bese: { header: [0.885, 0.315, 0.2, 13.4704, 2.3075, 4.8725] }, // 2026-12-24 收口洞口宽 885 不扩=毛坯宽，无侧边回填
+    d_study: { header: [0.9, 0.295, 0.12, 6.6104, 2.2975, 5.51] }, // 2026-12-24 收口洞口 2150×900=毛坯宽，无侧边回填
+    d_gbath: { header: [0.865, 0.355, 0.115, 6.2479, 2.2675, 4.0975], side: [0.015, 2.09, 0.115, 6.6729, 1.045, 4.0975] }, // 2026-12-24 客卫收口 2100×865、完成切口 0.85×2.09
     // 2026-12-14 主卫只声明门扇高 2.1、不声明门宽：毛坯 790 = 落位占位宽，无侧边回填，只有门头 300mm。
     d_mbath: { header: [0.79, 0.3, 0.105, 1.5554, 2.3, 2.6025] },
   };
@@ -188,7 +188,7 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
   }
   assert.deepEqual(scene.report.unsupported, []);
   const modifyMeshes = viewMeshes.filter((mesh) => mesh.userData.renovationAction === 'modify');
-  assert.equal(modifyMeshes.length, 36, '36；2026-12-14 主卫进入完成态门分支、门头回填 +1（37），2026-12-14 业主裁定客厅西墙不做回填、删 living_west_step_fill 找平层（37→36）');
+  assert.equal(modifyMeshes.length, 33, '33；2026-12-24 门定版全标准，主卧/客房/书房无侧边回填，门洞回填 11→8、modify 36→33');
 });
 
 test('无几何的两项只记 notes 不进 missing，层计数按件不按 mesh', () => {

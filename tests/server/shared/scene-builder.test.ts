@@ -1179,18 +1179,17 @@ test('shared SceneBuilder 用完成态切口补实成品门周围，不再描毛
   plumbing: load(readFileSync('config/plumbing.yaml', 'utf8')) as any, });
   result.exportRoot.updateMatrixWorld(true);
 
-  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.8355..5.6855、顶 2.25（2026-12-14 门扇高 2.2）。
-  // 原锁侧回填中心 (4.7705, 1.0) 与 2026-12-14 后的门头回填中心 (5.1955, 2.3475) 都必须落在连续墙实体里；
-  // 门头切口由 2.05 抬到 2.25 后原探针 y=2.2 已落入洞口，随回填中心上移。
-  const sidePoint = new THREE.Vector3(4.7705, 1.0, 4.0525);
-  const headerPoint = new THREE.Vector3(5.1955, 2.3475, 4.0525);
+  // d_bnw 毛坯洞口 x=4.7055..5.6855；成品门框切口 x=4.7855..5.6855、顶 2.15（2026-12-24 门定版收口洞口 2150×900）。
+  // 锁侧回填中心 (4.7455, 1.0) 与门头回填中心 (5.1955, 2.2975) 都必须落在连续墙实体里。
+  const sidePoint = new THREE.Vector3(4.7455, 1.0, 4.0525);
+  const headerPoint = new THREE.Vector3(5.1955, 2.2975, 4.0525);
   const wallSolids = [...result.index.wallMeshes, ...(result.index.lintels.get('w_nw_south') ?? [])];
   const sideWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(sidePoint));
   const headerWall = wallSolids.find((mesh) => new THREE.Box3().setFromObject(mesh).containsPoint(headerPoint));
   assert.ok(sideWall, 'd_bnw 锁侧原回填位置必须有墙实体');
   assert.ok(headerWall, 'd_bnw 门头原回填位置必须有墙实体');
   const sideBox = new THREE.Box3().setFromObject(sideWall);
-  assert.ok(Math.abs(sideBox.max.x - 4.8355) < 1e-6, `锁侧墙应补到成品门框切口 x=4.8355，实际 ${sideBox.max.x}`);
+  assert.ok(Math.abs(sideBox.max.x - 4.7855) < 1e-6, `锁侧墙应补到成品门框切口 x=4.7855，实际 ${sideBox.max.x}`);
   assert.ok(Math.abs(sideBox.min.y) < 1e-6 && Math.abs(sideBox.max.y - 2.905) < 1e-6);
 
   let infillCount = 0;
@@ -1264,7 +1263,7 @@ test('R9 SceneBuilder master-bath-east-wall wardrobe follows inline width/depth 
   try {
     const housePath = join(tmp, 'house.yaml');
     const mutated = readFileSync('config/house.yaml', 'utf8')
-      .replace('along: 3.5975, wall_clearance: 0.0', 'along: 3.5975, wall_clearance: 0.0, width: 0.88, depth: 0.50');
+      .replace('width: 1.449, depth: 0.60', 'width: 0.88, depth: 0.50'); // 2026-12-24 通顶定制实体已声明行内宽深，改值而非追加（追加会 duplicated mapping key）
     assert.ok(mutated.includes('width: 0.88, depth: 0.50'), 'must mutate the wardrobe declaration');
     writeFileSync(housePath, mutated, 'utf8');
     const result = buildCliHouseScene('config/layout/model-geometry.yaml', housePath);
@@ -1273,11 +1272,11 @@ test('R9 SceneBuilder master-bath-east-wall wardrobe follows inline width/depth 
     assert.ok(Math.abs(cabinet.position.x - 2.4005) < 1e-6, `cabinet center x=${cabinet.position.x}`);
     assert.ok(Math.abs(cabinet.position.z - 3.3275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
     const box = new THREE.Box3().setFromObject(cabinet);
-    assert.ok(Math.abs(box.min.x - 2.13997) < 1e-4 && Math.abs(box.max.x - 2.6505) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
+    assert.ok(Math.abs(box.min.x - 2.1505) < 1e-6 && Math.abs(box.max.x - 2.6505) < 1e-6, `cabinet AABB x[${box.min.x},${box.max.x}]`);
     assert.ok(Math.abs(box.min.z - 2.8875) < 1e-6 && Math.abs(box.max.z - 3.7675) < 1e-6, `cabinet AABB z[${box.min.z},${box.max.z}]`);
-    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.20) < 1e-6, 'cabinet height 2.20');
-    assert.ok(Math.abs(cabinet.scale.x - 0.88 / 1.33) < 1e-6, `scale.x 0.88/1.33 got ${cabinet.scale.x}`);
-    assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.57) < 1e-6, `scale.z 0.50/0.57 got ${cabinet.scale.z}`);
+    assert.ok(Math.abs(box.min.y - 0) < 1e-6 && Math.abs(box.max.y - 2.50) < 1e-6, 'cabinet height 2.50 通顶定制');
+    assert.ok(Math.abs(cabinet.scale.x - 0.88 / 1.8) < 1e-6, `scale.x 0.88/1.8（wardrobe_180 基准宽）got ${cabinet.scale.x}`);
+    assert.ok(Math.abs(cabinet.scale.z - 0.50 / 0.6) < 1e-6, `scale.z 0.50/0.6 got ${cabinet.scale.z}`);
     assert.ok(Math.abs(cabinet.scale.y - 1) < 1e-6, `scale.y 1 got ${cabinet.scale.y}`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
@@ -1294,20 +1293,20 @@ test('R11 SceneBuilder master-bath-east-wall wardrobe and every child part stay 
   // （柜背 2.6505 落西完成面；西缘 2.0505 为前脸；北缘 2.003 离主卫南墙中线 0.5mm、南缘 4.052
   // 离墙端 0.5mm——原 z 2.00 穿南墙中线 2.5mm，verify-penetration 报 4 errors，见 house.yaml 注记）。
   // 零件仍按配方缩放（子件盒与整柜同包络），故逐件包络与整柜同值。
-  assert.ok(Math.abs(cabinet.position.x - 2.3655) < 1e-6, `cabinet center x=${cabinet.position.x}`);
+  assert.ok(Math.abs(cabinet.position.x - 2.3505) < 1e-6, `cabinet center x=${cabinet.position.x}`); // 2026-12-24 通顶定制深0.60：中心=柜背2.6505−0.30
   assert.ok(Math.abs(cabinet.position.z - 3.3275) < 1e-6, `cabinet center z=${cabinet.position.z}`);
-  assert.ok(Math.abs(cabinetBox.min.x - 2.0685) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6505) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
-  assert.ok(Math.abs(cabinetBox.min.z - 2.6625) < 1e-6 && Math.abs(cabinetBox.max.z - 3.9925) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`);
+  assert.ok(Math.abs(cabinetBox.min.x - 2.0505) < 1e-6 && Math.abs(cabinetBox.max.x - 2.6505) < 1e-6, `cabinet AABB x[${cabinetBox.min.x},${cabinetBox.max.x}]`);
+  assert.ok(Math.abs(cabinetBox.min.z - 2.603) < 1e-6 && Math.abs(cabinetBox.max.z - 4.052) < 1e-6, `cabinet AABB z[${cabinetBox.min.z},${cabinetBox.max.z}]`); // 2026-12-24 通顶定制 1.449宽×0.60深×2.50高三扇
   const parts: THREE.Object3D[] = [];
   cabinet.traverse((object) => { if (object.userData.part) parts.push(object); });
   assert.ok(parts.length > 0, 'wardrobe parts exist');
   for (const part of parts) {
     const box = new THREE.Box3().setFromObject(part);
     // 单段衣柜包络：东缘 2.6505（柜背，西完成面）、西缘 2.0505（前脸）、北界 2.003（贴主卫南墙，离中线 0.5mm）、南界 4.052（离墙端 0.5mm）。
-    assert.ok(box.min.x >= 2.0685 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
+    assert.ok(box.min.x >= 2.0505 - 1e-6, `${part.userData.part} crosses west edge: ${box.min.x}`);
     assert.ok(box.max.x <= 2.6505 + 1e-6, `${part.userData.part} crosses east edge (west finish face): ${box.max.x}`);
-    assert.ok(box.min.z >= 2.6625 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
-    assert.ok(box.max.z <= 3.9925 + 1e-6, `${part.userData.part} crosses south end (wall end): ${box.max.z}`);
+    assert.ok(box.min.z >= 2.603 - 1e-6, `${part.userData.part} crosses north end: ${box.min.z}`);
+    assert.ok(box.max.z <= 4.052 + 1e-6, `${part.userData.part} crosses south end (wall end): ${box.max.z}`);
   }
 });
 
