@@ -157,13 +157,17 @@ const MIRRORED_OPEN: Record<CeilingCorner, CeilingCorner> = { sw: 'nw', se: 'sw'
 
 /**
  * Resolve concave fillet radii. Returns null when a fillet is invalid
- * (non-finite, negative, larger than half of the smaller footprint side, or
- * declared next to a convex round on the same corner), or when an open-quadrant
+ * (non-finite, negative, larger than the longer footprint side, or
+ * declared next to a convex round on the same corner), or when an open-quadrant.
+ * A concave fillet only consumes ONE adjacent edge (default: outgoing,
+ * mirrored: incoming; the other tangent point is an extension past the
+ * corner), so a narrow ledge strip (40mm wide, R160 inner arc — dining
+ * double-eyelid step, 2026-12-24) is legal: the arc eats the long edge.
  * declaration names a corner without a fillet or a quadrant that is not the
  * mirrored centre's quadrant.
  */
 function resolveConcaveFillets(zone: CeilingZoneSpec, width: number, depth: number): Record<CeilingCorner, number> | null {
-  const max = Math.min(width, depth) / 2;
+  const max = Math.max(width, depth);
   const fillets = { nw: 0, ne: 0, se: 0, sw: 0 } as Record<CeilingCorner, number>;
   for (const corner of CORNERS) {
     const declared = zone.concave_fillets?.[corner] ?? 0;
@@ -250,15 +254,22 @@ export function buildMixedRectangleOutline(
     { key: 'ne', point: { x: x2, z: z1 }, dirIn: { x: 0, z: -1 }, dirOut: { x: -1, z: 0 } },
     { key: 'nw', point: { x: x1, z: z1 }, dirIn: { x: -1, z: 0 }, dirOut: { x: 0, z: 1 } },
   ];
-  const edges: Array<[CeilingCorner, CeilingCorner, number]> = [
-    ['sw', 'se', width],
-    ['se', 'ne', depth],
-    ['ne', 'nw', width],
-    ['nw', 'sw', depth],
+  // Directional edge budget: convex rounds consume both adjacent edges;
+  // a concave fillet consumes only its outgoing edge (default) or incoming
+  // edge (mirrored) — the other tangent point extends past the corner.
+  const filletOn = (key: CeilingCorner, edge: 'in' | 'out'): number => {
+    if (fillets[key] <= 0) return radii[key];
+    const mirrored = Boolean(openQuadrants?.[key]);
+    return (edge === 'in') === mirrored ? fillets[key] : 0;
+  };
+  const edgeBudgets: Array<[number, number]> = [
+    [filletOn('sw', 'out') + filletOn('se', 'in'), width],
+    [filletOn('se', 'out') + filletOn('ne', 'in'), depth],
+    [filletOn('ne', 'out') + filletOn('nw', 'in'), width],
+    [filletOn('nw', 'out') + filletOn('sw', 'in'), depth],
   ];
-  const consumed = (key: CeilingCorner): number => (fillets[key] > 0 ? fillets[key] : radii[key]);
-  for (const [a, b, length] of edges) {
-    if (consumed(a) + consumed(b) > length + 1e-9) return null;
+  for (const [used, length] of edgeBudgets) {
+    if (used > length + 1e-9) return null;
   }
 
   const outline: PlanPoint[] = [];
@@ -336,12 +347,16 @@ function resolveCoveFillets(
   d: number,
   thickness: number,
 ): Record<CoveEdge, number> | null {
-  const consumed = (corner: CeilingCorner): number => (fillets[corner] > 0 ? fillets[corner] : radii[corner]);
+  const filletOn = (key: CeilingCorner, edge: 'in' | 'out'): number => {
+    if (fillets[key] <= 0) return radii[key];
+    const mirrored = Boolean(zone.concave_fillets_open?.[key]);
+    return (edge === 'in') === mirrored ? fillets[key] : 0;
+  };
   const available: Record<CoveEdge, number> = {
-    north: w - consumed('nw') - consumed('ne'),
-    south: w - consumed('sw') - consumed('se'),
-    west: d - consumed('nw') - consumed('sw'),
-    east: d - consumed('ne') - consumed('se'),
+    north: w - filletOn('ne', 'out') - filletOn('nw', 'in'),
+    south: w - filletOn('sw', 'out') - filletOn('se', 'in'),
+    west: d - filletOn('nw', 'out') - filletOn('sw', 'in'),
+    east: d - filletOn('se', 'out') - filletOn('ne', 'in'),
   };
   const coves = { north: 0, east: 0, south: 0, west: 0 } as Record<CoveEdge, number>;
   for (const edge of COVE_EDGES) {

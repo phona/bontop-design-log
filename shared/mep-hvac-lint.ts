@@ -394,20 +394,27 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
   for (const corner of CEILING_CORNERS) {
     const round = zone.corner_radii?.[corner] ?? zone.corner_radius ?? 0;
     const fillet = zone.concave_fillets?.[corner] ?? 0;
-    if (!Number.isFinite(round) || !Number.isFinite(fillet) || round < 0 || fillet < 0 || round > max || fillet > max || (round > 0 && fillet > 0)) return undefined;
+    // 凹弧只吃一条邻边（默认出边/镜像入边），窄 ledge 条 40mm 宽挂 R160 合法，上限为长边+方向性边预算。
+    if (!Number.isFinite(round) || !Number.isFinite(fillet) || round < 0 || fillet < 0 || round > max || fillet > Math.max(width, depth) || (round > 0 && fillet > 0)) return undefined;
     radii[corner] = round;
     fillets[corner] = fillet;
   }
   for (const [corner, open] of Object.entries(zone.concave_fillets_open ?? {}) as Array<[CeilingCorner, CeilingCorner]>) {
     if (!CEILING_CORNERS.includes(corner) || fillets[corner] <= 0 || open !== MIRRORED_OPEN[corner]) return undefined;
   }
-  const edges: Array<[CeilingCorner, CeilingCorner, number]> = [
-    ['sw', 'se', width], ['se', 'ne', depth], ['ne', 'nw', width], ['nw', 'sw', depth],
+  const filletOn = (key: CeilingCorner, edge: 'in' | 'out'): number => {
+    if (fillets[key] <= 0) return radii[key];
+    const mirrored = Boolean(zone.concave_fillets_open?.[key]);
+    return (edge === 'in') === mirrored ? fillets[key] : 0;
+  };
+  const edgeBudgets: Array<[number, number]> = [
+    [filletOn('sw', 'out') + filletOn('se', 'in'), width],
+    [filletOn('se', 'out') + filletOn('ne', 'in'), depth],
+    [filletOn('ne', 'out') + filletOn('nw', 'in'), width],
+    [filletOn('nw', 'out') + filletOn('sw', 'in'), depth],
   ];
-  for (const [a, b, length] of edges) {
-    const usedA = fillets[a] > 0 ? fillets[a] : radii[a];
-    const usedB = fillets[b] > 0 ? fillets[b] : radii[b];
-    if (usedA + usedB > length + 1e-9) return undefined;
+  for (const [used, length] of edgeBudgets) {
+    if (used > length + 1e-9) return undefined;
   }
   const events: Array<{ key: CeilingCorner; point: FootprintPoint; dirIn: FootprintPoint; dirOut: FootprintPoint }> = [
     { key: 'sw', point: { x: x1, z: z2 }, dirIn: { x: 0, z: 1 }, dirOut: { x: 1, z: 0 } },
@@ -1356,7 +1363,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
   if (context.layout) {
     const supportRoomHeights = new Map(context.layout.rooms.map((room) => [room.id, room.height]));
     for (const zone of ceiling) {
-      if (!isSolidCeilingZone(zone)) continue;
+      if (!isSolidCeilingZone(zone) || zone.edge_ledge) continue; // 台阶 ledge 不作管线依托空腔
       const footprint = ceilingFootprint(zone);
       if (!footprint) continue;
       const surfaceY = ceilingSurfaceY(zone, supportRoomHeights.get(zone.room) ?? 2.8);
@@ -1988,6 +1995,7 @@ export function lintMepCoordination(config: MepCoordination, sources: MepEndpoin
       // 把真正需要看的信号淹掉。去重不降级——severity 仍是 warning，条数只是汇报口径。
       const reportedZones = new Set<string>();
       for (const zone of ceiling) {
+        if (zone.edge_ledge) continue; // 双眼皮台阶薄板无封闭空腔，不作完成面比较（见 types.ts edge_ledge）
         // 2026-10-04 A1：不再要求 zone.height 存在（那会让本规则对 17 条 drop/aluminum 区
         // 永久静默）；实心区按 thickness 反算完成面，见 ceilingSurfaceY 的口径说明。
         if (!zone.area) continue;

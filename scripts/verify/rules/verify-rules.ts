@@ -67,7 +67,7 @@ function main(): void {
 
   const electrical = yaml.load(fs.readFileSync('config/electrical.yaml', 'utf-8')) as Positioned[];
   const plumbing = yaml.load(fs.readFileSync('config/plumbing.yaml', 'utf-8')) as Positioned[];
-  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string; color?: string; gloss?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
+  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; concave_fillets_open?: Record<string, string>; edge_ledge?: boolean; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string; color?: string; gloss?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
   const houseYaml = yaml.load(fs.readFileSync('config/house.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }>; gift_areas: Array<{ id: string; name: string }> };
   const modelGeom = yaml.load(fs.readFileSync('config/layout/model-geometry.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }> };
 
@@ -347,24 +347,26 @@ function main(): void {
       }
     }
     for (const [corner, value] of Object.entries(c.concave_fillets ?? {})) {
-      if (value > Math.min(Math.abs(ax2 - ax1), Math.abs(az2 - az1)) / 2) {
-        report('error', `[ceiling_concave_fillets] ceiling/${c.id}: ${corner} fillet exceeds half of the smaller area dimension`);
+      // 凹弧只吃一条邻边（默认出边/镜像入边），窄 ledge 条 40mm 宽挂 R160 合法；上限为长边，细则由下方方向性边预算兜底。
+      if (value > Math.max(Math.abs(ax2 - ax1), Math.abs(az2 - az1))) {
+        report('error', `[ceiling_concave_fillets] ceiling/${c.id}: ${corner} fillet exceeds the longer area dimension`);
       }
     }
-    // 同一条边上两个角的处理量之和不得超出边长，否则两处圆弧会相互吞掉
-    const consumedAt = (corner: string): number => {
-      const fillet = c.concave_fillets?.[corner] ?? 0;
-      return fillet > 0 ? fillet : (c.corner_radii?.[corner] ?? c.corner_radius ?? 0);
+    // 方向性边预算：阳角吃两条邻边；凹弧默认吃出边、镜像（concave_fillets_open）吃入边，另一切点角外延伸。
+    const filletOn = (corner: string, edge: 'in' | 'out'): number => {
+      const fillet = c.concave_fillets?.[corner as 'nw' | 'ne' | 'se' | 'sw'] ?? 0;
+      if (fillet <= 0) return c.corner_radii?.[corner as 'nw' | 'ne' | 'se' | 'sw'] ?? c.corner_radius ?? 0;
+      const mirrored = Boolean(c.concave_fillets_open?.[corner as 'nw' | 'ne' | 'se' | 'sw']);
+      return (edge === 'in') === mirrored ? fillet : 0;
     };
-    for (const [a, b, length] of [
-      ['sw', 'se', Math.abs(ax2 - ax1)],
-      ['se', 'ne', Math.abs(az2 - az1)],
-      ['ne', 'nw', Math.abs(ax2 - ax1)],
-      ['nw', 'sw', Math.abs(az2 - az1)],
-    ] as Array<[string, string, number]>) {
-      const total = consumedAt(a) + consumedAt(b);
+    for (const [label, total, length] of [
+      ['south', filletOn('sw', 'out') + filletOn('se', 'in'), Math.abs(ax2 - ax1)],
+      ['east', filletOn('se', 'out') + filletOn('ne', 'in'), Math.abs(az2 - az1)],
+      ['north', filletOn('ne', 'out') + filletOn('nw', 'in'), Math.abs(ax2 - ax1)],
+      ['west', filletOn('nw', 'out') + filletOn('sw', 'in'), Math.abs(az2 - az1)],
+    ] as Array<[string, number, number]>) {
       if (total > length + 1e-6) {
-        report('error', `[ceiling_corner_radii] ceiling/${c.id}: ${a}+${b} treatments (${total.toFixed(3)}m) exceed the shared edge length ${length.toFixed(3)}m`);
+        report('error', `[ceiling_corner_radii] ceiling/${c.id}: ${label} edge treatments (${total.toFixed(3)}m) exceed the shared edge length ${length.toFixed(3)}m`);
       }
     }
     if (c.inspection_layer !== undefined && !c.inspection_layer.trim()) {

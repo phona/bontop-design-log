@@ -1843,7 +1843,7 @@ function runCeilingClearance(ws: FactsWorkspace, result: FactsLintResult, lines:
   for (const raw of ceiling) {
     if (!isRecord(raw)) continue;
     const zone = raw as unknown as CeilingZone;
-    if (!isSolidCeilingZone(zone)) continue;
+    if (!isSolidCeilingZone(zone) || zone.edge_ledge) continue; // 双眼皮台阶 ledge 无封闭空腔，不作完成面比较
     const footprint = ceilingFootprint(zone);
     if (!footprint) continue;
     const roomHeight = roomHeights[str(raw.room)] ?? defaultRoomHeight;

@@ -225,10 +225,13 @@ describe('buildCeilingZone', () => {
 
   it('concave_fillets: rejects oversized, edge-budget-breaking and double-declared corners', () => {
     const base = { ...dropZone, id: 'zone', area: [7.20, 2.40, 7.70, 4.30] as [number, number, number, number], thickness: 0.30 };
-    expect(buildCeilingZone({ ...base, concave_fillets: { se: 0.40 } })).toBeNull();          // > half the smaller side
+    // 凹弧只吃一条邻边（默认出边/镜像入边，另一切点角外延伸）：se 0.40 吃东长边 1.9m 合法
+    // （2026-12-24 双眼皮窄 ledge 条 40mm 宽挂 R160 即此口径），超过长边才拒。
+    expect(buildCeilingZone({ ...base, concave_fillets: { se: 0.40 } })).not.toBeNull();
+    expect(buildCeilingZone({ ...base, concave_fillets: { se: 2.0 } })).toBeNull();           // > longer side / east edge budget
     expect(buildCeilingZone({ ...base, corner_radii: { se: 0.10 }, concave_fillets: { se: 0.15 } })).toBeNull(); // same corner twice
-    // 两条带共边（南边 0.5m）各 0.3 → 超出边长
-    expect(buildCeilingZone({ ...base, concave_fillets: { sw: 0.3, se: 0.3 } })).toBeNull();
+    // 南边 0.5m：sw 默认吃南边 0.3 + se 镜像吃南边 0.3 → 超出边长
+    expect(buildCeilingZone({ ...base, concave_fillets: { sw: 0.3, se: 0.3 }, concave_fillets_open: { se: 'sw' } })).toBeNull();
     expect(buildCeilingZone({ ...base, concave_fillets: { se: -0.1 } })).toBeNull();
   });
 
