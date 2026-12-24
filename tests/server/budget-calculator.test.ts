@@ -847,24 +847,25 @@ describe('BudgetCalculator', () => {
       // 该柜未定价、option 沿用 price 0 的 custom_01 候选——option 名是已删柜的遗留名，定价后应建新 option 并同步改这里）。
       // 2026-12-02 晚：北墙两段按拆改拆除，改主卫东墙西脸单段衣柜 mb.wardrobe_mbath_east（2.049m，沿墙 z[2.003,4.052]），
       // 类型仍 master_north_wall_wardrobe_950，预算线跟柜子走不变。
-      master_bedroom: 'yuanshi_wardrobe_133', // 2026-12-19源氏成品衣柜试摆
+      // 2026-12-24 三间衣柜统一 wardrobe_180 通顶定制实体（源氏133/推拉试摆退役）；
+      // 同类型不同房间计价 option 不同，option 改按房间钉（守卫强度不变：override 必须跟柜走）。
+      master_bedroom: 'wardrobe_180',
       study: 'study_seasonal_wardrobe_wall',
-      bedroom_se: 'yuanshi_wardrobe_slide_180',
-      bedroom_nw: 'yuanshi_wardrobe_133',
+      bedroom_se: 'wardrobe_180',
+      bedroom_nw: 'wardrobe_180',
     };
-    const optionByFurnishing: Record<string, string> = {
-      master_north_wall_wardrobe_950: 'wardrobe_mb_full_height_custom_01',
-      study_seasonal_wardrobe_wall: 'study_seasonal_wardrobe_170_01',
-      wardrobe_180: 'wardrobe_180_01',
-      yuanshi_wardrobe_133: 'wardrobe_mb_full_height_custom_01',
-      yuanshi_wardrobe_slide_180: 'wardrobe_180_01',
+    const optionByRoom: Record<string, string> = {
+      master_bedroom: 'wardrobe_mb_full_height_custom_01',
+      study: 'study_seasonal_wardrobe_170_01',
+      bedroom_se: 'wardrobe_180_01',
+      bedroom_nw: 'wardrobe_180_01',
     };
     for (const [roomId, furnishingType] of Object.entries(expectedByRoom)) {
       assert.ok(
         house.furnishings[roomId]?.some((item) => item.type === furnishingType),
         `${roomId} must place ${furnishingType}`,
       );
-      const wantOption = optionByFurnishing[furnishingType];
+      const wantOption = optionByRoom[roomId];
       const override = scheme.selections.wardrobe?.roomOverrides?.[roomId];
       // bedroom_nw 是已知例外：无 override，落 topic 默认（存量口径缺陷，见 review-and-rectification.md）
       if (roomId === 'bedroom_nw') continue;
@@ -873,7 +874,7 @@ describe('BudgetCalculator', () => {
     const snapshot = new BudgetCalculator(catalog, rules).calculate(scheme);
     const priced = new Map(snapshot.lineItems.filter((li) => li.topic === 'wardrobe').map((li) => [li.roomId, li.optionId]));
     for (const [roomId, furnishingType] of Object.entries(expectedByRoom)) {
-      const wantOption = roomId === 'bedroom_nw' ? 'wardrobe_240_01' : optionByFurnishing[furnishingType];
+      const wantOption = roomId === 'bedroom_nw' ? 'wardrobe_240_01' : optionByRoom[roomId];
       assert.equal(priced.get(roomId), wantOption, `priced wardrobe option for ${roomId} must be ${wantOption}`);
     }
   });

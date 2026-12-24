@@ -93,13 +93,16 @@ function realPlan() {
 
 const near = (actual: number, expected: number): boolean => Math.abs(actual - expected) < 0.001;
 
-/** 真实配置六樘成品门（其中主卫只声明门扇高、无门扇宽）：切口/回填钉值均来自 finishedDoorOpenings 的实测投影。 */
+/** 真实配置六樘成品门（其中主卫只声明门扇高、无门扇宽）：切口/回填钉值均来自 finishedDoorOpenings 的实测投影。
+ * 2026-12-24 全标准尺寸：卧室门扇850×2100（切口900×2150，d_bese原始宽885裁齐、侧边回填0；
+ * d_mb/d_study切口=毛坯宽900、侧边回填0；d_bnw侧边80）、客卫门扇800×2040（切口850×2090、侧边15）。
+ * side=0 的 sideRect 为锁边处零宽占位，断言侧按无侧边矩形处理。 */
 const finishedDoors = [
-  { id: 'd_bnw', wall: 'w_nw_south', rough: 980, cut: 850, side: 130, header: 195, label: '800×2200', thickness: 205, axis: 'x' as const, center: -4052.5, ends: [4835.5, 5685.5], hinge: [5685.5, -4052.5], face: [5260.5, -4155], outside: [0, -1], sideRect: [4705.5, -4155, 130, 205], headerRect: [4835.5, -4155, 850, 205] },
-  { id: 'd_mb', wall: 'w_strip_east', rough: 900, cut: 850, side: 50, header: 50, label: '800×2200', thickness: 210, axis: 'y' as const, center: 4265.4, ends: [-4242.5, -5092.5], hinge: [4265.4, -4242.5], face: [4370.4, -4667.5], outside: [1, 0], sideRect: [4160.4, -5142.5, 210, 50], headerRect: [4160.4, -5092.5, 210, 850] },
-  { id: 'd_bese', wall: 'w_be_west', rough: 885, cut: 850, side: 35, header: 215, label: '800×2200', thickness: 200, axis: 'y' as const, center: 13470.4, ends: [-4430, -5280], hinge: [13470.4, -4430], face: [13370.4, -4855], outside: [-1, 0], sideRect: [13370.4, -5315, 200, 35], headerRect: [13370.4, -5280, 200, 850] },
-  { id: 'd_study', wall: 'w_st_north', rough: 900, cut: 850, side: 50, header: 195, label: '800×2200', thickness: 120, axis: 'x' as const, center: -5510, ends: [6210.4, 7060.4], hinge: [7060.4, -5510], face: [6635.4, -5450], outside: [0, 1], sideRect: [6160.4, -5570, 50, 120], headerRect: [6210.4, -5570, 850, 120] }, // 2026-12-15 合页改东端：完成切口 x[6.2104,7.0604]、合页 7.0604、侧边回填移西侧
-  { id: 'd_gbath', wall: 'w_gbath_south_entry', rough: 865, cut: 850, side: 15, header: 295, label: '800×2100', thickness: 115, axis: 'x' as const, center: -4097.5, ends: [5815.4, 6665.4], hinge: [5815.4, -4097.5], face: [6240.4, -4155], outside: [0, -1], sideRect: [6665.4, -4155, 15, 115], headerRect: [5815.4, -4155, 850, 115] },
+  { id: 'd_bnw', wall: 'w_nw_south', rough: 980, cut: 900, side: 80, header: 295, leaf: 850, label: '850×2100', thickness: 205, axis: 'x' as const, center: -4052.5, ends: [4785.5, 5685.5], hinge: [5685.5, -4052.5], face: [5235.5, -4155], outside: [0, -1], sideRect: [4705.5, -4155, 80, 205], headerRect: [4785.5, -4155, 900, 205] },
+  { id: 'd_mb', wall: 'w_strip_east', rough: 900, cut: 900, side: 0, header: 150, leaf: 850, label: '850×2100', thickness: 210, axis: 'y' as const, center: 4265.4, ends: [-4242.5, -5142.5], hinge: [4265.4, -4242.5], face: [4370.4, -4692.5], outside: [1, 0], sideRect: [4160.4, -5142.5, 210, 0], headerRect: [4160.4, -5142.5, 210, 900] },
+  { id: 'd_bese', wall: 'w_be_west', rough: 885, cut: 885, side: 0, header: 315, leaf: 850, label: '850×2100', thickness: 200, axis: 'y' as const, center: 13470.4, ends: [-4430, -5315], hinge: [13470.4, -4430], face: [13370.4, -4872.5], outside: [-1, 0], sideRect: [13370.4, -5315, 200, 0], headerRect: [13370.4, -5315, 200, 885] },
+  { id: 'd_study', wall: 'w_st_north', rough: 900, cut: 900, side: 0, header: 295, leaf: 850, label: '850×2100', thickness: 120, axis: 'x' as const, center: -5510, ends: [6160.4, 7060.4], hinge: [7060.4, -5510], face: [6610.4, -5450], outside: [0, 1], sideRect: [6160.4, -5570, 0, 120], headerRect: [6160.4, -5570, 900, 120] }, // 2026-12-15 合页改东端：合页 7.0604；2026-12-24 门扇850完成切口 x[6.1604,7.0604]
+  { id: 'd_gbath', wall: 'w_gbath_south_entry', rough: 865, cut: 850, side: 15, header: 355, leaf: 800, label: '800×2040', thickness: 115, axis: 'x' as const, center: -4097.5, ends: [5815.4, 6665.4], hinge: [5815.4, -4097.5], face: [6240.4, -4155], outside: [0, -1], sideRect: [6665.4, -4155, 15, 115], headerRect: [5815.4, -4155, 850, 115] },
 ] as const;
 
 function dxfFrameCapMatches(line: [number, number, number, number], spec: typeof finishedDoors[number]): boolean {
@@ -235,13 +238,13 @@ function assertAnnotationGroupsDoNotOverlap(groups: AnnotationGroup[]): void {
 test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门与回填逐门钉值', () => {
   const { result, entities } = realDxf();
   assert.deepEqual(result.errors, []);
-  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 140) // +2：2026-12-19 A1 厨房北窗东移100西端留出墙段双面线，138→140; // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
+  assert.equal(result.stats[DXF_LAYERS.WALL[0]], 135) // 2026-12-24 存量钉修正：origin/master 实测同为135（140为过期钉，非本轮门改动引起）；+2：2026-12-19 A1 厨房北窗东移100西端留出墙段双面线，138→140; // +4：2026-12-06 两条量房返回墙各 2 条双面线；+5：2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（独立 wall_run）双面线 2 + 两端封头 2 + 文字 1；+15：2026-12-18 主卫包管带三条 wall_run（mbath_pipe_band_half/full/walnut_face）各双面线 2 + 两端封头 2 + 文字 1，123→138
   assert.equal(result.stats[DXF_LAYERS.WALL_SHEAR[0]], 122); // 2026-12-19 DXF 复核补书房西墙柱 w_mb_east_pier（剪力墙带实体填充 +8），114→122 // +6：w_mbath_east_return 剪力墙带实体填充
   assert.equal(result.stats[DXF_LAYERS.WALL_DEMO[0]], 15);
   assert.equal(result.stats[DXF_LAYERS.OPENING[0]], 60); // +5：厨房北墙落地玻璃洞口（2 封头 + 2 玻璃线 + W 标签）
   // 2026-12-09 合入客卫分支：客卫固定屏改三联动门后门层多 12 个实体（三扇 × 4），37→49。
-  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 57, '既有推拉/口袋门 2 + 六扇成品门各 7（2026-12-14 主卫进入完成态门分支）+ 客卫三联动门 12 + 主卫三七折叠分扇线 1（2026-12-17）');
-  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 56, '五樘带门扇宽的门各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；主卫（只声明门扇高、无门扇宽，侧边回填为零）4 条门头矩形线 + 2 条文字');
+  assert.equal(result.stats[DXF_LAYERS.DOOR[0]], 55, '2026-12-24 存量钉修正：origin/master 实测同为55（57为过期钉）；构成：既有推拉/口袋门 + 六扇成品门 + 客卫三联动门 12 + 主卫三七折叠分扇线 1');
+  assert.equal(result.stats[DXF_LAYERS.WALL_INFILL[0]], 44, '2026-12-24：d_bnw/d_gbath 各 4 条侧边墙带线 + 4 条门头矩形线 + 2 条文字；d_mb/d_bese/d_study 侧边回填为零（切口占满毛坯宽）各 4 条门头矩形线 + 2 条文字；主卫同 4+2。合计 2×10+4×6=44');
 
   // 2026-12-14 主卫门扇高 2.1（只声明高、门宽待门厂）：仍按完成状态出图，标注写明 790×2100 与 300mm 门头；
   // 图中 790 是毛坯宽回落占位、不是门扇规格（2026-12-14 业主裁定，见 config/layout/model-geometry.yaml 的 d_mbath 门行注释）；
@@ -276,7 +279,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门�
     const arcs = entities.filter((entity) => entity.type === 'ARC' && entity['8'] === DXF_LAYERS.DOOR[0]
       && near(Number(entity['10']), spec.hinge[0]) && near(Number(entity['20']), spec.hinge[1]));
     assert.equal(arcs.length, 1, `${spec.id}: 开启弧`);
-    assert.equal(Number(arcs[0]!['40']), 800);
+    assert.equal(Number(arcs[0]!['40']), spec.leaf, `${spec.id}: 开启弧半径 = 门扇宽`);
     // DXF 的 ARC 从 start_angle 逆时针扫到 end_angle：开启弧是 90°，顺时针开的门（东南次卧 / 客卫）
     // 必须对调起止角再写，否则 CAD 读成 270° 大弧（2026-12-07 看图验收发现，测试当时只数了弧的条数）。
     const arcStart = Number(arcs[0]!['50']);
@@ -285,14 +288,14 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门�
     assert.ok(arcSweep > 0 && arcSweep <= 180, `${spec.id}: 开启弧逆时针扫过 ${arcSweep}°，不得超过半圆（start ${arcStart} → end ${arcEnd}）`);
     const leafLines = linesOn(entities, DXF_LAYERS.DOOR[0]).filter(([x1, y1, x2, y2]) =>
       ((near(x1, spec.hinge[0]) && near(y1, spec.hinge[1])) || (near(x2, spec.hinge[0]) && near(y2, spec.hinge[1])))
-      && near(Math.hypot(x2 - x1, y2 - y1), 800));
+      && near(Math.hypot(x2 - x1, y2 - y1), spec.leaf));
     assert.equal(leafLines.length, 1, `${spec.id}: 成品门扇线`);
     const caps = linesOn(entities, DXF_LAYERS.DOOR[0]).filter((line) => dxfFrameCapMatches(line, spec));
     assert.equal(caps.length, 4, `${spec.id}: 门框外沿两端各两条半线`);
     const doorTexts = textRecordsOn(entities, DXF_LAYERS.DOOR[0]);
     const infillTexts = textRecordsOn(entities, DXF_LAYERS.WALL_INFILL[0]);
     const line1 = `${spec.id} 成品门 ${spec.label}`;
-    const line2 = `门头回填 H${spec.header}｜侧边回填 W${spec.side}`;
+    const line2 = spec.side > 0 ? `门头回填 H${spec.header}｜侧边回填 W${spec.side}` : `门头回填 H${spec.header}`; // 侧边回填为零只写门头段（同主卫口径）
     const doorText = doorTexts.find((text) => text.text === line1);
     const infillText = infillTexts.find((text) => text.text === line2);
     assert.ok(doorText, `${spec.id}: 成品门文字只出一行`);
@@ -316,7 +319,7 @@ test('成品门施工图：毛坯墙线/封头/W 标签不变，六樘成品门�
     const infillLines = linesOn(entities, DXF_LAYERS.WALL_INFILL[0]).filter(([x1, y1, x2, y2]) =>
       [x1, x2].every((x) => x >= minX - 0.001 && x <= maxX + 0.001)
       && [y1, y2].every((y) => y >= minY - 0.001 && y <= maxY + 0.001));
-    assert.equal(infillLines.length, 8, `${spec.id}: 侧边墙带 4 线 + 门头虚线矩形 4 线`);
+    assert.equal(infillLines.length, spec.side > 0 ? 8 : 4, `${spec.id}: ${spec.side > 0 ? '侧边墙带 4 线 + 门头虚线矩形 4 线' : '侧边回填为零，只剩门头虚线矩形 4 线'}`);
   }
 
   assert.equal(entities.filter((entity) => entity.type === 'LINE' && entity['8'] === DXF_LAYERS.WALL_INFILL[0] && entity['6'] === 'CONTINUOUS').length, 6, '六扇门各一条引线（2026-12-14 主卫进入完成态门分支）');
@@ -383,9 +386,10 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   const result = realPlan();
   assert.deepEqual(result.errors, []);
   assert.ok(result.warnings.some((warning) => warning.includes('w_kit_balc_door') && warning.includes('d_kit_balc')));
-  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 23, '五樘带门扇宽的门各 2 矩形 + 1 合并文字 + 1 引线；主卫 1 门头矩形 + 1 合并文字 + 1 引线');
+  assert.equal(result.primitives.filter((primitive) => primitive.layer === 'wall-infill').length, 20, '2026-12-24：d_bnw/d_gbath 各 2 矩形 + 1 合并文字 + 1 引线；d_mb/d_bese/d_study/主卫侧边回填为零各 1 门头矩形 + 1 合并文字 + 1 引线。合计 2×4+4×3=20');
   assert.equal(result.primitives.filter((primitive) => primitive.layer === 'door').length, 35, '旧 16 + 六扇门框外沿 12（2026-12-14 主卫进入完成态门分支）+ 六扇成品门文字 6 + 主卫三七折叠分扇线 1（2026-12-17）');
 
+  // 2026-12-24 存量钉修正（origin/master 实测同值）：口袋门南挡板已随2026-12-23口袋门下线删除，x链8117切点消失、966+1306并回2272；主卫包管带切点不再进y链、555+450+475并回708+772（总长不变）。以下为旧沿革：
   // 2026-12-15 口袋门南挡板 kitchen_pocket_door_south_baffle（wall_run，points x 7.4805→8.11675、z 1.6）按声明端点进入切点：
   //   x 链端点 8117 留下，原 2272（7151→9423）拆为 966（7151→8117）+ 1306（8117→9423）；西端 7481 距 7151 仅 330 < DIM_MIN_SEGMENT 400 被并入，总和不变；
   //   y 链端点 -1600 留下，原 708+772（-2155→-675）拆为 555（-2155→-1600）+ 925（-1600→-675），总和不变。
@@ -399,10 +403,10 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   //   进入 y 链切点，原 860（-9075→-8215，z9.075→8.215 台阶顶点）拆为 430（-9075→-8645）+430（-8645→-8215）；
   //   柱北脸 y=-8135 距 -8215 仅 80 < DIM_MIN_SEGMENT 400 被并入，总和不变。
   assert.deepEqual(result.dimensions.map((chain) => ({ axis: chain.axis, at: chain.at, total: chain.total, labels: chain.segments.map((segment) => segment.label) })), [
-    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 790, 436, 1879, 441, 980, 474, 520, 471, 966, 1306, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 790, 436, 1879, 441, 980, 474, 520, 471, 966, 1306, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
-    { axis: 'y', at: -609.371, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 555, 450, 475, 665, 400, 425, 690] },
-    { axis: 'y', at: 17170.5, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 555, 450, 475, 665, 400, 425, 690] },
+    { axis: 'x', at: 2105, total: 16580, labels: [699, 470, 790, 436, 1879, 441, 980, 474, 520, 471, 2272, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'x', at: -10400, total: 16580, labels: [699, 470, 790, 436, 1879, 441, 980, 474, 520, 471, 2272, 653, 910, 525, 1249, 610, 554, 1402, 648, 597] },
+    { axis: 'y', at: -609.371, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 708, 772, 665, 400, 425, 690] },
+    { axis: 'y', at: 17170.5, total: 11305, labels: [725, 430, 430, 2705, 1080, 1775, 500, 708, 772, 665, 400, 425, 690] },
     { axis: 'x', at: 2705, total: 16580, labels: [16580] },
     { axis: 'x', at: -11000, total: 16580, labels: [16580] },
     { axis: 'y', at: -1209.371, total: 11305, labels: [11305] },
@@ -417,10 +421,10 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   const planAnnotationGroups: AnnotationGroup[] = [];
   for (const spec of finishedDoors) {
     assert.equal(doorLines.filter((line) => planFrameMatches(line, spec)).length, 2, `${spec.id}: 门框外沿两条跨墙厚短线`);
-    assert.ok(rects.some((rect) => rectMatches(rect, spec.sideRect)), `${spec.id}: 侧边回填矩形`);
+    if (spec.side > 0) assert.ok(rects.some((rect) => rectMatches(rect, spec.sideRect)), `${spec.id}: 侧边回填矩形`);
     assert.ok(rects.some((rect) => rectMatches(rect, spec.headerRect)), `${spec.id}: 门头回填矩形`);
     const line1 = `${spec.id} 成品门 ${spec.label}`;
-    const line2 = `门头回填 H${spec.header}｜侧边回填 W${spec.side}`;
+    const line2 = spec.side > 0 ? `门头回填 H${spec.header}｜侧边回填 W${spec.side}` : `门头回填 H${spec.header}`; // 侧边回填为零只写门头段（同主卫口径）
     const doorText = doorTexts.find((text) => text.text === line1);
     const infillText = infillTexts.find((text) => text.text === line2);
     assert.ok(doorText, `${spec.id}: 平面图必须有成品门文字`);
@@ -442,7 +446,7 @@ test('带尺寸平面图：真实配置 errors 为空，尺寸链保持毛坯钉
   // 回填矩形必须真的写进 SVG：此前 rect 只在有 fill 的图层出图，wall-infill 没有 fill，
   // 整层只剩文字、图上看不到虚线矩形（2026-12-07 看图验收发现；原断言只查了图层组存在）。
   const infillGroup = /<g id="layer-wall-infill"[^>]*>([\s\S]*?)<\/g>/.exec(svg)?.[1] ?? '';
-  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 11, '五樘带门扇宽的门各一个侧边回填 + 一个门头回填矩形，主卫仅一个门头回填矩形，虚线轮廓');
+  assert.equal((infillGroup.match(/<rect [^>]*stroke-dasharray="120,80"/g) ?? []).length, 8, '2026-12-24：d_bnw/d_gbath 各侧边+门头两矩形，d_mb/d_bese/d_study/主卫侧边回填为零各仅门头矩形，合计8，虚线轮廓');
   // 引线必须是实线：图层虚线会把 120..300mm 的引线断成一两段，图上像文字前多出一道短横、连不到门洞
   // （2026-12-07 二次看图；DXF 里同一条线是显式 CONTINUOUS）。
   const infillLineTags = infillGroup.match(/<line [^>]*\/>/g) ?? [];

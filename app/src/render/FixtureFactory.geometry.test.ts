@@ -136,6 +136,12 @@ describe('fixture geometry golden bounds', () => {
   // wardrobe_open_niche_360（360×2500×350 儿童房衣柜东延镂空段）。
   // 2026-12-20 #369 黑胡桃伸缩梳妆台定版改了 yuanshi_dressing_1236 配方（1236×400、镜56×36顶1.16）
   // 却没重钉 golden，golden 重钉为 min[-0.618,0,-0.2]、max[0.618,1.16,0.2]、size[1.236,1.16,0.4]。
+  // 2026-12-24 基础样式数据修正（几何/样式修模型、不靠出图提示词）golden 重钉三处：
+  // ① shelf 原生高度 2.0→1.10（儿童房矮书架定版，旧棕色高架靠 cabinetHeight 压扁作废），
+  //    平面包络 0.8×0.4 不变；② yuanshi_sideboard_150 改左长虹移门+右三抽后正面外缘
+  //    z 0.236→0.232（长虹肋条外皮），平面/高不变；③ 新增 walnut_floating_shelf
+  //    （餐边柜上胡桃悬浮板 1.2×0.25，含隐藏支架总高 0.14、min y -0.1 为支架下缘）。
+  // range_hood 改黑玻璃阶梯剖面、wardrobe_180/niche/study 改奶油白隐拉手均保持原包络。
   it.each(Object.entries(golden.recipes))('recipe %s keeps its pre-change AABB', (type, expected) => {
     expectSameBounds(actualBounds(buildFixture(type)), expected);
   });

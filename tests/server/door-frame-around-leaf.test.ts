@@ -128,10 +128,11 @@ test('真实配置 6 樘成品门（主卫只声明门扇高）：框深随宿�
   const byId = byObjectId(scene.exportRoot);
   const thickness: Record<string, number> = { d_mb: 0.21, d_bnw: 0.205, d_bese: 0.2, d_study: 0.12, d_gbath: 0.115 };
   for (const id of Object.keys(thickness)) {
-    const leafHeight = id === 'd_gbath' ? 2.1 : 2.2;
+    const leafHeight = id === 'd_gbath' ? 2.04 : 2.1;
+    const leafWidth = id === 'd_gbath' ? 0.8 : 0.85;
     const top = byId.get(`${id}:frame:top`)!;
     assert.ok(top, `${id} 应有上框`);
-    near((top.geometry as THREE.BoxGeometry).parameters.width, 0.9, `${id} 上框宽 = 门扇宽 + 两道框厚`);
+    near((top.geometry as THREE.BoxGeometry).parameters.width, leafWidth + 0.1, `${id} 上框宽 = 门扇宽 + 两道框厚`);
     near(top.position.y, leafHeight + 0.025, `${id} 上框 y`);
     for (const side of ['left', 'right']) {
       const jamb = byId.get(`${id}:frame:${side}`)!;
@@ -150,8 +151,10 @@ test('真实配置 6 樘成品门（主卫只声明门扇高）：框深随宿�
       near(geometry.parameters.depth, 0.02, `${id} 套线厚`);
       if (casing.userData.doorDetail === 'casing-vertical') near(geometry.parameters.width, 0.06, `${id} 竖套线宽`);
       else {
-        near(geometry.parameters.width, 0.91, `${id} 上套线长 = 门扇宽 + 框厚 + 套线宽`);
+        near(geometry.parameters.width, leafWidth + 0.11, `${id} 上套线长 = 门扇宽 + 框厚 + 套线宽`);
         near(geometry.parameters.height, 0.06, `${id} 上套线宽`);
+        // 2026-12-24 定版套线上沿：卧室2210、客卫2140（错70保留层级，走廊并排可读）。
+        near(box(casing).max[1], id === 'd_gbath' ? 2.14 : 2.21, `${id} 上套线上沿标高`);
       }
     }
 

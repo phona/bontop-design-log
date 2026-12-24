@@ -49,8 +49,8 @@ export interface ResolvedOpening {
    */
   door_leaf_width?: number;
   door_leaf_height?: number;
-  /** 门型（2026-12-17 主卫三七折叠门）：folding_37=铝合金三七折叠门；thermal_break_glass=断桥铝玻璃平开门（开发商既有，闭合玻璃扇）；缺省普通平开。 */
-  door_style?: 'folding_37' | 'thermal_break_glass';
+  /** 门型：folding_37=铝合金三七折叠门（2026-12-17 主卫）；thermal_break_glass=断桥铝玻璃平开门（开发商既有，闭合玻璃扇）；n576_grooved_warm_ivory=美心N576造型槽线木门+同色60套线+哑黑把手（2026-12-24晚卧室四樘，色号#TSF1581暖象牙白、模型色值#f4f1e6近似待样板校准，套线上沿=门扇高+110）；alloy_frosted_glass=哑黑极窄框双层油砂合金平开门（2026-12-24 美心K400客卫，闭合玻璃扇，套线上沿=门扇高+100）；缺省普通平开。 */
+  door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   /** 三七折叠小扇占成品门宽比例（0.30=三七开）；仅 door_style=folding_37 消费。 */
   door_fold_small_ratio?: number;
 }
@@ -304,7 +304,7 @@ export interface OpeningDef {
    */
   door_leaf_width?: number;
   door_leaf_height?: number;
-  door_style?: 'folding_37' | 'thermal_break_glass';
+  door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   door_fold_small_ratio?: number;
 }
 
@@ -2601,6 +2601,10 @@ export interface FurnishingItem {
   drawer_rows?: number;
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed' | 'plain';
+  /** wardrobe_180 定制通顶衣柜平开门扇数（2026-12-24 定版：儿童房/客房四扇、主卧三扇）；缺省 4。 */
+  door_count?: number;
+  /** cabinet_base 饰面：缺省奶油白平板；walnut=中深棕灰胡桃平板（岛台三段 2026-12-24 定版）。 */
+  finish?: 'cream' | 'walnut';
   /** 挂载派生摆位：挂到 `furniture_id` 的 `slot` 上，世界坐标由解算推出，禁写 x/z。 */
   mount?: FurnitureMount;
   /** 锚点派生摆位：挂到另一份配置的锚点对象上（见 FurnitureAnchor），禁写 x/z。 */
@@ -2675,6 +2679,10 @@ export interface PlacedFurnishing {
   drawer_rows?: number;
   /** cabinet_base 南侧正面形式；fixed 为无拉手固定门板，drawers 为整宽多抽，mixed 保持一抽一门。 */
   front_style?: 'mixed' | 'drawers' | 'fixed' | 'plain';
+  /** wardrobe_180 定制通顶衣柜平开门扇数（2026-12-24 定版：儿童房/客房四扇、主卧三扇）；缺省 4。 */
+  door_count?: number;
+  /** cabinet_base 饰面：缺省奶油白平板；walnut=中深棕灰胡桃平板（岛台三段 2026-12-24 定版）。 */
+  finish?: 'cream' | 'walnut';
 }
 
 export interface RoomFurnishings {
@@ -2744,13 +2752,13 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   bed_150: { width: 1.5, depth: 2.0 },
   wardrobe_240: { width: 2.4, depth: 0.6 },
   master_wardrobe_tall_240: { width: 2.4, depth: 0.6 }, // 主卧修正版高柜：2.4×0.6×2.7m，东西向、柜门朝北，东端贴 w_mb_east
-  wardrobe_180: { width: 1.8, depth: 0.6 },
+  wardrobe_180: { width: 1.8, depth: 0.6 }, // 定制通顶衣柜基准 1.8×0.6（柜体2.40+顶封0.10=2.50）；行内 width/depth/cabinetHeight/door_count 参数化，奶油白平板隐拉手（2026-12-24 定版）
   // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
   wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
-  shelf: { width: 0.8, depth: 0.4 }, // DEC-023 置物架（开架，h2.0）
+  shelf: { width: 0.8, depth: 0.4 }, // 儿童房矮书架 0.8×0.4×1.10m 奶油白/浅木开架（2026-12-24 按定版重画，原 DEC-023 h2.0 棕色高架作废）
   bath_side_cabinet: { width: 0.45, depth: 0.5 }, // 2026-08-21 主卫干区封闭侧柜 h2.0
   // DEC-045 主卫东墙独立对象：rotation=270 后 width 沿墙 z、depth 朝 west；
   // wall anchor 是自身中心，local y 才是高度层次；柜体与悬浮板沿墙同轴组成一套墙面家具。
@@ -2845,12 +2853,14 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_shoe_120: { width: 1.20, depth: 0.35 }, // K03LL3807 黑胡桃藤编门三门鞋柜 1200×350×1000mm
   yuanshi_bed_180_low: { width: 1.819, depth: 2.08 },
   // 第二轮（2026-12-19 京东实核）：
-  yuanshi_sideboard_150: { width: 1.50, depth: 0.45 }, // K99Q03 黑胡桃岩板移门餐边柜 1500×450×900mm，无电力轨道
+  yuanshi_sideboard_150: { width: 1.50, depth: 0.45 }, // K99Q03 矮餐边柜 1500×450×900mm 中棕胡桃：左长虹玻璃移门+右三抽（2026-12-24 定版，推翻高柜版）
+  walnut_floating_shelf: { width: 1.20, depth: 0.25 },
+  kitchen_flue_pegboard: { width: 0.42, depth: 0.075 }, // 烟道包管西脸洞洞板 420×800×15mm板+挂钩/调料架外伸60mm（包络深75mm，2026-12-18裁定、2026-12-24补实体） // 餐边柜上胡桃悬浮板 长约1.2m×深250×厚40mm，底面 h1.50 隐藏支架（2026-12-24 定版）
   yuanshi_chest_131: { width: 1.312, depth: 0.40 }, // K182F05 八斗柜 1312×400×949mm，抽面黑胡桃+柜体烟熏橡木混材
   yuanshi_side_table_050: { width: 0.50, depth: 0.50 }, // 黑胡桃圆边几 Ø500×540mm
   // 第三轮（2026-12-19 京东实核；胡桃色=染胡桃色非真黑胡桃，建模浅一档区分）：
-  yuanshi_wardrobe_133: { width: 1.33, depth: 0.57 }, // Y154E03 胡桃色白蜡木衣柜 1330×570×2200mm（主卧/儿童房）
-  yuanshi_wardrobe_slide_180: { width: 1.80, depth: 0.62 }, // Q13EE2500 胡桃色橡胶木推拉门衣柜 1800×620×2200mm（客房）
+  yuanshi_wardrobe_133: { width: 1.33, depth: 0.57 }, // Y154E03 胡桃色白蜡木衣柜 1330×570×2200mm（成品试摆已退役：2026-12-24 三间衣柜改 wardrobe_180 通顶定制奶油白平开，无 placed 实例）
+  yuanshi_wardrobe_slide_180: { width: 1.80, depth: 0.62 }, // Q13EE2500 胡桃色橡胶木推拉门衣柜 1800×620×2200mm（推拉试摆已退役：客房改 wardrobe_180 四扇平开通顶，无 placed 实例）
   yuanshi_lift_desk_160: { width: 1.60, depth: 0.65 }, // 电动升降桌黑胡桃桌面 1600×650mm，桌面高按750建模
   yuanshi_desk_120: { width: 1.20, depth: 0.56 }, // K182X04 黑胡桃学习桌 1200×560×750mm
   yuanshi_chair: { width: 0.47, depth: 0.59 }, // 黑胡桃藤编椅 470×590×815mm（书房/学习/餐椅同款）
@@ -2860,7 +2870,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   yuanshi_dining_round_110: { width: 1.10, depth: 1.10 }, // 源氏木语【团聚】柏林系列 H0750 胡桃色橡木圆桌 Ø1100×750mm（天猫564807334499，2026-12-20业主选定，取代Ø1350试摆）
   yuanshi_arc_chair_h00s12: { width: 0.46, depth: 0.54 }, // 源氏木语 H00S12 胡桃色圆弧餐椅：页面未公布宽深高/座高，460×540×800mm、座高450为常规餐椅包络估算，待客服确认
   yuanshi_bed_150_low: { width: 1.519, depth: 2.08 },
-  yuanshi_sideboard_tall_150: { width: 1.50, depth: 0.45 }, // K99Q03移门+上架洞洞板高柜 1500×450×2000mm（成品实核外径）
+  yuanshi_sideboard_tall_150: { width: 1.50, depth: 0.45 }, // K99Q03移门+上架洞洞板高柜 1500×450×2000mm（2026-12-19 旧裁定，2026-12-24 已推翻改矮柜+悬浮板，无 placed 实例，配方留目录）
   yuanshi_grid_070: { width: 0.70, depth: 0.23 }, // H05YY2002格子柜 700×230×1770mm开放格
   yuanshi_module_combo_116: { width: 1.16, depth: 0.38 }, // H295N01卡门柜模块组合 1160×380×500mm（2×580）
   yuanshi_rattan_cabinet_080: { width: 0.80, depth: 0.35 }, // H49L01藤编柜 800×350×1000mm

@@ -168,16 +168,14 @@ describe('entry storage fixtures', () => {
     expect(cabinet.children.filter((child) => child.userData.materialRole === 'hardware')).toHaveLength(0);
 
     const glass = cabinet.children.find((child) => child.userData.materialRole === 'fluted_glass') as THREE.Mesh;
-    expect(glass.userData.glassPaneWidth).toBeCloseTo(1.40, 6);
+    expect(glass.userData.glassPaneWidth).toBeCloseTo(1.42, 6); // 2026-12-24 细黑框立柱30→20mm，玻璃净宽1.46-2×0.02
     expect(glass.material).toBeInstanceOf(THREE.MeshPhysicalMaterial);
     expect((glass.material as THREE.MeshPhysicalMaterial).transmission).toBe(0);
-    expect((glass.material as THREE.MeshPhysicalMaterial).opacity).toBeCloseTo(0.3, 6);
+    expect((glass.material as THREE.MeshPhysicalMaterial).opacity).toBeCloseTo(0.45, 6); // 暖白长虹半透明（透光不透影），旧冷蓝0.3作废
 
+    // 柜底灯带 2026-12-19 业主裁定取消：模型不得再建 LED 条（旧断言钉的是已取消构造）。
     const leds = cabinet.children.filter((child) => child.userData.materialRole === 'led_strip') as THREE.Mesh[];
-    expect(leds).toHaveLength(2);
-    expect(leds.map((mesh) => mesh.userData.part)).toEqual(['led-strip-east', 'led-strip-west']);
-    expect(leds.every((mesh) => mesh.userData.noBatch === true && mesh.userData.colorTemperatureK === 3500)).toBe(true);
-    expect(leds.every((mesh) => (mesh.material as THREE.MeshStandardMaterial).emissive.getHexString() === 'ffd7a0')).toBe(true);
+    expect(leds).toHaveLength(0);
   });
 
   it('routes furniture glass through the registered material provider on every scene build', () => {
@@ -203,7 +201,7 @@ describe('entry storage fixtures', () => {
       options: {
         materialProvider: {
           furnitureGlass: ({ paneWidth }) => {
-            expect(paneWidth).toBeCloseTo(1.40, 6);
+            expect(paneWidth).toBeCloseTo(1.42, 6);
             return glassMaterial;
           },
         },

@@ -153,7 +153,7 @@ const DERIVED_91: Array<[string, string, number, number]> = [
   ["strong-floor-study-desk-south","w_part_b",10.8,4.215],
   ["strong-floor-rooms-study-extra","w_be_west",13.4704,4.65],
   ["strong-floor-rooms-study-extra","w_part_b",10.8,4.215],
-  ["strong-floor-rooms-child-bed","w_nw_south",4.65,4.0525],
+  ["strong-floor-rooms-child-bed","w_nw_south",4.63,4.0525],
   ["strong-light-living-switch-entrance","w_part_a",9.423,4.6],
   ["strong-light-living-switch-entrance","w_part_b",12.8255,4.215],
   ["strong-light-living","w_part_a",9.423,4.6],

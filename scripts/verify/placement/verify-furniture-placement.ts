@@ -143,8 +143,10 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['rug_living', 'footstool_movable'], // 2026-12-10 软装：脚凳站在地毯上，平面重叠属预期
   ['rug_living', 'side_table'], // 2026-12-10 软装：小圆边几站在地毯上，平面重叠属预期
   ['low_chest_closed_105', 'table_lamp_small'],
-  ['yuanshi_sideboard_tall_150', 'coffee_machine_em450'], // 2026-12-19 高柜版：咖啡机在900台面、上架净高内，平面重叠属承托
-  ['yuanshi_sideboard_tall_150', 'mijia_instant_dispenser_s1_preview'], // 同上，饮水机台面承托
+  // 2026-12-24 餐边高柜版推翻改矮柜+悬浮板：悬浮板挂墙在柜/两机上方（板底1.50、机顶≤1.205），平面重叠属上下层关系
+  ['yuanshi_sideboard_150', 'walnut_floating_shelf'],
+  ['walnut_floating_shelf', 'coffee_machine_em450'],
+  ['walnut_floating_shelf', 'mijia_instant_dispenser_s1_preview'],
   ['yuanshi_module_combo_116', 'table_lamp_small'], // 西墙模块柜顶台灯承托
   ['yuanshi_module_combo_116', 'wall_art_leaning'], // 西墙模块柜顶倚画承托 // 2026-12-10 更丰富更高级：小台灯放北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
   ['low_chest_closed_105', 'wall_art_leaning'], // 2026-12-10 更丰富更高级：50×70cm 画 8° 后仰倚北侧低斗柜顶（柜顶 y 0.48），平面 footprint 全在柜内属预期承托
@@ -686,7 +688,7 @@ function main(): void {
   // 2026-10-05 功能互换（iteration parent-room-study-swap-20261005）：bedroom_se 由书房改为客房，
   // study 由父母房改为书房。原「书房：季节后台柜 + 轻训练使用态」专项整体作废，替换为客房寝区判据。
   // 客房（bedroom_se）：wardrobe_180 北墙边吊下 + 床（bed_*，2026-12-13 业主裁定 1.8m）床头靠东外墙；d_bese 门扇扫掠域禁入。
-  const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180') ?? placedIndex.get('bedroom_se/yuanshi_wardrobe_slide_180'); // 2026-12-19 成品推拉衣柜试摆
+  const guestWardrobe = placedIndex.get('bedroom_se/wardrobe_180'); // 2026-12-24 通顶定制四扇平开（推拉试摆退役）
   const guestBed = [...placedIndex.entries()].find(([key]) => /^bedroom_se\/(bed_\d+|yuanshi_bed_180_low)$/.test(key))?.[1];
   // d_bese 门扇扫掠改按铰链圆盘判（见下方 guestBed 检查），旧外接正方形常量退场。
   const BESE_BAY_INNER_Z = 7.60;  // 南向凸窗内缘：z>7.60 为凸窗带（2.07m 以上为窗带，床高 <2.07m 可进，柜体不得进）
@@ -709,7 +711,7 @@ function main(): void {
     // 否则仍报 error（柜顶穿入降板区）。本校验器为 2D，带底按房间板底−带厚实算，
     // 柜顶取 item.cabinetHeight 或 wardrobe_180 默认的 2.50（柜身 2.40 + 顶封 0.10）。
     const GUEST_SLAB_BOTTOM = 2.885; // house.yaml bedrooms.bedroom_se.height（2026-11-27 实测）
-    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? (guestWardrobe.item.type === 'yuanshi_wardrobe_slide_180' ? 2.20 : 2.50); // FixtureFactory 默认含 0.10 顶封
+    const guestWardrobeTop = guestWardrobe.item.cabinetHeight ?? 2.50; // wardrobe_180 默认含 0.10 顶封
     for (const ceiling of loadCeilingConfig().filter((zone) => zone.room === 'bedroom_se' && zone.type === 'drop' && zone.area)) {
       const [minX, minZ, maxX, maxZ] = ceiling.area!;
       if (intersects(guestWardrobe.box, { minX, minZ, maxX, maxZ })) {

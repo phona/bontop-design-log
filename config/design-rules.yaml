@@ -113,6 +113,8 @@ budget:
     yuanshi_shoe_120: cabinet
     yuanshi_bedside_400: dresser
     yuanshi_sideboard_150: cabinet
+    walnut_floating_shelf: cabinet # 2026-12-24 餐边柜上胡桃悬浮板，随餐边柜计价不单列
+    kitchen_flue_pegboard: cabinet # 2026-12-24 烟道包管西脸洞洞板，随橱柜五金计价不单列
     yuanshi_chest_131: cabinet
     yuanshi_wardrobe_133: wardrobe
     yuanshi_wardrobe_slide_180: wardrobe
