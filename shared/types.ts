@@ -2900,7 +2900,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // after rotationY=90°) and local depth=0.312 (local +z → world east). Height 0.28m.
   mijia_instant_dispenser_s1_preview: { width: 0.106, depth: 0.312 }, // User-supplied S1 countertop dispenser dimensions; height 0.28m
   mijia_ro_purifier_1400g_under_sink_preview: { width: 0.163, depth: 0.445 }, // User-supplied purifier body footprint; height 0.379m
-  gas_stove: { width: 0.75, depth: 0.6 },
+  gas_stove: { width: 0.78, depth: 0.44 }, // 2026-12-23 猛火灶3 面板 780×440（旧 750×600 占位作废；缩放基准须与配方同尺寸，否则包络被拉成 811×323 压进烤箱柜）
   // 烟道井/装饰罩/烟机尺寸只认 house.yaml 行内声明：换 SKU 时改一处，解算与渲染跟随。
   sink: { width: 0.8, depth: 0.6 },
   // vanity 尺寸已随 issue #98 PR-3 迁到 config/house.yaml `gbath.vanity` 的 vanity_layout 声明

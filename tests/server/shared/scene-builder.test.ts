@@ -520,73 +520,67 @@ test('FixtureFactory fridge four-door faces preserve the HR-518WUFIPZ 3D trial e
 });
 
 test('FixtureFactory models gas_stove with readable burners, knobs, and stable bounds', () => {
+  // 2026-12-23 业主定版猛火灶3 双眼嵌入式：面板 780×440、双炉头中心距 380、双旋钮前沿。
+  // 旧四眼 660×370 配方（22 件）作废。
   const fixture = buildFixture('gas_stove');
   assert.ok(fixture);
   const parts: THREE.Object3D[] = [];
   fixture.traverse((object) => { if (object.userData.part) parts.push(object); });
-  assert.equal(parts.length, 22);
+  assert.equal(parts.length, 13); // 面板1 + 双炉头各3 + 锅支架十字条4 + 旋钮2
   const burners = parts.filter((part) => String(part.userData.part).startsWith('burner-'));
   const knobs = parts.filter((part) => String(part.userData.part).startsWith('knob-'));
-  const edges = parts.filter((part) => String(part.userData.part).startsWith('cooktop-edge-'));
-  const base = parts.find((part) => part.userData.part === 'cooktop-base');
+  const grates = parts.filter((part) => String(part.userData.part).startsWith('grate-'));
   const surface = parts.find((part) => part.userData.part === 'cooktop-surface');
-  assert.equal(burners.length, 12);
-  assert.equal(edges.length, 4);
-  assert.equal(knobs.length, 4);
-  assert.equal(base?.userData.materialRole, 'fixture_metal', 'stove base must retain fixture_metal role');
+  assert.equal(burners.length, 6);
+  assert.equal(grates.length, 4);
+  assert.equal(knobs.length, 2);
   assert.equal(surface?.userData.materialRole, 'cooktop_surface', 'stove top must use cooktop_surface role');
-  const baseMesh = base as THREE.Mesh;
   const surfaceMesh = surface as THREE.Mesh;
   assert.deepEqual((surfaceMesh.geometry as THREE.BoxGeometry).parameters, {
-    width: 0.64, height: 0.004, depth: 0.34,
+    width: 0.78, height: 0.006, depth: 0.44,
     widthSegments: 1, heightSegments: 1, depthSegments: 1,
   });
-  assert.deepEqual(surfaceMesh.position.toArray(), [0, 0.881, 0], 'recessed surface must keep the stove center anchor');
-  const baseBox = new THREE.Box3().setFromObject(baseMesh);
+  assert.deepEqual(surfaceMesh.position.toArray(), [0, 0.889, 0], 'panel must keep the stove center anchor at countertop 0.89');
   const surfaceBox = new THREE.Box3().setFromObject(surfaceMesh);
-  assert.ok(Math.abs(baseBox.max.y - 0.88) < 1e-6, 'cooktop support must seat at countertop height');
-  assert.ok(Math.abs(surfaceBox.min.y - 0.879) < 1e-6 && Math.abs(surfaceBox.max.y - 0.883) < 1e-6, 'glass surface must sit just above the countertop');
-  assert.ok(surfaceBox.max.x - surfaceBox.min.x <= 0.70 + 1e-6 && surfaceBox.max.z - surfaceBox.min.z <= 0.40 + 1e-6);
-  assert.ok(edges.every((edge) => edge.userData.materialRole === 'cooktop_surface'), 'embedded edge must use cooktop_surface role');
-  const edgeBoxes = edges.map((edge) => new THREE.Box3().setFromObject(edge));
-  assert.ok(edgeBoxes.every((box) => Math.abs(box.max.y - 0.8795) < 1e-6 && Math.abs(box.min.y - 0.8785) < 1e-6), 'embedded edge must remain a narrow recessed interface');
-  const edgeBounds = edgeBoxes.reduce((box, edgeBox) => box.union(edgeBox), new THREE.Box3());
-  assert.ok(edgeBounds.min.x >= baseBox.min.x - 1e-6 && edgeBounds.max.x <= baseBox.max.x + 1e-6);
-  assert.ok(edgeBounds.min.z >= baseBox.min.z - 1e-6 && edgeBounds.max.z <= baseBox.max.z + 1e-6);
+  assert.ok(Math.abs(surfaceBox.min.y - 0.886) < 1e-6 && Math.abs(surfaceBox.max.y - 0.892) < 1e-6, 'panel top sits 2mm proud of the 0.89 countertop');
   const burnerBoxes = burners.map((burner) => new THREE.Box3().setFromObject(burner));
   const burnerBounds = burnerBoxes.reduce((box, burnerBox) => box.union(burnerBox), new THREE.Box3());
   assert.ok(surfaceBox.min.x <= burnerBounds.min.x && surfaceBox.max.x >= burnerBounds.max.x, 'surface must fully cover burner x bounds');
   assert.ok(surfaceBox.min.z <= burnerBounds.min.z && surfaceBox.max.z >= burnerBounds.max.z, 'surface must fully cover burner z bounds');
-  assert.ok(burnerBoxes.every((box) => box.min.y >= surfaceBox.max.y - 1e-6), 'burner rings must remain above the flush surface');
+  assert.ok(burnerBoxes.every((box) => box.min.y >= surfaceBox.max.y - 1e-6), 'burner rings must remain above the panel');
   assert.ok(burners.every((part) => part.userData.materialRole === 'cooktop_burner'), 'burners must use cooktop_burner role');
   assert.ok(knobs.every((part) => part.userData.materialRole === 'hardware'), 'knobs must use hardware role');
+  assert.ok(knobs.every((part) => part.position.z < 0), 'knobs sit on the front edge (local -z)');
   assert.ok(parts.every((part) => part.name.length <= 63), 'fixture part names must fit Blender limits');
 
   const burnerGroups = new Map<string, THREE.Object3D[]>();
   for (const burner of burners) {
-    const burnerId = String(burner.userData.part).replace(/-(?:outer-ring|inner-ring|center-cap)$/, '');
+    const burnerId = String(burner.userData.part).replace(/-(?:base|ring|cap)$/, '');
     const group = burnerGroups.get(burnerId) ?? [];
     group.push(burner);
     burnerGroups.set(burnerId, group);
   }
-  assert.equal(burnerGroups.size, 4);
+  assert.equal(burnerGroups.size, 2);
   for (const burnerParts of burnerGroups.values()) {
     assert.equal(burnerParts.length, 3);
-    assert.deepEqual(burnerParts.map((part) => String(part.userData.part).split('-').at(-2)), ['outer', 'inner', 'center']);
+    assert.deepEqual(burnerParts.map((part) => String(part.userData.part).split('-').at(-1)), ['base', 'ring', 'cap']);
     const cylinders = burnerParts.map((part) => {
       assert.equal((part as THREE.Mesh).geometry.type, 'CylinderGeometry');
       return (part as THREE.Mesh).geometry as THREE.CylinderGeometry;
     });
-    assert.deepEqual(cylinders.map((geometry) => geometry.parameters.radiusTop), [0.045, 0.032, 0.018]);
-    assert.deepEqual(cylinders.map((geometry) => geometry.parameters.height), [0.008, 0.014, 0.020]);
+    assert.deepEqual(cylinders.map((geometry) => geometry.parameters.radiusTop), [0.085, 0.055, 0.028]);
+    assert.deepEqual(cylinders.map((geometry) => geometry.parameters.height), [0.010, 0.016, 0.022]);
     assert.ok(burnerParts[0].position.y < burnerParts[1].position.y && burnerParts[1].position.y < burnerParts[2].position.y);
   }
+  // 双炉头中心距 380mm
+  const centers = [...burnerGroups.values()].map((group) => group[0].position.x).sort((a, b) => a - b);
+  assert.ok(Math.abs(centers[1] - centers[0] - 0.38) < 1e-9);
 
   fixture.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(fixture);
-  assert.ok(Math.abs(bounds.min.x + 0.33) < 1e-6 && Math.abs(bounds.max.x - 0.33) < 1e-6);
-  assert.ok(Math.abs(bounds.min.z + 0.18) < 1e-6 && Math.abs(bounds.max.z - 0.185) < 1e-6);
-  assert.ok(Math.abs(bounds.max.y - 0.945) < 1e-6);
+  assert.ok(Math.abs(bounds.min.x + 0.39) < 1e-6 && Math.abs(bounds.max.x - 0.39) < 1e-6, 'panel width 780');
+  assert.ok(Math.abs(bounds.min.z + 0.22) < 1e-6 && Math.abs(bounds.max.z - 0.22) < 1e-6, 'panel depth 440');
+  assert.ok(Math.abs(bounds.max.y - 0.916) < 1e-6, 'knob top is the highest point');
   assert.ok(bounds.max.y <= 0.95, 'burner stack must stay below the reasonable cooktop height');
 });
 
