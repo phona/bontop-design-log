@@ -46,8 +46,8 @@ test('厨房包管/烟道井/烟机吊柜带/烟机按关系解算，包络等�
   // （宽 0.995、深 0.495、底 1.923 由 range_hood host_top 派生、顶 2.50 吊顶完成面，bbox x[10.3705,10.8655] z[-0.145,0.850]；2026-12-19 A1 北上飘前缘 -0.215→-0.145，柜长 1.065→0.995 收短）。
   assertBox(worldBounds('kitchen.flue_box'), [10.3705, 10.8655, 0.855, 1.345, 0, 2.91]);
   assertBox(worldBounds('kitchen.flue_shaft'), [10.4555, 10.8655, 0.885, 1.345, 0, 2.91]);
-  assertBox(worldBounds('kitchen.cabinet_hood_band'), [10.3705, 10.8655, -0.145, 0.85, 1.923, 2.5]);
-  assertBox(worldBounds('kitchen.range_hood'), [10.5125, 10.8655, -0.1005, 0.7955, 1.35, 1.923]);
+  assertBox(worldBounds('kitchen.cabinet_hood_band'), [10.3705, 10.8655, -0.145, 0.85, 2.288, 2.5]);
+  assertBox(worldBounds('kitchen.range_hood'), [10.4905, 10.8655, -0.1005, 0.7955, 1.625, 2.288]);
   const stove = resolved.placements.get('kitchen.gas_stove')!;
   assert.ok(Math.abs(stove.x - 10.6255) < 1e-9 && Math.abs(stove.z - 0.3475) < 1e-9, '灶台世界中心随宿主让位到 (10.6255,0.3475)');
   const cabinet = items.find((entry) => entry.id === 'kitchen.cabinet_run_east')!;
@@ -114,7 +114,7 @@ test('烟管端点随家具挂载解算，路线为吊柜带内竖升+向南三�
   const route = report.routes.find((entry) => entry.route.id === 'duct-hood-to-flue')!;
   assert.deepEqual(route.unresolved, []);
   assert.equal(route.points.length, 3);
-  const expected = [[10.7255, 0.3475, 1.923], [10.7255, 0.3475, 2.62], [10.7255, 0.855, 2.62]];
+  const expected = [[10.7255, 0.3475, 2.288], [10.7255, 0.3475, 2.62], [10.7255, 0.855, 2.62]];
   route.points.forEach((point, index) => {
     assert.ok(Math.abs(point.x - expected[index][0]) < 1e-9);
     assert.ok(Math.abs(point.z - expected[index][1]) < 1e-9);

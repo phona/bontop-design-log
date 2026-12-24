@@ -167,7 +167,7 @@ describe('ProjectCatalog', () => {
     assert.ok(at('kitchen_countertop_bridge', 9.2015, -0.765), 'countertop_bridge 应解在 (9.2015, −0.765)');
     assert.ok(at('dishwasher', 9.2015, -0.785), 'dishwasher（anchor ← bridge）应解在 (9.2015, −0.785)');
     assert.ok(at('gas_stove', 10.6255, 0.3475), 'gas_stove（anchor ← east run）随宿主让位应解在 (10.6255, 0.3475)');
-    assert.ok(at('range_hood', 10.689, 0.3475), 'range_hood（随灶台沿位、背脸贴东墙）随宿主让位应解在 (10.689, 0.3475)');
+    assert.ok(at('range_hood', 10.678, 0.3475), 'range_hood（MJ12 深375、背脸贴东墙完成面10.8655）应解在 (10.678, 0.3475)'); // 2026-12-23 MJ12 换型：深 353→375，中心 10.689→10.678
     assert.ok(at('sink', 8.0005, -0.785), 'sink（anchor ← NW run）应解在 (8.0005, −0.785)');
     assert.ok(at('mijia_ro_purifier_1400g_under_sink_preview', 7.8005, -0.765), 'ro_purifier（anchor ← NW run）应解在 (7.8005, −0.765)');
 
