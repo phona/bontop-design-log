@@ -322,8 +322,8 @@ elements:
     const kitchenNorth = sceneWalls.find((wall) => wall.id === 'w_kit_north') as
       | { id: string; openings?: Array<{ id: string; width: number; sill?: number }> }
       | undefined;
-    assert.ok(kitchenNorth, '厨房北墙是实体墙，必须在 sceneElements 中');
-    assert.ok(kitchenNorth.openings?.some((opening) => opening.id === 'win_kitchen_north' && opening.width === 2.575 && opening.sill === 2.201), '厨房北墙必须带 CW2575 高窗洞口');
+    assert.ok(kitchenNorth, '厨房北墙宿主墙（落地玻璃窗洞+东侧墙墩）必须在 sceneElements 中');
+    assert.ok(kitchenNorth.openings?.some((opening) => opening.id === 'win_kitchen_north' && opening.width === 2.575 && opening.sill === 0.15), '厨房北墙必须带落地玻璃洞口（窗台 0.15 防水台顶，2026-12-24 业主确认）');
   });
 
   it('GET /api/walls rejects an empty layout query', async () => {

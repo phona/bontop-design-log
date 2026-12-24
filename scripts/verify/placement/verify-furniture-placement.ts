@@ -10,7 +10,7 @@ import { endpointSourcesFromFacts, parseMepCoordination, resolveMepRoute } from 
 import { parseProjectHvacFacts } from '../../../shared/project-render-facts-schema.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import { findDuplicateFurnitureIds } from '../../../shared/furniture-object-id.js';
-import { doorLeafSpan, openingSourceSegment } from '../../../shared/door-swing.js';
+import { doorLeafSpan, openingEnds, openingSourceSegment } from '../../../shared/door-swing.js';
 
 const EPS = 0.01;
 
@@ -384,6 +384,27 @@ function main(): void {
       maxZ: room.z + room.depth / 2,
     };
 
+    // 开放垭口（cased_opening，无门扇）的墙厚带可放家具（2026-12-23）：垭口段没有墙，房间矩形以墙中线
+    // 为界只是量算口径；家具伸进本房间边界上的垭口墙厚带不算出界，整块家具还可跨过垭口伸进对面房间
+    // （只限垭口宽度内的走廊）。只在本墙是本房间边界（垭口墙厚带与房间矩形相接）时生效；带门扇的 door
+    // 不在此列（门扇扫掠另有检查）。
+    const casedOpeningZones: Array<{ box: Aabb; horizontal: boolean }> = walls
+      .flatMap((wall) => (wall.openings ?? []).filter((o) => o.type === 'cased_opening')
+        .map((o) => ({ wall, o })))
+      .flatMap(({ wall, o }): Array<{ box: Aabb; horizontal: boolean }> => {
+        const source = openingSourceSegment(wall, o);
+        const ends = openingEnds(source, o);
+        if (!ends) return [];
+        const half = (wall.thickness ?? 0) / 2;
+        const horizontal = Math.abs(source.x2 - source.x1) >= Math.abs(source.z2 - source.z1);
+        const zone: Aabb = horizontal
+          ? { minX: Math.min(ends.a.x, ends.b.x), maxX: Math.max(ends.a.x, ends.b.x), minZ: source.z1 - half, maxZ: source.z1 + half }
+          : { minX: source.x1 - half, maxX: source.x1 + half, minZ: Math.min(ends.a.z, ends.b.z), maxZ: Math.max(ends.a.z, ends.b.z) };
+        const touchesRoom = zone.maxX >= roomBounds.minX - EPS && zone.minX <= roomBounds.maxX + EPS &&
+          zone.maxZ >= roomBounds.minZ - EPS && zone.minZ <= roomBounds.maxZ + EPS;
+        return touchesRoom ? [{ box: zone, horizontal }] : [];
+      });
+
     // 门扇扫掠按成品门扇：合页与扇宽取 doorLeafSpan 单一实现；未声明 hinge 时用同一扇宽的保守方块。
     const doorSwings: DoorSwing[] = walls
       .flatMap((w) => (w.openings ?? []).filter((o) => o.type === 'door' && o.room === roomId))
@@ -456,8 +477,34 @@ function main(): void {
       checkSupport(label, item.support, worldBuiltBounds(item, platforms, hosts, ceilingContext), hosts, errors, platforms);
 
       const anchoredVanity = MB_VANITY_TYPES.has(item.type) && item.wall === 'w_mbath_east' && item.wall_side === 'west';
-      if (!anchoredVanity && (box.minX < roomBounds.minX - EPS || box.maxX > roomBounds.maxX + EPS ||
-          box.minZ < roomBounds.minZ - EPS || box.maxZ > roomBounds.maxZ + EPS)) {
+      // 出界判定以「房间矩形 ∪ 与本件相交的垭口墙厚带 ∪ 垙口正对面房间在垭口宽度内的走廊」为界：
+      // 垭口段没有墙，墙中线不是真边界；整块家具可以跨过垭口伸进对面房间，但只许在垭口宽度内
+      // （2026-12-23 厨房西南角到顶高柜跨餐厨垭口墙线，餐厅一侧伸出 0.1475）。
+      const corridorRects: Aabb[] = [];
+      const bounds = casedOpeningZones
+        .filter(({ box: zone }) => box.minX < zone.maxX - EPS && box.maxX > zone.minX + EPS && box.minZ < zone.maxZ - EPS && box.maxZ > zone.minZ + EPS)
+        .reduce((acc, { box: zone, horizontal }) => {
+          for (const [otherId, other] of rooms) {
+            if (otherId === roomId) continue;
+            const otherRect: Aabb = { minX: other.x - other.width / 2, maxX: other.x + other.width / 2, minZ: other.z - other.depth / 2, maxZ: other.z + other.depth / 2 };
+            const touches = otherRect.maxX >= zone.minX - EPS && otherRect.minX <= zone.maxX + EPS && otherRect.maxZ >= zone.minZ - EPS && otherRect.minZ <= zone.maxZ + EPS;
+            if (!touches) continue;
+            // 沿墙方向取垭口宽度，垂直墙方向取对面房间的整段进深。
+            corridorRects.push(horizontal
+              ? { minX: Math.max(zone.minX, otherRect.minX), maxX: Math.min(zone.maxX, otherRect.maxX), minZ: Math.min(zone.minZ, otherRect.minZ), maxZ: Math.max(zone.maxZ, otherRect.maxZ) }
+              : { minX: Math.min(zone.minX, otherRect.minX), maxX: Math.max(zone.maxX, otherRect.maxX), minZ: Math.max(zone.minZ, otherRect.minZ), maxZ: Math.min(zone.maxZ, otherRect.maxZ) });
+          }
+          return {
+            minX: Math.min(acc.minX, zone.minX), maxX: Math.max(acc.maxX, zone.maxX),
+            minZ: Math.min(acc.minZ, zone.minZ), maxZ: Math.max(acc.maxZ, zone.maxZ),
+          };
+        }, roomBounds);
+      for (const corridor of corridorRects) {
+        bounds.minX = Math.min(bounds.minX, corridor.minX); bounds.maxX = Math.max(bounds.maxX, corridor.maxX);
+        bounds.minZ = Math.min(bounds.minZ, corridor.minZ); bounds.maxZ = Math.max(bounds.maxZ, corridor.maxZ);
+      }
+      if (!anchoredVanity && (box.minX < bounds.minX - EPS || box.maxX > bounds.maxX + EPS ||
+          box.minZ < bounds.minZ - EPS || box.maxZ > bounds.maxZ + EPS)) {
         errors.push(`${label}: AABB (${box.minX.toFixed(2)},${box.minZ.toFixed(2)})→(${box.maxX.toFixed(2)},${box.maxZ.toFixed(2)}) outside room bounds (${roomBounds.minX.toFixed(2)},${roomBounds.minZ.toFixed(2)})→(${roomBounds.maxX.toFixed(2)},${roomBounds.maxZ.toFixed(2)})`);
       }
 

@@ -433,11 +433,13 @@ walls:
     to: v_ent_nw
     height: 2.91
     openings:
-      # 2026-12-06 提取纠错：厨房北墙不是通高幕墙，而是 CW2575 高窗；窗台 2201、窗高约 700。
-      # 2026-12-19 A1（量房 DXF 对账）：窗框带 x7.500..10.075，旧跨度 x7.4005..9.9755
-      # 整体偏西 100（西缘埋在西墙厚内、可见宽仅 2475），offset 1.2875→1.3875 东移 100，
-      # 新跨度 x7.5005..10.0755（参照 X7140..9715），东侧墙墩 X9715..10625。
-      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.3875, width: 2.575, height: 0.70, sill: 2.201, room: kitchen }
+      # 2026-12-24 业主现场确认纠正：厨房北墙是落地玻璃——全屋女儿墙已打掉，厨房北
+      # 370 矮墙已拆、剩 150 防水台；玻璃自防水台顶 0.15 至上飘底板底面 2.201，
+      # 台面后沿对玻璃，无实体挡水墙。2026-12-06「CW2575 高窗、窗台 2201、窗高 700」
+      # 提取读法作废（把上飘板以上包络误读成窗洞，台面至上飘板之间被建成实体墙）。
+      # 玻璃东西向暂按 2026-12-19 A1 DXF 窗框带 x7.5005..10.0755（宽 2.575，
+      # 参照 X7140..9715）+ 东侧约 1010 墙墩（X9715..10625）建，东界待现场核、非实测。
+      - { id: win_kitchen_north, type: window, anchor: v_kit_w, offset: 1.3875, width: 2.575, height: 2.051, sill: 0.15, room: kitchen }
   - id: w_plat_north_outer_west
     thickness: 0.240   # 参照 g_north_platform 厚 240mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 g_north_platform Z=-260
@@ -1056,7 +1058,7 @@ walls:
     to: v_ent_kit2
     height: 2.91
     openings:
-      - { id: kitchen_dining_sliding_door, type: cased_opening, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 2026-12-23 业主裁定口袋门彻底下线、全开放：原 pocket_door 改开放垭口 cased_opening（id 保留防连带改名），洞口 2.785×2.555 不变（实测宽 2794）；西端 636mm 段拉平矮柜 kitchen.south_low_cabinet 占位，通行净宽约 2.14m；无门套无封边，门垛墙面/踢脚线收头做完
+      - { id: kitchen_dining_sliding_door, type: cased_opening, anchor: v_kit_south_w, offset: 1.4925, width: 2.785, height: 2.555, sill: 0, door_clearance: false }  # 2026-12-23 业主裁定口袋门彻底下线、全开放：原 pocket_door 改开放垭口 cased_opening（id 保留防连带改名），洞口 2.785×2.555 不变（实测宽 2794）；西端 636mm 段拉平矮柜 kitchen.south_low_cabinet 占位，通行净宽约 2.14m；无门套无封边，门垛墙面/踢脚线收头做完；2026-12-23 晚改带台面下柜 kitchen.sw_base_cabinet（取代两段矮柜，见 house.yaml），净宽不变
     finish:
       tile_bands:
         - id: walltile_kitchen_west_stub

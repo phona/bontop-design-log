@@ -469,13 +469,14 @@ elements:
     const livingSouth = byId.get('living_south_curtain');
     assert.ok(livingSouth?.type === 'curtain_run', 'living_south_curtain 必须解析为 curtain_run');
     assert.equal(livingSouth.thickness, 0.240, 'living_south_curtain 必须带宿主墙厚度');
-    assert.equal(byId.has('kitchen_north_curtain'), false, '厨房北墙不是通高幕墙');
+    assert.equal(byId.has('kitchen_north_curtain'), false, '厨房北墙玻璃由 w_kit_north 窗洞表达，不另建 curtain_run');
     const kitchenWall = byId.get('w_kit_north');
     assert.ok(kitchenWall?.type === 'wall');
     const kitchenWindow = kitchenWall.openings?.find((opening) => opening.id === 'win_kitchen_north');
-    assert.ok(kitchenWindow, '厨房北墙必须保留 CW2575 高窗洞口');
+    assert.ok(kitchenWindow, '厨房北墙必须保留落地玻璃洞口');
     assert.equal(kitchenWindow.width, 2.575);
-    assert.equal(kitchenWindow.sill, 2.201);
+    assert.equal(kitchenWindow.sill, 0.15);
+    assert.equal(kitchenWindow.height, 2.051);
     const kitchenBay = byId.get('kitchen_north_bay');
     assert.ok(kitchenBay?.type === 'bay_sill');
     assert.deepEqual(kitchenBay?.along?.map((v) => +v.toFixed(6)), [0, 3.465], '2026-12-16 业主裁定：飘窗板通长到东墙室内面，不限于窗洞');
