@@ -205,10 +205,10 @@ test('wall_region 18 段实算 22.70675㎡（柱到门线），逐房拆分', ()
   close(result.byRoom.living_dining.wallTileSqm, 0, '客厅只有 sill_region（防水台），没有 wall_region');
 });
 
-test('sill_region 24 段实算 18.5816㎡（卧室/书房矮墙已拆改 150×150 挡水台，厨房/主卫矮墙 front+top 不变）', () => {
+test('sill_region 24 段实算 17.9721㎡（卧室/书房/厨房北矮墙已拆改 150×150 防水台，主卫 470 未确认不动）', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.sillTileSqm, 18.58158837179292, undefined, 1e-4); // 2026-12-20 卧室/书房 7 处矮墙现场已拆，370×100→150×150，sill 区 -3.349㎡
-  close(result.byRoom.kitchen.sillTileSqm, 7.92195, 'kitchen_north_bay front 3.465×0.70 + underside 3.465×1.10（2026-12-16 通长到东墙）+ 厨房低矮墙 front 3.585×0.37 + top 3.585×0.10');
+  close(result.sillTileSqm, 17.972138371792916, undefined, 1e-4); // 2026-12-20 卧室/书房 7 处 -3.349㎡；2026-12-24 厨房北 370×100→150×150，3.585×0.17=-0.60945㎡
+  close(result.byRoom.kitchen.sillTileSqm, 7.3125, 'kitchen_north_bay front 3.465×0.70 + underside 3.465×1.10（2026-12-16 通长到东墙）+ 厨房北防水台 front 3.585×0.15 + top 3.585×0.15（2026-12-24 原 370 矮墙已拆）');
   close(result.byRoom.master_bath.sillTileSqm, 2.981096796447299, undefined, 1e-4);
   close(result.byRoom.living_dining.sillTileSqm, 1.76847, '客厅防水台 front 5.8949×0.15 + top 5.8949×0.15');
   close(result.byRoom.master_bedroom.sillTileSqm, 3.243011575345619, '主卧 west_upper + west_mid + west_lower + south 四段，矮墙已拆，front 0.15m + top 0.15m');
@@ -226,9 +226,9 @@ test('sill_region 24 段实算 18.5816㎡（卧室/书房矮墙已拆改 150×15
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 45.59484㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 44.98539㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 45.59483837179292, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡；同日主卫防溅带同步 +0.0825㎡
+  close(result.totalTileSqm, 44.985388371792915, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡、主卫防溅带 +0.0825㎡；2026-12-24 厨房北防水台 -0.60945㎡
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
   close(result.pipeBoxTileSqm, 4.3065);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');
@@ -462,11 +462,11 @@ test('floor_region extra 按 follow 分干/湿：外部湿区只进湿区（Code
   close(result.wetFloorSqm, base.wetFloorSqm + 1.0);
 });
 
-test('防水台延长米 37.875m（按构件对 run 取并集，一条矮台只算一次台长）', () => { // 2026-12-06 厨房北墙 CW2575 高窗后上飘窗沿位 3.585→2.575，厨房台长 −1.010；其余见 2026-11-27 量房回填与 2026-11-30 阶段 2 几何重标
+test('防水台延长米 37.875m（按构件对 run 取并集，一条矮台只算一次台长）', () => { // 2026-12-06 厨房北墙窗洞宽定 2.575 后上飘沿位 3.585→2.575，厨房台长 −1.010（2026-12-24 纠正为落地玻璃，宽不变、台长不变）；其余见 2026-11-27 量房回填与 2026-11-30 阶段 2 几何重标
   const result = computeMasonryTakeoff(buildInput());
   close(result.extrasLinearM, 37.87513296421751); // 2026-12-16 厨房上飘窗通长到东墙 +0.89
   close(result.byRoom.living_dining.extrasLinearM, 5.8949, 'COST-060-05 的「20 元/米 × 6.20m ≈ 124 元」同口径（阶段 2：客厅防水台 6.22→5.8949）');
-  close(result.byRoom.kitchen.extrasLinearM, 7.05, '厨房上飘窗 3.465m（2026-12-16 通长到东墙）+ 低矮墙 3.585m');
+  close(result.byRoom.kitchen.extrasLinearM, 7.05, '厨房上飘板 3.465m（2026-12-16 通长到东墙）+ 北防水台 3.585m（2026-12-24 原 370 矮墙改 150 防水台，台长不变）');
   // 2026-11-30 阶段 2 几何重标：主卫防水台构件随宿主墙重画，并集 5.575094379732104→5.229994379732105；2026-12-04 撤销主卫南墙北移后回到 5.229994379732105。
   close(result.byRoom.master_bath.extrasLinearM, 5.229994379732105);
   close(result.byRoom.master_bedroom.extrasLinearM, 10.810038584485397, '主卧防水台取构件并集（2026-12-04 新增西下飘窗低反坎 +1.3975m）');
@@ -480,7 +480,7 @@ test('防水台延长米 37.875m（按构件对 run 取并集，一条矮台只�
 
 test('L2 独立推导：可贴墙长 vs 声明 union（厨房 9.11 / 主卫 5.4676 / 客卫 8.6851 / 阳台 4.72）', () => { // 2026-11-27 量房回填：厨房西墙拆为 w_balc_east 1.04 + w_vrv_east 1.51、南洞口东垛 0.816、东墙 w_ent_west 2.55；主卫北扩（东墙 2.695 + 南墙 2.90，西/北均为玻璃幕墙）；客卫南缘封入口墙 w_gbath_south_entry 1.81（原 z=4.30 不封横墙作废）；阳台北墙 1.81 + 东西墙各 1.51。2026-11-30 阶段 2 几何重标：厨房北带算厨房、北墙柜线北移 1.165m；客卫合并成一间（南入口墙 1.6501、东墙 2.74、西墙 2.695）；主卫东墙 4.3225、南墙 2.5951；2026-12-04 撤销主卫南墙北移：可贴墙长 +0.6
   const result = computeMasonryTakeoff(buildInput());
-  close(result.tileableWallLengthM.kitchen, 12.695, '2026-12-06 厨房北墙恢复实体墙：原 9.11 + w_kit_north 3.585；CW2575 高窗洞口不扣可贴墙长');
+  close(result.tileableWallLengthM.kitchen, 12.695, '厨房可贴墙长含 w_kit_north 全长 3.585（原 9.11 + 3.585）；落地玻璃洞口不扣可贴墙长——北墙实际不贴砖，贴砖量由 tile_bands 声明控制，本数只是墙长推导口径');
   close(result.tileableWallLengthM.master_bath, 5.4676, '阶段 2：东墙 w_mbath_east 4.3225 + 南墙 w_mbath_south 2.5951（扣洞口）；北墙 w_bath_north、西墙 w_west_lower 均为玻璃幕墙；2026-12-04 撤销主卫南墙北移：可贴墙长 +0.6');
   close(result.tileableWallLengthM.guest_bath, 8.6851, '阶段 2：北 + 东 w_gbath_east 2.74 + 南入口墙 w_gbath_south_entry 1.6501 + 西 w_gbath_west 2.695');
   close(result.tileableWallLengthM.balcony, 4.72, '阶段 2 + 2026-12-02 阳台门恢复：北 + 东 w_vrv_east 0.6825 + 西 w_balc_west 1.5175 + 门头宿主墙 w_kit_balc_door 0.82；南侧开放无墙');

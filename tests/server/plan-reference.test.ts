@@ -507,20 +507,21 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     assert.ok(row && row.status === 'ok' && Number(row.model) === 10925, JSON.stringify(row));
   });
 
-  it('厨房北墙是 CW2575 高窗，不是通高幕墙；东侧墙墩保留', () => {
+  it('厨房北墙是落地玻璃（0.15–2.201），不是高窗；东侧墙墩暂保留待核', () => {
     const reference = parseYaml(referenceText) as { openings: Record<string, { centre: number; width: number }> };
     assert.deepEqual(reference.openings.win_kitchen_north, {
-      wall: 'g_north_kitchen', centre: 8427.5, width: 2575, height: 700, kind: 'window',
-      note: '厨房北墙 CW2575 高窗，X 7140..9715，窗台 2201、顶 2901；东侧 X 9715..10625 为实体墙墩。2026-12-06 更正旧模型把整面 3.585m 北墙当通高幕墙。2026-12-19 A1 DXF 对账纠错：窗框带模型坐标 x7.500..10.075，旧提取 X7040..9615 整体偏西 100（西缘埋西墙厚内），centre 8327.5→8427.5。',
+      wall: 'g_north_kitchen', centre: 8427.5, width: 2575, height: 2051, kind: 'window',
+      note: '厨房北墙落地玻璃，X 7140..9715（暂按 DXF 窗框、东界待现场核），玻璃下沿 150（女儿墙已拆剩防水台）、上沿 2201（上飘底板底面）；东侧 X 9715..10625 暂按实体墙墩。2026-12-24 业主现场确认纠正：2026-12-06「CW2575 高窗、窗台 2201、顶 2901」提取读法作废。2026-12-19 A1 DXF 对账：窗框带模型坐标 x7.500..10.075，旧提取 X7040..9615 整体偏西 100（西缘埋西墙厚内），centre 8327.5→8427.5。',
     });
     const wall = layoutYaml.walls.find((candidate) => candidate.id === 'w_kit_north');
     assert.ok(wall);
-    assert.equal(wall.suppressed, undefined, '厨房北墙必须保留实体墙');
+    assert.equal(wall.suppressed, undefined, '厨房北墙宿主墙保留（玻璃窗洞+东侧墙墩在同一墙上声明）');
     const opening = wall.openings?.find((candidate) => candidate.id === 'win_kitchen_north');
     assert.ok(opening);
     assert.equal(opening.width, 2.575);
-    assert.equal(opening.height, 0.70);
-    assert.equal(opening.sill, 2.201);
+    assert.equal(opening.height, 2.051);
+    assert.equal(opening.sill, 0.15);
+    assert.ok(Math.abs(opening.sill + opening.height - 2.201) < 1e-9, '玻璃上沿须接上飘底板底面 2.201');
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
     for (const metric of ['centre', 'width'] as const) {
       const row = report.layer2.rows.find((candidate) => candidate.kind === 'opening' && candidate.refId === 'win_kitchen_north' && candidate.metric === metric);
