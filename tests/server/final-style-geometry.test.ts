@@ -152,7 +152,7 @@ test('岛台三段胡桃饰面：西段北侧开放、东段北侧封闭、双�
   for (const [id, cx] of [['ld.island_stool_w', 9.62], ['ld.island_stool_e', 10.04]] as const) {
     const b = box(id);
     near((b.min.x + b.max.x) / 2, cx, `${id} 中心x`);
-    near((b.min.z + b.max.z) / 2, 2.46, `${id} 中心z`);
+    near((b.min.z + b.max.z) / 2, 2.4175, `${id} 中心z`);
     near(b.max.y, 0.66, `${id} 座高0.66`);
   }
 });
@@ -162,7 +162,7 @@ test('烟道包管西脸洞洞板 D软肩定点孔：420×800贴西脸、R160/R2
   near(b.min.x, 10.2955, '挂钩/层板最西端（外伸60mm）');
   near(b.max.x, 10.3705, '板背贴包管西脸');
   near(b.min.z, 0.89, '板北缘（距灶台南缘0.7955净94.5mm）');
-  near(b.max.z, 1.31, '板南缘（距岛台北缘1.5925净282.5mm）');
+  near(b.max.z, 1.31, '板南缘（距岛台北缘1.55净240mm（2026-12-24 岛台北移贴墙））');
   near(b.min.y, 0.95, '板底h0.95'); near(b.max.y, 1.75, '板顶h1.75');
   assert.ok(b.min.x > 10.2855, '最西端仍在门洞东边缘x10.2855以东，不进洞口');
   const ps = parts('kitchen.flue_pegboard');

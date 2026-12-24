@@ -59,23 +59,23 @@ test('导台由 1.06m 开放格柜、0.18m 填板和 0.40m 三抽柜组成，南
   assert.ok(Math.abs(east.min.x - 10.463) < 1e-6);
   assert.ok(Math.abs(east.max.x - 10.863) < 1e-6);
   for (const cabinet of [west, filler, east]) {
-    assert.ok(Math.abs(cabinet.min.z - 1.5925) < 1e-6);
-    assert.ok(cabinet.min.z >= 1.5925 - 1e-6 && cabinet.max.z <= 2.0575 + 1e-6, '柜体与门板/把手必须落在 465mm 声明包络内');
+    assert.ok(Math.abs(cabinet.min.z - 1.55) < 1e-6, '柜北脸必须贴紧 w_kit_south 南脸 z=1.55（2026-12-24 北移 42.5mm 消缝）');
+    assert.ok(cabinet.min.z >= 1.55 - 1e-6 && cabinet.max.z <= 2.015 + 1e-6, '柜体与门板/把手必须落在 465mm 声明包络内');
     assert.ok(Math.abs(cabinet.min.y) < 1e-6);
     assert.ok(Math.abs(cabinet.max.y - 0.86) < 1e-6);
   }
   assert.ok(Math.abs(top.min.x - 9.223) < 1e-6);
   assert.ok(Math.abs(top.max.x - 10.863) < 1e-6);
-  assert.ok(Math.abs(top.min.z - 1.5925) < 1e-6);
-  assert.ok(Math.abs(top.max.z - 2.2575) < 1e-6);
+  assert.ok(Math.abs(top.min.z - 1.55) < 1e-6, '台面北缘必须贴紧 w_kit_south 南脸 z=1.55');
+  assert.ok(Math.abs(top.max.z - 2.215) < 1e-6);
   assert.ok(Math.abs(top.min.y - 0.86) < 1e-6);
   assert.ok(Math.abs(top.max.y - 0.91) < 1e-6);
-  assert.ok(Math.abs(top.max.z - 2.0575 - 0.20) < 1e-6, '台面南缘必须比柜体南前面外伸 200mm');
+  assert.ok(Math.abs(top.max.z - 2.015 - 0.20) < 1e-6, '台面南缘必须比柜体南前面外伸 200mm');
 });
 
-test('西侧开放格完整落在口袋门洞口范围内，南侧为固定门板', () => {
+test('西侧开放格完整落在全开放垭口洞口范围内，南侧为固定门板', () => {
   const west = runtimeBox('ld.island_cabinet_w');
-  assert.ok(west.max.x <= 10.2855 + 1e-9, '开放格东缘必须在口袋门洞口东缘以内');
+  assert.ok(west.max.x <= 10.2855 + 1e-9, '开放格东缘必须在垭口洞口东缘以内');
   const parts = partNames('ld.island_cabinet_w');
   assert.ok(parts.includes('open-back-divider'));
   assert.ok(parts.includes('open-back-shelf-1'));
@@ -108,8 +108,8 @@ test('双凳位于西侧固定门板前，不进入东端三抽的开启包络',
     assert.ok(parts.includes('footrest-ring'), `${id} 应使用闭合管式脚踏环`);
   }
   const drawerAccessZone = new THREE.Box3(
-    new THREE.Vector3(10.463, 0, 2.0575),
-    new THREE.Vector3(10.863, 0.91, 2.5575),
+    new THREE.Vector3(10.463, 0, 2.015),
+    new THREE.Vector3(10.863, 0.91, 2.515),
   );
   for (const stool of [west, east]) assert.equal(stool.intersectsBox(drawerAccessZone), false, '吧凳不得进入东端三抽 500mm 开启包络');
   for (const stool of [west, east]) {
