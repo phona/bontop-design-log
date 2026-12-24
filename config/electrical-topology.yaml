@@ -196,7 +196,7 @@ circuits:
     capacity: "≈2.1kW"
     wire_size: "2.5mm²(φ16)"
     breaker: "C16A+漏保"
-    note: "水吧 S1 即热饮水机单独回路（2026-12-05 走地整改新增）：零售页 2100W，属 GB 55038-2025 7.4.4 的 2kW 以上设备，不得再挂 ordinary_power_living；点位 sock_waterbar_s1 与 sock_waterbar 同板分组（五孔里单独一路的一位）。功率/插头（10A 还是 16A）待 SKU 铭牌核，核后改 capacity 与 breaker；电箱位数随 22→23 路复核（见 pending_parameters）。"
+    note: "水吧 S1 即热饮水机单独回路（2026-12-05 走地整改新增）：零售页 2100W，属 GB 55038-2025 7.4.4 的 2kW 以上设备，不得再挂 ordinary_power_living；点位 sock_waterbar_s1 与 sock_waterbar 通用3位成现场4位排（2026-12-24业主裁定保留不返工、h1.2完成面基准；S1为4位排中单独一路的一位，通用3位归 ordinary_power_living，成员id不变）。功率/插头（10A 还是 16A）待 SKU 铭牌核，核后改 capacity 与 breaker；电箱位数随 22→23 路复核（见 pending_parameters）。"
   # DEC-2026-10-03-R1：原 ordinary_power_bedrooms（14 点位共一个 C20 支路）拆为三段，
   # 按房分路（GB 55038 7.4.4 按其他功能用房分路）。
   # 2026-10-05 B5-A 改道（DEC-2026-10-05-R13）已于 2026-12-14 业主裁定 ARCH-10 并回 ordinary_power_parent_child，
