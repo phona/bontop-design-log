@@ -197,6 +197,7 @@ function resolveTreatment(
   cornerRadius: number | undefined,
   cornerRadii: Partial<Record<Corner, number>> | undefined,
   concaveFillets: Partial<Record<Corner, number>> | undefined,
+  concaveFilletsOpen?: Partial<Record<Corner, Corner>>,
 ): ResolvedTreatment | null {
   const width = Math.abs(x2 - x1);
   const depth = Math.abs(z2 - z1);
@@ -211,18 +212,25 @@ function resolveTreatment(
     // 同一个角不能既要阳角圆角又要阴角加料（与 builder 的 resolveConcaveFillets 一致）。
     if (declaredRound > 0 && declaredFillet > 0) return null;
     if (declaredRound > Math.min(width, depth) / 2 + EPS) return null;
-    if (declaredFillet > Math.min(width, depth) / 2 + EPS) return null;
+    // 凹弧只吃一条邻边（默认出边/镜像入边，另一切点为角外延伸），窄 ledge 条（40mm 宽 R160）合法；上限由边预算兜底。
+    if (declaredFillet > Math.max(width, depth) + EPS) return null;
     radii[corner] = declaredRound;
     fillets[corner] = declaredFillet;
   }
-  // 共享一条边的两个角部处理不能吃掉整条边（与 builder 的 edge budget 检查一致）。
-  const edges: Array<[Corner, Corner, number]> = [
-    ['sw', 'se', width], ['se', 'ne', depth], ['ne', 'nw', width], ['nw', 'sw', depth],
+  // 方向性边预算（与 builder 一致）：阳角吃两条邻边；凹弧默认吃出边、镜像吃入边，另一切点角外延伸不吃边。
+  const filletOn = (key: Corner, edge: 'in' | 'out'): number => {
+    if (fillets[key] <= 0) return radii[key];
+    const mirrored = Boolean(concaveFilletsOpen?.[key]);
+    return (edge === 'in') === mirrored ? fillets[key] : 0;
+  };
+  const edgeBudgets: Array<[number, number]> = [
+    [filletOn('sw', 'out') + filletOn('se', 'in'), width],
+    [filletOn('se', 'out') + filletOn('ne', 'in'), depth],
+    [filletOn('ne', 'out') + filletOn('nw', 'in'), width],
+    [filletOn('nw', 'out') + filletOn('sw', 'in'), depth],
   ];
-  for (const [a, b, length] of edges) {
-    const consumedA = fillets[a] > 0 ? fillets[a] : radii[a];
-    const consumedB = fillets[b] > 0 ? fillets[b] : radii[b];
-    if (consumedA + consumedB > length + EPS) return null;
+  for (const [used, length] of edgeBudgets) {
+    if (used > length + EPS) return null;
   }
 
   let netAreaM2 = width * depth;
@@ -334,7 +342,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     if (pricingForm === null && trade === 'gypsum_board') result.unclassifiedPricingFormIds.push(zone.id);
     if (trade === null) result.unclassifiedZoneIds.push(zone.id);
 
-    const treatment = resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets);
+    const treatment = resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
     if (!treatment) {
       // 渲染侧返回 null → 场景里没有这个分区，算量也不能有。
       result.invalidZoneIds.push(zone.id);

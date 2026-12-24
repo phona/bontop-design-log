@@ -1835,6 +1835,12 @@ export interface CeilingZone {
   bottom?: number;
   /** 宿主顶板底标高（米）：声明 bottom 时必填，用于 fail-closed 校验盒顶贴顶，不参与几何。 */
   host_top?: number;
+  /**
+   * 双眼皮台阶薄板 ledge（2026-12-24 餐厅/客厅内框边缘）：底面是台阶面、上方无封闭
+   * 空腔（错台立面在台阶后方），不作吊顶完成面/管线依托比较——路线从台阶下穿过
+   * 等同从内框开口穿过，由相邻边吊分区负责显形，避免同一路线重复报。
+   */
+  edge_ledge?: boolean;
   area?: [number, number, number, number];
   corner_radius?: number;
   /** 逐角圆角（米），键为平面角 nw/ne/se/sw；声明的角覆盖 corner_radius。 */

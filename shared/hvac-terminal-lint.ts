@@ -94,8 +94,8 @@ export interface LdDecoIntentionalBlank {
 }
 export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
-    mount_face: 'north', z: 4.30, x1: 7.4005, x2: 7.70,
-    basis: 'R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动；2026-11-30 阶段 2 重标：客厅西墙随 ceiling_living 带西界 7.15→7.4005，空白西端随之 7.15→7.4005（hvac.yaml supply_living reason 已登记）',
+    mount_face: 'north', z: 4.30, x1: 7.4005, x2: 8.2005,
+    basis: '2026-12-24 业主裁定R200定版：北行西装饰段收到西南角切点 x=8.2005，空白扩至 [7.4005,8.2005]（西带/弧面不贴百叶）；历史：R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动；2026-11-30 阶段 2 重标：客厅西墙随 ceiling_living 带西界 7.15→7.4005，空白西端随之 7.15→7.4005（hvac.yaml supply_living reason 已登记）',
   },
   {
     mount_face: 'south', z: 5.52, x1: 12.9404, x2: 13.4704,
@@ -106,8 +106,8 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）',
   },
   {
-    mount_face: 'north', z: 4.30, x1: 13.2204, x2: 13.4704,
-    basis: '2026-12-16 侧长底短定型：北行东端留 0.25m 实心白边（LD-deco-side-north 收到 x=13.2204）',
+    mount_face: 'north', z: 4.30, x1: 10.6655, x2: 13.4704,
+    basis: '2026-12-24 业主裁定R200定版：北行东装饰段收到东南角切点 x=10.6655（东立面10.8655−0.20），玄关侧不再延、弧面不包百叶，空白 [10.6655,13.4704]；历史：2026-12-16 侧长底短定型北行东端留0.25m实心白边（曾收到x=13.2204）',
   },
 ];
 
@@ -124,7 +124,8 @@ function issue(level: HvacTerminalLintLevel, code: string, message: string, term
 }
 
 function bandZones(ceiling: readonly CeilingZone[]): CeilingZone[] {
-  return ceiling.filter((zone) => zone.area !== undefined);
+  // 双眼皮台阶 ledge 不是风口宿主带（薄板无空腔），不得让口落在台阶条上冒充在带内。
+  return ceiling.filter((zone) => zone.area !== undefined && !zone.edge_ledge);
 }
 
 /** 侧装口享面容差（见 TERMINAL_FACE_PLANE_TOLERANCE_M），底装/检修口必须严格在界内。 */
