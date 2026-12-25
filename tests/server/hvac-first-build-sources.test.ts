@@ -53,12 +53,12 @@ function describeEntities() {
   return { sources, entities, diagnostics };
 }
 
-test('首建源（投影 + electrical + 宿主索引）解析出全部 37 个实体，外机在列、零诊断', () => {
+test('首建源（投影 + electrical + 宿主索引）解析出全部 39 个实体（2026-12-25体验方案（42移玄关/71贴南立面，未定版）终端净+2：新增面板/下出/玄关两装饰段、删北立面两装饰段），外机在列、零诊断', () => {
   const { sources, entities, diagnostics } = describeEntities();
   assert.equal(projection.hvac.status, 'implemented', '本契约要求 config 的 hvac 方案 A2 处于 implemented');
   assert.ok((sources.outdoor?.length ?? 0) > 0, '首建源没有外机：投影必须自带 hvac.outdoor（否则 outdoor_a2 解不出）');
   assert.deepEqual(diagnostics, [], `首建源不得产生定位诊断，实际：\n${diagnostics.join('\n')}`);
-  assert.equal(entities.length, 37, `首建源应解析出 37 个（2026-12-16 侧长底短删 13 端子，50→37；上一态 50 = 2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；可渲染实体，实际 ${entities.length}`);
+  assert.equal(entities.length, 39, `首建源应解析出 39 个（体验方案终端净+2，37→39；2026-12-16 侧长底短删 13 端子，50→37；上一态 50 = 2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；可渲染实体，实际 ${entities.length}`);
   assert.ok(
     entities.some((entity) => entity.objectId === 'hvac:A2:anchor:outdoor_a2'),
     '首建源缺 confirmed 外机锚点 outdoor_a2（外机不画 + 诊断 + 导出守卫拒绝）',

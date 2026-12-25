@@ -147,7 +147,14 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
   const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver || whiteLinear || whiteAbs ? 0xf7f7f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
   const statusLine = new THREE.LineBasicMaterial({ color: STATUS_COLOR[terminal.status] });
   const linearSlot = terminal.render_style === 'linear_slot';
-  if (terminal.system === 'access') {
+  if (terminal.kind === 'unit_panel') {
+    // 内机底面板本体（2026-12-25 体验方案，尺寸推算、厂家模板未核）：全白哑光平板 + 同色窄边框，
+    // 下出条/回风格栅由各自功能终端画在面板面上；面板不画状态线/状态框，避免读成检修口。
+    const panelWidth = terminal.length ?? 0.6;
+    const panelHeight = terminal.grille_height ?? 1.0;
+    group.add(new THREE.Mesh(new THREE.BoxGeometry(panelWidth, panelHeight, 0.015), body));
+    group.add(frameOutline(panelWidth, panelHeight, 0.018, frame));
+  } else if (terminal.system === 'access') {
     // DEC-2026-10-27-R03：检修口按 length×grille_height 出尺寸（缺省 0.45×0.42 保持旧行为）；
     // 框线即面板缝（平时可见的缝）+ 状态框（inferred 琥珀 = 暂定、待厂家图终核）。
     const panelWidth = terminal.length ?? 0.45;
@@ -165,12 +172,15 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
     const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.01), body);
     back.position.z = -0.008;
     group.add(back);
-    const slatCount = whiteLinear ? Math.max(10, Math.min(26, Math.round(height / 0.0105))) : Math.max(3, Math.min(7, Math.round(height / 0.04)));
-    const usable = height - (whiteLinear ? 0.02 : 0.024);
+    // white_abs_matte 底面回风格栅同细密口径：42 面板回风高 0.84 若按粗栅只剩 7 根，
+    // 读成大空格子框、误导面板观感判断（2026-12-25 体验方案截图验收发现）。
+    const fineSlats = whiteLinear || whiteAbs;
+    const slatCount = fineSlats ? Math.max(10, Math.min(40, Math.round(height / 0.021))) : Math.max(3, Math.min(7, Math.round(height / 0.04)));
+    const usable = height - (fineSlats ? 0.02 : 0.024);
     for (let i = 0; i < slatCount; i++) {
-      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, whiteLinear ? 0.0045 : 0.012, whiteLinear ? 0.012 : 0.03), frame);
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(width, fineSlats ? 0.0045 : 0.012, fineSlats ? 0.012 : 0.03), frame);
       slat.position.set(0, usable / 2 - (usable / (slatCount - 1)) * i, 0.004);
-      slat.rotation.x = whiteLinear ? 0.15 : 0.45;
+      slat.rotation.x = fineSlats ? 0.15 : 0.45;
       group.add(slat);
     }
     for (const endX of [-(width / 2), width / 2]) {

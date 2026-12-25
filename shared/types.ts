@@ -1940,12 +1940,12 @@ export interface HvacTerminal {
   reason?: string;
   /** 未决的结构化声明（issue #98 S2-A，与 reason 二选一）。 */
   blocker?: ComponentBlocker;
-  kind?: 'terminal' | 'condensate_drain_candidate' | 'decorative_louver';
+  kind?: 'terminal' | 'condensate_drain_candidate' | 'decorative_louver' | 'unit_panel';
   confirmed?: boolean;
   render_interior?: boolean;
   render_coordination?: boolean;
   mount_face?: 'north' | 'south' | 'east' | 'west' | 'bottom';
-  /** 风口长度（米），缺省按 system 给默认值（送风 0.8 / 回风 0.6）。 */
+  /** 风口长度（米，本地 x 向；mount_face=east/west 时映射到世界 z 向，bottom 时为世界 x 向宽、grille_height 为世界 z 向长），缺省按 system 给默认值（送风 0.8 / 回风 0.6）。unit_panel 底面板同口径：length=东西宽、grille_height=南北长。 */
   length?: number;
   /** 风口面板面漆：matte_white=标准浅灰塑料百叶（缺省）；matte_black=通长隐藏式风槽黑色内衬定制（客餐厅效果槽，DEC-2026-10-05-R16）；white_louver_black_slot=已退役（2026-12-16 白框黑线，2026-12-17 业主改全白线型款后不再使用）；white_linear_louver=白色线型风口（参考图第二款白色款：极窄白框+约13条极窄白色横栅细密排列、栅间深灰细缝，禁宽叶百叶/4–5条粗线/黑框整面黑槽）；white_abs_matte=全白哑光 ABS（底面短回风口兼检修口，融入白顶）。 */
   finish?: 'matte_white' | 'matte_black' | 'white_louver_black_slot' | 'white_linear_louver' | 'white_abs_matte';
@@ -2589,6 +2589,8 @@ export interface FurnishingItem {
   end_niche_width?: number;
   /** 屏风顶标高来源：由指定吊顶分区的房间板高减分区厚度解出，禁止写死顶标高。 */
   screen_top?: { ceiling_zone: string };
+  /** entry_half_height_cabinet 屏风开关：缺省/true 必须声明 screen_top；false=只保留双面矮柜本体（2026-12-25 业主体验方案取消通顶长虹屏风），且不得再声明 screen_top。 */
+  screen?: boolean;
   /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
   height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
@@ -2672,6 +2674,7 @@ export interface PlacedFurnishing {
   depth?: number;
   cabinetHeight?: number;
   screen_top?: { ceiling_zone: string };
+  screen?: boolean;
   countertopThickness?: number;
   curtain_cavity_m?: number;
   cutouts?: FurnishingCutout[];

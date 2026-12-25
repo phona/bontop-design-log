@@ -149,24 +149,24 @@
   room: living_dining
   type: socket
   absolute: true
-  host_intent: "ac_living 内机贴机取电（北缘边吊内，与内机中心 0.30m 固有偏移已登记）"
-  x: 10.0
-  z: 4.75
+  host_intent: "ac_living 内机贴机取电（北缘边吊内贴南立面机位西侧，配电图待厂家）"
+  x: 10.50
+  z: 5.26
   height: 2.5
   count: 1
-  note: "客厅空调内机电源（北缘边吊内，随内机北移）（与 ac_living 内机中心 x=10.30 存在 0.30m 固有偏移，同边吊内贴机取电口径，与 sock_dining_ac 完全对齐内机的处理不同，特此登记）；状态依据：归入 topology 回路 hvac_power_living（回路 pending 仅指配电图 breaker/线径），客厅空调内机贴机取电为设计声明→inferred；与内机中心固有偏移为登记口径，位置未实测"
+  note: "2026-12-25 体验方案（未定版）：71 机贴南立面中心 (10.80,5.26)，取电点随至 (10.50,5.26) 保持与机身中心 0.30m 固有偏移；厂家配电图未核，候选位非放线依据，方案反转回退 (10.0,4.75)。客厅空调内机电源（北缘边吊内，随内机北移）（与 ac_living 内机中心 x=10.30 存在 0.30m 固有偏移，同边吊内贴机取电口径，与 sock_dining_ac 完全对齐内机的处理不同，特此登记）；状态依据：归入 topology 回路 hvac_power_living（回路 pending 仅指配电图 breaker/线径），客厅空调内机贴机取电为设计声明→inferred；与内机中心固有偏移为登记口径，位置未实测"
   status: inferred
 
 - id: sock_dining_ac
   room: living_dining
   type: socket
   absolute: true
-  host_intent: "ac_dining 内机贴机取电（客餐厅北缘边吊西端，配电图待厂家）"
-  x: 8.00
-  z: 4.75
+  host_intent: "ac_dining 内机贴机取电（玄关吊顶内鞋柜上方机位，配电图待厂家）"
+  x: 11.36
+  z: 3.38
   height: 2.5
   count: 1
-  note: "餐厅空调内机电源（业主 2026-10-05 确认成交配置为 42T2；机位暂沿用客餐厅北缘边吊西端，与 sock_living_ac 同带；暂并入 hvac_power_living，最终供电分组以厂家正式配电图为准）。该内机为 P-SS 泵型；泵出口、电源/控制接法与冷凝水接驳按厂家资料待核，机位/风口和走线只作协调方案。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  note: "2026-12-25 体验方案（未定版）：42 机移玄关鞋柜上方中心 (11.36,3.38)，取电点随至机身中心同点（吊顶腔内贴机，room 仍 living_dining 与玄关电气点口径一致）；厂家配电图/泵接法未核，候选位非放线依据，方案反转回退 (8.00,4.75)。餐厅空调内机电源（业主 2026-10-05 确认成交配置为 42T2；机位暂沿用客餐厅北缘边吊西端，与 sock_living_ac 同带；暂并入 hvac_power_living，最终供电分组以厂家正式配电图为准）。该内机为 P-SS 泵型；泵出口、电源/控制接法与冷凝水接驳按厂家资料待核，机位/风口和走线只作协调方案。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
 
   status: pending
   blocker:
@@ -174,7 +174,7 @@
     owner: ["厂家"]
     trigger: "餐厅 42T2/P-SS 厂家正式配电图与安装资料到手"
     reverses_if: "厂家配电图另定供电分组、或泵型接法不同时，重定回路归属与控制线芯数"
-    rationale: "机位暂沿用客餐厅北缘边吊西端、暂并入 hvac_power_living，最终供电分组以厂家正式配电图为准；泵出口、电源/控制接法与冷凝水接驳按厂家资料待核"
+    rationale: "体验方案机位在玄关吊顶内（原客餐厅北缘边吊西端）、暂并入 hvac_power_living，最终供电分组以厂家正式配电图为准；泵出口、电源/控制接法与冷凝水接驳按厂家资料待核"
 - id: switch_living_entrance
   # S1-B 状态申报（issue #98）：依据 DEC-2026-09-08-R1 门垛中心 + DEC-2026-10-25-R01/10-26-R03 标定订正
   status: inferred

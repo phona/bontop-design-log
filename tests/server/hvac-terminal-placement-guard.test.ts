@@ -123,24 +123,29 @@ test('绿：validateProjectHvacFacts（加载期门禁）对现配置不抛—�
   validateProjectHvacFacts(hvacFacts, { electrical, ceiling });
 });
 
-test('绿：LD-deco 铺满 lint——4 行精确铺满 [7.4005,13.4704]，R18 两条有意空白显式登记', () => {
+test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西行沿 z 铺满 [2.0475,4.30]，有意空白显式登记', () => {
   const issues = lintHvacLdDecoBandFill({ terminals: diagram.terminals, ceiling });
   assert.deepEqual(issues, [], `铺满 lint 必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
   assert.deepEqual(LD_DECO_INTENTIONAL_BLANKS.map((blank) => `${blank.mount_face}@${blank.z}:${blank.x1}-${blank.x2}`), [
-    'north@4.3:7.4005-8.2005', // 2026-12-24 R200：西装饰段收到西南角切点
     'south@5.52:12.9404-13.4704',
     'south@5.52:7.4005-7.6505',
-    'north@4.3:10.6655-13.4704', // 2026-12-24 R200：东装饰段收到东南角切点，玄关侧不延
+    // 2026-12-25 体验方案：设备横带北立面功能段+装饰段全删封平，北行两条空白登记随行删除；
+    // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
+    'west@11.06:2.0475-2.65',
+    'west@11.06:4.11-4.3',
   ]);
   // 铺满证据（A survey2 §C tiles band exactly 同口径）：两行底面行的装饰+功能段并集端点。（2026-11-27 量房回填：带 [7.20,13.40]→[7.15,13.37]；2026-11-30 阶段 2 重标：ceiling_living 带 →[7.4005,13.4704]。）
   const rowSegments = (z: number): Array<[number, number]> => diagram.terminals
     .filter((terminal) => terminal.mount_face === 'bottom' && Math.abs(terminal.position.z - z) < 1e-9)
     .map((terminal) => [terminal.position.x - terminal.length! / 2, terminal.position.x + terminal.length! / 2] as [number, number])
     .sort((a, b) => a[0] - b[0]);
-  // 2026-12-16 侧长底短：底面通长行取消，只剩两段短回风（z=4.705），无底装饰段。
+  // 2026-12-16 侧长底短：底面通长行取消，无底装饰段；2026-12-25 体验方案底面为
+  // 71 回风（z=5.14）+ 42 底面板下出/回风/面板本体（z=3.38），面板是 unit_panel 不是装饰百叶。
   assert.equal(diagram.terminals.filter((t) => t.mount_face === 'bottom' && t.kind === 'decorative_louver').length, 0, '底面不得再有装饰百叶带');
-  assert.deepEqual(rowSegments(4.705).length, 2, '底面只剩客厅/餐厅两段短回风口');
+  assert.equal(rowSegments(5.14).length, 1, '客厅底面只剩 71 独立短回风口（不恢复下出）');
+  assert.ok(diagram.terminals.some((t) => t.id === 'panel_dining' && t.kind === 'unit_panel'), '42 底面板本体为 unit_panel 实体');
+  assert.ok(!diagram.terminals.some((t) => t.mount_face === 'north' && Math.abs(t.position.z - 4.30) < 1e-9), '设备横带北立面（z=4.30）封平：该面无任何终端');
 });
 
 test('客厅东边带与南行槽全长保持 30mm 净距（不能只测风口中心）', () => {
@@ -227,16 +232,16 @@ test('红：把 R18 有意空白堵上 → ld_deco_row_fills_intentional_blank�
     id: 'LD-deco-probe-blank-filler',
     status: 'pending',
     system: 'decorative',
-    position: { x: 7.45, y: 2.65, z: 4.30 },
-    mount_face: 'north',
-    length: 0.5,
+    position: { x: 7.525, y: 2.65, z: 5.52 },
+    mount_face: 'south',
+    length: 0.25,
     kind: 'decorative_louver',
     confirmed: false,
     render_interior: true,
     render_coordination: false,
     finish: 'matte_black',
     render_style: 'linear_slot',
-    reason: '探针：企图用装饰段补 [7.15,7.70] 正交交接空白',
+    reason: '探针：企图用装饰段补南行西端实心白边空白 [7.4005,7.6505]',
   };
   const issues = lintHvacLdDecoBandFill({ terminals: [...diagram.terminals, blankFiller], ceiling });
   assert.ok(codesOf(issues).includes('ld_deco_row_fills_intentional_blank'),
@@ -261,8 +266,7 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
  // 2026-11-27 量房回填：儿童房南墙边吊北移至 z[3.25,3.75]（带心 3.5），检修口随内机北移 0.5m；2026-11-30 阶段 2 几何重标（B2）：ceiling_child_ac 带心 3.5→3.8025，本口按新带相对位置跟随至 3.8025；x=4.25、y=2.49 不动
     ['return_parent', [6.6354, 2.49, 5.81]], // 2026-12-22 PR #379 书房边吊收0.60m、回风改机身正下方回检一体：6.26→5.81；2026-12-16 下出风居中到门头正中：回风让位 6.15→6.26
     ['supply_master', [2.2229, 2.62, 5.495]], // 2026-11-27 为 5.44；2026-12-03 +0.055→5.495（南缘5.51−0.015）；2026-12-04 贴墙边吊北移→4.5375、送风对准床尾 x=2.2654；同日再裁定梁加宽到与走廊同深 1.4575m（南缘回 5.51），风口贴新南立面重置 4.5375→5.495（−0.015）；x=2.2654、y=2.62 不动
-    ['supply_living', [10.10, 2.65, 5.52]], // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
-    ['LD-deco-side-north', [10.63275, 2.65, 4.30]], // 2026-12-24 R200定版收到东南角切点x[10.60,10.6655]；历史：2026-11-27 量房回填：客厅东墙 13.40→13.37，段长 3.7→3.67m、中心 x=11.535；2026-11-30 阶段 2 几何重标（B2）：带东界 13.37→13.4704、西端 9.70 不动，段长 3.67→3.7704m、中心 x=11.5852；y=2.65、z=4.30 不动
+    ['supply_living', [10.80, 2.65, 5.52]], // 2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，中心 10.10→10.80； // 2026-11-27 量房回填：客厅北缘边吊南缘 5.55→5.455，风口中心随之北移至 5.465（南缘外 0.01m）；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.055m，本口随至 5.52；2026-12-06 业主裁定（客厅边吊尺寸审计）：有效段东端 13.20→13.09、长 3.5→3.39m，中心 x 11.45→11.395（西端 9.70 不动）；y=2.65、z=5.52 不动
   ];
   for (const [id, expected] of pins) {
     const terminal = diagram.terminals.find((item) => item.id === id);
@@ -271,8 +275,9 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
   }
   // 散文改字对象里的 anchor（冷凝出口候选住 anchors 不住 terminals）——坐标原样。
   // 餐厅冷凝出口候选是路由假设（reason 明言 2.52m 自然排水口及坐标均为假设，须厂家
-  // 图确认），不是设计定值：它相对餐厅内机中心的偏移才是规则——机位中心西 0.40m、
-  // 北 0.41m（reason 载明的偏移量），机位移动时候选须跟随；高度与客厅出口候选共用
+  // 图确认），不是设计定值：它相对餐厅内机中心的偏移才是规则——2026-12-25 体验方案
+  // 42 机移玄关后候选在底面板南侧：机位中心西 0.16m、南 0.57m（reason 载明的偏移量，
+  // 原横带机位西 0.40/北 0.41 作废），机位移动时候选须跟随；高度与客厅出口候选共用
   // 同一自然排水口假设（两候选 y 相等）。若内机移位而候选未跟随，这里即红。
   const diningCandidate = diagram.anchors.find((anchor) => anchor.id === 'condensate_dining_outlet_candidate')!;
   assert.ok(diningCandidate, '缺少 condensate_dining_outlet_candidate');
@@ -283,20 +288,20 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
   const diningUnitZone = zoneById.get(diningUnit.ref.id);
   assert.ok(diningUnitZone, `吊顶机位 ${diningUnit.ref.id} 必须存在`);
   assert.ok(diningUnitZone.x !== undefined && diningUnitZone.z !== undefined, '吊顶机位须声明 x/z');
-  assert.ok(Math.abs(diningCandidate.position.x - (diningUnitZone.x - 0.40)) < 1e-9,
-    `餐厅冷凝出口候选 x 应为机位中心西 0.40m：机位 ${diningUnitZone.x}，候选 ${diningCandidate.position.x}`);
-  assert.ok(Math.abs(diningCandidate.position.z - (diningUnitZone.z - 0.41)) < 1e-9,
-    `餐厅冷凝出口候选 z 应为机位中心北 0.41m：机位 ${diningUnitZone.z}，候选 ${diningCandidate.position.z}`);
+  assert.ok(Math.abs(diningCandidate.position.x - (diningUnitZone.x - 0.16)) < 1e-9,
+    `餐厅冷凝出口候选 x 应为机位中心西 0.16m：机位 ${diningUnitZone.x}，候选 ${diningCandidate.position.x}`);
+  assert.ok(Math.abs(diningCandidate.position.z - (diningUnitZone.z + 0.57)) < 1e-9,
+    `餐厅冷凝出口候选 z 应为机位中心南 0.57m（底面板南侧）：机位 ${diningUnitZone.z}，候选 ${diningCandidate.position.z}`);
   const livingCandidate = diagram.anchors.find((anchor) => anchor.id === 'condensate_living_outlet_candidate')!;
   assert.ok(livingCandidate?.position, '缺少 condensate_living_outlet_candidate');
   assert.equal(diningCandidate.position.y, livingCandidate.position.y,
     '两间冷凝出口候选须共用同一自然排水口高度假设');
 });
 
-test('钉：branch_dining 对齐 MEP 2.6（裁定三），x/z 未动；其余 4 个 branch 位置一个不动（裁定四）', () => {
+test('钉：branch_dining 对齐 MEP via 节点（2026-12-25 体验方案东移至 11.36,2.6,4.3）；其余 4 个 branch 位置一个不动（裁定四）', () => {
   const dining = diagram.anchors.find((anchor) => anchor.id === 'branch_dining')!;
-  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [8.0, 2.6, 4.3],
-    'branch_dining y 2.55→2.6 是 S2 唯一坐标改动（DEC-2026-10-06-R5 明文 A 区冷媒 2.60）');
+  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [11.36, 2.6, 4.3],
+    '2026-12-25 体验方案 42 机移玄关，branch 随 MEP refrigerant-dining via 解算点东移至机身正南 (11.36,2.60,4.30)，parity 门禁仍逐位对账；y=2.6 为 DEC-2026-10-06-R5 明文 A 区冷媒标高');
   assert.equal((dining as import('../../shared/hvac-terminal-lint.js').HvacAnchorWithSchematicOnly).schematic_only, undefined,
     'branch_dining 自称沿用 MEP 节点，不打示意标（走对齐路径）');
   const pins: Array<[string, [number, number, number]]> = [
@@ -337,7 +342,7 @@ test('钉：route 总数 33 不变——底装第二出口补 route 已撤下（
   // 2026-12-09 冷凝水候选重整：删客卫五个候选点/Y 型锚点/作废示意主管，新增
   // condensate_platform_discharge 终点；按 config/hvac.yaml 本夹具实算 routes=31
   // （旧钉值 33）。底送 route 撤下的登记语义不变。
-  assert.equal(diagram.routes.length, 31, 'S2 撤下底送 route + 2026-12-09 冷凝水候选重整后 routes=31');
+  assert.equal(diagram.routes.length, 32, '2026-12-25 体验方案补 supply_dining_down_route（42 双出风下出口为真实第二功能终端，宿主关系供 lint 解析；§6.3-10 未裁口径随体验方案显形、合并前须业主裁定）31→32');
   const targets = new Set(diagram.routes.filter((route) => route.system === 'supply_air' || route.system === 'return_air').map((route) => route.to));
   for (const id of ['supply_living_bottom', 'supply_dining_bottom']) {
     assert.ok(!diagram.terminals.some((t) => t.id === id), `${id} 已随侧长底短删除（底出风封堵、无底面风口）`);

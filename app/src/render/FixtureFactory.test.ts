@@ -178,6 +178,29 @@ describe('entry storage fixtures', () => {
     expect(leds).toHaveLength(0);
   });
 
+  it('screen: false builds only the double-sided cabinet body, no screen parts (2026-12-25 体验方案取消屏风)', () => {
+    const cabinet = buildEntryHalfHeightCabinet({ width: 1.46, depth: 0.45, cabinetHeight: 1.05 });
+    cabinet.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(cabinet).getSize(new THREE.Vector3());
+    expect(size.x).toBeCloseTo(1.49, 6);
+    expect(size.y).toBeCloseTo(1.05, 6);
+    expect(size.z).toBeCloseTo(0.47, 6);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'screen_frame')).toHaveLength(0);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'fluted_glass')).toHaveLength(0);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'door_front')).toHaveLength(3);
+    expect(cabinet.children.filter((child) => child.userData.materialRole === 'drawer_front')).toHaveLength(3);
+    expect(cabinet.children.some((child) => child.userData.part === 'countertop')).toBe(true);
+    // 声明纪律：screen:false 与 screen_top 并存即抛；两者皆缺也抛（不静默丢屏风）。
+    const base: FurnishingItem = {
+      type: 'entry_half_height_cabinet', id: 'ld.entry_half_height_cabinet',
+      support: { kind: 'floor' }, x: 11.3604, z: 3.38, rotation: 90,
+      width: 1.46, depth: 0.45, cabinetHeight: 1.05,
+    };
+    expect(() => sharedFixtures.buildFurnishingModel({ ...base, screen: false, screen_top: { ceiling_zone: 'ceiling_entry_foyer' } })).toThrow(/screen: false/);
+    expect(() => sharedFixtures.buildFurnishingModel({ ...base })).toThrow(/screen_top/);
+    expect(sharedFixtures.buildFurnishingModel({ ...base, screen: false })).not.toBeNull();
+  });
+
   it('routes furniture glass through the registered material provider on every scene build', () => {
     const item: FurnishingItem = {
       type: 'entry_half_height_cabinet',

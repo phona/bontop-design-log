@@ -25,12 +25,12 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   assert.deepEqual(northBand?.concave_fillets, { sw: 0.20 }, 'SE 镜像凹弧已取消，只剩 SW 阴角（2026-12-24 R100→R200 四角统一）');
   assert.equal(northBand?.concave_fillets_open, undefined, 'SE 凹弧取消后不再有 concave_fillets_open');
   assert.equal(northBand?.corner_radii, undefined, '北带 SE 正交收头，不加阳角圆');
-  assert.deepEqual(northBand?.area, [8.0005, 1.345, 10.8655, 2.0475]); // 2026-12-23 封平实体化：北缘延至厨房内侧墙面 z=1.345 包过墙厚、东缘收至东墙西完成面 x=10.8655 与玄关/墙面齐平
+  assert.deepEqual(northBand?.area, [8.0005, 1.345, 11.06, 2.0475]); // 2026-12-25体验方案（42移玄关/71贴南立面，未定版）：北带东缘延至玄关吊顶西脸 x=11.06 齐平（原东墙西完成面 10.8655）；2026-12-23 封平实体化北缘延至厨房内侧墙面 z=1.345
   // 2026-12-22 业主裁定 C：凸弧外角全改直角——规则断言：西带无正半径阳角（声明缺失或全 0 均可），只留 SE 凹弧
   assert.ok(Object.values(westBand?.corner_radii ?? {}).every((r) => !r), '西带 NW 凸弧已改直角，不得有正半径 corner_radii');
   assert.deepEqual(westBand?.concave_fillets, { se: 0.20 }); // 2026-12-24 R200
   // 2026-12-16 补餐厅高顶东北/东南两内角、2026-12-24 半径 R100→R200：玄关北缘对齐餐厅北带南缘 2.0475、南缘对齐设备带北缘 4.30（为使圆弧与相邻立面相切）
-  assert.deepEqual(foyer?.area, [10.8655, 2.0475, 12.8855, 4.30]); // 2026-12-23 西缘拉到墙西完成面与北带东缘齐平，消错台缺口
+  assert.deepEqual(foyer?.area, [11.06, 2.0475, 12.8855, 4.30]); // 2026-12-25体验方案（42移玄关/71贴南立面，未定版）：玄关吊顶西缘 10.8655→11.06（西立面开42侧出百叶拉通1460），与北带东缘齐平
   assert.deepEqual(foyer?.concave_fillets, { nw: 0.20, sw: 0.20 });
   assert.deepEqual(foyer?.concave_fillets_open, { sw: 'nw' }); // 阶段 2 重标 + 2026-12-04 最终裁定：西缘西扩至柱线 10.9855（撤销口字东边带方案）；2026-12-07 业主裁定拉平到厨房东墙外皮 10.8655，南缘 2.155、东缘 12.8855、北缘 4.267
 });
@@ -48,7 +48,7 @@ test('2026-12-03 业主裁定：门头盒 SE 正交收头（取消镜像凹弧�
   assert.ok(group);
   const box = new Box3().setFromObject(group!);
   // 正交收头在下述 outline 断言里按 SE 角点验证；bbox.max.z 因 SW 阴角自身西缘切点 (8.0005,2.1975) 仍到 2.1975，不能用来判 SE
-  assert.ok(Math.abs(box.max.x - 10.8655) < 0.01, `轮廓东界应收至墙西完成面 10.8655，实际 ${box.max.x}`);
+  assert.ok(Math.abs(box.max.x - 11.06) < 0.01, `轮廓东界应收至玄关吊顶西脸 11.06（2026-12-25体验方案（42移玄关/71贴南立面，未定版）北带东延），实际 ${box.max.x}`);
   // 垂向：厚 0.32，builder 默认原顶 2.8 → 底 2.482 / 顶 2.802
   assert.ok(Math.abs(box.min.y - 2.482) < 0.01 && Math.abs(box.max.y - 2.802) < 0.01, `底面 2.482 / 原顶 2.802，实际 ${box.min.y} / ${box.max.y}`);
 

@@ -463,9 +463,12 @@ test('行一致性：回风行居中对齐（侧长底短无下出风行），�
   // 回风行 = 终端声明 z；终端声明 z 须为裁定值 4.705（DEC-2026-10-19-R02 居中行，2026-11-28 业主裁定 B3 两排北移 0.0475m 至吊顶带新中心 4.8775；2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带改 [7.4005,4.355,13.4704,5.51]，两个底面行整行 +0.0275m，回风行 4.6775→4.705。）
   // 下出风行 = 路由 via 声明 z；声明值须为裁定值 5.105（同裁定；2026-11-30 阶段 2 几何重标（B2）同样整行 +0.0275m，4.705+0.40=5.105 保持两排 相距 0.40m）。
   // 两排相距 0.40m，边吊中心 4.8775 ± 0.20。
-  for (const [routeId, terminalId] of [['return-air-living', 'return_living'], ['return-air-dining', 'return_dining']] as const) {
+  // 2026-12-25 体验方案（未定版）：71 贴南立面、底回风中心 z=5.14（机身正下方南半）；
+  // 42 移玄关鞋柜上方、回风格栅在底面板靠东，中心 z=3.38（与鞋柜/机身同轴）。
+  // 原裁定居中行 4.705（DEC-2026-10-19-R02）随体验方案让位，方案反转须同步回退本表。
+  for (const [routeId, terminalId, rowZ] of [['return-air-living', 'return_living', 5.14], ['return-air-dining', 'return_dining', 3.38]] as const) {
     const terminal = terminalOf(terminalId);
-    assert.equal(terminal.position!.z, 4.705, `${terminalId} 终端 z 须为裁定居中行 4.705（DEC-2026-10-19-R02，2026-11-28 B3 北移 0.0475m；2026-11-30 阶段 2 重标整行 +0.0275m）`);
+    assert.equal(terminal.position!.z, rowZ, `${terminalId} 终端 z 须为体验方案行值 ${rowZ}`);
     const pts = pointsOf(routeId);
     assert.ok(Math.abs(pts[pts.length - 1].z - terminal.position!.z) <= 1e-9, `${routeId} 回风行须为终端声明 z`);
     assert.ok(pts.slice(1, -1).every((p) => p.y === routeOfProject(routeId).via_height), `${routeId} via 高度须全为路由声明 via_height`);
@@ -483,17 +486,19 @@ test('行一致性：回风行居中对齐（侧长底短无下出风行），�
   }
 });
 
-test('C2：via_height 2.66→2.60 单点改动，两 via 点同动、其余 11 条逐字节不动；恢复逐字节还原', () => {
+test('C2：via_height 2.66→2.60 单点改动，via 点同动、其余 11 条逐字节不动；恢复逐字节还原', () => {
   const baseline = airPoints(resolveMepRoutes(project, realSources));
   const moved = structuredClone(project);
   (moved.routes.find((route) => route.id === 'supply-air-living')! as Record<string, unknown>).via_height = 2.60;
   const movedPoints = airPoints(resolveMepRoutes(moved, realSources));
   const living = JSON.parse(movedPoints['supply-air-living']) as Array<{ x: number; y?: number; z: number }>;
   const livingRoute = project.routes.find((route) => route.id === 'supply-air-living')!;
-  assert.equal(living[1].y, 2.60, 'via1 高度须随 via_height 改动');
-  assert.equal(living[2].y, 2.60, 'via2 高度须随 via_height 改动');
+  // 2026-12-25 体验方案：71 机身中心 x 与南槽中心同为 10.80，via 两拐点重合退化为单拐点
+  // （z=5.35），点列 from/via/to 共 3 点。
+  assert.equal(living.length, 3, 'supply-air-living 点列应为 from/via/to 三点（单拐点）');
+  assert.equal(living[1].y, 2.60, 'via 高度须随 via_height 改动');
   assert.equal(living[0].y, livingRoute.from_height, 'from 高度不得动');
-  assert.equal(living[3].y, livingRoute.to_height, 'to 高度不得动');
+  assert.equal(living[2].y, livingRoute.to_height, 'to 高度不得动');
   for (const id of AIR_IDS.filter((item) => item !== 'supply-air-living')) {
     assert.equal(movedPoints[id], baseline[id], `${id} must not move`);
   }
@@ -514,9 +519,10 @@ test('C2：terminal supply_living 东移 0.30m，终端侧步跟随、机端步�
   assert.deepEqual(living.unresolved, []);
   const baseFromX = routeOf(resolveMepRoutes(project, realSources), 'supply-air-living').from!.x;
   const movedTerminalX = realSources.hvacTerminals.find((t) => t.id === 'supply_living')!.position!.x + 0.30;
-  assert.ok(Math.abs(living.points[1].x - baseFromX) <= 1e-9, 'via1（from.x）不得动');
-  assert.ok(Math.abs(living.points[2].x - movedTerminalX) <= 1e-9, 'via2（to.x）须跟随终端');
-  assert.ok(Math.abs(living.points[3].x - movedTerminalX) <= 1e-9, 'to 端点须跟随终端');
+  // 体验方案单拐点：via（from.x）不动、to 端点跟随终端，末段斜接由正交不变式另行把守
+  // （终端东移的合成探针下末段为斜段，本探针只核 x 跟随语义）。
+  assert.ok(Math.abs(living.points[1].x - baseFromX) <= 1e-9, 'via（from.x）不得动');
+  assert.ok(Math.abs(living.points[2].x - movedTerminalX) <= 1e-9, 'to 端点须跟随终端');
   const movedPoints = airPoints(moved);
   for (const id of AIR_IDS.filter((item) => item !== 'supply-air-living')) {
     assert.equal(movedPoints[id], baseline[id], `${id} must not move`);
@@ -547,9 +553,9 @@ test('C2：内机 ac_living 东移 0.20m，living 系三条 from 与机端步跟
   }
   // 机端步（from.x）跟随、终端侧步不动：逐点核对 living 系两条的 x 序列。
   const living = moved.routes.find((item) => item.route.id === 'supply-air-living')!;
-  assert.deepEqual(living.points.map((p) => p.x), [movedFromX, movedFromX, terminalX('supply_living'), terminalX('supply_living')]);
+  assert.deepEqual(living.points.map((p) => p.x), [movedFromX, movedFromX, terminalX('supply_living')]); // 体验方案单拐点
   const ret = moved.routes.find((item) => item.route.id === 'return-air-living')!;
-  assert.deepEqual(ret.points.map((p) => p.x), [movedFromX, movedFromX, movedFromX, terminalX('return_living'), terminalX('return_living')]);
+  assert.deepEqual(ret.points.map((p) => p.x), [movedFromX, movedFromX, terminalX('return_living')]); // 体验方案单拐点（原三拐点在 from.x==to.x 时后两点重合）
   const movedPoints = airPoints(moved);
   for (const id of AIR_IDS.filter((item) => !(livingIds as ReadonlyArray<string>).includes(item))) {
     assert.equal(movedPoints[id], baseline[id], `${id} must not move`);
@@ -565,13 +571,13 @@ test('C3：12 条风管 lint findings 计数+码与基线一致，DXF 与算量�
   // 剪力墙索引，数字只对本用例的 lint 调用成立，与 verify:mep 全量口径不同）。设计档曾把本表放宽成
   // 「code 在允许集内」；落地按「实算钉、不放宽」改回逐条计数 + 码表。
   const expectedCounts: Record<string, number> = {
-    'supply-air-living': 0, 'return-air-living': 2, 'supply-air-master': 0, 'return-air-master': 1, // 合并树实算：return-air-living 1→2（远端冷凝水改排北平台新增 1 处 route_overlap 保留）；supply-air-master 1→0（HEAD 主卧吸顶灯移位后近距消失）；历史沿革：2026-11-23 通长假梁送回风支管收进梁内，送回风同批近距消失；2026-11-26/27 量房回填 ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点不再低于完成面；2026-11-28 B3 两排末端北移 0.0475m，回风行 4.725→4.6775，近距转 route_overlap；2026-12-06 走地整改落地：return-air-living 的 4 处 route_overlap 随走地路线离开吊顶层消失（5→1）
+    'supply-air-living': 0, 'return-air-living': 1, /* 2026-12-25体验方案71贴南立面回风移机身下方，route_overlap消失2→1 */ 'supply-air-master': 0, 'return-air-master': 1, // 合并树实算：return-air-living 1→2（远端冷凝水改排北平台新增 1 处 route_overlap 保留）；supply-air-master 1→0（HEAD 主卧吸顶灯移位后近距消失）；历史沿革：2026-11-23 通长假梁送回风支管收进梁内，送回风同批近距消失；2026-11-26/27 量房回填 ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点不再低于完成面；2026-11-28 B3 两排末端北移 0.0475m，回风行 4.725→4.6775，近距转 route_overlap；2026-12-06 走地整改落地：return-air-living 的 4 处 route_overlap 随走地路线离开吊顶层消失（5→1）
     'supply-air-study': 0, 'return-air-study': 2, 'supply-air-parent': 2, 'return-air-parent': 1, // 2026-12-22 PR #379 三房边吊收0.60m 回风改机身正下方回检一体、起终点重合：return-air-study/parent/child 各新增 nonphysical_route+ceiling_clearance_unverified // 2026-12-16 侧长底短槽心移位后支管改正交折线，supply-air-study overlap 消失 1→0
     'supply-air-child': 1, // 2026-12-19儿童房北移350北开关线改道，findings2→1
-    'return-air-child': 1, 'supply-air-dining': 1, 'return-air-dining': 2, // 2026-12-16 侧长底短 return_dining 移至内机近旁，findings 2→3 实算 // 2026-12-16 弱电不走吊顶删 weak-ap-master，supply-air-dining route_overlap 1 处随删 2→1 // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6；2026-12-06 走地整改落地：supply-air-dining 的 4 处 route_clearance_unverified 与 return-air-dining 的 4 处 route_overlap 随走地路线离开吊顶层消失（各 5→1）
+    'return-air-child': 1, 'supply-air-dining': 0, /* 2026-12-25体验方案42侧送退化75mm短接，route_clearance消失1→0 */ 'return-air-dining': 2, // 2026-12-16 侧长底短 return_dining 移至内机近旁，findings 2→3 实算 // 2026-12-16 弱电不走吊顶删 weak-ap-master，supply-air-dining route_overlap 1 处随删 2→1 // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6；2026-12-06 走地整改落地：supply-air-dining 的 4 处 route_clearance_unverified 与 return-air-dining 的 4 处 route_overlap 随走地路线离开吊顶层消失（各 5→1）
   };
   const expectedCodes: Record<string, string[]> = {
-    'return-air-living': ['ceiling_clearance_unverified', 'route_overlap'], // 2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap，合并树保留）；历史：2026-11-28 B3 回风行北移后近距转 route_overlap，2026-12-06 走地整改 4 处 route_overlap 消失
+    'return-air-living': ['ceiling_clearance_unverified'], // 2026-12-25体验方案回风移位后route_overlap消失；2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap，合并树保留）；历史：2026-11-28 B3 回风行北移后近距转 route_overlap，2026-12-06 走地整改 4 处 route_overlap 消失
     // 2026-12-09 主卧吸顶灯 (1.70,6.00)→(2.90,6.85)：strong-light-bedrooms-master-bed-north 起点 x=1.70→2.90，
     // 与 supply-air-master 的近距 route_overlap 消失（0.033m 关系不再成立），合并树 supply-air-master findings 1→0。
     'return-air-master': ['nonphysical_route'], // 2026-12-04 主卧梁贴墙+加宽：回风路由起终点重合，新增 1 处 nonphysical_route（与 mep-hvac-lint 基线同步）：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
@@ -581,7 +587,7 @@ test('C3：12 条风管 lint findings 计数+码与基线一致，DXF 与算量�
     'return-air-parent': ['nonphysical_route'], // 2026-12-22 PR #379 同上 // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，ceiling_clearance_unverified 消失，findings 清零
     'supply-air-child': ['route_clearance_unverified'], // 2026-12-22 PR #379 儿童房边吊收0.60m 送风口南移后近距由 route_overlap 转 route_clearance_unverified（机器实算） // 2026-12-03 儿童房床/桌摆位修正：strong-power-child 与 childbed 路由改贴西墙，送风管近距告警消失
     'return-air-child': ['nonphysical_route'], // 2026-12-22 PR #379 同上 // 2026-12-03 儿童房床/桌摆位修正：strong-power-parent-child-childbed 改贴西墙，回风管近似包络重叠消失
-    'supply-air-dining': ['route_clearance_unverified'], // 2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_clearance_unverified）；2026-11-26/27 回填：+1 route_overlap（vs weak-ap-master seg#4，0.020m；其 2.51→2.65 升位所致）；2026-11-28 家具/走线委托实施：+1 route_clearance_unverified（strong-light-entry-night-mid 走廊轴 conduit 与送风段 #1 近距 <0.03m，高程分离）；2026-12-06 走地整改落地：4 处 route_clearance_unverified 随走地路线消失
+    'supply-air-dining': [], // 2026-12-25体验方案短接后清零；此前2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_clearance_unverified）；2026-11-26/27 回填：+1 route_overlap（vs weak-ap-master seg#4，0.020m；其 2.51→2.65 升位所致）；2026-11-28 家具/走线委托实施：+1 route_clearance_unverified（strong-light-entry-night-mid 走廊轴 conduit 与送风段 #1 近距 <0.03m，高程分离）；2026-12-06 走地整改落地：4 处 route_clearance_unverified 随走地路线消失
     'return-air-dining': ['ceiling_clearance_unverified', 'route_overlap'], // 2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap）；2026-11-28 业主裁定 B3：同 living 机理，3 处转 route_overlap +1 weak-ap-master route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）；2026-12-06 走地整改落地：4 处 route_overlap 随走地路线消失
   };
   let total = 0;
@@ -591,7 +597,7 @@ test('C3：12 条风管 lint findings 计数+码与基线一致，DXF 与算量�
     assert.equal(found.length, expectedCounts[id], `${id} findings ${found.length} !== ${expectedCounts[id]}`);
     if (expectedCodes[id]) assert.deepEqual(found.map((issue) => issue.code).sort(), [...expectedCodes[id]].sort(), `${id} codes`);
   }
-  assert.equal(total, 13, '12 条风管 findings 合计须为 13（2026-12-22 PR #379 三条回风起终点重合 study +1、parent/child 各 +1，10→13；2026-12-19儿童房北移350 supply-air-child 2→1；此前须为13（2026-12-16 侧长底短删 2 条底出风支管 −2、return-air-dining +1、supply-air-study 正交化 −1，15→13；上一态 15 = 2026-12-16 弱电不走吊顶删 weak-ap-master，16→15；上一态 16 = 2026-12-16 四间卧室书房下出风口支管等 +4 按实算；合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
+  assert.equal(total, 11, '12 条风管 findings 合计须为 11（2026-12-25体验方案：return-air-living route_overlap消失、supply-air-dining短接清零，13→11；2026-12-22 PR #379 三条回风起终点重合 study +1、parent/child 各 +1，10→13；2026-12-19儿童房北移350 supply-air-child 2→1；此前须为13（2026-12-16 侧长底短删 2 条底出风支管 −2、return-air-dining +1、supply-air-study 正交化 −1，15→13；上一态 15 = 2026-12-16 弱电不走吊顶删 weak-ap-master，16→15；上一态 16 = 2026-12-16 四间卧室书房下出风口支管等 +4 按实算；合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
 
   // DXF 与 lint/takeoff 同读统一出口：健康态 errors 为空、含本批路线标注。
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };

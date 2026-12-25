@@ -121,8 +121,8 @@ export interface EntryHalfHeightCabinetSpec {
   depth: number;
   /** 矮柜含台面的总高（y=0→cabinetHeight）。 */
   cabinetHeight: number;
-  /** 屏风顶，只来自 screen_top 指定的吊顶分区完成面底标高。 */
-  screenTop: number;
+  /** 屏风顶，只来自 screen_top 指定的吊顶分区完成面底标高；undefined=无屏风，只建双面矮柜本体（screen: false）。 */
+  screenTop?: number;
 }
 
 /** 家具屏风顶解算所需的只读上下文；生产/校验入口必须提供，缺失即失败。 */
@@ -2769,8 +2769,9 @@ export function resolveFurnishingScreenTop(
  */
 export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): THREE.Group {
   const { width, depth, cabinetHeight, screenTop } = spec;
-  if (![width, depth, cabinetHeight, screenTop].every((value) => Number.isFinite(value) && value > 0)) {
-    throw new RangeError(`entry_half_height_cabinet width/depth/cabinetHeight/screenTop 必须为有限正数（收到 ${width}/${depth}/${cabinetHeight}/${screenTop}）`);
+  if (![width, depth, cabinetHeight].every((value) => Number.isFinite(value) && value > 0)
+    || (screenTop !== undefined && !(Number.isFinite(screenTop) && screenTop > 0))) {
+    throw new RangeError(`entry_half_height_cabinet width/depth/cabinetHeight 必须为有限正数、screenTop 声明时亦然（收到 ${width}/${depth}/${cabinetHeight}/${screenTop}）`);
   }
   const countertopThickness = 0.04;
   const bodyBottom = 0.15;
@@ -2779,9 +2780,9 @@ export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): T
   const doorTop = bodyTop - bandHeight;
   const doorHeight = doorTop - bodyBottom;
   const glassBottom = cabinetHeight + 0.03;
-  const glassTop = screenTop - 0.03;
+  const glassTop = screenTop === undefined ? glassBottom : screenTop - 0.03;
   const glassHeight = glassTop - glassBottom;
-  if (bodyTop <= bodyBottom || doorHeight <= 0 || glassHeight <= 0) {
+  if (bodyTop <= bodyBottom || doorHeight <= 0 || (screenTop !== undefined && glassHeight <= 0)) {
     throw new RangeError(`entry_half_height_cabinet 竖向尺寸不成立：bodyTop=${bodyTop}, doorHeight=${doorHeight}, glassHeight=${glassHeight}`);
   }
 
@@ -2828,28 +2829,31 @@ export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): T
 
   // 柜底灯带 2026-12-19 业主裁定取消（不预留灯带槽/驱动位），模型不再建 LED 条。
 
-  // 屏风：柜体东西向中线（local z=0）；立柱顶抵顶轨下沿，绝不越出顶轨。
-  const frameDepth = 0.028;
-  // 细黑框（2026-12-24 定版口径）：立柱 20mm 哑黑，不再用胡桃木框读成隔断墙边框。
-  const postWidth = 0.02;
-  const frameBlack = '#232323';
-  addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, cabinetHeight + 0.015, 0], frameBlack, { roughness: 0.55, part: 'screen-bottom-rail', materialRole: 'screen_frame' });
-  addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, screenTop - 0.015, 0], frameBlack, { roughness: 0.55, part: 'screen-top-rail', materialRole: 'screen_frame' });
-  for (const [post, sign] of [['south', -1], ['north', 1]] as const) {
-    addBox(group, 'entry_half_height_cabinet', i++, [postWidth, glassHeight, frameDepth], [sign * (width / 2 - postWidth / 2), (glassBottom + glassTop) / 2, 0], frameBlack, { roughness: 0.55, part: `screen-post-${post}`, materialRole: 'screen_frame' });
+  // screen: false（2026-12-25 体验方案取消屏风）时整段不建：无底/顶横框、立柱与长虹玻璃。
+  if (screenTop !== undefined) {
+    // 屏风：柜体东西向中线（local z=0）；立柱顶抵顶轨下沿，绝不越出顶轨。
+    const frameDepth = 0.028;
+    // 细黑框（2026-12-24 定版口径）：立柱 20mm 哑黑，不再用胡桃木框读成隔断墙边框。
+    const postWidth = 0.02;
+    const frameBlack = '#232323';
+    addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, cabinetHeight + 0.015, 0], frameBlack, { roughness: 0.55, part: 'screen-bottom-rail', materialRole: 'screen_frame' });
+    addBox(group, 'entry_half_height_cabinet', i++, [width, 0.03, frameDepth], [0, screenTop - 0.015, 0], frameBlack, { roughness: 0.55, part: 'screen-top-rail', materialRole: 'screen_frame' });
+    for (const [post, sign] of [['south', -1], ['north', 1]] as const) {
+      addBox(group, 'entry_half_height_cabinet', i++, [postWidth, glassHeight, frameDepth], [sign * (width / 2 - postWidth / 2), (glassBottom + glassTop) / 2, 0], frameBlack, { roughness: 0.55, part: `screen-post-${post}`, materialRole: 'screen_frame' });
+    }
+    addPart(group, 'entry_half_height_cabinet', i++, {
+      shape: 'box',
+      size: [width - 2 * postWidth, glassHeight, 0.008],
+      position: [0, (glassBottom + glassTop) / 2, 0],
+      // 长虹玻璃：暖白半透明竖纹（透光不透影），不用冷蓝玻璃读成隔断幕墙。
+      color: '#f2ede2',
+      materialRole: 'fluted_glass',
+      part: 'screen-fluted-glass',
+      paneWidth: width - 2 * postWidth,
+      glassTint: 0xf2ede2,
+      opacity: 0.45,
+    });
   }
-  addPart(group, 'entry_half_height_cabinet', i++, {
-    shape: 'box',
-    size: [width - 2 * postWidth, glassHeight, 0.008],
-    position: [0, (glassBottom + glassTop) / 2, 0],
-    // 长虹玻璃：暖白半透明竖纹（透光不透影），不用冷蓝玻璃读成隔断幕墙。
-    color: '#f2ede2',
-    materialRole: 'fluted_glass',
-    part: 'screen-fluted-glass',
-    paneWidth: width - 2 * postWidth,
-    glassTint: 0xf2ede2,
-    opacity: 0.45,
-  });
   return group;
 }
 
@@ -3013,7 +3017,15 @@ export function buildFurnishingModel(
     if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined) {
       throw new Error('entry_half_height_cabinet 必须声明 width/depth/cabinetHeight');
     }
-    if (item.screen_top === undefined) throw new Error('entry_half_height_cabinet 必须声明 screen_top.ceiling_zone');
+    if (item.screen === false) {
+      if (item.screen_top !== undefined) throw new Error('entry_half_height_cabinet 声明 screen: false 时不得再声明 screen_top（无屏风就没有屏风顶）');
+      return buildEntryHalfHeightCabinet({
+        width: item.width,
+        depth: item.depth,
+        cabinetHeight: item.cabinetHeight,
+      });
+    }
+    if (item.screen_top === undefined) throw new Error('entry_half_height_cabinet 必须声明 screen_top.ceiling_zone（或显式 screen: false 取消屏风）');
     const screen = resolveFurnishingScreenTop(item, ceilingContext);
     return buildEntryHalfHeightCabinet({
       width: item.width,

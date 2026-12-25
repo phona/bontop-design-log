@@ -442,7 +442,7 @@ export const HvacTerminalSchema = z.object({
   reason: z.string().optional(),
   // 未决的结构化声明（issue #98 S2-A，与 reason 二选一）：kind/owner/trigger/reverses_if/rationale。
   blocker: ComponentBlockerSchema.optional(),
-  kind: z.enum(['terminal', 'condensate_drain_candidate', 'decorative_louver']).optional(),
+  kind: z.enum(['terminal', 'condensate_drain_candidate', 'decorative_louver', 'unit_panel']).optional(),
   confirmed: z.boolean().optional(),
   render_interior: z.boolean().optional(),
   render_coordination: z.boolean().optional(),
@@ -479,6 +479,16 @@ export const HvacTerminalSchema = z.object({
     if (value.confirmed !== false) ctx.addIssue({ code: 'custom', message: 'decorative louver must set confirmed=false', path: ['confirmed'] });
     if (value.render_interior !== true) ctx.addIssue({ code: 'custom', message: 'decorative louver must set render_interior=true', path: ['render_interior'] });
     if (value.render_coordination !== false) ctx.addIssue({ code: 'custom', message: 'decorative louver must set render_coordination=false', path: ['render_coordination'] });
+  }
+  if (value.kind === 'unit_panel') {
+    // 内机底面板（2026-12-25 42 机移玄关体验方案）：面板本体是独立实体，下出条/回风格栅是其上的功能终端；
+    // 面板尺寸为推算值、厂家模板未核，故与装饰段同纪律：decorative system、confirmed=false、只进室内渲染。
+    if (value.system !== 'decorative') ctx.addIssue({ code: 'custom', message: 'unit panel must use decorative system', path: ['system'] });
+    if (value.confirmed !== false) ctx.addIssue({ code: 'custom', message: 'unit panel must set confirmed=false（面板尺寸推算、厂家模板未核）', path: ['confirmed'] });
+    if (value.render_interior !== true) ctx.addIssue({ code: 'custom', message: 'unit panel must set render_interior=true', path: ['render_interior'] });
+    if (value.render_coordination !== false) ctx.addIssue({ code: 'custom', message: 'unit panel must set render_coordination=false', path: ['render_coordination'] });
+    if (value.mount_face !== 'bottom') ctx.addIssue({ code: 'custom', message: 'unit panel must mount on bottom face', path: ['mount_face'] });
+    if (value.length === undefined || value.grille_height === undefined) ctx.addIssue({ code: 'custom', message: 'unit panel must declare length（东西宽）与 grille_height（南北长）', path: ['length'] });
   }
   if (value.kind === 'condensate_drain_candidate') {
     if (value.system !== 'condensate') ctx.addIssue({ code: 'custom', message: 'condensate drain candidate must use condensate system', path: ['system'] });

@@ -596,12 +596,12 @@ test('C2：标高层 2.7→2.8——只改一处声明，trunk 厨房段跟随�
   }
 });
 
-test('C2：客厅内机 x 10.3→10.5——只改一处端点声明，trunk 末步跟随、dining 不动', () => {
+test('C2：客厅内机 x 10.8→11.0（2026-12-25体验方案（42移玄关/71贴南立面，未定版）71贴南立面中心10.80）——只改一处端点声明，trunk 末步跟随、dining 不动', () => {
   const all = loadAll();
   const before = resolveMepOnly(all, all.coordination);
   const movedCeiling = JSON.parse(JSON.stringify(all.ceiling)) as any[];
   const acLiving = movedCeiling.find((p) => p.id === 'ac_living')!;
-  acLiving.x = 10.5;
+  acLiving.x = 11.0;
   assert.deepEqual(leafDiffPaths(all.ceiling, movedCeiling), [`${all.ceiling.findIndex((zone) => zone.id === 'ac_living')}.x`], '实验只能改动一处声明');
   const after = resolveMepOnly(all, all.coordination, movedCeiling);
   const rb = routeOf(before.report, 'refrigerant-trunk');

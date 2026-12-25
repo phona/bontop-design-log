@@ -120,8 +120,8 @@
 | sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=2.3495 face_offset=0.04 | (7.548, 3.707) | 1.2 | ordinary_power_living | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-24现场口径（业主裁定保留不返工，取代2026-12-20「柜后保留2位、h1.10」定版）：现场已开槽共4位=S1专线1位(sock_waterbar_s1)+本… |
 | sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=2.2635 face_offset=0.04 | (7.548, 3.621) | 1.2 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f4f1e6` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于现场4位排北端位… |
 | sock_living_curtain | 插座 | 1 位 | 绝对定位声明 (13.3, 9.65) | (13.3, 9.65) | 2.6 | ordinary_power_living | — | — | `#f4f1e6` | 电动窗帘电源（南墙窗帘盒内东端，藏电机 |
-| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (10, 4.75) | (10, 4.75) | 2.5 | hvac_power_living | — | — | `#f4f1e6` | 客厅空调内机电源（北缘边吊内，随内机北移）（与 ac_living 内机中心 x=10.30 存在 0.30m 固有偏移，同边吊内贴机取电口径，与 sock_dining_ac 完… |
-| sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (8, 4.75) | (8, 4.75) | 2.5 | hvac_power_living | — | — | `#f4f1e6` | status=pending；餐厅空调内机电源（业主 2026-10-05 确认成交配置为 42T2 |
+| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (10.5, 5.26) | (10.5, 5.26) | 2.5 | hvac_power_living | — | — | `#f4f1e6` | 2026-12-25 体验方案（未定版）：71 机贴南立面中心 (10.80,5.26)，取电点随至 (10.50,5.26) 保持与机身中心 0.30m 固有偏移 |
+| sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (11.36, 3.38) | (11.36, 3.38) | 2.5 | hvac_power_living | — | — | `#f4f1e6` | status=pending；2026-12-25 体验方案（未定版）：42 机移玄关鞋柜上方中心 (11.36,3.38)，取电点随至机身中心同点（吊顶腔内贴机，room 仍 living_dining 与玄… |
 | switch_living_entrance | 双控开关 | 3 键 | w_cent_south west 面 along=0.3 face_offset=-0.06 | (12.8255, 2.455) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_dining: 双控端点；control_corridor_downlight: 双控端点 | 剪力墙/inferred | `#f4f1e6` | 客厅灯光双控（入户侧 |
 | sock_kitchen_island_floor | 插座 | 2 位 | w_kit_south south 面 along=3.32 face_offset=-0.06 | (10.7205, 1.49) | 0.5 | ordinary_power_island | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-20业主定版：岛柜餐边柜均可挪动但防撞固定（可拆连接件卸了能挪），全屋86盒通用，藏线留头口径作废 |
 | panel_strong_entry_left | 强电箱 | 1 位 | w_kit_south south 面 along=3.235 face_offset=-0.06 | (10.6355, 1.49) | — | — | — | 实体墙（结构未声明） | `#f4f1e6` | 强电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
