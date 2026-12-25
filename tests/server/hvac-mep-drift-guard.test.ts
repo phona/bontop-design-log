@@ -310,7 +310,7 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
   // anchor 21（position 8 / ref 13）。空源下 27 非候选 terminal + 8 带 position
   // anchor = 35，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 24, '空源下 29 个非候选 terminal（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  assert.equal(result.index.hvac.all.size, 26, '空源下 31 个非候选 terminal（2026-12-25 客房/儿童房下出风端子+2）；旧注29个（2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -328,7 +328,7 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
   // 2026-12-09 实算：anchor 21 + 非候选 terminal 27 = 48（2026-12-16 A方案新增2个LD-deco装饰段）。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 37, `声明态期望集应为 37 个（2026-12-16 侧长底短：删 6 底出风+6 底装饰段+access_dining 合并回风，50→37； id，实际 ${ids.length}`);
+  assert.equal(ids.length, 39, `声明态期望集应为 39 个（2026-12-25 下出风端子+2，37→39；2026-12-16 侧长底短：删 6 底出风+6 底装饰段+access_dining 合并回风，50→37； id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');

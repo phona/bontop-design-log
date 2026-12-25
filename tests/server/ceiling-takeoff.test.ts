@@ -75,7 +75,7 @@ function expectedPerimeter(id: string): number {
 }
 
 test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () => {
-  assert.deepEqual([...CEILING_TRADE_CLASSES], ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack']);
+  assert.deepEqual([...CEILING_TRADE_CLASSES], ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice']); // 2026-12-25 C线trade=cornice延长米分账
   assert.ok(isCeilingTradeClass('curtain_box'));
   assert.ok(!isCeilingTradeClass('curtainbox'));
   const base = {
@@ -86,8 +86,8 @@ test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () 
   assert.throws(() => parseCeilingZones(JSON.stringify([{ ...base, trade: 'gypsum_bord' }])), /trade/);
 });
 
-test('只量实心分区：32 个计量、6 台 ac_indoor 排除', () => {
-  assert.equal(takeoff.zones.length, 32); // 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，23→24；上一态 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
+test('只量实心分区：39 个计量、6 台 ac_indoor 排除', () => {
+  assert.equal(takeoff.zones.length, 39); // 2026-12-25 波浪版+3区36→39；C线4区cornice_*新增32→36；2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，23→24；上一态 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
   assert.deepEqual(takeoff.excludedIds.sort(), ['ac_child', 'ac_dining', 'ac_living', 'ac_master', 'ac_parent', 'ac_study']);
   // 场景里建不出几何的分区，算量里也不能有（图数同源）
   assert.deepEqual(takeoff.invalidZoneIds, []);
@@ -193,8 +193,8 @@ test('解析化面积与渲染轮廓（buildMixedRectangleOutline + shoelace）�
 
 test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   const { byClass } = takeoff;
-  assert.equal(byClass.gypsum_board.zones, 23); // 2026-12-24 双眼皮台阶新增 8 区 15→23；2026-12-04 客厅浅口字顶新增三条边带，12→15
-  assert.ok(Math.abs(byClass.gypsum_board.netAreaM2 - 40.24082877192) < 0.01); // 2026-12-24 餐厅四角R100→R200：四阴角加料净+0.0258㎡（机器实算39.1075）；2026-12-22 PR #379 边吊收0.60m+裁定C // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：玄关平顶 +0.2881㎡，37.9486→38.2297；圆角改小/取消的 ±0.002 量级净额已含 // 2026-12-06 东边带加宽 +0.4312㎡：37.1196→37.5508；2026-12-07 玄关平顶拉平到墙外皮 +0.2534㎡：37.5508→37.8042；2026-12-10 修客厅西边吊与窗帘盒断口（west_band_south z 9.08→9.43，+0.144375㎡）：37.8042→37.9486
+  assert.equal(byClass.gypsum_board.zones, 26); // 2026-12-26 波浪版+3区23→26；2026-12-24 双眼皮台阶新增 8 区 15→23；2026-12-04 客厅浅口字顶新增三条边带，12→15
+  assert.ok(Math.abs(byClass.gypsum_board.netAreaM2 - 42.13105327192451) < 0.01); // 2026-12-25 客房包门套盒+衣柜顶直带（+1.121㎡）与儿童房边吊800深（+0.900㎡），40.2408→42.2618机器实算；C线4区归trade=cornice不并石膏板；2026-12-24 餐厅四角R100→R200：四阴角加料净+0.0258㎡（机器实算39.1075）；2026-12-22 PR #379 边吊收0.60m+裁定C // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：玄关平顶 +0.2881㎡，37.9486→38.2297；圆角改小/取消的 ±0.002 量级净额已含 // 2026-12-06 东边带加宽 +0.4312㎡：37.1196→37.5508；2026-12-07 玄关平顶拉平到墙外皮 +0.2534㎡：37.5508→37.8042；2026-12-10 修客厅西边吊与窗帘盒断口（west_band_south z 9.08→9.43，+0.144375㎡）：37.8042→37.9486
   assert.equal(byClass.aluminum_buckle.zones, 3);
   assert.ok(Math.abs(byClass.aluminum_buckle.netAreaM2 - 12.4915565) < 0.01); // 2026-12-12 两卫通铺：主卫扣板 area 让开两处飘窗投影 + 30mm 同色铝收边（[0.1205,-0.27,2.7755,2.6025]→[1.2505,0.86,2.7755,2.6025]，仓内 buildBaySillGeometry 解算），主卫净 7.6265→2.6573㎡，全屋铝扣板 18.1078→13.1386㎡（机器实算）
   assert.equal(byClass.aluminum_buckle.panelCount, 156); // 2026-12-23 厨房扣板南缘收至阴影缝，厨房 72→60，全屋 168→156
@@ -203,9 +203,12 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.ok(Math.abs(byClass.curtain_box.netAreaM2 - 5.22065) < 0.01); // 2026-12-15 业主裁定全屋窗帘盒进深统一 25cm：四条薄盒玻璃侧边不动、房间侧各加宽 0.09m（西盒 x[0.3804,0.6304] z[5.23,8.885]、南盒 x[0.8954,4.1104] z[9.15,9.40]、书房盒 z[9.13,9.38]、客房盒 z[8.386,8.636]；客厅盒 0.25 不动），净面积 3.4282→4.4907；同日业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north（3.025×0.25，净 0.75625㎡），4.4907→5.2469（机器实算）；2026-12-19 业主裁定书房盒西端落西墙东脸 x=4.3704，盒长 2.8851→2.7801，净 −0.02625→5.22065（机器实算）
   assert.ok(Math.abs(byClass.curtain_box.linearM - 20.882600000000004) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）；2026-12-15 加宽 25cm 只加深不加长，延长米不变；同日儿童房新盒长边 3.025m（=轨端点 x[2.7755,5.8005]），17.9626→20.9876（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
-  assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 57.95303527192) < 0.01) // 2026-12-22 PR #379 边吊收0.60m+裁定C：60.0011→56.6468（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：56.3341→56.6153（机器实算） // 2026-12-15 窗帘盒统一 25cm：总净 54.5154→55.5779；同日儿童房新盒净 0.75625㎡，55.5779→56.3341（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 117.65665050351592) < 0.05); // 2026-12-22 PR #379 边吊收0.60m+裁定C：118.6897→114.3480（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：113.9876→114.3263（机器实算） // 2026-12-15 窗帘盒统一 25cm：总展开 111.4418→112.5763；同日儿童房新盒展开 1.41125㎡，112.5763→113.9876（机器实算）
+  assert.equal(byClass.drying_rack.zones, 0);
+  assert.equal(byClass.cornice.zones, 4); // 2026-12-25 儿童房+客房JM3011 C线，延长米计价
+  assert.ok(Math.abs(byClass.cornice.linearM - 9.093) < 0.01);
+  assert.equal(byClass.cornice.pricingUnit, 'linear_m'); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 60.17060777192451) < 0.01) // 2026-12-22 PR #379 边吊收0.60m+裁定C：60.0011→56.6468（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：56.3341→56.6153（机器实算） // 2026-12-15 窗帘盒统一 25cm：总净 54.5154→55.5779；同日儿童房新盒净 0.75625㎡，55.5779→56.3341（机器实算）
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 124.60859675964281) < 0.05); // 2026-12-22 PR #379 边吊收0.60m+裁定C：118.6897→114.3480（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：113.9876→114.3263（机器实算） // 2026-12-15 窗帘盒统一 25cm：总展开 111.4418→112.5763；同日儿童房新盒展开 1.41125㎡，112.5763→113.9876（机器实算）
 });
 
 test('窗帘盒逐个点名：6 个都在，且都是显式声明的 trade', () => {

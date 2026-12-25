@@ -88,7 +88,7 @@ test('绿：宿主房间解析走既有声明（route 链 + serves_unit），无
   // 2026-11-30 复核：删真实 14/3/8 计数快照，保留非空与逐对象宿主规则。
   assert.ok(supplyReturn.length > 0, '必须存在送/回风口');
   for (const terminal of supplyReturn) {
-    assert.ok(routeTargets.has(terminal.id), `${terminal.id} 必须在某条 supply/return route 上（宿主房间由此解析）`);
+    assert.ok(routeTargets.has(terminal.id) || (terminal.serves_unit !== undefined && zoneById.get(terminal.serves_unit)?.room), `${terminal.id} 必须在某条 supply/return route 上或声明 serves_unit（2026-12-26 客房/儿童房双出风底条为第二出口，diagram route 受每房每系统恰1条不变量约束不新增，宿主房经 serves_unit 解析）`);
   }
   const access = openings.filter((terminal) => terminal.system === 'access');
   assert.equal(access.length, 0, '2026-12-16 侧长底短：独立检修口全部合并进短回风口（回检一体），无 access 口');

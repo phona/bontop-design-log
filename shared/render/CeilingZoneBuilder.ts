@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
-import { ceilingZoneBottomY, type CeilingPanelGloss, type CeilingTradeClass } from '../ceiling-takeoff.js';
+import { ceilingWaveOutline, ceilingZoneBottomY, isValidCeilingWave, type CeilingPanelGloss, type CeilingTradeClass, type CeilingWaveEdge } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
@@ -68,6 +68,8 @@ export interface CeilingZoneSpec {
    * straight run left by adjacent corner treatments.
    */
   cove_fillets?: Partial<Record<CoveEdge, number>>;
+  /** 波浪双弧边（2026-12-26）：south/north 长边双圆弧 S 边界，见 shared/ceiling-takeoff.ts。 */
+  wave_edge?: CeilingWaveEdge;
   /** Optional aluminium panel module declaration for `aluminum_buckle` zones. */
   buckle_panel?: BucklePanelSpec;
   /** Optional inspection layer applied to every generated part of this zone. */
@@ -679,9 +681,12 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   const filletRadius = Math.max(fillets.nw, fillets.ne, fillets.se, fillets.sw);
   // Mixed outline (convex rounds and/or concave fillets) needs a sampled polygon
   // plus a solid prism for the sides; pure convex rounding keeps the Bézier path.
-  const outline = filletRadius > 0
-    ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
-    : null;
+  if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, w, d) || radius > 0 || filletRadius > 0)) return null;
+  const outline = zone.wave_edge
+    ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge)
+    : filletRadius > 0
+      ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
+      : null;
   if (filletRadius > 0 && !outline) return null;
 
   // 板面饰面只读配置：声明了合法 color/gloss 就用，否则回退占位值（不推断、不混搭）。
@@ -740,7 +745,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   slab.position.set(cx, topY, cz);
   slab.userData = {
     part: 'slab',
-    ...(radius > 0 || filletRadius > 0 ? { ceilingPersistent: true } : {}),
+    ...(radius > 0 || filletRadius > 0 || zone.wave_edge ? { ceilingPersistent: true } : {}),
     ...(zone.inspection_layer ? { inspectionLayer: zone.inspection_layer } : {}),
     ...(zone.inspection_opacity !== undefined ? { inspectionOpacity: zone.inspection_opacity } : {}),
   };

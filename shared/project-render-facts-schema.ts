@@ -326,6 +326,7 @@ export const CeilingZoneSchema = z.object({
     sw: finiteNumber.nonnegative().optional(),
   }).strict().optional(),
   edge_ledge: z.boolean().optional(),
+  wave_edge: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative() }).strict().optional(),
   concave_fillets: z.object({
     nw: finiteNumber.positive().optional(),
     ne: finiteNumber.positive().optional(),

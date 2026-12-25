@@ -268,14 +268,14 @@ test('real configuration paint quantities use finished door cuts', () => {
   assert.equal(scope.netWallAreaSqm, 150.473);
   // 同日全屋筒灯评审叠加后重算（主卧南窗帘盒改贴原顶灯盒，普通漆窗台 −0.381）：普通漆 305.642→305.261、毛面积 →326.413、净面积 →308.843、普通漆窗台 36.48→36.099；净墙/顶面/门洞占位不变。
   // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，主卫西飘窗 paint_sill 面全高外露（2.50→2.83），普通漆 +6.004。
-  assert.equal(scope.ordinaryAreaSqm, 309.075); // 2026-12-24门定版−0.119；2026-12-20 主卫防溅带同步砖漆互斥 −0.083：309.277→309.194
-  assert.equal(scope.grossAreaSqm, 332.195); // 2026-12-20 防溅带同步 −0.083
-  assert.equal(scope.netAreaSqm, 313.620); // 2026-12-24门定版−0.119；2026-12-20 防溅带同步 −0.083
+  assert.equal(scope.ordinaryAreaSqm, 309.071); // 2026-12-26 C线/衣柜改版-0.004 // 2026-12-24门定版−0.119；2026-12-20 主卫防溅带同步砖漆互斥 −0.083：309.277→309.194
+  assert.equal(scope.grossAreaSqm, 332.191); // 2026-12-20 防溅带同步 −0.083
+  assert.equal(scope.netAreaSqm, 313.616); // 2026-12-26 C线/衣柜改版-0.004 // 2026-12-24门定版−0.119；2026-12-20 防溅带同步 −0.083
   assert.equal(scope.grossWallAreaSqm, 169.048); // 2026-12-20 防溅带同步 −0.083
   assert.equal(scope.doorGapAreaSqm, 18.577); // 2026-12-24门定版完成切口+0.119
   assert.equal(scope.windowGapAreaSqm, 0);
   assert.equal(scope.ceilingAreaSqm, 121.248); // 2026-12-12 主卫扣板让开飘窗投影后顶面 paint 范围随之重算，116.479→121.378
-  assert.equal(scope.ordinarySillAreaSqm, 37.354); // 2026-12-12 主卫飘窗 paint_sill 全高外露，36.517→37.622
+  assert.equal(scope.ordinarySillAreaSqm, 37.35); // 2026-12-26 C线/衣柜改版-0.004 // 2026-12-12 主卫飘窗 paint_sill 全高外露，36.517→37.622
   assert.equal(scope.antiMoldSqm, 4.545); // 2026-12-12 客卫/主卫飘窗 paint_sill 全高外露，3.582→4.545
 });
 
