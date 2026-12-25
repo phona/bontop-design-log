@@ -121,6 +121,11 @@ const KNOWN_ENVELOPE_COLLISIONS: ReadonlyArray<{ routeId: string; furnitureId: s
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.cabinet_run_east', note: '穿入约 1.25m；需求路线，包络桶' },
   { routeId: 'water-garden-requirement', furnitureId: 'kitchen.pocket_door_appliance_cabinet', note: '2026-12-03 普通电器柜落地后，花园需求路由包络穿入约 0.38m；需求路线，包络桶' },
   { routeId: 'condensate-living-dining-trunk', furnitureId: 'gbath.vanity', note: '穿入约 0.89m；需求路线，包络桶' },
+  // 2026-12-26 书房局部盒+通顶L柜：照明/窗帘/开关线改贴北墙柜背走线空腔 z5.56，
+  // furniture_crossings 显式声明穿柜背空腔、不穿储物格，包络桶 warning；柜商深化确认空腔。
+  { routeId: 'strong-light-parent', furnitureId: 'study.seasonal_wardrobe_wall', note: '2026-12-26 柜背空腔走线，furniture_crossings显式声明' },
+  { routeId: 'strong-power-parent-child-study-curtain', furnitureId: 'study.seasonal_wardrobe_wall', note: '2026-12-26 柜背空腔走线，furniture_crossings显式声明' },
+  { routeId: 'strong-light-bedrooms-parent-door', furnitureId: 'study.seasonal_wardrobe_wall', note: '2026-12-26 柜背空腔+开关龛背墙下引，furniture_crossings显式声明' },
   // 2026-11-28 业主裁定 A4：主卧热水支管改走通顶柜下地面垫层、到龙头处再竖直上来，
   // water-hot-water-mbath-requirement ↔ mb.full_height_cabinet 穿入约 0.85m 的登记随旧斜升走法删除。
 ];

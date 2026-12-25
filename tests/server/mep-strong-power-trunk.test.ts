@@ -142,7 +142,7 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // （原 4.3425；同日梁加宽到与走廊同深、内机至新带心 4.78125 后随插座声明改为 4.82125）
   // →西行至 to.x=2.8654（插座新 x）→to 端点纯竖升 0.05m。末段 4 步，步型不变。
   'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
+  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-26 局部盒：东侧墙垛进盒后盒内西行一步
   'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
   // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
   'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高

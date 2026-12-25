@@ -123,6 +123,43 @@ describe('study_seasonal_wardrobe_wall end niche', () => {
     expect(westBox.max.x).toBeCloseTo(0.60, 6);
   });
 
+  it('2026-12-26 通顶混合段：2.50 分缝、开关龛 0.90–1.90 镂空收浅 350、上段封闭', () => {
+    const model = buildFurnishingModel({ ...baseItem, depth: 0.60, cabinetHeight: 2.909, end_niche_width: 0.30 })!;
+    const box = boundsOf(model);
+    expect(box.min.x).toBeCloseTo(-0.90, 6);
+    expect(box.max.x).toBeCloseTo(0.90, 6);
+    expect(box.max.y).toBeCloseTo(2.909, 6);
+    const byPart = new Map(model.children.map((child) => [String(child.userData.part), child]));
+    // 西段三扇下门 + 三扇上门，2.50 分缝两侧门边各退 30mm。
+    for (let door = 0; door < 3; door++) {
+      expect(boundsOf(byPart.get(`west-door-lower-${door}`)!).max.y).toBeCloseTo(2.47, 6);
+      expect(boundsOf(byPart.get(`west-door-upper-${door}`)!).min.y).toBeCloseTo(2.53, 6);
+    }
+    expect(boundsOf(byPart.get('west-seam-250')!).min.y).toBeCloseTo(2.495, 6);
+    // 开关龛：下抽屉顶 0.90 台面、上封闭柜底 1.90，龛内无层板/背板/门板挡开关。
+    expect(boundsOf(byPart.get('niche-countertop')!).max.y).toBeCloseTo(0.90, 6);
+    expect(boundsOf(byPart.get('niche-upper-carcass')!).min.y).toBeCloseTo(1.90, 6);
+    expect(byPart.has('niche-shelf-low')).toBe(false);
+    expect(byPart.has('niche-shelf-high')).toBe(false);
+    expect(byPart.has('niche-side-east')).toBe(false);
+    // 龛西立板只做 350 深：背墙 z=-0.30 起，龛口 z=+0.05，退闭柜前脸（z≈0.318）约 268mm。
+    const sideWest = boundsOf(byPart.get('niche-side-west')!);
+    expect(sideWest.min.z).toBeCloseTo(-0.30, 6);
+    expect(sideWest.max.z).toBeCloseTo(0.05, 6);
+    expect(sideWest.min.y).toBeCloseTo(0.90, 6);
+    expect(sideWest.max.y).toBeCloseTo(1.90, 6);
+    // 上段封闭门 2.50 分缝与西段同线。
+    expect(boundsOf(byPart.get('niche-upper-door-lower')!).max.y).toBeCloseTo(2.47, 6);
+    expect(boundsOf(byPart.get('niche-upper-door-upper')!).min.y).toBeCloseTo(2.53, 6);
+    // 龛段 x[0.60,0.90]、y[0.90,1.90] 内除西立板外无实体挡开关面（z 前脸区为空）。
+    const blockers = model.children.filter((child) => {
+      if (child.userData.part === 'niche-side-west') return false;
+      const b = boundsOf(child);
+      return b.max.x > 0.62 && b.min.x < 0.90 && b.max.y > 0.92 && b.min.y < 1.88 && b.max.z > -0.28;
+    });
+    expect(blockers).toHaveLength(0);
+  });
+
   it('fails closed for invalid end_niche_width instead of clamping', () => {
     // 包含过小正数（0.001/0.01/0.05 < 最小可行 0.056）：若放行会生成负宽抽屉面/立板重叠并撑破整体 AABB。
     for (const value of [-0.1, Number.NaN, 0.001, 0.01, 0.05, 1.2, 1.5]) {

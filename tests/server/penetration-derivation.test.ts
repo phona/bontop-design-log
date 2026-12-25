@@ -134,7 +134,7 @@ function lintContext(): MepLintLayoutContext {
 const DERIVED_91: Array<[string, string, number, number]> = [
   ["strong-ac-living","w_part_a",9.423,4.6],
   ["strong-ac-master","w_strip_east",4.2654,4.6],
-  ["strong-ac-parent","w_st_north",5.5,5.51],
+  ["strong-ac-parent","w_st_north",7.17,5.51], // 2026-12-26 局部盒东侧墙垛进盒
   ["strong-ac-child","w_nw_south",4.35,4.0525],
   ["strong-ac-study","w_part_a",9.423,4.6],
   ["strong-ac-outdoor","w_kit_south",7.4405,1.4474999999999998],
@@ -199,7 +199,7 @@ const DERIVED_91: Array<[string, string, number, number]> = [
   ["water-v1-recirc-loop","w_kit_balc_door",7.4005,0.41],
   ["refrigerant-trunk","w_kit_west",7.4005,-0.8275],
   ["refrigerant-master","w_strip_east",4.2654,4.6],
-  ["refrigerant-parent","w_st_north",5.5,5.51],
+  ["refrigerant-parent","w_st_north",7.17,5.51], // 2026-12-26 局部盒东侧墙垛进盒
   ["refrigerant-child","w_nw_south",4.35,4.0525],
   ["condensate-living","w_part_a",9.423,4.6],
   ["condensate-living","w_vrv_east",7.4005,0.82],
@@ -604,7 +604,7 @@ test('真实配置 lint：penetration_* 计数与 2026-11-16 关系化批后一�
   // 2026-12-07 成品门框口径：31→30——strong-floor-rooms-child-bed@d_bnw 从 A1 豁免转为 must_fix 1 条；
   // strong-power-living、condensate-living 两条旧 survey warning 距成品框 0.18m / 约 0.1546m，移出 0.15m 圈。
   // 同日全屋筒灯评审叠加后重算：30→25——主卧/主卫旧飘窗灯路线退出带走 5 条 survey warning；must_fix 1 条不变。
-  assert.equal(count('penetration_door_clearance'), 19, '2026-12-18 删 bay 筒灯路线 strong-light-mbath-north，其 w_strip_east@4.2654,4.6 穿点距门框净距 1 条随删（w_mbath_south 穿点不在净距圈、spare 路线无声明），20→19；2026-12-17 客卫照明两条穿墙声明距门框净距 +2，18→20；2026-12-16 零承重墙开孔改道新增门洞过线净距 1 条，17→18；上一态：2026-12-16 弱电不走吊顶删 weak-ap-master（w_part_b 穿点距门框净距 1 条随删），18→17；上一态 18 = 2026-12-16 走线修复：strong-floor-rooms-child-bed 北行段西移至 x=4.65 穿实体段，must_fix 门框净距 1 条清零，19→18（survey 18 + must_fix 0）；上一态 2026-12-15 业主裁定书房门 d_study 合页改东端：完成切口西缘 x=6.1604→6.2104，走地路线 strong-floor-rooms-parent-bed-r 门洞过线点同步东移 (6.35→6.40,5.51)，距西侧成品门框 0.1896m ≥0.15m，不进净距圈，计数不变（survey 18 + must_fix 1）；上一态 2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 过门头穿 d_bnw（跨度内 x=5.56、2.55m 高于成品门头 2.25m）：survey_dependent +1，实算 18→19；2026-12-14 switch_parent_door 移到 d_study 门洞东侧后 strong-light-bedrooms-parent-door 穿点距成品门框东缘 0.1604m 离开 0.15m 净距圈实算 19→18；2026-12-10 两条灯带供电路线退场后实算 20→19；此前 2026-12-09 业主裁定删入户花园两条供电路线后实算 22→20（survey 19 + must_fix 1）；此前立管回填/冷凝水改排后 25→22（survey 21 + must_fix 1）');
+  assert.equal(count('penetration_door_clearance'), 21, '2026-12-26 书房局部盒空调电源/冷媒东侧墙垛穿点距门框<0.15m 过门头 +2，19→21；2026-12-18 删 bay 筒灯路线 strong-light-mbath-north，其 w_strip_east@4.2654,4.6 穿点距门框净距 1 条随删（w_mbath_south 穿点不在净距圈、spare 路线无声明），20→19；2026-12-17 客卫照明两条穿墙声明距门框净距 +2，18→20；2026-12-16 零承重墙开孔改道新增门洞过线净距 1 条，17→18；上一态：2026-12-16 弱电不走吊顶删 weak-ap-master（w_part_b 穿点距门框净距 1 条随删），18→17；上一态 18 = 2026-12-16 走线修复：strong-floor-rooms-child-bed 北行段西移至 x=4.65 穿实体段，must_fix 门框净距 1 条清零，19→18（survey 18 + must_fix 0）；上一态 2026-12-15 业主裁定书房门 d_study 合页改东端：完成切口西缘 x=6.1604→6.2104，走地路线 strong-floor-rooms-parent-bed-r 门洞过线点同步东移 (6.35→6.40,5.51)，距西侧成品门框 0.1896m ≥0.15m，不进净距圈，计数不变（survey 18 + must_fix 1）；上一态 2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 过门头穿 d_bnw（跨度内 x=5.56、2.55m 高于成品门头 2.25m）：survey_dependent +1，实算 18→19；2026-12-14 switch_parent_door 移到 d_study 门洞东侧后 strong-light-bedrooms-parent-door 穿点距成品门框东缘 0.1604m 离开 0.15m 净距圈实算 19→18；2026-12-10 两条灯带供电路线退场后实算 20→19；此前 2026-12-09 业主裁定删入户花园两条供电路线后实算 22→20（survey 19 + must_fix 1）；此前立管回填/冷凝水改排后 25→22（survey 21 + must_fix 1）');
   assert.equal(count('penetration_wall_unknown'), 0);
   assert.equal(count('penetration_declaration_orphaned'), 0);
   assert.equal(count('penetration_declaration_incomplete'), 0);
@@ -650,7 +650,7 @@ test('冷凝链锚点 deriveMepPenetrationAt：新穿点 (4.2654,4.60) 可派生
   assert.ok(!('point' in hugDerived) && typeof hugDerived.diagnostic === 'string', 'C 形无唯一交点必须 fail-closed 给诊断');
 });
 
-test('穿墙计数契约：136 条声明 / 84 个孔位（2026-12-26客房冷媒改经门洞南段z5.05新孔+1，83→84；2026-12-23 删台面上插座走线 137→136、孔位不变；2026-12-19 外机插座挪室外侧 +1 声明 +1 孔位；手写 at 或派生点去重），与施工指导文档清点句同值', () => {
+test('穿墙计数契约：136 条声明 / 85 个孔位（2026-12-26合并：客房冷媒门洞南段新孔+1、书房局部盒东侧墙垛新孔+1且旧x5.5孔照明/窗帘共用保留，83→85；2026-12-23 删台面上插座走线 137→136、孔位不变；2026-12-19 外机插座挪室外侧 +1 声明 +1 孔位；手写 at 或派生点去重），与施工指导文档清点句同值', () => {
   // config/facts.yaml 的 fact.mep_penetration_declarations 只锚定文档清点句的文本（facts-lint 的
   // derived 选择器表达不了「跨路线嵌套数组求和 + 去重」）；本断言从配置机器计算两数并要求文档
   // 同值——guidance:37 的「40 条 / 21 孔位」正是这样 stale 的。孔位 = 同墙同坐标去重（多条路线共用一孔）。
@@ -744,7 +744,7 @@ test('穿墙计数契约：136 条声明 / 84 个孔位（2026-12-26客房冷媒
   // 2026-12-11 批二：light_child_dome x 4.10→4.288，strong-light-child@w_nw_south 派生穿点从与既有孔共用变为独立孔 w_nw_south@4.288,4.0525，孔位 77→78
   // 2026-12-14 洗烘并排：strong-ded-washer-dryer 与 strong-ded-balcony-dryer-branch 同穿 w_balc_west@(5.8005,1.30)
   // （标高分别 1.20 / 2.70；去重键「墙+x+z」不含高度，按同一孔位计），孔位 74→73；实际钻孔仍是不同标高的两处。
-  assert.equal(holes.size, 84, // 2026-12-26客房冷媒新孔83→84
+  assert.equal(holes.size, 85, // 2026-12-26合并客房+书房两新孔83→85
      '孔位数（2026-12-23 台面上插座声明与既有孔同键、孔位不变；2026-12-19 外机插座挪室外侧 w_kit_west 新孔 +1，82→83；2026-12-19 v17 收口机器实算 84→82；2026-12-18 删 bay 筒灯路线 2 条声明均与 strong-light-mbath-mirror 同孔（w_strip_east@4.2654,4.6 / w_mbath_south@0.3,2.6025），孔位仍 84；2026-12-17 内机移门头上方客房冷媒/电源同门洞孔带 83→82；2026-12-17 客卫开关回线新孔 w_gbath_south_entry@6.55、筒灯供电与浴霸同孔，82→83；2026-12-16 侧长底短 return-air-dining 不再穿 w_part_a 删 1 孔 83→82；2026-12-16 餐厅段贴墙删 w_part_a/w_part_b 4 孔，87→83；上一态：2026-12-16 零承重墙开孔：门洞开口/砌体穿点各成孔位，68→87；上一态：2026-12-16 弱电不走吊顶删 weak-ap-master 带走 2 个孔位，70→68；上一态 70 = 2026-12-16 删四条弱电路线带走 5 个孔位，75→70；2026-12-16 客餐厅空调 A 方案（PR #299 rebase 合并树实算）：supply-air-dining 功能槽东移、支管东行穿 w_part_a 薄隔墙新增无 at 声明 1 条（派生穿点 9.423,4.35，独立成孔），声明 143→144、孔位 74→75；上一态 2026-12-16 删除入户花园退役给排水两点：water-garden-requirement@w_ent_west 与 drain-garden-requirement@w_ent_west 两孔随路线删除，76→74；上一态 2026-12-16 回退阳台孔洞借孔改道（PR #302）：热/回恢复 w_balc_south@7.20 墙脚共孔，孔位 77→76，阳台上方孔洞改 inferred 核实登记 OI-108；上一态 2026-12-16 水路穿承重墙整改：新穿点为各门洞地面过线（口袋门洞/儿童房门洞/主卧门洞/主卫门洞/客卫门洞，部分与既有孔同键去重），旧剪力墙孔 w_mbath_east@2.7755,1.15 与 @2.7755,2.61 退出，机器实算 73→76；上一态 2026-12-16 业主裁定厨房 A 方案：strong-floor-oven-kitchen-oven 末段改走 x=10.1，w_kit_south@10.1,1.4475 与洗碗机/垃圾处理器同孔，74→73；上一态 2026-12-15 业主裁定儿童房窗帘电位走线 strong-power-child-curtain 的 w_nw_south@5.56,4.0525 过门头孔独立成孔（d_bnw 跨度内，与他路无同键），73→74；2026-12-14 洗烘并排：strong-ded-washer-dryer 干线穿点 z 0.94→1.30、烘干机支线穿点 z 1.08→1.30，两回路同墙同 z、标高不同，按「墙+x+z」键并为一孔，74→73；2026-12-15 热水器迁生活阳台西墙：w_kit_west@-0.965/-0.985 两孔退出、w_kit_balc_door@0.230/0.300 两孔新增，w_balc_south@7.200 派生键 1.358→1.357（浮点舍入），75→74；2026-12-14 合并客厅半去客厅化/玄关改造：删 strong-power-living-tv-high 及其唯一穿墙孔，76→75；四条新增支线均不穿墙；2026-12-14 网络汇聚点入导台柜：weak-floor-gateway 声明的 w_st_partition@7.45,5.51 孔退出，strong-floor-living-gateway 的 @7.6,5.51 与筒灯路由 7.60045 同键仍保留，77→76；2026-12-12 阳台盆退场 drain-balcony-basin-to-riser@w_balc_south 孔退出，78→77；water-balcony-basin 与 water-balcony 同孔不计）：同步施工指导文档清点句与 facts 契约');
   const guidance = readFileSync('docs/mep-construction-guidance.md', 'utf8');
   assert.ok(guidance.includes(`合计 **${declarations.length} 条声明、落在 ${holes.size} 个不同孔位**`),
