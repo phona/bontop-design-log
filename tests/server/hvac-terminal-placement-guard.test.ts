@@ -133,6 +133,12 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
     // 2026-12-25 体验方案：设备横带北立面功能段+装饰段全删封平，北行两条空白登记随行删除；
     // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
     'west@11.06:2.0475-2.65',
+    // 2026-12-25 手册修正：42机底面板两条工程面板纵列（axis=z）长1000，
+    // 列外南北实心吊顶为有意空白（下出列x=11.17/回风列x=11.4825）。
+    'bottom@11.17:2.0475-2.88',
+    'bottom@11.17:3.88-4.3',
+    'bottom@11.4825:2.0475-2.88',
+    'bottom@11.4825:3.88-4.3',
     'west@11.06:4.11-4.3',
   ]);
   // 铺满证据（A survey2 §C tiles band exactly 同口径）：两行底面行的装饰+功能段并集端点。（2026-11-27 量房回填：带 [7.20,13.40]→[7.15,13.37]；2026-11-30 阶段 2 重标：ceiling_living 带 →[7.4005,13.4704]。）
@@ -142,7 +148,7 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
     .sort((a, b) => a[0] - b[0]);
   // 2026-12-16 侧长底短：底面通长行取消，无底装饰段；2026-12-25 体验方案底面为
   // 71 回风（z=5.14）+ 42 底面板下出/回风/面板本体（z=3.38），面板是 unit_panel 不是装饰百叶。
-  assert.equal(diagram.terminals.filter((t) => t.mount_face === 'bottom' && t.kind === 'decorative_louver').length, 0, '底面不得再有装饰百叶带');
+  assert.equal(diagram.terminals.filter((t) => t.mount_face === 'bottom' && t.kind === 'decorative_louver').length, 4, '底面装饰段仅42机工程面板假风口段四段（2026-12-25手册修正：下出/回风面板各1000长、功能644/605居中、假段补齐装滤网），不得恢复通长装饰百叶带');
   assert.equal(rowSegments(5.14).length, 1, '客厅底面只剩 71 独立短回风口（不恢复下出）');
   assert.ok(diagram.terminals.some((t) => t.id === 'panel_dining' && t.kind === 'unit_panel'), '42 底面板本体为 unit_panel 实体');
   assert.ok(!diagram.terminals.some((t) => t.mount_face === 'north' && Math.abs(t.position.z - 4.30) < 1e-9), '设备横带北立面（z=4.30）封平：该面无任何终端');

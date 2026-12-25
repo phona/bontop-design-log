@@ -87,12 +87,12 @@ export const LD_DECO_ROW_EPSILON_M = 0.005;
  */
 export interface LdDecoIntentionalBlank {
   mount_face: 'north' | 'south' | 'east' | 'west' | 'bottom';
-  /** 行平面坐标：north/south/bottom 行为 z，east/west 行为 x（2026-12-25 玄关西立面行泛化）。 */
+  /** 行平面坐标：axis=x 行为 z，axis=z 行为 x（玄关西立面行 + 42机底面板纵列，2026-12-25 泛化）。 */
   z: number;
   /** 沿行轴的空白起止：axis=x 时为 x 范围，axis=z 时为 z 范围。 */
   x1: number;
   x2: number;
-  /** 行轴，缺省 x（客餐厅设备带南北立面行）；玄关西立面行沿 z。 */
+  /** 行轴，缺省 x（客餐厅设备带南北立面行）；玄关西立面行与42机底面板纵列沿 z。 */
   axis?: 'x' | 'z';
   basis: string;
 }
@@ -108,6 +108,22 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
     mount_face: 'west', z: 11.06, x1: 2.0475, x2: 2.65, axis: 'z',
     basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=11.06、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=2.0475 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
+  },
+  {
+    mount_face: 'bottom', z: 11.17, x1: 2.0475, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：42机下出工程面板列x[11.13,11.21]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
+  },
+  {
+    mount_face: 'bottom', z: 11.17, x1: 3.88, x2: 4.30, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：同上，下出面板列以南至玄关吊顶南缘实心空白',
+  },
+  {
+    mount_face: 'bottom', z: 11.4825, x1: 2.0475, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：42机回风工程面板列x[11.39,11.575]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
+  },
+  {
+    mount_face: 'bottom', z: 11.4825, x1: 3.88, x2: 4.30, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：同上，回风面板列以南实心空白',
   },
   {
     mount_face: 'west', z: 11.06, x1: 4.11, x2: 4.30, axis: 'z',
@@ -245,8 +261,13 @@ export function lintHvacAccessOffsets(input: Pick<HvacTerminalLintInput, 'termin
 interface LdDecoSegment { terminal: HvacTerminalWithOffset; start: number; end: number; }
 
 function rowAxis(terminal: HvacTerminalWithOffset): 'x' | 'z' {
-  // east/west 立面行的长度沿 z（玄关西立面百叶拉通南北向），其余行沿 x。
-  return terminal.mount_face === 'east' || terminal.mount_face === 'west' ? 'z' : 'x';
+  // east/west 立面行的长度沿 z（玄关西立面百叶拉通南北向）。
+  // bottom 纵列（2026-12-25 手册修正）：42机底面板两条工程面板沿南北长1000，
+  // length=东西宽、grille_height=南北长，grille_height>length 时行轴为 z、行平面为 x 列心；
+  // 常规底面短回风（length>grille_height）仍沿 x。
+  if (terminal.mount_face === 'east' || terminal.mount_face === 'west') return 'z';
+  if (terminal.mount_face === 'bottom' && (terminal.grille_height ?? 0) > (terminal.length ?? 0)) return 'z';
+  return 'x';
 }
 
 function rowPlane(terminal: HvacTerminalWithOffset): number {
@@ -255,6 +276,10 @@ function rowPlane(terminal: HvacTerminalWithOffset): number {
 
 function segmentOf(terminal: HvacTerminalWithOffset): LdDecoSegment | undefined {
   if (terminal.length === undefined) return undefined;
+  if (rowAxis(terminal) === 'z' && terminal.mount_face === 'bottom') {
+    if (terminal.grille_height === undefined) return undefined;
+    return { terminal, start: terminal.position.z - terminal.grille_height / 2, end: terminal.position.z + terminal.grille_height / 2 };
+  }
   const center = rowAxis(terminal) === 'z' ? terminal.position.z : terminal.position.x;
   return { terminal, start: center - terminal.length / 2, end: center + terminal.length / 2 };
 }

@@ -1,8 +1,8 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"68b6f348f33e609200aa3bc0d03ca901067aa4409730c4bfbaece9f509e0b87e","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"f2f3925c171a33f201549ad08e347dcd5a666ae49df9d761bb23f7e81081626e","config/electrical.yaml":"e3bc61db943c3b8b79fb72d593c89fbd707ea75e0d6f8443f92edb34594e109e","config/house.yaml":"1ae491960bbecc6ce70ee2221d78962b1150aadfbf563f11089e49896c4aa4ea","config/hvac.yaml":"5aa9e09fa15453b52f20cafed2b600f921256c2986221a3f81c61cd7440e7a32","config/layout/model-geometry.yaml":"5522a55435b1830cd8d0fc28c9b36a4bbb8d6fce2ecd94c5d05da5ab66e1eed5","config/mep-hvac-coordination.yaml":"944f35a8d91fec3d783121bdf621828a70e2b291c4ecb04eeeffa82c28fc00ab","config/model-package-links.yaml":"d0b431eb58e6d72a347dccfbce691c687d35d981dec4d7bc2de3df97524bafa0","config/model/envelope/ceiling.yaml":"4b7a7fccfd0229e16dbff799a0048cedd8ba973ea7116f765a9ab6ea3a20aece","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"b163bb6a68417b02510718372678795ca56f772d0531150a8ad8227bfd20e3b8","config/plumbing.yaml":"3140ad119e9185a39ed126c7ac9cdc5af671e00c80fbfdc92c96507f8ad1b3dc","schedule/phase-1/control.yaml":"83809c0d0179592c1e60e23bce7f26f7a0bc2fa932bc90d8a8176cfafa3718dc","schedule/phase-scope.yaml":"bc44426ded44c704024ac6617b240d148b24845484e633155a7cecafb14e2775","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"68b6f348f33e609200aa3bc0d03ca901067aa4409730c4bfbaece9f509e0b87e","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical-topology.yaml":"f2f3925c171a33f201549ad08e347dcd5a666ae49df9d761bb23f7e81081626e","config/electrical.yaml":"e3bc61db943c3b8b79fb72d593c89fbd707ea75e0d6f8443f92edb34594e109e","config/house.yaml":"1ae491960bbecc6ce70ee2221d78962b1150aadfbf563f11089e49896c4aa4ea","config/hvac.yaml":"dc483a2390d5bea3c3e2db9f87c3b1de1b3b87726eefb656fa4e32010af8b209","config/layout/model-geometry.yaml":"5522a55435b1830cd8d0fc28c9b36a4bbb8d6fce2ecd94c5d05da5ab66e1eed5","config/mep-hvac-coordination.yaml":"6774568e41588f69af9e23ca25d16920e19390ecbbb188a6cc7055677aeb8b66","config/model-package-links.yaml":"d0b431eb58e6d72a347dccfbce691c687d35d981dec4d7bc2de3df97524bafa0","config/model/envelope/ceiling.yaml":"ad09b81440901e7ba0d385e3cdf1473e9eb9d4dbff17c7d67a2c819b41668abd","config/model/envelope/finish-defaults.yaml":"622ce6580a6db367557f915aaccd1ab0a951aa266dc8ab9bd77d33f3bb8123ef","config/model/envelope/floor-zones.yaml":"4f1bba582886827880f20c9f034a45c059f73b074eb9ac028c7fa97b8f1da243","config/model/envelope/openings.yaml":"b163bb6a68417b02510718372678795ca56f772d0531150a8ad8227bfd20e3b8","config/plumbing.yaml":"3140ad119e9185a39ed126c7ac9cdc5af671e00c80fbfdc92c96507f8ad1b3dc","schedule/phase-1/control.yaml":"83809c0d0179592c1e60e23bce7f26f7a0bc2fa932bc90d8a8176cfafa3718dc","schedule/phase-scope.yaml":"bc44426ded44c704024ac6617b240d148b24845484e633155a7cecafb14e2775","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 一期施工、预算与验收统一审计清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-1/control.yaml`  
-> 项目数据指纹：`sha256:6f06ff53618a1adc5f488c33a4ea74b84942d82412539a7e3cdeec43c170d0db`（17 个输入文件；验证时会检查本页是否过期）
+> 项目数据指纹：`sha256:dc743ea16cdc632e176126fd7728fd560898323c22d16dd7e33553f3c02c4558`（17 个输入文件；验证时会检查本页是否过期）
 > 控制源声明更新日期：2026-12-22  
 > 当前阶段：in_construction；总体状态：in_progress
 
@@ -145,7 +145,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -198,7 +198,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -237,7 +237,7 @@
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -311,7 +311,7 @@
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_ac,sock_dining_ac,sock_master_ac,sock_parent_ac,sock_child_ac,sock_study_ac,sock_vrf_outdoor_a2,ac_panel_living,ac_panel_dining,ac_panel_master,ac_panel_parent,ac_panel_child,ac_panel_study | partial |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:03762d2786f95ba10f991ed8f97a9feeb82c9c1548c9f85a5c4eb31168796816`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:de18cea948a85aea6c96820cb9abdd5a662e5dda5cc0f875a89abed7d4f6d692`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -633,7 +633,7 @@
 |---|---|---|
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | all=true | mapped |
 
-当前项目数据指纹：`sha256:b83cbb7e87236064ab8b8285bd0ec0397a14557da7753776582dd7cf9ef720b4`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:16b869defc739ee02163d2e1f64e666cf3c94c7bfec22ca95ae8b1200d81b995`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 ### 预算拆分核对
@@ -1041,7 +1041,7 @@
 | [config/mep-hvac-coordination.yaml](../../config/mep-hvac-coordination.yaml) | layers=refrigerant,condensate,supply_air,return_air | partial |
 | [config/electrical.yaml](../../config/electrical.yaml) | ids=sock_living_ac,sock_dining_ac,sock_master_ac,sock_parent_ac,sock_child_ac,sock_study_ac,sock_vrf_outdoor_a2,ac_panel_living,ac_panel_dining,ac_panel_master,ac_panel_parent,ac_panel_child,ac_panel_study | partial |
 
-当前项目数据指纹：`sha256:03762d2786f95ba10f991ed8f97a9feeb82c9c1548c9f85a5c4eb31168796816`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:de18cea948a85aea6c96820cb9abdd5a662e5dda5cc0f875a89abed7d4f6d692`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1083,7 +1083,7 @@
 | [config/model/envelope/ceiling.yaml](../../config/model/envelope/ceiling.yaml) | all=true | project_scope |
 | 现场待测数据：跑 `npm run docs:generate-pending-view` 生成待决视图；权威在 config 各对象自己的 `status`/`blocker` 字段与 `config/open-items.yaml`（原量房手账已于 S2-B 退场） | 按各项影响、状态和触发条件闭环 | site ledger |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1264,7 +1264,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |
@@ -1293,7 +1293,7 @@
 |---|---|---|
 | [config/layout/model-geometry.yaml](../../config/layout/model-geometry.yaml) | all=true | project_scope |
 
-当前项目数据指纹：`sha256:89008129a80ebccc608d305038c5bd74e3007f95e905050d6c0c4a19b07b6ebe`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
+当前项目数据指纹：`sha256:9c7b12c67e4c58e5d708c0968fb8d98d7441a88b45c6594a8c8ce3b67cb34683`。记录检查通过时，将此指纹与检查标准指纹写入审计记录；任何输入变化都会把旧通过记录标为 stale。
 
 
 | 勾选 | ID | 级别/节点/执行窗口 | 验收项 | 方法 | 通过标准 | 必需证据 | 检查标准指纹 | 结果/签名/日期 |

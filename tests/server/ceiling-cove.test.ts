@@ -41,7 +41,8 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   assert.deepEqual(eastBand?.area, [10.8655, 2.0475, 11.06, 4.30]);
   assert.deepEqual(eastBand?.concave_fillets, { nw: 0.20, sw: 0.20 });
   assert.deepEqual(eastBand?.concave_fillets_open, { sw: 'nw' });
-  assert.equal(eastBand?.bottom, 2.70); // 2026-12-25 分层吊顶变体：东带板底随装饰边带抬至2.70，百叶开口在其上2.70–2.82
+  assert.equal(eastBand?.bottom, 2.60); // 2026-12-25 手册修正：侧出风口高148，东带2.70时百叶仅剩120装不下，业主批准东带降回2.60与玄关/设备带齐平，百叶开口带y[2.63,2.778]
+  assert.equal(stepEast?.bottom, 2.63); // 东台阶随东带2.63，东北角与北台阶2.73错台、东南角与南台阶2.63顺接
   assert.deepEqual(stepEast?.area, [10.8255, 2.0875, 10.8655, 4.26]); // 阶段 2 重标 + 2026-12-04 最终裁定：西缘西扩至柱线 10.9855（撤销口字东边带方案）；2026-12-07 业主裁定拉平到厨房东墙外皮 10.8655，南缘 2.155、东缘 12.8855、北缘 4.267
 });
 
