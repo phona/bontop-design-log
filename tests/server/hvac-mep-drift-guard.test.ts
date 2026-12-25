@@ -166,11 +166,11 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 4 个 band ter
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
   for (const terminal of sideSouth) assert.ok(Math.abs(terminal.position.z - (z2 + 0.010)) < 1e-9, `南侧装 ${terminal.id} z 应 = 带南界+0.010`);
   for (const terminal of sideNorth) assert.ok(Math.abs(terminal.position.z - z1) < 1e-9, `北侧装 ${terminal.id} z 应 = 带北界`);
-  // ② 体验方案带底只剩71回风（机身正下方南半 z=5.14），侧装 y 与回风 y 差 0.16
+  // ② 体验方案带底只剩71回风（机身正下方南半 z=5.14）；2026-12-25 分层变体设备带立面压至2.60–2.82，侧装槽心2.71（立面中心）、回风2.59，差 0.120（原0.160）
   const returnY = bottom.reduce((sum, terminal) => sum + terminal.position.y, 0) / bottom.length;
   const sideY = [...sideSouth, ...sideNorth].reduce((sum, terminal) => sum + terminal.position.y, 0) / (sideSouth.length + sideNorth.length);
   assert.ok(bottom.every((terminal) => Math.abs(terminal.position.z - 5.14) < 1e-9), '71底回风中心应在 z=5.14（机身正下方南半）');
-  assert.ok(Math.abs(sideY - returnY - 0.160) < 1e-9, `侧装 y 应 = 回风 y + 0.160，实际 ${sideY} vs ${returnY}`);
+  assert.ok(Math.abs(sideY - returnY - 0.120) < 1e-9, `侧装 y 应 = 回风 y + 0.120，实际 ${sideY} vs ${returnY}`);
 });
 
 test('E8 serves_unit：写错宿主 id 现在必抛，真实配置检修口已清零（回检一体）', () => {

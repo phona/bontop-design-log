@@ -97,8 +97,8 @@ describe('mep ceiling clearance lint (A1)', () => {
         ...coordination,
         routes: [{
           id: 'probe-ok', layer: 'strong_power' as const, status: 'inferred', source_status: 'proposed',
-          construction_status: 'pending', method: 'conduit', diameter: 0.02, from_height: 2.55, to_height: 2.55,
-          from: { x: 7.5, z: 4.6 }, via: [{ x: 8.0, z: 4.6, y: 2.55 }], to: { x: 8.5, z: 4.6 },
+          construction_status: 'pending', method: 'conduit', diameter: 0.02, from_height: 2.65, to_height: 2.65, // 2026-12-25 分层变体设备带底2.60，探针高随之2.55→2.65（仍为「在完成面之上」情形）
+          from: { x: 7.5, z: 4.6 }, via: [{ x: 8.0, z: 4.6, y: 2.65 }], to: { x: 8.5, z: 4.6 },
         }],
       },
       sources,
@@ -115,7 +115,7 @@ describe('mep ceiling clearance lint (A1)', () => {
         ...coordination,
         routes: [{
           id: 'probe-mixed', layer: 'strong_power' as const, status: 'inferred', source_status: 'proposed',
-          construction_status: 'pending', method: 'conduit', diameter: 0.02, from_height: 2.55, to_height: 0.3,
+          construction_status: 'pending', method: 'conduit', diameter: 0.02, from_height: 2.65, to_height: 0.3, // 2026-12-25 分层变体：高位段2.55→2.65（设备带底2.60之上）
           // (8.0,4.6)y=2.55 在 ceiling_living 的 footprint 内且高于完成面 2.50；
           // 起点也显式写 from_height=2.55，否则退回 strong_power 分层 2.45 制造假冲突。
           // (4.5,7.0)y=0.30 远低于任何完成面，但该坐标在主卧中部、不在任何吊顶分区里
@@ -126,7 +126,7 @@ describe('mep ceiling clearance lint (A1)', () => {
           // 新规则下旧几何必然报 3 条。故 2026-10-23 再修夹具：高位平移到 (4.5,7.0) 正上方后
           // 同 x/z 竖直落到 0.30 作终点——「点在 footprint 内但高于完成面」与「点低于完成面但
           // 不在 footprint 内」两个情形与原不变量不变，采样路径上不再有破面点。
-          from: { x: 7.5, z: 4.6 }, via: [{ x: 8.0, z: 4.6, y: 2.55 }, { x: 4.5, z: 7.0, y: 2.55 }], to: { x: 4.5, z: 7.0 },
+          from: { x: 7.5, z: 4.6 }, via: [{ x: 8.0, z: 4.6, y: 2.65 }, { x: 4.5, z: 7.0, y: 2.65 }], to: { x: 4.5, z: 7.0 },
         }],
       },
       sources,

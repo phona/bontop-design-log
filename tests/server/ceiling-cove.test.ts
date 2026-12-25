@@ -41,7 +41,7 @@ test('DEC-2026-10-08-R05: 垂面弧全拆（回 R02 硬垂直面），三区均�
   assert.deepEqual(eastBand?.area, [10.8655, 2.0475, 11.06, 4.30]);
   assert.deepEqual(eastBand?.concave_fillets, { nw: 0.20, sw: 0.20 });
   assert.deepEqual(eastBand?.concave_fillets_open, { sw: 'nw' });
-  assert.equal(eastBand?.bottom, 2.50);
+  assert.equal(eastBand?.bottom, 2.70); // 2026-12-25 分层吊顶变体：东带板底随装饰边带抬至2.70，百叶开口在其上2.70–2.82
   assert.deepEqual(stepEast?.area, [10.8255, 2.0875, 10.8655, 4.26]); // 阶段 2 重标 + 2026-12-04 最终裁定：西缘西扩至柱线 10.9855（撤销口字东边带方案）；2026-12-07 业主裁定拉平到厨房东墙外皮 10.8655，南缘 2.155、东缘 12.8855、北缘 4.267
 });
 
@@ -59,8 +59,8 @@ test('2026-12-03 业主裁定：门头盒 SE 正交收头（取消镜像凹弧�
   const box = new Box3().setFromObject(group!);
   // 正交收头在下述 outline 断言里按 SE 角点验证；bbox.max.z 因 SW 阴角自身西缘切点 (8.0005,2.1975) 仍到 2.1975，不能用来判 SE
   assert.ok(Math.abs(box.max.x - 11.06) < 0.01, `轮廓东界应收至玄关吊顶西脸 11.06（2026-12-25体验方案（42移玄关/71贴南立面，未定版）北带东延），实际 ${box.max.x}`);
-  // 垂向：厚 0.32，builder 默认原顶 2.8 → 底 2.482 / 顶 2.802
-  assert.ok(Math.abs(box.min.y - 2.482) < 0.01 && Math.abs(box.max.y - 2.802) < 0.01, `底面 2.482 / 原顶 2.802，实际 ${box.min.y} / ${box.max.y}`);
+  // 垂向：2026-12-25 分层变体北带厚 0.32→0.12，builder 默认原顶 2.8 → 底 2.682 / 顶 2.802（应用内按房间板高2.82渲染底2.70）
+  assert.ok(Math.abs(box.min.y - 2.682) < 0.01 && Math.abs(box.max.y - 2.802) < 0.01, `底面 2.682 / 原顶 2.802，实际 ${box.min.y} / ${box.max.y}`);
 
   const radii = { nw: 0, ne: 0, se: 0, sw: 0 };
   const fillets = { nw: 0, ne: 0, se: 0, sw: 0.15 };

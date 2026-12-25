@@ -399,7 +399,7 @@ plans:
         - id: supply_living
           status: inferred
           system: supply_air
-          position: { x: 10.80, y: 2.65, z: 5.52 }
+          position: { x: 10.80, y: 2.71, z: 5.52 }
           mount_face: south
           length: 2.4
           finish: white_linear_louver
@@ -408,7 +408,7 @@ plans:
         - id: return_living
           status: inferred
           system: return_air
-          position: { x: 10.80, y: 2.49, z: 5.14 }
+          position: { x: 10.80, y: 2.59, z: 5.14 }
           mount_face: bottom
           length: 1.3
           render_style: linear_slot
@@ -418,16 +418,17 @@ plans:
         - id: supply_dining
           status: inferred
           system: supply_air
-          position: { x: 11.06, y: 2.65, z: 3.38 }
+          position: { x: 11.06, y: 2.76, z: 3.38 }
           mount_face: west
           length: 0.70
+          grille_height: 0.12  # 2026-12-25 分层变体：百叶开口2.70-2.82共120mm带，厂家法兰高度未核
           finish: white_linear_louver
           render_style: linear_slot
           reason: "2026-12-25 业主体验方案（未定版，inferred/pending_vendor_drawing）：42 机移玄关鞋柜上方（中心 11.36,3.38），本口为新落位；底面板 1000×600 推算、下出靠西/回风靠东为假设排布，厂家模板可能相反且未核；设备横带北立面原功能段与装饰段删除封平。方案反转回退横带机位。侧出功能段开玄关吊顶西立面 x=11.06，z[3.03,3.73] 与机身长轴对齐，两端装饰盲段拉通至 z[2.65,4.11] 与鞋柜同长；全白哑光 ABS 线型百叶窄框禁黑框（沿用 2026-12-16 语言）。2026-12-16 业主裁定客餐厅空调气流基础设计（业界最佳实践先行、厂家后深化）：最佳实践基线——侧送出口风速目标 2–3m/s 量级、射流主体覆盖人员区（沙发/餐桌全宽在功能槽正前方）、送回分离防短路、功能槽对位负荷面、装饰槽封闭不通气。现方案三毛病：沙发/餐桌各约38%在槽正前方（横向错位）、通长槽+双出风分流出口风速估0.5–1.1m/s（估算口径：风量按同类风管机常识71约1300/42约800m³/h、侧出占50%估，非厂家数据）、下出风距回风0.40m短路且餐厅冷量约半漏客厅侧。A方案基础设计：底面下出风封堵/节流≤30%、风量全走侧槽；客厅功能槽改 x[8.90,11.30] 约2.4m、餐厅功能槽改 x[8.80,10.60] 约1.8m，其余同面装饰槽补齐；带内静压箱/短风管连接。机位与吊顶几何不动。厂家深化待确认：实际风量/静压/分流比、封底出风允许性、42T2旋转180°允许性、静压箱压损、冷负荷计算书；厂家判定封底/静压箱不可行则反转 B 风管方案。估算不作已核算，施工未冻结。本口功能段 x[7.70,9.70]→x[8.80,10.60]（中心9.70、长1.8m），罩餐桌全宽 x[9.19,10.54]；历史口径：2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。DEC-2026-10-07-R03 三层线语言：侧立面层北向上出风功能段，只属 42T2（ac_dining，x=8.00，整机旋转 180° 后水平送风朝北服务餐区），有效段 x[7.70,9.70]（2.0m 通长风槽 matte_black，linear_slot 无外框）。段外同面 x[9.70,13.37] 由 LD-deco-side-north 封闭装饰段延续（背板封闭、无风道）；西端 x[7.15,7.70] 保持与餐厅西服务带 ceiling_dining_west_band 的正交交接、不贴百叶（R18 附则正交语言不变）。合同附件出风名义 750×150、加长 100 元/米另计；有效面积/静压/风速与旋转 180° 允许性以厂家安装图为约束，叶片可调避餐桌直吹，施工未冻结。2026-11-27 量房回填：东段随客厅东墙 13.40→13.37 收至 [9.70,13.37]，西端空白随西墙 7.20→7.15 外延至 [7.15,7.70]。"
         - id: return_dining
           status: inferred
           system: return_air
-          position: { x: 11.47, y: 2.49, z: 3.38 }
+          position: { x: 11.47, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.26
           render_style: linear_slot
@@ -437,7 +438,7 @@ plans:
         - id: supply_dining_down
           status: inferred
           system: supply_air
-          position: { x: 11.18, y: 2.49, z: 3.38 }
+          position: { x: 11.18, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.70
@@ -451,7 +452,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.36, y: 2.505, z: 3.38 }
+          position: { x: 11.36, y: 2.605, z: 3.38 }
           mount_face: bottom
           length: 0.60
           grille_height: 1.00
@@ -464,12 +465,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.06, y: 2.65, z: 2.84 }
+          position: { x: 11.06, y: 2.76, z: 2.84 }
           mount_face: west
           length: 0.38
+          grille_height: 0.12  # 2026-12-25 分层变体：百叶开口2.70-2.82共120mm带，厂家法兰高度未核
           finish: white_linear_louver
           render_style: linear_slot
-          reason: "2026-12-25 业主体验方案（未定版）：玄关西立面百叶北装饰盲段 z[2.65,3.03]，与功能段 700+南盲段拉通 1460、与鞋柜同长对齐，背板封闭不通气；全白哑光 ABS 线型百叶窄框禁黑框黑叶。厂家模板未核，方案反转随行删除。"
+          reason: "【兜底规格·inferred/待施工确认·与吊顶高度无关，2.50版同样适用】百叶盲段封堵：优先同色实心封板替代盲百叶；若保留拉通百叶外观，盲段背面20mm保温实心背板+铝箔胶带气密封严，与风道完全隔断；封板前拍照留证，开机后手摸/烟流查盲段漏风与啸叫；百叶做可拆式，入住后窜风可拆下重封不拆吊顶。（南盲段同规格）2026-12-25 业主体验方案（未定版）：玄关西立面百叶北装饰盲段 z[2.65,3.03]，与功能段 700+南盲段拉通 1460、与鞋柜同长对齐，背板封闭不通气；全白哑光 ABS 线型百叶窄框禁黑框黑叶。厂家模板未核，方案反转随行删除。"
         - id: LD-deco-entry-west-south
           kind: decorative_louver
           status: pending
@@ -477,12 +479,13 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.06, y: 2.65, z: 3.92 }
+          position: { x: 11.06, y: 2.76, z: 3.92 }
           mount_face: west
           length: 0.38
+          grille_height: 0.12  # 2026-12-25 分层变体：百叶开口2.70-2.82共120mm带，厂家法兰高度未核
           finish: white_linear_louver
           render_style: linear_slot
-          reason: "2026-12-25 业主体验方案（未定版）：玄关西立面百叶南装饰盲段 z[3.73,4.11]，与功能段 700+北盲段拉通 1460、与鞋柜同长对齐（南端 4.11；2026-12-25 东边带 234.5 恢复后东南弧东切点在 x=10.8655、百叶退在 11.06 立面，不再压弧），背板封闭不通气；全白哑光 ABS 线型百叶窄框禁黑框黑叶。厂家模板未核，方案反转随行删除。"
+          reason: "【兜底规格·inferred/待施工确认·与吊顶高度无关，2.50版同样适用】百叶盲段封堵同北盲段登记（同色实心封板优先/20mm保温背板+铝箔胶带气密/封板前拍照/开机查漏风啸叫/可拆式）。2026-12-25 业主体验方案（未定版）：玄关西立面百叶南装饰盲段 z[3.73,4.11]，与功能段 700+北盲段拉通 1460、与鞋柜同长对齐（南端 4.11；2026-12-25 东边带 234.5 恢复后东南弧东切点在 x=10.8655、百叶退在 11.06 立面，不再压弧），背板封闭不通气；全白哑光 ABS 线型百叶窄框禁黑框黑叶。厂家模板未核，方案反转随行删除。"
         - id: LD-deco-side-south
           kind: decorative_louver
           status: pending
@@ -490,7 +493,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 8.62525, y: 2.65, z: 5.52 }
+          position: { x: 8.62525, y: 2.71, z: 5.52 }
           mount_face: south
           length: 1.9495
           finish: white_linear_louver
@@ -503,7 +506,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 12.4702, y: 2.65, z: 5.52 }
+          position: { x: 12.4702, y: 2.71, z: 5.52 }
           mount_face: south
           length: 0.9404
           finish: white_linear_louver

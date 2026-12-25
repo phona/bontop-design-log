@@ -426,7 +426,8 @@ function airPoints(report: ReturnType<typeof resolveMepRoutes>): Record<string, 
 function dxfLabel(id: string): string {
   const route = project.routes.find((item) => item.id === id)!;
   const spec = `${Math.round(route.width! * 1000)}×${Math.round(route.depth! * 1000)}`;
-  return `${id} ${spec} H${route.from_height}->${route.to_height}`;
+  // 2026-12-25 分层变体 supply-air-living 起终同高2.71，DXF 标注同 builder 规则只写单个 H
+  return route.from_height === route.to_height ? `${id} ${spec} H${route.from_height}` : `${id} ${spec} H${route.from_height}->${route.to_height}`;
 }
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
