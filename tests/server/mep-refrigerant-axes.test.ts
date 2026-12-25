@@ -451,7 +451,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     'refrigerant-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-04 主卧梁贴墙+加宽：主卧送风/冷媒路径改直连，旧 5 步 axis_run 作废
     'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'],
     // 2026-12-03 边吊贴北墙重路由：走廊轴直通穿 w_be_west 后进带，末段北折至内机（4 步）。
-    'refrigerant-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
+    'refrigerant-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'], // 2026-12-26客房盒内升至2.60后东行北折至内机+1步；2026-12-17 内机移门头上方经门洞回填带降标高
     'refrigerant-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
     'refrigerant-dining': ['axis_run'],
   };

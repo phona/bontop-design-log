@@ -1819,8 +1819,8 @@ export const VALID_CEILING_TYPES = [
 ] as const;
 
 /** 吊顶工艺/计价类别（算量与高亮口径，与渲染类型正交）。真源在 shared/ceiling-takeoff.ts。 */
-import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass } from './ceiling-takeoff.js';
-export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass };
+import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge } from './ceiling-takeoff.js';
+export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge };
 
 export interface CeilingZone {
   id: string;
@@ -1855,6 +1855,8 @@ export interface CeilingZone {
   concave_fillets_open?: Partial<Record<'nw' | 'ne' | 'se' | 'sw', 'nw' | 'ne' | 'se' | 'sw'>>;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
+  /** 波浪双弧边（2026-12-26 客房/儿童房定版）：south/north 长边改双圆弧 S 边界，from/to 为西/东端向内缩进米数；几何真源 shared/ceiling-takeoff.ts ceilingWave*。与 corner_radii/concave_fillets 互斥。 */
+  wave_edge?: CeilingWaveEdge;
   /**
    * 铝扣板分格与饰面声明（仅 type: aluminum_buckle 生效）：`module` 单块边长（米）、
    * `seam_width`/`seam_color` 分格缝；`color` 板面色（#rrggbb，渲染取证值，色号以门店样板为准）、

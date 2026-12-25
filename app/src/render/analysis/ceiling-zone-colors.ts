@@ -15,6 +15,7 @@ export const TRADE_LABEL: Record<CeilingTradeClass, string> = {
   aluminum_buckle: '铝扣板吊顶',
   curtain_box: '窗帘盒',
   drying_rack: '隐藏晾衣架吊顶',
+  cornice: 'C线石膏线',
 };
 
 interface TradeFamily {
@@ -33,6 +34,7 @@ const TRADE_FAMILY: Record<CeilingTradeClass, TradeFamily> = {
   aluminum_buckle: { hue: 172, hueRange: 14, sat: 42, satRange: 10, light: 38, lightRange: 11 },
   curtain_box: { hue: 43, hueRange: 10, sat: 66, satRange: 8, light: 66, lightRange: 9 },
   drying_rack: { hue: 24, hueRange: 8, sat: 76, satRange: 6, light: 68, lightRange: 7 },
+  cornice: { hue: 280, hueRange: 10, sat: 30, satRange: 8, light: 62, lightRange: 8 },
 };
 
 /** 未归类分区（trade 缺失/非法）的专用色：显眼但不冒充任何工艺族。 */
@@ -75,6 +77,7 @@ export const TRADE_COLOR: Record<CeilingTradeClass, string> = {
   aluminum_buckle: tradeColor('aluminum_buckle'),
   curtain_box: tradeColor('curtain_box'),
   drying_rack: tradeColor('drying_rack'),
+  cornice: tradeColor('cornice'),
 };
 
 export function ceilingZoneColor(
