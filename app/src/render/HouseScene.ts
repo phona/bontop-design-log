@@ -4166,10 +4166,10 @@ export class HouseScene implements SceneApi {
         panelUnits,
         projection,
       });
-      this.postPipeline?.setOutlineEnabled(false);
+      this.postPipeline?.setOutlineEnabled?.(false);
     } else {
       this.finishedPresentation.restore(this.batcher);
-      this.postPipeline?.setOutlineEnabled(true);
+      this.postPipeline?.setOutlineEnabled?.(true);
       const layers = this.finishedPresentationLayers;
       this.finishedPresentationLayers = undefined;
       if (layers?.hvac) this.setHvacCoordinationVisible(true);
@@ -4198,7 +4198,7 @@ export class HouseScene implements SceneApi {
         glassMeshes: () => this.glassMeshes,
       });
       this.applyAmbientOcclusion();
-      this.postPipeline.setOutlineEnabled(!this.finishedPresentation.active);
+      this.postPipeline.setOutlineEnabled?.(!this.finishedPresentation.active);
     }
     return this.postPipeline;
   }
