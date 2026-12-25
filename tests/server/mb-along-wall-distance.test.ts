@@ -171,7 +171,7 @@ describe('w_mbath_east / w_mb_east along 语义（issue #98：绝对 z 特例已
       'mbath.mirror_cabinet': 1.85,
       'mb.washbasin_cabinet': 1.85,
       'mb.wardrobe_mbath_east': 3.3275, // 2026-12-04 撤销主卫南墙北移：along 3.2975→3.5975，锚点 z 3.0275→3.3275
-      'study.seasonal_wardrobe_step_north': 6.249,
+      'study.seasonal_wardrobe_step_north': 6.271, // 2026-12-26 北柜加深600门扇包络z6.132，西腿北段z[6.132,6.41]中心6.271
       'study.seasonal_wardrobe_step_south': 7.26, // 2026-12-19 DXF 复核补西墙柱：南腿收短 80mm 避柱，along 2.07→2.03、锚点 z 7.30→7.26
       'bnw.bedside_cabinet_north': 0.81, // 2026-12-19儿童房整体北移350，中心z0.81
       'bnw.bedside_cabinet': 2.81, // 2026-12-19儿童房整体北移350，中心z2.81
