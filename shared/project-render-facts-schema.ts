@@ -403,15 +403,19 @@ export const CeilingZoneSchema = z.object({
   // 形状在这里 strict 校验，通用规则（轮廓合法/偏移不自交/带宽>=0/开孔在边内）
   // 与 area/thickness/bottom/host_top 对账走 resolveCeilingFrame（下方 superRefine）。
   frame: z.object({
+    // ring=轮廓为开口（餐厅/客厅）；body=轮廓为实心体外边界（卧室四间，
+    // 无 step、四边带宽 0、wave 归轮廓）。形态规则走 resolveCeilingFrame。
+    form: z.enum(['ring', 'body']).optional(),
     contour: z.tuple([finiteNumber, finiteNumber, finiteNumber, finiteNumber]),
     corner_radius: finiteNumber.nonnegative(),
     bottom: finiteNumber,
     drop: finiteNumber.positive(),
+    wave: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional() }).strict().optional(),
     step: z.object({
       width: finiteNumber.positive(),
       height: finiteNumber.positive(),
       fascia_proud: finiteNumber.positive().optional(),
-    }).strict(),
+    }).strict().optional(),
     sides: z.object({
       west: CeilingFrameSideSchema,
       north: CeilingFrameSideSchema,

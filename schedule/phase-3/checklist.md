@@ -1,9 +1,9 @@
-<!-- schedule-input-snapshot:{"config/acceptance.yaml":"68b6f348f33e609200aa3bc0d03ca901067aa4409730c4bfbaece9f509e0b87e","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical.yaml":"c1ad51a4a71570d304d07a08860591746ed8e7d1cfdaef8ef4d21a8aef286276","config/house.yaml":"fd2dfaba8718f239693b3765c6eff1914a97e4812c7a27ac339256583683720e","config/model-package-links.yaml":"402bcd9746bf6628a902a1b1c332f12c2520d51005ba115be99df0ce547ff4fe","schedule/phase-1/control.yaml":"c935489f66a18100c38761cd1a8516929c6871a0ac786eb1a27051b741f82a93","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"bc44426ded44c704024ac6617b240d148b24845484e633155a7cecafb14e2775","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
+<!-- schedule-input-snapshot:{"config/acceptance.yaml":"68b6f348f33e609200aa3bc0d03ca901067aa4409730c4bfbaece9f509e0b87e","config/decision-gates.yaml":"4ad568bafeacc3811fe261608171b759f21585bdfe841c05a92d902c453051bb","config/electrical.yaml":"b11e3552a39d882e155012564fefd6b695a0079227546be61a1adeb0ee432eb8","config/house.yaml":"03dcd6f4707f3e4981a7a13d239dd9b2261365e616aa4af0da641c6473b98f53","config/model-package-links.yaml":"402bcd9746bf6628a902a1b1c332f12c2520d51005ba115be99df0ce547ff4fe","schedule/phase-1/control.yaml":"c935489f66a18100c38761cd1a8516929c6871a0ac786eb1a27051b741f82a93","schedule/phase-2/control.yaml":"bce78eb84b914f40bc5a97049fa7aee98e3ceb5de10848e022b586f082d3fdc6","schedule/phase-3/control.yaml":"fdda696d95d769bbaf6420617bb90e40053f20d1834263769c6f6ab72acc7d62","schedule/phase-scope.yaml":"bc44426ded44c704024ac6617b240d148b24845484e633155a7cecafb14e2775","schedule/roadmap.yaml":"e0203255eae42123aa20e2faa8354636b889274cfd8d06e11858ac0674827409"} -->
 # 三期入住后优化推进清单
 
 > 自动生成：请勿直接编辑。维护源：`schedule/phase-3/control.yaml`  
-> 视图输入指纹：`sha256:d2db0789032269ce8f5b21ba4f7fe11fa82b03ff2b504f0c3826cb4f283c55fd`（10 个输入文件）  
-> Gate记录用项目数据指纹：`sha256:96e21f93eae6c942c4012bf2d3894d2c9ce65d70b40c4de9c07f8004c8a98646`  
+> 视图输入指纹：`sha256:2a51936a30ecce15586a814a50b923b0d579a9b53b1e07fd74b66ab7c728cefd`（10 个输入文件）  
+> Gate记录用项目数据指纹：`sha256:3978262c44cd8179467089008b5195eba548f3c865735cf5e40c19558e8e6e2a`  
 > 阶段状态：`proposed`；决策状态：`alignment_required`
 
 ## 当前可执行范围

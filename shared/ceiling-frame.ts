@@ -15,10 +15,26 @@
  * 守卫只断言通用规则，不钉具体数值/对象：轮廓合法、环带偏移不自交、
  * 带宽 >= 0、开孔落在边内且不重叠等；非法声明 resolveCeilingFrame 抛错
  * （fail-closed），渲染/算量/schema 三路共用同一解算。
+ *
+ * 两种形态（2026-12-26 卧室四间迁移补 body）：
+ * - ring（缺省）：轮廓是开口，带体在轮廓外（餐厅/客厅回字框）；
+ * - body：轮廓是实心吊顶体自身的外边界（卧室边吊/假梁/门头局部盒），
+ *   无开口、无台阶环带，四边带宽恒 0、只声明读法（fascia 素面立面 /
+ *   flat 贴墙贴柜面）；南/北长边可带双弧 S 波浪（wave 归轮廓所有，
+ *   不再是分区 wave_edge 补丁）。内机 bay 包含在体内，百叶开孔由
+ *   bay 风口投影派生注入对应 fascia 边（语义层读作空调立面）。
  */
 
 export type CeilingFrameSide = 'west' | 'north' | 'east' | 'south';
 export type CeilingFrameFace = 'band' | 'fascia' | 'flat';
+export type CeilingFrameForm = 'ring' | 'body';
+
+/**
+ * body 轮廓的波浪长边：south/north 边自 start 偏移起改双圆弧 S 边界至
+ * 东缘，from/to 为波浪段西/东端向内缩进（米）；start 以西该边保持 from
+ * 缩进的直边。几何数学在本模块（ceilingWave*），渲染/算量/footprint 共用。
+ */
+export interface CeilingWaveEdge { edge: 'south' | 'north'; from: number; to: number; start?: number }
 
 export interface CeilingFrameSideSpec {
   /** 带宽（米，可为 0）：轮廓边到外边界的距离。 */
@@ -37,15 +53,20 @@ export interface CeilingFrameSideSpec {
 }
 
 export interface CeilingFrameSpec {
-  /** 内轮廓（开口）圆角矩形包围盒 [x1, z1, x2, z2]（米）。 */
+  /** 形态：ring=轮廓为开口（缺省）；body=轮廓为实心体外边界。 */
+  form?: CeilingFrameForm;
+  /** 轮廓包围盒 [x1, z1, x2, z2]（米）：ring 为开口，body 为体外边界。 */
   contour: [number, number, number, number];
-  /** 轮廓转弯半径（米，可为 0=直角框）。 */
+  /** 轮廓转弯半径（米，可为 0=直角框；body 恒 0，波浪走 wave）。 */
   corner_radius: number;
   /** 框底完成面标高（米）。 */
   bottom: number;
   /** 框体下吊深度（米）：框顶 = bottom + drop，须与分区 thickness 一致。 */
   drop: number;
-  step: {
+  /** body 轮廓波浪长边（仅 body；ring 的弧是轮廓转弯，不声明 wave）。 */
+  wave?: CeilingWaveEdge;
+  /** 台阶环带（仅 ring 必填；body 无台阶、不得声明）。 */
+  step?: {
     /** 台阶环带宽（米）：轮廓向开口内等距偏移量。 */
     width: number;
     /** 台阶高（米）：台阶底 = bottom + height。 */
@@ -59,6 +80,8 @@ export interface CeilingFrameSpec {
 export interface PlanPoint { x: number; z: number }
 
 export interface ResolvedCeilingFrame {
+  form: CeilingFrameForm;
+  wave?: CeilingWaveEdge;
   contour: [number, number, number, number];
   /** 外边界矩形 = 轮廓按各边带宽外扩；与分区 area 声明必须一致。 */
   outer: [number, number, number, number];
@@ -101,6 +124,54 @@ function finite(value: unknown, name: string): number {
   return value;
 }
 
+/** 双弧 S 波浪：每弧弦 (dx/2, |delta|/2)、两端切线水平，R=((dx/2)^2+(delta/2)^2)/|delta|。 */
+export function ceilingWaveRadius(dx: number, delta: number): number {
+  const d = Math.abs(delta); if (!(dx > 0) || !(d > 0)) return Infinity;
+  return ((dx / 2) ** 2 + (d / 2) ** 2) / d;
+}
+export function ceilingWaveArcLength(dx: number, delta: number): number {
+  const d = Math.abs(delta); if (!(dx > 0)) return 0; if (!(d > 0)) return dx;
+  const r = ceilingWaveRadius(dx, d);
+  const chord = Math.hypot(dx / 2, d / 2);
+  return 2 * r * 2 * Math.asin(Math.min(1, chord / (2 * r)));
+}
+/** t∈[0,1] 处缩进量（双弧 S 插值，两端斜率 0、拐点 t=0.5）。dx 为波浪段宽。 */
+export function ceilingWaveOffset(wave: CeilingWaveEdge, dx: number, t: number): number {
+  const delta = wave.to - wave.from;
+  if (!(dx > 0) || delta === 0) return wave.from;
+  const r = ceilingWaveRadius(dx, delta);
+  const s = (u: number) => (r - Math.sqrt(Math.max(0, r * r - (u * dx) ** 2))) / Math.abs(delta);
+  const frac = t <= 0.5 ? s(t) : 1 - s(1 - t);
+  return wave.from + delta * frac;
+}
+/** 波浪轮廓采样折线（sw→se→ne→nw 序）。 */
+export function ceilingWaveOutline(x1: number, z1: number, x2: number, z2: number, wave: CeilingWaveEdge, steps = 24): Array<{ x: number; z: number }> {
+  const start = wave.start ?? 0;
+  const segX1 = x1 + start;
+  const dx = x2 - segX1;
+  const pts: Array<{ x: number; z: number }> = [];
+  const southZ = (t: number) => z2 - ceilingWaveOffset(wave, dx, t);
+  const northZ = (t: number) => z1 + ceilingWaveOffset(wave, dx, t);
+  if (wave.edge === 'south') {
+    if (start > 0) pts.push({ x: x1, z: z2 - wave.from });
+    for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: southZ(t) }); }
+    pts.push({ x: x2, z: z1 }, { x: x1, z: z1 });
+  } else {
+    pts.push({ x: x1, z: z2 }, { x: x2, z: z2 });
+    for (let i = steps; i >= 0; i--) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: northZ(t) }); }
+    if (start > 0) pts.push({ x: x1, z: z1 + wave.from });
+  }
+  return pts;
+}
+export function isValidCeilingWave(wave: CeilingWaveEdge | undefined, width: number, depth: number): boolean {
+  if (!wave) return true;
+  const start = wave.start ?? 0;
+  return (wave.edge === 'south' || wave.edge === 'north')
+    && Number.isFinite(wave.from) && Number.isFinite(wave.to) && Number.isFinite(start)
+    && wave.from >= 0 && wave.to >= 0 && wave.from <= depth && wave.to <= depth
+    && start >= 0 && start < width && width > 0;
+}
+
 /** 圆角矩形面积：包围盒 − 四角切掉的 r²(1−π/4)。 */
 export function roundedRectArea(width: number, depth: number, radius: number): number {
   return width * depth - 4 * radius * radius * (1 - Math.PI / 4);
@@ -109,6 +180,115 @@ export function roundedRectArea(width: number, depth: number, radius: number): n
 /** 圆角矩形周长：直段 + 整圆弧。 */
 export function roundedRectPerimeter(width: number, depth: number, radius: number): number {
   return 2 * (width + depth) - 8 * radius + 2 * Math.PI * radius;
+}
+
+/**
+ * body 形态解算：轮廓即实心体外边界。规则（fail-closed）：无台阶环带、
+ * 转角直角（弧只走 wave 双弧）、四边带宽恒 0 且读法 fascia/flat、wave
+ * 缩进不吃穿体深、开孔只在 fascia 边且落在该边直段内（波浪段是弧面，
+ * 百叶/开孔不得骑弧）。算量与旧矩形/wave_edge 分区同口径：净面积 =
+ * 包围矩形 − 波浪缩进带，展开 = 净 + 轮廓周长 × drop，边吊延长米取
+ * 长边（与旧 edge_drop longSide 同口径，不因迁移改计价）。
+ */
+function resolveBodyFrame(
+  spec: CeilingFrameSpec,
+  contour: [number, number, number, number],
+  radius: number,
+  bottom: number,
+  drop: number,
+  zoneFields?: { area?: [number, number, number, number]; thickness?: number; bottom?: number; host_top?: number },
+): ResolvedCeilingFrame {
+  const [x1, z1, x2, z2] = contour;
+  const width = x2 - x1;
+  const depth = z2 - z1;
+  if (spec.step !== undefined) fail('body 框无台阶环带，不得声明 step（单眼皮/双眼皮是 ring 语义）');
+  if (radius !== 0) fail(`body 框 corner_radius 必须为 0（收到 ${radius}；弧面走 wave 双弧）`);
+  const wave = spec.wave;
+  if (wave !== undefined) {
+    if (!isValidCeilingWave(wave, width, depth)) fail(`body 框 wave 声明非法（edge/from/to/start 超出轮廓 ${width}x${depth}）`);
+    if (wave.from >= depth || wave.to >= depth) fail('body 框 wave 缩进必须小于体深（缩进吃穿即轮廓自交）');
+    if (wave.from === wave.to) fail('body 框 wave from==to 不是波浪（直边请删 wave 并收 contour）');
+  }
+  const widths = {} as Record<CeilingFrameSide, number>;
+  const faces = {} as Record<CeilingFrameSide, CeilingFrameFace>;
+  for (const side of SIDES) {
+    const sideSpec = spec.sides?.[side];
+    if (!sideSpec) fail(`sides.${side} 缺失（四边都必须声明读法）`);
+    const w = finite(sideSpec.width, `sides.${side}.width`);
+    if (w !== 0) fail(`body 框 sides.${side}.width 必须为 0（轮廓即外边界，收到 ${w}）`);
+    const face = sideSpec.face ?? 'flat';
+    if (face !== 'fascia' && face !== 'flat') fail(`body 框 sides.${side}.face 只能 fascia/flat（收到 ${String(face)}）`);
+    widths[side] = 0;
+    faces[side] = face;
+    const openings = sideSpec.openings ?? [];
+    if (openings.length > 0 && face !== 'fascia') fail(`sides.${side}.openings 只允许在 fascia 边声明`);
+    const axisMin = side === 'east' || side === 'west' ? z1 : x1;
+    // 波浪边直段终点：开孔骑弧即百叶面不平，拒绝。
+    const axisMax = wave && wave.edge === side ? x1 + (wave.start ?? 0) : side === 'east' || side === 'west' ? z2 : x2;
+    let prevEnd = -Infinity;
+    for (const opening of openings) {
+      const [a, b] = opening.along ?? [];
+      finite(a, `sides.${side}.openings.along[0]`);
+      finite(b, `sides.${side}.openings.along[1]`);
+      if (!(b > a)) fail(`sides.${side} 开孔 along 必须递增（收到 [${a}, ${b}]）`);
+      if (a < axisMin - EPS || b > axisMax + EPS) {
+        fail(`sides.${side} 开孔 [${a}, ${b}] 超出该边直段范围 [${axisMin}, ${axisMax}]${wave && wave.edge === side ? '（波浪弧段不得开孔）' : ''}`);
+      }
+      if (a < prevEnd - EPS) fail(`sides.${side} 开孔重叠或未按 along 排序`);
+      prevEnd = b;
+    }
+  }
+  if (zoneFields) {
+    if (zoneFields.area !== undefined
+      && (zoneFields.area.length !== 4 || zoneFields.area.some((v, i) => Math.abs(v - contour[i]) > 1e-6))) {
+      fail(`分区 area [${zoneFields.area.join(', ')}] 与 body 轮廓 [${contour.join(', ')}] 不一致（area 即轮廓包围盒，不得双写漂移）`);
+    }
+    if (zoneFields.thickness !== undefined && Math.abs(zoneFields.thickness - drop) > 1e-6) {
+      fail(`分区 thickness ${zoneFields.thickness} 与框 drop ${drop} 不一致`);
+    }
+    if (zoneFields.bottom !== undefined && Math.abs(zoneFields.bottom - bottom) > 1e-6) {
+      fail(`分区 bottom ${zoneFields.bottom} 与框 bottom ${bottom} 不一致`);
+    }
+    if (zoneFields.host_top !== undefined && Math.abs(zoneFields.host_top - (bottom + drop)) > 1e-6) {
+      fail(`分区 host_top ${zoneFields.host_top} 与框顶 bottom+drop ${bottom + drop} 不一致`);
+    }
+  }
+  const waveSegWidth = wave ? width - (wave.start ?? 0) : 0;
+  const waveCut = wave ? (wave.start ?? 0) * wave.from + waveSegWidth * (wave.from + wave.to) / 2 : 0;
+  const bandAreaM2 = width * depth - waveCut;
+  const contourPerimeterM = 2 * (width + depth)
+    + (wave ? ceilingWaveArcLength(waveSegWidth, wave.to - wave.from) - waveSegWidth : 0);
+  return {
+    form: 'body',
+    ...(wave ? { wave } : {}),
+    contour,
+    outer: contour,
+    radius: 0,
+    bottom,
+    top: bottom + drop,
+    stepBottom: bottom,
+    stepTop: bottom,
+    stepWidth: 0,
+    stepHeight: 0,
+    fasciaProud: 0,
+    faces,
+    widths,
+    bandAreaM2,
+    stepAreaM2: 0,
+    netAreaM2: bandAreaM2,
+    expandedAreaM2: bandAreaM2 + contourPerimeterM * drop,
+    contourPerimeterM,
+    bandLinearM: Math.max(width, depth),
+  };
+}
+
+/** body 轮廓采样闭环（波浪边双弧采样，其余直边）；ring 请用 ceilingFrameContourPoints。 */
+export function ceilingFrameBodyOutline(spec: CeilingFrameSpec): PlanPoint[] {
+  const resolved = resolveCeilingFrame(spec);
+  if (resolved.form !== 'body') fail('ceilingFrameBodyOutline 只用于 body 框');
+  const [x1, z1, x2, z2] = resolved.contour;
+  if (resolved.wave) return ceilingWaveOutline(x1, z1, x2, z2, resolved.wave);
+  return [{ x: x1, z: z1 }, { x: x2, z: z1 }, { x: x2, z: z2 }, { x: x1, z: z2 }];
 }
 
 /**
@@ -135,6 +315,10 @@ export function resolveCeilingFrame(
   const bottom = finite(spec.bottom, 'bottom');
   const drop = finite(spec.drop, 'drop');
   if (!(drop > 0)) fail(`drop 必须是正数（收到 ${drop}）`);
+  const form: CeilingFrameForm = spec.form ?? 'ring';
+  if (form !== 'ring' && form !== 'body') fail(`form 未知形态 ${String(spec.form)}（ring/body）`);
+  if (form === 'body') return resolveBodyFrame(spec, [x1, z1, x2, z2], radius, bottom, drop, zoneFields);
+  if (spec.wave !== undefined) fail('ring 框不得声明 wave（弧是轮廓转弯；波浪长边只属 body 轮廓）');
   const stepWidth = finite(spec.step?.width, 'step.width');
   const stepHeight = finite(spec.step?.height, 'step.height');
   if (!(stepWidth > 0)) fail(`step.width 必须是正数（收到 ${stepWidth}）`);
@@ -260,6 +444,7 @@ export function resolveCeilingFrame(
   }
 
   return {
+    form,
     contour: [x1, z1, x2, z2],
     outer,
     radius,
@@ -313,6 +498,7 @@ function arcPoints(center: PlanPoint, radius: number, startDeg: number, endDeg: 
  */
 export function ceilingFrameSegments(spec: CeilingFrameSpec): CeilingFrameSegment[] {
   const resolved = resolveCeilingFrame(spec);
+  if (resolved.form === 'body') fail('body 框无台阶环带分段（轮廓见 ceilingFrameBodyOutline）');
   const [x1, z1, x2, z2] = resolved.contour;
   const r = resolved.radius;
   const s = resolved.stepWidth;
@@ -372,6 +558,7 @@ export function ceilingFrameContourPoints(spec: CeilingFrameSpec): PlanPoint[] {
  */
 export function ceilingFrameFootprint(spec: CeilingFrameSpec): PlanPoint[] {
   const resolved = resolveCeilingFrame(spec);
+  if (resolved.form === 'body') return ceilingFrameBodyOutline(spec);
   const [ox1, oz1, ox2, oz2] = resolved.outer;
   const outerLoop: PlanPoint[] = [
     { x: ox1, z: oz1 }, { x: ox2, z: oz1 }, { x: ox2, z: oz2 }, { x: ox1, z: oz2 },

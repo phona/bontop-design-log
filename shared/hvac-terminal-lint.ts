@@ -23,6 +23,7 @@
 import type { CeilingZone, HvacAnchor, HvacRoute, HvacTerminal } from './types.js';
 import type { ResolvedMepRoute } from './mep-hvac-coordination-schema.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
+import { ceilingWaveOffset } from './ceiling-frame.js';
 
 export type HvacTerminalLintLevel = 'error' | 'warning';
 export interface HvacTerminalLintIssue {
@@ -166,7 +167,20 @@ function zoneContainsPoint(zone: CeilingZone, x: number, z: number, sideToleranc
   // （客厅框北边邻舱百叶行 z 在轮廓内侧，宿主是设备横带不是客厅框）；
   // 立面边终端压在轮廓边界上（餐厅东立面百叶）仍算宿主。转角弧按轮廓
   // 包围盒近似（弧外角部小三角保守判开口）。
-  if (zone.frame) {
+  if (zone.frame?.form === 'body') {
+    // body 轮廓内即体内；波浪缩进段是体外（柜顶/开放格上方不是吊顶带），
+    // 按轮廓波浪边界判，不按包围矩形冒充。
+    const wave = zone.frame.wave;
+    if (wave) {
+      const [cx1, cz1, cx2, cz2] = zone.frame.contour;
+      const start = wave.start ?? 0;
+      const segW = (cx2 - cx1) - start;
+      const t = segW > 0 ? Math.min(1, Math.max(0, (x - cx1 - start) / segW)) : 0;
+      const inset = x <= cx1 + start ? wave.from : ceilingWaveOffset(wave, segW, t);
+      if (wave.edge === 'south' && z > cz2 - inset + sideTolerance) return false;
+      if (wave.edge === 'north' && z < cz1 + inset - sideTolerance) return false;
+    }
+  } else if (zone.frame) {
     const [cx1, cz1, cx2, cz2] = zone.frame.contour;
     if (x > cx1 + 1e-9 && x < cx2 - 1e-9 && z > cz1 + 1e-9 && z < cz2 - 1e-9) return false;
   }

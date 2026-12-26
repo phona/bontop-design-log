@@ -413,6 +413,37 @@ describe('buildCeilingZone frame（框实体，2026-12-26 重构第 1 步）', (
     }
   });
 
+  it('body 框：波浪轮廓单实体挤出，无台阶/斜板补丁，包围盒=轮廓', () => {
+    const bodyZone = {
+      id: 'body_probe', room: 'bedroom_se', type: 'drop',
+      thickness: 0.385, bottom: 2.50, host_top: 2.885,
+      area: [10, 4, 13, 5] as [number, number, number, number],
+      frame: {
+        form: 'body' as const,
+        contour: [10, 4, 13, 5] as [number, number, number, number],
+        corner_radius: 0, bottom: 2.50, drop: 0.385,
+        wave: { edge: 'south' as const, from: 0, to: 0.36, start: 2.1 },
+        sides: {
+          west: { width: 0, face: 'fascia' as const },
+          north: { width: 0, face: 'flat' as const },
+          east: { width: 0, face: 'flat' as const },
+          south: { width: 0, face: 'fascia' as const, openings: [{ along: [10.2, 11.15] as [number, number] }] },
+        },
+      },
+    };
+    const g = buildCeilingZone(bodyZone)!;
+    expect(g).not.toBeNull();
+    expect(g.children.map((child) => child.userData.part)).toEqual(['frame-body']);
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.50, 2);
+    expect(box.max.y).toBeCloseTo(2.885, 2);
+    expect(box.min.x).toBeCloseTo(10, 3);
+    expect(box.max.x).toBeCloseTo(13, 3);
+    expect(box.min.z).toBeCloseTo(4, 3);
+    expect(box.max.z).toBeCloseTo(5, 3);
+  });
+
   it('非法框声明 fail-closed 返回 null', () => {
     const badRadius = { ...frameZone, frame: { ...frameZone.frame, corner_radius: 2 } };
     expect(buildCeilingZone(badRadius)).toBeNull();

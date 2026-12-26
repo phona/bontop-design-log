@@ -8,7 +8,7 @@ import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 
 // 2026-12-26 业主五件裁定落模型守卫：断言裁定关系（净距/框高/下沿/波浪/
 // 分配登记），不钉无关计数。客房浅格直边同日再裁定作废、恢复波浪（盒深600/
-// 门800直切丑）；基线不含 master #393 盒南凸几何，只移植 wave_edge 机制。
+// 门800直切丑）；基线不含 master #393 盒南凸几何，只移植波浪机制（现归框轮廓 frame.wave）。
 // 合并时本文件即冲突判据：浅格直边/单眼皮/石膏线不得回潮。
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
 const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
@@ -51,8 +51,10 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图缩950不�
 test('裁定2 客房B改：浅格直边作废、恢复波浪双弧（Δ900x360/R≈653/相切/不压维修口）', () => {
   const main = zone('ceiling_study_ac');
   const area = main.area!;
-  const wave = main.wave_edge!;
-  assert.ok(wave, 'wave_edge 必须声明');
+  assert.equal(main.frame?.form, 'body', '客房吊顶是 body 框实体（轮廓拥有边界）');
+  assert.ok(!main.wave_edge, '旧 wave_edge 补丁已删除，波浪归框轮廓');
+  const wave = main.frame!.wave!;
+  assert.ok(wave, 'frame.wave 必须声明');
   assert.equal(wave.edge, 'south');
   // 坐标链（2026-12-26晚内机南移修正）：北墙完成面 z4.3795 基准；盒南凸960
   // 西直边南脸 z5.167（距完成面787.5、凸衣柜脸247.5），波浪段 x[15.5505,16.4505]
@@ -97,7 +99,9 @@ test('裁定3+4 主卧：百叶框高240下沿离带底80；不做单眼皮不�
   near(louvre.size[1], 0.24, '框高240');
   near(louvre.cross[0] - 2.5, 0.08, '下沿离带底80');
   const beam = zone('ceiling_master_beam');
-  assert.ok(!('frame' in beam), '假梁无单眼皮台阶框实体');
+  // 迁移后假梁是 body 框：无 step 即无单眼皮（形态保证，不靠无 frame 代理）。
+  assert.equal(beam.frame?.form, 'body', '假梁 body 框实体');
+  assert.ok(!beam.frame?.step, 'body 框无台阶环带=不做单眼皮');
   const masterZones = zones.filter((z) => z.room === 'master_bedroom');
   assert.ok(masterZones.every((z) => !/石膏线|单眼皮/.test(z.id)), '主卧无石膏线/单眼皮分区');
   assert.ok((beam.note ?? '').includes('不做单眼皮、不做石膏线'), '裁定4登记');
@@ -112,4 +116,27 @@ test('裁定5 落地灯用west_down_3正下方现成两插座登记分配、不�
   const house = load<{ furnishings: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
   const lamp = Object.values(house.furnishings).flat().find((i) => i.id === 'ld.floor_lamp_southwest')!;
   assert.ok(String(lamp.note).includes('sock_living_west_south') && String(lamp.note).includes('不新增点位'), '落地灯分配登记');
+});
+
+test('框迁移四间：body 轮廓拥有边界、bay 包含、百叶是框解释（规则断言）', async () => {
+  const { materializeCeilingBays } = await import('../../shared/ceiling-bay.js');
+  const { interpretCeilingFrameSides } = await import('../../shared/ceiling-semantics.js');
+  const materialized = materializeCeilingBays(zones);
+  const hosts: Array<[string, string]> = [
+    ['ceiling_study_ac', 'south'], ['ceiling_child_ac', 'north'],
+    ['ceiling_master_beam', 'south'], ['ceiling_corridor', 'south'],
+  ];
+  for (const [id, louvreSide] of hosts) {
+    const z = materialized.find((item) => item.id === id)!;
+    assert.equal(z.frame?.form, 'body', `${id} body 框`);
+    assert.ok(!z.frame?.step && !z.wave_edge, `${id} 无台阶/无旧波浪补丁`);
+    assert.deepEqual(z.frame!.contour, z.area, `${id} 轮廓=area 包围盒`);
+    assert.ok(z.bay, `${id} 内机 bay 包含`);
+    const readings = interpretCeilingFrameSides(z, bays);
+    assert.equal(readings[louvreSide as 'south'].kind, 'ac_fascia', `${id} 百叶边读作空调立面`);
+    assert.ok(readings[louvreSide as 'south'].openingTerminals.length > 0, `${id} 百叶开孔由 bay 派生注入`);
+    for (const reading of Object.values(readings)) {
+      assert.notEqual(reading.kind, 'double_eyelid_band', `${id} 无双眼皮读法`);
+    }
+  }
 });

@@ -1860,10 +1860,11 @@ export interface CeilingZone {
   /** 独立弧形线条实体：环形扇区扫掠（弧心/内外半径/起止角，角度为平面 atan2(z-cz,x-cx) 度，end>start）；area 为包围盒。orientation vertical=立面竖向弧线带（圆柱曲面、条高=thickness），缺省 horizontal=水平台阶弧条。窄条转弧用它，不用凹弧硬套。 */
   arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
   /**
-   * 吊顶框实体（2026-12-26 重构第 1 步）：内轮廓圆角矩形 + 台阶环带等距偏移
-   * + 各边带宽（可为 0）。声明后带体/台阶/弧全部由轮廓派生，area/thickness/
-   * bottom/host_top 必须与框派生值一致（resolveCeilingFrame fail-closed 对账）；
-   * 不得再与 corner/concave/arc_strip 混声明。见 shared/ceiling-frame.ts。
+   * 吊顶框实体（2026-12-26 重构第 1 步 + 卧室迁移 body 形态）：ring=内轮廓
+   * 圆角矩形 + 台阶环带 + 各边带宽；body=轮廓即实心体外边界（波浪归轮廓、
+   * 无台阶）。声明后几何全部由轮廓派生，area/thickness/bottom/host_top
+   * 必须与框派生值一致（resolveCeilingFrame fail-closed 对账）；不得再与
+   * corner/concave/arc_strip/wave_edge 混声明。见 shared/ceiling-frame.ts。
    */
   frame?: CeilingFrameSpec;
   /**
@@ -1873,7 +1874,7 @@ export interface CeilingZone {
    * 扩展派生。接口规则 fail-closed，见 shared/ceiling-bay.ts。
    */
   bay?: CeilingBaySpec;
-  /** 波浪双弧边（2026-12-26 客房波浪恢复，机制移植自 master 9769d463）：south/north 长边自 start 偏移起改双圆弧 S 边界至东缘，from/to 为波浪段西/东端向内缩进米数；几何真源 shared/ceiling-takeoff.ts ceilingWave*。与 frame/corner_radii/concave_fillets/arc_strip 互斥。 */
+  /** 波浪双弧边（2026-12-26 客房波浪恢复，机制移植自 master 9769d463）：south/north 长边自 start 偏移起改双圆弧 S 边界至东缘，from/to 为波浪段西/东端向内缩进米数；几何真源 shared/ceiling-frame.ts ceilingWave*（新声明走 frame body 的 wave，本字段只留旧分区兼容）。与 frame/corner_radii/concave_fillets/arc_strip 互斥。 */
   wave_edge?: CeilingWaveEdge;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;

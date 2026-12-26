@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ceilingFrameBodyOutline,
   ceilingFrameFootprint,
   ceilingFrameSegments,
   resolveCeilingFrame,
@@ -49,7 +50,7 @@ test('合法框解算：外边界/台阶底/面积由轮廓派生', () => {
   const square = resolveCeilingFrame(squareSpec);
   const [sx1, sz1, sx2, sz2] = squareSpec.contour;
   const ring = (sx2 - sx1) * (sz2 - sz1)
-    - (sx2 - sx1 - 2 * squareSpec.step.width) * (sz2 - sz1 - 2 * squareSpec.step.width);
+    - (sx2 - sx1 - 2 * squareSpec.step!.width) * (sz2 - sz1 - 2 * squareSpec.step!.width);
   assert.ok(Math.abs(square.stepAreaM2 - ring) < 1e-9, `R0 环带 ${square.stepAreaM2} vs ${ring}`);
 });
 
@@ -156,4 +157,48 @@ test('footprint 是带体环面：开口内不在带内，带上在带内', () =
   assert.equal(pointInFootprint({ x: 2.5, z: 2 }, footprint), false, '开口内不是吊顶带');
   assert.equal(pointInFootprint({ x: 3.97, z: 1.03 }, footprint), true, '东北弧角填料属带体');
   assert.deepEqual(ceilingFrameFootprint(validFrame()), footprint);
+});
+
+const validBody = (): CeilingFrameSpec => ({
+  form: 'body',
+  contour: [10, 4, 13, 5],
+  corner_radius: 0,
+  bottom: 2.5,
+  drop: 0.385,
+  wave: { edge: 'south', from: 0, to: 0.36, start: 2.1 },
+  sides: {
+    west: { width: 0, face: 'fascia' },
+    north: { width: 0, face: 'flat' },
+    east: { width: 0, face: 'flat' },
+    south: { width: 0, face: 'fascia', openings: [{ along: [10.2, 11.15] }] },
+  },
+});
+
+test('body 框：轮廓即实心体，波浪归轮廓，算量与旧矩形/wave 口径一致', () => {
+  const resolved = resolveCeilingFrame(validBody());
+  assert.equal(resolved.form, 'body');
+  assert.deepEqual(resolved.outer, [10, 4, 13, 5]);
+  assert.equal(resolved.stepAreaM2, 0);
+  // 净面积 = 包围矩形 − 波浪缩进带（直段 from=0 + 波浪段平均缩进）
+  const expectedNet = 3 * 1 - 0.9 * (0 + 0.36) / 2;
+  assert.ok(Math.abs(resolved.netAreaM2 - expectedNet) < 1e-9);
+  assert.ok(Math.abs(resolved.expandedAreaM2 - (resolved.netAreaM2 + resolved.contourPerimeterM * 0.385)) < 1e-9);
+  assert.equal(resolved.bandLinearM, 3);
+  const outline = ceilingFrameBodyOutline(validBody());
+  assert.ok(outline.some((pt) => Math.abs(pt.x - 12.1) < 1e-9 && Math.abs(pt.z - 5) < 1e-9), '波浪西端点在直边上');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - 13) < 1e-9 && Math.abs(pt.z - 4.64) < 1e-9), '波浪东端点收进 to');
+  assert.deepEqual(ceilingFrameFootprint(validBody()), outline);
+});
+
+test('body 框非法声明 fail-closed：step/带宽/band 读法/骑弧开孔/波浪吃穿', () => {
+  assert.throws(() => resolveCeilingFrame({ ...validBody(), step: { width: 0.04, height: 0.03 } }), /无台阶/);
+  const wide = validBody(); wide.sides.south = { width: 0.1, face: 'fascia' };
+  assert.throws(() => resolveCeilingFrame(wide), /必须为 0/);
+  const band = validBody(); band.sides.south = { width: 0, face: 'band' };
+  assert.throws(() => resolveCeilingFrame(band), /fascia\/flat/);
+  const rideArc = validBody(); rideArc.sides.south = { width: 0, face: 'fascia', openings: [{ along: [11.9, 12.6] }] };
+  assert.throws(() => resolveCeilingFrame(rideArc), /波浪弧段不得开孔/);
+  assert.throws(() => resolveCeilingFrame({ ...validBody(), wave: { edge: 'south', from: 0, to: 1, start: 2.1 } }), /吃穿|非法/);
+  assert.throws(() => resolveCeilingFrame({ ...validBody(), corner_radius: 0.1 }), /corner_radius 必须为 0/);
+  assert.throws(() => resolveCeilingFrame({ ...validFrame(), wave: { edge: 'south', from: 0, to: 0.2 } }), /ring 框不得声明 wave/);
 });

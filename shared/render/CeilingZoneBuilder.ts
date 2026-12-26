@@ -3,6 +3,7 @@ import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
 import { ceilingWaveOutline, ceilingZoneBottomY, isValidCeilingWave, type CeilingPanelGloss, type CeilingTradeClass, type CeilingWaveEdge } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
 import {
+  ceilingFrameBodyOutline,
   ceilingFrameContourPoints,
   ceilingFrameSegments,
   resolveCeilingFrame,
@@ -865,6 +866,37 @@ function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
     color: COLOR_DROP, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide,
   });
   const group = new THREE.Group();
+  if (resolved.form === 'body') {
+    // body：轮廓（波浪双弧采样）整体挤出实心体，底=框底、顶=框顶。
+    // 立面/底面/波浪弧面同属一个实体，无矩形盒+斜板补丁、无台阶线。
+    const body = extrudeFrameFootprint(
+      ceilingFrameBodyOutline(spec), [],
+      resolved.bottom, resolved.top - resolved.bottom, material, 'frame-body',
+    );
+    if (zone.inspection_layer) {
+      body.userData = {
+        ...body.userData,
+        inspectionLayer: zone.inspection_layer,
+        ...(zone.inspection_opacity !== undefined ? { inspectionOpacity: zone.inspection_opacity } : {}),
+      };
+    }
+    group.add(body);
+    group.userData = {
+      type: 'ceiling_zone',
+      objectId: zone.id,
+      roomId: zone.room,
+      frame: {
+        form: resolved.form,
+        contour: resolved.contour,
+        outer: resolved.outer,
+        radius: resolved.radius,
+        faces: resolved.faces,
+        widths: resolved.widths,
+        sides: interpretCeilingFrameSides(zone as CeilingZone),
+      },
+    };
+    return group;
+  }
   const [ox1, oz1, ox2, oz2] = resolved.outer;
   const outerRect: FramePlanPoint[] = [
     { x: ox1, z: oz1 }, { x: ox2, z: oz1 }, { x: ox2, z: oz2 }, { x: ox1, z: oz2 },
@@ -980,6 +1012,7 @@ function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
     objectId: zone.id,
     roomId: zone.room,
     frame: {
+      form: resolved.form,
       contour: resolved.contour,
       outer: resolved.outer,
       radius: resolved.radius,

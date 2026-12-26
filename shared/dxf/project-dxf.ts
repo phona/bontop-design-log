@@ -1306,13 +1306,13 @@ function emitCeiling(writer: DxfWriter, zones: CeilingZone[], warnings: string[]
     // 放线以 3D/算量口径为准——warning 点名 descriptor，避免读者去找第三套弧词汇。
     const rounded = zone.frame !== undefined || (zone.corner_radius ?? 0) > 0 || Object.keys(zone.corner_radii ?? {}).length > 0 || Object.keys(zone.concave_fillets ?? {}).length > 0;
     // 2026-12-26 波浪双弧边（wave_edge）同理：DXF 只出矩形包络，必须显形告警，不得静默按矩形放线。
-    const wave = zone.wave_edge !== undefined;
+    const wave = zone.wave_edge !== undefined || zone.frame?.wave !== undefined;
     const approxSuffix = wave
       ? (inputLabels === 'ascii' ? ' RECT-ENVELOPE ONLY-NO WAVE' : ' 矩形示意-波浪弧未表达')
       : rounded
         ? (inputLabels === 'ascii' ? ' RECT-ENVELOPE ONLY-NO FILLET' : ' 矩形示意-圆角未表达')
         : '';
-    if (wave) warnings.push(`ceiling ${zone.id}: 声明了波浪双弧边（wave_edge，弧口径见 shared/ceiling-takeoff.ts 的 ceilingWaveOutline），DXF 为矩形包络示意，不可直接放线，须按交底参数 1:1 放样`);
+    if (wave) warnings.push(`ceiling ${zone.id}: 声明了波浪双弧边（框轮廓 wave，弧口径见 shared/ceiling-frame.ts 的 ceilingWaveOutline），DXF 为矩形包络示意，不可直接放线，须按交底参数 1:1 放样`);
     else if (rounded) warnings.push(`ceiling ${zone.id}: 声明了圆角/阴角弧（切点/弧心见 shared/arc.ts 的 tangentArc），DXF 为矩形包络示意，不可直接放线`);
     const readingSuffix = zone.frame && inputLabels !== 'ascii'
       ? ` ${ceilingFrameReadingSummary(zone, bays)}`

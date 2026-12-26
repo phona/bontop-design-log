@@ -22,7 +22,7 @@
  * 非法声明 resolve/materialize 抛错，schema/渲染/算量共用同一解算。
  */
 
-import { resolveCeilingFrame, type CeilingFrameSide } from './ceiling-frame.js';
+import { ceilingFrameBodyOutline, resolveCeilingFrame, type CeilingFrameSide, type PlanPoint } from './ceiling-frame.js';
 import type { CeilingZone } from './types.js';
 
 export type CeilingBayFace = 'west' | 'east' | 'north' | 'south' | 'bottom';
@@ -389,6 +389,42 @@ export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[
     }
     if (!zone.frame) return next;
     const resolved = resolveCeilingFrame(zone.frame, zone);
+    if (resolved.form === 'body' && zone.bay) {
+      // body 包含规则：内机包络与底面开孔（维修口）必须 ⊆ 框轮廓——
+      // 波浪缩进段不是舱净空，矩形 footprint 包含不算数（客房波浪段
+      // 下方是柜顶/开放格，内机与维修口骑上去即穿模）。
+      const bay = bays.find((b) => b.hostZoneId === zone.id)!;
+      const outline = ceilingFrameBodyOutline(zone.frame);
+      const inside = (pt: PlanPoint): boolean => {
+        let insidePoly = false;
+        for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+          const a = outline[i]; const b = outline[j];
+          const cross = (pt.x - a.x) * (b.z - a.z) - (pt.z - a.z) * (b.x - a.x);
+          const onSeg = Math.abs(cross) <= 1e-9
+            && pt.x >= Math.min(a.x, b.x) - EPS && pt.x <= Math.max(a.x, b.x) + EPS
+            && pt.z >= Math.min(a.z, b.z) - EPS && pt.z <= Math.max(a.z, b.z) + EPS;
+          if (onSeg) return true;
+          if ((a.z > pt.z) !== (b.z > pt.z)
+            && pt.x < ((b.x - a.x) * (pt.z - a.z)) / (b.z - a.z) + a.x) insidePoly = !insidePoly;
+        }
+        return insidePoly;
+      };
+      const rectCorners = (r: [number, number, number, number]): PlanPoint[] => [
+        { x: r[0], z: r[1] }, { x: r[2], z: r[1] }, { x: r[2], z: r[3] }, { x: r[0], z: r[3] },
+      ];
+      if (!rectCorners(bay.unit.rect).every(inside)) {
+        fail(`舱 ${bay.id} 内机 ${bay.unit.ref} 包络超出框 ${zone.id} body 轮廓（波浪缩进段不是舱净空）`);
+      }
+      for (const opening of bay.openings) {
+        if (opening.face !== 'bottom') continue;
+        const r: [number, number, number, number] = bay.unit.longAxis === 'z'
+          ? [opening.cross[0], opening.along[0], opening.cross[1], opening.along[1]]
+          : [opening.along[0], opening.cross[0], opening.along[1], opening.cross[1]];
+        if (!rectCorners(r).every(inside)) {
+          fail(`舱 ${bay.id} 底面开孔 ${opening.terminal} 超出框 ${zone.id} body 轮廓（维修口不得骑波浪缩进段）`);
+        }
+      }
+    }
     const [cx1, cz1, cx2, cz2] = resolved.contour;
     const sides = { ...zone.frame.sides };
     for (const side of FRAME_SIDES) {
@@ -425,6 +461,10 @@ export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[
       for (const opening of derived) {
         if (opening.along[0] < axisRange[0] - EPS || opening.along[1] > axisRange[1] + EPS) {
           fail(`舱开孔 ${opening.terminal} along[${opening.along.map((v) => v.toFixed(3)).join(', ')}] 超出框 ${zone.id} ${side} 边范围 [${axisRange.join(', ')}]（侵台阶环带转角）`);
+        }
+        if (resolved.wave && resolved.wave.edge === side
+          && opening.along[1] > cx1 + (resolved.wave.start ?? 0) + EPS) {
+          fail(`舱开孔 ${opening.terminal} along[${opening.along.map((v) => v.toFixed(3)).join(', ')}] 骑框 ${zone.id} ${side} 边波浪弧段（百叶面必须落在直段，弧段是收口不是风口面）`);
         }
         if (opening.cross[0] < resolved.stepBottom - EPS) {
           fail(`舱开孔 ${opening.terminal} 下沿 ${opening.cross[0].toFixed(3)} 低于框 ${zone.id} 台阶底 ${resolved.stepBottom}（开孔侵台阶环带）`);

@@ -383,8 +383,23 @@
   room: study
   type: drop
   thickness: 0.409
+  bottom: 2.50
+  host_top: 2.909
   area: [6.0654, 5.315, 7.263, 5.935]
   pricing_form: edge_drop
+  # 框实体迁移（2026-12-26 卧室四间）：body 轮廓拥有盒体边界（长1.1976×深620
+  # 坐标原样），内机 bay 包含、百叶1000是南 fascia 边的解释，无台阶线。
+  frame:
+    form: body
+    contour: [6.0654, 5.315, 7.263, 5.935]
+    corner_radius: 0
+    bottom: 2.50
+    drop: 0.409
+    sides:
+      west: { width: 0, face: flat }
+      north: { width: 0, face: flat }
+      east: { width: 0, face: flat }
+      south: { width: 0, face: fascia }
   # 设备舱（2026-12-26 卧室深化）：master PR #394 门头局部盒移植到本分支舱架构，
   # 并按走廊净宽1.1m北移墙线对齐——盒长1.1976（x[6.0654,7.263]，西抵北柜东脸、
   # 东抵东墙）、深620（北墙中线z5.315→南脸z5.935，凸600深北柜前脸z5.915约20mm、
@@ -453,10 +468,26 @@
   room: master_bedroom
   type: drop
   thickness: 0.404
+  bottom: 2.50
+  host_top: 2.904
   area: [0.1804, 4.0525, 4.2654, 5.510]
   inspection_layer: pipe-chase
   inspection_opacity: 0.18
   pricing_form: edge_drop
+  # 框实体迁移（2026-12-26 卧室四间）：body 轮廓拥有假梁边界（坐标原样），
+  # 内机 bay 包含、百叶240是南 fascia 边的解释；body 无 step——不做单眼皮
+  # 裁定由形态本身保证，不再靠"无 frame"代理断言。
+  frame:
+    form: body
+    contour: [0.1804, 4.0525, 4.2654, 5.510]
+    corner_radius: 0
+    bottom: 2.50
+    drop: 0.404
+    sides:
+      west: { width: 0, face: flat }
+      north: { width: 0, face: flat }
+      east: { width: 0, face: flat }
+      south: { width: 0, face: fascia }
   # 设备舱（2026-12-26 吊顶架构重构第5步入舱）：假梁整带作舱壳，内机中心只在此声明一次，
   # ac_master x/z 由舱派生。包络 1200x450x200 为 inferred 设计值（900/1010 候选未升格，
   # 厂家图 #39 到手复核）；侧槽长 3.585 为现状百叶行登记待裁，功能段分界未定版。
@@ -490,9 +521,26 @@
   room: bedroom_se
   type: drop
   thickness: 0.385
+  bottom: 2.50
+  host_top: 2.885
   area: [13.4704, 4.207, 16.4505, 5.167]
-  wave_edge: { edge: south, from: 0, to: 0.36, start: 2.0801 }
   pricing_form: edge_drop
+  # 框实体迁移（2026-12-26 卧室四间）：照参考图框轮廓重做——body 轮廓拥有
+  # 盒体边界，南边西段直边（百叶950嵌直段）+ 东段双弧 S 波浪（Δ900x360/
+  # R653，wave 归轮廓、旧 wave_edge 补丁删除），波浪弧面与柜顶同高收口、
+  # 无穿模斜板；内机 bay 包含且包络/维修口 ⊆ 轮廓（波浪段下不是舱净空）。
+  frame:
+    form: body
+    contour: [13.4704, 4.207, 16.4505, 5.167]
+    corner_radius: 0
+    bottom: 2.50
+    drop: 0.385
+    wave: { edge: south, from: 0, to: 0.36, start: 2.0801 }
+    sides:
+      west: { width: 0, face: fascia }
+      north: { width: 0, face: flat }
+      east: { width: 0, face: flat }
+      south: { width: 0, face: fascia }
   # 设备舱（2026-12-26 第5步入舱）：客房边吊主带作舱壳，ac_study x/z 由舱派生；
   # 2026-12-26 波浪恢复：原东段浅格 ceiling_study_ac_corner 并入本分区单实体，
   # 南脸西段直边 z4.867、东段 x[15.5505,16.4505] 双弧 S 收至 z4.507（wave_edge start=2.0801），
@@ -519,8 +567,26 @@
   room: bedroom_nw
   type: drop
   thickness: 0.405
+  bottom: 2.50
+  host_top: 2.905
   area: [2.7755, 3.4525, 5.7504, 4.0525]
   pricing_form: edge_drop
+  # 框实体迁移（2026-12-26 卧室四间）：body 轮廓拥有边吊边界（600深直带
+  # 坐标原样），内机 bay 包含、北立面侧槽是北 fascia 边的解释。
+  # 显形：master 9769d463 的儿童波浪（东800/西600、Δ900x200、x[3.80,4.70]）
+  # 不在本分支几何内（本分支为600直带+侧槽2.4749待裁），迁移不静默改几何；
+  # 波浪若要并入须连同侧槽长度/北立面分段一并裁定，body wave 已可承载。
+  frame:
+    form: body
+    contour: [2.7755, 3.4525, 5.7504, 4.0525]
+    corner_radius: 0
+    bottom: 2.50
+    drop: 0.405
+    sides:
+      west: { width: 0, face: flat }
+      north: { width: 0, face: fascia }
+      east: { width: 0, face: fascia }
+      south: { width: 0, face: flat }
   # 设备舱（2026-12-26 第5步入舱）：儿童房南墙边吊整带作舱壳，ac_child x/z 由舱派生。
   # 28T2 包络 inferred 占位同书房舱，厂家图复核；侧槽长 2.4749 现状登记待裁。
   bay:

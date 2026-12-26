@@ -19,7 +19,9 @@ export type CeilingSideReadingKind =
   /** 无风口：双眼皮边吊——边带/立面封板+台阶线整段连续。 */
   | 'double_eyelid_band'
   /** 无风口且带宽 0：背后平顶区（设备横带等），台阶 ledge 贴其立面下沿。 */
-  | 'flat_ceiling_face';
+  | 'flat_ceiling_face'
+  /** body 框无风口立面：素面封板（卧室边吊/假梁立面，无台阶线）。 */
+  | 'plain_fascia';
 
 export interface CeilingSideReading {
   side: CeilingFrameSide;
@@ -29,7 +31,7 @@ export interface CeilingSideReading {
   /** 该边共面开孔的终端 id（无开孔为空数组）。 */
   openingTerminals: string[];
   /** 台阶线在该边的承接方式。 */
-  stepLine: 'louver_lower_frame' | 'continuous_ledge' | 'continuous_fascia_line';
+  stepLine: 'louver_lower_frame' | 'continuous_ledge' | 'continuous_fascia_line' | 'none';
 }
 
 const SIDE_LABEL: Record<CeilingFrameSide, string> = {
@@ -60,13 +62,32 @@ export function interpretCeilingFrameSides(
         && Math.abs(opening.plane - plane) <= 1e-6
         && openings.some((o) => Math.abs(o.along[0] - opening.along[0]) <= 1e-6 && Math.abs(o.along[1] - opening.along[1]) <= 1e-6))
       .map((opening) => opening.terminal);
+    const isBody = spec.form === 'body';
     if (openings.length > 0) {
       readings[side] = {
         side,
         kind: 'ac_fascia',
-        label: `${SIDE_LABEL[side]}边空调立面（立面封板+百叶开孔，台阶线作百叶下边框）`,
+        label: isBody
+          ? `${SIDE_LABEL[side]}边空调立面（框体立面封板+百叶开孔，百叶是框的解释）`
+          : `${SIDE_LABEL[side]}边空调立面（立面封板+百叶开孔，台阶线作百叶下边框）`,
         openingTerminals,
-        stepLine: 'louver_lower_frame',
+        stepLine: isBody ? 'none' : 'louver_lower_frame',
+      };
+    } else if (isBody && sideSpec.face === 'fascia') {
+      readings[side] = {
+        side,
+        kind: 'plain_fascia',
+        label: `${SIDE_LABEL[side]}边素面立面（框体封板，无风口无台阶线）`,
+        openingTerminals: [],
+        stepLine: 'none',
+      };
+    } else if (isBody) {
+      readings[side] = {
+        side,
+        kind: 'flat_ceiling_face',
+        label: `${SIDE_LABEL[side]}边贴合面（贴墙/贴柜，无外露立面）`,
+        openingTerminals: [],
+        stepLine: 'none',
       };
     } else if (sideSpec.width > 0 || sideSpec.face === 'fascia') {
       readings[side] = {

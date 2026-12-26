@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import type { HvacTerminal, ProjectRenderFactsProjection } from '@shared/types';
 import type { SceneBatcher } from './SceneBatcher.js';
 import { buildMixedRectangleOutline } from './CeilingZoneBuilder.js';
-import { ceilingFrameContourPoints, resolveCeilingFrame } from '@shared/ceiling-frame';
+import { ceilingFrameBodyOutline, ceilingFrameContourPoints, resolveCeilingFrame } from '@shared/ceiling-frame';
 
 export interface PlanRect { x1: number; z1: number; x2: number; z2: number }
 
@@ -272,20 +272,44 @@ export class FinishedPresentation {
         const cx = (ox1 + ox2) / 2;
         const cz = (oz1 + oz2) / 2;
         const shape = new THREE.Shape();
-        shape.moveTo(ox1 - cx, cz - oz1);
-        shape.lineTo(ox2 - cx, cz - oz1);
-        shape.lineTo(ox2 - cx, cz - oz2);
-        shape.lineTo(ox1 - cx, cz - oz2);
-        shape.closePath();
-        const hole = new THREE.Path();
-        ceilingFrameContourPoints(zone.frame).reverse().forEach((point, index) => {
-          const lx = point.x - cx;
-          const ly = cz - point.z;
-          if (index === 0) hole.moveTo(lx, ly);
-          else hole.lineTo(lx, ly);
-        });
-        hole.closePath();
-        shape.holes.push(hole);
+        if (resolved.form === 'body') {
+          // body：轮廓即实体，封板 = 轮廓面（波浪跟随）− 底面风口/维修口孔；
+          // 轮廓内不是开口，不得按 ring 把体内挖空。
+          ceilingFrameBodyOutline(zone.frame).forEach((point, index) => {
+            const lx = point.x - cx;
+            const ly = cz - point.z;
+            if (index === 0) shape.moveTo(lx, ly);
+            else shape.lineTo(lx, ly);
+          });
+          shape.closePath();
+          const base: PlanRect = { x1: ox1, z1: oz1, x2: ox2, z2: oz2 };
+          for (const rect of terminals.map(bottomTerminalRect).filter((r): r is PlanRect => r !== null)) {
+            const cut = intersectRect(base, rect);
+            if (!cut) continue;
+            const path = new THREE.Path();
+            path.moveTo(cut.x1 - cx, cz - cut.z1);
+            path.lineTo(cut.x2 - cx, cz - cut.z1);
+            path.lineTo(cut.x2 - cx, cz - cut.z2);
+            path.lineTo(cut.x1 - cx, cz - cut.z2);
+            path.closePath();
+            shape.holes.push(path);
+          }
+        } else {
+          shape.moveTo(ox1 - cx, cz - oz1);
+          shape.lineTo(ox2 - cx, cz - oz1);
+          shape.lineTo(ox2 - cx, cz - oz2);
+          shape.lineTo(ox1 - cx, cz - oz2);
+          shape.closePath();
+          const hole = new THREE.Path();
+          ceilingFrameContourPoints(zone.frame).reverse().forEach((point, index) => {
+            const lx = point.x - cx;
+            const ly = cz - point.z;
+            if (index === 0) hole.moveTo(lx, ly);
+            else hole.lineTo(lx, ly);
+          });
+          hole.closePath();
+          shape.holes.push(hole);
+        }
         const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), this.coverMaterial!);
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.set(cx, resolved.bottom - PLATE_DROP, cz);

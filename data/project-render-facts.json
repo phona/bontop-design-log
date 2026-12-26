@@ -1919,12 +1919,52 @@
       "room": "study",
       "type": "drop",
       "thickness": 0.409,
+      "bottom": 2.5,
+      "host_top": 2.909,
       "area": [
         6.0654,
         5.315,
         7.263,
         5.935
       ],
+      "frame": {
+        "form": "body",
+        "contour": [
+          6.0654,
+          5.315,
+          7.263,
+          5.935
+        ],
+        "corner_radius": 0,
+        "bottom": 2.5,
+        "drop": 0.409,
+        "sides": {
+          "west": {
+            "width": 0,
+            "face": "flat"
+          },
+          "north": {
+            "width": 0,
+            "face": "flat"
+          },
+          "east": {
+            "width": 0,
+            "face": "flat"
+          },
+          "south": {
+            "width": 0,
+            "face": "fascia",
+            "openings": [
+              {
+                "along": [
+                  6.1354,
+                  7.1354
+                ]
+              }
+            ]
+          }
+        }
+      },
       "bay": {
         "id": "bay_study_28",
         "bottom": 2.5,
@@ -2134,12 +2174,52 @@
       "room": "master_bedroom",
       "type": "drop",
       "thickness": 0.404,
+      "bottom": 2.5,
+      "host_top": 2.904,
       "area": [
         0.1804,
         4.0525,
         4.2654,
         5.51
       ],
+      "frame": {
+        "form": "body",
+        "contour": [
+          0.1804,
+          4.0525,
+          4.2654,
+          5.51
+        ],
+        "corner_radius": 0,
+        "bottom": 2.5,
+        "drop": 0.404,
+        "sides": {
+          "west": {
+            "width": 0,
+            "face": "flat"
+          },
+          "north": {
+            "width": 0,
+            "face": "flat"
+          },
+          "east": {
+            "width": 0,
+            "face": "flat"
+          },
+          "south": {
+            "width": 0,
+            "face": "fascia",
+            "openings": [
+              {
+                "along": [
+                  0.4304,
+                  4.0154
+                ]
+              }
+            ]
+          }
+        }
+      },
       "bay": {
         "id": "bay_master_56",
         "bottom": 2.5,
@@ -2242,17 +2322,57 @@
       "room": "bedroom_se",
       "type": "drop",
       "thickness": 0.385,
+      "bottom": 2.5,
+      "host_top": 2.885,
       "area": [
         13.4704,
         4.207,
         16.4505,
         5.167
       ],
-      "wave_edge": {
-        "edge": "south",
-        "from": 0,
-        "to": 0.36,
-        "start": 2.0801
+      "frame": {
+        "form": "body",
+        "contour": [
+          13.4704,
+          4.207,
+          16.4505,
+          5.167
+        ],
+        "corner_radius": 0,
+        "bottom": 2.5,
+        "drop": 0.385,
+        "wave": {
+          "edge": "south",
+          "from": 0,
+          "to": 0.36,
+          "start": 2.0801
+        },
+        "sides": {
+          "west": {
+            "width": 0,
+            "face": "fascia"
+          },
+          "north": {
+            "width": 0,
+            "face": "flat"
+          },
+          "east": {
+            "width": 0,
+            "face": "flat"
+          },
+          "south": {
+            "width": 0,
+            "face": "fascia",
+            "openings": [
+              {
+                "along": [
+                  13.495,
+                  14.445
+                ]
+              }
+            ]
+          }
+        }
       },
       "bay": {
         "id": "bay_guest_28",
@@ -2345,12 +2465,52 @@
       "room": "bedroom_nw",
       "type": "drop",
       "thickness": 0.405,
+      "bottom": 2.5,
+      "host_top": 2.905,
       "area": [
         2.7755,
         3.4525,
         5.7504,
         4.0525
       ],
+      "frame": {
+        "form": "body",
+        "contour": [
+          2.7755,
+          3.4525,
+          5.7504,
+          4.0525
+        ],
+        "corner_radius": 0,
+        "bottom": 2.5,
+        "drop": 0.405,
+        "sides": {
+          "west": {
+            "width": 0,
+            "face": "flat"
+          },
+          "north": {
+            "width": 0,
+            "face": "fascia",
+            "openings": [
+              {
+                "along": [
+                  3.0255,
+                  5.5004
+                ]
+              }
+            ]
+          },
+          "east": {
+            "width": 0,
+            "face": "fascia"
+          },
+          "south": {
+            "width": 0,
+            "face": "flat"
+          }
+        }
+      },
       "bay": {
         "id": "bay_child_28",
         "bottom": 2.5,
