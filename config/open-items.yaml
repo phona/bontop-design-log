@@ -1050,3 +1050,18 @@ items:
       verify:curtain-bay；不得为消 warning 把挡水台估算改回 100mm 深与现场脱节。
     carrier: config/model/envelope/openings.yaml `curtain_study_south` / `bedroom_se_south_waterproof_ledge`
     object_ids: [curtain_study_south]
+  # ── 2026-12-26 承重柱南面假墙算量科目 ──
+  - id: OI-123
+    subject: 柱南面假墙（龙骨石膏板）算量科目与报价
+    owner: 业主+施工方
+    trigger: '水电交底前 / 假墙木工报价时（假墙 2026-12-26 业主裁定新增，预算 labor area 无石膏板隔墙/木工科目）'
+    current_state: >-
+      假墙两件（ld.entry_furring_wall_cap_west / _south）由脚本实算：可见石膏板面 2.3657 ㎡
+      （主面 0.7399×2.60=1.9237 + 西侧返边 0.17×2.60=0.4420），板料面（0→2.78 顶内延）2.5295 ㎡；
+      30×40 木方/轻钢龙骨、挂网+PVC 护角、防潮缝、踢脚线断开见 house.yaml 假墙两件 note。
+      预算 labor area 枚举（budget-calculator.ts:782）无对应科目，furnishingTypeToTopic 无映射
+      → 数量显形、金额不编（同 L2 per_unit: null 口径），不静默免费。
+    needs: '`{石膏板隔墙/包管板面人工单价, 龙骨与辅材计价口径（米/套）, 是否并入水电 PKG-040 或木工新增行}`'
+    reversal: 'owner=业主+施工方；触发=水电交底前报价；拿到报价后在 schedule/phase-1/control.yaml 落科目行（或裁决并入既有 PKG），并把本条关闭；报价前假墙量只作采购参考不作成交依据'
+    carrier: 'config/house.yaml ld.entry_furring_wall_cap_west / _south；本条 tmp/capture/entry-garden-land/numbers.md §1'
+    legacy_ref: '2026-12-26 变更单《入户花园取水管改走法与取消 200×100mm 边吊》'

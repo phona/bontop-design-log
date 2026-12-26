@@ -6,7 +6,7 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 101
+  dir_count: 102
   stray_file_count: 1
   external_refs_total: 144
   field_provenance:
@@ -642,3 +642,9 @@ entries:
     supersedes: ceiling-r100-white-louver-20261216
     external_refs: 0
     note: 业主 2026-12-16 19:43 给空调设备带「侧长底短」方案，19:46 参考图（卧室衣柜上方通长侧出风白框黑线条、底面短回风）并裁定卧室跟书房都走这样的设计。全屋六台统一，推翻同日早些时候卧室/书房下出风与主卧通长下出风口径。
+  - dir: entry-garden-pipe-furring-20261226
+    topic: mep
+    review_state: implemented_pending_owner_acceptance
+    supersedes: null
+    external_refs: 0
+    note: 业主 2026-12-26 变更单《入户花园取水管改走法与取消 200×100mm 边吊》：餐厅东侧承重柱南面用石膏板拉平成一个完整平面（柱身 +50mm、西侧 0.24m 凹 120mm 填平），入户花园给水两根冷水改走地面找平层沿墙根至柱脚、贴柱南面在假墙内并排爬升进玄关平顶、复用开发商门头原有穿墙孔；同时取消 200×100mm 局部边吊与电箱上方顶面两根悬空 PPR 明管口径（仓内无实体对象，删除的是 ceiling_dining_frame note 藏管口径）。

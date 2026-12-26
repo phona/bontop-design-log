@@ -575,6 +575,7 @@ facts:
     # 2026-12-19 三键合并+西墙均布：删 strong-light-dining-switch / -dining-switch-entrance /
     # strong-light-master-bay-switch-link 三线，增 strong-light-entry-switch-entrance /
     # strong-light-master-mbath-switch-link 两线，177→176。
+    # 2026-12-26 业主裁定入户花园给水改走垫层：新增 water-garden-cold-a/b 两条候选线 + 入户花园端点 water_garden_cold，177→179。
     # 路由重画不改变 layers 数，电气点位新增另由 fact.electrical_points_count 对账。
     mirrors:
       - path: config/mep-hvac-coordination.yaml
@@ -656,12 +657,14 @@ facts:
     # 2026-12-18 删主卫马桶/淋浴筒灯路线 strong-light-mbath-north 带走 2 条声明（与镜柜面光线同孔），140→138、孔位 84 不变。
     # 2026-12-19 外机插座挪室外侧 strong-ac-outdoor 新增 w_kit_west 穿墙声明，135→136、孔位 82→83（#358）。
     # 2026-12-23 西南角改带台面下柜、删台面上插座走线 strong-power-kitchen-counter-west，137→136、孔位 83 不变（master 上 12-23 口袋门下线提交把文档改成 137/83 但本处未同步，本轮回到一致）。
-    value: "@docs/mep-construction-guidance.md:合计 **141 条声明、落在 86 个不同孔位**"
+    # 2026-12-26 业主裁定入户花园给水改走垫层：water-garden-cold-a/b 两条候选线各补 w_ent_south_w 无 at 声明 1 条、
+    # 同名义中心线派生穿点 (12.20,2.155) 同键并一孔（复用开发商门头原有孔、不新开孔），141/86→143/87。
+    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 87 个不同孔位**"
     unit: 条
     as_of: 2026-12-18
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*141 条声明、落在 86 个不同孔位\*\*'
+        extract: '合计 \*\*143 条声明、落在 87 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 
