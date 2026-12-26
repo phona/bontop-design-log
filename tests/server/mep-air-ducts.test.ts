@@ -17,6 +17,7 @@ import {
   type MepRoute,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { lintMepCoordination } from '../../shared/mep-hvac-lint.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit } from '../../shared/mep-takeoff.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
@@ -390,7 +391,7 @@ test('反例：to/from 断引用 → unresolved 含 to/from 与 via、无不完�
 
 const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as ProjectRenderFacts['electrical'];
 const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as ProjectRenderFacts['plumbing'];
-const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as ProjectRenderFacts['ceiling'];
+const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as ProjectRenderFacts['hvac'];
 const project = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
 const realLayout = resolveLayout(parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml);
@@ -432,7 +433,7 @@ function dxfLabel(id: string): string {
 
 test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
   const report = resolveMepRoutes(project, realSources);
-  assert.equal(report.total, 178); // 2026-12-19 v17收口177→178 // 2026-12-17三段打散176→177；2026-12-17 儿童房床头北侧补两条走线 174→176；2026-12-17 镜柜面光主卫补线 173→174；2026-12-16 侧长底短删 6 条底出风支管，177→171；上一态 178 = 2026-12-16 弱电不走吊顶删 weak-ap-master，179→178；上一态 179 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线，179→175；2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→179；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
+  assert.equal(report.total, 177); // 2026-12-26 删西筒灯支线 178→177；2026-12-19 v17收口177→178 // 2026-12-17三段打散176→177；2026-12-17 儿童房床头北侧补两条走线 174→176；2026-12-17 镜柜面光主卫补线 173→174；2026-12-16 侧长底短删 6 条底出风支管，177→171；上一态 178 = 2026-12-16 弱电不走吊顶删 weak-ap-master，179→178；上一态 179 = 2026-12-16 四间卧室书房下出风口支管 +4，175→179；上一态 175 = 2026-12-16 业主裁定删 weak-ap 与三条卧室弱电支线，179→175；2026-12-16 删除入户花园退役给排水两点及其 requirement 路线 water-garden-requirement / drain-garden-requirement，181→179；2026-12-16 业主裁定：新增 strong-light-dining-switch-entrance，179→180；2026-12-15 业主裁定儿童房加 25cm 窗帘盒并补电动窗帘预留电位：新增 sock_child_curtain 走线 strong-power-child-curtain，178→179（上一态 178 = 2026-12-15 删东柜顶第 4 盏筒灯支线后）
   assert.equal(report.unresolved, 0);
   for (const id of MIGRATED_IDS) {
     const entry = routeOf(report, id);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
 import { findRouteRetraces, type MepPoint3D } from '../../shared/mep-retrace.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import {
   endpointSourcesFromFacts,
   parseMepCoordination,
@@ -68,7 +69,7 @@ test('全仓折返不变式：全部已解算路由无折返', () => {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as any[];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any[];
-  const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as any[];
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as any;
   const geometry = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml;
   const layout = resolveLayout(geometry);

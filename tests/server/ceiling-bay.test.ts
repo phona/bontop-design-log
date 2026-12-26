@@ -187,11 +187,13 @@ test('终端盖板对账：缺失/面不一致/中心出开孔显形', () => {
   assert.equal(bad.length, 2);
 });
 
-test('现配置：42/71 入舱、位置单一声明、框开孔派生、终端对账通过', () => {
+test('现配置：六台全入舱、位置单一声明、框开孔派生、终端对账通过', () => {
   const raw = readFileSync('config/model/envelope/ceiling.yaml', 'utf8');
   const zones = parseCeilingZones(raw);
   const bays = resolveCeilingBays(zones);
-  assert.equal(bays.length, 2);
+  // 规则：每台 ac_indoor 恰入一舱（计数由配置派生，不钉台数）
+  const acIds = zones.filter((z) => z.type === 'ac_indoor').map((z) => z.id).sort();
+  assert.deepEqual(bays.map((b) => b.unit.ref).sort(), acIds);
   for (const bay of bays) {
     const unit = zones.find((z) => z.id === bay.unit.ref)!;
     assert.equal(unit.x, bay.unit.center.x);

@@ -3,6 +3,7 @@ import { VALID_CEILING_TYPES } from '../../../server/config-loader.js';
 import { FURNITURE_DIMS, type FurnishingsYaml } from '../../../shared/types.js';
 import { suppressedWallIdSet } from '../../../shared/suppression.js';
 import { CEILING_PANEL_GLOSSES, CEILING_TRADE_CLASSES } from '../../../shared/ceiling-takeoff.js';
+import { parseCeilingZones } from '../../../shared/project-render-facts-schema.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex } from '../../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import * as fs from 'fs';
@@ -67,7 +68,7 @@ function main(): void {
 
   const electrical = yaml.load(fs.readFileSync('config/electrical.yaml', 'utf-8')) as Positioned[];
   const plumbing = yaml.load(fs.readFileSync('config/plumbing.yaml', 'utf-8')) as Positioned[];
-  const ceiling = yaml.load(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')) as Array<{ id: string; room: string; type: string; thickness?: number; x?: number; z?: number; area?: [number, number, number, number]; corner_radius?: number; corner_radii?: Record<string, number>; concave_fillets?: Record<string, number>; concave_fillets_open?: Record<string, string>; arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: string }; edge_ledge?: boolean; cove_fillets?: Record<string, number>; buckle_panel?: { module: number; seam_width?: number; seam_color?: string; color?: string; gloss?: string }; inspection_layer?: string; inspection_opacity?: number; trade?: string }>;
+  const ceiling = parseCeilingZones(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf-8')); // 物化入口：舱内机 x/z 派生
   const houseYaml = yaml.load(fs.readFileSync('config/house.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }>; gift_areas: Array<{ id: string; name: string }> };
   const modelGeom = yaml.load(fs.readFileSync('config/layout/model-geometry.yaml', 'utf-8')) as { rooms: Array<{ id: string; name: string }> };
 
@@ -283,7 +284,7 @@ function main(): void {
         if (!Number.isFinite(value) || value <= 0) {
           report('error', `[ceiling_concave_fillets] ceiling/${c.id}: ${corner} fillet must be positive`);
         }
-        if ((c.corner_radii?.[corner] ?? c.corner_radius ?? 0) > 0) {
+        if ((c.corner_radii?.[corner as keyof NonNullable<typeof c.corner_radii>] ?? c.corner_radius ?? 0) > 0) {
           report('error', `[ceiling_concave_fillets] ceiling/${c.id}: ${corner} cannot carry both a convex round and a concave fillet`);
         }
       }

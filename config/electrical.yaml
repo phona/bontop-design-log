@@ -737,7 +737,7 @@
   host_intent: "导台东端门垛南脸86盒墙插2位（历史 id 保留，非地插；岛柜遮住）"
   height: 0.5
   count: 2
-  note: "2026-12-20业主定版：岛柜餐边柜均可挪动但防撞固定（可拆连接件卸了能挪），全屋86盒通用，藏线留头口径作废。本点改门垛南脸正常埋86盒装面板2位（w_kit_south南脸along3.32、h0.50，岛柜进场后柜体遮住，检修卸固定挪柜；柜没进场时就是正常墙插可直接用）。归ordinary_power_island独立专线4.0mm²+C20A漏保，自强电箱沿门垛南脸引下（非地面穿出），走线strong-power-kitchen-island。历史id保留。"
+  note: "2026-12-20业主定版：岛柜餐边柜均可挪动但防撞固定（可拆连接件卸了能挪），全屋86盒通用，藏线留头口径作废。本点改门垛南脸正常埋86盒装面板2位（w_kit_south南脸along3.32、h0.50，岛柜进场后柜体遮住，检修卸固定挪柜；柜没进场时就是正常墙插可直接用）。归ordinary_power_island独立专线4.0mm²+C20A漏保，自强电箱沿门垛南脸引下（非地面穿出），走线strong-power-kitchen-island。历史id保留。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
   status: inferred
   blocker:
     kind: pending_vendor_drawing

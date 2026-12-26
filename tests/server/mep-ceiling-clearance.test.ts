@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs';
 import * as yaml from 'js-yaml';
 import * as THREE from 'three';
 import { buildCeilingZone } from '../../shared/render/CeilingZoneBuilder.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { ceilingSurfaceY, isSolidCeilingZone, lintMepCoordination } from '../../shared/mep-hvac-lint.js';
 import { endpointSourcesFromFacts, parseMepCoordination } from '../../shared/mep-hvac-coordination-schema.js';
 import { pointMountHostIndex } from '../../shared/point-placement.js';import type { CeilingZone } from '../../shared/types.js';
 
 const load = <T,>(path: string): T => yaml.load(readFileSync(path, 'utf8')) as T;
-const ceiling = load<CeilingZone[]>('config/model/envelope/ceiling.yaml');
+const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 const geometry = load<{ rooms: Array<{ id: string; height: number }>; platform: { id: string; height: number } }>('config/layout/model-geometry.yaml');
 const roomHeights = new Map<string, number>([
   ...geometry.rooms.map((room) => [room.id, room.height] as const),
@@ -48,6 +49,12 @@ describe('ceiling surface derivation (A1)', () => {
       const group = buildCeilingZone(zone, roomHeight);
       assert.ok(group, `${zone.id} should build`);
       const slab = group!.children.find((child) => (child as THREE.Mesh).userData.part === 'slab') as THREE.Mesh;
+      if (!slab && (zone as { frame?: unknown }).frame) {
+        // 框实体无整板 slab：最低构件底面 = 框底完成面（规则）
+        const box = new THREE.Box3().setFromObject(group!);
+        assert.ok(Math.abs(box.min.y - ceilingSurfaceY(zone, roomHeight)!) < 0.01, `${zone.id} frame bottom ${box.min.y}`);
+        continue;
+      }
       assert.ok(slab, `${zone.id} slab`);
       assert.ok(
         Math.abs(slab.position.y - 0.002 - ceilingSurfaceY(zone, roomHeight)!) < 1e-9,

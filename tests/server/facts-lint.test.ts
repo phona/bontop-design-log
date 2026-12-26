@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { load as parseYaml } from 'js-yaml';
 import { clearanceRoutePoints, lintFacts, type FactsRegistry, type FactsWorkspace } from '../../shared/facts-lint.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, resolveMepRoute } from '../../shared/mep-hvac-coordination-schema.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
@@ -571,7 +572,7 @@ const resolvedPointPositions = (): Record<string, { x: number; z: number }> => {
   const sources = endpointSourcesFromFacts({
     electrical: electrical as never,
     plumbing: plumbing as never,
-    ceiling: load('config/model/envelope/ceiling.yaml') as never,
+    ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as never,
     hvac: load('config/hvac.yaml') as never,
   }, indexes.pointWalls, indexes.mountHosts);
   const positions: Record<string, { x: number; z: number }> = {};
@@ -1519,7 +1520,7 @@ test('facts 门禁点位与统一出口逐点一致：五条冷凝水支管终�
     {
       electrical: load('config/electrical.yaml') as ProjectRenderFacts['electrical'],
       plumbing: load('config/plumbing.yaml') as ProjectRenderFacts['plumbing'],
-      ceiling: load('config/model/envelope/ceiling.yaml') as ProjectRenderFacts['ceiling'],
+      ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')),
       hvac: load('config/hvac.yaml') as ProjectRenderFacts['hvac'],
     },
     pointWallIndexFromElements(layout.walls),

@@ -343,22 +343,50 @@ test('钉：route.to 指向示意锚点在 validate 拒绝（示意锚点不放�
   }), /schematic_only 锚点只能是 inferred 态/);
 });
 
-test('钉：route 总数 33 不变——底装第二出口补 route 已撤下（撞「每房每系统恰 1 条 route」不变量 + §6.3-10 未裁）', () => {
-  // 撤下登记（编排侧裁定 2026-11-08）：任务书第 5 项「hvac routes 补 2 条底送 route」原以为是
-  // 机械项，实作撞上 tests/server/vrf-config.test.ts:39 钉住的不变量「每房每系统恰 1 条
-  // route」——放宽该断言需业主评审（CI 基线纪律同源），且 §6.3-10（hvac diagram 与 MEP 的
-  // 定位）本就未裁，未裁前往示意图加路线 = 把未裁口径写进数据。本测试把撤下后的状态钉住：
-  // 谁要补这两条 route，必须显式改本断言并带上业主对 §6.3-10 的裁定。
-  // 2026-12-09 冷凝水候选重整：删客卫五个候选点/Y 型锚点/作废示意主管，新增
-  // condensate_platform_discharge 终点；按 config/hvac.yaml 本夹具实算 routes=31
-  // （旧钉值 33）。底送 route 撤下的登记语义不变。
-  assert.equal(diagram.routes.length, 32, '2026-12-25 体验方案补 supply_dining_down_route（42 双出风下出口为真实第二功能终端，宿主关系供 lint 解析；§6.3-10 未裁口径随体验方案显形、合并前须业主裁定）31→32');
-  const targets = new Set(diagram.routes.filter((route) => route.system === 'supply_air' || route.system === 'return_air').map((route) => route.to));
+test('规则：每功能终端恰一条 route、装饰/面板零条、无孤儿终点（§6.3-10 已接受 31→32，总数不钉）', () => {
+  // 2026-12-26 钉值改规则：route 总数随功能终端增减（42 双出风下出口补 route 后 32），
+  // 守的是结构规则而非总数。功能终端 = system 为 supply_air/return_air 的终端；
+  // 装饰百叶/工程面板（decorative）不得有 route（无风道）；supply/return route 的
+  // 终点必须是功能终端且不重复。冷凝汇点允许多入；主卧冷凝 diagram 缺口单独显形。
+  const checkRouteRule = (routes: typeof diagram.routes, terminals: typeof diagram.terminals): string[] => {
+    const issues: string[] = [];
+    const functional = terminals.filter((t) => t.system === 'supply_air' || t.system === 'return_air');
+    const decorative = terminals.filter((t) => t.system === 'decorative');
+    for (const t of functional) {
+      const n = routes.filter((r) => r.to === t.id && (r.system === 'supply_air' || r.system === 'return_air')).length;
+      if (n !== 1) issues.push(`功能终端 ${t.id} 有 ${n} 条 route（须恰 1 条）`);
+    }
+    for (const t of decorative) {
+      const n = routes.filter((r) => r.to === t.id).length;
+      if (n !== 0) issues.push(`装饰/面板 ${t.id} 有 ${n} 条 route（须 0 条）`);
+    }
+    const functionalIds = new Set(functional.map((t) => t.id));
+    const seen = new Set<string>();
+    for (const r of routes.filter((r) => r.system === 'supply_air' || r.system === 'return_air')) {
+      if (!functionalIds.has(r.to)) issues.push(`route ${r.id} 终点 ${r.to} 不是功能终端（孤儿）`);
+      if (seen.has(r.to)) issues.push(`route 终点 ${r.to} 重复`);
+      seen.add(r.to);
+    }
+    return issues;
+  };
+  assert.deepEqual(checkRouteRule(diagram.routes, diagram.terminals), []);
+  // 变异证明：删功能 route / 给装饰段加 route / 复制终点，规则各自变红
+  const dropped = diagram.routes.filter((r) => r.id !== 'supply_master_route');
+  assert.ok(checkRouteRule(dropped, diagram.terminals).some((i) => i.includes('supply_master')));
+  const deco = diagram.terminals.find((t) => t.system === 'decorative')!;
+  const added = [...diagram.routes, { ...diagram.routes[0], id: 'probe_deco_route', system: 'supply_air' as const, to: deco.id }];
+  assert.ok(checkRouteRule(added, diagram.terminals).some((i) => i.includes(deco.id)));
+  const dup = [...diagram.routes, { ...diagram.routes.find((r) => r.id === 'supply_master_route')!, id: 'probe_dup_route' }];
+  assert.ok(checkRouteRule(dup, diagram.terminals).some((i) => i.includes('重复')));
+  // 主卧冷凝 diagram 缺口显形（MEP 侧 condensate-master 仍在）：indoor 锚点中
+  // 无冷凝出线的恰为 indoor_master——补线须显式改此登记，不顺手补冒充规则通过
+  const indoorAnchors = diagram.anchors.filter((a) => a.id.startsWith('indoor_')).map((a) => a.id);
+  const condensateFrom = new Set(diagram.routes.filter((r) => r.system === 'condensate').map((r) => r.from));
+  assert.deepEqual(indoorAnchors.filter((id) => !condensateFrom.has(id)), ['indoor_master'],
+    '主卧冷凝 diagram 缺口登记：仅 indoor_master 无冷凝出线');
   for (const id of ['supply_living_bottom', 'supply_dining_bottom']) {
     assert.ok(!diagram.terminals.some((t) => t.id === id), `${id} 已随侧长底短删除（底出风封堵、无底面风口）`);
   }
-  const targetsFlat = [...targets];
-  assert.deepEqual(targetsFlat.sort(), [...new Set(targetsFlat)].sort(), 'supply/return route 终点不得重复');
 });
 
 test('钉：3 处散文改字不改值（裁定二）——方向词修正、坐标原样', () => {

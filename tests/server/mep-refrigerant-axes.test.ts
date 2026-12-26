@@ -30,6 +30,7 @@ import {
   type MepRoute,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit } from '../../shared/mep-takeoff.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
@@ -51,7 +52,7 @@ function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as any[];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any[];
-  const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as any[];
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as any;
   const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
     circuits: TakeoffCircuit[];

@@ -100,33 +100,49 @@ test('分区碎是本案的结构性成本：边龙骨上界是经验值的 6.55
   assert.ok(result.warnings.some((note) => note.includes('全部分区周长上界')));
 });
 
-test('材料合计区间与金额区间 = 各项相加 × takeoff 面积', () => {
+test('材料合计区间与金额区间 = 各项相加 × takeoff 面积（规则断言，不钉数值）', () => {
   const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
-  // R01 重算：龙骨项下限 36→35、上限 45→44，合计下限 98→97、上限 120→119；2026-11-28 业主裁定 B2：走廊吊顶一拆二（共享边 1.415m 计入双方周长，总周长 +2.83m），龙骨每平米上界回升，合计下限 97→98、上限 119→120；2026-12-04 补断口：门厅平顶西扩覆盖脚块，石膏板净面积 25.5866→26.891㎡、周长上界回落，合计下限 98→97、上限 120→119
-  assert.equal(result.materialPerSqm.min, 103); // 2026-12-25 东边带薄板区入算量，周长/面积上界回升 102→103（机器实算）； 2026-12-24 双眼皮台阶 ledge 8 区入石膏板面积，龙骨每平米下限 97→102（机器实算） // 2026-12-22 PR #379 三房边吊收0.60m 石膏板净面积减小、龙骨每平米上界回升 96→97（机器实算）；2026-12-16 东西边带加宽到 40cm 后 97→96
-  assert.equal(result.materialPerSqm.max, 125); // 2026-12-25 东边带恢复 124→125（机器实算）； 2026-12-24 双眼皮台阶 ledge 入面积，119→124（机器实算） // 2026-12-22 PR #379 边吊收0.60m 后 118→119（机器实算）；2026-12-16 东西边带加宽后 119→118
+  // 2026-12-26 钉值改规则：合计 = 各项 perSqm 之和（同源派生），几何变化只改量不改规则
+  const sum = (pick: (item: (typeof result.items)[number]) => number) =>
+    result.items.reduce((acc, item) => acc + pick(item), 0);
+  assert.equal(result.materialPerSqm.min, sum((item) => item.perSqm?.min ?? 0));
+  assert.equal(result.materialPerSqm.max, sum((item) => item.perSqm?.max ?? 0));
   assert.equal(result.areaSqm, takeoff.gypsumBoardM2);
-  const sumMin = Math.round(result.items.reduce((sum, item) => sum + (item.totalRange?.min ?? 0), 0) * 100) / 100;
+  const sumMin = Math.round(result.items.reduce((acc, item) => acc + (item.totalRange?.min ?? 0), 0) * 100) / 100;
   assert.equal(result.materialTotal.min, sumMin);
+  const sumMax = Math.round(result.items.reduce((acc, item) => acc + (item.totalRange?.max ?? 0), 0) * 100) / 100;
+  assert.equal(result.materialTotal.max, sumMax);
 });
 
-test('材料额度按施工方分形态口径算：114.48 元/㎡（2026-12-25东边带234.5恢复：平顶13.5361→13.9586㎡、石膏板净39.9549→40.3775㎡，额度114.68→114.48；同日体验方案（42移玄关/71贴南立面，未定版）：北带东延边吊32.7675→32.962m、玄关平顶西缘东移平顶13.9586→13.5361㎡，额度114.38→114.68；此前114.98为标题旧值、断言实算114.38），判定 within_range（2026-12-23 #387 封平实体化石膏板 +0.543㎡、边吊延长米 32.785→32.7675：115.99→114.98；2026-12-22 PR #379 三房边吊收0.60m+裁定C：106.70→115.99；2026-12-16 玄关平顶补餐厅高顶两内角：117.74→117.6；同日东西边带加宽到 40cm：117.6→114.09；2026-12-05 西侧边吊按可见净宽修正；2026-12-06 东边带加宽到可见 250mm；2026-12-07 玄关平顶拉平到墙外皮；2026-12-10 修客厅西边吊与窗帘盒断口，边吊 32.435→32.785m）', () => {
-  const result = computeCeilingMaterialCost(loadCeilingMaterialCost(), takeoff);
+test('材料额度按施工方分形态口径算（规则断言：量来自 takeoff、额度=包工包料−纯人工、判定与区间一致）', () => {
+  const config = loadCeilingMaterialCost();
+  const result = computeCeilingMaterialCost(config, takeoff);
   assert.equal(result.contractor.basis, 'forms');
-  // 边吊 24.945m×160 + 平顶 7.198724950000003㎡×155 = 5,107.00；纯人工 24.945×60 + 7.198724950000003×60 = 1,928.62（R01 重算门厅区 1.0584→2.561；2026-11-23 通长假梁边吊 21.375→24.30）
   const breakdown = result.contractor.formBreakdown!;
   assert.equal(breakdown.length, 2);
-  assert.equal(breakdown[0].form, 'edge_drop');
-  assert.equal(breakdown[0].quantity, 32.96); // 2026-12-23 #387 北带东端收至东墙完成面（长边 −0.12）、西带北延（长边 +0.1025），边吊 32.785→32.7675；2026-12-04 客厅浅口字顶新增三条边带；2026-12-10 修西边吊与窗帘盒断口：32.435→32.785
-  assert.equal(breakdown[0].turnkeyYuan, 5273.92); // 32.962×160（体验方案北带东延+0.1945m）
-  assert.equal(breakdown[0].materialYuan, 3296.2); // 32.962×100
-  assert.equal(breakdown[1].form, 'flat');
-  assert.equal(breakdown[1].quantity, 13.96); // 2026-12-25 东边带恢复平顶回13.9586㎡； 2026-12-24 双眼皮台阶 ledge 按 flat 计入 +1.146㎡，12.81→13.96 // 2026-12-23 #387 玄关平顶西缘由墙中线拉齐东墙完成面，平顶 +0.2703㎡；2026-12-16 侧长底短玄关平顶西缘拉齐餐厅北带东缘，平顶 −0.27㎡ // 2026-12-16 玄关平顶补餐厅高顶两内角：12.52→12.81 // 7.198724950000003→8.50795375 按 round2 显示；2026-12-07 玄关拉平到墙外皮→12.52428875（2026-12-04 门厅平顶西扩 +1.30919㎡）
-  assert.equal(breakdown[1].turnkeyYuan, 2163.59); // 2026-12-25 东边带恢复：13.958642124996299×155=2163.59（平顶回体验方案前口径）；体验方案一度13.5360908749963×155=2098.09 // 2026-12-23 #387：12.81239078673205×155=1985.92 // 2026-12-07 玄关拉平到墙外皮 12.52428875×155=1941.26；此前 8.50795375×155=1901.98（2026-12-04 门厅补断口后；旧 7.198724950000003×155=1115.8）
-  // 实现口径：allowance = round2(包工包料/㎡) − round2(纯人工/㎡) = 197.46 − 74.64 = 122.82 元/㎡；面积基数与边吊长度随几何口径变，单价不变
-  assert.ok(Math.abs(result.contractor.allowancePerSqm - 114.48) < 0.01, '2026-12-25东边带234.5恢复额度114.68→114.48（平顶+0.4226㎡、石膏板净39.9549→40.3775㎡，机器实算）；同日体验方案额度114.38→114.68'); // 2026-12-16 客房边吊加深 0.90m（板面 +0.6989㎡、边吊延长米不变）：114.09→112.1； // 2026-12-16 玄关平顶补餐厅高顶两内角：117.74→117.6 // 2026-12-05 西侧加宽后 118.79；2026-12-06 东边带加宽（面积 +0.4312㎡、边吊延长米不变）后 117.42；2026-12-07 玄关拉平到墙外皮（+0.2534㎡）后 117.27；2026-12-10 修西边吊与窗帘盒断口（边吊 +0.35m）后 117.74
-  assert.equal(result.verdict, 'within_range'); // 2026-12-06 东边带加宽后：额度 117.27，参考区间 [97,119]
-  assert.ok(Math.abs(result.slackVsMaxYuanPerSqm - (result.contractor.allowancePerSqm - result.materialPerSqm.max)) < 0.011, 'slack = 额度 − 参考上限（规则断言）'); // 2026-12-16 东西边带加宽后（机器实算；额度上限随之上界 118 而非 119）
+  const round2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
+  // 量同源：边吊量 = takeoff 边吊计价延长米，平顶量 = takeoff 平顶净面积
+  const quantityOf = { edge_drop: takeoff.edgeDropLinearM, flat: takeoff.flatNetAreaM2 } as const;
+  let turnkey = 0;
+  let labor = 0;
+  for (const row of breakdown) {
+    const rate = config.contractor_rates.forms!.find((f) => f.form === row.form)!;
+    assert.equal(row.quantity, round2(quantityOf[row.form as keyof typeof quantityOf]), `${row.form} 量须来自 takeoff`);
+    assert.equal(row.turnkeyYuan, round2(rate.turnkey_per_unit * quantityOf[row.form as keyof typeof quantityOf]));
+    assert.equal(row.materialYuan, round2(row.turnkeyYuan - round2(rate.labor_only_per_unit * quantityOf[row.form as keyof typeof quantityOf])));
+    turnkey += row.turnkeyYuan;
+    labor += round2(rate.labor_only_per_unit * quantityOf[row.form as keyof typeof quantityOf]);
+  }
+  // 边吊净 + 平顶净 = 石膏板净（分形态不重不漏）
+  assert.ok(Math.abs(takeoff.edgeDropNetAreaM2 + takeoff.flatNetAreaM2 - takeoff.gypsumBoardM2) < 1e-9);
+  const expectedAllowance = round2(round2(turnkey / takeoff.gypsumBoardM2) - round2(labor / takeoff.gypsumBoardM2));
+  assert.ok(Math.abs(result.contractor.allowancePerSqm - expectedAllowance) < 0.011, '额度 = 包工包料/㎡ − 纯人工/㎡（同源派生）');
+  // 判定规则：额度与参考区间的位置关系决定三态（不钉当前落点，落点变化在汇报显形）
+  const expectedVerdict = result.contractor.allowancePerSqm < result.materialPerSqm.min
+    ? 'below_range'
+    : result.contractor.allowancePerSqm > result.materialPerSqm.max ? 'above_range' : 'within_range';
+  assert.equal(result.verdict, expectedVerdict);
+  assert.ok(Math.abs(result.slackVsMaxYuanPerSqm - (result.contractor.allowancePerSqm - result.materialPerSqm.max)) < 0.011, 'slack = 额度 − 参考上限（规则断言）');
 });
 
 test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额度只有 95', () => {
@@ -138,7 +154,7 @@ test('C11 的「低于下限」是旧口径的假象：全按 155 元/㎡ 算额
   assert.equal(result.verdict, 'below_range', '旧口径把边吊按平米算，低估额度 27.71 元每平米');
 });
 
-test('三态判定随单价变化，证明结论对单价敏感', () => {
+test('三态判定随单价变化，证明结论对单价敏感（规则：极低 below、极高 above、区间中点 within、单调）', () => {
   const config = loadCeilingMaterialCost();
   const clamp = (turnkeyEdge: number, turnkeyFlat: number) => ({
     ...config,
@@ -147,11 +163,16 @@ test('三态判定随单价变化，证明结论对单价敏感', () => {
       { form: 'flat' as const, unit: '元/㎡', turnkey_per_unit: turnkeyFlat, labor_only_per_unit: 60 },
     ] },
   });
-  // 量房回填后边吊/平顶占比变了：旧 (140,135) 的额度 98.96 已落入参考区间 [97,119]，不再是 below_range；
-  // 改用 (135,130) 恢复三态（额度 92.68 < 97）；(150,145)→111.50 within、(170,165)→136.60 above 不变
-  assert.equal(computeCeilingMaterialCost(clamp(135, 130), takeoff).verdict, 'below_range');
-  assert.equal(computeCeilingMaterialCost(clamp(160, 155), takeoff).verdict, 'within_range');
-  assert.equal(computeCeilingMaterialCost(clamp(190, 185), takeoff).verdict, 'above_range');
+  const base = computeCeilingMaterialCost(config, takeoff);
+  assert.equal(computeCeilingMaterialCost(clamp(61, 61), takeoff).verdict, 'below_range');
+  assert.equal(computeCeilingMaterialCost(clamp(400, 400), takeoff).verdict, 'above_range');
+  // 两形态同单价差 = 区间中点时额度≈中点（量权重只影响二阶小量），应落 within
+  const mid = (base.materialPerSqm.min + base.materialPerSqm.max) / 2;
+  const midRate = 60 + mid * takeoff.gypsumBoardM2 / (takeoff.edgeDropLinearM + takeoff.flatNetAreaM2);
+  assert.equal(computeCeilingMaterialCost(clamp(midRate, midRate), takeoff).verdict, 'within_range');
+  // 单调：单价升，额度不降
+  const allowances = [80, 120, 160, 220].map((r) => computeCeilingMaterialCost(clamp(r, r), takeoff).contractor.allowancePerSqm);
+  for (let i = 1; i < allowances.length; i++) assert.ok(allowances[i] > allowances[i - 1]);
 });
 
 test('证据分级显形：verified / comparable / owner_reported 各自点名', () => {

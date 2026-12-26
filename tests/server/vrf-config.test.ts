@@ -1,3 +1,4 @@
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import {
 } from '../../shared/project-render-facts-schema.js';
 
 const electrical = ElectricalPointsSchema.parse(parseYaml(readFileSync('config/electrical.yaml', 'utf8')));
-const ceiling = CeilingZonesSchema.parse(parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')));
+const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 const hvac = ProjectHvacFactsSchema.parse(parseYaml(readFileSync('config/hvac.yaml', 'utf8')));
 
 
