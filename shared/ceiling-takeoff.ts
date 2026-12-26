@@ -31,7 +31,7 @@ export const CEILING_PRICING_FORMS = ['edge_drop', 'flat'] as const;
 export type CeilingPricingForm = (typeof CEILING_PRICING_FORMS)[number];
 
 /** 工艺/计价类别：与渲染类型（drop/integrated/aluminum_buckle）是两回事。 */
-export const CEILING_TRADE_CLASSES = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack'] as const;
+export const CEILING_TRADE_CLASSES = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice'] as const; // cornice=石膏线/C线（2026-12-25 儿童房+客房JM3011，master #393 并入）：延长米计价、材料自购，不并入石膏板吊顶量
 export type CeilingTradeClass = (typeof CEILING_TRADE_CLASSES)[number];
 
 export const isCeilingTradeClass = (value: unknown): value is CeilingTradeClass =>
@@ -160,6 +160,8 @@ export interface CeilingTakeoff {
   aluminumBucklePanelCount: number;
   curtainBoxM2: number;
   curtainBoxLinearM: number;
+  /** C线/石膏线延长米（trade=cornice 长边之和）。 */
+  corniceLinearM: number;
   dryingRackM2: number;
   /** 边吊计价长度（米）：edge_drop 分区长边之和。 */
   edgeDropLinearM: number;
@@ -339,12 +341,14 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       aluminum_buckle: emptyClassRollup('panel'),
       curtain_box: emptyClassRollup('linear_m'),
       drying_rack: emptyClassRollup('sqm'),
+      cornice: emptyClassRollup('linear_m'),
     },
     gypsumBoardM2: 0,
     aluminumBuckleM2: 0,
     aluminumBucklePanelCount: 0,
     curtainBoxM2: 0,
     curtainBoxLinearM: 0,
+    corniceLinearM: 0,
     dryingRackM2: 0,
     edgeDropLinearM: 0,
     edgeDropNetAreaM2: 0,
@@ -426,12 +430,14 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     }
     // 波浪边：净面积扣缩进带（start 以西直边 from 缩进 + 波浪段平均缩进），
     // 周长以双弧长替换波浪段直长（与渲染轮廓同源）。
-    const waveSegWidth = zone.wave_edge ? width - (zone.wave_edge.start ?? 0) : 0;
+    const waveSegWidth = zone.wave_edge ? (zone.wave_edge.end ?? width) - (zone.wave_edge.start ?? 0) : 0;
     const waveAreaCut = zone.wave_edge
       ? (zone.wave_edge.start ?? 0) * zone.wave_edge.from + waveSegWidth * (zone.wave_edge.from + zone.wave_edge.to) / 2
+        + (width - (zone.wave_edge.end ?? width)) * zone.wave_edge.to
       : 0;
     const wavePerimeterDelta = zone.wave_edge
       ? ceilingWaveArcLength(waveSegWidth, zone.wave_edge.to - zone.wave_edge.from) - waveSegWidth
+        - zone.wave_edge.from - zone.wave_edge.to
       : 0;
     const netAreaM2 = treatment.netAreaM2 - waveAreaCut;
     const entry: CeilingTakeoffZone = {
@@ -515,6 +521,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
   result.aluminumBucklePanelCount = result.byClass.aluminum_buckle.panelCount;
   result.curtainBoxM2 = result.byClass.curtain_box.netAreaM2;
   result.curtainBoxLinearM = result.byClass.curtain_box.linearM;
+  result.corniceLinearM = result.byClass.cornice.linearM;
   result.dryingRackM2 = result.byClass.drying_rack.netAreaM2;
   result.edgeDropLinearM = result.byClass.gypsum_board.edgeDropLinearM;
   result.edgeDropNetAreaM2 = result.byClass.gypsum_board.edgeDropNetAreaM2;

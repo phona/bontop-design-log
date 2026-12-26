@@ -375,7 +375,7 @@ export const CeilingZoneSchema = z.object({
   }).strict().optional(),
   edge_ledge: z.boolean().optional(),
   // 波浪双弧边（机制移植自 master 9769d463；start 为本分支扩展：波浪段自西缘偏移，缺省 0=整边）。
-  wave_edge: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional() }).strict().optional(),
+  wave_edge: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional(), end: finiteNumber.nonnegative().optional() }).strict().optional(),
   concave_fillets: z.object({
     nw: finiteNumber.positive().optional(),
     ne: finiteNumber.positive().optional(),
@@ -410,7 +410,7 @@ export const CeilingZoneSchema = z.object({
     corner_radius: finiteNumber.nonnegative(),
     bottom: finiteNumber,
     drop: finiteNumber.positive(),
-    wave: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional() }).strict().optional(),
+    wave: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional(), end: finiteNumber.nonnegative().optional() }).strict().optional(),
     step: z.object({
       width: finiteNumber.positive(),
       height: finiteNumber.positive(),

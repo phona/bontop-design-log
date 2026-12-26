@@ -174,9 +174,10 @@ function zoneContainsPoint(zone: CeilingZone, x: number, z: number, sideToleranc
     if (wave) {
       const [cx1, cz1, cx2, cz2] = zone.frame.contour;
       const start = wave.start ?? 0;
-      const segW = (cx2 - cx1) - start;
+      const end = wave.end ?? (cx2 - cx1);
+      const segW = end - start;
       const t = segW > 0 ? Math.min(1, Math.max(0, (x - cx1 - start) / segW)) : 0;
-      const inset = x <= cx1 + start ? wave.from : ceilingWaveOffset(wave, segW, t);
+      const inset = x <= cx1 + start ? wave.from : x >= cx1 + end ? wave.to : ceilingWaveOffset(wave, segW, t);
       if (wave.edge === 'south' && z > cz2 - inset + sideTolerance) return false;
       if (wave.edge === 'north' && z < cz1 + inset - sideTolerance) return false;
     }

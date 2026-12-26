@@ -13,7 +13,7 @@ import { setupCollapsiblePanel } from '../../ui/CollapsiblePanel.js';
 import { ceilingZoneColor, TRADE_LABEL, type CeilingZoneColorMode } from './ceiling-zone-colors.js';
 import { escapeHtml } from '../../ui/escape-html.js';
 
-const TRADE_ORDER = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack'] as const;
+const TRADE_ORDER = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice'] as const;
 
 export class CeilingZonePanel {
   private el: HTMLDivElement | null = null;
@@ -54,7 +54,7 @@ export class CeilingZonePanel {
       const active = this.soloId === zone.id;
       const dim = this.soloId !== null && !active;
       const color = ceilingZoneColor(zone.id, zone.trade, this.mode);
-      const quantity = zone.trade === 'curtain_box'
+      const quantity = zone.trade === 'curtain_box' || zone.trade === 'cornice'
         ? `${zone.netAreaM2.toFixed(3)}㎡ · ${zone.longSideM.toFixed(2)}m`
         : `${zone.netAreaM2.toFixed(3)}㎡${zone.panelCount !== undefined ? ` · ${zone.panelCount}块` : ''}`;
       return `<tr data-zone="${escapeHtml(zone.id)}" data-active="${active}" style="cursor:pointer;${dim ? ' opacity:0.45;' : ''}">
@@ -71,7 +71,7 @@ export class CeilingZonePanel {
         const rollup = takeoff.byClass[trade];
         if (rollup.zones === 0) return '';
         const members = zones.filter((zone) => zone.trade === trade);
-        const subtotal = trade === 'curtain_box'
+        const subtotal = trade === 'curtain_box' || trade === 'cornice'
           ? `${rollup.netAreaM2.toFixed(3)}㎡ · ${rollup.linearM.toFixed(2)}m`
           : `${rollup.netAreaM2.toFixed(3)}㎡${rollup.panelCount > 0 ? ` · ${rollup.panelCount}块` : ''}`;
         return `<tbody>

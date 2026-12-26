@@ -464,7 +464,8 @@ export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[
           fail(`舱开孔 ${opening.terminal} along[${opening.along.map((v) => v.toFixed(3)).join(', ')}] 超出框 ${zone.id} ${side} 边范围 [${axisRange.join(', ')}]（侵台阶环带转角）`);
         }
         if (resolved.wave && resolved.wave.edge === side
-          && opening.along[1] > cx1 + (resolved.wave.start ?? 0) + EPS) {
+          && opening.along[1] > cx1 + (resolved.wave.start ?? 0) + EPS
+          && opening.along[0] < cx1 + (resolved.wave.end ?? (cx2 - cx1)) - EPS) {
           fail(`舱开孔 ${opening.terminal} along[${opening.along.map((v) => v.toFixed(3)).join(', ')}] 骑框 ${zone.id} ${side} 边波浪弧段（百叶面必须落在直段，弧段是收口不是风口面）`);
         }
         assertCabinetLouvreJunction({

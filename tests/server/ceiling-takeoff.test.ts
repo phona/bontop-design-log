@@ -76,7 +76,7 @@ function expectedPerimeter(id: string): number {
 }
 
 test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () => {
-  assert.deepEqual([...CEILING_TRADE_CLASSES], ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack']);
+  assert.deepEqual([...CEILING_TRADE_CLASSES], ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice']); // cornice=C线石膏线延长米（2026-12-25定版，master #393并入）
   assert.ok(isCeilingTradeClass('curtain_box'));
   assert.ok(!isCeilingTradeClass('curtainbox'));
   const base = {

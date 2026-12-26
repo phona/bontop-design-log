@@ -9,7 +9,8 @@ import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 // 2026-12-26 业主五件裁定落模型守卫：断言裁定关系（净距/框高/下沿/波浪/
 // 分配登记），不钉无关计数。客房浅格直边同日再裁定作废、恢复波浪（盒深600/
 // 门800直切丑）；基线不含 master #393 盒南凸几何，只移植波浪机制（现归框轮廓 frame.wave）。
-// 合并时本文件即冲突判据：浅格直边/单眼皮/石膏线不得回潮。
+// 合并时本文件即冲突判据：浅格直边/主卧单眼皮石膏线不得回潮；儿童房例外
+// 保留 master 波浪（收进框轮廓）、儿童+客房 C 线石膏线定版保留。
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
 const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 const bays = resolveCeilingBays(zones);
@@ -140,4 +141,57 @@ test('框迁移四间：body 轮廓拥有边界、bay 包含、百叶是框解�
       assert.notEqual(reading.kind, 'double_eyelid_band', `${id} 无双眼皮读法`);
     }
   }
+});
+
+test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/百叶920/维修口东边距54.9/C线）', () => {
+  const main = zone('ceiling_child_ac');
+  const area = main.area!;
+  assert.equal(main.frame?.form, 'body', '儿童吊顶 body 框实体');
+  assert.ok(!main.wave_edge, '波浪归框轮廓，不用旧 wave_edge 补丁');
+  assert.ok(!zones.some((z) => z.id === 'ceiling_child_ac_east' || z.id === 'ceiling_child_wave'),
+    'master 独立 east/wave 双实体不保留（与框轮廓重叠双算）');
+  const wave = main.frame!.wave!;
+  assert.equal(wave.edge, 'north');
+  // 坐标链：西直段北立面 z3.35（600深）、波浪 x[3.80,4.70]、东直段 z3.15（800深），
+  // 深自南墙完成面 z3.95 量。
+  near(area[1] + wave.from, 3.35, '西段北立面z3.35');
+  near(3.95 - (area[1] + wave.from), 0.60, '西段600深');
+  near(area[1] + wave.to, 3.15, '东段北立面z3.15');
+  near(3.95 - (area[1] + wave.to), 0.80, '东段800深');
+  const waveX1 = area[0] + (wave.start ?? 0);
+  const waveX2 = area[0] + (wave.end ?? (area[2] - area[0]));
+  near(waveX1, 3.80, '波浪西端x3.80');
+  near(waveX2, 4.70, '波浪东端x4.70');
+  near(waveX2 - waveX1, 0.9, '波浪Δx900');
+  near(wave.from - wave.to, 0.2, '波浪Δz200');
+  const radius = ceilingWaveRadius(0.9, 0.2);
+  assert.ok(Math.abs(radius - 1.0625) < 1e-9, `双弧R=${radius} 应≈1063mm`);
+  const outline = ceilingWaveOutline(area[0], area[1], area[2], area[3], wave);
+  assert.ok(outline.some((pt) => Math.abs(pt.x - 3.80) < 1e-9 && Math.abs(pt.z - 3.35) < 1e-9), '波浪西端点(3.80,3.35)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - 4.70) < 1e-9 && Math.abs(pt.z - 3.15) < 1e-9), '波浪东端点(4.70,3.15)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - area[2]) < 1e-9 && Math.abs(pt.z - 3.15) < 1e-9), '东直段至东缘z3.15');
+  // 内机 bay 派生与 master 一致，包络在东直段轮廓内。
+  const bay = bays.find((b) => b.id === 'bay_child_28')!;
+  near(bay.unit.center.x, 5.1955, 'ac_child x5.1955');
+  near(bay.unit.center.z, 3.45, 'ac_child z3.45');
+  assert.ok(bay.unit.rect[0] >= waveX2 && bay.unit.rect[1] >= 3.15, '包络在东直段轮廓内');
+  // 百叶920x168落东直段、功能676对内机、盲段封；维修口1100x300东边距54.9。
+  const louvre = opening('supply_child');
+  near(louvre.size[0], 0.92, '百叶总长920');
+  near(louvre.size[1], 0.168, '百叶高168');
+  near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '百叶中心对内机');
+  assert.ok(louvre.along[0] >= waveX2, '百叶不骑波浪弧段');
+  near(louvre.along[0] - waveX2, 0.0355, '百叶西边距波浪切点35.5');
+  const access = opening('return_child');
+  near(access.size[0], 1.1, '维修口长1100');
+  near(access.size[1], 0.3, '维修口宽300');
+  near(area[2] - access.along[1], 0.0549, '维修口东边距54.9');
+  // C线：儿童+客房四区 trade=cornice，终止顶边吊/盒立面。
+  for (const id of ['cornice_child_west', 'cornice_child_east', 'cornice_guest_west', 'cornice_guest_east']) {
+    assert.equal(zone(id).trade, 'cornice', `${id} trade=cornice`);
+  }
+  near(zone('cornice_child_west').area![3], 3.35, '儿童西C线顶西段北立面');
+  near(zone('cornice_child_east').area![3], 3.15, '儿童东C线顶东段北立面');
+  near(zone('cornice_guest_west').area![1], 5.167, '客房西C线顶盒南脸（分支几何）');
+  near(zone('cornice_guest_east').area![1], 4.807, '客房东C线顶波浪东端（分支几何）');
 });

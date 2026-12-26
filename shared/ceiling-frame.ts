@@ -31,10 +31,12 @@ export type CeilingFrameForm = 'ring' | 'body';
 
 /**
  * body 轮廓的波浪长边：south/north 边自 start 偏移起改双圆弧 S 边界至
- * 东缘，from/to 为波浪段西/东端向内缩进（米）；start 以西该边保持 from
- * 缩进的直边。几何数学在本模块（ceilingWave*），渲染/算量/footprint 共用。
+ * end 偏移（缺省东缘），from/to 为波浪段西/东端向内缩进（米）；start
+ * 以西该边保持 from 缩进的直边，end 以东保持 to 缩进的直边（儿童房
+ * 波浪在北立面中段：西直段 z3.35 + Δ900x200 波浪 + 东直段 z3.15）。
+ * 几何数学在本模块（ceilingWave*），渲染/算量/footprint 共用。
  */
-export interface CeilingWaveEdge { edge: 'south' | 'north'; from: number; to: number; start?: number }
+export interface CeilingWaveEdge { edge: 'south' | 'north'; from: number; to: number; start?: number; end?: number }
 
 export interface CeilingFrameSideSpec {
   /** 带宽（米，可为 0）：轮廓边到外边界的距离。 */
@@ -148,16 +150,19 @@ export function ceilingWaveOffset(wave: CeilingWaveEdge, dx: number, t: number):
 export function ceilingWaveOutline(x1: number, z1: number, x2: number, z2: number, wave: CeilingWaveEdge, steps = 24): Array<{ x: number; z: number }> {
   const start = wave.start ?? 0;
   const segX1 = x1 + start;
-  const dx = x2 - segX1;
+  const segX2 = x1 + (wave.end ?? (x2 - x1));
+  const dx = segX2 - segX1;
   const pts: Array<{ x: number; z: number }> = [];
   const southZ = (t: number) => z2 - ceilingWaveOffset(wave, dx, t);
   const northZ = (t: number) => z1 + ceilingWaveOffset(wave, dx, t);
   if (wave.edge === 'south') {
     if (start > 0) pts.push({ x: x1, z: z2 - wave.from });
     for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: southZ(t) }); }
+    if (segX2 < x2) pts.push({ x: x2, z: z2 - wave.to });
     pts.push({ x: x2, z: z1 }, { x: x1, z: z1 });
   } else {
     pts.push({ x: x1, z: z2 }, { x: x2, z: z2 });
+    if (segX2 < x2) pts.push({ x: x2, z: z1 + wave.to });
     for (let i = steps; i >= 0; i--) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: northZ(t) }); }
     if (start > 0) pts.push({ x: x1, z: z1 + wave.from });
   }
@@ -166,10 +171,11 @@ export function ceilingWaveOutline(x1: number, z1: number, x2: number, z2: numbe
 export function isValidCeilingWave(wave: CeilingWaveEdge | undefined, width: number, depth: number): boolean {
   if (!wave) return true;
   const start = wave.start ?? 0;
+  const end = wave.end ?? width;
   return (wave.edge === 'south' || wave.edge === 'north')
-    && Number.isFinite(wave.from) && Number.isFinite(wave.to) && Number.isFinite(start)
+    && Number.isFinite(wave.from) && Number.isFinite(wave.to) && Number.isFinite(start) && Number.isFinite(end)
     && wave.from >= 0 && wave.to >= 0 && wave.from <= depth && wave.to <= depth
-    && start >= 0 && start < width && width > 0;
+    && start >= 0 && start < end && end <= width && width > 0;
 }
 
 /** 圆角矩形面积：包围盒 − 四角切掉的 r²(1−π/4)。 */
@@ -223,16 +229,19 @@ function resolveBodyFrame(
     const openings = sideSpec.openings ?? [];
     if (openings.length > 0 && face !== 'fascia') fail(`sides.${side}.openings 只允许在 fascia 边声明`);
     const axisMin = side === 'east' || side === 'west' ? z1 : x1;
-    // 波浪边直段终点：开孔骑弧即百叶面不平，拒绝。
-    const axisMax = wave && wave.edge === side ? x1 + (wave.start ?? 0) : side === 'east' || side === 'west' ? z2 : x2;
+    const axisMax = side === 'east' || side === 'west' ? z2 : x2;
+    // 波浪边直段：start 以西 / end 以东；开孔骑弧即百叶面不平，拒绝。
+    const waveSeg: [number, number] | null = wave && wave.edge === side
+      ? [x1 + (wave.start ?? 0), x1 + (wave.end ?? width)] : null;
     let prevEnd = -Infinity;
     for (const opening of openings) {
       const [a, b] = opening.along ?? [];
       finite(a, `sides.${side}.openings.along[0]`);
       finite(b, `sides.${side}.openings.along[1]`);
       if (!(b > a)) fail(`sides.${side} 开孔 along 必须递增（收到 [${a}, ${b}]）`);
-      if (a < axisMin - EPS || b > axisMax + EPS) {
-        fail(`sides.${side} 开孔 [${a}, ${b}] 超出该边直段范围 [${axisMin}, ${axisMax}]${wave && wave.edge === side ? '（波浪弧段不得开孔）' : ''}`);
+      if (a < axisMin - EPS || b > axisMax + EPS
+        || (waveSeg && b > waveSeg[0] + EPS && a < waveSeg[1] - EPS)) {
+        fail(`sides.${side} 开孔 [${a}, ${b}] 超出该边直段范围 [${axisMin}, ${axisMax}]${waveSeg ? `（波浪弧段不得开孔 x[${waveSeg[0]}, ${waveSeg[1]}]）` : ''}`);
       }
       if (a < prevEnd - EPS) fail(`sides.${side} 开孔重叠或未按 along 排序`);
       prevEnd = b;
@@ -253,11 +262,15 @@ function resolveBodyFrame(
       fail(`分区 host_top ${zoneFields.host_top} 与框顶 bottom+drop ${bottom + drop} 不一致`);
     }
   }
-  const waveSegWidth = wave ? width - (wave.start ?? 0) : 0;
-  const waveCut = wave ? (wave.start ?? 0) * wave.from + waveSegWidth * (wave.from + wave.to) / 2 : 0;
+  const waveSegWidth = wave ? (wave.end ?? width) - (wave.start ?? 0) : 0;
+  const waveCut = wave
+    ? (wave.start ?? 0) * wave.from + waveSegWidth * (wave.from + wave.to) / 2
+      + (width - (wave.end ?? width)) * wave.to
+    : 0;
   const bandAreaM2 = width * depth - waveCut;
+  // 周长：矩形周长 − 波浪边直段换弧差 − 两短边被 from/to 缩进吃掉的段。
   const contourPerimeterM = 2 * (width + depth)
-    + (wave ? ceilingWaveArcLength(waveSegWidth, wave.to - wave.from) - waveSegWidth : 0);
+    + (wave ? ceilingWaveArcLength(waveSegWidth, wave.to - wave.from) - waveSegWidth - wave.from - wave.to : 0);
   return {
     form: 'body',
     ...(wave ? { wave } : {}),
