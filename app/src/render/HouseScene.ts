@@ -71,6 +71,7 @@ import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
 import type { CeilingZone } from '@shared/types';
 import { ceilingZoneColor, type CeilingZoneColorMode } from './analysis/ceiling-zone-colors.js';
+import { filterPickHits } from './pick-visibility.js';
 import {
   elementStatusColor,
   isElementStatus,
@@ -4093,7 +4094,16 @@ export class HouseScene implements SceneApi {
   raycastFromScreenCenter(options?: { hoverableOnly?: boolean }): HoverTarget | null {
     const { hoverableOnly = false } = options ?? {};
     this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.activeCamera);
-    return this.targetFromIntersects(this.raycaster.intersectObjects(this.scene.children, true), hoverableOnly);
+    return this.targetFromIntersects(this.pickIntersects(), hoverableOnly);
+  }
+
+  /**
+   * 拾取用求交：原始求交后按「指着什么就是什么」过滤（可见链路 + 遮挡剔除，口径见
+   * pick-visibility.ts）再交给类别优先级。默认视图里指着实心吊顶读到的是吊顶，不是腔里的
+   * 空调内机/管线；协调层/机电总览把吊顶降成半透明后，腔内构件照常可拾取。
+   */
+  private pickIntersects(): THREE.Intersection[] {
+    return filterPickHits(this.raycaster.intersectObjects(this.scene.children, true), this.raycaster.ray);
   }
 
   getVisibleObjects(): string[] {
@@ -4163,10 +4173,7 @@ export class HouseScene implements SceneApi {
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.activeCamera);
-    const target = this.targetFromIntersects(
-      this.raycaster.intersectObjects(this.scene.children, true),
-      false,
-    );
+    const target = this.targetFromIntersects(this.pickIntersects(), false);
     if (target) {
       this.onClickCallback?.(target);
     }

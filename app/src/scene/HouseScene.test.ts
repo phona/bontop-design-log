@@ -2163,6 +2163,39 @@ describe('HouseScene', () => {
     }
   });
 
+  it('指着实心吊顶读到吊顶：腔里的空调设备不算命中，协调层把吊顶降成半透明后腔内可拾取', () => {
+    // 2026-12-26 业主裁定：默认只关心吊顶怎么走，空调内机、管线打开图层再关心。
+    // three 的射线求交不看 visible，旧口径下指着实心吊顶提示的是腔里的空调设备。
+    const canvas = { addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as HTMLCanvasElement;
+    const scene = new HouseScene(canvas);
+    const originalRaycaster = (scene as any).raycaster;
+    const hit = (objectId: string, type: string, distance: number, material: Record<string, unknown> = {}, parent: { visible: boolean } | null = null) => ({
+      object: {
+        isMesh: true, visible: true, parent,
+        material: { transparent: false, opacity: 1, depthTest: true, ...material },
+        userData: { objectId, type, roomId: 'living_dining' },
+      },
+      distance,
+      point: { x: 0, y: 0, z: -distance },
+    });
+    const coordination = { visible: false };
+    const slab = hit('ceiling:ceiling_living', 'ceiling_zone_solid', 1.0);
+    const envelope = hit('hvac:A2:unit:ac_living', 'hvac_unit_envelope', 0.5, { transparent: true, opacity: 0.6 }, coordination);
+    const socket = hit('electrical:sock_living_ac', 'electrical', 1.05);
+    (scene as any).raycaster = { setFromCamera() {}, intersectObjects: () => [envelope, slab, socket] };
+
+    try {
+      expect(scene.raycastFromScreenCenter({ hoverableOnly: true })?.objectId).toBe('ceiling:ceiling_living');
+      // 暖通协调层：吊顶降到 0.22、内机包络可见——腔内构件回到可拾取范围。
+      slab.object.material.transparent = true;
+      slab.object.material.opacity = 0.22;
+      coordination.visible = true;
+      expect(scene.raycastFromScreenCenter({ hoverableOnly: true })?.objectId).toBe('hvac:A2:unit:ac_living');
+    } finally {
+      (scene as any).raycaster = originalRaycaster;
+    }
+  });
+
   it('shows object-first hover name for floor', async () => {
     const canvas = {
       addEventListener: vi.fn(),
