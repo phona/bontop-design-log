@@ -30,7 +30,7 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图缩950不�
   const house = load<{ furnishings: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
   const wardrobe = Object.values(house.furnishings).flat().find((i) => i.id === 'bese.wardrobe_180')!;
   near(wardrobe.width as number, 1.47, '主柜宽1.47');
-  assert.equal(wardrobe.door_count, 3, '三扇0.49');
+  assert.equal(wardrobe.door_count, 4, '四扇照参考图');
   const access = opening('return_study');
   near(access.size[0], 1.1, '维修口长1100');
   near(access.size[1], 0.3, '维修口宽300');
@@ -40,6 +40,7 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图缩950不�
   const louvre = opening('supply_study');
   // 照参考图：百叶总长950（功能700+盲段125x2），中心对内机，不拉通整带。
   near(louvre.size[0], 0.95, '百叶总长950');
+  near(louvre.size[1], 0.08, '百叶高80线性12:1');
   near(louvre.size[0] - 0.25, 0.70, '百叶功能段700');
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '百叶中心对内机');

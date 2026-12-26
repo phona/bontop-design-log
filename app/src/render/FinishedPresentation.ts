@@ -18,6 +18,7 @@ import type { HvacTerminal, ProjectRenderFactsProjection } from '@shared/types';
 import type { SceneBatcher } from './SceneBatcher.js';
 import { buildMixedRectangleOutline } from './CeilingZoneBuilder.js';
 import { ceilingFrameBodyOutline, ceilingFrameContourPoints, resolveCeilingFrame } from '@shared/ceiling-frame';
+import { assertContourPlate, isLabelType } from '@shared/render-infrastructure';
 
 export interface PlanRect { x1: number; z1: number; x2: number; z2: number }
 
@@ -42,6 +43,7 @@ export function isFinishedHiddenObject(object: THREE.Object3D): boolean {
   if ((object as THREE.Sprite).isSprite) return true;
   if ((object as THREE.Line).isLine || (object as THREE.LineSegments).isLineSegments) return true; // GridHelper 亦属 LineSegments
   const type = object.userData?.type as string | undefined;
+  if (isLabelType(type)) return true; // 标注默认隐藏（基础设施规则）
   if (!type) return false;
   if (type === 'hvac_equipment') {
     // 内机/取电 anchor 是吊顶内辅助实体；外机是阳台实物，完成面保留。
@@ -190,7 +192,8 @@ export class FinishedPresentation {
       fillets[corner] = zone.concave_fillets?.[corner] ?? 0;
     }
     const outline = buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open);
-    if (!outline) return false;
+    if (!outline) throw new Error(`FinishedPresentation: 分区 ${zone.id} 轮廓解算失败，拒绝矩形填平降级`);
+    assertContourPlate(outline, holes, `分区 ${zone.id}`);
     const cx = (x1 + x2) / 2;
     const cz = (z1 + z2) / 2;
     const shape = new THREE.Shape();
@@ -262,12 +265,7 @@ export class FinishedPresentation {
         if (!zoneGroup) continue;
         const box = new THREE.Box3().setFromObject(zoneGroup);
         if (!Number.isFinite(box.min.y)) continue;
-        let resolved;
-        try {
-          resolved = resolveCeilingFrame(zone.frame, zone);
-        } catch {
-          continue;
-        }
+        const resolved = resolveCeilingFrame(zone.frame, zone); // fail-closed：框解算失败不静默跳过封板
         const [ox1, oz1, ox2, oz2] = resolved.outer;
         const cx = (ox1 + ox2) / 2;
         const cz = (oz1 + oz2) / 2;
@@ -283,6 +281,9 @@ export class FinishedPresentation {
           });
           shape.closePath();
           const base: PlanRect = { x1: ox1, z1: oz1, x2: ox2, z2: oz2 };
+          const bodyHoles = terminals.map(bottomTerminalRect).filter((r): r is PlanRect => r !== null)
+            .map((r) => intersectRect(base, r)).filter((r): r is PlanRect => r !== null);
+          assertContourPlate(ceilingFrameBodyOutline(zone.frame), bodyHoles, `框 ${zone.id}`);
           for (const rect of terminals.map(bottomTerminalRect).filter((r): r is PlanRect => r !== null)) {
             const cut = intersectRect(base, rect);
             if (!cut) continue;
@@ -331,7 +332,7 @@ export class FinishedPresentation {
       if (!Number.isFinite(box.min.y)) continue;
       const hasOutlineTreatment = Object.values(zone.concave_fillets ?? {}).some((v) => (v ?? 0) > 0)
         || Object.values(zone.corner_radii ?? {}).some((v) => (v ?? 0) > 0)
-        || (zone.corner_radius ?? 0) > 0;
+        || (zone.corner_radius ?? 0) > 0 || !!zone.wave_edge;
       if (hasOutlineTreatment && this.addOutlinePlate(group, zone, holes, box.min.y - PLATE_DROP, `finished:flat-ceiling:${zone.id}`)) {
         continue;
       }

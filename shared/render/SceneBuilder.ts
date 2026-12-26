@@ -711,7 +711,10 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
           handle.rotation.y = wallRotation; make(handle, `${opening.id}:folding:handle:${face < 0 ? 'in' : 'out'}`);
         }
       } else {
-      const panelDir = inward ? inwardNormal : wallNormal;
+      const swingNormal = inward ? inwardNormal : wallNormal;
+      const closedDir = span.latchT > span.hingeT ? { x: ux, z: uz } : { x: -ux, z: -uz };
+      const openRad = ((opening.door_open_deg ?? 90) * Math.PI) / 180;
+      const panelDir = { x: closedDir.x * Math.cos(openRad) + swingNormal.x * Math.sin(openRad), z: closedDir.z * Math.cos(openRad) + swingNormal.z * Math.sin(openRad) };
       panel.position.set(hinge.x + panelDir.x * leafW / 2, sill + leafH / 2, hinge.z + panelDir.z * leafW / 2);
       panel.rotation.y = Math.atan2(-panelDir.z, panelDir.x); make(panel, opening.id);
       // 门扇细节只作为 panel 的子 mesh 叠加：原门扇几何、命名与 userData 保持不变。
@@ -729,17 +732,17 @@ function addWallElement(root: THREE.Group, wall: WallElement, height: number, re
         mesh.castShadow = true;
         panel.add(mesh);
       };
-      const grooveMat = new THREE.MeshStandardMaterial({ color: 0xd9d3c6, roughness: 0.7, metalness: 0 });
+      const grooveMat = new THREE.MeshStandardMaterial({ color: 0xb8b0a0, roughness: 0.7, metalness: 0 });
       for (const face of [-1, 1] as const) {
         if (n576Panel) {
           // panel 局部 +x 指向锁边（把手在 +x 侧）；竖槽自锁边向合页侧量 170/280mm（按850扇宽比例缩放）。
           for (const latchOffset of [0.17, 0.28]) {
-            const groove = new THREE.Mesh(new THREE.BoxGeometry(0.008, leafH - 0.02, 0.002), grooveMat);
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(0.012, leafH - 0.02, 0.003), grooveMat);
             groove.position.set(leafW / 2 - latchOffset * (leafW / 0.85), 0, face * 0.0205);
             addPanelDetail(groove, 'n576-groove-vertical');
           }
           for (const handleOffset of [0.035, -0.045]) {
-            const groove = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.02, 0.008, 0.002), grooveMat);
+            const groove = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.02, 0.012, 0.003), grooveMat);
             groove.position.set(0, handleOffset, face * 0.0205);
             addPanelDetail(groove, 'n576-groove-horizontal');
           }

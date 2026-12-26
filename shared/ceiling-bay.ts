@@ -24,6 +24,7 @@
 
 import { ceilingFrameBodyOutline, resolveCeilingFrame, type CeilingFrameSide, type PlanPoint } from './ceiling-frame.js';
 import type { CeilingZone } from './types.js';
+import { assertCabinetLouvreJunction } from './render-infrastructure.js';
 
 export type CeilingBayFace = 'west' | 'east' | 'north' | 'south' | 'bottom';
 
@@ -466,9 +467,11 @@ export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[
           && opening.along[1] > cx1 + (resolved.wave.start ?? 0) + EPS) {
           fail(`舱开孔 ${opening.terminal} along[${opening.along.map((v) => v.toFixed(3)).join(', ')}] 骑框 ${zone.id} ${side} 边波浪弧段（百叶面必须落在直段，弧段是收口不是风口面）`);
         }
-        if (opening.cross[0] < resolved.stepBottom - EPS) {
-          fail(`舱开孔 ${opening.terminal} 下沿 ${opening.cross[0].toFixed(3)} 低于框 ${zone.id} 台阶底 ${resolved.stepBottom}（开孔侵台阶环带）`);
-        }
+        assertCabinetLouvreJunction({
+          bandBottom: resolved.stepBottom, bandTop: resolved.top,
+          louvreBottom: opening.cross[0], louvreTop: opening.cross[1],
+          label: `舱开孔 ${opening.terminal} 框 ${zone.id} ${side} 边`,
+        });
       }
       sides[side] = { ...sides[side], openings: derived.map((opening) => ({ along: [...opening.along] as [number, number] })) };
     }

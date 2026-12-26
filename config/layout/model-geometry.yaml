@@ -539,7 +539,7 @@ walls:
     to: v_be_s_w
     height: 2.885
     openings:
-      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, door_leaf_width: 0.85, door_leaf_height: 2.1, door_style: n576_grooved_warm_ivory, room: bedroom_se, swing: inward, hinge: start }  # 参照 d_bese：MW885，Z 5555..6440；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.885×2.465 是量房事实不动；2026-12-14 业主裁定卧室门扇高 2.2m、门宽等门厂按贴砖面口径给数（door_leaf_width 仍 0.8）；门头回填 215mm、侧边回填 35mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 265/85）；2026-12-24 业主裁定全标准尺寸（推翻2026-12-14门扇2.2m/等宽800）：美心N576造型槽线款（色号#TSF1581暖象牙白，模型色值#f4f1e6近似、待实物样板校准；槽型按京东商品图双竖槽+双横槽近似）实木内填双包，标准洞口2150高×900宽（地面完成面基准，收口封顶至2150）、门扇2100×850、套线同色平板60宽上沿约2210、哑黑磁吸把手、门下缝≤5mm；原始洞口为量房事实保留不动，finishedDoorCut 切口高2150/宽885（原始宽885<900，15mm安装间隙吸收），门头回填315mm、侧边回填0mm
+      - { id: d_bese, type: door, anchor: v_be_sw, offset: 0.6055, width: 0.885, height: 2.465, door_leaf_width: 0.85, door_leaf_height: 2.1, door_style: n576_grooved_warm_ivory, room: bedroom_se, swing: inward, hinge: start, door_open_deg: 35 }  # 参照 d_bese：MW885，Z 5555..6440；2026-12-04 业主裁定装 800×2000 成品门（door_leaf_*），原始洞 0.885×2.465 是量房事实不动；2026-12-14 业主裁定卧室门扇高 2.2m、门宽等门厂按贴砖面口径给数（door_leaf_width 仍 0.8）；门头回填 215mm、侧边回填 35mm（原始洞口到成品门框外沿，finishedDoorCut 实算；毛坯洞减门扇为 265/85）；2026-12-24 业主裁定全标准尺寸（推翻2026-12-14门扇2.2m/等宽800）：美心N576造型槽线款（色号#TSF1581暖象牙白，模型色值#f4f1e6近似、待实物样板校准；槽型按京东商品图双竖槽+双横槽近似）实木内填双包，标准洞口2150高×900宽（地面完成面基准，收口封顶至2150）、门扇2100×850、套线同色平板60宽上沿约2210、哑黑磁吸把手、门下缝≤5mm；原始洞口为量房事实保留不动，finishedDoorCut 切口高2150/宽885（原始宽885<900，15mm安装间隙吸收），门头回填315mm、侧边回填0mm
     finish:
       paint_bands:
         - id: paint_bedroom_se_w_be_west
