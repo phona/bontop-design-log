@@ -71,6 +71,7 @@ import { computeLayoutBounds, DEFAULT_LAYOUT_BOUNDS, type LayoutBounds } from '@
 import { computeCeilingTakeoff, type CeilingTakeoff, type CeilingTradeClass } from '@shared/ceiling-takeoff';
 import type { CeilingZone } from '@shared/types';
 import { ceilingZoneColor, type CeilingZoneColorMode } from './analysis/ceiling-zone-colors.js';
+import { filterPickHits } from './pick-visibility.js';
 import {
   elementStatusColor,
   isElementStatus,
@@ -266,6 +267,12 @@ export class HouseScene implements SceneApi {
   private boundOnWindowResize: () => void;
   private canvasResizeObserver: ResizeObserver;
   private _mode: 'orbit' | 'first-person' | 'top-down' = 'orbit';
+  /** 吊顶透视开关（2026-12-26 业主裁定：默认不透视，需要时再开）：开启期间轨道模式整片不画吊顶。 */
+  private ceilingXray = false;
+  /** 屋顶面标高（最高房间原顶板顶面）：相机高过它时轨道模式自动不画吊顶；未建场景前为 +∞（不自动藏）。 */
+  private roofTopY = Number.POSITIVE_INFINITY;
+  /** 相机是否在屋顶面以上（带迟滞的当前态，见 isCameraAboveRoof）。 */
+  private cameraAboveRoof = false;
   private compareSchemeData?: CurrentScheme;
   private roomMeta = new Map<string, { wall_finish?: string; wallOpenings?: ResolvedOpening[] }>();
   private auditFurnishings: FurnishingsYaml = {};
@@ -425,7 +432,10 @@ export class HouseScene implements SceneApi {
       this.syncCameraMotionState(false);
       this.requestRender();
     });
-    this.controls.addEventListener('change', () => this.requestRender());
+    this.controls.addEventListener('change', () => {
+      this.syncCeilingVisibilityForCamera();
+      this.requestRender();
+    });
     // end 不代表相机已停：阻尼还会继续运动，交给 updateCameras 的 update 返回值判定。
     this.controls.addEventListener('end', () => {
       this.orbitInteracting = false;
@@ -1218,6 +1228,9 @@ export class HouseScene implements SceneApi {
     }
     const index = result.index;
     this.rooms = index.rooms;
+    // 屋顶面 = 最高的房间原顶板：相机高过它时轨道模式自动不画吊顶（见 isCameraAboveRoof）。
+    const roomHeights = Object.values(index.rooms).map((room) => room.height);
+    this.roofTopY = roomHeights.length > 0 ? Math.max(...roomHeights) : Number.POSITIVE_INFINITY;
     this.floorMeshes = index.floorMeshes;
     this.wallMeshes = index.wallMeshes;
     this.ceilingMeshes = index.ceilingMeshes;
@@ -1257,12 +1270,13 @@ export class HouseScene implements SceneApi {
     this.mepRenderer.attach(this.viewOnlyRoot);
     this.textureManager.setMeshes(this.floorMeshes, this.wallMeshes, this.ceilingMeshes);
     // 重建后按当前模式恢复天花可见性（新 ceiling mesh 默认 visible=true，
-    // 否则轨道/俯视模式下天花板会盖住房间，直到下一次模式切换才被隐藏）
+    // 否则俯视模式下天花板会盖住房间，直到下一次模式切换才被隐藏）
     // 高亮激活时先丢掉旧快照（旧 mesh 已被移出场景），再由 setCeilingVisible 重新上色。
     if (this.ceilingZoneHighlightActive) this.restoreCeilingZoneMaterials();
     // hover 用的分区算量缓存随重建失效
     this.ceilingZoneInfoCache = null;
-    this.setCeilingVisible(this._mode === 'first-person');
+    // 这里只落模式默认态：透视类图层的旧快照指向已移出场景的 mesh，由后文的还原逻辑接管。
+    this.setCeilingVisible(this.ceilingVisibleByMode());
     if (this.planCutRoot.parent !== this.viewOnlyRoot) this.viewOnlyRoot.add(this.planCutRoot);
     if (this.isTopDown()) this.applyPlanCut();
     // 状态叠加层若正开着：旧快照指向已被移出场景的 mesh，先还原（清快照+移标记），
@@ -1476,6 +1490,8 @@ export class HouseScene implements SceneApi {
       this.hvacCeilingState = undefined;
       if (ceilings.length > 0) this.setCeilingVisible(state.visible, state.opacity);
     }
+    // 吊顶透视开着时图层怎么切换吊顶都不画（图层恢复的是它开层前的快照，可能早于透视切换）。
+    if (this.isCeilingXrayEffective()) this.hideCeilingsForXray();
     this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
@@ -2497,6 +2513,7 @@ export class HouseScene implements SceneApi {
         this.setElectricalTopologyVisible(state.electricalTopology);
       }
     }
+    if (this.isCeilingXrayEffective()) this.hideCeilingsForXray();
     this.syncPlanCutHvacVisibility();
     this.requestRender();
   }
@@ -3189,11 +3206,89 @@ export class HouseScene implements SceneApi {
     this.controls.enabled = mode === 'top-down'
       ? this.topDownView.isOrthographicActive()
       : mode === 'orbit' && !this.isTopDown();
-    // 天花板：第一人称显示（沉浸），轨道/俯视隐藏（保持 dollhouse 俯视通透）
-    this.setCeilingVisible(mode === 'first-person');
-    if (mode === 'first-person' && this.mepOverviewState) {
-      this.setCeilingVisible(true, 0.22);
+    // 天花板：第一人称、轨道都显示（沉浸）。2026-12-26 业主裁定默认不透视——原「轨道/俯视一律
+    // 隐藏」作废；只有相机高过屋顶面（看全屋）或手动开「吊顶透视」时轨道模式才不画；俯视仍隐藏。
+    this.applyCeilingVisibility();
+  }
+
+  /**
+   * 吊顶的模式默认可见性：第一人称、轨道显示；俯视隐藏；轨道模式下相机高过屋顶面
+   * （从上往下看全屋——否则总览会被屋顶盖成白盒子）或「吊顶透视」生效时隐藏。
+   */
+  private ceilingVisibleByMode(): boolean {
+    if (this._mode === 'top-down') return false;
+    if (this._mode === 'orbit' && (this.isCeilingXrayEffective() || this.isCameraAboveRoof())) return false;
+    return true;
+  }
+
+  /** 吊顶透视只作用于轨道模式（第一人称始终画吊顶）：开关开着且当前在轨道模式才生效。 */
+  private isCeilingXrayEffective(): boolean {
+    return this._mode === 'orbit' && this.ceilingXray === true;
+  }
+
+  /**
+   * 相机是否在屋顶面以上：高出屋顶面 0.15m 才算上去、回到屋顶面以下才算下来，
+   * 相机贴着屋顶高度盘旋时不会来回闪。每次调用都刷新当前态；屋顶面未知时不自动藏。
+   */
+  private isCameraAboveRoof(): boolean {
+    if (!Number.isFinite(this.roofTopY)) return false;
+    const y = this.camera.position.y;
+    if (this.cameraAboveRoof) {
+      if (y <= this.roofTopY) this.cameraAboveRoof = false;
+    } else if (y > this.roofTopY + 0.15) {
+      this.cameraAboveRoof = true;
     }
+    return this.cameraAboveRoof;
+  }
+
+  /** 相机跨过屋顶面时按模式默认重落一次吊顶可见性；透视类图层或分区高亮接管期间不动。 */
+  private syncCeilingVisibilityForCamera(): void {
+    const before = this.cameraAboveRoof;
+    const after = this.isCameraAboveRoof();
+    if (before === after || this._mode !== 'orbit') return;
+    if (this.ceilingSeeThroughLayerActive() || this.ceilingZoneHighlightActive) return;
+    this.setCeilingVisible(this.ceilingVisibleByMode());
+  }
+
+  /** 透视类图层（暖通协调 / 机电总览）是否开着：开着时吊顶半透明，腔内构件才可见。 */
+  private ceilingSeeThroughLayerActive(): boolean {
+    return this.hvacRenderer.isCoordinationVisible() || Boolean(this.mepOverviewState);
+  }
+
+  /**
+   * 按当前状态落吊顶可见性（模式切换、开关切换后调用；场景重建不走这里，见重建处注记）：
+   * 透视类图层开着 → 半透明 0.22；否则按模式默认；吊顶透视在轨道模式生效时最后整片不画。
+   */
+  private applyCeilingVisibility(): void {
+    if (this.ceilingSeeThroughLayerActive()) this.setCeilingVisible(true, 0.22);
+    else this.setCeilingVisible(this.ceilingVisibleByMode());
+    if (this.isCeilingXrayEffective()) this.hideCeilingsForXray();
+  }
+
+  /** 吊顶透视生效：只改可见性、不动材质，图层关层时要恢复的透明度快照不受影响。 */
+  private hideCeilingsForXray(): void {
+    for (const mesh of this.ceilingMeshes ?? []) mesh.visible = false;
+  }
+
+  /** 吊顶透视开关（2026-12-26 业主裁定）：默认关；开着时轨道模式整片不画吊顶（含框实体）。 */
+  setCeilingXray(enabled: boolean): void {
+    if (Boolean(this.ceilingXray) === enabled) return;
+    this.ceilingXray = enabled;
+    if (this.ceilingSeeThroughLayerActive()) {
+      // 图层开着时吊顶归图层管：把「开层前可见性」快照对齐到当前模式默认，关层时才不会
+      // 恢复成透视切换之前的旧态；画面上只叠加「不画」或撤回到图层的半透明。
+      if (this.hvacCeilingState) this.hvacCeilingState.visible = this.ceilingVisibleByMode();
+      if (this.mepOverviewState) this.mepOverviewState.ceiling = this.ceilingVisibleByMode();
+      if (enabled) this.hideCeilingsForXray();
+      else this.setCeilingVisible(true, 0.22);
+    } else {
+      this.setCeilingVisible(this.ceilingVisibleByMode());
+    }
+    this.requestRender();
+  }
+
+  isCeilingXray(): boolean {
+    return this.ceilingXray === true;
   }
 
   setCeilingVisible(visible: boolean, opacity = 1): void {
@@ -3228,8 +3323,9 @@ export class HouseScene implements SceneApi {
   // 唯一区别：高亮按 zone 上色（不是开关），因此需要"配色模式 + solo 隔离"两个状态。
 
   /**
-   * 打开/关闭「吊顶分区高亮」。开启期间强制天花可见——轨道/俯视模式下 setCeilingVisible(false)
-   * 会把天花藏掉，而"一键看见哪里要吊顶"必须看得见；关闭后恢复模式默认可见性。
+   * 打开/关闭「吊顶分区高亮」。开启期间强制天花可见——俯视模式或吊顶透视开着时
+   * setCeilingVisible(false) 会把天花藏掉，而"一键看见哪里要吊顶"必须看得见；
+   * 关闭后恢复当前状态默认可见性。
    */
   setCeilingZoneHighlightVisible(visible: boolean): void {
     if (!visible) {
@@ -3240,9 +3336,8 @@ export class HouseScene implements SceneApi {
     if (visible) {
       this.setCeilingVisible(true, CEILING_ZONE_HIGHLIGHT_OPACITY);
     } else {
-      // 恢复模式默认（第一人称显示，轨道/俯视隐藏；MEP 总览期间保持半透明）
-      if (this.mepOverviewState) this.setCeilingVisible(true, this.mepOverviewState.ceilingOpacity);
-      else this.setCeilingVisible(this._mode === 'first-person');
+      // 恢复当前状态默认（透视类图层开着保持半透明；否则按模式默认）
+      this.applyCeilingVisibility();
     }
     this.requestRender();
   }
@@ -3999,7 +4094,16 @@ export class HouseScene implements SceneApi {
   raycastFromScreenCenter(options?: { hoverableOnly?: boolean }): HoverTarget | null {
     const { hoverableOnly = false } = options ?? {};
     this.raycaster.setFromCamera(new THREE.Vector2(0, 0), this.activeCamera);
-    return this.targetFromIntersects(this.raycaster.intersectObjects(this.scene.children, true), hoverableOnly);
+    return this.targetFromIntersects(this.pickIntersects(), hoverableOnly);
+  }
+
+  /**
+   * 拾取用求交：原始求交后按「指着什么就是什么」过滤（可见链路 + 遮挡剔除，口径见
+   * pick-visibility.ts）再交给类别优先级。默认视图里指着实心吊顶读到的是吊顶，不是腔里的
+   * 空调内机/管线；协调层/机电总览把吊顶降成半透明后，腔内构件照常可拾取。
+   */
+  private pickIntersects(): THREE.Intersection[] {
+    return filterPickHits(this.raycaster.intersectObjects(this.scene.children, true), this.raycaster.ray);
   }
 
   getVisibleObjects(): string[] {
@@ -4069,10 +4173,7 @@ export class HouseScene implements SceneApi {
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.activeCamera);
-    const target = this.targetFromIntersects(
-      this.raycaster.intersectObjects(this.scene.children, true),
-      false,
-    );
+    const target = this.targetFromIntersects(this.pickIntersects(), false);
     if (target) {
       this.onClickCallback?.(target);
     }
