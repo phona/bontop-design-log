@@ -499,29 +499,6 @@ upsert:
   to: sock_master_curtain
   label: 主卧电动窗帘预留电源支线（ordinary_power_master）
   reason: 2026-12-05 C2：补 sock_master_curtain 无走线缺口。同回路上游 sock_master_bed_r_head 与窗帘位同在 w_mb_east 西脸，贴实体墙升至 2.70m 后南行至窗帘盒中线，再下引至盒底 h=2.65；高位仍走顶/墙内，不横穿寝区；2026-12-06 至 12-07 全屋筒灯评审（业主裁定南帘改挂飘窗里）：轨道线 z=8.84，电源随轨道南移并降至 h=2.00，上述上飘窗混凝土内的盒内位置作废；走法不变（仍升到 2.70m、南行到 z=8.84 后下引到 2.00m）——w_mb_east 是剪力墙，吊顶完成面以下禁止横向暗敷（lint wall_embedded_run，验收时试过只升到 2.00m 横走即报 error），只能从上台体空腔内进线，sill_crossings 声明保留；仍不横穿寝区。2026-12-11 业主裁定（电动窗帘先不装，电源只做盒内预留）：终点随 sock_master_curtain 改盒内绝对点位 (4.05, 8.84) h=2.10（curtain_box_master_bay_south 内、靠东端），to_height 2.0→2.1；末段改为 z=8.84 处西行 0.17m 进盒内落到 2.10。本文件是 config/mep-hvac-coordination.yaml 的手写副本（三处副本之一），两处必须同步。
-- id: strong-light-living-west-down-1-branch
-  layer: strong_power
-  status: inferred
-  source_status: proposed
-  construction_status: pending
-  shared_trunk_with:
-  - strong-light-living-west-downlights
-  method: conduit
-  diameter: 0.02
-  from_height: 2.5
-  to_height: 2.5
-  from: light_living_west_down_1
-  via:
-  - kind: level
-    y: 2.7
-  - kind: axis_run
-    axis: z
-    to: 8.47
-  - kind: vertical_to
-    height: to
-  to: light_living_west_down_3
-  label: 客厅西侧边吊筒灯3支线（lighting_living_base）
-  reason: 2026-12-05 C2：补 light_living_west_down_1 无走线缺口。自同串上游 light_living_west_down_2 在边吊内升至 2.70m，北行 1.70m 后下引至吊底 h=2.65；与 strong-light-living-west-downlights 共干管，高位灯具仍走顶；2026-12-07 客厅边带整圈降到2.50：两端筒灯安装高2.65→2.50，带内水平段仍2.70m（在320mm腔内）；2026-12-06 至 12-07 全屋筒灯评审（业主裁定西带由 2 盏改 3 盏）：本支线改为自 _1 在 2.70m 层南行串接 _3，原「自 _2 北行串接 _1」作废；_2 由干线终点下引供电，不新增开关。
 - id: strong-light-living-east-down-1-branch
   layer: strong_power
   status: inferred
@@ -531,8 +508,8 @@ upsert:
   - strong-light-living-east-downlights
   method: conduit
   diameter: 0.02
-  from_height: 2.5
-  to_height: 2.5
+  from_height: 2.6
+  to_height: 2.6
   from: light_living_east_down_1
   via:
   - kind: level

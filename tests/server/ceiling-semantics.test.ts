@@ -17,7 +17,7 @@ import type { CeilingZone } from '../../shared/types.js';
 
 test('现配置：东边有风口读空调立面，西/北读双眼皮，南读平顶面', () => {
   const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
-  const frame = zones.find((z) => z.frame)!;
+  const frame = zones.find((z) => z.id === 'ceiling_dining_frame')!;
   const readings = interpretCeilingFrameSides(frame, resolveCeilingBays(zones));
   assert.equal(readings.east.kind, 'ac_fascia');
   assert.equal(readings.east.stepLine, 'louver_lower_frame');
@@ -31,14 +31,14 @@ test('现配置：东边有风口读空调立面，西/北读双眼皮，南读�
 test('算量按解释出：takeoff 框 sides 读法与解释层一致', () => {
   const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const takeoff = computeCeilingTakeoff(zones);
-  const frameEntry = takeoff.zones.find((z) => z.frame)!;
+  const frameEntry = takeoff.zones.find((z) => z.id === 'ceiling_dining_frame')!;
   assert.equal(frameEntry.frame!.sides.east.kind, 'ac_fascia');
   assert.equal(frameEntry.frame!.sides.west.kind, 'double_eyelid_band');
 });
 
 test('42 移出试算（不落盘）：东边自动读回双眼皮边吊，框几何不变', () => {
   const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
-  const frameBefore = zones.find((z) => z.frame)!;
+  const frameBefore = zones.find((z) => z.id === 'ceiling_dining_frame')!;
   const resolvedBefore = resolveCeilingFrame(frameBefore.frame!, frameBefore);
 
   // 试算：42 舱移出（删舱声明，内机随之不在舱内），其余声明不动。
@@ -53,7 +53,7 @@ test('42 移出试算（不落盘）：东边自动读回双眼皮边吊，框�
     return rest;
   });
   const materialized = materializeCeilingBays(trial);
-  const frameAfter = materialized.find((z) => z.frame)!;
+  const frameAfter = materialized.find((z) => z.id === 'ceiling_dining_frame')!;
   const readings = interpretCeilingFrameSides(frameAfter, resolveCeilingBays(materialized));
   assert.equal(readings.east.kind, 'double_eyelid_band');
   assert.equal(readings.east.stepLine, 'continuous_fascia_line');
@@ -75,4 +75,20 @@ test('无框分区解释 fail-closed', () => {
   const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const plain = zones.find((z) => !z.frame && z.area)!;
   assert.throws(() => interpretCeilingFrameSides(plain), /不是框实体/);
+});
+
+test('客厅框读法：东/西双眼皮、北平顶面带邻舱百叶、南平顶面', () => {
+  const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
+  const frame = zones.find((z) => z.id === 'ceiling_living_frame')!;
+  const readings = interpretCeilingFrameSides(frame, resolveCeilingBays(zones));
+  assert.equal(readings.west.kind, 'double_eyelid_band');
+  assert.equal(readings.east.kind, 'double_eyelid_band');
+  // 北边 flat 背后是 71 设备横带：百叶开孔在邻舱立面上，台阶 ledge 连续，
+  // 不读作空调立面（开孔不注入框边），但终端被点名。
+  assert.equal(readings.north.kind, 'flat_ceiling_face');
+  assert.equal(readings.north.stepLine, 'continuous_ledge');
+  assert.ok(readings.north.openingTerminals.length > 0);
+  assert.equal(frame.frame!.sides.north.openings, undefined);
+  assert.equal(readings.south.kind, 'flat_ceiling_face');
+  assert.deepEqual(readings.south.openingTerminals, []);
 });

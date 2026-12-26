@@ -77,11 +77,24 @@ export function interpretCeilingFrameSides(
         stepLine: sideSpec.width > 0 ? 'continuous_ledge' : 'continuous_fascia_line',
       };
     } else {
+      // flat 边背后邻舱立面可带百叶开孔（客厅框北边贴设备横带）：开孔
+      // 不注入框边，读法仍是平顶面+台阶 ledge 连续，但点名开孔终端。
+      const axisMin = vertical ? cz1 : cx1;
+      const axisMax = vertical ? cz2 : cx2;
+      const adjacentTerminals = bays
+        .flatMap((bay) => bay.openings)
+        .filter((opening) => opening.face !== 'bottom'
+          && (vertical ? (opening.face === 'west' || opening.face === 'east') : (opening.face === 'north' || opening.face === 'south'))
+          && Math.abs(opening.plane - plane) <= 1e-6
+          && opening.along[1] > axisMin + 1e-9 && opening.along[0] < axisMax - 1e-9)
+        .map((opening) => opening.terminal);
       readings[side] = {
         side,
         kind: 'flat_ceiling_face',
-        label: `${SIDE_LABEL[side]}边平顶面（背后平顶区，台阶贴立面下沿）`,
-        openingTerminals: [],
+        label: adjacentTerminals.length > 0
+          ? `${SIDE_LABEL[side]}边平顶面（背后邻舱立面带百叶开孔，台阶 ledge 贴立面下沿整段连续）`
+          : `${SIDE_LABEL[side]}边平顶面（背后平顶区，台阶贴立面下沿）`,
+        openingTerminals: adjacentTerminals,
         stepLine: 'continuous_ledge',
       };
     }

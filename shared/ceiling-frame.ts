@@ -235,7 +235,14 @@ export function resolveCeilingFrame(
     }
   }
   for (const [a, b] of cornerSides) {
-    if (radius === 0) continue;
+    if (radius === 0) {
+      // 直角框：四边直段条带在角部重叠（ledge 条宽 stepWidth、fascia
+      // 线条宽 fasciaProud），并集面积须扣重叠方块，否则环带多计四角。
+      const stripA = faces[a] === 'fascia' ? fasciaProud : stepWidth;
+      const stripB = faces[b] === 'fascia' ? fasciaProud : stepWidth;
+      stepAreaM2 -= stripA * stripB;
+      continue;
+    }
     const fasciaCorner = faces[a] === 'fascia' || faces[b] === 'fascia';
     const inner = fasciaCorner ? radius - fasciaProud : radius - stepWidth;
     stepAreaM2 += (Math.PI / 4) * (radius * radius - inner * inner);

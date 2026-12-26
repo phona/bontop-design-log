@@ -34,7 +34,7 @@ circuits:
     panel_id: panel_strong
     purpose: lighting
     status: confirmed
-    member_point_ids: [light_dining_pendant, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
+    member_point_ids: [light_dining_pendant, light_dining_west_down_1, light_dining_west_down_2, light_dining_west_down_3, light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
     capacity: "≤0.5kW（客厅主灯 + 6 盏边吊筒灯 + 餐厅吊灯 + 3 盏服务带筒灯；LED 单灯 5–10W，沿用合并前 ≤0.5kW 档；2026-12-14 落盘时为 7 盏边吊筒灯，2026-12-15 业主裁定删除东柜顶第 4 盏后 6 盏）"
     wire_size: "1.5mm²(φ16)"
     breaker: "C10A+漏保"
@@ -282,7 +282,7 @@ controls:
     kind: switch_2way
     status: proposed
     switch_point_ids: [switch_living_entrance, switch_living_corridor]
-    target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
+    target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
     note: "2026-12-14 业主裁定：客厅主灯/筒灯在同一块面板上拆两键、不新增面板；本组为键 1（客厅主灯 light_living_dome）。两块面板（switch_living_entrance / switch_living_corridor）各改双键、互为双控——count:2、type 仍 switch_2way、点位不增不减，2026-12-14 落盘时确定（照仓内 switch_kitchen 双开面板先例）。开关的供电回路由 derivePointCircuits 从受控灯派生（lighting_living_dining）。本条推翻 2026-12-06 至 12-07 全屋筒灯评审「筒灯与主灯不拆开关」的口径（出处 docs/design-iterations/lighting-review-20261207/round.yaml）：当时一组双控 8 盏、为避免新增面板而合并；拆两键后仍是同一对面板、零线共用，只多一组双控控制线。原组的历史沿革见本段下方墓碑。2026-12-14 业主裁定 CTRL-09：客厅组保留物理多控——两端为 switch_living_entrance / switch_living_corridor（各双键双控，无中途开关）；每个开关盒预留可换零火智能开关条件（底盒已预埋 L/N/灯控 3×1.5mm²，不另加线；是否支持「开关转无线」与多控组合按米家生态开关官方说明书实查后确认）。2026-12-19业主裁定三键合并：本组并入原control_living_downlights六盏边吊筒灯，受控=客厅主灯+边吊筒灯共7盏，同为玄关switch_living_entrance/走廊switch_living_corridor三键键3双控（两面板count:3、键序1走廊玄关/2餐灯/3客厅镜像同序，选三开双控款）；2026-12-14主灯/筒灯拆两键口径作废。"
   # 墓碑（2026-12-19 三键合并）：control_living_downlights（边吊筒灯双控组）删除——六盏边吊筒灯
   # 并入control_living_dome，同为玄关/走廊三键键3双控（主灯+边吊合并一键，不再分键）。

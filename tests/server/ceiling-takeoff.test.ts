@@ -114,20 +114,21 @@ test('逐分区净面积与声明一致（含圆角/阴角修正）', () => {
   assert.ok(Math.abs(byId.get('ceiling_living')!.netAreaM2 - expectedNetArea('ceiling_living')) < 1e-9);
   // 2026-12-05 修正：原 25cm 从墙中线起算，西侧南段实际只露出 8.75cm；现外缘贴墙中线、内缘统一 x=7.7254。
   // 北段可见净宽 = 7.7254 − (7.263 + 0.225/2) = 35cm；南段可见净宽 = 7.7254 − (7.3129 + 0.325/2) = 25cm。
-  assert.ok(Math.abs(byId.get('ceiling_living_west_band_north')!.netAreaM2 - expectedNetArea('ceiling_living_west_band_north')) < 1e-9); // 2026-12-22 裁定 C：NW 凸弧改直角，规则断言
-  assert.ok(Math.abs(byId.get('ceiling_living_west_band_south')!.netAreaM2 - ((7.8754 - 7.3129) * 1.215)) < 1e-9); // 2026-12-16 业主裁定东西边带加宽到可见 40cm：内缘 7.7254→7.8754 // 2026-12-10 修客厅西边吊与窗帘盒断口：南段 z 8.215→9.43（深 0.865→1.215），接南侧窗帘盒；2026-12-16 业主要求取消窗帘盒端头圆角，SE 凹弧删除
   // 2026-12-06 业主裁定（尺寸审计）：东边带名义宽 240→350mm（内缘 x 13.23→13.12），扣 200mm 墙身后可见 140→250mm，与西侧齐；风口 supply_living 东端同步收到 13.09。
-  assert.ok(Math.abs(byId.get('ceiling_living_east_band')!.netAreaM2 - ((13.4704 - 12.9704) * 3.92)) < 1e-9); // 2026-12-16 内缘 13.12→12.9704（可见 40cm） // 2026-12-16 取消 SW 镜像凹弧（窗帘盒端头圆角一律取消）
   // 主卧通长假梁：4.085×0.50 直角区，净面积 2.0425（2026-11-30 阶段 2：东墙 4.16→4.2654、西缘 0.1804，4.2654−0.1804=4.085）
   assert.ok(Math.abs(byId.get('ceiling_master_beam')!.netAreaM2 - 5.9538875) < 1e-9);
   // 餐厅框实体（2026-12-26 重构第 1 步）：净面积 = 带体（外矩形 − 轮廓开口）
   // + 台阶环带，全部由框声明派生（规则断言，不钉数值对象）。
+  // 全部框实体（餐厅 R200 + 客厅 R0）同一规则：净 = 带体（外矩形 − 轮廓开口）+ 台阶环带。
+  for (const frameZone of zones.filter((zone) => zone.frame)) {
+    const frame = resolveCeilingFrame(frameZone.frame!, frameZone);
+    const measuredFrame = byId.get(frameZone.id)!;
+    assert.ok(Math.abs(measuredFrame.netAreaM2 - (frame.bandAreaM2 + frame.stepAreaM2)) < 1e-9, frameZone.id);
+    assert.ok(Math.abs(measuredFrame.frame!.bandAreaM2 - frame.bandAreaM2) < 1e-9, frameZone.id);
+    assert.ok(Math.abs(measuredFrame.frame!.stepAreaM2 - frame.stepAreaM2) < 1e-9, frameZone.id);
+  }
   const frameZone = zones.find((zone) => zone.frame)!;
   const frame = resolveCeilingFrame(frameZone.frame!, frameZone);
-  const measuredFrame = byId.get(frameZone.id)!;
-  assert.ok(Math.abs(measuredFrame.netAreaM2 - (frame.bandAreaM2 + frame.stepAreaM2)) < 1e-9);
-  assert.ok(Math.abs(measuredFrame.frame!.bandAreaM2 - frame.bandAreaM2) < 1e-9);
-  assert.ok(Math.abs(measuredFrame.frame!.stepAreaM2 - frame.stepAreaM2) < 1e-9);
   // 带体 footprint（渲染/ lint 同源多边形）shoelace 与解析带体面积采样误差内一致
   const footprint = ceilingFrameFootprint(frameZone.frame!);
   let shoe = 0;
@@ -226,7 +227,17 @@ test('窗帘盒逐个点名：6 个都在，且都是显式声明的 trade', () 
     assert.equal(zone.trade, 'curtain_box');
     assert.equal(zone.tradeDeclared, true, `${id} 的 trade 必须显式声明，不能靠 id 猜`);
     assert.equal(zone.type, 'drop');
-    assert.ok(Math.abs(zone.thickness - (id === 'curtain_box_living' ? 0.12 : 0.10)) < 1e-9); // 2026-12-25 分层吊顶变体客厅窗帘盒随边带抬至底2.70、厚0.32→0.12；2026-12-10 主卧薄盒厚 0.10；2026-12-11 书房/客房两处深盒（0.15）同改薄盒 0.10
+    // 规则断言：声明 bottom/host_top 的盒 bottom+thickness == host_top（不钉厚度数值）；
+    // 客厅盒底与客厅框底同高（2026-12-26 重构第 4 步同降 2.60）。
+    const declared = zones.find((candidate) => candidate.id === id)!;
+    if (declared.bottom !== undefined && declared.host_top !== undefined) {
+      assert.ok(Math.abs(declared.bottom + declared.thickness! - declared.host_top) < 1e-9, id);
+    }
+    if (id === 'curtain_box_living') {
+      const livingFrame = zones.find((candidate) => candidate.id === 'ceiling_living_frame')!;
+      assert.ok(Math.abs(declared.bottom! - livingFrame.frame!.bottom) < 1e-9, '客厅窗帘盒底 == 客厅框底');
+      assert.ok(Math.abs((declared.area![3] - declared.area![1]) - 0.25) < 1e-9, '客厅窗帘盒深 250');
+    }
   }
   // 2026-12-09 起 drying_rack_living 已删，drying_rack 计价类无对象；直接改 id 取值为断言会炸，故按缺席断言
   assert.equal(byId.get('drying_rack_living'), undefined);

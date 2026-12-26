@@ -98,8 +98,8 @@ export interface LdDecoIntentionalBlank {
 }
 export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
-    mount_face: 'south', z: 5.52, x1: 12.9404, x2: 13.4704,
-    basis: '2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09；2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，东装饰段收到 x=12.9404，本空白不变',
+    mount_face: 'south', z: 5.52, x1: 12.9904, x2: 13.4704,
+    basis: '2026-12-26 重构第 4 步客厅框东内缘东移至 13.0204、东装饰段延至 12.9904 恢复 30mm 净距，空白西端随之东移；2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09；2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，东装饰段收到 x=12.9404，本空白不变',
   },
   {
     mount_face: 'south', z: 5.52, x1: 7.4005, x2: 7.6505,
@@ -151,7 +151,18 @@ function bandZones(ceiling: readonly CeilingZone[]): CeilingZone[] {
 /** 侧装口享面容差（见 TERMINAL_FACE_PLANE_TOLERANCE_M），底装/检修口必须严格在界内。 */
 function zoneContainsPoint(zone: CeilingZone, x: number, z: number, sideTolerance: number): boolean {
   const [x1, z1, x2, z2] = zone.area as [number, number, number, number];
-  return x >= x1 - sideTolerance && x <= x2 + sideTolerance && z >= z1 - sideTolerance && z <= z2 + sideTolerance;
+  if (!(x >= x1 - sideTolerance && x <= x2 + sideTolerance && z >= z1 - sideTolerance && z <= z2 + sideTolerance)) {
+    return false;
+  }
+  // 框实体 area 是外矩形、轮廓内是开口（原顶）：开口内的口不算落在框带内
+  // （客厅框北边邻舱百叶行 z 在轮廓内侧，宿主是设备横带不是客厅框）；
+  // 立面边终端压在轮廓边界上（餐厅东立面百叶）仍算宿主。转角弧按轮廓
+  // 包围盒近似（弧外角部小三角保守判开口）。
+  if (zone.frame) {
+    const [cx1, cz1, cx2, cz2] = zone.frame.contour;
+    if (x > cx1 + 1e-9 && x < cx2 - 1e-9 && z > cz1 + 1e-9 && z < cz2 - 1e-9) return false;
+  }
+  return true;
 }
 
 function terminalFaceTolerance(terminal: HvacTerminal): number {

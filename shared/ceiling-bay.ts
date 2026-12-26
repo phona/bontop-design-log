@@ -367,7 +367,9 @@ const FRAME_SIDES: readonly CeilingFrameSide[] = ['west', 'north', 'east', 'sout
  *  - 内机 ac_* 的 x/z 由舱内相对坐标派生（单一真相）；
  *  - 与框边共面的舱开孔注入框 sides.openings（步 1 手写开孔坐标删除，
  *    开孔段由风口投影+盲段派生）；无舱来源的手写开孔 fail-closed；
- *  - 规则 5：共面开孔沿边落在边内、下沿不低于台阶底（不侵环带）。
+ *  - 规则 5：共面开孔沿边落在边内、下沿不低于台阶底（不侵环带）；
+ *    flat 边共面开孔属邻舱立面（台阶 ledge 贴下沿连续），不注入框边、
+ *    只校验不侵环带（2026-12-26 第 4 步客厅框北边贴设备横带）。
  * 幂等：已物化的列表再跑结果不变（注入值由同一派生覆盖）。
  */
 export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[]): T[] {
@@ -403,6 +405,17 @@ export function materializeCeilingBays<T extends CeilingZone>(zones: readonly T[
       if (derived.length === 0) {
         if ((sides[side].openings ?? []).length > 0) {
           fail(`框 ${zone.id} ${side} 边声明了手写开孔但没有设备舱开孔与之共面（开孔由舱风口投影派生，不得手写坐标）`);
+        }
+        continue;
+      }
+      if (resolved.faces[side] === 'flat') {
+        // flat 边背后是邻舱/平顶区：共面开孔开在邻舱立面上、台阶 ledge
+        // 贴立面下沿整段连续（客厅框北边贴 71 设备横带南立面即此形），
+        // 开孔不注入框边；但开孔下沿不得低于台阶底切进环带。
+        for (const opening of derived) {
+          if (opening.cross[0] < resolved.stepBottom - EPS) {
+            fail(`舱开孔 ${opening.terminal} 下沿 ${opening.cross[0].toFixed(3)} 低于框 ${zone.id} ${side} 边台阶底 ${resolved.stepBottom}（邻舱开孔侵台阶环带）`);
+          }
         }
         continue;
       }

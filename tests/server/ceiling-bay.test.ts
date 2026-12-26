@@ -201,7 +201,7 @@ test('现配置：42/71 入舱、位置单一声明、框开孔派生、终端�
       assert.ok(opening.size[0] >= port.size[0] && opening.size[1] >= port.size[1]);
     }
   }
-  const frame = zones.find((z) => z.frame)!;
+  const frame = zones.find((z) => z.id === 'ceiling_dining_frame')!;
   const eastOpenings = frame.frame!.sides.east.openings ?? [];
   assert.equal(eastOpenings.length, 1);
   // 派生开孔与舱西面开孔同段（关系断言，不钉坐标）
@@ -217,7 +217,7 @@ test('现配置：42/71 入舱、位置单一声明、框开孔派生、终端�
 
 test('现配置挪内机试算：42 在开孔容差内南移，框与算量零变化', () => {
   const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
-  const frameBefore = zones.find((z) => z.frame)!.frame;
+  const frameBefore = zones.find((z) => z.id === 'ceiling_dining_frame')!.frame;
   const takeoffBefore = computeCeilingTakeoff(zones);
   const trial = zones.map((zone) => {
     if (!zone.bay || zone.bay.unit.ref !== 'ac_dining') return zone;
@@ -226,7 +226,7 @@ test('现配置挪内机试算：42 在开孔容差内南移，框与算量零�
     return { ...zone, bay };
   });
   const materialized = materializeCeilingBays(trial);
-  assert.deepEqual(materialized.find((z) => z.frame)!.frame, frameBefore);
+  assert.deepEqual(materialized.find((z) => z.id === 'ceiling_dining_frame')!.frame, frameBefore);
   const takeoffAfter = computeCeilingTakeoff(trial);
   assert.deepEqual(
     takeoffAfter.zones.map((z) => [z.id, z.netAreaM2, z.expandedAreaM2, z.longSideM]),

@@ -128,7 +128,7 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
   assert.deepEqual(issues, [], `铺满 lint 必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
   assert.deepEqual(LD_DECO_INTENTIONAL_BLANKS.map((blank) => `${blank.mount_face}@${blank.z}:${blank.x1}-${blank.x2}`), [
-    'south@5.52:12.9404-13.4704',
+    'south@5.52:12.9904-13.4704',
     'south@5.52:7.4005-7.6505',
     // 2026-12-25 体验方案：设备横带北立面功能段+装饰段全删封平，北行两条空白登记随行删除；
     // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
@@ -154,16 +154,20 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
   assert.ok(!diagram.terminals.some((t) => t.mount_face === 'north' && Math.abs(t.position.z - 4.30) < 1e-9), '设备横带北立面（z=4.30）封平：该面无任何终端');
 });
 
-test('客厅东边带与南行槽全长保持 30mm 净距（不能只测风口中心）', () => {
+test('客厅框东内缘与南行槽全长保持 30mm 净距（不能只测风口中心）', () => {
   // 2026-12-16 A方案：supply_living 功能段西移缩短至 x[8.90,11.30]，南行东端由
-  // LD-deco-side-south-east 装饰段 x[11.30,13.09] 承接，30mm 净距改钉装饰段东端。
+  // LD-deco-side-south-east 装饰段承接，30mm 净距钉装饰段东端。
+  // 2026-12-26 重构第 4 步：东边带退役为客厅框东带，净距对象换框轮廓东缘
+  // （contour.x2），装饰段随内缘东移延长 50 恢复 30mm（规则保留、对象换新）。
   const supply = diagram.terminals.find((terminal) => terminal.id === 'LD-deco-side-south-east');
-  const eastBand = ceiling.find((zone) => zone.id === 'ceiling_living_east_band');
-  assert.ok(supply && eastBand?.area, 'LD-deco-side-south-east 与 ceiling_living_east_band 必须存在');
+  const livingFrame = ceiling.find((zone) => zone.id === 'ceiling_living_frame');
+  assert.ok(supply && livingFrame?.frame, 'LD-deco-side-south-east 与 ceiling_living_frame 必须存在');
   const supplyEastEnd = supply.position.x + supply.length! / 2;
-  const gap = eastBand.area![0] - supplyEastEnd;
-  assert.ok(Math.abs(gap - 0.03) < 1e-9, `东边带内缘应避让南行装饰段东端 30mm，实际 ${gap * 1000}mm`);
-  assert.ok(supply.position.y - 0.075 < 2.82 && supply.position.y + 0.075 > 2.70, '竖向与东边带2.70–2.82确有交叠（2026-12-25分层变体槽心2.71），30mm 平面净距是唯一保护');
+  const gap = livingFrame.frame!.contour[2] - supplyEastEnd;
+  assert.ok(Math.abs(gap - 0.03) < 1e-9, `客厅框东内缘应避让南行装饰段东端 30mm，实际 ${gap * 1000}mm`);
+  const frameBottom = livingFrame.frame!.bottom;
+  const frameTop = frameBottom + livingFrame.frame!.drop;
+  assert.ok(supply.position.y - 0.075 < frameTop && supply.position.y + 0.075 > frameBottom, '竖向与客厅框东带确有交叠（槽心2.71、框2.60–2.815），30mm 平面净距是唯一保护');
 });
 
 // ─────────────────────────── 红：变异证明门禁会红（验收铁律②后半） ───────────────────────────

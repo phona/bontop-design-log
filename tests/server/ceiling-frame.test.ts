@@ -36,9 +36,21 @@ test('合法框解算：外边界/台阶底/面积由轮廓派生', () => {
   assert.ok(Math.abs(resolved.stepBottom - 2.63) < 1e-9);
   assert.ok(resolved.bandAreaM2 > 0 && resolved.stepAreaM2 > 0);
   assert.ok(Math.abs(resolved.netAreaM2 - (resolved.bandAreaM2 + resolved.stepAreaM2)) < 1e-9);
-  // 直角框（radius=0）同样合法，环带内偏移仍是直角矩形
-  const square = resolveCeilingFrame({ ...validFrame(), corner_radius: 0 });
-  assert.ok(square.stepAreaM2 > 0);
+  // 直角框（radius=0）同样合法，环带内偏移仍是直角矩形；全 ledge 时
+  // 台阶环带面积 = 轮廓矩形 − 内偏矩形（四角不得重复计，2026-12-26
+  // 第 4 步客厅 R0 框暴露的四角重叠多计在此钉规则）。
+  const squareSpec: CeilingFrameSpec = {
+    ...validFrame(), corner_radius: 0,
+    sides: {
+      west: { width: 0.35, face: 'band' }, north: { width: 0, face: 'flat' },
+      east: { width: 0.35, face: 'band' }, south: { width: 0, face: 'flat' },
+    },
+  };
+  const square = resolveCeilingFrame(squareSpec);
+  const [sx1, sz1, sx2, sz2] = squareSpec.contour;
+  const ring = (sx2 - sx1) * (sz2 - sz1)
+    - (sx2 - sx1 - 2 * squareSpec.step.width) * (sz2 - sz1 - 2 * squareSpec.step.width);
+  assert.ok(Math.abs(square.stepAreaM2 - ring) < 1e-9, `R0 环带 ${square.stepAreaM2} vs ${ring}`);
 });
 
 test('轮廓非法 fail-closed：半径超短边一半 / 轮廓退化', () => {
