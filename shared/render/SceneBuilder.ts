@@ -9,6 +9,8 @@ import { buildLightingFixtures } from './LightingFixtureBuilder.js';
 import { type HvacBuilderSources } from './HvacBuilder.js';
 import { buildHvacGeometry, type HvacEntityIndex } from './HvacGeometryBuilder.js';
 import { buildCeilingZone, type CeilingZoneSpec } from './CeilingZoneBuilder.js';
+import { materializeCeilingBays } from '../ceiling-bay.js';
+import type { CeilingZone } from '../types.js';
 import {
   buildCondensateAcOutlet,
   buildCondensateServiceChase,
@@ -2211,6 +2213,8 @@ function buildFurniture(item: FurnishingsYaml[string][number], condensateChain?:
 }
 
 function addCeilingZones(root: THREE.Group, zones: CeilingZoneSpec[], rooms: ResolvedRoom[], report: SceneBuildReport): void {
+  // 设备舱物化（第 2 步）：框边开孔由舱风口投影派生注入后再建几何；幂等。
+  zones = materializeCeilingBays(zones as CeilingZone[]) as CeilingZoneSpec[];
   for (const zone of zones) {
     const group = buildCeilingZone(zone, rooms.find((room) => room.id === zone.room)?.height ?? 2.8);
     if (!group) continue;

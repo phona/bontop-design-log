@@ -98,13 +98,16 @@ test('双写对账 fail-closed：area/thickness/bottom/host_top 与派生值不�
 });
 
 test('schema 层 fail-closed：非法框与混声明在 parse 时抛', () => {
+  // 配置形态：框边开孔不手写（第 2 步由设备舱派生注入），schema 探针剥掉夹具开孔。
+  const configFrame = validFrame();
+  delete configFrame.sides.east.openings;
   const zone = {
     id: 'frame_probe', room: 'living_dining', type: 'drop',
     thickness: 0.22, bottom: 2.6, host_top: 2.82, area: [0.65, 0.8, 4, 3],
-    frame: validFrame(),
+    frame: configFrame,
   };
   assert.equal(parseCeilingZones(JSON.stringify([zone]))[0].id, 'frame_probe');
-  const bad = { ...zone, frame: { ...validFrame(), corner_radius: 2 } };
+  const bad = { ...zone, frame: { ...configFrame, corner_radius: 2 } };
   assert.throws(() => parseCeilingZones(JSON.stringify([bad])), /frame/);
   const mixed = { ...zone, concave_fillets: { sw: 0.2 } };
   assert.throws(() => parseCeilingZones(JSON.stringify([mixed])), /混声明/);

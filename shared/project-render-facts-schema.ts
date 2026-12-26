@@ -16,6 +16,7 @@ import {
 } from './types.js';
 import { CEILING_PANEL_GLOSSES, CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
 import { resolveCeilingFrame } from './ceiling-frame.js';
+import { lintBayTerminals, materializeCeilingBays, resolveCeilingBays } from './ceiling-bay.js';
 
 const finiteNumber = z.number().refine(Number.isFinite, 'must be finite');
 /** 板面色/缝色只收 #rrggbb（与 verify:rules 的 ceiling_buckle_panel 同一正则）。 */
@@ -318,6 +319,45 @@ const CeilingFrameSideSchema = z.object({
     along: z.tuple([finiteNumber, finiteNumber]),
   }).strict()).optional(),
 }).strict();
+
+const CeilingBayFaceSchema = z.enum(['west', 'east', 'north', 'south', 'bottom']);
+// 设备舱（2026-12-26 重构第 2 步）：形状 strict 校验，接口规则（包络⊆舱净空、
+// 风口投影⊆开孔、开孔⊆舱面、检修不穿舱壁、开孔不侵台阶环带）走
+// shared/ceiling-bay.ts 解算，parseCeilingZones 物化时 fail-closed。
+const CeilingBaySchema = z.object({
+  id: nonEmpty,
+  bottom: finiteNumber,
+  unit: z.object({
+    ref: nonEmpty,
+    center_offset: z.tuple([finiteNumber, finiteNumber]),
+    bottom_offset: finiteNumber.nonnegative(),
+    long_axis: z.enum(['x', 'z']),
+    envelope: z.object({
+      length: finiteNumber.positive(),
+      depth: finiteNumber.positive(),
+      height: finiteNumber.positive(),
+    }).strict(),
+  }).strict(),
+  ports: z.array(z.object({
+    terminal: nonEmpty,
+    role: z.enum(['supply', 'return']),
+    face: CeilingBayFaceSchema,
+    size: z.tuple([finiteNumber.positive(), finiteNumber.positive()]),
+    offset: z.tuple([finiteNumber, finiteNumber]),
+    status: z.enum(['declared', 'pending_adjudication']).optional(),
+    note: z.string().optional(),
+  }).strict()).min(1),
+  openings: z.array(z.object({
+    terminal: nonEmpty,
+    anchor_offset: z.tuple([finiteNumber, finiteNumber]),
+    extend: z.tuple([finiteNumber.nonnegative(), finiteNumber.nonnegative(), finiteNumber.nonnegative(), finiteNumber.nonnegative()]),
+  }).strict()).min(1),
+  access: z.object({
+    via_terminal: nonEmpty,
+    exit_face: CeilingBayFaceSchema,
+  }).strict(),
+  note: z.string().optional(),
+}).strict();
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
   // 显式完成面盒底标高（主卧薄窗帘盒，2026-12-10）；不声明时行为不变。
@@ -377,6 +417,7 @@ export const CeilingZoneSchema = z.object({
       south: CeilingFrameSideSchema,
     }).strict(),
   }).strict().optional(),
+  bay: CeilingBaySchema.optional(),
   // 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶 2.80 的交线加
   // 四分之一圆弧过渡；半径即弧半径（DEC-2026-10-08-R01）。
   cove_fillets: z.object({
@@ -406,6 +447,13 @@ export const CeilingZoneSchema = z.object({
   status: ComponentStatusSchema.optional(),
   blocker: ComponentBlockerSchema.optional(),
 }).strict().superRefine((zone, ctx) => {
+  if (zone.bay) {
+    try {
+      resolveCeilingBays([zone as CeilingZone, { id: zone.bay.unit.ref, room: zone.room, type: 'ac_indoor' } as CeilingZone]);
+    } catch (error) {
+      ctx.addIssue({ code: 'custom', path: ['bay'], message: error instanceof Error ? error.message : String(error) });
+    }
+  }
   if (!zone.frame) return;
   if (zone.arc_strip || zone.corner_radius !== undefined || zone.corner_radii || zone.concave_fillets || zone.concave_fillets_open || zone.cove_fillets) {
     ctx.addIssue({ code: 'custom', path: ['frame'], message: 'frame 框实体不得与 corner/concave/arc_strip/cove_fillets 混声明（几何由轮廓派生）' });
@@ -1305,6 +1353,13 @@ export function validateProjectHvacFacts(hvac: ProjectHvacFacts, facts: Pick<Pro
     if (offsetIssues.length > 0) {
       throw new Error(`HVAC access offset 对账失败（${offsetIssues.length} 条）：${offsetIssues.map((entry) => entry.message).join('；')}`);
     }
+    // 设备舱终端对账（第 2 步）：舱开孔的盖板终端必须存在、mount_face 与
+    // 开孔面一致、盖板中心落在开孔内。开孔由风口投影派生，盖板坐标与
+    // 开孔漂移即加载期失败（规则住 shared/ceiling-bay.ts lintBayTerminals）。
+    const bayIssues = lintBayTerminals(resolveCeilingBays(facts.ceiling), plan.diagram.terminals);
+    if (bayIssues.length > 0) {
+      throw new Error(`设备舱终端对账失败（${bayIssues.length} 条）：${bayIssues.join('；')}`);
+    }
     // power anchor serves_unit 存在性校验（issue #98 第五阶段 S3）：取电锚点服务的内机
     // ceiling id 必须是真实存在的 ac_indoor 对象——serves_unit 从「id 房间名的隐式映射」
     // 提为显式声明后，写错 id 加载期即抛（与上方 terminal serves_unit 校验同款 fail-closed）；
@@ -1350,7 +1405,28 @@ export function parseElectricalPoints(raw: string): ElectricalPoint[] {
 export function parsePlumbingPoints(raw: string): PlumbingPoint[] {
   return PlumbingPointsSchema.parse(parseYaml(raw)).map(({ wall_side, ...point }) => ({ ...point, ...(wall_side ? { wallSide: wall_side } : {}) }));
 }
-export function parseCeilingZones(raw: string): CeilingZone[] { return CeilingZonesSchema.parse(parseYaml(raw)); }
+export function parseCeilingZones(raw: string): CeilingZone[] {
+  const zones = CeilingZonesSchema.parse(parseYaml(raw)) as CeilingZone[];
+  // 设备舱物化（第 2 步）：内机 x/z 与框边开孔由舱声明派生。内机位置只
+  // 声明一次——已被舱声明的 ac_* 再手写 x/z 是双写，fail-closed。
+  // 框边开孔只许物化注入：配置里手写 openings 是坐标拷贝，fail-closed。
+  // （投影 JSON 里的 openings 是物化产物，走 ProjectionSchema，不经此入口。）
+  for (const zone of zones) {
+    if (!zone.frame) continue;
+    for (const side of ['west', 'north', 'east', 'south'] as const) {
+      if ((zone.frame.sides[side].openings ?? []).length > 0) {
+        throw new Error(`框 ${zone.id} ${side} 边手写了开孔坐标：开孔由设备舱风口投影派生（shared/ceiling-bay.ts），配置不得手写`);
+      }
+    }
+  }
+  const bayUnitRefs = new Set(zones.flatMap((zone) => (zone.bay ? [zone.bay.unit.ref] : [])));
+  for (const zone of zones) {
+    if (bayUnitRefs.has(zone.id) && (zone.x !== undefined || zone.z !== undefined)) {
+      throw new Error(`内机 ${zone.id} 已入设备舱（位置在舱内相对坐标声明），不得再手写 x/z 双写`);
+    }
+  }
+  return materializeCeilingBays(zones);
+}
 export function parseProjectHvacFacts(raw: string): ProjectHvacFacts { return ProjectHvacFactsSchema.parse(parseYaml(raw)); }
 export function parseProjectRenderFacts(raw: unknown): ProjectRenderFacts { return ProjectRenderFactsSchema.parse(raw); }
 export function parseCurtainPresentationState(raw: unknown) { return CurtainPresentationStateSchema.parse(raw); }

@@ -123,7 +123,7 @@ test('绿：validateProjectHvacFacts（加载期门禁）对现配置不抛—�
   validateProjectHvacFacts(hvacFacts, { electrical, ceiling });
 });
 
-test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西行沿 z 铺满 [2.0475,4.30]，有意空白显式登记', () => {
+test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西行沿 z 铺满 [1.5525,4.30]，有意空白显式登记', () => {
   const issues = lintHvacLdDecoBandFill({ terminals: diagram.terminals, ceiling });
   assert.deepEqual(issues, [], `铺满 lint 必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
@@ -132,14 +132,14 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
     'south@5.52:7.4005-7.6505',
     // 2026-12-25 体验方案：设备横带北立面功能段+装饰段全删封平，北行两条空白登记随行删除；
     // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
-    'west@11.06:2.0475-2.65',
+    'west@10.986:1.5525-2.65',
     // 2026-12-25 手册修正：42机底面板两条工程面板纵列（axis=z）长1000，
     // 列外南北实心吊顶为有意空白（下出列x=11.17/回风列x=11.4825）。
-    'bottom@11.17:2.0475-2.88',
+    'bottom@11.17:1.5525-2.88',
     'bottom@11.17:3.88-4.3',
-    'bottom@11.4825:2.0475-2.88',
+    'bottom@11.4825:1.5525-2.88',
     'bottom@11.4825:3.88-4.3',
-    'west@11.06:4.11-4.3',
+    'west@10.986:4.11-4.3',
   ]);
   // 铺满证据（A survey2 §C tiles band exactly 同口径）：两行底面行的装饰+功能段并集端点。（2026-11-27 量房回填：带 [7.20,13.40]→[7.15,13.37]；2026-11-30 阶段 2 重标：ceiling_living 带 →[7.4005,13.4704]。）
   const rowSegments = (z: number): Array<[number, number]> => diagram.terminals

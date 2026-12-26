@@ -1822,6 +1822,8 @@ export const VALID_CEILING_TYPES = [
 import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass } from './ceiling-takeoff.js';
 import type { CeilingFrameSpec } from './ceiling-frame.js';
 export type { CeilingFrameSpec, CeilingFrameSide, CeilingFrameFace } from './ceiling-frame.js';
+import type { CeilingBaySpec } from './ceiling-bay.js';
+export type { CeilingBaySpec, CeilingBayFace, CeilingBayPortSpec, CeilingBayOpeningSpec } from './ceiling-bay.js';
 export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass };
 
 export interface CeilingZone {
@@ -1864,6 +1866,13 @@ export interface CeilingZone {
    * 不得再与 corner/concave/arc_strip 混声明。见 shared/ceiling-frame.ts。
    */
   frame?: CeilingFrameSpec;
+  /**
+   * 设备舱（2026-12-26 重构第 2 步）：本分区整带作舱壳，内机是舱内内容
+   * （位置只在 bay.unit.center_offset 声明一次，ac_* 的 x/z 由
+   * shared/ceiling-bay.ts 派生），开孔锚在舱面、尺寸由风口投影+盲段
+   * 扩展派生。接口规则 fail-closed，见 shared/ceiling-bay.ts。
+   */
+  bay?: CeilingBaySpec;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
   /**

@@ -10,6 +10,7 @@ import {
   type CeilingFrameSpec,
   type PlanPoint as FramePlanPoint,
 } from '../ceiling-frame.js';
+import type { CeilingBaySpec } from '../ceiling-bay.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
 export type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
@@ -78,6 +79,8 @@ export interface CeilingZoneSpec {
   arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
   /** 吊顶框实体（2026-12-26 重构第 1 步）：轮廓+环带+各边带宽，几何全派生，见 shared/ceiling-frame.ts。 */
   frame?: CeilingFrameSpec;
+  /** 设备舱声明（宿主分区整带作舱壳，见 shared/ceiling-bay.ts）；渲染几何仍由宿主分区/框派生，舱只供开孔物化与语义解释。 */
+  bay?: CeilingBaySpec;
   /**
    * Optional elevation coves (metres) keyed by footprint edge. A cove adds a
    * quarter-round strip along that edge where the drop fascia meets the room's

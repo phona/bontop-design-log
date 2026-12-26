@@ -18,6 +18,7 @@
 
 import type { CeilingZone } from './types.js';
 import { resolveCeilingFrame, type ResolvedCeilingFrame } from './ceiling-frame.js';
+import { materializeCeilingBays } from './ceiling-bay.js';
 
 /**
  * 计价形态（DEC-2026-10-08-C12）：同一个 `drop` 渲染类型下，「边吊」按**米**计价、
@@ -305,6 +306,8 @@ function emptyClassRollup(unit: 'sqm' | 'linear_m' | 'panel'): CeilingTakeoffCla
  * `rooms` 只用于完成面标高与「哪些房间没有吊顶」的对照，可省略（默认净高 2.8m）。
  */
 export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeoffRoom[]): CeilingTakeoff {
+  // 设备舱物化（第 2 步）：框边开孔由舱风口投影派生后注入，算量与渲染同源；幂等。
+  zones = materializeCeilingBays(zones);
   const roomHeights = new Map<string, number>();
   for (const room of rooms ?? []) {
     if (typeof room?.id === 'string' && typeof room.height === 'number') roomHeights.set(room.id, room.height);

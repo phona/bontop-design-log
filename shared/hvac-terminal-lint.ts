@@ -106,11 +106,11 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）；2026-12-25 体验方案功能槽东移居中后西装饰段延至 x=9.60，本空白不变',
   },
   {
-    mount_face: 'west', z: 11.06, x1: 2.0475, x2: 2.65, axis: 'z',
-    basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=11.06、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=2.0475 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
+    mount_face: 'west', z: 10.986, x1: 1.5525, x2: 2.65, axis: 'z',
+    basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=10.986（2026-12-26 框实体迁移后齐柱西面，原 11.06）、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=1.5525（框迁移后玄关北缘） 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
   },
   {
-    mount_face: 'bottom', z: 11.17, x1: 2.0475, x2: 2.88, axis: 'z',
+    mount_face: 'bottom', z: 11.17, x1: 1.5525, x2: 2.88, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：42机下出工程面板列x[11.13,11.21]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
   },
   {
@@ -118,7 +118,7 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，下出面板列以南至玄关吊顶南缘实心空白',
   },
   {
-    mount_face: 'bottom', z: 11.4825, x1: 2.0475, x2: 2.88, axis: 'z',
+    mount_face: 'bottom', z: 11.4825, x1: 1.5525, x2: 2.88, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：42机回风工程面板列x[11.39,11.575]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
   },
   {
@@ -126,7 +126,7 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，回风面板列以南实心空白',
   },
   {
-    mount_face: 'west', z: 11.06, x1: 4.11, x2: 4.30, axis: 'z',
+    mount_face: 'west', z: 10.986, x1: 4.11, x2: 4.30, axis: 'z',
     basis: '2026-12-25 业主体验方案（未定版）：同上，百叶南端 z=4.11 以南至玄关吊顶南缘 z=4.30 为实心封板有意空白（双眼皮台阶顺弧段在其下，不包百叶）。厂家模板未核，方案反转则本登记随行删除',
   },
 ];
@@ -339,8 +339,11 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
         }
         continue;
       }
-      const bandStart = row.axis === 'z' ? area[1] : area[0];
-      const bandEnd = row.axis === 'z' ? area[3] : area[2];
+      // 框实体带边界取内轮廓（立面边在轮廓上），不取外矩形 area——
+      // 北带外缘不是东立面百叶行的铺满边界（2026-12-26 框迁移）。
+      const contour = (band as { frame?: { contour: [number, number, number, number] } }).frame?.contour;
+      const bandStart = row.axis === 'z' ? (contour ? contour[1] : area[1]) : (contour ? contour[0] : area[0]);
+      const bandEnd = row.axis === 'z' ? (contour ? contour[3] : area[3]) : (contour ? contour[2] : area[2]);
       const rowId = `行 (${band.id} ${row.mountFace}, ${row.axis === 'z' ? 'x' : 'z'}=${row.plane})`;
       for (const segment of row.segments) {
         if (segment.start < bandStart - LD_DECO_EXACT_EPSILON_M || segment.end > bandEnd + LD_DECO_EXACT_EPSILON_M) {
