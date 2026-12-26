@@ -18,7 +18,9 @@
 
 import type { CeilingZone } from './types.js';
 import { resolveCeilingFrame, type ResolvedCeilingFrame } from './ceiling-frame.js';
-import { materializeCeilingBays } from './ceiling-bay.js';
+import { materializeCeilingBays, resolveCeilingBays } from './ceiling-bay.js';
+import { interpretCeilingFrameSides, type CeilingSideReading } from './ceiling-semantics.js';
+import type { CeilingFrameSide } from './ceiling-frame.js';
 
 /**
  * 计价形态（DEC-2026-10-08-C12）：同一个 `drop` 渲染类型下，「边吊」按**米**计价、
@@ -122,7 +124,11 @@ export interface CeilingTakeoffZone {
    * 与旧分区口径（西/北带 edge_drop + 台阶段 flat）同计价语义；netAreaM2
    * 为两者之和，展开面积口径见 shared/ceiling-frame.ts（对账差显形）。
    */
-  frame?: { bandAreaM2: number; stepAreaM2: number; bandLinearM: number; contourPerimeterM: number };
+  frame?: {
+    bandAreaM2: number; stepAreaM2: number; bandLinearM: number; contourPerimeterM: number;
+    /** 语义解释层（第 3 步）：四边读法随内容切换（有风口=空调立面/无风口=双眼皮边吊），算量按解释出标签，量本身不随读法变。 */
+    sides: Record<CeilingFrameSide, CeilingSideReading>;
+  };
 }
 
 export interface CeilingTakeoffClassRollup {
@@ -426,6 +432,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
               stepAreaM2: frameResolved.stepAreaM2,
               bandLinearM: frameResolved.bandLinearM,
               contourPerimeterM: frameResolved.contourPerimeterM,
+              sides: interpretCeilingFrameSides(zone, resolveCeilingBays(zones)),
             },
           }
         : {}),

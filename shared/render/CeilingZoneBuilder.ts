@@ -11,6 +11,8 @@ import {
   type PlanPoint as FramePlanPoint,
 } from '../ceiling-frame.js';
 import type { CeilingBaySpec } from '../ceiling-bay.js';
+import { interpretCeilingFrameSides } from '../ceiling-semantics.js';
+import type { CeilingZone } from '../types.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
 export type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
@@ -981,6 +983,8 @@ function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
       radius: resolved.radius,
       faces: resolved.faces,
       widths: resolved.widths,
+      // 语义解释层（第 3 步）：边带读法随内容切换，几何同一份。
+      sides: interpretCeilingFrameSides(zone as CeilingZone),
     },
   };
   return group;
