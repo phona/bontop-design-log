@@ -53,11 +53,18 @@ test('裁定2 客房B改：浅格直边作废、恢复波浪双弧（Δ900x360/R
   const wave = main.wave_edge!;
   assert.ok(wave, 'wave_edge 必须声明');
   assert.equal(wave.edge, 'south');
-  // 坐标链：北墙完成面 z4.3795 基准；西直边南脸 z4.867（距完成面487.5），
-  // 波浪段 x[15.5505,16.4505] 双弧收至东端南脸 z4.507（距完成面127.5）。
+  // 坐标链（2026-12-26晚内机南移修正）：北墙完成面 z4.3795 基准；盒南凸960
+  // 西直边南脸 z5.167（距完成面787.5、凸衣柜脸247.5），波浪段 x[15.5505,16.4505]
+  // 双弧收至东端南脸 z4.807（600带）。内机中心须在门洞南侧（≥门心z4.8725）、
+  // 维修口与内机同轴跟随盒底——断言关系不钉死南移量。
   const northFinished = 4.3795;
-  near(area[3] - wave.from - northFinished, 0.4875, '西段南脸距北墙完成面487.5');
-  near(area[3] - wave.to - northFinished, 0.1275, '东端南脸距北墙完成面127.5（原浅格线）');
+  near(area[3] - wave.from - northFinished, 0.7875, '西段南脸距北墙完成面787.5（盒南凸960）');
+  near(area[3] - wave.to - northFinished, 0.4275, '东端南脸距北墙完成面427.5（600带）');
+  const bay = bays.find((b) => b.id === 'bay_guest_28')!;
+  assert.ok(bay.unit.center.z >= 4.8725, `内机中心z${bay.unit.center.z} 须在门洞南侧（≥门心4.8725）`);
+  assert.ok(area[3] - wave.from > 4.9195, '盒南脸须凸出衣柜脸z4.9195');
+  const access0 = opening('return_study');
+  near((access0.cross[0] + access0.cross[1]) / 2, bay.unit.center.z, '维修口中心与内机同轴');
   const waveX1 = area[0] + (wave.start ?? 0);
   const dx = area[2] - waveX1;
   const dz = wave.to - wave.from;
@@ -78,8 +85,8 @@ test('裁定2 客房B改：浅格直边作废、恢复波浪双弧（Δ900x360/R
   assert.ok(waveX1 > access.along[1], '波浪不压维修口');
   // 轮廓端点与坐标链一致，浅格分区已并入单实体不回潮。
   const outline = ceilingWaveOutline(area[0], area[1], area[2], area[3], wave);
-  assert.ok(outline.some((pt) => Math.abs(pt.x - waveX1) < 1e-9 && Math.abs(pt.z - 4.867) < 1e-9), '波浪西端点(15.5505,4.867)');
-  assert.ok(outline.some((pt) => Math.abs(pt.x - area[2]) < 1e-9 && Math.abs(pt.z - 4.507) < 1e-9), '波浪东端点(16.4505,4.507)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - waveX1) < 1e-9 && Math.abs(pt.z - 5.167) < 1e-9), '波浪西端点(15.5505,5.167)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - area[2]) < 1e-9 && Math.abs(pt.z - 4.807) < 1e-9), '波浪东端点(16.4505,4.807)');
   assert.ok(!zones.some((z) => z.id === 'ceiling_study_ac_corner'), '浅格分区已合并、不回潮');
   assert.ok((main.note ?? '').includes('只能走波浪') && (main.note ?? '').includes('浅格直边裁定作废'), '波浪恢复登记');
 });
