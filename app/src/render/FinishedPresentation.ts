@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import type { HvacTerminal, ProjectRenderFactsProjection } from '@shared/types';
 import type { SceneBatcher } from './SceneBatcher.js';
+import { buildMixedRectangleOutline } from './CeilingZoneBuilder.js';
 
 export interface PlanRect { x1: number; z1: number; x2: number; z2: number }
 
@@ -169,6 +170,57 @@ export class FinishedPresentation {
   }
 
   /**
+   * 带凹弧/圆角轮廓分区的封板：按分区真实轮廓（buildMixedRectangleOutline）
+   * 铺板、风口矩形作孔。矩形封板会把弧角方角填平，弧线带读成凹进墙体的
+   * 水平弧面（2026-12-26 业主指出）；轮廓封板让弧角底面顺弧收口。
+   */
+  private addOutlinePlate(
+    group: THREE.Group,
+    zone: ProjectRenderFactsProjection['ceiling'][number],
+    holes: PlanRect[],
+    y: number,
+    name: string,
+  ): boolean {
+    const [x1, z1, x2, z2] = zone.area!;
+    const radii = { nw: 0, ne: 0, se: 0, sw: 0 } as Record<'nw' | 'ne' | 'se' | 'sw', number>;
+    const fillets = { nw: 0, ne: 0, se: 0, sw: 0 } as Record<'nw' | 'ne' | 'se' | 'sw', number>;
+    for (const corner of ['nw', 'ne', 'se', 'sw'] as const) {
+      radii[corner] = zone.corner_radii?.[corner] ?? zone.corner_radius ?? 0;
+      fillets[corner] = zone.concave_fillets?.[corner] ?? 0;
+    }
+    const outline = buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open);
+    if (!outline) return false;
+    const cx = (x1 + x2) / 2;
+    const cz = (z1 + z2) / 2;
+    const shape = new THREE.Shape();
+    outline.forEach((point, index) => {
+      const lx = point.x - cx;
+      const ly = cz - point.z;
+      if (index === 0) shape.moveTo(lx, ly);
+      else shape.lineTo(lx, ly);
+    });
+    shape.closePath();
+    for (const hole of holes) {
+      const cut = intersectRect({ x1, z1, x2, z2 }, hole);
+      if (!cut) continue;
+      const path = new THREE.Path();
+      path.moveTo(cut.x1 - cx, cz - cut.z1);
+      path.lineTo(cut.x2 - cx, cz - cut.z1);
+      path.lineTo(cut.x2 - cx, cz - cut.z2);
+      path.lineTo(cut.x1 - cx, cz - cut.z2);
+      path.closePath();
+      shape.holes.push(path);
+    }
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), this.coverMaterial!);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(cx, y, cz);
+    mesh.name = name;
+    mesh.userData = { type: 'finished_presentation_cover' };
+    group.add(mesh);
+    return true;
+  }
+
+  /**
    * 原顶板面：房间原顶 mesh（type=ceiling）本就存在，但材质蓝灰、与边吊裙边之间
    * 读成镂空；在其标高下 2mm 铺暖白实面，框内开口读作刷白原顶。
    * 标高取原顶 mesh 自身包围盒（客餐厅 2.815，量房餐厅 2826/客厅 2820 口径的模型值）。
@@ -212,6 +264,12 @@ export class FinishedPresentation {
       if (!zoneGroup) continue;
       const box = new THREE.Box3().setFromObject(zoneGroup);
       if (!Number.isFinite(box.min.y)) continue;
+      const hasOutlineTreatment = Object.values(zone.concave_fillets ?? {}).some((v) => (v ?? 0) > 0)
+        || Object.values(zone.corner_radii ?? {}).some((v) => (v ?? 0) > 0)
+        || (zone.corner_radius ?? 0) > 0;
+      if (hasOutlineTreatment && this.addOutlinePlate(group, zone, holes, box.min.y - PLATE_DROP, `finished:flat-ceiling:${zone.id}`)) {
+        continue;
+      }
       for (const rect of subtractRects(base, holes)) {
         this.addPlate(group, rect, box.min.y - PLATE_DROP, `finished:flat-ceiling:${zone.id}`);
       }

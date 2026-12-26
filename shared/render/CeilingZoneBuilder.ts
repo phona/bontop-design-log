@@ -67,7 +67,7 @@ export interface CeilingZoneSpec {
    * `area` remains the strip bounding box. Cannot combine with corner/fillet
    * treatments — the arc itself is the geometry.
    */
-  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number };
+  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
   /**
    * Optional elevation coves (metres) keyed by footprint edge. A cove adds a
    * quarter-round strip along that edge where the drop fascia meets the room's
@@ -681,6 +681,7 @@ function resolveArcStripOutline(zone: CeilingZoneSpec): PlanPoint[] | null {
   const sweep = arc.end_deg - arc.start_deg;
   if (![cx, cz, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
   if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius) return null;
+  if (arc.orientation !== undefined && arc.orientation !== 'horizontal' && arc.orientation !== 'vertical') return null;
   if (sweep <= 0 || sweep > 360) return null;
   if ((zone.corner_radius ?? 0) > 0 || Object.values(zone.corner_radii ?? {}).some((v) => v > 0)) return null;
   if (Object.values(zone.concave_fillets ?? {}).some((v) => v > 0)) return null;
@@ -693,6 +694,88 @@ function resolveArcStripOutline(zone: CeilingZoneSpec): PlanPoint[] | null {
   for (let i = 0; i <= steps; i++) outline.push(point(arc.outer_radius, arc.start_deg + (sweep * i) / steps));
   for (let i = steps; i >= 0; i--) outline.push(point(arc.inner_radius, arc.start_deg + (sweep * i) / steps));
   return outline;
+}
+
+/**
+ * Vertical arc band: a line strip on a fascia plane turning along a plan arc
+ * (east fascia single-eyelid line, 2026-12-26). The visible face is the
+ * cylindrical surface at inner_radius facing the arc centre/opening, height
+ * = thickness, radial depth = outer-inner (proud of the fascia by that much).
+ * Rendered as a smooth-shaded cylindrical band with top/bottom rings and end
+ * caps — NOT as a horizontal annular slab, which reads as a shelf sunk into
+ * the wall corner. Horizontal step arcs keep the extruded-slab path.
+ */
+function buildVerticalArcBand(zone: CeilingZoneSpec, finishY: number, material: THREE.Material): THREE.Mesh {
+  const arc = zone.arc_strip!;
+  const [cx, cz] = arc.center;
+  const sweep = arc.end_deg - arc.start_deg;
+  const steps = Math.max(16, Math.ceil(sweep / 3.75));
+  const y0 = finishY;
+  const y1 = finishY + zone.thickness!;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const pt = (r: number, deg: number, y: number): [number, number, number] => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), y, cz + r * Math.sin(rad)];
+  };
+  const quad = (
+    a: [number, number, number], b: [number, number, number],
+    c: [number, number, number], d: [number, number, number],
+    na: [number, number, number], nb: [number, number, number],
+    nc: [number, number, number], nd: [number, number, number],
+  ) => {
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    nor.push(...na, ...nb, ...nc, ...na, ...nc, ...nd);
+  };
+  for (let i = 0; i < steps; i++) {
+    const d0 = arc.start_deg + (sweep * i) / steps;
+    const d1 = arc.start_deg + (sweep * (i + 1)) / steps;
+    const r0 = (d0 * Math.PI) / 180;
+    const r1 = (d1 * Math.PI) / 180;
+    // Inner cylindrical face (visible, normal toward arc centre).
+    quad(
+      pt(arc.inner_radius, d0, y0), pt(arc.inner_radius, d1, y0),
+      pt(arc.inner_radius, d1, y1), pt(arc.inner_radius, d0, y1),
+      [-Math.cos(r0), 0, -Math.sin(r0)], [-Math.cos(r1), 0, -Math.sin(r1)],
+      [-Math.cos(r1), 0, -Math.sin(r1)], [-Math.cos(r0), 0, -Math.sin(r0)],
+    );
+    // Outer cylindrical face (against fascia, normal away from centre).
+    quad(
+      pt(arc.outer_radius, d1, y0), pt(arc.outer_radius, d0, y0),
+      pt(arc.outer_radius, d0, y1), pt(arc.outer_radius, d1, y1),
+      [Math.cos(r1), 0, Math.sin(r1)], [Math.cos(r0), 0, Math.sin(r0)],
+      [Math.cos(r0), 0, Math.sin(r0)], [Math.cos(r1), 0, Math.sin(r1)],
+    );
+    // Top ring.
+    quad(
+      pt(arc.inner_radius, d0, y1), pt(arc.inner_radius, d1, y1),
+      pt(arc.outer_radius, d1, y1), pt(arc.outer_radius, d0, y1),
+      [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0],
+    );
+    // Bottom ring.
+    quad(
+      pt(arc.inner_radius, d1, y0), pt(arc.inner_radius, d0, y0),
+      pt(arc.outer_radius, d0, y0), pt(arc.outer_radius, d1, y0),
+      [0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0],
+    );
+  }
+  // End caps.
+  for (const [deg, sign] of [[arc.start_deg, -1], [arc.end_deg, 1]] as const) {
+    const rad = (deg * Math.PI) / 180;
+    const n: [number, number, number] = [-sign * Math.sin(rad), 0, sign * Math.cos(rad)];
+    const a = pt(arc.inner_radius, deg, y0);
+    const b = pt(arc.outer_radius, deg, y0);
+    const c = pt(arc.outer_radius, deg, y1);
+    const d = pt(arc.inner_radius, deg, y1);
+    if (sign > 0) quad(a, b, c, d, n, n, n, n);
+    else quad(b, a, d, c, n, n, n, n);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.userData = { part: 'vertical-arc-band', ceilingPersistent: true };
+  return mesh;
 }
 
 export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): THREE.Group | null {
@@ -740,6 +823,12 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     metalness: glossPbr?.metalness ?? (isBuckle ? 0.3 : 0.02),
     side: THREE.DoubleSide,
   });
+  if (zone.arc_strip?.orientation === 'vertical') {
+    const group = new THREE.Group();
+    group.add(buildVerticalArcBand(zone, finishY, slabMat));
+    group.userData = { type: 'ceiling_zone', objectId: zone.id, roomId: zone.room };
+    return group;
+  }
   let slabGeo: THREE.BufferGeometry;
   let perimeter: THREE.Mesh | undefined;
   if (outline) {

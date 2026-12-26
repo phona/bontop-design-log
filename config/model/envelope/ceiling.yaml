@@ -324,9 +324,9 @@
   host_top: 2.66
   edge_ledge: true
   area: [10.786, 1.5525, 10.986, 1.7525]
-  arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 }
+  arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0, orientation: vertical }
   pricing_form: flat
-  note: "2026-12-26弧线bug修复（业主批准）：10mm立面线窄条挂R190凹弧会静默长出200mm宽水平搁板/凹口，改独立弧形线条实体沿R200外缘扫掠（内R190/外R200、线宽10、底2.63），北端接北台阶、东端切点z1.7525接立面直段，百叶段由百叶下边框承接。"
+  note: "2026-12-26弧线bug修复（业主批准）：10mm立面线窄条挂R190凹弧会静默长出200mm宽水平搁板/凹口，改独立竖向弧线带沿R200立面弧转弯（内R190/外R200、凸立面10、线底2.63条高30，贴立面封板、不是水平搁板/凹进墙体的弧面），北端接北台阶、东端切点z1.7525接立面直段，百叶段由百叶下边框承接。"
 - id: ceiling_dining_east_fascia_arc_south
   status: inferred
   room: living_dining
@@ -336,9 +336,9 @@
   host_top: 2.66
   edge_ledge: true
   area: [10.786, 4.10, 10.986, 4.30]
-  arc_strip: { center: [10.786, 4.10], inner_radius: 0.19, outer_radius: 0.20, start_deg: 0, end_deg: 90 }
+  arc_strip: { center: [10.786, 4.10], inner_radius: 0.19, outer_radius: 0.20, start_deg: 0, end_deg: 90, orientation: vertical }
   pricing_form: flat
-  note: "2026-12-26弧线bug修复（业主批准）：同北段，独立弧形线条实体沿R200外缘扫掠（内R190/外R200、线宽10、底2.63），东端切点z4.10承接百叶下边框、南端接南台阶；原南直段取消，弧段即收尾。"
+  note: "2026-12-26弧线bug修复（业主批准）：同北段，独立竖向弧线带沿R200立面弧转弯（内R190/外R200、凸立面10、线底2.63条高30，贴立面封板），东端切点z4.10承接百叶下边框、南端接南台阶；原南直段取消，弧段即收尾。"
 - id: ceiling_dining_north_band
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-07-R04（业主裁定统一 R150）与 DEC-2026-10-08-R05（垂面弧终裁）——设计值未经现场实测
   status: inferred

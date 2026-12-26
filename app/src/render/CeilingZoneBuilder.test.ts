@@ -30,6 +30,24 @@ describe('buildCeilingZone', () => {
     expect(skirts).toHaveLength(4);
   });
 
+  it('arc_strip vertical: fascia arc band is a cylindrical vertical strip, invalid orientation fails closed', () => {
+    const g = buildCeilingZone({
+      ...dropZone, id: 'arc-v', area: [10.786, 1.5525, 10.986, 1.7525], thickness: 0.03, bottom: 2.63, host_top: 2.66,
+      arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0, orientation: 'vertical' },
+    })!;
+    expect(g).not.toBeNull();
+    const band = g.children.find((child) => child.userData.part === 'vertical-arc-band');
+    expect(band).toBeDefined();
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.63, 3);
+    expect(box.max.y).toBeCloseTo(2.66, 3);
+    expect(box.max.x).toBeCloseTo(10.986, 3);
+    expect(box.min.z).toBeCloseTo(1.5525, 3);
+    const bad = { ...dropZone, id: 'arc-v', area: [10.786, 1.5525, 10.986, 1.7525] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0, orientation: 'diagonal' as never } })).toBeNull();
+  });
+
   it('aluminum_buckle: metalness 0.3', () => {
     const g = buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15 })!;
     const slab = g.children.find((c) => c.userData.part === 'slab') as THREE.Mesh;

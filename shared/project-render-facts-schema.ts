@@ -347,6 +347,7 @@ export const CeilingZoneSchema = z.object({
     outer_radius: finiteNumber.positive(),
     start_deg: finiteNumber,
     end_deg: finiteNumber,
+    orientation: z.enum(['horizontal', 'vertical']).optional(),
   }).strict().optional(),
   // 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶 2.80 的交线加
   // 四分之一圆弧过渡；半径即弧半径（DEC-2026-10-08-R01）。

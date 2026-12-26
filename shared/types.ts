@@ -1853,8 +1853,8 @@ export interface CeilingZone {
    * 门头盒 SE 凹弧填西南开口、与门厅吊顶西缘相切；不声明则走默认方向。
    */
   concave_fillets_open?: Partial<Record<'nw' | 'ne' | 'se' | 'sw', 'nw' | 'ne' | 'se' | 'sw'>>;
-  /** 独立弧形线条实体：环形扇区扫掠（弧心/内外半径/起止角，角度为平面 atan2(z-cz,x-cx) 度，end>start）；area 为包围盒。窄条转弧用它，不用凹弧硬套。 */
-  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number };
+  /** 独立弧形线条实体：环形扇区扫掠（弧心/内外半径/起止角，角度为平面 atan2(z-cz,x-cx) 度，end>start）；area 为包围盒。orientation vertical=立面竖向弧线带（圆柱曲面、条高=thickness），缺省 horizontal=水平台阶弧条。窄条转弧用它，不用凹弧硬套。 */
+  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
   /**

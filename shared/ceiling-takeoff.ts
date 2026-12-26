@@ -267,6 +267,7 @@ function resolveArcStripTreatment(arc: NonNullable<CeilingZone['arc_strip']>): R
   const sweepDeg = arc.end_deg - arc.start_deg;
   if (![...arc.center, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
   if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius || sweepDeg <= 0 || sweepDeg > 360) return null;
+  if (arc.orientation !== undefined && arc.orientation !== 'horizontal' && arc.orientation !== 'vertical') return null;
   const sweep = (sweepDeg * Math.PI) / 180;
   return {
     radii: { nw: 0, ne: 0, se: 0, sw: 0 },
