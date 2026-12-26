@@ -294,7 +294,7 @@ plans:
         - id: condensate_dining_outlet_candidate
           status: pending
           system: condensate
-          position: { x: 10.8795, y: 2.52, z: 3.95 }
+          position: { x: 11.2079, y: 2.52, z: 3.95 }
           reason: "2026-12-25 体验方案：42 机移玄关中心 (11.36,3.38)，冷凝候选出口随至底面板南侧 (11.20,2.52,3.95)，仍为路由假设、厂家接管方向/泵出口未核，候选线非放线依据。R25 为避让 DEC-2026-10-19-R02 餐厅下出风支管临时放在机位中心西侧0.40m、北侧0.41m（2026-11-08 S2 改字不改值：实测 Δx=−0.40 西、Δz=4.34−4.75=−0.41 北，原「南侧」与 +z=南 的坐标约定冲突，position 未动）；2.52m自然排水口及坐标均为路由假设，不代表 MJV-42T2/P-SS 的真实接管方向/高度，须用厂家安装图确认。"
         - id: indoor_master
           status: confirmed
@@ -380,7 +380,7 @@ plans:
         - id: branch_dining
           status: inferred
           system: refrigerant
-          position: { x: 11.0395, y: 2.6, z: 4.3 }
+          position: { x: 11.3679, y: 2.6, z: 4.3 }
           reason: "2026-12-25 体验方案：42 机移玄关，冷媒支路协调节点随 MEP refrigerant-dining via 解算点东移至 (11.36,2.60,4.30)（设备带北缘线 z=4.30 上、机身正南），再北行入玄关吊顶接机；候选线非放线依据，分歧器/管径/穿墙待厂家深化。沿用 MEP refrigerant-dining 显式协调节点 (8.00,2.60,4.30)（业主裁定三 2026-11-08：DEC-2026-10-06-R5 明文 A 区冷媒 2.60，MEP 侧当日已改，本锚点 2.55 系 2026-10-05 引入、次日漏跟，现对齐；x/z 未动）；仅为边吊内冷媒支路示意，分歧器、管径、梁位、机身接口与实际施工走向待量房及厂家深化，施工未冻结。"
       terminals:
         - id: condensate_platform_discharge
@@ -428,7 +428,7 @@ plans:
         - id: return_dining
           status: inferred
           system: return_air
-          position: { x: 11.162, y: 2.59, z: 3.38 }
+          position: { x: 11.4904, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.185
           render_style: linear_slot
@@ -438,7 +438,7 @@ plans:
         - id: supply_dining_down
           status: inferred
           system: supply_air
-          position: { x: 10.8495, y: 2.59, z: 3.38 }
+          position: { x: 11.1779, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.644
@@ -452,12 +452,12 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.0395, y: 2.605, z: 3.38 }
+          position: { x: 11.3679, y: 2.605, z: 3.38 }
           mount_face: bottom
           length: 0.60
           grille_height: 1.00
           finish: white_abs_matte
-          reason: "2026-12-25 手册尺寸修正（业主批准，未定版）：42机底面板区1000×600（x[11.06,11.66] z[2.88,3.88]、底2.60与玄关平顶齐平），按美的P-SS手册双出风工程面板组合排布——横向445=下出面板宽80（x[11.13,11.21]）+中间间隔180（x[11.21,11.39]实心面）+回风面板宽185（x[11.39,11.575]），两侧边距西70/东85；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端假风口段补齐（假段装滤网）。手册未给原厂3D面板外形，本登记为工程面板口径，改原厂面板须按实物模板再改；纸模定位/机身朝向/接管侧/制冷关下出待确认。面板实物颜色/边框/格栅质感须样板确认全白哑光不发黄。方案反转随42机回退删除。"
+          reason: "2026-12-26 玄关双格栅居中收口：格栅组（下出列+回风列外包）对玄关柜中心——柜x[11.1354,11.5854] z[2.65,4.11]中心(11.3604,3.38)；现状组x[10.8095,11.2545]中心11.032（偏西328.4，z向1000长中心3.38已对柜心），整组东移328.4：下出列x[11.1379,11.2179]中心11.1779、回风列x[11.3979,11.5829]中心11.4904，组x[11.1379,11.5829]中心11.3604=柜心、两缘距柜脸各2.5mm；面板随移中心11.3679 x[11.0679,11.6679]。机身同移东328.4（中心x11.0395→11.3679，舱center_offset 0.374→0.7024）保下出644×80/下回605×180纸模直对（模型不变式：机身开口投影须落在舱开孔内，格栅单移非法）；代价显形：侧出法兰西脸x11.1429距百叶面x10.6655过渡段149→477.4mm，帆布/静压箱过渡与压损封板前厂家确认，冷媒/冷凝/取电随移。 2026-12-25 手册尺寸修正（业主批准，未定版）：42机底面板区1000×600（x[11.06,11.66] z[2.88,3.88]、底2.60与玄关平顶齐平），按美的P-SS手册双出风工程面板组合排布——横向445=下出面板宽80（x[11.13,11.21]）+中间间隔180（x[11.21,11.39]实心面）+回风面板宽185（x[11.39,11.575]），两侧边距西70/东85；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端假风口段补齐（假段装滤网）。手册未给原厂3D面板外形，本登记为工程面板口径，改原厂面板须按实物模板再改；纸模定位/机身朝向/接管侧/制冷关下出待确认。面板实物颜色/边框/格栅质感须样板确认全白哑光不发黄。方案反转随42机回退删除。"
         - id: LD-deco-entry-panel-down-north
           kind: decorative_louver
           status: pending
@@ -465,7 +465,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.8495, y: 2.59, z: 2.969 }
+          position: { x: 11.1779, y: 2.59, z: 2.969 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.178
@@ -479,7 +479,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.8495, y: 2.59, z: 3.791 }
+          position: { x: 11.1779, y: 2.59, z: 3.791 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.178
@@ -493,7 +493,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.162, y: 2.59, z: 2.97875 }
+          position: { x: 11.4904, y: 2.59, z: 2.97875 }
           mount_face: bottom
           length: 0.185
           grille_height: 0.1975
@@ -507,7 +507,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.162, y: 2.59, z: 3.78125 }
+          position: { x: 11.4904, y: 2.59, z: 3.78125 }
           mount_face: bottom
           length: 0.185
           grille_height: 0.1975

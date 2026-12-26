@@ -1969,7 +1969,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     // 避开关组（z 3.135–3.375）与强弱电箱（岛台墙，不在本墙）。局部 -z 为正面；rotation=90 后正面朝西进门厅，
     // 局部 +x 朝北。尺寸均为设计值（视频没给尺寸/价格/品牌），待现场复尺 + 柜商深化后改。
     // 组成：后层米白大板 0.60×2.36m（y 0.06–2.42，顶半圆拱 R0.30）+ 孔阵 4 列 × 15 行、间距 0.17m、Ø28mm、共 60 孔（真实可数）；
-    // 前层深胡桃波浪板 0.34m 宽 × 2.10m 高（上 0.34 / 中 0.26 / 下 0.34 三段拼出中间窄上下宽），叠在后板北侧；
+    // 前层深胡桃波浪板 0.34m 宽（上 0.34 / 中 0.26 / 下 0.34 三段拼出中间窄上下宽），叠在后板北侧；2026-12-26 顶齐平收口：深棕板顶原 y2.25 高出洞洞板平顶线 y2.02（后板直段顶/槽口段顶）230mm，选改动小者压深棕板——上段高 0.70→0.47（y1.55–2.02、中心1.785），板顶与洞洞板平顶线齐平（拱峰 y2.32 仍高出310mm为拱形本体）；抬洞洞板方案须后板+拱+槽口段整体+230、拱峰升至2.55逼玄关平顶2.60，改动大否决；
     // 细黑框推拉全身镜 0.24×1.50m 嵌在后板中央偏南、压在波浪板南缘之上（与视频一致：镜在中央、与波浪板交叠）；
     // 两块胡桃小层板 + 编织挂篮 + 4 只彩色圆球挂钩 + 下层板上一盆小绿植。
     // 2026-12-10 截图验收修正：初版孔列（间距 0.12m）与波浪板/镜子前后层完全重合，60 孔一孔不可见，
@@ -1984,7 +1984,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
       { shape: 'box', size: [0.60, 1.96, 0.025], position: [0, 1.04, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'pegboard-back', materialRole: 'back_panel' },
       { shape: 'cylinder', size: [0.30, 0.025, 0.30], rotation: [Math.PI / 2, 0, 0], position: [0, 2.02, 0.0375], color: '#efe8d8', roughness: 0.75, part: 'pegboard-arch', materialRole: 'back_panel' },
       ...Array.from({ length: 15 }, (_, row) => Array.from({ length: 4 }, (_, col) => ({ shape: 'box' as const, size: [0.028, 0.028, 0.008] as [number, number, number], position: [-0.255 + col * 0.17, 0.20 + row * 0.12, 0.021] as [number, number, number], color: '#4a463f', roughness: 0.9, part: `peg-hole-r${row + 1}-c${col + 1}`, materialRole: 'pegboard_hole' }))).flat(),
-      { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 1.90, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-top', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.34, 0.47, 0.02], position: [0.06, 1.785, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-top', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.26, 0.70, 0.02], position: [0.06, 1.20, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-mid', materialRole: 'cabinet_body' },
       { shape: 'box', size: [0.34, 0.70, 0.02], position: [0.06, 0.50, 0], color: '#5a4632', roughness: 0.55, part: 'wavy-panel-bottom', materialRole: 'cabinet_body' },
       // 2026-12-11 用户加改：全身镜改长虹玻璃效果——竖纹半透、米白/暖白（#f2ede2，与入户矮柜暖白同色），
