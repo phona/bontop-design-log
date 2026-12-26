@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
 import { VALID_CEILING_TYPES, type CeilingZone, type ElectricalPoint, type ElectricalTopology, type PlumbingPoint } from '../shared/types.js';
-import { parseElectricalTopology } from '../shared/project-render-facts-schema.js';
+import { parseCeilingZones, parseElectricalTopology } from '../shared/project-render-facts-schema.js';
 import { parseMepCoordination, type MepCoordination } from '../shared/mep-hvac-coordination-schema.js';
 
 export { VALID_CEILING_TYPES } from '../shared/types.js';
@@ -163,7 +163,9 @@ export function loadPlumbingConfig(): PlumbingPoint[] {
 }
 
 export function loadCeilingConfig(): CeilingZone[] {
-  return loadConfig<CeilingZone[]>('config/model/envelope/ceiling.yaml');
+  // 走 parseCeilingZones：schema strict 校验 + 设备舱物化（内机 x/z、框边
+  // 开孔派生注入），与渲染事实管线同一入口，不再裸读 yaml。
+  return parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 }
 
 export function loadMepCoordinationConfig(): MepCoordination {

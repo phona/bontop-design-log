@@ -9,7 +9,7 @@ import { suppressedWallIds } from '../../../shared/suppression.js';
 import { endpointSourcesFromFacts, parseMepCoordination, validateMepCoordination } from '../../../shared/mep-hvac-coordination-schema.js';
 import { lintLevel, lintMepCoordination, MEP_LINT_CATEGORIES, type MepLintResult } from '../../../shared/mep-hvac-lint.js';
 import { appendUnadjudicatedWarningFindings, parseMepWarningAdjudication } from '../../../shared/mep-warning-adjudication.js';
-import { parseElectricalPoints, parsePlumbingPoints } from '../../../shared/project-render-facts-schema.js';
+import { parseCeilingZones, parseElectricalPoints, parsePlumbingPoints } from '../../../shared/project-render-facts-schema.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
 import type { FurnishingsYaml, ProjectRenderFacts } from '../../../shared/types.js';
 
@@ -18,7 +18,7 @@ function load<T>(path: string): T { return yaml.load(readFileSync(path, 'utf8'))
 export function runMepLint(): MepLintResult {
   const electrical = parseElectricalPoints(readFileSync('config/electrical.yaml', 'utf8'));
   const plumbing = parsePlumbingPoints(readFileSync('config/plumbing.yaml', 'utf8'));
-  const ceiling = load<ProjectRenderFacts['ceiling']>('config/model/envelope/ceiling.yaml');
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')); // 物化入口：舱内机 x/z 由 bay 派生，裸读 yaml 会让 indoor_* anchor 解析失败
   const hvac = load<ProjectRenderFacts['hvac']>('config/hvac.yaml');
   const config = parseMepCoordination(readFileSync('config/mep-hvac-coordination.yaml', 'utf8'));
   const geometry = load('config/layout/model-geometry.yaml');

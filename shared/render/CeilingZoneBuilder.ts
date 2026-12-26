@@ -2,6 +2,18 @@ import * as THREE from 'three';
 import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
 import { ceilingWaveOutline, ceilingZoneBottomY, isValidCeilingWave, type CeilingPanelGloss, type CeilingTradeClass, type CeilingWaveEdge } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
+import {
+  ceilingFrameBodyOutline,
+  ceilingFrameContourPoints,
+  ceilingFrameSegments,
+  resolveCeilingFrame,
+  type CeilingFrameSide,
+  type CeilingFrameSpec,
+  type PlanPoint as FramePlanPoint,
+} from '../ceiling-frame.js';
+import type { CeilingBaySpec } from '../ceiling-bay.js';
+import { interpretCeilingFrameSides } from '../ceiling-semantics.js';
+import type { CeilingZone } from '../types.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
 export type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
@@ -60,6 +72,18 @@ export interface CeilingZoneSpec {
    * the mirrored centre's quadrant (sw→nw, se→sw, ne→se, nw→ne), else fail closed.
    */
   concave_fillets_open?: Partial<Record<CeilingCorner, CeilingCorner>>;
+  /**
+   * Independent annular arc strip (metres/degrees): a line/step strip swept
+   * along an arc, for transitions a rectangular zone cannot express. Angles
+   * are plan atan2(z-cz, x-cx) degrees, swept start→end (end > start).
+   * `area` remains the strip bounding box. Cannot combine with corner/fillet
+   * treatments — the arc itself is the geometry.
+   */
+  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
+  /** 吊顶框实体（2026-12-26 重构第 1 步）：轮廓+环带+各边带宽，几何全派生，见 shared/ceiling-frame.ts。 */
+  frame?: CeilingFrameSpec;
+  /** 设备舱声明（宿主分区整带作舱壳，见 shared/ceiling-bay.ts）；渲染几何仍由宿主分区/框派生，舱只供开孔物化与语义解释。 */
+  bay?: CeilingBaySpec;
   /**
    * Optional elevation coves (metres) keyed by footprint edge. A cove adds a
    * quarter-round strip along that edge where the drop fascia meets the room's
@@ -167,6 +191,14 @@ const MIRRORED_OPEN: Record<CeilingCorner, CeilingCorner> = { sw: 'nw', se: 'sw'
  * double-eyelid step, 2026-12-24) is legal: the arc eats the long edge.
  * declaration names a corner without a fillet or a quadrant that is not the
  * mirrored centre's quadrant.
+ *
+ * Compatibility rule (generic, no entity/value pinning): a concave fillet
+ * extends material `radius` past the corner along the non-consumed edge.
+ * That extension must fit within the footprint's own extent along the
+ * extension axis — otherwise the declaration is not a corner fillet of this
+ * entity but an arc strip wider than the entity itself, and rendering it
+ * would silently grow a shelf/notch the entity never declared. Such
+ * transitions must be declared as `arc_strip` instead.
  */
 function resolveConcaveFillets(zone: CeilingZoneSpec, width: number, depth: number): Record<CeilingCorner, number> | null {
   const max = Math.max(width, depth);
@@ -176,6 +208,13 @@ function resolveConcaveFillets(zone: CeilingZoneSpec, width: number, depth: numb
     if (declared === 0) continue;
     if (!Number.isFinite(declared) || declared < 0 || declared > max) return null;
     if ((zone.corner_radii?.[corner] ?? zone.corner_radius ?? 0) > 0) return null;
+    // Extension-axis compatibility: default fillets extend along the incoming
+    // edge axis, mirrored fillets along the outgoing edge axis.
+    const mirrored = Boolean(zone.concave_fillets_open?.[corner]);
+    const inAxisIsX = corner === 'nw' || corner === 'se';
+    const extensionAxisIsX = mirrored ? !inAxisIsX : inAxisIsX;
+    const extensionExtent = extensionAxisIsX ? width : depth;
+    if (declared > extensionExtent + 1e-9) return null;
     fillets[corner] = declared;
   }
   for (const [corner, open] of Object.entries(zone.concave_fillets_open ?? {}) as Array<[CeilingCorner, CeilingCorner]>) {
@@ -654,11 +693,344 @@ function buildBuckleSeams(zone: CeilingZoneSpec, area: [number, number, number, 
   return seams;
 }
 
+function resolveArcStripOutline(zone: CeilingZoneSpec): PlanPoint[] | null {
+  const arc = zone.arc_strip!;
+  const [cx, cz] = arc.center ?? [];
+  const sweep = arc.end_deg - arc.start_deg;
+  if (![cx, cz, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
+  if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius) return null;
+  if (arc.orientation !== undefined && arc.orientation !== 'horizontal' && arc.orientation !== 'vertical') return null;
+  if (sweep <= 0 || sweep > 360) return null;
+  if ((zone.corner_radius ?? 0) > 0 || Object.values(zone.corner_radii ?? {}).some((v) => v > 0)) return null;
+  if (Object.values(zone.concave_fillets ?? {}).some((v) => v > 0)) return null;
+  const steps = Math.max(8, Math.ceil(sweep / 7.5));
+  const point = (radius: number, deg: number): PlanPoint => {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + radius * Math.cos(rad), z: cz + radius * Math.sin(rad) };
+  };
+  const outline: PlanPoint[] = [];
+  for (let i = 0; i <= steps; i++) outline.push(point(arc.outer_radius, arc.start_deg + (sweep * i) / steps));
+  for (let i = steps; i >= 0; i--) outline.push(point(arc.inner_radius, arc.start_deg + (sweep * i) / steps));
+  return outline;
+}
+
+/**
+ * Vertical arc band: a line strip on a fascia plane turning along a plan arc
+ * (east fascia single-eyelid line, 2026-12-26). The visible face is the
+ * cylindrical surface at inner_radius facing the arc centre/opening, height
+ * = thickness, radial depth = outer-inner (proud of the fascia by that much).
+ * Rendered as a smooth-shaded cylindrical band with top/bottom rings and end
+ * caps — NOT as a horizontal annular slab, which reads as a shelf sunk into
+ * the wall corner. Horizontal step arcs keep the extruded-slab path.
+ */
+function buildVerticalArcBand(
+  arc: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number },
+  finishY: number,
+  height: number,
+  material: THREE.Material,
+): THREE.Mesh {
+  const [cx, cz] = arc.center;
+  const sweep = arc.end_deg - arc.start_deg;
+  const steps = Math.max(16, Math.ceil(sweep / 3.75));
+  const y0 = finishY;
+  const y1 = finishY + height;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const pt = (r: number, deg: number, y: number): [number, number, number] => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), y, cz + r * Math.sin(rad)];
+  };
+  const quad = (
+    a: [number, number, number], b: [number, number, number],
+    c: [number, number, number], d: [number, number, number],
+    na: [number, number, number], nb: [number, number, number],
+    nc: [number, number, number], nd: [number, number, number],
+  ) => {
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    nor.push(...na, ...nb, ...nc, ...na, ...nc, ...nd);
+  };
+  for (let i = 0; i < steps; i++) {
+    const d0 = arc.start_deg + (sweep * i) / steps;
+    const d1 = arc.start_deg + (sweep * (i + 1)) / steps;
+    const r0 = (d0 * Math.PI) / 180;
+    const r1 = (d1 * Math.PI) / 180;
+    // Inner cylindrical face (visible, normal toward arc centre).
+    quad(
+      pt(arc.inner_radius, d0, y0), pt(arc.inner_radius, d1, y0),
+      pt(arc.inner_radius, d1, y1), pt(arc.inner_radius, d0, y1),
+      [-Math.cos(r0), 0, -Math.sin(r0)], [-Math.cos(r1), 0, -Math.sin(r1)],
+      [-Math.cos(r1), 0, -Math.sin(r1)], [-Math.cos(r0), 0, -Math.sin(r0)],
+    );
+    // Outer cylindrical face (against fascia, normal away from centre).
+    quad(
+      pt(arc.outer_radius, d1, y0), pt(arc.outer_radius, d0, y0),
+      pt(arc.outer_radius, d0, y1), pt(arc.outer_radius, d1, y1),
+      [Math.cos(r1), 0, Math.sin(r1)], [Math.cos(r0), 0, Math.sin(r0)],
+      [Math.cos(r0), 0, Math.sin(r0)], [Math.cos(r1), 0, Math.sin(r1)],
+    );
+    // Top ring.
+    quad(
+      pt(arc.inner_radius, d0, y1), pt(arc.inner_radius, d1, y1),
+      pt(arc.outer_radius, d1, y1), pt(arc.outer_radius, d0, y1),
+      [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0],
+    );
+    // Bottom ring.
+    quad(
+      pt(arc.inner_radius, d1, y0), pt(arc.inner_radius, d0, y0),
+      pt(arc.outer_radius, d0, y0), pt(arc.outer_radius, d1, y0),
+      [0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0],
+    );
+  }
+  // End caps.
+  for (const [deg, sign] of [[arc.start_deg, -1], [arc.end_deg, 1]] as const) {
+    const rad = (deg * Math.PI) / 180;
+    const n: [number, number, number] = [-sign * Math.sin(rad), 0, sign * Math.cos(rad)];
+    const a = pt(arc.inner_radius, deg, y0);
+    const b = pt(arc.outer_radius, deg, y0);
+    const c = pt(arc.outer_radius, deg, y1);
+    const d = pt(arc.inner_radius, deg, y1);
+    if (sign > 0) quad(a, b, c, d, n, n, n, n);
+    else quad(b, a, d, c, n, n, n, n);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.userData = { part: 'vertical-arc-band', ceilingPersistent: true };
+  return mesh;
+}
+
+
+/**
+ * 吊顶框实体渲染（2026-12-26 重构第 1 步）：带体 = 外矩形减轮廓开口的挤出
+ * 实体；台阶环带 = 轮廓向开口内等距偏移的 ledge runs（fascia 边/邻 fascia
+ * 的弧段不做水平 ledge，收成贴立面线条+竖向弧带，开孔段由开孔下边框承接）。
+ * 全部几何由 shared/ceiling-frame.ts 的轮廓分段派生，无矩形分区拼凑。
+ * 非法声明返回 null（与其它非法几何同判；schema 层已 fail-closed 抛错）。
+ */
+function frameShape(points: FramePlanPoint[], cx: number, cz: number, holes: FramePlanPoint[][] = []): THREE.Shape {
+  const shape = new THREE.Shape();
+  points.forEach((point, index) => {
+    const lx = point.x - cx;
+    const ly = cz - point.z;
+    if (index === 0) shape.moveTo(lx, ly);
+    else shape.lineTo(lx, ly);
+  });
+  shape.closePath();
+  for (const hole of holes) {
+    const path = new THREE.Path();
+    hole.forEach((point, index) => {
+      const lx = point.x - cx;
+      const ly = cz - point.z;
+      if (index === 0) path.moveTo(lx, ly);
+      else path.lineTo(lx, ly);
+    });
+    path.closePath();
+    shape.holes.push(path);
+  }
+  return shape;
+}
+
+function extrudeFrameFootprint(
+  points: FramePlanPoint[],
+  holes: FramePlanPoint[][],
+  bottomY: number,
+  height: number,
+  material: THREE.Material,
+  part: string,
+): THREE.Mesh {
+  const xs = points.map((point) => point.x);
+  const zs = points.map((point) => point.z);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const geo = new THREE.ExtrudeGeometry(frameShape(points, cx, cz, holes), {
+    depth: height, bevelEnabled: false, steps: 1,
+  });
+  geo.translate(0, 0, -height);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(cx, bottomY + height + SLAB_EPS, cz);
+  mesh.userData = { part, ceilingPersistent: true };
+  return mesh;
+}
+
+function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
+  const spec = zone.frame!;
+  let resolved;
+  try {
+    resolved = resolveCeilingFrame(spec, zone);
+  } catch {
+    return null;
+  }
+  const material = new THREE.MeshStandardMaterial({
+    color: COLOR_DROP, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide,
+  });
+  const group = new THREE.Group();
+  if (resolved.form === 'body') {
+    // body：轮廓（波浪双弧采样）整体挤出实心体，底=框底、顶=框顶。
+    // 立面/底面/波浪弧面同属一个实体，无矩形盒+斜板补丁、无台阶线。
+    const body = extrudeFrameFootprint(
+      ceilingFrameBodyOutline(spec), [],
+      resolved.bottom, resolved.top - resolved.bottom, material, 'frame-body',
+    );
+    if (zone.inspection_layer) {
+      body.userData = {
+        ...body.userData,
+        inspectionLayer: zone.inspection_layer,
+        ...(zone.inspection_opacity !== undefined ? { inspectionOpacity: zone.inspection_opacity } : {}),
+      };
+    }
+    group.add(body);
+    group.userData = {
+      type: 'ceiling_zone',
+      objectId: zone.id,
+      roomId: zone.room,
+      frame: {
+        form: resolved.form,
+        contour: resolved.contour,
+        outer: resolved.outer,
+        radius: resolved.radius,
+        faces: resolved.faces,
+        widths: resolved.widths,
+        sides: interpretCeilingFrameSides(zone as CeilingZone),
+      },
+    };
+    return group;
+  }
+  const [ox1, oz1, ox2, oz2] = resolved.outer;
+  const outerRect: FramePlanPoint[] = [
+    { x: ox1, z: oz1 }, { x: ox2, z: oz1 }, { x: ox2, z: oz2 }, { x: ox1, z: oz2 },
+  ];
+  const contourPoints = ceilingFrameContourPoints(spec);
+  // 带体：外矩形 − 轮廓开口，底 = 框底，顶 = 框顶。东/南带宽 0 时角部
+  // 弧外填料仍属带体，立面由相邻平顶区承担，框不重复建面。
+  group.add(extrudeFrameFootprint(
+    outerRect, [[...contourPoints].reverse()],
+    resolved.bottom, resolved.top - resolved.bottom, material, 'frame-band',
+  ));
+
+  const segments = ceilingFrameSegments(spec);
+  // 台阶 ledge runs：连续 ledge 段拼成一条环带多边形（外轮廓段 + 内偏移段
+  // 反向闭合）；整圈 ledge 时为环带（外轮廓 + 内偏移孔）。
+  const ledgeSegments = segments.filter((segment) => segment.ledge);
+  if (ledgeSegments.length === segments.length) {
+    const innerPoints: FramePlanPoint[] = [];
+    for (const segment of segments) {
+      for (const point of segment.innerPoints) {
+        const last = innerPoints[innerPoints.length - 1];
+        if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) innerPoints.push(point);
+      }
+    }
+    group.add(extrudeFrameFootprint(
+      contourPoints, [[...innerPoints].reverse()],
+      resolved.stepBottom, resolved.stepHeight, material, 'frame-step-ring',
+    ));
+  } else if (ledgeSegments.length > 0) {
+    // 以第一个非 ledge 段为起点展开环，收集连续 ledge runs。
+    const start = segments.findIndex((segment) => !segment.ledge);
+    const ordered = [...segments.slice(start), ...segments.slice(0, start)];
+    let run: typeof segments = [];
+    const flush = () => {
+      if (run.length === 0) return;
+      const outer: FramePlanPoint[] = [];
+      const inner: FramePlanPoint[] = [];
+      for (const segment of run) {
+        for (const point of segment.outerPoints) {
+          const last = outer[outer.length - 1];
+          if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) outer.push(point);
+        }
+        for (const point of segment.innerPoints) {
+          const last = inner[inner.length - 1];
+          if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) inner.push(point);
+        }
+      }
+      group.add(extrudeFrameFootprint(
+        [...outer, ...inner.reverse()], [],
+        resolved.stepBottom, resolved.stepHeight, material, 'frame-step-ring',
+      ));
+      run = [];
+    };
+    for (const segment of ordered) {
+      if (segment.ledge) run.push(segment);
+      else flush();
+    }
+    flush();
+  }
+
+  // fascia 边台阶线：直段贴面线条（开孔段跳过，由开孔下边框承接同高线）
+  // + 邻角竖向弧带。线底 = 台阶底，与 ledge 环带同高整圈读通。
+  const [x1, z1, x2, z2] = resolved.contour;
+  const r = resolved.radius;
+  const proud = resolved.fasciaProud;
+  for (const side of ['west', 'north', 'east', 'south'] as CeilingFrameSide[]) {
+    if (resolved.faces[side] !== 'fascia') continue;
+    const vertical = side === 'east' || side === 'west';
+    const axisMin = vertical ? z1 + r : x1 + r;
+    const axisMax = vertical ? z2 - r : x2 - r;
+    const cuts: Array<[number, number]> = [];
+    let cursor = axisMin;
+    for (const opening of spec.sides[side].openings ?? []) {
+      const a = Math.max(opening.along[0], axisMin);
+      const b = Math.min(opening.along[1], axisMax);
+      if (a > cursor) cuts.push([cursor, a]);
+      cursor = Math.max(cursor, b);
+    }
+    if (cursor < axisMax) cuts.push([cursor, axisMax]);
+    for (const [a, b] of cuts) {
+      if (b - a <= 1e-9) continue;
+      const len = b - a;
+      const geo = vertical
+        ? new THREE.BoxGeometry(proud, resolved.stepHeight, len)
+        : new THREE.BoxGeometry(len, resolved.stepHeight, proud);
+      const mesh = new THREE.Mesh(geo, material);
+      const mid = (a + b) / 2;
+      const y = resolved.stepBottom + resolved.stepHeight / 2;
+      if (side === 'east') mesh.position.set(x2 - proud / 2, y, mid);
+      else if (side === 'west') mesh.position.set(x1 + proud / 2, y, mid);
+      else if (side === 'north') mesh.position.set(mid, y, z1 + proud / 2);
+      else mesh.position.set(mid, y, z2 - proud / 2);
+      mesh.userData = { part: 'frame-fascia-line', ceilingPersistent: true };
+      group.add(mesh);
+    }
+  }
+  for (const segment of segments) {
+    if (segment.kind !== 'corner' || segment.ledge || !segment.arc || r === 0) continue;
+    group.add(buildVerticalArcBand(
+      {
+        center: [segment.arc.center.x, segment.arc.center.z],
+        inner_radius: r - proud,
+        outer_radius: r,
+        start_deg: segment.arc.startDeg,
+        end_deg: segment.arc.endDeg,
+      },
+      resolved.stepBottom, resolved.stepHeight, material,
+    ));
+  }
+
+  group.userData = {
+    type: 'ceiling_zone',
+    objectId: zone.id,
+    roomId: zone.room,
+    frame: {
+      form: resolved.form,
+      contour: resolved.contour,
+      outer: resolved.outer,
+      radius: resolved.radius,
+      faces: resolved.faces,
+      widths: resolved.widths,
+      // 语义解释层（第 3 步）：边带读法随内容切换，几何同一份。
+      sides: interpretCeilingFrameSides(zone as CeilingZone),
+    },
+  };
+  return group;
+}
+
 export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): THREE.Group | null {
   if (!SOLID_TYPES.has(zone.type)) return null;
   if (!zone.area || zone.thickness === undefined) return null;
   if (zone.thickness <= 0) return null;
 
+  if (zone.frame) return buildCeilingFrame(zone);
   const [x1, z1, x2, z2] = zone.area;
   const w = x2 - x1;
   const d = z2 - z1;
@@ -681,13 +1053,15 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   const filletRadius = Math.max(fillets.nw, fillets.ne, fillets.se, fillets.sw);
   // Mixed outline (convex rounds and/or concave fillets) needs a sampled polygon
   // plus a solid prism for the sides; pure convex rounding keeps the Bézier path.
-  if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, w, d) || radius > 0 || filletRadius > 0)) return null;
+  if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, w, d) || radius > 0 || filletRadius > 0 || zone.arc_strip)) return null;
   const outline = zone.wave_edge
-    ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge)
-    : filletRadius > 0
-      ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
-      : null;
-  if (filletRadius > 0 && !outline) return null;
+    ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge, 96)
+    : zone.arc_strip
+      ? resolveArcStripOutline(zone)
+      : filletRadius > 0
+        ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
+        : null;
+  if ((filletRadius > 0 || zone.arc_strip || zone.wave_edge) && !outline) return null;
 
   // 板面饰面只读配置：声明了合法 color/gloss 就用，否则回退占位值（不推断、不混搭）。
   const declaredColor = isBuckle && zone.buckle_panel?.color !== undefined && HEX_COLOR_RE.test(zone.buckle_panel.color)
@@ -700,6 +1074,12 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     metalness: glossPbr?.metalness ?? (isBuckle ? 0.3 : 0.02),
     side: THREE.DoubleSide,
   });
+  if (zone.arc_strip?.orientation === 'vertical') {
+    const group = new THREE.Group();
+    group.add(buildVerticalArcBand(zone.arc_strip, finishY, zone.thickness, slabMat));
+    group.userData = { type: 'ceiling_zone', objectId: zone.id, roomId: zone.room };
+    return group;
+  }
   let slabGeo: THREE.BufferGeometry;
   let perimeter: THREE.Mesh | undefined;
   if (outline) {
@@ -766,14 +1146,14 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     m.userData = { part: 'skirt' };
     return m;
   };
-  const skirts = radius > 0 || filletRadius > 0 ? [] : [
+  const skirts = radius > 0 || filletRadius > 0 || zone.arc_strip || zone.wave_edge ? [] : [
       mkSkirt(w, cx, z1 + SKIRT_INSET, 0),
       mkSkirt(w, cx, z2 - SKIRT_INSET, 0),
       mkSkirt(d, x1 + SKIRT_INSET, cz, Math.PI / 2),
       mkSkirt(d, x2 - SKIRT_INSET, cz, Math.PI / 2),
     ];
 
-  const seams = isBuckle && radius === 0 && filletRadius === 0 ? buildBuckleSeams(zone, zone.area, topY) : [];
+  const seams = isBuckle && radius === 0 && filletRadius === 0 && !zone.arc_strip && !zone.wave_edge ? buildBuckleSeams(zone, zone.area, topY) : [];
   const coveRadius = Math.max(...COVE_EDGES.map((edge) => coves[edge]));
   const coveStrips: THREE.Mesh[] = [];
   if (coveRadius > 0) {

@@ -2,7 +2,7 @@
 
 <!-- 生成物，禁止手改：由 scripts/docs/current-values-render.ts 从权威源渲染（文档精简批 4）。
      重跑：npm run docs:generate-current-values；校验：npm run verify:all -- --only verify-current-values
-     inputs-fingerprint: sha256:a222f12f37b0edf248b0ebadb43346d3c0fd866c31df5e333957d922febe77d2 -->
+     inputs-fingerprint: sha256:880bd7af69efc8f1a39be65fd5fd9d72a115297ac8d4f536c5eae450952ba8d7 -->
 
 > **本表是什么**：一张回答「现在的准数是什么」的表。服务两类读者——AI（grep 到冲突值时第一步查这里，判断哪条现行）和人（不用翻 5 份文档）。
 >
@@ -44,7 +44,7 @@
 | 回路总数 | 23 路 | config/electrical-topology.yaml:5 | circuits.length=23；2026-12-05 走地整改新增 dedicated_waterbar_s1 后为 23 路；fact.circuit_count 对账 ※ |
 | 空调内机回路 | 2 路：hvac_power_living + hvac_power_bedrooms | config/electrical-topology.yaml:71,82 | 6 台内机暂并口径；厂家正式配电图确认前不冻结供电分组 |
 | 空调外机回路 | 1 路 hvac_power_outdoor_a2 | config/electrical-topology.yaml:hvac_power_outdoor_a2 | GB 55038 7.4.4 单独成路；220V 单相 / C40A+漏保 / 3×10mm²；通讯 2 芯屏蔽×2.75mm² |
-| 电气点位数 | 123 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
+| 电气点位数 | 122 个 | config/electrical-topology.yaml:15 | 即 config/electrical.yaml 条目数；点位增删必须同步此数与 fact.electrical_points_count ※ |
 | 强电箱 | 底边离地 1.65m；箱体 419×319×210mm | config/electrical.yaml:702-705 | 20 路 + 2P 进线 + 浪涌需**双排**；单/双排与进线截面待复测（pending-site-data.md #30） |
 
 ## 几何与标高
@@ -52,12 +52,12 @@
 | 口径 | 现行值 | 权威源（file:line） | 备注 |
 |---|---|---|---|
 | 结构层高/室内净高 | 2.80 m | config/house.yaml:7；survey/701_survey_corrected.yaml room_heights_mm | 业主 2026-11-27 激光实测客厅 2820 / 餐厅 2826（卧室区 2885–2910）佐证；fact.floor_height_net 由 house.yaml 派生 ※ |
-| A 区吊顶完成面 | 2.50 m | config/mep-hvac-coordination.yaml:7 | 0.32m 降板（板底 2.82−0.32）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.48，改按分区所在房间的板底（house.yaml rooms[].height，与 SceneBuilder 同源） |
+| A 区吊顶完成面 | 2.60 m | config/mep-hvac-coordination.yaml:7 | 0.32m 降板（板底 2.82−0.32）；完成面权威为 config/model/envelope/ceiling.yaml（guidance:141 明文）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.48，改按分区所在房间的板底（house.yaml rooms[].height，与 SceneBuilder 同源） |
 | B 区铝扣板完成面 | 2.50 m | config/mep-hvac-coordination.yaml:12 | 降板厚度随房间板底（厨房 2.91−0.41、主卫 2.882−0.382、客卫 2.907−0.407，完成面均 2.50）；厨房/主卫/客卫三区，空腔 = 板底 − 2.50（410 / 382 / 407mm；2026-11-12 由 0.15m 板厚下调）。2026-12-05 修正折算口径：原按全屋层高 2.80 折算显示 2.39 |
 | 厨卫铝扣板饰面 | 哑光 #f2f2ef（kitchen/master_bath/guest_bath 统一） | config/model/envelope/ceiling.yaml（ceiling_kitchen / ceiling_master_bath / ceiling_guest_bath 的 buckle_panel） | 2026-12-05 业主裁定三区统一哑光白；color 是渲染取证值、不是色号——真实色号、表面工艺与厚度待门店样板（决策门 D15 仍 open） |
-| 客餐厅面积 | 47.29 ㎡ | config/house.yaml:178；config/hvac.yaml:36 | polygon 实测；bbox 45.88 ㎡含 2.71㎡ 凹口 ※（2026-10-25 DEC-2026-10-25-R01 本体标定重算后客餐厅 44.58→43.1734㎡，凹口 1.30→2.71㎡） |
+| 客餐厅面积 | 47.32 ㎡ | config/house.yaml:178；config/hvac.yaml:36 | polygon 实测；bbox 45.88 ㎡含 2.71㎡ 凹口 ※（2026-10-25 DEC-2026-10-25-R01 本体标定重算后客餐厅 44.58→43.1734㎡，凹口 1.30→2.71㎡） |
 | 套内面积 | 94.76 ㎡ | config/house.yaml:6 | 合同净口径；与毛口径/赠送/建面三口径未闭合见 pending-site-data.md #40 ※ |
-| MEP 路线总数 | 178 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
+| MEP 路线总数 | 177 条 | config/mep-hvac-coordination.yaml:4 | 走线表 routes 条目数；fact.mep_routes_count ※ |
 
 ## 材料选型
 

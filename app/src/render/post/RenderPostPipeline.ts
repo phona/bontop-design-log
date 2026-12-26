@@ -269,6 +269,15 @@ export class RenderPostPipeline {
     return this.aoEnabled;
   }
 
+  /** 轮廓描边开关：完成面呈现模式关描边（黑边会把封板/裙边读成堆叠盒子），工程视图保持开。 */
+  setOutlineEnabled(enabled: boolean): void {
+    this.outlinePass.enabled = enabled;
+  }
+
+  isOutlineEnabled(): boolean {
+    return this.outlinePass.enabled;
+  }
+
   /**
    * 出帧相机可切换（俯视模式是正交相机）：法线 / 深度 G-buffer、遮蔽、轮廓线必须与颜色 pass 同机位。
    * GTAO 着色器按投影类型分支（PERSPECTIVE_CAMERA 宏在构造时定死），切换投影类型要同步宏并重编译。

@@ -30,6 +30,7 @@ import {
   type MepRoute,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { computeMepTakeoff, type MepTakeoffRules, type TakeoffCircuit } from '../../shared/mep-takeoff.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
@@ -51,7 +52,7 @@ function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as any[];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any[];
-  const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as any[];
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as any;
   const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
     circuits: TakeoffCircuit[];
@@ -449,9 +450,9 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     'refrigerant-trunk': ['absolute', 'vertical_to', 'absolute', 'axis_jog', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
     // 2026-11-23：穿孔后南行进梁、梁内西行到 x=3.62 再接入内机，避开回风管外包络。
     'refrigerant-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-04 主卧梁贴墙+加宽：主卧送风/冷媒路径改直连，旧 5 步 axis_run 作废
-    'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-26 局部盒：东侧墙垛进盒，删旧 z5.45 中转步
+    'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'],
     // 2026-12-03 边吊贴北墙重路由：走廊轴直通穿 w_be_west 后进带，末段北折至内机（4 步）。
-    'refrigerant-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'], // 2026-12-26客房盒内升至2.60后东行北折至内机+1步；2026-12-17 内机移门头上方经门洞回填带降标高
+    'refrigerant-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
     'refrigerant-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
     'refrigerant-dining': ['axis_run'],
   };
@@ -596,12 +597,12 @@ test('C2：标高层 2.7→2.8——只改一处声明，trunk 厨房段跟随�
   }
 });
 
-test('C2：客厅内机 x 10.3→10.5——只改一处端点声明，trunk 末步跟随、dining 不动', () => {
+test('C2：客厅内机 x 10.8→11.0（2026-12-25体验方案（42移玄关/71贴南立面，未定版）71贴南立面中心10.80）——只改一处端点声明，trunk 末步跟随、dining 不动', () => {
   const all = loadAll();
   const before = resolveMepOnly(all, all.coordination);
   const movedCeiling = JSON.parse(JSON.stringify(all.ceiling)) as any[];
   const acLiving = movedCeiling.find((p) => p.id === 'ac_living')!;
-  acLiving.x = 10.5;
+  acLiving.x = 11.0;
   assert.deepEqual(leafDiffPaths(all.ceiling, movedCeiling), [`${all.ceiling.findIndex((zone) => zone.id === 'ac_living')}.x`], '实验只能改动一处声明');
   const after = resolveMepOnly(all, all.coordination, movedCeiling);
   const rb = routeOf(before.report, 'refrigerant-trunk');

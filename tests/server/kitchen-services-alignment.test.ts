@@ -7,7 +7,7 @@ import { furnitureHostIndex, resolveFurniturePlacement } from '../../shared/furn
 import { wallSegmentsFromElements } from '../../shared/placement-indexes.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolvePointPlacementInWalls } from '../../shared/point-placement.js';
-import { parseElectricalPoints, parsePlumbingPoints } from '../../shared/project-render-facts-schema.js';
+import { parseElectricalPoints, parsePlumbingPoints, parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import {
   endpointSourcesFromFacts,
   parseMepCoordination,
@@ -59,7 +59,7 @@ test('热水器与机器人强电都有真实路由端点绑定', () => {
   const sources = endpointSourcesFromFacts({
     electrical,
     plumbing,
-    ceiling: load('config/model/envelope/ceiling.yaml'),
+    ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')),
     hvac: load('config/hvac.yaml'),
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
@@ -132,7 +132,7 @@ test('水槽与洗碗机给排水均改家具锚，路线端点随宿主单一�
   const sources = endpointSourcesFromFacts({
     electrical,
     plumbing,
-    ceiling: load('config/model/envelope/ceiling.yaml'),
+    ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')),
     hvac: load('config/hvac.yaml'),
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);
@@ -231,7 +231,7 @@ test('厨房全部墙插按批准坐标落位，回路成员与路由端点同�
   const sources = endpointSourcesFromFacts({
     electrical,
     plumbing,
-    ceiling: load('config/model/envelope/ceiling.yaml'),
+    ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')),
     hvac: load('config/hvac.yaml'),
   } as never, indexes.pointWalls, indexes.mountHosts);
   const resolved = resolveMepRoutes(coordination, sources);

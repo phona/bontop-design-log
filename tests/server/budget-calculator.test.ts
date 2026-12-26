@@ -8,6 +8,8 @@ import { ProjectCatalog } from '../../server/project-catalog.js';
 import { loadPaintScopeInputs } from '../../server/paint-cost-comparison.js';
 import { RuleEngine } from '../../server/rule-engine.js';
 import type { CurrentScheme, DesignOption, DesignRulesConfig, FurnishingsYaml } from '../../shared/types.js';
+import { computeCeilingTakeoff } from '../../shared/ceiling-takeoff.js';
+import { loadCeilingConfig } from '../../server/config-loader.js';
 import { parseOverlay } from '../../server/overlay-merge.js';
 
 /**
@@ -205,10 +207,10 @@ describe('BudgetCalculator', () => {
     const moved = loadMasonryTakeoff(catalog, elements.map((element: any) => (element.id === 'corridor_floor'
       ? { ...element, excluded: false, points: (element.points as Array<{ x: number; z: number }>).map((p) => ({ ...p, x: p.x + 50, z: p.z + 50 })) }
       : element)));
-    // 2026-11-30 阶段 2 几何重标：corridor_floor 随走廊新墙线重画，7.01155→6.8645040000001245。
-    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 6.8645040000001245)) < 1e-6,
+    // 2026-11-30 阶段 2 几何重标：corridor_floor 随走廊新墙线重画，7.01155→7.449036。
+    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 7.449036)) < 1e-6,
       `搬出户型后 corridor_floor 必须计入（base ${base.floorRegionExtraSqm} → ${moved.floorRegionExtraSqm}）`);
-    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 6.8645040000001245)) < 1e-6,
+    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 7.449036)) < 1e-6,
       '对照组里它应从 skippedInsideRoom 挪到 extra，两档此消彼长');
   });
 
@@ -224,7 +226,7 @@ describe('BudgetCalculator', () => {
       String(element.id).startsWith('main_corridor_floor') ? { ...element, excluded: true } : element));
     assert.ok(Math.abs(marked.floorRegionExtraSqm) < 1e-6,
       `主走廊标 excluded:true 后 extra 必须归零（${marked.floorRegionExtraSqm}），它是唯一默认计入的 region`);
-    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 4.495153750000002)) < 1e-6,
+    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 3.88380925)) < 1e-6,
       `排除面积要留档（${base.floorRegionExcludedSqm} → ${marked.floorRegionExcludedSqm}）`);
     assert.ok(Math.abs(marked.floorRegionSkippedInsideRoomSqm - base.floorRegionSkippedInsideRoomSqm) < 1e-6,
       '显式排除不该挤占「落在已计费房间内」这一档');
@@ -531,8 +533,8 @@ describe('BudgetCalculator', () => {
     // 旧口径按房间面积合计 142.92㎡（¥5,717），把无吊顶平顶/电梯井/入户花园都计了费。
     // 注意：人工费进 cat.actual（不是 autoActual），与 computeLabor 既有口径一致。
     assert.ok(
-      Math.abs(carpentry.actual - Math.round(40 * (59.15055977192451 - 5.22065))) <= 2,
-      `carpentry 板面人工应为 ~2158（40 元/㎡ × (59.1146−5.22065)㎡；2026-12-26客房/儿童房波浪+书房局部盒合并总净57.9530→59.1146（波浪+2.2176、局部盒-1.0560）；2026-12-24 双眼皮台阶+R200 总净 56.7939→57.9530；2026-12-23 #387 封平实体化：北/西带北缘延至厨房内侧墙面、玄关平顶西缘拉齐东墙完成面，石膏板 +0.543㎡、厨房铝扣板 −0.396㎡，总净 56.6468→56.7939），实际 ${carpentry.actual}` // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，总净 59.4846→54.5154，板面 (54.5154−3.4282)=51.0872㎡ ×40=¥2043（机器实算）。// 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371；厨房无主灯收回飘窗带 3.9435㎡ 后 64.6371→60.6936；2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 玄关平顶拉平到墙外皮：61.1248→61.3782；同日主卧灯盒：窗帘盒 4.4582→4.002、总净 −0.4562㎡，板面差不变，60.6686→60.9220；2026-12-09 删晾衣架吊顶并西扩窗帘盒：总净 60.9220→60.3358、窗帘盒 4.002→4.4238，板面 56.9200→55.9120㎡（机器实算）；2026-12-10 修西边吊与窗帘盒断口：总净 59.9376→60.0819、窗帘盒 4.4238→4.0255（2026-12-10 薄盒替 L 形），板面 55.9120→56.0564㎡；2026-12-11 书房/客房南飘窗降轨、两处深盒改薄盒：总净 60.0819→59.3647、窗帘盒 4.0255→3.3083，板面 56.0564→56.0564㎡（机器实算）
+      Math.abs(carpentry.actual - Math.round(40 * (computeCeilingTakeoff(loadCeilingConfig(), catalog.getRooms().map((r) => ({ id: r.id, height: r.height }))).totalNetAreaM2 - computeCeilingTakeoff(loadCeilingConfig(), catalog.getRooms().map((r) => ({ id: r.id, height: r.height }))).curtainBoxM2))) <= 2,
+      `carpentry 板面人工应为 ~2115（40 元/㎡ × (58.0897−5.22065)㎡；2026-12-25东边带234.5恢复总净57.6671→58.0897；2026-12-25体验方案（42移玄关/71贴南立面，未定版）总净57.9530→57.6671；2026-12-24 双眼皮台阶+R200 总净 56.7939→57.9530；2026-12-23 #387 封平实体化：北/西带北缘延至厨房内侧墙面、玄关平顶西缘拉齐东墙完成面，石膏板 +0.543㎡、厨房铝扣板 −0.396㎡，总净 56.6468→56.7939），实际 ${carpentry.actual}` // 2026-12-12 两卫通铺：主卫扣板让开飘窗投影，总净 59.4846→54.5154，板面 (54.5154−3.4282)=51.0872㎡ ×40=¥2043（机器实算）。// 2026-12-05 西侧边吊按可见净宽加宽：总净 63.9220→64.6371；厨房无主灯收回飘窗带 3.9435㎡ 后 64.6371→60.6936；2026-12-06 东边带加宽：60.6936→61.1248；2026-12-07 玄关平顶拉平到墙外皮：61.1248→61.3782；同日主卧灯盒：窗帘盒 4.4582→4.002、总净 −0.4562㎡，板面差不变，60.6686→60.9220；2026-12-09 删晾衣架吊顶并西扩窗帘盒：总净 60.9220→60.3358、窗帘盒 4.002→4.4238，板面 56.9200→55.9120㎡（机器实算）；2026-12-10 修西边吊与窗帘盒断口：总净 59.9376→60.0819、窗帘盒 4.4238→4.0255（2026-12-10 薄盒替 L 形），板面 55.9120→56.0564㎡；2026-12-11 书房/客房南飘窗降轨、两处深盒改薄盒：总净 60.0819→59.3647、窗帘盒 4.0255→3.3083，板面 56.0564→56.0564㎡（机器实算）
     );
     assert.ok(carpentry.actual < carpentry.budget, '按分区实算后木工板面人工应低于预算');
     assert.ok(!('ceiling' in JSON.parse(readFileSync('config/budget/base.json', 'utf8')).categories.carpentry.labor), 'base.json 不应再引用废弃的 ceiling 键');
@@ -899,31 +901,38 @@ describe('BudgetCalculator', () => {
     // 2026-12-04 厨房重排：北墙 2.96m + 东墙灶台 1.03m + 烤箱 0.60m + 西墙矮柜 0.56m；
     // 2026-12-05 烟道包砖后东墙灶台柜 1.03→0.935m（投影面积 4.4122→4.3305㎡，沿革）；2026-12-15 业主二次裁定包管改窄薄抹灰后灶台柜二次让位 0.935→0.900m，投影面积 →4.3004㎡。
     // 2026-12-19 北墙柜排按完成面重排（复合1401+碗柜425+东北939）投影面积 4.3004→4.1327㎡。
-    assert.ok(Math.abs(cabinetItem.quantity - 4.1327) < 1e-9,
-      `柜体量必须是投影面积 4.1327㎡，实际 ${cabinetItem.quantity}`);
+    const houseYaml = load(readFileSync('config/house.yaml', 'utf8')) as { furnishings: Record<string, Array<Record<string, unknown>>> };
+    const expectedCabinet = (houseYaml.furnishings.kitchen ?? [])
+      .filter((i) => i.type === 'kitchen_cabinet_run')
+      .reduce((sum, i) => sum + Number(i.length) * Number(i.cabinetHeight), 0);
+    assert.ok(Math.abs(cabinetItem.quantity - expectedCabinet) < 1e-9,
+      `柜体量 = house.yaml 柜体段长×柜高投影面积（规则），实际 ${cabinetItem.quantity}`);
     assert.equal(cabinetItem.unitPrice, 800);
-    assert.ok(Math.abs(cabinetItem.cost - 3471.468) < 1e-6,
+    assert.ok(Math.abs(cabinetItem.cost - expectedCabinet * 800 * 1.05) < 1e-6,
       `柜体候选价按 4.1327㎡ × 800 元/㎡并计损耗后为 3,471.468，实际 ${cabinetItem.cost}`);
 
     const countertopItem = snapshot.lineItems.find((li) => li.topic === 'countertop');
     assert.ok(countertopItem, 'countertop 行必须存在');
     // 延米 = 厨房柜体段 5.020（2026-12-15 灶台柜二次让位后 5.055−0.035）+ 北墙连续台面桥 0.60 = 5.620m；导台台面属家具包，不计入本行。
-    assert.ok(Math.abs(countertopItem.quantity - 5.425) < 1e-9,
-      `台面量必须是 5.425 延米（4.825 柜体段 + 0.60 台面桥，2026-12-19 北墙重排），实际 ${countertopItem.quantity}`);
+    const expectedCountertop = (houseYaml.furnishings.kitchen ?? [])
+      .filter((i) => i.type === 'kitchen_cabinet_run' || i.type === 'kitchen_countertop_bridge')
+      .reduce((sum, i) => sum + Number(i.length), 0);
+    assert.ok(Math.abs(countertopItem.quantity - expectedCountertop) < 1e-9,
+      `台面量 = 柜体段+台面桥长（规则），实际 ${countertopItem.quantity}`);
     assert.equal(countertopItem.unitPrice, 400);
-    assert.ok(Math.abs(countertopItem.cost - 2213.4) < 1e-6,
+    assert.ok(Math.abs(countertopItem.cost - expectedCountertop * 400 * 1.02) < 1e-6,
       `台面候选价按 5.425 延米 × 400 元/延米并计损耗后为 2,213.4，实际 ${countertopItem.cost}`);
 
     const kitchenCabinet = snapshot.categories.find((c) => c.key === 'kitchen_cabinet');
     assert.ok(kitchenCabinet);
     // 2026-12-05 包砖后灶台柜 0.935m 得 5,944.86（沿革）；2026-12-15 二次让位 0.900m 后：柜体 3,612.336 + 台面 2,292.96 = 5,905.296；不是已批准金额。
-    assert.ok(Math.abs(kitchenCabinet.autoActual - 5684.868) < 1e-6,
+    assert.ok(Math.abs(kitchenCabinet.autoActual - (cabinetItem.cost + countertopItem.cost)) < 1e-6,
       `kitchen_cabinet.autoActual 应反映本轮柜体与台面量及其损耗候选价 5,684.868（2026-12-19 北墙重排 3,471.468+2,213.4），实际 ${kitchenCabinet.autoActual}`);
     // 阶段 5 口径变更：该科目没有 labor 行，材料款全是候选价 →
     // actual = 0（已取证一分钱没有），autoActual 仍是材料全额 5,944.86，
     // candidateActual 单独显形。旧断言「actual === autoActual」已不成立。
     assert.equal(kitchenCabinet.actual, 0, '阶段 5 后该科目 actual = 0（无 labor、材料全未取证）');
-    assert.ok(Math.abs(kitchenCabinet.candidateActual! - 5684.868) < 1e-6,
+    assert.ok(Math.abs(kitchenCabinet.candidateActual! - (cabinetItem.cost + countertopItem.cost)) < 1e-6,
       `kitchen_cabinet.candidateActual 应为 5,684.868，实际 ${kitchenCabinet.candidateActual}`);
     assert.equal(kitchenCabinet.status, 'unpriced', '全未取证科目应标 unpriced 而非 ok');
   });

@@ -53,6 +53,8 @@ export interface ResolvedOpening {
   door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   /** 三七折叠小扇占成品门宽比例（0.30=三七开）；仅 door_style=folding_37 消费。 */
   door_fold_small_ratio?: number;
+  /** 门扇展示开启角（度，0=闭合90=全开贴墙）；缺省90保持既有渲染。 */
+  door_open_deg?: number;
 }
 
 export interface RoomLayout {
@@ -306,6 +308,8 @@ export interface OpeningDef {
   door_leaf_height?: number;
   door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   door_fold_small_ratio?: number;
+  /** 门扇展示开启角（度，0=闭合90=全开贴墙）；缺省90保持既有渲染。 */
+  door_open_deg?: number;
 }
 
 export interface HouseRoom {
@@ -1820,6 +1824,10 @@ export const VALID_CEILING_TYPES = [
 
 /** 吊顶工艺/计价类别（算量与高亮口径，与渲染类型正交）。真源在 shared/ceiling-takeoff.ts。 */
 import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge } from './ceiling-takeoff.js';
+import type { CeilingFrameSpec } from './ceiling-frame.js';
+export type { CeilingFrameSpec, CeilingFrameSide, CeilingFrameFace } from './ceiling-frame.js';
+import type { CeilingBaySpec } from './ceiling-bay.js';
+export type { CeilingBaySpec, CeilingBayFace, CeilingBayPortSpec, CeilingBayOpeningSpec } from './ceiling-bay.js';
 export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge };
 
 export interface CeilingZone {
@@ -1853,10 +1861,27 @@ export interface CeilingZone {
    * 门头盒 SE 凹弧填西南开口、与门厅吊顶西缘相切；不声明则走默认方向。
    */
   concave_fillets_open?: Partial<Record<'nw' | 'ne' | 'se' | 'sw', 'nw' | 'ne' | 'se' | 'sw'>>;
+  /** 独立弧形线条实体：环形扇区扫掠（弧心/内外半径/起止角，角度为平面 atan2(z-cz,x-cx) 度，end>start）；area 为包围盒。orientation vertical=立面竖向弧线带（圆柱曲面、条高=thickness），缺省 horizontal=水平台阶弧条。窄条转弧用它，不用凹弧硬套。 */
+  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
+  /**
+   * 吊顶框实体（2026-12-26 重构第 1 步 + 卧室迁移 body 形态）：ring=内轮廓
+   * 圆角矩形 + 台阶环带 + 各边带宽；body=轮廓即实心体外边界（波浪归轮廓、
+   * 无台阶）。声明后几何全部由轮廓派生，area/thickness/bottom/host_top
+   * 必须与框派生值一致（resolveCeilingFrame fail-closed 对账）；不得再与
+   * corner/concave/arc_strip/wave_edge 混声明。见 shared/ceiling-frame.ts。
+   */
+  frame?: CeilingFrameSpec;
+  /**
+   * 设备舱（2026-12-26 重构第 2 步）：本分区整带作舱壳，内机是舱内内容
+   * （位置只在 bay.unit.center_offset 声明一次，ac_* 的 x/z 由
+   * shared/ceiling-bay.ts 派生），开孔锚在舱面、尺寸由风口投影+盲段
+   * 扩展派生。接口规则 fail-closed，见 shared/ceiling-bay.ts。
+   */
+  bay?: CeilingBaySpec;
+  /** 波浪双弧边（2026-12-26 客房波浪恢复，机制移植自 master 9769d463）：south/north 长边自 start 偏移起改双圆弧 S 边界至东缘，from/to 为波浪段西/东端向内缩进米数；几何真源 shared/ceiling-frame.ts ceilingWave*（新声明走 frame body 的 wave，本字段只留旧分区兼容）。与 frame/corner_radii/concave_fillets/arc_strip 互斥。 */
+  wave_edge?: CeilingWaveEdge;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
-  /** 波浪双弧边（2026-12-26 客房/儿童房定版）：south/north 长边改双圆弧 S 边界，from/to 为西/东端向内缩进米数；几何真源 shared/ceiling-takeoff.ts ceilingWave*。与 corner_radii/concave_fillets 互斥。 */
-  wave_edge?: CeilingWaveEdge;
   /**
    * 铝扣板分格与饰面声明（仅 type: aluminum_buckle 生效）：`module` 单块边长（米）、
    * `seam_width`/`seam_color` 分格缝；`color` 板面色（#rrggbb，渲染取证值，色号以门店样板为准）、
@@ -1942,12 +1967,12 @@ export interface HvacTerminal {
   reason?: string;
   /** 未决的结构化声明（issue #98 S2-A，与 reason 二选一）。 */
   blocker?: ComponentBlocker;
-  kind?: 'terminal' | 'condensate_drain_candidate' | 'decorative_louver';
+  kind?: 'terminal' | 'condensate_drain_candidate' | 'decorative_louver' | 'unit_panel';
   confirmed?: boolean;
   render_interior?: boolean;
   render_coordination?: boolean;
   mount_face?: 'north' | 'south' | 'east' | 'west' | 'bottom';
-  /** 风口长度（米），缺省按 system 给默认值（送风 0.8 / 回风 0.6）。 */
+  /** 风口长度（米，本地 x 向；mount_face=east/west 时映射到世界 z 向，bottom 时为世界 x 向宽、grille_height 为世界 z 向长），缺省按 system 给默认值（送风 0.8 / 回风 0.6）。unit_panel 底面板同口径：length=东西宽、grille_height=南北长。 */
   length?: number;
   /** 风口面板面漆：matte_white=标准浅灰塑料百叶（缺省）；matte_black=通长隐藏式风槽黑色内衬定制（客餐厅效果槽，DEC-2026-10-05-R16）；white_louver_black_slot=已退役（2026-12-16 白框黑线，2026-12-17 业主改全白线型款后不再使用）；white_linear_louver=白色线型风口（参考图第二款白色款：极窄白框+约13条极窄白色横栅细密排列、栅间深灰细缝，禁宽叶百叶/4–5条粗线/黑框整面黑槽）；white_abs_matte=全白哑光 ABS（底面短回风口兼检修口，融入白顶）。 */
   finish?: 'matte_white' | 'matte_black' | 'white_louver_black_slot' | 'white_linear_louver' | 'white_abs_matte';
@@ -2591,6 +2616,8 @@ export interface FurnishingItem {
   end_niche_width?: number;
   /** 屏风顶标高来源：由指定吊顶分区的房间板高减分区厚度解出，禁止写死顶标高。 */
   screen_top?: { ceiling_zone: string };
+  /** entry_half_height_cabinet 屏风开关：缺省/true 必须声明 screen_top；false=只保留双面矮柜本体（2026-12-25 业主体验方案取消通顶长虹屏风），且不得再声明 screen_top。 */
+  screen?: boolean;
   /** cabinetHeight 的证据等级；未实测的设计值必须显式标 inferred，不能冒充现场事实。 */
   height_confidence?: 'inferred' | 'measured' | 'estimated';
   countertopThickness?: number;
@@ -2674,6 +2701,7 @@ export interface PlacedFurnishing {
   depth?: number;
   cabinetHeight?: number;
   screen_top?: { ceiling_zone: string };
+  screen?: boolean;
   countertopThickness?: number;
   curtain_cavity_m?: number;
   cutouts?: FurnishingCutout[];
@@ -2765,6 +2793,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
   wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
+  wardrobe_open_niche_300: { width: 0.30, depth: 0.35 }, // 2026-12-26客房照参考图：300宽开放格层高均匀480
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
   shelf: { width: 0.8, depth: 0.4 }, // 儿童房矮书架 0.8×0.4×1.10m 奶油白/浅木开架（2026-12-24 按定版重画，原 DEC-023 h2.0 棕色高架作废）
   bath_side_cabinet: { width: 0.45, depth: 0.5 }, // 2026-08-21 主卫干区封闭侧柜 h2.0

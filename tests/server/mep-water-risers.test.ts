@@ -34,6 +34,7 @@ import {
   resolveMepRoutes,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { resolveLayout } from '../../server/layout-resolver.js';
 import type { FurnishingsYaml, VertexLayoutYaml } from '../../shared/types.js';
@@ -51,7 +52,7 @@ function loadResolution() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as any[];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any[];
-  const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as any[];
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as any;
   const geometry = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as VertexLayoutYaml;
   const layout = resolveLayout(geometry);

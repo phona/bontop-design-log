@@ -30,6 +30,24 @@ describe('buildCeilingZone', () => {
     expect(skirts).toHaveLength(4);
   });
 
+  it('arc_strip vertical: fascia arc band is a cylindrical vertical strip, invalid orientation fails closed', () => {
+    const g = buildCeilingZone({
+      ...dropZone, id: 'arc-v', area: [10.786, 1.5525, 10.986, 1.7525], thickness: 0.03, bottom: 2.63, host_top: 2.66,
+      arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0, orientation: 'vertical' },
+    })!;
+    expect(g).not.toBeNull();
+    const band = g.children.find((child) => child.userData.part === 'vertical-arc-band');
+    expect(band).toBeDefined();
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.63, 3);
+    expect(box.max.y).toBeCloseTo(2.66, 3);
+    expect(box.max.x).toBeCloseTo(10.986, 3);
+    expect(box.min.z).toBeCloseTo(1.5525, 3);
+    const bad = { ...dropZone, id: 'arc-v', area: [10.786, 1.5525, 10.986, 1.7525] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0, orientation: 'diagonal' as never } })).toBeNull();
+  });
+
   it('aluminum_buckle: metalness 0.3', () => {
     const g = buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15 })!;
     const slab = g.children.find((c) => c.userData.part === 'slab') as THREE.Mesh;
@@ -235,6 +253,35 @@ describe('buildCeilingZone', () => {
     expect(buildCeilingZone({ ...base, concave_fillets: { se: -0.1 } })).toBeNull();
   });
 
+  it('concave_fillets: extension beyond the footprint extent on its axis is rejected (rule, not entity)', () => {
+    // 窄条挂大半径：外延超过实体在外延轴向的自身尺度 → 不是角部处理，须改 arc_strip。
+    const strip = { ...dropZone, id: 'strip', area: [10.976, 1.5625, 10.986, 2.65] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...strip, concave_fillets: { nw: 0.19 } })).toBeNull();
+    // 同半径挂在外延轴向尺度足够的带体上合法。
+    const band = { ...dropZone, id: 'band', area: [10.60, 1.5625, 10.986, 2.65] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...band, concave_fillets: { nw: 0.19 } })).not.toBeNull();
+    // 镜像凹弧同理（外延轴换到出边方向）。
+    expect(buildCeilingZone({ ...strip, area: [10.976, 4.11, 10.986, 4.29], concave_fillets: { sw: 0.19 }, concave_fillets_open: { sw: 'nw' } })).toBeNull();
+  });
+
+  it('arc_strip: annular sector renders within its bounding box; invalid declarations fail closed', () => {
+    const g = buildCeilingZone({
+      ...dropZone, id: 'arc', area: [10.786, 1.5525, 10.986, 1.7525], thickness: 0.03,
+      arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 },
+    })!;
+    expect(g).not.toBeNull();
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.x).toBeCloseTo(10.786, 3);
+    expect(box.max.x).toBeCloseTo(10.986, 3);
+    expect(box.min.z).toBeCloseTo(1.5525, 3);
+    expect(box.max.z).toBeCloseTo(1.7525, 3);
+    const bad = { ...dropZone, id: 'arc', area: [10.786, 1.5525, 10.986, 1.7525] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.20, outer_radius: 0.19, start_deg: -90, end_deg: 0 } })).toBeNull();
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: 0, end_deg: -90 } })).toBeNull();
+    expect(buildCeilingZone({ ...bad, concave_fillets: { nw: 0.1 }, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 } })).toBeNull();
+  });
+
   it('aluminum_buckle: seams only with buckle_panel on a square footprint', () => {
     const noPanel = buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15, area: [7.20, 0.00, 10.80, 2.40] })!;
     expect(noPanel.children.filter((child) => child.userData.part === 'buckle-seam')).toHaveLength(0);
@@ -309,5 +356,98 @@ describe('buildCeilingZone', () => {
   it('returns null when thickness <= 0', () => {
     expect(buildCeilingZone({ ...dropZone, thickness: 0 })).toBeNull();
     expect(buildCeilingZone({ ...dropZone, thickness: -0.1 })).toBeNull();
+  });
+});
+
+describe('buildCeilingZone frame（框实体，2026-12-26 重构第 1 步）', () => {
+  const frameZone = {
+    id: 'frame_probe',
+    room: 'living_dining',
+    type: 'drop',
+    thickness: 0.22,
+    bottom: 2.60,
+    host_top: 2.82,
+    area: [0.65, 0.80, 4.00, 3.00] as [number, number, number, number],
+    frame: {
+      contour: [1.00, 1.00, 4.00, 3.00] as [number, number, number, number],
+      corner_radius: 0.20,
+      bottom: 2.60,
+      drop: 0.22,
+      step: { width: 0.04, height: 0.03, fascia_proud: 0.01 },
+      sides: {
+        west: { width: 0.35, face: 'band' as const },
+        north: { width: 0.20, face: 'band' as const },
+        east: { width: 0, face: 'fascia' as const, openings: [{ along: [1.60, 2.40] as [number, number] }] },
+        south: { width: 0, face: 'flat' as const },
+      },
+    },
+  };
+
+  it('带体/台阶环带/fascia 线条与弧带由轮廓派生，标高与包围盒正确', () => {
+    const g = buildCeilingZone(frameZone)!;
+    expect(g).not.toBeNull();
+    const parts = g.children.map((child) => child.userData.part);
+    expect(parts).toContain('frame-band');
+    expect(parts).toContain('frame-step-ring');
+    expect(parts).toContain('frame-fascia-line');
+    expect(parts.filter((part) => part === 'vertical-arc-band')).toHaveLength(2);
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.60, 2); // +SLAB_EPS 2mm 抗闪烁偏移（既有口径）
+    expect(box.max.y).toBeCloseTo(2.82, 2);
+    expect(box.min.x).toBeCloseTo(0.65, 3);
+    expect(box.max.x).toBeCloseTo(4.00, 3);
+    expect(box.min.z).toBeCloseTo(0.80, 3);
+    expect(box.max.z).toBeCloseTo(3.00, 3);
+    // 台阶环带底 = 框底 + 台阶高；fascia 线条不进开孔段（无水平搁板）
+    const step = g.children.find((child) => child.userData.part === 'frame-step-ring')!;
+    const stepBox = new THREE.Box3().setFromObject(step);
+    expect(stepBox.min.y).toBeCloseTo(2.63, 2);
+    expect(stepBox.max.x).toBeLessThan(4.00 - 0.15);
+    const lines = g.children.filter((child) => child.userData.part === 'frame-fascia-line');
+    for (const line of lines) {
+      const lineBox = new THREE.Box3().setFromObject(line);
+      expect(lineBox.min.y).toBeCloseTo(2.63, 3);
+      const overlapsOpening = lineBox.max.z > 1.60 + 1e-6 && lineBox.min.z < 2.40 - 1e-6;
+      expect(overlapsOpening).toBe(false);
+    }
+  });
+
+  it('body 框：波浪轮廓单实体挤出，无台阶/斜板补丁，包围盒=轮廓', () => {
+    const bodyZone = {
+      id: 'body_probe', room: 'bedroom_se', type: 'drop',
+      thickness: 0.385, bottom: 2.50, host_top: 2.885,
+      area: [10, 4, 13, 5] as [number, number, number, number],
+      frame: {
+        form: 'body' as const,
+        contour: [10, 4, 13, 5] as [number, number, number, number],
+        corner_radius: 0, bottom: 2.50, drop: 0.385,
+        wave: { edge: 'south' as const, from: 0, to: 0.36, start: 2.1 },
+        sides: {
+          west: { width: 0, face: 'fascia' as const },
+          north: { width: 0, face: 'flat' as const },
+          east: { width: 0, face: 'flat' as const },
+          south: { width: 0, face: 'fascia' as const, openings: [{ along: [10.2, 11.15] as [number, number] }] },
+        },
+      },
+    };
+    const g = buildCeilingZone(bodyZone)!;
+    expect(g).not.toBeNull();
+    expect(g.children.map((child) => child.userData.part)).toEqual(['frame-body']);
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.50, 2);
+    expect(box.max.y).toBeCloseTo(2.885, 2);
+    expect(box.min.x).toBeCloseTo(10, 3);
+    expect(box.max.x).toBeCloseTo(13, 3);
+    expect(box.min.z).toBeCloseTo(4, 3);
+    expect(box.max.z).toBeCloseTo(5, 3);
+  });
+
+  it('非法框声明 fail-closed 返回 null', () => {
+    const badRadius = { ...frameZone, frame: { ...frameZone.frame, corner_radius: 2 } };
+    expect(buildCeilingZone(badRadius)).toBeNull();
+    const drifted = { ...frameZone, area: [0, 0, 4, 3] as [number, number, number, number] };
+    expect(buildCeilingZone(drifted)).toBeNull();
   });
 });

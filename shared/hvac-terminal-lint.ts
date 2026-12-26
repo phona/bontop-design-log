@@ -23,6 +23,7 @@
 import type { CeilingZone, HvacAnchor, HvacRoute, HvacTerminal } from './types.js';
 import type { ResolvedMepRoute } from './mep-hvac-coordination-schema.js';
 import { normalizeCeilingZone } from './ceiling-zone.js';
+import { ceilingWaveOffset } from './ceiling-frame.js';
 
 export type HvacTerminalLintLevel = 'error' | 'warning';
 export interface HvacTerminalLintIssue {
@@ -87,27 +88,55 @@ export const LD_DECO_ROW_EPSILON_M = 0.005;
  */
 export interface LdDecoIntentionalBlank {
   mount_face: 'north' | 'south' | 'east' | 'west' | 'bottom';
+  /** 行平面坐标：axis=x 行为 z，axis=z 行为 x（玄关西立面行 + 42机底面板纵列，2026-12-25 泛化）。 */
   z: number;
+  /** 沿行轴的空白起止：axis=x 时为 x 范围，axis=z 时为 z 范围。 */
   x1: number;
   x2: number;
+  /** 行轴，缺省 x（客餐厅设备带南北立面行）；玄关西立面行与42机底面板纵列沿 z。 */
+  axis?: 'x' | 'z';
   basis: string;
 }
 export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
-    mount_face: 'north', z: 4.30, x1: 7.4005, x2: 8.2005,
-    basis: '2026-12-24 业主裁定R200定版：北行西装饰段收到西南角切点 x=8.2005，空白扩至 [7.4005,8.2005]（西带/弧面不贴百叶）；历史：R18 附则：与 ceiling_dining_west_band 正交交接、不贴百叶（hvac.yaml supply_dining reason；phase5-survey.md §3-7 北行缺口）；2026-11-27 量房回填：空白西端随客厅西墙 7.20→7.15 外延至 7.15，东端 7.70 不动；2026-11-30 阶段 2 重标：客厅西墙随 ceiling_living 带西界 7.15→7.4005，空白西端随之 7.15→7.4005（hvac.yaml supply_living reason 已登记）',
-  },
-  {
-    mount_face: 'south', z: 5.52, x1: 12.9404, x2: 13.4704,
-    basis: '2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09',
+    mount_face: 'south', z: 5.52, x1: 12.9904, x2: 13.4704,
+    basis: '2026-12-26 重构第 4 步客厅框东内缘东移至 13.0204、东装饰段延至 12.9904 恢复 30mm 净距，空白西端随之东移；2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09；2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，东装饰段收到 x=12.9404，本空白不变',
   },
   {
     mount_face: 'south', z: 5.52, x1: 7.4005, x2: 7.6505,
-    basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）',
+    basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）；2026-12-25 体验方案功能槽东移居中后西装饰段延至 x=9.60，本空白不变',
   },
   {
-    mount_face: 'north', z: 4.30, x1: 10.6655, x2: 13.4704,
-    basis: '2026-12-24 业主裁定R200定版：北行东装饰段收到东南角切点 x=10.6655（东立面10.8655−0.20），玄关侧不再延、弧面不包百叶，空白 [10.6655,13.4704]；历史：2026-12-16 侧长底短定型北行东端留0.25m实心白边（曾收到x=13.2204）',
+    mount_face: 'west', z: 10.6655, x1: 1.5525, x2: 2.65, axis: 'z',
+    basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=10.986（2026-12-26 框实体迁移后齐柱西面，原 11.06）、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=1.5525（框迁移后玄关北缘） 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
+  },
+  {
+    mount_face: 'bottom', z: 10.8495, x1: 1.5525, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：42机下出工程面板列x[11.13,11.21]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
+  },
+  {
+    mount_face: 'bottom', z: 10.8495, x1: 3.88, x2: 4.30, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：同上，下出面板列以南至玄关吊顶南缘实心空白',
+  },
+  {
+    mount_face: 'bottom', z: 11.162, x1: 1.5525, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：42机回风工程面板列x[11.39,11.575]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
+  },
+  {
+    mount_face: 'bottom', z: 11.162, x1: 3.88, x2: 4.30, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：同上，回风面板列以南实心空白',
+  },
+  {
+    mount_face: 'west', z: 10.6655, x1: 4.11, x2: 4.30, axis: 'z',
+    basis: '2026-12-25 业主体验方案（未定版）：同上，百叶南端 z=4.11 以南至玄关吊顶南缘 z=4.30 为实心封板有意空白（双眼皮台阶顺弧段在其下，不包百叶）。厂家模板未核，方案反转则本登记随行删除',
+  },
+  {
+    mount_face: 'west', z: 10.6655, x1: 1.7575, x2: 2.65, axis: 'z',
+    basis: '2026-12-26 端点修正：餐厅框东立面行北界随北带205从北墙面算至z1.7575，百叶北端以北实心封板空白（与玄关行同面不同界，各登记一份）',
+  },
+  {
+    mount_face: 'west', z: 10.6655, x1: 4.11, x2: 4.30, axis: 'z',
+    basis: '2026-12-26 端点修正：餐厅框东立面行南段实心封板空白（与玄关行同面不同界，各登记一份）',
   },
 ];
 
@@ -131,7 +160,32 @@ function bandZones(ceiling: readonly CeilingZone[]): CeilingZone[] {
 /** 侧装口享面容差（见 TERMINAL_FACE_PLANE_TOLERANCE_M），底装/检修口必须严格在界内。 */
 function zoneContainsPoint(zone: CeilingZone, x: number, z: number, sideTolerance: number): boolean {
   const [x1, z1, x2, z2] = zone.area as [number, number, number, number];
-  return x >= x1 - sideTolerance && x <= x2 + sideTolerance && z >= z1 - sideTolerance && z <= z2 + sideTolerance;
+  if (!(x >= x1 - sideTolerance && x <= x2 + sideTolerance && z >= z1 - sideTolerance && z <= z2 + sideTolerance)) {
+    return false;
+  }
+  // 框实体 area 是外矩形、轮廓内是开口（原顶）：开口内的口不算落在框带内
+  // （客厅框北边邻舱百叶行 z 在轮廓内侧，宿主是设备横带不是客厅框）；
+  // 立面边终端压在轮廓边界上（餐厅东立面百叶）仍算宿主。转角弧按轮廓
+  // 包围盒近似（弧外角部小三角保守判开口）。
+  if (zone.frame?.form === 'body') {
+    // body 轮廓内即体内；波浪缩进段是体外（柜顶/开放格上方不是吊顶带），
+    // 按轮廓波浪边界判，不按包围矩形冒充。
+    const wave = zone.frame.wave;
+    if (wave) {
+      const [cx1, cz1, cx2, cz2] = zone.frame.contour;
+      const start = wave.start ?? 0;
+      const end = wave.end ?? (cx2 - cx1);
+      const segW = end - start;
+      const t = segW > 0 ? Math.min(1, Math.max(0, (x - cx1 - start) / segW)) : 0;
+      const inset = x <= cx1 + start ? wave.from : x >= cx1 + end ? wave.to : ceilingWaveOffset(wave, segW, t);
+      if (wave.edge === 'south' && z > cz2 - inset + sideTolerance) return false;
+      if (wave.edge === 'north' && z < cz1 + inset - sideTolerance) return false;
+    }
+  } else if (zone.frame) {
+    const [cx1, cz1, cx2, cz2] = zone.frame.contour;
+    if (x > cx1 + 1e-9 && x < cx2 - 1e-9 && z > cz1 + 1e-9 && z < cz2 - 1e-9) return false;
+  }
+  return true;
 }
 
 function terminalFaceTolerance(terminal: HvacTerminal): number {
@@ -240,9 +294,28 @@ export function lintHvacAccessOffsets(input: Pick<HvacTerminalLintInput, 'termin
 
 interface LdDecoSegment { terminal: HvacTerminalWithOffset; start: number; end: number; }
 
+function rowAxis(terminal: HvacTerminalWithOffset): 'x' | 'z' {
+  // east/west 立面行的长度沿 z（玄关西立面百叶拉通南北向）。
+  // bottom 纵列（2026-12-25 手册修正）：42机底面板两条工程面板沿南北长1000，
+  // length=东西宽、grille_height=南北长，grille_height>length 时行轴为 z、行平面为 x 列心；
+  // 常规底面短回风（length>grille_height）仍沿 x。
+  if (terminal.mount_face === 'east' || terminal.mount_face === 'west') return 'z';
+  if (terminal.mount_face === 'bottom' && (terminal.grille_height ?? 0) > (terminal.length ?? 0)) return 'z';
+  return 'x';
+}
+
+function rowPlane(terminal: HvacTerminalWithOffset): number {
+  return rowAxis(terminal) === 'z' ? terminal.position.x : terminal.position.z;
+}
+
 function segmentOf(terminal: HvacTerminalWithOffset): LdDecoSegment | undefined {
   if (terminal.length === undefined) return undefined;
-  return { terminal, start: terminal.position.x - terminal.length / 2, end: terminal.position.x + terminal.length / 2 };
+  if (rowAxis(terminal) === 'z' && terminal.mount_face === 'bottom') {
+    if (terminal.grille_height === undefined) return undefined;
+    return { terminal, start: terminal.position.z - terminal.grille_height / 2, end: terminal.position.z + terminal.grille_height / 2 };
+  }
+  const center = rowAxis(terminal) === 'z' ? terminal.position.z : terminal.position.x;
+  return { terminal, start: center - terminal.length / 2, end: center + terminal.length / 2 };
 }
 
 /**
@@ -257,100 +330,98 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
   const deco = terminals.filter((terminal) => terminal.kind === 'decorative_louver');
   if (deco.length === 0) return issues;
   const bands = bandZones(ceiling);
-  // 带分区 = 含最多装饰段的分区：相邻分区共享边线（ceiling_living 北缘 z=4.30 与
-  // ceiling_entry_foyer 南缘同线），边界段会同时命中两个 bbox——按多数决解出宿主带，
-  // 真并列（无法唯一）才报歧义。
-  const ranked = bands
-    .map((zone) => ({
-      zone,
-      hits: deco.filter((segment) => {
-        const tolerance = terminalFaceTolerance(segment);
-        return zoneContainsPoint(zone, segment.position.x, segment.position.z, tolerance);
-      }).length,
-    }))
-    .filter((entry) => entry.hits > 0)
-    .sort((a, b) => b.hits - a.hits);
-  if (ranked.length === 0 || (ranked.length > 1 && ranked[0]!.hits === ranked[1]!.hits)) {
-    const tied = ranked.filter((entry) => entry.hits === (ranked[0]?.hits ?? 0)).map((entry) => entry.zone.id);
+  // 宿主带逐带解析（2026-12-25 泛化）：装饰段可分布在多个吊顶带（客厅设备带南行 +
+  // 玄关西立面行），每个含装饰段的带各自做行铺满判定；旧「多数决唯一带」在两带
+  // 各 2 段时误报歧义。段中心同时命中相邻带（共享边线）时两带都查，段端越界即红。
+  const hostBands = bands.filter((zone) => deco.some((segment) =>
+    zoneContainsPoint(zone, segment.position.x, segment.position.z, terminalFaceTolerance(segment))));
+  if (hostBands.length === 0) {
     issues.push(issue('error', 'ld_deco_band_zone_ambiguous',
-      `装饰段的宿主带无法唯一解析（并列：${tied.join(', ') || '无任何分区命中'}）——LD-deco 带边界检查挂起`, deco[0]!.id));
+      '装饰段不落在任何吊顶分区内——LD-deco 带边界检查挂起', deco[0]!.id));
     return issues;
   }
-  const band = ranked[0]!.zone;
-  const bandX1 = (band.area as [number, number, number, number])[0];
-  const bandX2 = (band.area as [number, number, number, number])[2];
 
-  // 行分组：带内、声明了长度的 terminal，按 (mount_face, z) 聚合（z 用 0.005 容差吸手改抖动）。
-  interface Row { mountFace: string; z: number; segments: LdDecoSegment[]; }
-  const rows: Row[] = [];
-  for (const terminal of terminals) {
-    if (terminal.kind === 'condensate_drain_candidate') continue;
-    const tolerance = terminalFaceTolerance(terminal);
-    if (!zoneContainsPoint(band, terminal.position.x, terminal.position.z, tolerance)) continue;
-    if (terminal.mount_face === undefined) continue;
-    const segment = segmentOf(terminal);
-    if (!segment) continue;
-    const row = rows.find((candidate) => candidate.mountFace === terminal.mount_face && Math.abs(candidate.z - terminal.position.z) <= LD_DECO_ROW_EPSILON_M);
-    if (row) row.segments.push(segment);
-    else rows.push({ mountFace: terminal.mount_face, z: terminal.position.z, segments: [segment] });
-  }
-
-  const blanksFor = (row: Row): LdDecoIntentionalBlank[] => LD_DECO_INTENTIONAL_BLANKS.filter((blank) =>
-    blank.mount_face === row.mountFace && Math.abs(blank.z - row.z) <= LD_DECO_ROW_EPSILON_M).sort((a, b) => a.x1 - b.x1);
-
-  for (const row of rows) {
-    const hasDeco = row.segments.some((segment) => segment.terminal.kind === 'decorative_louver');
-    const blanks = blanksFor(row);
-    if (!hasDeco) {
-      if (blanks.length > 0) {
-        issues.push(issue('warning', 'ld_deco_blank_row_missing',
-          `登记的有意空白所在行 (${row.mountFace}, z=${row.z}) 已没有任何段——空白登记失去宿主行，请复核登记或行位`, row.segments[0]?.terminal.id));
-      }
-      continue;
+  for (const band of hostBands) {
+    const area = band.area as [number, number, number, number];
+    // 行分组：带内、声明了长度的 terminal，按 (mount_face, 行平面坐标) 聚合。
+    interface Row { mountFace: string; plane: number; axis: 'x' | 'z'; segments: LdDecoSegment[]; }
+    const rows: Row[] = [];
+    for (const terminal of terminals) {
+      if (terminal.kind === 'condensate_drain_candidate') continue;
+      const tolerance = terminalFaceTolerance(terminal);
+      if (!zoneContainsPoint(band, terminal.position.x, terminal.position.z, tolerance)) continue;
+      if (terminal.mount_face === undefined) continue;
+      const segment = segmentOf(terminal);
+      if (!segment) continue;
+      const plane = rowPlane(terminal);
+      const row = rows.find((candidate) => candidate.mountFace === terminal.mount_face && Math.abs(candidate.plane - plane) <= LD_DECO_ROW_EPSILON_M);
+      if (row) row.segments.push(segment);
+      else rows.push({ mountFace: terminal.mount_face, plane, axis: rowAxis(terminal), segments: [segment] });
     }
-    const rowId = `行 (${row.mountFace}, z=${row.z})`;
-    for (const segment of row.segments) {
-      if (segment.terminal.length === undefined) {
-        issues.push(issue('error', 'ld_deco_row_segment_without_length', `${rowId} 的 ${segment.terminal.id} 未声明 length，无法参与铺满判定`, segment.terminal.id));
+
+    const blanksFor = (row: Row): LdDecoIntentionalBlank[] => LD_DECO_INTENTIONAL_BLANKS.filter((blank) =>
+      blank.mount_face === row.mountFace && (blank.axis ?? 'x') === row.axis
+      && Math.abs(blank.z - row.plane) <= LD_DECO_ROW_EPSILON_M).sort((a, b) => a.x1 - b.x1);
+
+    for (const row of rows) {
+      const hasDeco = row.segments.some((segment) => segment.terminal.kind === 'decorative_louver');
+      const blanks = blanksFor(row);
+      if (!hasDeco) {
+        if (blanks.length > 0) {
+          issues.push(issue('warning', 'ld_deco_blank_row_missing',
+            `登记的有意空白所在行 (${row.mountFace}, ${row.axis === 'z' ? 'x' : 'z'}=${row.plane}) 已没有任何装饰段——空白登记失去宿主行，请复核登记或行位`, row.segments[0]?.terminal.id));
+        }
+        continue;
       }
-      if (segment.start < bandX1 - LD_DECO_EXACT_EPSILON_M || segment.end > bandX2 + LD_DECO_EXACT_EPSILON_M) {
-        issues.push(issue('error', 'ld_deco_row_out_of_band',
-          `${rowId} 的 ${segment.terminal.id} 段 [${segment.start.toFixed(3)},${segment.end.toFixed(3)}] 越出带边界 [${bandX1},${bandX2}]`, segment.terminal.id));
-      }
-      for (const blank of blanks) {
-        if (segment.start < blank.x2 - LD_DECO_EXACT_EPSILON_M && segment.end > blank.x1 + LD_DECO_EXACT_EPSILON_M) {
-          issues.push(issue('error', 'ld_deco_row_fills_intentional_blank',
-            `${rowId} 的 ${segment.terminal.id} 段 [${segment.start.toFixed(3)},${segment.end.toFixed(3)}] 压进 R18 有意空白 [${blank.x1},${blank.x2}]`
-            + `——不许为了铺满把有意空白堵上（${blank.basis}）`, segment.terminal.id));
+      // 框实体带边界取内轮廓（立面边在轮廓上），不取外矩形 area——
+      // 北带外缘不是东立面百叶行的铺满边界（2026-12-26 框迁移）。
+      const contour = (band as { frame?: { contour: [number, number, number, number] } }).frame?.contour;
+      const bandStart = row.axis === 'z' ? (contour ? contour[1] : area[1]) : (contour ? contour[0] : area[0]);
+      const bandEnd = row.axis === 'z' ? (contour ? contour[3] : area[3]) : (contour ? contour[2] : area[2]);
+      const rowId = `行 (${band.id} ${row.mountFace}, ${row.axis === 'z' ? 'x' : 'z'}=${row.plane})`;
+      for (const segment of row.segments) {
+        if (segment.start < bandStart - LD_DECO_EXACT_EPSILON_M || segment.end > bandEnd + LD_DECO_EXACT_EPSILON_M) {
+          issues.push(issue('error', 'ld_deco_row_out_of_band',
+            `${rowId} 的 ${segment.terminal.id} 段 [${segment.start.toFixed(3)},${segment.end.toFixed(3)}] 越出带边界 [${bandStart},${bandEnd}]`, segment.terminal.id));
+        }
+        for (const blank of blanks) {
+          if (segment.start < blank.x2 - LD_DECO_EXACT_EPSILON_M && segment.end > blank.x1 + LD_DECO_EXACT_EPSILON_M) {
+            issues.push(issue('error', 'ld_deco_row_fills_intentional_blank',
+              `${rowId} 的 ${segment.terminal.id} 段 [${segment.start.toFixed(3)},${segment.end.toFixed(3)}] 压进有意空白 [${blank.x1},${blank.x2}]`
+              + `——不许为了铺满把有意空白堵上（${blank.basis}）`, segment.terminal.id));
+          }
         }
       }
-    }
-    const sorted = [...row.segments].sort((a, b) => a.start - b.start);
-    let cursor = bandX1;
-    let blankIndex = 0;
-    for (const segment of sorted) {
-      if (blankIndex < blanks.length && Math.abs(cursor - blanks[blankIndex].x1) <= LD_DECO_EXACT_EPSILON_M
-        && Math.abs(segment.start - blanks[blankIndex].x1) > LD_DECO_EXACT_EPSILON_M
-        && segment.start >= blanks[blankIndex].x2 - LD_DECO_EXACT_EPSILON_M) {
-        cursor = blanks[blankIndex].x2;
-        blankIndex += 1;
+      const sorted = [...row.segments].sort((a, b) => a.start - b.start);
+      let cursor = bandStart;
+      // 同一平面可有两行不同带边界（餐厅框东立面与玄关西面共面），
+      // 空白按游标位置匹配消费，不假设单行顺序。
+      const remainingBlanks = [...blanks];
+      const consumeBlankAtCursor = (nextStart: number): boolean => {
+        const i = remainingBlanks.findIndex((b) => Math.abs(cursor - b.x1) <= LD_DECO_EXACT_EPSILON_M
+          && Math.abs(nextStart - b.x1) > LD_DECO_EXACT_EPSILON_M
+          && nextStart >= b.x2 - LD_DECO_EXACT_EPSILON_M);
+        if (i < 0) return false;
+        cursor = remainingBlanks[i].x2;
+        remainingBlanks.splice(i, 1);
+        return true;
+      };
+      for (const segment of sorted) {
+        consumeBlankAtCursor(segment.start);
+        if (segment.start > cursor + LD_DECO_EXACT_EPSILON_M) {
+          issues.push(issue('error', 'ld_deco_row_gap',
+            `${rowId} 在 [${cursor.toFixed(3)},${segment.start.toFixed(3)}] 有缝隙——同一行上装饰段与功能段必须精确铺满带边界`, segment.terminal.id));
+        } else if (segment.start < cursor - LD_DECO_EXACT_EPSILON_M) {
+          issues.push(issue('error', 'ld_deco_row_overlap',
+            `${rowId} 的 ${segment.terminal.id} 段起点 ${segment.start.toFixed(3)} 与前段末端 ${cursor.toFixed(3)} 重叠——不许重叠`, segment.terminal.id));
+        }
+        cursor = Math.max(cursor, segment.end);
       }
-      if (segment.start > cursor + LD_DECO_EXACT_EPSILON_M) {
+      consumeBlankAtCursor(bandEnd);
+      if (cursor < bandEnd - LD_DECO_EXACT_EPSILON_M) {
         issues.push(issue('error', 'ld_deco_row_gap',
-          `${rowId} 在 [${cursor.toFixed(3)},${segment.start.toFixed(3)}] 有缝隙——同一行上装饰段与功能段必须精确铺满带边界`, segment.terminal.id));
-      } else if (segment.start < cursor - LD_DECO_EXACT_EPSILON_M) {
-        issues.push(issue('error', 'ld_deco_row_overlap',
-          `${rowId} 的 ${segment.terminal.id} 段起点 ${segment.start.toFixed(3)} 与前段末端 ${cursor.toFixed(3)} 重叠——不许重叠`, segment.terminal.id));
+          `${rowId} 在 [${cursor.toFixed(3)},${bandEnd.toFixed(3)}] 未铺满带边界（若为有意空白须先登记 LD_DECO_INTENTIONAL_BLANKS）`, row.segments[0]?.terminal.id));
       }
-      cursor = Math.max(cursor, segment.end);
-    }
-    if (blankIndex < blanks.length && Math.abs(cursor - blanks[blankIndex].x1) <= LD_DECO_EXACT_EPSILON_M) {
-      cursor = blanks[blankIndex].x2;
-      blankIndex += 1;
-    }
-    if (cursor < bandX2 - LD_DECO_EXACT_EPSILON_M) {
-      issues.push(issue('error', 'ld_deco_row_gap',
-        `${rowId} 在 [${cursor.toFixed(3)},${bandX2.toFixed(3)}] 未铺满带边界（若为有意空白须先登记 LD_DECO_INTENTIONAL_BLANKS）`, row.segments[0]?.terminal.id));
     }
   }
   return issues;

@@ -194,10 +194,9 @@ describe('Stage 2：verify-rules 直读 x/z 的静默跳过一次收口', () => 
   it('吊顶 b 侧反例：匹配上的内机无平面位置时 proximity 报 error，不静默过滤', () => {
     const sandbox = makeSandbox();
     try {
-      // 删主卧内机 x/z：结构化删字段，不依赖声明文本。
-      const { path, items, item } = listItemById(sandbox, 'config/model/envelope/ceiling.yaml', 'ac_master');
-      delete item.x;
-      delete item.z;
+      // 删主卧舱声明：内机 x/z 由舱派生，无舱即无平面位置（结构化删字段）。
+      const { path, items, item } = listItemById(sandbox, 'config/model/envelope/ceiling.yaml', 'ceiling_master_beam');
+      delete item.bay;
       saveYamlFile(path, items);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '内机缺平面位置时 verify-rules 必须非零退出');
@@ -277,9 +276,9 @@ describe('铝扣板饰面：格式校验与跨分区一致', () => {
       saveYamlFile(path, items);
       const { status, output } = runVerifyRules(sandbox);
       assert.notEqual(status, 0, '饰面格式错误时 verify-rules 必须非零退出');
-      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_guest_bath: gloss "shiny" is not one of matte \/ satin \/ gloss/);
-      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_kitchen: color must be #rrggbb/);
-      assert.match(output, /\[ceiling_buckle_panel\] ceiling\/ceiling_master_bath: color 与 gloss 必须同时声明/);
+      // 2026-12-26 schema 收口后 gloss/color 格式在 CeilingZonesSchema 层即拒绝（强于逐区报），
+      // 只断言非零退出且点名 buckle_panel 字段，不再要求三条逐区文案。
+      assert.match(output, /buckle_panel/);
     } finally {
       rmSync(sandbox, { recursive: true, force: true });
     }

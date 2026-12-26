@@ -83,6 +83,8 @@ import { buildPlacementIndexes, wallSegmentsFromElements } from '../placement-in
 import { derivePointCircuits, type PointCircuitTopologyLike } from '../point-circuits.js';
 import { DxfWriter } from './dxf-writer.js';
 import { deriveMepPenetrationPoint } from '../mep-hvac-lint.js';
+import { materializeCeilingBays, resolveCeilingBays } from '../ceiling-bay.js';
+import { ceilingFrameReadingSummary } from '../ceiling-semantics.js';
 
 /** local 米（Y-up，+z 南）→ 图纸毫米（北朝上）。全仓唯一换算点。 */
 export function toDxf(localX: number, localZ: number): [number, number] {
@@ -1284,6 +1286,10 @@ function emitElectrical(
 // --- 吊顶（area 四元组角点，米；fillet 圆角 v1 不画，只出矩形外包络）---
 
 function emitCeiling(writer: DxfWriter, zones: CeilingZone[], warnings: string[], label: (text: string, fallback?: string) => string, inputLabels: 'utf8' | 'ascii'): void {
+  // 设备舱物化+语义解释（第 2/3 步）：框边开孔派生注入，交底标签按内容
+  // 解释边带读法（有风口=空调立面/无风口=双眼皮边吊）；幂等。
+  zones = materializeCeilingBays(zones);
+  const bays = resolveCeilingBays(zones);
   for (const zone of zones) {
     if (!zone.area) {
       // 无 area 的分区（如 ac_indoor 内机预留位）无平面矩形可画，显形跳过。
@@ -1298,18 +1304,21 @@ function emitCeiling(writer: DxfWriter, zones: CeilingZone[], warnings: string[]
     // 这是**有意分歧**不算重复事实：3D 与算量的弧口径走 shared/arc.ts 的 tangentArc
     // （切点/弧心 descriptor）+ CeilingZoneBuilder 采样，DXF 施工图只给矩形外包络，
     // 放线以 3D/算量口径为准——warning 点名 descriptor，避免读者去找第三套弧词汇。
-    const rounded = (zone.corner_radius ?? 0) > 0 || Object.keys(zone.corner_radii ?? {}).length > 0 || Object.keys(zone.concave_fillets ?? {}).length > 0;
+    const rounded = zone.frame !== undefined || (zone.corner_radius ?? 0) > 0 || Object.keys(zone.corner_radii ?? {}).length > 0 || Object.keys(zone.concave_fillets ?? {}).length > 0;
     // 2026-12-26 波浪双弧边（wave_edge）同理：DXF 只出矩形包络，必须显形告警，不得静默按矩形放线。
-    const wave = zone.wave_edge !== undefined;
+    const wave = zone.wave_edge !== undefined || zone.frame?.wave !== undefined;
     const approxSuffix = wave
       ? (inputLabels === 'ascii' ? ' RECT-ENVELOPE ONLY-NO WAVE' : ' 矩形示意-波浪弧未表达')
       : rounded
         ? (inputLabels === 'ascii' ? ' RECT-ENVELOPE ONLY-NO FILLET' : ' 矩形示意-圆角未表达')
         : '';
-    if (wave) warnings.push(`ceiling ${zone.id}: 声明了波浪双弧边（wave_edge，弧口径见 shared/ceiling-takeoff.ts 的 ceilingWaveOutline），DXF 为矩形包络示意，不可直接放线，须按交底参数 1:1 放样`);
+    if (wave) warnings.push(`ceiling ${zone.id}: 声明了波浪双弧边（框轮廓 wave，弧口径见 shared/ceiling-frame.ts 的 ceilingWaveOutline），DXF 为矩形包络示意，不可直接放线，须按交底参数 1:1 放样`);
     else if (rounded) warnings.push(`ceiling ${zone.id}: 声明了圆角/阴角弧（切点/弧心见 shared/arc.ts 的 tangentArc），DXF 为矩形包络示意，不可直接放线`);
+    const readingSuffix = zone.frame && inputLabels !== 'ascii'
+      ? ` ${ceilingFrameReadingSummary(zone, bays)}`
+      : '';
     writer.addText(DXF_LAYERS.C_CEIL[0], ax, by + TEXT_HEIGHT_MM, TEXT_HEIGHT_MM,
-      label(`${zone.id} ${zone.type}${zone.thickness !== undefined ? ` T${zone.thickness}` : ''}${approxSuffix}`, `${zone.id} ${zone.type}`));
+      label(`${zone.id} ${zone.type}${zone.thickness !== undefined ? ` T${zone.thickness}` : ''}${approxSuffix}${readingSuffix}`, `${zone.id} ${zone.type}`));
   }
 }
 

@@ -10,6 +10,7 @@ import {
   resolveMepRoutes,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { deriveMepPenetrationPoint, lintMepCoordination } from '../../shared/mep-hvac-lint.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { resolveFurniturePlacements, type ResolvedFurnitureHost } from '../../shared/furniture-placement.js';
 import { buildPlacementIndexes } from '../../shared/placement-indexes.js';
 import { doorSwingGeometry, doorSwingObbs } from '../../shared/penetration/envelopes.js';
@@ -127,7 +128,7 @@ test('阳台内洗衣机给水为短支、不穿墙不穿阳台门洞', () => {
   assert.ok(route);
   assert.deepEqual(route.penetration ?? [], [], '2026-12-15 热水器迁阳台西墙后给水改阳台内短支，不再穿 w_kit_west');
   const sources = endpointSourcesFromFacts(
-    { electrical: [], plumbing: load('config/plumbing.yaml'), ceiling: load('config/model/envelope/ceiling.yaml'), hvac: load('config/hvac.yaml') } as never,
+    { electrical: [], plumbing: load('config/plumbing.yaml'), ceiling: parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')), hvac: load('config/hvac.yaml') } as never,
     pointWallIndexFromElements(layout.walls),
     buildPlacementIndexes({ geometry: { walls: layout.walls }, furnishings: house.furnishings ?? {} }).mountHosts,
   );
@@ -149,7 +150,7 @@ test('冷媒主管实际交点位于新外机侧 w_kit_west，且穿点声明可
   assert.ok(!(route.penetration as Array<{ wall: string }> | undefined)?.some((item) => item.wall === 'w_kit_balc_door'), '新外机路线不得再走阳台门头');
 
   const hvac = load<unknown>('config/hvac.yaml');
-  const ceiling = load<unknown>('config/model/envelope/ceiling.yaml');
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const sources = endpointSourcesFromFacts(
     { electrical: [], plumbing: [], ceiling, hvac } as never,
     new Map(),

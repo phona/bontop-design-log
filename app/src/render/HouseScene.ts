@@ -50,6 +50,7 @@ import { SurfaceDetailDecorator } from './surface/SurfaceDetailDecorator.js';
 import type { MaterialAppearance } from './TextureFactory.js';
 import { EnvironmentManager } from './EnvironmentManager.js';
 import { RenderPostPipeline } from './post/RenderPostPipeline.js';
+import { FinishedPresentation } from './FinishedPresentation.js';
 import { parseSceneInput } from '@shared/render/scene-input';
 import { HvacDiagramRenderer } from './HvacDiagramRenderer.js';
 import { MepCoordinationRenderer } from './MepCoordinationRenderer.js';
@@ -283,6 +284,9 @@ export class HouseScene implements SceneApi {
   private textureManager = new TextureManager(undefined, (mesh) => this.surfaceDetails.refreshMesh(mesh));
   private envManager: EnvironmentManager;
   private postPipeline: RenderPostPipeline | null = null;
+  // 完成面呈现模式（截图/Gemini 底图）：隐藏腔内检视构件+补封板+关描边，与工程协调视图分开。
+  private readonly finishedPresentation = new FinishedPresentation();
+  private finishedPresentationLayers?: { hvac: boolean; mep: boolean; electricalTopology: boolean };
   private renderQuality: 'enhanced' | 'plain' = 'enhanced';
   private ambientOcclusionEnabled = true;
   private orbitInteracting = false;
@@ -4123,6 +4127,58 @@ export class HouseScene implements SceneApi {
     this.requestRender();
   }
 
+  isFinishedPresentation(): boolean {
+    return this.finishedPresentation.active;
+  }
+
+  /**
+   * 完成面呈现模式开关（2026-12-25）：开启时强制关 HVAC/MEP/电气回路协调层、
+   * 隐藏腔内检视构件、补完成面封板（原顶/平顶整板开孔/百叶背板）、关后期描边；
+   * 关闭时逐项恢复开启前状态。只动呈现，不改几何/配置/工程量。
+   * 拍摄入口：scripts/render/shots/shoot.mjs --presentation finished。
+   */
+  setFinishedPresentation(enabled: boolean): void {
+    if (enabled === this.finishedPresentation.active) return;
+    if (enabled) {
+      this.finishedPresentationLayers = {
+        hvac: this.hvacRenderer.isCoordinationVisible(),
+        mep: this.mepRenderer.group.visible,
+        electricalTopology: this.electricalTopologyRenderer.group.visible,
+      };
+      if (this.finishedPresentationLayers.hvac) this.setHvacCoordinationVisible(false);
+      if (this.finishedPresentationLayers.mep) this.setMepCoordinationVisible(false);
+      if (this.finishedPresentationLayers.electricalTopology) this.setElectricalTopologyVisible(false);
+      const panelUnits: THREE.Object3D[] = [];
+      const projection = this.hvacProjection;
+      if (projection?.hvac.status === 'implemented') {
+        for (const terminal of projection.hvac.diagram.terminals) {
+          if (terminal.kind !== 'unit_panel') continue;
+          const unit = this.hvacEntityIndex.terminals.get(`hvac:${projection.hvac.planId}:terminal:${terminal.id}`)
+            ?? this.exportRoot.getObjectByName(`hvac:${projection.hvac.planId}:terminal:${terminal.id}`);
+          if (unit) panelUnits.push(unit);
+        }
+      }
+      this.finishedPresentation.apply({
+        scene: this.scene,
+        exportRoot: this.exportRoot,
+        viewOnlyRoot: this.viewOnlyRoot,
+        batcher: this.batcher,
+        panelUnits,
+        projection,
+      });
+      this.postPipeline?.setOutlineEnabled?.(false);
+    } else {
+      this.finishedPresentation.restore(this.batcher);
+      this.postPipeline?.setOutlineEnabled?.(true);
+      const layers = this.finishedPresentationLayers;
+      this.finishedPresentationLayers = undefined;
+      if (layers?.hvac) this.setHvacCoordinationVisible(true);
+      if (layers?.mep) this.setMepCoordinationVisible(true);
+      if (layers?.electricalTopology) this.setElectricalTopologyVisible(true);
+    }
+    this.requestRender();
+  }
+
   /**
    * 遮蔽的实际生效态 = 用户开关 且 非俯视。俯视是正交 + 1.30 m 剖切：遮蔽用的 G-buffer 是覆盖材质渲染、
    * 不带裁剪平面，剖切处只会出脏边；合流约定俯视只留轮廓线。
@@ -4142,6 +4198,7 @@ export class HouseScene implements SceneApi {
         glassMeshes: () => this.glassMeshes,
       });
       this.applyAmbientOcclusion();
+      this.postPipeline.setOutlineEnabled?.(!this.finishedPresentation.active);
     }
     return this.postPipeline;
   }

@@ -62,17 +62,17 @@ const emptyDiagnostics: string[] = [];
 const emptyEntities = buildHvacEntityDescriptors(plan.id, plan.diagram, emptySources, emptyDiagnostics);
 const expectedIds = expectedHvacExportIds(plan.id, plan.diagram);
 
-if (fullEntities.length !== 39) {
-  throw new Error(`hvac entity contract: full sources must yield 39 entities（2026-12-26客房/儿童房恢复底出风终端supply_study_bottom/supply_child_bottom，37→39；2026-12-16 侧长底短删 6 底出风+6 底装饰段+access_dining，50→37）（2026-12-09 condensate merge anchor retired; 2026-12-16 A方案新增2个LD-deco装饰段 46→48), got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
+if (fullEntities.length !== 43) {
+  throw new Error(`hvac entity contract: full sources must yield 43 entities（2026-12-25 手册尺寸修正：新增底面板假风口段 LD-deco-entry-panel-* 四段，39→43；此前体验方案42机移玄关净+2，37→39）（2026-12-16 侧长底短删 6 底出风+6 底装饰段+access_dining，50→37）, got ${fullEntities.length}（改解析/声明前先看本契约与 docs 迁移设计 §4.5-S1 指标 9）`);
 }
 if (fullDiagnostics.length > 0) {
   throw new Error(`hvac entity contract: full sources must resolve every anchor（placementDiagnostics 为空），实际 ${fullDiagnostics.length} 条：${fullDiagnostics.join('; ')}`);
 }
-if (noWallEntities.length !== 38) {
-  throw new Error(`hvac entity contract: sources without pointWalls must yield 38 entities（2026-12-26两底出风终端带position，36→38；2026-12-16 侧长底短 49→36）（2026-12-09 condensate merge anchor retired; sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
+if (noWallEntities.length !== 42) {
+  throw new Error(`hvac entity contract: sources without pointWalls must yield 42 entities（2026-12-25 手册修正假段+4，38→42；体验方案终端净 +2，36→38）（2026-12-16 侧长底短 49→36; sock_child_ac 沿墙点位解不出)，got ${noWallEntities.length}`);
 }
-if (emptyEntities.length !== 26) {
-  throw new Error(`hvac entity contract: empty sources must yield 26 entities (2026-12-26两底出风终端带position，24→26；2026-12-09 condensate merge anchor retired; 13 个 ref anchor 落空)，got ${emptyEntities.length}`);
+if (emptyEntities.length !== 30) {
+  throw new Error(`hvac entity contract: empty sources must yield 30 entities (2026-12-25 手册修正假段+4，26→30；体验方案终端净 +2，24→26; 13 个 ref anchor 落空)，got ${emptyEntities.length}`);
 }
 // 期望集与「按 diagram 声明独立推导的 id 集合」一致（铁律④：不许拿 expectedHvacExportIds 与
 // buildHvacEntityDescriptors 同参互比——两者一个过解算器一个不过，且期望集曾把解算结果当期望，

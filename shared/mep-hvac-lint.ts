@@ -10,6 +10,7 @@
 import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { tangentArc } from './arc.js';
 import { ceilingWaveOutline, ceilingZoneBottomY, isValidCeilingWave } from './ceiling-takeoff.js';
+import { ceilingFrameFootprint } from './ceiling-frame.js';
 import { finishedDoorCut, openingSourceSegment } from './door-swing.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacementWall } from './point-placement.js';
 import { lintPointDuctExclusions } from './point-duct-exclusion.js';
@@ -382,6 +383,15 @@ function footprintArcSamples(center: FootprintPoint, start: FootprintPoint, end:
  * kept dependency-free so the lint follows the rendered footprint without
  * importing the Three.js renderer into server-side validation. */
 export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefined {
+  // 框实体 footprint = 带体环面（外矩形 − 轮廓开口），开口内不是吊顶带；
+  // 台阶 ledge 不进 footprint（无封闭空腔，与 edge_ledge 同语义）。
+  if (zone.frame) {
+    try {
+      return ceilingFrameFootprint(zone.frame);
+    } catch {
+      return undefined;
+    }
+  }
   if (!zone.area) return undefined;
   const [rawX1, rawZ1, rawX2, rawZ2] = zone.area;
   const x1 = Math.min(rawX1, rawX2), x2 = Math.max(rawX1, rawX2);

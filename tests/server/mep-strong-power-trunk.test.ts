@@ -28,6 +28,7 @@ import {
   type MepRoute,
 } from '../../shared/mep-hvac-coordination-schema.js';
 import { lintMepCoordination } from '../../shared/mep-hvac-lint.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { computeMepTakeoff, unionPlanLength, type MepTakeoffRules, type TakeoffCircuit } from '../../shared/mep-takeoff.js';
 import { buildProjectDxf } from '../../shared/dxf/project-dxf.js';
 import { pointWallIndexFromElements } from '../../shared/point-placement.js';
@@ -133,7 +134,8 @@ const TAKEOFF_AXIS_IDS = [...AXIS_IDS, ...NEW_STRONG_AXIS_IDS, ...WEAK_AXIS_IDS]
 const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // 2026-11-30 阶段 3.9：玄关出线先绕 w_ent_west/w_blk_north 墙角入 ceiling_entry_foyer。
   'strong-main': ['from_drop', 'axis_run', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
-  'strong-ac-living': ['axis_jog', 'axis_run'],
+  // 2026-12-25分层吊顶变体：走廊梁带段2.55→入设备带前北偏z4.45竖升2.65（避冷媒z4.6线）→x8.6回正z4.6东行。
+  'strong-ac-living': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to'],
   'strong-ac-dining': ['axis_jog', 'axis_run'],
   // 2026-11-23：末段拆成「贴墙南行到插座 z」+「纯竖向 0.05m」，不再一腿同时跑平面和升高。
   // 2026-12-04 业主裁定主卧假梁北移贴墙、机位/插座同轴西移：推翻 12-03 z≈5.0/5.3 进梁口径，
@@ -142,7 +144,7 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // （原 4.3425；同日梁加宽到与走廊同深、内机至新带心 4.78125 后随插座声明改为 4.82125）
   // →西行至 to.x=2.8654（插座新 x）→to 端点纯竖升 0.05m。末段 4 步，步型不变。
   'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-26 局部盒：东侧墙垛进盒后盒内西行一步
+  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
   'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
   // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
   'strong-ac-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
@@ -167,7 +169,7 @@ function loadAll() {
   const house = parseYaml(readFileSync('config/house.yaml', 'utf8')) as { furnishings?: FurnishingsYaml };
   const electrical = parseYaml(readFileSync('config/electrical.yaml', 'utf8')) as any[];
   const plumbing = parseYaml(readFileSync('config/plumbing.yaml', 'utf8')) as any[];
-  const ceiling = parseYaml(readFileSync('config/model/envelope/ceiling.yaml', 'utf8')) as any[];
+  const ceiling = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
   const hvac = parseYaml(readFileSync('config/hvac.yaml', 'utf8')) as any;
   const topology = parseYaml(readFileSync('config/electrical-topology.yaml', 'utf8')) as {
     circuits: TakeoffCircuit[];
@@ -550,7 +552,7 @@ test('C2b：客厅空调插座 x +0.30m——living 跟随，dining 不动', () 
   assert.ok(Math.abs((afterTo.x - beforeTo.x) - 0.30) <= TOL, 'living 末点 x 须东移 0.30m');
   assert.ok(Math.abs(afterTo.z - beforeTo.z) <= TOL, 'living 末点 z 不得移动');
   // 轴上拐点跟随：axis_run 落点 x 亦 +0.30。
-  assert.ok(Math.abs((ra.points[2].x - rb.points[2].x) - 0.30) <= TOL, 'living axis_run 落点 x 须东移 0.30m');
+  assert.ok(Math.abs((ra.points[5].x - rb.points[5].x) - 0.30) <= TOL, 'living axis_run 落点 x 须东移 0.30m（2026-12-25分层变体北偏竖升后落点为points[5]）');
   assert.deepEqual(slicePoints(after.report, 'strong-ac-dining'), slicePoints(before.report, 'strong-ac-dining'), 'dining 不得移动');
 });
 

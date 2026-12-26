@@ -17,6 +17,10 @@
  */
 
 import type { CeilingZone } from './types.js';
+import { resolveCeilingFrame, type ResolvedCeilingFrame } from './ceiling-frame.js';
+import { materializeCeilingBays, resolveCeilingBays } from './ceiling-bay.js';
+import { interpretCeilingFrameSides, type CeilingSideReading } from './ceiling-semantics.js';
+import type { CeilingFrameSide } from './ceiling-frame.js';
 
 /**
  * 计价形态（DEC-2026-10-08-C12）：同一个 `drop` 渲染类型下，「边吊」按**米**计价、
@@ -27,7 +31,7 @@ export const CEILING_PRICING_FORMS = ['edge_drop', 'flat'] as const;
 export type CeilingPricingForm = (typeof CEILING_PRICING_FORMS)[number];
 
 /** 工艺/计价类别：与渲染类型（drop/integrated/aluminum_buckle）是两回事。 */
-export const CEILING_TRADE_CLASSES = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice'] as const; // cornice=石膏线/C线（2026-12-25 儿童房+客房JM3011）：延长米计价、材料自购，不并入石膏板吊顶量
+export const CEILING_TRADE_CLASSES = ['gypsum_board', 'aluminum_buckle', 'curtain_box', 'drying_rack', 'cornice'] as const; // cornice=石膏线/C线（2026-12-25 儿童房+客房JM3011，master #393 并入）：延长米计价、材料自购，不并入石膏板吊顶量
 export type CeilingTradeClass = (typeof CEILING_TRADE_CLASSES)[number];
 
 export const isCeilingTradeClass = (value: unknown): value is CeilingTradeClass =>
@@ -115,6 +119,16 @@ export interface CeilingTakeoffZone {
   /** 仅 aluminum_buckle：300×300 分格块数（沿 area 最小角起排，边块现场切割）。 */
   panelCount?: number;
   treatments: { rounds: Record<Corner, number>; fillets: Record<Corner, number> } | null;
+  /**
+   * 框实体分拆（2026-12-26 重构第 1 步）：带体按边吊延长米、台阶环带按㎡，
+   * 与旧分区口径（西/北带 edge_drop + 台阶段 flat）同计价语义；netAreaM2
+   * 为两者之和，展开面积口径见 shared/ceiling-frame.ts（对账差显形）。
+   */
+  frame?: {
+    bandAreaM2: number; stepAreaM2: number; bandLinearM: number; contourPerimeterM: number;
+    /** 语义解释层（第 3 步）：四边读法随内容切换（有风口=空调立面/无风口=双眼皮边吊），算量按解释出标签，量本身不随读法变。 */
+    sides: Record<CeilingFrameSide, CeilingSideReading>;
+  };
 }
 
 export interface CeilingTakeoffClassRollup {
@@ -141,13 +155,13 @@ export interface CeilingTakeoff {
   byType: Record<string, number>;
   /** 计价口径小计（gypsum_board / aluminum_buckle / curtain_box / drying_rack）。 */
   byClass: Record<CeilingTradeClass, CeilingTakeoffClassRollup>;
-  /** C线/石膏线延长米（trade=cornice 长边之和）。 */
-  corniceLinearM: number;
   gypsumBoardM2: number;
   aluminumBuckleM2: number;
   aluminumBucklePanelCount: number;
   curtainBoxM2: number;
   curtainBoxLinearM: number;
+  /** C线/石膏线延长米（trade=cornice 长边之和）。 */
+  corniceLinearM: number;
   dryingRackM2: number;
   /** 边吊计价长度（米）：edge_drop 分区长边之和。 */
   edgeDropLinearM: number;
@@ -214,8 +228,15 @@ function resolveTreatment(
     // 同一个角不能既要阳角圆角又要阴角加料（与 builder 的 resolveConcaveFillets 一致）。
     if (declaredRound > 0 && declaredFillet > 0) return null;
     if (declaredRound > Math.min(width, depth) / 2 + EPS) return null;
-    // 凹弧只吃一条邻边（默认出边/镜像入边，另一切点为角外延伸），窄 ledge 条（40mm 宽 R160）合法；上限由边预算兜底。
     if (declaredFillet > Math.max(width, depth) + EPS) return null;
+    // 兼容性规则（与 builder 同源）：凹弧沿非消耗边外延 declaredFillet，外延不得超过
+    // 实体在外延轴向的自身尺度——超过即不是本实体的角部处理，而是独立弧条（arc_strip）。
+    if (declaredFillet > 0) {
+      const mirrored = Boolean(concaveFilletsOpen?.[corner]);
+      const inAxisIsX = corner === 'nw' || corner === 'se';
+      const extensionExtent = (mirrored ? !inAxisIsX : inAxisIsX) ? width : depth;
+      if (declaredFillet > extensionExtent + EPS) return null;
+    }
     radii[corner] = declaredRound;
     fillets[corner] = declaredFillet;
   }
@@ -258,55 +279,30 @@ function resolveTreatment(
   return { radii, fillets, netAreaM2, perimeterM };
 }
 
+function resolveArcStripTreatment(arc: NonNullable<CeilingZone['arc_strip']>): ResolvedTreatment | null {
+  const sweepDeg = arc.end_deg - arc.start_deg;
+  if (![...arc.center, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
+  if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius || sweepDeg <= 0 || sweepDeg > 360) return null;
+  if (arc.orientation !== undefined && arc.orientation !== 'horizontal' && arc.orientation !== 'vertical') return null;
+  const sweep = (sweepDeg * Math.PI) / 180;
+  return {
+    radii: { nw: 0, ne: 0, se: 0, sw: 0 },
+    fillets: { nw: 0, ne: 0, se: 0, sw: 0 },
+    netAreaM2: 0.5 * (arc.outer_radius ** 2 - arc.inner_radius ** 2) * sweep,
+    perimeterM: (arc.outer_radius + arc.inner_radius) * sweep + 2 * (arc.outer_radius - arc.inner_radius),
+  };
+}
 
 /**
- * 波浪双弧边（2026-12-26 客房/儿童房抄参考图定版）：分区矩形的一条长边（south/north）
- * 改为双圆弧 S 形边界，两端切线水平、拐点居中。`from`/`to` 为西/东端边界距该边
- * 向分区内缩进的距离（米，0≤值≤分区进深）；边界缩进量沿 x 按双弧插值：
- * 半程圆弧半径 R=((dx/2)²+(dΔ/2)²)/(dΔ)（dΔ=|to−from|），面积缩减 = dx×(from+to)/2
- * （S 对称，平均缩进恰为两端均值），弧长 = 2R·θ、θ=2·asin(半程弦长/2R)。
- * 渲染（CeilingZoneBuilder）、算量、MEP footprint 共用本组函数，禁止各写一套。
+ * 波浪双弧边数学已归框实体（shared/ceiling-frame.ts ceilingWave*，2026-12-26
+ * 卧室迁移：wave 是 body 轮廓的一部分，不再是分区补丁）；此处 re-export
+ * 保持既有 import 路径，禁止再写第二套。
  */
-export interface CeilingWaveEdge { edge: 'south' | 'north'; from: number; to: number }
-export function ceilingWaveRadius(dx: number, delta: number): number {
-  const d = Math.abs(delta); if (!(dx > 0) || !(d > 0)) return Infinity;
-  return ((dx / 2) ** 2 + (d / 2) ** 2) / d;
-}
-export function ceilingWaveArcLength(dx: number, delta: number): number {
-  const d = Math.abs(delta); if (!(dx > 0)) return 0; if (!(d > 0)) return dx;
-  const r = ceilingWaveRadius(dx, d);
-  const chord = Math.hypot(dx / 2, d / 2);
-  return 2 * r * 2 * Math.asin(Math.min(1, chord / (2 * r)));
-}
-/** t∈[0,1] 处缩进量（双弧 S 插值，两端斜率 0、拐点 t=0.5）。 */
-export function ceilingWaveOffset(wave: CeilingWaveEdge, dx: number, t: number): number {
-  const delta = wave.to - wave.from;
-  if (!(dx > 0) || delta === 0) return wave.from;
-  const r = ceilingWaveRadius(dx, delta);
-  const s = (u: number) => (r - Math.sqrt(Math.max(0, r * r - (u * dx) ** 2))) / Math.abs(delta);
-  const frac = t <= 0.5 ? s(t) : 1 - s(1 - t);
-  return wave.from + delta * frac;
-}
-/** 波浪分区平面轮廓（采样折线，sw→se→ne→nw 序与 buildMixedRectangleOutline 一致）。 */
-export function ceilingWaveOutline(x1: number, z1: number, x2: number, z2: number, wave: CeilingWaveEdge, steps = 24): Array<{ x: number; z: number }> {
-  const dx = x2 - x1; const pts: Array<{ x: number; z: number }> = [];
-  const southZ = (t: number) => z2 - ceilingWaveOffset(wave, dx, t);
-  const northZ = (t: number) => z1 + ceilingWaveOffset(wave, dx, t);
-  if (wave.edge === 'south') {
-    for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push({ x: x1 + dx * t, z: southZ(t) }); }
-    pts.push({ x: x2, z: z1 }, { x: x1, z: z1 });
-  } else {
-    pts.push({ x: x1, z: z2 }, { x: x2, z: z2 });
-    for (let i = steps; i >= 0; i--) { const t = i / steps; pts.push({ x: x1 + dx * t, z: northZ(t) }); }
-  }
-  return pts;
-}
-export function isValidCeilingWave(wave: CeilingWaveEdge | undefined, width: number, depth: number): boolean {
-  if (!wave) return true;
-  return (wave.edge === 'south' || wave.edge === 'north')
-    && Number.isFinite(wave.from) && Number.isFinite(wave.to)
-    && wave.from >= 0 && wave.to >= 0 && wave.from <= depth && wave.to <= depth && width > 0;
-}
+export {
+  ceilingWaveArcLength, ceilingWaveOffset, ceilingWaveOutline, ceilingWaveRadius,
+  isValidCeilingWave, type CeilingWaveEdge,
+} from './ceiling-frame.js';
+import { ceilingWaveArcLength, isValidCeilingWave } from './ceiling-frame.js';
 
 function resolveTrade(zone: CeilingZone): { trade: CeilingTradeClass | null; declared: boolean } {
   if (typeof zone.trade === 'string') {
@@ -329,6 +325,8 @@ function emptyClassRollup(unit: 'sqm' | 'linear_m' | 'panel'): CeilingTakeoffCla
  * `rooms` 只用于完成面标高与「哪些房间没有吊顶」的对照，可省略（默认净高 2.8m）。
  */
 export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeoffRoom[]): CeilingTakeoff {
+  // 设备舱物化（第 2 步）：框边开孔由舱风口投影派生后注入，算量与渲染同源；幂等。
+  zones = materializeCeilingBays(zones);
   const roomHeights = new Map<string, number>();
   for (const room of rooms ?? []) {
     if (typeof room?.id === 'string' && typeof room.height === 'number') roomHeights.set(room.id, room.height);
@@ -345,12 +343,12 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       drying_rack: emptyClassRollup('sqm'),
       cornice: emptyClassRollup('linear_m'),
     },
-    corniceLinearM: 0,
     gypsumBoardM2: 0,
     aluminumBuckleM2: 0,
     aluminumBucklePanelCount: 0,
     curtainBoxM2: 0,
     curtainBoxLinearM: 0,
+    corniceLinearM: 0,
     dryingRackM2: 0,
     edgeDropLinearM: 0,
     edgeDropNetAreaM2: 0,
@@ -396,7 +394,26 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     if (pricingForm === null && trade === 'gypsum_board') result.unclassifiedPricingFormIds.push(zone.id);
     if (trade === null) result.unclassifiedZoneIds.push(zone.id);
 
-    const treatment = resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
+    // 框实体：几何/面积由轮廓派生（环带口径），非法声明与渲染侧同判 invalid。
+    let frameResolved: ResolvedCeilingFrame | null = null;
+    if (zone.frame) {
+      try {
+        frameResolved = resolveCeilingFrame(zone.frame, zone);
+      } catch {
+        result.invalidZoneIds.push(zone.id);
+        continue;
+      }
+    }
+    const treatment = frameResolved
+      ? {
+          radii: { nw: 0, ne: 0, se: 0, sw: 0 } as Record<Corner, number>,
+          fillets: { nw: 0, ne: 0, se: 0, sw: 0 } as Record<Corner, number>,
+          netAreaM2: frameResolved.netAreaM2,
+          perimeterM: frameResolved.contourPerimeterM,
+        }
+      : zone.arc_strip
+        ? resolveArcStripTreatment(zone.arc_strip)
+        : resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
     if (!treatment) {
       // 渲染侧返回 null → 场景里没有这个分区，算量也不能有。
       result.invalidZoneIds.push(zone.id);
@@ -407,13 +424,21 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       continue;
     }
 
-    if (zone.wave_edge !== undefined && !isValidCeilingWave(zone.wave_edge, width, depth)) {
+    if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, width, depth) || frameResolved || zone.arc_strip)) {
       result.invalidZoneIds.push(zone.id);
       continue;
     }
-    // 波浪边：净面积扣平均缩进带，周长以双弧长替换该边直长（与渲染轮廓同源）。
-    const waveAreaCut = zone.wave_edge ? width * (zone.wave_edge.from + zone.wave_edge.to) / 2 : 0;
-    const wavePerimeterDelta = zone.wave_edge ? ceilingWaveArcLength(width, zone.wave_edge.to - zone.wave_edge.from) - width : 0;
+    // 波浪边：净面积扣缩进带（start 以西直边 from 缩进 + 波浪段平均缩进），
+    // 周长以双弧长替换波浪段直长（与渲染轮廓同源）。
+    const waveSegWidth = zone.wave_edge ? (zone.wave_edge.end ?? width) - (zone.wave_edge.start ?? 0) : 0;
+    const waveAreaCut = zone.wave_edge
+      ? (zone.wave_edge.start ?? 0) * zone.wave_edge.from + waveSegWidth * (zone.wave_edge.from + zone.wave_edge.to) / 2
+        + (width - (zone.wave_edge.end ?? width)) * zone.wave_edge.to
+      : 0;
+    const wavePerimeterDelta = zone.wave_edge
+      ? ceilingWaveArcLength(waveSegWidth, zone.wave_edge.to - zone.wave_edge.from) - waveSegWidth
+        - zone.wave_edge.from - zone.wave_edge.to
+      : 0;
     const netAreaM2 = treatment.netAreaM2 - waveAreaCut;
     const entry: CeilingTakeoffZone = {
       id: zone.id,
@@ -426,10 +451,21 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       bottomY: ceilingZoneBottomY(zone, roomHeights.get(zone.room) ?? 2.8),
       grossAreaM2: width * depth,
       netAreaM2,
-      expandedAreaM2: netAreaM2 + (treatment.perimeterM + wavePerimeterDelta) * zone.thickness,
+      expandedAreaM2: frameResolved ? frameResolved.expandedAreaM2 : netAreaM2 + (treatment.perimeterM + wavePerimeterDelta) * zone.thickness,
       perimeterM: treatment.perimeterM + wavePerimeterDelta,
-      longSideM: Math.max(width, depth),
+      longSideM: frameResolved ? frameResolved.bandLinearM : Math.max(width, depth),
       treatments: { rounds: treatment.radii, fillets: treatment.fillets },
+      ...(frameResolved
+        ? {
+            frame: {
+              bandAreaM2: frameResolved.bandAreaM2,
+              stepAreaM2: frameResolved.stepAreaM2,
+              bandLinearM: frameResolved.bandLinearM,
+              contourPerimeterM: frameResolved.contourPerimeterM,
+              sides: interpretCeilingFrameSides(zone, resolveCeilingBays(zones)),
+            },
+          }
+        : {}),
     };
     if (zone.type === 'aluminum_buckle' && zone.buckle_panel) {
       const module = zone.buckle_panel.module;
@@ -461,23 +497,31 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
         );
       }
       rollup.panelCount += entry.panelCount ?? 0;
-      // 计价形态汇总：边吊按米（长边）、满吊按㎡（净面积）
-      if (pricingForm === 'edge_drop') {
-        rollup.edgeDropLinearM += entry.longSideM;
-        rollup.edgeDropNetAreaM2 += netAreaM2;
+      // 计价形态汇总：边吊按米（长边）、满吊按㎡（净面积）。
+      // 框实体分拆：带体进 edge_drop（延长米+带体面积）、台阶环带进 flat，
+      // 与旧分区（边带 edge_drop + 台阶段 flat）同口径，不因实体合并改计价。
+      if (entry.frame) {
+        rollup.edgeDropLinearM += entry.frame.bandLinearM;
+        rollup.edgeDropNetAreaM2 += entry.frame.bandAreaM2;
+        rollup.flatNetAreaM2 += entry.frame.stepAreaM2;
+      } else {
+        if (pricingForm === 'edge_drop') {
+          rollup.edgeDropLinearM += entry.longSideM;
+          rollup.edgeDropNetAreaM2 += netAreaM2;
+        }
+        if (pricingForm === 'flat') rollup.flatNetAreaM2 += netAreaM2;
       }
-      if (pricingForm === 'flat') rollup.flatNetAreaM2 += netAreaM2;
     }
     solid.push({ zone, x1, z1, x2, z2, width, depth, measured: entry });
   }
 
   // 便捷字段（与 byClass 同源，避免调用方各自再算一遍口径）
-  result.corniceLinearM = result.byClass.cornice.linearM;
   result.gypsumBoardM2 = result.byClass.gypsum_board.netAreaM2;
   result.aluminumBuckleM2 = result.byClass.aluminum_buckle.netAreaM2;
   result.aluminumBucklePanelCount = result.byClass.aluminum_buckle.panelCount;
   result.curtainBoxM2 = result.byClass.curtain_box.netAreaM2;
   result.curtainBoxLinearM = result.byClass.curtain_box.linearM;
+  result.corniceLinearM = result.byClass.cornice.linearM;
   result.dryingRackM2 = result.byClass.drying_rack.netAreaM2;
   result.edgeDropLinearM = result.byClass.gypsum_board.edgeDropLinearM;
   result.edgeDropNetAreaM2 = result.byClass.gypsum_board.edgeDropNetAreaM2;
@@ -502,16 +546,31 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     for (let j = i + 1; j < solid.length; j += 1) {
       const a = solid[i];
       const b = solid[j];
+      // edge_ledge 贴面件（台阶 ledge/影缝板条）无封闭空腔，平面与宿主带
+      // 重叠是贴附构造、不是同层吊顶重复计费，不进重叠告警。
+      if (a.zone.edge_ledge || b.zone.edge_ledge) continue;
       const overlapX = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       const overlapZ = Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1);
       if (overlapX <= EPS || overlapZ <= EPS) continue;
+      // 框实体的 area 是外边界矩形、开口不是带体：重叠面积扣掉落在开口
+      // 矩形内的部分（圆角近似为直角，差 ≤ 四角 r²(1−π/4)，只影响告警量级）。
+      let overlapArea = overlapX * overlapZ;
+      for (const item of [a, b]) {
+        // body 框轮廓即实心体，不扣；只有 ring 开口不是带体。
+        if (!item.zone.frame || item.zone.frame.form === 'body') continue;
+        const [cx1, cz1, cx2, cz2] = item.zone.frame.contour;
+        const ix = Math.min(Math.min(a.x2, b.x2), cx2) - Math.max(Math.max(a.x1, b.x1), cx1);
+        const iz = Math.min(Math.min(a.z2, b.z2), cz2) - Math.max(Math.max(a.z1, b.z1), cz1);
+        if (ix > 0 && iz > 0) overlapArea -= ix * iz;
+      }
+      if (overlapArea <= EPS) continue;
       const aBottom = a.measured.bottomY;
       const bBottom = b.measured.bottomY;
       const aTop = aBottom + (a.zone.thickness ?? 0);
       const bTop = bBottom + (b.zone.thickness ?? 0);
       if (aBottom >= bTop - EPS || bBottom >= aTop - EPS) continue; // 竖向不相交，非同层重复计费
       result.overlaps.push(`${a.zone.id} ↔ ${b.zone.id} (${overlapX.toFixed(3)}×${overlapZ.toFixed(3)}m)`);
-      result.overlapAreaM2 += overlapX * overlapZ;
+      result.overlapAreaM2 += overlapArea;
     }
   }
 

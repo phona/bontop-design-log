@@ -739,8 +739,8 @@ describe('独立几何基准（issue #192 第 1 项；issue #98「不能只用 3
     // 2026-12-16 厨房 A 方案：删东墙两段吊柜 kitchen.cabinet_wall_north / kitchen.cabinet_wall_south（顶层 wall 锚，−2），
     // 新增北墙烤箱柜 kitchen.cabinet_run_north_oven（wall: w_kit_north，+1），33→32；烟机吊柜带 kitchen.cabinet_hood_band 走
     // anchor.source=furniture_wall（嵌套 anchor，不是顶层 wall 锚），不计入本口径。
-    assert.equal(wallFurniture, 35, // 2026-12-26客房浅柜+1
-       '挂墙家具数量变化：2026-12-19 v17 机器实算 32→36；2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
+    assert.equal(wallFurniture, 35, // 2026-12-26客房开放格柜bese.wardrobe_niche挂墙+1（合并同步）
+        '挂墙家具数量变化：2026-12-19 v17 机器实算 32→36；2026-12-16 厨房 A 方案：删东墙两段吊柜 −2、新增北墙烤箱柜 +1，33→32（烟机吊柜带为 anchor.source=furniture_wall 不计）；2026-12-14 合并客厅半去客厅化/玄关改造：ld.art_vertical_east 与两块洞洞板改顶层 wall/wall_side/along 定位，多认 3 件，30→33；2026-12-12 梳妆桌改墙锚 w_mb_east、三斗柜墙锚，27→28；2026-12-13 合并 landing 后梳妆桌/凳/三斗柜口径再核，28→30；新增/删除对象必须同步更新本基准的覆盖口径');
 
     let absoluteFurniture = 0;
     for (const item of allRawFurnishings) {

@@ -2,6 +2,8 @@
 // 前置：截图服务已起（API 4000 / Vite 5173 / headless Chrome 9222），
 // 本机重建见仓外 ~/workspace/bontop-shots/restart-shots.sh（指向当前仓）。
 // 用法：npm run shots:views [-- --only living,dining] [-- --out tmp/capture/shots-views] [-- --list]
+//       [-- --presentation finished] 完成面模式底图（隐藏腔内检视构件+补封板+关描边，
+//       判美感/喂 AI 渲染的底图一律走它；缺省为工程视图，只查几何/碰撞）。
 // 提示词 lock = 手写 lock（审美/材质/小物）+ lock_geo（几何自动生成，gen-lock.ts 刷新，冲突以几何为准）。
 // 产物：<out>/<id>-raw.png + manifest.json（机位、标题、美化提示词）。
 // 串行单页拍摄，不并行、不覆盖他人输出目录（默认目录带日期时分）。
@@ -20,6 +22,11 @@ if (args.includes('--list')) {
   process.exit(0);
 }
 const only = argVal('--only')?.split(',').map((s) => s.trim()).filter(Boolean);
+const presentation = argVal('--presentation');
+if (presentation !== null && presentation !== 'finished') {
+  console.error('--presentation 只支持 finished（完成面模式），缺省为工程视图');
+  process.exit(2);
+}
 const views = only ? registry.views.filter((v) => only.includes(v.id)) : registry.views;
 if (!views.length) { console.error('no views matched --only'); process.exit(2); }
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
@@ -72,6 +79,14 @@ for (let i = 0; i < 240 && !ready; i++) {
 }
 if (!ready) throw new Error('app not ready');
 await sleep(1500);
+if (presentation === 'finished') {
+  const on = await evalJs(`(() => { const hs = window.__APP__.houseScene;
+    if (typeof hs.setFinishedPresentation !== 'function') return false;
+    hs.setFinishedPresentation(true); hs.render(); return hs.isFinishedPresentation(); })()`);
+  if (!on) throw new Error('完成面模式开启失败：houseScene.setFinishedPresentation 不可用（服务指向的仓太旧？）');
+  console.log('presentation: finished（完成面模式）');
+  await sleep(800);
+}
 
 const manifest = [];
 for (const v of views) {
@@ -89,7 +104,7 @@ for (const v of views) {
   const dataUrl = await evalJs(expr);
   if (!dataUrl?.startsWith('data:image/png')) throw new Error(v.id + ': no dataURL');
   writeFileSync(join(OUT, `${v.id}-raw.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
-  manifest.push({ ...v, raw: `${v.id}-raw.png`, render: `${v.id}-render.png`,
+  manifest.push({ ...v, presentation: presentation ?? 'engineering', raw: `${v.id}-raw.png`, render: `${v.id}-render.png`,
     prompt: style.replaceAll('{{TITLE}}', v.title).replaceAll('{{NOTE}}', v.note).replaceAll('{{LOCK}}', [v.lock ?? '', v.lock_geo ?? ''].filter(Boolean).join('\n')).replaceAll('{{LIGHTS}}', v.lights ?? '') });
   console.log('saved', v.id);
   await sleep(400);

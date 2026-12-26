@@ -59,7 +59,7 @@ test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与�
   const cases = [
     // id, x范围, z范围, 扇数
     ['bnw.wardrobe_180', [2.9255, 4.4255], [3.41, 4.01], 4],
-    ['bese.wardrobe_180', [14.6205, 16.2305], [4.3195, 4.9795], 3], // 2026-12-26 Gemini评审修正客房主柜1.61（西脸与底面板东缘14.6204齐平）+西侧150浅柜深285（前脸z4.6645距面板北缘净空17.5mm）、总面宽1.76、推拉三扇表达
+    ['bese.wardrobe_180', [14.7605, 16.2305], [4.3195, 4.9195], 3], // 2026-12-26裁定A主柜1.47东锚让维修口
     ['mb.wardrobe_mbath_east', [2.0505, 2.6505], [2.603, 4.052], 3],
   ] as const;
   for (const [id, [minX, maxX], [minZ, maxZ], doors] of cases) {
@@ -75,9 +75,6 @@ test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与�
     assert.ok(!ps.some((p) => p.part.startsWith('door-handle-')), `${id} 无明拉手`);
   }
   // 镂空段与主柜同高通顶、奶油白，开关带无背板（结构由 recipe 保证，此处钉高与色）
-  const shallow = box('bese.wardrobe_shallow_west');
-  near(shallow.min.x, 14.4705, '客房浅柜 minX'); near(shallow.max.x, 14.6205, '客房浅柜东脸与主柜西脸拼齐');
-  near(shallow.max.z, 4.6645, '客房浅柜前脸（深285，距面板北缘4.682净空17.5mm）');
   const niche = box('bnw.wardrobe_niche');
   near(niche.max.y, 2.50, 'niche 通顶');
   assert.ok(parts('bnw.wardrobe_niche').every((p) => !['#8b7355', '#967b5a'].includes(p.color)), 'niche 不得棕色');
@@ -92,14 +89,14 @@ test('儿童房书架原生矮书架 1.10 浅色，不挡东墙插座', () => {
   assert.equal(item('bnw.shelf').rotation, 270, 'shelf 背板贴东墙、开口朝西（rotation 90开口朝墙读成实心柜）');
 });
 
-test('书房北柜通顶 2.909、2.50 分缝、开关龛镂空（2026-12-26 局部盒+通顶柜）', () => {
+test('书房北柜通顶2.909、2.50分缝、开关龛镂空不封死', () => {
   const b = box('study.seasonal_wardrobe_wall');
   near(b.max.y, 2.909, 'study 北柜通顶');
+  near(b.max.z - b.min.z, 0.622, 'study 北柜600深+门面余量');
   const ps = parts('study.seasonal_wardrobe_wall');
-  assert.ok(ps.some((p) => p.part.endsWith('top-filler')), 'study 窄顶封板实体');
-  assert.ok(ps.some((p) => p.part === 'west-seam-250'), 'study 西段2.50分缝');
-  assert.ok(ps.some((p) => p.part === 'niche-countertop'), 'study 开关龛台面0.90');
-  assert.ok(!ps.some((p) => p.part.startsWith('niche-shelf')), 'study 开关龛无层板挡开关');
+  assert.ok(ps.some((p) => p.part === 'west-seam-250'), 'study 2.50分缝与盒底同线');
+  assert.ok(ps.some((p) => p.part === 'niche-countertop'), '开关龛下柜台面');
+  assert.ok(!ps.some((p) => p.part.startsWith('niche-shelf')), '开关龛无层板挡面板（旧开放格层板作废）');
   assert.ok(!ps.some((p) => p.color === '#6b6660'), 'study 无竖条明拉手色');
 });
 

@@ -28,7 +28,7 @@ circuits:
 controls:
   - id: control_living_entrance_corridor
     set:
-      target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_west_down_3, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
+      target_point_ids: [light_living_dome, light_living_west_down_1, light_living_west_down_2, light_living_east_down_1, light_living_east_down_2, light_living_east_down_3]
     note_append: "2026-12-07 全屋筒灯评审：本组控制客厅吸顶灯与东西边吊各 3 盏筒灯；light_entry_foyer 仍由 control_garden_light 单控，不挂本组。"
 
 # 头注由 apply.py 按落盘后的机器条目数渲染；历史沿革句不改，只替换当前口径。

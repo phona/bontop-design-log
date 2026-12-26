@@ -33,6 +33,7 @@ import { endpointSourcesFromFacts, parseMepCoordination, resolveMepEndpoint, res
 import { ProjectCatalog } from '../../../server/project-catalog.js';
 import { resolveCatalogPlumbingHeights } from '../../../server/plumbing-height-context.js';
 import { buildPlacementIndexes } from '../../../shared/placement-indexes.js';
+import { parseCeilingZones } from '../../../shared/project-render-facts-schema.js';
 import { BudgetCalculator, loadMasonryTakeoff } from '../../../server/budget-calculator.js';
 import { activeMasonryCard, loadMasonryQuotes, nicheCosts, pipeBoxCosts } from '../../../server/masonry-quotes.js';
 import { loadModelPackageLinks } from '../../../server/model-package-links.js';
@@ -139,7 +140,7 @@ const factsPlacementIndexes = buildPlacementIndexes({ geometry: { walls: factsCa
 const mepSources = mepDocs.length ? endpointSourcesFromFacts({
   electrical: mepDocs[0].doc,
   plumbing: mepDocs[1].doc,
-  ceiling: mepDocs[2].doc,
+  ceiling: parseCeilingZones(fs.readFileSync('config/model/envelope/ceiling.yaml', 'utf8')), // 物化入口：舱内机 x/z 派生（裸读 doc 内机无坐标）
   hvac: mepDocs[3].doc,
 }, factsPlacementIndexes.pointWalls, factsPlacementIndexes.mountHosts, factsPlumbingHeights.heights) : undefined;
 if (mepSources) {
