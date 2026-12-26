@@ -344,9 +344,9 @@ const EXPECTED_POINTS: Record<string, Array<[number, number, number]>> = {
      [7.9, 0.02, 5.4], [7.9, 0.02, 7.525], [7.55, 0.02, 7.525], [7.55, 0.065, 7.525], [7.35, 0.065, 7.525],
 [7.35, 0.02, 7.525], [7.316, 0.02, 7.525], [7.316, 0.3, 7.525], [7.3155, 0.3, 7.525],
   ],
-  'weak-floor-master': [
-     [6.6, 0.02, 5.35], [6.45, 0.02, 5.35], [6.45, 0.065, 5.35], [6.25, 0.065, 5.35], [6.25, 0.02, 5.35],
-    [4.6, 0.02, 5.35], [4.6, 0.02, 5], [4.6, 0.065, 5], [4.6, 0.065, 4.8], [4.6, 0.02, 4.8], [4.6, 0.02, 4.6],
+  'weak-floor-master': [ // 2026-12-26走廊1.1m：书房门洞北侧折点 z5.35→5.155（随北墙北移195mm）
+     [6.6, 0.02, 5.155], [6.45, 0.02, 5.155], [6.45, 0.065, 5.155], [6.25, 0.065, 5.155], [6.25, 0.02, 5.155],
+    [4.6, 0.02, 5.155], [4.6, 0.02, 5], [4.6, 0.065, 5], [4.6, 0.065, 4.8], [4.6, 0.02, 4.8], [4.6, 0.02, 4.6],
     [3.65, 0.02, 4.6], [3.65, 0.02, 5.9], [3.85, 0.02, 5.9], [3.85, 0.065, 5.9], [4.05, 0.065, 5.9], [4.05, 0.02, 5.9],
 [4.02, 0.02, 5.9], [4.02, 0.065, 5.9], [4.02, 0.065, 5.38], [4.02, 0.02, 5.38], [4.2204, 0.02, 5.38], [4.2204, 0.3, 5.38], [4.2204, 0.3, 5.38], // 2026-12-19 晚床换回2m，主卧网口 z5.68→5.38
   ],
@@ -361,7 +361,7 @@ const EXPECTED_LENGTHS: Record<string, [number, number]> = {
   'weak-living-east': [5.8874, 6.3474],
   'weak-floor-gateway': [0.3825, 1.3425], // 2026-12-24 终点北移42.5mm，平面/三维各 +0.0425
   'weak-floor-living': [2.7095, 3.0795], // 2026-12-19 西墙三组均布网口 z6.845→7.525
-  'weak-floor-master': [6.1504, 6.7904],
+  'weak-floor-master': [5.9554, 6.5954], // 2026-12-26折点北移195mm，平面/三维各 −0.195
 };
 
 function sourcesWithElectrical(electricalPoints: ProjectRenderFacts['electrical']): MepEndpointSources {
@@ -406,7 +406,7 @@ test('C1 等价：4 条弱电路由逐点等于钉值（2026-12-16 弱电不走�
     { id: 'weak_axis_438', axis: 'z', value: 4.38, y: 2.6 },
     { id: 'weak_axis_455', axis: 'z', value: 4.55, y: 2.6 },
     { id: 'axis_trunk_x745', axis: 'x', value: 7.45, reason: 'x=7.45 冷媒主管轴，与 strong-ac-outdoor 外机供电共用。来源：餐厅西侧服务带 note「藏冷媒主管 x=7.45 轴线」+ refrigerant-trunk / strong-ac-outdoor 既有几何。' },
-    { id: 'axis_living_south_z555', axis: 'z', value: 5.51, reason: 'z=5.51 客厅北缘边吊南缘 / w_st_north 墙线。来源：ceiling_living area 南缘 z=5.51 + 墙顶点 v_mb_ne/v_st_ne z=5.51（2026-11-30 阶段 2 几何重标，原 5.455 作废）。refrigerant-study 沿此线东行至 w_be_west。axis id 内 z555 为历史名（源自更早的 5.55 口径），值以本条为准。' },
+    { id: 'axis_living_south_z555', axis: 'z', value: 5.51, reason: 'z=5.51 客厅北缘边吊南缘（2026-12-26走廊1.1m修正后与w_st_north墙线z=5.315解耦：本轴只锚ceiling_living南缘、不随书房北墙北移）。来源：ceiling_living area 南缘 z=5.51。refrigerant-study 沿此线东行至 w_be_west。axis id 内 z555 为历史名（源自更早的 5.55 口径），值以本条为准。' },
     { id: 'axis_be_west_x1340', axis: 'x', value: 13.4704, reason: 'x=13.4704 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.4704 + ceiling_living area 东缘 x=13.4704（2026-11-30 阶段 2 几何重标，原 13.37 作废）。refrigerant-study 沿此线南下至穿点。axis id 内 x1340 为历史名（源自更早的 13.40 口径），值以本条为准。' },
   ]);
   assert.doesNotThrow(() => validateMepCoordination(project, realSources));

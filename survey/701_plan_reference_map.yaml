@@ -93,4 +93,12 @@ model_walls_untracked:
 # 设计决定与量房事实的显式差异：参照值保持实测原值，模型必须精确命中这里声明的差值。
 # 每个声明带 owner/date/reason/source；任一差异行漂移、未命中或声明过期都 fail-closed。
 # 2026-12-04：原 mbath-south-wall-north-600 条目随南墙回退删除，当前无声明差异。
-design_deviations: []
+design_deviations:
+  - id: corridor-110-study-north-wall-20261226
+    owner: 业主
+    date: '2026-12-26'
+    reason: '走廊墙面净宽现场实测约1100mm（DXF参照1300mm），书房北墙新砌北移195mm，1100mm为设计基准待现场复核；参照保持DXF原值'
+    source: '业主裁定走廊按1.1m算（2026-12-26）'
+    rows:
+      - { kind: wall, ref_id: w_st_east, model_id: w_st_east, metric: span_start, delta_mm: -195 }
+      - { kind: room, ref_id: study, model_id: study, metric: clearDepth, delta_mm: 175 }

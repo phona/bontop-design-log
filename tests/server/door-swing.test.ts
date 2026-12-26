@@ -32,7 +32,7 @@ test('真实配置六樘成品门（主卫只声明门扇高）：投影后的�
     d_mb: { x: 4.2654, z: 4.6925, width: 0.9, height: 2.15 },
     d_bnw: { x: 5.2355, z: 4.0525, width: 0.9, height: 2.15 },
     d_bese: { x: 13.4704, z: 4.8725, width: 0.885, height: 2.15 },
-    d_study: { x: 6.6104, z: 5.51, width: 0.9, height: 2.15 }, // 2026-12-15 合页改东端：完成切口 x[6.1604,7.0604]、中心 6.6104
+    d_study: { x: 6.6104, z: 5.315, width: 0.9, height: 2.15 }, // 2026-12-15 合页改东端：完成切口 x[6.1604,7.0604]、中心 6.6104
     d_gbath: { x: 6.2404, z: 4.0975, width: 0.85, height: 2.09 },
   };
   for (const [id, dims] of Object.entries(expected)) {

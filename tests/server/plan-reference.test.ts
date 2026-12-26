@@ -529,15 +529,16 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
     }
   });
 
-  it('真实模型对真实参照：0 error，2026-12-04 南墙回退后无设计偏差', () => {
+  it('真实模型对真实参照：0 error，2026-12-26走廊1.1m两行已声明设计偏差', () => {
     const report = runPlanReference({ referenceText, mapText, layoutYaml, envelopeText });
     assert.equal(report.layer2.counts.errors, 0, JSON.stringify(report.layer2.issues));
     assert.deepEqual(report.layer2.unmapped, []);
-    // 2026-12-04 撤销 12-02 主卫南墙北移：模型与参照重归一致，design_deviations 已清空。
+    // 2026-12-26 走廊1.1m修正：书房北墙北移195mm与DXF参照的差异已逐行声明，非 ok 行恰为该两行 warning。
     const nonOkRows = report.layer2.rows.filter((r) => r.status !== 'ok');
-    assert.deepEqual(nonOkRows, [], '主卫南墙回退后不应再有非 ok 差异行');
+    assert.deepEqual(nonOkRows.map((r) => `${r.kind}:${r.refId}:${r.metric}:${r.delta}:${r.status}`),
+      ['wall:w_st_east:span_start:-195.0:warning', 'room:study:clearDepth:+175.0:warning']);
     const designIssues = report.layer2.issues.filter((i) => i.code === 'design_deviation');
-    assert.deepEqual(designIssues, [], 'design_deviations 已清空，不应再有设计偏差声明');
+    assert.equal(designIssues.length, 2, '两行差异须各有设计偏差声明');
     assert.ok(!report.layer2.issues.some((i) => i.code === 'model_room_clear_unresolved'), '房间净轮廓必须能解算，不能靠跳过');
     // 映射文件自校验：当前映射文件干净。
     assert.deepEqual(report.layer2.issues.filter((i) => i.code.startsWith('map_')), []);
@@ -548,7 +549,7 @@ describe('verify:plan-reference — 第二层：模型对参照', () => {
 
   // 2026-12-04 南墙回退后 design_deviations 已清空；下列三条规则用例改用合成偏差声明，
   // 通用规则不依赖某个特定设计决定。真实 map 的 design_deviations 为空数组。
-  const syntheticDeviation = (rows: string, extra = '') => `${mapText.replace(/design_deviations: \[\]/, '')}
+  const syntheticDeviation = (rows: string, extra = '') => `${mapText.replace(/\ndesign_deviations:[\s\S]*$/, '')}
 design_deviations:
   - id: synthetic-deviation
     owner: 业主
