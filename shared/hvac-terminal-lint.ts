@@ -106,28 +106,36 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）；2026-12-25 体验方案功能槽东移居中后西装饰段延至 x=9.60，本空白不变',
   },
   {
-    mount_face: 'west', z: 10.786, x1: 1.5525, x2: 2.65, axis: 'z',
+    mount_face: 'west', z: 10.6655, x1: 1.5525, x2: 2.65, axis: 'z',
     basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=10.986（2026-12-26 框实体迁移后齐柱西面，原 11.06）、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=1.5525（框迁移后玄关北缘） 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
   },
   {
-    mount_face: 'bottom', z: 10.97, x1: 1.5525, x2: 2.88, axis: 'z',
+    mount_face: 'bottom', z: 10.8495, x1: 1.5525, x2: 2.88, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：42机下出工程面板列x[11.13,11.21]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
   },
   {
-    mount_face: 'bottom', z: 10.97, x1: 3.88, x2: 4.30, axis: 'z',
+    mount_face: 'bottom', z: 10.8495, x1: 3.88, x2: 4.30, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，下出面板列以南至玄关吊顶南缘实心空白',
   },
   {
-    mount_face: 'bottom', z: 11.2825, x1: 1.5525, x2: 2.88, axis: 'z',
+    mount_face: 'bottom', z: 11.162, x1: 1.5525, x2: 2.88, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：42机回风工程面板列x[11.39,11.575]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
   },
   {
-    mount_face: 'bottom', z: 11.2825, x1: 3.88, x2: 4.30, axis: 'z',
+    mount_face: 'bottom', z: 11.162, x1: 3.88, x2: 4.30, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，回风面板列以南实心空白',
   },
   {
-    mount_face: 'west', z: 10.786, x1: 4.11, x2: 4.30, axis: 'z',
+    mount_face: 'west', z: 10.6655, x1: 4.11, x2: 4.30, axis: 'z',
     basis: '2026-12-25 业主体验方案（未定版）：同上，百叶南端 z=4.11 以南至玄关吊顶南缘 z=4.30 为实心封板有意空白（双眼皮台阶顺弧段在其下，不包百叶）。厂家模板未核，方案反转则本登记随行删除',
+  },
+  {
+    mount_face: 'west', z: 10.6655, x1: 1.7575, x2: 2.65, axis: 'z',
+    basis: '2026-12-26 端点修正：餐厅框东立面行北界随北带205从北墙面算至z1.7575，百叶北端以北实心封板空白（与玄关行同面不同界，各登记一份）',
+  },
+  {
+    mount_face: 'west', z: 10.6655, x1: 4.11, x2: 4.30, axis: 'z',
+    basis: '2026-12-26 端点修正：餐厅框东立面行南段实心封板空白（与玄关行同面不同界，各登记一份）',
   },
 ];
 
@@ -371,14 +379,20 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
       }
       const sorted = [...row.segments].sort((a, b) => a.start - b.start);
       let cursor = bandStart;
-      let blankIndex = 0;
+      // 同一平面可有两行不同带边界（餐厅框东立面与玄关西面共面），
+      // 空白按游标位置匹配消费，不假设单行顺序。
+      const remainingBlanks = [...blanks];
+      const consumeBlankAtCursor = (nextStart: number): boolean => {
+        const i = remainingBlanks.findIndex((b) => Math.abs(cursor - b.x1) <= LD_DECO_EXACT_EPSILON_M
+          && Math.abs(nextStart - b.x1) > LD_DECO_EXACT_EPSILON_M
+          && nextStart >= b.x2 - LD_DECO_EXACT_EPSILON_M);
+        if (i < 0) return false;
+        cursor = remainingBlanks[i].x2;
+        remainingBlanks.splice(i, 1);
+        return true;
+      };
       for (const segment of sorted) {
-        if (blankIndex < blanks.length && Math.abs(cursor - blanks[blankIndex].x1) <= LD_DECO_EXACT_EPSILON_M
-          && Math.abs(segment.start - blanks[blankIndex].x1) > LD_DECO_EXACT_EPSILON_M
-          && segment.start >= blanks[blankIndex].x2 - LD_DECO_EXACT_EPSILON_M) {
-          cursor = blanks[blankIndex].x2;
-          blankIndex += 1;
-        }
+        consumeBlankAtCursor(segment.start);
         if (segment.start > cursor + LD_DECO_EXACT_EPSILON_M) {
           issues.push(issue('error', 'ld_deco_row_gap',
             `${rowId} 在 [${cursor.toFixed(3)},${segment.start.toFixed(3)}] 有缝隙——同一行上装饰段与功能段必须精确铺满带边界`, segment.terminal.id));
@@ -388,10 +402,7 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
         }
         cursor = Math.max(cursor, segment.end);
       }
-      if (blankIndex < blanks.length && Math.abs(cursor - blanks[blankIndex].x1) <= LD_DECO_EXACT_EPSILON_M) {
-        cursor = blanks[blankIndex].x2;
-        blankIndex += 1;
-      }
+      consumeBlankAtCursor(bandEnd);
       if (cursor < bandEnd - LD_DECO_EXACT_EPSILON_M) {
         issues.push(issue('error', 'ld_deco_row_gap',
           `${rowId} 在 [${cursor.toFixed(3)},${bandEnd.toFixed(3)}] 未铺满带边界（若为有意空白须先登记 LD_DECO_INTENTIONAL_BLANKS）`, row.segments[0]?.terminal.id));

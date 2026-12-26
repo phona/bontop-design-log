@@ -162,7 +162,7 @@
   type: socket
   absolute: true
   host_intent: "ac_dining 内机贴机取电（玄关吊顶内鞋柜上方机位，配电图待厂家）"
-  x: 11.16
+  x: 11.0395
   z: 3.38
   height: 2.6
   count: 1
