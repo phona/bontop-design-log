@@ -59,7 +59,7 @@ test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与�
   const cases = [
     // id, x范围, z范围, 扇数
     ['bnw.wardrobe_180', [2.9255, 4.4255], [3.41, 4.01], 4],
-    ['bese.wardrobe_180', [14.4305, 16.2305], [4.3195, 4.9195], 4],
+    ['bese.wardrobe_180', [14.7605, 16.2305], [4.3195, 4.9195], 3], // 2026-12-26裁定A主柜1.47东锚让维修口
     ['mb.wardrobe_mbath_east', [2.0505, 2.6505], [2.603, 4.052], 3],
   ] as const;
   for (const [id, [minX, maxX], [minZ, maxZ], doors] of cases) {
@@ -89,11 +89,14 @@ test('儿童房书架原生矮书架 1.10 浅色，不挡东墙插座', () => {
   assert.equal(item('bnw.shelf').rotation, 270, 'shelf 背板贴东墙、开口朝西（rotation 90开口朝墙读成实心柜）');
 });
 
-test('书房北柜通顶 2.50 含顶封带，开放格层板标高不漂移', () => {
+test('书房北柜通顶2.909、2.50分缝、开关龛镂空不封死', () => {
   const b = box('study.seasonal_wardrobe_wall');
-  near(b.max.y, 2.50, 'study 北柜通顶');
+  near(b.max.y, 2.909, 'study 北柜通顶');
+  near(b.max.z - b.min.z, 0.622, 'study 北柜600深+门面余量');
   const ps = parts('study.seasonal_wardrobe_wall');
-  assert.ok(ps.some((p) => p.part === 'top-filler'), 'study 顶封带实体');
+  assert.ok(ps.some((p) => p.part === 'west-seam-250'), 'study 2.50分缝与盒底同线');
+  assert.ok(ps.some((p) => p.part === 'niche-countertop'), '开关龛下柜台面');
+  assert.ok(!ps.some((p) => p.part.startsWith('niche-shelf')), '开关龛无层板挡面板（旧开放格层板作废）');
   assert.ok(!ps.some((p) => p.color === '#6b6660'), 'study 无竖条明拉手色');
 });
 

@@ -291,6 +291,66 @@ function resolveArcStripTreatment(arc: NonNullable<CeilingZone['arc_strip']>): R
   };
 }
 
+/**
+ * 波浪双弧边（机制移植自 master 9769d463，2026-12-26 客房波浪恢复）：分区矩形的
+ * 一条长边（south/north）改为双圆弧 S 形边界，两端切线水平、拐点居中。`from`/`to`
+ * 为波浪段西/东端边界距该边向分区内缩进的距离（米，0≤值≤分区进深）；边界缩进量
+ * 沿 x 按双弧插值：半程圆弧半径 R=((dx/2)²+(dΔ/2)²)/(dΔ)（dΔ=|to−from|），
+ * 波浪段面积缩减 = dx×(from+to)/2（S 对称，平均缩进恰为两端均值），
+ * 弧长 = 2R·θ、θ=2·asin(半程弦长/2R)。
+ * `start`（本分支扩展，master 无此字段时为 0）：波浪段自西缘起算的偏移（米），
+ * 波浪段跑 start→东缘，start 以西该边保持 from 缩进的直边。客房主带+波浪段合并
+ * 为单分区时用它避开百叶功能段，且不与邻区重叠双算。
+ * 渲染（CeilingZoneBuilder）、算量、MEP footprint 共用本组函数，禁止各写一套。
+ */
+export interface CeilingWaveEdge { edge: 'south' | 'north'; from: number; to: number; start?: number }
+export function ceilingWaveRadius(dx: number, delta: number): number {
+  const d = Math.abs(delta); if (!(dx > 0) || !(d > 0)) return Infinity;
+  return ((dx / 2) ** 2 + (d / 2) ** 2) / d;
+}
+export function ceilingWaveArcLength(dx: number, delta: number): number {
+  const d = Math.abs(delta); if (!(dx > 0)) return 0; if (!(d > 0)) return dx;
+  const r = ceilingWaveRadius(dx, d);
+  const chord = Math.hypot(dx / 2, d / 2);
+  return 2 * r * 2 * Math.asin(Math.min(1, chord / (2 * r)));
+}
+/** t∈[0,1] 处缩进量（双弧 S 插值，两端斜率 0、拐点 t=0.5）。dx 为波浪段宽。 */
+export function ceilingWaveOffset(wave: CeilingWaveEdge, dx: number, t: number): number {
+  const delta = wave.to - wave.from;
+  if (!(dx > 0) || delta === 0) return wave.from;
+  const r = ceilingWaveRadius(dx, delta);
+  const s = (u: number) => (r - Math.sqrt(Math.max(0, r * r - (u * dx) ** 2))) / Math.abs(delta);
+  const frac = t <= 0.5 ? s(t) : 1 - s(1 - t);
+  return wave.from + delta * frac;
+}
+/** 波浪分区平面轮廓（采样折线，sw→se→ne→nw 序与 buildMixedRectangleOutline 一致）。 */
+export function ceilingWaveOutline(x1: number, z1: number, x2: number, z2: number, wave: CeilingWaveEdge, steps = 24): Array<{ x: number; z: number }> {
+  const start = wave.start ?? 0;
+  const segX1 = x1 + start;
+  const dx = x2 - segX1;
+  const pts: Array<{ x: number; z: number }> = [];
+  const southZ = (t: number) => z2 - ceilingWaveOffset(wave, dx, t);
+  const northZ = (t: number) => z1 + ceilingWaveOffset(wave, dx, t);
+  if (wave.edge === 'south') {
+    if (start > 0) pts.push({ x: x1, z: z2 - wave.from });
+    for (let i = 0; i <= steps; i++) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: southZ(t) }); }
+    pts.push({ x: x2, z: z1 }, { x: x1, z: z1 });
+  } else {
+    pts.push({ x: x1, z: z2 }, { x: x2, z: z2 });
+    for (let i = steps; i >= 0; i--) { const t = i / steps; pts.push({ x: segX1 + dx * t, z: northZ(t) }); }
+    if (start > 0) pts.push({ x: x1, z: z1 + wave.from });
+  }
+  return pts;
+}
+export function isValidCeilingWave(wave: CeilingWaveEdge | undefined, width: number, depth: number): boolean {
+  if (!wave) return true;
+  const start = wave.start ?? 0;
+  return (wave.edge === 'south' || wave.edge === 'north')
+    && Number.isFinite(wave.from) && Number.isFinite(wave.to) && Number.isFinite(start)
+    && wave.from >= 0 && wave.to >= 0 && wave.from <= depth && wave.to <= depth
+    && start >= 0 && start < width && width > 0;
+}
+
 function resolveTrade(zone: CeilingZone): { trade: CeilingTradeClass | null; declared: boolean } {
   if (typeof zone.trade === 'string') {
     return isCeilingTradeClass(zone.trade)
@@ -409,7 +469,20 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       continue;
     }
 
-    const netAreaM2 = treatment.netAreaM2;
+    if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, width, depth) || frameResolved || zone.arc_strip)) {
+      result.invalidZoneIds.push(zone.id);
+      continue;
+    }
+    // 波浪边：净面积扣缩进带（start 以西直边 from 缩进 + 波浪段平均缩进），
+    // 周长以双弧长替换波浪段直长（与渲染轮廓同源）。
+    const waveSegWidth = zone.wave_edge ? width - (zone.wave_edge.start ?? 0) : 0;
+    const waveAreaCut = zone.wave_edge
+      ? (zone.wave_edge.start ?? 0) * zone.wave_edge.from + waveSegWidth * (zone.wave_edge.from + zone.wave_edge.to) / 2
+      : 0;
+    const wavePerimeterDelta = zone.wave_edge
+      ? ceilingWaveArcLength(waveSegWidth, zone.wave_edge.to - zone.wave_edge.from) - waveSegWidth
+      : 0;
+    const netAreaM2 = treatment.netAreaM2 - waveAreaCut;
     const entry: CeilingTakeoffZone = {
       id: zone.id,
       room: zone.room,
@@ -421,8 +494,8 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       bottomY: ceilingZoneBottomY(zone, roomHeights.get(zone.room) ?? 2.8),
       grossAreaM2: width * depth,
       netAreaM2,
-      expandedAreaM2: frameResolved ? frameResolved.expandedAreaM2 : netAreaM2 + treatment.perimeterM * zone.thickness,
-      perimeterM: treatment.perimeterM,
+      expandedAreaM2: frameResolved ? frameResolved.expandedAreaM2 : netAreaM2 + (treatment.perimeterM + wavePerimeterDelta) * zone.thickness,
+      perimeterM: treatment.perimeterM + wavePerimeterDelta,
       longSideM: frameResolved ? frameResolved.bandLinearM : Math.max(width, depth),
       treatments: { rounds: treatment.radii, fillets: treatment.fillets },
       ...(frameResolved
@@ -447,7 +520,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     result.zones.push(entry);
     result.totalNetAreaM2 += netAreaM2;
     result.totalExpandedAreaM2 += entry.expandedAreaM2;
-    result.totalPerimeterM += treatment.perimeterM;
+    result.totalPerimeterM += entry.perimeterM;
     result.byType[zone.type] = (result.byType[zone.type] ?? 0) + netAreaM2;
     result.byRoom[zone.room] = (result.byRoom[zone.room] ?? 0) + netAreaM2;
     if (trade !== null) {
@@ -455,7 +528,7 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       rollup.zones += 1;
       rollup.netAreaM2 += netAreaM2;
       rollup.expandedAreaM2 += entry.expandedAreaM2;
-      rollup.perimeterM += treatment.perimeterM;
+      rollup.perimeterM += entry.perimeterM;
       rollup.linearM += entry.longSideM;
       // 铝扣板的计价单位是**板块数**（pricingUnit: 'panel'）：缺 buckle_panel.module 时
       // panelCount 为 undefined，旧代码 `?? 0` 会让厨卫铝扣板整片按 0 块计价——金额静默归零，

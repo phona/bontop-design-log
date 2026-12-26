@@ -374,6 +374,8 @@ export const CeilingZoneSchema = z.object({
     sw: finiteNumber.nonnegative().optional(),
   }).strict().optional(),
   edge_ledge: z.boolean().optional(),
+  // 波浪双弧边（机制移植自 master 9769d463；start 为本分支扩展：波浪段自西缘偏移，缺省 0=整边）。
+  wave_edge: z.object({ edge: z.enum(['south', 'north']), from: finiteNumber.nonnegative(), to: finiteNumber.nonnegative(), start: finiteNumber.nonnegative().optional() }).strict().optional(),
   concave_fillets: z.object({
     nw: finiteNumber.positive().optional(),
     ne: finiteNumber.positive().optional(),
@@ -455,8 +457,8 @@ export const CeilingZoneSchema = z.object({
     }
   }
   if (!zone.frame) return;
-  if (zone.arc_strip || zone.corner_radius !== undefined || zone.corner_radii || zone.concave_fillets || zone.concave_fillets_open || zone.cove_fillets) {
-    ctx.addIssue({ code: 'custom', path: ['frame'], message: 'frame 框实体不得与 corner/concave/arc_strip/cove_fillets 混声明（几何由轮廓派生）' });
+  if (zone.arc_strip || zone.corner_radius !== undefined || zone.corner_radii || zone.concave_fillets || zone.concave_fillets_open || zone.cove_fillets || zone.wave_edge) {
+    ctx.addIssue({ code: 'custom', path: ['frame'], message: 'frame 框实体不得与 corner/concave/arc_strip/cove_fillets/wave_edge 混声明（几何由轮廓派生）' });
     return;
   }
   try {

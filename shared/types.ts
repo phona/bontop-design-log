@@ -1819,12 +1819,12 @@ export const VALID_CEILING_TYPES = [
 ] as const;
 
 /** 吊顶工艺/计价类别（算量与高亮口径，与渲染类型正交）。真源在 shared/ceiling-takeoff.ts。 */
-import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass } from './ceiling-takeoff.js';
+import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge } from './ceiling-takeoff.js';
 import type { CeilingFrameSpec } from './ceiling-frame.js';
 export type { CeilingFrameSpec, CeilingFrameSide, CeilingFrameFace } from './ceiling-frame.js';
 import type { CeilingBaySpec } from './ceiling-bay.js';
 export type { CeilingBaySpec, CeilingBayFace, CeilingBayPortSpec, CeilingBayOpeningSpec } from './ceiling-bay.js';
-export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass };
+export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass, CeilingWaveEdge };
 
 export interface CeilingZone {
   id: string;
@@ -1873,6 +1873,8 @@ export interface CeilingZone {
    * 扩展派生。接口规则 fail-closed，见 shared/ceiling-bay.ts。
    */
   bay?: CeilingBaySpec;
+  /** 波浪双弧边（2026-12-26 客房波浪恢复，机制移植自 master 9769d463）：south/north 长边自 start 偏移起改双圆弧 S 边界至东缘，from/to 为波浪段西/东端向内缩进米数；几何真源 shared/ceiling-takeoff.ts ceilingWave*。与 frame/corner_radii/concave_fillets/arc_strip 互斥。 */
+  wave_edge?: CeilingWaveEdge;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
   /**

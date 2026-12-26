@@ -9,7 +9,7 @@
  */
 import type { CeilingZone, ElectricalPoint, FurnishingsYaml, HvacAnchor, HvacTerminal, PlumbingPoint, ResolvedLayout, ResolvedWall, ResolvedWallSegment, Vertex } from './types.js';
 import { tangentArc } from './arc.js';
-import { ceilingZoneBottomY } from './ceiling-takeoff.js';
+import { ceilingWaveOutline, ceilingZoneBottomY, isValidCeilingWave } from './ceiling-takeoff.js';
 import { ceilingFrameFootprint } from './ceiling-frame.js';
 import { finishedDoorCut, openingSourceSegment } from './door-swing.js';
 import { resolvePointPlacementInWalls, pointPlacementIndex, POINT_WALL_GAP, POINT_FIXTURE_HALF_THICKNESS, type PointPlacementWall } from './point-placement.js';
@@ -398,6 +398,9 @@ export function ceilingFootprint(zone: CeilingZone): FootprintPoint[] | undefine
   const z1 = Math.min(rawZ1, rawZ2), z2 = Math.max(rawZ1, rawZ2);
   const width = x2 - x1, depth = z2 - z1;
   if (!(width > 0) || !(depth > 0)) return undefined;
+  if (zone.wave_edge !== undefined) {
+    return isValidCeilingWave(zone.wave_edge, width, depth) ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge) : undefined;
+  }
   const radii = { nw: 0, ne: 0, se: 0, sw: 0 } as Record<CeilingCorner, number>;
   const fillets = { nw: 0, ne: 0, se: 0, sw: 0 } as Record<CeilingCorner, number>;
   const max = Math.min(width, depth) / 2;

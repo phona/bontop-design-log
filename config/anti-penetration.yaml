@@ -433,7 +433,7 @@ envelopes:
     # （儿童房四扇0.375、客房四扇0.45、主卧三扇0.483），扇数取4，盒体按各柜
     # 实际面宽裁剪、探出量按0.483。门板在 local -z，正面按 placed rotation 推导
     # （儿童房靠南墙朝北 / 客房靠北墙朝南 / 主卧贴主卫东墙朝西）。
-    # 净空账：客房柜前0.70m扇0.45开满余0.25侧身站位（最东扇被床头柜限开约54°）；
+    # 净空账：客房柜前通道约0.84m扇0.49开满余约0.35侧身站位（2026-12-26主柜缩1.47三扇）；
     # 儿童房柜—床净距0.375东三扇开满、西扇限开约45°；主卧扇0.483朝西开，
     # 柜西脸x2.0505探至x1.5675。旧 env.mb_wardrobe_mbath_east.door（叶宽0.333四扇、
     # door_face_axis local+z 与实体门板 local -z 不符）与旧 env.wardrobe_180.door
@@ -442,6 +442,6 @@ envelopes:
       type: wardrobe_180
       kind: wardrobe_door
       door_face_axis: local-z
-      leaf_width_m: 0.483
+      leaf_width_m: 0.49
       leaf_count: 4
-      declared_basis: "config/house.yaml 三间衣柜 2026-12-24 定版：儿童房1.5m四扇0.375/客房1.8m四扇0.45/主卧1.449m三扇0.483，奶油白平板平开隐拉手通顶2.50；包络按类型取最大叶宽0.483保守外包，FixtureFactory buildWardrobe180 门板在 local -z"
+      declared_basis: "config/house.yaml 三间衣柜 2026-12-24 定版：儿童房1.5m四扇0.375/客房2026-12-26主柜1.47m三扇0.49/主卧1.449m三扇0.483，奶油白平板平开隐拉手通顶2.50；包络按类型取最大叶宽0.49保守外包，FixtureFactory buildWardrobe180 门板在 local -z"
