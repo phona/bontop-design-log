@@ -848,6 +848,100 @@ describe('HouseScene', () => {
     expect(ordinary.renderOrder).toBe(0);
   });
 
+  /** 吊顶可见性用例的最小替身：只挂 setMode / 开关 / 图层会碰到的协作者（暖通协调态带记忆）。 */
+  function ceilingVisibilityStub() {
+    const scene = Object.create(HouseScene.prototype) as any;
+    const ceiling = { visible: true, material: { opacity: 1 }, raycast: vi.fn() };
+    const coordination = { visible: false };
+    scene.ceilingMeshes = [ceiling];
+    scene.hvacRenderer = {
+      isCoordinationVisible: () => coordination.visible,
+      setCoordinationVisible: (visible: boolean) => { coordination.visible = visible; },
+    };
+    scene.controls = {};
+    scene.isTopDown = () => false;
+    scene.topDownView = { enable: vi.fn(), disable: vi.fn(), isOrthographicActive: () => false };
+    scene.infrastructureMeshes = [];
+    scene.requestRender = vi.fn();
+    scene.setPipeChaseInspectionVisible = vi.fn();
+    scene.syncPlanCutHvacVisibility = vi.fn();
+    scene.setCeilingVisible = vi.fn((visible: boolean) => { ceiling.visible = visible; });
+    scene.camera = { position: { y: 1.6 } };
+    scene.roofTopY = 2.9;
+    return { scene, ceiling };
+  }
+
+  it('相机高过屋顶面时轨道模式自动不画吊顶（看全屋），降回屋顶面以下恢复实心，带迟滞', () => {
+    const { scene, ceiling } = ceilingVisibilityStub();
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(true);
+    scene.camera.position.y = 14; // 首屏总览机位：不画吊顶才看得到房间
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(false);
+    scene.camera.position.y = 2.95; // 屋顶面 2.90 + 0.15 迟滞带内：保持不画
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(false);
+    scene.camera.position.y = 2.9;
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(true);
+    // 相机变化事件单独驱动，不必切模式
+    scene.camera.position.y = 5;
+    scene.syncCeilingVisibilityForCamera();
+    expect(ceiling.visible).toBe(false);
+    scene.camera.position.y = 1.7;
+    scene.syncCeilingVisibilityForCamera();
+    expect(ceiling.visible).toBe(true);
+    // 第一人称不受相机高度影响（始终画吊顶）
+    scene.camera.position.y = 14;
+    scene.setMode('first-person');
+    expect(ceiling.visible).toBe(true);
+  });
+
+  it('轨道与第一人称默认都画吊顶；俯视隐藏；「吊顶透视」开着时轨道模式整片不画（2026-12-26 业主裁定）', () => {
+    const { scene, ceiling } = ceilingVisibilityStub();
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(true);
+    scene.setMode('first-person');
+    expect(ceiling.visible).toBe(true);
+    scene.setMode('top-down');
+    expect(ceiling.visible).toBe(false);
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(true);
+
+    scene.setCeilingXray(true);
+    expect(scene.isCeilingXray()).toBe(true);
+    expect(ceiling.visible).toBe(false);
+    // 透视只作用于轨道：第一人称始终画吊顶（沉浸），回轨道继续不画。
+    scene.setMode('first-person');
+    expect(ceiling.visible).toBe(true);
+    scene.setMode('orbit');
+    expect(ceiling.visible).toBe(false);
+    scene.setCeilingXray(false);
+    expect(scene.isCeilingXray()).toBe(false);
+    expect(ceiling.visible).toBe(true);
+  });
+
+  it('吊顶透视与暖通协调层叠加：图层开关不把吊顶放出来，图层快照随透视状态对齐', () => {
+    const { scene, ceiling } = ceilingVisibilityStub();
+    scene.setMode('orbit');
+
+    // 图层开着时开透视 → 不画；关层后仍不画（快照里的「开层前可见性」已对齐到透视态）。
+    scene.setHvacCoordinationVisible(true);
+    expect(ceiling.visible).toBe(true);
+    scene.setCeilingXray(true);
+    expect(ceiling.visible).toBe(false);
+    scene.setHvacCoordinationVisible(false);
+    expect(ceiling.visible).toBe(false);
+
+    // 反向：先开透视再开图层（图层不能把吊顶放出来）；图层开着时关透视 → 关层后回到实心。
+    scene.setHvacCoordinationVisible(true);
+    expect(ceiling.visible).toBe(false);
+    scene.setCeilingXray(false);
+    expect(ceiling.visible).toBe(true);
+    scene.setHvacCoordinationVisible(false);
+    expect(ceiling.visible).toBe(true);
+  });
+
   it('links electrical topology into overview and restores its prior visibility', () => {
     const scene = Object.create(HouseScene.prototype) as any;
     const ceiling = { visible: false, material: { opacity: 0.7 }, raycast: vi.fn() };
