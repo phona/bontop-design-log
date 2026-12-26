@@ -3156,10 +3156,12 @@ export function buildFurnishingModel(
     // （golden recipes 枚举不受影响，先例 entry_half_height_cabinet / duct_cover）。
     // materialRole 用白名单内语义最近的 end_panel（'wall_paint' 不在 FIXTURE_MATERIAL_ROLES，
     // 未知 role 在 Blender 导出会被省略标签，先例 duct_cover 同走白名单 role）。
+    // bevel: false——墙面构造不倒角。默认 2.5mm 圆角会让共面拼接的两块在接缝处拼出一道浅槽
+    // （2026-12-27 验收：斜视见一条 1px 亮线），外棱也不该是圆的。
     const group = new THREE.Group();
     addBox(group, 'entry_furring_wall', 0, [item.width, item.cabinetHeight, item.depth],
       [0, item.cabinetHeight / 2, 0], '#f7f5ef',
-      { roughness: 0.85, part: 'furring-board', materialRole: 'end_panel' });
+      { roughness: 0.85, part: 'furring-board', materialRole: 'end_panel', bevel: false });
     return group;
   }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
