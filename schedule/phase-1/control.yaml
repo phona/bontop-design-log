@@ -1565,8 +1565,8 @@ work_packages:
     payment_gate: GATE-070-CEILING-CLOSED
     # 对象 targets（issue #191）：= MODEL-PKG-070 的 scope 解析结果，唯一来源是链接 scope，
     # 本清单只是它的显式登记（config/facts.yaml 的 c.package_targets 断言两者相等）。
-    # 来源：ceiling(all=true) → 27。去重后共 27 个对象 id。（2026-12-26 框实体重构第 1/4 步：餐厅 10 分区→ceiling_dining_frame、客厅 7 分区→ceiling_living_frame，38→27；此前 2026-12-24 双眼皮台阶新增 8 区，30→38）（2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，该 zone 即第 30 个分区——此前登记 29 与解析 30 的差即本区）
-    targets: [ac_child, ac_dining, ac_living, ac_master, ac_parent, ac_study, ceiling_child_ac, ceiling_corridor, ceiling_dining_frame, ceiling_entry_foyer, ceiling_guest_bath, ceiling_kitchen, ceiling_living, ceiling_living_frame, ceiling_main_corridor, ceiling_main_corridor_east, ceiling_master_bath, ceiling_master_beam, ceiling_master_bedroom_strip, ceiling_study_ac, ceiling_study_ac_corner, curtain_box_child_north, curtain_box_living, curtain_box_master_bay_south, curtain_box_master_bay_west, curtain_box_parent_south, curtain_box_study_south]
+    # 来源：ceiling(all=true) → 26。去重后共 26 个对象 id。（2026-12-26 客房波浪恢复：浅格 ceiling_study_ac_corner 并入 ceiling_study_ac 单分区，27→26；2026-12-26 框实体重构第 1/4 步：餐厅 10 分区→ceiling_dining_frame、客厅 7 分区→ceiling_living_frame，38→27；此前 2026-12-24 双眼皮台阶新增 8 区，30→38）（2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，该 zone 即第 30 个分区——此前登记 29 与解析 30 的差即本区）
+    targets: [ac_child, ac_dining, ac_living, ac_master, ac_parent, ac_study, ceiling_child_ac, ceiling_corridor, ceiling_dining_frame, ceiling_entry_foyer, ceiling_guest_bath, ceiling_kitchen, ceiling_living, ceiling_living_frame, ceiling_main_corridor, ceiling_main_corridor_east, ceiling_master_bath, ceiling_master_beam, ceiling_master_bedroom_strip, ceiling_study_ac, curtain_box_child_north, curtain_box_living, curtain_box_master_bay_south, curtain_box_master_bay_west, curtain_box_parent_south, curtain_box_study_south]
     acceptance_refs: [check_carp_keel, check_carp_board, check_hvac_access_coordination_before_ceiling]
     checks:
       - id: SCH-070-01

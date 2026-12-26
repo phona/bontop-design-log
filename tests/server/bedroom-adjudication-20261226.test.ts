@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { load as parseYaml } from 'js-yaml';
 import { resolveCeilingBays } from '../../shared/ceiling-bay.js';
+import { ceilingWaveOffset, ceilingWaveOutline, ceilingWaveRadius } from '../../shared/ceiling-takeoff.js';
 import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 
-// 2026-12-26 业主五件裁定落模型守卫：断言裁定关系（净距/框高/下沿/直边/
-// 分配登记），不钉无关计数。基线不含 master 波浪/C线几何（#393/#394/#395），
-// 合并时本文件即冲突判据：波浪/单眼皮/石膏线不得回潮。
+// 2026-12-26 业主五件裁定落模型守卫：断言裁定关系（净距/框高/下沿/波浪/
+// 分配登记），不钉无关计数。客房浅格直边同日再裁定作废、恢复波浪（盒深600/
+// 门800直切丑）；基线不含 master #393 盒南凸几何，只移植 wave_edge 机制。
+// 合并时本文件即冲突判据：浅格直边/单眼皮/石膏线不得回潮。
 const load = <T,>(path: string): T => parseYaml(readFileSync(path, 'utf8')) as T;
 const zones = parseCeilingZones(readFileSync('config/model/envelope/ceiling.yaml', 'utf8'));
 const bays = resolveCeilingBays(zones);
@@ -38,20 +40,48 @@ test('裁定1 客房A：主柜1.47东锚让1100x300维修口、百叶拉通主�
   const louvre = opening('supply_study');
   const band = zone('ceiling_study_ac').area!;
   near(louvre.along[0], band[0], '百叶西端齐主带西面');
-  near(louvre.along[1], band[2], '百叶东端齐主带东面（拉长拉通）');
+  // 波浪恢复后分区东延至东墙，百叶保留拉通范围 x[13.4704,15.80] 不跟随东延。
+  near(louvre.along[1], 15.80, '百叶东端保留x15.80');
+  near(louvre.size[0] - 0.5, 1.8296, '百叶功能段1.8296（两端各250盲段）');
   const hvac = readFileSync('config/hvac.yaml', 'utf8');
   assert.ok(hvac.includes('维修盖板与吊顶同色哑光白'), '盖板同色登记');
 });
 
-test('裁定2 客房B：浅格直边取消波浪（600主带+300浅格直角错台）', () => {
-  const main = zone('ceiling_study_ac').area!;
-  const shallow = zone('ceiling_study_ac_corner').area!;
-  near(main[3] - main[1], 0.6, '主带深600');
-  near(shallow[3] - shallow[1], 0.3, '浅格深300');
-  near(shallow[0], main[2], '浅格西接主带东面直角错台');
-  near(shallow[1], main[1], '北缘共线');
-  assert.ok(!('frame' in zone('ceiling_study_ac')) && !('frame' in zone('ceiling_study_ac_corner')), '无框/弧造型实体');
-  assert.ok((zone('ceiling_study_ac_corner').note ?? '').includes('浅格直边取消波浪'), '裁定B登记');
+test('裁定2 客房B改：浅格直边作废、恢复波浪双弧（Δ900x360/R≈653/相切/不压维修口）', () => {
+  const main = zone('ceiling_study_ac');
+  const area = main.area!;
+  const wave = main.wave_edge!;
+  assert.ok(wave, 'wave_edge 必须声明');
+  assert.equal(wave.edge, 'south');
+  // 坐标链：北墙完成面 z4.3795 基准；西直边南脸 z4.867（距完成面487.5），
+  // 波浪段 x[15.5505,16.4505] 双弧收至东端南脸 z4.507（距完成面127.5）。
+  const northFinished = 4.3795;
+  near(area[3] - wave.from - northFinished, 0.4875, '西段南脸距北墙完成面487.5');
+  near(area[3] - wave.to - northFinished, 0.1275, '东端南脸距北墙完成面127.5（原浅格线）');
+  const waveX1 = area[0] + (wave.start ?? 0);
+  const dx = area[2] - waveX1;
+  const dz = wave.to - wave.from;
+  near(dx, 0.9, '波浪Δx900');
+  near(dz, 0.36, '波浪Δz360');
+  const radius = ceilingWaveRadius(dx, dz);
+  assert.ok(Math.abs(radius - 0.6525) < 1e-9, `双弧R=${radius} 应≈653mm`);
+  // 相切：两端斜率≈0（端点邻域缩进变化远小于线性），拐点居中缩进=均值。
+  const eps = 0.001;
+  assert.ok(Math.abs(ceilingWaveOffset(wave, dx, eps) - wave.from) < dz * eps * 0.1, '西端与直边相切');
+  assert.ok(Math.abs(ceilingWaveOffset(wave, dx, 1 - eps) - wave.to) < dz * eps * 0.1, '东端与浅格线相切');
+  near(ceilingWaveOffset(wave, dx, 0.5), (wave.from + wave.to) / 2, '拐点居中');
+  // 落点避让：波浪起于百叶功能段东缘（开孔东端−250盲段）以东、维修口以东。
+  const louvre = opening('supply_study');
+  const functionalEast = louvre.along[1] - 0.25;
+  assert.ok(waveX1 >= functionalEast, `波浪起点${waveX1} 须≥功能段东缘${functionalEast}`);
+  const access = opening('return_study');
+  assert.ok(waveX1 > access.along[1], '波浪不压维修口');
+  // 轮廓端点与坐标链一致，浅格分区已并入单实体不回潮。
+  const outline = ceilingWaveOutline(area[0], area[1], area[2], area[3], wave);
+  assert.ok(outline.some((pt) => Math.abs(pt.x - waveX1) < 1e-9 && Math.abs(pt.z - 4.867) < 1e-9), '波浪西端点(15.5505,4.867)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - area[2]) < 1e-9 && Math.abs(pt.z - 4.507) < 1e-9), '波浪东端点(16.4505,4.507)');
+  assert.ok(!zones.some((z) => z.id === 'ceiling_study_ac_corner'), '浅格分区已合并、不回潮');
+  assert.ok((main.note ?? '').includes('只能走波浪') && (main.note ?? '').includes('浅格直边裁定作废'), '波浪恢复登记');
 });
 
 test('裁定3+4 主卧：百叶框高240下沿离带底80；不做单眼皮不做石膏线', () => {
