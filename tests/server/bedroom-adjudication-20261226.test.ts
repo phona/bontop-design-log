@@ -26,7 +26,7 @@ const opening = (terminal: string) => {
 const near = (actual: number, expected: number, label: string) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} != ${expected}`);
 
-test('裁定1 客房A：主柜1.47东锚让1100x300维修口、百叶拉通主带、盖板同色', () => {
+test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图缩950不拉通、盖板同色', () => {
   const house = load<{ furnishings: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
   const wardrobe = Object.values(house.furnishings).flat().find((i) => i.id === 'bese.wardrobe_180')!;
   near(wardrobe.width as number, 1.47, '主柜宽1.47');
@@ -38,11 +38,12 @@ test('裁定1 客房A：主柜1.47东锚让1100x300维修口、百叶拉通主�
   const cabinetWest = 16.2305 - 1.47;
   assert.ok(cabinetWest - access.along[1] >= 0.15, `维修口东缘距柜西脸 ${cabinetWest - access.along[1]} 须≥150mm`);
   const louvre = opening('supply_study');
-  const band = zone('ceiling_study_ac').area!;
-  near(louvre.along[0], band[0], '百叶西端齐主带西面');
-  // 波浪恢复后分区东延至东墙，百叶保留拉通范围 x[13.4704,15.80] 不跟随东延。
-  near(louvre.along[1], 15.80, '百叶东端保留x15.80');
-  near(louvre.size[0] - 0.5, 1.8296, '百叶功能段1.8296（两端各250盲段）');
+  // 照参考图：百叶总长950（功能700+盲段125x2），中心对内机，不拉通整带。
+  near(louvre.size[0], 0.95, '百叶总长950');
+  near(louvre.size[0] - 0.25, 0.70, '百叶功能段700');
+  const bay = bays.find((b) => b.id === 'bay_guest_28')!;
+  near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '百叶中心对内机');
+  assert.ok(louvre.along[1] < 15.5505, '百叶东端避波浪段');
   const hvac = readFileSync('config/hvac.yaml', 'utf8');
   assert.ok(hvac.includes('维修盖板与吊顶同色哑光白'), '盖板同色登记');
 });
@@ -79,7 +80,7 @@ test('裁定2 客房B改：浅格直边作废、恢复波浪双弧（Δ900x360/R
   near(ceilingWaveOffset(wave, dx, 0.5), (wave.from + wave.to) / 2, '拐点居中');
   // 落点避让：波浪起于百叶功能段东缘（开孔东端−250盲段）以东、维修口以东。
   const louvre = opening('supply_study');
-  const functionalEast = louvre.along[1] - 0.25;
+  const functionalEast = louvre.along[1] - 0.125;
   assert.ok(waveX1 >= functionalEast, `波浪起点${waveX1} 须≥功能段东缘${functionalEast}`);
   const access = opening('return_study');
   assert.ok(waveX1 > access.along[1], '波浪不压维修口');
