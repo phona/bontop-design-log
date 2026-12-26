@@ -108,8 +108,8 @@ test('逐分区净面积与声明一致（含圆角/阴角修正）', () => {
   // 直角区：外框即净面积
   assert.ok(Math.abs(byId.get('ceiling_kitchen')!.netAreaM2 - 5.31297) < 1e-9); // 2026-12-23 铝扣板南缘收至 z=1.337 留阴影缝：x[7.4005,10.9855]×z[−0.145,1.337] = 3.585×1.482（2026-12-05 厨房无主灯：北界由厨房北墙线 z=−1.315 收到上飘窗 kitchen_north_bay 前缘，北带 3.585×1.1 是上飘窗底板、上方为台体，本无铝扣板；旧值 9.9035625 = 3.585×2.7625 把它多算了）
   assert.ok(Math.abs(byId.get('ceiling_guest_bath')!.netAreaM2 - 4.521274) < 1e-9); // 客卫 x[5.7504,7.4005]×z[1.3575,4.0975] = 1.6501×2.74
-  assert.ok(Math.abs(byId.get('ceiling_main_corridor')!.netAreaM2 - 2.1643875) < 1e-9); // 主走廊西段 x[4.2654,5.7504]×z[4.0525,5.51] = 1.485×1.4575
-  assert.ok(Math.abs(byId.get('ceiling_main_corridor_east')!.netAreaM2 - 2.33076625) < 1e-9); // 主走廊东段 x[5.7504,7.4005]×z[4.0975,5.51] = 1.6501×1.4125
+  assert.ok(Math.abs(byId.get('ceiling_main_corridor')!.netAreaM2 - expectedNetArea('ceiling_main_corridor')) < 1e-9); // 主走廊西段（2026-12-26 走廊净宽1.1m南缘北移195，规则断言不钉数值）
+  assert.ok(Math.abs(byId.get('ceiling_main_corridor_east')!.netAreaM2 - expectedNetArea('ceiling_main_corridor_east')) < 1e-9); // 主走廊东段（同上，规则断言）
   // 客厅北缘边吊：2026-12-22 裁定 C 后 NE 凸弧改直角，净面积按声明派生（规则断言）
   assert.ok(Math.abs(byId.get('ceiling_living')!.netAreaM2 - expectedNetArea('ceiling_living')) < 1e-9);
   // 2026-12-05 修正：原 25cm 从墙中线起算，西侧南段实际只露出 8.75cm；现外缘贴墙中线、内缘统一 x=7.7254。

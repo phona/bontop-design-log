@@ -205,10 +205,10 @@ describe('BudgetCalculator', () => {
     const moved = loadMasonryTakeoff(catalog, elements.map((element: any) => (element.id === 'corridor_floor'
       ? { ...element, excluded: false, points: (element.points as Array<{ x: number; z: number }>).map((p) => ({ ...p, x: p.x + 50, z: p.z + 50 })) }
       : element)));
-    // 2026-11-30 阶段 2 几何重标：corridor_floor 随走廊新墙线重画，7.01155→6.8645040000001245。
-    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 6.8645040000001245)) < 1e-6,
+    // 2026-11-30 阶段 2 几何重标：corridor_floor 随走廊新墙线重画，7.01155→7.449036。
+    assert.ok(Math.abs(moved.floorRegionExtraSqm - (base.floorRegionExtraSqm + 7.449036)) < 1e-6,
       `搬出户型后 corridor_floor 必须计入（base ${base.floorRegionExtraSqm} → ${moved.floorRegionExtraSqm}）`);
-    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 6.8645040000001245)) < 1e-6,
+    assert.ok(Math.abs(moved.floorRegionSkippedInsideRoomSqm - (base.floorRegionSkippedInsideRoomSqm - 7.449036)) < 1e-6,
       '对照组里它应从 skippedInsideRoom 挪到 extra，两档此消彼长');
   });
 
@@ -224,7 +224,7 @@ describe('BudgetCalculator', () => {
       String(element.id).startsWith('main_corridor_floor') ? { ...element, excluded: true } : element));
     assert.ok(Math.abs(marked.floorRegionExtraSqm) < 1e-6,
       `主走廊标 excluded:true 后 extra 必须归零（${marked.floorRegionExtraSqm}），它是唯一默认计入的 region`);
-    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 4.495153750000002)) < 1e-6,
+    assert.ok(Math.abs(marked.floorRegionExcludedSqm - (base.floorRegionExcludedSqm + 3.88380925)) < 1e-6,
       `排除面积要留档（${base.floorRegionExcludedSqm} → ${marked.floorRegionExcludedSqm}）`);
     assert.ok(Math.abs(marked.floorRegionSkippedInsideRoomSqm - base.floorRegionSkippedInsideRoomSqm) < 1e-6,
       '显式排除不该挤占「落在已计费房间内」这一档');

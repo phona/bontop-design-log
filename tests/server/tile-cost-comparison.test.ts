@@ -94,7 +94,7 @@ describe('tile cost comparison', () => {
     const plusTwoWet = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, { ...projectTakeoff, floorRegionExtraSqm: projectTakeoff.floorRegionExtraSqm + 2, floorRegionExtraWetSqm: projectTakeoff.floorRegionExtraWetSqm + 2 }, projectScheme);
     assert.equal(plusTwoWet.area.netDryAreaSqm, 126.253);
     const zeroExtra = buildTileCostComparison(projectLayout, loadTileComparisonConfig(), projectCatalog, { ...projectTakeoff, floorRegionExtraSqm: 0, floorRegionExtraDrySqm: 0, floorRegionExtraWetSqm: 0 }, projectScheme);
-    assert.equal(zeroExtra.area.netDryAreaSqm, 121.757);
+    assert.equal(zeroExtra.area.netDryAreaSqm, 122.369);
   });
 
   it('reconciles the dry base with the budget dry floor: dry base + internal regions == masonry dryFloorSqm（量价算法审计 D4）', () => {

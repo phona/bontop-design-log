@@ -224,7 +224,8 @@ junctions:
   - { id: nw_north_to_mbath_east, type: t, walls: [w_nw_north, w_mbath_east], x: 2.7755, z: -0.16, reason: "2026-11-30 重标新增：儿童房北窗带（g_north_nw，Z=965，z=-0.16）西端 X=2415 落主卫东墙（w_mbath_east，X=2415）内侧；旧模型该处由 110mm 台阶回边 w_mbath_ne_return 占位（已删）" }
   - { id: cent_south_to_be_north, type: t, walls: [w_cent_south, w_be_north], x: 12.8855, z: 4.207, reason: "2026-11-30 重标新增：客房北墙（w_be_north，Z=5332）西端落门厅东界墙（w_cent_south，X=12525）内侧；该墙 demolish→solid，两侧接点随之新生" }
   - { id: cent_south_to_part_b, type: t, walls: [w_cent_south, w_part_b], x: 12.8855, z: 4.215, reason: "2026-11-30 重标新增：客餐厅薄隔墙 B（w_part_b，Z=5340）东端落门厅东界墙（w_cent_south）内侧；薄隔墙三道为新建 demolish，接点按参照墙中线多边形登记" }
-  - { id: mb_east_to_st_north, type: t, walls: [w_mb_east, w_st_north], x: 4.2654, z: 5.51, reason: "2026-11-30 重标新增：新砌书房北墙（w_st_north，Z=6635，z=5.51）西端落主卧|书房墙（w_mb_east，X=3905）内侧" }
+  - { id: mb_east_to_st_north, type: t, walls: [w_mb_east, w_st_north], x: 4.2654, z: 5.315, reason: "2026-12-26走廊1.1m修正：新砌书房北墙（w_st_north，Z=6440，z=5.315）西端落主卧|书房墙（w_mb_east，X=3905）内侧；2026-11-30重标原Z=6635作废" }
+  - { id: st_partition_to_st_east, type: t, walls: [w_st_partition, w_st_east], x: 7.263, z: 5.51, reason: "2026-12-26走廊1.1m修正新生：待拆隔墙C w_st_partition 西端保留旧线Z=6635，落北延后的书房东墙 w_st_east 中部成T接（错台195mm）" }
   # 2026-11-30 重标删除的接头（关系本身没了，不是漏登记）：
   #   nw_north_to_balc_west —— 儿童房北窗带东端（X=5440）与儿童房东墙北段（w_balc_west）北端
   #     现在是同一顶点 v_balc_sw（共享端点合法，无需 T 声明）；旧 T 接（x=5.69,z=-0.04）随旧几何作废。
