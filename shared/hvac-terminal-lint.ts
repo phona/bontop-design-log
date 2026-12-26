@@ -99,31 +99,39 @@ export interface LdDecoIntentionalBlank {
 }
 export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
   {
-    mount_face: 'south', z: 5.52, x1: 12.9904, x2: 13.4704,
-    basis: '2026-12-26 重构第 4 步客厅框东内缘东移至 13.0204、东装饰段延至 12.9904 恢复 30mm 净距，空白西端随之东移；2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09；2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，东装饰段收到 x=12.9404，本空白不变',
+    mount_face: 'south', z: 5.52, x1: 11.70, x2: 13.4704,
+    basis: '2026-12-26 业主裁定71侧槽总长1.8m x[9.90,11.70]、槽外南立面实心封板（装饰延续段删除），东空白自槽东端11.70至带东界；此前2026-12-26 重构第 4 步客厅框东内缘东移至 13.0204、东装饰段延至 12.9904 恢复 30mm 净距，空白西端随之东移；2026-12-16 业主裁定客厅东边带加宽到可见 40cm（内缘 13.12→12.9704）：supply_living 东端 13.09→12.9404 保留 30mm 净距，空白西端随之西移；前次 R18 附则：南侧立面东端有意空白（phase5-survey.md §3-7 南行缺口，A survey2 §C 实测）；2026-11-27 量房回填：南行 z 5.56→5.465（边吊南缘 5.55→5.455），空白随行北移，x 范围不动；2026-11-30 阶段 2 重标：ceiling_living 带心 4.8775→4.905，南行 z 5.465→5.52、东端随带东界 13.37→13.4704（hvac.yaml supply_living reason 已登记）；2026-12-06 业主裁定（客厅边吊尺寸审计）：supply_living 东端 13.20→13.09、东边带加宽到可见 250mm（内缘 13.12），空白西端随之 13.20→13.09；2026-12-25 体验方案 71 机贴南立面、功能槽对机身居中 x[9.60,12.00]，东装饰段收到 x=12.9404，本空白不变',
   },
   {
-    mount_face: 'south', z: 5.52, x1: 7.4005, x2: 7.6505,
-    basis: '2026-12-16 侧长底短定型：侧面单条居中加长槽两头各留 20–30cm 实心白边，南行西端留 0.25m（LD-deco-side-south 收到 x=7.6505）；2026-12-25 体验方案功能槽东移居中后西装饰段延至 x=9.60，本空白不变',
+    mount_face: 'south', z: 5.52, x1: 7.4005, x2: 9.90,
+    basis: '2026-12-26 业主裁定71侧槽总长1.8m x[9.90,11.70]、槽外南立面实心封板（装饰延续段删除），西空白自带西界至槽西端9.90；此前2026-12-16 侧长底短定型南行西端留 0.25m 实心白边、2026-12-25 西装饰段延至 x=9.60，均已被1.8m槽裁定取代',
+  },
+  {
+    mount_face: 'south', z: 5.52, x1: 0.1804, x2: 0.4304,
+    basis: '2026-12-16 侧长底短定型：主卧假梁南立面侧槽 x[0.4304,4.0154]、两头各留0.25m实心白边（hvac.yaml supply_master reason 登记）；2026-12-26 living215 lint 泛化执法无装饰段行后补登记本空白，几何不变',
+  },
+  {
+    mount_face: 'south', z: 5.52, x1: 4.0154, x2: 4.2654,
+    basis: '同上：主卧假梁南立面侧槽东端至带东界0.25m实心白边有意空白',
   },
   {
     mount_face: 'west', z: 10.6655, x1: 1.5525, x2: 2.65, axis: 'z',
     basis: '2026-12-25 业主体验方案（未定版）：42 机移玄关鞋柜上方，侧出百叶开在玄关吊顶西立面 x=10.986（2026-12-26 框实体迁移后齐柱西面，原 11.06）、拉通 1460 与鞋柜同长对齐 z[2.65,4.11]（功能段 700 居中 + 两端装饰盲段）；百叶北端以北至吊顶北缘 z=1.5525（框迁移后玄关北缘） 为实心封板有意空白，不贴百叶。厂家模板未核，方案反转则本登记随行删除',
   },
   {
-    mount_face: 'bottom', z: 10.8495, x1: 1.5525, x2: 2.88, axis: 'z',
-    basis: '2026-12-25 手册尺寸修正（未定版）：42机下出工程面板列x[11.13,11.21]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
+    mount_face: 'bottom', z: 11.1779, x1: 1.5525, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：2026-12-26双格栅居中东移328.4后下出工程面板列x[11.1379,11.2179]长1000 z[2.88,3.88]（功能644居中+两端178假段），面板以北至玄关吊顶北缘为实心吊顶有意空白。纸模定位确认后分界随纸模微调，方案反转随行删除',
   },
   {
-    mount_face: 'bottom', z: 10.8495, x1: 3.88, x2: 4.30, axis: 'z',
+    mount_face: 'bottom', z: 11.1779, x1: 3.88, x2: 4.30, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，下出面板列以南至玄关吊顶南缘实心空白',
   },
   {
-    mount_face: 'bottom', z: 11.162, x1: 1.5525, x2: 2.88, axis: 'z',
-    basis: '2026-12-25 手册尺寸修正（未定版）：42机回风工程面板列x[11.39,11.575]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
+    mount_face: 'bottom', z: 11.4904, x1: 1.5525, x2: 2.88, axis: 'z',
+    basis: '2026-12-25 手册尺寸修正（未定版）：2026-12-26双格栅居中东移328.4后回风工程面板列x[11.3979,11.5829]长1000 z[2.88,3.88]（功能605居中+两端197.5假段装滤网），面板以北实心吊顶有意空白',
   },
   {
-    mount_face: 'bottom', z: 11.162, x1: 3.88, x2: 4.30, axis: 'z',
+    mount_face: 'bottom', z: 11.4904, x1: 3.88, x2: 4.30, axis: 'z',
     basis: '2026-12-25 手册尺寸修正（未定版）：同上，回风面板列以南实心空白',
   },
   {
@@ -333,7 +341,13 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
   // 宿主带逐带解析（2026-12-25 泛化）：装饰段可分布在多个吊顶带（客厅设备带南行 +
   // 玄关西立面行），每个含装饰段的带各自做行铺满判定；旧「多数决唯一带」在两带
   // 各 2 段时误报歧义。段中心同时命中相邻带（共享边线）时两带都查，段端越界即红。
-  const hostBands = bands.filter((zone) => deco.some((segment) =>
+  // 宿主带含装饰段的带 + 登记空白行所在带（2026-12-26 71侧槽1.8m南行
+  // 无装饰段、只剩功能槽+实心空白，仍须执法铺满）。
+  const blankRowTerminals = terminals.filter((terminal) => terminal.mount_face !== undefined
+    && LD_DECO_INTENTIONAL_BLANKS.some((blank) => blank.mount_face === terminal.mount_face
+      && (blank.axis ?? 'x') === rowAxis(terminal)
+      && Math.abs(blank.z - rowPlane(terminal)) <= LD_DECO_ROW_EPSILON_M));
+  const hostBands = bands.filter((zone) => [...deco, ...blankRowTerminals].some((segment) =>
     zoneContainsPoint(zone, segment.position.x, segment.position.z, terminalFaceTolerance(segment))));
   if (hostBands.length === 0) {
     issues.push(issue('error', 'ld_deco_band_zone_ambiguous',
@@ -366,13 +380,9 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
     for (const row of rows) {
       const hasDeco = row.segments.some((segment) => segment.terminal.kind === 'decorative_louver');
       const blanks = blanksFor(row);
-      if (!hasDeco) {
-        if (blanks.length > 0) {
-          issues.push(issue('warning', 'ld_deco_blank_row_missing',
-            `登记的有意空白所在行 (${row.mountFace}, ${row.axis === 'z' ? 'x' : 'z'}=${row.plane}) 已没有任何装饰段——空白登记失去宿主行，请复核登记或行位`, row.segments[0]?.terminal.id));
-        }
-        continue;
-      }
+      // 无装饰段但登记了有意空白的行同样执法铺满（2026-12-26 71侧槽1.8m：
+      // 南行只剩功能槽+两侧实心封板空白，槽长漂移必须红，不因删装饰段失守）。
+      if (!hasDeco && blanks.length === 0) continue;
       // 框实体带边界取内轮廓（立面边在轮廓上），不取外矩形 area——
       // 北带外缘不是东立面百叶行的铺满边界（2026-12-26 框迁移）。
       const contour = (band as { frame?: { contour: [number, number, number, number] } }).frame?.contour;
