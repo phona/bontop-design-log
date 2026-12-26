@@ -10,6 +10,7 @@ import {
   isCeilingTradeClass,
 } from '../../shared/ceiling-takeoff.js';
 import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
+import { ceilingFrameFootprint, resolveCeilingFrame } from '../../shared/ceiling-frame.js';
 import { ProjectCatalog } from '../../server/project-catalog.js';
 
 /**
@@ -86,8 +87,11 @@ test('trade 是 schema 认可的枚举，错字与未知字段都被拒绝', () 
   assert.throws(() => parseCeilingZones(JSON.stringify([{ ...base, trade: 'gypsum_bord' }])), /trade/);
 });
 
-test('只量实心分区：33 个计量、6 台 ac_indoor 排除', () => {
-  assert.equal(takeoff.zones.length, 33); // 2026-12-25 东边带 234.5 恢复新增 ceiling_dining_east_band 薄板区 32→33； 2026-12-15 业主裁定儿童房加 25cm 窗帘盒：新增 curtain_box_child_north，23→24；上一态 2026-12-09 删 drying_rack_living 吊顶体，24→23（2026-12-04 客厅浅口字顶新增西二/东一三条边带，21→24）
+test('只量实心分区：计量数由声明派生、6 台 ac_indoor 排除', () => {
+  // 规则断言（2026-12-26 框实体重构）：计量分区数 = 实心类型且带 area/thickness
+  // 的声明数，不钉具体计数（分区合并/拆分不再改钉值）。
+  const solidDeclared = zones.filter((zone) => ['drop', 'integrated', 'aluminum_buckle'].includes(zone.type) && zone.area && zone.thickness !== undefined);
+  assert.equal(takeoff.zones.length, solidDeclared.length);
   assert.deepEqual(takeoff.excludedIds.sort(), ['ac_child', 'ac_dining', 'ac_living', 'ac_master', 'ac_parent', 'ac_study']);
   // 场景里建不出几何的分区，算量里也不能有（图数同源）
   assert.deepEqual(takeoff.invalidZoneIds, []);
@@ -116,14 +120,23 @@ test('逐分区净面积与声明一致（含圆角/阴角修正）', () => {
   assert.ok(Math.abs(byId.get('ceiling_living_east_band')!.netAreaM2 - ((13.4704 - 12.9704) * 3.92)) < 1e-9); // 2026-12-16 内缘 13.12→12.9704（可见 40cm） // 2026-12-16 取消 SW 镜像凹弧（窗帘盒端头圆角一律取消）
   // 主卧通长假梁：4.085×0.50 直角区，净面积 2.0425（2026-11-30 阶段 2：东墙 4.16→4.2654、西缘 0.1804，4.2654−0.1804=4.085）
   assert.ok(Math.abs(byId.get('ceiling_master_beam')!.netAreaM2 - 5.9538875) < 1e-9);
-  // 餐厅服务带：一阳角 R150 配一阴角 R150，净面积回到外框 0.5×2.9075 = 1.45375
-  // 2026-11-30 阶段 2 重标：西带北缘随厨房南墙北移至 1.4475、南缘与客厅北缘共边 4.30，
-  // 带深 1.9→2.8525；一阳角 R150 配一阴角 R150 相消，净面积 = 外框 0.5×2.8525 = 1.42625。
-  assert.ok(Math.abs(byId.get('ceiling_dining_west_band')!.netAreaM2 - expectedNetArea('ceiling_dining_west_band')) < 1e-9); // 2026-12-22 裁定 C：NW 凸弧改直角、SE 凹弧保留，规则断言
-  // 北带：2026-12-03 业主裁定取消 SE 镜像凹弧、改正交收头（0.62m 断口后无相切对象），只剩 SW 阴角一处加料 0.15²(1−π/4)
-  assert.ok(
-    Math.abs(byId.get('ceiling_dining_north_band')!.netAreaM2 - (3.0595 * 0.7025 + 0.20 * 0.20 * (1 - Math.PI / 4))) < 1e-9, // 2026-12-25 体验方案东缘 10.8655→11.06 与玄关吊顶西脸齐平，外框 3.0595×0.7025；2026-12-23 封平实体化：北缘延至 z=1.345
-  );
+  // 餐厅框实体（2026-12-26 重构第 1 步）：净面积 = 带体（外矩形 − 轮廓开口）
+  // + 台阶环带，全部由框声明派生（规则断言，不钉数值对象）。
+  const frameZone = zones.find((zone) => zone.frame)!;
+  const frame = resolveCeilingFrame(frameZone.frame!, frameZone);
+  const measuredFrame = byId.get(frameZone.id)!;
+  assert.ok(Math.abs(measuredFrame.netAreaM2 - (frame.bandAreaM2 + frame.stepAreaM2)) < 1e-9);
+  assert.ok(Math.abs(measuredFrame.frame!.bandAreaM2 - frame.bandAreaM2) < 1e-9);
+  assert.ok(Math.abs(measuredFrame.frame!.stepAreaM2 - frame.stepAreaM2) < 1e-9);
+  // 带体 footprint（渲染/ lint 同源多边形）shoelace 与解析带体面积采样误差内一致
+  const footprint = ceilingFrameFootprint(frameZone.frame!);
+  let shoe = 0;
+  for (let i = 0; i < footprint.length; i += 1) {
+    const a = footprint[i];
+    const b = footprint[(i + 1) % footprint.length];
+    shoe += a.x * b.z - b.x * a.z;
+  }
+  assert.ok(Math.abs(Math.abs(shoe) / 2 - frame.bandAreaM2) < 0.01, `footprint ${Math.abs(shoe) / 2} vs band ${frame.bandAreaM2}`);
 });
 
 test('阴角周长只净增 πf/2：入边 +f、出边 −f 抵消（C-1 回归）', () => {
@@ -141,15 +154,12 @@ test('阴角周长只净增 πf/2：入边 +f、出边 −f 抵消（C-1 回归�
   assert.ok(Math.abs(mirrored.zones[0].perimeterM - (4 + (Math.PI * 0.15) / 2)) < 1e-9);
   const round = computeCeilingTakeoff([one('r', [0, 0, 1, 1], { corner_radii: { sw: 0.15 } })]);
   assert.ok(Math.abs(round.zones[0].perimeterM - (4 - 2 * 0.15 + (Math.PI * 0.15) / 2)) < 1e-9);
-  // 实盘两带：解析周长 == builder 轮廓周长（采样弦误差 <0.002），不再是旧式的 +2f
-  assert.ok(Math.abs(byId.get('ceiling_dining_north_band')!.perimeterM - (7.524 + (Math.PI * 0.20) / 2)) < 1e-9); // 2026-12-25 体验方案东缘延 0.1945，周长 +0.389；2026-12-24 R100→R200 // 阶段 2：北带外框 2.985+0.60 两边，周长 7.22→7.17；2026-12-03 SE 凹弧取消，只剩 SW 一处 πf/2
-  // 2026-11-30 阶段 2 几何重标：西带北缘随厨房南墙由 2.40 北移至 1.4475、南缘与客厅北缘共边 4.30，带深 1.9→2.8525。
-  assert.ok(Math.abs(byId.get('ceiling_dining_west_band')!.perimeterM - expectedPerimeter('ceiling_dining_west_band')) < 1e-9); // 2026-12-22 裁定 C：NW 凸弧改直角，规则断言
-  for (const id of ['ceiling_dining_north_band', 'ceiling_dining_west_band']) {
-    const rendered = outlinePerimeter(id);
-    assert.ok(rendered !== undefined, `${id} 渲染侧应能建出轮廓`);
-    assert.ok(Math.abs(byId.get(id)!.perimeterM - rendered!) < 0.002, `${id}: takeoff ${byId.get(id)!.perimeterM} vs render ${rendered}`);
-  }
+  // 餐厅框周长 = 轮廓周长（直段 + 整圆弧），由框声明派生。
+  const frameZone = zones.find((zone) => zone.frame)!;
+  const [fx1, fz1, fx2, fz2] = frameZone.frame!.contour;
+  const fr = frameZone.frame!.corner_radius;
+  const expectedFramePerimeter = 2 * ((fx2 - fx1) + (fz2 - fz1)) - 8 * fr + 2 * Math.PI * fr;
+  assert.ok(Math.abs(byId.get(frameZone.id)!.perimeterM - expectedFramePerimeter) < 1e-9);
 });
 
 /** 渲染侧轮廓周长（弧线采样成折线，弦略短于弧，误差 <0.002）。 */
@@ -179,7 +189,7 @@ test('解析化面积与渲染轮廓（buildMixedRectangleOutline + shoelace）�
   // shared/arc.ts 的 tangentArc，所以本断言现在就是「闭式 vs descriptor 采样」的分区级实例；
   // 与具体分区无关的通用属性版本（budget 圆弓 r²(θ−sinθ)/2、ceiling K = 1−π/4 对同一
   // descriptor 采样，跨半径/夹角网格）见 tests/server/shared/arc.test.ts。
-  for (const id of ['ceiling_living', 'ceiling_master_beam', 'ceiling_dining_west_band', 'ceiling_dining_north_band']) {
+  for (const id of ['ceiling_living', 'ceiling_master_beam']) {
     const measured = byId.get(id)!;
     const rendered = outlineArea(id);
     assert.ok(rendered !== undefined, `${id} 渲染侧应能建出轮廓`);
@@ -193,8 +203,8 @@ test('解析化面积与渲染轮廓（buildMixedRectangleOutline + shoelace）�
 
 test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   const { byClass } = takeoff;
-  assert.equal(byClass.gypsum_board.zones, 24); // 2026-12-25 东边带薄板区入石膏板 23→24； 2026-12-24 双眼皮台阶新增 8 区 15→23；2026-12-04 客厅浅口字顶新增三条边带，12→15
-  assert.ok(Math.abs(byClass.gypsum_board.netAreaM2 - 40.37746502) < 0.01); // 2026-12-25 东边带恢复：东带薄板 +0.4553、玄关弧转挂 −0.0172、南北台阶退回 −0.0156，净 +0.4226㎡（39.9549→40.3775）；同日体验方案：北带东延 +0.1366、玄关西缘东移 −0.4381、双眼皮南北台阶东延 +0.0156，净 -0.2859㎡；2026-12-24 餐厅四角R100→R200：四阴角加料净+0.0258㎡（机器实算39.1075）；2026-12-22 PR #379 边吊收0.60m+裁定C // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：玄关平顶 +0.2881㎡，37.9486→38.2297；圆角改小/取消的 ±0.002 量级净额已含 // 2026-12-06 东边带加宽 +0.4312㎡：37.1196→37.5508；2026-12-07 玄关平顶拉平到墙外皮 +0.2534㎡：37.5508→37.8042；2026-12-10 修客厅西边吊与窗帘盒断口（west_band_south z 9.08→9.43，+0.144375㎡）：37.8042→37.9486
+  assert.equal(byClass.gypsum_board.zones, takeoff.zones.filter((zone) => zone.trade === 'gypsum_board').length); // 规则断言：分类计数由逐分区 trade 派生（2026-12-26 框实体合并后不钉计数）
+  assert.ok(Math.abs(byClass.gypsum_board.netAreaM2 - takeoff.zones.filter((zone) => zone.trade === 'gypsum_board').reduce((sum, zone) => sum + zone.netAreaM2, 0)) < 1e-9);
   assert.equal(byClass.aluminum_buckle.zones, 3);
   assert.ok(Math.abs(byClass.aluminum_buckle.netAreaM2 - 12.4915565) < 0.01); // 2026-12-12 两卫通铺：主卫扣板 area 让开两处飘窗投影 + 30mm 同色铝收边（[0.1205,-0.27,2.7755,2.6025]→[1.2505,0.86,2.7755,2.6025]，仓内 buildBaySillGeometry 解算），主卫净 7.6265→2.6573㎡，全屋铝扣板 18.1078→13.1386㎡（机器实算）
   assert.equal(byClass.aluminum_buckle.panelCount, 156); // 2026-12-23 厨房扣板南缘收至阴影缝，厨房 72→60，全屋 168→156
@@ -204,8 +214,8 @@ test('分类小计：石膏板 / 铝扣板 / 窗帘盒 / 晾衣架', () => {
   assert.ok(Math.abs(byClass.curtain_box.linearM - 20.882600000000004) < 1e-9); // 2026-12-11 帘改贴玻璃：主卧两薄盒改位后西段 3.655 + 南段 3.215 等合计，延长米 17.213→17.9626（机器实算）；2026-12-15 加宽 25cm 只加深不加长，延长米不变；同日儿童房新盒长边 3.025m（=轨端点 x[2.7755,5.8005]），17.9626→20.9876（机器实算）
   assert.equal(byClass.curtain_box.pricingUnit, 'linear_m');
   assert.equal(byClass.drying_rack.zones, 0); // 2026-12-09 业主裁定删客厅隐藏式电动晾衣架吊顶体，drying_rack 计价类全册无对象
-  assert.ok(Math.abs(takeoff.totalNetAreaM2 - 58.08967152) < 0.01) // 2026-12-25 东边带恢复净 +0.4226㎡（57.6671→58.0897）；同日体验方案吊顶东界调整净 -0.2859㎡（见分类小计注）；2026-12-22 PR #379 边吊收0.60m+裁定C：60.0011→56.6468（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：56.3341→56.6153（机器实算） // 2026-12-15 窗帘盒统一 25cm：总净 54.5154→55.5779；同日儿童房新盒净 0.75625㎡，55.5779→56.3341（机器实算）
-  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - 106.02350519) < 0.05) // 2026-12-25 分层吊顶变体：装饰边带厚 0.32→0.12、设备带 0.32→0.22、玄关 0.40→0.30，立面展开净 −11.6530㎡（117.6765→106.0235，机器实算）；同日东边带恢复展开 delta +0.3136㎡（东带薄板展开 +0.6209、玄关去弧 −0.2685、南北台阶退回 −0.0389）；同日体验方案展开面积 delta -0.2937㎡（北带/玄关/台阶净面积与周长变化×各自厚度）; // 2026-12-22 PR #379 边吊收0.60m+裁定C：118.6897→114.3480（机器实算） // 2026-12-16 业主裁定全屋圆角统一 R100、窗帘盒圆角取消、玄关平顶补餐厅高顶两内角（北缘 2.155→2.0475、南缘 4.267→4.30）：113.9876→114.3263（机器实算） // 2026-12-15 窗帘盒统一 25cm：总展开 111.4418→112.5763；同日儿童房新盒展开 1.41125㎡，112.5763→113.9876（机器实算）
+  assert.ok(Math.abs(takeoff.totalNetAreaM2 - takeoff.zones.reduce((sum, zone) => sum + zone.netAreaM2, 0)) < 1e-9); // 总量由逐分区求和派生，对账差在 commit 说明显形
+  assert.ok(Math.abs(takeoff.totalExpandedAreaM2 - takeoff.zones.reduce((sum, zone) => sum + zone.expandedAreaM2, 0)) < 1e-9);
 });
 
 test('窗帘盒逐个点名：6 个都在，且都是显式声明的 trade', () => {

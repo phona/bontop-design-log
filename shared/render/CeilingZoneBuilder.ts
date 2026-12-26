@@ -2,6 +2,14 @@ import * as THREE from 'three';
 import { scaleBoxUvToMeters, scalePlaneUvToMeters } from './uv-utils.js';
 import { ceilingZoneBottomY, type CeilingPanelGloss, type CeilingTradeClass } from '../ceiling-takeoff.js';
 import { tangentArc } from '../arc.js';
+import {
+  ceilingFrameContourPoints,
+  ceilingFrameSegments,
+  resolveCeilingFrame,
+  type CeilingFrameSide,
+  type CeilingFrameSpec,
+  type PlanPoint as FramePlanPoint,
+} from '../ceiling-frame.js';
 
 /** Plan corners of a ceiling zone footprint, in the area `[x1, z1, x2, z2]` order. */
 export type CeilingCorner = 'nw' | 'ne' | 'se' | 'sw';
@@ -68,6 +76,8 @@ export interface CeilingZoneSpec {
    * treatments — the arc itself is the geometry.
    */
   arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
+  /** 吊顶框实体（2026-12-26 重构第 1 步）：轮廓+环带+各边带宽，几何全派生，见 shared/ceiling-frame.ts。 */
+  frame?: CeilingFrameSpec;
   /**
    * Optional elevation coves (metres) keyed by footprint edge. A cove adds a
    * quarter-round strip along that edge where the drop fascia meets the room's
@@ -705,13 +715,17 @@ function resolveArcStripOutline(zone: CeilingZoneSpec): PlanPoint[] | null {
  * caps — NOT as a horizontal annular slab, which reads as a shelf sunk into
  * the wall corner. Horizontal step arcs keep the extruded-slab path.
  */
-function buildVerticalArcBand(zone: CeilingZoneSpec, finishY: number, material: THREE.Material): THREE.Mesh {
-  const arc = zone.arc_strip!;
+function buildVerticalArcBand(
+  arc: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number },
+  finishY: number,
+  height: number,
+  material: THREE.Material,
+): THREE.Mesh {
   const [cx, cz] = arc.center;
   const sweep = arc.end_deg - arc.start_deg;
   const steps = Math.max(16, Math.ceil(sweep / 3.75));
   const y0 = finishY;
-  const y1 = finishY + zone.thickness!;
+  const y1 = finishY + height;
   const pos: number[] = [];
   const nor: number[] = [];
   const pt = (r: number, deg: number, y: number): [number, number, number] => {
@@ -778,11 +792,203 @@ function buildVerticalArcBand(zone: CeilingZoneSpec, finishY: number, material: 
   return mesh;
 }
 
+
+/**
+ * 吊顶框实体渲染（2026-12-26 重构第 1 步）：带体 = 外矩形减轮廓开口的挤出
+ * 实体；台阶环带 = 轮廓向开口内等距偏移的 ledge runs（fascia 边/邻 fascia
+ * 的弧段不做水平 ledge，收成贴立面线条+竖向弧带，开孔段由开孔下边框承接）。
+ * 全部几何由 shared/ceiling-frame.ts 的轮廓分段派生，无矩形分区拼凑。
+ * 非法声明返回 null（与其它非法几何同判；schema 层已 fail-closed 抛错）。
+ */
+function frameShape(points: FramePlanPoint[], cx: number, cz: number, holes: FramePlanPoint[][] = []): THREE.Shape {
+  const shape = new THREE.Shape();
+  points.forEach((point, index) => {
+    const lx = point.x - cx;
+    const ly = cz - point.z;
+    if (index === 0) shape.moveTo(lx, ly);
+    else shape.lineTo(lx, ly);
+  });
+  shape.closePath();
+  for (const hole of holes) {
+    const path = new THREE.Path();
+    hole.forEach((point, index) => {
+      const lx = point.x - cx;
+      const ly = cz - point.z;
+      if (index === 0) path.moveTo(lx, ly);
+      else path.lineTo(lx, ly);
+    });
+    path.closePath();
+    shape.holes.push(path);
+  }
+  return shape;
+}
+
+function extrudeFrameFootprint(
+  points: FramePlanPoint[],
+  holes: FramePlanPoint[][],
+  bottomY: number,
+  height: number,
+  material: THREE.Material,
+  part: string,
+): THREE.Mesh {
+  const xs = points.map((point) => point.x);
+  const zs = points.map((point) => point.z);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  const geo = new THREE.ExtrudeGeometry(frameShape(points, cx, cz, holes), {
+    depth: height, bevelEnabled: false, steps: 1,
+  });
+  geo.translate(0, 0, -height);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(cx, bottomY + height + SLAB_EPS, cz);
+  mesh.userData = { part, ceilingPersistent: true };
+  return mesh;
+}
+
+function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
+  const spec = zone.frame!;
+  let resolved;
+  try {
+    resolved = resolveCeilingFrame(spec, zone);
+  } catch {
+    return null;
+  }
+  const material = new THREE.MeshStandardMaterial({
+    color: COLOR_DROP, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide,
+  });
+  const group = new THREE.Group();
+  const [ox1, oz1, ox2, oz2] = resolved.outer;
+  const outerRect: FramePlanPoint[] = [
+    { x: ox1, z: oz1 }, { x: ox2, z: oz1 }, { x: ox2, z: oz2 }, { x: ox1, z: oz2 },
+  ];
+  const contourPoints = ceilingFrameContourPoints(spec);
+  // 带体：外矩形 − 轮廓开口，底 = 框底，顶 = 框顶。东/南带宽 0 时角部
+  // 弧外填料仍属带体，立面由相邻平顶区承担，框不重复建面。
+  group.add(extrudeFrameFootprint(
+    outerRect, [[...contourPoints].reverse()],
+    resolved.bottom, resolved.top - resolved.bottom, material, 'frame-band',
+  ));
+
+  const segments = ceilingFrameSegments(spec);
+  // 台阶 ledge runs：连续 ledge 段拼成一条环带多边形（外轮廓段 + 内偏移段
+  // 反向闭合）；整圈 ledge 时为环带（外轮廓 + 内偏移孔）。
+  const ledgeSegments = segments.filter((segment) => segment.ledge);
+  if (ledgeSegments.length === segments.length) {
+    const innerPoints: FramePlanPoint[] = [];
+    for (const segment of segments) {
+      for (const point of segment.innerPoints) {
+        const last = innerPoints[innerPoints.length - 1];
+        if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) innerPoints.push(point);
+      }
+    }
+    group.add(extrudeFrameFootprint(
+      contourPoints, [[...innerPoints].reverse()],
+      resolved.stepBottom, resolved.stepHeight, material, 'frame-step-ring',
+    ));
+  } else if (ledgeSegments.length > 0) {
+    // 以第一个非 ledge 段为起点展开环，收集连续 ledge runs。
+    const start = segments.findIndex((segment) => !segment.ledge);
+    const ordered = [...segments.slice(start), ...segments.slice(0, start)];
+    let run: typeof segments = [];
+    const flush = () => {
+      if (run.length === 0) return;
+      const outer: FramePlanPoint[] = [];
+      const inner: FramePlanPoint[] = [];
+      for (const segment of run) {
+        for (const point of segment.outerPoints) {
+          const last = outer[outer.length - 1];
+          if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) outer.push(point);
+        }
+        for (const point of segment.innerPoints) {
+          const last = inner[inner.length - 1];
+          if (!last || Math.hypot(last.x - point.x, last.z - point.z) > 1e-9) inner.push(point);
+        }
+      }
+      group.add(extrudeFrameFootprint(
+        [...outer, ...inner.reverse()], [],
+        resolved.stepBottom, resolved.stepHeight, material, 'frame-step-ring',
+      ));
+      run = [];
+    };
+    for (const segment of ordered) {
+      if (segment.ledge) run.push(segment);
+      else flush();
+    }
+    flush();
+  }
+
+  // fascia 边台阶线：直段贴面线条（开孔段跳过，由开孔下边框承接同高线）
+  // + 邻角竖向弧带。线底 = 台阶底，与 ledge 环带同高整圈读通。
+  const [x1, z1, x2, z2] = resolved.contour;
+  const r = resolved.radius;
+  const proud = resolved.fasciaProud;
+  for (const side of ['west', 'north', 'east', 'south'] as CeilingFrameSide[]) {
+    if (resolved.faces[side] !== 'fascia') continue;
+    const vertical = side === 'east' || side === 'west';
+    const axisMin = vertical ? z1 + r : x1 + r;
+    const axisMax = vertical ? z2 - r : x2 - r;
+    const cuts: Array<[number, number]> = [];
+    let cursor = axisMin;
+    for (const opening of spec.sides[side].openings ?? []) {
+      const a = Math.max(opening.along[0], axisMin);
+      const b = Math.min(opening.along[1], axisMax);
+      if (a > cursor) cuts.push([cursor, a]);
+      cursor = Math.max(cursor, b);
+    }
+    if (cursor < axisMax) cuts.push([cursor, axisMax]);
+    for (const [a, b] of cuts) {
+      if (b - a <= 1e-9) continue;
+      const len = b - a;
+      const geo = vertical
+        ? new THREE.BoxGeometry(proud, resolved.stepHeight, len)
+        : new THREE.BoxGeometry(len, resolved.stepHeight, proud);
+      const mesh = new THREE.Mesh(geo, material);
+      const mid = (a + b) / 2;
+      const y = resolved.stepBottom + resolved.stepHeight / 2;
+      if (side === 'east') mesh.position.set(x2 - proud / 2, y, mid);
+      else if (side === 'west') mesh.position.set(x1 + proud / 2, y, mid);
+      else if (side === 'north') mesh.position.set(mid, y, z1 + proud / 2);
+      else mesh.position.set(mid, y, z2 - proud / 2);
+      mesh.userData = { part: 'frame-fascia-line', ceilingPersistent: true };
+      group.add(mesh);
+    }
+  }
+  for (const segment of segments) {
+    if (segment.kind !== 'corner' || segment.ledge || !segment.arc || r === 0) continue;
+    group.add(buildVerticalArcBand(
+      {
+        center: [segment.arc.center.x, segment.arc.center.z],
+        inner_radius: r - proud,
+        outer_radius: r,
+        start_deg: segment.arc.startDeg,
+        end_deg: segment.arc.endDeg,
+      },
+      resolved.stepBottom, resolved.stepHeight, material,
+    ));
+  }
+
+  group.userData = {
+    type: 'ceiling_zone',
+    objectId: zone.id,
+    roomId: zone.room,
+    frame: {
+      contour: resolved.contour,
+      outer: resolved.outer,
+      radius: resolved.radius,
+      faces: resolved.faces,
+      widths: resolved.widths,
+    },
+  };
+  return group;
+}
+
 export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): THREE.Group | null {
   if (!SOLID_TYPES.has(zone.type)) return null;
   if (!zone.area || zone.thickness === undefined) return null;
   if (zone.thickness <= 0) return null;
 
+  if (zone.frame) return buildCeilingFrame(zone);
   const [x1, z1, x2, z2] = zone.area;
   const w = x2 - x1;
   const d = z2 - z1;
@@ -825,7 +1031,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   });
   if (zone.arc_strip?.orientation === 'vertical') {
     const group = new THREE.Group();
-    group.add(buildVerticalArcBand(zone, finishY, slabMat));
+    group.add(buildVerticalArcBand(zone.arc_strip, finishY, zone.thickness, slabMat));
     group.userData = { type: 'ceiling_zone', objectId: zone.id, roomId: zone.room };
     return group;
   }

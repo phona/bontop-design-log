@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import type { HvacTerminal, ProjectRenderFactsProjection } from '@shared/types';
 import type { SceneBatcher } from './SceneBatcher.js';
 import { buildMixedRectangleOutline } from './CeilingZoneBuilder.js';
+import { ceilingFrameContourPoints, resolveCeilingFrame } from '@shared/ceiling-frame';
 
 export interface PlanRect { x1: number; z1: number; x2: number; z2: number }
 
@@ -253,6 +254,46 @@ export class FinishedPresentation {
     const terminals = projection.hvac.diagram.terminals;
     for (const zone of projection.ceiling) {
       if (!zone.area) continue;
+      // 框实体封板跟随轮廓：带体环面（外矩形 − 轮廓开口）铺板，矩形封板会
+      // 把开口与弧角填平。带底无风口孔时带体本身已是完成面，仍铺一层同形
+      // 封板统一暖白色（与其它平顶封板同口径），不改变几何。
+      if (zone.frame) {
+        const zoneGroup = exportRoot.getObjectByName(`ceiling:${zone.id}`);
+        if (!zoneGroup) continue;
+        const box = new THREE.Box3().setFromObject(zoneGroup);
+        if (!Number.isFinite(box.min.y)) continue;
+        let resolved;
+        try {
+          resolved = resolveCeilingFrame(zone.frame, zone);
+        } catch {
+          continue;
+        }
+        const [ox1, oz1, ox2, oz2] = resolved.outer;
+        const cx = (ox1 + ox2) / 2;
+        const cz = (oz1 + oz2) / 2;
+        const shape = new THREE.Shape();
+        shape.moveTo(ox1 - cx, cz - oz1);
+        shape.lineTo(ox2 - cx, cz - oz1);
+        shape.lineTo(ox2 - cx, cz - oz2);
+        shape.lineTo(ox1 - cx, cz - oz2);
+        shape.closePath();
+        const hole = new THREE.Path();
+        ceilingFrameContourPoints(zone.frame).reverse().forEach((point, index) => {
+          const lx = point.x - cx;
+          const ly = cz - point.z;
+          if (index === 0) hole.moveTo(lx, ly);
+          else hole.lineTo(lx, ly);
+        });
+        hole.closePath();
+        shape.holes.push(hole);
+        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), this.coverMaterial!);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(cx, resolved.bottom - PLATE_DROP, cz);
+        mesh.name = `finished:frame-ceiling:${zone.id}`;
+        mesh.userData = { type: 'finished_presentation_cover' };
+        group.add(mesh);
+        continue;
+      }
       const [x1, z1, x2, z2] = zone.area;
       const base: PlanRect = { x1, z1, x2, z2 };
       const holes = terminals

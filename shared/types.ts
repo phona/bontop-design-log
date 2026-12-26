@@ -1820,6 +1820,8 @@ export const VALID_CEILING_TYPES = [
 
 /** 吊顶工艺/计价类别（算量与高亮口径，与渲染类型正交）。真源在 shared/ceiling-takeoff.ts。 */
 import type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass } from './ceiling-takeoff.js';
+import type { CeilingFrameSpec } from './ceiling-frame.js';
+export type { CeilingFrameSpec, CeilingFrameSide, CeilingFrameFace } from './ceiling-frame.js';
 export type { CeilingPanelGloss, CeilingPricingForm, CeilingTradeClass };
 
 export interface CeilingZone {
@@ -1855,6 +1857,13 @@ export interface CeilingZone {
   concave_fillets_open?: Partial<Record<'nw' | 'ne' | 'se' | 'sw', 'nw' | 'ne' | 'se' | 'sw'>>;
   /** 独立弧形线条实体：环形扇区扫掠（弧心/内外半径/起止角，角度为平面 atan2(z-cz,x-cx) 度，end>start）；area 为包围盒。orientation vertical=立面竖向弧线带（圆柱曲面、条高=thickness），缺省 horizontal=水平台阶弧条。窄条转弧用它，不用凹弧硬套。 */
   arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number; orientation?: 'horizontal' | 'vertical' };
+  /**
+   * 吊顶框实体（2026-12-26 重构第 1 步）：内轮廓圆角矩形 + 台阶环带等距偏移
+   * + 各边带宽（可为 0）。声明后带体/台阶/弧全部由轮廓派生，area/thickness/
+   * bottom/host_top 必须与框派生值一致（resolveCeilingFrame fail-closed 对账）；
+   * 不得再与 corner/concave/arc_strip 混声明。见 shared/ceiling-frame.ts。
+   */
+  frame?: CeilingFrameSpec;
   /** 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶交线加四分之一圆弧过渡。 */
   cove_fillets?: Partial<Record<'north' | 'east' | 'south' | 'west', number>>;
   /**

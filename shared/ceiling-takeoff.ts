@@ -17,6 +17,7 @@
  */
 
 import type { CeilingZone } from './types.js';
+import { resolveCeilingFrame, type ResolvedCeilingFrame } from './ceiling-frame.js';
 
 /**
  * 计价形态（DEC-2026-10-08-C12）：同一个 `drop` 渲染类型下，「边吊」按**米**计价、
@@ -115,6 +116,12 @@ export interface CeilingTakeoffZone {
   /** 仅 aluminum_buckle：300×300 分格块数（沿 area 最小角起排，边块现场切割）。 */
   panelCount?: number;
   treatments: { rounds: Record<Corner, number>; fillets: Record<Corner, number> } | null;
+  /**
+   * 框实体分拆（2026-12-26 重构第 1 步）：带体按边吊延长米、台阶环带按㎡，
+   * 与旧分区口径（西/北带 edge_drop + 台阶段 flat）同计价语义；netAreaM2
+   * 为两者之和，展开面积口径见 shared/ceiling-frame.ts（对账差显形）。
+   */
+  frame?: { bandAreaM2: number; stepAreaM2: number; bandLinearM: number; contourPerimeterM: number };
 }
 
 export interface CeilingTakeoffClassRollup {
@@ -363,9 +370,26 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     if (pricingForm === null && trade === 'gypsum_board') result.unclassifiedPricingFormIds.push(zone.id);
     if (trade === null) result.unclassifiedZoneIds.push(zone.id);
 
-    const treatment = zone.arc_strip
-      ? resolveArcStripTreatment(zone.arc_strip)
-      : resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
+    // 框实体：几何/面积由轮廓派生（环带口径），非法声明与渲染侧同判 invalid。
+    let frameResolved: ResolvedCeilingFrame | null = null;
+    if (zone.frame) {
+      try {
+        frameResolved = resolveCeilingFrame(zone.frame, zone);
+      } catch {
+        result.invalidZoneIds.push(zone.id);
+        continue;
+      }
+    }
+    const treatment = frameResolved
+      ? {
+          radii: { nw: 0, ne: 0, se: 0, sw: 0 } as Record<Corner, number>,
+          fillets: { nw: 0, ne: 0, se: 0, sw: 0 } as Record<Corner, number>,
+          netAreaM2: frameResolved.netAreaM2,
+          perimeterM: frameResolved.contourPerimeterM,
+        }
+      : zone.arc_strip
+        ? resolveArcStripTreatment(zone.arc_strip)
+        : resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
     if (!treatment) {
       // 渲染侧返回 null → 场景里没有这个分区，算量也不能有。
       result.invalidZoneIds.push(zone.id);
@@ -388,10 +412,20 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       bottomY: ceilingZoneBottomY(zone, roomHeights.get(zone.room) ?? 2.8),
       grossAreaM2: width * depth,
       netAreaM2,
-      expandedAreaM2: netAreaM2 + treatment.perimeterM * zone.thickness,
+      expandedAreaM2: frameResolved ? frameResolved.expandedAreaM2 : netAreaM2 + treatment.perimeterM * zone.thickness,
       perimeterM: treatment.perimeterM,
-      longSideM: Math.max(width, depth),
+      longSideM: frameResolved ? frameResolved.bandLinearM : Math.max(width, depth),
       treatments: { rounds: treatment.radii, fillets: treatment.fillets },
+      ...(frameResolved
+        ? {
+            frame: {
+              bandAreaM2: frameResolved.bandAreaM2,
+              stepAreaM2: frameResolved.stepAreaM2,
+              bandLinearM: frameResolved.bandLinearM,
+              contourPerimeterM: frameResolved.contourPerimeterM,
+            },
+          }
+        : {}),
     };
     if (zone.type === 'aluminum_buckle' && zone.buckle_panel) {
       const module = zone.buckle_panel.module;
@@ -423,12 +457,20 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
         );
       }
       rollup.panelCount += entry.panelCount ?? 0;
-      // 计价形态汇总：边吊按米（长边）、满吊按㎡（净面积）
-      if (pricingForm === 'edge_drop') {
-        rollup.edgeDropLinearM += entry.longSideM;
-        rollup.edgeDropNetAreaM2 += netAreaM2;
+      // 计价形态汇总：边吊按米（长边）、满吊按㎡（净面积）。
+      // 框实体分拆：带体进 edge_drop（延长米+带体面积）、台阶环带进 flat，
+      // 与旧分区（边带 edge_drop + 台阶段 flat）同口径，不因实体合并改计价。
+      if (entry.frame) {
+        rollup.edgeDropLinearM += entry.frame.bandLinearM;
+        rollup.edgeDropNetAreaM2 += entry.frame.bandAreaM2;
+        rollup.flatNetAreaM2 += entry.frame.stepAreaM2;
+      } else {
+        if (pricingForm === 'edge_drop') {
+          rollup.edgeDropLinearM += entry.longSideM;
+          rollup.edgeDropNetAreaM2 += netAreaM2;
+        }
+        if (pricingForm === 'flat') rollup.flatNetAreaM2 += netAreaM2;
       }
-      if (pricingForm === 'flat') rollup.flatNetAreaM2 += netAreaM2;
     }
     solid.push({ zone, x1, z1, x2, z2, width, depth, measured: entry });
   }
@@ -466,13 +508,24 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
       const overlapX = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       const overlapZ = Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1);
       if (overlapX <= EPS || overlapZ <= EPS) continue;
+      // 框实体的 area 是外边界矩形、开口不是带体：重叠面积扣掉落在开口
+      // 矩形内的部分（圆角近似为直角，差 ≤ 四角 r²(1−π/4)，只影响告警量级）。
+      let overlapArea = overlapX * overlapZ;
+      for (const item of [a, b]) {
+        if (!item.zone.frame) continue;
+        const [cx1, cz1, cx2, cz2] = item.zone.frame.contour;
+        const ix = Math.min(Math.min(a.x2, b.x2), cx2) - Math.max(Math.max(a.x1, b.x1), cx1);
+        const iz = Math.min(Math.min(a.z2, b.z2), cz2) - Math.max(Math.max(a.z1, b.z1), cz1);
+        if (ix > 0 && iz > 0) overlapArea -= ix * iz;
+      }
+      if (overlapArea <= EPS) continue;
       const aBottom = a.measured.bottomY;
       const bBottom = b.measured.bottomY;
       const aTop = aBottom + (a.zone.thickness ?? 0);
       const bTop = bBottom + (b.zone.thickness ?? 0);
       if (aBottom >= bTop - EPS || bBottom >= aTop - EPS) continue; // 竖向不相交，非同层重复计费
       result.overlaps.push(`${a.zone.id} ↔ ${b.zone.id} (${overlapX.toFixed(3)}×${overlapZ.toFixed(3)}m)`);
-      result.overlapAreaM2 += overlapX * overlapZ;
+      result.overlapAreaM2 += overlapArea;
     }
   }
 

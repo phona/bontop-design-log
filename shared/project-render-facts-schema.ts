@@ -15,6 +15,7 @@ import {
   type LightingRenderConfig,
 } from './types.js';
 import { CEILING_PANEL_GLOSSES, CEILING_PRICING_FORMS, CEILING_TRADE_CLASSES } from './ceiling-takeoff.js';
+import { resolveCeilingFrame } from './ceiling-frame.js';
 
 const finiteNumber = z.number().refine(Number.isFinite, 'must be finite');
 /** 板面色/缝色只收 #rrggbb（与 verify:rules 的 ceiling_buckle_panel 同一正则）。 */
@@ -310,6 +311,13 @@ export const PlumbingPointSchema = z.object({
   // 地面排水口饰面（invisible_tile = 方形嵌砖隐形地漏），渲染配方按此声明选择。
   finish: z.enum(['invisible_tile']).optional(),
 }).strict().superRefine(refinePointPlacement);
+const CeilingFrameSideSchema = z.object({
+  width: finiteNumber.nonnegative(),
+  face: z.enum(['band', 'fascia', 'flat']).optional(),
+  openings: z.array(z.object({
+    along: z.tuple([finiteNumber, finiteNumber]),
+  }).strict()).optional(),
+}).strict();
 export const CeilingZoneSchema = z.object({
   id: z.string(), room: z.string(), type: z.enum(VALID_CEILING_TYPES), thickness: finiteNumber.optional(),
   // 显式完成面盒底标高（主卧薄窗帘盒，2026-12-10）；不声明时行为不变。
@@ -349,6 +357,26 @@ export const CeilingZoneSchema = z.object({
     end_deg: finiteNumber,
     orientation: z.enum(['horizontal', 'vertical']).optional(),
   }).strict().optional(),
+  // 吊顶框实体（2026-12-26 重构第 1 步）：轮廓+环带+各边带宽，几何全派生。
+  // 形状在这里 strict 校验，通用规则（轮廓合法/偏移不自交/带宽>=0/开孔在边内）
+  // 与 area/thickness/bottom/host_top 对账走 resolveCeilingFrame（下方 superRefine）。
+  frame: z.object({
+    contour: z.tuple([finiteNumber, finiteNumber, finiteNumber, finiteNumber]),
+    corner_radius: finiteNumber.nonnegative(),
+    bottom: finiteNumber,
+    drop: finiteNumber.positive(),
+    step: z.object({
+      width: finiteNumber.positive(),
+      height: finiteNumber.positive(),
+      fascia_proud: finiteNumber.positive().optional(),
+    }).strict(),
+    sides: z.object({
+      west: CeilingFrameSideSchema,
+      north: CeilingFrameSideSchema,
+      east: CeilingFrameSideSchema,
+      south: CeilingFrameSideSchema,
+    }).strict(),
+  }).strict().optional(),
   // 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶 2.80 的交线加
   // 四分之一圆弧过渡；半径即弧半径（DEC-2026-10-08-R01）。
   cove_fillets: z.object({
@@ -377,7 +405,18 @@ export const CeilingZoneSchema = z.object({
   // 加法式——不写即未申报，既有分区零变化；被 hvac anchor 引用的分区（ac_*）不读本字段。
   status: ComponentStatusSchema.optional(),
   blocker: ComponentBlockerSchema.optional(),
-}).strict();
+}).strict().superRefine((zone, ctx) => {
+  if (!zone.frame) return;
+  if (zone.arc_strip || zone.corner_radius !== undefined || zone.corner_radii || zone.concave_fillets || zone.concave_fillets_open || zone.cove_fillets) {
+    ctx.addIssue({ code: 'custom', path: ['frame'], message: 'frame 框实体不得与 corner/concave/arc_strip/cove_fillets 混声明（几何由轮廓派生）' });
+    return;
+  }
+  try {
+    resolveCeilingFrame(zone.frame, zone);
+  } catch (error) {
+    ctx.addIssue({ code: 'custom', path: ['frame'], message: error instanceof Error ? error.message : String(error) });
+  }
+});
 
 export const VrfOutdoorUnitSchema = z.object({
   id: nonEmpty, platform: nonEmpty, x: finiteNumber, z: finiteNumber, direction: nonEmpty,

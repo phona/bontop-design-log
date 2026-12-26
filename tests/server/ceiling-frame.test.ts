@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  ceilingFrameFootprint,
+  ceilingFrameSegments,
+  resolveCeilingFrame,
+  type CeilingFrameSpec,
+} from '../../shared/ceiling-frame.js';
+import { ceilingFootprint, pointInFootprint } from '../../shared/mep-hvac-lint.js';
+import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
+import type { CeilingZone } from '../../shared/types.js';
+
+/**
+ * 吊顶框实体守卫（2026-12-26 重构第 1 步）：只断言通用规则——轮廓合法、
+ * 环带偏移不自交、带宽 >= 0、开孔在边内、双写对账——不钉具体数值/对象。
+ * 夹具用任意合法框，逐项破坏一条规则验证 fail-closed。
+ */
+
+const validFrame = (): CeilingFrameSpec => ({
+  contour: [1, 1, 4, 3],
+  corner_radius: 0.2,
+  bottom: 2.6,
+  drop: 0.22,
+  step: { width: 0.04, height: 0.03, fascia_proud: 0.01 },
+  sides: {
+    west: { width: 0.35, face: 'band' },
+    north: { width: 0.2, face: 'band' },
+    east: { width: 0, face: 'fascia', openings: [{ along: [1.6, 2.4] }] },
+    south: { width: 0, face: 'flat' },
+  },
+});
+
+test('合法框解算：外边界/台阶底/面积由轮廓派生', () => {
+  const resolved = resolveCeilingFrame(validFrame());
+  assert.deepEqual(resolved.outer, [0.65, 0.8, 4, 3]);
+  assert.ok(Math.abs(resolved.stepBottom - 2.63) < 1e-9);
+  assert.ok(resolved.bandAreaM2 > 0 && resolved.stepAreaM2 > 0);
+  assert.ok(Math.abs(resolved.netAreaM2 - (resolved.bandAreaM2 + resolved.stepAreaM2)) < 1e-9);
+  // 直角框（radius=0）同样合法，环带内偏移仍是直角矩形
+  const square = resolveCeilingFrame({ ...validFrame(), corner_radius: 0 });
+  assert.ok(square.stepAreaM2 > 0);
+});
+
+test('轮廓非法 fail-closed：半径超短边一半 / 轮廓退化', () => {
+  assert.throws(() => resolveCeilingFrame({ ...validFrame(), corner_radius: 1.01 }), /轮廓自交/);
+  assert.throws(() => resolveCeilingFrame({ ...validFrame(), contour: [1, 1, 1, 3] }), /contour/);
+  assert.throws(() => resolveCeilingFrame({ ...validFrame(), corner_radius: -0.1 }), /不得为负/);
+});
+
+test('环带偏移不自交 fail-closed', () => {
+  const wide = validFrame();
+  wide.step = { width: 1.0, height: 0.03, fascia_proud: 0.01 };
+  assert.throws(() => resolveCeilingFrame(wide), /自交|拓扑/);
+  const overRadius = validFrame();
+  overRadius.step = { width: 0.21, height: 0.03, fascia_proud: 0.01 };
+  assert.throws(() => resolveCeilingFrame(overRadius), /拓扑/);
+  const tall = validFrame();
+  tall.step = { width: 0.04, height: 0.22, fascia_proud: 0.01 };
+  assert.throws(() => resolveCeilingFrame(tall), /step\.height/);
+});
+
+test('带宽与读法规则 fail-closed', () => {
+  const negative = validFrame();
+  negative.sides.west = { width: -0.1, face: 'band' };
+  assert.throws(() => resolveCeilingFrame(negative), /不得为负/);
+  const fasciaWithWidth = validFrame();
+  fasciaWithWidth.sides.east = { width: 0.1, face: 'fascia' };
+  assert.throws(() => resolveCeilingFrame(fasciaWithWidth), /fascia/);
+  const bandZero = validFrame();
+  bandZero.sides.west = { width: 0, face: 'band' };
+  assert.throws(() => resolveCeilingFrame(bandZero), /band/);
+  const missingSide = validFrame();
+  delete (missingSide.sides as Record<string, unknown>).south;
+  assert.throws(() => resolveCeilingFrame(missingSide), /sides\.south/);
+});
+
+test('开孔规则 fail-closed：超边 / 重叠 / 非 fascia 边', () => {
+  const outside = validFrame();
+  outside.sides.east = { width: 0, face: 'fascia', openings: [{ along: [0.5, 1.5] }] };
+  assert.throws(() => resolveCeilingFrame(outside), /超出该边范围/);
+  const overlap = validFrame();
+  overlap.sides.east = { width: 0, face: 'fascia', openings: [{ along: [1.4, 2.0] }, { along: [1.9, 2.5] }] };
+  assert.throws(() => resolveCeilingFrame(overlap), /重叠/);
+  const wrongFace = validFrame();
+  wrongFace.sides.west = { width: 0.35, face: 'band', openings: [{ along: [1.5, 2.0] }] };
+  assert.throws(() => resolveCeilingFrame(wrongFace), /openings/);
+});
+
+test('双写对账 fail-closed：area/thickness/bottom/host_top 与派生值不一致即抛', () => {
+  const resolved = resolveCeilingFrame(validFrame());
+  assert.doesNotThrow(() => resolveCeilingFrame(validFrame(), {
+    area: resolved.outer, thickness: 0.22, bottom: 2.6, host_top: 2.82,
+  }));
+  assert.throws(() => resolveCeilingFrame(validFrame(), { area: [0, 0, 4, 3] }), /不一致/);
+  assert.throws(() => resolveCeilingFrame(validFrame(), { thickness: 0.3 }), /不一致/);
+  assert.throws(() => resolveCeilingFrame(validFrame(), { bottom: 2.5 }), /不一致/);
+  assert.throws(() => resolveCeilingFrame(validFrame(), { host_top: 2.9 }), /不一致/);
+});
+
+test('schema 层 fail-closed：非法框与混声明在 parse 时抛', () => {
+  const zone = {
+    id: 'frame_probe', room: 'living_dining', type: 'drop',
+    thickness: 0.22, bottom: 2.6, host_top: 2.82, area: [0.65, 0.8, 4, 3],
+    frame: validFrame(),
+  };
+  assert.equal(parseCeilingZones(JSON.stringify([zone]))[0].id, 'frame_probe');
+  const bad = { ...zone, frame: { ...validFrame(), corner_radius: 2 } };
+  assert.throws(() => parseCeilingZones(JSON.stringify([bad])), /frame/);
+  const mixed = { ...zone, concave_fillets: { sw: 0.2 } };
+  assert.throws(() => parseCeilingZones(JSON.stringify([mixed])), /混声明/);
+  const typo = JSON.parse(JSON.stringify(zone));
+  typo.frame.sides.west.widht = 0.35;
+  assert.throws(() => parseCeilingZones(JSON.stringify([typo])));
+});
+
+test('轮廓分段：fascia 边与邻角非 ledge，其余段 ledge，整圈连续', () => {
+  const segments = ceilingFrameSegments(validFrame());
+  assert.equal(segments.length, 8);
+  for (const segment of segments) {
+    const touchesFascia = segment.sides.includes('east');
+    assert.equal(segment.ledge, !touchesFascia, `${segment.kind}/${segment.sides.join('+')}`);
+  }
+  // 相邻段首尾相接（弧是轮廓转弯，不是补丁段）
+  for (let i = 0; i < segments.length; i += 1) {
+    const end = segments[i].outerPoints[segments[i].outerPoints.length - 1];
+    const next = segments[(i + 1) % segments.length].outerPoints[0];
+    assert.ok(Math.hypot(end.x - next.x, end.z - next.z) < 1e-9, `段 ${i} 与下一段断开`);
+  }
+});
+
+test('footprint 是带体环面：开口内不在带内，带上在带内', () => {
+  const zone: CeilingZone = {
+    id: 'frame_probe', room: 'living_dining', type: 'drop',
+    thickness: 0.22, bottom: 2.6, host_top: 2.82, area: [0.65, 0.8, 4, 3],
+    frame: validFrame(),
+  };
+  const footprint = ceilingFootprint(zone);
+  assert.ok(footprint);
+  assert.equal(pointInFootprint({ x: 0.8, z: 2 }, footprint), true, '西带内');
+  assert.equal(pointInFootprint({ x: 2.5, z: 0.9 }, footprint), true, '北带内');
+  assert.equal(pointInFootprint({ x: 2.5, z: 2 }, footprint), false, '开口内不是吊顶带');
+  assert.equal(pointInFootprint({ x: 3.97, z: 1.03 }, footprint), true, '东北弧角填料属带体');
+  assert.deepEqual(ceilingFrameFootprint(validFrame()), footprint);
+});

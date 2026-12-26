@@ -358,3 +358,65 @@ describe('buildCeilingZone', () => {
     expect(buildCeilingZone({ ...dropZone, thickness: -0.1 })).toBeNull();
   });
 });
+
+describe('buildCeilingZone frame（框实体，2026-12-26 重构第 1 步）', () => {
+  const frameZone = {
+    id: 'frame_probe',
+    room: 'living_dining',
+    type: 'drop',
+    thickness: 0.22,
+    bottom: 2.60,
+    host_top: 2.82,
+    area: [0.65, 0.80, 4.00, 3.00] as [number, number, number, number],
+    frame: {
+      contour: [1.00, 1.00, 4.00, 3.00] as [number, number, number, number],
+      corner_radius: 0.20,
+      bottom: 2.60,
+      drop: 0.22,
+      step: { width: 0.04, height: 0.03, fascia_proud: 0.01 },
+      sides: {
+        west: { width: 0.35, face: 'band' as const },
+        north: { width: 0.20, face: 'band' as const },
+        east: { width: 0, face: 'fascia' as const, openings: [{ along: [1.60, 2.40] as [number, number] }] },
+        south: { width: 0, face: 'flat' as const },
+      },
+    },
+  };
+
+  it('带体/台阶环带/fascia 线条与弧带由轮廓派生，标高与包围盒正确', () => {
+    const g = buildCeilingZone(frameZone)!;
+    expect(g).not.toBeNull();
+    const parts = g.children.map((child) => child.userData.part);
+    expect(parts).toContain('frame-band');
+    expect(parts).toContain('frame-step-ring');
+    expect(parts).toContain('frame-fascia-line');
+    expect(parts.filter((part) => part === 'vertical-arc-band')).toHaveLength(2);
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.y).toBeCloseTo(2.60, 2); // +SLAB_EPS 2mm 抗闪烁偏移（既有口径）
+    expect(box.max.y).toBeCloseTo(2.82, 2);
+    expect(box.min.x).toBeCloseTo(0.65, 3);
+    expect(box.max.x).toBeCloseTo(4.00, 3);
+    expect(box.min.z).toBeCloseTo(0.80, 3);
+    expect(box.max.z).toBeCloseTo(3.00, 3);
+    // 台阶环带底 = 框底 + 台阶高；fascia 线条不进开孔段（无水平搁板）
+    const step = g.children.find((child) => child.userData.part === 'frame-step-ring')!;
+    const stepBox = new THREE.Box3().setFromObject(step);
+    expect(stepBox.min.y).toBeCloseTo(2.63, 2);
+    expect(stepBox.max.x).toBeLessThan(4.00 - 0.15);
+    const lines = g.children.filter((child) => child.userData.part === 'frame-fascia-line');
+    for (const line of lines) {
+      const lineBox = new THREE.Box3().setFromObject(line);
+      expect(lineBox.min.y).toBeCloseTo(2.63, 3);
+      const overlapsOpening = lineBox.max.z > 1.60 + 1e-6 && lineBox.min.z < 2.40 - 1e-6;
+      expect(overlapsOpening).toBe(false);
+    }
+  });
+
+  it('非法框声明 fail-closed 返回 null', () => {
+    const badRadius = { ...frameZone, frame: { ...frameZone.frame, corner_radius: 2 } };
+    expect(buildCeilingZone(badRadius)).toBeNull();
+    const drifted = { ...frameZone, area: [0, 0, 4, 3] as [number, number, number, number] };
+    expect(buildCeilingZone(drifted)).toBeNull();
+  });
+});

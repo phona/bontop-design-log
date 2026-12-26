@@ -2223,6 +2223,7 @@ function addCeilingZones(root: THREE.Group, zones: CeilingZoneSpec[], rooms: Res
       corner_radius: zone.corner_radius,
       corner_radii: zone.corner_radii,
       concave_fillets: zone.concave_fillets,
+      frame: zone.frame,
       buckle_panel: zone.buckle_panel,
       inspection_layer: zone.inspection_layer,
       inspection_opacity: zone.inspection_opacity,

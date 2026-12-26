@@ -1298,7 +1298,7 @@ function emitCeiling(writer: DxfWriter, zones: CeilingZone[], warnings: string[]
     // 这是**有意分歧**不算重复事实：3D 与算量的弧口径走 shared/arc.ts 的 tangentArc
     // （切点/弧心 descriptor）+ CeilingZoneBuilder 采样，DXF 施工图只给矩形外包络，
     // 放线以 3D/算量口径为准——warning 点名 descriptor，避免读者去找第三套弧词汇。
-    const rounded = (zone.corner_radius ?? 0) > 0 || Object.keys(zone.corner_radii ?? {}).length > 0 || Object.keys(zone.concave_fillets ?? {}).length > 0;
+    const rounded = zone.frame !== undefined || (zone.corner_radius ?? 0) > 0 || Object.keys(zone.corner_radii ?? {}).length > 0 || Object.keys(zone.concave_fillets ?? {}).length > 0;
     const approxSuffix = rounded
       ? (inputLabels === 'ascii' ? ' RECT-ENVELOPE ONLY-NO FILLET' : ' 矩形示意-圆角未表达')
       : '';
