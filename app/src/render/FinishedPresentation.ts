@@ -18,6 +18,7 @@ import type { HvacTerminal, ProjectRenderFactsProjection } from '@shared/types';
 import type { SceneBatcher } from './SceneBatcher.js';
 import { buildMixedRectangleOutline } from './CeilingZoneBuilder.js';
 import { ceilingFrameContourPoints, resolveCeilingFrame } from '@shared/ceiling-frame';
+import { ceilingWaveOutline } from '@shared/ceiling-takeoff';
 
 export interface PlanRect { x1: number; z1: number; x2: number; z2: number }
 
@@ -189,7 +190,7 @@ export class FinishedPresentation {
       radii[corner] = zone.corner_radii?.[corner] ?? zone.corner_radius ?? 0;
       fillets[corner] = zone.concave_fillets?.[corner] ?? 0;
     }
-    const outline = buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open);
+    const outline = zone.wave_edge ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge, 96) : buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open);
     if (!outline) return false;
     const cx = (x1 + x2) / 2;
     const cz = (z1 + z2) / 2;
@@ -307,7 +308,7 @@ export class FinishedPresentation {
       if (!Number.isFinite(box.min.y)) continue;
       const hasOutlineTreatment = Object.values(zone.concave_fillets ?? {}).some((v) => (v ?? 0) > 0)
         || Object.values(zone.corner_radii ?? {}).some((v) => (v ?? 0) > 0)
-        || (zone.corner_radius ?? 0) > 0;
+        || (zone.corner_radius ?? 0) > 0 || !!zone.wave_edge;
       if (hasOutlineTreatment && this.addOutlinePlate(group, zone, holes, box.min.y - PLATE_DROP, `finished:flat-ceiling:${zone.id}`)) {
         continue;
       }

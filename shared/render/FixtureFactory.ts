@@ -257,6 +257,23 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-26客房照参考图：300W×350D×2500H开放格，层高均匀480×5（层板y0.48/0.96/1.44/1.92），
+    // 背板整面同色、顶封板与主柜齐平，侧板前缘留阴影缝收口。局部-z开口，rotation=180朝南。
+    type: 'wardrobe_open_niche_300',
+    parts: [
+      { shape: 'box', size: [0.018, 2.40, 0.35], position: [-0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-west', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.018, 2.40, 0.35], position: [0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-east', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.264, 2.32, 0.018], position: [0, 1.24, 0.166], color: '#efece4', part: 'niche300-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.48, 0.005], color: '#d9c7a7', part: 'niche300-shelf-1', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.96, 0.005], color: '#d9c7a7', part: 'niche300-shelf-2', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.44, 0.005], color: '#d9c7a7', part: 'niche300-shelf-3', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.92, 0.005], color: '#d9c7a7', part: 'niche300-shelf-4', materialRole: 'shelf' },
+      { shape: 'box', size: [0.30, 0.08, 0.32], position: [0, 0.04, 0.005], color: '#c9c4ba', part: 'niche300-plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.30, 0.10, 0.346], position: [0, 2.45, 0.002], color: '#efece4', part: 'niche300-top-filler', materialRole: 'top_filler' },
+      { shape: 'box', size: [0.30, 0.01, 0.004], position: [0, 2.395, -0.172], color: '#a39c8f', part: 'niche300-top-seam', materialRole: 'door_seam' },
+    ],
+  },
+  {
     // 主卧修正版高柜：2.4×0.6×2.7m，局部 -z 为朝北柜门，rotation=0 时东西向摆放。
     type: 'master_wardrobe_tall_240',
     parts: [
@@ -3286,10 +3303,7 @@ export function buildWardrobe180(totalHeight = 2.5, width = 1.8, depth = 0.6, do
   for (let index = 0; index < doorCount; index++) {
     const x = -0.9 + bay * (index + 0.5);
     addBox(group, 'wardrobe_180', i++, [bay - 0.006, bodyHeight - 0.14, 0.018], [x, (bodyHeight + 0.08) / 2, -0.290], doorFront, { part: `door-panel-${index + 1}`, materialRole: 'door_front', roughness: 0.5 });
-    // 两两对开：拉槽靠中缝侧；奇数扇时末扇拉槽靠其左缝。
-    const towardCenter = index % 2 === 0 && index < doorCount - 1 ? 1 : -1;
-    const slotX = x + towardCenter * (bay / 2 - 0.018);
-    addBox(group, 'wardrobe_180', i++, [0.008, 0.28, 0.003], [slotX, 1.05, -0.2985], '#a39c8f', { part: `door-pull-slot-${index + 1}`, materialRole: 'door_reveal' });
+    // 2026-12-26 Gemini评审：清假分割——暗拉槽不做可见竖线，门面只留3mm门缝。
   }
   addBox(group, 'wardrobe_180', i++, [1.68, 0.025, 0.52], [0, 1.05, 0], '#dcd8ce', { part: 'interior-shelf', materialRole: 'shelf' });
   addPart(group, 'wardrobe_180', i++, { shape: 'cylinder', size: [0.018, 0.5, 0.018], position: [0, Math.min(bodyHeight - 0.18, 1.75), 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'hanging-rod', materialRole: 'hardware' });

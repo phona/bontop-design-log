@@ -1022,7 +1022,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   // plus a solid prism for the sides; pure convex rounding keeps the Bézier path.
   if (zone.wave_edge !== undefined && (!isValidCeilingWave(zone.wave_edge, w, d) || radius > 0 || filletRadius > 0 || zone.arc_strip)) return null;
   const outline = zone.wave_edge
-    ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge)
+    ? ceilingWaveOutline(x1, z1, x2, z2, zone.wave_edge, 96)
     : zone.arc_strip
       ? resolveArcStripOutline(zone)
       : filletRadius > 0
