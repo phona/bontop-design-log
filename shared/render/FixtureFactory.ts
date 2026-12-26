@@ -2857,6 +2857,42 @@ export function buildEntryHalfHeightCabinet(spec: EntryHalfHeightCabinetSpec): T
   return group;
 }
 
+/**
+ * 2026-12-26 书房局部盒+通顶 L 柜：通顶段（柜高 > 2.60）不再把 2.40 配方
+ * 等比拉高，也不做 0.5m 高的假顶封带。门扇在 2.50m 分缝（与门头局部盒底
+ * 同线），上段为季节仓门，顶部只留 40mm 窄封板吸收板底不平。
+ * 局部坐标：x 沿墙、z 进深、+z 为柜门面；xCenter 为本段中心。
+ */
+function addStudyWardrobeFullHeightSegment(
+  group: THREE.Group,
+  startIndex: number,
+  spec: { xCenter: number; width: number; depth: number; height: number; doorCount: number; partPrefix: string },
+): number {
+  const { xCenter, width, depth, height, doorCount, partPrefix } = spec;
+  const partType = 'study_seasonal_wardrobe_wall';
+  let index = startIndex;
+  const box = (size: [number, number, number], position: [number, number, number], color: string, part: string, materialRole: string, roughness = 0.55) =>
+    addBox(group, partType, index++, size, position, color, { part, materialRole, roughness });
+  const seamY = 2.50;
+  const fillerHeight = 0.04;
+  const frontZ = depth / 2 + 0.009;
+  box([Math.max(0.02, width - 0.06), 0.08, Math.max(0.02, depth - 0.06)], [xCenter, 0.04, 0], '#c9c4ba', `${partPrefix}-plinth`, 'plinth', 0.6);
+  box([width, height - fillerHeight, depth], [xCenter, (height - fillerHeight) / 2, 0], '#e8e4dc', `${partPrefix}-carcass`, 'cabinet_body');
+  box([width, fillerHeight, 0.018], [xCenter, height - fillerHeight / 2, frontZ], '#efece4', `${partPrefix}-top-filler`, 'top_filler');
+  const doorWidth = width / doorCount;
+  for (let door = 0; door < doorCount; door++) {
+    const doorX = xCenter - width / 2 + doorWidth * (door + 0.5);
+    // 下门 0.08–2.47、上门 2.53–(顶-封板)，2.50 分缝两侧各留 30mm 门边。
+    box([doorWidth - 0.006, seamY - 0.03 - 0.08, 0.018], [doorX, (0.08 + seamY - 0.03) / 2, frontZ], '#efece4', `${partPrefix}-door-lower-${door}`, 'door_front', 0.5);
+    box([doorWidth - 0.006, height - fillerHeight - (seamY + 0.03), 0.018], [doorX, (seamY + 0.03 + height - fillerHeight) / 2, frontZ], '#efece4', `${partPrefix}-door-upper-${door}`, 'door_front', 0.5);
+    // 暗槽拉手：下门顶部、上门底部靠分缝，不凸出门面。
+    box([0.012, 0.16, 0.004], [doorX + doorWidth / 2 - 0.035, seamY - 0.16, frontZ + 0.011], '#8a8478', `${partPrefix}-pull-lower-${door}`, 'door_reveal', 0.5);
+    box([0.012, 0.10, 0.004], [doorX + doorWidth / 2 - 0.035, seamY + 0.10, frontZ + 0.011], '#8a8478', `${partPrefix}-pull-upper-${door}`, 'door_reveal', 0.5);
+  }
+  box([width, 0.01, 0.004], [xCenter, seamY, frontZ + 0.011], '#a39c8f', `${partPrefix}-seam-250`, 'door_seam', 0.6);
+  return index;
+}
+
 export interface StudySeasonalWardrobeNicheSpec {
   /** 整柜沿墙长（m，实际尺寸）。 */
   width: number;
@@ -2894,6 +2930,51 @@ export function buildStudySeasonalWardrobeWallWithNiche(spec: StudySeasonalWardr
   if (!Number.isFinite(niche) || niche <= 0 || niche < minNicheWidth - 1e-9 || niche >= nicheLimit - 1e-9) {
     throw new RangeError(`study_seasonal_wardrobe_wall 开放格: end_niche_width 必须 > 0、≥ ${minNicheWidth.toFixed(3)}（两侧板位 + 抽屉面留边）且 < width − 0.60（收到 ${String(niche)}，width=${width}）`);
   }
+
+  // 2026-12-26 通顶混合段：西段封闭通顶（2.50 分缝），东端开关段下 0–0.90
+  // 封闭抽屉、中 0.90–1.90 镂空龛（深收至 350、龛口退闭柜前脸 250，开关/
+  // 线控露明可达，龛内不设层板挡面板）、上 1.90–通顶封闭且 2.50 分缝对齐。
+  // 东侧中段不设立板，门口伸手可及；下/上封闭段东侧由柜体实体收口。
+  if (height > 2.60) {
+    const group = new THREE.Group();
+    const partType = 'study_seasonal_wardrobe_wall';
+    const xBoundary = width / 2 - niche;
+    const xNiche = width / 2 - niche / 2;
+    const frontZ = depth / 2 + 0.009;
+    let index = 0;
+    const box = (size: [number, number, number], position: [number, number, number], color: string, part: string, materialRole: string, roughness = 0.55) =>
+      addBox(group, partType, index++, size, position, color, { part, materialRole, roughness });
+    index = addStudyWardrobeFullHeightSegment(group, index, {
+      xCenter: -width / 2 + (width - niche) / 2,
+      width: width - niche,
+      depth,
+      height,
+      doorCount: 3,
+      partPrefix: 'west',
+    });
+    // 下段封闭抽屉柜（满深）+ 台面：台面即镂空龛的落物面。
+    box([niche, 0.88, depth], [xNiche, 0.44, 0], '#e8e4dc', 'niche-drawer-cabinet-carcass', 'cabinet_body');
+    box([niche - 0.006, 0.40, 0.018], [xNiche, 0.30, frontZ], '#efece4', 'niche-drawer-lower', 'drawer_front', 0.5);
+    box([niche - 0.006, 0.34, 0.018], [xNiche, 0.69, frontZ], '#efece4', 'niche-drawer-upper', 'drawer_front', 0.5);
+    box([0.12, 0.012, 0.004], [xNiche, 0.475, frontZ + 0.011], '#8a8478', 'niche-drawer-handle-lower', 'door_reveal', 0.5);
+    box([0.12, 0.012, 0.004], [xNiche, 0.845, frontZ + 0.011], '#8a8478', 'niche-drawer-handle-upper', 'door_reveal', 0.5);
+    box([niche, 0.02, depth], [xNiche, 0.89, 0], '#8a6844', 'niche-countertop', 'countertop', 0.45);
+    // 中段镂空龛：西立板只做 350 深（背墙 z=-depth/2 起），无背板、无层板、
+    // 东侧无立板；龛顶即上段封闭柜底（1.90）。
+    const nicheDepth = Math.min(0.35, depth);
+    box([panelThick, 1.00, nicheDepth], [xBoundary + panelThick / 2, 1.40, -depth / 2 + nicheDepth / 2], '#e8e4dc', 'niche-side-west', 'cabinet_body');
+    // 上段封闭柜（满深）：1.90–2.47 一扇、2.53–顶封下缘一扇，2.50 分缝对齐西段与盒底。
+    const fillerHeight = 0.04;
+    box([niche, height - fillerHeight - 1.90, depth], [xNiche, (1.90 + height - fillerHeight) / 2, 0], '#e8e4dc', 'niche-upper-carcass', 'cabinet_body');
+    box([niche - 0.006, 0.55, 0.018], [xNiche, 2.195, frontZ], '#efece4', 'niche-upper-door-lower', 'door_front', 0.5);
+    box([niche - 0.006, height - fillerHeight - 2.53, 0.018], [xNiche, (2.53 + height - fillerHeight) / 2, frontZ], '#efece4', 'niche-upper-door-upper', 'door_front', 0.5);
+    box([niche, fillerHeight, 0.018], [xNiche, height - fillerHeight / 2, frontZ], '#efece4', 'niche-top-filler', 'top_filler');
+    box([niche, 0.01, 0.004], [xNiche, 2.50, frontZ + 0.011], '#a39c8f', 'niche-seam-250', 'door_seam', 0.6);
+    box([0.012, 0.16, 0.004], [xNiche + niche / 2 - 0.035, 2.34, frontZ + 0.011], '#8a8478', 'niche-upper-pull-lower', 'door_reveal', 0.5);
+    box([0.012, 0.10, 0.004], [xNiche + niche / 2 - 0.035, 2.60, frontZ + 0.011], '#8a8478', 'niche-upper-pull-upper', 'door_reveal', 0.5);
+    return group;
+  }
+
 
   const group = new THREE.Group();
   const nominalWidth = 1.70;
@@ -3087,6 +3168,23 @@ export function buildFurnishingModel(
       ...(item.cabinetHeight !== undefined ? { height: item.cabinetHeight } : {}),
       end_niche_width: item.end_niche_width,
     });
+  }
+  if (item.type === 'study_seasonal_wardrobe_wall' && item.cabinetHeight !== undefined && item.cabinetHeight > 2.60) {
+    // 2026-12-26 西腿通顶段（无开关龛）：同北柜 2.50 分缝 + 上段季节仓门，
+    // 不把 2.40 配方门扇等比拉高。门数按段宽：≥1.20 三扇、≥0.60 两扇、窄段一扇。
+    const dims = FURNITURE_DIMS.study_seasonal_wardrobe_wall;
+    const width = item.width ?? dims.width;
+    const depth = item.depth ?? dims.depth;
+    const group = new THREE.Group();
+    addStudyWardrobeFullHeightSegment(group, 0, {
+      xCenter: 0,
+      width,
+      depth,
+      height: item.cabinetHeight,
+      doorCount: width >= 1.20 ? 3 : width >= 0.60 ? 2 : 1,
+      partPrefix: 'leg',
+    });
+    return group;
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width, item.depth, item.door_count);
   if (item.type === 'sink') {
