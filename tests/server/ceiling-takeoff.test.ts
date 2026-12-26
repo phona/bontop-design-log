@@ -253,7 +253,7 @@ test('铝扣板板块数：eps-ceil，浮点不会多算一块板', () => {
 });
 
 test('完成面标高与房间对照：原顶房间显形，不静默跳过', () => {
-  assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - 2.6) < 1e-9); // 2026-12-25 分层吊顶变体：设备横带底 2.50→2.60
+  assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - 2.465) < 1e-9); // 2026-12-26 最终裁定餐厅一圈350：南设备横带底2.60→2.465
   assert.ok(Math.abs(byId.get('ceiling_kitchen')!.bottomY - (2.8 - 0.3)) < 1e-9); // 2026-11-12：厨房铝扣板 0.15→0.30，完成面 2.65→2.50
   // 走廊语义区与其实际降板分别归属；语义区不生成默认房间顶面，但会计入吊顶分区归属。
   assert.equal(takeoff.roomIdsWithCeiling.length, 10);
@@ -284,7 +284,7 @@ test('bottom 生效：薄窗帘盒两直段按声明盒底算完成面与展开�
 test('bottom 不声明时完全不变：完成面仍为房间板高 − 厚度', () => {
   // 不声明 bottom 的存量分区走原公式；回归防线防新字段改变老对象行为。
   assert.ok(Math.abs(ceilingZoneBottomY({ thickness: 0.32 }, 2.82) - (2.82 - 0.32)) < 1e-9);
-  assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - 2.6) < 1e-9); // 2026-12-25 分层变体设备带底2.60（板高2.82−厚0.22）
+  assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - 2.465) < 1e-9); // 2026-12-26 设备横带350底2.465（声明bottom，板底2.82−厚0.355）
 });
 
 test('bottom fail-closed：盒顶必须贴 host_top，且缺 host_top/非法值即抛', () => {

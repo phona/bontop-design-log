@@ -128,8 +128,8 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
   assert.deepEqual(issues, [], `铺满 lint 必须全绿，实际：${issues.map((entry) => entry.message).join('；')}`);
   // 例外登记快照（phase5-survey §3-7：两条底面行恰好铺满；侧面南 [13.09,13.4704]（2026-12-06 业主裁定：supply_living 东端 13.20→13.09，东边带加宽到可见 250mm）、北 [7.4005,7.7] 为 R18 有意空白，北空白西端 2026-11-27 量房回填随西墙 7.20→7.15、2026-11-30 阶段 2 重标随 ceiling_living 带西界 7.15→7.4005，南空白随行 z 5.465→5.52、东端随带东界 13.37→13.4704）。
   assert.deepEqual(LD_DECO_INTENTIONAL_BLANKS.map((blank) => `${blank.mount_face}@${blank.z}:${blank.x1}-${blank.x2}`), [
-    'south@5.52:12.9904-13.4704',
-    'south@5.52:7.4005-7.6505',
+    'south@5.52:11.7-13.4704',
+    'south@5.52:7.4005-9.9',
     // 2026-12-25 体验方案：设备横带北立面功能段+装饰段全删封平，北行两条空白登记随行删除；
     // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
     'west@10.6655:1.5525-2.65',
@@ -157,20 +157,16 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
   assert.ok(!diagram.terminals.some((t) => t.mount_face === 'north' && Math.abs(t.position.z - 4.30) < 1e-9), '设备横带北立面（z=4.30）封平：该面无任何终端');
 });
 
-test('客厅框东内缘与南行槽全长保持 30mm 净距（不能只测风口中心）', () => {
-  // 2026-12-16 A方案：supply_living 功能段西移缩短至 x[8.90,11.30]，南行东端由
-  // LD-deco-side-south-east 装饰段承接，30mm 净距钉装饰段东端。
-  // 2026-12-26 重构第 4 步：东边带退役为客厅框东带，净距对象换框轮廓东缘
-  // （contour.x2），装饰段随内缘东移延长 50 恢复 30mm（规则保留、对象换新）。
-  const supply = diagram.terminals.find((terminal) => terminal.id === 'LD-deco-side-south-east');
-  const livingFrame = ceiling.find((zone) => zone.id === 'ceiling_living_frame');
-  assert.ok(supply && livingFrame?.frame, 'LD-deco-side-south-east 与 ceiling_living_frame 必须存在');
-  const supplyEastEnd = supply.position.x + supply.length! / 2;
-  const gap = livingFrame.frame!.contour[2] - supplyEastEnd;
-  assert.ok(Math.abs(gap - 0.03) < 1e-9, `客厅框东内缘应避让南行装饰段东端 30mm，实际 ${gap * 1000}mm`);
-  const frameBottom = livingFrame.frame!.bottom;
-  const frameTop = frameBottom + livingFrame.frame!.drop;
-  assert.ok(supply.position.y - 0.075 < frameTop && supply.position.y + 0.075 > frameBottom, '竖向与客厅框东带确有交叠（槽心2.71、框2.60–2.815），30mm 平面净距是唯一保护');
+test('71侧槽总长1.8功能1176居中、槽外实心面（2026-12-26业主裁定）', () => {
+  const supply = diagram.terminals.find((terminal) => terminal.id === 'supply_living');
+  assert.ok(supply, 'supply_living 必须存在');
+  assert.ok(Math.abs(supply.length! - 1.8) < 1e-9, '侧槽总长1.8m');
+  assert.ok(Math.abs(supply.position.x - 10.80) < 1e-9, '槽居中机身x10.80，功能段1176居中、两端各312盲段密封（舱port/opening extend建模）');
+  assert.ok(!diagram.terminals.some((t) => t.id.startsWith('LD-deco-side-south')),
+    '南行装饰延续段已删除，槽外为实心封板有意空白');
+  const ret = diagram.terminals.find((terminal) => terminal.id === 'return_living');
+  assert.ok(ret && Math.abs(ret.length! - 1.6) < 1e-9 && Math.abs(ret.grille_height! - 0.30) < 1e-9,
+    '71检修口回检一体1.6×0.30');
 });
 
 // ─────────────────────────── 红：变异证明门禁会红（验收铁律②后半） ───────────────────────────
@@ -192,9 +188,9 @@ test('红：吊顶带自己动、口不动 → 一片红（phase5-survey 探针 
     : zone);
   const issues = lintHvacTerminalCeilingBands({ terminals: diagram.terminals, ceiling: shrunkCeiling, anchors: diagram.anchors, routes: diagram.routes });
   const outside = issues.filter((entry) => entry.code === 'terminal_outside_ceiling_band');
-  assert.ok(outside.length >= 3, `带南缘收缩后 z>4.90 的口必须全部报错，实际 ${outside.length} 条`);
+  assert.ok(outside.length >= 2, `带南缘收缩后 z>4.90 的口必须全部报错，实际 ${outside.length} 条`);
   assert.ok(outside.some((entry) => entry.terminalId === 'supply_living'), 'supply_living（z=5.56）必须点名');
-  assert.ok(outside.some((entry) => entry.terminalId === 'LD-deco-side-south'), 'LD-deco-side-south（z=5.52）必须点名');
+  assert.ok(outside.some((entry) => entry.terminalId === 'return_living'), 'return_living（z=5.14）必须点名');
 });
 
 const syntheticAccess: HvacTerminal = { id: 'access_probe', status: 'pending', system: 'access', position: { x: 8.0, y: 2.49, z: 4.69 }, mount_face: 'bottom', length: 0.6, grille_height: 0.6, serves_unit: 'ac_dining', offset: { x: 0, z: -0.06 }, reason: '探针：access offset 机制（2026-12-16 真实 access 口已合并回风，机制保留）' } as HvacTerminal;
@@ -228,16 +224,16 @@ test('红：缺 offset 在 validate 层拒绝（schema 管结构、validate 管�
 });
 
 test('红：LD-deco 缝隙与重叠各报一条', () => {
-  const withGap = diagram.terminals.map((terminal) => terminal.id === 'LD-deco-side-south-east'
+  const withGap = diagram.terminals.map((terminal) => terminal.id === 'supply_living'
     ? { ...terminal, length: 1.50 }
     : terminal);
   const gapIssues = lintHvacLdDecoBandFill({ terminals: withGap, ceiling });
   assert.ok(codesOf(gapIssues).includes('ld_deco_row_gap'), `缩短中段必须报缝隙：${JSON.stringify(gapIssues)}`);
-  const withOverlap = diagram.terminals.map((terminal) => terminal.id === 'LD-deco-side-south-east'
-    ? { ...terminal, length: 1.80 }
+  const withOverlap = diagram.terminals.map((terminal) => terminal.id === 'supply_living'
+    ? { ...terminal, length: 2.10 }
     : terminal);
   const overlapIssues = lintHvacLdDecoBandFill({ terminals: withOverlap, ceiling });
-  assert.ok(codesOf(overlapIssues).includes('ld_deco_row_overlap'), `加宽中段必须报重叠：${JSON.stringify(overlapIssues)}`);
+  assert.ok(codesOf(overlapIssues).includes('ld_deco_row_fills_intentional_blank'), `加宽槽压进实心空白必须报：${JSON.stringify(overlapIssues)}`);
 });
 
 test('红：把 R18 有意空白堵上 → ld_deco_row_fills_intentional_blank（反向执法）', () => {
