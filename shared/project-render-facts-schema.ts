@@ -341,6 +341,13 @@ export const CeilingZoneSchema = z.object({
     se: z.enum(['nw', 'ne', 'se', 'sw']).optional(),
     sw: z.enum(['nw', 'ne', 'se', 'sw']).optional(),
   }).strict().optional(),
+  arc_strip: z.object({
+    center: z.tuple([finiteNumber, finiteNumber]),
+    inner_radius: finiteNumber.nonnegative(),
+    outer_radius: finiteNumber.positive(),
+    start_deg: finiteNumber,
+    end_deg: finiteNumber,
+  }).strict().optional(),
   // 立面凹弧（米）：键为边 north/east/south/west，沿该边立面与房间平顶 2.80 的交线加
   // 四分之一圆弧过渡；半径即弧半径（DEC-2026-10-08-R01）。
   cove_fillets: z.object({

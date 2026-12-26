@@ -212,8 +212,15 @@ function resolveTreatment(
     // 同一个角不能既要阳角圆角又要阴角加料（与 builder 的 resolveConcaveFillets 一致）。
     if (declaredRound > 0 && declaredFillet > 0) return null;
     if (declaredRound > Math.min(width, depth) / 2 + EPS) return null;
-    // 凹弧只吃一条邻边（默认出边/镜像入边，另一切点为角外延伸），窄 ledge 条（40mm 宽 R160）合法；上限由边预算兜底。
     if (declaredFillet > Math.max(width, depth) + EPS) return null;
+    // 兼容性规则（与 builder 同源）：凹弧沿非消耗边外延 declaredFillet，外延不得超过
+    // 实体在外延轴向的自身尺度——超过即不是本实体的角部处理，而是独立弧条（arc_strip）。
+    if (declaredFillet > 0) {
+      const mirrored = Boolean(concaveFilletsOpen?.[corner]);
+      const inAxisIsX = corner === 'nw' || corner === 'se';
+      const extensionExtent = (mirrored ? !inAxisIsX : inAxisIsX) ? width : depth;
+      if (declaredFillet > extensionExtent + EPS) return null;
+    }
     radii[corner] = declaredRound;
     fillets[corner] = declaredFillet;
   }
@@ -254,6 +261,19 @@ function resolveTreatment(
     }
   }
   return { radii, fillets, netAreaM2, perimeterM };
+}
+
+function resolveArcStripTreatment(arc: NonNullable<CeilingZone['arc_strip']>): ResolvedTreatment | null {
+  const sweepDeg = arc.end_deg - arc.start_deg;
+  if (![...arc.center, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
+  if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius || sweepDeg <= 0 || sweepDeg > 360) return null;
+  const sweep = (sweepDeg * Math.PI) / 180;
+  return {
+    radii: { nw: 0, ne: 0, se: 0, sw: 0 },
+    fillets: { nw: 0, ne: 0, se: 0, sw: 0 },
+    netAreaM2: 0.5 * (arc.outer_radius ** 2 - arc.inner_radius ** 2) * sweep,
+    perimeterM: (arc.outer_radius + arc.inner_radius) * sweep + 2 * (arc.outer_radius - arc.inner_radius),
+  };
 }
 
 function resolveTrade(zone: CeilingZone): { trade: CeilingTradeClass | null; declared: boolean } {
@@ -342,7 +362,9 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     if (pricingForm === null && trade === 'gypsum_board') result.unclassifiedPricingFormIds.push(zone.id);
     if (trade === null) result.unclassifiedZoneIds.push(zone.id);
 
-    const treatment = resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
+    const treatment = zone.arc_strip
+      ? resolveArcStripTreatment(zone.arc_strip)
+      : resolveTreatment(x1, z1, x2, z2, zone.corner_radius, zone.corner_radii, zone.concave_fillets, zone.concave_fillets_open);
     if (!treatment) {
       // 渲染侧返回 null → 场景里没有这个分区，算量也不能有。
       result.invalidZoneIds.push(zone.id);

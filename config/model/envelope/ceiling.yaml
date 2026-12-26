@@ -248,12 +248,34 @@
   bottom: 2.63
   host_top: 2.66
   edge_ledge: true
-  area: [8.0005, 1.5925, 8.0405, 4.26]
-  concave_fillets: { ne: 0.16, se: 0.16 }
-  concave_fillets_open: { ne: se }
+  area: [8.0005, 1.7525, 8.0405, 4.10]
   pricing_form: flat
   note: "2026-12-26方案二：台阶底2.73→2.63（餐厅整圈边吊2.60+30）；原注：2026-12-24业主裁定双眼皮台阶（替代阴影缝）：面宽40mm、底2.53（边吊底2.50高30）、向开口凸40，薄板ledge实体；餐厅顺R200弧（内缘R160同心），弧段石膏板开槽弯弧/薄板叠弯、直段板条、接缝防裂；样板门禁与弧形费确认见ceiling_living注与交底§3.8。"
 
+- id: ceiling_dining_step_arc_nw
+  status: inferred
+  room: living_dining
+  type: drop
+  thickness: 0.030
+  bottom: 2.63
+  host_top: 2.66
+  edge_ledge: true
+  area: [8.0005, 1.5525, 8.2005, 1.7525]
+  arc_strip: { center: [8.2005, 1.7525], inner_radius: 0.16, outer_radius: 0.20, start_deg: 180, end_deg: 270 }
+  pricing_form: flat
+  note: "2026-12-26弧线守卫同类迁移：40mm西台阶窄条原挂R160凹弧同属外延超实体尺度，改独立弧形台阶实体（内R160/外R200、宽40、底2.63）接北台阶与西台阶直段。"
+- id: ceiling_dining_step_arc_sw
+  status: inferred
+  room: living_dining
+  type: drop
+  thickness: 0.030
+  bottom: 2.63
+  host_top: 2.66
+  edge_ledge: true
+  area: [8.0005, 4.10, 8.2005, 4.30]
+  arc_strip: { center: [8.2005, 4.10], inner_radius: 0.16, outer_radius: 0.20, start_deg: 90, end_deg: 180 }
+  pricing_form: flat
+  note: "2026-12-26弧线守卫同类迁移：同西北弧，独立弧形台阶实体（内R160/外R200、宽40、底2.63）接西台阶直段与南台阶。"
 - id: ceiling_dining_step_north
   status: inferred
   room: living_dining
@@ -274,7 +296,7 @@
   bottom: 2.63
   host_top: 2.66
   edge_ledge: true
-  area: [8.0405, 4.26, 10.986, 4.30]
+  area: [8.2005, 4.26, 10.786, 4.30]
   pricing_form: flat
   note: "2026-12-26东框对齐柱西面x10.986：东端随开口东缘东移至x10.986、在新东南R200弧切点直角封头终止；原注：2026-12-26方案二：东端在东南R200弧切点x10.8255终止，90°直角封头40宽×30高，严禁斜坡抹腻子；南台阶2.63与整圈台阶统一、西南角错台消除；原注：2026-12-25 分层变体：南台阶底2.63（设备带2.60+30），与西台阶2.73在西南角100mm错台过渡；2026-12-25东带降回2.60后东台阶同为2.63，东南角顺接无错台，竖向封板收口待木工深化。2026-12-24业主裁定双眼皮台阶（替代阴影缝）：面宽40mm、底2.53（边吊底2.50高30）、向开口凸40，薄板ledge实体；餐厅顺R200弧（内缘R160同心），弧段石膏板开槽弯弧/薄板叠弯、直段板条、接缝防裂；样板门禁与弧形费确认见ceiling_living注与交底§3.8。南段贴设备带北立面下沿。2026-12-25 体验方案东台阶一度东移至 x[11.02,11.06]，业主看图判北带/东侧三线打架后批准退回：开口东缘 10.8255、东台阶 x[10.8255,10.8655]、南北台阶东端 10.8255，东边带 234.5 由 ceiling_dining_east_band 平底面恢复；设备横带北立面原餐厅百叶排删除封平（42 机移玄关），台阶上不再有百叶。"
 
@@ -290,11 +312,10 @@
   bottom: 2.63
   host_top: 2.66
   edge_ledge: true
-  area: [10.976, 1.5625, 10.986, 2.65]
-  concave_fillets: { nw: 0.19 }
+  area: [10.976, 1.7525, 10.986, 2.65]
   pricing_form: flat
   note: "2026-12-26恢复R200线过渡：北段北端以R190内弧（弧心(10.786,1.7525)，与立面R200弧同心）转弯接北台阶，线底2.63；原注：2026-12-26业主裁定恢复墙面单眼皮：东立面单眼皮线北段，底2.63与整圈台阶同高，凸立面10mm；南段见ceiling_dining_east_fascia_line_south，百叶段由百叶下边框承接。"
-- id: ceiling_dining_east_fascia_line_south
+- id: ceiling_dining_east_fascia_arc_north
   status: inferred
   room: living_dining
   type: drop
@@ -302,11 +323,22 @@
   bottom: 2.63
   host_top: 2.66
   edge_ledge: true
-  area: [10.976, 4.11, 10.986, 4.29]
-  concave_fillets: { sw: 0.19 }
-  concave_fillets_open: { sw: nw }
+  area: [10.786, 1.5525, 10.986, 1.7525]
+  arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 }
   pricing_form: flat
-  note: "2026-12-26恢复R200线过渡：南段南端以R190内弧（弧心(10.786,4.10)，与立面R200弧同心）转弯接南台阶，线底2.63；原注：2026-12-26业主裁定恢复墙面单眼皮：东立面单眼皮线南段，底2.63与整圈台阶同高，凸立面10mm；北段见ceiling_dining_east_fascia_line_north。"
+  note: "2026-12-26弧线bug修复（业主批准）：10mm立面线窄条挂R190凹弧会静默长出200mm宽水平搁板/凹口，改独立弧形线条实体沿R200外缘扫掠（内R190/外R200、线宽10、底2.63），北端接北台阶、东端切点z1.7525接立面直段，百叶段由百叶下边框承接。"
+- id: ceiling_dining_east_fascia_arc_south
+  status: inferred
+  room: living_dining
+  type: drop
+  thickness: 0.030
+  bottom: 2.63
+  host_top: 2.66
+  edge_ledge: true
+  area: [10.786, 4.10, 10.986, 4.30]
+  arc_strip: { center: [10.786, 4.10], inner_radius: 0.19, outer_radius: 0.20, start_deg: 0, end_deg: 90 }
+  pricing_form: flat
+  note: "2026-12-26弧线bug修复（业主批准）：同北段，独立弧形线条实体沿R200外缘扫掠（内R190/外R200、线宽10、底2.63），东端切点z4.10承接百叶下边框、南端接南台阶；原南直段取消，弧段即收尾。"
 - id: ceiling_dining_north_band
   # S1-B 状态申报（issue #98）：依据 DEC-2026-10-07-R04（业主裁定统一 R150）与 DEC-2026-10-08-R05（垂面弧终裁）——设计值未经现场实测
   status: inferred

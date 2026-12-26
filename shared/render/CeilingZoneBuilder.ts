@@ -61,6 +61,14 @@ export interface CeilingZoneSpec {
    */
   concave_fillets_open?: Partial<Record<CeilingCorner, CeilingCorner>>;
   /**
+   * Independent annular arc strip (metres/degrees): a line/step strip swept
+   * along an arc, for transitions a rectangular zone cannot express. Angles
+   * are plan atan2(z-cz, x-cx) degrees, swept start→end (end > start).
+   * `area` remains the strip bounding box. Cannot combine with corner/fillet
+   * treatments — the arc itself is the geometry.
+   */
+  arc_strip?: { center: [number, number]; inner_radius: number; outer_radius: number; start_deg: number; end_deg: number };
+  /**
    * Optional elevation coves (metres) keyed by footprint edge. A cove adds a
    * quarter-round strip along that edge where the drop fascia meets the room's
    * flat ceiling, softening the orthogonal step (DEC-2026-10-08-R01: 北带南缘
@@ -165,6 +173,14 @@ const MIRRORED_OPEN: Record<CeilingCorner, CeilingCorner> = { sw: 'nw', se: 'sw'
  * double-eyelid step, 2026-12-24) is legal: the arc eats the long edge.
  * declaration names a corner without a fillet or a quadrant that is not the
  * mirrored centre's quadrant.
+ *
+ * Compatibility rule (generic, no entity/value pinning): a concave fillet
+ * extends material `radius` past the corner along the non-consumed edge.
+ * That extension must fit within the footprint's own extent along the
+ * extension axis — otherwise the declaration is not a corner fillet of this
+ * entity but an arc strip wider than the entity itself, and rendering it
+ * would silently grow a shelf/notch the entity never declared. Such
+ * transitions must be declared as `arc_strip` instead.
  */
 function resolveConcaveFillets(zone: CeilingZoneSpec, width: number, depth: number): Record<CeilingCorner, number> | null {
   const max = Math.max(width, depth);
@@ -174,6 +190,13 @@ function resolveConcaveFillets(zone: CeilingZoneSpec, width: number, depth: numb
     if (declared === 0) continue;
     if (!Number.isFinite(declared) || declared < 0 || declared > max) return null;
     if ((zone.corner_radii?.[corner] ?? zone.corner_radius ?? 0) > 0) return null;
+    // Extension-axis compatibility: default fillets extend along the incoming
+    // edge axis, mirrored fillets along the outgoing edge axis.
+    const mirrored = Boolean(zone.concave_fillets_open?.[corner]);
+    const inAxisIsX = corner === 'nw' || corner === 'se';
+    const extensionAxisIsX = mirrored ? !inAxisIsX : inAxisIsX;
+    const extensionExtent = extensionAxisIsX ? width : depth;
+    if (declared > extensionExtent + 1e-9) return null;
     fillets[corner] = declared;
   }
   for (const [corner, open] of Object.entries(zone.concave_fillets_open ?? {}) as Array<[CeilingCorner, CeilingCorner]>) {
@@ -652,6 +675,26 @@ function buildBuckleSeams(zone: CeilingZoneSpec, area: [number, number, number, 
   return seams;
 }
 
+function resolveArcStripOutline(zone: CeilingZoneSpec): PlanPoint[] | null {
+  const arc = zone.arc_strip!;
+  const [cx, cz] = arc.center ?? [];
+  const sweep = arc.end_deg - arc.start_deg;
+  if (![cx, cz, arc.inner_radius, arc.outer_radius, arc.start_deg, arc.end_deg].every(Number.isFinite)) return null;
+  if (arc.inner_radius < 0 || arc.outer_radius <= arc.inner_radius) return null;
+  if (sweep <= 0 || sweep > 360) return null;
+  if ((zone.corner_radius ?? 0) > 0 || Object.values(zone.corner_radii ?? {}).some((v) => v > 0)) return null;
+  if (Object.values(zone.concave_fillets ?? {}).some((v) => v > 0)) return null;
+  const steps = Math.max(8, Math.ceil(sweep / 7.5));
+  const point = (radius: number, deg: number): PlanPoint => {
+    const rad = (deg * Math.PI) / 180;
+    return { x: cx + radius * Math.cos(rad), z: cz + radius * Math.sin(rad) };
+  };
+  const outline: PlanPoint[] = [];
+  for (let i = 0; i <= steps; i++) outline.push(point(arc.outer_radius, arc.start_deg + (sweep * i) / steps));
+  for (let i = steps; i >= 0; i--) outline.push(point(arc.inner_radius, arc.start_deg + (sweep * i) / steps));
+  return outline;
+}
+
 export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): THREE.Group | null {
   if (!SOLID_TYPES.has(zone.type)) return null;
   if (!zone.area || zone.thickness === undefined) return null;
@@ -679,10 +722,12 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
   const filletRadius = Math.max(fillets.nw, fillets.ne, fillets.se, fillets.sw);
   // Mixed outline (convex rounds and/or concave fillets) needs a sampled polygon
   // plus a solid prism for the sides; pure convex rounding keeps the Bézier path.
-  const outline = filletRadius > 0
-    ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
-    : null;
-  if (filletRadius > 0 && !outline) return null;
+  const outline = zone.arc_strip
+    ? resolveArcStripOutline(zone)
+    : filletRadius > 0
+      ? buildMixedRectangleOutline(x1, z1, x2, z2, radii, fillets, zone.concave_fillets_open)
+      : null;
+  if ((filletRadius > 0 || zone.arc_strip) && !outline) return null;
 
   // 板面饰面只读配置：声明了合法 color/gloss 就用，否则回退占位值（不推断、不混搭）。
   const declaredColor = isBuckle && zone.buckle_panel?.color !== undefined && HEX_COLOR_RE.test(zone.buckle_panel.color)
@@ -761,14 +806,14 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     m.userData = { part: 'skirt' };
     return m;
   };
-  const skirts = radius > 0 || filletRadius > 0 ? [] : [
+  const skirts = radius > 0 || filletRadius > 0 || zone.arc_strip ? [] : [
       mkSkirt(w, cx, z1 + SKIRT_INSET, 0),
       mkSkirt(w, cx, z2 - SKIRT_INSET, 0),
       mkSkirt(d, x1 + SKIRT_INSET, cz, Math.PI / 2),
       mkSkirt(d, x2 - SKIRT_INSET, cz, Math.PI / 2),
     ];
 
-  const seams = isBuckle && radius === 0 && filletRadius === 0 ? buildBuckleSeams(zone, zone.area, topY) : [];
+  const seams = isBuckle && radius === 0 && filletRadius === 0 && !zone.arc_strip ? buildBuckleSeams(zone, zone.area, topY) : [];
   const coveRadius = Math.max(...COVE_EDGES.map((edge) => coves[edge]));
   const coveStrips: THREE.Mesh[] = [];
   if (coveRadius > 0) {

@@ -235,6 +235,35 @@ describe('buildCeilingZone', () => {
     expect(buildCeilingZone({ ...base, concave_fillets: { se: -0.1 } })).toBeNull();
   });
 
+  it('concave_fillets: extension beyond the footprint extent on its axis is rejected (rule, not entity)', () => {
+    // 窄条挂大半径：外延超过实体在外延轴向的自身尺度 → 不是角部处理，须改 arc_strip。
+    const strip = { ...dropZone, id: 'strip', area: [10.976, 1.5625, 10.986, 2.65] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...strip, concave_fillets: { nw: 0.19 } })).toBeNull();
+    // 同半径挂在外延轴向尺度足够的带体上合法。
+    const band = { ...dropZone, id: 'band', area: [10.60, 1.5625, 10.986, 2.65] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...band, concave_fillets: { nw: 0.19 } })).not.toBeNull();
+    // 镜像凹弧同理（外延轴换到出边方向）。
+    expect(buildCeilingZone({ ...strip, area: [10.976, 4.11, 10.986, 4.29], concave_fillets: { sw: 0.19 }, concave_fillets_open: { sw: 'nw' } })).toBeNull();
+  });
+
+  it('arc_strip: annular sector renders within its bounding box; invalid declarations fail closed', () => {
+    const g = buildCeilingZone({
+      ...dropZone, id: 'arc', area: [10.786, 1.5525, 10.986, 1.7525], thickness: 0.03,
+      arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 },
+    })!;
+    expect(g).not.toBeNull();
+    g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g);
+    expect(box.min.x).toBeCloseTo(10.786, 3);
+    expect(box.max.x).toBeCloseTo(10.986, 3);
+    expect(box.min.z).toBeCloseTo(1.5525, 3);
+    expect(box.max.z).toBeCloseTo(1.7525, 3);
+    const bad = { ...dropZone, id: 'arc', area: [10.786, 1.5525, 10.986, 1.7525] as [number, number, number, number], thickness: 0.03 };
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.20, outer_radius: 0.19, start_deg: -90, end_deg: 0 } })).toBeNull();
+    expect(buildCeilingZone({ ...bad, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: 0, end_deg: -90 } })).toBeNull();
+    expect(buildCeilingZone({ ...bad, concave_fillets: { nw: 0.1 }, arc_strip: { center: [10.786, 1.7525], inner_radius: 0.19, outer_radius: 0.20, start_deg: -90, end_deg: 0 } })).toBeNull();
+  });
+
   it('aluminum_buckle: seams only with buckle_panel on a square footprint', () => {
     const noPanel = buildCeilingZone({ ...dropZone, id: 'ceiling_kitchen', type: 'aluminum_buckle', thickness: 0.15, area: [7.20, 0.00, 10.80, 2.40] })!;
     expect(noPanel.children.filter((child) => child.userData.part === 'buckle-seam')).toHaveLength(0);
