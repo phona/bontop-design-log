@@ -607,7 +607,7 @@ plans:
         - id: return_study
           status: inferred
           system: return_air
-          position: { x: 14.0204, y: 2.49, z: 4.8725 }
+          position: { x: 14.0204, y: 2.50, z: 4.8725 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot

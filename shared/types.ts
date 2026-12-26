@@ -53,6 +53,8 @@ export interface ResolvedOpening {
   door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   /** 三七折叠小扇占成品门宽比例（0.30=三七开）；仅 door_style=folding_37 消费。 */
   door_fold_small_ratio?: number;
+  /** 门扇展示开启角（度，0=闭合90=全开贴墙）；缺省90保持既有渲染。 */
+  door_open_deg?: number;
 }
 
 export interface RoomLayout {
@@ -306,6 +308,8 @@ export interface OpeningDef {
   door_leaf_height?: number;
   door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   door_fold_small_ratio?: number;
+  /** 门扇展示开启角（度，0=闭合90=全开贴墙）；缺省90保持既有渲染。 */
+  door_open_deg?: number;
 }
 
 export interface HouseRoom {

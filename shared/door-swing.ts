@@ -38,6 +38,7 @@ export interface DoorOpeningRef {
   door_style?: 'folding_37' | 'thermal_break_glass' | 'n576_grooved_warm_ivory' | 'alloy_frosted_glass';
   /** 三七折叠小扇比例（0.30）；仅 folding_37 消费，assertDoorLeafSize fail-closed 校验。 */
   door_fold_small_ratio?: number;
+  door_open_deg?: number;
 }
 
 /** 门扇朝「声明房间」一侧的墙法向（local，y-up）。 */
