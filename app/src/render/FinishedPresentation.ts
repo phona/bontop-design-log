@@ -115,6 +115,8 @@ export class FinishedPresentation {
       object.visible = false;
     };
     exportRoot.traverse((object) => { if (object !== exportRoot && isFinishedHiddenObject(object)) hide(object); });
+    // 标注/Sprite 可能挂在 scene 根（不在 exportRoot 下），全场景扫一遍默认隐藏。
+    scene.traverse((object) => { if (object !== scene && isFinishedHiddenObject(object)) hide(object); });
     // viewOnly 层只留给排水实物（龙头/地漏等完成面件），其余检视/幽灵/协调组全隐。
     for (const child of viewOnlyRoot.children) {
       if (child.name.startsWith('plumbing:') || child.name.startsWith('batch:plumbing')) continue;
