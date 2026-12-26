@@ -59,7 +59,7 @@ test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与�
   const cases = [
     // id, x范围, z范围, 扇数
     ['bnw.wardrobe_180', [2.9255, 4.4255], [3.41, 4.01], 4],
-    ['bese.wardrobe_180', [14.4305, 16.2305], [4.3195, 4.9195], 4],
+    ['bese.wardrobe_180', [14.7605, 16.2305], [4.3195, 4.9195], 3], // 2026-12-26裁定A主柜1.47东锚让维修口
     ['mb.wardrobe_mbath_east', [2.0505, 2.6505], [2.603, 4.052], 3],
   ] as const;
   for (const [id, [minX, maxX], [minZ, maxZ], doors] of cases) {
