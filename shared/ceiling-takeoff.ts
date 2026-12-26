@@ -515,6 +515,9 @@ export function computeCeilingTakeoff(zones: CeilingZone[], rooms?: CeilingTakeo
     for (let j = i + 1; j < solid.length; j += 1) {
       const a = solid[i];
       const b = solid[j];
+      // edge_ledge 贴面件（台阶 ledge/影缝板条）无封闭空腔，平面与宿主带
+      // 重叠是贴附构造、不是同层吊顶重复计费，不进重叠告警。
+      if (a.zone.edge_ledge || b.zone.edge_ledge) continue;
       const overlapX = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
       const overlapZ = Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1);
       if (overlapX <= EPS || overlapZ <= EPS) continue;

@@ -316,6 +316,12 @@ test('overlaps 能抓到重复声明：贴边相接不算，压上去算', () =>
   const stacked = computeCeilingTakeoff([twin('a', [0, 0, 1, 1]), twin('b', [0.5, 0.5, 2, 2])]);
   assert.equal(stacked.overlaps.length, 1);
   assert.match(stacked.overlaps[0], /a ↔ b/);
+  // edge_ledge 贴面件（影缝板条）平面贴宿主带不算同层重复计费
+  const ledge = computeCeilingTakeoff([
+    twin('a', [0, 0, 1, 1]),
+    { ...twin('strip', [0.9, 0, 0.925, 1]), edge_ledge: true },
+  ]);
+  assert.deepEqual(ledge.overlaps, []);
 });
 
 test('trade 不靠 id 推断：改名/删声明都不会把窗帘盒算成石膏板', () => {

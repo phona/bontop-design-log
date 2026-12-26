@@ -49,8 +49,8 @@ describe('ceiling surface derivation (A1)', () => {
       const group = buildCeilingZone(zone, roomHeight);
       assert.ok(group, `${zone.id} should build`);
       const slab = group!.children.find((child) => (child as THREE.Mesh).userData.part === 'slab') as THREE.Mesh;
-      if (!slab && (zone as { frame?: unknown }).frame) {
-        // 框实体无整板 slab：最低构件底面 = 框底完成面（规则）
+      if (!slab && ((zone as { frame?: unknown }).frame || zone.arc_strip?.orientation === 'vertical')) {
+        // 框实体/竖向弧板条无整板 slab：最低构件底面 = 完成面（规则）
         const box = new THREE.Box3().setFromObject(group!);
         assert.ok(Math.abs(box.min.y - ceilingSurfaceY(zone, roomHeight)!) < 0.01, `${zone.id} frame bottom ${box.min.y}`);
         continue;

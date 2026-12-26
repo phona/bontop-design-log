@@ -294,7 +294,7 @@ plans:
         - id: condensate_dining_outlet_candidate
           status: pending
           system: condensate
-          position: { x: 11.20, y: 2.52, z: 3.95 }
+          position: { x: 11.00, y: 2.52, z: 3.95 }
           reason: "2026-12-25 体验方案：42 机移玄关中心 (11.36,3.38)，冷凝候选出口随至底面板南侧 (11.20,2.52,3.95)，仍为路由假设、厂家接管方向/泵出口未核，候选线非放线依据。R25 为避让 DEC-2026-10-19-R02 餐厅下出风支管临时放在机位中心西侧0.40m、北侧0.41m（2026-11-08 S2 改字不改值：实测 Δx=−0.40 西、Δz=4.34−4.75=−0.41 北，原「南侧」与 +z=南 的坐标约定冲突，position 未动）；2.52m自然排水口及坐标均为路由假设，不代表 MJV-42T2/P-SS 的真实接管方向/高度，须用厂家安装图确认。"
         - id: indoor_master
           status: confirmed
@@ -380,7 +380,7 @@ plans:
         - id: branch_dining
           status: inferred
           system: refrigerant
-          position: { x: 11.36, y: 2.6, z: 4.3 }
+          position: { x: 11.16, y: 2.6, z: 4.3 }
           reason: "2026-12-25 体验方案：42 机移玄关，冷媒支路协调节点随 MEP refrigerant-dining via 解算点东移至 (11.36,2.60,4.30)（设备带北缘线 z=4.30 上、机身正南），再北行入玄关吊顶接机；候选线非放线依据，分歧器/管径/穿墙待厂家深化。沿用 MEP refrigerant-dining 显式协调节点 (8.00,2.60,4.30)（业主裁定三 2026-11-08：DEC-2026-10-06-R5 明文 A 区冷媒 2.60，MEP 侧当日已改，本锚点 2.55 系 2026-10-05 引入、次日漏跟，现对齐；x/z 未动）；仅为边吊内冷媒支路示意，分歧器、管径、梁位、机身接口与实际施工走向待量房及厂家深化，施工未冻结。"
       terminals:
         - id: condensate_platform_discharge
@@ -418,7 +418,7 @@ plans:
         - id: supply_dining
           status: inferred
           system: supply_air
-          position: { x: 10.986, y: 2.704, z: 3.38 }
+          position: { x: 10.786, y: 2.704, z: 3.38 }
           mount_face: west
           length: 0.70
           grille_height: 0.148  # 美的P-SS手册42档上/侧出风口676×148；开口带y[2.63,2.778]，2026-12-26百叶面西移至柱西面立面x10.986齐平嵌装、东带水平搁板取消；内机出风口到百叶约150mm导流过渡段待安装方确认，百叶西移74距东椅椅背约126mm直吹复核
@@ -428,7 +428,7 @@ plans:
         - id: return_dining
           status: inferred
           system: return_air
-          position: { x: 11.4825, y: 2.59, z: 3.38 }
+          position: { x: 11.2825, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.185
           render_style: linear_slot
@@ -438,7 +438,7 @@ plans:
         - id: supply_dining_down
           status: inferred
           system: supply_air
-          position: { x: 11.17, y: 2.59, z: 3.38 }
+          position: { x: 10.97, y: 2.59, z: 3.38 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.644
@@ -452,7 +452,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.36, y: 2.605, z: 3.38 }
+          position: { x: 11.16, y: 2.605, z: 3.38 }
           mount_face: bottom
           length: 0.60
           grille_height: 1.00
@@ -465,7 +465,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.17, y: 2.59, z: 2.969 }
+          position: { x: 10.97, y: 2.59, z: 2.969 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.178
@@ -479,7 +479,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.17, y: 2.59, z: 3.791 }
+          position: { x: 10.97, y: 2.59, z: 3.791 }
           mount_face: bottom
           length: 0.08
           grille_height: 0.178
@@ -493,7 +493,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.4825, y: 2.59, z: 2.97875 }
+          position: { x: 11.2825, y: 2.59, z: 2.97875 }
           mount_face: bottom
           length: 0.185
           grille_height: 0.1975
@@ -507,7 +507,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 11.4825, y: 2.59, z: 3.78125 }
+          position: { x: 11.2825, y: 2.59, z: 3.78125 }
           mount_face: bottom
           length: 0.185
           grille_height: 0.1975
@@ -521,7 +521,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.986, y: 2.704, z: 2.84 }
+          position: { x: 10.786, y: 2.704, z: 2.84 }
           mount_face: west
           length: 0.38
           grille_height: 0.148  # 与功能段同高148（手册侧出风口高），开口带y[2.63,2.778]，东带板顶2.63
@@ -535,7 +535,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 10.986, y: 2.704, z: 3.92 }
+          position: { x: 10.786, y: 2.704, z: 3.92 }
           mount_face: west
           length: 0.38
           grille_height: 0.148  # 与功能段同高148（手册侧出风口高），开口带y[2.63,2.778]，东带板顶2.63
@@ -605,12 +605,12 @@ plans:
         - id: return_study
           status: inferred
           system: return_air
-          position: { x: 13.97, y: 2.49, z: 4.507 }
+          position: { x: 14.0204, y: 2.49, z: 4.507 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
-          grille_height: 0.25
-          length: 0.9
+          grille_height: 0.30
+          length: 1.1
           reason: "2026-12-16 业主裁定「下出风跟回风口跑去抢衣柜的位置」：回风口由衣柜顶上方 (15.7,4.507) 移到衣柜前沿以南的服务条 (15.1,5.13)（边吊第二次加深到 z[4.207,5.35]，服务条 z 4.92–5.35），回检一体，原独立检修口 access_study 删除；旧记：客房回风口下回底装于边吊底面，回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。2026-12-03 业主裁定边吊贴北墙：带整体北移 1.343m，回风口随带心由 z=5.85 北移至 4.507（与机身 (15.1,4.507) 同轴），x=15.7、y=2.49 不动。2026-12-16 业主裁定边吊加深 0.90m：内机与回风口不动。；2026-12-16 侧长底短定型：独立短回风口兼检修口 0.9×0.25m、全白哑光ABS（衣柜前服务条）；回风面积厂家终核。"
         - id: supply_parent
           status: inferred
@@ -628,8 +628,8 @@ plans:
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
-          grille_height: 0.25
-          length: 0.9
+          grille_height: 0.30
+          length: 1.1
           reason: "2026-12-16 业主裁定下出风居中到门头正中：回风口为让位由 z 6.15 南移到 6.26（机身 (6.5,6.0) 南偏 0.26m，z 6.135–6.385，距边吊南缘 0.025m），x=6.5 不动。书房回风口下回底装于北缘边吊顶底面，DEC-2026-10-28-R03 酒店标准入口吊顶紧凑布局：现为机身 ac_parent 下方南偏 0.15m（机身 6.5, 6.0；口心 z=6.15，Δz=+0.15=南；2026-11-08 S2 改字不改值：原「正下方」与实测平面位置不符，position 未动），铰接回风格栅兼机身检修口（回风 + 机身检修一体，酒店标准），不另设侧口；尺寸待厂家安装图按机身服务面定（合同回风 1000×300 / 1300×300 档，只许放大不许缩小）；铰接可拆卸、与吊顶同材质同漆。；2026-12-16 侧长底短定型：独立短回风口兼检修口 0.9×0.25m、全白哑光ABS；回风面积厂家终核。"
         - id: supply_child
           status: inferred
@@ -647,8 +647,8 @@ plans:
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
-          grille_height: 0.25
-          length: 0.9
+          grille_height: 0.30
+          length: 1.1
           reason: "2026-11-30 阶段 2 几何重标（B2）：ceiling_living 带由 [7.15,4.30,13.37,5.455] 改 [7.4005,4.30,13.4704,5.51]（B4 重画）、ceiling_child_ac 带心 z 3.5→3.8025——本端子按新带相对位置跟随（两个底面行 z 跟带心 4.8775→4.905 整行 +0.0275m（→5.105/4.705）；北行 z 取带北缘 4.30（与旧值同、未动）；儿童房行 +0.3025m），并按新带边界 [7.4005,13.4704] 重算 LD-deco 段起止（西端 7.15→7.4005、东端 13.37→13.4704）；行内仍余两处 R18 有意空白未铺满——南行 [13.20,13.4704]（南侧立面东端）与北行 [7.4005,7.70]（与 ceiling_dining_west_band 正交交接、不贴百叶）：二者的登记在 shared/hvac-terminal-lint.ts 的 LD_DECO_INTENTIONAL_BLANKS，已按新带坐标登记（south z=5.52:[13.20,13.4704]、north z=4.30:[7.4005,7.70]，2026-11-30 阶段 2 重标回填），lint 已认；本轮仅订正本文件过时注记，不改几何、不铺满留白。2026-12-16 业主裁定下出风居中到门头正中：2026-12-16 同日：原独立检修口 access_child (4.25,3.8025,0.6×0.6) 与让位后的回风重叠、且大半压在通顶衣柜顶上方，按主卧/书房口径改回检一体（铰接回风格栅兼检修口），access_child 删除；回风口为让位由 x 4.9 西移到内机 ac_child (4.4) 东偏 0.07m 的 x=4.47（x 4.17–4.77，西端约 0.3m 与通顶衣柜顶投影重叠，与既有 access_child 同类，待柜商/厂家深化）。2026-12-16 业主裁定「边吊过去，衣柜再衔接上吊顶」：回风口移到衣柜前方服务条 (4.0,3.23)，完全离开柜顶投影，回检一体。儿童房回风口下回底装于南墙边吊顶底面、衣柜（x≤4.4）以东避让柜顶；回检一体（铰接回风格栅兼检修口，不另设面板），尺寸待厂家深化。2026-11-27 量房回填：南墙边吊由 [2.60,3.70,5.60,4.30] 北移至 [2.90,3.25,5.69,3.75]（带心 z=3.5），回风口随内机北移 0.5m 至带心 z=3.5。；2026-12-16 侧长底短定型：独立短回风口兼检修口 0.9×0.25m、全白哑光ABS（衣柜前服务条）；回风面积厂家终核。"
       routes:
         - id: refrigerant_trunk
