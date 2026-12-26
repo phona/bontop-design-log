@@ -12,10 +12,11 @@ import * as THREE from 'three';
  * 2. 线/点对象只在指针真正压线（偏轴距离内）时才算命中；
  * 3. 挡在最前面的不透明面之后的命中剔除。半透明面不挡——协调层把吊顶降到 0.22 后腔内构件照常
  *    可拾取；画在最上层的诊断标记（depthTest=false）不被遮挡。
- * 嵌装灯具沉在完成面之后，沿用既有「灯具优先」口径，在容差深度内仍可拾取。
+ * 嵌装灯具只对吊顶面留容差（PICK_RECESS_TOLERANCE）：沉在吊顶完成面之后的灯具沿用既有「灯具优先」
+ * 口径仍可拾取。嵌在别的实心构件里的（镜柜体内的灯带）不放过——指着柜体读到的是柜体。
  */
 
-/** 嵌装灯具沉在完成面后的最大深度（m）：范围内仍优先于挡它的吊顶面。 */
+/** 嵌装灯具沉在吊顶完成面后的最大深度（m）：范围内仍优先于挡它的吊顶面。 */
 export const PICK_RECESS_TOLERANCE = 0.15;
 /** 共面容差（m）：贴面件（插座面板、风口衬板）与所在面几乎共面，按在前面的算。 */
 const PICK_COPLANAR_TOLERANCE = 0.01;
@@ -25,7 +26,12 @@ const PICK_OCCLUDER_MIN_OPACITY = 0.9;
 const OFF_AXIS_BASE = 0.004;
 const OFF_AXIS_PER_M = 0.006;
 
-type PickHit = { object: THREE.Object3D; distance: number; point: THREE.Vector3 };
+type PickHit = {
+  object: THREE.Object3D;
+  distance: number;
+  point: THREE.Vector3;
+  batchId?: number;
+};
 /** three r166 的 Object3D 类型上没有 isMesh / isLine / isPoints（只在各子类上），拾取按运行时标记判。 */
 type PickObject = THREE.Object3D & { isMesh?: boolean; isLine?: boolean; isPoints?: boolean };
 
@@ -69,6 +75,32 @@ function isLineLike(object: THREE.Object3D): boolean {
   return Boolean(flags.isLine || flags.isPoints);
 }
 
+/**
+ * 命中对象所属构件的类型：与 targetFromIntersects 同口径——自身没有就沿父链找（灯具的元数据在
+ * unit 组上、网格自身没有）；合批件查批次元数据。
+ */
+function ownerType(hit: PickHit): string | undefined {
+  const object = hit.object;
+  const data = object.userData;
+  if (data?.isSceneBatch) {
+    const batchData = (data.batchUserData as Map<number, Record<string, unknown>> | undefined)?.get(hit.batchId ?? -1);
+    return batchData?.type as string | undefined;
+  }
+  let current: THREE.Object3D | null = object;
+  while (current) {
+    const type = current.userData?.type;
+    if (type !== undefined) return String(type);
+    current = current.parent;
+  }
+  return undefined;
+}
+
+/** 吊顶面（房间原顶板 + 吊顶分区/框体）：只有它对嵌装灯具留容差。 */
+function isCeilingSurface(hit: PickHit): boolean {
+  const type = ownerType(hit);
+  return type === 'ceiling' || type === 'ceiling_zone_solid';
+}
+
 const segmentStart = new THREE.Vector3();
 const segmentEnd = new THREE.Vector3();
 
@@ -109,13 +141,20 @@ export function filterPickHits<T extends PickHit>(hits: T[], ray: THREE.Ray | un
     kept.push(hit);
   }
   let front = Number.POSITIVE_INFINITY;
+  let frontCeiling = Number.POSITIVE_INFINITY;
   for (const hit of kept) {
-    if (hit.distance < front && isOpaqueSurface(hit.object)) front = hit.distance;
+    if (!Number.isFinite(hit.distance) || !isOpaqueSurface(hit.object)) continue;
+    if (isCeilingSurface(hit)) {
+      if (hit.distance < frontCeiling) frontCeiling = hit.distance;
+    } else if (hit.distance < front) {
+      front = hit.distance;
+    }
   }
-  if (!Number.isFinite(front)) return kept;
+  if (!Number.isFinite(front) && !Number.isFinite(frontCeiling)) return kept;
   return kept.filter((hit) => {
     if (isAlwaysOnTop(hit.object)) return true;
-    const tolerance = hit.object.userData?.type === 'lighting_fixture' ? PICK_RECESS_TOLERANCE : PICK_COPLANAR_TOLERANCE;
-    return !(hit.distance > front + tolerance);
+    const recess = ownerType(hit) === 'lighting_fixture' ? PICK_RECESS_TOLERANCE : PICK_COPLANAR_TOLERANCE;
+    const limit = Math.min(front + PICK_COPLANAR_TOLERANCE, frontCeiling + recess);
+    return !(hit.distance > limit);
   });
 }

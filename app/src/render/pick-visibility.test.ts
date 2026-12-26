@@ -15,12 +15,21 @@ function mesh(z: number, userData: Record<string, unknown>, material: THREE.Mate
 const slab = (opacity?: number) => mesh(-1, { objectId: 'ceiling:ceiling_living', type: 'ceiling_zone_solid' },
   opacity === undefined ? {} : { transparent: true, opacity });
 
+/** 对象序列按出现顺序去重（盒体前后两面各中一次）；网格自身没有元数据时取父组的。 */
+function idOf(object: THREE.Object3D): string {
+  let current: THREE.Object3D | null = object;
+  while (current) {
+    if (current.userData?.objectId !== undefined) return String(current.userData.objectId);
+    current = current.parent;
+  }
+  return String(object.userData.objectId);
+}
+
 function run(scene: THREE.Object3D) {
   scene.updateMatrixWorld(true);
   const raycaster = new THREE.Raycaster(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1));
   const hits = raycaster.intersectObjects(scene.children, true);
-  // 盒体会前后两面各中一次：按出现顺序去重，只看对象序列。
-  return [...new Set(filterPickHits(hits, raycaster.ray).map((hit) => String(hit.object.userData.objectId)))];
+  return [...new Set(filterPickHits(hits, raycaster.ray).map((hit) => idOf(hit.object)))];
 }
 
 describe('filterPickHits 拾取的可见性与遮挡', () => {
@@ -65,6 +74,25 @@ describe('filterPickHits 拾取的可见性与遮挡', () => {
     const tooDeep = new THREE.Scene();
     tooDeep.add(slab(), mesh(-1 - PICK_RECESS_TOLERANCE - 0.02, { objectId: 'electrical:light_corridor_1', type: 'lighting_fixture' }));
     expect(run(tooDeep)).toEqual(['ceiling:ceiling_living']);
+  });
+
+  it('灯具的元数据在 unit 组上、网格自身没有时，嵌装容差同样生效', () => {
+    // 场景里的灯具就是这种结构：网格 userData 为空，type/objectId 在父组上（合入前实测漏判，容差从未生效）。
+    const unit = new THREE.Group();
+    unit.userData = { objectId: 'electrical:light_corridor_1', type: 'lighting_fixture' };
+    unit.add(mesh(-1 - PICK_RECESS_TOLERANCE + 0.02, {}));
+    const scene = new THREE.Scene();
+    scene.add(slab(), unit);
+    expect(run(scene)).toEqual(['ceiling:ceiling_living', 'electrical:light_corridor_1']);
+  });
+
+  it('嵌装容差只对吊顶面：嵌在家具里的灯带被柜体面挡住，读柜体', () => {
+    const scene = new THREE.Scene();
+    scene.add(
+      mesh(-1, { objectId: 'gbath.mirror_cabinet', type: 'furniture' }),
+      mesh(-1.08, { objectId: 'electrical:light_gbath_mirror', type: 'lighting_fixture' }),
+    );
+    expect(run(scene)).toEqual(['gbath.mirror_cabinet']);
   });
 
   it('线对象只在指针压线时算命中：离指针 0.2m 的风口状态线不算，压在线上的算', () => {
