@@ -66,20 +66,22 @@ test('裁定2 客房改（2026-12-27）：整带60深齐柜前脸、无波浪、
   assert.ok(!main.wave_edge, '旧 wave_edge 补丁已删除');
   assert.ok(!main.frame!.wave, '2026-12-27 业主裁定整带齐柜前脸：波浪删除');
   assert.deepEqual(main.frame!.contour, area, '轮廓=area 包围盒（直矩形带）');
-  // 坐标链：北墙完成面 z4.3795；带南脸 = 衣柜前脸 z4.9195（与通顶衣柜同深 0.60）。
+  // 坐标链：北墙完成面 z4.3795；带南脸 = 衣柜前脸 z4.9795（衣柜正常贴墙、深 0.60）。
+  // 2026-12-27 厂家口径：墙面完成面到吊顶完成面须 600——此前模型柜背嵌墙 60（wall_clearance −0.06）
+  // 使带只有 540，现衣柜改贴墙、带前沿随至 z4.9795。
   const northFinished = 4.3795;
-  const wardrobeFace = 4.9195;
+  const wardrobeFace = 4.9795;
   near(area[1], 4.207, '带北缘贴北墙中线');
   near(area[3], wardrobeFace, '带南脸=衣柜前脸');
-  near(area[3] - northFinished, 0.54, '带自北墙完成面深540（模型柜背嵌墙60，柜深名义600）');
+  near(area[3] - northFinished, 0.60, '带自北墙完成面深600（厂家口径，量到吊顶完成面）');
   assert.ok(main.bottom !== undefined, '客房吊顶须声明 bottom');
   near(main.bottom, 2.50, '带底 2.50 齐柜顶 2.50');
   assert.ok((main.note ?? '').includes('改成 60cm 的深度'), '裁定登记');
-  // 内机贴墙放：机身 450 深在带内后离墙 50、前离前脸 40；中心较门洞正中北移。
+  // 内机贴墙放：机身 450 深在带内后离墙 50、前离前脸 100；中心较门洞正中北移。
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near(bay.unit.center.x, 13.97, '内机 x 仍对门洞中心');
   near(bay.unit.rect[1] - northFinished, 0.05, '机身后面离北墙完成面 50');
-  near(area[3] - bay.unit.rect[3], 0.04, '机身前面离带南脸 40');
+  near(area[3] - bay.unit.rect[3], 0.10, '机身前面离带南脸 100');
   near(4.8725 - bay.unit.center.z, 0.218, '内机自门洞正中北移 218');
   // 检修口与内机同轴、整口落在带内（不进墙、不出前脸）。
   const access = opening('return_study');
@@ -194,8 +196,8 @@ test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/
   }
   near(zone('cornice_child_west').area![3], 3.35, '儿童西C线顶西段北立面');
   near(zone('cornice_child_east').area![3], 3.15, '儿童东C线顶东段北立面');
-  // 客房 C 线：2026-12-27 整带齐柜前脸后两条北端同抵带南脸 z4.9195、等长。
-  near(zone('cornice_guest_west').area![1], 4.9195, '客房西C线顶带南脸');
-  near(zone('cornice_guest_east').area![1], 4.9195, '客房东C线顶带南脸');
+  // 客房 C 线：两条北端同抵带南脸 z4.9795（2026-12-27 厂家口径 600 后前沿南移 60）、等长。
+  near(zone('cornice_guest_west').area![1], 4.9795, '客房西C线顶带南脸');
+  near(zone('cornice_guest_east').area![1], 4.9795, '客房东C线顶带南脸');
   near(zone('cornice_guest_west').area![3] - zone('cornice_guest_west').area![1], zone('cornice_guest_east').area![3] - zone('cornice_guest_east').area![1], '客房两条C线等长');
 });
