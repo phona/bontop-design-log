@@ -364,6 +364,10 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-study-desk-south', 'weak-floor-parent',
   'strong-power-master-north-spare', 'weak-floor-master-west',
   'strong-power-study-spare-north', 'strong-floor-master-sw-lamp',
+  // 2026-12-26 业主裁定入户花园给水改走垫层+柱南面假墙立管、复用门头原有孔：两条 candidate 候选线
+  //（名义中心线重合、shared_trunk_with 互指，not_for_construction 非放线依据；同日删除的
+  // water-garden-requirement 在 2026-12-16 已按语义从本集合移除）。
+  'water-garden-cold-a', 'water-garden-cold-b',
 ]);
 // 既定走地路线必须存在；生成器漏目标或 apply 静默跳过时立即失败。
 const REQUIRED_FLOOR_ROUTE_IDS: ReadonlySet<string> = new Set([
@@ -508,7 +512,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-11-30 阶段 3.9：厨房水槽/洗碗机排水共段声明 shared_trunk_with，13→14。
   // 2026-12-01 Grok blocking 修复：机器人仓排水接入厨房共用主管，14→16。
   // 2026-12-03 厨房水槽西迁、机器人西移后共段关系重画，16→15（收紧）。
-  route_overlap_declared_trunk: 19, // 2026-12-17 合并 #313 幕墙橱柜柜排南移，厨房排水共段交叠 +1，18→19；2026-12-16 入户水改烟道井北侧、入户阀线与进水/热水干管北墙共段声明 +3，15→18； // 2026-12-16 主卫台盆冷热水显形共段声明 +4，11→15；2026-12-09 作废 DN32 主管删除后实算 14→11
+  route_overlap_declared_trunk: 22, // 2026-12-26 入户花园给水两条 candidate（water-garden-cold-a/b）与冷水干管 water-v1-entry-to-gbath-cold 垫层共段、A/B 互指：shared_trunk_with 声明重叠 +3（19→22，实测逐条为 a↔干管、b↔干管、a↔b）；2026-12-17 合并 #313 幕墙橱柜柜排南移，厨房排水共段交叠 +1，18→19；2026-12-16 入户水改烟道井北侧、入户阀线与进水/热水干管北墙共段声明 +3，15→18； // 2026-12-16 主卫台盆冷热水显形共段声明 +4，11→15；2026-12-09 作废 DN32 主管删除后实算 14→11
   // 2026-12-02 外机迁移：strong-ac-outdoor 与 refrigerant-trunk 的新北平台段穿过
   // kitchen_north_bay，两条均已显式声明 sill_crossings，7→9（按声明套管复核）。
   // 2026-12-03 主卫换位与西南低反坎合并后，声明套管穿越 9→10；按声明复核，不升级 error。
@@ -519,7 +523,7 @@ const ENVELOPE_CEILINGS: Readonly<Record<string, number>> = {
   reference_constraint_uncertain: 5,
   // 2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。
   // 远端作废冷凝水候选路线删除 13→12；本分支 B1 加 flue/gas 2 条 candidate 路线 12→14。实算值待 test 输出校正。
-  nonphysical_route: 14,
+  nonphysical_route: 15, // 2026-12-26 入户花园给水两条 candidate（water-garden-cold-a/b）进显形集：名义中心线重合、coincident 合并只出一行 +1，14→15；2026-12-04 主卫南墙回退+口袋门改平开：浴霸/给水候选路由跨新墙线，两条既有需求转 candidate。远端作废冷凝水候选路线删除 13→12；本分支 B1 加 flue/gas 2 条 candidate 路线 12→14。实算值待 test 输出校正。
   // 2026-12-03 给水正交化后仅剩 1 条既有需求斜升，3→1（收紧）。
   route_not_orthogonal: 1,
   route_furniture_collision: KNOWN_ENVELOPE_COLLISIONS.length, // 由实例清单长度派生——登记新实例即同步抬上限，不另填数（与 must_fix 侧同口径）

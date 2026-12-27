@@ -11,7 +11,7 @@
  * 同样出诊断；无 id 的 count-only / type-only 条目仍合法 null。）
  */
 
-import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS, type FurnishingItem, type FurnishingSupport, type VanityLayout, type VanityLayoutDecl, type WallSide } from './types.js';
+import { CONDENSATE_CHAIN_FURNITURE_TYPES, FURNITURE_DIMS, BOX_FACES, type BoxFace, type FurnishingItem, type FurnishingSupport, type VanityLayout, type VanityLayoutDecl, type WallSide } from './types.js';
 import type { CondensateChainGeometry } from './condensate-chain.js';
 import { resolveSupportBottom, validateSupportDeclaration } from './furniture-support.js';
 import { faceDistance, wallSegmentAxis } from './wall-faces.js';
@@ -56,7 +56,7 @@ export interface FurniturePlacementResolution {
 export type PlacementItem = Pick<FurnishingItem,
   | 'type' | 'id' | 'rotation' | 'wall' | 'wall_side' | 'along' | 'x' | 'z'
   | 'wall_clearance' | 'width' | 'depth' | 'length' | 'vanity_layout' | 'mount' | 'anchor'
-  | 'room' | 'room_dx' | 'room_dz' | 'support' | 'count' | 'cabinetHeight'>;
+  | 'room' | 'room_dx' | 'room_dz' | 'support' | 'count' | 'cabinetHeight' | 'hidden_faces'>;
 
 /**
  * 房间相对摆位用的房间包络：中心 + 总尺寸（与 shared/types.ts RoomLayout 同口径；
@@ -358,7 +358,47 @@ function resolveItem(
   if (!validatePlacementNumbers(item, dims, numberErrors)) {
     return { placement: null, diagnostic: numberErrors.join('；') };
   }
+  const hiddenFaceErrors: string[] = [];
+  if (!validateHiddenFaces(item, hiddenFaceErrors)) {
+    return { placement: null, diagnostic: hiddenFaceErrors.join('；') };
+  }
   return result;
+}
+
+/**
+ * hidden_faces 面名校验（fail-closed，2026-12-27）：盒式家具「不画哪些面」的声明与定位
+ * 数值同一条门禁——YAML 类型断言不验数据，拼错的面名（如 `souht`、中文面名、字符串数组
+ * 之外的标量）此前会一路穿到渲染层才被 fixture-geometry 抛错（DXF/verify 路径不建模则
+ * 静默放行）。校验点唯一、放在解算门禁（resolveItem）里：数组形态 + 每项必须是
+ * shared/types.ts BOX_FACES 六面名之一（局部坐标语义见该处注释）。空数组视为未声明
+ * （等同缺省全画）。不在这里校验「该类型是否消费此字段」——声明了消费方不读的面是冗余
+ * 不是错误，由渲染分支自己的必填断言兜底。
+ */
+export function validateHiddenFaces(
+  item: Pick<PlacementItem, 'id' | 'type' | 'hidden_faces'>,
+  errors: string[],
+): boolean {
+  const declared = item.hidden_faces;
+  if (declared === undefined) return true;
+  const label = `furniture "${item.id ?? item.type}"`;
+  if (!Array.isArray(declared)) {
+    errors.push(`${label}: hidden_faces 须为面名数组（收到 ${typeof declared === 'string' ? JSON.stringify(declared) : declared === null ? 'null' : String(declared)}）`);
+    return false;
+  }
+  let valid = true;
+  for (const face of declared) {
+    if (typeof face !== 'string' || !(BOX_FACES as readonly string[]).includes(face)) {
+      errors.push(`${label}: hidden_faces 非法面名「${typeof face === 'string' ? face : String(face)}」（合法：${BOX_FACES.join('/')}，按家具局部坐标 rotation 前方向）`);
+      valid = false;
+    }
+  }
+  return valid;
+}
+
+/** hidden_faces 声明的规范化出口（去重 + 类型收窄）；非法值由 resolveItem 门禁先行拦截。 */
+export function normalizeHiddenFaces(declared: readonly BoxFace[] | undefined): readonly BoxFace[] {
+  if (declared === undefined || declared.length === 0) return [];
+  return [...new Set(declared)];
 }
 
 /**

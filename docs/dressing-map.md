@@ -2,7 +2,7 @@
 
 生成：2026-12-27，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
-数据规模：house.yaml furnishings 共 113 件（与 `fact.furnishings_count` 对账）。
+数据规模：house.yaml furnishings 共 115 件（与 `fact.furnishings_count` 对账）。
 
 用法：渲染时按本表替换材质/家具/灯光外观；节点名即映射键。渲染线现状（2026-10-22 批 2 审阅修复）：Twinmotion/Blender 线已退场（其验收文档已删除，历史见 git），现行定妆走 Web 渲染线（app/ Three.js）；本表只保留与渲染器无关的映射数据与外观意图，§6 为现行回传流程。
 
@@ -107,6 +107,7 @@
 | living_dining | yuanshi_side_table_050 | 1 | 0.5×0.5 | (10.434, 6.520) / 0°（解算） |
 | living_dining | yuanshi_footstool_500 | 1 | 0.5×0.5 | (10.385, 8.520) / 0°（解算） |
 | living_dining | entry_half_height_cabinet | 1 | 1.46×0.45 | (11.3604, 3.38) / 90° |
+| living_dining | entry_furring_wall | 2 | 0.24×0.17 | (10.9855, 2.535) / 0°；(11.35545, 2.595) / 0° |
 | living_dining | entry_pegboard_wall | 1 | 0.9×0.14 | (12.716, 3.315) / 90°（解算） |
 | living_dining | entry_pegboard_slot_strip | 1 | 0.47×0.14 | (12.716, 2.630) / 90°（解算） |
 | living_dining | cabinet_base | 3 | 1.06×0.465 | (9.753, 1.7825) / 180°；(10.373, 1.7825) / 180°；(10.663, 1.7825) / 180° |

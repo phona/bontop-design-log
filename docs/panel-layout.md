@@ -127,7 +127,7 @@
 | panel_strong_entry_left | 强电箱 | 1 位 | w_kit_south south 面 along=3.235 face_offset=-0.06 | (10.6355, 1.49) | — | — | — | 实体墙（结构未声明） | `#f4f1e6` | 强电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
 | panel_weak_entry_left | 弱电箱 | 1 位 | w_ent_west west 面 along=0.44 face_offset=-0.06 | (10.9255, 2.01) | — | — | — | 实体墙（结构未声明） | `#f4f1e6` | 弱电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
 | sock_weakbox | 插座 | 1 位 | w_ent_west west 面 along=0.7 face_offset=-0.06 | (10.9255, 1.75) | 0.4 | dedicated_always_on | — | 实体墙（结构未声明） | `#f4f1e6` | 弱电箱供电/服务位（DEC-2026-10-17-R20 补齐 |
-| sock_foyer_sensor_night | 插座 | 1 位 | w_blk_north south 面 along=0.06 face_offset=0.04 | (11.0455, 2.61) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-09 业主裁定：玄关带感应夜灯的插座，标准五孔（非 USB 款）1 位，紧挨玄关矮柜西北角的短墙、入户门内侧 |
+| sock_foyer_sensor_night | 插座 | 1 位 | 挂载 ld.entry_furring_wall_cap_west south along=0.18 face_offset=0 | (11.0455, 2.62) | 0.3 | ordinary_power_living | — | 柜面挂载（ld.entry_furring_wall_cap_west） | `#f4f1e6` | 2026-12-09 业主裁定：玄关带感应夜灯的插座，标准五孔（非 USB 款）1 位，紧挨玄关矮柜西北角的短墙、入户门内侧 |
 | sock_gateway | 插座 | 1 位 | w_kit_south south 面 along=3.1 face_offset=-0.06 | (10.5005, 1.49) | 0.5 | dedicated_always_on | — | 实体墙（结构未声明） | `#f4f1e6` | status=pending；厨房导台东端柜内取电位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点仅服务岛台东柜内的路由器** |
 | net_gateway | 网口 | 1 位 | 挂载 ld.island_cabinet_e east along=0.16 face_offset=-0.02 | (10.843, 1.71) | 0.5 | — | — | 柜面挂载（ld.island_cabinet_e） | `#f4f1e6` | 厨房导台东端柜内网络点位（2026-12-14 业主追加裁定 NET：网络设备拆开放）：**本点为岛台路由器网络口** |
 | sock_guest_door | 插座 | 2 位 | w_be_west west 面 along=2.08 face_offset=-0.06 | (13.4304, 6.347) | 0.3 | ordinary_power_living | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-09 业主裁定：原起夜 NP-3 客房门外灯 night_guest_door 改为普通五孔插座（非 USB 款），2026-12-17三段打散升为东墙北点2位，位… |

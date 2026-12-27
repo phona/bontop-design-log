@@ -1,0 +1,109 @@
+# 本轮结构化记录（单件套）。INDEX.yaml 由 scripts/docs/generate-iteration-index.ts 从 index 段生成，勿手改 INDEX。
+schema: design-iteration-round/v1
+iteration_id: entry-garden-pipe-furring-20261226
+index:
+  order: 90
+  topic: mep
+  review_state: implemented_pending_owner_acceptance
+  supersedes: null
+  note: 业主 2026-12-26 变更单《入户花园取水管改走法与取消 200×100mm 边吊》：餐厅东侧承重柱南面用石膏板拉平成一个完整平面（柱身 +50mm、西侧 0.24m 凹 120mm 填平），入户花园给水两根冷水改走地面找平层沿墙根至柱脚、贴柱南面在假墙内并排爬升进玄关平顶、复用开发商门头原有穿墙孔；同时取消 200×100mm 局部边吊与电箱上方顶面两根悬空 PPR 明管口径（仓内无实体对象，删除的是 ceiling_dining_frame note 藏管口径）。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: entry-garden-pipe-furring-20261226
+  subject: 承重柱南面假墙（龙骨石膏板）+ 入户花园给水两根冷水改走垫层
+  state: implemented
+  frozen: true
+  freeze_record:
+    alignment_id: chat-entry-garden-pipe-20261226
+    authority: 2026-12-26 业主变更单《入户花园取水管改走法与取消 200×100mm 边吊》全文 + 业主两句原话：「餐厅东侧的柱子南面加 5cm」「直接用石膏板拉平整个平面，实际上视觉读出来还是一个柱子，一个墙面」；业主对本会话两问的回答：「没有冷热水，两根都是冷水」。
+    frozen_at: '2026-12-26'
+    normalized_decisions:
+      - 柱南面拉平成一个完整平面：柱身（w_blk_north 量房 0.50m 宽）南脸外扩 +50mm 到 z=2.62，西侧 w_ent_west 端面 0.24m 凹位（凹 120mm）用石膏板填平，成品 x[10.8655,11.6054]（宽 0.7399）× z=2.62，地面→玄关平顶底 2.60，顶内延到约 2.78 作管槽顶；读出来是一根完整的柱子，不得出现二级台阶或独立突出的 50×50 包管小立柱。
+      - 做法：30×40mm 干燥木方或轻钢龙骨塑料胀管固定于混凝土柱面，龙骨排在管左右两侧（夹管不压管），外封单层 9.5mm 石膏板，板底离毛坯地留 10–20mm 防潮缝；新封板与原柱交接阳角挂网 + PVC 护角条批腻子；表面与相邻墙体同色乳胶漆；底部沿新柱面连续走明装踢脚线，到玄关矮柜处断开。
+      - 夜灯插座 sock_foyer_sensor_night 改挂假墙西封头南脸（假墙动则插座自动跟随），strong-power-foyer-sensor-night 末段贴面/下引段落进假墙管槽（板后不贴板、不与水管重叠）。
+      - 两根冷水（均为冷水、无双管中热管）改走地面找平层沿墙根至承重柱脚 → 贴柱南面假墙内垂直并排爬升（间距 20–30mm、均套 5–9mm 橡塑保温棉）→ 顶部进入玄关既有平顶顶内横行 → 复用开发商门头原有穿墙孔进入户花园吊顶；不新开孔、不钻孔；排水仍不建、花园龙头不建（2026-12-03 裁定只被推翻给水管保留改走法这一半）。
+      - 取消原拟 200×100mm 局部边吊与电箱上方顶面两根悬空 PPR 明管及 90° 弯头（仓内无此实体）；电箱上方保持完整平顶不做边吊。
+      - （2026-12-27 补记）餐厅吊顶北带收窄：业主「北边吊也可以窄一些了，它都没有东西要走」→ 北带深度 205→120（轮廓北边 z 1.7575→1.6725），采纳值 120 为本会话建议、业主「按你的建议走吧」；藏管职能已随水管改走垫层取消，带内无灯无管无内机；带底 2.465、台阶 40×30、R200、西带 350 不变。
+      - （2026-12-27 补记）餐厨洞口梁底石膏板封平恢复：业主看合并后渲染「中间的梁应该用石膏板填充衔接到铝扣板吧？现在丑死」→ 恢复 2026-12-23 定版口径并落模为独立分区 ceiling_kitchen_opening_seal（x[7.5005,10.2855]=洞口宽度范围 openingEnds 解算、cased_opening 无 door_leaf_* 完成状态=毛坯同值；z[1.345,1.5525]：北缘=厨房铝扣板边 1.337+8mm 阴影缝（=w_kit_south 厨房侧墙面 wallFaces 解算值），南缘=餐厅北带外缘共边不留缝；bottom 2.465 与铝扣板/北带同平面、host_top 2.555=洞口顶/梁底、厚 0.09；耐水石膏板、薄型龙骨贴梁底、不可拆批灰挂网同色、检修借道厨房铝扣板、空腔与厨房吊顶空腔气密隔断封死、石膏板与铝扣板异质交界留 5–8mm 阴影缝——构造细部全部照 12-23 原文）。
+    confirmed_by_user: true
+    confirmed_at: '2026-12-26'
+    evidence_refs:
+      - conversation: 业主变更单原文 + 两句原话（见 authority）
+  priority:
+    - 假墙完成状态读成一个完整平面；假墙动则插座自动跟随；水路线零新增钻孔。
+  allowed_scope:
+    changes:
+      - config/house.yaml 新增家具类型 entry_furring_wall 两件（西封头 + 东假墙板）+ 矮柜 note 补注。
+      - shared/render/FixtureFactory.ts buildFurnishingModel 新增显式分支（不进 FIXTURE_RECIPES，golden 不动）；shared/dxf/project-dxf.ts furnitureLabel 链加一项。
+      - config/electrical.yaml sock_foyer_sensor_night 由沿墙改挂 mount；config/plumbing.yaml 新增 water_garden_cold；config/mep-hvac-coordination.yaml 新增 water-garden-cold-a/b 两条候选线。
+      - 被推翻口径原处改写（ceiling.yaml note、facts.yaml 注释）与计数链同步；docs 新条目；open-items OI-123；新轮次 round.yaml；测试钉值按实跑更新。
+  forbidden:
+    changes:
+      - 不改 w_blk_north / w_ent_west 的 thickness/顶点/line_datum/洞口（毛坯量房事实）；施工图墙线口径仍是毛坯。
+      - 不新钻任何墙；不建入户花园排水、不恢复 faucet_garden；不动岛台/矮柜/双格栅/洞洞板/强弱电箱/42 机。
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南；单位米。
+  room_height: 玄关平顶底 2.60（ceiling_entry_foyer drop 厚 0.30、板底 2.90）；客餐厅原顶 2.820。
+fact_table:
+  confirmed:
+    - 假墙两件解算包络：西封头 x[10.8655,11.1055]×z[2.45,2.62]、东块 x[11.1055,11.6054]×z[2.57,2.62]（preview-plan/verify:furniture 实跑）。
+    - sock_foyer_sensor_night 改挂后解算 (11.0455, 2.62)，与旧沿墙位 (11.0455,2.61) 平面同点、面别换到石膏板完成面。
+    - 两件假墙家具精确共边 x=11.1055，verify:furniture 家具—家具重叠检查绿，无需 epsilon 调整。
+    - （2026-12-27 补记）北带 120 解算实跑（resolveCeilingFrame）：widths{west 0.35, north 0.12, east 0, south 0}、bandAreaM2 1.3337612938564067、stepAreaM2 0.33332057278034655、netAreaM2 1.6670818666367533、expandedAreaM2 5.665364127613785、contourPerimeterM 10.541637061435916、bandLinearM 5.270818530717958；outer 与声明 area [7.5005,1.5525,10.6655,4.3] 一致（fail-closed 未触发）；takeoff:ceiling 全屋石膏板净 38.08513054238412㎡ / 总净 56.137105042384135㎡ / 总展开 110.29351754174478㎡，control.yaml COST-070-02 登记值按此同步。（2026-12-27 合并 master 同步说明：上句三个全屋值为合并前分支侧实算、保持历史不改写；master 同日带进客房空调吊顶整带60深与厨房铝扣板下吊2.465 两笔平行减量，合并 ceiling.yaml 实算更新为石膏板净 37.50955579238412㎡ / 总净 55.566390292384135㎡ / 总展开 109.99938595870343㎡，COST-070-02 现行登记以合并后实算为准。）
+    - （2026-12-27 补记）封平分区实跑：ceiling_kitchen_opening_seal 净 0.5778875㎡ / 展开 1.1165375㎡ / 周长 5.985m / 长边 2.785m / 完成面 2.465m（npm run takeoff:ceiling --json）；全屋石膏板净 37.50955579238412→38.08744329238412㎡、总净 55.566390292384135→56.14427779238413㎡、总展开 109.99938595870343→111.11592345870342㎡，control.yaml COST-070-02 登记值按此同步。
+  inferred:
+    - 穿墙孔候选 x≈12.20、h≈2.70（复用开发商原有孔），花园内水头落点、三通位、柱脚立管位均待现场核（water_garden_cold blocker）。
+    - 假墙几何由量房参照（survey 701_plan_reference W1 脚块 0.50×0.24）与墙解算派生，未现场复尺。
+  user_decision:
+    - 「餐厅东侧的柱子南面加 5cm」；「直接用石膏板拉平整个平面…」；「没有冷热水，两根都是冷水」。
+  site_pending:
+    - 木工进场放线前复量柱身南脸/墙端面实际位置与平整度、水管实测间距、矮柜北端净距（30/15mm）。
+objects:
+  - id: ld.entry_furring_wall_cap_west / ld.entry_furring_wall_south
+    change: "新增 entry_furring_wall 家具两件（collisionRole: structural、support floor、cabinetHeight 2.78、blocker site_measurement 五字段），共面拼接读作一个完整平面。"
+  - id: sock_foyer_sensor_night
+    change: "删 wall/wall_side/along/face_offset，改 mount（furniture_id: 西封头、face south、along 0.18、face_offset 0、surface_gap 0.003）；原沿墙挂载口径作废（墙几何未动）。"
+  - id: water_garden_cold
+    change: 新增入户花园给水端点（absolute 12.20,2.03 h2.70、inferred、not_for_construction、blocker 五字段）。
+  - id: water-garden-cold-a / water-garden-cold-b
+    change: 新增两条 candidate 候选线（名义中心线重合、shared_trunk_with 互指并指向冷水干管 water-v1-entry-to-gbath-cold；各带 w_ent_south_w 穿墙声明 1 条同键并一孔；furniture_crossings 声明五件）。
+  - id: ceiling_dining_frame.note
+    change: 「开发商入户花园水管藏北带空腔（开发商走顶、不可改地…）」旧口径原处改写为 2026-12-26 改走垫层+假墙立管、北带保留（回字轮廓与台阶线要用）。
+  - id: ceiling_dining_frame.frame.sides.north
+    change: "（2026-12-27）width 0.205→0.12、frame.contour 北边 z 1.7575→1.6725（=1.5525+0.12），note 末尾追加当日裁定段（历史句未改写）；area/西带/东/南/圆角/bottom/drop/step 不变。连带随动：ceiling_dining_east_shadow_strip_ne 弧心 z 1.9575→1.8725（=1.6725+R200）、北边 1.7585→1.6735，ceiling_dining_east_shadow_strip 与 _north 北边 1.9575→1.8725（直段自弧切点起算，防 85mm 无板条空档）；shared/hvac-terminal-lint.ts 餐厅框东立面行有意空白北界 1.7575→1.6725（basis 自证「北界随北带宽度从北墙面算」）与测试钉值同移。"
+  - id: ld.entry_half_height_cabinet.note
+    change: 补注柱南面假墙做成后柜体北端净距 30mm（台面挑檐处 15mm；2026-12-27 验收按渲染配方更正，原误写 10mm）、踢脚线到本柜断开。
+  - id: ceiling_kitchen_opening_seal
+    change: "新增餐厨洞口梁底石膏板封平分区（drop/pricing_form flat/status inferred、room living_dining；area x[7.5005,10.2855]=openingEnds 洞口全宽、z[1.345,1.5525]=墙厚条带至餐厅北带外缘；bottom 2.465 与铝扣板/北带同平面、host_top 2.555=洞口顶、thickness 0.09；恢复 2026-12-23 业主封平口径、修 2026-12-26 框实体重构回归）；tests/server/ceiling-takeoff.test.ts 新增覆盖断言门禁，COST-070-02 三值同笔登记。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass_with_known_base_failures
+  render_status: pending_owner_acceptance
+  aesthetic_status: pending_owner_acceptance
+  functional_status: pass
+  verification: [verify:furniture pass, verify:electrical exit 0, verify:mep 8 error 与基准同源（书房 seasonal_wardrobe_wall 旧红）, mep-hvac-coordination 13/13 pass, hvac-mep-drift-guard 13/13 pass（基准红修绿）, mep-air-ducts C1 修绿/C3 基准旧红不变, mep-refrigerant-axes C4 修绿/C1 基准旧红不变, penetration-derivation 计数/无at表/门框净距修绿（strong-ac-dining@w_part_b 派生漂移与 golden wardrobe_open_niche_300 为基准旧红）, verify:facts 7 fail = 基准 6 + CURRENT-VALUES 生成物旧镜像（生成器重跑闭合）]
+  evidence:
+    views: [tmp/capture/entry-garden-land/preview-plan.ts 预演输出、export:dxf 实跑]
+    paths: [tmp/capture/entry-garden-land/numbers.md]
+  deleted:
+    - 电箱上方顶面两根悬空 PPR 明管及 90° 弯头、200×100 局部边吊的旧口径（仓内无实体对象，删除的是 ceiling_dining_frame note 藏管口径；w_blk_north 南脸 sock 挂载口径作废）。
+  overturned:
+    - 「开发商入户花园水管藏北带空腔（开发商走顶、不可改地）」→ 2026-12-26 改走地面找平层+假墙立管+玄关平顶。
+    - sock_foyer_sensor_night 的 w_blk_north 南脸沿墙挂载 → 假墙西封头 mount。
+    - 「入户花园不做给排水」（2026-12-03）的给水管保留改走法这一半。
+    - （2026-12-27）「北带宽205贴墙不变」（2026-12-26 现场裁定）→ 北带收窄 120：原口径的前提是北带承担藏管（开发商水管走顶），水管改走垫层后带内已无灯无管无内机，业主裁定「北边吊也可以窄一些了，它都没有东西要走」收窄为 120。
+    - （2026-12-27 补记，非裁定、属回归）12-26 吊顶框实体重构（cba5f5fe）后餐厅北带外缘收到墙面 z=1.5525，使洞口宽度内墙厚条带 z[1.345,1.5525] 失去吊顶覆盖、梁底 2.555 外露 90——该重构覆盖了 2026-12-23 封平口径的既成落模（当时 ceiling_dining_north_band/ceiling_dining_west_band 北缘 1.345 包过墙厚）；本轮以独立分区 ceiling_kitchen_opening_seal 恢复该覆盖，恢复的口径本身（12-23 封平定版）未被推翻。
+  silent_failure_conditions:
+    - entry_furring_wall 渲染分支要求 width/depth/cabinetHeight 必填（缺失 throw）；新家具若改 support 或删字段须同步该分支；属主：设计；触发：假墙几何再改时。
+    - 假墙东块 width 0.4999 与西块精确共边 x=11.1055（无 epsilon 余量）；几何再调时若 verify:furniture 家具—家具重叠报红，按 0.1mm 级调 width、禁止加豁免；属主：设计；触发：柱身复尺改宽时。
+    - 两冷水候选线 A/B 取同一条名义中心线（穿墙派生并一孔）；若改成错开中心线会虚增 1 孔位键；属主：设计；触发：现场双管实测间距落位改线时。
+    - sock 挂载 furniture_id 指向 ld.entry_furring_wall_cap_west；宿主 id 改名或删除会断挂载（解算诊断显形）；属主：设计；触发：假墙重组时。
+    - "entry_furring_wall 渲染分支的 addBox 必须保持 bevel: false——家具盒默认带 2.5mm 圆角，两块共面拼接的板会在接缝处拼出一道约 5mm 宽的浅槽（2026-12-27 验收斜视实测：接缝列比邻面亮 +19.5 灰阶，去掉圆角后降到 +12）；属主：设计；触发：改渲染配方或 addBox 默认值时。"
+    - "「两件家具即两个独立网格、精确共边处残留 1 像素级细线」已修（2026-12-27 接缝专项）：house.yaml 两件假墙声明 hidden_faces（封头 [east]、南板 [west]）在几何层面不生成共面拼接处的内侧接触面三角形，页面内存实验验证线消失（明显行 152→0、默认视图偏差归零）。新失效条件：hidden_faces 字段被删/改名/方向写错（局部坐标 rotation 前方向）时细线会回来——页面只读、配置唯一写手是 AI 会话，回归由 fixture-geometry/fixture-placement 两道门禁钉住（非法面名 fail-closed；面名拼写对但方向错机器不拦，靠门禁测试 + 验收看图）；属主：设计；触发：假墙几何或 entry_furring_wall 渲染分支再改时。"
+    - "餐厅东影缝板条三区与轮廓北边的贴接关系是手声明随动（无机器联动）：ceiling_dining_east_shadow_strip_ne 弧心 z = 轮廓北边 + R200（现为 1.6725+0.2=1.8725）、北边 = 弧心 − 外半径 0.199（现为 1.6735），ceiling_dining_east_shadow_strip / _north 北边 = 弧心 z（直段自弧切点起算）；再改北带或轮廓北边而不同步这三处，影缝会在 z[轮廓北边+1mm, 旧弧心] 段出现无板条空档/错位，且 shared/hvac-terminal-lint.ts 的餐厅框东立面行有意空白北界（同口径随北带宽度）脱节——三处几何与 lint 登记共四处须同笔改；机器侧无断言钉此贴接，靠本条件 + 渲染验收看图；属主：设计；触发：北带宽度或轮廓北边再改时。"
+    - "吊顶分区重构改 area 边界时，墙厚段/洞口上方的覆盖无人断言 → 梁底外露（12-26 cba5f5fe 实例：餐厅北带收到 z=1.5525 后洞口宽度内墙厚条带失覆盖、梁底 2.555 外露 90，业主 2026-12-27 看图才被发现）。门禁：tests/server/ceiling-takeoff.test.ts「餐厨洞口梁底封平段完整覆盖墙厚条带」用解算器断言洞口全宽（openingEnds）×墙厚条带（wallFaces 厨房侧墙面至餐厅北带外缘）被底 2.465 的石膏板分区完整覆盖、5–8mm 影缝与三段同平面同笔钉住；再动 ceiling_dining_frame / ceiling_kitchen / ceiling_kitchen_opening_seal 的边界而破坏覆盖或影缝即红；属主：设计；触发：餐厅/厨房吊顶分区边界再改时。"
+implementation:
+  status: implemented_pending_owner_acceptance
+  commit_or_push: "已提交到分支 feat/entry-garden-pipe-20261226（34ef6868 落盘 + 2026-12-27 验收修正提交：假墙渲染去圆角、矮柜净距更正 30/15mm + 同日接缝细线修复：两件假墙 hidden_faces 去共面内侧接触面）；2026-12-27 已推 origin（dc2a6524），未开 PR。"
