@@ -7,10 +7,33 @@ import {
   DEFAULT_LATHE_SEGMENTS,
   DEFAULT_TUBE_RADIAL_SEGMENTS,
 } from '@shared/render/fixture-geometry';
+import { BOX_FACES, type BoxFace } from '@shared/types';
 
 function bounds(geometry: THREE.BufferGeometry): THREE.Box3 {
   geometry.computeBoundingBox();
   return geometry.boundingBox!;
+}
+
+/** 面名 → 该面外法线方向（本仓坐标系：+x 东、−x 西、+y 顶、−y 底、+z 南、−z 北）。 */
+const FACE_NORMALS: Record<BoxFace, [number, number, number]> = {
+  east: [1, 0, 0],
+  west: [-1, 0, 0],
+  top: [0, 1, 0],
+  bottom: [0, -1, 0],
+  south: [0, 0, 1],
+  north: [0, 0, -1],
+};
+
+/** 每个三角形首顶点的法线方向集合（BoxGeometry 同面三角形法线相同）。 */
+function triangleNormalDirections(geometry: THREE.BufferGeometry): Set<string> {
+  const index = geometry.getIndex();
+  const normals = geometry.getAttribute('normal');
+  const directions = new Set<string>();
+  for (let triangle = 0; triangle < index!.count / 3; triangle++) {
+    const vertex = index!.getX(triangle * 3);
+    directions.add([normals.getX(vertex), normals.getY(vertex), normals.getZ(vertex)].map((v) => Math.round(v)).join(','));
+  }
+  return directions;
 }
 
 function expectSize(geometry: THREE.BufferGeometry, size: [number, number, number]): void {
@@ -113,5 +136,43 @@ describe('fixture geometry vocabulary', () => {
     expect(box.max.x).toBeGreaterThan(1);
     expect(box.min.y).toBeCloseTo(-0.1, 6);
     expect(box.max.y).toBeCloseTo(0.1, 6);
+  });
+
+  it('drops exactly two triangles per hidden box face and keeps the remaining normals', () => {
+    const size: [number, number, number] = [0.24, 2.78, 0.05]; // entry_furring_wall 封头实尺寸级
+    const base = createFixtureGeometry({ shape: 'box', size, bevel: false });
+    expect(base.getIndex()!.count).toBe(36); // 12 三角形 = 6 面 × 2
+    const baseNormals = triangleNormalDirections(base);
+    expect(baseNormals.size).toBe(6);
+    for (const face of BOX_FACES) {
+      const geometry = createFixtureGeometry({ shape: 'box', size, bevel: false, hiddenFaces: [face] });
+      expect(geometry.getIndex()!.count, `隐藏 ${face} 面后索引数`).toBe(30); // 少 1 面 = 少 2 三角形
+      const remaining = triangleNormalDirections(geometry);
+      expect(remaining.size, `隐藏 ${face} 后剩余法线方向数`).toBe(5);
+      expect(remaining.has(FACE_NORMALS[face].join(',')), `隐藏 ${face} 后不得再有该面法线`).toBe(false);
+      for (const [other, normal] of Object.entries(FACE_NORMALS) as Array<[BoxFace, [number, number, number]]>) {
+        if (other === face) continue;
+        expect(remaining.has(normal.join(',')), `隐藏 ${face} 后 ${other} 面法线必须保留`).toBe(true);
+      }
+      expect(geometry.groups.length, `隐藏 ${face} 后 group 数`).toBe(5);
+    }
+    const twoFaces = createFixtureGeometry({ shape: 'box', size, bevel: false, hiddenFaces: ['east', 'west'] });
+    expect(twoFaces.getIndex()!.count).toBe(24); // 少 2 面 = 少 4 三角形
+    expect(triangleNormalDirections(twoFaces).size).toBe(4);
+    // 顶点属性保留全量（只删索引），AABB 不变
+    expectSize(twoFaces, size);
+  });
+
+  it('rejects unknown hidden-face names and hidden faces on beveled boxes (fail-closed)', () => {
+    const size: [number, number, number] = [0.24, 2.78, 0.05];
+    expect(() => createFixtureGeometry({ shape: 'box', size, bevel: false, hiddenFaces: ['souht' as BoxFace] }))
+      .toThrow(RangeError);
+    expect(() => createFixtureGeometry({ shape: 'box', size, bevel: false, hiddenFaces: ['outside' as BoxFace] }))
+      .toThrow(/非法面名/);
+    // 圆角路径（显式 bevel 数值）+ hiddenFaces：圆角盒没有可分离的整面，必须抛错
+    expect(() => createFixtureGeometry({ shape: 'box', size, bevel: 0.01, hiddenFaces: ['east'] }))
+      .toThrow(/只支持无圆角平面盒/);
+    // 缺省/空数组 = 全画，不得抛错
+    expect(createFixtureGeometry({ shape: 'box', size, bevel: false, hiddenFaces: [] }).getIndex()!.count).toBe(36);
   });
 });
