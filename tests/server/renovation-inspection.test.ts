@@ -169,7 +169,7 @@ test('传立管/墙锚时三处包管幽灵体落位，unsupported 回到空', (
     // 2026-12-09 主卫/厨房立管按图纸回填，包管盒随立管引用自动跟随；旧位 (0.30,1.30)/(10.50,0.30) 作废。
     pipe_box_mbath_riser: { x: 2.765, z: 0.303, bottom: 0, top: 2.50 },
     pipe_box_gbath_riser: { x: 7.4005 - 0.215 / 2 - 0.20 / 2, z: 1.3575 + 0.1275 + 0.865 / 2, bottom: 0, top: 2.50, width: 0.865 }, // 2026-12-14 砌体柱总宽 0.865 = 本体 0.41 + 多砌段 0.455
-    pipe_box_kitchen_riser: { x: 7.421, z: -1.062, bottom: 0.89, top: 2.50 },
+    pipe_box_kitchen_riser: { x: 7.421, z: -1.062, bottom: 0.89, top: 2.465 } // 2026-12-27 随厨房吊顶下吊350,
   };
   for (const mesh of pipeBoxes) {
     const id = String(mesh.userData.sourceObjectId);
