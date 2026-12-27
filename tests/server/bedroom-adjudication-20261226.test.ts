@@ -28,7 +28,7 @@ const opening = (terminal: string) => {
 const near = (actual: number, expected: number, label: string) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} != ${expected}`);
 
-test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图改带框面板780x280、盖板同色', () => {
+test('裁定1 客房A改：主柜1.47让维修口、百叶带框面板780x170（2026-12-27 由 280 收窄）、盖板同色', () => {
   const house = load<{ furnishings: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
   const wardrobe = Object.values(house.furnishings).flat().find((i) => i.id === 'bese.wardrobe_180')!;
   near(wardrobe.width as number, 1.47, '主柜宽1.47');
@@ -40,12 +40,13 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图改带框�
   const cabinetWest = 16.2305 - 1.47;
   assert.ok(cabinetWest - access.along[1] >= 0.15, `维修口东缘距柜西脸 ${cabinetWest - access.along[1]} 须≥150mm`);
   const louvre = opening('supply_study');
-  // 2026-12-26晚业主「一长条的百叶很丑，照参考图改」：带框面板 780×280（四边窄白框、整面白叶），功能口 700×220
+  // 2026-12-27 业主看图「出风风口怎么这么粗」，选「收窄到 780×170」：带框面板 780×170，功能口 700×150（≥机身出风口 676×148）。
+  // 此前 2026-12-26晚照参考图 780×280/功能口 700×220 作废（上下各多约 50 白叶装饰面）。
   // 居中；面板对立面上下居中、离西墙约 10mm，不拉通整带。细长条 950×80 作废；两侧白盲板的三段式须内机东移，待裁。
   near(louvre.size[0], 0.78, '面板总长780');
-  near(louvre.size[1], 0.28, '面板高280');
+  near(louvre.size[1], 0.17, '面板高170');
   near(louvre.size[0] - 0.08, 0.70, '功能段700');
-  near(louvre.size[1] - 0.06, 0.22, '功能段高220');
+  near(louvre.size[1] - 0.02, 0.15, '功能段高150（≥机身出风口148）');
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '面板中心对内机');
   near((louvre.cross[0] + louvre.cross[1]) / 2, (2.50 + 2.885) / 2, '面板对立面上下居中');
