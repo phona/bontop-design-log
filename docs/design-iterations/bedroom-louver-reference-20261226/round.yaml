@@ -1,0 +1,155 @@
+# 本轮结构化记录（单件套）。INDEX.yaml 由 scripts/docs/generate-iteration-index.ts 从 index 段生成，勿手改 INDEX。
+schema: design-iteration-round/v1
+iteration_id: bedroom-louver-reference-20261226
+index:
+  order: 90
+  topic: ceiling
+  review_state: implementation
+  supersedes: none
+  note: 业主 2026-12-26 晚给儿童房/东南客房吊顶参考图，先问「造型是这样了吗」，再指立面侧出风「一长条的百叶过去很丑」要求照参考图改。本轮把白色线型风口（finish white_linear_louver，全屋 11 个终端共用）的画法从「厚叶斜置读成深灰格栅」改为「四边窄白框 + 白叶为主 + 细影缝」，儿童房百叶 920→800 宽两头留白边，东南客房细长条 950x80 作废改带框面板 780x280。2026-12-27 业主看预演图后再裁：只管客房，吊顶整条 60 深齐柜前脸、底 2.50 齐柜顶、波浪删除，内机随带北移贴墙（后离墙 0.05 待厂家图）；儿童房维持波浪。已提交分支待业主验收；参考图第二款的两侧白盲板三段式未做待裁。
+brief:
+  schema: interior-design-decision-brief/v3
+  project: bontop-design-log
+  iteration_id: bedroom-louver-reference-20261226
+  subject: 儿童房/东南客房侧出风百叶照参考图改带框白叶面板（全屋画法同改）；东南客房吊顶改整条 60 深齐柜前脸
+  state: implementation
+  frozen: true
+  freeze_record:
+    alignment_id: chat-bedroom-louver-reference-20261226
+    authority: 2026-12-26 晚业主会话（两张参考图 + 「帮我看一下，现在儿童房跟东南客房的造型是这样了吗」「能照着改吗？一长条的百叶过去很丑」）；2026-12-27 凌晨业主看预演图会话（「你只用管客房。改成 60cm 的深度，跟柜子拉平」「感觉还是平衣柜去走最赶紧利落」）
+    frozen_at: '2026-12-26'
+    normalized_decisions:
+      - 参考图核对结论：两间的造型母题（门侧深盒 + 立面百叶 + 双弧 S 波浪收至 2.50 浅带 + 四门通顶衣柜 + 门边开放格 + 吸顶灯）模型已有；差别集中在立面百叶的画法与占比。
+      - 立面百叶照参考图：四边窄白框、白叶为主、叶间只有细阴影缝，不再是读成深灰格栅的「一长条」。
+      - 儿童房百叶不横贯整条立面：920→800 宽（高 168 不变），两头各留约 90mm 白边。
+      - 东南客房细长条 950x80 作废：改与儿童房同一母题的带框面板 780x280，中心仍对内机、对立面上下居中。
+      - 参考图第二款「两侧白盲板 + 中间百叶」的对称三段式没有做：内机中心离西墙只有 0.40m，要做须内机东移约 0.10m，待业主裁定。
+      - 儿童房波浪对比度（参考图深盒更高）没有做：浅段被 0.60m 深的通顶衣柜限死，加强须门端盒再凸 0.3–0.4m，另案裁定。
+      - 2026-12-27 业主看方案 A（内机舱 + 薄梁）预演图后改裁：这一轮只动客房；客房吊顶整条 60cm 深、前脸与柜子拉平（预演 G2：整条底 2.50 齐柜顶、柜子不动；G1「衣柜上方抬到 2.70 + 封板加高」被否）。
+      - 业主陈述的缘由：哑光白百叶是为了压空调存在感；两间走弧线是约束逼出来的（客房不压门头接不上衣柜、儿童房被梁顶出来）；「下意识觉得丑」选的是 C「门头被吃掉没过渡」，且「吊顶底不是全屋统一 2.5，要尽可能去让层高」——「全屋吊顶统一 2.50」口径随之作废。
+      - 儿童房本轮不动：维持分支现状（门头深盒 + 波浪）。
+    confirmed_by_user: true
+    confirmed_at: '2026-12-27'
+    evidence_refs:
+      - conversation: 用户原话 + 两张参考图（会话附件，不入仓）
+  priority:
+    - 让两间卧室的侧出风读成参考图那样的「带框白叶面板」，不再是一条横贯立面的深灰格栅。
+  allowed_scope:
+    changes:
+      - shared/hvac-louver.ts（新增：白色线型风口画法常数）与 shared/render/HvacGeometryBuilder.ts 的 buildWhiteLinearLouver；影响全部 finish white_linear_louver 终端（11 个）。
+      - config/hvac.yaml supply_child length 0.92→0.80；supply_study 0.95x0.08→0.78x0.28。
+      - config/model/envelope/ceiling.yaml 两间的端口/开孔与沿革注释；docs/mep-construction-guidance.md 儿童房百叶一句。
+      - 测试：tests/server/bedroom-adjudication-20261226.test.ts、shared/render/HvacBuilder.test.ts；生成物（project-render-facts、CURRENT-VALUES、schedule checklists/cost）。
+      - 2026-12-27 追加（客房吊顶改齐柜平带）：ceiling.yaml 的 ceiling_study_ac area/contour、删 frame.wave、bay.unit.center_offset、return_study 开孔锚点、cornice_guest_west/east 起点、ac_study note/blocker；hvac.yaml supply_study/return_study 位置 z；electrical.yaml sock_study_ac z；schedule/phase-1/control.yaml COST-070-02 吊顶面积登记；guidance §3.8a C 线一句 + 新增 §3.8b。
+  forbidden:
+    changes:
+      - 不动内机位置、吊顶标高、波浪几何、衣柜、回风/下出风口；不动 access_* 检修口饰面。（2026-12-27 起仅对儿童房及其余房间成立：客房内机随带北移、波浪删除是业主同日裁定，见 normalized_decisions。）
+      - 不动儿童房、主卧、客餐厅的吊顶与风口位置；不改任何代码（解算器/渲染/校验规则够用）；不替业主定「机后 0.05 够不够」——只登记 blocker 等厂家图。
+      - 饰面口径沿用 2026-12-17 裁定：白框白叶、仅阴影缝，禁黑线/黑框/槽底涂黑（底板只取中灰 0x5f5f5a）。
+  open_questions:
+    - 东南客房要不要做参考图第二款的三段式（两侧白盲板）——须 ac_study 东移约 0.10m。
+    - 儿童房波浪对比度要不要加强——须门端盒再凸 0.3–0.4m。
+    - 2026-12-16「假梁立面百叶通长贯穿整条梁」口径在主卧（3.585m）与客餐厅设备带是否维持，还是也照参考图收成带白边的面板。
+    - 客房面板功能口 700x220 大于机身侧出风口 676x148，面板后接静压箱/短风管的做法待空调厂家深化。
+    - "客房内机贴墙后机后净距只有 0.05（冷媒/冷凝水/电源都要从后面过）：够不够待空调厂家深化图 #39；不够则内机回退门洞正中、吊顶带回深盒（ac_study blocker）。verify:mep 已显形 refrigerant-study 第 6 段与 return-air-study 包络净距不足（route_clearance_unverified，包络近似桶）。"
+datum:
+  coordinates: Three.js 右手系；+x 东、+z 南、北朝上；单位米。
+  louvers:
+    supply_child: { position: { x: 5.1955, y: 2.714, z: 3.145 }, size: "0.80x0.168", span: "x[4.7955,5.5955] y[2.63,2.798]", functional: "0.676x0.148", margins: "西距波浪切点 x4.70 为 95.5mm；东距东墙完成面 x5.6854 为 89.9mm" }
+    supply_study: { position: { x: 13.97, y: 2.6925, z: 4.9295 }, size: "0.78x0.28", span: "x[13.58,14.36] y[2.5525,2.8325]", functional: "0.70x0.22", margins: "西端离西墙完成面 x13.5704 约 10mm；对立面 y2.50–2.885 上下居中；2026-12-27 随带南脸自 z5.177 移至 4.9295" }
+  guest_band_20261227:
+    ceiling_study_ac: { area: "x[13.4704,16.4505] z[4.207,4.9195]", depth_from_wall_face: "0.54（北墙完成面 z4.3795）", bottom: "2.50", wave: "无" }
+    ac_study: { center: "(13.97,4.6545)", envelope: "0.70x0.45x0.20", rect_z: "4.4295–4.8795", rear_gap_to_wall: "0.05", front_gap_to_fascia: "0.04", moved_north_by: "0.218" }
+    return_study: { center: "(14.0204,2.50,4.6545)", opening: "x[13.4704,14.5704] z[4.5045,4.8045] 1100x300" }
+    sock_study_ac: { position: "(13.80,4.8475) h2.5" }
+    cornice: "west/east 均 z[4.9195,7.516]，各约 2.60m"
+  drawing_constants:
+    frame: "四边窄白框宽 10mm、厚 16mm（前沿比叶片凸 5mm）"
+    seam: "百叶区离框内缘分界缝 4mm"
+    slat: "条距约 18mm、叶间阴影缝 6mm（叶高占 2/3）、叶片厚 4mm 平置；片数随百叶区高度取 3–26"
+    back: "中灰底板 0x5f5f5a，只在缝里与分界缝里透出"
+fact_table:
+  confirmed:
+    - 改前（master 207dde72）白色线型风口的画法是「白色背板 + 3–7 根 12x30mm 厚叶斜置 26° + 16mm 封头」：斜看时缝里全是叶片背光的背面，整口读成深灰格栅；儿童房 920 宽占东直段（x4.70–5.6854 共 0.9855m）的 93%。
+    - 参考图读图（裁切放大）：第一款百叶约 5:1，约 8–9 根白叶、条距约 19mm、叶间暗缝约占 40%，四边细白框，两头留白边；第二款是「白盲板 + 百叶 + 白盲板」三段式带框面板，百叶段约 5 根白叶。
+    - 改后儿童房百叶 x[4.7955,5.5955]，西距波浪切点 95.5mm、东距东墙完成面 89.9mm，功能段 676x148 仍对内机 x5.1955，两端盲段各 62。
+    - 改后客房面板 x[13.58,14.36]，中心对内机 x13.97，西端离西墙完成面 9.6mm；对立面 y[2.50,2.885] 居中。
+    - ac_study 中心 x13.97 离西墙完成面 x13.5704 为 0.3996m：0.95 宽面板西端 75mm 埋进墙，首版「0.95x0.28 + 两侧盲板」看图即作废。
+  inferred:
+    - 客房面板功能口 700x220 大于机身侧出风口 676x148，需面板后接静压箱/短风管，做法与净空未经厂家核算。
+    - 带框面板在 2–3m 观距下读成「白框白叶细线」是截图观感，未做夜景与不同曝光下的复核。
+  user_decision:
+    - 「帮我看一下，现在儿童房跟东南客房的造型是这样了吗？」
+    - 「能照着改吗？一长条的百叶过去很丑」
+  site_pending:
+    - 空调厂家确认儿童房 800x168、客房 780x280 两种面板的可做性与有效出风段。
+objects:
+  - id: supply_child
+    change: "length 0.92→0.80（grille_height 0.168 不变，位置 5.1955,2.714,3.145 不动）；功能段 676x148 不变、盲段 122x2→62x2。"
+  - id: supply_study
+    change: "0.95x0.08 细长条作废，改 0.78x0.28（位置 13.97,2.6925,5.177）；功能口 700x220 居中。2026-12-27 位置 z5.177→4.9295（随带南脸）。"
+  - id: ceiling_study_ac / bay_guest_28（2026-12-27）
+    change: "area/contour z[4.207,5.167]→z[4.207,4.9195]；frame.wave 删除；bay.unit.center_offset dz0.6655→0.4475；return_study 开孔锚点 dz 同改；内机 x/z 由舱派生 (13.97,4.6545)。"
+  - id: return_study / sock_study_ac / cornice_guest_west / cornice_guest_east（2026-12-27）
+    change: "return_study z4.8725→4.6545；sock_study_ac z5.0655→4.8475；两条 C 线北端 z5.167/4.807→均 4.9195。"
+  - id: ac_study blocker（2026-12-27）
+    change: "在既有 pending_vendor_drawing blocker 上追加：厂家图须核机后净距 0.05 能否接过冷媒/冷凝水/电源；不够则内机回退门洞正中、吊顶带回深盒。"
+  - id: ceiling_child_ac / bay_child_28
+    change: "supply_child 端口开孔 920x168→800x168（anchor_offset 2.42/0.214，extend 0.062/0.062/0.01/0.01）。"
+  - id: ceiling_study_ac / bay_guest_28
+    change: "supply_study 端口 size 0.70x0.22 offset 0/0.0425（status pending_adjudication）；开孔 780x280（anchor_offset 0.4996/0.1925，extend 0.04/0.04/0.03/0.03）。"
+  - id: white_linear_louver 画法（shared/hvac-louver.ts + HvacGeometryBuilder.buildWhiteLinearLouver）
+    change: "全屋 11 个终端同改：supply_living 1.8、supply_dining 0.7x0.148、supply_dining_down 0.08x0.644、LD-deco-entry-panel-down-north/south 0.08x0.178、LD-deco-entry-west-north/south 0.38x0.148、supply_master 3.585x0.24、supply_parent 1.0x0.168、supply_study、supply_child。功能段状态发丝线从槽口移到框内分界缝里。"
+review:
+  config_status: pass
+  geometry_status: pass
+  consistency_status: pass_with_baseline_delta
+  render_status: pass
+  aesthetic_status: pending_owner_acceptance
+  functional_status: pending_vendor
+  verification:
+    - "2026-12-27 四项 ci 门禁与干净 master（207dde72，bontop-wt/master-gate-20261226）做差集：ci:typecheck 分支 0 / master 0；ci:test-server 分支 23 条全部包含在 master 30 条内（零新增，master 另有 7 条过期生成物红在分支变绿）；ci:test-app 分支 1 = master 1（FixtureFactory 金样缺 wardrobe_open_niche_300，与本轮无关的存量红）；ci:verify-all 分支 2（verify-facts、verify-mep）⊂ master 4（另两条 verify-current-values / verify-schedule 为 master 过期生成物红，分支重跑生成器后绿）。"
+    - "verify:facts 分支 3 条红全是 master 存量：registered_conflicts 79≠实算 67（master 与分支实算相同，本轮未改登记数）、强电管长 parity 0.46m；吊顶面积三条 parity（石膏板净/总净/总展开）已随 COST-070-02 登记同步而在分支转绿。"
+    - "verify:furniture 通过（客房衣柜顶 2.50 = 带底 2.50 的抵接放行规则）；verify:mep 报错集合与 master 相同（8 条均为书房存量），新增 1 条 warning route_clearance_unverified（refrigerant-study 第 6 段与 return-air-study 包络贴近）即机后净距 0.05 风险的显形，不消音。"
+    - "解算读回：bay_guest_28 内机 (13.97,4.6545) rect z[4.4295,4.8795] 后离墙 0.05/前离前脸 0.04；return_study 开孔 x[13.4704,14.5704] z[4.5045,4.8045]；supply_study 开孔 0.78x0.28 在南脸；lintBayTerminals 零 issue；两条 C 线均 2.5965m。"
+    - "tests/server/bedroom-adjudication-20261226.test.ts 6/6：客房「恢复波浪」那条改写为齐柜平带的规则断言（无 wave、南脸=衣柜前脸、内机后 0.05/前 0.04、北移 0.218、检修口在带内、C 线等长）。"
+    - "工作树页面重拍（私有 API 4734 / Vite 5178）：landed-gf/gd/ge 与预演 G2 一致；landed-cf 儿童房波浪原样。"
+  evidence:
+    views: [child_from_door, child_toward_louver, child_louver_close, guest_from_door, guest_toward_louver, guest_louver_close, living_band, master_fascia, parent_fascia, dining_down_slot]
+    paths:
+      # 过程图都在 tmp/capture，不入库；以下为取证记录。
+      - tmp/capture/bedroom-shape-check-20261226/before3child-cf.png
+      - tmp/capture/bedroom-shape-check-20261226/after3child-cf.png
+      - tmp/capture/bedroom-shape-check-20261226/before3child-cl.png
+      - tmp/capture/bedroom-shape-check-20261226/after3child-cl.png
+      - tmp/capture/bedroom-shape-check-20261226/before3guest-gf.png
+      - tmp/capture/bedroom-shape-check-20261226/after3guest-gf.png
+      - tmp/capture/bedroom-shape-check-20261226/before3guest-gl.png
+      - tmp/capture/bedroom-shape-check-20261226/after3guest-gl.png
+      - tmp/capture/bedroom-shape-check-20261226/refcrop/ref1-box.png
+      - tmp/capture/bedroom-shape-check-20261226/refcrop/ref2-louver.png
+  deleted:
+    - （2026-12-27）客房 ceiling_study_ac 的 frame.wave（南边 S 波浪 Δ900x360/R653）与「深盒 z[4.207,5.167]」几何：整带改直矩形 z[4.207,4.9195]。带净面积 2.6973→2.1266㎡，全屋石膏板净 38.3159→37.7403㎡、总净 56.3679→55.7972㎡、总展开 110.4248→109.7760㎡（control.yaml COST-070-02 已同步）。
+    - （2026-12-27）客房东西 C 线「西 2.35 / 东 2.71、差 360 为波浪构造结果」口径：改两条各约 2.60m 等长。
+    - （2026-12-27）预演方案 A（内机舱 + 2.70 薄梁）与 G1（衣柜上方 2.70 + 柜顶封板加高 0.10→0.30）只出过预演图、未落盘，被 G2 取代。
+    - 儿童房 supply_child 920 宽口径（x[4.7355,5.6555]、盲段 122x2）：收窄 120mm，功能段 676x148 与位置不变。
+    - 客房 supply_study 950x80 细长条（x[13.495,14.445]、功能 700 + 盲段 125x2）及其「盲段凹槽涂黑/铝合金」口径。
+    - 白色线型风口旧画法在本文件里的分支：厚叶斜置（12x30mm、0.45rad、3–7 根）+ 16mm 白封头；状态发丝线画在槽口 z0.011 的位置。
+    - 本轮首版自加、未落地的「功能段盲板」机制（terminal functional_size 字段、schema/types/lint/测试）：客房首版看图即发现西端 75mm 埋墙、靠墙侧盲板看不见，整套撤掉不留在仓里。
+  overturned:
+    - （2026-12-27）2026-12-26 的客房裁定「只能走波浪（盒深 600、门 800，盒边直切门洞丑；浅格直边裁定作废）」与「内机南移至门洞南侧上方 (13.97,4.8725)」被业主看预演图后推翻：改整带 60 深齐柜前脸、无波浪，内机贴墙北移 0.218。可推翻的理由是业主本人改裁（原话见 freeze_record.authority）。
+    - （2026-12-27）12-06/07「全屋吊顶统一 2.50 不改标高」口径作废：业主纠正「吊顶底不是全屋统一 2.5，要尽可能去让层高」；本条客房仍是 2.50 是因为齐柜顶，不是沿用旧口径。
+    - 2026-12-16 业主口径「假梁立面的百叶通长贯穿整条梁，不留一小块」在儿童房退场：照参考图收成 800 宽、两头各留约 90mm 白边（业主 2026-12-26「一长条的百叶过去很丑，照参考图改」）。主卧 3.585m 与客餐厅设备带本轮未动，该口径是否同步收回待裁。
+    - 2026-12-26 同日早些时候的客房裁定「百叶照参考图缩 950 不拉通（950x80 线性百叶 12:1）」退场，改带框面板 780x280；来由是读图更正——参考图第二款是带框面板（约 2.7:1），不是 12:1 细长条。
+    - 2026-12-17 的饰面读图口径「极窄横栅细密、150mm 高约 13 条、条距约 10.5mm」修正为参考图一款实测的条距约 18mm（168 高 8 根）；「白框白叶、仅阴影缝、禁黑线/黑框/槽底涂黑」的裁定本身不变。
+  silent_failure_conditions:
+    - "（2026-12-27）客房内机后面离墙只有 0.05 是预演取值，没有任何门禁校验「机后最小接管净距」：解算器只断言包络 ⊆ 舱（0.05>0 即过）。属主：空调厂家；触发：深化图 #39 到手给出机后净距要求时；若要求 >0.05 须回退内机并改回吊顶（ac_study blocker 的 reverses_if）。verify:mep 的 route_clearance_unverified（refrigerant-study 与 return-air-study 包络贴近）是同一风险在包络层面的显形，不消音。"
+    - （2026-12-27）模型里衣柜 wall_clearance −0.06（柜背嵌墙完成面 60，2026-11-15 迁移遗留），吊顶「齐柜前脸」取的是模型柜前脸 z4.9195；现实里 600 柜贴墙时前脸在 z4.9795，与吊顶前脸差 60。属主：设计/柜商；触发：柜体进场复尺，偏差在吊顶侧消化。
+    - 画法改动是全屋 11 个 white_linear_louver 终端共用，没有门禁会提示「只改了两间卧室的尺寸、其它房间的观感也变了」：主卧通长、客餐厅设备带、玄关装饰段都跟着从厚叶斜置变带框白叶。属主：业主验收；触发：业主只认两间卧室的改动时，须另开 finish 档把其它房间分出去。
+    - 尺寸装不下窄白框（宽或高不足 29mm）会在建场景时抛错，不会静默钳位；但「装得下却不好看」（例如 80 宽的底面槽被 10mm 框占去 1/4）没有任何提示。属主：设计（AI 会话）；触发：新增或改窄 white_linear_louver 终端时。
+    - 客房面板功能口 700x220 大于机身侧出风口 676x148，模型里只登记为端口尺寸与 note，静压箱/短风管没有构件、没有碰撞检查。属主：空调厂家；触发：厂家出面板深化图时。
+    - 功能段状态发丝线凹在框内分界缝里，斜看被白框挡住、只有正对口才看得见：远处看图分不清 inferred/confirmed。属主：设计；触发：靠发丝线读状态时改用 element-state 叠加层。
+    - 儿童房百叶西缘离波浪切点 95.5mm 是「百叶不骑弧」的全部余量，测试断言 along[0] ≥ 波浪东端 x4.70；波浪 end 再往东移会报错（不会静默）。属主：设计；触发：改 frame.wave 的 start/end 时。
+implementation:
+  status: committed_to_branch_pending_owner_acceptance
+  commit_or_push: pushed_to_feature_branch_no_pr
