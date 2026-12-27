@@ -20,7 +20,7 @@
 | sock_master_north_spare | 插座 | 2 位 | w_nw_south south 面 along=0.25 face_offset=-0.06 | (3.0255, 4.095) | 0.3 | ordinary_power_master | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-19 业主裁定修正：主卧北面墙备用只保留本组2位 h=0.30（w_nw_south 南脸 along 0.25、解算 (3.0255,4.0950)），原 soc… |
 | sock_master_bed_r_head | 插座 | 2 位 | w_mb_east west 面 along=2.877 face_offset=-0.06 | (4.2204, 8.107) | 0.75 | ordinary_power_master | — | 剪力墙/inferred | `#f4f1e6` | status=pending；2026-12-20水电定版：随南双联北移180中心z8.15，斗柜露台面上方充电/吹风，桌面不挡 |
 | ac_panel_master | 空调线控面板 | 1 位 | w_mb_east west 面 along=0.286 face_offset=-0.06 | (4.2204, 5.516) | 1.3 | — | — | 剪力墙/inferred | `#f4f1e6` | 主卧空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管） |
-| sock_master_ac | 插座 | 1 位 | 绝对定位声明 (2.8654, 4.82125) | (2.8654, 4.8213) | 2.6 | hvac_power_bedrooms | — | — | `#f4f1e6` | 主卧空调内机电源 |
+| sock_master_ac | 插座 | 1 位 | 绝对定位声明 (3, 4.82125) | (3, 4.8213) | 2.6 | hvac_power_bedrooms | — | — | `#f4f1e6` | 2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
 | net_master | 网口 | 2 位 | w_mb_east west 面 along=0.15 face_offset=-0.06 | (4.2204, 5.38) | 0.3 | — | — | 剪力墙/inferred | `#f4f1e6` | 主卧网口（2026-12-16 业主裁定：弱电不走吊顶、全屋只有以太网口没有 AP 位 |
 | switch_mbath_ambient | 双控开关 | 2 键 | w_mbath_south south 面 along=0.82 face_offset=0 | (1.0004, 2.655) | 1.3 | lighting_wet_zones | control_mbath_ambient: 双控端点；control_mbath_spare: 单控 | 新隔墙/inferred | `#f4f1e6` | 2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯（light_mbath_bay_north/corner 退役彻底删），不新增吸顶灯：干区主光=米家P1浴霸24W照明设30… |
 | sock_master_curtain | 插座 | 1 位 | 绝对定位声明 (4.05, 9.32) | (4.05, 9.32) | 2.1 | ordinary_power_master | — | — | `#f4f1e6` | 主卧电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
@@ -103,7 +103,7 @@
 | net_parent | 网口 | 2 位 | w_st_east_thick west 面 along=0.935 face_offset=-0.06 | (7.2104, 9.15) | 0.3 | — | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-19业主追加书桌网络：恢复net_parent（推翻2026-12-16删书房网口裁定，登记反转），东墙厚段西脸z9.15（随桌南移150mm）、h0.30、2口C… |
 | sock_parent_spare_north | 插座 | 2 位 | w_st_east west 面 along=1.095 face_offset=-0.06 | (7.2105, 6.41) | 0.3 | ordinary_power_parent_child | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-19 业主裁定：书房备用插座补同侧（书桌侧东墙）偏北，w_st_east 西脸 along 1.095（2026-12-26墙北端北移195mm后along+0.1… |
 | sock_parent_curtain | 插座 | 1 位 | 绝对定位声明 (4.4304, 9.3) | (4.4304, 9.3) | 2.1 | ordinary_power_parent_child | — | — | `#f4f1e6` | 书房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
-| sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (6.6354, 5.755) | (6.6354, 5.755) | 2.55 | hvac_power_bedrooms | — | — | `#f4f1e6` | 2026-12-27 业主裁定内机电源「都得收到吊顶里的，不用开槽」：标高 2.5→2.55 收进边吊腔（回路 strong-ac-parent 末段无竖直腿、终点标高即插座标高，… |
+| sock_parent_ac | 插座 | 1 位 | 绝对定位声明 (7.08, 5.7) | (7.08, 5.7) | 2.55 | hvac_power_bedrooms | — | — | `#f4f1e6` | 2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
 
 ## 客餐厅（`living_dining`）
 
@@ -120,8 +120,8 @@
 | sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=2.3495 face_offset=0.04 | (7.548, 3.707) | 1.2 | ordinary_power_living | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-24现场口径（业主裁定保留不返工，取代2026-12-20「柜后保留2位、h1.10」定版）：现场已开槽共4位=S1专线1位(sock_waterbar_s1)+本… |
 | sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=2.2635 face_offset=0.04 | (7.548, 3.621) | 1.2 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f4f1e6` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于现场4位排北端位… |
 | sock_living_curtain | 插座 | 1 位 | 绝对定位声明 (13.3, 9.65) | (13.3, 9.65) | 2.7 | ordinary_power_living | — | — | `#f4f1e6` | 2026-12-26 窗帘盒下吊215盒底2.60：预留点h2.60升腔内h2.70，与走线终点高2.70对齐 |
-| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (10.5, 5.26) | (10.5, 5.26) | 2.6 | hvac_power_living | — | — | `#f4f1e6` | 2026-12-25 体验方案（未定版）：71 机贴南立面中心 (10.80,5.26)，取电点随至 (10.50,5.26) 保持与机身中心 0.30m 固有偏移 |
-| sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (11.3679, 3.38) | (11.3679, 3.38) | 2.6 | hvac_power_living | — | — | `#f4f1e6` | status=pending；2026-12-25 体验方案（未定版）：42 机移玄关鞋柜上方中心 (11.36,3.38)，取电点随至机身中心同点（吊顶腔内贴机，room 仍 living_dining 与玄… |
+| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (11.5, 5.26) | (11.5, 5.26) | 2.6 | hvac_power_living | — | — | `#f4f1e6` | 2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
+| sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (11.3679, 3.85) | (11.3679, 3.85) | 2.7 | hvac_power_living | — | — | `#f4f1e6` | status=pending；2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
 | switch_living_entrance | 双控开关 | 3 键 | w_cent_south west 面 along=0.3 face_offset=-0.06 | (12.8255, 2.455) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_dining: 双控端点；control_corridor_downlight: 双控端点 | 剪力墙/inferred | `#f4f1e6` | 客厅灯光双控（入户侧 |
 | sock_kitchen_island_floor | 插座 | 2 位 | w_kit_south south 面 along=3.32 face_offset=-0.06 | (10.7205, 1.49) | 0.5 | ordinary_power_island | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-20业主定版：岛柜餐边柜均可挪动但防撞固定（可拆连接件卸了能挪），全屋86盒通用，藏线留头口径作废 |
 | panel_strong_entry_left | 强电箱 | 1 位 | w_kit_south south 面 along=3.235 face_offset=-0.06 | (10.6355, 1.49) | — | — | — | 实体墙（结构未声明） | `#f4f1e6` | 强电箱：开发商预留嵌墙箱，箱门朝客餐厅（玄关过道墙客厅面） |
