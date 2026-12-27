@@ -43,7 +43,7 @@ test('改烟机高度保持底 1.625，烟机吊柜带按 host_top 跟随且 Sce
   assert.ok(Math.abs(hoodBox.min.y - 1.625) < 1e-6);
   assert.ok(Math.abs(hoodBox.max.y - 2.298) < 1e-6);
   assert.ok(Math.abs(bandBox.min.y - 2.298) < 1e-6);
-  assert.ok(Math.abs(bandBox.max.y - 2.51) < 1e-6);
+  assert.ok(Math.abs(bandBox.max.y - 2.475) < 1e-6); // 罩高 0.177（2026-12-27 顶贴 2.465），烟机高 +0.01 底随 host_top 抬至 2.298
 
   const inputs = loadSceneInputs();
   const sceneHood = inputs.house.furnishings!.kitchen.find((item) => item.id === 'kitchen.range_hood')!;
@@ -54,7 +54,7 @@ test('改烟机高度保持底 1.625，烟机吊柜带按 host_top 跟随且 Sce
   assert.ok(Math.abs(runtimeHood.box.minY - 1.625) < 1e-6);
   assert.ok(Math.abs(runtimeHood.box.maxY - 2.298) < 1e-6);
   assert.ok(Math.abs(runtimeBand.box.minY - 2.298) < 1e-6);
-  assert.ok(Math.abs(runtimeBand.box.maxY - 2.51) < 1e-6);
+  assert.ok(Math.abs(runtimeBand.box.maxY - 2.475) < 1e-6);
 
   const resolved = resolveFurniturePlacements(items, wallSegments, { rooms });
   const mountHosts = pointMountHostIndexFromResolved(resolved.placements);

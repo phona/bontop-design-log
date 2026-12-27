@@ -66,7 +66,7 @@ test('量只有一份：masonryQuoteQuantities 全部来自 shared/masonry-takeo
   assert.ok(Math.abs(quantities.floor - 126.69288818931839) < 1e-6, `干区地面实测 ${quantities.floor}`);
   assert.ok(Math.abs(quantities.wet_floor - 11.637781113287833) < 1e-6, `湿区地面实测 ${quantities.wet_floor}`);
   // 2026-12-07 补充口径：防溅带 0.69→0.80m，贴砖 49.04108→49.07738㎡；2026-12-20 卧室/书房矮墙现场已拆改 150×150 挡水台，49.07738→45.72834㎡；同日主卫实测A=1.40防溅带同步+0.0825→45.81084㎡。
-  assert.ok(Math.abs(quantities.wall_tile - 45.201388371792916) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
+  assert.ok(Math.abs(quantities.wall_tile - 45.187388371792916) < 1e-6, `贴砖实测 ${quantities.wall_tile}`);
 });
 
 test('文件是合法 quote-cards：parseQuoteCards 不再抛「rates 必须是对象」', () => {
@@ -266,9 +266,9 @@ test('包管价：生效卡实算（单管 200 / 双管 300 / 板材 35 / 砂浆
     card,
   );
   assert.equal(costs.laborCny, 700, '生产 2 条单管 × 200 + 客卫双管 300 = 700');
-  assert.equal(costs.boardCny, 111, '板材 round(3.169 × 35) = 111');
-  assert.equal(costs.mortarCny, 85, '砂浆 round(0.2828 × 300) = 85');
-  assert.equal(costs.materialCny, 196, '板材 + 砂浆 = 196');
+  assert.equal(costs.boardCny, 110, '板材 round(3.155 × 35) = 110（2026-12-27 厨房盒顶降至 2.465）');
+  assert.equal(costs.mortarCny, 85, '砂浆 round(0.28176 × 300) = 85');
+  assert.equal(costs.materialCny, 195, '板材 + 砂浆 = 195');
 });
 
 test('壁龛价：单层250、双层400，都读卡备注；卡行 price 必须等于备注双层价', () => {

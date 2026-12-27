@@ -473,7 +473,7 @@ walls:
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "厨房东墙 E2 贴满至 2.50（2026-11-12 随吊顶完成面下调，原 2.65；当前灶台/烟机柜墙，C18 废止杂砖后整段正砖，吊柜以上不再有口径分歧；DEC-2026-10-14 fridge trial 把冰箱移出本墙，瓷砖范围不随此3D候选改变；门厅 0.50m 过渡段收口待门厅终裁）"
+          reason: "厨房东墙 E2 贴满至 2.50（2026-12-27 厨房吊顶降至 2.465，砖顶 35mm 被扣板遮、不改量，收口按 2.465 复核；2026-11-12 随吊顶完成面下调，原 2.65；当前灶台/烟机柜墙，C18 废止杂砖后整段正砖，吊柜以上不再有口径分歧；DEC-2026-10-14 fridge trial 把冰箱移出本墙，瓷砖范围不随此3D候选改变；门厅 0.50m 过渡段收口待门厅终裁）"
       paint_bands:
         - id: paint_living_dining_w_ent_west
           room: living_dining
@@ -1019,7 +1019,7 @@ walls:
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "厨房西墙南段实墙（与生活阳台共墙），E2 贴满至 2.50m 正砖（2026-12-03 冻结布局恢复现存实体墙，不作拆除）"
+          reason: "厨房西墙南段实墙（与生活阳台共墙），E2 贴满至 2.50m 正砖（2026-12-27 吊顶降至 2.465，砖顶被遮不改量；2026-12-03 冻结布局恢复现存实体墙，不作拆除）"
       paint_bands:
         - id: wallpaint_balcony_w_vrv_east
           room: balcony
@@ -1050,7 +1050,7 @@ walls:
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "厨房西墙实墙段（与 VRV 设备间共墙），无橱柜遮蔽，E2 贴满至 2.50 正砖（2026-11-12 随吊顶下调）"
+          reason: "厨房西墙实墙段（与 VRV 设备间共墙），无橱柜遮蔽，E2 贴满至 2.50 正砖（2026-12-27 吊顶降至 2.465，砖顶被遮不改量；2026-11-12 随吊顶下调）"
   # w_plat_south 已删（2026-12-02 业主指出：设备平台与生活阳台之间没有墙体，原始墙体也没有；原墙 v_balc_nw→v_vrv_se、厚 200mm、高 2.8、参照 Z=880，2026-11-30 阶段 2 重标时误当墙建模；此边为敞开边，无墙、无栏杆，全空。接头 kit_west_to_plat_south 同批删除；floor-zones 北界仍为 z=-0.245 几何线，不随墙走）。
   - id: w_kit_south
     thickness: 0.205   # 参照 w_kit_south 厚 205mm（2026-11-30 阶段 2 重标）
@@ -1068,7 +1068,7 @@ walls:
           bottom: 0
           height: 2.5
           zone: visible
-          reason: "厨房南洞口东垛 0.20m，E2 贴满至 2.50 正砖（2026-11-12 随吊顶下调）。客卫淋浴段已不在这堵墙上（原 walltile_gbath_east_shower_kitseg 随墙搬走删除，淋浴砖仍在 w_gbath_east）。"
+          reason: "厨房南洞口东垛 0.20m，E2 贴满至 2.50 正砖（2026-12-27 吊顶降至 2.465，砖顶被遮不改量；2026-11-12 随吊顶下调）。客卫淋浴段已不在这堵墙上（原 walltile_gbath_east_shower_kitseg 随墙搬走删除，淋浴砖仍在 w_gbath_east）。"
   - id: w_part_a
     thickness: 0.115   # 参照 w_part_a 厚 115mm（2026-11-30 阶段 2 重标）
     line_datum: centerline   # 中线 = 参照 w_part_a X=9062.5
