@@ -259,18 +259,20 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     // 2026-12-26客房照参考图：300W×350D×2500H开放格，层高均匀480×5（层板y0.48/0.96/1.44/1.92），
     // 背板整面同色、顶封板与主柜齐平，侧板前缘留阴影缝收口。局部-z开口，rotation=180朝南。
+    // 2026-12-27 业主裁定深350→600与主柜同深：350 原是接波浪弧面的过渡，波浪删后凹进的 250 在门口读成错台；
+    // 背板不动、往前加深，前脸与主柜、吊顶带前脸三者拉平。
     type: 'wardrobe_open_niche_300',
     parts: [
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [-0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-west', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-east', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.264, 2.32, 0.018], position: [0, 1.24, 0.166], color: '#efece4', part: 'niche300-back', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.48, 0.005], color: '#d9c7a7', part: 'niche300-shelf-1', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.96, 0.005], color: '#d9c7a7', part: 'niche300-shelf-2', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.44, 0.005], color: '#d9c7a7', part: 'niche300-shelf-3', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.92, 0.005], color: '#d9c7a7', part: 'niche300-shelf-4', materialRole: 'shelf' },
-      { shape: 'box', size: [0.30, 0.08, 0.32], position: [0, 0.04, 0.005], color: '#c9c4ba', part: 'niche300-plinth', materialRole: 'plinth' },
-      { shape: 'box', size: [0.30, 0.10, 0.346], position: [0, 2.45, 0.002], color: '#efece4', part: 'niche300-top-filler', materialRole: 'top_filler' },
-      { shape: 'box', size: [0.30, 0.01, 0.004], position: [0, 2.395, -0.172], color: '#a39c8f', part: 'niche300-top-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [-0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-west', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-east', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.264, 2.32, 0.018], position: [0, 1.24, 0.291], color: '#efece4', part: 'niche300-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 0.48, -0.003], color: '#d9c7a7', part: 'niche300-shelf-1', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 0.96, -0.003], color: '#d9c7a7', part: 'niche300-shelf-2', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 1.44, -0.003], color: '#d9c7a7', part: 'niche300-shelf-3', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 1.92, -0.003], color: '#d9c7a7', part: 'niche300-shelf-4', materialRole: 'shelf' },
+      { shape: 'box', size: [0.30, 0.08, 0.57], position: [0, 0.04, -0.003], color: '#c9c4ba', part: 'niche300-plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.30, 0.10, 0.596], position: [0, 2.45, 0.002], color: '#efece4', part: 'niche300-top-filler', materialRole: 'top_filler' },
+      { shape: 'box', size: [0.30, 0.01, 0.004], position: [0, 2.395, -0.297], color: '#a39c8f', part: 'niche300-top-seam', materialRole: 'door_seam' },
     ],
   },
   {

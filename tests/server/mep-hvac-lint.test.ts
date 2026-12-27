@@ -1479,7 +1479,7 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
     assert.ok(spine.length > 0, `${id} 应有点落在走廊服务带梁带内`);
     for (const y of spine) assert.ok(y <= 2.60, `${id} 在走廊服务带梁带内应 ≤2.60（参考梁底 2.65 − 0.05）`);
   }
-  // B 区（厨房铝扣板，完成面 2.50）：承载段仍须 ≥2.70；仅 strong-light-kitchen 的终端下引段允许到 2.50。
+  // B 区（厨房铝扣板，完成面 2.465，2026-12-27下吊350）：承载段仍须 ≥2.70；仅 strong-light-kitchen 的终端下引段允许到 2.465。
   for (const id of ['strong-light-kitchen', 'refrigerant-trunk']) {
     if (id === 'strong-light-kitchen') {
       mepResolutionCache ??= resolveMepRoutes(config, sources);
@@ -1491,7 +1491,7 @@ test('DEC-2026-10-06-R5: carried layers are lifted into the drop-ceiling cavity 
       }
       assert.ok(dropTop >= 0, 'strong-light-kitchen 须有终端竖直下引段');
       assert.ok(Math.abs((points[dropTop].y ?? 0) - 2.70) < 1e-9, 'strong-light-kitchen 下引前承载标高须为 2.70');
-      assert.ok(Math.abs((points[dropTop + 1].y ?? 0) - 2.50) < 1e-9, 'strong-light-kitchen 仅终端下引可到 2.50');
+      assert.ok(Math.abs((points[dropTop + 1].y ?? 0) - 2.465) < 1e-9, 'strong-light-kitchen 仅终端下引可到 2.465（扣板灯完成面）');
       const carrier = points.slice(0, dropTop + 1).filter((v) => v.x >= KITCHEN[0] && v.x <= KITCHEN[2] && v.z >= KITCHEN[1] && v.z <= KITCHEN[3] && (v.y as number) >= 2.0);
       for (const y of carrier.map((v) => v.y as number)) assert.ok(y >= 2.70 && y <= 2.76, `strong-light-kitchen 厨房承载段应在 2.70–2.76，实际 ${y}`);
       continue;

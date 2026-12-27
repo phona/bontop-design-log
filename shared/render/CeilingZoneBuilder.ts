@@ -796,7 +796,7 @@ function buildVerticalArcBand(
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   const mesh = new THREE.Mesh(geo, material);
-  mesh.userData = { part: 'vertical-arc-band', ceilingPersistent: true };
+  mesh.userData = { part: 'vertical-arc-band' };
   return mesh;
 }
 
@@ -850,7 +850,10 @@ function extrudeFrameFootprint(
   const mesh = new THREE.Mesh(geo, material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(cx, bottomY + height + SLAB_EPS, cz);
-  mesh.userData = { part, ceilingPersistent: true };
+  // 框实体部件不设 ceilingPersistent：与其它吊顶分区实体同由 HouseScene.setCeilingVisible
+  // 管理（轨道模式默认显示、吊顶透视开关、透视类图层半透明三态都走同一份名单）。
+  // 设了常驻就会逃出那份名单——轨道模式下别的吊顶被藏它照画，透视类图层里它也不半透。
+  mesh.userData = { part };
   return mesh;
 }
 
@@ -989,7 +992,7 @@ function buildCeilingFrame(zone: CeilingZoneSpec): THREE.Group | null {
       else if (side === 'west') mesh.position.set(x1 + proud / 2, y, mid);
       else if (side === 'north') mesh.position.set(mid, y, z1 + proud / 2);
       else mesh.position.set(mid, y, z2 - proud / 2);
-      mesh.userData = { part: 'frame-fascia-line', ceilingPersistent: true };
+      mesh.userData = { part: 'frame-fascia-line' };
       group.add(mesh);
     }
   }

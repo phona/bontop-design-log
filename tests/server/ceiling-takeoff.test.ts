@@ -254,7 +254,9 @@ test('铝扣板板块数：eps-ceil，浮点不会多算一块板', () => {
 
 test('完成面标高与房间对照：原顶房间显形，不静默跳过', () => {
   assert.ok(Math.abs(byId.get('ceiling_living')!.bottomY - 2.465) < 1e-9); // 2026-12-26 最终裁定餐厅一圈350：南设备横带底2.60→2.465
-  assert.ok(Math.abs(byId.get('ceiling_kitchen')!.bottomY - (2.8 - 0.3)) < 1e-9); // 2026-11-12：厨房铝扣板 0.15→0.30，完成面 2.65→2.50
+  // 2026-12-27 业主裁定厨房下吊350藏管：规则断言厨房铝扣板底 == 餐厅框底（同平面、洞口无错台），不钉死数值；两卫仍 2.50。
+  assert.ok(Math.abs(byId.get('ceiling_kitchen')!.bottomY - byId.get('ceiling_dining_frame')!.bottomY) < 1e-9, '厨房铝扣板底须与餐厅边吊底同平面');
+  assert.ok(Math.abs(byId.get('ceiling_guest_bath')!.bottomY - 2.50) < 1e-9 && Math.abs(byId.get('ceiling_master_bath')!.bottomY - 2.50) < 1e-9, '两卫铝扣板完成面保持 2.50');
   // 走廊语义区与其实际降板分别归属；语义区不生成默认房间顶面，但会计入吊顶分区归属。
   assert.equal(takeoff.roomIdsWithCeiling.length, 10);
   assert.ok(takeoff.roomIdsWithCeiling.includes('main_corridor'), '走廊实际降板归属走廊语义区域');
