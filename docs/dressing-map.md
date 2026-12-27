@@ -78,8 +78,8 @@
 | bedroom_nw | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
-| bedroom_se | wardrobe_open_niche_300 | 1 | 0.3×0.6 | (14.610, 4.619) / 180°（解算） |
-| bedroom_se | wardrobe_180 | 1 | 1.47×0.6 | (15.495, 4.619) / 180°（解算） |
+| bedroom_se | wardrobe_open_niche_300 | 1 | 0.3×0.6 | (14.610, 4.679) / 180°（解算） |
+| bedroom_se | wardrobe_180 | 1 | 1.47×0.6 | (15.495, 4.679) / 180°（解算） |
 | bedroom_se | yuanshi_bed_180_low | 1 | 1.819×2.08 | (15.29, 6.67) / 270° |
 | bedroom_se | yuanshi_bedside_400 | 2 | 0.4×0.365 | (16.148, 7.820) / 270°（解算）；(16.148, 5.520) / 270°（解算） |
 | bedroom_se | mattress_180 | 1 | — | count-only（无家具体块，按实物补摆） |

@@ -28,7 +28,7 @@ const opening = (terminal: string) => {
 const near = (actual: number, expected: number, label: string) =>
   assert.ok(Math.abs(actual - expected) < 1e-6, `${label}: ${actual} != ${expected}`);
 
-test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图改带框面板780x280、盖板同色', () => {
+test('裁定1 客房A改：主柜1.47让维修口、百叶带框面板780x170（2026-12-27 由 280 收窄）、盖板同色', () => {
   const house = load<{ furnishings: Record<string, Array<Record<string, unknown>>> }>('config/house.yaml');
   const wardrobe = Object.values(house.furnishings).flat().find((i) => i.id === 'bese.wardrobe_180')!;
   near(wardrobe.width as number, 1.47, '主柜宽1.47');
@@ -40,12 +40,13 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶照参考图改带框�
   const cabinetWest = 16.2305 - 1.47;
   assert.ok(cabinetWest - access.along[1] >= 0.15, `维修口东缘距柜西脸 ${cabinetWest - access.along[1]} 须≥150mm`);
   const louvre = opening('supply_study');
-  // 2026-12-26晚业主「一长条的百叶很丑，照参考图改」：带框面板 780×280（四边窄白框、整面白叶），功能口 700×220
+  // 2026-12-27 业主看图「出风风口怎么这么粗」，选「收窄到 780×170」：带框面板 780×170，功能口 700×150（≥机身出风口 676×148）。
+  // 此前 2026-12-26晚照参考图 780×280/功能口 700×220 作废（上下各多约 50 白叶装饰面）。
   // 居中；面板对立面上下居中、离西墙约 10mm，不拉通整带。细长条 950×80 作废；两侧白盲板的三段式须内机东移，待裁。
   near(louvre.size[0], 0.78, '面板总长780');
-  near(louvre.size[1], 0.28, '面板高280');
+  near(louvre.size[1], 0.17, '面板高170');
   near(louvre.size[0] - 0.08, 0.70, '功能段700');
-  near(louvre.size[1] - 0.06, 0.22, '功能段高220');
+  near(louvre.size[1] - 0.02, 0.15, '功能段高150（≥机身出风口148）');
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '面板中心对内机');
   near((louvre.cross[0] + louvre.cross[1]) / 2, (2.50 + 2.885) / 2, '面板对立面上下居中');
@@ -66,20 +67,22 @@ test('裁定2 客房改（2026-12-27）：整带60深齐柜前脸、无波浪、
   assert.ok(!main.wave_edge, '旧 wave_edge 补丁已删除');
   assert.ok(!main.frame!.wave, '2026-12-27 业主裁定整带齐柜前脸：波浪删除');
   assert.deepEqual(main.frame!.contour, area, '轮廓=area 包围盒（直矩形带）');
-  // 坐标链：北墙完成面 z4.3795；带南脸 = 衣柜前脸 z4.9195（与通顶衣柜同深 0.60）。
+  // 坐标链：北墙完成面 z4.3795；带南脸 = 衣柜前脸 z4.9795（衣柜正常贴墙、深 0.60）。
+  // 2026-12-27 厂家口径：墙面完成面到吊顶完成面须 600——此前模型柜背嵌墙 60（wall_clearance −0.06）
+  // 使带只有 540，现衣柜改贴墙、带前沿随至 z4.9795。
   const northFinished = 4.3795;
-  const wardrobeFace = 4.9195;
+  const wardrobeFace = 4.9795;
   near(area[1], 4.207, '带北缘贴北墙中线');
   near(area[3], wardrobeFace, '带南脸=衣柜前脸');
-  near(area[3] - northFinished, 0.54, '带自北墙完成面深540（模型柜背嵌墙60，柜深名义600）');
+  near(area[3] - northFinished, 0.60, '带自北墙完成面深600（厂家口径，量到吊顶完成面）');
   assert.ok(main.bottom !== undefined, '客房吊顶须声明 bottom');
   near(main.bottom, 2.50, '带底 2.50 齐柜顶 2.50');
   assert.ok((main.note ?? '').includes('改成 60cm 的深度'), '裁定登记');
-  // 内机贴墙放：机身 450 深在带内后离墙 50、前离前脸 40；中心较门洞正中北移。
+  // 内机贴墙放：机身 450 深在带内后离墙 50、前离前脸 100；中心较门洞正中北移。
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near(bay.unit.center.x, 13.97, '内机 x 仍对门洞中心');
   near(bay.unit.rect[1] - northFinished, 0.05, '机身后面离北墙完成面 50');
-  near(area[3] - bay.unit.rect[3], 0.04, '机身前面离带南脸 40');
+  near(area[3] - bay.unit.rect[3], 0.10, '机身前面离带南脸 100');
   near(4.8725 - bay.unit.center.z, 0.218, '内机自门洞正中北移 218');
   // 检修口与内机同轴、整口落在带内（不进墙、不出前脸）。
   const access = opening('return_study');
@@ -194,8 +197,8 @@ test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/
   }
   near(zone('cornice_child_west').area![3], 3.35, '儿童西C线顶西段北立面');
   near(zone('cornice_child_east').area![3], 3.15, '儿童东C线顶东段北立面');
-  // 客房 C 线：2026-12-27 整带齐柜前脸后两条北端同抵带南脸 z4.9195、等长。
-  near(zone('cornice_guest_west').area![1], 4.9195, '客房西C线顶带南脸');
-  near(zone('cornice_guest_east').area![1], 4.9195, '客房东C线顶带南脸');
+  // 客房 C 线：两条北端同抵带南脸 z4.9795（2026-12-27 厂家口径 600 后前沿南移 60）、等长。
+  near(zone('cornice_guest_west').area![1], 4.9795, '客房西C线顶带南脸');
+  near(zone('cornice_guest_east').area![1], 4.9795, '客房东C线顶带南脸');
   near(zone('cornice_guest_west').area![3] - zone('cornice_guest_west').area![1], zone('cornice_guest_east').area![3] - zone('cornice_guest_east').area![1], '客房两条C线等长');
 });
