@@ -153,10 +153,19 @@ describe('HouseScene ceiling zones', () => {
     expect(source).toContain("sliding_door: 14");
   });
 
-  it('ceiling zone meshes follow first-person-only visibility', async () => {
+  it('ceiling zone meshes follow the mode default: orbit and first-person show, top-down hides (2026-12-26 业主裁定)', async () => {
     const fs = await import('node:fs');
     const source = fs.readFileSync('./src/render/HouseScene.ts', 'utf8');
-    expect(source).toContain('setCeilingVisible(mode === \'first-person\')');
+    // 旧规则「只有第一人称才画吊顶」作废：不得再出现按 first-person 单独判定的出口。
+    expect(source).not.toContain("setCeilingVisible(mode === 'first-person')");
+    expect(source).not.toContain("setCeilingVisible(this._mode === 'first-person')");
+    // 模式切换与分区高亮关闭两处都走同一个按状态落地的函数；场景重建只落模式默认。
+    expect(source.match(/this\.applyCeilingVisibility\(\);/g)).toHaveLength(2);
+    expect(source).toContain('this.setCeilingVisible(this.ceilingVisibleByMode())');
+    // 相机高过屋顶面自动不画吊顶：挂在轨道相机 change 事件上，不必切模式。
+    expect(source).toContain('this.syncCeilingVisibilityForCamera();');
+    // 透视开关与透视类图层收尾都复钳一次「透视在轨道模式生效就不画」（模式出口 + 暖通协调层 + 机电总览）。
+    expect(source.match(/if \(this\.isCeilingXrayEffective\(\)\) this\.hideCeilingsForXray\(\);/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });
 

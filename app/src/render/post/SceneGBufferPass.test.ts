@@ -6,6 +6,7 @@ function makeRenderer() {
   const renders: Array<{
     cameraLayer: number;
     overrideType: string;
+    overrideSide: number;
     exportVisible: boolean;
     platformVisible: boolean;
     overlayVisible: boolean;
@@ -26,6 +27,7 @@ function makeRenderer() {
       renders.push({
         cameraLayer: camera.layers.mask,
         overrideType: scene.overrideMaterial?.type ?? '',
+        overrideSide: scene.overrideMaterial?.side ?? -1,
         exportVisible: exportMesh.visible,
         platformVisible: platform.visible,
         overlayVisible: overlay.visible,
@@ -107,6 +109,15 @@ describe('SceneGBufferPass', () => {
     expect(fixture.scene.background).toBe(previousBackground);
     expect(fixture.renderer.autoClear).toBe(true);
     expect(fixture.renderer.getRenderTarget()).toBeNull();
+  });
+
+  it('法线/深度预通道按双面渲染：法线朝上的单片吊顶板面从室内（背面）也写深度', () => {
+    // 2026-12-26 业主：第一人称空调内机底下「全是空的」——slab 背面被 FrontSide 预通道剔除，
+    // 腔内构件边线从吊顶底透出来。预通道的剔除必须与颜色通道（板面材质 DoubleSide）一致。
+    const fixture = makeRenderer();
+    fixture.pass.render(fixture.renderer);
+    expect(fixture.renders[0].overrideSide).toBe(THREE.DoubleSide);
+    expect(fixture.renders[1].overrideSide).toBe(THREE.DoubleSide);
   });
 
   it('原本隐藏的纳入对象不会在 G-buffer 中复活', () => {

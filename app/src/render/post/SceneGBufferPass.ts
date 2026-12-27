@@ -29,7 +29,12 @@ export class SceneGBufferPass extends Pass {
   private readonly includedRoots: Set<Object3D>;
   private readonly includedObjectTypes: Set<string>;
   private readonly glassMeshes: () => Object3D[];
-  private readonly normalMaterial = new MeshNormalMaterial();
+  // 预通道必须双面：老式吊顶分区（ceiling_zone_solid 的 slab）是法线朝上的单片板面，从室内往上看
+  // 是背面；按 FrontSide 剔除后这块板不写深度/法线，被它挡住的腔内构件（插座盒、线管、远处结构）
+  // 的边线与遮蔽就从吊顶底透出来，读成「底板透明、里面是空的」（2026-12-26 业主：第一人称空调
+  // 内机底下全是空的）。收录集里的单片平面材质都是 DoubleSide、FrontSide 材质都是闭合实体
+  // （背面永远在正面之后），双面预通道与颜色通道的可见面一致。
+  private readonly normalMaterial = new MeshNormalMaterial({ side: DoubleSide });
   private readonly glassMaskMaterial = new MeshBasicMaterial({
     color: 0xffffff,
     side: DoubleSide,

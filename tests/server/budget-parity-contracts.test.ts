@@ -246,7 +246,7 @@ test('真实仓：预算口径与层高禁用契约已登记', () => {
   }
 });
 
-test('真实仓：墙砖面积三处一致（45.20139㎡，2026-12-20 矮墙已拆 -3.349㎡、主卫防溅带 +0.0825㎡、2026-12-24 厨房北防水台 -0.60945㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-07 补充防溅带 +0.0363㎡
+test('真实仓：墙砖面积三处一致（45.18739㎡，2026-12-27 厨房吊顶下吊350包管盒顶降 -0.014㎡），橱柜/地面两处口径各自闭合', (t) => { // 2026-12-07 补充防溅带 +0.0363㎡
   // 直接跑入口脚本：契约 + 机器源 + 登记侧三方一起验，任何一侧坏都红。
   const run = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/verify/facts/verify-facts.ts'], { encoding: 'utf8' });
   if ((run.error as NodeJS.ErrnoException | undefined)?.code === 'EPERM') {
@@ -254,11 +254,11 @@ test('真实仓：墙砖面积三处一致（45.20139㎡，2026-12-20 矮墙已�
     return;
   }
   assert.equal(run.status, 0, `verify-facts 必须退出 0。stderr: ${run.stderr}\nstdout: ${run.stdout}`);
-  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 45\.2013883717929/); // 2026-12-20 矮墙已拆+防溅带后45.81084㎡，2026-12-24 厨房北 370→150 防水台 -0.60945→45.20139㎡
-  assert.match(run.stdout, /c\.masonry_pipe_box_board_parity：2 处一致 = 3\.169/); // 2026-11-17 包管入账；2026-12-07 客卫 0.41 宽两根立管；Codex blocking②：板材对账腿
-  assert.match(run.stdout, /c\.masonry_pipe_box_mortar_parity：2 处一致 = 0\.28282/); // 同上；2026-12-07 客卫改双管：砂浆对账腿（盒截面改、盒面不动时仍能抓漂移）
+  assert.match(run.stdout, /c\.masonry_tile_area_parity：3 处一致 = 45\.1873883717929/); // 2026-12-24 45.20139㎡，2026-12-27 厨房包管盒顶 2.50→2.465 -0.014→45.18739㎡
+  assert.match(run.stdout, /c\.masonry_pipe_box_board_parity：2 处一致 = 3\.155/); // 2026-11-17 包管入账；2026-12-07 客卫 0.41 宽两根立管；Codex blocking②：板材对账腿
+  assert.match(run.stdout, /c\.masonry_pipe_box_mortar_parity：2 处一致 = 0\.28176/); // 同上；2026-12-07 客卫改双管：砂浆对账腿（盒截面改、盒面不动时仍能抓漂移）
   assert.match(run.stdout, /c\.masonry_pipe_box_labor_parity：2 处一致 = 700 元/); // 2026-11-17 第二轮：卡价实算；2026-12-07 改 2 条单管 × 200 + 1 条双管 × 300== COST-060-05 登记
-  assert.match(run.stdout, /c\.masonry_pipe_box_material_parity：2 处一致 = 196 元/); // 同上：卡价实算（板材 111 + 砂浆 85）== COST-060-09 登记
+  assert.match(run.stdout, /c\.masonry_pipe_box_material_parity：2 处一致 = 195 元/); // 同上：卡价实算（板材 110 + 砂浆 85，2026-12-27 盒顶降）== COST-060-09 登记
   const floorQuantity = run.stdout.match(/c\.floor_quantity_parity：3 处一致 = ([0-9.]+)/);
   assert.ok(floorQuantity, 'c.floor_quantity_parity 必须输出三处对账值');
   assert.ok(Math.abs(Number(floorQuantity[1]) - 138.33066930260625) < 1e-9, `地面总量对账值应为 138.33066930260625㎡，实际 ${floorQuantity[1]}㎡`); // 2026-12-02 主卫南墙北移 600mm 后实算；浮点末位允许 1e-9 容差

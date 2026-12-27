@@ -78,7 +78,7 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
     }
   });
 
-  it('kitchen 灯具安装面与宿主面一致（吊顶 2 块扣板灯 → ceiling_kitchen 2.50；上飘窗底 3 盏明装射灯 → kitchen_north_bay 底面 2.201）', () => {
+  it('kitchen 灯具安装面与宿主面一致（吊顶 2 块扣板灯 → ceiling_kitchen 2.465（2026-12-27下吊350）；上飘窗底 3 盏明装射灯 → kitchen_north_bay 底面 2.201）', () => {
     // 2026-12-07 业主裁定：环境层改两块扣板灯；任务层改明装可调角，不再嵌底板。
     // 宿主面是 bay_sill 的底面而不是任何吊顶分区（ceiling_kitchen 北界已收到飘窗前缘 z=-0.215）。
     const electrical = parseElectricalPoints(read('config/electrical.yaml'));
@@ -99,7 +99,7 @@ describe('DEC-2026-10-17-R12 吸顶灯锚点迁移', () => {
       assert.ok(Math.abs((point.height ?? 0) - surfaceY) < 1e-9, `${id} 安装完成面须等于宿主面`);
     };
     for (const id of ['light_kitchen_panel_1', 'light_kitchen_panel_2']) {
-      expectHost(id, 'ceiling_kitchen', 'aluminum_buckle', 2.5);
+      expectHost(id, 'ceiling_kitchen', 'aluminum_buckle', 2.465);
     }
     for (const id of ['light_kitchen_soffit_1', 'light_kitchen_soffit_2', 'light_kitchen_soffit_3']) {
       expectHost(id, 'kitchen_north_bay', 'bay_sill', 2.201);

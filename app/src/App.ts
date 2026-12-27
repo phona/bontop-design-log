@@ -579,6 +579,12 @@ export class App {
     this.requestRender();
   }
 
+  private setCeilingXray(enabled: boolean): void {
+    this.houseScene.setCeilingXray(enabled);
+    this.syncViewPanelOptions();
+    this.requestRender();
+  }
+
   private setupRenderQuality(): void {
     const el = document.getElementById('render-quality-btn') as HTMLButtonElement | null;
     if (!el) throw new Error('App: #render-quality-btn element not found in DOM');
@@ -1640,6 +1646,16 @@ export class App {
         run: () => this.toggleTopDownView(),
       },
       {
+        id: 'view.ceiling_xray',
+        label: '吊顶透视',
+        engineeringNote: '轨道模式下强制整片不画吊顶（边吊、空调带、窗帘盒一起）；相机高过屋顶看全屋时本来就会自动不画，进到室内默认实心',
+        category: '视角',
+        available: () => this.approvalView === null,
+        unavailableReason: '审批页（全屏）打开时不可切换——先返回 3D',
+        run: () => this.setCeilingXray(!this.houseScene.isCeilingXray()),
+        getActive: () => this.houseScene.isCeilingXray(),
+      },
+      {
         id: 'overview.open',
         label: '总览菜单',
         engineeringNote: '布局切换 / 阶段方案 / 当前方案 / 窗帘 / 决策记录 / 预算 / 风险 / 归档',
@@ -1909,6 +1925,13 @@ export class App {
       this.surfaceManager.close('view');
       this.syncViewPanelOptions();
     });
+    // 吊顶透视（2026-12-26 业主裁定：默认不透视，需要时再开）。它是视角的一部分，
+    // 不进图层抽屉与「上次组合」存档——页面每次打开开关都是关的，吊顶只按
+    // 「相机在屋顶面以下实心、高过屋顶面看全屋时不画」的默认走。
+    document.getElementById('ceiling-xray-btn')?.addEventListener('click', () => {
+      this.setCeilingXray(!this.houseScene.isCeilingXray());
+      this.surfaceManager.close('view');
+    });
 
     this.surfaceManager.registerAll([
       {
@@ -2157,10 +2180,14 @@ export class App {
     this.mobileTabBar?.sync();
   }
 
-  /** 视角面板选项的激活态（轨道/第一人称；俯视由 TopDownButton 自己同步）。 */
+  /** 视角面板选项的激活态（轨道/第一人称/吊顶透视；俯视由 TopDownButton 自己同步）。 */
   private syncViewPanelOptions(): void {
     document.getElementById('view-orbit-btn')?.classList.toggle('on', this.houseScene.mode === 'orbit' && !this.houseScene.isTopDown());
     document.getElementById('view-fp-btn')?.classList.toggle('on', this.houseScene.mode === 'first-person');
+    const xrayOn = this.houseScene.isCeilingXray();
+    const xrayButton = document.getElementById('ceiling-xray-btn');
+    xrayButton?.classList.toggle('on', xrayOn);
+    xrayButton?.setAttribute('aria-pressed', String(xrayOn));
   }
 
   /** 全关：逐个调用平级 setter；未就绪的层由 setter 自身的 ready 钳制兜住。不覆盖「上次组合」存档。 */

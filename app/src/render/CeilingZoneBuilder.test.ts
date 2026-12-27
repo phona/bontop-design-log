@@ -391,6 +391,9 @@ describe('buildCeilingZone frame（框实体，2026-12-26 重构第 1 步）', (
     expect(parts).toContain('frame-step-ring');
     expect(parts).toContain('frame-fascia-line');
     expect(parts.filter((part) => part === 'vertical-arc-band')).toHaveLength(2);
+    // 2026-12-26：框实体部件不设 ceilingPersistent——与其它吊顶实体同名单管理，
+    // 轨道模式默认显示、吊顶透视开关、透视类图层半透明都覆盖到它。
+    expect(g.children.every((child) => child.userData.ceilingPersistent === undefined)).toBe(true);
     g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(g);
     expect(box.min.y).toBeCloseTo(2.60, 2); // +SLAB_EPS 2mm 抗闪烁偏移（既有口径）
@@ -434,6 +437,7 @@ describe('buildCeilingZone frame（框实体，2026-12-26 重构第 1 步）', (
     const g = buildCeilingZone(bodyZone)!;
     expect(g).not.toBeNull();
     expect(g.children.map((child) => child.userData.part)).toEqual(['frame-body']);
+    expect(g.children.every((child) => child.userData.ceilingPersistent === undefined)).toBe(true);
     g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(g);
     expect(box.min.y).toBeCloseTo(2.50, 2);

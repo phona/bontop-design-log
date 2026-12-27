@@ -226,14 +226,14 @@ test('sill_region 24 段实算 17.9721㎡（卧室/书房/厨房北矮墙已拆�
   close(front.top, 2.901, 'front 是竖面，top = sill + height');
 });
 
-test('全部贴砖 44.98539㎡ = wall_region + sill_region + pipe_box', () => {
+test('全部贴砖 44.97139㎡ = wall_region + sill_region + pipe_box', () => {
   const result = computeMasonryTakeoff(buildInput());
-  close(result.totalTileSqm, 44.985388371792915, undefined, 1e-4); // 2026-12-20 矮墙已拆 -3.349㎡、主卫防溅带 +0.0825㎡；2026-12-24 厨房北防水台 -0.60945㎡
+  close(result.totalTileSqm, 44.971388371792915, undefined, 1e-4); // 2026-12-24 厨房北防水台后 44.98539㎡；2026-12-27 厨房包管盒顶降至 2.465 -0.014㎡
   close(result.totalTileSqm, result.wallTileSqm + result.sillTileSqm + result.pipeBoxTileSqm);
-  close(result.pipeBoxTileSqm, 4.3065);
+  close(result.pipeBoxTileSqm, 4.2925);
   close(result.byRoom.master_bath.pipeBoxTileSqm, 1.0, '主卫盒两面 0.20m × 2.50m');
   close(result.byRoom.guest_bath.pipeBoxTileSqm, 2.6625, '客卫柱面（沿墙 0.865 + 侧 0.20）m × 2.50m');
-  close(result.byRoom.kitchen.pipeBoxTileSqm, 0.644, '厨房盒两面 0.20m × 1.61m（只包台面以上）');
+  close(result.byRoom.kitchen.pipeBoxTileSqm, 0.630, '厨房盒两面 0.20m × 1.575m（台面以上至吊顶完成面 2.465，2026-12-27 下吊350）');
   assert.deepEqual(Object.keys(result.byZone), ['visible'], 'C18 废止杂砖后全部 zone=visible');
   // 分区汇总必须等于全量（Codex review 5938395280 minor）：包管盒面只进了
   // 总量与 byRoom、没进 byZone 时，分区合计 35.6115㎡、总量 38.2555㎡，差 2.644㎡。
@@ -277,18 +277,18 @@ test('pipe_box 3 条：逐条盒面/板材/砂浆 + 条数', () => {
   assert.equal(result.nicheCount, 1, '客卫包管声明1个壁龛');
   assert.equal(result.nicheSingleCount, 0);
   assert.equal(result.nicheDoubleCount, 1, '2026-12-07 业主裁定改两层');
-  close(result.pipeBoxTileSqm, 4.3065);
-  close(result.pipeBoxBoardSqm, 3.169, '板材只算包管本体（0.41+0.20）×2.5，多砌段不衬板');
-  close(result.pipeBoxMortarCum, 0.282824775, undefined, 1e-6);
+  close(result.pipeBoxTileSqm, 4.2925);
+  close(result.pipeBoxBoardSqm, 3.155, '板材只算包管本体，多砌段不衬板；2026-12-27 厨房盒顶降至 2.465，3.169→3.155');
+  close(result.pipeBoxMortarCum, 0.28175739117273474, undefined, 1e-6);
   const byId = new Map(result.pipeBoxes.map((box) => [box.id, box]));
   const mbath = byId.get('pipe_box_mbath_riser')!;
   close(mbath.heightM, 2.5);
   close(mbath.tileSqm, 1.0);
   close(mbath.mortarCum, 0.076241706, undefined, 1e-6);
   const kitchen = byId.get('pipe_box_kitchen_riser')!;
-  close(kitchen.heightM, 1.61);
-  close(kitchen.tileSqm, 0.644);
-  close(kitchen.mortarCum, 0.049099658, undefined, 1e-6);
+  close(kitchen.heightM, 1.575); // 2026-12-27 盒顶随吊顶降至 2.465
+  close(kitchen.tileSqm, 0.630);
+  close(kitchen.mortarCum, 0.048032, undefined, 1e-6);
 });
 
 test('pipe_box 双管：砂浆按管数扣除（Codex blocking①）', () => {
@@ -355,7 +355,7 @@ test('pipe_box 顶标高受净高约束：盒顶超净高即抛错，与 wall_re
   // 与 wall_region「top > clearHeight + EPS 才抛」同口径。
   const atCap: MasonryTakeoffInput = { ...base, clearHeight: 2.50 };
   assert.doesNotThrow(() => computeMasonryTakeoff(atCap));
-  close(computeMasonryTakeoff(atCap).pipeBoxTileSqm, 4.3065);
+  close(computeMasonryTakeoff(atCap).pipeBoxTileSqm, 4.2925);
 });
 
 test('pipe_box 声明与给排水立管对得上：3 条已包、阳台立管与冷凝水立管未包', () => {
