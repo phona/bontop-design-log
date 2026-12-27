@@ -3147,6 +3147,30 @@ export function buildFurnishingModel(
       { metalness: 0.55, roughness: 0.32, part: 'hood-chimney-cover', materialRole: 'fixture_metal' });
     return group;
   }
+  if (item.type === 'entry_furring_wall') {
+    if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined) {
+      throw new Error('entry_furring_wall 必须声明 width/depth/cabinetHeight');
+    }
+    // 2026-12-26 柱南面假墙（完成状态）：单板乳胶漆白（#f7f5ef = SceneBuilder DEFAULT_PAINT，
+    // 墙 provider roughness 0.85 同值），support: floor 从地坪起板；顶内延段（2.60 以上）
+    // 藏进 ceiling_entry_foyer 空腔不可见。贴墙构造不进碰撞墙表（collisionRole: structural
+    // 由声明透传，extractCollisionWalls 只收 wall/curtain_run）。不进 FIXTURE_RECIPES
+    // （golden recipes 枚举不受影响，先例 entry_half_height_cabinet / duct_cover）。
+    // materialRole 用白名单内语义最近的 end_panel（'wall_paint' 不在 FIXTURE_MATERIAL_ROLES，
+    // 未知 role 在 Blender 导出会被省略标签，先例 duct_cover 同走白名单 role）。
+    // bevel: false——墙面构造不倒角。默认 2.5mm 圆角会让共面拼接的两块在接缝处拼出一道浅槽
+    // （2026-12-27 验收：斜视见一条 1px 亮线），外棱也不该是圆的。
+    // hidden_faces（2026-12-27 验收续）：两件假墙家具精确共边处各有一面内侧接触面，抗锯齿
+    // 把前脸与内侧面混色成 1 像素级细线（封头 hidden_faces: [east]、南板 [west]）；按字段在
+    // 几何层面不生成该面的三角形（fixture-geometry 去面，非法面名抛 RangeError），不用
+    // 透明材质。方向按家具局部坐标 rotation 前方向（两件 rotation 0，局部即世界向）。
+    const group = new THREE.Group();
+    addBox(group, 'entry_furring_wall', 0, [item.width, item.cabinetHeight, item.depth],
+      [0, item.cabinetHeight / 2, 0], '#f7f5ef',
+      { roughness: 0.85, part: 'furring-board', materialRole: 'end_panel', bevel: false,
+        ...(item.hidden_faces !== undefined && item.hidden_faces.length > 0 ? { hiddenFaces: item.hidden_faces } : {}) });
+    return group;
+  }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
     // 2026-12-12 挂墙吊柜：support.kind=wall 时把柜底抬到声明 bottom（落地导台柜无 support.bottom，保持 0）。
     // 2026-12-16 烟机吊柜带：support.kind=furniture 时柜底由宿主承托面派生（host_top = 烟机顶面），同口径抬高。

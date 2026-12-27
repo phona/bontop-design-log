@@ -2664,6 +2664,15 @@ export interface FurnishingItem {
   collisionRole?: 'structural' | 'internal';
   /** 顶脸与吊顶完成面共面：只对该对象跳过吊顶装饰缝的接触误报，不放宽其它家具。 */
   ceilingContact?: 'finish';
+  /**
+   * 盒式家具哪些面不生成几何（缺省全画）。面名按家具**局部**坐标、rotation 之前的方向：
+   * +x 东、−x 西、+z 南、−z 北、+y 顶、−y 底（带 rotation 的条目按旋转前的局部方向声明）。
+   * 用途：共面拼接处两件家具的内侧接触面——两个独立网格在交界处各留一面内侧侧面，
+   * 抗锯齿把前脸与内侧面混色成 1 像素级细线（2026-12-27 验收），声明 hidden_faces 在
+   * 几何层面不生成该面的三角形。非法面名 fail-closed：摆位解算（furniture-placement
+   * resolveItem）出诊断、建模（fixture-geometry boxGeometry）抛 RangeError，不静默忽略。
+   */
+  hidden_faces?: BoxFace[];
   construction_status?: 'confirmed' | 'inferred' | 'pending';
   not_for_construction?: boolean;
   uncertainty_m?: number;
@@ -2781,6 +2790,15 @@ export const CONDENSATE_CHAIN_FURNITURE_TYPES = [
   'mb_vanity_pvc_service_chase',
 ] as const;
 export type CondensateChainFurnitureType = (typeof CONDENSATE_CHAIN_FURNITURE_TYPES)[number];
+
+/**
+ * 盒体六面名（单一实现，runtime + type 同源）：按本仓坐标系（+x 东、−x 西、+z 南、−z 北、
+ * +y 顶、−y 底），**局部**语义——带 rotation 的条目按旋转前的局部方向。消费方两处：
+ * FurnishingItem.hidden_faces（哪些面不生成几何）与 fixture-geometry 的 BoxGeometry
+ * 去面实现（group 顺序映射见 shared/render/fixture-geometry.ts）。
+ */
+export const BOX_FACES = ['east', 'west', 'north', 'south', 'top', 'bottom'] as const;
+export type BoxFace = (typeof BOX_FACES)[number];
 
 export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = {
   bed_200: { width: 2.0, depth: 2.0 }, // 2026-12-19 晚业主裁定主卧床换回2m宽（下午1.8定版作废）：北扩、南缘不动；外径含边梁2.06、采购外宽上限2.06

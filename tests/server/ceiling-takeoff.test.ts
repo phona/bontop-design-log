@@ -12,6 +12,10 @@ import {
 import { parseCeilingZones } from '../../shared/project-render-facts-schema.js';
 import { ceilingFrameFootprint, resolveCeilingFrame } from '../../shared/ceiling-frame.js';
 import { ProjectCatalog } from '../../server/project-catalog.js';
+import { resolveLayout } from '../../server/layout-resolver.js';
+import { openingsAlongWall } from '../../shared/wall-segments.js';
+import { openingEnds } from '../../shared/door-swing.js';
+import { wallFaces } from '../../shared/wall-faces.js';
 
 /**
  * 吊顶算量子系统（Phase 1）。三道防线：
@@ -388,4 +392,49 @@ test('cove_fillets 声明即抛错：上部翻弧的算量未实现，不得静�
   // 对照组：不带 cove 的同形分区照常算出
   const plain = computeCeilingTakeoff([{ ...zone, cove_fillets: undefined } as any], rooms);
   assert.equal(plain.zones.length, 1);
+});
+
+test('餐厨洞口梁底封平段完整覆盖墙厚条带（2026-12-23 口径恢复，解算器断言）', () => {
+  // 2026-12-26 框实体重构（cba5f5fe）把 ceiling_dining_frame 北带外缘收到墙面 z=1.5525 后，
+  // 洞口宽度内的墙厚条带失去吊顶覆盖、梁底 2.555 外露 90（回归，非业主裁定）。本测试用
+  // 解算器断言「洞口宽度范围内、z[厨房侧墙面, 北带外缘] 这一条被底 2.465 的石膏板封平
+  // 分区完整覆盖」——吊顶分区再改 area 边界时，洞口上方的覆盖有人断言（2026-12-27 新增
+  // ceiling_kitchen_opening_seal 时的门禁）。不钉面积字面量：x 范围来自 openingEnds、
+  // z 基准来自 wallFaces 与相邻分区声明。
+  const geo = parseYaml(readFileSync('config/layout/model-geometry.yaml', 'utf8')) as { layout?: never };
+  const wall = resolveLayout((geo.layout ?? geo) as never).walls.find((w) => w.id === 'w_kit_south')!;
+  const opening = wall.openings!.find((o) => o.id === 'kitchen_dining_sliding_door')!;
+  const ends = openingEnds(wall, opening)!;
+  const openingMinX = Math.min(ends.a.x, ends.b.x);
+  const openingMaxX = Math.max(ends.a.x, ends.b.x);
+  const span = openingsAlongWall(wall).find((s) => s.id === 'kitchen_dining_sliding_door')!;
+
+  const seal = zones.find((z) => z.id === 'ceiling_kitchen_opening_seal');
+  assert.ok(seal, '封平分区存在（12-23 口径恢复，2026-12-27 新增）');
+  const [x1, z1, x2, z2] = seal!.area!;
+  // x：封平段覆盖洞口全宽（完成状态=毛坯：cased_opening 无 door_leaf_*，finishedDoorOpenings 同值）
+  assert.ok(x1 <= openingMinX + 1e-9 && x2 >= openingMaxX - 1e-9, `封平段 x[${x1},${x2}] 覆盖洞口全宽 [${openingMinX},${openingMaxX}]（openingEnds 解算）`);
+  // z：整条墙厚被盖住——北缘贴厨房侧墙面（wallFaces 解算；东西向墙厨房在 −z 侧），南缘盖过餐厅侧墙面
+  const { thickness } = wallFaces(wall);
+  const kitchenFace = wall.z1 - thickness / 2;
+  const diningFace = wall.z1 + thickness / 2;
+  assert.ok(Math.abs(z1 - kitchenFace) < 1e-9, `封平段北缘 ${z1} 贴厨房侧墙面 ${kitchenFace}（wallFaces 解算值）`);
+  assert.ok(z2 >= diningFace - 1e-9, `封平段南缘 ${z2} 盖过餐厅侧墙面 ${diningFace}（整条墙厚在封平段下）`);
+  // 南缘与餐厅北带外缘同线：同一块石膏板连续、不留缝（12-23 口径）
+  const frame = zones.find((z) => z.id === 'ceiling_dining_frame')!;
+  assert.ok(Math.abs(z2 - frame.area![1]) < 1e-9, `封平段南缘 ${z2} = ceiling_dining_frame 北带外缘 ${frame.area![1]}，共边不留缝`);
+  // 影缝：封平段北缘与厨房铝扣板南缘之间留 5–8mm 阴影缝（12-23 口径），不硬碰也不吞掉
+  const kitchen = zones.find((z) => z.id === 'ceiling_kitchen')!;
+  const reveal = z1 - kitchen.area![3];
+  assert.ok(reveal >= 0.005 - 1e-9 && reveal <= 0.008 + 1e-9, `石膏板与铝扣板交界阴影缝 ${reveal}m 须在 5–8mm（12-23 口径）`);
+  // 梁底：封平段 host_top = 洞口顶（梁底/槽底），来自墙洞声明（openingsAlongWall span.top）
+  assert.ok(Math.abs(span.top - seal!.host_top!) < 1e-9, `封平段 host_top ${seal!.host_top} = 洞口顶 ${span.top}（梁底贴板顶）`);
+  // 同平面连贯：封平段底 = 厨房铝扣板底 = 餐厅北带底（12-23「同平面连贯」，2026-12-27 厨房下吊后 2.465）
+  const livingRoom = rooms.find((r) => r.id === 'living_dining')!;
+  const sealBottom = ceilingZoneBottomY(seal!, livingRoom.height);
+  assert.ok(Math.abs(sealBottom - byId.get('ceiling_kitchen')!.bottomY) < 1e-9, '封平段底与厨房铝扣板同平面');
+  assert.ok(Math.abs(sealBottom - byId.get('ceiling_dining_frame')!.bottomY) < 1e-9, '封平段底与餐厅北带同平面');
+  // 计价归类：石膏板平顶（unclassified 全量归零已由「只量实心分区」测试断言，此处点名）
+  assert.equal(byId.get('ceiling_kitchen_opening_seal')!.trade, 'gypsum_board');
+  assert.equal(byId.get('ceiling_kitchen_opening_seal')!.pricing_form, 'flat');
 });

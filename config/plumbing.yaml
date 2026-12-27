@@ -564,6 +564,28 @@
     reverses_if: "实测入户点与推断锚点差超过0.3m时重锚本点并重画冷水干线起点段"
     rationale: "相对位置为业主现场陈述（烟管北面），图纸无可定位水表符号/尺寸，精确坐标为井体邻位推断"
 
+# === 2026-12-26 业主裁定：入户花园给水恢复（两根冷水改走垫层），排水仍不建、花园龙头不建 ===
+- id: water_garden_cold
+  room: entry_garden
+  type: water_supply
+  absolute: true
+  x: 12.20
+  z: 2.03
+  height: 2.70
+  water_temp: cold
+  water_dn: 20
+  diameter: 0.02
+  status: inferred
+  construction_status: pending
+  not_for_construction: true
+  note: "入户花园给水端点（候选）：开发商原有穿墙孔（w_ent_south_w 门头，候选 x≈12.20）花园侧，管入花园开发商吊顶空腔即止（开发商吊顶实测板底约 2.90/完成面 2.674，2.70 在腔内）。2026-12-03 裁定「入户花园不做给排水」只被推翻给水管保留改走法这一半：排水仍不建、faucet_garden 不恢复（2026-12-16 提交 c12fc225 删除的原文见 git）。本点 absolute、inferred、not_for_construction，现场核孔位与花园内水头落点后改写。本条未决口径（卡在谁/何时解锁/何时反转/为何卡）已结构化到 blocker 字段，以 blocker 为单一真相，note 不再重复登记。"
+  blocker:
+    kind: site_measurement
+    owner: ["业主", "物业"]
+    trigger: "现场核开发商原有穿墙孔实测位置/孔径/标高（候选 x≈12.20、h≈2.70）与花园内水头落点（是否装阀/预留口）"
+    reverses_if: "孔位实测与候选差超 0.3m、孔径容不下两根 dn20+保温（并排净宽约 60mm）或花园落点另有裁定 → 重锚本点并级联改两条 water-garden-cold-* 路线末段"
+    rationale: "孔位为变更单候选值（复用原有孔不新开孔），未现场核"
+
 # === 2026-11-27 业主裁定：全屋增压泵不装、只预留（reserve-only）===
 # 2026-12-03 冻结：pump_reserve 是柜内预留包络，不是给水管线端点；锚定厨房东北地柜，
 # 正常 3D 隐藏，仅 MEP/预留检视层显示中性线框；不进算量、路由、topology 或验收必装项。

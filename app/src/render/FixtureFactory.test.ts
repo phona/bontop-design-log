@@ -201,6 +201,47 @@ describe('entry storage fixtures', () => {
     expect(sharedFixtures.buildFurnishingModel({ ...base, screen: false })).not.toBeNull();
   });
 
+  it('builds entry_furring_wall with hidden_faces removed from the box geometry (共面接缝去面)', () => {
+    // 两件假墙家具（config/house.yaml 口径）：封头 hidden_faces [east]、南板 [west]——
+    // 共面拼接处（x=11.1055）的内侧接触面不生成三角形，消除交界处抗锯齿混色细线。
+    const capWest: FurnishingItem = {
+      type: 'entry_furring_wall', id: 'ld.entry_furring_wall_cap_west',
+      support: { kind: 'floor' }, x: 10.9855, z: 2.535, rotation: 0,
+      width: 0.24, depth: 0.17, cabinetHeight: 2.78,
+      hidden_faces: ['east'],
+    };
+    const southBoard: FurnishingItem = {
+      type: 'entry_furring_wall', id: 'ld.entry_furring_wall_south',
+      support: { kind: 'floor' }, x: 11.35545, z: 2.595, rotation: 0,
+      width: 0.4999, depth: 0.05, cabinetHeight: 2.78,
+      hidden_faces: ['west'],
+    };
+    for (const [item, hiddenNormalX] of [[capWest, 1], [southBoard, -1]] as const) {
+      const model = sharedFixtures.buildFurnishingModel(item);
+      expect(model).not.toBeNull();
+      const mesh = model!.children[0] as THREE.Mesh;
+      expect(mesh.userData.part).toBe('furring-board');
+      expect(mesh.geometry.getIndex()!.count, `${item.id} 少一面 = 少 2 三角形`).toBe(30);
+      const normals = mesh.geometry.getAttribute('normal');
+      const xs = new Set<number>();
+      for (let v = 0; v < normals.count; v++) {
+        const i = mesh.geometry.getIndex()!.getX(v);
+        xs.add(Math.round(normals.getX(i)));
+      }
+      expect(xs.has(hiddenNormalX), `${item.id} 不得再有 x=${hiddenNormalX} 的内侧面`).toBe(false);
+      expect(xs.has(-hiddenNormalX), `${item.id} 对侧面必须保留`).toBe(true);
+      // AABB 不变（顶点属性保留，只删索引）：盒尺寸照声明
+      mesh.updateMatrixWorld(true);
+      const size = new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3());
+      expect(size.x).toBeCloseTo(item.width ?? 0, 6);
+      expect(size.y).toBeCloseTo(item.cabinetHeight ?? 0, 6);
+      expect(size.z).toBeCloseTo(item.depth ?? 0, 6);
+    }
+    // 未声明 hidden_faces 仍全画 12 三角形（缺省行为不变）
+    const plain = sharedFixtures.buildFurnishingModel({ ...capWest, hidden_faces: undefined });
+    expect((plain!.children[0] as THREE.Mesh).geometry.getIndex()!.count).toBe(36);
+  });
+
   it('routes furniture glass through the registered material provider on every scene build', () => {
     const item: FurnishingItem = {
       type: 'entry_half_height_cabinet',

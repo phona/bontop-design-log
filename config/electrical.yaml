@@ -1181,14 +1181,16 @@
 - id: sock_foyer_sensor_night
   status: inferred
   room: living_dining
-  wall: w_blk_north
-  wall_side: south
-  along: 0.06
-  face_offset: 0.04
   type: socket
+  mount:
+    furniture_id: ld.entry_furring_wall_cap_west
+    face: south
+    along: 0.18        # 沿南脸自 minX(10.8655) 向东 0.18 → x=11.0455，与旧沿墙位逐毫米同点
+    face_offset: 0     # 落在石膏板完成面 z=2.62 上（板面即安装面）
+    surface_gap: 0.003
   height: 0.30
   count: 1
-  note: "2026-12-09 业主裁定：玄关带感应夜灯的插座，标准五孔（非 USB 款）1 位，紧挨玄关矮柜西北角的短墙、入户门内侧。w_blk_north 南脸（入户侧），沿位 0.06、face_offset 0.04、h=0.30，解算平面 (11.0455,2.61)，距矮柜约 0.098m、无遮挡（解算证据 design-fix-plan-20261208/pos2/final-points.json C 点 backup；柜面东脸 h=0.30 落在门板上装不了，故取墙面备选）。回路归 ordinary_power_living（与同区域既有普通插座同路，按 electrical-topology.yaml 既有归属），已登记 member_point_ids。目标墙为实体短墙、非 suppress；平面位置只有 wall+wall_side+along 解算器一个来源，x/z 不手写。感应夜灯外挂由插座供电，SKU/底盒深度待深化实测。2026-12-14 业主裁定 CTRL-12：插座自带夜灯必须光控 + 人体/触摸感应。2026-12-14 业主裁定 PUB-05：可视门铃/门口监控不加点位；业主称门内开发商有预留，待量房开箱核实后登记（OI-106），本期不补五孔/穿门管。"
+  note: "2026-12-09 业主裁定：玄关带感应夜灯的插座，标准五孔（非 USB 款）1 位，紧挨玄关矮柜西北角的短墙、入户门内侧。w_blk_north 南脸（入户侧），沿位 0.06、face_offset 0.04、h=0.30，解算平面 (11.0455,2.61)，距矮柜约 0.098m、无遮挡（解算证据 design-fix-plan-20261208/pos2/final-points.json C 点 backup；柜面东脸 h=0.30 落在门板上装不了，故取墙面备选）。回路归 ordinary_power_living（与同区域既有普通插座同路，按 electrical-topology.yaml 既有归属），已登记 member_point_ids。目标墙为实体短墙、非 suppress；平面位置只有 wall+wall_side+along 解算器一个来源，x/z 不手写。感应夜灯外挂由插座供电，SKU/底盒深度待深化实测。2026-12-14 业主裁定 CTRL-12：插座自带夜灯必须光控 + 人体/触摸感应。2026-12-14 业主裁定 PUB-05：可视门铃/门口监控不加点位；业主称门内开发商有预留，待量房开箱核实后登记（OI-106），本期不补五孔/穿门管。2026-12-26 业主裁定柱南面假墙（ld.entry_furring_wall_cap_west/_south，完成面 z=2.62）后，本点由 w_blk_north 南脸 along 0.06 / face_offset 0.04（解算 z=2.61）改挂假墙西封头南脸：along 0.18、板面 face_offset 0、surface_gap 0.003，解算 (11.0455, 2.62)——假墙动则插座自动跟随。底盒装石膏板面，板后空腔走线（strong-power-foyer-sensor-night 下引段落管槽，板后不贴板）。原 w_blk_north 南脸挂载口径作废（墙几何未动，作废的只是挂载面选择）。2026-12-14 业主裁定 CTRL-12 / PUB-05 维持不变。"
 
 # 墓碑（2026-12-19 走廊三键合并）：switch_dining（餐灯双控单键，w_gbath_south_entry南脸
 # along1.3886/h1.30）删除——餐灯双控并入switch_living_corridor三键键2
