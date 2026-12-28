@@ -2082,6 +2082,18 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    // 2026-12-28 业主裁定（六台美的 P-SS 内机电源）：吊顶腔内接线盒——固定布线的接线点，
+    // 无插座面板、无插孔、不用插头（说明书第05页「室内机禁止用插头供电」）。与 socket 配方
+    // 同样的 86 盒体量（六点声明「盒高 86 以标高为中心」），但前脸只有盒体 + 端子小盖，
+    // 刻意不画 faceplate/receptacle，读不出「插座」。
+    type: 'junction_box',
+    parts: [
+      { shape: 'box', size: [0.086, 0.086, 0.043], position: [0, 0, -0.005], color: '#dfe3e5', roughness: 0.52, part: 'junction-box-body', materialRole: 'fixture_body' },
+      { shape: 'box', size: [0.070, 0.070, 0.006], position: [0, 0, 0.018], color: '#c8ccd0', roughness: 0.55, part: 'junction-box-terminal-cover', materialRole: 'faceplate' },
+      { shape: 'box', size: [0.034, 0.010, 0.004], position: [0, 0.014, 0.022], color: '#4b5358', roughness: 0.72, part: 'junction-box-terminal-strip', materialRole: 'receptacle' },
+    ],
+  },
+  {
     type: 'network',
     parts: [
       { shape: 'box', size: [0.08, 0.08, 0.02], position: [0, 0, 0], color: '#f7f8f8', roughness: 0.38, part: 'network-faceplate', materialRole: 'faceplate' },

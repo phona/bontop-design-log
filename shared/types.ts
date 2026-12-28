@@ -1513,7 +1513,11 @@ export type ElectricalPointType =
   | 'night_light'
   // 2026-12-11 玄关感应开灯：吸顶式人体感应器（PIR），进门即亮玄关筒灯，墙控开关保留作备用；
   // 触发位置与灯位真实落位，不只写文字。
-  | 'motion_sensor';
+  | 'motion_sensor'
+  // 2026-12-28 业主裁定（六台美的 P-SS 内机电源）：固定布线的接线点——吊顶内装接线盒 +
+  // 固定线管，不装插座面板、不用插头（说明书第05页「室内机禁止用插头供电」）。id 保留
+  // sock_ 前缀仅为引用稳定（见 config/electrical.yaml 六条 sock_*_ac 的 note）。
+  | 'junction_box';
 
 export type ElectricalPointStatus = 'measured' | 'likely' | 'inferred' | 'pending';
 
