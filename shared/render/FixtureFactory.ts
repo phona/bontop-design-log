@@ -81,7 +81,7 @@ export interface KitchenSinkSpec {
   width?: number;
   /** 盆体开孔深（局部 z，m）；缺省 0.40。局部 -z 为靠墙/龙头侧，+z 为站人侧。 */
   depth?: number;
-  /** 台面完成面标高（m）；缺省 0.89（kitchen.sink support.surface）。 */
+  /** 台面完成面标高（m）；缺省 0.90（kitchen.sink support.surface）。 */
   countertopY?: number;
   /** 盆深（台面到盆底外侧，m）；缺省 0.20。 */
   basinDepth?: number;
@@ -705,7 +705,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m，配方形脚踏；
-    // 与 0.91m 台面形成约 0.25m 座面差，短时早餐使用。
+    // 与0.90m导台台面形成约0.24m座面差，短时早餐使用。
     type: 'stool_round',
     parts: [
       { shape: 'lathe', size: [0.34, 0.05, 0.34], profile: [[0, 0], [0.155, 0], [0.17, 0.008], [0.17, 0.042], [0.155, 0.05], [0, 0.05]], position: [0, 0.635, 0], color: '#e8e0d4', part: 'seat', materialRole: 'upholstery' },
@@ -952,31 +952,31 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 双眼嵌入式燃气灶（猛火灶3 面板 780×440）：台面顶 y=0.89，面板顶 0.892 微凸；
+    // 双眼嵌入式燃气灶（猛火灶3 面板 780×440）：台面顶 y=0.90，面板顶 0.902 微凸；
     // 局部 +z 为靠墙侧（rotation=90 后朝东墙），旋钮在局部 -z 前沿、双炉头沿局部 x 左右排。
     type: 'gas_stove',
     parts: [
-      { shape: 'box', size: [0.78, 0.006, 0.44], position: [0, 0.889, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
+      { shape: 'box', size: [0.78, 0.006, 0.44], position: [0, 0.899, 0], color: '#1b2024', roughness: 0.18, part: 'cooktop-surface', materialRole: 'cooktop_surface' },
       // 双炉头：中心距 380（x=±0.19），偏靠墙侧 z=+0.03 给前沿旋钮留带。
-      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [-0.19, 0.897, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-base', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [-0.19, 0.900, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-left-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [-0.19, 0.903, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-cap', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [0.19, 0.897, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-base', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [0.19, 0.900, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-right-ring', materialRole: 'cooktop_burner' },
-      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [0.19, 0.903, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-cap', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [-0.19, 0.907, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-base', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [-0.19, 0.910, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-left-ring', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [-0.19, 0.913, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-left-cap', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.085, 0.010, 0.085], position: [0.19, 0.907, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-base', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.055, 0.016, 0.055], position: [0.19, 0.910, 0.03], color: '#242424', metalness: 0.4, roughness: 0.4, part: 'burner-right-ring', materialRole: 'cooktop_burner' },
+      { shape: 'cylinder', size: [0.028, 0.022, 0.028], position: [0.19, 0.913, 0.03], color: '#171717', metalness: 0.35, roughness: 0.45, part: 'burner-right-cap', materialRole: 'cooktop_burner' },
       // 锅支架十字条（每眼两条），坐炉头外圈。
-      { shape: 'box', size: [0.20, 0.008, 0.018], position: [-0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-x', materialRole: 'cooktop_burner' },
-      { shape: 'box', size: [0.018, 0.008, 0.20], position: [-0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-z', materialRole: 'cooktop_burner' },
-      { shape: 'box', size: [0.20, 0.008, 0.018], position: [0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-x', materialRole: 'cooktop_burner' },
-      { shape: 'box', size: [0.018, 0.008, 0.20], position: [0.19, 0.906, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-z', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.20, 0.008, 0.018], position: [-0.19, 0.916, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-x', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.018, 0.008, 0.20], position: [-0.19, 0.916, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-left-z', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.20, 0.008, 0.018], position: [0.19, 0.916, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-x', materialRole: 'cooktop_burner' },
+      { shape: 'box', size: [0.018, 0.008, 0.20], position: [0.19, 0.916, 0.03], color: '#2a2a2a', metalness: 0.3, roughness: 0.5, part: 'grate-right-z', materialRole: 'cooktop_burner' },
       // 双旋钮在前沿（局部 -z，朝西入房侧）。
-      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [-0.19, 0.904, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-left', materialRole: 'hardware' },
-      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [0.19, 0.904, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-right', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [-0.19, 0.914, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-left', materialRole: 'hardware' },
+      { shape: 'cylinder', size: [0.026, 0.024, 0.026], position: [0.19, 0.914, -0.165], color: '#9b9b9b', metalness: 0.7, roughness: 0.3, part: 'knob-right', materialRole: 'hardware' },
     ],
   },
   {
     // 建模基准 CXW-120-MJ12 米家新欧式3巨能吸Pro：896×375×663mm 顶侧一体。
-    // 底 1.625（台面0.89+挂高735中值）/ 顶 2.288，纵向由条目 cabinetHeight 与 Box3 对齐。
+    // 底 1.625（台面0.90+挂高725，仍在720–750区间）/ 顶 2.288，纵向由条目 cabinetHeight 与 Box3 对齐。
     type: 'range_hood',
     parts: [
       // 机身黑色玻璃面（2026-12-24 修正：旧银灰整块盒 + 小黑条读成大灰平板，
@@ -3208,7 +3208,7 @@ export function buildFurnishingModel(
     return buildKitchenCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight, countertopThickness: item.countertopThickness, cutouts: item.cutouts, wallSide: item.wall_side, rotation: item.rotation, curtainCavityM: item.curtain_cavity_m });
   }
   if (item.type === 'kitchen_countertop_bridge' && item.length !== undefined && item.depth !== undefined && item.countertopThickness !== undefined) {
-    return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness, curtainCavityM: item.curtain_cavity_m });
+    return buildKitchenCountertopBridge({ length: item.length, depth: item.depth, countertopThickness: item.countertopThickness, curtainCavityM: item.curtain_cavity_m, ...(item.support?.kind === 'furniture' ? { baseY: resolveSupportSurface(item.support, hosts) } : {}) });
   }
   if (item.type === 'bath_side_cabinet' && item.length !== undefined && item.depth !== undefined) {
     return buildBathSideCabinetRun({ length: item.length, depth: item.depth, cabinetHeight: item.cabinetHeight });
@@ -3243,7 +3243,7 @@ export function buildFurnishingModel(
   }
   if (item.type === 'wardrobe_180') return buildWardrobe180(item.cabinetHeight, item.width, item.depth, item.door_count);
   if (item.type === 'sink') {
-    // 台面高只认 inset 支撑声明（kitchen.sink surface 0.89）；行内 width/depth 若声明即盆开孔尺寸。
+    // 台面高只认 inset 支撑声明（kitchen.sink surface 0.90）；行内 width/depth 若声明即盆开孔尺寸。
     return buildKitchenSink({
       ...(item.width !== undefined ? { width: item.width } : {}),
       ...(item.depth !== undefined ? { depth: item.depth } : {}),
@@ -3624,7 +3624,7 @@ export function buildVanity(layout: VanityLayout): THREE.Group {
 /**
  * 厨房大单槽 + 鹅颈龙头（参数化，2026-12-17）。
  * 此前 sink 只有 0.56×0.42 陶瓷色块盆、无龙头，底图/渲染只能猜龙头形态；
- * 现按 2026-12-03 冻结开孔 700×400、台面 0.89 建不锈钢内胆可见的大单槽，
+ * 现按 2026-12-03 冻结开孔 700×400、台面 0.90 建不锈钢内胆可见的大单槽，
  * 龙头立在盆后沿台面上（局部 -z = 北墙侧，rotation 0 时即世界北侧）。
  * 常规尺寸：龙头高出台面 0.37、出水口距台面 0.25、伸距 0.22（落点盆心偏后，
  * 不砸盆后沿也不探身够水）；单把手在立柱东侧。材质哑光拉丝不锈钢
@@ -3634,7 +3634,7 @@ export function buildVanity(layout: VanityLayout): THREE.Group {
 export function buildKitchenSink(spec: KitchenSinkSpec = {}): THREE.Group {
   const width = spec.width ?? 0.70;
   const depth = spec.depth ?? 0.40;
-  const countertopY = spec.countertopY ?? 0.89;
+  const countertopY = spec.countertopY ?? 0.90;
   const basinDepth = spec.basinDepth ?? 0.20;
   const faucetHeight = spec.faucetHeight ?? 0.37;
   const spoutHeight = spec.spoutHeight ?? 0.25;
@@ -3753,7 +3753,7 @@ export function buildKitchenSink(spec: KitchenSinkSpec = {}): THREE.Group {
 }
 
 /** Builds an explicit countertop-only bridge; it never creates cabinet geometry. */
-export function buildKitchenCountertopBridge(spec: { length: number; depth: number; countertopThickness: number; curtainCavityM?: number }): THREE.Group {
+export function buildKitchenCountertopBridge(spec: { length: number; depth: number; countertopThickness: number; curtainCavityM?: number; baseY?: number }): THREE.Group {
   const group = new THREE.Group();
   // 幕墙橱柜（2026-12-16）：桥位台面后伸跨过柜后空腔，后沿距墙面约 4mm 伸缩缝
   // （中性防霉耐候胶接铝框/墙面、不顶玻璃）；本地 -z 为北墙侧（rotation 0）。
@@ -3762,13 +3762,14 @@ export function buildKitchenCountertopBridge(spec: { length: number; depth: numb
     throw new RangeError(`curtain_cavity_m 须在 0.05–0.08m（收到 ${String(spec.curtainCavityM)}）`);
   }
   const extension = cavity > 0 ? cavity - 0.004 : 0;
-  addBox(group, 'kitchen_countertop_bridge', 0, [spec.length, spec.countertopThickness, spec.depth + extension], [0, 0.86 + spec.countertopThickness / 2, -extension / 2], '#e8e6e0', {
+  const baseY = spec.baseY ?? 0.86;
+  addBox(group, 'kitchen_countertop_bridge', 0, [spec.length, spec.countertopThickness, spec.depth + extension], [0, baseY + spec.countertopThickness / 2, -extension / 2], '#e8e6e0', {
     part: 'countertop-bridge',
     materialRole: 'countertop',
   }, 'countertop');
   if (cavity > 0) {
     addBox(group, 'kitchen_countertop_bridge', 1, [spec.length, 0.025, 0.015],
-      [0, 0.86 + spec.countertopThickness + 0.0125, -(spec.depth / 2 + extension) + 0.01], '#d8d5cc',
+      [0, baseY + spec.countertopThickness + 0.0125, -(spec.depth / 2 + extension) + 0.01], '#d8d5cc',
       { part: 'curtain-rear-water-stop', materialRole: 'countertop' }, 'countertop');
   }
   return group;

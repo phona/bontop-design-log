@@ -251,10 +251,31 @@ function metadata(point: ElectricalPoint | PlumbingPoint, category: 'electrical'
 function buildElectrical(point: ElectricalPoint, pointWalls: ReadonlyMap<string, PointWall> | undefined, mountHosts?: ReadonlyMap<string, PointMountHost>, siblings?: ReadonlyMap<string, PointPlacementInput>): { model: THREE.Group | null; diagnostic?: string } {
   const fixtureType = FIXTURE_TYPES[point.type];
   if (!fixtureType) return { model: null };
-  const model = point.appearance?.style === 'warm_white_matte_modular'
+  const singlePanel = point.appearance?.style === 'warm_white_matte_modular'
     ? buildWarmWhiteModularElectrical(point)
     : buildFixture(fixtureType);
-  if (!model) return { model: null };
+  if (!singlePanel) return { model: null };
+  // 插座 count 是并排86面板数，along 为整组中心；开关 count 是同一面板键数，
+  // 网口 count 是同一面板端口数，均不展开。带 panel_group 的床头五孔+USB
+  // 已由相邻独立点位组成双联框，count 也不再展开，避免重复画板。
+  const panelCount = point.type === 'socket' && !point.appearance?.panel_group && (point.wall || point.mount)
+    ? Math.max(1, Math.floor(point.count ?? 1))
+    : 1;
+  let model: THREE.Group;
+  if (panelCount > 1) {
+    model = new THREE.Group();
+    for (let index = 0; index < panelCount; index++) {
+      const panel = singlePanel.clone(true);
+      panel.name = `socket-panel-${index + 1}`;
+      panel.position.x = (index - (panelCount - 1) / 2) * 0.086;
+      panel.traverse((child) => {
+        if (child !== panel) child.userData = { ...child.userData, panelIndex: index + 1 };
+      });
+      model.add(panel);
+    }
+  } else {
+    model = singlePanel;
+  }
   const dimensions = PANEL_DIMENSIONS[point.type];
   const panelHeight = dimensions ? (point.body_height ?? point.height ?? dimensions.height) : undefined;
   const mountHeight = dimensions ? (point.mount_height ?? 0) : undefined;
@@ -271,6 +292,7 @@ function buildElectrical(point: ElectricalPoint, pointWalls: ReadonlyMap<string,
     label: point.type === 'strong_panel' ? '强电箱' : point.type === 'weak_panel' ? '弱电箱' : point.type === 'ac_controller' ? '线控器' : point.type === 'junction_box' ? '接线盒' : undefined,
     status: point.status,
     position_status: point.position_status,
+    panelCount,
     mount_height: dimensions ? mountHeight : undefined,
     body_height: dimensions ? panelHeight : undefined,
     recessed: dimensions ? true : undefined,

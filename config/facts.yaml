@@ -2078,7 +2078,7 @@ contracts:
     unit: ㎡
     tolerance: 0.005
     compare:
-      - { label: 'house.yaml 柜体段几何（3 段 length 求和 × cabinetHeight 0.86）', value: 'dataset:budget.cabinet.projectedAreaSqm' }
+      - { label: 'house.yaml 柜体段几何（主橱柜5段+西南下柜共6段 cabinetHeight 均为0.87，长×柜高求和）', value: 'dataset:budget.cabinet.projectedAreaSqm' }
       - { label: 'control.yaml COST-110-01 quantity_declared 登记值', value: 'yaml:schedule/phase-1/control.yaml#COST-110-01.quantity_declared.projected_area_sqm' }
       - { label: '预算实际计价量（快照 lineItems topic=cabinet）', value: 'dataset:budget.line_items.cabinet' }
 
