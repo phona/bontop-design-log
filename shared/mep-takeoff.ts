@@ -237,7 +237,10 @@ export function parseWireSizeMm2(raw: string | undefined): string | null {
 const SUPPLY_TYPES = new Set(['faucet', 'toilet', 'shower', 'shower_inlet', 'washer', 'faucet_outdoor', 'water_supply', 'water_heater']);
 // reserve-only 包络不是管线端点：即使漏配 non_mep_items，也不能进入覆盖度/采购量。
 const NON_MEP_PLUMBING_TYPES = new Set(['pump_reserve']);
-const BOX_TYPES = new Set(['socket', 'floor_socket', 'switch', 'switch_2way', 'network', 'usb']);
+// junction_box（2026-12-28 内机电源接线盒）计入底盒数：接线盒本身就是一只预埋/吊顶内盒体
+// （六点声明 86 盒高、以标高为中心），不数会让采购/交底静默少 5 只盒；sock_child_ac 双
+// pending 的算量延期判定在上游 isDeferredElectricalPoint，与本集合无关。
+const BOX_TYPES = new Set(['socket', 'floor_socket', 'switch', 'switch_2way', 'network', 'usb', 'junction_box']);
 
 type PipeSegmentSpec = {
   fromIndex: number;

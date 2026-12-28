@@ -16,7 +16,10 @@ import { lintPointDuctExclusions } from './point-duct-exclusion.js';
 const LIGHT_TYPES = new Set(['ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light']);
 const PANEL_TYPES = new Set(['strong_panel', 'weak_panel']);
 const ORDINARY_POWER_TYPES = new Set(['socket', 'usb', 'floor_socket']);
-const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES, 'motion_sensor']);
+// 2026-12-28 内机电源接线盒（junction_box）：固定布线的负载接线点，可作 hvac_power 等
+// 专用回路成员（不加进 ORDINARY_POWER_TYPES——普通插座回路的「全员插座」规则与 ≤30mA
+// RCD 规则都不该被接线盒触发）。
+const POWERABLE_TYPES = new Set([...ORDINARY_POWER_TYPES, ...LIGHT_TYPES, 'motion_sensor', 'junction_box']);
 // 2026-12-11 玄关感应开灯：感应器是照明回路的控制件（约 2–3W 负载、取自所控灯具同一回路的常火），
 // 不是灯具本身。lighting_member_not_light 对它豁免——豁免只及控制件，插座/面板等非灯具仍照常报错。
 const CONTROL_DEVICE_TYPES = new Set(['motion_sensor']);
@@ -41,7 +44,7 @@ const NEUTRAL_DECLARATION = /零线|中性线|neutral/i;
 //     同落 (7.20,4.10) h1.3）。判据：同 room、平面距离 <0.05m、|height 差| <0.15m、双方均为强电类型。
 //     豁免：① 弱电（network/weak_panel）与强电同位双联是既有设计口径（强电集合本就不含弱电，此处双保险）；
 //     ② appearance.panel_group.id 相同 = 已声明的 86mm 双联面板（同组两位不是重叠错误）。
-const STRONG_POWER_TYPES = new Set(['socket', 'switch', 'switch_2way', 'ac_controller', 'night_light', 'floor_socket']);
+const STRONG_POWER_TYPES = new Set(['socket', 'switch', 'switch_2way', 'ac_controller', 'night_light', 'floor_socket', 'junction_box']);
 const WEAK_COLOCATION_TYPES = new Set(['network', 'weak_panel']);
 const POINT_COLLISION_PLANAR_M = 0.05;
 const POINT_COLLISION_HEIGHT_M = 0.15;
