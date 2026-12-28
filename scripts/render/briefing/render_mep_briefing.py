@@ -149,6 +149,7 @@ LEADER_ANCHOR_TOLERANCE_MM = 2.0
 TYPE_LABEL = {
     "socket": "插座", "floor_socket": "地插", "switch": "开关",
     "switch_2way": "双控开关", "network": "网口", "ac_controller": "线控面板",
+    "junction_box": "接线盒",
     "strong_panel": "强电箱", "weak_panel": "弱电箱", "dome": "吸顶灯",
     "downlight": "筒灯", "ceiling_light": "顶灯", "night_light": "夜灯",
     "motion_sensor": "感应器", "faucet": "龙头", "drain": "排水口",
@@ -2058,7 +2059,8 @@ def region_index_for_point(data, point: dict) -> int:
 
 ELECTRIC_TYPES = {
     "socket", "floor_socket", "switch", "switch_2way", "network",
-    "ac_controller", "strong_panel", "weak_panel", "dome", "downlight",
+    "ac_controller", "junction_box",
+    "strong_panel", "weak_panel", "dome", "downlight",
     "ceiling_light", "night_light", "motion_sensor",
 }
 

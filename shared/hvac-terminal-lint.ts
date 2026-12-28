@@ -146,6 +146,33 @@ export const LD_DECO_INTENTIONAL_BLANKS: readonly LdDecoIntentionalBlank[] = [
     mount_face: 'west', z: 10.6655, x1: 4.11, x2: 4.30, axis: 'z',
     basis: '2026-12-26 端点修正：餐厅框东立面行南段实心封板空白（与玄关行同面不同界，各登记一份）',
   },
+  // ── 2026-12-28 双出风面板（业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」，
+  //    美的P-SS室内机说明书第13页「双出风工程面板」）：五台内机底面板两条工程面板行 + 三间
+  //    侧出加长开孔后的盲段行，行外实心吊顶/封板为有意空白（与餐厅 42 机底面板同款口径）。
+  //    axis=x 底面行：z 为行平面（世界 z），x1/x2 为沿 x 的空白起止。
+  { mount_face: 'bottom', z: 5.4425, x1: 7.4005, x2: 10.05, basis: '2026-12-28 双出风面板：71机下出工程面板行（z=5.4425，条80+间隔180+回风条185 对机身居中，开孔1500 x[10.05,11.55]）西端以西至带西界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.4425, x1: 11.55, x2: 13.4704, basis: '2026-12-28 双出风面板：71机下出行东端 11.55 以东至带东界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.13, x1: 7.4005, x2: 10.05, basis: '2026-12-28 双出风面板：71机回风工程面板行（z=5.13，开孔1500 x[10.05,11.55]）西端以西实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.13, x1: 11.55, x2: 13.4704, basis: '2026-12-28 双出风面板：71机回风行东端以东实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 4.96375, x1: 0.1804, x2: 1.5154, basis: '2026-12-28 双出风面板：56机下出工程面板行（z=4.96375，开孔1500 x[1.5154,3.0154]）西端以西至假梁西界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 4.96375, x1: 3.0154, x2: 4.2654, basis: '2026-12-28 双出风面板：56机下出行东端以东至假梁东界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 4.65125, x1: 0.1804, x2: 1.5154, basis: '2026-12-28 双出风面板：56机回风工程面板行（z=4.65125）西端以西实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 4.65125, x1: 3.0154, x2: 4.2654, basis: '2026-12-28 双出风面板：56机回风行东端以东实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 4.837, x1: 14.4704, x2: 16.4505, basis: '2026-12-28 双出风面板：客房下出工程面板行（z=4.837，开孔1000 x[13.4704,14.4704] 西端贴带西缘）东端以东至带东界实心吊顶有意空白；面板西贴带缘系避让开放格前脸 x14.46 的西移取整，东端 14.4704 超前脸 10.4mm 登记（纸模定位复核）' },
+  { mount_face: 'bottom', z: 4.5245, x1: 14.4704, x2: 16.4505, basis: '2026-12-28 双出风面板：客房回风工程面板行（z=4.5245）东端以东实心吊顶有意空白' },
+  { mount_face: 'south', z: 4.9895, x1: 14.4704, x2: 16.4505, basis: '2026-12-28 双出风面板：客房侧出开孔加长到1000 x[13.4704,14.4704]（功能676居中+盲段162x2）后东段实心封板有意空白' },
+  { mount_face: 'bottom', z: 5.7975, x1: 6.0654, x2: 6.1354, basis: '2026-12-28 双出风面板：书房下出工程面板行（z=5.7975，开孔1000 x[6.1354,7.1354]）西端以西至盒西界（北柜东脸）实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.7975, x1: 7.1354, x2: 7.263, basis: '2026-12-28 双出风面板：书房下出行东端以东至盒东界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.485, x1: 6.0654, x2: 6.1354, basis: '2026-12-28 双出风面板：书房回风工程面板行（z=5.485）西端以西实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 5.485, x1: 7.1354, x2: 7.263, basis: '2026-12-28 双出风面板：书房回风行东端以东实心吊顶有意空白' },
+  { mount_face: 'south', z: 5.925, x1: 6.0654, x2: 6.1354, basis: '2026-12-28 双出风面板：书房侧出开孔1000（功能676居中+盲段162x2）西段70实心封板有意空白' },
+  { mount_face: 'south', z: 5.925, x1: 7.1354, x2: 7.263, basis: '2026-12-28 双出风面板：书房侧出开孔东段127.6实心封板有意空白' },
+  { mount_face: 'bottom', z: 3.2675, x1: 2.7755, x2: 4.70, basis: '2026-12-28 双出风面板：儿童房下出工程面板行（z=3.2675，开孔1000 x[4.70,5.70] 西端贴波浪东切点）西端以西至带西界（含波浪弧段）实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 3.2675, x1: 5.70, x2: 5.7504, basis: '2026-12-28 双出风面板：儿童房下出行东端以东至带东界实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 3.58, x1: 2.7755, x2: 4.70, basis: '2026-12-28 双出风面板：儿童房回风工程面板行（z=3.58）西端以西实心吊顶有意空白' },
+  { mount_face: 'bottom', z: 3.58, x1: 5.70, x2: 5.7504, basis: '2026-12-28 双出风面板：儿童房回风行东端以东实心吊顶有意空白' },
+  { mount_face: 'north', z: 3.145, x1: 2.7755, x2: 4.70, basis: '2026-12-28 双出风面板：儿童房侧出开孔1000（西端贴波浪东切点、功能676居中+盲段162x2）西段（波浪弧+西直段）实心封板有意空白' },
+  { mount_face: 'north', z: 3.145, x1: 5.70, x2: 5.7504, basis: '2026-12-28 双出风面板：儿童房侧出开孔东段50.4实心封板有意空白' },
 ];
 
 export interface HvacTerminalLintInput {
@@ -373,21 +400,25 @@ export function lintHvacLdDecoBandFill(input: Pick<HvacTerminalLintInput, 'termi
       else rows.push({ mountFace: terminal.mount_face, plane, axis: rowAxis(terminal), segments: [segment] });
     }
 
-    const blanksFor = (row: Row): LdDecoIntentionalBlank[] => LD_DECO_INTENTIONAL_BLANKS.filter((blank) =>
+    const blanksFor = (row: Row, bandStart: number, bandEnd: number): LdDecoIntentionalBlank[] => LD_DECO_INTENTIONAL_BLANKS.filter((blank) =>
       blank.mount_face === row.mountFace && (blank.axis ?? 'x') === row.axis
-      && Math.abs(blank.z - row.plane) <= LD_DECO_ROW_EPSILON_M).sort((a, b) => a.x1 - b.x1);
+      && Math.abs(blank.z - row.plane) <= LD_DECO_ROW_EPSILON_M
+      && blank.x1 < bandEnd + LD_DECO_EXACT_EPSILON_M && blank.x2 > bandStart - LD_DECO_EXACT_EPSILON_M).sort((a, b) => a.x1 - b.x1);
 
     for (const row of rows) {
       const hasDeco = row.segments.some((segment) => segment.terminal.kind === 'decorative_louver');
-      const blanks = blanksFor(row);
-      // 无装饰段但登记了有意空白的行同样执法铺满（2026-12-26 71侧槽1.8m：
-      // 南行只剩功能槽+两侧实心封板空白，槽长漂移必须红，不因删装饰段失守）。
-      if (!hasDeco && blanks.length === 0) continue;
       // 框实体带边界取内轮廓（立面边在轮廓上），不取外矩形 area——
       // 北带外缘不是东立面百叶行的铺满边界（2026-12-26 框迁移）。
       const contour = (band as { frame?: { contour: [number, number, number, number] } }).frame?.contour;
       const bandStart = row.axis === 'z' ? (contour ? contour[1] : area[1]) : (contour ? contour[0] : area[0]);
       const bandEnd = row.axis === 'z' ? (contour ? contour[3] : area[3]) : (contour ? contour[2] : area[2]);
+      // 空白按带取（2026-12-28 双出风面板：不同带的行平面可能落在 5mm 行分组容差内
+      // ——主卧回风行 z=4.65125 与客房底面板行 z=4.6545——空白登记只对落在其带范围内的行生效，
+      // 不跨带串扰（否则甲带的空白会把乙带的无装饰行误拉进铺满执法）。
+      const blanks = blanksFor(row, bandStart, bandEnd);
+      // 无装饰段但登记了有意空白的行同样执法铺满（2026-12-26 71侧槽1.8m：
+      // 南行只剩功能槽+两侧实心封板空白，槽长漂移必须红，不因删装饰段失守）。
+      if (!hasDeco && blanks.length === 0) continue;
       const rowId = `行 (${band.id} ${row.mountFace}, ${row.axis === 'z' ? 'x' : 'z'}=${row.plane})`;
       for (const segment of row.segments) {
         if (segment.start < bandStart - LD_DECO_EXACT_EPSILON_M || segment.end > bandEnd + LD_DECO_EXACT_EPSILON_M) {

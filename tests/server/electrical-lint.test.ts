@@ -371,3 +371,35 @@ test('along_host cycle in electrical points surfaces a placement error per membe
   assert.equal(hits.length, 2, `expected both cycle members to fail closed; errors: ${JSON.stringify(result.errors)}`);
   assert.deepEqual(hits.map((issue) => issue.id).sort(), ['sock_probe_a', 'sock_probe_b']);
 });
+
+// ── 2026-12-28 内机电源接线盒（junction_box）─────────────────────────────────
+// 业主裁定按美的 P-SS 说明书第05页「室内机禁止用插头供电」：六台内机取电点改吊顶内
+// 接线盒 + 固定线管，不用插头；id 保留 sock_ 前缀仅为引用稳定、不是插座。本测试钉四件事：
+// 类型落位与 note 声明、外机点不随改、hvac_power 回路成员合法性（junction_box 在
+// POWERABLE_TYPES，不得再报 member_not_powerable）、手册线径事实登记在两条回路 note。
+test('junction_box：六点类型落位 + hvac_power 成员合法 + 手册线径事实登记', () => {
+  const topology = parseElectricalTopology(raw, points) as ElectricalTopology;
+  const result = lint(topology, points);
+  const six = ['sock_living_ac', 'sock_dining_ac', 'sock_master_ac', 'sock_parent_ac', 'sock_child_ac', 'sock_study_ac'];
+  for (const id of six) {
+    const point = pointMap.get(id)!;
+    assert.equal(point.type, 'junction_box', `${id} 类型应为 junction_box（id 保留 sock_ 前缀仅为引用稳定）`);
+    assert.match(point.note ?? '', /室内机禁止用插头供电/, `${id} 的 note 须引用说明书禁插条款`);
+    assert.match(point.note ?? '', /接线盒/, `${id} 的 note 须写明接线盒`);
+    assert.match(point.note ?? '', /不是插座/, `${id} 的 note 须声明不是插座`);
+    assert.equal(isSocket(point), false, `${id} 不得再按插座口径对待（RCD/防溅/普通插座规则都不适用）`);
+  }
+  assert.equal(pointMap.get('sock_vrf_outdoor_a2')?.type, 'socket', '外机点不在 2026-12-28 裁定范围，仍为 socket');
+  const hvacMembers = topology.circuits
+    .filter((circuit) => circuit.id === 'hvac_power_living' || circuit.id === 'hvac_power_bedrooms')
+    .flatMap((circuit) => circuit.member_point_ids);
+  assert.deepEqual([...hvacMembers].sort(), [...six].sort(), '六点仍归 hvac_power_living/hvac_power_bedrooms，成员关系不得随类型漂移');
+  assert.equal(result.errors.filter((i) => i.code === 'member_not_powerable').length, 0, 'junction_box 在 POWERABLE_TYPES，不得报 member_not_powerable');
+  for (const circuitId of ['hvac_power_living', 'hvac_power_bedrooms']) {
+    const note = topology.circuits.find((circuit) => circuit.id === circuitId)?.note ?? '';
+    assert.match(note, /junction_box/, `${circuitId} note 须登记 2026-12-28 类型裁定`);
+    assert.match(note, /3×1\.0mm²/, `${circuitId} note 须登记手册线径事实 3×1.0mm²（22–42 机型）`);
+    assert.match(note, /3×1\.5mm²/, `${circuitId} note 须登记手册线径事实 3×1.5mm²（56/71/80 机型）`);
+    assert.match(note, /不按手册发明断路器规格/, `${circuitId} note 须声明 breaker 不按手册发明`);
+  }
+});
