@@ -120,7 +120,7 @@
 | sock_waterbar | 插座 | 3 位 | w_gbath_east east 面 along=2.3495 face_offset=0.04 | (7.548, 3.707) | 1.2 | ordinary_power_living | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-24现场口径（业主裁定保留不返工，取代2026-12-20「柜后保留2位、h1.10」定版）：现场已开槽共4位=S1专线1位(sock_waterbar_s1)+本… |
 | sock_waterbar_s1 | 插座 | 1 位 | w_gbath_east east 面 along=2.2635 face_offset=0.04 | (7.548, 3.621) | 1.2 | dedicated_waterbar_s1 | — | 实体墙（结构未声明） | `#f4f1e6` | S1 即热饮水机专用插座（2026-12-05 走地整改批次 2 新增）：由 sock_waterbar 三位拆出，2026-12-17 随4插座并排整体南移，位于现场4位排北端位… |
 | sock_living_curtain | 插座 | 1 位 | 绝对定位声明 (13.3, 9.65) | (13.3, 9.65) | 2.7 | ordinary_power_living | — | — | `#f4f1e6` | 2026-12-26 窗帘盒下吊215盒底2.60：预留点h2.60升腔内h2.70，与走线终点高2.70对齐 |
-| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (11.5, 5.26) | (11.5, 5.26) | 2.6 | hvac_power_living | — | — | `#f4f1e6` | 2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
+| sock_living_ac | 插座 | 1 位 | 绝对定位声明 (11.5, 5.28) | (11.5, 5.28) | 2.6 | hvac_power_living | — | — | `#f4f1e6` | 2026-12-28 双出风面板改版（业主「不用封掉其中一个口呀」）：z 5.26→5.28——71机底面板回风条北缘 z=5.2225，原 z5.26 的 86 盒南缘 5.21… |
 | sock_dining_ac | 插座 | 1 位 | 绝对定位声明 (11.3679, 3.85) | (11.3679, 3.85) | 2.7 | hvac_power_living | — | — | `#f4f1e6` | status=pending；2026-12-28 业主裁定（六台内机巡检）「修」：取电插座不得压在内机机身投影内，移到机身旁、仍在吊顶腔内（插座盒高 86 以标高为中心，盒底 = 标高 − 43，须不低于腔底… |
 | switch_living_entrance | 双控开关 | 3 键 | w_cent_south west 面 along=0.3 face_offset=-0.06 | (12.8255, 2.455) | 1.3 | lighting_living_dining | control_living_dome: 双控端点；control_dining: 双控端点；control_corridor_downlight: 双控端点 | 剪力墙/inferred | `#f4f1e6` | 客厅灯光双控（入户侧 |
 | sock_kitchen_island_floor | 插座 | 2 位 | w_kit_south south 面 along=3.32 face_offset=-0.06 | (10.7205, 1.49) | 0.5 | ordinary_power_island | — | 实体墙（结构未声明） | `#f4f1e6` | 2026-12-20业主定版：岛柜餐边柜均可挪动但防撞固定（可拆连接件卸了能挪），全屋86盒通用，藏线留头口径作废 |
@@ -141,7 +141,7 @@
 | switch_study | 双控开关 | 1 位 | w_be_west east 面 along=1.263 face_offset=-0.06 | (13.5104, 5.53) | 1.3 | lighting_bedrooms | control_study_light: 两端（一开双控） | 实体墙（结构未声明） | `#f4f1e6` | 客房灯光开关（2026-10-05 功能互换，id/位置不变） |
 | ac_panel_study | 空调线控面板 | 1 位 | w_be_west east 面 along=1.383 face_offset=-0.06 | (13.5104, 5.65) | 1.3 | — | — | 实体墙（结构未声明） | `#f4f1e6` | 客房空调线控器（DEC-2026-09-08-R1 全屋六房预留线控底盒+信号线管）：与 switch_study（z=5.530）组 0.12m 间距双联，距 d_bese 完成… |
 | sock_study_curtain | 插座 | 1 位 | 绝对定位声明 (13.9539, 8.456) | (13.9539, 8.456) | 2.1 | ordinary_power_guest | — | — | `#f4f1e6` | 客房电动窗帘电源（DEC-2026-10-06-R2 移入窗帘盒（盒底 2.65m）藏电机 |
-| sock_study_ac | 插座 | 1 位 | 绝对定位声明 (14.4, 4.65) | (14.4, 4.65) | 2.6 | hvac_power_bedrooms | — | — | `#f4f1e6` | 2026-12-27 业主看图指认吊顶下的小盒是本插座并裁定「都得收到吊顶里的，不用开槽」：标高 2.5→2.6 收进吊顶腔（2.5 正压在吊顶底面 2.50 上，渲染露半个盒子） |
+| sock_study_ac | 插座 | 1 位 | 绝对定位声明 (14.4, 4.7) | (14.4, 4.7) | 2.6 | hvac_power_bedrooms | — | — | `#f4f1e6` | 2026-12-28 双出风面板改版（业主「不用封掉其中一个口呀」）：z 4.65→4.70——客房底面板改双出风工程面板（下出条 z[4.797,4.877]/中间间隔 z[4.… |
 | sock_guest_bed_l | 插座 | 1 位 | w_east_upper west 面 along=3.256 face_offset=-0.06 | (16.3905, 5.42) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f4f1e6` | status=pending；客房床头插座·北侧（2026-10-05 R15 新增 |
 | sock_guest_bed_r | 插座 | 1 位 | w_east_upper west 面 along=0.973 face_offset=-0.06 | (16.3905, 7.703) | 0.75 | ordinary_power_guest | — | 剪力墙/inferred | `#f4f1e6` | status=pending；客房床头插座·南侧（2026-10-05 R15 新增 |
 | switch_guest_bed | 双控开关 | 1 位 | w_east_upper west 面 along=1.059 face_offset=-0.06 | (16.3905, 7.617) | 0.75 | lighting_bedrooms | control_study_light: 两端（一开双控） | 剪力墙/inferred | `#f4f1e6` | 客房床头双控（DEC-2026-10-05-R15 新增）：与门边 switch_study 组双控控制客房吸顶灯 light_study_dome |
