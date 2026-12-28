@@ -110,6 +110,8 @@ objects:
     change: "supply_study 端口 size 0.70x0.22 offset 0/0.0425（status pending_adjudication）；开孔 780x280（anchor_offset 0.4996/0.1925，extend 0.04/0.04/0.03/0.03）。"
   - id: white_linear_louver 画法（shared/hvac-louver.ts + HvacGeometryBuilder.buildWhiteLinearLouver）
     change: "全屋 11 个终端同改：supply_living 1.8、supply_dining 0.7x0.148、supply_dining_down 0.08x0.644、LD-deco-entry-panel-down-north/south 0.08x0.178、LD-deco-entry-west-north/south 0.38x0.148、supply_master 3.585x0.24、supply_parent 1.0x0.168、supply_study、supply_child。功能段状态发丝线从槽口移到框内分界缝里。"
+  - id: 室内机尺寸表（美的 P-SS 手册，业主 2026-12-28 提供）
+    change: "手册外观与风口尺寸表存 survey/doujia-701-20261130/manual-indoor-dimensions.png（单位 mm）。22/28/36/42 档：机身 700x218x450、上出风口 676x148、下出风口 644x80、回风口 605x180；56/71/80 档：机身 1200x218x450、上出风口 1176x148、下出风口 1144x80、回风口 1105x180。对照现行（只核不改）：客房功能口 700x150、儿童房 676x148、书房开口 1000x168 均 ≥ 676x148；餐厅三块按手册面板排；主卧开口 3585x240、回风 1200x250，客厅功能段 1176x150、回风 1600x300——后两者的回风口大于手册回风口 1105x180，客厅回风口还长于机身 1200；主卧/客房/书房/儿童房四个 bay 的机身包络高登记 0.20，手册为 0.218。差异待业主裁，未改。"
   - id: sock_living_ac / sock_dining_ac / sock_master_ac / sock_parent_ac（2026-12-28 插座出机身）
     change: "六台内机巡检后业主「修」：四个取电插座原落在内机机身投影内。sock_living_ac x 10.50→11.50（机身 x[10.20,11.40] 东侧 100，z/标高不动）；sock_dining_ac z 3.38→3.85、标高 2.60→2.70（机身 z[3.03,3.73] 南侧 120；原盒底 2.557 低于吊顶底 2.60 露出吊顶，抬进腔 2.60–2.90）；sock_master_ac x 2.8654→3.00（bay 机身 x[1.6654,2.8654] 东侧 135）；sock_parent_ac (6.6354,5.755)→(7.08,5.70)（bay 机身 x[6.2854,6.9854] 东侧约 95，仍在边吊 z[5.315,5.935] 内；标高 2.55 时盒底 2.507，只高出腔底 7、不露底——回路 strong-ac-parent 末段无竖直腿，取 2.60 会出斜线段，故不抬）。回路 via 不动；strong-ac-dining 终点标高 2.65 与插座 2.70 的 50 差保持登记不消音。候选位非放线依据，厂家配电图出来后以其为准。"
 review:
