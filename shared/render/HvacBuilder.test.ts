@@ -4,6 +4,15 @@ import { buildHvacBuilderSources, buildHvacEntityDescriptors } from './HvacBuild
 import { buildHvacGeometry } from './HvacGeometryBuilder.js';
 import type { HvacDiagram, ProjectRenderFactsProjection } from '../types.js';
 import * as THREE from 'three';
+import {
+  WHITE_LINEAR_LOUVER_FRAME,
+  WHITE_LINEAR_LOUVER_FRAME_DEPTH,
+  WHITE_LINEAR_LOUVER_GAP,
+  WHITE_LINEAR_LOUVER_SHADOW_COLOR,
+  WHITE_LINEAR_LOUVER_SLAT_DEPTH,
+  whiteLinearLouverSlatArea,
+  whiteLinearSlatCount,
+} from '../hvac-louver.js';
 
 const diagram: HvacDiagram = {
   anchors: [
@@ -151,3 +160,95 @@ test('shared HVAC geometry renders access panels at declared length x grille_hei
   assert.deepEqual((legacyBody.geometry as THREE.BoxGeometry).parameters, { width: 0.45, height: 0.42, depth: 0.015, widthSegments: 1, heightSegments: 1, depthSegments: 1 });
   assert.equal(legacy.userData.serves_unit, undefined);
 });
+
+test('白色线型风口（2026-12-26 照参考图改）：四边窄白框、白叶为主细影缝、不露深色底', () => {
+  // 业主「一长条的百叶很丑，照参考图改」。规则断言（不钉无关数值）：外沿 = 声明尺寸；全口只有白件 +
+  // 一块中灰底板（无深灰托盘/黑线）；叶高占条距 ≥ 60%（白叶为主，缝是细线）；叶数随高度取；
+  // 叶片是薄片（厚度 < 缝宽，斜看缝里透得出底板）；状态发丝线凹在白框后面（不描在框面上）；
+  // 装不下窄白框直接抛错。
+  const build = (terminal: Record<string, unknown>) => {
+    const diagram = {
+      anchors: [],
+      terminals: [{ id: 'wl', status: 'inferred', system: 'supply_air', position: { x: 0, y: 2.7, z: 5 }, mount_face: 'south', finish: 'white_linear_louver', render_style: 'linear_slot', ...terminal }],
+      routes: [],
+      reference_constraints: [],
+    } as unknown as HvacDiagram;
+    const projection = { version: '2.0', hvac: { status: 'implemented', planId: 'A2', diagram } } as unknown as ProjectRenderFactsProjection;
+    const root = new THREE.Group();
+    const group = buildHvacGeometry(root, projection).index.terminals.get('hvac:A2:terminal:wl')!;
+    const meshes: THREE.Mesh[] = [];
+    group.traverse((child) => { if (child instanceof THREE.Mesh) meshes.push(child); });
+    root.updateMatrixWorld(true);
+    // 终端坐标系（含终端自身位置与朝向）下的外廓：窄长槽整体转 90° 后要看这个，不看局部 geometry 参数
+    const toTerminal = group.matrixWorld.clone().invert();
+    const boxInTerminal = (mesh: THREE.Mesh) => {
+      const world = new THREE.Box3().setFromObject(mesh);
+      const box = new THREE.Box3().makeEmpty();
+      for (const x of [world.min.x, world.max.x]) {
+        for (const y of [world.min.y, world.max.y]) {
+          for (const z of [world.min.z, world.max.z]) box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(toTerminal));
+        }
+      }
+      return box;
+    };
+    return meshes
+      .map((mesh) => ({
+        p: (mesh.geometry as THREE.BoxGeometry).parameters,
+        color: (mesh.material as THREE.MeshStandardMaterial).color.getHex(),
+        pos: mesh.position.toArray(),
+        rot: mesh.rotation.x,
+        size: boxInTerminal(mesh).getSize(new THREE.Vector3()).toArray(),
+        extent: (() => { const box = boxInTerminal(mesh); return [Math.max(Math.abs(box.min.x), Math.abs(box.max.x)), Math.max(Math.abs(box.min.y), Math.abs(box.max.y))]; })(),
+      }));
+  };
+  const WHITE = 0xf7f7f5;
+  const near = (actual: number, expected: number, label: string) =>
+    assert.ok(Math.abs(actual - expected) < 1e-9, `${label}: ${actual} != ${expected}`);
+
+  // 儿童房口径：0.80×0.168，整口都是百叶。
+  const full = build({ length: 0.80, grille_height: 0.168 });
+  const innerW = 0.80 - 2 * WHITE_LINEAR_LOUVER_FRAME;
+  const [slatW, fullHeight] = whiteLinearLouverSlatArea(0.80, 0.168);
+  near(Math.max(...full.map((b) => Math.abs(b.pos[0]) + b.p.width / 2)), 0.40, '外沿宽=声明 0.80（框在外沿，不外凸）');
+  near(Math.max(...full.map((b) => Math.abs(b.pos[1]) + b.p.height / 2)), 0.084, '外沿高=声明 0.168');
+  const shadow = full.filter((b) => b.color !== WHITE);
+  assert.equal(shadow.length, 1, '只有一块非白件=影灰底板（无深灰托盘、无黑线件）');
+  near(shadow[0].p.width, innerW, '底板宽=框内宽');
+  assert.ok(full.every((b) => b.color === WHITE || b.color === WHITE_LINEAR_LOUVER_SHADOW_COLOR), '全口只有白与中灰两种面');
+  const frameBars = full.filter((b) => b.p.depth === WHITE_LINEAR_LOUVER_FRAME_DEPTH);
+  assert.equal(frameBars.length, 4, '四边窄白框');
+  near(frameBars.filter((b) => b.p.height === WHITE_LINEAR_LOUVER_FRAME).length, 2, '上下框条');
+  near(frameBars.filter((b) => b.p.width === WHITE_LINEAR_LOUVER_FRAME).length, 2, '左右框条');
+  const slats = full.filter((b) => b.p.depth === WHITE_LINEAR_LOUVER_SLAT_DEPTH);
+  assert.equal(slats.length, whiteLinearSlatCount(fullHeight), '叶数随高度取');
+  assert.ok(WHITE_LINEAR_LOUVER_SLAT_DEPTH < WHITE_LINEAR_LOUVER_GAP, '叶片是薄片：厚度 < 缝宽，斜看时缝里透得出底板');
+  // 叶片平置（不斜置）：斜置厚叶会让缝里全是叶片背面，读成深灰格栅。
+  assert.ok(slats.every((b) => b.rot === 0), '叶片平置');
+  near(slats[0].p.width, slatW, '叶片宽=框内宽−分界缝');
+  const pitch = fullHeight / slats.length;
+  assert.ok(slats[0].p.height / pitch >= 0.6, `白叶为主：叶高/条距=${(slats[0].p.height / pitch).toFixed(2)} 须≥0.6`);
+  near(pitch - slats[0].p.height, WHITE_LINEAR_LOUVER_GAP, '叶间影缝=口径常数');
+  for (const [i, slat] of slats.entries()) near(slat.pos[1], -fullHeight / 2 + pitch * (i + 0.5), `第${i + 1}片位置`);
+
+  // 客房口径：0.78×0.28 面板，同一画法——矮胖面板也是白叶为主，不再读成一条细白条。
+  const tall = build({ length: 0.78, grille_height: 0.28 });
+  const tallSlats = tall.filter((b) => b.p.depth === WHITE_LINEAR_LOUVER_SLAT_DEPTH);
+  const [, tallH] = whiteLinearLouverSlatArea(0.78, 0.28);
+  assert.equal(tallSlats.length, whiteLinearSlatCount(tallH), '叶片数随高度取');
+  const tallPitch = tallH / tallSlats.length;
+  assert.ok(tallSlats[0].p.height / tallPitch >= 0.6, `矮胖面板仍白叶为主：${(tallSlats[0].p.height / tallPitch).toFixed(2)}`);
+  near(Math.max(...tall.map((b) => Math.abs(b.pos[1]) + b.p.height / 2)), 0.14, '外沿高=声明 0.28');
+
+  // 窄长槽（底面 80 宽的线槽，高 > 宽）：叶片顺长边——沿 0.644 方向是整根长叶，横过槽宽只有 3–4 根，
+  // 不排成一排排短横条的梯格；外沿仍是声明尺寸。
+  const narrow = build({ length: 0.08, grille_height: 0.644 });
+  const narrowSlats = narrow.filter((b) => b.p.depth === WHITE_LINEAR_LOUVER_SLAT_DEPTH);
+  assert.ok(narrowSlats.length >= 3 && narrowSlats.length <= 4, `80 宽的槽顺长边只有 3–4 根长叶（实际 ${narrowSlats.length}）`);
+  assert.ok(narrowSlats.every((b) => b.size[1] > 0.6 && b.size[0] < 0.06), `叶片顺长边：沿槽长 ${narrowSlats[0].size[1].toFixed(3)}、横过槽宽 ${narrowSlats[0].size[0].toFixed(3)}`);
+  near(Math.max(...narrow.map((b) => b.extent[0])), 0.04, '窄槽外沿宽=声明 0.08');
+  near(Math.max(...narrow.map((b) => b.extent[1])), 0.322, '窄槽外沿长=声明 0.644');
+
+  // 装不下 fail-closed：窄过框+缝直接抛错，不钳位。
+  assert.throws(() => build({ length: 0.02, grille_height: 0.28 }), /装不下窄白框/);
+});
+

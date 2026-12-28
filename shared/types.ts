@@ -2664,6 +2664,15 @@ export interface FurnishingItem {
   collisionRole?: 'structural' | 'internal';
   /** 顶脸与吊顶完成面共面：只对该对象跳过吊顶装饰缝的接触误报，不放宽其它家具。 */
   ceilingContact?: 'finish';
+  /**
+   * 盒式家具哪些面不生成几何（缺省全画）。面名按家具**局部**坐标、rotation 之前的方向：
+   * +x 东、−x 西、+z 南、−z 北、+y 顶、−y 底（带 rotation 的条目按旋转前的局部方向声明）。
+   * 用途：共面拼接处两件家具的内侧接触面——两个独立网格在交界处各留一面内侧侧面，
+   * 抗锯齿把前脸与内侧面混色成 1 像素级细线（2026-12-27 验收），声明 hidden_faces 在
+   * 几何层面不生成该面的三角形。非法面名 fail-closed：摆位解算（furniture-placement
+   * resolveItem）出诊断、建模（fixture-geometry boxGeometry）抛 RangeError，不静默忽略。
+   */
+  hidden_faces?: BoxFace[];
   construction_status?: 'confirmed' | 'inferred' | 'pending';
   not_for_construction?: boolean;
   uncertainty_m?: number;
@@ -2782,6 +2791,15 @@ export const CONDENSATE_CHAIN_FURNITURE_TYPES = [
 ] as const;
 export type CondensateChainFurnitureType = (typeof CONDENSATE_CHAIN_FURNITURE_TYPES)[number];
 
+/**
+ * 盒体六面名（单一实现，runtime + type 同源）：按本仓坐标系（+x 东、−x 西、+z 南、−z 北、
+ * +y 顶、−y 底），**局部**语义——带 rotation 的条目按旋转前的局部方向。消费方两处：
+ * FurnishingItem.hidden_faces（哪些面不生成几何）与 fixture-geometry 的 BoxGeometry
+ * 去面实现（group 顺序映射见 shared/render/fixture-geometry.ts）。
+ */
+export const BOX_FACES = ['east', 'west', 'north', 'south', 'top', 'bottom'] as const;
+export type BoxFace = (typeof BOX_FACES)[number];
+
 export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = {
   bed_200: { width: 2.0, depth: 2.0 }, // 2026-12-19 晚业主裁定主卧床换回2m宽（下午1.8定版作废）：北扩、南缘不动；外径含边梁2.06、采购外宽上限2.06
   bed_180: { width: 1.8, depth: 2.0 },
@@ -2793,7 +2811,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
   wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
-  wardrobe_open_niche_300: { width: 0.30, depth: 0.35 }, // 2026-12-26客房照参考图：300宽开放格层高均匀480
+  wardrobe_open_niche_300: { width: 0.30, depth: 0.6 }, // 2026-12-26客房照参考图：300宽开放格层高均匀480；2026-12-27 深350→600与主柜同深（350 是接波浪的过渡，波浪已删）
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
   shelf: { width: 0.8, depth: 0.4 }, // 儿童房矮书架 0.8×0.4×1.10m 奶油白/浅木开架（2026-12-24 按定版重画，原 DEC-023 h2.0 棕色高架作废）
   bath_side_cabinet: { width: 0.45, depth: 0.5 }, // 2026-08-21 主卫干区封闭侧柜 h2.0

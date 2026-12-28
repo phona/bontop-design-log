@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import type { HvacAnchor, HvacTerminal, ProjectRenderFactsProjection, Vec3 } from '../types.js';
 import { buildHvacEntityDescriptors, type HvacBuilderSources, type HvacEntityDescriptor } from './HvacBuilder.js';
 import { hvacDirectionRotation } from '../hvac-outdoor.js';
+import {
+  WHITE_LINEAR_LOUVER_FRAME,
+  WHITE_LINEAR_LOUVER_FRAME_DEPTH,
+  WHITE_LINEAR_LOUVER_GAP,
+  WHITE_LINEAR_LOUVER_SEAM,
+  WHITE_LINEAR_LOUVER_SHADOW_COLOR,
+  WHITE_LINEAR_LOUVER_SLAT_DEPTH,
+  whiteLinearLouverSlatArea,
+  whiteLinearSlatCount,
+} from '../hvac-louver.js';
 
 const STATUS_COLOR: Record<HvacAnchor['status'], number> = {
   confirmed: 0x38bdf8,
@@ -112,16 +122,72 @@ function statusFrame(width: number, height: number, material: THREE.Material): T
   return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(corners), material);
 }
 
-function statusHairline(width: number, height: number, material: THREE.Material): THREE.LineSegments {
+function statusHairline(width: number, height: number, material: THREE.Material, z = 0.011): THREE.LineSegments {
   // DEC-2026-10-07-R03：linear_slot 功能段的状态提示从整框方框改为槽内贴边发丝线，
   // 保留 inferred/pending 的颜色语义，不再把风口读成孤立矩形。
   const w = width / 2 - 0.004;
   const h = height / 2 - 0.004;
   const corners = [
-    new THREE.Vector3(-w, -h, 0.011), new THREE.Vector3(w, -h, 0.011),
-    new THREE.Vector3(w, -h, 0.011), new THREE.Vector3(w, h, 0.011),
-    new THREE.Vector3(w, h, 0.011), new THREE.Vector3(-w, h, 0.011),
-    new THREE.Vector3(-w, h, 0.011), new THREE.Vector3(-w, -h, 0.011),
+    new THREE.Vector3(-w, -h, z), new THREE.Vector3(w, -h, z),
+    new THREE.Vector3(w, -h, z), new THREE.Vector3(w, h, z),
+    new THREE.Vector3(w, h, z), new THREE.Vector3(-w, h, z),
+    new THREE.Vector3(-w, h, z), new THREE.Vector3(-w, -h, z),
+  ];
+  return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(corners), material);
+}
+
+/**
+ * 白色线型风口（white_linear_louver）画法，口径常数在 shared/hvac-louver.ts。
+ * 四边窄白框 + 白叶为主 + 叶间阴影缝：叶片是薄片，缝里与框内分界缝里透出的是中灰底板（不是叶片背面），
+ * 窄白框压住底板边缘——不露底、不出黑线、不成深灰格栅。2026-12-26 业主「一长条的百叶很丑，照参考图改」。
+ */
+function buildWhiteLinearLouver(width: number, height: number, white: THREE.Material): THREE.Group {
+  // 叶片一律顺长边：窄长槽（高 > 宽，如底面 80 宽的线槽）按「长边为 x」建好后转 90°，
+  // 否则叶片排成一排排短横条（梯格），不像线型风口。四边框对称，整体转不影响外沿。
+  if (height > width) {
+    const transposed = buildWhiteLinearLouver(height, width, white);
+    transposed.rotation.z = Math.PI / 2;
+    return transposed;
+  }
+  const group = new THREE.Group();
+  const [innerW, innerH] = [width - 2 * WHITE_LINEAR_LOUVER_FRAME, height - 2 * WHITE_LINEAR_LOUVER_FRAME];
+  const [slatW, slatH] = whiteLinearLouverSlatArea(width, height);
+  const shadow = new THREE.MeshStandardMaterial({ color: WHITE_LINEAR_LOUVER_SHADOW_COLOR, roughness: 0.95 });
+  const back = new THREE.Mesh(new THREE.BoxGeometry(innerW, innerH, 0.008), shadow);
+  back.position.z = -0.005;
+  group.add(back);
+  const slatCount = whiteLinearSlatCount(slatH);
+  const pitch = slatH / slatCount;
+  const slatGeometry = new THREE.BoxGeometry(slatW, pitch - WHITE_LINEAR_LOUVER_GAP, WHITE_LINEAR_LOUVER_SLAT_DEPTH);
+  for (let i = 0; i < slatCount; i++) {
+    const slat = new THREE.Mesh(slatGeometry, white);
+    slat.position.set(0, -slatH / 2 + pitch * (i + 0.5), 0.004);
+    group.add(slat);
+  }
+  // 四边窄白框：后沿与底板齐平（z −0.005），前沿比叶片凸 5mm。
+  const horizontal = new THREE.BoxGeometry(width, WHITE_LINEAR_LOUVER_FRAME, WHITE_LINEAR_LOUVER_FRAME_DEPTH);
+  const vertical = new THREE.BoxGeometry(WHITE_LINEAR_LOUVER_FRAME, height - 2 * WHITE_LINEAR_LOUVER_FRAME, WHITE_LINEAR_LOUVER_FRAME_DEPTH);
+  const frameZ = -0.005 + WHITE_LINEAR_LOUVER_FRAME_DEPTH / 2;
+  for (const [geometry, x, y] of [
+    [horizontal, 0, height / 2 - WHITE_LINEAR_LOUVER_FRAME / 2],
+    [horizontal, 0, -height / 2 + WHITE_LINEAR_LOUVER_FRAME / 2],
+    [vertical, width / 2 - WHITE_LINEAR_LOUVER_FRAME / 2, 0],
+    [vertical, -width / 2 + WHITE_LINEAR_LOUVER_FRAME / 2, 0],
+  ] as const) {
+    const bar = new THREE.Mesh(geometry, white);
+    bar.position.set(x, y, frameZ);
+    group.add(bar);
+  }
+  return group;
+}
+
+/** 半宽 × 半高的矩形发丝线（状态提示用），贴在 z 平面。 */
+function perimeterLine(halfWidth: number, halfHeight: number, z: number, material: THREE.Material): THREE.LineSegments {
+  const corners = [
+    new THREE.Vector3(-halfWidth, -halfHeight, z), new THREE.Vector3(halfWidth, -halfHeight, z),
+    new THREE.Vector3(halfWidth, -halfHeight, z), new THREE.Vector3(halfWidth, halfHeight, z),
+    new THREE.Vector3(halfWidth, halfHeight, z), new THREE.Vector3(-halfWidth, halfHeight, z),
+    new THREE.Vector3(-halfWidth, halfHeight, z), new THREE.Vector3(-halfWidth, -halfHeight, z),
   ];
   return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(corners), material);
 }
@@ -136,14 +202,17 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
   // DEC-2026-10-05-R16：通长隐藏式风槽黑色内衬定制（matte_black），默认仍为浅灰塑料百叶。
   const dark = terminal.finish === 'matte_black';
   // white_louver_black_slot 已退役（2026-12-16 白框黑线）；2026-12-17 业主改参考图第二款
-  // 白色线型风口（white_linear_louver）：极窄白框 + 极窄白色横栅细密排列（150mm 高约 13 条、
-  // 条距约 10.5mm），栅间深灰细缝（背板深灰透出），不是宽叶百叶、不是 4–5 条粗线、不是黑框整面黑槽。
+  // 白色线型风口（white_linear_louver）：画法见 buildWhiteLinearLouver（2026-12-26 改四边窄白框 +
+  // 白叶为主细影缝、叶片顺长边；取代此前「极窄横栅细密 150mm 高约 13 条」的厚叶斜置画法），
+  // 不是宽叶百叶、不是 4–5 条粗线、不是黑框整面黑槽。
+  // 2026-12-26 业主「一长条的百叶很丑，照参考图改」：画法改 buildWhiteLinearLouver（四边窄白框 +
+  // 白叶为主细影缝），不再用厚叶斜置；本文件只留非白色款的老画法。
   const whiteLouver = terminal.finish === 'white_louver_black_slot';
   const whiteLinear = terminal.finish === 'white_linear_louver';
   // white_abs_matte：底面短回风口全白哑光 ABS，槽底不涂黑、融入白顶（2026-12-16 侧长底短）。
   const whiteAbs = terminal.finish === 'white_abs_matte';
   const blackTray = dark || whiteLouver;
-  const body = new THREE.MeshStandardMaterial({ color: whiteAbs ? 0xf7f7f5 : whiteLinear ? 0x3d3d3d : blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
+  const body = new THREE.MeshStandardMaterial({ color: whiteAbs ? 0xf7f7f5 : blackTray ? 0x141414 : 0xf5f5f5, roughness: dark ? 0.85 : 0.9 });
   const frame = new THREE.MeshStandardMaterial({ color: dark ? 0x26262a : whiteLouver || whiteLinear || whiteAbs ? 0xf7f7f5 : 0xd4d4d4, roughness: dark ? 0.75 : 0.7 });
   const statusLine = new THREE.LineBasicMaterial({ color: STATUS_COLOR[terminal.status] });
   const linearSlot = terminal.render_style === 'linear_slot';
@@ -164,6 +233,16 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
     group.add(statusFrame(panelWidth, panelHeight, statusLine));
     // 注意：开合不靠 noBatch（合批检查只看单个 mesh 的 userData，组上标 noBatch 无效）；
     // 点口开合走 batcher.setUnitVisible（合批 unit 级显隐）+ 组 visible 双通道，合批与否都能单改。
+  } else if (linearSlot && whiteLinear) {
+    // 白色线型风口：四边窄白框 + 白叶为主。功能段的状态发丝线藏在框内分界缝里（凹在白框后面，
+    // 正对口才看得见），不画在白框前沿——那会在白框上描一圈色线，参考图的框是干净的白边。
+    const width = terminal.length ?? 0.9;
+    const height = terminalHeight(terminal);
+    group.add(buildWhiteLinearLouver(width, height, frame));
+    if (terminal.kind !== 'decorative_louver') {
+      const inset = WHITE_LINEAR_LOUVER_FRAME + WHITE_LINEAR_LOUVER_SEAM / 2;
+      group.add(perimeterLine(width / 2 - inset, height / 2 - inset, 0, statusLine));
+    }
   } else if (linearSlot) {
     // DEC-2026-10-07-R03：通长线性槽——满长连续叶片、无成品外框；功能段留槽内贴边状态发丝线，
     // 装饰段（kind=decorative_louver，背板封闭无风道）不画任何状态线。
@@ -172,9 +251,9 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
     const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.01), body);
     back.position.z = -0.008;
     group.add(back);
-    // white_abs_matte 底面回风格栅同细密口径：42 面板回风高 0.84 若按粗栅只剩 7 根，
+    // white_abs_matte 底面回风格栅细密口径：42 面板回风高 0.84 若按粗栅只剩 7 根，
     // 读成大空格子框、误导面板观感判断（2026-12-25 体验方案截图验收发现）。
-    const fineSlats = whiteLinear || whiteAbs;
+    const fineSlats = whiteAbs;
     const slatCount = fineSlats ? Math.max(10, Math.min(40, Math.round(height / 0.021))) : Math.max(3, Math.min(7, Math.round(height / 0.04)));
     const usable = height - (fineSlats ? 0.02 : 0.024);
     for (let i = 0; i < slatCount; i++) {
@@ -189,30 +268,24 @@ function buildTerminalGeometry(terminal: HvacTerminal): THREE.Group {
       group.add(cap);
     }
     if (terminal.kind !== 'decorative_louver') group.add(statusHairline(width, height, statusLine));
+  } else if (whiteLinear) {
+    // 成品面板式（render_style 缺省 panel）的白色线型风口同一画法，另加状态框（工程视图）。
+    const width = terminal.length ?? (terminal.system === 'return_air' ? 0.6 : 0.8);
+    const height = terminalHeight(terminal);
+    group.add(buildWhiteLinearLouver(width, height, frame));
+    group.add(statusFrame(width, height, statusLine));
   } else {
     const width = terminal.length ?? (terminal.system === 'return_air' ? 0.6 : 0.8);
     const height = terminalHeight(terminal);
     const back = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.01), body);
     back.position.z = -0.008;
     group.add(back);
-    if (whiteLinear) {
-      // 成品面板式白色线型风口同口径：极窄横栅细密排列，禁宽叶 4 条。
-      const slatCount = Math.max(10, Math.min(26, Math.round(height / 0.0105)));
-      const usable = height - 0.02;
-      for (let i = 0; i < slatCount; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(width - 0.03, 0.0045, 0.012), frame);
-        slat.position.set(0, usable / 2 - (usable / (slatCount - 1)) * i, 0.004);
-        slat.rotation.x = 0.15;
-        group.add(slat);
-      }
-    } else {
-      const step = height / 5;
-      for (let i = 1; i <= 4; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, 0.012, 0.03), frame);
-        slat.position.set(0, height / 2 - step * i, 0.004);
-        slat.rotation.x = 0.45;
-        group.add(slat);
-      }
+    const step = height / 5;
+    for (let i = 1; i <= 4; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, 0.012, 0.03), frame);
+      slat.position.set(0, height / 2 - step * i, 0.004);
+      slat.rotation.x = 0.45;
+      group.add(slat);
     }
     group.add(frameOutline(width, height, 0.02, frame));
     group.add(statusFrame(width, height, statusLine));

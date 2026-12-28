@@ -6,9 +6,9 @@ meta:
   schema: design-iterations-index/v2
   generated: true
   established: '2026-10-20'
-  dir_count: 101
+  dir_count: 103
   stray_file_count: 1
-  external_refs_total: 144
+  external_refs_total: 146
   field_provenance:
     topic: round.yaml index.topic 原文（原按目录名前缀归类，命名事实）
     review_state: round.yaml index.review_state 原文（来自原 review-manifest 的 state/status 字段；无 manifest 记 none）
@@ -642,3 +642,15 @@ entries:
     supersedes: ceiling-r100-white-louver-20261216
     external_refs: 0
     note: 业主 2026-12-16 19:43 给空调设备带「侧长底短」方案，19:46 参考图（卧室衣柜上方通长侧出风白框黑线条、底面短回风）并裁定卧室跟书房都走这样的设计。全屋六台统一，推翻同日早些时候卧室/书房下出风与主卧通长下出风口径。
+  - dir: bedroom-louver-reference-20261226
+    topic: ceiling
+    review_state: implementation
+    supersedes: none
+    external_refs: 1
+    note: 业主 2026-12-26 晚给儿童房/东南客房吊顶参考图，先问「造型是这样了吗」，再指立面侧出风「一长条的百叶过去很丑」要求照参考图改。本轮把白色线型风口（finish white_linear_louver，全屋 11 个终端共用）的画法从「厚叶斜置读成深灰格栅」改为「四边窄白框 + 白叶为主 + 细影缝」，儿童房百叶 920→800 宽两头留白边，东南客房细长条 950x80 作废改带框面板 780x280。2026-12-27 业主看预演图后再裁：只管客房，吊顶整条 60 深齐柜前脸、底 2.50 齐柜顶、波浪删除，内机随带北移贴墙（后离墙 0.05 待厂家图）；儿童房维持波浪。已提交分支待业主验收；参考图第二款的两侧白盲板三段式未做待裁。
+  - dir: entry-garden-pipe-furring-20261226
+    topic: mep
+    review_state: implemented_pending_owner_acceptance
+    supersedes: null
+    external_refs: 1
+    note: 业主 2026-12-26 变更单《入户花园取水管改走法与取消 200×100mm 边吊》：餐厅东侧承重柱南面用石膏板拉平成一个完整平面（柱身 +50mm、西侧 0.24m 凹 120mm 填平），入户花园给水两根冷水改走地面找平层沿墙根至柱脚、贴柱南面在假墙内并排爬升进玄关平顶、复用开发商门头原有穿墙孔；同时取消 200×100mm 局部边吊与电箱上方顶面两根悬空 PPR 明管口径（仓内无实体对象，删除的是 ceiling_dining_frame note 藏管口径）。

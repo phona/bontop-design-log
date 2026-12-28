@@ -1174,7 +1174,7 @@ function emitFurniture(
         writer.addRectSolid(DXF_LAYERS.FURN[0], Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
       }
       const [cx, cy] = toDxf(placement.x, placement.z);
-      const furnitureLabel = item.id === 'kitchen.cabinet_run_north_west' ? '水槽机器人复合柜' : item.id === 'kitchen.cabinet_run_north_oven' ? '碗柜' : item.id === 'kitchen.cabinet_run_north_east' ? '东北角柜' : item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type;
+      const furnitureLabel = item.id === 'kitchen.cabinet_run_north_west' ? '水槽机器人复合柜' : item.id === 'kitchen.cabinet_run_north_oven' ? '碗柜' : item.id === 'kitchen.cabinet_run_north_east' ? '东北角柜' : item.type === 'masonry_wrap' ? '烟道包管·砌砖 495×490' : item.type === 'flue_shaft' ? '烟道井·实测 410×460（2026-12-15）' : item.type === 'duct_cover' ? '烟机装饰罩' : item.type === 'entry_furring_wall' ? '玄关柱南假墙·龙骨石膏板' : item.type;
       writer.addText(DXF_LAYERS.FURN[0], cx, cy, TEXT_HEIGHT_MM, label(furnitureLabel, furnitureLabel));
     }
   }

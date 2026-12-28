@@ -259,18 +259,20 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   {
     // 2026-12-26客房照参考图：300W×350D×2500H开放格，层高均匀480×5（层板y0.48/0.96/1.44/1.92），
     // 背板整面同色、顶封板与主柜齐平，侧板前缘留阴影缝收口。局部-z开口，rotation=180朝南。
+    // 2026-12-27 业主裁定深350→600与主柜同深：350 原是接波浪弧面的过渡，波浪删后凹进的 250 在门口读成错台；
+    // 背板不动、往前加深，前脸与主柜、吊顶带前脸三者拉平。
     type: 'wardrobe_open_niche_300',
     parts: [
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [-0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-west', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-east', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.264, 2.32, 0.018], position: [0, 1.24, 0.166], color: '#efece4', part: 'niche300-back', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.48, 0.005], color: '#d9c7a7', part: 'niche300-shelf-1', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 0.96, 0.005], color: '#d9c7a7', part: 'niche300-shelf-2', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.44, 0.005], color: '#d9c7a7', part: 'niche300-shelf-3', materialRole: 'shelf' },
-      { shape: 'box', size: [0.264, 0.025, 0.32], position: [0, 1.92, 0.005], color: '#d9c7a7', part: 'niche300-shelf-4', materialRole: 'shelf' },
-      { shape: 'box', size: [0.30, 0.08, 0.32], position: [0, 0.04, 0.005], color: '#c9c4ba', part: 'niche300-plinth', materialRole: 'plinth' },
-      { shape: 'box', size: [0.30, 0.10, 0.346], position: [0, 2.45, 0.002], color: '#efece4', part: 'niche300-top-filler', materialRole: 'top_filler' },
-      { shape: 'box', size: [0.30, 0.01, 0.004], position: [0, 2.395, -0.172], color: '#a39c8f', part: 'niche300-top-seam', materialRole: 'door_seam' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [-0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-west', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [0.141, 1.20, 0], color: '#e8e4dc', part: 'niche300-side-east', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.264, 2.32, 0.018], position: [0, 1.24, 0.291], color: '#efece4', part: 'niche300-back', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 0.48, -0.003], color: '#d9c7a7', part: 'niche300-shelf-1', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 0.96, -0.003], color: '#d9c7a7', part: 'niche300-shelf-2', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 1.44, -0.003], color: '#d9c7a7', part: 'niche300-shelf-3', materialRole: 'shelf' },
+      { shape: 'box', size: [0.264, 0.025, 0.57], position: [0, 1.92, -0.003], color: '#d9c7a7', part: 'niche300-shelf-4', materialRole: 'shelf' },
+      { shape: 'box', size: [0.30, 0.08, 0.57], position: [0, 0.04, -0.003], color: '#c9c4ba', part: 'niche300-plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.30, 0.10, 0.596], position: [0, 2.45, 0.002], color: '#efece4', part: 'niche300-top-filler', materialRole: 'top_filler' },
+      { shape: 'box', size: [0.30, 0.01, 0.004], position: [0, 2.395, -0.297], color: '#a39c8f', part: 'niche300-top-seam', materialRole: 'door_seam' },
     ],
   },
   {
@@ -3143,6 +3145,30 @@ export function buildFurnishingModel(
     addBox(group, 'duct_cover', 0, [item.width, item.cabinetHeight, item.depth],
       [0, surface + item.cabinetHeight / 2, 0], '#c7c9c8',
       { metalness: 0.55, roughness: 0.32, part: 'hood-chimney-cover', materialRole: 'fixture_metal' });
+    return group;
+  }
+  if (item.type === 'entry_furring_wall') {
+    if (item.width === undefined || item.depth === undefined || item.cabinetHeight === undefined) {
+      throw new Error('entry_furring_wall 必须声明 width/depth/cabinetHeight');
+    }
+    // 2026-12-26 柱南面假墙（完成状态）：单板乳胶漆白（#f7f5ef = SceneBuilder DEFAULT_PAINT，
+    // 墙 provider roughness 0.85 同值），support: floor 从地坪起板；顶内延段（2.60 以上）
+    // 藏进 ceiling_entry_foyer 空腔不可见。贴墙构造不进碰撞墙表（collisionRole: structural
+    // 由声明透传，extractCollisionWalls 只收 wall/curtain_run）。不进 FIXTURE_RECIPES
+    // （golden recipes 枚举不受影响，先例 entry_half_height_cabinet / duct_cover）。
+    // materialRole 用白名单内语义最近的 end_panel（'wall_paint' 不在 FIXTURE_MATERIAL_ROLES，
+    // 未知 role 在 Blender 导出会被省略标签，先例 duct_cover 同走白名单 role）。
+    // bevel: false——墙面构造不倒角。默认 2.5mm 圆角会让共面拼接的两块在接缝处拼出一道浅槽
+    // （2026-12-27 验收：斜视见一条 1px 亮线），外棱也不该是圆的。
+    // hidden_faces（2026-12-27 验收续）：两件假墙家具精确共边处各有一面内侧接触面，抗锯齿
+    // 把前脸与内侧面混色成 1 像素级细线（封头 hidden_faces: [east]、南板 [west]）；按字段在
+    // 几何层面不生成该面的三角形（fixture-geometry 去面，非法面名抛 RangeError），不用
+    // 透明材质。方向按家具局部坐标 rotation 前方向（两件 rotation 0，局部即世界向）。
+    const group = new THREE.Group();
+    addBox(group, 'entry_furring_wall', 0, [item.width, item.cabinetHeight, item.depth],
+      [0, item.cabinetHeight / 2, 0], '#f7f5ef',
+      { roughness: 0.85, part: 'furring-board', materialRole: 'end_panel', bevel: false,
+        ...(item.hidden_faces !== undefined && item.hidden_faces.length > 0 ? { hiddenFaces: item.hidden_faces } : {}) });
     return group;
   }
   if (item.type === 'cabinet_base' && item.width !== undefined && item.depth !== undefined && item.cabinetHeight !== undefined) {
