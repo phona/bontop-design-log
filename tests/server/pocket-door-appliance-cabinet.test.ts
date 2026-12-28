@@ -57,13 +57,13 @@ test('洞口改开放垭口 cased_opening，尺寸不变', () => {
   assert.ok(Math.abs(opening.height - 2.555) < 0.001);
 });
 
-test('西南角带台面下柜 + 上方浅柜就位（乙版）：高860、前脸与冰箱齐平、以冰箱为锚、两段旧矮柜删除', () => {
+test('西南角带台面下柜 + 上方浅柜就位（乙版）：高900、前脸与冰箱齐平、以冰箱为锚、两段旧矮柜删除', () => {
   assert.ok(!items.some((item) => item.id === 'kitchen.south_low_cabinet'));
   assert.ok(!items.some((item) => item.id === 'kitchen.west_low_cabinet'));
   assert.deepEqual(diagnostics.filter((item) => item.id === 'kitchen.sw_base_cabinet'), []);
   const base = runtimeBox('kitchen.sw_base_cabinet');
   const fridge = runtimeBox('ld.fridge');
-  assert.ok(Math.abs(base.max.y - 0.86) < 0.01, `base top ${base.max.y}`);
+  assert.ok(Math.abs(base.max.y - 0.90) < 0.01, `base top ${base.max.y}`);
   assert.ok(Math.abs((base.max.x - base.min.x) - 0.64) < 0.03, `depth ${base.max.x - base.min.x}`);
   assert.ok(Math.abs((base.max.z - base.min.z) - 0.9775) < 0.03, `length ${base.max.z - base.min.z}`);
   assert.ok(Math.abs(base.max.x - fridge.max.x) < 0.01, `front flush: ${base.max.x} vs fridge ${fridge.max.x}`);

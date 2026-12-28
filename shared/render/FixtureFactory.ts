@@ -705,7 +705,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
   },
   {
     // 2026-12-04 早餐吧台无背高吧凳：Ø0.34m、座面 0.66m，配方形脚踏；
-    // 与 0.91m 台面形成约 0.25m 座面差，短时早餐使用。
+    // 与0.90m导台台面形成约0.24m座面差，短时早餐使用。
     type: 'stool_round',
     parts: [
       { shape: 'lathe', size: [0.34, 0.05, 0.34], profile: [[0, 0], [0.155, 0], [0.17, 0.008], [0.17, 0.042], [0.155, 0.05], [0, 0.05]], position: [0, 0.635, 0], color: '#e8e0d4', part: 'seat', materialRole: 'upholstery' },
