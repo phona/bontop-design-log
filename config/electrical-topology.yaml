@@ -349,17 +349,17 @@ controls:
   # 本体保留为预留面板：零线预留、h1.3、门口双联左键不动，日后加氛围灯时重新建 control 组并
   # 从照明回路 lighting_bedrooms 引电；当前不绑定任何受控灯，不新增预留点位。
   - id: control_mbath_ambient
-    kind: switch_2way
+    kind: switch
     status: proposed
-    switch_point_ids: [switch_master_door, switch_mbath_ambient]
+    switch_point_ids: [switch_mbath_ambient]
     target_point_ids: [light_mbath_door_corridor, light_mbath_mirror]
-    note: "2026-12-18晚业主拍板两卫浴霸定米家P1设3000K主光+通用预留：本组控门前过道灯+镜柜面光，门外开关加一键控干区备用漫射灯点 light_mbath_spare_dome（先封盖不用）；浴霸照明面板独立控制、不在本组。原注：2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯、不加吸顶灯：本组只控门前过道灯+镜柜面光（2盏），干区主光为浴霸三合一照明（线控面板独立控制、不在本组）。2026-12-17 业主裁定镜面光在镜柜上搞：主卫镜柜面光 light_mbath_mirror 并入本组并控（镜柜触摸调光保留）。2026-12-16 业主裁定主卫筒灯一盏马桶（light_mbath_bay_north）一盏淋浴（light_mbath_bay_corner改淋浴位IP65），同组控制；主卫独立干区环境灯控制：共 3 盏；浴霸三合一回路与灯控分离；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：北飘窗底只留两盏（马桶上方 light_mbath_bay_north 与西北转角 light_mbath_bay_corner），light_mbath_bay_west 删除；仍与浴霸三合一回路分离。2026-12-10 业主裁定：主卫门前过道补筒灯 light_mbath_door_corridor 1 盏并并入本组——开关『用主卫外面那个』即本组现有 switch_mbath_ambient（主卫门洞西侧 0.16m 墙垛、主卧侧 h1.3），共 3→4 盏受控；开关本体不动，仍单控面板。2026-12-14 复核更正：target_point_ids 实为 3 盏（北飘窗 light_mbath_bay_north / light_mbath_bay_corner + 主卫门前过道 light_mbath_door_corridor），上句「3→4 盏受控」作废，以 target_point_ids 为唯一源。2026-12-19主卧门口三键合并：本组升双控（kind switch→switch_2way），受控收窄为门前过道+镜柜面光2盏，开关端[switch_master_door三键键3, switch_mbath_ambient键1]；备用漫射灯拆control_mbath_spare（门外开关键2单控），switch_mbath_ambient count:2修正原无count与加一键矛盾。"
+    note: "2026-12-28业主裁定删主卧门口键3主卫联络（奇怪设计）：本组双控改单控，只由主卫门外switch_mbath_ambient键1控制，联络线strong-light-master-mbath-switch-link删除。2026-12-18晚业主拍板两卫浴霸定米家P1设3000K主光+通用预留：本组控门前过道灯+镜柜面光，门外开关加一键控干区备用漫射灯点 light_mbath_spare_dome（先封盖不用）；浴霸照明面板独立控制、不在本组。原注：2026-12-18 业主裁定删马桶/淋浴两盏明装筒灯、不加吸顶灯：本组只控门前过道灯+镜柜面光（2盏），干区主光为浴霸三合一照明（线控面板独立控制、不在本组）。2026-12-17 业主裁定镜面光在镜柜上搞：主卫镜柜面光 light_mbath_mirror 并入本组并控（镜柜触摸调光保留）。2026-12-16 业主裁定主卫筒灯一盏马桶（light_mbath_bay_north）一盏淋浴（light_mbath_bay_corner改淋浴位IP65），同组控制；主卫独立干区环境灯控制：共 3 盏；浴霸三合一回路与灯控分离；2026-12-06 至 12-07 全屋筒灯评审（业主裁定）：北飘窗底只留两盏（马桶上方 light_mbath_bay_north 与西北转角 light_mbath_bay_corner），light_mbath_bay_west 删除；仍与浴霸三合一回路分离。2026-12-10 业主裁定：主卫门前过道补筒灯 light_mbath_door_corridor 1 盏并并入本组——开关『用主卫外面那个』即本组现有 switch_mbath_ambient（主卫门洞西侧 0.16m 墙垛、主卧侧 h1.3），共 3→4 盏受控；开关本体不动，仍单控面板。2026-12-14 复核更正：target_point_ids 实为 3 盏（北飘窗 light_mbath_bay_north / light_mbath_bay_corner + 主卫门前过道 light_mbath_door_corridor），上句「3→4 盏受控」作废，以 target_point_ids 为唯一源。2026-12-19主卧门口三键合并：本组升双控（kind switch→switch_2way），受控收窄为门前过道+镜柜面光2盏，开关端[switch_master_door三键键3, switch_mbath_ambient键1]；备用漫射灯拆control_mbath_spare（门外开关键2单控），switch_mbath_ambient count:2修正原无count与加一键矛盾。"
   - id: control_mbath_spare
     kind: switch
     status: proposed
     switch_point_ids: [switch_mbath_ambient]
     target_point_ids: [light_mbath_spare_dome]
-    note: "2026-12-19 count不一致修正拆组：switch_mbath_ambient升双键（count:2），本组为其键2单控干区备用漫射灯light_mbath_spare_dome（封盖预留，现选米家P1不用）；键1见control_mbath_ambient（与主卧门口三键键3双控）。原备用灯与过道/镜柜同组一键口径作废。"
+    note: "2026-12-19 count不一致修正拆组：switch_mbath_ambient升双键（count:2），本组为其键2单控干区备用漫射灯light_mbath_spare_dome（封盖预留，现选米家P1不用）；键1见control_mbath_ambient（单控，2026-12-28删门口双控）。原备用灯与过道/镜柜同组一键口径作废。"
   - id: control_gbath_ambient
     kind: switch
     status: proposed

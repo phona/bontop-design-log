@@ -360,7 +360,7 @@ const KNOWN_ROUTE_IDS: ReadonlySet<string> = new Set([
   'strong-floor-master-bath-exit-west', 'strong-floor-master-entry-north',
   // 2026-12-19 v17：三键合并新增玄关三键回线/主卧↔主卫双控联络；书桌南移新增桌下强/弱电；
   // 主卧北墙备用+西墙网口、书房偏北备用、西南明装插座新增路线（机器实算登记）。
-  'strong-light-entry-switch-entrance', 'strong-light-master-mbath-switch-link',
+  'strong-light-entry-switch-entrance',
   'strong-floor-study-desk-south', 'weak-floor-parent',
   'strong-power-master-north-spare', 'weak-floor-master-west',
   'strong-power-study-spare-north', 'strong-floor-master-sw-lamp',
