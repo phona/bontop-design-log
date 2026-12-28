@@ -37,6 +37,8 @@ const FIXTURE_TYPES: Record<string, string> = {
   strong_panel: 'strong_panel',
   weak_panel: 'weak_panel',
   ac_controller: 'ac_controller',
+  // 2026-12-28 内机电源接线盒：吊顶腔内固定布线接线点，无面板不用插头。
+  junction_box: 'junction_box',
   faucet: 'faucet',
   faucet_outdoor: 'faucet_outdoor',
   water_supply: 'water_supply',
@@ -287,7 +289,7 @@ function buildElectrical(point: ElectricalPoint, pointWalls: ReadonlyMap<string,
   const diagnostic = placeModel(model, point, dimensions ? mountHeight! + panelHeight! / 2 : point.type === 'floor_socket' ? 0.05 : point.height!, pointWalls, dimensions?.frontProjection ?? 0, dimensions !== undefined, mountHosts, siblings);
   if (diagnostic !== undefined) return { model: null, diagnostic };
   model.userData = metadata(point, 'electrical', {
-    label: point.type === 'strong_panel' ? '强电箱' : point.type === 'weak_panel' ? '弱电箱' : point.type === 'ac_controller' ? '线控器' : undefined,
+    label: point.type === 'strong_panel' ? '强电箱' : point.type === 'weak_panel' ? '弱电箱' : point.type === 'ac_controller' ? '线控器' : point.type === 'junction_box' ? '接线盒' : undefined,
     status: point.status,
     position_status: point.position_status,
     panelCount,

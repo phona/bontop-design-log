@@ -253,7 +253,8 @@ const PointAnchorSchema = z.object({
 }
 
 export const ElectricalPointSchema = z.object({
-  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light', 'motion_sensor']),
+  // 2026-12-28 内机电源接线盒（junction_box，固定布线不用插头）与既有类型同枚举。
+  id: z.string(), room: z.string(), type: z.enum(['socket', 'switch', 'switch_2way', 'network', 'usb', 'floor_socket', 'strong_panel', 'weak_panel', 'ac_controller', 'ceiling_light', 'pendant', 'dome', 'wall_lamp', 'downlight', 'led_strip', 'track_light', 'night_light', 'motion_sensor', 'junction_box']),
   x: finiteNumber.optional(), z: finiteNumber.optional(), wall: z.string().optional(), wall_side: WallSideSchema.optional(),
   along: finiteNumber.nonnegative().optional(), face_offset: finiteNumber.optional(),
   mount: PointMountSchema.optional(), anchor: PointAnchorSchema.optional(), absolute: z.boolean().optional(),
