@@ -220,3 +220,32 @@ test('pump_reserve builds a hidden neutral wireframe envelope anchored to its ca
   assert.ok(Math.abs(size.y - 0.20) < 1e-7);
   assert.ok(Math.abs(size.z - 0.25) < 1e-7);
 });
+
+
+test('socket count expands into side-by-side 86mm panels around the group centre', () => {
+  const [fixture] = buildInfrastructure({
+    electrical: [{ id: 'sock-group', room: 'room', type: 'socket', along: 2, height: 1.15, count: 3, wall: 'wall', wallSide: 'west' }],
+    plumbing: [],
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
+  }).electrical;
+  assert.equal(fixture.userData.panelCount, 3);
+  assert.deepEqual(fixture.children.map((child) => child.name), [
+    'electrical:sock-group:socket-panel-1',
+    'electrical:sock-group:socket-panel-2',
+    'electrical:sock-group:socket-panel-3',
+  ]);
+  fixture.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(fixture).getSize(new THREE.Vector3());
+  assert.ok(Math.abs(size.z - 0.258) < 0.002, `3-panel span ${size.z}`);
+  assert.ok(Math.abs(fixture.position.z - 1) < 1e-9, 'along remains the group centre');
+});
+
+test('switch count remains keys on one panel, not extra panels', () => {
+  const [fixture] = buildInfrastructure({
+    electrical: [{ id: 'switch-group', room: 'room', type: 'switch', along: 2, height: 1.3, count: 3, wall: 'wall', wallSide: 'west' }],
+    plumbing: [],
+    pointWalls: new Map<string, PointWall>([['wall', { segments: [{ x1: 2, z1: -1, x2: 2, z2: 3 }], line_datum: 'centerline', thickness: 0.12 }]]),
+  }).electrical;
+  assert.equal(fixture.userData.panelCount, 1);
+  assert.ok(!fixture.children.some((child) => child.name.includes('socket-panel')));
+});
