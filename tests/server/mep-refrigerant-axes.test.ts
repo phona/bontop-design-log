@@ -450,7 +450,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     'refrigerant-trunk': ['absolute', 'vertical_to', 'absolute', 'axis_jog', 'axis_run', 'vertical_to', 'axis_run', 'axis_run'],
     // 2026-11-23：穿孔后南行进梁、梁内西行到 x=3.62 再接入内机，避开回风管外包络。
     'refrigerant-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-04 主卧梁贴墙+加宽：主卧送风/冷媒路径改直连，旧 5 步 axis_run 作废
-    'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'],
+    'refrigerant-parent': ['axis_jog', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-28 修穿柜：走廊轴至 x6.55 过门头南行、升至接管高再南行
     // 2026-12-03 边吊贴北墙重路由：走廊轴直通穿 w_be_west 后进带，末段北折至内机（4 步）。
     'refrigerant-study': ['axis_jog', 'axis_run', 'axis_run', 'level', 'axis_run', 'axis_run', 'vertical_to', 'axis_run'], // 2026-12-17 内机移门头上方经门洞回填带降标高
     'refrigerant-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
@@ -467,7 +467,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     assert.match(route.reason!, /2026-11-15 issue #98( MEP)? batch 4/, `${id} reason 须记迁移注记`);
   }
   // trunk 两个绝对步：新外机东侧接管后先到室外起升点 (7.20,-0.8275,0.70)，再升至
-  // 标高层并东行穿 w_kit_west 到 x=7.45；之后全关系化沿 x=7.45 南下。
+  // 标高层并东行穿 w_kit_west 到 x=7.60（2026-12-29东移餐厅西带）；之后全关系化沿 x=7.60 南下。
   const trunk = all.coordination.routes.find((r) => r.id === 'refrigerant-trunk')!;
   const levelY = all.coordination.levels.find((l) => l.id === 'level_kitchen_b_270')!.y;
   const trunkAbs = trunk.via.filter(isMepViaCoordinate);
@@ -490,7 +490,7 @@ test('C1：六条冷媒路由关系化——轴线/标高层只声明一次，�
     const r = routeOf(report, id);
     assertRouteInvariants(r, all.coordination, id);
     if (id === 'refrigerant-trunk') {
-      // 2026-12-02：新外机东侧接管→室外起升→穿 w_kit_west→x=7.45 南下。
+      // 2026-12-02：新外机东侧接管→室外起升→穿 w_kit_west→x=7.60 南下（2026-12-29东移）。
       const crossing = r.points[3]!;
       assertPointClose(crossing, { x: trunkAbs[1]!.x, z: trunkAbs[1]!.z, y: levelY }, 'trunk 穿墙后高点须为第二绝对步 + 标高层高度');
     } else if (id === 'refrigerant-study') {
@@ -530,7 +530,7 @@ test('C2：走廊轴 4.6→4.7——只改一处声明，四条支路入口跟�
     assert.ok(Math.abs((ra.viaPoints[0]!.z - rb.viaPoints[0]!.z) - 0.1) <= TOL, `${id} 入口点须南移 0.10m`);
     assert.equal(ra.points.length, rb.points.length, `${id} 移动前后点数须一致`);
   }
-  // trunk：末步沿走廊轴跑，游标经 x=7.45 轴跑到字面 4.6 后不在新轴上——声明不一致须
+  // trunk：末步沿走廊轴跑，游标经 x=7.60 轴跑到字面 4.6 后不在新轴上——声明不一致须
   // fail-closed，不静默贴轴、不出局部几何。
   const trunkAfter = routeOf(after.report, 'refrigerant-trunk');
   assert.deepEqual(trunkAfter.unresolved, ['via'], 'trunk 走廊轴移动后须 via 未解');
@@ -546,19 +546,19 @@ test('C2：走廊轴 4.6→4.7——只改一处声明，四条支路入口跟�
   }
 });
 
-test('C2：主管轴 7.45→7.55——只改一处声明，trunk 跟随、其余五条不动', () => {
+test('C2：主管轴 7.60→7.70（2026-12-29东移餐厅西带后基线7.60）——只改一处声明，trunk 跟随、其余五条不动', () => {
   const all = loadAll();
   const before = resolveMepOnly(all, all.coordination);
   const moved = JSON.parse(JSON.stringify(all.coordination)) as MepCoordination;
-  moved.axes.find((a) => a.id === 'axis_trunk_x745')!.value = 7.55;
+  moved.axes.find((a) => a.id === 'axis_trunk_x745')!.value = 7.70;
   assert.deepEqual(leafDiffPaths(all.coordination, moved), ['axes.3.value'], '实验只能改动一处声明');
   const after = resolveMepOnly(all, moved);
   const rb = routeOf(before.report, 'refrigerant-trunk');
   const ra = routeOf(after.report, 'refrigerant-trunk');
   assert.deepEqual(ra.unresolved, [], 'trunk 移动后须解出');
   assert.equal(ra.points.length, rb.points.length, 'trunk 移动前后点数须一致');
-  // 插点后点序号移位：跟随轴的四点现为 [4,5,6,7]（入轴点、(7.45,3) 南下点、
-  // 落点、(7.45,4.6) 沿轴点）；[0] 外机端、[1]–[3] 室外起升/穿墙段不动。
+  // 插点后点序号移位：跟随轴的四点现为 [4,5,6,7]（入轴点、(7.60,3) 南下点、
+  // 落点、(7.60,4.6) 沿轴点）；[0] 外机端、[1]–[3] 室外起升/穿墙段不动。
   for (const i of [4, 5, 6, 7]) {
     assert.ok(Math.abs((ra.points[i]!.x - rb.points[i]!.x) - 0.1) <= TOL, `trunk 第 ${i} 点 x 须东移 0.10m`);
   }
@@ -582,7 +582,7 @@ test('C2：标高层 2.7→2.8——只改一处声明，trunk 厨房段跟随�
   const rb = routeOf(before.report, 'refrigerant-trunk');
   const ra = routeOf(after.report, 'refrigerant-trunk');
   assert.deepEqual(ra.unresolved, [], 'trunk 移动后须解出');
-  // 厨房段统一跟随标高层：室外起升点与穿墙后高点升 0.10m；随后 x=7.45 南下各点
+  // 厨房段统一跟随标高层：室外起升点与穿墙后高点升 0.10m；随后 x=7.60 南下各点
   // 同升 0.10m，vertical_to 落至 to_height 2.6 的各点不动。起升段与竖降段各 +0.10m。
   const landing = rb.points.findIndex((point) => Math.abs((point.y ?? 0) - 2.6) <= TOL);
   assert.ok(landing > 0, 'trunk 须有落到 to_height 2.6 的落点');

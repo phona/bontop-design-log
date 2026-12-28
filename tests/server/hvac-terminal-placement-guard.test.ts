@@ -137,11 +137,11 @@ test('绿：LD-deco 铺满 lint——南行铺满 [7.4005,13.4704]、玄关西�
     // 玄关西立面行（axis=z）百叶拉通 1460 与鞋柜同长，两端实心封板为有意空白。
     'west@10.6655:1.5525-2.65',
     // 2026-12-25 手册修正：42机底面板两条工程面板纵列（axis=z）长1000，
-    // 列外南北实心吊顶为有意空白（下出列x=11.17/回风列x=11.4825）。
-    'bottom@11.1779:1.5525-2.88',
-    'bottom@11.1779:3.88-4.3',
-    'bottom@11.4904:1.5525-2.88',
-    'bottom@11.4904:3.88-4.3',
+    // 列外南北实心吊顶为有意空白（2026-12-28贴百叶面：下出列x=10.7055/回风列x=11.018）。
+    'bottom@10.7055:1.5525-2.88',
+    'bottom@10.7055:3.88-4.3',
+    'bottom@11.018:1.5525-2.88',
+    'bottom@11.018:3.88-4.3',
     'west@10.6655:4.11-4.3',
     // 2026-12-26 端点修正：餐厅框东立面与玄关西面共面、带边界不同，各登记一份。
     // 2026-12-27 北带收窄205→120：行北界随北带从北墙面算至z1.6725（旧1.7575作废）。
@@ -350,10 +350,10 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
     '两间冷凝出口候选须共用同一自然排水口高度假设');
 });
 
-test('钉：branch_dining 对齐 MEP via 节点（2026-12-26 现场裁定42双格栅居中东移328.4至 11.3679,2.6,4.3）；其余 4 个 branch 位置一个不动（裁定四）', () => {
+test('钉：branch_dining 对齐 MEP via 节点（2026-12-29业主裁定过渡50东移45至 10.9405,2.6,4.3）；其余 4 个 branch 位置一个不动（裁定四）', () => {
   const dining = diagram.anchors.find((anchor) => anchor.id === 'branch_dining')!;
-  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [11.3679, 2.6, 4.3],
-    '2026-12-25 体验方案 42 机移玄关，branch 随 MEP refrigerant-dining via 解算点西移至机身正南 (11.16,2.60,4.30)，parity 门禁仍逐位对账；y=2.6 为 DEC-2026-10-06-R5 明文 A 区冷媒标高');
+  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [10.9405, 2.6, 4.3],
+    '2026-12-29业主裁定过渡50，branch 随 MEP refrigerant-dining via 解算点东移至机身正南 (10.9405,2.60,4.30)，parity 门禁仍逐位对账；y=2.6 为 DEC-2026-10-06-R5 明文 A 区冷媒标高');
   assert.equal((dining as import('../../shared/hvac-terminal-lint.js').HvacAnchorWithSchematicOnly).schematic_only, undefined,
     'branch_dining 自称沿用 MEP 节点，不打示意标（走对齐路径）');
   const pins: Array<[string, [number, number, number]]> = [

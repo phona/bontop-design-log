@@ -406,7 +406,7 @@ test('C1 等价：4 条弱电路由逐点等于钉值（2026-12-16 弱电不走�
     { id: 'corridor_axis', axis: 'z', value: 4.6, reason: '走廊/客厅边吊主干轴线 z=4.6（本文件头注；ceiling_living x[7.2,13.4]×z[4.3,5.55] 边吊内轴线，98 个既有弯点落在上面，43 条路由共用）' },
     { id: 'weak_axis_438', axis: 'z', value: 4.38, y: 2.6 },
     { id: 'weak_axis_455', axis: 'z', value: 4.55, y: 2.6 },
-    { id: 'axis_trunk_x745', axis: 'x', value: 7.45, reason: 'x=7.45 冷媒主管轴，与 strong-ac-outdoor 外机供电共用。来源：餐厅西侧服务带 note「藏冷媒主管 x=7.45 轴线」+ refrigerant-trunk / strong-ac-outdoor 既有几何。' },
+    { id: 'axis_trunk_x745', axis: 'x', value: 7.6, reason: 'x=7.60 冷媒主管轴（2026-12-29业主裁定走天管走边吊整改：原x=7.45段z1.36→4.30在客卫东墙/西带西缘墙带内，东移进餐厅西带x[7.5005,7.8505]，距三筒灯灯心x7.754为154mm避灯体/龙骨、封板前核净距；共轴强电整束同步x=7.60上下错层50mm，阳台灯升降改西侧x=7.53避同高程共线）。axis id 内 x745 为历史名（源自原7.45口径），值以本条为准。' },
     { id: 'axis_living_south_z555', axis: 'z', value: 5.51, reason: 'z=5.51 客厅北缘边吊南缘（2026-12-26走廊1.1m修正后与w_st_north墙线z=5.315解耦：本轴只锚ceiling_living南缘、不随书房北墙北移）。来源：ceiling_living area 南缘 z=5.51。refrigerant-study 沿此线东行至 w_be_west。axis id 内 z555 为历史名（源自更早的 5.55 口径），值以本条为准。' },
     { id: 'axis_be_west_x1340', axis: 'x', value: 13.4704, reason: 'x=13.4704 w_be_west 墙线 / ceiling_living 东缘。来源：墙顶点 v_be_sw/v_be_se_s x=13.4704 + ceiling_living area 东缘 x=13.4704（2026-11-30 阶段 2 几何重标，原 13.37 作废）。refrigerant-study 沿此线南下至穿点。axis id 内 x1340 为历史名（源自更早的 13.40 口径），值以本条为准。' },
   ]);
