@@ -31,7 +31,9 @@ import type { FurnishingsYaml, ProjectRenderFacts, VertexLayoutYaml } from '../.
  * （from_height − 固定落差 / to_height + 固定值均不成立），故不套 from_face_jog
  * （取 from_height 会改几何）也不套 slope_run；平面每轴独立取 from / to / 数值字面，
  * 高度只取 route.via_height 单点声明，缺失/越权一律 fail-closed。
- * 8 条已迁、6 条留绝对（理由见各路由 reason 与下方 C1 测试）；验收六层见本文件 C1–C4。
+ * 12 条已迁、0 条留绝对（理由见各路由 reason 与下方 C1 测试；2026-12-28 双出风面板：四卧回风口
+ * 改工程面板回风条、自带心移出 130mm，return-air-master/study/parent/child 的「留绝对纯竖向下引」
+ * 登记作废，via 改 axis_corner (from.x, to.z) + via_height 2.70 短正交跳线）；验收六层见本文件 C1–C4。
  */
 
 const layerNames = ['strong_power', 'weak_power', 'water_supply', 'drainage', 'refrigerant', 'condensate', 'supply_air', 'return_air', 'kitchen_exhaust', 'gas', 'flue'] as const;
@@ -412,6 +414,9 @@ const AIR_IDS = [
 const MIGRATED_IDS = [
   'supply-air-living', 'return-air-living', 'supply-air-master', 'supply-air-child',
   'supply-air-dining', 'return-air-dining', 'supply-air-study', 'supply-air-parent',
+  // 2026-12-28 双出风面板：四卧回风口改工程面板回风条、自带心移出 130mm，纯竖向下引不存在，
+  // 四条回风路由随迁 axis_corner 关系步（reason 各带同日注）。
+  'return-air-master', 'return-air-study', 'return-air-parent', 'return-air-child',
 ] as const;
 
 
@@ -442,10 +447,10 @@ test('C1：8 条已迁路由满足持续不变式（端点/正交/点数/无折�
   }
 });
 
-test('C1：4 条留绝对路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高）', () => {
+test('C1：留绝对路由满足持续不变式（端点/正交/点数/无折返/无发明坐标·标高；2026-12-28 双出风面板后清零）', () => {
   const report = resolveMepRoutes(project, realSources);
   const absoluteIds = AIR_IDS.filter((id) => !(MIGRATED_IDS as ReadonlyArray<string>).includes(id));
-  assert.equal(absoluteIds.length, 4);
+  assert.equal(absoluteIds.length, 0);
   for (const id of absoluteIds) {
     const entry = routeOf(report, id);
     assertAirRouteInvariants(entry, project, id);
@@ -468,7 +473,8 @@ test('行一致性：回风行居中对齐（侧长底短无下出风行），�
   // 2026-12-25 体验方案（未定版）：71 贴南立面、底回风中心 z=5.14（机身正下方南半）；
   // 42 移玄关鞋柜上方、回风格栅在底面板靠东，中心 z=3.38（与鞋柜/机身同轴）。
   // 原裁定居中行 4.705（DEC-2026-10-19-R02）随体验方案让位，方案反转须同步回退本表。
-  for (const [routeId, terminalId, rowZ] of [['return-air-living', 'return_living', 5.14], ['return-air-dining', 'return_dining', 3.38]] as const) {
+  // 2026-12-28 双出风面板：return_living 改回风工程面板（北长边），行 5.14→5.13；dining 行不变。
+  for (const [routeId, terminalId, rowZ] of [['return-air-living', 'return_living', 5.13], ['return-air-dining', 'return_dining', 3.38]] as const) {
     const terminal = terminalOf(terminalId);
     assert.equal(terminal.position!.z, rowZ, `${terminalId} 终端 z 须为体验方案行值 ${rowZ}`);
     const pts = pointsOf(routeId);
@@ -573,22 +579,22 @@ test('C3：12 条风管 lint findings 计数+码与基线一致，DXF 与算量�
   // 剪力墙索引，数字只对本用例的 lint 调用成立，与 verify:mep 全量口径不同）。设计档曾把本表放宽成
   // 「code 在允许集内」；落地按「实算钉、不放宽」改回逐条计数 + 码表。
   const expectedCounts: Record<string, number> = {
-    'supply-air-living': 0, 'return-air-living': 1, /* 2026-12-25体验方案71贴南立面回风移机身下方，route_overlap消失2→1 */ 'supply-air-master': 0, 'return-air-master': 1, // 合并树实算：return-air-living 1→2（远端冷凝水改排北平台新增 1 处 route_overlap 保留）；supply-air-master 1→0（HEAD 主卧吸顶灯移位后近距消失）；历史沿革：2026-11-23 通长假梁送回风支管收进梁内，送回风同批近距消失；2026-11-26/27 量房回填 ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点不再低于完成面；2026-11-28 B3 两排末端北移 0.0475m，回风行 4.725→4.6775，近距转 route_overlap；2026-12-06 走地整改落地：return-air-living 的 4 处 route_overlap 随走地路线离开吊顶层消失（5→1）
-    'supply-air-study': 0, 'return-air-study': 2, 'supply-air-parent': 2, 'return-air-parent': 1, // 2026-12-22 PR #379 三房边吊收0.60m 回风改机身正下方回检一体、起终点重合：return-air-study/parent/child 各新增 nonphysical_route+ceiling_clearance_unverified // 2026-12-16 侧长底短槽心移位后支管改正交折线，supply-air-study overlap 消失 1→0
-    'supply-air-child': 1, // 2026-12-19儿童房北移350北开关线改道，findings2→1
+    'supply-air-living': 0, 'return-air-living': 1, /* 2026-12-25体验方案71贴南立面回风移机身下方，route_overlap消失2→1 */ 'supply-air-master': 0, 'return-air-master': 1, // 2026-12-28 双出风面板：return-air-master 改 axis_corner 短跳线（回风条自带心北移130），起终点重合消失 nonphysical_route→ceiling_clearance_unverified（跳线在带腔 2.70）；上一态 1 = 合并树实算：return-air-living 1→2（远端冷凝水改排北平台新增 1 处 route_overlap 保留）；supply-air-master 1→0（HEAD 主卧吸顶灯移位后近距消失）；历史沿革：2026-11-23 通长假梁送回风支管收进梁内，送回风同批近距消失；2026-11-26/27 量房回填 ceiling_master_beam 完成面 2.50→2.40，return-air-master 低点不再低于完成面；2026-11-28 B3 两排末端北移 0.0475m，回风行 4.725→4.6775，近距转 route_overlap；2026-12-06 走地整改落地：return-air-living 的 4 处 route_overlap 随走地路线离开吊顶层消失（5→1）
+    'supply-air-study': 0, 'return-air-study': 1, 'supply-air-parent': 1, 'return-air-parent': 1, // 2026-12-28 双出风面板：四卧回风口改工程面板回风条，return-air-study/parent/child 的起终点重合 nonphysical_route 消失（axis_corner 短跳线在带腔 2.70 → ceiling_clearance_unverified 各 1）；return-air-study 2→1、return-air-parent/child 码换非裸增；supply-air-parent 的 route_overlap（与旧竖下引段同面重叠）随跳线改道消失 2→1 // 上一态：2026-12-22 PR #379 三房边吊收0.60m 回风改机身正下方回检一体、起终点重合：return-air-study/parent/child 各新增 nonphysical_route+ceiling_clearance_unverified // 2026-12-16 侧长底短槽心移位后支管改正交折线，supply-air-study overlap 消失 1→0
+    'supply-air-child': 0, // 2026-12-28 双出风面板：supply_child 中心随面板西贴波浪切点东移4.5mm（5.1955→5.20），与 strong-power-child 的 route_clearance_unverified 近距关系消失 1→0；上一态：2026-12-19儿童房北移350北开关线改道，findings2→1
     'return-air-child': 1, 'supply-air-dining': 0, /* 2026-12-26合入前分诊：手册修正曾因return-air-dining冗余vertical_to步（落点与端点连续重复）多计supply_return_overlap×1，删步后伪影消失1→0，竖降由端点段表达；此前体验方案42侧送退化75mm短接，route_clearance消失1→0 */ 'return-air-dining': 2, // 2026-12-16 侧长底短 return_dining 移至内机近旁，findings 2→3 实算 // 2026-12-16 弱电不走吊顶删 weak-ap-master，supply-air-dining route_overlap 1 处随删 2→1 // 2026-11-26/27 量房回填：supply-air-dining +1（weak-ap-master 2.51→2.65 升位新增 route_overlap）；2026-11-27 自家设计走一轮：return-air-child 1→0（儿童房末端组北移 0.5m 至 z=3.5，回风管低点不再低于吊顶完成面）；2026-11-28 业主裁定 A1：门口灯线管在吊顶内下沉绕开风管（风管保持直的），supply-air-child 的 route_overlap 1→0；2026-11-28 业主裁定 B3：回风行 4.725→4.6775，return-air-dining 同 living 机理净 4→5；2026-11-28 家具/走线委托实施：strong-light-entry-night-mid 走走廊轴 conduit，supply-air-dining +1 route_clearance_unverified（与送风段 #1 近距 <0.03m，高程分离）、return-air-dining +1 route_overlap（中心距 0.078m，高程分离），净 supply 4→5、return 5→6；2026-12-06 走地整改落地：supply-air-dining 的 4 处 route_clearance_unverified 与 return-air-dining 的 4 处 route_overlap 随走地路线离开吊顶层消失（各 5→1）
   };
   const expectedCodes: Record<string, string[]> = {
-    'return-air-living': ['ceiling_clearance_unverified'], // 2026-12-25体验方案回风移位后route_overlap消失；2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap，合并树保留）；历史：2026-11-28 B3 回风行北移后近距转 route_overlap，2026-12-06 走地整改 4 处 route_overlap 消失
+    'return-air-living': ['ceiling_clearance_unverified'], // 2026-12-28 双出风面板：回风条行 5.14→5.13，ceiling_clearance_unverified 码与计数不变；2026-12-25体验方案回风移位后route_overlap消失；2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap，合并树保留）；历史：2026-11-28 B3 回风行北移后近距转 route_overlap，2026-12-06 走地整改 4 处 route_overlap 消失
     // 2026-12-09 主卧吸顶灯 (1.70,6.00)→(2.90,6.85)：strong-light-bedrooms-master-bed-north 起点 x=1.70→2.90，
     // 与 supply-air-master 的近距 route_overlap 消失（0.033m 关系不再成立），合并树 supply-air-master findings 1→0。
-    'return-air-master': ['nonphysical_route'], // 2026-12-04 主卧梁贴墙+加宽：回风路由起终点重合，新增 1 处 nonphysical_route（与 mep-hvac-lint 基线同步）：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
+    'return-air-master': ['ceiling_clearance_unverified'], // 2026-12-28 双出风面板：axis_corner 短跳线（回风条自带心北移130）后起终点重合消失，nonphysical_route→ceiling_clearance_unverified（跳线在带腔 2.70）；上一态：2026-12-04 主卧梁贴墙+加宽：回风路由起终点重合，新增 1 处 nonphysical_route（与 mep-hvac-lint 基线同步）：route_clearance_unverified 随支管进梁消失；2026-11-26/27 回填：ceiling_master_beam 完成面 2.50→2.40，ceiling_clearance_unverified 亦消失，findings 清零
     'supply-air-study': [], // 2026-12-06 走地整改落地：与客房床头走地路线的近距告警消失，清零
-    'return-air-study': ['ceiling_clearance_unverified', 'nonphysical_route'], // 2026-12-22 PR #379 回风改机身正下方、起终点重合新增 nonphysical_route（同 return-air-master 口径） // 2026-12-04 主卫南墙恢复后回风书房路由近距由 route_overlap 转 route_clearance_unverified；2026-12-06 走地整改落地：route_clearance_unverified 消失
-    'supply-air-parent': ['route_clearance_unverified', 'route_overlap'],
-    'return-air-parent': ['nonphysical_route'], // 2026-12-22 PR #379 同上 // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，ceiling_clearance_unverified 消失，findings 清零
-    'supply-air-child': ['route_clearance_unverified'], // 2026-12-22 PR #379 儿童房边吊收0.60m 送风口南移后近距由 route_overlap 转 route_clearance_unverified（机器实算） // 2026-12-03 儿童房床/桌摆位修正：strong-power-child 与 childbed 路由改贴西墙，送风管近距告警消失
-    'return-air-child': ['nonphysical_route'], // 2026-12-22 PR #379 同上 // 2026-12-03 儿童房床/桌摆位修正：strong-power-parent-child-childbed 改贴西墙，回风管近似包络重叠消失
+    'return-air-study': ['ceiling_clearance_unverified'], // 2026-12-28 双出风面板：axis_corner 短跳线后起终点重合 nonphysical_route 消失（保 ceiling_clearance_unverified）；上一态：2026-12-22 PR #379 回风改机身正下方、起终点重合新增 nonphysical_route（同 return-air-master 口径） // 2026-12-04 主卫南墙恢复后回风书房路由近距由 route_overlap 转 route_clearance_unverified；2026-12-06 走地整改落地：route_clearance_unverified 消失
+    'supply-air-parent': ['route_clearance_unverified'], // 2026-12-28 双出风面板：与旧 return-air-parent 竖下引段同面的 route_overlap 随跳线改道消失 2→1；上一态码表见 git 历史（route_clearance_unverified + route_overlap）
+    'return-air-parent': ['ceiling_clearance_unverified'], // 2026-12-28 双出风面板：axis_corner 短跳线后 nonphysical_route 消失；上一态：2026-12-22 PR #379 同上 // 2026-11-26/27 量房回填：走廊完成面 2.50→2.39，ceiling_clearance_unverified 消失，findings 清零
+    'supply-air-child': [], // 2026-12-28 双出风面板：supply_child 中心东移4.5mm（5.1955→5.20）后与 strong-power-child 的近距 route_clearance_unverified 消失；上一态：2026-12-22 PR #379 儿童房边吊收0.60m 送风口南移后近距由 route_overlap 转 route_clearance_unverified（机器实算） // 2026-12-03 儿童房床/桌摆位修正：strong-power-child 与 childbed 路由改贴西墙，送风管近距告警消失
+    'return-air-child': ['ceiling_clearance_unverified'], // 2026-12-28 双出风面板：axis_corner 短跳线后 nonphysical_route 消失；上一态：2026-12-22 PR #379 同上 // 2026-12-03 儿童房床/桌摆位修正：strong-power-parent-child-childbed 改贴西墙，回风管近似包络重叠消失
     'supply-air-dining': [], // 2026-12-26删冗余vertical_to步后supply_return_overlap伪影消失（见上计数注释）；此前体验方案短接后清零；此前2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_clearance_unverified）；2026-11-26/27 回填：+1 route_overlap（vs weak-ap-master seg#4，0.020m；其 2.51→2.65 升位所致）；2026-11-28 家具/走线委托实施：+1 route_clearance_unverified（strong-light-entry-night-mid 走廊轴 conduit 与送风段 #1 近距 <0.03m，高程分离）；2026-12-06 走地整改落地：4 处 route_clearance_unverified 随走地路线消失
     'return-air-dining': ['ceiling_clearance_unverified', 'route_overlap'], // 2026-12-09 冷凝水改排北平台后实算 1→2（新增 1 处 route_overlap）；2026-11-28 业主裁定 B3：同 living 机理，3 处转 route_overlap +1 weak-ap-master route_clearance_unverified；2026-11-28 家具/走线委托实施：+1 route_overlap（strong-light-entry-night-mid 走廊轴 conduit 与回风段 #4，中心距 0.078m，高程分离）；2026-12-06 走地整改落地：4 处 route_overlap 随走地路线消失
   };
@@ -599,7 +605,7 @@ test('C3：12 条风管 lint findings 计数+码与基线一致，DXF 与算量�
     assert.equal(found.length, expectedCounts[id], `${id} findings ${found.length} !== ${expectedCounts[id]}`);
     if (expectedCodes[id]) assert.deepEqual(found.map((issue) => issue.code).sort(), [...expectedCodes[id]].sort(), `${id} codes`);
   }
-  assert.equal(total, 11, '12 条风管 findings 合计须为 11（2026-12-26删return-air-dining冗余vertical_to步，supply_return_overlap伪影消失12→11；2026-12-25手册修正曾新增11→12；2026-12-25体验方案：return-air-living route_overlap消失、supply-air-dining短接清零，13→11；2026-12-22 PR #379 三条回风起终点重合 study +1、parent/child 各 +1，10→13；2026-12-19儿童房北移350 supply-air-child 2→1；此前须为13（2026-12-16 侧长底短删 2 条底出风支管 −2、return-air-dining +1、supply-air-study 正交化 −1，15→13；上一态 15 = 2026-12-16 弱电不走吊顶删 weak-ap-master，16→15；上一态 16 = 2026-12-16 四间卧室书房下出风口支管等 +4 按实算；合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
+    assert.equal(total, 8, '12 条风管 findings 合计须为 8（2026-12-28 双出风面板实算：三条回风 nonphysical_route 消失 −3、supply-air-child 清零 −1、supply-air-parent route_overlap 消失 −1，11→8；上一态 11 = 2026-12-26删return-air-dining冗余vertical_to步，supply_return_overlap伪影消失12→11；2026-12-25手册修正曾新增11→12；2026-12-25体验方案：return-air-living route_overlap消失、supply-air-dining短接清零，13→11；2026-12-22 PR #379 三条回风起终点重合 study +1、parent/child 各 +1，10→13；2026-12-19儿童房北移350 supply-air-child 2→1；此前须为13（2026-12-16 侧长底短删 2 条底出风支管 −2、return-air-dining +1、supply-air-study 正交化 −1，15→13；上一态 15 = 2026-12-16 弱电不走吊顶删 weak-ap-master，16→15；上一态 16 = 2026-12-16 四间卧室书房下出风口支管等 +4 按实算；合并树实算：远端冷凝水改排 10→13 后，HEAD 主卧灯位重算 supply-air-master 再 −1 →12）');
 
   // DXF 与 lint/takeoff 同读统一出口：健康态 errors 为空、含本批路线标注。
   const dxfHouse = { rooms: [], furnishings: {} as FurnishingsYaml, electrical: [], ceilingZones: [], sceneElements: [] };

@@ -33,29 +33,40 @@ test('裁定1 客房A改：主柜1.47让维修口、百叶带框面板780x170（
   const wardrobe = Object.values(house.furnishings).flat().find((i) => i.id === 'bese.wardrobe_180')!;
   near(wardrobe.width as number, 1.47, '主柜宽1.47');
   assert.equal(wardrobe.door_count, 4, '四扇照参考图');
+  // 2026-12-28 双出风面板（业主「不用封掉其中一个口呀」）：回检一体口删除，改工程面板回风条
+  // 1000×185（功能605居中+两端197.5盲段装滤网）+ 下出条 1000×80（功能644居中+两端178盲段）；
+  // 检修=整块底面板可拆（手册 450×450 控制盒端要求由整面板可拆满足）。旧 1100×300 维修口作废。
   const access = opening('return_study');
-  near(access.size[0], 1.1, '维修口长1100');
-  near(access.size[1], 0.3, '维修口宽300');
-  // 柜西脸 = 东锚16.2305 − 1.47；与维修口东缘净距须为正（不压柜）
+  near(access.size[0], 1.0, '回风面板长1000（手册 B/E ≥1000）');
+  near(access.size[1], 0.185, '回风条宽185（功能605x180，面板宽185口径同餐厅）');
+  const downOpening = opening('supply_study_down');
+  near(downOpening.size[0], 1.0, '下出面板长1000');
+  near(downOpening.size[1], 0.08, '下出条宽80（功能644x80）');
+  // 柜西脸 = 东锚16.2305 − 1.47；与回风条东缘净距须为正（不压柜）
   const cabinetWest = 16.2305 - 1.47;
-  assert.ok(cabinetWest - access.along[1] >= 0.15, `维修口东缘距柜西脸 ${cabinetWest - access.along[1]} 须≥150mm`);
+  assert.ok(cabinetWest - access.along[1] >= 0.15, `回风条东缘距柜西脸 ${cabinetWest - access.along[1]} 须≥150mm`);
+  // 下出/回风中间间隔 ≥180（手册第13页）；面板与侧出开孔同跨 x[13.4704,14.4704]。
+  const gapStudy = downOpening.cross[0] - access.cross[1];
+  assert.ok(gapStudy >= 0.18 - 1e-9, `客房下出/回风中间间隔 ${gapStudy.toFixed(3)} 须≥180`);
   const louvre = opening('supply_study');
-  // 2026-12-27 业主看图「出风风口怎么这么粗」，选「收窄到 780×170」：带框面板 780×170，功能口 700×150（≥机身出风口 676×148）。
-  // 此前 2026-12-26晚照参考图 780×280/功能口 700×220 作废（上下各多约 50 白叶装饰面）。
-  // 居中；面板对立面上下居中、离西墙约 10mm，不拉通整带。细长条 950×80 作废；两侧白盲板的三段式须内机东移，待裁。
-  near(louvre.size[0], 0.78, '面板总长780');
-  near(louvre.size[1], 0.17, '面板高170');
-  near(louvre.size[0] - 0.08, 0.70, '功能段700');
+  // 2026-12-28 双出风面板：侧出开孔随面板加长到 1000（功能676=手册28档法兰，盲段162x2）；
+  // 上一态 2026-12-27「780×170/功能700x150」与更早 780×280/700×220、950×80 作废（画法白框白叶不变）。
+  near(louvre.size[0], 1.0, '侧出开孔长1000');
+  near(louvre.size[1], 0.17, '开孔高170');
+  near(louvre.size[0] - 0.324, 0.676, '功能段676（手册28档法兰）');
   near(louvre.size[1] - 0.02, 0.15, '功能段高150（≥机身出风口148）');
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
-  near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '面板中心对内机');
+  // 面板西贴带西缘13.4704（1000居中机身会越带西缘0.4mm，西移取整；开放格前脸14.46避让取整后
+  // 东端14.4704仍超前脸10.4mm，登记纸模复核）。
+  near((louvre.along[0] + louvre.along[1]) / 2, 13.9704, '面板中心 = 带西缘13.4704+500');
   near((louvre.cross[0] + louvre.cross[1]) / 2, (2.50 + 2.885) / 2, '面板对立面上下居中');
-  assert.ok(louvre.along[0] - 13.5704 >= 0.005, `面板西端离西墙完成面 ${(louvre.along[0] - 13.5704) * 1000 | 0}mm 须≥5mm（不埋墙）`);
-  // hvac.yaml 终端声明与舱开孔同口径：外尺寸 = 开孔。
+  near(louvre.along[0], 13.4704, '面板西端贴带西缘（不埋墙的极限位）');
+  assert.ok(louvre.along[1] <= bay.unit.rect[2] + 0.151, `面板东端 ${louvre.along[1]} 超开放格前脸14.46的余量登记（≤机身东端+151mm）`);
+  // hvac.yaml 终端声明与舱开孔同口径：功能段 = 开孔 − 两侧盲段扩展。
   const hvacFacts = load<{ plans: Array<{ diagram: { terminals: Array<{ id: string; length?: number; grille_height?: number }> } }> }>('config/hvac.yaml');
   const terminal = hvacFacts.plans[0].diagram.terminals.find((t) => t.id === 'supply_study')!;
-  near(terminal.length!, louvre.size[0], 'hvac.yaml 面板长 = 舱开孔长');
-  near(terminal.grille_height!, louvre.size[1], 'hvac.yaml 面板高 = 舱开孔高');
+  near(terminal.length! + 0.324, louvre.size[0], 'hvac.yaml 功能段676 + 盲段162x2 = 舱开孔长');
+  near(terminal.grille_height!, louvre.size[1], 'hvac.yaml 开孔高 = 舱开孔高');
   const hvac = readFileSync('config/hvac.yaml', 'utf8');
   assert.ok(hvac.includes('维修盖板与吊顶同色哑光白'), '盖板同色登记');
 });
@@ -84,15 +95,15 @@ test('裁定2 客房改（2026-12-27）：整带60深齐柜前脸、无波浪、
   near(bay.unit.rect[1] - northFinished, 0.05, '机身后面离北墙完成面 50');
   near(area[3] - bay.unit.rect[3], 0.10, '机身前面离带南脸 100');
   near(4.8725 - bay.unit.center.z, 0.218, '内机自门洞正中北移 218');
-  // 检修口与内机同轴、整口落在带内（不进墙、不出前脸）。
+  // 回风条在非出风侧（北）长边：中心 = 机身中心 −0.13；整口落在带内（不进墙、不出前脸）。
   const access = opening('return_study');
-  near((access.cross[0] + access.cross[1]) / 2, bay.unit.center.z, '检修口中心与内机同轴');
-  assert.ok(access.cross[0] > northFinished && access.cross[1] < area[3], '检修口在带内（墙完成面与前脸之间）');
-  assert.ok(access.along[1] < 16.2305 - 1.47, '检修口不压主柜');
+  near((access.cross[0] + access.cross[1]) / 2, bay.unit.center.z - 0.13, '回风条中心 = 机身中心北移130（非出侧长边）');
+  assert.ok(access.cross[0] > northFinished && access.cross[1] < area[3], '回风条在带内（墙完成面与前脸之间）');
+  assert.ok(access.along[1] < 16.2305 - 1.47, '回风条不压主柜');
   // 百叶开孔落在新南脸直段上。
   const louvre = opening('supply_study');
   near(louvre.plane, area[3], '百叶开孔面=带南脸');
-  assert.ok(louvre.along[0] > area[0] && louvre.along[1] < area[2], '百叶开孔在南脸范围内');
+  assert.ok(louvre.along[0] >= area[0] && louvre.along[1] <= area[2], '百叶开孔在南脸范围内（2026-12-28 双出风面板西端贴带西缘，闭区间允许）');
   // 浅格/分段不回潮：整带单实体。
   assert.ok(!zones.some((z) => z.id === 'ceiling_study_ac_corner' || z.id === 'ceiling_study_beam'), '无浅格/薄梁分区');
 });
@@ -178,19 +189,27 @@ test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/
   assert.ok(bay.unit.rect[0] >= waveX2 && bay.unit.rect[1] >= 3.15, '包络在东直段轮廓内');
   // 2026-12-26晚业主「一长条的百叶很丑，照参考图改」：百叶 800×168 落东直段、功能 676 对内机、盲段封；
   // 两头各留约 90mm 白边，不再横贯整条立面（旧 920 占直段 93%）。维修口1100x300东边距54.9。
+  // 2026-12-28 双出风面板：侧出开孔由 800 加长到 1000 x[4.70,5.70]（手册面板组合 B≥1000；
+  // 西端贴波浪东切点、功能676居中x[4.862,5.538]（中心5.20较机身中心东移4.5mm保盲段对称）、
+  // 盲段162x2）；上一态 800/盲段62x2 与更早 920 作废。东端5.70超东墙完成面5.6854约14.6mm
+  // （登记待纸模复核：东盲段可现场收短，功能段不动）。
   const louvre = opening('supply_child');
-  near(louvre.size[0], 0.80, '百叶总长800');
+  near(louvre.size[0], 1.0, '百叶开孔总长1000');
   near(louvre.size[1], 0.168, '百叶高168');
-  near(louvre.size[0] - 0.124, 0.676, '功能段676');
-  near((louvre.along[0] + louvre.along[1]) / 2, bay.unit.center.x, '百叶中心对内机');
-  assert.ok(louvre.along[0] >= waveX2, '百叶不骑波浪弧段');
-  near(louvre.along[0] - waveX2, 0.0955, '百叶西边距波浪切点95.5');
-  near(5.6854 - louvre.along[1], 0.0899, '百叶东边距东墙完成面89.9');
-  assert.ok(louvre.along[0] - waveX2 >= 0.08 && 5.6854 - louvre.along[1] >= 0.08, '百叶两头各留≥80mm白边');
-  const access = opening('return_child');
-  near(access.size[0], 1.1, '维修口长1100');
-  near(access.size[1], 0.3, '维修口宽300');
-  near(area[2] - access.along[1], 0.0549, '维修口东边距54.9');
+  near(louvre.size[0] - 0.324, 0.676, '功能段676');
+  near((louvre.along[0] + louvre.along[1]) / 2, 5.20, '开孔/面板中心5.20（西贴波浪切点+500）');
+  near(louvre.along[0], waveX2, '百叶西端贴波浪切点（不骑弧的极限位）');
+  near(louvre.along[1] - 5.6854, 0.0146, '东端超东墙完成面14.6mm（双出风面板西贴切点取长的代价，登记纸模复核）');
+  // 底面板两条工程面板与侧出开孔同跨，中间间隔≥180（手册第13页）。
+  const downChild = opening('supply_child_down');
+  const retChild = opening('return_child');
+  near(downChild.size[0], 1.0, '下出面板长1000');
+  near(downChild.size[1], 0.08, '下出条宽80');
+  near(retChild.size[0], 1.0, '回风面板长1000');
+  near(retChild.size[1], 0.185, '回风条宽185');
+  const gapChild = Math.abs((downChild.cross[0] + downChild.cross[1]) / 2 - (retChild.cross[0] + retChild.cross[1]) / 2) - (downChild.size[1] + retChild.size[1]) / 2;
+  assert.ok(gapChild >= 0.18 - 1e-9, `儿童房下出/回风中间间隔 ${gapChild.toFixed(3)} ≥180（下出条在北、回风条在南）`);
+  near(area[2] - retChild.along[1], 0.0504, '回风条东边距50.4（≥50 保持）');
   // C线：儿童+客房四区 trade=cornice，终止顶边吊/带立面。
   for (const id of ['cornice_child_west', 'cornice_child_east', 'cornice_guest_west', 'cornice_guest_east']) {
     assert.equal(zone(id).trade, 'cornice', `${id} trade=cornice`);

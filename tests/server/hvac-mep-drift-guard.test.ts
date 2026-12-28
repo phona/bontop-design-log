@@ -133,7 +133,7 @@ test('E4 lint 扩层（S2 改绑后）：3 条送/回风路线按 id 绑定，�
   }
 });
 
-test('探针 D 固化：客餐厅设备带（ceiling_living）与 2 个 band terminal（2026-12-26业主裁定71侧槽总长1.8删南行装饰延续段，带内只剩71侧槽+底回风检修口，4→2；2026-12-25体验方案42移玄关、北立面封平，8→4；2026-12-16 侧长底短17→8） 的几何关系被钉住', () => {
+test('探针 D 固化：客餐厅设备带（ceiling_living）与 8 个 band terminal（2026-12-28双出风面板带内新增下出条/回风条/面板本体+4盲段，2→8；上一态 2 = 2026-12-26业主裁定71侧槽总长1.8删南行装饰延续段，带内只剩71侧槽+底回风检修口，4→2；2026-12-25体验方案42移玄关、北立面封平，8→4；2026-12-16 侧长底短17→8） 的几何关系被钉住', () => {
   // A §3.3 探针 D：ceiling_living 南缘 5.55→5.80、terminals 不动时，lint 提及这些 terminal 的
   // 条目 0→0——「终端坐标是分区几何的字面副本」这件事今天没有任何门禁。§6.3-1（terminal 的
   // 几何父对象）未裁，S1 **不写派生分支**，只把「现值关系」钉成对账断言：任一侧坐标变化即红，
@@ -144,7 +144,7 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 2 个 band ter
   const band = diagram.terminals.filter((terminal) =>
     terminal.position.x >= x1 - 0.01 && terminal.position.x <= x2 + 0.01
     && terminal.position.z >= z1 - 0.01 && terminal.position.z <= z2 + 0.01);
-  assert.equal(band.length, 2, `设备带内风口数应为 2（71侧槽1.8+回风检修口，装饰延续段删除），实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
+  assert.equal(band.length, 8, `设备带内风口数应为 8（2026-12-28双出风面板：71侧槽1.8 + 下出条/回风条/面板本体 + 4面板盲段；装饰延续段删除不变），实际 ${band.length}（LD 三线图脚本曾按硬编码行位静默丢 11 个）`);
   const row = (predicate: (terminal: HvacTerminal) => boolean): HvacTerminal[] => band.filter(predicate);
   const sideSouth = row((terminal) => terminal.mount_face === 'south');
   const sideNorth = row((terminal) => terminal.mount_face === 'north');
@@ -157,20 +157,25 @@ test('探针 D 固化：客餐厅设备带（ceiling_living）与 2 个 band ter
   assert.equal(sideSouth.length + sideNorth.length + supplyBottom.length + returnBottom.length + access.length, band.length,
     '带内 4 个口必须恰好分成：南侧装 / 北侧装 / 下出风排 / 回风排 / 检修口');
   assert.equal(access.length, 0, '带内检修口当前 0 个（access_dining 已合并进 return_dining 回检一体）');
-  // 体验方案后带底只剩 return_living（z=5.14 在带中心以南，按旧 z 分排会误入下出风排）：
-  // 改按终端 id/kind 断言，不再用 z 位置推断送/回。
+  // 2026-12-28 双出风面板后带底 7 个（下出条/回风条/面板本体+4盲段），按 kind/前缀分组断言；
+  // 上一态「带底只剩 return_living 1 段」随双出风面板改版作废（z 位置推断早在 2026-12-25 弃用）。
   const bottom = band.filter((terminal) => duct(terminal));
-  assert.deepEqual(bottom.map((terminal) => terminal.id), ['return_living'], '带底只剩71回风1段，42回风/下出移玄关底面板，带底无下出风');
+  assert.deepEqual(bottom.map((terminal) => terminal.id), [
+    'return_living', 'supply_living_down', 'panel_living',
+    'LD-deco-living-panel-down-west', 'LD-deco-living-panel-down-east',
+    'LD-deco-living-panel-return-west', 'LD-deco-living-panel-return-east',
+  ], '带底=双出风面板组件（下出条+回风条+面板本体+4盲段，id 序按声明顺序）');
   assert.equal(sideNorth.length, 0, '体验方案：设备横带北立面封平，北侧装终端清零');
   assert.ok(sideSouth.length > 0 && bottom.length > 0);
   // ① 侧装行面坐标 = 带边界 + 记录差值（A §3.2 实测：南 +0.010 / 北 0.000）
   for (const terminal of sideSouth) assert.ok(Math.abs(terminal.position.z - (z2 + 0.010)) < 1e-9, `南侧装 ${terminal.id} z 应 = 带南界+0.010`);
   for (const terminal of sideNorth) assert.ok(Math.abs(terminal.position.z - z1) < 1e-9, `北侧装 ${terminal.id} z 应 = 带北界`);
-  // ② 体验方案带底只剩71回风（机身正下方南半 z=5.14）；2026-12-26 最终裁定设备带350底2.465，侧装槽心2.71不变、底回风随带底2.455，差 0.255
+  // ② 2026-12-28 双出风面板：底面 y 全体 = 带底 2.465 − 0.010 = 2.455（面板本体 2.47 除外），
+  // 侧装槽心 2.71 不变；上一态「71回风中心 z=5.14、侧装−回风 y 差 0.255」随回风条移到北长边作废。
   const returnY = bottom.reduce((sum, terminal) => sum + terminal.position.y, 0) / bottom.length;
   const sideY = [...sideSouth, ...sideNorth].reduce((sum, terminal) => sum + terminal.position.y, 0) / (sideSouth.length + sideNorth.length);
-  assert.ok(bottom.every((terminal) => Math.abs(terminal.position.z - 5.14) < 1e-9), '71底回风中心应在 z=5.14（机身正下方南半）');
-  assert.ok(Math.abs(sideY - returnY - 0.255) < 1e-9, `侧装 y 应 = 回风 y + 0.255，实际 ${sideY} vs ${returnY}`);
+  assert.ok(bottom.filter((t) => t.kind === undefined).every((t) => Math.abs(t.position.y - 2.455) < 1e-9), '71底面功能/盲段终端 y 应 = 带底2.465−0.010=2.455');
+  assert.ok(Math.abs(sideY - 2.71) < 1e-9, `侧装槽心 y 应 = 2.71，实际 ${sideY}`);
 });
 
 test('E8 serves_unit：写错宿主 id 现在必抛，真实配置检修口已清零（回检一体）', () => {
@@ -313,7 +318,7 @@ test('E7 告警化：诊断经 SceneBuilder 的 placementDiagnostics 通道上�
   // （condensate_platform_discharge 为 condensate_drain_candidate、不进场景），
   // anchor 21（position 8 / ref 13）。空源下 27 非候选 terminal + 8 带 position
   // anchor = 35，13 条 ref anchor 诊断。旧钉值 34 按 9 带 position anchor 计。
-  assert.equal(result.index.hvac.all.size, 28, '空源下非候选 terminal（2026-12-26删南行装饰延续段2个，30→28；2026-12-25手册修正新增42机底面板假风口段4个，26→30；体验方案终端净+2，24→26；2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
+  assert.equal(result.index.hvac.all.size, 64, '空源下非候选 terminal（2026-12-28 双出风面板 +36：五台下出 supply_*_down + unit_panel panel_* + 每台 4 段面板盲段 + 客房/书房/儿童房侧出加长盲段 2x3，28→64；上一态 28 = 2026-12-26删南行装饰延续段2个，30→28；2026-12-25手册修正新增42机底面板假风口段4个，26→30；体验方案终端净+2，24→26；2026-12-16 四间卧室书房下出风口端子 +4、access_child/access_study 删除（回检一体）−2，48→50；（2026-12-16 A方案新增2个LD-deco装饰段） + 8 个带 position 的 anchor 落场景，13 个 ref anchor 解不出');
   assert.equal(hvacDiagnostics.length, 13, `13 条 hvac 诊断必须上浮到 report.placementDiagnostics，实际 ${hvacDiagnostics.length}`);
   assert.ok(hvacDiagnostics.some((line) => line.includes('power_child')));
 });
@@ -331,7 +336,7 @@ test('E7 期望集独立化：expectedHvacExportIds 按声明态枚举，与独�
   // 2026-12-09 实算：anchor 21 + 非候选 terminal 27 = 48（2026-12-16 A方案新增2个LD-deco装饰段）。旧钉值 47 对应删候选
   // 前的 26 个非候选 terminal；新增的 condensate_platform_discharge 是候选，
   // 按 declared 同口径不入集。
-  assert.equal(ids.length, 41, `声明态期望集应为 41 个（2026-12-26删南行装饰延续段2个，43→41；2026-12-25手册修正假风口段+4，39→43；体验方案终端净+2，37→39；2026-12-16 侧长底短：删 6 底出风+6 底装饰段+access_dining 合并回风，50→37； id，实际 ${ids.length}`);
+  assert.equal(ids.length, 77, `声明态期望集应为 77 个（2026-12-28 双出风面板 +36：五台 supply_*_down/panel_*/面板盲段 + 客房/书房/儿童房侧出盲段 2x3，41→77；上一态 41 = 2026-12-26删南行装饰延续段2个，43→41；2026-12-25手册修正假风口段+4，39→43；体验方案终端净+2，37→39；2026-12-16 侧长底短：删 6 底出风+6 底装饰段+access_dining 合并回风，50→37； id，实际 ${ids.length}`);
   assert.deepEqual([...ids].sort(), declared);
   // 签名不再接受 sources：任何「把解算结果当期望」的回退都要先改签名，typecheck 即拦
   assert.equal(expectedHvacExportIds.length, 2, 'expectedHvacExportIds(planId, diagram) 不再接受 sources 形参');
