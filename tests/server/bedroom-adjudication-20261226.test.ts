@@ -97,10 +97,10 @@ test('裁定2 客房改（2026-12-27）：整带60深齐柜前脸、无波浪、
   assert.ok(!zones.some((z) => z.id === 'ceiling_study_ac_corner' || z.id === 'ceiling_study_beam'), '无浅格/薄梁分区');
 });
 
-test('裁定3+4 主卧：百叶框高240下沿离带底80；不做单眼皮不做石膏线', () => {
+test('裁定3+4 主卧：百叶框高240下沿离带底89（2026-12-28 机身包络按手册 218 上移 9，原 80）；不做单眼皮不做石膏线', () => {
   const louvre = opening('supply_master');
   near(louvre.size[1], 0.24, '框高240');
-  near(louvre.cross[0] - 2.5, 0.08, '下沿离带底80');
+  near(louvre.cross[0] - 2.5, 0.089, '下沿离带底89（2026-12-28 机身包络 200→218，侧出风口中心随机身上移 9；原 80）');
   const beam = zone('ceiling_master_beam');
   // 迁移后假梁是 body 框：无 step 即无单眼皮（形态保证，不靠无 frame 代理）。
   assert.equal(beam.frame?.form, 'body', '假梁 body 框实体');

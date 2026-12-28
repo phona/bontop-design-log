@@ -545,7 +545,7 @@ plans:
         - id: supply_master
           status: inferred
           system: supply_air
-          position: { x: 2.2229, y: 2.70, z: 5.52 }
+          position: { x: 2.2229, y: 2.709, z: 5.52 }  # 2026-12-28 机身包络按手册 218，侧出风口中心随之上移 9
           mount_face: south
           finish: white_linear_louver
           length: 3.585
@@ -585,7 +585,7 @@ plans:
         - id: supply_parent
           status: inferred
           system: supply_air
-          position: { x: 6.6354, y: 2.654, z: 5.925 }
+          position: { x: 6.6354, y: 2.663, z: 5.925 }  # 2026-12-28 机身包络按手册 218，侧出风口中心随之上移 9
           mount_face: south
           finish: white_linear_louver
           render_style: linear_slot
