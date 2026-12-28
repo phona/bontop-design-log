@@ -440,7 +440,7 @@ function isDeclaredQuantityField(field: string | undefined): field is DeclaredQu
  * 两个量分开，因为 house.yaml 把两件事分开了：
  *   - `kitchen_cabinet_run` 生成柜体（北墙两段 1.28 + 1.68 留洗碗机位，东墙 1.40）→ 柜体 4.36m；
  *   - `kitchen_countertop_bridge` 注释写明「只是连续台面，不生成柜体」→ 只进台面，不进柜体。
- * 柜体按**投影面积**计价（长 × cabinetHeight 0.86），台面按**延米**计价。
+ * 柜体按**投影面积**计价（长 × 各段 cabinetHeight；主橱柜现行0.87、西南矮柜0.83），台面按**延米**计价。
  * 投影面积口径的来源：schedule/phase-1/control.yaml 记「柜体 800/㎡投影」，即 materials.yaml 的
  * `cabinet_board_01` 800 元/㎡ 本来就是投影面积价——旧代码把延米公式喂给 ㎡ 单价才是量纲错配，
  * 所以修法是给正确的面积，不是把单价改成延米（改延米就要发明一个全库没有的 元/延米 价）。

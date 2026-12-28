@@ -540,9 +540,9 @@ test('FixtureFactory models gas_stove with readable burners, knobs, and stable b
     width: 0.78, height: 0.006, depth: 0.44,
     widthSegments: 1, heightSegments: 1, depthSegments: 1,
   });
-  assert.deepEqual(surfaceMesh.position.toArray(), [0, 0.889, 0], 'panel must keep the stove center anchor at countertop 0.89');
+  assert.deepEqual(surfaceMesh.position.toArray(), [0, 0.899, 0], 'panel must keep the stove center anchor at countertop 0.90');
   const surfaceBox = new THREE.Box3().setFromObject(surfaceMesh);
-  assert.ok(Math.abs(surfaceBox.min.y - 0.886) < 1e-6 && Math.abs(surfaceBox.max.y - 0.892) < 1e-6, 'panel top sits 2mm proud of the 0.89 countertop');
+  assert.ok(Math.abs(surfaceBox.min.y - 0.896) < 1e-6 && Math.abs(surfaceBox.max.y - 0.902) < 1e-6, 'panel top sits 2mm proud of the 0.90 countertop');
   const burnerBoxes = burners.map((burner) => new THREE.Box3().setFromObject(burner));
   const burnerBounds = burnerBoxes.reduce((box, burnerBox) => box.union(burnerBox), new THREE.Box3());
   assert.ok(surfaceBox.min.x <= burnerBounds.min.x && surfaceBox.max.x >= burnerBounds.max.x, 'surface must fully cover burner x bounds');
@@ -580,7 +580,7 @@ test('FixtureFactory models gas_stove with readable burners, knobs, and stable b
   const bounds = new THREE.Box3().setFromObject(fixture);
   assert.ok(Math.abs(bounds.min.x + 0.39) < 1e-6 && Math.abs(bounds.max.x - 0.39) < 1e-6, 'panel width 780');
   assert.ok(Math.abs(bounds.min.z + 0.22) < 1e-6 && Math.abs(bounds.max.z - 0.22) < 1e-6, 'panel depth 440');
-  assert.ok(Math.abs(bounds.max.y - 0.916) < 1e-6, 'knob top is the highest point');
+  assert.ok(Math.abs(bounds.max.y - 0.926) < 1e-6, 'knob top is the highest point');
   assert.ok(bounds.max.y <= 0.95, 'burner stack must stay below the reasonable cooktop height');
 });
 
@@ -597,27 +597,27 @@ test('FixtureFactory models the kitchen sink as a 700x400 stainless basin with a
   const bounds = new THREE.Box3().setFromObject(fixture);
   const boxOf = (name: string) => new THREE.Box3().setFromObject(parts.find((part) => part.userData.part === name)!);
   const centerOf = (name: string) => boxOf(name).getCenter(new THREE.Vector3());
-  // 盆开孔 700×400 与柜体 cutout 同尺寸；rim 与台面 0.89 齐平，盆底下沉 0.20。
+  // 盆开孔 700×400 与柜体 cutout 同尺寸；rim 与台面 0.90 齐平，盆底下沉 0.20。
   assert.ok(Math.abs(bounds.min.x + 0.35) < 1e-6 && Math.abs(bounds.max.x - 0.35) < 1e-6, 'basin width must match the 0.70 cutout');
-  assert.ok(Math.abs(boxOf('basin-rim-north').max.y - 0.89) < 1e-6, 'rim must sit flush with the 0.89 countertop');
-  assert.ok(Math.abs(bounds.min.y - 0.69) < 1e-6, 'basin bottom must hang 0.20 below the countertop');
+  assert.ok(Math.abs(boxOf('basin-rim-north').max.y - 0.90) < 1e-6, 'rim must sit flush with the 0.90 countertop');
+  assert.ok(Math.abs(bounds.min.y - 0.70) < 1e-6, 'basin bottom must hang 0.20 below the countertop');
   const interiorTop = boxOf('basin-bottom').max.y;
-  assert.ok(0.89 - interiorTop >= 0.18, 'stainless interior must be visibly recessed');
+  assert.ok(0.90 - interiorTop >= 0.18, 'stainless interior must be visibly recessed');
   assert.ok(Math.abs(centerOf('basin-drain').x) < 1e-6 && Math.abs(centerOf('basin-drain').z) < 1e-6, 'drain must sit at basin center');
   // 龙头立在盆后沿台面（局部 -z 北侧、盆北缘以北），鹅颈前伸，出水口朝盆心偏后。
   assert.ok(centerOf('faucet-base').z < -0.20, 'faucet base must stand behind the basin north edge');
-  assert.ok(Math.abs(boxOf('faucet-base').min.y - 0.89) < 1e-6, 'faucet base must sit on the countertop');
+  assert.ok(Math.abs(boxOf('faucet-base').min.y - 0.90) < 1e-6, 'faucet base must sit on the countertop');
   const reach = centerOf('faucet-nozzle').z - centerOf('faucet-base').z;
   assert.ok(Math.abs(reach - 0.22) < 1e-6, `spout reach must be 0.22 (got ${reach})`);
   assert.ok(centerOf('faucet-nozzle').z < 0 && centerOf('faucet-nozzle').z > -0.20, 'outlet must land inside the basin, behind center');
-  assert.ok(Math.abs(boxOf('faucet-nozzle').min.y - 1.14) < 1e-6, 'outlet must clear the countertop by 0.25');
-  const faucetHeight = bounds.max.y - 0.89;
+  assert.ok(Math.abs(boxOf('faucet-nozzle').min.y - 1.15) < 1e-6, 'outlet must clear the countertop by 0.25');
+  const faucetHeight = bounds.max.y - 0.90;
   assert.ok(faucetHeight >= 0.32 && faucetHeight <= 0.38, `gooseneck height ${faucetHeight} must stay in the 0.32-0.38 band`);
   assert.ok(boxOf('faucet-handle').min.x > 0, 'single lever must sit on the east side of the body');
   // 整体包络：宽 = 开孔，深 = 盆南缘到龙头底座北缘。
   assert.ok(Math.abs(bounds.max.z - 0.20) < 1e-6 && Math.abs(bounds.min.z + 0.288) < 1e-6);
 
-  // 参数化：换开孔/台面高时盆体与龙头跟随，不写死 700×400@0.89。
+  // 参数化：换开孔/台面高时盆体与龙头跟随，不写死 700×400@0.90。
   const raised = buildKitchenSink({ width: 0.80, depth: 0.45, countertopY: 0.94 });
   raised.updateMatrixWorld(true);
   const raisedBounds = new THREE.Box3().setFromObject(raised);
@@ -629,7 +629,7 @@ test('FixtureFactory models the kitchen sink as a 700x400 stainless basin with a
   // placed 条目经 inset 支撑派生台面高，与缺省规格同包络。
   const placed = buildFurnishingModel({
     type: 'sink', id: 'kitchen.sink',
-    support: { kind: 'inset', host: 'kitchen.cabinet_run_north_west', surface: 0.89 },
+    support: { kind: 'inset', host: 'kitchen.cabinet_run_north_west', surface: 0.90 },
   } as FurnishingItem);
   assert.ok(placed);
   placed.updateMatrixWorld(true);
@@ -1610,9 +1610,9 @@ test('kitchen countertop bridge is countertop-only and closes the dishwasher gap
     elements: [],
     furnishings: {
       kitchen: [
-        { type: 'kitchen_cabinet_run', x: 7.86, z: 0.32, rotation: 0, length: 1.28, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, support: { kind: 'floor' } },
-        { type: 'kitchen_countertop_bridge', x: 8.80, z: 0.32, rotation: 0, length: 0.60, depth: 0.60, countertopThickness: 0.03, support: { kind: 'furniture', host: ['kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_north_east'], surface: 0.86 } },
-        { type: 'kitchen_cabinet_run', x: 9.94, z: 0.32, rotation: 0, length: 1.68, depth: 0.60, cabinetHeight: 0.86, countertopThickness: 0.03, support: { kind: 'floor' } },
+        { type: 'kitchen_cabinet_run', x: 7.86, z: 0.32, rotation: 0, length: 1.28, depth: 0.60, cabinetHeight: 0.87, countertopThickness: 0.03, support: { kind: 'floor' } },
+        { type: 'kitchen_countertop_bridge', x: 8.80, z: 0.32, rotation: 0, length: 0.60, depth: 0.60, countertopThickness: 0.03, support: { kind: 'furniture', host: ['kitchen.cabinet_run_north_west', 'kitchen.cabinet_run_north_east'], surface: 0.87 } },
+        { type: 'kitchen_cabinet_run', x: 9.94, z: 0.32, rotation: 0, length: 1.68, depth: 0.60, cabinetHeight: 0.87, countertopThickness: 0.03, support: { kind: 'floor' } },
       ],
     },
   });
@@ -1630,7 +1630,7 @@ test('kitchen countertop bridge is countertop-only and closes the dishwasher gap
   const box = new THREE.Box3().setFromObject(bridge);
   assert.ok(Math.abs(box.min.x - 8.50) < 1e-6 && Math.abs(box.max.x - 9.10) < 1e-6);
   assert.ok(Math.abs(box.min.z - 0.02) < 1e-6 && Math.abs(box.max.z - 0.62) < 1e-6);
-  assert.ok(Math.abs(box.min.y - 0.86) < 1e-6 && Math.abs(box.max.y - 0.89) < 1e-6);
+  assert.ok(Math.abs(box.min.y - 0.87) < 1e-6 && Math.abs(box.max.y - 0.90) < 1e-6);
 
   const countertopMeshes = result.index.countertopMeshes;
   assert.ok(countertopMeshes.some((candidate) => candidate.parent?.userData.objectId === 'furniture:kitchen:kitchen_cabinet_run:0' && new THREE.Box3().setFromObject(candidate).max.x >= 8.50 - 1e-6));
