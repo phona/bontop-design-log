@@ -659,12 +659,12 @@ facts:
     # 2026-12-23 西南角改带台面下柜、删台面上插座走线 strong-power-kitchen-counter-west，137→136、孔位 83 不变（master 上 12-23 口袋门下线提交把文档改成 137/83 但本处未同步，本轮回到一致）。
     # 2026-12-26 业主裁定入户花园给水改走垫层：water-garden-cold-a/b 两条候选线各补 w_ent_south_w 无 at 声明 1 条、
     # 同名义中心线派生穿点 (12.20,2.155) 同键并一孔（复用开发商门头原有孔、不新开孔），141/86→143/87。
-    value: "@docs/mep-construction-guidance.md:合计 **143 条声明、落在 87 个不同孔位**"
+    value: "@docs/mep-construction-guidance.md:合计 **142 条声明、落在 88 个不同孔位**"
     unit: 条
     as_of: 2026-12-18
     mirrors:
       - path: docs/mep-construction-guidance.md
-        extract: '合计 \*\*143 条声明、落在 87 个不同孔位\*\*'
+        extract: '合计 \*\*142 条声明、落在 88 个不同孔位\*\*'
         severity: error
         expect_matches: 1
 

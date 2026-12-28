@@ -440,7 +440,7 @@ const SURVEY_CEILINGS: Readonly<Record<string, number>> = {
   // 2026-12-02 外机迁移：23→24 的阳台门头穿孔随 refrigerant-trunk 改穿 w_kit_west 消失，
   // 回到 23；新穿点不是门洞，仍按普通实体墙穿孔复核。
   // 2026-12-04 主卫南墙回退 600mm：穿点随墙线南移，5 条原穿点落入门洞/门头净距带，23→28（量房后复核）。
-  penetration_door_clearance: 21, // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）；同日全屋筒灯评审叠加后重算 29→25；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 25→21
+  penetration_door_clearance: 22, // 2026-12-28 修书房空调穿柜：strong-ac-parent 过 d_study 门头 +1，21→22； // 2026-12-07 成品门框口径：31→29（strong-power-living、condensate-living 两条旧 0.14m 警告移出 0.15m 圈；strong-floor-rooms-child-bed 新入 must_fix）；同日全屋筒灯评审叠加后重算 29→25；2026-12-09 立管按图纸回填、冷凝水改排北平台后实算 25→21
   shear_wall_penetration: 6, // 2026-12-06 走地整改落地：5→6——入户花园开关、插座两条走顶支线为绕开电梯井，在井道以北各正交穿 w_be_north 一次（+2，inferred 剪力墙）；旧开关支线穿 w_cent_south 的 1 处随改线消失（−1）。穿点标高 2.55，套管与筋位交底前复核，量房后随墙体结构确认复判
   // 2026-12-03 两卫热水/回水改走西墙服务带，w_mbath_east 东侧 1.45m 平行段新增 2 条量房警告。
   // 2026-12-09 立管按图纸回填：主卫排水折线贴剪力墙段新增 1 处，实算 4→5。

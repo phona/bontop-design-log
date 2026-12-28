@@ -144,7 +144,7 @@ const EXPECTED_KINDS: Record<SliceId, string[]> = {
   // （原 4.3425；同日梁加宽到与走廊同深、内机至新带心 4.78125 后随插座声明改为 4.82125）
   // →西行至 to.x=2.8654（插座新 x）→to 端点纯竖升 0.05m。末段 4 步，步型不变。
   'strong-ac-master': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'],
-  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run'],
+  'strong-ac-parent': ['axis_jog', 'axis_run', 'axis_run', 'axis_run'], // 2026-12-28 修穿柜：走廊轴至 x6.90 过门头南行再东行接线盒
   'strong-ac-child': ['axis_jog', 'axis_run', 'axis_run', 'axis_run', 'axis_run'],
   // 2026-12-03 边吊贴北墙重路由：沿 corridor_axis z=4.6 穿 w_be_west 后进新带，末段到 z=4.657（4 步）。
   // 2026-12-28 双出风面板：末三步改「x 到位→z 到插座 z→竖直引上」（引上点移到面板中间间隔带，不再落回风条投影内）。
