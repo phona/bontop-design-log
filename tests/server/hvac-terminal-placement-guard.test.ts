@@ -350,10 +350,10 @@ test('钉：25 个吊顶口与 5 个冷凝候选坐标零变化（S2 不动坐�
     '两间冷凝出口候选须共用同一自然排水口高度假设');
 });
 
-test('钉：branch_dining 对齐 MEP via 节点（2026-12-28业主裁定42贴百叶面西移472.4至 10.8955,2.6,4.3）；其余 4 个 branch 位置一个不动（裁定四）', () => {
+test('钉：branch_dining 对齐 MEP via 节点（2026-12-29业主裁定过渡50东移45至 10.9405,2.6,4.3）；其余 4 个 branch 位置一个不动（裁定四）', () => {
   const dining = diagram.anchors.find((anchor) => anchor.id === 'branch_dining')!;
-  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [10.8955, 2.6, 4.3],
-    '2026-12-28业主裁定42贴百叶面，branch 随 MEP refrigerant-dining via 解算点西移至机身正南 (10.8955,2.60,4.30)，parity 门禁仍逐位对账；y=2.6 为 DEC-2026-10-06-R5 明文 A 区冷媒标高');
+  assert.deepEqual([dining.position!.x, dining.position!.y, dining.position!.z], [10.9405, 2.6, 4.3],
+    '2026-12-29业主裁定过渡50，branch 随 MEP refrigerant-dining via 解算点东移至机身正南 (10.9405,2.60,4.30)，parity 门禁仍逐位对账；y=2.6 为 DEC-2026-10-06-R5 明文 A 区冷媒标高');
   assert.equal((dining as import('../../shared/hvac-terminal-lint.js').HvacAnchorWithSchematicOnly).schematic_only, undefined,
     'branch_dining 自称沿用 MEP 节点，不打示意标（走对齐路径）');
   const pins: Array<[string, [number, number, number]]> = [

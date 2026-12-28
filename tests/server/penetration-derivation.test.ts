@@ -133,7 +133,7 @@ function lintContext(): MepLintLayoutContext {
 // 表值由 classify-penetrations.ts 从 current config 实算导出，未手写任何坐标。
 const DERIVED_96: Array<[string, string, number, number]> = [
   ["strong-ac-living","w_part_a",9.423,4.45],
-  ["strong-ac-dining","w_part_b",10.8955,4.215],
+  ["strong-ac-dining","w_part_b",10.9405,4.215],
   ["strong-ac-dining","w_part_a",9.423,4.6],
   ["strong-ac-master","w_strip_east",4.2654,4.6],
   ["strong-ac-parent","w_st_north",6.9,5.315],
@@ -219,7 +219,7 @@ const DERIVED_96: Array<[string, string, number, number]> = [
   ["condensate-child","w_gbath_west",5.7504,3.7525],
   ["condensate-child","w_gbath_south_entry",6,4.0975],
   ["condensate-child","w_vrv_east",7.4005,1],
-  ["refrigerant-dining","w_part_b",10.8955,4.215],
+  ["refrigerant-dining","w_part_b",10.9405,4.215],
   ["refrigerant-dining","w_part_a",9.423,4.3],
   ["condensate-dining","w_part_b",10.7355,4.215],
   ["condensate-dining","w_part_a",9.423,4.6],
@@ -290,7 +290,7 @@ const declarationsOf = (parsed: MepCoordination): Array<{ route: MepRoute; wall:
   return out;
 };
 
-test('95 条无 at 声明（2026-12-28餐厅42贴百叶面：三线穿w_part_b派生x随端点西移472.4、声明数不变；2026-12-28 修书房空调穿柜：refrigerant-parent 改过门头无穿墙声明 −1，96→95；2026-12-25体验方案42移玄关三线补穿薄隔墙无at声明+6、supply-air-dining短接删1，91→96，export-penetration-pins实算；2026-12-23 删台面上插座走线 w_kit_south 无 at 声明 −1，92→91；2026-12-19 外机插座挪室外侧新增无 at 声明 +1，90→91；2026-12-19 v17 收口 export-penetration-pins 实算 93→90；2026-12-18 删主卫马桶/淋浴 bay 筒灯路线 strong-light-mbath-north 带走 w_strip_east/w_mbath_south 两条无 at 声明、两卫 spare 路线无穿墙声明，96→94；2026-12-17 镜柜面光主卫补线 +2、客卫改线不增，94→96；2026-12-16 餐厅段贴墙删 w_part_a/w_part_b 4 条，94→90；上一态：2026-12-16 零承重墙开孔改道 100→94；上一态：2026-12-16 弱电不走吊顶删 weak-ap-master 3 条，103→100）：派生交点逐一等于当前几何实算值（≤1e-9）', () => {
+test('95 条无 at 声明（2026-12-29餐厅42过渡50东移45：三线穿w_part_b派生x随端点东移45、声明数不变；2026-12-28餐厅42贴百叶面：三线穿w_part_b派生x随端点西移472.4、声明数不变；2026-12-28 修书房空调穿柜：refrigerant-parent 改过门头无穿墙声明 −1，96→95；2026-12-25体验方案42移玄关三线补穿薄隔墙无at声明+6、supply-air-dining短接删1，91→96，export-penetration-pins实算；2026-12-23 删台面上插座走线 w_kit_south 无 at 声明 −1，92→91；2026-12-19 外机插座挪室外侧新增无 at 声明 +1，90→91；2026-12-19 v17 收口 export-penetration-pins 实算 93→90；2026-12-18 删主卫马桶/淋浴 bay 筒灯路线 strong-light-mbath-north 带走 w_strip_east/w_mbath_south 两条无 at 声明、两卫 spare 路线无穿墙声明，96→94；2026-12-17 镜柜面光主卫补线 +2、客卫改线不增，94→96；2026-12-16 餐厅段贴墙删 w_part_a/w_part_b 4 条，94→90；上一态：2026-12-16 零承重墙开孔改道 100→94；上一态：2026-12-16 弱电不走吊顶删 weak-ap-master 3 条，103→100）：派生交点逐一等于当前几何实算值（≤1e-9）', () => {
   const declared = new Set(declarationsOf(config).map((d) => `${d.route.id}@${d.wall}`));
   // 2026-11-14 全带泵重画：声明总数 60→61——condensate-parent 新路由正交穿
   // w_st_north (5.40,5.55)，新增 1 条穿墙声明（旧路由 z=6.0/6.10 全程在墙南、
