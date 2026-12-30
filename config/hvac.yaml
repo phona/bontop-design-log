@@ -160,12 +160,12 @@ plans:
           source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
           uncertainty_m: 0.1
           not_for_construction: true
-          range: { x1: 2.6, x2: 5.63, z1: 3.86, z2: 4.06 }
+          range: { x1: 2.6, x2: 5.63, z1: 3.75, z2: 3.95 }
           reference_bottom_drop_m: 0.4
           reference_beam_bottom_y: 2.5
           risk: "儿童房南墙梁约束主卧门侧过梁窗口与主卧入口一带的贴顶走线。按现行几何，儿童房内机接口的冷媒、送回风、电源及 5 条电气路线在本梁投影内高于参考梁底 2.50，内机（中心约 x 4.40、z 3.80）是否压梁须现场确认。"
           reason: "同一条梁的窄段：北边缘虚线延至 x≈5.63，标 LW:200 LH:400，贴儿童房南墙 w_nw_south 北侧；业主预留孔 hole_corridor_beam_far 的估值位置 (4.20,4.00) 落在本段上。"
-          survey_confirmation: "现场量梁底离地（两端各量一次）、梁宽、东端点；复核后升级 status。不得据此开孔或穿梁。"
+          survey_confirmation: "2026-12-30几何修正：按梁凸南墙完成面约200登记z[3.75,3.95]，旧z[3.86,4.06]作废；封顶前现场量梁面/内机前脸距墙、梁底、梁宽、东端点复核后升级status。不得据此开孔或穿梁。"
         - id: ref_beam_corridor_east
           status: pending
           source: survey/doujia-701-20261130/doujia-plan-20261130-sheet1.pdf
@@ -977,33 +977,33 @@ plans:
         - id: supply_child
           status: inferred
           system: supply_air
-          position: { x: 5.2, y: 2.714, z: 3.145 }
+          position: { x: 5.1354, y: 2.755, z: 3.145 }
           mount_face: north
           finish: white_linear_louver
           render_style: linear_slot
           length: 0.676
-          grille_height: 0.168
-          reason: "2026-12-28 双出风面板改版（美的P-SS室内机说明书第13页「双出风工程面板」，业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」）：开孔由800加长到1000 x[4.70,5.70]（手册面板组合B长度下限1000；西端贴波浪东切点x4.70、东边距东墙完成面x5.6854为14.6mm收紧——旧「两头各留约90mm白边」改为西0/东14.6），功能段676x148对开孔居中x[4.862,5.538]（中心x5.20，较机身中心x5.1955东移4.5mm保盲段对称162x2，LD-deco-child-side-west/east）；高168与y[2.63,2.798]不变。沿革：2026-12-26晚800宽x[4.7955,5.5955]盲段62x2、更早920口径均作废；画法白框白叶不变。"
+          grille_height: 0.15
+          reason: "2026-12-30几何修正回填波浪版：出风1100x150 x[4.5854,5.6854]东端贴东墙、中心5.1354，功能676居中盲段212x2，y[2.68,2.83]；西端骑波浪约115mm待纸模/深化，1000x168作废。以下沿革保留。2026-12-28 双出风面板改版（美的P-SS室内机说明书第13页「双出风工程面板」，业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」）：开孔由800加长到1000 x[4.70,5.70]（手册面板组合B长度下限1000；西端贴波浪东切点x4.70、东边距东墙完成面x5.6854为14.6mm收紧——旧「两头各留约90mm白边」改为西0/东14.6），功能段676x148对开孔居中x[4.862,5.538]（中心x5.20，较机身中心x5.1955东移4.5mm保盲段对称162x2，LD-deco-child-side-west/east）；高168与y[2.63,2.798]不变。沿革：2026-12-26晚800宽x[4.7955,5.5955]盲段62x2、更早920口径均作废；画法白框白叶不变。"
         - id: return_child
           status: inferred
           system: return_air
-          position: { x: 5.2, y: 2.49, z: 3.58 }
+          position: { x: 5.1354, y: 2.49, z: 3.58 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
           grille_height: 0.185
           length: 0.605
-          reason: "2026-12-28 双出风面板改版（业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」；美的P-SS室内机说明书第13页「双出风工程面板」；取代 2026-12-26「不采用master底面板组、分支卧室回检一体口径」）：回风工程面板1000长（x[4.70,5.70]）×185宽（z[3.4875,3.6725]，非出风侧/南长边——侧出朝北故下出条在北、回风条在南），本终端为机身下回风功能开口605×180中的面板宽185口径（同餐厅return_dining）——功能段长605居中x[4.8975,5.5025]，两端各197.5假风口段（LD-deco-child-panel-return-west/east，假段装滤网、封闭不通气）；与下出面板间隔180（z[3.3075,3.4875]）。旧回检一体1100x300（x[4.5955,5.6955] z[3.30,3.60]，东边距54.9）作废——检修改整块底面板可拆（手册450x450控制盒端检修要求由整面板可拆满足，access 仍经本口）；回风面积厂家终核。回风条西南角与镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）角部重叠85.5x12.5mm——开放格为敞空格、回风借其取风，不构成遮挡（登记待纸模复核）。sock_child_ac 为pending占位（挂客卫西隔墙z≈4.29），不落本面板开孔。底面行有意空白登记见 shared/hvac-terminal-lint.ts（z=3.58 行）。"
+          reason: "2026-12-30几何修正：回风=检修1100x460整块底面板x[4.5854,5.6854]中心5.1354，功能605居中盲段247.5x2，净开孔/法兰/拆卸净空待纸模。以下沿革保留。2026-12-28 双出风面板改版（业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」；美的P-SS室内机说明书第13页「双出风工程面板」；取代 2026-12-26「不采用master底面板组、分支卧室回检一体口径」）：回风工程面板1000长（x[4.70,5.70]）×185宽（z[3.4875,3.6725]，非出风侧/南长边——侧出朝北故下出条在北、回风条在南），本终端为机身下回风功能开口605×180中的面板宽185口径（同餐厅return_dining）——功能段长605居中x[4.8975,5.5025]，两端各197.5假风口段（LD-deco-child-panel-return-west/east，假段装滤网、封闭不通气）；与下出面板间隔180（z[3.3075,3.4875]）。旧回检一体1100x300（x[4.5955,5.6955] z[3.30,3.60]，东边距54.9）作废——检修改整块底面板可拆（手册450x450控制盒端检修要求由整面板可拆满足，access 仍经本口）；回风面积厂家终核。回风条西南角与镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）角部重叠85.5x12.5mm——开放格为敞空格、回风借其取风，不构成遮挡（登记待纸模复核）。sock_child_ac 为pending占位（挂客卫西隔墙z≈4.29），不落本面板开孔。底面行有意空白登记见 shared/hvac-terminal-lint.ts（z=3.58 行）。"
         - id: supply_child_down
           status: inferred
           system: supply_air
-          position: { x: 5.2, y: 2.49, z: 3.2675 }
+          position: { x: 5.1354, y: 2.49, z: 3.2675 }
           mount_face: bottom
           length: 0.644
           grille_height: 0.08
           finish: white_linear_louver
           render_style: linear_slot
-          reason: "2026-12-28 业主裁定「不用封掉其中一个口呀」「开，用不用是我的事」「开始」：28机侧出/下出两口都开（美的P-SS室内机说明书第13页「双出风工程面板」）。本终端为机身下出功能开口644×80（手册22/28/36/42档下出风口），功能段长644居中x[4.878,5.522]，两端各178盲段（LD-deco-child-panel-down-west/east，封闭不通气、保温气密隔断、假段推荐装滤网）；侧出朝北故下出条80宽落z[3.2275,3.3075]（出风侧/北长边，与侧出同面），与回风条间隔180。手册第15页：下出风区域不得被家具/吊顶遮挡（下出条下方为床尾通道/敞空，床AABB z≤3.08 在面板以北之外）；下出用不用由业主定（不用则滤网封闭），纸模定位/控制盒端/下出能否关闭待厂家。面板本体见 panel_child。"
+          reason: "2026-12-30几何修正：底面板1100x460，功能644居中盲段228x2。以下沿革保留。2026-12-28 业主裁定「不用封掉其中一个口呀」「开，用不用是我的事」「开始」：28机侧出/下出两口都开（美的P-SS室内机说明书第13页「双出风工程面板」）。本终端为机身下出功能开口644×80（手册22/28/36/42档下出风口），功能段长644居中x[4.878,5.522]，两端各178盲段（LD-deco-child-panel-down-west/east，封闭不通气、保温气密隔断、假段推荐装滤网）；侧出朝北故下出条80宽落z[3.2275,3.3075]（出风侧/北长边，与侧出同面），与回风条间隔180。手册第15页：下出风区域不得被家具/吊顶遮挡（下出条下方为床尾通道/敞空，床AABB z≤3.08 在面板以北之外）；下出用不用由业主定（不用则滤网封闭），纸模定位/控制盒端/下出能否关闭待厂家。面板本体见 panel_child。"
         - id: panel_child
           kind: unit_panel
           status: inferred
@@ -1011,12 +1011,12 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.2, y: 2.505, z: 3.45 }
+          position: { x: 5.1354, y: 2.505, z: 3.45 }
           mount_face: bottom
-          length: 1.0
-          grille_height: 0.60
+          length: 1.1
+          grille_height: 0.46
           finish: white_abs_matte
-          reason: "2026-12-28 双出风面板（美的P-SS手册第13页「双出风工程面板」，业主「不用封掉其中一个口呀」）：28机底面板区1000×600 x[4.70,5.70] z[3.15,3.75]、底2.50与边吊底齐平（面板北缘贴波浪东直段北立面z3.15）。横向445=下出条80（z[3.2275,3.3075]）+中间间隔180（z[3.3075,3.4875]实心）+回风条185（z[3.4875,3.6725]），对机身中心z3.45对称；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端盲段补齐（假段装滤网）。面板与侧出开孔同跨x[4.70,5.70]；西北角90x90mm悬于镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）上空——敞空格不构成遮挡（登记待纸模复核）。手册未给原厂3D面板外形，本登记为工程面板口径；整块面板可拆即检修。纸模定位/控制盒端待厂家。"
+          reason: "2026-12-30几何修正：回风=检修面板1100x460 x[4.5854,5.6854] z[3.22,3.68]底2.50齐边吊底，整块可拆；1000x600作废，净开孔/法兰待纸模。以下沿革保留。2026-12-28 双出风面板（美的P-SS手册第13页「双出风工程面板」，业主「不用封掉其中一个口呀」）：28机底面板区1000×600 x[4.70,5.70] z[3.15,3.75]、底2.50与边吊底齐平（面板北缘贴波浪东直段北立面z3.15）。横向445=下出条80（z[3.2275,3.3075]）+中间间隔180（z[3.3075,3.4875]实心）+回风条185（z[3.4875,3.6725]），对机身中心z3.45对称；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端盲段补齐（假段装滤网）。面板与侧出开孔同跨x[4.70,5.70]；西北角90x90mm悬于镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）上空——敞空格不构成遮挡（登记待纸模复核）。手册未给原厂3D面板外形，本登记为工程面板口径；整块面板可拆即检修。纸模定位/控制盒端待厂家。"
         - id: LD-deco-child-side-west
           kind: decorative_louver
           status: pending
@@ -1024,10 +1024,10 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 4.781, y: 2.714, z: 3.145 }
+          position: { x: 4.6914, y: 2.755, z: 3.145 }
           mount_face: north
-          length: 0.162
-          grille_height: 0.168
+          length: 0.212
+          grille_height: 0.15
           finish: white_linear_louver
           render_style: linear_slot
           reason: "2026-12-28 双出风面板：儿童房侧出开孔加长到1000（x[4.70,5.70]，西端贴波浪东切点、功能676居中）后的西盲段162（x[4.70,4.862]）；同色实心封板优先/保温气密背板，封板前拍照。东盲段同规格。"
@@ -1038,10 +1038,10 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.619, y: 2.714, z: 3.145 }
+          position: { x: 5.5794, y: 2.755, z: 3.145 }
           mount_face: north
-          length: 0.162
-          grille_height: 0.168
+          length: 0.212
+          grille_height: 0.15
           finish: white_linear_louver
           render_style: linear_slot
           reason: "2026-12-28 双出风面板：儿童房侧出开孔东盲段162（x[5.538,5.70]），规格同西盲段。"
@@ -1052,9 +1052,9 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 4.789, y: 2.49, z: 3.2675 }
+          position: { x: 4.6994, y: 2.49, z: 3.2675 }
           mount_face: bottom
-          length: 0.178
+          length: 0.228
           grille_height: 0.08
           finish: white_linear_louver
           render_style: linear_slot
@@ -1066,9 +1066,9 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.611, y: 2.49, z: 3.2675 }
+          position: { x: 5.5714, y: 2.49, z: 3.2675 }
           mount_face: bottom
-          length: 0.178
+          length: 0.228
           grille_height: 0.08
           finish: white_linear_louver
           render_style: linear_slot
@@ -1080,9 +1080,9 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 4.79875, y: 2.49, z: 3.58 }
+          position: { x: 4.70915, y: 2.49, z: 3.58 }
           mount_face: bottom
-          length: 0.1975
+          length: 0.2475
           grille_height: 0.185
           finish: white_abs_matte
           render_style: linear_slot
@@ -1094,9 +1094,9 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.60125, y: 2.49, z: 3.58 }
+          position: { x: 5.56165, y: 2.49, z: 3.58 }
           mount_face: bottom
-          length: 0.1975
+          length: 0.2475
           grille_height: 0.185
           finish: white_abs_matte
           render_style: linear_slot

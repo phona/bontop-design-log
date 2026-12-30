@@ -1,6 +1,6 @@
 # 装扮映射表（材质/家具/灯光的外观替换映射）
 
-生成：2026-12-27，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
+生成：2026-12-30，数据源：materials.yaml / house.yaml furnishings（摆位走 shared/furniture-placement 解算器）/ electrical.yaml（灯具位置走 shared/point-placement 解算器）/ electrical-topology.yaml（回路列，S3 起单一派生）/ hvac.yaml + mep-hvac-coordination.yaml（冷凝链家具锚点）/ config/model/envelope/（openings+floor-zones+ceiling+finish-defaults）/ environment.yaml / data/current-scheme.json
 
 数据规模：house.yaml furnishings 共 115 件（与 `fact.furnishings_count` 对账）。
 
@@ -71,8 +71,8 @@
 | master_bedroom | curtain_set | 1 | — | count-only（无家具体块，按实物补摆） |
 | master_bedroom | ceiling_light | 1 | — | count-only（无家具体块，按实物补摆） |
 | bedroom_nw | yuanshi_bed_150_low | 1 | 1.519×2.08 | (3.9405, 1.81) / 90° |
-| bedroom_nw | wardrobe_180 | 1 | 1.5×0.6 | (3.675, 3.710) / 0°（解算） |
-| bedroom_nw | wardrobe_open_niche_360 | 1 | 0.36×0.35 | (4.606, 3.835) / 0°（解算） |
+| bedroom_nw | wardrobe_180 | 1 | 1.5×0.6 | (3.675, 3.650) / 0°（解算） |
+| bedroom_nw | wardrobe_open_niche_360 | 1 | 0.36×0.6 | (4.606, 3.650) / 0°（解算） |
 | bedroom_nw | shelf | 1 | 0.8×0.4 | (5.486, 0.580) / 270°（解算） |
 | bedroom_nw | yuanshi_bedside_400 | 2 | 0.4×0.365 | (3.083, 0.810) / 90°（解算）；(3.083, 2.810) / 90°（解算） |
 | bedroom_nw | mattress_150 | 1 | — | count-only（无家具体块，按实物补摆） |

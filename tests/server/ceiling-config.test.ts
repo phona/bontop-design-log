@@ -64,16 +64,16 @@ test('ceiling corner_radii accepts a partial set of known corners and rejects un
   assert.equal(typoCorner.success, false);
 });
 
-test('儿童房回风面板东边距避让：开孔1000x185且东边距>=50mm，功能605居中+盲段197.5x2（2026-12-28 双出风面板）', () => {
+test('儿童房回风检修面板：1100长东端贴东墙，功能605居中+盲段247.5x2（2026-12-30定版）', () => {
   const child = entries.find((e) => e.id === 'ceiling_child_ac')!;
   const port = child.bay!.ports.find((p) => p.terminal === 'return_child')!;
   const opening = child.bay!.openings.find((o) => o.terminal === 'return_child')!;
   const width = port.size[0] + opening.extend[0] + opening.extend[1];
   const depth = port.size[1] + opening.extend[2] + opening.extend[3];
-  assert.ok(Math.abs(width - 1.0) < 1e-9 && Math.abs(depth - 0.185) < 1e-9, '回风工程面板 1000x185（手册 22-42 档 B/E≥1000、回风条≥185；旧维修口 1100x300 随双出风面板改版删除）');
+  assert.ok(Math.abs(width - 1.1) < 1e-9 && Math.abs(depth - 0.185) < 1e-9, '回风功能条1100x185（整块底面板1100x460可拆检修）');
   const eastEdge = child.area![0] + opening.anchor_offset[0] + width / 2;
   const eastMargin = child.area![2] - eastEdge;
-  assert.ok(eastMargin >= 0.05, `东边距 ${(eastMargin * 1000).toFixed(1)}mm 必须 >=50mm（旧54.9口径随改版为50.4）`);
+  assert.ok(Math.abs(eastMargin - 0.065) < 1e-9, `东端距区东缘 ${(eastMargin * 1000).toFixed(1)}mm（贴东墙完成面，法兰待纸模）`);
   // 回风功能口东缘距开孔东缘（盖板边框）同样 >=50mm，两头平衡不靠挤一头。
-  assert.ok(opening.extend[1] >= 0.05, '回风东扩展（盲段197.5）>=50mm');
+  assert.ok(Math.abs(opening.extend[1] - 0.2475) < 1e-9, '回风东盲段247.5');
 });

@@ -237,23 +237,23 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
-    // 2026-12-18晚儿童房衣柜东延镂空段：360W×350D×2500H（柜体2.40+顶封0.10抵边吊底，与主柜齐高），
-    // 局部 -z 为朝北开口（rotation=0 靠南墙）。无门开放格：层板y0.50/0.95/1.55/1.95，
-    // 镂空带y[0.95,1.55]无层板无背板，露出南墙开关双联h1.3（手部上下各≥0.20m净空）；
-    // 背板只在镂空带上下（y[0.08,0.95]/[1.55,2.40]），开关段墙面裸露可按压可检修。
-    // 收浅0.35（主柜0.60）：开关 recess 约290mm伸手可达，床尾/门侧通道不被深柜吃掉。
+    // 2026-12-30定版儿童房衣柜东延开放格：360W×600D×2500H（柜体2.40+顶封0.10抵边吊底），
+    // 前脸与主柜前脸齐平（旧350深收浅作废）；局部 -z 为朝北开口（rotation=0 靠南墙）。
+    // 开关段y[0.95,1.55]背板镂空、无层板，露出南墙开关双联h1.3（86盒位置不动）；
+    // 背板只在镂空带上下（y[0.08,0.95]/[1.55,2.40]）。层板y0.50/0.95/1.95，
+    // y0.95–1.95通高段挂衣（挂杆y1.88），下段摆小物/放书，上段展示收纳。
     type: 'wardrobe_open_niche_360',
     parts: [
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [-0.171, 1.20, 0], color: '#e8e4dc', part: 'niche-side-west', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.018, 2.40, 0.35], position: [0.171, 1.20, 0], color: '#e8e4dc', part: 'niche-side-east', materialRole: 'cabinet_body' },
-      { shape: 'box', size: [0.324, 0.87, 0.018], position: [0, 0.515, 0.166], color: '#efece4', part: 'niche-back-lower', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.324, 0.85, 0.018], position: [0, 1.975, 0.166], color: '#efece4', part: 'niche-back-upper', materialRole: 'back_panel' },
-      { shape: 'box', size: [0.324, 0.025, 0.32], position: [0, 0.50, 0.005], color: '#d9c7a7', part: 'niche-shelf-1', materialRole: 'shelf' },
-      { shape: 'box', size: [0.324, 0.025, 0.32], position: [0, 0.95, 0.005], color: '#d9c7a7', part: 'niche-shelf-2', materialRole: 'shelf' },
-      { shape: 'box', size: [0.324, 0.025, 0.32], position: [0, 1.55, 0.005], color: '#d9c7a7', part: 'niche-shelf-3', materialRole: 'shelf' },
-      { shape: 'box', size: [0.324, 0.025, 0.32], position: [0, 1.95, 0.005], color: '#d9c7a7', part: 'niche-shelf-4', materialRole: 'shelf' },
-      { shape: 'box', size: [0.36, 0.08, 0.32], position: [0, 0.04, 0.005], color: '#c9c4ba', part: 'niche-plinth', materialRole: 'plinth' },
-      { shape: 'box', size: [0.36, 0.10, 0.35], position: [0, 2.45, 0], color: '#e8e4dc', part: 'niche-top-filler', materialRole: 'top_filler' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [-0.171, 1.20, 0], color: '#e8e4dc', part: 'niche-side-west', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.018, 2.40, 0.60], position: [0.171, 1.20, 0], color: '#e8e4dc', part: 'niche-side-east', materialRole: 'cabinet_body' },
+      { shape: 'box', size: [0.324, 0.87, 0.018], position: [0, 0.515, 0.291], color: '#efece4', part: 'niche-back-lower', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.324, 0.85, 0.018], position: [0, 1.975, 0.291], color: '#efece4', part: 'niche-back-upper', materialRole: 'back_panel' },
+      { shape: 'box', size: [0.324, 0.025, 0.57], position: [0, 0.50, -0.003], color: '#d9c7a7', part: 'niche-shelf-1', materialRole: 'shelf' },
+      { shape: 'box', size: [0.324, 0.025, 0.57], position: [0, 0.95, -0.003], color: '#d9c7a7', part: 'niche-shelf-2', materialRole: 'shelf' },
+      { shape: 'box', size: [0.324, 0.025, 0.57], position: [0, 1.95, -0.003], color: '#d9c7a7', part: 'niche-shelf-4', materialRole: 'shelf' },
+      { shape: 'cylinder', size: [0.018, 0.324, 0.018], position: [0, 1.88, 0], rotation: [0, 0, Math.PI / 2], color: '#504b46', metalness: 0.7, roughness: 0.35, part: 'niche-hanging-rod', materialRole: 'hardware' },
+      { shape: 'box', size: [0.36, 0.08, 0.57], position: [0, 0.04, -0.003], color: '#c9c4ba', part: 'niche-plinth', materialRole: 'plinth' },
+      { shape: 'box', size: [0.36, 0.10, 0.596], position: [0, 2.45, 0.002], color: '#e8e4dc', part: 'niche-top-filler', materialRole: 'top_filler' },
     ],
   },
   {

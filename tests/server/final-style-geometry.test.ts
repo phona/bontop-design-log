@@ -58,7 +58,7 @@ const near = (actual: number, expected: number, label: string) =>
 test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与定版一致', () => {
   const cases = [
     // id, x范围, z范围, 扇数
-    ['bnw.wardrobe_180', [2.9255, 4.4255], [3.41, 4.01], 4],
+    ['bnw.wardrobe_180', [2.9255, 4.4255], [3.35, 3.95], 4], // 2026-12-30几何修正柜背贴墙前脸距墙600
     ['bese.wardrobe_180', [14.7605, 16.2305], [4.3795, 4.9795], 3], // 2026-12-26裁定A主柜1.47东锚让维修口；2026-12-27 wall_clearance −0.06→0 正常贴墙（厂家口径吊顶进深600）
     ['mb.wardrobe_mbath_east', [2.0505, 2.6505], [2.603, 4.052], 3],
   ] as const;
@@ -77,6 +77,8 @@ test('三间衣柜为通顶定制实体：尺寸/扇数/奶油白/顶封板与�
   // 镂空段与主柜同高通顶、奶油白，开关带无背板（结构由 recipe 保证，此处钉高与色）
   const niche = box('bnw.wardrobe_niche');
   near(niche.max.y, 2.50, 'niche 通顶');
+  near(niche.min.z, 3.35, 'niche 前脸与主柜齐平（2026-12-30深600）');
+  near(niche.max.z, 3.95, 'niche 背贴南墙');
   assert.ok(parts('bnw.wardrobe_niche').every((p) => !['#8b7355', '#967b5a'].includes(p.color)), 'niche 不得棕色');
 });
 

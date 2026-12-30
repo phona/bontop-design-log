@@ -1223,13 +1223,13 @@ beams:
 
   - id: beam_child_south
     orientation: east_west
-    line: { x1: 2.60, x2: 5.63, z1: 3.96, z2: 3.96 }
+    line: { x1: 2.60, x2: 5.63, z1: 3.85, z2: 3.85 }
     structure_status: inferred
     not_for_construction: true
     inferred:
       basis: "同一条梁的窄段：自家图北边缘虚线延至 x≈5.63，标 LW:200 LH:400，贴儿童房南墙 w_nw_south 北侧"
       constraint_ref: "config/hvac.yaml reference_constraints: ref_beam_child_south"
-    note: "指针式登记（不复制数字）：东西向，定位线取梁投影中线；投影范围 z 3.86..4.06、梁底与复核条件见 hvac reference_constraints"
+    note: "2026-12-30几何修正：梁凸南墙完成面(z3.95)约200、梁北脸z3.75、投影z[3.75,3.95]、中线z3.85（旧z[3.86,4.06]推导梁仅凸90作废）；仍inferred/not_for_construction，封顶前现场量梁面距墙复核。梁底与复核条件见 hvac reference_constraints"
 
   - id: beam_corridor_east
     orientation: north_south
