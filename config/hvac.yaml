@@ -987,17 +987,17 @@ plans:
         - id: return_child
           status: inferred
           system: return_air
-          position: { x: 5.1354, y: 2.49, z: 3.58 }
+          position: { x: 5.1354, y: 2.49, z: 3.655 }
           mount_face: bottom
           finish: white_abs_matte
           render_style: linear_slot
           grille_height: 0.185
           length: 0.605
-          reason: "2026-12-30几何修正：回风=检修1100x460整块底面板x[4.5854,5.6854]中心5.1354，功能605居中盲段247.5x2，净开孔/法兰/拆卸净空待纸模。以下沿革保留。2026-12-28 双出风面板改版（业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」；美的P-SS室内机说明书第13页「双出风工程面板」；取代 2026-12-26「不采用master底面板组、分支卧室回检一体口径」）：回风工程面板1000长（x[4.70,5.70]）×185宽（z[3.4875,3.6725]，非出风侧/南长边——侧出朝北故下出条在北、回风条在南），本终端为机身下回风功能开口605×180中的面板宽185口径（同餐厅return_dining）——功能段长605居中x[4.8975,5.5025]，两端各197.5假风口段（LD-deco-child-panel-return-west/east，假段装滤网、封闭不通气）；与下出面板间隔180（z[3.3075,3.4875]）。旧回检一体1100x300（x[4.5955,5.6955] z[3.30,3.60]，东边距54.9）作废——检修改整块底面板可拆（手册450x450控制盒端检修要求由整面板可拆满足，access 仍经本口）；回风面积厂家终核。回风条西南角与镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）角部重叠85.5x12.5mm——开放格为敞空格、回风借其取风，不构成遮挡（登记待纸模复核）。sock_child_ac 为pending占位（挂客卫西隔墙z≈4.29），不落本面板开孔。底面行有意空白登记见 shared/hvac-terminal-lint.ts（z=3.58 行）。"
+          reason: "2026-12-30几何修正：回风=检修1100x460整块底面板x[4.5854,5.6854]中心5.1354，功能605居中盲段247.5x2，净开孔/法兰/拆卸净空待纸模。以下沿革保留。2026-12-28 双出风面板改版（业主原话「不用封掉其中一个口呀」「开，用不用是我的事」「开始」；美的P-SS室内机说明书第13页「双出风工程面板」；取代 2026-12-26「不采用master底面板组、分支卧室回检一体口径」）：回风工程面板1000长（x[4.70,5.70]）×185宽（z[3.4875,3.6725]，非出风侧/南长边——侧出朝北故下出条在北、回风条在南），本终端为机身下回风功能开口605×180中的面板宽185口径（同餐厅return_dining）——功能段长605居中x[4.8975,5.5025]，两端各197.5假风口段（LD-deco-child-panel-return-west/east，假段装滤网、封闭不通气）；与下出面板间隔180（z[3.3075,3.4875]）。旧回检一体1100x300（x[4.5955,5.6955] z[3.30,3.60]，东边距54.9）作废——检修改整块底面板可拆（手册450x450控制盒端检修要求由整面板可拆满足，access 仍经本口）；回风面积厂家终核。回风条西南角与镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）角部重叠85.5x12.5mm——开放格为敞空格、回风借其取风，不构成遮挡（登记待纸模复核）。sock_child_ac 为pending占位（挂客卫西隔墙z≈4.29），不落本面板开孔。底面行有意空白登记见 shared/hvac-terminal-lint.ts（z=3.655 行，2026-12-31南移75）。"
         - id: supply_child_down
           status: inferred
           system: supply_air
-          position: { x: 5.1354, y: 2.49, z: 3.2675 }
+          position: { x: 5.1354, y: 2.49, z: 3.3425 }
           mount_face: bottom
           length: 0.644
           grille_height: 0.08
@@ -1011,12 +1011,12 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.1354, y: 2.505, z: 3.45 }
+          position: { x: 5.1354, y: 2.505, z: 3.525 }
           mount_face: bottom
           length: 1.1
           grille_height: 0.46
           finish: white_abs_matte
-          reason: "2026-12-30几何修正：回风=检修面板1100x460 x[4.5854,5.6854] z[3.22,3.68]底2.50齐边吊底，整块可拆；1000x600作废，净开孔/法兰待纸模。以下沿革保留。2026-12-28 双出风面板（美的P-SS手册第13页「双出风工程面板」，业主「不用封掉其中一个口呀」）：28机底面板区1000×600 x[4.70,5.70] z[3.15,3.75]、底2.50与边吊底齐平（面板北缘贴波浪东直段北立面z3.15）。横向445=下出条80（z[3.2275,3.3075]）+中间间隔180（z[3.3075,3.4875]实心）+回风条185（z[3.4875,3.6725]），对机身中心z3.45对称；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端盲段补齐（假段装滤网）。面板与侧出开孔同跨x[4.70,5.70]；西北角90x90mm悬于镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）上空——敞空格不构成遮挡（登记待纸模复核）。手册未给原厂3D面板外形，本登记为工程面板口径；整块面板可拆即检修。纸模定位/控制盒端待厂家。"
+          reason: "2026-12-30几何修正：回风=检修面板1100x460 x[4.5854,5.6854] z[3.295,3.755]底2.50齐边吊底（2026-12-31随内机南移75，旧z[3.22,3.68]作废），整块可拆；1000x600作废，净开孔/法兰待纸模。以下沿革保留。2026-12-28 双出风面板（美的P-SS手册第13页「双出风工程面板」，业主「不用封掉其中一个口呀」）：28机底面板区1000×600 x[4.70,5.70] z[3.15,3.75]、底2.50与边吊底齐平（面板北缘贴波浪东直段北立面z3.15）。横向445=下出条80（z[3.2275,3.3075]）+中间间隔180（z[3.3075,3.4875]实心）+回风条185（z[3.4875,3.6725]），对机身中心z3.45对称；两条面板均长1000，功能开口下出644×80/回风605×180居中、两端盲段补齐（假段装滤网）。面板与侧出开孔同跨x[4.70,5.70]；西北角90x90mm悬于镂空开放格bnw.wardrobe_niche（前脸z3.66、顶2.50）上空——敞空格不构成遮挡（登记待纸模复核）。手册未给原厂3D面板外形，本登记为工程面板口径；整块面板可拆即检修。纸模定位/控制盒端待厂家。"
         - id: LD-deco-child-side-west
           kind: decorative_louver
           status: pending
@@ -1052,7 +1052,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 4.6994, y: 2.49, z: 3.2675 }
+          position: { x: 4.6994, y: 2.49, z: 3.3425 }
           mount_face: bottom
           length: 0.228
           grille_height: 0.08
@@ -1066,7 +1066,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.5714, y: 2.49, z: 3.2675 }
+          position: { x: 5.5714, y: 2.49, z: 3.3425 }
           mount_face: bottom
           length: 0.228
           grille_height: 0.08
@@ -1080,7 +1080,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 4.70915, y: 2.49, z: 3.58 }
+          position: { x: 4.70915, y: 2.49, z: 3.655 }
           mount_face: bottom
           length: 0.2475
           grille_height: 0.185
@@ -1094,7 +1094,7 @@ plans:
           render_interior: true
           render_coordination: false
           system: decorative
-          position: { x: 5.56165, y: 2.49, z: 3.58 }
+          position: { x: 5.56165, y: 2.49, z: 3.655 }
           mount_face: bottom
           length: 0.2475
           grille_height: 0.185
