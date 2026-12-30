@@ -89,12 +89,12 @@ test('裁定2 客房改（2026-12-27）：整带60深齐柜前脸、无波浪、
   assert.ok(main.bottom !== undefined, '客房吊顶须声明 bottom');
   near(main.bottom, 2.50, '带底 2.50 齐柜顶 2.50');
   assert.ok((main.note ?? '').includes('改成 60cm 的深度'), '裁定登记');
-  // 内机贴墙放：机身 450 深在带内后离墙 50、前离前脸 100；中心较门洞正中北移。
+  // 内机贴墙放（2026-12-30现场实装）：机背贴北墙完成面（后离墙0）、机深450+前帆布150=600闭合；沿革2026-12-27后离墙50/前离前脸100作废。
   const bay = bays.find((b) => b.id === 'bay_guest_28')!;
   near(bay.unit.center.x, 13.97, '内机 x 仍对门洞中心');
-  near(bay.unit.rect[1] - northFinished, 0.05, '机身后面离北墙完成面 50');
-  near(area[3] - bay.unit.rect[3], 0.10, '机身前面离带南脸 100');
-  near(4.8725 - bay.unit.center.z, 0.218, '内机自门洞正中北移 218');
+  near(bay.unit.rect[1] - northFinished, 0, '机背贴北墙完成面（2026-12-30实装）');
+  near(area[3] - bay.unit.rect[3], 0.15, '出风脸前150帆布段至带南脸（2026-12-30实装）');
+  near(4.8725 - bay.unit.center.z, 0.268, '内机自门洞正中北移 268（2026-12-30实装再北移50）');
   // 回风条在非出风侧（北）长边：中心 = 机身中心 −0.13；整口落在带内（不进墙、不出前脸）。
   const access = opening('return_study');
   near((access.cross[0] + access.cross[1]) / 2, bay.unit.center.z - 0.13, '回风条中心 = 机身中心北移130（非出侧长边）');
