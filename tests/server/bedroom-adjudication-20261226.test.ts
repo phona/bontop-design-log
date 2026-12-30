@@ -185,7 +185,7 @@ test('合并裁定 儿童房：master波浪收进框轮廓（2026-12-30定版Δ7
   // 内机 bay 派生与 master 一致，包络在东直段轮廓内。
   const bay = bays.find((b) => b.id === 'bay_child_28')!;
   near(bay.unit.center.x, 5.1955, 'ac_child x5.1955');
-  near(bay.unit.center.z, 3.45, 'ac_child z3.45');
+  near(bay.unit.center.z, 3.525, 'ac_child z3.525（2026-12-31实装南移75机背贴梁面）');
   assert.ok(bay.unit.rect[0] >= waveX2 && bay.unit.rect[1] >= 3.15, '包络在东直段轮廓内');
   // 2026-12-26晚业主「一长条的百叶很丑，照参考图改」：百叶 800×168 落东直段、功能 676 对内机、盲段封；
   // 两头各留约 90mm 白边，不再横贯整条立面（旧 920 占直段 93%）。维修口1100x300东边距54.9。
