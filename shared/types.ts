@@ -2814,7 +2814,7 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   // 2026-12-18晚业主明示儿童房衣柜向东延伸做镂空露出开关：主柜实算东缘x4.4255、成品门框切口x4.8355，
   // 延伸段仅0.36m宽（东留50mm门套收口），收浅0.35深（主柜0.60）让开关 recess 290mm可达、床尾通道更宽；
   // 开关双联switch_child+ac_panel_child h1.3 x[4.5635,4.7355]在镂空带y[0.95,1.55]内无背板无层板露出。
-  wardrobe_open_niche_360: { width: 0.36, depth: 0.35 },
+  wardrobe_open_niche_360: { width: 0.36, depth: 0.6 }, // 2026-12-30定版深350→600前脸与主柜齐平，开关段背板镂空
   wardrobe_open_niche_300: { width: 0.30, depth: 0.6 }, // 2026-12-26客房照参考图：300宽开放格层高均匀480；2026-12-27 深350→600与主柜同深（350 是接波浪的过渡，波浪已删）
   kitchen_countertop_bridge: { width: 0.6, depth: 0.6 },
   shelf: { width: 0.8, depth: 0.4 }, // 儿童房矮书架 0.8×0.4×1.10m 奶油白/浅木开架（2026-12-24 按定版重画，原 DEC-023 h2.0 棕色高架作废）

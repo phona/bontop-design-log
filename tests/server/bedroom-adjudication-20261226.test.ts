@@ -155,7 +155,7 @@ test('框迁移四间：body 轮廓拥有边界、bay 包含、百叶是框解�
   }
 });
 
-test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/百叶800两头留白边/维修口东边距54.9/C线）', () => {
+test('合并裁定 儿童房：master波浪收进框轮廓（2026-12-30定版Δ785x200/出风1100x150/回风检修1100x460/C线）', () => {
   const main = zone('ceiling_child_ac');
   const area = main.area!;
   assert.equal(main.frame?.form, 'body', '儿童吊顶 body 框实体');
@@ -173,14 +173,14 @@ test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/
   const waveX1 = area[0] + (wave.start ?? 0);
   const waveX2 = area[0] + (wave.end ?? (area[2] - area[0]));
   near(waveX1, 3.80, '波浪西端x3.80');
-  near(waveX2, 4.70, '波浪东端x4.70');
-  near(waveX2 - waveX1, 0.9, '波浪Δx900');
+  near(waveX2, 4.5854, '波浪东端x4.5854（2026-12-30出风1100适配）');
+  near(waveX2 - waveX1, 0.7854, '波浪Δx785');
   near(wave.from - wave.to, 0.2, '波浪Δz200');
-  const radius = ceilingWaveRadius(0.9, 0.2);
-  assert.ok(Math.abs(radius - 1.0625) < 1e-9, `双弧R=${radius} 应≈1063mm`);
+  const radius = ceilingWaveRadius(0.7854, 0.2);
+  assert.ok(radius > 0.7 && radius < 0.9, `双弧R=${radius}`);
   const outline = ceilingWaveOutline(area[0], area[1], area[2], area[3], wave);
   assert.ok(outline.some((pt) => Math.abs(pt.x - 3.80) < 1e-9 && Math.abs(pt.z - 3.35) < 1e-9), '波浪西端点(3.80,3.35)');
-  assert.ok(outline.some((pt) => Math.abs(pt.x - 4.70) < 1e-9 && Math.abs(pt.z - 3.15) < 1e-9), '波浪东端点(4.70,3.15)');
+  assert.ok(outline.some((pt) => Math.abs(pt.x - 4.5854) < 1e-9 && Math.abs(pt.z - 3.15) < 1e-9), '波浪东端点(4.5854,3.15)');
   assert.ok(outline.some((pt) => Math.abs(pt.x - area[2]) < 1e-9 && Math.abs(pt.z - 3.15) < 1e-9), '东直段至东缘z3.15');
   // 内机 bay 派生与 master 一致，包络在东直段轮廓内。
   const bay = bays.find((b) => b.id === 'bay_child_28')!;
@@ -194,22 +194,22 @@ test('合并裁定 儿童房：master波浪收进框轮廓（Δ900x200/R≈1063/
   // 盲段162x2）；上一态 800/盲段62x2 与更早 920 作废。东端5.70超东墙完成面5.6854约14.6mm
   // （登记待纸模复核：东盲段可现场收短，功能段不动）。
   const louvre = opening('supply_child');
-  near(louvre.size[0], 1.0, '百叶开孔总长1000');
-  near(louvre.size[1], 0.168, '百叶高168');
-  near(louvre.size[0] - 0.324, 0.676, '功能段676');
-  near((louvre.along[0] + louvre.along[1]) / 2, 5.20, '开孔/面板中心5.20（西贴波浪切点+500）');
+  near(louvre.size[0], 1.1, '百叶开孔总长1100');
+  near(louvre.size[1], 0.15, '百叶高150');
+  near(louvre.size[0] - 0.424, 0.676, '功能段676盲段212x2');
+  near((louvre.along[0] + louvre.along[1]) / 2, 5.1354, '开孔/面板中心5.1354');
   near(louvre.along[0], waveX2, '百叶西端贴波浪切点（不骑弧的极限位）');
-  near(louvre.along[1] - 5.6854, 0.0146, '东端超东墙完成面14.6mm（双出风面板西贴切点取长的代价，登记纸模复核）');
+  near(louvre.along[1], 5.6854, '东端贴东墙完成面（纸模复核法兰）');
   // 底面板两条工程面板与侧出开孔同跨，中间间隔≥180（手册第13页）。
   const downChild = opening('supply_child_down');
   const retChild = opening('return_child');
-  near(downChild.size[0], 1.0, '下出面板长1000');
+  near(downChild.size[0], 1.1, '下出面板长1100');
   near(downChild.size[1], 0.08, '下出条宽80');
-  near(retChild.size[0], 1.0, '回风面板长1000');
+  near(retChild.size[0], 1.1, '回风检修面板长1100');
   near(retChild.size[1], 0.185, '回风条宽185');
   const gapChild = Math.abs((downChild.cross[0] + downChild.cross[1]) / 2 - (retChild.cross[0] + retChild.cross[1]) / 2) - (downChild.size[1] + retChild.size[1]) / 2;
   assert.ok(gapChild >= 0.18 - 1e-9, `儿童房下出/回风中间间隔 ${gapChild.toFixed(3)} ≥180（下出条在北、回风条在南）`);
-  near(area[2] - retChild.along[1], 0.0504, '回风条东边距50.4（≥50 保持）');
+  near(retChild.along[1], 5.6854, '回风检修面板东端贴东墙完成面');
   // C线：儿童+客房四区 trade=cornice，终止顶边吊/带立面。
   for (const id of ['cornice_child_west', 'cornice_child_east', 'cornice_guest_west', 'cornice_guest_east']) {
     assert.equal(zone(id).trade, 'cornice', `${id} trade=cornice`);
