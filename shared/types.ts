@@ -2947,7 +2947,10 @@ export const FURNITURE_DIMS: Record<string, { width: number; depth: number }> = 
   wall_art_bw_floral: { width: 0.5, depth: 0.11 }, // 2026-12-11 东墙柜顶：50×70cm 黑白花卉画，黑框 + 米白底 + 黑色花卉，8° 后仰倚东墙、不挂墙不打孔；进深 0.11m 含倾角；画稿为设计值，待实物选定
   vase_monstera_glass: { width: 0.36, depth: 0.28 },
   vase_dining_table: { width: 0.36, depth: 0.28 },
-  wall_art_vertical_east: { width: 0.50, depth: 0.04 }, // 2026-12-12 东墙竖幅中古画 50x90cm 挂东墙北段，与落地灯一字排开 // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；叶幅 ±0.18m；花瓶与叶为设计值，待实物选定
+  wall_art_vertical_east: { width: 0.50, depth: 0.04 },
+  wall_art_panel_cover: { width: 0.55, depth: 0.04 }, // 2027-01-02 强电箱遮挡画550x450，覆盖箱面419x319，可摘检修
+  network_router_box: { width: 0.22, depth: 0.16 }, // 2027-01-02 导台东柜内路由器示意
+  tray_plant_decor: { width: 0.30, depth: 0.22 }, // 2027-01-02 东柜台面托盘+小绿植 // 2026-12-12 东墙竖幅中古画 50x90cm 挂东墙北段，与落地灯一字排开 // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；叶幅 ±0.18m；花瓶与叶为设计值，待实物选定
   desk: { width: 1.2, depth: 0.6 }, // 2026-11-16 核实：0.6 是 study.desk 的目录值（该件无行内尺寸，走目录）；bnw.desk 窄桌行内 depth 0.45 优先，目录不改——同 type 两件不同深，拆 type 成本高于收益，行内值优先（vanity_layout > inline > DIMS）
   bookshelf: { width: 0.8, depth: 0.3 },
   squat_rack: { width: 1.515, depth: 0.95 },

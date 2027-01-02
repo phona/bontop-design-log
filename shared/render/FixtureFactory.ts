@@ -1218,6 +1218,34 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     ],
   },
   {
+    type: 'wall_art_panel_cover',
+    parts: [
+      { shape: 'box', size: [0.55, 0.45, 0.03], position: [0, 1.81, 0], color: '#4a382a', roughness: 0.5, part: 'frame', materialRole: 'frame' },
+      { shape: 'box', size: [0.49, 0.39, 0.01], position: [0, 1.81, -0.02], color: '#f2e9d8', roughness: 0.9, part: 'canvas', materialRole: 'artwork' },
+      { shape: 'box', size: [0.18, 0.14, 0.01], position: [-0.08, 1.86, -0.028], color: '#58784d', roughness: 0.9, part: 'leaf-green', materialRole: 'artwork' },
+      { shape: 'box', size: [0.12, 0.10, 0.01], position: [0.11, 1.72, -0.028], color: '#c98f3d', roughness: 0.9, part: 'leaf-orange', materialRole: 'artwork' },
+    ],
+  },
+  {
+    type: 'network_router_box',
+    offsetY: 0.30,
+    parts: [
+      { shape: 'rounded_box', size: [0.22, 0.035, 0.16], cornerRadius: 0.01, position: [0, 0.018, 0], color: '#2b2b2e', roughness: 0.6, part: 'router-body', materialRole: 'frame' },
+      ...[-0.07, -0.035, 0, 0.035].map((x, i) => ({ shape: 'box' as const, size: [0.012, 0.006, 0.006] as [number, number, number], position: [x, 0.02, 0.082] as [number, number, number], color: '#7dd87d', roughness: 0.4, part: `led-${i + 1}`, materialRole: 'frame' })),
+      ...[-0.08, 0.08].map((x, i) => ({ shape: 'cylinder' as const, size: [0.006, 0.14, 0.006] as [number, number, number], position: [x, 0.09, -0.07] as [number, number, number], rotation: [0.15, 0, x < 0 ? 0.1 : -0.1] as [number, number, number], color: '#2b2b2e', roughness: 0.6, part: `antenna-${i + 1}`, materialRole: 'frame' })),
+    ],
+  },
+  {
+    type: 'tray_plant_decor',
+    offsetY: 0.90,
+    parts: [
+      { shape: 'rounded_box', size: [0.30, 0.02, 0.22], cornerRadius: 0.01, position: [0, 0.01, 0], color: '#8a6545', roughness: 0.6, part: 'tray', materialRole: 'frame' },
+      { shape: 'cylinder', size: [0.055, 0.09, 0.055], position: [-0.07, 0.065, 0], color: '#b08968', roughness: 0.8, part: 'pot', materialRole: 'frame' },
+      { shape: 'rounded_box', size: [0.13, 0.12, 0.13], cornerRadius: 0.05, position: [-0.07, 0.17, 0], color: '#3a5a3a', roughness: 0.95, part: 'plant', materialRole: 'plant' },
+      { shape: 'cylinder', size: [0.035, 0.11, 0.035], position: [0.08, 0.075, 0.02], color: '#e8e0d0', roughness: 0.5, part: 'small-vase', materialRole: 'frame' },
+    ],
+  },
+  {
     // 2026-12-11 东墙柜顶：龟背叶玻璃花瓶——透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、
     // 总高约 0.82m（瓶 0.30m + 叶出瓶口约 0.52m）。瓶身是素面透明玻璃、不是长虹玻璃：
     // 不走 fluted_glass（那路会进长虹竖纹 machinery、缺 paneWidth 即报诊断），走标准材质
@@ -1620,7 +1648,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       { shape: 'cylinder', size: [0.55, 0.035, 0.55], position: [0, 0.7325, 0], segments: 48, color: '#7d5a3c', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
       { shape: 'cylinder', size: [0.42, 0.07, 0.42], position: [0, 0.68, 0], segments: 48, color: '#6f4f34', roughness: 0.55, part: 'apron', materialRole: 'frame' },
-      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.02, 0.72, 0.03] as [number, number, number], position: [sx * 0.39, 0.363, sz * 0.39] as [number, number, number], rotation: [sz * 0.083, 0, -sx * 0.083] as [number, number, number], segments: 16, color: '#6f4f34', roughness: 0.55, part: `splayed-leg-${sx < 0 ? 'west' : 'east'}-${sz < 0 ? 'north' : 'south'}`, materialRole: 'cabinet_foot' }))),
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.02, 0.715, 0.03] as [number, number, number], position: [sx * 0.325, 0.3575, sz * 0.325] as [number, number, number], rotation: [sz * 0.083, 0, -sx * 0.083] as [number, number, number], segments: 16, color: '#6f4f34', roughness: 0.55, part: `splayed-leg-${sx < 0 ? 'west' : 'east'}-${sz < 0 ? 'north' : 'south'}`, materialRole: 'cabinet_foot' }))),
     ],
   },
   {

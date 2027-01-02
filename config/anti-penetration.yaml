@@ -224,19 +224,36 @@ waivers:
     owner: 业主
     expires: 2027-06-30
 
-  - id: island_west_filler_countertop
-    rule: pen.furniture.furniture
-    pair: [ld.island_cabinet_w_filler, ld.island]
-    kind: stacked
-    reason: "导台西侧封闭填板承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
-    owner: 业主
-    expires: 2027-06-30
 
   - id: island_east_cabinet_countertop
     rule: pen.furniture.furniture
-    pair: [ld.island_cabinet_e, ld.island]
+    pair: [ld.island_cabinet_e, ld.island_east_top]
     kind: stacked
     reason: "导台东端三抽柜承托连续台面，柜体深 465mm、台面南侧外伸 200mm，属柜体+台面一体构造"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_north_east_countertop
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_w, ld.island_countertop_north_east]
+    kind: stacked
+    reason: "2027-01-02导台C：台面北段东凸105由主柜侧承托/悬挑，柜商深化"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_north_east_pegboard
+    rule: pen.furniture.furniture
+    pair: [kitchen.flue_pegboard, ld.island_countertop_north_east]
+    kind: stacked
+    reason: "2027-01-02导台C：东凸台面顶0.90在包管西脸洞洞板底0.95下方，竖向净空50mm，平面重叠属上下关系"
+    owner: 业主
+    expires: 2027-06-30
+
+  - id: island_router_contained
+    rule: pen.furniture.furniture
+    pair: [ld.island_cabinet_e, ld.island_router]
+    kind: contained
+    reason: "2027-01-02用户定：路由器放东柜内，柜门可关，散热/检修口柜商深化"
     owner: 业主
     expires: 2027-06-30
 
