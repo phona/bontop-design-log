@@ -194,6 +194,9 @@ furniture_profiles:
   wall_art_vertical_east: { profile: freestanding } # 2026-12-12 东墙竖幅画，挂墙色块 # 2026-12-11 东墙柜顶：龟背叶玻璃花瓶，透明玻璃柱形瓶 Ø0.16×0.30m + 龟背叶 3 片、总高约 0.82m；放电视柜顶，可移
   washer: { profile: freestanding }
   water_heater: { profile: freestanding }
+  wall_art_panel_cover: { profile: freestanding } # 2027-01-02 强电箱挂画遮挡550x450，检修可整画摘下
+  tray_plant_decor: { profile: freestanding } # 2027-01-02 导台东柜台面托盘+小绿植装饰，可移
+  network_router_box: { profile: freestanding } # 2027-01-02 电箱柜内路由器示意，可移
   # ── mep_coordination：机电协调构件（管线 / 管井 / 换气通风设备，按协调示意维护）──
   exhaust_fan: { profile: mep_coordination }
 
