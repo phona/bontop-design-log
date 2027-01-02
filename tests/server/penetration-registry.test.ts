@@ -144,6 +144,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
   //   - kitchen_cabinet_corner_join、kitchen_oven_east_join 的 pair 不变（东墙北端改普通柜、仍是同一组地柜），reason 改写；
   //   - kitchen_dishwasher_under_counter_corner 的东侧邻柜由东北柜改烤箱柜（pair 改 north_oven）；
   //   - 新增 kitchen_north_run_oven_join（第 4 站烤箱柜↔东北柜台面端部叠合 40mm，attached）。
+  // 2027-01-02 导台C落模：删填板豁免、东柜台面独立、新增东凸台面/洞洞板净空/柜内路由器3条，23→25。
   // 2026-12-20 餐桌换源氏 H0750 Ø1.10 圆桌 + H00S12 椅×4（业主定版）：新增 4 条
   // dining_round110_chair_{n1,n2,s1,s2}（attached，圆桌方形 AABB 角部空缺与椅包络
   // z 向重叠 0.07m 的假阳，真几何不相碰），19→23 条。
@@ -157,8 +158,10 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'kitchen_oven_east_join', type: 'attached', pair: ['kitchen.cabinet_run_oven', 'kitchen.cabinet_run_east'] },
     { id: 'kitchen_north_run_oven_join', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.cabinet_run_north_east'] },
     { id: 'island_west_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island'] },
-    { id: 'island_west_filler_countertop', type: 'stacked', pair: ['ld.island_cabinet_w_filler', 'ld.island'] },
-    { id: 'island_east_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_e', 'ld.island'] },
+    { id: 'island_east_cabinet_countertop', type: 'stacked', pair: ['ld.island_cabinet_e', 'ld.island_east_top'] },
+    { id: 'island_north_east_countertop', type: 'stacked', pair: ['ld.island_cabinet_w', 'ld.island_countertop_north_east'] },
+    { id: 'island_north_east_pegboard', type: 'stacked', pair: ['kitchen.flue_pegboard', 'ld.island_countertop_north_east'] },
+    { id: 'island_router_contained', type: 'contained', pair: ['ld.island_cabinet_e', 'ld.island_router'] },
     { id: 'kitchen_dishwasher_under_counter', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.dishwasher'] },
     { id: 'kitchen_dishwasher_under_counter_corner', type: 'attached', pair: ['kitchen.cabinet_run_north_oven', 'kitchen.dishwasher'] },
     { id: 'kitchen_sink_cutout', type: 'attached', pair: ['kitchen.cabinet_run_north_west', 'kitchen.sink'] },
@@ -173,7 +176,7 @@ describe('relationship waiver migration (2026-10-09)', () => {
     { id: 'dining_round110_chair_s2', type: 'attached', pair: ['ld.dining_table', 'ld.dining_chair_s2'] },
   ];
 
-  it('keeps the 23 current migrated relationships as complete waivers carrying the original kind', () => {
+  it('keeps the 25 current migrated relationships as complete waivers carrying the original kind', () => {
     const config = loadAntiPenetrationConfig();
     const waivers = config.waivers ?? [];
     assert.equal(waivers.length, CURRENT_WAIVER_RELATIONSHIPS.length, 'one waiver per current relationship, no more no less');

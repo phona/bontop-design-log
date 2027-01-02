@@ -131,7 +131,15 @@ const STACKED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['dining_table_round', 'vase_dining_table'], // 2026-12-12 餐厅软装：转盘花瓶放圆桌中心
   ['kitchen_countertop_bridge', 'kitchen_cabinet_run'], // bridge intentionally overlaps both run ends to make one continuous countertop
   ['kitchen_countertop_bridge', 'cabinet_base'], // 2026-12-04 早餐吧台：三段柜体承托连续台面，南侧 200mm 外伸为坐人位
-  ['kitchen_countertop_bridge', 'dishwasher'], // bridge is the declared countertop over the dishwasher reservation
+  ['kitchen_countertop_bridge', 'dishwasher'],
+  ['kitchen_countertop_bridge', 'kitchen_flue_pegboard'],
+  ['cabinet_base', 'network_router_box'], // 2027-01-02 路由器在东柜内，平面重叠属内含
+  ['kitchen_countertop_bridge', 'tray_plant_decor'], // 2027-01-02 托盘绿植放东柜台面
+  ['kitchen_countertop_bridge', 'network_router_box'], // 2027-01-02 路由器在东柜内、台面下方
+  ['cabinet_base', 'tray_plant_decor'], // 2027-01-02 托盘在东柜台面上
+  ['network_router_box', 'tray_plant_decor'], // 2027-01-02 柜内路由器与台面托盘上下关系
+  ['cabinet_base', 'wall_art_panel_cover'], // 2027-01-02 强电箱画在东柜上方墙面
+  ['kitchen_countertop_bridge', 'wall_art_panel_cover'], // 2027-01-02 画底1.585在台面0.90上方 // 2027-01-02导台C：东凸台面顶0.90在包管洞洞板底0.95下方50mm，平面重叠属上下关系 // bridge is the declared countertop over the dishwasher reservation
   ['master_dressing_table', 'dressing_stool'], // 专用凳明确收进梳妆台台下，平面 footprint 可重叠但高度不冲突
   // 2026-12-13 业主定稿（方向/概念；坐标由任务书给定）：台面 750 长北挑 150 盖柜体南端（z 8.48–8.63），
   // 柜顶 0.500 露出、不托台面，Ø70 圆柱（世界 z 8.665）承托台面底 0.705——柜+台面一体构造，

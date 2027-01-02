@@ -142,8 +142,8 @@ test('烟机黑玻璃薄机身与奶白装饰罩可区分', () => {
   }
 });
 
-test('岛台三段胡桃饰面：西段北侧开放、东段北侧封闭、双凳在西段前', () => {
-  for (const id of ['ld.island_cabinet_w', 'ld.island_cabinet_w_filler', 'ld.island_cabinet_e']) {
+test('导台C胡桃饰面：主柜北侧开放、东段北侧封闭、双凳在主柜前', () => {
+  for (const id of ['ld.island_cabinet_w', 'ld.island_cabinet_e']) {
     assert.equal(item(id).finish, 'walnut', `${id} 胡桃饰面`);
   }
   const west = parts('ld.island_cabinet_w');
@@ -152,12 +152,10 @@ test('岛台三段胡桃饰面：西段北侧开放、东段北侧封闭、双�
   const east = parts('ld.island_cabinet_e');
   assert.ok(!east.some((p) => p.part.startsWith('open-back-')), '东段北侧封闭不开放');
   assert.equal(east.filter((p) => p.part.startsWith('drawer-front-')).length, 3, '东段南侧三抽');
-  const filler = parts('ld.island_cabinet_w_filler');
-  assert.ok(!filler.some((p) => p.part.startsWith('open-back-')), '填板双面固定不开放');
   for (const [id, cx] of [['ld.island_stool_w', 9.62], ['ld.island_stool_e', 10.04]] as const) {
     const b = box(id);
     near((b.min.x + b.max.x) / 2, cx, `${id} 中心x`);
-    near((b.min.z + b.max.z) / 2, 2.4175, `${id} 中心z`);
+    near((b.min.z + b.max.z) / 2, 1.72, `${id} 中心z`);
     near(b.max.y, 0.66, `${id} 座高0.66`);
   }
 });
