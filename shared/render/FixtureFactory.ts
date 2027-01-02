@@ -1648,7 +1648,7 @@ const FIXTURE_RECIPES: FixtureRecipe[] = [
     parts: [
       { shape: 'cylinder', size: [0.55, 0.035, 0.55], position: [0, 0.7325, 0], segments: 48, color: '#7d5a3c', roughness: 0.5, part: 'round-top', materialRole: 'countertop' },
       { shape: 'cylinder', size: [0.42, 0.07, 0.42], position: [0, 0.68, 0], segments: 48, color: '#6f4f34', roughness: 0.55, part: 'apron', materialRole: 'frame' },
-      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.02, 0.715, 0.03] as [number, number, number], position: [sx * 0.325, 0.3575, sz * 0.325] as [number, number, number], rotation: [sz * 0.083, 0, -sx * 0.083] as [number, number, number], segments: 16, color: '#6f4f34', roughness: 0.55, part: `splayed-leg-${sx < 0 ? 'west' : 'east'}-${sz < 0 ? 'north' : 'south'}`, materialRole: 'cabinet_foot' }))),
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ shape: 'frustum' as const, size: [0.02, 0.715, 0.03] as [number, number, number], position: [sx * 0.325, 0.360009, sz * 0.325] as [number, number, number], rotation: [sz * 0.083, 0, -sx * 0.083] as [number, number, number], segments: 16, color: '#6f4f34', roughness: 0.55, part: `splayed-leg-${sx < 0 ? 'west' : 'east'}-${sz < 0 ? 'north' : 'south'}`, materialRole: 'cabinet_foot' }))),
     ],
   },
   {
