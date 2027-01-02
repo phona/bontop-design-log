@@ -12,6 +12,11 @@ const STATIC_SUN_INTENSITY = 3.4;
 const HEMISPHERE_INTENSITY = 0.45;
 const CEILING_BOUNCE_INTENSITY = 0.65;
 const FLOOR_FILL_INTENSITY = 1.2;
+// trial 2027-01-02 夜版漫反射反弹近似（非定版）：室内灯只向下照、无 GI 时顶面全黑，
+// 用低强度 3000K 暖调环境光+向上天花反弹光近似墙地反弹，只修光照不改几何配色。
+const NIGHT_BOUNCE_AMBIENT = 0.04;
+const NIGHT_BOUNCE_HEMISPHERE = 0.08;
+const NIGHT_BOUNCE_CEILING = 0.78;
 const ENV_WIDTH = 256;
 const ENV_HEIGHT = 128;
 const ENV_INTENSITY = 1.1;
@@ -193,7 +198,10 @@ export class EnvironmentManager {
     } else {
       this.ambientLight.intensity = light.ambientIntensity * AMBIENT_GAIN;
       this.hemisphereLight.intensity = HEMISPHERE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.hemisphereLight.color.setHex(0xbcd8ff);
+      this.hemisphereLight.groundColor.setHex(0xb4bcc4);
       this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY * Math.min(1, light.sunIntensity);
+      this.ceilingBounceLight.color.setHex(0xdce6ff);
       this.floorFillLight.intensity = FLOOR_FILL_INTENSITY * Math.min(1, light.sunIntensity);
       this.envMap = this.environmentForSolar(this.lastState.altitudeDeg);
       this.scene.environment = this.iblEnabled ? this.envMap : null;
@@ -218,11 +226,16 @@ export class EnvironmentManager {
     // This includes both real solar night and the explicit manual night preview.
     this.dirLight.visible = false;
     this.dirLight.intensity = 0;
-    this.ambientLight.intensity = 0;
-    this.hemisphereLight.intensity = 0;
-    this.ceilingBounceLight.intensity = 0;
+    // 漫反射反弹近似：暖调低强度环境/半球光 + 自下而上的天花反弹光，
+    // 让朝下面（扣板/边吊）收到墙地反弹的 3000K 暖光，不再全黑。
+    this.ambientLight.intensity = NIGHT_BOUNCE_AMBIENT;
+    this.ambientLight.color.setHex(0xffd9ae);
+    this.hemisphereLight.intensity = NIGHT_BOUNCE_HEMISPHERE;
+    this.hemisphereLight.color.setHex(0xffe6c4);
+    this.hemisphereLight.groundColor.setHex(0xffcf9e);
+    this.ceilingBounceLight.intensity = NIGHT_BOUNCE_CEILING;
+    this.ceilingBounceLight.color.setHex(0xffd9ae);
     this.floorFillLight.intensity = 0;
-    this.ambientLight.color.setHex(0x9aa6cf);
     this.fillLight.color.setHex(0x7f8ab0);
     this.fillLight.intensity = 0;
     this.scene.environment = null;
@@ -236,7 +249,10 @@ export class EnvironmentManager {
     this.dirLight.position.set(12, 20, -8);
     this.ambientLight.intensity = 0.08;
     this.hemisphereLight.intensity = HEMISPHERE_INTENSITY;
+    this.hemisphereLight.color.setHex(0xbcd8ff);
+    this.hemisphereLight.groundColor.setHex(0xb4bcc4);
     this.ceilingBounceLight.intensity = CEILING_BOUNCE_INTENSITY;
+    this.ceilingBounceLight.color.setHex(0xdce6ff);
     this.floorFillLight.intensity = FLOOR_FILL_INTENSITY;
     this.ambientLight.color.setHex(0xffffff);
     this.fillLight.color.setHex(0xe6eeff);
