@@ -40,7 +40,8 @@ vi.mock('three', () => {
     Scene: class { environment: unknown = null; environmentIntensity = 1; background: unknown = null; add = vi.fn(); },
     AmbientLight: class extends Light {},
     HemisphereLight: class extends Light {
-      constructor(_skyColor: number | string, _groundColor: number | string, intensity = 1) { super(_skyColor, intensity); }
+      groundColor = new Color();
+      constructor(_skyColor: number | string, _groundColor: number | string, intensity = 1) { super(_skyColor, intensity); this.groundColor = new Color(_groundColor); }
     },
     DirectionalLight: class extends Light {},
     DataTexture,
@@ -53,6 +54,13 @@ vi.mock('three', () => {
     Vector3,
   };
 });
+
+vi.mock('three/examples/jsm/objects/Sky.js', () => ({
+  Sky: class {
+    scale = { setScalar: vi.fn() };
+    material = { uniforms: { turbidity: { value: 0 }, rayleigh: { value: 0 }, mieCoefficient: { value: 0 }, mieDirectionalG: { value: 0 }, sunPosition: { value: { copy: vi.fn() } } } };
+  },
+}));
 
 import * as THREE from 'three';
 import { EnvironmentManager } from './EnvironmentManager.js';

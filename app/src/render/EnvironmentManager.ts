@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { computeLightState, sunDirection } from '@shared/solar';
+import { computeLightState, getSolarPosition, sunDirection } from '@shared/solar';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
 const SUN_RADIUS = 60;
 const DAY_BACKGROUND = new THREE.Color('#1a1a20');
@@ -26,6 +27,24 @@ export interface SolarStateInput {
   azimuthDeg: number;
 }
 
+// trial 2027-01-02 算法日照（非定版，用户批准路线）：太阳位置走 shared/solar 按日期时刻+
+// 南宁经纬度（config/environment.yaml: 22.82N/108.37E/UTC+8）；晴天天空 three Sky(Preetham)
+// + PMREM 烘环境光；阴天 CIE 阴天天空亮度公式；邻楼遮挡体 castShadow。
+// 假设值（楼间距未量测）：层高2.9、本户7F；南侧16层顶相对本户地面 +29.0m，
+// 南立面(z=9.8)到南楼北面间距32m——按业主「冬季南面约3h直射」反推（31-32m对应约3-3.5h）；
+// 西南26层顶 +58.0m，中心距本户中心45m、方位217.5°（西南30-45°取中），平面30x30m。
+const ALGO_LOCATION = { latitudeDeg: 22.82, longitudeDeg: 108.37, timezoneHours: 8 };
+const ALGO_TURBIDITY = 4; // 南宁晴天浑浊度合理档（2=极清、10=雾霾），非实测
+const ALGO_CENTER = { x: 8, z: 4 };
+const ALGO_SUN_RADIUS = 130;
+
+export interface AlgorithmicDaylightInput {
+  month: number;
+  day: number;
+  hour: number;
+  sky: 'clear' | 'overcast';
+}
+
 export class EnvironmentManager {
   private scene: THREE.Scene;
   private renderer: THREE.WebGLRenderer;
@@ -36,6 +55,8 @@ export class EnvironmentManager {
   private ceilingBounceLight!: THREE.DirectionalLight;
   private floorFillLight!: THREE.DirectionalLight;
   private envMap: THREE.Texture | null = null;
+  private algoGroup: THREE.Group | null = null;
+  private algoEnvMap: THREE.Texture | null = null;
   private staticEnvMap: THREE.Texture | null = null;
   private solarEnvMaps = new Map<number, THREE.Texture>();
   private iblEnabled = true;
@@ -143,15 +164,15 @@ export class EnvironmentManager {
   }
 
   private setupShadows(): void {
-    this.dirLight.shadow.mapSize.set(2048, 2048);
+    this.dirLight.shadow.mapSize.set(4096, 4096);
     this.dirLight.shadow.bias = -0.001;
     const cam = this.dirLight.shadow.camera as THREE.OrthographicCamera;
-    cam.left = -25;
-    cam.right = 25;
-    cam.top = 25;
-    cam.bottom = -25;
+    cam.left = -85;
+    cam.right = 85;
+    cam.top = 85;
+    cam.bottom = -85;
     cam.near = 1;
-    cam.far = 150;
+    cam.far = 320;
     cam.updateProjectionMatrix();
   }
 
@@ -261,6 +282,123 @@ export class EnvironmentManager {
     this.envMap = this.staticEnvMap;
     this.scene.environment = this.iblEnabled ? this.envMap : null;
     this.scene.background = DAY_BACKGROUND;
+  }
+
+
+  /** 算法日照：solar 定位 + Sky/CIE 天空 + PMREM 环境光 + 邻楼遮挡。返回太阳高度/方位供自检。 */
+  applyAlgorithmicDaylight(input: AlgorithmicDaylightInput): { altitudeDeg: number; azimuthDeg: number } {
+    const pos = getSolarPosition({ month: input.month, day: input.day, hour: input.hour, ...ALGO_LOCATION });
+    const dir = sunDirection(pos.altitudeDeg, pos.azimuthDeg);
+    const sunVec = new THREE.Vector3(dir.x, dir.y, dir.z);
+    this.clearAlgorithmicDaylight();
+    const group = new THREE.Group();
+    group.name = 'ALGO_DAYLIGHT_TRIAL';
+    // 遮挡体：只投阴影、不显形（材质 colorWrite/depthWrite 关），避免画面里出现灰盒子
+    const occluderMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    const south = new THREE.Mesh(new THREE.BoxGeometry(140, 29, 14), occluderMat);
+    south.position.set(ALGO_CENTER.x, 29 / 2, 9.8 + 32 + 7);
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(30, 58, 30), occluderMat);
+    const swBearing = 217.5 * Math.PI / 180;
+    sw.position.set(
+      ALGO_CENTER.x + Math.sin(swBearing) * 45,
+      58 / 2,
+      ALGO_CENTER.z - Math.cos(swBearing) * 45
+    );
+    for (const m of [south, sw]) { m.castShadow = true; m.receiveShadow = false; group.add(m); }
+    this.scene.add(group);
+    this.algoGroup = group;
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    if (input.sky === 'clear') {
+      const sky = new Sky();
+      sky.scale.setScalar(1000);
+      const u = sky.material.uniforms;
+      u.turbidity.value = ALGO_TURBIDITY;
+      u.rayleigh.value = 0.6;
+      u.mieCoefficient.value = 0.005;
+      u.mieDirectionalG.value = 0.8;
+      u.sunPosition.value.copy(sunVec);
+      const skyScene = new THREE.Scene();
+      skyScene.add(sky);
+      this.algoEnvMap = pmrem.fromScene(skyScene, 0.04).texture;
+      this.scene.background = null;
+      this.scene.add(sky);
+      group.add(sky);
+      // 直射强度随高度角（大气质量近似），色温随高度角由 computeLightState 给
+      const light = computeLightState(pos.altitudeDeg);
+      this.dirLight.visible = pos.altitudeDeg > 0;
+      this.dirLight.intensity = 3.2 * Math.pow(Math.max(0, Math.sin(pos.altitudeDeg * Math.PI / 180)), 0.65);
+      this.dirLight.color.setHex(light.sunColorHex);
+    } else {
+      // CIE 阴天天空：L(γ)=Lz*(1+2 sinγ)/3，γ=高度角；漫射照度标定 Lz 使室内阴天不黑不蓝
+      this.algoEnvMap = this.generateOvercastEnvironment();
+      this.scene.background = new THREE.Color('#cfd6da');
+      this.dirLight.visible = false;
+      this.dirLight.intensity = 0;
+    }
+    pmrem.dispose();
+    this.dirLight.position.set(
+      ALGO_CENTER.x + dir.x * ALGO_SUN_RADIUS,
+      Math.max(dir.y * ALGO_SUN_RADIUS, 1),
+      ALGO_CENTER.z + dir.z * ALGO_SUN_RADIUS
+    );
+    this.dirLight.target.position.set(ALGO_CENTER.x, 0, ALGO_CENTER.z);
+    this.scene.add(this.dirLight.target);
+    // 环境光全交给 PMREM 天空，关掉手调补光层
+    this.scene.environment = this.algoEnvMap;
+    this.scene.environmentIntensity = input.sky === 'clear' ? 0.16 : 0.75;
+    this.ambientLight.intensity = 0;
+    // PMREM 天空无遮挡直达室内会过蓝；半球光作墙地暖反弹近似平衡（非手调季节参数）
+    this.hemisphereLight.intensity = input.sky === 'clear' ? 0.42 : 0.15;
+    this.hemisphereLight.color.setHex(0xdfe8ee);
+    this.hemisphereLight.groundColor.setHex(0xe8d9c4);
+    this.ceilingBounceLight.intensity = 0;
+    this.floorFillLight.intensity = 0;
+    this.fillLight.intensity = 0;
+    this.lastState = { altitudeDeg: pos.altitudeDeg, azimuthDeg: pos.azimuthDeg, isNight: false };
+    this.requestShadowUpdate();
+    return pos;
+  }
+
+  clearAlgorithmicDaylight(): void {
+    if (this.algoGroup) {
+      this.scene.remove(this.algoGroup);
+      this.algoGroup.traverse((o) => {
+        if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
+      });
+      this.algoGroup = null;
+    }
+    if (this.algoEnvMap) { this.algoEnvMap.dispose(); this.algoEnvMap = null; }
+  }
+
+  private generateOvercastEnvironment(): THREE.Texture {
+    const data = new Float32Array(ENV_WIDTH * ENV_HEIGHT * 4);
+    const Lz = 1.15; // 天顶亮度标定（相对值，配 environmentIntensity 0.9）
+    for (let y = 0; y < ENV_HEIGHT; y++) {
+      const theta = ((y + 0.5) / ENV_HEIGHT) * Math.PI; // 天顶角
+      const sinGamma = Math.cos(theta); // sin(高度角)
+      for (let x = 0; x < ENV_WIDTH; x++) {
+        const offset = (y * ENV_WIDTH + x) * 4;
+        let r: number, g: number, b: number;
+        if (sinGamma >= 0) {
+          const L = Lz * (1 + 2 * sinGamma) / 3;
+          r = L * 0.96; g = L * 0.99; b = L * 1.02; // 阴天天光微冷，不发蓝
+        } else {
+          const ground = 0.22 * (1 + sinGamma);
+          r = ground; g = ground * 0.98; b = ground * 0.94;
+        }
+        data[offset] = r; data[offset + 1] = g; data[offset + 2] = b; data[offset + 3] = 1;
+      }
+    }
+    const texture = new THREE.DataTexture(data, ENV_WIDTH, ENV_HEIGHT, THREE.RGBAFormat, THREE.FloatType);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.colorSpace = THREE.LinearSRGBColorSpace;
+    texture.needsUpdate = true;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const envMap = pmrem.fromEquirectangular(texture).texture;
+    pmrem.dispose();
+    texture.dispose();
+    return envMap;
   }
 
   toggleIBL(enabled: boolean): void {
