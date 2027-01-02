@@ -188,7 +188,7 @@ describe('EnvironmentManager', () => {
     expect(scene.environment).toBe(staticEnv);
   });
 
-  it('日照开启：夜间关闭全局光，只保留室内照明', () => {
+  it('日照开启：夜间关闭全局光，只保留室内照明与暖反弹', () => {
     const { mgr, scene } = makeManager();
     mgr.setSunlightEnabled(true);
     mgr.setSolarState({ altitudeDeg: -10, azimuthDeg: 0 });
@@ -198,15 +198,16 @@ describe('EnvironmentManager', () => {
     expect(dirLight).toBeDefined();
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
   });
 
-  it('关闭日照模拟：夜间时刻和手动夜景都关闭全局照明', () => {
+  it('关闭日照模拟：夜间时刻和手动夜景都关闭全局照明（保留暖反弹）', () => {
     const { mgr, scene } = makeManager();
     mgr.setSolarState({ altitudeDeg: -10, azimuthDeg: 0 });
     expect(mgr.getLightingState().isNight).toBe(true);
@@ -214,10 +215,11 @@ describe('EnvironmentManager', () => {
     const dirLight = findDirLight(scene);
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
 
@@ -229,10 +231,11 @@ describe('EnvironmentManager', () => {
     mgr.setInteriorOnlyNightPreview(true);
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     mgr.setInteriorOnlyNightPreview(false);
     expect(dirLight.visible).toBe(true);

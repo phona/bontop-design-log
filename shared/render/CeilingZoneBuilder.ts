@@ -1081,7 +1081,7 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     const group = new THREE.Group();
     group.add(buildVerticalArcBand(zone.arc_strip, finishY, zone.thickness, slabMat));
     group.userData = { type: 'ceiling_zone', objectId: zone.id, roomId: zone.room };
-    group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); // trial east-flush: 吊顶投影挡直射太阳
+    group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); // 吊顶投影挡直射太阳（castShadow）
     return group;
   }
   let slabGeo: THREE.BufferGeometry;
@@ -1180,6 +1180,6 @@ export function buildCeilingZone(zone: CeilingZoneSpec, ceilingHeight = 2.8): TH
     coveRadii: coves,
     ...(uniform !== undefined ? { cornerRadius: uniform } : {}),
   };
-  group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); // trial east-flush: 吊顶投影挡直射太阳
+  group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; }); // 吊顶投影挡直射太阳（castShadow）
   return group;
 }

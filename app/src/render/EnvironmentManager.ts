@@ -14,7 +14,7 @@ const STATIC_SUN_INTENSITY = 3.4;
 const HEMISPHERE_INTENSITY = 0.45;
 const CEILING_BOUNCE_INTENSITY = 0.65;
 const FLOOR_FILL_INTENSITY = 1.2;
-// trial 2027-01-02 夜版漫反射反弹近似（非定版）：室内灯只向下照、无 GI 时顶面全黑，
+// 2027-01-02 夜版漫反射反弹近似：室内灯只向下照、无 GI 时顶面全黑，
 // 用低强度 3000K 暖调环境光+向上天花反弹光近似墙地反弹，只修光照不改几何配色。
 const NIGHT_BOUNCE_AMBIENT = 0.04;
 const NIGHT_BOUNCE_HEMISPHERE = 0.08;
@@ -28,7 +28,7 @@ export interface SolarStateInput {
   azimuthDeg: number;
 }
 
-// trial 2027-01-02 算法日照（非定版，用户批准路线）：太阳位置走 shared/solar 按日期时刻+
+// 2027-01-02 算法日照（用户批准路线）：太阳位置走 shared/solar 按日期时刻+
 // 南宁经纬度（config/environment.yaml: 22.82N/108.37E/UTC+8）；晴天天空 three Sky(Preetham)
 // + PMREM 烘环境光；阴天 CIE 阴天天空亮度公式；邻楼遮挡体 castShadow。
 // 假设值（楼间距未量测）：层高2.9、本户7F；南侧16层顶相对本户地面 +29.0m，
