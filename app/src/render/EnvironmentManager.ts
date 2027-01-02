@@ -36,6 +36,13 @@ export interface SolarStateInput {
 // 西南26层顶 +58.0m，中心距本户中心45m、方位217.5°（西南30-45°取中），平面30x30m。
 const ALGO_LOCATION = { latitudeDeg: 22.82, longitudeDeg: 108.37, timezoneHours: 8 };
 const ALGO_TURBIDITY = 4; // 南宁晴天浑浊度合理档（2=极清、10=雾霾），非实测
+// 2027-01-02 盲审最小修复包（Gemini不成立/M4有条件/DeepSeek有条件）：
+// 综合透光折减0.45=Low-E可见光透射~0.6×窗框有效面积~0.8×纱窗积灰~0.9（量级值，非实测）；
+// 固定曝光1.0（相对EV0）+NeutralToneMapping固定白平衡，三图统一不再自动归一。
+const ALGO_GLAZING_FACTOR = 0.45;
+const ALGO_FIXED_EXPOSURE = 1.0;
+const ALGO_OVERCAST_RECT_BASE = 1.33; // ×0.45≈0.60/窗，冬阴餐区探针落几十至百余lux量级
+const ALGO_PROBE_LUX_SCALE = 200; // 相对照度标定：窗光解析式→lux量级，非实测
 const ALGO_CENTER = { x: 8, z: 4 };
 const ALGO_SUN_RADIUS = 130;
 
@@ -57,6 +64,8 @@ export class EnvironmentManager {
   private floorFillLight!: THREE.DirectionalLight;
   private envMap: THREE.Texture | null = null;
   private algoGroup: THREE.Group | null = null;
+  private algoPrevExposure: number | null = null;
+  private algoGlassRestore: Array<{ mat: THREE.MeshStandardMaterial; color: number; opacity: number }> = [];
   private algoEnvMap: THREE.Texture | null = null;
   private staticEnvMap: THREE.Texture | null = null;
   private solarEnvMaps = new Map<number, THREE.Texture>();
@@ -287,7 +296,10 @@ export class EnvironmentManager {
 
 
   /** 算法日照：solar 定位 + Sky/CIE 天空 + PMREM 环境光 + 邻楼遮挡。返回太阳高度/方位供自检。 */
-  applyAlgorithmicDaylight(input: AlgorithmicDaylightInput): { altitudeDeg: number; azimuthDeg: number } {
+  applyAlgorithmicDaylight(input: AlgorithmicDaylightInput): {
+    altitudeDeg: number; azimuthDeg: number; exposure: number;
+    probesLux: { southWindow1m: number; diningTable: number; kitchenSink: number };
+  } {
     const pos = getSolarPosition({ month: input.month, day: input.day, hour: input.hour, ...ALGO_LOCATION });
     const dir = sunDirection(pos.altitudeDeg, pos.azimuthDeg);
     const sunVec = new THREE.Vector3(dir.x, dir.y, dir.z);
@@ -328,12 +340,15 @@ export class EnvironmentManager {
       // 直射强度随高度角（大气质量近似），色温随高度角由 computeLightState 给
       const light = computeLightState(pos.altitudeDeg);
       this.dirLight.visible = pos.altitudeDeg > 0;
-      this.dirLight.intensity = 3.2 * Math.pow(Math.max(0, Math.sin(pos.altitudeDeg * Math.PI / 180)), 0.65);
+      this.dirLight.intensity = 3.2 * ALGO_GLAZING_FACTOR
+        * Math.pow(Math.max(0, Math.sin(pos.altitudeDeg * Math.PI / 180)), 0.65);
       this.dirLight.color.setHex(light.sunColorHex);
     } else {
       // CIE 阴天天空：L(γ)=Lz*(1+2 sinγ)/3，γ=高度角；漫射照度标定 Lz 使室内阴天不黑不蓝
       this.algoEnvMap = this.generateOvercastEnvironment();
-      this.scene.background = new THREE.Color('#cfd6da');
+      // CIE阴天空灰白且为画面最亮区（盲审硬bug：阴天北窗仍蓝天）
+      this.scene.background = new THREE.Color('#eef1f1');
+      this.neutralizeGlassForOvercast();
       this.dirLight.visible = false;
       this.dirLight.intensity = 0;
     }
@@ -352,7 +367,10 @@ export class EnvironmentManager {
     // 阴天 CIE 漫射两窗等强、中性微冷。
     this.scene.environment = this.algoEnvMap;
     this.scene.environmentIntensity = 0.04;
-    this.ambientLight.intensity = 0;
+    if (this.algoPrevExposure === null) this.algoPrevExposure = this.renderer.toneMappingExposure;
+    this.renderer.toneMappingExposure = ALGO_FIXED_EXPOSURE; // 固定EV，三图统一
+    this.ambientLight.intensity = 0.03;
+    this.ambientLight.color.setHex(0xffe9d2);
     this.hemisphereLight.intensity = 0.28;
     this.hemisphereLight.color.setHex(0xe9e2d4);
     this.hemisphereLight.groundColor.setHex(0xdccbb2);
@@ -371,8 +389,13 @@ export class EnvironmentManager {
       // 客厅南落地玻璃 z=9.80、通高2.8（living_south_curtain）
       { x: 9.0, y: 1.4, z: 9.65, w: 3.6, h: 2.7, tx: 9.0, ty: 1.1, tz: 5.0, facing: southFacing },
     ];
+    const rectIntensities: number[] = [];
     for (const win of windows) {
-      const intensity = input.sky === 'overcast' ? 4.6 : facade(win.facing);
+      // 窗光乘综合透光折减0.45；RectAreaLight几何衰减使远端自然变暗，
+      // 折减后远端厨房顶梁不再爆亮、夏至地板不大面积过亮（盲审指控2）
+      const intensity = (input.sky === 'overcast' ? ALGO_OVERCAST_RECT_BASE : facade(win.facing))
+        * ALGO_GLAZING_FACTOR;
+      rectIntensities.push(intensity);
       const color = input.sky === 'overcast'
         ? new THREE.Color(0xe9edf0)
         : skyColor.clone().lerp(sunColor, win.facing * 0.75);
@@ -381,15 +404,69 @@ export class EnvironmentManager {
       rect.lookAt(win.tx, win.ty, win.tz);
       group.add(rect);
     }
-    this.ceilingBounceLight.intensity = 0;
-    this.floorFillLight.intensity = 0;
+    // 单次暖色漫反射反弹近似（盲审指控4）：强度随入窗总光量，向上补顶面、向下补地面，
+    // 暗部不死黑；接触遮蔽由既有双尺度GTAO后期管线承担（enhanced渲染路径）。
+    const meanRect = rectIntensities.reduce((a, b) => a + b, 0) / rectIntensities.length;
+    this.ceilingBounceLight.intensity = 0.30 * meanRect;
+    this.ceilingBounceLight.color.setHex(0xffe3c2);
+    this.floorFillLight.intensity = 0.10 * meanRect;
+    this.floorFillLight.color.setHex(0xffe9d2);
     this.fillLight.intensity = 0;
     this.lastState = { altitudeDeg: pos.altitudeDeg, azimuthDeg: pos.azimuthDeg, isNight: false };
     this.requestShadowUpdate();
-    return pos;
+    return {
+      ...pos,
+      exposure: ALGO_FIXED_EXPOSURE,
+      probesLux: this.algoProbes(windows, rectIntensities, meanRect),
+    };
+  }
+
+  /** 阴天把玻璃示意蓝中性化（存原值，clearAlgorithmicDaylight恢复），窗外读作CIE灰白天空。 */
+  private neutralizeGlassForOvercast(): void {
+    this.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial && m.transparent
+          && m.color.b > m.color.r + 0.04 && !this.algoGlassRestore.some((r) => r.mat === m)) {
+          this.algoGlassRestore.push({ mat: m, color: m.color.getHex(), opacity: m.opacity });
+          m.color.setHex(0xe8ecec);
+          m.opacity = Math.min(m.opacity, 0.18);
+        }
+      }
+    });
+  }
+
+  /** 三个照度探针解析估算（相对量级，非实测）：窗面光 E≈I·A·cos/d²（近场d下限1.2m防奇点）+反弹项。 */
+  private algoProbes(
+    windows: Array<{ x: number; y: number; z: number; w: number; h: number }>,
+    intensities: number[],
+    meanRect: number,
+  ): { southWindow1m: number; diningTable: number; kitchenSink: number } {
+    const probe = (px: number, py: number, pz: number): number => {
+      let e = 0.12 * meanRect; // 单次反弹项
+      windows.forEach((win, i) => {
+        const dx = px - win.x, dy = py - win.y, dz = pz - win.z;
+        const d = Math.max(1.2, Math.hypot(dx, dy, dz));
+        const cos = Math.min(1, Math.abs(dz) / d + 0.25);
+        e += intensities[i] * win.w * win.h * cos / (d * d);
+      });
+      return Math.round(e * ALGO_PROBE_LUX_SCALE);
+    };
+    return {
+      southWindow1m: probe(9.0, 0.75, 8.8),
+      diningTable: probe(9.2, 0.75, 3.145),
+      kitchenSink: probe(8.8, 0.9, 0.6),
+    };
   }
 
   clearAlgorithmicDaylight(): void {
+    for (const r of this.algoGlassRestore) { r.mat.color.setHex(r.color); r.mat.opacity = r.opacity; }
+    this.algoGlassRestore = [];
+    if (this.algoPrevExposure !== null) {
+      this.renderer.toneMappingExposure = this.algoPrevExposure;
+      this.algoPrevExposure = null;
+    }
     if (this.algoGroup) {
       this.scene.remove(this.algoGroup);
       this.algoGroup.traverse((o) => {
