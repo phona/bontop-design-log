@@ -5,7 +5,7 @@ vi.mock('three', () => {
     constructor(public x = 0, public y = 0, public z = 0) {}
     set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; }
   }
-  class Color { constructor(public hex: number | string = 0) {} setHex(h: number) { this.hex = h; } }
+  class Color { constructor(public hex: number | string = 0) {} setHex(h: number) { this.hex = h; } clone() { return new Color(this.hex); } lerp() { return this; } }
   class Light {
     position = new Vector3();
     color = new Color();
@@ -44,6 +44,11 @@ vi.mock('three', () => {
       constructor(_skyColor: number | string, _groundColor: number | string, intensity = 1) { super(_skyColor, intensity); this.groundColor = new Color(_groundColor); }
     },
     DirectionalLight: class extends Light {},
+    RectAreaLight: class extends Light {
+      lookAt = vi.fn();
+      constructor(color?: number | string, intensity = 1, public width = 1, public height = 1) { super(color, intensity); }
+    },
+    Group: class { children: unknown[] = []; name = ''; add = vi.fn(function (this: { children: unknown[] }, o: unknown) { this.children.push(o); }); traverse = vi.fn(); },
     DataTexture,
     PMREMGenerator,
     RGBAFormat: 1023,
@@ -54,6 +59,10 @@ vi.mock('three', () => {
     Vector3,
   };
 });
+
+vi.mock('three/examples/jsm/lights/RectAreaLightUniformsLib.js', () => ({
+  RectAreaLightUniformsLib: { init: vi.fn() },
+}));
 
 vi.mock('three/examples/jsm/objects/Sky.js', () => ({
   Sky: class {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { computeLightState, getSolarPosition, sunDirection } from '@shared/solar';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 
 const SUN_RADIUS = 60;
 const DAY_BACKGROUND = new THREE.Color('#1a1a20');
@@ -344,14 +345,42 @@ export class EnvironmentManager {
     );
     this.dirLight.target.position.set(ALGO_CENTER.x, 0, ALGO_CENTER.z);
     this.scene.add(this.dirLight.target);
-    // 环境光全交给 PMREM 天空，关掉手调补光层
+    // 漫射认遮挡（2027-01-02 业主定性 bug：PMREM/半球光无遮挡，天光穿楼板均匀抬亮顶面）：
+    // PMREM 只留极低强度供镜面反射，室内漫射改由北/南窗 RectAreaLight 从窗口进入、
+    // 向内衰减；半球光降为低强度墙地反弹。窗光强度/色温由天空状态驱动，非季节手调：
+    // 晴天漫射 ∝ sqrt(sin高度角)，立面朝向因子 = 太阳水平方向与立面外法线点积；
+    // 阴天 CIE 漫射两窗等强、中性微冷。
     this.scene.environment = this.algoEnvMap;
-    this.scene.environmentIntensity = input.sky === 'clear' ? 0.16 : 0.75;
+    this.scene.environmentIntensity = 0.04;
     this.ambientLight.intensity = 0;
-    // PMREM 天空无遮挡直达室内会过蓝；半球光作墙地暖反弹近似平衡（非手调季节参数）
-    this.hemisphereLight.intensity = input.sky === 'clear' ? 0.42 : 0.15;
-    this.hemisphereLight.color.setHex(0xdfe8ee);
-    this.hemisphereLight.groundColor.setHex(0xe8d9c4);
+    this.hemisphereLight.intensity = 0.28;
+    this.hemisphereLight.color.setHex(0xe9e2d4);
+    this.hemisphereLight.groundColor.setHex(0xdccbb2);
+    RectAreaLightUniformsLib.init();
+    const sinAlt = Math.max(0, Math.sin(pos.altitudeDeg * Math.PI / 180));
+    const horiz = Math.hypot(dir.x, dir.z) || 1;
+    const northFacing = Math.max(0, -dir.z / horiz);
+    const southFacing = Math.max(0, dir.z / horiz);
+    const skyDiffuse = 3.96 * Math.sqrt(sinAlt);
+    const facade = (facing: number) => skyDiffuse * (0.55 + 0.9 * facing);
+    const skyColor = new THREE.Color(0xe7ecea);
+    const sunColor = new THREE.Color(0xfff0da);
+    const windows: Array<{ x: number; y: number; z: number; w: number; h: number; tx: number; ty: number; tz: number; facing: number }> = [
+      // 厨房北落地玻璃 x7.5005..10.0755、0.15..2.201（openings.yaml win_kitchen_north）
+      { x: 8.79, y: 1.18, z: -0.05, w: 2.575, h: 2.05, tx: 8.79, ty: 0.9, tz: 3.5, facing: northFacing },
+      // 客厅南落地玻璃 z=9.80、通高2.8（living_south_curtain）
+      { x: 9.0, y: 1.4, z: 9.65, w: 3.6, h: 2.7, tx: 9.0, ty: 1.1, tz: 5.0, facing: southFacing },
+    ];
+    for (const win of windows) {
+      const intensity = input.sky === 'overcast' ? 4.6 : facade(win.facing);
+      const color = input.sky === 'overcast'
+        ? new THREE.Color(0xe9edf0)
+        : skyColor.clone().lerp(sunColor, win.facing * 0.75);
+      const rect = new THREE.RectAreaLight(color, intensity, win.w, win.h);
+      rect.position.set(win.x, win.y, win.z);
+      rect.lookAt(win.tx, win.ty, win.tz);
+      group.add(rect);
+    }
     this.ceilingBounceLight.intensity = 0;
     this.floorFillLight.intensity = 0;
     this.fillLight.intensity = 0;
