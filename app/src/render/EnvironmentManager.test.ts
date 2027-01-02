@@ -5,7 +5,7 @@ vi.mock('three', () => {
     constructor(public x = 0, public y = 0, public z = 0) {}
     set(x: number, y: number, z: number) { this.x = x; this.y = y; this.z = z; return this; }
   }
-  class Color { constructor(public hex: number | string = 0) {} setHex(h: number) { this.hex = h; } }
+  class Color { constructor(public hex: number | string = 0) {} setHex(h: number) { this.hex = h; } clone() { return new Color(this.hex); } lerp() { return this; } }
   class Light {
     position = new Vector3();
     color = new Color();
@@ -40,9 +40,15 @@ vi.mock('three', () => {
     Scene: class { environment: unknown = null; environmentIntensity = 1; background: unknown = null; add = vi.fn(); },
     AmbientLight: class extends Light {},
     HemisphereLight: class extends Light {
-      constructor(_skyColor: number | string, _groundColor: number | string, intensity = 1) { super(_skyColor, intensity); }
+      groundColor = new Color();
+      constructor(_skyColor: number | string, _groundColor: number | string, intensity = 1) { super(_skyColor, intensity); this.groundColor = new Color(_groundColor); }
     },
     DirectionalLight: class extends Light {},
+    RectAreaLight: class extends Light {
+      lookAt = vi.fn();
+      constructor(color?: number | string, intensity = 1, public width = 1, public height = 1) { super(color, intensity); }
+    },
+    Group: class { children: unknown[] = []; name = ''; add = vi.fn(function (this: { children: unknown[] }, o: unknown) { this.children.push(o); }); traverse = vi.fn(); },
     DataTexture,
     PMREMGenerator,
     RGBAFormat: 1023,
@@ -53,6 +59,17 @@ vi.mock('three', () => {
     Vector3,
   };
 });
+
+vi.mock('three/examples/jsm/lights/RectAreaLightUniformsLib.js', () => ({
+  RectAreaLightUniformsLib: { init: vi.fn() },
+}));
+
+vi.mock('three/examples/jsm/objects/Sky.js', () => ({
+  Sky: class {
+    scale = { setScalar: vi.fn() };
+    material = { uniforms: { turbidity: { value: 0 }, rayleigh: { value: 0 }, mieCoefficient: { value: 0 }, mieDirectionalG: { value: 0 }, sunPosition: { value: { copy: vi.fn() } } } };
+  },
+}));
 
 import * as THREE from 'three';
 import { EnvironmentManager } from './EnvironmentManager.js';
@@ -171,7 +188,7 @@ describe('EnvironmentManager', () => {
     expect(scene.environment).toBe(staticEnv);
   });
 
-  it('日照开启：夜间关闭全局光，只保留室内照明', () => {
+  it('日照开启：夜间关闭全局光，只保留室内照明与暖反弹', () => {
     const { mgr, scene } = makeManager();
     mgr.setSunlightEnabled(true);
     mgr.setSolarState({ altitudeDeg: -10, azimuthDeg: 0 });
@@ -181,15 +198,16 @@ describe('EnvironmentManager', () => {
     expect(dirLight).toBeDefined();
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
   });
 
-  it('关闭日照模拟：夜间时刻和手动夜景都关闭全局照明', () => {
+  it('关闭日照模拟：夜间时刻和手动夜景都关闭全局照明（保留暖反弹）', () => {
     const { mgr, scene } = makeManager();
     mgr.setSolarState({ altitudeDeg: -10, azimuthDeg: 0 });
     expect(mgr.getLightingState().isNight).toBe(true);
@@ -197,10 +215,11 @@ describe('EnvironmentManager', () => {
     const dirLight = findDirLight(scene);
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     expect((scene.background as unknown as { hex: string }).hex).toBe('#0a0a18');
 
@@ -212,10 +231,11 @@ describe('EnvironmentManager', () => {
     mgr.setInteriorOnlyNightPreview(true);
     expect(dirLight.visible).toBe(false);
     expect(dirLight.intensity).toBe(0);
-    expect(findAmbientLight(scene).intensity).toBe(0);
-    expect(findHemisphereLight(scene).intensity).toBe(0);
+    // 夜版保留 3000K 漫反射反弹近似（ambient 0.04 / hemisphere 0.08 / 天花反弹 0.78），非全黑
+    expect(findAmbientLight(scene).intensity).toBe(0.04);
+    expect(findHemisphereLight(scene).intensity).toBe(0.08);
     expect(findFillLight(scene).intensity).toBe(0);
-    expect(findBounceLights(scene).every((light) => light.intensity === 0)).toBe(true);
+    expect(findBounceLights(scene).map((light) => light.intensity)).toEqual([0.78, 0]);
     expect(scene.environment).toBeNull();
     mgr.setInteriorOnlyNightPreview(false);
     expect(dirLight.visible).toBe(true);
